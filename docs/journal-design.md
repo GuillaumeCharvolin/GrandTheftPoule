@@ -173,3 +173,28 @@ Questions / réponses dans l'ordre chronologique.
 
 **Décision :** configuration 1 (cycle des besoins) + un élément de la configuration 3 (un fleuve). La configuration 2 (lois différentes par royaume) est mise de côté pour plus tard.
 
+## Q10 — Choix de configuration des royaumes
+
+**Réponse :**
+- **Configuration 1** (cycle des besoins) retenue, **avec un fleuve** (élément de la config 3).
+- Blé et poisson sont redondants. Nouveau système en 3 axes :
+  - **Matériaux** : bois, fer, pierre.
+  - **Nourriture** : poisson, blé, baies.
+  - **Savoir-faire (craft)** : cuisine, outils, bâtiments.
+- Chaque royaume a des avantages et des inconvénients, mais **tous peuvent subvenir à leurs besoins**. Les différences sont qualitatives (exemple : un royaume qui n'a que des baies est mal nourri en temps de guerre).
+
+**Réflexions de Claude :**
+- Ça forme une **matrice 3×3** : chaque royaume a une spécialité par axe, toutes différentes.
+- Le savoir-faire comme ressource est très bonne idée : c'est une ressource **portée par des personnes** (artisans). On peut l'enseigner, la voler, débaucher ou enlever un artisan → transfert de savoir-faire entre royaumes. Très systémique.
+- Proposition de répartition (cycle des matériaux : Montagne → fer → Plaines → bois → Côte → pierre → Montagne) :
+
+| | Matériau | Nourriture | Savoir-faire | Force | Faiblesse |
+|---|---|---|---|---|---|
+| ⛏️ Montagne (amont) | Fer | Baies | Bâtiments | Armes et forteresses | Mal nourrie en guerre ; a besoin de pierre |
+| 🌾 Plaines (pont, milieu) | Bois | Blé | Outils | Grenier de l'île, production efficace | Peu de défenses ; forge dépendante du fer |
+| ⚓ Côte (embouchure) | Pierre | Poisson | Cuisine | Nourriture riche et conservée (salaison) | Pas de bois pour ses bateaux |
+
+- Qualités proposées :
+  - Matériaux : fer = armes/outils solides ; pierre = bâtiments et fortifications ; bois = construction rapide, barques, chauffage.
+  - Nourriture : blé = se stocke longtemps ; poisson = très nourrissant mais périssable (sauf si cuisiné/salé) ; baies = peu nourrissantes.
+

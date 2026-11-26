@@ -390,3 +390,19 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
 - Le petit casting rend les batailles réalistes à organiser : avec ~4 gardes par royaume, une bataille est une **escarmouche d'une dizaine de combattants**, pas une armée de 500. Un royaume peut armer des paysans (si il a des armes → chaîne fer/bois/forge).
 - La dague dans le dos donne un vrai rôle à **l'orientation** des personnages (qui regarde où) : important pour les témoins aussi.
 
+## Q23 — Titres et pouvoir
+
+**Réponse :**
+- La question se pose pour **tous les personnages**, pas seulement le roi.
+- Un titre ne donne **pas de nouvelle possibilité** : c'est un **degré** d'une possibilité existante. Ex. : tout le monde peut essayer de convaincre un noble de collecter l'impôt pour lui ; en pratique c'est quasi impossible, sauf si tu es roi (gros bonus).
+- Pistes : titres = bonus sous conditions ? représentés par des **objets** ? ou gérés comme les savoir-faire, une **liste d'attributs** que les gens possèdent ?
+
+**Réflexions de Claude :**
+- Principe validé : **les titres modifient les chances, ils n'ajoutent pas de verbes**. C'est le terme « écart de rang » de la formule d'influence (Q6).
+- Proposition de synthèse, sans nouveau système :
+  - Un titre est un **fait** du monde (« X est roi des Plaines »), connu ou non de chaque PNJ, qui circule par bouche-à-oreille comme n'importe quel fait.
+  - Les **insignes** (couronne, sceau, uniforme, blason) sont des **objets** qui comptent dans l'apparence.
+  - Bonus effectif = ce que le PNJ **sait** de ton titre + ce que tu **portes**.
+- Conséquences émergentes : un village reculé ignore que le roi a changé tant que la nouvelle n'est pas arrivée ; un imposteur avec une couronne volée peut tromper ceux qui ne connaissent pas le vrai roi ; un nouveau roi doit faire **connaître** son règne.
+- Distinction à poser : **classe** (métier, routine : fermier, garde…) ≠ **titre** (rang social : paysan, chevalier, noble, roi…).
+

@@ -188,6 +188,14 @@ Au départ, les trois sont **en paix**.
 - Sprites **en couches** (corps + tenue + couvre-chef) pour gérer vêtements et déguisements.
 - Marqueur de classe : le **couvre-chef** en priorité (proposition), la couleur de tenue en second.
 - Assets générés par IA, retouchés à la main ; prévoir un gabarit et une palette communs pour la cohérence.
+- Prototype avec des placeholders ; assets définitifs une fois les mécaniques validées.
+
+### Interface
+- **Pas de carnet** : le joueur retient ce qu'il voit et entend. Les infos importantes sont explicites et leurs conséquences arrivent vite.
+- **HUD minimaliste** : on se renseigne en parlant aux PNJ. La vie n'apparaît que si on est blessé ou attaqué.
+
+### Son
+- ~5 thèmes musicaux + bruitages. À détailler plus tard.
 
 ## 9. Scope : MVP et versions suivantes
 _À définir_

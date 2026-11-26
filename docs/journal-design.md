@@ -469,3 +469,20 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
 - Proposition : **le couvre-chef comme marqueur principal** (très visible en vue du dessus), la couleur de la tenue comme marqueur secondaire.
 - Vigilance IA : la génération d'images peine sur la **cohérence** (même style, même palette, animations dans 4 directions alignées sur la grille). Il faudra des outils spécialisés pixel art et un gabarit de base commun.
 
+## Q28 — Information, HUD et son
+
+**Réponse :**
+- **Aucun carnet** : le joueur retient ce qu'il a vu. Les grosses infos sont assez explicites (une rumeur à la taverne → le lendemain il se passe un truc en conséquence).
+- **HUD minimaliste** : il faut parler aux PNJ pour se renseigner. La vie ne s'affiche que si on est attaqué ou qu'elle n'est pas pleine.
+- **Son** : 5 thèmes musicaux ; à voir plus tard.
+- Question : la génération de sprites par IA est-elle faisable simplement ?
+
+**Réflexions de Claude :**
+- Pas de carnet → les rumeurs doivent être **claires et proches dans le temps** de leurs conséquences (annonce → événement le lendemain). Bon garde-fou de design.
+- Sprites IA : faisable, avec des niveaux de difficulté différents (voir réponse dans la conversation) :
+  - facile : tuiles, décors, objets, portraits ;
+  - moyen : personnages animés en 4 directions (outils spécialisés pixel art : PixelLab, Retro Diffusion…) ;
+  - difficile : personnages **en couches** cohérentes (corps/tenue/chapeau).
+  - Alternative pour le prototype : formes simples ou packs libres (par ex. le générateur LPC, déjà en couches, licence à respecter).
+- Stratégie : **placeholders d'abord**, assets définitifs une fois les mécaniques validées.
+

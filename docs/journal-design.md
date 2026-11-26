@@ -376,3 +376,17 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
 
 **Réponse :** tableau proposé validé tel quel. Un Joker peut **changer d'objectif** en cours de route (ex. admiration → vengeance s'il est trahi).
 
+## Q22 — Le combat
+
+**Réponse :** ultra basique pour l'instant, pour ne pas s'éparpiller.
+- **Dague dans le dos = mort immédiate.**
+- Conséquence de design : les **gardes seuls sont toujours adossés à un mur**, sinon ils se déplacent **en groupe**.
+- Symétrie : il ne faut pas tourner le dos à un PNJ dont tu as tué la femme.
+- **Épée** : chaque personnage a des **PV**. Dégâts = dégâts de l'arme − armure de la cible. Une attaque toutes les ~2 secondes, des deux côtés.
+- **Batailles : visibles, rien hors écran.** Le jeu doit être « complètement organique ». Elles seront à designer, ce sera compliqué, tant pis.
+
+**Réflexions de Claude :**
+- « Rien hors écran » = nouveau pilier. Implication technique : **tout le monde est simulé en permanence**, même loin du joueur. Avec ~75 PNJ, c'est tout à fait faisable.
+- Le petit casting rend les batailles réalistes à organiser : avec ~4 gardes par royaume, une bataille est une **escarmouche d'une dizaine de combattants**, pas une armée de 500. Un royaume peut armer des paysans (si il a des armes → chaîne fer/bois/forge).
+- La dague dans le dos donne un vrai rôle à **l'orientation** des personnages (qui regarde où) : important pour les témoins aussi.
+

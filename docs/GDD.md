@@ -11,6 +11,7 @@ _Brouillon, à valider :_
 2. **Tu gagnes par la ruse, pas par les réflexes.** Le fun vient de comprendre le monde et de le détourner : rumeurs, vols, manipulation, « accidents ».
 3. **Les Jokers jouent selon tes règles.** Les rivaux utilisent exactement les mêmes actions que le joueur, et peuvent lui faire ce qu'il fait aux autres.
 4. **Des parties courtes et denses.** On peut devenir roi en ~2 h.
+5. **Tout est organique.** Rien n'est simulé hors écran : chaque événement (bataille, livraison, message) se produit physiquement dans le monde.
 
 ## 3. Public, plateforme, contraintes
 - Plateforme : PC.
@@ -95,6 +96,12 @@ _Brouillon, à valider :_
   - Ce n'est pas un compteur : les autorités (roi, gardes) le décident **à partir de ce qu'elles savent** (témoins qui ont fait leur rapport).
   - L'exécution immédiate est possible.
 - Même système de justice dans les 3 royaumes (pour l'instant).
+
+### 5.5 Combat (version basique)
+- **Dague dans le dos** d'une cible qui ne te voit pas = mort immédiate. Valable pour les PNJ aussi (ne pas tourner le dos à quelqu'un qui veut se venger).
+- Les gardes seuls restent **adossés à un mur** ; sinon ils patrouillent **en groupe**.
+- **Combat de face** : PV ; dégâts = arme − armure ; une attaque toutes les ~2 s de chaque côté.
+- **Batailles visibles** à l'écran, jamais simulées hors champ (à designer ; petites escarmouches vu la taille du casting).
 
 ## 6. Progression
 - Le joueur commence **sans rien ni personne** : il arrive par la plage.

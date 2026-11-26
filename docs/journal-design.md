@@ -246,3 +246,22 @@ Exemple d'histoire qui en découle : le joueur débauche le forgeron de la Côte
 | 🌾 Plaines boisées (sud-ouest) | Blé | Bois | Cuisine & herboristerie | Ni pierre ni fer → pas de murs, pas d'armes |
 | 🐟 Côte des Marais (sud-est) | Poisson | Fer | Bâtisse (charpente, ports, ponts) | Poisson périssable sans salaison ; bâtisseurs sans pierre |
 
+## Q14 — Validation de l'île + question du craft
+
+**Réponse :**
+- Île en triangle et répartition **validées**. Les tourbières = identité visuelle cool et originale.
+- Ajouts de l'utilisateur, les **zones de chaque royaume** :
+  - ⛰️ **Montagne** : zone verdoyante (pâturages à moutons) + carrière de pierre.
+  - 🌾 **Plaines** : champs de blé + forêt + **marais salants** près de la mer (sel pour la salaison).
+  - 🐟 **Marais** : port + zone de pêche en mer + tourbières (minerai de fer).
+- Sur le craft par le joueur (14b) : hésitation. Peur de trahir le principe « pas d'apprentissage / pas de stats », mais ça ajouterait une grande variété de gameplay.
+
+**Réflexions de Claude :**
+- Le sel dans les Plaines renforce la dépendance des Marais (sel + savoir de salaison tous deux aux Plaines).
+- Sur le craft : distinguer **stat** et **savoir**.
+  - Une *stat* est un nombre qui monte par la répétition (forge niveau 37). C'est ce qu'on a refusé.
+  - Un *savoir* est **binaire** (tu sais forger ou non) et s'obtient **socialement** (un artisan accepte de t'enseigner). C'est une possession, comme un objet, un titre ou un uniforme.
+- Apprendre un savoir est donc cohérent avec « artisans = ressources » : **le joueur peut devenir lui-même une ressource**. Il peut apporter la forge aux Plaines, ou l'enseigner à quelqu'un d'autre. Les Jokers aussi.
+- Pour limiter le coût de dev : craft très simple (matériaux + atelier + savoir → produit), pas de mini-jeu, peu de recettes.
+- Recommandation : **A + C**. Les actions de base (ramasser, porter, récolter) sont toujours possibles ; les 3 savoir-faire s'apprennent auprès d'un artisan, de façon binaire.
+

@@ -73,6 +73,35 @@ Au départ, les trois sont **en paix**.
 - **Le fleuve** relie les trois royaumes, de la montagne à la mer. Il sert de route commerciale, et ses ponts sont des points stratégiques.
 - **Équilibre des puissances** : si un royaume devient trop puissant, les deux autres s'allient contre lui. Puissance = soldats + or + nourriture (à affiner).
 
+### Géographie
+- Île **en triangle** : un royaume à chaque pointe, zone sauvage au centre (forêt, collines, bandits, marchands).
+- Un **fleuve** descend de la Montagne, traverse le centre et rejoint la mer entre les deux autres royaumes. Les ponts sont des points stratégiques.
+- Les 3 royaumes sont **en paix au départ**.
+- **Équilibre des puissances** : si un royaume devient trop puissant, les deux autres s'allient contre lui.
+
+### Les trois royaumes
+
+| | Nourriture | Matériau | Savoir-faire | Zones |
+|---|---|---|---|---|
+| ⛰️ Montagne (nord) | Moutons | Pierre | Forge | Pâturages verdoyants, carrière |
+| 🌾 Plaines (sud-ouest) | Blé | Bois | Cuisine & herboristerie | Champs, forêt, marais salants |
+| 🐟 Marais (sud-est) | Poisson | Fer (des tourbières) | Bâtisse (charpente, ports, ponts) | Port, pêche en mer, tourbières |
+
+- Une arme demande les trois royaumes : fer (Marais) + charbon de bois (Plaines) + forge (Montagne).
+- **Les artisans sont des ressources** : déplacer, débaucher ou enlever un artisan transfère un savoir-faire d'un royaume à l'autre.
+
+### Ressources et usages
+- **Blé** : pain (se stocke) ; bière (fait tourner la taverne → rumeurs).
+- **Moutons** : viande nourrissante ; laine (vêtements → apparence). Lents à se renouveler.
+- **Poisson** : abondant mais périssable ; salé, il se conserve (ravitaillement de guerre).
+- **Sel** (Plaines) : nécessaire à la salaison.
+- **Bois** : barques (fleuve), constructions, arcs, charbon de bois pour la forge.
+- **Fer** : armes, armures, outils, serrures et clés.
+- **Pierre** : fortifications, ponts, monuments.
+- **Forge** : fer → armes, outils, clés.
+- **Bâtisse** : bois + pierre → maisons, forts, ponts, ports, statues.
+- **Cuisine & herboristerie** : nourriture → repas, conserves, remèdes, **poisons**.
+
 ### Casting (~75 PNJ)
 - ~20 PNJ par royaume (60 au total).
 - 5 marchands itinérants.

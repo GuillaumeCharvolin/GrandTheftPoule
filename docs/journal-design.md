@@ -354,3 +354,9 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
 - **Tension à résoudre** : en Q7 on a dit « pas de réputation globale, uniquement la mémoire des PNJ ». Proposition de réconciliation : la réputation d'un royaume n'est pas un compteur mais un **statut légal** décidé par ses autorités (roi, gardes) **à partir de ce qu'elles savent** : libre → recherché → banni → condamné à mort.
 - Chaque royaume peut avoir **son style de justice** (proposition) : Montagne sévère (exécution rapide), Plaines (amendes, travail forcé), Marais (gardes corruptibles).
 
+## Q20 — Statut légal et justice
+
+**Réponse :**
+- Statut légal par royaume, décidé par les autorités à partir de ce qu'elles savent (**Libre → Recherché → Banni → Condamné à mort**) : **validé**.
+- Justices différentes selon les royaumes : **non pour l'instant**, on garde l'idée de côté. On fait simple.
+

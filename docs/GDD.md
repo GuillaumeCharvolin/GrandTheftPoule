@@ -81,7 +81,10 @@ _Brouillon, à valider :_
 ### 5.4 Mort, sauvegarde et justice
 - **Mode hardcore** : mort = fin de partie.
 - **Mode normal** : à la mort, choix entre recharger la **sauvegarde du début de journée** ou **revenir comme nouvel arrivant sur la plage, dans le même monde** (l'ancien personnage reste dans la mémoire des PNJ).
-- **Justice propre à chaque royaume** ; les sanctions dépendent du royaume et du crime, jusqu'à l'**exécution immédiate**.
+- **Statut légal** du joueur dans chaque royaume : **Libre → Recherché → Banni → Condamné à mort**.
+  - Ce n'est pas un compteur : les autorités (roi, gardes) le décident **à partir de ce qu'elles savent** (témoins qui ont fait leur rapport).
+  - L'exécution immédiate est possible.
+- Même système de justice dans les 3 royaumes (pour l'instant).
 
 ## 6. Progression
 - Le joueur commence **sans rien ni personne** : il arrive par la plage.

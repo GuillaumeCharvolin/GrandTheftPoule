@@ -26,3 +26,11 @@ Idées pas encore tranchées.
 ## Jouer son propre jeune après la mort (Q25)
 - Si le joueur a eu un jeune, il peut continuer la partie en l'incarnant (en plus de « sauvegarde du jour » et « nouvel arrivant »).
 
+## ⚠️ Donner des raisons de faire le bien (Q37) — IMPORTANT
+- Constat de l'utilisateur : le jeu tourne trop autour de la mort et de l'assassinat.
+- Il faut de **vraies difficultés qui attaquent les villageois**, pour que faire le bien ait du sens, et un gameplay « bien » qui soit **cool aussi**.
+- Pistes à explorer (Claude) : raids des bandes de bandits, loups dans la forêt la nuit, maladie (remèdes de l'herboriste), mauvaise récolte / famine, incendie, noyade accidentelle, querelles entre voisins à apaiser, un garde corrompu à démasquer, et les Jokers « chaos » eux-mêmes.
+
+## Déplacer ou cacher un corps (Q37)
+- Reporté. Idée : « Prendre » sur un mort = le porter ; le jeter à l'eau, l'enterrer, le cacher.
+

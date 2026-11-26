@@ -125,3 +125,17 @@ Notation : 🎲 = bifurcation au hasard, ❓ = bifurcation conditionnelle, 🗣�
 - **Limite 3 (autorité cassée) → réglée par la limite 1 (attentes) et par la redondance des rôles.** On construit des rôles de plus en plus complets qui **gravitent les uns autour des autres**, avec des recouvrements. Exemple : le jour 3, les nobles vont à la cour ; s'il n'y a pas de roi, ils complotent pour que l'un d'eux prenne sa place. Chaque fonction importante est surveillée par plusieurs rôles. On enrichit le jeu rôle après rôle.
 - **Limite 4 (dérive des opinions) → effet de saturation.** Un changement d'opinion pèse moins quand on est déjà proche de l'extrême : à −90, un −10 de plus ne change presque rien. (Plus l'oubli lent vers le point de départ.)
 - **Limite 5 (lisibilité) → comme RimWorld : on voit les personnages interagir** à l'écran. Reste à régler le chevauchement des bulles (voir proposition dans la conversation, Q36).
+
+## 9. Attentes (validé, Q37)
+
+- Une attente = **qui attend · quoi · où · quand · tolérance**. Exemples : le roi attend l'impôt au trésor le jour 1 vers midi ; le roi attend le retour du messager le jour 2 au soir ; le capitaine attend chaque garde à son poste ; les nobles attendent le roi à la cour le jour 3 ; un époux attend son conjoint à la maison la nuit.
+- Attente non remplie → fait « X n'est pas là où il devrait être », qui circule comme une rumeur ; la personne agit selon son rôle (chercher, prévenir un garde, demander une enquête, comploter).
+- Chercher = aller au dernier endroit où quelqu'un a vu la personne.
+- Trouver un corps crée un fait de découverte.
+- Effet pour le joueur : une fenêtre de temps entre le crime et sa découverte.
+
+## 10. Bulles d'interaction (validé, Q37)
+
+- On n'entend que ce qui est proche.
+- Tout près (≤ 3 cases) : phrase complète. Moyenne distance (≤ 8 cases) : icône seule (💰 impôt, 🛡️ escorte, ✔️/✖️ réponse, ❤️ cadeau, ❗ alerte…). Loin : rien.
+- Une bulle par personnage ; les bulles qui se chevauchent se décalent vers le haut.

@@ -564,3 +564,11 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 - Limite 5 : comme RimWorld, on voit visuellement les personnages interagir. Question ouverte : comment rendre ça lisible quand les dialogues se chevauchent.
 - L'utilisateur veut **continuer à réfléchir à ces systèmes** avant de coder : c'est très important.
 
+## Q37 — Attentes, corps, bulles
+
+**Réponse :**
+- **Attentes** (qui attend quoi, où, quand ; famille qui remarque une disparition ; recherche au dernier endroit où la personne a été vue ; découverte du corps) : **validé**.
+- Note importante pour plus tard : le jeu tourne trop autour de la mort et de l'assassinat. Il faudra des **raisons de faire le bien**, avec de vraies difficultés qui attaquent les villageois, et un gameplay « bien » qui soit cool aussi. (→ idées en vrac)
+- Déplacer / cacher un corps : pas pour l'instant.
+- **Bulles** (on n'entend que ce qui est proche ; phrase complète tout près, icône à moyenne distance, rien au loin ; une bulle par personnage, décalage en cas de chevauchement) : **validé, très apprécié**.
+

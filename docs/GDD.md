@@ -63,6 +63,16 @@ _Brouillon, à valider :_
 - **Naissance :**
   - *Arrivée par la plage* si le joueur ne fait rien de marquant pendant un moment.
   - *Transformation d'un PNJ existant* selon les événements : **vengeance** (victime du joueur), **chaos** (a tout perdu, devient fou), **admiration** (veut imiter et dépasser le joueur).
+- **Objectifs selon la naissance :**
+
+| Naissance | Objectif |
+|---|---|
+| Arrivé par la plage | Une ambition tirée au hasard (roi, marchand, héros du peuple…), comme un joueur |
+| Vengeance | Ruiner ou tuer le joueur, directement ou par manipulation |
+| Chaos | Détruire l'ordre : guerres, empoisonnements, récoltes brûlées ; pas de cible précise |
+| Admiration | Atteindre la même ambition que le joueur avant lui, ou aller plus loin |
+
+- Un Joker peut **changer d'objectif** selon les événements (ex. admiration → vengeance s'il est trahi).
 
 ### 5.2 Mémoire et rumeurs
 - Petit nombre de PNJ, tous importants.

@@ -372,3 +372,7 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
 - Attention au rythme : avec des semaines de 5 jours, un « mois » de 4 semaines ≈ 20 jours ≈ 3 h 20 de jeu, soit plus qu'une partie type. Proposition : pour les crimes graves, le roi **envoie immédiatement un messager** aux autres royaumes (événement déclenché, pas calendaire).
 - Bonus systémique : ce messager est **physique et interceptable**. Tuer le messager qui porte ton avis de recherche = tu restes libre dans les autres royaumes. Ça reboucle sur l'histoire du pont (Q3).
 
+## Q21 — Objectifs des Jokers
+
+**Réponse :** tableau proposé validé tel quel. Un Joker peut **changer d'objectif** en cours de route (ex. admiration → vengeance s'il est trahi).
+

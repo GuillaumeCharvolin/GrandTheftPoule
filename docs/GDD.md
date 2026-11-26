@@ -47,6 +47,13 @@ _Brouillon, à valider :_
 - **Mentir** = transmettre un faux fait. Calomnie, faux témoignage et fausses rumeurs sont des actions du jeu.
 - Il n'y a pas de réputation globale : l'opinion d'un village ou d'un royaume émerge de ce que savent ses habitants.
 
+### 5.3 Craft et savoir-faire
+- Actions de base (ramasser, porter, récolter) : accessibles à tous.
+- Les 3 savoir-faire (forge, bâtisse, cuisine & herboristerie) sont **binaires** (on sait ou non) et s'**apprennent auprès d'un artisan**.
+- Presque tous les moyens sont possibles pour se faire enseigner (amitié, travail, paiement, menace…), à équilibrer à l'usage.
+- Craft minimaliste : matériaux + atelier + savoir → produit.
+- Le joueur et les Jokers peuvent eux-mêmes devenir porteurs d'un savoir-faire, et l'enseigner.
+
 ## 6. Progression
 - Le joueur commence **sans rien ni personne** : il arrive par la plage.
 - **Aucune stat RPG.** La progression est entièrement dans le monde :

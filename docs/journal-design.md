@@ -265,3 +265,7 @@ Exemple d'histoire qui en découle : le joueur débauche le forgeron de la Côte
 - Pour limiter le coût de dev : craft très simple (matériaux + atelier + savoir → produit), pas de mini-jeu, peu de recettes.
 - Recommandation : **A + C**. Les actions de base (ramasser, porter, récolter) sont toujours possibles ; les 3 savoir-faire s'apprennent auprès d'un artisan, de façon binaire.
 
+## Q15 — Apprentissage des savoir-faire
+
+**Réponse :** recommandation A + C validée. On pourra faire presque tout pour apprendre un savoir-faire (amitié, travail, paiement, menace…) ; on verra à l'usage ce qui marche.
+

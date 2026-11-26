@@ -125,3 +125,17 @@ Questions / réponses dans l'ordre chronologique.
 - Les Jokers n'ont pas de stats non plus → même modèle, IA plus simple.
 - Formule d'influence possible (à affiner) : *réussite d'une demande = opinion que la cible a de toi + écart de rang + prestige de ta tenue + contexte (la demande lui coûte-t-elle ?)*.
 
+## Q7 — Propagation de l'information
+
+**Réponse :** principe **B pur**. Le nombre de PNJ dans le monde sera assez restreint et le jeu très épuré : chaque PNJ a sa mémoire, seuls les témoins savent, l'info circule par le bouche-à-oreille.
+
+(La sous-question « un innocent accusé à ta place » n'a pas été tranchée explicitement ; elle découle naturellement du principe B. À confirmer.)
+
+**Réflexions de Claude :**
+- Petit casting = **chaque PNJ compte** : il a un nom, un rôle, une mémoire, des relations. Plus proche d'une troupe de personnages que d'une foule.
+- Modèle simple pour la mémoire : un PNJ stocke des **faits** du type « *qui* a fait *quoi* à *qui*, *où*, *quand* » + la source (vu de ses yeux / entendu dire).
+- Le bouche-à-oreille = des PNJ qui se croisent et **s'échangent des faits** (taverne, marché, trajets). Possibilité de déformation (à décider).
+- Conséquence gratuite : **mentir = injecter un faux fait** dans la tête d'un PNJ. Le mensonge, la calomnie, le faux témoignage deviennent des actions naturelles du système. Ça donne du sens au défi « ne jamais mentir » (Q4).
+- Faire taire un témoin (soudoyer, menacer, éliminer) avant qu'il parle devient une mécanique en soi.
+- L'opinion d'un « groupe » n'existe pas en tant que telle : elle **émerge** de ce que savent ses membres.
+

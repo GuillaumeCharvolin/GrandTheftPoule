@@ -40,6 +40,13 @@ _Brouillon, à valider :_
   - *Arrivée par la plage* si le joueur ne fait rien de marquant pendant un moment.
   - *Transformation d'un PNJ existant* selon les événements : **vengeance** (victime du joueur), **chaos** (a tout perdu, devient fou), **admiration** (veut imiter et dépasser le joueur).
 
+### 5.2 Mémoire et rumeurs
+- Petit nombre de PNJ, tous importants.
+- Chaque PNJ a sa **propre mémoire** : des faits (qui a fait quoi à qui, où, quand) et leur source (vu / entendu).
+- Seuls les **témoins** savent au départ. L'information circule ensuite par **bouche-à-oreille**, quand les PNJ se rencontrent.
+- **Mentir** = transmettre un faux fait. Calomnie, faux témoignage et fausses rumeurs sont des actions du jeu.
+- Il n'y a pas de réputation globale : l'opinion d'un village ou d'un royaume émerge de ce que savent ses habitants.
+
 ## 6. Progression
 - Le joueur commence **sans rien ni personne** : il arrive par la plage.
 - **Aucune stat RPG.** La progression est entièrement dans le monde :

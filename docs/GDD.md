@@ -3,13 +3,16 @@
 > Document vivant. Ne contient que les décisions validées.
 
 ## 1. Pitch
-_À définir_
+_Brouillon :_ un bac à sable médiéval en 2D vue du dessus, sur une île partagée entre 3 royaumes, où le monde réagit à ce que fait le joueur et où des « Jokers », des rivaux qui jouent avec les mêmes règles que lui, apparaissent selon son comportement.
 
 ## 2. Piliers du design
 _À définir_
 
 ## 3. Public, plateforme, contraintes
-_À définir_
+- Plateforme : PC.
+- Dev solo, quelques heures par semaine, projet loisir.
+- Assets : générés par IA de préférence, retouchés à la main si besoin.
+- Objectif : s'amuser et explorer le dev de jeu avec Claude Code et les outils IA.
 
 ## 4. Boucle de gameplay
 _À définir_
@@ -21,10 +24,11 @@ _À définir_
 _À définir_
 
 ## 7. Univers et narration
-_À définir_
+- Médiéval.
+- Une île, 3 royaumes.
 
 ## 8. Direction artistique et son
-_À définir_
+- 2D vue du dessus, style simple (réf. Enter the Gungeon, RPG Maker).
 
 ## 9. Scope : MVP et versions suivantes
 _À définir_

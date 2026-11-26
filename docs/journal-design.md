@@ -228,3 +228,21 @@ Principes de répartition :
 
 Exemple d'histoire qui en découle : le joueur débauche le forgeron de la Côte pour la Montagne → la Montagne forge elle-même ses armes avec son fer → elle devient trop puissante → Plaines et Côte s'allient contre elle.
 
+## Q13 — Corrections sur la répartition
+
+**Réponse, trois problèmes :**
+1. La disposition en ligne (Montagne → Plaines → Côte) ne va pas : les **3 royaumes doivent être aux 3 extrémités de l'île**.
+2. Une Montagne sans pierre, c'est bizarre.
+3. Les meilleurs forgerons sur la Côte, c'est bizarre.
+
+**Nouvelle proposition de Claude :**
+- Île en **triangle** : un royaume à chaque pointe, une zone sauvage au centre (forêt, collines, bandits). Le fleuve descend de la Montagne, traverse le centre et rejoint la mer entre les deux autres royaumes → ponts = points stratégiques.
+- La Côte devient la **Côte des Marais** : le fer y vient du **fer des marais** (minerai réel, extrait des tourbières au Moyen Âge).
+- Les armes demandent **les trois royaumes** : fer (Marais) + charbon de bois (Plaines) + forge (Montagne).
+
+| | Nourriture | Matériau | Savoir-faire | Faiblesse |
+|---|---|---|---|---|
+| ⛰️ Montagne (nord) | Moutons | Pierre | Forge | Pas de fer ni de bois → sa forge dépend des deux autres ; moutons lents |
+| 🌾 Plaines boisées (sud-ouest) | Blé | Bois | Cuisine & herboristerie | Ni pierre ni fer → pas de murs, pas d'armes |
+| 🐟 Côte des Marais (sud-est) | Poisson | Fer | Bâtisse (charpente, ports, ponts) | Poisson périssable sans salaison ; bâtisseurs sans pierre |
+

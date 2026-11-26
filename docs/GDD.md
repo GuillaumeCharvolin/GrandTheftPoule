@@ -179,6 +179,7 @@ Au départ, les trois sont **en paix**.
 - Naissance : une femme tombe enceinte → un jeune apparaît. Il prend le rôle du père ou de la mère selon les besoins ; son rang = celui de son métier.
 - Les jeunes peuvent remplacer les morts → la population se renouvelle.
 - Familles des marchands : détaillées lors du plan de la carte.
+- **Cycle de vie** : naissance possible seulement si le royaume a assez de nourriture et une maison libre ; **grossesse visible** (délai, connue par rumeur) ; les jeunes deviennent adultes ; les adultes meurent de vieillesse. Durées à équilibrer.
 
 ## 8. Direction artistique et son
 - 2D vue du dessus, style simple (réf. Enter the Gungeon, RPG Maker).

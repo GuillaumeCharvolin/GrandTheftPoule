@@ -447,3 +447,12 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
   - Les jeunes deviennent-ils adultes ? Les adultes vieillissent-ils et meurent-ils ?
 - Idée annexe : à la mort du joueur, **continuer en jouant son propre jeune** (s'il en a un), en plus des options de Q19.
 
+## Q26 — Cycle de vie
+
+**Réponse :**
+- Limite des naissances (nourriture + maison libre) : validée (« c'est le sens de ce que je voulais dire »).
+- **Grossesse visible** : validée.
+- **Les jeunes deviennent adultes.**
+- **Les adultes meurent de vieillesse** au bout d'un moment.
+- Tout cela sera à **équilibrer et tester en boucle**.
+

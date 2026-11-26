@@ -198,3 +198,15 @@ Questions / réponses dans l'ordre chronologique.
   - Matériaux : fer = armes/outils solides ; pierre = bâtiments et fortifications ; bois = construction rapide, barques, chauffage.
   - Nourriture : blé = se stocke longtemps ; poisson = très nourrissant mais périssable (sauf si cuisiné/salé) ; baies = peu nourrissantes.
 
+## Q11 — Retour sur la répartition
+
+**Réponse :**
+- Le principe de la **matrice 3×3** plaît.
+- Mais **pas convaincu par les ressources et aliments choisis**, ni par leur utilité.
+- **Artisans = ressources** : validé avec enthousiasme.
+- (Q11b, « le joueur peut-il crafter/construire lui-même ? », reste en suspens.)
+
+**Réflexions de Claude :**
+- Le problème de fond : on a choisi les ressources par leur *nature* (ce qui « fait médiéval ») au lieu de leur *fonction*. Blé et poisson étaient redondants parce qu'ils servaient à la même chose.
+- Nouvelle règle proposée : **chaque ressource doit alimenter une mécanique du jeu déjà décidée** (famine, vêtements/apparence, taverne/rumeurs, assassinat, guerre, fleuve, monuments…). Si une ressource ne sert à aucune mécanique, on la retire.
+

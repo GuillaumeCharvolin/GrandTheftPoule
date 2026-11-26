@@ -486,3 +486,8 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
   - Alternative pour le prototype : formes simples ou packs libres (par ex. le générateur LPC, déjà en couches, licence à respecter).
 - Stratégie : **placeholders d'abord**, assets définitifs une fois les mécaniques validées.
 
+## Q29 — MVP
+
+**Réponse :** MVP « Un village, un Joker » **validé** (« on aura déjà pas mal de matière »).
+Graphismes : peu importe pour l'instant ; Claude peut générer des placeholders rapides, même moches ou peu cohérents.
+

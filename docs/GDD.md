@@ -198,7 +198,18 @@ Au départ, les trois sont **en paix**.
 - ~5 thèmes musicaux + bruitages. À détailler plus tard.
 
 ## 9. Scope : MVP et versions suivantes
-_À définir_
+
+### MVP : « Un village, un Joker » (validé)
+- **1 royaume** (les Plaines), ~20 PNJ avec routines, cycle jour/nuit, semaine.
+- Les **5 verbes** : prendre, poser, attaquer, parler, acheter.
+- **Mémoire, témoins, rumeurs**, taverne.
+- **Gardes et statut légal** (libre, recherché, condamné).
+- **1 Joker** arrivé par la plage, avec un objectif simple.
+- Graphismes : placeholders générés rapidement (moches acceptés).
+
+**Hors MVP** : les 2 autres royaumes, commerce entre royaumes, guerre et batailles, craft et apprentissage, naissances et cycle de vie, Jokers vengeance/chaos/admiration, musique.
+
+**Test du MVP** : voler, mentir à un garde et repérer un Joker est-il déjà amusant dans un seul village ?
 
 ## 10. Choix techniques
 _À définir (en dernier)_

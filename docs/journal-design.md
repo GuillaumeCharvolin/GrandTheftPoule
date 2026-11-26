@@ -406,3 +406,23 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
 - Conséquences émergentes : un village reculé ignore que le roi a changé tant que la nouvelle n'est pas arrivée ; un imposteur avec une couronne volée peut tromper ceux qui ne connaissent pas le vrai roi ; un nouveau roi doit faire **connaître** son règne.
 - Distinction à poser : **classe** (métier, routine : fermier, garde…) ≠ **titre** (rang social : paysan, chevalier, noble, roi…).
 
+## Q24 — Rangs sociaux
+
+**Réponse :**
+- Modèle « titre = fait + insigne » : **validé**.
+- Rangs, du plus bas au plus haut : **Hors-la-loi** (et ses variantes) → **Étranger / sans titre** (titre inconnu) → **Paysan** → **Artisan** → **Garde** → **Noble** → **Roi**.
+- Les **marchands n'ont pas de titre**.
+- Les **bandits** sont une catégorie de hors-la-loi.
+
+**Réflexions de Claude :**
+- Hors-la-loi se relie au **statut légal** (Q20) : être « recherché », « banni » ou « condamné » dans un royaume = être hors-la-loi aux yeux de ceux qui le savent. Un seul système.
+- Les marchands sans titre = hors de la hiérarchie des royaumes, ce qui explique qu'ils circulent librement partout.
+- Pas de rang « chevalier » : un garde qui s'illustre au combat peut être anobli directement.
+- Proposition de casting type par royaume (20 PNJ) :
+  - Couronne (4) : roi, héritier·e (rang noble), 2 nobles.
+  - Garde (5) : 4 gardes, 1 messager (rang garde).
+  - Artisans (3) : 2 artisans de la spécialité (maître + apprenti), 1 aubergiste.
+  - Paysans (8) : 4 sur la nourriture, 4 sur le matériau.
+  - Montagne : bergers + carriers + forgerons. Plaines : fermiers + bûcherons/sauniers + cuisinier·e-herboriste. Marais : pêcheurs + tourbiers + charpentiers.
+- Personnage abandonné : le prêtre (pas de religion dans le design pour l'instant).
+

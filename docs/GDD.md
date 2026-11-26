@@ -103,6 +103,13 @@ _Brouillon, à valider :_
 - **Combat de face** : PV ; dégâts = arme − armure ; une attaque toutes les ~2 s de chaque côté.
 - **Batailles visibles** à l'écran, jamais simulées hors champ (à designer ; petites escarmouches vu la taille du casting).
 
+### 5.6 Rangs et titres
+- Un titre **n'ajoute aucun verbe** : il augmente les chances de réussite des demandes.
+- Titre = un **fait** (« X est roi des Plaines ») connu ou non de chaque PNJ + un **insigne** (couronne, sceau, uniforme…) qui compte dans l'apparence.
+- Rangs : **Hors-la-loi** (bandits, recherchés, bannis, condamnés) → **Étranger / sans titre** → **Paysan** → **Artisan** → **Garde** → **Noble** → **Roi**.
+- Les **marchands** n'ont pas de titre et circulent librement.
+- **Classe** (métier, routine) ≠ **titre** (rang social).
+
 ## 6. Progression
 - Le joueur commence **sans rien ni personne** : il arrive par la plage.
 - **Aucune stat RPG.** La progression est entièrement dans le monde :

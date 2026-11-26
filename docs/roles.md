@@ -102,3 +102,20 @@ Notation : 🎲 = bifurcation au hasard, ❓ = bifurcation conditionnelle, 🗣�
 - **Éloigner** quelqu'un : vanter ses mérites au capitaine → il est nommé garde de nuit → sa maison est vide la nuit.
 - **Créer une vacance** puis **prendre la place** : éliminer le collecteur, se faire apprécier du roi, accepter la charge.
 - **Faire échouer l'impôt** : monter les paysans contre le collecteur, qui essuie des refus.
+
+## 7. Limites du système (analyse, Q35)
+
+| # | Limite | Risque | Parade proposée |
+|---|---|---|---|
+| 1 | **L'absence n'est pas un événement** | Si personne n'a vu le collecteur mourir, le roi ne l'apprend jamais → charge vacante pour toujours | Les rôles ont des **attentes** (« l'impôt arrive au trésor le jour 1 à midi »). Une attente non remplie crée un fait (« le collecteur n'est pas revenu ») et déclenche une demande d'enquête. |
+| 2 | **Conflits d'obligations** | Un garde est à la fois à son poste, sollicité pour une escorte et appelé par le capitaine | Une **pile de priorités** unique : survie > combat > mission acceptée > charge > schedule > habitudes. Un PNJ occupé refuse. |
+| 3 | **Boucles et spam** | Le collecteur redemande sans fin à des gardes qui refusent | Chaque demande a un **délai avant de la reposer** à la même personne, et chaque responsabilité un **plan B** (partir seul, abandonner). |
+| 4 | **Cascades** | Plus de gardes → le capitaine recrute des fermiers → champs vides → famine | C'est voulu (l'organique), mais il faut des **planchers** (on ne recrute pas le dernier fermier) et des tests longs pour repérer les spirales. |
+| 5 | **Chaîne d'autorité cassée** | Roi et héritière morts → plus personne ne nomme | Une **chaîne de succession des autorités** : roi → héritier → noble le plus haut placé → capitaine. Sans autorité : vacance. |
+| 6 | **Opinions qui dérivent** | Au bout d'une semaine, tout le monde se déteste, ou au contraire tout se fige | Les opinions **reviennent lentement vers leur point de départ** (oubli) ; une même rumeur ne compte **qu'une fois** par personne (identifiant d'événement). |
+| 7 | **L'argent achète tout** | Les cadeaux font monter l'opinion → on soudoie tout le monde | **Rendements décroissants** sur les cadeaux répétés ; un cadeau trop gros d'un inconnu rend méfiant. |
+| 8 | **Illisibilité pour le joueur** | Sans carnet ni chiffres, le joueur ne comprend pas pourquoi un garde refuse → la richesse devient du bruit | Les **refus donnent une raison** en une phrase (« Pas pour ce vautour. »), et on peut **demander à un PNJ ce qu'il pense de quelqu'un** (menu Parler). |
+| 9 | **Le monde ressemble à une administration** | Des PNJ qui passent leur temps à se demander des choses | Garder **peu de responsabilités** dans le MVP (escorte, impôt, poste, nomination, message) ; chaque nouvelle demande doit créer une opportunité pour le joueur, sinon on ne l'ajoute pas. |
+| 10 | **Coût de réglage** | Des dizaines de chiffres (seuils, deltas, probabilités) qui interagissent | Tous les chiffres dans **un seul fichier de réglages** + des **tests de simulation longue** (10 jours accélérés) qui vérifient que le village reste vivable. |
+| 11 | **IA des Jokers plus difficile** | Planifier avec des demandes qui peuvent échouer | Le Joker évalue ses chances avec la même formule que les PNJ, et replanifie en cas d'échec. Rester sur des objectifs simples au début. |
+| 12 | **Le temps** | Une demande physique prend du temps ; une journée dure 10 min | Des demandes courtes ; des durées d'attente plafonnées ; on vérifie dans les tests que les tâches de la semaine aboutissent quand personne ne perturbe. |

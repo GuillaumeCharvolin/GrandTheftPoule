@@ -552,3 +552,7 @@ Graphismes : peu importe pour l'instant ; Claude peut générer des placeholders
 
 **Suite :** Claude détaille tous les rôles du MVP dans `docs/roles.md` (à valider).
 
+## Q35 — Limites du système de rôles
+
+L'utilisateur demande une réflexion sur les limites du système. Analyse ajoutée à `docs/roles.md` (section 7) : 12 limites et leurs parades. Les plus importantes : l'absence n'est pas un événement (→ attentes des rôles), les conflits d'obligations (→ pile de priorités), la chaîne d'autorité cassée (→ succession des autorités), la dérive des opinions (→ oubli + dédoublonnage), l'illisibilité pour le joueur (→ refus motivés).
+

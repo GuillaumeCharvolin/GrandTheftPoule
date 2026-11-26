@@ -456,3 +456,16 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
 - **Les adultes meurent de vieillesse** au bout d'un moment.
 - Tout cela sera à **équilibrer et tester en boucle**.
 
+## Q27 — Ton et style visuel
+
+**Réponse :**
+- Ton **ni sérieux, ni comique, ni absurde** : style RPG Maker, quelque chose de **joli et simple**.
+- **Pixel art assez fin et détaillé**, généré par IA.
+- Question sur la lisibilité : où verrait-on la couleur ? Ou bien juste **un chapeau** ?
+
+**Réflexions de Claude :**
+- Taille proposée : tuiles de 32×32 px, personnages d'environ 32×48 px (comparable à RPG Maker MZ) → assez fin pour voir un chapeau, une couronne, une dague.
+- Comme les vêtements se changent (apparence, déguisement), les sprites doivent être **en couches** (« paperdoll ») : corps + tenue + couvre-chef. L'identité de classe vit donc **dans les vêtements eux-mêmes** : se déguiser = littéralement porter la couche d'une autre classe. Cohérence parfaite avec la mécanique.
+- Proposition : **le couvre-chef comme marqueur principal** (très visible en vue du dessus), la couleur de la tenue comme marqueur secondaire.
+- Vigilance IA : la génération d'images peine sur la **cohérence** (même style, même palette, animations dans 4 directions alignées sur la grille). Il faudra des outils spécialisés pixel art et un gabarit de base commun.
+

@@ -182,7 +182,12 @@ Au départ, les trois sont **en paix**.
 - **Cycle de vie** : naissance possible seulement si le royaume a assez de nourriture et une maison libre ; **grossesse visible** (délai, connue par rumeur) ; les jeunes deviennent adultes ; les adultes meurent de vieillesse. Durées à équilibrer.
 
 ## 8. Direction artistique et son
-- 2D vue du dessus, style simple (réf. Enter the Gungeon, RPG Maker).
+- 2D vue du dessus, pixel art **joli et simple**, assez fin (réf. RPG Maker, Enter the Gungeon).
+- Ton : ni sérieux, ni comique, ni absurde. Neutre et agréable.
+- Taille proposée : tuiles 32×32, personnages ~32×48 (à valider).
+- Sprites **en couches** (corps + tenue + couvre-chef) pour gérer vêtements et déguisements.
+- Marqueur de classe : le **couvre-chef** en priorité (proposition), la couleur de tenue en second.
+- Assets générés par IA, retouchés à la main ; prévoir un gabarit et une palette communs pour la cohérence.
 
 ## 9. Scope : MVP et versions suivantes
 _À définir_

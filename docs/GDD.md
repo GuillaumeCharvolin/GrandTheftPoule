@@ -60,6 +60,19 @@ _Brouillon, à valider :_
 - Médiéval.
 - Une île, 3 royaumes.
 
+### Les trois royaumes
+Au départ, les trois sont **en paix**.
+
+| Royaume | Géographie | Produit | A besoin de | Pouvoir |
+|---|---|---|---|---|
+| 🌾 Les Plaines | plaines, traversées par le fleuve | blé | fer (outils) | vieux roi faible, nobles ambitieux |
+| ⛏️ La Montagne | montagne, source du fleuve | fer | poisson et sel | royaume militaire, roi dur |
+| ⚓ La Côte | embouchure du fleuve, port | poisson et sel | blé | royaume marchand riche, petite armée, reine rusée |
+
+- **Cycle des besoins** : Plaines → blé → Côte → poisson et sel → Montagne → fer → Plaines. Couper une route provoque une réaction en chaîne.
+- **Le fleuve** relie les trois royaumes, de la montagne à la mer. Il sert de route commerciale, et ses ponts sont des points stratégiques.
+- **Équilibre des puissances** : si un royaume devient trop puissant, les deux autres s'allient contre lui. Puissance = soldats + or + nourriture (à affiner).
+
 ### Casting (~75 PNJ)
 - ~20 PNJ par royaume (60 au total).
 - 5 marchands itinérants.

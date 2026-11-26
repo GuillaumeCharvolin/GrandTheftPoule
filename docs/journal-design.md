@@ -169,3 +169,7 @@ Questions / réponses dans l'ordre chronologique.
 2. **Foi, Or, Épée** (politique) : chaque royaume a ses propres lois et valeurs. La même action n'a pas les mêmes conséquences selon l'endroit.
 3. **Le fleuve** (géographie) : un fleuve descend de la montagne, traverse les plaines et rejoint la mer. Qui contrôle l'amont tient les autres.
 
+## Q10 — Choix de la configuration des royaumes
+
+**Décision :** configuration 1 (cycle des besoins) + un élément de la configuration 3 (un fleuve). La configuration 2 (lois différentes par royaume) est mise de côté pour plus tard.
+

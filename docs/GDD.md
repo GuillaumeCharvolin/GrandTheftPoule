@@ -40,6 +40,11 @@ _Brouillon, à valider :_
   - Attaquer avec une dague = assassinat ; avec une épée = combat ; avec un fouet = menace ; à mains nues = bousculer (peut faire tomber à l'eau).
 - Le crime n'est pas une action mais une **interprétation des témoins**.
 
+### 5.0b Parler
+- Conversation par **menu d'intentions en arborescence** (pas de dialogue écrit, pas de LLM).
+- Raconter un fait utilise la même grammaire que la mémoire : *[qui] [verbe] [cible]*. Mentir = composer un faux fait.
+- Brouillon : Demander (rumeur, info sur quelqu'un, service, apprentissage) / Raconter (fait connu, fait inventé) / Proposer (échange, travail, alliance, mariage) / Menacer.
+
 ### 5.1 Les Jokers (cœur du jeu)
 - PNJ spéciaux qui jouent selon les mêmes règles et avec les mêmes actions que le joueur.
 - Chaque Joker a un **objectif** et planifie des actions pour l'atteindre.

@@ -299,3 +299,16 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
   - Se déplacer est implicite.
 - « Parler » est le verbe le plus vaste → à détailler.
 
+## Q17 — Conversations
+
+**Réponse :** **option A à 100 %**. On s'approche d'un PNJ, un menu s'ouvre avec des options. Organisation en **arborescence** pour ne pas encombrer l'écran (ou une autre solution d'UI à trouver).
+
+**Réflexions de Claude :**
+- Le menu de « Raconter » peut réutiliser **la même grammaire que la mémoire des PNJ** : *[qui] [a fait quoi] [à qui / à quel objet]*. Dire un fait vrai = choisir un fait de sa mémoire ; mentir = composer un fait avec ces trois menus.
+- La croyance du PNJ dépend de : son opinion du locuteur, le rang, la tenue, et la **vraisemblance** (contredit-il ce qu'il sait déjà ?).
+- Brouillon d'arborescence :
+  - **Demander** → une rumeur / ce qu'il sait sur [personne] / un service / qu'il t'apprenne son métier
+  - **Raconter** → un fait que je connais / inventer un fait : [qui] [verbe] [cible]
+  - **Proposer** → un échange / du travail / une alliance / le mariage
+  - **Menacer** (version verbale de l'intimidation)
+

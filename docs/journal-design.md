@@ -269,3 +269,14 @@ Exemple d'histoire qui en découle : le joueur débauche le forgeron de la Côte
 
 **Réponse :** recommandation A + C validée. On pourra faire presque tout pour apprendre un savoir-faire (amitié, travail, paiement, menace…) ; on verra à l'usage ce qui marche.
 
+## Q16 — Les verbes (explication)
+
+L'utilisateur demande ce qu'est l'approche par « verbes ».
+
+**Définition retenue :** un *verbe* = une action générique que le joueur (ou un PNJ, ou un Joker) peut faire sur le monde. Chaque verbe se définit par :
+- des **conditions** (quand peut-on le faire ?) ;
+- des **effets** (qu'est-ce qui change dans le monde ?) ;
+- des **témoins** (qui l'a vu → faits mémorisés).
+
+Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés à des contextes. Moins de verbes, mais très combinables = plus de liberté pour moins de code. Exemple : « soudoyer » = *donner* + *demander* ; pas besoin d'un verbe dédié.
+

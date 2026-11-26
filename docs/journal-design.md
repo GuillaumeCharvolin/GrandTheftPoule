@@ -506,3 +506,9 @@ Graphismes : peu importe pour l'instant ; Claude peut générer des placeholders
 - Recommandation : **TypeScript + Phaser** (ou PixiJS), outillage Vite + Vitest. Simulation en TypeScript pur, testée sans affichage ; Phaser ne fait que le rendu et les entrées.
 - Avantage clé : Claude peut lancer le jeu dans le navigateur headless du conteneur, prendre des captures et vérifier lui-même.
 
+## Q31 — Moteur et plan du village
+
+**Réponse :**
+- **TypeScript + Phaser : validé.**
+- Plan du village du MVP : Claude fait une proposition complète → `docs/mvp-village.md`.
+

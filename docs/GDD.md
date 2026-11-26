@@ -209,7 +209,11 @@ Au départ, les trois sont **en paix**.
 
 **Hors MVP** : les 2 autres royaumes, commerce entre royaumes, guerre et batailles, craft et apprentissage, naissances et cycle de vie, Jokers vengeance/chaos/admiration, musique.
 
+Détail du village (carte, 20 PNJ, routines, semaine, Joker) : voir `docs/mvp-village.md`.
+
 **Test du MVP** : voler, mentir à un garde et repérer un Joker est-il déjà amusant dans un seul village ?
 
 ## 10. Choix techniques
-_À définir (en dernier)_
+- **TypeScript + Phaser**, jeu web (navigateur), sur Windows comme sur Ubuntu.
+- **Simulation séparée de l'affichage** : la logique (PNJ, mémoire, rumeurs, Jokers) est du TypeScript pur, testé automatiquement sans écran ; Phaser ne fait que le rendu et les entrées.
+- Rôle de l'utilisateur : lancer le jeu, dire ce qui marche ou non, réfléchir à la structure. Claude écrit le code et vérifie lui-même dans un navigateur headless.

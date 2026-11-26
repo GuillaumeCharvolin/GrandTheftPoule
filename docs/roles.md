@@ -1,0 +1,104 @@
+# Rôles, charges, demandes et opinions
+
+> Proposition de Claude après la question 34, à valider. Remplace les routines « par personne » de l'incrément 1.
+
+## 1. Principes
+
+- **Le rôle définit tout.** Un PNJ n'a pas de comportement écrit à la main : il applique le **schedule de son rôle**.
+- Le schedule d'un rôle **ne change pas**, mais il a des **bifurcations** : tirées au hasard (« 50 % de chances d'aller à la taverne ») ou conditionnelles (« si deux gardes ont accepté de m'escorter… »).
+- Le schedule ne parle jamais d'un lieu précis, il parle des **attributs** de la personne : *sa maison*, *son champ*, *son poste*, *son supérieur*. Les attributs sont fixés au départ (fichier des habitants) et peuvent changer en jeu (nomination, mariage, déménagement).
+- Les **charges** (collecteur, capitaine, messager, garde de la porte…) sont des rôles confiés par une autorité. Elles peuvent être **vacantes**.
+- Chaque sous-action qui implique quelqu'un d'autre est **la responsabilité d'un rôle**, qui doit **la demander** en allant parler à la personne. La demande peut être **refusée**.
+
+## 2. Attributs d'un personnage
+
+| Attribut | Exemple |
+|---|---|
+| `maison` | la ferme de Josse |
+| `lieuDeTravail` | sa parcelle de champ, son poste de garde, la boutique |
+| `superieur` | le capitaine pour un garde, le roi pour le collecteur |
+| `charges` | collecteur d'impôt, garde de la porte (jour)… |
+| `foyer` | les personnes qui vivent sous son toit (pour l'impôt) |
+| `liens` | époux, parent, ami, rival… (écrits à la main) |
+| `opinions` | ce qu'il pense de chaque personne qu'il connaît |
+
+## 3. Les demandes
+
+Une demande, c'est le verbe **Demander** : le même pour le joueur, les PNJ et les Jokers.
+
+1. Le demandeur **va physiquement voir** la personne (ça prend du temps, ça se voit).
+2. La personne répond **oui ou non** selon :
+
+> **opinion** qu'elle a du demandeur + **devoir** (le demandeur est son supérieur ?) + **écart de rang** − **coût** de la demande − **occupation** (elle dort, elle travaille, elle est en combat)
+
+3. Un refus fait un peu baisser l'opinion du demandeur envers celui qui refuse.
+
+Types de demandes du MVP : *m'escorter*, *payer l'impôt*, *prendre un poste*, *accepter une charge*, *porter un message*, et plus tard toutes les demandes du joueur (menu Parler).
+
+## 4. Opinions (version simple)
+
+- Un nombre de **−100 à +100** par paire de personnes, lu en paliers : **hostile** (< −50), **méfiant** (< −10), **neutre**, **amical** (> 10), **loyal** (> 50). On n'affiche jamais le chiffre.
+- **Point de départ** : les liens (époux +60, parent/enfant +50, ami +40, frère/sœur +40, oncle/neveu +30, rival −40) et des biais de classe (même classe +10, tout le monde respecte le roi +20, les gardes se méfient des étrangers −10).
+- **Ce qui la fait bouger** :
+
+| Cause | Effet sur l'opinion envers l'auteur |
+|---|---|
+| L'avoir **vu** voler | −20 (−35 si c'est moi ou un proche la victime) |
+| L'avoir vu agresser | −40 |
+| L'avoir vu tuer ou empoisonner | −80 |
+| L'avoir **entendu dire** (rumeur) | la moitié |
+| Un service rendu, un cadeau | +5 à +20 |
+| Un refus | −5 |
+
+## 5. Les rôles du village
+
+Notation : 🎲 = bifurcation au hasard, ❓ = bifurcation conditionnelle, 🗣️ = demande faite à quelqu'un.
+
+### Fermier · Bûcheron · Saunier
+- Attributs : `maison`, `lieuDeTravail` (sa parcelle, sa coupe, son bassin de sel).
+- 6 h → se lever. 7 h–18 h → travailler à son lieu de travail.
+  - Fermier, jour 3 (marché) : le matin, vendre son blé sur la place.
+- 18 h → 🎲 50 % taverne, sinon dîner chez lui. Jour 5 : 🎲 90 % fête.
+- 22 h → dormir chez lui.
+
+### Herboriste (maître / apprenti) · Aubergiste
+- Attributs : `maison`, `lieuDeTravail` (la boutique, la taverne).
+- Journée : tenir la boutique (le maître vend ; l'apprenti prépare). Aubergiste : sert jusqu'à minuit.
+- Soir : maître 🎲 20 % taverne ; apprenti 🎲 60 % taverne.
+
+### Garde (charge, nommé par le capitaine)
+- Attributs : `maison` (la caserne), `poste` (porte-jour, porte-nuit ou patrouille), `superieur` (le capitaine).
+- Schedule selon son poste ; repos le reste du temps (🎲 50 % taverne le soir).
+- ❓ S'il a accepté une demande d'**escorte**, il suit la personne escortée jusqu'à la fin de la mission, puis reprend son poste.
+- Jour 4 au soir : réunion à la caserne.
+
+### Capitaine (charge, nommé par le roi)
+- Comme un garde, en patrouille.
+- 🗣️ Responsabilité : si un **poste est vide** (garde mort, absent ou parti), il demande à un autre garde de le prendre. S'il n'y a plus de gardes, il demande à un paysan qu'il estime de **devenir garde**.
+- 🗣️ Jour 4 : il préside la réunion (il recueille ce que savent les gardes ; l'usage complet arrive avec la justice).
+
+### Collecteur d'impôt (charge, nommé par le roi)
+- Attributs : `maison`, liste des foyers à visiter.
+- Jour 1, 8 h : 🗣️ il va à la caserne et **demande à deux gardes de l'escorter**. Il attend au plus une demi-heure. ❓ Pas assez de volontaires → il part avec ceux qu'il a, ou seul.
+- 8 h 30–12 h : tournée des foyers. 🗣️ À chaque foyer, il **demande l'impôt** au chef de famille (qui peut refuser s'il n'aime pas le collecteur, ou s'il n'a pas l'or).
+- 12 h : il dépose l'or au trésor. Le reste de la semaine : tient les comptes au château.
+
+### Messager (charge, nommé par le capitaine)
+- Jour 2, 7 h : 🗣️ le roi lui **confie un message** (une lettre, objet réel). Il part vers l'est par le pont, revient le soir et remet la réponse au roi.
+- Autres jours : attend les ordres dans la cour.
+
+### Roi
+- Journée au trône, dîner à 19 h dans la grande salle.
+- 🗣️ Responsabilités :
+  - Jour 2, 7 h : confier le message au messager.
+  - **Charge vacante** (collecteur, capitaine, messager) : dès qu'il **apprend** que le titulaire est mort ou parti, il demande au candidat éligible qu'il estime le plus d'accepter la charge.
+
+### Héritière, Nobles, Marchand
+- Inchangés pour l'instant : promenade, comptes, étal le jour du marché.
+
+## 6. Ce que ça permet au joueur
+
+- **Isoler** le collecteur : le brouiller avec les gardes → aucun ne l'escorte → il traverse le pont seul.
+- **Éloigner** quelqu'un : vanter ses mérites au capitaine → il est nommé garde de nuit → sa maison est vide la nuit.
+- **Créer une vacance** puis **prendre la place** : éliminer le collecteur, se faire apprécier du roi, accepter la charge.
+- **Faire échouer l'impôt** : monter les paysans contre le collecteur, qui essuie des refus.

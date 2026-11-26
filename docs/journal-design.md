@@ -543,3 +543,12 @@ Graphismes : peu importe pour l'instant ; Claude peut générer des placeholders
 - Les nominations sont aussi des demandes : le roi demande à quelqu'un de devenir collecteur ; il choisit le candidat qu'il estime le plus.
 - Charge vacante sans candidat (33c) : la charge reste vacante, les demandes échouent.
 
+## Q34 — Schedules de rôle et opinions
+
+**Réponse :**
+- Les schedules se déplacent dans les **rôles** et pointent vers des **attributs** : un fermier ne rentre pas dans « la maison X », il rentre dans **sa** maison (attribut), comme beaucoup d'autres choses qu'on avait prévu de passer en attributs. Ça donne de la cohérence.
+- **Chaque rôle a un schedule fixe, avec des bifurcations possibles.**
+- Le système d'opinion proposé (point de départ = liens + biais de classe ; évolue selon ce qu'on a vu, entendu, subi) : **validé, en version simple**.
+
+**Suite :** Claude détaille tous les rôles du MVP dans `docs/roles.md` (à valider).
+

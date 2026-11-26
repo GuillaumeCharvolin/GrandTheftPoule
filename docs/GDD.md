@@ -31,7 +31,14 @@ _Brouillon, à valider :_
 - Le comportement du joueur est suivi (profil) ; il alimente les réactions du monde et l'apparition des Jokers.
 
 ## 5. Mécaniques
-_À définir_
+
+### 5.1 Les Jokers (cœur du jeu)
+- PNJ spéciaux qui jouent selon les mêmes règles et avec les mêmes actions que le joueur.
+- Chaque Joker a un **objectif** et planifie des actions pour l'atteindre.
+- **Cachés** : le joueur ne sait pas qui est un Joker, mais ils laissent des traces (rumeurs, événements anormaux) qui permettent d'enquêter.
+- **Naissance :**
+  - *Arrivée par la plage* si le joueur ne fait rien de marquant pendant un moment.
+  - *Transformation d'un PNJ existant* selon les événements : **vengeance** (victime du joueur), **chaos** (a tout perdu, devient fou), **admiration** (veut imiter et dépasser le joueur).
 
 ## 6. Progression
 _À définir_

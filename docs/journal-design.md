@@ -91,3 +91,23 @@ Questions / réponses dans l'ordre chronologique.
 - « Ne jamais mentir », « tueur en série » → le jeu doit **suivre le comportement du joueur** (profil : violence, honnêteté, générosité, cupidité…). Ce même profil peut servir à faire apparaître les Jokers. Un seul système, deux usages.
 - Risque de scope : une île faite main demande du contenu. → viser une île **petite mais dense** (peu de lieux, beaucoup d'interactions par lieu), comme une carte de *Hitman*.
 
+## Q5 — Naissance d'un Joker
+
+**Réponse :**
+- **Arrivée par la plage** (comme le joueur) au bout d'un moment, **si le joueur ne fait rien de marquant**.
+- Sinon, **un PNJ existant devient Joker** à cause des actions du joueur ou des événements du monde :
+  - **Vengeance** : le joueur a eu un impact catastrophique sur lui.
+  - **Chaos** : il a perdu la foi (par ex. famine) et devient fou.
+  - **Admiration** : il admire le joueur, veut lui ressembler, le concurrencer, aller plus loin que lui.
+- Le joueur **ne sait pas** qui est un Joker.
+- Fonctionnement : un Joker a un **objectif X** et enchaîne des actions pour l'atteindre.
+
+**Réflexions de Claude :**
+- Deux modes de naissance aux rôles différents :
+  - *Arrivée par la plage* = **pression anti-passivité**. Si tu ne fais rien, quelqu'un d'autre va jouer à ta place.
+  - *Transformation* = **conséquence**. Tes actes créent tes propres ennemis (ou fans).
+- Idée de lore : le joueur arrive aussi par la plage. Du point de vue de l'île, **le joueur est peut-être lui-même un Joker**. Les Jokers = « ceux qui viennent de la mer » et qui bousculent l'ordre établi.
+- Techniquement : « objectif → actions » = IA par planification (type GOAP). Le Joker choisit parmi **les mêmes actions que le joueur**. Les PNJ normaux, eux, suivent des routines.
+- Danger du Joker caché : s'il est *invisible*, le joueur ne le remarque jamais et le système ne sert à rien. Il doit **laisser des traces** : rumeurs, événements anormaux, PNJ qui parlent d'un étranger, ses actions dans le monde. Le joueur doit pouvoir **enquêter** et le démasquer.
+- Le Joker « chaos » par famine se relie directement à l'histoire des moutons (Q3) : le joueur peut créer son propre Joker sans le vouloir.
+

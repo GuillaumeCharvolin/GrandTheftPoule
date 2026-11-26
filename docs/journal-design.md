@@ -528,3 +528,18 @@ Graphismes : peu importe pour l'instant ; Claude peut générer des placeholders
 - **Remplacement organique** : quand le titulaire meurt, l'autorité (le roi pour le collecteur, le capitaine pour les gardes) nomme un remplaçant éligible **seulement quand elle apprend la nouvelle**. Entre-temps la charge est vacante (l'impôt n'est pas collecté…).
 - Le joueur peut **obtenir une charge** → nouvelle voie vers le pouvoir (ex. se faire nommer collecteur après avoir éliminé l'ancien).
 
+## Q33 (suite) — Les charges deviennent actives
+
+**Réponse de l'utilisateur :**
+- Idée plus organique : les rôles ne sont pas que des horaires, ils sont **actifs**. Ex. : le collecteur a la charge de **demander à deux gardes** de l'accompagner avant sa tournée ; s'il n'en trouve pas assez, il part seul.
+- Pas de « Hervé va à la taverne » écrit à la main : plutôt « les fermiers ont x % de chances d'aller à la taverne ». **Le rôle définit tout.**
+- Chaque sous-action souhaitable est **la responsabilité du rôle de quelqu'un, qui doit la demander**.
+- Intérêt : un garde qui n'aime pas le collecteur refusera → on peut **isoler** le collecteur. Ou, pour éloigner quelqu'un de chez lui, on peut **vanter ses mérites** à une autorité qui le nommera responsable ailleurs.
+
+**Synthèse de Claude :**
+- C'est la symétrie joueur/PNJ appliquée au social : les PNJ utilisent **le même verbe « Demander »** que le joueur. Une demande est physique (il faut aller voir la personne et lui parler) et peut être **refusée**.
+- La réponse dépend de : l'opinion que la personne a du demandeur, l'écart de rang, ce que la demande lui coûte, ce qu'elle est en train de faire.
+- Conséquence : il faut un **système d'opinion entre PNJ** (pas seulement envers le joueur). Il devient central.
+- Les nominations sont aussi des demandes : le roi demande à quelqu'un de devenir collecteur ; il choisit le candidat qu'il estime le plus.
+- Charge vacante sans candidat (33c) : la charge reste vacante, les demandes échouent.
+

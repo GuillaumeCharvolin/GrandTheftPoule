@@ -46,6 +46,14 @@ _Brouillon, à valider :_
 - Raconter un fait utilise la même grammaire que la mémoire : *[qui] [verbe] [cible]*. Mentir = composer un faux fait.
 - Brouillon : Demander (rumeur, info sur quelqu'un, service, apprentissage) / Raconter (fait connu, fait inventé) / Proposer (échange, travail, alliance, mariage) / Menacer.
 
+### 5.0 bis Charges actives (rôles)
+- **Classe** = métier et savoir-faire. **Charge** = fonction confiée par une autorité (collecteur, capitaine, messager, garde de la porte…), qui peut être vacante.
+- Le comportement vient du **rôle**, avec des probabilités par classe (ex. un fermier a x % de chances d'aller à la taverne le soir), pas de scripts par personne.
+- Les charges sont **actives** : chaque sous-action est la responsabilité d'un rôle, qui doit la **demander** à quelqu'un. Ex. : le collecteur va demander à deux gardes de l'escorter ; s'il n'en trouve pas assez, il part seul.
+- Les PNJ utilisent le **même verbe « Demander »** que le joueur ; une demande peut être refusée selon l'opinion, le rang, le coût et l'occupation du moment.
+- Les nominations sont des demandes : une autorité nomme le candidat qu'elle estime le plus. Sans candidat, la charge reste vacante.
+- Leviers pour le joueur : brouiller deux PNJ pour qu'ils se refusent des services ; vanter les mérites de quelqu'un pour qu'on le nomme ailleurs ; obtenir soi-même une charge.
+
 ### 5.0 bis Conversations
 - On s'approche d'un PNJ → un **menu d'intentions en arborescence** s'ouvre.
 - Le PNJ répond de façon **scriptée et courte** (oui / non + une phrase type selon sa classe).

@@ -15,3 +15,11 @@ Idées pas encore tranchées.
 ## PNJ
 - Personnalités, secrets et traits individuels au-delà de la classe (Q8).
 - Déformation des rumeurs pendant le bouche-à-oreille (Q7).
+## Justice différente par royaume (mise de côté en Q20)
+- Montagne : justice sévère, exécution rapide.
+- Plaines : amendes, travail forcé.
+- Marais : gardes corruptibles.
+
+## Lore : le joueur est-il un Joker ? (Q5)
+- Le joueur arrive par la plage comme les Jokers. « Ceux qui viennent de la mer » bousculent l'ordre établi.
+

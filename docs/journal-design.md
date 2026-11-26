@@ -360,3 +360,15 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
 - Statut légal par royaume, décidé par les autorités à partir de ce qu'elles savent (**Libre → Recherché → Banni → Condamné à mort**) : **validé**.
 - Justices différentes selon les royaumes : **non pour l'instant**, on garde l'idée de côté. On fait simple.
 
+## Q20 — Statut légal et justice
+
+**Réponse :**
+- Statut légal **Libre → Recherché → Banni → Condamné à mort**, décidé par les autorités à partir de ce qu'elles savent : **validé**.
+- **Pas de justice différente par royaume** pour l'instant (idée mise de côté).
+- Les **gardes fonctionnent comme les autres classes** : certains vont à la taverne, partagent ou non les infos, se rassemblent à la nuit tombée, ont des réunions hebdomadaires.
+- **Réunions entre royaumes** (mensuelles ?) pour les crimes graves : un assassinat finit par te faire rechercher dans tous les royaumes, via les messagers.
+
+**Réflexions de Claude :**
+- Attention au rythme : avec des semaines de 5 jours, un « mois » de 4 semaines ≈ 20 jours ≈ 3 h 20 de jeu, soit plus qu'une partie type. Proposition : pour les crimes graves, le roi **envoie immédiatement un messager** aux autres royaumes (événement déclenché, pas calendaire).
+- Bonus systémique : ce messager est **physique et interceptable**. Tuer le messager qui porte ton avis de recherche = tu restes libre dans les autres royaumes. Ça reboucle sur l'histoire du pont (Q3).
+

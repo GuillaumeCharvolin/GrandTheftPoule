@@ -1,0 +1,42 @@
+// Tous les réglages chiffrés du comportement des PNJ, au même endroit.
+// Modifier ces valeurs change l'équilibre du jeu sans toucher au code.
+
+export const TUNING = {
+  // ── Habitudes (probabilités par soir) ──
+  tavernePaysan: 0.5,
+  taverneGardeAuRepos: 0.5,
+  taverneMaitreArtisan: 0.2,
+  taverneApprenti: 0.6,
+  feteJour5: 0.9,
+
+  // ── Opinions ──
+  /** Demi-vie de l'oubli : en secondes réelles (1200 s = 2 journées). */
+  opinionHalfLife: 1200,
+  /** Variation d'opinion envers l'auteur, selon ce qu'on l'a vu faire. */
+  seenTheft: -20,
+  seenTheftOnMeOrClose: -35,
+  seenShove: -10,
+  seenAssault: -40,
+  seenMurder: -80,
+  refusal: -5,
+  /** Opinion à partir de laquelle quelqu'un est considéré comme un proche. */
+  closeThreshold: 40,
+
+  // ── Demandes ──
+  dutyBonus: 40,
+  /** Bonus d'une demande faite au nom d'une charge (collecteur, capitaine…). */
+  officialBonus: 20,
+  rankWeight: 4,
+  /** Délai avant de reposer la même demande à la même personne (secondes réelles). */
+  requestCooldown: 120,
+  /** Temps maximal pour atteindre la personne à qui on demande (secondes réelles). */
+  requestTimeout: 40,
+
+  // ── Charges ──
+  impot: 3,
+  /** Heure limite pour trouver une escorte, puis pour finir la tournée. */
+  collecteEscorteJusqua: 8.75,
+  collecteFinTournee: 14,
+  /** Combien de gardes doivent tenir chaque poste. */
+  postesRequis: { 'porte-jour': 2, 'porte-nuit': 1, patrouille: 1 } as Record<string, number>,
+};

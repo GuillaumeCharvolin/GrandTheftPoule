@@ -33,5 +33,6 @@ Puis ouvrir l'adresse affichée (en général http://localhost:5173) dans le nav
 - `?x=31&y=21` : démarrer à une position de la carte (ici, la place du village).
 - `?debug` : panneau de debug ouvert.
 - `?or=30` : démarrer avec de l'or.
+- `?vitesse=10` : démarrer avec le temps accéléré (1, 10 ou 60).
 
 Exemple : http://localhost:5173/?jour=5&heure=20&x=31&y=18 (la fête à la taverne).

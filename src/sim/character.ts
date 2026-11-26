@@ -34,15 +34,58 @@ export interface MemoryEntry {
 
 export type BrainMode = 'routine' | 'fuite' | 'combat';
 
+/** Poste d'un garde, attribué par le capitaine. */
+export type Poste = 'porte-jour' | 'porte-nuit' | 'patrouille';
+
+/** Attributs : ce à quoi le schedule du rôle fait référence (« sa » maison, « son » travail…). */
+export interface Attributes {
+  /** Lieu où il dort. */
+  maison: string;
+  /** Lieu où il travaille. */
+  travail?: string;
+  /** Pour un garde : son poste. */
+  poste?: Poste;
+  /** Variante du rôle : « maitre » / « apprenti » pour un artisan. */
+  rang?: 'maitre' | 'apprenti';
+}
+
+/** Une demande en cours : le PNJ va voir quelqu'un pour lui demander quelque chose. */
+export interface PendingRequest {
+  to: string;
+  what: RequestKind;
+  /** Abandon si la personne n'est pas atteinte avant ce moment (horloge, secondes). */
+  until: number;
+  /** Réponse, une fois posée. */
+  answer?: boolean;
+  /** Détail libre (ex. la charge proposée). */
+  detail?: string;
+  /** Faite au nom d'une charge (pèse plus). */
+  official?: boolean;
+}
+
+export type RequestKind =
+  | 'escorte' | 'impot' | 'poste' | 'charge' | 'devenir-garde' | 'ordres' | 'rapport';
+
+/** Une mission en cours, liée à une charge. */
+export interface Mission {
+  kind: 'collecte' | 'escorte' | 'message' | 'nomination' | 'pourvoir-poste';
+  step: string;
+  /** Personne visée (escorte : la personne escortée ; nomination : le candidat en cours). */
+  targetId?: string;
+  /** File de personnes à aller voir. */
+  queue: string[];
+  /** Personnes qui ont accepté (escorte du collecteur). */
+  accepted: string[];
+  gold: number;
+  deadline: number;
+  detail?: string;
+}
 export interface Character {
   id: string;
   name: string;
   cls: ClassId;
   rank: Rank;
-  /** Identifiant du lieu où il dort. */
-  home: string;
-  /** Rôle précis dans sa classe (ex. « poste-jour » pour un garde). */
-  role?: string;
+  attrs: Attributes;
   isPlayer: boolean;
   /** Jeune : apprenti, héritière, messager. */
   young: boolean;
@@ -69,6 +112,10 @@ export interface Character {
   offmap: boolean;
 
   memory: MemoryEntry[];
+  /** Ce qu'il pense de chaque personne, de −100 (haine) à +100 (dévotion). */
+  opinions: Record<string, number>;
+  /** Le point de départ de chaque opinion : l'oubli y ramène lentement. */
+  opinionBase: Record<string, number>;
 
   /** État interne du cerveau PNJ. */
   brain: {
@@ -83,14 +130,21 @@ export interface Character {
     /** Fin du mode actuel (temps de l'horloge, en secondes). */
     modeUntil: number;
     repathIn: number;
-    /** Bulle de parole affichée au-dessus de la tête. */
-    say?: { text: string; until: number };
+    /** Bulle de parole : phrase complète, icône (vue de loin), période d'affichage. */
+    say?: { text: string; icon?: string; from: number; until: number };
+    mission?: Mission;
+    request?: PendingRequest;
+    /** Délai avant de reposer la même demande à la même personne : « id:type » → horloge. */
+    cooldowns: Record<string, number>;
+    /** Quelqu'un l'a interpellé : il s'arrête pour écouter jusqu'à ce moment (horloge). */
+    heldUntil?: number;
+    heldBy?: string;
   };
 }
 
 export function makeCharacter(init: {
-  id: string; name: string; cls: ClassId; rank: Rank; home: string;
-  role?: string; young?: boolean; isPlayer?: boolean; pos: Vec; gold?: number;
+  id: string; name: string; cls: ClassId; rank: Rank; attrs: Attributes;
+  young?: boolean; isPlayer?: boolean; pos: Vec; gold?: number;
 }): Character {
   const guard = init.cls === 'garde';
   return {
@@ -98,8 +152,7 @@ export function makeCharacter(init: {
     name: init.name,
     cls: init.cls,
     rank: init.rank,
-    home: init.home,
-    role: init.role,
+    attrs: { ...init.attrs },
     isPlayer: init.isPlayer ?? false,
     young: init.young ?? false,
     alive: true,
@@ -115,7 +168,11 @@ export function makeCharacter(init: {
     attackCooldown: 0,
     offmap: false,
     memory: [],
-    brain: { activityKey: '', activityLabel: '', path: [], routeIndex: 0, mode: 'routine', modeUntil: 0, repathIn: 0 },
+    opinions: {},
+    opinionBase: {},
+    brain: {
+      activityKey: '', activityLabel: '', path: [], routeIndex: 0, mode: 'routine', modeUntil: 0, repathIn: 0, cooldowns: {},
+    },
   };
 }
 

@@ -230,3 +230,27 @@ export function makeItemTextures(scene: Phaser.Scene): void {
   draw('obj_coffre', (g) => { g.fillStyle(0x6b4424); g.fillRect(1, 4, 14, 11); g.fillStyle(0x8b5a2b); g.fillRect(1, 4, 14, 4); g.fillStyle(0xd9b44a); g.fillRect(7, 7, 2, 3); g.fillRect(1, 8, 14, 1); });
   draw('obj_poule', (g) => { g.fillStyle(0xffffff); g.fillEllipse(8, 10, 10, 8); g.fillCircle(12, 6, 3); g.fillStyle(0xd93b3b); g.fillRect(12, 2, 2, 2); g.fillStyle(0xf2a830); g.fillTriangle(14, 6, 16, 7, 14, 8); });
 }
+
+/** Icônes des bulles vues de loin (12 × 12). */
+export function makeBubbleIcons(scene: Phaser.Scene): void {
+  const bg = scene.add.graphics();
+  bg.fillStyle(0xfffbe8);
+  bg.fillRoundedRect(0, 0, 16, 14, 4);
+  bg.fillTriangle(5, 13, 11, 13, 8, 17);
+  bg.generateTexture('ic_bg', 16, 18);
+  bg.destroy();
+  const draw = (key: string, fn: (g: Phaser.GameObjects.Graphics) => void) => {
+    const g = scene.add.graphics();
+    fn(g);
+    g.generateTexture(`ic_${key}`, 12, 12);
+    g.destroy();
+  };
+  draw('impot', (g) => { g.fillStyle(0xb8860b); g.fillCircle(6, 6, 5); g.fillStyle(0xf2c230); g.fillCircle(6, 6, 4); g.fillStyle(0xb8860b); g.fillRect(5, 3, 2, 6); });
+  draw('escorte', (g) => { g.fillStyle(0x2f5aa8); g.fillTriangle(1, 1, 11, 1, 6, 11); g.fillRect(1, 1, 10, 5); g.fillStyle(0xa9b2bb); g.fillRect(5, 2, 2, 7); });
+  draw('poste', (g) => { g.fillStyle(0x8a8f96); g.fillRect(5, 0, 2, 8); g.fillStyle(0x5a3a1e); g.fillRect(2, 8, 8, 2); g.fillRect(5, 10, 2, 2); });
+  draw('charge', (g) => { g.fillStyle(0xf2c230); g.fillRect(1, 6, 10, 4); g.fillTriangle(1, 6, 3, 1, 5, 6); g.fillTriangle(4, 6, 6, 0, 8, 6); g.fillTriangle(7, 6, 9, 1, 11, 6); });
+  draw('message', (g) => { g.fillStyle(0xf5efe0); g.fillRect(0, 2, 12, 8); g.lineStyle(1, 0x8b5a2b); g.strokeRect(0.5, 2.5, 11, 7); g.lineBetween(0, 2, 6, 7); g.lineBetween(12, 2, 6, 7); });
+  draw('oui', (g) => { g.lineStyle(3, 0x2e9e44); g.lineBetween(1, 6, 5, 10); g.lineBetween(5, 10, 11, 2); });
+  draw('non', (g) => { g.lineStyle(3, 0xd03030); g.lineBetween(2, 2, 10, 10); g.lineBetween(10, 2, 2, 10); });
+  draw('alerte', (g) => { g.fillStyle(0xd03030); g.fillRect(5, 0, 3, 8); g.fillRect(5, 9, 3, 3); });
+}

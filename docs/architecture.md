@@ -8,7 +8,7 @@
 
 - `src/sim/` : toute la logique du jeu, en TypeScript pur. **Aucune dépendance à Phaser.** Elle avance par pas de temps fixes et peut tourner sans écran (tests, simulation accélérée de plusieurs jours).
 - `src/game/` : l'affichage et les entrées clavier, avec Phaser. Il lit l'état de la simulation et le dessine ; il envoie les intentions du joueur à la simulation.
-- `src/data/` : le contenu (carte du village, habitants, routines). Modifier le village = modifier ces fichiers, pas le code.
+- `src/data/` : le contenu (carte du village, habitants et leurs attributs, lieux, objets) et `tuning.ts`, **tous les réglages chiffrés** (probabilités, opinions, seuils). Modifier le village ou l'équilibre = modifier ces fichiers, pas le code.
 
 ```
  clavier ─▶ game/ (Phaser) ──intentions──▶ sim/ (logique pure) ◀── data/ (contenu)
@@ -23,8 +23,10 @@
 | `time.ts` | Horloge : 1 journée = 600 s réelles, semaine de 5 jours, phases (aube, journée, soir, nuit). |
 | `map.ts` | Grille de tuiles (marchable ou non), lecture de la carte ASCII, calcul de chemin (A*). |
 | `character.ts` | Un personnage (joueur, PNJ ou Joker) : position, orientation, classe, rang, maison, PV, inventaire, tenue… |
-| `routines.ts` | Ce que chaque classe doit faire selon le jour et l'heure, y compris les événements de la semaine. |
-| `npc.ts` | Le « cerveau » des PNJ ordinaires : suivre la routine, se déplacer. |
+| `roles.ts` | Le schedule de chaque rôle, avec ses bifurcations (au hasard ou conditionnelles). Il ne cite que des attributs (« sa » maison, « son » travail). |
+| `missions.ts` | Les charges actives (collecteur, capitaine, messager, roi) : déclencheurs horaires, missions par étapes, demandes. |
+| `social.ts` | Opinions (point de départ, saturation, oubli) et réponse aux demandes. |
+| `npc.ts` | Le « cerveau » des PNJ : priorités (fuite/combat > demande > mission > schedule), aller voir et interpeller quelqu'un, réactions à ce qu'ils voient. |
 | `world.ts` | L'état complet du monde et la boucle `step(dt)`. |
 | `rng.ts` | Hasard reproductible (graine), pour rejouer exactement une partie dans les tests. |
 | `items.ts` | Les objets : au sol, portés, ou coffres ; propriétaire de chaque objet. |
@@ -37,7 +39,9 @@
 
 1. ✅ **Le village vivant** : carte, horloge, 20 PNJ qui suivent leurs routines et la semaine ; le joueur se promène.
 2. ✅ **Les verbes et les témoins** : prendre, poser, attaquer, acheter ; qui voit quoi ; réactions (fuite, combat) ; dîner du roi et succession ; mort du joueur.
-3. **Mémoire et rumeurs** : faits mémorisés, échanges à la taverne, statut légal et gardes.
+3a. ✅ **Rôles et demandes** : attributs, schedules de rôle à bifurcations, opinions, demandes entre PNJ (et au joueur), collecte de l'impôt avec escorte, messager et lettre, capitaine qui pourvoit les postes, roi qui nomme aux charges vacantes, bulles proches/icônes.
+3b. **Mémoire, rumeurs et attentes** : faits partagés à la taverne, silence par affection, disparitions remarquées, découverte des corps.
+3c. **Justice** : rapport au capitaine, réunion du jour 4, statut légal, sommation, sanctions, assommé à 0 PV.
 4. **Parler** : menu en arborescence (demander, dire, proposer).
 5. **Le Joker** : arrivée par la plage, objectif « devenir le plus riche », traces.
 

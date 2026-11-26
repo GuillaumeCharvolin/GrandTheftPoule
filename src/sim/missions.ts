@@ -1,0 +1,302 @@
+// Les charges actives : chaque charge déclenche des missions, et chaque mission passe par des demandes.
+// Une mission renvoie l'activité à faire ; sans mission, le PNJ suit le schedule de son rôle.
+
+import { distance, type Character, type Mission, type RequestKind } from './character';
+import { COURONNE } from './items';
+import { opinion, RANK_SCORE } from './social';
+import type { Activity } from './roles';
+import { PLACES } from '../data/places';
+import { TUNING } from '../data/tuning';
+import type { World } from './world';
+
+export type ChargeId = 'collecteur' | 'capitaine' | 'messager';
+
+export const CHARGE_LABEL: Record<ChargeId, string> = {
+  collecteur: 'collecteur d\'impôt',
+  capitaine: 'capitaine de la garde',
+  messager: 'messager du roi',
+};
+
+const newMission = (kind: Mission['kind'], step: string, extra: Partial<Mission> = {}): Mission =>
+  ({ kind, step, queue: [], accepted: [], gold: 0, deadline: 0, ...extra });
+
+// ─── Connaissances ──────────────────────────────────────────────────────────
+
+/** `c` sait-il que `x` est mort ? (il l'a vu ; les rumeurs arrivent à l'incrément 3b) */
+export function knowsDeath(world: World, c: Character, xId: string): boolean {
+  return c.memory.some((m) => {
+    const e = world.eventById(m.eventId);
+    return e?.verb === 'meurt' && e.actor === xId;
+  });
+}
+
+function available(x: Character): boolean {
+  return x.alive && !x.offmap && !x.isPlayer;
+}
+
+// ─── Déclencheurs (appelés par le monde) ────────────────────────────────────
+
+export function onHour(world: World, hour: number, weekday: number): void {
+  const holder = (c: ChargeId) => {
+    const id = world.charges[c];
+    const x = id ? world.byId(id) : undefined;
+    return x && x.alive ? x : undefined;
+  };
+
+  // Jour 1, 8 h : la collecte de l'impôt.
+  if (weekday === 1 && hour === 8) {
+    const col = holder('collecteur');
+    if (col && !col.isPlayer && !col.brain.mission) {
+      const guards = world.characters.filter((g) => available(g) && g.cls === 'garde')
+        .sort((a, b) => opinion(col, b.id) - opinion(col, a.id));
+      col.brain.mission = newMission('collecte', 'escorte', { queue: guards.map((g) => g.id) });
+    }
+  }
+
+  // Jour 2, 7 h : le messager va chercher les ordres du roi.
+  if (weekday === 2 && hour === 7) {
+    const m = holder('messager');
+    if (m && !m.isPlayer && !m.brain.mission) m.brain.mission = newMission('message', 'ordres');
+  }
+
+  // Toutes les heures (de jour) : le capitaine vérifie les postes, le roi les charges.
+  if (hour >= 7 && hour <= 20) {
+    const cap = holder('capitaine');
+    if (cap && !cap.isPlayer && !cap.brain.mission) checkPosts(world, cap);
+    const king = world.characters.find((k) => k.alive && k.cls === 'roi' && !k.isPlayer);
+    if (king && !king.brain.mission) checkCharges(world, king);
+  }
+}
+
+/** Le capitaine compte les gardes qu'il croit à chaque poste, et pourvoit les postes vides. */
+function checkPosts(world: World, cap: Character): void {
+  // Les gardes qu'il croit en vie (il ne sait pas forcément qui est mort).
+  const guards = world.characters.filter((g) => g.cls === 'garde' && (g.alive || !knowsDeath(world, cap, g.id)));
+  const count = (p: string) => guards.filter((g) => g.attrs.poste === p).length;
+  for (const poste of ['porte-jour', 'porte-nuit', 'patrouille'] as const) {
+    const missing = (TUNING.postesRequis[poste] ?? 0) - count(poste);
+    if (missing <= 0) continue;
+    // D'abord, un garde d'un poste en surnombre (ou en patrouille, sauf le capitaine lui-même).
+    const movable = guards.filter((g) => g.alive && g.id !== cap.id && g.attrs.poste !== poste &&
+      (count(g.attrs.poste!) > (TUNING.postesRequis[g.attrs.poste!] ?? 0) || g.attrs.poste === 'patrouille'));
+    // Sinon, un paysan (jamais le dernier de son métier).
+    const peasants = world.characters.filter((x) => available(x) && x.rank === 'paysan' &&
+      world.characters.filter((y) => y.alive && y.cls === x.cls).length > 1);
+    const byOpinion = (a: Character, b: Character) => opinion(cap, b.id) - opinion(cap, a.id);
+    const queue = [...movable.sort(byOpinion), ...peasants.sort(byOpinion)].map((x) => x.id);
+    if (queue.length === 0) return;
+    cap.brain.mission = newMission('pourvoir-poste', 'demander', { queue, detail: poste });
+    return;
+  }
+}
+
+/** Le roi pourvoit les charges qu'il sait vacantes. */
+function checkCharges(world: World, king: Character): void {
+  for (const charge of Object.keys(world.charges) as ChargeId[]) {
+    const id = world.charges[charge];
+    const x = id ? world.byId(id) : undefined;
+    const vacant = !x || (!x.alive && knowsDeath(world, king, x.id));
+    if (!vacant) continue;
+    const holders = new Set(Object.values(world.charges));
+    const eligible = world.characters.filter((c) => c.alive && !c.offmap && c !== king && !holders.has(c.id) && (
+      opinion(king, c.id) > 60 ||
+      (charge === 'collecteur' && c.cls === 'noble') ||
+      (charge === 'capitaine' && c.cls === 'garde') ||
+      (charge === 'messager' && (c.young || c.rank === 'paysan'))
+    ));
+    if (eligible.length === 0) continue;
+    eligible.sort((a, b) => opinion(king, b.id) - opinion(king, a.id) || RANK_SCORE[b.rank] - RANK_SCORE[a.rank]);
+    king.brain.mission = newMission('nomination', 'demander', { queue: eligible.map((c) => c.id), detail: charge });
+    return;
+  }
+}
+
+// ─── Exécution des missions ─────────────────────────────────────────────────
+
+/** Lance une demande si on n'en a pas déjà une et si le délai le permet. Renvoie faux sinon. */
+function ask(world: World, c: Character, toId: string, what: RequestKind, detail?: string): boolean {
+  const key = `${toId}:${what}`;
+  if ((c.brain.cooldowns[key] ?? -Infinity) > world.clock.t) return false;
+  c.brain.request = { to: toId, what, detail, until: world.clock.t + TUNING.requestTimeout, official: true };
+  return true;
+}
+
+/** Consomme la réponse à la demande en cours, si elle est arrivée. */
+function takeAnswer(c: Character): boolean | undefined {
+  const r = c.brain.request;
+  if (!r || r.answer === undefined) return undefined;
+  c.brain.request = undefined;
+  return r.answer;
+}
+
+/** Avance la mission du PNJ. Renvoie l'activité à faire, ou undefined si pas de mission. */
+export function missionActivity(world: World, c: Character): Activity | undefined {
+  const m = c.brain.mission;
+  if (!m) return undefined;
+  const hour = world.clock.hour;
+
+  // Une demande en cours passe avant tout : aller voir la personne.
+  const r = c.brain.request;
+  if (r && r.answer === undefined) {
+    // On garde le libellé de l'activité en cours (pour ne pas relancer le déplacement).
+    const same = c.brain.activityKey.startsWith(`goto-char:${r.to}:`);
+    return { kind: 'goto-char', targetId: r.to, label: same ? c.brain.activityLabel : 'va parler à quelqu\'un' };
+  }
+
+  switch (m.kind) {
+    case 'collecte': return collecte(world, c, m, hour);
+    case 'escorte': return escorte(world, c, m);
+    case 'message': return message(world, c, m, hour);
+    case 'pourvoir-poste': return pourvoirPoste(world, c, m);
+    case 'nomination': return nomination(world, c, m);
+  }
+}
+
+function endMission(c: Character): undefined {
+  c.brain.mission = undefined;
+  c.brain.request = undefined;
+  return undefined;
+}
+
+function collecte(world: World, c: Character, m: Mission, hour: number): Activity | undefined {
+  if (m.step === 'escorte') {
+    const a = takeAnswer(c);
+    if (a === true && m.targetId) {
+      m.accepted.push(m.targetId);
+      const g = world.byId(m.targetId);
+      if (g) g.brain.mission = newMission('escorte', 'suivre', { targetId: c.id });
+    }
+    if (m.accepted.length >= 2 || hour >= TUNING.collecteEscorteJusqua || m.queue.length === 0) {
+      m.step = 'tournee';
+      m.queue = taxpayers(world).map((x) => x.id);
+    } else {
+      m.targetId = m.queue.shift()!;
+      ask(world, c, m.targetId, 'escorte');
+      return { kind: 'goto-char', targetId: m.targetId, label: 'cherche une escorte' };
+    }
+  }
+
+  if (m.step === 'tournee') {
+    const a = takeAnswer(c);
+    if (a === true && m.targetId) {
+      const payer = world.byId(m.targetId);
+      if (payer && payer.gold >= TUNING.impot) {
+        payer.gold -= TUNING.impot;
+        c.gold += TUNING.impot;
+        m.gold += TUNING.impot;
+      }
+    }
+    if (m.queue.length === 0 || hour >= TUNING.collecteFinTournee) {
+      m.step = 'depot';
+    } else {
+      m.targetId = m.queue.shift()!;
+      const payer = world.byId(m.targetId);
+      if (payer && payer.alive && !payer.offmap) ask(world, c, m.targetId, 'impot');
+      return { kind: 'goto-char', targetId: m.targetId, label: 'collecte l\'impôt' };
+    }
+  }
+
+  // Dépôt de l'or au trésor.
+  const spot = PLACES.tresor.spots[0];
+  if (distance(c.pos, { x: spot.x + 0.5, y: spot.y + 0.5 }) < 0.6 && c.brain.path.length === 0) {
+    const coffre = [...world.items.values()].find((i) => i.kind === 'coffre' && i.owner === COURONNE);
+    const amount = Math.min(m.gold, c.gold);
+    if (coffre) {
+      coffre.gold = (coffre.gold ?? 0) + amount;
+      c.gold -= amount;
+    }
+    world.lastTaxDeposit = { day: world.clock.day, amount };
+    return endMission(c);
+  }
+  return { kind: 'at', place: 'tresor', label: 'range l\'impôt' };
+}
+
+/** Les chefs de foyer qui paient l'impôt (les nobles et le château en sont exemptés). */
+export function taxpayers(world: World): Character[] {
+  const byHouse = new Map<string, Character[]>();
+  for (const x of world.characters) {
+    if (!x.alive || x.isPlayer || x.cls === 'marchand') continue;
+    const h = x.attrs.maison;
+    if (h === 'maison_chateau' || h === 'maison_caserne') continue;
+    byHouse.set(h, [...(byHouse.get(h) ?? []), x]);
+  }
+  const heads: Character[] = [];
+  for (const members of byHouse.values()) {
+    const head = members.sort((a, b) => RANK_SCORE[b.rank] - RANK_SCORE[a.rank] || b.gold - a.gold)[0];
+    if (head.rank !== 'noble') heads.push(head);
+  }
+  return heads;
+}
+
+function escorte(world: World, c: Character, m: Mission): Activity | undefined {
+  const target = m.targetId ? world.byId(m.targetId) : undefined;
+  // Fin de l'escorte : la personne escortée est morte, ou a fini sa collecte.
+  if (!target || !target.alive || target.brain.mission?.kind !== 'collecte') return endMission(c);
+  return { kind: 'follow', targetId: target.id, label: `escorte ${target.name}` };
+}
+
+function message(world: World, c: Character, m: Mission, hour: number): Activity | undefined {
+  const king = world.characters.find((k) => k.alive && k.cls === 'roi');
+  if (m.step === 'ordres') {
+    const a = takeAnswer(c);
+    if (a === true) {
+      const lettre = world.createItem('lettre', king?.id ?? COURONNE);
+      world.giveItem(c, lettre);
+      m.step = 'voyage';
+    } else if (!king || hour >= 12) {
+      return endMission(c); // pas de roi, ou personne pour donner les ordres : pas de message aujourd'hui
+    } else {
+      ask(world, c, king.id, 'ordres');
+      return { kind: 'goto-char', targetId: king.id, label: 'va chercher les ordres' };
+    }
+  }
+  if (m.step === 'voyage') {
+    if (hour < 17) return { kind: 'offmap', label: 'porte un message' };
+    m.step = 'retour';
+  }
+  if (m.step === 'retour') {
+    const a = takeAnswer(c);
+    if (a === true || !king || hour >= 21) {
+      // Il remet la réponse au roi (ou la garde, s'il n'y a plus de roi).
+      const lettre = c.inventory.map((id) => world.items.get(id)!).find((i) => i.kind === 'lettre');
+      if (lettre && king && a === true) world.giveItem(king, lettre);
+      return endMission(c);
+    }
+    ask(world, c, king.id, 'rapport');
+    return { kind: 'goto-char', targetId: king.id, label: 'rapporte la réponse' };
+  }
+  return endMission(c);
+}
+
+function pourvoirPoste(world: World, c: Character, m: Mission): Activity | undefined {
+  const a = takeAnswer(c);
+  if (a === true && m.targetId) {
+    const x = world.byId(m.targetId)!;
+    const poste = m.detail as 'porte-jour' | 'porte-nuit' | 'patrouille';
+    if (x.cls !== 'garde') world.enlistAsGuard(x);
+    x.attrs.poste = poste;
+    world.say(`${x.name} est affecté au poste « ${poste} ».`, x.pos);
+    return endMission(c);
+  }
+  const next = m.queue.shift();
+  if (!next) return endMission(c);
+  m.targetId = next;
+  const x = world.byId(next)!;
+  ask(world, c, next, x.cls === 'garde' ? 'poste' : 'devenir-garde', m.detail);
+  return { kind: 'goto-char', targetId: next, label: 'cherche un garde' };
+}
+
+function nomination(world: World, c: Character, m: Mission): Activity | undefined {
+  const a = takeAnswer(c);
+  const charge = m.detail as ChargeId;
+  if (a === true && m.targetId) {
+    const x = world.byId(m.targetId)!;
+    world.appoint(charge, x);
+    return endMission(c);
+  }
+  const next = m.queue.shift();
+  if (!next) return endMission(c);
+  m.targetId = next;
+  ask(world, c, next, 'charge', charge);
+  return { kind: 'goto-char', targetId: next, label: `cherche un ${CHARGE_LABEL[charge]}` };
+}

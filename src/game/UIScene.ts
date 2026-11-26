@@ -104,9 +104,12 @@ export class UIScene extends Phaser.Scene {
     if (ws.debug) {
       const lines = world.npcs.map((c) => {
         const state = !c.alive ? '(mort)' : c.offmap ? '(ailleurs)' : c.brain.mode !== 'routine' ? `[${c.brain.mode}]` : '';
-        return `${c.name.padEnd(11)} ${CLASS_LABEL[c.cls].padEnd(11)} ${state} ${c.brain.activityLabel}  mém:${c.memory.length}`;
+        const poste = c.attrs.poste ? ` (${c.attrs.poste})` : '';
+        const op = Math.round(c.opinions[world.player.id] ?? 0);
+        return `${c.name.padEnd(11)} ${(CLASS_LABEL[c.cls] + poste).padEnd(22)} ${state} ${c.brain.activityLabel}  avis:${op}`;
       });
-      this.debugText.setText(['[Tab] debug   [T] vitesse du temps', '', ...lines].join('\n'));
+      const charges = Object.entries(world.charges).map(([k, id]) => `${k}: ${id ? world.byId(id)?.name ?? '?' : '—'}`).join('  ');
+      this.debugText.setText(['[Tab] debug   [T] vitesse du temps', charges, '', ...lines].join('\n'));
     }
 
     this.menuText.setVisible(!!this.menu);

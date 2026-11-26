@@ -24,6 +24,8 @@ export interface WorldEvent {
   pos: Vec;
   witnesses: string[];
   detail?: string;
+  /** Mort ou coup légitime (légitime défense, garde contre un criminel). */
+  legit?: boolean;
 }
 
 export interface ActionResult {
@@ -165,7 +167,7 @@ export function attack(world: World, actor: Character, aimed?: Character): Actio
     world.onAttacked(target, actor);
     if (kind === 'eau') {
       target.pos = { x: nx + 0.5, y: ny + 0.5 };
-      world.kill(target, actor, 'tombe à l\'eau et se noie');
+      world.kill(target, actor, 'tombe à l\'eau et se noie', legit);
       return { ok: true, message: `${target.name} tombe à l'eau et se noie.` };
     }
     if (world.map.walkable(nx, ny)) target.pos = { x: nx + 0.5, y: ny + 0.5 };
@@ -185,7 +187,7 @@ export function attack(world: World, actor: Character, aimed?: Character): Actio
   world.emit({ actor: actor.id, verb: 'attaque', target: target.id, item: weaponItem!.kind, crime: legit ? null : target.hp <= 0 ? 'meurtre' : 'agression', pos: target.pos });
   world.onAttacked(target, actor);
   if (target.hp <= 0) {
-    world.kill(target, actor, 'meurt de ses blessures');
+    world.kill(target, actor, 'meurt de ses blessures', legit);
     return { ok: true, message: `${target.name} s'effondre.` };
   }
   return { ok: true, message: `Tu frappes ${target.name} (−${damage}).` };

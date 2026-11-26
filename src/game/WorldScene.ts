@@ -5,7 +5,9 @@ import { World } from '../sim/world';
 import type { Character } from '../sim/character';
 import { attack, buy, BUYERS, characterInFront, isWorking, put, sell, SHOPS, take, TALK_REACH, type ActionResult } from '../sim/actions';
 import { ITEM_INFO, itemLabel } from '../sim/items';
-import { drawMapCanvas, makeCharacterTextures, makeItemTextures, TILE } from './textures';
+import { CHARGE_LABEL, type ChargeId } from '../sim/missions';
+import { REQUEST_TEXT } from '../sim/social';
+import { drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeItemTextures, TILE } from './textures';
 import type { MenuOption, UIScene } from './UIScene';
 
 interface CharView {
@@ -13,10 +15,20 @@ interface CharView {
   facing: Phaser.GameObjects.Image;
   label: Phaser.GameObjects.Text;
   bubble: Phaser.GameObjects.Text;
+  iconBg: Phaser.GameObjects.Image;
+  icon: Phaser.GameObjects.Image;
   cls: string;
 }
 
 export const SPEEDS = [1, 10, 60];
+
+interface Bubble {
+  v: CharView;
+  x: number;
+  top: number;
+  mode: 'text' | 'icon';
+  say: { text: string; icon?: string };
+}
 
 export class WorldScene extends Phaser.Scene {
   world!: World;
@@ -46,6 +58,7 @@ export class WorldScene extends Phaser.Scene {
       this.world.player.pos = { x: Number(params.get('x')) + 0.5, y: Number(params.get('y')) + 0.5 };
     }
     if (params.has('or')) this.world.player.gold = Number(params.get('or'));
+    if (params.has('vitesse')) this.speedIndex = Math.max(0, SPEEDS.indexOf(Number(params.get('vitesse'))));
     // Accès depuis la console du navigateur et les tests automatiques.
     (window as unknown as { __world: World }).__world = this.world;
 
@@ -53,6 +66,7 @@ export class WorldScene extends Phaser.Scene {
     this.add.image(0, 0, 'carte').setOrigin(0, 0).setDepth(0);
     makeCharacterTextures(this);
     makeItemTextures(this);
+    makeBubbleIcons(this);
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, this.world.map.width * TILE, this.world.map.height * TILE);
@@ -79,6 +93,7 @@ export class WorldScene extends Phaser.Scene {
     const p = this.world.player;
 
     if (!p.alive && !ui.menu) this.openDeathMenu();
+    else if (this.world.playerPrompt && this.world.playerPrompt.answer === undefined && !ui.menu) this.openPromptMenu();
     const paused = !!ui.menu;
     const canAct = !paused && p.alive && this.time.now - ui.closedAt > 150;
 
@@ -142,6 +157,23 @@ export class WorldScene extends Phaser.Scene {
     this.ui.openMenu({ title: `${npc.name}`, options });
   }
 
+  /** Un PNJ te demande quelque chose : oui ou non. */
+  private openPromptMenu(): void {
+    const prompt = this.world.playerPrompt!;
+    const from = this.world.byId(prompt.fromId);
+    const text = prompt.what === 'charge' && prompt.detail
+      ? `Le roi te propose la charge de ${CHARGE_LABEL[prompt.detail as ChargeId]}.`
+      : REQUEST_TEXT[prompt.what].ask;
+    this.ui.openMenu({
+      title: `${from?.name ?? '?'} : « ${text} »`,
+      closable: false,
+      options: [
+        { label: 'Oui', action: () => { prompt.answer = true; } },
+        { label: 'Non', action: () => { prompt.answer = false; } },
+      ],
+    });
+  }
+
   private openDeathMenu(): void {
     const w = this.world;
     this.ui.openMenu({
@@ -165,12 +197,15 @@ export class WorldScene extends Phaser.Scene {
     const bubble = this.add.text(0, 0, '', {
       fontFamily: 'monospace', fontSize: '18px', color: '#1a1a1a', backgroundColor: '#fffbe8', padding: { x: 6, y: 3 },
     }).setOrigin(0.5, 1).setScale(0.5).setResolution(2).setVisible(false);
-    return { sprite, facing, label, bubble, cls: c.cls };
+    const iconBg = this.add.image(0, 0, 'ic_bg').setOrigin(0.5, 1).setVisible(false);
+    const icon = this.add.image(0, 0, 'ic_alerte').setOrigin(0.5, 0.5).setVisible(false);
+    return { sprite, facing, label, bubble, iconBg, icon, cls: c.cls };
   }
 
   private syncViews(): void {
     const w = this.world;
     const p = w.player;
+    const bubbles: Bubble[] = [];
     for (const c of w.characters) {
       let v = this.views.get(c.id);
       if (!v) {
@@ -187,6 +222,8 @@ export class WorldScene extends Phaser.Scene {
       if (!visible) {
         v.label.setVisible(false);
         v.bubble.setVisible(false);
+        v.iconBg.setVisible(false);
+        v.icon.setVisible(false);
         continue;
       }
       const x = c.pos.x * TILE, y = c.pos.y * TILE;
@@ -209,13 +246,17 @@ export class WorldScene extends Phaser.Scene {
         v.label.setPosition(x, y - 22).setDepth(9000 + y);
       }
 
-      const say = c.alive ? c.brain.say?.text : undefined;
-      v.bubble.setVisible(!!say);
-      if (say) {
-        if (v.bubble.text !== say) v.bubble.setText(say);
-        v.bubble.setPosition(x, y - (showLabel ? 31 : 22)).setDepth(9500 + y);
-      }
+      // Bulles : on n'entend que ce qui est proche. Phrase de près, icône à moyenne distance, rien de loin.
+      const say = c.alive ? c.brain.say : undefined;
+      const speaking = !!say && w.clock.t >= say.from && w.clock.t <= say.until;
+      const d = Math.hypot(c.pos.x - p.pos.x, c.pos.y - p.pos.y);
+      const mode = !speaking || c.isPlayer ? 'none' : d <= 3.5 ? 'text' : d <= 9 ? 'icon' : 'none';
+      v.bubble.setVisible(mode === 'text');
+      v.iconBg.setVisible(mode === 'icon');
+      v.icon.setVisible(mode === 'icon');
+      if (mode !== 'none') bubbles.push({ v, x, top: y - (showLabel ? 31 : 22), mode, say: say! });
     }
+    this.layoutBubbles(bubbles);
 
     // Objets au sol.
     const seen = new Set<string>();
@@ -236,5 +277,36 @@ export class WorldScene extends Phaser.Scene {
       }
     }
   }
-}
 
+  /** Place les bulles en évitant qu'elles se chevauchent : celle qui gêne remonte. */
+  private layoutBubbles(bubbles: Bubble[]): void {
+    const placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
+    bubbles.sort((a, b) => b.top - a.top);
+    for (const b of bubbles) {
+      let w: number, h: number;
+      if (b.mode === 'text') {
+        if (b.v.bubble.text !== b.say.text) b.v.bubble.setText(b.say.text);
+        w = b.v.bubble.displayWidth;
+        h = b.v.bubble.displayHeight;
+      } else {
+        b.v.icon.setTexture(`ic_${b.say.icon ?? 'alerte'}`);
+        w = 16;
+        h = 16;
+      }
+      let top = b.top;
+      for (let guard = 0; guard < 8; guard++) {
+        const r = { x0: b.x - w / 2, x1: b.x + w / 2, y0: top - h, y1: top };
+        const hit = placed.find((o) => r.x0 < o.x1 && r.x1 > o.x0 && r.y0 < o.y1 && r.y1 > o.y0);
+        if (!hit) break;
+        top = hit.y0 - 1;
+      }
+      placed.push({ x0: b.x - w / 2, x1: b.x + w / 2, y0: top - h, y1: top });
+      const depth = 9500 + b.top;
+      if (b.mode === 'text') b.v.bubble.setPosition(b.x, top).setDepth(depth);
+      else {
+        b.v.iconBg.setPosition(b.x, top).setDepth(depth);
+        b.v.icon.setPosition(b.x, top - 8).setDepth(depth + 0.1);
+      }
+    }
+  }
+}

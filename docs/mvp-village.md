@@ -1,5 +1,7 @@
 # MVP : le village des Plaines
 
+> ⚠️ Depuis l'incrément 3a, les comportements ne sont plus écrits par personne : ils viennent des **rôles** (voir `docs/roles.md`). Les tableaux de journée et de semaine ci-dessous restent la référence du résultat attendu.
+
 > Proposition de Claude, à corriger. Sert de base au premier prototype jouable.
 
 ## 1. Carte schématique

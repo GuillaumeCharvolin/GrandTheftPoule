@@ -7,9 +7,12 @@ import { COURONNE, type Item, type ItemKind } from './items';
 import type { WorldEvent } from './actions';
 import { canSee } from './perception';
 import { onAttacked, reactToEvent, updateNpc } from './npc';
+import { decayOpinions, initOpinions } from './social';
+import { onHour, type ChargeId } from './missions';
+import type { RequestKind } from './character';
 import { VILLAGE_MAP } from '../data/villageMap';
 import { PLACES } from '../data/places';
-import { VILLAGERS } from '../data/villagers';
+import { START_CHARGES, VILLAGERS } from '../data/villagers';
 import { START_ITEMS, TABLE_DU_ROI } from '../data/items';
 
 /** Pas de simulation fixe, en secondes. */
@@ -28,6 +31,16 @@ interface WorldState {
   events: WorldEvent[];
   nextId: number;
   playerCount: number;
+  charges: Record<string, string | null>;
+}
+
+/** Une demande faite au joueur par un PNJ : le jeu attend sa réponse (oui / non). */
+export interface PlayerPrompt {
+  fromId: string;
+  what: RequestKind;
+  detail?: string;
+  answer?: boolean;
+  until: number;
 }
 
 export class World {
@@ -42,6 +55,13 @@ export class World {
   messages: { text: string; t: number }[] = [];
   /** Sauvegarde automatique du début de la journée. */
   dawnSave?: string;
+  /** Qui tient chaque charge (collecteur, capitaine, messager). */
+  charges: Record<string, string | null> = { ...START_CHARGES };
+  /** Dernier dépôt d'impôt au trésor. */
+  lastTaxDeposit?: { day: number; amount: number };
+  /** Demande d'un PNJ au joueur, en attente de réponse. */
+  playerPrompt?: PlayerPrompt;
+  private decayTimer = 0;
 
   private nextId = 1;
   private playerCount = 1;
@@ -54,10 +74,11 @@ export class World {
     this.map = new GridMap(VILLAGE_MAP);
 
     for (const v of VILLAGERS) {
-      const home = PLACES[v.home];
+      const home = PLACES[v.attrs.maison];
       this.characters.push(makeCharacter({ ...v, pos: home.spots[0] }));
     }
     this.player = this.spawnPlayer();
+    initOpinions(this.characters);
 
     for (const def of START_ITEMS) {
       const item = this.createItem(def.kind, def.owner, def.gold);
@@ -103,6 +124,17 @@ export class World {
     if (crossed(18)) this.serveDinner();
     if (crossed(19)) this.kingEats();
     if (crossed(6) && this.player.alive) this.dawnSave = this.snapshot();
+    if (Math.floor(hour) !== Math.floor(hourBefore)) onHour(this, Math.floor(hour), this.clock.weekday);
+
+    // L'oubli : les opinions reviennent lentement vers leur point de départ (calculé une fois par seconde).
+    this.decayTimer += dt;
+    if (this.decayTimer >= 1) {
+      for (const c of this.characters) if (!c.isPlayer && c.alive) decayOpinions(c, this.decayTimer);
+      this.decayTimer = 0;
+    }
+    if (this.playerPrompt && this.clock.t > this.playerPrompt.until && this.playerPrompt.answer === undefined) {
+      this.playerPrompt.answer = false;
+    }
 
     for (const c of this.characters) {
       if (c.attackCooldown > 0) c.attackCooldown = Math.max(0, c.attackCooldown - dt);
@@ -127,11 +159,23 @@ export class World {
     return event;
   }
 
+  eventById(id: number): WorldEvent | undefined {
+    // Les identifiants sont croissants : recherche dichotomique.
+    let lo = 0, hi = this.events.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const e = this.events[mid];
+      if (e.id === id) return e;
+      if (e.id < id) lo = mid + 1; else hi = mid - 1;
+    }
+    return undefined;
+  }
+
   onAttacked(victim: Character, attacker: Character): void {
     if (!victim.isPlayer) onAttacked(this, victim, attacker);
   }
 
-  kill(victim: Character, killer: Character | undefined, how: string): void {
+  kill(victim: Character, killer: Character | undefined, how: string, legit = false): void {
     if (!victim.alive) return;
     victim.alive = false;
     victim.hp = 0;
@@ -143,7 +187,9 @@ export class World {
       const item = this.items.get(id);
       if (item) this.dropItem(victim, item, { x: victim.pos.x, y: victim.pos.y });
     }
-    this.emit({ actor: victim.id, verb: 'meurt', target: killer?.id, crime: 'mort', pos: victim.pos, detail: how });
+    victim.brain.mission = undefined;
+    victim.brain.request = undefined;
+    this.emit({ actor: victim.id, verb: 'meurt', target: killer?.id, crime: 'mort', pos: victim.pos, detail: how, legit });
     // Ceux qui le combattaient ou le fuyaient retournent à leurs occupations.
     for (const c of this.npcs) if (c.brain.targetId === victim.id) c.brain.modeUntil = 0;
     if (victim.cls === 'roi') this.succession(victim);
@@ -161,9 +207,39 @@ export class World {
     this.say(`${king.name} est mort. ${heir.name} devient reine.`);
   }
 
-  say(text: string): void {
+  /** Message pour le joueur. Avec une position, il n'apparaît que si le joueur est assez près pour le savoir. */
+  say(text: string, near?: Vec): void {
+    if (near && distance(near, this.player.pos) > 10) return;
     this.messages.push({ text, t: this.clock.t });
     if (this.messages.length > 20) this.messages.shift();
+  }
+
+  // ─── Charges ───────────────────────────────────────────────────────────────
+
+  /** Confie une charge à quelqu'un. */
+  appoint(charge: ChargeId, x: Character): void {
+    this.charges[charge] = x.id;
+    if (charge === 'messager' && !x.isPlayer) {
+      x.cls = 'messager';
+      x.rank = 'garde';
+      x.attrs = { maison: 'maison_caserne' };
+    }
+    if (charge === 'capitaine' && x.cls !== 'garde') this.enlistAsGuard(x);
+    if (charge === 'capitaine') x.attrs.poste = 'patrouille';
+    x.brain.activityKey = '';
+    this.say(x.isPlayer ? `Te voilà ${charge}.` : `${x.name} est nommé ${charge}.`, x.pos);
+  }
+
+  /** Un paysan devient garde : il quitte son métier, s'installe à la caserne et reçoit une épée. */
+  enlistAsGuard(x: Character): void {
+    x.cls = 'garde';
+    x.rank = 'garde';
+    x.attrs = { maison: 'maison_caserne', poste: x.attrs.poste };
+    x.maxHp = 12;
+    x.hp = Math.max(x.hp, 12);
+    x.armor = 1;
+    this.giveItem(x, this.createItem('epee', x.id));
+    x.brain.activityKey = '';
   }
 
   // ─── Le dîner du roi ───────────────────────────────────────────────────────
@@ -223,7 +299,7 @@ export class World {
   private spawnPlayer(): Character {
     const n = this.playerCount;
     const p = makeCharacter({
-      id: 'joueur', name: n === 1 ? 'Toi' : `Toi (${n})`, cls: 'etranger', rank: 'etranger', home: 'plage',
+      id: 'joueur', name: n === 1 ? 'Toi' : `Toi (${n})`, cls: 'etranger', rank: 'etranger', attrs: { maison: 'plage' },
       isPlayer: true, pos: PLACES.plage.spots[1], gold: 0,
     });
     p.facing = { x: 0, y: -1 };
@@ -235,10 +311,20 @@ export class World {
   respawnAsNewcomer(): void {
     const old = this.player;
     old.id = `ancien-joueur-${this.playerCount}`;
+    // Les souvenirs et opinions sur l'ancien étranger restent attachés à lui.
+    for (const c of this.npcs) {
+      if ('joueur' in c.opinions) c.opinions[old.id] = c.opinions.joueur;
+      if ('joueur' in c.opinionBase) c.opinionBase[old.id] = c.opinionBase.joueur;
+    }
     old.isPlayer = false;
     for (const id of old.inventory) this.items.get(id)!.carriedBy = old.id;
     this.playerCount++;
     this.player = this.spawnPlayer();
+    // Personne ne connaît encore ce nouvel étranger.
+    for (const c of this.npcs) {
+      c.opinions[this.player.id] = c.cls === 'garde' ? -10 : 0;
+      c.opinionBase[this.player.id] = c.opinions[this.player.id];
+    }
     this.say('Un nouvel étranger débarque sur la plage…');
   }
 
@@ -258,6 +344,7 @@ export class World {
       events: this.events,
       nextId: this.nextId,
       playerCount: this.playerCount,
+      charges: this.charges,
     };
     return JSON.stringify(state);
   }
@@ -271,6 +358,8 @@ export class World {
     this.events = s.events;
     this.nextId = s.nextId;
     this.playerCount = s.playerCount;
+    this.charges = s.charges;
+    this.playerPrompt = undefined;
     this.spotOwners.clear();
     for (const c of this.npcs) c.brain.activityKey = '';
     this.say('Retour au début de la journée.');

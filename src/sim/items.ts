@@ -4,7 +4,7 @@ import type { Vec } from './map';
 
 export type ItemKind =
   | 'or' | 'pain' | 'biere' | 'poison' | 'remede'
-  | 'dague' | 'epee' | 'plat' | 'coffre' | 'poule';
+  | 'dague' | 'epee' | 'plat' | 'coffre' | 'poule' | 'lettre';
 
 export interface ItemInfo {
   label: string;
@@ -26,6 +26,7 @@ export const ITEM_INFO: Record<ItemKind, ItemInfo> = {
   plat: { label: 'plat du roi', value: 3, portable: true, food: true },
   coffre: { label: 'coffre', value: 0, portable: false },
   poule: { label: 'poule', value: 3, portable: true, food: true },
+  lettre: { label: 'lettre du roi', value: 0, portable: true },
 };
 
 /** Propriétaire spécial : le trésor et les biens du royaume. */

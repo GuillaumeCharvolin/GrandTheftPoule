@@ -1,20 +1,26 @@
-// Le « cerveau » d'un PNJ ordinaire : suivre sa routine, réagir à ce qu'il voit, fuir ou se battre.
+// Le « cerveau » d'un PNJ : suivre sa mission ou le schedule de son rôle, faire ses demandes,
+// réagir à ce qu'il voit (opinions, fuite, combat).
 
 import { distance, heldItemId, tileOf, type Character } from './character';
 import type { Vec } from './map';
-import { activityKey, routineFor, type Activity } from './routines';
+import { activityKey, scheduleFor, type Activity } from './roles';
+import { missionActivity } from './missions';
 import { attack, type WorldEvent } from './actions';
-import { ITEM_INFO } from './items';
-import { lineOfSight } from './perception';
+import { COURONNE, ITEM_INFO } from './items';
+import { isAsleep, lineOfSight } from './perception';
+import { answerRequest, changeOpinion, opinion, REQUEST_TEXT } from './social';
 import { PLACES } from '../data/places';
+import { TUNING } from '../data/tuning';
 import type { World } from './world';
 
 const EXIT = PLACES.sortie_est.spots[0];
 const FLEE_SECONDS = 12;
 const COMBAT_GIVE_UP_DISTANCE = 14;
+const TALK_DISTANCE = 1.6;
 
 /**
  * Met à jour un PNJ.
+ * Priorités : survie (fuite) et combat > demande en cours > mission (charge) > schedule du rôle.
  * @param teleport si vrai, le PNJ est placé directement à destination (démarrage de partie).
  */
 export function updateNpc(world: World, c: Character, dt: number, teleport = false): void {
@@ -28,8 +34,12 @@ export function updateNpc(world: World, c: Character, dt: number, teleport = fal
     else return updateFlee(world, c, dt);
   }
 
+  // Une demande qui traîne trop est abandonnée.
+  if (b.request && b.request.answer === undefined && world.clock.t > b.request.until) b.request.answer = false;
+
   const { clock } = world;
-  const activity = routineFor(c, clock.weekday, clock.hour, clock.day);
+  const activity = (teleport ? undefined : missionActivity(world, c))
+    ?? scheduleFor(c, { weekday: clock.weekday, hour: clock.hour, day: clock.day });
   const key = activityKey(activity);
 
   if (key !== b.activityKey) {
@@ -37,6 +47,18 @@ export function updateNpc(world: World, c: Character, dt: number, teleport = fal
   }
 
   if (c.offmap) return;
+
+  // Interpellé : il s'arrête et se tourne vers celui qui veut lui parler.
+  if (b.heldUntil !== undefined && world.clock.t < b.heldUntil) {
+    const caller = b.heldBy ? world.byId(b.heldBy) : undefined;
+    if (caller) faceTowards(c, caller.pos);
+    return;
+  }
+
+  if (activity.kind === 'follow' || activity.kind === 'goto-char') {
+    updateApproach(world, c, activity, dt);
+    return;
+  }
 
   // Avancer le long du chemin.
   if (b.path.length > 0) {
@@ -59,10 +81,88 @@ export function updateNpc(world: World, c: Character, dt: number, teleport = fal
   }
 }
 
+// ─── Aller voir quelqu'un, le suivre, lui demander quelque chose ─────────────
+
+function faceTowards(c: Character, p: Vec): void {
+  const dx = p.x - c.pos.x, dy = p.y - c.pos.y;
+  if (dx === 0 && dy === 0) return;
+  c.facing = Math.abs(dx) > Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) };
+}
+
+function updateApproach(world: World, c: Character, a: Extract<Activity, { kind: 'follow' | 'goto-char' }>, dt: number): void {
+  const target = world.byId(a.targetId);
+  const b = c.brain;
+  if (!target || !target.alive || target.offmap) {
+    if (b.request && b.request.answer === undefined) b.request.answer = false;
+    return;
+  }
+  const d = distance(c.pos, target.pos);
+  const stop = a.kind === 'follow' ? 1.8 : TALK_DISTANCE;
+  // À portée de voix, on interpelle la personne : elle s'arrête pour écouter.
+  if (a.kind === 'goto-char' && d <= 6 && !target.isPlayer && target.brain.mode === 'routine' &&
+      lineOfSight(world.map, c.pos, target.pos)) {
+    if (!(target.brain.heldUntil && target.brain.heldUntil > world.clock.t)) speak(world, c, `${target.name} !`, 'alerte', 0, 1.5);
+    target.brain.heldUntil = world.clock.t + 1.5;
+    target.brain.heldBy = c.id;
+  }
+  if (d <= stop && lineOfSight(world.map, c.pos, target.pos)) {
+    b.path = [];
+    faceTowards(c, target.pos);
+    if (a.kind === 'goto-char' && b.request && b.request.answer === undefined && b.request.to === target.id) {
+      resolveRequest(world, c, target);
+    }
+    return;
+  }
+  b.repathIn -= dt;
+  if (b.repathIn <= 0 || b.path.length === 0) {
+    b.path = pathTo(world, c, tileOf(target));
+    if (b.path.length > 0) b.path.pop(); // s'arrêter à côté, pas sur la personne
+    b.repathIn = 0.5;
+  }
+  walk(c, dt, c.speed);
+}
+
+/** Pose la demande en cours à la personne, et note sa réponse. */
+function resolveRequest(world: World, from: Character, to: Character): void {
+  const r = from.brain.request!;
+  const text = REQUEST_TEXT[r.what];
+
+  // Une demande au joueur : le jeu lui pose la question, on attend sa réponse.
+  if (to.isPlayer) {
+    const p = world.playerPrompt;
+    if (!p) {
+      world.playerPrompt = { fromId: from.id, what: r.what, detail: r.detail, until: world.clock.t + 25 };
+      speak(world, from, text.ask, text.icon, 0, 25);
+    } else if (p.fromId === from.id && p.answer !== undefined) {
+      r.answer = p.answer;
+      world.playerPrompt = undefined;
+      from.brain.say = undefined;
+      if (!r.answer) changeOpinion(from, to.id, TUNING.refusal);
+    }
+    return;
+  }
+
+  const busy = isAsleep(to) || to.brain.mode !== 'routine' || to.brain.mission?.kind === 'escorte' ||
+    (!!to.brain.request && to.brain.request.answer === undefined);
+  const ans = answerRequest(from, to, r.what, {
+    busy,
+    capitaineId: world.charges.capitaine,
+    canPay: r.what === 'impot' ? to.gold >= TUNING.impot : undefined,
+    official: r.official,
+  });
+  faceTowards(to, from.pos);
+  speak(world, from, text.ask, text.icon);
+  speak(world, to, ans.text, ans.ok ? 'oui' : 'non', 1.2);
+  r.answer = ans.ok;
+  from.brain.cooldowns[`${to.id}:${r.what}`] = world.clock.t + TUNING.requestCooldown;
+  if (!ans.ok) changeOpinion(from, to.id, TUNING.refusal);
+}
+
 // ─── Réactions ──────────────────────────────────────────────────────────────
 
-function speak(world: World, c: Character, text: string): void {
-  c.brain.say = { text, until: world.clock.t + 3 };
+/** Affiche une bulle : phrase (vue de près) et icône (vue de loin). */
+export function speak(world: World, c: Character, text: string, icon = 'alerte', delay = 0, duration = 3): void {
+  c.brain.say = { text, icon, from: world.clock.t + delay, until: world.clock.t + delay + duration };
 }
 
 function isArmed(world: World, c: Character): boolean {
@@ -70,7 +170,15 @@ function isArmed(world: World, c: Character): boolean {
   return !!id && !!ITEM_INFO[world.items.get(id)!.kind].weapon;
 }
 
-/** Un PNJ vient de voir une action. */
+/** La victime est-elle « moi » ou quelqu'un qui m'est cher ? */
+function closeTo(w: Character, victimId: string | null | undefined): boolean {
+  if (!victimId) return false;
+  if (victimId === w.id) return true;
+  if (victimId === COURONNE) return w.cls === 'garde' || w.cls === 'roi' || w.cls === 'noble';
+  return opinion(w, victimId) > TUNING.closeThreshold;
+}
+
+/** Un PNJ vient de voir une action : son opinion de l'auteur change, et il réagit. */
 export function reactToEvent(world: World, w: Character, e: WorldEvent): void {
   if (!w.alive || w.isPlayer) return;
   const actor = world.byId(e.actor);
@@ -78,30 +186,42 @@ export function reactToEvent(world: World, w: Character, e: WorldEvent): void {
   const guard = w.cls === 'garde';
 
   switch (e.crime) {
-    case 'vol':
-      if (e.itemOwner === w.id || e.target === w.id) speak(world, w, 'Rends-moi ça !');
+    case 'vol': {
+      const victim = e.target ?? e.itemOwner;
+      changeOpinion(w, actor.id, closeTo(w, victim) ? TUNING.seenTheftOnMeOrClose : TUNING.seenTheft);
+      if (victim === w.id) speak(world, w, 'Rends-moi ça !');
       else speak(world, w, guard ? 'Halte, voleur !' : 'Au voleur !');
-      // Les conséquences (statut légal, rumeurs) arrivent à l'incrément 3.
       break;
+    }
     case 'empoisonnement':
+      changeOpinion(w, actor.id, TUNING.seenMurder);
       speak(world, w, 'Qu\'est-ce que tu mets là-dedans ?!');
       break;
     case 'bousculade':
+      changeOpinion(w, actor.id, TUNING.seenShove);
       if (e.target === w.id) speak(world, w, 'Hé !');
       break;
     case 'agression':
     case 'meurtre':
+      changeOpinion(w, actor.id, e.crime === 'meurtre' ? TUNING.seenMurder : TUNING.seenAssault);
       if (e.target === w.id) break; // géré par onAttacked
       if (guard && isArmed(world, w)) startCombat(world, w, actor, 'Au nom du roi !');
       else startFlee(world, w, actor, e.crime === 'meurtre' ? 'Au meurtre !' : 'À l\'aide !');
       break;
-    case 'mort':
-      if (actor.cls === 'roi' || e.detail?.includes('roi')) speak(world, w, 'Le roi est mort !');
+    case 'mort': {
+      // Une mort causée par quelqu'un (noyade après une bousculade…) compte comme un meurtre pour qui l'a vue.
+      const killer = e.target ? world.byId(e.target) : undefined;
+      if (killer && !e.legit && killer.id !== w.id) {
+        changeOpinion(w, killer.id, TUNING.seenMurder);
+        if (guard && isArmed(world, w) && killer.alive) startCombat(world, w, killer, 'Assassin !');
+      }
+      if (actor.cls === 'roi') speak(world, w, 'Le roi est mort !');
       else if (w.brain.mode === 'routine') {
         const who = actor.cls === 'etranger' ? 'L\'étranger' : actor.name;
         speak(world, w, `${who} est mort !`);
       }
       break;
+    }
   }
 }
 
@@ -217,13 +337,13 @@ function startActivity(world: World, c: Character, a: Activity, key: string, tel
   b.idleFacing = undefined;
   world.releaseSpots(c.id);
 
-  let target: Vec;
+  let target: Vec | undefined;
   if (a.kind === 'at') {
     target = world.claimSpot(a.place, c.id);
     b.idleFacing = PLACES[a.place].facing;
   } else if (a.kind === 'route') {
     target = a.route[0];
-  } else {
+  } else if (a.kind === 'offmap') {
     target = EXIT;
   }
 
@@ -231,6 +351,12 @@ function startActivity(world: World, c: Character, a: Activity, key: string, tel
   if (c.offmap && a.kind !== 'offmap') {
     c.offmap = false;
     c.pos = { x: EXIT.x + 0.5, y: EXIT.y + 0.5 };
+  }
+
+  b.repathIn = 0;
+  if (!target) {
+    b.path = [];
+    return;
   }
 
   if (teleport) {

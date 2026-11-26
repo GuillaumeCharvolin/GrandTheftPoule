@@ -572,3 +572,10 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 - Déplacer / cacher un corps : pas pour l'instant.
 - **Bulles** (on n'entend que ce qui est proche ; phrase complète tout près, icône à moyenne distance, rien au loin ; une bulle par personnage, décalage en cas de chevauchement) : **validé, très apprécié**.
 
+## Q38 — Circulation des rumeurs
+
+**Réponse :**
+- Règles proposées (lieux de conversation, intérêt des faits, ce qu'on croit, rapport des gardes au capitaine, espionnage par les bulles) : validées.
+- **Pas de déformation** des rumeurs pour l'instant : c'est déjà assez riche.
+- Règle « on ne dénonce pas ses proches » adorée. Mais au-delà de la notion de « proche », on utilise **la note d'affection (opinion) avec un bonus selon le rôle** (ex. un garde a le devoir de rapporter).
+

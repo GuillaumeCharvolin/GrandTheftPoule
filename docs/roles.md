@@ -139,3 +139,13 @@ Notation : 🎲 = bifurcation au hasard, ❓ = bifurcation conditionnelle, 🗣�
 - On n'entend que ce qui est proche.
 - Tout près (≤ 3 cases) : phrase complète. Moyenne distance (≤ 8 cases) : icône seule (💰 impôt, 🛡️ escorte, ✔️/✖️ réponse, ❤️ cadeau, ❗ alerte…). Loin : rien.
 - Une bulle par personnage ; les bulles qui se chevauchent se décalent vers le haut.
+
+## 11. Rumeurs (validé, Q38)
+
+- **Où** : quand deux PNJ passent du temps au même endroit (taverne, marché, postes voisins, maison). Pas en se croisant.
+- **Quoi** : chaque fait a un **intérêt** (meurtre > agression > vol > disparition > ragot). Chacun raconte les 1 ou 2 faits les plus intéressants que l'autre ne connaît pas.
+- **Silence** : on ne raconte pas un fait qui nuit à quelqu'un qu'on apprécie. Décision = opinion envers l'auteur du fait + **bonus selon le rôle** (un garde a le devoir de rapporter, donc se tait beaucoup moins).
+- **Croyance** : on croit un fait si on fait assez confiance au conteur et s'il ne contredit pas ce qu'on a vu soi-même.
+- **Source** : on retient si on l'a vu ou entendu (et de qui). **Pas de déformation** dans le MVP.
+- **Autorités** : un garde qui apprend un crime grave le rapporte au capitaine dès qu'il le croise ; les petits délits attendent la réunion du jour 4.
+- **Joueur** : il entend les conversations proches grâce aux bulles (espionnage à la taverne).

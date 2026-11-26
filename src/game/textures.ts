@@ -1,0 +1,209 @@
+// Graphismes provisoires, dessinés par code (aucun fichier image).
+
+import Phaser from 'phaser';
+import type { GridMap, TileKind } from '../sim/map';
+import type { ClassId } from '../sim/character';
+import { hash01 } from '../sim/rng';
+
+export const TILE = 32;
+
+const TILE_COLORS: Record<TileKind, string> = {
+  herbe: '#5b8c3a', arbre: '#5b8c3a', mur: '#6b4a2b', plancher: '#a07850', porte: '#4a2f18',
+  cour: '#8f7a55', chemin: '#b39a6b', champ: '#d4b44a', eau: '#3a6fb0', pont: '#8a5a2b',
+  sable: '#e3cf93', sel: '#e4e9ec',
+};
+
+/** Dessine toute la carte dans un canvas (une seule image pour tout le décor). */
+export function drawMapCanvas(map: GridMap): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = map.width * TILE;
+  canvas.height = map.height * TILE;
+  const ctx = canvas.getContext('2d')!;
+
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      const kind = map.tile(x, y);
+      const px = x * TILE, py = y * TILE;
+      const r = (k: string) => hash01(`${x},${y},${k}`);
+      ctx.fillStyle = TILE_COLORS[kind];
+      ctx.fillRect(px, py, TILE, TILE);
+
+      switch (kind) {
+        case 'herbe':
+          ctx.fillStyle = '#4f7d31';
+          for (let i = 0; i < 4; i++) ctx.fillRect(px + r(`a${i}`) * 28, py + r(`b${i}`) * 28, 2, 3);
+          break;
+        case 'arbre':
+          ctx.fillStyle = '#4a2f18';
+          ctx.fillRect(px + 13, py + 18, 6, 12);
+          ctx.fillStyle = r('t') < 0.5 ? '#2f5d22' : '#356a27';
+          ctx.beginPath();
+          ctx.arc(px + 16, py + 13, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#3f7a2e';
+          ctx.beginPath();
+          ctx.arc(px + 12, py + 10, 5, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        case 'mur':
+          ctx.fillStyle = '#573b21';
+          for (let i = 0; i < 4; i++) ctx.fillRect(px + i * 8, py, 1, TILE);
+          ctx.fillRect(px, py + TILE - 3, TILE, 3);
+          break;
+        case 'plancher':
+          ctx.fillStyle = '#8c6843';
+          for (let i = 1; i < 4; i++) ctx.fillRect(px, py + i * 8, TILE, 1);
+          break;
+        case 'porte':
+          ctx.fillStyle = '#6b4424';
+          ctx.fillRect(px + 4, py + 2, 24, 28);
+          ctx.fillStyle = '#d9b44a';
+          ctx.fillRect(px + 22, py + 16, 3, 3);
+          break;
+        case 'cour':
+        case 'chemin':
+          ctx.fillStyle = kind === 'cour' ? '#7f6b48' : '#a3895c';
+          for (let i = 0; i < 3; i++) ctx.fillRect(px + r(`c${i}`) * 28, py + r(`d${i}`) * 28, 3, 2);
+          break;
+        case 'champ':
+          ctx.fillStyle = '#b8962f';
+          for (let i = 0; i < 4; i++) ctx.fillRect(px + 2 + i * 8, py + 2, 2, 28);
+          break;
+        case 'eau':
+          ctx.fillStyle = '#5b8fd0';
+          ctx.fillRect(px + r('w') * 20, py + 8 + r('v') * 6, 10, 2);
+          ctx.fillRect(px + r('x') * 20, py + 20 + r('u') * 6, 8, 2);
+          break;
+        case 'pont':
+          ctx.fillStyle = '#6e4520';
+          for (let i = 0; i < 4; i++) ctx.fillRect(px, py + i * 8, TILE, 2);
+          ctx.fillStyle = '#4a2f18';
+          ctx.fillRect(px, py, 3, TILE);
+          ctx.fillRect(px + TILE - 3, py, 3, TILE);
+          break;
+        case 'sable':
+          ctx.fillStyle = '#d1bb7a';
+          for (let i = 0; i < 3; i++) ctx.fillRect(px + r(`s${i}`) * 28, py + r(`t${i}`) * 28, 2, 2);
+          break;
+        case 'sel':
+          ctx.strokeStyle = '#b9c3c8';
+          ctx.strokeRect(px + 1.5, py + 1.5, TILE - 3, TILE - 3);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(px + 8 + r('e') * 12, py + 8 + r('f') * 12, 4, 3);
+          break;
+      }
+    }
+  }
+  return canvas;
+}
+
+interface Look {
+  tunic: number;
+  hat: 'couronne' | 'diademe' | 'beret' | 'casque' | 'casquette' | 'capuche' | 'calot' | 'paille' | 'bonnet' | 'foulard' | 'chapeau' | 'aucun';
+  hatColor: number;
+}
+
+export const LOOKS: Record<ClassId, Look> = {
+  roi: { tunic: 0x8b1e2d, hat: 'couronne', hatColor: 0xf2c230 },
+  heritiere: { tunic: 0xd87fa8, hat: 'diademe', hatColor: 0xf2c230 },
+  noble: { tunic: 0x6a3d9a, hat: 'beret', hatColor: 0x3f2160 },
+  garde: { tunic: 0x2f5aa8, hat: 'casque', hatColor: 0xa9b2bb },
+  messager: { tunic: 0x4f8fd0, hat: 'casquette', hatColor: 0x2e7d32 },
+  herboriste: { tunic: 0x3e8e5a, hat: 'capuche', hatColor: 0x2e6b43 },
+  aubergiste: { tunic: 0x7a5230, hat: 'calot', hatColor: 0xf0eee6 },
+  fermier: { tunic: 0x9c7a4a, hat: 'paille', hatColor: 0xe8c95a },
+  bucheron: { tunic: 0x4b6b2f, hat: 'bonnet', hatColor: 0xb3332b },
+  saunier: { tunic: 0xbfc7cc, hat: 'foulard', hatColor: 0xf7f7f2 },
+  marchand: { tunic: 0xd9822b, hat: 'chapeau', hatColor: 0x5a3a1e },
+  etranger: { tunic: 0x2a9d8f, hat: 'aucun', hatColor: 0 },
+};
+
+/** Crée une texture de personnage par classe (24 × 36 pixels, pieds en bas). */
+export function makeCharacterTextures(scene: Phaser.Scene): void {
+  for (const [cls, look] of Object.entries(LOOKS)) {
+    const g = scene.add.graphics();
+    g.translateCanvas(0, 4); // laisse de la place au-dessus pour les couronnes
+    // Ombre
+    g.fillStyle(0x000000, 0.25);
+    g.fillEllipse(12, 30, 18, 5);
+    // Jambes
+    g.fillStyle(0x3b2a1a);
+    g.fillRect(7, 23, 4, 7);
+    g.fillRect(13, 23, 4, 7);
+    // Tunique
+    g.fillStyle(look.tunic);
+    g.fillRoundedRect(4, 12, 16, 13, 3);
+    // Tête
+    g.fillStyle(0xf1c9a0);
+    g.fillCircle(12, 8, 6);
+    drawHat(g, look);
+    g.generateTexture(`perso_${cls}`, 24, 36);
+    g.destroy();
+  }
+  // Repère du regard : petit triangle blanc.
+  const f = scene.add.graphics();
+  f.fillStyle(0xffffff, 0.85);
+  f.fillTriangle(0, 0, 8, 4, 0, 8);
+  f.generateTexture('regard', 8, 8);
+  f.destroy();
+}
+
+function drawHat(g: Phaser.GameObjects.Graphics, look: Look): void {
+  const c = look.hatColor;
+  g.fillStyle(c);
+  switch (look.hat) {
+    case 'couronne':
+      g.fillRect(6, 1, 12, 4);
+      g.fillTriangle(6, 1, 8, -3, 10, 1);
+      g.fillTriangle(10, 1, 12, -4, 14, 1);
+      g.fillTriangle(14, 1, 16, -3, 18, 1);
+      break;
+    case 'diademe':
+      g.fillRect(7, 2, 10, 2);
+      g.fillCircle(12, 2, 2);
+      break;
+    case 'beret':
+      g.fillEllipse(12, 3, 16, 6);
+      g.fillStyle(0xffffff);
+      g.fillRect(16, 0, 2, 4);
+      break;
+    case 'casque':
+      g.fillCircle(12, 6, 7);
+      g.fillStyle(0xf1c9a0);
+      g.fillRect(8, 7, 8, 5);
+      break;
+    case 'casquette':
+      g.fillEllipse(12, 3, 13, 6);
+      g.fillStyle(0xd93b3b);
+      g.fillRect(15, -1, 2, 4);
+      break;
+    case 'capuche':
+      g.fillCircle(12, 6, 8);
+      g.fillStyle(0xf1c9a0);
+      g.fillCircle(12, 9, 4);
+      break;
+    case 'calot':
+      g.fillRect(7, 1, 10, 4);
+      break;
+    case 'paille':
+      g.fillEllipse(12, 4, 22, 6);
+      g.fillRect(8, 0, 8, 4);
+      break;
+    case 'bonnet':
+      g.fillCircle(12, 3, 6);
+      g.fillStyle(0xffffff);
+      g.fillCircle(12, -2, 2);
+      break;
+    case 'foulard':
+      g.fillRect(6, 2, 12, 4);
+      break;
+    case 'chapeau':
+      g.fillEllipse(12, 4, 22, 5);
+      g.fillRect(7, -1, 10, 5);
+      break;
+    case 'aucun':
+      g.fillStyle(0x4a2f18);
+      g.fillEllipse(12, 3, 12, 5);
+      break;
+  }
+}

@@ -2,15 +2,23 @@
 
 Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 
-## Phase actuelle : DESIGN (pas d'implémentation)
-- On formalise toutes les idées avant d'écrire du code.
-- Méthode : Claude pose des questions précises, une à la fois, l'utilisateur répond.
-- Chaque décision est consignée dans `docs/` au fil de l'eau.
+## Phase actuelle : IMPLÉMENTATION DU MVP « Un village, un Joker »
+- Le design est formalisé dans `docs/` (GDD, village du MVP, architecture).
+- Claude écrit le code ; l'utilisateur lance le jeu et dit ce qui marche ou non. Il ne veut pas entrer dans les détails du code.
+- Avancer par incréments (voir `docs/architecture.md`), avec des tests automatiques de la simulation et des captures d'écran (`node scripts/screenshot.cjs <url> <png>`).
+- Toute nouvelle décision de design reste consignée dans `docs/`.
+
+## Technique
+- TypeScript + Phaser 3, Vite, Vitest.
+- `src/sim/` = logique pure (jamais d'import de Phaser), `src/game/` = affichage, `src/data/` = contenu.
+- Avant de pousser : `npm test`, `npm run typecheck`.
 
 ## Fichiers
 - `docs/GDD.md` : Game Design Document (décisions validées).
 - `docs/journal-design.md` : questions posées / réponses / réflexions, dans l'ordre.
 - `docs/idees-en-vrac.md` : idées non tranchées, à rediscuter.
+- `docs/mvp-village.md` : carte, habitants, routines et semaine du MVP.
+- `docs/architecture.md` : structure du code et incréments.
 
 ## Contexte utilisateur
 - Deux machines : PC Windows (gaming) et PC Ubuntu (code). GitHub = point central.

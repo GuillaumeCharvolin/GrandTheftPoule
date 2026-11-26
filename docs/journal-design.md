@@ -151,3 +151,21 @@ Questions / réponses dans l'ordre chronologique.
 - Lien fort avec les Jokers : si tout le monde se comporte selon sa classe, **un Joker est un PNJ qui sort de son rôle**. Un fermier qui traîne près du château la nuit, c'est suspect. → c'est exactement la « trace » qui permet au joueur de démasquer un Joker (Q5). Le système de classes rend les Jokers détectables.
 - Proposition de répartition pour un royaume (à discuter) : 1 roi, 1 héritier·e (princesse/prince), 2 nobles/conseillers, 4 gardes, 1 messager, 1 aubergiste, 1 forgeron, 1 prêtre, 6 paysans/fermiers, 2 artisans/villageois.
 
+## Q9 — Les trois royaumes
+
+**Réponse :**
+- Pas d'idée précise pour l'instant ; les axes proposés (ressources, caractère politique, géographie, relations) plaisent.
+- **Principe clé : l'équilibre.** Si un royaume devient trop puissant, les deux autres s'allient contre lui.
+- **Au départ, les 3 royaumes sont en paix.**
+
+**Réflexions de Claude :**
+- L'équilibre est un **système auto-correcteur** : le monde tend à revenir à la stabilité. Pour le joueur, c'est un levier de manipulation : rendre un royaume artificiellement « menaçant » (fausses rumeurs de réarmement !) pour provoquer une alliance des deux autres.
+- Il faut définir la **puissance** d'un royaume, simplement : par exemple soldats + or + stock de nourriture.
+- Paix au départ = un état stable que le joueur (ou un Joker) vient perturber. Bon point de départ narratif.
+- 3 configurations proposées à l'utilisateur (voir ci-dessous), en attente de choix.
+
+### Propositions de configuration
+1. **Le cycle des besoins** (ressources) : chaque royaume vend à l'un et achète à l'autre (A→B→C→A). Couper une route commerciale déclenche une réaction en chaîne.
+2. **Foi, Or, Épée** (politique) : chaque royaume a ses propres lois et valeurs. La même action n'a pas les mêmes conséquences selon l'endroit.
+3. **Le fleuve** (géographie) : un fleuve descend de la montagne, traverse les plaines et rejoint la mer. Qui contrôle l'amont tient les autres.
+

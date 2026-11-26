@@ -119,3 +119,9 @@ Notation : 🎲 = bifurcation au hasard, ❓ = bifurcation conditionnelle, 🗣�
 | 10 | **Coût de réglage** | Des dizaines de chiffres (seuils, deltas, probabilités) qui interagissent | Tous les chiffres dans **un seul fichier de réglages** + des **tests de simulation longue** (10 jours accélérés) qui vérifient que le village reste vivable. |
 | 11 | **IA des Jokers plus difficile** | Planifier avec des demandes qui peuvent échouer | Le Joker évalue ses chances avec la même formule que les PNJ, et replanifie en cas d'échec. Rester sur des objectifs simples au début. |
 | 12 | **Le temps** | Une demande physique prend du temps ; une journée dure 10 min | Des demandes courtes ; des durées d'attente plafonnées ; on vérifie dans les tests que les tâches de la semaine aboutissent quand personne ne perturbe. |
+
+## 8. Décisions après l'analyse des limites (Q36)
+
+- **Limite 3 (autorité cassée) → réglée par la limite 1 (attentes) et par la redondance des rôles.** On construit des rôles de plus en plus complets qui **gravitent les uns autour des autres**, avec des recouvrements. Exemple : le jour 3, les nobles vont à la cour ; s'il n'y a pas de roi, ils complotent pour que l'un d'eux prenne sa place. Chaque fonction importante est surveillée par plusieurs rôles. On enrichit le jeu rôle après rôle.
+- **Limite 4 (dérive des opinions) → effet de saturation.** Un changement d'opinion pèse moins quand on est déjà proche de l'extrême : à −90, un −10 de plus ne change presque rien. (Plus l'oubli lent vers le point de départ.)
+- **Limite 5 (lisibilité) → comme RimWorld : on voit les personnages interagir** à l'écran. Reste à régler le chevauchement des bulles (voir proposition dans la conversation, Q36).

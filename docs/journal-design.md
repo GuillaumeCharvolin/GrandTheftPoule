@@ -556,3 +556,11 @@ Graphismes : peu importe pour l'instant ; Claude peut générer des placeholders
 
 L'utilisateur demande une réflexion sur les limites du système. Analyse ajoutée à `docs/roles.md` (section 7) : 12 limites et leurs parades. Les plus importantes : l'absence n'est pas un événement (→ attentes des rôles), les conflits d'obligations (→ pile de priorités), la chaîne d'autorité cassée (→ succession des autorités), la dérive des opinions (→ oubli + dédoublonnage), l'illisibilité pour le joueur (→ refus motivés).
 
+## Q36 — Parades aux limites
+
+**Réponse :**
+- Limite 3 : se répare par la solution de la limite 1. Des rôles très complets qui gravitent les uns autour des autres, avec des redondances (ex. le jour 3 les nobles vont à la cour ; sans roi, ils complotent pour que l'un d'eux prenne la place). On enrichit petit à petit et tout devient organique.
+- Limite 4 : pas juste +10 à chaque fois ; si l'opinion est déjà à −90, un −10 de plus a peu d'impact (saturation), en plus de l'oubli.
+- Limite 5 : comme RimWorld, on voit visuellement les personnages interagir. Question ouverte : comment rendre ça lisible quand les dialogues se chevauchent.
+- L'utilisateur veut **continuer à réfléchir à ces systèmes** avant de coder : c'est très important.
+

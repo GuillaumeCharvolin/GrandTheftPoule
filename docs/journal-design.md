@@ -57,3 +57,22 @@ Questions / réponses dans l'ordre chronologique.
 - Attention à l'« acte incroyable » : il faut qu'il soit *systémique* (par exemple, l'opinion d'un seigneur dépasse un seuil), pas une quête scriptée.
 - Ces histoires couvrent des heures de jeu. Il manque encore la boucle **minute par minute**.
 
+## Q3 — Boucle minute par minute
+
+**Réponse :** option C. Déplacement et actions en temps réel, social par menus/dialogues. Le combat n'est pas prioritaire (au moins au début). Le fun vient des interactions avec les PNJ et d'actions simples.
+
+**Moments fun cités :**
+- Voler les moutons d'un village petit à petit pour l'affamer, puis lui vendre de la viande à un prix record.
+- Entendre à la taverne que le roi va envoyer un messager, l'attendre sur un pont le lendemain, le pousser dans la rivière → les deux royaumes se déclarent la guerre.
+
+**Rythme :** jeu rapide. Devenir roi en ~2 h de jeu (au début), pour pouvoir développer et tester beaucoup d'options ; rééquilibrage plus tard.
+
+**Réflexions de Claude, ce que ces moments exigent :**
+- **Ressources simulées localement** : un village a un stock de nourriture ; le stock fait les prix. Voler des moutons → pénurie → prix qui montent.
+- **Information comme ressource** : les rumeurs (taverne) révèlent des intentions et des plans des PNJ.
+- **PNJ physiquement présents, avec trajets et horaires** : le messager existe vraiment, part à une heure donnée, prend un chemin donné. On peut l'intercepter.
+- **Actions physiques simples, détournables** : voler, porter, pousser, donner… (le « pousser dans la rivière » est plus fun qu'un système de combat).
+- **Chaînes de conséquences** : message non délivré / messager mort → qui est accusé ? → incident diplomatique → guerre.
+- **Témoins et attribution** : qui a vu quoi ? Si personne ne t'a vu, on accuse quelqu'un d'autre (un royaume rival).
+- Le fun = **être un intrigant malin**, pas avoir des réflexes. Le joueur doit *comprendre* les systèmes pour les exploiter → les causes et conséquences doivent être lisibles.
+

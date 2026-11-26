@@ -6,7 +6,11 @@
 _Brouillon :_ un bac à sable médiéval en 2D vue du dessus, sur une île partagée entre 3 royaumes, où le monde réagit à ce que fait le joueur et où des « Jokers », des rivaux qui jouent avec les mêmes règles que lui, apparaissent selon son comportement.
 
 ## 2. Piliers du design
-_À définir_
+_Brouillon, à valider :_
+1. **Le monde est une machine.** Les PNJ, les villages et les royaumes suivent des règles simples et visibles. Chaque action a des conséquences qui se propagent.
+2. **Tu gagnes par la ruse, pas par les réflexes.** Le fun vient de comprendre le monde et de le détourner : rumeurs, vols, manipulation, « accidents ».
+3. **Les Jokers jouent selon tes règles.** Les rivaux utilisent exactement les mêmes actions que le joueur, et peuvent lui faire ce qu'il fait aux autres.
+4. **Des parties courtes et denses.** On peut devenir roi en ~2 h.
 
 ## 3. Public, plateforme, contraintes
 - Plateforme : PC.
@@ -15,7 +19,10 @@ _À définir_
 - Objectif : s'amuser et explorer le dev de jeu avec Claude Code et les outils IA.
 
 ## 4. Boucle de gameplay
-_À définir_
+- Déplacement et actions simples en temps réel (vue du dessus).
+- Interactions sociales (dialogue, commerce, manipulation) par menus.
+- Combat secondaire, au moins au début.
+- Les ambitions (roi, héros du peuple, marchand…) structurent la partie, sans quête principale scriptée.
 
 ## 5. Mécaniques
 _À définir_

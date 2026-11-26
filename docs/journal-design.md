@@ -312,3 +312,15 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
   - **Proposer** → un échange / du travail / une alliance / le mariage
   - **Menacer** (version verbale de l'intimidation)
 
+## Q17 — Conversations
+
+**Réponse :** option **A, à 100 %**. On s'approche d'un PNJ, un menu s'ouvre avec des options, organisé en **arborescence** pour ne pas encombrer l'écran (ou autre solution). Le PNJ répond de façon **scriptée** : une demande → oui ou non.
+
+**Proposition de Claude pour l'arborescence (à valider) :**
+- **Demander…** → une rumeur / un service / à apprendre son métier / sa main (mariage) / …
+- **Dire…** → composer un fait : *[qui]* → *[a fait quoi]* → *[à qui / quel objet]*. Ex. : « Le forgeron » → « a pris » → « du pain du boulanger ».
+  - Si le fait est faux, c'est un **mensonge**. Aucun bouton « mentir » : tu affirmes simplement quelque chose.
+  - Le PNJ y croit ou non selon : son opinion de toi, ton rang, ta tenue, et si le fait **contredit sa propre mémoire**.
+- **Proposer…** → un échange / un achat / une vente / un travail.
+- Réponses courtes et scriptées par type de demande + classe (« Oui. » / « Non. » / « Pas pour toi, étranger. »).
+

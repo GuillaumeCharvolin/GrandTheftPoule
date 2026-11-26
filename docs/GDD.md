@@ -45,6 +45,11 @@ _Brouillon, à valider :_
 - Raconter un fait utilise la même grammaire que la mémoire : *[qui] [verbe] [cible]*. Mentir = composer un faux fait.
 - Brouillon : Demander (rumeur, info sur quelqu'un, service, apprentissage) / Raconter (fait connu, fait inventé) / Proposer (échange, travail, alliance, mariage) / Menacer.
 
+### 5.0 bis Conversations
+- On s'approche d'un PNJ → un **menu d'intentions en arborescence** s'ouvre.
+- Le PNJ répond de façon **scriptée et courte** (oui / non + une phrase type selon sa classe).
+- Pas de dialogue écrit à la main, pas de LLM.
+
 ### 5.1 Les Jokers (cœur du jeu)
 - PNJ spéciaux qui jouent selon les mêmes règles et avec les mêmes actions que le joueur.
 - Chaque Joker a un **objectif** et planifie des actions pour l'atteindre.

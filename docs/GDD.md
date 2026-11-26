@@ -41,7 +41,13 @@ _Brouillon, à valider :_
   - *Transformation d'un PNJ existant* selon les événements : **vengeance** (victime du joueur), **chaos** (a tout perdu, devient fou), **admiration** (veut imiter et dépasser le joueur).
 
 ## 6. Progression
-_À définir_
+- Le joueur commence **sans rien ni personne** : il arrive par la plage.
+- **Aucune stat RPG.** La progression est entièrement dans le monde :
+  - ce que tu **possèdes** (argent, objets, vêtements, terres) ;
+  - **qui te connaît** et ce qu'il pense de toi ;
+  - tes **titres / grades** ;
+  - ce que **le joueur sait** (savoir conservé entre les parties).
+- L'influence sociale dépend de la relation, du rang et de l'**apparence** (les vêtements servent aussi de déguisement).
 
 ## 7. Univers et narration
 - Médiéval.

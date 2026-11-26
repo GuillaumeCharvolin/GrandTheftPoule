@@ -111,3 +111,17 @@ Questions / réponses dans l'ordre chronologique.
 - Danger du Joker caché : s'il est *invisible*, le joueur ne le remarque jamais et le système ne sert à rien. Il doit **laisser des traces** : rumeurs, événements anormaux, PNJ qui parlent d'un étranger, ses actions dans le monde. Le joueur doit pouvoir **enquêter** et le démasquer.
 - Le Joker « chaos » par famine se relie directement à l'histoire des moutons (Q3) : le joueur peut créer son propre Joker sans le vouloir.
 
+## Q6 — Début de partie et progression du joueur
+
+**Réponse :**
+- Le joueur n'est **absolument personne** à son arrivée.
+- **Pas de système RPG** (pas de stats, pas de compétences qui montent).
+- L'influence sociale (le « charisme ») dépend de : **si la personne te connaît**, **ton grade/titre**, **ton apparence** (« si ton chapeau est trop cool »).
+- But : ne pas perdre de temps sur un système RPG et aller directement au vif du sujet.
+
+**Réflexions de Claude :**
+- Toute la progression est **dans le monde, pas dans le personnage** : ce que tu possèdes, qui te connaît et ce qu'il pense de toi, tes titres, ce que *toi* tu sais (horaires, secrets).
+- L'apparence compte → **les vêtements deviennent un outil** : le déguisement (enfiler l'uniforme d'un garde pour entrer au château, comme dans *Hitman*), l'habit de noble pour impressionner, les haillons pour passer inaperçu. Une mécanique riche pour presque rien.
+- Les Jokers n'ont pas de stats non plus → même modèle, IA plus simple.
+- Formule d'influence possible (à affiner) : *réussite d'une demande = opinion que la cible a de toi + écart de rang + prestige de ta tenue + contexte (la demande lui coûte-t-elle ?)*.
+

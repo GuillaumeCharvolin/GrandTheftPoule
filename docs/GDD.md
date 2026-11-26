@@ -172,6 +172,14 @@ Au départ, les trois sont **en paix**.
 - Au départ, chaque PNJ = **une classe + un nom**. La classe définit sa routine, ses besoins, ses actions et ses biais d'opinion.
 - Un Joker se repère parce qu'il **sort du comportement de sa classe**.
 
+### Liens et familles
+- Liens (couples, familles, hiérarchie) **écrits à la main** au départ ; les couples peuvent mélanger les classes (canaux d'information entre classes).
+- Un couple vit dans la maison du membre le plus gradé.
+- **Pas d'enfants** : des **« jeunes »** directement utiles (apprentis, héritiers).
+- Naissance : une femme tombe enceinte → un jeune apparaît. Il prend le rôle du père ou de la mère selon les besoins ; son rang = celui de son métier.
+- Les jeunes peuvent remplacer les morts → la population se renouvelle.
+- Familles des marchands : détaillées lors du plan de la carte.
+
 ## 8. Direction artistique et son
 - 2D vue du dessus, style simple (réf. Enter the Gungeon, RPG Maker).
 

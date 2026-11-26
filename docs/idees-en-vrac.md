@@ -23,3 +23,6 @@ Idées pas encore tranchées.
 ## Lore : le joueur est-il un Joker ? (Q5)
 - Le joueur arrive par la plage comme les Jokers. « Ceux qui viennent de la mer » bousculent l'ordre établi.
 
+## Jouer son propre jeune après la mort (Q25)
+- Si le joueur a eu un jeune, il peut continuer la partie en l'incarnant (en plus de « sauvegarde du jour » et « nouvel arrivant »).
+

@@ -426,3 +426,24 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
   - Montagne : bergers + carriers + forgerons. Plaines : fermiers + bûcherons/sauniers + cuisinier·e-herboriste. Marais : pêcheurs + tourbiers + charpentiers.
 - Personnage abandonné : le prêtre (pas de religion dans le design pour l'instant).
 
+## Q25 — Liens entre les PNJ
+
+**Réponse :**
+- Liens **écrits à la main** au départ. On s'autorise à **mélanger** les classes (ex. couple noble/paysan) : ça va plus vite et ça permet au village d'obtenir des infos « de la haute ».
+- Un couple vit dans la maison qui correspond au membre **le plus gradé**.
+- **Pas d'enfants** : à la place, des **« jeunes »**, directement utiles. Les apprentis et les héritiers sont des jeunes.
+- Un couple adulte peut avoir des jeunes. Une femme tombe enceinte et un jeune apparaît directement.
+- Le jeune prend le **rôle du père ou de la mère**, selon ce qui est nécessaire ; son rang = celui de son métier.
+- Un jeune peut **remplacer** un paysan mort → apprentis et héritiers apparaissent de façon organique.
+- Les marchands ont aussi des familles ; détails au cas par cas lors du plan global de la carte.
+
+**Réflexions de Claude :**
+- C'est un **système de renouvellement de la population** : le monde ne se vide pas quand on tue des gens. Indispensable pour un open world sans fin.
+- Il crée les **successions** organiquement : l'héritière du roi est simplement sa « jeune ».
+- Les couples mixtes = **canaux d'information entre classes** : la femme du garde raconte ce qu'elle sait à la taverne.
+- Points à cadrer :
+  - **Limiter les naissances** selon la nourriture et les maisons → la famine fait baisser les naissances (relie la démographie aux ressources).
+  - **Grossesse visible** pendant un délai : la rumeur « la reine est enceinte » devient un enjeu politique (un futur héritier menace un usurpateur).
+  - Les jeunes deviennent-ils adultes ? Les adultes vieillissent-ils et meurent-ils ?
+- Idée annexe : à la mort du joueur, **continuer en jouant son propre jeune** (s'il en a un), en plus des options de Q19.
+

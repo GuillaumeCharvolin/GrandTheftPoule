@@ -512,3 +512,19 @@ Graphismes : peu importe pour l'instant ; Claude peut générer des placeholders
 - **TypeScript + Phaser : validé.**
 - Plan du village du MVP : Claude fait une proposition complète → `docs/mvp-village.md`.
 
+## Q33 — Retour de test : rôles et postes vacants
+
+**Retour de l'utilisateur après l'incrément 2 :**
+- Très prometteur ; pousser le collecteur d'impôts dans la rivière est satisfaisant.
+- Problème 1 : les comportements ne peuvent pas dépendre **que des classes**, sinon tous les PNJ d'une classe font exactement la même chose.
+- Problème 2 : quand le collecteur d'impôt disparaît, le garde fait quand même la tournée d'escorte. On n'a pas réfléchi à ce qui se passe quand quelqu'un qui tient un rôle disparaît.
+
+**Proposition de Claude (en attente de validation) :**
+- Séparer trois niveaux :
+  - **Classe** = métier et savoir-faire (fermier, garde…) → ce qu'il *sait* faire, sa routine de base.
+  - **Charge** = fonction confiée par une autorité (collecteur d'impôt, messager royal, capitaine, garde de la porte…) → ce qu'il *doit* faire. Une charge peut être **vacante**.
+  - **Habitudes** = petites variations individuelles (heure de lever, taverne tous les soirs ou jamais, coin préféré, parcelle de champ).
+- Les tâches de la semaine sont attachées aux **charges**, pas aux personnes. L'escorte devient « suivre le collecteur » : sans collecteur, pas d'escorte.
+- **Remplacement organique** : quand le titulaire meurt, l'autorité (le roi pour le collecteur, le capitaine pour les gardes) nomme un remplaçant éligible **seulement quand elle apprend la nouvelle**. Entre-temps la charge est vacante (l'impôt n'est pas collecté…).
+- Le joueur peut **obtenir une charge** → nouvelle voie vers le pouvoir (ex. se faire nommer collecteur après avoir éliminé l'ancien).
+

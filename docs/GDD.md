@@ -32,6 +32,14 @@ _Brouillon, à valider :_
 
 ## 5. Mécaniques
 
+### 5.0 Les verbes (actions de base)
+- Verbes fondamentaux, partagés par le joueur, les PNJ et les Jokers : **Prendre, Poser, Attaquer, Parler, Acheter** (+ compléments à valider : Donner, Utiliser).
+- **Principe central : verbe + objet + contexte → sens de l'action.**
+  - Prendre ce qui n'est pas à toi = vol.
+  - Poser du poison dans un plat = empoisonnement.
+  - Attaquer avec une dague = assassinat ; avec une épée = combat ; avec un fouet = menace ; à mains nues = bousculer (peut faire tomber à l'eau).
+- Le crime n'est pas une action mais une **interprétation des témoins**.
+
 ### 5.1 Les Jokers (cœur du jeu)
 - PNJ spéciaux qui jouent selon les mêmes règles et avec les mêmes actions que le joueur.
 - Chaque Joker a un **objectif** et planifie des actions pour l'atteindre.

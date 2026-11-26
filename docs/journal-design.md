@@ -280,3 +280,22 @@ L'utilisateur demande ce qu'est l'approche par « verbes ».
 
 Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés à des contextes. Moins de verbes, mais très combinables = plus de liberté pour moins de code. Exemple : « soudoyer » = *donner* + *demander* ; pas besoin d'un verbe dédié.
 
+## Q16 (suite) — Les verbes essentiels
+
+**Réponse :** les 5 verbes principaux sont **Prendre, Poser, Attaquer, Parler, Acheter**. Toutes les autres règles en découlent :
+- prendre un objet qui n'est pas à toi = **vol** ;
+- poser du poison dans un plat = **empoisonnement** ;
+- attaquer avec une dague = **assassinat** ; avec une épée = attaque classique ; avec un fouet = **menace** ;
+- parler = un peu de tout.
+- « Pousser » n'est pas nécessaire.
+
+**Réflexions de Claude :**
+- C'est exactement l'approche, et même mieux formulée : **le sens d'une action vient de l'objet et du contexte, pas du verbe**. *Verbe + objet + contexte → interprétation.*
+- Le crime n'est pas une action, c'est une **interprétation par les témoins** : « X a pris le mouton de Y » → un garde le retient comme vol. Énorme économie de dev : pas de verbe « voler », « empoisonner », « assassiner ».
+- Pour garder l'histoire du messager sans « pousser » : **attaquer à mains nues = bousculer**. La cible recule ; s'il y a de l'eau derrière, elle tombe.
+- Pistes de compléments (à valider) :
+  - **Donner** (cadeau, pot-de-vin, livrer) ; *acheter* = donner de l'or + prendre, avec accord.
+  - **Utiliser** (manger, crocheter avec un outil, fabriquer à un atelier, s'habiller ?).
+  - Se déplacer est implicite.
+- « Parler » est le verbe le plus vaste → à détailler.
+

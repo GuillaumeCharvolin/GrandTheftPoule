@@ -24,3 +24,36 @@ Questions / réponses dans l'ordre chronologique.
 - Les Jokers donnent leur nom au jeu → candidats pour être le cœur du design dès le MVP, pas une feature lointaine. Proche du système Nemesis (Shadow of Mordor), mais en plus symétrique : les Jokers utilisent les mêmes règles que le joueur.
 - Avantage technique : si joueur et PNJ partagent les mêmes actions, on code les mécaniques une seule fois.
 
+## Q2 — Histoires de gameplay
+
+**Décision :** les Jokers sont au centre du jeu (validé).
+
+**Méthode proposée par l'utilisateur :** générer beaucoup d'histoires de gameplay et garder les features qui reviennent dans le plus d'histoires.
+
+**Histoires :**
+1. **Devenir roi** : épouser la princesse et assassiner le roi. Pour devenir noble, il faut accomplir un acte incroyable. On peut manipuler deux royaumes pour qu'ils s'affrontent, puis mettre fin à la guerre ou se distinguer sur le champ de bataille.
+2. **Héros du peuple** : travailler dans une ferme, jour et nuit, tout donner aux villageois, qui finissent par ériger une statue à ton nom.
+3. **Marchand le plus puissant** : acheter et revendre entre les royaumes ; assassiner, ou faire assassiner, les opposants politiques pour maintenir la paix et le commerce.
+
+**Analyse : features qui apparaissent**
+
+| Feature | Roi | Héros | Marchand |
+|---|---|---|---|
+| Opinion / réputation des PNJ envers le joueur | ✅ | ✅ | ✅ |
+| Rangs sociaux / titres (paysan → noble → roi) | ✅ | ~ | ~ |
+| Relations entre royaumes (paix / guerre) | ✅ | | ✅ |
+| Assassinat (soi-même ou commandité) | ✅ | | ✅ |
+| PNJ importants nommés (roi, princesse, opposants) | ✅ | | ✅ |
+| Économie : prix différents selon les royaumes | | ~ | ✅ |
+| Travail / métiers | | ✅ | ✅ |
+| Le monde se transforme (statue, nouveau roi) | ✅ | ✅ | ~ |
+| Mariage / liens personnels | ✅ | | |
+| Combat de masse (bataille) | ✅ | | |
+
+**Réflexions de Claude :**
+- Les trois histoires sont des **ambitions** : des voies vers un statut. Ça ressemble à une structure de jeu : le joueur choisit (ou découvre) une ambition, et le monde réagit.
+- Socle commun aux trois : **opinion des PNJ + statut social + factions**. C'est probablement le cœur systémique.
+- Lien avec les Jokers : un Joker pourrait être un PNJ qui poursuit **la même ambition** que le joueur, ou l'ambition opposée (tu vises le trône → un usurpateur rival apparaît ; tu deviens le héros du peuple → un tyran ou un bandit populaire émerge).
+- Attention à l'« acte incroyable » : il faut qu'il soit *systémique* (par exemple, l'opinion d'un seigneur dépasse un seuil), pas une quête scriptée.
+- Ces histoires couvrent des heures de jeu. Il manque encore la boucle **minute par minute**.
+

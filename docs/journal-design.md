@@ -491,3 +491,18 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
 **Réponse :** MVP « Un village, un Joker » **validé** (« on aura déjà pas mal de matière »).
 Graphismes : peu importe pour l'instant ; Claude peut générer des placeholders rapides, même moches ou peu cohérents.
 
+## Q30 — Choix technique
+
+**Réponse :**
+- **Godot** : non, si Claude ne peut pas agir dessus directement.
+- **TypeScript** : peu connu mais pourquoi pas. Question : est-ce que ça tiendra en performance ?
+- **Python + Pygame** : connu, mais trop galère pour rien.
+- **Rôle souhaité** : lancer le jeu, dire ce qui marche ou pas, éventuellement imaginer la structure du code, **sans entrer dans les détails**. Claude doit faire la plus grande partie du travail. Pas d'objectif d'apprendre la programmation de jeu.
+- Rust évoqué comme alternative.
+
+**Réflexions de Claude :**
+- Performance web : largement suffisante. ~75 PNJ, une carte en tuiles, quelques Jokers qui planifient, c'est très peu pour un navigateur moderne (qui affiche des milliers de sprites à 60 i/s). Les seuls points à soigner : le calcul de chemins (A*, cache) et la mémoire des PNJ (limiter le nombre de faits).
+- Rust : possible (et peut même tourner dans le navigateur via WebAssembly), mais compilation plus lente, code plus verbeux, itérations de Claude plus lentes. Aucun gain utile pour ce jeu.
+- Recommandation : **TypeScript + Phaser** (ou PixiJS), outillage Vite + Vitest. Simulation en TypeScript pur, testée sans affichage ; Phaser ne fait que le rendu et les entrées.
+- Avantage clé : Claude peut lancer le jeu dans le navigateur headless du conteneur, prendre des captures et vérifier lui-même.
+

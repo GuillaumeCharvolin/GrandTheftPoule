@@ -210,3 +210,21 @@ Questions / réponses dans l'ordre chronologique.
 - Le problème de fond : on a choisi les ressources par leur *nature* (ce qui « fait médiéval ») au lieu de leur *fonction*. Blé et poisson étaient redondants parce qu'ils servaient à la même chose.
 - Nouvelle règle proposée : **chaque ressource doit alimenter une mécanique du jeu déjà décidée** (famine, vêtements/apparence, taverne/rumeurs, assassinat, guerre, fleuve, monuments…). Si une ressource ne sert à aucune mécanique, on la retire.
 
+## Q12 — Liste des ressources et répartition
+
+**Réponse :** la liste fonctionnelle plaît. Demande : comment les répartir sur les royaumes ?
+
+**Proposition de Claude (en attente de validation) :**
+Principes de répartition :
+1. Cohérence géographique (le fleuve : Montagne en amont → Plaines → Côte à l'embouchure).
+2. Chaque savoir-faire dépend d'un matériau qu'**un autre** royaume possède → interdépendance.
+3. Chaque royaume a une **faiblesse en temps de guerre** → l'équilibre tient.
+
+| | Nourriture | Matériau | Savoir-faire | Rôle | Faiblesse |
+|---|---|---|---|---|---|
+| ⛏️ Montagne | Moutons | Fer | Bâtisse | Puissance militaire, forteresses | Moutons lents à se renouveler → famine en guerre longue ; ne sait pas forger son fer ; a besoin de pierre |
+| 🌾 Plaines | Blé | Bois | Cuisine & herboristerie | Grenier, taverne centrale près du pont = carrefour des rumeurs | Ni fer ni pierre → peu d'armes, peu de défenses : cible naturelle |
+| ⚓ Côte | Poisson | Pierre | Forge | Marchand d'armes de l'île, riche | Poisson périssable sans salaison (savoir des Plaines) ; dépend du fer de la Montagne |
+
+Exemple d'histoire qui en découle : le joueur débauche le forgeron de la Côte pour la Montagne → la Montagne forge elle-même ses armes avec son fer → elle devient trop puissante → Plaines et Côte s'allient contre elle.
+

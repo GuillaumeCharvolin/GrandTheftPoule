@@ -1,14 +1,35 @@
-// Interface par-dessus le monde : voile de nuit, heure, panneau de debug.
+// Interface par-dessus le monde : voile de nuit, heure, état du joueur, messages, menus.
 
 import Phaser from 'phaser';
 import { CLASS_LABEL } from '../sim/character';
+import { ITEM_INFO, itemLabel } from '../sim/items';
 import { daylight, PHASE_LABEL } from '../sim/time';
 import { SPEEDS, type WorldScene } from './WorldScene';
 
+export interface MenuOption {
+  label: string;
+  action: () => void;
+}
+
+export interface Menu {
+  title: string;
+  options: MenuOption[];
+  /** Peut-on fermer le menu avec Échap ? */
+  closable?: boolean;
+}
+
 export class UIScene extends Phaser.Scene {
+  menu?: Menu;
+  /** Moment où le dernier menu s'est fermé (pour ne pas déclencher une action avec la même touche). */
+  closedAt = 0;
+  private menuIndex = 0;
   private night!: Phaser.GameObjects.Rectangle;
   private hud!: Phaser.GameObjects.Text;
+  private status!: Phaser.GameObjects.Text;
+  private message!: Phaser.GameObjects.Text;
+  private help!: Phaser.GameObjects.Text;
   private debugText!: Phaser.GameObjects.Text;
+  private menuText!: Phaser.GameObjects.Text;
 
   constructor() {
     super('ui');
@@ -17,24 +38,91 @@ export class UIScene extends Phaser.Scene {
   create(): void {
     this.night = this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0x0b1030, 1).setOrigin(0, 0);
     this.hud = this.add.text(12, 10, '', textStyle(16));
-    this.debugText = this.add.text(12, 40, '', { ...textStyle(12), backgroundColor: '#000000aa', padding: { x: 6, y: 4 } });
-    this.scale.on('resize', (size: Phaser.Structs.Size) => this.night.setSize(size.width, size.height));
+    this.status = this.add.text(12, 32, '', textStyle(14));
+    this.message = this.add.text(0, 0, '', { ...textStyle(16), align: 'center' }).setOrigin(0.5, 1);
+    this.help = this.add.text(0, 0, 'E prendre · R poser · Espace attaquer · F parler · C objet en main · T temps · Tab debug',
+      textStyle(12)).setOrigin(1, 1).setAlpha(0.8);
+    this.debugText = this.add.text(12, 58, '', { ...textStyle(12), backgroundColor: '#000000aa', padding: { x: 6, y: 4 } });
+    this.menuText = this.add.text(0, 0, '', {
+      ...textStyle(16), backgroundColor: '#1d1a16ee', padding: { x: 16, y: 12 }, lineSpacing: 4,
+    }).setOrigin(0.5, 0.5).setVisible(false);
+    this.layout();
+    this.scale.on('resize', () => this.layout());
+
+    const kb = this.input.keyboard!;
+    kb.on('keydown', (ev: KeyboardEvent) => this.onKey(ev));
+  }
+
+  openMenu(menu: Menu): void {
+    this.menu = menu;
+    this.menuIndex = 0;
+  }
+
+  closeMenu(): void {
+    this.menu = undefined;
+    this.closedAt = this.time.now;
+  }
+
+  private onKey(ev: KeyboardEvent): void {
+    const m = this.menu;
+    if (!m) return;
+    const n = m.options.length;
+    if (ev.key === 'ArrowUp' || ev.key === 'z' || ev.key === 'w') this.menuIndex = (this.menuIndex + n - 1) % n;
+    else if (ev.key === 'ArrowDown' || ev.key === 's') this.menuIndex = (this.menuIndex + 1) % n;
+    else if (ev.key === 'Escape' && m.closable !== false) this.closeMenu();
+    else if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'e') this.choose(this.menuIndex);
+    else if (/^[1-9]$/.test(ev.key) && Number(ev.key) <= n) this.choose(Number(ev.key) - 1);
+  }
+
+  private choose(i: number): void {
+    const opt = this.menu?.options[i];
+    if (!opt) return;
+    this.closeMenu();
+    opt.action();
   }
 
   update(): void {
     const ws = this.scene.get('world') as WorldScene;
     const world = ws.world;
     const clock = world.clock;
+    const p = world.player;
     this.night.setAlpha((1 - daylight(clock.hour)) * 0.8);
+
     const speed = SPEEDS[ws.speedIndex];
     this.hud.setText(`${clock.label()} · ${PHASE_LABEL[clock.phase]}${speed > 1 ? `   >> x${speed}` : ''}`);
 
-    this.debugText.setVisible(ws.debug);
+    const heldId = p.held >= 0 ? p.inventory[p.held] : undefined;
+    const held = heldId ? itemLabel(world.items.get(heldId)!) : 'mains nues';
+    const others = p.inventory.filter((id) => id !== heldId).map((id) => ITEM_INFO[world.items.get(id)!.kind].label);
+    const hp = p.hp < p.maxHp ? `   PV ${Math.max(0, p.hp)}/${p.maxHp}` : '';
+    this.status.setText(`Or : ${p.gold}   En main : ${held}${others.length ? `   Sac : ${others.join(', ')}` : ''}${hp}`);
+
+    const last = world.messages.at(-1);
+    this.message.setText(last && clock.t - last.t < 5 ? last.text : '');
+
+    this.debugText.setVisible(ws.debug && !this.menu);
     if (ws.debug) {
-      const lines = world.npcs.map((c) =>
-        `${c.name.padEnd(11)} ${CLASS_LABEL[c.cls].padEnd(11)} ${c.offmap ? '(ailleurs) ' : ''}${c.brain.activityLabel}`);
+      const lines = world.npcs.map((c) => {
+        const state = !c.alive ? '(mort)' : c.offmap ? '(ailleurs)' : c.brain.mode !== 'routine' ? `[${c.brain.mode}]` : '';
+        return `${c.name.padEnd(11)} ${CLASS_LABEL[c.cls].padEnd(11)} ${state} ${c.brain.activityLabel}  mém:${c.memory.length}`;
+      });
       this.debugText.setText(['[Tab] debug   [T] vitesse du temps', '', ...lines].join('\n'));
     }
+
+    this.menuText.setVisible(!!this.menu);
+    if (this.menu) {
+      const lines = this.menu.options.map((o, i) => `${i === this.menuIndex ? '>' : ' '} ${i + 1}. ${o.label}`);
+      const foot = this.menu.closable === false ? '' : '\n\nÉchap : fermer';
+      this.menuText.setText(`${this.menu.title}\n\n${lines.join('\n')}${foot}`);
+    }
+  }
+
+  private layout(): void {
+    const { width, height } = this.scale;
+    this.night.setSize(width, height);
+    this.message.setPosition(width / 2, height - 40);
+    this.help.setPosition(width - 10, height - 8);
+    this.menuText.setPosition(width / 2, height / 2);
   }
 }
 

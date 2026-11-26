@@ -1,0 +1,52 @@
+// Objets du monde : au sol, portés par quelqu'un, ou rangés dans un coffre.
+
+import type { Vec } from './map';
+
+export type ItemKind =
+  | 'or' | 'pain' | 'biere' | 'poison' | 'remede'
+  | 'dague' | 'epee' | 'plat' | 'coffre' | 'poule';
+
+export interface ItemInfo {
+  label: string;
+  /** Prix de vente chez un marchand (en pièces d'or). */
+  value: number;
+  portable: boolean;
+  weapon?: { damage: number; /** Tue d'un coup si on frappe dans le dos. */ backstab?: boolean };
+  food?: boolean;
+}
+
+export const ITEM_INFO: Record<ItemKind, ItemInfo> = {
+  or: { label: 'pièces d\'or', value: 0, portable: true },
+  pain: { label: 'pain', value: 2, portable: true, food: true },
+  biere: { label: 'chope de bière', value: 1, portable: true, food: true },
+  poison: { label: 'fiole de poison', value: 15, portable: true },
+  remede: { label: 'remède', value: 5, portable: true },
+  dague: { label: 'dague', value: 8, portable: true, weapon: { damage: 2, backstab: true } },
+  epee: { label: 'épée', value: 20, portable: true, weapon: { damage: 4 } },
+  plat: { label: 'plat du roi', value: 3, portable: true, food: true },
+  coffre: { label: 'coffre', value: 0, portable: false },
+  poule: { label: 'poule', value: 3, portable: true, food: true },
+};
+
+/** Propriétaire spécial : le trésor et les biens du royaume. */
+export const COURONNE = 'couronne';
+
+export interface Item {
+  id: string;
+  kind: ItemKind;
+  /** Id du propriétaire légitime, `couronne`, ou null si personne. */
+  owner: string | null;
+  /** Position au sol (centre en x + 0.5), si l'objet est par terre. */
+  pos?: Vec;
+  /** Id du personnage qui le porte. */
+  carriedBy?: string;
+  /** Pièces d'or (tas d'or ou contenu d'un coffre). */
+  gold?: number;
+  /** Le plat ou la boisson a été empoisonné. */
+  poisoned?: boolean;
+}
+
+export function itemLabel(item: Item): string {
+  if (item.kind === 'or') return `${item.gold ?? 0} pièces d'or`;
+  return ITEM_INFO[item.kind].label;
+}

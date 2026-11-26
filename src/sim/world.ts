@@ -2,11 +2,15 @@
 
 import { Clock } from './time';
 import { GridMap, type Vec } from './map';
-import { makeCharacter, type Character } from './character';
-import { updateNpc } from './npc';
+import { distance, makeCharacter, type Character } from './character';
+import { COURONNE, type Item, type ItemKind } from './items';
+import type { WorldEvent } from './actions';
+import { canSee } from './perception';
+import { onAttacked, reactToEvent, updateNpc } from './npc';
 import { VILLAGE_MAP } from '../data/villageMap';
 import { PLACES } from '../data/places';
 import { VILLAGERS } from '../data/villagers';
+import { START_ITEMS, TABLE_DU_ROI } from '../data/items';
 
 /** Pas de simulation fixe, en secondes. */
 export const SIM_STEP = 1 / 20;
@@ -16,13 +20,31 @@ export interface PlayerIntent {
   move: Vec;
 }
 
+/** Données du monde qui changent pendant la partie (ce qu'on sauvegarde). */
+interface WorldState {
+  t: number;
+  characters: Character[];
+  items: Item[];
+  events: WorldEvent[];
+  nextId: number;
+  playerCount: number;
+}
+
 export class World {
   readonly clock: Clock;
   readonly map: GridMap;
-  readonly characters: Character[] = [];
-  readonly player: Character;
+  characters: Character[] = [];
+  player!: Character;
+  items = new Map<string, Item>();
+  events: WorldEvent[] = [];
   intent: PlayerIntent = { move: { x: 0, y: 0 } };
+  /** Messages pour le joueur (affichés en bas de l'écran). */
+  messages: { text: string; t: number }[] = [];
+  /** Sauvegarde automatique du début de la journée. */
+  dawnSave?: string;
 
+  private nextId = 1;
+  private playerCount = 1;
   /** Réservation des emplacements : lieu → (index du spot → id du personnage). */
   private spotOwners = new Map<string, Map<number, string>>();
   private accumulator = 0;
@@ -33,18 +55,24 @@ export class World {
 
     for (const v of VILLAGERS) {
       const home = PLACES[v.home];
-      const c = makeCharacter({ ...v, pos: home.spots[0] });
-      this.characters.push(c);
-      // Chaque PNJ démarre directement à l'endroit où sa routine le place.
-      updateNpc(this, c, 0, true);
+      this.characters.push(makeCharacter({ ...v, pos: home.spots[0] }));
     }
+    this.player = this.spawnPlayer();
 
-    this.player = makeCharacter({
-      id: 'joueur', name: 'Toi', cls: 'etranger', rank: 'etranger', home: 'plage',
-      isPlayer: true, pos: { x: 10, y: 38 }, gold: 0,
-    });
-    this.player.facing = { x: 0, y: -1 };
-    this.characters.push(this.player);
+    for (const def of START_ITEMS) {
+      const item = this.createItem(def.kind, def.owner, def.gold);
+      if (def.carriedBy) {
+        const c = this.byId(def.carriedBy)!;
+        this.giveItem(c, item);
+      } else if (def.at) {
+        item.pos = { x: def.at.x + 0.5, y: def.at.y + 0.5 };
+      }
+    }
+    if (this.clock.hour >= 18) this.serveDinner();
+
+    // Chaque PNJ démarre directement à l'endroit où sa routine le place.
+    for (const c of this.npcs) updateNpc(this, c, 0, true);
+    this.dawnSave = this.snapshot();
   }
 
   get npcs(): Character[] {
@@ -54,6 +82,8 @@ export class World {
   byId(id: string): Character | undefined {
     return this.characters.find((c) => c.id === id);
   }
+
+  // ─── Boucle ───────────────────────────────────────────────────────────────
 
   /** Avance la simulation de `dt` secondes réelles, par pas fixes. */
   update(dt: number): void {
@@ -65,12 +95,188 @@ export class World {
   }
 
   step(dt: number): void {
+    const hourBefore = this.clock.hour;
     this.clock.advance(dt);
+    const hour = this.clock.hour;
+    const crossed = (h: number) => hourBefore < h && hour >= h;
+
+    if (crossed(18)) this.serveDinner();
+    if (crossed(19)) this.kingEats();
+    if (crossed(6) && this.player.alive) this.dawnSave = this.snapshot();
+
     for (const c of this.characters) {
+      if (c.attackCooldown > 0) c.attackCooldown = Math.max(0, c.attackCooldown - dt);
+      if (!c.alive) continue;
       if (c.isPlayer) this.movePlayer(c, dt);
       else updateNpc(this, c, dt);
     }
   }
+
+  // ─── Événements et témoins ─────────────────────────────────────────────────
+
+  /** Enregistre une action : qui l'a vue, et comment chacun réagit. */
+  emit(e: Omit<WorldEvent, 'id' | 't' | 'witnesses'>): WorldEvent {
+    const actor = this.byId(e.actor);
+    const witnesses = this.npcs.filter((n) => n.id !== e.actor && canSee(this.map, n, actor?.pos ?? e.pos, this.clock.hour));
+    const event: WorldEvent = { ...e, id: this.nextId++, t: this.clock.t, witnesses: witnesses.map((w) => w.id) };
+    this.events.push(event);
+    for (const w of witnesses) {
+      w.memory.push({ eventId: event.id, source: 'vu' });
+      reactToEvent(this, w, event);
+    }
+    return event;
+  }
+
+  onAttacked(victim: Character, attacker: Character): void {
+    if (!victim.isPlayer) onAttacked(this, victim, attacker);
+  }
+
+  kill(victim: Character, killer: Character | undefined, how: string): void {
+    if (!victim.alive) return;
+    victim.alive = false;
+    victim.hp = 0;
+    victim.brain.path = [];
+    victim.brain.say = undefined;
+    this.releaseSpots(victim.id);
+    // Ce qu'il portait tombe par terre.
+    for (const id of [...victim.inventory]) {
+      const item = this.items.get(id);
+      if (item) this.dropItem(victim, item, { x: victim.pos.x, y: victim.pos.y });
+    }
+    this.emit({ actor: victim.id, verb: 'meurt', target: killer?.id, crime: 'mort', pos: victim.pos, detail: how });
+    // Ceux qui le combattaient ou le fuyaient retournent à leurs occupations.
+    for (const c of this.npcs) if (c.brain.targetId === victim.id) c.brain.modeUntil = 0;
+    if (victim.cls === 'roi') this.succession(victim);
+    if (victim.isPlayer) this.say(`Tu es mort : ${victim.name} ${how}.`);
+  }
+
+  /** Le roi est mort : son héritière lui succède. */
+  private succession(king: Character): void {
+    const heir = this.characters.find((c) => c.alive && c.cls === 'heritiere');
+    if (!heir) return;
+    heir.cls = 'roi';
+    heir.rank = 'roi';
+    heir.young = false;
+    heir.brain.activityKey = '';
+    this.say(`${king.name} est mort. ${heir.name} devient reine.`);
+  }
+
+  say(text: string): void {
+    this.messages.push({ text, t: this.clock.t });
+    if (this.messages.length > 20) this.messages.shift();
+  }
+
+  // ─── Le dîner du roi ───────────────────────────────────────────────────────
+
+  private serveDinner(): void {
+    for (const it of this.items.values()) if (it.kind === 'plat') this.removeItem(it.id);
+    const plat = this.createItem('plat', COURONNE);
+    plat.pos = { x: TABLE_DU_ROI.x + 0.5, y: TABLE_DU_ROI.y + 0.5 };
+  }
+
+  private kingEats(): void {
+    const king = this.characters.find((c) => c.alive && c.cls === 'roi');
+    const plat = [...this.items.values()].find((i) => i.kind === 'plat' && i.pos);
+    if (!king || !plat || king.offmap || distance(king.pos, plat.pos!) > 6) return;
+    this.removeItem(plat.id);
+    if (plat.poisoned) this.kill(king, undefined, 'meurt empoisonné pendant le dîner');
+  }
+
+  // ─── Objets ────────────────────────────────────────────────────────────────
+
+  createItem(kind: ItemKind, owner: string | null, gold?: number): Item {
+    const item: Item = { id: `obj${this.nextId++}`, kind, owner, gold };
+    this.items.set(item.id, item);
+    return item;
+  }
+
+  removeItem(id: string): void {
+    const item = this.items.get(id);
+    if (item?.carriedBy) this.takeFrom(this.byId(item.carriedBy)!, item);
+    this.items.delete(id);
+  }
+
+  /** Met l'objet dans les mains du personnage. */
+  giveItem(c: Character, item: Item): void {
+    if (item.carriedBy) this.takeFrom(this.byId(item.carriedBy)!, item);
+    item.pos = undefined;
+    item.carriedBy = c.id;
+    c.inventory.push(item.id);
+    c.held = c.inventory.length - 1;
+  }
+
+  takeFrom(c: Character, item: Item): void {
+    const idx = c.inventory.indexOf(item.id);
+    if (idx < 0) return;
+    c.inventory.splice(idx, 1);
+    if (c.held >= c.inventory.length) c.held = c.inventory.length - 1;
+    item.carriedBy = undefined;
+  }
+
+  dropItem(c: Character, item: Item, at: Vec): void {
+    this.takeFrom(c, item);
+    item.pos = { x: at.x, y: at.y };
+  }
+
+  // ─── Joueur ────────────────────────────────────────────────────────────────
+
+  private spawnPlayer(): Character {
+    const n = this.playerCount;
+    const p = makeCharacter({
+      id: 'joueur', name: n === 1 ? 'Toi' : `Toi (${n})`, cls: 'etranger', rank: 'etranger', home: 'plage',
+      isPlayer: true, pos: PLACES.plage.spots[1], gold: 0,
+    });
+    p.facing = { x: 0, y: -1 };
+    this.characters.push(p);
+    return p;
+  }
+
+  /** Après la mort : un nouvel étranger débarque sur la plage, dans le même monde. */
+  respawnAsNewcomer(): void {
+    const old = this.player;
+    old.id = `ancien-joueur-${this.playerCount}`;
+    old.isPlayer = false;
+    for (const id of old.inventory) this.items.get(id)!.carriedBy = old.id;
+    this.playerCount++;
+    this.player = this.spawnPlayer();
+    this.say('Un nouvel étranger débarque sur la plage…');
+  }
+
+  cycleHeld(): void {
+    const p = this.player;
+    if (p.inventory.length === 0) return;
+    p.held = p.held + 1 >= p.inventory.length ? -1 : p.held + 1;
+  }
+
+  // ─── Sauvegarde ────────────────────────────────────────────────────────────
+
+  snapshot(): string {
+    const state: WorldState = {
+      t: this.clock.t,
+      characters: this.characters,
+      items: [...this.items.values()],
+      events: this.events,
+      nextId: this.nextId,
+      playerCount: this.playerCount,
+    };
+    return JSON.stringify(state);
+  }
+
+  restore(json: string): void {
+    const s = JSON.parse(json) as WorldState;
+    this.clock.t = s.t;
+    this.characters = s.characters;
+    this.player = this.characters.find((c) => c.isPlayer)!;
+    this.items = new Map(s.items.map((i) => [i.id, i]));
+    this.events = s.events;
+    this.nextId = s.nextId;
+    this.playerCount = s.playerCount;
+    this.spotOwners.clear();
+    for (const c of this.npcs) c.brain.activityKey = '';
+    this.say('Retour au début de la journée.');
+  }
+
+  // ─── Emplacements ──────────────────────────────────────────────────────────
 
   /** Réserve un emplacement libre dans un lieu pour ce personnage. */
   claimSpot(place: string, charId: string): Vec {
@@ -89,8 +295,7 @@ export class World {
     }
     // Lieu plein : on se met à côté d'un emplacement existant.
     const base = spots[owners.size % spots.length];
-    const free = this.nearestWalkable(base, charId);
-    return free;
+    return this.nearestWalkable(base, charId);
   }
 
   releaseSpots(charId: string): void {
@@ -109,6 +314,8 @@ export class World {
     return base;
   }
 
+  // ─── Déplacement du joueur ─────────────────────────────────────────────────
+
   private movePlayer(c: Character, dt: number): void {
     let { x: dx, y: dy } = this.intent.move;
     const len = Math.hypot(dx, dy);
@@ -126,7 +333,7 @@ export class World {
   }
 
   /** Un cercle de rayon r centré en (x, y) tient-il sans toucher d'obstacle ? */
-  private free(x: number, y: number, r: number): boolean {
+  free(x: number, y: number, r: number): boolean {
     return (
       this.map.walkable(Math.floor(x - r), Math.floor(y - r)) &&
       this.map.walkable(Math.floor(x + r), Math.floor(y - r)) &&

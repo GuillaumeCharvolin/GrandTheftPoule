@@ -27,13 +27,16 @@
 | `npc.ts` | Le « cerveau » des PNJ ordinaires : suivre la routine, se déplacer. |
 | `world.ts` | L'état complet du monde et la boucle `step(dt)`. |
 | `rng.ts` | Hasard reproductible (graine), pour rejouer exactement une partie dans les tests. |
+| `items.ts` | Les objets : au sol, portés, ou coffres ; propriétaire de chaque objet. |
+| `actions.ts` | Les verbes (prendre, poser, attaquer, acheter/vendre) et les événements qu'ils produisent. Le crime (vol, meurtre…) est déduit de l'objet et du contexte. |
+| `perception.ts` | Qui voit quoi : champ de vision, nuit, murs, sommeil ; coup dans le dos. |
 
-À venir (incréments suivants) : `actions.ts` (les 5 verbes), `memory.ts` (faits, témoins, rumeurs), `justice.ts` (statut légal), `joker.ts` (IA par objectif).
+À venir (incréments suivants) : `memory.ts` (faits, rumeurs), `justice.ts` (statut légal), `joker.ts` (IA par objectif).
 
 ## Incréments prévus pour le MVP
 
-1. **Le village vivant** : carte, horloge, 20 PNJ qui suivent leurs routines et la semaine ; le joueur se promène.
-2. **Les verbes et les témoins** : prendre, poser, attaquer, acheter ; qui voit quoi.
+1. ✅ **Le village vivant** : carte, horloge, 20 PNJ qui suivent leurs routines et la semaine ; le joueur se promène.
+2. ✅ **Les verbes et les témoins** : prendre, poser, attaquer, acheter ; qui voit quoi ; réactions (fuite, combat) ; dîner du roi et succession ; mort du joueur.
 3. **Mémoire et rumeurs** : faits mémorisés, échanges à la taverne, statut légal et gardes.
 4. **Parler** : menu en arborescence (demander, dire, proposer).
 5. **Le Joker** : arrivée par la plage, objectif « devenir le plus riche », traces.

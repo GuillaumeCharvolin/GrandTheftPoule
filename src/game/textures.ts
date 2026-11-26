@@ -207,3 +207,26 @@ function drawHat(g: Phaser.GameObjects.Graphics, look: Look): void {
       break;
   }
 }
+
+/** Petites icônes d'objets (16 × 16), dessinées par code. */
+export function makeItemTextures(scene: Phaser.Scene): void {
+  const draw = (key: string, fn: (g: Phaser.GameObjects.Graphics) => void) => {
+    const g = scene.add.graphics();
+    fn(g);
+    g.generateTexture(key, 16, 16);
+    g.destroy();
+  };
+  draw('obj_or', (g) => {
+    g.fillStyle(0xb8860b); g.fillEllipse(8, 11, 12, 6);
+    g.fillStyle(0xf2c230); g.fillEllipse(8, 9, 12, 6); g.fillEllipse(6, 6, 8, 4);
+  });
+  draw('obj_pain', (g) => { g.fillStyle(0xc68642); g.fillEllipse(8, 9, 14, 8); g.fillStyle(0xe0a96d); g.fillRect(4, 7, 8, 1); });
+  draw('obj_biere', (g) => { g.fillStyle(0x8b5a2b); g.fillRect(4, 4, 8, 10); g.fillStyle(0xf5f5dc); g.fillRect(4, 3, 8, 3); g.fillStyle(0x8b5a2b); g.fillRect(12, 6, 2, 5); });
+  draw('obj_poison', (g) => { g.fillStyle(0x7b2d8b); g.fillCircle(8, 10, 5); g.fillRect(6, 2, 4, 5); g.fillStyle(0x3a3a3a); g.fillRect(6, 1, 4, 2); });
+  draw('obj_remede', (g) => { g.fillStyle(0x3fa34d); g.fillCircle(8, 10, 5); g.fillRect(6, 2, 4, 5); g.fillStyle(0x8b5a2b); g.fillRect(6, 1, 4, 2); });
+  draw('obj_dague', (g) => { g.fillStyle(0xd0d6dc); g.fillTriangle(8, 0, 10, 10, 6, 10); g.fillStyle(0x5a3a1e); g.fillRect(4, 10, 8, 2); g.fillRect(7, 12, 2, 4); });
+  draw('obj_epee', (g) => { g.fillStyle(0xd0d6dc); g.fillRect(7, 0, 3, 11); g.fillStyle(0x5a3a1e); g.fillRect(3, 11, 11, 2); g.fillRect(7, 13, 3, 3); });
+  draw('obj_plat', (g) => { g.fillStyle(0xeeeeee); g.fillEllipse(8, 9, 15, 9); g.fillStyle(0x8b3a1a); g.fillEllipse(8, 8, 8, 5); g.fillStyle(0x5aa02c); g.fillCircle(11, 7, 2); });
+  draw('obj_coffre', (g) => { g.fillStyle(0x6b4424); g.fillRect(1, 4, 14, 11); g.fillStyle(0x8b5a2b); g.fillRect(1, 4, 14, 4); g.fillStyle(0xd9b44a); g.fillRect(7, 7, 2, 3); g.fillRect(1, 8, 14, 1); });
+  draw('obj_poule', (g) => { g.fillStyle(0xffffff); g.fillEllipse(8, 10, 10, 8); g.fillCircle(12, 6, 3); g.fillStyle(0xd93b3b); g.fillRect(12, 2, 2, 2); g.fillStyle(0xf2a830); g.fillTriangle(14, 6, 16, 7, 14, 8); });
+}

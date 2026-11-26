@@ -324,3 +324,19 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
 - **Proposer…** → un échange / un achat / une vente / un travail.
 - Réponses courtes et scriptées par type de demande + classe (« Oui. » / « Non. » / « Pas pour toi, étranger. »).
 
+## Q18 — Le temps
+
+**Réponse :**
+- Structure de l'arborescence « Parler » **validée**.
+- **Cycle jour/nuit indispensable**, avec routines des PNJ : le fermier se lève, travaille, va à la taverne, rentre, recommence.
+- **Semaine** (ou équivalent) pour différencier les jours : ex. le jeudi, le fermier va vendre son blé.
+- Le temps doit passer **vite**, mais laisser aux PNJ le temps de se déplacer.
+- (18c, accélérer le temps / dormir : non tranché.)
+
+**Proposition de Claude (à valider) :**
+- **1 journée = ~10 min réelles** (jour ~7 min, nuit ~3 min) → 2 h ≈ 12 jours.
+- **Semaine courte de 5 jours** → environ 2 semaines et demie en 2 h ; les événements hebdomadaires (marché, paie des gardes, messager royal…) se répètent plusieurs fois par partie, assez pour que le joueur les apprenne et les exploite.
+- La nuit change le gameplay : moins de témoins, gardes réduits, taverne pleine, vision réduite.
+- Taille de l'île à calibrer sur ce rythme : traverser l'île d'une pointe à l'autre ≈ 2-3 min réelles (≈ un quart de journée).
+- **Dormir** = avancer jusqu'au matin (le monde continue de se simuler en accéléré).
+

@@ -50,6 +50,12 @@ _Brouillon, à valider :_
 - Le PNJ répond de façon **scriptée et courte** (oui / non + une phrase type selon sa classe).
 - Pas de dialogue écrit à la main, pas de LLM.
 
+### 5.0 ter Le temps
+- **Cycle jour/nuit** qui change le gameplay (moins de témoins la nuit, taverne pleine le soir…).
+- **Routines de PNJ** par classe (lever, travail, taverne, retour).
+- **Semaine** : certains jours ont des événements (marché, etc.).
+- Rythme rapide mais laissant aux PNJ le temps de se déplacer. Proposition : 1 jour ≈ 10 min, semaine de 5 jours (à valider).
+
 ### 5.1 Les Jokers (cœur du jeu)
 - PNJ spéciaux qui jouent selon les mêmes règles et avec les mêmes actions que le joueur.
 - Chaque Joker a un **objectif** et planifie des actions pour l'atteindre.

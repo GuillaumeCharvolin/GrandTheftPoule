@@ -60,6 +60,13 @@ _Brouillon, à valider :_
 - Médiéval.
 - Une île, 3 royaumes.
 
+### Casting (~75 PNJ)
+- ~20 PNJ par royaume (60 au total).
+- 5 marchands itinérants.
+- 2 bandes de 5 bandits.
+- Au départ, chaque PNJ = **une classe + un nom**. La classe définit sa routine, ses besoins, ses actions et ses biais d'opinion.
+- Un Joker se repère parce qu'il **sort du comportement de sa classe**.
+
 ## 8. Direction artistique et son
 - 2D vue du dessus, style simple (réf. Enter the Gungeon, RPG Maker).
 

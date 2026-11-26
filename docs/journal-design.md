@@ -139,3 +139,15 @@ Questions / réponses dans l'ordre chronologique.
 - Faire taire un témoin (soudoyer, menacer, éliminer) avant qu'il parle devient une mécanique en soi.
 - L'opinion d'un « groupe » n'existe pas en tant que telle : elle **émerge** de ce que savent ses membres.
 
+## Q8 — Taille du casting
+
+**Réponse :**
+- Au début, un PNJ = **sa classe** : un fermier se comporte comme un fermier, il a juste un nom.
+- Casting : **~20 PNJ par royaume** (×3 = 60) + **5 marchands** itinérants + **2 groupes de 5 bandits** → **~75 PNJ**.
+
+**Réflexions de Claude :**
+- Une **classe** = un modèle qui définit : la routine (horaires, lieux), les besoins, les actions habituelles, les biais d'opinion (un garde n'aime pas les voleurs, un paysan n'aime pas les nobles…). Une liste de classes bien faite = la majorité du contenu PNJ.
+- Très bon pour le MVP ; personnalité et secrets individuels pourront venir plus tard.
+- Lien fort avec les Jokers : si tout le monde se comporte selon sa classe, **un Joker est un PNJ qui sort de son rôle**. Un fermier qui traîne près du château la nuit, c'est suspect. → c'est exactement la « trace » qui permet au joueur de démasquer un Joker (Q5). Le système de classes rend les Jokers détectables.
+- Proposition de répartition pour un royaume (à discuter) : 1 roi, 1 héritier·e (princesse/prince), 2 nobles/conseillers, 4 gardes, 1 messager, 1 aubergiste, 1 forgeron, 1 prêtre, 6 paysans/fermiers, 2 artisans/villageois.
+

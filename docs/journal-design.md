@@ -340,3 +340,17 @@ Les histoires ne sont pas scriptées : elles **émergent** de verbes combinés �
 - Taille de l'île à calibrer sur ce rythme : traverser l'île d'une pointe à l'autre ≈ 2-3 min réelles (≈ un quart de journée).
 - **Dormir** = avancer jusqu'au matin (le monde continue de se simuler en accéléré).
 
+## Q19 — La mort et l'arrestation
+
+**Réponse :**
+- Mort : **les 3 options**.
+  - **Mode hardcore** : mort = fin de la partie.
+  - Sinon, à la mort, le joueur choisit : **recharger la sauvegarde du début de la journée**, ou **revenir comme nouvel arrivant sur la plage, dans le même monde**.
+- Arrestation : **ça dépend**. Chaque royaume a son propre système de réputation, et on doit pouvoir être **exécuté directement**.
+
+**Réflexions de Claude :**
+- Sauvegarde automatique au début de chaque journée → cohérent avec le cycle de 10 min (on perd au maximum une journée).
+- Le « nouvel arrivant » est le mode le plus original : l'ancien personnage reste dans la mémoire des PNJ, ses œuvres restent (statue, roi assassiné…). Un PNJ qui admirait l'ancien personnage peut devenir un Joker « admiration ».
+- **Tension à résoudre** : en Q7 on a dit « pas de réputation globale, uniquement la mémoire des PNJ ». Proposition de réconciliation : la réputation d'un royaume n'est pas un compteur mais un **statut légal** décidé par ses autorités (roi, gardes) **à partir de ce qu'elles savent** : libre → recherché → banni → condamné à mort.
+- Chaque royaume peut avoir **son style de justice** (proposition) : Montagne sévère (exécution rapide), Plaines (amendes, travail forcé), Marais (gardes corruptibles).
+

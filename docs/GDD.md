@@ -78,6 +78,11 @@ _Brouillon, à valider :_
 - Craft minimaliste : matériaux + atelier + savoir → produit.
 - Le joueur et les Jokers peuvent eux-mêmes devenir porteurs d'un savoir-faire, et l'enseigner.
 
+### 5.4 Mort, sauvegarde et justice
+- **Mode hardcore** : mort = fin de partie.
+- **Mode normal** : à la mort, choix entre recharger la **sauvegarde du début de journée** ou **revenir comme nouvel arrivant sur la plage, dans le même monde** (l'ancien personnage reste dans la mémoire des PNJ).
+- **Justice propre à chaque royaume** ; les sanctions dépendent du royaume et du crime, jusqu'à l'**exécution immédiate**.
+
 ## 6. Progression
 - Le joueur commence **sans rien ni personne** : il arrive par la plage.
 - **Aucune stat RPG.** La progression est entièrement dans le monde :

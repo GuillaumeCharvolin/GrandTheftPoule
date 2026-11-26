@@ -76,3 +76,18 @@ Questions / réponses dans l'ordre chronologique.
 - **Témoins et attribution** : qui a vu quoi ? Si personne ne t'a vu, on accuse quelqu'un d'autre (un royaume rival).
 - Le fun = **être un intrigant malin**, pas avoir des réflexes. Le joueur doit *comprendre* les systèmes pour les exploiter → les causes et conséquences doivent être lisibles.
 
+## Q4 — Structure d'une partie
+
+**Réponse :**
+- Devenir roi n'est pas une fin : c'est un open world, on continue.
+- Le fun vient de **relancer une partie et d'essayer autre chose**.
+- **Île persistante faite à la main**, pour qu'elle soit très intéressante.
+- Objectif ressenti : que le joueur se demande **« il se passerait quoi si… ? »** (si je me marie dès le début ? si j'essaie d'être un tueur en série ? si je ne mens jamais ? si je récupère tous les objets légendaires ?).
+
+**Réflexions de Claude :**
+- Modèle proche de *Hitman* (WoA) ou des *immersive sims* : un lieu fixe, connu, maîtrisé au fil des parties, et la rejouabilité vient des approches différentes du joueur.
+- Île fixe + mêmes PNJ au départ → le joueur **apprend** le monde d'une partie à l'autre (horaires, secrets, personnages). Le savoir du joueur devient sa vraie progression.
+- La variété vient alors des **Jokers**, qui dépendent du comportement du joueur → monde connu, rivaux imprévisibles. Bonne complémentarité.
+- « Ne jamais mentir », « tueur en série » → le jeu doit **suivre le comportement du joueur** (profil : violence, honnêteté, générosité, cupidité…). Ce même profil peut servir à faire apparaître les Jokers. Un seul système, deux usages.
+- Risque de scope : une île faite main demande du contenu. → viser une île **petite mais dense** (peu de lieux, beaucoup d'interactions par lieu), comme une carte de *Hitman*.
+

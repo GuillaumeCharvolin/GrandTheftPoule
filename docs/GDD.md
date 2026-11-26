@@ -24,6 +24,12 @@ _Brouillon, à valider :_
 - Combat secondaire, au moins au début.
 - Les ambitions (roi, héros du peuple, marchand…) structurent la partie, sans quête principale scriptée.
 
+### Structure d'une partie
+- Open world sans fin imposée : devenir roi n'arrête pas la partie.
+- Île **fixe, faite à la main**, petite mais dense.
+- Rejouabilité par l'expérimentation : « il se passerait quoi si… ? ». Le joueur apprend le monde d'une partie à l'autre.
+- Le comportement du joueur est suivi (profil) ; il alimente les réactions du monde et l'apparition des Jokers.
+
 ## 5. Mécaniques
 _À définir_
 

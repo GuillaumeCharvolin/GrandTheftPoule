@@ -579,3 +579,15 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 - **Pas de déformation** des rumeurs pour l'instant : c'est déjà assez riche.
 - Règle « on ne dénonce pas ses proches » adorée. Mais au-delà de la notion de « proche », on utilise **la note d'affection (opinion) avec un bonus selon le rôle** (ex. un garde a le devoir de rapporter).
 
+## Q39 — Arrestation et sanctions
+
+**Réponse :**
+- Proposition validée : le garde **somme de se rendre** (demande) ; si on accepte, sanction selon le crime (vol → amende/confiscation ; agression → cachot jusqu'au matin ; meurtre/empoisonnement → exécution, ou bannissement avec un appui) ; refuser ou fuir → combat et statut aggravé ; un garde qui t'apprécie peut fermer les yeux.
+- **Exécution : immédiate** pour l'instant (pas d'événement public).
+- **Nouveau : 0 PV ≠ mort.** À 0 PV, on est **assommé** (à terre). Si un garde est sur nous, il nous **embarque ou nous tue** selon le délit / crime.
+
+**Réflexions de Claude :**
+- Par symétrie, la règle vaut pour tout le monde : un PNJ à 0 PV est assommé ; le tuer demande un coup de grâce (= meurtre). Les morts immédiates restent : dague dans le dos, noyade, poison.
+- Un assommé se relève au bout d'un moment (≈ 1 h de jeu) avec 1 PV.
+- Il faut un **cachot** dans la caserne.
+

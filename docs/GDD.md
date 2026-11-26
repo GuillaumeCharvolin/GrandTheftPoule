@@ -109,6 +109,8 @@ _Brouillon, à valider :_
 - **Dague dans le dos** d'une cible qui ne te voit pas = mort immédiate. Valable pour les PNJ aussi (ne pas tourner le dos à quelqu'un qui veut se venger).
 - Les gardes seuls restent **adossés à un mur** ; sinon ils patrouillent **en groupe**.
 - **Combat de face** : PV ; dégâts = arme − armure ; une attaque toutes les ~2 s de chaque côté.
+- **0 PV = assommé, pas mort** (pour tout le monde). Achever un assommé = meurtre. Un assommé se relève au bout d'un moment avec 1 PV. Morts immédiates : dague dans le dos, noyade, poison.
+- **Arrestation** : un garde somme le suspect de se rendre (demande). Accepter → sanction selon le crime : vol = amende ou confiscation ; agression = cachot jusqu'au matin ; meurtre ou empoisonnement = exécution immédiate (ou bannissement avec un appui). Refuser ou fuir = combat, statut aggravé. Un garde qui t'apprécie peut fermer les yeux. Si le suspect est assommé, le garde l'embarque ou l'exécute selon le crime.
 - **Batailles visibles** à l'écran, jamais simulées hors champ (à designer ; petites escarmouches vu la taille du casting).
 
 ### 5.6 Rangs et titres

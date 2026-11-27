@@ -134,3 +134,16 @@ describe('mort royale suspecte et progression lisible', () => {
     expect(askPeople(world, world.byId('josse')!).text).toMatch(/0 sur 8/);
   });
 });
+
+describe('vote après une mort suspecte', () => {
+  it('les nobles le disent quand on leur demande leur vote', async () => {
+    const { askVote, onKingDeath } = await import('../src/sim/throne');
+    const world = new World({ startDay: 2, startHour: 10 });
+    const baudouin = world.byId('baudouin')!;
+    baudouin.opinions.joueur = 40;
+    const aldric = world.byId('aldric')!;
+    world.kill(aldric, world.player, 'meurt', false, 'poison');
+    if (world.voteAt === undefined) onKingDeath(world, aldric, true);
+    expect(askVote(world, baudouin).text).toMatch(/circonstances troubles/);
+  });
+});

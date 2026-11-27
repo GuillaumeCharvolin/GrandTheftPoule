@@ -250,7 +250,9 @@ export function askVote(world: World, noble: Character): { ok: boolean; text: st
   const second = candidates(world).filter((c) => c !== noble && c !== b)
     .sort((x, y) => opinion(noble, y.id) - opinion(noble, x.id))[0];
   const close = second?.isPlayer ? ' Mais tu n\'es pas loin derrière.' : '';
-  return { ok: true, text: `Pour ${b.name}${world.royalBlood.includes(b.id) ? ', elle a le sang royal' : ''}.${close}` };
+  const troubled = world.voteAt !== undefined && world.voteSuspicion
+    ? ' Le roi est mort dans des circonstances troubles : ce n\'est pas le moment de confier la couronne à un étranger.' : '';
+  return { ok: true, text: `Pour ${b.name}${world.royalBlood.includes(b.id) ? ', elle a le sang royal' : ''}.${close}${troubled}` };
 }
 
 /** Au capitaine : « La garde me suivrait-elle ? » (sans rien déclencher) */

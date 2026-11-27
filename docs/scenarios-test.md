@@ -228,17 +228,17 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### 43. Où en suis-je avec les nobles ?
 - **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=9 (grande salle du château)
 - **À faire** : parle à Baudouin ou Ermengarde : Demander → « Voterais-tu pour moi ? ». Offre-leur de l'or (Donner), puis redemande.
-- **À observer** : une réponse claire (« Isaure a ma voix… », « J'hésite entre toi et Isaure », « Tu as ma voix ») qui évolue avec tes cadeaux.
+- **À observer** : au début, « Ce ne sont pas tes affaires » (ils ne te connaissent pas). Puis « Pour Isaure, elle a le sang royal. », « … Mais tu n'es pas loin derrière. », et enfin « Pour toi. Tu as su te faire apprécier à la cour. »
 
 ### 44. La garde me suivrait-elle ?
 - **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=17 (devant la porte du château)
 - **À faire** : trouve Hugo (le capitaine, il patrouille) : Demander → « La garde me suivrait-elle ? ».
-- **À observer** : il dit combien de gardes sont prêts à te suivre et ce qui manque (leur estime pour toi, leur mépris du roi).
+- **À observer** : il dit ce qui bloque, dans l'ordre : « Je ne te connais pas assez pour risquer ma tête », « Mes hommes ne te suivraient pas », « La garde est fidèle au roi », « Les nobles nous tiendraient tête » ; quand tout est prêt : « Oui. Dis un mot, et la garde marche avec toi. » (la question ne déclenche rien).
 
 ### 45. Le village me suivrait-il ?
 - **Adresse** : http://localhost:5173/?jour=2&heure=10&x=16&y=20 (près des champs)
 - **À faire** : parle à Josse : Demander → « Le village me suivrait-il ? ». Travaille avec lui (Aider → 3 h), redemande.
-- **À observer** : combien de paysans refuseraient l'impôt pour toi, et l'état du trésor.
+- **À observer** : « Moi ? Il faudrait que je te connaisse mieux » puis « Moi, oui. », le compte « X sur Y d'entre nous te suivraient ; il en faut plus de la moitié », l'état du trésor et le nombre de foyers en grève.
 
 ### 46. « Que va-t-il arriver à… ? »
 - **À faire** : vole une poule devant un garde, refuse de te rendre, fais-toi mettre au cachot. Ou fais accuser Raoul (scénario 39). Puis demande à un garde : Demander → « Que va-t-il arriver à… ? » → toi ou Raoul.
@@ -255,7 +255,7 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 
 ### 49. Un roi mort de façon suspecte
 - **À faire** : fais mourir le roi (en éloignant le capitaine d'abord, ou en le tuant…), puis demande aux nobles « Voterais-tu pour moi ? » avant le vote de 9 h.
-- **À observer** : les nobles sont bien plus réticents qu'avant (« Le roi est mort dans des circonstances troubles… ») ; Isaure (sang royal) est très favorite. Le chemin du meurtre est devenu le plus dur des trois.
+- **À observer** : les nobles répondent « … Le roi est mort dans des circonstances troubles : ce n'est pas le moment de confier la couronne à un étranger. » ; Isaure (sang royal) est très favorite. Le meurtre ne suffit plus : il faut que les nobles t'adorent déjà.
 
 ### 50. Le travail paie
 - **À faire** : Aider un fermier 3 h.

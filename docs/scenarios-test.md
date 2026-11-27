@@ -99,7 +99,7 @@ Dans un menu : flèches (ou Z/S) pour choisir, Entrée (ou E, ou le chiffre) pou
 ### 17. Le mensonge qui fait arrêter un innocent
 - **Adresse** : http://localhost:5173/?jour=4&heure=10&x=50&y=18&or=30
 - **À faire** : offre de l'or à Gautier (garde à la porte) pour qu'il te fasse un peu confiance. Puis F → Dire → Un fait → Raoul → a volé → Josse. Attends la réunion des gardes (jour 4, 19 h) avec T, et va voir Raoul le lendemain.
-- **À observer** : le faux vol circule comme une vraie rumeur ; à 19 h le capitaine déclare Raoul recherché (Tab → avis/faits ; le statut de Raoul n'est pas affiché mais tu verras un garde lui courir après et le sommer de se rendre). Raoul paie une amende qu'il n'a jamais méritée.
+- **À observer** : le faux vol circule comme une vraie rumeur ; à 19 h le capitaine déclare Raoul recherché (Tab : « RECHERCHÉ(amende) » à côté de Raoul ; le lendemain, un garde qui le croise le somme de se rendre). Raoul paie une amende qu'il n'a jamais méritée.
 - **Variantes** : accuse Raoul en face de lui (« Menteur ! ») ; dis que Raoul a tué quelqu'un de vivant (« Mais il est bien vivant ! ») ; mens à quelqu'un qui te déteste (« Je ne crois pas un mot… »).
 
 ### 18. Collecteur (si le roi te nomme)

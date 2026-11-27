@@ -107,7 +107,8 @@ export class UIScene extends Phaser.Scene {
     this.debugText.setVisible(ws.debug && !this.menu);
     if (ws.debug) {
       const lines = world.npcs.map((c) => {
-        const state = !c.alive ? '(mort)' : c.offmap ? '(ailleurs)' : c.brain.mode !== 'routine' ? `[${c.brain.mode}]` : '';
+        const wanted = world.wanted[c.id] ? `RECHERCHÉ(${world.wanted[c.id].sentence}) ` : '';
+        const state = wanted + (!c.alive ? '(mort)' : c.offmap ? '(ailleurs)' : c.brain.mode !== 'routine' ? `[${c.brain.mode}]` : '');
         const ch = chargesOf(world.charges, c.id);
         const poste = (ch.length ? ` [${ch.join(',')}]` : '') + (c.attrs.poste ? ` (${c.attrs.poste})` : '');
         const op = Math.round(c.opinions[world.player.id] ?? 0);

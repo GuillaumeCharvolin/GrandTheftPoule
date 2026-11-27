@@ -9,11 +9,12 @@
 
 import { distance, type Character, type MemoryEntry } from './character';
 import type { WorldEvent } from './actions';
-import { culprit, deathOf, describe, interest, isGoodDeed, nameFor, opinionDelta } from './facts';
+import { culprit, deathOf, describe, interest, isGoodDeed, nameFor, opinionDelta, victimOf } from './facts';
 import { isAsleep, canSee, lineOfSight } from './perception';
 import { changeOpinion, opinion } from './social';
 import { chargesOf } from './charges';
 import { judge } from './justice';
+import { courtLearns } from './throne';
 import { TUNING } from '../data/tuning';
 import { VILLAGERS } from '../data/villagers';
 import type { World } from './world';
@@ -75,9 +76,23 @@ export function learn(world: World, c: Character, e: WorldEvent, source: MemoryE
   }
   // Un garde qui apprend un fait grave (ou une disparition) va le rapporter à son supérieur.
   if (isGrave(e) || e.verb === 'disparait') planReport(world, c);
+  // Un garde qui tient à la fois un indice et une accusation contre la même personne (même crime, même victime)
+  // a de quoi l'arrêter : un indice corrobore un témoignage.
+  if (guilty && c.cls === 'garde' && corroborated(world, c, guilty)) judge(world, c, true, guilty);
+  // Un noble ou le capitaine qui apprend la mort du roi ouvre la succession.
+  courtLearns(world, c, e);
   // Le capitaine (ou le roi) juge les crimes graves dès qu'il les apprend (les petits délits attendent la réunion du jour 4).
   if (isGrave(e) && (world.charges.capitaine === c.id || world.charges.roi === c.id)) judge(world, c, false);
   return true;
+}
+
+/** `c` connaît-il un indice ET une accusation contre `who`, pour la même victime ? */
+function corroborated(world: World, c: Character, who: string): boolean {
+  const facts = c.memory.map((m) => world.eventById(m.eventId)).filter((e): e is WorldEvent => !!e && culprit(e) === who);
+  const clues = facts.filter((e) => e.verb === 'preuve');
+  const same = (crime: string | null | undefined, clue: string | null | undefined) =>
+    crime === clue || (clue === 'meurtre' && crime === 'mort');
+  return clues.some((i) => facts.some((e) => e.verb !== 'preuve' && victimOf(e) === i.target && same(e.crime, i.crime)));
 }
 
 function pruneMemory(world: World, c: Character): void {
@@ -210,20 +225,25 @@ export function discoveryTick(world: World): void {
         if (ex) learn(world, n, ex, 'vu');
         continue;
       }
-      // La signature du crime (l'arme) se voit sur le corps.
-      const death = [...world.events].reverse().find((x) => x.verb === 'meurt' && x.actor === body.id);
-      const e = world.emit({ actor: n.id, verb: 'decouvre', target: body.id, crime: null, pos: body.pos, item: death?.item });
-      learn(world, n, e, 'vu');
-      const name = nameFor(world, body.id);
-      n.brain.say = { text: `Au secours ! ${name.charAt(0).toUpperCase() + name.slice(1)} est mort !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 4 };
+      discoverBody(world, n, body);
     }
   }
+}
+
+/** `n` découvre le corps de `body` : il crie, et ceux qui sont autour l'apprennent. */
+export function discoverBody(world: World, n: Character, body: Character): void {
+  // La signature du crime (l'arme) se voit sur le corps.
+  const death = [...world.events].reverse().find((x) => x.verb === 'meurt' && x.actor === body.id);
+  const e = world.emit({ actor: n.id, verb: 'decouvre', target: body.id, crime: null, pos: body.pos, item: death?.item });
+  learn(world, n, e, 'vu');
+  const name = nameFor(world, body.id);
+  n.brain.say = { text: `Au secours ! ${name.charAt(0).toUpperCase() + name.slice(1)} est mort !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 4 };
 }
 
 // ─── Attentes ───────────────────────────────────────────────────────────────
 
 /** Crée le fait « X a disparu », connu de celui qui l'attendait (une seule fois). */
-function reportMissing(world: World, waiter: Character, missing: Character, where: string): void {
+export function reportMissing(world: World, waiter: Character, missing: Character, where: string): void {
   if (knowsMissing(world, waiter, missing.id) || knowsDeath(world, waiter, missing.id)) return;
   const e = world.addFact({ actor: missing.id, verb: 'disparait', crime: null, pos: missing.pos, detail: where });
   learn(world, waiter, e, 'vu');
@@ -285,4 +305,37 @@ export function buryTheDead(world: World): void {
     c.buried = true;
     c.offmap = true;
   }
+}
+
+// ─── Ce qu'on voit de ses yeux ───────────────────────────────────────────────
+
+/**
+ * Chaque seconde : chacun note qui il voit vivant. Voir vivant quelqu'un qu'on croyait mort ou disparu
+ * dément la nouvelle (et celui qui l'avait racontée y perd en crédit si c'était un mensonge).
+ */
+export function observeTick(world: World): void {
+  const hour = world.clock.hour;
+  for (const c of world.npcs) {
+    if (!c.alive || c.offmap || isAsleep(c)) continue;
+    for (const x of world.characters) {
+      if (x === c || !x.alive || x.offmap || distance(x.pos, c.pos) > 8) continue;
+      if (!canSee(world.map, c, x.pos, hour)) continue;
+      c.lastSeen[x.id] = world.clock.t;
+      refute(world, c, x);
+    }
+  }
+}
+
+function refute(world: World, c: Character, x: Character): void {
+  const wrong = c.memory.filter((m) => {
+    const e = world.eventById(m.eventId);
+    return !!e && (deathOf(e) === x.id || (e.verb === 'disparait' && e.actor === x.id));
+  });
+  if (wrong.length === 0) return;
+  c.memory = c.memory.filter((m) => !wrong.includes(m));
+  for (const m of wrong) {
+    const e = world.eventById(m.eventId)!;
+    if (e.lie && m.from) changeOpinion(c, m.from, TUNING.fausseNouvelle);
+  }
+  c.brain.say = { text: `${x.isPlayer ? 'L\'étranger' : x.name} ! ${x.isPlayer ? 'Tu es' : 'Il est'} bien là !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 3 };
 }

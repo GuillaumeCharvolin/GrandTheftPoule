@@ -681,3 +681,12 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 - **Capitaine** : même style (« Trahir le roi ? Il est riche et il nous paie bien. Mes hommes l'aiment : pourquoi faire ? »).
 - **Portes** : la porte du château (qui ne ferme aucune maison) est toujours ouverte, et dessinée ouverte. Une porte s'ouvre à l'image quand quelqu'un la franchit (les habitants ont la clé, même la nuit). Les dormeurs sont dessinés **couchés** avec « z z » : on comprend pourquoi leur porte est fermée.
 - **Le marché** : aujourd'hui, Ysengrin (jour 3, 6 h–18 h) rachète n'importe quel objet à moitié prix, sans poser de questions : c'est un receleur. Il n'y a pas encore de produit honnête à vendre (voir `idees-en-vrac.md`).
+
+## Retour de test — rivière, fouille, information
+
+**Retour :** on ne récupère pas l'épée de Hugo noyé (ok si c'est voulu, mais pour tout le monde). Un corps « caché » dans la rivière devrait être moins visible. La fouille ne devrait pas envoyer directement en prison : le garde dit « il avait une poule comme celle volée à Josse », et c'est au joueur de s'en servir avec « Dire que ». Vrai problème de design sur l'information : certaines infos se téléportent (qui est mort ou vivant quand on ment, qui a volé qui), d'autres se transmettent ; il faut être cohérent et ne tricher que quand c'est nécessaire et que ça fait sens.
+
+**Décisions :**
+- **La rivière** : tout ce qui tombe à l'eau est perdu, pour tout le monde (c'était déjà la règle). Désormais un bandeau le dit (« L'objet de Hugo (épée) coule au fond de la rivière »), et un corps dans l'eau est dessiné pâle et bleuté, « sous l'eau ».
+- **Indice ≠ accusation** : une fouille (ou un objet aperçu) crée un indice, sans arrestation. Le garde le dit : « … mais ça ne prouve rien tant que personne ne l'accuse. » Indice + accusation sur le même crime = arrestation et procès.
+- **La règle de l'information** : voir `roles.md` §12 (ce qui est tenu, et la liste des tricheries assumées).

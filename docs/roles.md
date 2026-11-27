@@ -163,3 +163,24 @@ Notation : 🎲 = bifurcation au hasard, ❓ = bifurcation conditionnelle, 🗣�
 - **Source** : on retient si on l'a vu ou entendu (et de qui). **Pas de déformation** dans le MVP.
 - **Autorités** : un garde qui apprend un crime grave le rapporte au capitaine dès qu'il le croise ; les petits délits attendent la réunion du jour 4.
 - **Joueur** : il entend les conversations proches grâce aux bulles (espionnage à la taverne).
+
+## 12. La règle de l'information (qui sait quoi)
+
+**Principe** : un PNJ ne sait que ce qu'il a **vu**, ce qu'on lui a **dit** (rumeur, rapport, ordre porté par quelqu'un), ce qu'il **constate chez lui** (ses biens, son conjoint absent, le roi absent de son trône) et les **annonces publiques**. Jamais l'état réel du monde.
+
+**Comment c'est tenu dans le code**
+- Chacun retient **quand il a vu chacun vivant** pour la dernière fois (`lastSeen`). On ne croit pas à la mort de quelqu'un qu'on a vu il y a moins d'une demi-journée.
+- Une fausse mort ou une fausse disparition est **démentie** dès qu'on revoit la personne vivante ; celui qui avait menti y perd en crédit.
+- **La mort du roi** n'ouvre la succession que lorsqu'un noble ou le capitaine l'apprend (témoin, corps trouvé, ou absence remarquée à 9 h et 19 h). Un roi noyé en secret règne encore… jusqu'au matin. Une fausse nouvelle n'ouvre pas la succession : la cour vérifie.
+- **Les avis de recherche** passent de garde en garde quand ils se voient (porte, relève, ronde, réunion). Seuls les gardes présents entendent l'ordre sur le moment.
+- **Un indice** (« il avait une poule comme celle volée à Josse ») n'est qu'un soupçon : il ne fait arrêter personne seul. Il **corrobore** une accusation (même coupable, même victime) : indice + témoignage = arrestation.
+
+**Les tricheries assumées** (elles font sens et servent la lisibilité)
+| Tricherie | Pourquoi c'est acceptable |
+|---|---|
+| Les annonces publiques (couronnement, verdict d'un procès, ouverture du vote) touchent tout le village, et le joueur les lit dans un bandeau. | Il y a un crieur, des cloches : c'est public. |
+| Le joueur est averti quand la garde le recherche (bandeau). | Lisibilité : sinon il ne comprend pas pourquoi on l'arrête. |
+| L'humeur générale (« X sur Y d'entre nous te suivraient », « mes hommes ne te suivraient pas »). | On en parle à la taverne et à la caserne ; c'est flou dans la vraie vie, chiffré ici pour être lisible. |
+| Les liens de famille et la procédure du procès (« deux proches témoigneront »). | Tout le monde connaît tout le monde au village. |
+| Le propriétaire sait ce qu'il possède (« je crois que je m'en serais rendu compte »). | Ce sont ses affaires. |
+| Ce qui tombe à l'eau est perdu, et un corps dans la rivière n'est jamais découvert. | Le courant l'emporte. Règle valable pour tous. |

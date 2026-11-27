@@ -3,6 +3,7 @@ import { DAY_SECONDS } from '../src/sim/time';
 import { put, take } from '../src/sim/actions';
 import { knows } from '../src/sim/memory';
 import { denounce } from '../src/sim/missions';
+import { tellFact } from '../src/sim/talk';
 import { opinion } from '../src/sim/social';
 import type { Character } from '../src/sim/character';
 
@@ -128,8 +129,11 @@ describe('glisser un objet et les indices', () => {
     const proof = world.events.find((e) => e.verb === 'preuve' && e.actor === 'raoul');
     expect(proof).toBeDefined();
     expect(knows(gautier, proof!.id)).toBe(true);
-    // Gautier le rapporte au capitaine, qui juge : un indice mène à un procès (pas d'exécution sur-le-champ).
-    for (let i = 0; i < 20 * 90 && !world.wanted.raoul && !world.trials.raoul; i++) world.step(1 / 20);
+    // Un indice seul ne fait arrêter personne.
+    stepFor(world, 30);
+    expect(world.wanted.raoul).toBeUndefined();
+    // Mais si quelqu'un accuse Raoul (« Dire que… »), l'indice corrobore : procès (pas d'exécution sur-le-champ).
+    expect(tellFact(world, gautier, 'raoul', 'meurtre', 'enguerrand').ok).toBe(true);
     expect(world.wanted.raoul?.trial ?? !!world.trials.raoul).toBe(true);
     expect(raoul.alive).toBe(true);
   });

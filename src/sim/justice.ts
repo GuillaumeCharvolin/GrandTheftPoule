@@ -13,6 +13,7 @@ import { distance, isKO, type Character } from './character';
 import type { WorldEvent } from './actions';
 import { culprit, knows, learn } from './memory';
 import { changeOpinion, opinion } from './social';
+import { canSee, isAsleep } from './perception';
 import { releaseFrom, resetBrain } from './intentions';
 import { COURONNE } from './items';
 import { PLACES } from '../data/places';
@@ -69,9 +70,14 @@ export function declareWanted(world: World, culpritId: string, sentence: Sentenc
   const e = world.addFact({ actor: culpritId, verb: 'recherche', crime: null, pos: by.pos, detail: sentence });
   world.wanted[culpritId] = { sentence, eventId: e.id, crimes: [...(current?.crimes ?? []), ...fresh], trial: needsTrial };
   learn(world, by, e, 'vu');
-  // Une décision du roi ou du capitaine est un ordre : tous les gardes la reçoivent.
+  // Une décision du roi ou du capitaine est un ordre : les gardes présents l'entendent,
+  // les autres l'apprendront en croisant un garde qui la connaît (voir guardsShareOrders).
   if (world.charges.roi === by.id || world.charges.capitaine === by.id) {
-    for (const g of world.npcs) if (g.alive && g.cls === 'garde') learn(world, g, e, 'entendu', by.id);
+    for (const g of world.npcs) {
+      if (g.alive && g.cls === 'garde' && distance(g.pos, by.pos) <= 8 && canSee(world.map, g, by.pos, world.clock.hour)) {
+        learn(world, g, e, 'entendu', by.id);
+      }
+    }
   }
   const c = world.byId(culpritId);
   if (c?.isPlayer) world.say(`La garde te recherche : tu risques ${SENTENCE_LABEL[sentence]}.`);
@@ -81,30 +87,33 @@ export function declareWanted(world: World, culpritId: string, sentence: Sentenc
  * Un garde (ou le capitaine) juge les crimes qu'il connaît.
  * `petty` : jugeant aussi les petits délits (réunion du jour 4, ou garde témoin).
  */
-export function judge(world: World, judgeC: Character, petty: boolean): void {
-  const byCulprit = new Map<string, { sentence: Sentence; crimes: number[]; trial: boolean }>();
+export function judge(world: World, judgeC: Character, petty: boolean, only?: string): void {
+  const byCulprit = new Map<string, { sentence: Sentence; crimes: number[]; trial: boolean; accused: boolean }>();
   const judged = new Set(world.judged);
   for (const m of judgeC.memory) {
     const e = world.eventById(m.eventId);
     if (!e || judged.has(e.id)) continue;
     const s = sentenceFor(e);
     const who = culprit(e);
-    if (!s || !who || who === judgeC.id) continue;
+    if (!s || !who || who === judgeC.id || (only && who !== only)) continue;
     // Un indice sur un crime déjà jugé ne compte plus.
     if (e.verb === 'preuve' && e.crimeId !== undefined && judged.has(e.crimeId)) continue;
     if (!petty && s === 'amende') continue;
     const cur = byCulprit.get(who);
     const hearsay = !flagrant(world, e, judgeC);
-    if (!cur) byCulprit.set(who, { sentence: s, crimes: [e.id], trial: hearsay });
+    // Un indice seul ne fait accuser personne : il faut aussi un témoignage (vu ou entendu).
+    const accuses = e.verb !== 'preuve';
+    if (!cur) byCulprit.set(who, { sentence: s, crimes: [e.id], trial: hearsay, accused: accuses });
     else {
       cur.crimes.push(e.id);
+      if (accuses) cur.accused = true;
       if (!hearsay) cur.trial = false;
       if (SEVERITY[s] > SEVERITY[cur.sentence]) cur.sentence = s;
     }
   }
   for (const [who, v] of byCulprit) {
     const c = world.byId(who);
-    if (!c || !c.alive) continue;
+    if (!c || !c.alive || !v.accused) continue;
     declareWanted(world, who, v.sentence, v.crimes, judgeC, v.trial);
   }
 }
@@ -364,4 +373,23 @@ export const ARREST_DISTANCE = 1.8;
 
 export function closeEnough(a: Character, b: Character): boolean {
   return distance(a.pos, b.pos) <= ARREST_DISTANCE;
+}
+
+/**
+ * Chaque seconde : deux gardes qui se voient se passent les avis de recherche en cours.
+ * (Ils se croisent à la porte, à la relève de 7 h et 19 h, sur la ronde, à la réunion du jour 4.)
+ */
+export function guardsShareOrders(world: World): void {
+  const guards = world.npcs.filter((g) => g.alive && g.cls === 'garde' && !g.offmap && !isAsleep(g));
+  const orders = Object.values(world.wanted).map((w) => w.eventId);
+  if (orders.length === 0) return;
+  for (const a of guards) {
+    for (const id of orders) {
+      if (!knows(a, id)) continue;
+      for (const b of guards) {
+        if (b === a || knows(b, id) || distance(a.pos, b.pos) > 8 || !canSee(world.map, b, a.pos, world.clock.hour)) continue;
+        learn(world, b, world.eventById(id)!, 'entendu', a.id);
+      }
+    }
+  }
 }

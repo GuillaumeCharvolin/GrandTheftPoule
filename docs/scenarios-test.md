@@ -208,11 +208,11 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### 39. Faire accuser quelqu'un d'un vol
 - **Adresse** : http://localhost:5173/?jour=2&heure=9&x=15&y=23
 - **À faire** : vole une poule de Josse sans être vu (E), attends que Josse remarque qu'elle manque (« On m'a volé ma poule ! »). Puis approche Raoul **par derrière** et glisse-lui la poule (R : « R glisser dans sa poche » s'affiche). Fais en sorte que Josse (ou quelqu'un qui connaît le vol) voie Raoul avec la poule avant 22 h. Ou va dire à un garde : Dire → Dénoncer → Raoul.
-- **À observer** : « Raoul a une poule… comme celle volée à Josse ! » ; la garde le recherche ; si tu dénonces, un garde va le fouiller. Si Raoul a vidé ses poches (22 h) avant la fouille : « Rien de suspect », et le garde te fait moins confiance.
+- **À observer** : « Raoul a une poule… comme celle volée à Josse ! » ; si tu dénonces, un garde va le fouiller : « Raoul avait une poule sur lui… comme celle qu'on a volée à Josse. Mais ça ne prouve rien tant que personne ne l'accuse. » Personne n'est arrêté. Va ensuite dire à ce garde : Dire que → Raoul a volé Josse : la garde le recherche. Si Raoul a vidé ses poches (22 h) avant la fouille : « Rien de suspect », et le garde te fait moins confiance.
 
 ### 40. Faire accuser quelqu'un d'un meurtre
 - **À faire** : tue quelqu'un à la dague sans témoin, laisse le corps être découvert (« poignardé »), puis glisse la dague dans la poche d'un rival, et fais en sorte qu'un garde le voie.
-- **À observer** : un indice contre lui → arrestation → procès le lendemain à 8 h (où ses proches peuvent encore le sauver). L'épée rend beaucoup moins suspect, et jamais un garde.
+- **À observer** : un indice contre lui, mais pas d'arrestation tant que personne ne l'accuse. Dis à un garde qui a vu l'indice que ton rival a tué la victime : arrestation → procès le lendemain à 8 h (où ses proches peuvent encore le sauver). L'épée rend beaucoup moins suspect, et jamais un garde.
 
 ### 41. Portes ouvertes et fermées (correctif)
 - **À observer** : une porte ouverte est une ouverture sombre ; une porte fermée est en bois avec une serrure. La taverne et la boutique sont ouvertes le jour, les maisons vides fermées, tout est fermé la nuit.
@@ -268,3 +268,25 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### 52. Les dormeurs de nuit
 - **Adresse** : http://localhost:5173/?jour=2&heure=23&x=16&y=20
 - **À observer** : à travers le village, les habitants sont couchés avec « z z ». Toutes les portes sont fermées ; on ne peut entrer nulle part.
+
+### 53. La rivière
+- **À faire** : bouscule Hugo (mains nues, Espace) dans la rivière depuis le pont, ou jette un objet à l'eau (R au bord).
+- **À observer** : « L'objet de Hugo (épée) coule au fond de la rivière » ; son corps est à peine visible, bleuté, « Hugo (sous l'eau) » de près. Personne ne le découvre. Même règle pour toi : ce que tu poses dans l'eau est perdu.
+
+### 54. Fouiller n'est pas accuser
+- **À faire** : scénario 42 (poule glissée sur Enguerrand, dénonciation).
+- **À observer** : « Enguerrand avait une poule sur lui… comme celle qu'on a volée à Josse. Mais ça ne prouve rien tant que personne ne l'accuse. » Il n'est pas arrêté. Puis, au même garde : Dire que → Enguerrand a volé Josse → la garde le recherche.
+
+### 55. Mentir sur une mort
+- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=16&y=20
+- **À faire** : dis à Josse « Raoul a tué Gervais » (Gervais est à la taverne, Josse ne l'a pas vu ce matin). Puis dis à Guillemette « Raoul a tué Josse ».
+- **À observer** : Josse te croit ; Guillemette, qui travaille à côté de Josse, répond « Je l'ai vu tout à l'heure, bien vivant ! ». Plus tard, quand Josse revoit Gervais : « Gervais ! Il est bien là ! », et il te fait moins confiance.
+
+### 56. Un roi noyé en secret
+- **Adresse** : http://localhost:5173/?jour=2&heure=21&x=50&y=10
+- **À faire** : attire ou attends le roi près de l'eau (difficile !) ou, plus simple, observe en mode debug (Tab) ce qui se passe si le roi meurt sans témoin.
+- **À observer** : tant que la cour ne sait rien, le trône n'est pas vacant (pas de bandeau). À 9 h, la cour remarque son absence : « Le roi Aldric a disparu. Les nobles voteront… » ; le vote est « suspect » (les nobles se méfient de toi).
+
+### 57. Les ordres de la garde
+- **À faire** : fais-toi rechercher par le capitaine Hugo loin de la porte (par exemple un vol qu'il voit sur sa ronde), puis va voir les gardes de la porte avant qu'il ne les croise.
+- **À observer** : les gardes de la porte ne savent encore rien (« Que va-t-il arriver à… ? » → « Rien, à ma connaissance ») ; ils l'apprennent en croisant Hugo ou un garde qui le sait.

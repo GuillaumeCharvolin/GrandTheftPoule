@@ -10,9 +10,12 @@
 //   3. le PEUPLE : si les paysans t'aiment, ils peuvent cesser de payer l'impôt ; trésor vide → ils te couronnent.
 
 import { realRank } from './charges';
-import type { Character } from './character';
 import { COURONNE, type Item } from './items';
-import { knows, learn } from './memory';
+import { discoverBody, knows, learn, reportMissing } from './memory';
+import { deathOf, kindOf } from './facts';
+import { isAsleep } from './perception';
+import { distance, type Character } from './character';
+import type { WorldEvent } from './actions';
 import { changeOpinion, opinion } from './social';
 import { PLACES } from '../data/places';
 import { joinFr, reasonsToLike } from './reasons';
@@ -60,13 +63,52 @@ export function crown(world: World, x: Character, how: string): void {
 // ─── Mort du roi et vote des nobles ─────────────────────────────────────────
 
 /** Le roi est mort : le trône est vacant, les nobles voteront le lendemain matin. */
-export function onKingDeath(world: World, deadKing: Character, suspicious = false): void {
+export function onKingDeath(world: World, deadKing: Character, suspicious = false, missing = false): void {
   world.charges.roi = null;
   // Un roi assassiné ou empoisonné : les nobles se méfient des étrangers, et tiennent au sang royal.
   world.voteSuspicion = suspicious;
   const day = world.clock.hour < TUNING.heureVote - 2 ? world.clock.day : world.clock.day + 1;
   world.voteAt = (day - 1) * 600 + (TUNING.heureVote / 24) * 600;
-  world.say(`${deadKing.name} est mort. Les nobles voteront pour un nouveau roi à ${TUNING.heureVote} h.`);
+  // Le crieur l'annonce : c'est public.
+  world.say(`${missing ? `Le roi ${deadKing.name} a disparu` : `La cour apprend la mort du roi ${deadKing.name}`}. Les nobles voteront pour un nouveau roi à ${TUNING.heureVote} h.`);
+}
+
+/**
+ * Un noble ou le capitaine apprend la mort (ou la disparition) du roi : la succession s'ouvre.
+ * Tant que la cour ne sait rien, le trône n'est pas vacant… même si le roi gît au fond de la rivière.
+ * (Une fausse nouvelle n'ouvre pas la succession : la cour vérifie.)
+ */
+export function courtLearns(world: World, c: Character, e: WorldEvent): void {
+  const kid = world.charges.roi;
+  if (!kid || world.voteAt !== undefined) return;
+  if (c.cls !== 'courtisan' && world.charges.capitaine !== c.id) return;
+  const k = world.byId(kid);
+  if (!k || k.isPlayer || k.alive) return;
+  const dead = deathOf(e) === kid;
+  const missing = e.verb === 'disparait' && e.actor === kid;
+  if (!dead && !missing) return;
+  // Mort naturelle connue ? Non : un roi qui meurt sans témoin, ou dont on trouve le corps, c'est toujours suspect,
+  // sauf une exécution en règle.
+  const suspicious = !(kindOf(e) === 'mort' && e.legit);
+  onKingDeath(world, k, suspicious, missing);
+}
+
+/** 9 h et 19 h : la cour s'attend à voir le roi (sur son trône, à table). */
+export function expectKing(world: World): void {
+  const kid = world.charges.roi;
+  const k = kid ? world.byId(kid) : undefined;
+  if (!k || k.isPlayer || world.voteAt !== undefined) return;
+  for (const c of world.npcs) {
+    if (!c.alive || c === k || c.offmap || isAsleep(c) || c.brain.mode !== 'routine') continue;
+    if (c.cls !== 'courtisan' && world.charges.capitaine !== c.id) continue;
+    // Il faut être au château pour remarquer l'absence du roi.
+    const here = world.buildingAt(c.pos);
+    if (!here || here !== world.buildingAt({ x: 50.5, y: 6.5 })) continue;
+    if (k.alive && !k.offmap && distance(k.pos, c.pos) < 12) continue;
+    // On le cherche dans la salle : s'il y gît, on trouve son corps ; sinon, il a disparu.
+    if (!k.alive && !k.offmap && world.buildingAt(k.pos) === here) discoverBody(world, c, k);
+    else reportMissing(world, c, k, 'n\'est pas sur son trône');
+  }
 }
 
 /** Les électeurs : les nobles (courtisans) en vie. */

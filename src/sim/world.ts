@@ -3,18 +3,18 @@
 import { Clock } from './time';
 import { GridMap, type Vec } from './map';
 import { distance, makeCharacter, type Character } from './character';
-import { COURONNE, type Item, type ItemKind } from './items';
+import { COURONNE, itemLabel, type Item, type ItemKind } from './items';
 import type { WorldEvent } from './actions';
 import { canSee } from './perception';
 import { onAttacked, reactToEvent, updateNpc } from './npc';
 import { decayOpinions, initOpinions } from './social';
-import { discoveryTick, learn, rumorTick } from './memory';
+import { discoveryTick, learn, observeTick, rumorTick } from './memory';
 import { onHourChange } from './calendar';
-import { judge, releasePrisoners, type Wanted } from './justice';
+import { guardsShareOrders, judge, releasePrisoners, type Wanted } from './justice';
 import { releaseFrom, resetBrain } from './intentions';
 import { doorOpen, findBuildings, inBuilding, tileKey, type Building } from './buildings';
 import { evidenceTick, noticeThefts, type Belonging } from './evidence';
-import { onKingDeath, payGuards, runVote } from './throne';
+import { payGuards, runVote } from './throne';
 import { TUNING } from '../data/tuning';
 import { CHARGE_LABEL, chargesOf, type ChargeId, type Charges } from './charges';
 import type { RequestKind } from './character';
@@ -170,11 +170,13 @@ export class World {
     this.secondTimer += dt;
     if (this.secondTimer >= 1) {
       this.secondTimer = 0;
+      observeTick(this);
       rumorTick(this);
       discoveryTick(this);
       noticeThefts(this);
       evidenceTick(this);
       releasePrisoners(this);
+      guardsShareOrders(this);
     }
 
     // L'oubli : les opinions reviennent lentement vers leur point de départ (calculé une fois par seconde).
@@ -299,7 +301,7 @@ export class World {
     this.emit({ actor: victim.id, verb: 'meurt', target: killer?.id, crime: 'mort', pos: victim.pos, detail: how, legit, item: weapon });
     // Ceux qui le combattaient ou le fuyaient retournent à leurs occupations.
     releaseFrom(this, victim.id);
-    if (this.charges.roi === victim.id) onKingDeath(this, victim, !!killer || weapon === 'poison');
+    // (La mort du roi n'ouvre la succession que lorsque la cour l'apprend : voir courtLearns dans throne.ts.)
     if (victim.isPlayer) this.say(`Tu es mort : ${victim.name} ${how}.`);
   }
 
@@ -386,8 +388,10 @@ export class World {
   dropItem(c: Character, item: Item, at: Vec): void {
     this.takeFrom(c, item);
     // Ce qui tombe à l'eau est emporté par le courant.
+    // (Règle valable pour tous : le joueur, les PNJ, les morts. On ne repêche rien.)
     if (this.map.tile(Math.floor(at.x), Math.floor(at.y)) === 'eau') {
       this.items.delete(item.id);
+      this.say(`${c.isPlayer ? 'Ton objet' : `L'objet de ${c.name}`} (${itemLabel(item)}) coule au fond de la rivière.`, at);
       return;
     }
     item.pos = { x: at.x, y: at.y };

@@ -128,6 +128,8 @@ export interface Character {
   opinionBase: Record<string, number>;
   /** Ce qu'il a reçu de chacun (cadeaux, aide) : les cadeaux répétés comptent de moins en moins. */
   received: Record<string, number>;
+  /** Quand il a vu chacun vivant pour la dernière fois (horloge). Sert à démentir les fausses nouvelles. */
+  lastSeen: Record<string, number>;
 
   /** État interne du cerveau PNJ. */
   brain: {
@@ -184,6 +186,7 @@ export function makeCharacter(init: {
     opinions: {},
     opinionBase: {},
     received: {},
+    lastSeen: {},
     brain: {
       activityKey: '', activityLabel: '', path: [], routeIndex: 0, mode: 'routine', modeUntil: 0, repathIn: 0, cooldowns: {},
     },

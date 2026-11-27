@@ -4,7 +4,7 @@ import { CALENDAR, type CalendarId } from '../data/calendar';
 import { emptyPockets } from './evidence';
 import { buryTheDead, expectMessenger, expectSpouses, expectTax } from './memory';
 import { hourlyDuties, startCollecte, startMessage } from './missions';
-import { checkPeace, checkPeopleRevolt, courtExpenses, warThreatTick } from './throne';
+import { checkPeace, checkPeopleRevolt, courtExpenses, expectKing, warThreatTick } from './throne';
 import type { World } from './world';
 
 const HANDLERS: Record<CalendarId, (world: World) => void> = {
@@ -25,6 +25,8 @@ const HANDLERS: Record<CalendarId, (world: World) => void> = {
   paix: checkPeace,
   poches: emptyPockets,
   'attente-epoux': expectSpouses,
+  'attente-roi-matin': expectKing,
+  'attente-roi-soir': expectKing,
 };
 
 /** Appelé quand l'horloge passe une heure pleine. */

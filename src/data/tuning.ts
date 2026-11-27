@@ -82,6 +82,10 @@ export const TUNING = {
   indiceEpee: 0.3,
   /** Opinion du garde envers celui qui l'a fait fouiller quelqu'un pour rien. */
   denonciationFausse: -15,
+  /** On ne croit pas à la mort de quelqu'un qu'on a vu vivant il y a moins de ce temps (secondes : 300 = une demi-journée). */
+  vuRecemment: 300,
+  /** Celui qui t'a annoncé une fausse mort perd ta confiance quand tu revois la « victime » vivante. */
+  fausseNouvelle: -20,
 
   // ── Combat et justice ──
   /** Durée d'un assommement (secondes réelles ; 25 s ≈ 1 h de jeu). */

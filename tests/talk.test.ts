@@ -109,9 +109,26 @@ describe('mentir', () => {
     expect(world.wanted.raoul?.sentence === 'amende' || punished).toBe(true);
   });
 
-  it('on ne peut pas faire croire au meurtre de quelqu\'un de vivant', () => {
+  it('on ne fait pas croire au meurtre de quelqu\'un qu\'il vient de voir vivant', () => {
     const world = new World({ startDay: 2, startHour: 10 });
-    expect(tellFact(world, world.byId('josse')!, 'raoul', 'meurtre', 'gervais').ok).toBe(false);
+    const josse = world.byId('josse')!;
+    josse.lastSeen.gervais = world.clock.t - 10;
+    expect(tellFact(world, josse, 'raoul', 'meurtre', 'gervais').ok).toBe(false);
+  });
+
+  it('une fausse mort est crue… jusqu\'à ce qu\'on revoie la « victime » vivante', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const josse = world.byId('josse')!, gervais = world.byId('gervais')!;
+    expect(tellFact(world, josse, 'raoul', 'meurtre', 'gervais').ok).toBe(true);
+    const lie = world.events.find((e) => e.lie)!;
+    expect(knows(josse, lie.id)).toBe(true);
+    const trust = opinion(josse, 'joueur');
+    // Gervais passe devant lui, bien vivant.
+    gervais.pos = { x: josse.pos.x + 1, y: josse.pos.y };
+    josse.facing = { x: 1, y: 0 };
+    for (let i = 0; i < 2 * 20; i++) world.step(1 / 20);
+    expect(knows(josse, lie.id)).toBe(false);
+    expect(opinion(josse, 'joueur')).toBeLessThan(trust);
   });
 
   it('accuser quelqu\'un en face de lui le met en colère', () => {

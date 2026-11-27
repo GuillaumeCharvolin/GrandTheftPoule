@@ -182,8 +182,13 @@ export function search(world: World, guard: Character, x: Character, denouncer?:
     if (!knows(guard, u.event.id) && u.event.actor !== denouncer?.id) learn(world, guard, u.event, 'entendu', denouncer?.id);
     const e = makeEvidence(world, guard, x, u);
     if (!e) continue;
-    judge(world, guard, true);
-    return { found: true, text: `${x.isPlayer ? 'L\'étranger' : x.name} avait ${it.kind === 'or' ? 'de l\'or' : `une ${ITEM_INFO[it.kind].label}`} sur lui ! On va le juger.` };
+    // Un indice ne suffit pas : il faut que quelqu'un l'accuse (ce que le garde sait déjà, ou ce qu'on lui dira).
+    judge(world, guard, true, x.id);
+    const who = x.isPlayer ? 'L\'étranger' : x.name;
+    const what = `${it.kind === 'or' ? 'de l\'or' : `une ${ITEM_INFO[it.kind].label}`}`;
+    const like = u.crime === 'meurtre' ? `comme l'assassin de ${world.byId(u.victim)?.name ?? '?'}` : `comme celle qu'on a volée à ${world.byId(u.victim)?.name ?? '?'}`;
+    if (world.wanted[x.id]) return { found: true, text: `${who} avait ${what} sur lui, ${like}. Avec ce qu'on en dit, c'est assez : on va le juger.` };
+    return { found: true, text: `${who} avait ${what} sur lui… ${like}. Mais ça ne prouve rien tant que personne ne l'accuse.` };
   }
   if (denouncer) {
     const op = guard.opinions[denouncer.id] ?? 0;

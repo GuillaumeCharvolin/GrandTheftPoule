@@ -115,11 +115,11 @@ describe('chemin 3 : le peuple', () => {
 
 describe('mort royale suspecte et progression lisible', () => {
   it('après un empoisonnement, les nobles se méfient des étrangers : une estime moyenne ne suffit plus', async () => {
-    const { ballot } = await import('../src/sim/throne');
+    const { ballot, onKingDeath } = await import('../src/sim/throne');
     const make = (suspicious: boolean) => {
       const world = new World({ startDay: 2, startHour: 10 });
       for (const id of ['isaure', 'ermengarde', 'baudouin']) world.byId(id)!.opinions.joueur = 50;
-      world.kill(world.byId('aldric')!, suspicious ? world.byId('raoul') : undefined, 'meurt', false, suspicious ? 'poison' : undefined);
+      onKingDeath(world, world.byId('aldric')!, suspicious);
       return ballot(world, world.byId('baudouin')!)!.id;
     };
     expect(make(false)).toBe('joueur');
@@ -162,5 +162,39 @@ describe('les raisons', () => {
     const { offerGold } = await import('../src/sim/talk');
     offerGold(world, josse, 5);
     expect(reasonsToLike(world, josse, world.player)).toContain('tu as été généreux avec moi');
+  });
+});
+
+describe('ce que la cour sait de la mort du roi', () => {
+  it('un roi noyé en secret : rien ne bouge jusqu\'à ce que la cour remarque son absence, à 9 h', () => {
+    const world = new World({ startDay: 2, startHour: 23 });
+    const aldric = world.byId('aldric')!;
+    aldric.pos = { x: 40.5, y: 31.5 }; // dans la rivière
+    world.kill(aldric, world.player, 'tombe à l\'eau et se noie');
+    runUntil(world, 3, 8.9);
+    expect(world.charges.roi).toBe('aldric');
+    expect(world.voteAt).toBeUndefined();
+    runUntil(world, 3, 9.1);
+    expect(world.charges.roi).toBeNull();
+    expect(world.voteSuspicion).toBe(true);
+  });
+});
+
+describe('les ordres de la garde', () => {
+  it('un avis de recherche passe de garde en garde, il ne se téléporte pas', async () => {
+    const { declareWanted } = await import('../src/sim/justice');
+    const { knows } = await import('../src/sim/memory');
+    const world = new World({ startDay: 2, startHour: 10 });
+    const hugo = world.byId('hugo')!;
+    hugo.pos = { x: 3.5, y: 26.5 }; // loin de tout le monde
+    const e = world.addFact({ actor: 'joueur', verb: 'prend', item: 'or', itemOwner: 'josse', crime: 'vol', pos: hugo.pos });
+    declareWanted(world, 'joueur', 'amende', [e.id], hugo);
+    const order = world.wanted.joueur!.eventId;
+    expect(knows(world.byId('gautier')!, order)).toBe(false);
+    // Hugo rejoint la porte du château : Gautier l'apprend en le voyant.
+    hugo.pos = { x: 50.5, y: 17.5 };
+    world.byId('gautier')!.facing = { x: 1, y: 0 };
+    for (let i = 0; i < 2 * 20; i++) world.step(1 / 20);
+    expect(knows(world.byId('gautier')!, order)).toBe(true);
   });
 });

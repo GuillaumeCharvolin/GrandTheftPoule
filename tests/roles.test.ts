@@ -184,6 +184,7 @@ describe('classes, charges et rangs', () => {
   it('à la mort du roi, la couronne passe à sa fille, qui garde son métier', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     world.kill(world.byId('aldric')!, undefined, 'meurt');
+    // Isaure, à côté du trône, le voit mourir : la cour le sait aussitôt.
     expect(world.charges.roi).toBeNull(); // trône vacant jusqu'au vote des nobles
     runUntil(world, 3, 9.2);
     expect(world.charges.roi).toBe('isaure');
@@ -196,6 +197,9 @@ describe('classes, charges et rangs', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     world.kill(world.byId('isaure')!, undefined, 'meurt');
     world.kill(world.byId('aldric')!, undefined, 'meurt');
+    // Le roi meurt sur son trône, dans le dos des nobles : à 19 h, la cour le cherche pour le dîner et trouve son corps.
+    expect(world.charges.roi).toBe('aldric');
+    runUntil(world, 2, 19.2);
     expect(world.charges.roi).toBeNull();
     runUntil(world, 3, 9.2);
     expect(world.charges.roi).not.toBeNull();

@@ -644,8 +644,11 @@ export class WorldScene extends Phaser.Scene {
       } else if (c.alive) {
         v.sprite.setAngle(0).clearTint();
         v.facing.setPosition(x + c.facing.x * 13, y + 12 + c.facing.y * 7).setRotation(Math.atan2(c.facing.y, c.facing.x)).setDepth(depth - 0.5);
+      } else if (w.map.tile(Math.floor(c.pos.x), Math.floor(c.pos.y)) === 'eau') {
+        // Un corps dans la rivière : à peine visible sous l'eau (personne ne le découvrira).
+        v.sprite.setAngle(90).setTint(0x5070a0).setAlpha(0.3).setDepth(5 + y / 1000);
       } else {
-        v.sprite.setAngle(90).setTint(0x8a8a8a).setDepth(5 + y / 1000);
+        v.sprite.setAngle(90).setTint(0x8a8a8a).setAlpha(1).setDepth(5 + y / 1000);
       }
 
       // On ne voit le nom que des gens proches (ou tout le monde en mode debug).
@@ -655,7 +658,8 @@ export class WorldScene extends Phaser.Scene {
       const showLabel = c.isPlayer || near || this.debug || (asleep && dist < BUBBLE_ICON_RANGE);
       v.label.setVisible(showLabel);
       if (showLabel) {
-        const text = !c.alive ? `${c.name} (mort)` : ko ? `${c.name} (assommé)` : asleep ? (near || this.debug ? `${c.name} (dort) z z` : 'z z') : this.debug && !c.isPlayer ? `${c.name} · ${c.brain.activityLabel}` : c.name;
+        const drowned = !c.alive && w.map.tile(Math.floor(c.pos.x), Math.floor(c.pos.y)) === 'eau';
+        const text = drowned ? `${c.name} (sous l'eau)` : !c.alive ? `${c.name} (mort)` : ko ? `${c.name} (assommé)` : asleep ? (near || this.debug ? `${c.name} (dort) z z` : 'z z') : this.debug && !c.isPlayer ? `${c.name} · ${c.brain.activityLabel}` : c.name;
         if (v.label.text !== text) v.label.setText(text);
         v.label.setPosition(x, y - 22).setDepth(9000 + y);
       }

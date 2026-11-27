@@ -12,6 +12,7 @@ import { changeOpinion, opinion, opinionLevel } from './social';
 import { describeFact, factsToTell, knows, learn } from './memory';
 import { isAsleep } from './perception';
 import { judgeFor, weighTrial } from './justice';
+import { isFem } from '../data/villagers';
 import { TUNING } from '../data/tuning';
 import type { World } from './world';
 
@@ -139,7 +140,7 @@ export const CLAIM_LABEL: Record<ClaimCrime, string> = {
 /** Le fait existe-t-il vraiment ? */
 function realEvent(world: World, culpritId: string, crime: ClaimCrime, victimId: string): WorldEvent | undefined {
   return world.events.find((e) => {
-    if (e.lie) return false;
+    if (e.lie || e.verb === 'preuve') return false; // un indice n'est pas le crime lui-même
     if (crime === 'meurtre') {
       return (e.crime === 'meurtre' && e.actor === culpritId && e.target === victimId) ||
         (e.verb === 'meurt' && e.actor === victimId && e.target === culpritId && !e.legit);
@@ -169,8 +170,10 @@ export function tellFact(world: World, npc: Character, culpritId: string, crime:
     return { ok: false, text: 'Je crois que je m\'en serais rendu compte…' };
   }
   const victim = world.byId(victimId);
-  if (crime === 'meurtre' && victim?.alive && !real) {
-    return { ok: false, text: `${victim.name} ? Mais il est bien vivant !` };
+  // On ne croit pas à la mort de quelqu'un qu'on a vu vivant il y a peu (ce qu'il sait, pas la vérité).
+  const seen = npc.lastSeen[victimId];
+  if (crime === 'meurtre' && !real && victim && seen !== undefined && world.clock.t - seen < TUNING.vuRecemment) {
+    return { ok: false, text: `${victim.name} ? Je l'ai vu${isFem(victim.id) ? 'e' : ''} tout à l'heure, bien vivant${isFem(victim.id) ? 'e' : ''} !` };
   }
   if (!trusts(world, npc)) return { ok: false, text: 'Je ne crois pas un mot de ce que tu dis.' };
   if (opinion(npc, culpritId) > TUNING.closeThreshold) {

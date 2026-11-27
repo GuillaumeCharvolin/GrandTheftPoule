@@ -134,8 +134,12 @@ describe('empoisonner le roi', () => {
     expect(plat.poisoned).toBe(true);
     runUntil(world, 5, 19.5);
     expect(world.byId('aldric')!.alive).toBe(false);
-    expect(world.charges.roi).toBeNull();
-    runUntil(world, 6, 9.2);
+    // Personne ne l'a vu mourir : tant que la cour ne sait rien, le trône n'est pas vacant.
+    expect(world.charges.roi).toBe('aldric');
+    // Au matin, la cour trouve le corps dans la grande salle (ou remarque l'absence du roi à 9 h) : le vote suit.
+    runUntil(world, 6, 9.5);
+    expect(world.charges.roi === null || world.charges.roi === 'isaure').toBe(true);
+    runUntil(world, 7, 9.2);
     expect(world.charges.roi).toBe('isaure');
   });
 });

@@ -5,10 +5,11 @@ import { World } from '../sim/world';
 import { CLASS_LABEL, isKO, type Character } from '../sim/character';
 import { attack, buy, BUYERS, characterInFront, isWorking, put, sell, SHOPS, take, TALK_REACH, type ActionResult } from '../sim/actions';
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
-import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, type ChargeId } from '../sim/charges';
+import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
 import { askOpinion, askRumor, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
 import { taxpayers } from '../sim/missions';
+import { askCoup, askTaxStrike } from '../sim/throne';
 import { SENTENCE_LABEL } from '../sim/justice';
 import { characterTexture, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeItemTextures, TILE } from './textures';
 import type { MenuOption, UIScene } from './UIScene';
@@ -45,6 +46,7 @@ export class WorldScene extends Phaser.Scene {
   /** Texte affiché au centre de l'écran pendant une transition. */
   cutsceneText = '';
   private jailShown = false;
+  private victoryShown = false;
 
   constructor() {
     super('world');
@@ -104,6 +106,7 @@ export class WorldScene extends Phaser.Scene {
     const k = this.keys;
     const p = this.world.player;
 
+    if (this.world.victory && !this.victoryShown && !ui.menu && !this.cutscene) this.showVictory();
     if (p.jailedUntil !== undefined && !this.jailShown) this.playJail();
     if (p.jailedUntil === undefined) this.jailShown = false;
     if (!p.alive && !ui.menu) this.openDeathMenu();
@@ -135,6 +138,29 @@ export class WorldScene extends Phaser.Scene {
       this.world.update(dt * SPEEDS[this.speedIndex]);
     }
     this.syncViews();
+  }
+
+  /** Écran de victoire : le joueur est roi. */
+  private showVictory(): void {
+    this.victoryShown = true;
+    const w = this.world;
+    const v = w.victory!;
+    const minutes = Math.round((v.t - w.startT) / 60);
+    const days = Math.max(1, Math.round((v.t - w.startT) / 600 * 10) / 10);
+    this.ui.openMenu({
+      title: [
+        '*** Tu es roi des Plaines ! ***',
+        '',
+        `Comment : ${v.how}.`,
+        `En ${days} jour${days > 1 ? 's' : ''} de jeu (environ ${minutes} minute${minutes > 1 ? 's' : ''} au rythme normal).`,
+        `Mensonges racontés : ${w.playerLies}.`,
+      ].join('\n'),
+      closable: false,
+      options: [
+        { label: 'Continuer à régner (le monde continue)', action: () => {} },
+        { label: 'Recommencer une partie', action: () => window.location.assign(window.location.pathname) },
+      ],
+    });
   }
 
   /** Le joueur est conduit au cachot : fondu au noir, la nuit passe, réveil dans la cellule, puis libération. */
@@ -220,6 +246,13 @@ export class WorldScene extends Phaser.Scene {
       { label: '« Quoi de neuf ? »', action: () => this.answer(npc, askRumor(w, npc)) },
       { label: '« Que penses-tu de… ? »', action: () => this.choosePerson('Que penses-tu de… ?', npc, (id) => this.answer(npc, askOpinion(w, npc, id)), { includeMe: true }) },
     ];
+    // Les chemins vers le trône.
+    if (w.charges.capitaine === npc.id && w.charges.roi !== w.player.id) {
+      options.push({ label: '« Mène une insurrection pour me mettre sur le trône. »', action: () => this.answer(npc, askCoup(w, npc)) });
+    }
+    if (realRank(npc, w.charges) === 'paysan') {
+      options.push({ label: '« Ne paie plus l\'impôt au roi. »', action: () => this.answer(npc, askTaxStrike(w, npc)) });
+    }
     // Actions dédiées à ta charge.
     if (w.charges.collecteur === w.player.id && taxpayers(w).includes(npc)) {
       options.push({ label: '« L\'impôt du roi, s\'il te plaît. »', action: () => this.answer(npc, collectTax(w, npc)) });

@@ -75,6 +75,28 @@ export const TUNING = {
   /** Un garde abandonne une poursuite au-delà de cette distance (cases). */
   poursuiteMax: 14,
 
+  // ── Le trône ──
+  paieGarde: 5,
+  depensesCour: 10,
+  /** Un garde non payé en veut au roi. */
+  gardeNonPaye: -15,
+  /** Chaque matin de menace de guerre, opinion envers le roi de ceux qui la connaissent. */
+  menaceGuerre: -6,
+  /** Heure du vote des nobles après la mort du roi. */
+  heureVote: 9,
+  /** Avantage de l'enfant du roi dans le vote. */
+  bonusSangRoyal: 15,
+  /** Coup d'État : opinion minimale du capitaine et moyenne des gardes envers le joueur ;
+   *  opinion moyenne maximale des gardes envers le roi et les nobles. */
+  coupCapitaine: 60,
+  coupGardesJoueur: 40,
+  coupGardesRoi: 0,
+  coupGardesNobles: 10,
+  /** Un paysan accepte de ne plus payer l'impôt au-delà de cette opinion envers toi. */
+  grevePaysan: 40,
+  /** Opinion envers toi pour qu'un paysan te soutienne quand le trésor est vide. */
+  peupleSoutien: 40,
+
   // ── Charges ──
   impot: 3,
   /** Heure limite pour trouver une escorte, puis pour finir la tournée. */

@@ -114,6 +114,8 @@ export interface Character {
   koUntil?: number;
   /** Enfermé au cachot jusqu'à ce moment (horloge). */
   jailedUntil?: number;
+  /** A décidé de ne plus payer l'impôt au roi. */
+  onStrike?: boolean;
 
   memory: MemoryEntry[];
   /** Ce qu'il pense de chaque personne, de −100 (haine) à +100 (dévotion). */

@@ -24,6 +24,9 @@ import type { World } from './world';
 export function interest(e: WorldEvent): number {
   if (e.verb === 'decouvre') return 95;
   if (e.verb === 'donne' || e.verb === 'aide') return 25;
+  if (e.verb === 'couronne') return 90;
+  if (e.verb === 'menace') return 85;
+  if (e.verb === 'paix') return 60;
   if (e.verb === 'disparait') return 55;
   switch (e.crime) {
     case 'mort': return e.legit ? 60 : 100;
@@ -89,6 +92,9 @@ export function describeFact(world: World, e: WorldEvent): string {
     case 'meurt': return e.target && !e.legit ? `${cap(t)} a tué ${a} !` : `${cap(a)} est mort.`;
     case 'donne': return `${cap(a)} a offert ${e.item === 'or' ? (e.detail ?? 'de l\'or') : 'un cadeau'} à ${t}.`;
     case 'aide': return `${cap(a)} a aidé ${t} au travail.`;
+    case 'couronne': return `${cap(a)} est notre nouveau roi !`;
+    case 'menace': return 'Le royaume de l\'Est menace de nous faire la guerre ! La lettre de paix n\'est jamais arrivée.';
+    case 'paix': return 'La lettre de paix est enfin arrivée à l\'Est. Ouf.';
     default: break;
   }
   switch (e.crime) {

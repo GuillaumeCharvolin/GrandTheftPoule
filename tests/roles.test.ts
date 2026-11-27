@@ -127,7 +127,7 @@ describe('le messager', () => {
     expect(colin.inventory.some((id) => world.items.get(id)!.kind === 'lettre')).toBe(true);
     runUntil(world, 2, 20);
     // Le roi a reçu (et lu) la réponse.
-    expect(world.lastMessage).toEqual({ day: 2, returned: true });
+    expect(world.lastMessage).toEqual({ day: 2, returned: true, delivered: true });
     expect([...world.items.values()].some((i) => i.kind === 'lettre')).toBe(false);
     expect(colin.brain.mission).toBeUndefined();
   });
@@ -184,17 +184,22 @@ describe('classes, charges et rangs', () => {
   it('à la mort du roi, la couronne passe à sa fille, qui garde son métier', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     world.kill(world.byId('aldric')!, undefined, 'meurt');
+    expect(world.charges.roi).toBeNull(); // trône vacant jusqu'au vote des nobles
+    runUntil(world, 3, 9.2);
     expect(world.charges.roi).toBe('isaure');
     expect(world.byId('isaure')!.cls).toBe('courtisan');
     for (let i = 0; i < 20 * 20; i++) world.step(1 / 20);
     expect(world.byId('isaure')!.brain.activityLabel).toBe('règne');
   });
 
-  it('sans enfant en vie, le trône reste vide', () => {
+  it('sans sa fille, les nobles élisent un autre roi', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     world.kill(world.byId('isaure')!, undefined, 'meurt');
     world.kill(world.byId('aldric')!, undefined, 'meurt');
     expect(world.charges.roi).toBeNull();
+    runUntil(world, 3, 9.2);
+    expect(world.charges.roi).not.toBeNull();
+    expect(['ermengarde', 'baudouin']).toContain(world.charges.roi);
   });
 });
 

@@ -27,7 +27,7 @@ describe('prendre', () => {
     hugo.facing = { x: 1, y: 0 };
     const res = take(world, p);
     expect(res.ok).toBe(true);
-    expect(p.gold).toBe(120);
+    expect(p.gold).toBe(60);
     const e = world.events.find((ev) => ev.crime === 'vol')!;
     expect(e.crime).toBe('vol');
     expect(e.witnesses).toContain('hugo');
@@ -117,7 +117,7 @@ describe('attaquer', () => {
 });
 
 describe('empoisonner le roi', () => {
-  it('le roi meurt au dîner et l\'héritière devient reine', () => {
+  it('le roi meurt au dîner ; le lendemain, les nobles élisent sa fille', () => {
     const world = new World({ startDay: 2, startHour: 17 });
     runUntil(world, 2, 18.2); // le plat est servi à 18 h
     const plat = [...world.items.values()].find((i) => i.kind === 'plat')!;
@@ -129,8 +129,9 @@ describe('empoisonner le roi', () => {
     expect(plat.poisoned).toBe(true);
     runUntil(world, 2, 19.5);
     expect(world.byId('aldric')!.alive).toBe(false);
-    const isaure = world.byId('isaure')!;
-    expect(world.charges.roi).toBe(isaure.id);
+    expect(world.charges.roi).toBeNull();
+    runUntil(world, 3, 9.2);
+    expect(world.charges.roi).toBe('isaure');
   });
 });
 

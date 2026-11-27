@@ -155,6 +155,7 @@ function resolveRequest(world: World, from: Character, to: Character): void {
     busy,
     charges: world.charges,
     canPay: r.what === 'impot' ? to.gold >= TUNING.impot : undefined,
+    strike: r.what === 'impot' ? !!to.onStrike : undefined,
     official: r.official,
   });
   faceTowards(to, from.pos);

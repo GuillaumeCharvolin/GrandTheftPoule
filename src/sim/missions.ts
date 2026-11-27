@@ -238,6 +238,7 @@ function message(world: World, c: Character, m: Mission, hour: number): Activity
       const lettre = world.createItem('lettre', king?.id ?? COURONNE);
       world.giveItem(c, lettre);
       world.lastMessage = { day: world.clock.day, returned: false };
+      c.brain.say = { text: 'La lettre de paix pour le royaume de l\'Est !', icon: 'message', from: world.clock.t + 1, until: world.clock.t + 5 };
       m.step = 'voyage';
     } else if (!king || hour >= 12) {
       return endMission(c); // pas de roi, ou personne pour donner les ordres : pas de message aujourd'hui
@@ -247,7 +248,11 @@ function message(world: World, c: Character, m: Mission, hour: number): Activity
     }
   }
   if (m.step === 'voyage') {
-    if (hour < 17) return { kind: 'offmap', label: 'porte un message' };
+    if (hour < 17) {
+      // Arrivé « ailleurs » avec la lettre : elle est remise au royaume de l'Est.
+      if (c.offmap && world.lastMessage && c.inventory.some((id) => world.items.get(id)?.kind === 'lettre')) world.lastMessage.delivered = true;
+      return { kind: 'offmap', label: 'porte la lettre de paix' };
+    }
     m.step = 'retour';
   }
   if (m.step === 'retour') {

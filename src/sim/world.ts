@@ -11,6 +11,7 @@ import { decayOpinions, initOpinions } from './social';
 import { onHour } from './missions';
 import { checkExpectations, discoveryTick, learn, rumorTick } from './memory';
 import { judge, releasePrisoners, type Wanted } from './justice';
+import { checkPeace, checkPeopleRevolt, courtExpenses, onKingDeath, payGuards, runVote, warThreatTick } from './throne';
 import { TUNING } from '../data/tuning';
 import { CHARGE_LABEL, chargesOf, type ChargeId, type Charges } from './charges';
 import type { RequestKind } from './character';
@@ -39,6 +40,10 @@ interface WorldState {
   due: string[];
   wanted: Record<string, Wanted>;
   judged: number[];
+  voteAt?: number;
+  victory?: { how: string; day: number; t: number };
+  warThreat: boolean;
+  royalBlood: string[];
   playerLies: number;
   taxCollectedByPlayer: number;
 }
@@ -69,7 +74,17 @@ export class World {
   /** Dernier dépôt d'impôt au trésor. */
   lastTaxDeposit?: { day: number; amount: number };
   /** Dernier message du roi : le jour où il est parti, et s'il est revenu. */
-  lastMessage?: { day: number; returned: boolean };
+  lastMessage?: { day: number; returned: boolean; delivered?: boolean };
+  /** Le trône est vacant : les nobles voteront à ce moment (horloge). */
+  voteAt?: number;
+  /** Début de la partie (horloge), pour mesurer le temps mis à devenir roi. */
+  readonly startT: number;
+  /** Le joueur est devenu roi. */
+  victory?: { how: string; day: number; t: number };
+  /** Le royaume de l'Est menace de faire la guerre (la lettre de paix n'est pas arrivée). */
+  warThreat = false;
+  /** Les enfants du roi régnant au début : avantage dans le vote des nobles. */
+  royalBlood: string[] = [];
   /** Délai avant qu'une même paire de PNJ rebavarde : « idA|idB » → horloge. */
   talkCooldowns = new Map<string, number>();
   /** Devoirs de charge réellement déclenchés (« collecte:1 », « message:2 ») : ce que le roi peut attendre. */
@@ -97,6 +112,7 @@ export class World {
 
   constructor(opts: { startDay?: number; startHour?: number } = {}) {
     this.clock = new Clock(opts.startDay ?? 1, opts.startHour ?? 6);
+    this.startT = this.clock.t;
     this.map = new GridMap(VILLAGE_MAP);
 
     for (const v of VILLAGERS) {
@@ -105,6 +121,7 @@ export class World {
     }
     this.player = this.spawnPlayer();
     initOpinions(this.characters, this.charges);
+    this.royalBlood = this.charges.roi ? childrenOf(this.charges.roi) : [];
 
     for (const def of START_ITEMS) {
       const item = this.createItem(def.kind, def.owner, def.gold);
@@ -152,11 +169,17 @@ export class World {
     if (crossed(6) && this.player.alive) this.dawnSave = this.snapshot();
     if (Math.floor(hour) !== Math.floor(hourBefore)) {
       checkExpectations(this, Math.floor(hour), this.clock.weekday);
-      if (this.clock.weekday === 4 && Math.floor(hour) === 19) this.guardsMeeting();
+      const h = Math.floor(hour), wd = this.clock.weekday;
+      if (wd === 4 && h === 19) this.guardsMeeting();
+      if (wd === 5 && h === 18) courtExpenses(this);
+      if (wd === 2 && h === 20) checkPeace(this);
+      if (h === 6) warThreatTick(this);
+      checkPeopleRevolt(this);
       onHour(this, Math.floor(hour), this.clock.weekday);
     }
 
     // Une fois par seconde : rumeurs et découverte des corps.
+    if (this.voteAt !== undefined && this.clock.t >= this.voteAt) runVote(this);
     this.secondTimer += dt;
     if (this.secondTimer >= 1) {
       this.secondTimer = 0;
@@ -259,6 +282,7 @@ export class World {
       }
     }
     judge(this, cap, true);
+    payGuards(this, present);
     // Tous les gardes présents apprennent qui est recherché.
     for (const w of Object.values(this.wanted)) {
       const e = this.eventById(w.eventId);
@@ -287,28 +311,11 @@ export class World {
     this.emit({ actor: victim.id, verb: 'meurt', target: killer?.id, crime: 'mort', pos: victim.pos, detail: how, legit });
     // Ceux qui le combattaient ou le fuyaient retournent à leurs occupations.
     for (const c of this.npcs) if (c.brain.targetId === victim.id) c.brain.modeUntil = 0;
-    if (this.charges.roi === victim.id) this.succession(victim);
+    if (this.charges.roi === victim.id) onKingDeath(this, victim);
     if (victim.isPlayer) this.say(`Tu es mort : ${victim.name} ${how}.`);
   }
 
   /** Le roi est mort : son héritière lui succède. */
-  /** Le roi est mort : la couronne passe à un de ses enfants encore en vie (lien de famille). */
-  private succession(king: Character): void {
-    this.charges.roi = null;
-    const heir = childrenOf(king.id).map((id) => this.byId(id)).find((c) => c && c.alive);
-    if (!heir) {
-      this.say(`${king.name} est mort, sans héritier. Le trône est vide.`);
-      return;
-    }
-    // Une seule charge par personne : l'héritier abandonne la sienne pour la couronne.
-    for (const ch of chargesOf(this.charges, heir.id)) this.charges[ch] = null;
-    this.charges.roi = heir.id;
-    heir.young = false;
-    heir.brain.activityKey = '';
-    heir.brain.mission = undefined;
-    this.say(`${king.name} est mort. ${heir.name} monte sur le trône.`);
-  }
-
   /** Message pour le joueur. Avec une position, il n'apparaît que si le joueur est assez près pour le savoir. */
   say(text: string, near?: Vec): void {
     if (near && distance(near, this.player.pos) > 10) return;
@@ -457,6 +464,10 @@ export class World {
       due: [...this.due],
       wanted: this.wanted,
       judged: this.judged,
+      voteAt: this.voteAt,
+      victory: this.victory,
+      warThreat: this.warThreat,
+      royalBlood: this.royalBlood,
       playerLies: this.playerLies,
       taxCollectedByPlayer: this.taxCollectedByPlayer,
     };
@@ -476,6 +487,10 @@ export class World {
     this.due = new Set(s.due ?? []);
     this.wanted = s.wanted ?? {};
     this.judged = s.judged ?? [];
+    this.voteAt = s.voteAt;
+    this.victory = s.victory;
+    this.warThreat = s.warThreat ?? false;
+    this.royalBlood = s.royalBlood ?? [];
     this.playerLies = s.playerLies ?? 0;
     this.taxCollectedByPlayer = s.taxCollectedByPlayer ?? 0;
     this.playerPrompt = undefined;

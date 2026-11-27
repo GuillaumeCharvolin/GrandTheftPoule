@@ -10,7 +10,10 @@ describe('stabilité', () => {
     const ms = Date.now() - start;
     expect(world.npcs.every((c) => c.alive)).toBe(true);
     const tresor = [...world.items.values()].find((i) => i.kind === 'coffre' && i.owner === COURONNE)!;
-    expect(tresor.gold).toBeGreaterThan(120);
+    // Le trésor (60 au départ) : impôt chaque jour 1, paie des gardes jour 4, dépenses de la cour jour 5.
+    expect(tresor.gold).toBeGreaterThan(0);
+    expect(world.warThreat).toBe(false);
+    expect(world.charges.roi).toBe('aldric');
     expect(world.charges.collecteur).toBe('ermengarde');
     expect(world.charges.capitaine).toBe('hugo');
     expect(world.charges.messager).toBe('colin');

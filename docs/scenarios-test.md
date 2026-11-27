@@ -104,3 +104,31 @@ Dans un menu : flèches (ou Z/S) pour choisir, Entrée (ou E, ou le chiffre) pou
 
 ### 18. Collecteur (si le roi te nomme)
 - Difficile à obtenir pour l'instant (il faut que le roi t'apprécie énormément quand le poste est vacant). Si ça arrive : F → Demander → « L'impôt du roi » à chaque chef de foyer, puis F sur le roi → Proposer → Remettre l'impôt collecté. Ou garde l'or pour toi… et le roi remarquera à 13 h que l'impôt n'est pas arrivé.
+
+## Incrément 5 — le trône
+
+Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ? », ou dans le panneau Tab (« avis »). Les seuils sont réglables dans `src/data/tuning.ts`.
+
+### 19. Le vote des nobles (chemin 1)
+- **Adresse** : http://localhost:5173/?jour=2&heure=17&x=50&y=6&objet=poison
+- **À faire** : empoisonne le plat du roi (R face au plat, à 18 h il est servi sur la table) sans te faire voir. Accélère jusqu'au lendemain 9 h.
+- **À observer** : « Aldric est mort. Les nobles voteront… à 9 h. » Le trône est vide (Tab). À 9 h, les nobles (Isaure, Ermengarde, Baudouin) votent : Isaure, la fille du roi, est favorite.
+- **Pour gagner** : avant le vote, gagne l'estime des nobles (cadeaux, flatterie, vanter… ou médire d'Isaure). Il faut que 2 nobles sur 3 t'estiment plus qu'Isaure (qui a un bonus de sang royal).
+
+### 20. Le coup d'État (chemin 2)
+- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=18&or=100
+- **À faire** : gagne l'estime des gardes (or, flatterie), dis du mal du roi et des nobles aux gardes, puis F sur Hugo (capitaine) → Demander → « Mène une insurrection pour me mettre sur le trône. »
+- **À observer** : tant que les conditions ne sont pas réunies, Hugo dit pourquoi (« Je ne te connais pas assez », « Mes hommes ne te suivraient pas », « La garde est fidèle au roi », « Les nobles nous tiendraient tête »). Quand c'est bon : le roi est jeté au cachot, tu es couronné → écran de victoire.
+
+### 21. Le peuple (chemin 3)
+- **Adresse** : http://localhost:5173/?jour=1&heure=6&x=10&y=26&or=60
+- **À faire** : gagne l'estime des paysans (travailler avec eux, cadeaux), puis demande à chaque chef de foyer : « Ne paie plus l'impôt au roi ». Le trésor (60 pièces au départ) se vide avec la paie des gardes (jour 4) et les dépenses de la cour (jour 5)… ou plus vite si tu le voles (coffre de la grande salle).
+- **À observer** : la collectrice essuie des refus (« Plus un sou pour le roi ! »). Les gardes non payés râlent (« Pas de paie cette semaine ?! ») et en veulent au roi. Quand le trésor est vide et que plus de la moitié des paysans t'aiment : le peuple te couronne.
+
+### 22. La menace de guerre (amplificateur)
+- **Adresse** : http://localhost:5173/?jour=2&heure=6.9&x=50&y=12
+- **À faire** : empêche Colin de partir avec la lettre de paix (tue-le avant qu'il quitte la carte par l'est). Accélère jusqu'au soir.
+- **À observer** : à 20 h, « Un cavalier de l'Est apporte un ultimatum ». La nouvelle se répand, et chaque matin, ceux qui la connaissent aiment un peu moins le roi : ça aide les trois chemins. « Quoi de neuf ? » en parle. La menace retombe si une lettre arrive une semaine suivante.
+
+### 23. Clarté : « Quoi de neuf ? »
+- N'importe quel jour, demande « Quoi de neuf ? » à quelqu'un qui n'a pas de rumeur : il te dit ce qui se passe d'habitude ce jour-là (impôt, messager et lettre de paix, marché, paie des gardes, fête).

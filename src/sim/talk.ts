@@ -50,7 +50,7 @@ export function askRumor(world: World, npc: Character): Reply {
   const p = world.player;
   if (!trusts(world, npc)) return { ok: false, text: 'Je n\'ai rien à te dire.' };
   const facts = factsToTell(world, npc, p);
-  if (facts.length === 0) return { ok: true, text: 'Rien de spécial. Tout est calme.' };
+  if (facts.length === 0) return { ok: true, text: weekHint(world) };
   const e = facts[0];
   p.memory.push({ eventId: e.id, source: 'entendu', from: npc.id });
   return { ok: true, text: describeFact(world, e) };
@@ -250,6 +250,7 @@ export function work(world: World, npc: Character): Reply {
 /** Le joueur collecteur réclame l'impôt à un chef de foyer. */
 export function collectTax(world: World, npc: Character): Reply {
   const p = world.player;
+  if (npc.onStrike) return { ok: false, text: 'Plus un sou pour le roi !' };
   if (npc.gold < TUNING.impot) return { ok: false, text: 'Je n\'ai pas un sou.' };
   if (opinion(npc, p.id) + TUNING.officialBonus < 0) return { ok: false, text: 'Pas pour toi, collecteur.' };
   const k = `impot:${world.clock.day}`;
@@ -274,4 +275,17 @@ export function handTaxToKing(world: World): Reply {
   const king = world.charges.roi ? world.byId(world.charges.roi) : undefined;
   if (king) changeOpinion(king, p.id, 10);
   return { ok: true, text: `${amount} pièces. Bon travail, collecteur.` };
+}
+
+/** Quand il n'y a rien de neuf : ce qui se passe d'habitude ce jour-là (pour que le monde soit lisible). */
+function weekHint(world: World): string {
+  if (world.warThreat) return 'On dit que l\'Est prépare la guerre… Le roi n\'a pas su protéger son messager.';
+  if (world.voteAt !== undefined) return 'Le trône est vide ! Les nobles vont voter pour un nouveau roi.';
+  switch (world.clock.weekday) {
+    case 1: return 'C\'est le jour de l\'impôt : le collecteur fait sa tournée ce matin.';
+    case 2: return 'Le messager part aujourd\'hui porter notre lettre de paix au royaume de l\'Est. Sans elle, ce serait la guerre.';
+    case 3: return 'C\'est jour de marché ! Le marchand de l\'Est est sur la place.';
+    case 4: return 'Ce soir, les gardes se réunissent à la caserne et touchent leur paie.';
+    default: return 'Ce soir, c\'est la fête à la taverne !';
+  }
 }

@@ -16,7 +16,8 @@ describe('demander', () => {
     const e = world.addFact({ actor: 'raoul', verb: 'prend', item: 'or', itemOwner: 'gervais', crime: 'vol', pos: { x: 1, y: 1 } });
     josse.memory.push({ eventId: e.id, source: 'vu' });
     expect(askRumor(world, josse).text).toBe('Raoul a volé de l\'or à Gervais.');
-    expect(askRumor(world, josse).text).toMatch(/Rien de spécial/); // déjà raconté
+    // Déjà raconté : il dit alors ce qui se passe d'habitude ce jour-là.
+    expect(askRumor(world, josse).text).toMatch(/messager part aujourd'hui/);
   });
 
   it('« que penses-tu de… ? »', () => {

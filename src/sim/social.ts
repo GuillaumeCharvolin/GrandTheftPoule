@@ -115,8 +115,9 @@ export function hasAuthority(from: Character, to: Character, charges: Charges): 
  */
 export function answerRequest(
   from: Character, to: Character, what: RequestKind,
-  ctx: { busy: boolean; charges: Charges; canPay?: boolean; official?: boolean },
+  ctx: { busy: boolean; charges: Charges; canPay?: boolean; official?: boolean; strike?: boolean },
 ): Answer {
+  if (what === 'impot' && ctx.strike) return { ok: false, text: 'Plus un sou pour le roi !' };
   if (what === 'impot' && ctx.canPay === false) return { ok: false, text: 'Je n\'ai pas un sou.' };
   // MVP : un PNJ sommé par la garde se rend toujours (le Joker, plus tard, pourra refuser).
   if (what === 'rendre') return { ok: true, text: 'Je me rends…' };

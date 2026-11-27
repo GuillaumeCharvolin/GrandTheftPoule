@@ -104,14 +104,17 @@ Classées de la plus structurante à la moins grave. Pour chacune : le problème
 ### 5.1 Le joueur ne voit pas sa progression vers le trône 🔴
 Tout repose sur des opinions chiffrées et des seuils (40, 60…) que le joueur ne voit pas. Il ne sait pas si les nobles l'estiment plus qu'Isaure, ni combien de gardes il lui manque pour le coup d'État. « Que penses-tu de… ? » donne un palier, mais il faut le demander à chacun, et rien ne dit ce qu'il faudrait atteindre.
 **Piste** : des PNJ qui commentent l'état des choses (« La garde parle de toi avec respect », « Les nobles hésitent encore entre toi et Isaure »), ou une réponse de chaque « juge » de chemin (capitaine, nobles, paysans) qui indique où on en est.
+✅ **Traité** : trois nouvelles questions dans « Demander » — aux nobles « Voterais-tu pour moi ? » (où l'on en est face à Isaure), au capitaine « La garde me suivrait-elle ? » (combien de gardes manquent), aux paysans « Le village me suivrait-il ? » (grève de l'impôt, trésor). « Quel est ton rôle ? » nomme les trois chemins.
 
 ### 5.2 Le meurtre reste le chemin le plus court 🔴
 Le vote ne demande que 2 nobles sur 3 et un roi mort. Le jour de fête, le roi dîne seul : poison, et personne ne voit rien. Sans enquête (choix assumé), une mort sans témoin n'a **aucune** conséquence, à part la tristesse des proches. Les chemins « propres » (coup d'État, peuple) demandent de séduire beaucoup plus de monde, beaucoup plus longtemps.
 **Pistes** : la mort du roi rend les nobles **méfiants envers les étrangers** (le vote demande plus) ; un roi empoisonné rend le vote **plus exigeant** pour quiconque n'est pas de sang royal ; ou rééquilibrer les seuils des chemins propres à la baisse.
+✅ **Traité** : le capitaine veille sur le dîner du roi chaque soir (18 h–20 h, fête comprise) ; si le roi meurt de façon suspecte (meurtre, poison), le vote est plus exigeant : le sang royal compte double et les nobles se méfient d'un étranger sans métier (`bonusSangRoyal`, `mefianceEtranger` dans `tuning.ts`).
 
 ### 5.3 L'économie : l'or vient presque uniquement du vol 🟠
 Le seul revenu honnête est le travail (1 pièce par heure). Or l'or est le levier principal pour se faire aimer. Résultat : le crime finance la générosité.
 **Pistes** : un vrai revenu honnête (vendre son travail au marché, une récompense pour un service rendu au roi) ; des cadeaux qui comptent moins en or qu'en temps (le travail ou l'aide valent plus que l'or).
+🟡 **En partie** : le travail paie 2 pièces de l'heure (3 h par jour), et c'est le travail qui fait le plus monter l'opinion. Un vrai revenu (vendre au marché) reste à faire.
 
 ### 5.4 Le monde réagit, mais n'agit pas 🟠
 Les PNJ ne commettent jamais de crimes, ne complotent pas, ne s'enrichissent pas, ne cherchent pas le trône (sauf au moment du vote). Le monde attend le joueur. Il n'y a ni menace ni rival, donc pas de gameplay « bien » (protéger, défendre, réparer) au-delà du travail et des cadeaux.
@@ -124,6 +127,7 @@ Beaucoup d'actions demandent d'attendre (entrer dans une maison, attendre que l'
 ### 5.6 La justice est juste, mais opaque 🟡
 Le procès pèse des choses invisibles (combien de gens ont entendu la rumeur, qui sont les proches de l'accusé). « Quel est ton rôle ? » l'explique en partie, mais le joueur ne sait pas ce qui va se passer pour un accusé précis.
 **Piste** : pouvoir demander au juge « Que va-t-il arriver à X ? » ; un procès public où l'on voit les témoins défiler.
+✅ **Traité** : « Que va-t-il arriver à… ? » (gardes, roi) prédit le procès (juge, témoins en sa faveur, verdict probable) ou dit si la garde recherche la personne ; les verdicts des procès sont annoncés à tout le village dans un bandeau.
 
 ### 5.7 La nuit est vide 🟡
 Avec les portes fermées la nuit, il n'y a plus grand-chose à faire : dormir ou se promener. (Les vols de nuit sont désormais à peu près impossibles.)
@@ -132,6 +136,7 @@ Avec les portes fermées la nuit, il n'y a plus grand-chose à faire : dormir ou
 ### 5.8 Les règles fixes créent des failles qu'on apprend par cœur 🟡
 Le roi dîne seul le jour 5, Roland dort l'après-midi, la porte d'une maison est ouverte tant que l'habitant est éveillé… C'est voulu (on apprend le monde comme dans Hitman), mais une fois connue, une faille marche à chaque fois.
 **Piste** : la redondance des rôles (quelqu'un remarque le roi seul et reste avec lui), et le Joker qui exploite les mêmes failles que toi.
+🟡 **En partie** : le roi ne dîne plus jamais sans garde. Le reste est le terrain du Joker.
 
 ### 5.9 Le joueur n'a pas de place dans le monde 🟡
 Pas de maison, pas de métier, pas de charge vraiment jouable (sauf collecteur). Une fois roi, rien ne change vraiment.
@@ -140,15 +145,17 @@ Pas de maison, pas de métier, pas de charge vraiment jouable (sauf collecteur).
 ### 5.10 La complexité produit des bugs émergents 🟡
 Chaque nouveau système croise les autres (justice × preuves × rumeurs). Les tests automatiques couvrent beaucoup, mais les dernières sessions de jeu ont trouvé de vrais bugs (arrestations répétées, cible-témoin).
 **Piste** : un **testeur automatique** qui joue des parties entières en simulation accélérée (par exemple 30 parties de 15 jours avec des actions au hasard) et signale les situations anormales.
+✅ **Traité** : `tests/fuzz.test.ts` joue 6 parties de 6 jours avec des actions au hasard (vol, coups, meurtre, glisser, mentir, offrir, dénoncer, coup d'État, grève…) et vérifie à chaque heure : pas d'erreur, personne dans un mur, opinions dans [−100, 100], mémoire bornée, recherchés/procès/charges valides, trésor positif.
 
 ---
 
 ## 6. Ce qu'il reste avant le Joker (proposition)
 
-1. Rendre la **progression vers le trône lisible** (5.1).
-2. **Rééquilibrer les chemins** : rendre le meurtre plus coûteux pour le vote, ou les chemins propres plus accessibles (5.2).
-3. Un **revenu honnête** digne de ce nom (5.3).
-4. Trancher sur la **sauvegarde du matin** (5.5).
+1. ~~Rendre la progression vers le trône lisible (5.1).~~ Fait.
+2. ~~Rééquilibrer les chemins (5.2).~~ Fait (à vérifier en jeu).
+3. Un **revenu honnête** digne de ce nom (5.3) : en partie.
+4. Trancher sur la **sauvegarde du matin** (5.5) : **décision de l'utilisateur**.
+4 bis. Du contenu pour **la nuit** (5.7) : **décision de l'utilisateur**.
 5. Une **session de test complète** par chemin, puis ajuster `src/data/tuning.ts`.
 
 Les points 5.4 (monde passif) et 5.8 (failles fixes) sont en grande partie la raison d'être du Joker.
@@ -157,7 +164,7 @@ Les points 5.4 (monde passif) et 5.8 (failles fixes) sont en grande partie la ra
 
 ## 7. Le design interne (le code)
 
-Mesures : 4 300 lignes de simulation ; 15 jours simulés en ~1,7 s ; aucun hasard non reproductible (`Math.random` absent de la simulation) ; 106 tests.
+Mesures : 4 300 lignes de simulation ; 15 jours simulés en ~1,7 s ; aucun hasard non reproductible (`Math.random` absent de la simulation) ; 121 tests, dont le testeur automatique.
 
 | # | Risque | Gravité | Pourquoi | Piste |
 |---|---|---|---|---|
@@ -172,4 +179,6 @@ Mesures : 4 300 lignes de simulation ; 15 jours simulés en ~1,7 s ; aucun hasar
 
 **Ce qui est sain** : la séparation simulation / affichage, la simulation déterministe et testable en accéléré, les réglages centralisés (`tuning.ts`), les données séparées du code (carte, habitants, lieux), les rôles qui ne citent que des attributs.
 
-**Recommandation** : avant le Joker, traiter **1 (registre des faits)** et **3 (pile d'intentions)**. Le Joker devra raisonner sur les faits (qui sait quoi) et enchaîner des actions avec les mêmes briques que les PNJ et le joueur : ce sont précisément les deux endroits qui ne tiendraient pas la charge en l'état. 2, 4 et 5 peuvent se faire dans la foulée, à petit coût.
+**État** : 1 ✅ (`src/sim/facts.ts` : une fiche par type de fait), 2 ✅ (`describe()` raconte un fait selon qui parle et à qui : « j'ai volé », « tu as volé »), 3 ✅ (`src/sim/intentions.ts` : priorités routine < arrestation < fuite/combat, entrée et sortie uniques), 4 ✅ (sauvegarde générique de tout l'état, sauf une liste explicite de champs transitoires), 5 ✅ (`src/data/calendar.ts`). Restent 6, 7 et 8 : sans effet sur le MVP, à reprendre pour l'île entière.
+
+**Recommandation (d'origine)** : avant le Joker, traiter **1 (registre des faits)** et **3 (pile d'intentions)**. Le Joker devra raisonner sur les faits (qui sait quoi) et enchaîner des actions avec les mêmes briques que les PNJ et le joueur : ce sont précisément les deux endroits qui ne tiendraient pas la charge en l'état. 2, 4 et 5 peuvent se faire dans la foulée, à petit coût.

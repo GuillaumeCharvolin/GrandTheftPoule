@@ -106,6 +106,8 @@ _Brouillon, à valider :_
 - **Procès** : un crime grave connu seulement par des rumeurs (aucun garde ne l'a vu) mène à l'arrestation, au cachot, puis à un **procès le lendemain matin**. Le juge (le roi pour un crime puni de mort, sinon le capitaine) pèse l'**accusation** (témoins oculaires, nombre de gens qui l'ont entendu dire) contre la **défense** (ce que le juge pensait de l'accusé, plus ses proches qui témoignent pour lui). Il faut deux fois plus de certitude pour condamner à mort.
 - On ne croit pas du mal de ses proches : une accusation contre quelqu'un qu'on aime est rejetée.
 - **Mensonges démasqués** : un innocent acquitté → ceux qui tenaient la rumeur du joueur perdent confiance en lui ; si le juge remonte la chaîne jusqu'à lui, c'est un **faux témoignage** (cachot).
+- **Portes** : on n'entre dans un bâtiment que si quelqu'un d'éveillé y est ; la nuit, tout est fermé ; on peut toujours sortir. **Voler à côté d'un dormeur le réveille** (règle fixe, pas de hasard).
+- **Preuves** : chaque crime a une signature (arme, objet volé) ; les propriétaires remarquent ce qui leur manque ; on peut glisser un objet dans la poche de quelqu'un par derrière ; chacun vide ses poches à 22 h ; voir quelqu'un avec l'objet d'un crime non résolu crée un **indice** contre lui (procès) ; on peut **dénoncer** quelqu'un à la garde, qui va le fouiller.
 - Une exécution est **publique** ; les morts connus sont **enterrés** à l'aube.
 - Les décisions du roi et du capitaine sont des ordres transmis à tous les gardes ; « la garde recherche X » circule aussi comme rumeur.
 - Même système de justice dans les 3 royaumes (pour l'instant).

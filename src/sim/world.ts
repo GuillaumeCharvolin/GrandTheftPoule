@@ -11,6 +11,8 @@ import { decayOpinions, initOpinions } from './social';
 import { onHour } from './missions';
 import { buryTheDead, checkExpectations, discoveryTick, learn, rumorTick } from './memory';
 import { judge, releasePrisoners, type Wanted } from './justice';
+import { doorOpen, findBuildings, inBuilding, tileKey, type Building } from './buildings';
+import { emptyPockets, evidenceTick, noticeThefts, type Belonging } from './evidence';
 import { checkPeace, checkPeopleRevolt, courtExpenses, onKingDeath, payGuards, runVote, warThreatTick } from './throne';
 import { TUNING } from '../data/tuning';
 import { CHARGE_LABEL, chargesOf, type ChargeId, type Charges } from './charges';
@@ -42,6 +44,8 @@ interface WorldState {
   judged: number[];
   voteAt?: number;
   trials: Record<string, Wanted & { at: number }>;
+  belongings: Belonging[];
+  evidence: Record<string, number>;
   victory?: { how: string; day: number; t: number };
   warThreat: boolean;
   royalBlood: string[];
@@ -96,6 +100,10 @@ export class World {
   playerLies = 0;
   /** Impôt collecté par le joueur s'il est collecteur, pas encore remis au roi. */
   taxCollectedByPlayer = 0;
+  /** Les biens posés quelque part, que leurs propriétaires s'attendent à retrouver. */
+  belongings: Belonging[] = [];
+  /** Indices déjà établis : « personne:crime » → identifiant de l'indice. */
+  evidence: Record<string, number> = {};
   /** Accusés qui attendent leur procès au cachot : la décision et l'heure du jugement. */
   trials: Record<string, Wanted & { at: number }> = {};
   /** Ceux qui viennent de refuser de se rendre : les gardes ne les somment plus, ils frappent. */
@@ -108,6 +116,7 @@ export class World {
   private decayTimer = 0;
 
   private nextId = 1;
+  readonly buildings: ReturnType<typeof findBuildings>;
   private playerCount = 1;
   /** Réservation des emplacements : lieu → (index du spot → id du personnage). */
   private spotOwners = new Map<string, Map<number, string>>();
@@ -117,6 +126,7 @@ export class World {
     this.clock = new Clock(opts.startDay ?? 1, opts.startHour ?? 6);
     this.startT = this.clock.t;
     this.map = new GridMap(VILLAGE_MAP);
+    this.buildings = findBuildings(this.map);
 
     for (const v of VILLAGERS) {
       const home = PLACES[v.attrs.maison];
@@ -133,6 +143,10 @@ export class World {
         this.giveItem(c, item);
       } else if (def.at) {
         item.pos = { x: def.at.x + 0.5, y: def.at.y + 0.5 };
+        if (item.kind === 'coffre') item.knownGold = item.gold;
+        else if (def.owner && def.owner !== COURONNE) {
+          this.belongings.push({ itemId: item.id, owner: def.owner, kind: item.kind, home: { ...item.pos }, noticed: false });
+        }
       }
     }
     if (this.clock.hour >= 18) this.serveDinner();
@@ -175,6 +189,7 @@ export class World {
       const h = Math.floor(hour), wd = this.clock.weekday;
       if (wd === 4 && h === 19) this.guardsMeeting();
       if (wd === 5 && h === 18) courtExpenses(this);
+      if (h === 22) emptyPockets(this);
       if (wd === 2 && h === 20) checkPeace(this);
       if (h === 6) {
         warThreatTick(this);
@@ -191,6 +206,8 @@ export class World {
       this.secondTimer = 0;
       rumorTick(this);
       discoveryTick(this);
+      noticeThefts(this);
+      evidenceTick(this);
       releasePrisoners(this);
     }
 
@@ -300,7 +317,8 @@ export class World {
     if (!victim.isPlayer) onAttacked(this, victim, attacker);
   }
 
-  kill(victim: Character, killer: Character | undefined, how: string, legit = false): void {
+  /** `weapon` : la signature du crime (l'arme, ou le poison). */
+  kill(victim: Character, killer: Character | undefined, how: string, legit = false, weapon?: ItemKind): void {
     if (!victim.alive) return;
     victim.alive = false;
     victim.hp = 0;
@@ -314,7 +332,7 @@ export class World {
     }
     victim.brain.mission = undefined;
     victim.brain.request = undefined;
-    this.emit({ actor: victim.id, verb: 'meurt', target: killer?.id, crime: 'mort', pos: victim.pos, detail: how, legit });
+    this.emit({ actor: victim.id, verb: 'meurt', target: killer?.id, crime: 'mort', pos: victim.pos, detail: how, legit, item: weapon });
     // Ceux qui le combattaient ou le fuyaient retournent à leurs occupations.
     for (const c of this.npcs) if (c.brain.targetId === victim.id) c.brain.modeUntil = 0;
     if (this.charges.roi === victim.id) onKingDeath(this, victim);
@@ -367,7 +385,7 @@ export class World {
     const plat = [...this.items.values()].find((i) => i.kind === 'plat' && i.pos);
     if (!king || !king.alive || !plat || king.offmap || distance(king.pos, plat.pos!) > 6) return;
     this.removeItem(plat.id);
-    if (plat.poisoned) this.kill(king, undefined, 'meurt empoisonné pendant le dîner');
+    if (plat.poisoned) this.kill(king, undefined, 'meurt empoisonné pendant le dîner', false, 'poison');
   }
 
   // ─── Objets ────────────────────────────────────────────────────────────────
@@ -472,6 +490,8 @@ export class World {
       judged: this.judged,
       voteAt: this.voteAt,
       trials: this.trials,
+      belongings: this.belongings,
+      evidence: this.evidence,
       victory: this.victory,
       warThreat: this.warThreat,
       royalBlood: this.royalBlood,
@@ -496,6 +516,8 @@ export class World {
     this.judged = s.judged ?? [];
     this.voteAt = s.voteAt;
     this.trials = s.trials ?? {};
+    this.belongings = s.belongings ?? [];
+    this.evidence = s.evidence ?? {};
     this.victory = s.victory;
     this.warThreat = s.warThreat ?? false;
     this.royalBlood = s.royalBlood ?? [];
@@ -558,18 +580,45 @@ export class World {
     const step = c.speed * dt;
     const r = 0.3;
     const nx = c.pos.x + dx * step;
-    if (this.free(nx, c.pos.y, r)) c.pos.x = nx;
+    if (this.free(nx, c.pos.y, r, c)) c.pos.x = nx;
     const ny = c.pos.y + dy * step;
-    if (this.free(c.pos.x, ny, r)) c.pos.y = ny;
+    if (this.free(c.pos.x, ny, r, c)) c.pos.y = ny;
   }
 
   /** Un cercle de rayon r centré en (x, y) tient-il sans toucher d'obstacle ? */
-  free(x: number, y: number, r: number): boolean {
-    return (
-      this.map.walkable(Math.floor(x - r), Math.floor(y - r)) &&
-      this.map.walkable(Math.floor(x + r), Math.floor(y - r)) &&
-      this.map.walkable(Math.floor(x - r), Math.floor(y + r)) &&
-      this.map.walkable(Math.floor(x + r), Math.floor(y + r))
-    );
+  free(x: number, y: number, r: number, who?: Character): boolean {
+    const corners = [[x - r, y - r], [x + r, y - r], [x - r, y + r], [x + r, y + r]];
+    for (const [cx, cy] of corners) {
+      const tx = Math.floor(cx), ty = Math.floor(cy);
+      if (!this.map.walkable(tx, ty)) return false;
+      // Le joueur ne franchit une porte fermée que pour sortir.
+      if (who?.isPlayer && this.map.tile(tx, ty) === 'porte') {
+        const b = this.buildings.byDoor.get(tileKey(tx, ty));
+        const onDoor = b?.doors.some((d) => d.x === Math.floor(who.pos.x) && d.y === Math.floor(who.pos.y));
+        if (b && !onDoor && !inBuilding(b, who.pos) && !doorOpen(b, this.characters, this.clock.hour, this.clock.t)) return false;
+      }
+    }
+    return true;
+  }
+
+  /** Le bâtiment où se trouve ce point (s'il est à l'intérieur). */
+  buildingAt(p: Vec): Building | undefined {
+    return this.buildings.byTile.get(tileKey(Math.floor(p.x), Math.floor(p.y)));
+  }
+
+  /**
+   * Un vol réveille ceux qui dorment à côté (même pièce, à quelques pas) : règle fixe, sans hasard.
+   * Ils se tournent vers le bruit… et voient le voleur.
+   */
+  wakeSleepersNear(p: Vec): void {
+    const b = this.buildingAt(p);
+    for (const c of this.npcs) {
+      if (!c.alive || c.brain.awake || !c.brain.activityLabel.startsWith('dort')) continue;
+      if (distance(c.pos, p) > TUNING.reveilVol) continue;
+      if (b && !inBuilding(b, c.pos)) continue;
+      c.brain.awake = true;
+      const dx = p.x - c.pos.x, dy = p.y - c.pos.y;
+      c.facing = Math.abs(dx) > Math.abs(dy) ? { x: Math.sign(dx) || 1, y: 0 } : { x: 0, y: Math.sign(dy) || 1 };
+    }
   }
 }

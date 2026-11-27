@@ -9,7 +9,8 @@ export const VISION_NIGHT = 3.5;
 const NOTICE_RADIUS = 1.4;
 
 export function isAsleep(c: Character): boolean {
-  return !c.isPlayer && c.brain.mode === 'routine' && c.brain.activityLabel.startsWith('dort') && c.brain.path.length === 0;
+  return !c.isPlayer && c.brain.mode === 'routine' && c.brain.activityLabel.startsWith('dort') && c.brain.path.length === 0 &&
+    !c.brain.awake;
 }
 
 export function visionRadius(hour: number): number {

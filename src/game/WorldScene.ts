@@ -3,12 +3,13 @@
 import Phaser from 'phaser';
 import { World } from '../sim/world';
 import { CLASS_LABEL, isKO, type Character } from '../sim/character';
+import { isBehind } from '../sim/perception';
 import { attack, buy, BUYERS, characterInFront, itemInReach, isWorking, put, sell, SHOPS, take, TALK_REACH, type ActionResult } from '../sim/actions';
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
 import { askJustice, askRelations, explainRole, hoursLeft, askOpinion, askRumor, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
-import { taxpayers } from '../sim/missions';
+import { denounce, taxpayers } from '../sim/missions';
 import { askCoup, askTaxStrike } from '../sim/throne';
 import { SENTENCE_LABEL } from '../sim/justice';
 import { characterTexture, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeItemTextures, TILE } from './textures';
@@ -175,6 +176,7 @@ export class WorldScene extends Phaser.Scene {
       if (who.alive && !isKO(who, w.clock.t)) keys.push('F parler');
       if (close) keys.push(who.alive ? 'E voler sa bourse' : 'E fouiller');
       if (close && who.alive) keys.push(isKO(who, w.clock.t) ? 'Espace achever' : 'Espace frapper');
+      if (close && who.alive && p.held >= 0 && isBehind(who, p)) keys.push('R glisser dans sa poche');
     }
     const night = w.clock.hour >= 20 || w.clock.hour < 5;
     if (canAct && night && !target) keys.push('N dormir jusqu\'au matin');
@@ -388,6 +390,9 @@ export class WorldScene extends Phaser.Scene {
         { label: 'Du bien de…', action: () => this.choosePerson('Dire du bien de…', npc, (id) => this.answer(npc, speakOf(w, npc, id, true))) },
         { label: 'Du mal de…', action: () => this.choosePerson('Dire du mal de…', npc, (id) => this.answer(npc, speakOf(w, npc, id, false))) },
         { label: 'Un fait… (vrai ou faux)', action: () => this.composeFact(npc) },
+        ...(npc.cls === 'garde' || w.charges.roi === npc.id
+          ? [{ label: 'Dénoncer quelqu\'un (« Fouillez-le ! »)…', action: () => this.choosePerson('Qui faut-il fouiller ?', npc, (id) => this.answer(npc, denounce(w, npc, w.byId(id)!, w.player))) }]
+          : []),
         { label: '← Retour', action: () => this.talkRoot(npc) },
       ],
     });

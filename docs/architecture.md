@@ -29,6 +29,8 @@
 | `justice.ts` | Statut légal (recherché, sanction), jugement (garde témoin, capitaine, réunion du jour 4), sommation, amende, cachot, exécution. |
 | `talk.ts` | Parler : demander (rumeur, avis), dire (vanter, médire, un fait vrai ou faux), proposer (or, objet, aide, achat), actions dédiées aux charges du joueur. |
 | `throne.ts` | Le trône : trésor (paie des gardes, dépenses), lettres de paix et menace de guerre, vote des nobles, coup d'État, grève de l'impôt et révolte du peuple, couronnement. |
+| `buildings.ts` | Les bâtiments et leurs portes (fermées si personne d'éveillé à l'intérieur, et la nuit). |
+| `evidence.ts` | Les preuves : signatures des crimes, vols remarqués, objets glissés, poches vidées, indices, dénonciation et fouille. |
 | `charges.ts` | Les charges (roi, capitaine, collecteur, messager), leurs insignes, et le calcul du rang (réel et perçu). |
 | `social.ts` | Opinions (point de départ, saturation, oubli) et réponse aux demandes. |
 | `npc.ts` | Le « cerveau » des PNJ : priorités (fuite/combat > demande > mission > schedule), aller voir et interpeller quelqu'un, réactions à ce qu'ils voient. |

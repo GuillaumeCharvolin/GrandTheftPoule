@@ -7,6 +7,7 @@ import { opinion } from './social';
 import { CHARGE_LABEL, HEREDITARY, RANK_SCORE, realRank, type ChargeId } from './charges';
 import type { Activity } from './roles';
 import { describeFact, factsToReport, knowsDeath, knowsMissing, learn } from './memory';
+import { search } from './evidence';
 import { PLACES } from '../data/places';
 import { TUNING } from '../data/tuning';
 import type { World } from './world';
@@ -141,6 +142,7 @@ export function missionActivity(world: World, c: Character): Activity | undefine
     case 'pourvoir-poste': return pourvoirPoste(world, c, m);
     case 'nomination': return nomination(world, c, m);
     case 'rapport': return rapport(world, c, m);
+    case 'fouille': return fouille(world, c, m);
   }
 }
 
@@ -325,4 +327,33 @@ function rapport(world: World, c: Character, m: Mission): Activity | undefined {
   // S'il vient d'essuyer un refus (le roi dormait…), il réessaiera plus tard : en attendant, il vaque.
   if (!ask(world, c, boss.id, 'signaler')) return undefined;
   return { kind: 'goto-char', targetId: boss.id, label: `va prévenir ${boss.name}` };
+}
+
+/** Un garde va fouiller quelqu'un qu'on lui a dénoncé. */
+function fouille(world: World, c: Character, m: Mission): Activity | undefined {
+  const x = m.targetId ? world.byId(m.targetId) : undefined;
+  if (!x || !x.alive || x.offmap || world.clock.t > m.deadline) return endMission(c);
+  if (distance(c.pos, x.pos) <= 1.8) {
+    const denouncer = m.detail ? world.byId(m.detail) : undefined;
+    const r = search(world, c, x, denouncer);
+    c.brain.say = { text: r.found ? r.text : `Rien de suspect sur ${x.isPlayer ? 'l\'étranger' : x.name}.`, icon: r.found ? 'alerte' : 'non', from: world.clock.t, until: world.clock.t + 5 };
+    if (denouncer?.isPlayer) world.say(r.text, c.pos);
+    return endMission(c);
+  }
+  return { kind: 'goto-char', targetId: x.id, label: `va fouiller ${x.name}` };
+}
+
+/** Dénoncer `x` à `npc` (garde, capitaine ou roi) : un garde ira le fouiller. */
+export function denounce(world: World, npc: Character, x: Character, denouncer: Character): { ok: boolean; text: string } {
+  if (x === npc) return { ok: false, text: 'Me fouiller, moi ? Tu as du culot.' };
+  if (opinion(npc, denouncer.id) < TUNING.trustThreshold) return { ok: false, text: 'Je ne t\'écoute pas.' };
+  // Le roi envoie le capitaine ; un garde ou le capitaine y va lui-même.
+  let guard: Character | undefined = npc;
+  if (npc.cls !== 'garde') {
+    const cap = world.charges.capitaine ? world.byId(world.charges.capitaine) : undefined;
+    guard = cap && cap.alive ? cap : world.npcs.find((g) => g.alive && g.cls === 'garde' && !g.brain.mission);
+  }
+  if (!guard) return { ok: false, text: 'Il n\'y a plus personne pour s\'en charger.' };
+  guard.brain.mission = newMission('fouille', 'aller', { targetId: x.id, detail: denouncer.id, deadline: world.clock.t + 120 });
+  return { ok: true, text: guard === npc ? `Je vais fouiller ${x.isPlayer ? 'l\'étranger' : x.name}.` : `J'envoie ${guard.name} fouiller ${x.name}.` };
 }

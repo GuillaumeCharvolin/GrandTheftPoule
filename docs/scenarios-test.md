@@ -188,3 +188,28 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 - **Adresse** : http://localhost:5173/?jour=2&heure=18.2&x=50&y=6&objet=poison
 - **À faire** : verse le poison dans le plat du roi alors que les nobles dînent autour.
 - **À observer** : « Ne touchez pas à ce plat : il est empoisonné ! » : le plat est jeté, le roi survit, et tu deviens suspect. **Variante** : le jour 5 (fête), les nobles sont à la taverne et le roi dîne seul… (http://localhost:5173/?jour=5&heure=18.2&x=50&y=6&objet=poison)
+
+## Portes fermées et preuves
+
+### 36. Les portes
+- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=16&y=20
+- **À faire** : essaie d'entrer dans la ferme de Raoul (porte juste au nord) pendant qu'il est aux champs. Puis reviens le soir quand il dîne chez lui, entre, et attends qu'il parte (ou repars la nuit : la porte est fermée).
+- **À observer** : impossible d'entrer dans une maison vide ou la nuit ; on entre quand quelqu'un d'éveillé y est ; on peut toujours sortir.
+
+### 37. Le dormeur
+- **Adresse** : http://localhost:5173/?jour=2&heure=23.5&x=16&y=17 (tu démarres dans la ferme de Raoul, la nuit)
+- **À faire** : fouille son coffre (E) à côté de lui.
+- **À observer** : il se réveille et te voit, à coup sûr.
+
+### 38. Le vol remarqué
+- **À faire** : vide un coffre sans témoin, puis observe le propriétaire quand il rentre.
+- **À observer** : « On m'a volé mon or ! » ; le fait circule (« Quoi de neuf ? »), sans coupable.
+
+### 39. Faire accuser quelqu'un d'un vol
+- **Adresse** : http://localhost:5173/?jour=2&heure=9&x=15&y=23
+- **À faire** : vole une poule de Josse sans être vu (E), attends que Josse remarque qu'elle manque (« On m'a volé ma poule ! »). Puis approche Raoul **par derrière** et glisse-lui la poule (R : « R glisser dans sa poche » s'affiche). Fais en sorte que Josse (ou quelqu'un qui connaît le vol) voie Raoul avec la poule avant 22 h. Ou va dire à un garde : Dire → Dénoncer → Raoul.
+- **À observer** : « Raoul a une poule… comme celle volée à Josse ! » ; la garde le recherche ; si tu dénonces, un garde va le fouiller. Si Raoul a vidé ses poches (22 h) avant la fouille : « Rien de suspect », et le garde te fait moins confiance.
+
+### 40. Faire accuser quelqu'un d'un meurtre
+- **À faire** : tue quelqu'un à la dague sans témoin, laisse le corps être découvert (« poignardé »), puis glisse la dague dans la poche d'un rival, et fais en sorte qu'un garde le voie.
+- **À observer** : un indice contre lui → arrestation → procès le lendemain à 8 h (où ses proches peuvent encore le sauver). L'épée rend beaucoup moins suspect, et jamais un garde.

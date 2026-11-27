@@ -69,7 +69,7 @@ export type RequestKind =
 
 /** Une mission en cours, liée à une charge. */
 export interface Mission {
-  kind: 'collecte' | 'escorte' | 'message' | 'nomination' | 'pourvoir-poste' | 'rapport';
+  kind: 'collecte' | 'escorte' | 'message' | 'nomination' | 'pourvoir-poste' | 'rapport' | 'fouille';
   step: string;
   /** Personne visée (escorte : la personne escortée ; nomination : le candidat en cours). */
   targetId?: string;
@@ -148,6 +148,8 @@ export interface Character {
     request?: PendingRequest;
     /** Délai avant de reposer la même demande à la même personne : « id:type » → horloge. */
     cooldowns: Record<string, number>;
+    /** Réveillé en pleine nuit (par un voleur) : il ne se rendort qu'à la prochaine activité. */
+    awake?: boolean;
     /** Quelqu'un l'a interpellé : il s'arrête pour écouter jusqu'à ce moment (horloge). */
     heldUntil?: number;
     heldBy?: string;

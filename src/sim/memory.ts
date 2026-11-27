@@ -26,6 +26,7 @@ export function interest(e: WorldEvent): number {
   if (e.verb === 'donne' || e.verb === 'aide') return 25;
   if (e.verb === 'couronne') return 90;
   if (e.verb === 'acquitte') return 70;
+  if (e.verb === 'constate') return 45;
   // Moins intéressant que le crime lui-même : on raconte d'abord ce qu'il a fait.
   if (e.verb === 'recherche') return 30;
   if (e.verb === 'sanction' && e.detail === 'execution') return 80;
@@ -101,6 +102,11 @@ export function describeFact(world: World, e: WorldEvent): string {
     case 'aide': return `${cap(a)} a aidé ${t} au travail.`;
     case 'couronne': return `${cap(a)} est notre nouveau roi !`;
     case 'acquitte': return `${cap(a)} a été jugé innocent !`;
+    case 'constate': return `On a volé ${e.item === 'or' ? 'de l\'or' : `une ${ITEM_INFO[e.item!].label}`} à ${a} !`;
+    case 'glisse': return `${cap(a)} a glissé ${e.item ? `une ${ITEM_INFO[e.item].label}` : 'quelque chose'} dans la poche de ${t} !`;
+    case 'preuve': return e.crime === 'meurtre'
+      ? `${cap(a)} avait une ${ITEM_INFO[e.item!].label} sur lui… comme l'assassin de ${t} !`
+      : `${cap(a)} avait sur lui ${e.item === 'or' ? 'de l\'or' : `une ${ITEM_INFO[e.item!].label}`}… comme celle volée à ${t} !`;
     case 'recherche': return `La garde recherche ${a} !`;
     case 'ment': return `${cap(a)} a menti pour accuser ${t} !`;
     case 'sanction': return e.detail === 'execution' ? `${cap(a)} a été exécuté par la garde.` : `${cap(a)} a été puni par la garde.`;
@@ -298,7 +304,9 @@ export function discoveryTick(world: World): void {
         if (ex) learn(world, n, ex, 'vu');
         continue;
       }
-      const e = world.emit({ actor: n.id, verb: 'decouvre', target: body.id, crime: null, pos: body.pos });
+      // La signature du crime (l'arme) se voit sur le corps.
+      const death = [...world.events].reverse().find((x) => x.verb === 'meurt' && x.actor === body.id);
+      const e = world.emit({ actor: n.id, verb: 'decouvre', target: body.id, crime: null, pos: body.pos, item: death?.item });
       learn(world, n, e, 'vu');
       n.brain.say = { text: `Au secours ! ${who(world, body.id)} est mort !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 4 };
     }

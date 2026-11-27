@@ -45,6 +45,8 @@ export interface Item {
   gold?: number;
   /** Le plat ou la boisson a été empoisonné. */
   poisoned?: boolean;
+  /** Coffre : l'or que son propriétaire croit y avoir (pour remarquer un vol). */
+  knownGold?: number;
 }
 
 export function itemLabel(item: Item): string {

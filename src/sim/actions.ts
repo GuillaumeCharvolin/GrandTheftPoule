@@ -16,7 +16,8 @@ export interface WorldEvent {
   t: number;
   actor: string;
   verb: 'prend' | 'pose' | 'attaque' | 'achete' | 'vend' | 'meurt' | 'disparait' | 'decouvre'
-    | 'recherche' | 'sanction' | 'donne' | 'aide' | 'couronne' | 'menace' | 'paix' | 'acquitte' | 'ment';
+    | 'recherche' | 'sanction' | 'donne' | 'aide' | 'couronne' | 'menace' | 'paix' | 'acquitte' | 'ment'
+    | 'constate' | 'glisse' | 'preuve';
   target?: string;
   item?: ItemKind;
   /** À qui appartenait l'objet. */
@@ -31,6 +32,10 @@ export interface WorldEvent {
   lie?: boolean;
   /** L'objet concerné (ex. le plat empoisonné). */
   objectId?: string;
+  /** Pour un indice : le crime qu'il désigne (identifiant d'événement). */
+  crimeId?: number;
+  /** Pour un indice : son poids, comparé à un témoin oculaire (1 = un vrai témoin). */
+  weight?: number;
 }
 
 export interface ActionResult {
@@ -84,6 +89,8 @@ function theft(actor: Character, owner: string | null): boolean {
 // ─── PRENDRE ────────────────────────────────────────────────────────────────
 
 export function take(world: World, actor: Character): ActionResult {
+  // Fouiller ou voler à côté de quelqu'un qui dort le réveille (avant qu'on ne regarde qui a vu).
+  if (actor.isPlayer) world.wakeSleepersNear(actor.pos);
   // 1. Un objet par terre ou un coffre.
   const item = itemInReach(world, actor);
   if (item) {
@@ -140,6 +147,15 @@ export function put(world: World, actor: Character): ActionResult {
     }
   }
 
+  // Glisser l'objet dans la poche de quelqu'un : seulement par derrière, sinon il te verrait faire.
+  const someone = characterInFront(world, actor);
+  if (someone && someone.alive && !someone.isPlayer && item.kind !== 'coffre') {
+    if (!isBehind(someone, actor)) return fail(`${someone.name} te verrait faire. Passe derrière lui.`);
+    world.giveItem(someone, item);
+    world.emit({ actor: actor.id, verb: 'glisse', target: someone.id, item: item.kind, crime: 'faux-temoignage', pos: someone.pos });
+    return { ok: true, message: `Tu glisses : ${itemLabel(item)} dans la poche de ${someone.name}. Ce soir, il videra ses poches.` };
+  }
+
   const front = frontPoint(actor);
   const tx = Math.floor(front.x), ty = Math.floor(front.y);
   const spot = world.map.walkable(tx, ty) ? { x: tx + 0.5, y: ty + 0.5 } : { x: actor.pos.x, y: actor.pos.y };
@@ -168,7 +184,7 @@ export function attack(world: World, actor: Character, aimed?: Character): Actio
   // Frapper quelqu'un d'assommé : le coup de grâce.
   if (isKO(target, world.clock.t)) {
     world.emit({ actor: actor.id, verb: 'attaque', target: target.id, item: weaponItem?.kind, crime: legit ? null : 'meurtre', pos: target.pos, detail: 'achevé à terre' });
-    world.kill(target, actor, 'est achevé à terre', legit);
+    world.kill(target, actor, 'est achevé à terre', legit, weaponItem?.kind);
     return { ok: true, message: `Tu achèves ${target.name}.` };
   }
 
@@ -191,7 +207,7 @@ export function attack(world: World, actor: Character, aimed?: Character): Actio
   const unaware = !(target.brain.mode === 'combat' && target.brain.targetId === actor.id);
   if (weapon.backstab && isBehind(target, actor) && unaware) {
     world.emit({ actor: actor.id, verb: 'attaque', target: target.id, item: weaponItem!.kind, crime: 'meurtre', pos: target.pos, detail: 'dans le dos' });
-    world.kill(target, actor, 'est poignardé dans le dos');
+    world.kill(target, actor, 'est poignardé dans le dos', false, weaponItem!.kind);
     return { ok: true, message: `Tu poignardes ${target.name} dans le dos.` };
   }
 

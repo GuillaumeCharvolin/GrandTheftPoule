@@ -43,6 +43,8 @@ export interface Wanted {
 
 /** Un garde (ou le juge) a-t-il vu ce crime de ses yeux ? Sinon, on ne le connaît que par des rumeurs. */
 export function flagrant(world: World, e: WorldEvent, judgeC?: Character): boolean {
+  // Un indice n'est pas un flagrant délit : il mène toujours à un procès.
+  if (e.verb === 'preuve') return false;
   if (judgeC && judgeC.memory.some((m) => m.eventId === e.id && m.source === 'vu')) return true;
   return world.characters.some((g) => g.cls === 'garde' && g.memory.some((m) => m.eventId === e.id && m.source === 'vu'));
 }
@@ -257,7 +259,7 @@ export function weighTrial(world: World, accused: Character, crimes: number[], j
       if (!c.alive || c === accused) continue;
       const m = c.memory.find((x) => x.eventId === id);
       if (!m) continue;
-      if (m.source === 'vu') { if (opinion(judgeC, c.id) > TUNING.trustThreshold) score += TUNING.temoinOculaire; }
+      if (m.source === 'vu') { if (opinion(judgeC, c.id) > TUNING.trustThreshold) score += TUNING.temoinOculaire * (e.weight ?? 1); }
       else heard++;
     }
     score += Math.min(TUNING.rumeurMax, heard * TUNING.rumeurParPersonne);

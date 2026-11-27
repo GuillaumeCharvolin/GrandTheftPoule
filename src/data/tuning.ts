@@ -71,6 +71,18 @@ export const TUNING = {
   /** On ne croit pas quelqu'un dont on pense moins que ça. */
   trustThreshold: -30,
 
+  // ── Vol ──
+  /** Un vol réveille ceux qui dorment à moins de cette distance (dans la même pièce). */
+  reveilVol: 4,
+
+  // ── Preuves ──
+  /** Poids d'un indice (objet du crime vu sur quelqu'un), comparé à un témoin oculaire. */
+  indice: 0.7,
+  /** … et pour une épée (que beaucoup portent). */
+  indiceEpee: 0.3,
+  /** Opinion du garde envers celui qui l'a fait fouiller quelqu'un pour rien. */
+  denonciationFausse: -15,
+
   // ── Combat et justice ──
   /** Durée d'un assommement (secondes réelles ; 25 s ≈ 1 h de jeu). */
   koSeconds: 25,

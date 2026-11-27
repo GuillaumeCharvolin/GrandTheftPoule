@@ -1,0 +1,182 @@
+// Les preuves (Q46-Q47).
+//
+// - Chaque crime a une SIGNATURE : l'arme du meurtre, l'objet volé.
+// - Les vols se REMARQUENT : un propriétaire qui voit son coffre vidé ou un de ses biens disparu le dit.
+// - On peut GLISSER un objet dans la poche de quelqu'un (par derrière) ; chaque soir, chacun vide ses poches.
+// - Voir quelqu'un avec un objet qui correspond à un crime non résolu crée un INDICE contre lui.
+// - On peut DÉNONCER quelqu'un à la garde : un garde va le fouiller.
+
+import { distance, heldItemId, type Character } from './character';
+import type { WorldEvent } from './actions';
+import { ITEM_INFO, type Item, type ItemKind } from './items';
+import { knows, learn } from './memory';
+import { canSee, isAsleep } from './perception';
+import { judge } from './justice';
+import type { Vec } from './map';
+import { TUNING } from '../data/tuning';
+import type { World } from './world';
+
+/** Un bien posé quelque part, que son propriétaire s'attend à retrouver. */
+export interface Belonging {
+  itemId: string;
+  owner: string;
+  kind: ItemKind;
+  home: Vec;
+  noticed: boolean;
+}
+
+function awakeHere(c: Character): boolean {
+  return c.alive && !c.offmap && !c.isPlayer && !isAsleep(c) && c.brain.mode === 'routine' && c.jailedUntil === undefined;
+}
+
+// ─── Les vols se remarquent ─────────────────────────────────────────────────
+
+function noticed(world: World, owner: Character, kind: ItemKind, detail: string, pos: Vec): void {
+  const e = world.addFact({ actor: owner.id, verb: 'constate', crime: null, item: kind, pos, detail });
+  learn(world, owner, e, 'vu');
+  owner.brain.say = { text: `On m'a volé ${kind === 'or' ? 'mon or' : `ma ${ITEM_INFO[kind].label}`} !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 5 };
+}
+
+export function noticeThefts(world: World): void {
+  for (const owner of world.npcs) {
+    if (!awakeHere(owner)) continue;
+    // Son coffre.
+    for (const it of world.items.values()) {
+      if (it.kind !== 'coffre' || it.owner !== owner.id || !it.pos) continue;
+      if (distance(owner.pos, it.pos) > 3 || !canSee(world.map, owner, it.pos, world.clock.hour)) continue;
+      const gold = it.gold ?? 0;
+      if (it.knownGold !== undefined && gold < it.knownGold) noticed(world, owner, 'or', 'son coffre a été vidé', it.pos);
+      it.knownGold = gold;
+    }
+    // Ses biens posés quelque part (les poules de Josse…).
+    for (const b of world.belongings) {
+      if (b.noticed || b.owner !== owner.id) continue;
+      const it = world.items.get(b.itemId);
+      const stillThere = it && ((it.pos && distance(it.pos, b.home) < 2.5) || it.carriedBy === owner.id);
+      if (stillThere) continue;
+      if (!canSee(world.map, owner, { x: b.home.x, y: b.home.y }, world.clock.hour)) continue;
+      b.noticed = true;
+      noticed(world, owner, b.kind, `on lui a volé une ${ITEM_INFO[b.kind].label}`, b.home);
+    }
+  }
+}
+
+// ─── Crimes non résolus et signatures ───────────────────────────────────────
+
+export interface Unsolved {
+  event: WorldEvent;
+  kind: ItemKind;
+  crime: 'vol' | 'meurtre';
+  victim: string;
+}
+
+/** Les crimes que `c` connaît, dont il ignore le coupable, et qui ont une signature. */
+export function unsolvedCrimes(world: World, c: Character): Unsolved[] {
+  const out: Unsolved[] = [];
+  const knownKillers = new Set<string>();
+  for (const m of c.memory) {
+    const e = world.eventById(m.eventId);
+    if (!e) continue;
+    if ((e.crime === 'meurtre' && e.target) || (e.verb === 'meurt' && e.target && !e.legit)) {
+      knownKillers.add(e.crime === 'meurtre' ? e.target! : e.actor);
+    }
+  }
+  for (const m of c.memory) {
+    const e = world.eventById(m.eventId);
+    if (!e || !e.item) continue;
+    if (e.verb === 'constate') out.push({ event: e, kind: e.item, crime: 'vol', victim: e.actor });
+    if (e.verb === 'decouvre' && e.target && !knownKillers.has(e.target)) out.push({ event: e, kind: e.item, crime: 'meurtre', victim: e.target });
+    if (e.verb === 'meurt' && !e.target && !e.legit && !knownKillers.has(e.actor)) out.push({ event: e, kind: e.item, crime: 'meurtre', victim: e.actor });
+  }
+  return out;
+}
+
+/** Poids d'un indice : une épée rend peu suspect (tous les gardes en portent), et jamais un garde. */
+export function evidenceWeight(holder: Character, kind: ItemKind): number {
+  if (kind === 'epee') return holder.cls === 'garde' ? 0 : TUNING.indiceEpee;
+  return TUNING.indice;
+}
+
+/** Crée l'indice « X avait sur lui l'objet du crime », vu par `seer`. */
+export function makeEvidence(world: World, seer: Character, holder: Character, u: Unsolved): WorldEvent | undefined {
+  const w = evidenceWeight(holder, u.kind);
+  if (w <= 0 || holder.id === u.victim) return undefined;
+  const k = `${holder.id}:${u.event.id}`;
+  const existing = world.evidence[k];
+  if (existing !== undefined) {
+    const e = world.eventById(existing);
+    if (e && !knows(seer, e.id)) learn(world, seer, e, 'vu');
+    return e;
+  }
+  const e = world.addFact({
+    actor: holder.id, verb: 'preuve', crime: u.crime, target: u.victim, item: u.kind, pos: holder.pos,
+    crimeId: u.event.id, weight: w,
+  });
+  world.evidence[k] = e.id;
+  learn(world, seer, e, 'vu');
+  return e;
+}
+
+/** Chaque seconde : celui qui voit quelqu'un tenir l'objet d'un crime non résolu le remarque. */
+export function evidenceTick(world: World): void {
+  for (const seer of world.npcs) {
+    if (!awakeHere(seer)) continue;
+    const unsolved = unsolvedCrimes(world, seer);
+    if (unsolved.length === 0) continue;
+    for (const x of world.characters) {
+      if (x === seer || !x.alive || x.offmap || distance(x.pos, seer.pos) > 6) continue;
+      const id = heldItemId(x);
+      const it = id ? world.items.get(id) : undefined;
+      if (!it) continue;
+      const u = unsolved.find((v) => v.kind === it.kind);
+      if (!u || !canSee(world.map, seer, x.pos, world.clock.hour)) continue;
+      const before = Object.keys(world.evidence).length;
+      const e = makeEvidence(world, seer, x, u);
+      if (e && Object.keys(world.evidence).length > before) {
+        const what = u.crime === 'meurtre' ? `comme l'assassin de ${world.byId(u.victim)?.name ?? '?'}` : `comme celle qu'on a volée à ${world.byId(u.victim)?.name ?? '?'}`;
+        const who = x.isPlayer ? 'L\'étranger' : x.name;
+        seer.brain.say = { text: `${who} a ${it.kind === 'or' ? 'de l\'or' : `une ${ITEM_INFO[it.kind].label}`}… ${what} !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 5 };
+      }
+    }
+  }
+}
+
+// ─── Les poches ─────────────────────────────────────────────────────────────
+
+/** Ce qu'on garde sur soi le soir : ses propres armes, et la lettre du roi. */
+function keepsOnHim(c: Character, it: Item): boolean {
+  if (it.kind === 'lettre') return true;
+  return it.owner === c.id && !!ITEM_INFO[it.kind].weapon;
+}
+
+/** 22 h : chacun vide ses poches dans son coffre (ce qui n'est pas à lui disparaît avec). */
+export function emptyPockets(world: World): void {
+  for (const c of world.npcs) {
+    if (!c.alive) continue;
+    for (const id of [...c.inventory]) {
+      const it = world.items.get(id);
+      if (it && !keepsOnHim(c, it)) world.removeItem(id);
+    }
+  }
+}
+
+// ─── Dénoncer ───────────────────────────────────────────────────────────────
+
+/** Le garde fouille `x` : un objet qui correspond à un crime qu'il connaît devient un indice. */
+export function search(world: World, guard: Character, x: Character, denouncer?: Character): { found: boolean; text: string } {
+  const unsolved = unsolvedCrimes(world, guard);
+  for (const id of x.inventory) {
+    const it = world.items.get(id)!;
+    const u = unsolved.find((v) => v.kind === it.kind);
+    if (!u) continue;
+    const e = makeEvidence(world, guard, x, u);
+    if (!e) continue;
+    judge(world, guard, true);
+    return { found: true, text: `${x.isPlayer ? 'L\'étranger' : x.name} avait ${it.kind === 'or' ? 'de l\'or' : `une ${ITEM_INFO[it.kind].label}`} sur lui ! On va le juger.` };
+  }
+  if (denouncer) {
+    const op = guard.opinions[denouncer.id] ?? 0;
+    guard.opinions[denouncer.id] = Math.max(-100, op + TUNING.denonciationFausse);
+  }
+  return { found: false, text: `${x.isPlayer ? 'L\'étranger' : x.name} n'avait rien de suspect sur lui.` };
+}

@@ -345,6 +345,7 @@ function startActivity(world: World, c: Character, a: Activity, key: string, tel
   const b = c.brain;
   b.activityKey = key;
   b.activityLabel = a.label;
+  b.awake = false;
   b.routeIndex = 0;
   b.idleFacing = undefined;
   world.releaseSpots(c.id);

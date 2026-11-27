@@ -646,3 +646,15 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 
 **Reste ouvert :** le contenu de la nuit (au-delà de dormir) ; la 1ʳᵉ personne dans les dialogues.
 
+## Q46 — Brainstorming : vol, rumeurs utiles, fausse accusation préparée
+
+**Constat de l'utilisateur :** sa stratégie gagnante (voler tout le monde la nuit, couvrir les nobles d'or, empoisonner le roi) était trop forte, même si pas évidente à trouver. Les rumeurs ne sont pas assez utiles : la seule info exploitable est un mensonge, et on se fait prendre. Il faut une fausse accusation lisible mais qui demande de la préparation.
+
+**Décisions :**
+1. **Pas de hasard** dans les mécaniques (pas de « jet de dé » sur un vol : on finit par ne jamais le tenter).
+   - **Portes fermées** : on ne peut entrer dans une maison que si quelqu'un d'éveillé est à l'intérieur ; on peut toujours sortir. La nuit, les portes sont fermées.
+   - **Les dormeurs se réveillent si on vole à côté d'eux** (règle fixe, pas de hasard).
+   - Le seul moyen de voler un coffre : entrer quand quelqu'un est là, attendre qu'il sorte, fouiller.
+2. **Les preuves déposées** : validé. Poser un objet sur quelqu'un **par derrière** le glisse dans sa poche (dans sa main). Ensuite on peut le **dénoncer**. Les PNJ ne connaissent pas le propriétaire des objets : c'est la **nature** de l'objet qui rend suspect (quelqu'un avec une dague a plus de chances d'être traité d'assassin). **Chaque jour, chacun vide ses poches dans son coffre** (l'objet disparaît) : il faut un bon timing. **À développer.**
+3. **Pas de secrets écrits à la main** : trop scripté, contraire au monde organique.
+

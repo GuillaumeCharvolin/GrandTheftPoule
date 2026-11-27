@@ -540,7 +540,7 @@ export class World {
     const start = seed.length % offsets.length;
     for (let k = 0; k < offsets.length; k++) {
       const [dx, dy] = offsets[(start + k) % offsets.length];
-      if (this.map.walkable(base.x + dx, base.y + dy)) return { x: base.x + dx, y: base.y + dy };
+      if (this.map.walkable(base.x + dx, base.y + dy) && this.map.tile(base.x + dx, base.y + dy) !== 'porte') return { x: base.x + dx, y: base.y + dy };
     }
     return base;
   }

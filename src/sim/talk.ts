@@ -50,7 +50,12 @@ export function askRumor(world: World, npc: Character): Reply {
   const p = world.player;
   if (!trusts(world, npc)) return { ok: false, text: 'Je n\'ai rien à te dire.' };
   const facts = factsToTell(world, npc, p);
-  if (facts.length === 0) return { ok: true, text: weekHint(world) };
+  if (facts.length === 0) {
+    // L'habitude du jour, une fois ; ensuite, il n'a plus rien à dire.
+    if (npc.brain.cooldowns.hint === world.clock.day) return { ok: true, text: 'C\'est tout ce que je sais.' };
+    npc.brain.cooldowns.hint = world.clock.day;
+    return { ok: true, text: weekHint(world) };
+  }
   const e = facts[0];
   p.memory.push({ eventId: e.id, source: 'entendu', from: npc.id });
   return { ok: true, text: describeFact(world, e) };
@@ -249,24 +254,34 @@ export function canHelp(npc: Character): boolean {
     ['travaille aux champs', 'coupe du bois', 'récolte le sel', 'tient la boutique', 'prépare des herbes', 'sert à boire'].includes(l);
 }
 
+/** Combien d'heures ce PNJ accepte-t-il encore aujourd'hui ? */
+export function hoursLeft(world: World, npc: Character): number {
+  return Math.max(0, TUNING.workPerDay - (npc.received[`travail:${world.clock.day}`] ?? 0));
+}
+
 /**
- * « Je peux t'aider ? » : une heure de travail à ses côtés. Il te paie un peu et t'apprécie davantage.
+ * « Je peux t'aider ? » : quelques heures de travail à ses côtés. Il te paie un peu et t'apprécie davantage.
  * (Le temps qui passe est géré par l'affichage, avec un fondu.)
  */
-export function work(world: World, npc: Character): Reply {
+export function work(world: World, npc: Character, hours = 1): Reply {
   const p = world.player;
   if (!canHelp(npc)) return { ok: false, text: 'Je n\'ai pas de travail pour toi maintenant.' };
   if (opinion(npc, p.id) < TUNING.trustThreshold) return { ok: false, text: 'Je ne veux pas de toi ici.' };
+  const h = Math.min(hours, hoursLeft(world, npc));
+  if (h <= 0) return { ok: false, text: 'Ça ira pour aujourd\'hui, merci.' };
   const k = `travail:${world.clock.day}`;
-  const n = npc.received[k] ?? 0;
-  if (n >= TUNING.workPerDay) return { ok: false, text: 'Ça ira pour aujourd\'hui, merci.' };
-  npc.received[k] = n + 1;
-  changeOpinion(npc, p.id, TUNING.workOpinion);
-  const pay = Math.min(npc.gold, TUNING.workPay);
-  npc.gold -= pay;
+  npc.received[k] = (npc.received[k] ?? 0) + h;
+  let pay = 0;
+  for (let i = 0; i < h; i++) {
+    changeOpinion(npc, p.id, TUNING.workOpinion);
+    const coin = Math.min(npc.gold, TUNING.workPay);
+    npc.gold -= coin;
+    pay += coin;
+  }
   p.gold += pay;
   world.emit({ actor: p.id, verb: 'aide', target: npc.id, crime: null, pos: p.pos });
-  return { ok: true, text: pay > 0 ? `Merci pour le coup de main ! Tiens, ${pay} pièce${pay > 1 ? 's' : ''}.` : 'Merci pour le coup de main !' };
+  const thanks = h > 1 ? `Merci pour ces ${h} heures de travail !` : 'Merci pour le coup de main !';
+  return { ok: true, text: pay > 0 ? `${thanks} Tiens, ${pay} pièce${pay > 1 ? 's' : ''}.` : thanks };
 }
 
 // ─── Actions dédiées aux charges ────────────────────────────────────────────
@@ -312,4 +327,48 @@ function weekHint(world: World): string {
     case 4: return 'Ce soir, les gardes se réunissent à la caserne et touchent leur paie.';
     default: return 'Ce soir, c\'est la fête à la taverne !';
   }
+}
+
+// ─── Se renseigner ──────────────────────────────────────────────────────────
+
+/** « Qui compte pour toi ? » / « Avec qui ne t'entends-tu pas ? » */
+export function askRelations(world: World, npc: Character, friends: boolean): Reply {
+  if (!trusts(world, npc)) return { ok: false, text: 'Ça ne te regarde pas.' };
+  const others = world.characters.filter((c) => c !== npc && c.alive && !c.id.startsWith('ancien-'));
+  const list = others
+    .map((c) => ({ c, op: opinion(npc, c.id) }))
+    .filter((x) => (friends ? x.op > TUNING.closeThreshold : x.op < -10))
+    .sort((a, b) => (friends ? b.op - a.op : a.op - b.op))
+    .slice(0, 4)
+    .map((x) => (x.c.isPlayer ? 'toi' : x.c.name));
+  if (list.length === 0) return { ok: true, text: friends ? 'Personne de bien proche, à vrai dire.' : 'Je m\'entends avec tout le monde.' };
+  return { ok: true, text: friends ? `Ceux qui comptent pour moi : ${list.join(', ')}.` : `Je ne supporte pas : ${list.join(', ')}.` };
+}
+
+/** « Quel est ton rôle ? » : chacun explique ce qu'il fait (et donc comment marche le monde). */
+export function explainRole(world: World, npc: Character): Reply {
+  const ch = world.charges;
+  if (ch.roi === npc.id) return { ok: true, text: 'Je règne. Je nomme le collecteur, le capitaine et le messager, et je juge les crimes de sang : un procès a lieu à 8 h, le lendemain de l\'arrestation. Je pèse les témoignages contre ce que je sais de l\'accusé et ceux qui parlent pour lui.' };
+  if (ch.capitaine === npc.id) return { ok: true, text: 'Je commande la garde. Les gardes me rapportent les crimes ; je juge les vols à la réunion du jour 4 et j\'y verse la paie. Quand un crime n\'est connu que par des rumeurs, l\'accusé est arrêté et jugé le lendemain à 8 h.' };
+  if (ch.collecteur === npc.id) return { ok: true, text: 'Je collecte l\'impôt du roi, chaque jour 1 au matin, escorté par des gardes si j\'en trouve. Je le dépose au trésor avant 13 h.' };
+  if (ch.messager === npc.id) return { ok: true, text: 'Chaque jour 2, je porte la lettre de paix du roi au royaume de l\'Est. Sans elle, ce serait la guerre.' };
+  switch (npc.cls) {
+    case 'garde': return { ok: true, text: 'Je monte la garde et je fais respecter la loi. Celui qui est pris sur le fait est arrêté sur-le-champ.' };
+    case 'courtisan': return { ok: true, text: 'Je sers à la cour. Si le roi venait à mourir, c\'est nous, les nobles, qui voterions pour le prochain, le lendemain matin.' };
+    case 'marchand': return { ok: true, text: 'Je viens de l\'Est chaque jour de marché. J\'achète tout, sans poser de questions.' };
+    case 'aubergiste': return { ok: true, text: 'Je tiens la taverne. Le soir, tout le village y passe… et tout s\'y raconte.' };
+    case 'herboriste': return { ok: true, text: 'Je prépare des remèdes. Et d\'autres choses, pour qui sait demander.' };
+    default: return { ok: true, text: 'Je travaille dur. Et je paie l\'impôt au roi, chaque jour 1.' };
+  }
+}
+
+/** Pour les gardes, le capitaine et le roi : qui est recherché, et quels procès approchent. */
+export function askJustice(world: World, npc: Character): Reply {
+  const name = (id: string) => (id === world.player.id ? 'toi' : world.byId(id)?.name ?? '?');
+  const wanted = Object.entries(world.wanted).filter(([, w]) => knows(npc, w.eventId)).map(([id]) => name(id));
+  const trials = Object.keys(world.trials).map((id) => name(id));
+  const parts: string[] = [];
+  parts.push(wanted.length ? `La garde recherche : ${wanted.join(', ')}.` : 'Personne n\'est recherché en ce moment.');
+  if (trials.length) parts.push(`Au cachot, en attente de leur procès demain à 8 h : ${trials.join(', ')}.`);
+  return { ok: true, text: parts.join(' ') };
 }

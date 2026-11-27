@@ -638,3 +638,11 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 5. **Bulles** visibles de plus loin (phrases ~8 cases, icônes dans tout l'écran), plus longtemps.
 6. **L'or** : un cadeau d'un voleur connu compte beaucoup moins ; plafond de cadeaux par jour et par personne.
 
+## Retours de test n°2 (après la révision du gameplay)
+
+**Retours :** capitaine sans épée visible ; rien à faire la nuit ; besoin d'une surbrillance pour les interactions possibles ; garde posté sur la porte ; (positif) un passant a empêché le meurtre du messager ; listes de noms trop longues ; « Quoi de neuf » apprécié mais une seule info (« et quoi d'autre ? ») ; pouvoir demander « qui sont tes amis / ta famille » ; les PNJ ne parlent pas d'eux à la 1ʳᵉ personne (détail, plus tard) ; après une amende payée, tout le village répétait « la garde te recherche » ; aucune explication sur le fonctionnement des procès (interroger le capitaine, le roi…) ; distance des bulles parfaite ; (positif) un ami a accepté de l'or volé ; un garde suivait encore après l'amende ; choisir le nombre d'heures de travail (max 3/jour) ; l'avis des paysans retombe trop vite à 0.
+
+**Réalisé :** objet en main visible (épées des gardes) ; surbrillance de la cible + touches possibles ; « N » pour dormir jusqu'au matin ; poste de garde jamais sur une porte ; choix des personnes par catégories ; « Et quoi d'autre ? » ; « Qui compte pour toi ? », « Avec qui ne t'entends-tu pas ? », « Quel est ton rôle ? » (explique procès, vote, impôt, lettre de paix…), « Qui la garde recherche-t-elle ? » (gardes, roi) ; rumeurs « recherché » périmées supprimées et moins prioritaires que le crime ; gardes qui lâchent la poursuite une fois la sanction appliquée ; travail de 1 à 3 heures ; relations durables (le point de départ glisse vers l'opinion actuelle, oubli plus lent).
+
+**Reste ouvert :** le contenu de la nuit (au-delà de dormir) ; la 1ʳᵉ personne dans les dialogues.
+

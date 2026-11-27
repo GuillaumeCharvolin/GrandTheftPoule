@@ -54,9 +54,13 @@ export function changeOpinion(a: Character, bId: string, delta: number): void {
 /** L'oubli : chaque opinion revient lentement vers son point de départ. */
 export function decayOpinions(a: Character, dt: number): void {
   const k = 1 - Math.exp((-Math.LN2 * dt) / TUNING.opinionHalfLife);
+  // Une relation entretenue s'installe : le point de départ glisse lentement vers l'opinion actuelle.
+  const kb = 1 - Math.exp((-Math.LN2 * dt) / TUNING.relationHalfLife);
   for (const id in a.opinions) {
     const base = a.opinionBase[id] ?? 0;
-    a.opinions[id] += (base - a.opinions[id]) * k;
+    const op = a.opinions[id];
+    a.opinions[id] += (base - op) * k;
+    a.opinionBase[id] = base + (op - base) * kb;
   }
 }
 

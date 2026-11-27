@@ -3,11 +3,11 @@
 import Phaser from 'phaser';
 import { World } from '../sim/world';
 import { CLASS_LABEL, isKO, type Character } from '../sim/character';
-import { attack, buy, BUYERS, characterInFront, isWorking, put, sell, SHOPS, take, TALK_REACH, type ActionResult } from '../sim/actions';
+import { attack, buy, BUYERS, characterInFront, itemInReach, isWorking, put, sell, SHOPS, take, TALK_REACH, type ActionResult } from '../sim/actions';
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
-import { askOpinion, askRumor, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
+import { askJustice, askRelations, explainRole, hoursLeft, askOpinion, askRumor, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
 import { taxpayers } from '../sim/missions';
 import { askCoup, askTaxStrike } from '../sim/throne';
 import { SENTENCE_LABEL } from '../sim/justice';
@@ -21,6 +21,8 @@ interface CharView {
   bubble: Phaser.GameObjects.Text;
   iconBg: Phaser.GameObjects.Image;
   icon: Phaser.GameObjects.Image;
+  /** L'objet tenu en main, visible (une épée pour un garde…). */
+  held: Phaser.GameObjects.Image;
   cls: string;
 }
 
@@ -49,6 +51,9 @@ export class WorldScene extends Phaser.Scene {
   /** Texte affiché au centre de l'écran pendant une transition. */
   cutsceneText = '';
   private jailShown = false;
+  /** Surbrillance de ce avec quoi on peut interagir, et rappel des touches. */
+  private highlight!: Phaser.GameObjects.Ellipse;
+  private hint!: Phaser.GameObjects.Text;
   private victoryShown = false;
 
   constructor() {
@@ -92,11 +97,16 @@ export class WorldScene extends Phaser.Scene {
     this.syncViews();
     this.followPlayer();
 
+    this.highlight = this.add.ellipse(0, 0, 26, 10).setStrokeStyle(2, 0xffe066, 0.95).setVisible(false);
+    this.hint = this.add.text(0, 0, '', {
+      fontFamily: 'monospace', fontSize: '16px', color: '#ffe066', stroke: '#000000', strokeThickness: 3,
+    }).setOrigin(0.5, 0).setScale(0.5).setResolution(2).setVisible(false);
+
     // L'interface (nuit, heure, menus) est dans une scène à part, non zoomée.
     this.scene.launch('ui');
 
     const kb = this.input.keyboard!;
-    this.keys = kb.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,Z,Q,T,TAB,E,R,F,C,SPACE') as Record<string, Phaser.Input.Keyboard.Key>;
+    this.keys = kb.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,Z,Q,T,TAB,E,R,F,C,N,SPACE') as Record<string, Phaser.Input.Keyboard.Key>;
     kb.addCapture('TAB,SPACE');
   }
 
@@ -126,6 +136,7 @@ export class WorldScene extends Phaser.Scene {
       if (just(k.SPACE)) this.report(attack(this.world, p));
       if (just(k.C)) this.world.cycleHeld();
       if (just(k.F)) this.talk();
+      if (just(k.N)) this.sleep();
     }
 
     const left = k.LEFT.isDown || k.A.isDown || k.Q.isDown;
@@ -141,6 +152,48 @@ export class WorldScene extends Phaser.Scene {
       this.world.update(dt * SPEEDS[this.speedIndex]);
     }
     this.syncViews();
+    this.updateHighlight(canAct);
+  }
+
+  /** Surbrillance de la cible (objet ou personne) et rappel des touches possibles. */
+  private updateHighlight(canAct: boolean): void {
+    const w = this.world, p = w.player;
+    let target: { x: number; y: number } | undefined;
+    const keys: string[] = [];
+    const item = canAct ? itemInReach(w, p) : undefined;
+    const who = canAct ? characterInFront(w, p, TALK_REACH) : undefined;
+    if (item) {
+      target = item.pos;
+      keys.push(item.kind === 'coffre' ? 'E fouiller le coffre' : `E prendre : ${itemLabel(item)}`);
+      if (p.held >= 0 && w.items.get(p.inventory[p.held])?.kind === 'poison' && ITEM_INFO[item.kind].food) keys.push('R verser le poison');
+    } else if (who && !who.offmap) {
+      target = who.pos;
+      const close = characterInFront(w, p) === who;
+      if (who.alive && !isKO(who, w.clock.t)) keys.push('F parler');
+      if (close) keys.push(who.alive ? 'E voler sa bourse' : 'E fouiller');
+      if (close && who.alive) keys.push(isKO(who, w.clock.t) ? 'Espace achever' : 'Espace frapper');
+    }
+    const night = w.clock.hour >= 20 || w.clock.hour < 5;
+    if (canAct && night && !target) keys.push('N dormir jusqu\'au matin');
+    this.highlight.setVisible(!!target && canAct);
+    if (target) this.highlight.setPosition(target.x * TILE, target.y * TILE + 12).setDepth(5);
+    this.hint.setVisible(canAct && keys.length > 0);
+    if (keys.length) {
+      const text = keys.join('  ·  ');
+      if (this.hint.text !== text) this.hint.setText(text);
+      const at = target ?? p.pos;
+      this.hint.setPosition(at.x * TILE, at.y * TILE + 18).setDepth(9800);
+    }
+  }
+
+  /** La nuit, dormir à la belle étoile jusqu'à 6 h. */
+  private sleep(): void {
+    const w = this.world;
+    const h = w.clock.hour;
+    if (!(h >= 20 || h < 5)) return w.say('Il fait trop jour pour dormir.');
+    const day = h >= 20 ? w.clock.day + 1 : w.clock.day;
+    const dawn = (day - 1) * 600 + (6 / 24) * 600;
+    this.fade('Tu dors à la belle étoile…', () => w.skipTo(dawn), () => w.say('Le jour se lève.'));
   }
 
   /** Écran de victoire : le joueur est roi. */
@@ -231,14 +284,45 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  /** Choisir une personne du village (vivante). */
+  /** « Quoi de neuf ? », avec la possibilité de demander « Et quoi d'autre ? ». */
+  private answerRumor(npc: Character): void {
+    const r = askRumor(this.world, npc);
+    this.ui.openMenu({
+      title: `${npc.name} : « ${r.text} »`,
+      options: [
+        { label: '« Et quoi d\'autre ? »', action: () => this.answerRumor(npc) },
+        { label: 'Continuer', action: () => this.talkRoot(npc) },
+        { label: 'Au revoir', action: () => {} },
+      ],
+    });
+  }
+
+  /** Choisir une personne : d'abord une catégorie (autour de toi, château, garde, village), puis la personne. */
   private choosePerson(title: string, npc: Character, cb: (id: string) => void, opts: { includeMe?: boolean; includeDead?: boolean } = {}): void {
     const w = this.world;
-    const people = w.npcs.filter((c) => (c.alive || opts.includeDead) && c !== npc && !c.id.startsWith('ancien-'))
+    const p = w.player;
+    const people = w.npcs.filter((c) => (c.alive || opts.includeDead) && c !== npc && !c.id.startsWith('ancien-') && !c.buried)
       .sort((a, b) => a.name.localeCompare(b.name));
+    const near = people.filter((c) => !c.offmap && Math.hypot(c.pos.x - p.pos.x, c.pos.y - p.pos.y) < 10);
+    const castle = people.filter((c) => c.cls === 'courtisan' || w.charges.roi === c.id);
+    const guard = people.filter((c) => c.cls === 'garde');
+    const village = people.filter((c) => !castle.includes(c) && !guard.includes(c));
+    const pick = (label: string, list: Character[]) => ({
+      label: `${label} (${list.length})`,
+      action: () => this.ui.openMenu({
+        title,
+        options: [
+          ...list.map((c) => ({ label: this.who(c) + (c.alive ? '' : ' — mort'), action: () => cb(c.id) })),
+          { label: '← Retour', action: () => this.choosePerson(title, npc, cb, opts) },
+        ],
+      }),
+    });
     const options: MenuOption[] = [];
-    if (opts.includeMe) options.push({ label: 'Toi-même (l\'étranger)', action: () => cb(w.player.id) });
-    for (const c of people) options.push({ label: this.who(c) + (c.alive ? '' : ' — mort'), action: () => cb(c.id) });
+    if (opts.includeMe) options.push({ label: 'Toi-même (l\'étranger)', action: () => cb(p.id) });
+    if (near.length) options.push(pick('Les gens autour de toi', near));
+    if (castle.length) options.push(pick('Le château (le roi, les nobles)', castle));
+    if (guard.length) options.push(pick('La garde', guard));
+    if (village.length) options.push(pick('Le village (artisans, paysans, marchand)', village));
     options.push({ label: '← Retour', action: () => this.talkRoot(npc) });
     this.ui.openMenu({ title, options });
   }
@@ -246,9 +330,15 @@ export class WorldScene extends Phaser.Scene {
   private talkAsk(npc: Character): void {
     const w = this.world;
     const options: MenuOption[] = [
-      { label: '« Quoi de neuf ? »', action: () => this.answer(npc, askRumor(w, npc)) },
+      { label: '« Quoi de neuf ? »', action: () => this.answerRumor(npc) },
       { label: '« Que penses-tu de… ? »', action: () => this.choosePerson('Que penses-tu de… ?', npc, (id) => this.answer(npc, askOpinion(w, npc, id)), { includeMe: true }) },
+      { label: '« Qui compte pour toi ? »', action: () => this.answer(npc, askRelations(w, npc, true)) },
+      { label: '« Avec qui ne t\'entends-tu pas ? »', action: () => this.answer(npc, askRelations(w, npc, false)) },
+      { label: '« Quel est ton rôle ? »', action: () => this.answer(npc, explainRole(w, npc)) },
     ];
+    if (npc.cls === 'garde' || w.charges.roi === npc.id) {
+      options.push({ label: '« Qui la garde recherche-t-elle ? »', action: () => this.answer(npc, askJustice(w, npc)) });
+    }
     // Les chemins vers le trône.
     if (w.charges.capitaine === npc.id && w.charges.roi !== w.player.id) {
       options.push({ label: '« Mène une insurrection pour me mettre sur le trône. »', action: () => this.answer(npc, askCoup(w, npc)) });
@@ -315,7 +405,21 @@ export class WorldScene extends Phaser.Scene {
         }),
       });
     }
-    if (canHelp(npc)) options.push({ label: 'Ton aide (une heure de travail)', action: () => this.helpWork(npc) });
+    if (canHelp(npc) && hoursLeft(w, npc) > 0) {
+      options.push({
+        label: 'Ton aide (travailler avec lui)…',
+        action: () => this.ui.openMenu({
+          title: `Travailler avec ${npc.name} combien de temps ?`,
+          options: [
+            ...Array.from({ length: hoursLeft(w, npc) }, (_, i) => ({
+              label: `${i + 1} heure${i > 0 ? 's' : ''}`,
+              action: () => this.helpWork(npc, i + 1),
+            })),
+            { label: '← Retour', action: () => this.talkRoot(npc) },
+          ],
+        }),
+      });
+    }
     if (SHOPS[npc.id] && isWorking(npc)) {
       for (const kind of SHOPS[npc.id]) {
         options.push({ label: `Acheter : ${ITEM_INFO[kind].label} (${ITEM_INFO[kind].value} or)`, action: () => this.answer(npc, buy(w, p, npc, kind)) });
@@ -337,11 +441,12 @@ export class WorldScene extends Phaser.Scene {
     this.ui.openMenu({ title: `Proposer à ${npc.name}…`, options });
   }
 
-  /** Une heure de travail : fondu, le temps passe, puis la réponse. */
-  private helpWork(npc: Character): void {
-    const r = work(this.world, npc);
+  /** Quelques heures de travail : fondu, le temps passe, puis la réponse. */
+  private helpWork(npc: Character, hours: number): void {
+    const r = work(this.world, npc, hours);
     if (!r.ok) return this.answer(npc, r);
-    this.fade(`Tu travailles une heure aux côtés de ${npc.name}…`, () => this.world.skipTo(this.world.clock.t + 25), () => this.answer(npc, r));
+    const txt = hours > 1 ? `${hours} heures` : 'une heure';
+    this.fade(`Tu travailles ${txt} aux côtés de ${npc.name}…`, () => this.world.skipTo(this.world.clock.t + 25 * hours), () => this.answer(npc, r));
   }
 
   /** Fondu au noir avec un texte, pendant lequel on exécute `during`, puis retour à l'image. */
@@ -417,7 +522,8 @@ export class WorldScene extends Phaser.Scene {
     }).setOrigin(0.5, 1).setScale(0.5).setResolution(2).setVisible(false);
     const iconBg = this.add.image(0, 0, 'ic_bg').setOrigin(0.5, 1).setVisible(false);
     const icon = this.add.image(0, 0, 'ic_alerte').setOrigin(0.5, 0.5).setVisible(false);
-    return { sprite, facing, label, bubble, iconBg, icon, cls: this.textureFor(c) };
+    const held = this.add.image(0, 0, 'obj_epee').setOrigin(0.5, 0.8).setScale(0.7).setVisible(false);
+    return { sprite, facing, label, bubble, iconBg, icon, held, cls: this.textureFor(c) };
   }
 
   private syncViews(): void {
@@ -444,12 +550,22 @@ export class WorldScene extends Phaser.Scene {
         v.bubble.setVisible(false);
         v.iconBg.setVisible(false);
         v.icon.setVisible(false);
+        v.held.setVisible(false);
         continue;
       }
       const x = c.pos.x * TILE, y = c.pos.y * TILE;
       const depth = 10 + y;
       v.sprite.setPosition(Math.round(x), Math.round(y + 12)).setDepth(depth);
       const ko = isKO(c, w.clock.t);
+      // L'objet en main, tenu à droite.
+      const heldId = c.held >= 0 ? c.inventory[c.held] : undefined;
+      const heldItem = heldId ? w.items.get(heldId) : undefined;
+      v.held.setVisible(!!heldItem && c.alive && !ko);
+      if (heldItem) {
+        if (v.held.texture.key !== `obj_${heldItem.kind}`) v.held.setTexture(`obj_${heldItem.kind}`);
+        const side = c.facing.x < 0 ? -1 : 1;
+        v.held.setPosition(x + side * 10, y + 10).setFlipX(side < 0).setDepth(depth + (c.facing.y < 0 ? -0.2 : 0.2));
+      }
       if (ko) {
         v.sprite.setAngle(90).clearTint().setDepth(6 + y / 1000);
         v.facing.setVisible(false);

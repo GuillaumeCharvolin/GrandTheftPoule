@@ -26,7 +26,8 @@ export function interest(e: WorldEvent): number {
   if (e.verb === 'donne' || e.verb === 'aide') return 25;
   if (e.verb === 'couronne') return 90;
   if (e.verb === 'acquitte') return 70;
-  if (e.verb === 'recherche') return 60;
+  // Moins intéressant que le crime lui-même : on raconte d'abord ce qu'il a fait.
+  if (e.verb === 'recherche') return 30;
   if (e.verb === 'sanction' && e.detail === 'execution') return 80;
   if (e.verb === 'menace') return 85;
   if (e.verb === 'paix') return 60;
@@ -223,11 +224,17 @@ export function keepsQuiet(teller: Character, e: WorldEvent): boolean {
   return opinion(teller, guilty) + dutyBonus > TUNING.silenceThreshold;
 }
 
+/** Une nouvelle dépassée : « la garde recherche X » alors qu'il a déjà payé ou été jugé. */
+function obsolete(world: World, e: WorldEvent): boolean {
+  return e.verb === 'recherche' && world.wanted[e.actor]?.eventId !== e.id;
+}
+
 /** Les faits que `a` a envie de raconter à `b`, du plus intéressant au moins intéressant. */
 export function factsToTell(world: World, a: Character, b: Character): WorldEvent[] {
   return a.memory
     .map((m) => world.eventById(m.eventId)!)
-    .filter((e) => e && interest(e) > 0 && !knows(b, e.id) && culprit(e) !== b.id && e.actor !== b.id && !keepsQuiet(a, e))
+    .filter((e) => e && interest(e) > 0 && !knows(b, e.id) && culprit(e) !== b.id && e.actor !== b.id && !keepsQuiet(a, e) &&
+      !obsolete(world, e))
     .sort((x, y) => interest(y) - interest(x) || y.t - x.t)
     .slice(0, TUNING.factsPerTalk);
 }

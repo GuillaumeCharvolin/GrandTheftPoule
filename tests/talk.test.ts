@@ -70,8 +70,8 @@ describe('se faire aimer', () => {
     expect(work(world, josse).ok).toBe(true);
     expect(world.player.gold).toBe(1);
     expect(opinion(josse, 'joueur')).toBeGreaterThan(before + 5);
-    work(world, josse);
-    expect(work(world, josse).ok).toBe(false); // deux heures par jour au plus
+    expect(work(world, josse, 2).ok).toBe(true);
+    expect(work(world, josse).ok).toBe(false); // trois heures par jour au plus
   });
 
   it('dire du bien d\'un autre fait monter l\'opinion qu\'on a de lui (une fois par jour)', () => {
@@ -134,5 +134,40 @@ describe('mentir', () => {
     const lie = world.events.find((e) => e.lie)!;
     converse(world, gervais, world.byId('aude')!);
     expect(knows(world.byId('aude')!, lie.id)).toBe(true);
+  });
+});
+
+describe('se renseigner', () => {
+  it('« qui compte pour toi ? » et « avec qui ne t\'entends-tu pas ? »', async () => {
+    const { askRelations } = await import('../src/sim/talk');
+    const world = new World({ startDay: 2, startHour: 10 });
+    const josse = world.byId('josse')!;
+    expect(askRelations(world, josse, true).text).toMatch(/Guillemette/);
+    expect(askRelations(world, josse, false).text).toMatch(/Raoul/);
+  });
+
+  it('« quel est ton rôle ? » explique comment marche le monde', async () => {
+    const { explainRole } = await import('../src/sim/talk');
+    const world = new World({ startDay: 2, startHour: 10 });
+    expect(explainRole(world, world.byId('aldric')!).text).toMatch(/procès/);
+    expect(explainRole(world, world.byId('colin')!).text).toMatch(/lettre de paix/);
+  });
+
+  it('« et quoi d\'autre ? » : une fois les nouvelles épuisées, il le dit', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const josse = world.byId('josse')!;
+    askRumor(world, josse);
+    expect(askRumor(world, josse).text).toBe('C\'est tout ce que je sais.');
+  });
+});
+
+describe('relations durables', () => {
+  it('une amitié entretenue ne retombe pas à zéro', () => {
+    const world = new World({ startDay: 2, startHour: 7.5 });
+    const josse = world.byId('josse')!;
+    work(world, josse, 3);
+    const after = opinion(josse, 'joueur');
+    runUntil(world, 4, 7.5); // deux jours plus tard, sans rien faire
+    expect(opinion(josse, 'joueur')).toBeGreaterThan(after * 0.5);
   });
 });

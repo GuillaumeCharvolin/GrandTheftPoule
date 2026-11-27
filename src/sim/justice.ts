@@ -135,6 +135,15 @@ export function applySentence(world: World, x: Character, guard: Character): voi
   const w = world.wanted[x.id];
   if (!w) return;
   delete world.wanted[x.id];
+  // Les autres gardes qui le poursuivaient retournent à leurs occupations.
+  for (const g of world.npcs) {
+    if (g !== guard && g.brain.targetId === x.id && (g.brain.mode === 'arrestation' || g.brain.mode === 'combat')) {
+      g.brain.mode = 'routine';
+      g.brain.targetId = undefined;
+      g.brain.activityKey = '';
+    }
+  }
+  delete world.resisting[x.id];
 
   // Sur la foi de rumeurs : cachot en attendant le procès du lendemain matin.
   if (w.trial) {
@@ -256,7 +265,8 @@ export function weighTrial(world: World, accused: Character, crimes: number[], j
   }
   // Ce que chacun pensait de l'accusé, sans compter l'accusation elle-même (sinon elle compterait deux fois) :
   // on garde le meilleur entre l'opinion de départ et l'opinion actuelle.
-  const regard = (c: Character) => Math.max(opinion(c, accused.id), c.opinionBase[accused.id] ?? 0);
+  // (et au moins 0 : on ne condamne pas quelqu'un parce qu'on le connaît mal)
+  const regard = (c: Character) => Math.max(opinion(c, accused.id), c.opinionBase[accused.id] ?? 0, 0);
   const allies = world.npcs
     .filter((c) => c.alive && c !== accused && c !== judgeC && regard(c) > TUNING.closeThreshold)
     .sort((a, b) => regard(b) - regard(a))

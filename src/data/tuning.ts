@@ -11,7 +11,9 @@ export const TUNING = {
 
   // ── Opinions ──
   /** Demi-vie de l'oubli : en secondes réelles (1200 s = 2 journées). */
-  opinionHalfLife: 1200,
+  opinionHalfLife: 3000,
+  /** Les relations s'installent : la moitié d'un changement devient durable en environ ce temps (secondes). */
+  relationHalfLife: 2400,
   /** Variation d'opinion envers l'auteur, selon ce qu'on l'a vu faire. */
   seenTheft: -20,
   seenTheftOnMeOrClose: -35,
@@ -45,9 +47,9 @@ export const TUNING = {
   giftPerGold: 1.5,
   giftDiminishing: 0.5,
   /** Travailler une heure avec quelqu'un. */
-  workOpinion: 12,
+  workOpinion: 15,
   workPay: 1,
-  workPerDay: 2,
+  workPerDay: 3,
   /** Cadeaux au plus par personne et par jour ; effet d'un cadeau venant d'un voleur connu. */
   giftsPerDay: 2,
   giftFromThief: 0.3,
@@ -80,7 +82,7 @@ export const TUNING = {
   temoinOculaire: 30,
   rumeurParPersonne: 5,
   rumeurMax: 25,
-  temoinDefense: 10,
+  temoinDefense: 15,
   temoinsDefenseMax: 5,
   /** Il faut que l'accusation dépasse la défense d'au moins ça pour condamner. */
   doutRaisonnable: 10,

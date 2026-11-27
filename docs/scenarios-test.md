@@ -151,3 +151,25 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 
 ### 27. Les bulles de plus loin
 - **À observer** : on lit les phrases jusqu'à ~8 cases, et les icônes s'affichent dans tout l'écran.
+
+## Retours de test n°2 — corrections
+
+### 28. Lisibilité des interactions
+- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=18
+- **À observer** : les gardes tiennent leur épée (visible) ; quand tu fais face à quelqu'un ou à un objet, un cercle jaune le désigne et les touches possibles s'affichent (« F parler · E voler sa bourse · Espace frapper »). Aucun garde n'est posté sur la porte.
+
+### 29. Se renseigner
+- **À faire** : F → Demander : « Qui compte pour toi ? », « Avec qui ne t'entends-tu pas ? », « Quel est ton rôle ? » (au roi, au capitaine, au messager…), « Qui la garde recherche-t-elle ? » (à un garde). « Quoi de neuf ? » puis « Et quoi d'autre ? » jusqu'à « C'est tout ce que je sais. ». Les listes de personnes passent par des catégories (autour de toi, château, garde, village).
+
+### 30. Gagner durablement l'estime des paysans
+- **Adresse** : http://localhost:5173/?jour=1&heure=7&x=10&y=26&or=40
+- **À faire** : travaille 3 heures d'un coup avec un fermier (F → Proposer → Ton aide → 3 heures), offre-lui un petit cadeau, et reviens le voir deux jours plus tard.
+- **À observer** : son avis sur toi reste nettement positif (avant, il retombait vite à 0). En répétant avec plusieurs paysans, le chemin du peuple devient atteignable.
+
+### 31. La nuit
+- **À faire** : le soir (après 20 h), loin de tout, appuie sur N.
+- **À observer** : « Tu dors à la belle étoile… », réveil à 6 h.
+
+### 32. L'amende, puis plus rien
+- **À faire** : vole la bourse d'un garde (E), accepte de payer.
+- **À observer** : plus personne ne poursuit, et le village ne répète plus « la garde recherche l'étranger » (il raconte plutôt ton vol).

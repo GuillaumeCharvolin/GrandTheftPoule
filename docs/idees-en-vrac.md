@@ -38,3 +38,9 @@ Idées pas encore tranchées.
 - Le monde doit annoncer ce qui se trame de façon organique : un garde qui dit « Les nobles se rassemblent, comme tous les lundis ! », des PNJ qui commentent les événements de la semaine, les rumeurs qui expliquent les causes.
 - Savoir qu'on est recherché sans bandeau dans l'interface (retiré à la demande de l'utilisateur) : les gens qui te regardent de travers, une affiche, un garde qui te dévisage, une rumeur entendue.
 
+## La nuit (retour de test n°2)
+- Pour l'instant : on peut dormir (N). Pistes : cambriolages (maisons dont les habitants dorment), taverne du soir (rumeurs, jeux d'argent ?), rencontres secrètes (complots, la princesse), bandits la nuit (menace → gameplay « bien »), gardes de nuit moins nombreux.
+
+## Les PNJ parlent d'eux à la 1ʳᵉ personne (retour de test n°2) — plus tard
+- Le marchand dit « Ysengrin a vendu… » au lieu de « J'ai vendu… ».
+

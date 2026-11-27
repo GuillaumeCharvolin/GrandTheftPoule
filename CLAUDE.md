@@ -7,6 +7,7 @@ Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 - Claude écrit le code ; l'utilisateur lance le jeu et dit ce qui marche ou non. Il ne veut pas entrer dans les détails du code.
 - Avancer par incréments (voir `docs/architecture.md`), avec des tests automatiques de la simulation et des captures d'écran (`node scripts/screenshot.cjs <url> <png>`).
 - Toute nouvelle décision de design reste consignée dans `docs/`.
+- **À chaque incrément livré, donner des scénarios de test précis** (adresse de départ, actions, ce qu'il faut observer) et les ajouter à `docs/scenarios-test.md`.
 
 ## Technique
 - TypeScript + Phaser 3, Vite, Vitest.
@@ -19,6 +20,8 @@ Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 - `docs/idees-en-vrac.md` : idées non tranchées, à rediscuter.
 - `docs/mvp-village.md` : carte, habitants, routines et semaine du MVP.
 - `docs/architecture.md` : structure du code et incréments.
+- `docs/roles.md` : rôles, charges, missions, demandes, opinions, rumeurs, attentes.
+- `docs/scenarios-test.md` : scénarios à jouer pour tester chaque incrément.
 
 ## Contexte utilisateur
 - Deux machines : PC Windows (gaming) et PC Ubuntu (code). GitHub = point central.

@@ -14,6 +14,8 @@ export interface VillagerDef {
   cls: ClassId;
   attrs: Attributes;
   young?: boolean;
+  /** Une femme (pour accorder les phrases : « ma fille », « mon épouse »). */
+  fem?: boolean;
   gold: number;
   links?: { kind: LinkKind; with: string }[];
 }
@@ -22,10 +24,10 @@ export const VILLAGERS: VillagerDef[] = [
   { id: 'aldric', name: 'Aldric', cls: 'courtisan', gold: 50,
     attrs: { maison: 'maison_chateau', travail: 'chateau_trone' },
     links: [{ kind: 'parent', with: 'isaure' }] },
-  { id: 'isaure', name: 'Isaure', cls: 'courtisan', young: true, gold: 10,
+  { id: 'isaure', name: 'Isaure', cls: 'courtisan', fem: true, young: true, gold: 10,
     attrs: { maison: 'maison_chateau' },
     links: [{ kind: 'enfant', with: 'aldric' }] },
-  { id: 'ermengarde', name: 'Ermengarde', cls: 'courtisan', gold: 20,
+  { id: 'ermengarde', name: 'Ermengarde', cls: 'courtisan', fem: true, gold: 20,
     attrs: { maison: 'maison_chateau', travail: 'chateau_salle' },
     links: [{ kind: 'epoux', with: 'hugo' }] },
   { id: 'baudouin', name: 'Baudouin', cls: 'courtisan', gold: 30,
@@ -48,7 +50,7 @@ export const VILLAGERS: VillagerDef[] = [
     attrs: { maison: 'maison_caserne' },
     links: [{ kind: 'neveu', with: 'fulbert' }] },
 
-  { id: 'mahaut', name: 'Mahaut', cls: 'herboriste', gold: 12,
+  { id: 'mahaut', name: 'Mahaut', cls: 'herboriste', fem: true, gold: 12,
     attrs: { maison: 'maison_herboristerie', travail: 'herboristerie', rang: 'maitre' },
     links: [{ kind: 'epoux', with: 'arnaud' }, { kind: 'parent', with: 'perrin' }] },
   { id: 'perrin', name: 'Perrin', cls: 'herboriste', young: true, gold: 2,
@@ -58,13 +60,13 @@ export const VILLAGERS: VillagerDef[] = [
     attrs: { maison: 'maison_taverne', travail: 'taverne_comptoir' },
     links: [{ kind: 'epoux', with: 'aude' }] },
 
-  { id: 'berthe', name: 'Berthe', cls: 'fermier', gold: 3,
+  { id: 'berthe', name: 'Berthe', cls: 'fermier', fem: true, gold: 3,
     attrs: { maison: 'maison_baudouin', travail: 'champs' },
     links: [{ kind: 'epoux', with: 'baudouin' }] },
   { id: 'josse', name: 'Josse', cls: 'fermier', gold: 5,
     attrs: { maison: 'ferme_josse', travail: 'champs' },
     links: [{ kind: 'epoux', with: 'guillemette' }, { kind: 'rival', with: 'raoul' }] },
-  { id: 'guillemette', name: 'Guillemette', cls: 'fermier', gold: 3,
+  { id: 'guillemette', name: 'Guillemette', cls: 'fermier', fem: true, gold: 3,
     attrs: { maison: 'ferme_josse', travail: 'champs' },
     links: [{ kind: 'epoux', with: 'josse' }] },
   { id: 'raoul', name: 'Raoul', cls: 'fermier', gold: 4,
@@ -76,7 +78,7 @@ export const VILLAGERS: VillagerDef[] = [
   { id: 'enguerrand', name: 'Enguerrand', cls: 'bucheron', gold: 3,
     attrs: { maison: 'cabane_enguerrand', travail: 'foret' },
     links: [{ kind: 'ami', with: 'gautier' }] },
-  { id: 'aude', name: 'Aude', cls: 'saunier', gold: 4,
+  { id: 'aude', name: 'Aude', cls: 'saunier', fem: true, gold: 4,
     attrs: { maison: 'maison_taverne', travail: 'marais_salants' },
     links: [{ kind: 'epoux', with: 'gervais' }, { kind: 'frere', with: 'fulbert' }] },
   { id: 'fulbert', name: 'Fulbert', cls: 'saunier', gold: 3,
@@ -105,4 +107,14 @@ export function childrenOf(id: string): string[] {
     }
   }
   return [...out];
+}
+
+/** Est-ce une femme ? (le joueur et les inconnus : non) */
+export function isFem(id: string): boolean {
+  return !!VILLAGERS.find((v) => v.id === id)?.fem;
+}
+
+/** Le lien écrit à la main de `a` vers `b`, s'il existe. */
+export function linkOf(a: string, b: string): LinkKind | undefined {
+  return VILLAGERS.find((v) => v.id === a)?.links?.find((l) => l.with === b)?.kind;
 }

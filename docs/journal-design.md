@@ -669,3 +669,15 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 - **Indice** : voir quelqu'un avec un objet qui correspond à un crime non résolu crée un indice contre lui (poids d'un témoin oculaire × 0,7 ; épée × 0,3, et jamais pour un garde). Il mène à un procès, pas à une exécution sur-le-champ.
 - **Dénoncer** à un garde, au capitaine ou au roi : un garde va fouiller la personne. S'il trouve l'objet, c'est un indice qu'il a vu lui-même ; sinon, le dénonciateur perd sa confiance.
 
+
+## Retour de test — portes et répliques d'indication
+
+**Retour :** les portes ont des incohérences visuelles et de gameplay. La réplique des paysans sur l'insurrection est bizarre (« le trésor du roi est encore bien rempli » : un nouveau joueur ne comprend pas). Celle du capitaine est explicite. Celle des nobles ne l'est pas : « je vote pour Isaure » ne dit pas qu'on peut les convaincre. Les phrases d'indication devraient être du style « Isaure, car c'est ma courtisane préférée » ou « Trahir le roi ? Il est riche et puissant, pourquoi faire ? ». Que peut-on vendre au marché ?
+
+**Décisions :**
+- **Règle générale des répliques d'indication** : un PNJ ne donne jamais un état brut ; il donne **sa raison**, avec ses mots, et cette raison désigne le levier du joueur. Module `src/sim/reasons.ts` (réutilisable) : « c'est ma fille », « elle a le sang royal », « tu as travaillé à mes côtés », « tu as été généreux avec moi », « c'est celle que j'estime le plus à la cour ». Les personnages ont un genre (`fem` dans `villagers.ts`) pour accorder.
+- **Nobles** : « Si le roi venait à mourir, je voterais pour Isaure : elle a le sang royal. » + où en est le joueur, en mots (« tu as su me plaire, encore quelques attentions… » / « tu as encore du chemin à faire » / « je te connais à peine »).
+- **Paysans** : la réplique explique la mécanique : l'or du roi paie ses gardes ; il ne vit que de nos impôts ; si on cessait de les payer, son trésor se viderait. Puis : moi, te suivrais-je ? Et les autres ?
+- **Capitaine** : même style (« Trahir le roi ? Il est riche et il nous paie bien. Mes hommes l'aiment : pourquoi faire ? »).
+- **Portes** : la porte du château (qui ne ferme aucune maison) est toujours ouverte, et dessinée ouverte. Une porte s'ouvre à l'image quand quelqu'un la franchit (les habitants ont la clé, même la nuit). Les dormeurs sont dessinés **couchés** avec « z z » : on comprend pourquoi leur porte est fermée.
+- **Le marché** : aujourd'hui, Ysengrin (jour 3, 6 h–18 h) rachète n'importe quel objet à moitié prix, sans poser de questions : c'est un receleur. Il n'y a pas encore de produit honnête à vendre (voir `idees-en-vrac.md`).

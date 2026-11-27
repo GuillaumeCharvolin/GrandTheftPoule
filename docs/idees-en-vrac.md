@@ -44,3 +44,10 @@ Idées pas encore tranchées.
 ## Les PNJ parlent d'eux à la 1ʳᵉ personne (retour de test n°2) — plus tard
 - Le marchand dit « Ysengrin a vendu… » au lieu de « J'ai vendu… ».
 
+
+## Le marché : que vendre honnêtement ? (à trancher)
+Aujourd'hui, seul Ysengrin (jour 3) rachète, à moitié prix et sans question : c'est un receleur, l'or vient donc surtout du vol.
+Pistes pour un revenu honnête :
+- **Le travail produit quelque chose** : aider aux champs donne du blé, à la forêt du bois, aux marais du sel. On le vend au marché du jour 3 (aux fermiers ou à Ysengrin) ou on l'offre.
+- **Récolter seul** : ramasser du bois mort, pêcher, cueillir des herbes (pour Mahaut), sans voler personne.
+- **Des services payés** : escorter le collecteur, porter la lettre de paix à la place du messager, garder une maison.

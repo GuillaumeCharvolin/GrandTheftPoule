@@ -228,17 +228,17 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### 43. Où en suis-je avec les nobles ?
 - **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=9 (grande salle du château)
 - **À faire** : parle à Baudouin ou Ermengarde : Demander → « Voterais-tu pour moi ? ». Offre-leur de l'or (Donner), puis redemande.
-- **À observer** : au début, « Ce ne sont pas tes affaires » (ils ne te connaissent pas). Puis « Pour Isaure, elle a le sang royal. », « … Mais tu n'es pas loin derrière. », et enfin « Pour toi. Tu as su te faire apprécier à la cour. »
+- **À observer** : « Si le roi venait à mourir, je voterais pour Isaure : elle a le sang royal. Toi ? Tu as encore du chemin à faire pour me convaincre. » Après deux cadeaux : « … Mais toi aussi, tu as su me plaire. Encore quelques attentions, et ma voix pourrait être à toi. » Enfin : « … je voterais pour toi : tu as été généreux avec moi. » Isaure, elle, vote « Ermengarde, faute de mieux ».
 
 ### 44. La garde me suivrait-elle ?
 - **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=17 (devant la porte du château)
 - **À faire** : trouve Hugo (le capitaine, il patrouille) : Demander → « La garde me suivrait-elle ? ».
-- **À observer** : il dit ce qui bloque, dans l'ordre : « Je ne te connais pas assez pour risquer ma tête », « Mes hommes ne te suivraient pas », « La garde est fidèle au roi », « Les nobles nous tiendraient tête » ; quand tout est prêt : « Oui. Dis un mot, et la garde marche avec toi. » (la question ne déclenche rien).
+- **À observer** : il dit ce qui bloque, dans l'ordre : « Trahir le roi ? Pour un inconnu ? », « Moi, je te suivrais. Mais mes hommes ne te connaissent pas », « Trahir le roi ? Il est riche et il nous paie bien… pourquoi faire ? » (ou « Le roi ne peut plus nous payer… » si le trésor est vide), « Les gardes respectent trop les nobles » ; quand tout est prêt : « Oui. Dis un mot, et la garde marche avec toi. » (la question ne déclenche rien).
 
 ### 45. Le village me suivrait-il ?
 - **Adresse** : http://localhost:5173/?jour=2&heure=10&x=16&y=20 (près des champs)
 - **À faire** : parle à Josse : Demander → « Le village me suivrait-il ? ». Travaille avec lui (Aider → 3 h), redemande.
-- **À observer** : « Moi ? Il faudrait que je te connaisse mieux » puis « Moi, oui. », le compte « X sur Y d'entre nous te suivraient ; il en faut plus de la moitié », l'état du trésor et le nombre de foyers en grève.
+- **À observer** : il explique le mécanisme : « Tant que le roi a de l'or pour payer ses gardes, ce serait de la folie. Il ne vit que de nos impôts : si on cessait de les payer, son trésor se viderait vite. » Puis sa position (« je ne te connais pas assez » → « je commence à te faire confiance » → « je te suivrai ») et celle des autres (« X sur Y te suivraient ; il en faudrait plus de la moitié »).
 
 ### 46. « Que va-t-il arriver à… ? »
 - **À faire** : vole une poule devant un garde, refuse de te rendre, fais-toi mettre au cachot. Ou fais accuser Raoul (scénario 39). Puis demande à un garde : Demander → « Que va-t-il arriver à… ? » → toi ou Raoul.
@@ -260,3 +260,11 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### 50. Le travail paie
 - **À faire** : Aider un fermier 3 h.
 - **À observer** : 6 pièces d'or, et une forte hausse de son estime. Pas plus de 3 h par jour.
+
+### 51. Les portes (deuxième version)
+- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=13 (cour du château)
+- **À observer** : la grande porte du château est toujours ouverte (ouverture sombre). Dans la caserne, Thibaut (garde de nuit) **dort couché**, avec « z z » au-dessus : sa porte est fermée, on ne peut pas entrer. Le soir, quand un habitant rentre chez lui, sa porte s'ouvre le temps qu'il passe.
+
+### 52. Les dormeurs de nuit
+- **Adresse** : http://localhost:5173/?jour=2&heure=23&x=16&y=20
+- **À observer** : à travers le village, les habitants sont couchés avec « z z ». Toutes les portes sont fermées ; on ne peut entrer nulle part.

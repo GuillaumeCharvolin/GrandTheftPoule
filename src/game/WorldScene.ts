@@ -3,7 +3,7 @@
 import Phaser from 'phaser';
 import { World } from '../sim/world';
 import { CLASS_LABEL, isKO, type Character } from '../sim/character';
-import { isBehind } from '../sim/perception';
+import { isAsleep, isBehind } from '../sim/perception';
 import { attack, buy, BUYERS, characterInFront, itemInReach, isWorking, put, sell, SHOPS, take, TALK_REACH, type ActionResult } from '../sim/actions';
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
@@ -53,7 +53,7 @@ export class WorldScene extends Phaser.Scene {
   /** Texte affiché au centre de l'écran pendant une transition. */
   cutsceneText = '';
   private jailShown = false;
-  private doors: { img: Phaser.GameObjects.Image; building: import('../sim/buildings').Building }[] = [];
+  private doors: { img: Phaser.GameObjects.Image; building: import('../sim/buildings').Building; x: number; y: number }[] = [];
   /** Surbrillance de ce avec quoi on peut interagir, et rappel des touches. */
   private highlight!: Phaser.GameObjects.Ellipse;
   private hint!: Phaser.GameObjects.Text;
@@ -99,7 +99,16 @@ export class WorldScene extends Phaser.Scene {
     for (const b of this.world.buildings.buildings) {
       for (const d of b.doors) {
         const img = this.add.image(d.x * TILE, d.y * TILE, 'porte_fermee').setOrigin(0, 0).setDepth(1);
-        this.doors.push({ img, building: b });
+        this.doors.push({ img, building: b, x: d.x, y: d.y });
+      }
+    }
+    // Les portails qui ne ferment aucune maison (la porte du château) sont toujours ouverts.
+    const m = this.world.map;
+    for (let y = 0; y < m.height; y++) {
+      for (let x = 0; x < m.width; x++) {
+        if (m.tile(x, y) === 'porte' && !this.world.buildings.byDoor.has(`${x},${y}`)) {
+          this.add.image(x * TILE, y * TILE, 'porte_ouverte').setOrigin(0, 0).setDepth(1);
+        }
       }
     }
 
@@ -168,7 +177,10 @@ export class WorldScene extends Phaser.Scene {
     this.syncViews();
     this.updateHighlight(canAct);
     for (const d of this.doors) {
-      const open = doorOpen(d.building, this.world.characters, this.world.clock.hour, this.world.clock.t);
+      // Ouverte si on peut entrer, ou tant que quelqu'un la franchit (les habitants ont la clé).
+      const passing = this.world.characters.some((c) => c.alive && !c.offmap &&
+        Math.floor(c.pos.x) === d.x && Math.floor(c.pos.y) === d.y);
+      const open = passing || doorOpen(d.building, this.world.characters, this.world.clock.hour, this.world.clock.t);
       const key = open ? 'porte_ouverte' : 'porte_fermee';
       if (d.img.texture.key !== key) d.img.setTexture(key);
     }
@@ -625,6 +637,10 @@ export class WorldScene extends Phaser.Scene {
       if (ko) {
         v.sprite.setAngle(90).clearTint().setDepth(6 + y / 1000);
         v.facing.setVisible(false);
+      } else if (c.alive && isAsleep(c)) {
+        // Endormi : couché, sans flèche de regard.
+        v.sprite.setAngle(90).clearTint().setDepth(6 + y / 1000);
+        v.facing.setVisible(false);
       } else if (c.alive) {
         v.sprite.setAngle(0).clearTint();
         v.facing.setPosition(x + c.facing.x * 13, y + 12 + c.facing.y * 7).setRotation(Math.atan2(c.facing.y, c.facing.x)).setDepth(depth - 0.5);
@@ -633,11 +649,13 @@ export class WorldScene extends Phaser.Scene {
       }
 
       // On ne voit le nom que des gens proches (ou tout le monde en mode debug).
-      const near = Math.hypot(c.pos.x - p.pos.x, c.pos.y - p.pos.y) < 4;
-      const showLabel = c.isPlayer || near || this.debug;
+      const dist = Math.hypot(c.pos.x - p.pos.x, c.pos.y - p.pos.y);
+      const near = dist < 4;
+      const asleep = c.alive && !ko && isAsleep(c);
+      const showLabel = c.isPlayer || near || this.debug || (asleep && dist < BUBBLE_ICON_RANGE);
       v.label.setVisible(showLabel);
       if (showLabel) {
-        const text = !c.alive ? `${c.name} (mort)` : ko ? `${c.name} (assommé)` : this.debug && !c.isPlayer ? `${c.name} · ${c.brain.activityLabel}` : c.name;
+        const text = !c.alive ? `${c.name} (mort)` : ko ? `${c.name} (assommé)` : asleep ? (near || this.debug ? `${c.name} (dort) z z` : 'z z') : this.debug && !c.isPlayer ? `${c.name} · ${c.brain.activityLabel}` : c.name;
         if (v.label.text !== text) v.label.setText(text);
         v.label.setPosition(x, y - 22).setDepth(9000 + y);
       }

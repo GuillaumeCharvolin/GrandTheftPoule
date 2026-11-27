@@ -15,6 +15,7 @@ import { COURONNE, type Item } from './items';
 import { knows, learn } from './memory';
 import { changeOpinion, opinion } from './social';
 import { PLACES } from '../data/places';
+import { joinFr, reasonsToLike } from './reasons';
 import { TUNING } from '../data/tuning';
 import type { World } from './world';
 
@@ -85,12 +86,17 @@ export function ballot(world: World, voter: Character): Character | undefined {
   let best: Character | undefined, bestScore = -Infinity;
   for (const c of candidates(world)) {
     if (c === voter) continue;
-    const royal = world.royalBlood.includes(c.id) ? TUNING.bonusSangRoyal * (world.voteSuspicion ? 2 : 1) : 0;
-    const stranger = world.voteSuspicion && c.cls === 'sans-metier' ? TUNING.mefianceEtranger : 0;
-    const score = opinion(voter, c.id) + royal - stranger;
+    const score = voteScore(world, voter, c);
     if (score > bestScore) { best = c; bestScore = score; }
   }
   return best;
+}
+
+/** Le poids d'un candidat aux yeux d'un noble : son estime, plus le sang royal, moins la méfiance envers l'étranger. */
+export function voteScore(world: World, voter: Character, c: Character): number {
+  const royal = world.royalBlood.includes(c.id) ? TUNING.bonusSangRoyal * (world.voteSuspicion ? 2 : 1) : 0;
+  const stranger = world.voteSuspicion && c.cls === 'sans-metier' ? TUNING.mefianceEtranger : 0;
+  return opinion(voter, c.id) + royal - stranger;
 }
 
 export function runVote(world: World): void {
@@ -126,12 +132,21 @@ export function coupObstacle(world: World, captain: Character): string | undefin
   const p = world.player;
   const guards = world.npcs.filter((g) => g.alive && g.cls === 'garde');
   const k = king(world);
-  if (opinion(captain, p.id) < TUNING.coupCapitaine) return 'Je ne te connais pas assez pour risquer ma tête.';
-  if (avg(guards.map((g) => opinion(g, p.id))) < TUNING.coupGardesJoueur) return 'Mes hommes ne te suivraient pas.';
-  if (k && avg(guards.map((g) => opinion(g, k.id))) > TUNING.coupGardesRoi) return 'La garde est fidèle au roi.';
+  if (opinion(captain, p.id) < TUNING.coupCapitaine) {
+    return 'Trahir le roi ? Pour un inconnu ? Je ne te connais pas assez pour risquer ma tête.';
+  }
+  if (avg(guards.map((g) => opinion(g, p.id))) < TUNING.coupGardesJoueur) {
+    return 'Moi, je te suivrais. Mais mes hommes ne te connaissent pas : gagne d\'abord leur respect.';
+  }
+  if (k && avg(guards.map((g) => opinion(g, k.id))) > TUNING.coupGardesRoi) {
+    const paid = (treasury(world)?.gold ?? 0) >= TUNING.paieGarde;
+    return paid
+      ? 'Trahir le roi ? Il est riche et il nous paie bien. Mes hommes l\'aiment : pourquoi faire ?'
+      : 'Le roi ne peut plus nous payer… mais mes hommes lui restent fidèles. Pas encore.';
+  }
   const nobles = voters(world);
   if (avg(guards.flatMap((g) => nobles.map((n) => opinion(g, n.id)))) > TUNING.coupGardesNobles) {
-    return 'Les nobles nous tiendraient tête. Pas maintenant.';
+    return 'Les gardes respectent trop les nobles : la cour nous tiendrait tête. Pas maintenant.';
   }
   return undefined;
 }
@@ -243,16 +258,23 @@ export function warThreatTick(world: World): void {
 
 /** À un noble : « Si le roi mourait, pour qui voterais-tu ? » */
 export function askVote(world: World, noble: Character): { ok: boolean; text: string } {
-  if (opinion(noble, world.player.id) < TUNING.trustThreshold) return { ok: false, text: 'Ce ne sont pas tes affaires.' };
+  const p = world.player;
+  if (opinion(noble, p.id) < TUNING.trustThreshold) return { ok: false, text: 'Pourquoi le dirais-je à quelqu\'un comme toi ?' };
   const b = ballot(world, noble);
   if (!b) return { ok: true, text: 'Je ne sais pas.' };
-  if (b.isPlayer) return { ok: true, text: 'Pour toi. Tu as su te faire apprécier à la cour.' };
-  const second = candidates(world).filter((c) => c !== noble && c !== b)
-    .sort((x, y) => opinion(noble, y.id) - opinion(noble, x.id))[0];
-  const close = second?.isPlayer ? ' Mais tu n\'es pas loin derrière.' : '';
-  const troubled = world.voteAt !== undefined && world.voteSuspicion
-    ? ' Le roi est mort dans des circonstances troubles : ce n\'est pas le moment de confier la couronne à un étranger.' : '';
-  return { ok: true, text: `Pour ${b.name}${world.royalBlood.includes(b.id) ? ', elle a le sang royal' : ''}.${close}${troubled}` };
+  const when = world.voteAt !== undefined ? 'Demain matin, je voterai pour'
+    : world.charges.roi ? 'Si le roi venait à mourir, Dieu l\'en garde, je voterais pour' : 'Je voterais pour';
+  if (b.isPlayer) return { ok: true, text: `${when} toi : ${joinFr(reasonsToLike(world, noble, p))}.` };
+  const why = reasonsToLike(world, noble, b);
+  let text = why[0] === 'faute de mieux' ? `${when} ${b.name}, faute de mieux.` : `${when} ${b.name} : ${joinFr(why)}.`;
+  // Et le joueur, où en est-il ? (dit avec des mots, pas des chiffres)
+  const gap = voteScore(world, noble, b) - voteScore(world, noble, p);
+  if (world.voteAt !== undefined && world.voteSuspicion) {
+    text += ' Le roi est mort dans des circonstances troubles : ce n\'est pas le moment de confier la couronne à un étranger.';
+  } else if (gap < 15 && opinion(noble, p.id) >= 20) text += ' Mais toi aussi, tu as su me plaire. Encore quelques attentions, et ma voix pourrait être à toi.';
+  else if (gap < 40 && opinion(noble, p.id) >= 0) text += ' Toi ? Tu as encore du chemin à faire pour me convaincre.';
+  else text += ' Toi ? Je te connais à peine. Un étranger sur le trône, il faudrait que je t\'estime beaucoup.';
+  return { ok: true, text };
 }
 
 /** Au capitaine : « La garde me suivrait-elle ? » (sans rien déclencher) */
@@ -265,9 +287,20 @@ export function askGuardSupport(world: World, captain: Character): { ok: boolean
 export function askPeople(world: World, npc: Character): { ok: boolean; text: string } {
   const { total, support } = peopleSupport(world);
   const t = treasury(world)?.gold ?? 0;
-  const tresor = t <= 0 ? 'Et le trésor du roi est vide !' : t < 30 ? 'On dit que le trésor du roi s\'épuise.' : 'Mais le trésor du roi est encore bien rempli.';
-  const me = opinion(npc, world.player.id) >= TUNING.peupleSoutien ? 'Moi, oui.' : 'Moi ? Il faudrait que je te connaisse mieux.';
   const strikers = world.npcs.filter((c) => c.alive && c.onStrike).length;
-  const greve = strikers ? ` ${strikers} foyer${strikers > 1 ? 's ont' : ' a'} cessé de payer l'impôt.` : '';
-  return { ok: true, text: `${me} En tout, ${support} sur ${total} d'entre nous te suivraient ; il en faut plus de la moitié. ${tresor}${greve}` };
+  // 1. Le moment est-il venu ? Tout dépend de l'or du roi, qui paie ses gardes.
+  let when: string;
+  if (t <= 0) when = 'Le roi n\'a plus un sou pour payer ses gardes : c\'est le moment ou jamais !';
+  else if (t < 30) when = 'On dit que le trésor du roi s\'épuise. Quand il ne pourra plus payer ses gardes, plus rien ne nous retiendra.';
+  else when = 'Se soulever ? Tant que le roi a de l\'or pour payer ses gardes, ce serait de la folie. Il ne vit que de nos impôts : si on cessait de les payer, son trésor se viderait vite.';
+  if (strikers) when += ` Déjà ${strikers} foyer${strikers > 1 ? 's refusent' : ' refuse'} de payer l'impôt.`;
+  // 2. Et toi, te suivrait-on ?
+  const op = opinion(npc, world.player.id);
+  const me = op >= TUNING.peupleSoutien ? ' Ce jour-là, moi, je te suivrai.'
+    : op >= TUNING.peupleSoutien / 2 ? ' Toi, je commence à te faire confiance. Encore un peu, et je te suivrai.'
+    : ' Mais te suivre, toi ? Je ne te connais pas assez.';
+  const all = support * 2 > total ? ' Et la plupart d\'entre nous parlent de toi en bien.'
+    : support === 0 ? ' Et pour l\'instant, personne ici n\'est prêt à te suivre.'
+    : ` Ici, ${support} sur ${total} te suivraient ; il en faudrait plus de la moitié.`;
+  return { ok: true, text: when + me + all };
 }

@@ -129,9 +129,12 @@ describe('mort royale suspecte et progression lisible', () => {
   it('les PNJ disent où tu en es', async () => {
     const { askVote, askGuardSupport, askPeople } = await import('../src/sim/throne');
     const world = new World({ startDay: 2, startHour: 10 });
-    expect(askVote(world, world.byId('baudouin')!).text).toMatch(/Isaure/);
-    expect(askGuardSupport(world, world.byId('hugo')!).ok).toBe(false);
-    expect(askPeople(world, world.byId('josse')!).text).toMatch(/0 sur 8/);
+    // Les nobles donnent leur raison : on comprend qu'on peut les faire changer d'avis.
+    expect(askVote(world, world.byId('baudouin')!).text).toMatch(/Isaure : elle a le sang royal/);
+    expect(askGuardSupport(world, world.byId('hugo')!).text).toMatch(/Trahir le roi/);
+    // Les paysans expliquent le mécanisme : l'or du roi paie ses gardes, l'impôt le remplit.
+    expect(askPeople(world, world.byId('josse')!).text).toMatch(/payer ses gardes.*impôts/);
+    expect(askPeople(world, world.byId('josse')!).text).toMatch(/personne ici n'est prêt/);
   });
 });
 
@@ -145,5 +148,19 @@ describe('vote après une mort suspecte', () => {
     world.kill(aldric, world.player, 'meurt', false, 'poison');
     if (world.voteAt === undefined) onKingDeath(world, aldric, true);
     expect(askVote(world, baudouin).text).toMatch(/circonstances troubles/);
+  });
+});
+
+describe('les raisons', () => {
+  it('chacun dit pourquoi il préfère quelqu\'un, avec ses mots', async () => {
+    const { reasonsToLike } = await import('../src/sim/reasons');
+    const world = new World({ startDay: 2, startHour: 10 });
+    const josse = world.byId('josse')!;
+    expect(reasonsToLike(world, josse, world.byId('guillemette')!)).toContain('c\'est mon épouse');
+    expect(reasonsToLike(world, world.byId('aldric')!, world.byId('isaure')!)).toContain('c\'est ma fille');
+    world.player.gold = 10;
+    const { offerGold } = await import('../src/sim/talk');
+    offerGold(world, josse, 5);
+    expect(reasonsToLike(world, josse, world.player)).toContain('tu as été généreux avec moi');
   });
 });

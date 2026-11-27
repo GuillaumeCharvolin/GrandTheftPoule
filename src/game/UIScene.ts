@@ -122,7 +122,15 @@ export class UIScene extends Phaser.Scene {
     this.cutsceneText.setText(ws.cutsceneText);
     this.menuText.setVisible(!!this.menu);
     if (this.menu) {
-      const lines = this.menu.options.map((o, i) => `${i === this.menuIndex ? '>' : ' '} ${i + 1}. ${o.label}`);
+      // Les longues listes défilent : on n'affiche que 12 lignes autour de la sélection.
+      const all = this.menu.options;
+      const start = Math.max(0, Math.min(this.menuIndex - 5, all.length - 12));
+      const lines = all.slice(start, start + 12).map((o, k) => {
+        const i = start + k;
+        return `${i === this.menuIndex ? '>' : '\u00a0'} ${i < 9 ? `${i + 1}.` : '  '} ${o.label}`;
+      });
+      if (start > 0) lines.unshift('\u00a0   ▲');
+      if (start + 12 < all.length) lines.push('\u00a0   ▼');
       const foot = this.menu.closable === false ? '' : '\n\nÉchap : fermer';
       this.menuText.setText(`${this.menu.title}\n\n${lines.join('\n')}${foot}`);
     }

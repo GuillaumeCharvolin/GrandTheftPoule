@@ -39,6 +39,8 @@ interface WorldState {
   due: string[];
   wanted: Record<string, Wanted>;
   judged: number[];
+  playerLies: number;
+  taxCollectedByPlayer: number;
 }
 
 /** Une demande faite au joueur par un PNJ : le jeu attend sa réponse (oui / non). */
@@ -74,6 +76,10 @@ export class World {
   due = new Set<string>();
   /** Personnes recherchées par la garde, et la sanction qui les attend. */
   wanted: Record<string, Wanted> = {};
+  /** Nombre de mensonges du joueur (pour le défi « ne jamais mentir »). */
+  playerLies = 0;
+  /** Impôt collecté par le joueur s'il est collecteur, pas encore remis au roi. */
+  taxCollectedByPlayer = 0;
   /** Ceux qui viennent de refuser de se rendre : les gardes ne les somment plus, ils frappent. */
   resisting: Record<string, number> = {};
   /** Faits déjà jugés (on ne punit pas deux fois pour la même chose). */
@@ -451,6 +457,8 @@ export class World {
       due: [...this.due],
       wanted: this.wanted,
       judged: this.judged,
+      playerLies: this.playerLies,
+      taxCollectedByPlayer: this.taxCollectedByPlayer,
     };
     return JSON.stringify(state);
   }
@@ -468,6 +476,8 @@ export class World {
     this.due = new Set(s.due ?? []);
     this.wanted = s.wanted ?? {};
     this.judged = s.judged ?? [];
+    this.playerLies = s.playerLies ?? 0;
+    this.taxCollectedByPlayer = s.taxCollectedByPlayer ?? 0;
     this.playerPrompt = undefined;
     this.spotOwners.clear();
     for (const c of this.npcs) c.brain.activityKey = '';

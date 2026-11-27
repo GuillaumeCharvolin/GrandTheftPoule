@@ -2,11 +2,13 @@
 
 import Phaser from 'phaser';
 import { World } from '../sim/world';
-import { isKO, type Character } from '../sim/character';
+import { CLASS_LABEL, isKO, type Character } from '../sim/character';
 import { attack, buy, BUYERS, characterInFront, isWorking, put, sell, SHOPS, take, TALK_REACH, type ActionResult } from '../sim/actions';
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
+import { askOpinion, askRumor, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
+import { taxpayers } from '../sim/missions';
 import { SENTENCE_LABEL } from '../sim/justice';
 import { characterTexture, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeItemTextures, TILE } from './textures';
 import type { MenuOption, UIScene } from './UIScene';
@@ -160,34 +162,170 @@ export class WorldScene extends Phaser.Scene {
     if (r.message) this.world.say(r.message);
   }
 
-  // ─── Parler (version provisoire : acheter et vendre) ─────────────────────────
+  // ─── Parler : menu en arborescence ─────────────────────────────────────────
 
   private talk(): void {
     const p = this.world.player;
     const npc = characterInFront(this.world, p, TALK_REACH);
     if (!npc || !npc.alive) return this.world.say('Il n\'y a personne à qui parler.');
+    const can = canTalk(this.world, npc);
+    if (!can.ok) return this.world.say(`${npc.name} : « ${can.text} »`);
+    this.talkRoot(npc);
+  }
+
+  private who(c: Character): string {
+    const ch = chargesOf(this.world.charges, c.id)[0];
+    return `${c.name} (${ch ? CHARGE_LABEL[ch] : CLASS_LABEL[c.cls].toLowerCase()})`;
+  }
+
+  private talkRoot(npc: Character): void {
+    this.ui.openMenu({
+      title: this.who(npc),
+      options: [
+        { label: 'Demander…', action: () => this.talkAsk(npc) },
+        { label: 'Dire…', action: () => this.talkSay(npc) },
+        { label: 'Proposer…', action: () => this.talkOffer(npc) },
+        { label: 'Au revoir', action: () => {} },
+      ],
+    });
+  }
+
+  /** Affiche la réponse du PNJ, puis revient au menu principal de la conversation. */
+  private answer(npc: Character, r: Reply | ActionResult): void {
+    const text = 'text' in r ? `« ${r.text} »` : r.message;
+    this.ui.openMenu({
+      title: `${npc.name} : ${text}`,
+      options: [
+        { label: 'Continuer', action: () => (canTalk(this.world, npc).ok ? this.talkRoot(npc) : undefined) },
+        { label: 'Au revoir', action: () => {} },
+      ],
+    });
+  }
+
+  /** Choisir une personne du village (vivante). */
+  private choosePerson(title: string, npc: Character, cb: (id: string) => void, opts: { includeMe?: boolean; includeDead?: boolean } = {}): void {
+    const w = this.world;
+    const people = w.npcs.filter((c) => (c.alive || opts.includeDead) && c !== npc && !c.id.startsWith('ancien-'))
+      .sort((a, b) => a.name.localeCompare(b.name));
     const options: MenuOption[] = [];
+    if (opts.includeMe) options.push({ label: 'Toi-même (l\'étranger)', action: () => cb(w.player.id) });
+    for (const c of people) options.push({ label: this.who(c) + (c.alive ? '' : ' — mort'), action: () => cb(c.id) });
+    options.push({ label: '← Retour', action: () => this.talkRoot(npc) });
+    this.ui.openMenu({ title, options });
+  }
+
+  private talkAsk(npc: Character): void {
+    const w = this.world;
+    const options: MenuOption[] = [
+      { label: '« Quoi de neuf ? »', action: () => this.answer(npc, askRumor(w, npc)) },
+      { label: '« Que penses-tu de… ? »', action: () => this.choosePerson('Que penses-tu de… ?', npc, (id) => this.answer(npc, askOpinion(w, npc, id)), { includeMe: true }) },
+    ];
+    // Actions dédiées à ta charge.
+    if (w.charges.collecteur === w.player.id && taxpayers(w).includes(npc)) {
+      options.push({ label: '« L\'impôt du roi, s\'il te plaît. »', action: () => this.answer(npc, collectTax(w, npc)) });
+    }
+    options.push({ label: '← Retour', action: () => this.talkRoot(npc) });
+    this.ui.openMenu({ title: `Demander à ${npc.name}…`, options });
+  }
+
+  private talkSay(npc: Character): void {
+    const w = this.world;
+    this.ui.openMenu({
+      title: `Dire à ${npc.name}…`,
+      options: [
+        { label: 'Du bien de…', action: () => this.choosePerson('Dire du bien de…', npc, (id) => this.answer(npc, speakOf(w, npc, id, true))) },
+        { label: 'Du mal de…', action: () => this.choosePerson('Dire du mal de…', npc, (id) => this.answer(npc, speakOf(w, npc, id, false))) },
+        { label: 'Un fait… (vrai ou faux)', action: () => this.composeFact(npc) },
+        { label: '← Retour', action: () => this.talkRoot(npc) },
+      ],
+    });
+  }
+
+  /** Composer un fait en trois choix : [qui] → [a fait quoi] → [à qui]. */
+  private composeFact(npc: Character): void {
+    const w = this.world;
+    this.choosePerson('Un fait : qui ?', npc, (culprit) => {
+      const crimes = Object.entries(CLAIM_LABEL) as [ClaimCrime, string][];
+      this.ui.openMenu({
+        title: `${culprit === w.player.id ? 'Moi, je' : w.byId(culprit)?.name ?? '?'}…`,
+        options: [
+          ...crimes.map(([crime, label]) => ({
+            label,
+            action: () => this.choosePerson(`… ${label} qui ?`, npc,
+              (victim) => this.answer(npc, tellFact(w, npc, culprit, crime, victim)), { includeDead: crime === 'meurtre' }),
+          })),
+          { label: '← Retour', action: () => this.talkRoot(npc) },
+        ],
+      });
+    });
+  }
+
+  private talkOffer(npc: Character): void {
+    const w = this.world;
+    const p = w.player;
+    const options: MenuOption[] = [];
+    for (const amount of [5, 20]) {
+      if (p.gold >= amount) options.push({ label: `De l'or (${amount} pièces)`, action: () => this.answer(npc, offerGold(w, npc, amount)) });
+    }
+    if (p.inventory.length > 0) {
+      options.push({
+        label: 'Un objet…',
+        action: () => this.ui.openMenu({
+          title: `Offrir à ${npc.name}…`,
+          options: [
+            ...p.inventory.map((id) => ({ label: itemLabel(w.items.get(id)!), action: () => this.answer(npc, offerItem(w, npc, id)) })),
+            { label: '← Retour', action: () => this.talkRoot(npc) },
+          ],
+        }),
+      });
+    }
+    if (canHelp(npc)) options.push({ label: 'Ton aide (une heure de travail)', action: () => this.helpWork(npc) });
     if (SHOPS[npc.id] && isWorking(npc)) {
       for (const kind of SHOPS[npc.id]) {
-        options.push({
-          label: `Acheter : ${ITEM_INFO[kind].label} (${ITEM_INFO[kind].value} or)`,
-          action: () => this.report(buy(this.world, p, npc, kind)),
-        });
+        options.push({ label: `Acheter : ${ITEM_INFO[kind].label} (${ITEM_INFO[kind].value} or)`, action: () => this.answer(npc, buy(w, p, npc, kind)) });
       }
     }
     if (BUYERS.has(npc.id) && isWorking(npc)) {
       for (const id of p.inventory) {
-        const item = this.world.items.get(id)!;
+        const item = w.items.get(id)!;
         options.push({
           label: `Vendre : ${itemLabel(item)} (${Math.max(1, Math.floor(ITEM_INFO[item.kind].value / 2))} or)`,
-          action: () => this.report(sell(this.world, p, npc, id)),
+          action: () => this.answer(npc, sell(w, p, npc, id)),
         });
       }
     }
-    if (options.length === 0) {
-      return this.world.say(`${npc.name} n'a rien à te proposer. (Les vraies conversations arrivent bientôt.)`);
+    if (w.charges.collecteur === p.id && w.charges.roi === npc.id && w.taxCollectedByPlayer > 0) {
+      options.push({ label: 'Remettre l\'impôt collecté', action: () => this.answer(npc, handTaxToKing(w)) });
     }
-    this.ui.openMenu({ title: `${npc.name}`, options });
+    options.push({ label: '← Retour', action: () => this.talkRoot(npc) });
+    this.ui.openMenu({ title: `Proposer à ${npc.name}…`, options });
+  }
+
+  /** Une heure de travail : fondu, le temps passe, puis la réponse. */
+  private helpWork(npc: Character): void {
+    const r = work(this.world, npc);
+    if (!r.ok) return this.answer(npc, r);
+    this.fade(`Tu travailles une heure aux côtés de ${npc.name}…`, () => this.world.skipTo(this.world.clock.t + 25), () => this.answer(npc, r));
+  }
+
+  /** Fondu au noir avec un texte, pendant lequel on exécute `during`, puis retour à l'image. */
+  private fade(text: string, during: () => void, after?: () => void): void {
+    this.cutscene = true;
+    const cam = this.cameras.main;
+    cam.fadeOut(600, 0, 0, 0);
+    cam.once('camerafadeoutcomplete', () => {
+      this.cutsceneText = text;
+      this.time.delayedCall(1200, () => {
+        during();
+        this.syncViews();
+        this.cutsceneText = '';
+        cam.fadeIn(600, 0, 0, 0);
+        cam.once('camerafadeincomplete', () => {
+          this.cutscene = false;
+          after?.();
+        });
+      });
+    });
   }
 
   /** Un PNJ te demande quelque chose : oui ou non. */

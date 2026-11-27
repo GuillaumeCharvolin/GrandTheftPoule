@@ -16,7 +16,7 @@ export interface WorldEvent {
   t: number;
   actor: string;
   verb: 'prend' | 'pose' | 'attaque' | 'achete' | 'vend' | 'meurt' | 'disparait' | 'decouvre'
-    | 'recherche' | 'sanction';
+    | 'recherche' | 'sanction' | 'donne' | 'aide';
   target?: string;
   item?: ItemKind;
   /** À qui appartenait l'objet. */
@@ -27,6 +27,8 @@ export interface WorldEvent {
   detail?: string;
   /** Mort ou coup légitime (légitime défense, garde contre un criminel). */
   legit?: boolean;
+  /** Fait inventé (un mensonge du joueur) : il circule comme un vrai. */
+  lie?: boolean;
 }
 
 export interface ActionResult {

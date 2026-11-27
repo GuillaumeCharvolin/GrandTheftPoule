@@ -34,6 +34,23 @@ export const TUNING = {
   /** Temps maximal pour atteindre la personne à qui on demande (secondes réelles). */
   requestTimeout: 40,
 
+  // ── Parler et se faire aimer ──
+  /** En dessous de cette opinion, le PNJ refuse de te parler. */
+  refuseToTalk: -70,
+  /** Dire du bien / du mal de quelqu'un (multiplié par la confiance qu'on te fait). */
+  praise: 12,
+  flatter: 5,
+  insult: -15,
+  /** Cadeau : points d'opinion par pièce d'or de valeur, puis rendements décroissants. */
+  giftPerGold: 1.5,
+  giftDiminishing: 0.5,
+  /** Travailler une heure avec quelqu'un. */
+  workOpinion: 12,
+  workPay: 1,
+  workPerDay: 2,
+  /** Ceux qui voient (ou apprennent) une bonne action t'apprécient un peu plus. */
+  goodDeedSeen: 4,
+
   // ── Mémoire et rumeurs ──
   /** Nombre de faits retenus au maximum par personne (on oublie d'abord les moins intéressants). */
   memoryMax: 60,

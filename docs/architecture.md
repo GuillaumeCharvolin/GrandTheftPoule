@@ -27,6 +27,7 @@
 | `missions.ts` | Les charges actives (collecteur, capitaine, messager, roi) : déclencheurs horaires, missions par étapes, demandes. |
 | `memory.ts` | Faits (vus / entendus), rumeurs entre PNJ, silence par affection, rapports aux supérieurs, découverte des corps, attentes (disparitions). |
 | `justice.ts` | Statut légal (recherché, sanction), jugement (garde témoin, capitaine, réunion du jour 4), sommation, amende, cachot, exécution. |
+| `talk.ts` | Parler : demander (rumeur, avis), dire (vanter, médire, un fait vrai ou faux), proposer (or, objet, aide, achat), actions dédiées aux charges du joueur. |
 | `charges.ts` | Les charges (roi, capitaine, collecteur, messager), leurs insignes, et le calcul du rang (réel et perçu). |
 | `social.ts` | Opinions (point de départ, saturation, oubli) et réponse aux demandes. |
 | `npc.ts` | Le « cerveau » des PNJ : priorités (fuite/combat > demande > mission > schedule), aller voir et interpeller quelqu'un, réactions à ce qu'ils voient. |
@@ -45,7 +46,7 @@
 3a. ✅ **Rôles et demandes** : attributs, schedules de rôle à bifurcations, opinions, demandes entre PNJ (et au joueur), collecte de l'impôt avec escorte, messager et lettre, capitaine qui pourvoit les postes, roi qui nomme aux charges vacantes, bulles proches/icônes.
 3b. ✅ **Mémoire, rumeurs et attentes** : faits partagés quand on bavarde, silence par affection (sauf devoir des gardes), confiance, rapports au capitaine puis au roi, disparitions remarquées (époux, impôt, messager), découverte des corps.
 3c. ✅ **Justice** : assommé à 0 PV (achever = meurtre), jugement (garde témoin sur-le-champ, capitaine pour les crimes graves, réunion du jour 4 pour les vols), sommation, amende, cachot, exécution, gardes qui ferment les yeux, refus d'obtempérer.
-4. **Parler et se faire aimer** : menu en arborescence (demander, dire, proposer) ; offrir, rendre service, vanter / médire.
+4. ✅ **Parler et se faire aimer** : menu en arborescence (demander, dire, proposer) ; offrir, travailler, vanter / médire, mentir (un faux fait circule comme un vrai, jusqu'à la justice) ; les bonnes actions vues ou racontées font monter l'opinion.
 5. **Le trône** : paie des gardes, menace de guerre, vote des nobles, coup d'État, révolte du peuple, écran de victoire.
 6. **Le Joker** : arrivée par la plage, rival dans la course au trône, traces.
 7. **Prêt pour les testeurs** : introduction, annonces claires des événements, mise en ligne (lien à ouvrir sans rien installer).

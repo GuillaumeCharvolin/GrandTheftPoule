@@ -76,3 +76,31 @@
 - **Adresse** : http://localhost:5173/?jour=2&heure=6.9&x=50&y=12
 - **À faire** : suis Colin (besace) quand il va chercher ses ordres auprès du roi, puis tue-le sur la terre ferme.
 - **À observer** : une seule lettre (enveloppe au sceau rouge) tombe au sol, et tu peux la ramasser (E). Si Colin tombe à l'eau, la lettre est emportée par le courant.
+
+## Incrément 4 — Parler et se faire aimer
+
+Dans un menu : flèches (ou Z/S) pour choisir, Entrée (ou E, ou le chiffre) pour valider, Échap pour fermer. Les longues listes défilent.
+
+### 14. Faire connaissance
+- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=10&y=26
+- **À faire** : face à un fermier, F → Demander → « Que penses-tu de… ? » → Toi-même, puis sa femme, puis son rival (Josse : Guillemette, Raoul). Puis « Quoi de neuf ? ».
+- **À observer** : des réponses qui reflètent les liens (« Je donnerais ma vie pour lui », « Je m'en méfie »). Au départ, personne ne te connaît.
+
+### 15. Gagner l'estime d'un fermier
+- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=10&y=26&or=30
+- **À faire** : F → Proposer → Ton aide (une heure de travail), deux fois. Puis offre-lui 5 pièces, puis encore 5. Redemande « Que penses-tu de… toi-même ».
+- **À observer** : fondu « Tu travailles une heure… », il te paie 1 pièce. Son avis sur toi monte (Tab → « avis »), le deuxième cadeau compte moins que le premier. Une 3ᵉ heure de travail le même jour est refusée. Les fermiers qui voient le cadeau t'apprécient un peu aussi.
+
+### 16. Vanter et médire
+- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=18&or=30
+- **À faire** : gagne d'abord un peu l'estime d'un garde (offre-lui de l'or), puis F → Dire → Du mal de… → Aldric (le roi). Redemande-lui ensuite son avis sur le roi. Essaie aussi de dire du mal d'Ermengarde à Hugo (son mari).
+- **À observer** : l'opinion du garde sur le roi baisse (c'est le levier du coup d'État, à venir). Hugo, lui, se vexe : « Ne parle pas comme ça d'Ermengarde ! ». Répéter la même chose le même jour ne marche pas.
+
+### 17. Le mensonge qui fait arrêter un innocent
+- **Adresse** : http://localhost:5173/?jour=4&heure=10&x=50&y=18&or=30
+- **À faire** : offre de l'or à Gautier (garde à la porte) pour qu'il te fasse un peu confiance. Puis F → Dire → Un fait → Raoul → a volé → Josse. Attends la réunion des gardes (jour 4, 19 h) avec T, et va voir Raoul le lendemain.
+- **À observer** : le faux vol circule comme une vraie rumeur ; à 19 h le capitaine déclare Raoul recherché (Tab → avis/faits ; le statut de Raoul n'est pas affiché mais tu verras un garde lui courir après et le sommer de se rendre). Raoul paie une amende qu'il n'a jamais méritée.
+- **Variantes** : accuse Raoul en face de lui (« Menteur ! ») ; dis que Raoul a tué quelqu'un de vivant (« Mais il est bien vivant ! ») ; mens à quelqu'un qui te déteste (« Je ne crois pas un mot… »).
+
+### 18. Collecteur (si le roi te nomme)
+- Difficile à obtenir pour l'instant (il faut que le roi t'apprécie énormément quand le poste est vacant). Si ça arrive : F → Demander → « L'impôt du roi » à chaque chef de foyer, puis F sur le roi → Proposer → Remettre l'impôt collecté. Ou garde l'or pour toi… et le roi remarquera à 13 h que l'impôt n'est pas arrivé.

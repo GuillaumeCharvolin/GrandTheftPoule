@@ -1,0 +1,137 @@
+import { World } from '../src/sim/world';
+import { DAY_SECONDS } from '../src/sim/time';
+import { askOpinion, askRumor, canTalk, offerGold, speakOf, tellFact, work } from '../src/sim/talk';
+import { converse, knows } from '../src/sim/memory';
+import { opinion } from '../src/sim/social';
+
+function runUntil(world: World, day: number, hour: number): void {
+  const target = (day - 1) * DAY_SECONDS + (hour / 24) * DAY_SECONDS;
+  while (world.clock.t < target) world.step(1 / 20);
+}
+
+describe('demander', () => {
+  it('« quoi de neuf ? » : le PNJ raconte son fait le plus intéressant', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const josse = world.byId('josse')!;
+    const e = world.addFact({ actor: 'raoul', verb: 'prend', item: 'or', itemOwner: 'gervais', crime: 'vol', pos: { x: 1, y: 1 } });
+    josse.memory.push({ eventId: e.id, source: 'vu' });
+    expect(askRumor(world, josse).text).toBe('Raoul a volé de l\'or à Gervais.');
+    expect(askRumor(world, josse).text).toMatch(/Rien de spécial/); // déjà raconté
+  });
+
+  it('« que penses-tu de… ? »', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const josse = world.byId('josse')!;
+    expect(askOpinion(world, josse, 'guillemette').text).toMatch(/Je donnerais ma vie/);
+    expect(askOpinion(world, josse, 'raoul').text).toMatch(/méfie/);
+    expect(askOpinion(world, josse, 'joueur').text).toMatch(/Toi \?/);
+  });
+
+  it('quelqu\'un qui te déteste refuse de te parler', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const josse = world.byId('josse')!;
+    josse.opinions.joueur = -90;
+    expect(canTalk(world, josse).ok).toBe(false);
+  });
+});
+
+describe('se faire aimer', () => {
+  it('offrir de l\'or fait monter l\'opinion, de moins en moins à chaque fois', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const josse = world.byId('josse')!;
+    world.player.gold = 30;
+    const o0 = opinion(josse, 'joueur');
+    offerGold(world, josse, 5);
+    const o1 = opinion(josse, 'joueur');
+    offerGold(world, josse, 5);
+    const o2 = opinion(josse, 'joueur');
+    expect(o1 - o0).toBeGreaterThan(o2 - o1);
+    expect(o2 - o1).toBeGreaterThan(0);
+  });
+
+  it('un cadeau vu par d\'autres fait monter aussi leur opinion', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const p = world.player;
+    p.gold = 10;
+    const josse = world.byId('josse')!, guillemette = world.byId('guillemette')!;
+    p.pos = { x: josse.pos.x, y: josse.pos.y - 1 };
+    guillemette.pos = { x: josse.pos.x + 1, y: josse.pos.y };
+    guillemette.facing = { x: -1, y: 0 };
+    const before = opinion(guillemette, 'joueur');
+    offerGold(world, josse, 5);
+    expect(opinion(guillemette, 'joueur')).toBeGreaterThan(before);
+  });
+
+  it('travailler avec un fermier : il te paie un peu et t\'apprécie davantage', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const josse = world.byId('josse')!;
+    const before = opinion(josse, 'joueur');
+    expect(work(world, josse).ok).toBe(true);
+    expect(world.player.gold).toBe(1);
+    expect(opinion(josse, 'joueur')).toBeGreaterThan(before + 5);
+    work(world, josse);
+    expect(work(world, josse).ok).toBe(false); // deux heures par jour au plus
+  });
+
+  it('dire du bien d\'un autre fait monter l\'opinion qu\'on a de lui (une fois par jour)', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const josse = world.byId('josse')!;
+    josse.opinions.joueur = 30;
+    const before = opinion(josse, 'baudouin');
+    speakOf(world, josse, 'baudouin', true);
+    expect(opinion(josse, 'baudouin')).toBeGreaterThan(before);
+    expect(speakOf(world, josse, 'baudouin', true).ok).toBe(false);
+  });
+
+  it('dire du mal de quelqu\'un qu\'il aime le vexe', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const josse = world.byId('josse')!;
+    const before = opinion(josse, 'joueur');
+    const r = speakOf(world, josse, 'guillemette', false);
+    expect(r.ok).toBe(false);
+    expect(opinion(josse, 'joueur')).toBeLessThan(before);
+    expect(opinion(josse, 'guillemette')).toBeGreaterThan(50);
+  });
+});
+
+describe('mentir', () => {
+  it('un faux vol, cru et répété, finit par faire rechercher un innocent', () => {
+    const world = new World({ startDay: 4, startHour: 12 });
+    const gautier = world.byId('gautier')!;
+    gautier.opinions.joueur = 20;
+    const r = tellFact(world, gautier, 'raoul', 'vol', 'josse');
+    expect(r.ok).toBe(true);
+    expect(world.playerLies).toBe(1);
+    runUntil(world, 4, 19.2); // réunion des gardes
+    expect(world.wanted.raoul?.sentence).toBe('amende');
+  });
+
+  it('on ne peut pas faire croire au meurtre de quelqu\'un de vivant', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    expect(tellFact(world, world.byId('josse')!, 'raoul', 'meurtre', 'gervais').ok).toBe(false);
+  });
+
+  it('accuser quelqu\'un en face de lui le met en colère', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const raoul = world.byId('raoul')!;
+    const before = opinion(raoul, 'joueur');
+    expect(tellFact(world, raoul, 'raoul', 'vol', 'josse').ok).toBe(false);
+    expect(opinion(raoul, 'joueur')).toBeLessThan(before);
+  });
+
+  it('on ne croit pas quelqu\'un dont on se méfie', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const josse = world.byId('josse')!;
+    josse.opinions.joueur = -50;
+    expect(tellFact(world, josse, 'raoul', 'vol', 'gervais').ok).toBe(false);
+  });
+
+  it('le mensonge cru circule comme une vraie rumeur', () => {
+    const world = new World({ startDay: 2, startHour: 20 });
+    const gervais = world.byId('gervais')!;
+    tellFact(world, gervais, 'raoul', 'vol', 'josse');
+    const lie = world.events.find((e) => e.lie)!;
+    converse(world, gervais, world.byId('aude')!);
+    expect(knows(world.byId('aude')!, lie.id)).toBe(true);
+  });
+});

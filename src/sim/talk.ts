@@ -1,0 +1,277 @@
+// Parler : ce que le joueur peut dire ou demander à un PNJ, et ce que le PNJ répond.
+// (Le menu en arborescence est dans game/WorldScene ; ici, uniquement la logique.)
+//
+//   Demander… une rumeur · son avis sur quelqu'un · (charge) l'impôt
+//   Dire…     du bien de quelqu'un · du mal de quelqu'un · un fait (vrai… ou faux)
+//   Proposer… de l'or · un objet · ton aide (une heure de travail) · acheter / vendre
+
+import { isKO, type Character } from './character';
+import type { Crime, WorldEvent } from './actions';
+import { COURONNE, ITEM_INFO, itemLabel } from './items';
+import { changeOpinion, opinion, opinionLevel } from './social';
+import { describeFact, factsToTell, knows, learn } from './memory';
+import { isAsleep } from './perception';
+import { TUNING } from '../data/tuning';
+import type { World } from './world';
+
+export interface Reply {
+  ok: boolean;
+  /** Ce que répond le PNJ (affiché entre guillemets). */
+  text: string;
+}
+
+/** Nom tel que le PNJ le prononce. */
+function nameOf(world: World, id: string, speaker?: Character): string {
+  if (speaker && id === speaker.id) return 'moi';
+  const c = world.byId(id);
+  if (!c) return 'quelqu\'un';
+  return c.isPlayer ? 'toi' : c.name;
+}
+
+/** Le PNJ accepte-t-il de parler ? */
+export function canTalk(world: World, npc: Character): Reply {
+  if (!npc.alive) return { ok: false, text: '…' };
+  if (isKO(npc, world.clock.t)) return { ok: false, text: '(Il est assommé.)' };
+  if (isAsleep(npc)) return { ok: false, text: 'Zzz… Laisse-moi dormir.' };
+  if (npc.brain.mode !== 'routine') return { ok: false, text: 'Pas maintenant !' };
+  if (opinion(npc, world.player.id) < TUNING.refuseToTalk) return { ok: false, text: 'Passe ton chemin.' };
+  return { ok: true, text: '' };
+}
+
+/** Le PNJ fait-il assez confiance au joueur pour le croire ? */
+function trusts(world: World, npc: Character): boolean {
+  return opinion(npc, world.player.id) > TUNING.trustThreshold;
+}
+
+// ─── Demander ───────────────────────────────────────────────────────────────
+
+/** « Quoi de neuf ? » : le PNJ raconte son fait le plus intéressant (s'il veut bien). */
+export function askRumor(world: World, npc: Character): Reply {
+  const p = world.player;
+  if (!trusts(world, npc)) return { ok: false, text: 'Je n\'ai rien à te dire.' };
+  const facts = factsToTell(world, npc, p);
+  if (facts.length === 0) return { ok: true, text: 'Rien de spécial. Tout est calme.' };
+  const e = facts[0];
+  p.memory.push({ eventId: e.id, source: 'entendu', from: npc.id });
+  return { ok: true, text: describeFact(world, e) };
+}
+
+const LEVEL_TEXT = {
+  hostile: 'Je ne peux pas le voir.',
+  méfiant: 'Je m\'en méfie.',
+  neutre: 'Je n\'en pense pas grand-chose.',
+  amical: 'C\'est quelqu\'un de bien.',
+  loyal: 'Je donnerais ma vie pour lui.',
+} as const;
+
+const LEVEL_TEXT_YOU = {
+  hostile: 'Toi ? Je ne te supporte pas.',
+  méfiant: 'Toi ? Je me méfie de toi.',
+  neutre: 'Toi ? Je ne te connais pas vraiment.',
+  amical: 'Toi ? Je t\'aime bien.',
+  loyal: 'Toi ? Tu es un ami précieux.',
+} as const;
+
+/** « Que penses-tu de X ? » */
+export function askOpinion(world: World, npc: Character, aboutId: string): Reply {
+  const level = opinionLevel(opinion(npc, aboutId));
+  if (aboutId === world.player.id) return { ok: true, text: LEVEL_TEXT_YOU[level] };
+  if (aboutId === npc.id) return { ok: true, text: 'De moi ? Drôle de question.' };
+  // On ne confie pas le fond de sa pensée à quelqu'un dont on se méfie.
+  if (!trusts(world, npc)) return { ok: false, text: 'Ça ne te regarde pas.' };
+  return { ok: true, text: `${nameOf(world, aboutId)} ? ${LEVEL_TEXT[level]}` };
+}
+
+// ─── Dire ───────────────────────────────────────────────────────────────────
+
+/** Une seule fois par jour, par personne et par sujet : ça ne marche pas de répéter la même chose. */
+function once(world: World, npc: Character, key: string): boolean {
+  const k = `parole:${key}`;
+  if ((npc.brain.cooldowns[k] ?? -Infinity) > world.clock.t) return false;
+  npc.brain.cooldowns[k] = world.clock.t + 600; // une journée
+  return true;
+}
+
+/** Plus le PNJ fait confiance au joueur, plus sa parole compte (de 0 à ~1,2). */
+function weight(world: World, npc: Character): number {
+  return Math.max(0, Math.min(1.2, (opinion(npc, world.player.id) + 50) / 100));
+}
+
+/** Dire du bien (`positive`) ou du mal de quelqu'un. */
+export function speakOf(world: World, npc: Character, aboutId: string, positive: boolean): Reply {
+  if (aboutId === npc.id) {
+    if (positive) {
+      if (once(world, npc, `flatte`)) changeOpinion(npc, world.player.id, TUNING.flatter);
+      return { ok: true, text: 'Tu es bien aimable.' };
+    }
+    changeOpinion(npc, world.player.id, TUNING.insult);
+    return { ok: false, text: 'Comment oses-tu ?!' };
+  }
+  if (!once(world, npc, `${positive ? 'vante' : 'medit'}:${aboutId}`)) {
+    return { ok: false, text: 'Tu me l\'as déjà dit.' };
+  }
+  const delta = (positive ? TUNING.praise : -TUNING.praise) * weight(world, npc);
+  // Dire du mal de quelqu'un qu'il aime beaucoup le vexe.
+  if (!positive && opinion(npc, aboutId) > TUNING.closeThreshold) {
+    changeOpinion(npc, world.player.id, TUNING.insult / 2);
+    return { ok: false, text: `Ne parle pas comme ça de ${nameOf(world, aboutId)} !` };
+  }
+  changeOpinion(npc, aboutId, delta);
+  const name = nameOf(world, aboutId);
+  if (delta === 0) return { ok: false, text: 'Et pourquoi je te croirais ?' };
+  return { ok: true, text: positive ? `Ah oui ? Je ne savais pas ça de ${name}.` : `Vraiment ? Je me méfierai de ${name}.` };
+}
+
+export type ClaimCrime = 'vol' | 'agression' | 'meurtre';
+
+export const CLAIM_LABEL: Record<ClaimCrime, string> = {
+  vol: 'a volé',
+  agression: 'a attaqué',
+  meurtre: 'a tué',
+};
+
+/** Le fait existe-t-il vraiment ? */
+function realEvent(world: World, culpritId: string, crime: ClaimCrime, victimId: string): WorldEvent | undefined {
+  return world.events.find((e) => {
+    if (e.lie) return false;
+    if (crime === 'meurtre') {
+      return (e.crime === 'meurtre' && e.actor === culpritId && e.target === victimId) ||
+        (e.verb === 'meurt' && e.actor === victimId && e.target === culpritId && !e.legit);
+    }
+    return e.crime === crime && e.actor === culpritId && (e.target === victimId || e.itemOwner === victimId);
+  });
+}
+
+/**
+ * Dire un fait : « [coupable] [a volé / a attaqué / a tué] [victime] ».
+ * S'il est vrai, le PNJ l'apprend. S'il est faux, c'est un mensonge : le PNJ le croit s'il fait confiance
+ * au joueur et que rien ne le contredit… et la rumeur part dans le village, jusqu'aux gardes.
+ */
+export function tellFact(world: World, npc: Character, culpritId: string, crime: ClaimCrime, victimId: string): Reply {
+  const p = world.player;
+  if (culpritId === victimId) return { ok: false, text: 'Ça n\'a pas de sens.' };
+  const real = realEvent(world, culpritId, crime, victimId);
+  if (!real) world.playerLies++;
+
+  // Contradictions : il sait que c'est faux.
+  if (culpritId === npc.id) {
+    changeOpinion(npc, p.id, TUNING.insult);
+    return { ok: false, text: real ? 'Tais-toi ! Ce ne sont pas tes affaires.' : 'Menteur ! Je n\'ai jamais fait ça !' };
+  }
+  if (victimId === npc.id && !real) {
+    changeOpinion(npc, p.id, TUNING.insult / 2);
+    return { ok: false, text: 'Je crois que je m\'en serais rendu compte…' };
+  }
+  const victim = world.byId(victimId);
+  if (crime === 'meurtre' && victim?.alive && !real) {
+    return { ok: false, text: `${victim.name} ? Mais il est bien vivant !` };
+  }
+  if (!trusts(world, npc)) return { ok: false, text: 'Je ne crois pas un mot de ce que tu dis.' };
+
+  const e = real ?? world.addFact({
+    actor: culpritId, verb: crime === 'vol' ? 'prend' : 'attaque', target: victimId, crime: crime as Crime, pos: p.pos, lie: true,
+    item: crime === 'vol' ? 'or' : undefined, itemOwner: crime === 'vol' ? victimId : undefined,
+  });
+  if (knows(npc, e.id)) return { ok: true, text: 'Oui, je suis au courant.' };
+  learn(world, npc, e, 'entendu', p.id);
+  return { ok: true, text: crime === 'meurtre' ? 'Quelle horreur ! Il faut que ça se sache.' : 'Ça alors ! Je n\'en reviens pas.' };
+}
+
+// ─── Proposer ───────────────────────────────────────────────────────────────
+
+/** Plus on offre souvent à la même personne, moins chaque cadeau compte. */
+function giftEffect(npc: Character, giver: string, value: number): number {
+  const n = npc.received[giver] ?? 0;
+  npc.received[giver] = n + 1;
+  return (value * TUNING.giftPerGold) / (1 + n * TUNING.giftDiminishing);
+}
+
+export function offerGold(world: World, npc: Character, amount: number): Reply {
+  const p = world.player;
+  if (p.gold < amount) return { ok: false, text: '(Tu n\'as pas assez d\'or.)' };
+  p.gold -= amount;
+  npc.gold += amount;
+  changeOpinion(npc, p.id, giftEffect(npc, p.id, amount));
+  world.emit({ actor: p.id, verb: 'donne', target: npc.id, item: 'or', crime: null, pos: p.pos, detail: `${amount} pièces` });
+  return { ok: true, text: amount >= 10 ? 'Tant d\'or ! Merci, merci !' : 'C\'est gentil, merci.' };
+}
+
+export function offerItem(world: World, npc: Character, itemId: string): Reply {
+  const p = world.player;
+  const item = world.items.get(itemId);
+  if (!item || item.carriedBy !== p.id) return { ok: false, text: '' };
+  // Offrir à quelqu'un ce qu'on lui a volé…
+  if (item.owner === npc.id) {
+    world.giveItem(npc, item);
+    changeOpinion(npc, p.id, 5);
+    return { ok: true, text: 'Hé ! Mais c\'est à moi, ça !' };
+  }
+  world.giveItem(npc, item);
+  item.owner = npc.id;
+  const value = Math.max(1, ITEM_INFO[item.kind].value);
+  changeOpinion(npc, p.id, giftEffect(npc, p.id, value));
+  world.emit({ actor: p.id, verb: 'donne', target: npc.id, item: item.kind, crime: null, pos: p.pos });
+  return { ok: true, text: `Pour moi ? ${cap(itemLabel(item))} ! Merci.` };
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const WORKERS = new Set(['fermier', 'bucheron', 'saunier', 'herboriste', 'aubergiste']);
+
+/** Peut-on proposer son aide à ce PNJ, là, maintenant ? */
+export function canHelp(npc: Character): boolean {
+  const l = npc.brain.activityLabel;
+  return WORKERS.has(npc.cls) && npc.brain.path.length === 0 &&
+    ['travaille aux champs', 'coupe du bois', 'récolte le sel', 'tient la boutique', 'prépare des herbes', 'sert à boire'].includes(l);
+}
+
+/**
+ * « Je peux t'aider ? » : une heure de travail à ses côtés. Il te paie un peu et t'apprécie davantage.
+ * (Le temps qui passe est géré par l'affichage, avec un fondu.)
+ */
+export function work(world: World, npc: Character): Reply {
+  const p = world.player;
+  if (!canHelp(npc)) return { ok: false, text: 'Je n\'ai pas de travail pour toi maintenant.' };
+  if (opinion(npc, p.id) < TUNING.trustThreshold) return { ok: false, text: 'Je ne veux pas de toi ici.' };
+  const k = `travail:${world.clock.day}`;
+  const n = npc.received[k] ?? 0;
+  if (n >= TUNING.workPerDay) return { ok: false, text: 'Ça ira pour aujourd\'hui, merci.' };
+  npc.received[k] = n + 1;
+  changeOpinion(npc, p.id, TUNING.workOpinion);
+  const pay = Math.min(npc.gold, TUNING.workPay);
+  npc.gold -= pay;
+  p.gold += pay;
+  world.emit({ actor: p.id, verb: 'aide', target: npc.id, crime: null, pos: p.pos });
+  return { ok: true, text: pay > 0 ? `Merci pour le coup de main ! Tiens, ${pay} pièce${pay > 1 ? 's' : ''}.` : 'Merci pour le coup de main !' };
+}
+
+// ─── Actions dédiées aux charges ────────────────────────────────────────────
+
+/** Le joueur collecteur réclame l'impôt à un chef de foyer. */
+export function collectTax(world: World, npc: Character): Reply {
+  const p = world.player;
+  if (npc.gold < TUNING.impot) return { ok: false, text: 'Je n\'ai pas un sou.' };
+  if (opinion(npc, p.id) + TUNING.officialBonus < 0) return { ok: false, text: 'Pas pour toi, collecteur.' };
+  const k = `impot:${world.clock.day}`;
+  if ((npc.received[k] ?? 0) > 0) return { ok: false, text: 'J\'ai déjà payé !' };
+  npc.received[k] = 1;
+  npc.gold -= TUNING.impot;
+  p.gold += TUNING.impot;
+  world.taxCollectedByPlayer += TUNING.impot;
+  return { ok: true, text: 'Voilà l\'impôt du roi.' };
+}
+
+/** Le joueur collecteur remet l'impôt au roi (il peut aussi le garder pour lui…). */
+export function handTaxToKing(world: World): Reply {
+  const p = world.player;
+  const amount = Math.min(p.gold, world.taxCollectedByPlayer);
+  if (amount <= 0) return { ok: false, text: 'Tu n\'as rien collecté.' };
+  p.gold -= amount;
+  world.taxCollectedByPlayer = 0;
+  const tresor = [...world.items.values()].find((i) => i.kind === 'coffre' && i.owner === COURONNE);
+  if (tresor) tresor.gold = (tresor.gold ?? 0) + amount;
+  world.lastTaxDeposit = { day: world.clock.day, amount };
+  const king = world.charges.roi ? world.byId(world.charges.roi) : undefined;
+  if (king) changeOpinion(king, p.id, 10);
+  return { ok: true, text: `${amount} pièces. Bon travail, collecteur.` };
+}

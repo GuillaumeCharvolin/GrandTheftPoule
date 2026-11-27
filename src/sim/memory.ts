@@ -23,6 +23,7 @@ import type { World } from './world';
 /** Intérêt d'un fait : ce qu'on a envie de raconter en premier. 0 = on n'en parle pas. */
 export function interest(e: WorldEvent): number {
   if (e.verb === 'decouvre') return 95;
+  if (e.verb === 'donne' || e.verb === 'aide') return 25;
   if (e.verb === 'disparait') return 55;
   switch (e.crime) {
     case 'mort': return e.legit ? 60 : 100;
@@ -86,6 +87,8 @@ export function describeFact(world: World, e: WorldEvent): string {
     case 'decouvre': return `On a retrouvé ${t} mort !`;
     case 'disparait': return `${cap(a)} a disparu.`;
     case 'meurt': return e.target && !e.legit ? `${cap(t)} a tué ${a} !` : `${cap(a)} est mort.`;
+    case 'donne': return `${cap(a)} a offert ${e.item === 'or' ? (e.detail ?? 'de l\'or') : 'un cadeau'} à ${t}.`;
+    case 'aide': return `${cap(a)} a aidé ${t} au travail.`;
     default: break;
   }
   switch (e.crime) {
@@ -135,6 +138,10 @@ export function learn(world: World, c: Character, e: WorldEvent, source: MemoryE
   if (guilty && guilty !== c.id) {
     const d = opinionDelta(c, e);
     changeOpinion(c, guilty, source === 'vu' ? d : d * TUNING.heardFactor);
+  }
+  // Une bonne action (cadeau, aide) vue ou racontée : on apprécie un peu plus son auteur.
+  if ((e.verb === 'donne' || e.verb === 'aide') && e.actor !== c.id && e.target !== c.id) {
+    changeOpinion(c, e.actor, source === 'vu' ? TUNING.goodDeedSeen : TUNING.goodDeedSeen * TUNING.heardFactor);
   }
   // Un garde qui apprend un fait grave (ou une disparition) va le rapporter à son supérieur.
   if (isGrave(e) || e.verb === 'disparait') planReport(world, c);

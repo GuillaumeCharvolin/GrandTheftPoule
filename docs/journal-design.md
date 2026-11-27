@@ -690,3 +690,8 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 - **La rivière** : tout ce qui tombe à l'eau est perdu, pour tout le monde (c'était déjà la règle). Désormais un bandeau le dit (« L'objet de Hugo (épée) coule au fond de la rivière »), et un corps dans l'eau est dessiné pâle et bleuté, « sous l'eau ».
 - **Indice ≠ accusation** : une fouille (ou un objet aperçu) crée un indice, sans arrestation. Le garde le dit : « … mais ça ne prouve rien tant que personne ne l'accuse. » Indice + accusation sur le même crime = arrestation et procès.
 - **La règle de l'information** : voir `roles.md` §12 (ce qui est tenu, et la liste des tricheries assumées).
+
+## L'opinion : un score unique (décision)
+
+**Question :** faut-il découper l'opinion en plusieurs dimensions (affection, confiance, peur, respect) ?
+**Réponse :** non, on garde un score unique tout simple pour l'instant.

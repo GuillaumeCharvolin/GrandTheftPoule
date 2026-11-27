@@ -119,6 +119,11 @@ describe('attaquer', () => {
 describe('empoisonner le roi', () => {
   it('le jour de fête, le roi dîne seul : il meurt ; le lendemain, les nobles élisent sa fille', () => {
     const world = new World({ startDay: 5, startHour: 17 });
+    // Plus de capitaine pour veiller sur le dîner : il est mort loin d'ici, et personne ne le sait encore.
+    const hugo = world.byId('hugo')!;
+    hugo.pos = { x: 3.5, y: 38.5 };
+    world.kill(hugo, undefined, 'meurt');
+    for (const c of world.npcs) c.memory = c.memory.filter((m) => world.eventById(m.eventId)!.actor !== 'hugo');
     runUntil(world, 5, 18.2); // le plat est servi à 18 h ; jour de fête : personne pour voir
     const plat = [...world.items.values()].find((i) => i.kind === 'plat')!;
     expect(plat).toBeDefined();
@@ -178,12 +183,12 @@ describe('empoisonner sous les yeux de quelqu\'un', () => {
     expect(world.byId('aldric')!.alive).toBe(true);
   });
 
-  it('le jour de fête, les nobles sont à la taverne : le roi dîne seul', () => {
+  it('le jour de fête, les nobles sont à la taverne : seul le capitaine veille sur le dîner du roi', () => {
     const world = new World({ startDay: 5, startHour: 17 });
     runUntil(world, 5, 18.9);
     const king = world.byId('aldric')!;
     const company = world.npcs.filter((c) => c !== king && Math.hypot(c.pos.x - king.pos.x, c.pos.y - king.pos.y) < 8);
-    expect(company).toHaveLength(0);
+    expect(company.map((c) => c.id)).toEqual(['hugo']);
   });
 });
 

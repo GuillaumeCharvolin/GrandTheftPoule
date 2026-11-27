@@ -65,6 +65,8 @@ export class World {
   voteAt?: number;
   /** Début de la partie (horloge), pour mesurer le temps mis à devenir roi. */
   readonly startT: number;
+  /** La mort du roi est suspecte (meurtre, poison) : le vote sera méfiant envers les étrangers. */
+  voteSuspicion = false;
   /** Le joueur est devenu roi. */
   victory?: { how: string; day: number; t: number };
   /** Le royaume de l'Est menace de faire la guerre (la lettre de paix n'est pas arrivée). */
@@ -297,7 +299,7 @@ export class World {
     this.emit({ actor: victim.id, verb: 'meurt', target: killer?.id, crime: 'mort', pos: victim.pos, detail: how, legit, item: weapon });
     // Ceux qui le combattaient ou le fuyaient retournent à leurs occupations.
     releaseFrom(this, victim.id);
-    if (this.charges.roi === victim.id) onKingDeath(this, victim);
+    if (this.charges.roi === victim.id) onKingDeath(this, victim, !!killer || weapon === 'poison');
     if (victim.isPlayer) this.say(`Tu es mort : ${victim.name} ${how}.`);
   }
 

@@ -48,7 +48,7 @@ export const TUNING = {
   giftDiminishing: 0.5,
   /** Travailler une heure avec quelqu'un. */
   workOpinion: 15,
-  workPay: 1,
+  workPay: 2,
   workPerDay: 3,
   /** Cadeaux au plus par personne et par jour ; effet d'un cadeau venant d'un voleur connu. */
   giftsPerDay: 2,
@@ -112,8 +112,10 @@ export const TUNING = {
   menaceGuerre: -6,
   /** Heure du vote des nobles après la mort du roi. */
   heureVote: 9,
-  /** Avantage de l'enfant du roi dans le vote. */
+  /** Avantage de l'enfant du roi dans le vote (doublé si la mort du roi est suspecte). */
   bonusSangRoyal: 15,
+  /** Après une mort royale suspecte, méfiance des nobles envers un étranger candidat. */
+  mefianceEtranger: 20,
   /** Coup d'État : opinion minimale du capitaine et moyenne des gardes envers le joueur ;
    *  opinion moyenne maximale des gardes envers le roi et les nobles. */
   coupCapitaine: 60,

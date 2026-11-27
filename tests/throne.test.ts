@@ -12,7 +12,7 @@ describe('le trésor', () => {
   it('le jour 4, le capitaine paie les gardes avec l\'or du trésor', () => {
     const world = new World({ startDay: 4, startHour: 12 });
     const before = treasury(world)!.gold!;
-    runUntil(world, 4, 19.2);
+    runUntil(world, 4, 21.2);
     expect(treasury(world)!.gold!).toBeLessThan(before);
   });
 
@@ -21,7 +21,7 @@ describe('le trésor', () => {
     treasury(world)!.gold = 0;
     const g = world.byId('gautier')!;
     const before = opinion(g, 'aldric');
-    runUntil(world, 4, 19.2);
+    runUntil(world, 4, 21.2);
     expect(opinion(g, 'aldric')).toBeLessThan(before - 10);
   });
 });
@@ -110,5 +110,27 @@ describe('chemin 3 : le peuple', () => {
     treasury(world)!.gold = 0;
     runUntil(world, 2, 11.1);
     expect(world.charges.roi).toBe('aldric');
+  });
+});
+
+describe('mort royale suspecte et progression lisible', () => {
+  it('après un empoisonnement, les nobles se méfient des étrangers : une estime moyenne ne suffit plus', async () => {
+    const { ballot } = await import('../src/sim/throne');
+    const make = (suspicious: boolean) => {
+      const world = new World({ startDay: 2, startHour: 10 });
+      for (const id of ['isaure', 'ermengarde', 'baudouin']) world.byId(id)!.opinions.joueur = 50;
+      world.kill(world.byId('aldric')!, suspicious ? world.byId('raoul') : undefined, 'meurt', false, suspicious ? 'poison' : undefined);
+      return ballot(world, world.byId('baudouin')!)!.id;
+    };
+    expect(make(false)).toBe('joueur');
+    expect(make(true)).toBe('isaure');
+  });
+
+  it('les PNJ disent où tu en es', async () => {
+    const { askVote, askGuardSupport, askPeople } = await import('../src/sim/throne');
+    const world = new World({ startDay: 2, startHour: 10 });
+    expect(askVote(world, world.byId('baudouin')!).text).toMatch(/Isaure/);
+    expect(askGuardSupport(world, world.byId('hugo')!).ok).toBe(false);
+    expect(askPeople(world, world.byId('josse')!).text).toMatch(/0 sur 8/);
   });
 });

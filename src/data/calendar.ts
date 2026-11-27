@@ -24,7 +24,7 @@ export const CALENDAR: CalendarEntry[] = [
   { id: 'diner-servi', hour: 18, label: 'Le plat du roi est servi sur la table de la grande salle.' },
   { id: 'depenses-cour', weekday: 5, hour: 18, label: 'Les dépenses de la cour (la fête) sortent du trésor.' },
   { id: 'diner', hour: 19, label: 'Le roi dîne.' },
-  { id: 'reunion-gardes', weekday: 4, hour: 19, label: 'Réunion des gardes : ils mettent en commun ce qu\'ils savent, le capitaine juge les vols et verse la paie.' },
+  { id: 'reunion-gardes', weekday: 4, hour: 21, label: 'Réunion des gardes (20 h - 22 h) : ils mettent en commun ce qu\'ils savent, le capitaine juge les vols et verse la paie.' },
   { id: 'attente-messager-soir', weekday: 2, hour: 20, label: 'Le roi attend le retour du messager.' },
   { id: 'paix', weekday: 2, hour: 20, label: 'Si la lettre de paix n\'est pas arrivée à l\'Est, l\'Est menace de faire la guerre.' },
   { id: 'poches', hour: 22, label: 'Chacun vide ses poches dans son coffre.' },

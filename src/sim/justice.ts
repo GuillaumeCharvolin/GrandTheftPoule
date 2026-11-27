@@ -224,7 +224,7 @@ function execute(world: World, x: Character, by: Character): void {
 // ─── Le procès ──────────────────────────────────────────────────────────────
 
 /** Le juge : le roi pour un crime puni de mort, sinon le capitaine (ou l'autre, à défaut). */
-function judgeFor(world: World, sentence: Sentence): Character | undefined {
+export function judgeFor(world: World, sentence: Sentence): Character | undefined {
   const get = (id: string | null) => {
     const c = id ? world.byId(id) : undefined;
     return c && c.alive && !c.isPlayer ? c : undefined;
@@ -284,6 +284,7 @@ export function runTrial(world: World, accused: Character): void {
   const v = judgeC ? weighTrial(world, accused, w.crimes, judgeC, w.sentence) : undefined;
 
   if (judgeC && v && v.guilty) {
+    if (!accused.isPlayer) world.say(`Procès de ${name} : coupable (${w.sentence === 'execution' ? 'la mort' : w.sentence === 'cachot' ? 'le cachot' : 'une amende'}).`);
     if (w.sentence === 'execution') {
       execute(world, accused, judgeC);
       return;
@@ -297,7 +298,8 @@ export function runTrial(world: World, accused: Character): void {
   const e = world.addFact({ actor: accused.id, verb: 'acquitte', target: judgeC?.id, crime: null, pos: accused.pos });
   if (judgeC) for (const c of audience(world, judgeC)) learn(world, c, e, 'vu');
   if (accused.isPlayer) world.say(`Le juge te déclare innocent${v && v.allies.length ? ' : des gens ont témoigné en ta faveur' : ''}. Tu es libre.`);
-  else world.say(`Le procès de ${name} : innocent${v && v.allies.length ? `, ${v.allies.length} personne(s) ont témoigné pour lui` : ''}.`, accused.pos);
+  // Un procès est public : le crieur l'annonce à tout le village.
+  else world.say(`Procès de ${name} : innocent${v && v.allies.length ? `, ${v.allies.length} personne(s) ont témoigné pour lui` : ''}.`);
   if (judgeC) exposeLies(world, w.crimes, judgeC, accused);
 }
 

@@ -11,6 +11,7 @@ import { COURONNE, ITEM_INFO, itemLabel } from './items';
 import { changeOpinion, opinion, opinionLevel } from './social';
 import { describeFact, factsToTell, knows, learn } from './memory';
 import { isAsleep } from './perception';
+import { judgeFor, weighTrial } from './justice';
 import { TUNING } from '../data/tuning';
 import type { World } from './world';
 
@@ -324,7 +325,7 @@ function weekHint(world: World): string {
     case 1: return 'C\'est le jour de l\'impôt : le collecteur fait sa tournée ce matin.';
     case 2: return 'Le messager part aujourd\'hui porter notre lettre de paix au royaume de l\'Est. Sans elle, ce serait la guerre.';
     case 3: return 'C\'est jour de marché ! Le marchand de l\'Est est sur la place.';
-    case 4: return 'Ce soir, les gardes se réunissent à la caserne et touchent leur paie.';
+    case 4: return 'Ce soir, de 20 h à 22 h, les gardes se réunissent à la caserne et touchent leur paie.';
     default: return 'Ce soir, c\'est la fête à la taverne !';
   }
 }
@@ -371,4 +372,35 @@ export function askJustice(world: World, npc: Character): Reply {
   parts.push(wanted.length ? `La garde recherche : ${wanted.join(', ')}.` : 'Personne n\'est recherché en ce moment.');
   if (trials.length) parts.push(`Au cachot, en attente de leur procès demain à 8 h : ${trials.join(', ')}.`);
   return { ok: true, text: parts.join(' ') };
+}
+
+/** Aux gardes et au roi : « Que va-t-il arriver à X ? » (rend la justice lisible). */
+export function askFate(world: World, npc: Character, xId: string): Reply {
+  const x = world.byId(xId);
+  if (!x) return { ok: false, text: 'Qui ça ?' };
+  const me = xId === world.player.id;
+  // Tournures selon qu'on parle du joueur (« tu ») ou d'un autre (« il »).
+  const g = me
+    ? { waits: 'Tu attends', willBe: 'Tu seras', him: 'toi', seen: 'te', out: 'tu t\'en sortiras', is: 'Tu es', risk: 'tu risques', his: 'ton', her: 'ta', cond: 'tu seras condamné', would: 'tu serais' }
+    : { waits: `${x.name} attend`, willBe: `${x.name} sera`, him: 'lui', seen: 'le', out: 'il s\'en sortira', is: `${x.name} est`, risk: 'il risque', his: 'son', her: 'sa', cond: 'il sera condamné', would: 'il serait' };
+  const trial = world.trials[xId];
+  if (trial) {
+    const judgeC = judgeFor(world, trial.sentence);
+    if (!judgeC) return { ok: true, text: `${g.waits} ${g.his} procès, mais il n'y a plus personne pour juger…` };
+    const v = weighTrial(world, x, trial.crimes, judgeC, trial.sentence);
+    const n = v.allies.length;
+    const allies = n ? ` ${n} proche${n > 1 ? 's' : ''} témoignera${n > 1 ? 'ont' : ''} en ${g.her} faveur.` : ` Personne ne viendra témoigner pour ${g.him}.`;
+    const outcome = v.guilty
+      ? ` À mon avis, ${g.cond} : ${trial.sentence === 'execution' ? 'la mort' : 'le cachot'}.`
+      : ` À mon avis, ${g.out}.`;
+    return { ok: true, text: `${g.willBe} jugé demain à 8 h par ${judgeC.name}.${allies}${outcome}` };
+  }
+  const w = world.wanted[xId];
+  if (w && knows(npc, w.eventId)) {
+    const what = w.sentence === 'execution' ? 'la mort' : w.sentence === 'cachot' ? 'le cachot' : 'une amende';
+    const when = w.trial ? `Arrêté, ${g.would} jugé le lendemain matin ; ` : 'Pris, ';
+    return { ok: true, text: `La garde ${g.seen} recherche. ${when}${g.risk} ${what}.` };
+  }
+  if (x.jailedUntil !== undefined) return { ok: true, text: `${g.is} au cachot jusqu'à demain matin.` };
+  return { ok: true, text: `Rien, à ma connaissance. La garde n'a rien contre ${g.him}.` };
 }

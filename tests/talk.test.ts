@@ -68,7 +68,7 @@ describe('se faire aimer', () => {
     const josse = world.byId('josse')!;
     const before = opinion(josse, 'joueur');
     expect(work(world, josse).ok).toBe(true);
-    expect(world.player.gold).toBe(1);
+    expect(world.player.gold).toBe(2);
     expect(opinion(josse, 'joueur')).toBeGreaterThan(before + 5);
     expect(work(world, josse, 2).ok).toBe(true);
     expect(work(world, josse).ok).toBe(false); // trois heures par jour au plus
@@ -103,8 +103,10 @@ describe('mentir', () => {
     const r = tellFact(world, gautier, 'raoul', 'vol', 'josse');
     expect(r.ok).toBe(true);
     expect(world.playerLies).toBe(1);
-    runUntil(world, 4, 19.2); // réunion des gardes
-    expect(world.wanted.raoul?.sentence).toBe('amende');
+    runUntil(world, 4, 21.2); // réunion des gardes
+    // Recherché pour une amende… ou déjà arrêté et puni.
+    const punished = world.events.some((e) => e.verb === 'sanction' && e.actor === 'raoul');
+    expect(world.wanted.raoul?.sentence === 'amende' || punished).toBe(true);
   });
 
   it('on ne peut pas faire croire au meurtre de quelqu\'un de vivant', () => {
@@ -169,5 +171,28 @@ describe('relations durables', () => {
     const after = opinion(josse, 'joueur');
     runUntil(world, 4, 7.5); // deux jours plus tard, sans rien faire
     expect(opinion(josse, 'joueur')).toBeGreaterThan(after * 0.5);
+  });
+});
+
+describe('« que va-t-il arriver à… ? »', () => {
+  it('un garde dit si quelqu\'un est recherché, et ce qu\'il risque', async () => {
+    const { askFate } = await import('../src/sim/talk');
+    const { learn } = await import('../src/sim/memory');
+    const world = new World({ startDay: 2, startHour: 10 });
+    const hugo = world.byId('hugo')!;
+    expect(askFate(world, hugo, 'joueur').text).toMatch(/rien contre toi/);
+    const e = world.addFact({ actor: 'joueur', verb: 'attaque', target: 'raoul', crime: 'meurtre', pos: { x: 10, y: 27 } });
+    learn(world, hugo, e, 'entendu', 'raoul');
+    expect(askFate(world, hugo, 'joueur').text).toMatch(/La garde te recherche.*la mort/);
+  });
+
+  it('pour un procès à venir, il prédit le verdict', async () => {
+    const { askFate } = await import('../src/sim/talk');
+    const world = new World({ startDay: 2, startHour: 10 });
+    const raoul = world.byId('raoul')!;
+    const e = world.addFact({ actor: 'raoul', verb: 'prend', item: 'or', itemOwner: 'gervais', crime: 'vol', pos: { x: 1, y: 1 } });
+    raoul.jailedUntil = world.clock.t + 1000;
+    world.trials.raoul = { sentence: 'cachot', eventId: e.id, crimes: [e.id], at: world.clock.t };
+    expect(askFate(world, world.byId('hugo')!, 'raoul').text).toMatch(/Raoul sera jugé demain à 8 h par/);
   });
 });

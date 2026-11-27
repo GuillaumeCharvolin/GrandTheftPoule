@@ -8,9 +8,9 @@ import { attack, buy, BUYERS, characterInFront, itemInReach, isWorking, put, sel
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
-import { askJustice, askRelations, explainRole, hoursLeft, askOpinion, askRumor, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
+import { askFate, askJustice, askRelations, explainRole, hoursLeft, askOpinion, askRumor, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
 import { denounce, taxpayers } from '../sim/missions';
-import { askCoup, askTaxStrike } from '../sim/throne';
+import { askCoup, askGuardSupport, askPeople, askTaxStrike, askVote } from '../sim/throne';
 import { SENTENCE_LABEL } from '../sim/justice';
 import { characterTexture, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeDoorTextures, makeItemTextures, TILE } from './textures';
 import { doorOpen } from '../sim/buildings';
@@ -381,8 +381,18 @@ export class WorldScene extends Phaser.Scene {
     ];
     if (npc.cls === 'garde' || w.charges.roi === npc.id) {
       options.push({ label: '« Qui la garde recherche-t-elle ? »', action: () => this.answer(npc, askJustice(w, npc)) });
+      options.push({ label: '« Que va-t-il arriver à… ? »', action: () => this.choosePerson('Que va-t-il arriver à… ?', npc, (id) => this.answer(npc, askFate(w, npc, id)), { includeMe: true }) });
     }
-    // Les chemins vers le trône.
+    // Les chemins vers le trône : où en es-tu ?
+    if (npc.cls === 'courtisan' && w.charges.roi !== npc.id) {
+      options.push({ label: '« Si le roi mourait, pour qui voterais-tu ? »', action: () => this.answer(npc, askVote(w, npc)) });
+    }
+    if (w.charges.capitaine === npc.id && w.charges.roi !== w.player.id) {
+      options.push({ label: '« La garde me suivrait-elle ? »', action: () => this.answer(npc, askGuardSupport(w, npc)) });
+    }
+    if (realRank(npc, w.charges) === 'paysan') {
+      options.push({ label: '« Le village me suivrait-il ? »', action: () => this.answer(npc, askPeople(w, npc)) });
+    }
     if (w.charges.capitaine === npc.id && w.charges.roi !== w.player.id) {
       options.push({ label: '« Mène une insurrection pour me mettre sur le trône. »', action: () => this.answer(npc, askCoup(w, npc)) });
     }

@@ -210,7 +210,7 @@ describe('retours de test : glisser et dénoncer', () => {
     stepFor(world, 2);
     expect(world.wanted.joueur).toBeUndefined();
     // Le soir, la réunion des gardes : le même vol n'est pas rejugé.
-    runUntil(world, 4, 19.5);
+    runUntil(world, 4, 21.5);
     expect(world.wanted.joueur).toBeUndefined();
   });
 });

@@ -127,7 +127,9 @@ function guardSchedule(c: Character, ctx: ScheduleCtx): Activity {
   const rest = chance(c, 'taverne', day, TUNING.taverneGardeAuRepos) ? at('taverne', 'boit un verre') : at('cour', 'se repose');
 
   // Jour 4 au soir : réunion de tous les gardes à la caserne.
-  if (weekday === 4 && hour >= 18 && hour < 20) return at('maison_caserne', 'réunion des gardes');
+  if (weekday === 4 && hour >= 20 && hour < 22) return at('maison_caserne', 'réunion des gardes');
+  // Le capitaine veille sur le dîner du roi : le roi ne dîne jamais sans un garde (sauf si on l'occupe ailleurs…).
+  if (ctx.charges.includes('capitaine') && hour >= 18 && hour < 20) return at('chateau_salle', 'veille sur le dîner du roi');
 
   switch (c.attrs.poste) {
     case 'porte-nuit':

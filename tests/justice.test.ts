@@ -59,9 +59,9 @@ describe('statut légal', () => {
   it('un vol connu seulement par ouï-dire est jugé à la réunion des gardes du jour 4', () => {
     const world = new World({ startDay: 4, startHour: 12 });
     learn(world, world.byId('gautier')!, theft(world), 'entendu', 'raoul');
-    runUntil(world, 4, 18.9);
+    runUntil(world, 4, 20.9);
     expect(world.wanted.joueur).toBeUndefined();
-    runUntil(world, 4, 19.2);
+    runUntil(world, 4, 21.2);
     expect(world.wanted.joueur?.sentence).toBe('amende');
   });
 
@@ -77,7 +77,7 @@ describe('statut légal', () => {
     const e = theft(world);
     learn(world, world.byId('gautier')!, e, 'entendu', 'raoul');
     world.judged.push(e.id);
-    runUntil(world, 4, 19.2);
+    runUntil(world, 4, 21.2);
     expect(world.wanted.joueur).toBeUndefined();
   });
 });
@@ -136,7 +136,7 @@ describe('arrestation', () => {
     const world = new World({ startDay: 4, startHour: 12 });
     const gautier = world.byId('gautier')!;
     learn(world, gautier, theft(world), 'entendu', 'raoul');
-    runUntil(world, 4, 19.2);
+    runUntil(world, 4, 21.2);
     expect(world.wanted.joueur?.sentence).toBe('amende');
     // Le lendemain matin, tu passes devant la porte… et les gardes t'aiment beaucoup.
     runUntil(world, 5, 9);

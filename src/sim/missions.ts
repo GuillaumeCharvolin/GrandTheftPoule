@@ -256,7 +256,8 @@ function message(world: World, c: Character, m: Mission, hour: number): Activity
       // Il remet la réponse au roi (ou la garde, s'il n'y a plus de roi).
       const lettre = c.inventory.map((id) => world.items.get(id)!).find((i) => i.kind === 'lettre');
       if (lettre && king && a === true) {
-        world.giveItem(king, lettre);
+        // Le roi lit la réponse : la lettre a rempli son office.
+        world.removeItem(lettre.id);
         if (world.lastMessage) world.lastMessage.returned = true;
       }
       return endMission(c);

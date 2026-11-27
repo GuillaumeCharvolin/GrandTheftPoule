@@ -258,6 +258,11 @@ export function makeItemTextures(scene: Phaser.Scene): void {
   draw('obj_epee', (g) => { g.fillStyle(0xd0d6dc); g.fillRect(7, 0, 3, 11); g.fillStyle(0x5a3a1e); g.fillRect(3, 11, 11, 2); g.fillRect(7, 13, 3, 3); });
   draw('obj_plat', (g) => { g.fillStyle(0xeeeeee); g.fillEllipse(8, 9, 15, 9); g.fillStyle(0x8b3a1a); g.fillEllipse(8, 8, 8, 5); g.fillStyle(0x5aa02c); g.fillCircle(11, 7, 2); });
   draw('obj_coffre', (g) => { g.fillStyle(0x6b4424); g.fillRect(1, 4, 14, 11); g.fillStyle(0x8b5a2b); g.fillRect(1, 4, 14, 4); g.fillStyle(0xd9b44a); g.fillRect(7, 7, 2, 3); g.fillRect(1, 8, 14, 1); });
+  draw('obj_lettre', (g) => {
+    g.fillStyle(0xf5efe0); g.fillRect(1, 4, 14, 9);
+    g.lineStyle(1, 0x8b5a2b); g.strokeRect(1.5, 4.5, 13, 8); g.lineBetween(1, 4, 8, 9); g.lineBetween(15, 4, 8, 9);
+    g.fillStyle(0xb3332b); g.fillCircle(8, 9, 2);
+  });
   draw('obj_poule', (g) => { g.fillStyle(0xffffff); g.fillEllipse(8, 10, 10, 8); g.fillCircle(12, 6, 3); g.fillStyle(0xd93b3b); g.fillRect(12, 2, 2, 2); g.fillStyle(0xf2a830); g.fillTriangle(14, 6, 16, 7, 14, 8); });
 }
 

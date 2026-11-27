@@ -388,6 +388,11 @@ export class World {
 
   dropItem(c: Character, item: Item, at: Vec): void {
     this.takeFrom(c, item);
+    // Ce qui tombe à l'eau est emporté par le courant.
+    if (this.map.tile(Math.floor(at.x), Math.floor(at.y)) === 'eau') {
+      this.items.delete(item.id);
+      return;
+    }
     item.pos = { x: at.x, y: at.y };
   }
 

@@ -159,8 +159,14 @@ export function superiorOf(world: World, c: Character): Character | undefined {
   const get = (id: string | null) => (id ? world.byId(id) : undefined);
   const mine = chargesOf(world.charges, c.id);
   if (mine.includes('roi')) return undefined;
-  if (mine.includes('capitaine')) return get(world.charges.roi);
-  if (c.cls === 'garde') return get(world.charges.capitaine);
+  const king = get(world.charges.roi);
+  if (mine.includes('capitaine')) return king;
+  if (c.cls === 'garde') {
+    // Redondance : si le capitaine est mort (ou disparu) à sa connaissance, le garde va voir le roi directement.
+    const cap = get(world.charges.capitaine);
+    const capGone = !cap || (!cap.alive && knowsDeath(world, c, cap.id)) || knowsMissing(world, c, cap.id);
+    return capGone ? king : cap;
+  }
   return undefined;
 }
 

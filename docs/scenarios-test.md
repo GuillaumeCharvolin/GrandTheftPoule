@@ -63,3 +63,16 @@
 - **Adresse** : http://localhost:5173/?jour=2&heure=10&x=10&y=26&objet=epee
 - **À faire** : frappe un fermier à l'épée jusqu'à 0 PV, puis laisse-le.
 - **À observer** : il est à terre « (assommé) » ; une heure de jeu plus tard (~25 s) il se relève avec 1 PV et s'enfuit ou reprend sa journée. Sa bourse peut être volée pendant qu'il est à terre (E).
+
+## Correctifs après le 3c
+
+### 12. Tuer le capitaine
+- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=18&objet=dague
+- **À faire** : attends qu'Hugo (panache rouge) passe devant la porte pendant sa ronde, et tue-le (dague dans le dos) **devant les gardes**. Fuis loin, puis reviens observer la grande salle du château (T pour accélérer).
+- **À observer** : sans capitaine, un garde va prévenir **directement le roi** (« J'ai quelque chose de grave à signaler »). À l'heure suivante, le roi part trouver un garde et le nomme capitaine : le panache change de tête. Le nouveau capitaine pourvoit ensuite son propre poste vacant (il peut recruter un paysan).
+- **Variante sans témoin** : la nouvelle met plus longtemps (rumeurs, corps découvert, ou sa femme Ermengarde qui ne le voit pas rentrer la nuit).
+
+### 13. La lettre du roi
+- **Adresse** : http://localhost:5173/?jour=2&heure=6.9&x=50&y=12
+- **À faire** : suis Colin (besace) quand il va chercher ses ordres auprès du roi, puis tue-le sur la terre ferme.
+- **À observer** : une seule lettre (enveloppe au sceau rouge) tombe au sol, et tu peux la ramasser (E). Si Colin tombe à l'eau, la lettre est emportée par le courant.

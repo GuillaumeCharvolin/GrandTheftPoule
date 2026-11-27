@@ -126,8 +126,9 @@ describe('le messager', () => {
     expect(colin.offmap).toBe(true);
     expect(colin.inventory.some((id) => world.items.get(id)!.kind === 'lettre')).toBe(true);
     runUntil(world, 2, 20);
-    const king = world.byId('aldric')!;
-    expect(king.inventory.some((id) => world.items.get(id)!.kind === 'lettre')).toBe(true);
+    // Le roi a reçu (et lu) la réponse.
+    expect(world.lastMessage).toEqual({ day: 2, returned: true });
+    expect([...world.items.values()].some((i) => i.kind === 'lettre')).toBe(false);
     expect(colin.brain.mission).toBeUndefined();
   });
 
@@ -203,5 +204,18 @@ describe('une seule charge par personne', () => {
     world.appoint('messager', world.byId('hugo')!);
     expect(world.charges.messager).toBe('hugo');
     expect(world.charges.capitaine).toBeNull();
+  });
+});
+
+describe('redondance des rôles', () => {
+  it('si le capitaine est tué devant ses gardes, ils préviennent directement le roi, qui en nomme un autre', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const hugo = world.byId('hugo')!;
+    hugo.pos = { x: 50.5, y: 18.5 }; // devant la porte, sous les yeux des gardes
+    world.kill(hugo, world.player, 'meurt');
+    world.player.pos = { x: 5.5, y: 38.5 };
+    runUntil(world, 2, 12.1);
+    expect(world.charges.capitaine).not.toBe('hugo');
+    expect(world.byId(world.charges.capitaine!)!.cls).toBe('garde');
   });
 });

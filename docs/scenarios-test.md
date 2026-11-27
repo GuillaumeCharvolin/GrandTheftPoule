@@ -173,3 +173,18 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### 32. L'amende, puis plus rien
 - **À faire** : vole la bourse d'un garde (E), accepte de payer.
 - **À observer** : plus personne ne poursuit, et le village ne répète plus « la garde recherche l'étranger » (il raconte plutôt ton vol).
+
+## Retours de test n°3 — indices et empoisonnement
+
+### 33. L'introduction
+- **Adresse** : http://localhost:5173/ (sans paramètres : une vraie partie)
+- **À observer** : un écran d'introduction (la situation, l'objectif à demi-mot, les touches). Il n'apparaît pas avec les adresses de test.
+
+### 34. Les indices sur les chemins vers le trône
+- **À faire** : demande « Quel est ton rôle ? » à un paysan, à un garde et à un noble.
+- **À observer** : le paysan évoque la grève de l'impôt et le peuple qui choisirait son roi ; le garde, que la garde suivrait le capitaine, et le capitaine l'homme que ses gardes respectent ; le noble, le vote et le poids des cadeaux.
+
+### 35. Empoisonner devant témoin
+- **Adresse** : http://localhost:5173/?jour=2&heure=18.2&x=50&y=6&objet=poison
+- **À faire** : verse le poison dans le plat du roi alors que les nobles dînent autour.
+- **À observer** : « Ne touchez pas à ce plat : il est empoisonné ! » : le plat est jeté, le roi survit, et tu deviens suspect. **Variante** : le jour 5 (fête), les nobles sont à la taverne et le roi dîne seul… (http://localhost:5173/?jour=5&heure=18.2&x=50&y=6&objet=poison)

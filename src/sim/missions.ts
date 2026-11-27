@@ -23,38 +23,37 @@ function available(x: Character): boolean {
 
 // ─── Déclencheurs (appelés par le monde) ────────────────────────────────────
 
-export function onHour(world: World, hour: number, weekday: number): void {
-  const holder = (c: ChargeId) => {
-    const id = world.charges[c];
-    const x = id ? world.byId(id) : undefined;
-    return x && x.alive ? x : undefined;
-  };
+function holder(world: World, c: ChargeId): Character | undefined {
+  const id = world.charges[c];
+  const x = id ? world.byId(id) : undefined;
+  return x && x.alive ? x : undefined;
+}
 
-  // Jour 1, 8 h : la collecte de l'impôt.
-  if (weekday === 1 && hour === 8) {
-    world.due.add(`collecte:${world.clock.day}`);
-    const col = holder('collecteur');
-    if (col && !col.isPlayer && !col.brain.mission) {
-      const guards = world.characters.filter((g) => available(g) && g.cls === 'garde')
-        .sort((a, b) => opinion(col, b.id) - opinion(col, a.id));
-      col.brain.mission = newMission('collecte', 'escorte', { queue: guards.map((g) => g.id) });
-    }
+/** Jour 1, 8 h : la collecte de l'impôt. */
+export function startCollecte(world: World): void {
+  world.due.add(`collecte:${world.clock.day}`);
+  const col = holder(world, 'collecteur');
+  if (col && !col.isPlayer && !col.brain.mission) {
+    const guards = world.characters.filter((g) => available(g) && g.cls === 'garde')
+      .sort((a, b) => opinion(col, b.id) - opinion(col, a.id));
+    col.brain.mission = newMission('collecte', 'escorte', { queue: guards.map((g) => g.id) });
   }
+}
 
-  // Jour 2, 7 h : le messager va chercher les ordres du roi.
-  if (weekday === 2 && hour === 7) {
-    world.due.add(`message:${world.clock.day}`);
-    const m = holder('messager');
-    if (m && !m.isPlayer && !m.brain.mission) m.brain.mission = newMission('message', 'ordres');
-  }
+/** Jour 2, 7 h : le messager va chercher les ordres du roi. */
+export function startMessage(world: World): void {
+  world.due.add(`message:${world.clock.day}`);
+  const m = holder(world, 'messager');
+  if (m && !m.isPlayer && !m.brain.mission) m.brain.mission = newMission('message', 'ordres');
+}
 
-  // Toutes les heures (de jour) : le capitaine vérifie les postes, le roi les charges.
-  if (hour >= 7 && hour <= 20) {
-    const cap = holder('capitaine');
-    if (cap && !cap.isPlayer && !cap.brain.mission) checkPosts(world, cap);
-    const king = holder('roi');
-    if (king && !king.isPlayer && !king.brain.mission) checkCharges(world, king);
-  }
+/** Toutes les heures (de jour) : le capitaine vérifie les postes, le roi les charges. */
+export function hourlyDuties(world: World, hour: number): void {
+  if (hour < 7 || hour > 20) return;
+  const cap = holder(world, 'capitaine');
+  if (cap && !cap.isPlayer && !cap.brain.mission) checkPosts(world, cap);
+  const king = holder(world, 'roi');
+  if (king && !king.isPlayer && !king.brain.mission) checkCharges(world, king);
 }
 
 /** Le capitaine compte les gardes qu'il croit à chaque poste, et pourvoit les postes vides. */

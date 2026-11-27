@@ -8,13 +8,13 @@ import type { WorldEvent } from './actions';
 import { canSee } from './perception';
 import { onAttacked, reactToEvent, updateNpc } from './npc';
 import { decayOpinions, initOpinions } from './social';
-import { onHour } from './missions';
-import { buryTheDead, checkExpectations, discoveryTick, learn, rumorTick } from './memory';
+import { discoveryTick, learn, rumorTick } from './memory';
+import { onHourChange } from './calendar';
 import { judge, releasePrisoners, type Wanted } from './justice';
 import { releaseFrom, resetBrain } from './intentions';
 import { doorOpen, findBuildings, inBuilding, tileKey, type Building } from './buildings';
-import { emptyPockets, evidenceTick, noticeThefts, type Belonging } from './evidence';
-import { checkPeace, checkPeopleRevolt, courtExpenses, onKingDeath, payGuards, runVote, warThreatTick } from './throne';
+import { evidenceTick, noticeThefts, type Belonging } from './evidence';
+import { onKingDeath, payGuards, runVote } from './throne';
 import { TUNING } from '../data/tuning';
 import { CHARGE_LABEL, chargesOf, type ChargeId, type Charges } from './charges';
 import type { RequestKind } from './character';
@@ -160,25 +160,8 @@ export class World {
     const hourBefore = this.clock.hour;
     this.clock.advance(dt);
     const hour = this.clock.hour;
-    const crossed = (h: number) => hourBefore < h && hour >= h;
-
-    if (crossed(18)) this.serveDinner();
-    if (crossed(19)) this.kingEats();
-    if (crossed(6) && this.player.alive) this.dawnSave = this.snapshot();
-    if (Math.floor(hour) !== Math.floor(hourBefore)) {
-      checkExpectations(this, Math.floor(hour), this.clock.weekday);
-      const h = Math.floor(hour), wd = this.clock.weekday;
-      if (wd === 4 && h === 19) this.guardsMeeting();
-      if (wd === 5 && h === 18) courtExpenses(this);
-      if (h === 22) emptyPockets(this);
-      if (wd === 2 && h === 20) checkPeace(this);
-      if (h === 6) {
-        warThreatTick(this);
-        buryTheDead(this);
-      }
-      checkPeopleRevolt(this);
-      onHour(this, Math.floor(hour), this.clock.weekday);
-    }
+    // Les rendez-vous du calendrier (src/data/calendar.ts).
+    if (Math.floor(hour) !== Math.floor(hourBefore)) onHourChange(this, Math.floor(hour), this.clock.weekday);
 
     // Une fois par seconde : rumeurs et découverte des corps.
     if (this.voteAt !== undefined && this.clock.t >= this.voteAt) runVote(this);
@@ -272,7 +255,7 @@ export class World {
   }
 
   /** Jour 4, 19 h : les gardes réunis mettent en commun ce qu'ils savent, le capitaine juge. */
-  private guardsMeeting(): void {
+  guardsMeeting(): void {
     const capId = this.charges.capitaine;
     const cap = capId ? this.byId(capId) : undefined;
     if (!cap || !cap.alive) return;
@@ -353,13 +336,13 @@ export class World {
 
   // ─── Le dîner du roi ───────────────────────────────────────────────────────
 
-  private serveDinner(): void {
+  serveDinner(): void {
     for (const it of this.items.values()) if (it.kind === 'plat') this.removeItem(it.id);
     const plat = this.createItem('plat', COURONNE);
     plat.pos = { x: TABLE_DU_ROI.x + 0.5, y: TABLE_DU_ROI.y + 0.5 };
   }
 
-  private kingEats(): void {
+  kingEats(): void {
     const king = this.charges.roi ? this.byId(this.charges.roi) : undefined;
     const plat = [...this.items.values()].find((i) => i.kind === 'plat' && i.pos);
     if (!king || !king.alive || !plat || king.offmap || distance(king.pos, plat.pos!) > 6) return;

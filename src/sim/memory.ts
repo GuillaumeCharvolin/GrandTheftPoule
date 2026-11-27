@@ -237,41 +237,44 @@ function spouseOf(id: string): string | undefined {
   return VILLAGERS.find((v) => v.links?.some((x) => x.kind === 'epoux' && x.with === id))?.id;
 }
 
-/** Vérifie les attentes à certaines heures (appelé quand l'heure change). */
-export function checkExpectations(world: World, hour: number, weekday: number): void {
+/** La nuit (23 h), chacun attend son conjoint à la maison. */
+export function expectSpouses(world: World): void {
+  for (const c of world.npcs) {
+    if (!c.alive || c.offmap) continue;
+    const sid = spouseOf(c.id);
+    const s = sid ? world.byId(sid) : undefined;
+    if (!s) continue;
+    // Il faut être soi-même rentré (couché chez soi), et que le conjoint ne soit pas là.
+    if (c.brain.activityLabel !== 'dort' || c.brain.path.length > 0 || c.brain.mode !== 'routine') continue;
+    if (s.attrs.maison !== c.attrs.maison) continue;
+    if (s.alive && distance(s.pos, c.pos) <= 6) continue;
+    if (s.alive && (s.offmap || s.brain.mission)) continue; // en voyage ou en service : il le sait
+    reportMissing(world, c, s, 'n\'est pas rentré cette nuit');
+  }
+}
+
+function livingKing(world: World): Character | undefined {
+  const k = world.charges.roi ? world.byId(world.charges.roi) : undefined;
+  return k && k.alive ? k : undefined;
+}
+
+/** Jour 1, 13 h : le roi attend l'impôt (seulement si la collecte a vraiment été lancée aujourd'hui). */
+export function expectTax(world: World): void {
+  const king = livingKing(world);
   const day = world.clock.day;
+  if (!king || !world.due.has(`collecte:${day}`) || world.lastTaxDeposit?.day === day) return;
+  const col = world.charges.collecteur ? world.byId(world.charges.collecteur) : undefined;
+  if (col && !col.brain.mission) reportMissing(world, king, col, 'n\'a pas rapporté l\'impôt');
+}
 
-  // La nuit, chacun attend son conjoint à la maison.
-  if (hour === 23) {
-    for (const c of world.npcs) {
-      if (!c.alive || c.offmap) continue;
-      const sid = spouseOf(c.id);
-      const s = sid ? world.byId(sid) : undefined;
-      if (!s) continue;
-      // Il faut être soi-même rentré (couché chez soi), et que le conjoint ne soit pas là.
-      if (c.brain.activityLabel !== 'dort' || c.brain.path.length > 0 || c.brain.mode !== 'routine') continue;
-      if (s.attrs.maison !== c.attrs.maison) continue;
-      if (s.alive && distance(s.pos, c.pos) <= 6) continue;
-      if (s.alive && (s.offmap || s.brain.mission)) continue; // en voyage ou en service : il le sait
-      reportMissing(world, c, s, 'n\'est pas rentré cette nuit');
-    }
-  }
-
-  const king = world.charges.roi ? world.byId(world.charges.roi) : undefined;
-  if (!king || !king.alive) return;
-
-  // Le roi attend l'impôt au trésor le jour 1 avant 13 h.
-  // (seulement si la collecte a vraiment été lancée aujourd'hui : pas si la partie commence après 8 h)
-  if (weekday === 1 && hour === 13 && world.due.has(`collecte:${day}`) && world.lastTaxDeposit?.day !== day) {
-    const col = world.charges.collecteur ? world.byId(world.charges.collecteur) : undefined;
-    if (col && !col.brain.mission) reportMissing(world, king, col, 'n\'a pas rapporté l\'impôt');
-  }
-  // Le roi attend le messager le jour 2 : ses ordres le matin, la réponse le soir.
-  if (weekday === 2 && (hour === 9 || hour === 20) && world.due.has(`message:${day}`)) {
-    const m = world.charges.messager ? world.byId(world.charges.messager) : undefined;
-    const done = hour === 9 ? world.lastMessage?.day === day : world.lastMessage?.day === day && world.lastMessage.returned;
-    if (m && !done && !(m.brain.mission && m.alive)) reportMissing(world, king, m, 'n\'est pas venu');
-  }
+/** Jour 2 : le roi attend le messager (ses ordres le matin, la réponse le soir). */
+export function expectMessenger(world: World, phase: 'matin' | 'soir'): void {
+  const king = livingKing(world);
+  const day = world.clock.day;
+  if (!king || !world.due.has(`message:${day}`)) return;
+  const m = world.charges.messager ? world.byId(world.charges.messager) : undefined;
+  const done = phase === 'matin' ? world.lastMessage?.day === day : world.lastMessage?.day === day && world.lastMessage.returned;
+  if (m && !done && !(m.brain.mission && m.alive)) reportMissing(world, king, m, 'n\'est pas venu');
 }
 
 /** À l'aube : on enterre les morts dont quelqu'un connaît le décès (famille ou garde). */

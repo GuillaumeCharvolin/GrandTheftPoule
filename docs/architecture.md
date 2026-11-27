@@ -31,10 +31,13 @@
 | `throne.ts` | Le trône : trésor (paie des gardes, dépenses), lettres de paix et menace de guerre, vote des nobles, coup d'État, grève de l'impôt et révolte du peuple, couronnement. |
 | `buildings.ts` | Les bâtiments et leurs portes (fermées si personne d'éveillé à l'intérieur, et la nuit). |
 | `evidence.ts` | Les preuves : signatures des crimes, vols remarqués, objets glissés, poches vidées, indices, dénonciation et fouille. |
+| `facts.ts` | **Le registre des faits** : pour chaque type de fait, auteur, victime, culpabilité, sanction, intérêt, effet sur l'opinion, signature, mort apprise, et la phrase (selon qui parle et à qui). Ajouter un type de fait = ajouter une fiche ici. |
+| `intentions.ts` | **La pile d'intentions** des PNJ (priorités) ; seul endroit qui fait entrer ou sortir d'un mode (fuite, combat, arrestation). |
+| `calendar.ts` | Ce qui se passe à chaque rendez-vous du calendrier ; le calendrier lui-même est dans `src/data/calendar.ts`. |
 | `charges.ts` | Les charges (roi, capitaine, collecteur, messager), leurs insignes, et le calcul du rang (réel et perçu). |
 | `social.ts` | Opinions (point de départ, saturation, oubli) et réponse aux demandes. |
 | `npc.ts` | Le « cerveau » des PNJ : priorités (fuite/combat > demande > mission > schedule), aller voir et interpeller quelqu'un, réactions à ce qu'ils voient. |
-| `world.ts` | L'état complet du monde et la boucle `step(dt)`. |
+| `world.ts` | L'état complet du monde et la boucle `step(dt)`. La sauvegarde prend automatiquement tous les champs (sauf une courte liste de champs calculés). |
 | `rng.ts` | Hasard reproductible (graine), pour rejouer exactement une partie dans les tests. |
 | `items.ts` | Les objets : au sol, portés, ou coffres ; propriétaire de chaque objet. |
 | `actions.ts` | Les verbes (prendre, poser, attaquer, acheter/vendre) et les événements qu'ils produisent. Le crime (vol, meurtre…) est déduit de l'objet et du contexte. |

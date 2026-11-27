@@ -42,7 +42,7 @@
 
 ### 7. Voler devant les gardes
 - **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=18&or=30
-- **À faire** : vole quelque chose sous les yeux des gardes de la porte (par exemple : achète une bière à la taverne, pose-la, et… plus simple : prends l'or d'un passant avec E, face à lui, devant les gardes).
+- **À faire** : sous les yeux des gardes de la porte, mets-toi face à un passant et vole sa bourse (E).
 - **À observer** : « Halte, l'étranger ! », un garde vient te sommer de te rendre. Une fenêtre te dit ce que tu risques (amende de 10 pièces + saisie des objets volés). **Oui** : tu paies, l'objet est rendu à son propriétaire, tu es quitte. Le bandeau « RECHERCHÉ » disparaît.
 
 ### 8. Refuser de se rendre

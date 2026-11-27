@@ -94,12 +94,18 @@ describe('charges vacantes', () => {
     expect(world.charges.collecteur).toBe('isaure');
   });
 
-  it('tant que le roi ne sait rien, la charge reste vacante', () => {
+  it('tant que le roi ne sait rien, rien ne bouge ; puis la nouvelle finit par lui arriver', () => {
     const world = new World({ startDay: 2, startHour: 9.9 });
-    world.kill(world.byId('ermengarde')!, undefined, 'meurt'); // personne n'a rien vu… sauf peut-être des passants
-    world.byId('aldric')!.memory = [];
+    // Ermengarde meurt seule, loin de tout (sur la plage), sans témoin.
+    const erm = world.byId('ermengarde')!;
+    erm.pos = { x: 3.5, y: 38.5 };
+    world.kill(erm, undefined, 'meurt');
+    for (const c of world.npcs) c.memory = c.memory.filter((m) => world.eventById(m.eventId)!.actor !== 'ermengarde');
     runUntil(world, 2, 13);
     expect(world.charges.collecteur).toBe('ermengarde');
+    // La nuit, son mari Hugo remarque qu'elle n'est pas rentrée ; il le rapporte au roi.
+    runUntil(world, 3, 18);
+    expect(world.charges.collecteur).not.toBe('ermengarde');
   });
 
   it('le capitaine remplace un garde mort, en recrutant un paysan s\'il le faut', () => {

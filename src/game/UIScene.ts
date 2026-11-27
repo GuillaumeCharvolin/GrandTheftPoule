@@ -108,7 +108,7 @@ export class UIScene extends Phaser.Scene {
         const ch = chargesOf(world.charges, c.id);
         const poste = (ch.length ? ` [${ch.join(',')}]` : '') + (c.attrs.poste ? ` (${c.attrs.poste})` : '');
         const op = Math.round(c.opinions[world.player.id] ?? 0);
-        return `${c.name.padEnd(11)} ${(CLASS_LABEL[c.cls] + poste).padEnd(34)} ${state} ${c.brain.activityLabel}  avis:${op}`;
+        return `${c.name.padEnd(11)} ${(CLASS_LABEL[c.cls] + poste).padEnd(34)} ${state} ${c.brain.activityLabel}  avis:${op} faits:${c.memory.length}`;
       });
       const charges = Object.entries(world.charges).map(([k, id]) => `${k}: ${id ? world.byId(id)?.name ?? '?' : '—'}`).join('  ');
       this.debugText.setText(['[Tab] debug   [T] vitesse du temps', charges, '', ...lines].join('\n'));

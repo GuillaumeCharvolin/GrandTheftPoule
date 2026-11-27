@@ -19,6 +19,8 @@ export const TUNING = {
   seenAssault: -40,
   seenMurder: -80,
   refusal: -5,
+  /** Ce qu'on a seulement entendu dire pèse moins que ce qu'on a vu. */
+  heardFactor: 0.5,
   /** Opinion à partir de laquelle quelqu'un est considéré comme un proche. */
   closeThreshold: 40,
 
@@ -31,6 +33,21 @@ export const TUNING = {
   requestCooldown: 120,
   /** Temps maximal pour atteindre la personne à qui on demande (secondes réelles). */
   requestTimeout: 40,
+
+  // ── Mémoire et rumeurs ──
+  /** Nombre de faits retenus au maximum par personne (on oublie d'abord les moins intéressants). */
+  memoryMax: 60,
+  /** Distance maximale pour bavarder, et délai entre deux conversations d'une même paire (secondes). */
+  talkDistance: 2.6,
+  talkInterval: 25,
+  /** Faits racontés au plus par conversation. */
+  factsPerTalk: 2,
+  /** On se tait sur un coupable qu'on apprécie au-delà de ce seuil… */
+  silenceThreshold: 40,
+  /** … sauf les gardes, que leur devoir pousse à parler. */
+  guardDutySilence: -40,
+  /** On ne croit pas quelqu'un dont on pense moins que ça. */
+  trustThreshold: -30,
 
   // ── Charges ──
   impot: 3,

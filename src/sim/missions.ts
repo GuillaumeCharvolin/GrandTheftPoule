@@ -6,6 +6,7 @@ import { COURONNE } from './items';
 import { opinion } from './social';
 import { CHARGE_LABEL, HEREDITARY, RANK_SCORE, realRank, type ChargeId } from './charges';
 import type { Activity } from './roles';
+import { describeFact, factsToReport, knowsDeath, knowsMissing, learn } from './memory';
 import { PLACES } from '../data/places';
 import { TUNING } from '../data/tuning';
 import type { World } from './world';
@@ -14,16 +15,6 @@ export { CHARGE_LABEL, type ChargeId } from './charges';
 
 const newMission = (kind: Mission['kind'], step: string, extra: Partial<Mission> = {}): Mission =>
   ({ kind, step, queue: [], accepted: [], gold: 0, deadline: 0, ...extra });
-
-// ─── Connaissances ──────────────────────────────────────────────────────────
-
-/** `c` sait-il que `x` est mort ? (il l'a vu ; les rumeurs arrivent à l'incrément 3b) */
-export function knowsDeath(world: World, c: Character, xId: string): boolean {
-  return c.memory.some((m) => {
-    const e = world.eventById(m.eventId);
-    return e?.verb === 'meurt' && e.actor === xId;
-  });
-}
 
 function available(x: Character): boolean {
   return x.alive && !x.offmap && !x.isPlayer;
@@ -91,7 +82,8 @@ function checkCharges(world: World, king: Character): void {
     if (HEREDITARY.has(charge)) continue; // le trône se transmet par succession, pas par nomination
     const id = world.charges[charge];
     const x = id ? world.byId(id) : undefined;
-    const vacant = !x || (!x.alive && knowsDeath(world, king, x.id));
+    // Vacante : personne, ou le roi sait que le titulaire est mort ou a disparu.
+    const vacant = !x || (!x.alive && knowsDeath(world, king, x.id)) || knowsMissing(world, king, x.id);
     if (!vacant) continue;
     const holders = new Set(Object.values(world.charges));
     const eligible = world.characters.filter((c) => c.alive && !c.offmap && c !== king && !holders.has(c.id) && (
@@ -146,6 +138,7 @@ export function missionActivity(world: World, c: Character): Activity | undefine
     case 'message': return message(world, c, m, hour);
     case 'pourvoir-poste': return pourvoirPoste(world, c, m);
     case 'nomination': return nomination(world, c, m);
+    case 'rapport': return rapport(world, c, m);
   }
 }
 
@@ -242,6 +235,7 @@ function message(world: World, c: Character, m: Mission, hour: number): Activity
     if (a === true) {
       const lettre = world.createItem('lettre', king?.id ?? COURONNE);
       world.giveItem(c, lettre);
+      world.lastMessage = { day: world.clock.day, returned: false };
       m.step = 'voyage';
     } else if (!king || hour >= 12) {
       return endMission(c); // pas de roi, ou personne pour donner les ordres : pas de message aujourd'hui
@@ -259,7 +253,10 @@ function message(world: World, c: Character, m: Mission, hour: number): Activity
     if (a === true || !king || hour >= 21) {
       // Il remet la réponse au roi (ou la garde, s'il n'y a plus de roi).
       const lettre = c.inventory.map((id) => world.items.get(id)!).find((i) => i.kind === 'lettre');
-      if (lettre && king && a === true) world.giveItem(king, lettre);
+      if (lettre && king && a === true) {
+        world.giveItem(king, lettre);
+        if (world.lastMessage) world.lastMessage.returned = true;
+      }
       return endMission(c);
     }
     ask(world, c, king.id, 'rapport');
@@ -299,4 +296,25 @@ function nomination(world: World, c: Character, m: Mission): Activity | undefine
   m.targetId = next;
   ask(world, c, next, 'charge', charge);
   return { kind: 'goto-char', targetId: next, label: `cherche un ${CHARGE_LABEL[charge]}` };
+}
+
+/** Un garde (ou le capitaine) va rapporter à son supérieur les faits graves qu'il connaît. */
+function rapport(world: World, c: Character, m: Mission): Activity | undefined {
+  const boss = m.targetId ? world.byId(m.targetId) : undefined;
+  if (!boss || !boss.alive) return endMission(c);
+  const a = takeAnswer(c);
+  if (a !== undefined) {
+    if (a) {
+      c.brain.cooldowns.rapport = world.clock.t + 60;
+      const facts = factsToReport(world, c, boss);
+      for (const e of facts) learn(world, boss, e, 'entendu', c.id);
+      if (facts[0]) c.brain.say = { text: describeFact(world, facts[0]), icon: 'alerte', from: world.clock.t + 1.5, until: world.clock.t + 5 };
+      return endMission(c);
+    }
+    return undefined; // refus : il réessaiera
+  }
+  if (factsToReport(world, c, boss).length === 0) return endMission(c);
+  // S'il vient d'essuyer un refus (le roi dormait…), il réessaiera plus tard : en attendant, il vaque.
+  if (!ask(world, c, boss.id, 'signaler')) return undefined;
+  return { kind: 'goto-char', targetId: boss.id, label: `va prévenir ${boss.name}` };
 }

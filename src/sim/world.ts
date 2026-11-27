@@ -9,6 +9,7 @@ import { canSee } from './perception';
 import { onAttacked, reactToEvent, updateNpc } from './npc';
 import { decayOpinions, initOpinions } from './social';
 import { onHour } from './missions';
+import { checkExpectations, discoveryTick, learn, rumorTick } from './memory';
 import { CHARGE_LABEL, chargesOf, type ChargeId, type Charges } from './charges';
 import type { RequestKind } from './character';
 import { VILLAGE_MAP } from '../data/villageMap';
@@ -60,6 +61,11 @@ export class World {
   charges: Charges = { ...START_CHARGES };
   /** Dernier dépôt d'impôt au trésor. */
   lastTaxDeposit?: { day: number; amount: number };
+  /** Dernier message du roi : le jour où il est parti, et s'il est revenu. */
+  lastMessage?: { day: number; returned: boolean };
+  /** Délai avant qu'une même paire de PNJ rebavarde : « idA|idB » → horloge. */
+  talkCooldowns = new Map<string, number>();
+  private secondTimer = 0;
   /** Demande d'un PNJ au joueur, en attente de réponse. */
   playerPrompt?: PlayerPrompt;
   private decayTimer = 0;
@@ -125,7 +131,18 @@ export class World {
     if (crossed(18)) this.serveDinner();
     if (crossed(19)) this.kingEats();
     if (crossed(6) && this.player.alive) this.dawnSave = this.snapshot();
-    if (Math.floor(hour) !== Math.floor(hourBefore)) onHour(this, Math.floor(hour), this.clock.weekday);
+    if (Math.floor(hour) !== Math.floor(hourBefore)) {
+      checkExpectations(this, Math.floor(hour), this.clock.weekday);
+      onHour(this, Math.floor(hour), this.clock.weekday);
+    }
+
+    // Une fois par seconde : rumeurs et découverte des corps.
+    this.secondTimer += dt;
+    if (this.secondTimer >= 1) {
+      this.secondTimer = 0;
+      rumorTick(this);
+      discoveryTick(this);
+    }
 
     // L'oubli : les opinions reviennent lentement vers leur point de départ (calculé une fois par seconde).
     this.decayTimer += dt;
@@ -154,9 +171,16 @@ export class World {
     const event: WorldEvent = { ...e, id: this.nextId++, t: this.clock.t, witnesses: witnesses.map((w) => w.id) };
     this.events.push(event);
     for (const w of witnesses) {
-      w.memory.push({ eventId: event.id, source: 'vu' });
+      learn(this, w, event, 'vu');
       reactToEvent(this, w, event);
     }
+    return event;
+  }
+
+  /** Crée un fait sans témoin ni réaction (ex. une disparition constatée). */
+  addFact(e: Omit<WorldEvent, 'id' | 't' | 'witnesses'>): WorldEvent {
+    const event: WorldEvent = { ...e, id: this.nextId++, t: this.clock.t, witnesses: [] };
+    this.events.push(event);
     return event;
   }
 
@@ -316,6 +340,11 @@ export class World {
   respawnAsNewcomer(): void {
     const old = this.player;
     old.id = `ancien-joueur-${this.playerCount}`;
+    // Les faits qui parlaient de l'ancien étranger restent attachés à lui.
+    for (const e of this.events) {
+      if (e.actor === 'joueur') e.actor = old.id;
+      if (e.target === 'joueur') e.target = old.id;
+    }
     // Les souvenirs et opinions sur l'ancien étranger restent attachés à lui.
     for (const c of this.npcs) {
       if ('joueur' in c.opinions) c.opinions[old.id] = c.opinions.joueur;

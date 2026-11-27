@@ -15,7 +15,7 @@ export interface WorldEvent {
   /** Instant (horloge du monde, en secondes). */
   t: number;
   actor: string;
-  verb: 'prend' | 'pose' | 'attaque' | 'achete' | 'vend' | 'meurt';
+  verb: 'prend' | 'pose' | 'attaque' | 'achete' | 'vend' | 'meurt' | 'disparait' | 'decouvre';
   target?: string;
   item?: ItemKind;
   /** À qui appartenait l'objet. */

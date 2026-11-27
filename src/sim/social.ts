@@ -81,6 +81,7 @@ const REQUEST_COST: Record<RequestKind, number> = {
   'devenir-garde': 25,
   ordres: -10,
   rapport: -10,
+  signaler: -20,
 };
 
 export const REQUEST_TEXT: Record<RequestKind, { ask: string; icon: string }> = {
@@ -91,6 +92,7 @@ export const REQUEST_TEXT: Record<RequestKind, { ask: string; icon: string }> = 
   'devenir-garde': { ask: 'Le royaume a besoin de gardes. Tu t\'engages ?', icon: 'poste' },
   ordres: { ask: 'Avez-vous un message à porter, sire ?', icon: 'message' },
   rapport: { ask: 'Voici la réponse, sire.', icon: 'message' },
+  signaler: { ask: 'J\'ai quelque chose de grave à signaler.', icon: 'alerte' },
 };
 
 export interface Answer {

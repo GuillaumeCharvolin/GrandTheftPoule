@@ -7,9 +7,9 @@ import { activityKey, scheduleFor, type Activity } from './roles';
 import { missionActivity } from './missions';
 import { chargesOf } from './charges';
 import { attack, type WorldEvent } from './actions';
-import { COURONNE, ITEM_INFO } from './items';
+import { ITEM_INFO } from './items';
 import { isAsleep, lineOfSight } from './perception';
-import { answerRequest, changeOpinion, opinion, REQUEST_TEXT } from './social';
+import { answerRequest, changeOpinion, REQUEST_TEXT } from './social';
 import { PLACES } from '../data/places';
 import { TUNING } from '../data/tuning';
 import type { World } from './world';
@@ -171,15 +171,7 @@ function isArmed(world: World, c: Character): boolean {
   return !!id && !!ITEM_INFO[world.items.get(id)!.kind].weapon;
 }
 
-/** La victime est-elle « moi » ou quelqu'un qui m'est cher ? */
-function closeTo(w: Character, victimId: string | null | undefined): boolean {
-  if (!victimId) return false;
-  if (victimId === w.id) return true;
-  if (victimId === COURONNE) return w.cls === 'garde' || w.cls === 'courtisan';
-  return opinion(w, victimId) > TUNING.closeThreshold;
-}
-
-/** Un PNJ vient de voir une action : son opinion de l'auteur change, et il réagit. */
+/** Un PNJ vient de voir une action : il réagit (son opinion a déjà changé, voir memory.learn). */
 export function reactToEvent(world: World, w: Character, e: WorldEvent): void {
   if (!w.alive || w.isPlayer) return;
   const actor = world.byId(e.actor);
@@ -189,22 +181,18 @@ export function reactToEvent(world: World, w: Character, e: WorldEvent): void {
   switch (e.crime) {
     case 'vol': {
       const victim = e.target ?? e.itemOwner;
-      changeOpinion(w, actor.id, closeTo(w, victim) ? TUNING.seenTheftOnMeOrClose : TUNING.seenTheft);
       if (victim === w.id) speak(world, w, 'Rends-moi ça !');
       else speak(world, w, guard ? 'Halte, voleur !' : 'Au voleur !');
       break;
     }
     case 'empoisonnement':
-      changeOpinion(w, actor.id, TUNING.seenMurder);
       speak(world, w, 'Qu\'est-ce que tu mets là-dedans ?!');
       break;
     case 'bousculade':
-      changeOpinion(w, actor.id, TUNING.seenShove);
       if (e.target === w.id) speak(world, w, 'Hé !');
       break;
     case 'agression':
     case 'meurtre':
-      changeOpinion(w, actor.id, e.crime === 'meurtre' ? TUNING.seenMurder : TUNING.seenAssault);
       if (e.target === w.id) break; // géré par onAttacked
       if (guard && isArmed(world, w)) startCombat(world, w, actor, 'Au nom du roi !');
       else startFlee(world, w, actor, e.crime === 'meurtre' ? 'Au meurtre !' : 'À l\'aide !');
@@ -213,7 +201,6 @@ export function reactToEvent(world: World, w: Character, e: WorldEvent): void {
       // Une mort causée par quelqu'un (noyade après une bousculade…) compte comme un meurtre pour qui l'a vue.
       const killer = e.target ? world.byId(e.target) : undefined;
       if (killer && !e.legit && killer.id !== w.id) {
-        changeOpinion(w, killer.id, TUNING.seenMurder);
         if (guard && isArmed(world, w) && killer.alive) startCombat(world, w, killer, 'Assassin !');
       }
       // (la succession n'a pas encore eu lieu : le mort tient encore la charge de roi)

@@ -282,5 +282,6 @@ export function makeBubbleIcons(scene: Phaser.Scene): void {
   draw('message', (g) => { g.fillStyle(0xf5efe0); g.fillRect(0, 2, 12, 8); g.lineStyle(1, 0x8b5a2b); g.strokeRect(0.5, 2.5, 11, 7); g.lineBetween(0, 2, 6, 7); g.lineBetween(12, 2, 6, 7); });
   draw('oui', (g) => { g.lineStyle(3, 0x2e9e44); g.lineBetween(1, 6, 5, 10); g.lineBetween(5, 10, 11, 2); });
   draw('non', (g) => { g.lineStyle(3, 0xd03030); g.lineBetween(2, 2, 10, 10); g.lineBetween(10, 2, 2, 10); });
+  draw('rumeur', (g) => { g.fillStyle(0x6b5a3a); g.fillCircle(2, 6, 1.5); g.fillCircle(6, 6, 1.5); g.fillCircle(10, 6, 1.5); });
   draw('alerte', (g) => { g.fillStyle(0xd03030); g.fillRect(5, 0, 3, 8); g.fillRect(5, 9, 3, 3); });
 }

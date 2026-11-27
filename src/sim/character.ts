@@ -28,6 +28,8 @@ export interface MemoryEntry {
   eventId: number;
   /** Vu de ses propres yeux, ou entendu dire. */
   source: 'vu' | 'entendu';
+  /** De qui il l'a entendu. */
+  from?: string;
 }
 
 export type BrainMode = 'routine' | 'fuite' | 'combat';
@@ -62,11 +64,11 @@ export interface PendingRequest {
 }
 
 export type RequestKind =
-  | 'escorte' | 'impot' | 'poste' | 'charge' | 'devenir-garde' | 'ordres' | 'rapport';
+  | 'escorte' | 'impot' | 'poste' | 'charge' | 'devenir-garde' | 'ordres' | 'rapport' | 'signaler';
 
 /** Une mission en cours, liée à une charge. */
 export interface Mission {
-  kind: 'collecte' | 'escorte' | 'message' | 'nomination' | 'pourvoir-poste';
+  kind: 'collecte' | 'escorte' | 'message' | 'nomination' | 'pourvoir-poste' | 'rapport';
   step: string;
   /** Personne visée (escorte : la personne escortée ; nomination : le candidat en cours). */
   targetId?: string;

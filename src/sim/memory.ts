@@ -13,8 +13,7 @@ import { culprit, deathOf, describe, interest, isGoodDeed, nameFor, opinionDelta
 import { isAsleep, canSee, lineOfSight } from './perception';
 import { changeOpinion, opinion } from './social';
 import { chargesOf } from './charges';
-import { judge } from './justice';
-import { courtLearns } from './throne';
+import { announceLearn, onLearn } from './bus';
 import { TUNING } from '../data/tuning';
 import { VILLAGERS } from '../data/villagers';
 import type { World } from './world';
@@ -74,20 +73,18 @@ export function learn(world: World, c: Character, e: WorldEvent, source: MemoryE
   if (isGoodDeed(e) && e.actor !== c.id && e.target !== c.id) {
     changeOpinion(c, e.actor, source === 'vu' ? TUNING.goodDeedSeen : TUNING.goodDeedSeen * TUNING.heardFactor);
   }
-  // Un garde qui apprend un fait grave (ou une disparition) va le rapporter à son supérieur.
-  if (isGrave(e) || e.verb === 'disparait') planReport(world, c);
-  // Un garde qui tient à la fois un indice et une accusation contre la même personne (même crime, même victime)
-  // a de quoi l'arrêter : un indice corrobore un témoignage.
-  if (guilty && c.cls === 'garde' && corroborated(world, c, guilty)) judge(world, c, true, guilty);
-  // Un noble ou le capitaine qui apprend la mort du roi ouvre la succession.
-  courtLearns(world, c, e);
-  // Le capitaine (ou le roi) juge les crimes graves dès qu'il les apprend (les petits délits attendent la réunion du jour 4).
-  if (isGrave(e) && (world.charges.capitaine === c.id || world.charges.roi === c.id)) judge(world, c, false);
+  // Le reste (rapports, justice, succession…) : chaque système réagit de son côté (voir bus.ts).
+  announceLearn(world, c, e, source);
   return true;
 }
 
+// Un garde qui apprend un fait grave (ou une disparition) va le rapporter à son supérieur.
+onLearn('rapport', 10, (world, c, e) => {
+  if (isGrave(e) || e.verb === 'disparait') planReport(world, c);
+});
+
 /** `c` connaît-il un indice ET une accusation contre `who`, pour la même victime ? */
-function corroborated(world: World, c: Character, who: string): boolean {
+export function corroborated(world: World, c: Character, who: string): boolean {
   const facts = c.memory.map((m) => world.eventById(m.eventId)).filter((e): e is WorldEvent => !!e && culprit(e) === who);
   const clues = facts.filter((e) => e.verb === 'preuve');
   const same = (crime: string | null | undefined, clue: string | null | undefined) =>

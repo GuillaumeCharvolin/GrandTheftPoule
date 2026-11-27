@@ -12,6 +12,7 @@
 import { realRank } from './charges';
 import { COURONNE, type Item } from './items';
 import { discoverBody, knows, learn, reportMissing } from './memory';
+import { onLearn } from './bus';
 import { deathOf, kindOf } from './facts';
 import { isAsleep } from './perception';
 import { distance, type Character } from './character';
@@ -346,3 +347,6 @@ export function askPeople(world: World, npc: Character): { ok: boolean; text: st
     : ` Ici, ${support} sur ${total} te suivraient ; il en faudrait plus de la moitié.`;
   return { ok: true, text: when + me + all };
 }
+
+// Un noble ou le capitaine qui apprend la mort du roi ouvre la succession (abonnement, voir bus.ts).
+onLearn('succession', 30, (world, c, e) => courtLearns(world, c, e));

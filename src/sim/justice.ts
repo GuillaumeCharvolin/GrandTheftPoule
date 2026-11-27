@@ -11,9 +11,10 @@
 
 import { distance, isKO, type Character } from './character';
 import type { WorldEvent } from './actions';
-import { culprit, knows, learn } from './memory';
+import { corroborated, culprit, isGrave, knows, learn } from './memory';
 import { changeOpinion, opinion } from './social';
 import { canSee, isAsleep } from './perception';
+import { onLearn } from './bus';
 import { releaseFrom, resetBrain } from './intentions';
 import { COURONNE } from './items';
 import { PLACES } from '../data/places';
@@ -393,3 +394,17 @@ export function guardsShareOrders(world: World): void {
     }
   }
 }
+
+// ─── Réactions quand quelqu'un apprend un fait (abonnements, voir bus.ts) ────
+
+// Un garde qui tient à la fois un indice et une accusation contre la même personne (même crime, même victime)
+// a de quoi l'arrêter : un indice corrobore un témoignage.
+onLearn('indice-corrobore', 20, (world, c, e) => {
+  const guilty = culprit(e);
+  if (guilty && c.cls === 'garde' && corroborated(world, c, guilty)) judge(world, c, true, guilty);
+});
+
+// Le capitaine (ou le roi) juge les crimes graves dès qu'il les apprend (les petits délits attendent la réunion du jour 4).
+onLearn('jugement-grave', 40, (world, c, e) => {
+  if (isGrave(e) && (world.charges.capitaine === c.id || world.charges.roi === c.id)) judge(world, c, false);
+});

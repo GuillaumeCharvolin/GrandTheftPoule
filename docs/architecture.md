@@ -65,3 +65,12 @@ npm run dev        # lance le jeu, puis ouvrir l'adresse affichée dans le navig
 npm test           # tests automatiques de la simulation
 npm run build      # version distribuable dans dist/
 ```
+
+## Les abonnements (`src/sim/bus.ts`)
+Quand quelqu'un apprend un fait, `learn()` ne fait que l'enregistrer (et l'effet direct sur l'opinion), puis l'**annonce**. Chaque système s'y abonne depuis son propre fichier, avec un ordre fixe :
+1. `rapport` (memory.ts) : un garde va rapporter un fait grave à son supérieur ;
+2. `indice-corrobore` (justice.ts) : indice + accusation = arrestation ;
+3. `succession` (throne.ts) : un noble ou le capitaine apprend la mort du roi ;
+4. `jugement-grave` (justice.ts) : le capitaine ou le roi juge un crime grave.
+
+Ajouter un système (le Joker…) = s'abonner, sans toucher au cœur. Le même mécanisme pourra servir à « quelqu'un meurt », « l'heure change », etc.

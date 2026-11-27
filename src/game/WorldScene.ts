@@ -25,6 +25,9 @@ interface CharView {
 }
 
 export const SPEEDS = [1, 10, 60];
+/** Distances (en cases) : on lit les phrases jusqu'à… ; on voit les icônes jusqu'à… (≈ tout l'écran). */
+const BUBBLE_TEXT_RANGE = 8;
+const BUBBLE_ICON_RANGE = 22;
 
 interface Bubble {
   v: CharView;
@@ -370,7 +373,9 @@ export class WorldScene extends Phaser.Scene {
       ? `Le roi te propose la charge de ${CHARGE_LABEL[prompt.detail as ChargeId]}.`
       : REQUEST_TEXT[prompt.what].ask;
     const extra = prompt.what === 'rendre' && wanted
-      ? `\n\nTu risques ${SENTENCE_LABEL[wanted.sentence]}.\nRefuser, c'est le combat.`
+      ? wanted.trial
+        ? `\n\nPersonne ne t'a vu : tu seras jugé demain matin.\nSi le juge te condamne : ${SENTENCE_LABEL[wanted.sentence]}.\nTes proches pourront témoigner pour toi.\nRefuser, c'est le combat.`
+        : `\n\nTu risques ${SENTENCE_LABEL[wanted.sentence]}.\nRefuser, c'est le combat.`
       : '';
     this.ui.openMenu({
       title: `${from?.name ?? '?'} : « ${text} »${extra}`,
@@ -469,7 +474,7 @@ export class WorldScene extends Phaser.Scene {
       const say = c.alive ? c.brain.say : undefined;
       const speaking = !!say && w.clock.t >= say.from && w.clock.t <= say.until;
       const d = Math.hypot(c.pos.x - p.pos.x, c.pos.y - p.pos.y);
-      const mode = !speaking || c.isPlayer ? 'none' : d <= 3.5 ? 'text' : d <= 9 ? 'icon' : 'none';
+      const mode = !speaking || c.isPlayer ? 'none' : d <= BUBBLE_TEXT_RANGE ? 'text' : d <= BUBBLE_ICON_RANGE ? 'icon' : 'none';
       v.bubble.setVisible(mode === 'text');
       v.iconBg.setVisible(mode === 'icon');
       v.icon.setVisible(mode === 'icon');

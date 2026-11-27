@@ -8,7 +8,7 @@ import type { Vec } from './map';
 import { isBehind } from './perception';
 import type { World } from './world';
 
-export type Crime = 'vol' | 'bousculade' | 'agression' | 'meurtre' | 'empoisonnement' | 'mort' | null;
+export type Crime = 'vol' | 'bousculade' | 'agression' | 'meurtre' | 'empoisonnement' | 'faux-temoignage' | 'mort' | null;
 
 export interface WorldEvent {
   id: number;
@@ -16,7 +16,7 @@ export interface WorldEvent {
   t: number;
   actor: string;
   verb: 'prend' | 'pose' | 'attaque' | 'achete' | 'vend' | 'meurt' | 'disparait' | 'decouvre'
-    | 'recherche' | 'sanction' | 'donne' | 'aide' | 'couronne' | 'menace' | 'paix';
+    | 'recherche' | 'sanction' | 'donne' | 'aide' | 'couronne' | 'menace' | 'paix' | 'acquitte' | 'ment';
   target?: string;
   item?: ItemKind;
   /** À qui appartenait l'objet. */

@@ -25,6 +25,9 @@ export function interest(e: WorldEvent): number {
   if (e.verb === 'decouvre') return 95;
   if (e.verb === 'donne' || e.verb === 'aide') return 25;
   if (e.verb === 'couronne') return 90;
+  if (e.verb === 'acquitte') return 70;
+  if (e.verb === 'recherche') return 60;
+  if (e.verb === 'sanction' && e.detail === 'execution') return 80;
   if (e.verb === 'menace') return 85;
   if (e.verb === 'paix') return 60;
   if (e.verb === 'disparait') return 55;
@@ -32,6 +35,7 @@ export function interest(e: WorldEvent): number {
     case 'mort': return e.legit ? 60 : 100;
     case 'meurtre': return 100;
     case 'empoisonnement': return 90;
+    case 'faux-temoignage': return 75;
     case 'agression': return 65;
     case 'vol': return 40;
     case 'bousculade': return 15;
@@ -61,7 +65,9 @@ export function knows(c: Character, eventId: number): boolean {
 export function knowsDeath(world: World, c: Character, xId: string): boolean {
   return c.memory.some((m) => {
     const e = world.eventById(m.eventId);
-    return !!e && ((e.verb === 'meurt' && e.actor === xId) || (e.verb === 'decouvre' && e.target === xId));
+    return !!e && ((e.verb === 'meurt' && e.actor === xId) || (e.verb === 'decouvre' && e.target === xId) ||
+      (e.verb === 'sanction' && e.detail === 'execution' && e.actor === xId) ||
+      (e.crime === 'meurtre' && e.target === xId));
   });
 }
 
@@ -93,6 +99,10 @@ export function describeFact(world: World, e: WorldEvent): string {
     case 'donne': return `${cap(a)} a offert ${e.item === 'or' ? (e.detail ?? 'de l\'or') : 'un cadeau'} à ${t}.`;
     case 'aide': return `${cap(a)} a aidé ${t} au travail.`;
     case 'couronne': return `${cap(a)} est notre nouveau roi !`;
+    case 'acquitte': return `${cap(a)} a été jugé innocent !`;
+    case 'recherche': return `La garde recherche ${a} !`;
+    case 'ment': return `${cap(a)} a menti pour accuser ${t} !`;
+    case 'sanction': return e.detail === 'execution' ? `${cap(a)} a été exécuté par la garde.` : `${cap(a)} a été puni par la garde.`;
     case 'menace': return 'Le royaume de l\'Est menace de nous faire la guerre ! La lettre de paix n\'est jamais arrivée.';
     case 'paix': return 'La lettre de paix est enfin arrivée à l\'Est. Ouf.';
     default: break;
@@ -128,6 +138,7 @@ function opinionDelta(w: Character, e: WorldEvent): number {
     case 'agression': return TUNING.seenAssault;
     case 'meurtre':
     case 'empoisonnement': return TUNING.seenMurder;
+    case 'faux-temoignage': return TUNING.menteurDemasque;
     default: return 0;
   }
 }
@@ -151,8 +162,8 @@ export function learn(world: World, c: Character, e: WorldEvent, source: MemoryE
   }
   // Un garde qui apprend un fait grave (ou une disparition) va le rapporter à son supérieur.
   if (isGrave(e) || e.verb === 'disparait') planReport(world, c);
-  // Le capitaine juge les crimes graves dès qu'il les apprend (les petits délits attendent la réunion du jour 4).
-  if (isGrave(e) && world.charges.capitaine === c.id) judge(world, c, false);
+  // Le capitaine (ou le roi) juge les crimes graves dès qu'il les apprend (les petits délits attendent la réunion du jour 4).
+  if (isGrave(e) && (world.charges.capitaine === c.id || world.charges.roi === c.id)) judge(world, c, false);
   return true;
 }
 
@@ -233,9 +244,14 @@ export function converse(world: World, a: Character, b: Character): boolean {
     const facts = factsToTell(world, x, y);
     if (facts.length === 0) continue;
     if (!believes(y, x)) continue;
-    for (const e of facts) learn(world, y, e, 'entendu', x.id);
+    for (const e of facts) {
+      // On ne croit pas du mal de quelqu'un qu'on aime.
+      const guilty = culprit(e);
+      if (guilty && guilty !== y.id && opinion(y, guilty) > TUNING.closeThreshold) continue;
+      learn(world, y, e, 'entendu', x.id);
+    }
     if (!said) {
-      x.brain.say = { text: describeFact(world, facts[0]), icon: 'rumeur', from: world.clock.t, until: world.clock.t + 4 };
+      x.brain.say = { text: describeFact(world, facts[0]), icon: 'rumeur', from: world.clock.t, until: world.clock.t + 6 };
       said = true;
     }
   }
@@ -269,6 +285,12 @@ export function discoveryTick(world: World): void {
       if (body.id === n.id || knowsDeath(world, n, body.id)) continue;
       if (world.map.tile(Math.floor(body.pos.x), Math.floor(body.pos.y)) === 'eau') continue; // emporté par l'eau
       if (!canSee(world.map, n, body.pos, world.clock.hour)) continue;
+      // Le corps d'un exécuté n'effraie personne : on sait pourquoi il est là.
+      if (body.executed) {
+        const ex = [...world.events].reverse().find((x) => x.verb === 'sanction' && x.detail === 'execution' && x.actor === body.id);
+        if (ex) learn(world, n, ex, 'vu');
+        continue;
+      }
       const e = world.emit({ actor: n.id, verb: 'decouvre', target: body.id, crime: null, pos: body.pos });
       learn(world, n, e, 'vu');
       n.brain.say = { text: `Au secours ! ${who(world, body.id)} est mort !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 4 };
@@ -327,5 +349,15 @@ export function checkExpectations(world: World, hour: number, weekday: number): 
     const m = world.charges.messager ? world.byId(world.charges.messager) : undefined;
     const done = hour === 9 ? world.lastMessage?.day === day : world.lastMessage?.day === day && world.lastMessage.returned;
     if (m && !done && !(m.brain.mission && m.alive)) reportMissing(world, king, m, 'n\'est pas venu');
+  }
+}
+
+/** À l'aube : on enterre les morts dont quelqu'un connaît le décès (famille ou garde). */
+export function buryTheDead(world: World): void {
+  for (const c of world.characters) {
+    if (c.alive || c.buried || c.isPlayer) continue;
+    if (!world.npcs.some((n) => n.alive && knowsDeath(world, n, c.id))) continue;
+    c.buried = true;
+    c.offmap = true;
   }
 }

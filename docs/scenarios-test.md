@@ -132,3 +132,22 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 
 ### 23. Clarté : « Quoi de neuf ? »
 - N'importe quel jour, demande « Quoi de neuf ? » à quelqu'un qui n'a pas de rumeur : il te dit ce qui se passe d'habitude ce jour-là (impôt, messager et lettre de paix, marché, paie des gardes, fête).
+
+## Révision du gameplay — procès, mensonges, morts
+
+### 24. Ton scénario de Guillemette, rejoué
+- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=18&objet=dague&or=40
+- **À faire** : tue Hugo sans témoin (dague dans le dos, loin des gardes). Gagne un peu la confiance de Gautier (or), puis dis-lui : Guillemette → a tué → Hugo. Suis ce qui se passe (T pour accélérer), jusqu'au lendemain 8 h.
+- **À observer** : Guillemette est arrêtée (« Je suis innocent ! Demandez à Josse ! ») et mise au cachot. Le lendemain à 8 h, procès : son mari témoigne pour elle, elle est **acquittée**. Le mensonge est remonté jusqu'à toi : faux témoignage, la garde te recherche, et tous ceux qui t'ont cru te font moins confiance.
+- **Variante** : essaie d'accuser quelqu'un **sans proches** (Raoul, célibataire et brouillé avec Josse) et fais tourner la rumeur avant le procès… il risque d'être condamné. Essaie aussi de dire à Josse que sa femme est une meurtrière : « Jamais Guillemette ne ferait une chose pareille ! »
+
+### 25. Les morts
+- **À observer** : après une exécution, les passants savent pourquoi le corps est là (pas de « Au secours ! »). À l'aube suivante, les corps dont quelqu'un connaît la mort ont été enterrés (ils disparaissent).
+
+### 26. L'or volé
+- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=31&y=15&or=0
+- **À faire** : vole le coffre de la taverne devant Gervais, puis offre-lui de l'or. Offre aussi trois cadeaux d'affilée à la même personne.
+- **À observer** : « De l'or volé, je suppose ? … » (le cadeau compte beaucoup moins) ; au 3ᵉ cadeau du jour : « C'est trop, garde ton or. »
+
+### 27. Les bulles de plus loin
+- **À observer** : on lit les phrases jusqu'à ~8 cases, et les icônes s'affichent dans tout l'écran.

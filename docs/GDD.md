@@ -102,7 +102,12 @@ _Brouillon, à valider :_
 - **Mode normal** : à la mort, choix entre recharger la **sauvegarde du début de journée** ou **revenir comme nouvel arrivant sur la plage, dans le même monde** (l'ancien personnage reste dans la mémoire des PNJ).
 - **Statut légal** du joueur dans chaque royaume : **Libre → Recherché → Banni → Condamné à mort**.
   - Ce n'est pas un compteur : les autorités (roi, gardes) le décident **à partir de ce qu'elles savent** (témoins qui ont fait leur rapport).
-  - L'exécution immédiate est possible.
+  - L'exécution immédiate est possible (flagrant délit).
+- **Procès** : un crime grave connu seulement par des rumeurs (aucun garde ne l'a vu) mène à l'arrestation, au cachot, puis à un **procès le lendemain matin**. Le juge (le roi pour un crime puni de mort, sinon le capitaine) pèse l'**accusation** (témoins oculaires, nombre de gens qui l'ont entendu dire) contre la **défense** (ce que le juge pensait de l'accusé, plus ses proches qui témoignent pour lui). Il faut deux fois plus de certitude pour condamner à mort.
+- On ne croit pas du mal de ses proches : une accusation contre quelqu'un qu'on aime est rejetée.
+- **Mensonges démasqués** : un innocent acquitté → ceux qui tenaient la rumeur du joueur perdent confiance en lui ; si le juge remonte la chaîne jusqu'à lui, c'est un **faux témoignage** (cachot).
+- Une exécution est **publique** ; les morts connus sont **enterrés** à l'aube.
+- Les décisions du roi et du capitaine sont des ordres transmis à tous les gardes ; « la garde recherche X » circule aussi comme rumeur.
 - Même système de justice dans les 3 royaumes (pour l'instant).
 
 ### 5.5 Combat (version basique)

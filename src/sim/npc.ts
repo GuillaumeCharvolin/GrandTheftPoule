@@ -169,7 +169,7 @@ function resolveRequest(world: World, from: Character, to: Character): void {
 // ─── Réactions ──────────────────────────────────────────────────────────────
 
 /** Affiche une bulle : phrase (vue de près) et icône (vue de loin). */
-export function speak(world: World, c: Character, text: string, icon = 'alerte', delay = 0, duration = 3): void {
+export function speak(world: World, c: Character, text: string, icon = 'alerte', delay = 0, duration = 4.5): void {
   c.brain.say = { text, icon, from: world.clock.t + delay, until: world.clock.t + delay + duration };
 }
 

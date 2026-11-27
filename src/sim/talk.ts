@@ -167,6 +167,10 @@ export function tellFact(world: World, npc: Character, culpritId: string, crime:
     return { ok: false, text: `${victim.name} ? Mais il est bien vivant !` };
   }
   if (!trusts(world, npc)) return { ok: false, text: 'Je ne crois pas un mot de ce que tu dis.' };
+  if (opinion(npc, culpritId) > TUNING.closeThreshold) {
+    changeOpinion(npc, p.id, TUNING.insult / 2);
+    return { ok: false, text: `Jamais ${nameOf(world, culpritId)} ne ferait une chose pareille !` };
+  }
 
   const e = real ?? world.addFact({
     actor: culpritId, verb: crime === 'vol' ? 'prend' : 'attaque', target: victimId, crime: crime as Crime, pos: p.pos, lie: true,
@@ -179,20 +183,39 @@ export function tellFact(world: World, npc: Character, culpritId: string, crime:
 
 // ─── Proposer ───────────────────────────────────────────────────────────────
 
-/** Plus on offre souvent à la même personne, moins chaque cadeau compte. */
-function giftEffect(npc: Character, giver: string, value: number): number {
+/** Plus on offre souvent à la même personne, moins chaque cadeau compte ; un voleur connu, encore moins. */
+function giftEffect(world: World, npc: Character, giver: string, value: number): number {
   const n = npc.received[giver] ?? 0;
   npc.received[giver] = n + 1;
-  return (value * TUNING.giftPerGold) / (1 + n * TUNING.giftDiminishing);
+  const day = `cadeau:${world.clock.day}`;
+  npc.received[day] = (npc.received[day] ?? 0) + 1;
+  const thief = knowsThief(world, npc, giver) ? TUNING.giftFromThief : 1;
+  return ((value * TUNING.giftPerGold) / (1 + n * TUNING.giftDiminishing)) * thief;
+}
+
+/** Le PNJ sait-il que `who` est un voleur ? */
+function knowsThief(world: World, npc: Character, who: string): boolean {
+  return npc.memory.some((m) => {
+    const e = world.eventById(m.eventId);
+    return e?.crime === 'vol' && e.actor === who && !e.lie;
+  });
+}
+
+/** Trop de cadeaux le même jour : il refuse. */
+function tooManyGifts(world: World, npc: Character): boolean {
+  return (npc.received[`cadeau:${world.clock.day}`] ?? 0) >= TUNING.giftsPerDay;
 }
 
 export function offerGold(world: World, npc: Character, amount: number): Reply {
   const p = world.player;
   if (p.gold < amount) return { ok: false, text: '(Tu n\'as pas assez d\'or.)' };
+  if (tooManyGifts(world, npc)) return { ok: false, text: 'C\'est trop, garde ton or.' };
+  const thief = knowsThief(world, npc, p.id);
   p.gold -= amount;
   npc.gold += amount;
-  changeOpinion(npc, p.id, giftEffect(npc, p.id, amount));
+  changeOpinion(npc, p.id, giftEffect(world, npc, p.id, amount));
   world.emit({ actor: p.id, verb: 'donne', target: npc.id, item: 'or', crime: null, pos: p.pos, detail: `${amount} pièces` });
+  if (thief) return { ok: true, text: 'De l\'or volé, je suppose ? … Je le prends quand même.' };
   return { ok: true, text: amount >= 10 ? 'Tant d\'or ! Merci, merci !' : 'C\'est gentil, merci.' };
 }
 
@@ -206,10 +229,11 @@ export function offerItem(world: World, npc: Character, itemId: string): Reply {
     changeOpinion(npc, p.id, 5);
     return { ok: true, text: 'Hé ! Mais c\'est à moi, ça !' };
   }
+  if (tooManyGifts(world, npc)) return { ok: false, text: 'C\'est trop, garde-le.' };
   world.giveItem(npc, item);
   item.owner = npc.id;
   const value = Math.max(1, ITEM_INFO[item.kind].value);
-  changeOpinion(npc, p.id, giftEffect(npc, p.id, value));
+  changeOpinion(npc, p.id, giftEffect(world, npc, p.id, value));
   world.emit({ actor: p.id, verb: 'donne', target: npc.id, item: item.kind, crime: null, pos: p.pos });
   return { ok: true, text: `Pour moi ? ${cap(itemLabel(item))} ! Merci.` };
 }

@@ -48,6 +48,9 @@ export const TUNING = {
   workOpinion: 12,
   workPay: 1,
   workPerDay: 2,
+  /** Cadeaux au plus par personne et par jour ; effet d'un cadeau venant d'un voleur connu. */
+  giftsPerDay: 2,
+  giftFromThief: 0.3,
   /** Ceux qui voient (ou apprennent) une bonne action t'apprécient un peu plus. */
   goodDeedSeen: 4,
 
@@ -72,6 +75,17 @@ export const TUNING = {
   amende: 10,
   /** Un garde ferme les yeux sur un petit délit s'il apprécie la personne au-delà de ce seuil. */
   fermerLesYeux: 50,
+  /** Procès (sur la foi de rumeurs) : heure du jugement, poids des témoignages. */
+  heureProces: 8,
+  temoinOculaire: 30,
+  rumeurParPersonne: 5,
+  rumeurMax: 25,
+  temoinDefense: 10,
+  temoinsDefenseMax: 5,
+  /** Il faut que l'accusation dépasse la défense d'au moins ça pour condamner. */
+  doutRaisonnable: 10,
+  /** Opinion envers toi de ceux qui apprennent que tu leur as menti. */
+  menteurDemasque: -25,
   /** Un garde abandonne une poursuite au-delà de cette distance (cases). */
   poursuiteMax: 14,
 

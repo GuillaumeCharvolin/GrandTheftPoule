@@ -626,3 +626,15 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 3. **Menace de guerre** : le messager porte des lettres de paix au royaume de l'Est (connu de tous) ; lettre non arrivée → menace de guerre → l'opinion envers le roi baisse un peu chaque jour ; elle retombe quand une lettre arrive. Validé.
 4. **Se faire aimer** : offrir (or, nourriture, objets, rendements décroissants), rendre service (travailler, aider, escorter), vanter / médire. Validé ; tant pis si au début on vole des fermiers pour donner l'argent à d'autres : c'est un MVP.
 
+## Q44-Q45 — Revue des problèmes de gameplay (après un test)
+
+**Retour de test :** l'utilisateur a tué Hugo puis a accusé Guillemette, qui a été exécutée sur la foi d'une rumeur. C'est « trop simple » : l'accusé doit pouvoir se défendre, et sa défense doit dépendre de ses relations. Les bulles se voient de trop près. Les gens « découvrent » avec surprise le corps d'une exécutée.
+
+**Décisions (tout validé) :**
+1. **Procès** : flagrant délit (un garde ou le juge a vu) → comme avant. Sur la foi de rumeurs (crimes graves) → arrestation, cachot, procès le lendemain matin : accusation (témoins oculaires, rumeurs, confiance du juge) contre défense (opinion du juge sur l'accusé + proches qui témoignent pour lui).
+2. **Mensonges remontés** : un innocent acquitté → la chaîne « de qui tu le tiens » est remontée ; si elle mène au joueur, il perd la confiance de ceux qui l'ont cru et peut être poursuivi pour faux témoignage.
+3. **Les morts** : exécution = fait public ; un corps dont on connaît la cause ne fait plus crier ; les corps sont enterrés à l'aube suivant leur découverte.
+4. **Pas d'enquête** pour l'instant : soit on sait quand on juge, soit on ne sait pas. (Système plus complexe plus tard.)
+5. **Bulles** visibles de plus loin (phrases ~8 cases, icônes dans tout l'écran), plus longtemps.
+6. **L'or** : un cadeau d'un voleur connu compte beaucoup moins ; plafond de cadeaux par jour et par personne.
+

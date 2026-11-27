@@ -116,6 +116,10 @@ export interface Character {
   jailedUntil?: number;
   /** A décidé de ne plus payer l'impôt au roi. */
   onStrike?: boolean;
+  /** Mort exécuté par la garde (son corps n'effraie pas : tout le monde sait pourquoi). */
+  executed?: boolean;
+  /** Mort et enterré : le corps a disparu de la carte. */
+  buried?: boolean;
 
   memory: MemoryEntry[];
   /** Ce qu'il pense de chaque personne, de −100 (haine) à +100 (dévotion). */

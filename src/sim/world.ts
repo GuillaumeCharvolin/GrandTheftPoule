@@ -9,7 +9,7 @@ import { canSee } from './perception';
 import { onAttacked, reactToEvent, updateNpc } from './npc';
 import { decayOpinions, initOpinions } from './social';
 import { onHour } from './missions';
-import { checkExpectations, discoveryTick, learn, rumorTick } from './memory';
+import { buryTheDead, checkExpectations, discoveryTick, learn, rumorTick } from './memory';
 import { judge, releasePrisoners, type Wanted } from './justice';
 import { checkPeace, checkPeopleRevolt, courtExpenses, onKingDeath, payGuards, runVote, warThreatTick } from './throne';
 import { TUNING } from '../data/tuning';
@@ -41,6 +41,7 @@ interface WorldState {
   wanted: Record<string, Wanted>;
   judged: number[];
   voteAt?: number;
+  trials: Record<string, Wanted & { at: number }>;
   victory?: { how: string; day: number; t: number };
   warThreat: boolean;
   royalBlood: string[];
@@ -95,6 +96,8 @@ export class World {
   playerLies = 0;
   /** Impôt collecté par le joueur s'il est collecteur, pas encore remis au roi. */
   taxCollectedByPlayer = 0;
+  /** Accusés qui attendent leur procès au cachot : la décision et l'heure du jugement. */
+  trials: Record<string, Wanted & { at: number }> = {};
   /** Ceux qui viennent de refuser de se rendre : les gardes ne les somment plus, ils frappent. */
   resisting: Record<string, number> = {};
   /** Faits déjà jugés (on ne punit pas deux fois pour la même chose). */
@@ -173,7 +176,10 @@ export class World {
       if (wd === 4 && h === 19) this.guardsMeeting();
       if (wd === 5 && h === 18) courtExpenses(this);
       if (wd === 2 && h === 20) checkPeace(this);
-      if (h === 6) warThreatTick(this);
+      if (h === 6) {
+        warThreatTick(this);
+        buryTheDead(this);
+      }
       checkPeopleRevolt(this);
       onHour(this, Math.floor(hour), this.clock.weekday);
     }
@@ -465,6 +471,7 @@ export class World {
       wanted: this.wanted,
       judged: this.judged,
       voteAt: this.voteAt,
+      trials: this.trials,
       victory: this.victory,
       warThreat: this.warThreat,
       royalBlood: this.royalBlood,
@@ -488,6 +495,7 @@ export class World {
     this.wanted = s.wanted ?? {};
     this.judged = s.judged ?? [];
     this.voteAt = s.voteAt;
+    this.trials = s.trials ?? {};
     this.victory = s.victory;
     this.warThreat = s.warThreat ?? false;
     this.royalBlood = s.royalBlood ?? [];

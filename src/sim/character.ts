@@ -2,27 +2,25 @@
 
 import type { Vec } from './map';
 
+/** La classe = le métier. Les fonctions (roi, capitaine…) sont des charges, voir charges.ts. */
 export type ClassId =
-  | 'roi' | 'heritiere' | 'noble' | 'garde' | 'messager'
+  | 'courtisan' | 'garde'
   | 'herboriste' | 'aubergiste'
   | 'fermier' | 'bucheron' | 'saunier'
-  | 'marchand' | 'etranger';
+  | 'marchand' | 'sans-metier';
 
 export type Rank = 'hors-la-loi' | 'etranger' | 'paysan' | 'artisan' | 'garde' | 'noble' | 'roi';
 
 export const CLASS_LABEL: Record<ClassId, string> = {
-  roi: 'Roi',
-  heritiere: 'Héritière',
-  noble: 'Noble',
+  courtisan: 'Courtisan',
   garde: 'Garde',
-  messager: 'Messager',
   herboriste: 'Herboriste',
   aubergiste: 'Aubergiste',
   fermier: 'Fermier',
   bucheron: 'Bûcheron',
   saunier: 'Saunier',
   marchand: 'Marchand',
-  etranger: 'Étranger',
+  'sans-metier': 'Sans métier',
 };
 
 /** Ce dont un PNJ se souvient (version simple ; enrichie à l'incrément 3). */
@@ -84,7 +82,6 @@ export interface Character {
   id: string;
   name: string;
   cls: ClassId;
-  rank: Rank;
   attrs: Attributes;
   isPlayer: boolean;
   /** Jeune : apprenti, héritière, messager. */
@@ -143,7 +140,7 @@ export interface Character {
 }
 
 export function makeCharacter(init: {
-  id: string; name: string; cls: ClassId; rank: Rank; attrs: Attributes;
+  id: string; name: string; cls: ClassId; attrs: Attributes;
   young?: boolean; isPlayer?: boolean; pos: Vec; gold?: number;
 }): Character {
   const guard = init.cls === 'garde';
@@ -151,7 +148,6 @@ export function makeCharacter(init: {
     id: init.id,
     name: init.name,
     cls: init.cls,
-    rank: init.rank,
     attrs: { ...init.attrs },
     isPlayer: init.isPlayer ?? false,
     young: init.young ?? false,

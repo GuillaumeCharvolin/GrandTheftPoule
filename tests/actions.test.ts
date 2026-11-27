@@ -127,7 +127,8 @@ describe('empoisonner le roi', () => {
     runUntil(world, 2, 19.5);
     expect(world.byId('aldric')!.alive).toBe(false);
     const isaure = world.byId('isaure')!;
-    expect(isaure.cls).toBe('roi');
+    expect(world.charges.roi).toBe(isaure.id);
+    expect(world.charges.heritier).toBeNull();
   });
 });
 

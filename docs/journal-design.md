@@ -591,3 +591,8 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 - Un assommé se relève au bout d'un moment (≈ 1 h de jeu) avec 1 PV.
 - Il faut un **cachot** dans la caserne.
 
+## Q40 — Clarification : classes, charges, rangs
+
+- L'utilisateur était confus sur les « rôles » (qui est le capitaine ? quels types de rôles ? à quoi servent les rangs ?).
+- Décisions : **classe = métier uniquement** ; roi, héritier, capitaine, collecteur, messager sont des **charges**, avec un **insigne visible** ; le **rang n'est plus stocké** mais calculé, et les demandes utilisent le **rang perçu** (prépare les déguisements et imposteurs).
+

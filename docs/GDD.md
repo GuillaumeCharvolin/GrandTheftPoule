@@ -118,7 +118,8 @@ _Brouillon, à valider :_
 - Titre = un **fait** (« X est roi des Plaines ») connu ou non de chaque PNJ + un **insigne** (couronne, sceau, uniforme…) qui compte dans l'apparence.
 - Rangs : **Hors-la-loi** (bandits, recherchés, bannis, condamnés) → **Étranger / sans titre** → **Paysan** → **Artisan** → **Garde** → **Noble** → **Roi**.
 - Les **marchands** n'ont pas de titre et circulent librement.
-- **Classe** (métier, routine) ≠ **titre** (rang social).
+- **Classe** (métier, routine) ≠ **charge** (fonction : roi, héritier, capitaine, collecteur, messager) ≠ **rang** (titre social).
+- Le rang est **calculé** à partir de la classe et des charges ; dans les demandes compte le **rang perçu** (ce que l'autre sait de toi + ce que tu portes). Voir `docs/roles.md`.
 
 ## 6. Progression
 - Le joueur commence **sans rien ni personne** : il arrive par la plage.

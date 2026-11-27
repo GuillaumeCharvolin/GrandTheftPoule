@@ -1,6 +1,7 @@
 // Opinions et demandes : ce que chacun pense des autres, et s'il accepte ce qu'on lui demande.
 
-import type { Character, Rank, RequestKind } from './character';
+import type { Character, RequestKind } from './character';
+import { hasCharge, perceivedRank, RANK_SCORE, realRank, type Charges } from './charges';
 import { VILLAGERS, type LinkKind } from '../data/villagers';
 import { TUNING } from '../data/tuning';
 
@@ -10,27 +11,23 @@ const LINK_OPINION: Record<LinkKind, number> = {
   epoux: 60, parent: 50, enfant: 50, frere: 40, ami: 40, oncle: 30, neveu: 30, rival: -40,
 };
 
-export const RANK_SCORE: Record<Rank, number> = {
-  'hors-la-loi': 0, etranger: 1, paysan: 2, artisan: 3, garde: 4, noble: 5, roi: 6,
-};
-
-/** Opinion de départ de `a` envers `b` : liens écrits à la main + biais de classe. */
-export function baselineOpinion(a: Character, b: Character): number {
+/** Opinion de départ de `a` envers `b` : liens écrits à la main + biais de classe et de charge. */
+export function baselineOpinion(a: Character, b: Character, charges: Charges): number {
   let op = 0;
   const def = VILLAGERS.find((v) => v.id === a.id);
   for (const l of def?.links ?? []) if (l.with === b.id) op += LINK_OPINION[l.kind];
-  if (a.cls === b.cls && a.cls !== 'etranger') op += 10;
-  if (b.cls === 'roi') op += 20;
-  if (b.cls === 'etranger' && a.cls === 'garde') op -= 10;
+  if (a.cls === b.cls && a.cls !== 'sans-metier') op += 10;
+  if (hasCharge(charges, b.id, 'roi')) op += 20;
+  if (b.cls === 'sans-metier' && a.cls === 'garde') op -= 10;
   return Math.max(-100, Math.min(100, op));
 }
 
-export function initOpinions(people: Character[]): void {
+export function initOpinions(people: Character[], charges: Charges): void {
   for (const a of people) {
     if (a.isPlayer) continue;
     for (const b of people) {
       if (a === b) continue;
-      const base = baselineOpinion(a, b);
+      const base = baselineOpinion(a, b, charges);
       a.opinionBase[b.id] = base;
       a.opinions[b.id] = base;
     }
@@ -101,10 +98,10 @@ export interface Answer {
   text: string;
 }
 
-/** `from` a-t-il autorité sur `to` ? */
-export function hasAuthority(from: Character, to: Character, capitaineId: string | null): boolean {
-  if (from.cls === 'roi') return true;
-  if (from.id === capitaineId && (to.cls === 'garde' || to.cls === 'messager')) return true;
+/** `from` a-t-il autorité sur `to` ? Le roi sur tout le monde, le capitaine sur les gardes. */
+export function hasAuthority(from: Character, to: Character, charges: Charges): boolean {
+  if (hasCharge(charges, from.id, 'roi')) return true;
+  if (hasCharge(charges, from.id, 'capitaine') && to.cls === 'garde') return true;
   return false;
 }
 
@@ -114,14 +111,15 @@ export function hasAuthority(from: Character, to: Character, capitaineId: string
  */
 export function answerRequest(
   from: Character, to: Character, what: RequestKind,
-  ctx: { busy: boolean; capitaineId: string | null; canPay?: boolean; official?: boolean },
+  ctx: { busy: boolean; charges: Charges; canPay?: boolean; official?: boolean },
 ): Answer {
   if (what === 'impot' && ctx.canPay === false) return { ok: false, text: 'Je n\'ai pas un sou.' };
   if (ctx.busy) return { ok: false, text: 'Pas maintenant, je suis occupé.' };
 
   const op = opinion(to, from.id);
-  const duty = hasAuthority(from, to, ctx.capitaineId) ? TUNING.dutyBonus : 0;
-  const rank = (RANK_SCORE[from.rank] - RANK_SCORE[to.rank]) * TUNING.rankWeight;
+  const duty = hasAuthority(from, to, ctx.charges) ? TUNING.dutyBonus : 0;
+  // Le rang qui compte est celui que `to` attribue à `from` (rang perçu).
+  const rank = (RANK_SCORE[perceivedRank(to, from, ctx.charges)] - RANK_SCORE[realRank(to, ctx.charges)]) * TUNING.rankWeight;
   // Une demande faite au nom d'une charge (au nom du roi) pèse un peu plus.
   const official = ctx.official ? TUNING.officialBonus : 0;
   const score = op + duty + rank + official - REQUEST_COST[what];

@@ -8,7 +8,8 @@ import type { WorldEvent } from './actions';
 import { canSee } from './perception';
 import { onAttacked, reactToEvent, updateNpc } from './npc';
 import { decayOpinions, initOpinions } from './social';
-import { onHour, type ChargeId } from './missions';
+import { onHour } from './missions';
+import { CHARGE_LABEL, type ChargeId, type Charges } from './charges';
 import type { RequestKind } from './character';
 import { VILLAGE_MAP } from '../data/villageMap';
 import { PLACES } from '../data/places';
@@ -31,7 +32,7 @@ interface WorldState {
   events: WorldEvent[];
   nextId: number;
   playerCount: number;
-  charges: Record<string, string | null>;
+  charges: Charges;
 }
 
 /** Une demande faite au joueur par un PNJ : le jeu attend sa réponse (oui / non). */
@@ -56,7 +57,7 @@ export class World {
   /** Sauvegarde automatique du début de la journée. */
   dawnSave?: string;
   /** Qui tient chaque charge (collecteur, capitaine, messager). */
-  charges: Record<string, string | null> = { ...START_CHARGES };
+  charges: Charges = { ...START_CHARGES };
   /** Dernier dépôt d'impôt au trésor. */
   lastTaxDeposit?: { day: number; amount: number };
   /** Demande d'un PNJ au joueur, en attente de réponse. */
@@ -78,7 +79,7 @@ export class World {
       this.characters.push(makeCharacter({ ...v, pos: home.spots[0] }));
     }
     this.player = this.spawnPlayer();
-    initOpinions(this.characters);
+    initOpinions(this.characters, this.charges);
 
     for (const def of START_ITEMS) {
       const item = this.createItem(def.kind, def.owner, def.gold);
@@ -192,19 +193,26 @@ export class World {
     this.emit({ actor: victim.id, verb: 'meurt', target: killer?.id, crime: 'mort', pos: victim.pos, detail: how, legit });
     // Ceux qui le combattaient ou le fuyaient retournent à leurs occupations.
     for (const c of this.npcs) if (c.brain.targetId === victim.id) c.brain.modeUntil = 0;
-    if (victim.cls === 'roi') this.succession(victim);
+    if (this.charges.roi === victim.id) this.succession(victim);
     if (victim.isPlayer) this.say(`Tu es mort : ${victim.name} ${how}.`);
   }
 
   /** Le roi est mort : son héritière lui succède. */
+  /** Le roi est mort : la charge de roi passe à l'héritier (s'il est en vie). */
   private succession(king: Character): void {
-    const heir = this.characters.find((c) => c.alive && c.cls === 'heritiere');
-    if (!heir) return;
-    heir.cls = 'roi';
-    heir.rank = 'roi';
+    const heirId = this.charges.heritier;
+    const heir = heirId ? this.byId(heirId) : undefined;
+    this.charges.roi = null;
+    if (!heir || !heir.alive) {
+      this.say(`${king.name} est mort, sans héritier. Le trône est vide.`);
+      return;
+    }
+    this.charges.roi = heir.id;
+    this.charges.heritier = null;
     heir.young = false;
     heir.brain.activityKey = '';
-    this.say(`${king.name} est mort. ${heir.name} devient reine.`);
+    heir.brain.mission = undefined;
+    this.say(`${king.name} est mort. ${heir.name} monte sur le trône.`);
   }
 
   /** Message pour le joueur. Avec une position, il n'apparaît que si le joueur est assez près pour le savoir. */
@@ -219,21 +227,16 @@ export class World {
   /** Confie une charge à quelqu'un. */
   appoint(charge: ChargeId, x: Character): void {
     this.charges[charge] = x.id;
-    if (charge === 'messager' && !x.isPlayer) {
-      x.cls = 'messager';
-      x.rank = 'garde';
-      x.attrs = { maison: 'maison_caserne' };
-    }
     if (charge === 'capitaine' && x.cls !== 'garde') this.enlistAsGuard(x);
     if (charge === 'capitaine') x.attrs.poste = 'patrouille';
     x.brain.activityKey = '';
-    this.say(x.isPlayer ? `Te voilà ${charge}.` : `${x.name} est nommé ${charge}.`, x.pos);
+    const label = CHARGE_LABEL[charge];
+    this.say(x.isPlayer ? `Te voilà ${label}.` : `${x.name} est nommé ${label}.`, x.pos);
   }
 
   /** Un paysan devient garde : il quitte son métier, s'installe à la caserne et reçoit une épée. */
   enlistAsGuard(x: Character): void {
     x.cls = 'garde';
-    x.rank = 'garde';
     x.attrs = { maison: 'maison_caserne', poste: x.attrs.poste };
     x.maxHp = 12;
     x.hp = Math.max(x.hp, 12);
@@ -251,9 +254,9 @@ export class World {
   }
 
   private kingEats(): void {
-    const king = this.characters.find((c) => c.alive && c.cls === 'roi');
+    const king = this.charges.roi ? this.byId(this.charges.roi) : undefined;
     const plat = [...this.items.values()].find((i) => i.kind === 'plat' && i.pos);
-    if (!king || !plat || king.offmap || distance(king.pos, plat.pos!) > 6) return;
+    if (!king || !king.alive || !plat || king.offmap || distance(king.pos, plat.pos!) > 6) return;
     this.removeItem(plat.id);
     if (plat.poisoned) this.kill(king, undefined, 'meurt empoisonné pendant le dîner');
   }
@@ -299,7 +302,7 @@ export class World {
   private spawnPlayer(): Character {
     const n = this.playerCount;
     const p = makeCharacter({
-      id: 'joueur', name: n === 1 ? 'Toi' : `Toi (${n})`, cls: 'etranger', rank: 'etranger', attrs: { maison: 'plage' },
+      id: 'joueur', name: n === 1 ? 'Toi' : `Toi (${n})`, cls: 'sans-metier', attrs: { maison: 'plage' },
       isPlayer: true, pos: PLACES.plage.spots[1], gold: 0,
     });
     p.facing = { x: 0, y: -1 };

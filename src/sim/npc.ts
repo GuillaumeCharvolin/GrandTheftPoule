@@ -5,6 +5,7 @@ import { distance, heldItemId, tileOf, type Character } from './character';
 import type { Vec } from './map';
 import { activityKey, scheduleFor, type Activity } from './roles';
 import { missionActivity } from './missions';
+import { chargesOf } from './charges';
 import { attack, type WorldEvent } from './actions';
 import { COURONNE, ITEM_INFO } from './items';
 import { isAsleep, lineOfSight } from './perception';
@@ -39,7 +40,7 @@ export function updateNpc(world: World, c: Character, dt: number, teleport = fal
 
   const { clock } = world;
   const activity = (teleport ? undefined : missionActivity(world, c))
-    ?? scheduleFor(c, { weekday: clock.weekday, hour: clock.hour, day: clock.day });
+    ?? scheduleFor(c, { weekday: clock.weekday, hour: clock.hour, day: clock.day, charges: chargesOf(world.charges, c.id) });
   const key = activityKey(activity);
 
   if (key !== b.activityKey) {
@@ -146,7 +147,7 @@ function resolveRequest(world: World, from: Character, to: Character): void {
     (!!to.brain.request && to.brain.request.answer === undefined);
   const ans = answerRequest(from, to, r.what, {
     busy,
-    capitaineId: world.charges.capitaine,
+    charges: world.charges,
     canPay: r.what === 'impot' ? to.gold >= TUNING.impot : undefined,
     official: r.official,
   });
@@ -174,7 +175,7 @@ function isArmed(world: World, c: Character): boolean {
 function closeTo(w: Character, victimId: string | null | undefined): boolean {
   if (!victimId) return false;
   if (victimId === w.id) return true;
-  if (victimId === COURONNE) return w.cls === 'garde' || w.cls === 'roi' || w.cls === 'noble';
+  if (victimId === COURONNE) return w.cls === 'garde' || w.cls === 'courtisan';
   return opinion(w, victimId) > TUNING.closeThreshold;
 }
 
@@ -215,9 +216,10 @@ export function reactToEvent(world: World, w: Character, e: WorldEvent): void {
         changeOpinion(w, killer.id, TUNING.seenMurder);
         if (guard && isArmed(world, w) && killer.alive) startCombat(world, w, killer, 'Assassin !');
       }
-      if (actor.cls === 'roi') speak(world, w, 'Le roi est mort !');
+      // (la succession n'a pas encore eu lieu : le mort tient encore la charge de roi)
+      if (world.charges.roi === actor.id) speak(world, w, 'Le roi est mort !');
       else if (w.brain.mode === 'routine') {
-        const who = actor.cls === 'etranger' ? 'L\'étranger' : actor.name;
+        const who = actor.cls === 'sans-metier' ? 'L\'étranger' : actor.name;
         speak(world, w, `${who} est mort !`);
       }
       break;

@@ -5,9 +5,9 @@ import { World } from '../sim/world';
 import type { Character } from '../sim/character';
 import { attack, buy, BUYERS, characterInFront, isWorking, put, sell, SHOPS, take, TALK_REACH, type ActionResult } from '../sim/actions';
 import { ITEM_INFO, itemLabel } from '../sim/items';
-import { CHARGE_LABEL, type ChargeId } from '../sim/missions';
+import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
-import { drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeItemTextures, TILE } from './textures';
+import { characterTexture, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeItemTextures, TILE } from './textures';
 import type { MenuOption, UIScene } from './UIScene';
 
 interface CharView {
@@ -188,8 +188,13 @@ export class WorldScene extends Phaser.Scene {
 
   // ─── Affichage ──────────────────────────────────────────────────────────────
 
+  private textureFor(c: Character): string {
+    const insignes = chargesOf(this.world.charges, c.id).map((ch) => CHARGE_INSIGNE[ch]);
+    return characterTexture(this, c.cls, insignes);
+  }
+
   private makeView(c: Character): CharView {
-    const sprite = this.add.image(0, 0, `perso_${c.cls}`).setOrigin(0.5, 0.92);
+    const sprite = this.add.image(0, 0, this.textureFor(c)).setOrigin(0.5, 0.92);
     const facing = this.add.image(0, 0, 'regard').setOrigin(0.5, 0.5).setAlpha(0.8);
     const label = this.add.text(0, 0, c.name, {
       fontFamily: 'monospace', fontSize: '16px', color: '#ffffff', stroke: '#000000', strokeThickness: 3,
@@ -199,7 +204,7 @@ export class WorldScene extends Phaser.Scene {
     }).setOrigin(0.5, 1).setScale(0.5).setResolution(2).setVisible(false);
     const iconBg = this.add.image(0, 0, 'ic_bg').setOrigin(0.5, 1).setVisible(false);
     const icon = this.add.image(0, 0, 'ic_alerte').setOrigin(0.5, 0.5).setVisible(false);
-    return { sprite, facing, label, bubble, iconBg, icon, cls: c.cls };
+    return { sprite, facing, label, bubble, iconBg, icon, cls: this.textureFor(c) };
   }
 
   private syncViews(): void {
@@ -212,9 +217,11 @@ export class WorldScene extends Phaser.Scene {
         v = this.makeView(c);
         this.views.set(c.id, v);
       }
-      if (v.cls !== c.cls) {
-        v.sprite.setTexture(`perso_${c.cls}`);
-        v.cls = c.cls;
+      // Le sprite change quand le métier ou les charges changent (nouveau roi, nouveau capitaine…).
+      const tex = this.textureFor(c);
+      if (v.cls !== tex) {
+        v.sprite.setTexture(tex);
+        v.cls = tex;
       }
       const visible = !c.offmap;
       v.sprite.setVisible(visible);

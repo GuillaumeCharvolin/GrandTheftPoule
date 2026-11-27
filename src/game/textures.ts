@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import type { GridMap, TileKind } from '../sim/map';
 import type { ClassId } from '../sim/character';
+import type { Insigne } from '../sim/charges';
 import { hash01 } from '../sim/rng';
 
 export const TILE = 32;
@@ -104,43 +105,73 @@ interface Look {
 }
 
 export const LOOKS: Record<ClassId, Look> = {
-  roi: { tunic: 0x8b1e2d, hat: 'couronne', hatColor: 0xf2c230 },
-  heritiere: { tunic: 0xd87fa8, hat: 'diademe', hatColor: 0xf2c230 },
-  noble: { tunic: 0x6a3d9a, hat: 'beret', hatColor: 0x3f2160 },
+  courtisan: { tunic: 0x6a3d9a, hat: 'beret', hatColor: 0x3f2160 },
   garde: { tunic: 0x2f5aa8, hat: 'casque', hatColor: 0xa9b2bb },
-  messager: { tunic: 0x4f8fd0, hat: 'casquette', hatColor: 0x2e7d32 },
   herboriste: { tunic: 0x3e8e5a, hat: 'capuche', hatColor: 0x2e6b43 },
   aubergiste: { tunic: 0x7a5230, hat: 'calot', hatColor: 0xf0eee6 },
   fermier: { tunic: 0x9c7a4a, hat: 'paille', hatColor: 0xe8c95a },
   bucheron: { tunic: 0x4b6b2f, hat: 'bonnet', hatColor: 0xb3332b },
   saunier: { tunic: 0xbfc7cc, hat: 'foulard', hatColor: 0xf7f7f2 },
   marchand: { tunic: 0xd9822b, hat: 'chapeau', hatColor: 0x5a3a1e },
-  etranger: { tunic: 0x2a9d8f, hat: 'aucun', hatColor: 0 },
+  'sans-metier': { tunic: 0x2a9d8f, hat: 'aucun', hatColor: 0 },
 };
 
-/** Crée une texture de personnage par classe (24 × 36 pixels, pieds en bas). */
-export function makeCharacterTextures(scene: Phaser.Scene): void {
-  for (const [cls, look] of Object.entries(LOOKS)) {
-    const g = scene.add.graphics();
-    g.translateCanvas(0, 4); // laisse de la place au-dessus pour les couronnes
-    // Ombre
-    g.fillStyle(0x000000, 0.25);
-    g.fillEllipse(12, 30, 18, 5);
-    // Jambes
-    g.fillStyle(0x3b2a1a);
-    g.fillRect(7, 23, 4, 7);
-    g.fillRect(13, 23, 4, 7);
-    // Tunique
-    g.fillStyle(look.tunic);
-    g.fillRoundedRect(4, 12, 16, 13, 3);
-    // Tête
-    g.fillStyle(0xf1c9a0);
-    g.fillCircle(12, 8, 6);
-    drawHat(g, look);
-    g.generateTexture(`perso_${cls}`, 24, 36);
-    g.destroy();
+/**
+ * Texture d'un personnage : son métier (tenue, chapeau) + les insignes de ses charges.
+ * Créée à la demande et mise en cache (24 × 36 pixels, pieds en bas).
+ */
+export function characterTexture(scene: Phaser.Scene, cls: ClassId, insignes: Insigne[]): string {
+  const key = `perso_${cls}${insignes.length ? '_' + [...insignes].sort().join('_') : ''}`;
+  if (scene.textures.exists(key)) return key;
+  const look = LOOKS[cls];
+  const g = scene.add.graphics();
+  g.translateCanvas(0, 4); // laisse de la place au-dessus pour les couronnes
+  // Ombre
+  g.fillStyle(0x000000, 0.25);
+  g.fillEllipse(12, 30, 18, 5);
+  // Jambes
+  g.fillStyle(0x3b2a1a);
+  g.fillRect(7, 23, 4, 7);
+  g.fillRect(13, 23, 4, 7);
+  // Tunique (le roi porte un manteau rouge par-dessus)
+  g.fillStyle(insignes.includes('couronne') ? 0x8b1e2d : look.tunic);
+  g.fillRoundedRect(4, 12, 16, 13, 3);
+  // Tête
+  g.fillStyle(0xf1c9a0);
+  g.fillCircle(12, 8, 6);
+  // Couvre-chef : une couronne ou un diadème remplace le chapeau du métier.
+  if (insignes.includes('couronne')) drawHat(g, { tunic: 0, hat: 'couronne', hatColor: 0xf2c230 });
+  else if (insignes.includes('diademe')) drawHat(g, { tunic: 0, hat: 'diademe', hatColor: 0xf2c230 });
+  else drawHat(g, look);
+  // Panache rouge du capitaine, sur le casque.
+  if (insignes.includes('panache')) {
+    g.fillStyle(0xd03030);
+    g.fillEllipse(12, -2, 4, 8);
+    g.fillEllipse(14, -4, 4, 6);
   }
-  // Repère du regard : petit triangle blanc.
+  // Sacoche du collecteur (cuir et boucle dorée), à la hanche.
+  if (insignes.includes('sacoche')) {
+    g.fillStyle(0x5a3a1e);
+    g.fillRoundedRect(15, 18, 7, 7, 2);
+    g.fillStyle(0xf2c230);
+    g.fillRect(17, 20, 3, 2);
+  }
+  // Besace du messager, avec une lettre qui dépasse.
+  if (insignes.includes('besace')) {
+    g.lineStyle(1, 0x5a3a1e);
+    g.lineBetween(6, 12, 18, 21);
+    g.fillStyle(0x8b5a2b);
+    g.fillRect(15, 19, 7, 6);
+    g.fillStyle(0xf5efe0);
+    g.fillRect(16, 17, 5, 3);
+  }
+  g.generateTexture(key, 24, 36);
+  g.destroy();
+  return key;
+}
+
+/** Repère du regard : petit triangle blanc. */
+export function makeCharacterTextures(scene: Phaser.Scene): void {
   const f = scene.add.graphics();
   f.fillStyle(0xffffff, 0.85);
   f.fillTriangle(0, 0, 8, 4, 0, 8);

@@ -3,6 +3,7 @@
 // Le schedule ne cite jamais un lieu précis : il utilise les attributs (« sa » maison, « son » travail).
 
 import type { Character } from './character';
+import type { ChargeId } from './charges';
 import type { Vec } from './map';
 import { RONDE } from '../data/places';
 import { TUNING } from '../data/tuning';
@@ -38,11 +39,16 @@ export interface ScheduleCtx {
   weekday: number;
   hour: number;
   day: number;
+  /** Les charges de ce personnage (certaines remplacent le schedule du métier). */
+  charges: ChargeId[];
 }
 
-/** Le schedule du rôle, sans les missions (qui passent avant, voir missions.ts). */
+/**
+ * Le schedule du personnage, sans les missions (qui passent avant, voir missions.ts).
+ * Certaines charges (roi, héritier, messager) ont leur propre schedule ; sinon, c'est celui du métier.
+ */
 export function scheduleFor(c: Character, ctx: ScheduleCtx): Activity {
-  const { weekday, hour, day } = ctx;
+  const { weekday, hour, day, charges } = ctx;
   const night = hour >= 22 || hour < 6;
   const dawn = hour >= 6 && hour < 7;
   const evening = hour >= 18 && hour < 22;
@@ -53,22 +59,31 @@ export function scheduleFor(c: Character, ctx: ScheduleCtx): Activity {
   const travail = c.attrs.travail ?? c.attrs.maison;
 
   // Fête du jour 5 : presque tout le monde passe la soirée à la taverne ou sur la place.
-  const fete = weekday === 5 && evening && c.cls !== 'garde' && c.cls !== 'roi' && c.cls !== 'marchand'
+  const isKing = charges.includes('roi');
+  const fete = weekday === 5 && evening && c.cls !== 'garde' && !isKing && c.cls !== 'marchand'
     && chance(c, 'fete', day, TUNING.feteJour5);
   if (fete) return chance(c, 'fete-lieu', day, 0.5) ? at('taverne', 'fête') : at('place', 'fête');
 
+  // Schedules propres à certaines charges.
+  if (isKing) {
+    if (night) return home;
+    if (work) return at('chateau_trone', 'règne');
+    return at('chateau_salle', 'dîne');
+  }
+  if (charges.includes('heritier')) {
+    if (night) return home;
+    if (work) return Math.floor(hour) % 3 === 0 ? at('chateau_salle', 'lit') : at('cour', 'se promène');
+    return at('chateau_salle', 'dîne');
+  }
+  if (charges.includes('messager')) {
+    if (night || dawn) return home;
+    if (work) return at('cour', 'attend les ordres');
+    return chance(c, 'taverne', day, TUNING.taverneGardeAuRepos) ? tavern : home;
+  }
+
+  // Sinon, le schedule du métier.
   switch (c.cls) {
-    case 'roi':
-      if (night) return home;
-      if (work) return at('chateau_trone', 'règne');
-      return at('chateau_salle', 'dîne');
-
-    case 'heritiere':
-      if (night) return home;
-      if (work) return Math.floor(hour) % 3 === 0 ? at('chateau_salle', 'lit') : at('cour', 'se promène');
-      return at('chateau_salle', 'dîne');
-
-    case 'noble':
+    case 'courtisan':
       if (night) return home;
       if (work) return at(travail, 'tient les comptes');
       if (c.attrs.maison === 'maison_chateau') return at('chateau_salle', 'dîne');
@@ -76,11 +91,6 @@ export function scheduleFor(c: Character, ctx: ScheduleCtx): Activity {
 
     case 'garde':
       return guardSchedule(c, ctx);
-
-    case 'messager':
-      if (night || dawn) return home;
-      if (work) return at('cour', 'attend les ordres');
-      return chance(c, 'taverne', day, TUNING.taverneGardeAuRepos) ? tavern : home;
 
     case 'herboriste':
     case 'aubergiste': {
@@ -109,7 +119,7 @@ export function scheduleFor(c: Character, ctx: ScheduleCtx): Activity {
       if (weekday === 3 && hour >= 6 && hour < 18) return at(travail, 'tient son étal');
       return { kind: 'offmap', label: 'voyage' };
 
-    case 'etranger':
+    case 'sans-metier':
       return at('plage', 'erre');
   }
 }

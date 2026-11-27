@@ -2,6 +2,7 @@
 
 import Phaser from 'phaser';
 import { CLASS_LABEL } from '../sim/character';
+import { chargesOf } from '../sim/charges';
 import { ITEM_INFO, itemLabel } from '../sim/items';
 import { daylight, PHASE_LABEL } from '../sim/time';
 import { SPEEDS, type WorldScene } from './WorldScene';
@@ -104,9 +105,10 @@ export class UIScene extends Phaser.Scene {
     if (ws.debug) {
       const lines = world.npcs.map((c) => {
         const state = !c.alive ? '(mort)' : c.offmap ? '(ailleurs)' : c.brain.mode !== 'routine' ? `[${c.brain.mode}]` : '';
-        const poste = c.attrs.poste ? ` (${c.attrs.poste})` : '';
+        const ch = chargesOf(world.charges, c.id);
+        const poste = (ch.length ? ` [${ch.join(',')}]` : '') + (c.attrs.poste ? ` (${c.attrs.poste})` : '');
         const op = Math.round(c.opinions[world.player.id] ?? 0);
-        return `${c.name.padEnd(11)} ${(CLASS_LABEL[c.cls] + poste).padEnd(22)} ${state} ${c.brain.activityLabel}  avis:${op}`;
+        return `${c.name.padEnd(11)} ${(CLASS_LABEL[c.cls] + poste).padEnd(34)} ${state} ${c.brain.activityLabel}  avis:${op}`;
       });
       const charges = Object.entries(world.charges).map(([k, id]) => `${k}: ${id ? world.byId(id)?.name ?? '?' : '—'}`).join('  ');
       this.debugText.setText(['[Tab] debug   [T] vitesse du temps', charges, '', ...lines].join('\n'));

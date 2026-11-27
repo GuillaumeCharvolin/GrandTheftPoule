@@ -3,19 +3,14 @@
 
 import { distance, type Character, type Mission, type RequestKind } from './character';
 import { COURONNE } from './items';
-import { opinion, RANK_SCORE } from './social';
+import { opinion } from './social';
+import { CHARGE_LABEL, HEREDITARY, RANK_SCORE, realRank, type ChargeId } from './charges';
 import type { Activity } from './roles';
 import { PLACES } from '../data/places';
 import { TUNING } from '../data/tuning';
 import type { World } from './world';
 
-export type ChargeId = 'collecteur' | 'capitaine' | 'messager';
-
-export const CHARGE_LABEL: Record<ChargeId, string> = {
-  collecteur: 'collecteur d\'impôt',
-  capitaine: 'capitaine de la garde',
-  messager: 'messager du roi',
-};
+export { CHARGE_LABEL, type ChargeId } from './charges';
 
 const newMission = (kind: Mission['kind'], step: string, extra: Partial<Mission> = {}): Mission =>
   ({ kind, step, queue: [], accepted: [], gold: 0, deadline: 0, ...extra });
@@ -63,8 +58,8 @@ export function onHour(world: World, hour: number, weekday: number): void {
   if (hour >= 7 && hour <= 20) {
     const cap = holder('capitaine');
     if (cap && !cap.isPlayer && !cap.brain.mission) checkPosts(world, cap);
-    const king = world.characters.find((k) => k.alive && k.cls === 'roi' && !k.isPlayer);
-    if (king && !king.brain.mission) checkCharges(world, king);
+    const king = holder('roi');
+    if (king && !king.isPlayer && !king.brain.mission) checkCharges(world, king);
   }
 }
 
@@ -80,7 +75,7 @@ function checkPosts(world: World, cap: Character): void {
     const movable = guards.filter((g) => g.alive && g.id !== cap.id && g.attrs.poste !== poste &&
       (count(g.attrs.poste!) > (TUNING.postesRequis[g.attrs.poste!] ?? 0) || g.attrs.poste === 'patrouille'));
     // Sinon, un paysan (jamais le dernier de son métier).
-    const peasants = world.characters.filter((x) => available(x) && x.rank === 'paysan' &&
+    const peasants = world.characters.filter((x) => available(x) && realRank(x, world.charges) === 'paysan' &&
       world.characters.filter((y) => y.alive && y.cls === x.cls).length > 1);
     const byOpinion = (a: Character, b: Character) => opinion(cap, b.id) - opinion(cap, a.id);
     const queue = [...movable.sort(byOpinion), ...peasants.sort(byOpinion)].map((x) => x.id);
@@ -93,6 +88,7 @@ function checkPosts(world: World, cap: Character): void {
 /** Le roi pourvoit les charges qu'il sait vacantes. */
 function checkCharges(world: World, king: Character): void {
   for (const charge of Object.keys(world.charges) as ChargeId[]) {
+    if (HEREDITARY.has(charge)) continue; // le trône se transmet par succession, pas par nomination
     const id = world.charges[charge];
     const x = id ? world.byId(id) : undefined;
     const vacant = !x || (!x.alive && knowsDeath(world, king, x.id));
@@ -100,12 +96,13 @@ function checkCharges(world: World, king: Character): void {
     const holders = new Set(Object.values(world.charges));
     const eligible = world.characters.filter((c) => c.alive && !c.offmap && c !== king && !holders.has(c.id) && (
       opinion(king, c.id) > 60 ||
-      (charge === 'collecteur' && c.cls === 'noble') ||
+      (charge === 'collecteur' && c.cls === 'courtisan') ||
       (charge === 'capitaine' && c.cls === 'garde') ||
-      (charge === 'messager' && (c.young || c.rank === 'paysan'))
+      (charge === 'messager' && (c.young || realRank(c, world.charges) === 'paysan'))
     ));
     if (eligible.length === 0) continue;
-    eligible.sort((a, b) => opinion(king, b.id) - opinion(king, a.id) || RANK_SCORE[b.rank] - RANK_SCORE[a.rank]);
+    const rank = (c: Character) => RANK_SCORE[realRank(c, world.charges)];
+    eligible.sort((a, b) => opinion(king, b.id) - opinion(king, a.id) || rank(b) - rank(a));
     king.brain.mission = newMission('nomination', 'demander', { queue: eligible.map((c) => c.id), detail: charge });
     return;
   }
@@ -222,8 +219,9 @@ export function taxpayers(world: World): Character[] {
   }
   const heads: Character[] = [];
   for (const members of byHouse.values()) {
-    const head = members.sort((a, b) => RANK_SCORE[b.rank] - RANK_SCORE[a.rank] || b.gold - a.gold)[0];
-    if (head.rank !== 'noble') heads.push(head);
+    const rank = (c: Character) => RANK_SCORE[realRank(c, world.charges)];
+    const head = members.sort((a, b) => rank(b) - rank(a) || b.gold - a.gold)[0];
+    if (rank(head) < RANK_SCORE.noble) heads.push(head);
   }
   return heads;
 }
@@ -236,7 +234,9 @@ function escorte(world: World, c: Character, m: Mission): Activity | undefined {
 }
 
 function message(world: World, c: Character, m: Mission, hour: number): Activity | undefined {
-  const king = world.characters.find((k) => k.alive && k.cls === 'roi');
+  const kingId = world.charges.roi;
+  const k = kingId ? world.byId(kingId) : undefined;
+  const king = k && k.alive ? k : undefined;
   if (m.step === 'ordres') {
     const a = takeAnswer(c);
     if (a === true) {

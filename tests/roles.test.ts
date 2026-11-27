@@ -160,3 +160,32 @@ describe('demandes au joueur', () => {
     expect(world.charges.collecteur).toBe('joueur');
   });
 });
+
+describe('classes, charges et rangs', () => {
+  it('le rang se calcule à partir du métier et des charges', async () => {
+    const { realRank } = await import('../src/sim/charges');
+    const world = new World();
+    expect(realRank(world.byId('aldric')!, world.charges)).toBe('roi');
+    expect(realRank(world.byId('baudouin')!, world.charges)).toBe('noble');
+    expect(realRank(world.byId('colin')!, world.charges)).toBe('garde');
+    expect(realRank(world.byId('josse')!, world.charges)).toBe('paysan');
+    expect(realRank(world.player, world.charges)).toBe('etranger');
+  });
+
+  it('à la mort du roi, la charge passe à l\'héritière, qui garde son métier', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    world.kill(world.byId('aldric')!, undefined, 'meurt');
+    expect(world.charges.roi).toBe('isaure');
+    expect(world.charges.heritier).toBeNull();
+    expect(world.byId('isaure')!.cls).toBe('courtisan');
+    for (let i = 0; i < 20 * 20; i++) world.step(1 / 20);
+    expect(world.byId('isaure')!.brain.activityLabel).toBe('règne');
+  });
+
+  it('sans héritier, le trône reste vide', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    world.kill(world.byId('isaure')!, undefined, 'meurt');
+    world.kill(world.byId('aldric')!, undefined, 'meurt');
+    expect(world.charges.roi).toBeNull();
+  });
+});

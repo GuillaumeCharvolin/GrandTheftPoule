@@ -2,6 +2,18 @@
 
 > Proposition de Claude après la question 34, à valider. Remplace les routines « par personne » de l'incrément 1.
 
+## 0. Vocabulaire (Q40)
+
+| Terme | Définition | Exemples |
+|---|---|---|
+| **Classe** | Le **métier** et rien d'autre : schedule de base, savoir-faire, apparence (tenue, chapeau). | courtisan, garde, herboriste, aubergiste, fermier, bûcheron, saunier, marchand, sans métier |
+| **Charge** | Une **fonction donnée ou héritée**. Elle ajoute des missions, un **insigne visible**, et parfois un schedule qui remplace celui du métier. Elle peut être **vacante**. | roi 👑, héritier (diadème), capitaine (panache rouge), collecteur (sacoche), messager (besace) |
+| **Rang** | **Calculé**, jamais stocké : le plus haut entre celui du métier et celui des charges. Dans les demandes, on utilise le **rang perçu** (ce que l'autre croit de toi : ce qu'il sait + ce que tu portes). | hors-la-loi < étranger < paysan < artisan < garde < noble < roi |
+| **Attributs** | Ce à quoi le schedule fait référence. | sa maison, son lieu de travail, son poste de garde, ses liens |
+
+- Le trône se transmet par **succession** (roi → héritier), les autres charges par **nomination**.
+- À la mort du roi, l'héritière garde son métier (courtisane) mais reçoit la charge de roi : couronne, schedule et missions du roi.
+
 ## 1. Principes
 
 - **Le rôle définit tout.** Un PNJ n'a pas de comportement écrit à la main : il applique le **schedule de son rôle**.

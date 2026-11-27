@@ -13,6 +13,7 @@ import { distance, isKO, type Character } from './character';
 import type { WorldEvent } from './actions';
 import { culprit, knows, learn } from './memory';
 import { changeOpinion, opinion } from './social';
+import { releaseFrom, resetBrain } from './intentions';
 import { COURONNE } from './items';
 import { PLACES } from '../data/places';
 import { TUNING } from '../data/tuning';
@@ -140,13 +141,7 @@ export function applySentence(world: World, x: Character, guard: Character): voi
     }
   }
   // Les autres gardes qui le poursuivaient retournent à leurs occupations.
-  for (const g of world.npcs) {
-    if (g !== guard && g.brain.targetId === x.id && (g.brain.mode === 'arrestation' || g.brain.mode === 'combat')) {
-      g.brain.mode = 'routine';
-      g.brain.targetId = undefined;
-      g.brain.activityKey = '';
-    }
-  }
+  releaseFrom(world, x.id, guard);
   delete world.resisting[x.id];
 
   // Sur la foi de rumeurs : cachot en attendant le procès du lendemain matin.
@@ -161,7 +156,7 @@ export function applySentence(world: World, x: Character, guard: Character): voi
       const text = ally ? `Je suis innocent ! Demandez à ${ally.name} !` : 'Je suis innocent !';
       x.brain.say = { text, icon: 'alerte', from: world.clock.t, until: world.clock.t + 5 };
     }
-    jail(x, at);
+    jail(world, x, at);
     world.addFact({ actor: x.id, verb: 'sanction', target: guard.id, crime: null, pos: x.pos, detail: 'arrete' });
     if (x.isPlayer) world.say('Les gardes te jettent au cachot. Tu seras jugé demain matin.');
     return;
@@ -196,22 +191,20 @@ export function applySentence(world: World, x: Character, guard: Character): voi
   // Cachot : jusqu'au lendemain 6 h.
   const day = world.clock.day;
   const release = day * 600 + (6 / 24) * 600; // jour suivant, 6 h (600 s = une journée)
-  jail(x, release);
+  jail(world, x, release);
   world.addFact({ actor: x.id, verb: 'sanction', target: guard.id, crime: null, pos: x.pos, detail: 'cachot' });
   // (pour le joueur, l'affichage fait un fondu au noir puis fait filer la nuit : voir WorldScene)
   if (x.isPlayer) world.say('Les gardes te jettent au cachot…');
 }
 
-function jail(x: Character, until: number): void {
+function jail(world: World, x: Character, until: number): void {
   const spot = PLACES.cachot.spots[0];
   x.pos = { x: spot.x + 0.5, y: spot.y + 0.5 };
   x.jailedUntil = until;
   x.koUntil = undefined;
   x.hp = Math.max(1, x.hp);
-  x.brain.path = [];
   x.brain.mission = undefined;
-  x.brain.request = undefined;
-  x.brain.mode = 'routine';
+  resetBrain(world, x);
 }
 
 /** Ceux qui assistent à une décision de justice : tout le monde à portée de voix de la cour, plus les gardes. */

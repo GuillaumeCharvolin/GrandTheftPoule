@@ -11,6 +11,7 @@ import { decayOpinions, initOpinions } from './social';
 import { onHour } from './missions';
 import { buryTheDead, checkExpectations, discoveryTick, learn, rumorTick } from './memory';
 import { judge, releasePrisoners, type Wanted } from './justice';
+import { releaseFrom, resetBrain } from './intentions';
 import { doorOpen, findBuildings, inBuilding, tileKey, type Building } from './buildings';
 import { emptyPockets, evidenceTick, noticeThefts, type Belonging } from './evidence';
 import { checkPeace, checkPeopleRevolt, courtExpenses, onKingDeath, payGuards, runVote, warThreatTick } from './throne';
@@ -277,11 +278,7 @@ export class World {
   knockOut(c: Character): void {
     c.hp = 0;
     c.koUntil = this.clock.t + TUNING.koSeconds;
-    c.brain.path = [];
-    c.brain.say = undefined;
-    c.brain.mode = 'routine';
-    c.brain.request = undefined;
-    this.releaseSpots(c.id);
+    resetBrain(this, c);
     if (c.isPlayer) this.say('Tu t\'effondres, assommé…');
   }
 
@@ -336,7 +333,7 @@ export class World {
     victim.brain.request = undefined;
     this.emit({ actor: victim.id, verb: 'meurt', target: killer?.id, crime: 'mort', pos: victim.pos, detail: how, legit, item: weapon });
     // Ceux qui le combattaient ou le fuyaient retournent à leurs occupations.
-    for (const c of this.npcs) if (c.brain.targetId === victim.id) c.brain.modeUntil = 0;
+    releaseFrom(this, victim.id);
     if (this.charges.roi === victim.id) onKingDeath(this, victim);
     if (victim.isPlayer) this.say(`Tu es mort : ${victim.name} ${how}.`);
   }

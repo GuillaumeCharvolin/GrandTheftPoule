@@ -9,6 +9,7 @@ import { chargesOf } from './charges';
 import { attack, type WorldEvent } from './actions';
 import { ITEM_INFO } from './items';
 import { canSee, isAsleep, lineOfSight } from './perception';
+import { enterMode, leaveMode } from './intentions';
 import { applySentence, canArrest, declareWanted, judge, knowsWanted, looksAway, ARREST_DISTANCE } from './justice';
 import { answerRequest, changeOpinion, REQUEST_TEXT } from './social';
 import { PLACES } from '../data/places';
@@ -238,38 +239,15 @@ export function onAttacked(world: World, victim: Character, attacker: Character)
   else startFlee(world, victim, attacker, 'À l\'aide !');
 }
 
-function startCombat(world: World, c: Character, target: Character, shout: string): void {
-  const b = c.brain;
-  if (b.mode === 'combat' && b.targetId === target.id) {
-    b.modeUntil = world.clock.t + 30;
-    return;
-  }
-  b.mode = 'combat';
-  b.targetId = target.id;
-  b.modeUntil = world.clock.t + 30;
-  b.repathIn = 0;
-  b.path = [];
-  world.releaseSpots(c.id);
-  speak(world, c, shout);
+function startCombat(world: World, c: Character, target: Character, shout: string, force = false): void {
+  if (enterMode(world, c, 'combat', target, 30, force)) speak(world, c, shout);
 }
 
 function startFlee(world: World, c: Character, threat: Character, shout: string): void {
-  const b = c.brain;
-  b.mode = 'fuite';
-  b.targetId = threat.id;
-  b.modeUntil = world.clock.t + FLEE_SECONDS;
-  b.repathIn = 0;
-  b.path = [];
-  world.releaseSpots(c.id);
-  speak(world, c, shout);
+  if (enterMode(world, c, 'fuite', threat, FLEE_SECONDS)) speak(world, c, shout);
 }
 
-function endMode(c: Character): void {
-  c.brain.mode = 'routine';
-  c.brain.targetId = undefined;
-  c.brain.path = [];
-  c.brain.activityKey = ''; // force le recalcul du chemin vers la routine
-}
+const endMode = leaveMode;
 
 function updateCombat(world: World, c: Character, dt: number): void {
   const target = c.brain.targetId ? world.byId(c.brain.targetId) : undefined;
@@ -279,7 +257,7 @@ function updateCombat(world: World, c: Character, dt: number): void {
   }
   // L'adversaire est à terre : un garde l'arrête (s'il est recherché) ; les autres en restent là.
   if (isKO(target, world.clock.t)) {
-    if (c.cls === 'garde' && world.wanted[target.id]) startArrest(world, c, target);
+    if (c.cls === 'garde' && world.wanted[target.id]) startArrest(world, c, target, true);
     else endMode(c);
     return;
   }
@@ -434,17 +412,9 @@ function lookForWanted(world: World, g: Character): void {
   }
 }
 
-export function startArrest(world: World, g: Character, x: Character): void {
-  const b = g.brain;
-  if (b.mode === 'arrestation' && b.targetId === x.id) return;
-  b.mode = 'arrestation';
-  b.targetId = x.id;
-  b.modeUntil = world.clock.t + 60;
-  b.path = [];
-  b.repathIn = 0;
-  b.request = undefined;
-  world.releaseSpots(g.id);
-  speak(world, g, `Halte, ${x.isPlayer ? 'l\'étranger' : x.name} !`, 'alerte', 0, 2);
+/** `force` : passer du combat à l'arrestation (l'adversaire est à terre). */
+export function startArrest(world: World, g: Character, x: Character, force = false): void {
+  if (enterMode(world, g, 'arrestation', x, 60, force)) speak(world, g, `Halte, ${x.isPlayer ? 'l\'étranger' : x.name} !`, 'alerte', 0, 2);
 }
 
 function updateArrest(world: World, g: Character, dt: number): void {
@@ -466,7 +436,7 @@ function updateArrest(world: World, g: Character, dt: number): void {
     }
     // Il vient de refuser de se rendre à un autre garde : pas de nouvelle sommation.
     if ((world.resisting[x.id] ?? -Infinity) > world.clock.t) {
-      startCombat(world, g, x, 'Rends-toi !');
+      startCombat(world, g, x, 'Rends-toi !', true);
       return;
     }
     // Sinon : la sommation (le verbe Demander).
@@ -485,7 +455,7 @@ function updateArrest(world: World, g: Character, dt: number): void {
       const w = world.wanted[x.id];
       if (w && w.sentence === 'amende') declareWanted(world, x.id, 'cachot', [], g);
       world.resisting[x.id] = world.clock.t + 60;
-      startCombat(world, g, x, 'Tu l\'auras voulu !');
+      startCombat(world, g, x, 'Tu l\'auras voulu !', true);
     }
     return;
   }

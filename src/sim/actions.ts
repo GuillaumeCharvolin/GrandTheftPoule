@@ -29,6 +29,8 @@ export interface WorldEvent {
   legit?: boolean;
   /** Fait inventé (un mensonge du joueur) : il circule comme un vrai. */
   lie?: boolean;
+  /** L'objet concerné (ex. le plat empoisonné). */
+  objectId?: string;
 }
 
 export interface ActionResult {
@@ -133,7 +135,7 @@ export function put(world: World, actor: Character): ActionResult {
     if (food) {
       food.poisoned = true;
       world.removeItem(item.id);
-      world.emit({ actor: actor.id, verb: 'pose', item: 'poison', itemOwner: food.owner, crime: 'empoisonnement', pos: food.pos!, detail: `dans : ${itemLabel(food)}` });
+      world.emit({ actor: actor.id, verb: 'pose', item: 'poison', itemOwner: food.owner, crime: 'empoisonnement', pos: food.pos!, detail: `dans : ${itemLabel(food)}`, objectId: food.id });
       return { ok: true, message: `Tu verses le poison dans : ${itemLabel(food)}.` };
     }
   }

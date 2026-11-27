@@ -55,6 +55,8 @@ export class WorldScene extends Phaser.Scene {
   private highlight!: Phaser.GameObjects.Ellipse;
   private hint!: Phaser.GameObjects.Text;
   private victoryShown = false;
+  /** L'introduction n'apparaît que pour une vraie partie (pas avec les paramètres de test). */
+  private introShown = new URLSearchParams(window.location.search).toString() !== '';
 
   constructor() {
     super('world');
@@ -119,6 +121,7 @@ export class WorldScene extends Phaser.Scene {
     const k = this.keys;
     const p = this.world.player;
 
+    if (!this.introShown && !ui.menu) this.showIntro();
     if (this.world.victory && !this.victoryShown && !ui.menu && !this.cutscene) this.showVictory();
     if (p.jailedUntil !== undefined && !this.jailShown) this.playJail();
     if (p.jailedUntil === undefined) this.jailShown = false;
@@ -194,6 +197,29 @@ export class WorldScene extends Phaser.Scene {
     const day = h >= 20 ? w.clock.day + 1 : w.clock.day;
     const dawn = (day - 1) * 600 + (6 / 24) * 600;
     this.fade('Tu dors à la belle étoile…', () => w.skipTo(dawn), () => w.say('Le jour se lève.'));
+  }
+
+  /** Introduction d'une nouvelle partie. */
+  private showIntro(): void {
+    this.introShown = true;
+    this.ui.openMenu({
+      title: [
+        'Les Plaines',
+        '',
+        'Tu débarques sur la plage, sans un sou et sans nom.',
+        'Au nord, un château de bois, un roi vieillissant, sa fille, des nobles.',
+        'Autour, des paysans, des artisans, une garde.',
+        '',
+        'On raconte qu\'un étranger assez habile pourrait devenir roi.',
+        'Comment ? Écoute ce qui se dit à la taverne, et demande aux gens',
+        'quel est leur rôle (F pour parler).',
+        '',
+        'Flèches ou ZQSD : marcher · E prendre · R poser · Espace frapper',
+        'F parler · C changer d\'objet · N dormir · T accélérer le temps',
+      ].join('\n'),
+      closable: false,
+      options: [{ label: 'Commencer', action: () => {} }],
+    });
   }
 
   /** Écran de victoire : le joueur est roi. */

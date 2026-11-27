@@ -117,9 +117,9 @@ describe('attaquer', () => {
 });
 
 describe('empoisonner le roi', () => {
-  it('le roi meurt au dîner ; le lendemain, les nobles élisent sa fille', () => {
-    const world = new World({ startDay: 2, startHour: 17 });
-    runUntil(world, 2, 18.2); // le plat est servi à 18 h
+  it('le jour de fête, le roi dîne seul : il meurt ; le lendemain, les nobles élisent sa fille', () => {
+    const world = new World({ startDay: 5, startHour: 17 });
+    runUntil(world, 5, 18.2); // le plat est servi à 18 h ; jour de fête : personne pour voir
     const plat = [...world.items.values()].find((i) => i.kind === 'plat')!;
     expect(plat).toBeDefined();
     const p = placePlayer(world, 50, 6, 0, 1); // juste au-dessus de la table (50,7)
@@ -127,10 +127,10 @@ describe('empoisonner le roi', () => {
     const res = put(world, p);
     expect(res.ok).toBe(true);
     expect(plat.poisoned).toBe(true);
-    runUntil(world, 2, 19.5);
+    runUntil(world, 5, 19.5);
     expect(world.byId('aldric')!.alive).toBe(false);
     expect(world.charges.roi).toBeNull();
-    runUntil(world, 3, 9.2);
+    runUntil(world, 6, 9.2);
     expect(world.charges.roi).toBe('isaure');
   });
 });
@@ -158,5 +158,31 @@ describe('sauvegarde', () => {
     world.restore(save);
     expect(world.player.gold).toBe(0);
     expect(world.byId('raoul')!.alive).toBe(true);
+  });
+});
+
+describe('empoisonner sous les yeux de quelqu\'un', () => {
+  it('le témoin jette le plat : le roi ne le mange pas', () => {
+    const world = new World({ startDay: 2, startHour: 17 });
+    runUntil(world, 2, 18.5);
+    const plat = [...world.items.values()].find((i) => i.kind === 'plat')!;
+    const p = placePlayer(world, 50, 6, 0, 1);
+    // Isaure dîne juste à côté et regarde la table.
+    const isaure = world.byId('isaure')!;
+    isaure.pos = { x: 51.5, y: 7.5 };
+    isaure.facing = { x: -1, y: 0 };
+    world.giveItem(p, world.createItem('poison', 'joueur'));
+    put(world, p);
+    expect(world.items.has(plat.id)).toBe(false);
+    runUntil(world, 2, 19.5);
+    expect(world.byId('aldric')!.alive).toBe(true);
+  });
+
+  it('le jour de fête, les nobles sont à la taverne : le roi dîne seul', () => {
+    const world = new World({ startDay: 5, startHour: 17 });
+    runUntil(world, 5, 18.9);
+    const king = world.byId('aldric')!;
+    const company = world.npcs.filter((c) => c !== king && Math.hypot(c.pos.x - king.pos.x, c.pos.y - king.pos.y) < 8);
+    expect(company).toHaveLength(0);
   });
 });

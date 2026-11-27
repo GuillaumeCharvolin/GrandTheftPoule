@@ -353,12 +353,12 @@ export function explainRole(world: World, npc: Character): Reply {
   if (ch.collecteur === npc.id) return { ok: true, text: 'Je collecte l\'impôt du roi, chaque jour 1 au matin, escorté par des gardes si j\'en trouve. Je le dépose au trésor avant 13 h.' };
   if (ch.messager === npc.id) return { ok: true, text: 'Chaque jour 2, je porte la lettre de paix du roi au royaume de l\'Est. Sans elle, ce serait la guerre.' };
   switch (npc.cls) {
-    case 'garde': return { ok: true, text: 'Je monte la garde et je fais respecter la loi. Celui qui est pris sur le fait est arrêté sur-le-champ.' };
-    case 'courtisan': return { ok: true, text: 'Je sers à la cour. Si le roi venait à mourir, c\'est nous, les nobles, qui voterions pour le prochain, le lendemain matin.' };
+    case 'garde': return { ok: true, text: 'Je monte la garde et je fais respecter la loi. Celui qui est pris sur le fait est arrêté sur-le-champ. Entre nous… si le roi nous décevait, la garde suivrait le capitaine, et le capitaine suivrait l\'homme que ses gardes respectent.' };
+    case 'courtisan': return { ok: true, text: 'Je sers à la cour. Si le roi venait à mourir, c\'est nous, les nobles, qui voterions pour le prochain, le lendemain matin. Les cadeaux et les belles paroles ont toujours pesé dans nos votes…' };
     case 'marchand': return { ok: true, text: 'Je viens de l\'Est chaque jour de marché. J\'achète tout, sans poser de questions.' };
     case 'aubergiste': return { ok: true, text: 'Je tiens la taverne. Le soir, tout le village y passe… et tout s\'y raconte.' };
     case 'herboriste': return { ok: true, text: 'Je prépare des remèdes. Et d\'autres choses, pour qui sait demander.' };
-    default: return { ok: true, text: 'Je travaille dur. Et je paie l\'impôt au roi, chaque jour 1.' };
+    default: return { ok: true, text: 'Je travaille dur, et je paie l\'impôt au roi chaque jour 1. Si quelqu\'un en qui on croit nous le demandait, on cesserait de payer. Sans or, le roi ne paierait plus ses gardes… et le peuple choisirait son roi.' };
   }
 }
 

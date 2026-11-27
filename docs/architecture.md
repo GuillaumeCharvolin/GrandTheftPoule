@@ -44,8 +44,10 @@
 3a. ✅ **Rôles et demandes** : attributs, schedules de rôle à bifurcations, opinions, demandes entre PNJ (et au joueur), collecte de l'impôt avec escorte, messager et lettre, capitaine qui pourvoit les postes, roi qui nomme aux charges vacantes, bulles proches/icônes.
 3b. ✅ **Mémoire, rumeurs et attentes** : faits partagés quand on bavarde, silence par affection (sauf devoir des gardes), confiance, rapports au capitaine puis au roi, disparitions remarquées (époux, impôt, messager), découverte des corps.
 3c. **Justice** : rapport au capitaine, réunion du jour 4, statut légal, sommation, sanctions, assommé à 0 PV.
-4. **Parler** : menu en arborescence (demander, dire, proposer).
-5. **Le Joker** : arrivée par la plage, objectif « devenir le plus riche », traces.
+4. **Parler et se faire aimer** : menu en arborescence (demander, dire, proposer) ; offrir, rendre service, vanter / médire.
+5. **Le trône** : paie des gardes, menace de guerre, vote des nobles, coup d'État, révolte du peuple, écran de victoire.
+6. **Le Joker** : arrivée par la plage, rival dans la course au trône, traces.
+7. **Prêt pour les testeurs** : introduction, annonces claires des événements, mise en ligne (lien à ouvrir sans rien installer).
 
 ## Commandes
 

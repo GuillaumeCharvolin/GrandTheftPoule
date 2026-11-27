@@ -618,3 +618,11 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 
 **Questions ouvertes (Claude) :** vote des nobles vs succession par l'enfant ; dépenses du trésor (sinon il ne baisse jamais) ; effet concret de la menace de guerre ; actions pour gagner l'estime.
 
+## Q43 — Précisions sur les chemins vers le trône
+
+**Réponse :**
+1. **À la mort du roi, les nobles votent toujours** (option A, plus simple). Isaure n'est que la candidate favorite.
+2. **Le capitaine paie les gardes le jour 4** avec l'or du trésor : sans impôt, le trésor se vide. Validé (« très bonne idée »).
+3. **Menace de guerre** : le messager porte des lettres de paix au royaume de l'Est (connu de tous) ; lettre non arrivée → menace de guerre → l'opinion envers le roi baisse un peu chaque jour ; elle retombe quand une lettre arrive. Validé.
+4. **Se faire aimer** : offrir (or, nourriture, objets, rendements décroissants), rendre service (travailler, aider, escorter), vanter / médire. Validé ; tant pis si au début on vole des fermiers pour donner l'argent à d'autres : c'est un MVP.
+

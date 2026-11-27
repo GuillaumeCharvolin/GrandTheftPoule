@@ -222,6 +222,14 @@ Au départ, les trois sont **en paix**.
 
 Détail du village (carte, 20 PNJ, routines, semaine, Joker) : voir `docs/mvp-village.md`.
 
+### Objectif des testeurs : « Deviens roi des Plaines »
+Le MVP sera donné à des amis avec un seul objectif : **devenir roi**. Trois chemins, plus un amplificateur :
+1. **Le vote des nobles** : à la mort du roi (quelle qu'en soit la cause), les nobles votent pour le nouveau roi. Isaure, la fille du roi, est la favorite. Il faut l'approbation des nobles.
+2. **Le coup d'État** : on demande au capitaine de mener une insurrection. Ça ne marche que si les gardes nous aiment énormément et n'apprécient ni les nobles ni le roi.
+3. **Le peuple** : si les paysans nous aiment assez, on peut leur demander de ne plus payer l'impôt. Le capitaine paie les gardes chaque jour 4 avec le trésor : quand le trésor tombe à 0, le peuple vote (MVP : on devient roi).
+- **Amplificateur, la menace de guerre** : le messager porte des lettres de paix au royaume de l'Est. Si une lettre n'arrive pas, une menace de guerre s'installe et l'opinion envers le roi baisse chaque jour, jusqu'à ce qu'une lettre arrive.
+- **Se faire aimer** : offrir, rendre service, vanter ou médire (menu Parler).
+
 **Test du MVP** : voler, mentir à un garde et repérer un Joker est-il déjà amusant dans un seul village ?
 
 ## 10. Choix techniques

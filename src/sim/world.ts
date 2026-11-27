@@ -78,8 +78,6 @@ export class World {
   resisting: Record<string, number> = {};
   /** Faits déjà jugés (on ne punit pas deux fois pour la même chose). */
   judged: number[] = [];
-  /** Avance rapide demandée (le joueur au cachot) : jusqu'à ce moment de l'horloge. */
-  private fastForwardTo?: number;
   private secondTimer = 0;
   /** Demande d'un PNJ au joueur, en attente de réponse. */
   playerPrompt?: PlayerPrompt;
@@ -130,12 +128,6 @@ export class World {
 
   /** Avance la simulation de `dt` secondes réelles, par pas fixes. */
   update(dt: number): void {
-    if (this.fastForwardTo !== undefined) {
-      while (this.clock.t < this.fastForwardTo) this.step(SIM_STEP);
-      this.fastForwardTo = undefined;
-      releasePrisoners(this);
-      return;
-    }
     this.accumulator += dt;
     while (this.accumulator >= SIM_STEP) {
       this.step(SIM_STEP);
@@ -239,9 +231,13 @@ export class World {
     if (c.isPlayer) this.say('Tu t\'effondres, assommé…');
   }
 
-  /** Le joueur est au cachot : le temps file jusqu'à sa libération. */
-  jailPlayerUntil(t: number): void {
-    this.fastForwardTo = t;
+  /**
+   * Fait filer le temps (simulation complète, en accéléré) jusqu'à ce moment de l'horloge.
+   * Sert à la nuit au cachot : l'affichage fait un fondu au noir pendant ce temps.
+   */
+  skipTo(t: number): void {
+    while (this.clock.t < t) this.step(SIM_STEP);
+    releasePrisoners(this);
   }
 
   /** Jour 4, 19 h : les gardes réunis mettent en commun ce qu'ils savent, le capitaine juge. */
@@ -472,7 +468,6 @@ export class World {
     this.due = new Set(s.due ?? []);
     this.wanted = s.wanted ?? {};
     this.judged = s.judged ?? [];
-    this.fastForwardTo = undefined;
     this.playerPrompt = undefined;
     this.spotOwners.clear();
     for (const c of this.npcs) c.brain.activityKey = '';

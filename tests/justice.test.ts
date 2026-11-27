@@ -113,7 +113,7 @@ describe('arrestation', () => {
     expect(p.alive).toBe(true);
     expect(p.jailedUntil).toBeDefined();
     // Au cachot, le temps file jusqu'au lendemain matin.
-    world.update(0.05);
+    world.skipTo(p.jailedUntil!);
     expect(world.clock.day).toBe(3);
     expect(p.jailedUntil).toBeUndefined();
   });

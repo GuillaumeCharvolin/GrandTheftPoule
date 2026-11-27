@@ -38,6 +38,11 @@ export class WorldScene extends Phaser.Scene {
   private views = new Map<string, CharView>();
   private itemViews = new Map<string, Phaser.GameObjects.Image>();
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
+  /** Une scène de transition est en cours (fondu au noir) : le monde est figé. */
+  cutscene = false;
+  /** Texte affiché au centre de l'écran pendant une transition. */
+  cutsceneText = '';
+  private jailShown = false;
 
   constructor() {
     super('world');
@@ -97,9 +102,11 @@ export class WorldScene extends Phaser.Scene {
     const k = this.keys;
     const p = this.world.player;
 
+    if (p.jailedUntil !== undefined && !this.jailShown) this.playJail();
+    if (p.jailedUntil === undefined) this.jailShown = false;
     if (!p.alive && !ui.menu) this.openDeathMenu();
     else if (this.world.playerPrompt && this.world.playerPrompt.answer === undefined && !ui.menu) this.openPromptMenu();
-    const paused = !!ui.menu;
+    const paused = !!ui.menu || this.cutscene;
     const canAct = !paused && p.alive && !isKO(p, this.world.clock.t) && p.jailedUntil === undefined && this.time.now - ui.closedAt > 150;
 
     if (canAct) {
@@ -126,6 +133,27 @@ export class WorldScene extends Phaser.Scene {
       this.world.update(dt * SPEEDS[this.speedIndex]);
     }
     this.syncViews();
+  }
+
+  /** Le joueur est conduit au cachot : fondu au noir, la nuit passe, réveil dans la cellule, puis libération. */
+  private playJail(): void {
+    this.jailShown = true;
+    this.cutscene = true;
+    const cam = this.cameras.main;
+    cam.fadeOut(1000, 0, 0, 0);
+    cam.once('camerafadeoutcomplete', () => {
+      this.cutsceneText = 'Une longue nuit au cachot…';
+      this.time.delayedCall(1800, () => {
+        const release = this.world.player.jailedUntil;
+        // On se réveille quelques instants avant l'ouverture de la porte.
+        if (release !== undefined) this.world.skipTo(release - 5);
+        this.syncViews();
+        this.cutsceneText = '';
+        this.world.say('Tu te réveilles sur la paille du cachot.');
+        cam.fadeIn(1200, 0, 0, 0);
+        cam.once('camerafadeincomplete', () => { this.cutscene = false; });
+      });
+    });
   }
 
   private report(r: ActionResult): void {

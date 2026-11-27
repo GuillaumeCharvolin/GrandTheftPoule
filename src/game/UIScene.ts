@@ -31,6 +31,7 @@ export class UIScene extends Phaser.Scene {
   private help!: Phaser.GameObjects.Text;
   private debugText!: Phaser.GameObjects.Text;
   private menuText!: Phaser.GameObjects.Text;
+  private cutsceneText!: Phaser.GameObjects.Text;
 
   constructor() {
     super('ui');
@@ -48,6 +49,7 @@ export class UIScene extends Phaser.Scene {
       ...textStyle(16), backgroundColor: '#1d1a16ee', padding: { x: 16, y: 12 }, lineSpacing: 4,
       wordWrap: { width: 640, useAdvancedWrap: true },
     }).setOrigin(0.5, 0.5).setVisible(false);
+    this.cutsceneText = this.add.text(0, 0, '', { ...textStyle(22), align: 'center' }).setOrigin(0.5, 0.5);
     this.layout();
     this.scale.on('resize', () => this.layout());
 
@@ -97,9 +99,7 @@ export class UIScene extends Phaser.Scene {
     const held = heldId ? itemLabel(world.items.get(heldId)!) : 'mains nues';
     const others = p.inventory.filter((id) => id !== heldId).map((id) => ITEM_INFO[world.items.get(id)!.kind].label);
     const hp = p.hp < p.maxHp ? `   PV ${Math.max(0, p.hp)}/${p.maxHp}` : '';
-    const wanted = world.wanted[p.id];
-    const legal = wanted ? `   ⚠ RECHERCHÉ (${wanted.sentence === 'execution' ? 'peine de mort' : wanted.sentence})` : '';
-    this.status.setText(`Or : ${p.gold}   En main : ${held}${others.length ? `   Sac : ${others.join(', ')}` : ''}${hp}${legal}`);
+    this.status.setText(`Or : ${p.gold}   En main : ${held}${others.length ? `   Sac : ${others.join(', ')}` : ''}${hp}`);
 
     const last = world.messages.at(-1);
     this.message.setText(last && clock.t - last.t < 5 ? last.text : '');
@@ -114,9 +114,12 @@ export class UIScene extends Phaser.Scene {
         return `${c.name.padEnd(11)} ${(CLASS_LABEL[c.cls] + poste).padEnd(34)} ${state} ${c.brain.activityLabel}  avis:${op} faits:${c.memory.length}`;
       });
       const charges = Object.entries(world.charges).map(([k, id]) => `${k}: ${id ? world.byId(id)?.name ?? '?' : '—'}`).join('  ');
-      this.debugText.setText(['[Tab] debug   [T] vitesse du temps', charges, '', ...lines].join('\n'));
+      const wanted = world.wanted[p.id];
+      const legal = `Toi : ${wanted ? `RECHERCHÉ (${wanted.sentence})` : 'libre'}`;
+      this.debugText.setText(['[Tab] debug   [T] vitesse du temps', charges, legal, '', ...lines].join('\n'));
     }
 
+    this.cutsceneText.setText(ws.cutsceneText);
     this.menuText.setVisible(!!this.menu);
     if (this.menu) {
       const lines = this.menu.options.map((o, i) => `${i === this.menuIndex ? '>' : ' '} ${i + 1}. ${o.label}`);
@@ -131,6 +134,7 @@ export class UIScene extends Phaser.Scene {
     this.message.setPosition(width / 2, height - 40);
     this.help.setPosition(width - 10, height - 8);
     this.menuText.setPosition(width / 2, height / 2);
+    this.cutsceneText.setPosition(width / 2, height / 2);
   }
 }
 

@@ -43,21 +43,21 @@
 ### 7. Voler devant les gardes
 - **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=18&or=30
 - **À faire** : sous les yeux des gardes de la porte, mets-toi face à un passant et vole sa bourse (E).
-- **À observer** : « Halte, l'étranger ! », un garde vient te sommer de te rendre. Une fenêtre te dit ce que tu risques (amende de 10 pièces + saisie des objets volés). **Oui** : tu paies, l'objet est rendu à son propriétaire, tu es quitte. Le bandeau « RECHERCHÉ » disparaît.
+- **À observer** : « Halte, l'étranger ! », un garde vient te sommer de te rendre. Une fenêtre te dit ce que tu risques (amende de 10 pièces + saisie des objets volés). **Oui** : tu paies, l'objet est rendu à son propriétaire, tu es quitte. Ton statut (libre / recherché) est visible dans le panneau Tab.
 
 ### 8. Refuser de se rendre
 - **Même adresse**, refais un vol, puis réponds **Non**.
-- **À observer** : la sanction s'aggrave (cachot), les gardes attaquent sans te reposer la question. À 0 PV tu tombes **assommé** (pas mort) ; le garde t'embarque : le temps file et tu te réveilles libre le lendemain à 6 h, devant le cachot (dans la cour du château).
+- **À observer** : la sanction s'aggrave (cachot), les gardes attaquent sans te reposer la question. À 0 PV tu tombes **assommé** (pas mort) ; le garde t'embarque : le temps file et fondu au noir, « Une longue nuit au cachot… », tu te réveilles dans la cellule peu avant 6 h, puis la porte s'ouvre et tu te retrouves dans la cour du château, soigné.
 
 ### 9. Le vol qui finit par te rattraper (réunion du jour 4)
 - **Adresse** : http://localhost:5173/?jour=4&heure=10&x=14&y=23
 - **À faire** : vole une poule de Josse **devant des paysans mais loin des gardes**. Puis va à la taverne en fin d'après-midi, ou observe la caserne à 18 h-20 h (réunion des gardes).
-- **À observer** : rien ne se passe tout de suite. Si la rumeur atteint un garde avant le soir, à 19 h le capitaine te déclare recherché (bandeau « RECHERCHÉ (amende) »). Le lendemain, le premier garde qui te voit te somme de te rendre. **Variante** : si personne n'a vu le vol, ou si les témoins t'apprécient et se taisent, il ne se passe rien.
+- **À observer** : rien ne se passe tout de suite. Si la rumeur atteint un garde avant le soir, à 19 h le capitaine te déclare recherché (visible dans Tab : « RECHERCHÉ (amende) »). Le lendemain, le premier garde qui te voit te somme de te rendre. **Variante** : si personne n'a vu le vol, ou si les témoins t'apprécient et se taisent, il ne se passe rien.
 
 ### 10. Le meurtre et l'exécution
 - **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=18&objet=epee
 - **À faire** : frappe un passant à l'épée jusqu'à ce qu'il tombe, puis frappe-le **une fois de plus** (il est assommé : tu l'achèves). Devant les gardes.
-- **À observer** : achever quelqu'un à terre = meurtre → « RECHERCHÉ (peine de mort) ». Si tu te rends, ou si tu tombes assommé, le garde t'exécute (menu de mort). Si tu t'enfuis loin, ils abandonnent… jusqu'à la prochaine fois qu'ils te voient.
+- **À observer** : achever quelqu'un à terre = meurtre → recherché, peine de mort (visible dans Tab). Si tu te rends, ou si tu tombes assommé, le garde t'exécute (menu de mort). Si tu t'enfuis loin, ils abandonnent… jusqu'à la prochaine fois qu'ils te voient.
 
 ### 11. Le KO sans mort
 - **Adresse** : http://localhost:5173/?jour=2&heure=10&x=10&y=26&objet=epee

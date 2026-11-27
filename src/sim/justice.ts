@@ -149,14 +149,13 @@ export function applySentence(world: World, x: Character, guard: Character): voi
   x.pos = { x: spot.x + 0.5, y: spot.y + 0.5 };
   x.jailedUntil = release;
   x.koUntil = undefined;
+  x.hp = Math.max(1, x.hp);
   x.brain.path = [];
   x.brain.mission = undefined;
   x.brain.request = undefined;
   world.addFact({ actor: x.id, verb: 'sanction', target: guard.id, crime: null, pos: x.pos, detail: 'cachot' });
-  if (x.isPlayer) {
-    world.say('Te voilà au cachot jusqu\'à demain matin…');
-    world.jailPlayerUntil(release);
-  }
+  // (pour le joueur, l'affichage fait un fondu au noir puis fait filer la nuit : voir WorldScene)
+  if (x.isPlayer) world.say('Les gardes te jettent au cachot…');
 }
 
 /** Libère les prisonniers dont la peine est finie. */
@@ -164,6 +163,7 @@ export function releasePrisoners(world: World): void {
   for (const c of world.characters) {
     if (c.jailedUntil !== undefined && world.clock.t >= c.jailedUntil) {
       c.jailedUntil = undefined;
+      c.hp = c.maxHp; // une nuit de repos, même sur la paille
       const out = PLACES.sortie_cachot.spots[0];
       c.pos = { x: out.x + 0.5, y: out.y + 0.5 };
       c.brain.activityKey = '';

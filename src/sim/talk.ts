@@ -58,7 +58,7 @@ export function askRumor(world: World, npc: Character): Reply {
   }
   const e = facts[0];
   p.memory.push({ eventId: e.id, source: 'entendu', from: npc.id });
-  return { ok: true, text: describeFact(world, e) };
+  return { ok: true, text: describeFact(world, e, npc.id, p.id) };
 }
 
 const LEVEL_TEXT = {

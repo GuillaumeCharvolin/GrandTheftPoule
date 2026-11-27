@@ -9,52 +9,22 @@
 
 import { distance, type Character, type MemoryEntry } from './character';
 import type { WorldEvent } from './actions';
+import { culprit, deathOf, describe, interest, isGoodDeed, nameFor, opinionDelta } from './facts';
 import { isAsleep, canSee, lineOfSight } from './perception';
 import { changeOpinion, opinion } from './social';
 import { chargesOf } from './charges';
 import { judge } from './justice';
-import { ITEM_INFO } from './items';
 import { TUNING } from '../data/tuning';
 import { VILLAGERS } from '../data/villagers';
 import type { World } from './world';
 
-// ─── Ce qui intéresse ───────────────────────────────────────────────────────
+// ─── Ce qui intéresse (voir le registre des faits, facts.ts) ──────────────────
 
-/** Intérêt d'un fait : ce qu'on a envie de raconter en premier. 0 = on n'en parle pas. */
-export function interest(e: WorldEvent): number {
-  if (e.verb === 'decouvre') return 95;
-  if (e.verb === 'donne' || e.verb === 'aide') return 25;
-  if (e.verb === 'couronne') return 90;
-  if (e.verb === 'acquitte') return 70;
-  if (e.verb === 'constate') return 45;
-  // Moins intéressant que le crime lui-même : on raconte d'abord ce qu'il a fait.
-  if (e.verb === 'recherche') return 30;
-  if (e.verb === 'sanction' && e.detail === 'execution') return 80;
-  if (e.verb === 'menace') return 85;
-  if (e.verb === 'paix') return 60;
-  if (e.verb === 'disparait') return 55;
-  switch (e.crime) {
-    case 'mort': return e.legit ? 60 : 100;
-    case 'meurtre': return 100;
-    case 'empoisonnement': return 90;
-    case 'faux-temoignage': return 75;
-    case 'agression': return 65;
-    case 'vol': return 40;
-    case 'bousculade': return 15;
-    default: return 0;
-  }
-}
+export { culprit, interest } from './facts';
 
 /** Les faits graves : ceux qu'un garde rapporte au capitaine sans attendre. */
 export function isGrave(e: WorldEvent): boolean {
   return interest(e) >= 60;
-}
-
-/** Celui à qui le fait nuit (l'auteur d'un crime). */
-export function culprit(e: WorldEvent): string | undefined {
-  if (e.verb === 'meurt') return e.target && !e.legit ? e.target : undefined;
-  if (e.crime && e.crime !== 'mort') return e.actor;
-  return undefined;
 }
 
 // ─── Savoir ─────────────────────────────────────────────────────────────────
@@ -63,13 +33,11 @@ export function knows(c: Character, eventId: number): boolean {
   return c.memory.some((m) => m.eventId === eventId);
 }
 
-/** `c` sait-il que `x` est mort ? (il l'a vu, on le lui a dit, ou il a trouvé le corps) */
+/** `c` sait-il que `x` est mort ? (il l'a vu, on le lui a dit, il a trouvé le corps, il a assisté à l'exécution…) */
 export function knowsDeath(world: World, c: Character, xId: string): boolean {
   return c.memory.some((m) => {
     const e = world.eventById(m.eventId);
-    return !!e && ((e.verb === 'meurt' && e.actor === xId) || (e.verb === 'decouvre' && e.target === xId) ||
-      (e.verb === 'sanction' && e.detail === 'execution' && e.actor === xId) ||
-      (e.crime === 'meurtre' && e.target === xId));
+    return !!e && deathOf(e) === xId;
   });
 }
 
@@ -81,74 +49,12 @@ export function knowsMissing(world: World, c: Character, xId: string): boolean {
   });
 }
 
-/** Nom tel que les PNJ le disent. */
-function who(world: World, id: string | null | undefined): string {
-  if (!id) return 'quelqu\'un';
-  if (id === 'couronne') return 'la couronne';
-  const c = world.byId(id);
-  if (!c) return 'quelqu\'un';
-  return c.cls === 'sans-metier' ? 'l\'étranger' : c.name;
+/** Le fait, raconté en une phrase (par `speaker`, à `listener`). */
+export function describeFact(world: World, e: WorldEvent, speaker?: string, listener?: string): string {
+  return describe(world, e, { speaker, listener });
 }
-
-/** Le fait, raconté en une phrase. */
-export function describeFact(world: World, e: WorldEvent): string {
-  const a = who(world, e.actor);
-  const t = who(world, e.target);
-  switch (e.verb) {
-    case 'decouvre': return `On a retrouvé ${t} mort !`;
-    case 'disparait': return `${cap(a)} a disparu.`;
-    case 'meurt': return e.target && !e.legit ? `${cap(t)} a tué ${a} !` : `${cap(a)} est mort.`;
-    case 'donne': return `${cap(a)} a offert ${e.item === 'or' ? (e.detail ?? 'de l\'or') : 'un cadeau'} à ${t}.`;
-    case 'aide': return `${cap(a)} a aidé ${t} au travail.`;
-    case 'couronne': return `${cap(a)} est notre nouveau roi !`;
-    case 'acquitte': return `${cap(a)} a été jugé innocent !`;
-    case 'constate': return `On a volé ${e.item === 'or' ? 'de l\'or' : `une ${ITEM_INFO[e.item!].label}`} à ${a} !`;
-    case 'glisse': return `${cap(a)} a glissé ${e.item ? `une ${ITEM_INFO[e.item].label}` : 'quelque chose'} dans la poche de ${t} !`;
-    case 'preuve': return e.crime === 'meurtre'
-      ? `${cap(a)} avait une ${ITEM_INFO[e.item!].label} sur lui… comme l'assassin de ${t} !`
-      : `${cap(a)} avait sur lui ${e.item === 'or' ? 'de l\'or' : `une ${ITEM_INFO[e.item!].label}`}… comme celle volée à ${t} !`;
-    case 'recherche': return `La garde recherche ${a} !`;
-    case 'ment': return `${cap(a)} a menti pour accuser ${t} !`;
-    case 'sanction': return e.detail === 'execution' ? `${cap(a)} a été exécuté par la garde.` : `${cap(a)} a été puni par la garde.`;
-    case 'menace': return 'Le royaume de l\'Est menace de nous faire la guerre ! La lettre de paix n\'est jamais arrivée.';
-    case 'paix': return 'La lettre de paix est enfin arrivée à l\'Est. Ouf.';
-    default: break;
-  }
-  switch (e.crime) {
-    case 'vol': {
-      const what = e.item === 'or' ? 'de l\'or' : e.item ? `un${e.item === 'poule' ? 'e' : ''} ${ITEM_INFO[e.item].label}` : 'quelque chose';
-      return `${cap(a)} a volé ${what} à ${who(world, e.target ?? e.itemOwner)}.`;
-    }
-    case 'agression': return `${cap(a)} a attaqué ${t} !`;
-    case 'meurtre': return `${cap(a)} a tué ${t} !`;
-    case 'empoisonnement': return `${cap(a)} a versé du poison ${e.detail ?? ''} !`.replace('  ', ' ');
-    case 'bousculade': return `${cap(a)} a bousculé ${t}.`;
-    default: return `${cap(a)} a fait quelque chose.`;
-  }
-}
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // ─── Apprendre un fait ──────────────────────────────────────────────────────
-
-/** Variation d'opinion envers le coupable, pour qui apprend le fait. */
-function opinionDelta(w: Character, e: WorldEvent): number {
-  if (e.verb === 'meurt') return e.target && !e.legit ? TUNING.seenMurder : 0;
-  switch (e.crime) {
-    case 'vol': {
-      const victim = e.target ?? e.itemOwner;
-      const close = victim === w.id || (victim === 'couronne' ? w.cls === 'garde' || w.cls === 'courtisan'
-        : !!victim && opinion(w, victim) > TUNING.closeThreshold);
-      return close ? TUNING.seenTheftOnMeOrClose : TUNING.seenTheft;
-    }
-    case 'bousculade': return TUNING.seenShove;
-    case 'agression': return TUNING.seenAssault;
-    case 'meurtre':
-    case 'empoisonnement': return TUNING.seenMurder;
-    case 'faux-temoignage': return TUNING.menteurDemasque;
-    default: return 0;
-  }
-}
 
 /**
  * `c` apprend un fait (vu ou entendu). Renvoie faux s'il le savait déjà.
@@ -164,7 +70,7 @@ export function learn(world: World, c: Character, e: WorldEvent, source: MemoryE
     changeOpinion(c, guilty, source === 'vu' ? d : d * TUNING.heardFactor);
   }
   // Une bonne action (cadeau, aide) vue ou racontée : on apprécie un peu plus son auteur.
-  if ((e.verb === 'donne' || e.verb === 'aide') && e.actor !== c.id && e.target !== c.id) {
+  if (isGoodDeed(e) && e.actor !== c.id && e.target !== c.id) {
     changeOpinion(c, e.actor, source === 'vu' ? TUNING.goodDeedSeen : TUNING.goodDeedSeen * TUNING.heardFactor);
   }
   // Un garde qui apprend un fait grave (ou une disparition) va le rapporter à son supérieur.
@@ -264,7 +170,7 @@ export function converse(world: World, a: Character, b: Character): boolean {
       learn(world, y, e, 'entendu', x.id);
     }
     if (!said) {
-      x.brain.say = { text: describeFact(world, facts[0]), icon: 'rumeur', from: world.clock.t, until: world.clock.t + 6 };
+      x.brain.say = { text: describeFact(world, facts[0], x.id, y.id), icon: 'rumeur', from: world.clock.t, until: world.clock.t + 6 };
       said = true;
     }
   }
@@ -308,7 +214,8 @@ export function discoveryTick(world: World): void {
       const death = [...world.events].reverse().find((x) => x.verb === 'meurt' && x.actor === body.id);
       const e = world.emit({ actor: n.id, verb: 'decouvre', target: body.id, crime: null, pos: body.pos, item: death?.item });
       learn(world, n, e, 'vu');
-      n.brain.say = { text: `Au secours ! ${who(world, body.id)} est mort !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 4 };
+      const name = nameFor(world, body.id);
+      n.brain.say = { text: `Au secours ! ${name.charAt(0).toUpperCase() + name.slice(1)} est mort !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 4 };
     }
   }
 }

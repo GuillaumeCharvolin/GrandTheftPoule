@@ -18,7 +18,9 @@ import { PLACES } from '../data/places';
 import { TUNING } from '../data/tuning';
 import type { World } from './world';
 
-export type Sentence = 'amende' | 'cachot' | 'execution';
+import type { Sentence } from './facts';
+import { sentenceFor } from './facts';
+export type { Sentence };
 
 export const SENTENCE_LABEL: Record<Sentence, string> = {
   amende: `une amende de ${TUNING.amende} pièces (et la saisie des objets volés)`,
@@ -49,18 +51,7 @@ export function flagrant(world: World, e: WorldEvent, judgeC?: Character): boole
   return world.characters.some((g) => g.cls === 'garde' && g.memory.some((m) => m.eventId === e.id && m.source === 'vu'));
 }
 
-/** La sanction que mérite un fait. */
-export function sentenceFor(e: WorldEvent): Sentence | undefined {
-  if (e.verb === 'meurt') return e.target && !e.legit ? 'execution' : undefined;
-  switch (e.crime) {
-    case 'vol': return 'amende';
-    case 'agression': return 'cachot';
-    case 'meurtre':
-    case 'empoisonnement': return 'execution';
-    case 'faux-temoignage': return 'cachot';
-    default: return undefined;
-  }
-}
+export { sentenceFor } from './facts';
 
 /** La garde déclare `culpritId` recherché (ou aggrave sa sanction). `by` connaît la décision. */
 export function declareWanted(world: World, culpritId: string, sentence: Sentence, crimes: number[], by: Character, trial = false): void {

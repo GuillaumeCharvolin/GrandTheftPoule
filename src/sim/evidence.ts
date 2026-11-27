@@ -10,6 +10,7 @@ import { distance, heldItemId, type Character } from './character';
 import type { WorldEvent } from './actions';
 import { ITEM_INFO, type Item, type ItemKind } from './items';
 import { knows, learn } from './memory';
+import { culprit, deathOf, kindOf, signature, victimOf } from './facts';
 import { canSee, isAsleep } from './perception';
 import { judge } from './justice';
 import type { Vec } from './map';
@@ -72,21 +73,19 @@ export interface Unsolved {
 
 /** Les crimes que `c` connaît, dont il ignore le coupable, et qui ont une signature. */
 export function unsolvedCrimes(world: World, c: Character): Unsolved[] {
+  const facts = c.memory.map((m) => world.eventById(m.eventId)).filter((e): e is WorldEvent => !!e);
+  // Les morts dont il connaît le coupable.
+  const solvedDeaths = new Set(facts.filter((e) => culprit(e) && deathOf(e)).map((e) => deathOf(e)!));
   const out: Unsolved[] = [];
-  const knownKillers = new Set<string>();
-  for (const m of c.memory) {
-    const e = world.eventById(m.eventId);
-    if (!e) continue;
-    if ((e.crime === 'meurtre' && e.target) || (e.verb === 'meurt' && e.target && !e.legit)) {
-      knownKillers.add(e.crime === 'meurtre' ? e.target! : e.actor);
+  for (const e of facts) {
+    const sig = signature(e);
+    if (!sig) continue;
+    const k = kindOf(e);
+    if (k === 'vol-constate') out.push({ event: e, kind: sig, crime: 'vol', victim: victimOf(e)! });
+    const dead = deathOf(e);
+    if ((k === 'decouverte' || (k === 'mort' && !culprit(e))) && dead && !solvedDeaths.has(dead)) {
+      out.push({ event: e, kind: sig, crime: 'meurtre', victim: dead });
     }
-  }
-  for (const m of c.memory) {
-    const e = world.eventById(m.eventId);
-    if (!e || !e.item) continue;
-    if (e.verb === 'constate') out.push({ event: e, kind: e.item, crime: 'vol', victim: e.actor });
-    if (e.verb === 'decouvre' && e.target && !knownKillers.has(e.target)) out.push({ event: e, kind: e.item, crime: 'meurtre', victim: e.target });
-    if (e.verb === 'meurt' && !e.target && !e.legit && !knownKillers.has(e.actor)) out.push({ event: e, kind: e.item, crime: 'meurtre', victim: e.actor });
   }
   return out;
 }

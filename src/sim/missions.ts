@@ -318,7 +318,7 @@ function rapport(world: World, c: Character, m: Mission): Activity | undefined {
       c.brain.cooldowns.rapport = world.clock.t + 60;
       const facts = factsToReport(world, c, boss);
       for (const e of facts) learn(world, boss, e, 'entendu', c.id);
-      if (facts[0]) c.brain.say = { text: describeFact(world, facts[0]), icon: 'alerte', from: world.clock.t + 1.5, until: world.clock.t + 5 };
+      if (facts[0]) c.brain.say = { text: describeFact(world, facts[0], c.id, boss.id), icon: 'alerte', from: world.clock.t + 1.5, until: world.clock.t + 5 };
       return endMission(c);
     }
     return undefined; // refus : il réessaiera

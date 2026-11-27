@@ -31,28 +31,8 @@ export interface PlayerIntent {
   move: Vec;
 }
 
-/** Données du monde qui changent pendant la partie (ce qu'on sauvegarde). */
-interface WorldState {
-  t: number;
-  characters: Character[];
-  items: Item[];
-  events: WorldEvent[];
-  nextId: number;
-  playerCount: number;
-  charges: Charges;
-  due: string[];
-  wanted: Record<string, Wanted>;
-  judged: number[];
-  voteAt?: number;
-  trials: Record<string, Wanted & { at: number }>;
-  belongings: Belonging[];
-  evidence: Record<string, number>;
-  victory?: { how: string; day: number; t: number };
-  warThreat: boolean;
-  royalBlood: string[];
-  playerLies: number;
-  taxCollectedByPlayer: number;
-}
+/** Champs de World qui ne se sauvegardent pas : recalculés, ou propres à l'affichage. */
+const TRANSIENT = new Set(['clock', 'map', 'buildings', 'intent', 'messages', 'dawnSave', 'accumulator', 'spotOwners', 'playerPrompt', 'player']);
 
 /** Une demande faite au joueur par un PNJ : le jeu attend sa réponse (oui / non). */
 export interface PlayerPrompt {
@@ -475,53 +455,23 @@ export class World {
 
   // ─── Sauvegarde ────────────────────────────────────────────────────────────
 
+  /**
+   * Sauvegarde : tout l'état du monde, d'un bloc. Chaque nouveau champ de World est sauvegardé
+   * automatiquement ; seuls les champs de TRANSIENT (calculés ou propres à l'affichage) sont ignorés.
+   */
   snapshot(): string {
-    const state: WorldState = {
-      t: this.clock.t,
-      characters: this.characters,
-      items: [...this.items.values()],
-      events: this.events,
-      nextId: this.nextId,
-      playerCount: this.playerCount,
-      charges: this.charges,
-      due: [...this.due],
-      wanted: this.wanted,
-      judged: this.judged,
-      voteAt: this.voteAt,
-      trials: this.trials,
-      belongings: this.belongings,
-      evidence: this.evidence,
-      victory: this.victory,
-      warThreat: this.warThreat,
-      royalBlood: this.royalBlood,
-      playerLies: this.playerLies,
-      taxCollectedByPlayer: this.taxCollectedByPlayer,
-    };
-    return JSON.stringify(state);
+    const o: Record<string, unknown> = { t: this.clock.t };
+    for (const k of Object.keys(this)) if (!TRANSIENT.has(k)) o[k] = (this as unknown as Record<string, unknown>)[k];
+    return JSON.stringify(o, (_k, v) =>
+      v instanceof Map ? { __map: [...v] } : v instanceof Set ? { __set: [...v] } : v);
   }
 
   restore(json: string): void {
-    const s = JSON.parse(json) as WorldState;
-    this.clock.t = s.t;
-    this.characters = s.characters;
+    const o = JSON.parse(json, (_k, v) =>
+      v && typeof v === 'object' && '__map' in v ? new Map(v.__map) : v && typeof v === 'object' && '__set' in v ? new Set(v.__set) : v);
+    this.clock.t = o.t;
+    for (const k of Object.keys(o)) if (k !== 't') (this as unknown as Record<string, unknown>)[k] = o[k];
     this.player = this.characters.find((c) => c.isPlayer)!;
-    this.items = new Map(s.items.map((i) => [i.id, i]));
-    this.events = s.events;
-    this.nextId = s.nextId;
-    this.playerCount = s.playerCount;
-    this.charges = s.charges;
-    this.due = new Set(s.due ?? []);
-    this.wanted = s.wanted ?? {};
-    this.judged = s.judged ?? [];
-    this.voteAt = s.voteAt;
-    this.trials = s.trials ?? {};
-    this.belongings = s.belongings ?? [];
-    this.evidence = s.evidence ?? {};
-    this.victory = s.victory;
-    this.warThreat = s.warThreat ?? false;
-    this.royalBlood = s.royalBlood ?? [];
-    this.playerLies = s.playerLies ?? 0;
-    this.taxCollectedByPlayer = s.taxCollectedByPlayer ?? 0;
     this.playerPrompt = undefined;
     this.spotOwners.clear();
     for (const c of this.npcs) c.brain.activityKey = '';

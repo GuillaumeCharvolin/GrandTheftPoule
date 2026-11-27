@@ -186,3 +186,22 @@ describe('empoisonner sous les yeux de quelqu\'un', () => {
     expect(company).toHaveLength(0);
   });
 });
+
+describe('sauvegarde complète', () => {
+  it('tout l\'état revient à l\'identique (y compris les ensembles et dictionnaires)', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    runUntil(world, 2, 12);
+    world.due.add('test:1');
+    world.talkCooldowns.set('a|b', 42);
+    world.wanted.raoul = { sentence: 'amende', eventId: 1, crimes: [1] };
+    const save = world.snapshot();
+    const copy = new World({ startDay: 1, startHour: 6 });
+    copy.restore(save);
+    // (seule différence voulue : chaque PNJ recalcule son chemin vers son activité)
+    const strip = (j: string) => j.replace(/"activityKey":"[^"]*"/g, '');
+    expect(strip(copy.snapshot())).toBe(strip(save));
+    expect(copy.due.has('test:1')).toBe(true);
+    expect(copy.talkCooldowns.get('a|b')).toBe(42);
+    expect(copy.player.isPlayer).toBe(true);
+  });
+});

@@ -152,3 +152,24 @@ Chaque nouveau système croise les autres (justice × preuves × rumeurs). Les t
 5. Une **session de test complète** par chemin, puis ajuster `src/data/tuning.ts`.
 
 Les points 5.4 (monde passif) et 5.8 (failles fixes) sont en grande partie la raison d'être du Joker.
+
+---
+
+## 7. Le design interne (le code)
+
+Mesures : 4 300 lignes de simulation ; 15 jours simulés en ~1,7 s ; aucun hasard non reproductible (`Math.random` absent de la simulation) ; 106 tests.
+
+| # | Risque | Gravité | Pourquoi | Piste |
+|---|---|---|---|---|
+| 1 | **Un seul type « événement » pour tout** | 🔴 | Actions, morts, rumeurs inventées, décisions de justice, indices, vols constatés… sont tous des `WorldEvent` avec les mêmes champs, dont le sens change selon le verbe (`target` = la victime pour « attaque », mais le **tueur** pour « meurt »). D'où des cas particuliers éparpillés : ~40 tests `e.verb === …` dans 7 fichiers. Chaque nouveau type de fait oblige à toucher l'intérêt, la description, le coupable, la sanction, l'opinion… à des endroits différents. | Un **registre des faits** : un type de fait = une fiche unique (rôles explicites : auteur, victime, objet ; intérêt ; phrase ; coupable ; sanction ; effet sur l'opinion). |
+| 2 | **La phrase dans la logique** | 🟠 | Les textes français sont fabriqués au milieu de la simulation. D'où le « le marchand » au lieu de « je ». | Une couche « dialogue » qui raconte un fait **selon qui parle et à qui**. |
+| 3 | **Le cerveau des PNJ est un empilement de drapeaux** | 🟠 | Mode (routine / fuite / combat / arrestation) + mission + demande + interpellé + réveillé + assommé + au cachot : la priorité dépend de l'ordre des `if`, et chaque sortie de mode doit penser à tout remettre à zéro (le garde qui te suivait encore). | Une **pile d'intentions** explicite (survie > justice > mission > routine), avec une entrée et une sortie propres pour chacune. Indispensable pour le Joker, qui devra planifier avec les mêmes briques. |
+| 4 | **L'état du monde est éparpillé** | 🟠 | `World` contient une vingtaine de champs (recherchés, procès, indices, biens, attentes…), et la sauvegarde les liste un par un : en oublier un = un bug de « recommencer la journée ». | Tout l'état mutable dans **un seul objet** sauvegardé d'un bloc. |
+| 5 | **Le calendrier est dispersé** | 🟡 | Les heures et jours clés (impôt, lettre, réunion, paie, fête, procès, vote, poches…) sont codés en dur dans 5 fichiers. | Un **calendrier** unique, dans les données. |
+| 6 | **Les dépendances circulaires** | 🟡 | mémoire ↔ justice ↔ preuves ↔ missions ↔ monde s'appellent mutuellement. Ça marche, mais c'est fragile et dur à tester isolément. | Des événements internes (« un fait a été appris ») auxquels les systèmes s'abonnent. |
+| 7 | **La mémoire des faits grandit sans fin** | 🟡 | Le journal des événements n'est jamais purgé, et il est recopié dans chaque sauvegarde. Sans importance sur une partie de 2 h ; gênant sur une longue partie ou une île entière. | Oublier les faits que plus personne ne connaît. |
+| 8 | **Le coût en O(n²)** | 🟡 | Rumeurs et indices comparent chaque PNJ à chaque autre, chaque seconde, avec des lancers de rayon. Très bien pour 21 PNJ ; à mesurer pour 75. | Un découpage de la carte par zones. |
+
+**Ce qui est sain** : la séparation simulation / affichage, la simulation déterministe et testable en accéléré, les réglages centralisés (`tuning.ts`), les données séparées du code (carte, habitants, lieux), les rôles qui ne citent que des attributs.
+
+**Recommandation** : avant le Joker, traiter **1 (registre des faits)** et **3 (pile d'intentions)**. Le Joker devra raisonner sur les faits (qui sait quoi) et enchaîner des actions avec les mêmes briques que les PNJ et le joueur : ce sont précisément les deux endroits qui ne tiendraient pas la charge en l'état. 2, 4 et 5 peuvent se faire dans la foulée, à petit coût.

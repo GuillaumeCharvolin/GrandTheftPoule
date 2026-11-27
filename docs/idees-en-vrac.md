@@ -34,3 +34,6 @@ Idées pas encore tranchées.
 ## Déplacer ou cacher un corps (Q37)
 - Reporté. Idée : « Prendre » sur un mort = le porter ; le jeter à l'eau, l'enterrer, le cacher.
 
+## Clarté pour un nouveau joueur (Q42) — IMPORTANT, plus tard
+- Le monde doit annoncer ce qui se trame de façon organique : un garde qui dit « Les nobles se rassemblent, comme tous les lundis ! », des PNJ qui commentent les événements de la semaine, les rumeurs qui expliquent les causes.
+

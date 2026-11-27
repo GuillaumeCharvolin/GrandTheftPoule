@@ -605,3 +605,16 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 
 **Réalisé :** suppression de l'héritier (succession par lien de famille parent → enfant), une charge maximum par personne, vocabulaire mis à jour dans `docs/roles.md`.
 
+## Q42 — Les chemins vers le trône (MVP « Deviens roi »)
+
+**Contexte :** l'utilisateur veut designer le MVP complet, puis le donner à des amis avec un objectif : **devenir roi**, pour voir si le jeu marche.
+
+**Réponse :**
+- Note pour plus tard : le monde manque de **clarté pour un nouveau joueur**. Il faut des moyens explicites et organiques de savoir ce qui se trame (ex. un garde qui dit « les nobles se rassemblent, comme tous les lundis ! »).
+- **Chemin 1 — Assassinat + vote des nobles** : on tue le roi, et on gagne l'approbation des nobles pour le vote.
+- **Chemin 2 — Coup d'État** : on demande au capitaine de mener une insurrection ; ça ne marche que si les gardes nous aiment énormément et n'apprécient pas les nobles et le roi.
+- **Chemin 3 — Par le peuple** : si tous les paysans nous aiment assez, on peut leur demander de ne plus payer l'impôt ; si le trésor tombe à 0, le peuple vote (pour l'instant : on devient roi automatiquement).
+- **Amplificateur** : assassiner le messager fait planer une menace de guerre sur le royaume, ce qui renforce tous les scénarios. Il faut que ce soit explicite que le messager sert à conserver la paix entre les royaumes.
+
+**Questions ouvertes (Claude) :** vote des nobles vs succession par l'enfant ; dépenses du trésor (sinon il ne baisse jamais) ; effet concret de la menace de guerre ; actions pour gagner l'estime.
+

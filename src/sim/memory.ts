@@ -295,12 +295,13 @@ export function checkExpectations(world: World, hour: number, weekday: number): 
   if (!king || !king.alive) return;
 
   // Le roi attend l'impôt au trésor le jour 1 avant 13 h.
-  if (weekday === 1 && hour === 13 && world.lastTaxDeposit?.day !== day) {
+  // (seulement si la collecte a vraiment été lancée aujourd'hui : pas si la partie commence après 8 h)
+  if (weekday === 1 && hour === 13 && world.due.has(`collecte:${day}`) && world.lastTaxDeposit?.day !== day) {
     const col = world.charges.collecteur ? world.byId(world.charges.collecteur) : undefined;
     if (col && !col.brain.mission) reportMissing(world, king, col, 'n\'a pas rapporté l\'impôt');
   }
   // Le roi attend le messager le jour 2 : ses ordres le matin, la réponse le soir.
-  if (weekday === 2 && (hour === 9 || hour === 20)) {
+  if (weekday === 2 && (hour === 9 || hour === 20) && world.due.has(`message:${day}`)) {
     const m = world.charges.messager ? world.byId(world.charges.messager) : undefined;
     const done = hour === 9 ? world.lastMessage?.day === day : world.lastMessage?.day === day && world.lastMessage.returned;
     if (m && !done && !(m.brain.mission && m.alive)) reportMissing(world, king, m, 'n\'est pas venu');

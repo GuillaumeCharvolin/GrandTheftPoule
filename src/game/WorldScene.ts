@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import { World } from '../sim/world';
 import type { Character } from '../sim/character';
 import { attack, buy, BUYERS, characterInFront, isWorking, put, sell, SHOPS, take, TALK_REACH, type ActionResult } from '../sim/actions';
-import { ITEM_INFO, itemLabel } from '../sim/items';
+import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
 import { characterTexture, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeItemTextures, TILE } from './textures';
@@ -58,6 +58,10 @@ export class WorldScene extends Phaser.Scene {
       this.world.player.pos = { x: Number(params.get('x')) + 0.5, y: Number(params.get('y')) + 0.5 };
     }
     if (params.has('or')) this.world.player.gold = Number(params.get('or'));
+    // Objets de départ (pour tester) : ?objet=epee,dague
+    for (const kind of (params.get('objet') ?? '').split(',').filter(Boolean)) {
+      if (kind in ITEM_INFO) this.world.giveItem(this.world.player, this.world.createItem(kind as ItemKind, 'joueur'));
+    }
     if (params.has('vitesse')) this.speedIndex = Math.max(0, SPEEDS.indexOf(Number(params.get('vitesse'))));
     // Accès depuis la console du navigateur et les tests automatiques.
     (window as unknown as { __world: World }).__world = this.world;

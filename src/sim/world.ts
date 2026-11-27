@@ -34,6 +34,7 @@ interface WorldState {
   nextId: number;
   playerCount: number;
   charges: Charges;
+  due: string[];
 }
 
 /** Une demande faite au joueur par un PNJ : le jeu attend sa réponse (oui / non). */
@@ -65,6 +66,8 @@ export class World {
   lastMessage?: { day: number; returned: boolean };
   /** Délai avant qu'une même paire de PNJ rebavarde : « idA|idB » → horloge. */
   talkCooldowns = new Map<string, number>();
+  /** Devoirs de charge réellement déclenchés (« collecte:1 », « message:2 ») : ce que le roi peut attendre. */
+  due = new Set<string>();
   private secondTimer = 0;
   /** Demande d'un PNJ au joueur, en attente de réponse. */
   playerPrompt?: PlayerPrompt;
@@ -379,6 +382,7 @@ export class World {
       nextId: this.nextId,
       playerCount: this.playerCount,
       charges: this.charges,
+      due: [...this.due],
     };
     return JSON.stringify(state);
   }
@@ -393,6 +397,7 @@ export class World {
     this.nextId = s.nextId;
     this.playerCount = s.playerCount;
     this.charges = s.charges;
+    this.due = new Set(s.due ?? []);
     this.playerPrompt = undefined;
     this.spotOwners.clear();
     for (const c of this.npcs) c.brain.activityKey = '';

@@ -31,6 +31,7 @@ export function onHour(world: World, hour: number, weekday: number): void {
 
   // Jour 1, 8 h : la collecte de l'impôt.
   if (weekday === 1 && hour === 8) {
+    world.due.add(`collecte:${world.clock.day}`);
     const col = holder('collecteur');
     if (col && !col.isPlayer && !col.brain.mission) {
       const guards = world.characters.filter((g) => available(g) && g.cls === 'garde')
@@ -41,6 +42,7 @@ export function onHour(world: World, hour: number, weekday: number): void {
 
   // Jour 2, 7 h : le messager va chercher les ordres du roi.
   if (weekday === 2 && hour === 7) {
+    world.due.add(`message:${world.clock.day}`);
     const m = holder('messager');
     if (m && !m.isPlayer && !m.brain.mission) m.brain.mission = newMission('message', 'ordres');
   }

@@ -2,6 +2,7 @@
 
 > À chaque incrément, Claude ajoute ici des scénarios précis à jouer, avec l'adresse de départ et ce qu'il faut observer.
 > Lancer le jeu : `npm run dev`, puis ouvrir les adresses ci-dessous. **T** accélère le temps, **Tab** ouvre le panneau de debug.
+> Paramètres utiles dans l'adresse : `jour`, `heure`, `x` et `y` (position de départ), `or`, `objet=epee,dague,poison`, `vitesse=10`, `debug`.
 
 ## Incréments 3a + 3b — rôles, demandes, mémoire, rumeurs
 
@@ -32,6 +33,7 @@
 - **À observer** : le premier qui passe près du corps crie « Au secours ! … est mort ! », et la nouvelle circule (Tab → « faits »). Le noyé, lui, n'est jamais retrouvé.
 
 ### 6. Le rapport au capitaine
-- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=18
-- **À faire** : bouscule un passant devant les gardes de la porte, puis prends la fuite.
-- **À observer** : un garde qui a vu une agression va trouver Hugo (panache rouge) : « J'ai quelque chose de grave à signaler. » Puis Hugo va voir le roi.
+- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=18&objet=epee (tu démarres avec une épée)
+- **À faire** : frappe un passant à l'épée (Espace) devant les gardes de la porte, puis fuis loin (vers la plage) pour qu'ils abandonnent la poursuite. Reviens ensuite discrètement observer.
+- **Attention** : une simple bousculade à mains nues n'est **pas** un fait grave : elle ne déclenche pas de rapport. Il faut une agression avec une arme (ou pire).
+- **À observer** : un garde témoin va trouver Hugo (panache rouge), où qu'il soit sur sa ronde : « J'ai quelque chose de grave à signaler. » Puis Hugo va voir le roi dans la grande salle. C'est rapide si Hugo était lui-même témoin. Dans Tab, le nombre de faits du roi augmente.

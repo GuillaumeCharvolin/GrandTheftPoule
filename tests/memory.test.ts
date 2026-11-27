@@ -121,3 +121,13 @@ describe('rapports', () => {
     expect(knows(world.byId('hugo')!, e.id)).toBe(true);
   });
 });
+
+describe('pas de fausse alerte', () => {
+  it('une partie qui commence en milieu de journée n\'invente pas de disparition', () => {
+    for (const [day, hour] of [[1, 10], [2, 10], [2, 12]]) {
+      const world = new World({ startDay: day, startHour: hour });
+      runUntil(world, day, 21.5);
+      expect(world.events.filter((e) => e.verb === 'disparait').map((e) => e.actor), `jour ${day} ${hour}h`).toEqual([]);
+    }
+  });
+});

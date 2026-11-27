@@ -84,6 +84,8 @@ export const TUNING = {
   denonciationFausse: -15,
   /** On ne croit pas à la mort de quelqu'un qu'on a vu vivant il y a moins de ce temps (secondes : 300 = une demi-journée). */
   vuRecemment: 300,
+  /** En dessous de cette confiance, on ne répète plus une rumeur (« je ne sais pas si c'est vrai »). */
+  croyanceMin: 0.3,
   /** Celui qui t'a annoncé une fausse mort perd ta confiance quand tu revois la « victime » vivante. */
   fausseNouvelle: -20,
 

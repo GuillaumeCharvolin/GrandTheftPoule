@@ -171,7 +171,7 @@ export function tellFact(world: World, npc: Character, culpritId: string, crime:
   }
   const victim = world.byId(victimId);
   // On ne croit pas à la mort de quelqu'un qu'on a vu vivant il y a peu (ce qu'il sait, pas la vérité).
-  const seen = npc.lastSeen[victimId];
+  const seen = npc.observed[victimId]?.t;
   if (crime === 'meurtre' && !real && victim && seen !== undefined && world.clock.t - seen < TUNING.vuRecemment) {
     return { ok: false, text: `${victim.name} ? Je l'ai vu${isFem(victim.id) ? 'e' : ''} tout à l'heure, bien vivant${isFem(victim.id) ? 'e' : ''} !` };
   }

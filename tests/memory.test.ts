@@ -131,3 +131,29 @@ describe('pas de fausse alerte', () => {
     }
   });
 });
+
+describe('confiance et dernier état observé', () => {
+  it('une rumeur s\'affaiblit à chaque bouche, et finit par ne plus être répétée', async () => {
+    const { learn, confidenceOf } = await import('../src/sim/memory');
+    const world = new World({ startDay: 2, startHour: 10 });
+    const e = world.addFact({ actor: 'raoul', verb: 'prend', item: 'or', itemOwner: 'gervais', crime: 'vol', pos: { x: 1, y: 1 } });
+    const chain = ['josse', 'aude', 'fulbert', 'arnaud', 'enguerrand', 'mahaut'].map((id) => world.byId(id)!);
+    learn(world, chain[0], e, 'vu');
+    for (let i = 1; i < chain.length; i++) learn(world, chain[i], e, 'entendu', chain[i - 1].id);
+    const c = chain.map((x) => confidenceOf(x, e.id));
+    expect(c[0]).toBe(1);
+    for (let i = 1; i < c.length; i++) expect(c[i]).toBeLessThan(c[i - 1]);
+    expect(c[c.length - 1]).toBeLessThan(0.3);
+  });
+
+  it('chacun retient où il a vu quelqu\'un pour la dernière fois, et ce qu\'il tenait', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const josse = world.byId('josse')!, raoul = world.byId('raoul')!;
+    raoul.pos = { x: josse.pos.x + 1, y: josse.pos.y };
+    josse.facing = { x: 1, y: 0 };
+    world.giveItem(raoul, world.createItem('dague', 'raoul'));
+    for (let i = 0; i < 2 * 20; i++) world.step(1 / 20);
+    expect(josse.observed.raoul?.held).toBe('dague');
+    expect(Math.abs(josse.observed.raoul!.pos.x - raoul.pos.x)).toBeLessThan(2);
+  });
+});

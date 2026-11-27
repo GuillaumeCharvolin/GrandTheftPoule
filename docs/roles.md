@@ -184,3 +184,7 @@ Notation : 🎲 = bifurcation au hasard, ❓ = bifurcation conditionnelle, 🗣�
 | Les liens de famille et la procédure du procès (« deux proches témoigneront »). | Tout le monde connaît tout le monde au village. |
 | Le propriétaire sait ce qu'il possède (« je crois que je m'en serais rendu compte »). | Ce sont ses affaires. |
 | Ce qui tombe à l'eau est perdu, et un corps dans la rivière n'est jamais découvert. | Le courant l'emporte. Règle valable pour tous. |
+
+**Ajouts (confiance et observation)**
+- **Le dernier état observé** (`observed`) : chacun retient, pour chaque personne qu'il a vue, quand, où, et ce qu'elle tenait. C'est la seule source de « où est X ? » et « X est-il vivant ? » pour un PNJ.
+- **La confiance par croyance** : vu = 1. Entendu = la confiance du conteur × l'estime qu'on lui porte (0,5 à 1). Une rumeur s'affaiblit à chaque bouche ; sous 0,3, on ne la répète plus. Au procès, une rumeur lointaine pèse moins qu'un récit de première main.

@@ -30,6 +30,15 @@ export interface MemoryEntry {
   source: 'vu' | 'entendu';
   /** De qui il l'a entendu. */
   from?: string;
+  /** À quel point il y croit (0 à 1) : 1 s'il l'a vu ; une rumeur s'affaiblit à chaque bouche. */
+  confidence?: number;
+}
+
+/** Ce qu'un personnage a vu de quelqu'un la dernière fois : quand, où, et ce qu'il tenait. */
+export interface Observation {
+  t: number;
+  pos: { x: number; y: number };
+  held?: string;
 }
 
 /** routine · fuite · combat · arrestation (un garde poursuit quelqu'un pour le sommer de se rendre). */
@@ -128,8 +137,9 @@ export interface Character {
   opinionBase: Record<string, number>;
   /** Ce qu'il a reçu de chacun (cadeaux, aide) : les cadeaux répétés comptent de moins en moins. */
   received: Record<string, number>;
-  /** Quand il a vu chacun vivant pour la dernière fois (horloge). Sert à démentir les fausses nouvelles. */
-  lastSeen: Record<string, number>;
+  /** Le dernier état observé de chacun (vivant, quand, où, ce qu'il tenait). Sert à démentir les fausses nouvelles,
+   * et à savoir où chercher quelqu'un. Ce que le personnage ne voit pas, il ne le sait pas. */
+  observed: Record<string, Observation>;
 
   /** État interne du cerveau PNJ. */
   brain: {
@@ -186,7 +196,7 @@ export function makeCharacter(init: {
     opinions: {},
     opinionBase: {},
     received: {},
-    lastSeen: {},
+    observed: {},
     brain: {
       activityKey: '', activityLabel: '', path: [], routeIndex: 0, mode: 'routine', modeUntil: 0, repathIn: 0, cooldowns: {},
     },

@@ -112,7 +112,7 @@ describe('mentir', () => {
   it('on ne fait pas croire au meurtre de quelqu\'un qu\'il vient de voir vivant', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     const josse = world.byId('josse')!;
-    josse.lastSeen.gervais = world.clock.t - 10;
+    josse.observed.gervais = { t: world.clock.t - 10, pos: { x: 0, y: 0 } };
     expect(tellFact(world, josse, 'raoul', 'meurtre', 'gervais').ok).toBe(false);
   });
 

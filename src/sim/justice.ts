@@ -11,7 +11,7 @@
 
 import { distance, isKO, type Character } from './character';
 import type { WorldEvent } from './actions';
-import { corroborated, culprit, isGrave, knows, learn } from './memory';
+import { confidenceOf, corroborated, culprit, isGrave, knows, learn } from './memory';
 import { changeOpinion, opinion } from './social';
 import { canSee, isAsleep } from './perception';
 import { onLearn } from './bus';
@@ -265,7 +265,7 @@ export function weighTrial(world: World, accused: Character, crimes: number[], j
       const m = c.memory.find((x) => x.eventId === id);
       if (!m) continue;
       if (m.source === 'vu') { if (opinion(judgeC, c.id) > TUNING.trustThreshold) score += TUNING.temoinOculaire * (e.weight ?? 1); }
-      else heard++;
+      else heard += confidenceOf(c, id); // une rumeur lointaine pèse moins qu'un récit de première main
     }
     score += Math.min(TUNING.rumeurMax, heard * TUNING.rumeurParPersonne);
     accusation = Math.max(accusation, score);

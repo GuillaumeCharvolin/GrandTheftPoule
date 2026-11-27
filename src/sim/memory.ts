@@ -7,7 +7,7 @@
 //   Une attente non remplie crée un fait « X a disparu ».
 // - La DÉCOUVERTE : voir un corps dont on ignorait la mort crée un fait « on a retrouvé X mort ».
 
-import { distance, type Character, type MemoryEntry } from './character';
+import { distance, heldItemId, type Character, type MemoryEntry, type Observation } from './character';
 import type { WorldEvent } from './actions';
 import { culprit, deathOf, describe, interest, isGoodDeed, nameFor, opinionDelta, victimOf } from './facts';
 import { isAsleep, canSee, lineOfSight } from './perception';
@@ -62,7 +62,7 @@ export function describeFact(world: World, e: WorldEvent, speaker?: string, list
  */
 export function learn(world: World, c: Character, e: WorldEvent, source: MemoryEntry['source'], from?: string): boolean {
   if (c.isPlayer || knows(c, e.id)) return false;
-  c.memory.push({ eventId: e.id, source, from });
+  c.memory.push({ eventId: e.id, source, from, confidence: beliefStrength(world, c, e, source, from) });
   pruneMemory(world, c);
   const guilty = culprit(e);
   if (guilty && guilty !== c.id) {
@@ -158,7 +158,7 @@ export function factsToTell(world: World, a: Character, b: Character): WorldEven
   return a.memory
     .map((m) => world.eventById(m.eventId)!)
     .filter((e) => e && interest(e) > 0 && !knows(b, e.id) && culprit(e) !== b.id && e.actor !== b.id && !keepsQuiet(a, e) &&
-      !obsolete(world, e))
+      !obsolete(world, e) && confidenceOf(a, e.id) >= TUNING.croyanceMin)
     .sort((x, y) => interest(y) - interest(x) || y.t - x.t)
     .slice(0, TUNING.factsPerTalk);
 }
@@ -317,7 +317,8 @@ export function observeTick(world: World): void {
     for (const x of world.characters) {
       if (x === c || !x.alive || x.offmap || distance(x.pos, c.pos) > 8) continue;
       if (!canSee(world.map, c, x.pos, hour)) continue;
-      c.lastSeen[x.id] = world.clock.t;
+      const hid = heldItemId(x);
+      c.observed[x.id] = { t: world.clock.t, pos: { x: x.pos.x, y: x.pos.y }, held: hid ? world.items.get(hid)?.kind : undefined };
       refute(world, c, x);
     }
   }
@@ -335,4 +336,30 @@ function refute(world: World, c: Character, x: Character): void {
     if (e.lie && m.from) changeOpinion(c, m.from, TUNING.fausseNouvelle);
   }
   c.brain.say = { text: `${x.isPlayer ? 'L\'étranger' : x.name} ! ${x.isPlayer ? 'Tu es' : 'Il est'} bien là !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 3 };
+}
+
+// ─── La confiance dans ce qu'on croit ────────────────────────────────────────
+
+/**
+ * À quel point `c` croit ce fait : 1 s'il l'a vu. Entendu : la confiance de celui qui le raconte,
+ * multipliée par l'estime qu'on lui porte (de 0,5 pour un inconnu détesté à 1 pour un proche).
+ * Une rumeur s'affaiblit donc à chaque bouche ; trop faible, on ne la répète plus.
+ */
+export function beliefStrength(world: World, c: Character, e: WorldEvent, source: MemoryEntry['source'], from?: string): number {
+  if (source === 'vu') return 1;
+  const teller = from ? world.byId(from) : undefined;
+  const theirs = teller && !teller.isPlayer ? confidenceOf(teller, e.id) : 1;
+  const trust = from ? Math.max(-100, Math.min(100, opinion(c, from))) : 0;
+  return theirs * (0.75 + 0.25 * (trust / 100));
+}
+
+export function confidenceOf(c: Character, eventId: number): number {
+  const m = c.memory.find((x) => x.eventId === eventId);
+  if (!m) return 0;
+  return m.confidence ?? (m.source === 'vu' ? 1 : 0.75);
+}
+
+/** Le dernier état observé de `xId` par `c` (rien s'il ne l'a jamais vu). */
+export function lastKnown(c: Character, xId: string): Observation | undefined {
+  return c.observed[xId];
 }

@@ -27,9 +27,9 @@
 - **À observer** : un paysan peut se taire s'il t'apprécie (difficile pour l'instant : personne ne t'apprécie au départ), mais un garde raconte toujours.
 
 ### 5. Le corps retrouvé (ou pas)
-- **Adresse** : http://localhost:5173/?jour=2&heure=9&x=10&y=26
-- **À faire** : achète une dague (marché du jour 3, ou ?or=20 et Ysengrin… plus simple : tue un fermier à l'épée trouvée sur un garde mort) dans un coin isolé des champs, puis éloigne-toi. Compare avec un PNJ poussé dans la rivière.
-- **À observer** : le premier qui passe voit le corps : « Au secours ! … est mort ! », la nouvelle circule. Le noyé, lui, n'est jamais retrouvé.
+- **Adresse** : http://localhost:5173/?jour=3&heure=12&x=31&y=22&or=20 (jour de marché, avec 20 pièces)
+- **À faire** : face à Ysengrin (le marchand, sur la place), F → achète une dague. Va dans les champs, approche un fermier **par derrière** et frappe (Espace) : mort en un coup. Éloigne-toi sans être vu. Puis, pour comparer, pousse quelqu'un dans la rivière depuis le pont (à mains nues).
+- **À observer** : le premier qui passe près du corps crie « Au secours ! … est mort ! », et la nouvelle circule (Tab → « faits »). Le noyé, lui, n'est jamais retrouvé.
 
 ### 6. Le rapport au capitaine
 - **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=18

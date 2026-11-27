@@ -9,11 +9,11 @@ import { canSee } from './perception';
 import { onAttacked, reactToEvent, updateNpc } from './npc';
 import { decayOpinions, initOpinions } from './social';
 import { onHour } from './missions';
-import { CHARGE_LABEL, type ChargeId, type Charges } from './charges';
+import { CHARGE_LABEL, chargesOf, type ChargeId, type Charges } from './charges';
 import type { RequestKind } from './character';
 import { VILLAGE_MAP } from '../data/villageMap';
 import { PLACES } from '../data/places';
-import { START_CHARGES, VILLAGERS } from '../data/villagers';
+import { childrenOf, START_CHARGES, VILLAGERS } from '../data/villagers';
 import { START_ITEMS, TABLE_DU_ROI } from '../data/items';
 
 /** Pas de simulation fixe, en secondes. */
@@ -198,17 +198,17 @@ export class World {
   }
 
   /** Le roi est mort : son héritière lui succède. */
-  /** Le roi est mort : la charge de roi passe à l'héritier (s'il est en vie). */
+  /** Le roi est mort : la couronne passe à un de ses enfants encore en vie (lien de famille). */
   private succession(king: Character): void {
-    const heirId = this.charges.heritier;
-    const heir = heirId ? this.byId(heirId) : undefined;
     this.charges.roi = null;
-    if (!heir || !heir.alive) {
+    const heir = childrenOf(king.id).map((id) => this.byId(id)).find((c) => c && c.alive);
+    if (!heir) {
       this.say(`${king.name} est mort, sans héritier. Le trône est vide.`);
       return;
     }
+    // Une seule charge par personne : l'héritier abandonne la sienne pour la couronne.
+    for (const ch of chargesOf(this.charges, heir.id)) this.charges[ch] = null;
     this.charges.roi = heir.id;
-    this.charges.heritier = null;
     heir.young = false;
     heir.brain.activityKey = '';
     heir.brain.mission = undefined;
@@ -226,6 +226,8 @@ export class World {
 
   /** Confie une charge à quelqu'un. */
   appoint(charge: ChargeId, x: Character): void {
+    // Une seule charge par personne.
+    for (const ch of chargesOf(this.charges, x.id)) this.charges[ch] = null;
     this.charges[charge] = x.id;
     if (charge === 'capitaine' && x.cls !== 'garde') this.enlistAsGuard(x);
     if (charge === 'capitaine') x.attrs.poste = 'patrouille';

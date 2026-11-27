@@ -2,17 +2,19 @@
 
 > Proposition de Claude après la question 34, à valider. Remplace les routines « par personne » de l'incrément 1.
 
-## 0. Vocabulaire (Q40)
+## 0. Vocabulaire (Q40-Q41)
 
 | Terme | Définition | Exemples |
 |---|---|---|
-| **Classe** | Le **métier** et rien d'autre : schedule de base, savoir-faire, apparence (tenue, chapeau). | courtisan, garde, herboriste, aubergiste, fermier, bûcheron, saunier, marchand, sans métier |
-| **Charge** | Une **fonction donnée ou héritée**. Elle ajoute des missions, un **insigne visible**, et parfois un schedule qui remplace celui du métier. Elle peut être **vacante**. | roi 👑, héritier (diadème), capitaine (panache rouge), collecteur (sacoche), messager (besace) |
-| **Rang** | **Calculé**, jamais stocké : le plus haut entre celui du métier et celui des charges. Dans les demandes, on utilise le **rang perçu** (ce que l'autre croit de toi : ce qu'il sait + ce que tu portes). | hors-la-loi < étranger < paysan < artisan < garde < noble < roi |
+| **Rôle** | Le **métier**, le comportement de base (schedule, savoir-faire, apparence). Dans le code : `cls`. | courtisan, garde, herboriste, aubergiste, fermier, bûcheron, saunier, marchand, sans métier |
+| **Charge** | Un **changement de comportement** à l'intérieur du rôle : des **devoirs** (ce que la charge fait d'elle-même) et des **actions dédiées**, plus un **insigne visible**. **Une seule charge par personne.** Donnée par une autorité, ou héritée pour le roi. Peut être vacante. | roi 👑 (manteau rouge), capitaine (panache), collecteur (sacoche), messager (besace) |
+| **Mission** | Une tâche **temporaire**, généralement **confiée par quelqu'un qui a une charge**. | escorter le collecteur ; prendre un poste de garde |
+| **Rang** | **Calculé**, jamais stocké : le plus haut entre celui du rôle et celui de la charge. Dans les demandes compte le **rang perçu** (ce que l'autre sait de toi + ce que tu portes). | hors-la-loi < étranger < paysan < artisan < garde < noble < roi |
 | **Attributs** | Ce à quoi le schedule fait référence. | sa maison, son lieu de travail, son poste de garde, ses liens |
 
-- Le trône se transmet par **succession** (roi → héritier), les autres charges par **nomination**.
-- À la mort du roi, l'héritière garde son métier (courtisane) mais reçoit la charge de roi : couronne, schedule et missions du roi.
+- Il n'y a **pas de charge « héritier »** : à la mort du roi, la couronne passe à un de ses **enfants** encore en vie (lien de famille). Sans enfant, le trône est vide.
+- Devoirs actuels des charges : le roi nomme aux charges vacantes ; le capitaine pourvoit les postes ; le collecteur fait la collecte (et confie des missions d'escorte) ; le messager porte la lettre du roi.
+- Actions dédiées du joueur quand il a une charge : à faire avec le menu « Parler » (incrément 4).
 
 ## 1. Principes
 

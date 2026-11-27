@@ -596,3 +596,12 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 - L'utilisateur était confus sur les « rôles » (qui est le capitaine ? quels types de rôles ? à quoi servent les rangs ?).
 - Décisions : **classe = métier uniquement** ; roi, héritier, capitaine, collecteur, messager sont des **charges**, avec un **insigne visible** ; le **rang n'est plus stocké** mais calculé, et les demandes utilisent le **rang perçu** (prépare les déguisements et imposteurs).
 
+## Q41 — Rôle, charge, mission
+
+**Réponse :**
+- La charge « héritier » est superflue : on ne l'implémente pas.
+- **Une seule charge par personnage**, et des **actions dédiées** quand on a une charge.
+- Récapitulatif de l'utilisateur : **rôle** = métier / comportement de base ; **charge** = un changement de comportement à l'intérieur ; **mission** = un truc temporaire, généralement donné par quelqu'un qui a une charge.
+
+**Réalisé :** suppression de l'héritier (succession par lien de famille parent → enfant), une charge maximum par personne, vocabulaire mis à jour dans `docs/roles.md`.
+

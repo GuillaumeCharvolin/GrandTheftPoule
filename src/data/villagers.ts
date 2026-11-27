@@ -90,8 +90,19 @@ export const VILLAGERS: VillagerDef[] = [
 /** Les charges au début de la partie : qui tient quelle fonction. */
 export const START_CHARGES: Charges = {
   roi: 'aldric',
-  heritier: 'isaure',
   capitaine: 'hugo',
   collecteur: 'ermengarde',
   messager: 'colin',
 };
+
+/** Les enfants d'un personnage, d'après les liens écrits à la main. */
+export function childrenOf(id: string): string[] {
+  const out = new Set<string>();
+  for (const v of VILLAGERS) {
+    for (const l of v.links ?? []) {
+      if (v.id === id && l.kind === 'parent') out.add(l.with);
+      if (l.with === id && l.kind === 'enfant') out.add(v.id);
+    }
+  }
+  return [...out];
+}

@@ -90,7 +90,8 @@ describe('charges vacantes', () => {
     const world = new World({ startDay: 2, startHour: 9.9 });
     witnessDeath(world, world.byId('aldric')!, world.byId('ermengarde')!);
     runUntil(world, 2, 13);
-    expect(world.charges.collecteur).toBe('baudouin');
+    // Le roi choisit le courtisan qu'il estime le plus : sa propre fille.
+    expect(world.charges.collecteur).toBe('isaure');
   });
 
   it('tant que le roi ne sait rien, la charge reste vacante', () => {
@@ -166,26 +167,35 @@ describe('classes, charges et rangs', () => {
     const { realRank } = await import('../src/sim/charges');
     const world = new World();
     expect(realRank(world.byId('aldric')!, world.charges)).toBe('roi');
+    expect(realRank(world.byId('isaure')!, world.charges)).toBe('noble');
     expect(realRank(world.byId('baudouin')!, world.charges)).toBe('noble');
     expect(realRank(world.byId('colin')!, world.charges)).toBe('garde');
     expect(realRank(world.byId('josse')!, world.charges)).toBe('paysan');
     expect(realRank(world.player, world.charges)).toBe('etranger');
   });
 
-  it('à la mort du roi, la charge passe à l\'héritière, qui garde son métier', () => {
+  it('à la mort du roi, la couronne passe à sa fille, qui garde son métier', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     world.kill(world.byId('aldric')!, undefined, 'meurt');
     expect(world.charges.roi).toBe('isaure');
-    expect(world.charges.heritier).toBeNull();
     expect(world.byId('isaure')!.cls).toBe('courtisan');
     for (let i = 0; i < 20 * 20; i++) world.step(1 / 20);
     expect(world.byId('isaure')!.brain.activityLabel).toBe('règne');
   });
 
-  it('sans héritier, le trône reste vide', () => {
+  it('sans enfant en vie, le trône reste vide', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     world.kill(world.byId('isaure')!, undefined, 'meurt');
     world.kill(world.byId('aldric')!, undefined, 'meurt');
     expect(world.charges.roi).toBeNull();
+  });
+});
+
+describe('une seule charge par personne', () => {
+  it('nommer quelqu\'un à une charge lui retire celle qu\'il avait', () => {
+    const world = new World();
+    world.appoint('messager', world.byId('hugo')!);
+    expect(world.charges.messager).toBe('hugo');
+    expect(world.charges.capitaine).toBeNull();
   });
 });

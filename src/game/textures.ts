@@ -139,9 +139,8 @@ export function characterTexture(scene: Phaser.Scene, cls: ClassId, insignes: In
   // Tête
   g.fillStyle(0xf1c9a0);
   g.fillCircle(12, 8, 6);
-  // Couvre-chef : une couronne ou un diadème remplace le chapeau du métier.
+  // Couvre-chef : la couronne remplace le chapeau du métier.
   if (insignes.includes('couronne')) drawHat(g, { tunic: 0, hat: 'couronne', hatColor: 0xf2c230 });
-  else if (insignes.includes('diademe')) drawHat(g, { tunic: 0, hat: 'diademe', hatColor: 0xf2c230 });
   else drawHat(g, look);
   // Panache rouge du capitaine, sur le casque.
   if (insignes.includes('panache')) {

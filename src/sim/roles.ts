@@ -70,11 +70,6 @@ export function scheduleFor(c: Character, ctx: ScheduleCtx): Activity {
     if (work) return at('chateau_trone', 'règne');
     return at('chateau_salle', 'dîne');
   }
-  if (charges.includes('heritier')) {
-    if (night) return home;
-    if (work) return Math.floor(hour) % 3 === 0 ? at('chateau_salle', 'lit') : at('cour', 'se promène');
-    return at('chateau_salle', 'dîne');
-  }
   if (charges.includes('messager')) {
     if (night || dawn) return home;
     if (work) return at('cour', 'attend les ordres');
@@ -85,7 +80,7 @@ export function scheduleFor(c: Character, ctx: ScheduleCtx): Activity {
   switch (c.cls) {
     case 'courtisan':
       if (night) return home;
-      if (work) return at(travail, 'tient les comptes');
+      if (work) return at(travail, 'vaque à ses affaires');
       if (c.attrs.maison === 'maison_chateau') return at('chateau_salle', 'dîne');
       return dinner;
 

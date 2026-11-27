@@ -290,3 +290,22 @@ export function makeBubbleIcons(scene: Phaser.Scene): void {
   draw('rumeur', (g) => { g.fillStyle(0x6b5a3a); g.fillCircle(2, 6, 1.5); g.fillCircle(6, 6, 1.5); g.fillCircle(10, 6, 1.5); });
   draw('alerte', (g) => { g.fillStyle(0xd03030); g.fillRect(5, 0, 3, 8); g.fillRect(5, 9, 3, 3); });
 }
+
+/** Portes ouvertes / fermées (32 × 32), posées par-dessus la carte. */
+export function makeDoorTextures(scene: Phaser.Scene): void {
+  const closed = scene.add.graphics();
+  closed.fillStyle(0x4a2f18); closed.fillRect(0, 0, 32, 32);
+  closed.fillStyle(0x6b4424); closed.fillRect(4, 2, 24, 28);
+  closed.fillStyle(0x4a2f18); for (let i = 1; i < 4; i++) closed.fillRect(4 + i * 6, 2, 1, 28);
+  closed.fillStyle(0x2a2a2a); closed.fillRect(20, 14, 5, 5);
+  closed.fillStyle(0xd9b44a); closed.fillRect(21, 15, 3, 3);
+  closed.generateTexture('porte_fermee', 32, 32);
+  closed.destroy();
+  const open = scene.add.graphics();
+  open.fillStyle(0x4a2f18); open.fillRect(0, 0, 32, 32);
+  open.fillStyle(0x1e140c); open.fillRect(4, 2, 24, 28);
+  open.fillStyle(0xa07850); open.fillRect(6, 24, 20, 6);
+  open.fillStyle(0x6b4424); open.fillRect(4, 2, 5, 28);
+  open.generateTexture('porte_ouverte', 32, 32);
+  open.destroy();
+}

@@ -98,6 +98,8 @@ export function judge(world: World, judgeC: Character, petty: boolean): void {
     const s = sentenceFor(e);
     const who = culprit(e);
     if (!s || !who || who === judgeC.id) continue;
+    // Un indice sur un crime déjà jugé ne compte plus.
+    if (e.verb === 'preuve' && e.crimeId !== undefined && judged.has(e.crimeId)) continue;
     if (!petty && s === 'amende') continue;
     const cur = byCulprit.get(who);
     const hearsay = !flagrant(world, e, judgeC);
@@ -137,6 +139,15 @@ export function applySentence(world: World, x: Character, guard: Character): voi
   const w = world.wanted[x.id];
   if (!w) return;
   delete world.wanted[x.id];
+  // Une fois puni, on repart de zéro pour tout ce que la garde savait déjà de lui :
+  // pas de deuxième arrestation pour la même chose racontée autrement.
+  const authorities = world.npcs.filter((c) => c.cls === 'garde' || world.charges.roi === c.id);
+  for (const a of authorities) {
+    for (const m of a.memory) {
+      const e = world.eventById(m.eventId);
+      if (e && culprit(e) === x.id && !w.crimes.includes(e.id)) w.crimes.push(e.id);
+    }
+  }
   // Les autres gardes qui le poursuivaient retournent à leurs occupations.
   for (const g of world.npcs) {
     if (g !== guard && g.brain.targetId === x.id && (g.brain.mode === 'arrestation' || g.brain.mode === 'combat')) {

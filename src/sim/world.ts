@@ -240,9 +240,11 @@ export class World {
   // ─── Événements et témoins ─────────────────────────────────────────────────
 
   /** Enregistre une action : qui l'a vue, et comment chacun réagit. */
-  emit(e: Omit<WorldEvent, 'id' | 't' | 'witnesses'>): WorldEvent {
+  /** @param unnoticedBy quelqu'un qui ne s'aperçoit de rien (la cible d'un geste fait dans son dos). */
+  emit(e: Omit<WorldEvent, 'id' | 't' | 'witnesses'>, unnoticedBy?: string): WorldEvent {
     const actor = this.byId(e.actor);
-    const witnesses = this.npcs.filter((n) => n.id !== e.actor && canSee(this.map, n, actor?.pos ?? e.pos, this.clock.hour));
+    const witnesses = this.npcs.filter((n) => n.id !== e.actor && n.id !== unnoticedBy &&
+      canSee(this.map, n, actor?.pos ?? e.pos, this.clock.hour));
     const event: WorldEvent = { ...e, id: this.nextId++, t: this.clock.t, witnesses: witnesses.map((w) => w.id) };
     this.events.push(event);
     for (const w of witnesses) {

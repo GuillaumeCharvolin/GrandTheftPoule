@@ -213,3 +213,10 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### 40. Faire accuser quelqu'un d'un meurtre
 - **À faire** : tue quelqu'un à la dague sans témoin, laisse le corps être découvert (« poignardé »), puis glisse la dague dans la poche d'un rival, et fais en sorte qu'un garde le voie.
 - **À observer** : un indice contre lui → arrestation → procès le lendemain à 8 h (où ses proches peuvent encore le sauver). L'épée rend beaucoup moins suspect, et jamais un garde.
+
+### 41. Portes ouvertes et fermées (correctif)
+- **À observer** : une porte ouverte est une ouverture sombre ; une porte fermée est en bois avec une serrure. La taverne et la boutique sont ouvertes le jour, les maisons vides fermées, tout est fermé la nuit.
+
+### 42. Rejouer : glisser une poule sur Enguerrand et le dénoncer (correctif)
+- **À faire** : vole une poule sans témoin, glisse-la dans la poche d'Enguerrand par derrière, dénonce-le à un garde avant 22 h.
+- **À observer** : Enguerrand ne s'aperçoit de rien, personne n'en parle ; le garde le fouille et trouve la poule (« Enguerrand avait une poule sur lui ! »), il paie l'amende. Tu n'es pas arrêté plusieurs fois pour un même vol.

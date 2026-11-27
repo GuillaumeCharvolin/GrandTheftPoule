@@ -164,11 +164,23 @@ export function emptyPockets(world: World): void {
 
 /** Le garde fouille `x` : un objet qui correspond à un crime qu'il connaît devient un indice. */
 export function search(world: World, guard: Character, x: Character, denouncer?: Character): { found: boolean; text: string } {
-  const unsolved = unsolvedCrimes(world, guard);
+  // Le garde cherche un objet lié à un crime qu'il connaît… ou dont le dénonciateur lui parle :
+  // ce qu'il a entendu dire, et (s'il est lui-même le voleur) le vol qu'il a commis.
+  const unsolved = [...unsolvedCrimes(world, guard)];
+  if (denouncer) {
+    unsolved.push(...unsolvedCrimes(world, denouncer));
+    for (const e of world.events) {
+      if (e.actor === denouncer.id && e.crime === 'vol' && e.item && e.item !== 'or' && !e.lie) {
+        unsolved.push({ event: e, kind: e.item, crime: 'vol', victim: e.target ?? e.itemOwner ?? '' });
+      }
+    }
+  }
   for (const id of x.inventory) {
     const it = world.items.get(id)!;
-    const u = unsolved.find((v) => v.kind === it.kind);
+    const u = unsolved.find((v) => v.kind === it.kind && v.victim !== x.id);
     if (!u) continue;
+    // Le garde apprend de quel crime il s'agit (« on a volé une poule à Josse »).
+    if (!knows(guard, u.event.id) && u.event.actor !== denouncer?.id) learn(world, guard, u.event, 'entendu', denouncer?.id);
     const e = makeEvidence(world, guard, x, u);
     if (!e) continue;
     judge(world, guard, true);

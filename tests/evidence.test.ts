@@ -156,3 +156,61 @@ describe('dénoncer', () => {
     expect(opinion(gautier, 'joueur')).toBeLessThan(10);
   });
 });
+
+describe('retours de test : glisser et dénoncer', () => {
+  it('la cible d\'un objet glissé par derrière ne s\'aperçoit de rien : personne ne le sait', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    for (const c of world.npcs) c.pos = { x: 5.5, y: 38.5 };
+    const eng = world.byId('enguerrand')!;
+    eng.pos = { x: 10.5, y: 27.5 };
+    eng.facing = { x: 0, y: 1 };
+    const p = placePlayer(world, 10, 26, 0, 1);
+    world.giveItem(p, world.createItem('poule', 'josse'));
+    put(world, p);
+    const slip = world.events.find((e) => e.verb === 'glisse')!;
+    expect(slip.witnesses).toEqual([]);
+  });
+
+  it('voler une poule, la glisser sur Enguerrand, le dénoncer : le garde la trouve', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    for (const c of world.npcs) if (c.id !== 'gautier') c.pos = { x: 5.5, y: 38.5 };
+    const p = world.player;
+    // Le vol (sans témoin).
+    const poule = [...world.items.values()].find((i) => i.kind === 'poule')!;
+    p.pos = { x: poule.pos!.x - 0.5, y: poule.pos!.y };
+    p.facing = { x: 1, y: 0 };
+    world.byId('gautier')!.pos = { x: 50.5, y: 16.5 };
+    take(world, p);
+    expect(poule.carriedBy).toBe('joueur');
+    // Glissée dans la poche d'Enguerrand, par derrière.
+    const eng = world.byId('enguerrand')!;
+    eng.pos = { x: 48.5, y: 20.5 };
+    eng.facing = { x: 0, y: 1 };
+    eng.brain.heldUntil = world.clock.t + 30;
+    placePlayer(world, 48, 19, 0, 1);
+    world.byId('gautier')!.facing = { x: 0, y: -1 }; // il ne regarde pas
+    expect(put(world, p).ok).toBe(true);
+    // Dénoncé à Gautier.
+    const gautier = world.byId('gautier')!;
+    gautier.opinions.joueur = 20;
+    expect(denounce(world, gautier, eng, p).ok).toBe(true);
+    for (let i = 0; i < 20 * 60 && gautier.brain.mission; i++) world.step(1 / 20);
+    expect(world.events.some((e) => e.verb === 'preuve' && e.actor === 'enguerrand')).toBe(true);
+    expect(opinion(gautier, 'joueur')).toBeGreaterThanOrEqual(10);
+  });
+
+  it('après avoir payé une amende, on n\'est pas arrêté une deuxième fois pour le même vol', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const p = placePlayer(world, 50, 18, 0, 1);
+    p.gold = 30;
+    world.byId('gautier')!.facing = { x: 1, y: 0 };
+    world.emit({ actor: 'joueur', verb: 'prend', item: 'or', itemOwner: 'josse', crime: 'vol', pos: p.pos });
+    for (let i = 0; i < 20 * 30 && !world.playerPrompt; i++) world.step(1 / 20);
+    world.playerPrompt!.answer = true;
+    stepFor(world, 2);
+    expect(world.wanted.joueur).toBeUndefined();
+    // Le soir, la réunion des gardes : le même vol n'est pas rejugé.
+    runUntil(world, 4, 19.5);
+    expect(world.wanted.joueur).toBeUndefined();
+  });
+});

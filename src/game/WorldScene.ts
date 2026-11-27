@@ -12,7 +12,8 @@ import { askJustice, askRelations, explainRole, hoursLeft, askOpinion, askRumor,
 import { denounce, taxpayers } from '../sim/missions';
 import { askCoup, askTaxStrike } from '../sim/throne';
 import { SENTENCE_LABEL } from '../sim/justice';
-import { characterTexture, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeItemTextures, TILE } from './textures';
+import { characterTexture, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeDoorTextures, makeItemTextures, TILE } from './textures';
+import { doorOpen } from '../sim/buildings';
 import type { MenuOption, UIScene } from './UIScene';
 
 interface CharView {
@@ -52,6 +53,7 @@ export class WorldScene extends Phaser.Scene {
   /** Texte affiché au centre de l'écran pendant une transition. */
   cutsceneText = '';
   private jailShown = false;
+  private doors: { img: Phaser.GameObjects.Image; building: import('../sim/buildings').Building }[] = [];
   /** Surbrillance de ce avec quoi on peut interagir, et rappel des touches. */
   private highlight!: Phaser.GameObjects.Ellipse;
   private hint!: Phaser.GameObjects.Text;
@@ -92,6 +94,14 @@ export class WorldScene extends Phaser.Scene {
     makeCharacterTextures(this);
     makeItemTextures(this);
     makeBubbleIcons(this);
+    makeDoorTextures(this);
+    // Les portes des maisons : ouvertes si quelqu'un d'éveillé est à l'intérieur (de jour), fermées sinon.
+    for (const b of this.world.buildings.buildings) {
+      for (const d of b.doors) {
+        const img = this.add.image(d.x * TILE, d.y * TILE, 'porte_fermee').setOrigin(0, 0).setDepth(1);
+        this.doors.push({ img, building: b });
+      }
+    }
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, this.world.map.width * TILE, this.world.map.height * TILE);
@@ -157,6 +167,11 @@ export class WorldScene extends Phaser.Scene {
     }
     this.syncViews();
     this.updateHighlight(canAct);
+    for (const d of this.doors) {
+      const open = doorOpen(d.building, this.world.characters, this.world.clock.hour, this.world.clock.t);
+      const key = open ? 'porte_ouverte' : 'porte_fermee';
+      if (d.img.texture.key !== key) d.img.setTexture(key);
+    }
   }
 
   /** Surbrillance de la cible (objet ou personne) et rappel des touches possibles. */

@@ -123,7 +123,9 @@ export function take(world: World, actor: Character): ActionResult {
     const amount = victim.alive ? Math.ceil(victim.gold / 2) : victim.gold;
     victim.gold -= amount;
     actor.gold += amount;
-    world.emit({ actor: actor.id, verb: 'prend', target: victim.id, item: 'or', itemOwner: victim.id, crime: 'vol', pos: victim.pos, detail: `${amount} pièces dans la bourse de ${victim.name}` });
+    // Par derrière (et éveillé ou non), la victime ne sent rien.
+    const unnoticed = isBehind(victim, actor) ? victim.id : undefined;
+    world.emit({ actor: actor.id, verb: 'prend', target: victim.id, item: 'or', itemOwner: victim.id, crime: 'vol', pos: victim.pos, detail: `${amount} pièces dans la bourse de ${victim.name}` }, unnoticed);
     return { ok: true, message: `Tu prends ${amount} pièces dans la bourse de ${victim.name}.` };
   }
   return fail('Il n\'y a rien à prendre ici.');
@@ -152,7 +154,7 @@ export function put(world: World, actor: Character): ActionResult {
   if (someone && someone.alive && !someone.isPlayer && item.kind !== 'coffre') {
     if (!isBehind(someone, actor)) return fail(`${someone.name} te verrait faire. Passe derrière lui.`);
     world.giveItem(someone, item);
-    world.emit({ actor: actor.id, verb: 'glisse', target: someone.id, item: item.kind, crime: 'faux-temoignage', pos: someone.pos });
+    world.emit({ actor: actor.id, verb: 'glisse', target: someone.id, item: item.kind, crime: 'faux-temoignage', pos: someone.pos }, someone.id);
     return { ok: true, message: `Tu glisses : ${itemLabel(item)} dans la poche de ${someone.name}. Ce soir, il videra ses poches.` };
   }
 

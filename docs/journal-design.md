@@ -658,3 +658,14 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 2. **Les preuves déposées** : validé. Poser un objet sur quelqu'un **par derrière** le glisse dans sa poche (dans sa main). Ensuite on peut le **dénoncer**. Les PNJ ne connaissent pas le propriétaire des objets : c'est la **nature** de l'objet qui rend suspect (quelqu'un avec une dague a plus de chances d'être traité d'assassin). **Chaque jour, chacun vide ses poches dans son coffre** (l'objet disparaît) : il faut un bon timing. **À développer.**
 3. **Pas de secrets écrits à la main** : trop scripté, contraire au monde organique.
 
+## Q47 — Les preuves (design détaillé)
+
+**Réponse :** les signatures des crimes, oui. Une épée rend moins suspect (les gardes en portent tous), mais tuer à l'épée est plus dur (la victime fuit) : ça s'équilibre. Pour les vols : si quelqu'un dit qu'on lui a volé ses poules et que je glisse une poule dans la poche de ma cible, ça augmente les chances qu'elle soit accusée à tort.
+
+**Design retenu :**
+- **Signature** : chaque crime retient l'objet en cause (arme du meurtre, objet volé).
+- **Les vols se remarquent** : le propriétaire constate ce qui manque (coffre vidé, objet disparu) → fait « On m'a volé… », sans coupable.
+- **Glisser** : poser un objet sur quelqu'un par derrière le met dans sa poche (visible dans sa main). Chaque soir, chacun vide ses poches dans son coffre (l'objet disparaît).
+- **Indice** : voir quelqu'un avec un objet qui correspond à un crime non résolu crée un indice contre lui (poids d'un témoin oculaire × 0,7 ; épée × 0,3, et jamais pour un garde). Il mène à un procès, pas à une exécution sur-le-champ.
+- **Dénoncer** à un garde, au capitaine ou au roi : un garde va fouiller la personne. S'il trouve l'objet, c'est un indice qu'il a vu lui-même ; sinon, le dénonciateur perd sa confiance.
+

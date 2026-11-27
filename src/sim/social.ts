@@ -82,6 +82,7 @@ const REQUEST_COST: Record<RequestKind, number> = {
   ordres: -10,
   rapport: -10,
   signaler: -20,
+  rendre: 0,
 };
 
 export const REQUEST_TEXT: Record<RequestKind, { ask: string; icon: string }> = {
@@ -93,6 +94,7 @@ export const REQUEST_TEXT: Record<RequestKind, { ask: string; icon: string }> = 
   ordres: { ask: 'Avez-vous un message à porter, sire ?', icon: 'message' },
   rapport: { ask: 'Voici la réponse, sire.', icon: 'message' },
   signaler: { ask: 'J\'ai quelque chose de grave à signaler.', icon: 'alerte' },
+  rendre: { ask: 'Au nom du roi, rends-toi !', icon: 'alerte' },
 };
 
 export interface Answer {
@@ -116,6 +118,8 @@ export function answerRequest(
   ctx: { busy: boolean; charges: Charges; canPay?: boolean; official?: boolean },
 ): Answer {
   if (what === 'impot' && ctx.canPay === false) return { ok: false, text: 'Je n\'ai pas un sou.' };
+  // MVP : un PNJ sommé par la garde se rend toujours (le Joker, plus tard, pourra refuser).
+  if (what === 'rendre') return { ok: true, text: 'Je me rends…' };
   if (ctx.busy) return { ok: false, text: 'Pas maintenant, je suis occupé.' };
 
   const op = opinion(to, from.id);

@@ -32,7 +32,8 @@ export interface MemoryEntry {
   from?: string;
 }
 
-export type BrainMode = 'routine' | 'fuite' | 'combat';
+/** routine · fuite · combat · arrestation (un garde poursuit quelqu'un pour le sommer de se rendre). */
+export type BrainMode = 'routine' | 'fuite' | 'combat' | 'arrestation';
 
 /** Poste d'un garde, attribué par le capitaine. */
 export type Poste = 'porte-jour' | 'porte-nuit' | 'patrouille';
@@ -64,7 +65,7 @@ export interface PendingRequest {
 }
 
 export type RequestKind =
-  | 'escorte' | 'impot' | 'poste' | 'charge' | 'devenir-garde' | 'ordres' | 'rapport' | 'signaler';
+  | 'escorte' | 'impot' | 'poste' | 'charge' | 'devenir-garde' | 'ordres' | 'rapport' | 'signaler' | 'rendre';
 
 /** Une mission en cours, liée à une charge. */
 export interface Mission {
@@ -109,6 +110,10 @@ export interface Character {
 
   /** Hors de la carte (parti « ailleurs » : messager en voyage, marchand). */
   offmap: boolean;
+  /** Assommé jusqu'à ce moment (horloge) : à terre, ne voit rien, ne fait rien. */
+  koUntil?: number;
+  /** Enfermé au cachot jusqu'à ce moment (horloge). */
+  jailedUntil?: number;
 
   memory: MemoryEntry[];
   /** Ce qu'il pense de chaque personne, de −100 (haine) à +100 (dévotion). */
@@ -184,4 +189,9 @@ export function heldItemId(c: Character): string | undefined {
 
 export function distance(a: Vec, b: Vec): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+/** À terre, assommé ? */
+export function isKO(c: Character, t: number): boolean {
+  return c.alive && c.koUntil !== undefined && t < c.koUntil;
 }

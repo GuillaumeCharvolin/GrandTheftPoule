@@ -55,8 +55,11 @@ export const PLACES: Record<string, Place> = {
   tresor: { name: 'le trésor', spots: [{ x: 55, y: 7 }] },
   cour: {
     name: 'la cour du château',
-    spots: [{ x: 43, y: 11 }, { x: 46, y: 12 }, { x: 49, y: 12 }, { x: 42, y: 13 }, { x: 47, y: 13 }],
+    spots: [{ x: 43, y: 11 }, { x: 50, y: 12 }, { x: 49, y: 13 }, { x: 42, y: 13 }, { x: 51, y: 11 }],
   },
+  /** Le cachot : une cellule fermée dans la cour (on y est conduit, on en sort libéré). */
+  cachot: { name: 'le cachot', spots: [{ x: 46, y: 12 }, { x: 47, y: 13 }, { x: 47, y: 12 }, { x: 46, y: 13 }] },
+  sortie_cachot: { name: 'devant le cachot', spots: [{ x: 46, y: 10 }] },
   poste_porte: { name: 'la porte du château', spots: [{ x: 49, y: 16 }, { x: 52, y: 16 }], facing: S },
   maison_caserne: {
     name: 'la caserne',

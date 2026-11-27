@@ -10,6 +10,8 @@ import { onAttacked, reactToEvent, updateNpc } from './npc';
 import { decayOpinions, initOpinions } from './social';
 import { onHour } from './missions';
 import { checkExpectations, discoveryTick, learn, rumorTick } from './memory';
+import { judge, releasePrisoners, type Wanted } from './justice';
+import { TUNING } from '../data/tuning';
 import { CHARGE_LABEL, chargesOf, type ChargeId, type Charges } from './charges';
 import type { RequestKind } from './character';
 import { VILLAGE_MAP } from '../data/villageMap';
@@ -35,6 +37,8 @@ interface WorldState {
   playerCount: number;
   charges: Charges;
   due: string[];
+  wanted: Record<string, Wanted>;
+  judged: number[];
 }
 
 /** Une demande faite au joueur par un PNJ : le jeu attend sa réponse (oui / non). */
@@ -68,6 +72,14 @@ export class World {
   talkCooldowns = new Map<string, number>();
   /** Devoirs de charge réellement déclenchés (« collecte:1 », « message:2 ») : ce que le roi peut attendre. */
   due = new Set<string>();
+  /** Personnes recherchées par la garde, et la sanction qui les attend. */
+  wanted: Record<string, Wanted> = {};
+  /** Ceux qui viennent de refuser de se rendre : les gardes ne les somment plus, ils frappent. */
+  resisting: Record<string, number> = {};
+  /** Faits déjà jugés (on ne punit pas deux fois pour la même chose). */
+  judged: number[] = [];
+  /** Avance rapide demandée (le joueur au cachot) : jusqu'à ce moment de l'horloge. */
+  private fastForwardTo?: number;
   private secondTimer = 0;
   /** Demande d'un PNJ au joueur, en attente de réponse. */
   playerPrompt?: PlayerPrompt;
@@ -118,6 +130,12 @@ export class World {
 
   /** Avance la simulation de `dt` secondes réelles, par pas fixes. */
   update(dt: number): void {
+    if (this.fastForwardTo !== undefined) {
+      while (this.clock.t < this.fastForwardTo) this.step(SIM_STEP);
+      this.fastForwardTo = undefined;
+      releasePrisoners(this);
+      return;
+    }
     this.accumulator += dt;
     while (this.accumulator >= SIM_STEP) {
       this.step(SIM_STEP);
@@ -136,6 +154,7 @@ export class World {
     if (crossed(6) && this.player.alive) this.dawnSave = this.snapshot();
     if (Math.floor(hour) !== Math.floor(hourBefore)) {
       checkExpectations(this, Math.floor(hour), this.clock.weekday);
+      if (this.clock.weekday === 4 && Math.floor(hour) === 19) this.guardsMeeting();
       onHour(this, Math.floor(hour), this.clock.weekday);
     }
 
@@ -145,6 +164,7 @@ export class World {
       this.secondTimer = 0;
       rumorTick(this);
       discoveryTick(this);
+      releasePrisoners(this);
     }
 
     // L'oubli : les opinions reviennent lentement vers leur point de départ (calculé une fois par seconde).
@@ -160,6 +180,14 @@ export class World {
     for (const c of this.characters) {
       if (c.attackCooldown > 0) c.attackCooldown = Math.max(0, c.attackCooldown - dt);
       if (!c.alive) continue;
+      // Réveil après un assommement : 1 PV.
+      if (c.koUntil !== undefined && this.clock.t >= c.koUntil) {
+        c.koUntil = undefined;
+        c.hp = Math.max(1, c.hp);
+        c.brain.activityKey = '';
+        if (c.isPlayer) this.say('Tu reprends tes esprits.');
+      }
+      if (c.koUntil !== undefined || c.jailedUntil !== undefined) continue;
       if (c.isPlayer) this.movePlayer(c, dt);
       else updateNpc(this, c, dt);
     }
@@ -197,6 +225,43 @@ export class World {
       if (e.id < id) lo = mid + 1; else hi = mid - 1;
     }
     return undefined;
+  }
+
+  /** 0 PV : le personnage tombe assommé (pas mort). */
+  knockOut(c: Character): void {
+    c.hp = 0;
+    c.koUntil = this.clock.t + TUNING.koSeconds;
+    c.brain.path = [];
+    c.brain.say = undefined;
+    c.brain.mode = 'routine';
+    c.brain.request = undefined;
+    this.releaseSpots(c.id);
+    if (c.isPlayer) this.say('Tu t\'effondres, assommé…');
+  }
+
+  /** Le joueur est au cachot : le temps file jusqu'à sa libération. */
+  jailPlayerUntil(t: number): void {
+    this.fastForwardTo = t;
+  }
+
+  /** Jour 4, 19 h : les gardes réunis mettent en commun ce qu'ils savent, le capitaine juge. */
+  private guardsMeeting(): void {
+    const capId = this.charges.capitaine;
+    const cap = capId ? this.byId(capId) : undefined;
+    if (!cap || !cap.alive) return;
+    const present = this.characters.filter((g) => g.alive && g.cls === 'garde' && distance(g.pos, cap.pos) < 6);
+    for (const g of present) {
+      for (const m of g.memory) {
+        const e = this.eventById(m.eventId);
+        if (e && (e.crime || e.verb === 'meurt')) learn(this, cap, e, 'entendu', g.id);
+      }
+    }
+    judge(this, cap, true);
+    // Tous les gardes présents apprennent qui est recherché.
+    for (const w of Object.values(this.wanted)) {
+      const e = this.eventById(w.eventId);
+      if (e) for (const g of present) learn(this, g, e, 'entendu', cap.id);
+    }
   }
 
   onAttacked(victim: Character, attacker: Character): void {
@@ -383,6 +448,8 @@ export class World {
       playerCount: this.playerCount,
       charges: this.charges,
       due: [...this.due],
+      wanted: this.wanted,
+      judged: this.judged,
     };
     return JSON.stringify(state);
   }
@@ -398,6 +465,9 @@ export class World {
     this.playerCount = s.playerCount;
     this.charges = s.charges;
     this.due = new Set(s.due ?? []);
+    this.wanted = s.wanted ?? {};
+    this.judged = s.judged ?? [];
+    this.fastForwardTo = undefined;
     this.playerPrompt = undefined;
     this.spotOwners.clear();
     for (const c of this.npcs) c.brain.activityKey = '';

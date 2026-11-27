@@ -46,6 +46,7 @@ export class UIScene extends Phaser.Scene {
     this.debugText = this.add.text(12, 58, '', { ...textStyle(12), backgroundColor: '#000000aa', padding: { x: 6, y: 4 } });
     this.menuText = this.add.text(0, 0, '', {
       ...textStyle(16), backgroundColor: '#1d1a16ee', padding: { x: 16, y: 12 }, lineSpacing: 4,
+      wordWrap: { width: 640, useAdvancedWrap: true },
     }).setOrigin(0.5, 0.5).setVisible(false);
     this.layout();
     this.scale.on('resize', () => this.layout());
@@ -96,7 +97,9 @@ export class UIScene extends Phaser.Scene {
     const held = heldId ? itemLabel(world.items.get(heldId)!) : 'mains nues';
     const others = p.inventory.filter((id) => id !== heldId).map((id) => ITEM_INFO[world.items.get(id)!.kind].label);
     const hp = p.hp < p.maxHp ? `   PV ${Math.max(0, p.hp)}/${p.maxHp}` : '';
-    this.status.setText(`Or : ${p.gold}   En main : ${held}${others.length ? `   Sac : ${others.join(', ')}` : ''}${hp}`);
+    const wanted = world.wanted[p.id];
+    const legal = wanted ? `   ⚠ RECHERCHÉ (${wanted.sentence === 'execution' ? 'peine de mort' : wanted.sentence})` : '';
+    this.status.setText(`Or : ${p.gold}   En main : ${held}${others.length ? `   Sac : ${others.join(', ')}` : ''}${hp}${legal}`);
 
     const last = world.messages.at(-1);
     this.message.setText(last && clock.t - last.t < 5 ? last.text : '');

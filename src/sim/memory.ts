@@ -12,6 +12,7 @@ import type { WorldEvent } from './actions';
 import { isAsleep, canSee, lineOfSight } from './perception';
 import { changeOpinion, opinion } from './social';
 import { chargesOf } from './charges';
+import { judge } from './justice';
 import { ITEM_INFO } from './items';
 import { TUNING } from '../data/tuning';
 import { VILLAGERS } from '../data/villagers';
@@ -137,6 +138,8 @@ export function learn(world: World, c: Character, e: WorldEvent, source: MemoryE
   }
   // Un garde qui apprend un fait grave (ou une disparition) va le rapporter à son supérieur.
   if (isGrave(e) || e.verb === 'disparait') planReport(world, c);
+  // Le capitaine juge les crimes graves dès qu'il les apprend (les petits délits attendent la réunion du jour 4).
+  if (isGrave(e) && world.charges.capitaine === c.id) judge(world, c, false);
   return true;
 }
 

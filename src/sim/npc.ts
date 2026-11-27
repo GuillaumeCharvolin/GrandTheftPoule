@@ -1,14 +1,15 @@
 // Le « cerveau » d'un PNJ : suivre sa mission ou le schedule de son rôle, faire ses demandes,
 // réagir à ce qu'il voit (opinions, fuite, combat).
 
-import { distance, heldItemId, tileOf, type Character } from './character';
+import { distance, heldItemId, isKO, tileOf, type Character } from './character';
 import type { Vec } from './map';
 import { activityKey, scheduleFor, type Activity } from './roles';
 import { missionActivity } from './missions';
 import { chargesOf } from './charges';
 import { attack, type WorldEvent } from './actions';
 import { ITEM_INFO } from './items';
-import { isAsleep, lineOfSight } from './perception';
+import { canSee, isAsleep, lineOfSight } from './perception';
+import { applySentence, canArrest, declareWanted, judge, knowsWanted, looksAway, ARREST_DISTANCE } from './justice';
 import { answerRequest, changeOpinion, REQUEST_TEXT } from './social';
 import { PLACES } from '../data/places';
 import { TUNING } from '../data/tuning';
@@ -32,8 +33,13 @@ export function updateNpc(world: World, c: Character, dt: number, teleport = fal
   if (b.mode !== 'routine') {
     if (world.clock.t > b.modeUntil) endMode(c);
     else if (b.mode === 'combat') return updateCombat(world, c, dt);
+    else if (b.mode === 'arrestation') return updateArrest(world, c, dt);
     else return updateFlee(world, c, dt);
   }
+
+  // Un garde qui reconnaît une personne recherchée part l'arrêter.
+  if (canArrest(c, world.clock.t)) lookForWanted(world, c);
+  if (b.mode === 'arrestation') return;
 
   // Une demande qui traîne trop est abandonnée.
   if (b.request && b.request.answer === undefined && world.clock.t > b.request.until) b.request.answer = false;
@@ -178,11 +184,15 @@ export function reactToEvent(world: World, w: Character, e: WorldEvent): void {
   if (!actor) return;
   const guard = w.cls === 'garde';
 
+  // Un garde témoin d'un crime le juge sur-le-champ (la personne devient recherchée).
+  if (guard && e.crime && e.crime !== 'bousculade') judge(world, w, true);
+
   switch (e.crime) {
     case 'vol': {
       const victim = e.target ?? e.itemOwner;
       if (victim === w.id) speak(world, w, 'Rends-moi ça !');
       else speak(world, w, guard ? 'Halte, voleur !' : 'Au voleur !');
+      if (guard && actor.alive && canArrest(w, world.clock.t)) startArrest(world, w, actor);
       break;
     }
     case 'empoisonnement':
@@ -258,6 +268,12 @@ function updateCombat(world: World, c: Character, dt: number): void {
   const target = c.brain.targetId ? world.byId(c.brain.targetId) : undefined;
   if (!target || !target.alive || target.offmap || distance(c.pos, target.pos) > COMBAT_GIVE_UP_DISTANCE) {
     endMode(c);
+    return;
+  }
+  // L'adversaire est à terre : un garde l'arrête (s'il est recherché) ; les autres en restent là.
+  if (isKO(target, world.clock.t)) {
+    if (c.cls === 'garde' && world.wanted[target.id]) startArrest(world, c, target);
+    else endMode(c);
     return;
   }
   const d = distance(c.pos, target.pos);
@@ -387,4 +403,89 @@ function walk(c: Character, dt: number, speed: number): void {
       budget = 0;
     }
   }
+}
+
+// ─── Arrestations ───────────────────────────────────────────────────────────
+
+/** Le garde cherche du regard une personne recherchée qu'il sait devoir arrêter. */
+function lookForWanted(world: World, g: Character): void {
+  for (const id of Object.keys(world.wanted)) {
+    const x = world.byId(id);
+    if (!x || !x.alive || x.offmap || x.jailedUntil !== undefined || x.id === g.id) continue;
+    const w = knowsWanted(world, g, id);
+    if (!w) continue;
+    if (!canSee(world.map, g, x.pos, world.clock.hour)) continue;
+    if ((g.brain.cooldowns[`ferme:${id}`] ?? -Infinity) > world.clock.t) continue;
+    if (looksAway(g, x, w)) {
+      g.brain.cooldowns[`ferme:${id}`] = world.clock.t + 300;
+      speak(world, g, 'Je n\'ai rien vu… pour cette fois.', 'oui');
+      continue;
+    }
+    startArrest(world, g, x);
+    return;
+  }
+}
+
+export function startArrest(world: World, g: Character, x: Character): void {
+  const b = g.brain;
+  if (b.mode === 'arrestation' && b.targetId === x.id) return;
+  b.mode = 'arrestation';
+  b.targetId = x.id;
+  b.modeUntil = world.clock.t + 60;
+  b.path = [];
+  b.repathIn = 0;
+  b.request = undefined;
+  world.releaseSpots(g.id);
+  speak(world, g, `Halte, ${x.isPlayer ? 'l\'étranger' : x.name} !`, 'alerte', 0, 2);
+}
+
+function updateArrest(world: World, g: Character, dt: number): void {
+  const x = g.brain.targetId ? world.byId(g.brain.targetId) : undefined;
+  if (!x || !x.alive || x.offmap || x.jailedUntil !== undefined || !world.wanted[x.id] ||
+      distance(g.pos, x.pos) > TUNING.poursuiteMax) {
+    endMode(g);
+    return;
+  }
+  const d = distance(g.pos, x.pos);
+  if (d <= ARREST_DISTANCE && lineOfSight(world.map, g.pos, x.pos)) {
+    g.brain.path = [];
+    faceTowards(g, x.pos);
+    // À terre : on l'embarque (ou on l'exécute), sans lui demander son avis.
+    if (isKO(x, world.clock.t)) {
+      applySentence(world, x, g);
+      endMode(g);
+      return;
+    }
+    // Il vient de refuser de se rendre à un autre garde : pas de nouvelle sommation.
+    if ((world.resisting[x.id] ?? -Infinity) > world.clock.t) {
+      startCombat(world, g, x, 'Rends-toi !');
+      return;
+    }
+    // Sinon : la sommation (le verbe Demander).
+    if (!g.brain.request) g.brain.request = { to: x.id, what: 'rendre', until: world.clock.t + 30 };
+    if (g.brain.request.answer === undefined) {
+      resolveRequest(world, g, x);
+      return;
+    }
+    const ok = g.brain.request.answer;
+    g.brain.request = undefined;
+    if (ok) {
+      applySentence(world, x, g);
+      endMode(g);
+    } else {
+      // Refus d'obtempérer : la sanction s'aggrave, et c'est le combat.
+      const w = world.wanted[x.id];
+      if (w && w.sentence === 'amende') declareWanted(world, x.id, 'cachot', [], g);
+      world.resisting[x.id] = world.clock.t + 60;
+      startCombat(world, g, x, 'Tu l\'auras voulu !');
+    }
+    return;
+  }
+  g.brain.repathIn -= dt;
+  if (g.brain.repathIn <= 0 || g.brain.path.length === 0) {
+    g.brain.path = pathTo(world, g, tileOf(x));
+    if (g.brain.path.length > 0) g.brain.path.pop();
+    g.brain.repathIn = 0.4;
+  }
+  walk(g, dt, g.speed * 1.3);
 }

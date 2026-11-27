@@ -28,7 +28,7 @@ describe('prendre', () => {
     const res = take(world, p);
     expect(res.ok).toBe(true);
     expect(p.gold).toBe(120);
-    const e = world.events.at(-1)!;
+    const e = world.events.find((ev) => ev.crime === 'vol')!;
     expect(e.crime).toBe('vol');
     expect(e.witnesses).toContain('hugo');
     expect(hugo.memory.some((m) => m.eventId === e.id)).toBe(true);
@@ -97,7 +97,7 @@ describe('attaquer', () => {
     expect(colin.alive).toBe(false);
   });
 
-  it('un garde qui voit une agression attaque le coupable', () => {
+  it('un garde qui voit une agression attaque le coupable, l\'assomme et le met au cachot', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     const gautier = world.byId('gautier')!; // en poste à la porte du château
     const victim = world.byId('isaure')!;
@@ -107,9 +107,12 @@ describe('attaquer', () => {
     attack(world, p);
     expect(gautier.brain.mode).toBe('combat');
     expect(gautier.brain.targetId).toBe('joueur');
-    // Le joueur ne bouge plus : le garde finit par le tuer.
-    for (let i = 0; i < 20 * 40 && p.alive; i++) world.step(1 / 20);
-    expect(p.alive).toBe(false);
+    expect(world.wanted.joueur?.sentence).toBe('cachot');
+    // Le joueur ne bouge plus : le garde l'assomme, puis l'embarque.
+    for (let i = 0; i < 20 * 40 && p.jailedUntil === undefined; i++) world.step(1 / 20);
+    expect(p.alive).toBe(true);
+    expect(p.jailedUntil).toBeDefined();
+    expect(world.wanted.joueur).toBeUndefined();
   });
 });
 

@@ -2,11 +2,12 @@
 
 import Phaser from 'phaser';
 import { World } from '../sim/world';
-import type { Character } from '../sim/character';
+import { isKO, type Character } from '../sim/character';
 import { attack, buy, BUYERS, characterInFront, isWorking, put, sell, SHOPS, take, TALK_REACH, type ActionResult } from '../sim/actions';
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
+import { SENTENCE_LABEL } from '../sim/justice';
 import { characterTexture, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeItemTextures, TILE } from './textures';
 import type { MenuOption, UIScene } from './UIScene';
 
@@ -99,7 +100,7 @@ export class WorldScene extends Phaser.Scene {
     if (!p.alive && !ui.menu) this.openDeathMenu();
     else if (this.world.playerPrompt && this.world.playerPrompt.answer === undefined && !ui.menu) this.openPromptMenu();
     const paused = !!ui.menu;
-    const canAct = !paused && p.alive && this.time.now - ui.closedAt > 150;
+    const canAct = !paused && p.alive && !isKO(p, this.world.clock.t) && p.jailedUntil === undefined && this.time.now - ui.closedAt > 150;
 
     if (canAct) {
       const just = Phaser.Input.Keyboard.JustDown;
@@ -165,11 +166,15 @@ export class WorldScene extends Phaser.Scene {
   private openPromptMenu(): void {
     const prompt = this.world.playerPrompt!;
     const from = this.world.byId(prompt.fromId);
+    const wanted = this.world.wanted[this.world.player.id];
     const text = prompt.what === 'charge' && prompt.detail
       ? `Le roi te propose la charge de ${CHARGE_LABEL[prompt.detail as ChargeId]}.`
       : REQUEST_TEXT[prompt.what].ask;
+    const extra = prompt.what === 'rendre' && wanted
+      ? `\n\nTu risques ${SENTENCE_LABEL[wanted.sentence]}.\nRefuser, c'est le combat.`
+      : '';
     this.ui.openMenu({
-      title: `${from?.name ?? '?'} : « ${text} »`,
+      title: `${from?.name ?? '?'} : « ${text} »${extra}`,
       closable: false,
       options: [
         { label: 'Oui', action: () => { prompt.answer = true; } },
@@ -240,7 +245,11 @@ export class WorldScene extends Phaser.Scene {
       const x = c.pos.x * TILE, y = c.pos.y * TILE;
       const depth = 10 + y;
       v.sprite.setPosition(Math.round(x), Math.round(y + 12)).setDepth(depth);
-      if (c.alive) {
+      const ko = isKO(c, w.clock.t);
+      if (ko) {
+        v.sprite.setAngle(90).clearTint().setDepth(6 + y / 1000);
+        v.facing.setVisible(false);
+      } else if (c.alive) {
         v.sprite.setAngle(0).clearTint();
         v.facing.setPosition(x + c.facing.x * 13, y + 12 + c.facing.y * 7).setRotation(Math.atan2(c.facing.y, c.facing.x)).setDepth(depth - 0.5);
       } else {
@@ -252,7 +261,7 @@ export class WorldScene extends Phaser.Scene {
       const showLabel = c.isPlayer || near || this.debug;
       v.label.setVisible(showLabel);
       if (showLabel) {
-        const text = !c.alive ? `${c.name} (mort)` : this.debug && !c.isPlayer ? `${c.name} · ${c.brain.activityLabel}` : c.name;
+        const text = !c.alive ? `${c.name} (mort)` : ko ? `${c.name} (assommé)` : this.debug && !c.isPlayer ? `${c.name} · ${c.brain.activityLabel}` : c.name;
         if (v.label.text !== text) v.label.setText(text);
         v.label.setPosition(x, y - 22).setDepth(9000 + y);
       }

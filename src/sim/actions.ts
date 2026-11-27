@@ -2,7 +2,7 @@
 // Ils sont identiques pour le joueur, les PNJ et (plus tard) les Jokers.
 // Le sens de l'action (vol, meurtre…) vient de l'objet et du contexte, pas du verbe.
 
-import { distance, heldItemId, type Character } from './character';
+import { distance, heldItemId, isKO, type Character } from './character';
 import { COURONNE, ITEM_INFO, itemLabel, type Item, type ItemKind } from './items';
 import type { Vec } from './map';
 import { isBehind } from './perception';
@@ -15,7 +15,8 @@ export interface WorldEvent {
   /** Instant (horloge du monde, en secondes). */
   t: number;
   actor: string;
-  verb: 'prend' | 'pose' | 'attaque' | 'achete' | 'vend' | 'meurt' | 'disparait' | 'decouvre';
+  verb: 'prend' | 'pose' | 'attaque' | 'achete' | 'vend' | 'meurt' | 'disparait' | 'decouvre'
+    | 'recherche' | 'sanction';
   target?: string;
   item?: ItemKind;
   /** À qui appartenait l'objet. */
@@ -157,7 +158,15 @@ export function attack(world: World, actor: Character, aimed?: Character): Actio
   const weapon = weaponItem ? ITEM_INFO[weaponItem.kind].weapon : undefined;
   actor.attackCooldown = weapon ? (weapon.backstab ? 1.2 : 2) : 1;
   if (!target || !target.alive) return fail('');
-  const legit = actor.brain.mode === 'combat' && actor.brain.targetId === target.id;
+  // Riposter, ou un garde qui arrête quelqu'un : ce n'est pas un crime.
+  const legit = (actor.brain.mode === 'combat' || actor.brain.mode === 'arrestation') && actor.brain.targetId === target.id;
+
+  // Frapper quelqu'un d'assommé : le coup de grâce.
+  if (isKO(target, world.clock.t)) {
+    world.emit({ actor: actor.id, verb: 'attaque', target: target.id, item: weaponItem?.kind, crime: legit ? null : 'meurtre', pos: target.pos, detail: 'achevé à terre' });
+    world.kill(target, actor, 'est achevé à terre', legit);
+    return { ok: true, message: `Tu achèves ${target.name}.` };
+  }
 
   // Mains nues : on bouscule. Si la cible tombe à l'eau, elle se noie.
   if (!weapon) {
@@ -183,13 +192,14 @@ export function attack(world: World, actor: Character, aimed?: Character): Actio
   }
 
   const damage = Math.max(1, weapon.damage - target.armor);
-  target.hp -= damage;
-  world.emit({ actor: actor.id, verb: 'attaque', target: target.id, item: weaponItem!.kind, crime: legit ? null : target.hp <= 0 ? 'meurtre' : 'agression', pos: target.pos });
-  world.onAttacked(target, actor);
+  target.hp = Math.max(0, target.hp - damage);
+  world.emit({ actor: actor.id, verb: 'attaque', target: target.id, item: weaponItem!.kind, crime: legit ? null : 'agression', pos: target.pos });
+  // 0 PV : assommé, pas mort (il faut l'achever pour le tuer).
   if (target.hp <= 0) {
-    world.kill(target, actor, 'meurt de ses blessures', legit);
-    return { ok: true, message: `${target.name} s'effondre.` };
+    world.knockOut(target);
+    return { ok: true, message: `${target.name} s'effondre, assommé.` };
   }
+  world.onAttacked(target, actor);
   return { ok: true, message: `Tu frappes ${target.name} (−${damage}).` };
 }
 

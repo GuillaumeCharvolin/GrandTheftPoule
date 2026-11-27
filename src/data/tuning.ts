@@ -49,6 +49,15 @@ export const TUNING = {
   /** On ne croit pas quelqu'un dont on pense moins que ça. */
   trustThreshold: -30,
 
+  // ── Combat et justice ──
+  /** Durée d'un assommement (secondes réelles ; 25 s ≈ 1 h de jeu). */
+  koSeconds: 25,
+  amende: 10,
+  /** Un garde ferme les yeux sur un petit délit s'il apprécie la personne au-delà de ce seuil. */
+  fermerLesYeux: 50,
+  /** Un garde abandonne une poursuite au-delà de cette distance (cases). */
+  poursuiteMax: 14,
+
   // ── Charges ──
   impot: 3,
   /** Heure limite pour trouver une escorte, puis pour finir la tournée. */

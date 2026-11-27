@@ -20,7 +20,8 @@ describe('carte et lieux', () => {
 
   it('tous les lieux sont accessibles depuis la plage', () => {
     const plage = PLACES.plage.spots[0];
-    const targets = [...Object.values(PLACES).flatMap((p) => p.spots), ...RONDE, ...TOURNEE_IMPOT];
+    // (le cachot est une cellule fermée : on y est conduit, on n'y va pas à pied)
+    const targets = [...Object.entries(PLACES).filter(([id]) => id !== 'cachot').flatMap(([, p]) => p.spots), ...RONDE, ...TOURNEE_IMPOT];
     for (const s of targets) {
       expect(world.map.findPath(plage, s).length, `(${s.x},${s.y})`).toBeGreaterThan(0);
     }

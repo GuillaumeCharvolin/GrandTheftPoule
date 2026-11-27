@@ -26,6 +26,7 @@
 | `roles.ts` | Le schedule de chaque rôle, avec ses bifurcations (au hasard ou conditionnelles). Il ne cite que des attributs (« sa » maison, « son » travail). |
 | `missions.ts` | Les charges actives (collecteur, capitaine, messager, roi) : déclencheurs horaires, missions par étapes, demandes. |
 | `memory.ts` | Faits (vus / entendus), rumeurs entre PNJ, silence par affection, rapports aux supérieurs, découverte des corps, attentes (disparitions). |
+| `justice.ts` | Statut légal (recherché, sanction), jugement (garde témoin, capitaine, réunion du jour 4), sommation, amende, cachot, exécution. |
 | `charges.ts` | Les charges (roi, capitaine, collecteur, messager), leurs insignes, et le calcul du rang (réel et perçu). |
 | `social.ts` | Opinions (point de départ, saturation, oubli) et réponse aux demandes. |
 | `npc.ts` | Le « cerveau » des PNJ : priorités (fuite/combat > demande > mission > schedule), aller voir et interpeller quelqu'un, réactions à ce qu'ils voient. |
@@ -35,7 +36,7 @@
 | `actions.ts` | Les verbes (prendre, poser, attaquer, acheter/vendre) et les événements qu'ils produisent. Le crime (vol, meurtre…) est déduit de l'objet et du contexte. |
 | `perception.ts` | Qui voit quoi : champ de vision, nuit, murs, sommeil ; coup dans le dos. |
 
-À venir (incréments suivants) : `justice.ts` (statut légal), `joker.ts` (IA par objectif).
+À venir (incréments suivants) : `joker.ts` (IA par objectif).
 
 ## Incréments prévus pour le MVP
 
@@ -43,7 +44,7 @@
 2. ✅ **Les verbes et les témoins** : prendre, poser, attaquer, acheter ; qui voit quoi ; réactions (fuite, combat) ; dîner du roi et succession ; mort du joueur.
 3a. ✅ **Rôles et demandes** : attributs, schedules de rôle à bifurcations, opinions, demandes entre PNJ (et au joueur), collecte de l'impôt avec escorte, messager et lettre, capitaine qui pourvoit les postes, roi qui nomme aux charges vacantes, bulles proches/icônes.
 3b. ✅ **Mémoire, rumeurs et attentes** : faits partagés quand on bavarde, silence par affection (sauf devoir des gardes), confiance, rapports au capitaine puis au roi, disparitions remarquées (époux, impôt, messager), découverte des corps.
-3c. **Justice** : rapport au capitaine, réunion du jour 4, statut légal, sommation, sanctions, assommé à 0 PV.
+3c. ✅ **Justice** : assommé à 0 PV (achever = meurtre), jugement (garde témoin sur-le-champ, capitaine pour les crimes graves, réunion du jour 4 pour les vols), sommation, amende, cachot, exécution, gardes qui ferment les yeux, refus d'obtempérer.
 4. **Parler et se faire aimer** : menu en arborescence (demander, dire, proposer) ; offrir, rendre service, vanter / médire.
 5. **Le trône** : paie des gardes, menace de guerre, vote des nobles, coup d'État, révolte du peuple, écran de victoire.
 6. **Le Joker** : arrivée par la plage, rival dans la course au trône, traces.

@@ -5,7 +5,7 @@
 
 export const THOUGHTS_BY_ID: Record<string, string> = {
   aldric: 'Ma garde m\'est fidèle tant que je la paie, au jour 4, avec le trésor de la grande salle. Et le trésor se remplit de l\'impôt des paysans, au jour 1. La fête du jour 5 coûte cher, aussi. Je confie mes charges à ceux en qui j\'ai confiance.',
-  isaure: 'Père règne. Un jour, ce sera moi : j\'ai le sang royal… si la cour le veut bien.',
+  isaure: 'Père règne. Il n\'a jamais manqué une audience : à 9 h sur son trône, à 19 h à table. Un jour, ce sera moi : j\'ai le sang royal… si la cour le veut bien.',
   ermengarde: 'Je collecte l\'impôt au jour 1 et je le dépose au trésor avant 13 h. Les paysans grognent : s\'ils cessaient de payer, je reviendrais les mains vides.',
   baudouin: 'Si le roi mourait, c\'est nous, les nobles, qui choisirions son successeur, le lendemain à 9 h. {heritiere} a le sang royal… mais une voix se gagne, par des cadeaux et des services.',
   hugo: 'La garde suit le roi tant qu\'il la paie et qu\'elle le respecte. Si un jour mes hommes respectaient quelqu\'un d\'autre davantage… Et si l\'un de nous tombait, je prendrais {recrue} dans la garde : c\'est le paysan que j\'apprécie le plus.',

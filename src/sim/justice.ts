@@ -192,7 +192,10 @@ export function applySentence(world: World, x: Character, guard: Character): voi
     const paid = Math.min(x.gold, TUNING.amende);
     x.gold -= paid;
     const tresor = [...world.items.values()].find((i) => i.kind === 'coffre' && i.owner === COURONNE);
-    if (tresor) tresor.gold = (tresor.gold ?? 0) + paid;
+    if (tresor) {
+      tresor.gold = (tresor.gold ?? 0) + paid;
+      if (tresor.knownGold !== undefined) tresor.knownGold += paid;
+    }
     world.addFact({ actor: x.id, verb: 'sanction', target: guard.id, crime: null, pos: x.pos, detail: 'amende' });
     if (x.isPlayer) world.say(`Tu paies ${paid} pièces d'amende. Te voilà quitte… pour cette fois.`);
     return;
@@ -204,7 +207,7 @@ export function applySentence(world: World, x: Character, guard: Character): voi
   jail(world, x, release);
   world.addFact({ actor: x.id, verb: 'sanction', target: guard.id, crime: null, pos: x.pos, detail: 'cachot' });
   // (pour le joueur, l'affichage fait un fondu au noir puis fait filer la nuit : voir WorldScene)
-  if (x.isPlayer) world.say('Les gardes te jettent au cachot…');
+  if (x.isPlayer) world.say('Les gardes te jettent au cachot… Au matin, ta dette sera payée : la garde n\'y reviendra plus.');
 }
 
 function jail(world: World, x: Character, until: number): void {

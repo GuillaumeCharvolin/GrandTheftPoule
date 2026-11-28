@@ -66,7 +66,15 @@ export function panelFor(world: World, npc: Character): Panel {
     const x = world.byId(id)!;
     const op = opinion(npc, id);
     const name = x.isPlayer ? 'Toi' : world.charges.roi === id ? `Le roi ${x.name}` : x.name;
-    return { text: `${name} : ${opinionWord(op, x.isPlayer, isFem(id))}`, note: tier.reasons ? reasonFor(world, npc, x) : undefined };
+    let note = tier.reasons ? reasonFor(world, npc, x) : undefined;
+    // L'estime retombe si on ne l'entretient pas : il le fait sentir.
+    if (x.isPlayer) {
+      const key = `pic:${p.id}`;
+      const peak = Math.max(npc.received[key] ?? op, op);
+      npc.received[key] = peak;
+      if (peak - op >= 10 && op < 40) note = note ? `${note}… mais on ne te voit plus beaucoup` : 'on ne te voit plus beaucoup';
+    }
+    return { text: `${name} : ${opinionWord(op, x.isPlayer, isFem(id))}`, note };
   });
 
   return {

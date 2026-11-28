@@ -32,7 +32,7 @@ export interface PlayerIntent {
 }
 
 /** Champs de World qui ne se sauvegardent pas : recalculés, ou propres à l'affichage. */
-const TRANSIENT = new Set(['clock', 'map', 'buildings', 'intent', 'messages', 'dawnSave', 'accumulator', 'spotOwners', 'playerPrompt', 'player']);
+const TRANSIENT = new Set(['clock', 'map', 'buildings', 'intent', 'messages', 'dawnSave', 'accumulator', 'spotOwners', 'playerPrompt', 'player', 'doorMsgAt']);
 
 /** Une demande faite au joueur par un PNJ : le jeu attend sa réponse (oui / non). */
 export interface PlayerPrompt {
@@ -67,6 +67,8 @@ export class World {
   readonly startT: number;
   /** La mort du roi est suspecte (meurtre, poison) : le vote sera méfiant envers les étrangers. */
   voteSuspicion = false;
+  /** Dernier message « C'est fermé » (pour ne pas le répéter à chaque pas). */
+  doorMsgAt = -Infinity;
   /** Le joueur est devenu roi. */
   victory?: { how: string; day: number; t: number };
   /** Le royaume de l'Est menace de faire la guerre (la lettre de paix n'est pas arrivée). */
@@ -533,7 +535,16 @@ export class World {
       if (who?.isPlayer && this.map.tile(tx, ty) === 'porte') {
         const b = this.buildings.byDoor.get(tileKey(tx, ty));
         const onDoor = b?.doors.some((d) => d.x === Math.floor(who.pos.x) && d.y === Math.floor(who.pos.y));
-        if (b && !onDoor && !inBuilding(b, who.pos) && !doorOpen(b, this.characters, this.clock.hour, this.clock.t)) return false;
+        if (b && !onDoor && !inBuilding(b, who.pos) && !doorOpen(b, this.characters, this.clock.hour, this.clock.t)) {
+          // Une fois de temps en temps, on le dit (sinon le joueur croit à un mur).
+          if (this.clock.t - this.doorMsgAt > 5) {
+            this.doorMsgAt = this.clock.t;
+            this.say(this.clock.hour >= 22 || this.clock.hour < 6
+              ? 'C\'est fermé : la nuit, tout le monde a verrouillé sa porte.'
+              : 'C\'est fermé. Personne d\'éveillé n\'est là pour t\'ouvrir.');
+          }
+          return false;
+        }
       }
     }
     return true;

@@ -52,3 +52,24 @@ describe('le panneau « Qu\'est-ce qui se passe en ce moment ? »', () => {
     expect(predicted.cls).toBe('garde');
   });
 });
+
+describe('les indices', () => {
+  it('chaque habitant a une phrase « qui lui trotte dans la tête », sans jeton oublié', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    for (const c of world.npcs) {
+      const t = thoughtOf(world, c);
+      expect(t.length).toBeGreaterThan(10);
+      expect(t).not.toMatch(/\{/);
+    }
+  });
+
+  it('buter sur une porte fermée : « C\'est fermé… »', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const p = world.player;
+    // Devant la ferme de Raoul (porte en 16,18), vide : Raoul est aux champs.
+    p.pos = { x: 16.5, y: 19.5 };
+    world.intent.move = { x: 0, y: -1 };
+    for (let i = 0; i < 40; i++) world.step(1 / 20);
+    expect(world.messages.some((m) => m.text.startsWith('C\'est fermé'))).toBe(true);
+  });
+});

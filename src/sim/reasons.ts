@@ -59,7 +59,7 @@ export function reasonsToLike(world: World, a: Character, b: Character): string[
   if (you) {
     const d = deedsFor(world, a);
     if (d.help) out.push('tu as travaillé à mes côtés');
-    if (d.gifts) out.push(d.gifts > 2 ? 'tu as été très généreux avec moi' : 'tu as été généreux avec moi');
+    if (d.gifts) out.push(d.gifts > 2 ? 'tu m\'as déjà beaucoup donné' : 'tu as été généreux avec moi');
   }
   if (out.length < 2 && !you && a.cls === b.cls) {
     // Est-ce celui (celle) qu'il préfère dans son cercle ?

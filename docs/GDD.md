@@ -243,3 +243,16 @@ Le MVP sera donné à des amis avec un seul objectif : **devenir roi**. Trois ch
 - **TypeScript + Phaser**, jeu web (navigateur), sur Windows comme sur Ubuntu.
 - **Simulation séparée de l'affichage** : la logique (PNJ, mémoire, rumeurs, Jokers) est du TypeScript pur, testé automatiquement sans écran ; Phaser ne fait que le rendu et les entrées.
 - Rôle de l'utilisateur : lancer le jeu, dire ce qui marche ou non, réfléchir à la structure. Claude écrit le code et vérifie lui-même dans un navigateur headless.
+
+## Opinions, faits, information (validé)
+- **On garde des opinions sur des personnes** (un score unique). **Les faits leur servent de raisons** (« je me méfie de Raoul : on dit qu'il a volé Gervais »). Pas d'opinion par fait.
+- **Les faits circulent, pas les états** : personne ne connaît le contenu du trésor ou le soutien du village ; on les devine par les faits qui en découlent (paie manquée, trésor volé, refus de l'impôt, « Untel dit qu'il te suivrait »).
+- On ne triche pas sur ce que le joueur peut **cacher** ou **fausser**. Ailleurs, on peut tricher (annonces publiques, liens de famille, charges, calendrier).
+- Le jeu peut être **verbeux** : un **panneau de discussion** par PNJ rend lisibles ses croyances et ses avis (proposition : `panneaux-discussion.md`).
+
+## Périmètre du MVP (validé)
+Le contenu est figé : **les 3 chemins vers le trône + le messager du roi**. Seule la lisibilité peut encore y entrer. Le code, lui, sert de base au vrai jeu.
+- **Appauvrir le roi et gagner la faveur des paysans** (grève de l'impôt, trésor vide, le peuple te couronne).
+- **Tuer le roi et gagner la faveur des nobles** (vote).
+- **Gagner la faveur des soldats** (coup d'État) : plus dur, car les gardes ont un a priori négatif sur l'étranger. Chemins détournés possibles : aider un villageois, puis tuer un garde pour que le capitaine recrute ton ami.
+- **Le messager** : empêcher la lettre de paix fait peser la menace de guerre sur le roi (amplificateur).

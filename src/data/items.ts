@@ -26,8 +26,8 @@ export const START_ITEMS: ItemDef[] = [
   { kind: 'coffre', owner: 'enguerrand', at: { x: 22, y: 11 }, gold: 3 },
   { kind: 'coffre', owner: 'fulbert', at: { x: 54, y: 37 }, gold: 3 },
 
-  // Un vieux coffre oublié entre les arbres de la forêt (à personne : le prendre n'est pas un vol).
-  { kind: 'coffre', owner: null, at: { x: 14, y: 11 }, gold: 10 },
+  // Un vieux coffre oublié tout au nord-est, derrière le château (à personne : le prendre n'est pas un vol).
+  { kind: 'coffre', owner: null, at: { x: 62, y: 1 }, gold: 10 },
 
   // Les poules de Josse.
   { kind: 'poule', owner: 'josse', at: { x: 14, y: 22 } },

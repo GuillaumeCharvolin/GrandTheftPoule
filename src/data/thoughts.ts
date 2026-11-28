@@ -19,7 +19,7 @@ export const THOUGHTS_BY_ID: Record<string, string> = {
   raoul: 'Josse et moi, c\'est la guerre depuis toujours. Lui, je ne le défendrai jamais.',
   berthe: 'Mon mari dit qu\'à la mort du roi, la cour voterait. Qu\'elle se méfie des étrangers quand un roi meurt de façon louche… sauf si on a jugé le coupable.',
   arnaud: 'Le soir, à 22 h, je range tout dans mon coffre. Comme tout le monde : ce qu\'on a dans les poches, on ne le garde pas.',
-  enguerrand: 'Gautier, à la garde, c\'est mon ami. On se serre les coudes : personne ne croit du mal de ceux qu\'il aime. Et mon grand-père disait qu\'un vieux coffre dort entre les arbres de la forêt, au nord-ouest… je ne l\'ai jamais trouvé.',
+  enguerrand: 'Gautier, à la garde, c\'est mon ami. On se serre les coudes : personne ne croit du mal de ceux qu\'il aime. Et mon grand-père disait qu\'un vieux coffre dort quelque part derrière le château, tout au nord-est… je ne l\'ai jamais trouvé.',
   aude: 'À la taverne, on entend tout. Une nouvelle passe de bouche en bouche… et s\'use un peu à chaque fois.',
   fulbert: 'La rivière est traîtresse : qui y tombe n\'en ressort pas, et ce qu\'on y perd, on ne le retrouve jamais.',
   mahaut: 'Je vends des remèdes… et d\'autres choses, pour qui sait demander.',

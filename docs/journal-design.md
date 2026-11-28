@@ -756,3 +756,8 @@ Le jeu s'appelle **Grand Theft Poule** (dépôt renommé, rendu public). Les Jok
 - **Le pain** : offert, la personne se tourne vers toi et te suit des yeux un moment. Indice : Guillemette (« on salue toujours celui qui nous offre du pain »).
 - **Un vieux coffre caché** (10 pièces, à personne) dans la forêt au nord-ouest. Indice : Enguerrand.
 - **Infos manquantes ajoutées au panneau** : un noble dit pour qui il voterait ; le roi dit qui il nommerait capitaine, collecteur, messager.
+
+## Retour : rendre les paliers explicites (décisions)
+- Le panneau dit clairement qu'on en apprend plus en gagnant la confiance : « Aide-moi, ou fais-moi un cadeau, et je t'en dirai plus » (palier neutre), « Si tu deviens un véritable ami, je te dirai tout » (palier « plutôt bien »), « Prouve-moi d'abord que tu es quelqu'un de bien » (méfiant). L'introduction l'annonce aussi.
+- L'introduction ne parle plus des chemins vers le trône (« Comment ? À toi de le découvrir »).
+- Le coffre oublié est caché tout au nord-est, derrière le château.

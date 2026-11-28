@@ -307,7 +307,7 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 
 ### 59. Le panneau d'un méfiant
 - **À faire** : ouvre le panneau d'un garde dès le début (sans l'avoir aidé).
-- **À observer** : peu de lignes (la coutume, son avis sur le roi et sur toi : « je ne te connais pas vraiment ») et « Je ne te connais pas assez pour t'en dire plus ». Plus il t'apprécie, plus il en dit ; s'il se méfie vraiment de toi, presque rien.
+- **À observer** : peu de lignes (la coutume, son avis sur le roi et sur toi : « je ne te connais pas vraiment ») et « Je ne te connais pas assez pour te dire ce qui me trotte dans la tête. Aide-moi, ou fais-moi un cadeau, et je t'en dirai plus. ». Plus il t'apprécie, plus il en dit ; s'il se méfie vraiment de toi, presque rien.
 
 ### 60. La recrue de la garde
 - **À faire** : ouvre le panneau de Gautier (porte du château) une fois qu'il t'apprécie un peu (offre-lui de l'or).
@@ -390,7 +390,7 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 - **À observer** : le noble dit pour qui il voterait (« … je voterais pour Isaure : elle a le sang royal. Toi ? … ») ; le roi dit qui il nommerait capitaine, collecteur et messager. La recrue de la garde reste dans le panneau des gardes.
 
 ### 75. Le coffre oublié
-- **À faire** : écoute Enguerrand, puis cherche entre les arbres de la forêt, au nord-ouest.
+- **À faire** : écoute Enguerrand, puis cherche derrière le château, tout au nord-est de la carte.
 - **À observer** : un vieux coffre avec 10 pièces ; le prendre n'est pas un vol.
 
 ### 76. Le cachot coûte cher

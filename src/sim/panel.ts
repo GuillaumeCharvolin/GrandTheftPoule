@@ -87,7 +87,11 @@ export function panelFor(world: World, npc: Character): Panel {
     facts,
     people,
     thought: tier.thought ? thoughtOf(world, npc) : undefined,
-    reserved: tier.min === -Infinity ? 'Je ne parle pas de ça avec toi.' : tier.min === -15 ? 'Je ne te connais pas assez pour t\'en dire plus.' : undefined,
+    reserved: tier.min === -Infinity
+      ? 'Je ne parle pas de ça avec toi. Prouve-moi d\'abord que tu es quelqu\'un de bien.'
+      : tier.min === -15
+        ? 'Je ne te connais pas assez pour te dire ce qui me trotte dans la tête. Aide-moi, ou fais-moi un cadeau, et je t\'en dirai plus.'
+        : tier.min === 15 ? 'Si tu deviens un véritable ami, je te dirai tout ce que je sais.' : undefined,
   };
 }
 

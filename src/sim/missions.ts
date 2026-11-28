@@ -67,15 +67,27 @@ function checkPosts(world: World, cap: Character): void {
     // D'abord, un garde d'un poste en surnombre (ou en patrouille, sauf le capitaine lui-même).
     const movable = guards.filter((g) => g.alive && g.id !== cap.id && g.attrs.poste !== poste &&
       (count(g.attrs.poste!) > (TUNING.postesRequis[g.attrs.poste!] ?? 0) || g.attrs.poste === 'patrouille'));
-    // Sinon, un paysan (jamais le dernier de son métier).
-    const peasants = world.characters.filter((x) => available(x) && realRank(x, world.charges) === 'paysan' &&
-      world.characters.filter((y) => y.alive && y.cls === x.cls).length > 1);
+    // Sinon, un paysan (jamais le dernier de son métier), celui que le capitaine apprécie le plus.
     const byOpinion = (a: Character, b: Character) => opinion(cap, b.id) - opinion(cap, a.id);
-    const queue = [...movable.sort(byOpinion), ...peasants.sort(byOpinion)].map((x) => x.id);
+    const queue = [...movable.sort(byOpinion), ...recruits(world, cap)].map((x) => x.id);
     if (queue.length === 0) return;
     cap.brain.mission = newMission('pourvoir-poste', 'demander', { queue, detail: poste });
     return;
   }
+}
+
+/** Les paysans que le capitaine recruterait dans la garde, dans l'ordre de sa préférence (jamais le dernier de son métier). */
+export function recruits(world: World, cap: Character): Character[] {
+  return world.characters
+    .filter((x) => available(x) && realRank(x, world.charges) === 'paysan' &&
+      world.characters.filter((y) => y.alive && y.cls === x.cls).length > 1)
+    .sort((a, b) => opinion(cap, b.id) - opinion(cap, a.id));
+}
+
+/** Le premier paysan que le capitaine recruterait si la garde manquait de bras (ce que les gardes savent). */
+export function nextRecruit(world: World): Character | undefined {
+  const cap = world.charges.capitaine ? world.byId(world.charges.capitaine) : undefined;
+  return cap && cap.alive ? recruits(world, cap)[0] : undefined;
 }
 
 /** Le roi pourvoit les charges qu'il sait vacantes. */

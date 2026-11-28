@@ -17,7 +17,7 @@ describe('demander', () => {
     josse.memory.push({ eventId: e.id, source: 'vu' });
     expect(askRumor(world, josse).text).toBe('Raoul a volé de l\'or à Gervais.');
     // Déjà raconté : il dit alors ce qui se passe d'habitude ce jour-là.
-    expect(askRumor(world, josse).text).toMatch(/messager part aujourd'hui/);
+    expect(askRumor(world, josse).text).toMatch(/Demain, c'est jour de marché/);
   });
 
   it('« que penses-tu de… ? »', () => {

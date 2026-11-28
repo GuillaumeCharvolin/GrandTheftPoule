@@ -149,7 +149,7 @@ export function keepsQuiet(teller: Character, e: WorldEvent): boolean {
 }
 
 /** Une nouvelle dépassée : « la garde recherche X » alors qu'il a déjà payé ou été jugé. */
-function obsolete(world: World, e: WorldEvent): boolean {
+export function obsolete(world: World, e: WorldEvent): boolean {
   return e.verb === 'recherche' && world.wanted[e.actor]?.eventId !== e.id;
 }
 

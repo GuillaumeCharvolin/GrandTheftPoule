@@ -8,9 +8,10 @@ import { attack, buy, BUYERS, characterInFront, itemInReach, isWorking, put, sel
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
-import { askFate, askJustice, askRelations, explainRole, hoursLeft, askOpinion, askRumor, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
+import { askFate, askJustice, explainRole, hoursLeft, askOpinion, askRumor, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
 import { denounce, taxpayers } from '../sim/missions';
-import { askCoup, askGuardSupport, askPeople, askTaxStrike, askVote } from '../sim/throne';
+import { askCoup, askTaxStrike } from '../sim/throne';
+import { panelFor } from '../sim/panel';
 import { SENTENCE_LABEL } from '../sim/justice';
 import { characterTexture, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeDoorTextures, makeItemTextures, TILE } from './textures';
 import { doorOpen } from '../sim/buildings';
@@ -339,6 +340,32 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
+  /** Le panneau : « Qu'est-ce qui se passe en ce moment ? » (ce qu'on dit, ce qu'il pense des gens, ce qui lui trotte). */
+  private showPanel(npc: Character): void {
+    const pn = panelFor(this.world, npc);
+    const lines: string[] = [`${this.who(npc)} — « Qu'est-ce qui se passe en ce moment ? »`, ''];
+    if (pn.facts.length) {
+      lines.push('Ce qu\'on dit');
+      for (const f of pn.facts) lines.push(`  · ${f.text}${f.note ? `  (${f.note})` : ''}`);
+      lines.push('');
+    }
+    if (pn.people.length) {
+      lines.push('Ce que je pense des gens');
+      for (const f of pn.people) lines.push(`  · ${f.text}${f.note ? ` — ${f.note}` : ''}`);
+      lines.push('');
+    }
+    if (pn.thought) lines.push('Ce qui me trotte dans la tête', `  « ${pn.thought} »`, '');
+    if (pn.reserved) lines.push(`« ${pn.reserved} »`);
+    this.ui.openMenu({
+      title: lines.join('\n').trimEnd(),
+      wide: true,
+      options: [
+        { label: 'Continuer', action: () => (canTalk(this.world, npc).ok ? this.talkRoot(npc) : undefined) },
+        { label: 'Au revoir', action: () => {} },
+      ],
+    });
+  }
+
   /** « Quoi de neuf ? », avec la possibilité de demander « Et quoi d'autre ? ». */
   private answerRumor(npc: Character): void {
     const r = askRumor(this.world, npc);
@@ -385,26 +412,16 @@ export class WorldScene extends Phaser.Scene {
   private talkAsk(npc: Character): void {
     const w = this.world;
     const options: MenuOption[] = [
+      { label: '« Qu\'est-ce qui se passe en ce moment ? »', action: () => this.showPanel(npc) },
       { label: '« Quoi de neuf ? »', action: () => this.answerRumor(npc) },
       { label: '« Que penses-tu de… ? »', action: () => this.choosePerson('Que penses-tu de… ?', npc, (id) => this.answer(npc, askOpinion(w, npc, id)), { includeMe: true }) },
-      { label: '« Qui compte pour toi ? »', action: () => this.answer(npc, askRelations(w, npc, true)) },
-      { label: '« Avec qui ne t\'entends-tu pas ? »', action: () => this.answer(npc, askRelations(w, npc, false)) },
       { label: '« Quel est ton rôle ? »', action: () => this.answer(npc, explainRole(w, npc)) },
     ];
     if (npc.cls === 'garde' || w.charges.roi === npc.id) {
       options.push({ label: '« Qui la garde recherche-t-elle ? »', action: () => this.answer(npc, askJustice(w, npc)) });
       options.push({ label: '« Que va-t-il arriver à… ? »', action: () => this.choosePerson('Que va-t-il arriver à… ?', npc, (id) => this.answer(npc, askFate(w, npc, id)), { includeMe: true }) });
     }
-    // Les chemins vers le trône : où en es-tu ?
-    if (npc.cls === 'courtisan' && w.charges.roi !== npc.id) {
-      options.push({ label: '« Si le roi mourait, pour qui voterais-tu ? »', action: () => this.answer(npc, askVote(w, npc)) });
-    }
-    if (w.charges.capitaine === npc.id && w.charges.roi !== w.player.id) {
-      options.push({ label: '« La garde me suivrait-elle ? »', action: () => this.answer(npc, askGuardSupport(w, npc)) });
-    }
-    if (realRank(npc, w.charges) === 'paysan') {
-      options.push({ label: '« Le village me suivrait-il ? »', action: () => this.answer(npc, askPeople(w, npc)) });
-    }
+    // (Où en es-tu vers le trône ? C'est dans le panneau : « Qu'est-ce qui se passe en ce moment ? ».)
     if (w.charges.capitaine === npc.id && w.charges.roi !== w.player.id) {
       options.push({ label: '« Mène une insurrection pour me mettre sur le trône. »', action: () => this.answer(npc, askCoup(w, npc)) });
     }

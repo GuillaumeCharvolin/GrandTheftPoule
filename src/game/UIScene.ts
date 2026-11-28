@@ -17,6 +17,8 @@ export interface Menu {
   options: MenuOption[];
   /** Peut-on fermer le menu avec Échap ? */
   closable?: boolean;
+  /** Une fenêtre large (le panneau de discussion), en plus petit. */
+  wide?: boolean;
 }
 
 export class UIScene extends Phaser.Scene {
@@ -123,6 +125,8 @@ export class UIScene extends Phaser.Scene {
     this.cutsceneText.setText(ws.cutsceneText);
     this.menuText.setVisible(!!this.menu);
     if (this.menu) {
+      const wide = !!this.menu.wide;
+      this.menuText.setFontSize(wide ? 14 : 16).setWordWrapWidth(wide ? Math.min(1040, this.scale.width - 40) : 640, true);
       // Les longues listes défilent : on n'affiche que 12 lignes autour de la sélection.
       const all = this.menu.options;
       const start = Math.max(0, Math.min(this.menuIndex - 5, all.length - 12));

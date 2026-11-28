@@ -1,0 +1,51 @@
+// « Ce qui me trotte dans la tête » : une phrase par personnage, dans son panneau de discussion.
+// C'est là que le joueur découvre les mécaniques du monde (voir docs/audit-indices.md et docs/panneaux-discussion.md).
+// Ordre de recherche : par personnage, puis par charge, puis par métier.
+// Jetons remplacés à l'affichage : {recrue} (le paysan que le capitaine recruterait), {heritiere}, {roi}, {capitaine}.
+
+export const THOUGHTS_BY_ID: Record<string, string> = {
+  aldric: 'Ma garde m\'est fidèle tant que je la paie, au jour 4, avec le trésor de la grande salle. Et le trésor se remplit de l\'impôt des paysans, au jour 1. La fête du jour 5 coûte cher, aussi. Je confie mes charges à ceux en qui j\'ai confiance.',
+  isaure: 'Père règne. Un jour, ce sera moi : j\'ai le sang royal… si la cour le veut bien.',
+  ermengarde: 'Je collecte l\'impôt au jour 1 et je le dépose au trésor avant 13 h. Les paysans grognent : s\'ils cessaient de payer, je reviendrais les mains vides.',
+  baudouin: 'Si le roi mourait, c\'est nous, les nobles, qui choisirions son successeur, le lendemain à 9 h. {heritiere} a le sang royal… mais une voix se gagne, par des cadeaux et des services.',
+  hugo: 'La garde suit le roi tant qu\'il la paie et qu\'elle le respecte. Si un jour mes hommes respectaient quelqu\'un d\'autre davantage… Et si l\'un de nous tombait, je prendrais {recrue} dans la garde : c\'est le paysan que j\'apprécie le plus.',
+  gautier: 'On manque toujours de bras à la garde. Si l\'un de nous tombait, le capitaine prendrait {recrue} : c\'est le paysan qu\'il apprécie le plus.',
+  roland: 'Je me méfie des étrangers, comme tous les gardes. Mais je respecte ceux qui aident le village. Et un petit larcin, je ne le vois pas toujours… chez quelqu\'un que j\'aime bien.',
+  thibaut: 'La nuit, on ne voit pas à trois pas. Et personne n\'a d\'yeux dans le dos : c\'est par derrière qu\'on se fait surprendre.',
+  colin: 'Le capitaine fait passer les ordres à la relève, à 7 h et 19 h. Un avis de recherche met du temps à faire le tour de la garde.',
+  josse: 'L\'impôt est lourd. Si on cessait tous de payer, le trésor du roi se viderait, et il ne pourrait plus payer ses gardes. Alors le peuple choisirait son roi.',
+  guillemette: 'J\'ai le sommeil léger : le moindre bruit me réveille. Et si Josse n\'est pas rentré à 23 h, je m\'inquiète.',
+  raoul: 'Josse et moi, c\'est la guerre depuis toujours. Lui, je ne le défendrai jamais.',
+  berthe: 'Mon mari dit qu\'à la mort du roi, la cour voterait. Et qu\'elle se méfie des étrangers quand un roi meurt de façon louche.',
+  arnaud: 'Le soir, à 22 h, je range tout dans mon coffre. Comme tout le monde : ce qu\'on a dans les poches, on ne le garde pas.',
+  enguerrand: 'Gautier, à la garde, c\'est mon ami. On se serre les coudes : personne ne croit du mal de ceux qu\'il aime.',
+  aude: 'À la taverne, on entend tout. Une nouvelle passe de bouche en bouche… et s\'use un peu à chaque fois.',
+  fulbert: 'La rivière est traîtresse : qui y tombe n\'en ressort pas, et ce qu\'on y perd, on ne le retrouve jamais.',
+  mahaut: 'Je vends des remèdes… et d\'autres choses, pour qui sait demander.',
+  perrin: 'Le plat du roi est servi à 18 h dans la grande salle ; il dîne à 19 h, sous l\'œil du capitaine.',
+  gervais: 'Le soir, tout le village passe ici. Si tu veux qu\'une nouvelle circule, c\'est l\'endroit. Mais gare : un menteur démasqué au procès, on remonte jusqu\'à lui.',
+  ysengrin: 'Je rachète tout, au jour du marché, sans poser de questions.',
+};
+
+/** Pour une charge (si le personnage n'a pas de phrase à lui : un nouveau roi, un nouveau capitaine…). */
+export const THOUGHTS_BY_CHARGE: Record<string, string> = {
+  roi: 'Ma garde m\'est fidèle tant que je la paie, au jour 4, avec le trésor de la grande salle. Le trésor se remplit de l\'impôt des paysans.',
+  capitaine: 'La garde suit le roi tant qu\'il la paie et qu\'elle le respecte. Si l\'un de nous tombait, je prendrais {recrue} dans la garde : c\'est le paysan que j\'apprécie le plus.',
+  collecteur: 'Je collecte l\'impôt au jour 1. Si les paysans cessaient de payer, le trésor se viderait.',
+};
+
+/** Pour un métier (les nouveaux venus, ceux qui ont changé de métier). */
+export const THOUGHTS_BY_CLASS: Record<string, string> = {
+  courtisan: 'Si le roi mourait, la cour voterait pour son successeur. Une voix se gagne.',
+  garde: 'Un coup de dague dans le dos, et c\'est fini. Assommer, c\'est une bagarre ; achever quelqu\'un à terre, c\'est un meurtre.',
+  fermier: 'L\'impôt est lourd. Sans lui, le roi ne paierait plus ses gardes.',
+  bucheron: 'Le soir, je range tout dans mon coffre.',
+  saunier: 'La rivière est traîtresse.',
+  herboriste: 'Des remèdes… et d\'autres choses.',
+  aubergiste: 'Le soir, tout le village passe à la taverne.',
+  marchand: 'Je rachète tout, sans poser de questions.',
+  'sans-metier': 'Je ne suis pas d\'ici.',
+};
+
+/** Si le capitaine n'a personne à recruter. */
+export const NO_RECRUIT = 'personne (il n\'y a plus de paysan à recruter)';

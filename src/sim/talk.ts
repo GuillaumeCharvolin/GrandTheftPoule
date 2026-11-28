@@ -331,13 +331,27 @@ export function handTaxToKing(world: World): Reply {
 function weekHint(world: World): string {
   if (world.warThreat) return 'On dit que l\'Est prépare la guerre… Le roi n\'a pas su protéger son messager.';
   if (world.voteAt !== undefined) return 'Le trône est vide ! Les nobles vont voter pour un nouveau roi.';
-  switch (world.clock.weekday) {
-    case 1: return 'C\'est le jour de l\'impôt : le collecteur fait sa tournée ce matin.';
-    case 2: return 'Le messager part aujourd\'hui porter notre lettre de paix au royaume de l\'Est. Sans elle, ce serait la guerre.';
-    case 3: return 'C\'est jour de marché ! Le marchand de l\'Est est sur la place.';
-    case 4: return 'Ce soir, de 20 h à 22 h, les gardes se réunissent à la caserne et touchent leur paie.';
-    default: return 'Ce soir, c\'est la fête à la taverne !';
-  }
+  return customs(world).join(' ');
+}
+
+/** Ce qui se passe d'habitude, jour par jour (la coutume, que tout le monde connaît). */
+const CUSTOM: Record<number, string | undefined> = {
+  1: 'le jour de l\'impôt : la collectrice fait sa tournée le matin',
+  2: undefined,
+  3: 'jour de marché : le marchand de l\'Est est sur la place',
+  4: 'la réunion des gardes, de 20 h à 22 h : ils touchent leur paie, et le capitaine juge les petits vols',
+  5: 'la fête : le soir, tout le village est à la taverne ou sur la place',
+};
+
+/** « Aujourd'hui, c'est… », « Demain, c'est… » (la coutume, connue de tous). */
+export function customs(world: World): string[] {
+  const today = CUSTOM[world.clock.weekday];
+  const tomorrow = CUSTOM[(world.clock.weekday % 5) + 1];
+  const out: string[] = [];
+  if (today) out.push(`Aujourd'hui, c'est ${today}.`);
+  if (tomorrow) out.push(`Demain, c'est ${tomorrow}.`);
+  if (out.length === 0) out.push('Rien de spécial aujourd\'hui.');
+  return out;
 }
 
 // ─── Se renseigner ──────────────────────────────────────────────────────────

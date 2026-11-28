@@ -61,7 +61,7 @@ export function reasonsToLike(world: World, a: Character, b: Character): string[
     if (d.help) out.push('tu as travaillé à mes côtés');
     if (d.gifts) out.push(d.gifts > 2 ? 'tu as été très généreux avec moi' : 'tu as été généreux avec moi');
   }
-  if (out.length < 2 && !you) {
+  if (out.length < 2 && !you && a.cls === b.cls) {
     // Est-ce celui (celle) qu'il préfère dans son cercle ?
     const peers = world.characters.filter((c) => c.alive && c !== a && c.cls === b.cls && !c.isPlayer);
     const best = peers.sort((x, y) => opinion(a, y.id) - opinion(a, x.id))[0];

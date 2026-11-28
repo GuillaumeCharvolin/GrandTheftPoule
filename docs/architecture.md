@@ -74,3 +74,13 @@ Quand quelqu'un apprend un fait, `learn()` ne fait que l'enregistrer (et l'effet
 4. `jugement-grave` (justice.ts) : le capitaine ou le roi juge un crime grave.
 
 Ajouter un système (le Joker…) = s'abonner, sans toucher au cœur. Le même mécanisme pourra servir à « quelqu'un meurt », « l'heure change », etc.
+
+## Le panneau de discussion (`src/sim/panel.ts`)
+« Qu'est-ce qui se passe en ce moment ? » : pour n'importe quel personnage, `panelFor(world, npc)` calcule
+- **ce qu'on dit** : ses faits les plus intéressants (intérêt × confiance), avec la certitude (« je l'ai vu », « Aude me l'a dit », « il paraît ») ; s'il reste de la place, la coutume du jour et du lendemain ;
+- **ce qu'il pense des gens** : le roi, toi, ceux de son rôle (candidats, capitaine, collectrice), ceux qu'il aime ou déteste le plus, ceux des faits racontés ; l'avis en mots (`opinionWord`) et la raison (`reasonFor`, qui s'appuie sur `reasons.ts` et sur les faits) ;
+- **ce qui lui trotte dans la tête** : `src/data/thoughts.ts` (par personnage, puis par charge, puis par métier), avec des jetons ({recrue}, {heritiere}…).
+Par paliers selon son avis sur le joueur (au moins 2 informations). L'affichage (WorldScene.showPanel) n'est qu'une mise en forme.
+
+## Les faits « états »
+Personne ne connaît un état (trésor, soutien) ; on le devine par des faits : `tresor-vole` (le roi ou le capitaine voit le coffre pillé ; dépenses et dépôts légitimes exclus grâce à `knownGold`), `non-paye` (jour 4), `refuse-impot`, `soutient` (déclaré chaque heure par ceux qui suivraient le joueur). Ils informent ; les décisions ne dépendent que des opinions (option A).

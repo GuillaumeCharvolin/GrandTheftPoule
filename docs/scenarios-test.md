@@ -225,6 +225,8 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 
 ## Passe « lisibilité et équilibre » (avant le Joker)
 
+> ⚠️ Scénarios 43 à 45 : ces questions ont été remplacées par le **panneau** (scénarios 58 et suivants). Les répliques détaillées restent valables pour « Que penses-tu de… ? ».
+
 ### 43. Où en suis-je avec les nobles ?
 - **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=9 (grande salle du château)
 - **À faire** : parle à Baudouin ou Ermengarde : Demander → « Voterais-tu pour moi ? ». Offre-leur de l'or (Donner), puis redemande.
@@ -290,3 +292,57 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### 57. Les ordres de la garde
 - **À faire** : fais-toi rechercher par le capitaine Hugo loin de la porte (par exemple un vol qu'il voit sur sa ronde), puis va voir les gardes de la porte avant qu'il ne les croise.
 - **À observer** : les gardes de la porte ne savent encore rien (« Que va-t-il arriver à… ? » → « Rien, à ma connaissance ») ; ils l'apprennent en croisant Hugo ou un garde qui le sait.
+
+---
+
+## Le panneau de discussion et les indices
+
+### 58. Le panneau d'un ami
+- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=16&y=20 (les champs)
+- **À faire** : aide Josse 3 h (Proposer → Aider), puis parle-lui : Demander → « Qu'est-ce qui se passe en ce moment ? ».
+- **À observer** : trois blocs.
+  - **Ce qu'on dit** : la coutume (« Demain, c'est jour de marché… »).
+  - **Ce que je pense des gens** : le roi (« c'est notre roi »), toi (« tu as travaillé à mes côtés »), Guillemette (« c'est mon épouse »), Raoul (« c'est mon rival »).
+  - **Ce qui me trotte dans la tête** : « L'impôt est lourd. Si on cessait tous de payer, le trésor du roi se viderait… ».
+
+### 59. Le panneau d'un méfiant
+- **À faire** : ouvre le panneau d'un garde dès le début (sans l'avoir aidé).
+- **À observer** : très peu de lignes (son avis sur le roi, sur toi : « je me méfie de toi ») et « Je ne te connais pas assez pour t'en dire plus ». Plus il t'apprécie, plus il en dit.
+
+### 60. La recrue de la garde
+- **À faire** : ouvre le panneau de Gautier (porte du château) une fois qu'il t'apprécie un peu (offre-lui de l'or).
+- **À observer** : « Si l'un de nous tombait, le capitaine prendrait Berthe : c'est le paysan qu'il apprécie le plus. » (le nom change si le capitaine apprécie quelqu'un d'autre). Si un garde meurt, c'est bien ce paysan qui devient garde.
+
+### 61. Une rumeur et sa source
+- **À faire** : dis à Aude que Raoul a volé Gervais, attends qu'elle en parle à quelqu'un (le soir, à la taverne), puis ouvre le panneau de cette personne.
+- **À observer** : « Raoul a volé de l'or à Gervais. (Aude me l'a dit) » ; plus loin dans la chaîne : « (il paraît) ». Son avis sur Raoul baisse, avec cette raison.
+
+### 62. Le trésor
+- **Adresse** : http://localhost:5173/?jour=2&heure=10&x=50&y=10
+- **À faire** : approche le coffre de la grande salle ; le rappel de touche dit « E fouiller le trésor du roi ». Vide-le sous les yeux du roi… ou quand il n'est pas là, puis attends qu'il revienne.
+- **À observer** : le roi crie « On a pillé le trésor du roi ! » quand il voit le coffre vide ; la nouvelle circule (« Le trésor du roi a été pillé ! »). Au jour 4, si le trésor est vide : « Les gardes n'ont pas été payés cette semaine ! ».
+
+### 63. Le soutien qui se sait
+- **À faire** : aide plusieurs paysans jusqu'à ce qu'ils t'apprécient beaucoup, puis ouvre le panneau d'un autre villageois quelques heures plus tard.
+- **À observer** : « Josse dit qu'il te suivrait, le jour venu. (Guillemette me l'a dit) ».
+
+### 64. Les indices du monde (tour du village)
+- **À faire** : fais-toi apprécier et ouvre le panneau de chacun.
+- **À observer** :
+  - Thibaut, la vision : « La nuit, on ne voit pas à trois pas… personne n'a d'yeux dans le dos ».
+  - Guillemette, le sommeil léger, et son mari attendu à 23 h.
+  - Arnaud, les poches vidées à 22 h.
+  - Fulbert, la rivière.
+  - Perrin, le dîner du roi à 18 h et 19 h.
+  - Mahaut, « d'autres choses » à vendre.
+  - Gervais, la taverne et le menteur démasqué.
+  - Isaure, l'audience du roi à 9 h et 19 h.
+  - Baudouin, le vote.
+  - Hugo, le coup d'État.
+  - Aldric, la paie des gardes et le trésor.
+  - Roland, la méfiance envers l'étranger, et le petit larcin qu'il ne voit pas chez quelqu'un qu'il aime bien.
+  - Un garde, au rôle : les peines, la dague dans le dos.
+
+### 65. Une porte fermée
+- **À faire** : essaie d'entrer dans une maison vide le jour, puis n'importe où la nuit.
+- **À observer** : « C'est fermé. Personne d'éveillé n'est là pour t'ouvrir. » / « C'est fermé : la nuit, tout le monde a verrouillé sa porte. »

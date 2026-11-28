@@ -2,6 +2,14 @@
 
 > Règle (validée) : **à terme, toute mécanique doit avoir un indice quelque part**, de préférence dans un dialogue (panneau, « Quoi de neuf ? », « Quel est ton rôle ? »), sinon par un bandeau ou un signe visuel.
 > Légende : ✅ présenté clairement · 🟡 en partie (vague, ou seulement après coup) · ❌ rien.
+>
+> **Statut : toutes les propositions sont en place** (les colonnes « Aujourd'hui » décrivent l'état *avant*). Où les trouver :
+> - le **panneau** (« Qu'est-ce qui se passe en ce moment ? ») : la phrase « Ce qui me trotte dans la tête » de chacun (`src/data/thoughts.ts`), les certitudes, les raisons (« tu m'as déjà beaucoup donné », « on ne te voit plus beaucoup », « tu es un étranger… ») ;
+> - **« Quoi de neuf ? »** : la coutume du jour et du lendemain ;
+> - **« Quel est ton rôle ? »** (gardes) : les peines, la dague dans le dos, achever à terre ;
+> - les **bandeaux** : « C'est fermé… », « Au matin, ta dette sera payée », l'objet qui coule ;
+> - la **surbrillance** : « E fouiller le trésor du roi ».
+> Seule option non faite : afficher le cône de vue des PNJ (en debug) ; la vision est expliquée par Thibaut.
 
 ---
 

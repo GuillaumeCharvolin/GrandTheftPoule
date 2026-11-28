@@ -1,6 +1,6 @@
 # Les panneaux de discussion — proposition (à relire)
 
-> Statut : **proposition**, à relire et annoter. Rien n'est codé.
+> Statut : **codé** (`src/sim/panel.ts`, phrases dans `src/data/thoughts.ts`). La lettre du roi est en pause.
 > Décisions de base (validées) : on ne garde que **des opinions sur des personnes** (un score), et **les faits leur servent de raisons**. **Les faits circulent, pas les états** (trésor, soutien) : on ne connaît un état que par les faits qui en découlent.
 
 ---

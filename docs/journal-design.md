@@ -695,3 +695,14 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 
 **Question :** faut-il découper l'opinion en plusieurs dimensions (affection, confiance, peur, respect) ?
 **Réponse :** non, on garde un score unique tout simple pour l'instant.
+
+## Q48–Q51 — Où tricher sur l'information ?
+
+**Proposition :** ne pas tricher sur ce que le joueur peut cacher, fausser ou devancer ; tricher ailleurs. Zones grises : le trésor, le soutien du village, les propriétaires d'objets.
+
+**Réponses :**
+- Q48 : cacher et fausser, oui. « Devancer », pas convaincu : mentir sur le trésor n'a pas vraiment de sens (ça contredit le fait que les gardes sont payés), on ne voit pas le levier. Limite du jeu : ça devient vite ingérable si tout le monde a une opinion sur chaque fait, mais c'est ce qui permet de mentir.
+- Q49 (trésor), Q50 (soutien) : pas tranché, « hyper compliqué ».
+- Q51 : les PNJ ne reconnaissent pas les objets. Le système « mettre un objet sur quelqu'un » sera à retravailler (MVP ou pas ?).
+- Idée : un **panneau d'opinion visible** quand on parle à un PNJ (« Qu'est-ce que tu penses de ce qui se passe en ce moment ? ») : ses faits importants et son avis sur chacun. Retravailler croyances / opinions pour un système lisible et applicable partout.
+- Doute : faire un MVP, ou une base pour le vrai jeu ?

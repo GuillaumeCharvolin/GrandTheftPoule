@@ -62,8 +62,9 @@ Comme N1, mais tu fais condamner quelqu'un d'autre pour la mort du roi **avant l
    - **L'arme** : avant 22 h (avant qu'il vide ses poches), glisse ta dague dans sa poche, par derrière (R). Raoul est à la fête, sur la place ou à la taverne. Un garde qui le voit avec la dague, une fois le meurtre connu, tient un **indice** (« Raoul a une dague… comme l'assassin du roi ! »). Tu peux aussi le dénoncer : le garde le fouille.
    - **L'accusation** : dis à un garde qui n'a pas vu le roi récemment, par exemple Thibaut à la porte, la nuit : **Dire que → Raoul a tué Aldric**. Répète-le à d'autres (Gervais, Aude, à la taverne) : au procès, chaque bouche compte.
    - Le garde rapporte au capitaine, qui apprend la mort du roi (la succession s'ouvre) et fait arrêter Raoul. L'indice plus l'accusation suffisent.
-4. **Jour 6, 8 h — le procès.** Raoul est jugé, et le verdict est annoncé à tout le village. Coupable : « La cour est rassurée : Raoul a été condamné pour la mort du roi. Le vote se fera sans méfiance. »
-5. **Jour 6, 9 h — le vote**, sans méfiance : le sang royal ne compte plus double, et tu n'es plus suspect.
+4. **Jour 6, 9 h — la cour attend.** Raoul n'a pas encore été pris : « La cour reporte le vote à demain : elle attend que Raoul, accusé de la mort du roi, soit jugé. » (deux reports au plus). Dans la journée, les gardes l'arrêtent.
+5. **Jour 7, 8 h — le procès.** Raoul est jugé, et le verdict est annoncé à tout le village. Coupable : « La cour est rassurée : Raoul a été condamné pour la mort du roi. Le vote se fera sans méfiance. »
+6. **Jour 7, 9 h — le vote**, sans méfiance : le sang royal ne compte plus double, et tu n'es plus suspect. Vérifié en simulation : avec des nobles qui t'apprécient seulement « plutôt bien », tu es élu, alors que sans bouc émissaire, c'est Isaure qui l'emporte.
 - **Risques** : si Raoul est acquitté, le juge remonte la rumeur. Si elle mène à toi, c'est un faux témoignage : tu es recherché.
 - **Mécaniques couvertes** : dague dans le dos, glisser un objet, poches vidées à 22 h, indice, dénonciation, mensonge (« Dire que »), ce qu'on a vu récemment (on ne ment pas à celui qui a vu le roi vivant), rapports au capitaine, succession, procès, verdict public, meurtre résolu qui calme la cour, faux témoignage.
 

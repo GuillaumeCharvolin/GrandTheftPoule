@@ -69,6 +69,8 @@ export class World {
   voteSuspicion = false;
   /** Le roi dont on attend le successeur (pour savoir si son meurtre a été jugé). */
   deadKing?: string;
+  /** Combien de fois le vote a été reporté pour attendre un procès (deux au plus). */
+  votePostponed = 0;
   /** Dernier message « C'est fermé » (pour ne pas le répéter à chaque pas). */
   doorMsgAt = -Infinity;
   /** Le joueur est devenu roi. */

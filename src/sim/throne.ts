@@ -145,7 +145,18 @@ export function voteScore(world: World, voter: Character, c: Character): number 
 }
 
 export function runVote(world: World): void {
+  // La cour attend que la justice passe : un suspect du meurtre du roi est recherché ou attend son procès.
+  const pending = Object.entries({ ...world.wanted, ...world.trials })
+    .filter(([, w]) => aboutDeadKing(world, w.crimes)).map(([id]) => world.byId(id));
+  if (world.voteSuspicion && pending.length && world.votePostponed < 2 && world.voteAt !== undefined) {
+    world.votePostponed++;
+    world.voteAt += 600;
+    const who = pending[0]!;
+    world.say(`La cour reporte le vote à demain : elle attend que ${who.isPlayer ? 'l\'étranger' : who.name}, accusé de la mort du roi, soit jugé.`);
+    return;
+  }
   world.voteAt = undefined;
+  world.votePostponed = 0;
   const vs = voters(world);
   if (vs.length === 0) {
     world.say('Il n\'y a plus de nobles pour voter : le trône reste vide.');
@@ -436,12 +447,17 @@ export function declareSupport(world: World): void {
  */
 export function kingsMurderSolved(world: World, convicted: Character, crimes: number[]): void {
   if (!world.voteSuspicion || world.voteAt === undefined || !world.deadKing) return;
-  const about = crimes.some((id) => {
-    const e = world.eventById(id);
-    return !!e && (deathOf(e) === world.deadKing || e.target === world.deadKing || e.itemOwner === world.deadKing);
-  });
-  if (!about) return;
+  if (!aboutDeadKing(world, crimes)) return;
   world.voteSuspicion = false;
   const name = convicted.isPlayer ? 'l\'étranger' : convicted.name;
   world.say(`La cour est rassurée : ${name} a été condamné pour la mort du roi. Le vote se fera sans méfiance.`);
+}
+
+/** Ces crimes concernent-ils la mort du roi défunt ? */
+function aboutDeadKing(world: World, crimes: number[]): boolean {
+  if (!world.deadKing) return false;
+  return crimes.some((id) => {
+    const e = world.eventById(id);
+    return !!e && (deathOf(e) === world.deadKing || e.target === world.deadKing || e.itemOwner === world.deadKing);
+  });
 }

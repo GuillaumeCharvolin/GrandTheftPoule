@@ -770,3 +770,9 @@ Le jeu s'appelle **Grand Theft Poule** (dépôt renommé, rendu public). Les Jok
 - **Trop de texte** dans certaines bulles.
 - **Le vote ne porte que sur les nobles et le joueur** : bizarre.
 - **Direction** : il faudra tricher pour rendre les systèmes lisibles ; le joueur s'amuse avec ce qu'il manipule, d'autres systèmes restent implacables. Revoir horaires et actions, enrichir les rôles et comportements (chaînes de remplacement : pas de capitaine → on va voir le roi ; le roi agit directement…), et **se mettre au clair avec des diagrammes** : `docs/systemes.md`.
+
+## 0.2 : souple / implacable, dialogues de rue, rôles (discussion)
+- Les dialogues des PNJ sont sous-exploités : quand on **croise** quelqu'un, il pourrait lancer une courte phrase (pique s'il ne nous aime pas, info importante…). Proposition dans `roles-0.2.md`.
+- **Revoir les rôles un par un** (l'utilisateur dit ce que chacun devrait faire) : support `roles-0.2.md`, avec l'organigramme de qui peut devenir qui. **Résilience des rôles** : tout un organigramme de remplacement (comme le recrutement des paysans en garde).
+- **Long terme (hors 0.2)** : le joueur pourra **endosser des grades** (garde, capitaine… roi) et en assurer les fonctions. À garder en tête : décrire les rôles par des devoirs et des gestes, pas par des scripts.
+- **Annoncer les occasions** (« le roi dîne seul les soirs de fête ») : **non** ; c'est au joueur d'observer et de préparer un plan.

@@ -13,7 +13,7 @@ export const THOUGHTS_BY_ID: Record<string, string> = {
   gautier: 'On manque toujours de bras à la garde. {Si-tombe}, le capitaine prendrait {recrue} : c\'est le paysan qu\'il apprécie le plus.',
   roland: 'Je me méfie des étrangers, comme tous les gardes. Mais je respecte ceux qui aident le village. Et un petit larcin, je ne le vois pas toujours… chez quelqu\'un que j\'aime bien.',
   thibaut: 'La nuit, on ne voit pas à trois pas. Et personne n\'a d\'yeux dans le dos : c\'est par derrière qu\'on se fait surprendre.',
-  colin: 'Le capitaine fait passer les ordres à la relève, à 7 h et 19 h. Un avis de recherche met du temps à faire le tour de la garde.',
+  colin: 'Chaque jour 2, je pars le matin par la route de l\'Est porter la lettre de paix du roi. Si elle n\'arrivait pas, l\'Est menacerait de nous faire la guerre… et le roi perdrait beaucoup de légitimité aux yeux de tous. Au retour, le capitaine me fait passer les ordres à la relève.',
   josse: 'L\'impôt est lourd. Si on cessait tous de payer, le trésor du roi se viderait, et il ne pourrait plus payer ses gardes. Alors, si quelqu\'un en qui on croit nous appelait à nous soulever, le peuple choisirait son roi.',
   guillemette: 'J\'ai le sommeil léger : le moindre bruit me réveille. Et si Josse n\'est pas rentré à 23 h, je m\'inquiète.',
   raoul: 'Josse et moi, c\'est la guerre depuis toujours. Lui, je ne le défendrai jamais.',
@@ -25,7 +25,7 @@ export const THOUGHTS_BY_ID: Record<string, string> = {
   mahaut: 'Je vends des remèdes… et d\'autres choses, pour qui sait demander.',
   perrin: 'Le plat du roi est servi à 18 h dans la grande salle ; il dîne à 19 h, sous l\'œil du capitaine.',
   gervais: 'Le soir, tout le village passe ici. Si tu veux qu\'une nouvelle circule, c\'est l\'endroit : une rumeur bien placée fait plus de mal que mille médisances, chacun la répète et la croit. Mais gare : un menteur démasqué au procès, on remonte jusqu\'à lui.',
-  ysengrin: 'Je rachète tout, au jour du marché, sans poser de questions.',
+  ysengrin: 'Je rachète tout, au jour du marché, sans poser de questions. Et chez moi, à l\'Est, on dit que sans la lettre de paix de votre roi, ce serait la guerre.',
 };
 
 /** Pour une charge (si le personnage n'a pas de phrase à lui : un nouveau roi, un nouveau capitaine…). */
@@ -33,6 +33,7 @@ export const THOUGHTS_BY_CHARGE: Record<string, string> = {
   roi: 'Ma garde m\'est fidèle tant que je la paie, au jour 4, avec le trésor de la grande salle. Le trésor se remplit de l\'impôt des paysans.',
   capitaine: 'La garde suit le roi tant qu\'il la paie et qu\'elle le respecte. {Si-tombe}, je prendrais {recrue} dans la garde : c\'est le paysan que j\'apprécie le plus.',
   collecteur: 'Je collecte l\'impôt au jour 1. Si les paysans cessaient de payer, le trésor se viderait.',
+  messager: 'Chaque jour 2, je porte la lettre de paix du roi à l\'Est. Sans elle, l\'Est menacerait de nous faire la guerre, et le roi perdrait beaucoup de légitimité.',
 };
 
 /** Pour un métier (les nouveaux venus, ceux qui ont changé de métier). */

@@ -337,7 +337,7 @@ function weekHint(world: World): string {
 /** Ce qui se passe d'habitude, jour par jour (la coutume, que tout le monde connaît). */
 const CUSTOM: Record<number, string | undefined> = {
   1: 'le jour de l\'impôt : la collectrice fait sa tournée le matin',
-  2: undefined,
+  2: 'le jour du messager : il porte la lettre de paix du roi au royaume de l\'Est',
   3: 'jour de marché : le marchand de l\'Est est sur la place',
   4: 'la réunion des gardes, de 20 h à 22 h : ils touchent leur paie, et le capitaine juge les petits vols',
   5: 'la fête : le soir, tout le village est à la taverne ou sur la place',

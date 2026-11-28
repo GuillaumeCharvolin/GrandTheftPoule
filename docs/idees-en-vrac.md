@@ -52,7 +52,7 @@ Pistes pour un revenu honnête :
 - **Récolter seul** : ramasser du bois mort, pêcher, cueillir des herbes (pour Mahaut), sans voler personne.
 - **Des services payés** : escorter le collecteur, porter la lettre de paix à la place du messager, garder une maison.
 
-## La lettre du roi (en pause)
+## La lettre du roi (reprise : facilitateur, voir GDD)
 Mécanique actuelle : le messager porte la lettre de paix à l'Est au jour 2 ; sans elle, menace de guerre, le roi perd la faveur de ceux qui le savent. Jugée pas assez explicite pour le joueur. À repenser plus tard (comment le joueur la découvre, ce qu'il y gagne).
 
 ## Bousculer le roi (retour de test)

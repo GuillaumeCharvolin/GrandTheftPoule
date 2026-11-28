@@ -728,3 +728,10 @@ Victoire par le peuple obtenue : le jeu est agréable, on se balade facilement, 
 ## Fins du royaume et apparence (décisions)
 - **Game over** pour les situations limites, sans alerte ni indice (c'est un garde-fou de test pour le MVP, comme la mort) : boucher (5 morts), plus de noblesse, moins de 2 gardes, moins de 4 paysans, plus d'artisans, moins de 12 habitants. Message RP, puis on peut continuer pour tester.
 - **Apparence** : ceinture = foyer, teinte de peau, cheveux (longs pour les femmes), barbe pour certains hommes. Pas d'accessoires ni de tailles (risque de faire croire à des mécaniques).
+
+## Ce qui reste pour le MVP (décisions)
+- **Recommencer la journée** (sauvegarde du matin) : on garde tel quel.
+- **Le Joker** sort de la feuille de route : c'était une idée « si le projet manquait d'ambition » ; il est déjà très ambitieux, et l'originalité vient des mécaniques. **Le jeu sera renommé** (nom à choisir).
+- **La lettre du roi** reprend : un simple facilitateur pour prendre la couronne. Colin : « si elle n'arrivait pas, l'Est menacerait de nous faire la guerre… et le roi perdrait beaucoup de légitimité » ; Ysengrin et la coutume du jour 2 en parlent aussi. Une raison de plus de tuer quelqu'un.
+- **Mise en ligne** : publication automatique sur GitHub Pages à chaque push (`.github/workflows/pages.yml`), après les tests.
+- **Écran d'introduction** revu : le but, les chemins à découvrir, le panneau, toutes les touches.

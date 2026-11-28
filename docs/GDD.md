@@ -255,7 +255,7 @@ Le contenu est figé : **les 3 chemins vers le trône + le messager du roi**. Se
 - **Appauvrir le roi et gagner la faveur des paysans** : grève de l'impôt ou pillage du trésor (un crime grave). Le peuple ne se soulève que **si le joueur le lui demande** (« Soulève-toi avec moi contre le roi ! »), si le paysan l'apprécie, et s'il **sait** que le roi est ruiné (il a vu ou entendu « le trésor a été pillé » ou « les gardes n'ont pas été payés »). Quand plus de la moitié des paysans a promis, le village se soulève.
 - **Tuer le roi et gagner la faveur des nobles** (vote).
 - **Gagner la faveur des soldats** (coup d'État) : plus dur, car les gardes ont un a priori négatif sur l'étranger. Chemins détournés possibles : aider un villageois, puis tuer un garde pour que le capitaine recrute ton ami.
-- ⏸️ **Le messager et la lettre de paix : en pause** (pas assez explicite pour le joueur ; on y reviendra).
+- **Le messager et la lettre de paix** : un facilitateur. Chaque jour 2, le messager porte la lettre du roi à l'Est ; si elle n'arrive pas, l'Est menace de faire la guerre et le roi perd sa légitimité (l'estime de tous ceux qui le savent baisse chaque matin). Indices : Colin, Ysengrin, la coutume du jour 2. Une raison de plus de tuer quelqu'un.
 - **Règle** : à terme, **toute mécanique a un indice quelque part** (de préférence un dialogue). Voir `audit-indices.md`.
 
 ## Les fins du royaume (MVP, validé)

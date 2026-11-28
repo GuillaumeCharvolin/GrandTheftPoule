@@ -2,7 +2,7 @@
 
 Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 
-## Phase actuelle : IMPLÉMENTATION DU MVP « Un village, un Joker »
+## Phase actuelle : FINITION DU MVP « Un village » (le Joker est abandonné ; le jeu sera renommé)
 - Le design est formalisé dans `docs/` (GDD, village du MVP, architecture).
 - Claude écrit le code ; l'utilisateur lance le jeu et dit ce qui marche ou non. Il ne veut pas entrer dans les détails du code.
 - Avancer par incréments (voir `docs/architecture.md`), avec des tests automatiques de la simulation et des captures d'écran (`node scripts/screenshot.cjs <url> <png>`).

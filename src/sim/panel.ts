@@ -13,7 +13,7 @@ import { confidenceOf, describeFact, keepsQuiet, knowsDeath, obsolete } from './
 import { opinion } from './social';
 import { chargesOf, realRank } from './charges';
 import { candidates } from './throne';
-import { nextRecruit } from './missions';
+import { fallsBeforeRecruit, nextRecruit } from './missions';
 import { reasonsToLike } from './reasons';
 import { customs } from './talk';
 import { isFem, linkOf, START_CHARGES } from '../data/villagers';
@@ -177,7 +177,11 @@ export function thoughtOf(world: World, npc: Character): string {
   const name = (id: string | null | undefined) => (id ? world.byId(id)?.name : undefined) ?? 'personne';
   const heir = world.royalBlood.find((id) => id !== world.charges.roi && world.byId(id)?.alive);
   const recruit = nextRecruit(world);
+  const n = fallsBeforeRecruit(world);
+  const fall = n === 1 ? 'si l\'un de nous tombait' : `si ${['', '', 'deux', 'trois', 'quatre'][n] ?? n} d'entre nous tombaient`;
   return raw
+    .replace('{si-tombe}', fall)
+    .replace('{Si-tombe}', fall.charAt(0).toUpperCase() + fall.slice(1))
     .replace('{recrue}', recruit ? recruit.name : NO_RECRUIT)
     .replace('{heritiere}', heir ? name(heir) : 'Personne')
     .replace('{roi}', name(world.charges.roi))

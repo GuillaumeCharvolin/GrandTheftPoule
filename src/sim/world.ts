@@ -534,7 +534,8 @@ export class World {
       // Le joueur ne franchit une porte fermée que pour sortir.
       if (who?.isPlayer && this.map.tile(tx, ty) === 'porte') {
         const b = this.buildings.byDoor.get(tileKey(tx, ty));
-        const onDoor = b?.doors.some((d) => d.x === Math.floor(who.pos.x) && d.y === Math.floor(who.pos.y));
+        // Déjà sur le seuil (même en partie) : on peut finir de passer, la porte ne se referme pas sur nous.
+        const onDoor = Math.abs(who.pos.x - (tx + 0.5)) < 0.5 + r && Math.abs(who.pos.y - (ty + 0.5)) < 0.5 + r;
         if (b && !onDoor && !inBuilding(b, who.pos) && !doorOpen(b, this.characters, this.clock.hour, this.clock.t)) {
           // Une fois de temps en temps, on le dit (sinon le joueur croit à un mur).
           if (this.clock.t - this.doorMsgAt > 5) {

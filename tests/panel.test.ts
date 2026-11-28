@@ -41,8 +41,9 @@ describe('le panneau « Qu\'est-ce qui se passe en ce moment ? »', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     const predicted = nextRecruit(world)!;
     expect(thoughtOf(world, world.byId('gautier')!)).toContain(predicted.name);
-    // On retire des gardes jusqu'à ce que le capitaine doive recruter un paysan.
-    for (const id of ['roland', 'gautier', 'thibaut']) {
+    // Colin est en surplus : il faut que DEUX gardes tombent, et la phrase le dit.
+    expect(thoughtOf(world, world.byId('gautier')!)).toMatch(/Si deux d'entre nous tombaient/);
+    for (const id of ['roland', 'thibaut']) {
       const g = world.byId(id)!;
       world.kill(g, undefined, 'meurt');
       learn(world, world.byId('hugo')!, world.events.find((e) => e.verb === 'meurt' && e.actor === id)!, 'entendu');
@@ -89,5 +90,31 @@ describe('pas de doublons', () => {
     for (let i = 0; i < 2; i++) learn(world, g, world.addFact({ actor: 'aldric', verb: 'non-paye', crime: null, pos: { x: 1, y: 1 } }), 'entendu', 'josse');
     const texts = panelFor(world, g).facts.map((f) => f.text);
     expect(new Set(texts).size).toBe(texts.length);
+  });
+});
+
+describe('portes et potions', () => {
+  it('on sort toujours d\'une maison fermée, sans rester coincé sur le seuil', () => {
+    const world = new World({ startDay: 2, startHour: 23 });
+    const b = world.buildingAt({ x: 17.5, y: 17.5 })!; // la ferme de Raoul (son coffre)
+    const door = b.doors[0];
+    const inside = [...b.tiles].map((k) => k.split(',').map(Number)).find(([x, y]) => Math.abs(x - door.x) + Math.abs(y - door.y) === 1)!;
+    const p = world.player;
+    p.pos = { x: inside[0] + 0.5, y: inside[1] + 0.5 };
+    const dir = { x: door.x - inside[0], y: door.y - inside[1] };
+    world.intent.move = dir;
+    for (let i = 0; i < 60; i++) world.step(1 / 20);
+    expect(world.buildingAt(p.pos)).toBeUndefined();
+    expect(Math.hypot(p.pos.x - (door.x + 0.5), p.pos.y - (door.y + 0.5))).toBeGreaterThan(0.9);
+  });
+
+  it('la potion de soin rend toute la santé', async () => {
+    const { consume } = await import('../src/sim/actions');
+    const world = new World({ startDay: 2, startHour: 10 });
+    const p = world.player;
+    p.hp = 2;
+    world.giveItem(p, world.createItem('remede', p.id));
+    expect(consume(world, p).ok).toBe(true);
+    expect(p.hp).toBe(p.maxHp);
   });
 });

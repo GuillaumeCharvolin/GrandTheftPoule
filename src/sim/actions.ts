@@ -272,3 +272,17 @@ export function sell(world: World, actor: Character, buyer: Character, itemId: s
 }
 
 export { COURONNE };
+
+/** Boire ou manger ce qu'on a en main : la potion de soin rend toute la santé, le pain un peu. */
+export function consume(world: World, actor: Character): ActionResult {
+  const id = heldItemId(actor);
+  const item = id ? world.items.get(id) : undefined;
+  if (!item || !ITEM_INFO[item.kind].food) return fail('Tu n\'as rien à boire ou à manger en main.');
+  const before = actor.hp;
+  if (item.kind === 'remede') actor.hp = actor.maxHp;
+  else if (item.kind === 'pain') actor.hp = Math.min(actor.maxHp, actor.hp + 2);
+  world.removeItem(item.id);
+  const healed = actor.hp - before;
+  if (item.kind === 'biere') return { ok: true, message: 'Tu bois ta chope. Santé !' };
+  return { ok: true, message: healed > 0 ? `Tu reprends des forces (+${healed} PV).` : 'Tu te sens bien.' };
+}

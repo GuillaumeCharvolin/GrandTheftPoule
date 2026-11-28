@@ -84,6 +84,13 @@ export function recruits(world: World, cap: Character): Character[] {
     .sort((a, b) => opinion(cap, b.id) - opinion(cap, a.id));
 }
 
+/** Combien de gardes doivent tomber avant qu'un paysan soit recruté (les gardes en surplus sont d'abord déplacés). */
+export function fallsBeforeRecruit(world: World): number {
+  const alive = world.npcs.filter((g) => g.alive && g.cls === 'garde').length;
+  const needed = Object.values(TUNING.postesRequis).reduce((a, b) => a + b, 0);
+  return Math.max(1, alive - needed + 1);
+}
+
 /** Le premier paysan que le capitaine recruterait si la garde manquait de bras (ce que les gardes savent). */
 export function nextRecruit(world: World): Character | undefined {
   const cap = world.charges.capitaine ? world.byId(world.charges.capitaine) : undefined;

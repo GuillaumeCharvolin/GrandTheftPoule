@@ -54,3 +54,6 @@ Pistes pour un revenu honnête :
 
 ## La lettre du roi (en pause)
 Mécanique actuelle : le messager porte la lettre de paix à l'Est au jour 2 ; sans elle, menace de guerre, le roi perd la faveur de ceux qui le savent. Jugée pas assez explicite pour le joueur. À repenser plus tard (comment le joueur la découvre, ce qu'il y gagne).
+
+## Bousculer le roi (retour de test)
+On peut bousculer le roi pour qu'il s'enfuie, puis piller le trésor : les gardes ne réagissent pas (personne ne les appelle). Acceptable pour le MVP. Piste : la victime (surtout le roi) crie « À la garde ! » et les gardes à portée de voix accourent.

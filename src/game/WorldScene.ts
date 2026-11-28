@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import { World } from '../sim/world';
 import { CLASS_LABEL, isKO, type Character } from '../sim/character';
 import { isAsleep, isBehind } from '../sim/perception';
-import { attack, buy, BUYERS, characterInFront, itemInReach, isWorking, put, sell, SHOPS, take, TALK_REACH, type ActionResult } from '../sim/actions';
+import { attack, buy, consume, BUYERS, characterInFront, itemInReach, isWorking, put, sell, SHOPS, take, TALK_REACH, type ActionResult } from '../sim/actions';
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
@@ -129,7 +129,7 @@ export class WorldScene extends Phaser.Scene {
     this.scene.launch('ui');
 
     const kb = this.input.keyboard!;
-    this.keys = kb.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,Z,Q,T,TAB,E,R,F,C,N,SPACE') as Record<string, Phaser.Input.Keyboard.Key>;
+    this.keys = kb.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,Z,Q,T,TAB,E,R,F,C,N,U,SPACE') as Record<string, Phaser.Input.Keyboard.Key>;
     kb.addCapture('TAB,SPACE');
   }
 
@@ -159,6 +159,7 @@ export class WorldScene extends Phaser.Scene {
       if (just(k.R)) this.report(put(this.world, p));
       if (just(k.SPACE)) this.report(attack(this.world, p));
       if (just(k.C)) this.world.cycleHeld();
+      if (just(k.U)) this.report(consume(this.world, p));
       if (just(k.F)) this.talk();
       if (just(k.N)) this.sleep();
     }

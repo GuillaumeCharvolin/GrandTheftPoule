@@ -1,15 +1,16 @@
 // « Ce qui me trotte dans la tête » : une phrase par personnage, dans son panneau de discussion.
 // C'est là que le joueur découvre les mécaniques du monde (voir docs/audit-indices.md et docs/panneaux-discussion.md).
 // Ordre de recherche : par personnage, puis par charge, puis par métier.
-// Jetons remplacés à l'affichage : {recrue} (le paysan que le capitaine recruterait), {heritiere}, {roi}, {capitaine}.
+// Jetons remplacés à l'affichage : {recrue} (le paysan que le capitaine recruterait), {si-tombe} / {Si-tombe}
+// (« si l'un de nous tombait », « si deux d'entre nous tombaient »… selon les gardes en surplus), {heritiere}, {roi}, {capitaine}.
 
 export const THOUGHTS_BY_ID: Record<string, string> = {
   aldric: 'Ma garde m\'est fidèle tant que je la paie, au jour 4, avec le trésor de la grande salle. Et le trésor se remplit de l\'impôt des paysans, au jour 1. La fête du jour 5 coûte cher, aussi. Je confie mes charges à ceux en qui j\'ai confiance.',
   isaure: 'Père règne. Il n\'a jamais manqué une audience : à 9 h sur son trône, à 19 h à table. Un jour, ce sera moi : j\'ai le sang royal… si la cour le veut bien.',
   ermengarde: 'Je collecte l\'impôt au jour 1 et je le dépose au trésor avant 13 h. Les paysans grognent : s\'ils cessaient de payer, je reviendrais les mains vides.',
   baudouin: 'Si le roi mourait, c\'est nous, les nobles, qui choisirions son successeur, le lendemain à 9 h. {heritiere} a le sang royal… mais une voix se gagne, par des cadeaux et des services.',
-  hugo: 'La garde suit le roi tant qu\'il la paie et qu\'elle le respecte. Si un jour mes hommes respectaient quelqu\'un d\'autre davantage… Et si l\'un de nous tombait, je prendrais {recrue} dans la garde : c\'est le paysan que j\'apprécie le plus.',
-  gautier: 'On manque toujours de bras à la garde. Si l\'un de nous tombait, le capitaine prendrait {recrue} : c\'est le paysan qu\'il apprécie le plus.',
+  hugo: 'La garde suit le roi tant qu\'il la paie et qu\'elle le respecte. Si un jour mes hommes respectaient quelqu\'un d\'autre davantage… Et {si-tombe}, je prendrais {recrue} dans la garde : c\'est le paysan que j\'apprécie le plus.',
+  gautier: 'On manque toujours de bras à la garde. {Si-tombe}, le capitaine prendrait {recrue} : c\'est le paysan qu\'il apprécie le plus.',
   roland: 'Je me méfie des étrangers, comme tous les gardes. Mais je respecte ceux qui aident le village. Et un petit larcin, je ne le vois pas toujours… chez quelqu\'un que j\'aime bien.',
   thibaut: 'La nuit, on ne voit pas à trois pas. Et personne n\'a d\'yeux dans le dos : c\'est par derrière qu\'on se fait surprendre.',
   colin: 'Le capitaine fait passer les ordres à la relève, à 7 h et 19 h. Un avis de recherche met du temps à faire le tour de la garde.',
@@ -30,7 +31,7 @@ export const THOUGHTS_BY_ID: Record<string, string> = {
 /** Pour une charge (si le personnage n'a pas de phrase à lui : un nouveau roi, un nouveau capitaine…). */
 export const THOUGHTS_BY_CHARGE: Record<string, string> = {
   roi: 'Ma garde m\'est fidèle tant que je la paie, au jour 4, avec le trésor de la grande salle. Le trésor se remplit de l\'impôt des paysans.',
-  capitaine: 'La garde suit le roi tant qu\'il la paie et qu\'elle le respecte. Si l\'un de nous tombait, je prendrais {recrue} dans la garde : c\'est le paysan que j\'apprécie le plus.',
+  capitaine: 'La garde suit le roi tant qu\'il la paie et qu\'elle le respecte. {Si-tombe}, je prendrais {recrue} dans la garde : c\'est le paysan que j\'apprécie le plus.',
   collecteur: 'Je collecte l\'impôt au jour 1. Si les paysans cessaient de payer, le trésor se viderait.',
 };
 

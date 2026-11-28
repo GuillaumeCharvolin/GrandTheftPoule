@@ -51,15 +51,21 @@ export function panelFor(world: World, npc: Character): Panel {
     .filter((x): x is { m: typeof x.m; e: WorldEvent } =>
       !!x.e && interest(x.e) > 0 && !keepsQuiet(npc, x.e) && !obsolete(world, x.e))
     .sort((a, b) => interest(b.e) * confidenceOf(npc, b.e.id) - interest(a.e) * confidenceOf(npc, a.e.id) || b.e.t - a.e.t);
-  const facts: PanelLine[] = known.slice(0, tier.facts).map(({ m, e }) => ({
-    text: describeFact(world, e, npc.id, p.id),
-    note: certainty(world, npc, e, m.source, m.from),
-  }));
+  // Une même phrase ne se dit qu'une fois (deux faits semblables, par exemple deux semaines sans paie).
+  const facts: PanelLine[] = [];
+  const shown: WorldEvent[] = [];
+  for (const { m, e } of known) {
+    if (facts.length >= tier.facts) break;
+    const text = describeFact(world, e, npc.id, p.id);
+    if (facts.some((f) => f.text === text)) continue;
+    facts.push({ text, note: certainty(world, npc, e, m.source, m.from) });
+    shown.push(e);
+  }
   // Il reste de la place : la coutume du jour et du lendemain (ce que tout le monde sait).
   for (const c of customs(world)) if (facts.length < tier.facts && tier.min > -Infinity) facts.push({ text: c, note: 'la coutume' });
 
   // ─── Ce que je pense des gens ───
-  const ids = peopleFor(world, npc, known.slice(0, tier.facts).map((x) => x.e));
+  const ids = peopleFor(world, npc, shown);
   let nPeople = tier.people;
   if (facts.length + nPeople < 2) nPeople = 2 - facts.length; // au moins 2 informations
   const people: PanelLine[] = ids.slice(0, nPeople).map((id) => {

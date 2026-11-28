@@ -8,7 +8,7 @@ import { attack, buy, BUYERS, characterInFront, itemInReach, isWorking, put, sel
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
-import { askFate, askJustice, explainRole, hoursLeft, askOpinion, askRumor, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
+import { askFate, askJustice, explainRole, hoursLeft, askOpinion, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
 import { denounce, taxpayers } from '../sim/missions';
 import { askCoup, askTaxStrike } from '../sim/throne';
 import { panelFor } from '../sim/panel';
@@ -320,6 +320,7 @@ export class WorldScene extends Phaser.Scene {
     this.ui.openMenu({
       title: this.who(npc),
       options: [
+        ...(SHOPS[npc.id] || BUYERS.has(npc.id) ? [{ label: 'Boutique…', action: () => this.shop(npc) }] : []),
         { label: 'Demander…', action: () => this.talkAsk(npc) },
         { label: 'Dire…', action: () => this.talkSay(npc) },
         { label: 'Proposer…', action: () => this.talkOffer(npc) },
@@ -366,19 +367,6 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  /** « Quoi de neuf ? », avec la possibilité de demander « Et quoi d'autre ? ». */
-  private answerRumor(npc: Character): void {
-    const r = askRumor(this.world, npc);
-    this.ui.openMenu({
-      title: `${npc.name} : « ${r.text} »`,
-      options: [
-        { label: '« Et quoi d\'autre ? »', action: () => this.answerRumor(npc) },
-        { label: 'Continuer', action: () => this.talkRoot(npc) },
-        { label: 'Au revoir', action: () => {} },
-      ],
-    });
-  }
-
   /** Choisir une personne : d'abord une catégorie (autour de toi, château, garde, village), puis la personne. */
   private choosePerson(title: string, npc: Character, cb: (id: string) => void, opts: { includeMe?: boolean; includeDead?: boolean } = {}): void {
     const w = this.world;
@@ -413,7 +401,6 @@ export class WorldScene extends Phaser.Scene {
     const w = this.world;
     const options: MenuOption[] = [
       { label: '« Qu\'est-ce qui se passe en ce moment ? »', action: () => this.showPanel(npc) },
-      { label: '« Quoi de neuf ? »', action: () => this.answerRumor(npc) },
       { label: '« Que penses-tu de… ? »', action: () => this.choosePerson('Que penses-tu de… ?', npc, (id) => this.answer(npc, askOpinion(w, npc, id)), { includeMe: true }) },
       { label: '« Quel est ton rôle ? »', action: () => this.answer(npc, explainRole(w, npc)) },
     ];
@@ -471,6 +458,28 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
+  /** La boutique d'un marchand : acheter (et vendre, chez le receleur). */
+  private shop(npc: Character): void {
+    const w = this.world;
+    const p = w.player;
+    if (!isWorking(npc)) return this.answer(npc, { ok: false, text: 'Je ne vends rien pour l\'instant. Reviens quand je tiens boutique.' });
+    const options: MenuOption[] = [];
+    for (const kind of SHOPS[npc.id] ?? []) {
+      options.push({ label: `Acheter : ${ITEM_INFO[kind].label} (${ITEM_INFO[kind].value} or)`, action: () => this.answer(npc, buy(w, p, npc, kind)) });
+    }
+    if (BUYERS.has(npc.id)) {
+      for (const id of p.inventory) {
+        const item = w.items.get(id)!;
+        options.push({
+          label: `Vendre : ${itemLabel(item)} (${Math.max(1, Math.floor(ITEM_INFO[item.kind].value / 2))} or)`,
+          action: () => this.answer(npc, sell(w, p, npc, id)),
+        });
+      }
+    }
+    options.push({ label: '← Retour', action: () => this.talkRoot(npc) });
+    this.ui.openMenu({ title: `Boutique de ${npc.name} (tu as ${p.gold} or)`, options });
+  }
+
   private talkOffer(npc: Character): void {
     const w = this.world;
     const p = w.player;
@@ -504,20 +513,6 @@ export class WorldScene extends Phaser.Scene {
           ],
         }),
       });
-    }
-    if (SHOPS[npc.id] && isWorking(npc)) {
-      for (const kind of SHOPS[npc.id]) {
-        options.push({ label: `Acheter : ${ITEM_INFO[kind].label} (${ITEM_INFO[kind].value} or)`, action: () => this.answer(npc, buy(w, p, npc, kind)) });
-      }
-    }
-    if (BUYERS.has(npc.id) && isWorking(npc)) {
-      for (const id of p.inventory) {
-        const item = w.items.get(id)!;
-        options.push({
-          label: `Vendre : ${itemLabel(item)} (${Math.max(1, Math.floor(ITEM_INFO[item.kind].value / 2))} or)`,
-          action: () => this.answer(npc, sell(w, p, npc, id)),
-        });
-      }
     }
     if (w.charges.collecteur === p.id && w.charges.roi === npc.id && w.taxCollectedByPlayer > 0) {
       options.push({ label: 'Remettre l\'impôt collecté', action: () => this.answer(npc, handTaxToKing(w)) });
@@ -672,11 +667,13 @@ export class WorldScene extends Phaser.Scene {
       const dist = Math.hypot(c.pos.x - p.pos.x, c.pos.y - p.pos.y);
       const near = dist < 4;
       const asleep = c.alive && !ko && isAsleep(c);
-      const showLabel = c.isPlayer || near || this.debug || (asleep && dist < BUBBLE_ICON_RANGE);
+      // Les marchands qui tiennent boutique s'affichent de loin (« · boutique »).
+      const shopLabel = c.alive && (SHOPS[c.id] || BUYERS.has(c.id)) && isWorking(c) ? ' · boutique' : '';
+      const showLabel = c.isPlayer || near || this.debug || ((asleep || !!shopLabel) && dist < BUBBLE_ICON_RANGE);
       v.label.setVisible(showLabel);
       if (showLabel) {
         const drowned = !c.alive && w.map.tile(Math.floor(c.pos.x), Math.floor(c.pos.y)) === 'eau';
-        const text = drowned ? `${c.name} (sous l'eau)` : !c.alive ? `${c.name} (mort)` : ko ? `${c.name} (assommé)` : asleep ? (near || this.debug ? `${c.name} (dort) z z` : 'z z') : this.debug && !c.isPlayer ? `${c.name} · ${c.brain.activityLabel}` : c.name;
+        const text = drowned ? `${c.name} (sous l'eau)` : !c.alive ? `${c.name} (mort)` : ko ? `${c.name} (assommé)` : asleep ? (near || this.debug ? `${c.name} (dort) z z` : 'z z') : this.debug && !c.isPlayer ? `${c.name} · ${c.brain.activityLabel}` : c.name + shopLabel;
         if (v.label.text !== text) v.label.setText(text);
         v.label.setPosition(x, y - 22).setDepth(9000 + y);
       }

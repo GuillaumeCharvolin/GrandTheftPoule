@@ -711,3 +711,7 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 - Audit des indices (`audit-indices.md`) relu : **toutes les propositions sont validées**.
 - La lettre du roi : **en pause**. « Quoi de neuf ? » reste tel quel. Panneau **par paliers**, 2 informations au minimum.
 - Faits « états » : **option A pour le MVP**. Ils informent (panneaux, dialogues) ; les décisions ne dépendent que de l'opinion. Un fait ne change une décision qu'en changeant l'avis sur quelqu'un (ex. gardes non payés → ils estiment moins le roi).
+
+## Retour de test — victoire par le peuple, boutique, doublons
+**Retour :** « Quoi de neuf ? » est redondant avec le haut du panneau → retiré. L'achat caché dans « Proposer » n'est pas clair → les marchands ont une **Boutique** (menu dédié, « · boutique » au-dessus de leur tête quand ils vendent). Des infos en double dans le panneau (« Guillemette te suivrait » deux fois) → une seule déclaration de soutien par personne, et une même phrase n'apparaît qu'une fois.
+Victoire par le peuple obtenue : le jeu est agréable, on se balade facilement, les interactions sont fluides. Mais la victoire sort de nulle part : vol du trésor sous les yeux du roi seul, et couronné d'un coup.

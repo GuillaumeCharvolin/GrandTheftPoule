@@ -394,7 +394,9 @@ export function declareSupport(world: World): void {
     });
     const supports = opinion(c, p.id) >= threshold;
     if (supports && !mine) {
-      const e = world.addFact({ actor: c.id, verb: 'soutient', target: p.id, crime: null, pos: c.pos });
+      // Une seule déclaration par personne : s'il revient à son avis, c'est la même (pas de doublon qui circule).
+      const old = world.events.find((x) => x.verb === 'soutient' && x.actor === c.id && x.target === p.id);
+      const e = old ?? world.addFact({ actor: c.id, verb: 'soutient', target: p.id, crime: null, pos: c.pos });
       learn(world, c, e, 'vu');
     } else if (!supports && mine) {
       c.memory = c.memory.filter((m) => m !== mine);

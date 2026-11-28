@@ -307,7 +307,7 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 
 ### 59. Le panneau d'un méfiant
 - **À faire** : ouvre le panneau d'un garde dès le début (sans l'avoir aidé).
-- **À observer** : très peu de lignes (son avis sur le roi, sur toi : « je me méfie de toi ») et « Je ne te connais pas assez pour t'en dire plus ». Plus il t'apprécie, plus il en dit.
+- **À observer** : peu de lignes (la coutume, son avis sur le roi et sur toi : « je ne te connais pas vraiment ») et « Je ne te connais pas assez pour t'en dire plus ». Plus il t'apprécie, plus il en dit ; s'il se méfie vraiment de toi, presque rien.
 
 ### 60. La recrue de la garde
 - **À faire** : ouvre le panneau de Gautier (porte du château) une fois qu'il t'apprécie un peu (offre-lui de l'or).

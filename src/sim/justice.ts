@@ -14,6 +14,7 @@ import type { WorldEvent } from './actions';
 import { confidenceOf, corroborated, culprit, isGrave, knows, learn } from './memory';
 import { changeOpinion, opinion } from './social';
 import { canSee, isAsleep } from './perception';
+import { kingsMurderSolved } from './throne';
 import { onLearn } from './bus';
 import { releaseFrom, resetBrain } from './intentions';
 import { COURONNE } from './items';
@@ -173,6 +174,7 @@ export function applySentence(world: World, x: Character, guard: Character): voi
   }
 
   world.judged.push(...w.crimes);
+  kingsMurderSolved(world, x, w.crimes); // pris sur le fait pour la mort du roi
   if (w.sentence === 'execution') {
     execute(world, x, guard);
     return;
@@ -297,6 +299,7 @@ export function runTrial(world: World, accused: Character): void {
   const v = judgeC ? weighTrial(world, accused, w.crimes, judgeC, w.sentence) : undefined;
 
   if (judgeC && v && v.guilty) {
+    kingsMurderSolved(world, accused, w.crimes);
     if (!accused.isPlayer) world.say(`Procès de ${name} : coupable (${w.sentence === 'execution' ? 'la mort' : w.sentence === 'cachot' ? 'le cachot' : 'une amende'}).`);
     if (w.sentence === 'execution') {
       execute(world, accused, judgeC);

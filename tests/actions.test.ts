@@ -27,7 +27,7 @@ describe('prendre', () => {
     hugo.facing = { x: 1, y: 0 };
     const res = take(world, p);
     expect(res.ok).toBe(true);
-    expect(p.gold).toBe(60);
+    expect(p.gold).toBe(40);
     const e = world.events.find((ev) => ev.crime === 'vol')!;
     expect(e.crime).toBe('vol');
     expect(e.witnesses).toContain('hugo');

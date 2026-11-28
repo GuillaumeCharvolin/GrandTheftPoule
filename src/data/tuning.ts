@@ -110,7 +110,7 @@ export const TUNING = {
   poursuiteMax: 14,
 
   // ── Le trône ──
-  paieGarde: 5,
+  paieGarde: 4,
   depensesCour: 10,
   /** Un garde non payé en veut au roi. */
   gardeNonPaye: -15,
@@ -134,7 +134,9 @@ export const TUNING = {
   peupleSoutien: 40,
 
   // ── Charges ──
-  impot: 3,
+  impot: 5,
+  /** Ce que gagne chaque jour un travailleur (paysan, artisan) : de quoi payer l'impôt. Sans grève, le royaume tient (30 d'impôt, 30 de dépenses par semaine). */
+  revenuJournalier: 1,
   /** Heure limite pour trouver une escorte, puis pour finir la tournée. */
   collecteEscorteJusqua: 8.75,
   collecteFinTournee: 14,

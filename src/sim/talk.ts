@@ -379,7 +379,7 @@ export function explainRole(world: World, npc: Character): Reply {
   if (ch.messager === npc.id) return { ok: true, text: 'Chaque jour 2, je porte la lettre de paix du roi au royaume de l\'Est. Sans elle, ce serait la guerre.' };
   switch (npc.cls) {
     case 'garde': return { ok: true, text: 'Je monte la garde et je fais respecter la loi. Celui qui est pris sur le fait est arrêté sur-le-champ : l\'amende pour un vol, le cachot pour une agression, la mort pour un meurtre. Assommer quelqu\'un, c\'est une bagarre ; l\'achever à terre, ou le poignarder dans le dos, c\'est un meurtre. Entre nous… si le roi nous décevait, la garde suivrait le capitaine, et le capitaine suivrait l\'homme que ses gardes respectent.' };
-    case 'courtisan': return { ok: true, text: 'Je sers à la cour. Si le roi venait à mourir, c\'est nous, les nobles, qui voterions pour le prochain, le lendemain matin. Les cadeaux et les belles paroles ont toujours pesé dans nos votes…' };
+    case 'courtisan': return { ok: true, text: 'Je sers à la cour. Si le roi venait à mourir, c\'est nous, les nobles, qui voterions pour le prochain, le lendemain matin. Les cadeaux et les belles paroles ont toujours pesé dans nos votes… Un roi assassiné nous rendrait méfiants envers les étrangers, sauf si l\'assassin était condamné avant le vote.' };
     case 'marchand': return { ok: true, text: 'Je viens de l\'Est chaque jour de marché. J\'achète tout, sans poser de questions.' };
     case 'aubergiste': return { ok: true, text: 'Je tiens la taverne. Le soir, tout le village y passe… et tout s\'y raconte.' };
     case 'herboriste': return { ok: true, text: 'Je prépare des remèdes. Et d\'autres choses, pour qui sait demander.' };

@@ -67,6 +67,8 @@ export class World {
   readonly startT: number;
   /** La mort du roi est suspecte (meurtre, poison) : le vote sera méfiant envers les étrangers. */
   voteSuspicion = false;
+  /** Le roi dont on attend le successeur (pour savoir si son meurtre a été jugé). */
+  deadKing?: string;
   /** Dernier message « C'est fermé » (pour ne pas le répéter à chaque pas). */
   doorMsgAt = -Infinity;
   /** Le joueur est devenu roi. */

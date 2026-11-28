@@ -51,3 +51,35 @@ describe('les faits « états »', () => {
     expect(knowsVerb(world, 'josse', 'soutient')).toBe(false);
   });
 });
+
+describe('l\'économie du royaume', () => {
+  const runTo = (w: World, d: number, h: number) => { while (w.clock.t < (d - 1) * DAY_SECONDS + (h / 24) * DAY_SECONDS) w.step(1 / 20); };
+
+  it('sans grève, le royaume tient : les gardes sont payés deux semaines de suite', () => {
+    const world = new World({ startDay: 1, startHour: 6 });
+    runTo(world, 9, 21.5);
+    expect(world.events.some((e) => e.verb === 'non-paye')).toBe(false);
+  });
+
+  it('grève générale : dès le jour 9, les gardes ne sont plus payés', () => {
+    const world = new World({ startDay: 1, startHour: 6 });
+    for (const c of world.npcs) c.onStrike = true;
+    runTo(world, 9, 21.5);
+    expect(world.events.some((e) => e.verb === 'non-paye')).toBe(true);
+  });
+});
+
+describe('un meurtre résolu calme la cour', () => {
+  it('si quelqu\'un est condamné pour la mort du roi avant le vote, la cour ne se méfie plus', async () => {
+    const { onKingDeath, kingsMurderSolved } = await import('../src/sim/throne');
+    const world = new World({ startDay: 2, startHour: 10 });
+    const aldric = world.byId('aldric')!;
+    world.kill(aldric, world.player, 'est poignardé dans le dos', false, 'dague');
+    onKingDeath(world, aldric, true);
+    expect(world.voteSuspicion).toBe(true);
+    const lie = world.addFact({ actor: 'raoul', verb: 'attaque', target: 'aldric', crime: 'meurtre', pos: aldric.pos, lie: true });
+    kingsMurderSolved(world, world.byId('raoul')!, [lie.id]);
+    expect(world.voteSuspicion).toBe(false);
+    expect(world.messages.at(-1)!.text).toMatch(/La cour est rassurée/);
+  });
+});

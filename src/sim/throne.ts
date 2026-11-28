@@ -68,10 +68,12 @@ export function onKingDeath(world: World, deadKing: Character, suspicious = fals
   world.charges.roi = null;
   // Un roi assassiné ou empoisonné : les nobles se méfient des étrangers, et tiennent au sang royal.
   world.voteSuspicion = suspicious;
+  world.deadKing = deadKing.id;
   const day = world.clock.hour < TUNING.heureVote - 2 ? world.clock.day : world.clock.day + 1;
   world.voteAt = (day - 1) * 600 + (TUNING.heureVote / 24) * 600;
   // Le crieur l'annonce : c'est public.
   world.say(`${missing ? `Le roi ${deadKing.name} a disparu` : `La cour apprend la mort du roi ${deadKing.name}`}. Les nobles voteront pour un nouveau roi à ${TUNING.heureVote} h.`);
+  if (suspicious) world.say('Une mort suspecte : tant que le coupable n\'est pas condamné, la cour se méfiera des étrangers.');
 }
 
 /**
@@ -425,4 +427,21 @@ export function declareSupport(world: World): void {
       c.rallied = false; // il ne t'apprécie plus assez : il reprend sa promesse
     }
   }
+}
+
+/**
+ * Un meurtre résolu calme la cour : si quelqu'un est condamné pour la mort du roi avant le vote,
+ * la cour estime que justice est faite et vote sans méfiance (le sang royal ne compte plus double,
+ * l'étranger n'est plus suspect). Que le condamné soit vraiment coupable… c'est une autre affaire.
+ */
+export function kingsMurderSolved(world: World, convicted: Character, crimes: number[]): void {
+  if (!world.voteSuspicion || world.voteAt === undefined || !world.deadKing) return;
+  const about = crimes.some((id) => {
+    const e = world.eventById(id);
+    return !!e && (deathOf(e) === world.deadKing || e.target === world.deadKing || e.itemOwner === world.deadKing);
+  });
+  if (!about) return;
+  world.voteSuspicion = false;
+  const name = convicted.isPlayer ? 'l\'étranger' : convicted.name;
+  world.say(`La cour est rassurée : ${name} a été condamné pour la mort du roi. Le vote se fera sans méfiance.`);
 }

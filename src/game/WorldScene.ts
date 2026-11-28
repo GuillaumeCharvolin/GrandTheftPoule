@@ -239,7 +239,7 @@ export class WorldScene extends Phaser.Scene {
     this.introShown = true;
     this.ui.openMenu({
       title: [
-        'Les Plaines',
+        'Grand Theft Poule — les Plaines',
         '',
         'Tu débarques sur la plage, sans un sou et sans nom.',
         'Au nord, un château de bois, un vieux roi, sa fille, des nobles. Autour, des paysans, des artisans, une garde.',

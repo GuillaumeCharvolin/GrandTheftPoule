@@ -735,3 +735,6 @@ Victoire par le peuple obtenue : le jeu est agréable, on se balade facilement, 
 - **La lettre du roi** reprend : un simple facilitateur pour prendre la couronne. Colin : « si elle n'arrivait pas, l'Est menacerait de nous faire la guerre… et le roi perdrait beaucoup de légitimité » ; Ysengrin et la coutume du jour 2 en parlent aussi. Une raison de plus de tuer quelqu'un.
 - **Mise en ligne** : publication automatique sur GitHub Pages à chaque push (`.github/workflows/pages.yml`), après les tests.
 - **Écran d'introduction** revu : le but, les chemins à découvrir, le panneau, toutes les touches.
+
+## Le nom (décision)
+Le jeu s'appelle **Grand Theft Poule** (dépôt renommé, rendu public). Les Jokers restent un objectif **à très long terme**.

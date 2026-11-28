@@ -1,8 +1,9 @@
-# MexicanoJokerRoyal — mémoire du projet
+# Grand Theft Poule — mémoire du projet (ex-MexicanoJokerRoyal)
 
 Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 
-## Phase actuelle : FINITION DU MVP « Un village » (le Joker est abandonné ; le jeu sera renommé)
+## Phase actuelle : FINITION DU MVP « Un village » (les Jokers restent un objectif à très long terme, hors MVP)
+- Le jeu est mis en ligne sur GitHub Pages à chaque push sur `main` (`.github/workflows/pages.yml`).
 - Le design est formalisé dans `docs/` (GDD, village du MVP, architecture).
 - Claude écrit le code ; l'utilisateur lance le jeu et dit ce qui marche ou non. Il ne veut pas entrer dans les détails du code.
 - Avancer par incréments (voir `docs/architecture.md`), avec des tests automatiques de la simulation et des captures d'écran (`node scripts/screenshot.cjs <url> <png>`).

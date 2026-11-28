@@ -1,6 +1,8 @@
-# MexicanoJokerRoyal
+# Grand Theft Poule
 
-Bac à sable médiéval en 2D vue du dessus : une île, trois royaumes, et des « Jokers » qui jouent avec les mêmes règles que toi.
+Bac à sable médiéval en 2D vue du dessus : un étranger débarque dans un village qui vit sa vie, et doit devenir roi en volant, mentant, faisant circuler des rumeurs… ou en se faisant aimer.
+
+**Jouer** : https://guillaumecharvolin.github.io/GrandTheftPoule/ (mis en ligne automatiquement à chaque push sur `main`).
 Le design est dans `docs/GDD.md`.
 
 ## Lancer le jeu

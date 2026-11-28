@@ -1,4 +1,6 @@
-# Game Design Document — MexicanoJokerRoyal
+# Game Design Document — Grand Theft Poule (ex-MexicanoJokerRoyal)
+
+> **Mise à jour** : le jeu s'appelle désormais **Grand Theft Poule**. Son originalité vient de ses mécaniques (rumeurs, mensonges, justice, opinions), pas des Jokers : les **Jokers restent un objectif à très long terme**, et le MVP est « Un village » (sans Joker).
 
 > Document vivant. Ne contient que les décisions validées.
 
@@ -217,7 +219,7 @@ Au départ, les trois sont **en paix**.
 
 ## 9. Scope : MVP et versions suivantes
 
-### MVP : « Un village, un Joker » (validé)
+### MVP : « Un village » (le Joker a été retiré du MVP, voir la mise à jour en tête)
 - **1 royaume** (les Plaines), ~20 PNJ avec routines, cycle jour/nuit, semaine.
 - Les **5 verbes** : prendre, poser, attaquer, parler, acheter.
 - **Mémoire, témoins, rumeurs**, taverne.

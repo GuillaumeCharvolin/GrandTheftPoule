@@ -11,6 +11,7 @@ import { decayOpinions, initOpinions } from './social';
 import { discoveryTick, learn, observeTick, rumorTick } from './memory';
 import { onHourChange } from './calendar';
 import { guardsShareOrders, judge, releasePrisoners, type Wanted } from './justice';
+import { checkEndings } from './endings';
 import { releaseFrom, resetBrain } from './intentions';
 import { doorOpen, findBuildings, inBuilding, tileKey, type Building } from './buildings';
 import { evidenceTick, noticeThefts, type Belonging } from './evidence';
@@ -75,6 +76,8 @@ export class World {
   doorMsgAt = -Infinity;
   /** Le joueur est devenu roi. */
   victory?: { how: string; day: number; t: number };
+  /** La partie est perdue : le royaume a sombré (voir endings.ts). */
+  gameOver?: { id: import('../data/endings').EndingId; day: number; t: number };
   /** Le royaume de l'Est menace de faire la guerre (la lettre de paix n'est pas arrivée). */
   warThreat = false;
   /** Les enfants du roi régnant au début : avantage dans le vote des nobles. */
@@ -183,6 +186,7 @@ export class World {
       evidenceTick(this);
       releasePrisoners(this);
       guardsShareOrders(this);
+      checkEndings(this);
     }
 
     // L'oubli : les opinions reviennent lentement vers leur point de départ (calculé une fois par seconde).

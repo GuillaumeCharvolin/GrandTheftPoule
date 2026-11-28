@@ -724,3 +724,7 @@ Victoire par le peuple obtenue : le jeu est agréable, on se balade facilement, 
 - **Le mensonge comme arme d'opinion** mis en avant : Gervais (« une rumeur bien placée fait plus de mal que mille médisances »), Hugo (« un roi dont on raconte des crimes… »).
 - **Économie équilibrée** : les travailleurs gagnent 1 pièce par jour ; impôt 5 par foyer, paie 4 par garde, trésor de départ 40. Sans grève le royaume tient (30 / 30 par semaine) ; une grève générale prive les gardes de paie au jour 14, avec un pillage au jour 9.
 - **La cour attend la justice** : si un suspect du meurtre du roi est recherché ou attend son procès au moment du vote, le vote est reporté d'un jour (deux fois au plus), avec un bandeau. Sans ça, le vote de 9 h passait avant que les gardes aient le temps d'arrêter le bouc émissaire.
+
+## Fins du royaume et apparence (décisions)
+- **Game over** pour les situations limites, sans alerte ni indice (c'est un garde-fou de test pour le MVP, comme la mort) : boucher (5 morts), plus de noblesse, moins de 2 gardes, moins de 4 paysans, plus d'artisans, moins de 12 habitants. Message RP, puis on peut continuer pour tester.
+- **Apparence** : ceinture = foyer, teinte de peau, cheveux (longs pour les femmes), barbe pour certains hommes. Pas d'accessoires ni de tailles (risque de faire croire à des mécaniques).

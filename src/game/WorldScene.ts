@@ -12,6 +12,8 @@ import { askFate, askJustice, explainRole, hoursLeft, askOpinion, canHelp, canTa
 import { denounce, taxpayers } from '../sim/missions';
 import { askCoup, askTaxStrike, askUprising } from '../sim/throne';
 import { panelFor } from '../sim/panel';
+import { ENDING_TEXT } from '../data/endings';
+import { appearanceOf } from '../data/villagers';
 import { SENTENCE_LABEL } from '../sim/justice';
 import { characterTexture, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeDoorTextures, makeItemTextures, TILE } from './textures';
 import { doorOpen } from '../sim/buildings';
@@ -59,6 +61,7 @@ export class WorldScene extends Phaser.Scene {
   private highlight!: Phaser.GameObjects.Ellipse;
   private hint!: Phaser.GameObjects.Text;
   private victoryShown = false;
+  private gameOverShown = false;
   /** L'introduction n'apparaît que pour une vraie partie (pas avec les paramètres de test). */
   private introShown = new URLSearchParams(window.location.search).toString() !== '';
 
@@ -144,6 +147,7 @@ export class WorldScene extends Phaser.Scene {
 
     if (!this.introShown && !ui.menu) this.showIntro();
     if (this.world.victory && !this.victoryShown && !ui.menu && !this.cutscene) this.showVictory();
+    if (this.world.gameOver && !this.gameOverShown && !ui.menu && !this.cutscene) this.showGameOver();
     if (p.jailedUntil !== undefined && !this.jailShown) this.playJail();
     if (p.jailedUntil === undefined) this.jailShown = false;
     if (!p.alive && !ui.menu) this.openDeathMenu();
@@ -272,6 +276,22 @@ export class WorldScene extends Phaser.Scene {
       options: [
         { label: 'Continuer à régner (le monde continue)', action: () => {} },
         { label: 'Recommencer une partie', action: () => window.location.assign(window.location.pathname) },
+      ],
+    });
+  }
+
+  /** Le royaume a sombré : fin de partie (on peut continuer pour tester, mais la partie est perdue). */
+  private showGameOver(): void {
+    this.gameOverShown = true;
+    const g = this.world.gameOver!;
+    const e = ENDING_TEXT[g.id];
+    this.ui.openMenu({
+      title: [`*** Fin de partie : ${e.title} ***`, '', e.text, '', 'Le royaume a sombré : la partie est perdue.'].join('\n'),
+      closable: false,
+      wide: true,
+      options: [
+        { label: 'Recommencer une partie', action: () => window.location.assign(window.location.pathname) },
+        { label: 'Continuer quand même (pour tester)', action: () => {} },
       ],
     });
   }
@@ -590,7 +610,10 @@ export class WorldScene extends Phaser.Scene {
 
   private textureFor(c: Character): string {
     const insignes = chargesOf(this.world.charges, c.id).map((ch) => CHARGE_INSIGNE[ch]);
-    return characterTexture(this, c.cls, insignes);
+    const ap = c.isPlayer || c.id.startsWith('ancien-joueur')
+      ? { skin: 0xf1c9a0, hair: 0x4a2f18, long: false, beard: false }
+      : appearanceOf(c.id, c.attrs.maison);
+    return characterTexture(this, c.cls, insignes, ap);
   }
 
   private makeView(c: Character): CharView {

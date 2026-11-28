@@ -257,3 +257,17 @@ Le contenu est figé : **les 3 chemins vers le trône + le messager du roi**. Se
 - **Gagner la faveur des soldats** (coup d'État) : plus dur, car les gardes ont un a priori négatif sur l'étranger. Chemins détournés possibles : aider un villageois, puis tuer un garde pour que le capitaine recrute ton ami.
 - ⏸️ **Le messager et la lettre de paix : en pause** (pas assez explicite pour le joueur ; on y reviendra).
 - **Règle** : à terme, **toute mécanique a un indice quelque part** (de préférence un dialogue). Voir `audit-indices.md`.
+
+## Les fins du royaume (MVP, validé)
+Pour arrêter les testeurs qui font n'importe quoi : si le royaume est détruit, écran de fin (comme à la mort) avec un message RP ; on peut continuer pour tester, mais la partie est perdue. Pas d'alerte avant. Seuils et textes dans `src/data/endings.ts` :
+- **Le boucher** : 5 morts de la main du joueur (toutes vies confondues).
+- **Un royaume sans maître** : plus aucun noble en vie (sauf si le joueur est roi).
+- **La porte ouverte** : moins de 2 gardes.
+- **La famine** : moins de 4 paysans (fermiers, bûcherons, sauniers).
+- **La fièvre** : plus d'herboriste ni d'aubergiste.
+- **Un village vide** : moins de 12 habitants.
+
+## Différencier les personnages (validé)
+- La **silhouette** (couvre-chef, tunique) dit le métier ; les **insignes**, la charge.
+- La **ceinture** a la couleur du **foyer** : ceux qui vivent sous le même toit portent la même.
+- Chacun a sa **teinte de peau**, ses **cheveux** (couleur ; longs pour les femmes, avec des mèches visibles sous le couvre-chef) et, pour certains hommes, une **barbe** (`look` dans `villagers.ts`). Pas d'accessoires ni de tailles différentes (ils pourraient faire croire à des mécaniques).

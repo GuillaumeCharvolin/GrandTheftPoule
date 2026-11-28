@@ -358,3 +358,11 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### 67. Piller le trésor sous les yeux du roi
 - **À faire** : fouille le trésor du roi (grande salle) pendant qu'il est sur son trône.
 - **À observer** : c'est un crime grave : le roi juge aussitôt, la garde te recherche pour le cachot (« Que va-t-il arriver à… ? » auprès d'un garde qui le sait). Il faut le faire quand le roi dort ou n'est pas là.
+
+### 68. Les fins du royaume
+- **À faire** : tue cinq personnes (n'importe qui), ou bien tous les nobles, ou presque tous les gardes, ou la moitié des paysans, ou Mahaut, Perrin et Gervais.
+- **À observer** : un écran de fin avec un petit texte (« Le boucher des Plaines », « Un royaume sans maître », « La porte ouverte », « La famine », « La fièvre », « Un village vide »). On peut continuer pour tester, mais la partie est perdue.
+
+### 69. Reconnaître chacun
+- **À faire** : promène-toi dans le village.
+- **À observer** : la ceinture de couleur montre qui vit ensemble (Josse et Guillemette en orange, Mahaut, Arnaud et Perrin en violet, Gervais et Aude en bleu, la cour en doré, la caserne en gris acier…). Les femmes ont les cheveux longs ; cheveux, barbes et teintes de peau changent d'une personne à l'autre. Un paysan recruté dans la garde prend la ceinture de la caserne.

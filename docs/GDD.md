@@ -255,4 +255,5 @@ Le contenu est figé : **les 3 chemins vers le trône + le messager du roi**. Se
 - **Appauvrir le roi et gagner la faveur des paysans** (grève de l'impôt, trésor vide, le peuple te couronne).
 - **Tuer le roi et gagner la faveur des nobles** (vote).
 - **Gagner la faveur des soldats** (coup d'État) : plus dur, car les gardes ont un a priori négatif sur l'étranger. Chemins détournés possibles : aider un villageois, puis tuer un garde pour que le capitaine recrute ton ami.
-- **Le messager** : empêcher la lettre de paix fait peser la menace de guerre sur le roi (amplificateur).
+- ⏸️ **Le messager et la lettre de paix : en pause** (pas assez explicite pour le joueur ; on y reviendra).
+- **Règle** : à terme, **toute mécanique a un indice quelque part** (de préférence un dialogue). Voir `audit-indices.md`.

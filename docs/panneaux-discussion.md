@@ -33,7 +33,13 @@ Trois blocs :
 2. **Ce que je pense des gens** : son avis sur les personnes qui comptent (jusqu'à ~5), **en mots**, avec **la raison principale**.
 3. **Ce qui me trotte dans la tête** : une phrase propre à son rôle. C'est là que se découvrent les **chemins vers le trône** (voir §4, c'est à toi de trancher).
 
-Si on ne le connaît pas assez (opinion trop basse), le panneau est plus court : « Je ne parle pas de ça avec un étranger. » On ne voit que ce qui est public.
+**Le panneau s'ouvre par paliers** (décision) : plus il t'apprécie, plus il en dit. Même s'il ne t'aime pas, il donne toujours **2 informations**.
+| Son avis sur toi | Ce qu'il montre |
+|---|---|
+| il se méfie de toi, ou pire | 2 lignes en tout (le fait le plus public, son avis sur le roi) |
+| neutre | 2 faits, 2 personnes |
+| plutôt bien | 4 faits, 4 personnes, « Ce qui me trotte » |
+| il t'apprécie beaucoup | tout (5 faits, 5 personnes, « Ce qui me trotte »), et les raisons en entier |
 
 ---
 
@@ -109,9 +115,7 @@ Au total, 5 lignes au plus.
 - *Rôle* : l'**a priori négatif** des gardes, et le **chemin détourné** (un ami qui devient garde).
 
 ### Le messager — Colin
-- **Gens** : le roi, Fulbert (« mon oncle »), le capitaine, toi.
-- **Trotte** : « Chaque jour 2, je porte la lettre de paix à l'Est. Si elle n'arrivait pas, l'Est nous déclarerait la guerre… et on en voudrait au roi. »
-- *Rôle* : **le levier du messager** (amplificateur : le roi perd la faveur de tous).
+- ⏸️ **La lettre du roi est en pause** (décision : pas assez explicite pour le joueur, on y reviendra). Colin parle comme un garde.
 
 ### Les paysans — Josse, Guillemette, Raoul, Berthe
 - **Gens** : le roi, la collectrice, leur conjoint ou leur rival, toi.
@@ -129,11 +133,15 @@ Au total, 5 lignes au plus.
 - **Trotte (Gervais)** : « Le soir, tout le village passe ici. Si tu veux qu'une nouvelle circule, c'est l'endroit. » *(lieu des rumeurs)*
 
 ### Le marchand — Ysengrin
-- **Trotte** : « Je rachète tout, sans poser de questions. Et à l'Est, on parle de guerre si la lettre du roi n'arrive pas. »
+- **Trotte** : « Je rachète tout, sans poser de questions. »
 
 ---
 
 ## 5. Les faits « états » à ajouter (pour que le trésor et le soutien se sachent)
+
+**L'idée** : un état (le contenu du trésor, le nombre de paysans qui te suivent) n'est connu de personne. Ce qui circule, ce sont les **faits** qui en découlent. C'est par eux qu'un PNJ « a des infos » sur un état, et c'est sur eux qu'on peut mentir.
+
+**Question ouverte (voir §7)** : ces faits servent-ils seulement à **informer** (panneau, dialogues), ou changent-ils aussi les **décisions** (un paysan qui croit que les gardes ne sont plus payés accepte plus facilement la grève) ?
 
 | Fait | Qui le constate | Effet |
 |---|---|---|
@@ -146,7 +154,9 @@ Au total, 5 lignes au plus.
 
 ## 6. Ce que ça remplace
 
-Les questions actuelles « Quoi de neuf ? », « Que penses-tu de… ? », « Qui compte pour toi ? », « Voterais-tu pour moi ? », « La garde me suivrait-elle ? », « Le village me suivrait-il ? » sont **toutes contenues dans le panneau**. On garderait seulement :
+**« Quoi de neuf ? » reste tel quel** (décision : il est important et marche bien).
+
+Les questions actuelles « Que penses-tu de… ? », « Qui compte pour toi ? », « Voterais-tu pour moi ? », « La garde me suivrait-elle ? », « Le village me suivrait-il ? » sont **contenues dans le panneau**. On garderait seulement :
 - « Que penses-tu de… ? » pour une personne précise qui n'est pas dans le panneau ;
 - « Que va-t-il arriver à… ? » (gardes, roi) ;
 - les **actions** (Dire que, Offrir, Aider, demander de cesser l'impôt, demander le coup d'État…).
@@ -156,5 +166,6 @@ Les questions actuelles « Quoi de neuf ? », « Que penses-tu de… ? », « Qu
 ## 7. À trancher par toi
 1. **La découverte des 3 chemins** (§4, lignes « Trotte ») : qui doit dire quoi, et à quel moment (dès le début, ou seulement quand on est apprécié) ?
 2. **Le nombre de lignes** : 5 faits et 5 personnes, ça te va ?
-3. **Les étrangers** : panneau réduit tant qu'on n'est pas apprécié, ou tout visible dès le début ?
-4. **Les faits « états »** (§5) : ok pour les quatre ?
+3. ~~Les étrangers~~ : tranché (paliers, 2 informations au minimum).
+4. **Les faits « états »** (§5) : informer seulement, ou aussi peser sur les décisions ?
+5. **L'audit** des mécaniques sans indice : voir `audit-indices.md`.

@@ -51,3 +51,6 @@ Pistes pour un revenu honnête :
 - **Le travail produit quelque chose** : aider aux champs donne du blé, à la forêt du bois, aux marais du sel. On le vend au marché du jour 3 (aux fermiers ou à Ysengrin) ou on l'offre.
 - **Récolter seul** : ramasser du bois mort, pêcher, cueillir des herbes (pour Mahaut), sans voler personne.
 - **Des services payés** : escorter le collecteur, porter la lettre de paix à la place du messager, garder une maison.
+
+## La lettre du roi (en pause)
+Mécanique actuelle : le messager porte la lettre de paix à l'Est au jour 2 ; sans elle, menace de guerre, le roi perd la faveur de ceux qui le savent. Jugée pas assez explicite pour le joueur. À repenser plus tard (comment le joueur la découvre, ce qu'il y gagne).

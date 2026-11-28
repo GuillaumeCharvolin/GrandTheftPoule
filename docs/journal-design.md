@@ -706,3 +706,8 @@ L'utilisateur demande une réflexion sur les limites du système. Analyse ajout�
 - Q51 : les PNJ ne reconnaissent pas les objets. Le système « mettre un objet sur quelqu'un » sera à retravailler (MVP ou pas ?).
 - Idée : un **panneau d'opinion visible** quand on parle à un PNJ (« Qu'est-ce que tu penses de ce qui se passe en ce moment ? ») : ses faits importants et son avis sur chacun. Retravailler croyances / opinions pour un système lisible et applicable partout.
 - Doute : faire un MVP, ou une base pour le vrai jeu ?
+
+## Panneaux, audit des indices, faits « états » (décisions)
+- Audit des indices (`audit-indices.md`) relu : **toutes les propositions sont validées**.
+- La lettre du roi : **en pause**. « Quoi de neuf ? » reste tel quel. Panneau **par paliers**, 2 informations au minimum.
+- Faits « états » : **option A pour le MVP**. Ils informent (panneaux, dialogues) ; les décisions ne dépendent que de l'opinion. Un fait ne change une décision qu'en changeant l'avis sur quelqu'un (ex. gardes non payés → ils estiment moins le roi).

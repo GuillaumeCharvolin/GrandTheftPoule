@@ -242,6 +242,8 @@ export function checkPeopleRevolt(world: World): void {
 export function payGuards(world: World, present: Character[]): void {
   const t = treasury(world);
   const k = king(world);
+  const unpaid: Character[] = [];
+  const before = t?.gold ?? 0;
   for (const g of present) {
     if (t && (t.gold ?? 0) >= TUNING.paieGarde) {
       t.gold! -= TUNING.paieGarde;
@@ -250,14 +252,27 @@ export function payGuards(world: World, present: Character[]): void {
       // Pas payé : il en veut au roi.
       changeOpinion(g, k.id, TUNING.gardeNonPaye);
       g.brain.say = { text: 'Pas de paie cette semaine ?!', icon: 'non', from: world.clock.t, until: world.clock.t + 4 };
+      unpaid.push(g);
     }
+  }
+  // Une dépense légitime : le trésor baisse sans qu'on crie au vol.
+  if (t && t.knownGold !== undefined) t.knownGold -= before - (t.gold ?? 0);
+  // Les gardes impayés le savent… et le raconteront (« le trésor du roi est vide ! »).
+  if (unpaid.length) {
+    const e = world.addFact({ actor: k?.id ?? COURONNE, verb: 'non-paye', crime: null, pos: unpaid[0].pos });
+    for (const g of present) learn(world, g, e, 'vu');
   }
 }
 
 /** Jour 5 : la cour dépense (fête, entretien du château). */
 export function courtExpenses(world: World): void {
   const t = treasury(world);
-  if (t) t.gold = Math.max(0, (t.gold ?? 0) - TUNING.depensesCour);
+  if (t) {
+    const before = t.gold ?? 0;
+    t.gold = Math.max(0, before - TUNING.depensesCour);
+    // Une dépense connue de la cour, pas un vol (mais un vol passé inaperçu le reste).
+    if (t.knownGold !== undefined) t.knownGold -= before - t.gold;
+  }
 }
 
 // ─── La paix avec l'Est ─────────────────────────────────────────────────────
@@ -350,3 +365,39 @@ export function askPeople(world: World, npc: Character): { ok: boolean; text: st
 
 // Un noble ou le capitaine qui apprend la mort du roi ouvre la succession (abonnement, voir bus.ts).
 onLearn('succession', 30, (world, c, e) => courtLearns(world, c, e));
+
+// ─── Les faits qui disent l'état du royaume ─────────────────────────────────
+
+/** `x` refuse l'impôt (grève) devant `collector` : un fait que les témoins raconteront. Une fois par jour. */
+export function refuseTax(world: World, x: Character, collector: Character): void {
+  const key = `refus-impot:${world.clock.day}`;
+  if (x.received[key]) return;
+  x.received[key] = 1;
+  world.emit({ actor: x.id, verb: 'refuse-impot', target: collector.id, crime: null, pos: x.pos });
+}
+
+/**
+ * Toutes les heures : ceux qui suivraient l'étranger (paysans prêts à se soulever, gardes prêts au coup d'État)
+ * le disent. C'est par ce fait, qui circule, qu'on « sait » qui te soutient. S'ils changent d'avis, ils cessent de le dire.
+ */
+export function declareSupport(world: World): void {
+  const p = world.player;
+  if (!p.alive) return;
+  for (const c of world.npcs) {
+    if (!c.alive || c.offmap) continue;
+    const rank = realRank(c, world.charges);
+    const threshold = rank === 'paysan' ? TUNING.peupleSoutien : c.cls === 'garde' ? TUNING.coupGardesJoueur : undefined;
+    if (threshold === undefined) continue;
+    const mine = c.memory.find((m) => {
+      const e = world.eventById(m.eventId);
+      return e?.verb === 'soutient' && e.actor === c.id && e.target === p.id;
+    });
+    const supports = opinion(c, p.id) >= threshold;
+    if (supports && !mine) {
+      const e = world.addFact({ actor: c.id, verb: 'soutient', target: p.id, crime: null, pos: c.pos });
+      learn(world, c, e, 'vu');
+    } else if (!supports && mine) {
+      c.memory = c.memory.filter((m) => m !== mine);
+    }
+  }
+}

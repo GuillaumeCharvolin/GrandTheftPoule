@@ -15,6 +15,7 @@ import type { WorldEvent } from './actions';
 import { ITEM_INFO, type ItemKind } from './items';
 import { opinion } from './social';
 import { TUNING } from '../data/tuning';
+import { isFem } from '../data/villagers';
 import type { World } from './world';
 
 export type Sentence = 'amende' | 'cachot' | 'execution';
@@ -23,7 +24,8 @@ export type FactKind =
   | 'vol' | 'bousculade' | 'agression' | 'meurtre' | 'empoisonnement' | 'manigance' | 'faux-temoignage'
   | 'mort' | 'decouverte' | 'disparition' | 'vol-constate' | 'indice'
   | 'recherche' | 'execution' | 'sanction' | 'acquittement'
-  | 'don' | 'aide' | 'couronnement' | 'menace' | 'paix' | 'banal';
+  | 'don' | 'aide' | 'couronnement' | 'menace' | 'paix'
+  | 'tresor-vole' | 'paie-manquee' | 'refus-impot' | 'soutien' | 'banal';
 
 /** Le type d'un fait, d'après son verbe et son crime. */
 export function kindOf(e: WorldEvent): FactKind {
@@ -43,6 +45,10 @@ export function kindOf(e: WorldEvent): FactKind {
     case 'paix': return 'paix';
     case 'glisse': return 'manigance';
     case 'ment': return 'faux-temoignage';
+    case 'tresor-vole': return 'tresor-vole';
+    case 'non-paye': return 'paie-manquee';
+    case 'refuse-impot': return 'refus-impot';
+    case 'soutient': return 'soutien';
     default: break;
   }
   switch (e.crime) {
@@ -192,6 +198,27 @@ const SPECS: Record<FactKind, FactSpec> = {
   paix: {
     interest: 60, author: () => undefined, victim: () => undefined,
     say: () => 'La lettre de paix est enfin arrivée à l\'Est. Ouf.',
+  },
+  // ─── Les faits qui renseignent sur l'état du royaume (on ne connaît un état que par eux) ───
+  'tresor-vole': {
+    interest: 70, author: () => undefined, victim: () => 'couronne',
+    say: (e, n) => (n.isMe(e.actor) ? 'Le trésor du roi a été pillé ! Je l\'ai vu, le coffre est presque vide.' : 'Le trésor du roi a été pillé !'),
+  },
+  'paie-manquee': {
+    interest: 60, author: () => undefined, victim: () => undefined,
+    say: () => 'Les gardes n\'ont pas été payés cette semaine : le trésor du roi est vide !',
+  },
+  'refus-impot': {
+    interest: 45, author: () => undefined, victim: () => undefined,
+    say: (e, n) => (n.isMe(e.actor) ? 'Je ne paie plus l\'impôt au roi.' : `${n.cap(n.obj(e.actor))} refuse de payer l'impôt au roi !`),
+  },
+  soutien: {
+    interest: 35, author: () => undefined, victim: () => undefined,
+    say: (e, n) => {
+      const il = isFem(e.actor) ? 'elle' : 'il';
+      if (n.isMe(e.actor)) return n.isYou(e.target) ? 'Le jour venu, je te suivrai.' : `Le jour venu, je suivrai ${n.obj(e.target)}.`;
+      return n.isYou(e.target) ? `${n.cap(n.obj(e.actor))} dit qu'${il} te suivrait, le jour venu.` : `${n.cap(n.obj(e.actor))} dit qu'${il} suivrait ${n.obj(e.target)}.`;
+    },
   },
   banal: {
     interest: 0, author: actor, victim: target,

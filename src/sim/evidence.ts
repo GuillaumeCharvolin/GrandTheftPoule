@@ -8,7 +8,7 @@
 
 import { distance, heldItemId, type Character } from './character';
 import type { WorldEvent } from './actions';
-import { ITEM_INFO, type Item, type ItemKind } from './items';
+import { COURONNE, ITEM_INFO, type Item, type ItemKind } from './items';
 import { knows, learn } from './memory';
 import { culprit, deathOf, kindOf, signature, victimOf } from './facts';
 import { canSee, isAsleep } from './perception';
@@ -38,15 +38,29 @@ function noticed(world: World, owner: Character, kind: ItemKind, detail: string,
   owner.brain.say = { text: `On m'a volé ${kind === 'or' ? 'mon or' : `ma ${ITEM_INFO[kind].label}`} !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 5 };
 }
 
+/** Le roi ou le capitaine découvre le trésor pillé : un fait qui circulera (« Le trésor du roi a été pillé ! »). */
+function treasuryLooted(world: World, seer: Character, pos: Vec): void {
+  const e = world.addFact({ actor: seer.id, verb: 'tresor-vole', crime: null, item: 'or', itemOwner: COURONNE, pos });
+  learn(world, seer, e, 'vu');
+  seer.brain.say = { text: 'Le trésor ! On a pillé le trésor du roi !', icon: 'alerte', from: world.clock.t, until: world.clock.t + 5 };
+}
+
 export function noticeThefts(world: World): void {
   for (const owner of world.npcs) {
     if (!awakeHere(owner)) continue;
-    // Son coffre.
+    // Son coffre (et, pour le roi et le capitaine, le trésor de la couronne).
+    const guardsTreasury = world.charges.roi === owner.id || world.charges.capitaine === owner.id;
     for (const it of world.items.values()) {
-      if (it.kind !== 'coffre' || it.owner !== owner.id || !it.pos) continue;
-      if (distance(owner.pos, it.pos) > 3 || !canSee(world.map, owner, it.pos, world.clock.hour)) continue;
+      if (it.kind !== 'coffre' || !it.pos) continue;
+      const crown = it.owner === COURONNE;
+      if (it.owner !== owner.id && !(crown && guardsTreasury)) continue;
+      // Le trésor se voit de toute la grande salle ; un coffre de maison, de près.
+      if (distance(owner.pos, it.pos) > (crown ? 8 : 3) || !canSee(world.map, owner, it.pos, world.clock.hour)) continue;
       const gold = it.gold ?? 0;
-      if (it.knownGold !== undefined && gold < it.knownGold) noticed(world, owner, 'or', 'son coffre a été vidé', it.pos);
+      if (it.knownGold !== undefined && gold < it.knownGold) {
+        if (crown) treasuryLooted(world, owner, it.pos);
+        else noticed(world, owner, 'or', 'son coffre a été vidé', it.pos);
+      }
       it.knownGold = gold;
     }
     // Ses biens posés quelque part (les poules de Josse…).

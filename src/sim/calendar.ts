@@ -4,7 +4,7 @@ import { CALENDAR, type CalendarId } from '../data/calendar';
 import { emptyPockets } from './evidence';
 import { buryTheDead, expectMessenger, expectSpouses, expectTax } from './memory';
 import { hourlyDuties, startCollecte, startMessage } from './missions';
-import { checkPeace, checkPeopleRevolt, courtExpenses, expectKing, warThreatTick } from './throne';
+import { checkPeace, checkPeopleRevolt, courtExpenses, declareSupport, expectKing, warThreatTick } from './throne';
 import type { World } from './world';
 
 const HANDLERS: Record<CalendarId, (world: World) => void> = {
@@ -37,4 +37,5 @@ export function onHourChange(world: World, hour: number, weekday: number): void 
   // Ce qui se vérifie toutes les heures.
   hourlyDuties(world, hour);
   checkPeopleRevolt(world);
+  declareSupport(world);
 }

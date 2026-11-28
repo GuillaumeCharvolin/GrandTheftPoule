@@ -5,6 +5,7 @@
 //   Dire…     du bien de quelqu'un · du mal de quelqu'un · un fait (vrai… ou faux)
 //   Proposer… de l'or · un objet · ton aide (une heure de travail) · acheter / vendre
 
+import { refuseTax } from './throne';
 import { isKO, type Character } from './character';
 import type { Crime, WorldEvent } from './actions';
 import { COURONNE, ITEM_INFO, itemLabel } from './items';
@@ -293,7 +294,10 @@ export function work(world: World, npc: Character, hours = 1): Reply {
 /** Le joueur collecteur réclame l'impôt à un chef de foyer. */
 export function collectTax(world: World, npc: Character): Reply {
   const p = world.player;
-  if (npc.onStrike) return { ok: false, text: 'Plus un sou pour le roi !' };
+  if (npc.onStrike) {
+    refuseTax(world, npc, p);
+    return { ok: false, text: 'Plus un sou pour le roi !' };
+  }
   if (npc.gold < TUNING.impot) return { ok: false, text: 'Je n\'ai pas un sou.' };
   if (opinion(npc, p.id) + TUNING.officialBonus < 0) return { ok: false, text: 'Pas pour toi, collecteur.' };
   const k = `impot:${world.clock.day}`;
@@ -313,7 +317,10 @@ export function handTaxToKing(world: World): Reply {
   p.gold -= amount;
   world.taxCollectedByPlayer = 0;
   const tresor = [...world.items.values()].find((i) => i.kind === 'coffre' && i.owner === COURONNE);
-  if (tresor) tresor.gold = (tresor.gold ?? 0) + amount;
+  if (tresor) {
+    tresor.gold = (tresor.gold ?? 0) + amount;
+    if (tresor.knownGold !== undefined) tresor.knownGold += amount;
+  }
   world.lastTaxDeposit = { day: world.clock.day, amount };
   const king = world.charges.roi ? world.byId(world.charges.roi) : undefined;
   if (king) changeOpinion(king, p.id, 10);

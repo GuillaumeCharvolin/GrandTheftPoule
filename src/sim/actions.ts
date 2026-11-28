@@ -17,7 +17,7 @@ export interface WorldEvent {
   actor: string;
   verb: 'prend' | 'pose' | 'attaque' | 'achete' | 'vend' | 'meurt' | 'disparait' | 'decouvre'
     | 'recherche' | 'sanction' | 'donne' | 'aide' | 'couronne' | 'menace' | 'paix' | 'acquitte' | 'ment'
-    | 'constate' | 'glisse' | 'preuve';
+    | 'constate' | 'glisse' | 'preuve' | 'tresor-vole' | 'non-paye' | 'refuse-impot' | 'soutient';
   target?: string;
   item?: ItemKind;
   /** À qui appartenait l'objet. */

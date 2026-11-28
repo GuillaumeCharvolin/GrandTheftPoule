@@ -196,6 +196,7 @@ function collecte(world: World, c: Character, m: Mission, hour: number): Activit
     const amount = Math.min(m.gold, c.gold);
     if (coffre) {
       coffre.gold = (coffre.gold ?? 0) + amount;
+      if (coffre.knownGold !== undefined) coffre.knownGold += amount; // le roi sait ce qu'on y dépose
       c.gold -= amount;
     }
     world.lastTaxDeposit = { day: world.clock.day, amount };

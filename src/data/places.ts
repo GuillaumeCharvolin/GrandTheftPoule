@@ -96,7 +96,12 @@ export const TOURNEE_IMPOT: Vec[] = [
   { x: 58, y: 29 }, { x: 52, y: 34 }, { x: 58, y: 29 }, { x: 50, y: 17 },
 ];
 
-/** Ronde des gardes en patrouille. */
+/** Ronde des gardes en patrouille, côté village (sans le pont). */
+export const RONDE_VILLAGE: Vec[] = [
+  { x: 50, y: 18 }, { x: 34, y: 21 }, { x: 31, y: 26 }, { x: 16, y: 19 }, { x: 21, y: 13 }, { x: 34, y: 21 }, { x: 50, y: 22 },
+];
+
+/** Ronde des gardes en patrouille, par le pont et les marais (une heure sur trois environ). */
 export const RONDE: Vec[] = [
   { x: 50, y: 18 }, { x: 34, y: 21 }, { x: 31, y: 26 }, { x: 58, y: 28 },
   { x: 58, y: 33 }, { x: 45, y: 34 }, { x: 58, y: 33 }, { x: 58, y: 28 }, { x: 50, y: 22 },

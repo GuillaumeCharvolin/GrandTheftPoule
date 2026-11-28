@@ -239,12 +239,31 @@ export function offerItem(world: World, npc: Character, itemId: string): Reply {
     changeOpinion(npc, p.id, 5);
     return { ok: true, text: 'Hé ! Mais c\'est à moi, ça !' };
   }
+  // La bière : un homme la boit d'un trait… et s'effondre un moment (il ne voit plus rien). Les femmes n'y touchent pas.
+  if (item.kind === 'biere') {
+    if (isFem(npc.id)) return { ok: false, text: 'De la bière ? Non merci, très peu pour moi.' };
+    if (tooManyGifts(world, npc)) return { ok: false, text: 'C\'est trop, garde-la.' };
+    world.removeItem(item.id);
+    changeOpinion(npc, p.id, giftEffect(world, npc, p.id, ITEM_INFO.biere.value));
+    world.emit({ actor: p.id, verb: 'donne', target: npc.id, item: 'biere', crime: null, pos: p.pos });
+    const hp = npc.hp;
+    world.knockOut(npc);
+    npc.hp = hp;
+    npc.koUntil = world.clock.t + TUNING.biereKO;
+    return { ok: true, text: 'À la tienne ! … Hic… Tout tourne…' };
+  }
   if (tooManyGifts(world, npc)) return { ok: false, text: 'C\'est trop, garde-le.' };
+  // Le pain : on salue toujours celui qui nous l'offre, et on le suit des yeux un moment.
+  if (item.kind === 'pain') {
+    npc.brain.heldUntil = world.clock.t + TUNING.salutPain;
+    npc.brain.heldBy = p.id;
+  }
   world.giveItem(npc, item);
   item.owner = npc.id;
   const value = Math.max(1, ITEM_INFO[item.kind].value);
   changeOpinion(npc, p.id, giftEffect(world, npc, p.id, value));
   world.emit({ actor: p.id, verb: 'donne', target: npc.id, item: item.kind, crime: null, pos: p.pos });
+  if (item.kind === 'pain') return { ok: true, text: 'Du pain ! Merci, l\'ami. (Il se tourne vers toi et te salue.)' };
   return { ok: true, text: `Pour moi ? ${cap(itemLabel(item))} ! Merci.` };
 }
 

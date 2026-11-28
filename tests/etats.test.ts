@@ -1,7 +1,7 @@
 // Les faits qui disent l'état du royaume : on ne connaît le trésor ou le soutien que par eux.
 import { World } from '../src/sim/world';
 import { DAY_SECONDS } from '../src/sim/time';
-import { treasury, declareSupport } from '../src/sim/throne';
+import { treasury } from '../src/sim/throne';
 import { collectTax } from '../src/sim/talk';
 
 const step = (w: World, s: number) => { for (let i = 0; i < s * 20; i++) w.step(1 / 20); };
@@ -37,19 +37,9 @@ describe('les faits « états »', () => {
     const josse = world.byId('josse')!;
     josse.onStrike = true;
     collectTax(world, josse);
-    expect(knowsVerb(world, 'josse', 'refuse-impot') || world.events.some((e) => e.verb === 'refuse-impot')).toBe(true);
+    expect(world.events.some((e) => e.verb === 'refuse-impot')).toBe(true);
   });
 
-  it('un paysan qui te suivrait le dit ; s\'il change d\'avis, il cesse de le dire', () => {
-    const world = new World({ startDay: 2, startHour: 10 });
-    const josse = world.byId('josse')!;
-    josse.opinions.joueur = 60;
-    declareSupport(world);
-    expect(knowsVerb(world, 'josse', 'soutient')).toBe(true);
-    josse.opinions.joueur = 0;
-    declareSupport(world);
-    expect(knowsVerb(world, 'josse', 'soutient')).toBe(false);
-  });
 });
 
 describe('l\'économie du royaume', () => {

@@ -59,6 +59,7 @@ export { sentenceFor } from './facts';
 
 /** La garde déclare `culpritId` recherché (ou aggrave sa sanction). `by` connaît la décision. */
 export function declareWanted(world: World, culpritId: string, sentence: Sentence, crimes: number[], by: Character, trial = false): void {
+  if (culpritId === world.charges.roi) return; // le roi est au-dessus des lois
   const current = world.wanted[culpritId];
   // Les petits délits ne passent jamais en procès ; un seul fait vu en flagrant délit suffit à s'en passer.
   const needsTrial = sentence !== 'amende' && trial && (current?.trial ?? true);
@@ -98,6 +99,15 @@ export function judge(world: World, judgeC: Character, petty: boolean, only?: st
     const s = sentenceFor(e);
     const who = culprit(e);
     if (!s || !who || who === judgeC.id || (only && who !== only)) continue;
+    // Le roi est au-dessus des lois : on ne l'arrête pas, on ne le juge pas. Mais on le pense, et ça se dit.
+    if (who === world.charges.roi) {
+      const k = 'roi-intouchable';
+      if ((judgeC.brain.cooldowns[k] ?? -Infinity) < world.clock.t) {
+        judgeC.brain.cooldowns[k] = world.clock.t + 120;
+        judgeC.brain.say = { text: 'On n\'arrête pas le roi… mais si c\'est vrai, il ne mérite plus notre respect.', icon: 'alerte', from: world.clock.t, until: world.clock.t + 5 };
+      }
+      continue;
+    }
     // Un indice sur un crime déjà jugé ne compte plus.
     if (e.verb === 'preuve' && e.crimeId !== undefined && judged.has(e.crimeId)) continue;
     if (!petty && s === 'amende') continue;
@@ -203,13 +213,27 @@ export function applySentence(world: World, x: Character, guard: Character): voi
     return;
   }
 
-  // Cachot : jusqu'au lendemain 6 h.
+  // Cachot : jusqu'au lendemain 6 h, et la garde saisit la moitié de son or.
+  const seized = seizeGold(world, x);
   const day = world.clock.day;
   const release = day * 600 + (6 / 24) * 600; // jour suivant, 6 h (600 s = une journée)
   jail(world, x, release);
   world.addFact({ actor: x.id, verb: 'sanction', target: guard.id, crime: null, pos: x.pos, detail: 'cachot' });
   // (pour le joueur, l'affichage fait un fondu au noir puis fait filer la nuit : voir WorldScene)
-  if (x.isPlayer) world.say('Les gardes te jettent au cachot… Au matin, ta dette sera payée : la garde n\'y reviendra plus.');
+  if (x.isPlayer) world.say(`Les gardes te jettent au cachot${seized ? ` et saisissent ${seized} pièces d'or` : ''}… Au matin, ta dette sera payée : la garde n'y reviendra plus.`);
+}
+
+/** La garde saisit une part de l'or du condamné, versée au trésor. */
+function seizeGold(world: World, x: Character): number {
+  const amount = Math.floor(x.gold * TUNING.saisieCachot);
+  if (amount <= 0) return 0;
+  x.gold -= amount;
+  const tresor = [...world.items.values()].find((i) => i.kind === 'coffre' && i.owner === COURONNE);
+  if (tresor) {
+    tresor.gold = (tresor.gold ?? 0) + amount;
+    if (tresor.knownGold !== undefined) tresor.knownGold += amount;
+  }
+  return amount;
 }
 
 function jail(world: World, x: Character, until: number): void {
@@ -305,8 +329,9 @@ export function runTrial(world: World, accused: Character): void {
       execute(world, accused, judgeC);
       return;
     }
-    // Cachot : la nuit passée en cellule tient lieu de peine.
-    if (accused.isPlayer) world.say(`Le juge ${judgeC.name} te déclare coupable. La nuit au cachot tiendra lieu de peine.`);
+    // Cachot : la nuit passée en cellule tient lieu de peine, et la moitié de son or est saisie.
+    const seized = seizeGold(world, accused);
+    if (accused.isPlayer) world.say(`Le juge ${judgeC.name} te déclare coupable. La nuit au cachot tiendra lieu de peine${seized ? `, et ${seized} pièces d'or sont saisies` : ''}.`);
     return;
   }
 

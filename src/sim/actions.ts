@@ -5,7 +5,7 @@
 import { distance, heldItemId, isKO, type Character } from './character';
 import { COURONNE, ITEM_INFO, itemLabel, type Item, type ItemKind } from './items';
 import type { Vec } from './map';
-import { isBehind } from './perception';
+import { isAsleep, isBehind } from './perception';
 import type { World } from './world';
 
 export type Crime = 'vol' | 'bousculade' | 'agression' | 'meurtre' | 'empoisonnement' | 'faux-temoignage' | 'mort' | null;
@@ -17,7 +17,7 @@ export interface WorldEvent {
   actor: string;
   verb: 'prend' | 'pose' | 'attaque' | 'achete' | 'vend' | 'meurt' | 'disparait' | 'decouvre'
     | 'recherche' | 'sanction' | 'donne' | 'aide' | 'couronne' | 'menace' | 'paix' | 'acquitte' | 'ment'
-    | 'constate' | 'glisse' | 'preuve' | 'tresor-vole' | 'non-paye' | 'refuse-impot' | 'soutient';
+    | 'constate' | 'glisse' | 'preuve' | 'tresor-vole' | 'non-paye' | 'refuse-impot';
   target?: string;
   item?: ItemKind;
   /** À qui appartenait l'objet. */
@@ -89,8 +89,15 @@ function theft(actor: Character, owner: string | null): boolean {
 // ─── PRENDRE ────────────────────────────────────────────────────────────────
 
 export function take(world: World, actor: Character): ActionResult {
-  // Fouiller ou voler à côté de quelqu'un qui dort le réveille (avant qu'on ne regarde qui a vu).
-  if (actor.isPlayer) world.wakeSleepersNear(actor.pos);
+  // Un vrai vol fait du bruit : il réveille ceux qui dorment dans la même pièce, juste avant qu'on regarde qui a vu.
+  // Celui qui se réveille et voit le voleur crie.
+  const steal = (e: Omit<WorldEvent, 'id' | 't' | 'witnesses'>, unnoticed?: string) => {
+    const woken = e.crime && actor.isPlayer ? world.wakeSleepersNear(e.pos) : [];
+    const ev = world.emit(e, unnoticed);
+    for (const c of woken) {
+      if (c.memory.some((m) => m.eventId === ev.id)) c.brain.say = { text: 'Au voleur !', icon: 'alerte', from: world.clock.t, until: world.clock.t + 4 };
+    }
+  };
   // 1. Un objet par terre ou un coffre.
   const item = itemInReach(world, actor);
   if (item) {
@@ -99,33 +106,36 @@ export function take(world: World, actor: Character): ActionResult {
       if (gold <= 0) return fail('Le coffre est vide.');
       item.gold = 0;
       actor.gold += gold;
-      world.emit({ actor: actor.id, verb: 'prend', item: 'or', itemOwner: item.owner, crime: theft(actor, item.owner) ? 'vol' : null, pos: item.pos!, detail: `${gold} pièces d'un coffre` });
+      steal({ actor: actor.id, verb: 'prend', item: 'or', itemOwner: item.owner, crime: theft(actor, item.owner) ? 'vol' : null, pos: item.pos!, detail: `${gold} pièces d'un coffre` });
       return { ok: true, message: `Tu prends ${gold} pièces d'or dans le coffre.` };
     }
     if (item.kind === 'or') {
       const gold = item.gold ?? 0;
       world.removeItem(item.id);
       actor.gold += gold;
-      world.emit({ actor: actor.id, verb: 'prend', item: 'or', itemOwner: item.owner, crime: theft(actor, item.owner) ? 'vol' : null, pos: item.pos!, detail: `${gold} pièces` });
+      steal({ actor: actor.id, verb: 'prend', item: 'or', itemOwner: item.owner, crime: theft(actor, item.owner) ? 'vol' : null, pos: item.pos!, detail: `${gold} pièces` });
       return { ok: true, message: `Tu ramasses ${gold} pièces d'or.` };
     }
     const owner = item.owner;
     const pos = item.pos!;
     world.giveItem(actor, item);
-    world.emit({ actor: actor.id, verb: 'prend', item: item.kind, itemOwner: owner, crime: theft(actor, owner) ? 'vol' : null, pos });
+    steal({ actor: actor.id, verb: 'prend', item: item.kind, itemOwner: owner, crime: theft(actor, owner) ? 'vol' : null, pos });
     return { ok: true, message: `Tu prends : ${itemLabel(item)}.` };
   }
 
   // 2. La bourse de quelqu'un (vivant ou mort).
   const victim = characterInFront(world, actor);
   if (victim) {
+    // On ne fait les poches de quelqu'un que dans son dos (ou s'il dort, est assommé ou mort).
+    const helpless = !victim.alive || isKO(victim, world.clock.t) || isAsleep(victim);
+    if (!helpless && !isBehind(victim, actor)) return fail(`${victim.name} te voit venir : passe dans son dos pour lui faire les poches.`);
     if (victim.gold <= 0) return fail(`${victim.name} n'a rien sur lui.`);
     const amount = victim.alive ? Math.ceil(victim.gold / 2) : victim.gold;
     victim.gold -= amount;
     actor.gold += amount;
     // Par derrière (et éveillé ou non), la victime ne sent rien.
     const unnoticed = isBehind(victim, actor) ? victim.id : undefined;
-    world.emit({ actor: actor.id, verb: 'prend', target: victim.id, item: 'or', itemOwner: victim.id, crime: 'vol', pos: victim.pos, detail: `${amount} pièces dans la bourse de ${victim.name}` }, unnoticed);
+    steal({ actor: actor.id, verb: 'prend', target: victim.id, item: 'or', itemOwner: victim.id, crime: 'vol', pos: victim.pos, detail: `${amount} pièces dans la bourse de ${victim.name}` }, unnoticed);
     return { ok: true, message: `Tu prends ${amount} pièces dans la bourse de ${victim.name}.` };
   }
   return fail('Il n\'y a rien à prendre ici.');
@@ -277,7 +287,7 @@ export { COURONNE };
 export function consume(world: World, actor: Character): ActionResult {
   const id = heldItemId(actor);
   const item = id ? world.items.get(id) : undefined;
-  if (!item || !ITEM_INFO[item.kind].food) return fail('Tu n\'as rien à boire ou à manger en main.');
+  if (!item || !['remede', 'pain', 'biere'].includes(item.kind)) return fail('Tu n\'as rien à boire ou à manger en main.');
   const before = actor.hp;
   if (item.kind === 'remede') actor.hp = actor.maxHp;
   else if (item.kind === 'pain') actor.hp = Math.min(actor.maxHp, actor.hp + 2);

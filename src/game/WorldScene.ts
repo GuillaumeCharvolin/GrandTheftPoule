@@ -28,6 +28,8 @@ interface CharView {
   icon: Phaser.GameObjects.Image;
   /** L'objet tenu en main, visible (une épée pour un garde…). */
   held: Phaser.GameObjects.Image;
+  /** Une flaque de sang sous un mort (pour ne pas le confondre avec un dormeur). */
+  blood: Phaser.GameObjects.Ellipse;
   cls: string;
 }
 
@@ -207,7 +209,8 @@ export class WorldScene extends Phaser.Scene {
       target = who.pos;
       const close = characterInFront(w, p) === who;
       if (who.alive && !isKO(who, w.clock.t)) keys.push('F parler');
-      if (close) keys.push(who.alive ? 'E voler sa bourse' : 'E fouiller');
+      const helpless = !who.alive || isKO(who, w.clock.t) || isAsleep(who);
+      if (close && (helpless || isBehind(who, p))) keys.push(who.alive ? 'E voler sa bourse' : 'E fouiller');
       if (close && who.alive) keys.push(isKO(who, w.clock.t) ? 'Espace achever' : 'Espace frapper');
       if (close && who.alive && p.held >= 0 && isBehind(who, p)) keys.push('R glisser dans sa poche');
     }
@@ -631,7 +634,8 @@ export class WorldScene extends Phaser.Scene {
     const iconBg = this.add.image(0, 0, 'ic_bg').setOrigin(0.5, 1).setVisible(false);
     const icon = this.add.image(0, 0, 'ic_alerte').setOrigin(0.5, 0.5).setVisible(false);
     const held = this.add.image(0, 0, 'obj_epee').setOrigin(0.5, 0.8).setScale(0.7).setVisible(false);
-    return { sprite, facing, label, bubble, iconBg, icon, held, cls: this.textureFor(c) };
+    const blood = this.add.ellipse(0, 0, 30, 12, 0x8a1010, 0.75).setVisible(false);
+    return { sprite, facing, label, bubble, iconBg, icon, held, blood, cls: this.textureFor(c) };
   }
 
   private syncViews(): void {
@@ -659,6 +663,7 @@ export class WorldScene extends Phaser.Scene {
         v.iconBg.setVisible(false);
         v.icon.setVisible(false);
         v.held.setVisible(false);
+        v.blood.setVisible(false);
         continue;
       }
       const x = c.pos.x * TILE, y = c.pos.y * TILE;
@@ -688,8 +693,10 @@ export class WorldScene extends Phaser.Scene {
         // Un corps dans la rivière : à peine visible sous l'eau (personne ne le découvrira).
         v.sprite.setAngle(90).setTint(0x5070a0).setAlpha(0.3).setDepth(5 + y / 1000);
       } else {
-        v.sprite.setAngle(90).setTint(0x8a8a8a).setAlpha(1).setDepth(5 + y / 1000);
+        v.sprite.setAngle(90).setTint(0x6a6a6a).setAlpha(1).setDepth(5 + y / 1000);
       }
+      const inWater = w.map.tile(Math.floor(c.pos.x), Math.floor(c.pos.y)) === 'eau';
+      v.blood.setVisible(!c.alive && !inWater).setPosition(x, y + 10).setDepth(4.9 + y / 1000);
 
       // On ne voit le nom que des gens proches (ou tout le monde en mode debug).
       const dist = Math.hypot(c.pos.x - p.pos.x, c.pos.y - p.pos.y);
@@ -697,7 +704,7 @@ export class WorldScene extends Phaser.Scene {
       const asleep = c.alive && !ko && isAsleep(c);
       // Les marchands qui tiennent boutique s'affichent de loin (« · boutique »).
       const shopLabel = c.alive && (SHOPS[c.id] || BUYERS.has(c.id)) && isWorking(c) ? ' · boutique' : '';
-      const showLabel = c.isPlayer || near || this.debug || ((asleep || !!shopLabel) && dist < BUBBLE_ICON_RANGE);
+      const showLabel = c.isPlayer || near || this.debug || ((asleep || !!shopLabel || !c.alive) && dist < BUBBLE_ICON_RANGE);
       v.label.setVisible(showLabel);
       if (showLabel) {
         const drowned = !c.alive && w.map.tile(Math.floor(c.pos.x), Math.floor(c.pos.y)) === 'eau';

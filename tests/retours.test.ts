@@ -1,0 +1,86 @@
+// Retours de la partie complète (trois routes) : vol, roi intouchable, cachot, bière, pain, trésor.
+import { World } from '../src/sim/world';
+import { take } from '../src/sim/actions';
+import { offerItem } from '../src/sim/talk';
+import { learn } from '../src/sim/memory';
+import { applySentence, declareWanted } from '../src/sim/justice';
+import { isKO } from '../src/sim/character';
+import { treasury } from '../src/sim/throne';
+
+describe('voler', () => {
+  it('on ne fait les poches de quelqu\'un que dans son dos', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const josse = world.byId('josse')!, p = world.player;
+    josse.facing = { x: 0, y: -1 };
+    p.pos = { x: josse.pos.x, y: josse.pos.y - 1 };
+    p.facing = { x: 0, y: 1 };
+    expect(take(world, p).ok).toBe(false); // de face
+    p.pos = { x: josse.pos.x, y: josse.pos.y + 1 };
+    p.facing = { x: 0, y: -1 };
+    expect(take(world, p).ok).toBe(true); // de dos
+  });
+
+  it('un vol dehors ne réveille pas ceux qui dorment dans une maison', () => {
+    const world = new World({ startDay: 2, startHour: 23.5 });
+    const sleepers = world.npcs.filter((c) => c.brain.activityLabel === 'dort');
+    const outside = { x: 14.5, y: 19.5 }; // devant la ferme de Josse
+    world.wakeSleepersNear(outside);
+    expect(sleepers.filter((c) => c.brain.awake && world.buildingAt(c.pos))).toEqual([]);
+  });
+});
+
+describe('justice', () => {
+  it('le roi est au-dessus des lois : on ne le recherche pas', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const e = world.addFact({ actor: 'aldric', verb: 'attaque', target: 'josse', crime: 'meurtre', pos: { x: 10, y: 10 } });
+    learn(world, world.byId('hugo')!, e, 'entendu', 'raoul');
+    declareWanted(world, 'aldric', 'execution', [e.id], world.byId('hugo')!);
+    expect(world.wanted.aldric).toBeUndefined();
+  });
+
+  it('le cachot coûte la moitié de son or, versée au trésor', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const p = world.player;
+    p.gold = 40;
+    const before = treasury(world)!.gold!;
+    const e = world.addFact({ actor: 'joueur', verb: 'attaque', target: 'josse', crime: 'agression', pos: p.pos });
+    world.wanted.joueur = { sentence: 'cachot', eventId: e.id, crimes: [e.id], trial: false };
+    applySentence(world, p, world.byId('gautier')!);
+    expect(p.gold).toBe(20);
+    expect(treasury(world)!.gold).toBe(before + 20);
+  });
+});
+
+describe('la bière et le pain', () => {
+  it('un homme boit la bière et s\'effondre un moment ; une femme la refuse', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const p = world.player;
+    const b1 = world.createItem('biere', p.id); world.giveItem(p, b1);
+    expect(offerItem(world, world.byId('guillemette')!, b1.id).ok).toBe(false);
+    expect(offerItem(world, world.byId('josse')!, b1.id).ok).toBe(true);
+    expect(isKO(world.byId('josse')!, world.clock.t)).toBe(true);
+    expect(world.byId('josse')!.hp).toBeGreaterThan(0);
+  });
+
+  it('celui qui reçoit du pain se tourne vers toi et te suit des yeux', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const p = world.player;
+    const josse = world.byId('josse')!;
+    const pain = world.createItem('pain', p.id); world.giveItem(p, pain);
+    offerItem(world, josse, pain.id);
+    p.pos = { x: josse.pos.x + 3, y: josse.pos.y };
+    for (let i = 0; i < 10; i++) world.step(1 / 20);
+    expect(josse.facing).toEqual({ x: 1, y: 0 });
+  });
+});
+
+describe('le trésor', () => {
+  it('un noble qui voit le trésor pillé le crie, et ceux qui sont là l\'apprennent', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    for (let i = 0; i < 40; i++) world.step(1 / 20);
+    treasury(world)!.gold = 0;
+    for (let i = 0; i < 40; i++) world.step(1 / 20);
+    const knowers = world.npcs.filter((c) => c.memory.some((m) => world.eventById(m.eventId)?.verb === 'tresor-vole'));
+    expect(knowers.length).toBeGreaterThan(1);
+  });
+});

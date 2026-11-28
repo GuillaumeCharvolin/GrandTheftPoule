@@ -111,6 +111,14 @@ export const TUNING = {
 
   // ── Le trône ──
   paieGarde: 4,
+  /** Part des heures où la patrouille passe par le pont (sinon, elle reste côté village). */
+  rondePont: 0.3,
+  /** Part de son or que la garde saisit quand on va au cachot (versée au trésor). */
+  saisieCachot: 0.5,
+  /** Un homme qui boit la bière qu'on lui offre s'effondre ce temps-là (secondes ; ~1 h de jeu = 25 s). */
+  biereKO: 40,
+  /** Celui à qui on offre du pain se tourne vers nous et nous suit des yeux ce temps-là (secondes). */
+  salutPain: 15,
   depensesCour: 10,
   /** Un garde non payé en veut au roi. */
   gardeNonPaye: -15,

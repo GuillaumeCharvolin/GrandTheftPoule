@@ -15,7 +15,6 @@ import type { WorldEvent } from './actions';
 import { ITEM_INFO, type ItemKind } from './items';
 import { opinion } from './social';
 import { TUNING } from '../data/tuning';
-import { isFem } from '../data/villagers';
 import type { World } from './world';
 
 export type Sentence = 'amende' | 'cachot' | 'execution';
@@ -25,7 +24,7 @@ export type FactKind =
   | 'mort' | 'decouverte' | 'disparition' | 'vol-constate' | 'indice'
   | 'recherche' | 'execution' | 'sanction' | 'acquittement'
   | 'don' | 'aide' | 'couronnement' | 'menace' | 'paix'
-  | 'tresor-vole' | 'paie-manquee' | 'refus-impot' | 'soutien' | 'banal';
+  | 'tresor-vole' | 'paie-manquee' | 'refus-impot' | 'banal';
 
 /** Le type d'un fait, d'après son verbe et son crime. */
 export function kindOf(e: WorldEvent): FactKind {
@@ -48,7 +47,6 @@ export function kindOf(e: WorldEvent): FactKind {
     case 'tresor-vole': return 'tresor-vole';
     case 'non-paye': return 'paie-manquee';
     case 'refuse-impot': return 'refus-impot';
-    case 'soutient': return 'soutien';
     default: break;
   }
   switch (e.crime) {
@@ -211,17 +209,10 @@ const SPECS: Record<FactKind, FactSpec> = {
     interest: 60, author: () => undefined, victim: () => undefined,
     say: () => 'Les gardes n\'ont pas été payés cette semaine : le trésor du roi est vide !',
   },
+  // Ne circule pas comme une rumeur (on ne peut pas non plus mentir là-dessus) : seuls les témoins le savent.
   'refus-impot': {
-    interest: 45, author: () => undefined, victim: () => undefined,
+    interest: 0, author: () => undefined, victim: () => undefined,
     say: (e, n) => (n.isMe(e.actor) ? 'Je ne paie plus l\'impôt au roi.' : `${n.cap(n.obj(e.actor))} refuse de payer l'impôt au roi !`),
-  },
-  soutien: {
-    interest: 35, author: () => undefined, victim: () => undefined,
-    say: (e, n) => {
-      const il = isFem(e.actor) ? 'elle' : 'il';
-      if (n.isMe(e.actor)) return n.isYou(e.target) ? 'Le jour venu, je te suivrai.' : `Le jour venu, je suivrai ${n.obj(e.target)}.`;
-      return n.isYou(e.target) ? `${n.cap(n.obj(e.actor))} dit qu'${il} te suivrait, le jour venu.` : `${n.cap(n.obj(e.actor))} dit qu'${il} suivrait ${n.obj(e.target)}.`;
-    },
   },
   banal: {
     interest: 0, author: actor, victim: target,

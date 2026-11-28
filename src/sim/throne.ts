@@ -411,32 +411,10 @@ export function refuseTax(world: World, x: Character, collector: Character): voi
   world.emit({ actor: x.id, verb: 'refuse-impot', target: collector.id, crime: null, pos: x.pos });
 }
 
-/**
- * Toutes les heures : ceux qui suivraient l'étranger (paysans prêts à se soulever, gardes prêts au coup d'État)
- * le disent. C'est par ce fait, qui circule, qu'on « sait » qui te soutient. S'ils changent d'avis, ils cessent de le dire.
- */
-export function declareSupport(world: World): void {
-  const p = world.player;
-  if (!p.alive) return;
+/** Toutes les heures : un paysan qui ne t'apprécie plus assez reprend sa promesse de se soulever. */
+export function keepPromises(world: World): void {
   for (const c of world.npcs) {
-    if (!c.alive || c.offmap) continue;
-    const rank = realRank(c, world.charges);
-    const threshold = rank === 'paysan' ? TUNING.peupleSoutien : c.cls === 'garde' ? TUNING.coupGardesJoueur : undefined;
-    if (threshold === undefined) continue;
-    const mine = c.memory.find((m) => {
-      const e = world.eventById(m.eventId);
-      return e?.verb === 'soutient' && e.actor === c.id && e.target === p.id;
-    });
-    const supports = opinion(c, p.id) >= threshold;
-    if (supports && !mine) {
-      // Une seule déclaration par personne : s'il revient à son avis, c'est la même (pas de doublon qui circule).
-      const old = world.events.find((x) => x.verb === 'soutient' && x.actor === c.id && x.target === p.id);
-      const e = old ?? world.addFact({ actor: c.id, verb: 'soutient', target: p.id, crime: null, pos: c.pos });
-      learn(world, c, e, 'vu');
-    } else if (!supports && mine) {
-      c.memory = c.memory.filter((m) => m !== mine);
-      c.rallied = false; // il ne t'apprécie plus assez : il reprend sa promesse
-    }
+    if (c.rallied && (!c.alive || opinion(c, world.player.id) < TUNING.peupleSoutien)) c.rallied = false;
   }
 }
 

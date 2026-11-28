@@ -5,7 +5,7 @@ import { TUNING } from '../data/tuning';
 import { emptyPockets } from './evidence';
 import { buryTheDead, expectMessenger, expectSpouses, expectTax } from './memory';
 import { hourlyDuties, startCollecte, startMessage } from './missions';
-import { checkPeace, courtExpenses, declareSupport, expectKing, warThreatTick } from './throne';
+import { checkPeace, courtExpenses, keepPromises, expectKing, warThreatTick } from './throne';
 import type { World } from './world';
 
 const HANDLERS: Record<CalendarId, (world: World) => void> = {
@@ -41,5 +41,5 @@ export function onHourChange(world: World, hour: number, weekday: number): void 
   }
   // Ce qui se vérifie toutes les heures.
   hourlyDuties(world, hour);
-  declareSupport(world);
+  keepPromises(world);
 }

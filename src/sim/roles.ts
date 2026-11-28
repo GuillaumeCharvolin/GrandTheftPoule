@@ -5,7 +5,7 @@
 import type { Character } from './character';
 import type { ChargeId } from './charges';
 import type { Vec } from './map';
-import { RONDE } from '../data/places';
+import { RONDE, RONDE_VILLAGE } from '../data/places';
 import { TUNING } from '../data/tuning';
 import { hash01 } from './rng';
 
@@ -122,7 +122,9 @@ export function scheduleFor(c: Character, ctx: ScheduleCtx): Activity {
 function guardSchedule(c: Character, ctx: ScheduleCtx): Activity {
   const { weekday, hour, day } = ctx;
   const post = at('poste_porte', 'monte la garde');
-  const patrol: Activity = { kind: 'route', route: RONDE, loop: true, label: 'patrouille' };
+  // La ronde change d'une heure à l'autre : par le pont (environ une heure sur trois) ou côté village.
+  const bySouth = chance(c, `ronde-${Math.floor(hour)}`, day, TUNING.rondePont);
+  const patrol: Activity = { kind: 'route', route: bySouth ? RONDE : RONDE_VILLAGE, loop: true, label: bySouth ? 'patrouille (pont)' : 'patrouille' };
   const sleep = at(c.attrs.maison, 'dort');
   const rest = chance(c, 'taverne', day, TUNING.taverneGardeAuRepos) ? at('taverne', 'boit un verre') : at('cour', 'se repose');
 

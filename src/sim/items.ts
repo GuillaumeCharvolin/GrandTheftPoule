@@ -20,14 +20,14 @@ export interface ItemInfo {
 export const ITEM_INFO: Record<ItemKind, ItemInfo> = {
   or: { label: 'pièces d\'or', value: 0, portable: true },
   pain: { label: 'pain', value: 2, portable: true, food: true },
-  biere: { label: 'chope de bière', fem: true, value: 1, portable: true, food: true },
+  biere: { label: 'chope de bière', fem: true, value: 10, portable: true, food: true },
   poison: { label: 'fiole de poison', fem: true, value: 15, portable: true },
   remede: { label: 'potion de soin', fem: true, value: 5, portable: true, food: true },
   dague: { label: 'dague', fem: true, value: 8, portable: true, weapon: { damage: 2, backstab: true } },
   epee: { label: 'épée', fem: true, value: 20, portable: true, weapon: { damage: 4 } },
   plat: { label: 'plat du roi', value: 3, portable: true, food: true },
   coffre: { label: 'coffre', value: 0, portable: false },
-  poule: { label: 'poule', fem: true, value: 3, portable: true, food: true },
+  poule: { label: 'poule', fem: true, value: 12, portable: true, food: true },
   lettre: { label: 'lettre du roi', fem: true, value: 0, portable: true },
 };
 

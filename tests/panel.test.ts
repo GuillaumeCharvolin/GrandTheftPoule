@@ -76,17 +76,10 @@ describe('les indices', () => {
 });
 
 describe('pas de doublons', () => {
-  it('une même phrase n\'apparaît qu\'une fois ; un soutien retrouvé reste la même déclaration', async () => {
-    const { declareSupport } = await import('../src/sim/throne');
+  it('une même phrase n\'apparaît qu\'une fois', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     const g = world.byId('guillemette')!;
     g.opinions.joueur = 60;
-    declareSupport(world);
-    g.opinions.joueur = 0;
-    declareSupport(world);
-    g.opinions.joueur = 60;
-    declareSupport(world);
-    expect(world.events.filter((e) => e.verb === 'soutient' && e.actor === 'guillemette')).toHaveLength(1);
     for (let i = 0; i < 2; i++) learn(world, g, world.addFact({ actor: 'aldric', verb: 'non-paye', crime: null, pos: { x: 1, y: 1 } }), 'entendu', 'josse');
     const texts = panelFor(world, g).facts.map((f) => f.text);
     expect(new Set(texts).size).toBe(texts.length);

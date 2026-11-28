@@ -366,3 +366,33 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### 69. Reconnaître chacun
 - **À faire** : promène-toi dans le village.
 - **À observer** : la ceinture de couleur montre qui vit ensemble (Josse et Guillemette en orange, Mahaut, Arnaud et Perrin en violet, Gervais et Aude en bleu, la cour en doré, la caserne en gris acier…). Les femmes ont les cheveux longs ; cheveux, barbes et teintes de peau changent d'une personne à l'autre. Un paysan recruté dans la garde prend la ceinture de la caserne.
+
+## Retour de la partie complète
+
+### 70. Voler de face, voler de dos
+- **À faire** : approche un paysan de face, puis par derrière.
+- **À observer** : de face, pas de « E voler sa bourse » (et E répond « Il te voit venir : passe dans son dos… ») ; de dos, ça marche.
+
+### 71. Le dormeur et la poule
+- **À faire** : la nuit, vole une poule de Josse dehors ; puis vole le coffre de Raoul pendant qu'il dort à côté.
+- **À observer** : dehors, personne ne se réveille dans les maisons ; dans la maison, Raoul se réveille, te voit et crie « Au voleur ! ».
+
+### 72. Accuser le roi
+- **À faire** : dis à des gardes que le roi a tué quelqu'un (une vraie victime).
+- **À observer** : le capitaine ne l'arrête pas : « On n'arrête pas le roi… mais si c'est vrai, il ne mérite plus notre respect. » Leur estime du roi baisse (panneau).
+
+### 73. La bière et le pain
+- **À faire** : achète une bière chez Gervais (10 or), offre-la à un garde à la porte ; offre-en une à Guillemette. Offre du pain à quelqu'un et tourne autour de lui.
+- **À observer** : le garde boit, s'effondre un moment (« Hic… ») et ne voit plus rien ; Guillemette refuse. Celui qui a reçu le pain te suit des yeux.
+
+### 74. Qui ferait quoi
+- **À faire** : ouvre le panneau d'un noble et celui du roi (il faut qu'ils t'apprécient un peu).
+- **À observer** : le noble dit pour qui il voterait (« … je voterais pour Isaure : elle a le sang royal. Toi ? … ») ; le roi dit qui il nommerait capitaine, collecteur et messager. La recrue de la garde reste dans le panneau des gardes.
+
+### 75. Le coffre oublié
+- **À faire** : écoute Enguerrand, puis cherche entre les arbres de la forêt, au nord-ouest.
+- **À observer** : un vieux coffre avec 10 pièces ; le prendre n'est pas un vol.
+
+### 76. Le cachot coûte cher
+- **À faire** : fais-toi mettre au cachot avec de l'or en poche.
+- **À observer** : « … et saisissent N pièces d'or » : la moitié de ton or part au trésor.

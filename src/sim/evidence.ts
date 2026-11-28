@@ -39,8 +39,9 @@ function noticed(world: World, owner: Character, kind: ItemKind, detail: string,
 }
 
 /** Le roi ou le capitaine découvre le trésor pillé : un fait qui circulera (« Le trésor du roi a été pillé ! »). */
-function treasuryLooted(world: World, seer: Character, pos: Vec): void {
-  const e = world.addFact({ actor: seer.id, verb: 'tresor-vole', crime: null, item: 'or', itemOwner: COURONNE, pos });
+function treasuryLooted(world: World, seer: Character): void {
+  // Il crie : ceux qui sont autour l'apprennent aussi (et chacun le racontera).
+  const e = world.emit({ actor: seer.id, verb: 'tresor-vole', crime: null, item: 'or', itemOwner: COURONNE, pos: seer.pos });
   learn(world, seer, e, 'vu');
   seer.brain.say = { text: 'Le trésor ! On a pillé le trésor du roi !', icon: 'alerte', from: world.clock.t, until: world.clock.t + 5 };
 }
@@ -49,7 +50,8 @@ export function noticeThefts(world: World): void {
   for (const owner of world.npcs) {
     if (!awakeHere(owner)) continue;
     // Son coffre (et, pour le roi et le capitaine, le trésor de la couronne).
-    const guardsTreasury = world.charges.roi === owner.id || world.charges.capitaine === owner.id;
+    // Le trésor est sous les yeux de toute la cour : le roi, le capitaine et les nobles qui travaillent dans la grande salle.
+    const guardsTreasury = world.charges.roi === owner.id || world.charges.capitaine === owner.id || owner.cls === 'courtisan';
     for (const it of world.items.values()) {
       if (it.kind !== 'coffre' || !it.pos) continue;
       const crown = it.owner === COURONNE;
@@ -58,7 +60,7 @@ export function noticeThefts(world: World): void {
       if (distance(owner.pos, it.pos) > (crown ? 8 : 3) || !canSee(world.map, owner, it.pos, world.clock.hour)) continue;
       const gold = it.gold ?? 0;
       if (it.knownGold !== undefined && gold < it.knownGold) {
-        if (crown) treasuryLooted(world, owner, it.pos);
+        if (crown) treasuryLooted(world, owner);
         else noticed(world, owner, 'or', 'son coffre a été vidé', it.pos);
       }
       it.knownGold = gold;

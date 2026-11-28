@@ -114,6 +114,8 @@ describe('corps et disparitions', () => {
 describe('rapports', () => {
   it('un garde qui voit un meurtre va prévenir le capitaine', () => {
     const world = new World({ startDay: 2, startHour: 10 });
+    // (Raoul doit être vraiment mort : sinon, le premier qui le croise vivant dément la nouvelle.)
+    world.byId('raoul')!.alive = false;
     const e = world.addFact({ actor: 'joueur', verb: 'attaque', target: 'raoul', crime: 'meurtre', pos: { x: 10, y: 27 } });
     learn(world, world.byId('gautier')!, e, 'vu');
     expect(world.byId('gautier')!.brain.mission?.kind).toBe('rapport');

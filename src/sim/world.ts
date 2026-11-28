@@ -568,15 +568,19 @@ export class World {
    * Un vol réveille ceux qui dorment à côté (même pièce, à quelques pas) : règle fixe, sans hasard.
    * Ils se tournent vers le bruit… et voient le voleur.
    */
-  wakeSleepersNear(p: Vec): void {
+  wakeSleepersNear(p: Vec): Character[] {
     const b = this.buildingAt(p);
+    const woken: Character[] = [];
     for (const c of this.npcs) {
       if (!c.alive || c.brain.awake || !c.brain.activityLabel.startsWith('dort')) continue;
       if (distance(c.pos, p) > TUNING.reveilVol) continue;
-      if (b && !inBuilding(b, c.pos)) continue;
+      // Seulement dans la même pièce (un bruit dehors ne réveille pas ceux qui dorment dans une maison, et inversement).
+      if (b !== this.buildingAt(c.pos)) continue;
       c.brain.awake = true;
       const dx = p.x - c.pos.x, dy = p.y - c.pos.y;
       c.facing = Math.abs(dx) > Math.abs(dy) ? { x: Math.sign(dx) || 1, y: 0 } : { x: 0, y: Math.sign(dy) || 1 };
+      woken.push(c);
     }
+    return woken;
   }
 }

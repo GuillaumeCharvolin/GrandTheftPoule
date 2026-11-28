@@ -12,8 +12,8 @@ import { culprit, interest, isGoodDeed } from './facts';
 import { confidenceOf, describeFact, keepsQuiet, knowsDeath, obsolete } from './memory';
 import { opinion } from './social';
 import { chargesOf, realRank } from './charges';
-import { candidates } from './throne';
-import { fallsBeforeRecruit, nextRecruit } from './missions';
+import { askVote, candidates } from './throne';
+import { fallsBeforeRecruit, nextRecruit, nomineeFor } from './missions';
 import { reasonsToLike } from './reasons';
 import { customs } from './talk';
 import { isFem, linkOf, START_CHARGES } from '../data/villagers';
@@ -178,8 +178,18 @@ export function thoughtOf(world: World, npc: Character): string {
   const heir = world.royalBlood.find((id) => id !== world.charges.roi && world.byId(id)?.alive);
   const recruit = nextRecruit(world);
   const n = fallsBeforeRecruit(world);
+  // Ce qu'il ferait, lui : pour qui il voterait (un noble), qui il nommerait (le roi).
+  let plans = '';
+  if (npc.cls === 'courtisan' && world.charges.roi !== npc.id) plans = ` ${askVote(world, npc).text}`;
+  if (world.charges.roi === npc.id) {
+    const who = (ch: 'capitaine' | 'collecteur' | 'messager') => {
+      const x = nomineeFor(world, npc, ch);
+      return x ? (x.isPlayer ? 'toi' : x.name) : 'personne';
+    };
+    plans = ` Si une charge se libérait, je nommerais ${who('capitaine')} capitaine, ${who('collecteur')} collecteur, ${who('messager')} messager : ceux en qui j'ai le plus confiance.`;
+  }
   const fall = n === 1 ? 'si l\'un de nous tombait' : `si ${['', '', 'deux', 'trois', 'quatre'][n] ?? n} d'entre nous tombaient`;
-  return raw
+  return (raw + plans)
     .replace('{si-tombe}', fall)
     .replace('{Si-tombe}', fall.charAt(0).toUpperCase() + fall.slice(1))
     .replace('{recrue}', recruit ? recruit.name : NO_RECRUIT)

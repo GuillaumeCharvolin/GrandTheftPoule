@@ -97,6 +97,20 @@ export function nextRecruit(world: World): Character | undefined {
   return cap && cap.alive ? recruits(world, cap)[0] : undefined;
 }
 
+/** Qui le roi nommerait à cette charge si elle se libérait (même règle que la vraie nomination). */
+export function nomineeFor(world: World, king: Character, charge: ChargeId): Character | undefined {
+  const current = world.charges[charge];
+  const holders = new Set(Object.entries(world.charges).filter(([ch]) => ch !== charge).map(([, id]) => id));
+  const eligible = world.characters.filter((c) => c.alive && !c.offmap && c !== king && c.id !== current && !holders.has(c.id) && (
+    opinion(king, c.id) > 60 ||
+    (charge === 'collecteur' && c.cls === 'courtisan') ||
+    (charge === 'capitaine' && c.cls === 'garde') ||
+    (charge === 'messager' && (c.young || realRank(c, world.charges) === 'paysan'))
+  ));
+  const rank = (c: Character) => RANK_SCORE[realRank(c, world.charges)];
+  return eligible.sort((a, b) => opinion(king, b.id) - opinion(king, a.id) || rank(b) - rank(a))[0];
+}
+
 /** Le roi pourvoit les charges qu'il sait vacantes. */
 function checkCharges(world: World, king: Character): void {
   for (const charge of Object.keys(world.charges) as ChargeId[]) {

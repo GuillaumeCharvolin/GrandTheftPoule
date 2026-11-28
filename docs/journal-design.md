@@ -738,3 +738,21 @@ Victoire par le peuple obtenue : le jeu est agréable, on se balade facilement, 
 
 ## Le nom (décision)
 Le jeu s'appelle **Grand Theft Poule** (dépôt renommé, rendu public). Les Jokers restent un objectif **à très long terme**.
+
+## Retour de la partie complète (les trois routes)
+**Ressenti** : route paysanne simple mais bien ; route noble sympa mais surtout basée sur l'attente ; **route rébellion la meilleure**. Gros point fort émergent : jeter le capitaine dans le canal → le roi quitte le royaume pour chercher un nouveau capitaine → fenêtre pour voler le trésor ; et dénoncer quelqu'un force un garde choisi à aller sur le pont.
+**Corrections et décisions :**
+- Voler réveille seulement les dormeurs **de la même pièce** (pas ceux d'une maison pour un vol dehors), et seulement un vrai vol ; celui qui se réveille et voit le voleur crie « Au voleur ! ».
+- **On ne fait les poches que dans le dos** (ou d'un dormeur, assommé ou mort) : plus de vol de face par erreur.
+- **Le roi est au-dessus des lois** : personne ne l'arrête ni ne le juge ; une accusation contre lui fait seulement baisser l'estime de ceux qui y croient (le capitaine le dit, Hugo l'annonce dans son panneau).
+- **Le trésor pillé** : les nobles de la grande salle le remarquent aussi, et celui qui le voit le crie à ceux qui sont là.
+- **Le soutien (« Untel te suivrait »)** retiré : il ne servait à rien. **Le refus de l'impôt** ne circule plus comme rumeur (on ne peut pas mentir là-dessus non plus).
+- **La ronde** ne passe par le pont qu'une heure sur trois environ (sinon côté village).
+- **Le cachot** coûte la moitié de son or (versée au trésor).
+- **Chaque foyer** a assez d'or au départ pour payer l'impôt du jour 1.
+- **La poule** vaut 12 (revendue 6 chez Ysengrin) ; **la bière** coûte 10.
+- **Un mort** se distingue d'un dormeur : flaque de sang, gris marqué, « (mort) » lisible de loin.
+- **La bière** : offerte à un homme, il la boit et s'effondre un moment (il ne voit plus rien) ; les femmes la refusent. Indice : Gervais.
+- **Le pain** : offert, la personne se tourne vers toi et te suit des yeux un moment. Indice : Guillemette (« on salue toujours celui qui nous offre du pain »).
+- **Un vieux coffre caché** (10 pièces, à personne) dans la forêt au nord-ouest. Indice : Enguerrand.
+- **Infos manquantes ajoutées au panneau** : un noble dit pour qui il voterait ; le roi dit qui il nommerait capitaine, collecteur, messager.

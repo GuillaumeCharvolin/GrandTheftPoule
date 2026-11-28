@@ -22,6 +22,8 @@ Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 - `docs/architecture.md` : structure du code et incréments.
 - `docs/roles.md` : rôles, charges, missions, demandes, opinions, rumeurs, attentes.
 - `docs/scenarios-test.md` : scénarios à jouer pour tester chaque incrément.
+- `docs/scenarios-victoire.md` : deux parties complètes par chemin vers le trône.
+- `docs/panneaux-discussion.md`, `docs/audit-indices.md` : le panneau de discussion, et l'indice de chaque mécanique.
 
 ## Contexte utilisateur
 - Deux machines : PC Windows (gaming) et PC Ubuntu (code). GitHub = point central.

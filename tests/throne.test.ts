@@ -97,19 +97,41 @@ describe('chemin 3 : le peuple', () => {
     expect(josse.gold).toBe(goldBefore);
   });
 
-  it('trésor vide et peuple acquis : le peuple te couronne', () => {
+  it('le peuple ne se soulève que si tu le lui demandes, qu\'il t\'apprécie et qu\'il sait le roi ruiné', async () => {
+    const { askUprising } = await import('../src/sim/throne');
+    const { learn } = await import('../src/sim/memory');
     const world = new World({ startDay: 2, startHour: 10 });
-    for (const c of world.npcs.filter((x) => ['fermier', 'bucheron', 'saunier'].includes(x.cls))) c.opinions.joueur = 70;
-    treasury(world)!.gold = 0;
-    runUntil(world, 2, 11.1);
+    const peasants = world.npcs.filter((x) => ['fermier', 'bucheron', 'saunier'].includes(x.cls));
+    for (const c of peasants) c.opinions.joueur = 70;
+    // Ils t'aiment, mais rien ne dit que le roi est ruiné : non.
+    expect(askUprising(world, peasants[0]).text).toMatch(/de quoi payer ses gardes/);
+    // La nouvelle du trésor pillé circule…
+    const broke = world.addFact({ actor: 'aldric', verb: 'tresor-vole', crime: null, pos: { x: 55, y: 8 } });
+    for (const c of peasants) learn(world, c, broke, 'entendu', 'aldric');
+    // … personne ne bouge tant que tu ne le demandes pas.
+    runUntil(world, 2, 12);
+    expect(world.charges.roi).toBe('aldric');
+    for (const c of peasants) {
+      askUprising(world, c);
+      if (world.charges.roi === 'joueur') break;
+    }
     expect(world.charges.roi).toBe('joueur');
   });
 
-  it('trésor vide, mais le peuple ne te connaît pas : rien ne se passe', () => {
+  it('un paysan qui ne te connaît pas refuse de se soulever', async () => {
+    const { askUprising } = await import('../src/sim/throne');
     const world = new World({ startDay: 2, startHour: 10 });
-    treasury(world)!.gold = 0;
-    runUntil(world, 2, 11.1);
-    expect(world.charges.roi).toBe('aldric');
+    expect(askUprising(world, world.byId('josse')!).ok).toBe(false);
+  });
+});
+
+describe('le vol du trésor est un crime grave', () => {
+  it('le roi qui l\'apprend juge aussitôt : cachot', async () => {
+    const { learn } = await import('../src/sim/memory');
+    const world = new World({ startDay: 2, startHour: 10 });
+    const e = world.addFact({ actor: 'joueur', verb: 'prend', item: 'or', itemOwner: 'couronne', crime: 'vol', pos: { x: 55, y: 8 } });
+    learn(world, world.byId('aldric')!, e, 'vu');
+    expect(world.wanted.joueur?.sentence).toBe('cachot');
   });
 });
 

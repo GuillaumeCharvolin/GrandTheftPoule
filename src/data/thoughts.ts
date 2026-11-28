@@ -13,7 +13,7 @@ export const THOUGHTS_BY_ID: Record<string, string> = {
   roland: 'Je me méfie des étrangers, comme tous les gardes. Mais je respecte ceux qui aident le village. Et un petit larcin, je ne le vois pas toujours… chez quelqu\'un que j\'aime bien.',
   thibaut: 'La nuit, on ne voit pas à trois pas. Et personne n\'a d\'yeux dans le dos : c\'est par derrière qu\'on se fait surprendre.',
   colin: 'Le capitaine fait passer les ordres à la relève, à 7 h et 19 h. Un avis de recherche met du temps à faire le tour de la garde.',
-  josse: 'L\'impôt est lourd. Si on cessait tous de payer, le trésor du roi se viderait, et il ne pourrait plus payer ses gardes. Alors le peuple choisirait son roi.',
+  josse: 'L\'impôt est lourd. Si on cessait tous de payer, le trésor du roi se viderait, et il ne pourrait plus payer ses gardes. Alors, si quelqu\'un en qui on croit nous appelait à nous soulever, le peuple choisirait son roi.',
   guillemette: 'J\'ai le sommeil léger : le moindre bruit me réveille. Et si Josse n\'est pas rentré à 23 h, je m\'inquiète.',
   raoul: 'Josse et moi, c\'est la guerre depuis toujours. Lui, je ne le défendrai jamais.',
   berthe: 'Mon mari dit qu\'à la mort du roi, la cour voterait. Et qu\'elle se méfie des étrangers quand un roi meurt de façon louche.',

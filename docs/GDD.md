@@ -252,7 +252,7 @@ Le MVP sera donné à des amis avec un seul objectif : **devenir roi**. Trois ch
 
 ## Périmètre du MVP (validé)
 Le contenu est figé : **les 3 chemins vers le trône + le messager du roi**. Seule la lisibilité peut encore y entrer. Le code, lui, sert de base au vrai jeu.
-- **Appauvrir le roi et gagner la faveur des paysans** (grève de l'impôt, trésor vide, le peuple te couronne).
+- **Appauvrir le roi et gagner la faveur des paysans** : grève de l'impôt ou pillage du trésor (un crime grave). Le peuple ne se soulève que **si le joueur le lui demande** (« Soulève-toi avec moi contre le roi ! »), si le paysan l'apprécie, et s'il **sait** que le roi est ruiné (il a vu ou entendu « le trésor a été pillé » ou « les gardes n'ont pas été payés »). Quand plus de la moitié des paysans a promis, le village se soulève.
 - **Tuer le roi et gagner la faveur des nobles** (vote).
 - **Gagner la faveur des soldats** (coup d'État) : plus dur, car les gardes ont un a priori négatif sur l'étranger. Chemins détournés possibles : aider un villageois, puis tuer un garde pour que le capitaine recrute ton ami.
 - ⏸️ **Le messager et la lettre de paix : en pause** (pas assez explicite pour le joueur ; on y reviendra).

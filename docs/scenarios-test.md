@@ -346,3 +346,15 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### 65. Une porte fermée
 - **À faire** : essaie d'entrer dans une maison vide le jour, puis n'importe où la nuit.
 - **À observer** : « C'est fermé. Personne d'éveillé n'est là pour t'ouvrir. » / « C'est fermé : la nuit, tout le monde a verrouillé sa porte. »
+
+### 66. Le soulèvement du peuple (nouvelle version)
+- **À faire** : fais-toi apprécier des paysans (travail, cadeaux). Demande à Josse : Demander → « Soulève-toi avec moi contre le roi ! ».
+- **À observer** :
+  - tant qu'il n'a pas entendu que le roi est ruiné : « Se soulever ? Le roi a de quoi payer ses gardes : ils nous massacreraient… » ;
+  - vide le trésor (sans être vu !) ou attends un jour 4 sans paie ; laisse la nouvelle circuler (panneau : « Le trésor du roi a été pillé ! ») ;
+  - redemande : « Je suis avec toi ! Nous sommes 1 sur 8 : il en faut plus de la moitié. Va convaincre les autres. » ;
+  - quand plus de la moitié a promis : « Nous sommes assez ! … au château ! » et tu es couronné. Rien ne se passe tant que tu ne demandes pas.
+
+### 67. Piller le trésor sous les yeux du roi
+- **À faire** : fouille le trésor du roi (grande salle) pendant qu'il est sur son trône.
+- **À observer** : c'est un crime grave : le roi juge aussitôt, la garde te recherche pour le cachot (« Que va-t-il arriver à… ? » auprès d'un garde qui le sait). Il faut le faire quand le roi dort ou n'est pas là.

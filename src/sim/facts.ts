@@ -98,13 +98,16 @@ function theftOpinion(w: Character, e: WorldEvent): number {
   return close ? TUNING.seenTheftOnMeOrClose : TUNING.seenTheft;
 }
 
+const isCrownTheft = (e: WorldEvent) => (e.target ?? e.itemOwner) === 'couronne';
+
 const what = (kind?: ItemKind) =>
   !kind ? 'quelque chose' : kind === 'or' ? 'de l\'or' : `${ITEM_INFO[kind].fem ? 'une' : 'un'} ${ITEM_INFO[kind].label}`;
 
 const SPECS: Record<FactKind, FactSpec> = {
   vol: {
-    interest: 40, author: actor, victim: (e) => e.target ?? e.itemOwner ?? undefined,
-    guilty: () => true, sentence: 'amende', opinion: theftOpinion,
+    // Voler la couronne (le trésor) est un crime grave : le cachot, et le roi ou le capitaine juge sans attendre.
+    interest: (e) => (isCrownTheft(e) ? 70 : 40), author: actor, victim: (e) => e.target ?? e.itemOwner ?? undefined,
+    guilty: () => true, sentence: (e) => (isCrownTheft(e) ? 'cachot' : 'amende'), opinion: theftOpinion,
     say: (e, n) => n.isMe(e.target ?? e.itemOwner)
       ? `${n.cap(n.subj(e.actor))} m'a volé ${what(e.item)} !`
       : `${n.cap(n.did(e.actor, 'a volé', 'ai volé', 'as volé'))} ${what(e.item)} à ${n.obj(e.target ?? e.itemOwner)}.`,

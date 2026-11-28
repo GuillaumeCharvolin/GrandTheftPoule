@@ -125,6 +125,8 @@ export interface Character {
   jailedUntil?: number;
   /** A décidé de ne plus payer l'impôt au roi. */
   onStrike?: boolean;
+  /** A promis de se soulever avec le joueur contre le roi. */
+  rallied?: boolean;
   /** Mort exécuté par la garde (son corps n'effraie pas : tout le monde sait pourquoi). */
   executed?: boolean;
   /** Mort et enterré : le corps a disparu de la carte. */

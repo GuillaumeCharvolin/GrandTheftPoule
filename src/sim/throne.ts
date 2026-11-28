@@ -227,13 +227,35 @@ export function peopleSupport(world: World): { total: number; support: number } 
   return { total: peasants.length, support };
 }
 
-/** Trésor vide : si la majorité des paysans t'aime, ils te portent sur le trône. */
-export function checkPeopleRevolt(world: World): void {
-  const t = treasury(world);
-  if (!t || (t.gold ?? 0) > 0 || !world.player.alive || world.charges.roi === world.player.id) return;
-  const { total, support } = peopleSupport(world);
-  if (total === 0 || support * 2 <= total) return;
-  crown(world, world.player, 'acclamé par le peuple, le trésor étant vide');
+/** Le paysan sait-il que le roi est ruiné ? (il l'a vu ou entendu : trésor pillé, gardes impayés) */
+export function knowsKingIsBroke(world: World, c: Character): boolean {
+  return c.memory.some((m) => {
+    const v = world.eventById(m.eventId)?.verb;
+    return v === 'tresor-vole' || v === 'non-paye';
+  });
+}
+
+/**
+ * « Soulève-toi avec moi contre le roi ! » Le peuple ne se soulève que si on le lui demande,
+ * s'il t'apprécie, et s'il SAIT que le roi ne peut plus payer ses gardes (sinon, la garde les massacrerait).
+ * Quand plus de la moitié des paysans a promis, le village se soulève et te porte sur le trône.
+ */
+export function askUprising(world: World, npc: Character): { ok: boolean; text: string } {
+  const p = world.player;
+  const peasants = world.npcs.filter((c) => c.alive && realRank(c, world.charges) === 'paysan');
+  const count = () => peasants.filter((c) => c.rallied).length;
+  if (npc.rallied) return { ok: true, text: `Je suis prêt. Nous sommes ${count()} sur ${peasants.length} : il en faut plus de la moitié.` };
+  if (opinion(npc, p.id) < TUNING.peupleSoutien) return { ok: false, text: 'Te suivre, toi ? Je ne te connais pas assez pour risquer ma tête.' };
+  if (!knowsKingIsBroke(world, npc)) {
+    return { ok: false, text: 'Se soulever ? Le roi a de quoi payer ses gardes : ils nous massacreraient. Le jour où son trésor sera vide, reviens me voir.' };
+  }
+  npc.rallied = true;
+  const n = count();
+  if (n * 2 > peasants.length) {
+    crown(world, p, 'porté sur le trône par le peuple soulevé');
+    return { ok: true, text: 'Nous sommes assez ! Le roi ne peut plus payer ses gardes : au château !' };
+  }
+  return { ok: true, text: `Je suis avec toi ! Nous sommes ${n} sur ${peasants.length} : il en faut plus de la moitié. Va convaincre les autres.` };
 }
 
 // ─── Trésor : paie et dépenses ──────────────────────────────────────────────
@@ -400,6 +422,7 @@ export function declareSupport(world: World): void {
       learn(world, c, e, 'vu');
     } else if (!supports && mine) {
       c.memory = c.memory.filter((m) => m !== mine);
+      c.rallied = false; // il ne t'apprécie plus assez : il reprend sa promesse
     }
   }
 }

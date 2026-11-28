@@ -10,7 +10,7 @@ import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from
 import { REQUEST_TEXT } from '../sim/social';
 import { askFate, askJustice, explainRole, hoursLeft, askOpinion, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
 import { denounce, taxpayers } from '../sim/missions';
-import { askCoup, askTaxStrike } from '../sim/throne';
+import { askCoup, askTaxStrike, askUprising } from '../sim/throne';
 import { panelFor } from '../sim/panel';
 import { SENTENCE_LABEL } from '../sim/justice';
 import { characterTexture, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeDoorTextures, makeItemTextures, TILE } from './textures';
@@ -414,6 +414,7 @@ export class WorldScene extends Phaser.Scene {
     }
     if (realRank(npc, w.charges) === 'paysan') {
       options.push({ label: '« Ne paie plus l\'impôt au roi. »', action: () => this.answer(npc, askTaxStrike(w, npc)) });
+      if (w.charges.roi !== w.player.id) options.push({ label: '« Soulève-toi avec moi contre le roi ! »', action: () => this.answer(npc, askUprising(w, npc)) });
     }
     // Actions dédiées à ta charge.
     if (w.charges.collecteur === w.player.id && taxpayers(w).includes(npc)) {

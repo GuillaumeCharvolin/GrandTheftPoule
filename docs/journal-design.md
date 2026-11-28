@@ -761,3 +761,12 @@ Le jeu s'appelle **Grand Theft Poule** (dépôt renommé, rendu public). Les Jok
 - Le panneau dit clairement qu'on en apprend plus en gagnant la confiance : « Aide-moi, ou fais-moi un cadeau, et je t'en dirai plus » (palier neutre), « Si tu deviens un véritable ami, je te dirai tout » (palier « plutôt bien »), « Prouve-moi d'abord que tu es quelqu'un de bien » (méfiant). L'introduction l'annonce aussi.
 - L'introduction ne parle plus des chemins vers le trône (« Comment ? À toi de le découvrir »).
 - Le coffre oublié est caché tout au nord-est, derrière le château.
+
+## Retours du premier testeur extérieur (discussion)
+- « Je ne pouvais pas tuer le roi, il était toujours entouré » : les failles existent (jour 5 au soir, capitaine au canal, bière…) mais ne s'annoncent pas. Problème de **découverte**, pas de faisabilité.
+- Il a foncé sur la séduction de la princesse. **Décision : pas de chemin du mariage** (ce serait « la gaver de cadeaux et tuer le père ») ; le vote rend tout plus organique.
+- Aider quelqu'un est austère : il faudrait **un retour visible** (cœurs selon l'ampleur).
+- La justice semble **aléatoire** (pas de réaction, puis un garde surgit 10 minutes plus tard) ; le poison n'a pas marché (sans doute pas versé dans le plat) ; l'objet glissé et le procès sont **obscurs**.
+- **Trop de texte** dans certaines bulles.
+- **Le vote ne porte que sur les nobles et le joueur** : bizarre.
+- **Direction** : il faudra tricher pour rendre les systèmes lisibles ; le joueur s'amuse avec ce qu'il manipule, d'autres systèmes restent implacables. Revoir horaires et actions, enrichir les rôles et comportements (chaînes de remplacement : pas de capitaine → on va voir le roi ; le roi agit directement…), et **se mettre au clair avec des diagrammes** : `docs/systemes.md`.

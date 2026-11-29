@@ -195,6 +195,16 @@ export function search(world: World, guard: Character, x: Character, denouncer?:
     if (!u) continue;
     // Le garde apprend de quel crime il s'agit (« on a volé une poule à Josse »).
     if (!knows(guard, u.event.id) && u.event.actor !== denouncer?.id) learn(world, guard, u.event, 'entendu', denouncer?.id);
+    // Il sait d'où vient l'objet s'il l'a reçu en cadeau : la preuve se retourne contre celui qui le lui a offert.
+    const giver = it.givenBy && it.givenBy !== x.id ? world.byId(it.givenBy) : undefined;
+    if (giver) {
+      const ge = makeEvidence(world, guard, giver, u);
+      if (!ge) continue;
+      judge(world, guard, true, giver.id);
+      const gname = giver.isPlayer ? 'l\'étranger' : giver.name;
+      x.brain.say = { text: `C'est ${gname} qui me l'a offert !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 4 };
+      return { found: true, text: `${x.isPlayer ? 'L\'étranger' : x.name} avait ${it.kind === 'or' ? 'de l\'or' : `une ${ITEM_INFO[it.kind].label}`} sur lui… mais c'est ${gname} qui la lui a offerte ! Voilà qui est intéressant.` };
+    }
     const e = makeEvidence(world, guard, x, u);
     if (!e) continue;
     // Un indice ne suffit pas : il faut que quelqu'un l'accuse (ce que le garde sait déjà, ou ce qu'on lui dira).

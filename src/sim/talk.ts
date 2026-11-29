@@ -260,6 +260,7 @@ export function offerItem(world: World, npc: Character, itemId: string): Reply {
   }
   world.giveItem(npc, item);
   item.owner = npc.id;
+  item.givenBy = p.id; // il sait d'où il vient : à la fouille, il le dira
   const value = Math.max(1, ITEM_INFO[item.kind].value);
   changeOpinion(npc, p.id, giftEffect(world, npc, p.id, value));
   world.emit({ actor: p.id, verb: 'donne', target: npc.id, item: item.kind, crime: null, pos: p.pos });

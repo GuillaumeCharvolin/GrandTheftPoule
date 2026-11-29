@@ -108,3 +108,25 @@ describe('les cœurs', () => {
     expect(world.byId('josse')!.heartDelta!).toBeGreaterThan(1);
   });
 });
+
+describe('les objets en poche', () => {
+  it('un cadeau va dans la poche (pas dans la main) ; à la fouille, il dit qui le lui a offert', async () => {
+    const { search } = await import('../src/sim/evidence');
+    const world = new World({ startDay: 2, startHour: 10 });
+    const p = world.player;
+    // Un meurtre à la dague que Gautier connaît, sans coupable.
+    const victim = world.byId('enguerrand')!;
+    world.kill(victim, p, 'est poignardé dans le dos', false, 'dague');
+    const gautier = world.byId('gautier')!;
+    gautier.memory = [{ eventId: world.addFact({ actor: 'gautier', verb: 'decouvre', target: 'enguerrand', crime: null, pos: victim.pos, item: 'dague' }).id, source: 'vu' }];
+    // Tu offres la dague à Raoul.
+    const raoul = world.byId('raoul')!;
+    const dague = world.createItem('dague', p.id); world.giveItem(p, dague);
+    expect(offerItem(world, raoul, dague.id).ok).toBe(true);
+    expect(raoul.held).toBe(-1); // dans sa poche
+    const r = search(world, gautier, raoul);
+    expect(r.text).toMatch(/offerte/);
+    expect(world.events.some((e) => e.verb === 'preuve' && e.actor === 'joueur')).toBe(true);
+    expect(world.events.some((e) => e.verb === 'preuve' && e.actor === 'raoul')).toBe(false);
+  });
+});

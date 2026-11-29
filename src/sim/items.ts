@@ -43,6 +43,8 @@ export interface Item {
   gold?: number;
   /** Coffre : l'or que son propriétaire croit y avoir (pour remarquer un vol). */
   knownGold?: number;
+  /** Qui l'a donné, en le sachant, à celui qui le porte (un cadeau : à la fouille, il le dira). */
+  givenBy?: string;
 }
 
 export function itemLabel(item: Item): string {

@@ -1,9 +1,7 @@
 import { World } from '../src/sim/world';
 import { DAY_SECONDS } from '../src/sim/time';
 import { put, take } from '../src/sim/actions';
-import { knows } from '../src/sim/memory';
 import { denounce } from '../src/sim/missions';
-import { tellFact } from '../src/sim/talk';
 import { opinion } from '../src/sim/social';
 import type { Character } from '../src/sim/character';
 
@@ -112,7 +110,7 @@ describe('glisser un objet et les indices', () => {
     expect(world.items.get(raoul.inventory[0])!.kind).toBe('dague');
   });
 
-  it('une dague glissée sur Raoul après un meurtre à la dague : un garde qui le voit tient un indice, et Raoul passe en procès', () => {
+  it('une dague glissée dans la poche de Raoul ne se voit pas : il faut le fouiller pour trouver l\'indice', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     // Un meurtre à la dague, dont personne ne connaît le coupable.
     const victim = world.byId('enguerrand')!;
@@ -120,21 +118,20 @@ describe('glisser un objet et les indices', () => {
     const gautier = world.byId('gautier')!;
     const death = world.events.find((e) => e.verb === 'meurt' && e.actor === 'enguerrand')!;
     gautier.memory = [{ eventId: world.addFact({ actor: 'gautier', verb: 'decouvre', target: 'enguerrand', crime: null, pos: victim.pos, item: death.item }).id, source: 'vu' }];
-    // Raoul passe devant Gautier avec une dague en main.
+    // Raoul passe devant Gautier avec la dague dans sa poche : rien ne se voit.
     const raoul = world.byId('raoul')!;
     world.giveItem(raoul, world.createItem('dague', 'joueur'));
+    expect(raoul.held).toBe(-1);
     raoul.pos = { x: 50.5, y: 19.5 };
     raoul.brain.heldUntil = world.clock.t + 10;
     stepFor(world, 1.5);
+    expect(world.events.some((e) => e.verb === 'preuve' && e.actor === 'raoul')).toBe(false);
+    // On le dénonce : Gautier le fouille et trouve la dague.
+    gautier.opinions.joueur = 20;
+    denounce(world, gautier, raoul, world.player);
+    for (let i = 0; i < 20 * 60 && !world.events.some((e) => e.verb === 'preuve' && e.actor === 'raoul'); i++) world.step(1 / 20);
     const proof = world.events.find((e) => e.verb === 'preuve' && e.actor === 'raoul');
     expect(proof).toBeDefined();
-    expect(knows(gautier, proof!.id)).toBe(true);
-    // Un indice seul ne fait arrêter personne.
-    stepFor(world, 30);
-    expect(world.wanted.raoul).toBeUndefined();
-    // Mais si quelqu'un accuse Raoul (« Dire que… »), l'indice corrobore : procès (pas d'exécution sur-le-champ).
-    expect(tellFact(world, gautier, 'raoul', 'meurtre', 'enguerrand').ok).toBe(true);
-    expect(world.wanted.raoul?.trial ?? !!world.trials.raoul).toBe(true);
     expect(raoul.alive).toBe(true);
   });
 

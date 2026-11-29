@@ -3,7 +3,7 @@
 import { Clock } from './time';
 import { GridMap, type Vec } from './map';
 import { distance, makeCharacter, type Character } from './character';
-import { COURONNE, itemLabel, type Item, type ItemKind } from './items';
+import { COURONNE, ITEM_INFO, itemLabel, type Item, type ItemKind } from './items';
 import type { WorldEvent } from './actions';
 import { canSee } from './perception';
 import { onAttacked, reactToEvent, updateNpc } from './npc';
@@ -377,19 +377,35 @@ export class World {
   }
 
   /** Met l'objet dans les mains du personnage. */
+  /**
+   * `c` reçoit l'objet. Le joueur le prend en main ; un PNJ le met dans sa POCHE (invisible) :
+   * il ne tient en main que ses propres armes (l'épée d'un garde), et c'est tout ce qu'on voit de lui.
+   */
   giveItem(c: Character, item: Item): void {
     if (item.carriedBy) this.takeFrom(this.byId(item.carriedBy)!, item);
     item.pos = undefined;
     item.carriedBy = c.id;
+    item.givenBy = undefined;
     c.inventory.push(item.id);
-    c.held = c.inventory.length - 1;
+    if (c.isPlayer) c.held = c.inventory.length - 1;
+    else c.held = this.npcWeaponIndex(c);
+  }
+
+  /** L'arme qu'un PNJ tient en main : la sienne, s'il en a une (sinon, mains nues). */
+  npcWeaponIndex(c: Character): number {
+    return c.inventory.findIndex((id) => {
+      const it = this.items.get(id);
+      return !!it && it.owner === c.id && !!ITEM_INFO[it.kind].weapon;
+    });
   }
 
   takeFrom(c: Character, item: Item): void {
     const idx = c.inventory.indexOf(item.id);
     if (idx < 0) return;
     c.inventory.splice(idx, 1);
-    if (c.held >= c.inventory.length) c.held = c.inventory.length - 1;
+    if (!c.isPlayer) c.held = this.npcWeaponIndex(c);
+    else if (idx < c.held) c.held--;
+    else if (c.held >= c.inventory.length) c.held = c.inventory.length - 1;
     item.carriedBy = undefined;
   }
 

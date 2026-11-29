@@ -411,7 +411,12 @@ function lookForWanted(world: World, g: Character): void {
 
 /** `force` : passer du combat à l'arrestation (l'adversaire est à terre). */
 export function startArrest(world: World, g: Character, x: Character, force = false): void {
-  if (enterMode(world, g, 'arrestation', x, 60, force)) speak(world, g, `Halte, ${x.isPlayer ? 'l\'étranger' : x.name} !`, 'alerte', 0, 2);
+  if (enterMode(world, g, 'arrestation', x, 60, force)) {
+    speak(world, g, `Halte, ${x.isPlayer ? 'l\'étranger' : x.name} !`, 'alerte', 0, 2);
+    // Au joueur, la garde dit pourquoi (dans le bandeau : la bulle reste courte).
+    const why = world.wanted[x.id]?.reason;
+    if (x.isPlayer && why) world.say(`${g.name} vient t'arrêter, pour ${why}.`);
+  }
 }
 
 function updateArrest(world: World, g: Character, dt: number): void {

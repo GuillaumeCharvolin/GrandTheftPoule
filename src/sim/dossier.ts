@@ -112,3 +112,33 @@ export function describeDossier(world: World, c: Case, d: Dossier): string {
   if (d.rumor < TUNING.rumeurPreuve) missing.push(`que ${TUNING.rumeurPreuve} personnes le racontent (${d.rumor} pour l'instant)`);
   return `J'ai ${have}${what}. Il me faut encore ${missing.join(', ou ')}.`;
 }
+
+/** « aujourd'hui », « hier », « avant-hier », « il y a 3 jours » */
+function whenSaid(world: World, t: number): string {
+  const days = world.clock.day - (Math.floor(t / 600) + 1);
+  return days <= 0 ? 'aujourd\'hui' : days === 1 ? 'hier' : days === 2 ? 'avant-hier' : `il y a ${days} jours`;
+}
+
+/**
+ * Pourquoi la garde recherche quelqu'un, dit simplement (vu par `by`, qui a pris la décision) :
+ * « pour le vol chez Josse (aujourd'hui) : Aude l'a raconté à Thibaut ».
+ */
+export function reasonFor(world: World, crimes: number[], by: Character): string | undefined {
+  const facts = crimes.map((id) => world.eventById(id)).filter((e): e is WorldEvent => !!e);
+  const main = facts.find((e) => e.verb !== 'preuve' && caseOf(e)) ?? facts.find((e) => caseOf(e));
+  const c = main ? caseOf(main) : undefined;
+  if (!main || !c) return undefined;
+  const you = c.culprit === world.player.id;
+  const name = (id?: string) => (id === world.player.id ? (you ? 'toi' : 'l\'étranger') : world.byId(id ?? '')?.name ?? '?');
+  const what = c.kind === 'vol' ? (c.victim === 'couronne' ? 'le vol du trésor du roi' : `le vol chez ${name(c.victim)}`)
+    : c.kind === 'coup' ? `avoir frappé ${name(c.victim)}`
+    : c.kind === 'meurtre' ? `la mort de ${name(c.victim)}`
+    : 'un faux témoignage';
+  const m = by.memory.find((x) => x.eventId === main.id);
+  const judge = name(by.id);
+  const source = !m || m.source === 'vu' ? `${judge} l'a vu`
+    : m.from && m.from !== by.id ? `${name(m.from)} l'a raconté à ${judge}`
+    : `on l'a raconté à ${judge}`;
+  const object = facts.some((e) => e.verb === 'preuve') ? (c.kind === 'vol' ? ', et l\'objet a été trouvé' : ', et l\'arme a été trouvée') : '';
+  return `${what} (${whenSaid(world, main.t)}) : ${source}${object}`;
+}

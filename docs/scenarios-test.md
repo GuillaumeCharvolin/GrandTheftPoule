@@ -454,3 +454,13 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 - **À faire (le procès)** : jour 5, tue le roi seul dans la grande salle ; glisse la dague dans la poche de Thibaut avant 22 h ; fais raconter « Thibaut a tué Aldric » à trois personnes (Gautier, Gervais, Aude) ; dénonce Thibaut à un garde pour qu'il le fouille.
 - **À observer** : « … avec ce qu'on en dit, c'est assez : on va le juger. » Le lendemain matin : « Procès de Thibaut : coupable, 2 preuves contre 0 défenseur (la mort). » Avec Enguerrand comme bouc émissaire, ses deux coéquipiers (Raoul, Roland) le défendent : « innocent, 2 preuves contre 2 défenseurs ».
 - **À observer (le roi)** : accuse le roi : « On n'arrête pas le roi… mais il ne mérite plus notre respect. »
+
+### B6. La justice dit sa cause
+- **À faire (vu)** : vole une poule à Josse sous les yeux d'un garde.
+- **À observer** : bandeau « La garde te recherche pour le vol chez Josse (aujourd'hui) : Thibaut l'a vu. Tu risques une amende… ». En bas, sous ton or : « RECHERCHÉ : le vol chez Josse (aujourd'hui) ». Quand un garde arrive : « Thibaut vient t'arrêter, pour… ». À l'amende : « Tu paies 10 pièces d'amende, pour le vol chez Josse… ».
+- **À faire (raconté)** : bouscule Josse sans garde autour, laisse passer la nuit.
+- **À observer** : si l'affaire remonte à la garde, le bandeau dit qui l'a racontée (« … (hier) : Josse l'a raconté à Hugo »).
+- **À faire (qui est recherché)** : à n'importe qui, Demander → « Qui la garde recherche-t-elle ? ».
+- **À observer** : « La garde recherche : toi (le vol chez Josse). »
+- **La taverne** : demande son rôle au tavernier : il explique que sa bière assomme les hommes (les femmes n'y touchent pas) et que le pain soigne et fait se tourner vers toi celui qui le reçoit. Près de lui, il lance parfois « Ma bière assomme un homme ! ».
+- **Déjà là** : la victime réagit sur-le-champ (« Hé ! » bousculée, « Rends-moi ça ! » volée, « Au voleur ! » pour les témoins).

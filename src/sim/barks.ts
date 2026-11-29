@@ -21,7 +21,7 @@ const LINES = {
   deteste: ['Encore toi…', 'Je t\'ai à l\'œil.', 'Passe ton chemin.', 'Toi, ne t\'approche pas.'],
   apprecie: ['Salut l\'ami !', 'Content de te voir !', 'Le bonjour, l\'étranger !'],
   garde: ['Pas d\'histoires ici.', 'Circule.'],
-  tavernier: ['Une bière ? Ça réchauffe.', 'Du pain frais, l\'ami ?'],
+  tavernier: ['Ma bière assomme un homme !', 'Du pain frais, l\'ami ?', 'Le pain, ça remet d\'aplomb.'],
   roi: ['Tu es devant ton roi.'],
   noble: ['Hm.', 'Encore un vagabond.'],
   paysan_veille_impot: ['Demain, la collectrice passe…', 'Encore l\'impôt demain…'],

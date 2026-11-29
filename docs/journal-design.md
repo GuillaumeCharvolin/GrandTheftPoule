@@ -822,3 +822,9 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 - « Accuser quelqu'un… » remplace « Un fait… » devant un garde, le capitaine ou le roi : c'est le même mensonge (ou la même vérité), mais il répond avec l'état du dossier (preuves réunies, ce qui manque).
 - Les gardes récitent la règle des deux preuves quand on leur demande leur rôle (l'indice de la mécanique).
 - Correction : au procès, les faits étaient classés « jugés » avant d'être comptés (0 preuve à chaque fois). Ils sont maintenant comptés d'abord.
+
+### v0.2 B6 — la justice dit sa cause
+- Chaque avis de recherche garde sa raison : le crime, le jour (« aujourd'hui », « hier »…), et d'où le sait la garde (« Thibaut l'a vu », « Josse l'a raconté à Hugo », « et l'arme a été trouvée »).
+- Elle est dite au joueur partout : le bandeau quand il devient recherché, la ligne d'état (« RECHERCHÉ : … »), le garde qui vient l'arrêter, l'amende ou le cachot. « Qui la garde recherche-t-elle ? » donne le crime, pas la source.
+- La réaction immédiate de la victime existait déjà (« Hé ! », « Rends-moi ça ! », « Au voleur ! »).
+- Le tavernier explique la bière (assomme les hommes, refusée par les femmes) et le pain (soigne, fait se retourner).

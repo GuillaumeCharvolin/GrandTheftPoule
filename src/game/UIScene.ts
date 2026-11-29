@@ -104,7 +104,9 @@ export class UIScene extends Phaser.Scene {
     const hp = p.hp < p.maxHp ? `   PV ${Math.max(0, p.hp)}/${p.maxHp}` : '';
     const rumor = rumorStatus(world);
     const rumorLine = rumor ? `\nTa rumeur : « ${rumor.text} » (${rumor.believers} ${rumor.believers > 1 ? 'y croient' : 'y croit'})` : '';
-    this.status.setText(`Or : ${p.gold}   En main : ${held}${others.length ? `   Sac : ${others.join(', ')}` : ''}${hp}${rumorLine}`);
+    const wantedMe = world.wanted[p.id];
+    const wantedLine = wantedMe ? `\nRECHERCHÉ${wantedMe.reason ? ` : ${wantedMe.reason.split(' : ')[0]}` : ''}` : '';
+    this.status.setText(`Or : ${p.gold}   En main : ${held}${others.length ? `   Sac : ${others.join(', ')}` : ''}${hp}${wantedLine}${rumorLine}`);
 
     const last = world.messages.at(-1);
     this.message.setText(last && clock.t - last.t < 5 ? last.text : '');

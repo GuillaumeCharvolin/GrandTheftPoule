@@ -14,7 +14,7 @@ import type { WorldEvent } from './actions';
 import { culprit, knows, learn } from './memory';
 import { changeOpinion, opinion } from './social';
 import { canSee, isAsleep } from './perception';
-import { caseOf, dossier, sameCase, sentenceOf, type Case, type Dossier } from './dossier';
+import { caseOf, dossier, reasonFor, sameCase, sentenceOf, type Case, type Dossier } from './dossier';
 import { kingsMurderSolved } from './throne';
 import { onLearn } from './bus';
 import { releaseFrom, resetBrain } from './intentions';
@@ -45,6 +45,8 @@ export interface Wanted {
    * puis jugé le lendemain matin, et pourra se défendre.
    */
   trial?: boolean;
+  /** Pourquoi (« le vol chez Josse (hier) : Aude l'a raconté à Thibaut ») : dit au joueur, dans le bandeau et à l'arrestation. */
+  reason?: string;
 }
 
 /** Un garde (ou le juge) a-t-il vu ce crime de ses yeux ? Sinon, on ne le connaît que par des rumeurs. */
@@ -71,7 +73,9 @@ export function declareWanted(world: World, culpritId: string, sentence: Sentenc
     return;
   }
   const e = world.addFact({ actor: culpritId, verb: 'recherche', crime: null, pos: by.pos, detail: sentence });
-  world.wanted[culpritId] = { sentence, eventId: e.id, crimes: [...(current?.crimes ?? []), ...fresh], trial: needsTrial };
+  const all = [...(current?.crimes ?? []), ...fresh];
+  const reason = reasonFor(world, fresh.length ? fresh : all, by) ?? current?.reason;
+  world.wanted[culpritId] = { sentence, eventId: e.id, crimes: all, trial: needsTrial, reason };
   learn(world, by, e, 'vu');
   // Une décision du roi ou du capitaine est un ordre : les gardes présents l'entendent,
   // les autres l'apprendront en croisant un garde qui la connaît (voir guardsShareOrders).
@@ -83,7 +87,7 @@ export function declareWanted(world: World, culpritId: string, sentence: Sentenc
     }
   }
   const c = world.byId(culpritId);
-  if (c?.isPlayer) world.say(`La garde te recherche : tu risques ${SENTENCE_LABEL[sentence]}.`);
+  if (c?.isPlayer) world.say(`La garde te recherche${reason ? ` pour ${reason}` : ''}. Tu risques ${SENTENCE_LABEL[sentence]}.`);
 }
 
 /**
@@ -169,7 +173,7 @@ export function applySentence(world: World, x: Character, guard: Character): voi
     }
     jail(world, x, at);
     world.addFact({ actor: x.id, verb: 'sanction', target: guard.id, crime: null, pos: x.pos, detail: 'arrete' });
-    if (x.isPlayer) world.say('Les gardes te jettent au cachot. Tu seras jugé demain matin.');
+    if (x.isPlayer) world.say(`Les gardes te jettent au cachot${w.reason ? `, pour ${w.reason}` : ''}. Tu seras jugé demain matin.`);
     return;
   }
 
@@ -199,7 +203,7 @@ export function applySentence(world: World, x: Character, guard: Character): voi
       if (tresor.knownGold !== undefined) tresor.knownGold += paid;
     }
     world.addFact({ actor: x.id, verb: 'sanction', target: guard.id, crime: null, pos: x.pos, detail: 'amende' });
-    if (x.isPlayer) world.say(`Tu paies ${paid} pièces d'amende. Te voilà quitte… pour cette fois.`);
+    if (x.isPlayer) world.say(`Tu paies ${paid} pièces d'amende${w.reason ? `, pour ${w.reason}` : ''}. Te voilà quitte… pour cette fois.`);
     return;
   }
 
@@ -210,7 +214,7 @@ export function applySentence(world: World, x: Character, guard: Character): voi
   jail(world, x, release);
   world.addFact({ actor: x.id, verb: 'sanction', target: guard.id, crime: null, pos: x.pos, detail: 'cachot' });
   // (pour le joueur, l'affichage fait un fondu au noir puis fait filer la nuit : voir WorldScene)
-  if (x.isPlayer) world.say(`Les gardes te jettent au cachot${seized ? ` et saisissent ${seized} pièces d'or` : ''}… Au matin, ta dette sera payée : la garde n'y reviendra plus.`);
+  if (x.isPlayer) world.say(`Les gardes te jettent au cachot${w.reason ? `, pour ${w.reason},` : ''}${seized ? ` et saisissent ${seized} pièces d'or` : ''}… Au matin, ta dette sera payée : la garde n'y reviendra plus.`);
 }
 
 /** La garde saisit une part de l'or du condamné, versée au trésor. */

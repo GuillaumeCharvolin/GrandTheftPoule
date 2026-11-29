@@ -398,7 +398,7 @@ export function explainRole(world: World, npc: Character): Reply {
   const ch = world.charges;
   if (ch.roi === npc.id) return { ok: true, text: 'Je règne. Je nomme le collecteur, le capitaine et les nobles, et je juge les crimes de sang : un procès a lieu à 8 h, le lendemain de l\'arrestation. Je pèse les témoignages contre ce que je sais de l\'accusé et ceux qui parlent pour lui.' };
   if (ch.capitaine === npc.id) return { ok: true, text: 'Je commande la garde. Les gardes me rapportent les crimes ; je juge les vols à la réunion du jour 4 et j\'y verse la paie. Quand un crime n\'est connu que par des rumeurs, l\'accusé est arrêté et jugé le lendemain à 8 h.' };
-  if (ch.tavernier === npc.id) return { ok: true, text: 'Je tiens la taverne : je vends du pain et de la bière. Le soir, tout le village y passe… et tout s\'y raconte. C\'est le capitaine qui m\'a confié la taverne ; le soir, je remarque qui manque au village.' };
+  if (ch.tavernier === npc.id) return { ok: true, text: 'Je tiens la taverne : je vends du pain et de la bière. Ma bière est forte : offerte à un homme, elle l\'assomme net (les femmes, elles, n\'y touchent pas). Le pain, lui, soigne, et celui à qui tu en offres se tourne vers toi pour te remercier. Le soir, tout le village y passe… et tout s\'y raconte. C\'est le capitaine qui m\'a confié la taverne ; le soir, je remarque qui manque au village.' };
   if (ch.collecteur === npc.id) return { ok: true, text: 'Je collecte l\'impôt du roi, chaque jour 1 au matin, escorté par des gardes si j\'en trouve. Je le dépose au trésor avant 13 h.' };
   switch (npc.cls) {
     case 'garde': return { ok: true, text: 'Je monte la garde et je fais respecter la loi. Pour arrêter quelqu\'un, il me faut deux preuves : quelqu\'un qui l\'a vu faire (chaque témoin compte), l\'objet du crime sur lui, ou trois personnes qui le racontent. Au procès, chaque proche qui le défend efface une preuve (deux au plus). Celui qui est pris sur le fait est arrêté sur-le-champ : l\'amende pour un vol, le cachot pour une agression, la mort pour un meurtre. Assommer quelqu\'un, c\'est une bagarre ; l\'achever à terre, ou le poignarder dans le dos, c\'est un meurtre. Entre nous… si le roi nous décevait, la garde suivrait le capitaine, et le capitaine suivrait l\'homme que ses gardes respectent.' };
@@ -411,7 +411,9 @@ export function explainRole(world: World, npc: Character): Reply {
 /** Pour les gardes, le capitaine et le roi : qui est recherché, et quels procès approchent. */
 export function askJustice(world: World, npc: Character): Reply {
   const name = (id: string) => (id === world.player.id ? 'toi' : world.byId(id)?.name ?? '?');
-  const wanted = Object.entries(world.wanted).filter(([, w]) => knows(npc, w.eventId)).map(([id]) => name(id));
+  // Qui, et pourquoi (le crime seulement : d'où vient l'information, c'est l'affaire de la garde).
+  const wanted = Object.entries(world.wanted).filter(([, w]) => knows(npc, w.eventId))
+    .map(([id, w]) => (w.reason ? `${name(id)} (${w.reason.split(' (')[0]})` : name(id)));
   const trials = Object.keys(world.trials).map((id) => name(id));
   const parts: string[] = [];
   parts.push(wanted.length ? `La garde recherche : ${wanted.join(', ')}.` : 'Personne n\'est recherché en ce moment.');

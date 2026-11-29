@@ -291,7 +291,7 @@ export class WorldScene extends Phaser.Scene {
         'Les gens se méfient d\'un inconnu : aide-les, fais-leur des cadeaux. Plus ils t\'apprécient,',
         'plus ils t\'en disent… et ce qu\'ils gardent pour leurs amis est souvent le plus important.',
         '',
-        'Flèches ou ZQSD marcher · E prendre · R poser · Espace frapper · F parler',
+        'Flèches ou ZQSD marcher · E prendre · R glisser dans une poche · Espace frapper · F parler',
         'C changer d\'objet · U boire/manger · N dormir · T (maintenir) accélérer · B revenir 1 h en arrière · Tab debug',
       ].join('\n'),
       closable: false,

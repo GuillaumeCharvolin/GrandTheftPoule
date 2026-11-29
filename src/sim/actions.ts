@@ -158,12 +158,9 @@ export function put(world: World, actor: Character): ActionResult {
     return { ok: true, message: `Tu glisses : ${itemLabel(item)} dans la poche de ${someone.name}. Ce soir, il videra ses poches.` };
   }
 
-  const front = frontPoint(actor);
-  const tx = Math.floor(front.x), ty = Math.floor(front.y);
-  const spot = world.map.walkable(tx, ty) ? { x: tx + 0.5, y: ty + 0.5 } : { x: actor.pos.x, y: actor.pos.y };
-  world.dropItem(actor, item, spot);
-  world.emit({ actor: actor.id, verb: 'pose', item: item.kind, itemOwner: item.owner, crime: null, pos: spot });
-  return { ok: true, message: `Tu poses : ${itemLabel(item)}.` };
+  // (v0.2) On ne pose plus rien par terre : pour se débarrasser d'un objet, il faut le glisser dans une poche,
+  // le revendre ou l'offrir. Une arme ne disparaît pas comme ça.
+  return fail('Tu ne peux pas poser ça par terre. Glisse-le dans la poche de quelqu\'un (par derrière), revends-le ou offre-le.');
 }
 
 // ─── ATTAQUER ───────────────────────────────────────────────────────────────

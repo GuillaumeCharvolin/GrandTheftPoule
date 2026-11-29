@@ -44,7 +44,7 @@ export class UIScene extends Phaser.Scene {
     this.hud = this.add.text(12, 10, '', textStyle(16));
     this.status = this.add.text(12, 32, '', textStyle(14));
     this.message = this.add.text(0, 0, '', { ...textStyle(16), align: 'center' }).setOrigin(0.5, 1);
-    this.help = this.add.text(0, 0, 'E prendre · R poser · Espace attaquer · F parler · C objet en main · U boire/manger · N dormir · T (maintenir) accélérer · B revenir en arrière · Tab debug',
+    this.help = this.add.text(0, 0, 'E prendre · R glisser dans une poche · Espace attaquer · F parler · C objet en main · U boire/manger · N dormir · T (maintenir) accélérer · B revenir en arrière · Tab debug',
       textStyle(12)).setOrigin(1, 1).setAlpha(0.8);
     this.debugText = this.add.text(12, 58, '', { ...textStyle(12), backgroundColor: '#000000aa', padding: { x: 6, y: 4 } });
     this.menuText = this.add.text(0, 0, '', {

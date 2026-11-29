@@ -813,3 +813,7 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 - Aude a vu un meurtre (une noyade) sans aller le signaler : désormais, **un témoin d'un meurtre va prévenir le capitaine** (comme celui qui trouve un corps).
 - **Le temps** : maintenir T accélère de plus en plus (jusqu'à ×60), relâcher revient à la vitesse normale. **B revient une heure en arrière** (chaque appui remonte d'une heure, jusqu'à 24 h) : on ne loupe plus ce qu'on voulait voir.
 - **Le roi a un favori** : Colin (+10). Sans intervention du joueur, c'est toujours lui que le roi ferait noble ou capitaine.
+
+## Procès : le joueur aussi (décisions)
+- Les règles du procès s'appliquent au joueur. Pour qu'avoir des amis n'immunise pas : **chaque témoin compte pour 1**, **l'arme sur soi +1**, **deux défenseurs au plus**, et **on ne défend que si on ne croit pas l'accusation**. Le flagrant délit (vu par un garde) se passe toujours de procès.
+- **On ne pose plus rien par terre** (pour l'instant) : pour se débarrasser d'une arme, on la glisse sur quelqu'un (moins de chances d'être exécuté… et l'autre est accusé), on la revend ou on l'offre.

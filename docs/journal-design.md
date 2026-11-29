@@ -801,3 +801,6 @@ Le jeu s'appelle **Grand Theft Poule** (dépôt renommé, rendu public). Les Jok
 - **Preuve « objet »** : trouvée lors d'une fouille et correspondant au crime ; **glissée** = preuve contre le porteur, **offerte** = se retourne contre le donneur (« c'est l'étranger qui me l'a offerte »), **achetée** = contre le porteur ; une épée sur un garde n'est jamais une preuve.
 - **Rumeurs** : une rumeur = un seul fait (même si on la raconte plusieurs fois) ; le bandeau affiche la dernière rumeur racontée ; « Répéter : … » en un clic dans « Dire… ».
 - Les **poules** ne sont pas claires, alors que c'est le nom du jeu : à discuter.
+
+## Les poules (décision)
+Les quatre idées sont gardées : poules vivantes, une poule caquette même dans une poche (elle trahit son porteur, voleur ou victime d'un coup monté), la ponte (un œuf par matin), la Poule d'Or du roi. Pour que ce soit honnête aussi : **acheter un œuf** à un propriétaire, qui éclot en **ta** poule et pond pour toi. La v0.2 passe à quatre étapes : A. village, B. lisibilité, C. poules, D. réglages.

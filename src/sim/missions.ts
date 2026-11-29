@@ -4,10 +4,13 @@
 import { distance, type Character, type Mission, type RequestKind } from './character';
 import { COURONNE } from './items';
 import { opinion } from './social';
-import { CHARGE_LABEL, HEREDITARY, RANK_SCORE, realRank, type ChargeId } from './charges';
+import { CHARGE_LABEL, RANK_SCORE, realRank, type ChargeId } from './charges';
+import { bestCandidate, dutiesOf, promote, type Slot } from './succession';
 import type { Activity } from './roles';
-import { describeFact, factsToReport, knowsDeath, knowsMissing, learn } from './memory';
+import { describeFact, factsToReport, learn } from './memory';
 import { search } from './evidence';
+import { onLearn } from './bus';
+import { deathOf } from './facts';
 import { PLACES } from '../data/places';
 import { TUNING } from '../data/tuning';
 import type { World } from './world';
@@ -40,90 +43,50 @@ export function startCollecte(world: World): void {
   }
 }
 
-/** Toutes les heures (de jour) : le capitaine vérifie les postes, le roi les charges. */
+/**
+ * Toutes les heures (de jour) : le roi et le capitaine pourvoient les places qu'ils savent libres
+ * (chaise musicale, voir succession.ts). Ils vont trouver la personne choisie.
+ */
 export function hourlyDuties(world: World, hour: number): void {
   if (hour < 7 || hour > 20) return;
-  const cap = holder(world, 'capitaine');
-  if (cap && !cap.isPlayer && !cap.brain.mission) checkPosts(world, cap);
-  const king = holder(world, 'roi');
-  if (king && !king.isPlayer && !king.brain.mission) checkCharges(world, king);
+  for (const ch of ['roi', 'capitaine'] as const) {
+    const by = holder(world, ch);
+    if (by && !by.isPlayer) planNomination(world, by);
+  }
 }
 
-/** Le capitaine compte les gardes qu'il croit à chaque poste, et pourvoit les postes vides. */
-function checkPosts(world: World, cap: Character): void {
-  // Les gardes qu'il croit en vie (il ne sait pas forcément qui est mort).
-  const guards = world.characters.filter((g) => g.cls === 'garde' && (g.alive || !knowsDeath(world, cap, g.id)));
-  const count = (p: string) => guards.filter((g) => g.attrs.poste === p).length;
-  for (const poste of ['porte-jour', 'porte-nuit', 'patrouille'] as const) {
-    const missing = (TUNING.postesRequis[poste] ?? 0) - count(poste);
-    if (missing <= 0) continue;
-    // D'abord, un garde d'un poste en surnombre (ou en patrouille, sauf le capitaine lui-même).
-    const movable = guards.filter((g) => g.alive && g.id !== cap.id && g.attrs.poste !== poste &&
-      (count(g.attrs.poste!) > (TUNING.postesRequis[g.attrs.poste!] ?? 0) || g.attrs.poste === 'patrouille'));
-    // Sinon, un paysan (jamais le dernier de son métier), celui que le capitaine apprécie le plus.
-    const byOpinion = (a: Character, b: Character) => opinion(cap, b.id) - opinion(cap, a.id);
-    const queue = [...movable.sort(byOpinion), ...recruits(world, cap)].map((x) => x.id);
-    if (queue.length === 0) return;
-    cap.brain.mission = newMission('pourvoir-poste', 'demander', { queue, detail: poste });
+/** Si ce personnage a une place à pourvoir (qu'il sait libre), il part nommer le meilleur candidat. */
+export function planNomination(world: World, by: Character): void {
+  if (by.brain.mission || !by.alive || by.jailedUntil !== undefined) return;
+  for (const v of dutiesOf(world, by)) {
+    const x = bestCandidate(world, v.slot, v.previous);
+    if (!x) continue;
+    by.brain.mission = newMission('nomination', 'aller', { targetId: x.id, detail: v.slot, queue: [v.previous] });
     return;
   }
 }
 
-/** Les paysans que le capitaine recruterait dans la garde, dans l'ordre de sa préférence (jamais le dernier de son métier). */
-export function recruits(world: World, cap: Character): Character[] {
-  return world.characters
-    .filter((x) => available(x) && realRank(x, world.charges) === 'paysan' &&
-      world.characters.filter((y) => y.alive && y.cls === x.cls).length > 1)
-    .sort((a, b) => opinion(cap, b.id) - opinion(cap, a.id));
-}
+// Le roi ou le capitaine qui apprend une mort (ou une disparition) part nommer sans attendre : il sort en urgence.
+onLearn('nomination-urgente', 50, (world, c, e) => {
+  if (!deathOf(e) && e.verb !== 'disparait') return;
+  if (world.charges.roi !== c.id && world.charges.capitaine !== c.id) return;
+  if (world.clock.hour < 6 || world.clock.hour >= 22) return; // la nuit, on attend le matin
+  planNomination(world, c);
+});
 
-/** Combien de gardes doivent tomber avant qu'un paysan soit recruté (les gardes en surplus sont d'abord déplacés). */
-export function fallsBeforeRecruit(world: World): number {
-  const alive = world.npcs.filter((g) => g.alive && g.cls === 'garde').length;
-  const needed = Object.values(TUNING.postesRequis).reduce((a, b) => a + b, 0);
-  return Math.max(1, alive - needed + 1);
-}
-
-/** Le premier paysan que le capitaine recruterait si la garde manquait de bras (ce que les gardes savent). */
+/** Le paysan que le capitaine ferait entrer dans la garde si l'un d'eux tombait (ce que les gardes savent). */
 export function nextRecruit(world: World): Character | undefined {
-  const cap = world.charges.capitaine ? world.byId(world.charges.capitaine) : undefined;
-  return cap && cap.alive ? recruits(world, cap)[0] : undefined;
+  return bestCandidate(world, 'garde');
 }
 
-/** Qui le roi nommerait à cette charge si elle se libérait (même règle que la vraie nomination). */
-export function nomineeFor(world: World, king: Character, charge: ChargeId): Character | undefined {
-  const current = world.charges[charge];
-  const holders = new Set(Object.entries(world.charges).filter(([ch]) => ch !== charge).map(([, id]) => id));
-  const eligible = world.characters.filter((c) => c.alive && !c.offmap && c !== king && c.id !== current && !holders.has(c.id) && (
-    opinion(king, c.id) > 60 ||
-    (charge === 'collecteur' && c.cls === 'courtisan') ||
-    (charge === 'capitaine' && c.cls === 'garde')
-  ));
-  const rank = (c: Character) => RANK_SCORE[realRank(c, world.charges)];
-  return eligible.sort((a, b) => opinion(king, b.id) - opinion(king, a.id) || rank(b) - rank(a))[0];
+/** Combien de gardes doivent tomber avant qu'un paysan soit recruté : un seul (chaise musicale). */
+export function fallsBeforeRecruit(_world: World): number {
+  return 1;
 }
 
-/** Le roi pourvoit les charges qu'il sait vacantes. */
-function checkCharges(world: World, king: Character): void {
-  for (const charge of Object.keys(world.charges) as ChargeId[]) {
-    if (HEREDITARY.has(charge)) continue; // le trône se transmet par succession, pas par nomination
-    const id = world.charges[charge];
-    const x = id ? world.byId(id) : undefined;
-    // Vacante : personne, ou le roi sait que le titulaire est mort ou a disparu.
-    const vacant = !x || (!x.alive && knowsDeath(world, king, x.id)) || knowsMissing(world, king, x.id);
-    if (!vacant) continue;
-    const holders = new Set(Object.values(world.charges));
-    const eligible = world.characters.filter((c) => c.alive && !c.offmap && c !== king && !holders.has(c.id) && (
-      opinion(king, c.id) > 60 ||
-      (charge === 'collecteur' && c.cls === 'courtisan') ||
-      (charge === 'capitaine' && c.cls === 'garde')
-    ));
-    if (eligible.length === 0) continue;
-    const rank = (c: Character) => RANK_SCORE[realRank(c, world.charges)];
-    eligible.sort((a, b) => opinion(king, b.id) - opinion(king, a.id) || rank(b) - rank(a));
-    king.brain.mission = newMission('nomination', 'demander', { queue: eligible.map((c) => c.id), detail: charge });
-    return;
-  }
+/** Qui le roi nommerait à cette place si elle se libérait (même règle que la vraie nomination). */
+export function nomineeFor(world: World, _king: Character, slot: Slot): Character | undefined {
+  return bestCandidate(world, slot);
 }
 
 // ─── Exécution des missions ─────────────────────────────────────────────────
@@ -161,7 +124,6 @@ export function missionActivity(world: World, c: Character): Activity | undefine
   switch (m.kind) {
     case 'collecte': return collecte(world, c, m, hour);
     case 'escorte': return escorte(world, c, m);
-    case 'pourvoir-poste': return pourvoirPoste(world, c, m);
     case 'nomination': return nomination(world, c, m);
     case 'rapport': return rapport(world, c, m);
     case 'fouille': return fouille(world, c, m);
@@ -253,37 +215,18 @@ function escorte(world: World, c: Character, m: Mission): Activity | undefined {
   return { kind: 'follow', targetId: target.id, label: `escorte ${target.name}` };
 }
 
-function pourvoirPoste(world: World, c: Character, m: Mission): Activity | undefined {
-  const a = takeAnswer(c);
-  if (a === true && m.targetId) {
-    const x = world.byId(m.targetId)!;
-    const poste = m.detail as 'porte-jour' | 'porte-nuit' | 'patrouille';
-    if (x.cls !== 'garde') world.enlistAsGuard(x);
-    x.attrs.poste = poste;
-    world.say(`${x.name} est affecté au poste « ${poste} ».`, x.pos);
-    return endMission(c);
-  }
-  const next = m.queue.shift();
-  if (!next) return endMission(c);
-  m.targetId = next;
-  const x = world.byId(next)!;
-  ask(world, c, next, x.cls === 'garde' ? 'poste' : 'devenir-garde', m.detail);
-  return { kind: 'goto-char', targetId: next, label: 'cherche un garde' };
-}
-
+/** Le roi (ou le capitaine) va trouver la personne qu'il a choisie, et lui donne la place. Il sort en urgence pour ça. */
 function nomination(world: World, c: Character, m: Mission): Activity | undefined {
-  const a = takeAnswer(c);
-  const charge = m.detail as ChargeId;
-  if (a === true && m.targetId) {
-    const x = world.byId(m.targetId)!;
-    world.appoint(charge, x);
+  const x = m.targetId ? world.byId(m.targetId) : undefined;
+  const v = world.vacancies.find((o) => o.slot === m.detail && o.previous === m.queue[0]);
+  if (!x || !x.alive || x.offmap || !v) return endMission(c);
+  if (distance(c.pos, x.pos) <= 1.8) {
+    const label = v.slot === 'noble' ? 'Je te fais noble.' : v.slot === 'garde' ? 'La garde a besoin de toi : tu t\'engages.' : `Te voilà ${CHARGE_LABEL[v.slot]}.`;
+    c.brain.say = { text: label, icon: 'charge', from: world.clock.t, until: world.clock.t + 4 };
+    promote(world, v, x);
     return endMission(c);
   }
-  const next = m.queue.shift();
-  if (!next) return endMission(c);
-  m.targetId = next;
-  ask(world, c, next, 'charge', charge);
-  return { kind: 'goto-char', targetId: next, label: `cherche un ${CHARGE_LABEL[charge]}` };
+  return { kind: 'goto-char', targetId: x.id, label: `va voir ${x.name}` };
 }
 
 /** Un garde (ou le capitaine) va rapporter à son supérieur les faits graves qu'il connaît. */

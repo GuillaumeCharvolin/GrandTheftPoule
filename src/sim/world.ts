@@ -12,6 +12,7 @@ import { discoveryTick, learn, observeTick, rumorTick } from './memory';
 import { onHourChange } from './calendar';
 import { guardsShareOrders, judge, releasePrisoners, type Wanted } from './justice';
 import { checkEndings } from './endings';
+import { vacate, type Vacancy } from './succession';
 import { releaseFrom, resetBrain } from './intentions';
 import { doorOpen, findBuildings, inBuilding, tileKey, type Building } from './buildings';
 import { evidenceTick, noticeThefts, type Belonging } from './evidence';
@@ -69,6 +70,8 @@ export class World {
   voteSuspicion = false;
   /** Le roi dont on attend le successeur (pour savoir si son meurtre a été jugé). */
   deadKing?: string;
+  /** Les places à pourvoir (chaise musicale, voir succession.ts). */
+  vacancies: Vacancy[] = [];
   /** Combien de fois le vote a été reporté pour attendre un procès (deux au plus). */
   votePostponed = 0;
   /** Dernier message « C'est fermé » (pour ne pas le répéter à chaque pas). */
@@ -305,6 +308,8 @@ export class World {
     victim.brain.mission = undefined;
     victim.brain.request = undefined;
     this.emit({ actor: victim.id, verb: 'meurt', target: killer?.id, crime: 'mort', pos: victim.pos, detail: how, legit, item: weapon });
+    // Ses places (rôle, grade) se libèrent : on le remplacera quand celui qui doit nommer le saura.
+    if (!victim.isPlayer) vacate(this, victim);
     // Ceux qui le combattaient ou le fuyaient retournent à leurs occupations.
     releaseFrom(this, victim.id);
     // (La mort du roi n'ouvre la succession que lorsque la cour l'apprend : voir courtLearns dans throne.ts.)
@@ -333,10 +338,17 @@ export class World {
     this.say(x.isPlayer ? `Te voilà ${label}.` : `${x.name} est nommé ${label}.`, x.pos);
   }
 
+  /** Un garde est fait noble : il s'installe au château et passe ses journées dans la grande salle. */
+  ennoble(x: Character): void {
+    x.cls = 'courtisan';
+    x.attrs = { maison: 'maison_chateau', travail: 'chateau_salle' };
+    x.brain.activityKey = '';
+  }
+
   /** Un paysan devient garde : il quitte son métier, s'installe à la caserne et reçoit une épée. */
-  enlistAsGuard(x: Character): void {
+  enlistAsGuard(x: Character, poste?: Character['attrs']['poste']): void {
     x.cls = 'garde';
-    x.attrs = { maison: 'maison_caserne', poste: x.attrs.poste };
+    x.attrs = { maison: 'maison_caserne', poste: poste ?? x.attrs.poste ?? 'porte-jour' };
     x.maxHp = 12;
     x.hp = Math.max(x.hp, 12);
     x.armor = 1;

@@ -228,10 +228,12 @@ export function attack(world: World, actor: Character, aimed?: Character): Actio
 // ─── ACHETER / VENDRE ───────────────────────────────────────────────────────
 
 /** Ce que vend chaque marchand. */
-export const SHOPS: Record<string, ItemKind[]> = {
-  gervais: ['pain', 'biere'],
-  ysengrin: ['dague', 'epee', 'pain'],
-};
+/** Ce que vend ce marchand : le tavernier (pain, bière) et Ysengrin (armes, pain). */
+export function shopOf(world: World, c: Character): ItemKind[] | undefined {
+  if (world.charges.tavernier === c.id) return ['pain', 'biere'];
+  if (c.id === 'ysengrin') return ['dague', 'epee', 'pain'];
+  return undefined;
+}
 
 /** Seul Ysengrin rachète des marchandises (sans poser de questions). */
 export const BUYERS = new Set(['ysengrin']);

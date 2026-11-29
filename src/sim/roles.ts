@@ -71,6 +71,9 @@ export function scheduleFor(c: Character, ctx: ScheduleCtx): Activity {
     return at('chateau_trone', work ? 'règne' : 'veille dans la grande salle');
   }
 
+  // Le tavernier tient la taverne du matin au soir, et rentre chez lui la nuit comme un paysan.
+  if (charges.includes('tavernier')) return night ? home : at('taverne_comptoir', 'sert à boire');
+
   // Sinon, le schedule du métier.
   switch (c.cls) {
     case 'courtisan':
@@ -82,8 +85,6 @@ export function scheduleFor(c: Character, ctx: ScheduleCtx): Activity {
     case 'garde':
       return guardSchedule(c, ctx);
 
-    case 'aubergiste':
-      return night ? home : at(travail, 'sert à boire');
 
     case 'fermier':
     case 'bucheron':

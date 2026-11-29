@@ -129,22 +129,6 @@ describe('habitudes', () => {
   });
 });
 
-describe('demandes au joueur', () => {
-  it('un roi qui t\'estime beaucoup peut te proposer une charge, et tu peux accepter', () => {
-    const world = new World({ startDay: 2, startHour: 9.9 });
-    const king = world.byId('aldric')!;
-    king.opinions.joueur = 90;
-    world.player.pos = { x: 50.5, y: 18.5 };
-    witnessDeath(world, king, world.byId('ermengarde')!);
-    for (let i = 0; i < 20 * 120 && !world.playerPrompt; i++) world.step(1 / 20);
-    expect(world.playerPrompt?.what).toBe('charge');
-    expect(world.playerPrompt?.detail).toBe('collecteur');
-    world.playerPrompt!.answer = true;
-    for (let i = 0; i < 20 * 5; i++) world.step(1 / 20);
-    expect(world.charges.collecteur).toBe('joueur');
-  });
-});
-
 describe('classes, charges et rangs', () => {
   it('le rang se calcule à partir du métier et des charges', async () => {
     const { realRank } = await import('../src/sim/charges');

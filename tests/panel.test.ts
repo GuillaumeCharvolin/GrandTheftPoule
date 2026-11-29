@@ -41,9 +41,9 @@ describe('le panneau « Qu\'est-ce qui se passe en ce moment ? »', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     const predicted = nextRecruit(world)!;
     expect(thoughtOf(world, world.byId('gautier')!)).toContain(predicted.name);
-    // Colin est en surplus : il faut que DEUX gardes tombent, et la phrase le dit.
-    expect(thoughtOf(world, world.byId('gautier')!)).toMatch(/Si deux d'entre nous tombaient/);
-    for (const id of ['roland', 'thibaut']) {
+    // Chaise musicale : un garde qui tombe est remplacé par un paysan.
+    expect(thoughtOf(world, world.byId('gautier')!)).toMatch(/Si l'un de nous tombait/);
+    for (const id of ['roland']) {
       const g = world.byId(id)!;
       world.kill(g, undefined, 'meurt');
       learn(world, world.byId('hugo')!, world.events.find((e) => e.verb === 'meurt' && e.actor === id)!, 'entendu');

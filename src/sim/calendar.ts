@@ -12,7 +12,7 @@ const HANDLERS: Record<CalendarId, (world: World) => void> = {
   aube: (w) => {
     // Le travail de la veille rapporte un peu à chaque travailleur (de quoi payer l'impôt).
     for (const c of w.npcs) {
-      if (c.alive && !c.offmap && ['fermier', 'bucheron', 'saunier', 'aubergiste'].includes(c.cls)) c.gold += TUNING.revenuJournalier;
+      if (c.alive && !c.offmap && ['fermier', 'bucheron', 'saunier'].includes(c.cls)) c.gold += TUNING.revenuJournalier;
     }
     buryTheDead(w);
     if (w.player.alive) w.dawnSave = w.snapshot();

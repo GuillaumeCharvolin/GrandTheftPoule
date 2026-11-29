@@ -269,7 +269,7 @@ export function offerItem(world: World, npc: Character, itemId: string): Reply {
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-const WORKERS = new Set(['fermier', 'bucheron', 'saunier', 'aubergiste']);
+const WORKERS = new Set(['fermier', 'bucheron', 'saunier']);
 
 /** Peut-on proposer son aide à ce PNJ, là, maintenant ? */
 export function canHelp(npc: Character): boolean {
@@ -393,12 +393,12 @@ export function explainRole(world: World, npc: Character): Reply {
   const ch = world.charges;
   if (ch.roi === npc.id) return { ok: true, text: 'Je règne. Je nomme le collecteur, le capitaine et les nobles, et je juge les crimes de sang : un procès a lieu à 8 h, le lendemain de l\'arrestation. Je pèse les témoignages contre ce que je sais de l\'accusé et ceux qui parlent pour lui.' };
   if (ch.capitaine === npc.id) return { ok: true, text: 'Je commande la garde. Les gardes me rapportent les crimes ; je juge les vols à la réunion du jour 4 et j\'y verse la paie. Quand un crime n\'est connu que par des rumeurs, l\'accusé est arrêté et jugé le lendemain à 8 h.' };
+  if (ch.tavernier === npc.id) return { ok: true, text: 'Je tiens la taverne : je vends du pain et de la bière. Le soir, tout le village y passe… et tout s\'y raconte. C\'est le capitaine qui m\'a confié la taverne ; le soir, je remarque qui manque au village.' };
   if (ch.collecteur === npc.id) return { ok: true, text: 'Je collecte l\'impôt du roi, chaque jour 1 au matin, escorté par des gardes si j\'en trouve. Je le dépose au trésor avant 13 h.' };
   switch (npc.cls) {
     case 'garde': return { ok: true, text: 'Je monte la garde et je fais respecter la loi. Celui qui est pris sur le fait est arrêté sur-le-champ : l\'amende pour un vol, le cachot pour une agression, la mort pour un meurtre. Assommer quelqu\'un, c\'est une bagarre ; l\'achever à terre, ou le poignarder dans le dos, c\'est un meurtre. Entre nous… si le roi nous décevait, la garde suivrait le capitaine, et le capitaine suivrait l\'homme que ses gardes respectent.' };
     case 'courtisan': return { ok: true, text: 'Je sers à la cour. Si le roi venait à mourir, c\'est nous, les nobles, qui voterions pour le prochain, le lendemain matin. Les cadeaux et les belles paroles ont toujours pesé dans nos votes… Un roi assassiné nous rendrait méfiants envers les étrangers, sauf si l\'assassin était condamné avant le vote.' };
     case 'marchand': return { ok: true, text: 'Je viens de l\'Est chaque jour de marché. J\'achète tout, sans poser de questions.' };
-    case 'aubergiste': return { ok: true, text: 'Je tiens la taverne. Le soir, tout le village y passe… et tout s\'y raconte.' };
     default: return { ok: true, text: 'Je travaille dur, et je paie l\'impôt au roi chaque jour 1. Si quelqu\'un en qui on croit nous le demandait, on cesserait de payer. Sans or, le roi ne paierait plus ses gardes… et le peuple choisirait son roi.' };
   }
 }

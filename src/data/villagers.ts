@@ -80,8 +80,8 @@ export const VILLAGERS: VillagerDef[] = [
   { id: 'perrin', name: 'Perrin', cls: 'bucheron', look: { skin: 'doree', hair: 'roux' }, young: true, gold: 2,
     attrs: { maison: 'maison_herboristerie', travail: 'foret' },
     links: [{ kind: 'enfant', with: 'mahaut' }, { kind: 'enfant', with: 'arnaud' }] },
-  { id: 'gervais', name: 'Gervais', cls: 'aubergiste', look: { skin: 'claire', hair: 'brun', beard: true }, gold: 15,
-    attrs: { maison: 'maison_taverne', travail: 'taverne_comptoir' },
+  { id: 'gervais', name: 'Gervais', cls: 'fermier', look: { skin: 'claire', hair: 'brun', beard: true }, gold: 15,
+    attrs: { maison: 'maison_taverne', travail: 'champs' },
     links: [{ kind: 'epoux', with: 'aude' }] },
 
   { id: 'berthe', name: 'Berthe', cls: 'fermier', look: { skin: 'claire', hair: 'chatain' }, fem: true, gold: 3,
@@ -147,6 +147,7 @@ export const START_CHARGES: Charges = {
   roi: 'aldric',
   capitaine: 'hugo',
   collecteur: 'ermengarde',
+  tavernier: 'gervais',
 };
 
 /** Les enfants d'un personnage, d'après les liens écrits à la main. */

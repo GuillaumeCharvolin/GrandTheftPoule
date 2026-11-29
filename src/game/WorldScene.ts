@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import { World } from '../sim/world';
 import { CLASS_LABEL, isKO, type Character } from '../sim/character';
 import { isAsleep, isBehind } from '../sim/perception';
-import { attack, buy, consume, BUYERS, characterInFront, itemInReach, isWorking, put, sell, SHOPS, take, TALK_REACH, type ActionResult } from '../sim/actions';
+import { attack, buy, consume, BUYERS, characterInFront, itemInReach, isWorking, put, sell, shopOf, take, TALK_REACH, type ActionResult } from '../sim/actions';
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
@@ -346,7 +346,7 @@ export class WorldScene extends Phaser.Scene {
     this.ui.openMenu({
       title: this.who(npc),
       options: [
-        ...(SHOPS[npc.id] || BUYERS.has(npc.id) ? [{ label: 'Boutique…', action: () => this.shop(npc) }] : []),
+        ...(shopOf(this.world, npc) || BUYERS.has(npc.id) ? [{ label: 'Boutique…', action: () => this.shop(npc) }] : []),
         { label: 'Demander…', action: () => this.talkAsk(npc) },
         { label: 'Dire…', action: () => this.talkSay(npc) },
         { label: 'Proposer…', action: () => this.talkOffer(npc) },
@@ -491,7 +491,7 @@ export class WorldScene extends Phaser.Scene {
     const p = w.player;
     if (!isWorking(npc)) return this.answer(npc, { ok: false, text: 'Je ne vends rien pour l\'instant. Reviens quand je tiens boutique.' });
     const options: MenuOption[] = [];
-    for (const kind of SHOPS[npc.id] ?? []) {
+    for (const kind of shopOf(w, npc) ?? []) {
       options.push({ label: `Acheter : ${ITEM_INFO[kind].label} (${ITEM_INFO[kind].value} or)`, action: () => this.answer(npc, buy(w, p, npc, kind)) });
     }
     if (BUYERS.has(npc.id)) {
@@ -702,7 +702,7 @@ export class WorldScene extends Phaser.Scene {
       const near = dist < 4;
       const asleep = c.alive && !ko && isAsleep(c);
       // Les marchands qui tiennent boutique s'affichent de loin (« · boutique »).
-      const shopLabel = c.alive && (SHOPS[c.id] || BUYERS.has(c.id)) && isWorking(c) ? ' · boutique' : '';
+      const shopLabel = c.alive && (shopOf(w, c) || BUYERS.has(c.id)) && isWorking(c) ? ' · boutique' : '';
       const showLabel = c.isPlayer || near || this.debug || ((asleep || !!shopLabel || !c.alive) && dist < BUBBLE_ICON_RANGE);
       v.label.setVisible(showLabel);
       if (showLabel) {

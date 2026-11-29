@@ -5,7 +5,6 @@ import type { Vec } from './map';
 /** La classe = le métier. Les fonctions (roi, capitaine…) sont des charges, voir charges.ts. */
 export type ClassId =
   | 'courtisan' | 'garde'
-  | 'aubergiste'
   | 'fermier' | 'bucheron' | 'saunier'
   | 'marchand' | 'sans-metier';
 
@@ -14,7 +13,6 @@ export type Rank = 'hors-la-loi' | 'etranger' | 'paysan' | 'artisan' | 'garde' |
 export const CLASS_LABEL: Record<ClassId, string> = {
   courtisan: 'Courtisan',
   garde: 'Garde',
-  aubergiste: 'Aubergiste',
   fermier: 'Fermier',
   bucheron: 'Bûcheron',
   saunier: 'Saunier',

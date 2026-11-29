@@ -26,18 +26,13 @@ describe('les fins du royaume', () => {
   });
   it('trop peu de paysans : la famine', () => {
     const w = new World();
-    kill(w, ['josse', 'raoul', 'berthe', 'guillemette', 'arnaud', 'mahaut', 'perrin']);
+    kill(w, ['josse', 'raoul', 'berthe', 'guillemette', 'arnaud', 'mahaut', 'perrin', 'gervais']);
     expect(endingReached(w)).toBe('bras');
-  });
-  it('plus d\'artisans : la fièvre', () => {
-    const w = new World();
-    kill(w, ['mahaut', 'perrin', 'gervais']);
-    expect(endingReached(w)).toBe('artisans');
   });
   it('la partie s\'arrête sur la première fin atteinte', () => {
     const w = new World({ startDay: 2, startHour: 10 });
-    kill(w, ['mahaut', 'perrin', 'gervais']);
+    kill(w, ['hugo', 'gautier', 'roland', 'thibaut']);
     for (let i = 0; i < 40; i++) w.step(1 / 20);
-    expect(w.gameOver?.id).toBe('artisans');
+    expect(w.gameOver?.id).toBe('garde');
   });
 });

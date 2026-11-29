@@ -9,21 +9,23 @@
 
 import type { Character, ClassId, Rank } from './character';
 
-export type ChargeId = 'roi' | 'capitaine' | 'collecteur';
+export type ChargeId = 'roi' | 'capitaine' | 'collecteur' | 'tavernier';
 export type Charges = Record<ChargeId, string | null>;
 
 export const CHARGE_LABEL: Record<ChargeId, string> = {
   roi: 'roi',
   capitaine: 'capitaine de la garde',
   collecteur: 'collecteur d\'impôt',
+  tavernier: 'tavernier',
 };
 
 /** L'insigne visible de chaque charge. */
-export type Insigne = 'couronne' | 'panache' | 'sacoche';
+export type Insigne = 'couronne' | 'panache' | 'sacoche' | 'tablier';
 export const CHARGE_INSIGNE: Record<ChargeId, Insigne> = {
   roi: 'couronne',
   capitaine: 'panache',
   collecteur: 'sacoche',
+  tavernier: 'tablier',
 };
 
 /** Les charges qui se transmettent par succession (à un enfant), et non par nomination. */
@@ -36,7 +38,6 @@ export const RANK_SCORE: Record<Rank, number> = {
 const CLASS_RANK: Record<ClassId, Rank> = {
   courtisan: 'noble',
   garde: 'garde',
-  aubergiste: 'artisan',
   fermier: 'paysan',
   bucheron: 'paysan',
   saunier: 'paysan',

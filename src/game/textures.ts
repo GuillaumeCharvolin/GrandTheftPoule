@@ -107,7 +107,6 @@ interface Look {
 export const LOOKS: Record<ClassId, Look> = {
   courtisan: { tunic: 0x6a3d9a, hat: 'beret', hatColor: 0x3f2160 },
   garde: { tunic: 0x2f5aa8, hat: 'casque', hatColor: 0xa9b2bb },
-  aubergiste: { tunic: 0x7a5230, hat: 'calot', hatColor: 0xf0eee6 },
   fermier: { tunic: 0x9c7a4a, hat: 'paille', hatColor: 0xe8c95a },
   bucheron: { tunic: 0x4b6b2f, hat: 'bonnet', hatColor: 0xb3332b },
   saunier: { tunic: 0xbfc7cc, hat: 'foulard', hatColor: 0xf7f7f2 },
@@ -176,6 +175,11 @@ export function characterTexture(scene: Phaser.Scene, cls: ClassId, insignes: In
     g.fillEllipse(14, -4, 4, 6);
   }
   // Sacoche du collecteur (cuir et boucle dorée), à la hanche.
+  // Tablier blanc du tavernier.
+  if (insignes.includes('tablier')) {
+    g.fillStyle(0xf0eee6);
+    g.fillRect(7, 15, 10, 10);
+  }
   if (insignes.includes('sacoche')) {
     g.fillStyle(0x5a3a1e);
     g.fillRoundedRect(15, 18, 7, 7, 2);

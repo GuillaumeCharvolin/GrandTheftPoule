@@ -29,6 +29,9 @@ export const TUNING = {
   passerelle: 25,
   /** Ce que chacun ajoute au départ à son avis sur le roi. */
   respectRoi: 30,
+  /** Nomination (chaise musicale) : bonus pour l'enfant, puis le conjoint, de l'ancien titulaire. */
+  successionEnfant: 20,
+  successionConjoint: 10,
 
   // ── Demandes ──
   dutyBonus: 40,

@@ -1,7 +1,7 @@
 // Les fins du royaume (MVP) : si le joueur fait n'importe quoi, la partie s'arrête sur un écran de fin.
 // Les conditions sont dans src/sim/endings.ts ; ici, les seuils et les textes.
 
-export type EndingId = 'boucher' | 'noblesse' | 'garde' | 'bras' | 'artisans' | 'village';
+export type EndingId = 'boucher' | 'noblesse' | 'garde' | 'bras' | 'village';
 
 export const ENDING_TEXT: Record<EndingId, { title: string; text: string }> = {
   boucher: {
@@ -19,10 +19,6 @@ export const ENDING_TEXT: Record<EndingId, { title: string; text: string }> = {
   bras: {
     title: 'La famine',
     text: 'Les champs sont restés en friche, le bois n\'a pas été coupé, le sel n\'a pas été récolté. L\'hiver venu, la famine a vidé les Plaines plus sûrement qu\'une armée.',
-  },
-  artisans: {
-    title: 'La fièvre',
-    text: 'Plus de taverne, plus de pain chaud : la première fièvre de l\'hiver a emporté la moitié du village.',
   },
   village: {
     title: 'Un village vide',

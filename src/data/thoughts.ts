@@ -32,6 +32,7 @@ export const THOUGHTS_BY_ID: Record<string, string> = {
 export const THOUGHTS_BY_CHARGE: Record<string, string> = {
   roi: 'Ma garde m\'est fidèle tant que je la paie, au jour 4, avec le trésor de la grande salle. Le trésor se remplit de l\'impôt des paysans.',
   capitaine: 'La garde suit le roi tant qu\'il la paie et qu\'elle le respecte. {Si-tombe}, je prendrais {recrue} dans la garde : c\'est le paysan que j\'apprécie le plus.',
+  tavernier: 'Je tiens la taverne. Le soir, tout le village passe ici, et je remarque vite qui manque.',
   collecteur: 'Je collecte l\'impôt au jour 1. Si les paysans cessaient de payer, le trésor se viderait.',
 };
 
@@ -42,7 +43,6 @@ export const THOUGHTS_BY_CLASS: Record<string, string> = {
   fermier: 'L\'impôt est lourd. Sans lui, le roi ne paierait plus ses gardes.',
   bucheron: 'Le soir, je range tout dans mon coffre.',
   saunier: 'La rivière est traîtresse.',
-  aubergiste: 'Le soir, tout le village passe à la taverne.',
   marchand: 'Je rachète tout, sans poser de questions.',
   'sans-metier': 'Je ne suis pas d\'ici.',
 };

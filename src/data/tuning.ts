@@ -32,6 +32,8 @@ export const TUNING = {
   /** Nomination (chaise musicale) : bonus pour l'enfant, puis le conjoint, de l'ancien titulaire. */
   successionEnfant: 20,
   successionConjoint: 10,
+  /** Ce que coûte d'être présenté à la cour par un noble (candidat à la succession du roi). */
+  parrainage: 30,
 
   // ── Demandes ──
   dutyBonus: 40,
@@ -133,10 +135,7 @@ export const TUNING = {
   gardeNonPaye: -15,
   /** Heure du vote des nobles après la mort du roi. */
   heureVote: 9,
-  /** Avantage de l'enfant du roi dans le vote (doublé si la mort du roi est suspecte). */
-  bonusSangRoyal: 15,
-  /** Après une mort royale suspecte, méfiance des nobles envers un étranger candidat. */
-  mefianceEtranger: 20,
+
   /** Coup d'État : opinion minimale du capitaine et moyenne des gardes envers le joueur ;
    *  opinion moyenne maximale des gardes envers le roi et les nobles. */
   coupCapitaine: 60,

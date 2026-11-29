@@ -30,6 +30,7 @@ describe('chemin 1 : le vote des nobles', () => {
   it('un joueur que les nobles adorent est élu à la mort du roi', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     for (const id of ['isaure', 'ermengarde', 'baudouin']) world.byId(id)!.opinions.joueur = 90;
+    world.sponsor = 'baudouin'; // présenté à la cour (30 pièces)
     world.kill(world.byId('aldric')!, undefined, 'meurt');
     runUntil(world, 3, 9.2);
     expect(world.charges.roi).toBe('joueur');
@@ -115,17 +116,21 @@ describe('le vol du trésor est un crime grave', () => {
 });
 
 describe('mort royale suspecte et progression lisible', () => {
-  it('après un empoisonnement, les nobles se méfient des étrangers : une estime moyenne ne suffit plus', async () => {
+  it('sans parrainage, pas de candidature ; un roi assassiné sans coupable : le vote reste entre nobles', async () => {
     const { ballot, onKingDeath } = await import('../src/sim/throne');
+    const noSponsor = new World({ startDay: 2, startHour: 10 });
+    for (const id of ['isaure', 'ermengarde', 'baudouin']) noSponsor.byId(id)!.opinions.joueur = 90;
+    expect(ballot(noSponsor, noSponsor.byId('baudouin')!)!.id).not.toBe('joueur');
     const make = (suspicious: boolean) => {
       const world = new World({ startDay: 2, startHour: 10 });
-      for (const id of ['isaure', 'ermengarde', 'baudouin']) world.byId(id)!.opinions.joueur = 50;
+      world.sponsor = 'baudouin';
+      for (const id of ['isaure', 'ermengarde', 'baudouin']) world.byId(id)!.opinions.joueur = 90;
       world.byId('aldric')!.alive = false;
       onKingDeath(world, world.byId('aldric')!, suspicious);
       return ballot(world, world.byId('baudouin')!)!.id;
     };
     expect(make(false)).toBe('joueur');
-    expect(make(true)).toBe('isaure');
+    expect(make(true)).not.toBe('joueur');
   });
 
   it('les PNJ disent où tu en es', async () => {
@@ -146,10 +151,11 @@ describe('vote après une mort suspecte', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     const baudouin = world.byId('baudouin')!;
     baudouin.opinions.joueur = 40;
+    world.sponsor = 'baudouin';
     const aldric = world.byId('aldric')!;
     world.kill(aldric, world.player, 'meurt', false, 'dague');
     if (world.voteAt === undefined) onKingDeath(world, aldric, true);
-    expect(askVote(world, baudouin).text).toMatch(/circonstances troubles/);
+    expect(askVote(world, baudouin).text).toMatch(/ton nom ne sera pas prononcé/);
   });
 });
 
@@ -198,5 +204,20 @@ describe('les ordres de la garde', () => {
     world.byId('gautier')!.facing = { x: 1, y: 0 };
     for (let i = 0; i < 2 * 20; i++) world.step(1 / 20);
     expect(knows(world.byId('gautier')!, order)).toBe(true);
+  });
+});
+
+describe('le parrainage', () => {
+  it('30 pièces à un noble : ton nom sera prononcé devant la cour (et il prévient pour l\'assassinat)', async () => {
+    const { askSponsor } = await import('../src/sim/throne');
+    const world = new World({ startDay: 2, startHour: 10 });
+    const b = world.byId('baudouin')!;
+    expect(askSponsor(world, b).ok).toBe(false); // pas assez d'or
+    world.player.gold = 40;
+    const r = askSponsor(world, b);
+    expect(r.ok).toBe(true);
+    expect(r.text).toMatch(/assassiné/);
+    expect(world.player.gold).toBe(10);
+    expect(world.sponsor).toBe('baudouin');
   });
 });

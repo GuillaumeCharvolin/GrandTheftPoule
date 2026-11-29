@@ -70,6 +70,8 @@ export class World {
   voteSuspicion = false;
   /** Le roi dont on attend le successeur (pour savoir si son meurtre a été jugé). */
   deadKing?: string;
+  /** Le noble qui a présenté le joueur à la cour (parrainage) : sans lui, le joueur n'est pas candidat au trône. */
+  sponsor?: string;
   /** Les places à pourvoir (chaise musicale, voir succession.ts). */
   vacancies: Vacancy[] = [];
   /** Combien de fois le vote a été reporté pour attendre un procès (deux au plus). */

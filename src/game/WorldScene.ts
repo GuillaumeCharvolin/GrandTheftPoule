@@ -10,8 +10,9 @@ import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from
 import { REQUEST_TEXT } from '../sim/social';
 import { askFate, askJustice, explainRole, hoursLeft, askOpinion, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
 import { denounce, taxpayers } from '../sim/missions';
-import { askCoup, askTaxStrike, askUprising } from '../sim/throne';
+import { askCoup, askSponsor, askTaxStrike, askUprising } from '../sim/throne';
 import { panelFor } from '../sim/panel';
+import { TUNING } from '../data/tuning';
 import { ENDING_TEXT } from '../data/endings';
 import { appearanceOf } from '../data/villagers';
 import { SENTENCE_LABEL } from '../sim/justice';
@@ -540,6 +541,10 @@ export class WorldScene extends Phaser.Scene {
           ],
         }),
       });
+    }
+    // Le parrainage : un noble te présente à la cour pour la succession du roi.
+    if (npc.cls === 'courtisan' && w.charges.roi !== npc.id && !w.sponsor) {
+      options.push({ label: `Être présenté à la cour pour la succession du roi (${TUNING.parrainage} or)`, action: () => this.answer(npc, askSponsor(w, npc)) });
     }
     if (w.charges.collecteur === p.id && w.charges.roi === npc.id && w.taxCollectedByPlayer > 0) {
       options.push({ label: 'Remettre l\'impôt collecté', action: () => this.answer(npc, handTaxToKing(w)) });

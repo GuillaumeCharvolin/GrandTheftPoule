@@ -18,6 +18,7 @@ import type { WorldEvent } from './actions';
 import { changeOpinion, opinion } from './social';
 import { PLACES } from '../data/places';
 import { joinFr, reasonsToLike } from './reasons';
+import { nominationScore } from './succession';
 import { TUNING } from '../data/tuning';
 import type { World } from './world';
 
@@ -64,14 +65,14 @@ export function crown(world: World, x: Character, how: string): void {
 /** Le roi est mort : le trône est vacant, les nobles voteront le lendemain matin. */
 export function onKingDeath(world: World, deadKing: Character, suspicious = false, missing = false): void {
   world.charges.roi = null;
-  // Un roi assassiné ou empoisonné : les nobles se méfient des étrangers, et tiennent au sang royal.
+  // Un roi assassiné : tant que le coupable n'est pas condamné, le vote reste entre nobles.
   world.voteSuspicion = suspicious;
   world.deadKing = deadKing.id;
   const day = world.clock.hour < TUNING.heureVote - 2 ? world.clock.day : world.clock.day + 1;
   world.voteAt = (day - 1) * 600 + (TUNING.heureVote / 24) * 600;
   // Le crieur l'annonce : c'est public.
   world.say(`${missing ? `Le roi ${deadKing.name} a disparu` : `La cour apprend la mort du roi ${deadKing.name}`}. Les nobles voteront pour un nouveau roi à ${TUNING.heureVote} h.`);
-  if (suspicious) world.say('Une mort suspecte : tant que le coupable n\'est pas condamné, la cour se méfiera des étrangers.');
+  if (suspicious) world.say('Le roi a été assassiné : tant que le coupable n\'est pas condamné, le vote restera entre nobles.');
 }
 
 /**
@@ -88,9 +89,10 @@ export function courtLearns(world: World, c: Character, e: WorldEvent): void {
   const dead = deathOf(e) === kid;
   const missing = e.verb === 'disparait' && e.actor === kid;
   if (!dead && !missing) return;
-  // Mort naturelle connue ? Non : un roi qui meurt sans témoin, ou dont on trouve le corps, c'est toujours suspect,
-  // sauf une exécution en règle.
-  const suspicious = !(kindOf(e) === 'mort' && e.legit);
+  // Assassiné ? Une mort qui a un auteur (hors exécution en règle), un corps qui porte la marque d'une arme,
+  // ou une disparition. Une mort naturelle n'est pas un assassinat.
+  const k2 = kindOf(e);
+  const suspicious = missing || (k2 === 'mort' ? !!e.target && !e.legit : k2 === 'decouverte' ? !!e.item : true);
   onKingDeath(world, k, suspicious, missing);
 }
 
@@ -117,11 +119,33 @@ export function voters(world: World): Character[] {
   return world.npcs.filter((c) => c.alive && c.cls === 'courtisan');
 }
 
-/** Les candidats : les nobles (sauf le roi régnant) et le joueur. */
+/**
+ * Les candidats : les nobles (sauf le roi régnant)… et toi, si un noble t'a présenté à la cour (parrainage).
+ * Mais si le roi a été assassiné et qu'aucun coupable n'a été condamné, le vote reste entre nobles.
+ */
 export function candidates(world: World): Character[] {
   const list = voters(world).filter((c) => c.id !== world.charges.roi);
-  if (world.player.alive && !list.includes(world.player)) list.push(world.player);
+  if (playerIsCandidate(world) && !list.includes(world.player)) list.push(world.player);
   return list;
+}
+
+/** Le joueur est-il dans la course ? */
+export function playerIsCandidate(world: World): boolean {
+  return world.player.alive && !!world.sponsor && !world.voteSuspicion;
+}
+
+/** Proposer à un noble : « Présente-moi à la cour pour la succession du roi » (30 pièces, un seul noble suffit). */
+export function askSponsor(world: World, noble: Character): { ok: boolean; text: string } {
+  const p = world.player;
+  if (world.sponsor) return { ok: false, text: 'Ton nom est déjà connu de la cour.' };
+  if (p.gold < TUNING.parrainage) return { ok: false, text: `Me présenter à la cour ? Ça te coûtera ${TUNING.parrainage} pièces.` };
+  p.gold -= TUNING.parrainage;
+  noble.gold += TUNING.parrainage;
+  world.sponsor = noble.id;
+  return {
+    ok: true,
+    text: 'Entendu : si le roi venait à mourir, ton nom sera prononcé devant la cour. Mais sache-le : si le roi est assassiné et qu\'aucun coupable n\'est pris, le vote restera entre nobles.',
+  };
 }
 
 /** Pour qui vote ce noble ? Celui qu'il estime le plus (pas lui-même) ; le sang royal donne un avantage. */
@@ -135,11 +159,9 @@ export function ballot(world: World, voter: Character): Character | undefined {
   return best;
 }
 
-/** Le poids d'un candidat aux yeux d'un noble : son estime, plus le sang royal, moins la méfiance envers l'étranger. */
+/** Le poids d'un candidat aux yeux d'un noble : la formule de nomination (son avis, +20 enfant, +10 conjoint du roi). */
 export function voteScore(world: World, voter: Character, c: Character): number {
-  const royal = world.royalBlood.includes(c.id) ? TUNING.bonusSangRoyal * (world.voteSuspicion ? 2 : 1) : 0;
-  const stranger = world.voteSuspicion && c.cls === 'sans-metier' ? TUNING.mefianceEtranger : 0;
-  return opinion(voter, c.id) + royal - stranger;
+  return nominationScore(voter, c, world.deadKing ?? world.charges.roi ?? undefined);
 }
 
 export function runVote(world: World): void {
@@ -323,8 +345,10 @@ export function askVote(world: World, noble: Character): { ok: boolean; text: st
   let text = why[0] === 'faute de mieux' ? `${when} ${b.name}, faute de mieux.` : `${when} ${b.name} : ${joinFr(why)}.`;
   // Et le joueur, où en est-il ? (dit avec des mots, pas des chiffres)
   const gap = voteScore(world, noble, b) - voteScore(world, noble, p);
-  if (world.voteAt !== undefined && world.voteSuspicion) {
-    text += ' Le roi est mort dans des circonstances troubles : ce n\'est pas le moment de confier la couronne à un étranger.';
+  if (!world.sponsor) {
+    text += ' Toi ? Tu n\'es même pas candidat : il faudrait qu\'un noble te présente à la cour.';
+  } else if (world.voteSuspicion) {
+    text += ' Le roi a été assassiné et le coupable court toujours : ton nom ne sera pas prononcé.';
   } else if (gap < 15 && opinion(noble, p.id) >= 20) text += ' Mais toi aussi, tu as su me plaire. Encore quelques attentions, et ma voix pourrait être à toi.';
   else if (gap < 40 && opinion(noble, p.id) >= 0) text += ' Toi ? Tu as encore du chemin à faire pour me convaincre.';
   else text += ' Toi ? Je te connais à peine. Un étranger sur le trône, il faudrait que je t\'estime beaucoup.';
@@ -389,7 +413,7 @@ export function kingsMurderSolved(world: World, convicted: Character, crimes: nu
   if (!aboutDeadKing(world, crimes)) return;
   world.voteSuspicion = false;
   const name = convicted.isPlayer ? 'l\'étranger' : convicted.name;
-  world.say(`La cour est rassurée : ${name} a été condamné pour la mort du roi. Le vote se fera sans méfiance.`);
+  world.say(`La cour est rassurée : ${name} a été condamné pour la mort du roi. Le vote est ouvert à tous les candidats.`);
 }
 
 /** Ces crimes concernent-ils la mort du roi défunt ? */

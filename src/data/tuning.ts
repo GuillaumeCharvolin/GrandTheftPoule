@@ -73,6 +73,13 @@ export const TUNING = {
   workPerDay: 3,
   /** Cadeaux au plus par personne et par jour ; effet d'un cadeau venant d'un voleur connu. */
   giftsPerDay: 2,
+  /** Ce qu'on fait pour quelqu'un plaît aussi un peu à ses deux coéquipiers (part de l'effet). */
+  echoEquipe: 0.3,
+  /** Une tournée à la taverne : son prix, et ce qu'elle rapporte d'estime à chacun des présents (une fois par jour). */
+  tournee: 15,
+  tourneeAvis: 8,
+  /** Payer quelqu'un pour qu'il en dise plus (« Qu'est-ce qui se passe ? ») : en or. */
+  prixInfo: 5,
   giftFromThief: 0.3,
   /** Ceux qui voient (ou apprennent) une bonne action t'apprécient un peu plus. */
   goodDeedSeen: 4,

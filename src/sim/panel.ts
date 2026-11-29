@@ -43,9 +43,10 @@ const TIERS = [
   { min: -Infinity, facts: 1, people: 1, thought: false, reasons: false },
 ];
 
-export function panelFor(world: World, npc: Character): Panel {
+/** `paid` : le joueur l'a payé pour qu'il dise tout (le palier le plus haut, pour cette fois). */
+export function panelFor(world: World, npc: Character, paid = false): Panel {
   const p = world.player;
-  const tier = TIERS.find((t) => opinion(npc, p.id) >= t.min)!;
+  const tier = paid ? TIERS[0] : TIERS.find((t) => opinion(npc, p.id) >= t.min)!;
 
   // ─── Ce qu'on dit ───
   const known = npc.memory
@@ -89,7 +90,7 @@ export function panelFor(world: World, npc: Character): Panel {
     facts,
     people,
     thought: tier.thought ? thoughtOf(world, npc) : undefined,
-    reserved: tier.min === -Infinity
+    reserved: paid ? undefined : tier.min === -Infinity
       ? 'Je ne parle pas de ça avec toi. Prouve-moi d\'abord que tu es quelqu\'un de bien.'
       : tier.min === -15
         ? 'Je ne te connais pas assez pour te dire ce qui me trotte dans la tête. Aide-moi, ou fais-moi un cadeau, et je t\'en dirai plus.'

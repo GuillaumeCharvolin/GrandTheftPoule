@@ -543,3 +543,25 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 
 ### B2. Face, profil, dos
 - **À observer** : un personnage qui regarde vers le bas montre son visage (deux yeux) ; de côté, son profil ; de dos, ses cheveux (ou son casque), sans visage. Les femmes portent une robe longue (on ne voit que leurs pieds) et les cheveux longs.
+
+## v0.2 (suite) — étape C : moins de grind
+
+### C1. Les paliers qui changent
+- **À faire** : offre 20 pièces à Josse (ou travaille 3 h avec lui).
+- **À observer** : au-dessus de lui, « Josse : Connaissance → Ami » en vert (en rouge si ça baisse).
+
+### C2. L'équipe
+- **À faire** : travaille 2 h avec Josse, puis ouvre le carnet (Tab).
+- **À observer** : Guillemette et Berthe (son équipe) t'apprécient aussi un peu plus (cœurs au-dessus d'elles si elles sont près) ; Raoul, non.
+
+### C3. La tournée
+- **À faire** : le soir, à la taverne, Proposer… au tavernier → « Payer une tournée à tous ceux qui sont là (15 or) ».
+- **À observer** : « Une tournée offerte par l'étranger ! À ta santé ! (N personnes trinquent avec toi) », des cœurs partout. Une seule par jour (l'option se grise : « une par jour »).
+
+### C4. L'information se paie
+- **À faire** : à quelqu'un qui ne te connaît pas, « Qu'est-ce qui se passe en ce moment ? ».
+- **À observer** : il en dit peu, et une option « Le payer pour qu'il en dise plus… » : 5 pièces d'or, du pain, une bière ou une poule (grisés si tu n'en as pas). Payé, il dit tout, y compris ce qui lui trotte dans la tête (et le carnet le retient).
+
+### C5. Le bilan de l'impôt
+- **À faire** : jour 1, attends 14 h (N).
+- **À observer** : « L'impôt est rentré au trésor : 30 pièces. 6 foyers ont payé. » (avec les noms de ceux qui n'ont pas pu).

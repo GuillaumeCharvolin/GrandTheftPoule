@@ -8,16 +8,16 @@ import { attack, buy, consume, BUYERS, characterInFront, itemInReach, isWorking,
 import { COURONNE, ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
-import { accuse, askFate, askJustice, explainJustice, explainRole, explainTrial, hoursLeft, askOpinion, isWorker, giftBlocked, repeatBlocked, speakBlocked, workBlocked, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, rumorStatus, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
+import { infoPriceBlocked, payForInfo, payRound, roundBlocked, type InfoPrice, accuse, askFate, askJustice, explainJustice, explainRole, explainTrial, hoursLeft, askOpinion, isWorker, giftBlocked, repeatBlocked, speakBlocked, workBlocked, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, rumorStatus, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
 import { denounce, taxpayers } from '../sim/missions';
 import { askCoup, askSponsor, askUprising } from '../sim/throne';
 import { panelFor } from '../sim/panel';
 import { TUNING } from '../data/tuning';
 import { DAY_SECONDS } from '../sim/time';
 import { opinion } from '../sim/social';
-import { carnetPeople, heardLines, noteMet, notePanel, noteText, nowLines, palierOf, personSheet, secretLines, secretsLearned, SECRETS, type CarnetLine } from '../sim/carnet';
+import { PALIERS, carnetPeople, heardLines, noteMet, notePanel, noteText, nowLines, palierOf, personSheet, secretLines, secretsLearned, SECRETS, type CarnetLine } from '../sim/carnet';
 import { ENDING_TEXT } from '../data/endings';
-import { appearanceOf } from '../data/villagers';
+import { appearanceOf, isFem } from '../data/villagers';
 import { SENTENCE_LABEL } from '../sim/justice';
 import { characterTexture, type View, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeDoorTextures, makeItemTextures, TILE } from './textures';
 import { doorOpen } from '../sim/buildings';
@@ -71,6 +71,8 @@ export class WorldScene extends Phaser.Scene {
   private redEyes = new Map<string, number>();
   private lastEventSeen = -1;
   private lastGold?: number;
+  /** Le palier de chacun avec toi, à l'image précédente. */
+  private lastPalier = new Map<string, string>();
   private lastHp?: number;
   private rangesGfx?: Phaser.GameObjects.Graphics;
   private views = new Map<string, CharView>();
@@ -221,6 +223,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.syncViews();
     this.showHearts();
+    this.showPalierChanges();
     this.floatChanges();
     this.drawRanges();
     this.updateHighlight(canAct);
@@ -461,6 +464,24 @@ export class WorldScene extends Phaser.Scene {
       start: page === 'dit' ? 1 : page === 'secrets' ? 2 : 3 });
   }
 
+  /** Quand quelqu'un change de palier avec toi, on le voit : « Josse : Connaissance → Ami ». */
+  private showPalierChanges(): void {
+    const w = this.world, p = w.player;
+    for (const c of w.npcs) {
+      if (!c.alive) continue;
+      const now = palierOf(opinion(c, p.id)).name;
+      const before = this.lastPalier.get(c.id);
+      this.lastPalier.set(c.id, now);
+      if (!before || before === now || c.offmap || Math.hypot(c.pos.x - p.pos.x, c.pos.y - p.pos.y) > 12) continue;
+      const up = PALIERS.findIndex((x) => x.name === now) < PALIERS.findIndex((x) => x.name === before);
+      const x = c.pos.x * TILE, y = c.pos.y * TILE - 50;
+      const t = this.add.text(x, y, `${c.name} : ${before} → ${now}`, {
+        fontFamily: 'monospace', fontSize: '15px', color: up ? '#7dff8a' : '#ff7a6a', stroke: '#000000', strokeThickness: 4,
+      }).setOrigin(0.5, 1).setDepth(9900);
+      this.tweens.add({ targets: t, y: y - 24, alpha: 0, duration: 2600, delay: 600, ease: 'Sine.easeOut', onComplete: () => t.destroy() });
+    }
+  }
+
   /** Les floats : ce que le joueur a gagné ou perdu, au-dessus de sa tête. */
   private floatChanges(): void {
     const p = this.world.player;
@@ -614,8 +635,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Le panneau : « Qu'est-ce qui se passe en ce moment ? » (ce qu'on dit, ce qu'il pense des gens, ce qui lui trotte). */
-  private showPanel(npc: Character): void {
-    const pn = panelFor(this.world, npc);
+  private showPanel(npc: Character, paid = false): void {
+    const pn = panelFor(this.world, npc, paid);
     notePanel(this.world, npc, pn); // (le carnet retient ce qu'on t'a dit)
     const lines: string[] = [`${this.who(npc)} — « Qu'est-ce qui se passe en ce moment ? »`, ''];
     if (pn.facts.length) {
@@ -630,10 +651,31 @@ export class WorldScene extends Phaser.Scene {
     }
     if (pn.thought) lines.push('Ce qui me trotte dans la tête', `  « ${pn.thought} »`, '');
     if (pn.reserved) lines.push(`« ${pn.reserved} »`);
+    const w = this.world;
+    // Il garde des choses pour lui ? On peut le payer pour qu'il dise tout (de l'or, du pain, une bière, une poule).
+    const pay: MenuOption[] = pn.reserved ? [{
+      label: 'Le payer pour qu\'il en dise plus…',
+      action: () => this.ui.openMenu({
+        title: `Payer ${npc.name} pour qu'${isFem(npc.id) ? 'elle' : 'il'} te dise tout :`,
+        options: [
+          ...(['or', 'pain', 'biere', 'poule'] as InfoPrice[]).map((k): MenuOption => ({
+            label: k === 'or' ? `${TUNING.prixInfo} pièces d'or` : k === 'pain' ? 'du pain' : k === 'biere' ? 'une chope de bière' : 'une poule',
+            disabled: infoPriceBlocked(w, k),
+            action: () => {
+              const r = payForInfo(w, npc, k);
+              if (r.ok) this.showPanel(npc, true);
+              else this.answer(npc, r);
+            },
+          })),
+          { label: '← Retour', action: () => this.showPanel(npc) },
+        ],
+      }),
+    }] : [];
     this.ui.openMenu({
       title: lines.join('\n').trimEnd(),
       wide: true,
       options: [
+        ...pay,
         { label: 'Continuer', action: () => (canTalk(this.world, npc).ok ? this.talkRoot(npc) : undefined) },
         { label: 'Au revoir', action: () => {} },
       ],
@@ -816,6 +858,11 @@ export class WorldScene extends Phaser.Scene {
           ],
         }),
       });
+    }
+    // La tournée : tous ceux qui sont à la taverne t'apprécient un peu plus (une fois par jour).
+    if (w.charges.tavernier === npc.id && isWorking(npc)) {
+      options.push({ label: `Payer une tournée à tous ceux qui sont là (${TUNING.tournee} or)`, action: () => this.answer(npc, payRound(w, npc)),
+        disabled: roundBlocked(w, npc) });
     }
     // Le parrainage : un noble te présente à la cour pour la succession du roi.
     if (npc.cls === 'courtisan' && w.charges.roi !== npc.id && !w.sponsor) {

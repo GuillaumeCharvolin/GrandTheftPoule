@@ -83,6 +83,8 @@ export class World {
   /** Dernier dialogue de rue (pour ne pas en enchaîner deux). */
   lastBark = -Infinity;
   /** La dernière rumeur que le joueur a racontée (pour la répéter en un clic). */
+  /** Le bilan de la tournée de l'impôt du jour (qui a payé, qui n'a pas pu). */
+  taxRecord?: { day: number; paid: string[]; unpaid: string[] };
   /** Le carnet du joueur : ce qu'il sait (voir carnet.ts). */
   notebook: Notebook = emptyNotebook();
   lastRumor?: { culprit: string; crime: 'vol' | 'agression' | 'meurtre'; victim: string; eventId: number; item?: ItemKind };

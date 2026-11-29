@@ -871,3 +871,10 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 - Vue en rectangle : 5 cases de large, 6 de long le jour, 3 la nuit, rien dans le dos. Conséquences : le trésor est déplacé devant le trône (le roi le voit) ; un garde ne reconnaît plus un recherché dans son dos ; voir quelqu'un mourir, même sans coupable, fait prévenir le capitaine.
 - Paie des gardes chaque matin (1 pièce chacun) ; un matin sans paie coûte 20 d'estime pour le roi : deux matins, et la garde le lâche. La grève de l'impôt est retirée.
 - Assommé : le temps file ×4 avec un compte à rebours (la durée de jeu reste la même).
+
+### Étape C (moins de grind)
+- Changement de palier affiché au-dessus du PNJ (« Josse : Connaissance → Ami ») : un cadeau ou un service a un effet visible.
+- Écho d'équipe : 30 % de l'effet d'un travail ou d'un cadeau va aux deux coéquipiers.
+- Tournée à la taverne : 15 or, +8 d'estime pour chaque présent, une fois par jour.
+- L'information se paie (5 or, ou un pain, une bière, une poule) : le panneau dit alors tout (palier le plus haut, pour cette fois), sans faire monter l'estime.
+- Bilan de l'impôt annoncé au dépôt (annonce publique).

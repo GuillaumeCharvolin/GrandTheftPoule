@@ -13,7 +13,7 @@ import { describeFact, factsToTell, knows, learn } from './memory';
 import { isAsleep } from './perception';
 import { judgeFor, weighTrial } from './justice';
 import { describeDossier, dossier } from './dossier';
-import { isFem } from '../data/villagers';
+import { isFem, sameTeam } from '../data/villagers';
 import { TUNING } from '../data/tuning';
 import type { World } from './world';
 
@@ -227,6 +227,17 @@ export function tellFact(world: World, npc: Character, culpritId: string, crime:
 
 // ─── Proposer ───────────────────────────────────────────────────────────────
 
+/**
+ * L'écho dans l'équipe : ce qu'on fait pour quelqu'un plaît aussi un peu à ses deux coéquipiers
+ * (« Josse m'a dit que tu l'avais aidé »). Une part de l'effet seulement.
+ */
+export function teamEcho(world: World, npc: Character, delta: number): void {
+  if (delta <= 0) return;
+  for (const mate of world.npcs) {
+    if (mate !== npc && mate.alive && sameTeam(mate.id, npc.id)) changeOpinion(mate, world.player.id, delta * TUNING.echoEquipe);
+  }
+}
+
 /** Plus on offre souvent à la même personne, moins chaque cadeau compte ; un voleur connu, encore moins. */
 function giftEffect(world: World, npc: Character, giver: string, value: number): number {
   const n = npc.received[giver] ?? 0;
@@ -257,7 +268,9 @@ export function offerGold(world: World, npc: Character, amount: number): Reply {
   const thief = knowsThief(world, npc, p.id);
   p.gold -= amount;
   npc.gold += amount;
-  changeOpinion(npc, p.id, giftEffect(world, npc, p.id, amount));
+  const d = giftEffect(world, npc, p.id, amount);
+  changeOpinion(npc, p.id, d);
+  teamEcho(world, npc, d);
   world.emit({ actor: p.id, verb: 'donne', target: npc.id, item: 'or', crime: null, pos: p.pos, detail: `${amount} pièces` });
   if (thief) return { ok: true, text: 'De l\'or volé, je suppose ? … Je le prends quand même.' };
   return { ok: true, text: amount >= 10 ? 'Tant d\'or ! Merci, merci !' : 'C\'est gentil, merci.' };
@@ -278,7 +291,9 @@ export function offerItem(world: World, npc: Character, itemId: string): Reply {
     if (isFem(npc.id)) return { ok: false, text: 'De la bière ? Non merci, très peu pour moi.' };
     if (tooManyGifts(world, npc)) return { ok: false, text: 'C\'est trop, garde-la.' };
     world.removeItem(item.id);
-    changeOpinion(npc, p.id, giftEffect(world, npc, p.id, ITEM_INFO.biere.value));
+    const d = giftEffect(world, npc, p.id, ITEM_INFO.biere.value);
+    changeOpinion(npc, p.id, d);
+    teamEcho(world, npc, d);
     world.emit({ actor: p.id, verb: 'donne', target: npc.id, item: 'biere', crime: null, pos: p.pos });
     const hp = npc.hp;
     world.knockOut(npc);
@@ -298,7 +313,9 @@ export function offerItem(world: World, npc: Character, itemId: string): Reply {
   item.owner = npc.id;
   item.givenBy = p.id; // il sait d'où il vient : à la fouille, il le dira
   const value = Math.max(1, ITEM_INFO[item.kind].value);
-  changeOpinion(npc, p.id, giftEffect(world, npc, p.id, value));
+  const d = giftEffect(world, npc, p.id, value);
+  changeOpinion(npc, p.id, d);
+  teamEcho(world, npc, d);
   world.emit({ actor: p.id, verb: 'donne', target: npc.id, item: item.kind, crime: null, pos: p.pos });
   if (item.kind === 'pain') return { ok: true, text: 'Du pain ! Merci, l\'ami. (Il se tourne vers toi et s\'arrête pour le manger.)' };
   return { ok: true, text: `Pour moi ? ${cap(itemLabel(item))} ! Merci.` };
@@ -340,6 +357,7 @@ export function work(world: World, npc: Character, hours = 1): Reply {
   // Ton travail produit sa propre paie (la récolte en plus) : il ne vide pas la bourse du paysan,
   // qui doit encore payer l'impôt.
   for (let i = 0; i < h; i++) changeOpinion(npc, p.id, TUNING.workOpinion);
+  teamEcho(world, npc, h * TUNING.workOpinion);
   const pay = h * TUNING.workPay;
   p.gold += pay;
   world.emit({ actor: p.id, verb: 'aide', target: npc.id, crime: null, pos: p.pos });
@@ -516,4 +534,62 @@ export function accuse(world: World, npc: Character, culpritId: string, crime: C
   const what = crime === 'vol' ? `un vol chez ${nameOf(world, victimId)}` : crime === 'agression' ? `avoir frappé ${nameOf(world, victimId)}` : `le meurtre de ${nameOf(world, victimId)}`;
   if (world.wanted[culpritId]) return { ok: true, text: `${who}, ${what} ? Il est déjà recherché. ${describeDossier(world, c, d)}` };
   return { ok: true, text: `${who}, ${what} ? ${describeDossier(world, c, d)}` };
+}
+
+// ─── La taverne et l'information ─────────────────────────────────────────────
+
+/** Ceux qui boiraient à ta santé : les présents, éveillés, dans la taverne (le tavernier compris). */
+export function tavernGuests(world: World, tavernier: Character): Character[] {
+  const b = world.buildingAt(tavernier.pos);
+  if (!b) return [tavernier];
+  return world.npcs.filter((c) => c.alive && !c.offmap && !isAsleep(c) && world.buildingAt(c.pos) === b);
+}
+
+/** Pourquoi on ne peut pas payer une tournée maintenant (ou rien si c'est possible). */
+export function roundBlocked(world: World, tavernier: Character): string | undefined {
+  if (world.player.gold < TUNING.tournee) return `il te faut ${TUNING.tournee} or`;
+  if (tavernier.received[`tournee:${world.clock.day}`]) return 'une par jour';
+  if (tavernGuests(world, tavernier).length < 2) return 'personne à la taverne';
+  return undefined;
+}
+
+/** « Une tournée pour tout le monde ! » : chacun des présents t'apprécie un peu plus. */
+export function payRound(world: World, tavernier: Character): Reply {
+  const why = roundBlocked(world, tavernier);
+  if (why) return { ok: false, text: why };
+  const p = world.player;
+  p.gold -= TUNING.tournee;
+  tavernier.gold += TUNING.tournee;
+  tavernier.received[`tournee:${world.clock.day}`] = 1;
+  const guests = tavernGuests(world, tavernier);
+  for (const c of guests) changeOpinion(c, p.id, TUNING.tourneeAvis);
+  world.emit({ actor: p.id, verb: 'donne', target: tavernier.id, item: 'biere', crime: null, pos: tavernier.pos, detail: 'une tournée' });
+  return { ok: true, text: `Une tournée offerte par l'étranger ! À ta santé ! (${guests.length} personnes trinquent avec toi)` };
+}
+
+/** Ce qu'on peut donner pour qu'il en dise plus : de l'or, du pain, une bière, une poule. */
+export type InfoPrice = 'or' | 'pain' | 'biere' | 'poule';
+
+export function infoPriceBlocked(world: World, price: InfoPrice): string | undefined {
+  const p = world.player;
+  if (price === 'or') return p.gold < TUNING.prixInfo ? `il te faut ${TUNING.prixInfo} or` : undefined;
+  return p.inventory.some((id) => world.items.get(id)?.kind === price) ? undefined : 'tu n\'en as pas';
+}
+
+/** Le payer pour qu'il en dise plus : l'or ou l'objet change de main (ce n'est pas un cadeau : il ne t'en aime pas plus). */
+export function payForInfo(world: World, npc: Character, price: InfoPrice): Reply {
+  const why = infoPriceBlocked(world, price);
+  if (why) return { ok: false, text: why };
+  const p = world.player;
+  if (price === 'or') {
+    p.gold -= TUNING.prixInfo;
+    npc.gold += TUNING.prixInfo;
+  } else {
+    const id = p.inventory.find((i) => world.items.get(i)?.kind === price)!;
+    const item = world.items.get(id)!;
+    world.giveItem(npc, item);
+    item.owner = npc.id;
+    item.givenBy = p.id;
+  }
+  return { ok: true, text: 'Bon… Puisque tu insistes, je vais tout te dire.' };
 }

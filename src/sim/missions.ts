@@ -156,14 +156,17 @@ function collecte(world: World, c: Character, m: Mission, hour: number): Activit
 
   if (m.step === 'tournee') {
     const a = takeAnswer(c);
+    // Le bilan de la tournée (annoncé au dépôt) : qui a payé, qui n'a pas pu.
+    const rec = world.taxRecord?.day === world.clock.day ? world.taxRecord : (world.taxRecord = { day: world.clock.day, paid: [], unpaid: [] });
     if (a === true && m.targetId) {
       const payer = world.byId(m.targetId);
       if (payer && payer.gold >= TUNING.impot) {
         payer.gold -= TUNING.impot;
         c.gold += TUNING.impot;
         m.gold += TUNING.impot;
+        if (!rec.paid.includes(payer.id)) rec.paid.push(payer.id);
       }
-    }
+    } else if (a === false && m.targetId && !rec.unpaid.includes(m.targetId)) rec.unpaid.push(m.targetId);
     if (m.queue.length === 0 || hour >= TUNING.collecteFinTournee) {
       m.step = 'depot';
     } else {
@@ -185,6 +188,12 @@ function collecte(world: World, c: Character, m: Mission, hour: number): Activit
       c.gold -= amount;
     }
     world.lastTaxDeposit = { day: world.clock.day, amount };
+    // Le bilan, que tout le village apprend (une annonce publique).
+    const rec = world.taxRecord?.day === world.clock.day ? world.taxRecord : undefined;
+    if (rec) {
+      const names = rec.unpaid.map((id) => world.byId(id)?.name ?? '?');
+      world.say(`L'impôt est rentré au trésor : ${amount} pièces. ${rec.paid.length} foyer${rec.paid.length > 1 ? 's ont' : ' a'} payé${names.length ? ` ; ${names.join(', ')} n'${names.length > 1 ? 'ont' : 'a'} pas pu payer` : ''}.`);
+    }
     return endMission(c);
   }
   return { kind: 'at', place: 'tresor', label: 'range l\'impôt' };

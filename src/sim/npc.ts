@@ -14,6 +14,7 @@ import { applySentence, canArrest, declareWanted, judge, knowsWanted, looksAway,
 import { answerRequest, changeOpinion, REQUEST_TEXT } from './social';
 import { PLACES } from '../data/places';
 import { TUNING } from '../data/tuning';
+import { isFem } from '../data/villagers';
 import type { World } from './world';
 
 const EXIT = PLACES.sortie_est.spots[0];
@@ -29,7 +30,8 @@ const TALK_DISTANCE = 1.6;
 export function updateNpc(world: World, c: Character, dt: number, teleport = false): void {
   if (!c.alive) return;
   const b = c.brain;
-  if (b.say && world.clock.t > b.say.until) b.say = undefined;
+  // (une longue phrase reste le temps d'être lue : voir aussi l'affichage)
+  if (b.say && world.clock.t > Math.max(b.say.until, b.say.from + 1.5 + b.say.text.length / 14)) b.say = undefined;
 
   if (b.mode !== 'routine') {
     if (world.clock.t > b.modeUntil) endMode(c);
@@ -221,7 +223,7 @@ export function reactToEvent(world: World, w: Character, e: WorldEvent): void {
       if (world.charges.roi === actor.id) speak(world, w, 'Le roi est mort !');
       else if (w.brain.mode === 'routine') {
         const who = actor.cls === 'sans-metier' ? 'L\'étranger' : actor.name;
-        speak(world, w, `${who} est mort !`);
+        speak(world, w, `${who} est mort${isFem(actor.id) ? 'e' : ''} !`);
       }
       break;
     }

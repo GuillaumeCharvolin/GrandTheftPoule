@@ -14,6 +14,7 @@ import { askCoup, askSponsor, askUprising } from '../sim/throne';
 import { panelFor } from '../sim/panel';
 import { TUNING } from '../data/tuning';
 import { DAY_SECONDS } from '../sim/time';
+import { shortBubble } from './bubble';
 import { opinion } from '../sim/social';
 import { ambitionLines, featLines, FEATS, PALIERS, knownCrimes, carnetPeople, heardLines, noteMet, notePanel, noteText, nowLines, palierOf, personSheet, secretLines, secretsLearned, SECRETS, type CarnetLine } from '../sim/carnet';
 import { ENDING_TEXT } from '../data/endings';
@@ -1042,7 +1043,8 @@ export class WorldScene extends Phaser.Scene {
 
       // Bulles : on n'entend que ce qui est proche. Phrase de près, icône à moyenne distance, rien de loin.
       const say = c.alive ? c.brain.say : undefined;
-      const speaking = !!say && w.clock.t >= say.from && w.clock.t <= say.until;
+      // (une longue phrase reste affichée assez longtemps pour être lue)
+      const speaking = !!say && w.clock.t >= say.from && w.clock.t <= Math.max(say.until, say.from + 1.5 + say.text.length / 14);
       const d = Math.hypot(c.pos.x - p.pos.x, c.pos.y - p.pos.y);
       const mode = !speaking || c.isPlayer ? 'none' : d <= BUBBLE_TEXT_RANGE ? 'text' : d <= BUBBLE_ICON_RANGE ? 'icon' : 'none';
       v.bubble.setVisible(mode === 'text');
@@ -1109,9 +1111,4 @@ export class WorldScene extends Phaser.Scene {
 }
 
 /** Une bulle reste courte : au-delà de quelques mots, on coupe proprement (le détail est dans le panneau). */
-function shortBubble(text: string): string {
-  if (text.length <= TUNING.bulleMax) return text;
-  const cut = text.slice(0, TUNING.bulleMax - 1);
-  const space = cut.lastIndexOf(' ');
-  return `${(space > 20 ? cut.slice(0, space) : cut).replace(/[,;:.]$/, '')}…`;
-}
+

@@ -15,6 +15,7 @@ import type { WorldEvent } from './actions';
 import { ITEM_INFO, type ItemKind } from './items';
 import { opinion } from './social';
 import { TUNING } from '../data/tuning';
+import { isFem } from '../data/villagers';
 import type { World } from './world';
 
 export type Sentence = 'amende' | 'cachot' | 'execution';
@@ -123,12 +124,17 @@ const SPECS: Record<FactKind, FactSpec> = {
   },
   manigance: {
     interest: 75, author: actor, victim: target, guilty: () => true, sentence: 'cachot', opinion: () => TUNING.menteurDemasque,
-    say: (e, n) => `${n.cap(n.did(e.actor, 'a glissé', 'ai glissé', 'as glissé'))} ${what(e.item)} dans la poche de ${n.obj(e.target)} !`,
+    say: (e, n) => `${n.cap(n.did(e.actor, 'a glissé', 'ai glissé', 'as glissé'))} ${what(e.item)} dans ${n.isMe(e.target) ? 'ma poche' : n.isYou(e.target) ? 'ta poche' : `la poche de ${n.obj(e.target)}`} !`,
   },
   // Un démenti : `actor` dit que `target` (le joueur) a menti ; `detail` dit ce qui est faux (« ce n'est pas Arnaud qui a volé Josse »).
   dementi: {
     interest: 70, author: actor, victim: target,
-    say: (e, n) => `${n.cap(n.did(e.actor, 'dit', 'dis', 'dis'))} que ${n.isYou(e.target) ? 'tu as menti' : n.isMe(e.target) ? 'j\'ai menti' : `${n.obj(e.target)} a menti`} : ${e.detail ?? 'c\'est faux'}.`,
+    say: (e, n) => {
+      const liar = n.isYou(e.target) ? 'tu as menti' : n.isMe(e.target) ? 'j\'ai menti' : `${n.obj(e.target)} a menti`;
+      const detail = (e.detail ?? 'c\'est faux').replace('lui-même', n.isYou(e.target) ? 'toi' : 'lui-même');
+      // Celui qui dément le dit lui-même : « L'étranger a menti : le voleur, c'est Raoul ! »
+      return n.isMe(e.actor) ? `${n.cap(liar)} : ${detail} !` : `${n.cap(n.obj(e.actor))} dit que ${liar} : ${detail}.`;
+    },
   },
   'faux-temoignage': {
     interest: 75, author: actor, victim: target, guilty: () => true, sentence: 'cachot', opinion: () => TUNING.menteurDemasque,
@@ -139,11 +145,14 @@ const SPECS: Record<FactKind, FactSpec> = {
     interest: (e) => (e.legit ? 60 : 100), author: (e) => e.target, victim: actor,
     guilty: (e) => !!e.target && !e.legit, sentence: 'execution', opinion: (_w, e) => (e.target && !e.legit ? TUNING.seenMurder : 0),
     death: actor,
-    say: (e, n) => (e.target && !e.legit ? `${n.cap(n.did(e.target, 'a tué', 'ai tué', 'as tué'))} ${n.obj(e.actor)} !` : `${n.cap(n.obj(e.actor))} est mort.`),
+    say: (e, n) => (e.target && !e.legit ? `${n.cap(n.did(e.target, 'a tué', 'ai tué', 'as tué'))} ${n.obj(e.actor)} !` : `${n.cap(n.obj(e.actor))} est mort${n.fem(e.actor) ? 'e' : ''}.`),
   },
   decouverte: {
     interest: 95, author: actor, victim: target, death: target,
-    say: (e, n) => `On a retrouvé ${n.obj(e.target)} mort${e.item === 'dague' ? ', poignardé' : e.item === 'epee' ? ', tué à l\'épée' : ''} !`,
+    say: (e, n) => {
+      const f = n.fem(e.target) ? 'e' : '';
+      return `On a retrouvé ${n.obj(e.target)} mort${f}${e.item === 'dague' ? `, poignardé${f}` : e.item === 'epee' ? `, tué${f} à l'épée` : ''} !`;
+    },
   },
   disparition: {
     interest: 55, author: () => undefined, victim: actor,
@@ -157,9 +166,12 @@ const SPECS: Record<FactKind, FactSpec> = {
     interest: (e) => (e.crime === 'meurtre' ? 100 : 40), author: actor, victim: target,
     guilty: () => true, sentence: (e) => (e.crime === 'meurtre' ? 'execution' : 'amende'),
     opinion: (_w, e) => (e.crime === 'meurtre' ? TUNING.seenMurder * (e.weight ?? 1) : TUNING.seenTheft * (e.weight ?? 1)),
-    say: (e, n) => e.crime === 'meurtre'
-      ? `${n.cap(n.did(e.actor, 'avait', 'avais', 'avais'))} ${what(e.item)} sur ${n.isMe(e.actor) ? 'moi' : 'lui'}… comme l'assassin de ${n.obj(e.target)} !`
-      : `${n.cap(n.did(e.actor, 'avait', 'avais', 'avais'))} ${what(e.item)} sur ${n.isMe(e.actor) ? 'moi' : 'lui'}… comme celle volée à ${n.obj(e.target)} !`,
+    say: (e, n) => {
+      const on = n.isMe(e.actor) ? 'moi' : n.isYou(e.actor) ? 'toi' : n.fem(e.actor) ? 'elle' : 'lui';
+      const head = `${n.cap(n.did(e.actor, 'avait', 'avais', 'avais'))} ${what(e.item)} sur ${on}…`;
+      if (e.crime === 'meurtre') return `${head} comme l'assassin de ${n.obj(e.target)} !`;
+      return `${head} comme ce qu'on ${n.isMe(e.target) ? 'm\'a volé' : `a volé à ${n.obj(e.target)}`} !`;
+    },
   },
   recherche: {
     interest: 30, author: () => undefined, victim: actor,
@@ -167,11 +179,11 @@ const SPECS: Record<FactKind, FactSpec> = {
   },
   execution: {
     interest: 80, author: target, victim: actor, death: actor,
-    say: (e, n) => `${n.cap(n.obj(e.actor))} a été exécuté par la garde.`,
+    say: (e, n) => `${n.cap(n.obj(e.actor))} a été exécuté${n.fem(e.actor) ? 'e' : ''} par la garde.`,
   },
   sanction: {
     interest: 0, author: target, victim: actor,
-    say: (e, n) => `${n.cap(n.obj(e.actor))} a été puni par la garde.`,
+    say: (e, n) => `${n.cap(n.obj(e.actor))} a été puni${n.fem(e.actor) ? 'e' : ''} par la garde.`,
   },
   acquittement: {
     interest: 70, author: target, victim: actor,
@@ -285,7 +297,7 @@ export class Namer {
     if (!id) return 'quelqu\'un';
     if (this.isMe(id)) return 'moi';
     if (this.isYou(id)) return 'toi';
-    if (id === 'couronne') return 'la couronne';
+    if (id === 'couronne') return 'le trésor du roi';
     const c = this.world.byId(id);
     if (!c) return 'quelqu\'un';
     return c.cls === 'sans-metier' ? 'l\'étranger' : c.name;
@@ -305,6 +317,11 @@ export class Namer {
     return `${this.obj(id)} ${third}`;
   }
 
+  /** Est-ce une femme ? (pour accorder) */
+  fem(id: string | null | undefined): boolean {
+    return !!id && !this.isMe(id) && !this.isYou(id) && isFem(id);
+  }
+
   /** « Raoul m'a volé », « tu m'as volé » (le joueur à qui l'on parle). */
   toMe(id: string | null | undefined, participle: string): string {
     return this.isYou(id) ? `tu m'as ${participle}` : `${this.obj(id)} m'a ${participle}`;
@@ -317,5 +334,21 @@ export class Namer {
 
 /** Le fait, raconté en une phrase, du point de vue de `voice`. */
 export function describe(world: World, e: WorldEvent, voice: Voice = {}): string {
-  return spec(e).say(e, new Namer(world, voice));
+  return polish(spec(e).say(e, new Namer(world, voice)));
+}
+
+/**
+ * Les élisions et contractions qu'une phrase assemblée oublie : « de Aude » → « d'Aude »,
+ * « que Isaure » → « qu'Isaure », « à le trésor » → « au trésor », « de le » → « du ».
+ * Appliqué à tout ce qui s'affiche (bulles, messages, dialogues).
+ */
+export function polish(text: string): string {
+  return text
+    .replace(/\b([Dd])e ([AEIOUYÉÈÊÂÎÔ])/g, "$1'$2")
+    .replace(/\b([Qq])ue ([AEIOUYÉÈÊÂÎÔ])/g, "$1u'$2")
+    .replace(/\b([Ll])e ([AEIOUYÉÈÊÂÎÔ][a-zé])/g, "$1'$2")
+    .replace(/(^|\s)à le /g, '$1au ')
+    .replace(/(^|\s)à les /g, '$1aux ')
+    .replace(/\bde le /g, 'du ')
+    .replace(/\bde les /g, 'des ');
 }

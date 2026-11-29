@@ -29,7 +29,7 @@ function nameOf(world: World, id: string, speaker?: Character): string {
   if (speaker && id === speaker.id) return 'moi';
   const c = world.byId(id);
   if (!c) return 'quelqu\'un';
-  return c.isPlayer ? 'toi' : c.name;
+  return c.isPlayer ? 'toi' : c.cls === 'sans-metier' ? 'l\'étranger' : c.name;
 }
 
 /** Le PNJ accepte-t-il de parler ? */
@@ -627,8 +627,10 @@ export function payForInfo(world: World, npc: Character, price: InfoPrice): Repl
 
 /** « ce n'est pas Arnaud qui a volé Josse, c'est Raoul » */
 function denialText(world: World, lie: WorldEvent, trueCulprit?: string): string {
-  const what = lie.crime === 'meurtre' ? `tué ${nameOf(world, lie.target ?? '')}` : lie.crime === 'vol' ? `volé ${nameOf(world, lie.target ?? '')}` : `attaqué ${nameOf(world, lie.target ?? '')}`;
-  return `ce n'est pas ${nameOf(world, lie.actor)} qui a ${what}${trueCulprit ? `, c'est ${trueCulprit === world.player.id ? 'l\'étranger' : nameOf(world, trueCulprit)}` : ''}`;
+  // Court (ça se dit en passant) : « le voleur, c'est Raoul », ou « ce n'est pas Arnaud ».
+  if (!trueCulprit) return `ce n'est pas ${nameOf(world, lie.actor)}`;
+  const who = lie.crime === 'meurtre' ? 'l\'assassin' : lie.crime === 'vol' ? 'le voleur' : 'le coupable';
+  return `${who}, c'est ${trueCulprit === world.player.id ? 'lui-même' : nameOf(world, trueCulprit)}`;
 }
 
 /** `who` dément le mensonge `lie` (une seule fois). */

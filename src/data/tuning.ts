@@ -44,8 +44,6 @@ export const TUNING = {
   barkVillage: 6,
   /** Une nouvelle grave reste « fraîche » (on te la raconte en passant) pendant ce temps (secondes : 600 = une journée). */
   nouvelleFraiche: 600,
-  /** Longueur maximale d'une bulle (au-delà, elle est coupée : le détail est dans le panneau). */
-  bulleMax: 42,
 
   // ── Demandes ──
   dutyBonus: 40,

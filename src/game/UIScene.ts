@@ -7,6 +7,7 @@ import { ITEM_INFO, itemLabel } from '../sim/items';
 import { daylight, PHASE_LABEL } from '../sim/time';
 import { rumorStatus } from '../sim/talk';
 import { TUNING } from '../data/tuning';
+import { polish } from '../sim/facts';
 import type { WorldScene } from './WorldScene';
 
 export interface MenuOption {
@@ -129,7 +130,7 @@ export class UIScene extends Phaser.Scene {
     for (const m of world.messages) if (!this.msgSeen.has(m)) this.msgSeen.set(m, this.time.now);
     for (const m of [...this.msgSeen.keys()]) if (!world.messages.includes(m)) this.msgSeen.delete(m);
     const recent = world.messages.filter((m) => this.time.now - (this.msgSeen.get(m) ?? 0) < MESSAGE_MS).slice(-4);
-    this.message.setText(recent.map((m) => m.text).join('\n'));
+    this.message.setText(recent.map((m) => polish(m.text)).join('\n'));
 
     this.debugText.setVisible(ws.debug && !this.menu);
     if (ws.debug) {
@@ -171,10 +172,10 @@ export class UIScene extends Phaser.Scene {
     // Les longues listes défilent : on n'affiche que 12 lignes autour de la sélection.
     const all = m.options;
     const start = Math.max(0, Math.min(this.menuIndex - 5, all.length - 12));
-    const rows: { text: string; color: string }[] = [{ text: m.title, color: '#ffffff' }, { text: ' ', color: '#ffffff' }];
+    const rows: { text: string; color: string }[] = [{ text: polish(m.title), color: '#ffffff' }, { text: ' ', color: '#ffffff' }];
     if (m.lines?.length) {
       // (les espaces en début de ligne restent : insécables)
-      for (const l of m.lines) rows.push({ text: (l.text || ' ').replace(/^ +/, (sp) => '\u00a0'.repeat(sp.length)), color: l.gray ? GRAY : '#ffffff' });
+      for (const l of m.lines) rows.push({ text: polish(l.text || ' ').replace(/^ +/, (sp) => '\u00a0'.repeat(sp.length)), color: l.gray ? GRAY : '#ffffff' });
       rows.push({ text: ' ', color: '#ffffff' });
     }
     if (start > 0) rows.push({ text: '\u00a0   ▲', color: '#ffffff' });

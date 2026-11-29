@@ -15,7 +15,7 @@ import { changeOpinion, opinion } from './social';
 import { chargesOf } from './charges';
 import { announceLearn, onLearn } from './bus';
 import { TUNING } from '../data/tuning';
-import { VILLAGERS } from '../data/villagers';
+import { VILLAGERS, isFem } from '../data/villagers';
 import type { World } from './world';
 
 // ─── Ce qui intéresse (voir le registre des faits, facts.ts) ──────────────────
@@ -237,7 +237,7 @@ export function discoverBody(world: World, n: Character, body: Character): void 
   const e = world.emit({ actor: n.id, verb: 'decouvre', target: body.id, crime: null, pos: body.pos, item: death?.item });
   learn(world, n, e, 'vu');
   const name = nameFor(world, body.id);
-  n.brain.say = { text: `Au secours ! ${name.charAt(0).toUpperCase() + name.slice(1)} est mort !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 4 };
+  n.brain.say = { text: `Au secours ! ${name.charAt(0).toUpperCase() + name.slice(1)} est mort${isFem(body.id) ? 'e' : ''} !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 4 };
 }
 
 // ─── Attentes ───────────────────────────────────────────────────────────────

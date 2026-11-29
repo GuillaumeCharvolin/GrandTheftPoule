@@ -580,7 +580,7 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 
 ### D3. Les démentis circulent
 - **À faire** : devant Berthe, vole une poule chez Josse (elle t'a vu). Raconte à un ami (Gervais) que c'est Raoul qui a volé la poule.
-- **À observer** : la rumeur circule ; quand elle arrive à Berthe, elle la dément (« Berthe dit que tu as menti : ce n'est pas Raoul qui a volé Josse, c'est l'étranger »), et ce démenti circule à son tour. Ceux qui croient Berthe plus que toi oublient la rumeur (et t'apprécient moins) ; à quelqu'un qui connaît le démenti : « On m'a dit que c'était faux : Berthe l'a démenti. Je la crois plus que toi. »
+- **À observer** : la rumeur circule ; quand elle arrive à Berthe, elle la dément (« Berthe dit que tu as menti : le voleur, c'est toi. »), et ce démenti circule à son tour. Ceux qui croient Berthe plus que toi oublient la rumeur (et t'apprécient moins) ; à quelqu'un qui connaît le démenti : « On m'a dit que c'était faux : Berthe l'a démenti. Je la crois plus que toi. »
 
 ## v0.2 (suite) — étape E : ambitions et hauts faits (carnet, Tab)
 
@@ -594,3 +594,7 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 - **À observer** : Tab → Hauts faits (0/14) : tous grisés, avec ce qu'il faut faire (« ??? — payer une tournée à la taverne »).
 - **À faire** : paie une tournée ; vole quelque chose sans témoin.
 - **À observer** : « Haut fait : Tournée générale ! (carnet, Tab) », « Haut fait : Main légère ! » ; ils passent en blanc avec une étoile.
+
+### Les phrases des PNJ (audit)
+- **À observer** : les bulles tiennent sur 1 à 3 lignes, sans phrase coupée au milieu (si c'est trop long, la bulle garde la première phrase entière) ; jamais un « ! » ou un « : » seul en début de ligne ; une longue bulle reste plus longtemps.
+- **À observer** : « l'assassin d'Aude », « dans la poche d'Isaure », « On a retrouvé Ermengarde morte, poignardée ! », « … dans ma poche ! », « L'étranger a volé de l'or au trésor du roi. », « Isaure avait une dague sur elle… ».

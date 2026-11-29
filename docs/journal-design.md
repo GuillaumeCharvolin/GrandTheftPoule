@@ -892,3 +892,8 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 ### Étape E (ambitions et hauts faits)
 - Ambitions dans le carnet : riche (or), aimé (amis et proches), roi (trois chemins). Décision de l'utilisateur : chaque chemin se débloque en discutant (son secret), puis l'avancée est **exacte** (combien de nobles voteraient pour toi, ce que répondrait le capitaine, combien de paysans te suivraient et savent le trésor vide).
 - 14 hauts faits, grisés avec ce qu'il faut faire : une liste d'idées d'essais (ami, proches, riche, tournée, vol sans témoin, glisser un objet, bière à un garde, trésor, meurtre sans témoin, cachot, bouc émissaire, candidat, tous les secrets, roi).
+
+### Audit des phrases des PNJ
+- Relevé de toutes les bulles et messages d'une partie simulée animée. Corrigé : élisions (« d'Aude », « qu'Isaure », « au trésor »), accords au féminin (morte, poignardée, exécutée, sur elle), « dans ma/ta poche », « Toi » pour un ancien joueur (→ « l'étranger »), « à la couronne » (→ « au trésor du roi »).
+- Les bulles ne sont plus coupées à 42 caractères : 3 lignes de 30 caractères, en gardant des phrases entières ; la ponctuation reste collée au mot ; une longue bulle reste affichée plus longtemps.
+- Le démenti est raccourci : « Berthe dit que l'étranger a menti : le voleur, c'est Raoul. »

@@ -776,3 +776,16 @@ Le jeu s'appelle **Grand Theft Poule** (dépôt renommé, rendu public). Les Jok
 - **Revoir les rôles un par un** (l'utilisateur dit ce que chacun devrait faire) : support `roles-0.2.md`, avec l'organigramme de qui peut devenir qui. **Résilience des rôles** : tout un organigramme de remplacement (comme le recrutement des paysans en garde).
 - **Long terme (hors 0.2)** : le joueur pourra **endosser des grades** (garde, capitaine… roi) et en assurer les fonctions. À garder en tête : décrire les rôles par des devoirs et des gestes, pas par des scripts.
 - **Annoncer les occasions** (« le roi dîne seul les soirs de fête ») : **non** ; c'est au joueur d'observer et de préparer un plan.
+
+## v0.2 : décisions (spécification dans `v0.2.md`)
+- Ambition plus haute : qualité de vie du joueur **et** du village. Trois étapes : A. le village (rôles, chaise musicale, nominations, recensement, retraits), B. la lisibilité, C. les réglages.
+- **Chaise musicale** : on remplace par le rôle juste en dessous (nobles > gardes > paysans). **Formule unique de nomination** : avis de celui qui nomme, +20 enfant de l'ancien titulaire, +10 conjoint (règle aussi la succession royale).
+- **Le roi** reste dans la salle du trône, garde le trésor, sort en urgence pour nommer, nomme nobles, capitaine, collecteur ; au-dessus des lois.
+- **Le capitaine** pourvoit les postes, recrute, nomme le **tavernier** (grade d'un paysan, qui rentre chez lui la nuit).
+- **Recensement** : un corps trouvé → on court prévenir le capitaine, qui prévient le roi ; **appel du soir** implacable (roi : nobles, capitaine : gardes, tavernier : villageois).
+- **Vote** : la cour nomme le roi ; le joueur est candidat s'il a payé **30 pièces** à un noble (Proposer → « Me présenter à la cour… »), qui confirme ; si le roi est assassiné et qu'aucun coupable n'est condamné avant le vote, le vote reste entre nobles.
+- **Retirés** : le messager, le dîner et le poison, les herboristes (Mahaut fermière, Perrin bûcheron), la potion (le pain soigne). On garde le collecteur.
+- **Ysengrin** : dague 30, épée 18. (Le tavernier ne rachète pas.)
+- Fenêtres pour atteindre le roi : surtout un problème d'**explication** (bière, pain, fête) ; un PNJ annonce « demain c'est la fête, seul le roi n'y participe pas ».
+- **Accusation et procès à refondre** (impossible à comprendre pour le testeur) : proposition d'un **dossier visible avec des preuves qui se comptent** (section 6 de `v0.2.md`), à valider.
+- Bug corrigé : le pain figeait un PNJ en marche ; désormais il te suit des yeux seulement à l'arrêt.

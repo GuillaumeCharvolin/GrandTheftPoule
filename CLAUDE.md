@@ -3,7 +3,10 @@
 Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 
 ## Phase actuelle : FINITION DU MVP « Un village » (les Jokers restent un objectif à très long terme, hors MVP)
-- Le jeu est mis en ligne sur GitHub Pages à chaque push sur `main` (`.github/workflows/pages.yml`).
+- **Deux versions en ligne** (`.github/workflows/pages.yml`, reconstruites à chaque push sur l'une ou l'autre branche) :
+  - `main` = **v0.1 stable** (ne plus y toucher, sauf correction urgente, à reporter ensuite dans `v0.2`) → https://guillaumecharvolin.github.io/GrandTheftPoule/
+  - `v0.2` = **version en développement** (tout le nouveau travail se fait ici) → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/
+  - Spécification : `docs/v0.2.md`.
 - Le design est formalisé dans `docs/` (GDD, village du MVP, architecture).
 - Claude écrit le code ; l'utilisateur lance le jeu et dit ce qui marche ou non. Il ne veut pas entrer dans les détails du code.
 - Avancer par incréments (voir `docs/architecture.md`), avec des tests automatiques de la simulation et des captures d'écran (`node scripts/screenshot.cjs <url> <png>`).

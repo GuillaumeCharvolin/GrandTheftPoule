@@ -1,10 +1,12 @@
-# Met le jeu en ligne sur GitHub Pages à chaque push sur main (après les tests).
-# À activer une fois : Settings → Pages → Source : « GitHub Actions ».
+# Met le jeu en ligne sur GitHub Pages, en deux versions :
+#   - la version stable (branche main)      → https://guillaumecharvolin.github.io/GrandTheftPoule/
+#   - la version en développement (v0.2)   → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/
+# Un push sur l'une ou l'autre branche reconstruit les deux (après les tests).
 name: Mettre le jeu en ligne
 
 on:
   push:
-    branches: [main]
+    branches: [main, v0.2]
   workflow_dispatch:
 
 permissions:
@@ -21,16 +23,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: stable
+      - uses: actions/checkout@v4
+        with:
+          ref: v0.2
+          path: next
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
+      - name: Version stable (main)
+        working-directory: stable
+        run: npm ci && npm test && npm run build
+      - name: Version en développement (v0.2)
+        working-directory: next
+        run: npm ci && npm test && npm run build
+      - name: Assembler le site
+        run: |
+          mkdir -p site/v0.2
+          cp -r stable/dist/* site/
+          cp -r next/dist/* site/v0.2/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
   deploy:
     needs: build
     runs-on: ubuntu-latest

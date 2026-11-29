@@ -23,8 +23,16 @@ export interface Menu {
   closable?: boolean;
   /** Une fenêtre large (le panneau de discussion), en plus petit. */
   wide?: boolean;
+  /** Un texte sous le titre, ligne par ligne (une ligne grisée = pas encore débloquée). */
+  lines?: { text: string; gray?: boolean }[];
+  /** Tab referme ce menu (le carnet). */
+  tabCloses?: boolean;
+  /** L'option où placer le curseur à l'ouverture. */
+  start?: number;
 }
 
+/** Le gris des options indisponibles et des lignes à débloquer. */
+const GRAY = '#8a8478';
 /** Durée d'affichage d'un message (ms, temps réel). */
 const MESSAGE_MS = 10000;
 
@@ -55,7 +63,7 @@ export class UIScene extends Phaser.Scene {
     this.hud = this.add.text(12, 10, '', textStyle(16));
     this.status = this.add.text(12, 32, '', textStyle(14));
     this.message = this.add.text(0, 0, '', { ...textStyle(16), align: 'center' }).setOrigin(0.5, 1);
-    this.help = this.add.text(0, 0, 'E prendre · R glisser dans une poche · Espace attaquer · F parler · C objet en main · U boire/manger · N attendre · T accélérer · B retour 1 h · V portées · Tab debug',
+    this.help = this.add.text(0, 0, 'E prendre · R glisser dans une poche · Espace attaquer · F parler · C objet en main · U boire/manger · N attendre · T accélérer · B retour 1 h · V vue · Tab carnet',
       textStyle(12)).setOrigin(1, 1).setAlpha(0.8);
     this.debugText = this.add.text(12, 58, '', { ...textStyle(12), backgroundColor: '#000000aa', padding: { x: 6, y: 4 } });
     this.menuBox = this.add.rectangle(0, 0, 10, 10, 0x1d1a16, 0.93).setOrigin(0, 0).setVisible(false);
@@ -70,7 +78,7 @@ export class UIScene extends Phaser.Scene {
   openMenu(menu: Menu): void {
     this.menu = menu;
     // Le curseur part de la première option disponible.
-    this.menuIndex = Math.max(0, menu.options.findIndex((o) => !o.disabled));
+    this.menuIndex = menu.start ?? Math.max(0, menu.options.findIndex((o) => !o.disabled));
   }
 
   closeMenu(): void {
@@ -85,6 +93,7 @@ export class UIScene extends Phaser.Scene {
     if (ev.key === 'ArrowUp' || ev.key === 'z' || ev.key === 'w') this.menuIndex = (this.menuIndex + n - 1) % n;
     else if (ev.key === 'ArrowDown' || ev.key === 's') this.menuIndex = (this.menuIndex + 1) % n;
     else if (ev.key === 'Escape' && m.closable !== false) this.closeMenu();
+    else if (ev.key === 'Tab' && m.tabCloses) { ev.preventDefault(); this.closeMenu(); }
     else if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'e') this.choose(this.menuIndex);
     else if (/^[1-9]$/.test(ev.key) && Number(ev.key) <= n) this.choose(Number(ev.key) - 1);
   }
@@ -163,12 +172,18 @@ export class UIScene extends Phaser.Scene {
     const all = m.options;
     const start = Math.max(0, Math.min(this.menuIndex - 5, all.length - 12));
     const rows: { text: string; color: string }[] = [{ text: m.title, color: '#ffffff' }, { text: ' ', color: '#ffffff' }];
+    if (m.lines?.length) {
+      // (les espaces en début de ligne restent : insécables)
+      for (const l of m.lines) rows.push({ text: (l.text || ' ').replace(/^ +/, (sp) => '\u00a0'.repeat(sp.length)), color: l.gray ? GRAY : '#ffffff' });
+      rows.push({ text: ' ', color: '#ffffff' });
+    }
     if (start > 0) rows.push({ text: '\u00a0   ▲', color: '#ffffff' });
     all.slice(start, start + 12).forEach((o, k) => {
       const i = start + k;
-      const head = `${i === this.menuIndex ? '>' : '\u00a0'} ${i < 9 ? `${i + 1}.` : '  '} `;
+      // (espaces insécables : les colonnes restent alignées)
+      const head = `${i === this.menuIndex ? '>' : '\u00a0'}\u00a0${i < 9 ? `${i + 1}.` : '\u00a0\u00a0'}\u00a0`;
       rows.push(o.disabled
-        ? { text: `${head}${o.label} (${o.disabled})`, color: '#8a8478' }
+        ? { text: `${head}${o.label} (${o.disabled})`, color: GRAY }
         : { text: `${head}${o.label}`, color: '#ffffff' });
     });
     if (start + 12 < all.length) rows.push({ text: '\u00a0   ▼', color: '#ffffff' });

@@ -442,7 +442,7 @@ export function explainRole(world: World, npc: Character): Reply {
   if (ch.collecteur === npc.id) return { ok: true, text: 'Je collecte l\'impôt du roi, chaque jour 1 au matin, escorté par des gardes si j\'en trouve. Je le dépose au trésor avant 13 h.' };
   switch (npc.cls) {
     case 'garde': return { ok: true, text: 'Je monte la garde et j\'arrête ceux que la garde recherche. Entre nous… si le roi nous décevait, la garde suivrait le capitaine, et le capitaine suivrait l\'homme que ses gardes respectent.' };
-    case 'courtisan': return { ok: true, text: 'Je sers à la cour. Si le roi venait à mourir, c\'est nous, les nobles, qui voterions pour le prochain, le lendemain matin. Les cadeaux et les belles paroles ont toujours pesé dans nos votes… Un roi assassiné nous rendrait méfiants envers les étrangers, sauf si l\'assassin était condamné avant le vote.' };
+    case 'courtisan': return { ok: true, text: 'Je sers à la cour. Si le roi venait à mourir, c\'est nous, les nobles, qui voterions pour le prochain, le lendemain matin. Les cadeaux et les belles paroles ont toujours pesé dans nos votes… Un roi assassiné nous rendrait méfiants envers les étrangers, sauf si l\'assassin était condamné avant le vote. Et un étranger qui veut être candidat doit se faire présenter à la cour par l\'un de nous.' };
     case 'marchand': return { ok: true, text: 'Je viens de l\'Est chaque jour de marché. J\'achète tout, sans poser de questions.' };
     default: return { ok: true, text: 'Je travaille dur, et je paie l\'impôt au roi chaque jour 1. Avec, il paie ses gardes chaque matin. Si son trésor était vide… le peuple choisirait son roi.' };
   }

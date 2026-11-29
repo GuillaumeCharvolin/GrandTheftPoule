@@ -500,3 +500,32 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 - **Le pain** : 7 or chez Gervais ou Ysengrin.
 - **Triche V** : appuie sur V près de la place ou au château : cônes jaunes (rouges pour les gardes) qui s'arrêtent aux murs, cercles blancs (tout près, même de dos), cercles rouges autour des gardes, cercle bleu autour de toi (portée de parole). Rappuie sur V pour cacher.
 - **Le trésor** : dans la grande salle, à droite du trône : coffre rouge et or, avec une couronne.
+
+## v0.2 (suite) — étape A et carnet
+
+### A. Les corrections
+- **La fouille après une accusation** : jour 5, 20 h 30, poignarde le roi seul ; glisse la dague dans la poche d'Isaure par derrière (ou pendant qu'elle dort) ; dis à un garde qu'Isaure a tué Aldric, puis « Dénoncer » → « Fouillez-la ! ». À observer : « Isaure avait une dague sur elle… ».
+- **De dos, on ne te voit pas** : appuie sur V : chacun voit un rectangle de cases devant lui, rien derrière. Glisse un objet dans la poche de quelqu'un, la dague en main, en restant hors de ses cases : personne ne crie.
+- **La poche d'un assommé** : offre une bière à un homme, puis glisse-lui un objet, même de face.
+- **Le corps dans l'eau** : pousse quelqu'un dans la rivière, puis E sur son corps : « Le corps est emporté par le courant. »
+- **Le trésor** : il est maintenant devant le trône, à droite ; le roi le voit.
+
+### A. Le confort
+- **N : attendre** : « Attendre une heure / midi / le soir / demain matin / le jour 5, 7 h (fête le soir) ». Le monde continue pendant ce temps.
+- **Assommé** : « Assommé… tu reprends tes esprits dans 6 s », le temps file.
+- **Les messages** restent une dizaine de secondes, les 4 derniers à la fois.
+- **+6 or, −2 PV** montent au-dessus de ta tête.
+- **Les prénoms** sont toujours affichés.
+- **Le travail** : 3 heures en premier dans la liste.
+- **La paie** : jour 2 à 7 h, chaque garde reçoit 1 pièce. Vide le trésor : le lendemain matin, « Pas de paie ce matin ?! » ; deux matins, et le capitaine accepte le coup d'État s'il t'apprécie.
+- **Plus de grève de l'impôt** : l'option a disparu chez les paysans.
+
+### Le carnet (Tab)
+- **À faire** : au début, appuie sur Tab.
+- **À observer** : « Les gens » : tout le monde est grisé (« à rencontrer ») ; « Les secrets du village (0/12) » : tous grisés, avec qui interroger.
+- **À faire** : parle à Josse (F), demande « Quel est ton rôle ? ».
+- **À observer** : « Carnet (Tab) : nouveau secret — La paie de la garde. » (et « Le peuple »). Dans le carnet, Josse n'est plus grisé : son rôle, son palier (« Connaissance »), où tu l'as vu. Sa fiche (Entrée sur sa ligne) : ce qu'il pense de toi, ce qu'il ferait au palier suivant, et « ce qui lui trotte dans la tête » grisé jusqu'au palier Ami.
+- **À faire** : deviens son ami (travaille 3 h), puis « Qu'est-ce qui se passe ? ».
+- **À observer** : sa fiche affiche ce qui lui trotte dans la tête et ce qu'il pense des autres ; « Ce qu'on t'a dit » liste les nouvelles.
+- **Le titre du dialogue** montre le palier : « Josse (fermier) — Ami ».
+- **F2** : l'ancienne page de triche (tout voir).

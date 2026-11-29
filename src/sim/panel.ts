@@ -23,6 +23,8 @@ export interface PanelLine {
   text: string;
   /** La certitude (« je l'ai vu ») ou la raison (« tu as travaillé avec moi »). */
   note?: string;
+  /** De qui parle la ligne (pour le carnet du joueur). */
+  about?: string[];
 }
 
 export interface Panel {
@@ -58,7 +60,7 @@ export function panelFor(world: World, npc: Character): Panel {
     if (facts.length >= tier.facts) break;
     const text = describeFact(world, e, npc.id, p.id);
     if (facts.some((f) => f.text === text)) continue;
-    facts.push({ text, note: certainty(world, npc, e, m.source, m.from) });
+    facts.push({ text, note: certainty(world, npc, e, m.source, m.from), about: [e.actor, e.target].filter((x): x is string => !!x) });
     shown.push(e);
   }
   // Il reste de la place : la coutume du jour et du lendemain (ce que tout le monde sait).
@@ -80,7 +82,7 @@ export function panelFor(world: World, npc: Character): Panel {
       npc.received[key] = peak;
       if (peak - op >= 10 && op < 40) note = note ? `${note}… mais on ne te voit plus beaucoup` : 'on ne te voit plus beaucoup';
     }
-    return { text: `${name} : ${opinionWord(op, x.isPlayer, isFem(id))}`, note };
+    return { text: `${name} : ${opinionWord(op, x.isPlayer, isFem(id))}`, note, about: [id] };
   });
 
   return {

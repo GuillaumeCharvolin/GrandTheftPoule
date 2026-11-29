@@ -13,6 +13,7 @@ import { onHourChange } from './calendar';
 import { guardsShareOrders, judge, releasePrisoners, type Wanted } from './justice';
 import { checkEndings } from './endings';
 import { streetTalk } from './barks';
+import { emptyNotebook, noteSeen, type Notebook } from './carnet';
 import { vacate, type Vacancy } from './succession';
 import { releaseFrom, resetBrain } from './intentions';
 import { doorOpen, findBuildings, inBuilding, tileKey, type Building } from './buildings';
@@ -82,6 +83,8 @@ export class World {
   /** Dernier dialogue de rue (pour ne pas en enchaîner deux). */
   lastBark = -Infinity;
   /** La dernière rumeur que le joueur a racontée (pour la répéter en un clic). */
+  /** Le carnet du joueur : ce qu'il sait (voir carnet.ts). */
+  notebook: Notebook = emptyNotebook();
   lastRumor?: { culprit: string; crime: 'vol' | 'agression' | 'meurtre'; victim: string; eventId: number; item?: ItemKind };
   /** Le joueur est devenu roi. */
   victory?: { how: string; day: number; t: number };
@@ -193,6 +196,7 @@ export class World {
       releasePrisoners(this);
       guardsShareOrders(this);
       streetTalk(this);
+      noteSeen(this);
       checkEndings(this);
     }
 

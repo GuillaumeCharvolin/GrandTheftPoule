@@ -14,6 +14,8 @@ import { askCoup, askSponsor, askUprising } from '../sim/throne';
 import { panelFor } from '../sim/panel';
 import { TUNING } from '../data/tuning';
 import { DAY_SECONDS } from '../sim/time';
+import { opinion } from '../sim/social';
+import { carnetPeople, heardLines, noteMet, notePanel, noteText, nowLines, palierOf, personSheet, secretLines, secretsLearned, SECRETS, type CarnetLine } from '../sim/carnet';
 import { ENDING_TEXT } from '../data/endings';
 import { appearanceOf } from '../data/villagers';
 import { SENTENCE_LABEL } from '../sim/justice';
@@ -150,7 +152,7 @@ export class WorldScene extends Phaser.Scene {
     this.scene.launch('ui');
 
     const kb = this.input.keyboard!;
-    this.keys = kb.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,Z,Q,T,B,V,TAB,E,R,F,C,N,U,SPACE') as Record<string, Phaser.Input.Keyboard.Key>;
+    this.keys = kb.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,Z,Q,T,B,V,TAB,F2,E,R,F,C,N,U,SPACE') as Record<string, Phaser.Input.Keyboard.Key>;
     kb.addCapture('TAB,SPACE');
   }
 
@@ -176,7 +178,8 @@ export class WorldScene extends Phaser.Scene {
     if (canAct) {
       const just = Phaser.Input.Keyboard.JustDown;
       if (just(k.B)) this.rewind();
-      if (just(k.TAB)) this.debug = !this.debug;
+      if (just(k.TAB)) this.openCarnet('gens');
+      if (just(k.F2)) this.debug = !this.debug; // (triche : tout voir)
       if (just(k.V)) {
         this.showRanges = !this.showRanges;
         if (this.showRanges) this.world.say('Vue (V) : les cases que voit chacun (rouge pour les gardes) ; rien dans le dos, les murs bloquent. Cercle bleu : ta portée pour parler.');
@@ -357,6 +360,45 @@ export class WorldScene extends Phaser.Scene {
     this.ui.openMenu({ title: `Attendre… (${w.clock.label()})`, options });
   }
 
+  /**
+   * Le carnet (Tab) : ce que le joueur sait, et rien de plus. Quatre onglets ; ce qui n'est pas encore
+   * débloqué est grisé, avec la façon de le débloquer.
+   */
+  private openCarnet(page: 'gens' | 'dit' | 'secrets' | 'maintenant' | { fiche: string }): void {
+    const w = this.world;
+    const tab = (id: typeof page, label: string): MenuOption => ({
+      label: page === id ? `▸ ${label}` : `  ${label}`,
+      action: () => this.openCarnet(id),
+    });
+    const tabs: MenuOption[] = [
+      tab('gens', 'Les gens'),
+      tab('dit', 'Ce qu\'on t\'a dit'),
+      tab('secrets', `Les secrets du village (${secretsLearned(w)}/${SECRETS.length})`),
+      tab('maintenant', 'En ce moment'),
+    ];
+    const title = `CARNET — ${w.clock.label()}`;
+    const gray = (l: CarnetLine) => ({ text: l.text, gray: l.locked });
+    if (typeof page === 'object') {
+      return this.ui.openMenu({ title, wide: true, tabCloses: true, lines: personSheet(w, page.fiche).map(gray),
+        options: [{ label: '← Les gens', action: () => this.openCarnet('gens') }, ...tabs.slice(1)] });
+    }
+    if (page === 'gens') {
+      // (espaces insécables : le texte ne fusionne pas les colonnes)
+      const pad = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s.padEnd(n, '\u00a0'));
+      const people = carnetPeople(w).map((x): MenuOption => ({
+        label: `${pad(x.name + (x.dead ? ' †' : ''), 12)}${pad(x.role, 15)}${pad(x.palier ?? '?', 14)}${x.seen ?? 'jamais vu'}`,
+        action: () => this.openCarnet({ fiche: x.id }),
+        disabled: x.met ? undefined : 'à rencontrer',
+      }));
+      return this.ui.openMenu({ title, wide: true, tabCloses: true,
+        lines: [{ text: `\u00a0\u00a0\u00a0\u00a0\u00a0${pad('Nom', 12)}${pad('Rôle', 15)}${pad('Avec toi', 14)}Vu pour la dernière fois` }],
+        options: [...tabs, ...people], start: 0 });
+    }
+    const lines = page === 'dit' ? heardLines(w) : page === 'secrets' ? secretLines(w) : nowLines(w);
+    this.ui.openMenu({ title, wide: true, tabCloses: true, lines: lines.map(gray), options: tabs,
+      start: page === 'dit' ? 1 : page === 'secrets' ? 2 : 3 });
+  }
+
   /** Les floats : ce que le joueur a gagné ou perdu, au-dessus de sa tête. */
   private floatChanges(): void {
     const p = this.world.player;
@@ -384,15 +426,16 @@ export class WorldScene extends Phaser.Scene {
         'Tu débarques sur la plage, sans un sou et sans nom.',
         'Au nord, un château de bois, un vieux roi, sa fille, des nobles. Autour, des paysans, des artisans, une garde.',
         '',
-        'Ton but : devenir roi des Plaines. Comment ? À toi de le découvrir.',
+        'Fais-toi une place : riche, aimé, craint… ou roi. Personne ne te dira quoi faire.',
         '',
-        'Parle aux gens (F) et demande-leur « Qu\'est-ce qui se passe en ce moment ? » :',
-        'ce qu\'ils savent, ce qu\'ils pensent des autres, et ce qui leur trotte dans la tête.',
-        'Les gens se méfient d\'un inconnu : aide-les, fais-leur des cadeaux. Plus ils t\'apprécient,',
-        'plus ils t\'en disent… et ce qu\'ils gardent pour leurs amis est souvent le plus important.',
+        'Parle aux gens (F) et demande-leur « Qu\'est-ce qui se passe en ce moment ? ».',
+        'Les gens se méfient d\'un inconnu : aide-les, fais-leur des cadeaux. Plus ils t\'apprécient, plus ils t\'en disent.',
+        '',
+        'Ton carnet (Tab) retient ce que tu sais : les gens, ce qu\'on t\'a dit, et les secrets du village',
+        'que tu n\'as pas encore découverts (grisés, avec qui interroger).',
         '',
         'Flèches ou ZQSD marcher · E prendre · R glisser dans une poche · Espace frapper · F parler',
-        'C changer d\'objet · U boire/manger · N attendre ou dormir · T (maintenir) accélérer · B revenir 1 h en arrière · Tab debug',
+        'C changer d\'objet · U boire/manger · N attendre ou dormir · T (maintenir) accélérer · B revenir 1 h en arrière · Tab carnet',
       ].join('\n'),
       closable: false,
       wide: true,
@@ -472,6 +515,7 @@ export class WorldScene extends Phaser.Scene {
     if (!npc || !npc.alive) return this.world.say('Il n\'y a personne à qui parler.');
     const can = canTalk(this.world, npc);
     if (!can.ok) return this.world.say(`${npc.name} : « ${can.text} »`);
+    noteMet(this.world, npc);
     this.talkRoot(npc);
   }
 
@@ -482,7 +526,7 @@ export class WorldScene extends Phaser.Scene {
 
   private talkRoot(npc: Character): void {
     this.ui.openMenu({
-      title: this.who(npc),
+      title: `${this.who(npc)} — ${palierOf(opinion(npc, this.world.player.id)).name}`,
       options: [
         ...(shopOf(this.world, npc) || BUYERS.has(npc.id)
           ? [{ label: 'Boutique…', action: () => this.shop(npc), disabled: isWorking(npc) ? undefined : 'ne tient pas boutique en ce moment' }] : []),
@@ -497,6 +541,7 @@ export class WorldScene extends Phaser.Scene {
   /** Affiche la réponse du PNJ, puis revient au menu principal de la conversation. */
   private answer(npc: Character, r: Reply | ActionResult): void {
     const text = 'text' in r ? `« ${r.text} »` : r.message;
+    if ('text' in r) noteText(this.world, npc, r.text); // (le carnet retient les secrets entendus)
     this.ui.openMenu({
       title: `${npc.name} : ${text}`,
       options: [
@@ -509,6 +554,7 @@ export class WorldScene extends Phaser.Scene {
   /** Le panneau : « Qu'est-ce qui se passe en ce moment ? » (ce qu'on dit, ce qu'il pense des gens, ce qui lui trotte). */
   private showPanel(npc: Character): void {
     const pn = panelFor(this.world, npc);
+    notePanel(this.world, npc, pn); // (le carnet retient ce qu'on t'a dit)
     const lines: string[] = [`${this.who(npc)} — « Qu'est-ce qui se passe en ce moment ? »`, ''];
     if (pn.facts.length) {
       lines.push('Ce qu\'on dit');

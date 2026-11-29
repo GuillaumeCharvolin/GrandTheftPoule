@@ -864,3 +864,10 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 - Deux bugs confirmés en cherchant les causes : la fouille ignore l'objet dès que le garde croit l'accusation ; le rayon « tout près, même de dos » laisse voir l'objet qu'on tient (donc glisser une arme se voit).
 - Réponses sur la v0.3 : mensonges = attribuer un crime existant (validé) ; information payée en or, pain, bière ou poule, Ysengrin vend des poules (validé) ; vue en rectangle devant soi, rien dans le dos (validé dans le principe). À confirmer : demandes = désirs issus de la simulation (pas un tuto) ; vol du trésor → impôt exceptionnel, pour que la grève et le vol se complètent au lieu de se remplacer.
 - Demandes des villageois : reportées (trop compliqué). Impôt exceptionnel : refusé. Proposition simple : retirer la grève de l'impôt, paie des gardes chaque matin (à confirmer).
+
+### Étape A et carnet (sur la branche v0.2)
+- La v0.3 « prise en main » se fait sur la branche **v0.2** (décision de l'utilisateur).
+- Page de triche dans le jeu : non (elle montre tout). À la place, **le carnet** (Tab) : seulement ce que le joueur sait, le reste grisé « à débloquer » (idée de l'utilisateur : griser aussi les infos importantes → les 12 secrets du village). La triche passe sur F2.
+- Vue en rectangle : 5 cases de large, 6 de long le jour, 3 la nuit, rien dans le dos. Conséquences : le trésor est déplacé devant le trône (le roi le voit) ; un garde ne reconnaît plus un recherché dans son dos ; voir quelqu'un mourir, même sans coupable, fait prévenir le capitaine.
+- Paie des gardes chaque matin (1 pièce chacun) ; un matin sans paie coûte 20 d'estime pour le roi : deux matins, et la garde le lâche. La grève de l'impôt est retirée.
+- Assommé : le temps file ×4 avec un compte à rebours (la durée de jeu reste la même).

@@ -856,3 +856,9 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 - **Le pain coûte 7** (au lieu de 2) : il fige, soigne et fait plaisir, c'était trop bon marché.
 - **Triche V : les portées.** Affiche, pour les PNJ proches, ce qu'ils voient (cône coupé par les murs ; rouge pour les gardes), le cercle où ils sentent quelqu'un même de dos (1,4 case), la portée où un garde reconnaît un recherché (2,5) et ta portée pour parler (2,5). Pour juger si c'est cohérent ; la vue de jour (8 cases) est peut-être trop large, à rediscuter après essai.
 - **Le trésor a son aspect** : coffre rouge royal cerclé d'or, couronne sur le couvercle, un peu plus grand.
+
+### Test d'un nouveau joueur → la v0.3 change d'objectif
+- Retour : intéressant mais trop complexe ; il a fallu le guider tout le temps. Les joueurs prennent « devenir roi » pour l'objectif imposé, galèrent, et jouent comme dans un RPG (faire monter les relations une à une) sans découvrir les mécaniques.
+- Décision de l'utilisateur : **la v0.3 portera sur ces problèmes** (les poules passent en v0.4).
+- Proposition de Claude, à valider : `docs/v0.3.md` (des envies plutôt qu'un objectif, des règles visibles, moins de grind, des mensonges crédibles, trésor et paie liés, attendre jusqu'à…, corrections).
+- Deux bugs confirmés en cherchant les causes : la fouille ignore l'objet dès que le garde croit l'accusation ; le rayon « tout près, même de dos » laisse voir l'objet qu'on tient (donc glisser une arme se voit).

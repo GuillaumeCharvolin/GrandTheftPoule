@@ -73,7 +73,7 @@ export const TUNING = {
   workPerDay: 3,
   /** Cadeaux au plus par personne et par jour ; effet d'un cadeau venant d'un voleur connu. */
   giftsPerDay: 2,
-  /** Ce qu'on fait pour quelqu'un plaît aussi un peu à ses deux coéquipiers (part de l'effet). */
+  /** Ce qu'on fait pour quelqu'un plaît aussi à ceux qui l'apprécient beaucoup (part de l'effet, pour un avis de 50). */
   echoEquipe: 0.3,
   /** On ne croit ce que tu racontes qu'à partir de cet avis sur toi (le palier Ami). */
   croireSeuil: 15,

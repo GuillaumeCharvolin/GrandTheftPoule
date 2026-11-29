@@ -13,8 +13,9 @@ import { describeFact, factsToTell, knows, learn } from './memory';
 import { isAsleep } from './perception';
 import { judgeFor, weighTrial } from './justice';
 import { describeDossier, dossier } from './dossier';
-import { isFem, sameTeam } from '../data/villagers';
+import { isFem } from '../data/villagers';
 import { TUNING } from '../data/tuning';
+import { onLearn } from './bus';
 import type { World } from './world';
 
 export interface Reply {
@@ -217,6 +218,8 @@ export function tellFact(world: World, npc: Character, culpritId: string, crime:
       .find((e) => e && !e.lie && e.actor !== culpritId && realEvent(world, e.actor, crime, victimId, stolen) === e);
     if (seen) {
       changeOpinion(npc, p.id, TUNING.insult / 2);
+      const lie = world.events.find((x) => x.lie && x.actor === culpritId && x.crime === crime && x.target === victimId && x.item === stolen);
+      if (lie) deny(world, npc, lie, seen.actor);
       const who = seen.actor === p.id ? 'toi' : nameOf(world, seen.actor);
       return { ok: false, text: seen.actor === p.id ? 'Menteur ! C\'est toi qui l\'as fait : je t\'ai vu !' : `Non, c'est ${who} qui l'a fait : je l'ai vu de mes yeux !` };
     }
@@ -226,6 +229,12 @@ export function tellFact(world: World, npc: Character, culpritId: string, crime:
     return { ok: false, text: `Jamais ${nameOf(world, culpritId)} ne ferait une chose pareille !` };
   }
 
+  // Il a entendu dire que c'était faux (un démenti) : il tranche selon qui il croit le plus.
+  const sameLie0 = world.events.find((x) => x.lie && x.actor === culpritId && x.crime === crime && x.target === victimId && x.item === stolen);
+  const denial = sameLie0 ? knownDenial(world, npc, sameLie0) : undefined;
+  if (denial && opinion(npc, denial.actor) >= opinion(npc, p.id)) {
+    return { ok: false, text: `On m'a dit que c'était faux : ${nameOf(world, denial.actor)} l'a démenti. Je ${isFem(denial.actor) ? 'la' : 'le'} crois plus que toi.` };
+  }
   // Une rumeur = un seul fait : raconter le même mensonge à plusieurs personnes, c'est la même histoire qui gagne des bouches.
   const sameLie = world.events.find((x) => x.lie && x.actor === culpritId && x.crime === crime && x.target === victimId && x.item === stolen);
   const e = real ?? sameLie ?? world.addFact({
@@ -241,13 +250,17 @@ export function tellFact(world: World, npc: Character, culpritId: string, crime:
 // ─── Proposer ───────────────────────────────────────────────────────────────
 
 /**
- * L'écho dans l'équipe : ce qu'on fait pour quelqu'un plaît aussi un peu à ses deux coéquipiers
- * (« Josse m'a dit que tu l'avais aidé »). Une part de l'effet seulement.
+ * L'écho : ce qu'on fait pour quelqu'un plaît aussi à ceux qui l'apprécient beaucoup (palier Proche),
+ * d'autant plus qu'ils l'apprécient (« Josse m'a dit que tu l'avais aidé »). Rien n'est figé : ce sont
+ * les avis du moment qui comptent (au départ, surtout ses coéquipiers).
  */
 export function teamEcho(world: World, npc: Character, delta: number): void {
   if (delta <= 0) return;
-  for (const mate of world.npcs) {
-    if (mate !== npc && mate.alive && sameTeam(mate.id, npc.id)) changeOpinion(mate, world.player.id, delta * TUNING.echoEquipe);
+  for (const x of world.npcs) {
+    if (x === npc || !x.alive) continue;
+    const op = opinion(x, npc.id);
+    if (op < TUNING.closeThreshold) continue;
+    changeOpinion(x, world.player.id, delta * TUNING.echoEquipe * Math.min(op, 100) / 50);
   }
 }
 
@@ -606,3 +619,68 @@ export function payForInfo(world: World, npc: Character, price: InfoPrice): Repl
   }
   return { ok: true, text: 'Bon… Puisque tu insistes, je vais tout te dire.' };
 }
+
+// ─── Les démentis ────────────────────────────────────────────────────────────
+// Celui qui a vu le vrai coupable dément un mensonge : le démenti devient un fait qui circule comme une rumeur.
+// Qui connaît le mensonge ET le démenti tranche selon son avis : s'il croit plus celui qui dément que le
+// menteur (le joueur), il oublie le mensonge et pense moins de bien du menteur.
+
+/** « ce n'est pas Arnaud qui a volé Josse, c'est Raoul » */
+function denialText(world: World, lie: WorldEvent, trueCulprit?: string): string {
+  const what = lie.crime === 'meurtre' ? `tué ${nameOf(world, lie.target ?? '')}` : lie.crime === 'vol' ? `volé ${nameOf(world, lie.target ?? '')}` : `attaqué ${nameOf(world, lie.target ?? '')}`;
+  return `ce n'est pas ${nameOf(world, lie.actor)} qui a ${what}${trueCulprit ? `, c'est ${trueCulprit === world.player.id ? 'l\'étranger' : nameOf(world, trueCulprit)}` : ''}`;
+}
+
+/** `who` dément le mensonge `lie` (une seule fois). */
+export function deny(world: World, who: Character, lie: WorldEvent, trueCulprit?: string): WorldEvent {
+  const existing = world.events.find((x) => x.verb === 'dement' && x.actor === who.id && x.crimeId === lie.id);
+  if (existing) return existing;
+  const e = world.addFact({ actor: who.id, verb: 'dement', target: world.player.id, crime: null, pos: who.pos, crimeId: lie.id,
+    detail: denialText(world, lie, trueCulprit) });
+  // Celui qui dément oublie le mensonge s'il l'avait entendu, et le dit autour de lui.
+  who.memory = who.memory.filter((m) => m.eventId !== lie.id);
+  learn(world, who, e, 'vu');
+  return e;
+}
+
+/** Le démenti que `c` connaît pour ce mensonge (le plus crédible pour lui). */
+function knownDenial(world: World, c: Character, lie: WorldEvent): WorldEvent | undefined {
+  return c.memory.map((m) => world.eventById(m.eventId))
+    .filter((x): x is WorldEvent => !!x && x.verb === 'dement' && x.crimeId === lie.id)
+    .sort((a, b) => opinion(c, b.actor) - opinion(c, a.actor))[0];
+}
+
+/** `c` a vu de ses yeux le vrai coupable du crime dont parle ce mensonge ? */
+function sawTrueCulprit(world: World, c: Character, lie: WorldEvent): WorldEvent | undefined {
+  const crime = lie.crime as ClaimCrime;
+  return c.memory.filter((m) => m.source === 'vu').map((m) => world.eventById(m.eventId))
+    .find((x): x is WorldEvent => !!x && !x.lie && x.actor !== lie.actor && x.verb !== 'dement' &&
+      realEvent(world, x.actor, crime, lie.target ?? '', lie.item) === x);
+}
+
+/** Il connaît le mensonge et un démenti : il tranche. */
+function weighDenial(world: World, c: Character, lie: WorldEvent): void {
+  const d = knownDenial(world, c, lie);
+  if (!d || !knows(c, lie.id)) return;
+  if (opinion(c, d.actor) >= opinion(c, world.player.id)) {
+    c.memory = c.memory.filter((m) => m.eventId !== lie.id);
+    changeOpinion(c, world.player.id, TUNING.insult / 2);
+  }
+}
+
+onLearn('dementi', 25, (world, c, e) => {
+  if (c.isPlayer) return;
+  if (e.verb === 'dement' && e.crimeId !== undefined) {
+    const lie = world.eventById(e.crimeId);
+    if (lie) weighDenial(world, c, lie);
+    return;
+  }
+  if (!e.lie) return;
+  // Un témoin du vrai crime entend le mensonge : il le dément.
+  const truth = sawTrueCulprit(world, c, e);
+  if (truth) {
+    deny(world, c, e, truth.actor);
+    return;
+  }
+  weighDenial(world, c, e);
+});

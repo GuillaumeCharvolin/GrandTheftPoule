@@ -24,7 +24,7 @@ export type FactKind =
   | 'mort' | 'decouverte' | 'disparition' | 'vol-constate' | 'indice'
   | 'recherche' | 'execution' | 'sanction' | 'acquittement'
   | 'don' | 'aide' | 'couronnement'
-  | 'tresor-vole' | 'paie-manquee' | 'refus-impot' | 'banal';
+  | 'tresor-vole' | 'paie-manquee' | 'refus-impot' | 'dementi' | 'banal';
 
 /** Le type d'un fait, d'après son verbe et son crime. */
 export function kindOf(e: WorldEvent): FactKind {
@@ -45,6 +45,7 @@ export function kindOf(e: WorldEvent): FactKind {
     case 'tresor-vole': return 'tresor-vole';
     case 'non-paye': return 'paie-manquee';
     case 'refuse-impot': return 'refus-impot';
+    case 'dement': return 'dementi';
     default: break;
   }
   switch (e.crime) {
@@ -123,6 +124,11 @@ const SPECS: Record<FactKind, FactSpec> = {
   manigance: {
     interest: 75, author: actor, victim: target, guilty: () => true, sentence: 'cachot', opinion: () => TUNING.menteurDemasque,
     say: (e, n) => `${n.cap(n.did(e.actor, 'a glissé', 'ai glissé', 'as glissé'))} ${what(e.item)} dans la poche de ${n.obj(e.target)} !`,
+  },
+  // Un démenti : `actor` dit que `target` (le joueur) a menti ; `detail` dit ce qui est faux (« ce n'est pas Arnaud qui a volé Josse »).
+  dementi: {
+    interest: 70, author: actor, victim: target,
+    say: (e, n) => `${n.cap(n.did(e.actor, 'dit', 'dis', 'dis'))} que ${n.isYou(e.target) ? 'tu as menti' : n.isMe(e.target) ? 'j\'ai menti' : `${n.obj(e.target)} a menti`} : ${e.detail ?? 'c\'est faux'}.`,
   },
   'faux-temoignage': {
     interest: 75, author: actor, victim: target, guilty: () => true, sentence: 'cachot', opinion: () => TUNING.menteurDemasque,

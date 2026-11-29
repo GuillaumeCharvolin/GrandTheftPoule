@@ -551,8 +551,8 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 - **À observer** : au-dessus de lui, « Josse : Connaissance → Ami » en vert (en rouge si ça baisse).
 
 ### C2. L'équipe
-- **À faire** : travaille 2 h avec Josse, puis ouvre le carnet (Tab).
-- **À observer** : Guillemette et Berthe (son équipe) t'apprécient aussi un peu plus (cœurs au-dessus d'elles si elles sont près) ; Raoul, non.
+- **À faire** : travaille 2 h avec Josse.
+- **À observer** : ceux qui apprécient beaucoup Josse (au départ, Guillemette et Berthe) t'apprécient aussi un peu plus (cœurs au-dessus d'eux s'ils sont près) ; Raoul, qui ne l'aime pas, non.
 
 ### C3. La tournée
 - **À faire** : le soir, à la taverne, Proposer… au tavernier → « Payer une tournée à tous ceux qui sont là (15 or) ».
@@ -577,3 +577,7 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### D2. La crédibilité
 - **À observer** : à quelqu'un qui ne te connaît pas (palier Connaissance) : « Qui es-tu pour dire ça ? Je ne te connais pas assez pour te croire. » Il faut être son **Ami**.
 - **À observer** : quelqu'un qui a vu le vrai coupable dément : « Non, c'est Raoul qui l'a fait : je l'ai vu de mes yeux ! » (ou « Menteur ! C'est toi qui l'as fait : je t'ai vu ! »), et il t'apprécie moins.
+
+### D3. Les démentis circulent
+- **À faire** : devant Berthe, vole une poule chez Josse (elle t'a vu). Raconte à un ami (Gervais) que c'est Raoul qui a volé la poule.
+- **À observer** : la rumeur circule ; quand elle arrive à Berthe, elle la dément (« Berthe dit que tu as menti : ce n'est pas Raoul qui a volé Josse, c'est l'étranger »), et ce démenti circule à son tour. Ceux qui croient Berthe plus que toi oublient la rumeur (et t'apprécient moins) ; à quelqu'un qui connaît le démenti : « On m'a dit que c'était faux : Berthe l'a démenti. Je la crois plus que toi. »

@@ -105,3 +105,34 @@ describe('des mensonges crédibles', () => {
     expect(tellFact(w, berthe, 'arnaud', 'vol', 'josse', 'poule').text).toMatch(/c'est Raoul qui l'a fait/);
   });
 });
+
+describe('les démentis circulent', () => {
+  it('un témoin dément ; ceux qui le croient plus que toi oublient le mensonge', async () => {
+    const { tellFact } = await import('../src/sim/talk');
+    const { learn } = await import('../src/sim/memory');
+    const w = new World({ startDay: 2, startHour: 10 });
+    const theft = w.addFact({ actor: 'raoul', verb: 'prend', item: 'poule', itemOwner: 'josse', crime: 'vol', pos: { x: 1, y: 1 } });
+    const aude = w.byId('aude')!, gervais = w.byId('gervais')!, berthe = w.byId('berthe')!;
+    for (const c of [aude, gervais, berthe]) c.opinions.joueur = 30;
+    // Aude et Gervais croient le mensonge « Arnaud a volé une poule à Josse ».
+    expect(tellFact(w, aude, 'arnaud', 'vol', 'josse', 'poule').ok).toBe(true);
+    expect(tellFact(w, gervais, 'arnaud', 'vol', 'josse', 'poule').ok).toBe(true);
+    const lie = w.events.find((e) => e.lie)!;
+    // Berthe a vu Raoul : quand elle entend le mensonge, elle le dément.
+    learn(w, berthe, theft, 'vu');
+    learn(w, berthe, lie, 'entendu', 'aude');
+    const dem = w.events.find((e) => e.verb === 'dement')!;
+    expect(dem).toBeDefined();
+    expect(berthe.memory.some((m) => m.eventId === lie.id)).toBe(false);
+    // Le démenti arrive à Gervais, qui croit plus Berthe que toi : il oublie le mensonge et t'en veut.
+    gervais.opinions.berthe = 60;
+    const before = gervais.opinions.joueur!;
+    learn(w, gervais, dem, 'entendu', 'berthe');
+    expect(gervais.memory.some((m) => m.eventId === lie.id)).toBe(false);
+    expect(gervais.opinions.joueur!).toBeLessThan(before);
+    // Aude te croit plus que Berthe : elle garde le mensonge.
+    aude.opinions.joueur = 80; aude.opinions.berthe = 0;
+    learn(w, aude, dem, 'entendu', 'berthe');
+    expect(aude.memory.some((m) => m.eventId === lie.id)).toBe(true);
+  });
+});

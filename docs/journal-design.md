@@ -884,3 +884,7 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 - On ne croit le joueur qu'au palier Ami (avis ≥ 15).
 - Démenti : un PNJ qui a vu le vrai coupable refuse le mensonge, et le dit.
 - (Pas encore : la propagation des démentis dans le village.)
+
+### Démentis et écho (retours de l'utilisateur)
+- **L'écho n'est plus « l'équipe »** (jugé trop figé) : ce qu'on fait pour quelqu'un plaît à ceux qui l'apprécient beaucoup (palier Proche, avis ≥ 40), proportionnellement à leur avis. Au départ, ce sont surtout ses coéquipiers ; ensuite, ça suit les relations réelles.
+- **Les démentis se propagent** : un témoin du vrai coupable dément le mensonge (quand le joueur le lui raconte, ou quand la rumeur lui parvient). Le démenti est un fait qui circule (« Berthe dit que l'étranger a menti : ce n'est pas Arnaud qui a volé Josse, c'est Raoul »). Qui connaît le mensonge et le démenti tranche : s'il croit plus celui qui dément que le joueur, il oublie le mensonge et apprécie moins le joueur ; sinon il garde le mensonge.

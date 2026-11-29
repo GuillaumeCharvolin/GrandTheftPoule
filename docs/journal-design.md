@@ -834,3 +834,9 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 - **« Recherché » mais aucun garde ne venait** : seul le garde qui décidait connaissait l'avis (les autres l'apprenaient en se croisant), et un garde ne reconnaissait pas quelqu'un dans son dos, même tout près. Décision : **un avis de recherche passe aussitôt à toute la garde** (raccourci assumé, comme les annonces publiques), et un garde éveillé reconnaît une personne recherchée à 2,5 cases ou moins, même de dos. Conséquence : le bouc émissaire est arrêté plus vite, souvent jugé avant le vote.
 - **Le cœur brisé était moche** (cœur gris barré) : remplacé par un cœur rouge sombre fendu en zigzag, qui tombe.
 - **Le rôle était trop long** : la justice sort du « Quel est ton rôle ? » et devient deux questions : « Quelle est la justice ici ? » (à tous : crimes et peines) et « Comment fonctionne un procès ? » (au capitaine et au roi, ceux qui jugent).
+
+### v0.2 étape C — premiers réglages (sans nouvelle partie de test)
+- Semaine simulée sans joueur : stable. Cycle du trésor équilibré (impôt 30, paie 20, fête 10).
+- Le travail ne vide plus la bourse du paysan : la paie (2 pièces de l'heure) est produite par le travail. Raison : sinon le joueur honnête ruinait 4 foyers (qui ne payaient plus l'impôt) et gagnait trop peu pour le parrainage et la dague.
+- Les nobles du château veillent avec le roi, tournés vers le trône, sauf le soir de la fête. Raison : le roi était seul tous les soirs, porte ouverte, ce qui rendait la fête inutile et contredisait les indices. Conséquence : un roi tué dans la grande salle en journée l'est sous les yeux de la cour.
+- Tests de non-régression : `tests/semaine.test.ts`.

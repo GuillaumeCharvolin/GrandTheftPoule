@@ -153,6 +153,8 @@ describe('vote après une mort suspecte', () => {
     baudouin.opinions.joueur = 40;
     world.sponsor = 'baudouin';
     const aldric = world.byId('aldric')!;
+    // (sans témoin : la cour regarde ailleurs)
+    for (const n of world.npcs) n.facing = { x: 0, y: 1 };
     world.kill(aldric, world.player, 'meurt', false, 'dague');
     if (world.voteAt === undefined) onKingDeath(world, aldric, true);
     expect(askVote(world, baudouin).text).toMatch(/ton nom ne sera pas prononcé/);

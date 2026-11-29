@@ -11,6 +11,7 @@ export interface Place {
 }
 
 const S = { x: 0, y: 1 };  // regarde vers le bas (sud)
+const N = { x: 0, y: -1 }; // regarde vers le haut (nord)
 
 export const PLACES: Record<string, Place> = {
   plage: { name: 'la plage', spots: [{ x: 6, y: 38 }, { x: 10, y: 38 }, { x: 14, y: 38 }] },
@@ -50,6 +51,7 @@ export const PLACES: Record<string, Place> = {
       { x: 46, y: 6 }, { x: 48, y: 6 }, { x: 52, y: 6 }, { x: 54, y: 6 },
       { x: 46, y: 8 }, { x: 48, y: 8 }, { x: 52, y: 8 }, { x: 54, y: 8 },
     ],
+    facing: N, // tournés vers le trône : qui est dans la salle voit le roi
   },
   maison_chateau: { name: 'les chambres du château', spots: [{ x: 45, y: 5 }, { x: 47, y: 5 }, { x: 53, y: 5 }, { x: 55, y: 5 }] },
   tresor: { name: 'le trésor', spots: [{ x: 55, y: 7 }] },

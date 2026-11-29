@@ -300,13 +300,10 @@ export function work(world: World, npc: Character, hours = 1): Reply {
   if (h <= 0) return { ok: false, text: 'Ça ira pour aujourd\'hui, merci.' };
   const k = `travail:${world.clock.day}`;
   npc.received[k] = (npc.received[k] ?? 0) + h;
-  let pay = 0;
-  for (let i = 0; i < h; i++) {
-    changeOpinion(npc, p.id, TUNING.workOpinion);
-    const coin = Math.min(npc.gold, TUNING.workPay);
-    npc.gold -= coin;
-    pay += coin;
-  }
+  // Ton travail produit sa propre paie (la récolte en plus) : il ne vide pas la bourse du paysan,
+  // qui doit encore payer l'impôt.
+  for (let i = 0; i < h; i++) changeOpinion(npc, p.id, TUNING.workOpinion);
+  const pay = h * TUNING.workPay;
   p.gold += pay;
   world.emit({ actor: p.id, verb: 'aide', target: npc.id, crime: null, pos: p.pos });
   const thanks = h > 1 ? `Merci pour ces ${h} heures de travail !` : 'Merci pour le coup de main !';

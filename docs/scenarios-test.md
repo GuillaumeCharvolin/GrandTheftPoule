@@ -473,3 +473,15 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
   - à n'importe qui, Demander → « Quelle est la justice ici ? » : voler = amende (cachot pour le trésor), frapper = cachot et moitié de l'or saisie, tuer = la mort ; bousculer n'est pas un crime sauf noyade ; achever à terre ou poignarder dans le dos = meurtre ; le roi est au-dessus des lois ;
   - au capitaine et au roi seulement : « Comment fonctionne un procès ? » ;
   - « Quel est ton rôle ? » est redevenu court (le garde : « Je monte la garde et j'arrête ceux que la garde recherche… »).
+
+## v0.2 — étape C : premiers réglages
+
+### C1. Le travail
+- **À faire** : jour 1, 9 h, aide Josse aux champs (Proposer → travailler 3 h), puis deux autres paysans.
+- **À observer** : 6 pièces à chaque fois ; demande ensuite au paysan combien il a (panneau) : sa bourse n'a pas baissé. En une journée, environ 24 pièces.
+
+### C2. Les soirées du roi
+- **À faire** : un soir ordinaire (jour 2, 20 h), entre dans la grande salle du château.
+- **À observer** : le roi n'est pas seul : Isaure et Ermengarde veillent avec lui, tournées vers le trône. Demande à Isaure « Qu'est-ce qui se passe en ce moment ? » : « … le soir nous veillons avec lui… sauf le soir de la fête. »
+- **À faire** : jour 5, 20 h 30 (la fête) : retourne dans la grande salle.
+- **À observer** : le roi est seul.

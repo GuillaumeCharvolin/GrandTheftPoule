@@ -65,3 +65,48 @@ describe('la chaise musicale', () => {
     expect(predicted.cls).toBe('courtisan');
   });
 });
+
+describe('le recensement', () => {
+  it('un villageois qui trouve un corps court prévenir le capitaine, qui prévient le roi', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const guillemette = world.byId('guillemette')!;
+    const raoul = world.byId('raoul')!;
+    // Raoul meurt juste devant Guillemette (aux champs) : elle le voit.
+    raoul.pos = { x: guillemette.pos.x + guillemette.facing.x * 2, y: guillemette.pos.y + guillemette.facing.y * 2 };
+    world.kill(raoul, undefined, 'meurt');
+    const knows = (id: string) => world.byId(id)!.memory.some((m) => {
+      const e = world.eventById(m.eventId)!;
+      return (e.verb === 'meurt' || e.verb === 'decouvre') && (e.actor === 'raoul' || e.target === 'raoul');
+    });
+    expect(knows('guillemette')).toBe(true);
+    runUntil(world, 2, 16);
+    expect(knows('hugo')).toBe(true);
+    expect(knows('aldric')).toBe(true);
+  });
+
+  it('l\'appel du soir : un garde mort en cachette manque à l\'appel du capitaine, qui le remplace', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const gautier = world.byId('gautier')!;
+    gautier.pos = { x: 40.5, y: 31.5 }; // dans la rivière : personne ne trouvera le corps
+    world.kill(gautier, world.player, 'tombe à l\'eau et se noie');
+    for (const c of world.npcs) c.memory = [];
+    runUntil(world, 2, 20.9);
+    expect(world.byId('hugo')!.memory.some((m) => world.eventById(m.eventId)!.actor === 'gautier')).toBe(false);
+    runUntil(world, 3, 12);
+    expect(world.byId('hugo')!.memory.some((m) => world.eventById(m.eventId)!.verb === 'disparait')).toBe(true);
+    expect(world.npcs.filter((c) => c.alive && c.cls === 'garde').length).toBe(5); // un paysan a pris sa place
+  });
+
+  it('le tavernier remarque le soir qu\'un villageois manque', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const fulbert = world.byId('fulbert')!;
+    fulbert.pos = { x: 40.5, y: 31.5 };
+    world.kill(fulbert, world.player, 'tombe à l\'eau et se noie');
+    for (const c of world.npcs) c.memory = [];
+    runUntil(world, 2, 21.2);
+    expect(world.byId('gervais')!.memory.some((m) => {
+      const e = world.eventById(m.eventId)!;
+      return e.verb === 'disparait' && e.actor === 'fulbert';
+    })).toBe(true);
+  });
+});

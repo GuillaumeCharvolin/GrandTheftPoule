@@ -4,7 +4,7 @@
 
 export type CalendarId =
   | 'aube' | 'collecte' | 'attente-impot' | 'reunion-gardes' | 'depenses-cour'
-  | 'poches' | 'attente-epoux' | 'attente-roi-matin' | 'attente-roi-soir';
+  | 'poches' | 'attente-epoux' | 'attente-roi-matin' | 'attente-roi-soir' | 'appel';
 
 export interface CalendarEntry {
   id: CalendarId;
@@ -22,6 +22,7 @@ export const CALENDAR: CalendarEntry[] = [
   { id: 'attente-roi-soir', hour: 19, label: 'La cour s\'attend à voir le roi dans la grande salle.' },
   { id: 'depenses-cour', weekday: 5, hour: 18, label: 'Les dépenses de la cour (la fête) sortent du trésor.' },
   { id: 'reunion-gardes', weekday: 4, hour: 21, label: 'Réunion des gardes (20 h - 22 h) : ils mettent en commun ce qu\'ils savent, le capitaine juge les vols et verse la paie.' },
+  { id: 'appel', hour: 21, label: 'L\'appel du soir : le roi compte ses nobles, le capitaine ses gardes, le tavernier les villageois ; les absents sont tenus pour morts ou disparus.' },
   { id: 'poches', hour: 22, label: 'Chacun vide ses poches dans son coffre.' },
   { id: 'attente-epoux', hour: 23, label: 'Chacun s\'attend à trouver son conjoint à la maison.' },
 ];

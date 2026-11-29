@@ -3,7 +3,7 @@
 import { CALENDAR, type CalendarId } from '../data/calendar';
 import { TUNING } from '../data/tuning';
 import { emptyPockets } from './evidence';
-import { buryTheDead, expectSpouses, expectTax } from './memory';
+import { buryTheDead, eveningRollCall, expectSpouses, expectTax } from './memory';
 import { hourlyDuties, startCollecte } from './missions';
 import { courtExpenses, keepPromises, expectKing } from './throne';
 import type { World } from './world';
@@ -23,6 +23,7 @@ const HANDLERS: Record<CalendarId, (world: World) => void> = {
   'reunion-gardes': (w) => w.guardsMeeting(),
   poches: emptyPockets,
   'attente-epoux': expectSpouses,
+  appel: eveningRollCall,
   'attente-roi-matin': expectKing,
   'attente-roi-soir': expectKing,
 };

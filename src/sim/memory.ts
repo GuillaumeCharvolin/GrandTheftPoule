@@ -79,8 +79,9 @@ export function learn(world: World, c: Character, e: WorldEvent, source: MemoryE
 }
 
 // Un garde qui apprend un fait grave (ou une disparition) va le rapporter à son supérieur.
+// N'importe qui qui découvre un corps court prévenir le capitaine (ou le roi, s'il n'y a pas de capitaine).
 onLearn('rapport', 10, (world, c, e) => {
-  if (isGrave(e) || e.verb === 'disparait') planReport(world, c);
+  if (mustReport(world, c, e)) planReport(world, c);
 });
 
 /** `c` connaît-il un indice ET une accusation contre `who`, pour la même victime ? */
@@ -110,24 +111,29 @@ export function superiorOf(world: World, c: Character): Character | undefined {
   if (mine.includes('roi')) return undefined;
   const king = get(world.charges.roi);
   if (mine.includes('capitaine')) return king;
-  if (c.cls === 'garde') {
-    // Redondance : si le capitaine est mort (ou disparu) à sa connaissance, le garde va voir le roi directement.
-    const cap = get(world.charges.capitaine);
-    const capGone = !cap || (!cap.alive && knowsDeath(world, c, cap.id)) || knowsMissing(world, c, cap.id);
-    return capGone ? king : cap;
-  }
-  return undefined;
+  // Les gardes rapportent tout ce qui est grave ; les autres, seulement un corps qu'ils ont trouvé.
+  // Redondance : si le capitaine est mort (ou disparu) à sa connaissance, on va voir le roi directement.
+  const cap = get(world.charges.capitaine);
+  const capGone = !cap || (!cap.alive && knowsDeath(world, c, cap.id)) || knowsMissing(world, c, cap.id);
+  return capGone ? king : cap;
+}
+
+/** Ce que ce personnage a le devoir de rapporter : tout fait grave pour un garde ou le capitaine, un corps trouvé pour les autres. */
+function mustReport(world: World, c: Character, e: WorldEvent): boolean {
+  if (c.cls === 'garde' || world.charges.capitaine === c.id) return isGrave(e) || e.verb === 'disparait';
+  return e.verb === 'decouvre' && e.actor === c.id;
 }
 
 /** Faits graves que `c` connaît et que `boss` ignore. */
 export function factsToReport(world: World, c: Character, boss: Character): WorldEvent[] {
   return c.memory.map((m) => world.eventById(m.eventId)!)
-    .filter((e) => e && (isGrave(e) || e.verb === 'disparait') && !knows(boss, e.id));
+    .filter((e) => e && mustReport(world, c, e) && !knows(boss, e.id));
 }
 
 function planReport(world: World, c: Character): void {
   const boss = superiorOf(world, c);
-  if (!boss || !boss.alive || boss.isPlayer || c.brain.mission) return;
+  if (!boss || boss === c || !boss.alive || boss.isPlayer || c.brain.mission || c.isPlayer) return;
+  if (factsToReport(world, c, boss).length === 0) return;
   if ((c.brain.cooldowns.rapport ?? -Infinity) > world.clock.t) return;
   c.brain.mission = { kind: 'rapport', step: 'aller', targetId: boss.id, queue: [], accepted: [], gold: 0, deadline: 0 };
 }
@@ -352,4 +358,33 @@ export function confidenceOf(c: Character, eventId: number): number {
 /** Le dernier état observé de `xId` par `c` (rien s'il ne l'a jamais vu). */
 export function lastKnown(c: Character, xId: string): Observation | undefined {
   return c.observed[xId];
+}
+
+// ─── L'appel du soir (implacable) ───────────────────────────────────────────
+
+/**
+ * Chaque soir, chaque responsable fait l'appel des siens et remarque les absents (morts ou disparus) :
+ * le roi ses nobles, le capitaine ses gardes, le tavernier les villageois. Pas de responsable ? Son supérieur
+ * s'en charge (pas de capitaine → le roi ; pas de tavernier → le capitaine).
+ */
+export function eveningRollCall(world: World): void {
+  const get = (id: string | null) => {
+    const x = id ? world.byId(id) : undefined;
+    return x && x.alive && !x.isPlayer ? x : undefined;
+  };
+  const king = get(world.charges.roi);
+  const cap = get(world.charges.capitaine) ?? king;
+  const tav = get(world.charges.tavernier) ?? cap;
+  const groups: [Character | undefined, (c: Character) => boolean][] = [
+    [king, (c) => c.cls === 'courtisan' && c.id !== world.charges.roi],
+    [cap, (c) => c.cls === 'garde'],
+    [tav, (c) => ['fermier', 'bucheron', 'saunier'].includes(c.cls)],
+  ];
+  for (const [resp, belongs] of groups) {
+    if (!resp) continue;
+    for (const x of world.npcs) {
+      if (x === resp || !belongs(x) || x.alive || x.buried) continue;
+      reportMissing(world, resp, x, 'manque à l\'appel du soir');
+    }
+  }
 }

@@ -878,3 +878,9 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 - Tournée à la taverne : 15 or, +8 d'estime pour chaque présent, une fois par jour.
 - L'information se paie (5 or, ou un pain, une bière, une poule) : le panneau dit alors tout (palier le plus haut, pour cette fois), sans faire monter l'estime.
 - Bilan de l'impôt annoncé au dépôt (annonce publique).
+
+### Étape D (mensonges crédibles)
+- On n'invente plus de crime : « Raconter qui a commis un crime… » (et « Accuser… » aux autorités) liste les crimes que le joueur a commis ou qu'on lui a racontés dans un panneau ; on choisit ensuite le coupable.
+- On ne croit le joueur qu'au palier Ami (avis ≥ 15).
+- Démenti : un PNJ qui a vu le vrai coupable refuse le mensonge, et le dit.
+- (Pas encore : la propagation des démentis dans le village.)

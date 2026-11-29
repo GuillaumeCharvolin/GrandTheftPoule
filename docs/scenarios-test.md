@@ -565,3 +565,15 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### C5. Le bilan de l'impôt
 - **À faire** : jour 1, attends 14 h (N).
 - **À observer** : « L'impôt est rentré au trésor : 30 pièces. 6 foyers ont payé. » (avec les noms de ceux qui n'ont pas pu).
+
+## v0.2 (suite) — étape D : des mensonges crédibles
+
+### D1. On n'accuse que d'un crime connu
+- **À faire** : au début, Dire… à quelqu'un.
+- **À observer** : « Raconter qui a commis un crime… » est grisé : « tu n'as entendu parler d'aucun crime ».
+- **À faire** : jour 5, 20 h 30, tue le roi seul ; puis Dire… → Raconter qui a commis un crime…
+- **À observer** : la liste propose « La mort du roi Aldric » ; on choisit ensuite le coupable (n'importe qui, toi compris). Un vol qu'on t'a raconté (« Qu'est-ce qui se passe ? ») apparaît aussi : « Le vol d'une poule chez Josse ».
+
+### D2. La crédibilité
+- **À observer** : à quelqu'un qui ne te connaît pas (palier Connaissance) : « Qui es-tu pour dire ça ? Je ne te connais pas assez pour te croire. » Il faut être son **Ami**.
+- **À observer** : quelqu'un qui a vu le vrai coupable dément : « Non, c'est Raoul qui l'a fait : je l'ai vu de mes yeux ! » (ou « Menteur ! C'est toi qui l'as fait : je t'ai vu ! »), et il t'apprécie moins.

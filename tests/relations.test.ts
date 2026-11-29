@@ -67,3 +67,41 @@ describe('le bilan de l\'impôt', () => {
     expect(w.messages.some((m) => /L'impôt est rentré au trésor : \d+ pièces\. \d+ foyers? /.test(m.text))).toBe(true);
   });
 });
+
+describe('des mensonges crédibles', () => {
+  it('on n\'accuse que d\'un crime connu : le sien, ou ceux qu\'on t\'a racontés', async () => {
+    const { knownCrimes, notePanel } = await import('../src/sim/carnet');
+    const { attack } = await import('../src/sim/actions');
+    const w = new World({ startDay: 5, startHour: 20.3 });
+    expect(knownCrimes(w)).toEqual([]);
+    // Le joueur tue le roi : il connaît ce crime.
+    const k = w.byId('aldric')!, p = w.player;
+    p.pos = { x: k.pos.x - k.facing.x * 0.9, y: k.pos.y - k.facing.y * 0.9 }; p.facing = { ...k.facing };
+    w.giveItem(p, w.createItem('dague', p.id)); p.held = p.inventory.length - 1;
+    attack(w, p, k);
+    expect(knownCrimes(w).map((c) => c.label)).toEqual(['La mort du roi Aldric']);
+    // Un vol raconté dans un panneau.
+    const e = w.addFact({ actor: 'raoul', verb: 'prend', item: 'poule', itemOwner: 'josse', crime: 'vol', pos: { x: 1, y: 1 } });
+    const josse = w.byId('josse')!;
+    josse.memory.push({ eventId: e.id, source: 'vu', confidence: 1 } as never);
+    josse.opinions.joueur = 50;
+    notePanel(w, josse, panelFor(w, josse));
+    expect(knownCrimes(w).map((c) => c.label)).toContain('Le vol d\'une poule chez Josse');
+  });
+
+  it('un inconnu n\'est pas cru ; un ami, si ; un témoin du vrai coupable dément', async () => {
+    const { tellFact } = await import('../src/sim/talk');
+    const w = new World({ startDay: 2, startHour: 10 });
+    const e = w.addFact({ actor: 'raoul', verb: 'prend', item: 'poule', itemOwner: 'josse', crime: 'vol', pos: { x: 1, y: 1 } });
+    const aude = w.byId('aude')!;
+    aude.opinions.joueur = 0;
+    expect(tellFact(w, aude, 'arnaud', 'vol', 'josse', 'poule').text).toMatch(/Qui es-tu pour dire ça/);
+    aude.opinions.joueur = 30;
+    expect(tellFact(w, aude, 'arnaud', 'vol', 'josse', 'poule').ok).toBe(true);
+    // Berthe a vu Raoul voler la poule : elle dément.
+    const berthe = w.byId('berthe')!;
+    berthe.opinions.joueur = 30;
+    berthe.memory.push({ eventId: e.id, source: 'vu', confidence: 1 } as never);
+    expect(tellFact(w, berthe, 'arnaud', 'vol', 'josse', 'poule').text).toMatch(/c'est Raoul qui l'a fait/);
+  });
+});

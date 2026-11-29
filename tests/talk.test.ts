@@ -115,6 +115,7 @@ describe('mentir', () => {
 
   it('une fausse mort est crue… jusqu\'à ce qu\'on revoie la « victime » vivante', () => {
     const world = new World({ startDay: 2, startHour: 10 });
+    for (const c of world.npcs) c.opinions.joueur = 30; // (on ne croit que ses amis)
     const josse = world.byId('josse')!, gervais = world.byId('gervais')!;
     expect(tellFact(world, josse, 'raoul', 'meurtre', 'gervais').ok).toBe(true);
     const lie = world.events.find((e) => e.lie)!;
@@ -145,6 +146,7 @@ describe('mentir', () => {
 
   it('le mensonge cru circule comme une vraie rumeur', () => {
     const world = new World({ startDay: 2, startHour: 20 });
+    for (const c of world.npcs) c.opinions.joueur = 30; // (on ne croit que ses amis)
     const gervais = world.byId('gervais')!;
     tellFact(world, gervais, 'raoul', 'vol', 'josse');
     const lie = world.events.find((e) => e.lie)!;
@@ -218,6 +220,7 @@ describe('une rumeur = un seul fait', () => {
   it('le même mensonge raconté à deux personnes est une seule rumeur, crue par deux', async () => {
     const { rumorStatus } = await import('../src/sim/talk');
     const world = new World({ startDay: 2, startHour: 10 });
+    for (const c of world.npcs) c.opinions.joueur = 30; // (on ne croit que ses amis)
     expect(tellFact(world, world.byId('josse')!, 'raoul', 'vol', 'gervais').ok).toBe(true);
     expect(tellFact(world, world.byId('aude')!, 'raoul', 'vol', 'gervais').ok).toBe(true);
     expect(world.events.filter((e) => e.lie)).toHaveLength(1);
@@ -231,6 +234,7 @@ describe('rumeur de vol : on dit quoi', () => {
   it('« Raoul a volé une poule à Josse » (et pas de l\'or)', async () => {
     const { tellFact, rumorStatus } = await import('../src/sim/talk');
     const world = new World({ startDay: 2, startHour: 10 });
+    for (const c of world.npcs) c.opinions.joueur = 30; // (on ne croit que ses amis)
     expect(tellFact(world, world.byId('gervais')!, 'raoul', 'vol', 'josse', 'poule').ok).toBe(true);
     expect(rumorStatus(world)!.text).toMatch(/une poule/);
     // Répéter la même rumeur : c'est le même fait.

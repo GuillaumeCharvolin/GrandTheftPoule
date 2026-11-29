@@ -75,6 +75,8 @@ export const TUNING = {
   giftsPerDay: 2,
   /** Ce qu'on fait pour quelqu'un plaît aussi un peu à ses deux coéquipiers (part de l'effet). */
   echoEquipe: 0.3,
+  /** On ne croit ce que tu racontes qu'à partir de cet avis sur toi (le palier Ami). */
+  croireSeuil: 15,
   /** Une tournée à la taverne : son prix, et ce qu'elle rapporte d'estime à chacun des présents (une fois par jour). */
   tournee: 15,
   tourneeAvis: 8,

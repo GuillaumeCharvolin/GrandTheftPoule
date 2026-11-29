@@ -19,6 +19,8 @@ import type { Panel } from './panel';
 import { PLACES } from '../data/places';
 import { TEAMS, isFem } from '../data/villagers';
 import { TUNING } from '../data/tuning';
+import { kindOf, victimOf } from './facts';
+import { COURONNE, ITEM_INFO, type ItemKind } from './items';
 
 /** Ce que le joueur a noté. */
 export interface Notebook {
@@ -42,6 +44,8 @@ export interface Said {
   /** De qui ça parle. */
   about: string[];
   kind: 'fait' | 'avis';
+  /** Le fait raconté (pour retrouver les crimes dont on a entendu parler). */
+  eventId?: number;
 }
 
 export function emptyNotebook(): Notebook {
@@ -133,11 +137,11 @@ const SAID_MAX = 80;
 /** Ce que le joueur a lu dans un panneau « Qu'est-ce qui se passe ? ». */
 export function notePanel(world: World, npc: Character, panel: Panel): void {
   const nb = world.notebook;
-  const add = (text: string, about: string[], kind: Said['kind']) => {
+  const add = (text: string, about: string[], kind: Said['kind'], eventId?: number) => {
     if (nb.said.some((s) => s.text === text && s.from === npc.id)) return;
-    nb.said.push({ text, from: npc.id, t: world.clock.t, about, kind });
+    nb.said.push({ text, from: npc.id, t: world.clock.t, about, kind, eventId });
   };
-  for (const f of panel.facts) if (f.note !== 'la coutume') add(f.text, f.about ?? [], 'fait');
+  for (const f of panel.facts) if (f.note !== 'la coutume') add(f.text, f.about ?? [], 'fait', f.eventId);
   // Ses avis sur les autres (son avis sur toi, c'est le palier).
   for (const l of panel.people) if (!(l.about ?? []).includes(world.player.id)) add(l.text, l.about ?? [], 'avis');
   if (panel.thought) {
@@ -350,4 +354,51 @@ export function nowLines(world: World): CarnetLine[] {
     noteText(world, 'coutume', c); // (ce qu'on lit ici, on le sait)
   }
   return out;
+}
+
+// ─── Les crimes dont le joueur a entendu parler (pour accuser quelqu'un) ─────
+
+export interface KnownCrime {
+  crime: 'vol' | 'agression' | 'meurtre';
+  victim: string;
+  item?: ItemKind;
+  /** « La mort du roi Aldric », « Le vol d'une poule chez Josse ». */
+  label: string;
+}
+
+/**
+ * Les crimes que le joueur connaît : ceux qu'il a commis, et ceux qu'on lui a racontés (panneaux).
+ * On ne peut accuser quelqu'un que d'un crime qui existe (v0.2 : plus de crimes inventés).
+ */
+export function knownCrimes(world: World): KnownCrime[] {
+  const p = world.player;
+  const heard = new Set(world.notebook.said.map((s) => s.eventId).filter((x): x is number => x !== undefined));
+  const out: KnownCrime[] = [];
+  const add = (c: Omit<KnownCrime, 'label'>) => {
+    if (out.some((x) => x.crime === c.crime && x.victim === c.victim && (c.crime !== 'vol' || x.item === c.item))) return;
+    out.push({ ...c, label: crimeLabel(world, c) });
+  };
+  for (const e of world.events) {
+    if (e.lie) continue;
+    const mine = e.actor === p.id && !!e.crime;
+    if (!mine && !heard.has(e.id)) continue;
+    const k = kindOf(e);
+    const victim = victimOf(e);
+    if (k === 'tresor-vole') add({ crime: 'vol', victim: COURONNE, item: 'or' });
+    else if (!victim || victim === p.id) continue;
+    else if (k === 'meurtre' || k === 'mort' || k === 'decouverte') add({ crime: 'meurtre', victim });
+    else if (k === 'vol' || k === 'vol-constate') add({ crime: 'vol', victim, item: e.item ?? 'or' });
+    else if (k === 'agression') add({ crime: 'agression', victim });
+  }
+  return out;
+}
+
+function crimeLabel(world: World, c: Omit<KnownCrime, 'label'>): string {
+  const v = world.byId(c.victim);
+  const name = c.victim === COURONNE ? 'le roi' : world.charges.roi === c.victim ? `le roi ${v?.name}` : v?.name ?? '?';
+  if (c.crime === 'meurtre') return world.charges.roi === c.victim || world.deadKing === c.victim ? `La mort du roi ${v?.name}` : `La mort de ${name}`;
+  if (c.crime === 'agression') return `L'agression de ${name}`;
+  if (c.victim === COURONNE) return 'Le vol du trésor du roi';
+  const what = !c.item || c.item === 'or' ? 'de l\'or' : c.item === 'pain' ? 'du pain' : `${ITEM_INFO[c.item].fem ? 'une' : 'un'} ${ITEM_INFO[c.item].label}`;
+  return `Le vol ${what === 'de l\'or' ? 'd\'or' : what.startsWith('du') ? 'de pain' : `d'${what}`} chez ${name}`;
 }

@@ -25,6 +25,8 @@ export interface PanelLine {
   note?: string;
   /** De qui parle la ligne (pour le carnet du joueur). */
   about?: string[];
+  /** Le fait dont parle la ligne (pour le carnet : les crimes dont le joueur a entendu parler). */
+  eventId?: number;
 }
 
 export interface Panel {
@@ -61,7 +63,7 @@ export function panelFor(world: World, npc: Character, paid = false): Panel {
     if (facts.length >= tier.facts) break;
     const text = describeFact(world, e, npc.id, p.id);
     if (facts.some((f) => f.text === text)) continue;
-    facts.push({ text, note: certainty(world, npc, e, m.source, m.from), about: [e.actor, e.target].filter((x): x is string => !!x) });
+    facts.push({ text, note: certainty(world, npc, e, m.source, m.from), about: [e.actor, e.target].filter((x): x is string => !!x), eventId: e.id });
     shown.push(e);
   }
   // Il reste de la place : la coutume du jour et du lendemain (ce que tout le monde sait).

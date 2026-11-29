@@ -207,7 +207,20 @@ export function tellFact(world: World, npc: Character, culpritId: string, crime:
   if (crime === 'meurtre' && !real && victim && seen !== undefined && world.clock.t - seen < TUNING.vuRecemment) {
     return { ok: false, text: `${victim.name} ? Je l'ai vu${isFem(victim.id) ? 'e' : ''} tout à l'heure, bien vivant${isFem(victim.id) ? 'e' : ''} !` };
   }
-  if (!trusts(world, npc)) return { ok: false, text: 'Je ne crois pas un mot de ce que tu dis.' };
+  // Crédibilité : on ne croit pas un inconnu (il faut être au moins son ami).
+  if (opinion(npc, p.id) < TUNING.croireSeuil) {
+    return { ok: false, text: trusts(world, npc) ? 'Qui es-tu pour dire ça ? Je ne te connais pas assez pour te croire.' : 'Je ne crois pas un mot de ce que tu dis.' };
+  }
+  // Démenti : il a vu le vrai coupable de ses yeux.
+  if (!real) {
+    const seen = npc.memory.filter((m) => m.source === 'vu').map((m) => world.eventById(m.eventId))
+      .find((e) => e && !e.lie && e.actor !== culpritId && realEvent(world, e.actor, crime, victimId, stolen) === e);
+    if (seen) {
+      changeOpinion(npc, p.id, TUNING.insult / 2);
+      const who = seen.actor === p.id ? 'toi' : nameOf(world, seen.actor);
+      return { ok: false, text: seen.actor === p.id ? 'Menteur ! C\'est toi qui l\'as fait : je t\'ai vu !' : `Non, c'est ${who} qui l'a fait : je l'ai vu de mes yeux !` };
+    }
+  }
   if (opinion(npc, culpritId) > TUNING.closeThreshold) {
     changeOpinion(npc, p.id, TUNING.insult / 2);
     return { ok: false, text: `Jamais ${nameOf(world, culpritId)} ne ferait une chose pareille !` };

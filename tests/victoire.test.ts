@@ -31,6 +31,7 @@ describe('N1 / N2 : le vote des nobles', () => {
     w.player.gold = 40;
     expect(askSponsor(w, w.byId('baudouin')!).ok).toBe(true);
     for (const n of w.npcs.filter((c) => c.cls === 'courtisan')) n.opinions.joueur = 80; // il a gagné leur estime (cadeaux, travail)
+    for (const id of ['gautier', 'gervais', 'aude']) w.byId(id)!.opinions.joueur = 30; // des amis : ils te croient
     for (const id of ['gautier', 'gervais', 'aude']) expect(tellFact(w, w.byId(id)!, 'thibaut', 'meurtre', 'aldric').ok).toBe(true);
     const thibaut = w.byId('thibaut')!;
     w.giveItem(thibaut, w.createItem('dague', 'joueur')); // glissée dans sa poche (R)

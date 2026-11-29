@@ -8,14 +8,14 @@ import { attack, buy, consume, BUYERS, characterInFront, itemInReach, isWorking,
 import { COURONNE, ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
-import { infoPriceBlocked, payForInfo, payRound, roundBlocked, type InfoPrice, accuse, askFate, askJustice, explainJustice, explainRole, explainTrial, hoursLeft, askOpinion, isWorker, giftBlocked, repeatBlocked, speakBlocked, workBlocked, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, rumorStatus, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
+import { infoPriceBlocked, payForInfo, payRound, roundBlocked, type InfoPrice, accuse, askFate, askJustice, explainJustice, explainRole, explainTrial, hoursLeft, askOpinion, isWorker, giftBlocked, repeatBlocked, speakBlocked, workBlocked, canTalk, collectTax, handTaxToKing, offerGold, offerItem, rumorStatus, speakOf, tellFact, work, type Reply } from '../sim/talk';
 import { denounce, taxpayers } from '../sim/missions';
 import { askCoup, askSponsor, askUprising } from '../sim/throne';
 import { panelFor } from '../sim/panel';
 import { TUNING } from '../data/tuning';
 import { DAY_SECONDS } from '../sim/time';
 import { opinion } from '../sim/social';
-import { PALIERS, carnetPeople, heardLines, noteMet, notePanel, noteText, nowLines, palierOf, personSheet, secretLines, secretsLearned, SECRETS, type CarnetLine } from '../sim/carnet';
+import { PALIERS, knownCrimes, carnetPeople, heardLines, noteMet, notePanel, noteText, nowLines, palierOf, personSheet, secretLines, secretsLearned, SECRETS, type CarnetLine } from '../sim/carnet';
 import { ENDING_TEXT } from '../data/endings';
 import { appearanceOf, isFem } from '../data/villagers';
 import { SENTENCE_LABEL } from '../sim/justice';
@@ -756,7 +756,8 @@ export class WorldScene extends Phaser.Scene {
         }] : []),
         { label: 'Du bien de…', action: () => this.choosePerson('Dire du bien de…', npc, (id) => this.answer(npc, speakOf(w, npc, id, true)), { blocked: (id) => speakBlocked(w, npc, id, true) }) },
         { label: 'Du mal de…', action: () => this.choosePerson('Dire du mal de…', npc, (id) => this.answer(npc, speakOf(w, npc, id, false)), { blocked: (id) => speakBlocked(w, npc, id, false) }) },
-        { label: npc.cls === 'garde' || w.charges.roi === npc.id ? 'Accuser quelqu\'un… (vrai ou faux)' : 'Un fait… (vrai ou faux)', action: () => this.composeFact(npc) },
+        { label: npc.cls === 'garde' || w.charges.roi === npc.id ? 'Accuser quelqu\'un d\'un crime… (vrai ou faux)' : 'Raconter qui a commis un crime… (vrai ou faux)', action: () => this.composeFact(npc),
+          disabled: knownCrimes(w).length ? undefined : 'tu n\'as entendu parler d\'aucun crime' },
         ...(npc.cls === 'garde' || w.charges.roi === npc.id
           ? [{ label: 'Dénoncer quelqu\'un (« Fouillez-le ! »)…', action: () => this.choosePerson('Qui faut-il fouiller ?', npc, (id) => this.answer(npc, denounce(w, npc, w.byId(id)!, w.player))) }]
           : []),
@@ -766,36 +767,28 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Composer un fait en trois choix : [qui] → [a fait quoi] → [à qui]. */
+  /**
+   * Accuser quelqu'un d'un crime : on choisit d'abord un crime dont on a entendu parler (ou qu'on a commis),
+   * puis le coupable (le vrai… ou un autre). On n'invente plus de crime.
+   */
   private composeFact(npc: Character): void {
     const w = this.world;
-    this.choosePerson('Un fait : qui ?', npc, (culprit) => {
-      const crimes = Object.entries(CLAIM_LABEL) as [ClaimCrime, string][];
-      this.ui.openMenu({
-        title: `${culprit === w.player.id ? 'Moi, je' : w.byId(culprit)?.name ?? '?'}…`,
-        options: [
-          ...crimes.map(([crime, label]) => ({
-            label,
-            action: () => this.choosePerson(`… ${label} qui ?`, npc, (victim) => {
-              const say = (item?: ItemKind) => this.answer(npc, npc.cls === 'garde' || w.charges.roi === npc.id
-                ? accuse(w, npc, culprit, crime, victim, item) // aux autorités : on accuse, et on voit le dossier
-                : tellFact(w, npc, culprit, crime, victim, item));
-              if (crime !== 'vol') return say();
-              // Un vol : de quoi ?
-              const kinds: ItemKind[] = ['or', 'poule', 'pain', 'biere', 'dague', 'epee'];
-              this.ui.openMenu({
-                title: `… ${label} quoi ?`,
-                options: [
-                  ...kinds.map((k) => ({ label: k === 'or' ? 'de l\'or' : k === 'pain' ? 'du pain' : `${ITEM_INFO[k].fem ? 'une' : 'un'} ${ITEM_INFO[k].label}`, action: () => say(k) })),
-                  { label: '← Retour', action: () => this.talkRoot(npc) },
-                ],
-              });
-            }, { includeDead: crime === 'meurtre' }),
-          })),
-          { label: '← Retour', action: () => this.talkRoot(npc) },
-        ],
-      });
+    const crimes = knownCrimes(w);
+    this.ui.openMenu({
+      title: 'Quel crime ?',
+      options: [
+        ...crimes.map((c): MenuOption => ({
+          label: c.label,
+          action: () => this.choosePerson(`${c.label} : qui l'a fait ?`, npc, (culprit) =>
+            this.answer(npc, npc.cls === 'garde' || w.charges.roi === npc.id
+              ? accuse(w, npc, culprit, c.crime, c.victim, c.item) // aux autorités : on accuse, et on voit le dossier
+              : tellFact(w, npc, culprit, c.crime, c.victim, c.item)), { includeMe: true }),
+        })),
+        { label: '← Retour', action: () => this.talkRoot(npc) },
+      ],
     });
   }
+
 
   /** La boutique d'un marchand : acheter (et vendre, chez le receleur). */
   private shop(npc: Character): void {

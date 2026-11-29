@@ -41,5 +41,3 @@ export const START_ITEMS: ItemDef[] = [
   { kind: 'epee', owner: 'thibaut', carriedBy: 'thibaut' },
 ];
 
-/** Table du dîner du roi : un plat y est servi chaque soir à 18 h. */
-export const TABLE_DU_ROI: Vec = { x: 50, y: 7 };

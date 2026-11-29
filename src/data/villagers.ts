@@ -74,11 +74,11 @@ export const VILLAGERS: VillagerDef[] = [
     attrs: { maison: 'maison_caserne' },
     links: [{ kind: 'neveu', with: 'fulbert' }] },
 
-  { id: 'mahaut', name: 'Mahaut', cls: 'herboriste', look: { skin: 'doree', hair: 'roux' }, fem: true, gold: 12,
-    attrs: { maison: 'maison_herboristerie', travail: 'herboristerie', rang: 'maitre' },
+  { id: 'mahaut', name: 'Mahaut', cls: 'fermier', look: { skin: 'doree', hair: 'roux' }, fem: true, gold: 12,
+    attrs: { maison: 'maison_herboristerie', travail: 'champs' },
     links: [{ kind: 'epoux', with: 'arnaud' }, { kind: 'parent', with: 'perrin' }] },
-  { id: 'perrin', name: 'Perrin', cls: 'herboriste', look: { skin: 'doree', hair: 'roux' }, young: true, gold: 2,
-    attrs: { maison: 'maison_herboristerie', travail: 'herboristerie', rang: 'apprenti' },
+  { id: 'perrin', name: 'Perrin', cls: 'bucheron', look: { skin: 'doree', hair: 'roux' }, young: true, gold: 2,
+    attrs: { maison: 'maison_herboristerie', travail: 'foret' },
     links: [{ kind: 'enfant', with: 'mahaut' }, { kind: 'enfant', with: 'arnaud' }] },
   { id: 'gervais', name: 'Gervais', cls: 'aubergiste', look: { skin: 'claire', hair: 'brun', beard: true }, gold: 15,
     attrs: { maison: 'maison_taverne', travail: 'taverne_comptoir' },
@@ -118,7 +118,6 @@ export const START_CHARGES: Charges = {
   roi: 'aldric',
   capitaine: 'hugo',
   collecteur: 'ermengarde',
-  messager: 'colin',
 };
 
 /** Les enfants d'un personnage, d'après les liens écrits à la main. */

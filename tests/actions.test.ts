@@ -1,5 +1,5 @@
 import { World } from '../src/sim/world';
-import { attack, buy, put, take } from '../src/sim/actions';
+import { attack, buy, take } from '../src/sim/actions';
 import { DAY_SECONDS } from '../src/sim/time';
 import type { Character } from '../src/sim/character';
 
@@ -116,44 +116,14 @@ describe('attaquer', () => {
   });
 });
 
-describe('empoisonner le roi', () => {
-  it('le jour de fête, le roi dîne seul : il meurt ; le lendemain, les nobles élisent sa fille', () => {
-    const world = new World({ startDay: 5, startHour: 17 });
-    // Plus de capitaine pour veiller sur le dîner : il est mort loin d'ici, et personne ne le sait encore.
-    const hugo = world.byId('hugo')!;
-    hugo.pos = { x: 3.5, y: 38.5 };
-    world.kill(hugo, undefined, 'meurt');
-    for (const c of world.npcs) c.memory = c.memory.filter((m) => world.eventById(m.eventId)!.actor !== 'hugo');
-    runUntil(world, 5, 18.2); // le plat est servi à 18 h ; jour de fête : personne pour voir
-    const plat = [...world.items.values()].find((i) => i.kind === 'plat')!;
-    expect(plat).toBeDefined();
-    const p = placePlayer(world, 50, 6, 0, 1); // juste au-dessus de la table (50,7)
-    world.giveItem(p, world.createItem('poison', 'joueur'));
-    const res = put(world, p);
-    expect(res.ok).toBe(true);
-    expect(plat.poisoned).toBe(true);
-    runUntil(world, 5, 19.5);
-    expect(world.byId('aldric')!.alive).toBe(false);
-    // Personne ne l'a vu mourir : tant que la cour ne sait rien, le trône n'est pas vacant.
-    expect(world.charges.roi).toBe('aldric');
-    // Au matin, la cour trouve le corps dans la grande salle (ou remarque l'absence du roi à 9 h) : le vote suit.
-    runUntil(world, 6, 9.5);
-    expect(world.charges.roi === null || world.charges.roi === 'isaure').toBe(true);
-    runUntil(world, 7, 9.2);
-    expect(world.charges.roi).toBe('isaure');
-  });
-});
-
 describe('acheter', () => {
-  it('on peut acheter du poison chez l\'herboriste si on a l\'or', () => {
+  it('on achète du pain chez Gervais s\'il sert à boire et qu\'on a l\'or', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     const p = world.player;
-    const mahaut = world.byId('mahaut')!;
-    expect(buy(world, p, mahaut, 'poison').ok).toBe(false);
-    p.gold = 20;
-    expect(buy(world, p, mahaut, 'poison').ok).toBe(true);
-    expect(p.gold).toBe(5);
-    expect(world.items.get(p.inventory[0])!.kind).toBe('poison');
+    const gervais = world.byId('gervais')!;
+    expect(buy(world, p, gervais, 'pain').ok).toBe(false); // pas d'or
+    p.gold = 10;
+    expect(buy(world, p, gervais, 'pain').ok).toBe(true);
   });
 });
 
@@ -167,32 +137,6 @@ describe('sauvegarde', () => {
     world.restore(save);
     expect(world.player.gold).toBe(0);
     expect(world.byId('raoul')!.alive).toBe(true);
-  });
-});
-
-describe('empoisonner sous les yeux de quelqu\'un', () => {
-  it('le témoin jette le plat : le roi ne le mange pas', () => {
-    const world = new World({ startDay: 2, startHour: 17 });
-    runUntil(world, 2, 18.5);
-    const plat = [...world.items.values()].find((i) => i.kind === 'plat')!;
-    const p = placePlayer(world, 50, 6, 0, 1);
-    // Isaure dîne juste à côté et regarde la table.
-    const isaure = world.byId('isaure')!;
-    isaure.pos = { x: 51.5, y: 7.5 };
-    isaure.facing = { x: -1, y: 0 };
-    world.giveItem(p, world.createItem('poison', 'joueur'));
-    put(world, p);
-    expect(world.items.has(plat.id)).toBe(false);
-    runUntil(world, 2, 19.5);
-    expect(world.byId('aldric')!.alive).toBe(true);
-  });
-
-  it('le jour de fête, les nobles sont à la taverne : seul le capitaine veille sur le dîner du roi', () => {
-    const world = new World({ startDay: 5, startHour: 17 });
-    runUntil(world, 5, 18.9);
-    const king = world.byId('aldric')!;
-    const company = world.npcs.filter((c) => c !== king && Math.hypot(c.pos.x - king.pos.x, c.pos.y - king.pos.y) < 8);
-    expect(company.map((c) => c.id)).toEqual(['hugo']);
   });
 });
 

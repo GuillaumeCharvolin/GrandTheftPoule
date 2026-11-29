@@ -16,7 +16,7 @@ export function endingReached(world: World): EndingId | undefined {
   if (!alive.some((c) => c.cls === 'courtisan') && world.charges.roi !== world.player.id) return 'noblesse';
   if (alive.filter((c) => c.cls === 'garde').length < L.gardesMin) return 'garde';
   if (alive.filter((c) => realRank(c, world.charges) === 'paysan' && ['fermier', 'bucheron', 'saunier'].includes(c.cls)).length < L.paysansMin) return 'bras';
-  if (!alive.some((c) => c.cls === 'herboriste' || c.cls === 'aubergiste')) return 'artisans';
+  if (!alive.some((c) => c.cls === 'aubergiste')) return 'artisans';
   if (alive.length < L.habitantsMin) return 'village';
   return undefined;
 }

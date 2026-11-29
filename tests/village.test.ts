@@ -48,15 +48,6 @@ describe('routines', () => {
     expect(Math.floor(raoul.pos.y)).toBe(spot.y);
   });
 
-  it('le jour 2, le messager quitte la carte puis revient le soir', () => {
-    const world = new World({ startDay: 2, startHour: 6 });
-    const colin = world.byId('colin')!;
-    runUntil(world, 2, 12);
-    expect(colin.offmap).toBe(true);
-    runUntil(world, 2, 19);
-    expect(colin.offmap).toBe(false);
-  });
-
   it('le marchand n\'est là que le jour du marché', () => {
     const world = new World({ startDay: 2, startHour: 12 });
     expect(world.byId('ysengrin')!.offmap).toBe(true);

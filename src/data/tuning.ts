@@ -5,8 +5,6 @@ export const TUNING = {
   // ── Habitudes (probabilités par soir) ──
   tavernePaysan: 0.5,
   taverneGardeAuRepos: 0.5,
-  taverneMaitreArtisan: 0.2,
-  taverneApprenti: 0.6,
   feteJour5: 0.9,
 
   // ── Opinions ──
@@ -119,11 +117,11 @@ export const TUNING = {
   biereKO: 40,
   /** Celui à qui on offre du pain se tourne vers nous et nous suit des yeux ce temps-là (secondes). */
   salutPain: 15,
+  /** Manger un pain rend ces points de vie (le pain soigne). */
+  painSoin: 4,
   depensesCour: 10,
   /** Un garde non payé en veut au roi. */
   gardeNonPaye: -15,
-  /** Chaque matin de menace de guerre, opinion envers le roi de ceux qui la connaissent. */
-  menaceGuerre: -6,
   /** Heure du vote des nobles après la mort du roi. */
   heureVote: 9,
   /** Avantage de l'enfant du roi dans le vote (doublé si la mort du roi est suspecte). */

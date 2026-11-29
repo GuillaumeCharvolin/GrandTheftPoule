@@ -186,11 +186,11 @@ export function thoughtOf(world: World, npc: Character): string {
   let plans = '';
   if (npc.cls === 'courtisan' && world.charges.roi !== npc.id) plans = ` ${askVote(world, npc).text}`;
   if (world.charges.roi === npc.id) {
-    const who = (ch: 'capitaine' | 'collecteur' | 'messager') => {
+    const who = (ch: 'capitaine' | 'collecteur') => {
       const x = nomineeFor(world, npc, ch);
       return x ? (x.isPlayer ? 'toi' : x.name) : 'personne';
     };
-    plans = ` Si une charge se libérait, je nommerais ${who('capitaine')} capitaine, ${who('collecteur')} collecteur, ${who('messager')} messager : ceux en qui j'ai le plus confiance.`;
+    plans = ` Si une charge se libérait, je nommerais ${who('capitaine')} capitaine et ${who('collecteur')} collecteur : ceux en qui j'ai le plus confiance.`;
   }
   const fall = n === 1 ? 'si l\'un de nous tombait' : `si ${['', '', 'deux', 'trois', 'quatre'][n] ?? n} d'entre nous tombaient`;
   return (raw + plans)

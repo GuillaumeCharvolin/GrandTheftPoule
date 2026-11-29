@@ -22,7 +22,7 @@ export const ENDING_TEXT: Record<EndingId, { title: string; text: string }> = {
   },
   artisans: {
     title: 'La fièvre',
-    text: 'Plus de remèdes, plus de taverne : la première fièvre de l\'hiver a emporté la moitié du village.',
+    text: 'Plus de taverne, plus de pain chaud : la première fièvre de l\'hiver a emporté la moitié du village.',
   },
   village: {
     title: 'Un village vide',

@@ -26,7 +26,7 @@ describe('les fins du royaume', () => {
   });
   it('trop peu de paysans : la famine', () => {
     const w = new World();
-    kill(w, ['josse', 'raoul', 'berthe', 'guillemette', 'arnaud']);
+    kill(w, ['josse', 'raoul', 'berthe', 'guillemette', 'arnaud', 'mahaut', 'perrin']);
     expect(endingReached(w)).toBe('bras');
   });
   it('plus d\'artisans : la fièvre', () => {

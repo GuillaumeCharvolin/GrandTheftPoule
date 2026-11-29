@@ -40,13 +40,6 @@ export function startCollecte(world: World): void {
   }
 }
 
-/** Jour 2, 7 h : le messager va chercher les ordres du roi. */
-export function startMessage(world: World): void {
-  world.due.add(`message:${world.clock.day}`);
-  const m = holder(world, 'messager');
-  if (m && !m.isPlayer && !m.brain.mission) m.brain.mission = newMission('message', 'ordres');
-}
-
 /** Toutes les heures (de jour) : le capitaine vérifie les postes, le roi les charges. */
 export function hourlyDuties(world: World, hour: number): void {
   if (hour < 7 || hour > 20) return;
@@ -104,8 +97,7 @@ export function nomineeFor(world: World, king: Character, charge: ChargeId): Cha
   const eligible = world.characters.filter((c) => c.alive && !c.offmap && c !== king && c.id !== current && !holders.has(c.id) && (
     opinion(king, c.id) > 60 ||
     (charge === 'collecteur' && c.cls === 'courtisan') ||
-    (charge === 'capitaine' && c.cls === 'garde') ||
-    (charge === 'messager' && (c.young || realRank(c, world.charges) === 'paysan'))
+    (charge === 'capitaine' && c.cls === 'garde')
   ));
   const rank = (c: Character) => RANK_SCORE[realRank(c, world.charges)];
   return eligible.sort((a, b) => opinion(king, b.id) - opinion(king, a.id) || rank(b) - rank(a))[0];
@@ -124,8 +116,7 @@ function checkCharges(world: World, king: Character): void {
     const eligible = world.characters.filter((c) => c.alive && !c.offmap && c !== king && !holders.has(c.id) && (
       opinion(king, c.id) > 60 ||
       (charge === 'collecteur' && c.cls === 'courtisan') ||
-      (charge === 'capitaine' && c.cls === 'garde') ||
-      (charge === 'messager' && (c.young || realRank(c, world.charges) === 'paysan'))
+      (charge === 'capitaine' && c.cls === 'garde')
     ));
     if (eligible.length === 0) continue;
     const rank = (c: Character) => RANK_SCORE[realRank(c, world.charges)];
@@ -170,7 +161,6 @@ export function missionActivity(world: World, c: Character): Activity | undefine
   switch (m.kind) {
     case 'collecte': return collecte(world, c, m, hour);
     case 'escorte': return escorte(world, c, m);
-    case 'message': return message(world, c, m, hour);
     case 'pourvoir-poste': return pourvoirPoste(world, c, m);
     case 'nomination': return nomination(world, c, m);
     case 'rapport': return rapport(world, c, m);
@@ -261,51 +251,6 @@ function escorte(world: World, c: Character, m: Mission): Activity | undefined {
   // Fin de l'escorte : la personne escortée est morte, ou a fini sa collecte.
   if (!target || !target.alive || target.brain.mission?.kind !== 'collecte') return endMission(c);
   return { kind: 'follow', targetId: target.id, label: `escorte ${target.name}` };
-}
-
-function message(world: World, c: Character, m: Mission, hour: number): Activity | undefined {
-  const kingId = world.charges.roi;
-  const k = kingId ? world.byId(kingId) : undefined;
-  const king = k && k.alive ? k : undefined;
-  if (m.step === 'ordres') {
-    const a = takeAnswer(c);
-    if (a === true) {
-      const lettre = world.createItem('lettre', king?.id ?? COURONNE);
-      world.giveItem(c, lettre);
-      world.lastMessage = { day: world.clock.day, returned: false };
-      c.brain.say = { text: 'La lettre de paix pour le royaume de l\'Est !', icon: 'message', from: world.clock.t + 1, until: world.clock.t + 5 };
-      m.step = 'voyage';
-    } else if (!king || hour >= 12) {
-      return endMission(c); // pas de roi, ou personne pour donner les ordres : pas de message aujourd'hui
-    } else {
-      ask(world, c, king.id, 'ordres');
-      return { kind: 'goto-char', targetId: king.id, label: 'va chercher les ordres' };
-    }
-  }
-  if (m.step === 'voyage') {
-    if (hour < 17) {
-      // Arrivé « ailleurs » avec la lettre : elle est remise au royaume de l'Est.
-      if (c.offmap && world.lastMessage && c.inventory.some((id) => world.items.get(id)?.kind === 'lettre')) world.lastMessage.delivered = true;
-      return { kind: 'offmap', label: 'porte la lettre de paix' };
-    }
-    m.step = 'retour';
-  }
-  if (m.step === 'retour') {
-    const a = takeAnswer(c);
-    if (a === true || !king || hour >= 21) {
-      // Il remet la réponse au roi (ou la garde, s'il n'y a plus de roi).
-      const lettre = c.inventory.map((id) => world.items.get(id)!).find((i) => i.kind === 'lettre');
-      if (lettre && king && a === true) {
-        // Le roi lit la réponse : la lettre a rempli son office.
-        world.removeItem(lettre.id);
-        if (world.lastMessage) world.lastMessage.returned = true;
-      }
-      return endMission(c);
-    }
-    ask(world, c, king.id, 'rapport');
-    return { kind: 'goto-char', targetId: king.id, label: 'rapporte la réponse' };
-  }
-  return endMission(c);
 }
 
 function pourvoirPoste(world: World, c: Character, m: Mission): Activity | undefined {

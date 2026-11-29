@@ -284,16 +284,6 @@ export function expectTax(world: World): void {
   if (col && !col.brain.mission) reportMissing(world, king, col, 'n\'a pas rapporté l\'impôt');
 }
 
-/** Jour 2 : le roi attend le messager (ses ordres le matin, la réponse le soir). */
-export function expectMessenger(world: World, phase: 'matin' | 'soir'): void {
-  const king = livingKing(world);
-  const day = world.clock.day;
-  if (!king || !world.due.has(`message:${day}`)) return;
-  const m = world.charges.messager ? world.byId(world.charges.messager) : undefined;
-  const done = phase === 'matin' ? world.lastMessage?.day === day : world.lastMessage?.day === day && world.lastMessage.returned;
-  if (m && !done && !(m.brain.mission && m.alive)) reportMissing(world, king, m, 'n\'est pas venu');
-}
-
 /** À l'aube : on enterre les morts dont quelqu'un connaît le décès (famille ou garde). */
 export function buryTheDead(world: World): void {
   for (const c of world.characters) {

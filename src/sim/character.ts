@@ -5,7 +5,7 @@ import type { Vec } from './map';
 /** La classe = le métier. Les fonctions (roi, capitaine…) sont des charges, voir charges.ts. */
 export type ClassId =
   | 'courtisan' | 'garde'
-  | 'herboriste' | 'aubergiste'
+  | 'aubergiste'
   | 'fermier' | 'bucheron' | 'saunier'
   | 'marchand' | 'sans-metier';
 
@@ -14,7 +14,6 @@ export type Rank = 'hors-la-loi' | 'etranger' | 'paysan' | 'artisan' | 'garde' |
 export const CLASS_LABEL: Record<ClassId, string> = {
   courtisan: 'Courtisan',
   garde: 'Garde',
-  herboriste: 'Herboriste',
   aubergiste: 'Aubergiste',
   fermier: 'Fermier',
   bucheron: 'Bûcheron',
@@ -78,7 +77,7 @@ export type RequestKind =
 
 /** Une mission en cours, liée à une charge. */
 export interface Mission {
-  kind: 'collecte' | 'escorte' | 'message' | 'nomination' | 'pourvoir-poste' | 'rapport' | 'fouille';
+  kind: 'collecte' | 'escorte' | 'nomination' | 'pourvoir-poste' | 'rapport' | 'fouille';
   step: string;
   /** Personne visée (escorte : la personne escortée ; nomination : le candidat en cours). */
   targetId?: string;
@@ -96,7 +95,7 @@ export interface Character {
   cls: ClassId;
   attrs: Attributes;
   isPlayer: boolean;
-  /** Jeune : apprenti, héritière, messager. */
+  /** Jeune : héritière, jeunes gens. */
   young: boolean;
   alive: boolean;
 
@@ -117,7 +116,7 @@ export interface Character {
   /** Temps restant avant de pouvoir frapper à nouveau (secondes). */
   attackCooldown: number;
 
-  /** Hors de la carte (parti « ailleurs » : messager en voyage, marchand). */
+  /** Hors de la carte (parti « ailleurs » : le marchand). */
   offmap: boolean;
   /** Assommé jusqu'à ce moment (horloge) : à terre, ne voit rien, ne fait rien. */
   koUntil?: number;

@@ -269,13 +269,13 @@ export function offerItem(world: World, npc: Character, itemId: string): Reply {
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-const WORKERS = new Set(['fermier', 'bucheron', 'saunier', 'herboriste', 'aubergiste']);
+const WORKERS = new Set(['fermier', 'bucheron', 'saunier', 'aubergiste']);
 
 /** Peut-on proposer son aide à ce PNJ, là, maintenant ? */
 export function canHelp(npc: Character): boolean {
   const l = npc.brain.activityLabel;
   return WORKERS.has(npc.cls) && npc.brain.path.length === 0 &&
-    ['travaille aux champs', 'coupe du bois', 'récolte le sel', 'tient la boutique', 'prépare des herbes', 'sert à boire'].includes(l);
+    ['travaille aux champs', 'coupe du bois', 'récolte le sel', 'sert à boire'].includes(l);
 }
 
 /** Combien d'heures ce PNJ accepte-t-il encore aujourd'hui ? */
@@ -348,7 +348,6 @@ export function handTaxToKing(world: World): Reply {
 
 /** Quand il n'y a rien de neuf : ce qui se passe d'habitude ce jour-là (pour que le monde soit lisible). */
 function weekHint(world: World): string {
-  if (world.warThreat) return 'On dit que l\'Est prépare la guerre… Le roi n\'a pas su protéger son messager.';
   if (world.voteAt !== undefined) return 'Le trône est vide ! Les nobles vont voter pour un nouveau roi.';
   return customs(world).join(' ');
 }
@@ -356,7 +355,7 @@ function weekHint(world: World): string {
 /** Ce qui se passe d'habitude, jour par jour (la coutume, que tout le monde connaît). */
 const CUSTOM: Record<number, string | undefined> = {
   1: 'le jour de l\'impôt : la collectrice fait sa tournée le matin',
-  2: 'le jour du messager : il porte la lettre de paix du roi au royaume de l\'Est',
+  2: undefined,
   3: 'jour de marché : le marchand de l\'Est est sur la place',
   4: 'la réunion des gardes, de 20 h à 22 h : ils touchent leur paie, et le capitaine juge les petits vols',
   5: 'la fête : le soir, tout le village est à la taverne ou sur la place',
@@ -392,16 +391,14 @@ export function askRelations(world: World, npc: Character, friends: boolean): Re
 /** « Quel est ton rôle ? » : chacun explique ce qu'il fait (et donc comment marche le monde). */
 export function explainRole(world: World, npc: Character): Reply {
   const ch = world.charges;
-  if (ch.roi === npc.id) return { ok: true, text: 'Je règne. Je nomme le collecteur, le capitaine et le messager, et je juge les crimes de sang : un procès a lieu à 8 h, le lendemain de l\'arrestation. Je pèse les témoignages contre ce que je sais de l\'accusé et ceux qui parlent pour lui.' };
+  if (ch.roi === npc.id) return { ok: true, text: 'Je règne. Je nomme le collecteur, le capitaine et les nobles, et je juge les crimes de sang : un procès a lieu à 8 h, le lendemain de l\'arrestation. Je pèse les témoignages contre ce que je sais de l\'accusé et ceux qui parlent pour lui.' };
   if (ch.capitaine === npc.id) return { ok: true, text: 'Je commande la garde. Les gardes me rapportent les crimes ; je juge les vols à la réunion du jour 4 et j\'y verse la paie. Quand un crime n\'est connu que par des rumeurs, l\'accusé est arrêté et jugé le lendemain à 8 h.' };
   if (ch.collecteur === npc.id) return { ok: true, text: 'Je collecte l\'impôt du roi, chaque jour 1 au matin, escorté par des gardes si j\'en trouve. Je le dépose au trésor avant 13 h.' };
-  if (ch.messager === npc.id) return { ok: true, text: 'Chaque jour 2, je porte la lettre de paix du roi au royaume de l\'Est. Sans elle, ce serait la guerre.' };
   switch (npc.cls) {
     case 'garde': return { ok: true, text: 'Je monte la garde et je fais respecter la loi. Celui qui est pris sur le fait est arrêté sur-le-champ : l\'amende pour un vol, le cachot pour une agression, la mort pour un meurtre. Assommer quelqu\'un, c\'est une bagarre ; l\'achever à terre, ou le poignarder dans le dos, c\'est un meurtre. Entre nous… si le roi nous décevait, la garde suivrait le capitaine, et le capitaine suivrait l\'homme que ses gardes respectent.' };
     case 'courtisan': return { ok: true, text: 'Je sers à la cour. Si le roi venait à mourir, c\'est nous, les nobles, qui voterions pour le prochain, le lendemain matin. Les cadeaux et les belles paroles ont toujours pesé dans nos votes… Un roi assassiné nous rendrait méfiants envers les étrangers, sauf si l\'assassin était condamné avant le vote.' };
     case 'marchand': return { ok: true, text: 'Je viens de l\'Est chaque jour de marché. J\'achète tout, sans poser de questions.' };
     case 'aubergiste': return { ok: true, text: 'Je tiens la taverne. Le soir, tout le village y passe… et tout s\'y raconte.' };
-    case 'herboriste': return { ok: true, text: 'Je prépare des remèdes. Et d\'autres choses, pour qui sait demander.' };
     default: return { ok: true, text: 'Je travaille dur, et je paie l\'impôt au roi chaque jour 1. Si quelqu\'un en qui on croit nous le demandait, on cesserait de payer. Sans or, le roi ne paierait plus ses gardes… et le peuple choisirait son roi.' };
   }
 }

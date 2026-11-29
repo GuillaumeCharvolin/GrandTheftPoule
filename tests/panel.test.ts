@@ -101,13 +101,4 @@ describe('portes et potions', () => {
     expect(Math.hypot(p.pos.x - (door.x + 0.5), p.pos.y - (door.y + 0.5))).toBeGreaterThan(0.9);
   });
 
-  it('la potion de soin rend toute la santé', async () => {
-    const { consume } = await import('../src/sim/actions');
-    const world = new World({ startDay: 2, startHour: 10 });
-    const p = world.player;
-    p.hp = 2;
-    world.giveItem(p, world.createItem('remede', p.id));
-    expect(consume(world, p).ok).toBe(true);
-    expect(p.hp).toBe(p.maxHp);
-  });
 });

@@ -45,7 +45,7 @@ export interface ScheduleCtx {
 
 /**
  * Le schedule du personnage, sans les missions (qui passent avant, voir missions.ts).
- * Certaines charges (roi, héritier, messager) ont leur propre schedule ; sinon, c'est celui du métier.
+ * Le roi a son propre schedule ; sinon, c'est celui du métier.
  */
 export function scheduleFor(c: Character, ctx: ScheduleCtx): Activity {
   const { weekday, hour, day, charges } = ctx;
@@ -67,13 +67,8 @@ export function scheduleFor(c: Character, ctx: ScheduleCtx): Activity {
   // Schedules propres à certaines charges.
   if (isKing) {
     if (night) return home;
-    if (work) return at('chateau_trone', 'règne');
-    return at('chateau_salle', 'dîne');
-  }
-  if (charges.includes('messager')) {
-    if (night || dawn) return home;
-    if (work) return at('cour', 'attend les ordres');
-    return chance(c, 'taverne', day, TUNING.taverneGardeAuRepos) ? tavern : home;
+    // Il reste dans la grande salle du matin au soir et garde le trésor (sauf urgence : nommer quelqu'un).
+    return at('chateau_trone', work ? 'règne' : 'veille dans la grande salle');
   }
 
   // Sinon, le schedule du métier.
@@ -87,15 +82,8 @@ export function scheduleFor(c: Character, ctx: ScheduleCtx): Activity {
     case 'garde':
       return guardSchedule(c, ctx);
 
-    case 'herboriste':
-    case 'aubergiste': {
-      if (c.cls === 'aubergiste') return night ? home : at(travail, 'sert à boire');
-      if (night || dawn) return home;
-      const maitre = c.attrs.rang !== 'apprenti';
-      if (work) return at(travail, maitre ? 'tient la boutique' : 'prépare des herbes');
-      const p = maitre ? TUNING.taverneMaitreArtisan : TUNING.taverneApprenti;
-      return chance(c, 'taverne', day, p) ? tavern : dinner;
-    }
+    case 'aubergiste':
+      return night ? home : at(travail, 'sert à boire');
 
     case 'fermier':
     case 'bucheron':
@@ -130,8 +118,6 @@ function guardSchedule(c: Character, ctx: ScheduleCtx): Activity {
 
   // Jour 4 au soir : réunion de tous les gardes à la caserne.
   if (weekday === 4 && hour >= 20 && hour < 22) return at('maison_caserne', 'réunion des gardes');
-  // Le capitaine veille sur le dîner du roi : le roi ne dîne jamais sans un garde (sauf si on l'occupe ailleurs…).
-  if (ctx.charges.includes('capitaine') && hour >= 18 && hour < 20) return at('chateau_salle', 'veille sur le dîner du roi');
 
   switch (c.attrs.poste) {
     case 'porte-nuit':

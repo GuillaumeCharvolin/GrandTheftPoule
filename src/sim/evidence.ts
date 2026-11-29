@@ -158,9 +158,8 @@ export function evidenceTick(world: World): void {
 
 // ─── Les poches ─────────────────────────────────────────────────────────────
 
-/** Ce qu'on garde sur soi le soir : ses propres armes, et la lettre du roi. */
+/** Ce qu'on garde sur soi le soir : ses propres armes. */
 function keepsOnHim(c: Character, it: Item): boolean {
-  if (it.kind === 'lettre') return true;
   return it.owner === c.id && !!ITEM_INFO[it.kind].weapon;
 }
 

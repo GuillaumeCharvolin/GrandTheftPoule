@@ -26,27 +26,6 @@ describe('le trésor', () => {
   });
 });
 
-describe('la paix avec l\'Est', () => {
-  it('si la lettre n\'arrive pas, la menace de guerre fait perdre confiance dans le roi', () => {
-    const world = new World({ startDay: 2, startHour: 6.5 });
-    runUntil(world, 2, 7.5);
-    world.kill(world.byId('colin')!, undefined, 'meurt');
-    runUntil(world, 2, 20.2);
-    expect(world.warThreat).toBe(true);
-    const baudouin = world.byId('baudouin')!;
-    const before = opinion(baudouin, 'aldric');
-    runUntil(world, 3, 6.2);
-    expect(opinion(baudouin, 'aldric')).toBeLessThan(before);
-  });
-
-  it('une semaine normale : la lettre arrive, pas de menace', () => {
-    const world = new World({ startDay: 2, startHour: 6.5 });
-    runUntil(world, 2, 21);
-    expect(world.lastMessage?.delivered).toBe(true);
-    expect(world.warThreat).toBe(false);
-  });
-});
-
 describe('chemin 1 : le vote des nobles', () => {
   it('un joueur que les nobles adorent est élu à la mort du roi', () => {
     const world = new World({ startDay: 2, startHour: 10 });
@@ -167,7 +146,7 @@ describe('vote après une mort suspecte', () => {
     const baudouin = world.byId('baudouin')!;
     baudouin.opinions.joueur = 40;
     const aldric = world.byId('aldric')!;
-    world.kill(aldric, world.player, 'meurt', false, 'poison');
+    world.kill(aldric, world.player, 'meurt', false, 'dague');
     if (world.voteAt === undefined) onKingDeath(world, aldric, true);
     expect(askVote(world, baudouin).text).toMatch(/circonstances troubles/);
   });

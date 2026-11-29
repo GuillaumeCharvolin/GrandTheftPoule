@@ -169,7 +169,6 @@ describe('se renseigner', () => {
     const { explainRole } = await import('../src/sim/talk');
     const world = new World({ startDay: 2, startHour: 10 });
     expect(explainRole(world, world.byId('aldric')!).text).toMatch(/procès/);
-    expect(explainRole(world, world.byId('colin')!).text).toMatch(/lettre de paix/);
   });
 
   it('« et quoi d\'autre ? » : une fois les nouvelles épuisées, il le dit', () => {

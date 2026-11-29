@@ -70,7 +70,7 @@ function chaos(seed: number, days: number): { errors: string[]; events: number }
       } else if (r < 0.08) take(world, p());
       else if (r < 0.11) put(world, p());
       else if (r < 0.14) attack(world, p());
-      else if (r < 0.16) world.giveItem(p(), world.createItem(pick<ItemKind>(['dague', 'epee', 'poule', 'poison', 'pain']), 'joueur'));
+      else if (r < 0.16) world.giveItem(p(), world.createItem(pick<ItemKind>(['dague', 'epee', 'poule', 'biere', 'pain']), 'joueur'));
       else if (r < 0.17) tellFact(world, npc(), npc().id, pick(['vol', 'agression', 'meurtre']), npc().id);
       else if (r < 0.18) offerGold(world, npc(), 5);
       else if (r < 0.19) speakOf(world, npc(), npc().id, rnd() < 0.5);

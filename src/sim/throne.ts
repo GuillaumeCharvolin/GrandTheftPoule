@@ -2,8 +2,6 @@
 //
 // - Le TRÉSOR : l'impôt le remplit (jour 1) ; la paie des gardes (jour 4) et les dépenses de la cour (jour 5)
 //   le vident. Des gardes non payés en veulent au roi.
-// - La PAIX : chaque jour 2, le messager porte une lettre de paix au royaume de l'Est. Si elle n'arrive pas,
-//   une menace de guerre s'installe : tant qu'elle dure, ceux qui la connaissent perdent confiance dans le roi.
 // - Trois chemins vers la couronne :
 //   1. le VOTE DES NOBLES, à la mort du roi (le lendemain matin, dans la grande salle) ;
 //   2. le COUP D'ÉTAT, demandé au capitaine, si la garde t'adore et méprise le roi et les nobles ;
@@ -11,7 +9,7 @@
 
 import { realRank } from './charges';
 import { COURONNE, type Item } from './items';
-import { discoverBody, knows, learn, reportMissing } from './memory';
+import { discoverBody, learn, reportMissing } from './memory';
 import { onLearn } from './bus';
 import { deathOf, kindOf } from './facts';
 import { isAsleep } from './perception';
@@ -307,43 +305,6 @@ export function courtExpenses(world: World): void {
     t.gold = Math.max(0, before - TUNING.depensesCour);
     // Une dépense connue de la cour, pas un vol (mais un vol passé inaperçu le reste).
     if (t.knownGold !== undefined) t.knownGold -= before - t.gold;
-  }
-}
-
-// ─── La paix avec l'Est ─────────────────────────────────────────────────────
-
-/** Jour 2 au soir : la lettre de paix est-elle arrivée ? Sinon, menace de guerre. */
-export function checkPeace(world: World): void {
-  // (seulement si le messager devait vraiment partir aujourd'hui : pas si la partie a commencé après 7 h)
-  if (!world.due.has(`message:${world.clock.day}`)) return;
-  const delivered = world.lastMessage?.day === world.clock.day && world.lastMessage.delivered;
-  if (delivered) {
-    if (world.warThreat) {
-      world.warThreat = false;
-      const k = king(world);
-      announce(world, { actor: k?.id ?? 'couronne', verb: 'paix', crime: null, pos: { x: 50, y: 6 } }, k ? [k] : []);
-      world.say('La lettre de paix est arrivée à l\'Est : la menace de guerre s\'éloigne.');
-    }
-    return;
-  }
-  if (world.warThreat) return;
-  world.warThreat = true;
-  // Un cavalier de l'Est apporte un ultimatum au roi ; la nouvelle va circuler.
-  const k = king(world);
-  const hearers = world.npcs.filter((c) => c.alive && (c === k || c.cls === 'courtisan'));
-  announce(world, { actor: k?.id ?? 'couronne', verb: 'menace', crime: null, pos: { x: 50, y: 6 } }, hearers);
-  world.say('Un cavalier de l\'Est apporte un ultimatum : sans lettre de paix, c\'est la guerre.');
-}
-
-/** Chaque matin de menace : ceux qui la connaissent perdent confiance dans le roi. */
-export function warThreatTick(world: World): void {
-  if (!world.warThreat) return;
-  const k = king(world);
-  if (!k) return;
-  const threat = [...world.events].reverse().find((e) => e.verb === 'menace');
-  if (!threat) return;
-  for (const c of world.npcs) {
-    if (c.alive && c !== k && knows(c, threat.id)) changeOpinion(c, k.id, TUNING.menaceGuerre);
   }
 }
 

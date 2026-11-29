@@ -73,8 +73,7 @@ export const PLACES: Record<string, Place> = {
     ],
   },
 
-  herboristerie: { name: 'l\'herboristerie', spots: [{ x: 39, y: 21 }, { x: 40, y: 20 }, { x: 40, y: 22 }], facing: { x: -1, y: 0 } },
-  maison_herboristerie: { name: 'la maison de l\'herboriste', spots: [{ x: 38, y: 20 }, { x: 41, y: 20 }, { x: 41, y: 22 }] },
+  maison_herboristerie: { name: 'la maison de Mahaut et Arnaud', spots: [{ x: 38, y: 20 }, { x: 41, y: 20 }, { x: 41, y: 22 }] },
   maison_baudouin: { name: 'la maison de Baudouin', spots: [{ x: 21, y: 18 }, { x: 23, y: 18 }, { x: 22, y: 20 }] },
   ferme_josse: { name: 'la ferme de Josse', spots: [{ x: 9, y: 22 }, { x: 11, y: 22 }] },
   ferme_raoul: { name: 'la ferme de Raoul', spots: [{ x: 15, y: 16 }] },

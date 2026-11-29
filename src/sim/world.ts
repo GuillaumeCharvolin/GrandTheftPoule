@@ -22,7 +22,7 @@ import type { RequestKind } from './character';
 import { VILLAGE_MAP } from '../data/villageMap';
 import { PLACES } from '../data/places';
 import { childrenOf, START_CHARGES, VILLAGERS } from '../data/villagers';
-import { START_ITEMS, TABLE_DU_ROI } from '../data/items';
+import { START_ITEMS } from '../data/items';
 
 /** Pas de simulation fixe, en secondes. */
 export const SIM_STEP = 1 / 20;
@@ -56,17 +56,16 @@ export class World {
   messages: { text: string; t: number }[] = [];
   /** Sauvegarde automatique du début de la journée. */
   dawnSave?: string;
-  /** Qui tient chaque charge (collecteur, capitaine, messager). */
+  /** Qui tient chaque charge (roi, capitaine, collecteur). */
   charges: Charges = { ...START_CHARGES };
   /** Dernier dépôt d'impôt au trésor. */
   lastTaxDeposit?: { day: number; amount: number };
   /** Dernier message du roi : le jour où il est parti, et s'il est revenu. */
-  lastMessage?: { day: number; returned: boolean; delivered?: boolean };
   /** Le trône est vacant : les nobles voteront à ce moment (horloge). */
   voteAt?: number;
   /** Début de la partie (horloge), pour mesurer le temps mis à devenir roi. */
   readonly startT: number;
-  /** La mort du roi est suspecte (meurtre, poison) : le vote sera méfiant envers les étrangers. */
+  /** La mort du roi est suspecte (meurtre) : le vote sera méfiant envers les étrangers. */
   voteSuspicion = false;
   /** Le roi dont on attend le successeur (pour savoir si son meurtre a été jugé). */
   deadKing?: string;
@@ -78,8 +77,6 @@ export class World {
   victory?: { how: string; day: number; t: number };
   /** La partie est perdue : le royaume a sombré (voir endings.ts). */
   gameOver?: { id: import('../data/endings').EndingId; day: number; t: number };
-  /** Le royaume de l'Est menace de faire la guerre (la lettre de paix n'est pas arrivée). */
-  warThreat = false;
   /** Les enfants du roi régnant au début : avantage dans le vote des nobles. */
   royalBlood: string[] = [];
   /** Délai avant qu'une même paire de PNJ rebavarde : « idA|idB » → horloge. */
@@ -141,7 +138,6 @@ export class World {
         }
       }
     }
-    if (this.clock.hour >= 18) this.serveDinner();
 
     // Chaque PNJ démarre directement à l'endroit où sa routine le place.
     for (const c of this.npcs) updateNpc(this, c, 0, true);
@@ -293,7 +289,7 @@ export class World {
     if (!victim.isPlayer) onAttacked(this, victim, attacker);
   }
 
-  /** `weapon` : la signature du crime (l'arme, ou le poison). */
+  /** `weapon` : la signature du crime (l'arme). */
   kill(victim: Character, killer: Character | undefined, how: string, legit = false, weapon?: ItemKind): void {
     if (!victim.alive) return;
     victim.alive = false;
@@ -346,22 +342,6 @@ export class World {
     x.armor = 1;
     this.giveItem(x, this.createItem('epee', x.id));
     x.brain.activityKey = '';
-  }
-
-  // ─── Le dîner du roi ───────────────────────────────────────────────────────
-
-  serveDinner(): void {
-    for (const it of this.items.values()) if (it.kind === 'plat') this.removeItem(it.id);
-    const plat = this.createItem('plat', COURONNE);
-    plat.pos = { x: TABLE_DU_ROI.x + 0.5, y: TABLE_DU_ROI.y + 0.5 };
-  }
-
-  kingEats(): void {
-    const king = this.charges.roi ? this.byId(this.charges.roi) : undefined;
-    const plat = [...this.items.values()].find((i) => i.kind === 'plat' && i.pos);
-    if (!king || !king.alive || !plat || king.offmap || distance(king.pos, plat.pos!) > 6) return;
-    this.removeItem(plat.id);
-    if (plat.poisoned) this.kill(king, undefined, 'meurt empoisonné pendant le dîner', false, 'poison');
   }
 
   // ─── Objets ────────────────────────────────────────────────────────────────

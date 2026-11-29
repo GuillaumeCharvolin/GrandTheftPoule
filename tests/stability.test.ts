@@ -10,13 +10,11 @@ describe('stabilité', () => {
     const ms = Date.now() - start;
     expect(world.npcs.every((c) => c.alive)).toBe(true);
     const tresor = [...world.items.values()].find((i) => i.kind === 'coffre' && i.owner === COURONNE)!;
-    // Le trésor (60 au départ) : impôt chaque jour 1, paie des gardes jour 4, dépenses de la cour jour 5.
+    // Le trésor (40 au départ) : impôt chaque jour 1, paie des gardes jour 4, dépenses de la cour jour 5.
     expect(tresor.gold).toBeGreaterThan(0);
-    expect(world.warThreat).toBe(false);
     expect(world.charges.roi).toBe('aldric');
     expect(world.charges.collecteur).toBe('ermengarde');
     expect(world.charges.capitaine).toBe('hugo');
-    expect(world.charges.messager).toBe('colin');
     // Pas de fausse alerte : personne n'a « disparu ».
     expect(world.events.filter((e) => e.verb === 'disparait').map((e) => `${e.actor} ${e.detail}`)).toEqual([]);
     for (const c of world.npcs) {

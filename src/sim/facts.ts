@@ -20,10 +20,10 @@ import type { World } from './world';
 export type Sentence = 'amende' | 'cachot' | 'execution';
 
 export type FactKind =
-  | 'vol' | 'bousculade' | 'agression' | 'meurtre' | 'empoisonnement' | 'manigance' | 'faux-temoignage'
+  | 'vol' | 'bousculade' | 'agression' | 'meurtre' | 'manigance' | 'faux-temoignage'
   | 'mort' | 'decouverte' | 'disparition' | 'vol-constate' | 'indice'
   | 'recherche' | 'execution' | 'sanction' | 'acquittement'
-  | 'don' | 'aide' | 'couronnement' | 'menace' | 'paix'
+  | 'don' | 'aide' | 'couronnement'
   | 'tresor-vole' | 'paie-manquee' | 'refus-impot' | 'banal';
 
 /** Le type d'un fait, d'après son verbe et son crime. */
@@ -40,8 +40,6 @@ export function kindOf(e: WorldEvent): FactKind {
     case 'donne': return 'don';
     case 'aide': return 'aide';
     case 'couronne': return 'couronnement';
-    case 'menace': return 'menace';
-    case 'paix': return 'paix';
     case 'glisse': return 'manigance';
     case 'ment': return 'faux-temoignage';
     case 'tresor-vole': return 'tresor-vole';
@@ -54,7 +52,6 @@ export function kindOf(e: WorldEvent): FactKind {
     case 'bousculade': return 'bousculade';
     case 'agression': return 'agression';
     case 'meurtre': return 'meurtre';
-    case 'empoisonnement': return 'empoisonnement';
     case 'faux-temoignage': return 'faux-temoignage';
     default: return 'banal';
   }
@@ -123,10 +120,6 @@ const SPECS: Record<FactKind, FactSpec> = {
     death: target,
     say: (e, n) => `${n.cap(n.did(e.actor, 'a tué', 'ai tué', 'as tué'))} ${n.obj(e.target)} !`,
   },
-  empoisonnement: {
-    interest: 90, author: actor, victim: (e) => e.itemOwner ?? undefined, guilty: () => true, sentence: 'execution', opinion: () => TUNING.seenMurder,
-    say: (e, n) => `${n.cap(n.did(e.actor, 'a versé', 'ai versé', 'as versé'))} du poison ${e.detail ?? ''} !`.replace('  ', ' '),
-  },
   manigance: {
     interest: 75, author: actor, victim: target, guilty: () => true, sentence: 'cachot', opinion: () => TUNING.menteurDemasque,
     say: (e, n) => `${n.cap(n.did(e.actor, 'a glissé', 'ai glissé', 'as glissé'))} ${what(e.item)} dans la poche de ${n.obj(e.target)} !`,
@@ -191,14 +184,6 @@ const SPECS: Record<FactKind, FactSpec> = {
   couronnement: {
     interest: 90, author: actor, victim: () => undefined,
     say: (e, n) => (n.isYou(e.actor) ? 'Vive le roi ! C\'est toi, notre roi !' : `${n.cap(n.obj(e.actor))} est notre nouveau roi !`),
-  },
-  menace: {
-    interest: 85, author: () => undefined, victim: () => undefined,
-    say: () => 'Le royaume de l\'Est menace de nous faire la guerre ! La lettre de paix n\'est jamais arrivée.',
-  },
-  paix: {
-    interest: 60, author: () => undefined, victim: () => undefined,
-    say: () => 'La lettre de paix est enfin arrivée à l\'Est. Ouf.',
   },
   // ─── Les faits qui renseignent sur l'état du royaume (on ne connaît un état que par eux) ───
   'tresor-vole': {
@@ -270,7 +255,7 @@ export function deathOf(e: WorldEvent): string | undefined {
   return spec(e).death?.(e);
 }
 
-/** La signature : l'objet en cause (arme, poison, objet volé). */
+/** La signature : l'objet en cause (arme, objet volé). */
 export function signature(e: WorldEvent): ItemKind | undefined {
   return e.item;
 }

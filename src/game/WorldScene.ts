@@ -204,7 +204,6 @@ export class WorldScene extends Phaser.Scene {
     if (item) {
       target = item.pos;
       keys.push(item.kind === 'coffre' ? (item.owner === 'couronne' ? 'E fouiller le trésor du roi' : 'E fouiller le coffre') : `E prendre : ${itemLabel(item)}`);
-      if (p.held >= 0 && w.items.get(p.inventory[p.held])?.kind === 'poison' && ITEM_INFO[item.kind].food) keys.push('R verser le poison');
     } else if (who && !who.offmap) {
       target = who.pos;
       const close = characterInFront(w, p) === who;

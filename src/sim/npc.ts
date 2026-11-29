@@ -203,15 +203,6 @@ export function reactToEvent(world: World, w: Character, e: WorldEvent): void {
       if (guard && actor.alive && canArrest(w, world.clock.t)) startArrest(world, w, actor);
       break;
     }
-    case 'empoisonnement': {
-      // Un témoin jette le plat empoisonné : personne ne le mangera.
-      const food = e.objectId ? world.items.get(e.objectId) : undefined;
-      if (food) {
-        world.removeItem(food.id);
-        speak(world, w, 'Ne touchez pas à ce plat : il est empoisonné !');
-      } else speak(world, w, 'Qu\'est-ce que tu mets là-dedans ?!');
-      break;
-    }
     case 'bousculade':
       if (e.target === w.id) speak(world, w, 'Hé !');
       break;

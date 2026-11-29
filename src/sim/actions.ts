@@ -7,8 +7,9 @@ import { COURONNE, ITEM_INFO, itemLabel, type Item, type ItemKind } from './item
 import type { Vec } from './map';
 import { isAsleep, isBehind } from './perception';
 import type { World } from './world';
+import { TUNING } from '../data/tuning';
 
-export type Crime = 'vol' | 'bousculade' | 'agression' | 'meurtre' | 'empoisonnement' | 'faux-temoignage' | 'mort' | null;
+export type Crime = 'vol' | 'bousculade' | 'agression' | 'meurtre' | 'faux-temoignage' | 'mort' | null;
 
 export interface WorldEvent {
   id: number;
@@ -16,7 +17,7 @@ export interface WorldEvent {
   t: number;
   actor: string;
   verb: 'prend' | 'pose' | 'attaque' | 'achete' | 'vend' | 'meurt' | 'disparait' | 'decouvre'
-    | 'recherche' | 'sanction' | 'donne' | 'aide' | 'couronne' | 'menace' | 'paix' | 'acquitte' | 'ment'
+    | 'recherche' | 'sanction' | 'donne' | 'aide' | 'couronne' | 'acquitte' | 'ment'
     | 'constate' | 'glisse' | 'preuve' | 'tresor-vole' | 'non-paye' | 'refuse-impot';
   target?: string;
   item?: ItemKind;
@@ -30,7 +31,7 @@ export interface WorldEvent {
   legit?: boolean;
   /** Fait inventé (un mensonge du joueur) : il circule comme un vrai. */
   lie?: boolean;
-  /** L'objet concerné (ex. le plat empoisonné). */
+  /** L'objet concerné. */
   objectId?: string;
   /** Pour un indice : le crime qu'il désigne (identifiant d'événement). */
   crimeId?: number;
@@ -148,17 +149,6 @@ export function put(world: World, actor: Character): ActionResult {
   if (!id) return fail('Tu n\'as rien en main.');
   const item = world.items.get(id)!;
 
-  // Poser du poison dans un plat = empoisonner.
-  if (item.kind === 'poison') {
-    const food = itemInReach(world, actor, (i) => !!ITEM_INFO[i.kind].food);
-    if (food) {
-      food.poisoned = true;
-      world.removeItem(item.id);
-      world.emit({ actor: actor.id, verb: 'pose', item: 'poison', itemOwner: food.owner, crime: 'empoisonnement', pos: food.pos!, detail: `dans : ${itemLabel(food)}`, objectId: food.id });
-      return { ok: true, message: `Tu verses le poison dans : ${itemLabel(food)}.` };
-    }
-  }
-
   // Glisser l'objet dans la poche de quelqu'un : seulement par derrière, sinon il te verrait faire.
   const someone = characterInFront(world, actor);
   if (someone && someone.alive && !someone.isPlayer && item.kind !== 'coffre') {
@@ -240,7 +230,6 @@ export function attack(world: World, actor: Character, aimed?: Character): Actio
 /** Ce que vend chaque marchand. */
 export const SHOPS: Record<string, ItemKind[]> = {
   gervais: ['pain', 'biere'],
-  mahaut: ['remede', 'poison'],
   ysengrin: ['dague', 'epee', 'pain'],
 };
 
@@ -287,10 +276,9 @@ export { COURONNE };
 export function consume(world: World, actor: Character): ActionResult {
   const id = heldItemId(actor);
   const item = id ? world.items.get(id) : undefined;
-  if (!item || !['remede', 'pain', 'biere'].includes(item.kind)) return fail('Tu n\'as rien à boire ou à manger en main.');
+  if (!item || !['pain', 'biere'].includes(item.kind)) return fail('Tu n\'as rien à boire ou à manger en main.');
   const before = actor.hp;
-  if (item.kind === 'remede') actor.hp = actor.maxHp;
-  else if (item.kind === 'pain') actor.hp = Math.min(actor.maxHp, actor.hp + 2);
+  if (item.kind === 'pain') actor.hp = Math.min(actor.maxHp, actor.hp + TUNING.painSoin);
   world.removeItem(item.id);
   const healed = actor.hp - before;
   if (item.kind === 'biere') return { ok: true, message: 'Tu bois ta chope. Santé !' };

@@ -107,7 +107,6 @@ interface Look {
 export const LOOKS: Record<ClassId, Look> = {
   courtisan: { tunic: 0x6a3d9a, hat: 'beret', hatColor: 0x3f2160 },
   garde: { tunic: 0x2f5aa8, hat: 'casque', hatColor: 0xa9b2bb },
-  herboriste: { tunic: 0x3e8e5a, hat: 'capuche', hatColor: 0x2e6b43 },
   aubergiste: { tunic: 0x7a5230, hat: 'calot', hatColor: 0xf0eee6 },
   fermier: { tunic: 0x9c7a4a, hat: 'paille', hatColor: 0xe8c95a },
   bucheron: { tunic: 0x4b6b2f, hat: 'bonnet', hatColor: 0xb3332b },
@@ -182,15 +181,6 @@ export function characterTexture(scene: Phaser.Scene, cls: ClassId, insignes: In
     g.fillRoundedRect(15, 18, 7, 7, 2);
     g.fillStyle(0xf2c230);
     g.fillRect(17, 20, 3, 2);
-  }
-  // Besace du messager, avec une lettre qui dépasse.
-  if (insignes.includes('besace')) {
-    g.lineStyle(1, 0x5a3a1e);
-    g.lineBetween(6, 12, 18, 21);
-    g.fillStyle(0x8b5a2b);
-    g.fillRect(15, 19, 7, 6);
-    g.fillStyle(0xf5efe0);
-    g.fillRect(16, 17, 5, 3);
   }
   g.generateTexture(key, 24, 36);
   g.destroy();
@@ -278,17 +268,9 @@ export function makeItemTextures(scene: Phaser.Scene): void {
   });
   draw('obj_pain', (g) => { g.fillStyle(0xc68642); g.fillEllipse(8, 9, 14, 8); g.fillStyle(0xe0a96d); g.fillRect(4, 7, 8, 1); });
   draw('obj_biere', (g) => { g.fillStyle(0x8b5a2b); g.fillRect(4, 4, 8, 10); g.fillStyle(0xf5f5dc); g.fillRect(4, 3, 8, 3); g.fillStyle(0x8b5a2b); g.fillRect(12, 6, 2, 5); });
-  draw('obj_poison', (g) => { g.fillStyle(0x7b2d8b); g.fillCircle(8, 10, 5); g.fillRect(6, 2, 4, 5); g.fillStyle(0x3a3a3a); g.fillRect(6, 1, 4, 2); });
-  draw('obj_remede', (g) => { g.fillStyle(0x3fa34d); g.fillCircle(8, 10, 5); g.fillRect(6, 2, 4, 5); g.fillStyle(0x8b5a2b); g.fillRect(6, 1, 4, 2); });
   draw('obj_dague', (g) => { g.fillStyle(0xd0d6dc); g.fillTriangle(8, 0, 10, 10, 6, 10); g.fillStyle(0x5a3a1e); g.fillRect(4, 10, 8, 2); g.fillRect(7, 12, 2, 4); });
   draw('obj_epee', (g) => { g.fillStyle(0xd0d6dc); g.fillRect(7, 0, 3, 11); g.fillStyle(0x5a3a1e); g.fillRect(3, 11, 11, 2); g.fillRect(7, 13, 3, 3); });
-  draw('obj_plat', (g) => { g.fillStyle(0xeeeeee); g.fillEllipse(8, 9, 15, 9); g.fillStyle(0x8b3a1a); g.fillEllipse(8, 8, 8, 5); g.fillStyle(0x5aa02c); g.fillCircle(11, 7, 2); });
   draw('obj_coffre', (g) => { g.fillStyle(0x6b4424); g.fillRect(1, 4, 14, 11); g.fillStyle(0x8b5a2b); g.fillRect(1, 4, 14, 4); g.fillStyle(0xd9b44a); g.fillRect(7, 7, 2, 3); g.fillRect(1, 8, 14, 1); });
-  draw('obj_lettre', (g) => {
-    g.fillStyle(0xf5efe0); g.fillRect(1, 4, 14, 9);
-    g.lineStyle(1, 0x8b5a2b); g.strokeRect(1.5, 4.5, 13, 8); g.lineBetween(1, 4, 8, 9); g.lineBetween(15, 4, 8, 9);
-    g.fillStyle(0xb3332b); g.fillCircle(8, 9, 2);
-  });
   draw('obj_poule', (g) => { g.fillStyle(0xffffff); g.fillEllipse(8, 10, 10, 8); g.fillCircle(12, 6, 3); g.fillStyle(0xd93b3b); g.fillRect(12, 2, 2, 2); g.fillStyle(0xf2a830); g.fillTriangle(14, 6, 16, 7, 14, 8); });
 }
 

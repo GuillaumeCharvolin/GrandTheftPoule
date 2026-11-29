@@ -118,30 +118,6 @@ describe('charges vacantes', () => {
   });
 });
 
-describe('le messager', () => {
-  it('le jour 2, il prend une lettre du roi, part, revient et la lui remet', () => {
-    const world = new World({ startDay: 2, startHour: 6.5 });
-    const colin = world.byId('colin')!;
-    runUntil(world, 2, 12);
-    expect(colin.offmap).toBe(true);
-    expect(colin.inventory.some((id) => world.items.get(id)!.kind === 'lettre')).toBe(true);
-    runUntil(world, 2, 20);
-    // Le roi a reçu (et lu) la réponse.
-    expect(world.lastMessage).toEqual({ day: 2, returned: true, delivered: true });
-    expect([...world.items.values()].some((i) => i.kind === 'lettre')).toBe(false);
-    expect(colin.brain.mission).toBeUndefined();
-  });
-
-  it('si le messager se noie, la lettre est perdue', () => {
-    const world = new World({ startDay: 2, startHour: 6.5 });
-    runUntil(world, 2, 8);
-    const colin = world.byId('colin')!;
-    world.kill(colin, world.player, 'tombe à l\'eau et se noie');
-    runUntil(world, 2, 21);
-    expect(world.byId('aldric')!.inventory.some((id) => world.items.get(id)!.kind === 'lettre')).toBe(false);
-  });
-});
-
 describe('habitudes', () => {
   it('les fermiers ne vont pas tous à la taverne le même soir', () => {
     const counts: number[] = [];
@@ -210,8 +186,8 @@ describe('classes, charges et rangs', () => {
 describe('une seule charge par personne', () => {
   it('nommer quelqu\'un à une charge lui retire celle qu\'il avait', () => {
     const world = new World();
-    world.appoint('messager', world.byId('hugo')!);
-    expect(world.charges.messager).toBe('hugo');
+    world.appoint('collecteur', world.byId('hugo')!);
+    expect(world.charges.collecteur).toBe('hugo');
     expect(world.charges.capitaine).toBeNull();
   });
 });

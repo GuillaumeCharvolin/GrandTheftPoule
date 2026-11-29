@@ -21,8 +21,8 @@ export const ITEM_INFO: Record<ItemKind, ItemInfo> = {
   or: { label: 'pièces d\'or', value: 0, portable: true },
   pain: { label: 'pain', value: 2, portable: true, food: true },
   biere: { label: 'chope de bière', fem: true, value: 10, portable: true, food: true },
-  dague: { label: 'dague', fem: true, value: 8, portable: true, weapon: { damage: 2, backstab: true } },
-  epee: { label: 'épée', fem: true, value: 20, portable: true, weapon: { damage: 4 } },
+  dague: { label: 'dague', fem: true, value: 30, portable: true, weapon: { damage: 2, backstab: true } },
+  epee: { label: 'épée', fem: true, value: 18, portable: true, weapon: { damage: 4 } },
   coffre: { label: 'coffre', value: 0, portable: false },
   poule: { label: 'poule', fem: true, value: 12, portable: true, food: true },
 };

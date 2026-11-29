@@ -84,3 +84,11 @@ Par paliers selon son avis sur le joueur (au moins 2 informations). L'affichage 
 
 ## Les faits « états »
 Personne ne connaît un état (trésor, soutien) ; on le devine par des faits : `tresor-vole` (le roi ou le capitaine voit le coffre pillé ; dépenses et dépôts légitimes exclus grâce à `knownGold`), `non-paye` (jour 4), `refuse-impot`, `soutient` (déclaré chaque heure par ceux qui suivraient le joueur). Ils informent ; les décisions ne dépendent que des opinions (option A).
+
+## v0.2 — la chaise musicale (`src/sim/succession.ts`)
+- **Rôles** : nobles > gardes > paysans (le roi au-dessus, choisi par le vote). **Grades** : capitaine (gardes, nommé par le roi), collecteur (nobles, par le roi), tavernier (paysans, par le capitaine).
+- **Places vacantes** (`world.vacancies`) : créées à la mort (`vacate`, appelé par `kill`) ou à la promotion ; le grade reste au nom du mort tant qu'il n'est pas remplacé.
+- **Qui nomme** (`nominatorFor`, avec repli : pas de capitaine → le roi), **qui est choisi** (`bestCandidate` : avis + 20 enfant + 10 conjoint de l'ancien titulaire), **quand** (`knowsVacancy` : il faut le savoir).
+- Le roi et le capitaine pourvoient leurs places toutes les heures, et **tout de suite** quand ils apprennent une mort (abonnement `nomination-urgente`) : ils vont voir la personne (mission `nomination`), qui est promue (`promote`), et la chaise continue plus bas.
+- **Le vote** (`throne.ts`) : candidats = les nobles, et le joueur s'il a été présenté à la cour (`world.sponsor`, 30 pièces) et que le roi n'a pas été assassiné sans coupable ; même formule que les nominations.
+- **Recensement** (`memory.ts`) : qui trouve un corps va prévenir le capitaine (ou le roi) ; à 21 h, `eveningRollCall` (le roi ses nobles, le capitaine ses gardes, le tavernier les villageois).

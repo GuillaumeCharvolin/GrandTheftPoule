@@ -396,3 +396,27 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### 76. Le cachot coûte cher
 - **À faire** : fais-toi mettre au cachot avec de l'or en poche.
 - **À observer** : « … et saisissent N pièces d'or » : la moitié de ton or part au trésor.
+
+---
+
+## v0.2 — étape A : le village (adresse : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/)
+
+### A1. Ce qui a disparu
+- **À observer** : plus de messager ni de lettre, plus de dîner ni de poison, plus d'herboristerie (Mahaut est fermière, Perrin bûcheron). Le pain soigne (U pour le manger). La dague coûte 30 chez Ysengrin, l'épée 18.
+
+### A2. Les équipes
+- **À faire** : ouvre le panneau de Josse, de Gervais, de Raoul (fais-toi apprécier d'abord).
+- **À observer** : chacun apprécie beaucoup ses deux coéquipiers (Josse : Guillemette et Berthe ; Gervais : Aude et Fulbert ; Raoul : Roland et Enguerrand), et tout le monde apprécie le roi.
+
+### A3. La chaise musicale
+- **À faire** : tue Baudouin (le roi doit l'apprendre : fais en sorte qu'on trouve le corps, ou attends l'appel du soir à 21 h).
+- **À observer** : le roi **quitte sa grande salle** pour aller faire noble un garde (« Je te fais noble. ») ; puis le capitaine va chercher un paysan pour la garde (« La garde a besoin de toi : tu t'engages. »). Le panneau du roi annonçait qui il choisirait (« Si un noble tombait, je ferais noble … »), celui des gardes la recrue.
+- **Variante** : tue Gervais : le capitaine confie la taverne à un autre paysan (le tablier blanc change de personne).
+
+### A4. Le vote
+- **À faire** : Proposer → « Être présenté à la cour pour la succession du roi » à un noble (30 pièces).
+- **À observer** : « … ton nom sera prononcé devant la cour. Mais sache-le : si le roi est assassiné et qu'aucun coupable n'est pris, le vote restera entre nobles. » Sans ce parrainage, les nobles te disent « Tu n'es même pas candidat ». Si le roi meurt assassiné et que personne n'est condamné, le bandeau l'annonce et tu n'es pas candidat.
+
+### A5. Le recensement
+- **À faire** : tue quelqu'un sans témoin et cache-le (rivière), puis attends 21 h.
+- **À observer** : à l'appel du soir, le responsable remarque l'absence (« Où est passé… ? ») : le roi pour un noble, le capitaine pour un garde, le tavernier pour un villageois. Un corps trouvé en journée : celui qui le trouve court prévenir le capitaine, qui va voir le roi.

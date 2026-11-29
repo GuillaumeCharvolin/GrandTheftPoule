@@ -358,7 +358,7 @@ const CUSTOM: Record<number, string | undefined> = {
   2: undefined,
   3: 'jour de marché : le marchand de l\'Est est sur la place',
   4: 'la réunion des gardes, de 20 h à 22 h : ils touchent leur paie, et le capitaine juge les petits vols',
-  5: 'la fête : le soir, tout le village est à la taverne ou sur la place',
+  5: 'la fête : le soir, tout le village est à la taverne ou sur la place… sauf le roi, qui reste dans sa grande salle',
 };
 
 /** « Aujourd'hui, c'est… », « Demain, c'est… » (la coutume, connue de tous). */

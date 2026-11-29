@@ -242,10 +242,10 @@ export function attack(world: World, actor: Character, aimed?: Character): Actio
 // ─── ACHETER / VENDRE ───────────────────────────────────────────────────────
 
 /** Ce que vend chaque marchand. */
-/** Ce que vend ce marchand : le tavernier (pain, bière) et Ysengrin (armes, pain). */
+/** Ce que vend ce marchand : le tavernier (pain, bière) et Ysengrin (armes, pain, poules). */
 export function shopOf(world: World, c: Character): ItemKind[] | undefined {
   if (world.charges.tavernier === c.id) return ['pain', 'biere'];
-  if (c.id === 'ysengrin') return ['dague', 'epee', 'pain'];
+  if (c.id === 'ysengrin') return ['dague', 'epee', 'pain', 'poule'];
   return undefined;
 }
 

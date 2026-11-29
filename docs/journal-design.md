@@ -897,3 +897,9 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 - Relevé de toutes les bulles et messages d'une partie simulée animée. Corrigé : élisions (« d'Aude », « qu'Isaure », « au trésor »), accords au féminin (morte, poignardée, exécutée, sur elle), « dans ma/ta poche », « Toi » pour un ancien joueur (→ « l'étranger »), « à la couronne » (→ « au trésor du roi »).
 - Les bulles ne sont plus coupées à 42 caractères : 3 lignes de 30 caractères, en gardant des phrases entières ; la ponctuation reste collée au mot ; une longue bulle reste affichée plus longtemps.
 - Le démenti est raccourci : « Berthe dit que l'étranger a menti : le voleur, c'est Raoul. »
+
+### Retours : yeux, fondu, « que va-t-il arriver », poules
+- L'image est agrandie d'un facteur entier (×2, ×3 selon la hauteur de la fenêtre) au lieu de ×1,5 : chaque pixel du dessin a la même taille (les yeux étaient inégaux, les rayures des champs aussi).
+- Pendant un fondu au noir, les effets (cœurs, or, PV, paliers) attendent la fin ; après le travail, ils restent visibles 1,5 s avant la réponse.
+- « Que va-t-il arriver à… ? » ne propose que les gens mis en cause (accusés par le joueur, recherchés, en attente de procès) et le joueur.
+- Ysengrin vend des poules (12 or).

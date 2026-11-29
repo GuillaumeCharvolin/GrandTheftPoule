@@ -67,6 +67,8 @@ export class WorldScene extends Phaser.Scene {
   debug = false;
   /** Triche V : afficher les portées (vue, proximité, parole, reconnaissance des gardes). */
   showRanges = false;
+  /** Pendant un fondu au noir : les effets (cœurs, or…) attendent la fin pour s'afficher. */
+  private fading = false;
   /** Les yeux des témoins (voir showEyes). */
   private eyes = new Map<string, Phaser.GameObjects.Image>();
   private redEyes = new Map<string, number>();
@@ -145,7 +147,11 @@ export class WorldScene extends Phaser.Scene {
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, this.world.map.width * TILE, this.world.map.height * TILE);
-    cam.setZoom(1.5);
+    // Un agrandissement ENTIER (×2, ×3…) : chaque pixel du dessin fait la même taille à l'écran
+    // (avec ×1,5, ils faisaient tantôt 1, tantôt 2 pixels : un œil plus gros que l'autre, des rayures inégales).
+    const fitZoom = () => cam.setZoom(Math.max(1, Math.round(this.scale.height / 480)));
+    fitZoom();
+    this.scale.on('resize', fitZoom);
     cam.roundPixels = true;
     this.syncViews();
     this.followPlayer();
@@ -223,9 +229,12 @@ export class WorldScene extends Phaser.Scene {
       this.recordHistory();
     }
     this.syncViews();
-    this.showHearts();
-    this.showPalierChanges();
-    this.floatChanges();
+    // Les effets (cœurs, paliers, or, PV) attendent la fin d'un fondu au noir : sinon on ne les voit pas.
+    if (!this.fading) {
+      this.showHearts();
+      this.showPalierChanges();
+      this.floatChanges();
+    }
     this.drawRanges();
     this.updateHighlight(canAct);
     for (const d of this.doors) {
@@ -688,10 +697,11 @@ export class WorldScene extends Phaser.Scene {
 
   /** Choisir une personne : d'abord une catégorie (autour de toi, château, garde, village), puis la personne. */
   private choosePerson(title: string, npc: Character, cb: (id: string) => void,
-    opts: { includeMe?: boolean; includeDead?: boolean; blocked?: (id: string) => string | undefined } = {}): void {
+    opts: { includeMe?: boolean; includeDead?: boolean; blocked?: (id: string) => string | undefined; only?: string[] } = {}): void {
     const w = this.world;
     const p = w.player;
-    const people = w.npcs.filter((c) => (c.alive || opts.includeDead) && c !== npc && !c.id.startsWith('ancien-') && !c.buried)
+    const people = w.npcs.filter((c) => (c.alive || opts.includeDead) && c !== npc && !c.id.startsWith('ancien-') && !c.buried &&
+      (!opts.only || opts.only.includes(c.id)))
       .sort((a, b) => a.name.localeCompare(b.name));
     const near = people.filter((c) => !c.offmap && Math.hypot(c.pos.x - p.pos.x, c.pos.y - p.pos.y) < 10);
     const castle = people.filter((c) => c.cls === 'courtisan' || w.charges.roi === c.id);
@@ -709,6 +719,13 @@ export class WorldScene extends Phaser.Scene {
     });
     const options: MenuOption[] = [];
     if (opts.includeMe) options.push({ label: 'Toi-même (l\'étranger)', action: () => cb(p.id) });
+    // Une courte liste (les gens mis en cause) : directement, sans catégories.
+    if (opts.only) {
+      for (const c of people) options.push({ label: this.who(c) + (c.alive ? '' : ' — mort'), action: () => cb(c.id), disabled: opts.blocked?.(c.id) });
+      if (!people.length) options.push({ label: 'Personne d\'autre', action: () => {}, disabled: 'tu n\'as accusé personne, et la garde ne recherche personne' });
+      options.push({ label: '← Retour', action: () => this.talkRoot(npc) });
+      return this.ui.openMenu({ title, options });
+    }
     if (near.length) options.push(pick('Les gens autour de toi', near));
     if (castle.length) options.push(pick('Le château (le roi, les nobles)', castle));
     if (guard.length) options.push(pick('La garde', guard));
@@ -730,7 +747,13 @@ export class WorldScene extends Phaser.Scene {
     }
     if (npc.cls === 'garde' || w.charges.roi === npc.id) {
       options.push({ label: '« Qui la garde recherche-t-elle ? »', action: () => this.answer(npc, askJustice(w, npc)) });
-      options.push({ label: '« Que va-t-il arriver à… ? »', action: () => this.choosePerson('Que va-t-il arriver à… ?', npc, (id) => this.answer(npc, askFate(w, npc, id)), { includeMe: true }) });
+      // Seulement les gens mis en cause : ceux que tu as accusés (une rumeur fausse), ceux que la garde recherche
+      // ou qui attendent leur procès… et toi.
+      const implicated = [...new Set([
+        ...w.events.filter((e) => e.lie).map((e) => e.actor),
+        ...Object.keys(w.wanted), ...Object.keys(w.trials),
+      ])].filter((id) => id !== w.player.id);
+      options.push({ label: '« Que va-t-il arriver à… ? »', action: () => this.choosePerson('Que va-t-il arriver à… ?', npc, (id) => this.answer(npc, askFate(w, npc, id)), { includeMe: true, only: implicated }) });
     }
     // (Où en es-tu vers le trône ? C'est dans le panneau : « Qu'est-ce qui se passe en ce moment ? ».)
     if (w.charges.capitaine === npc.id && w.charges.roi !== w.player.id) {
@@ -878,12 +901,15 @@ export class WorldScene extends Phaser.Scene {
     const r = work(this.world, npc, hours);
     if (!r.ok) return this.answer(npc, r);
     const txt = hours > 1 ? `${hours} heures` : 'une heure';
-    this.fade(`Tu travailles ${txt} aux côtés de ${npc.name}…`, () => this.world.skipTo(this.world.clock.t + 25 * hours), () => this.answer(npc, r));
+    // Après le fondu : on laisse voir les cœurs et l'or gagné, puis la réponse.
+    this.fade(`Tu travailles ${txt} aux côtés de ${npc.name}…`, () => this.world.skipTo(this.world.clock.t + 25 * hours),
+      () => { this.cutscene = true; this.time.delayedCall(1500, () => { this.cutscene = false; this.answer(npc, r); }); });
   }
 
   /** Fondu au noir avec un texte, pendant lequel on exécute `during`, puis retour à l'image. */
   private fade(text: string, during: () => void, after?: () => void): void {
     this.cutscene = true;
+    this.fading = true;
     const cam = this.cameras.main;
     cam.fadeOut(600, 0, 0, 0);
     cam.once('camerafadeoutcomplete', () => {
@@ -895,6 +921,7 @@ export class WorldScene extends Phaser.Scene {
         cam.fadeIn(600, 0, 0, 0);
         cam.once('camerafadeincomplete', () => {
           this.cutscene = false;
+          this.fading = false;
           after?.();
         });
       });

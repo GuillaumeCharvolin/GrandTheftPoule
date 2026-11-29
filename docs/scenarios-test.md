@@ -598,3 +598,9 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### Les phrases des PNJ (audit)
 - **À observer** : les bulles tiennent sur 1 à 3 lignes, sans phrase coupée au milieu (si c'est trop long, la bulle garde la première phrase entière) ; jamais un « ! » ou un « : » seul en début de ligne ; une longue bulle reste plus longtemps.
 - **À observer** : « l'assassin d'Aude », « dans la poche d'Isaure », « On a retrouvé Ermengarde morte, poignardée ! », « … dans ma poche ! », « L'étranger a volé de l'or au trésor du roi. », « Isaure avait une dague sur elle… ».
+
+### Retours (yeux, fondu, « que va-t-il arriver », poules)
+- **Les yeux** : de face, les deux yeux ont la même taille ; les rayures des champs sont régulières (l'image est agrandie ×2, ou ×3 sur un grand écran, au lieu de ×1,5).
+- **Le travail** : après le fondu au noir, on voit les cœurs, « +6 or » et le changement de palier au-dessus des têtes, puis la réponse s'ouvre (1,5 s plus tard).
+- **« Que va-t-il arriver à… ? »** (à un garde ou au roi) : la liste ne propose que toi, les gens que tu as accusés par un mensonge, et ceux que la garde recherche ou qui attendent leur procès ; sans personne : « Personne d'autre (tu n'as accusé personne…) ».
+- **Les poules** : le jour de marché, Ysengrin vend des poules (12 or).

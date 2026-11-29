@@ -163,9 +163,12 @@ describe('se renseigner', () => {
   });
 
   it('« quel est ton rôle ? » explique comment marche le monde', async () => {
-    const { explainRole } = await import('../src/sim/talk');
+    const { explainRole, explainTrial, explainJustice } = await import('../src/sim/talk');
     const world = new World({ startDay: 2, startHour: 10 });
-    expect(explainRole(world, world.byId('aldric')!).text).toMatch(/procès/);
+    expect(explainRole(world, world.byId('aldric')!).text).toMatch(/je juge les crimes de sang/);
+    expect(explainRole(world, world.byId('gautier')!).text.length).toBeLessThan(200); // le rôle reste court
+    expect(explainTrial(world, world.byId('hugo')!).text).toMatch(/deux preuves/);
+    expect(explainJustice(world, world.byId('josse')!).text).toMatch(/Tuer, c'est la mort/);
   });
 
   it('« et quoi d\'autre ? » : une fois les nouvelles épuisées, il le dit', () => {

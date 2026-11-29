@@ -828,3 +828,9 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 - Elle est dite au joueur partout : le bandeau quand il devient recherché, la ligne d'état (« RECHERCHÉ : … »), le garde qui vient l'arrêter, l'amende ou le cachot. « Qui la garde recherche-t-elle ? » donne le crime, pas la source.
 - La réaction immédiate de la victime existait déjà (« Hé ! », « Rends-moi ça ! », « Au voleur ! »).
 - Le tavernier explique la bière (assomme les hommes, refusée par les femmes) et le pain (soigne, fait se retourner).
+
+### Retours après l'étape B
+- **Colin n'avait pas d'arme** : oubli à son passage en garde (v0.2 A2). Corrigé.
+- **« Recherché » mais aucun garde ne venait** : seul le garde qui décidait connaissait l'avis (les autres l'apprenaient en se croisant), et un garde ne reconnaissait pas quelqu'un dans son dos, même tout près. Décision : **un avis de recherche passe aussitôt à toute la garde** (raccourci assumé, comme les annonces publiques), et un garde éveillé reconnaît une personne recherchée à 2,5 cases ou moins, même de dos. Conséquence : le bouc émissaire est arrêté plus vite, souvent jugé avant le vote.
+- **Le cœur brisé était moche** (cœur gris barré) : remplacé par un cœur rouge sombre fendu en zigzag, qui tombe.
+- **Le rôle était trop long** : la justice sort du « Quel est ton rôle ? » et devient deux questions : « Quelle est la justice ici ? » (à tous : crimes et peines) et « Comment fonctionne un procès ? » (au capitaine et au roi, ceux qui jugent).

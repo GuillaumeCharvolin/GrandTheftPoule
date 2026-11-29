@@ -62,9 +62,9 @@ Comme N1, mais tu fais condamner quelqu'un d'autre pour la mort du roi **avant l
    - **L'objet (1 preuve)** : avant 22 h, glisse la dague dans sa poche, par derrière (R). Puis dénonce-le à un garde : il le fouille.
    - **La rumeur (1 preuve)** : fais raconter « Thibaut a tué Aldric » à **trois** personnes (Dire… → Un fait…, puis Répéter : Gautier, Gervais, Aude).
    - Le garde : « Avec ce qu'on en dit, c'est assez : on va le juger. »
-4. **Jour 6, 9 h** : « La cour reporte le vote à demain : elle attend que Thibaut… soit jugé. »
-5. **Jour 7, 8 h — le procès** : « Procès de Thibaut : coupable, 2 preuves contre 0 défenseur (la mort). » « La cour est rassurée… Le vote est ouvert à tous les candidats. »
-6. **Jour 7, 9 h — le vote** : tu es élu si au moins deux nobles te préfèrent à leurs proches. Vérifié en simulation (`tests/victoire.test.ts`).
+4. **La nuit** : tout garde sait que Thibaut est recherché ; il est arrêté (s'il n'est pas pris à temps, la cour reporte le vote : « elle attend que Thibaut… soit jugé »).
+5. **Jour 6, 8 h — le procès** : « Procès de Thibaut : coupable, 2 preuves contre 0 défenseur (la mort). » « La cour est rassurée… Le vote est ouvert à tous les candidats. »
+6. **Jour 6, 9 h — le vote** : tu es élu si au moins deux nobles te préfèrent à leurs proches. Vérifié en simulation (`tests/victoire.test.ts`).
 - **Risques** : un bouc émissaire qui a des proches (Enguerrand : Raoul et Roland) est défendu, et acquitté. Si le juge remonte la rumeur jusqu'à toi : faux témoignage.
 - **Mécaniques couvertes** : parrainage, dague dans le dos, glisser un objet, fouille, rumeur à trois, dossier, procès qui compte les défenseurs, vote ouvert.
 

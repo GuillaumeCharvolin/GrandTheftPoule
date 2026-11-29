@@ -8,7 +8,7 @@ import { attack, buy, consume, BUYERS, characterInFront, itemInReach, isWorking,
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
-import { accuse, askFate, askJustice, explainRole, hoursLeft, askOpinion, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, rumorStatus, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
+import { accuse, askFate, askJustice, explainJustice, explainRole, explainTrial, hoursLeft, askOpinion, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, rumorStatus, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
 import { denounce, taxpayers } from '../sim/missions';
 import { askCoup, askSponsor, askTaxStrike, askUprising } from '../sim/throne';
 import { panelFor } from '../sim/panel';
@@ -229,7 +229,8 @@ export class WorldScene extends Phaser.Scene {
       for (let i = 0; i < n; i++) {
         const x = c.pos.x * TILE + (i - (n - 1) / 2) * 11, y = c.pos.y * TILE - 26;
         const img = this.add.image(x, y, key).setDepth(9800).setScale(1.3);
-        this.tweens.add({ targets: img, y: y - 26, alpha: 0, duration: 1400, delay: i * 120, ease: 'Sine.easeOut', onComplete: () => img.destroy() });
+        // Les cœurs montent ; le cœur brisé tombe.
+        this.tweens.add({ targets: img, y: d > 0 ? y - 26 : y + 14, alpha: 0, duration: 1400, delay: i * 120, ease: d > 0 ? 'Sine.easeOut' : 'Quad.easeIn', onComplete: () => img.destroy() });
       }
     }
   }
@@ -490,6 +491,10 @@ export class WorldScene extends Phaser.Scene {
       { label: '« Que penses-tu de… ? »', action: () => this.choosePerson('Que penses-tu de… ?', npc, (id) => this.answer(npc, askOpinion(w, npc, id)), { includeMe: true }) },
       { label: '« Quel est ton rôle ? »', action: () => this.answer(npc, explainRole(w, npc)) },
     ];
+    options.push({ label: '« Quelle est la justice ici ? »', action: () => this.answer(npc, explainJustice(w, npc)) });
+    if (w.charges.capitaine === npc.id || w.charges.roi === npc.id) {
+      options.push({ label: '« Comment fonctionne un procès ? »', action: () => this.answer(npc, explainTrial(w, npc)) });
+    }
     if (npc.cls === 'garde' || w.charges.roi === npc.id) {
       options.push({ label: '« Qui la garde recherche-t-elle ? »', action: () => this.answer(npc, askJustice(w, npc)) });
       options.push({ label: '« Que va-t-il arriver à… ? »', action: () => this.choosePerson('Que va-t-il arriver à… ?', npc, (id) => this.answer(npc, askFate(w, npc, id)), { includeMe: true }) });

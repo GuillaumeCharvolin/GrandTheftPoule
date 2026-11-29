@@ -447,8 +447,8 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 - **À observer** : en bas, « Ta rumeur : … (2 y croient) ». C'est un seul et même mensonge, pas deux.
 
 ### B5. Le dossier et le procès qui compte
-- **À faire (la règle)** : demande son rôle à un garde (Demander → ton rôle).
-- **À observer** : « Pour arrêter quelqu'un, il me faut deux preuves : quelqu'un qui l'a vu faire (chaque témoin compte), l'objet du crime sur lui, ou trois personnes qui le racontent. Au procès, chaque proche qui le défend efface une preuve (deux au plus). »
+- **À faire (la règle)** : au capitaine ou au roi, Demander → « Comment fonctionne un procès ? ».
+- **À observer** : « … il faut deux preuves pour l'arrêter : chaque témoin qui l'a vu faire, l'objet du crime trouvé sur lui, ou 3 personnes qui le racontent. Le procès a lieu le lendemain à 8 h… »
 - **À faire (accuser)** : à un garde, au capitaine ou au roi, Dire… → **Accuser quelqu'un…** → Raoul → a volé → Josse.
 - **À observer** : il répond avec l'état du dossier : « J'ai 0 preuve sur 2. Il me faut encore quelqu'un qui l'a vu faire, ou l'objet volé sur lui, ou que 3 personnes le racontent (1 pour l'instant). » Répète la rumeur à deux autres villageois puis réaccuse : le compte monte.
 - **À faire (le procès)** : jour 5, tue le roi seul dans la grande salle ; glisse la dague dans la poche de Thibaut avant 22 h ; fais raconter « Thibaut a tué Aldric » à trois personnes (Gautier, Gervais, Aude) ; dénonce Thibaut à un garde pour qu'il le fouille.
@@ -464,3 +464,12 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 - **À observer** : « La garde recherche : toi (le vol chez Josse). »
 - **La taverne** : demande son rôle au tavernier : il explique que sa bière assomme les hommes (les femmes n'y touchent pas) et que le pain soigne et fait se tourner vers toi celui qui le reçoit. Près de lui, il lance parfois « Ma bière assomme un homme ! ».
 - **Déjà là** : la victime réagit sur-le-champ (« Hé ! » bousculée, « Rends-moi ça ! » volée, « Au voleur ! » pour les témoins).
+
+### Retours du test B (corrections)
+- **Colin a son épée** : regarde Colin à la caserne, il porte une épée comme les autres gardes.
+- **Recherché = toute la garde le sait** : vole sous les yeux d'un garde, puis va te placer **juste derrière** un autre garde éveillé (à deux pas, même s'il te tourne le dos) : il se retourne et vient t'arrêter (« Colin vient t'arrêter, pour… »). Un garde qui dort ne te voit pas.
+- **Le cœur brisé** : bouscule Josse : un cœur rouge sombre fendu en deux **tombe** (les cœurs, eux, montent).
+- **Les questions sur la justice** :
+  - à n'importe qui, Demander → « Quelle est la justice ici ? » : voler = amende (cachot pour le trésor), frapper = cachot et moitié de l'or saisie, tuer = la mort ; bousculer n'est pas un crime sauf noyade ; achever à terre ou poignarder dans le dos = meurtre ; le roi est au-dessus des lois ;
+  - au capitaine et au roi seulement : « Comment fonctionne un procès ? » ;
+  - « Quel est ton rôle ? » est redevenu court (le garde : « Je monte la garde et j'arrête ceux que la garde recherche… »).

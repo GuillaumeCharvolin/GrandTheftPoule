@@ -39,5 +39,6 @@ export const START_ITEMS: ItemDef[] = [
   { kind: 'epee', owner: 'gautier', carriedBy: 'gautier' },
   { kind: 'epee', owner: 'roland', carriedBy: 'roland' },
   { kind: 'epee', owner: 'thibaut', carriedBy: 'thibaut' },
+  { kind: 'epee', owner: 'colin', carriedBy: 'colin' },
 ];
 

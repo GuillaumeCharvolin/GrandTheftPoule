@@ -3,6 +3,8 @@ import { World } from '../src/sim/world';
 import { learn } from '../src/sim/memory';
 import { judge } from '../src/sim/justice';
 import { askJustice } from '../src/sim/talk';
+import { isAsleep, lineOfSight } from '../src/sim/perception';
+import type { Character } from '../src/sim/character';
 
 const theft = (w: World) => w.addFact({ actor: 'joueur', verb: 'prend', item: 'poule', itemOwner: 'josse', crime: 'vol', pos: { x: 14.5, y: 22.5 } });
 
@@ -27,5 +29,27 @@ describe('la justice dit sa cause', () => {
     learn(w, w.byId('aude')!, e, 'vu');
     judge(w, w.byId('thibaut')!);
     expect(w.wanted.joueur?.reason).toBe('le vol chez Josse (hier) : Josse l\'a raconté à Thibaut');
+  });
+});
+
+describe('recherché = toute la garde le sait', () => {
+  it('un autre garde, éveillé, te reconnaît tout près de lui, même de dos, et vient t\'arrêter', () => {
+    const w = new World({ startDay: 2, startHour: 10 });
+    const t = w.byId('thibaut')!;
+    learn(w, t, theft(w), 'vu');
+    judge(w, t);
+    // Un garde éveillé, avec une case libre juste derrière lui.
+    const behind = (g: Character) => ({ x: g.pos.x - g.facing.x * 1.8, y: g.pos.y - g.facing.y * 1.8 });
+    const g = w.npcs.find((n) => n.cls === 'garde' && n !== t && !isAsleep(n) &&
+      w.map.walkable(Math.floor(behind(n).x), Math.floor(behind(n).y)) && lineOfSight(w.map, n.pos, behind(n)))!;
+    expect(g).toBeDefined();
+    expect(g.memory.some((m) => m.eventId === w.wanted.joueur!.eventId)).toBe(true);
+    let arrested = false;
+    for (let i = 0; i < 40 && !arrested; i++) {
+      w.player.pos = behind(g);
+      w.step(1 / 20);
+      arrested = g.brain.mode === 'arrestation';
+    }
+    expect(arrested).toBe(true);
   });
 });

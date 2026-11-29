@@ -77,14 +77,10 @@ export function declareWanted(world: World, culpritId: string, sentence: Sentenc
   const reason = reasonFor(world, fresh.length ? fresh : all, by) ?? current?.reason;
   world.wanted[culpritId] = { sentence, eventId: e.id, crimes: all, trial: needsTrial, reason };
   learn(world, by, e, 'vu');
-  // Une décision du roi ou du capitaine est un ordre : les gardes présents l'entendent,
-  // les autres l'apprendront en croisant un garde qui la connaît (voir guardsShareOrders).
-  if (world.charges.roi === by.id || world.charges.capitaine === by.id) {
-    for (const g of world.npcs) {
-      if (g.alive && g.cls === 'garde' && distance(g.pos, by.pos) <= 8 && canSee(world.map, g, by.pos, world.clock.hour)) {
-        learn(world, g, e, 'entendu', by.id);
-      }
-    }
+  // Un avis de recherche passe aussitôt à toute la garde (un raccourci assumé : « la garde te recherche »
+  // doit vouloir dire que n'importe quel garde peut t'arrêter).
+  for (const g of world.npcs) {
+    if (g.alive && g !== by && g.cls === 'garde') learn(world, g, e, 'entendu', by.id);
   }
   const c = world.byId(culpritId);
   if (c?.isPlayer) world.say(`La garde te recherche${reason ? ` pour ${reason}` : ''}. Tu risques ${SENTENCE_LABEL[sentence]}.`);

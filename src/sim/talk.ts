@@ -393,15 +393,25 @@ export function askRelations(world: World, npc: Character, friends: boolean): Re
   return { ok: true, text: friends ? `Ceux qui comptent pour moi : ${list.join(', ')}.` : `Je ne supporte pas : ${list.join(', ')}.` };
 }
 
+/** « Quelle est la justice ici ? » : les crimes et leurs peines (tout le monde le sait). */
+export function explainJustice(_world: World, _npc: Character): Reply {
+  return { ok: true, text: 'Voler, c\'est une amende (le cachot si on vole le trésor du roi). Frapper quelqu\'un, c\'est le cachot jusqu\'au matin, et la garde saisit la moitié de ton or. Tuer, c\'est la mort. Bousculer n\'est pas un crime… sauf si l\'autre tombe à l\'eau. Assommer, c\'est une bagarre ; achever quelqu\'un à terre ou le poignarder dans le dos, c\'est un meurtre. Et le roi, lui, est au-dessus des lois.' };
+}
+
+/** « Comment fonctionne un procès ? » : au capitaine et au roi, ceux qui jugent. */
+export function explainTrial(_world: World, _npc: Character): Reply {
+  return { ok: true, text: `Un garde qui voit un crime arrête le coupable sur-le-champ. Sinon, il faut deux preuves pour l'arrêter : chaque témoin qui l'a vu faire, l'objet du crime trouvé sur lui, ou ${TUNING.rumeurPreuve} personnes qui le racontent. Le procès a lieu le lendemain à ${TUNING.heureProces} h : il est coupable si ses preuves sont plus nombreuses que ses défenseurs, les proches qui l'apprécient et ne croient pas l'accusation (${TUNING.defenseursMax} au plus). Innocent, on cherche qui a lancé la rumeur.` };
+}
+
 /** « Quel est ton rôle ? » : chacun explique ce qu'il fait (et donc comment marche le monde). */
 export function explainRole(world: World, npc: Character): Reply {
   const ch = world.charges;
-  if (ch.roi === npc.id) return { ok: true, text: 'Je règne. Je nomme le collecteur, le capitaine et les nobles, et je juge les crimes de sang : un procès a lieu à 8 h, le lendemain de l\'arrestation. Je pèse les témoignages contre ce que je sais de l\'accusé et ceux qui parlent pour lui.' };
-  if (ch.capitaine === npc.id) return { ok: true, text: 'Je commande la garde. Les gardes me rapportent les crimes ; je juge les vols à la réunion du jour 4 et j\'y verse la paie. Quand un crime n\'est connu que par des rumeurs, l\'accusé est arrêté et jugé le lendemain à 8 h.' };
+  if (ch.roi === npc.id) return { ok: true, text: 'Je règne. Je nomme les nobles, le capitaine et le collecteur, et je juge les crimes de sang. Le soir, je compte mes nobles.' };
+  if (ch.capitaine === npc.id) return { ok: true, text: 'Je commande la garde : les gardes me rapportent ce qu\'ils voient, et je juge les vols et les coups. Je choisis les gardes et le tavernier, et le soir je compte mes hommes.' };
   if (ch.tavernier === npc.id) return { ok: true, text: 'Je tiens la taverne : je vends du pain et de la bière. Ma bière est forte : offerte à un homme, elle l\'assomme net (les femmes, elles, n\'y touchent pas). Le pain, lui, soigne, et celui à qui tu en offres se tourne vers toi pour te remercier. Le soir, tout le village y passe… et tout s\'y raconte. C\'est le capitaine qui m\'a confié la taverne ; le soir, je remarque qui manque au village.' };
   if (ch.collecteur === npc.id) return { ok: true, text: 'Je collecte l\'impôt du roi, chaque jour 1 au matin, escorté par des gardes si j\'en trouve. Je le dépose au trésor avant 13 h.' };
   switch (npc.cls) {
-    case 'garde': return { ok: true, text: 'Je monte la garde et je fais respecter la loi. Pour arrêter quelqu\'un, il me faut deux preuves : quelqu\'un qui l\'a vu faire (chaque témoin compte), l\'objet du crime sur lui, ou trois personnes qui le racontent. Au procès, chaque proche qui le défend efface une preuve (deux au plus). Celui qui est pris sur le fait est arrêté sur-le-champ : l\'amende pour un vol, le cachot pour une agression, la mort pour un meurtre. Assommer quelqu\'un, c\'est une bagarre ; l\'achever à terre, ou le poignarder dans le dos, c\'est un meurtre. Entre nous… si le roi nous décevait, la garde suivrait le capitaine, et le capitaine suivrait l\'homme que ses gardes respectent.' };
+    case 'garde': return { ok: true, text: 'Je monte la garde et j\'arrête ceux que la garde recherche. Entre nous… si le roi nous décevait, la garde suivrait le capitaine, et le capitaine suivrait l\'homme que ses gardes respectent.' };
     case 'courtisan': return { ok: true, text: 'Je sers à la cour. Si le roi venait à mourir, c\'est nous, les nobles, qui voterions pour le prochain, le lendemain matin. Les cadeaux et les belles paroles ont toujours pesé dans nos votes… Un roi assassiné nous rendrait méfiants envers les étrangers, sauf si l\'assassin était condamné avant le vote.' };
     case 'marchand': return { ok: true, text: 'Je viens de l\'Est chaque jour de marché. J\'achète tout, sans poser de questions.' };
     default: return { ok: true, text: 'Je travaille dur, et je paie l\'impôt au roi chaque jour 1. Si quelqu\'un en qui on croit nous le demandait, on cesserait de payer. Sans or, le roi ne paierait plus ses gardes… et le peuple choisirait son roi.' };

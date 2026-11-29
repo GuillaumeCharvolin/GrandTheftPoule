@@ -36,9 +36,8 @@ describe('N1 / N2 : le vote des nobles', () => {
     w.giveItem(thibaut, w.createItem('dague', 'joueur')); // glissée dans sa poche (R)
     const guard = w.npcs.find((n) => n.cls === 'garde' && n.alive)!;
     expect(search(w, guard, thibaut).found).toBe(true);
+    // Toute la garde le recherche : il est vite arrêté, et jugé le lendemain à 8 h, avant le vote de 9 h.
     runTo(w, 6, 9.5);
-    expect(w.messages.some((m) => m.text.startsWith('La cour reporte le vote'))).toBe(true);
-    runTo(w, 7, 9.5);
     expect(w.messages.some((m) => m.text.startsWith('Procès de Thibaut : coupable, 2 preuves'))).toBe(true);
     expect(w.messages.some((m) => m.text.startsWith('La cour est rassurée'))).toBe(true);
     expect(w.charges.roi).toBe('joueur');

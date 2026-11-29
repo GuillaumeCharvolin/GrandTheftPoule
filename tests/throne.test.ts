@@ -189,7 +189,7 @@ describe('ce que la cour sait de la mort du roi', () => {
 });
 
 describe('les ordres de la garde', () => {
-  it('un avis de recherche passe de garde en garde, il ne se téléporte pas', async () => {
+  it('un avis de recherche passe aussitôt à toute la garde (v0.2 : « recherché » veut dire que tout garde peut t\'arrêter)', async () => {
     const { declareWanted } = await import('../src/sim/justice');
     const { knows } = await import('../src/sim/memory');
     const world = new World({ startDay: 2, startHour: 10 });
@@ -198,12 +198,8 @@ describe('les ordres de la garde', () => {
     const e = world.addFact({ actor: 'joueur', verb: 'prend', item: 'or', itemOwner: 'josse', crime: 'vol', pos: hugo.pos });
     declareWanted(world, 'joueur', 'amende', [e.id], hugo);
     const order = world.wanted.joueur!.eventId;
-    expect(knows(world.byId('gautier')!, order)).toBe(false);
-    // Hugo rejoint la porte du château : Gautier l'apprend en le voyant.
-    hugo.pos = { x: 50.5, y: 17.5 };
-    world.byId('gautier')!.facing = { x: 1, y: 0 };
-    for (let i = 0; i < 2 * 20; i++) world.step(1 / 20);
-    expect(knows(world.byId('gautier')!, order)).toBe(true);
+    for (const g of world.npcs.filter((n) => n.cls === 'garde')) expect(knows(g, order)).toBe(true);
+    expect(knows(world.byId('josse')!, order)).toBe(false);
   });
 });
 

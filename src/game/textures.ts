@@ -303,9 +303,16 @@ export function makeBubbleIcons(scene: Phaser.Scene): void {
     g.fillCircle(3.5, 4, 3); g.fillCircle(8.5, 4, 3); g.fillTriangle(0.6, 5, 11.4, 5, 6, 11.5);
   };
   draw('coeur', (g) => heart(g, 0xe0245e));
+  // Le cœur brisé : deux moitiés rouge sombre, fendues en zigzag et un peu écartées.
   draw('coeur_brise', (g) => {
-    heart(g, 0x6b6b7a);
-    g.lineStyle(2, 0x1a1a1a); g.lineBetween(6, 1, 4.5, 5); g.lineBetween(4.5, 5, 7, 7); g.lineBetween(7, 7, 5.5, 11);
+    const zig = [[6, 3], [4.9, 5.4], [6.7, 7.4], [5.3, 9.4], [6, 11.5]];
+    const left = [[6, 11.5], [1.4, 6.8], [0.4, 4.8], [0.6, 2.8], [1.7, 1.3], [3.4, 0.7], [5, 1.3]];
+    const right = left.map(([a, b]) => [12 - a, b]);
+    const half = (out: number[][], dx: number, dy: number) =>
+      g.fillPoints([...out, ...zig].map(([a, b]) => ({ x: a + dx, y: b + dy })) as Phaser.Math.Vector2[], true);
+    g.fillStyle(0xa3203f);
+    half(left, -0.6, 0.3);
+    half(right, 0.6, -0.3);
   });
   draw('oui', (g) => { g.lineStyle(3, 0x2e9e44); g.lineBetween(1, 6, 5, 10); g.lineBetween(5, 10, 11, 2); });
   draw('non', (g) => { g.lineStyle(3, 0xd03030); g.lineBetween(2, 2, 10, 10); g.lineBetween(10, 2, 2, 10); });

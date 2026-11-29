@@ -804,3 +804,7 @@ Le jeu s'appelle **Grand Theft Poule** (dépôt renommé, rendu public). Les Jok
 
 ## Les poules (décision)
 Les quatre idées sont gardées : poules vivantes, une poule caquette même dans une poche (elle trahit son porteur, voleur ou victime d'un coup monté), la ponte (un œuf par matin), la Poule d'Or du roi. Pour que ce soit honnête aussi : **acheter un œuf** à un propriétaire, qui éclot en **ta** poule et pond pour toi. La v0.2 passe à quatre étapes : A. village, B. lisibilité, C. poules, D. réglages.
+
+## Poules reportées, procès validé
+- **Les poules passent en v0.3** (un vrai système). Précisions : le tavernier rachète au quart de la valeur, poules et œufs valent plus, Josse et un autre paysan ont deux poules de couleurs différentes (deux ventes par jour au plus) ; logique générale : un paysan qui a des animaux vend leur produit (un par jour et par animal).
+- **Le procès** (dossier, 2 preuves pour arrêter, 3 personnes pour qu'une rumeur compte, un défenseur par proche, la fouille pour l'objet) : **validé**.

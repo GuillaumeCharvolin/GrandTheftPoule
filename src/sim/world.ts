@@ -17,7 +17,7 @@ import { vacate, type Vacancy } from './succession';
 import { releaseFrom, resetBrain } from './intentions';
 import { doorOpen, findBuildings, inBuilding, tileKey, type Building } from './buildings';
 import { evidenceTick, noticeThefts, type Belonging } from './evidence';
-import { payGuards, runVote } from './throne';
+import { runVote } from './throne';
 import { TUNING } from '../data/tuning';
 import { CHARGE_LABEL, chargesOf, type ChargeId, type Charges } from './charges';
 import type { RequestKind } from './character';
@@ -288,7 +288,6 @@ export class World {
       }
     }
     judge(this, cap, true);
-    payGuards(this, present);
     // Tous les gardes présents apprennent qui est recherché.
     for (const w of Object.values(this.wanted)) {
       const e = this.eventById(w.eventId);

@@ -126,7 +126,7 @@ export const TUNING = {
   poursuiteMax: 14,
 
   // ── Le trône ──
-  paieGarde: 4,
+  paieGarde: 1,
   /** Part des heures où la patrouille passe par le pont (sinon, elle reste côté village). */
   rondePont: 0.3,
   /** Part de son or que la garde saisit quand on va au cachot (versée au trésor). */
@@ -139,7 +139,7 @@ export const TUNING = {
   painSoin: 4,
   depensesCour: 10,
   /** Un garde non payé en veut au roi. */
-  gardeNonPaye: -15,
+  gardeNonPaye: -20, // deux matins sans paie : la garde lâche le roi (respectRoi 30)
   /** Heure du vote des nobles après la mort du roi. */
   heureVote: 9,
 
@@ -149,14 +149,12 @@ export const TUNING = {
   coupGardesJoueur: 40,
   coupGardesRoi: 0,
   coupGardesNobles: 10,
-  /** Un paysan accepte de ne plus payer l'impôt au-delà de cette opinion envers toi. */
-  grevePaysan: 40,
   /** Opinion envers toi pour qu'un paysan te soutienne quand le trésor est vide. */
   peupleSoutien: 40,
 
   // ── Charges ──
   impot: 5,
-  /** Ce que gagne chaque jour un travailleur (paysan, artisan) : de quoi payer l'impôt. Sans grève, le royaume tient (30 d'impôt, 30 de dépenses par semaine). */
+  /** Ce que gagne chaque jour un travailleur (paysan, artisan) : de quoi payer l'impôt. Le royaume tient (30 d'impôt ; paie 5 par jour, fête 10). */
   revenuJournalier: 1,
   /** Heure limite pour trouver une escorte, puis pour finir la tournée. */
   collecteEscorteJusqua: 8.75,

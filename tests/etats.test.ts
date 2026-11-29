@@ -2,7 +2,6 @@
 import { World } from '../src/sim/world';
 import { DAY_SECONDS } from '../src/sim/time';
 import { treasury } from '../src/sim/throne';
-import { collectTax } from '../src/sim/talk';
 
 const step = (w: World, s: number) => { for (let i = 0; i < s * 20; i++) w.step(1 / 20); };
 const knowsVerb = (w: World, id: string, verb: string) =>
@@ -25,19 +24,11 @@ describe('les faits « états »', () => {
     expect(world.events.some((e) => e.verb === 'tresor-vole')).toBe(false);
   });
 
-  it('trésor vide au jour 4 : les gardes ne sont pas payés, et ils le savent', () => {
-    const world = new World({ startDay: 4, startHour: 19.5 });
+  it('trésor vide : au matin, les gardes ne sont pas payés, et ils le savent', () => {
+    const world = new World({ startDay: 4, startHour: 6 });
     treasury(world)!.gold = 0;
-    while (world.clock.t < 3 * DAY_SECONDS + (21.2 / 24) * DAY_SECONDS) world.step(1 / 20);
+    while (world.clock.t < 3 * DAY_SECONDS + (7.2 / 24) * DAY_SECONDS) world.step(1 / 20);
     expect(knowsVerb(world, 'gautier', 'non-paye')).toBe(true);
-  });
-
-  it('un paysan en grève qui refuse l\'impôt : le fait se sait', () => {
-    const world = new World({ startDay: 2, startHour: 10 });
-    const josse = world.byId('josse')!;
-    josse.onStrike = true;
-    collectTax(world, josse);
-    expect(world.events.some((e) => e.verb === 'refuse-impot')).toBe(true);
   });
 
 });
@@ -45,16 +36,16 @@ describe('les faits « états »', () => {
 describe('l\'économie du royaume', () => {
   const runTo = (w: World, d: number, h: number) => { while (w.clock.t < (d - 1) * DAY_SECONDS + (h / 24) * DAY_SECONDS) w.step(1 / 20); };
 
-  it('sans grève, le royaume tient : les gardes sont payés deux semaines de suite', () => {
+  it('le royaume tient : les gardes sont payés deux semaines de suite', () => {
     const world = new World({ startDay: 1, startHour: 6 });
     runTo(world, 9, 21.5);
     expect(world.events.some((e) => e.verb === 'non-paye')).toBe(false);
   });
 
-  it('grève générale : dès le jour 9, les gardes ne sont plus payés', () => {
-    const world = new World({ startDay: 1, startHour: 6 });
-    for (const c of world.npcs) c.onStrike = true;
-    runTo(world, 9, 21.5);
+  it('trésor pillé : les gardes ne sont plus payés jusqu\'au prochain impôt', () => {
+    const world = new World({ startDay: 2, startHour: 6 });
+    treasury(world)!.gold = 0;
+    runTo(world, 3, 7.5);
     expect(world.events.some((e) => e.verb === 'non-paye')).toBe(true);
   });
 });

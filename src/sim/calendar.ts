@@ -5,7 +5,7 @@ import { TUNING } from '../data/tuning';
 import { emptyPockets } from './evidence';
 import { buryTheDead, eveningRollCall, expectSpouses, expectTax } from './memory';
 import { hourlyDuties, startCollecte } from './missions';
-import { courtExpenses, keepPromises, expectKing } from './throne';
+import { courtExpenses, keepPromises, expectKing, payGuards } from './throne';
 import type { World } from './world';
 
 const HANDLERS: Record<CalendarId, (world: World) => void> = {
@@ -21,6 +21,7 @@ const HANDLERS: Record<CalendarId, (world: World) => void> = {
   'attente-impot': expectTax,
   'depenses-cour': courtExpenses,
   'reunion-gardes': (w) => w.guardsMeeting(),
+  paie: payGuards,
   poches: emptyPockets,
   'attente-epoux': expectSpouses,
   appel: eveningRollCall,

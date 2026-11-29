@@ -5,7 +5,6 @@
 //   Dire…     du bien de quelqu'un · du mal de quelqu'un · un fait (vrai… ou faux)
 //   Proposer… de l'or · un objet · ton aide (une heure de travail) · acheter / vendre
 
-import { refuseTax } from './throne';
 import { isKO, type Character } from './character';
 import type { Crime, WorldEvent } from './actions';
 import { COURONNE, ITEM_INFO, itemLabel, type ItemKind } from './items';
@@ -353,10 +352,6 @@ export function work(world: World, npc: Character, hours = 1): Reply {
 /** Le joueur collecteur réclame l'impôt à un chef de foyer. */
 export function collectTax(world: World, npc: Character): Reply {
   const p = world.player;
-  if (npc.onStrike) {
-    refuseTax(world, npc, p);
-    return { ok: false, text: 'Plus un sou pour le roi !' };
-  }
   if (npc.gold < TUNING.impot) return { ok: false, text: 'Je n\'ai pas un sou.' };
   if (opinion(npc, p.id) + TUNING.officialBonus < 0) return { ok: false, text: 'Pas pour toi, collecteur.' };
   const k = `impot:${world.clock.day}`;
@@ -397,7 +392,7 @@ const CUSTOM: Record<number, string | undefined> = {
   1: 'le jour de l\'impôt : la collectrice fait sa tournée le matin',
   2: undefined,
   3: 'jour de marché : le marchand de l\'Est est sur la place',
-  4: 'la réunion des gardes, de 20 h à 22 h : ils touchent leur paie, et le capitaine juge les petits vols',
+  4: 'la réunion des gardes, de 20 h à 22 h : le capitaine juge les petits vols',
   5: 'la fête : le soir, tout le village est à la taverne ou sur la place… sauf le roi, qui reste dans sa grande salle',
 };
 
@@ -449,7 +444,7 @@ export function explainRole(world: World, npc: Character): Reply {
     case 'garde': return { ok: true, text: 'Je monte la garde et j\'arrête ceux que la garde recherche. Entre nous… si le roi nous décevait, la garde suivrait le capitaine, et le capitaine suivrait l\'homme que ses gardes respectent.' };
     case 'courtisan': return { ok: true, text: 'Je sers à la cour. Si le roi venait à mourir, c\'est nous, les nobles, qui voterions pour le prochain, le lendemain matin. Les cadeaux et les belles paroles ont toujours pesé dans nos votes… Un roi assassiné nous rendrait méfiants envers les étrangers, sauf si l\'assassin était condamné avant le vote.' };
     case 'marchand': return { ok: true, text: 'Je viens de l\'Est chaque jour de marché. J\'achète tout, sans poser de questions.' };
-    default: return { ok: true, text: 'Je travaille dur, et je paie l\'impôt au roi chaque jour 1. Si quelqu\'un en qui on croit nous le demandait, on cesserait de payer. Sans or, le roi ne paierait plus ses gardes… et le peuple choisirait son roi.' };
+    default: return { ok: true, text: 'Je travaille dur, et je paie l\'impôt au roi chaque jour 1. Avec, il paie ses gardes chaque matin. Si son trésor était vide… le peuple choisirait son roi.' };
   }
 }
 

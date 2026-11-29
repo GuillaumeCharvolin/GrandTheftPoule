@@ -8,7 +8,7 @@ import { attack, characterInFront, put, take } from '../src/sim/actions';
 import { makeRng } from '../src/sim/rng';
 import { askFate, askOpinion, askRumor, offerGold, speakOf, tellFact, work } from '../src/sim/talk';
 import { denounce } from '../src/sim/missions';
-import { askCoup, askTaxStrike } from '../src/sim/throne';
+import { askCoup } from '../src/sim/throne';
 import type { ItemKind } from '../src/sim/items';
 
 function invariants(world: World): string[] {
@@ -76,7 +76,6 @@ function chaos(seed: number, days: number): { errors: string[]; events: number }
       else if (r < 0.19) speakOf(world, npc(), npc().id, rnd() < 0.5);
       else if (r < 0.20) work(world, npc(), 1 + Math.floor(rnd() * 3));
       else if (r < 0.205) denounce(world, pick(world.npcs.filter((c) => c.alive && c.cls === 'garde').concat([npc()])), npc(), p());
-      else if (r < 0.21) askTaxStrike(world, npc());
       else if (r < 0.212) {
         const cap = world.charges.capitaine ? world.byId(world.charges.capitaine) : undefined;
         if (cap?.alive) askCoup(world, cap);

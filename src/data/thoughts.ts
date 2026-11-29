@@ -5,9 +5,9 @@
 // (« si l'un de nous tombait », « si deux d'entre nous tombaient »… selon les gardes en surplus), {heritiere}, {roi}, {capitaine}.
 
 export const THOUGHTS_BY_ID: Record<string, string> = {
-  aldric: 'Ma garde m\'est fidèle tant que je la paie, au jour 4, avec le trésor de la grande salle. Et le trésor se remplit de l\'impôt des paysans, au jour 1. La fête du jour 5 coûte cher, aussi.',
+  aldric: 'Ma garde m\'est fidèle tant que je la paie, chaque matin, avec le trésor qui est là, devant mon trône. Il se remplit de l\'impôt des paysans, au jour 1. La fête du jour 5 coûte cher, aussi.',
   isaure: 'Père règne. Il n\'a jamais manqué une audience : il reste dans la grande salle du matin au soir, et le soir nous veillons avec lui… sauf le soir de la fête. Un jour, ce sera moi : je suis sa fille… si la cour le veut bien.',
-  ermengarde: 'Je collecte l\'impôt au jour 1 et je le dépose au trésor avant 13 h. Les paysans grognent : s\'ils cessaient de payer, je reviendrais les mains vides.',
+  ermengarde: 'Je collecte l\'impôt au jour 1 et je le dépose au trésor, dans la grande salle, devant le trône, avant 13 h. Sans lui, le roi ne paierait plus ses gardes.',
   baudouin: 'Si le roi mourait, c\'est nous, les nobles, qui choisirions son successeur, le lendemain à 9 h. {heritiere} a le sang royal… mais une voix se gagne, par des cadeaux et des services. Un étranger ? Il faudrait d\'abord qu\'un noble le présente à la cour. Et si le roi était assassiné sans qu\'on prenne le coupable, la cour voterait entre nobles.',
   hugo: 'La garde suit le roi tant qu\'il la paie et qu\'elle le respecte. Un roi dont on raconte des crimes, on ne l\'arrête pas, bien sûr… mais mes hommes ne le respecteraient plus. Si un jour mes hommes respectaient quelqu\'un d\'autre davantage… Et {si-tombe}, je prendrais {recrue} dans la garde : c\'est le paysan que j\'apprécie le plus.',
   gautier: 'On manque toujours de bras à la garde. {Si-tombe}, le capitaine prendrait {recrue} : c\'est le paysan qu\'il apprécie le plus.',
@@ -30,10 +30,10 @@ export const THOUGHTS_BY_ID: Record<string, string> = {
 
 /** Pour une charge (si le personnage n'a pas de phrase à lui : un nouveau roi, un nouveau capitaine…). */
 export const THOUGHTS_BY_CHARGE: Record<string, string> = {
-  roi: 'Ma garde m\'est fidèle tant que je la paie, au jour 4, avec le trésor de la grande salle. Le trésor se remplit de l\'impôt des paysans.',
+  roi: 'Ma garde m\'est fidèle tant que je la paie, chaque matin, avec le trésor de la grande salle. Le trésor se remplit de l\'impôt des paysans.',
   capitaine: 'La garde suit le roi tant qu\'il la paie et qu\'elle le respecte. {Si-tombe}, je prendrais {recrue} dans la garde : c\'est le paysan que j\'apprécie le plus.',
   tavernier: 'Je tiens la taverne. Le soir, tout le village passe ici, et je remarque vite qui manque.',
-  collecteur: 'Je collecte l\'impôt au jour 1. Si les paysans cessaient de payer, le trésor se viderait.',
+  collecteur: 'Je collecte l\'impôt au jour 1 : avec, le roi paie ses gardes chaque matin.',
 };
 
 /** Pour un métier (les nouveaux venus, ceux qui ont changé de métier). */

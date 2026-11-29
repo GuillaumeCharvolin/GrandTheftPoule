@@ -1,11 +1,11 @@
 // Le trône : comment on le perd, et comment on le prend.
 //
-// - Le TRÉSOR : l'impôt le remplit (jour 1) ; la paie des gardes (jour 4) et les dépenses de la cour (jour 5)
+// - Le TRÉSOR : l'impôt le remplit (jour 1) ; la paie des gardes (chaque matin) et les dépenses de la cour (jour 5)
 //   le vident. Des gardes non payés en veulent au roi.
 // - Trois chemins vers la couronne :
 //   1. le VOTE DES NOBLES, à la mort du roi (le lendemain matin, dans la grande salle) ;
 //   2. le COUP D'ÉTAT, demandé au capitaine, si la garde t'adore et méprise le roi et les nobles ;
-//   3. le PEUPLE : si les paysans t'aiment, ils peuvent cesser de payer l'impôt ; trésor vide → ils te couronnent.
+//   3. le PEUPLE : si les paysans t'aiment et savent le trésor vide (pillé), ils te couronnent.
 
 import { realRank } from './charges';
 import { COURONNE, type Item } from './items';
@@ -245,14 +245,6 @@ export function askCoup(world: World, captain: Character): { ok: boolean; text: 
 
 // ─── Le peuple ──────────────────────────────────────────────────────────────
 
-/** « Ne paie plus l'impôt au roi. » */
-export function askTaxStrike(world: World, npc: Character): { ok: boolean; text: string } {
-  if (npc.onStrike) return { ok: true, text: 'C\'est déjà fait. Pas un sou pour le roi !' };
-  if (opinion(npc, world.player.id) < TUNING.grevePaysan) return { ok: false, text: 'Et risquer la colère du roi ? Pas pour toi.' };
-  npc.onStrike = true;
-  return { ok: true, text: 'Tu as raison. Le roi n\'aura plus un sou de moi !' };
-}
-
 /** Les paysans (en vie) et la part de ceux qui t'aiment assez pour te suivre. */
 export function peopleSupport(world: World): { total: number; support: number } {
   const peasants = world.npcs.filter((c) => c.alive && realRank(c, world.charges) === 'paysan');
@@ -293,20 +285,24 @@ export function askUprising(world: World, npc: Character): { ok: boolean; text: 
 
 // ─── Trésor : paie et dépenses ──────────────────────────────────────────────
 
-/** Jour 4 : le capitaine paie les gardes présents à la réunion avec l'or du trésor. */
-export function payGuards(world: World, present: Character[]): void {
+/**
+ * Chaque matin, la paie : le trésor verse une pièce à chaque garde. Un trésor vide se voit dès le lendemain :
+ * chaque matin sans paie, les gardes en veulent au roi (deux matins, et ils le lâchent : voir coupObstacle).
+ */
+export function payGuards(world: World): void {
   const t = treasury(world);
   const k = king(world);
+  const guards = world.npcs.filter((g) => g.alive && g.cls === 'garde');
   const unpaid: Character[] = [];
   const before = t?.gold ?? 0;
-  for (const g of present) {
+  for (const g of guards) {
     if (t && (t.gold ?? 0) >= TUNING.paieGarde) {
       t.gold! -= TUNING.paieGarde;
       g.gold += TUNING.paieGarde;
     } else if (k) {
       // Pas payé : il en veut au roi.
       changeOpinion(g, k.id, TUNING.gardeNonPaye);
-      g.brain.say = { text: 'Pas de paie cette semaine ?!', icon: 'non', from: world.clock.t, until: world.clock.t + 4 };
+      g.brain.say = { text: 'Pas de paie ce matin ?!', icon: 'non', from: world.clock.t, until: world.clock.t + 4 };
       unpaid.push(g);
     }
   }
@@ -315,7 +311,7 @@ export function payGuards(world: World, present: Character[]): void {
   // Les gardes impayés le savent… et le raconteront (« le trésor du roi est vide ! »).
   if (unpaid.length) {
     const e = world.addFact({ actor: k?.id ?? COURONNE, verb: 'non-paye', crime: null, pos: unpaid[0].pos });
-    for (const g of present) learn(world, g, e, 'vu');
+    for (const g of unpaid) learn(world, g, e, 'vu');
   }
 }
 
@@ -365,13 +361,11 @@ export function askGuardSupport(world: World, captain: Character): { ok: boolean
 export function askPeople(world: World, npc: Character): { ok: boolean; text: string } {
   const { total, support } = peopleSupport(world);
   const t = treasury(world)?.gold ?? 0;
-  const strikers = world.npcs.filter((c) => c.alive && c.onStrike).length;
   // 1. Le moment est-il venu ? Tout dépend de l'or du roi, qui paie ses gardes.
   let when: string;
   if (t <= 0) when = 'Le roi n\'a plus un sou pour payer ses gardes : c\'est le moment ou jamais !';
   else if (t < 30) when = 'On dit que le trésor du roi s\'épuise. Quand il ne pourra plus payer ses gardes, plus rien ne nous retiendra.';
-  else when = 'Se soulever ? Tant que le roi a de l\'or pour payer ses gardes, ce serait de la folie. Il ne vit que de nos impôts : si on cessait de les payer, son trésor se viderait vite.';
-  if (strikers) when += ` Déjà ${strikers} foyer${strikers > 1 ? 's refusent' : ' refuse'} de payer l'impôt.`;
+  else when = 'Se soulever ? Tant que le roi a de l\'or pour payer ses gardes, ce serait de la folie. Son trésor est dans la grande salle, à côté du trône : s\'il était vide, plus de paie… et plus de garde fidèle.';
   // 2. Et toi, te suivrait-on ?
   const op = opinion(npc, world.player.id);
   const me = op >= TUNING.peupleSoutien ? ' Ce jour-là, moi, je te suivrai.'
@@ -387,14 +381,6 @@ export function askPeople(world: World, npc: Character): { ok: boolean; text: st
 onLearn('succession', 30, (world, c, e) => courtLearns(world, c, e));
 
 // ─── Les faits qui disent l'état du royaume ─────────────────────────────────
-
-/** `x` refuse l'impôt (grève) devant `collector` : un fait que les témoins raconteront. Une fois par jour. */
-export function refuseTax(world: World, x: Character, collector: Character): void {
-  const key = `refus-impot:${world.clock.day}`;
-  if (x.received[key]) return;
-  x.received[key] = 1;
-  world.emit({ actor: x.id, verb: 'refuse-impot', target: collector.id, crime: null, pos: x.pos });
-}
 
 /** Toutes les heures : un paysan qui ne t'apprécie plus assez reprend sa promesse de se soulever. */
 export function keepPromises(world: World): void {

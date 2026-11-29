@@ -1,6 +1,6 @@
 import { World } from '../src/sim/world';
 import { DAY_SECONDS } from '../src/sim/time';
-import { askCoup, askTaxStrike, ballot, treasury } from '../src/sim/throne';
+import { askCoup, ballot, coupObstacle, treasury } from '../src/sim/throne';
 import { opinion } from '../src/sim/social';
 
 function runUntil(world: World, day: number, hour: number): void {
@@ -9,20 +9,31 @@ function runUntil(world: World, day: number, hour: number): void {
 }
 
 describe('le trésor', () => {
-  it('le jour 4, le capitaine paie les gardes avec l\'or du trésor', () => {
-    const world = new World({ startDay: 4, startHour: 12 });
+  it('chaque matin à 7 h, le trésor paie une pièce à chaque garde', () => {
+    const world = new World({ startDay: 2, startHour: 6 });
     const before = treasury(world)!.gold!;
-    runUntil(world, 4, 21.2);
-    expect(treasury(world)!.gold!).toBeLessThan(before);
+    const gold = world.byId('gautier')!.gold;
+    runUntil(world, 2, 7.2);
+    const guards = world.npcs.filter((g) => g.cls === 'garde').length;
+    expect(treasury(world)!.gold!).toBe(before - guards);
+    expect(world.byId('gautier')!.gold).toBe(gold + 1);
   });
 
-  it('des gardes non payés en veulent au roi', () => {
-    const world = new World({ startDay: 4, startHour: 12 });
+  it('trésor vide : dès le lendemain matin les gardes en veulent au roi ; deux matins, et ils le lâchent', () => {
+    const world = new World({ startDay: 2, startHour: 6 });
     treasury(world)!.gold = 0;
     const g = world.byId('gautier')!;
     const before = opinion(g, 'aldric');
-    runUntil(world, 4, 21.2);
+    runUntil(world, 2, 7.2);
     expect(opinion(g, 'aldric')).toBeLessThan(before - 10);
+    expect(world.events.some((e) => e.verb === 'non-paye')).toBe(true);
+    // Le joueur est apprécié de la garde : seul le roi les retient encore… jusqu'au deuxième matin sans paie.
+    for (const x of world.npcs.filter((c) => c.cls === 'garde')) x.opinions.joueur = 80;
+    for (const x of world.npcs.filter((c) => c.cls === 'garde')) for (const n of world.npcs.filter((c) => c.cls === 'courtisan' && c.id !== 'aldric')) x.opinions[n.id] = 0;
+    const hugo = world.byId('hugo')!;
+    expect(coupObstacle(world, hugo)).toMatch(/fidèles/);
+    runUntil(world, 3, 7.2);
+    expect(coupObstacle(world, hugo)).toBeUndefined();
   });
 });
 
@@ -66,17 +77,6 @@ describe('chemin 2 : le coup d\'État', () => {
 });
 
 describe('chemin 3 : le peuple', () => {
-  it('un paysan qui t\'aime cesse de payer l\'impôt', () => {
-    const world = new World({ startDay: 1, startHour: 7.5 });
-    const josse = world.byId('josse')!;
-    expect(askTaxStrike(world, josse).ok).toBe(false);
-    josse.opinions.joueur = 60;
-    expect(askTaxStrike(world, josse).ok).toBe(true);
-    const goldBefore = josse.gold;
-    runUntil(world, 1, 14);
-    expect(josse.gold).toBe(goldBefore);
-  });
-
   it('le peuple ne se soulève que si tu le lui demandes, qu\'il t\'apprécie et qu\'il sait le roi ruiné', async () => {
     const { askUprising } = await import('../src/sim/throne');
     const { learn } = await import('../src/sim/memory');
@@ -140,7 +140,7 @@ describe('mort royale suspecte et progression lisible', () => {
     expect(askVote(world, world.byId('baudouin')!).text).toMatch(/Isaure : elle a le sang royal/);
     expect(askGuardSupport(world, world.byId('hugo')!).text).toMatch(/Trahir le roi/);
     // Les paysans expliquent le mécanisme : l'or du roi paie ses gardes, l'impôt le remplit.
-    expect(askPeople(world, world.byId('josse')!).text).toMatch(/payer ses gardes.*impôts/);
+    expect(askPeople(world, world.byId('josse')!).text).toMatch(/payer ses gardes.*trésor/);
     expect(askPeople(world, world.byId('josse')!).text).toMatch(/personne ici n'est prêt/);
   });
 });

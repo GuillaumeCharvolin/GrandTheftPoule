@@ -1,7 +1,6 @@
 // Le « cerveau » d'un PNJ : suivre sa mission ou le schedule de son rôle, faire ses demandes,
 // réagir à ce qu'il voit (opinions, fuite, combat).
 
-import { refuseTax } from './throne';
 import { distance, heldItemId, isKO, tileOf, type Character } from './character';
 import type { Vec } from './map';
 import { activityKey, scheduleFor, type Activity } from './roles';
@@ -163,15 +162,12 @@ function resolveRequest(world: World, from: Character, to: Character): void {
     busy,
     charges: world.charges,
     canPay: r.what === 'impot' ? to.gold >= TUNING.impot : undefined,
-    strike: r.what === 'impot' ? !!to.onStrike : undefined,
     official: r.official,
   });
   faceTowards(to, from.pos);
   speak(world, from, text.ask, text.icon);
   speak(world, to, ans.text, ans.ok ? 'oui' : 'non', 1.2);
   r.answer = ans.ok;
-  // Un refus d'impôt par grève se voit : la collectrice (et ceux qui sont là) le racontera.
-  if (r.what === 'impot' && !ans.ok && to.onStrike) refuseTax(world, to, from);
   from.brain.cooldowns[`${to.id}:${r.what}`] = world.clock.t + TUNING.requestCooldown;
   if (!ans.ok) changeOpinion(from, to.id, TUNING.refusal);
 }

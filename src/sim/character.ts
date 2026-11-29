@@ -120,8 +120,6 @@ export interface Character {
   koUntil?: number;
   /** Enfermé au cachot jusqu'à ce moment (horloge). */
   jailedUntil?: number;
-  /** A décidé de ne plus payer l'impôt au roi. */
-  onStrike?: boolean;
   /** A promis de se soulever avec le joueur contre le roi. */
   rallied?: boolean;
   /** Mort exécuté par la garde (son corps n'effraie pas : tout le monde sait pourquoi). */

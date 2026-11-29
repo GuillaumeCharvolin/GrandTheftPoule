@@ -789,3 +789,9 @@ Le jeu s'appelle **Grand Theft Poule** (dépôt renommé, rendu public). Les Jok
 - Fenêtres pour atteindre le roi : surtout un problème d'**explication** (bière, pain, fête) ; un PNJ annonce « demain c'est la fête, seul le roi n'y participe pas ».
 - **Accusation et procès à refondre** (impossible à comprendre pour le testeur) : proposition d'un **dossier visible avec des preuves qui se comptent** (section 6 de `v0.2.md`), à valider.
 - Bug corrigé : le pain figeait un PNJ en marche ; désormais il te suit des yeux seulement à l'arrêt.
+
+## v0.2 : suite (discussion)
+- Il faut **expliquer simplement** la justice : ce sont les gardes qui récitent la règle (rôle, réponses à « Accuser… », verdict avec les comptes).
+- Les villageois doivent **plus s'apprécier de base** : **équipes de trois** qui s'aiment, avec des **passerelles** entre elles. Proposition dans `v0.2.md` §7.
+- **Les objets** : un objet offert ou glissé ne doit pas se retrouver dans la main. Proposition (§8) : main = armes et outils (visibles), poche = le reste (invisible, découvert par la fouille).
+- **Deux versions en ligne** : `main` = v0.1 stable (racine du site), branche `v0.2` = version en développement (`/v0.2/`).

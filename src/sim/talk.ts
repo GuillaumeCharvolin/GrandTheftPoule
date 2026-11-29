@@ -8,7 +8,7 @@
 import { refuseTax } from './throne';
 import { isKO, type Character } from './character';
 import type { Crime, WorldEvent } from './actions';
-import { COURONNE, ITEM_INFO, itemLabel } from './items';
+import { COURONNE, ITEM_INFO, itemLabel, type ItemKind } from './items';
 import { changeOpinion, opinion, opinionLevel } from './social';
 import { describeFact, factsToTell, knows, learn } from './memory';
 import { isAsleep } from './perception';
@@ -45,6 +45,34 @@ export function canTalk(world: World, npc: Character): Reply {
 /** Le PNJ fait-il assez confiance au joueur pour le croire ? */
 function trusts(world: World, npc: Character): boolean {
   return opinion(npc, world.player.id) > TUNING.trustThreshold;
+}
+
+// ─── Ce qui n'est pas possible, dit d'avance (l'option est grisée avec la raison) ──
+
+/** Pourquoi on ne peut pas travailler avec lui maintenant (ou rien si c'est possible). */
+export function workBlocked(world: World, npc: Character): string | undefined {
+  if (!canHelp(npc)) return 'il ne travaille pas en ce moment';
+  if (hoursLeft(world, npc) <= 0) return `déjà ${TUNING.workPerDay} h aujourd'hui, reviens demain`;
+  if (opinion(npc, world.player.id) < TUNING.trustThreshold) return 'il ne veut pas de toi';
+  return undefined;
+}
+
+/** Pourquoi il n'acceptera plus de cadeau aujourd'hui. */
+export function giftBlocked(world: World, npc: Character): string | undefined {
+  return tooManyGifts(world, npc) ? `déjà ${TUNING.giftsPerDay} cadeaux aujourd'hui, reviens demain` : undefined;
+}
+
+/** Tu lui as déjà dit du bien (ou du mal) de cette personne aujourd'hui. */
+export function speakBlocked(world: World, npc: Character, aboutId: string, positive: boolean): string | undefined {
+  if (aboutId === npc.id) return undefined;
+  const k = `parole:${positive ? 'vante' : 'medit'}:${aboutId}`;
+  return (npc.brain.cooldowns[k] ?? -Infinity) > world.clock.t ? 'déjà dit aujourd\'hui' : undefined;
+}
+
+/** Ta dernière rumeur : la connaît-il déjà ? */
+export function repeatBlocked(world: World, npc: Character): string | undefined {
+  const r = world.lastRumor;
+  return r && knows(npc, r.eventId) ? 'il le sait déjà' : undefined;
 }
 
 // ─── Demander ───────────────────────────────────────────────────────────────
@@ -140,14 +168,15 @@ export const CLAIM_LABEL: Record<ClaimCrime, string> = {
 };
 
 /** Le fait existe-t-il vraiment ? */
-function realEvent(world: World, culpritId: string, crime: ClaimCrime, victimId: string): WorldEvent | undefined {
+function realEvent(world: World, culpritId: string, crime: ClaimCrime, victimId: string, item?: ItemKind): WorldEvent | undefined {
   return world.events.find((e) => {
     if (e.lie || e.verb === 'preuve') return false; // un indice n'est pas le crime lui-même
     if (crime === 'meurtre') {
       return (e.crime === 'meurtre' && e.actor === culpritId && e.target === victimId) ||
         (e.verb === 'meurt' && e.actor === victimId && e.target === culpritId && !e.legit);
     }
-    return e.crime === crime && e.actor === culpritId && (e.target === victimId || e.itemOwner === victimId);
+    return e.crime === crime && e.actor === culpritId && (e.target === victimId || e.itemOwner === victimId) &&
+      (!item || crime !== 'vol' || e.item === item);
   });
 }
 
@@ -156,10 +185,12 @@ function realEvent(world: World, culpritId: string, crime: ClaimCrime, victimId:
  * S'il est vrai, le PNJ l'apprend. S'il est faux, c'est un mensonge : le PNJ le croit s'il fait confiance
  * au joueur et que rien ne le contredit… et la rumeur part dans le village, jusqu'aux gardes.
  */
-export function tellFact(world: World, npc: Character, culpritId: string, crime: ClaimCrime, victimId: string): Reply {
+export function tellFact(world: World, npc: Character, culpritId: string, crime: ClaimCrime, victimId: string, item?: ItemKind): Reply {
   const p = world.player;
   if (culpritId === victimId) return { ok: false, text: 'Ça n\'a pas de sens.' };
-  const real = realEvent(world, culpritId, crime, victimId);
+  // Ce qui a été volé (de l'or par défaut).
+  const stolen: ItemKind | undefined = crime === 'vol' ? item ?? 'or' : undefined;
+  const real = realEvent(world, culpritId, crime, victimId, stolen);
   if (!real) world.playerLies++;
 
   // Contradictions : il sait que c'est faux.
@@ -184,12 +215,12 @@ export function tellFact(world: World, npc: Character, culpritId: string, crime:
   }
 
   // Une rumeur = un seul fait : raconter le même mensonge à plusieurs personnes, c'est la même histoire qui gagne des bouches.
-  const sameLie = world.events.find((x) => x.lie && x.actor === culpritId && x.crime === crime && x.target === victimId);
+  const sameLie = world.events.find((x) => x.lie && x.actor === culpritId && x.crime === crime && x.target === victimId && x.item === stolen);
   const e = real ?? sameLie ?? world.addFact({
     actor: culpritId, verb: crime === 'vol' ? 'prend' : 'attaque', target: victimId, crime: crime as Crime, pos: p.pos, lie: true,
-    item: crime === 'vol' ? 'or' : undefined, itemOwner: crime === 'vol' ? victimId : undefined,
+    item: stolen, itemOwner: crime === 'vol' ? victimId : undefined,
   });
-  world.lastRumor = { culprit: culpritId, crime, victim: victimId, eventId: e.id };
+  world.lastRumor = { culprit: culpritId, crime, victim: victimId, eventId: e.id, item: stolen };
   if (knows(npc, e.id)) return { ok: true, text: 'Oui, je suis au courant.' };
   learn(world, npc, e, 'entendu', p.id);
   return { ok: true, text: crime === 'meurtre' ? 'Quelle horreur ! Il faut que ça se sache.' : 'Ça alors ! Je n\'en reviens pas.' };
@@ -480,8 +511,8 @@ export function rumorStatus(world: World): { text: string; believers: number } |
  * « Accuser X de… » auprès d'un garde, du capitaine ou du roi : c'est raconter le fait (vrai ou faux),
  * et il répond par l'état du DOSSIER : combien de preuves, et ce qui manque.
  */
-export function accuse(world: World, npc: Character, culpritId: string, crime: ClaimCrime, victimId: string): Reply {
-  const r = tellFact(world, npc, culpritId, crime, victimId);
+export function accuse(world: World, npc: Character, culpritId: string, crime: ClaimCrime, victimId: string, item?: ItemKind): Reply {
+  const r = tellFact(world, npc, culpritId, crime, victimId, item);
   if (!r.ok) return r;
   const kind = crime === 'vol' ? 'vol' : crime === 'agression' ? 'coup' : 'meurtre';
   const c = { culprit: culpritId, victim: victimId, kind } as const;

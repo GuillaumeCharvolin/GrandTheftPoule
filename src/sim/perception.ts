@@ -6,7 +6,7 @@ import type { GridMap, Vec } from './map';
 export const VISION_DAY = 8;
 export const VISION_NIGHT = 3.5;
 /** En dessous de cette distance, on remarque quelqu'un même dans son dos. */
-const NOTICE_RADIUS = 1.4;
+export const NOTICE_RADIUS = 1.4;
 
 export function isAsleep(c: Character): boolean {
   return !c.isPlayer && c.brain.mode === 'routine' && c.brain.activityLabel.startsWith('dort') && c.brain.path.length === 0 &&

@@ -3,12 +3,12 @@
 import Phaser from 'phaser';
 import { World } from '../sim/world';
 import { CLASS_LABEL, isKO, type Character } from '../sim/character';
-import { isAsleep, isBehind } from '../sim/perception';
+import { isAsleep, isBehind, lineOfSight, NOTICE_RADIUS, visionRadius } from '../sim/perception';
 import { attack, buy, consume, BUYERS, characterInFront, itemInReach, isWorking, put, sell, shopOf, take, TALK_REACH, type ActionResult } from '../sim/actions';
-import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
+import { COURONNE, ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
-import { accuse, askFate, askJustice, explainJustice, explainRole, explainTrial, hoursLeft, askOpinion, canHelp, isWorker, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, rumorStatus, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
+import { accuse, askFate, askJustice, explainJustice, explainRole, explainTrial, hoursLeft, askOpinion, isWorker, giftBlocked, repeatBlocked, speakBlocked, workBlocked, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, rumorStatus, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
 import { denounce, taxpayers } from '../sim/missions';
 import { askCoup, askSponsor, askTaxStrike, askUprising } from '../sim/throne';
 import { panelFor } from '../sim/panel';
@@ -60,6 +60,9 @@ export class WorldScene extends Phaser.Scene {
   private history: { t: number; json: string }[] = [];
   private historyHour = -1;
   debug = false;
+  /** Triche V : afficher les portées (vue, proximité, parole, reconnaissance des gardes). */
+  showRanges = false;
+  private rangesGfx?: Phaser.GameObjects.Graphics;
   private views = new Map<string, CharView>();
   private itemViews = new Map<string, Phaser.GameObjects.Image>();
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
@@ -143,7 +146,7 @@ export class WorldScene extends Phaser.Scene {
     this.scene.launch('ui');
 
     const kb = this.input.keyboard!;
-    this.keys = kb.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,Z,Q,T,B,TAB,E,R,F,C,N,U,SPACE') as Record<string, Phaser.Input.Keyboard.Key>;
+    this.keys = kb.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,Z,Q,T,B,V,TAB,E,R,F,C,N,U,SPACE') as Record<string, Phaser.Input.Keyboard.Key>;
     kb.addCapture('TAB,SPACE');
   }
 
@@ -170,6 +173,10 @@ export class WorldScene extends Phaser.Scene {
       const just = Phaser.Input.Keyboard.JustDown;
       if (just(k.B)) this.rewind();
       if (just(k.TAB)) this.debug = !this.debug;
+      if (just(k.V)) {
+        this.showRanges = !this.showRanges;
+        if (this.showRanges) this.world.say('Portées (V) : jaune = ce que voit chacun (les murs bloquent), cercle blanc = il sent qui est tout près, même dans son dos ; rouge = un garde te reconnaît si tu es recherché ; bleu = ta portée pour parler.');
+      }
       if (just(k.E)) this.report(take(this.world, p));
       if (just(k.R)) this.report(put(this.world, p));
       if (just(k.SPACE)) this.report(attack(this.world, p));
@@ -202,6 +209,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.syncViews();
     this.showHearts();
+    this.drawRanges();
     this.updateHighlight(canAct);
     for (const d of this.doors) {
       // Ouverte si on peut entrer, ou tant que quelqu'un la franchit (les habitants ont la clé).
@@ -233,6 +241,45 @@ export class WorldScene extends Phaser.Scene {
         this.tweens.add({ targets: img, y: d > 0 ? y - 26 : y + 14, alpha: 0, duration: 1400, delay: i * 120, ease: d > 0 ? 'Sine.easeOut' : 'Quad.easeIn', onComplete: () => img.destroy() });
       }
     }
+  }
+
+  /** Triche V : les portées de détection des PNJ proches, pour vérifier qu'elles sont cohérentes. */
+  private drawRanges(): void {
+    if (!this.rangesGfx) this.rangesGfx = this.add.graphics().setDepth(9500);
+    const g = this.rangesGfx.clear();
+    if (!this.showRanges) return;
+    const w = this.world;
+    const p = w.player;
+    const half = Math.acos(-0.2); // le champ de vision : un peu plus qu'un demi-cercle (voir perception.ts)
+    const R = visionRadius(w.clock.hour) * TILE;
+    for (const c of w.npcs) {
+      if (!c.alive || c.offmap || Math.hypot(c.pos.x - p.pos.x, c.pos.y - p.pos.y) > 16) continue;
+      const x = c.pos.x * TILE, y = c.pos.y * TILE;
+      if (isAsleep(c) || isKO(c, w.clock.t)) {
+        g.lineStyle(1, 0x8888aa, 0.6).strokeCircle(x, y, 8);
+        continue;
+      }
+      // Le champ de vision, coupé par les murs (lancer de rayons, comme perception.ts).
+      const a = Math.atan2(c.facing.y, c.facing.x);
+      const pts: { x: number; y: number }[] = [{ x, y }];
+      const rays = 36;
+      for (let i = 0; i <= rays; i++) {
+        const t = a - half + (2 * half * i) / rays;
+        let d = 0;
+        while (d < R / TILE) {
+          const nd = Math.min(R / TILE, d + 0.25);
+          const q = { x: c.pos.x + Math.cos(t) * nd, y: c.pos.y + Math.sin(t) * nd };
+          if (!lineOfSight(w.map, c.pos, q)) break;
+          d = nd;
+        }
+        pts.push({ x: x + Math.cos(t) * d * TILE, y: y + Math.sin(t) * d * TILE });
+      }
+      g.fillStyle(c.cls === 'garde' ? 0xff6040 : 0xffe060, 0.14);
+      g.fillPoints(pts as Phaser.Math.Vector2[], true);
+      g.lineStyle(1.5, 0xffffff, 0.8).strokeCircle(x, y, NOTICE_RADIUS * TILE);
+      if (c.cls === 'garde') g.lineStyle(1.5, 0xff3030, 0.9).strokeCircle(x, y, TUNING.reconnaitreProche * TILE);
+    }
+    g.lineStyle(2, 0x40a0ff, 0.9).strokeCircle(p.pos.x * TILE, p.pos.y * TILE, TALK_REACH * TILE);
   }
 
   /** Une photo du monde à chaque nouvelle heure de jeu (pour pouvoir revenir en arrière avec B). */
@@ -407,7 +454,8 @@ export class WorldScene extends Phaser.Scene {
     this.ui.openMenu({
       title: this.who(npc),
       options: [
-        ...(shopOf(this.world, npc) || BUYERS.has(npc.id) ? [{ label: 'Boutique…', action: () => this.shop(npc) }] : []),
+        ...(shopOf(this.world, npc) || BUYERS.has(npc.id)
+          ? [{ label: 'Boutique…', action: () => this.shop(npc), disabled: isWorking(npc) ? undefined : 'ne tient pas boutique en ce moment' }] : []),
         { label: 'Demander…', action: () => this.talkAsk(npc) },
         { label: 'Dire…', action: () => this.talkSay(npc) },
         { label: 'Proposer…', action: () => this.talkOffer(npc) },
@@ -455,7 +503,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Choisir une personne : d'abord une catégorie (autour de toi, château, garde, village), puis la personne. */
-  private choosePerson(title: string, npc: Character, cb: (id: string) => void, opts: { includeMe?: boolean; includeDead?: boolean } = {}): void {
+  private choosePerson(title: string, npc: Character, cb: (id: string) => void,
+    opts: { includeMe?: boolean; includeDead?: boolean; blocked?: (id: string) => string | undefined } = {}): void {
     const w = this.world;
     const p = w.player;
     const people = w.npcs.filter((c) => (c.alive || opts.includeDead) && c !== npc && !c.id.startsWith('ancien-') && !c.buried)
@@ -469,7 +518,7 @@ export class WorldScene extends Phaser.Scene {
       action: () => this.ui.openMenu({
         title,
         options: [
-          ...list.map((c) => ({ label: this.who(c) + (c.alive ? '' : ' — mort'), action: () => cb(c.id) })),
+          ...list.map((c) => ({ label: this.who(c) + (c.alive ? '' : ' — mort'), action: () => cb(c.id), disabled: opts.blocked?.(c.id) })),
           { label: '← Retour', action: () => this.choosePerson(title, npc, cb, opts) },
         ],
       }),
@@ -523,10 +572,11 @@ export class WorldScene extends Phaser.Scene {
         // Répéter sa dernière rumeur, en un clic.
         ...(w.lastRumor ? [{
           label: `Répéter : « ${rumorStatus(w)?.text ?? ''} »`,
-          action: () => this.answer(npc, tellFact(w, npc, w.lastRumor!.culprit, w.lastRumor!.crime, w.lastRumor!.victim)),
+          disabled: repeatBlocked(w, npc),
+          action: () => this.answer(npc, tellFact(w, npc, w.lastRumor!.culprit, w.lastRumor!.crime, w.lastRumor!.victim, w.lastRumor!.item)),
         }] : []),
-        { label: 'Du bien de…', action: () => this.choosePerson('Dire du bien de…', npc, (id) => this.answer(npc, speakOf(w, npc, id, true))) },
-        { label: 'Du mal de…', action: () => this.choosePerson('Dire du mal de…', npc, (id) => this.answer(npc, speakOf(w, npc, id, false))) },
+        { label: 'Du bien de…', action: () => this.choosePerson('Dire du bien de…', npc, (id) => this.answer(npc, speakOf(w, npc, id, true)), { blocked: (id) => speakBlocked(w, npc, id, true) }) },
+        { label: 'Du mal de…', action: () => this.choosePerson('Dire du mal de…', npc, (id) => this.answer(npc, speakOf(w, npc, id, false)), { blocked: (id) => speakBlocked(w, npc, id, false) }) },
         { label: npc.cls === 'garde' || w.charges.roi === npc.id ? 'Accuser quelqu\'un… (vrai ou faux)' : 'Un fait… (vrai ou faux)', action: () => this.composeFact(npc) },
         ...(npc.cls === 'garde' || w.charges.roi === npc.id
           ? [{ label: 'Dénoncer quelqu\'un (« Fouillez-le ! »)…', action: () => this.choosePerson('Qui faut-il fouiller ?', npc, (id) => this.answer(npc, denounce(w, npc, w.byId(id)!, w.player))) }]
@@ -546,10 +596,21 @@ export class WorldScene extends Phaser.Scene {
         options: [
           ...crimes.map(([crime, label]) => ({
             label,
-            action: () => this.choosePerson(`… ${label} qui ?`, npc,
-              (victim) => this.answer(npc, npc.cls === 'garde' || w.charges.roi === npc.id
-                ? accuse(w, npc, culprit, crime, victim) // aux autorités : on accuse, et on voit le dossier
-                : tellFact(w, npc, culprit, crime, victim)), { includeDead: crime === 'meurtre' }),
+            action: () => this.choosePerson(`… ${label} qui ?`, npc, (victim) => {
+              const say = (item?: ItemKind) => this.answer(npc, npc.cls === 'garde' || w.charges.roi === npc.id
+                ? accuse(w, npc, culprit, crime, victim, item) // aux autorités : on accuse, et on voit le dossier
+                : tellFact(w, npc, culprit, crime, victim, item));
+              if (crime !== 'vol') return say();
+              // Un vol : de quoi ?
+              const kinds: ItemKind[] = ['or', 'poule', 'pain', 'biere', 'dague', 'epee'];
+              this.ui.openMenu({
+                title: `… ${label} quoi ?`,
+                options: [
+                  ...kinds.map((k) => ({ label: k === 'or' ? 'de l\'or' : k === 'pain' ? 'du pain' : `${ITEM_INFO[k].fem ? 'une' : 'un'} ${ITEM_INFO[k].label}`, action: () => say(k) })),
+                  { label: '← Retour', action: () => this.talkRoot(npc) },
+                ],
+              });
+            }, { includeDead: crime === 'meurtre' }),
           })),
           { label: '← Retour', action: () => this.talkRoot(npc) },
         ],
@@ -564,7 +625,8 @@ export class WorldScene extends Phaser.Scene {
     if (!isWorking(npc)) return this.answer(npc, { ok: false, text: 'Je ne vends rien pour l\'instant. Reviens quand je tiens boutique.' });
     const options: MenuOption[] = [];
     for (const kind of shopOf(w, npc) ?? []) {
-      options.push({ label: `Acheter : ${ITEM_INFO[kind].label} (${ITEM_INFO[kind].value} or)`, action: () => this.answer(npc, buy(w, p, npc, kind)) });
+      options.push({ label: `Acheter : ${ITEM_INFO[kind].label} (${ITEM_INFO[kind].value} or)`, action: () => this.answer(npc, buy(w, p, npc, kind)),
+        disabled: p.gold < ITEM_INFO[kind].value ? `il te faut ${ITEM_INFO[kind].value} or` : undefined });
     }
     if (BUYERS.has(npc.id)) {
       for (const id of p.inventory) {
@@ -583,11 +645,14 @@ export class WorldScene extends Phaser.Scene {
     const w = this.world;
     const p = w.player;
     const options: MenuOption[] = [];
+    const gift = giftBlocked(w, npc);
     for (const amount of [5, 20]) {
-      if (p.gold >= amount) options.push({ label: `De l'or (${amount} pièces)`, action: () => this.answer(npc, offerGold(w, npc, amount)) });
+      options.push({ label: `De l'or (${amount} pièces)`, action: () => this.answer(npc, offerGold(w, npc, amount)),
+        disabled: gift ?? (p.gold < amount ? 'pas assez d\'or' : undefined) });
     }
-    if (p.inventory.length > 0) {
+    {
       options.push({
+        disabled: gift ?? (p.inventory.length === 0 ? 'tu n\'as rien sur toi' : undefined),
         label: 'Un objet…',
         action: () => this.ui.openMenu({
           title: `Offrir à ${npc.name}…`,
@@ -601,8 +666,8 @@ export class WorldScene extends Phaser.Scene {
     if (isWorker(npc)) {
       options.push({
         label: 'Ton aide (travailler avec lui)…',
-        // Pas possible maintenant ? Il le dit (au lieu de cacher l'option).
-        action: () => (!canHelp(npc) || hoursLeft(w, npc) <= 0) ? this.answer(npc, work(w, npc, 1)) : this.ui.openMenu({
+        disabled: workBlocked(w, npc),
+        action: () => this.ui.openMenu({
           title: `Travailler avec ${npc.name} combien de temps ?`,
           options: [
             ...Array.from({ length: hoursLeft(w, npc) }, (_, i) => ({
@@ -616,7 +681,8 @@ export class WorldScene extends Phaser.Scene {
     }
     // Le parrainage : un noble te présente à la cour pour la succession du roi.
     if (npc.cls === 'courtisan' && w.charges.roi !== npc.id && !w.sponsor) {
-      options.push({ label: `Être présenté à la cour pour la succession du roi (${TUNING.parrainage} or)`, action: () => this.answer(npc, askSponsor(w, npc)) });
+      options.push({ label: `Être présenté à la cour pour la succession du roi (${TUNING.parrainage} or)`, action: () => this.answer(npc, askSponsor(w, npc)),
+        disabled: p.gold < TUNING.parrainage ? `il te faut ${TUNING.parrainage} or` : undefined });
     }
     if (w.charges.collecteur === p.id && w.charges.roi === npc.id && w.taxCollectedByPlayer > 0) {
       options.push({ label: 'Remettre l\'impôt collecté', action: () => this.answer(npc, handTaxToKing(w)) });
@@ -808,7 +874,9 @@ export class WorldScene extends Phaser.Scene {
       seen.add(item.id);
       let img = this.itemViews.get(item.id);
       if (!img) {
-        img = this.add.image(0, 0, `obj_${item.kind}`).setOrigin(0.5, 0.5);
+        // Le trésor de la couronne a son propre aspect.
+        const key = item.kind === 'coffre' && item.owner === COURONNE ? 'obj_tresor' : `obj_${item.kind}`;
+        img = this.add.image(0, 0, key).setOrigin(0.5, 0.5).setScale(key === 'obj_tresor' ? 1.3 : 1);
         this.itemViews.set(item.id, img);
       }
       img.setPosition(item.pos.x * TILE, item.pos.y * TILE).setDepth(4 + item.pos.y / 100);

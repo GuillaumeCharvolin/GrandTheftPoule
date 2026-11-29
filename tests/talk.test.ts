@@ -226,3 +226,16 @@ describe('une rumeur = un seul fait', () => {
     expect(r.believers).toBe(2);
   });
 });
+
+describe('rumeur de vol : on dit quoi', () => {
+  it('« Raoul a volé une poule à Josse » (et pas de l\'or)', async () => {
+    const { tellFact, rumorStatus } = await import('../src/sim/talk');
+    const world = new World({ startDay: 2, startHour: 10 });
+    expect(tellFact(world, world.byId('gervais')!, 'raoul', 'vol', 'josse', 'poule').ok).toBe(true);
+    expect(rumorStatus(world)!.text).toMatch(/une poule/);
+    // Répéter la même rumeur : c'est le même fait.
+    const id = world.lastRumor!.eventId;
+    tellFact(world, world.byId('aude')!, 'raoul', 'vol', 'josse', 'poule');
+    expect(world.lastRumor!.eventId).toBe(id);
+  });
+});

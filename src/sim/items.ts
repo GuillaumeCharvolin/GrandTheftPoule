@@ -19,7 +19,7 @@ export interface ItemInfo {
 
 export const ITEM_INFO: Record<ItemKind, ItemInfo> = {
   or: { label: 'pièces d\'or', value: 0, portable: true },
-  pain: { label: 'pain', value: 2, portable: true, food: true },
+  pain: { label: 'pain', value: 7, portable: true, food: true },
   biere: { label: 'chope de bière', fem: true, value: 10, portable: true, food: true },
   dague: { label: 'dague', fem: true, value: 30, portable: true, weapon: { damage: 2, backstab: true } },
   epee: { label: 'épée', fem: true, value: 18, portable: true, weapon: { damage: 4 } },

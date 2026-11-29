@@ -11,6 +11,8 @@ import type { WorldScene } from './WorldScene';
 export interface MenuOption {
   label: string;
   action: () => void;
+  /** Indisponible : l'option est grisée, avec cette raison (« il te faut 30 or »), et ne fait rien. */
+  disabled?: string;
 }
 
 export interface Menu {
@@ -33,7 +35,9 @@ export class UIScene extends Phaser.Scene {
   private message!: Phaser.GameObjects.Text;
   private help!: Phaser.GameObjects.Text;
   private debugText!: Phaser.GameObjects.Text;
-  private menuText!: Phaser.GameObjects.Text;
+  /** Le menu : un fond, et une ligne de texte par élément (pour pouvoir griser une option). */
+  private menuBox!: Phaser.GameObjects.Rectangle;
+  private menuLines: Phaser.GameObjects.Text[] = [];
   private cutsceneText!: Phaser.GameObjects.Text;
 
   constructor() {
@@ -45,13 +49,10 @@ export class UIScene extends Phaser.Scene {
     this.hud = this.add.text(12, 10, '', textStyle(16));
     this.status = this.add.text(12, 32, '', textStyle(14));
     this.message = this.add.text(0, 0, '', { ...textStyle(16), align: 'center' }).setOrigin(0.5, 1);
-    this.help = this.add.text(0, 0, 'E prendre · R glisser dans une poche · Espace attaquer · F parler · C objet en main · U boire/manger · N dormir · T (maintenir) accélérer · B revenir en arrière · Tab debug',
+    this.help = this.add.text(0, 0, 'E prendre · R glisser dans une poche · Espace attaquer · F parler · C objet en main · U boire/manger · N dormir · T accélérer · B retour 1 h · V portées · Tab debug',
       textStyle(12)).setOrigin(1, 1).setAlpha(0.8);
     this.debugText = this.add.text(12, 58, '', { ...textStyle(12), backgroundColor: '#000000aa', padding: { x: 6, y: 4 } });
-    this.menuText = this.add.text(0, 0, '', {
-      ...textStyle(16), backgroundColor: '#1d1a16ee', padding: { x: 16, y: 12 }, lineSpacing: 4,
-      wordWrap: { width: 640, useAdvancedWrap: true },
-    }).setOrigin(0.5, 0.5).setVisible(false);
+    this.menuBox = this.add.rectangle(0, 0, 10, 10, 0x1d1a16, 0.93).setOrigin(0, 0).setVisible(false);
     this.cutsceneText = this.add.text(0, 0, '', { ...textStyle(22), align: 'center' }).setOrigin(0.5, 0.5);
     this.layout();
     this.scale.on('resize', () => this.layout());
@@ -62,7 +63,8 @@ export class UIScene extends Phaser.Scene {
 
   openMenu(menu: Menu): void {
     this.menu = menu;
-    this.menuIndex = 0;
+    // Le curseur part de la première option disponible.
+    this.menuIndex = Math.max(0, menu.options.findIndex((o) => !o.disabled));
   }
 
   closeMenu(): void {
@@ -83,7 +85,7 @@ export class UIScene extends Phaser.Scene {
 
   private choose(i: number): void {
     const opt = this.menu?.options[i];
-    if (!opt) return;
+    if (!opt || opt.disabled) return;
     this.closeMenu();
     opt.action();
   }
@@ -128,22 +130,54 @@ export class UIScene extends Phaser.Scene {
     }
 
     this.cutsceneText.setText(ws.cutsceneText);
-    this.menuText.setVisible(!!this.menu);
-    if (this.menu) {
-      const wide = !!this.menu.wide;
-      this.menuText.setFontSize(wide ? 14 : 16).setWordWrapWidth(wide ? Math.min(1040, this.scale.width - 40) : 640, true);
-      // Les longues listes défilent : on n'affiche que 12 lignes autour de la sélection.
-      const all = this.menu.options;
-      const start = Math.max(0, Math.min(this.menuIndex - 5, all.length - 12));
-      const lines = all.slice(start, start + 12).map((o, k) => {
-        const i = start + k;
-        return `${i === this.menuIndex ? '>' : '\u00a0'} ${i < 9 ? `${i + 1}.` : '  '} ${o.label}`;
-      });
-      if (start > 0) lines.unshift('\u00a0   ▲');
-      if (start + 12 < all.length) lines.push('\u00a0   ▼');
-      const foot = this.menu.closable === false ? '' : '\n\nÉchap : fermer';
-      this.menuText.setText(`${this.menu.title}\n\n${lines.join('\n')}${foot}`);
+    this.drawMenu();
+  }
+
+  /** Le menu, ligne par ligne : le titre, les options (grisées si indisponibles, avec la raison), le pied. */
+  private drawMenu(): void {
+    const m = this.menu;
+    this.menuBox.setVisible(!!m);
+    if (!m) {
+      for (const t of this.menuLines) t.setVisible(false);
+      return;
     }
+    const wide = !!m.wide;
+    const size = wide ? 14 : 16;
+    const wrap = wide ? Math.min(1040, this.scale.width - 40) : 640;
+    // Les longues listes défilent : on n'affiche que 12 lignes autour de la sélection.
+    const all = m.options;
+    const start = Math.max(0, Math.min(this.menuIndex - 5, all.length - 12));
+    const rows: { text: string; color: string }[] = [{ text: m.title, color: '#ffffff' }, { text: ' ', color: '#ffffff' }];
+    if (start > 0) rows.push({ text: '\u00a0   ▲', color: '#ffffff' });
+    all.slice(start, start + 12).forEach((o, k) => {
+      const i = start + k;
+      const head = `${i === this.menuIndex ? '>' : '\u00a0'} ${i < 9 ? `${i + 1}.` : '  '} `;
+      rows.push(o.disabled
+        ? { text: `${head}${o.label} (${o.disabled})`, color: '#8a8478' }
+        : { text: `${head}${o.label}`, color: '#ffffff' });
+    });
+    if (start + 12 < all.length) rows.push({ text: '\u00a0   ▼', color: '#ffffff' });
+    if (m.closable !== false) rows.push({ text: ' ', color: '#ffffff' }, { text: 'Échap : fermer', color: '#ffffff' });
+    while (this.menuLines.length < rows.length) {
+      this.menuLines.push(this.add.text(0, 0, '', { ...textStyle(16), wordWrap: { width: 640, useAdvancedWrap: true } }).setDepth(1));
+    }
+    let w = 0, h = 0;
+    rows.forEach((r, k) => {
+      const t = this.menuLines[k];
+      t.setVisible(true).setFontSize(size).setWordWrapWidth(wrap, true).setColor(r.color).setText(r.text);
+      w = Math.max(w, t.width);
+      h += t.height + 2;
+    });
+    for (let k = rows.length; k < this.menuLines.length; k++) this.menuLines[k].setVisible(false);
+    const padX = 16, padY = 12;
+    const x0 = Math.round(this.scale.width / 2 - w / 2 - padX), y0 = Math.round(this.scale.height / 2 - h / 2 - padY);
+    this.menuBox.setPosition(x0, y0).setSize(w + 2 * padX, h + 2 * padY);
+    let y = y0 + padY;
+    rows.forEach((_, k) => {
+      const t = this.menuLines[k];
+      t.setPosition(x0 + padX, y);
+      y += t.height + 2;
+    });
   }
 
   private layout(): void {
@@ -151,7 +185,6 @@ export class UIScene extends Phaser.Scene {
     this.night.setSize(width, height);
     this.message.setPosition(width / 2, height - 40);
     this.help.setPosition(width - 10, height - 8);
-    this.menuText.setPosition(width / 2, height / 2);
     this.cutsceneText.setPosition(width / 2, height / 2);
   }
 }

@@ -5,7 +5,7 @@
 import { distance, heldItemId, isKO, type Character } from './character';
 import { COURONNE, ITEM_INFO, itemLabel, type Item, type ItemKind } from './items';
 import type { Vec } from './map';
-import { isAsleep, isBehind } from './perception';
+import { isAsleep, isBehind, lineOfSight } from './perception';
 import type { World } from './world';
 import { TUNING } from '../data/tuning';
 
@@ -64,6 +64,7 @@ export function characterInFront(world: World, c: Character, reach = REACH): Cha
     const d = Math.hypot(dx, dy);
     if (d > reach || d < 1e-6) continue;
     if ((c.facing.x * dx + c.facing.y * dy) / d < 0.5) continue;
+    if (!lineOfSight(world.map, c.pos, o.pos)) continue; // pas à travers un mur
     if (d < bestD) { best = o; bestD = d; }
   }
   return best;

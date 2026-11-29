@@ -847,3 +847,12 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 - **« Recherché pour la mort d'Aldric : Aldric l'a vu »** : le coup de dague était enregistré avant la mort, et le roi, qui juge, « voyait » son propre assassinat. Désormais la victime d'un coup dans le dos ou achevée à terre ne voit rien, et personne ne juge son propre meurtre.
 - **Le tavernier refusait de l'aide le jour 2** : l'option « Ton aide » disparaissait dès que le PNJ bougeait. Elle est maintenant toujours proposée aux travailleurs ; s'il ne peut pas, il dit pourquoi (« Je ne travaille pas en ce moment… », « Reviens demain : 3 heures par jour, pas plus »).
 - Les poules (bugs) : en v0.3, avec leur refonte.
+
+### Retours de partie (2) : confort et lisibilité
+- **Les phrases des faits** : « Tu m'as offert du pain ! » (et non « Tu m'a offert un cadeau ») ; même correction pour volé, bousculé, attaqué, aidé. Le cadeau est nommé.
+- **Rumeur de vol : on choisit l'objet** (de l'or, une poule, du pain, une chope de bière, une dague, une épée). Le même vol du même objet reste une seule rumeur.
+- **Options grisées avec la raison** plutôt qu'un refus après coup : décision générale pour tous les menus, quand la raison est connue d'avance (boutique fermée, pas assez d'or, déjà deux cadeaux aujourd'hui, rien à offrir, travail impossible maintenant ou déjà fait, déjà dit du bien/du mal de cette personne aujourd'hui, rumeur déjà connue). Les refus qui sont des réactions (il ne te croit pas, il ne veut pas se soulever…) restent des réponses : c'est de l'information.
+- **On ne parle plus (ni ne frappe) à travers un mur.**
+- **Le pain coûte 7** (au lieu de 2) : il fige, soigne et fait plaisir, c'était trop bon marché.
+- **Triche V : les portées.** Affiche, pour les PNJ proches, ce qu'ils voient (cône coupé par les murs ; rouge pour les gardes), le cercle où ils sentent quelqu'un même de dos (1,4 case), la portée où un garde reconnaît un recherché (2,5) et ta portée pour parler (2,5). Pour juger si c'est cohérent ; la vue de jour (8 cases) est peut-être trop large, à rediscuter après essai.
+- **Le trésor a son aspect** : coffre rouge royal cerclé d'or, couronne sur le couvercle, un peu plus grand.

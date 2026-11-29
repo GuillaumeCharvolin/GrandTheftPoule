@@ -275,6 +275,19 @@ export function makeItemTextures(scene: Phaser.Scene): void {
   draw('obj_dague', (g) => { g.fillStyle(0xd0d6dc); g.fillTriangle(8, 0, 10, 10, 6, 10); g.fillStyle(0x5a3a1e); g.fillRect(4, 10, 8, 2); g.fillRect(7, 12, 2, 4); });
   draw('obj_epee', (g) => { g.fillStyle(0xd0d6dc); g.fillRect(7, 0, 3, 11); g.fillStyle(0x5a3a1e); g.fillRect(3, 11, 11, 2); g.fillRect(7, 13, 3, 3); });
   draw('obj_coffre', (g) => { g.fillStyle(0x6b4424); g.fillRect(1, 4, 14, 11); g.fillStyle(0x8b5a2b); g.fillRect(1, 4, 14, 4); g.fillStyle(0xd9b44a); g.fillRect(7, 7, 2, 3); g.fillRect(1, 8, 14, 1); });
+  // Le trésor de la couronne : rouge royal cerclé d'or, une couronne sur le couvercle.
+  draw('obj_tresor', (g) => {
+    g.fillStyle(0x6e1a26); g.fillRect(1, 6, 14, 9);
+    g.fillStyle(0x9b2a3a); g.fillRect(1, 4, 14, 4);
+    g.fillStyle(0xd9b44a);
+    g.fillRect(1, 4, 14, 1); g.fillRect(1, 8, 14, 1); g.fillRect(1, 14, 14, 1);
+    g.fillRect(2, 4, 1, 11); g.fillRect(13, 4, 1, 11);
+    g.fillRect(7, 9, 2, 3);
+    g.fillStyle(0xf2c230);
+    g.fillRect(5, 2, 6, 2);
+    g.fillTriangle(5, 2, 5.5, 0, 6.5, 2); g.fillTriangle(7, 2, 8, -0.5, 9, 2); g.fillTriangle(9.5, 2, 10.5, 0, 11, 2);
+    g.fillStyle(0xffffff); g.fillRect(4, 5, 1, 1); // un éclat
+  });
   draw('obj_poule', (g) => { g.fillStyle(0xffffff); g.fillEllipse(8, 10, 10, 8); g.fillCircle(12, 6, 3); g.fillStyle(0xd93b3b); g.fillRect(12, 2, 2, 2); g.fillStyle(0xf2a830); g.fillTriangle(14, 6, 16, 7, 14, 8); });
 }
 

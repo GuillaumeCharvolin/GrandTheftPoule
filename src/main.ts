@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { WorldScene } from './game/WorldScene';
 import { UIScene } from './game/UIScene';
 
-new Phaser.Game({
+// (exposé pour les captures d'écran automatiques)
+(window as unknown as { game: Phaser.Game }).game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: '#111111',

@@ -491,3 +491,12 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 - **L'assassinat sans témoin** : jour 5, 20 h 30, poignarde le roi seul dans la grande salle : pas de « La garde te recherche ».
 - **Le tavernier** : aide Gervais 3 h le jour 1, puis redemande : « Reviens demain : 3 heures par jour, pas plus. » Le jour 2, il accepte de nouveau. La nuit : « Je ne travaille pas en ce moment… ».
 - **Le parrainage sans l'or** : « Te présenter à la cour ? Ça te coûtera 30 pièces. »
+
+### Retours de partie (2)
+- **Les phrases** : offre du pain à Josse, puis Demander → « Qu'est-ce qui se passe ? » : « Tu m'as offert du pain ! ».
+- **Rumeur de vol** : Dire… → Un fait… → Raoul → a volé → Josse → **une poule**. En bas : « Ta rumeur : Raoul a volé une poule à Josse… ».
+- **Options grisées** : avec 0 or, Proposer… à Josse : « De l'or (5 pièces) (pas assez d'or) » en gris, « Un objet… (tu n'as rien sur toi) » ; la nuit, « Ton aide (il ne travaille pas en ce moment) » ; chez un noble, le parrainage « (il te faut 30 or) ». Le curseur part de la première option possible.
+- **Les murs** : la nuit, colle-toi au mur d'une maison où dort quelqu'un, face à lui : F ne lance pas la conversation.
+- **Le pain** : 7 or chez Gervais ou Ysengrin.
+- **Triche V** : appuie sur V près de la place ou au château : cônes jaunes (rouges pour les gardes) qui s'arrêtent aux murs, cercles blancs (tout près, même de dos), cercles rouges autour des gardes, cercle bleu autour de toi (portée de parole). Rappuie sur V pour cacher.
+- **Le trésor** : dans la grande salle, à droite du trône : coffre rouge et or, avec une couronne.

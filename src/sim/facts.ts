@@ -96,7 +96,7 @@ function theftOpinion(w: Character, e: WorldEvent): number {
 const isCrownTheft = (e: WorldEvent) => (e.target ?? e.itemOwner) === 'couronne';
 
 const what = (kind?: ItemKind) =>
-  !kind ? 'quelque chose' : kind === 'or' ? 'de l\'or' : `${ITEM_INFO[kind].fem ? 'une' : 'un'} ${ITEM_INFO[kind].label}`;
+  !kind ? 'quelque chose' : kind === 'or' ? 'de l\'or' : kind === 'pain' ? 'du pain' : `${ITEM_INFO[kind].fem ? 'une' : 'un'} ${ITEM_INFO[kind].label}`;
 
 const SPECS: Record<FactKind, FactSpec> = {
   vol: {
@@ -104,16 +104,16 @@ const SPECS: Record<FactKind, FactSpec> = {
     interest: (e) => (isCrownTheft(e) ? 70 : 40), author: actor, victim: (e) => e.target ?? e.itemOwner ?? undefined,
     guilty: () => true, sentence: (e) => (isCrownTheft(e) ? 'cachot' : 'amende'), opinion: theftOpinion,
     say: (e, n) => n.isMe(e.target ?? e.itemOwner)
-      ? `${n.cap(n.subj(e.actor))} m'a volé ${what(e.item)} !`
+      ? `${n.cap(n.toMe(e.actor, 'volé'))} ${what(e.item)} !`
       : `${n.cap(n.did(e.actor, 'a volé', 'ai volé', 'as volé'))} ${what(e.item)} à ${n.obj(e.target ?? e.itemOwner)}.`,
   },
   bousculade: {
     interest: 15, author: actor, victim: target, guilty: (e) => !e.legit, opinion: () => TUNING.seenShove,
-    say: (e, n) => n.isMe(e.target) ? `${n.cap(n.subj(e.actor))} m'a bousculé !` : `${n.cap(n.did(e.actor, 'a bousculé', 'ai bousculé', 'as bousculé'))} ${n.obj(e.target)}.`,
+    say: (e, n) => n.isMe(e.target) ? `${n.cap(n.toMe(e.actor, 'bousculé'))} !` : `${n.cap(n.did(e.actor, 'a bousculé', 'ai bousculé', 'as bousculé'))} ${n.obj(e.target)}.`,
   },
   agression: {
     interest: 65, author: actor, victim: target, guilty: (e) => !e.legit, sentence: 'cachot', opinion: () => TUNING.seenAssault,
-    say: (e, n) => n.isMe(e.target) ? `${n.cap(n.subj(e.actor))} m'a attaqué !` : `${n.cap(n.did(e.actor, 'a attaqué', 'ai attaqué', 'as attaqué'))} ${n.obj(e.target)} !`,
+    say: (e, n) => n.isMe(e.target) ? `${n.cap(n.toMe(e.actor, 'attaqué'))} !` : `${n.cap(n.did(e.actor, 'a attaqué', 'ai attaqué', 'as attaqué'))} ${n.obj(e.target)} !`,
   },
   meurtre: {
     interest: 100, author: actor, victim: target, guilty: (e) => !e.legit, sentence: 'execution', opinion: () => TUNING.seenMurder,
@@ -174,12 +174,12 @@ const SPECS: Record<FactKind, FactSpec> = {
   don: {
     interest: 25, author: actor, victim: target, goodDeed: true,
     say: (e, n) => n.isMe(e.target)
-      ? `${n.cap(n.subj(e.actor))} m'a offert ${e.item === 'or' ? (e.detail ?? 'de l\'or') : 'un cadeau'} !`
-      : `${n.cap(n.did(e.actor, 'a offert', 'ai offert', 'as offert'))} ${e.item === 'or' ? (e.detail ?? 'de l\'or') : 'un cadeau'} à ${n.obj(e.target)}.`,
+      ? `${n.cap(n.toMe(e.actor, 'offert'))} ${e.item === 'or' ? (e.detail ?? 'de l\'or') : what(e.item)} !`
+      : `${n.cap(n.did(e.actor, 'a offert', 'ai offert', 'as offert'))} ${e.item === 'or' ? (e.detail ?? 'de l\'or') : what(e.item)} à ${n.obj(e.target)}.`,
   },
   aide: {
     interest: 25, author: actor, victim: target, goodDeed: true,
-    say: (e, n) => (n.isMe(e.target) ? `${n.cap(n.subj(e.actor))} m'a aidé au travail.` : `${n.cap(n.did(e.actor, 'a aidé', 'ai aidé', 'as aidé'))} ${n.obj(e.target)} au travail.`),
+    say: (e, n) => (n.isMe(e.target) ? `${n.cap(n.toMe(e.actor, 'aidé'))} au travail.` : `${n.cap(n.did(e.actor, 'a aidé', 'ai aidé', 'as aidé'))} ${n.obj(e.target)} au travail.`),
   },
   couronnement: {
     interest: 90, author: actor, victim: () => undefined,
@@ -297,6 +297,11 @@ export class Namer {
     if (this.isMe(id)) return /^[aeiouyéèh]/i.test(first) ? `j'${first}` : `je ${first}`;
     if (this.isYou(id)) return `tu ${second}`;
     return `${this.obj(id)} ${third}`;
+  }
+
+  /** « Raoul m'a volé », « tu m'as volé » (le joueur à qui l'on parle). */
+  toMe(id: string | null | undefined, participle: string): string {
+    return this.isYou(id) ? `tu m'as ${participle}` : `${this.obj(id)} m'a ${participle}`;
   }
 
   cap(s: string): string {

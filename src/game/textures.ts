@@ -118,55 +118,91 @@ export const LOOKS: Record<ClassId, Look> = {
  * Texture d'un personnage : son métier (tenue, chapeau) + les insignes de ses charges.
  * Créée à la demande et mise en cache (24 × 36 pixels, pieds en bas).
  */
-export interface Appearance { skin: number; hair: number; long: boolean; beard: boolean; belt?: number }
+export interface Appearance { skin: number; hair: number; long: boolean; beard: boolean; belt?: number; fem?: boolean }
 
-export function characterTexture(scene: Phaser.Scene, cls: ClassId, insignes: Insigne[], ap: Appearance = { skin: 0xf1c9a0, hair: 0x4a2f18, long: false, beard: false }): string {
-  const key = `perso_${cls}${insignes.length ? '_' + [...insignes].sort().join('_') : ''}_${ap.skin}_${ap.hair}_${ap.long ? 'l' : 'c'}_${ap.beard ? 'b' : 'n'}_${ap.belt ?? 'x'}`;
+/** De face (il regarde vers le bas), de profil (vers la droite ; retourné pour la gauche), de dos. */
+export type View = 'face' | 'profil' | 'dos';
+
+export function characterTexture(scene: Phaser.Scene, cls: ClassId, insignes: Insigne[], ap: Appearance = { skin: 0xf1c9a0, hair: 0x4a2f18, long: false, beard: false }, view: View = 'face'): string {
+  const key = `perso_${cls}${insignes.length ? '_' + [...insignes].sort().join('_') : ''}_${ap.skin}_${ap.hair}_${ap.long ? 'l' : 'c'}_${ap.beard ? 'b' : 'n'}_${ap.belt ?? 'x'}_${ap.fem ? 'f' : 'h'}_${view}`;
   if (scene.textures.exists(key)) return key;
   const look = LOOKS[cls];
+  const tunic = insignes.includes('couronne') ? 0x8b1e2d : look.tunic;
   const g = scene.add.graphics();
   g.translateCanvas(0, 4); // laisse de la place au-dessus pour les couronnes
   // Ombre
   g.fillStyle(0x000000, 0.25);
   g.fillEllipse(12, 30, 18, 5);
-  // Jambes
+  // Jambes (une femme porte une robe longue : on ne voit que les pieds)
   g.fillStyle(0x3b2a1a);
-  g.fillRect(7, 23, 4, 7);
-  g.fillRect(13, 23, 4, 7);
-  // Cheveux longs : ils tombent derrière les épaules.
+  if (ap.fem) {
+    g.fillRect(8, 28, 3, 2);
+    g.fillRect(13, 28, 3, 2);
+  } else if (view === 'profil') {
+    g.fillRect(9, 23, 5, 7);
+  } else {
+    g.fillRect(7, 23, 4, 7);
+    g.fillRect(13, 23, 4, 7);
+  }
+  // Cheveux longs : ils tombent derrière les épaules (de dos, ils couvrent le haut du dos).
   if (ap.long) {
     g.fillStyle(ap.hair);
-    g.fillRoundedRect(5, 5, 14, 12, 3);
+    g.fillRoundedRect(5, 5, 14, view === 'dos' ? 14 : 12, 3);
   }
-  // Tunique (le roi porte un manteau rouge par-dessus)
-  g.fillStyle(insignes.includes('couronne') ? 0x8b1e2d : look.tunic);
+  // Tunique, ou robe (plus longue, évasée).
+  g.fillStyle(tunic);
   g.fillRoundedRect(4, 12, 16, 13, 3);
+  if (ap.fem) {
+    g.fillTriangle(3, 28.5, 21, 28.5, 12, 14);
+    g.fillRect(5, 20, 14, 8.5);
+    g.fillStyle(0x000000, 0.25); // l'ourlet
+    g.fillRect(3, 27, 18, 1.5);
+  }
   // Ceinture : la couleur du foyer (ceux qui vivent sous le même toit portent la même).
   if (ap.belt !== undefined) {
     g.fillStyle(ap.belt);
     g.fillRect(4, 19, 16, 2);
   }
-  // Tête, puis les cheveux sur le haut du crâne
+  // Tête
   g.fillStyle(ap.skin);
   g.fillCircle(12, 8, 6);
+  if (view === 'dos') {
+    // De dos : les cheveux couvrent toute la tête (pas de visage).
+    g.fillStyle(ap.hair);
+    g.fillCircle(12, 8, 6);
+  } else {
+    g.fillStyle(ap.hair);
+    g.fillEllipse(12, 4, 13, 6);
+  }
+  // Mèches sur les côtés du visage (dessinées avant le couvre-chef, qui passe par-dessus) ; cheveux longs jusque sur les épaules.
   g.fillStyle(ap.hair);
-  g.fillEllipse(12, 4, 13, 6);
-  // Couvre-chef : la couronne remplace le chapeau du métier.
-  if (insignes.includes('couronne')) drawHat(g, { tunic: 0, hat: 'couronne', hatColor: 0xf2c230 }, ap);
-  else drawHat(g, look, ap);
-  // Mèches sur les côtés du visage (sous le couvre-chef) ; cheveux longs jusque sur les épaules.
-  g.fillStyle(ap.hair);
-  if (ap.long) {
+  if (view === 'profil') {
+    g.fillRect(6, 4, 4, ap.long ? 13 : 7); // l'arrière de la tête
+  } else if (ap.long) {
     g.fillRect(5, 5, 3, 12);
     g.fillRect(16, 5, 3, 12);
   } else {
     g.fillRect(6, 6, 2, 4);
     g.fillRect(16, 6, 2, 4);
   }
+  // Couvre-chef : la couronne remplace le chapeau du métier.
+  if (insignes.includes('couronne')) drawHat(g, { tunic: 0, hat: 'couronne', hatColor: 0xf2c230 }, ap, view);
+  else drawHat(g, look, ap, view);
+  // Le visage : deux yeux de face, un œil et le nez de profil, rien de dos.
+  g.fillStyle(0x2a1a10);
+  if (view === 'face') {
+    g.fillRect(9, 8, 2, 2);
+    g.fillRect(13, 8, 2, 2);
+  } else if (view === 'profil') {
+    g.fillRect(14, 8, 2, 2);
+    g.fillStyle(ap.skin);
+    g.fillRect(17, 9, 2, 2); // le nez
+  }
   // Barbe
-  if (ap.beard) {
+  if (ap.beard && view !== 'dos') {
     g.fillStyle(ap.hair);
-    g.fillEllipse(12, 12.5, 9, 4);
+    if (view === 'face') g.fillEllipse(12, 12.5, 9, 4);
+    else g.fillEllipse(14, 12.5, 7, 4);
   }
   // Panache rouge du capitaine, sur le casque.
   if (insignes.includes('panache')) {
@@ -174,12 +210,12 @@ export function characterTexture(scene: Phaser.Scene, cls: ClassId, insignes: In
     g.fillEllipse(12, -2, 4, 8);
     g.fillEllipse(14, -4, 4, 6);
   }
-  // Sacoche du collecteur (cuir et boucle dorée), à la hanche.
-  // Tablier blanc du tavernier.
-  if (insignes.includes('tablier')) {
+  // Tablier blanc du tavernier (on le voit de face et de profil).
+  if (insignes.includes('tablier') && view !== 'dos') {
     g.fillStyle(0xf0eee6);
-    g.fillRect(7, 15, 10, 10);
+    g.fillRect(view === 'face' ? 7 : 11, 15, view === 'face' ? 10 : 7, 10);
   }
+  // Sacoche du collecteur (cuir et boucle dorée), à la hanche.
   if (insignes.includes('sacoche')) {
     g.fillStyle(0x5a3a1e);
     g.fillRoundedRect(15, 18, 7, 7, 2);
@@ -200,7 +236,9 @@ export function makeCharacterTextures(scene: Phaser.Scene): void {
   f.destroy();
 }
 
-function drawHat(g: Phaser.GameObjects.Graphics, look: Look, ap: Appearance): void {
+function drawHat(g: Phaser.GameObjects.Graphics, look: Look, ap: Appearance, view: View = 'face'): void {
+  // De dos, pas d'ouverture sur le visage ; de profil, elle est décalée vers l'avant.
+  const faceX = view === 'profil' ? 11 : 8;
   const c = look.hatColor;
   g.fillStyle(c);
   switch (look.hat) {
@@ -221,8 +259,10 @@ function drawHat(g: Phaser.GameObjects.Graphics, look: Look, ap: Appearance): vo
       break;
     case 'casque':
       g.fillCircle(12, 6, 7);
-      g.fillStyle(ap.skin);
-      g.fillRect(8, 7, 8, 5);
+      if (view !== 'dos') {
+        g.fillStyle(ap.skin);
+        g.fillRect(faceX, 7, 8, 5);
+      }
       break;
     case 'casquette':
       g.fillEllipse(12, 3, 13, 6);
@@ -231,8 +271,10 @@ function drawHat(g: Phaser.GameObjects.Graphics, look: Look, ap: Appearance): vo
       break;
     case 'capuche':
       g.fillCircle(12, 6, 8);
-      g.fillStyle(ap.skin);
-      g.fillCircle(12, 9, 4);
+      if (view !== 'dos') {
+        g.fillStyle(ap.skin);
+        g.fillCircle(view === 'profil' ? 14 : 12, 9, 4);
+      }
       break;
     case 'calot':
       g.fillRect(7, 1, 10, 4);

@@ -173,7 +173,7 @@ export function linkOf(a: string, b: string): LinkKind | undefined {
 }
 
 /** L'apparence d'un personnage : la sienne, ou une tirée de son identifiant (stable, sans hasard). */
-export function appearanceOf(id: string, maison: string): { skin: number; hair: number; long: boolean; beard: boolean; belt?: number } {
+export function appearanceOf(id: string, maison: string): { skin: number; hair: number; long: boolean; beard: boolean; belt?: number; fem: boolean } {
   const def = VILLAGERS.find((v) => v.id === id);
   let h = 0;
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -184,5 +184,5 @@ export function appearanceOf(id: string, maison: string): { skin: number; hair: 
   const beard = def ? !!def.look?.beard : !fem && (h & 1) === 1;
   let belt = HOUSE_COLORS[maison];
   if (belt === undefined && maison !== 'plage') belt = 0x404040 + ((h % 0x7f) << 16) + ((h >> 8) % 0x7f << 8);
-  return { skin, hair, long: fem, beard, belt };
+  return { skin, hair, long: fem, beard, belt, fem };
 }

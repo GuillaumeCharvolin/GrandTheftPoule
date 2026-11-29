@@ -19,7 +19,7 @@ import { carnetPeople, heardLines, noteMet, notePanel, noteText, nowLines, palie
 import { ENDING_TEXT } from '../data/endings';
 import { appearanceOf } from '../data/villagers';
 import { SENTENCE_LABEL } from '../sim/justice';
-import { characterTexture, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeDoorTextures, makeItemTextures, TILE } from './textures';
+import { characterTexture, type View, drawMapCanvas, makeBubbleIcons, makeCharacterTextures, makeDoorTextures, makeItemTextures, TILE } from './textures';
 import { doorOpen } from '../sim/buildings';
 import type { MenuOption, UIScene } from './UIScene';
 
@@ -837,7 +837,10 @@ export class WorldScene extends Phaser.Scene {
     const ap = c.isPlayer || c.id.startsWith('ancien-joueur')
       ? { skin: 0xf1c9a0, hair: 0x4a2f18, long: false, beard: false }
       : appearanceOf(c.id, c.attrs.maison);
-    return characterTexture(this, c.cls, insignes, ap);
+    // La vue selon le regard : de face, de profil, ou de dos (le visage ne se voit que de face ou de profil).
+    const f = c.facing;
+    const view: View = Math.abs(f.x) > Math.abs(f.y) ? 'profil' : f.y < 0 ? 'dos' : 'face';
+    return characterTexture(this, c.cls, insignes, ap, view);
   }
 
   private makeView(c: Character): CharView {
@@ -886,7 +889,7 @@ export class WorldScene extends Phaser.Scene {
       }
       const x = c.pos.x * TILE, y = c.pos.y * TILE;
       const depth = 10 + y;
-      v.sprite.setPosition(Math.round(x), Math.round(y + 12)).setDepth(depth);
+      v.sprite.setPosition(Math.round(x), Math.round(y + 12)).setDepth(depth).setFlipX(c.facing.x < 0 && Math.abs(c.facing.x) > Math.abs(c.facing.y));
       const ko = isKO(c, w.clock.t);
       // L'objet en main, tenu à droite.
       const heldId = c.held >= 0 ? c.inventory[c.held] : undefined;

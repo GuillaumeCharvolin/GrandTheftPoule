@@ -12,6 +12,7 @@ import { discoveryTick, learn, observeTick, rumorTick } from './memory';
 import { onHourChange } from './calendar';
 import { guardsShareOrders, judge, releasePrisoners, type Wanted } from './justice';
 import { checkEndings } from './endings';
+import { streetTalk } from './barks';
 import { vacate, type Vacancy } from './succession';
 import { releaseFrom, resetBrain } from './intentions';
 import { doorOpen, findBuildings, inBuilding, tileKey, type Building } from './buildings';
@@ -34,7 +35,7 @@ export interface PlayerIntent {
 }
 
 /** Champs de World qui ne se sauvegardent pas : recalculés, ou propres à l'affichage. */
-const TRANSIENT = new Set(['clock', 'map', 'buildings', 'intent', 'messages', 'dawnSave', 'accumulator', 'spotOwners', 'playerPrompt', 'player', 'doorMsgAt']);
+const TRANSIENT = new Set(['clock', 'map', 'buildings', 'intent', 'messages', 'dawnSave', 'accumulator', 'spotOwners', 'playerPrompt', 'player', 'doorMsgAt', 'lastBark']);
 
 /** Une demande faite au joueur par un PNJ : le jeu attend sa réponse (oui / non). */
 export interface PlayerPrompt {
@@ -78,6 +79,8 @@ export class World {
   votePostponed = 0;
   /** Dernier message « C'est fermé » (pour ne pas le répéter à chaque pas). */
   doorMsgAt = -Infinity;
+  /** Dernier dialogue de rue (pour ne pas en enchaîner deux). */
+  lastBark = -Infinity;
   /** Le joueur est devenu roi. */
   victory?: { how: string; day: number; t: number };
   /** La partie est perdue : le royaume a sombré (voir endings.ts). */
@@ -187,6 +190,7 @@ export class World {
       evidenceTick(this);
       releasePrisoners(this);
       guardsShareOrders(this);
+      streetTalk(this);
       checkEndings(this);
     }
 

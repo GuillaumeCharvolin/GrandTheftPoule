@@ -815,7 +815,8 @@ export class WorldScene extends Phaser.Scene {
     for (const b of bubbles) {
       let w: number, h: number;
       if (b.mode === 'text') {
-        if (b.v.bubble.text !== b.say.text) b.v.bubble.setText(b.say.text);
+        const short = shortBubble(b.say.text);
+        if (b.v.bubble.text !== short) b.v.bubble.setText(short);
         w = b.v.bubble.displayWidth;
         h = b.v.bubble.displayHeight;
       } else {
@@ -839,4 +840,12 @@ export class WorldScene extends Phaser.Scene {
       }
     }
   }
+}
+
+/** Une bulle reste courte : au-delà de quelques mots, on coupe proprement (le détail est dans le panneau). */
+function shortBubble(text: string): string {
+  if (text.length <= TUNING.bulleMax) return text;
+  const cut = text.slice(0, TUNING.bulleMax - 1);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > 20 ? cut.slice(0, space) : cut).replace(/[,;:.]$/, '')}…`;
 }

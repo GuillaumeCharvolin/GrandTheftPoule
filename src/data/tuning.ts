@@ -34,6 +34,14 @@ export const TUNING = {
   successionConjoint: 10,
   /** Ce que coûte d'être présenté à la cour par un noble (candidat à la succession du roi). */
   parrainage: 30,
+  /** Dialogues de rue : à quelle distance on t'interpelle, et combien de temps chacun (puis le village) attend avant de reparler (secondes). */
+  barkDistance: 2.5,
+  barkPersonne: 75,
+  barkVillage: 6,
+  /** Une nouvelle grave reste « fraîche » (on te la raconte en passant) pendant ce temps (secondes : 600 = une journée). */
+  nouvelleFraiche: 600,
+  /** Longueur maximale d'une bulle (au-delà, elle est coupée : le détail est dans le panneau). */
+  bulleMax: 42,
 
   // ── Demandes ──
   dutyBonus: 40,

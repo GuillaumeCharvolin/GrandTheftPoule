@@ -1065,6 +1065,8 @@ export class WorldScene extends Phaser.Scene {
         const drowned = !c.alive && w.map.tile(Math.floor(c.pos.x), Math.floor(c.pos.y)) === 'eau';
         const text = drowned ? `${c.name} (sous l'eau)` : !c.alive ? `${c.name} (mort)` : ko ? `${c.name} (assommé)` : asleep ? (near || this.debug ? `${c.name} (dort) z z` : 'z z') : this.debug && !c.isPlayer ? `${c.name} · ${c.brain.activityLabel}` : c.name + shopLabel;
         if (v.label.text !== text) v.label.setText(text);
+        // Un assommé en jaune (il se relèvera), un mort en rouge : on ne les confond pas.
+        v.label.setColor(!c.alive ? '#ff7a6a' : ko ? '#ffe066' : '#ffffff');
         v.label.setPosition(x, y - 22).setDepth(9000 + y);
       }
 

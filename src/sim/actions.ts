@@ -233,7 +233,9 @@ export function attack(world: World, actor: Character, aimed?: Character): Actio
   // 0 PV : assommé, pas mort (il faut l'achever pour le tuer).
   if (target.hp <= 0) {
     world.knockOut(target);
-    return { ok: true, message: `${target.name} s'effondre, assommé.` };
+    // (un assommé ressemble à un mort : on le dit clairement)
+    const e = isFem(target.id) ? 'e' : '';
+    return { ok: true, message: `${target.name} s'effondre, assommé${e}. ${e ? 'Elle' : 'Il'} n'est pas mort${e} : ${e ? 'elle' : 'il'} se relèvera. Frappe encore pour l'achever.` };
   }
   world.onAttacked(target, actor);
   return { ok: true, message: `Tu frappes ${target.name} (−${damage}).` };

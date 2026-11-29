@@ -903,3 +903,8 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 - Pendant un fondu au noir, les effets (cœurs, or, PV, paliers) attendent la fin ; après le travail, ils restent visibles 1,5 s avant la réponse.
 - « Que va-t-il arriver à… ? » ne propose que les gens mis en cause (accusés par le joueur, recherchés, en attente de procès) et le joueur.
 - Ysengrin vend des poules (12 or).
+
+### « Le roi ressuscite » (retour de partie)
+- Ce n'était pas un bug : frappé à l'épée devant tout le monde, le roi tombe **assommé** (0 PV), pas mort ; le joueur est arrêté pour agression (cachot), et le roi se relève. Pour tuer, il faut l'achever à terre.
+- Plus clair maintenant : « Aldric s'effondre, assommé. Il n'est pas mort : il se relèvera. Frappe encore pour l'achever. » ; le nom d'un assommé s'affiche en jaune, celui d'un mort en rouge.
+- Corrigé au passage : « Hugo vient t'arrêter… » se répétait en boucle ; une seule fois par avis de recherche.

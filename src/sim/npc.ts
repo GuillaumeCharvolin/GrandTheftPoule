@@ -416,7 +416,13 @@ export function startArrest(world: World, g: Character, x: Character, force = fa
     speak(world, g, `Halte, ${x.isPlayer ? 'l\'étranger' : x.name} !`, 'alerte', 0, 2);
     // Au joueur, la garde dit pourquoi (dans le bandeau : la bulle reste courte).
     const why = world.wanted[x.id]?.reason;
-    if (x.isPlayer && why) world.say(`${g.name} vient t'arrêter, pour ${why}.`);
+    // (une seule fois par avis de recherche, même si le garde reprend la poursuite)
+    const w = world.wanted[x.id];
+    const k = `arreteDit:${w?.eventId}`;
+    if (x.isPlayer && why && !g.brain.cooldowns[k]) {
+      g.brain.cooldowns[k] = world.clock.t;
+      world.say(`${g.name} vient t'arrêter, pour ${why}.`);
+    }
   }
 }
 

@@ -85,6 +85,9 @@ export function updateNpc(world: World, c: Character, dt: number, teleport = fal
   } else if (activity.kind === 'offmap') {
     // Arrivé à la sortie : il quitte la carte.
     c.offmap = true;
+  } else if (b.watchUntil !== undefined && world.clock.t < b.watchUntil && b.watchId && world.byId(b.watchId)) {
+    // Il suit des yeux celui qui lui a offert du pain (seulement à l'arrêt : en marchant, il regarde devant lui).
+    faceTowards(c, world.byId(b.watchId)!.pos);
   } else if (b.idleFacing) {
     c.facing = b.idleFacing;
   }

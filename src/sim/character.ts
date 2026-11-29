@@ -167,6 +167,9 @@ export interface Character {
     /** Quelqu'un l'a interpellé : il s'arrête pour écouter jusqu'à ce moment (horloge). */
     heldUntil?: number;
     heldBy?: string;
+    /** Il suit des yeux quelqu'un (pain offert) jusqu'à ce moment, quand il est à l'arrêt ; il ne s'arrête pas pour autant. */
+    watchUntil?: number;
+    watchId?: string;
   };
 }
 

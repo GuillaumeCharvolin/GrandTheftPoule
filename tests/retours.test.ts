@@ -74,6 +74,20 @@ describe('la bière et le pain', () => {
   });
 });
 
+describe('le pain ne fige pas', () => {
+  it('un PNJ en marche à qui on offre du pain continue son chemin', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    for (let i = 0; i < 20; i++) world.step(1 / 20);
+    const hugo = world.byId('hugo')!; // en ronde
+    const p = world.player;
+    const pain = world.createItem('pain', p.id); world.giveItem(p, pain);
+    offerItem(world, hugo, pain.id);
+    const before = { ...hugo.pos };
+    for (let i = 0; i < 3 * 20; i++) world.step(1 / 20);
+    expect(Math.hypot(hugo.pos.x - before.x, hugo.pos.y - before.y)).toBeGreaterThan(1);
+  });
+});
+
 describe('le trésor', () => {
   it('un noble qui voit le trésor pillé le crie, et ceux qui sont là l\'apprennent', () => {
     const world = new World({ startDay: 2, startHour: 10 });

@@ -255,8 +255,8 @@ export function offerItem(world: World, npc: Character, itemId: string): Reply {
   if (tooManyGifts(world, npc)) return { ok: false, text: 'C\'est trop, garde-le.' };
   // Le pain : on salue toujours celui qui nous l'offre, et on le suit des yeux un moment.
   if (item.kind === 'pain') {
-    npc.brain.heldUntil = world.clock.t + TUNING.salutPain;
-    npc.brain.heldBy = p.id;
+    npc.brain.watchUntil = world.clock.t + TUNING.salutPain;
+    npc.brain.watchId = p.id;
   }
   world.giveItem(npc, item);
   item.owner = npc.id;

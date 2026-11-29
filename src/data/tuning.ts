@@ -133,7 +133,7 @@ export const TUNING = {
   saisieCachot: 0.5,
   /** Un homme qui boit la bière qu'on lui offre s'effondre ce temps-là (secondes ; ~1 h de jeu = 25 s). */
   biereKO: 40,
-  /** Celui à qui on offre du pain se tourne vers nous et nous suit des yeux ce temps-là (secondes). */
+  /** Celui à qui on offre du pain s'arrête pour le manger, figé, tourné vers nous, ce temps-là (secondes). */
   salutPain: 15,
   /** Manger un pain rend ces points de vie (le pain soigne). */
   painSoin: 4,

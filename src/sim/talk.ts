@@ -257,10 +257,12 @@ export function offerItem(world: World, npc: Character, itemId: string): Reply {
     return { ok: true, text: 'À la tienne ! … Hic… Tout tourne…' };
   }
   if (tooManyGifts(world, npc)) return { ok: false, text: 'C\'est trop, garde-le.' };
-  // Le pain : on salue toujours celui qui nous l'offre, et on le suit des yeux un moment.
+  // Le pain : il s'arrête pour le manger, tourné vers celui qui le lui a offert, et ne bouge plus un moment.
   if (item.kind === 'pain') {
     npc.brain.watchUntil = world.clock.t + TUNING.salutPain;
-    npc.brain.watchId = p.id;
+    const dx = p.pos.x - npc.pos.x, dy = p.pos.y - npc.pos.y;
+    npc.brain.watchFacing = Math.abs(dx) > Math.abs(dy) ? { x: Math.sign(dx) || 1, y: 0 } : { x: 0, y: Math.sign(dy) || 1 };
+    npc.facing = npc.brain.watchFacing;
   }
   world.giveItem(npc, item);
   item.owner = npc.id;
@@ -268,7 +270,7 @@ export function offerItem(world: World, npc: Character, itemId: string): Reply {
   const value = Math.max(1, ITEM_INFO[item.kind].value);
   changeOpinion(npc, p.id, giftEffect(world, npc, p.id, value));
   world.emit({ actor: p.id, verb: 'donne', target: npc.id, item: item.kind, crime: null, pos: p.pos });
-  if (item.kind === 'pain') return { ok: true, text: 'Du pain ! Merci, l\'ami. (Il se tourne vers toi et te salue.)' };
+  if (item.kind === 'pain') return { ok: true, text: 'Du pain ! Merci, l\'ami. (Il se tourne vers toi et s\'arrête pour le manger.)' };
   return { ok: true, text: `Pour moi ? ${cap(itemLabel(item))} ! Merci.` };
 }
 
@@ -277,9 +279,14 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const WORKERS = new Set(['fermier', 'bucheron', 'saunier']);
 
 /** Peut-on proposer son aide à ce PNJ, là, maintenant ? */
+/** Est-ce quelqu'un avec qui on peut travailler (un paysan, le tavernier) ? */
+export function isWorker(npc: Character): boolean {
+  return WORKERS.has(npc.cls);
+}
+
 export function canHelp(npc: Character): boolean {
   const l = npc.brain.activityLabel;
-  return WORKERS.has(npc.cls) && npc.brain.path.length === 0 &&
+  return WORKERS.has(npc.cls) &&
     ['travaille aux champs', 'coupe du bois', 'récolte le sel', 'sert à boire'].includes(l);
 }
 
@@ -294,10 +301,10 @@ export function hoursLeft(world: World, npc: Character): number {
  */
 export function work(world: World, npc: Character, hours = 1): Reply {
   const p = world.player;
-  if (!canHelp(npc)) return { ok: false, text: 'Je n\'ai pas de travail pour toi maintenant.' };
+  if (!canHelp(npc)) return { ok: false, text: 'Je ne travaille pas en ce moment. Reviens quand je serai à l\'ouvrage, en journée.' };
   if (opinion(npc, p.id) < TUNING.trustThreshold) return { ok: false, text: 'Je ne veux pas de toi ici.' };
   const h = Math.min(hours, hoursLeft(world, npc));
-  if (h <= 0) return { ok: false, text: 'Ça ira pour aujourd\'hui, merci.' };
+  if (h <= 0) return { ok: false, text: `Ça ira pour aujourd'hui, merci. Reviens demain : ${TUNING.workPerDay} heures par jour, pas plus.` };
   const k = `travail:${world.clock.day}`;
   npc.received[k] = (npc.received[k] ?? 0) + h;
   // Ton travail produit sa propre paie (la récolte en plus) : il ne vide pas la bourse du paysan,
@@ -405,7 +412,7 @@ export function explainRole(world: World, npc: Character): Reply {
   const ch = world.charges;
   if (ch.roi === npc.id) return { ok: true, text: 'Je règne. Je nomme les nobles, le capitaine et le collecteur, et je juge les crimes de sang. Le soir, je compte mes nobles.' };
   if (ch.capitaine === npc.id) return { ok: true, text: 'Je commande la garde : les gardes me rapportent ce qu\'ils voient, et je juge les vols et les coups. Je choisis les gardes et le tavernier, et le soir je compte mes hommes.' };
-  if (ch.tavernier === npc.id) return { ok: true, text: 'Je tiens la taverne : je vends du pain et de la bière. Ma bière est forte : offerte à un homme, elle l\'assomme net (les femmes, elles, n\'y touchent pas). Le pain, lui, soigne, et celui à qui tu en offres se tourne vers toi pour te remercier. Le soir, tout le village y passe… et tout s\'y raconte. C\'est le capitaine qui m\'a confié la taverne ; le soir, je remarque qui manque au village.' };
+  if (ch.tavernier === npc.id) return { ok: true, text: 'Je tiens la taverne : je vends du pain et de la bière. Ma bière est forte : offerte à un homme, elle l\'assomme net (les femmes, elles, n\'y touchent pas). Le pain, lui, soigne, et celui à qui tu en offres se tourne vers toi et s\'arrête un moment pour le manger, sans bouger. Le soir, tout le village y passe… et tout s\'y raconte. C\'est le capitaine qui m\'a confié la taverne ; le soir, je remarque qui manque au village.' };
   if (ch.collecteur === npc.id) return { ok: true, text: 'Je collecte l\'impôt du roi, chaque jour 1 au matin, escorté par des gardes si j\'en trouve. Je le dépose au trésor avant 13 h.' };
   switch (npc.cls) {
     case 'garde': return { ok: true, text: 'Je monte la garde et j\'arrête ceux que la garde recherche. Entre nous… si le roi nous décevait, la garde suivrait le capitaine, et le capitaine suivrait l\'homme que ses gardes respectent.' };

@@ -53,3 +53,20 @@ describe('recherché = toute la garde le sait', () => {
     expect(arrested).toBe(true);
   });
 });
+
+describe('un meurtre sans témoin', () => {
+  it('le roi poignardé dans le dos ne « voit » pas son assassin : personne ne te recherche', async () => {
+    const { attack } = await import('../src/sim/actions');
+    const w = new World({ startDay: 5, startHour: 20.3 }); // la fête : le roi est seul
+    const k = w.byId('aldric')!;
+    const p = w.player;
+    p.pos = { x: k.pos.x - k.facing.x * 0.9, y: k.pos.y - k.facing.y * 0.9 };
+    p.facing = { ...k.facing };
+    w.giveItem(p, w.createItem('dague', p.id));
+    p.held = p.inventory.length - 1;
+    attack(w, p, k);
+    expect(k.alive).toBe(false);
+    for (let i = 0; i < 20 * 20; i++) w.step(1 / 20);
+    expect(w.wanted.joueur).toBeUndefined();
+  });
+});

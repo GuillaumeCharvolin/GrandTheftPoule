@@ -182,7 +182,8 @@ export function attack(world: World, actor: Character, aimed?: Character): Actio
 
   // Frapper quelqu'un d'assommé : le coup de grâce.
   if (isKO(target, world.clock.t)) {
-    world.emit({ actor: actor.id, verb: 'attaque', target: target.id, item: weaponItem?.kind, crime: legit ? null : 'meurtre', pos: target.pos, detail: 'achevé à terre' });
+    // (la victime, à terre, ne voit rien)
+    world.emit({ actor: actor.id, verb: 'attaque', target: target.id, item: weaponItem?.kind, crime: legit ? null : 'meurtre', pos: target.pos, detail: 'achevé à terre' }, target.id);
     world.kill(target, actor, 'est achevé à terre', legit, weaponItem?.kind);
     return { ok: true, message: `Tu achèves ${target.name}.` };
   }
@@ -205,7 +206,8 @@ export function attack(world: World, actor: Character, aimed?: Character): Actio
   // Dague dans le dos d'une cible qui ne se méfie pas : mort immédiate.
   const unaware = !(target.brain.mode === 'combat' && target.brain.targetId === actor.id);
   if (weapon.backstab && isBehind(target, actor) && unaware) {
-    world.emit({ actor: actor.id, verb: 'attaque', target: target.id, item: weaponItem!.kind, crime: 'meurtre', pos: target.pos, detail: 'dans le dos' });
+    // (la victime, frappée dans le dos, ne voit pas son assassin)
+    world.emit({ actor: actor.id, verb: 'attaque', target: target.id, item: weaponItem!.kind, crime: 'meurtre', pos: target.pos, detail: 'dans le dos' }, target.id);
     world.kill(target, actor, 'est poignardé dans le dos', false, weaponItem!.kind);
     return { ok: true, message: `Tu poignardes ${target.name} dans le dos.` };
   }

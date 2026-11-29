@@ -15,7 +15,7 @@ export const THOUGHTS_BY_ID: Record<string, string> = {
   thibaut: 'La nuit, on ne voit pas à trois pas. Et personne n\'a d\'yeux dans le dos : c\'est par derrière qu\'on se fait surprendre.',
   colin: 'Le capitaine fait passer les ordres à la relève, à 7 h et 19 h. Un avis de recherche met du temps à faire le tour de la garde.',
   josse: 'L\'impôt est lourd. Si on cessait tous de payer, le trésor du roi se viderait, et il ne pourrait plus payer ses gardes. Alors, si quelqu\'un en qui on croit nous appelait à nous soulever, le peuple choisirait son roi.',
-  guillemette: 'J\'ai le sommeil léger : le moindre bruit me réveille. Et si Josse n\'est pas rentré à 23 h, je m\'inquiète. Chez nous, on salue toujours celui qui nous offre du pain : on se tourne vers lui, on le suit des yeux.',
+  guillemette: 'J\'ai le sommeil léger : le moindre bruit me réveille. Et si Josse n\'est pas rentré à 23 h, je m\'inquiète. Chez nous, on salue toujours celui qui nous offre du pain : on se tourne vers lui et on s\'arrête pour le manger.',
   raoul: 'Josse et moi, c\'est la guerre depuis toujours. Lui, je ne le défendrai jamais.',
   berthe: 'Mon mari dit qu\'à la mort du roi, la cour voterait. Qu\'un étranger n\'y a sa chance que si un noble le présente à la cour… et qu\'on a jugé le coupable, si le roi a été tué.',
   arnaud: 'Le soir, à 22 h, je range tout dans mon coffre. Comme tout le monde : ce qu\'on a dans les poches, on ne le garde pas.',

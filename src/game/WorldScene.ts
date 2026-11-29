@@ -8,7 +8,7 @@ import { attack, buy, consume, BUYERS, characterInFront, itemInReach, isWorking,
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
-import { accuse, askFate, askJustice, explainJustice, explainRole, explainTrial, hoursLeft, askOpinion, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, rumorStatus, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
+import { accuse, askFate, askJustice, explainJustice, explainRole, explainTrial, hoursLeft, askOpinion, canHelp, isWorker, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, rumorStatus, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
 import { denounce, taxpayers } from '../sim/missions';
 import { askCoup, askSponsor, askTaxStrike, askUprising } from '../sim/throne';
 import { panelFor } from '../sim/panel';
@@ -598,10 +598,11 @@ export class WorldScene extends Phaser.Scene {
         }),
       });
     }
-    if (canHelp(npc) && hoursLeft(w, npc) > 0) {
+    if (isWorker(npc)) {
       options.push({
         label: 'Ton aide (travailler avec lui)…',
-        action: () => this.ui.openMenu({
+        // Pas possible maintenant ? Il le dit (au lieu de cacher l'option).
+        action: () => (!canHelp(npc) || hoursLeft(w, npc) <= 0) ? this.answer(npc, work(w, npc, 1)) : this.ui.openMenu({
           title: `Travailler avec ${npc.name} combien de temps ?`,
           options: [
             ...Array.from({ length: hoursLeft(w, npc) }, (_, i) => ({

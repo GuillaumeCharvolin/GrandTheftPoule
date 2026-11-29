@@ -138,7 +138,7 @@ export function playerIsCandidate(world: World): boolean {
 export function askSponsor(world: World, noble: Character): { ok: boolean; text: string } {
   const p = world.player;
   if (world.sponsor) return { ok: false, text: 'Ton nom est déjà connu de la cour.' };
-  if (p.gold < TUNING.parrainage) return { ok: false, text: `Me présenter à la cour ? Ça te coûtera ${TUNING.parrainage} pièces.` };
+  if (p.gold < TUNING.parrainage) return { ok: false, text: `Te présenter à la cour ? Ça te coûtera ${TUNING.parrainage} pièces.` };
   p.gold -= TUNING.parrainage;
   noble.gold += TUNING.parrainage;
   world.sponsor = noble.id;

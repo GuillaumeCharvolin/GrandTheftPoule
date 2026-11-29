@@ -99,6 +99,7 @@ export function judge(world: World, judgeC: Character, _petty = true, only?: str
     if (!e || judged.has(e.id)) continue;
     const c = caseOf(e);
     if (!c || c.culprit === judgeC.id || (only && c.culprit !== only)) continue;
+    if (c.kind === 'meurtre' && c.victim === judgeC.id) continue; // on ne juge pas son propre meurtre
     // Le roi est au-dessus des lois : on ne l'arrête pas, on ne le juge pas. Mais on le pense, et ça se dit.
     if (c.culprit === world.charges.roi) {
       const k = 'roi-intouchable';

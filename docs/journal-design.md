@@ -840,3 +840,10 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 - Le travail ne vide plus la bourse du paysan : la paie (2 pièces de l'heure) est produite par le travail. Raison : sinon le joueur honnête ruinait 4 foyers (qui ne payaient plus l'impôt) et gagnait trop peu pour le parrainage et la dague.
 - Les nobles du château veillent avec le roi, tournés vers le trône, sauf le soir de la fête. Raison : le roi était seul tous les soirs, porte ouverte, ce qui rendait la fête inutile et contredisait les indices. Conséquence : un roi tué dans la grande salle en journée l'est sous les yeux de la cour.
 - Tests de non-régression : `tests/semaine.test.ts`.
+
+### Retours de partie (étape C)
+- **« Me présenter à la cour ? »** → « Te présenter à la cour ? » (c'est le noble qui parle).
+- **Le pain** : il ne suit plus des yeux. Il s'arrête pour le manger, **figé**, tourné vers l'endroit d'où on le lui a offert : on peut passer dans son dos (glisser un objet, poignarder). C'est l'intention d'origine.
+- **« Recherché pour la mort d'Aldric : Aldric l'a vu »** : le coup de dague était enregistré avant la mort, et le roi, qui juge, « voyait » son propre assassinat. Désormais la victime d'un coup dans le dos ou achevée à terre ne voit rien, et personne ne juge son propre meurtre.
+- **Le tavernier refusait de l'aide le jour 2** : l'option « Ton aide » disparaissait dès que le PNJ bougeait. Elle est maintenant toujours proposée aux travailleurs ; s'il ne peut pas, il dit pourquoi (« Je ne travaille pas en ce moment… », « Reviens demain : 3 heures par jour, pas plus »).
+- Les poules (bugs) : en v0.3, avec leur refonte.

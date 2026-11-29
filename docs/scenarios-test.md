@@ -485,3 +485,9 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 - **À observer** : le roi n'est pas seul : Isaure et Ermengarde veillent avec lui, tournées vers le trône. Demande à Isaure « Qu'est-ce qui se passe en ce moment ? » : « … le soir nous veillons avec lui… sauf le soir de la fête. »
 - **À faire** : jour 5, 20 h 30 (la fête) : retourne dans la grande salle.
 - **À observer** : le roi est seul.
+
+### Retours de partie (corrections)
+- **Le pain** : offre du pain à Josse aux champs, puis fais le tour : il reste figé, tourné vers l'endroit où tu étais ; glisse-lui un objet dans la poche par derrière (R).
+- **L'assassinat sans témoin** : jour 5, 20 h 30, poignarde le roi seul dans la grande salle : pas de « La garde te recherche ».
+- **Le tavernier** : aide Gervais 3 h le jour 1, puis redemande : « Reviens demain : 3 heures par jour, pas plus. » Le jour 2, il accepte de nouveau. La nuit : « Je ne travaille pas en ce moment… ».
+- **Le parrainage sans l'or** : « Te présenter à la cour ? Ça te coûtera 30 pièces. »

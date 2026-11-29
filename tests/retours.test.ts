@@ -62,20 +62,22 @@ describe('la bière et le pain', () => {
     expect(world.byId('josse')!.hp).toBeGreaterThan(0);
   });
 
-  it('celui qui reçoit du pain se tourne vers toi et te suit des yeux', () => {
+  it('celui qui reçoit du pain se tourne vers toi et se fige : on peut passer dans son dos', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     const p = world.player;
     const josse = world.byId('josse')!;
+    p.pos = { x: josse.pos.x + 1, y: josse.pos.y };
     const pain = world.createItem('pain', p.id); world.giveItem(p, pain);
     offerItem(world, josse, pain.id);
-    p.pos = { x: josse.pos.x + 3, y: josse.pos.y };
-    for (let i = 0; i < 10; i++) world.step(1 / 20);
     expect(josse.facing).toEqual({ x: 1, y: 0 });
+    p.pos = { x: josse.pos.x - 1.5, y: josse.pos.y }; // dans son dos
+    for (let i = 0; i < 10; i++) world.step(1 / 20);
+    expect(josse.facing).toEqual({ x: 1, y: 0 }); // il ne te suit pas des yeux
   });
 });
 
-describe('le pain ne fige pas', () => {
-  it('un PNJ en marche à qui on offre du pain continue son chemin', () => {
+describe('le pain fige', () => {
+  it('un PNJ en marche à qui on offre du pain s\'arrête pour le manger', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     for (let i = 0; i < 20; i++) world.step(1 / 20);
     const hugo = world.byId('hugo')!; // en ronde
@@ -84,7 +86,7 @@ describe('le pain ne fige pas', () => {
     offerItem(world, hugo, pain.id);
     const before = { ...hugo.pos };
     for (let i = 0; i < 3 * 20; i++) world.step(1 / 20);
-    expect(Math.hypot(hugo.pos.x - before.x, hugo.pos.y - before.y)).toBeGreaterThan(1);
+    expect(Math.hypot(hugo.pos.x - before.x, hugo.pos.y - before.y)).toBeLessThan(0.01);
   });
 });
 

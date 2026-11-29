@@ -6,7 +6,7 @@
 import type { Attributes, ClassId } from '../sim/character';
 import type { Charges } from '../sim/charges';
 
-export type LinkKind = 'epoux' | 'parent' | 'enfant' | 'frere' | 'ami' | 'rival' | 'neveu' | 'oncle';
+export type LinkKind = 'epoux' | 'parent' | 'enfant' | 'frere' | 'ami' | 'rival' | 'neveu' | 'oncle' | 'favori';
 
 export interface VillagerDef {
   id: string;
@@ -47,7 +47,7 @@ export const HOUSE_COLORS: Record<string, number> = {
 export const VILLAGERS: VillagerDef[] = [
   { id: 'aldric', name: 'Aldric', cls: 'courtisan', look: { skin: 'claire', hair: 'gris', beard: true }, gold: 50,
     attrs: { maison: 'maison_chateau', travail: 'chateau_trone' },
-    links: [{ kind: 'parent', with: 'isaure' }] },
+    links: [{ kind: 'parent', with: 'isaure' }, { kind: 'favori', with: 'colin' }] },
   { id: 'isaure', name: 'Isaure', cls: 'courtisan', look: { skin: 'pale', hair: 'blond' }, fem: true, young: true, gold: 10,
     attrs: { maison: 'maison_chateau' },
     links: [{ kind: 'enfant', with: 'aldric' }] },

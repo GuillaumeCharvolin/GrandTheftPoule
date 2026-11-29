@@ -420,3 +420,8 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### A5. Le recensement
 - **À faire** : tue quelqu'un sans témoin et cache-le (rivière), puis attends 21 h.
 - **À observer** : à l'appel du soir, le responsable remarque l'absence (« Où est passé… ? ») : le roi pour un noble, le capitaine pour un garde, le tavernier pour un villageois. Un corps trouvé en journée : celui qui le trouve court prévenir le capitaine, qui va voir le roi.
+
+### A6. Le temps, le témoin, le favori
+- **Le temps** : maintiens T, le temps accélère de plus en plus (« >> x… » en haut) ; relâche, il redevient normal. Appuie sur B : retour une heure en arrière (« Retour une heure en arrière. ») ; plusieurs appuis remontent plus loin.
+- **Le témoin** : pousse un garde dans l'eau sous les yeux d'un villageois : il part prévenir le capitaine (« va prévenir Hugo »).
+- **Le favori** : le panneau du roi dit qu'il ferait noble (ou capitaine) Colin, « mon favori ».

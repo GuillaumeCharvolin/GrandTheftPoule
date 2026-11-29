@@ -8,7 +8,7 @@ import { TUNING } from '../data/tuning';
 // ─── Opinions ───────────────────────────────────────────────────────────────
 
 const LINK_OPINION: Record<LinkKind, number> = {
-  epoux: 60, parent: 50, enfant: 50, frere: 40, ami: 40, oncle: 30, neveu: 30, rival: -40,
+  epoux: 60, parent: 50, enfant: 50, frere: 40, ami: 40, oncle: 30, neveu: 30, rival: -40, favori: 10,
 };
 
 /** Opinion de départ de `a` envers `b` : liens écrits à la main + biais de classe et de charge. */

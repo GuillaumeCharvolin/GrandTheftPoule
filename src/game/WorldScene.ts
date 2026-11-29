@@ -13,6 +13,7 @@ import { denounce, taxpayers } from '../sim/missions';
 import { askCoup, askSponsor, askTaxStrike, askUprising } from '../sim/throne';
 import { panelFor } from '../sim/panel';
 import { TUNING } from '../data/tuning';
+import { DAY_SECONDS } from '../sim/time';
 import { ENDING_TEXT } from '../data/endings';
 import { appearanceOf } from '../data/villagers';
 import { SENTENCE_LABEL } from '../sim/justice';
@@ -34,7 +35,10 @@ interface CharView {
   cls: string;
 }
 
-export const SPEEDS = [1, 10, 60];
+/** Vitesse maximale du temps quand on maintient T. */
+const MAX_SPEED = 60;
+/** On garde une photo du monde par heure de jeu, sur les dernières 24 heures (touche B : revenir en arrière). */
+const HISTORY_HOURS = 24;
 /** Distances (en cases) : on lit les phrases jusqu'à… ; on voit les icônes jusqu'à… (≈ tout l'écran). */
 const BUBBLE_TEXT_RANGE = 8;
 const BUBBLE_ICON_RANGE = 22;
@@ -49,7 +53,12 @@ interface Bubble {
 
 export class WorldScene extends Phaser.Scene {
   world!: World;
-  speedIndex = 0;
+  /** Vitesse du temps : 1 normalement ; elle monte tant qu'on maintient T, et retombe dès qu'on relâche. */
+  speed = 1;
+  private holdT = 0;
+  /** Photos du monde, une par heure de jeu (la plus récente à la fin). */
+  private history: { t: number; json: string }[] = [];
+  private historyHour = -1;
   debug = false;
   private views = new Map<string, CharView>();
   private itemViews = new Map<string, Phaser.GameObjects.Image>();
@@ -92,7 +101,6 @@ export class WorldScene extends Phaser.Scene {
     for (const kind of (params.get('objet') ?? '').split(',').filter(Boolean)) {
       if (kind in ITEM_INFO) this.world.giveItem(this.world.player, this.world.createItem(kind as ItemKind, 'joueur'));
     }
-    if (params.has('vitesse')) this.speedIndex = Math.max(0, SPEEDS.indexOf(Number(params.get('vitesse'))));
     // Accès depuis la console du navigateur et les tests automatiques.
     (window as unknown as { __world: World }).__world = this.world;
 
@@ -135,7 +143,7 @@ export class WorldScene extends Phaser.Scene {
     this.scene.launch('ui');
 
     const kb = this.input.keyboard!;
-    this.keys = kb.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,Z,Q,T,TAB,E,R,F,C,N,U,SPACE') as Record<string, Phaser.Input.Keyboard.Key>;
+    this.keys = kb.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,Z,Q,T,B,TAB,E,R,F,C,N,U,SPACE') as Record<string, Phaser.Input.Keyboard.Key>;
     kb.addCapture('TAB,SPACE');
   }
 
@@ -160,7 +168,7 @@ export class WorldScene extends Phaser.Scene {
 
     if (canAct) {
       const just = Phaser.Input.Keyboard.JustDown;
-      if (just(k.T)) this.speedIndex = (this.speedIndex + 1) % SPEEDS.length;
+      if (just(k.B)) this.rewind();
       if (just(k.TAB)) this.debug = !this.debug;
       if (just(k.E)) this.report(take(this.world, p));
       if (just(k.R)) this.report(put(this.world, p));
@@ -181,7 +189,16 @@ export class WorldScene extends Phaser.Scene {
 
     if (!paused) {
       const dt = Math.min(deltaMs / 1000, 0.1);
-      this.world.update(dt * SPEEDS[this.speedIndex]);
+      // Maintenir T : le temps accélère de plus en plus (×2, ×4… jusqu'à ×60) ; relâcher : retour à la normale.
+      if (k.T.isDown && canAct) {
+        this.holdT += dt;
+        this.speed = Math.min(MAX_SPEED, Math.max(1, Math.round(Math.pow(2, this.holdT * 2.5))));
+      } else {
+        this.holdT = 0;
+        this.speed = 1;
+      }
+      this.world.update(dt * this.speed);
+      this.recordHistory();
     }
     this.syncViews();
     this.updateHighlight(canAct);
@@ -193,6 +210,26 @@ export class WorldScene extends Phaser.Scene {
       const key = open ? 'porte_ouverte' : 'porte_fermee';
       if (d.img.texture.key !== key) d.img.setTexture(key);
     }
+  }
+
+  /** Une photo du monde à chaque nouvelle heure de jeu (pour pouvoir revenir en arrière avec B). */
+  private recordHistory(): void {
+    const hour = Math.floor(this.world.clock.t / (DAY_SECONDS / 24));
+    if (hour === this.historyHour) return;
+    this.historyHour = hour;
+    this.history.push({ t: this.world.clock.t, json: this.world.snapshot() });
+    if (this.history.length > HISTORY_HOURS) this.history.shift();
+  }
+
+  /** B : revenir une heure en arrière (chaque appui remonte d'une heure de plus). */
+  private rewind(): void {
+    // La photo la plus récente est celle du début de l'heure en cours : on revient à celle d'avant.
+    if (this.history.length < 2) return this.world.say('Impossible de remonter plus loin dans le temps.');
+    this.history.pop();
+    const back = this.history[this.history.length - 1];
+    this.world.restore(back.json, 'Retour une heure en arrière.');
+    this.historyHour = Math.floor(this.world.clock.t / (DAY_SECONDS / 24));
+    this.followPlayer();
   }
 
   /** Surbrillance de la cible (objet ou personne) et rappel des touches possibles. */
@@ -255,7 +292,7 @@ export class WorldScene extends Phaser.Scene {
         'plus ils t\'en disent… et ce qu\'ils gardent pour leurs amis est souvent le plus important.',
         '',
         'Flèches ou ZQSD marcher · E prendre · R poser · Espace frapper · F parler',
-        'C changer d\'objet · U boire/manger · N dormir · T accélérer le temps · Tab debug',
+        'C changer d\'objet · U boire/manger · N dormir · T (maintenir) accélérer · B revenir 1 h en arrière · Tab debug',
       ].join('\n'),
       closable: false,
       wide: true,

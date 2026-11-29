@@ -459,7 +459,7 @@ export class World {
       v instanceof Map ? { __map: [...v] } : v instanceof Set ? { __set: [...v] } : v);
   }
 
-  restore(json: string): void {
+  restore(json: string, message = 'Retour au début de la journée.'): void {
     const o = JSON.parse(json, (_k, v) =>
       v && typeof v === 'object' && '__map' in v ? new Map(v.__map) : v && typeof v === 'object' && '__set' in v ? new Set(v.__set) : v);
     this.clock.t = o.t;
@@ -468,7 +468,7 @@ export class World {
     this.playerPrompt = undefined;
     this.spotOwners.clear();
     for (const c of this.npcs) c.brain.activityKey = '';
-    this.say('Retour au début de la journée.');
+    this.say(message);
   }
 
   // ─── Emplacements ──────────────────────────────────────────────────────────

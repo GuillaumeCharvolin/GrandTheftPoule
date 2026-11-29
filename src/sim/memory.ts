@@ -118,10 +118,15 @@ export function superiorOf(world: World, c: Character): Character | undefined {
   return capGone ? king : cap;
 }
 
-/** Ce que ce personnage a le devoir de rapporter : tout fait grave pour un garde ou le capitaine, un corps trouvé pour les autres. */
+/**
+ * Ce que ce personnage a le devoir de rapporter : tout fait grave pour un garde ou le capitaine ;
+ * pour les autres, un corps trouvé ou un meurtre vu de ses yeux.
+ */
 function mustReport(world: World, c: Character, e: WorldEvent): boolean {
   if (c.cls === 'garde' || world.charges.capitaine === c.id) return isGrave(e) || e.verb === 'disparait';
-  return e.verb === 'decouvre' && e.actor === c.id;
+  if (e.verb === 'decouvre' && e.actor === c.id) return true;
+  const seen = c.memory.some((m) => m.eventId === e.id && m.source === 'vu');
+  return seen && !!deathOf(e) && !!culprit(e);
 }
 
 /** Faits graves que `c` connaît et que `boss` ignore. */

@@ -808,3 +808,8 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 ## Poules reportées, procès validé
 - **Les poules passent en v0.3** (un vrai système). Précisions : le tavernier rachète au quart de la valeur, poules et œufs valent plus, Josse et un autre paysan ont deux poules de couleurs différentes (deux ventes par jour au plus) ; logique générale : un paysan qui a des animaux vend leur produit (un par jour et par animal).
 - **Le procès** (dossier, 2 preuves pour arrêter, 3 personnes pour qu'une rumeur compte, un défenseur par proche, la fouille pour l'objet) : **validé**.
+
+## Retours sur l'étape A (décisions)
+- Aude a vu un meurtre (une noyade) sans aller le signaler : désormais, **un témoin d'un meurtre va prévenir le capitaine** (comme celui qui trouve un corps).
+- **Le temps** : maintenir T accélère de plus en plus (jusqu'à ×60), relâcher revient à la vitesse normale. **B revient une heure en arrière** (chaque appui remonte d'une heure, jusqu'à 24 h) : on ne loupe plus ce qu'on voulait voir.
+- **Le roi a un favori** : Colin (+10). Sans intervention du joueur, c'est toujours lui que le roi ferait noble ou capitaine.

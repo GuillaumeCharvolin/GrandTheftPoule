@@ -19,6 +19,7 @@ export function bondWord(a: Character, b: Character): string | undefined {
     case 'ami': return f ? 'mon amie' : 'mon ami';
     case 'oncle': return f ? 'ma nièce' : 'mon neveu';
     case 'neveu': return f ? 'ma tante' : 'mon oncle';
+    case 'favori': return f ? 'ma favorite' : 'mon favori';
     default: return undefined;
   }
 }

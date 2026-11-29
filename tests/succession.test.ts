@@ -110,3 +110,24 @@ describe('le recensement', () => {
     })).toBe(true);
   });
 });
+
+describe('témoins et favori', () => {
+  it('une villageoise qui voit un meurtre (même une noyade) va prévenir le capitaine', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const aude = world.byId('aude')!, roland = world.byId('roland')!;
+    // Roland, poussé dans l'eau devant Aude.
+    roland.pos = { x: aude.pos.x + aude.facing.x * 2, y: aude.pos.y + aude.facing.y * 2 };
+    world.kill(roland, world.player, 'tombe à l\'eau et se noie');
+    const death = world.events.find((e) => e.verb === 'meurt' && e.actor === 'roland')!;
+    expect(aude.memory.some((m) => m.eventId === death.id && m.source === 'vu')).toBe(true);
+    expect(aude.brain.mission?.kind).toBe('rapport');
+    runUntil(world, 2, 15);
+    expect(world.byId('hugo')!.memory.some((m) => m.eventId === death.id)).toBe(true);
+  });
+
+  it('le roi a un favori : Colin, qu\'il ferait noble ou capitaine si personne ne change son avis', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    expect(bestCandidate(world, 'noble')!.id).toBe('colin');
+    expect(bestCandidate(world, 'capitaine')!.id).toBe('colin');
+  });
+});

@@ -478,7 +478,7 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 
 ### C1. Le travail
 - **À faire** : jour 1, 9 h, aide Josse aux champs (Proposer → travailler 3 h), puis deux autres paysans.
-- **À observer** : 6 pièces à chaque fois ; demande ensuite au paysan combien il a (panneau) : sa bourse n'a pas baissé. En une journée, environ 24 pièces.
+- **À observer** : « Merci pour ces 3 heures de travail ! Tiens, 6 pièces. » chez chacun, même chez un paysan pauvre (sa bourse ne baisse plus). En une journée complète, environ 24 pièces.
 
 ### C2. Les soirées du roi
 - **À faire** : un soir ordinaire (jour 2, 20 h), entre dans la grande salle du château.

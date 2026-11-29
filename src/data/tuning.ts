@@ -113,6 +113,8 @@ export const TUNING = {
   // ── Combat et justice ──
   /** Durée d'un assommement (secondes réelles ; 25 s ≈ 1 h de jeu). */
   koSeconds: 25,
+  /** Quand le joueur est assommé, le temps file ×4 (on ne reste pas devant un écran figé). */
+  koAccel: 4,
   amende: 10,
   /** Un garde ferme les yeux sur un petit délit s'il apprécie la personne au-delà de ce seuil. */
   fermerLesYeux: 50,

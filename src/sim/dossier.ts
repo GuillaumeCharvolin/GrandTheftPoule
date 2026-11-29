@@ -16,6 +16,7 @@ import type { World } from './world';
 import { culprit, kindOf, victimOf, type Sentence } from './facts';
 import { opinion } from './social';
 import { TUNING } from '../data/tuning';
+import { isFem } from '../data/villagers';
 
 export type CaseKind = 'vol' | 'coup' | 'meurtre' | 'mensonge';
 
@@ -101,14 +102,15 @@ export function describeDossier(world: World, c: Case, d: Dossier): string {
   const name = (id: string) => (id === world.player.id ? 'toi' : world.byId(id)?.name ?? '?');
   const parts: string[] = [];
   if (d.witnesses.length) parts.push(d.witnesses.length === 1 ? `un témoin (${name(d.witnesses[0])})` : `${d.witnesses.length} témoins`);
-  if (d.object) parts.push(c.kind === 'vol' ? 'l\'objet volé sur lui' : 'l\'arme sur lui');
+  const on = isFem(c.culprit) ? 'elle' : 'lui';
+  if (d.object) parts.push(c.kind === 'vol' ? `l'objet volé sur ${on}` : `l'arme sur ${on}`);
   if (d.rumor >= TUNING.rumeurPreuve) parts.push(`${d.rumor} personnes qui le racontent`);
   const have = `${d.proofs} preuve${d.proofs > 1 ? 's' : ''} sur ${TUNING.preuvesArrestation}`;
   const what = parts.length ? ` : ${parts.join(', ')}` : '';
   if (d.proofs >= TUNING.preuvesArrestation) return `J'ai ${have}${what}. C'est assez : on l'arrête.`;
   const missing: string[] = [];
   if (!d.witnesses.length) missing.push('quelqu\'un qui l\'a vu faire');
-  if (!d.object) missing.push(c.kind === 'vol' ? 'l\'objet volé sur lui' : 'l\'arme sur lui (qu\'on le fouille)');
+  if (!d.object) missing.push(c.kind === 'vol' ? `l'objet volé sur ${on}` : `l'arme sur ${on} (qu'on ${isFem(c.culprit) ? 'la' : 'le'} fouille)`);
   if (d.rumor < TUNING.rumeurPreuve) missing.push(`que ${TUNING.rumeurPreuve} personnes le racontent (${d.rumor} pour l'instant)`);
   return `J'ai ${have}${what}. Il me faut encore ${missing.join(', ou ')}.`;
 }

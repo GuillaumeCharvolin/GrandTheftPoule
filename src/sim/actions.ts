@@ -8,6 +8,7 @@ import type { Vec } from './map';
 import { isAsleep, isBehind, lineOfSight } from './perception';
 import type { World } from './world';
 import { TUNING } from '../data/tuning';
+import { isFem } from '../data/villagers';
 
 export type Crime = 'vol' | 'bousculade' | 'agression' | 'meurtre' | 'faux-temoignage' | 'mort' | null;
 
@@ -129,14 +130,16 @@ export function take(world: World, actor: Character): ActionResult {
   const victim = characterInFront(world, actor);
   if (victim) {
     // On ne fait les poches de quelqu'un que dans son dos (ou s'il dort, est assommé ou mort).
+    // Un corps tombé à l'eau est emporté par le courant : on ne peut plus le fouiller.
+    if (!victim.alive && world.map.tile(Math.floor(victim.pos.x), Math.floor(victim.pos.y)) === 'eau') return fail('Le corps est emporté par le courant.');
     const helpless = !victim.alive || isKO(victim, world.clock.t) || isAsleep(victim);
     if (!helpless && !isBehind(victim, actor)) return fail(`${victim.name} te voit venir : passe dans son dos pour lui faire les poches.`);
-    if (victim.gold <= 0) return fail(`${victim.name} n'a rien sur lui.`);
+    if (victim.gold <= 0) return fail(`${victim.name} n'a rien sur ${isFem(victim.id) ? 'elle' : 'lui'}.`);
     const amount = victim.alive ? Math.ceil(victim.gold / 2) : victim.gold;
     victim.gold -= amount;
     actor.gold += amount;
-    // Par derrière (et éveillé ou non), la victime ne sent rien.
-    const unnoticed = isBehind(victim, actor) ? victim.id : undefined;
+    // Par derrière, ou s'il dort ou est assommé, la victime ne sent rien.
+    const unnoticed = isBehind(victim, actor) || helpless ? victim.id : undefined;
     steal({ actor: actor.id, verb: 'prend', target: victim.id, item: 'or', itemOwner: victim.id, crime: 'vol', pos: victim.pos, detail: `${amount} pièces dans la bourse de ${victim.name}` }, unnoticed);
     return { ok: true, message: `Tu prends ${amount} pièces dans la bourse de ${victim.name}.` };
   }
@@ -153,7 +156,9 @@ export function put(world: World, actor: Character): ActionResult {
   // Glisser l'objet dans la poche de quelqu'un : seulement par derrière, sinon il te verrait faire.
   const someone = characterInFront(world, actor);
   if (someone && someone.alive && !someone.isPlayer && item.kind !== 'coffre') {
-    if (!isBehind(someone, actor)) return fail(`${someone.name} te verrait faire. Passe derrière lui.`);
+    // Par derrière… ou chez quelqu'un qui dort ou est assommé.
+    const helpless = isKO(someone, world.clock.t) || isAsleep(someone);
+    if (!helpless && !isBehind(someone, actor)) return fail(`${someone.name} te verrait faire. Passe derrière ${isFem(someone.id) ? 'elle' : 'lui'}.`);
     world.giveItem(someone, item);
     world.emit({ actor: actor.id, verb: 'glisse', target: someone.id, item: item.kind, crime: 'faux-temoignage', pos: someone.pos }, someone.id);
     return { ok: true, message: `Tu glisses : ${itemLabel(item)} dans la poche de ${someone.name}. Ce soir, il videra ses poches.` };

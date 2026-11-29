@@ -23,3 +23,32 @@ it('pas de dialogue à travers le mur d\'une maison', () => {
   }
   expect(found).toBe(true);
 });
+
+describe('poches et corps', () => {
+  it('on glisse un objet dans la poche d\'un assommé, même de face', async () => {
+    const { put } = await import('../src/sim/actions');
+    const w = new World({ startDay: 2, startHour: 10 });
+    const josse = w.byId('josse')!;
+    w.knockOut(josse);
+    const p = w.player;
+    p.pos = { x: josse.pos.x + josse.facing.x * 0.9, y: josse.pos.y + josse.facing.y * 0.9 }; // devant lui
+    p.facing = { x: -josse.facing.x, y: -josse.facing.y };
+    const d = w.createItem('dague', p.id); w.giveItem(p, d); p.held = p.inventory.length - 1;
+    expect(put(w, p).ok).toBe(true);
+    expect(josse.inventory).toContain(d.id);
+  });
+
+  it('un corps tombé à l\'eau ne se fouille pas', async () => {
+    const { take } = await import('../src/sim/actions');
+    const w = new World({ startDay: 2, startHour: 10 });
+    const g = w.byId('gautier')!;
+    g.pos = { x: 40.5, y: 31.5 }; // dans la rivière
+    expect(w.map.tile(40, 31)).toBe('eau');
+    w.kill(g, w.player, 'tombe à l\'eau et se noie');
+    const p = w.player;
+    p.pos = { x: 39.6, y: 31.5 }; p.facing = { x: 1, y: 0 };
+    const r = take(w, p);
+    expect(r.ok).toBe(false);
+    expect(r.message).toMatch(/emporté/);
+  });
+});

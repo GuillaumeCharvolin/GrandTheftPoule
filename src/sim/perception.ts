@@ -34,7 +34,8 @@ export function inViewRect(observer: Character, point: Vec, hour: number): boole
 
 /** L'observateur peut-il voir ce point ? (dans son rectangle de vue, sans mur entre eux) */
 export function canSee(map: GridMap, observer: Character, point: Vec, hour: number): boolean {
-  if (!observer.alive || observer.offmap || isAsleep(observer)) return false;
+  // (un assommé ne voit rien : koUntil est effacé à son réveil)
+  if (!observer.alive || observer.offmap || isAsleep(observer) || observer.koUntil !== undefined) return false;
   if (!inViewRect(observer, point, hour)) return false;
   return lineOfSight(map, observer.pos, point);
 }

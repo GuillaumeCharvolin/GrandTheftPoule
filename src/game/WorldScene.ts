@@ -37,6 +37,8 @@ interface CharView {
 
 /** Vitesse maximale du temps quand on maintient T. */
 const MAX_SPEED = 60;
+/** Ce qui se passe chaque jour de la semaine (pour le menu « Attendre »). */
+const CALENDAR_NOTE: Record<number, string> = { 1: 'impôt', 3: 'marché', 5: 'fête le soir' };
 /** On garde une photo du monde par heure de jeu, sur les dernières 24 heures (touche B : revenir en arrière). */
 const HISTORY_HOURS = 24;
 /** Distances (en cases) : on lit les phrases jusqu'à… ; on voit les icônes jusqu'à… (≈ tout l'écran). */
@@ -62,6 +64,8 @@ export class WorldScene extends Phaser.Scene {
   debug = false;
   /** Triche V : afficher les portées (vue, proximité, parole, reconnaissance des gardes). */
   showRanges = false;
+  private lastGold?: number;
+  private lastHp?: number;
   private rangesGfx?: Phaser.GameObjects.Graphics;
   private views = new Map<string, CharView>();
   private itemViews = new Map<string, Phaser.GameObjects.Image>();
@@ -183,7 +187,7 @@ export class WorldScene extends Phaser.Scene {
       if (just(k.C)) this.world.cycleHeld();
       if (just(k.U)) this.report(consume(this.world, p));
       if (just(k.F)) this.talk();
-      if (just(k.N)) this.sleep();
+      if (just(k.N)) this.waitMenu();
     }
 
     const left = k.LEFT.isDown || k.A.isDown || k.Q.isDown;
@@ -202,13 +206,15 @@ export class WorldScene extends Phaser.Scene {
         this.speed = Math.min(MAX_SPEED, Math.max(1, Math.round(Math.pow(2, this.holdT * 2.5))));
       } else {
         this.holdT = 0;
-        this.speed = 1;
+        // Assommé : le temps file (×4), pour qu'on ne reste pas devant un écran figé.
+        this.speed = isKO(p, this.world.clock.t) ? TUNING.koAccel : 1;
       }
       this.world.update(dt * this.speed);
       this.recordHistory();
     }
     this.syncViews();
     this.showHearts();
+    this.floatChanges();
     this.drawRanges();
     this.updateHighlight(canAct);
     for (const d of this.doors) {
@@ -309,7 +315,7 @@ export class WorldScene extends Phaser.Scene {
       if (close && who.alive && p.held >= 0 && isBehind(who, p)) keys.push('R glisser dans sa poche');
     }
     const night = w.clock.hour >= 20 || w.clock.hour < 5;
-    if (canAct && night && !target) keys.push('N dormir jusqu\'au matin');
+    if (canAct && night && !target) keys.push('N dormir ou attendre');
     this.highlight.setVisible(!!target && canAct);
     if (target) this.highlight.setPosition(target.x * TILE, target.y * TILE + 12).setDepth(5);
     this.hint.setVisible(canAct && keys.length > 0);
@@ -322,13 +328,50 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** La nuit, dormir à la belle étoile jusqu'à 6 h. */
-  private sleep(): void {
+  /**
+   * N : attendre jusqu'à un moment précis (dormir la nuit, ou laisser passer le temps). Le monde continue de
+   * tourner pendant ce temps : tout ce qui devait arriver arrive.
+   */
+  private waitMenu(): void {
     const w = this.world;
     const h = w.clock.hour;
-    if (!(h >= 20 || h < 5)) return w.say('Il fait trop jour pour dormir.');
-    const day = h >= 20 ? w.clock.day + 1 : w.clock.day;
-    const dawn = (day - 1) * 600 + (6 / 24) * 600;
-    this.fade('Tu dors à la belle étoile…', () => w.skipTo(dawn), () => w.say('Le jour se lève.'));
+    const at = (day: number, hour: number) => (day - 1) * DAY_SECONDS + (hour / 24) * DAY_SECONDS;
+    const chased = w.npcs.some((c) => c.alive && c.brain.targetId === w.player.id && (c.brain.mode === 'combat' || c.brain.mode === 'arrestation'));
+    const blocked = chased ? 'on te poursuit !' : undefined;
+    const go = (t: number, text: string) => () => this.fade(text, () => w.skipTo(t), () => w.say(`${w.clock.label()}.`));
+    const night = h >= 20 || h < 5;
+    const nextDay = h < 5 ? w.clock.day : w.clock.day + 1;
+    const options: MenuOption[] = [];
+    if (night) options.push({ label: 'Dormir jusqu\'à l\'aube', action: go(at(nextDay, 6), 'Tu dors à la belle étoile…'), disabled: blocked });
+    options.push({ label: 'Attendre une heure', action: go(w.clock.t + DAY_SECONDS / 24, 'Le temps passe…'), disabled: blocked });
+    if (h < 12) options.push({ label: 'Attendre midi', action: go(at(w.clock.day, 12), 'Le temps passe…'), disabled: blocked });
+    if (h < 18) options.push({ label: 'Attendre le soir (18 h)', action: go(at(w.clock.day, 18), 'Le temps passe…'), disabled: blocked });
+    const nwd = ((nextDay - 1) % 5) + 1;
+    options.push({ label: `Attendre demain matin (7 h)${CALENDAR_NOTE[nwd] ? ` (${CALENDAR_NOTE[nwd]})` : ''}`, action: go(at(nextDay, 7), 'Le temps passe…'), disabled: blocked });
+    // Aller directement à un jour précis (le matin, 7 h).
+    for (let d = nextDay + 1; d <= nextDay + 4; d++) {
+      const wd = ((d - 1) % 5) + 1;
+      options.push({ label: `Attendre le jour ${d}, 7 h${CALENDAR_NOTE[wd] ? ` (${CALENDAR_NOTE[wd]})` : ''}`, action: go(at(d, 7), 'Les jours passent…'), disabled: blocked });
+    }
+    options.push({ label: '← Retour', action: () => {} });
+    this.ui.openMenu({ title: `Attendre… (${w.clock.label()})`, options });
+  }
+
+  /** Les floats : ce que le joueur a gagné ou perdu, au-dessus de sa tête. */
+  private floatChanges(): void {
+    const p = this.world.player;
+    if (this.lastGold === undefined) { this.lastGold = p.gold; this.lastHp = p.hp; return; }
+    const dg = p.gold - this.lastGold, dh = p.hp - (this.lastHp ?? p.hp);
+    this.lastGold = p.gold; this.lastHp = p.hp;
+    const lines: { text: string; color: string }[] = [];
+    if (dg) lines.push({ text: `${dg > 0 ? '+' : '−'}${Math.abs(dg)} or`, color: dg > 0 ? '#ffd84a' : '#ff9a4a' });
+    if (dh) lines.push({ text: `${dh > 0 ? '+' : '−'}${Math.abs(dh)} PV`, color: dh > 0 ? '#7dff8a' : '#ff5a5a' });
+    lines.forEach((l, i) => {
+      const x = p.pos.x * TILE, y = p.pos.y * TILE - 34 - i * 16;
+      const t = this.add.text(x, y, l.text, { fontFamily: 'monospace', fontSize: '15px', color: l.color, stroke: '#000000', strokeThickness: 4 })
+        .setOrigin(0.5, 1).setDepth(9900);
+      this.tweens.add({ targets: t, y: y - 30, alpha: 0, duration: 1800, delay: 200, ease: 'Sine.easeOut', onComplete: () => t.destroy() });
+    });
   }
 
   /** Introduction d'une nouvelle partie. */
@@ -349,7 +392,7 @@ export class WorldScene extends Phaser.Scene {
         'plus ils t\'en disent… et ce qu\'ils gardent pour leurs amis est souvent le plus important.',
         '',
         'Flèches ou ZQSD marcher · E prendre · R glisser dans une poche · Espace frapper · F parler',
-        'C changer d\'objet · U boire/manger · N dormir · T (maintenir) accélérer · B revenir 1 h en arrière · Tab debug',
+        'C changer d\'objet · U boire/manger · N attendre ou dormir · T (maintenir) accélérer · B revenir 1 h en arrière · Tab debug',
       ].join('\n'),
       closable: false,
       wide: true,
@@ -657,9 +700,10 @@ export class WorldScene extends Phaser.Scene {
         action: () => this.ui.openMenu({
           title: `Travailler avec ${npc.name} combien de temps ?`,
           options: [
-            ...Array.from({ length: hoursLeft(w, npc) }, (_, i) => ({
-              label: `${i + 1} heure${i > 0 ? 's' : ''}`,
-              action: () => this.helpWork(npc, i + 1),
+            // Le plus d'heures possible en premier.
+            ...Array.from({ length: hoursLeft(w, npc) }, (_, i) => hoursLeft(w, npc) - i).map((h) => ({
+              label: `${h} heure${h > 1 ? 's' : ''}`,
+              action: () => this.helpWork(npc, h),
             })),
             { label: '← Retour', action: () => this.talkRoot(npc) },
           ],
@@ -833,7 +877,8 @@ export class WorldScene extends Phaser.Scene {
       const asleep = c.alive && !ko && isAsleep(c);
       // Les marchands qui tiennent boutique s'affichent de loin (« · boutique »).
       const shopLabel = c.alive && (shopOf(w, c) || BUYERS.has(c.id)) && isWorking(c) ? ' · boutique' : '';
-      const showLabel = c.isPlayer || near || this.debug || ((asleep || !!shopLabel || !c.alive) && dist < BUBBLE_ICON_RANGE);
+      // Les prénoms sont toujours affichés (à l'écran).
+      const showLabel = c.isPlayer || dist < 16 || this.debug;
       v.label.setVisible(showLabel);
       if (showLabel) {
         const drowned = !c.alive && w.map.tile(Math.floor(c.pos.x), Math.floor(c.pos.y)) === 'eau';

@@ -6,6 +6,7 @@ import { chargesOf } from '../sim/charges';
 import { ITEM_INFO, itemLabel } from '../sim/items';
 import { daylight, PHASE_LABEL } from '../sim/time';
 import { rumorStatus } from '../sim/talk';
+import { TUNING } from '../data/tuning';
 import type { WorldScene } from './WorldScene';
 
 export interface MenuOption {
@@ -24,11 +25,16 @@ export interface Menu {
   wide?: boolean;
 }
 
+/** Durée d'affichage d'un message (ms, temps réel). */
+const MESSAGE_MS = 10000;
+
 export class UIScene extends Phaser.Scene {
   menu?: Menu;
   /** Moment où le dernier menu s'est fermé (pour ne pas déclencher une action avec la même touche). */
   closedAt = 0;
   private menuIndex = 0;
+  /** Quand chaque message est apparu à l'écran (temps réel). */
+  private msgSeen = new Map<{ text: string; t: number }, number>();
   private night!: Phaser.GameObjects.Rectangle;
   private hud!: Phaser.GameObjects.Text;
   private status!: Phaser.GameObjects.Text;
@@ -49,7 +55,7 @@ export class UIScene extends Phaser.Scene {
     this.hud = this.add.text(12, 10, '', textStyle(16));
     this.status = this.add.text(12, 32, '', textStyle(14));
     this.message = this.add.text(0, 0, '', { ...textStyle(16), align: 'center' }).setOrigin(0.5, 1);
-    this.help = this.add.text(0, 0, 'E prendre · R glisser dans une poche · Espace attaquer · F parler · C objet en main · U boire/manger · N dormir · T accélérer · B retour 1 h · V portées · Tab debug',
+    this.help = this.add.text(0, 0, 'E prendre · R glisser dans une poche · Espace attaquer · F parler · C objet en main · U boire/manger · N attendre · T accélérer · B retour 1 h · V portées · Tab debug',
       textStyle(12)).setOrigin(1, 1).setAlpha(0.8);
     this.debugText = this.add.text(12, 58, '', { ...textStyle(12), backgroundColor: '#000000aa', padding: { x: 6, y: 4 } });
     this.menuBox = this.add.rectangle(0, 0, 10, 10, 0x1d1a16, 0.93).setOrigin(0, 0).setVisible(false);
@@ -110,8 +116,11 @@ export class UIScene extends Phaser.Scene {
     const wantedLine = wantedMe ? `\nRECHERCHÉ${wantedMe.reason ? ` : ${wantedMe.reason.split(' : ')[0]}` : ''}` : '';
     this.status.setText(`Or : ${p.gold}   En main : ${held}${others.length ? `   Sac : ${others.join(', ')}` : ''}${hp}${wantedLine}${rumorLine}`);
 
-    const last = world.messages.at(-1);
-    this.message.setText(last && clock.t - last.t < 5 ? last.text : '');
+    // Les messages : les 4 derniers restent affichés une dizaine de secondes (temps réel, même en accéléré).
+    for (const m of world.messages) if (!this.msgSeen.has(m)) this.msgSeen.set(m, this.time.now);
+    for (const m of [...this.msgSeen.keys()]) if (!world.messages.includes(m)) this.msgSeen.delete(m);
+    const recent = world.messages.filter((m) => this.time.now - (this.msgSeen.get(m) ?? 0) < MESSAGE_MS).slice(-4);
+    this.message.setText(recent.map((m) => m.text).join('\n'));
 
     this.debugText.setVisible(ws.debug && !this.menu);
     if (ws.debug) {
@@ -130,6 +139,12 @@ export class UIScene extends Phaser.Scene {
     }
 
     this.cutsceneText.setText(ws.cutsceneText);
+    // Assommé : on le dit, avec le temps qui reste (sinon on croit à un bug).
+    if (p.alive && p.koUntil !== undefined && !ws.cutsceneText) {
+      const left = Math.max(1, Math.ceil((p.koUntil - clock.t) / TUNING.koAccel));
+      this.cutsceneText.setText(`Assommé…\ntu reprends tes esprits dans ${left} s`);
+    }
+
     this.drawMenu();
   }
 

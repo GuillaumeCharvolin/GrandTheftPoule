@@ -54,19 +54,19 @@ Il faut que **plus de la moitié des paysans** (5 sur 8 : fermiers, bûcherons, 
 6. **La nuit, puis le matin.** La cour rentre de la fête et trouve le corps (« Au secours ! Le roi est mort ! »). Dans le noir, elle peut ne pas le voir : elle le trouvera au plus tard à 9 h, en cherchant le roi sur son trône, et le vote aura lieu le lendemain. Un bandeau annonce le vote. Le lendemain à 9 h, les nobles votent : s'ils te préfèrent assez, tu es élu.
 - **Mécaniques couvertes** : cadeaux, dire du mal, panneau (avis et raisons), boutique, dague dans le dos, absence de témoin, découverte du corps, succession, vote méfiant, sang royal.
 
-### N2. Le bouc émissaire (une semaine) : le chemin malin
-Comme N1, mais tu fais condamner quelqu'un d'autre pour la mort du roi **avant le vote** : la cour vote alors sans méfiance, et il n'est plus nécessaire que les nobles t'adorent.
-1. **Jours 1 à 4** : courtise Baudouin et Ermengarde (cadeaux), mais « je t'apprécie » suffit cette fois. Achète une dague au jour 3.
-2. **Jour 5, 20 h 30** : tue le roi dans le dos, seul dans la grande salle (comme N1).
-3. **Le bouc émissaire.** Raoul fait l'affaire : il n'a pas d'amis pour le défendre au procès, et Josse le déteste.
-   - **L'arme** : avant 22 h (avant qu'il vide ses poches), glisse ta dague dans sa poche, par derrière (R). Raoul est à la fête, sur la place ou à la taverne. Un garde qui le voit avec la dague, une fois le meurtre connu, tient un **indice** (« Raoul a une dague… comme l'assassin du roi ! »). Tu peux aussi le dénoncer : le garde le fouille.
-   - **L'accusation** : dis à un garde qui n'a pas vu le roi récemment, par exemple Thibaut à la porte, la nuit : **Dire que → Raoul a tué Aldric**. Répète-le à d'autres (Gervais, Aude, à la taverne) : au procès, chaque bouche compte.
-   - Le garde rapporte au capitaine, qui apprend la mort du roi (la succession s'ouvre) et fait arrêter Raoul. L'indice plus l'accusation suffisent.
-4. **Jour 6, 9 h — la cour attend.** Raoul n'a pas encore été pris : « La cour reporte le vote à demain : elle attend que Raoul, accusé de la mort du roi, soit jugé. » (deux reports au plus). Dans la journée, les gardes l'arrêtent.
-5. **Jour 7, 8 h — le procès.** Raoul est jugé, et le verdict est annoncé à tout le village. Coupable : « La cour est rassurée : Raoul a été condamné pour la mort du roi. Le vote se fera sans méfiance. »
-6. **Jour 7, 9 h — le vote**, sans méfiance : le sang royal ne compte plus double, et tu n'es plus suspect. Vérifié en simulation : avec des nobles qui t'apprécient seulement « plutôt bien », tu es élu, alors que sans bouc émissaire, c'est Isaure qui l'emporte.
-- **Risques** : si Raoul est acquitté, le juge remonte la rumeur. Si elle mène à toi, c'est un faux témoignage : tu es recherché.
-- **Mécaniques couvertes** : dague dans le dos, glisser un objet, poches vidées à 22 h, indice, dénonciation, mensonge (« Dire que »), ce qu'on a vu récemment (on ne ment pas à celui qui a vu le roi vivant), rapports au capitaine, succession, procès, verdict public, meurtre résolu qui calme la cour, faux témoignage.
+### N2. Le bouc émissaire (une semaine) : le chemin malin (v0.2 : le dossier)
+Comme N1, mais tu fais condamner quelqu'un d'autre pour la mort du roi **avant le vote** : la cour vote alors sans méfiance, et tu redeviens candidat.
+1. **Jours 1 à 4** : fais-toi bien apprécier des nobles (cadeaux), puis paie 30 pièces à l'un d'eux : Proposer → « Être présenté à la cour ». Achète une dague.
+2. **Jour 5, 20 h 30** : tue le roi dans le dos, seul dans la grande salle.
+3. **Le bouc émissaire : il faut 2 preuves.** Thibaut fait l'affaire : aucun proche ne viendra le défendre.
+   - **L'objet (1 preuve)** : avant 22 h, glisse la dague dans sa poche, par derrière (R). Puis dénonce-le à un garde : il le fouille.
+   - **La rumeur (1 preuve)** : fais raconter « Thibaut a tué Aldric » à **trois** personnes (Dire… → Un fait…, puis Répéter : Gautier, Gervais, Aude).
+   - Le garde : « Avec ce qu'on en dit, c'est assez : on va le juger. »
+4. **Jour 6, 9 h** : « La cour reporte le vote à demain : elle attend que Thibaut… soit jugé. »
+5. **Jour 7, 8 h — le procès** : « Procès de Thibaut : coupable, 2 preuves contre 0 défenseur (la mort). » « La cour est rassurée… Le vote est ouvert à tous les candidats. »
+6. **Jour 7, 9 h — le vote** : tu es élu si au moins deux nobles te préfèrent à leurs proches. Vérifié en simulation (`tests/victoire.test.ts`).
+- **Risques** : un bouc émissaire qui a des proches (Enguerrand : Raoul et Roland) est défendu, et acquitté. Si le juge remonte la rumeur jusqu'à toi : faux témoignage.
+- **Mécaniques couvertes** : parrainage, dague dans le dos, glisser un objet, fouille, rumeur à trois, dossier, procès qui compte les défenseurs, vote ouvert.
 
 ---
 

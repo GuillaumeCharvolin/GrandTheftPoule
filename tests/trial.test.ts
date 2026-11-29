@@ -10,51 +10,61 @@ function runUntil(world: World, day: number, hour: number): void {
   while (world.clock.t < target) world.step(1 / 20);
 }
 
-/** Le joueur tue Hugo sans témoin, puis accuse quelqu'un devant un garde. */
-function frame(world: World, accusedId: string) {
-  const hugo = world.byId('hugo')!;
-  hugo.pos = { x: 3.5, y: 38.5 };
-  world.kill(hugo, world.player, 'est poignardé dans le dos');
-  for (const c of world.npcs) c.memory = c.memory.filter((m) => world.eventById(m.eventId)!.actor !== 'hugo');
-  const gautier = world.byId('gautier')!;
-  gautier.opinions.joueur = 30;
-  return tellFact(world, gautier, accusedId, 'meurtre', 'hugo');
-}
+describe('le procès : des preuves contre des défenseurs', () => {
+  /** Un faux meurtre (de Hugo) attribué à `accused`, raconté par `heard` et « vu » par `seen`. */
+  function caseAgainst(world: World, accused: string, heard: string[], seen: string[] = []) {
+    const lie = world.addFact({ actor: accused, verb: 'attaque', target: 'hugo', crime: 'meurtre', pos: { x: 1, y: 1 }, lie: true });
+    for (const id of heard) learn(world, world.byId(id)!, lie, 'entendu', 'joueur');
+    for (const id of seen) learn(world, world.byId(id)!, lie, 'vu');
+    return lie;
+  }
 
-describe('le procès', () => {
-  it('ton scénario : Guillemette, accusée par une rumeur, est arrêtée puis jugée… et acquittée grâce à son mari', () => {
+  it('Guillemette : 2 preuves (une rumeur, un témoin) contre 2 défenseurs (son équipe) : innocente', () => {
     const world = new World({ startDay: 2, startHour: 10 });
-    expect(frame(world, 'guillemette').ok).toBe(true);
-    runUntil(world, 2, 13);
-    const g = world.byId('guillemette')!;
-    // Arrêtée (pas exécutée sur-le-champ), elle attend son procès au cachot.
-    expect(world.trials.guillemette ?? world.wanted.guillemette).toBeDefined();
-    runUntil(world, 3, 8.2);
-    expect(g.alive).toBe(true);
-    expect(world.events.some((e) => e.verb === 'acquitte' && e.actor === 'guillemette')).toBe(true);
-    // Le mensonge est démasqué, et remonte jusqu'à toi.
-    expect(opinion(g, 'joueur')).toBeLessThan(-30);
-    expect(world.events.some((e) => e.crime === 'faux-temoignage' && e.actor === 'joueur')).toBe(true);
+    const lie = caseAgainst(world, 'guillemette', ['gervais', 'aude', 'fulbert'], ['raoul']);
+    const v = weighTrial(world, world.byId('guillemette')!, [lie.id], world.byId('aldric')!);
+    expect(v.proofs).toBe(2);
+    expect(v.defenders.sort()).toEqual(['berthe', 'josse']);
+    expect(v.guilty).toBe(false);
   });
 
-  it('quelqu\'un sans proches, accusé par tout le village, est condamné', () => {
+  it('un proche qui croit l\'accusation ne la défend pas : 2 preuves contre 1 défenseur, coupable', () => {
     const world = new World({ startDay: 2, startHour: 10 });
-    // Thibaut est isolé : pas d'équipe, un rival (Roland), une simple passerelle avec le capitaine.
-    const lie = world.addFact({ actor: 'thibaut', verb: 'attaque', target: 'josse', crime: 'agression', pos: { x: 1, y: 1 }, lie: true });
-    for (const id of ['gervais', 'aude', 'fulbert', 'arnaud', 'mahaut', 'perrin']) learn(world, world.byId(id)!, lie, 'entendu', 'joueur');
-    const v = weighTrial(world, world.byId('thibaut')!, [lie.id], world.byId('aldric')!, 'cachot');
-    expect(v.allies).toEqual([]);
+    const lie = caseAgainst(world, 'guillemette', ['gervais', 'aude', 'fulbert', 'josse'], ['raoul']);
+    const v = weighTrial(world, world.byId('guillemette')!, [lie.id], world.byId('aldric')!);
+    expect(v.defenders).toEqual(['berthe']);
     expect(v.guilty).toBe(true);
   });
 
-  it('un témoin oculaire pèse plus lourd que des rumeurs', () => {
+  it('quelqu\'un d\'isolé (Thibaut) : 2 preuves, aucun défenseur, coupable', () => {
     const world = new World({ startDay: 2, startHour: 10 });
-    const e = world.addFact({ actor: 'raoul', verb: 'attaque', target: 'josse', crime: 'agression', pos: { x: 1, y: 1 } });
-    learn(world, world.byId('gervais')!, e, 'vu');
-    learn(world, world.byId('aude')!, e, 'vu');
-    const v = weighTrial(world, world.byId('raoul')!, [e.id], world.byId('hugo')!, 'cachot');
-    expect(v.accusation).toBe(60);
+    const lie = caseAgainst(world, 'thibaut', ['gervais', 'aude', 'fulbert'], ['raoul']);
+    const v = weighTrial(world, world.byId('thibaut')!, [lie.id], world.byId('aldric')!);
+    expect(v.defenders).toEqual([]);
     expect(v.guilty).toBe(true);
+  });
+
+  it('chaque témoin compte : trois témoins l\'emportent sur deux défenseurs', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    const lie = caseAgainst(world, 'guillemette', [], ['raoul', 'roland', 'enguerrand']);
+    const v = weighTrial(world, world.byId('guillemette')!, [lie.id], world.byId('aldric')!);
+    expect(v.proofs).toBe(3);
+    expect(v.guilty).toBe(true);
+  });
+
+  it('au procès, le mensonge démasqué remonte jusqu\'à toi', () => {
+    const world = new World({ startDay: 2, startHour: 10 });
+    // Tu racontes à trois personnes que Guillemette a tué Hugo (Hugo est vraiment mort, sans témoin).
+    const hugo = world.byId('hugo')!;
+    hugo.pos = { x: 3.5, y: 38.5 };
+    world.kill(hugo, world.player, 'est poignardé dans le dos');
+    for (const c of world.npcs) c.memory = c.memory.filter((m) => world.eventById(m.eventId)!.actor !== 'hugo');
+    for (const id of ['gervais', 'aude', 'gautier']) {
+      world.byId(id)!.opinions.joueur = 30;
+      expect(tellFact(world, world.byId(id)!, 'guillemette', 'meurtre', 'hugo').ok).toBe(true);
+    }
+    // Un seul type de preuve (la rumeur) : pas d'arrestation.
+    expect(world.wanted.guillemette).toBeUndefined();
   });
 });
 

@@ -56,20 +56,24 @@ describe('assommé à 0 PV', () => {
 });
 
 describe('statut légal', () => {
-  it('un vol connu seulement par ouï-dire est jugé à la réunion des gardes du jour 4', () => {
+  it('une seule rumeur ne suffit pas ; un témoin et trois personnes qui le racontent : 2 preuves, la garde te recherche', () => {
     const world = new World({ startDay: 4, startHour: 12 });
-    learn(world, world.byId('gautier')!, theft(world), 'entendu', 'raoul');
-    runUntil(world, 4, 20.9);
-    expect(world.wanted.joueur).toBeUndefined();
-    runUntil(world, 4, 21.2);
+    const e = theft(world);
+    learn(world, world.byId('gautier')!, e, 'entendu', 'raoul');
+    expect(world.wanted.joueur).toBeUndefined(); // 0 preuve : une personne qui le raconte
+    learn(world, world.byId('josse')!, e, 'vu'); // un témoin (1)
+    for (const id of ['aude', 'fulbert']) learn(world, world.byId(id)!, e, 'entendu', 'raoul'); // 3 qui le racontent (1)
+    learn(world, world.byId('roland')!, e, 'entendu', 'aude');
     expect(world.wanted.joueur?.sentence).toBe('amende');
   });
 
-  it('le capitaine juge un crime grave dès qu\'il l\'apprend', () => {
+  it('un meurtre vu par deux personnes : dès que la garde l\'apprend, recherché pour la mort (avec procès)', () => {
     const world = new World({ startDay: 2, startHour: 10 });
     const e = world.addFact({ actor: 'joueur', verb: 'attaque', target: 'raoul', crime: 'meurtre', pos: { x: 10, y: 27 } });
-    learn(world, world.byId('hugo')!, e, 'entendu', 'raoul');
+    for (const id of ['josse', 'guillemette']) learn(world, world.byId(id)!, e, 'vu');
+    learn(world, world.byId('hugo')!, e, 'entendu', 'josse');
     expect(world.wanted.joueur?.sentence).toBe('execution');
+    expect(world.wanted.joueur?.trial).toBe(true);
   });
 
   it('on n\'est pas jugé deux fois pour le même fait', () => {
@@ -135,8 +139,9 @@ describe('arrestation', () => {
   it('des gardes qui t\'apprécient ferment les yeux sur un petit vol', () => {
     const world = new World({ startDay: 4, startHour: 12 });
     const gautier = world.byId('gautier')!;
-    learn(world, gautier, theft(world), 'entendu', 'raoul');
-    runUntil(world, 4, 21.2);
+    const e = theft(world);
+    for (const id of ['josse', 'guillemette']) learn(world, world.byId(id)!, e, 'vu');
+    learn(world, gautier, e, 'entendu', 'josse');
     expect(world.wanted.joueur?.sentence).toBe('amende');
     // Le lendemain matin, tu passes devant la porte… et les gardes t'aiment beaucoup.
     runUntil(world, 5, 9);

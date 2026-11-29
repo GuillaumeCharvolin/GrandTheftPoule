@@ -13,6 +13,7 @@ import { changeOpinion, opinion, opinionLevel } from './social';
 import { describeFact, factsToTell, knows, learn } from './memory';
 import { isAsleep } from './perception';
 import { judgeFor, weighTrial } from './justice';
+import { describeDossier, dossier } from './dossier';
 import { isFem } from '../data/villagers';
 import { TUNING } from '../data/tuning';
 import type { World } from './world';
@@ -400,7 +401,7 @@ export function explainRole(world: World, npc: Character): Reply {
   if (ch.tavernier === npc.id) return { ok: true, text: 'Je tiens la taverne : je vends du pain et de la bière. Le soir, tout le village y passe… et tout s\'y raconte. C\'est le capitaine qui m\'a confié la taverne ; le soir, je remarque qui manque au village.' };
   if (ch.collecteur === npc.id) return { ok: true, text: 'Je collecte l\'impôt du roi, chaque jour 1 au matin, escorté par des gardes si j\'en trouve. Je le dépose au trésor avant 13 h.' };
   switch (npc.cls) {
-    case 'garde': return { ok: true, text: 'Je monte la garde et je fais respecter la loi. Celui qui est pris sur le fait est arrêté sur-le-champ : l\'amende pour un vol, le cachot pour une agression, la mort pour un meurtre. Assommer quelqu\'un, c\'est une bagarre ; l\'achever à terre, ou le poignarder dans le dos, c\'est un meurtre. Entre nous… si le roi nous décevait, la garde suivrait le capitaine, et le capitaine suivrait l\'homme que ses gardes respectent.' };
+    case 'garde': return { ok: true, text: 'Je monte la garde et je fais respecter la loi. Pour arrêter quelqu\'un, il me faut deux preuves : quelqu\'un qui l\'a vu faire (chaque témoin compte), l\'objet du crime sur lui, ou trois personnes qui le racontent. Au procès, chaque proche qui le défend efface une preuve (deux au plus). Celui qui est pris sur le fait est arrêté sur-le-champ : l\'amende pour un vol, le cachot pour une agression, la mort pour un meurtre. Assommer quelqu\'un, c\'est une bagarre ; l\'achever à terre, ou le poignarder dans le dos, c\'est un meurtre. Entre nous… si le roi nous décevait, la garde suivrait le capitaine, et le capitaine suivrait l\'homme que ses gardes respectent.' };
     case 'courtisan': return { ok: true, text: 'Je sers à la cour. Si le roi venait à mourir, c\'est nous, les nobles, qui voterions pour le prochain, le lendemain matin. Les cadeaux et les belles paroles ont toujours pesé dans nos votes… Un roi assassiné nous rendrait méfiants envers les étrangers, sauf si l\'assassin était condamné avant le vote.' };
     case 'marchand': return { ok: true, text: 'Je viens de l\'Est chaque jour de marché. J\'achète tout, sans poser de questions.' };
     default: return { ok: true, text: 'Je travaille dur, et je paie l\'impôt au roi chaque jour 1. Si quelqu\'un en qui on croit nous le demandait, on cesserait de payer. Sans or, le roi ne paierait plus ses gardes… et le peuple choisirait son roi.' };
@@ -431,13 +432,14 @@ export function askFate(world: World, npc: Character, xId: string): Reply {
   if (trial) {
     const judgeC = judgeFor(world, trial.sentence);
     if (!judgeC) return { ok: true, text: `${g.waits} ${g.his} procès, mais il n'y a plus personne pour juger…` };
-    const v = weighTrial(world, x, trial.crimes, judgeC, trial.sentence);
-    const n = v.allies.length;
-    const allies = n ? ` ${n} proche${n > 1 ? 's' : ''} témoignera${n > 1 ? 'ont' : ''} en ${g.her} faveur.` : ` Personne ne viendra témoigner pour ${g.him}.`;
+    const v = weighTrial(world, x, trial.crimes, judgeC);
+    const n = v.defenders.length;
+    const proofs = ` ${v.proofs} preuve${v.proofs > 1 ? 's' : ''} contre ${g.him}`;
+    const allies = n ? `, ${n} proche${n > 1 ? 's' : ''} pour ${g.him}.` : `, personne pour ${g.him}.`;
     const outcome = v.guilty
       ? ` À mon avis, ${g.cond} : ${trial.sentence === 'execution' ? 'la mort' : 'le cachot'}.`
       : ` À mon avis, ${g.out}.`;
-    return { ok: true, text: `${g.willBe} jugé demain à 8 h par ${judgeC.name}.${allies}${outcome}` };
+    return { ok: true, text: `${g.willBe} jugé demain à 8 h par ${judgeC.name}.${proofs}${allies}${outcome}` };
   }
   const w = world.wanted[xId];
   if (w && knows(npc, w.eventId)) {
@@ -456,4 +458,20 @@ export function rumorStatus(world: World): { text: string; believers: number } |
   if (!r || !e) return undefined;
   const believers = world.npcs.filter((c) => c.alive && c.memory.some((m) => m.eventId === e.id)).length;
   return { text: describeFact(world, e), believers };
+}
+
+/**
+ * « Accuser X de… » auprès d'un garde, du capitaine ou du roi : c'est raconter le fait (vrai ou faux),
+ * et il répond par l'état du DOSSIER : combien de preuves, et ce qui manque.
+ */
+export function accuse(world: World, npc: Character, culpritId: string, crime: ClaimCrime, victimId: string): Reply {
+  const r = tellFact(world, npc, culpritId, crime, victimId);
+  if (!r.ok) return r;
+  const kind = crime === 'vol' ? 'vol' : crime === 'agression' ? 'coup' : 'meurtre';
+  const c = { culprit: culpritId, victim: victimId, kind } as const;
+  const d = dossier(world, c, npc.id);
+  const who = culpritId === world.player.id ? 'Toi' : nameOf(world, culpritId);
+  const what = crime === 'vol' ? `un vol chez ${nameOf(world, victimId)}` : crime === 'agression' ? `avoir frappé ${nameOf(world, victimId)}` : `le meurtre de ${nameOf(world, victimId)}`;
+  if (world.wanted[culpritId]) return { ok: true, text: `${who}, ${what} ? Il est déjà recherché. ${describeDossier(world, c, d)}` };
+  return { ok: true, text: `${who}, ${what} ? ${describeDossier(world, c, d)}` };
 }

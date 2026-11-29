@@ -96,17 +96,14 @@ describe('se faire aimer', () => {
 });
 
 describe('mentir', () => {
-  it('un faux vol, cru et répété, finit par faire rechercher un innocent', () => {
+  it('un faux vol, même raconté à trois personnes, ne fait qu\'une preuve : pas d\'arrestation sans autre preuve', () => {
     const world = new World({ startDay: 4, startHour: 12 });
-    const gautier = world.byId('gautier')!;
-    gautier.opinions.joueur = 20;
-    const r = tellFact(world, gautier, 'raoul', 'vol', 'josse');
-    expect(r.ok).toBe(true);
-    expect(world.playerLies).toBe(1);
-    runUntil(world, 4, 21.2); // réunion des gardes
-    // Recherché pour une amende… ou déjà arrêté et puni.
-    const punished = world.events.some((e) => e.verb === 'sanction' && e.actor === 'raoul');
-    expect(world.wanted.raoul?.sentence === 'amende' || punished).toBe(true);
+    for (const id of ['josse', 'aude', 'gautier']) {
+      world.byId(id)!.opinions.joueur = 20;
+      expect(tellFact(world, world.byId(id)!, 'raoul', 'vol', 'guillemette').ok).toBe(true);
+    }
+    expect(world.playerLies).toBe(3);
+    expect(world.wanted.raoul).toBeUndefined();
   });
 
   it('on ne fait pas croire au meurtre de quelqu\'un qu\'il vient de voir vivant', () => {
@@ -198,6 +195,7 @@ describe('« que va-t-il arriver à… ? »', () => {
     const hugo = world.byId('hugo')!;
     expect(askFate(world, hugo, 'joueur').text).toMatch(/rien contre toi/);
     const e = world.addFact({ actor: 'joueur', verb: 'attaque', target: 'raoul', crime: 'meurtre', pos: { x: 10, y: 27 } });
+    for (const id of ['josse', 'guillemette']) learn(world, world.byId(id)!, e, 'vu');
     learn(world, hugo, e, 'entendu', 'raoul');
     expect(askFate(world, hugo, 'joueur').text).toMatch(/La garde te recherche.*la mort/);
   });

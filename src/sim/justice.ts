@@ -11,9 +11,10 @@
 
 import { distance, isKO, type Character } from './character';
 import type { WorldEvent } from './actions';
-import { confidenceOf, corroborated, culprit, isGrave, knows, learn } from './memory';
+import { culprit, knows, learn } from './memory';
 import { changeOpinion, opinion } from './social';
 import { canSee, isAsleep } from './perception';
+import { caseOf, dossier, sameCase, sentenceOf, type Case, type Dossier } from './dossier';
 import { kingsMurderSolved } from './throne';
 import { onLearn } from './bus';
 import { releaseFrom, resetBrain } from './intentions';
@@ -23,7 +24,6 @@ import { TUNING } from '../data/tuning';
 import type { World } from './world';
 
 import type { Sentence } from './facts';
-import { sentenceFor } from './facts';
 export type { Sentence };
 
 export const SENTENCE_LABEL: Record<Sentence, string> = {
@@ -87,46 +87,36 @@ export function declareWanted(world: World, culpritId: string, sentence: Sentenc
 }
 
 /**
- * Un garde (ou le capitaine) juge les crimes qu'il connaît.
- * `petty` : jugeant aussi les petits délits (réunion du jour 4, ou garde témoin).
+ * Un garde (ou le capitaine, ou le roi) juge les affaires qu'il connaît, d'après leur DOSSIER (voir dossier.ts) :
+ * vu de ses yeux par un garde → flagrant délit, sans procès ; sinon, 2 preuves → arrêté et jugé le lendemain.
+ * (Un vol se règle d'une amende, sans procès.)
  */
-export function judge(world: World, judgeC: Character, petty: boolean, only?: string): void {
-  const byCulprit = new Map<string, { sentence: Sentence; crimes: number[]; trial: boolean; accused: boolean }>();
+export function judge(world: World, judgeC: Character, _petty = true, only?: string): void {
   const judged = new Set(world.judged);
+  const cases: Case[] = [];
   for (const m of judgeC.memory) {
     const e = world.eventById(m.eventId);
     if (!e || judged.has(e.id)) continue;
-    const s = sentenceFor(e);
-    const who = culprit(e);
-    if (!s || !who || who === judgeC.id || (only && who !== only)) continue;
+    const c = caseOf(e);
+    if (!c || c.culprit === judgeC.id || (only && c.culprit !== only)) continue;
     // Le roi est au-dessus des lois : on ne l'arrête pas, on ne le juge pas. Mais on le pense, et ça se dit.
-    if (who === world.charges.roi) {
+    if (c.culprit === world.charges.roi) {
       const k = 'roi-intouchable';
       if ((judgeC.brain.cooldowns[k] ?? -Infinity) < world.clock.t) {
         judgeC.brain.cooldowns[k] = world.clock.t + 120;
-        judgeC.brain.say = { text: 'On n\'arrête pas le roi… mais si c\'est vrai, il ne mérite plus notre respect.', icon: 'alerte', from: world.clock.t, until: world.clock.t + 5 };
+        judgeC.brain.say = { text: 'On n\'arrête pas le roi… mais il ne mérite plus notre respect.', icon: 'alerte', from: world.clock.t, until: world.clock.t + 5 };
       }
       continue;
     }
-    // Un indice sur un crime déjà jugé ne compte plus.
-    if (e.verb === 'preuve' && e.crimeId !== undefined && judged.has(e.crimeId)) continue;
-    if (!petty && s === 'amende') continue;
-    const cur = byCulprit.get(who);
-    const hearsay = !flagrant(world, e, judgeC);
-    // Un indice seul ne fait accuser personne : il faut aussi un témoignage (vu ou entendu).
-    const accuses = e.verb !== 'preuve';
-    if (!cur) byCulprit.set(who, { sentence: s, crimes: [e.id], trial: hearsay, accused: accuses });
-    else {
-      cur.crimes.push(e.id);
-      if (accuses) cur.accused = true;
-      if (!hearsay) cur.trial = false;
-      if (SEVERITY[s] > SEVERITY[cur.sentence]) cur.sentence = s;
-    }
+    if (!cases.some((x) => sameCase(x, c))) cases.push(c);
   }
-  for (const [who, v] of byCulprit) {
-    const c = world.byId(who);
-    if (!c || !c.alive || !v.accused) continue;
-    declareWanted(world, who, v.sentence, v.crimes, judgeC, v.trial);
+  for (const c of cases) {
+    const x = world.byId(c.culprit);
+    if (!x || !x.alive) continue;
+    const d = dossier(world, c, judgeC.id);
+    const seenByGuard = d.facts.some((e) => e.verb !== 'preuve' && flagrant(world, e, judgeC));
+    if (!seenByGuard && d.proofs < TUNING.preuvesArrestation) continue;
+    declareWanted(world, c.culprit, sentenceOf(c.kind, c.victim), d.facts.map((e) => e.id), judgeC, !seenByGuard);
   }
 }
 
@@ -274,41 +264,19 @@ export function judgeFor(world: World, sentence: Sentence): Character | undefine
 
 export interface Verdict {
   guilty: boolean;
-  accusation: number;
-  defense: number;
-  allies: string[];
+  proofs: number;
+  defenders: string[];
+  dossier?: Dossier;
 }
 
-/** Pèse l'accusation (témoins, rumeurs) contre la défense (le juge, les proches de l'accusé). */
-export function weighTrial(world: World, accused: Character, crimes: number[], judgeC: Character, sentence: Sentence = 'cachot'): Verdict {
-  // Pour envoyer quelqu'un à la mort, il faut deux fois plus de certitude.
-  const doubt = TUNING.doutRaisonnable * (sentence === 'execution' ? 2 : 1);
-  let accusation = 0;
-  for (const id of crimes) {
-    const e = world.eventById(id);
-    if (!e) continue;
-    let score = 0;
-    let heard = 0;
-    for (const c of world.npcs) {
-      if (!c.alive || c === accused) continue;
-      const m = c.memory.find((x) => x.eventId === id);
-      if (!m) continue;
-      if (m.source === 'vu') { if (opinion(judgeC, c.id) > TUNING.trustThreshold) score += TUNING.temoinOculaire * (e.weight ?? 1); }
-      else heard += confidenceOf(c, id); // une rumeur lointaine pèse moins qu'un récit de première main
-    }
-    score += Math.min(TUNING.rumeurMax, heard * TUNING.rumeurParPersonne);
-    accusation = Math.max(accusation, score);
-  }
-  // Ce que chacun pensait de l'accusé, sans compter l'accusation elle-même (sinon elle compterait deux fois) :
-  // on garde le meilleur entre l'opinion de départ et l'opinion actuelle.
-  // (et au moins 0 : on ne condamne pas quelqu'un parce qu'on le connaît mal)
-  const regard = (c: Character) => Math.max(opinion(c, accused.id), c.opinionBase[accused.id] ?? 0, 0);
-  const allies = world.npcs
-    .filter((c) => c.alive && c !== accused && c !== judgeC && regard(c) > TUNING.closeThreshold)
-    .sort((a, b) => regard(b) - regard(a))
-    .slice(0, TUNING.temoinsDefenseMax);
-  const defense = regard(judgeC) + allies.length * TUNING.temoinDefense;
-  return { guilty: accusation > defense + doubt, accusation, defense, allies: allies.map((a) => a.id) };
+/** Le verdict : coupable si ses preuves sont plus nombreuses que ses défenseurs. */
+export function weighTrial(world: World, accused: Character, crimes: number[], judgeC: Character): Verdict {
+  const first = crimes.map((id) => world.eventById(id)).find((e) => e && e.verb !== 'preuve' && caseOf(e))
+    ?? crimes.map((id) => world.eventById(id)).find((e) => e && caseOf(e));
+  const c = first ? caseOf(first) : undefined;
+  if (!c) return { guilty: false, proofs: 0, defenders: [] };
+  const d = dossier(world, { ...c, culprit: accused.id }, judgeC.id);
+  return { guilty: d.proofs > d.defenders.length, proofs: d.proofs, defenders: d.defenders, dossier: d };
 }
 
 /** Le procès, le matin venu. */
@@ -317,14 +285,16 @@ export function runTrial(world: World, accused: Character): void {
   delete world.trials[accused.id];
   accused.jailedUntil = undefined;
   if (!w) return;
-  world.judged.push(...w.crimes);
   const judgeC = judgeFor(world, w.sentence);
   const name = accused.isPlayer ? 'l\'étranger' : accused.name;
-  const v = judgeC ? weighTrial(world, accused, w.crimes, judgeC, w.sentence) : undefined;
+  const v = judgeC ? weighTrial(world, accused, w.crimes, judgeC) : undefined; // (compté avant de classer l'affaire)
+  world.judged.push(...w.crimes);
+  const counts = v ? `${v.proofs} preuve${v.proofs > 1 ? 's' : ''} contre ${v.defenders.length} défenseur${v.defenders.length > 1 ? 's' : ''}` : '';
 
   if (judgeC && v && v.guilty) {
     kingsMurderSolved(world, accused, w.crimes);
-    if (!accused.isPlayer) world.say(`Procès de ${name} : coupable (${w.sentence === 'execution' ? 'la mort' : w.sentence === 'cachot' ? 'le cachot' : 'une amende'}).`);
+    if (!accused.isPlayer) world.say(`Procès de ${name} : coupable, ${counts} (${w.sentence === 'execution' ? 'la mort' : w.sentence === 'cachot' ? 'le cachot' : 'une amende'}).`);
+    else world.say(`Ton procès : coupable, ${counts}.`);
     if (w.sentence === 'execution') {
       execute(world, accused, judgeC);
       return;
@@ -338,9 +308,9 @@ export function runTrial(world: World, accused: Character): void {
   // Acquitté.
   const e = world.addFact({ actor: accused.id, verb: 'acquitte', target: judgeC?.id, crime: null, pos: accused.pos });
   if (judgeC) for (const c of audience(world, judgeC)) learn(world, c, e, 'vu');
-  if (accused.isPlayer) world.say(`Le juge te déclare innocent${v && v.allies.length ? ' : des gens ont témoigné en ta faveur' : ''}. Tu es libre.`);
+  if (accused.isPlayer) world.say(`Le juge te déclare innocent (${counts}). Tu es libre.`);
   // Un procès est public : le crieur l'annonce à tout le village.
-  else world.say(`Procès de ${name} : innocent${v && v.allies.length ? `, ${v.allies.length} personne(s) ont témoigné pour lui` : ''}.`);
+  else world.say(`Procès de ${name} : innocent, ${counts}.`);
   if (judgeC) exposeLies(world, w.crimes, judgeC, accused);
 }
 
@@ -428,14 +398,10 @@ export function guardsShareOrders(world: World): void {
 
 // ─── Réactions quand quelqu'un apprend un fait (abonnements, voir bus.ts) ────
 
-// Un garde qui tient à la fois un indice et une accusation contre la même personne (même crime, même victime)
-// a de quoi l'arrêter : un indice corrobore un témoignage.
-onLearn('indice-corrobore', 20, (world, c, e) => {
-  const guilty = culprit(e);
-  if (guilty && c.cls === 'garde' && corroborated(world, c, guilty)) judge(world, c, true, guilty);
-});
-
-// Le capitaine (ou le roi) juge les crimes graves dès qu'il les apprend (les petits délits attendent la réunion du jour 4).
-onLearn('jugement-grave', 40, (world, c, e) => {
-  if (isGrave(e) && (world.charges.capitaine === c.id || world.charges.roi === c.id)) judge(world, c, false);
+// Un garde, le capitaine ou le roi qui apprend un fait accusant quelqu'un ouvre (ou complète) son dossier :
+// à 2 preuves, il le fait rechercher.
+onLearn('justice', 20, (world, c, e) => {
+  const who = culprit(e);
+  if (!who || (c.cls !== 'garde' && world.charges.roi !== c.id && world.charges.capitaine !== c.id)) return;
+  judge(world, c, true, who);
 });

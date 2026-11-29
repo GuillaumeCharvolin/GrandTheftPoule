@@ -9,7 +9,7 @@
 
 import { distance, heldItemId, type Character, type MemoryEntry, type Observation } from './character';
 import type { WorldEvent } from './actions';
-import { culprit, deathOf, describe, interest, isGoodDeed, nameFor, opinionDelta, victimOf } from './facts';
+import { culprit, deathOf, describe, interest, isGoodDeed, nameFor, opinionDelta } from './facts';
 import { isAsleep, canSee, lineOfSight } from './perception';
 import { changeOpinion, opinion } from './social';
 import { chargesOf } from './charges';
@@ -83,15 +83,6 @@ export function learn(world: World, c: Character, e: WorldEvent, source: MemoryE
 onLearn('rapport', 10, (world, c, e) => {
   if (mustReport(world, c, e)) planReport(world, c);
 });
-
-/** `c` connaît-il un indice ET une accusation contre `who`, pour la même victime ? */
-export function corroborated(world: World, c: Character, who: string): boolean {
-  const facts = c.memory.map((m) => world.eventById(m.eventId)).filter((e): e is WorldEvent => !!e && culprit(e) === who);
-  const clues = facts.filter((e) => e.verb === 'preuve');
-  const same = (crime: string | null | undefined, clue: string | null | undefined) =>
-    crime === clue || (clue === 'meurtre' && crime === 'mort');
-  return clues.some((i) => facts.some((e) => e.verb !== 'preuve' && victimOf(e) === i.target && same(e.crime, i.crime)));
-}
 
 function pruneMemory(world: World, c: Character): void {
   if (c.memory.length <= TUNING.memoryMax) return;

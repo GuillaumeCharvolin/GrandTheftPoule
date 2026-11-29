@@ -8,7 +8,7 @@ import { attack, buy, consume, BUYERS, characterInFront, itemInReach, isWorking,
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
-import { askFate, askJustice, explainRole, hoursLeft, askOpinion, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, rumorStatus, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
+import { accuse, askFate, askJustice, explainRole, hoursLeft, askOpinion, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, rumorStatus, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
 import { denounce, taxpayers } from '../sim/missions';
 import { askCoup, askSponsor, askTaxStrike, askUprising } from '../sim/throne';
 import { panelFor } from '../sim/panel';
@@ -522,7 +522,7 @@ export class WorldScene extends Phaser.Scene {
         }] : []),
         { label: 'Du bien de…', action: () => this.choosePerson('Dire du bien de…', npc, (id) => this.answer(npc, speakOf(w, npc, id, true))) },
         { label: 'Du mal de…', action: () => this.choosePerson('Dire du mal de…', npc, (id) => this.answer(npc, speakOf(w, npc, id, false))) },
-        { label: 'Un fait… (vrai ou faux)', action: () => this.composeFact(npc) },
+        { label: npc.cls === 'garde' || w.charges.roi === npc.id ? 'Accuser quelqu\'un… (vrai ou faux)' : 'Un fait… (vrai ou faux)', action: () => this.composeFact(npc) },
         ...(npc.cls === 'garde' || w.charges.roi === npc.id
           ? [{ label: 'Dénoncer quelqu\'un (« Fouillez-le ! »)…', action: () => this.choosePerson('Qui faut-il fouiller ?', npc, (id) => this.answer(npc, denounce(w, npc, w.byId(id)!, w.player))) }]
           : []),
@@ -542,7 +542,9 @@ export class WorldScene extends Phaser.Scene {
           ...crimes.map(([crime, label]) => ({
             label,
             action: () => this.choosePerson(`… ${label} qui ?`, npc,
-              (victim) => this.answer(npc, tellFact(w, npc, culprit, crime, victim)), { includeDead: crime === 'meurtre' }),
+              (victim) => this.answer(npc, npc.cls === 'garde' || w.charges.roi === npc.id
+                ? accuse(w, npc, culprit, crime, victim) // aux autorités : on accuse, et on voit le dossier
+                : tellFact(w, npc, culprit, crime, victim)), { includeDead: crime === 'meurtre' }),
           })),
           { label: '← Retour', action: () => this.talkRoot(npc) },
         ],

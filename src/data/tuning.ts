@@ -34,6 +34,10 @@ export const TUNING = {
   successionConjoint: 10,
   /** Ce que coûte d'être présenté à la cour par un noble (candidat à la succession du roi). */
   parrainage: 30,
+  /** Le dossier : preuves pour arrêter quelqu'un ; personnes qui racontent une affaire pour que la rumeur compte ; défenseurs au plus. */
+  preuvesArrestation: 2,
+  rumeurPreuve: 3,
+  defenseursMax: 2,
   /** Dialogues de rue : à quelle distance on t'interpelle, et combien de temps chacun (puis le village) attend avant de reparler (secondes). */
   barkDistance: 2.5,
   barkPersonne: 75,
@@ -114,13 +118,6 @@ export const TUNING = {
   fermerLesYeux: 50,
   /** Procès (sur la foi de rumeurs) : heure du jugement, poids des témoignages. */
   heureProces: 8,
-  temoinOculaire: 30,
-  rumeurParPersonne: 5,
-  rumeurMax: 25,
-  temoinDefense: 15,
-  temoinsDefenseMax: 5,
-  /** Il faut que l'accusation dépasse la défense d'au moins ça pour condamner. */
-  doutRaisonnable: 10,
   /** Opinion envers toi de ceux qui apprennent que tu leur as menti. */
   menteurDemasque: -25,
   /** Un garde abandonne une poursuite au-delà de cette distance (cases). */

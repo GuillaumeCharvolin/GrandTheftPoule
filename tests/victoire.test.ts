@@ -2,6 +2,8 @@
 import { World } from '../src/sim/world';
 import { DAY_SECONDS } from '../src/sim/time';
 import { tellFact } from '../src/sim/talk';
+import { search } from '../src/sim/evidence';
+import { askSponsor } from '../src/sim/throne';
 
 const runTo = (w: World, d: number, h: number) => { while (w.clock.t < (d - 1) * DAY_SECONDS + (h / 24) * DAY_SECONDS) w.step(1 / 20); };
 
@@ -21,14 +23,23 @@ describe('N1 / N2 : le vote des nobles', () => {
     expect(w.charges.roi).toBe('isaure');
   });
 
-  // À refaire avec le dossier et le nouveau vote (v0.2, étapes A4 et B) : les équipes protègent désormais les boucs émissaires.
-  it.skip('N2 le bouc émissaire : la cour attend le procès, le coupable est condamné, le vote sans méfiance t\'élit', () => {
+  // N2 (v0.2) : le dossier. Trois personnes racontent que Thibaut a tué le roi (la rumeur : 1 preuve),
+  // la dague glissée dans sa poche est trouvée à la fouille (l'objet : 1 preuve) → 2 preuves : arrêté.
+  // Thibaut n'a pas de proche qui doute de l'accusation → coupable. Le vote s'ouvre, et ton parrain te présente.
+  it('N2 le bouc émissaire : rumeur + objet = 2 preuves, procès gagné, le vote ouvert t\'élit', { timeout: 30000 }, () => {
     const w = murderAtFete();
-    w.byId('gautier')!.opinions.joueur = 10;
+    w.player.gold = 40;
+    expect(askSponsor(w, w.byId('baudouin')!).ok).toBe(true);
+    for (const n of w.npcs.filter((c) => c.cls === 'courtisan')) n.opinions.joueur = 80; // il a gagné leur estime (cadeaux, travail)
     for (const id of ['gautier', 'gervais', 'aude']) expect(tellFact(w, w.byId(id)!, 'thibaut', 'meurtre', 'aldric').ok).toBe(true);
+    const thibaut = w.byId('thibaut')!;
+    w.giveItem(thibaut, w.createItem('dague', 'joueur')); // glissée dans sa poche (R)
+    const guard = w.npcs.find((n) => n.cls === 'garde' && n.alive)!;
+    expect(search(w, guard, thibaut).found).toBe(true);
     runTo(w, 6, 9.5);
     expect(w.messages.some((m) => m.text.startsWith('La cour reporte le vote'))).toBe(true);
     runTo(w, 7, 9.5);
+    expect(w.messages.some((m) => m.text.startsWith('Procès de Thibaut : coupable, 2 preuves'))).toBe(true);
     expect(w.messages.some((m) => m.text.startsWith('La cour est rassurée'))).toBe(true);
     expect(w.charges.roi).toBe('joueur');
   });

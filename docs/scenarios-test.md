@@ -425,3 +425,32 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 - **Le temps** : maintiens T, le temps accélère de plus en plus (« >> x… » en haut) ; relâche, il redevient normal. Appuie sur B : retour une heure en arrière (« Retour une heure en arrière. ») ; plusieurs appuis remontent plus loin.
 - **Le témoin** : pousse un garde dans l'eau sous les yeux d'un villageois : il part prévenir le capitaine (« va prévenir Hugo »).
 - **Le favori** : le panneau du roi dit qu'il ferait noble (ou capitaine) Colin, « mon favori ».
+
+---
+
+## v0.2 — étape B : la lisibilité (adresse : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/)
+
+### B1. Les cœurs
+- **À faire** : offre du pain à Josse (O), puis bouscule-le (F).
+- **À observer** : des cœurs rouges montent au-dessus de sa tête au cadeau (1 à 3 selon le gain), un cœur brisé quand tu le bouscules.
+
+### B2. Bulles courtes et dialogues de rue
+- **À faire** : promène-toi sur la place le matin, passe près des villageois.
+- **À observer** : de temps en temps, quelqu'un te lance une phrase courte (« Belle journée pour travailler. », « Encore toi… » si on te déteste, la nouvelle grave du jour s'il y en a une). Jamais deux à la fois. Les bulles ne dépassent plus une ligne et demie.
+
+### B3. Les objets en poche
+- **À faire** : offre une bière à Gervais, ou glisse (R, par derrière) une dague dans la poche de Raoul.
+- **À observer** : le PNJ ne la tient pas en main (il ne tient que ses propres armes). Si un garde le fouille, la dague offerte se retourne contre toi : « C'est l'étranger qui me l'a offert ! ». Glissée par derrière (sans qu'il le sache), elle l'accuse lui. Essayer de poser un objet par terre : « Tu ne peux pas poser ça par terre… ».
+
+### B4. Les rumeurs
+- **À faire** : dis à Gervais « Raoul a volé Josse » (Dire… → Un fait…), puis va voir Aude : Dire… → **Répéter : « … »**.
+- **À observer** : en bas, « Ta rumeur : … (2 y croient) ». C'est un seul et même mensonge, pas deux.
+
+### B5. Le dossier et le procès qui compte
+- **À faire (la règle)** : demande son rôle à un garde (Demander → ton rôle).
+- **À observer** : « Pour arrêter quelqu'un, il me faut deux preuves : quelqu'un qui l'a vu faire (chaque témoin compte), l'objet du crime sur lui, ou trois personnes qui le racontent. Au procès, chaque proche qui le défend efface une preuve (deux au plus). »
+- **À faire (accuser)** : à un garde, au capitaine ou au roi, Dire… → **Accuser quelqu'un…** → Raoul → a volé → Josse.
+- **À observer** : il répond avec l'état du dossier : « J'ai 0 preuve sur 2. Il me faut encore quelqu'un qui l'a vu faire, ou l'objet volé sur lui, ou que 3 personnes le racontent (1 pour l'instant). » Répète la rumeur à deux autres villageois puis réaccuse : le compte monte.
+- **À faire (le procès)** : jour 5, tue le roi seul dans la grande salle ; glisse la dague dans la poche de Thibaut avant 22 h ; fais raconter « Thibaut a tué Aldric » à trois personnes (Gautier, Gervais, Aude) ; dénonce Thibaut à un garde pour qu'il le fouille.
+- **À observer** : « … avec ce qu'on en dit, c'est assez : on va le juger. » Le lendemain matin : « Procès de Thibaut : coupable, 2 preuves contre 0 défenseur (la mort). » Avec Enguerrand comme bouc émissaire, ses deux coéquipiers (Raoul, Roland) le défendent : « innocent, 2 preuves contre 2 défenseurs ».
+- **À observer (le roi)** : accuse le roi : « On n'arrête pas le roi… mais il ne mérite plus notre respect. »

@@ -52,3 +52,17 @@ describe('poches et corps', () => {
     expect(r.message).toMatch(/emporté/);
   });
 });
+
+describe('les témoins, avant d\'agir', () => {
+  it('wouldSee : ceux qui regardent te voient ; la victime prise par derrière, non', async () => {
+    const { wouldSee } = await import('../src/sim/actions');
+    const w = new World({ startDay: 2, startHour: 10 });
+    const b = w.byId('berthe')!;
+    const p = w.player;
+    b.facing = { x: 0, y: 1 };
+    p.pos = { x: b.pos.x, y: b.pos.y + 0.9 }; // devant elle
+    expect(wouldSee(w, p).map((c) => c.id)).toContain('berthe');
+    p.pos = { x: b.pos.x, y: b.pos.y - 0.9 }; // dans son dos
+    expect(wouldSee(w, p).map((c) => c.id)).not.toContain('berthe');
+  });
+});

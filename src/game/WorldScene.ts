@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import { World } from '../sim/world';
 import { CLASS_LABEL, isKO, type Character } from '../sim/character';
 import { canSee, isAsleep, isBehind, visionRadius } from '../sim/perception';
-import { attack, buy, consume, BUYERS, characterInFront, itemInReach, isWorking, put, sell, shopOf, take, TALK_REACH, type ActionResult } from '../sim/actions';
+import { attack, buy, consume, BUYERS, characterInFront, itemInReach, isWorking, put, sell, shopOf, take, TALK_REACH, theft, wouldSee, type ActionResult } from '../sim/actions';
 import { COURONNE, ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
@@ -66,6 +66,10 @@ export class WorldScene extends Phaser.Scene {
   debug = false;
   /** Triche V : afficher les portées (vue, proximité, parole, reconnaissance des gardes). */
   showRanges = false;
+  /** Les yeux des témoins (voir showEyes). */
+  private eyes = new Map<string, Phaser.GameObjects.Image>();
+  private redEyes = new Map<string, number>();
+  private lastEventSeen = -1;
   private lastGold?: number;
   private lastHp?: number;
   private rangesGfx?: Phaser.GameObjects.Graphics;
@@ -303,31 +307,89 @@ export class WorldScene extends Phaser.Scene {
     const w = this.world, p = w.player;
     let target: { x: number; y: number } | undefined;
     const keys: string[] = [];
+    // Une action risquée ? Qui te verrait (et la victime prise par derrière ne voit rien).
+    let risky = false;
+    let unnoticed: string | undefined;
     const item = canAct ? itemInReach(w, p) : undefined;
     const who = canAct ? characterInFront(w, p, TALK_REACH) : undefined;
+    const heldId = p.held >= 0 ? p.inventory[p.held] : undefined;
+    const weapon = heldId ? ITEM_INFO[w.items.get(heldId)!.kind].weapon : undefined;
     if (item) {
       target = item.pos;
-      keys.push(item.kind === 'coffre' ? (item.owner === 'couronne' ? 'E fouiller le trésor du roi' : 'E fouiller le coffre') : `E prendre : ${itemLabel(item)}`);
+      const steal = theft(p, item.owner);
+      risky = steal;
+      const tag = steal ? (item.owner === COURONNE ? ' (vol grave)' : ' (vol)') : '';
+      keys.push(item.kind === 'coffre' ? (item.owner === COURONNE ? `E fouiller le trésor du roi${tag}` : `E fouiller le coffre${tag}`) : `E prendre : ${itemLabel(item)}${tag}`);
     } else if (who && !who.offmap) {
       target = who.pos;
       const close = characterInFront(w, p) === who;
-      if (who.alive && !isKO(who, w.clock.t)) keys.push('F parler');
-      const helpless = !who.alive || isKO(who, w.clock.t) || isAsleep(who);
-      if (close && (helpless || isBehind(who, p))) keys.push(who.alive ? 'E voler sa bourse' : 'E fouiller');
-      if (close && who.alive) keys.push(isKO(who, w.clock.t) ? 'Espace achever' : 'Espace frapper');
-      if (close && who.alive && p.held >= 0 && isBehind(who, p)) keys.push('R glisser dans sa poche');
+      const ko = isKO(who, w.clock.t);
+      const helpless = !who.alive || ko || isAsleep(who);
+      const behind = isBehind(who, p);
+      if (who.alive && !ko) keys.push('F parler');
+      if (close && (helpless || behind)) {
+        keys.push(who.alive ? 'E voler sa bourse (vol)' : 'E fouiller le corps (vol)');
+        risky = true;
+      }
+      if (close && who.alive) {
+        risky = true;
+        if (ko) keys.push(`Espace achever${weapon ? '' : ''} (meurtre)`);
+        else if (weapon?.backstab && behind) keys.push('Espace poignarder (meurtre)');
+        else keys.push(weapon ? 'Espace frapper (crime)' : 'Espace bousculer');
+      }
+      if (close && who.alive && heldId && (behind || helpless)) keys.push('R glisser dans sa poche');
+      if (behind || helpless) unnoticed = who.id;
     }
     const night = w.clock.hour >= 20 || w.clock.hour < 5;
     if (canAct && night && !target) keys.push('N dormir ou attendre');
+    // Les témoins : avant d'agir, on voit qui regarde.
+    const seers = risky ? wouldSee(w, p, unnoticed) : [];
+    if (risky) {
+      const names = seers.slice(0, 3).map((c) => c.name).join(', ') + (seers.length > 3 ? '…' : '');
+      keys.push(seers.length ? `${seers.length} témoin${seers.length > 1 ? 's' : ''} : ${names}` : 'personne ne te voit');
+    }
+    this.showEyes(seers);
     this.highlight.setVisible(!!target && canAct);
     if (target) this.highlight.setPosition(target.x * TILE, target.y * TILE + 12).setDepth(5);
     this.hint.setVisible(canAct && keys.length > 0);
     if (keys.length) {
       const text = keys.join('  ·  ');
       if (this.hint.text !== text) this.hint.setText(text);
+      this.hint.setColor(risky && seers.length ? '#ffb0a0' : '#ffffff');
       const at = target ?? p.pos;
       this.hint.setPosition(at.x * TILE, at.y * TILE + 18).setDepth(9800);
     }
+  }
+
+  /**
+   * Les yeux au-dessus des têtes : jaune pour ceux qui te verraient faire, rouge (quelques secondes) pour ceux
+   * qui viennent de te voir commettre un crime.
+   */
+  private showEyes(seers: Character[]): void {
+    const w = this.world;
+    // Les crimes du joueur depuis la dernière image : leurs témoins voient rouge.
+    for (let i = w.events.length - 1; i >= 0; i--) {
+      const e = w.events[i];
+      if (e.id <= this.lastEventSeen) break;
+      if (e.actor === w.player.id && e.crime) for (const id of e.witnesses) this.redEyes.set(id, this.time.now + 4000);
+    }
+    this.lastEventSeen = w.events.at(-1)?.id ?? this.lastEventSeen;
+    const yellow = new Set(seers.map((c) => c.id));
+    const shown = new Set<string>();
+    for (const c of w.npcs) {
+      const red = (this.redEyes.get(c.id) ?? 0) > this.time.now;
+      if (!c.alive || c.offmap || (!red && !yellow.has(c.id))) continue;
+      shown.add(c.id);
+      let img = this.eyes.get(c.id);
+      if (!img) {
+        img = this.add.image(0, 0, 'ic_oeil').setOrigin(0.5, 1).setScale(1.3);
+        this.eyes.set(c.id, img);
+      }
+      const key = red ? 'ic_oeil_rouge' : 'ic_oeil';
+      if (img.texture.key !== key) img.setTexture(key);
+      img.setVisible(true).setPosition(c.pos.x * TILE, c.pos.y * TILE - 46).setDepth(9700);
+    }
+    for (const [id, img] of this.eyes) if (!shown.has(id)) img.setVisible(false);
   }
 
   /** La nuit, dormir à la belle étoile jusqu'à 6 h. */

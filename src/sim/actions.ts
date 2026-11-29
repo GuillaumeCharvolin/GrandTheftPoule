@@ -5,7 +5,7 @@
 import { distance, heldItemId, isKO, type Character } from './character';
 import { COURONNE, ITEM_INFO, itemLabel, type Item, type ItemKind } from './items';
 import type { Vec } from './map';
-import { isAsleep, isBehind, lineOfSight } from './perception';
+import { canSee, isAsleep, isBehind, lineOfSight } from './perception';
 import type { World } from './world';
 import { TUNING } from '../data/tuning';
 import { isFem } from '../data/villagers';
@@ -84,8 +84,17 @@ export function itemInReach(world: World, c: Character, filter: (i: Item) => boo
   return best;
 }
 
+/**
+ * Ceux qui verraient `actor` agir maintenant (les mêmes règles que les témoins d'un fait) ;
+ * `unnoticedBy` : la victime prise par derrière, qui ne voit rien.
+ */
+export function wouldSee(world: World, actor: Character, unnoticedBy?: string): Character[] {
+  return world.npcs.filter((n) => n.id !== actor.id && n.id !== unnoticedBy && n.alive &&
+    canSee(world.map, n, actor.pos, world.clock.hour));
+}
+
 /** Est-ce un vol ? Prendre ce qui appartient à quelqu'un d'autre, sans l'avoir acheté. */
-function theft(actor: Character, owner: string | null): boolean {
+export function theft(actor: Character, owner: string | null): boolean {
   return owner !== null && owner !== actor.id;
 }
 

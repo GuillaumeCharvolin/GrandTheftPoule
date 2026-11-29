@@ -529,3 +529,17 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 - **À observer** : sa fiche affiche ce qui lui trotte dans la tête et ce qu'il pense des autres ; « Ce qu'on t'a dit » liste les nouvelles.
 - **Le titre du dialogue** montre le palier : « Josse (fermier) — Ami ».
 - **F2** : l'ancienne page de triche (tout voir).
+
+## v0.2 (suite) — étape B : voir les règles
+
+### B1. Les témoins avant d'agir
+- **À faire** : achète une dague, va aux champs, place-toi **devant** Berthe, dague en main.
+- **À observer** : un œil jaune au-dessus de Berthe ; l'indication dit « Espace frapper (crime) · 1 témoin : Berthe » (en rouge).
+- **À faire** : passe **derrière** Josse quand personne ne regarde vers vous.
+- **À observer** : « E voler sa bourse (vol) · Espace poignarder (meurtre) · R glisser dans sa poche · personne ne te voit ».
+- **À faire** : vole quelque chose sous les yeux de quelqu'un.
+- **À observer** : un œil rouge reste quelques secondes au-dessus de chaque témoin.
+- Les objets d'autrui sont marqués : « E prendre : poule (vol) », « E fouiller le trésor du roi (vol grave) ».
+
+### B2. Face, profil, dos
+- **À observer** : un personnage qui regarde vers le bas montre son visage (deux yeux) ; de côté, son profil ; de dos, ses cheveux (ou son casque), sans visage. Les femmes portent une robe longue (on ne voit que leurs pieds) et les cheveux longs.

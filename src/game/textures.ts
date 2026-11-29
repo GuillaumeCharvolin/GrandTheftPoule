@@ -369,6 +369,17 @@ export function makeBubbleIcons(scene: Phaser.Scene): void {
     half(left, -0.6, 0.3);
     half(right, 0.6, -0.3);
   });
+  // L'œil : ceux qui te verraient (jaune), ou qui t'ont vu commettre un crime (rouge).
+  const eye = (g: Phaser.GameObjects.Graphics, color: number) => {
+    g.fillStyle(color);
+    g.fillEllipse(6, 6, 12, 7);
+    g.fillStyle(0x1a1a1a);
+    g.fillCircle(6, 6, 2.2);
+    g.fillStyle(0xffffff);
+    g.fillRect(6, 4.5, 1, 1);
+  };
+  draw('oeil', (g) => eye(g, 0xfff1a8));
+  draw('oeil_rouge', (g) => eye(g, 0xff6a5a));
   draw('oui', (g) => { g.lineStyle(3, 0x2e9e44); g.lineBetween(1, 6, 5, 10); g.lineBetween(5, 10, 11, 2); });
   draw('non', (g) => { g.lineStyle(3, 0xd03030); g.lineBetween(2, 2, 10, 10); g.lineBetween(10, 2, 2, 10); });
   draw('rumeur', (g) => { g.fillStyle(0x6b5a3a); g.fillCircle(2, 6, 1.5); g.fillCircle(6, 6, 1.5); g.fillCircle(10, 6, 1.5); });

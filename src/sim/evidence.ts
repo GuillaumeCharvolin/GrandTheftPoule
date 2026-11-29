@@ -15,6 +15,7 @@ import { canSee, isAsleep } from './perception';
 import { judge } from './justice';
 import type { Vec } from './map';
 import { TUNING } from '../data/tuning';
+import { isFem } from '../data/villagers';
 import type { World } from './world';
 
 /** Un bien posé quelque part, que son propriétaire s'attend à retrouver. */
@@ -148,9 +149,9 @@ export function evidenceTick(world: World): void {
       const before = Object.keys(world.evidence).length;
       const e = makeEvidence(world, seer, x, u);
       if (e && Object.keys(world.evidence).length > before) {
-        const what = u.crime === 'meurtre' ? `comme l'assassin de ${world.byId(u.victim)?.name ?? '?'}` : `comme celle qu'on a volée à ${world.byId(u.victim)?.name ?? '?'}`;
+        const what = u.crime === 'meurtre' ? `comme l'assassin de ${world.byId(u.victim)?.name ?? '?'}` : `comme ce qu'on a volé à ${world.byId(u.victim)?.name ?? '?'}`;
         const who = x.isPlayer ? 'L\'étranger' : x.name;
-        seer.brain.say = { text: `${who} a ${it.kind === 'or' ? 'de l\'or' : `une ${ITEM_INFO[it.kind].label}`}… ${what} !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 5 };
+        seer.brain.say = { text: `${who} a ${an(it.kind)}… ${what} !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 5 };
       }
     }
   }
@@ -176,13 +177,41 @@ export function emptyPockets(world: World): void {
 
 // ─── Dénoncer ───────────────────────────────────────────────────────────────
 
+/**
+ * Les crimes que `c` attribue déjà à `xId` (il a vu, ou on lui a raconté, que c'est lui) : une fouille
+ * cherche alors l'objet qui le prouverait (l'arme du meurtre, l'objet volé).
+ */
+export function suspectedCrimes(world: World, c: Character, xId: string): Unsolved[] {
+  const out: Unsolved[] = [];
+  for (const m of c.memory) {
+    const e = world.eventById(m.eventId);
+    if (!e || culprit(e) !== xId || e.verb === 'preuve') continue;
+    const k = kindOf(e);
+    const victim = victimOf(e);
+    if (!victim) continue;
+    if (k === 'vol' && e.item && e.item !== 'or') out.push({ event: e, kind: e.item, crime: 'vol', victim });
+    if (k === 'meurtre' || k === 'mort') {
+      // La signature d'un meurtre, c'est l'arme : celle qu'on a vue sur le corps.
+      const death = [...world.events].reverse().find((x) => x.verb === 'meurt' && x.actor === victim);
+      const weapon = death?.item ?? e.item;
+      if (weapon) out.push({ event: e, kind: weapon, crime: 'meurtre', victim });
+    }
+  }
+  return out;
+}
+
+/** « une dague », « un pain », « de l'or ». */
+function an(kind: ItemKind): string {
+  return kind === 'or' ? 'de l\'or' : `${ITEM_INFO[kind].fem ? 'une' : 'un'} ${ITEM_INFO[kind].label}`;
+}
+
 /** Le garde fouille `x` : un objet qui correspond à un crime qu'il connaît devient un indice. */
 export function search(world: World, guard: Character, x: Character, denouncer?: Character): { found: boolean; text: string } {
   // Le garde cherche un objet lié à un crime qu'il connaît… ou dont le dénonciateur lui parle :
   // ce qu'il a entendu dire, et (s'il est lui-même le voleur) le vol qu'il a commis.
-  const unsolved = [...unsolvedCrimes(world, guard)];
+  const unsolved = [...unsolvedCrimes(world, guard), ...suspectedCrimes(world, guard, x.id)];
   if (denouncer) {
-    unsolved.push(...unsolvedCrimes(world, denouncer));
+    unsolved.push(...unsolvedCrimes(world, denouncer), ...suspectedCrimes(world, denouncer, x.id));
     for (const e of world.events) {
       if (e.actor === denouncer.id && e.crime === 'vol' && e.item && e.item !== 'or' && !e.lie) {
         unsolved.push({ event: e, kind: e.item, crime: 'vol', victim: e.target ?? e.itemOwner ?? '' });
@@ -203,21 +232,23 @@ export function search(world: World, guard: Character, x: Character, denouncer?:
       judge(world, guard, true, giver.id);
       const gname = giver.isPlayer ? 'l\'étranger' : giver.name;
       x.brain.say = { text: `C'est ${gname} qui me l'a offert !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 4 };
-      return { found: true, text: `${x.isPlayer ? 'L\'étranger' : x.name} avait ${it.kind === 'or' ? 'de l\'or' : `une ${ITEM_INFO[it.kind].label}`} sur lui… mais c'est ${gname} qui la lui a offerte ! Voilà qui est intéressant.` };
+      return { found: true, text: `${x.isPlayer ? 'L\'étranger' : x.name} avait ${an(it.kind)} sur ${isFem(x.id) ? 'elle' : 'lui'}… mais c'est ${gname} qui lui en a fait cadeau ! Voilà qui est intéressant.` };
     }
     const e = makeEvidence(world, guard, x, u);
     if (!e) continue;
     // Un indice ne suffit pas : il faut que quelqu'un l'accuse (ce que le garde sait déjà, ou ce qu'on lui dira).
     judge(world, guard, true, x.id);
     const who = x.isPlayer ? 'L\'étranger' : x.name;
-    const what = `${it.kind === 'or' ? 'de l\'or' : `une ${ITEM_INFO[it.kind].label}`}`;
-    const like = u.crime === 'meurtre' ? `comme l'assassin de ${world.byId(u.victim)?.name ?? '?'}` : `comme celle qu'on a volée à ${world.byId(u.victim)?.name ?? '?'}`;
-    if (world.wanted[x.id]) return { found: true, text: `${who} avait ${what} sur lui, ${like}. Avec ce qu'on en dit, c'est assez : on va le juger.` };
-    return { found: true, text: `${who} avait ${what} sur lui… ${like}. Mais ça ne prouve rien tant que personne ne l'accuse.` };
+    const what = an(it.kind);
+    const fem = isFem(x.id);
+    const on = fem ? 'elle' : 'lui';
+    const like = u.crime === 'meurtre' ? `comme l'assassin de ${world.byId(u.victim)?.name ?? '?'}` : `comme ce qu'on a volé à ${world.byId(u.victim)?.name ?? '?'}`;
+    if (world.wanted[x.id]) return { found: true, text: `${who} avait ${what} sur ${on}, ${like}. Avec ce qu'on en dit, c'est assez : on va ${fem ? 'la' : 'le'} juger.` };
+    return { found: true, text: `${who} avait ${what} sur ${on}… ${like}. Mais ça ne prouve rien tant que personne ne l'accuse.` };
   }
   if (denouncer) {
     const op = guard.opinions[denouncer.id] ?? 0;
     guard.opinions[denouncer.id] = Math.max(-100, op + TUNING.denonciationFausse);
   }
-  return { found: false, text: `${x.isPlayer ? 'L\'étranger' : x.name} n'avait rien de suspect sur lui.` };
+  return { found: false, text: `${x.isPlayer ? 'L\'étranger' : x.name} n'avait rien de suspect sur ${isFem(x.id) ? 'elle' : 'lui'}.` };
 }

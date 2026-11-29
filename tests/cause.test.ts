@@ -33,23 +33,25 @@ describe('la justice dit sa cause', () => {
 });
 
 describe('recherché = toute la garde le sait', () => {
-  it('un autre garde, éveillé, te reconnaît tout près de lui, même de dos, et vient t\'arrêter', () => {
+  it('un autre garde éveillé le sait aussitôt ; il ne te voit pas dans son dos, mais t\'arrête s\'il te voit', () => {
     const w = new World({ startDay: 2, startHour: 10 });
     const t = w.byId('thibaut')!;
     learn(w, t, theft(w), 'vu');
     judge(w, t);
-    // Un garde éveillé, avec une case libre juste derrière lui.
-    const behind = (g: Character) => ({ x: g.pos.x - g.facing.x * 1.8, y: g.pos.y - g.facing.y * 1.8 });
-    const g = w.npcs.find((n) => n.cls === 'garde' && n !== t && !isAsleep(n) &&
-      w.map.walkable(Math.floor(behind(n).x), Math.floor(behind(n).y)) && lineOfSight(w.map, n.pos, behind(n)))!;
+    // Un garde éveillé, avec une case libre juste derrière lui et juste devant lui.
+    const at = (g: Character, k: number) => ({ x: g.pos.x + g.facing.x * k, y: g.pos.y + g.facing.y * k });
+    const free = (g: Character, k: number) => w.map.walkable(Math.floor(at(g, k).x), Math.floor(at(g, k).y)) && lineOfSight(w.map, g.pos, at(g, k));
+    const g = w.npcs.find((n) => n.cls === 'garde' && n !== t && !isAsleep(n) && free(n, -1.8) && free(n, 1.8))!;
     expect(g).toBeDefined();
     expect(g.memory.some((m) => m.eventId === w.wanted.joueur!.eventId)).toBe(true);
+    const facing = { ...g.facing };
+    w.player.pos = at(g, -1.8); // dans son dos
+    w.step(1 / 20);
+    expect(g.brain.mode).not.toBe('arrestation');
+    g.facing = facing;
+    w.player.pos = at(g, 1.8); // devant lui
     let arrested = false;
-    for (let i = 0; i < 40 && !arrested; i++) {
-      w.player.pos = behind(g);
-      w.step(1 / 20);
-      arrested = g.brain.mode === 'arrestation';
-    }
+    for (let i = 0; i < 20 && !arrested; i++) { w.step(1 / 20); arrested = g.brain.mode === 'arrestation'; }
     expect(arrested).toBe(true);
   });
 });

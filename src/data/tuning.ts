@@ -116,8 +116,6 @@ export const TUNING = {
   amende: 10,
   /** Un garde ferme les yeux sur un petit délit s'il apprécie la personne au-delà de ce seuil. */
   fermerLesYeux: 50,
-  /** Un garde reconnaît une personne recherchée tout près de lui, même de dos (cases). */
-  reconnaitreProche: 2.5,
   /** Procès (sur la foi de rumeurs) : heure du jugement, poids des témoignages. */
   heureProces: 8,
   /** Opinion envers toi de ceux qui apprennent que tu leur as menti. */

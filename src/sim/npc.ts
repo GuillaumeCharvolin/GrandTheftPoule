@@ -400,9 +400,7 @@ function lookForWanted(world: World, g: Character): void {
     if (!x || !x.alive || x.offmap || x.jailedUntil !== undefined || x.id === g.id) continue;
     const w = knowsWanted(world, g, id);
     if (!w) continue;
-    // Il le voit, ou le sent tout près de lui (même dans son dos).
-    const near = !isAsleep(g) && distance(g.pos, x.pos) <= TUNING.reconnaitreProche && lineOfSight(world.map, g.pos, x.pos);
-    if (!near && !canSee(world.map, g, x.pos, world.clock.hour)) continue;
+    if (!canSee(world.map, g, x.pos, world.clock.hour)) continue; // (rien dans son dos)
     if ((g.brain.cooldowns[`ferme:${id}`] ?? -Infinity) > world.clock.t) continue;
     if (looksAway(g, x, w)) {
       g.brain.cooldowns[`ferme:${id}`] = world.clock.t + 300;

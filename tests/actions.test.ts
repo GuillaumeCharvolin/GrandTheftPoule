@@ -19,11 +19,11 @@ function placePlayer(world: World, x: number, y: number, fx: number, fy: number)
 describe('prendre', () => {
   it('vider le coffre du trésor devant un garde est un vol vu par le garde', () => {
     const world = new World({ startDay: 2, startHour: 10 });
-    // Le joueur à côté du trésor (55,8), regardant vers lui.
-    const p = placePlayer(world, 54, 8, 1, 0);
+    // Le joueur à côté du trésor (51,7), regardant vers lui.
+    const p = placePlayer(world, 50, 7, 1, 0);
     // Un garde juste derrière, qui regarde le joueur.
     const hugo = world.byId('hugo')!;
-    hugo.pos = { x: 52.5, y: 8.5 };
+    hugo.pos = { x: 48.5, y: 7.5 };
     hugo.facing = { x: 1, y: 0 };
     const res = take(world, p);
     expect(res.ok).toBe(true);

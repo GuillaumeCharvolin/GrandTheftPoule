@@ -149,7 +149,8 @@ describe('classes, charges et rangs', () => {
     runUntil(world, 3, 9.2);
     expect(world.charges.roi).toBe('isaure');
     expect(world.byId('isaure')!.cls).toBe('courtisan');
-    for (let i = 0; i < 20 * 20; i++) world.step(1 / 20);
+    // (elle va d'abord pourvoir la place de noble qu'elle laisse, puis revient régner)
+    runUntil(world, 3, 15);
     expect(world.byId('isaure')!.brain.activityLabel).toBe('règne');
   });
 

@@ -15,7 +15,7 @@ export interface ItemDef {
 
 export const START_ITEMS: ItemDef[] = [
   // Le trésor du royaume, dans la grande salle du château.
-  { kind: 'coffre', owner: 'couronne', at: { x: 55, y: 8 }, gold: 40 },
+  { kind: 'coffre', owner: 'couronne', at: { x: 51, y: 7 }, gold: 40 }, // devant le trône : le roi le garde des yeux
 
   // Les coffres des maisons.
   { kind: 'coffre', owner: 'baudouin', at: { x: 24, y: 21 }, gold: 25 },

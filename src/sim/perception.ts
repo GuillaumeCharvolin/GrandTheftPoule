@@ -3,10 +3,14 @@
 import { distance, type Character } from './character';
 import type { GridMap, Vec } from './map';
 
-export const VISION_DAY = 8;
-export const VISION_NIGHT = 3.5;
-/** En dessous de cette distance, on remarque quelqu'un même dans son dos. */
-export const NOTICE_RADIUS = 1.4;
+/**
+ * La vue (v0.2, retours) : un RECTANGLE qui part du personnage vers là où il regarde.
+ * Rien dans son dos ; les murs coupent la vue. Longueur selon l'heure, largeur fixe.
+ */
+export const VISION_DAY = 6;
+export const VISION_NIGHT = 3;
+/** Largeur du rectangle de vue (cases) : lui et deux cases de chaque côté. */
+export const VISION_WIDTH = 5;
 
 export function isAsleep(c: Character): boolean {
   return !c.isPlayer && c.brain.mode === 'routine' && c.brain.activityLabel.startsWith('dort') && c.brain.path.length === 0 &&
@@ -19,16 +23,19 @@ export function visionRadius(hour: number): number {
   return (VISION_DAY + VISION_NIGHT) / 2;
 }
 
-/** L'observateur peut-il voir ce point ? */
+/** Le point est-il dans le rectangle de vue de l'observateur (sans tenir compte des murs) ? */
+export function inViewRect(observer: Character, point: Vec, hour: number): boolean {
+  const dx = point.x - observer.pos.x, dy = point.y - observer.pos.y;
+  const f = observer.facing;
+  const ahead = f.x * dx + f.y * dy; // devant lui
+  const side = f.x * dy - f.y * dx; // sur le côté
+  return ahead >= -0.5 && ahead <= visionRadius(hour) + 0.5 && Math.abs(side) <= VISION_WIDTH / 2;
+}
+
+/** L'observateur peut-il voir ce point ? (dans son rectangle de vue, sans mur entre eux) */
 export function canSee(map: GridMap, observer: Character, point: Vec, hour: number): boolean {
   if (!observer.alive || observer.offmap || isAsleep(observer)) return false;
-  const d = distance(observer.pos, point);
-  if (d > visionRadius(hour)) return false;
-  if (d > NOTICE_RADIUS) {
-    // Champ de vision : tout ce qui est devant lui (un peu plus qu'un demi-cercle).
-    const dot = (observer.facing.x * (point.x - observer.pos.x) + observer.facing.y * (point.y - observer.pos.y)) / d;
-    if (dot < -0.2) return false;
-  }
+  if (!inViewRect(observer, point, hour)) return false;
   return lineOfSight(map, observer.pos, point);
 }
 

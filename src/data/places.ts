@@ -54,7 +54,7 @@ export const PLACES: Record<string, Place> = {
     facing: N, // tournés vers le trône : qui est dans la salle voit le roi
   },
   maison_chateau: { name: 'les chambres du château', spots: [{ x: 45, y: 5 }, { x: 47, y: 5 }, { x: 53, y: 5 }, { x: 55, y: 5 }] },
-  tresor: { name: 'le trésor', spots: [{ x: 55, y: 7 }] },
+  tresor: { name: 'le trésor', spots: [{ x: 51, y: 6 }] },
   cour: {
     name: 'la cour du château',
     spots: [{ x: 43, y: 11 }, { x: 50, y: 12 }, { x: 49, y: 13 }, { x: 42, y: 13 }, { x: 51, y: 11 }],

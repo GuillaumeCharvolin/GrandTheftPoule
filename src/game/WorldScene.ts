@@ -3,7 +3,7 @@
 import Phaser from 'phaser';
 import { World } from '../sim/world';
 import { CLASS_LABEL, isKO, type Character } from '../sim/character';
-import { isAsleep, isBehind, lineOfSight, NOTICE_RADIUS, visionRadius } from '../sim/perception';
+import { canSee, isAsleep, isBehind, visionRadius } from '../sim/perception';
 import { attack, buy, consume, BUYERS, characterInFront, itemInReach, isWorking, put, sell, shopOf, take, TALK_REACH, type ActionResult } from '../sim/actions';
 import { COURONNE, ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
@@ -175,7 +175,7 @@ export class WorldScene extends Phaser.Scene {
       if (just(k.TAB)) this.debug = !this.debug;
       if (just(k.V)) {
         this.showRanges = !this.showRanges;
-        if (this.showRanges) this.world.say('Portées (V) : jaune = ce que voit chacun (les murs bloquent), cercle blanc = il sent qui est tout près, même dans son dos ; rouge = un garde te reconnaît si tu es recherché ; bleu = ta portée pour parler.');
+        if (this.showRanges) this.world.say('Vue (V) : les cases que voit chacun (rouge pour les gardes) ; rien dans le dos, les murs bloquent. Cercle bleu : ta portée pour parler.');
       }
       if (just(k.E)) this.report(take(this.world, p));
       if (just(k.R)) this.report(put(this.world, p));
@@ -243,41 +243,28 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  /** Triche V : les portées de détection des PNJ proches, pour vérifier qu'elles sont cohérentes. */
+  /** Triche V : ce que voit chaque PNJ proche (les cases de son rectangle de vue, coupé par les murs). */
   private drawRanges(): void {
     if (!this.rangesGfx) this.rangesGfx = this.add.graphics().setDepth(9500);
     const g = this.rangesGfx.clear();
     if (!this.showRanges) return;
     const w = this.world;
     const p = w.player;
-    const half = Math.acos(-0.2); // le champ de vision : un peu plus qu'un demi-cercle (voir perception.ts)
-    const R = visionRadius(w.clock.hour) * TILE;
+    const L = Math.ceil(visionRadius(w.clock.hour)) + 1;
     for (const c of w.npcs) {
       if (!c.alive || c.offmap || Math.hypot(c.pos.x - p.pos.x, c.pos.y - p.pos.y) > 16) continue;
-      const x = c.pos.x * TILE, y = c.pos.y * TILE;
       if (isAsleep(c) || isKO(c, w.clock.t)) {
-        g.lineStyle(1, 0x8888aa, 0.6).strokeCircle(x, y, 8);
+        g.lineStyle(1, 0x8888aa, 0.6).strokeCircle(c.pos.x * TILE, c.pos.y * TILE, 8);
         continue;
       }
-      // Le champ de vision, coupé par les murs (lancer de rayons, comme perception.ts).
-      const a = Math.atan2(c.facing.y, c.facing.x);
-      const pts: { x: number; y: number }[] = [{ x, y }];
-      const rays = 36;
-      for (let i = 0; i <= rays; i++) {
-        const t = a - half + (2 * half * i) / rays;
-        let d = 0;
-        while (d < R / TILE) {
-          const nd = Math.min(R / TILE, d + 0.25);
-          const q = { x: c.pos.x + Math.cos(t) * nd, y: c.pos.y + Math.sin(t) * nd };
-          if (!lineOfSight(w.map, c.pos, q)) break;
-          d = nd;
+      const cx = Math.floor(c.pos.x), cy = Math.floor(c.pos.y);
+      g.fillStyle(c.cls === 'garde' ? 0xff5030 : 0xffe060, 0.18);
+      for (let dy = -L; dy <= L; dy++) {
+        for (let dx = -L; dx <= L; dx++) {
+          const cell = { x: cx + dx + 0.5, y: cy + dy + 0.5 };
+          if ((dx || dy) && canSee(w.map, c, cell, w.clock.hour)) g.fillRect((cx + dx) * TILE + 1, (cy + dy) * TILE + 1, TILE - 2, TILE - 2);
         }
-        pts.push({ x: x + Math.cos(t) * d * TILE, y: y + Math.sin(t) * d * TILE });
       }
-      g.fillStyle(c.cls === 'garde' ? 0xff6040 : 0xffe060, 0.14);
-      g.fillPoints(pts as Phaser.Math.Vector2[], true);
-      g.lineStyle(1.5, 0xffffff, 0.8).strokeCircle(x, y, NOTICE_RADIUS * TILE);
-      if (c.cls === 'garde') g.lineStyle(1.5, 0xff3030, 0.9).strokeCircle(x, y, TUNING.reconnaitreProche * TILE);
     }
     g.lineStyle(2, 0x40a0ff, 0.9).strokeCircle(p.pos.x * TILE, p.pos.y * TILE, TALK_REACH * TILE);
   }

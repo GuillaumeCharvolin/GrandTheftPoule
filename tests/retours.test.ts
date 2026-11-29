@@ -127,7 +127,7 @@ describe('les objets en poche', () => {
     expect(offerItem(world, raoul, dague.id).ok).toBe(true);
     expect(raoul.held).toBe(-1); // dans sa poche
     const r = search(world, gautier, raoul);
-    expect(r.text).toMatch(/offerte/);
+    expect(r.text).toMatch(/qui lui en a fait cadeau/);
     expect(world.events.some((e) => e.verb === 'preuve' && e.actor === 'joueur')).toBe(true);
     expect(world.events.some((e) => e.verb === 'preuve' && e.actor === 'raoul')).toBe(false);
   });

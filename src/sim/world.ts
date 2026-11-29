@@ -327,7 +327,8 @@ export class World {
     // Ceux qui le combattaient ou le fuyaient retournent à leurs occupations.
     releaseFrom(this, victim.id);
     // (La mort du roi n'ouvre la succession que lorsque la cour l'apprend : voir courtLearns dans throne.ts.)
-    if (victim.isPlayer) this.say(`Tu es mort : ${victim.name} ${how}.`);
+    // (« est exécuté par la garde » → « Tu es mort, exécuté par la garde. »)
+    if (victim.isPlayer) this.say(how.startsWith('est ') ? `Tu es mort, ${how.slice(4)}.` : how.includes('noie') ? 'Tu es mort, noyé.' : 'Tu es mort.');
   }
 
   /** Le roi est mort : son héritière lui succède. */

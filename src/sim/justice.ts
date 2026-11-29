@@ -62,6 +62,13 @@ export { sentenceFor } from './facts';
 /** La garde déclare `culpritId` recherché (ou aggrave sa sanction). `by` connaît la décision. */
 export function declareWanted(world: World, culpritId: string, sentence: Sentence, crimes: number[], by: Character, trial = false): void {
   if (culpritId === world.charges.roi) return; // le roi est au-dessus des lois
+  // Déjà au cachot en attendant son procès : ces faits rejoignent le procès (la peine la plus grave l'emporte).
+  const pending = world.trials[culpritId];
+  if (pending) {
+    for (const id of crimes) if (!pending.crimes.includes(id)) pending.crimes.push(id);
+    if (SEVERITY[sentence] > SEVERITY[pending.sentence]) pending.sentence = sentence;
+    return;
+  }
   const current = world.wanted[culpritId];
   // Les petits délits ne passent jamais en procès ; un seul fait vu en flagrant délit suffit à s'en passer.
   const needsTrial = sentence !== 'amende' && trial && (current?.trial ?? true);
@@ -150,6 +157,19 @@ export function applySentence(world: World, x: Character, guard: Character): voi
     for (const m of a.memory) {
       const e = world.eventById(m.eventId);
       if (e && culprit(e) === x.id && !w.crimes.includes(e.id)) w.crimes.push(e.id);
+    }
+  }
+  // La peine retenue est celle du crime le plus grave que la garde connaît : arrêté pour des coups, mais
+  // on sait qu'il a tué (le roi, devant la cour) ? C'est la mort. Vu par un garde : sans procès ; sinon, procès.
+  for (const id of w.crimes) {
+    const e = world.eventById(id);
+    const c = e ? caseOf(e) : undefined;
+    if (!e || !c || c.culprit !== x.id || e.verb === 'preuve') continue;
+    const s = sentenceOf(c.kind, c.victim);
+    if (SEVERITY[s] > SEVERITY[w.sentence]) {
+      w.sentence = s;
+      w.trial = !flagrant(world, e, guard);
+      w.reason = reasonFor(world, [id], guard) ?? w.reason;
     }
   }
   // Les autres gardes qui le poursuivaient retournent à leurs occupations.

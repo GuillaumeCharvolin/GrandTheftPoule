@@ -604,3 +604,7 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 - **Le travail** : après le fondu au noir, on voit les cœurs, « +6 or » et le changement de palier au-dessus des têtes, puis la réponse s'ouvre (1,5 s plus tard).
 - **« Que va-t-il arriver à… ? »** (à un garde ou au roi) : la liste ne propose que toi, les gens que tu as accusés par un mensonge, et ceux que la garde recherche ou qui attendent leur procès ; sans personne : « Personne d'autre (tu n'as accusé personne…) ».
 - **Les poules** : le jour de marché, Ysengrin vend des poules (12 or).
+
+### Bug corrigé : tuer le roi à l'épée
+- **À faire** : achète une épée, frappe le roi sur son trône jusqu'à ce qu'il s'effondre, puis achève-le, devant la cour.
+- **À observer** : la garde vient t'arrêter ; « Les gardes te jettent au cachot, pour la mort d'Aldric… Tu seras jugé demain matin. » ; le lendemain à 8 h : « Ton procès : coupable… », « Tu es mort, exécuté par la garde. » (Si un garde a vu le meurtre de ses yeux : exécution sans procès.)

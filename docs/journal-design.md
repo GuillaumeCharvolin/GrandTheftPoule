@@ -908,3 +908,7 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 - Ce n'était pas un bug : frappé à l'épée devant tout le monde, le roi tombe **assommé** (0 PV), pas mort ; le joueur est arrêté pour agression (cachot), et le roi se relève. Pour tuer, il faut l'achever à terre.
 - Plus clair maintenant : « Aldric s'effondre, assommé. Il n'est pas mort : il se relèvera. Frappe encore pour l'achever. » ; le nom d'un assommé s'affiche en jaune, celui d'un mort en rouge.
 - Corrigé au passage : « Hugo vient t'arrêter… » se répétait en boucle ; une seule fois par avis de recherche.
+
+### Bug : tuer le roi à l'épée → enfermé pour « coups »
+- Cause : le premier coup lance un avis de recherche pour coups (cachot) ; le meurtre, vu par un seul noble (1 preuve sur 2), ne relance pas d'avis ; à l'arrestation, la garde classait TOUS les faits connus (meurtre compris) sous la peine déjà décidée.
+- Correction : à l'arrestation, la peine retenue est celle du crime le plus grave que la garde connaît (vu par un garde : sans procès ; sinon, procès le lendemain), avec la raison mise à jour. Un fait qui arrive pendant qu'on attend son procès rejoint le procès (au lieu d'un nouvel avis de recherche). Message de mort au joueur : « Tu es mort, exécuté par la garde. »

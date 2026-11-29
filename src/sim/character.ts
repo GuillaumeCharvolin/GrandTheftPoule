@@ -136,6 +136,8 @@ export interface Character {
   opinionBase: Record<string, number>;
   /** Ce qu'il a reçu de chacun (cadeaux, aide) : les cadeaux répétés comptent de moins en moins. */
   received: Record<string, number>;
+  /** Ce qu'a changé, depuis le dernier affichage, son avis sur le joueur (l'affichage en fait des cœurs, puis remet à zéro). */
+  heartDelta?: number;
   /** Le dernier état observé de chacun (vivant, quand, où, ce qu'il tenait). Sert à démentir les fausses nouvelles,
    * et à savoir où chercher quelqu'un. Ce que le personnage ne voit pas, il ne le sait pas. */
   observed: Record<string, Observation>;

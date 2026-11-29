@@ -201,6 +201,7 @@ export class WorldScene extends Phaser.Scene {
       this.recordHistory();
     }
     this.syncViews();
+    this.showHearts();
     this.updateHighlight(canAct);
     for (const d of this.doors) {
       // Ouverte si on peut entrer, ou tant que quelqu'un la franchit (les habitants ont la clé).
@@ -209,6 +210,27 @@ export class WorldScene extends Phaser.Scene {
       const open = passing || doorOpen(d.building, this.world.characters, this.world.clock.hour, this.world.clock.t);
       const key = open ? 'porte_ouverte' : 'porte_fermee';
       if (d.img.texture.key !== key) d.img.setTexture(key);
+    }
+  }
+
+  /**
+   * Les cœurs : quand l'avis de quelqu'un sur toi change, des cœurs montent au-dessus de sa tête
+   * (1, 2 ou 3 selon l'ampleur), ou un cœur brisé s'il baisse. Aussi chez les témoins d'une bonne ou d'une mauvaise action.
+   */
+  private showHearts(): void {
+    const p = this.world.player;
+    for (const c of this.world.npcs) {
+      const d = c.heartDelta ?? 0;
+      if (Math.abs(d) < 1) continue;
+      c.heartDelta = 0;
+      if (!c.alive || c.offmap || Math.hypot(c.pos.x - p.pos.x, c.pos.y - p.pos.y) > BUBBLE_ICON_RANGE) continue;
+      const n = Math.abs(d) < 6 ? 1 : Math.abs(d) < 15 ? 2 : 3;
+      const key = d > 0 ? 'ic_coeur' : 'ic_coeur_brise';
+      for (let i = 0; i < n; i++) {
+        const x = c.pos.x * TILE + (i - (n - 1) / 2) * 11, y = c.pos.y * TILE - 26;
+        const img = this.add.image(x, y, key).setDepth(9800).setScale(1.3);
+        this.tweens.add({ targets: img, y: y - 26, alpha: 0, duration: 1400, delay: i * 120, ease: 'Sine.easeOut', onComplete: () => img.destroy() });
+      }
     }
   }
 

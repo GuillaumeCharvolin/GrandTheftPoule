@@ -297,6 +297,16 @@ export function makeBubbleIcons(scene: Phaser.Scene): void {
   draw('poste', (g) => { g.fillStyle(0x8a8f96); g.fillRect(5, 0, 2, 8); g.fillStyle(0x5a3a1e); g.fillRect(2, 8, 8, 2); g.fillRect(5, 10, 2, 2); });
   draw('charge', (g) => { g.fillStyle(0xf2c230); g.fillRect(1, 6, 10, 4); g.fillTriangle(1, 6, 3, 1, 5, 6); g.fillTriangle(4, 6, 6, 0, 8, 6); g.fillTriangle(7, 6, 9, 1, 11, 6); });
   draw('message', (g) => { g.fillStyle(0xf5efe0); g.fillRect(0, 2, 12, 8); g.lineStyle(1, 0x8b5a2b); g.strokeRect(0.5, 2.5, 11, 7); g.lineBetween(0, 2, 6, 7); g.lineBetween(12, 2, 6, 7); });
+  // Les cœurs (l'avis sur le joueur monte) et le cœur brisé (il baisse).
+  const heart = (g: Phaser.GameObjects.Graphics, color: number) => {
+    g.fillStyle(color);
+    g.fillCircle(3.5, 4, 3); g.fillCircle(8.5, 4, 3); g.fillTriangle(0.6, 5, 11.4, 5, 6, 11.5);
+  };
+  draw('coeur', (g) => heart(g, 0xe0245e));
+  draw('coeur_brise', (g) => {
+    heart(g, 0x6b6b7a);
+    g.lineStyle(2, 0x1a1a1a); g.lineBetween(6, 1, 4.5, 5); g.lineBetween(4.5, 5, 7, 7); g.lineBetween(7, 7, 5.5, 11);
+  });
   draw('oui', (g) => { g.lineStyle(3, 0x2e9e44); g.lineBetween(1, 6, 5, 10); g.lineBetween(5, 10, 11, 2); });
   draw('non', (g) => { g.lineStyle(3, 0xd03030); g.lineBetween(2, 2, 10, 10); g.lineBetween(10, 2, 2, 10); });
   draw('rumeur', (g) => { g.fillStyle(0x6b5a3a); g.fillCircle(2, 6, 1.5); g.fillCircle(6, 6, 1.5); g.fillCircle(10, 6, 1.5); });

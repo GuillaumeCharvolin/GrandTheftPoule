@@ -98,3 +98,13 @@ describe('le trésor', () => {
     expect(knowers.length).toBeGreaterThan(1);
   });
 });
+
+describe('les cœurs', () => {
+  it('un cadeau fait monter l\'estime : le PNJ garde de quoi afficher des cœurs', async () => {
+    const { offerGold } = await import('../src/sim/talk');
+    const world = new World({ startDay: 2, startHour: 10 });
+    world.player.gold = 10;
+    offerGold(world, world.byId('josse')!, 5);
+    expect(world.byId('josse')!.heartDelta!).toBeGreaterThan(1);
+  });
+});

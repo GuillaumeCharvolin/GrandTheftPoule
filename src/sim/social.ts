@@ -53,6 +53,8 @@ export function changeOpinion(a: Character, bId: string, delta: number): void {
   const effective = sameWay ? delta * (1 - Math.abs(op) / 100) : delta;
   a.opinions[bId] = Math.max(-100, Math.min(100, op + effective));
   if (!(bId in a.opinionBase)) a.opinionBase[bId] = 0;
+  // Pour les cœurs : ce que le joueur vient de gagner (ou de perdre) dans son estime.
+  if (bId === 'joueur') a.heartDelta = (a.heartDelta ?? 0) + (a.opinions[bId] - op);
 }
 
 /** L'oubli : chaque opinion revient lentement vers son point de départ. */

@@ -581,3 +581,16 @@ Rappel : les opinions se lisent avec F → Demander → « Que penses-tu de… ?
 ### D3. Les démentis circulent
 - **À faire** : devant Berthe, vole une poule chez Josse (elle t'a vu). Raconte à un ami (Gervais) que c'est Raoul qui a volé la poule.
 - **À observer** : la rumeur circule ; quand elle arrive à Berthe, elle la dément (« Berthe dit que tu as menti : ce n'est pas Raoul qui a volé Josse, c'est l'étranger »), et ce démenti circule à son tour. Ceux qui croient Berthe plus que toi oublient la rumeur (et t'apprécient moins) ; à quelqu'un qui connaît le démenti : « On m'a dit que c'était faux : Berthe l'a démenti. Je la crois plus que toi. »
+
+## v0.2 (suite) — étape E : ambitions et hauts faits (carnet, Tab)
+
+### E1. Les ambitions
+- **À faire** : Tab → Ambitions, au début.
+- **À observer** : « RICHE : 0 pièces d'or (100 pour être riche) », « AIMÉ : 0 ami sur 20 habitants », et les trois chemins vers le trône **grisés** (« ? Le vote — à débloquer : demande son rôle à un noble »).
+- **À faire** : demande son rôle à un noble, puis rouvre l'onglet.
+- **À observer** : « Le vote, à la mort du roi : pas encore présenté à la cour… — nobles qui voteraient pour toi : 0 sur 3 ». Le chiffre est exact : fais-toi apprécier des nobles et regarde-le monter. Même chose pour le coup d'État (rôle d'un garde : ce que répondrait le capitaine) et le peuple (rôle d'un paysan : combien te suivraient, combien savent le trésor vide).
+
+### E2. Les hauts faits
+- **À observer** : Tab → Hauts faits (0/14) : tous grisés, avec ce qu'il faut faire (« ??? — payer une tournée à la taverne »).
+- **À faire** : paie une tournée ; vole quelque chose sans témoin.
+- **À observer** : « Haut fait : Tournée générale ! (carnet, Tab) », « Haut fait : Main légère ! » ; ils passent en blanc avec une étoile.

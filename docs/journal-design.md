@@ -888,3 +888,7 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 ### Démentis et écho (retours de l'utilisateur)
 - **L'écho n'est plus « l'équipe »** (jugé trop figé) : ce qu'on fait pour quelqu'un plaît à ceux qui l'apprécient beaucoup (palier Proche, avis ≥ 40), proportionnellement à leur avis. Au départ, ce sont surtout ses coéquipiers ; ensuite, ça suit les relations réelles.
 - **Les démentis se propagent** : un témoin du vrai coupable dément le mensonge (quand le joueur le lui raconte, ou quand la rumeur lui parvient). Le démenti est un fait qui circule (« Berthe dit que l'étranger a menti : ce n'est pas Arnaud qui a volé Josse, c'est Raoul »). Qui connaît le mensonge et le démenti tranche : s'il croit plus celui qui dément que le joueur, il oublie le mensonge et apprécie moins le joueur ; sinon il garde le mensonge.
+
+### Étape E (ambitions et hauts faits)
+- Ambitions dans le carnet : riche (or), aimé (amis et proches), roi (trois chemins). Décision de l'utilisateur : chaque chemin se débloque en discutant (son secret), puis l'avancée est **exacte** (combien de nobles voteraient pour toi, ce que répondrait le capitaine, combien de paysans te suivraient et savent le trésor vide).
+- 14 hauts faits, grisés avec ce qu'il faut faire : une liste d'idées d'essais (ami, proches, riche, tournée, vol sans témoin, glisser un objet, bière à un garde, trésor, meurtre sans témoin, cachot, bouc émissaire, candidat, tous les secrets, roi).

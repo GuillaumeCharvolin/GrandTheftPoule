@@ -15,7 +15,7 @@ import { panelFor } from '../sim/panel';
 import { TUNING } from '../data/tuning';
 import { DAY_SECONDS } from '../sim/time';
 import { opinion } from '../sim/social';
-import { PALIERS, knownCrimes, carnetPeople, heardLines, noteMet, notePanel, noteText, nowLines, palierOf, personSheet, secretLines, secretsLearned, SECRETS, type CarnetLine } from '../sim/carnet';
+import { ambitionLines, featLines, FEATS, PALIERS, knownCrimes, carnetPeople, heardLines, noteMet, notePanel, noteText, nowLines, palierOf, personSheet, secretLines, secretsLearned, SECRETS, type CarnetLine } from '../sim/carnet';
 import { ENDING_TEXT } from '../data/endings';
 import { appearanceOf, isFem } from '../data/villagers';
 import { SENTENCE_LABEL } from '../sim/justice';
@@ -429,7 +429,7 @@ export class WorldScene extends Phaser.Scene {
    * Le carnet (Tab) : ce que le joueur sait, et rien de plus. Quatre onglets ; ce qui n'est pas encore
    * débloqué est grisé, avec la façon de le débloquer.
    */
-  private openCarnet(page: 'gens' | 'dit' | 'secrets' | 'maintenant' | { fiche: string }): void {
+  private openCarnet(page: 'gens' | 'dit' | 'secrets' | 'ambitions' | 'faits' | 'maintenant' | { fiche: string }): void {
     const w = this.world;
     const tab = (id: typeof page, label: string): MenuOption => ({
       label: page === id ? `▸ ${label}` : `  ${label}`,
@@ -439,6 +439,8 @@ export class WorldScene extends Phaser.Scene {
       tab('gens', 'Les gens'),
       tab('dit', 'Ce qu\'on t\'a dit'),
       tab('secrets', `Les secrets du village (${secretsLearned(w)}/${SECRETS.length})`),
+      tab('ambitions', 'Ambitions'),
+      tab('faits', `Hauts faits (${Object.keys(w.notebook.feats ?? {}).length}/${FEATS.length})`),
       tab('maintenant', 'En ce moment'),
     ];
     const title = `CARNET — ${w.clock.label()}`;
@@ -459,9 +461,10 @@ export class WorldScene extends Phaser.Scene {
         lines: [{ text: `\u00a0\u00a0\u00a0\u00a0\u00a0${pad('Nom', 12)}${pad('Rôle', 15)}${pad('Avec toi', 14)}Vu pour la dernière fois` }],
         options: [...tabs, ...people], start: 0 });
     }
-    const lines = page === 'dit' ? heardLines(w) : page === 'secrets' ? secretLines(w) : nowLines(w);
-    this.ui.openMenu({ title, wide: true, tabCloses: true, lines: lines.map(gray), options: tabs,
-      start: page === 'dit' ? 1 : page === 'secrets' ? 2 : 3 });
+    const lines = page === 'dit' ? heardLines(w) : page === 'secrets' ? secretLines(w)
+      : page === 'ambitions' ? ambitionLines(w) : page === 'faits' ? featLines(w) : nowLines(w);
+    const order = ['gens', 'dit', 'secrets', 'ambitions', 'faits', 'maintenant'];
+    this.ui.openMenu({ title, wide: true, tabCloses: true, lines: lines.map(gray), options: tabs, start: order.indexOf(page) });
   }
 
   /** Quand quelqu'un change de palier avec toi, on le voit : « Josse : Connaissance → Ami ». */

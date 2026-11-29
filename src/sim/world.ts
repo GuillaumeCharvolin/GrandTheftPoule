@@ -13,7 +13,7 @@ import { onHourChange } from './calendar';
 import { guardsShareOrders, judge, releasePrisoners, type Wanted } from './justice';
 import { checkEndings } from './endings';
 import { streetTalk } from './barks';
-import { emptyNotebook, noteSeen, type Notebook } from './carnet';
+import { checkFeats, emptyNotebook, noteSeen, type Notebook } from './carnet';
 import { vacate, type Vacancy } from './succession';
 import { releaseFrom, resetBrain } from './intentions';
 import { doorOpen, findBuildings, inBuilding, tileKey, type Building } from './buildings';
@@ -199,6 +199,7 @@ export class World {
       guardsShareOrders(this);
       streetTalk(this);
       noteSeen(this);
+      checkFeats(this);
       checkEndings(this);
     }
 

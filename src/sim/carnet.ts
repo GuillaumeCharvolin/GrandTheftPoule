@@ -19,6 +19,8 @@ import type { Panel } from './panel';
 import { PLACES } from '../data/places';
 import { TEAMS, isFem } from '../data/villagers';
 import { TUNING } from '../data/tuning';
+import { coupObstacle, knowsKingIsBroke, peopleSupport, voteScore, voters } from './throne';
+import { realRank } from './charges';
 import { kindOf, victimOf } from './facts';
 import { COURONNE, ITEM_INFO, type ItemKind } from './items';
 
@@ -34,6 +36,10 @@ export interface Notebook {
   secrets: Record<string, { from: string; t: number }>;
   /** Ce qui leur trotte dans la tête (appris au palier Ami). */
   thoughts: Record<string, string>;
+  /** Les hauts faits accomplis (moment). */
+  feats?: Record<string, number>;
+  /** Le dernier fait examiné pour les hauts faits. */
+  featsScan?: number;
 }
 
 export interface Said {
@@ -401,4 +407,118 @@ function crimeLabel(world: World, c: Omit<KnownCrime, 'label'>): string {
   if (c.victim === COURONNE) return 'Le vol du trésor du roi';
   const what = !c.item || c.item === 'or' ? 'de l\'or' : c.item === 'pain' ? 'du pain' : `${ITEM_INFO[c.item].fem ? 'une' : 'un'} ${ITEM_INFO[c.item].label}`;
   return `Le vol ${what === 'de l\'or' ? 'd\'or' : what.startsWith('du') ? 'de pain' : `d'${what}`} chez ${name}`;
+}
+
+// ─── Les ambitions ──────────────────────────────────────────────────────────
+// Riche, aimé, roi. Chaque chemin vers le trône se débloque quand on en a entendu parler (son secret) ;
+// ensuite, l'avancée est exacte (un raccourci assumé : on sait combien de nobles voteraient pour toi).
+
+export function ambitionLines(world: World): CarnetLine[] {
+  const p = world.player;
+  const nb = world.notebook;
+  const out: CarnetLine[] = [];
+  const alive = world.npcs.filter((c) => c.alive && !c.offmap);
+  // Riche.
+  out.push({ text: `RICHE : ${p.gold} pièces d'or${p.gold >= 100 ? ' — tu es riche !' : ' (100 pour être riche)'}` });
+  // Aimé.
+  const friends = alive.filter((c) => opinion(c, p.id) >= 15).length;
+  const close = alive.filter((c) => opinion(c, p.id) >= 40).length;
+  out.push({ text: `AIMÉ : ${friends} ami${friends > 1 ? 's' : ''} sur ${alive.length} habitants, dont ${close} proche${close > 1 ? 's' : ''}` });
+  out.push({ text: '' }, { text: 'ROI : trois chemins' });
+  if (world.charges.roi === p.id) {
+    out.push({ text: '  Tu es roi !' });
+    return out;
+  }
+  // 1. Le vote.
+  if (nb.secrets.vote || nb.secrets.parrainage) {
+    const vs = voters(world).filter((v) => v.id !== world.charges.roi);
+    const forMe = vs.filter((v) => {
+      const mine = voteScore(world, v, p);
+      return vs.every((o) => o === v || voteScore(world, v, o) < mine);
+    }).length;
+    out.push({ text: `  Le vote, à la mort du roi : ${world.sponsor ? 'présenté à la cour ✓' : 'pas encore présenté à la cour (un noble, 30 pièces)'}` });
+    out.push({ text: `    nobles qui voteraient pour toi : ${forMe} sur ${vs.length}${forMe * 2 > vs.length ? ' — tu serais élu' : ' (il en faut plus de la moitié)'}` });
+    if (world.voteSuspicion) out.push({ text: '    le roi a été assassiné sans coupable condamné : la cour ne votera pas pour un étranger' });
+  } else out.push({ text: '  ? Le vote — à débloquer : demande son rôle à un noble.', locked: true });
+  // 2. Le coup d'État.
+  if (nb.secrets.coup) {
+    const cap = world.charges.capitaine ? world.byId(world.charges.capitaine) : undefined;
+    const why = cap && cap.alive ? coupObstacle(world, cap) : 'il n\'y a pas de capitaine';
+    out.push({ text: `  Le coup d'État (le capitaine${cap ? ` ${cap.name}` : ''}) : ${why ? `pas encore — « ${why} »` : 'la garde te suivrait ! Demande-le au capitaine.'}` });
+  } else out.push({ text: '  ? Le coup d\'État — à débloquer : demande son rôle à un garde.', locked: true });
+  // 3. Le peuple.
+  if (nb.secrets.peuple) {
+    const { total, support } = peopleSupport(world);
+    const peasants = alive.filter((c) => realRank(c, world.charges) === 'paysan');
+    const know = peasants.filter((c) => knowsKingIsBroke(world, c)).length;
+    out.push({ text: `  Le peuple : ${support} paysan${support > 1 ? 's' : ''} sur ${total} te suivrai${support > 1 ? 'ent' : 't'} (il en faut plus de la moitié)` });
+    out.push({ text: `    ${know} sur ${peasants.length} savent le trésor du roi vide (sinon, ils ont peur de la garde)` });
+  } else out.push({ text: '  ? Le peuple — à débloquer : demande son rôle à un paysan.', locked: true });
+  return out;
+}
+
+// ─── Les hauts faits ────────────────────────────────────────────────────────
+
+export const FEATS: { id: string; title: string; hint: string }[] = [
+  { id: 'ami', title: 'Un ami', hint: 'devenir l\'ami de quelqu\'un (aide-le, offre-lui quelque chose)' },
+  { id: 'proches', title: 'Bien entouré', hint: 'avoir trois proches' },
+  { id: 'riche', title: 'Riche', hint: 'avoir 100 pièces d\'or' },
+  { id: 'tournee', title: 'Tournée générale', hint: 'payer une tournée à la taverne' },
+  { id: 'vol-discret', title: 'Main légère', hint: 'voler quelque chose sans que personne ne te voie' },
+  { id: 'glisser', title: 'Cadeau empoisonné', hint: 'glisser un objet dans la poche de quelqu\'un' },
+  { id: 'biere', title: 'À la tienne, garde !', hint: 'assommer un garde avec une bière' },
+  { id: 'tresor', title: 'Le trésor du roi', hint: 'piller le trésor' },
+  { id: 'assassinat', title: 'Sans un bruit', hint: 'tuer quelqu\'un sans le moindre témoin' },
+  { id: 'cachot', title: 'Une nuit au frais', hint: 'finir au cachot' },
+  { id: 'innocent', title: 'Bouc émissaire', hint: 'faire condamner quelqu\'un pour un crime qu\'il n\'a pas commis' },
+  { id: 'candidat', title: 'Candidat', hint: 'se faire présenter à la cour' },
+  { id: 'secrets', title: 'Celui qui sait tout', hint: 'apprendre tous les secrets du village' },
+  { id: 'roi', title: 'Le roi des Plaines', hint: 'monter sur le trône' },
+];
+
+/** Chaque seconde : les hauts faits nouvellement accomplis (d'après l'état du monde et le journal des faits). */
+export function checkFeats(world: World): void {
+  const nb = world.notebook;
+  nb.feats ??= {};
+  const p = world.player;
+  const got = (id: string) => {
+    if (nb.feats![id] !== undefined) return;
+    nb.feats![id] = world.clock.t;
+    const f = FEATS.find((x) => x.id === id);
+    if (f) world.say(`Haut fait : ${f.title} ! (carnet, Tab)`);
+  };
+  const alive = world.npcs.filter((c) => c.alive);
+  if (alive.some((c) => opinion(c, p.id) >= 15)) got('ami');
+  if (alive.filter((c) => opinion(c, p.id) >= 40).length >= 3) got('proches');
+  if (p.gold >= 100) got('riche');
+  if (p.jailedUntil !== undefined) got('cachot');
+  if (world.sponsor) got('candidat');
+  if (world.charges.roi === p.id) got('roi');
+  if (SECRETS.every((s) => nb.secrets[s.id])) got('secrets');
+  // Les faits nouveaux depuis la dernière fois.
+  const from = nb.featsScan ?? -1;
+  for (const e of world.events) {
+    if (e.id <= from) continue;
+    if (e.actor === p.id) {
+      if (e.verb === 'donne' && e.detail === 'une tournée') got('tournee');
+      if (e.verb === 'donne' && e.item === 'biere' && world.byId(e.target ?? '')?.cls === 'garde') got('biere');
+      if (e.verb === 'glisse') got('glisser');
+      if (e.crime === 'vol' && !e.lie && e.witnesses.length === 0) got('vol-discret');
+      if (e.crime === 'vol' && (e.itemOwner ?? e.target) === COURONNE) got('tresor');
+      if (e.crime === 'meurtre' && !e.lie && e.witnesses.length === 0) got('assassinat');
+    }
+    // Un condamné qui n'avait commis aucun crime.
+    if (e.verb === 'sanction' && e.actor !== p.id && e.detail !== 'arrete') {
+      const guilty = world.events.some((x) => x.actor === e.actor && x.crime && !x.lie && x.crime !== 'bousculade' && x.verb !== 'preuve');
+      if (!guilty) got('innocent');
+    }
+  }
+  nb.featsScan = world.events.at(-1)?.id ?? from;
+}
+
+export function featLines(world: World): CarnetLine[] {
+  const feats = world.notebook.feats ?? {};
+  return FEATS.map((f) => feats[f.id] !== undefined
+    ? { text: `★ ${f.title} — ${f.hint} (${whenLabel(world, feats[f.id])})` }
+    : { text: `☆ ??? — ${f.hint}`, locked: true });
 }

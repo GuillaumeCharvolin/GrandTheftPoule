@@ -182,10 +182,13 @@ export function tellFact(world: World, npc: Character, culpritId: string, crime:
     return { ok: false, text: `Jamais ${nameOf(world, culpritId)} ne ferait une chose pareille !` };
   }
 
-  const e = real ?? world.addFact({
+  // Une rumeur = un seul fait : raconter le même mensonge à plusieurs personnes, c'est la même histoire qui gagne des bouches.
+  const sameLie = world.events.find((x) => x.lie && x.actor === culpritId && x.crime === crime && x.target === victimId);
+  const e = real ?? sameLie ?? world.addFact({
     actor: culpritId, verb: crime === 'vol' ? 'prend' : 'attaque', target: victimId, crime: crime as Crime, pos: p.pos, lie: true,
     item: crime === 'vol' ? 'or' : undefined, itemOwner: crime === 'vol' ? victimId : undefined,
   });
+  world.lastRumor = { culprit: culpritId, crime, victim: victimId, eventId: e.id };
   if (knows(npc, e.id)) return { ok: true, text: 'Oui, je suis au courant.' };
   learn(world, npc, e, 'entendu', p.id);
   return { ok: true, text: crime === 'meurtre' ? 'Quelle horreur ! Il faut que ça se sache.' : 'Ça alors ! Je n\'en reviens pas.' };
@@ -444,4 +447,13 @@ export function askFate(world: World, npc: Character, xId: string): Reply {
   }
   if (x.jailedUntil !== undefined) return { ok: true, text: `${g.is} au cachot jusqu'à demain matin.` };
   return { ok: true, text: `Rien, à ma connaissance. La garde n'a rien contre ${g.him}.` };
+}
+
+/** Ta dernière rumeur, racontée en une phrase, et combien de gens y croient. */
+export function rumorStatus(world: World): { text: string; believers: number } | undefined {
+  const r = world.lastRumor;
+  const e = r ? world.eventById(r.eventId) : undefined;
+  if (!r || !e) return undefined;
+  const believers = world.npcs.filter((c) => c.alive && c.memory.some((m) => m.eventId === e.id)).length;
+  return { text: describeFact(world, e), believers };
 }

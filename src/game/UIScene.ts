@@ -5,6 +5,7 @@ import { CLASS_LABEL } from '../sim/character';
 import { chargesOf } from '../sim/charges';
 import { ITEM_INFO, itemLabel } from '../sim/items';
 import { daylight, PHASE_LABEL } from '../sim/time';
+import { rumorStatus } from '../sim/talk';
 import type { WorldScene } from './WorldScene';
 
 export interface MenuOption {
@@ -101,7 +102,9 @@ export class UIScene extends Phaser.Scene {
     const held = heldId ? itemLabel(world.items.get(heldId)!) : 'mains nues';
     const others = p.inventory.filter((id) => id !== heldId).map((id) => ITEM_INFO[world.items.get(id)!.kind].label);
     const hp = p.hp < p.maxHp ? `   PV ${Math.max(0, p.hp)}/${p.maxHp}` : '';
-    this.status.setText(`Or : ${p.gold}   En main : ${held}${others.length ? `   Sac : ${others.join(', ')}` : ''}${hp}`);
+    const rumor = rumorStatus(world);
+    const rumorLine = rumor ? `\nTa rumeur : « ${rumor.text} » (${rumor.believers} ${rumor.believers > 1 ? 'y croient' : 'y croit'})` : '';
+    this.status.setText(`Or : ${p.gold}   En main : ${held}${others.length ? `   Sac : ${others.join(', ')}` : ''}${hp}${rumorLine}`);
 
     const last = world.messages.at(-1);
     this.message.setText(last && clock.t - last.t < 5 ? last.text : '');

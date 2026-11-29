@@ -8,7 +8,7 @@ import { attack, buy, consume, BUYERS, characterInFront, itemInReach, isWorking,
 import { ITEM_INFO, itemLabel, type ItemKind } from '../sim/items';
 import { CHARGE_INSIGNE, CHARGE_LABEL, chargesOf, realRank, type ChargeId } from '../sim/charges';
 import { REQUEST_TEXT } from '../sim/social';
-import { askFate, askJustice, explainRole, hoursLeft, askOpinion, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
+import { askFate, askJustice, explainRole, hoursLeft, askOpinion, canHelp, canTalk, CLAIM_LABEL, collectTax, handTaxToKing, offerGold, offerItem, rumorStatus, speakOf, tellFact, work, type ClaimCrime, type Reply } from '../sim/talk';
 import { denounce, taxpayers } from '../sim/missions';
 import { askCoup, askSponsor, askTaxStrike, askUprising } from '../sim/throne';
 import { panelFor } from '../sim/panel';
@@ -515,6 +515,11 @@ export class WorldScene extends Phaser.Scene {
     this.ui.openMenu({
       title: `Dire à ${npc.name}…`,
       options: [
+        // Répéter sa dernière rumeur, en un clic.
+        ...(w.lastRumor ? [{
+          label: `Répéter : « ${rumorStatus(w)?.text ?? ''} »`,
+          action: () => this.answer(npc, tellFact(w, npc, w.lastRumor!.culprit, w.lastRumor!.crime, w.lastRumor!.victim)),
+        }] : []),
         { label: 'Du bien de…', action: () => this.choosePerson('Dire du bien de…', npc, (id) => this.answer(npc, speakOf(w, npc, id, true))) },
         { label: 'Du mal de…', action: () => this.choosePerson('Dire du mal de…', npc, (id) => this.answer(npc, speakOf(w, npc, id, false))) },
         { label: 'Un fait… (vrai ou faux)', action: () => this.composeFact(npc) },

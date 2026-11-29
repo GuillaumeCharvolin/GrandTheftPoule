@@ -81,6 +81,8 @@ export class World {
   doorMsgAt = -Infinity;
   /** Dernier dialogue de rue (pour ne pas en enchaîner deux). */
   lastBark = -Infinity;
+  /** La dernière rumeur que le joueur a racontée (pour la répéter en un clic). */
+  lastRumor?: { culprit: string; crime: 'vol' | 'agression' | 'meurtre'; victim: string; eventId: number };
   /** Le joueur est devenu roi. */
   victory?: { how: string; day: number; t: number };
   /** La partie est perdue : le royaume a sombré (voir endings.ts). */

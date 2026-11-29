@@ -212,3 +212,16 @@ describe('« que va-t-il arriver à… ? »', () => {
     expect(askFate(world, world.byId('hugo')!, 'raoul').text).toMatch(/Raoul sera jugé demain à 8 h par/);
   });
 });
+
+describe('une rumeur = un seul fait', () => {
+  it('le même mensonge raconté à deux personnes est une seule rumeur, crue par deux', async () => {
+    const { rumorStatus } = await import('../src/sim/talk');
+    const world = new World({ startDay: 2, startHour: 10 });
+    expect(tellFact(world, world.byId('josse')!, 'raoul', 'vol', 'gervais').ok).toBe(true);
+    expect(tellFact(world, world.byId('aude')!, 'raoul', 'vol', 'gervais').ok).toBe(true);
+    expect(world.events.filter((e) => e.lie)).toHaveLength(1);
+    const r = rumorStatus(world)!;
+    expect(r.text).toBe('Raoul a volé de l\'or à Gervais.');
+    expect(r.believers).toBe(2);
+  });
+});

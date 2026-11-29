@@ -795,3 +795,9 @@ Le jeu s'appelle **Grand Theft Poule** (dépôt renommé, rendu public). Les Jok
 - Les villageois doivent **plus s'apprécier de base** : **équipes de trois** qui s'aiment, avec des **passerelles** entre elles. Proposition dans `v0.2.md` §7.
 - **Les objets** : un objet offert ou glissé ne doit pas se retrouver dans la main. Proposition (§8) : main = armes et outils (visibles), poche = le reste (invisible, découvert par la fouille).
 - **Deux versions en ligne** : `main` = v0.1 stable (racine du site), branche `v0.2` = version en développement (`/v0.2/`).
+
+## v0.2 : suite (décisions)
+- Équipes de trois et passerelles : **validées**. **Tout le monde apprécie le roi au départ** (+30).
+- **Preuve « objet »** : trouvée lors d'une fouille et correspondant au crime ; **glissée** = preuve contre le porteur, **offerte** = se retourne contre le donneur (« c'est l'étranger qui me l'a offerte »), **achetée** = contre le porteur ; une épée sur un garde n'est jamais une preuve.
+- **Rumeurs** : une rumeur = un seul fait (même si on la raconte plusieurs fois) ; le bandeau affiche la dernière rumeur racontée ; « Répéter : … » en un clic dans « Dire… ».
+- Les **poules** ne sont pas claires, alors que c'est le nom du jeu : à discuter.

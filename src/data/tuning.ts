@@ -23,6 +23,12 @@ export const TUNING = {
   heardFactor: 0.5,
   /** Opinion à partir de laquelle quelqu'un est considéré comme un proche. */
   closeThreshold: 40,
+  /** Avis de départ entre membres d'une même équipe (au-dessus du seuil « proche » : ils se défendent). */
+  equipe: 45,
+  /** Avis de départ entre deux personnes reliées par une passerelle. */
+  passerelle: 25,
+  /** Ce que chacun ajoute au départ à son avis sur le roi. */
+  respectRoi: 30,
 
   // ── Demandes ──
   dutyBonus: 40,

@@ -120,6 +120,7 @@ describe('mort royale suspecte et progression lisible', () => {
     const make = (suspicious: boolean) => {
       const world = new World({ startDay: 2, startHour: 10 });
       for (const id of ['isaure', 'ermengarde', 'baudouin']) world.byId(id)!.opinions.joueur = 50;
+      world.byId('aldric')!.alive = false;
       onKingDeath(world, world.byId('aldric')!, suspicious);
       return ballot(world, world.byId('baudouin')!)!.id;
     };

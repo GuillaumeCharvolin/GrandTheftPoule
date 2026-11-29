@@ -39,9 +39,10 @@ describe('le procès', () => {
 
   it('quelqu\'un sans proches, accusé par tout le village, est condamné', () => {
     const world = new World({ startDay: 2, startHour: 10 });
-    const lie = world.addFact({ actor: 'raoul', verb: 'attaque', target: 'josse', crime: 'agression', pos: { x: 1, y: 1 }, lie: true });
+    // Thibaut est isolé : pas d'équipe, un rival (Roland), une simple passerelle avec le capitaine.
+    const lie = world.addFact({ actor: 'thibaut', verb: 'attaque', target: 'josse', crime: 'agression', pos: { x: 1, y: 1 }, lie: true });
     for (const id of ['gervais', 'aude', 'fulbert', 'arnaud', 'mahaut', 'perrin']) learn(world, world.byId(id)!, lie, 'entendu', 'joueur');
-    const v = weighTrial(world, world.byId('raoul')!, [lie.id], world.byId('hugo')!, 'cachot');
+    const v = weighTrial(world, world.byId('thibaut')!, [lie.id], world.byId('aldric')!, 'cachot');
     expect(v.allies).toEqual([]);
     expect(v.guilty).toBe(true);
   });

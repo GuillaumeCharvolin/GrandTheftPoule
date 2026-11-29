@@ -204,3 +204,16 @@ describe('redondance des rôles', () => {
     expect(world.byId(world.charges.capitaine!)!.cls).toBe('garde');
   });
 });
+
+describe('les équipes de trois', () => {
+  it('on apprécie ses coéquipiers, un peu ses passerelles, et tout le monde le roi', async () => {
+    const { opinion } = await import('../src/sim/social');
+    const world = new World();
+    const op = (a: string, b: string) => opinion(world.byId(a)!, b);
+    expect(op('josse', 'berthe')).toBeGreaterThan(40); // même équipe : des « proches »
+    expect(op('gervais', 'fulbert')).toBeGreaterThan(40);
+    expect(op('gautier', 'enguerrand')).toBeGreaterThanOrEqual(25); // passerelle (et amis)
+    expect(op('josse', 'raoul')).toBeLessThan(0); // les rivalités restent
+    for (const c of world.npcs) if (c.id !== 'aldric') expect(opinion(c, 'aldric')).toBeGreaterThanOrEqual(30);
+  });
+});

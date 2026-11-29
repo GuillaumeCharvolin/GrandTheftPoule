@@ -113,6 +113,35 @@ export const VILLAGERS: VillagerDef[] = [
     attrs: { maison: 'sortie_est', travail: 'marche' } },
 ];
 
+/**
+ * Les équipes : trois personnes qui s'apprécient d'emblée (avis de départ élevé : elles se défendent
+ * l'une l'autre au procès, et ne croient pas facilement du mal l'une de l'autre).
+ */
+export const TEAMS: { name: string; members: string[] }[] = [
+  { name: 'la couronne', members: ['aldric', 'isaure', 'ermengarde'] },
+  { name: 'la caserne', members: ['hugo', 'gautier', 'colin'] },
+  { name: 'la taverne', members: ['gervais', 'aude', 'fulbert'] },
+  { name: 'les champs', members: ['josse', 'guillemette', 'berthe'] },
+  { name: 'le bois', members: ['mahaut', 'arnaud', 'perrin'] },
+  { name: 'les rudes', members: ['raoul', 'roland', 'enguerrand'] },
+];
+
+/** Les passerelles entre équipes (un couple, une amitié, un oncle…) : on s'apprécie, sans plus. */
+export const BRIDGES: [string, string][] = [
+  ['ermengarde', 'hugo'], ['baudouin', 'berthe'], ['baudouin', 'aldric'],
+  ['gautier', 'enguerrand'], ['fulbert', 'colin'], ['thibaut', 'hugo'],
+];
+
+/** `a` et `b` sont-ils de la même équipe ? */
+export function sameTeam(a: string, b: string): boolean {
+  return TEAMS.some((t) => t.members.includes(a) && t.members.includes(b));
+}
+
+/** Une passerelle relie-t-elle `a` et `b` ? */
+export function bridged(a: string, b: string): boolean {
+  return BRIDGES.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+}
+
 /** Les charges au début de la partie : qui tient quelle fonction. */
 export const START_CHARGES: Charges = {
   roi: 'aldric',

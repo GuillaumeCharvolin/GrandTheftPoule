@@ -2,7 +2,7 @@
 
 import type { Character, RequestKind } from './character';
 import { hasCharge, perceivedRank, RANK_SCORE, realRank, type Charges } from './charges';
-import { VILLAGERS, type LinkKind } from '../data/villagers';
+import { bridged, sameTeam, VILLAGERS, type LinkKind } from '../data/villagers';
 import { TUNING } from '../data/tuning';
 
 // ─── Opinions ───────────────────────────────────────────────────────────────
@@ -16,8 +16,12 @@ export function baselineOpinion(a: Character, b: Character, charges: Charges): n
   let op = 0;
   const def = VILLAGERS.find((v) => v.id === a.id);
   for (const l of def?.links ?? []) if (l.with === b.id) op += LINK_OPINION[l.kind];
+  // Les équipes et les passerelles (au moins cet avis-là, en plus des liens).
+  if (sameTeam(a.id, b.id)) op = Math.max(op, TUNING.equipe);
+  else if (bridged(a.id, b.id)) op = Math.max(op, TUNING.passerelle);
   if (a.cls === b.cls && a.cls !== 'sans-metier') op += 10;
-  if (hasCharge(charges, b.id, 'roi')) op += 20;
+  // Tout le monde apprécie le roi au départ.
+  if (hasCharge(charges, b.id, 'roi')) op += TUNING.respectRoi;
   if (b.cls === 'sans-metier' && a.cls === 'garde') op -= 10;
   return Math.max(-100, Math.min(100, op));
 }

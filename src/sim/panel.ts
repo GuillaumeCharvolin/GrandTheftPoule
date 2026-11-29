@@ -126,11 +126,11 @@ function peopleFor(world: World, npc: Character, facts: WorldEvent[]): string[] 
   } else if (rank === 'paysan' || rank === 'artisan') {
     add(world.charges.collecteur);
   }
-  // Ceux qu'il aime ou déteste le plus.
+  // Ceux dont parlent les nouvelles qu'il raconte, puis ceux qu'il aime ou déteste le plus.
+  for (const e of facts) add(culprit(e));
   const strong = world.npcs.filter((c) => c !== npc && Math.abs(opinion(npc, c.id)) >= 30)
     .sort((a, b) => Math.abs(opinion(npc, b.id)) - Math.abs(opinion(npc, a.id)));
   for (const c of strong.slice(0, 2)) add(c.id);
-  for (const e of facts) add(culprit(e));
   return out;
 }
 

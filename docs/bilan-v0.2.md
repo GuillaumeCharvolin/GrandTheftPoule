@@ -82,3 +82,11 @@ Recommandation de Claude : garder la v0.2 telle quelle (stable, en ligne), et fa
 **La leçon principale** : ce qui donne la sensation d'un monde vivant, ce sont les **PNJ qui agissent d'eux-mêmes, et visiblement** ; la justesse du modèle d'information ne se ressent pas. Les Jokers, repoussés « à très long terme », étaient sans doute la pièce qui manquait le plus au MVP.
 
 **Sur le graphe des relations** : il marche dans les jeux de stratégie qui assument de tout montrer (*Crusader Kings*). Pour un jeu « vu de la rue » comme celui-ci, mieux vaut montrer les relations dans le monde (comportements), et réserver un graphe à ce que le joueur a observé.
+
+### Suite de la discussion
+- **On est bien partis des histoires** (Q2, Q3) ; mais on en a tiré une **liste de systèmes**, puis on les a construits. Il aurait fallu en tirer une **tranche jouable** (une histoire jouée de bout en bout, grossièrement) avant de généraliser.
+- **La vraie question non tranchée : qui sait quoi, par quel canal.** (« Si un garde n'est pas là, est-il prévenu ? ») On a répondu au cas par cas, tantôt honnête, tantôt téléporté. Il aurait fallu fixer d'emblée une **petite table de canaux**, chacun avec un porteur visible et une portée : la voix (sur place), le coureur (se déplace, interceptable), la cloche (tout le village, mais vague : « un crime ! »), le crieur ou l'affiche (complet, mais à heure fixe). Le garde absent apprend par l'un de ces canaux, et le joueur peut le prévoir.
+- **Le « bon sens » est un piège** : dans la réalité, un étranger n'a aucune chance de devenir roi, et demander à un garde de trahir mène au cachot. Mieux vaut des **conventions de jeu connues** que la réalité : le niveau de recherche à étoiles de *GTA* (qui baisse quand on se cache), le point d'exclamation des témoins, le déguisement de *Hitman*. Absurdes, mais compris sans notice (et le nom du jeu s'y prête).
+- **Les Jokers** : l'idée complète (une IA qui joue comme le joueur) serait colossale ; une version légère (un PNJ avec un seul but, qui utilise les mêmes verbes : un voleur de nuit, un menteur) l'est beaucoup moins, mais reste un pari.
+- **Des journées deux fois plus courtes, un événement utile chaque jour** : d'accord.
+- **Un objectif diffus** (« se sentir bien dans le monde ») ne marche pas pour un MVP, qui a besoin d'un but concret et court.

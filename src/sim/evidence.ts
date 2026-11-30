@@ -74,7 +74,7 @@ export function noticeThefts(world: World): void {
       if (stillThere) continue;
       if (!canSee(world.map, owner, { x: b.home.x, y: b.home.y }, world.clock.hour)) continue;
       b.noticed = true;
-      noticed(world, owner, b.kind, `on lui a volé une ${ITEM_INFO[b.kind].label}`, b.home);
+      noticed(world, owner, b.kind, `on lui a volé ${an(b.kind)}`, b.home);
     }
   }
 }

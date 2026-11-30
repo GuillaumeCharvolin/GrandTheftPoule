@@ -912,3 +912,18 @@ Les quatre idées sont gardées : poules vivantes, une poule caquette même dans
 ### Bug : tuer le roi à l'épée → enfermé pour « coups »
 - Cause : le premier coup lance un avis de recherche pour coups (cachot) ; le meurtre, vu par un seul noble (1 preuve sur 2), ne relance pas d'avis ; à l'arrestation, la garde classait TOUS les faits connus (meurtre compris) sous la peine déjà décidée.
 - Correction : à l'arrestation, la peine retenue est celle du crime le plus grave que la garde connaît (vu par un garde : sans procès ; sinon, procès le lendemain), avec la raison mise à jour. Un fait qui arrive pendant qu'on attend son procès rejoint le procès (au lieu d'un nouvel avis de recherche). Message de mort au joueur : « Tu es mort, exécuté par la garde. »
+
+### Audit logique du code (relecture + scénarios simulés)
+Corrigé :
+- **Procès** : on jugeait la PREMIÈRE affaire de la liste, pas la plus grave (un accusé de meurtre sans preuve pouvait être condamné à mort sur des coups vus par deux témoins). Le procès juge maintenant l'affaire qui fixe la peine.
+- **Besoin d'un procès** : il se mélangeait entre crimes (un vol vu par un garde dispensait de procès un meurtre connu par rumeurs, et inversement). Il suit maintenant le crime le plus grave ; à l'arrestation, la peine retenue est celle du crime le plus grave connu.
+- **Cachot** : arrêté avant 6 h, on restait enfermé jusqu'au lendemain 6 h (28 h). Libéré au prochain 6 h.
+- **Défenseurs** : un ancien ami brouillé avec l'accusé le défendait encore (avis de départ). Seul l'avis actuel compte.
+- **La mort du roi** : un vol ou des coups contre le roi comptaient comme « la mort du roi » (« La cour est rassurée… », report du vote). Seul le meurtre compte.
+- **Le roi en mission** (nommer quelqu'un) était déclaré « disparu » à 9 h ou 19 h.
+- **Le peuple** n'apprenait le trésor vide que par les gardes impayés : un vol du trésor raconté compte aussi.
+- **Oublier un mensonge** (démenti, victime revue vivante) rend l'estime retirée à l'innocent ; « Elle est bien là ! » au féminin.
+- **Le nouvel étranger** (après la mort) héritait de l'ancien : avis de recherche, procès, parrainage, rumeur, carnet, et les rumeurs de l'ancien menaient à lui. Tout reste attaché à l'ancien ; les secrets et hauts faits du joueur restent.
+- **Promotions** : un recherché pouvait être fait noble ou capitaine.
+- **Textes** : « tu as refusé de te rendre » dit pourquoi l'amende devient le cachot ; « il paiera l'amende » (et non « on va le juger ») pour un vol ; « on lui a volé un pain ».
+- **Testeur automatique** : vérifie aussi la cohérence des charges (le capitaine est un garde…, une seule charge par personne, trône vide seulement si un vote est prévu, pas de recherché mort). 30 parties au hasard passent.

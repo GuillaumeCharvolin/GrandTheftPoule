@@ -408,8 +408,9 @@ export function kingsMurderSolved(world: World, convicted: Character, crimes: nu
 /** Ces crimes concernent-ils la mort du roi défunt ? */
 function aboutDeadKing(world: World, crimes: number[]): boolean {
   if (!world.deadKing) return false;
+  // Seulement le MEURTRE du roi (sa mort, l'attaque mortelle, l'indice de l'arme) : un vol ou des coups ne comptent pas.
   return crimes.some((id) => {
     const e = world.eventById(id);
-    return !!e && (deathOf(e) === world.deadKing || e.target === world.deadKing || e.itemOwner === world.deadKing);
+    return !!e && (deathOf(e) === world.deadKing || (e.crime === 'meurtre' && e.target === world.deadKing));
   });
 }

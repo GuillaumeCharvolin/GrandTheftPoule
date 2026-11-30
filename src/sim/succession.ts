@@ -63,7 +63,9 @@ export function nominatorFor(world: World, slot: Slot): Character | undefined {
 export function candidatesFor(world: World, slot: Slot): Character[] {
   const role: Role = slot === 'noble' || slot === 'garde' ? BELOW[slot] : GRADES[slot].role;
   const graded = new Set(Object.values(world.charges).filter(Boolean));
-  return world.npcs.filter((c) => c.alive && !c.offmap && c.jailedUntil === undefined && roleOf(world, c) === role &&
+  // (on ne promeut pas quelqu'un que la garde recherche, ou qui attend son procès)
+  return world.npcs.filter((c) => c.alive && !c.offmap && c.jailedUntil === undefined && !world.wanted[c.id] && !world.trials[c.id] &&
+    roleOf(world, c) === role &&
     (slot === 'noble' || slot === 'garde' || !graded.has(c.id)));
 }
 

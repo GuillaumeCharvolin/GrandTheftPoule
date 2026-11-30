@@ -90,3 +90,11 @@ Recommandation de Claude : garder la v0.2 telle quelle (stable, en ligne), et fa
 - **Les Jokers** : l'idée complète (une IA qui joue comme le joueur) serait colossale ; une version légère (un PNJ avec un seul but, qui utilise les mêmes verbes : un voleur de nuit, un menteur) l'est beaucoup moins, mais reste un pari.
 - **Des journées deux fois plus courtes, un événement utile chaque jour** : d'accord.
 - **Un objectif diffus** (« se sentir bien dans le monde ») ne marche pas pour un MVP, qui a besoin d'un but concret et court.
+
+### La façon de travailler
+- Constat de l'utilisateur : Claude code ce qu'on lui demande, au fil de l'eau ; l'utilisateur ne connaît pas les systèmes internes ; on passe beaucoup de temps à les changer. Soit Claude a plus de liberté sur le gameplay, soit l'utilisateur suit de plus près les mécanismes.
+- Constat de Claude : il a appliqué les demandes à court terme et corrigé chaque confusion par une couche de plus, sans assez contester (« cette règle tient-elle en une phrase ? ») ni tenir une vue d'ensemble à jour. La documentation existe, mais elle est longue et dispersée : on ne voit pas le jeu d'un coup d'œil.
+- Proposition de partage : l'utilisateur tient le **quoi** et le **pourquoi** (l'expérience visée, les priorités, le verdict en jouant) ; Claude tient le **comment**, avec plus de liberté, mais sous trois règles :
+  1. chaque mécanique tient en **une phrase** de règle, dit **ce que voit le joueur**, et arrive **jouable** (sinon, Claude le signale et propose plus simple) ;
+  2. une **carte des systèmes d'une page**, en français simple, toujours à jour (la règle, le canal d'information, les chiffres), que l'utilisateur peut lire en deux minutes ;
+  3. avant un gros changement, une **fiche de deux minutes** à valider, plutôt qu'une série de petits ajustements.

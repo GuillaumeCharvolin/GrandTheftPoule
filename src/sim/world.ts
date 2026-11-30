@@ -459,6 +459,32 @@ export class World {
     }
     old.isPlayer = false;
     for (const id of old.inventory) this.items.get(id)!.carriedBy = old.id;
+    // Tout ce qui désignait l'ancien étranger reste attaché à lui (et pas au nouveau, qui n'a rien fait) :
+    // qui a raconté quoi, à qui sont les objets, les indices, ce qu'on a vu de lui, ce qu'il a reçu.
+    for (const c of this.npcs) {
+      for (const m of c.memory) if (m.from === 'joueur') m.from = old.id;
+      if (c.observed.joueur) { c.observed[old.id] = c.observed.joueur; delete c.observed.joueur; }
+      for (const k of Object.keys(c.received)) {
+        if (k.includes('joueur')) { c.received[k.replace('joueur', old.id)] = c.received[k]; delete c.received[k]; }
+      }
+    }
+    for (const it of this.items.values()) {
+      if (it.owner === 'joueur') it.owner = old.id;
+      if (it.givenBy === 'joueur') it.givenBy = old.id;
+    }
+    for (const k of Object.keys(this.evidence)) {
+      if (k.startsWith('joueur:')) { this.evidence[k.replace('joueur:', `${old.id}:`)] = this.evidence[k]; delete this.evidence[k]; }
+    }
+    // Ce qui ne concerne que l'ancien (mort) : sa recherche, son procès, son parrainage, sa rumeur.
+    delete this.wanted.joueur;
+    delete this.trials.joueur;
+    delete this.resisting.joueur;
+    this.sponsor = undefined;
+    this.lastRumor = undefined;
+    // Le carnet repart de zéro (le nouveau ne connaît personne) ; les secrets et les hauts faits restent :
+    // ce sont ceux du joueur, pas du personnage.
+    const kept = { secrets: this.notebook.secrets, feats: this.notebook.feats, featsScan: this.notebook.featsScan };
+    this.notebook = { ...emptyNotebook(), ...kept };
     this.playerCount++;
     this.player = this.spawnPlayer();
     // Personne ne connaît encore ce nouvel étranger.

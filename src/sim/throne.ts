@@ -101,6 +101,8 @@ export function expectKing(world: World): void {
   const kid = world.charges.roi;
   const k = kid ? world.byId(kid) : undefined;
   if (!k || k.isPlayer || world.voteAt !== undefined) return;
+  // Parti nommer quelqu'un (une mission connue de la cour) : on ne l'attend pas sur son trône.
+  if (k.alive && k.brain.mission) return;
   for (const c of world.npcs) {
     if (!c.alive || c === k || c.offmap || isAsleep(c) || c.brain.mode !== 'routine') continue;
     if (c.cls !== 'courtisan' && world.charges.capitaine !== c.id) continue;
@@ -255,8 +257,9 @@ export function peopleSupport(world: World): { total: number; support: number } 
 /** Le paysan sait-il que le roi est ruiné ? (il l'a vu ou entendu : trésor pillé, gardes impayés) */
 export function knowsKingIsBroke(world: World, c: Character): boolean {
   return c.memory.some((m) => {
-    const v = world.eventById(m.eventId)?.verb;
-    return v === 'tresor-vole' || v === 'non-paye';
+    const e = world.eventById(m.eventId);
+    // (un vol du trésor qu'on lui a raconté compte aussi : « Raoul a volé le trésor du roi »)
+    return e?.verb === 'tresor-vole' || e?.verb === 'non-paye' || (e?.crime === 'vol' && (e.itemOwner ?? e.target) === COURONNE);
   });
 }
 

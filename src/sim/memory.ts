@@ -317,18 +317,34 @@ export function observeTick(world: World): void {
   }
 }
 
+/**
+ * `c` oublie un fait qu'il croyait (un mensonge démenti ou réfuté) : il rend l'estime qu'il avait retirée
+ * à celui que ce fait accusait.
+ */
+export function forget(world: World, c: Character, eventId: number): void {
+  const m = c.memory.find((x) => x.eventId === eventId);
+  if (!m) return;
+  c.memory = c.memory.filter((x) => x !== m);
+  const e = world.eventById(eventId);
+  const guilty = e ? culprit(e) : undefined;
+  if (e && guilty && guilty !== c.id) {
+    const d = opinionDelta(c, e);
+    changeOpinion(c, guilty, -(m.source === 'vu' ? d : d * TUNING.heardFactor));
+  }
+}
+
 function refute(world: World, c: Character, x: Character): void {
   const wrong = c.memory.filter((m) => {
     const e = world.eventById(m.eventId);
     return !!e && (deathOf(e) === x.id || (e.verb === 'disparait' && e.actor === x.id));
   });
   if (wrong.length === 0) return;
-  c.memory = c.memory.filter((m) => !wrong.includes(m));
   for (const m of wrong) {
     const e = world.eventById(m.eventId)!;
+    forget(world, c, m.eventId);
     if (e.lie && m.from) changeOpinion(c, m.from, TUNING.fausseNouvelle);
   }
-  c.brain.say = { text: `${x.isPlayer ? 'L\'étranger' : x.name} ! ${x.isPlayer ? 'Tu es' : 'Il est'} bien là !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 3 };
+  c.brain.say = { text: `${x.isPlayer ? 'L\'étranger' : x.name} ! ${x.isPlayer ? 'Tu es' : isFem(x.id) ? 'Elle est' : 'Il est'} bien là !`, icon: 'alerte', from: world.clock.t, until: world.clock.t + 3 };
 }
 
 // ─── La confiance dans ce qu'on croit ────────────────────────────────────────

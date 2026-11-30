@@ -20,3 +20,26 @@ it('tuer le roi à l\'épée devant la cour mène au procès pour meurtre, et à
   expect(p.alive).toBe(false);
   expect(w.messages.at(-1)!.text).toBe('Tu es mort, exécuté par la garde.');
 });
+
+it('revenir en nouvel étranger : il n\'hérite ni de la recherche, ni du parrainage, ni des rumeurs de l\'ancien', async () => {
+  const { tellFact } = await import('../src/sim/talk');
+  const { traceToPlayer } = await import('../src/sim/justice');
+  const w = new World({ startDay: 2, startHour: 10 });
+  w.player.gold = 40;
+  w.sponsor = 'baudouin';
+  const gervais = w.byId('gervais')!;
+  gervais.opinions.joueur = 30;
+  tellFact(w, gervais, 'raoul', 'vol', 'josse', 'poule');
+  const lie = w.lastRumor!.eventId;
+  w.wanted.joueur = { sentence: 'amende', eventId: 0, crimes: [] };
+  w.notebook.met.josse = 1;
+  w.notebook.secrets.biere = { from: 'gervais', t: 1 };
+  w.kill(w.player, undefined, 'meurt');
+  w.respawnAsNewcomer();
+  expect(w.wanted.joueur).toBeUndefined();
+  expect(w.sponsor).toBeUndefined();
+  expect(w.lastRumor).toBeUndefined();
+  expect(w.notebook.met.josse).toBeUndefined();
+  expect(w.notebook.secrets.biere).toBeDefined(); // ce que le joueur a appris reste
+  expect(traceToPlayer(w, gervais, lie)).toBe(false); // la rumeur de l'ancien ne mène pas au nouveau
+});

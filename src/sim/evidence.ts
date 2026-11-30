@@ -243,7 +243,8 @@ export function search(world: World, guard: Character, x: Character, denouncer?:
     const fem = isFem(x.id);
     const on = fem ? 'elle' : 'lui';
     const like = u.crime === 'meurtre' ? `comme l'assassin de ${world.byId(u.victim)?.name ?? '?'}` : `comme ce qu'on a volé à ${world.byId(u.victim)?.name ?? '?'}`;
-    if (world.wanted[x.id]) return { found: true, text: `${who} avait ${what} sur ${on}, ${like}. Avec ce qu'on en dit, c'est assez : on va ${fem ? 'la' : 'le'} juger.` };
+    const w = world.wanted[x.id];
+    if (w) return { found: true, text: `${who} avait ${what} sur ${on}, ${like}. Avec ce qu'on en dit, c'est assez : ${w.sentence === 'amende' ? `${fem ? 'elle' : 'il'} paiera l'amende` : `on va ${fem ? 'la' : 'le'} juger`}.` };
     return { found: true, text: `${who} avait ${what} sur ${on}… ${like}. Mais ça ne prouve rien tant que personne ne l'accuse.` };
   }
   if (denouncer) {

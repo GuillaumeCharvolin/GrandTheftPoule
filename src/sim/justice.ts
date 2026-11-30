@@ -60,7 +60,7 @@ export function flagrant(world: World, e: WorldEvent, judgeC?: Character): boole
 export { sentenceFor } from './facts';
 
 /** La garde déclare `culpritId` recherché (ou aggrave sa sanction). `by` connaît la décision. */
-export function declareWanted(world: World, culpritId: string, sentence: Sentence, crimes: number[], by: Character, trial = false): void {
+export function declareWanted(world: World, culpritId: string, sentence: Sentence, crimes: number[], by: Character, trial = false, extra?: string): void {
   if (culpritId === world.charges.roi) return; // le roi est au-dessus des lois
   // Déjà au cachot en attendant son procès : ces faits rejoignent le procès (la peine la plus grave l'emporte).
   const pending = world.trials[culpritId];
@@ -70,18 +70,21 @@ export function declareWanted(world: World, culpritId: string, sentence: Sentenc
     return;
   }
   const current = world.wanted[culpritId];
-  // Les petits délits ne passent jamais en procès ; un seul fait vu en flagrant délit suffit à s'en passer.
-  const needsTrial = sentence !== 'amende' && trial && (current?.trial ?? true);
+  // Les petits délits ne passent jamais en procès. Le procès dépend du crime LE PLUS GRAVE : un vol vu par un
+  // garde ne dispense pas de procès un meurtre connu par des rumeurs (et inversement).
+  const needsTrial = sentence !== 'amende' && trial;
   const judged = new Set(world.judged);
   const fresh = crimes.filter((id) => !judged.has(id) && !current?.crimes.includes(id));
   if (current && SEVERITY[current.sentence] >= SEVERITY[sentence]) {
     current.crimes.push(...fresh);
-    if (!needsTrial) current.trial = false;
+    // Même gravité, et cette fois vu de ses yeux par un garde : plus besoin de procès.
+    if (SEVERITY[current.sentence] === SEVERITY[sentence] && !needsTrial) current.trial = false;
     return;
   }
   const e = world.addFact({ actor: culpritId, verb: 'recherche', crime: null, pos: by.pos, detail: sentence });
   const all = [...(current?.crimes ?? []), ...fresh];
-  const reason = reasonFor(world, fresh.length ? fresh : all, by) ?? current?.reason;
+  const base = reasonFor(world, fresh.length ? fresh : all, by) ?? current?.reason;
+  const reason = extra && base ? `${base}, et ${extra}` : base ?? extra;
   world.wanted[culpritId] = { sentence, eventId: e.id, crimes: all, trial: needsTrial, reason };
   learn(world, by, e, 'vu');
   // Un avis de recherche passe aussitôt à toute la garde (un raccourci assumé : « la garde te recherche »
@@ -164,12 +167,15 @@ export function applySentence(world: World, x: Character, guard: Character): voi
   for (const id of w.crimes) {
     const e = world.eventById(id);
     const c = e ? caseOf(e) : undefined;
-    if (!e || !c || c.culprit !== x.id || e.verb === 'preuve') continue;
+    if (!e || !c || c.culprit !== x.id || e.verb === 'preuve' || c.kind === 'mensonge') continue;
     const s = sentenceOf(c.kind, c.victim);
+    const seen = flagrant(world, e, guard);
     if (SEVERITY[s] > SEVERITY[w.sentence]) {
       w.sentence = s;
-      w.trial = !flagrant(world, e, guard);
+      w.trial = s !== 'amende' && !seen;
       w.reason = reasonFor(world, [id], guard) ?? w.reason;
+    } else if (SEVERITY[s] === SEVERITY[w.sentence] && seen) {
+      w.trial = false; // un crime de même gravité vu par un garde : pas besoin de procès
     }
   }
   // Les autres gardes qui le poursuivaient retournent à leurs occupations.
@@ -224,10 +230,11 @@ export function applySentence(world: World, x: Character, guard: Character): voi
     return;
   }
 
-  // Cachot : jusqu'au lendemain 6 h, et la garde saisit la moitié de son or.
+  // Cachot : jusqu'au prochain matin, 6 h, et la garde saisit la moitié de son or.
   const seized = seizeGold(world, x);
-  const day = world.clock.day;
-  const release = day * 600 + (6 / 24) * 600; // jour suivant, 6 h (600 s = une journée)
+  // (arrêté avant 6 h : libéré le matin même ; sinon le lendemain. 600 s = une journée)
+  const day = world.clock.hour < 6 ? world.clock.day - 1 : world.clock.day;
+  const release = day * 600 + (6 / 24) * 600;
   jail(world, x, release);
   world.addFact({ actor: x.id, verb: 'sanction', target: guard.id, crime: null, pos: x.pos, detail: 'cachot' });
   // (pour le joueur, l'affichage fait un fondu au noir puis fait filer la nuit : voir WorldScene)
@@ -292,9 +299,14 @@ export interface Verdict {
 
 /** Le verdict : coupable si ses preuves sont plus nombreuses que ses défenseurs. */
 export function weighTrial(world: World, accused: Character, crimes: number[], judgeC: Character): Verdict {
-  const first = crimes.map((id) => world.eventById(id)).find((e) => e && e.verb !== 'preuve' && caseOf(e))
-    ?? crimes.map((id) => world.eventById(id)).find((e) => e && caseOf(e));
-  const c = first ? caseOf(first) : undefined;
+  // On juge l'affaire LA PLUS GRAVE (celle qui fixe la peine), pas la première de la liste.
+  let c: Case | undefined;
+  for (const id of crimes) {
+    const e = world.eventById(id);
+    const k = e ? caseOf(e) : undefined;
+    if (!k || k.kind === 'mensonge' || k.culprit !== accused.id) continue;
+    if (!c || SEVERITY[sentenceOf(k.kind, k.victim)] > SEVERITY[sentenceOf(c.kind, c.victim)]) c = k;
+  }
   if (!c) return { guilty: false, proofs: 0, defenders: [] };
   const d = dossier(world, { ...c, culprit: accused.id }, judgeC.id);
   return { guilty: d.proofs > d.defenders.length, proofs: d.proofs, defenders: d.defenders, dossier: d };
@@ -350,7 +362,9 @@ function exposeLies(world: World, crimes: number[], judgeC: Character, accused: 
       if (m?.from === p.id) changeOpinion(c, p.id, TUNING.menteurDemasque);
     }
     changeOpinion(accused, p.id, TUNING.menteurDemasque * 2);
-    if (traceToPlayer(world, judgeC, id)) {
+    // Le juge remonte la rumeur (« de qui le tenez-vous ? ») : depuis lui, et depuis les gardes qui la connaissent.
+    const askers = [judgeC, ...world.npcs.filter((g) => g.alive && g.cls === 'garde')];
+    if (askers.some((a) => traceToPlayer(world, a, id))) {
       const lie = world.addFact({ actor: p.id, verb: 'ment', target: accused.id, crime: 'faux-temoignage', pos: judgeC.pos });
       learn(world, judgeC, lie, 'vu');
       for (const c of audience(world, judgeC)) learn(world, c, lie, 'vu');

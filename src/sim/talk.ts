@@ -9,7 +9,7 @@ import { isKO, type Character } from './character';
 import type { Crime, WorldEvent } from './actions';
 import { COURONNE, ITEM_INFO, itemLabel, type ItemKind } from './items';
 import { changeOpinion, opinion, opinionLevel } from './social';
-import { describeFact, factsToTell, knows, learn } from './memory';
+import { describeFact, factsToTell, forget, knows, learn } from './memory';
 import { isAsleep } from './perception';
 import { judgeFor, weighTrial } from './justice';
 import { describeDossier, dossier } from './dossier';
@@ -640,7 +640,7 @@ export function deny(world: World, who: Character, lie: WorldEvent, trueCulprit?
   const e = world.addFact({ actor: who.id, verb: 'dement', target: world.player.id, crime: null, pos: who.pos, crimeId: lie.id,
     detail: denialText(world, lie, trueCulprit) });
   // Celui qui dément oublie le mensonge s'il l'avait entendu, et le dit autour de lui.
-  who.memory = who.memory.filter((m) => m.eventId !== lie.id);
+  forget(world, who, lie.id);
   learn(world, who, e, 'vu');
   return e;
 }
@@ -665,7 +665,7 @@ function weighDenial(world: World, c: Character, lie: WorldEvent): void {
   const d = knownDenial(world, c, lie);
   if (!d || !knows(c, lie.id)) return;
   if (opinion(c, d.actor) >= opinion(c, world.player.id)) {
-    c.memory = c.memory.filter((m) => m.eventId !== lie.id);
+    forget(world, c, lie.id);
     changeOpinion(c, world.player.id, TUNING.insult / 2);
   }
 }

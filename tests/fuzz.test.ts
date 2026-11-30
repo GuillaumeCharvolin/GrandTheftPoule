@@ -31,6 +31,19 @@ function invariants(world: World): string[] {
     else if (c.alive && c.jailedUntil === undefined) errors.push(`${id} attend son procès hors du cachot`);
   }
   for (const [ch, id] of Object.entries(world.charges)) if (id && !world.byId(id)) errors.push(`charge ${ch} → inconnu ${id}`);
+  // Cohérence des charges : le bon rôle, une seule charge par personne.
+  const ch = world.charges;
+  const role = (id: string | null) => (id ? world.byId(id)?.cls : undefined);
+  const holderAlive = (id: string | null) => !!id && !!world.byId(id)?.alive;
+  if (ch.capitaine && holderAlive(ch.capitaine) && role(ch.capitaine) !== 'garde') errors.push(`capitaine ${ch.capitaine} n'est pas garde`);
+  if (ch.collecteur && holderAlive(ch.collecteur) && role(ch.collecteur) !== 'courtisan') errors.push(`collecteur ${ch.collecteur} n'est pas noble`);
+  if (ch.tavernier && holderAlive(ch.tavernier) && !['fermier', 'bucheron', 'saunier'].includes(role(ch.tavernier) ?? '')) errors.push(`tavernier ${ch.tavernier} n'est pas paysan`);
+  const holders = Object.values(ch).filter(Boolean);
+  if (new Set(holders).size !== holders.length) errors.push(`une personne a deux charges : ${JSON.stringify(ch)}`);
+  if (!ch.roi && world.voteAt === undefined && world.npcs.some((c) => c.alive && c.cls === 'courtisan') && !world.gameOver) {
+    errors.push('trône vide sans vote prévu');
+  }
+  for (const [id] of Object.entries(world.wanted)) if (!world.byId(id)?.alive) errors.push(`recherché mort : ${id}`);
   const t = [...world.items.values()].find((i) => i.kind === 'coffre' && i.owner === 'couronne');
   if (t && (t.gold ?? 0) < 0) errors.push('trésor négatif');
   return errors;

@@ -87,7 +87,8 @@ export function dossier(world: World, c: Case, judgeId?: string): Dossier {
   const proofs = witnesses.length + (object ? 1 : 0) + (rumor >= TUNING.rumeurPreuve ? 1 : 0);
   // Les défenseurs : ceux qui l'apprécient beaucoup… et ne croient pas l'accusation.
   const accused = world.byId(c.culprit);
-  const regard = (n: Character) => Math.max(opinion(n, c.culprit), n.opinionBase[c.culprit] ?? 0);
+  // (l'avis ACTUEL : un ancien ami brouillé avec l'accusé ne le défend plus)
+  const regard = (n: Character) => opinion(n, c.culprit);
   const defenders = accused ? world.npcs
     .filter((n) => n.alive && n.id !== c.culprit && n.id !== judgeId && regard(n) > TUNING.closeThreshold &&
       !n.memory.some((m) => ids.has(m.eventId)))

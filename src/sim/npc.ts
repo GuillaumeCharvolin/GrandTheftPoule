@@ -462,7 +462,7 @@ function updateArrest(world: World, g: Character, dt: number): void {
     } else {
       // Refus d'obtempérer : la sanction s'aggrave, et c'est le combat.
       const w = world.wanted[x.id];
-      if (w && w.sentence === 'amende') declareWanted(world, x.id, 'cachot', [], g);
+      if (w && w.sentence === 'amende') declareWanted(world, x.id, 'cachot', [], g, false, `${x.isPlayer ? 'tu as' : 'a'} refusé de te rendre`.replace('a refusé de te rendre', 'a refusé de se rendre'));
       world.resisting[x.id] = world.clock.t + 60;
       startCombat(world, g, x, 'Tu l\'auras voulu !', true);
     }

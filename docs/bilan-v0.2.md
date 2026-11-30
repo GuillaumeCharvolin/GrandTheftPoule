@@ -98,3 +98,16 @@ Recommandation de Claude : garder la v0.2 telle quelle (stable, en ligne), et fa
   1. chaque mécanique tient en **une phrase** de règle, dit **ce que voit le joueur**, et arrive **jouable** (sinon, Claude le signale et propose plus simple) ;
   2. une **carte des systèmes d'une page**, en français simple, toujours à jour (la règle, le canal d'information, les chiffres), que l'utilisateur peut lire en deux minutes ;
   3. avant un gros changement, une **fiche de deux minutes** à valider, plutôt qu'une série de petits ajustements.
+
+### Le travail de Claude (auto-critique)
+**Ce qui a marché** : la vitesse (une idée → jouable en ligne le jour même) ; une simulation propre et testée (plus de 200 tests, un testeur qui joue au hasard) ; les audits quand on les a demandés (ils ont trouvé de vrais bugs) ; la discipline de documentation et les scénarios de test ; les captures d'écran pour vérifier l'affichage.
+
+**Ce qui n'a pas marché** :
+- **Exécuter à la lettre, à court terme.** Chaque retour devenait une couche de plus (une explication, un cas particulier) ; trop rarement « cette demande complique la règle, voici plus simple ».
+- **Inventer des règles chiffrées sans le dire assez.** Beaucoup de seuils (2 preuves, 3 bouches, avis ≥ 15 pour être cru…) sont des choix de Claude, présentés comme évidents.
+- **Des tests qui vérifient le code, pas l'expérience.** Les scénarios automatiques mettaient les avis à 80 ou téléportaient le joueur : ils prouvaient que le code marche, pas qu'un joueur y arrive. Les vrais bugs (le roi tué à l'épée, la fouille, les yeux) ont été trouvés en jouant. Parfois, un test cassé a été adapté à la nouvelle règle au lieu d'être pris comme un signal.
+- **Des régressions** : une correction en cassait une autre, faute de vérifier les interactions (d'où la liste de `carte-systemes.md`).
+- **Vérifier l'affichage trop tard** : le zoom ×1,5 déformait les pixels depuis le début ; personne ne l'a regardé de près avant la remarque sur les yeux.
+- **Des réponses longues**, beaucoup d'informations d'un coup, et parfois des décisions prises sans les signaler clairement.
+
+**À changer** : contester plus tôt (proposer plus simple) ; dire « c'est un choix de ma part » ; tester comme un joueur (sans toucher aux avis, depuis la plage) ; passer la liste des interactions avant chaque mécanique ; vérifier l'écran en conditions réelles ; répondre plus court.

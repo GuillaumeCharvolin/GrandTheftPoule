@@ -28,6 +28,7 @@ Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 - `docs/scenarios-test.md` : scénarios à jouer pour tester chaque incrément.
 - `docs/scenarios-victoire.md` : deux parties complètes par chemin vers le trône.
 - `docs/panneaux-discussion.md`, `docs/audit-indices.md` : le panneau de discussion, et l'indice de chaque mécanique.
+- `docs/bilan-v0.2.md` : le bilan de la v0.2 et du MVP (ce qui marche, ce qui ne marche pas, pistes).
 
 ## Contexte utilisateur
 - Deux machines : PC Windows (gaming) et PC Ubuntu (code). GitHub = point central.

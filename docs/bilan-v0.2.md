@@ -1,0 +1,61 @@
+# Bilan de la v0.2 (et du MVP « Un village »)
+
+> Écrit après la partie d'un nouveau testeur et le constat de l'utilisateur : « l'idée est cool, mais dans les faits il faut tellement tenir le joueur par la main pour qu'il exploite les mécaniques qu'elles finissent par devenir fades ».
+
+## 1. La question de départ
+
+Le projet voulait répondre à une question : **des mécaniques poussées de rumeurs, de mensonges et de diffusion de l'information peuvent-elles faire un jeu intéressant ?** Le village, le roi et le trône n'étaient qu'un terrain pour la poser.
+
+## 2. Ce qui a été construit
+
+Une simulation solide et cohérente (plus de 200 tests, des parties au hasard sans incohérence) :
+- chacun ne sait que ce qu'il a vu ou entendu, avec la source et le moment ;
+- les rumeurs, les mensonges et les démentis circulent, et chacun tranche selon ses avis ;
+- la justice compte les preuves (témoins, objet, rumeur), juge, se trompe ;
+- les places se libèrent et se remplissent en chaîne ;
+- le trésor, l'impôt et la paie tiennent le roi.
+
+Puis, pour que le joueur s'y retrouve : le carnet, les secrets grisés, les hauts faits, les ambitions, les yeux des témoins, les paliers, les options grisées, les indications près des objets…
+
+## 3. Ce que la v0.2 nous apprend
+
+### 3.1 L'information est simulée, mais le joueur ne la vit pas
+La propagation d'une rumeur se passe dans des listes de souvenirs, hors de l'écran. Le joueur dit quelque chose, et le résultat arrive des heures (de jeu) plus tard, ailleurs, sous forme d'un message (« Procès de Raoul : coupable »). Il ne voit pas l'histoire se faire. La mécanique la plus originale du jeu est **invisible**, alors que c'est elle qui devait être le spectacle.
+
+### 3.2 Les rumeurs ne servent qu'à faire bouger des nombres
+Un mensonge ne change presque rien au comportement des gens : Josse, qui apprend que Raoul l'a volé, ne va pas le confronter, ne lui refuse rien, ne se bat pas. La rumeur fait seulement baisser un avis, ou alimente le dossier de la garde. Le joueur comprend vite qu'il s'agit de faire monter ou descendre des jauges cachées. C'est du grind, plus du mensonge.
+
+### 3.3 Trois voies vers le trône, codées en dur, et des seuils partout
+Vote (plus de la moitié des nobles), coup d'État (avis des gardes, paie), soulèvement (plus de la moitié des paysans, trésor vide) ; 2 preuves pour arrêter, 3 bouches pour une rumeur, avis ≥ 15 pour être cru… Ces règles sont arbitraires : on ne peut pas les deviner en observant le monde, il faut les apprendre. D'où les explications partout, qui transforment le jeu en liste de conditions à remplir. Chaque retour de test a ajouté une couche d'explication au lieu de remettre la règle en question (et j'y ai ma part : j'ai répondu à chaque confusion par plus de lisibilité, sans proposer de simplifier la règle elle-même).
+
+### 3.4 Trop de systèmes pour un MVP
+Justice, procès, succession, vote, coup d'État, soulèvement, impôt, paie, équipes, carnet… La question de départ (« la rumeur est-elle amusante ? ») est noyée sous tout ce qui l'entoure. On a construit un royaume pour tester une idée qui tient dans une taverne.
+
+### 3.5 La boucle est trop longue
+Une journée dure 10 minutes, une semaine 5 jours ; un mensonge se paie au procès du lendemain matin, le trône au vote du lendemain. Pour une mécanique qui repose sur « je fais quelque chose, je vois l'effet », le délai tue le plaisir.
+
+## 4. Ce qui marche
+
+- **Les yeux des témoins** et **la vue en rectangle** : une règle du monde montrée directement, sans texte. C'est la piste à suivre.
+- **Le carnet** : rassembler ce qu'on sait, plutôt que l'expliquer.
+- **Le bouc émissaire** (glisser la dague, faire raconter, voir la garde arrêter un innocent) : quand ça marche, c'est exactement le plaisir visé. Le problème, c'est qu'il faut trois jours de jeu et une notice pour y arriver.
+- **La simulation elle-même** : robuste, testée, réutilisable.
+
+## 5. Réponse à la question de départ
+
+**Oui, mais pas sous cette forme.** Les mécaniques d'information sont amusantes quand :
+1. **on voit l'information circuler** (qui parle à qui, ce qui se dit, en direct) ;
+2. **elle change ce que font les gens, tout de suite et sous nos yeux** (une dispute, une bagarre, une porte qui se ferme, une foule qui se retourne) ;
+3. **les enjeux sont concrets et proches** (cette personne, ce soir), pas des jauges vers un trône lointain.
+
+La v0.2 a fait l'inverse sur les trois points : information invisible, effets abstraits (avis, preuves), enjeu lointain (le trône).
+
+## 6. Pistes pour la suite (à discuter)
+
+1. **Rendre l'information visible et en direct.** Une rumeur est un objet qu'on voit passer de bouche en bouche (une bulle qui saute d'une personne à l'autre, un fil, une couleur). Le carnet devient l'écran principal : la carte de qui sait quoi, mise à jour en temps réel.
+2. **Faire agir les gens sur ce qu'ils croient.** Croire que Raoul est un voleur : le surveiller, l'accuser en public, refuser de lui vendre, se battre. Les conséquences naissent des PNJ, pas des seuils de la garde.
+3. **Retirer les voies codées en dur.** Plus de conditions de victoire chiffrées : un objectif concret et court (faire chasser quelqu'un, prendre une place, se venger), atteint par les réactions des gens.
+4. **Raccourcir la boucle.** Une soirée à la taverne, une fête, un marché : une situation de 10 à 15 minutes où l'on voit le résultat de ce qu'on raconte.
+5. **Valider petit avant de regrandir.** Un prototype dans le moteur existant : une seule scène (la taverne, un soir, 8 personnes), une seule mécanique (raconter, voir la rumeur circuler, voir les gens réagir). Si c'est amusant sans notice, on regrandit ; sinon, on aura appris pour pas cher.
+
+Recommandation de Claude : garder la v0.2 telle quelle (stable, en ligne), et faire de la suite un **prototype « la taverne, un soir »** centré sur les pistes 1, 2 et 4, en réutilisant la simulation.

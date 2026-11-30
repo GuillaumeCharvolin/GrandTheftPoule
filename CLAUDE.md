@@ -29,6 +29,7 @@ Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 - `docs/scenarios-victoire.md` : deux parties complètes par chemin vers le trône.
 - `docs/panneaux-discussion.md`, `docs/audit-indices.md` : le panneau de discussion, et l'indice de chaque mécanique.
 - `docs/bilan-v0.2.md` : le bilan de la v0.2 et du MVP (ce qui marche, ce qui ne marche pas, pistes).
+- `docs/carte-systemes.md` : **le jeu en une page** (chaque système : règle, canal d'information, chiffres) et la liste des interactions à vérifier avant d'ajouter une mécanique. À tenir à jour.
 
 ## Contexte utilisateur
 - Deux machines : PC Windows (gaming) et PC Ubuntu (code). GitHub = point central.

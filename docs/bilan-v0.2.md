@@ -59,3 +59,26 @@ La v0.2 a fait l'inverse sur les trois points : information invisible, effets ab
 5. **Valider petit avant de regrandir.** Un prototype dans le moteur existant : une seule scène (la taverne, un soir, 8 personnes), une seule mécanique (raconter, voir la rumeur circuler, voir les gens réagir). Si c'est amusant sans notice, on regrandit ; sinon, on aura appris pour pas cher.
 
 Recommandation de Claude : garder la v0.2 telle quelle (stable, en ligne), et faire de la suite un **prototype « la taverne, un soir »** centré sur les pistes 1, 2 et 4, en réutilisant la simulation.
+
+---
+
+## 7. Redesign à froid : ce qu'on aurait pu faire autrement
+
+> Décision de l'utilisateur : pas de reprise du code pour l'instant ; on redessine mentalement pour tirer les leçons. Rappel de la vision : un monde organique où les PNJ « font vrai », beaucoup d'options pour atteindre ses fins (héros, mariage, trône, guerre), le plaisir de découvrir les lieux, les gens, leurs routines, d'exploiter les systèmes, et d'être bousculé par des Jokers qui font de même.
+
+**Le paradoxe** : plus une mécanique est réaliste dans le modèle, plus elle paraît bizarre au joueur, parce qu'il ne voit pas le modèle. Ce qui compte, c'est le réalisme **perçu** : des réactions crédibles qu'on voit, pas une mémoire exacte qu'on devine.
+
+| Ce qu'on a fait | Ce qu'on aurait pu faire |
+|---|---|
+| Des systèmes d'abord (mémoire, rumeurs, justice), testés pour leur exactitude | Des **moments de jeu** d'abord (« je pousse le messager du pont »), et pour chacun, ce qu'on voit à l'écran ; tester le plaisir sur un prototype grossier avant de construire |
+| L'information voyage dans les têtes, invisible | L'information voyage **avec des corps** : le témoin qui court prévenir, la garde qui vient voir, le crieur, l'affiche ; on te reconnaît par ta **description** (tes habits), pas ton nom |
+| Le joueur s'informe par des menus (« Qu'est-ce qui se passe ? ») | Le joueur s'informe en **écoutant** : se poster près de deux PNJ qui parlent, à la taverne, au marché ; découvrir les routines en les observant |
+| Les relations sont des nombres, montrés par des paliers et un carnet | Les relations se voient **dans le comportement** : ils marchent ensemble, s'assoient côte à côte, se disputent, s'évitent |
+| Des règles arbitraires à apprendre (2 preuves, 3 bouches, plus de la moitié des nobles) | Peu de règles, **devinables par bon sens** (« la garde obéit à qui la paie », « on suit qui on aime ou qui on craint ») ; pas de notice nécessaire |
+| Trois voies vers le trône, codées | Une situation et une règle simple (le trône va à qui la cour acclame), le chemin est libre |
+| Seul le joueur commet des crimes, ment, complote : le monde est statique | Le monde a **ses propres intrigues** : un voleur, un menteur, un ambitieux (les **Jokers**, dès le MVP). En les voyant faire, le joueur **apprend les mécaniques par l'exemple**, et le monde « fait vrai » |
+| Un cycle d'une semaine, des effets le lendemain | Des situations denses et courtes (la fête, le marché, le passage du collecteur), des effets dans la minute |
+
+**La leçon principale** : ce qui donne la sensation d'un monde vivant, ce sont les **PNJ qui agissent d'eux-mêmes, et visiblement** ; la justesse du modèle d'information ne se ressent pas. Les Jokers, repoussés « à très long terme », étaient sans doute la pièce qui manquait le plus au MVP.
+
+**Sur le graphe des relations** : il marche dans les jeux de stratégie qui assument de tout montrer (*Crusader Kings*). Pour un jeu « vu de la rue » comme celui-ci, mieux vaut montrer les relations dans le monde (comportements), et réserver un graphe à ce que le joueur a observé.

@@ -57,3 +57,15 @@ Mécanique actuelle : le messager porte la lettre de paix à l'Est au jour 2 ; s
 
 ## Bousculer le roi (retour de test)
 On peut bousculer le roi pour qu'il s'enfuie, puis piller le trésor : les gardes ne réagissent pas (personne ne les appelle). Acceptable pour le MVP. Piste : la victime (surtout le roi) crie « À la garde ! » et les gardes à portée de voix accourent.
+
+## Brainstorm après la v0.2 : « un vrai RPG » organique (à approfondir)
+- **L'envie** : la sensation d'un vrai RPG (monter en rang, gagner de l'or, avoir une maison, améliorer le royaume), un monde où l'on se plaît, avec plein d'options. Pour le développeur : un terrain d'expérimentation (mécaniques, méthodes de dev).
+- **La soirée rêvée** : sur la route, on trouve une corne magique ; au village voisin, un PNJ dit que le capitaine la cherche ; les gardes bloquent l'accès au capitaine (et confisqueraient la corne) ; on paie cinq tournées aux gardes, qui ne rentrent pas à la caserne ; le capitaine vient lui-même à la taverne voir pourquoi ; on lui parle, il paie très cher et nous apprécie ; avec l'or, une petite maison en bordure de ville, un coffre, un jardin à cultiver.
+- **Les ingrédients de cette scène** (lecture de Claude) :
+  1. des **objets qui comptent** pour certains PNJ (le capitaine veut la corne) ;
+  2. des PNJ qui **le disent** (« le capitaine cherche cette corne ») ;
+  3. des **accès** gardés selon le rang (on n'approche pas le capitaine), et des **objets interdits** (confisqués si vus) ;
+  4. des **routines qui réagissent** à une absence (les gardes ne rentrent pas → le capitaine va voir), déjà en germe avec l'appel du soir ;
+  5. des **outils sociaux simples** (la tournée, la bière) ;
+  6. une **récompense qu'on dépense** : une maison, un coffre, un jardin (la propriété).
+- Remarque : aucune rumeur abstraite, aucune justice compliquée ; et les « désirs des PNJ » (reportés car trop compliqués) réapparaissent ici sous une forme simple : X veut l'objet Y.

@@ -931,3 +931,6 @@ Corrigé :
 ## Refonte — séance 1 : la vision
 - Pas d'histoire principale ni de quêtes à la *Skyrim* ; mais des PNJ qui proposent des quêtes, tirées d'une réserve écrite à la main, résolues librement.
 - Les Jokers ne font plus partie de la vision : ils sont remplacés par des PNJ plus vivants, qui interagissent entre eux.
+
+## Refonte — séance 2 : le monde (en cours)
+- L'île entière dès la conception (les trois royaumes) ; une journée = 10 minutes ; un événement chaque jour. Remarque de Claude : on conçoit l'île entière, on construit d'abord un royaume.

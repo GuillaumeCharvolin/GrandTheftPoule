@@ -20,7 +20,7 @@
 | # | Séance | Ce qu'on tranche | État |
 |---|---|---|---|
 | 1 | **La vision** | L'expérience, le joueur, le ton, ce qu'on ne fera pas | fait (`01-vision.md`) |
-| 2 | **Le monde à l'échelle 1** | Combien de villages / royaumes pour la première version, la carte, le rythme du temps (journées plus courtes, un événement par jour) | |
+| 2 | **Le monde à l'échelle 1** | Combien de villages / royaumes pour la première version, la carte, le rythme du temps (journées plus courtes, un événement par jour) | en cours (`02-monde.md`) |
 | 3 | **L'information** | La table des canaux (yeux, voix, coureur, cloche, crieur…), qui sait quoi, les triches assumées, le garde absent | |
 | 4 | **Les PNJ** | Routines, états visibles (voit, dort, mange, ivre, distrait…), réactions immédiates, désirs simples (« X veut l'objet Y »), comment ils le disent ; **leurs interactions entre eux** (ce qui remplace les Jokers) ; les quêtes qu'ils proposent | |
 | 5 | **Le personnage** | Savoir-faire appris auprès de maîtres, rang, or, possessions, alliés ; ce qu'on sait faire au départ ; la mort (Q19) | |

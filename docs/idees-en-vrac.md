@@ -73,3 +73,8 @@ On peut bousculer le roi pour qu'il s'enfuie, puis piller le trésor : les garde
   1. **L'alerte** : vu → alerte locale à la *GTA* (la garde du village te poursuit ; elle retombe si tu te caches ou quittes le village) ; pas vu → le corps trouvé met le village sur ses gardes, sans coupable.
   2. **La réputation** : un village où tu as tué te craint (prix plus chers, portes fermées, gardes méfiants).
   3. **La place vide** : un PNJ ordinaire est remplacé par un nouveau venu au bout de quelques jours ; un poste important (capitaine, roi) reste vacant un moment : c'est une **occasion** pour l'ambitieux.
+- **Retour de l'utilisateur sur ces trois règles** : le remplaçant tombé du ciel n'est pas organique ; tuer le témoin doit rester possible ; être connu pour un meurtre doit faire **bannir** du village (le meurtre est une liberté « borderline », pas une stratégie encouragée). Version révisée :
+  1. **Le témoin** crie (ceux qui sont à portée de voix l'entendent) et **court prévenir la garde** : on peut le rattraper, le faire taire. L'alerte ne part que si la garde l'apprend (par lui, ou parce qu'un garde a vu).
+  2. **Connu pour un meurtre → banni du village** : poursuivi par la garde à vue, plus de commerce ni d'accueil. (L'alerte « à la GTA » est la poursuite du moment ; le bannissement, le statut qui dure.)
+  3. **Personne n'a rien vu** : le corps trouvé met le village sur ses gardes (plus de rondes, plus de vigilance), sans coupable.
+  4. **Le remplacement reste organique** : on garde la chaise musicale (quelqu'un qu'on connaît est promu) ; seul le bas de l'échelle est comblé par un nouvel arrivant, qui débarque sur la plage comme le joueur.

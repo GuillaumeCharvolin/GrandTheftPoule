@@ -69,3 +69,7 @@ On peut bousculer le roi pour qu'il s'enfuie, puis piller le trésor : les garde
   5. des **outils sociaux simples** (la tournée, la bière) ;
   6. une **récompense qu'on dépense** : une maison, un coffre, un jardin (la propriété).
 - Remarque : aucune rumeur abstraite, aucune justice compliquée ; et les « désirs des PNJ » (reportés car trop compliqués) réapparaissent ici sous une forme simple : X veut l'objet Y.
+- **Le meurtre reste** (décision de l'utilisateur : « si on a une épée ou une dague, on doit pouvoir tuer » ; sans ça, le jeu perd son âme). Piste de Claude pour en borner la complexité : le meurtre existe, mais ses conséquences suivent trois règles simples, au lieu d'une simulation complète (enquête, rumeurs, procès, chaîne de successions) :
+  1. **L'alerte** : vu → alerte locale à la *GTA* (la garde du village te poursuit ; elle retombe si tu te caches ou quittes le village) ; pas vu → le corps trouvé met le village sur ses gardes, sans coupable.
+  2. **La réputation** : un village où tu as tué te craint (prix plus chers, portes fermées, gardes méfiants).
+  3. **La place vide** : un PNJ ordinaire est remplacé par un nouveau venu au bout de quelques jours ; un poste important (capitaine, roi) reste vacant un moment : c'est une **occasion** pour l'ambitieux.

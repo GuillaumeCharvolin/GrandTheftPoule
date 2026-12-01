@@ -111,3 +111,11 @@ Recommandation de Claude : garder la v0.2 telle quelle (stable, en ligne), et fa
 - **Des réponses longues**, beaucoup d'informations d'un coup, et parfois des décisions prises sans les signaler clairement.
 
 **À changer** : contester plus tôt (proposer plus simple) ; dire « c'est un choix de ma part » ; tester comme un joueur (sans toucher aux avis, depuis la plage) ; passer la liste des interactions avant chaque mécanique ; vérifier l'écran en conditions réelles ; répondre plus court.
+
+### Incrémental ou design complet ?
+- Constat de l'utilisateur : les mécaniques sont arrivées « goutte à goutte », pas assez spécifiées ; un design complet aurait permis de choisir un ordre d'implémentation. Mais une spécification trop précise devient trop longue pour le contexte de Claude.
+- Réponse : **un design complet, mais à plusieurs profondeurs**, et seule la première est figée d'avance.
+  1. **Une page de vision** : l'expérience visée, le but du joueur, les conventions de jeu choisies.
+  2. **Une page de systèmes** (`carte-systemes.md`) : chaque système en une phrase, avec son canal d'information. C'est là que se tranchent les décisions qui traversent tout le jeu (qui sait quoi et comment ; ce qui est une triche assumée).
+  3. **Une fiche courte par système** (une demi-page : règle, cas limites, interactions, chiffres), écrite juste avant de le coder. Claude ne lit que celles dont il a besoin : pas de problème de contexte.
+- **Ordre d'implémentation** : d'abord une **tranche fine qui touche tous les systèmes** (chacun dans sa version la plus simple, jouable de bout en bout), puis on approfondit un système à la fois. Plutôt que de finir chaque système avant de commencer le suivant.

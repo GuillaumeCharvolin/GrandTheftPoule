@@ -19,17 +19,17 @@
 
 | # | Séance | Ce qu'on tranche | État |
 |---|---|---|---|
-| 1 | **La vision** | L'expérience, le joueur, le ton, ce qu'on ne fera pas | à valider (`01-vision.md`) |
+| 1 | **La vision** | L'expérience, le joueur, le ton, ce qu'on ne fera pas | fait (`01-vision.md`) |
 | 2 | **Le monde à l'échelle 1** | Combien de villages / royaumes pour la première version, la carte, le rythme du temps (journées plus courtes, un événement par jour) | |
 | 3 | **L'information** | La table des canaux (yeux, voix, coureur, cloche, crieur…), qui sait quoi, les triches assumées, le garde absent | |
-| 4 | **Les PNJ** | Routines, états visibles (voit, dort, mange, ivre, distrait…), réactions immédiates, désirs simples (« X veut l'objet Y »), comment ils le disent | |
+| 4 | **Les PNJ** | Routines, états visibles (voit, dort, mange, ivre, distrait…), réactions immédiates, désirs simples (« X veut l'objet Y »), comment ils le disent ; **leurs interactions entre eux** (ce qui remplace les Jokers) ; les quêtes qu'ils proposent | |
 | 5 | **Le personnage** | Savoir-faire appris auprès de maîtres, rang, or, possessions, alliés ; ce qu'on sait faire au départ ; la mort (Q19) | |
 | 6 | **Les outils et les objets** | La boîte à outils (bière, pain, poule, pomme, farine, vêtements…), leurs effets, où on les trouve | |
 | 7 | **La loi et le crime** | Ce qui est un crime, le témoin qui court, l'alerte, le bannissement, la vigilance ; le meurtre (trois règles) | |
 | 8 | **Le social** | Les avis (paliers en mots), parler, demander, alliés ; ce qu'on garde des rumeurs | |
 | 9 | **La maison et l'économie** | Travailler, acheter une maison, stocker, cultiver ; prix ; d'où vient l'or | |
 | 10 | **Les ambitions** | Monter en rang (règle simple, chemins libres), devenir roi, héros, marchand ; la chaise musicale | |
-| 11 | **Les rivaux** | Un Joker « léger » (un PNJ, un but, les mêmes verbes) : oui, non, quand | |
+| 11 | **Les quêtes** | La réserve de quêtes écrites à la main : leur forme, qui les donne, comment on les résout librement, les récompenses (les Jokers sont abandonnés : voir séance 4) | |
 | 12 | **L'interface** | Carnet, carte, indications, ce qui s'affiche (sans mur de texte) | |
 | 13 | **Synthèse** | `02-systemes.md`, la tranche fine, l'ordre d'implémentation, le test des 20 minutes | |
 

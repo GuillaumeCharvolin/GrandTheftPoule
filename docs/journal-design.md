@@ -927,3 +927,7 @@ Corrigé :
 - **Promotions** : un recherché pouvait être fait noble ou capitaine.
 - **Textes** : « tu as refusé de te rendre » dit pourquoi l'amende devient le cachot ; « il paiera l'amende » (et non « on va le juger ») pour un vol ; « on lui a volé un pain ».
 - **Testeur automatique** : vérifie aussi la cohérence des charges (le capitaine est un garde…, une seule charge par personne, trône vide seulement si un vote est prévu, pas de recherché mort). 30 parties au hasard passent.
+
+## Refonte — séance 1 : la vision
+- Pas d'histoire principale ni de quêtes à la *Skyrim* ; mais des PNJ qui proposent des quêtes, tirées d'une réserve écrite à la main, résolues librement.
+- Les Jokers ne font plus partie de la vision : ils sont remplacés par des PNJ plus vivants, qui interagissent entre eux.

@@ -119,3 +119,10 @@ Recommandation de Claude : garder la v0.2 telle quelle (stable, en ligne), et fa
   2. **Une page de systèmes** (`carte-systemes.md`) : chaque système en une phrase, avec son canal d'information. C'est là que se tranchent les décisions qui traversent tout le jeu (qui sait quoi et comment ; ce qui est une triche assumée).
   3. **Une fiche courte par système** (une demi-page : règle, cas limites, interactions, chiffres), écrite juste avant de le coder. Claude ne lit que celles dont il a besoin : pas de problème de contexte.
 - **Ordre d'implémentation** : d'abord une **tranche fine qui touche tous les systèmes** (chacun dans sa version la plus simple, jouable de bout en bout), puis on approfondit un système à la fois. Plutôt que de finir chaque système avant de commencer le suivant.
+
+### Une autre direction : la boîte à outils
+- Constat de l'utilisateur : le plus amusant, c'était la bière pour assommer et le pain pour voler ; ce n'était pas le plus dur à coder. Idée : revoir beaucoup de systèmes à la baisse, moins de rumeurs, plus de choses directes, une expérience « à la Zelda » avec des villages et des outils.
+- Lecture de Claude : ce qui amuse, ce sont des **outils à effet immédiat et visible** sur des **PNJ aux états lisibles** (voit / ne voit pas, éveillé, assommé, en train de manger, distrait). Le plaisir naît des combinaisons (pain → il se fige → je passe dans son dos), sans notice : c'est le principe des *immersive sims* (*Hitman*, *Dishonored*) et de la « chimie » de *Zelda: Breath of the Wild*.
+- Pistes d'outils : la poule lâchée (attire tout le monde, et c'est le nom du jeu), la pomme lancée (bruit, on se retourne), la farine (aveugle un moment), l'huile ou le savon (on glisse), les vêtements (déguisement), la cloche (alerte qu'on peut provoquer), la corde, la clé.
+- Ce qui resterait des systèmes : des routines, des témoins qui crient et courent prévenir (sans rumeurs abstraites), une alerte locale à la *GTA*.
+- Question ouverte : garder des buts de bac à sable (héros, roi…) ou passer à des **situations** courtes avec plusieurs solutions (une cible, un objet à voler, quelqu'un à faire chasser), à la *Hitman* ?

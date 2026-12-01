@@ -86,3 +86,4 @@ On peut bousculer le roi pour qu'il s'enfuie, puis piller le trésor : les garde
   - à concilier avec « si on a une dague, on doit pouvoir tuer » : frapper reste à tous, mais l'assassinat discret (dans le dos, sans bruit) s'apprend ;
   - le début de partie doit rester amusant avec peu d'actions (marcher, parler, travailler, acheter, offrir, frapper) ;
   - questions ouvertes : la mort (que perd-on ?), la sauvegarde, la durée d'une partie.
+- **La mort** : on garde la décision de la Q19 : mode difficile = mort définitive ; sinon, retour au début de la journée. (L'option « revenir en nouvel étranger » a moins de sens si le personnage progresse : on repart sans savoir-faire. À garder pour le mode difficile, ou à retirer.)

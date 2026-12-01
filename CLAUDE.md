@@ -30,6 +30,7 @@ Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 - `docs/panneaux-discussion.md`, `docs/audit-indices.md` : le panneau de discussion, et l'indice de chaque mécanique.
 - `docs/bilan-v0.2.md` : le bilan de la v0.2 et du MVP (ce qui marche, ce qui ne marche pas, pistes).
 - `docs/carte-systemes.md` : **le jeu en une page** (chaque système : règle, canal d'information, chiffres) et la liste des interactions à vérifier avant d'ajouter une mécanique. À tenir à jour.
+- `docs/refonte/` : **la refonte du jeu** (après le bilan v0.2) : `00-methode.md` (la méthode et le plan des séances de conception), `01-vision.md` (la vision, une page), puis les systèmes et leurs fiches. On conçoit tout avant de coder.
 
 ## Contexte utilisateur
 - Deux machines : PC Windows (gaming) et PC Ubuntu (code). GitHub = point central.

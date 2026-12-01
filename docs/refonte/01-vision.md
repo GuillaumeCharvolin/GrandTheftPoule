@@ -1,0 +1,36 @@
+# Vision (brouillon à valider, séance 1)
+
+> Une page. Ce qui est en *italique* est une proposition de Claude à trancher.
+
+## L'expérience
+Un **RPG médiéval en monde ouvert**, vu de dessus, où l'on débarque sur une plage **sans rien ni personne** et où l'on se fait une place dans un **monde qui a l'air vrai** : des gens avec leurs routines, leurs métiers, leurs envies, qui réagissent à ce qu'ils voient.
+
+On progresse **pour de vrai** : on gagne de l'or, on apprend des savoir-faire auprès de maîtres, on monte en rang, on a une maison, des alliés, et on finit par peser sur le royaume entier, jusqu'à le diriger, le sauver ou le mettre à feu et à sang.
+
+Le plaisir vient de **l'expérimentation et de la découverte** : découvrir les villages, les gens, leurs routines ; trouver ses propres plans avec des outils simples aux effets évidents (une tournée de bière, un pain offert, une poule lâchée).
+
+## La soirée type
+Sur la route, on trouve une corne magique. Au village voisin, un habitant la reconnaît : le capitaine la cherche. Les gardes bloquent l'accès au capitaine et la confisqueraient. On paie cinq tournées aux gardes, qui ne rentrent pas à la caserne ; le capitaine vient lui-même à la taverne voir pourquoi. On lui parle, il paie très cher et nous apprécie. Avec l'or, une maison en bordure de ville, un coffre, un jardin.
+
+## Les piliers
+1. **Un monde qui a l'air vrai** : les gens vivent sans nous, et réagissent visiblement à ce qu'on fait.
+2. **Ce qu'on ne voit pas n'existe pas** : chaque règle se voit à l'écran ; pas de jauge cachée, pas de notice.
+3. **Des outils simples, des plans libres** : chaque outil a un effet évident ; le joueur combine.
+4. **Une progression réelle** : savoir-faire, rang, or, maison, alliés. *Pas de statistiques chiffrées* (on sait faire ou on ne sait pas).
+5. **La liberté, avec un prix** : on peut tout faire, y compris tuer ; le meurtre est rare, risqué, et se paie (bannissement).
+
+## Le ton
+Médiéval, avec de l'humour : un monde crédible, des situations et des répliques qui font sourire (le nom du jeu reste *Grand Theft Poule*).
+
+## Pour qui, et pour quoi
+- Un joueur qui aime les mondes ouverts où l'on se plaît (*Stardew Valley*, *Kenshi*) et les plans malins (*Hitman*).
+- Pour le développeur : un projet long, loisir, et un **terrain d'expérimentation** (mécaniques, méthodes de dev, outils IA).
+
+## La mort
+Mode difficile : mort définitive. Sinon : retour au début de la journée.
+
+## Ce qu'on ne fera pas (au moins au début)
+- Pas de rumeurs abstraites ni de procès : l'information voyage avec des corps (le témoin qui court).
+- Pas de conditions de victoire chiffrées et codées ; *pas de quêtes scriptées : des objets et des envies écrits à la main, que le joueur résout comme il veut*.
+- *Pas de combat élaboré* (le combat reste simple).
+- *Pas de Jokers dans la première version* (à trancher en séance 11).

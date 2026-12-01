@@ -934,3 +934,5 @@ Corrigé :
 
 ## Refonte — séance 2 : le monde (en cours)
 - L'île entière dès la conception (les trois royaumes) ; une journée = 10 minutes ; un événement chaque jour. Remarque de Claude : on conçoit l'île entière, on construit d'abord un royaume.
+- **Pas de nouveau MVP** (décision de l'utilisateur) : on conçoit tout le jeu en détail, on fait un plan d'implémentation complet, puis on construit d'un bloc. Le contenu sera écrit en données (YAML) réutilisables par le code.
+- Les trois royaumes du GDD sont gardés ; ~5 minutes (une demi-journée) d'un royaume à l'autre ; un événement chaque jour dans chaque village ; les mêmes règles partout.

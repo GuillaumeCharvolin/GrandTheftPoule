@@ -1,8 +1,11 @@
 # Séance 2 — le monde à l'échelle 1
 
 ## Décisions
-- **Taille : l'île entière** dès la conception (les trois royaumes de l'idée de départ).
-  - Remarque de Claude : on **conçoit** l'île entière, mais on **construit** dans l'ordre : la tranche fine (et le test des 20 minutes) se fera sur un seul royaume, conçu pour que les deux autres s'y branchent ensuite.
+- **Taille : l'île entière**, conçue et construite d'un bloc (décision de l'utilisateur : pas de nouveau MVP ; voir `00-methode.md`).
+- **Les trois royaumes du GDD sont gardés**, à préciser.
+- **Distance** : environ **5 minutes** (une demi-journée) pour passer d'un royaume à l'autre ; un monde petit et riche.
+- **Un événement particulier chaque jour, dans chaque village.**
+- **Les mêmes règles partout** (lois, coutumes) : les royaumes se distinguent par leurs ressources, leurs gens et leurs événements, pas par des règles différentes (sinon on perd le joueur).
 - **Une journée = 10 minutes** de temps réel (comme la v0.2).
 - **Un événement chaque jour** : chaque jour de la semaine a quelque chose de marquant.
 
@@ -13,7 +16,6 @@
 - Environ 20 PNJ par royaume, des marchands itinérants, des bandits.
 
 ## Questions ouvertes
-- Les trois royaumes du GDD : on les garde tels quels ?
-- Combien de temps pour traverser l'île à pied ?
-- La semaine : combien de jours, quels événements, et décalés d'un royaume à l'autre (pour donner envie de voyager) ?
-- Les royaumes se distinguent-ils par leurs règles (lois, coutumes), ou seulement par leurs ressources et leurs gens ?
+- La carte de l'île : à dessiner (outil à choisir).
+- La semaine : combien de jours ; la liste des événements, village par village.
+- Combien de villages par royaume (une ville avec château + combien de villages ?).

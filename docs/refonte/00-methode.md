@@ -1,19 +1,20 @@
 # Refonte — la méthode et le plan des séances
 
 > Décision (après le bilan de la v0.2) : on repart de l'idée de base, on simplifie les systèmes, et on **conçoit tout avant de coder**, en résolvant en amont ce qui poserait problème. Ensuite, de grosses séances de code.
+> **Décision de l'utilisateur (séance 2)** : pas de nouveau MVP. On conçoit **tout** le jeu en détail (tous les rôles, tous les PNJ, tous les lieux, toutes les interactions entre systèmes), on fait **un plan d'implémentation complet**, puis on construit d'un bloc, et on teste le royaume complet. Le temps de code est du côté de Claude ; le problème de la v0.2 était la conception au fil de l'eau.
 > Sources reprises : `GDD.md`, `journal-design.md` (Q1 à Q26 et suivantes), `bilan-v0.2.md`, le brainstorm de `idees-en-vrac.md`, `carte-systemes.md`.
 
 ## 1. Les règles du jeu (pour nous)
 
-1. **Trois niveaux de conception**, seuls les deux premiers sont figés avant de coder :
+1. **Trois niveaux de conception**, tous écrits et validés **avant** l'implémentation :
    - `01-vision.md` : une page, l'expérience visée ;
-   - `02-systemes.md` : une page, chaque système en une phrase + son canal d'information ;
-   - une **fiche** par système (une demi-page : règle, cas limites, interactions, chiffres), écrite et validée **avant** de le coder.
+   - `systemes.md` : une page, chaque système en une phrase + son canal d'information ;
+   - une **fiche** par système (règle, cas limites, **interactions avec les autres systèmes**, chiffres).
 2. **Chaque mécanique tient en une phrase**, dit ce que voit le joueur, et passe **la liste des interactions** (`carte-systemes.md`). Sinon, on simplifie.
 3. **Des conventions de jeu connues** plutôt que la réalité (étoiles de recherche à la *GTA*, point d'exclamation des témoins, déguisement à la *Hitman*) ; chaque **triche** est écrite noir sur blanc.
 4. **Ce qu'on ne voit pas n'existe pas** : toute règle a une manifestation à l'écran.
 5. **Claude dit « c'est un choix de ma part »** quand il propose une règle ou un chiffre, et conteste une demande qui complique.
-6. **Ordre de construction** : une tranche fine qui touche tous les systèmes (version la plus simple, jouable de bout en bout), **test des 20 minutes** par un joueur neuf sans explication, puis on approfondit un système à la fois.
+6. **Ordre** : conception complète → **parties écrites** (on joue le jeu sur le papier : plusieurs scénarios du début à la fin, pour trouver les trous avant de coder) → plan d'implémentation → construction d'un bloc → test par un joueur neuf sans explication.
 
 ## 2. Les séances (dans l'ordre : d'abord ce qui traverse tout)
 
@@ -31,10 +32,17 @@
 | 10 | **Les ambitions** | Monter en rang (règle simple, chemins libres), devenir roi, héros, marchand ; la chaise musicale | |
 | 11 | **Les quêtes** | La réserve de quêtes écrites à la main : leur forme, qui les donne, comment on les résout librement, les récompenses (les Jokers sont abandonnés : voir séance 4) | |
 | 12 | **L'interface** | Carnet, carte, indications, ce qui s'affiche (sans mur de texte) | |
-| 13 | **Synthèse** | `02-systemes.md`, la tranche fine, l'ordre d'implémentation, le test des 20 minutes | |
+| 13 | **Synthèse** | `systemes.md`, les parties écrites, le plan d'implémentation complet | |
 
 ## 3. Ce qu'on reprend de la v0.2 (proposition, à confirmer séance par séance)
 
 | Garder | Simplifier | Retirer |
 |---|---|---|
 | La carte, les déplacements, les portes ; la vue en rectangle et les yeux des témoins ; les routines ; les objets, les poches, la bière, le pain, la dague dans le dos, 0 PV = assommé ; la chaise musicale ; le carnet ; la sauvegarde de l'aube ; les tests et le testeur automatique | Les avis (paliers en mots) ; le témoin (il crie et court prévenir) ; la justice (alerte, amende, cachot, bannissement) ; le trésor et la paie | Les rumeurs abstraites, le dossier de preuves, les procès, les démentis ; le vote, le coup d'État et le soulèvement codés ; les panneaux de discussion chargés |
+
+## 4. Où ranger les informations (pour les retrouver et les réutiliser)
+
+- **Un fichier par séance** (`01-vision.md`, `02-monde.md`, `03-information.md`…) : les décisions, en tête ; les questions ouvertes, en bas. Le tableau ci-dessus sert de sommaire.
+- **Le contenu en données** (`docs/refonte/contenu/`) : les royaumes, les lieux, les rôles, les PNJ, les événements, les quêtes, les objets, écrits dans un format structuré et lisible (YAML), **un fichier par type**. Le code les lira directement à l'implémentation : on n'écrit le contenu qu'une fois.
+- **Les cartes** : dessinées par l'utilisateur (voir les outils proposés en séance 2), rangées dans `docs/refonte/cartes/`.
+- `journal-design.md` continue de tracer les décisions dans l'ordre ; `idees-en-vrac.md` garde ce qui n'est pas tranché.

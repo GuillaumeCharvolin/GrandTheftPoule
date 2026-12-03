@@ -1,6 +1,9 @@
-# L'île — transcription du croquis n° 1
+# L'île
 
-> Image : `ile-croquis-1.webp` (croquis de l'utilisateur sur Excalidraw). Transcription de Claude, à corriger.
+> **Comment on travaille la carte** (décision : Excalidraw n'est pas pratique) : l'utilisateur **décrit** en mots ; Claude met à jour les données `ile.json` (lieux, zones, rivières, routes, en coordonnées de 0 à 100) et **redessine** avec `node scripts/carte-ile.mjs` → `ile.png` (et `ile.svg`). Les mêmes données serviront à construire la carte du jeu.
+> Versions : croquis n° 1 de l'utilisateur (`ile-croquis-1.webp`, Excalidraw) → version 2 dessinée par Claude (`ile.png`).
+
+Transcription du croquis n° 1 (à corriger) :
 
 ## Forme
 Une île **ronde**, entourée par la mer.

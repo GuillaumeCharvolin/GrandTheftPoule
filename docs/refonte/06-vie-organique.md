@@ -98,7 +98,40 @@
 - **Le marchand** achète là où un bien est bon marché et le revend là où il est cher.
 
 ## 10. Ce qu'il faut encore trouver
-1. *Une remarque de Claude* : **si le prix est le même partout sur l'île, le marchand n'a aucune raison de voyager**. Il faut donc des **prix par ville ou par royaume**, calculés sur les stocks de l'endroit. Le pain est cher au port s'il en manque au port.
+1. ~~Prix par royaume~~ → **décidé** (« pourquoi pas ») : **les prix sont calculés par royaume**, sur les stocks de l'endroit ; sinon le marchand n'aurait aucune raison de voyager.
 2. L'or fixe : **pour toute l'île, ou une quantité par royaume** ?
 3. Les **chefs** (roi, intendant, capitaine) : quelles règles les font agir ? *Par exemple, l'intendant collecte quand le trésor ne suffit plus à payer la garde.*
 4. **Les risques**, assumés mais à garder en tête : l'effondrement (tout le monde a faim), l'emballement (tout le monde est riche), et la lisibilité (le joueur doit comprendre pourquoi les choses arrivent).
+
+## 11. Qui fabrique quoi (*proposition de Claude*, en réponse à : « les outilleurs et les constructeurs se déplacent-ils ? chaque royaume en a-t-il ? le pays fermier fait-il des outils pour les moutons ? »)
+
+### Règle 1 — Un outil, c'est un palier et une usure ; son dessin dépend du métier
+Il n'y a **pas un objet par métier** (houe, cisailles, pioche…) : il y a **l'outil de travail**, de bois, de pierre ou de fer, plus ou moins usé. **Dans la main du berger, il se dessine en cisailles ; dans celle du fermier, en houe ; pour le pêcheur, c'est son bateau.**
+- L'atelier n'a donc pas besoin de savoir faire « des outils pour les moutons » : il fait **des outils de son palier**, et chacun les utilise pour son métier.
+- Ça divise le contenu par dix, et ça reste lisible (on voit le palier dans la main de chacun).
+
+### Règle 2 — Chaque royaume maîtrise sa matière, et lui seul
+| Royaume | Sa matière | Son artisan | Ce qu'il fabrique |
+|---|---|---|---|
+| Plaines | **bois** | le **charpentier** | outils de bois, barques, **maisons de bois** (stade 1) |
+| Montagnes | **pierre** | le **maçon** | outils de pierre, **maisons de pierre** (stade 2) |
+| Port | **fer** | le **forgeron** | outils de fer, armes, armures, **le fer des maisons** (stade 3) |
+
+- « **Les meilleurs** » veut dire, dans le jeu : **ils sont les seuls à le faire**. Ce n'est pas une qualité cachée, c'est une règle qui se voit : les maisons de pierre sont celles des montagnes, les outils de fer viennent du port.
+- La matière d'un autre royaume arrive par **le marchand** (il achète à l'artisan, il revend ailleurs). Le forgeron a aussi besoin du **bois** des plaines (le charbon) : il dépend d'eux.
+
+### Règle 3 — Les objets voyagent avec le marchand, les bâtisseurs voyagent eux-mêmes
+- **Un outil se transporte** : c'est le marchand qui l'apporte.
+- **Une maison ne se transporte pas** : celui qui veut améliorer la sienne **fait venir l'artisan**. Un fermier des plaines qui a épargné pour une maison de pierre **paie le maçon des montagnes, qui vient bâtir avec sa pierre**.
+- *Ce que ça crée* : des artisans **sur les chemins** (à escorter, à attaquer, à retenir), des maisons qui **montrent la richesse** (une maison de pierre dans les plaines, c'est rare), et des royaumes qui **ont besoin les uns des autres**.
+
+### Ce que ça ouvre au joueur
+- **Apprendre la matière d'un autre royaume** auprès de son maître, et ouvrir un atelier de pierre dans les plaines : on change l'économie de l'île (c'était déjà dans le GDD : « les artisans sont des ressources ; déplacer un artisan transfère un savoir-faire »).
+- **Couper une route**, et un royaume ne peut plus monter d'un palier.
+- **Escorter le maçon**, ou le détourner vers sa propre maison.
+
+### Questions
+1. **Une seule matière par royaume, et lui seul la travaille** : trop strict ? (*Variante plus souple : chaque royaume a un artisan qui travaille toutes les matières, mais il n'a que la sienne sur place, donc il dépend du marchand pour les autres.*)
+2. **Le bâtisseur qui se déplace** pour bâtir chez les autres : d'accord ?
+3. Les **trois aliments** sont aussi un par royaume : le blé des plaines, les moutons des montagnes, le poisson du port. *Chacun pourrait manger celui de chez lui, et payer plus cher pour varier.* On garde ça simple : **une ration, peu importe laquelle** ?
+

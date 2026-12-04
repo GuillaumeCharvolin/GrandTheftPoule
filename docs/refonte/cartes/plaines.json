@@ -1,525 +1,80 @@
 {
   "_lisez_moi": "Sous-carte des plaines : un zoom de ile.json (mêmes coordonnées), avec les bâtiments. Chaque bâtiment renvoie (ref) à une maison ou un lieu de travail de contenu/pnj.json. Dessin : node scripts/carte-ile.mjs docs/refonte/cartes/plaines.json",
-  "titre": "Les plaines — sous-carte n° 1",
-  "sous_titre": "Proposition de Claude, à commenter. Le hameau des moulins au nord, sur la rive est ; les champs sur la rive ouest (on traverse par les ponts des moulins) ; la petite ville au sud-est, juste avant le pont-levis et le château.",
-  "vue": [
-    63,
-    35,
-    37,
-    36
-  ],
-  "echelle": 30,
-  "royaumes": [
-    "plaines"
-  ],
+  "titre": "Les plaines — sous-carte n° 2",
+  "sous_titre": "D'après les remarques de l'utilisateur : le château et la ville remontés, collés au hameau des moulins ; une vraie presqu'île, sa douve, son pont-levis, et la cour du château avec la caserne ; la taverne près du pont-levis, derrière une petite muraille ; les bûcherons dans le bois au sud. Toits de chaume : la marque des plaines.",
+  "vue": [63, 35, 41, 31],
+  "echelle": 28,
+  "royaumes": ["plaines"],
+  "toit": { "nom": "chaume", "couleur": "#d9b45a", "motif": "chaume" },
+  "cacher": ["chateau"],
   "batiments": [
-    {
-      "nom": "Le château (la cour, l'intendance)",
-      "type": "repere",
-      "x": 99,
-      "y": 67.5,
-      "ref": "chateau_plaines",
-      "note": "sur la presqu'île, derrière le pont-levis ; le trésor et l'intendance y sont"
-    },
-    {
-      "nom": "Taverne « Au Chausson joyeux »",
-      "type": "taverne",
-      "x": 89.3,
-      "y": 62.4,
-      "w": 1.6,
-      "h": 1.0,
-      "ref": "taverne_plaines",
-      "note": "la louée chaque matin ; l'ardoise ; les lits des journaliers"
-    },
-    {
-      "nom": "Caserne et cachot",
-      "type": "caserne",
-      "x": 91.2,
-      "y": 63.4,
-      "w": 1.6,
-      "h": 1.1,
-      "ref": "caserne_plaines",
-      "drapeau": "#a07a1e"
-    },
-    {
-      "nom": "Étal de la place",
-      "type": "etal",
-      "x": 88.2,
-      "y": 64.4
-    },
-    {
-      "nom": "Puits",
-      "type": "puits",
-      "x": 89.3,
-      "y": 64.9
-    },
-    {
-      "nom": "Maison Troquet",
-      "type": "maison",
-      "stade": 1,
-      "x": 86.8,
-      "y": 63.4,
-      "ref": "maison_troquet"
-    },
-    {
-      "nom": "Maison Souche",
-      "type": "maison",
-      "stade": 1,
-      "x": 85.9,
-      "y": 61.9,
-      "ref": "maison_souche"
-    },
-    {
-      "nom": "Maison Copeau",
-      "type": "maison",
-      "stade": 2,
-      "x": 86.4,
-      "y": 66.7,
-      "ref": "maison_copeau"
-    },
-    {
-      "nom": "Atelier de l'outilleur",
-      "type": "atelier",
-      "x": 87.8,
-      "y": 67.0,
-      "w": 1.2,
-      "h": 0.9,
-      "ref": "outillerie_plaines"
-    },
-    {
-      "nom": "Maison Tenaille",
-      "type": "maison",
-      "stade": 2,
-      "x": 89.3,
-      "y": 66.9,
-      "ref": "maison_tenaille"
-    },
-    {
-      "nom": "Maison de Hautepierre",
-      "type": "maison",
-      "stade": 2,
-      "x": 90.8,
-      "y": 67.0,
-      "ref": "maison_hautepierre"
-    },
-    {
-      "nom": "Maison à vendre (ville)",
-      "type": "maison",
-      "stade": 1,
-      "x": 92.0,
-      "y": 61.4,
-      "ref": "maison_libre_ville_plaines"
-    },
-    {
-      "nom": "Moulin 1",
-      "type": "repere",
-      "x": 84.3,
-      "y": 41.8,
-      "ref": "moulin_1"
-    },
-    {
-      "nom": "Moulin 2",
-      "type": "repere",
-      "x": 86.3,
-      "y": 52.3,
-      "ref": "moulin_2"
-    },
-    {
-      "nom": "Moulin 3",
-      "type": "repere",
-      "x": 85.8,
-      "y": 59.0,
-      "ref": "moulin_3"
-    },
-    {
-      "nom": "Maison Motte",
-      "type": "maison",
-      "stade": 2,
-      "x": 88.0,
-      "y": 42.6,
-      "ref": "maison_motte"
-    },
-    {
-      "nom": "Maison Meule",
-      "type": "maison",
-      "stade": 2,
-      "x": 86.4,
-      "y": 43.9,
-      "ref": "maison_meule"
-    },
-    {
-      "nom": "Maison Gerbier",
-      "type": "maison",
-      "stade": 2,
-      "x": 89.6,
-      "y": 44.4,
-      "ref": "maison_gerbier"
-    },
-    {
-      "nom": "Maison Javelle",
-      "type": "maison",
-      "stade": 3,
-      "x": 88.0,
-      "y": 46.0,
-      "w": 1.0,
-      "h": 0.8,
-      "ref": "maison_javelle"
-    },
-    {
-      "nom": "Maison Labêche",
-      "type": "maison",
-      "stade": 3,
-      "x": 90.0,
-      "y": 47.6,
-      "w": 1.0,
-      "h": 0.8,
-      "ref": "maison_labeche"
-    },
-    {
-      "nom": "Maison Sillon",
-      "type": "maison",
-      "stade": 2,
-      "x": 87.7,
-      "y": 48.6,
-      "ref": "maison_sillon"
-    },
-    {
-      "nom": "Puits du hameau",
-      "type": "puits",
-      "x": 88.9,
-      "y": 49.5
-    },
-    {
-      "nom": "Maison Glaneur",
-      "type": "maison",
-      "stade": 1,
-      "x": 89.9,
-      "y": 50.4,
-      "ref": "maison_glaneur"
-    },
-    {
-      "nom": "Maison à vendre (hameau)",
-      "type": "maison",
-      "stade": 1,
-      "x": 89.5,
-      "y": 52.0,
-      "ref": "maison_libre_hameau_moulins"
-    },
-    {
-      "nom": "Maison Farinier",
-      "type": "maison",
-      "stade": 1,
-      "x": 88.5,
-      "y": 53.5,
-      "ref": "maison_farinier"
-    },
-    {
-      "nom": "Maison Pétrin",
-      "type": "maison",
-      "stade": 3,
-      "x": 89.9,
-      "y": 54.8,
-      "w": 1.0,
-      "h": 0.8,
-      "ref": "maison_petrin"
-    },
-    {
-      "nom": "Maison Blutoir",
-      "type": "maison",
-      "stade": 1,
-      "x": 89.7,
-      "y": 57.6,
-      "ref": "maison_blutoir"
-    },
-    {
-      "nom": "Maison Lécorce",
-      "type": "maison",
-      "stade": 1,
-      "x": 70.2,
-      "y": 44.6,
-      "ref": "maison_lecorce"
-    },
-    {
-      "nom": "Maison Cognée",
-      "type": "maison",
-      "stade": 1,
-      "x": 70.4,
-      "y": 46.8,
-      "ref": "maison_cognee"
-    },
-    {
-      "nom": "La coupe du bois des plaines",
-      "type": "coupe",
-      "x": 66.6,
-      "y": 40.8,
-      "travail": "bois des plaines",
-      "royaume": "plaines",
-      "etiquette": true
-    }
+    { "nom": "Le château (la cour, l'intendance, le trésor)", "type": "chateau", "x": 101.3, "y": 61.2, "w": 2.0, "h": 1.6, "ref": "chateau_plaines", "drapeau": "#a07a1e", "etiquette": true },
+    { "nom": "Caserne et cachot (dans la cour)", "type": "caserne", "x": 98.6, "y": 59.0, "w": 1.6, "h": 1.0, "ref": "caserne_plaines", "drapeau": "#a07a1e" },
+    { "nom": "Maison de Hautepierre (dans la cour)", "type": "maison", "stade": 2, "x": 98.6, "y": 63.0, "ref": "maison_hautepierre" },
+    { "nom": "Taverne « Au Chausson joyeux »", "type": "taverne", "x": 94.4, "y": 59.6, "w": 1.6, "h": 1.0, "ref": "taverne_plaines", "etiquette": true, "note": "à deux pas du pont-levis ; la louée chaque matin ; l'ardoise ; les lits des journaliers" },
+    { "nom": "Étal de la place", "type": "etal", "x": 93.1, "y": 61.5 },
+    { "nom": "Puits", "type": "puits", "x": 94.2, "y": 61.7 },
+    { "nom": "Maison Troquet", "type": "maison", "stade": 1, "x": 92.3, "y": 59.3, "ref": "maison_troquet" },
+    { "nom": "Maison Copeau", "type": "maison", "stade": 2, "x": 92.0, "y": 63.3, "ref": "maison_copeau" },
+    { "nom": "Atelier de l'outilleur", "type": "atelier", "x": 93.5, "y": 63.4, "w": 1.2, "h": 0.9, "ref": "outillerie_plaines" },
+    { "nom": "Maison Tenaille", "type": "maison", "stade": 2, "x": 95.0, "y": 63.3, "ref": "maison_tenaille" },
+    { "nom": "Maison Souche", "type": "maison", "stade": 1, "x": 89.4, "y": 58.6, "ref": "maison_souche" },
+    { "nom": "Maison à vendre (ville)", "type": "maison", "stade": 1, "x": 89.6, "y": 62.4, "ref": "maison_libre_ville_plaines" },
+    { "nom": "Moulin 1", "type": "repere", "x": 84.3, "y": 41.8, "ref": "moulin_1" },
+    { "nom": "Moulin 2", "type": "repere", "x": 86.3, "y": 52.3, "ref": "moulin_2" },
+    { "nom": "Moulin 3", "type": "repere", "x": 85.8, "y": 59.0, "ref": "moulin_3" },
+    { "nom": "Maison Motte", "type": "maison", "stade": 2, "x": 88.0, "y": 42.6, "ref": "maison_motte" },
+    { "nom": "Maison Meule", "type": "maison", "stade": 2, "x": 86.4, "y": 43.9, "ref": "maison_meule" },
+    { "nom": "Maison Gerbier", "type": "maison", "stade": 2, "x": 89.6, "y": 44.4, "ref": "maison_gerbier" },
+    { "nom": "Maison Javelle", "type": "maison", "stade": 3, "x": 88.0, "y": 46.0, "w": 1.0, "h": 0.8, "ref": "maison_javelle" },
+    { "nom": "Maison Labêche", "type": "maison", "stade": 3, "x": 90.0, "y": 47.6, "w": 1.0, "h": 0.8, "ref": "maison_labeche" },
+    { "nom": "Maison Sillon", "type": "maison", "stade": 2, "x": 87.7, "y": 48.6, "ref": "maison_sillon" },
+    { "nom": "Puits du hameau", "type": "puits", "x": 88.9, "y": 49.5 },
+    { "nom": "Maison Glaneur", "type": "maison", "stade": 1, "x": 89.9, "y": 50.4, "ref": "maison_glaneur" },
+    { "nom": "Maison à vendre (hameau)", "type": "maison", "stade": 1, "x": 89.5, "y": 52.0, "ref": "maison_libre_hameau_moulins" },
+    { "nom": "Maison Farinier", "type": "maison", "stade": 1, "x": 88.5, "y": 53.5, "ref": "maison_farinier" },
+    { "nom": "Maison Pétrin", "type": "maison", "stade": 3, "x": 89.9, "y": 54.8, "w": 1.0, "h": 0.8, "ref": "maison_petrin" },
+    { "nom": "Maison Blutoir", "type": "maison", "stade": 1, "x": 89.7, "y": 57.0, "ref": "maison_blutoir" },
+    { "nom": "Maison Lécorce", "type": "maison", "stade": 1, "x": 70.9, "y": 57.4, "ref": "maison_lecorce" },
+    { "nom": "Maison Cognée", "type": "maison", "stade": 1, "x": 70.9, "y": 59.6, "ref": "maison_cognee" },
+    { "nom": "La coupe du bois des plaines", "type": "coupe", "x": 65.6, "y": 59.4, "travail": "bois des plaines", "royaume": "plaines", "etiquette": true }
   ],
   "champs": [
-    {
-      "nom": "champ 1",
-      "forme": [
-        [
-          72.2,
-          39.2
-        ],
-        [
-          75.6,
-          38.6
-        ],
-        [
-          79.2,
-          41.8
-        ],
-        [
-          72.2,
-          42.1
-        ]
-      ]
-    },
-    {
-      "nom": "champ 2",
-      "forme": [
-        [
-          72.2,
-          42.8
-        ],
-        [
-          79.8,
-          42.4
-        ],
-        [
-          80.8,
-          45.6
-        ],
-        [
-          72.0,
-          46.2
-        ]
-      ]
-    },
-    {
-      "nom": "champ 3",
-      "forme": [
-        [
-          72.0,
-          47.0
-        ],
-        [
-          81.0,
-          46.4
-        ],
-        [
-          81.8,
-          50.0
-        ],
-        [
-          72.2,
-          50.4
-        ]
-      ]
-    },
-    {
-      "nom": "champ 4",
-      "forme": [
-        [
-          72.2,
-          51.6
-        ],
-        [
-          81.9,
-          51.2
-        ],
-        [
-          82.0,
-          54.4
-        ],
-        [
-          72.4,
-          55.0
-        ]
-      ]
-    },
-    {
-      "nom": "champ 5",
-      "forme": [
-        [
-          72.4,
-          55.8
-        ],
-        [
-          82.0,
-          55.2
-        ],
-        [
-          81.6,
-          58.4
-        ],
-        [
-          72.8,
-          59.0
-        ]
-      ]
-    },
-    {
-      "nom": "champ 6",
-      "forme": [
-        [
-          73.0,
-          60.0
-        ],
-        [
-          80.6,
-          59.6
-        ],
-        [
-          78.2,
-          62.2
-        ],
-        [
-          74.0,
-          62.4
-        ]
-      ]
-    }
+    { "nom": "champ 1", "forme": [[72.2,39.2],[75.6,38.6],[79.2,41.8],[72.2,42.1]] },
+    { "nom": "champ 2", "forme": [[72.2,42.8],[79.8,42.4],[80.8,45.6],[72.0,46.2]] },
+    { "nom": "champ 3", "forme": [[72.0,47.0],[81.0,46.4],[81.8,50.0],[72.2,50.4]] },
+    { "nom": "champ 4", "forme": [[72.2,51.6],[81.9,51.2],[82.0,54.4],[72.4,55.0]] },
+    { "nom": "champ 5", "forme": [[72.4,55.8],[82.0,55.2],[81.6,58.4],[72.8,59.0]] },
+    { "nom": "champ 6", "forme": [[73.0,60.0],[80.6,59.6],[78.2,62.2],[74.0,62.4]] }
   ],
   "places": [
-    {
-      "nom": "la place",
-      "forme": [
-        [
-          87.6,
-          63.9
-        ],
-        [
-          89.7,
-          63.8
-        ],
-        [
-          89.9,
-          65.3
-        ],
-        [
-          87.7,
-          65.4
-        ]
-      ]
-    }
+    { "nom": "la place", "forme": [[92.4,60.7],[94.8,60.6],[95.0,62.3],[92.5,62.4]] }
   ],
+  "douves": [[[96.0,57.0],[96.7,57.0],[96.7,64.6],[96.0,64.6]]],
+  "murailles": [
+    { "points": [[97.1,57.4],[101.8,57.9],[103.2,61.2],[101.8,64.3],[97.1,64.6]], "portes": [[97.1,60.6]] },
+    { "points": [[91.4,57.6],[90.8,59.4],[90.8,61.6],[91.4,64.2]], "ouverte": true, "portes": [[90.8,60.5]] }
+  ],
+  "zones_libres": [[[96,56.6],[104,56.6],[104,65],[96,65]]],
   "chemins": [
-    {
-      "points": [
-        [
-          85.4,
-          65.6
-        ],
-        [
-          87.6,
-          65.8
-        ],
-        [
-          90.0,
-          65.9
-        ],
-        [
-          91.6,
-          65.4
-        ],
-        [
-          93.9,
-          66.3
-        ]
-      ]
-    },
-    {
-      "points": [
-        [
-          87.2,
-          41.8
-        ],
-        [
-          88.9,
-          45.2
-        ],
-        [
-          88.9,
-          49.0
-        ],
-        [
-          88.9,
-          53.0
-        ],
-        [
-          88.6,
-          58.6
-        ],
-        [
-          88.6,
-          61.6
-        ]
-      ]
-    },
-    {
-      "points": [
-        [
-          81.5,
-          43.0
-        ],
-        [
-          79.8,
-          42.3
-        ]
-      ]
-    },
-    {
-      "points": [
-        [
-          83.0,
-          58.0
-        ],
-        [
-          81.8,
-          58.9
-        ],
-        [
-          73.2,
-          59.5
-        ]
-      ]
-    },
-    {
-      "points": [
-        [
-          70.3,
-          45.4
-        ],
-        [
-          70.2,
-          50.8
-        ]
-      ]
-    }
+    { "points": [[90.3,60.6],[92.3,60.4],[94.6,60.4],[97.1,60.6],[99.8,60.9]] },
+    { "points": [[92.3,62.5],[92.6,63.9]] },
+    { "points": [[87.2,41.8],[88.9,45.2],[88.9,49.0],[88.9,53.0],[88.7,56.6],[90.2,59.8]] },
+    { "points": [[81.5,43.0],[79.8,42.3]] },
+    { "points": [[83.0,58.0],[81.8,58.9],[73.2,59.5]] },
+    { "points": [[71.0,56.8],[70.6,51.2]] },
+    { "points": [[70.9,60.2],[69.0,59.6],[66.4,59.4]] }
   ],
   "etiquettes": [
-    {
-      "texte": "hameau des moulins",
-      "x": 91.2,
-      "y": 39.6,
-      "gras": true
-    },
-    {
-      "texte": "la ville",
-      "x": 88.4,
-      "y": 69.8,
-      "gras": true
-    }
+    { "texte": "hameau des moulins", "x": 91.4, "y": 39.6, "gras": true },
+    { "texte": "la ville", "x": 92.8, "y": 65.4, "gras": true },
+    { "texte": "la cour du château", "x": 99.6, "y": 65.6 }
   ],
   "notes": [
-    "Les champs sont tous sur la rive ouest : les fermiers du hameau traversent par les trois ponts des moulins.",
-    "Les bûcherons vivent à l'orée du bois des plaines, à l'ouest des champs.",
-    "La ville est petite et serrée autour de sa place, entre la taverne, la caserne et la route du pont-levis.",
-    "Le château (cour, intendance, trésor) est sur la presqu'île : on n'y entre que par le pont-levis, gardé."
+    "La presqu'île est fermée par une douve ; on n'entre dans la cour du château que par le pont-levis. Dans la cour : la caserne et la maison du capitaine.",
+    "La taverne est à deux pas du pont-levis ; une petite muraille protège ce cœur de la ville du côté de la terre (une porte, sur la route).",
+    "Le hameau des moulins descend jusqu'à la ville : on passe de l'un à l'autre sans quitter les maisons.",
+    "Les bûcherons vivent au bord du bois des plaines, au sud des champs, plus près de la ville.",
+    "Identité visuelle (proposition) : les toits de chaume dorés des plaines, les champs, les moulins, le château sur sa presqu'île ; chaque royaume a son toit (chaume, lauze, bois goudronné), et les murs disent le stade de la maison."
   ]
 }

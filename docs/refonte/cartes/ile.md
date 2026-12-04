@@ -65,3 +65,10 @@ Une île **ronde**. Pas de plage le long des deux grandes forêts : des **rocher
 - **Les montagnes** : la ville fortifiée (quatre portes) à cheval sur la rivière ; caserne, constructeurs à l'ouest ; taverne, marché, tissage à l'est ; la salle du trône par la porte nord ; un hameau de bergers et sa bergerie de chaque côté ; la carrière au sud-ouest.
 - **Le comptoir** : l'auberge, la halle de la guilde (son coffre), le marché neutre, les maisons des marchands, au croisement des chemins 2 et 4.
 
+
+## Les sous-cartes (n° 2, après les retours de l'utilisateur)
+- **Les plaines** : les bûcherons dans le bois des plaines (au nord de la rivière, plus près du village) ; le château et la ville remontés pour rejoindre le hameau des moulins ; **une vraie presqu'île**, avec la cour du château (la caserne, une maison noble) derrière des douves et le pont-levis ; **la taverne au pied du pont-levis** ; **un petit mur en amont** protège une partie de la ville.
+- **Le port** : **un grand quai de bois au nord de la crique**, qui empiète sur l'eau, chaque bateau à sa place entre deux pontons (c'est là qu'on améliore les bateaux) ; **le palais flottant** (la salle du trône sur un ponton), relié au quai par une passerelle ; **deux tours de guet** à l'entrée de la crique ; **les fosses de minerai** du marécage (extraction médiévale, à la pelle, une parcelle par famille ; pas une mine commune) ; l'entrée de la crique est ouverte sur la mer.
+- **Les montagnes** : **peu de murailles**, la roche fait le reste ; un mur devant la ville, de part et d'autre de la rivière, et sur les deux flancs ; quatre portes. Le reste ne change pas.
+- **Le comptoir** : **adossé à la grande rivière**, ceint d'**une muraille épaisse** ; une seule porte, à l'ouest ; **le marché devant la porte** (la partie la plus accessible) ; la halle et son coffre au fond, contre la rivière.
+- **L'identité visuelle** (proposition, en réponse à « le village manque d'identité ») : **les toits ont la couleur du royaume** (chaume dans les plaines, bois goudronné au port, lauze dans les montagnes) ; **les murs montrent le stade** de la maison (bois, pierre, pierre et fer).

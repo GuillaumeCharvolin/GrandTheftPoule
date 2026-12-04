@@ -159,6 +159,12 @@ const g = {
       `<path d="M${f(x - 1.5)},${f(y - 8)} l0,14 M${f(x + 1.5)},${f(y - 6)} l0,12" stroke="#fff" stroke-width="1.2"/>` +
       `<ellipse cx="${f(x)}" cy="${f(y + 8)}" rx="6" ry="2.5" fill="#fff" opacity="0.8"/>`;
   },
+  pits(x, y) {
+    let s = '';
+    for (const [dx, dy, w, h] of [[-14, -6, 12, 8], [2, -9, 11, 7], [-6, 5, 13, 8], [9, 3, 9, 7]])
+      s += `<rect x="${f(x + dx)}" y="${f(y + dy)}" width="${w}" height="${h}" fill="#7a5a3a" stroke="#4a3520" stroke-width="1"/><rect x="${f(x + dx + 2)}" y="${f(y + dy + 2)}" width="${w - 4}" height="${h - 4}" fill="#5b8a8f" opacity="0.5"/>`;
+    return s + `<path d="M${f(x + 14)},${f(y - 14)} l-6,12 M${f(x + 11)},${f(y - 15)} l6,3" stroke="#3a342c" stroke-width="2"/>`;
+  },
   mine(x, y) {
     return `<path d="M${f(x - 11)},${f(y + 7)} l0,-6 a11,10 0 0 1 22,0 l0,6 Z" fill="#7d7468" stroke="#3a342c" stroke-width="1.2"/>` +
       `<path d="M${f(x - 6)},${f(y + 7)} l0,-5 a6,6 0 0 1 12,0 l0,5 Z" fill="#1e1a15"/>` +
@@ -244,9 +250,28 @@ const STYLE = {
 const scBats = () => (SC.batiments ?? []).map((b, i) => ({ ...b, num: i + 1 }));
 const isBuilding = (b) => !['puits', 'etal', 'barque', 'grand_bateau', 'coupe', 'quai', 'chantier', 'enclos', 'repere'].includes(b.type);
 
+const MURS = { 1: '#b98a55', 2: '#c9c6bd', 3: '#9aa1a8' };
 function batSvg(b) {
   const w = (b.w ?? 0.9) * S, h = (b.h ?? 0.7) * S, x = X(b.x) - w / 2, y = Y(b.y) - h / 2;
-  const st = STYLE[b.type === 'maison' ? `maison-${b.stade ?? 1}` : b.type] ?? STYLE['maison-1'];
+  if (b.type === 'tour') {
+    const r = Math.max(w, h) / 2;
+    return `<circle cx="${f(X(b.x) + 2.5)}" cy="${f(Y(b.y) + 3)}" r="${f(r)}" fill="#000" opacity="0.18"/>` +
+      `<circle cx="${f(X(b.x))}" cy="${f(Y(b.y))}" r="${f(r)}" fill="#c9c2b4" stroke="#3f3424" stroke-width="1.6"/>` +
+      `<circle cx="${f(X(b.x))}" cy="${f(Y(b.y))}" r="${f(r * 0.72)}" fill="none" stroke="#6d6252" stroke-width="${f(r * 0.28)}" stroke-dasharray="${f(r * 0.35)} ${f(r * 0.22)}"/>` +
+      (b.drapeau ? g.flag(X(b.x), Y(b.y) - 2, b.drapeau) : '');
+  }
+  if (b.type === 'palais') {
+    const cx = X(b.x), cy = Y(b.y);
+    const hull = `M${f(cx - w / 2)},${f(cy)} Q${f(cx - w / 2 + w * 0.08)},${f(cy - h / 2)} ${f(cx - w / 3)},${f(cy - h / 2)} L${f(cx + w / 3)},${f(cy - h / 2)} Q${f(cx + w / 2 - w * 0.08)},${f(cy - h / 2)} ${f(cx + w / 2)},${f(cy)} Q${f(cx + w / 2 - w * 0.08)},${f(cy + h / 2)} ${f(cx + w / 3)},${f(cy + h / 2)} L${f(cx - w / 3)},${f(cy + h / 2)} Q${f(cx - w / 2 + w * 0.08)},${f(cy + h / 2)} ${f(cx - w / 2)},${f(cy)} Z`;
+    const bw = w * 0.55, bh = h * 0.55, roof = SC.toit?.couleur ?? '#5a5146';
+    return `<path d="${hull}" fill="#000" opacity="0.18" transform="translate(3,4)"/><path d="${hull}" fill="#6e4a2c" stroke="#2e1d0e" stroke-width="2"/>` +
+      `<path d="${hull}" fill="none" stroke="#a7743f" stroke-width="1" transform="translate(${f(cx)},${f(cy)}) scale(0.85) translate(${f(-cx)},${f(-cy)})"/>` +
+      `<rect x="${f(cx - bw / 2)}" y="${f(cy - bh / 2)}" width="${f(bw)}" height="${f(bh)}" fill="#d9d0bd" stroke="#3f3424" stroke-width="1.4"/>` +
+      `<rect x="${f(cx - bw / 2 + 3)}" y="${f(cy - bh / 2 + 3)}" width="${f(bw - 6)}" height="${f(bh - 6)}" fill="${roof}"/>` +
+      (b.drapeau ? g.flag(cx + bw / 2 - 4, cy - bh / 2 + 2, b.drapeau) : '') + g.crown(cx, cy - 4);
+  }
+  let st = STYLE[b.type === 'maison' ? `maison-${b.stade ?? 1}` : b.type] ?? STYLE['maison-1'];
+  if (b.type === 'maison' && SC?.toit) st = { mur: MURS[b.stade ?? 1], toit: SC.toit.couleur };
   const k = Math.max(1.5, S / 14);
   let svg = `<rect x="${f(x + 2.5)}" y="${f(y + 3)}" width="${f(w)}" height="${f(h)}" fill="#000" opacity="0.18"/>` +
     `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${st.mur}" stroke="#3f3424" stroke-width="1.2"/>` +
@@ -254,6 +279,14 @@ function batSvg(b) {
   svg += w >= h ? `<path d="M${f(x + k)},${f(y + h / 2)} L${f(x + w - k)},${f(y + h / 2)}" stroke="#2b2116" stroke-width="1" opacity="0.5"/>`
     : `<path d="M${f(x + w / 2)},${f(y + k)} L${f(x + w / 2)},${f(y + h - k)}" stroke="#2b2116" stroke-width="1" opacity="0.5"/>`;
   if (b.type === 'maison' && b.stade === 3) svg += `<rect x="${f(x)}" y="${f(y + h - k * 1.2)}" width="${f(w)}" height="${f(k * 1.2)}" fill="#2f3740"/>`;
+  if (b.type === 'maison' && SC?.toit?.motif === 'chaume') {
+    let hatch = ''; for (let xx = x + k + 2; xx < x + w - k; xx += 3) hatch += `M${f(xx)},${f(y + k)} l-1.5,${f(h - 2 * k)} `;
+    svg += `<path d="${hatch}" stroke="#a8833a" stroke-width="0.8" opacity="0.8"/>`;
+  }
+  if (b.type === 'maison' && SC?.toit?.motif === 'lauze') {
+    let rows = ''; for (let yy = y + k + 3; yy < y + h - k; yy += 3.5) rows += `M${f(x + k)},${f(yy)} L${f(x + w - k)},${f(yy)} `;
+    svg += `<path d="${rows}" stroke="#4a4d52" stroke-width="0.8" opacity="0.8"/>`;
+  }
   if (b.drapeau) svg += g.flag(x + w - 4, y + 2, b.drapeau);
   return svg;
 }
@@ -301,13 +334,30 @@ function drawSousCarte(layer) {
     }
     for (const e of (SC.batiments ?? []).filter((b) => b.type === 'enclos')) out.push(`<path d="${smooth(e.forme, true)}" fill="#dcebaa" stroke="#7a5a33" stroke-width="2" stroke-dasharray="5 3"/>`);
     for (const c of SC.carrieres ?? []) out.push(`<path d="${smooth(c.forme, true)}" fill="#b8b2a6" stroke="#6d675c" stroke-width="1.5"/>`);
+    for (const dv of SC.douves ?? []) out.push(`<path d="M${dv.map(([x, y]) => `${f(X(x))},${f(Y(y))}`).join(' L')} Z" fill="#6eb0d4" stroke="#3f7fa6" stroke-width="2"/>`);
+    for (const c of SC.fosses ?? []) {
+      out.push(`<path d="M${c.forme.map(([x, y]) => `${f(X(x))},${f(Y(y))}`).join(' L')} Z" fill="#7a5a3a" stroke="#4a3520" stroke-width="1.5"/>`);
+      const [cx, cy] = centroid(c.forme);
+      out.push(`<ellipse cx="${f(X(cx))}" cy="${f(Y(cy))}" rx="${f(0.45 * S)}" ry="${f(0.25 * S)}" fill="#5b8a8f" opacity="0.6"/>`);
+      out.push(`<path d="M${f(X(cx) + 0.5 * S)},${f(Y(cy) - 0.4 * S)} l${f(-0.25 * S)},${f(0.45 * S)}" stroke="#3a342c" stroke-width="2.5"/>`);
+    }
+    for (const q of SC.quais ?? []) {
+      const pts = q.forme.map(([x, y]) => `${f(X(x))},${f(Y(y))}`).join(' L');
+      out.push(`<path d="M${pts} Z" fill="#9c6a3a" stroke="#4a2e14" stroke-width="2"/>`);
+      const xs = q.forme.map((p) => p[0]), ys = q.forme.map((p) => p[1]);
+      let planks = '';
+      if (q.sens === 'vertical') { for (let yy = Math.min(...ys) + 0.25; yy < Math.max(...ys); yy += 0.25) { const segs = []; for (let xx = Math.min(...xs); xx <= Math.max(...xs); xx += 0.05) if (inPoly([xx, yy], q.forme)) segs.push(xx); if (segs.length > 1) planks += `M${f(X(segs[0]))},${f(Y(yy))} L${f(X(segs[segs.length - 1]))},${f(Y(yy))} `; } }
+      else { for (let xx = Math.min(...xs) + 0.25; xx < Math.max(...xs); xx += 0.25) { const segs = []; for (let yy = Math.min(...ys); yy <= Math.max(...ys); yy += 0.05) if (inPoly([xx, yy], q.forme)) segs.push(yy); if (segs.length > 1) planks += `M${f(X(xx))},${f(Y(segs[0]))} L${f(X(xx))},${f(Y(segs[segs.length - 1]))} `; } }
+      out.push(`<path d="${planks}" stroke="#6b4522" stroke-width="1" opacity="0.7"/>`);
+    }
     for (const r of SC.chemins ?? []) {
       out.push(`<path d="${smooth(r.points)}" fill="none" stroke="#cdb48a" stroke-width="${f(0.45 * S)}" stroke-linecap="round" stroke-linejoin="round"/>`);
       out.push(`<path d="${smooth(r.points)}" fill="none" stroke="#e3d2a9" stroke-width="${f(0.3 * S)}" stroke-linecap="round" stroke-linejoin="round"/>`);
     }
     for (const m of SC.murailles ?? []) {
-      out.push(`<path d="${smooth(m.points, true)}" fill="none" stroke="#6d6252" stroke-width="${f(0.32 * S)}"/>`);
-      out.push(`<path d="${smooth(m.points, true)}" fill="none" stroke="#9b917f" stroke-width="${f(0.18 * S)}" stroke-dasharray="${f(0.25 * S)} ${f(0.12 * S)}"/>`);
+      const ep = m.epaisseur ?? 1;
+      out.push(`<path d="${smooth(m.points, !m.ouverte)}" fill="none" stroke="#6d6252" stroke-width="${f(0.32 * S * ep)}" stroke-linecap="square"/>`);
+      out.push(`<path d="${smooth(m.points, !m.ouverte)}" fill="none" stroke="#9b917f" stroke-width="${f(0.18 * S * ep)}" stroke-dasharray="${f(0.25 * S)} ${f(0.12 * S)}"/>`);
       for (const [gx, gy] of m.portes ?? []) out.push(`<rect x="${f(X(gx) - 0.35 * S)}" y="${f(Y(gy) - 0.35 * S)}" width="${f(0.7 * S)}" height="${f(0.7 * S)}" fill="#8b6a43" stroke="#3d2814" stroke-width="1.5"/>`);
     }
   }
@@ -324,6 +374,8 @@ function drawSousCarte(layer) {
     for (const c of SC.champs ?? []) { const [cx, cy] = centroid(c.forme); out.push(text(X(cx), Y(cy) + 4, c.nom, { size: 11, style: 'italic', fill: '#5a4a1a' })); }
     for (const pl of SC.places ?? []) if (pl.nom) { const [cx, cy] = centroid(pl.forme); out.push(text(X(cx), Y(cy) + 4, pl.nom, { size: 11, style: 'italic' })); }
     for (const c of SC.carrieres ?? []) { const [cx, cy] = centroid(c.forme); out.push(text(X(cx), Y(cy) + 4, c.nom, { size: 11, style: 'italic' })); }
+    for (const c of SC.fosses ?? []) { const [cx, cy] = centroid(c.forme); out.push(text(X(cx), Y(cy) + 0.75 * S, c.nom, { size: 11, style: 'italic' })); }
+    for (const q of SC.quais ?? []) if (q.nom) { const [cx, cy] = centroid(q.forme); out.push(text(X(cx), Y(cy) + 4, q.nom, { size: 12, style: 'italic', weight: 700 })); }
     for (const l of SC.etiquettes ?? []) out.push(text(X(l.x), Y(l.y), l.texte, { size: l.taille ?? 15, style: 'italic', weight: l.gras ? 700 : 400, fill: '#3b2f1e' }));
   }
 }
@@ -337,6 +389,7 @@ function verifierSousCarte() {
     if (!isBuilding(b)) continue;
     const hw = (b.w ?? 0.9) / 2, hh = (b.h ?? 0.7) / 2;
     const corners = [[b.x - hw, b.y - hh], [b.x + hw, b.y - hh], [b.x - hw, b.y + hh], [b.x + hw, b.y + hh]];
+    if (b.type === 'palais') continue;
     if (corners.some((c) => !onLand(c, 0.2))) warnings.push(`n° ${b.num} ${b.nom} : touche la mer`);
     if (corners.some((c) => eaux.some((e) => inEllipse(c, e, 0.3)))) warnings.push(`n° ${b.num} ${b.nom} : dans l'eau (${eaux.find((e) => corners.some((c) => inEllipse(c, e, 0.3))).id})`);
     for (const r of rivers) if (corners.concat([[b.x, b.y]]).some((c) => distLine(c, r.points) < r.largeur * 0.4 + 0.25)) warnings.push(`n° ${b.num} ${b.nom} : sur la ${r.nom}`);
@@ -357,14 +410,16 @@ function panneauSousCarte() {
   out.push(text(px, py, SC.titre, { size: 21, weight: 700, anchor: 'start' })); py += 24;
   if (SC.sous_titre) { wrap(SC.sous_titre, 80).forEach((ln) => { out.push(text(px, py, ln, { size: 12.5, style: 'italic', anchor: 'start', fill: '#6b5b3e' })); py += 16; }); py += 14; }
   h2('Légende');
-  const leg = [['maison-1', 'maison de stade 1 (bois)'], ['maison-2', 'maison de stade 2 (+ pierre)'], ['maison-3', 'maison de stade 3 (+ fer)'], ['taverne', 'taverne, auberge'], ['caserne', 'caserne, capitainerie'], ['atelier', 'atelier, forge, herboristerie, tissage']];
+  const leg = [['maison-1', 'maison de stade 1 : murs de bois'], ['maison-2', 'maison de stade 2 : murs de pierre'], ['maison-3', 'maison de stade 3 : murs de pierre et fer'], ['taverne', 'taverne, auberge'], ['caserne', 'caserne, capitainerie'], ['atelier', 'atelier, forge, herboristerie, tissage']];
   leg.forEach(([k, t], i) => {
     const col = i % 2, x = px + col * 300, y = py + Math.floor(i / 2) * 26;
-    const st = STYLE[k];
+    let st = STYLE[k];
+    if (SC.toit && k.startsWith('maison-')) st = { mur: MURS[+k.slice(-1)], toit: SC.toit.couleur };
     out.push(`<rect x="${x}" y="${y - 12}" width="26" height="18" fill="${st.mur}" stroke="#3f3424"/><rect x="${x + 3}" y="${y - 9}" width="20" height="12" fill="${st.toit}"/>`);
     out.push(text(x + 34, y + 2, t, { size: 12, anchor: 'start' }));
   });
   py += Math.ceil(leg.length / 2) * 26 + 6;
+  if (SC.toit) { out.push(text(px, py + 2, `Les toits des maisons ont la couleur du royaume : ${SC.toit.nom}.`, { size: 12, anchor: 'start', style: 'italic' })); py += 24; }
   out.push(`<rect x="${px}" y="${py - 12}" width="26" height="18" fill="#e6cf7a" stroke="#b49a4a"/>`); out.push(text(px + 34, py + 2, 'champ (on y lit qui le cultive)', { size: 12, anchor: 'start' }));
   out.push(`<rect x="${px + 300}" y="${py - 12}" width="26" height="18" fill="#e6d9b8" stroke="#b5a27a"/>`); out.push(text(px + 334, py + 2, 'place, marché', { size: 12, anchor: 'start' }));
   py += 34;
@@ -384,7 +439,7 @@ function panneauSousCarte() {
     for (const l of lines) wrap(l, 88).forEach((ln) => { out.push(text(px + 26, py, ln, { size: 11.5, anchor: 'start' })); py += 14; });
     py += 6;
   }
-  for (const c of SC.champs ?? []) {
+  for (const c of [...(SC.champs ?? []), ...(SC.fosses ?? [])]) {
     const ps = d.pnj.filter((p) => p.travail === c.nom && p.royaume === (SC.royaumes?.[0]));
     out.push(text(px + 26, py, `${c.nom[0].toUpperCase() + c.nom.slice(1)} : ${ps.length ? ps.map(who).join(', ') : 'libre'}`, { size: 12, anchor: 'start' })); py += 16;
   }
@@ -449,7 +504,8 @@ for (const e of eaux) {
     out.push(el(`fill="${SAND}" stroke="${SAND}" stroke-width="${f(16 * RW)}"`) + mouth(SAND, w + 16 * RW));
     out.push(mouth('#6b5b3e', w + 4.4));
     out.push(el(`fill="${SEA}" stroke="#6b5b3e" stroke-width="2.2"`));
-    out.push(mouth(SEA, w));
+    const k2 = k + (9 * RW + 6) / S, mx2 = e.cx + k2 * Math.cos(t), my2 = e.cy + k2 * Math.sin(t);
+    out.push(`<path d="M${f(X(e.cx))},${f(Y(e.cy))} L${f(X(mx2))},${f(Y(my2))}" stroke="${SEA}" stroke-width="${f(w)}"/>`);
     out.push(el(`fill="url(#vagues)" opacity="0.6"`));
   } else {
     out.push(el(`fill="#d9cfa8" stroke="#d9cfa8" stroke-width="10"`));
@@ -472,11 +528,13 @@ for (const r of routes) out.push(`<path d="${smooth(r.points)}" fill="none" stro
 
 // Glyphes des zones (triés de haut en bas pour bien se superposer)
 const glyphs = [];
-const avoid = SC ? data.lieux.filter((l) => ['trone', 'camp', 'mine', 'plage'].includes(l.type))
-  : data.lieux.filter((l) => ['ville', 'ville_crique', 'hameau', 'marchand', 'trone', 'camp', 'mine', 'plage'].includes(l.type));
+const avoid = SC ? data.lieux.filter((l) => ['trone', 'camp', 'mine', 'fosses', 'plage'].includes(l.type))
+  : data.lieux.filter((l) => ['ville', 'ville_crique', 'hameau', 'marchand', 'trone', 'camp', 'mine', 'fosses', 'plage'].includes(l.type));
 const scBlocks = SC ? [...(SC.batiments ?? []), ...(SC.champs ?? []).map((c) => ({ forme: c.forme })), ...(SC.places ?? []).map((c) => ({ forme: c.forme }))] : [];
 const nearBlock = (p) => scBlocks.some((b) => (b.forme ? inPoly(p, b.forme) : Math.abs(p[0] - b.x) < (b.w ?? 1) / 2 + 0.6 && Math.abs(p[1] - b.y) < (b.h ?? 1) / 2 + 0.6))
-  || (SC?.murailles ?? []).some((m) => inPoly(p, m.points));
+  || (SC?.murailles ?? []).some((m) => !m.ouverte && inPoly(p, m.points))
+  || (SC?.zones_libres ?? []).some((z) => inPoly(p, z))
+  || (SC?.fosses ?? []).some((c) => inPoly(p, c.forme)) || (SC?.quais ?? []).some((c) => inPoly(p, c.forme));
 const avoidR = { ville: 6, ville_crique: 0, hameau: 3, marchand: 3.5, camp: 3.8 };
 for (const z of data.zones) {
   const step0 = { montagne: 3.4, foret: 2.4, foret_colline: 2.9, foret_dense: 1.95, marais: 3.2 }[z.type];
@@ -527,6 +585,7 @@ const draw = {
   bateau: (l) => g.boat(X(l.x), Y(l.y), 0.8),
   navire_trone: (l) => g.bigShip(X(l.x), Y(l.y), color('port')),
   mine: (l) => g.mine(X(l.x), Y(l.y)),
+  fosses: (l) => g.pits(X(l.x), Y(l.y)),
   chateau: (l) => g.castle(X(l.x), Y(l.y) + 6, color('plaines')),
   pont_levis: (l) => g.bridge(X(l.x), Y(l.y), l.angle, 30, true),
   moulin: (l) => g.mill(X(l.x), Y(l.y)),
@@ -538,7 +597,7 @@ const order = (l) => (l.type === 'pont' || l.type === 'pont_levis' ? -1 : l.y);
 const HIDE_IN_SC = ['ville', 'ville_crique', 'hameau', 'marchand'];
 if (SC) drawSousCarte('sol');
 for (const l of [...data.lieux].sort((a, b) => order(a) - order(b))) {
-  if (SC && (HIDE_IN_SC.includes(l.type) || !inView([l.x, l.y], 4))) continue;
+  if (SC && (HIDE_IN_SC.includes(l.type) || (SC.cacher ?? []).includes(l.type) || !inView([l.x, l.y], 4))) continue;
   const svg = draw[l.type]?.(l) ?? '';
   out.push(SC ? sc(svg, X(l.x), Y(l.y)) : svg);
 }
@@ -554,7 +613,7 @@ for (const z of data.zones) {
 for (const e of eaux) if (e.nom) out.push(text(X(e.cx), Y(e.cy - e.ry) - 6, e.nom, { size: 11.5, style: 'italic', fill: '#24597a' }));
 for (const r of rivers) if (r.etiquette) out.push(text(X(r.etiquette[0]), Y(r.etiquette[1]), r.nom, { size: 11.5, style: 'italic', fill: '#24597a' }));
 for (const l of data.lieux) {
-  if (SC && (HIDE_IN_SC.includes(l.type) || l.type === 'camp' && !l.nom)) continue;
+  if (SC && (HIDE_IN_SC.includes(l.type) || (SC.cacher ?? []).includes(l.type) || l.type === 'camp' && !l.nom)) continue;
   if (l.type === 'ville' || l.type === 'ville_crique') {
     const [x, y] = l.etiquette ?? [l.x, l.y + 7];
     out.push(text(X(x), Y(y), l.nom, { size: 21, weight: 700, fill: l.couleur }));
@@ -565,7 +624,7 @@ for (const l of data.lieux) {
   else if (l.type === 'navire_trone') out.push(text(X(l.x), Y(l.y) + 26, l.nom, { size: 11, weight: 700 }));
   else if (l.type === 'chateau') out.push(text(X(l.x) - 8, Y(l.y) + 30, l.nom, { size: 11.5, weight: 700 }));
   else if (l.type === 'plage') out.push(text(X(l.x) - 4, Y(l.y) + 22, l.nom, { size: 12.5, weight: 700, fill: '#a3261a' }));
-  else if (l.type === 'mine' && l.nom) out.push(text(X(l.x), Y(l.y) + 22, l.nom, { size: 11 }));
+  else if ((l.type === 'mine' || l.type === 'fosses') && l.nom && !(SC && (SC.cacher ?? []).includes(l.type))) out.push(text(X(l.x), Y(l.y) + 22, l.nom, { size: 11 }));
 }
 
 // Rose des vents
@@ -592,7 +651,7 @@ const legend = [
   [g.throne(0, 2), 'trône dans la roche'], [`<g transform="scale(0.55)">${g.bigShip(0, 14, '#2f6a8f')}</g>`, 'grand navire (trône)'],
   [g.bridge(0, 0, 0, 30), 'pont'], [g.bridge(0, 0, 0, 24, true), 'pont-levis'],
   [g.mill(-4, 3), 'moulin'], [g.camp(-3, 2), 'camp de bandits'],
-  [g.mine(-4, 2), 'mine'], [g.sheep(0, 0), 'moutons'],
+  [g.pits(0, 2), 'fosses de minerai'], [g.sheep(0, 0), 'moutons'],
   [g.routeSample(0, 0), 'chemin'], [g.beach(0, 6), 'plage d’arrivée'],
   [g.rock(-7, 3) + g.rock(6, 4, 0.9), 'rochers (pas de plage)'], [`<ellipse rx="18" ry="9" fill="#6eb0d4" stroke="#3f7fa6" stroke-width="2"/>`, 'lac'],
   [g.mountain(-8, 10, 0.7) + g.mountain(8, 12, 0.65), 'montagnes'], [g.hill(-6, 8, 0.7) + g.tree(8, 6, 0.75), 'forêt de collines'],

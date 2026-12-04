@@ -1,28 +1,38 @@
 {
   "_lisez_moi": "Sous-carte du port : un zoom de ile.json (mêmes coordonnées), avec les bâtiments. Dessin : node scripts/carte-ile.mjs docs/refonte/cartes/port.json",
-  "titre": "Le port — sous-carte n° 1",
-  "sous_titre": "Proposition de Claude, à commenter. La ville fait le tour de la crique par le nord ; le quai et les barques au milieu ; le grand navire-trône au centre ; le quartier de la forge à l'est, de l'autre côté du chemin ; le hameau du fer dans le marécage, à l'est.",
+  "titre": "Le port — sous-carte n° 2",
+  "sous_titre": "Après les retours de l'utilisateur : un grand quai de bois au nord de la crique, chaque bateau à sa place ; le palais flottant (la salle du trône) relié au quai par une passerelle ; deux tours de guet à l'entrée de la crique ; les fosses de minerai du marécage, une par famille.",
   "vue": [3, 45, 36, 25],
   "echelle": 30,
   "royaumes": ["port"],
+  "toit": { "nom": "bois goudronné", "couleur": "#5e4a3a" },
+  "cacher": ["navire_trone", "bateau", "fosses"],
+  "quais": [
+    { "nom": "le grand quai", "forme": [[12.8,56.2],[14.4,55.0],[21.6,55.0],[23.2,56.2],[23.0,57.6],[13.0,57.6]] },
+    { "forme": [[14.05,57.6],[14.35,57.6],[14.35,59.6],[14.05,59.6]], "sens": "vertical" },
+    { "forme": [[15.85,57.6],[16.15,57.6],[16.15,59.6],[15.85,59.6]], "sens": "vertical" },
+    { "forme": [[17.6,57.6],[18.4,57.6],[18.4,61.5],[17.6,61.5]], "sens": "vertical" },
+    { "forme": [[21.15,57.6],[21.45,57.6],[21.45,59.6],[21.15,59.6]], "sens": "vertical" }
+  ],
   "batiments": [
-    { "nom": "Le grand navire (la reine, la cour, l'intendance, le trésor)", "type": "repere", "x": 17.5, "y": 60.0, "ref": "navire_port" },
+    { "nom": "Le palais flottant (la reine, la cour, l'intendance, le trésor)", "type": "palais", "x": 18.0, "y": 62.6, "w": 4.4, "h": 2.0, "ref": "navire_port", "drapeau": "#2f6a8f", "note": "un bâtiment sur un ponton, amarré au bout de la passerelle : la salle du trône" },
     { "nom": "Capitainerie et cachot", "type": "capitainerie", "x": 21.6, "y": 52.2, "w": 1.6, "h": 1.1, "ref": "capitainerie_port", "drapeau": "#2f6a8f" },
     { "nom": "Taverne « Le Gosier salé »", "type": "taverne", "x": 24.6, "y": 53.3, "w": 1.6, "h": 1.1, "ref": "taverne_port", "note": "la louée ; l'ardoise ; les lits" },
     { "nom": "Étal du quai", "type": "etal", "x": 18.6, "y": 53.5 },
     { "nom": "Puits", "type": "puits", "x": 19.9, "y": 53.6 },
-    { "nom": "Le quai", "type": "quai", "x": 16.0, "y": 55.6, "w": 0.5, "h": 2.2 },
-    { "nom": "Barque des Marée", "type": "barque", "x": 15.0, "y": 56.8, "ref": "barque_maree" },
-    { "nom": "Barque de Jopic", "type": "barque", "x": 17.0, "y": 57.2, "ref": "barque_ecaille" },
-    { "nom": "Grand bateau des Filet", "type": "grand_bateau", "x": 20.8, "y": 57.4, "ref": "bateau_filet" },
-    { "nom": "Barque de Fañch", "type": "barque", "x": 22.9, "y": 59.4, "ref": "barque_bigorneau" },
-    { "nom": "Barque de Rozenn", "type": "barque", "x": 22.6, "y": 62.0, "ref": "barque_goemon" },
-    { "nom": "Maison Comptoir", "type": "maison", "stade": 2, "x": 16.2, "y": 52.4, "ref": "maison_comptoir" },
-    { "nom": "Maison Marée", "type": "maison", "stade": 3, "x": 14.0, "y": 52.6, "w": 1.0, "h": 0.8, "ref": "maison_maree" },
-    { "nom": "Maison Serpolet", "type": "maison", "stade": 2, "x": 12.0, "y": 53.1, "ref": "maison_serpolet" },
-    { "nom": "Herboristerie", "type": "herboristerie", "x": 10.6, "y": 54.5, "w": 1.2, "h": 0.9, "ref": "herboristerie_port", "etiquette": true },
-    { "nom": "Maison Racine", "type": "maison", "stade": 1, "x": 9.0, "y": 53.0, "ref": "maison_racine" },
-    { "nom": "Maison Écaille", "type": "maison", "stade": 1, "x": 7.8, "y": 54.4, "ref": "maison_ecaille" },
+    { "nom": "Barque des Marée", "type": "barque", "x": 13.3, "y": 58.9, "ref": "barque_maree" },
+    { "nom": "Barque de Jopic", "type": "barque", "x": 15.1, "y": 58.9, "ref": "barque_ecaille" },
+    { "nom": "Barque de Fañch", "type": "barque", "x": 16.9, "y": 58.9, "ref": "barque_bigorneau" },
+    { "nom": "Grand bateau des Filet", "type": "grand_bateau", "x": 19.8, "y": 59.0, "ref": "bateau_filet" },
+    { "nom": "Barque de Rozenn", "type": "barque", "x": 22.3, "y": 58.9, "ref": "barque_goemon" },
+    { "nom": "Tour de guet du nord", "type": "tour", "x": 7.7, "y": 55.3, "w": 1.0, "h": 1.0, "drapeau": "#2f6a8f", "note": "un garde y voit qui entre dans la crique, et la rue du quai" },
+    { "nom": "Tour de guet du sud", "type": "tour", "x": 8.6, "y": 61.4, "w": 1.0, "h": 1.0, "drapeau": "#2f6a8f", "note": "un garde y voit l'entrée de la crique et le chemin du confluent" },
+    { "nom": "Maison Écaille", "type": "maison", "stade": 1, "x": 6.6, "y": 53.2, "ref": "maison_ecaille" },
+    { "nom": "Maison Racine", "type": "maison", "stade": 1, "x": 8.6, "y": 52.6, "ref": "maison_racine" },
+    { "nom": "Herboristerie", "type": "herboristerie", "x": 11.0, "y": 53.9, "w": 1.2, "h": 0.9, "ref": "herboristerie_port", "etiquette": true },
+    { "nom": "Maison Serpolet", "type": "maison", "stade": 2, "x": 12.4, "y": 52.4, "ref": "maison_serpolet" },
+    { "nom": "Maison Marée", "type": "maison", "stade": 3, "x": 14.3, "y": 52.6, "w": 1.0, "h": 0.8, "ref": "maison_maree" },
+    { "nom": "Maison Comptoir", "type": "maison", "stade": 2, "x": 16.3, "y": 52.4, "ref": "maison_comptoir" },
     { "nom": "Maison Filet", "type": "maison", "stade": 2, "x": 23.2, "y": 50.9, "ref": "maison_filet" },
     { "nom": "Maison à vendre", "type": "maison", "stade": 1, "x": 19.6, "y": 50.8, "ref": "maison_libre_port" },
     { "nom": "La forge du quai", "type": "forge", "x": 26.8, "y": 55.4, "w": 1.3, "h": 1.0, "ref": "forge_port", "etiquette": true },
@@ -33,26 +43,38 @@
     { "nom": "Maison Rouille", "type": "maison", "stade": 2, "x": 30.0, "y": 52.9, "ref": "maison_rouille" },
     { "nom": "Maison Pioche", "type": "maison", "stade": 1, "x": 31.7, "y": 52.3, "ref": "maison_pioche" },
     { "nom": "Maison Filon", "type": "maison", "stade": 1, "x": 32.1, "y": 54.6, "ref": "maison_filon" },
-    { "nom": "Maison Grisou", "type": "maison", "stade": 1, "x": 30.4, "y": 55.5, "ref": "maison_grisou" },
-    { "nom": "La mine de fer", "type": "repere", "x": 35.5, "y": 57.5, "travail": "mine", "royaume": "port" }
+    { "nom": "Maison Grisou", "type": "maison", "stade": 1, "x": 30.4, "y": 55.5, "ref": "maison_grisou" }
   ],
   "places": [
-    { "nom": "le quai", "forme": [[17.4,52.9],[20.4,52.8],[20.6,54.2],[17.4,54.3]] }
+    { "nom": "la rue du quai", "forme": [[17.4,52.9],[20.4,52.8],[20.6,54.2],[17.4,54.3]] }
+  ],
+  "fosses": [
+    { "nom": "fosse 1", "forme": [[33.2,55.6],[35.0,55.4],[35.2,56.8],[33.4,57.0]] },
+    { "nom": "fosse 2", "forme": [[35.8,56.2],[37.6,56.0],[37.8,57.4],[36.0,57.6]] },
+    { "nom": "fosse 3", "forme": [[33.6,58.2],[35.4,58.0],[35.6,59.4],[33.8,59.6]] },
+    { "nom": "fosse 4", "forme": [[36.2,58.6],[38.0,58.4],[38.2,59.8],[36.4,60.0]] }
+  ],
+  "zones_libres": [
+    [[5,50],[25,50],[25,57.8],[5,57.8]]
   ],
   "chemins": [
-    { "points": [[7.6,55.4],[10.6,55.6],[13.6,54.4],[17.0,54.6],[21.0,54.5],[23.8,54.4],[26.0,55.4]] },
+    { "points": [[6.6,54.3],[9.0,54.0],[10.6,54.8],[13.6,54.4],[17.0,54.6],[21.0,54.5],[23.8,54.4],[26.0,55.4]] },
     { "points": [[21.6,51.4],[21.8,49.6]] },
-    { "points": [[27.2,58.0],[29.6,61.5],[30.4,63.4]] }
+    { "points": [[27.2,58.0],[29.6,61.5],[30.4,63.4]] },
+    { "points": [[31.4,55.6],[32.6,57.4],[35.6,57.7],[38.6,58.0]] }
   ],
   "etiquettes": [
     { "texte": "la ville de la crique", "x": 16.0, "y": 49.4, "gras": true },
     { "texte": "hameau du fer", "x": 31.4, "y": 50.4, "gras": true },
-    { "texte": "le quartier de la forge", "x": 31.8, "y": 59.0 }
+    { "texte": "le quartier de la forge", "x": 31.8, "y": 60.2 },
+    { "texte": "les fosses de minerai", "x": 35.8, "y": 54.4 }
   ],
   "notes": [
-    "La ville fait le tour de la crique par le nord : on la longe par la rue du quai.",
-    "Le grand navire, au milieu de la crique, n'est accessible qu'en barque : le trône et le trésor sont donc faciles à défendre… et à encercler.",
+    "Le grand quai de bois empiète sur la crique, au nord : chaque bateau a sa place entre deux pontons. C'est là qu'on améliore les bateaux (les constructeurs y viennent).",
+    "Le palais flottant : un bâtiment sur un ponton, la salle du trône, relié au quai par une passerelle. Une seule entrée, facile à garder ; mais on peut l'approcher en barque.",
+    "Deux tours de guet, de part et d'autre de l'entrée de la crique : des postes de garde, avec une vue large (ce qui entre par la mer, la rue du quai, le chemin du confluent).",
+    "Le marécage : une extraction de minerai à la mode médiévale. Des parcelles drainées, creusées à la pelle, une par famille (fosse 1 à 4), et pas une mine commune.",
     "Le quartier de la forge est de l'autre côté du chemin 1 : armuriers, pêcheurs de l'est.",
-    "Le hameau du fer est à quelques pas, dans le marécage, sur le chemin du centre."
+    "Les toits de la ville sont en bois goudronné : c'est la couleur du port (chaume dans les plaines, lauze dans les montagnes)."
   ]
 }

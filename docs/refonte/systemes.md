@@ -29,6 +29,12 @@
 ## 2. Le monde
 - **L'île** (`cartes/ile.json`, dessinée par `node scripts/carte-ile.mjs`) : ronde ; **les plaines** à l'est et au sud-est (le premier royaume du joueur, la plage d'arrivée au sud), **le port** autour d'une crique à l'ouest, **les montagnes** au nord ; la forêt du nord (et son lac de volcan), la forêt noire au sud, le marécage, le petit massif, deux bois au centre ; deux rivières et leurs ponts ; **six chemins** ; **le comptoir de la guilde** au carrefour du centre.
 - **Les forêts, les bois, le petit massif et les ponts hors des villes n'appartiennent à personne.**
+- **Les sous-cartes** (`cartes/plaines.json`, `port.json`, `montagnes.json`, `comptoir.json`, n° 2 après les retours de l'utilisateur) : chaque maison et lieu de travail de `pnj.json` y est placé.
+  - **Plaines** : le château et sa cour (caserne, une maison noble) sur une vraie presqu'île, derrière ses douves et son pont-levis ; la taverne au pied du pont-levis ; un petit mur en amont protège une partie de la ville ; le hameau des moulins juste au nord ; les bûcherons dans le bois des plaines.
+  - **Port** : un grand quai de bois au nord de la crique, chaque bateau à sa place (on y améliore les bateaux) ; **le trône est dans un palais flottant**, relié au quai par une passerelle ; deux tours de guet à l'entrée de la crique ; **pas de mine : des fosses de minerai** dans le marécage, creusées à la pelle, **une par famille**.
+  - **Montagnes** : peu de murailles, la roche fait le reste (un mur devant la ville, de part et d'autre de la rivière, et sur les flancs).
+  - **Comptoir** : adossé à la grande rivière, ceint d'une muraille épaisse, une seule porte ; **le marché est devant la porte** (la partie la plus accessible), la halle et son coffre au fond, contre la rivière.
+  - *Identité visuelle (proposition)* : **les toits ont la couleur du royaume** (chaume dans les plaines, bois goudronné au port, lauze dans les montagnes) ; **les murs montrent le stade** de la maison (bois, pierre, pierre et fer).
 - **Le temps** : **une journée = 10 minutes** ; *une semaine = 5 jours (repris de la v0.2)* ; ***une année = 10 jours*** (*proposition, ~1 h 40*).
 - **L'âge** : **on naît à 10 ans et on travaille tout de suite** ; jeune (10-20), adulte (20-40), vieux (40-50) ; **mort de vieillesse à 50 ans**.
 - **Les mêmes lois partout.**
@@ -50,7 +56,7 @@
 ### S2. Les rôles
 | Famille | Rôles | Où |
 |---|---|---|
-| **Récoltants** | fermier (blé), bûcheron (bois), carrier (pierre), mineur (fer), berger (moutons), pêcheur (poisson) | là où est la ressource |
+| **Récoltants** | fermier (blé), bûcheron (bois), carrier (pierre), mineur (fer, extrait à la pelle dans les fosses du marécage), berger (moutons), pêcheur (poisson) | là où est la ressource |
 | **Récoltant et cuisinier** | **herboriste** (herbes, lin ; il récolte lui-même en tournée en forêt) | **le port seulement** |
 | **Cuisinier et acheteur** | **meunier** (farine ; il cuisine ; le boulanger a disparu) | **les plaines seulement** |
 | **Artisan et cuisinier** | **tisserand** (vêtements ; il cuisine) | **les montagnes seulement** |
@@ -69,7 +75,7 @@
 
 ### S4. Les paliers (bois < bois + pierre < bois + pierre + fer)
 - **Le bois est très commun, la pierre moins, le fer est rare** ; **un objet de palier supérieur demande aussi les matières des paliers inférieurs.**
-- **S'améliorent en trois paliers** : **les outils** (des outils pour chaque métier), **les lieux de travail** (moulin, herboristerie, atelier de tissage, atelier de l'outilleur, forge, taverne, **le bateau du pêcheur**), **les maisons**, **les armes et armures**. *Les champs, coupes, carrière et mine ne s'améliorent pas : c'est l'outil qui fait la différence.* *V10 : le sac du marchand, peut-être.*
+- **S'améliorent en trois paliers** : **les outils** (des outils pour chaque métier), **les lieux de travail** (moulin, herboristerie, atelier de tissage, atelier de l'outilleur, forge, taverne, **le bateau du pêcheur**), **les maisons**, **les armes et armures**. *Les champs, coupes, carrière et fosses ne s'améliorent pas : c'est l'outil qui fait la différence.* *V10 : le sac du marchand, peut-être.*
 - **On peut toujours tout faire à la main, en plus lent** : c'est le palier 0.
 - **Les vêtements** (laine + lin, chez le tisserand) **protègent comme une armure légère et servent de rembourrage aux armures** : une armure du port demande un vêtement des montagnes.
 - *Voit* : le palier dans la main (bois, pierre, fer), la maison, le bateau. *Liens* : S5, S6, S12.
@@ -175,7 +181,7 @@
 ### S17. Les marchands et la guilde
 - **Tous les marchands fonctionnent pareil** : **omniscients sur les prix**, ils achètent bas et revendent haut, remplissent les commandes de l'ardoise ; **un gros sac** ; **ils commercent avec tout le monde (l'argent n'a pas d'odeur)**.
 - **Sur la route, ils sont à leur charge** : **tous peuvent être attaqués** (*leur équipement, et une escorte de l'ardoise s'ils veulent*).
-- **La guilde** : son **comptoir** au carrefour ; **elle ne protège qu'au comptoir** ; **sa loi : un crime au comptoir → l'interdiction de commerce avec tous les marchands, et le prix du sang pour se racheter**. **Les bandits y vendent leur butin.** **La guilde refuse toujours la poule.**
+- **La guilde** : son **comptoir** au carrefour, **adossé à la rivière et ceint d'une muraille, le marché devant la porte** ; **elle ne protège qu'au comptoir** ; **sa loi : un crime au comptoir → l'interdiction de commerce avec tous les marchands, et le prix du sang pour se racheter**. **Les bandits y vendent leur butin.** **La guilde refuse toujours la poule.**
 - **L'échelle** : journalier → **marchand d'État** (impôt au royaume) → **marchand de la guilde** (**droit d'entrée cher, mais impôt plus bas au comptoir** ; exclu s'il ne paie plus la cotisation). *Seuil d'entrée plus haut que le seuil de sortie.* **Les embuscades font redescendre** ; *un bandit riche peut acheter sa place*.
 - *Voit* : les marchands sur les chemins, la marque de la guilde, le comptoir (lieu de savoir : toutes les transactions). *Liens* : S7, S8, S14, S16.
 
@@ -283,7 +289,7 @@
 ### 5.4 Les trous (pas encore conçus)
 - **Les équations et les chiffres** (S6, S7, S10, l'usure, les seuils).
 - **L'interface** (le carnet, l'ardoise, le HUD, les dialogues).
-- **Les sous-cartes** (l'intérieur des villes, des hameaux, du comptoir).
+- **Les sous-cartes des camps de bandits et des forêts** (les villes et le comptoir sont faits).
 - **Les objets du joueur.**
 
 ---

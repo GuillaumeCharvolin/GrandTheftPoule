@@ -83,7 +83,14 @@
 6. ***Les naufragés***, rares.
 7. ***Le bandit se range*** quand il peut payer un lit et prendre une annonce.
 
-## 7. Questions
+## 7. Validé (réponses de l'utilisateur à la v2)
+1. **Les annonces de places et leurs conditions : validées.** **On garde la chaise musicale** (quand une place se libère, la relève monte, et c'est la place du bas qui s'annonce).
+2. **Le nombre d'annonces du peuple dépend des maisons disponibles dans le village et des terrains de production disponibles** ; **c'est le roi qui gère ça globalement** (il fait construire, défricher, il attribue), **et le tavernier se contente de mettre l'annonce**.
+3. **Les naufragés** : validés.
+4. **Celui qui ne peut pas payer l'impôt donne ce qu'il a** : validé.
+5. **Les bandits auront sans doute des règles spéciales** : on les regarde dans le brainstorm « bandits, lois, justice ».
+
+## 8. Les questions d'origine (v2)
 1. **Les annonces de places** et leurs conditions (une arme pour la garde, être choisi par le maître pour le peuple, un haut fait pour la noblesse) : c'est ce que tu imaginais ?
 2. **Le tavernier responsable des places du peuple** : d'accord ? (*Il n'en décide pas le nombre : ce sont les maîtres, les patrons et les lieux libres qui le font ; lui, il les affiche et il est le lieu de rencontre.*)
 3. **Les naufragés** comme nouveaux venus rares : ça te va comme « pas le truc classique » ?

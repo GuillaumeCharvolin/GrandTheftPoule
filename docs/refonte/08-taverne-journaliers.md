@@ -93,7 +93,19 @@
 - **Une ardoise qui déborde** : *parade : on ne commande que ce qui manque sur place.*
 - **Une commande que personne ne peut remplir** (la pierre quand la carrière est vide) : *elle expire ; le prix monte ; c'est visible et ça raconte quelque chose.*
 
-## 10. Questions
+## 10. Validé, et à amener dans le temps
+- **L'ardoise des commandes est validée** (« ce n'est pas ce que j'imaginais, mais c'est bien mieux ») ; **les risques sont réels**, et **il faut l'amener progressivement pour que ça fasse sens**.
+- *Proposition d'étapes (pour l'écrémage et la construction)* :
+
+| Étape | Ce qu'on ajoute | Ce qu'on peut déjà vérifier |
+|---|---|---|
+| 1 | **des commandes simples, sans chaîne** : des services (bâtir, escorter) et des biens qu'on va chercher ; le joueur et les PNJ les prennent | le joueur vit de l'ardoise ; les PNJ s'en servent |
+| 2 | **les commandes des artisans** : l'outil commandé est fabriqué à la demande | la demande crée la production |
+| 3 | **les chaînes** : une commande peut en faire naître une autre (la houe → la pierre) | les chaînes aboutissent ; pas de boucle sans fin |
+| 4 | **le marchand relie les ardoises** des trois royaumes | le commerce entre royaumes naît des commandes |
+| 5 | **les chefs écrivent aussi** (escorte de la collecte, chasse aux bandits, la poule…) | les quêtes naissent du royaume |
+
+## 11. Questions (premières réponses de l'utilisateur ci-dessus)
 1. **L'ardoise comme lieu où se fabrique la demande** (une commande = le « Sinon » d'une décision qui existe déjà) : c'est bien ce que tu imaginais ?
 2. **La vie de tous les jours hors de l'ardoise** (la nourriture chez le cuisinier, ce qui est en vente sur place) : d'accord ?
 3. **De 7 h à 8 h**, le joueur prend plusieurs commandes ; un PNJ une seule : d'accord ?

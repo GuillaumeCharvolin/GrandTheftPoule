@@ -93,7 +93,9 @@
 
 ### Validé
 - **Le graphe des relations, tel que proposé, est validé.** (*Les paliers en mots de la v0.2 : ennemi, hostile, méfiant, connaissance, ami, proche, sauf avis contraire.*)
-- **Un peu de hasard est permis**, par-ci par-là (comme dans *RimWorld*). *Remarque de Claude : on le garde pour la variété (une approche qui réussit ou non, une interaction plutôt qu'une autre), pas pour ce que le joueur doit pouvoir prévoir pour faire un plan (où travaille quelqu'un, quand il rentre chez lui).*
+- **Le hasard : la règle (précisée par l'utilisateur)** :
+  - **permis dans les choix des PNJ** : un marchand qui choisit un royaume plutôt qu'un autre, une interaction plutôt qu'une autre, une approche amoureuse qui réussit ou non ;
+  - **interdit sur les conséquences d'une action** : pas de « j'essaie de voler, 70 % de chances que ça passe ». **Une action réussit ou échoue pour une raison qu'on peut voir** (on m'a vu ou non, j'ai l'outil ou non, il dort ou non).
 
 ## 7. Les maisons : à qui elles sont, et à qui elles passent
 Question de l'utilisateur : en couple, une des deux maisons se vide. Revient-elle à l'enfant devenu adulte ? Si son propriétaire meurt, revient-elle au roi, qui la revend ?
@@ -110,6 +112,8 @@ Question de l'utilisateur : en couple, une des deux maisons se vide. Revient-ell
 
 - *Ce que ça crée* : des **maisons vides** qui se voient (à acheter, ou à cambrioler), une **raison pour le trésor** de gagner de l'or (revendre les maisons des morts), et **de la place pour les nouveaux** sans script : un village où l'on meurt beaucoup se remplit de maisons à vendre.
 
-### Questions
-1. Ce tableau te va-t-il ?
-2. Une maison vendue au roi : il la **rachète** (de l'or sort du trésor), ou il la **récupère seulement** à la mort sans héritier ?
+### Validé
+- Le tableau est validé.
+
+### Question
+- Une maison vendue au roi : il la **rachète** (de l'or sort du trésor), ou il la **récupère seulement** à la mort sans héritier ?

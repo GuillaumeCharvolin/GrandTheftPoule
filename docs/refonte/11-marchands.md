@@ -31,6 +31,40 @@
 
 *Ce qui est retiré des versions 2 et 3* : la loi de la guilde partout sur l'île, les marchands « presque inattaquables », la séparation marchands d'État / marchands libres (sauf la maison et l'impôt), « ils n'achètent qu'aux gens en règle ».
 
+### ★ Comment on entre et on sort de la guilde (idée de l'utilisateur : **les marchands d'État essaient de devenir marchands de la guilde s'ils s'enrichissent, et ceux de la guilde redeviennent marchands d'État s'ils s'appauvrissent : une tension, qui peut même être liée aux bandits**)
+
+*L'échelle des marchands, de bas en haut* :
+
+| Échelon | Comment on y entre | Comment on en sort |
+|---|---|---|
+| **Journalier** | sans place (`09`) | prendre une annonce de place |
+| **Marchand d'État** | *une annonce de place de marchand dans un royaume (le tavernier l'affiche ; leur nombre dépend des maisons et des étals, géré par le roi)* ; ou la relève d'un marchand | *monter dans la guilde (en s'enrichissant), ou tomber journalier (ruiné)* |
+| **Marchand de la guilde** | ***acheter sa place*** *: payer **le droit d'entrée** quand une maison du comptoir est libre (l'aubergiste l'affiche)* | ***ne plus pouvoir payer la cotisation*** *de la guilde → exclu : il quitte le comptoir et redevient marchand d'État (s'il trouve une place) ou journalier* |
+
+| # | Règle (*proposition*) |
+|---|---|
+| E1 | *Quand une place de la guilde est annoncée · si un marchand a assez d'or pour **le droit d'entrée** en gardant de quoi commercer · alors il l'achète et s'installe au comptoir · sinon il continue d'épargner.* |
+| E2 | *Chaque semaine, la guilde réclame **une cotisation** à ses membres · celui qui ne peut pas la payer est exclu, et **sa maison du comptoir revient à la guilde, qui l'annonce** (la chaise musicale, mais par l'or).* |
+| E3 | ***Le seuil pour entrer est plus haut que le seuil pour sortir*** *: on ne fait pas l'aller-retour chaque semaine.* |
+
+*Pourquoi on veut entrer, et pourquoi on peut préférer rester* :
+
+| | Marchand d'État | Marchand de la guilde |
+|---|---|---|
+| Ce qu'il paie | l'impôt du royaume | le droit d'entrée, puis la cotisation |
+| Ce qui le protège | *la garde de son royaume (la règle du capitaine : escorte s'il a assez de gardes)* | le comptoir, la seule zone sûre de l'île (son or y est à l'abri) |
+| Ses avantages | *les commandes de son royaume (l'intendant, le roi)* | *le prestige ; commercer sans dépendre d'aucun roi* |
+
+### La tension, et le lien avec les bandits
+- ***Les royaumes perdent leurs marchands qui réussissent*** *: chaque marchand qui monte dans la guilde ne paie plus l'impôt au roi. **De quoi fâcher un roi** (pour plus tard : taxer les marchands de la guilde à l'entrée de ses villes, ou les interdire).*
+- ***Les bandits font tomber les marchands*** *: un marchand d'État volé plusieurs fois s'appauvrit ; un marchand de la guilde qui perd ses chargements ne paie plus sa cotisation et redescend. **Les embuscades font bouger l'échelle.***
+- ***Et l'argent n'a pas d'odeur*** *: **un bandit qui a amassé assez de butin peut acheter sa place dans la guilde** (sauf s'il est interdit de commerce pour un crime au comptoir). Il est à l'abri au comptoir… mais toujours recherché dans les royaumes où on l'a vu attaquer. **Un bandit devenu marchand**, sans une ligne de script.*
+- *Dans l'autre sens : **un marchand ruiné, devenu journalier, qui souffre trop, peut finir bandit**, et tendre des embuscades à ses anciens collègues.*
+
+### Le remplacement des marchands
+- *Un marchand **d'État** qui meurt : **sa relève** (son apprenti) prend sa place ; sinon, **une annonce** dans son royaume.*
+- *Un marchand **de la guilde** qui meurt : **sa maison du comptoir revient à la guilde, qui l'annonce** ; elle va au marchand d'État le plus riche qui veut monter (E1).*
+
 ---
 
 ## 1. (v2) L'articulation proposée : la guilde des marchands

@@ -224,7 +224,7 @@
 ### S20b. Le combat et la nuit
 - **Le combat : comme le MVP** (points de vie, coups, **0 PV = assommé**, achever = tuer, la dague dans le dos) ; **les armures réduisent les dégâts** ; **des traits ajoutent des points de vie** (*fort*…).
 - **La nuit : comme le MVP** ; **on voit moins loin** ; **globalement, on va dormir** (chez soi, ou à la taverne).
-- **Les points de vue** (idée de l'utilisateur) : **on peut monter sur les tours de guet et certains points des murailles pour voir plus loin** (la caméra montre plus) ; *tout est simulé en permanence, donc on voit vraiment ce qui se passe au loin*. **Validé : la même règle pour les PNJ**, *avec trois portées de vue* : **réduite** (la nuit, la forêt noire, les creux), **normale**, **grande** (les points de vue) ; un garde sur une tour est témoin de plus loin (S15), le guetteur d'une bande voit le chemin (S16).*
+- **Les points de vue** (idée de l'utilisateur) : **on peut monter sur les tours de guet et certains points des murailles pour voir plus loin** (la caméra montre plus) ; *tout est simulé en permanence, donc on voit vraiment ce qui se passe au loin*. **Validé : la même règle pour les PNJ**, *avec trois portées de vue* : **réduite** (la nuit, la forêt noire, les creux), **normale**, **grande** (les points de vue) ; un garde sur une tour est témoin de plus loin (S15), le guetteur d'une bande voit le chemin (S16).
 
 ### S21. L'information
 - **Hors du lore** : **le HUD** (or, faim, étoiles, marque de la guilde, commandes), **les dialogues** (ce que dit un PNJ, ses traits), **les bulles des PNJ entre eux**, **l'ardoise**, *le carnet* (les gens rencontrés, leurs traits, ce qu'ils pensent de nous, ses propres traits, qui tient la poule).

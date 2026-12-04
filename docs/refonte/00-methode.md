@@ -4,6 +4,8 @@
 > **Décision de l'utilisateur (séance 2)** : pas de nouveau MVP. On conçoit **tout** le jeu en détail (tous les rôles, tous les PNJ, tous les lieux, toutes les interactions entre systèmes), on fait **un plan d'implémentation complet**, puis on construit d'un bloc, et on teste le royaume complet. Le temps de code est du côté de Claude ; le problème de la v0.2 était la conception au fil de l'eau.
 > Sources reprises : `GDD.md`, `journal-design.md` (Q1 à Q26 et suivantes), `bilan-v0.2.md`, le brainstorm de `idees-en-vrac.md`, `carte-systemes.md`.
 
+> **Décision de l'utilisateur (V1)** : on conçoit d'abord **la version ultime du jeu (la « v10 »)**, où tout fonctionne parfaitement ensemble ; **ensuite seulement, on écrème** les idées pour la v1 (code v0.3). Une idée de simplification se note « V1 ? » au lieu de remplacer l'idée complète.
+
 ## 1. Les règles du jeu (pour nous)
 
 1. **Trois niveaux de conception**, tous écrits et validés **avant** l'implémentation :

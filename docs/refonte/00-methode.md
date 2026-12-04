@@ -23,17 +23,17 @@
 | # | Séance | Ce qu'on tranche | État |
 |---|---|---|---|
 | 1 | **La vision** | L'expérience, le joueur, le ton, ce qu'on ne fera pas | fait (`01-vision.md`) |
-| 2 | **Le monde à l'échelle 1** | Combien de villages / royaumes pour la première version, la carte, le rythme du temps (journées plus courtes, un événement par jour) | en cours (`02-monde.md`) |
-| 3 | **L'information** | La table des canaux (yeux, voix, coureur, cloche, crieur…), qui sait quoi, les triches assumées, le garde absent | |
-| 4 | **Les PNJ** | Routines, états visibles (voit, dort, mange, ivre, distrait…), réactions immédiates, désirs simples (« X veut l'objet Y »), comment ils le disent ; **leurs interactions entre eux** (ce qui remplace les Jokers) ; les quêtes qu'ils proposent. **Commencée par les rôles, les rangs, les charges et les missions** (demande de l'utilisateur) | en cours (`04-roles.md`) |
-| 5 | **Le personnage** | Savoir-faire appris auprès de maîtres, rang, or, possessions, alliés ; ce qu'on sait faire au départ ; la mort (Q19) | |
-| 6 | **Les outils et les objets** | La boîte à outils (bière, pain, poule, pomme, farine, vêtements…), leurs effets, où on les trouve | |
-| 7 | **La loi et le crime** | Ce qui est un crime, le témoin qui court, l'alerte, le bannissement, la vigilance ; le meurtre (trois règles) | |
-| 8 | **Le social** | Les avis (paliers en mots), parler, demander, alliés ; ce qu'on garde des rumeurs | |
-| 9 | **La maison et l'économie** | Travailler, acheter une maison, stocker, cultiver ; prix ; d'où vient l'or | |
-| 10 | **Les ambitions** | Monter en rang (règle simple, chemins libres), devenir roi, héros, marchand ; la chaise musicale | |
-| 11 | **Les quêtes** | La réserve de quêtes écrites à la main : leur forme, qui les donne, comment on les résout librement, les récompenses (les Jokers sont abandonnés : voir séance 4) | |
-| 12 | **L'interface** | Carnet, carte, indications, ce qui s'affiche (sans mur de texte) | |
+| 2 | **Le monde à l'échelle 1** | Combien de villages / royaumes pour la première version, la carte, le rythme du temps (journées plus courtes, un événement par jour) | fait : la carte v4 (`cartes/`) ; la semaine à jours fixes est remplacée par la vie organique |
+| 3 | **L'information** | La table des canaux (yeux, voix, coureur, cloche, crieur…), qui sait quoi, les triches assumées, le garde absent | en partie : les yeux et le témoin (`10`), l'ardoise (`08`), la poule qui caquette (`13`) ; **reste à rassembler** |
+| 4 | **Les PNJ** | Routines, états visibles (voit, dort, mange, ivre, distrait…), réactions immédiates, désirs simples (« X veut l'objet Y »), comment ils le disent ; **leurs interactions entre eux** (ce qui remplace les Jokers) ; les quêtes qu'ils proposent. **Commencée par les rôles, les rangs, les charges et les missions** (demande de l'utilisateur) | fait pour l'essentiel : `04`, `05`, `07`, `09`, `12`, et `contenu/pnj.json` |
+| 5 | **Le personnage** | Savoir-faire appris auprès de maîtres, rang, or, possessions, alliés ; ce qu'on sait faire au départ ; la mort (Q19) | en partie : le joueur commence journalier (`08`, `09`), il progresse par les traits (`12`) ; **restent : ses gestes, la mort, le départ** |
+| 6 | **Les outils et les objets** | La boîte à outils (bière, pain, poule, pomme, farine, vêtements…), leurs effets, où on les trouve | en partie : ressources, recettes, outils, vêtements (`05`, `06`) ; **restent : les objets du joueur (bière, cadeaux…)** |
+| 7 | **La loi et le crime** | Ce qui est un crime, le témoin qui court, l'alerte, le bannissement, la vigilance ; le meurtre (trois règles) | fait (`10`) |
+| 8 | **Le social** | Les avis (paliers en mots), parler, demander, alliés ; ce qu'on garde des rumeurs | en partie : relations et traits (`07`, `12`) ; **reste : parler, ce qu'on peut demander** |
+| 9 | **La maison et l'économie** | Travailler, acheter une maison, stocker, cultiver ; prix ; d'où vient l'or | en partie (`06`, `07`, `11`, `13` : l'œuf) ; **restent : les équations et les chiffres** |
+| 10 | **Les ambitions** | Monter en rang (règle simple, chemins libres), devenir roi, héros, marchand ; la chaise musicale | en partie : places, chevalier, piste pour devenir roi (`09`, `13`) |
+| 11 | **Les quêtes** | La réserve de quêtes écrites à la main : leur forme, qui les donne, comment on les résout librement, les récompenses (les Jokers sont abandonnés : voir séance 4) | en partie : l'ardoise des commandes (`08`) |
+| 12 | **L'interface** | Carnet, carte, indications, ce qui s'affiche (sans mur de texte) | à faire |
 | — | **La vie organique** (ajoutée, V1) | Besoins, moyens, ressources, paliers, nourritures, artisans, or, prix : `06-vie-organique.md` ; les règles de décision : `07-decisions.md` | en cours |
 | B1 | **Brainstorm : bandits, lois, justice** (demandé par l'utilisateur) | Où et comment les bandits vendent, volent, recrutent ; les crimes ; la justice | fait (`10-hors-la-loi-justice.md`) |
 | B4 | **Brainstorm : les marchands et le village marchand** (demandé par l'utilisateur) | Leur routine, leur village, ce qu'ils font quand on les vole | fait : **la guilde, son comptoir, l'échelle des marchands** (`11-marchands.md`) |

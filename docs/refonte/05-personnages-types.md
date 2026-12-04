@@ -23,15 +23,17 @@
 - **Rien ne pourrit.** **Le blé doit être moulu en farine ; le poisson et le mouton doivent être cuisinés avant d'être mangés.**
 - **Les recettes** :
 
-| Recette | Qui la fait d'habitude | *Ce qu'elle vaut (proposition)* |
-|---|---|---|
-| **farine + farine** (le pain) | le meunier (plaines) | *nourrit* |
-| **poisson + herbes** | l'herboriste (port) | *nourrit bien* |
-| **mouton + herbes** | le tisserand (montagnes) | *nourrit bien* |
-| **farine + poisson** | le meunier, l'herboriste | *nourrit mieux* |
-| **farine + mouton** | le meunier, le tisserand | *nourrit le mieux* |
+**Du moins nourrissant au plus nourrissant** (l'ordre de l'utilisateur) :
 
-- *Ce que ça donne* : **chaque royaume peut se nourrir seul** (pain dans les plaines, poisson aux herbes au port, mouton aux herbes dans les montagnes), mais **on mange mieux avec la farine des plaines**. Et les herbes ne viennent que du port : **les montagnes ont besoin du port pour cuisiner leur mouton**.
+| Recette | Qui la fait d'habitude |
+|---|---|
+| 1. **poisson + herbes** | l'herboriste (port) |
+| 2. **mouton + herbes** | le tisserand (montagnes) |
+| 3. **farine + farine** (le pain) | le meunier (plaines) |
+| 4. **farine + poisson** | le meunier, l'herboriste |
+| 5. **farine + mouton** | le meunier, le tisserand |
+
+- *Ce que ça donne* : **chaque royaume peut se nourrir** (poisson aux herbes au port, mouton aux herbes dans les montagnes, pain dans les plaines), mais **la farine des plaines nourrit mieux que tout le reste** : les plaines sont vraiment le grenier de l'île. Et les herbes ne viennent que du port : **les montagnes ont besoin du port pour cuisiner leur mouton**.
 
 ## 3. Les lieux de travail s'améliorent
 - **Les rôles qui ont besoin d'un lieu pour exercer peuvent l'améliorer, en trois paliers** : le **moulin**, l'**herboristerie**, l'**atelier de tissage** (là où les trois cuisiniers cuisinent), le **bateau** du pêcheur, l'atelier de l'outilleur, la forge de l'armurier, la taverne.
@@ -43,7 +45,10 @@
 
 ## 5. L'âge
 **On naît à 10 ans et on travaille tout de suite.** **10 à 20 ans : jeune ; 20 à 40 : adulte ; 40 à 50 : vieux ; on meurt à 50 ans.** À part le mariage et les enfants (plus tard), **il n'y a aucune différence** entre les âges.
-- *À fixer : combien de temps de jeu dure une année (une journée = 10 minutes).*
+- ***Une année = deux semaines de jeu (10 jours, environ 1 h 40)*** (proposition de Claude, demandée par l'utilisateur, sujette à changement). *Ce que ça donne* :
+  - une vie (de 10 à 50 ans) dure **400 jours, environ 67 heures de jeu** ;
+  - sur l'île (153 PNJ), environ **une mort de vieillesse tous les 2 à 3 jours** : on voit les générations passer, sans que ce soit frénétique (*avec une année d'une semaine, ce serait une mort par jour ou presque*) ;
+  - **le joueur vieillit aussi** : arrivé vers 18 ans, il meurt vers 50, après environ 53 heures de jeu. *Une piste déjà notée : continuer avec son propre enfant.*
 
 ## 6. Le patron d'un PNJ (ce qui est propre à une personne)
 | Champ | Exemple | Remarque |
@@ -162,9 +167,7 @@ Toutes au format **Quand · Si · Alors · Sinon** ; « → » renvoie à la rè
 - Les journaliers dorment à la taverne ; les gardes à la caserne ; les cours au château, dans la salle du trône ou sur le grand navire ; les bandits dans leur camp.
 - **Les noms ont été adaptés aux nouvelles fonctions** (*la bûcheronne Souche, les herboristes Serpolet, le mineur Grisou, les pêcheurs Bigorneau et Goémon…*).
 
-## 12. Questions
-1. **La valeur des recettes aux herbes** (poisson + herbes, mouton + herbes) : *autant que le pain, ou mieux ?*
-2. **Combien de temps dure une année** ? (*Si une année = une semaine de jeu, une vie de 40 ans dure 40 semaines.*)
-3. **Les bandits qui vendent** : où (le village marchand, les marchés) ? *À voir avec la séance sur les hors-la-loi.*
-4. **Les missions du journalier** : comment le tavernier les distribue, et ce que le joueur voit.
-5. **Qui attribue ce qui est libre** : l'intendant (proposé), le tavernier, le capitaine ou le roi ?
+## 12. Les brainstorms à faire (décision de l'utilisateur)
+1. **Les bandits, les lois et la justice** : où et comment les bandits vendent, volent, recrutent ; ce qui est un crime ; ce qui se passe ensuite.
+2. **Les missions journalières et la taverne** : comment le tavernier distribue le travail, ce que le joueur voit, comment le journalier monte.
+3. **L'organicité du royaume** : qui attribue ce qui est libre (champs, bateaux, maisons), qui décide quoi dans un royaume (intendant, capitaine, roi), le lien avec les poules.

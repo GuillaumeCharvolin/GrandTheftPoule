@@ -37,7 +37,7 @@
 | — | **La vie organique** (ajoutée, V1) | Besoins, moyens, ressources, paliers, nourritures, artisans, or, prix : `06-vie-organique.md` ; les règles de décision : `07-decisions.md` | en cours |
 | B1 | **Brainstorm : bandits, lois, justice** (demandé par l'utilisateur) | Où et comment les bandits vendent, volent, recrutent ; les crimes ; la justice | à faire |
 | B2 | **Brainstorm : missions journalières et taverne** | Le travail à la journée, ce que voit le joueur, comment on monte | fait : **l'ardoise des commandes** (`08-taverne-journaliers.md`) |
-| B3 | **Brainstorm : l'organicité du royaume** | Qui attribue ce qui est libre, qui décide quoi (intendant, capitaine, roi), le lien avec les poules | à faire |
+| B3 | **Brainstorm : l'organicité du royaume** | Qui attribue ce qui est libre, qui décide quoi (intendant, capitaine, roi), le renouvellement de la population, citoyen ↔ bandit | en cours (`09-organicite-royaume.md`) |
 | 13 | **Synthèse** | `systemes.md`, les parties écrites, le plan d'implémentation complet | |
 
 ## 3. Ce qu'on reprend de la v0.2 (proposition, à confirmer séance par séance)

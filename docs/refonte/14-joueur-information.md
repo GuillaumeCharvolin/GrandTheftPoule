@@ -51,7 +51,16 @@
 
 *Avis de Claude* : **B pour le joueur** (ça donne une raison d'aller au comptoir, à la taverne, à la caserne) **et tout en clair dans le mode spectateur** (pour regarder le monde tourner).
 
-## 5. Questions
+## 5. Réponses de l'utilisateur (décidé)
+1. **Le joueur fait lui-même ce que fait son rôle ; s'il ne le fait pas, rien ne le fait à sa place.** **Les rôles ont déjà été conçus autour de ce que le joueur peut faire.** *(Cela remplace la proposition « ce qu'il ne fait pas, son rôle le fait par défaut ».)*
+   - **Roi** : c'est au joueur de faire ce que faisait le roi ; **s'il ne le fait pas, son royaume se casse la figure, mécaniquement** : **on a besoin de lui**. **Les décisions se prennent dans le monde** : *on va voir quelqu'un et on lui dit « tu deviens capitaine »* (pas un menu à distance).
+   - **Meunier (et boulanger)** : **les PNJ viennent devant chez nous, on leur achète ce qu'ils apportent, on cuisine, on revend.**
+   - *Le joueur reste libre de se balader : c'est son choix, et son rôle en paie le prix.*
+2. **« Dire du mal de » : retiré**, comme les rumeurs.
+3. **Le mode spectateur : oui, comme un vrai mode « triche »** (tout un mode, à part du jeu normal).
+4. **Les lieux de savoir : validés**, ceux proposés (le comptoir, l'intendance, la caserne, la taverne).
+
+## 6. Les questions d'origine
 1. **Le joueur roi** : ce qui se fait avec les mains demande sa présence, ce qui se décide se décide de partout, et ce qu'il ne fait pas, son rôle le fait par défaut. D'accord ?
 2. **« Dire du mal de »** : on le retire aussi, pour l'instant ?
 3. **Le mode spectateur** (suivre un PNJ, voir ses raisons, accélérer, voir l'or) : oui ?

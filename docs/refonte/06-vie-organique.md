@@ -153,8 +153,13 @@
 **La poule aux œufs d'or** (idée de l'utilisateur, pas encore définie) : **pas de poules ordinaires dans le royaume**, mais **une poule unique qui pond de l'or**, peut-être **le seul moyen de créer de l'argent**. Elle serait **un enjeu entre les royaumes, un peu comme l'anneau unique** dans *La Bataille pour la Terre du Milieu*.
 - *Remarque de Claude* : c'est **la seule exception à l'or fixe**, et c'est ce qui la rendrait si précieuse. Celui qui la tient enrichit son royaume chaque jour ; les autres la veulent. Et le jeu s'appelle *Grand Theft Poule*…
 
-## 15. Ce qu'il faut encore trouver
-1. Les artisans : la règle du §12 (faire soi-même, ou payer l'artisan plus rapide) te va-t-elle ?
-2. La règle du roi.
-3. Ce que fait exactement la poule aux œufs d'or (combien d'or, qui la garde, ce qu'on gagne à la voler).
-4. **Les risques**, assumés : l'effondrement (tout le monde a faim), l'emballement (tout le monde est riche), et la lisibilité (le joueur doit comprendre pourquoi les choses arrivent).
+## 15. Validé (troisième lecture)
+- **La règle des artisans (§12) est validée.** Elle découle d'une règle plus large : **on peut toujours récolter ou fabriquer à la main, c'est juste plus long**. Ça règle le cas du PNJ sans outil, et chaque amélioration suit une évolution logique (à la main → outil de bois → bois + pierre → bois + pierre + fer).
+- **Il faut des règles de décision** (« un paysan n'entame un chantier que si telle condition est remplie »), **à voir au cas par cas** → `07-decisions.md`.
+- **Le roi** : plus tard, sans doute lié **aux guerres** ou **au vol de la poule**.
+- **La poule aux œufs d'or** : à définir en détail plus tard.
+
+## 16. Ce qu'il faut encore trouver
+1. La règle du roi (avec les guerres et la poule).
+2. La poule aux œufs d'or.
+3. **Les risques**, assumés : l'effondrement (tout le monde a faim), l'emballement (tout le monde est riche), et la lisibilité (le joueur doit comprendre pourquoi les choses arrivent).

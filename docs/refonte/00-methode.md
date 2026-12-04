@@ -34,6 +34,7 @@
 | 10 | **Les ambitions** | Monter en rang (règle simple, chemins libres), devenir roi, héros, marchand ; la chaise musicale | |
 | 11 | **Les quêtes** | La réserve de quêtes écrites à la main : leur forme, qui les donne, comment on les résout librement, les récompenses (les Jokers sont abandonnés : voir séance 4) | |
 | 12 | **L'interface** | Carnet, carte, indications, ce qui s'affiche (sans mur de texte) | |
+| — | **La vie organique** (ajoutée, V1) | Besoins, moyens, ressources, paliers, nourritures, artisans, or, prix : `06-vie-organique.md` ; les règles de décision : `07-decisions.md` | en cours |
 | 13 | **Synthèse** | `systemes.md`, les parties écrites, le plan d'implémentation complet | |
 
 ## 3. Ce qu'on reprend de la v0.2 (proposition, à confirmer séance par séance)

@@ -1,33 +1,53 @@
 # L'île
 
-> **Comment on travaille la carte** (décision : Excalidraw n'est pas pratique) : l'utilisateur **décrit** en mots ; Claude met à jour les données `ile.json` (lieux, zones, rivières, routes, en coordonnées de 0 à 100) et **redessine** avec `node scripts/carte-ile.mjs` → `ile.png` (et `ile.svg`). Les mêmes données serviront à construire la carte du jeu.
-> Versions : croquis n° 1 de l'utilisateur (`ile-croquis-1.webp`, Excalidraw) → version 2 dessinée par Claude (`ile.png`).
-
-Transcription du croquis n° 1 (à corriger) :
+> **Comment on travaille la carte** (décision : Excalidraw n'est pas pratique) : l'utilisateur **décrit** en mots ; Claude met à jour les données `ile.json` (lieux, zones, rivières, chemins, en coordonnées de 0 à 100) et **redessine** avec `node scripts/carte-ile.mjs` → `ile.png` (et `ile.svg`). Les mêmes données serviront à construire la carte du jeu.
+> **Sous-cartes** (idée de l'utilisateur) : chaque royaume, forêt, hameau pourra avoir sa propre carte détaillée, avec le même procédé (`node scripts/carte-ile.mjs <fichier>.json`).
+> Versions : croquis n° 1 de l'utilisateur (`ile-croquis-1.webp`) → version 2 (transcription) → **version 3** (descriptions de l'utilisateur, ci-dessous).
 
 ## Forme
-Une île **ronde**, entourée par la mer.
+Une île **ronde**. Pas de plage le long des deux grandes forêts : des **rochers** (on ne contourne pas une forêt par la mer). Une **crique** à l'ouest (le port), une **presqu'île** à l'est (le château des plaines), la **plage d'arrivée** au sud-est.
 
-## Les lieux
-| Où | Quoi | Ce que dit le croquis |
+## Les trois royaumes
+| Royaume | Où | Ce qu'il est |
 |---|---|---|
-| Nord | **Royaume des montagnes** (massif montagneux) | Beaucoup de gardes, axé sur l'armée, bâtiments défensifs, murailles. Une grande rivière **coupe la ville en deux**. La **salle du trône est creusée dans la montagne**, son entrée entre **deux cascades**. Ressources : **pierre, moutons** (prairies à droite et à gauche dans la montagne). Les **meilleurs constructeurs**. |
-| Ouest / sud-ouest (côte) | **Royaume portuaire** | Identité portuaire. Peu de gardes, mais très bien équipés. Ressources : **poisson, minerai**. Les **meilleurs armuriers / forgerons**. |
-| Sud-est | **Royaume des plaines** | Très grand, beaucoup de fermiers. Ressources : **bois, blé**. Les **meilleurs outilleurs** de l'île. Le **château est sur une presqu'île**, avec un **pont-levis** pour y accéder. Les fermiers vivent le long de la deuxième rivière, très nombreux. |
-| Centre-ouest | **Marécage** | Le royaume portuaire y extrait son minerai. |
-| Nord-est | **Petit massif montagneux** | La deuxième rivière y prend sa source. Un **camp de brigands**. |
-| Ouest | **Grande forêt** | Un **camp de bandits**. |
-| Sud | **Grande forêt** | Un **camp de bandits**. |
+| **Les plaines** — **le premier royaume du joueur** | Est et sud-est | Très grand, beaucoup de fermiers. D'ouest en est : les **moulins et les champs de blé** le long de la rivière des moulins, puis la **petite ville** (plus dense) juste avant le château, puis la **presqu'île** et le **château**, avec un **pont-levis**. Bois, blé ; les meilleurs outilleurs. Toute la rivière des moulins est à lui : **pas une zone de conflit**. |
+| **Le port** | Ouest | Bâti **tout autour d'une crique** creusée dans la côte. **Pas de château** : le **trône est sur le plus grand navire**, au milieu de la crique. Peu de gardes mais très bien équipés. Poisson, fer ; les meilleurs forgerons et armuriers. La rivière se jette dans la crique, au sud de la ville. |
+| **Les montagnes** | Nord | Beaucoup de gardes, murailles, armée. La ville est **à cheval sur la rivière** : on passe d'une rive à l'autre par la ville. La **salle du trône** est creusée dans la montagne, entrée entre **deux cascades**. Pierre, moutons ; les meilleurs bâtisseurs. |
 
-## L'eau et les passages
-- **La grande rivière** descend des montagnes (nord), traverse la ville des montagnes, file vers le sud jusqu'au centre, puis vers l'ouest jusqu'à la mer, près du royaume portuaire.
-- **La deuxième rivière** descend du petit massif (nord-est), longe les fermes des plaines (**aménagements, pont, moulins**), puis rejoint la grande rivière au centre-sud.
-- **Les ponts** : un **pont au centre** (sur la grande rivière, au-dessus du confluent), un **pont près du royaume portuaire** (vers l'embouchure), le **pont-levis** du château des plaines, et le pont des moulins sur la deuxième rivière.
+## Les hameaux
+- **Montagnes** : deux hameaux de bergers, **un à l'ouest, un à l'est** de la ville (dans les prairies).
+- **Plaines** : le **hameau des moulins** (fermiers et meuniers), au nord de la ville.
+- **Port** : le **hameau du fer**, dans le marécage (extraction du fer), tout près de la ville.
 
-## Différences avec le GDD (à confirmer)
-- Le GDD donnait la **forge** à la Montagne et la **bâtisse** au Marais ; le croquis donne la **construction à la Montagne** et la **forge au royaume portuaire**. Le Marais devient un lieu d'extraction du port, pas un royaume.
-- Les Plaines gagnent les **outilleurs** (le GDD leur donnait cuisine et herboristerie).
-- **Trois camps de bandits** (les deux forêts, le petit massif) au lieu de deux bandes.
+## La nature
+- **Forêt du nord** (entre le port et les montagnes) : des collines assez plates autour d'un **lac de volcan** ; le camp des bandits est autour du lac.
+- **Forêt noire** (au sud) : **très dense et très longue**, du confluent jusqu'aux plaines ; bordée de rochers côté mer.
+- **Marécage** : entre le port et le centre ; le port y extrait son fer.
+- **Petit massif** (nord-est) : la rivière des moulins y prend sa source.
+
+## L'eau et les ponts
+- **Grande rivière** : descend des deux cascades de la salle du trône, traverse la ville des montagnes, descend au centre (**pont central**) jusqu'au confluent.
+- **Rivière des moulins** (nom provisoire) : descend du petit massif, passe par **trois ponts, chacun avec son moulin**, puis file vers l'ouest jusqu'au confluent.
+- **Après le confluent**, la rivière se jette dans la crique du port. Le **pont du confluent** n'appartient **à personne**.
+
+## Les trois camps de bandits (chacun sa personnalité)
+- **Les bandits du lac** : autour du lac du volcan, **pêcheurs**.
+- **Les bandits de la forêt** : dans la forêt noire, purement forestiers.
+- **Les bandits des montagnes** : dans le petit massif, près de la source.
+
+## Les chemins
+1. **Port ↔ plaines par le sud** : le pont du confluent, puis la traversée de la forêt noire.
+2. **Port ↔ plaines par le centre** : le marécage, le pont central, puis un pont-moulin.
+3. **Port ↔ montagnes par la forêt du nord**, en passant près du lac (et de ses bandits).
+4. **Port ↔ montagnes par le marécage**, en remontant la grande rivière.
+5. **Plaines ↔ montagnes** : un pont-moulin, puis on remonte en passant près de la source et des bandits des montagnes.
+6. **Plage d'arrivée ↔ ville des plaines.**
+
+## Choix de Claude (à corriger si besoin)
+- Le nom « rivière des moulins », « forêt du nord », « hameau du fer / des moulins / de l'ouest / de l'est » : provisoires.
+- Le pont-moulin du chemin 2 (celui du milieu) et celui du chemin 5 (le plus au nord).
+- La ville des plaines est sur la rive est de la rivière des moulins : depuis la plage, on y va sans traverser de rivière.
 
 ## Questions ouvertes
-Voir `../02-monde.md`.
+- À qui sont le pont central, la forêt du nord, la forêt noire, le petit massif ?
+- Les sous-cartes : l'intérieur de chaque ville, hameau et forêt.

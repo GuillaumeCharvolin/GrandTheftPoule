@@ -9,6 +9,19 @@
 - **Une journée = 10 minutes** de temps réel (comme la v0.2).
 - **Un événement chaque jour** : chaque jour de la semaine a quelque chose de marquant.
 
+## La carte (version 3, d'après les descriptions de l'utilisateur)
+Détail complet : `cartes/ile.md` ; dessin : `cartes/ile.png` (données `cartes/ile.json`, l'utilisateur décrit, Claude dessine).
+- **Le royaume des plaines est le premier royaume du joueur** ; la **plage d'arrivée** est au sud des plaines.
+- **Les plaines** : moulins et champs de blé le long de la rivière (trois ponts, chacun avec son moulin ; zone des plaines, pas de conflit), puis la petite ville dense, puis le château sur sa presqu'île (pont-levis).
+- **Le port** est bâti autour d'une **crique** ; pas de château, le **trône est sur le plus grand navire** au milieu de la crique ; la rivière s'y jette au sud de la ville.
+- **Les montagnes** : la ville est à cheval sur la rivière (on traverse par la ville).
+- **Hameaux** : deux pour les montagnes (ouest, est), un pour les plaines (moulins, au nord), un pour le port (fer, dans le marécage).
+- **Forêt du nord** : collines autour d'un lac de volcan ; **forêt noire** : très dense, très longue ; pas de plage le long des forêts (rochers), on ne les contourne pas par la mer.
+- **Trois bandes de bandits, chacune sa personnalité** : du lac (pêcheurs), de la forêt, des montagnes.
+- **Le pont du confluent n'appartient à personne.**
+- **Six chemins** (deux du port aux plaines, deux du port aux montagnes, un des plaines aux montagnes, la plage).
+- **Sous-cartes** : chaque royaume, forêt, hameau aura sa carte détaillée, avec le même procédé.
+
 ## La carte : croquis n° 1 (utilisateur)
 Image `cartes/ile-croquis-1.webp`, transcrite dans `cartes/ile.md`. En résumé : une île **ronde** ; au nord le **royaume des montagnes** (armée, murailles, salle du trône creusée dans la roche entre deux cascades, pierre et moutons, bâtisseurs) ; à l'ouest le **royaume portuaire** (peu de gardes mais bien armés, poisson et minerai du marécage, forgerons) ; au sud-est le **royaume des plaines** (très grand, fermiers, bois et blé, outilleurs, château sur une presqu'île à pont-levis) ; deux rivières qui se rejoignent au centre-sud et filent vers la mer à l'ouest ; deux grandes forêts et un petit massif, chacun avec un camp de bandits.
 
@@ -25,6 +38,7 @@ Image `cartes/ile-croquis-1.webp`, transcrite dans `cartes/ile.md`. En résumé 
 - Environ 20 PNJ par royaume, des marchands itinérants, des bandits.
 
 ## Questions ouvertes
+- **Réglé par la version 3** : plage d'arrivée, routes, hameaux, bandits (questions 3 à 5 et 7 ci-dessous). Restent : les métiers (1), le cycle des ressources (2), à qui sont le pont central, les forêts et le petit massif (6).
 - **Croquis n° 1, à trancher** :
   1. Les métiers échangés avec le GDD (Montagne = bâtisseurs, Port = forgerons, Plaines = outilleurs ; le Marais n'est plus un royaume) : voulu ?
   2. **Le cycle des ressources** : qui a besoin de quoi chez qui ? (ex. le forgeron du port a besoin du bois des plaines pour son charbon, les plaines de la pierre de la montagne…) C'est ce qui fait circuler marchands et convois.

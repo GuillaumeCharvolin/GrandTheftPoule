@@ -936,3 +936,5 @@ Corrigé :
 - L'île entière dès la conception (les trois royaumes) ; une journée = 10 minutes ; un événement chaque jour. Remarque de Claude : on conçoit l'île entière, on construit d'abord un royaume.
 - **Pas de nouveau MVP** (décision de l'utilisateur) : on conçoit tout le jeu en détail, on fait un plan d'implémentation complet, puis on construit d'un bloc. Le contenu sera écrit en données (YAML) réutilisables par le code.
 - Les trois royaumes du GDD sont gardés ; ~5 minutes (une demi-journée) d'un royaume à l'autre ; un événement chaque jour dans chaque village ; les mêmes règles partout.
+- La carte : Excalidraw n'est pas pratique ; l'utilisateur **décrit**, Claude **dessine** à partir de données (`refonte/cartes/ile.json` → `ile.png`), réutilisables pour le jeu. Plus tard, des sous-cartes (royaumes, forêts, hameaux).
+- Carte version 3 : les plaines sont le premier royaume (plage d'arrivée au sud) ; le port autour d'une crique, trône sur le grand navire ; trois bandes de bandits de caractère différent ; six chemins ; rochers le long des forêts (pas de contournement par la mer). Détail : `refonte/cartes/ile.md`.

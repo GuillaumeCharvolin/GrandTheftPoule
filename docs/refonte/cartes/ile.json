@@ -1,71 +1,116 @@
 {
-  "_lisez_moi": "Données de la carte de l'île. Coordonnées de 0 à 100 (x vers l'est, y vers le sud). Échelle proposée : 10 unités = 1 minute de marche. Dessin : node scripts/carte-ile.mjs",
-  "version": 2,
-  "titre": "L'île — version 2",
-  "ile": { "cx": 50, "cy": 50, "r": 46,
-    "presquiles": [ { "nom": "presqu'île du château des plaines", "angle": 21, "largeur": 5, "longueur": 6 } ] },
+  "_lisez_moi": "Données de la carte de l'île. Coordonnées de 0 à 100 (x vers l'est, y vers le sud). Angles en degrés depuis le centre de l'île : 0 = est, 90 = sud, 180 = ouest, 270 = nord. Échelle proposée : 10 unités = 1 minute de marche. Dessin : node scripts/carte-ile.mjs",
+  "version": 3,
+  "titre": "L'île — version 3",
+  "sous_titre": "D'après tes descriptions. Tu décris, je dessine.",
+  "ile": {
+    "cx": 50, "cy": 50, "r": 46,
+    "presquiles": [ { "nom": "presqu'île du château des plaines", "angle": 21, "largeur": 5, "longueur": 6 } ],
+    
+    "rochers": [ [186, 208], [58, 150] ],
+    "plage": [38, 54]
+  },
+
+  "eaux": [
+    { "id": "crique", "type": "crique", "cx": 18, "cy": 60.5, "rx": 7, "ry": 6, "embouchure": 196 },
+    { "id": "lac", "type": "lac", "nom": "lac du volcan", "cx": 19, "cy": 34, "rx": 5.5, "ry": 4.5 }
+  ],
 
   "zones": [
     { "id": "massif", "nom": "Massif montagneux", "type": "montagne", "etiquette": [33, 9],
       "forme": [[25,14],[31,8],[40,5],[50,4],[60,5],[69,8],[75,14],[73,22],[64,25],[56,23],[50,26],[44,23],[36,25],[27,22]] },
     { "id": "prairie_o", "nom": "prairie", "type": "prairie", "forme": [[31,15],[37,13],[42,16],[40,21],[33,21]] },
     { "id": "prairie_e", "nom": "prairie", "type": "prairie", "forme": [[58,16],[63,13],[69,15],[67,21],[60,21]] },
-    { "id": "petit_massif", "nom": "Petit massif", "type": "montagne", "etiquette": [83, 26],
-      "forme": [[65,27],[72,24],[80,23],[87,26],[89,31],[84,35],[76,35],[68,33]] },
-    { "id": "foret_o", "nom": "Grande forêt", "type": "foret", "etiquette": [23, 33.5],
-      "forme": [[11,39],[16,32],[23,29],[30,31],[35,38],[31,45],[23,48],[15,46]] },
-    { "id": "foret_s", "nom": "Grande forêt", "type": "foret", "etiquette": [54, 75],
-      "forme": [[42,80],[46,73],[54,70],[61,72],[67,79],[63,86],[54,90],[46,87]] },
-    { "id": "marais", "nom": "Marécage", "type": "marais", "etiquette": [42, 57],
-      "forme": [[34,60],[38,55],[43,54],[48,57],[49,62],[45,66],[39,66]] },
-    { "id": "champs", "nom": "champs et fermes", "type": "champs", "etiquette": [80, 44],
-      "forme": [[73,40],[80,38],[90,42],[92,52],[91,64],[86,68],[76,66],[71,60],[73,50]] }
+    { "id": "petit_massif", "nom": "Petit massif", "type": "montagne", "etiquette": [84, 25.5],
+      "forme": [[66,27],[72,23],[80,22],[87,25],[89,31],[84,35],[77,35],[69,33]] },
+    { "id": "foret_nord", "nom": "Forêt du nord", "type": "foret_colline", "etiquette": [16, 25],
+      "note": "collines assez plates autour d'un lac de volcan",
+      "forme": [[0,26],[10,22],[19,21],[27,24],[33,30],[35,38],[31,45],[23,48],[13,48],[0,45]] },
+    { "id": "foret_noire", "nom": "Forêt noire", "type": "foret_dense", "etiquette": [38, 77.5],
+      "note": "très dense et très longue ; on ne la contourne pas par la mer (rochers)",
+      "forme": [[33,70.8],[45,71.2],[58,71],[69,69.8],[75,72.5],[77,80],[75,88],[66,100],[40,100],[18,94],[6,82],[12,72],[24,69.8]] },
+    { "id": "marais", "nom": "Marécage", "type": "marais", "etiquette": [36, 49],
+      "forme": [[25,55],[28,50.5],[34,49.5],[39,52],[40,57],[36,61],[29,61]] },
+    { "id": "champs", "nom": "champs de blé", "type": "champs", "etiquette": [76, 37.5],
+      "forme": [[72,38],[80,36],[88,39],[91,47],[90,55],[86,58],[80,61],[73,62],[70,56],[71,46]] }
   ],
 
   "rivieres": [
-    { "nom": "Grande rivière (bras ouest de la cascade)", "largeur": 0.7, "points": [[47.5,7],[47.5,12],[50,15.5]] },
-    { "nom": "Grande rivière (bras est de la cascade)", "largeur": 0.7, "points": [[52.5,7],[52.5,12],[50,15.5]] },
-    { "nom": "Grande rivière", "largeur": 1.4, "points": [[50,15.5],[50,20],[51,30],[52.5,42],[53,53],[51,62],[47,67],[42,69]] },
-    { "nom": "Deuxième rivière", "largeur": 1.1, "points": [[77,29.5],[78,34],[80,40],[83,47],[84.5,54],[84,59],[80,63],[72,66],[60,67.5],[42,69]] },
-    { "nom": "Rivière vers la mer", "largeur": 1.8, "points": [[42,69],[33,70],[20,70],[8,70],[2,70]] }
+    { "nom": "bras ouest de la cascade", "largeur": 0.7, "points": [[47.5,7],[47.5,12],[50,15.5]] },
+    { "nom": "bras est de la cascade", "largeur": 0.7, "points": [[52.5,7],[52.5,12],[50,15.5]] },
+    { "nom": "grande rivière", "largeur": 1.4, "etiquette": [57, 40], "points": [[50,15.5],[50,22],[51,32],[52.5,42],[52.8,52],[50,60],[43,66],[36,68]] },
+    { "nom": "rivière des moulins", "largeur": 1.1, "etiquette": [62, 66.5], "points": [[78,30],[79,36],[81.5,43],[83.5,51],[83,58],[78,63.5],[68,67],[55,69],[44,69.5],[36,68]] },
+    { "nom": "rivière de la crique", "largeur": 1.8, "points": [[36,68],[30,67.5],[25,66],[21,63.5]] }
   ],
 
   "lieux": [
     { "id": "trone", "type": "trone", "nom": "Salle du trône", "x": 50, "y": 9.5, "note": "creusée dans la montagne, entrée entre deux cascades" },
     { "id": "cascade_o", "type": "cascade", "x": 47.5, "y": 11 },
     { "id": "cascade_e", "type": "cascade", "x": 52.5, "y": 11 },
-    { "id": "montagnes", "type": "ville", "nom": "Royaume des montagnes", "x": 50, "y": 18, "couleur": "#8a5a3c", "murailles": true, "etiquette": [50, 30],
-      "note": "beaucoup de gardes, murailles ; la rivière coupe la ville en deux ; pierre, moutons ; les meilleurs bâtisseurs" },
-    { "id": "moutons_o", "type": "moutons", "x": 36, "y": 17.5 },
-    { "id": "moutons_e", "type": "moutons", "x": 64, "y": 17.5 },
+    { "id": "montagnes", "type": "ville", "nom": "Royaume des montagnes", "x": 50, "y": 18.5, "couleur": "#8a5a3c",
+      "murailles": true, "maisons": 10, "rayon": 3, "etiquette": [50, 29.5],
+      "note": "beaucoup de gardes, murailles ; la ville est à cheval sur la rivière ; pierre, moutons ; les meilleurs bâtisseurs" },
+    { "id": "pont_ville", "type": "pont", "x": 50.1, "y": 21.3, "angle": 0, "longueur": 26 },
+    { "id": "hameau_mo", "type": "hameau", "nom": "hameau de l'ouest", "x": 38.5, "y": 16 },
+    { "id": "hameau_me", "type": "hameau", "nom": "hameau de l'est", "x": 61.5, "y": 16 },
+    { "id": "moutons_o", "type": "moutons", "x": 34, "y": 21 },
+    { "id": "moutons_e", "type": "moutons", "x": 66, "y": 21 },
 
-    { "id": "port", "type": "ville", "nom": "Royaume portuaire", "x": 14, "y": 63, "couleur": "#2f6a8f", "etiquette": [19, 53],
-      "note": "peu de gardes mais très bien équipés ; poisson, minerai ; les meilleurs forgerons et armuriers" },
-    { "id": "quai", "type": "bateau", "x": 4.5, "y": 61 },
-    { "id": "mine", "type": "mine", "nom": "minerai", "x": 41.5, "y": 60.5, "note": "le royaume portuaire y extrait son minerai" },
+    { "id": "port", "type": "ville_crique", "nom": "Royaume portuaire", "crique": "crique", "de": -150, "a": 35, "maisons": 14, "couleur": "#2f6a8f",
+      "x": 18, "y": 60.5, "etiquette": [14, 50.3],
+      "note": "autour d'une crique ; pas de château : le trône est sur le plus grand navire ; peu de gardes, très bien équipés ; poisson, fer ; les meilleurs forgerons" },
+    { "id": "navire", "type": "navire_trone", "nom": "le grand navire (trône)", "x": 17.5, "y": 60 },
+    { "id": "barque_1", "type": "bateau", "x": 14, "y": 64 },
+    { "id": "barque_2", "type": "bateau", "x": 22.5, "y": 58 },
+    { "id": "hameau_fer", "type": "hameau", "nom": "hameau du fer", "x": 30, "y": 54.5 },
+    { "id": "mine", "type": "mine", "x": 35.5, "y": 57.5 },
 
-    { "id": "plaines", "type": "ville", "nom": "Royaume des plaines", "x": 80, "y": 72, "couleur": "#a07a1e", "etiquette": [77, 81],
-      "note": "très grand, beaucoup de fermiers le long de la deuxième rivière ; bois, blé ; les meilleurs outilleurs" },
-    { "id": "chateau_plaines", "type": "chateau", "nom": "Château", "x": 99, "y": 67.5, "note": "sur une presqu'île" },
-    { "id": "pont_levis", "type": "pont_levis", "nom": "pont-levis", "x": 94.6, "y": 66, "angle": 21 },
-    { "id": "moulin_1", "type": "moulin", "x": 86.5, "y": 51 },
-    { "id": "moulin_2", "type": "moulin", "x": 86.5, "y": 57 },
+    { "id": "plaines", "type": "ville", "nom": "Royaume des plaines", "x": 88, "y": 63.5, "couleur": "#a07a1e",
+      "maisons": 13, "rayon": 2.4, "etiquette": [79, 76.5],
+      "note": "le premier royaume du joueur ; très grand ; moulins et blé le long de la rivière, puis la petite ville et le château ; bois, blé ; les meilleurs outilleurs" },
+    { "id": "chateau_plaines", "type": "chateau", "nom": "Château", "x": 99, "y": 67.5 },
+    { "id": "pont_levis", "type": "pont_levis", "nom": "pont-levis", "x": 93.9, "y": 66.3, "angle": 21 },
+    { "id": "hameau_moulins", "type": "hameau", "nom": "hameau des moulins", "x": 87, "y": 46.5 },
+    { "id": "pont_moulin_1", "type": "pont", "x": 81.5, "y": 43, "angle": -17 },
+    { "id": "moulin_1", "type": "moulin", "x": 84.3, "y": 41.8 },
+    { "id": "pont_moulin_2", "type": "pont", "x": 83.5, "y": 51, "angle": -6 },
+    { "id": "moulin_2", "type": "moulin", "x": 86.3, "y": 52.3 },
+    { "id": "pont_moulin_3", "type": "pont", "x": 83, "y": 58, "angle": 24 },
+    { "id": "moulin_3", "type": "moulin", "x": 85.8, "y": 59 },
 
-    { "id": "pont_centre", "type": "pont", "nom": "pont", "x": 52.9, "y": 50, "angle": 0 },
-    { "id": "pont_port", "type": "pont", "nom": "pont", "x": 30, "y": 70, "angle": 90 },
-    { "id": "pont_moulins", "type": "pont", "nom": "pont", "x": 83.2, "y": 48, "angle": -20 },
+    { "id": "plage", "type": "plage", "nom": "plage d'arrivée", "x": 81, "y": 82 },
+    { "id": "barque_plage", "type": "bateau", "x": 84.5, "y": 86.8 },
 
-    { "id": "camp_o", "type": "camp", "nom": "camp de bandits", "x": 23, "y": 39 },
-    { "id": "camp_s", "type": "camp", "nom": "camp de bandits", "x": 54, "y": 80 },
-    { "id": "camp_ne", "type": "camp", "nom": "camp de brigands", "x": 72, "y": 30.5 }
+    { "id": "pont_centre", "type": "pont", "nom": "pont central", "x": 52.8, "y": 50, "angle": 0 },
+    { "id": "pont_confluent", "type": "pont", "nom": "pont du confluent (à personne)", "x": 32, "y": 67.7, "angle": 90 },
+
+    { "id": "camp_lac_1", "type": "camp", "x": 23.5, "y": 28.8 },
+    { "id": "camp_lac_2", "type": "camp", "x": 19, "y": 40.5, "nom": "bandits du lac (pêcheurs)" },
+    { "id": "camp_lac_3", "type": "camp", "x": 12, "y": 36.5 },
+    { "id": "barque_lac", "type": "bateau", "x": 21, "y": 35.6 },
+    { "id": "camp_foret", "type": "camp", "nom": "bandits de la forêt", "x": 55, "y": 88 },
+    { "id": "camp_montagne", "type": "camp", "nom": "bandits des montagnes", "x": 74.5, "y": 27.5 }
   ],
 
-  "routes": [],
+  "routes": [
+    { "numero": 1, "nom": "Port ↔ plaines par le sud : le pont du confluent, puis la forêt noire.", "etiquette": [51, 78.6],
+      "points": [[22,54.5],[27,60],[30,65],[32,67.7],[35,73],[45,78],[57,79],[68,76],[76,70],[83,66],[87,64.5]] },
+    { "numero": 2, "nom": "Port ↔ plaines par le centre : le marécage, le pont central, un pont-moulin.", "etiquette": [65, 50.5],
+      "points": [[22,54.5],[30,54.5],[38,51.5],[46,50.5],[52.8,50],[60,50],[70,51],[78,51],[83.5,51],[87,56],[88,61.5]] },
+    { "numero": 3, "nom": "Port ↔ montagnes par la forêt du nord, en passant près du lac.", "etiquette": [27, 34],
+      "points": [[16,52.5],[22,45],[26,38],[28,30],[33,23],[38.5,17]] },
+    { "numero": 4, "nom": "Port ↔ montagnes par le marécage, en remontant la grande rivière.", "etiquette": [39.5, 43.5],
+      "points": [[30,54.5],[36,47],[43,40],[47,32],[48.5,25],[49.5,20.5]] },
+    { "numero": 5, "nom": "Plaines ↔ montagnes : un pont-moulin, puis on remonte près de la source et des bandits des montagnes.", "etiquette": [68, 32.2],
+      "points": [[88,61.5],[86.5,50],[84,45],[81.5,43],[77,38.5],[71,35.5],[65,29],[62,21],[61.5,17]] },
+    { "numero": 6, "nom": "Plage d'arrivée ↔ ville des plaines.", "etiquette": [85.7, 69.5],
+      "points": [[81,82],[84,74],[87,65]] },
+    { "nom": "hameaux ↔ ville des montagnes", "points": [[38.5,16],[45,17.5],[48.5,18.5]] },
+    { "nom": "hameaux ↔ ville des montagnes", "points": [[61.5,16],[55,17.5],[51.5,18.5]] }
+  ],
 
   "a_placer": [
-    "la plage d'arrivée du joueur",
-    "les routes entre les royaumes",
-    "les villages et hameaux de chaque royaume",
-    "les frontières : à qui sont les forêts, le marécage, les ponts"
+    "à qui sont le pont central, la forêt du nord, la forêt noire, le petit massif",
+    "les sous-cartes : l'intérieur de chaque ville, hameau, forêt"
   ]
 }

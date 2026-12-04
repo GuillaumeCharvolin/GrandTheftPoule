@@ -1,0 +1,29 @@
+{
+  "_lisez_moi": "Sous-carte du comptoir de la guilde : un zoom de ile.json. Dessin : node scripts/carte-ile.mjs docs/refonte/cartes/comptoir.json",
+  "titre": "Le comptoir de la guilde — sous-carte n° 1",
+  "sous_titre": "Proposition de Claude, à commenter. Au carrefour du centre, là où se croisent les chemins du port vers les plaines et vers les montagnes : l'auberge, la halle de la guilde (son coffre), le marché neutre et les maisons des marchands.",
+  "vue": [38, 40.5, 15, 11],
+  "echelle": 50,
+  "royaumes": ["hors"],
+  "lieux": ["village marchand"],
+  "batiments": [
+    { "nom": "Auberge du carrefour", "type": "auberge", "x": 43.5, "y": 44.7, "w": 1.8, "h": 1.2, "ref": "auberge_relais", "drapeau": "#6b4f8a", "note": "la louée et l'ardoise du centre de l'île ; les lits" },
+    { "nom": "La halle de la guilde (le coffre)", "type": "halle", "x": 43.3, "y": 42.7, "w": 2.0, "h": 1.3, "etiquette": true, "note": "le coffre de la guilde et des marchands du comptoir ; défendu par les marchands présents" },
+    { "nom": "Maison Bonmarché", "type": "maison", "stade": 3, "x": 42.6, "y": 46.0, "w": 1.1, "h": 0.85, "ref": "maison_bonmarche" },
+    { "nom": "Maison Colporte", "type": "maison", "stade": 2, "x": 47.0, "y": 46.0, "ref": "maison_colporte" },
+    { "nom": "Étal", "type": "etal", "x": 43.9, "y": 46.9 },
+    { "nom": "Étal", "type": "etal", "x": 45.6, "y": 46.9 },
+    { "nom": "Puits", "type": "puits", "x": 46.8, "y": 44.3 }
+  ],
+  "places": [
+    { "nom": "le marché neutre", "forme": [[43.2,46.5],[46.3,46.5],[46.3,47.3],[43.2,47.3]] }
+  ],
+  "etiquettes": [
+    { "texte": "le comptoir de la guilde", "x": 44.8, "y": 41.6, "gras": true }
+  ],
+  "notes": [
+    "La loi de la guilde ne vaut qu'ici : un crime au comptoir, c'est l'interdiction de commerce avec tous les marchands (et le prix du sang pour se racheter).",
+    "Les bandits viennent y vendre leur butin : l'argent n'a pas d'odeur.",
+    "Les places de marchand de la guilde, ce sont les maisons d'ici : quand une se libère, l'aubergiste l'affiche."
+  ]
+}

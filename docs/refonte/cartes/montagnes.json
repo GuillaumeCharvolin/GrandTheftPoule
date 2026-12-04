@@ -1,0 +1,58 @@
+{
+  "_lisez_moi": "Sous-carte des montagnes : un zoom de ile.json (mêmes coordonnées), avec les bâtiments. Dessin : node scripts/carte-ile.mjs docs/refonte/cartes/montagnes.json",
+  "titre": "Les montagnes — sous-carte n° 1",
+  "sous_titre": "Proposition de Claude, à commenter. La ville est ceinte de murailles, à cheval sur la rivière (un pont dans la ville) ; la caserne et les constructeurs à l'ouest, la taverne, le tissage et le marché à l'est ; la salle du trône au-dessus, entre les deux cascades ; un hameau de bergers de chaque côté ; la carrière au sud-ouest.",
+  "vue": [28, 4, 44, 24],
+  "echelle": 28,
+  "royaumes": ["montagnes"],
+  "batiments": [
+    { "nom": "La salle du trône (le roi, la cour, l'intendance, le trésor)", "type": "repere", "x": 50.0, "y": 9.5, "ref": "donjon_montagnes" },
+    { "nom": "Caserne et cachot", "type": "caserne", "x": 47.3, "y": 16.5, "w": 1.8, "h": 1.2, "ref": "caserne_montagnes", "drapeau": "#8a5a3c" },
+    { "nom": "Maison Lépierre", "type": "maison", "stade": 3, "x": 46.9, "y": 18.6, "w": 1.1, "h": 0.85, "ref": "maison_lepierre" },
+    { "nom": "Maison Bourse", "type": "maison", "stade": 1, "x": 48.6, "y": 18.6, "ref": "maison_bourse" },
+    { "nom": "La cour des constructeurs", "type": "chantier", "x": 47.0, "y": 20.4, "w": 1.6, "h": 1.0, "ref": "chantier_montagnes", "etiquette": true, "note": "d'ici, les constructeurs partent sur les chantiers de toute l'île (maisons, lieux de travail, bateaux)" },
+    { "nom": "Maison Rabot", "type": "maison", "stade": 1, "x": 48.5, "y": 20.6, "ref": "maison_rabot" },
+    { "nom": "Taverne « La Chope fendue »", "type": "taverne", "x": 52.6, "y": 16.1, "w": 1.6, "h": 1.0, "ref": "taverne_montagnes" },
+    { "nom": "Étal du marché", "type": "etal", "x": 51.6, "y": 17.5 },
+    { "nom": "Puits", "type": "puits", "x": 53.2, "y": 17.5 },
+    { "nom": "Maison Croûton", "type": "maison", "stade": 2, "x": 51.4, "y": 18.6, "ref": "maison_crouton" },
+    { "nom": "Maison Fuseau", "type": "maison", "stade": 2, "x": 52.8, "y": 18.6, "ref": "maison_fuseau" },
+    { "nom": "Atelier de tissage", "type": "tissage", "x": 52.9, "y": 20.0, "w": 1.2, "h": 0.9, "ref": "tissage_montagnes", "etiquette": true },
+    { "nom": "Maison Martelot", "type": "maison", "stade": 2, "x": 51.4, "y": 20.6, "ref": "maison_martelot" },
+    { "nom": "Maison à vendre (faubourg)", "type": "maison", "stade": 2, "x": 54.6, "y": 21.6, "ref": "maison_libre_ville_montagnes" },
+    { "nom": "Maison Caillou", "type": "maison", "stade": 2, "x": 45.3, "y": 22.9, "ref": "maison_caillou" },
+    { "nom": "Maison Gravier", "type": "maison", "stade": 1, "x": 42.4, "y": 24.4, "ref": "maison_gravier" },
+    { "nom": "Maison Toison", "type": "maison", "stade": 2, "x": 38.2, "y": 15.0, "ref": "maison_toison" },
+    { "nom": "Maison Bêlant", "type": "maison", "stade": 1, "x": 39.7, "y": 16.7, "ref": "maison_belant" },
+    { "nom": "Bergerie de l'ouest", "type": "enclos", "x": 35.3, "y": 17.4, "forme": [[33.4,16.2],[36.6,15.4],[37.2,18.6],[34.0,19.4]] },
+    { "nom": "Maison Houlette", "type": "maison", "stade": 3, "x": 61.0, "y": 15.0, "w": 1.0, "h": 0.8, "ref": "maison_houlette" },
+    { "nom": "Maison Bergerette", "type": "maison", "stade": 1, "x": 62.6, "y": 16.6, "ref": "maison_bergerette" },
+    { "nom": "Bergerie de l'est", "type": "enclos", "x": 65.5, "y": 17.0, "forme": [[63.6,15.6],[66.8,15.0],[67.4,18.2],[64.2,18.8]] }
+  ],
+  "places": [
+    { "nom": "le marché", "forme": [[50.9,17.1],[53.9,17.1],[53.9,17.9],[50.9,17.9]] }
+  ],
+  "carrieres": [
+    { "nom": "la carrière", "forme": [[40.6,21.6],[43.4,21.2],[43.8,23.2],[41.0,23.6]] }
+  ],
+  "murailles": [
+    { "points": [[50,14.4],[53.4,15.0],[54.8,16.8],[54.9,18.8],[53.8,20.9],[50,22.3],[46.2,20.9],[45.1,18.8],[45.2,16.8],[46.6,15.0]],
+      "portes": [[50,14.4],[45.1,18.6],[54.9,18.6],[50,22.3]] }
+  ],
+  "chemins": [
+    { "points": [[50.4,14.0],[50.8,12.6],[50.2,10.8]] },
+    { "points": [[45.1,18.6],[44.0,20.4],[43.2,21.6]] },
+    { "points": [[46.0,18.4],[49.2,19.6],[50.1,21.3],[51.0,19.6],[54.0,18.4]] }
+  ],
+  "etiquettes": [
+    { "texte": "hameau de l'ouest", "x": 37.4, "y": 13.0, "gras": true },
+    { "texte": "hameau de l'est", "x": 64.0, "y": 13.4, "gras": true },
+    { "texte": "la ville fortifiée", "x": 50.0, "y": 24.0, "gras": true }
+  ],
+  "notes": [
+    "La ville tient dans ses murailles ; quatre portes : nord (vers la salle du trône), ouest, est et sud (le pont de la ville est juste derrière).",
+    "La rivière coupe la ville : la caserne, la cour des constructeurs et la maison du maître constructeur à l'ouest ; la taverne, le marché et le tissage à l'est.",
+    "Les carriers vivent hors les murs, près de la carrière ; la maison à vendre est dans le faubourg sud-est.",
+    "La salle du trône n'est accessible que par le chemin de la porte nord, entre les deux cascades."
+  ]
+}

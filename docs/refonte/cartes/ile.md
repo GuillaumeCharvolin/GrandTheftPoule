@@ -56,3 +56,12 @@ Une île **ronde**. Pas de plage le long des deux grandes forêts : des **rocher
 ## Questions ouvertes
 - Le rôle du village marchand.
 - Les sous-cartes : l'intérieur de chaque ville, hameau et forêt.
+
+## Les sous-cartes (n° 1, générées par Claude, à commenter)
+> L'utilisateur a laissé une grande liberté : « je te laisse générer et je ferai des commentaires ».
+- **Le procédé** : une sous-carte est **un zoom de l'île dans les mêmes coordonnées** (`plaines.json`, `port.json`, `montagnes.json`, `comptoir.json`) ; chaque bâtiment renvoie à une maison ou un lieu de travail de `contenu/pnj.json`. **Le même script** les dessine (`node scripts/carte-ile.mjs docs/refonte/cartes/plaines.json`), avec un panneau **« qui habite et travaille où »** et des **vérifications** (tout est placé, rien dans l'eau ni sur une rivière, rien ne se chevauche).
+- **Les plaines** : le hameau des moulins sur la rive est ; les six champs sur la rive ouest (les fermiers traversent par les ponts des moulins) ; les bûcherons à l'orée du bois ; la petite ville serrée autour de sa place (taverne, caserne, atelier de l'outilleur), juste avant le pont-levis.
+- **Le port** : la ville fait le tour de la crique par le nord (rue du quai, herboristerie à l'ouest, capitainerie et taverne au nord) ; le quai, les barques et le grand navire-trône dans la crique ; le quartier de la forge à l'est, de l'autre côté du chemin 1 ; le hameau du fer dans le marécage.
+- **Les montagnes** : la ville fortifiée (quatre portes) à cheval sur la rivière ; caserne, constructeurs à l'ouest ; taverne, marché, tissage à l'est ; la salle du trône par la porte nord ; un hameau de bergers et sa bergerie de chaque côté ; la carrière au sud-ouest.
+- **Le comptoir** : l'auberge, la halle de la guilde (son coffre), le marché neutre, les maisons des marchands, au croisement des chemins 2 et 4.
+

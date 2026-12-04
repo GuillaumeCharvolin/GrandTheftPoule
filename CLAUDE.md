@@ -35,7 +35,7 @@ Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 - `docs/bilan-v0.2.md` : le bilan de la v0.2 et du MVP (ce qui marche, ce qui ne marche pas, pistes).
 - `docs/carte-systemes.md` : **le jeu en une page** (chaque système : règle, canal d'information, chiffres) et la liste des interactions à vérifier avant d'ajouter une mécanique. À tenir à jour.
 - **`docs/refonte/systemes.md` : LA SYNTHÈSE DE LA V1, qui fait foi** (chaque système, la revue de cohérence, les questions ouvertes, le plan d'attaque pour construire). À lire en premier avant de coder.
-- `docs/refonte/contenu/pnj.json` : **tous les PNJ et maisons de l'île** (données) ; `node scripts/pnj-recap.mjs` génère `pnj.md` (récapitulatif + vérifications). `docs/refonte/cartes/ile.json` : la carte (données) ; `node scripts/carte-ile.mjs` la dessine.
+- `docs/refonte/contenu/pnj.json` : **tous les PNJ et maisons de l'île** (données) ; `node scripts/pnj-recap.mjs` génère `pnj.md` (récapitulatif + vérifications). `docs/refonte/cartes/ile.json` : la carte (données) ; `node scripts/carte-ile.mjs` la dessine ; les sous-cartes (`plaines.json`, `port.json`, `montagnes.json`, `comptoir.json`) se dessinent avec le même script (`node scripts/carte-ile.mjs docs/refonte/cartes/plaines.json`).
 - `docs/refonte/` : **la conception de la V1** (la refonte) (après le bilan v0.2) : `00-methode.md` (la méthode et le plan des séances de conception), `01-vision.md` (la vision, une page), puis les systèmes et leurs fiches. On conçoit tout avant de coder.
 
 ## Contexte utilisateur

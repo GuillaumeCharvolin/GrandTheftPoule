@@ -130,9 +130,15 @@
 - *Voit* : dans le carnet (l'avis en mots, et pourquoi) ; dans le monde (ils boivent ensemble, s'évitent) ; **le graphe complet dans un lieu de savoir** (la taverne). *Liens* : S9, S12, S16, S19.
 
 ### S12. Les maisons, les couples, les naissances, les morts
-- **Maison stade 1 (bois)** : on se repose bien (sinon on dort par terre) ; **stade 2 (+ pierre)** : on peut vivre en couple ; **stade 3 (+ fer)** : on peut avoir un enfant.
-- **Le couple** : deux PNJ seuls qui s'apprécient assez, dont l'un a une maison de stade 2 (*une part de hasard*) ; ils vivent dans la meilleure des deux maisons ; l'autre reste vide.
-- **Les naissances sont le renouvellement principal** : *au plus une par an et par couple*, en maison de stade 3, avec de quoi nourrir une bouche de plus ; **l'enfant naît à 10 ans, journalier** (il loge chez ses parents).
+- **La famille suit la maison** (décision de l'utilisateur, remplace l'ancienne règle) :
+  - **journalier = pas de maison = pas de conjoint** ;
+  - **maison stade 1 (bois)** : on peut vivre **en couple** ;
+  - **maison stade 2 (+ pierre)** : on peut avoir **un enfant** ;
+  - **maison stade 3 (+ fer)** : on peut avoir **plusieurs enfants** (*« des doublés »*).
+  - **Les durées (combien de temps entre deux naissances) se régleront en simulant.**
+- *Une maison permet aussi de bien dormir (sinon, par terre : la forme baisse).*
+- **Le couple** : deux PNJ seuls qui s'apprécient assez, dont l'un a une maison (*une part de hasard*) ; ils vivent dans la meilleure des deux ; l'autre reste vide.
+- **Les naissances sont le renouvellement principal** ; **l'enfant naît à 10 ans, journalier** (il loge chez ses parents).
 - **L'héritage** : la maison passe au conjoint, sinon aux enfants, **sinon au roi, qui la revend**. **Une maison vide du couple est gardée pour un enfant devenu adulte** ; **les couples ne vendent pas**.
 - **La mort** : vieillesse (50 ans), faim, violence.
 - *Voit* : la maison et son stade, les maisons vides, les naissances. *Liens* : S4, S5, S7, S9, S13.
@@ -194,6 +200,10 @@
 - **Sa mort, son âge, ses traits de départ** : **des options laissées au joueur, traitées à part, jamais centrales** (à ajouter plus tard).
 - **Sa progression** : ses traits, son or, sa maison, ses places, ses relations.
 
+### S20b. Le combat et la nuit
+- **Le combat : comme le MVP** (points de vie, coups, **0 PV = assommé**, achever = tuer, la dague dans le dos) ; **les armures réduisent les dégâts** ; **des traits ajoutent des points de vie** (*fort*…).
+- **La nuit : comme le MVP** ; **on voit moins loin** ; **globalement, on va dormir** (chez soi, ou à la taverne).
+
 ### S21. L'information
 - **Hors du lore** : **le HUD** (or, faim, étoiles, marque de la guilde, commandes), **les dialogues** (ce que dit un PNJ, ses traits), **les bulles des PNJ entre eux**, **l'ardoise**, *le carnet* (les gens rencontrés, leurs traits, ce qu'ils pensent de nous, ses propres traits, qui tient la poule).
 - **Les lieux de savoir** : **le comptoir** (toutes les transactions, les prix de l'île), **l'intendance** (population, trésor, impôt), **la caserne** (recherchés, bannis), **la taverne** (qui s'entend avec qui).
@@ -206,7 +216,7 @@
 
 ## 4. Les boucles qui font vivre l'île (ce qu'on doit voir tourner)
 1. **La boucle du travail** : récolter → vendre → manger → épargner → **améliorer outil, puis maison** → récolter plus. *Elle casse si la nourriture manque (faim → forme → récolte) ou si les outils ne se trouvent pas (l'ardoise, les marchands).*
-2. **La boucle de la famille** : maison stade 2 → couple → stade 3 → **enfant** → journalier → place → maison. *C'est le renouvellement principal : elle dépend du **fer** (stade 3).*
+2. **La boucle de la famille** : une maison → couple → stade 2 → **un enfant** (stade 3 : plusieurs) → journalier → place → maison. *C'est le renouvellement principal : elle dépend de **la pierre** (stade 2), et le fer donne des familles nombreuses.*
 3. **La boucle de la demande** : un besoin non satisfait → **l'ardoise** → un artisan, un marchand, un journalier → la production → l'or circule.
 4. **La boucle de la misère** : faim → **bandits** → embuscades → marchands appauvris, prix qui montent → plus de misère… **jusqu'à la chasse** (capitaine, roi) et **au retour** des bandits qui ont de quoi s'installer.
 5. **La boucle du trésor** : impôt → paie de la garde → trésor qui déborde → **chantiers du roi** → places nouvelles → or redistribué.
@@ -248,7 +258,7 @@
 ### 5.3 ⚠️ Les risques d'équilibre (à surveiller dès la construction)
 | Risque | Pourquoi | Parade proposée |
 |---|---|---|
-| **La population s'effondre** | **les naissances demandent une maison de stade 3, donc du fer** ; au départ, **7 maisons seulement** sont au stade 3 ; une mort de vieillesse tous les 2-3 jours | *régler les seuils (une naissance par an et par couple au stade 3 doit compenser) ; surveiller : si la route du fer est coupée, les naissances s'arrêtent (c'est voulu, mais à doser)* |
+| **La population s'effondre** | ~~les naissances demandent du fer~~ → **réglé en grande partie** par la nouvelle règle (un enfant dès le stade 2, donc la pierre) ; reste : une mort de vieillesse tous les 2-3 jours | **les durées se règlent en simulant** (décidé) |
 | **L'or s'entasse** | trésors (impôt), guilde (cotisations), coffres des riches | **les chantiers du roi** (déjà décidé) ; *la guilde doit aussi dépenser (améliorer le comptoir ?)* |
 | **L'or gonfle** | un œuf par jour, sans jamais disparaître | *les prix calculés absorbent ; régler la valeur d'un œuf par rapport au stock de départ* |
 | **La spirale de la misère** | faim → bandits → embuscades → prix → faim | la chasse aux bandits, le retour des bandits, *l'impôt qui baisse quand le peuple est pauvre* |
@@ -260,8 +270,6 @@
 | **La lisibilité** | 150 PNJ, des dizaines de règles | **chaque décision montre sa raison** (bulles, carnet), **le mode triche** |
 
 ### 5.4 Les trous (pas encore conçus)
-- **Le combat** (on garde la v0.2 : points de vie, 0 PV = assommé, la dague dans le dos ; *à préciser avec les paliers d'armes et d'armures*).
-- **La nuit** (vision réduite, gardes de nuit, qui sort la nuit).
 - **Les ambitions** (comment devient-on roi : héritier, mariage, haut fait…).
 - **Les équations et les chiffres** (S6, S7, S10, l'usure, les seuils).
 - **L'interface** (le carnet, l'ardoise, le HUD, les dialogues).
@@ -274,7 +282,7 @@
 | Quand ceci change… | …ceci réagit | État |
 |---|---|---|
 | Le moulin est cassé (raid) | farine ↓ → recettes moins bonnes → forme ↓ → récoltes ↓ → prix ↑ ; journaliers sans travail → misère → bandits | **voulu**, à doser |
-| Le chemin du fer est tenu par des bandits | armuriers sans fer → armures ↑ ; **maisons stade 3 impossibles → plus de naissances** | **à surveiller** (S12) |
+| Le chemin du fer est tenu par des bandits | armuriers sans fer → armures ↑ ; maisons stade 3 impossibles → **moins de familles nombreuses** | voulu |
 | Un roi s'enrichit (la poule) | chantiers → places → journaliers employés ; jalousie des autres rois → alliances, raids ; usure | voulu |
 | Le peuple s'appauvrit | l'impôt baisse → trésor ↓ → réserve renvoyée → moins d'escortes → plus d'embuscades | **spirale à surveiller** |
 | Un marchand est volé | il redescend (guilde → État) ; prix ↑ là où il allait ; escortes demandées sur l'ardoise | voulu |

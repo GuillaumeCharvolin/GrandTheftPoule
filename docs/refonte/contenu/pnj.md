@@ -7,7 +7,7 @@
 
 ## Vérifications
 
-- ✅ Aucune incohérence (couples sous le même toit et en maison de stade 2 ou plus ; enfants vivant chez leurs parents en maison de stade 3 ; parents au moins 10 ans plus vieux ; âges de 10 à 49 ans ; parents, propriétaires et lieux de travail connus ; un seul chef par équipe).
+- ✅ Aucune incohérence (couples sous le même toit, dans une maison ; enfants vivant chez leurs parents en maison de stade 2 ou plus ; parents au moins 10 ans plus vieux ; âges de 10 à 49 ans ; parents, propriétaires et lieux de travail connus ; un seul chef par équipe).
 
 ## En chiffres
 

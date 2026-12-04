@@ -42,6 +42,7 @@
 | B5 | **Brainstorm : les traits** (demandé par l'utilisateur) | La liste, d'où ils viennent, comment on les gagne ou les apprend, ce qu'ils changent ; plus de quatre par personnage, visibles | fait, à détailler avec les équations (`12-traits.md`) |
 | B6 | **Brainstorm : le roi, la poule aux œufs d'or, les conflits** | La poule, ce que décide un roi, la guerre et la paix | en cours (`13-roi-poule-conflits.md`) |
 | — | **Le joueur et l'information** | Ce que fait le joueur, ses rôles, sa liberté ; le HUD, les bulles, le carnet, le graphe des relations | fait (`14-joueur-information.md`) |
+| B7 | **Brainstorm : les ambitions** | Les échelles, devenir roi, les hauts faits, le chef de bande, les ambitions des PNJ | en cours (`15-ambitions.md`) |
 | 13 | **Synthèse** | `systemes.md`, les parties écrites, le plan d'implémentation complet | **en cours : `systemes.md` (la synthèse, la revue de cohérence, le plan d'attaque)** |
 
 ## 3. Ce qu'on reprend de la v0.2 (proposition, à confirmer séance par séance)

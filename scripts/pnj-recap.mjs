@@ -27,14 +27,14 @@ for (const p of pnj) {
     if (!c) issues.push(`${name(p.id)} : conjoint inconnu`);
     else if (c.conjoint !== p.id) issues.push(`${name(p.id)} : le conjoint ne le désigne pas`);
     else if (c.maison !== p.maison) issues.push(`${name(p.id)} : ne vit pas avec son conjoint`);
-    if (h && !h.fonction && h.stade < 2) issues.push(`${name(p.id)} : en couple dans une maison de stade ${h.stade} (il faut le stade 2)`);
+    if (h && !h.fonction && h.stade < 1) issues.push(`${name(p.id)} : en couple sans maison (il faut le stade 1)`);
   }
   if (!(p.age >= 10 && p.age < 50)) issues.push(`${name(p.id)} : âge hors de 10 à 49 ans (${p.age})`);
   for (const par of p.parents ?? []) {
     const q = byId.get(par);
     if (!q) { issues.push(`${name(p.id)} : parent inconnu (${par})`); continue; }
     if (q.age < p.age + 10) issues.push(`${name(p.id)} : ${name(par)} n'a que ${q.age - p.age} ans de plus (il faut 10 ans au moins)`);
-    if (q.maison === p.maison && h && !h.fonction && h.stade < 3) issues.push(`${name(p.id)} : vit chez ses parents dans une maison de stade ${h.stade} (avoir un enfant demande le stade 3)`);
+    if (q.maison === p.maison && h && !h.fonction && h.stade < 2) issues.push(`${name(p.id)} : vit chez ses parents dans une maison de stade ${h.stade} (avoir un enfant demande le stade 2)`);
   }
   if (p.travail && !works.some((w) => w.id === p.travail) && /_/.test(p.travail)) issues.push(`${name(p.id)} : lieu de travail inconnu (${p.travail})`);
   if (p.equipe && !GRADES.includes(p.grade)) issues.push(`${name(p.id)} : grade inconnu (${p.grade})`);
@@ -60,7 +60,7 @@ L.push('> Règles des rôles : `../05-personnages-types.md` ; décisions commune
 L.push(`**${pnj.length} PNJ**, **${maisons.length} maisons et logements**, **${works.length} lieux de travail améliorables**.`, '');
 
 L.push('## Vérifications', '');
-L.push(issues.length ? issues.map((i) => `- ⚠️ ${i}`).join('\n') : '- ✅ Aucune incohérence (couples sous le même toit et en maison de stade 2 ou plus ; enfants vivant chez leurs parents en maison de stade 3 ; parents au moins 10 ans plus vieux ; âges de 10 à 49 ans ; parents, propriétaires et lieux de travail connus ; un seul chef par équipe).');
+L.push(issues.length ? issues.map((i) => `- ⚠️ ${i}`).join('\n') : '- ✅ Aucune incohérence (couples sous le même toit, dans une maison ; enfants vivant chez leurs parents en maison de stade 2 ou plus ; parents au moins 10 ans plus vieux ; âges de 10 à 49 ans ; parents, propriétaires et lieux de travail connus ; un seul chef par équipe).');
 L.push('');
 
 L.push('## En chiffres', '');

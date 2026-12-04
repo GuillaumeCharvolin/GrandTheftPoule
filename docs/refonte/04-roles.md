@@ -7,7 +7,9 @@
 > - **avant les listes, on redéfinit comment marchent les rôles, les grades et les missions** (parties A à E ci-dessous).
 > Ce qui est en *italique* est une invention ou un choix de Claude, à garder ou à retirer.
 
-# Partie A — Le modèle des PNJ (version 2)
+# Partie A — Le modèle des PNJ (version 2, VALIDÉE par l'utilisateur)
+
+> Mise en pratique : `05-personnages-types.md` (le patron de personnage et onze personnages types).
 
 > La version 1 (catégorie × poste × grade) a été jugée **confuse et « designée de nulle part »**. Cette version part des **six critères de l'utilisateur**.
 

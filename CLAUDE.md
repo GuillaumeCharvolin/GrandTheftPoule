@@ -2,7 +2,11 @@
 
 Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 
-## Phase actuelle : FINITION DU MVP « Un village » (les Jokers restent un objectif à très long terme, hors MVP)
+## Phase actuelle : CONCEPTION DE LA V1 (la refonte, `docs/refonte/`)
+- **La v0.2 est terminée** : c'était la version du MVP (« Un village »). On conçoit maintenant la **V1** en entier, sans coder. Le code viendra plus tard, sous le nom **v0.3**.
+- Les Jokers sont abandonnés (remplacés par des PNJ plus vivants).
+
+## Historique : le MVP « Un village » (v0.1, v0.2)
 - **Deux versions en ligne** (`.github/workflows/pages.yml`, reconstruites à chaque push sur l'une ou l'autre branche) :
   - `main` = **v0.1 stable** (ne plus y toucher, sauf correction urgente, à reporter ensuite dans `v0.2`) → https://guillaumecharvolin.github.io/GrandTheftPoule/
   - `v0.2` = **version en développement** (tout le nouveau travail se fait ici) → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/
@@ -30,7 +34,7 @@ Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 - `docs/panneaux-discussion.md`, `docs/audit-indices.md` : le panneau de discussion, et l'indice de chaque mécanique.
 - `docs/bilan-v0.2.md` : le bilan de la v0.2 et du MVP (ce qui marche, ce qui ne marche pas, pistes).
 - `docs/carte-systemes.md` : **le jeu en une page** (chaque système : règle, canal d'information, chiffres) et la liste des interactions à vérifier avant d'ajouter une mécanique. À tenir à jour.
-- `docs/refonte/` : **la refonte du jeu** (après le bilan v0.2) : `00-methode.md` (la méthode et le plan des séances de conception), `01-vision.md` (la vision, une page), puis les systèmes et leurs fiches. On conçoit tout avant de coder.
+- `docs/refonte/` : **la conception de la V1** (la refonte) (après le bilan v0.2) : `00-methode.md` (la méthode et le plan des séances de conception), `01-vision.md` (la vision, une page), puis les systèmes et leurs fiches. On conçoit tout avant de coder.
 
 ## Contexte utilisateur
 - Deux machines : PC Windows (gaming) et PC Ubuntu (code). GitHub = point central.

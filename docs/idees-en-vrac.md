@@ -87,3 +87,8 @@ On peut bousculer le roi pour qu'il s'enfuie, puis piller le trésor : les garde
   - le début de partie doit rester amusant avec peu d'actions (marcher, parler, travailler, acheter, offrir, frapper) ;
   - questions ouvertes : la mort (que perd-on ?), la sauvegarde, la durée d'une partie.
 - **La mort** : on garde la décision de la Q19 : mode difficile = mort définitive ; sinon, retour au début de la journée. (L'option « revenir en nouvel étranger » a moins de sens si le personnage progresse : on repart sans savoir-faire. À garder pour le mode difficile, ou à retirer.)
+
+## Écarté de la V1 (brainstorm taverne, trop de nouvelles mécaniques) — à garder pour plus tard
+- **Les places d'un lieu de travail** (2, 3, 4 selon le palier) et **la question du patron** chaque matin : « une journée de plus rapporte-t-elle plus qu'elle ne coûte ? » (production × prix > prix d'une journée). Intérêt : l'économie se règle seule (le pain manque → on embauche aux champs). Inconvénient : un « chef de production » et un calcul nouveaux.
+- **Cinq modèles de journée** (récolter, porter, bâtir, escorter, servir) ; **la part du tavernier** sur chaque journée ; **les paliers de taverne** (lits, chambres, salle des fêtes) ; **l'ardoise des prix** ; **le premier lit à crédit** ; **le journalier souvent repris qui devient ouvrier**.
+

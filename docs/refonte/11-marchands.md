@@ -1,4 +1,4 @@
-# Brainstorm B4 — Les marchands et le village marchand (version 3 : marchands d'État et marchands libres)
+# Brainstorm B4 — Les marchands et le village marchand (version 4, la plus récente en tête)
 
 > **Version 2**, après les réponses de l'utilisateur à la première proposition de Claude.
 > Légende : en **gras**, les décisions de l'utilisateur ; en *italique*, les propositions de Claude ; chaque règle nouvelle tient en une phrase.
@@ -12,7 +12,28 @@
 - **Les marchands des royaumes et ceux du carrefour fonctionnent à peu près pareil** ; seuls changent **leur maison** et **le royaume à qui ils paient l'impôt**.
 - **Idée de l'utilisateur** : **les marchands, une faction à part entière**, dans l'angle de la rivière comme on l'avait dessiné, **lourdement armée** : **peu nombreux mais très puissants**, **pratiquement impossibles à voler ou à attaquer**, **avec leur propre système de loi**. « Je ne sais pas trop comment l'articuler. »
 
-## 1. L'articulation proposée : la guilde des marchands
+## ★ Version 4 (après la remarque de l'utilisateur) — elle remplace les versions 2 et 3 là où elles diffèrent
+> **Remarque de l'utilisateur** : « dans l'idée ça me va, mais je ne suis pas convaincu » ; **tous les marchands doivent pouvoir se faire attaquer** (une faction presque sans risque le dérange) ; **la guilde ne protège que dans le village**, **sur la route les marchands sont à leur charge** ; **la loi de la guilde, c'est quand on agresse un marchand au village** ; **les marchands négocient avec tout le monde : l'argent n'a pas d'odeur**.
+
+| Sujet | Règle (v4) |
+|---|---|
+| **Tous les marchands** | **même fonctionnement** ; seuls changent **leur maison** (un royaume ou le comptoir) et **à qui ils paient l'impôt** (le royaume ou la guilde) |
+| **À qui ils achètent et vendent** | **à tout le monde** : bandits, bannis, recherchés compris (**l'argent n'a pas d'odeur**) |
+| **Sur la route** | **ils sont à leur charge** : **tous peuvent se faire attaquer**. *Leur protection : leur propre équipement (plus ils sont riches, mieux ils sont armés) et, s'ils le veulent, **une escorte prise sur l'ardoise** (la commande d'escorte revient)* |
+| **La loi de la guilde** | **seulement au comptoir** (le village et ses abords) : *un vol, une agression, un meurtre commis là → **l'interdiction de commerce** avec tous les marchands de l'île, et **le prix du sang** pour se racheter* (**la sanction, qui plaît à l'utilisateur, est gardée**) |
+| **Au comptoir** | **la guilde protège** : *les marchands présents défendent le village ; le coffre de la guilde y est à l'abri* |
+| **Une attaque sur la route** | **la loi d'un royaume, pas celle de la guilde** : *comme pour tout crime (`10`), si quelqu'un l'a vu et le raconte à un garde, le coupable devient recherché dans ce royaume* |
+
+*Ce que ça donne* :
+- **Les bandits attaquent les marchands sur les chemins** quand ils sont plus forts (la règle des embuscades), **puis leur revendent le butin au comptoir** : l'argent n'a pas d'odeur, et le comptoir reste sûr parce que personne n'y attaque.
+- **Un marchand riche et bien armé est rarement attaqué** ; **un petit marchand qui débute est une proie** : il prend une escorte, ou il prend le risque.
+- **La seule zone vraiment sûre de l'île, c'est le comptoir.**
+
+*Ce qui est retiré des versions 2 et 3* : la loi de la guilde partout sur l'île, les marchands « presque inattaquables », la séparation marchands d'État / marchands libres (sauf la maison et l'impôt), « ils n'achètent qu'aux gens en règle ».
+
+---
+
+## 1. (v2) L'articulation proposée : la guilde des marchands
 ***Tous les marchands de l'île forment une guilde. Le village marchand est son comptoir.*** *Elle répond aux trois problèmes d'un coup* :
 
 | Le problème | La réponse de la guilde |

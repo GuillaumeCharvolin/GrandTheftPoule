@@ -23,7 +23,7 @@
 | 1 | **La vision** | L'expérience, le joueur, le ton, ce qu'on ne fera pas | fait (`01-vision.md`) |
 | 2 | **Le monde à l'échelle 1** | Combien de villages / royaumes pour la première version, la carte, le rythme du temps (journées plus courtes, un événement par jour) | en cours (`02-monde.md`) |
 | 3 | **L'information** | La table des canaux (yeux, voix, coureur, cloche, crieur…), qui sait quoi, les triches assumées, le garde absent | |
-| 4 | **Les PNJ** | Routines, états visibles (voit, dort, mange, ivre, distrait…), réactions immédiates, désirs simples (« X veut l'objet Y »), comment ils le disent ; **leurs interactions entre eux** (ce qui remplace les Jokers) ; les quêtes qu'ils proposent | |
+| 4 | **Les PNJ** | Routines, états visibles (voit, dort, mange, ivre, distrait…), réactions immédiates, désirs simples (« X veut l'objet Y »), comment ils le disent ; **leurs interactions entre eux** (ce qui remplace les Jokers) ; les quêtes qu'ils proposent. **Commencée par les rôles, les rangs, les charges et les missions** (demande de l'utilisateur) | en cours (`04-roles.md`) |
 | 5 | **Le personnage** | Savoir-faire appris auprès de maîtres, rang, or, possessions, alliés ; ce qu'on sait faire au départ ; la mort (Q19) | |
 | 6 | **Les outils et les objets** | La boîte à outils (bière, pain, poule, pomme, farine, vêtements…), leurs effets, où on les trouve | |
 | 7 | **La loi et le crime** | Ce qui est un crime, le témoin qui court, l'alerte, le bannissement, la vigilance ; le meurtre (trois règles) | |

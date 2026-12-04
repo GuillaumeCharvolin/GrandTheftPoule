@@ -1,7 +1,7 @@
 {
   "_lisez_moi": "Données de la carte de l'île. Coordonnées de 0 à 100 (x vers l'est, y vers le sud). Angles en degrés depuis le centre de l'île : 0 = est, 90 = sud, 180 = ouest, 270 = nord. Échelle proposée : 10 unités = 1 minute de marche. Dessin : node scripts/carte-ile.mjs",
   "version": 3,
-  "titre": "L'île — version 3",
+  "titre": "L’île — version 4",
   "sous_titre": "D'après tes descriptions. Tu décris, je dessine.",
   "ile": {
     "cx": 50, "cy": 50, "r": 46,
@@ -29,6 +29,11 @@
     { "id": "foret_noire", "nom": "Forêt noire", "type": "foret_dense", "etiquette": [38, 77.5],
       "note": "très dense et très longue ; on ne la contourne pas par la mer (rochers)",
       "forme": [[33,70.8],[45,71.2],[58,71],[69,69.8],[75,72.5],[77,80],[75,88],[66,100],[40,100],[18,94],[6,82],[12,72],[24,69.8]] },
+    { "id": "bois_1", "nom": "bois des plaines", "type": "foret", "etiquette": [64.5, 35.2],
+      "note": "le bois des plaines (à personne, exploité par les bûcherons des plaines)",
+      "forme": [[60,38],[63.5,36.5],[67.5,37.5],[69,41.5],[66,44.5],[61.5,43.5]] },
+    { "id": "bois_2", "nom": "bois", "type": "foret", "etiquette": [64, 54.6],
+      "forme": [[59.5,57.5],[63.5,55.5],[68,56.5],[69.5,60.5],[66,63.5],[61,62.5]] },
     { "id": "marais", "nom": "Marécage", "type": "marais", "etiquette": [36, 49],
       "forme": [[25,55],[28,50.5],[34,49.5],[39,52],[40,57],[36,61],[29,61]] },
     { "id": "champs", "nom": "champs de blé", "type": "champs", "etiquette": [76, 37.5],
@@ -81,6 +86,8 @@
     { "id": "plage", "type": "plage", "nom": "plage d'arrivée", "x": 81, "y": 82 },
     { "id": "barque_plage", "type": "bateau", "x": 84.5, "y": 86.8 },
 
+    { "id": "village_marchand", "type": "marchand", "nom": "village marchand", "x": 44.5, "y": 45.5,
+      "note": "un micro-village au carrefour du centre ; son utilité viendra plus tard" },
     { "id": "pont_centre", "type": "pont", "nom": "pont central", "x": 52.8, "y": 50, "angle": 0 },
     { "id": "pont_confluent", "type": "pont", "nom": "pont du confluent (à personne)", "x": 32, "y": 67.7, "angle": 90 },
 
@@ -95,12 +102,12 @@
   "routes": [
     { "numero": 1, "nom": "Port ↔ plaines par le sud : le pont du confluent, puis la forêt noire.", "etiquette": [51, 78.6],
       "points": [[22,54.5],[27,60],[30,65],[32,67.7],[35,73],[45,78],[57,79],[68,76],[76,70],[83,66],[87,64.5]] },
-    { "numero": 2, "nom": "Port ↔ plaines par le centre : le marécage, le pont central, un pont-moulin.", "etiquette": [65, 50.5],
-      "points": [[22,54.5],[30,54.5],[38,51.5],[46,50.5],[52.8,50],[60,50],[70,51],[78,51],[83.5,51],[87,56],[88,61.5]] },
+    { "numero": 2, "nom": "Port ↔ plaines par le centre : le marécage, le village marchand, le pont central, un pont-moulin.", "etiquette": [65, 50.5],
+      "points": [[22,54.5],[30,54.5],[37,50.5],[44.5,47.5],[52.8,50],[60,50],[70,51],[78,51],[83.5,51],[87,56],[88,61.5]] },
     { "numero": 3, "nom": "Port ↔ montagnes par la forêt du nord, en passant près du lac.", "etiquette": [27, 34],
       "points": [[16,52.5],[22,45],[26,38],[28,30],[33,23],[38.5,17]] },
-    { "numero": 4, "nom": "Port ↔ montagnes par le marécage, en remontant la grande rivière.", "etiquette": [39.5, 43.5],
-      "points": [[30,54.5],[36,47],[43,40],[47,32],[48.5,25],[49.5,20.5]] },
+    { "numero": 4, "nom": "Port ↔ montagnes par le marécage et le village marchand, en remontant la grande rivière.", "etiquette": [47.6, 34.5],
+      "points": [[30,54.5],[37,50.5],[44.5,47.5],[47,40],[48,30],[48.5,25],[49.5,20.5]] },
     { "numero": 5, "nom": "Plaines ↔ montagnes : un pont-moulin, puis on remonte près de la source et des bandits des montagnes.", "etiquette": [68, 32.2],
       "points": [[88,61.5],[86.5,50],[84,45],[81.5,43],[77,38.5],[71,35.5],[65,29],[62,21],[61.5,17]] },
     { "numero": 6, "nom": "Plage d'arrivée ↔ ville des plaines.", "etiquette": [85.7, 69.5],
@@ -110,7 +117,8 @@
   ],
 
   "a_placer": [
-    "à qui sont le pont central, la forêt du nord, la forêt noire, le petit massif",
+    "à personne : les forêts, les bois, le petit massif, le pont central et le pont du confluent (un pont dans ou à côté d'une ville est à cette ville)",
+    "le rôle du village marchand (plus tard)",
     "les sous-cartes : l'intérieur de chaque ville, hameau, forêt"
   ]
 }

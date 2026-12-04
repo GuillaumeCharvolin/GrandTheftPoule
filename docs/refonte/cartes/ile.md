@@ -48,6 +48,11 @@ Une île **ronde**. Pas de plage le long des deux grandes forêts : des **rocher
 - Le pont-moulin du chemin 2 (celui du milieu) et celui du chemin 5 (le plus au nord).
 - La ville des plaines est sur la rive est de la rivière des moulins : depuis la plage, on y va sans traverser de rivière.
 
+## Version 4
+- **Les forêts, les bois et les ponts n'appartiennent à personne**, sauf un pont dans une ville ou à côté (pont de la ville des montagnes, ponts-moulins et pont-levis des plaines).
+- **Deux bois** au centre, à côté des fermes des plaines : le bois des plaines y est coupé (le bois manquait aux plaines).
+- **Un micro-village marchand** au carrefour du centre (les chemins 2 et 4 y passent) ; son utilité viendra plus tard.
+
 ## Questions ouvertes
-- À qui sont le pont central, la forêt du nord, la forêt noire, le petit massif ?
+- Le rôle du village marchand.
 - Les sous-cartes : l'intérieur de chaque ville, hameau et forêt.

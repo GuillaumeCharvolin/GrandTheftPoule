@@ -938,3 +938,8 @@ Corrigé :
 - Les trois royaumes du GDD sont gardés ; ~5 minutes (une demi-journée) d'un royaume à l'autre ; un événement chaque jour dans chaque village ; les mêmes règles partout.
 - La carte : Excalidraw n'est pas pratique ; l'utilisateur **décrit**, Claude **dessine** à partir de données (`refonte/cartes/ile.json` → `ile.png`), réutilisables pour le jeu. Plus tard, des sous-cartes (royaumes, forêts, hameaux).
 - Carte version 3 : les plaines sont le premier royaume (plage d'arrivée au sud) ; le port autour d'une crique, trône sur le grand navire ; trois bandes de bandits de caractère différent ; six chemins ; rochers le long des forêts (pas de contournement par la mer). Détail : `refonte/cartes/ile.md`.
+- Carte version 4 : forêts, bois et ponts à personne (sauf un pont dans ou à côté d'une ville) ; deux bois au centre pour les plaines ; un micro-village marchand au carrefour du centre. Le cycle des ressources est remis à plus tard (question de systèmes, pas de carte).
+
+## Refonte — séance 4 : rôles, rangs, missions (en cours)
+- Demande de l'utilisateur : lister tous les rôles, grades et missions utiles ; simplifier les systèmes, peut-être avec plus de PNJ. Proposition de Claude dans `refonte/04-roles.md` : quatre notions (métier, rang, charge, mission), une échelle de rangs propre à chaque royaume, des PNJ nommés et des figurants (~135 personnes, ~65 nommés), des missions-modèles que les PNJ se donnent entre eux (le remplacement des Jokers).
+

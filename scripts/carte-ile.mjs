@@ -178,6 +178,11 @@ const g = {
       (levis ? `<path d="M${f(-len / 2)},-7 L${f(-len / 2 - 8)},-16 M${f(-len / 2)},7 L${f(-len / 2 - 8)},16" stroke="#333" stroke-width="1.4"/>` : '') +
       `</g>`;
   },
+  stall(x, y) {
+    return `<rect x="${f(x - 9)}" y="${f(y - 6)}" width="18" height="9" fill="#a7743f" stroke="#3d2814" stroke-width="1"/>` +
+      `<path d="M${f(x - 11)},${f(y - 6)} L${f(x - 7)},${f(y - 14)} L${f(x + 7)},${f(y - 14)} L${f(x + 11)},${f(y - 6)} Z" fill="#d9d0bd" stroke="#3d2814" stroke-width="1"/>` +
+      `<path d="M${f(x - 5)},${f(y - 14)} L${f(x - 6)},${f(y - 6)} M${f(x + 1)},${f(y - 14)} L${f(x + 1)},${f(y - 6)} M${f(x + 6)},${f(y - 14)} L${f(x + 7)},${f(y - 6)}" stroke="#b5523b" stroke-width="2.5"/>`;
+  },
   camp(x, y) {
     return `<path d="M${f(x - 13)},${f(y + 6)} L${f(x - 3)},${f(y - 12)} L${f(x + 7)},${f(y + 6)} Z" fill="#9b3b2a" stroke="#4a1a10" stroke-width="1.3"/>` +
       `<path d="M${f(x - 3)},${f(y + 6)} L${f(x - 3)},${f(y - 3)} L${f(x + 1)},${f(y + 6)} Z" fill="#3a140c"/>` +
@@ -224,8 +229,8 @@ if (ile.plage) out.push(`<path d="${arc(ile.plage, 0.6)}" fill="none" stroke="#f
 out.push(`<path d="${coastPath}" fill="#cddf9f"/>`);
 
 const zoneFill = { montagne: '#d2c09b', prairie: '#dcebaa', foret: '#a6c47f', foret_colline: '#b2cd86', foret_dense: '#7fa565', marais: '#a9c0a0', champs: '#e4d58c' };
-const towns = data.lieux.filter((l) => ['ville', 'hameau', 'ville_crique'].includes(l.type));
-const nearTown = (p, pad = 0) => towns.some((l) => Math.hypot(l.x - p[0], l.y - p[1]) < (l.type === 'hameau' ? 2.6 : (l.rayon ?? 3) + 2) + pad);
+const towns = data.lieux.filter((l) => ['ville', 'hameau', 'ville_crique', 'marchand'].includes(l.type));
+const nearTown = (p, pad = 0) => towns.some((l) => Math.hypot(l.x - p[0], l.y - p[1]) < (l.type === 'hameau' || l.type === 'marchand' ? 2.6 : (l.rayon ?? 3) + 2) + pad);
 const nearRoute = (p, d) => routes.some((r) => distLine(p, r.points) < d);
 out.push(`<g clip-path="url(#terre)">`);
 for (const z of data.zones) {
@@ -282,8 +287,8 @@ for (const r of routes) out.push(`<path d="${smooth(r.points)}" fill="none" stro
 
 // Glyphes des zones (triés de haut en bas pour bien se superposer)
 const glyphs = [];
-const avoid = data.lieux.filter((l) => ['ville', 'ville_crique', 'hameau', 'trone', 'camp', 'mine', 'plage'].includes(l.type));
-const avoidR = { ville: 6, ville_crique: 0, hameau: 3, camp: 3.8 };
+const avoid = data.lieux.filter((l) => ['ville', 'ville_crique', 'hameau', 'marchand', 'trone', 'camp', 'mine', 'plage'].includes(l.type));
+const avoidR = { ville: 6, ville_crique: 0, hameau: 3, marchand: 3.5, camp: 3.8 };
 for (const z of data.zones) {
   const step = { montagne: 3.4, foret: 2.4, foret_colline: 2.9, foret_dense: 1.95, marais: 3.2 }[z.type];
   if (!step) continue;
@@ -327,6 +332,7 @@ const draw = {
   ville: (l) => (l.murailles ? g.walls(X(l.x), Y(l.y) - 2, (l.rayon ?? 3) * S + 14) : '') + g.houses(X(l.x), Y(l.y), l.maisons ?? 9, (l.rayon ?? 3) * S) + g.flag(X(l.x) + 3, Y(l.y) - 4, l.couleur),
   ville_crique: (l) => townRing(l),
   hameau: (l) => g.houses(X(l.x), Y(l.y), 4, 12),
+  marchand: (l) => g.houses(X(l.x) - 4, Y(l.y), 3, 12) + g.stall(X(l.x) + 16, Y(l.y) + 6),
   moutons: (l) => g.sheep(X(l.x), Y(l.y)),
   bateau: (l) => g.boat(X(l.x), Y(l.y), 0.8),
   navire_trone: (l) => g.bigShip(X(l.x), Y(l.y), color('port')),
@@ -355,7 +361,7 @@ for (const l of data.lieux) {
     const [x, y] = l.etiquette ?? [l.x, l.y + 7];
     out.push(text(X(x), Y(y), l.nom, { size: 21, weight: 700, fill: l.couleur }));
   } else if (l.type === 'camp' && l.nom) out.push(text(X(l.x), Y(l.y) + 22, l.nom, { size: 11.5, fill: '#7a2516' }));
-  else if (l.type === 'hameau') out.push(text(X(l.x), Y(l.y) + 22, l.nom, { size: 11, style: 'italic' }));
+  else if (l.type === 'hameau' || l.type === 'marchand') out.push(text(X(l.x), Y(l.y) + 22, l.nom, { size: 11, style: 'italic' }));
   else if (['pont', 'pont_levis'].includes(l.type) && l.nom) out.push(text(X(l.x) + (l.type === 'pont_levis' ? -6 : 0), Y(l.y) + 26, l.nom, { size: 11 }));
   else if (l.type === 'trone') out.push(text(X(l.x), Y(l.y) - 24, l.nom, { size: 12, weight: 700 }));
   else if (l.type === 'navire_trone') out.push(text(X(l.x), Y(l.y) + 26, l.nom, { size: 11, weight: 700 }));
@@ -379,7 +385,7 @@ if (data.sous_titre) { out.push(text(px, py, data.sous_titre, { size: 12.5, styl
 const h2 = (s) => { out.push(text(px, py, s, { size: 16, weight: 700, anchor: 'start' })); py += 14; };
 h2('Légende'); py += 20;
 const legend = [
-  [g.houses(0, 6, 4, 12) + g.flag(2, 2, '#8a5a3c'), 'ville (drapeau)'], [g.houses(0, 4, 4, 12), 'hameau'],
+  [g.houses(0, 6, 4, 12) + g.flag(2, 2, '#8a5a3c'), 'ville (drapeau)'], [g.houses(0, 4, 4, 12), 'hameau'], [g.houses(-6, 4, 3, 10) + g.stall(12, 8), 'village marchand'],
   [g.walls(0, -2, 20), 'murailles'], [`<g transform="scale(0.75)">${g.castle(0, 12, '#a07a1e')}</g>`, 'château'],
   [g.throne(0, 2), 'trône dans la roche'], [`<g transform="scale(0.55)">${g.bigShip(0, 14, '#2f6a8f')}</g>`, 'grand navire (trône)'],
   [g.bridge(0, 0, 0, 30), 'pont'], [g.bridge(0, 0, 0, 24, true), 'pont-levis'],
@@ -422,7 +428,7 @@ if (numbered.length) {
   }
   py += 10;
 }
-h2('À placer'); py += 10;
+h2('Notes et à venir'); py += 10;
 for (const s of data.a_placer) {
   wrap('• ' + s, 72).forEach((ln, i) => { out.push(text(px + (i ? 10 : 0), py, ln, { size: 12.5, anchor: 'start' })); py += 16; });
   py += 3;

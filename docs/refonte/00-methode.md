@@ -41,6 +41,7 @@
 | B3 | **Brainstorm : l'organicité du royaume** | Qui attribue ce qui est libre, qui décide quoi (intendant, capitaine, roi), le renouvellement de la population, citoyen ↔ bandit | fait (`09-organicite-royaume.md`) |
 | B5 | **Brainstorm : les traits** (demandé par l'utilisateur) | La liste, d'où ils viennent, comment on les gagne ou les apprend, ce qu'ils changent ; plus de quatre par personnage, visibles | fait, à détailler avec les équations (`12-traits.md`) |
 | B6 | **Brainstorm : le roi, la poule aux œufs d'or, les conflits** | La poule, ce que décide un roi, la guerre et la paix | en cours (`13-roi-poule-conflits.md`) |
+| — | **Le joueur et l'information** | Ce que fait le joueur, ses rôles, sa liberté ; le HUD, les bulles, le carnet, le graphe des relations | en cours (`14-joueur-information.md`) |
 | 13 | **Synthèse** | `systemes.md`, les parties écrites, le plan d'implémentation complet | |
 
 ## 3. Ce qu'on reprend de la v0.2 (proposition, à confirmer séance par séance)

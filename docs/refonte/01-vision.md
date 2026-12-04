@@ -24,6 +24,7 @@ Sur la route, on trouve une corne magique. Au village voisin, un habitant la rec
 Médiéval, avec de l'humour : un monde crédible, des situations et des répliques qui font sourire (le nom du jeu reste *Grand Theft Poule*).
 
 ## Pour qui, et pour quoi
+- **Avant tout pour l'utilisateur lui-même, qui veut surtout concevoir les systèmes et voir le jeu tourner** (séance « le joueur »). **Le monde vivant passe d'abord** ; il reste moins de place pour le joueur, **et ce n'est pas grave** : on ajoutera des choses à faire une fois le monde vivant.
 - Un joueur qui aime les mondes ouverts où l'on se plaît (*Stardew Valley*, *Kenshi*) et les plans malins (*Hitman*).
 - Pour le développeur : un projet long, loisir, et un **terrain d'expérimentation** (mécaniques, méthodes de dev, outils IA).
 

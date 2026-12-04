@@ -29,6 +29,7 @@
 ## 2. Le monde
 - **L'île** (`cartes/ile.json`, dessinée par `node scripts/carte-ile.mjs`) : ronde ; **les plaines** à l'est et au sud-est (le premier royaume du joueur, la plage d'arrivée au sud), **le port** autour d'une crique à l'ouest, **les montagnes** au nord ; la forêt du nord (et son lac de volcan), la forêt noire au sud, le marécage, le petit massif, deux bois au centre ; deux rivières et leurs ponts ; **six chemins** ; **le comptoir de la guilde** au carrefour du centre.
 - **Les forêts, les bois, le petit massif et les ponts hors des villes n'appartiennent à personne.**
+- **Personne ne sait nager** : l'eau arrête tout le monde, sauf en barque. **La nuit, les bateaux sont à quai.**
 - **Les sous-cartes** (`cartes/plaines.json`, `port.json`, `montagnes.json`, `comptoir.json`, n° 2 après les retours de l'utilisateur) : chaque maison et lieu de travail de `pnj.json` y est placé.
   - **Plaines** : le château et sa cour (caserne, une maison noble) sur une vraie presqu'île, derrière ses douves et son pont-levis ; la taverne au pied du pont-levis ; un petit mur en amont protège une partie de la ville ; le hameau des moulins juste au nord ; les bûcherons dans le bois des plaines.
   - **Port** : un grand quai de bois au nord de la crique, chaque bateau à sa place (on y améliore les bateaux) ; **le trône est dans un palais flottant**, relié au quai par une passerelle ; deux tours de guet au bord des chemins (l'entrée de la crique, le marais) ; **pas de mine : des fosses de minerai** dans le marécage, creusées à la pelle, **une par famille**.
@@ -36,7 +37,7 @@
   - **Comptoir** : adossé à la grande rivière, ceint d'une muraille épaisse, une seule porte ; **le marché est devant la porte** (la partie la plus accessible), la halle et son coffre au fond, contre la rivière.
   - **Identité visuelle** : **les toits ont la couleur du royaume** (chaume dans les plaines, bois goudronné au port, lauze dans les montagnes) ; **l'extérieur de la maison change selon son palier** (à faire avec le graphisme).
   - **Les camps de bandits** (`camp-lac.json`, `camp-montagne.json`, `camp-foret.json`) : **le lac dort sur ses bateaux et sous des tentes, avec un petit port** ; **les montagnes dorment dans des grottes** ; **la forêt dort sous des tentes et dans des cabanes dans les arbres**. *Chaque camp : un feu, un couchage par bandit, le butin chez le chef, un poste de guet qui voit le chemin proche, deux lieux d'embuscade ; à environ 1 min du chemin, par un sentier.*
-- ***Les chemins dans les forêts*** *(proposition)* : *dans la forêt noire, le chemin 1 est une piste étroite sous un couvert épais, **où l'on voit comme au crépuscule** (la vue réduite de la nuit, déjà dans le MVP), coupée de deux clairières ; hors de la piste, on passe lentement. Dans la forêt du nord, le chemin 3 est un chemin de collines : on voit loin sur les crêtes, mal dans les creux.*
+- **Les chemins dans les forêts** (**validé**) : *dans la forêt noire, le chemin 1 est une piste étroite sous un couvert épais, **où l'on voit comme au crépuscule** (la vue réduite de la nuit, déjà dans le MVP), coupée de deux clairières ; hors de la piste, on passe lentement. Dans la forêt du nord, le chemin 3 est un chemin de collines : on voit loin sur les crêtes, mal dans les creux.*
 - **Le temps** : **une journée = 10 minutes** ; *une semaine = 5 jours (repris de la v0.2)* ; ***une année = 10 jours*** (*proposition, ~1 h 40*).
 - **L'âge** : **on naît à 10 ans et on travaille tout de suite** ; jeune (10-20), adulte (20-40), vieux (40-50) ; **mort de vieillesse à 50 ans**.
 - **Les mêmes lois partout.**
@@ -223,10 +224,12 @@
 ### S20b. Le combat et la nuit
 - **Le combat : comme le MVP** (points de vie, coups, **0 PV = assommé**, achever = tuer, la dague dans le dos) ; **les armures réduisent les dégâts** ; **des traits ajoutent des points de vie** (*fort*…).
 - **La nuit : comme le MVP** ; **on voit moins loin** ; **globalement, on va dormir** (chez soi, ou à la taverne).
+- **Les points de vue** (idée de l'utilisateur) : **on peut monter sur les tours de guet et certains points des murailles pour voir plus loin** (la caméra montre plus) ; *tout est simulé en permanence, donc on voit vraiment ce qui se passe au loin*. ***Proposition*** *: la même règle pour les PNJ, avec trois portées de vue : **réduite** (la nuit, la forêt noire, les creux), **normale**, **grande** (les points de vue) ; un garde sur une tour est témoin de plus loin (S15), le guetteur d'une bande voit le chemin (S16).*
 
 ### S21. L'information
 - **Hors du lore** : **le HUD** (or, faim, étoiles, marque de la guilde, commandes), **les dialogues** (ce que dit un PNJ, ses traits), **les bulles des PNJ entre eux**, **l'ardoise**, *le carnet* (les gens rencontrés, leurs traits, ce qu'ils pensent de nous, ses propres traits, qui tient la poule).
 - **Les lieux de savoir** : **le comptoir** (toutes les transactions, les prix de l'île), **l'intendance** (population, trésor, impôt), **la caserne** (recherchés, bannis), **la taverne** (qui s'entend avec qui).
+- ***L'interface (proposition, `16-interface.md`, maquette `maquettes/interface.png`)*** *: cinq principes (le monde d'abord ; des mots, pas des chiffres ; une raison en une phrase ; le carnet est une mémoire, pas un manuel ; l'ardoise est un objet du monde) ; **le HUD** dans les coins, sans mini-carte ; **l'ardoise** en trois colonnes (commandes, places, grandes commandes) avec « il manque » en haut, lisible toute la journée, prise à la louée, et le joueur peut y écrire ; **le carnet** en six onglets (moi et les échelles, commandes, les gens, les royaumes, la carte, le journal), **où chaque information dit où et quand on l'a apprise**.*
 
 ### S22. Le mode triche (spectateur)
 - **Un vrai mode à part** : suivre n'importe quel PNJ, **voir pourquoi il fait ce qu'il fait** (la règle qui s'applique, ses besoins, ses traits), accélérer le temps, **voir où est l'or**, la population, les bandits, la poule, tout le graphe.
@@ -291,7 +294,7 @@
 
 ### 5.4 Les trous (pas encore conçus)
 - **Les équations et les chiffres** (S6, S7, S10, l'usure, les seuils).
-- **L'interface** (le carnet, l'ardoise, le HUD, les dialogues).
+- **L'interface** : *proposée* (`16-interface.md`), à valider.
 - **Les sous-cartes des hameaux à part et des forêts en entier** (les villes, le comptoir et les camps sont faits).
 - **Les objets du joueur.**
 

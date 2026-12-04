@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Maquette de l'interface</title>
+<style>
+  body { margin: 0; background: #e9e1cc; font-family: 'DejaVu Serif', serif; color: #2b2116; }
+  .planche { width: 2000px; padding: 24px; box-sizing: border-box; display: grid; grid-template-columns: 960px 960px; gap: 16px; }
+  h1 { grid-column: 1 / 3; margin: 0 0 4px; font-size: 30px; }
+  .sous { grid-column: 1 / 3; margin: -6px 0 6px; font-style: italic; color: #6b5b3e; font-size: 16px; }
+  .cadre { position: relative; width: 960px; height: 540px; overflow: hidden; border: 3px solid #3f3424; border-radius: 6px; }
+  .titre { position: absolute; left: 0; top: -1px; background: #3f3424; color: #f3ecd9; font-size: 14px; padding: 3px 10px; border-bottom-right-radius: 6px; z-index: 9; }
+  .sans { font-family: 'DejaVu Sans', sans-serif; }
+  /* HUD */
+  .hud { position: absolute; font-family: 'DejaVu Sans', sans-serif; font-size: 13px; color: #fff; }
+  .boite { background: rgba(30, 24, 16, .72); border-radius: 8px; padding: 6px 10px; }
+  .jauge { display: inline-block; width: 90px; height: 9px; background: #5a4a33; border-radius: 5px; vertical-align: middle; overflow: hidden; }
+  .jauge i { display: block; height: 100%; border-radius: 5px; }
+  .case { width: 46px; height: 46px; border: 2px solid #c9b98f; border-radius: 6px; background: rgba(30,24,16,.72); display: inline-flex; align-items: center; justify-content: center; font-size: 22px; position: relative; margin: 0 2px; }
+  .case small { position: absolute; bottom: 1px; right: 3px; font-size: 9px; color: #f3d77a; }
+  .bulle { position: absolute; background: #fff; color: #2b2116; border: 1.5px solid #3f3424; border-radius: 10px; padding: 3px 8px; font-size: 12px; font-family: 'DejaVu Sans', sans-serif; white-space: nowrap; }
+  .bulle::after { content: ''; position: absolute; left: 14px; bottom: -8px; border: 7px solid transparent; border-top-color: #3f3424; border-bottom: 0; }
+  .note { position: absolute; background: #fff7d6; border: 1.5px dashed #a0752c; color: #5a3d10; font-size: 12px; padding: 4px 8px; border-radius: 4px; font-style: italic; max-width: 220px; z-index: 8; }
+  /* ardoise */
+  .ardoise { position: absolute; inset: 26px 26px 22px 26px; background: #2d3a33; border: 14px solid #7a5233; border-radius: 4px; box-shadow: inset 0 0 40px rgba(0,0,0,.5); color: #eef0e6; font-family: 'DejaVu Sans', sans-serif; }
+  .ardoise .manque { text-align: center; font-size: 17px; margin: 10px 0 6px; color: #f6d28a; }
+  .cols { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 14px; padding: 0 14px; }
+  .cols h3 { margin: 4px 0 6px; font-size: 15px; border-bottom: 2px solid rgba(238,240,230,.5); padding-bottom: 3px; }
+  .ligne { font-size: 12px; line-height: 1.35; margin-bottom: 9px; padding: 5px 6px; border: 1px dashed rgba(238,240,230,.35); border-radius: 4px; }
+  .ligne b { color: #fff; }
+  .ligne .pq { color: #c5d6b8; font-style: italic; }
+  .ligne .prix { color: #f6d28a; }
+  .barre { text-decoration: line-through; opacity: .55; }
+  .prise { color: #f29a8a; font-size: 11px; }
+  /* carnet */
+  .cuir { position: absolute; inset: 0; background: #5a3a22; }
+  .pages { position: absolute; inset: 22px 40px 22px 40px; display: grid; grid-template-columns: 1fr 1fr; background: #f6efd9; border-radius: 4px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  .page { padding: 18px 22px; font-size: 13px; line-height: 1.4; position: relative; }
+  .page + .page { border-left: 2px solid #d8caa3; padding-right: 96px; }
+  .onglets { position: absolute; right: 8px; top: 40px; display: flex; flex-direction: column; gap: 4px; z-index: 3; }
+  .onglets span { background: #c9b98f; color: #3f3424; font-size: 12px; padding: 4px 8px 4px 12px; border-radius: 0 6px 6px 0; font-family: 'DejaVu Sans', sans-serif; }
+  .onglets span.on { background: #f6efd9; font-weight: 700; }
+  .page h2 { margin: 0 0 6px; font-size: 19px; }
+  .fiche { border-bottom: 1px solid #d8caa3; padding: 6px 0; }
+  .date { color: #8a7650; font-size: 11px; font-style: italic; }
+  .trait { display: inline-block; background: #e6d9b8; border-radius: 10px; padding: 0 7px; font-size: 11.5px; margin: 1px 2px 1px 0; font-family: 'DejaVu Sans', sans-serif; }
+  .trait.inconnu { background: none; border: 1px dashed #b5a27a; color: #8a7650; }
+  .echelle { margin: 4px 0; font-size: 12.5px; }
+  .echelle .m { display: inline-block; padding: 0 6px; border-radius: 8px; background: #e6d9b8; margin-right: 2px; font-size: 11.5px; }
+  .echelle .m.ici { background: #a07a1e; color: #fff; }
+</style></head>
+<body><div class="planche">
+<h1>L'interface — maquette n° 1</h1>
+<div class="sous">Proposition de Claude, à commenter. Quatre écrans : en jouant (le HUD), sur un point de vue, l'ardoise de la taverne, le carnet. Les notes jaunes expliquent ; elles ne sont pas dans le jeu.</div>
+
+<!-- 1. En jouant -->
+<div class="cadre">
+  <div class="titre">1. En jouant : le HUD</div>
+  <svg width="960" height="540" style="position:absolute;inset:0">
+    <rect width="960" height="540" fill="#cfe0a0"/>
+    <path d="M-10,330 C200,300 380,360 560,320 S860,300 980,330" stroke="#d9c69a" stroke-width="46" fill="none"/>
+    <path d="M520,330 L560,540" stroke="#d9c69a" stroke-width="40"/>
+    <ellipse cx="560" cy="330" rx="110" ry="52" fill="#e6d9b8"/>
+    <!-- maisons -->
+    <g fill="#b98a55" stroke="#3f3424" stroke-width="2">
+      <rect x="120" y="180" width="90" height="70"/><rect x="250" y="150" width="80" height="64"/><rect x="760" y="170" width="96" height="74"/><rect x="740" y="400" width="86" height="66"/>
+    </g>
+    <g fill="#d9b45a" stroke="#3f3424" stroke-width="1"><rect x="126" y="186" width="78" height="58"/><rect x="256" y="156" width="68" height="52"/><rect x="766" y="176" width="84" height="62"/><rect x="746" y="406" width="74" height="54"/></g>
+    <!-- taverne et ardoise -->
+    <rect x="470" y="150" width="150" height="100" fill="#e3c07a" stroke="#3f3424" stroke-width="2"/><rect x="478" y="158" width="134" height="84" fill="#7a3a1c"/>
+    <rect x="630" y="222" width="46" height="34" fill="#2d3a33" stroke="#7a5233" stroke-width="5"/>
+    <path d="M638,232 l28,0 M638,240 l20,0 M638,248 l24,0" stroke="#eef0e6" stroke-width="1.5"/>
+    <!-- arbres -->
+    <g fill="#4f7d3a" stroke="#2f4f22"><circle cx="60" cy="440" r="34"/><circle cx="120" cy="480" r="30"/><circle cx="900" cy="500" r="30"/><circle cx="380" cy="470" r="28"/></g>
+    <!-- PNJ -->
+    <g stroke="#2b2116" stroke-width="2">
+      <circle cx="420" cy="320" r="13" fill="#3c6aa8"/><circle cx="600" cy="300" r="13" fill="#a8452f"/><circle cx="640" cy="350" r="13" fill="#8a5a3c"/><circle cx="300" cy="300" r="13" fill="#6b8a3a"/>
+      <circle cx="660" cy="270" r="15" fill="#f2c94c" stroke-width="3"/>
+    </g>
+  </svg>
+  <div class="bulle" style="left:575px;top:254px">🔨 Il me faut une houe en pierre…</div>
+  <div class="bulle" style="left:280px;top:256px">🍞 J'ai faim</div>
+  <div class="hud boite" style="left:610px;top:200px;font-size:12px">E : lire l'ardoise</div>
+  <!-- haut gauche -->
+  <div class="hud boite" style="left:12px;top:30px;width:210px">
+    <div>☀️ <b>Jour 3</b> · 7 h 40 <span style="color:#f6d28a">· la louée</span></div>
+    <div style="margin-top:4px">🥚 <b>14</b> œufs d'or</div>
+    <div style="margin-top:4px">🍲 <span class="jauge"><i style="width:40%;background:#e0a03a"></i></span> a faim</div>
+  </div>
+  <!-- haut centre -->
+  <div class="hud boite" style="left:330px;top:10px;width:300px;text-align:center;background:rgba(160,122,30,.85)">
+    <div style="font-family:'DejaVu Serif';font-size:18px;font-weight:700">Royaume des plaines</div>
+    <div style="color:#fff3c0;font-size:16px">★ ☆ ☆ <span style="font-size:12px">recherché pour vol</span></div>
+  </div>
+  <!-- haut droite -->
+  <div class="hud boite" style="right:12px;top:30px;width:250px;font-size:12px">
+    <div style="font-weight:700;margin-bottom:3px">Commandes</div>
+    <div>➤ Houe en pierre → Josse Sillon, <i>champ 3</i>, avant demain 18 h</div>
+    <div style="opacity:.8">• Escorter Ermeline → comptoir, jour 4</div>
+  </div>
+  <div class="hud" style="right:8px;top:250px;font-size:26px;color:#f6d28a;text-shadow:0 0 4px #000">➤</div>
+  <!-- bas -->
+  <div class="hud boite" style="left:12px;bottom:12px;width:300px;font-size:12px">
+    <div>Tu as été vu volant une miche ★</div>
+    <div style="opacity:.75">Le moulin de Jacquemin Meule n'a plus de blé</div>
+  </div>
+  <div class="hud" style="left:360px;bottom:12px">
+    <span class="case">⛏<small>pierre</small></span><span class="case">🗡<small>bois</small></span><span class="case">🍞<small>×2</small></span><span class="case">🌾<small>×6</small></span><span class="case"></span><span class="case"></span>
+  </div>
+  <div class="note" style="left:20px;top:150px">Les coins : l'heure, la bourse, la faim. Les PV n'apparaissent que blessé.</div>
+  <div class="note" style="right:20px;top:300px">La flèche au bord de l'écran : vers la commande la plus proche.</div>
+  <div class="note" style="left:360px;bottom:72px">Le sac : une case par objet.</div>
+</div>
+
+<!-- 2. Point de vue -->
+<div class="cadre">
+  <div class="titre">2. Sur un point de vue : la caméra recule</div>
+  <svg width="960" height="540" style="position:absolute;inset:0">
+    <rect width="960" height="540" fill="#cfe0a0"/>
+    <rect x="0" y="0" width="960" height="120" fill="#a8cfda"/>
+    <path d="M0,120 C200,140 500,110 960,130 L960,0 L0,0Z" fill="#a8cfda"/>
+    <path d="M0,124 C200,144 500,114 960,134" stroke="#e7d8a6" stroke-width="12" fill="none"/>
+    <!-- crique -->
+    <ellipse cx="300" cy="300" rx="190" ry="140" fill="#a8cfda" stroke="#e7d8a6" stroke-width="10"/>
+    <rect x="180" y="160" width="250" height="40" fill="#9c6a3a" stroke="#4a2e14" stroke-width="2"/>
+    <rect x="290" y="200" width="16" height="90" fill="#9c6a3a"/>
+    <rect x="250" y="290" width="100" height="44" rx="18" fill="#6e4a2c" stroke="#2e1d0e" stroke-width="2"/>
+    <!-- chemin et marais -->
+    <path d="M430,170 C560,170 650,190 960,250" stroke="#8b6a43" stroke-width="5" stroke-dasharray="10 6" fill="none"/>
+    <ellipse cx="760" cy="330" rx="170" ry="110" fill="#a7bf9c"/>
+    <g fill="#7a5a3a" stroke="#4a3520"><rect x="700" y="300" width="40" height="28"/><rect x="760" y="320" width="40" height="28"/><rect x="720" y="350" width="40" height="28"/></g>
+    <!-- maisons -->
+    <g fill="#5e4a3a" stroke="#3f3424"><rect x="90" y="150" width="26" height="20"/><rect x="140" y="140" width="26" height="20"/><rect x="460" y="130" width="30" height="22"/><rect x="520" y="135" width="26" height="20"/></g>
+    <!-- la tour -->
+    <circle cx="560" cy="190" r="20" fill="#c9c2b4" stroke="#3f3424" stroke-width="2"/><circle cx="560" cy="190" r="9" fill="#f2c94c" stroke="#2b2116" stroke-width="2"/>
+    <!-- portée -->
+    <circle cx="560" cy="190" r="330" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 8" opacity=".8"/>
+    <!-- marchand au loin, bandits -->
+    <circle cx="880" cy="235" r="6" fill="#6b4f8a" stroke="#2b2116"/><circle cx="890" cy="232" r="5" fill="#b9a27a"/>
+    <g fill="#7a2516"><circle cx="840" cy="210" r="5"/><circle cx="850" cy="204" r="5"/></g>
+  </svg>
+  <div class="hud boite" style="left:12px;top:30px">👁 <b>Tour de guet du marais</b> · tu vois loin</div>
+  <div class="bulle" style="left:740px;top:176px">un marchand… et deux ombres</div>
+  <div class="note" style="left:20px;top:420px">Même règle pour tous : un garde sur la tour voit (et témoigne) aussi loin que le joueur.</div>
+  <div class="note" style="left:600px;top:450px">Trois portées : réduite (nuit, forêt noire, creux), normale, grande (points de vue).</div>
+</div>
+
+<!-- 3. Ardoise -->
+<div class="cadre" style="background:#6b5440">
+  <div class="titre">3. L'ardoise de la taverne (E : lire l'ardoise)</div>
+  <div class="ardoise">
+    <div class="manque">Il manque : herbes · fer</div>
+    <div class="cols">
+      <div>
+        <h3>Commandes</h3>
+        <div class="ligne"><b>Houe en pierre</b> pour Josse Sillon, à livrer au champ 3<br><span class="prix">6 œufs</span> · avant demain 18 h<br><span class="pq">sa houe est en bois</span></div>
+        <div class="ligne barre"><b>Une charge de bois</b> pour l'outilleur Anselme Copeau<br><span class="prix">2 œufs</span> · avant ce soir</div>
+        <div class="prise" style="margin:-6px 0 8px">prise par Perrin Sansterre, 7 h 05</div>
+        <div class="ligne"><b>Des herbes</b> pour le moulin de Jacquemin Meule<br><span class="prix">3 œufs</span> · avant le jour 4<br><span class="pq">personne n'en vend ici</span></div>
+        <div class="ligne"><b>Des bras</b> pour le chantier de la maison Souche<br><span class="prix">1 œuf / jour</span> · 3 jours</div>
+      </div>
+      <div>
+        <h3>Places</h3>
+        <div class="ligne"><b>Garde</b> des plaines<br>il faut : une arme<br>choisit : le capitaine · demain 6 h<br><span class="pq">inscrits : Perrin, Hodierne</span></div>
+        <div class="ligne"><b>Champ 5</b> (libre)<br>choisit : le tavernier, pour le roi<br><span class="prix">8 œufs</span> à l'intendant</div>
+        <div class="ligne"><b>Maison à vendre</b> (stade 1)<br><span class="prix">12 œufs</span> à l'intendant</div>
+      </div>
+      <div>
+        <h3>Grandes commandes</h3>
+        <div class="ligne"><b>Chasser la bande de la forêt</b><br>écrit par : le roi<br><span class="prix">30 œufs</span><br><span class="pq">un haut fait</span></div>
+        <div class="ligne"><b>Escorter l'intendant</b> jusqu'au comptoir<br>écrit par : le capitaine<br><span class="prix">4 œufs</span> · jour 4, 9 h</div>
+      </div>
+    </div>
+  </div>
+  <div class="note" style="right:40px;bottom:34px">On lit toute la journée ; on prend de 7 h à 8 h. À 7 h, on voit les PNJ barrer des lignes.</div>
+</div>
+
+<!-- 4. Carnet -->
+<div class="cadre">
+  <div class="titre">4. Le carnet (Tab) : les gens</div>
+  <div class="cuir"></div>
+  <div class="pages">
+    <div class="page">
+      <h2>Les gens</h2>
+      <div class="sans" style="font-size:11.5px;color:#6b5b3e;margin-bottom:4px">Plaines · Port · Montagnes · Hors des royaumes</div>
+      <div class="fiche"><b>Yannick Marée</b>, pêcheur (port)<br><span class="date">rencontré au port, jour 2</span></div>
+      <div class="fiche" style="background:#efe4c4;margin:0 -8px;padding:6px 8px"><b>Soazig Rivage</b>, garde, sergente (port)<br><span class="date">rencontrée à la capitainerie, jour 3</span></div>
+      <div class="fiche"><b>Bleuenn Gosier</b>, tavernière (port)<br><span class="date">rencontrée à la taverne, jour 2</span></div>
+      <div class="fiche"><b>Renaud Brisebois</b>, chef de bande (forêt)<br><span class="date">croisé sur le chemin 1, jour 3</span></div>
+      <div class="fiche"><b>Gaston Brochet</b>, bandit (lac)<br><span class="date">vu au comptoir, jour 4</span></div>
+    </div>
+    <div class="page">
+      <h2>Soazig Rivage</h2>
+      <div>garde, <b>sergente</b> · 30 ans · vit à la capitainerie</div>
+      <div style="margin:6px 0">
+        <span class="trait">courageuse</span><span class="trait">honnête</span><span class="trait">bretteuse</span><span class="trait inconnu">?</span>
+        <div class="date">traits appris en lui parlant, jour 3</div>
+      </div>
+      <div><b>Ce qu'elle pense de toi</b> : <i>te trouve sympathique</i><br><span class="date">tu l'as aidée à ramener un voleur, jour 3</span></div>
+      <div style="margin-top:8px"><b>Ses proches</b> : amie d'Erwan Tempête ; ne supporte pas Malo Mousse<br><span class="date">appris à la taverne du port, jour 4 (peut avoir changé)</span></div>
+      <div style="margin-top:10px;border-top:1px solid #d8caa3;padding-top:6px"><b>Moi · les échelles</b>
+        <div class="echelle">La garde : <span class="m ici">journalier</span><span class="m">recrue</span><span class="m">garde</span><span class="m">sergent</span><span class="m">capitaine</span><br><span class="date">marche suivante : une annonce de recrue (il faut une arme)</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="onglets"><span>Moi</span><span>Commandes</span><span class="on">Les gens</span><span>Royaumes</span><span>Carte</span><span>Journal</span></div>
+  <div class="note" style="left:60px;bottom:36px">Chaque information dit où et quand on l'a apprise : elle peut être vieille.</div>
+</div>
+</div></body></html>

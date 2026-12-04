@@ -188,10 +188,21 @@
 ### S19. La guerre et les alliances
 - **Les rois s'apprécient ou non** (S11) ; *ce qui les fâche : la poule, leurs marchands attaqués, la jalousie envers le plus riche*.
 - *La guerre : un roi qui en déteste un autre et a plus de gardes la déclare* ; **l'état de guerre** : *les gens de l'ennemi sont attaqués à vue, les marchands d'État ne passent plus, des commandes de guerre sur l'ardoise*.
-- **L'affrontement, c'est le raid** : *une troupe en mission vers un but (la poule, le trésor, un lieu à casser)* ; **les gardes combattent, les habitants fuient, les assommés vont au cachot** (rançon) ; ***un geste nouveau : « casser » (un lieu de travail perd un palier)*** ; **pas de bataille simulée**.
+- **L'affrontement, c'est le raid** : *une troupe en mission vers un but (la poule, le trésor, un lieu à casser, **le roi**)* ; **les gardes combattent, les habitants fuient, les assommés sont capturés : au cachot un certain temps, puis ils rentrent chez eux** ; **un roi capturé perd sa couronne** (S19b) ; ***un geste nouveau : « casser » (un lieu de travail perd un palier)*** ; **pas de bataille simulée**.
 - **Deux royaumes peuvent s'allier contre un troisième** (*ils détestent le même et s'apprécient entre eux ; équilibre : le trop riche voit les deux autres s'allier*).
 - *La paix : la poule change de mains, un roi meurt, ou un tribut est payé.*
 - *Liens* : S11, S14, S15, S18.
+
+### S19b. Les ambitions (`15-ambitions.md`)
+- **Une ambition n'est pas une quête : c'est une place en haut d'une échelle** (richesse, commerce, garde, intendance, noblesse, ombre) ; **le carnet montre les échelles** ; les PNJ y montent avec les mêmes règles (le trait *ambitieux*).
+- **Quatre chemins vers le trône**, tous dans la ligne de la noblesse (roi → héritier → conjoint → chevaliers) :
+  1. **le favori** : sans héritier ni conjoint, la couronne va au chevalier que la cour apprécie le plus ;
+  2. **le mariage** (être chevalier, épouser un membre de la famille royale) ;
+  3. **la force** (écarter ceux qui sont devant soi : tuer le roi ne fait pas roi ; un meurtre vu, c'est le bannissement) ;
+  4. **la capture** : **un roi capturé pendant un raid perd sa couronne**, qui passe au suivant ; **les prisonniers restent au cachot un certain temps, puis rentrent chez eux** : **une voie sans crime**.
+- **Les hauts faits** (une grande commande du roi réussie) **ouvrent la noblesse** : **le roi anoblit** (traits « a accompli un haut fait », « a été adoubé »).
+- **Le chef de bande** : la chaise musicale, ou **le défi** (un combat ; hors des royaumes, ce n'est pas un crime).
+- **Les rangs sociaux disparaissent** ; **pas de complots**.
 
 ### S20. Le joueur
 - **Un personnage comme les autres** (il mange, dort, vieillit, a des traits, prend des places), **avec deux libertés** : **plusieurs commandes à la fois** et **pas de journée imposée**.
@@ -251,7 +262,7 @@
 | 5 | Le couple qui vend sa maison au roi | **les couples n'ont pas de raison de vendre** : *la maison vide attend un enfant devenu adulte ; sinon, elle revient au roi à la mort de ses propriétaires* |
 | 6 | La poule au départ, les œufs déjà pondus | ***environ 500 œufs*** **à répartir entre tous**, mais **ce genre d'équilibre se règle en simulant** ; *où est la poule au départ : à régler avec le reste* |
 | 7 | La semaine de 5 jours, l'année de 10 jours | **oui, à ajuster si ça marche mal** |
-| 8 | Les rangs sociaux (habitant, notable…) | **en faire des traits ? pas tranché** ; *proposition : les rangs disparaissent ; le statut d'un personnage, ce sont **ses places, ses grades** (garde, noblesse) **et des traits d'histoire** (« a été adoubé », « a été banni »)* |
+| 8 | Les rangs sociaux (habitant, notable…) | **disparaissent** : le statut, ce sont **les places, les grades et les traits d'histoire** (`15`) |
 | 9 | L'écrémage de la V1 (§8) | **plus tard** |
 | 10 | Les objets du joueur | toujours à concevoir (§5.4) |
 
@@ -270,7 +281,6 @@
 | **La lisibilité** | 150 PNJ, des dizaines de règles | **chaque décision montre sa raison** (bulles, carnet), **le mode triche** |
 
 ### 5.4 Les trous (pas encore conçus)
-- **Les ambitions** (comment devient-on roi : héritier, mariage, haut fait…).
 - **Les équations et les chiffres** (S6, S7, S10, l'usure, les seuils).
 - **L'interface** (le carnet, l'ardoise, le HUD, les dialogues).
 - **Les sous-cartes** (l'intérieur des villes, des hameaux, du comptoir).
@@ -332,7 +342,6 @@
 - *Plus tard* : la guilde complète, les raids et les alliances, les chaînes de commandes, les lieux de savoir.
 
 ## 9. Les questions encore ouvertes
-1. **Les rangs sociaux** : disparaissent-ils (statut = places, grades, traits d'histoire) ? (§5.2-8)
 2. **Où est la poule au départ.**
 3. **L'écrémage de la V1** (plus tard).
 4. **Les trous** (§5.4) : combat, nuit, ambitions, équations, interface, sous-cartes, objets du joueur.

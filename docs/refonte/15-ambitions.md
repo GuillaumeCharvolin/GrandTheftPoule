@@ -46,7 +46,7 @@
 
 ## 6. Les ambitions des PNJ (sans script)
 - ***Le trait « ambitieux »*** *: il prend les annonces qui rapportent plus (déjà décidé), **il demande les places au-dessus**, il cherche les hauts faits (il prend les grandes commandes du roi).*
-- *[nouveau, à valider]* ***Les complots*** *: **un noble ambitieux et sans scrupules, qui est le suivant dans la ligne et qui déteste celui qui est devant lui**, peut tenter de l'écarter… **seulement s'il n'y a pas de témoin** (sinon il serait banni). **Rare, parce qu'il faut tout ça à la fois.** Ça fabrique des intrigues de cour sans une ligne de script.*
+- ~~Les complots des nobles~~ : **retirés** (« pas nécessaires »).
 - *Les autres ambitions viennent toutes seules* : un pêcheur économe vise le grand bateau, un marchand riche la guilde, un garde courageux la place de sergent.
 
 ## 7. Ce que ça donne pour le joueur
@@ -62,7 +62,17 @@
 5. ***Les complots*** (rares : ambitieux + sans scrupules + suivant dans la ligne + haine + pas de témoin).
 6. ***Les échelles dans le carnet.***
 
-## 9. Questions
+## 9. Réponses de l'utilisateur (décidé)
+1. **Les trois chemins vers le trône : validés.** **La guerre en ajoute un quatrième : la capture.**
+   - **Un roi capturé (pendant un raid) perd sa couronne**, qui passe **au suivant** (*la ligne : l'héritier, sinon le conjoint, sinon le favori de la cour*).
+   - **La capture, simplement** : **les prisonniers sont mis au cachot pendant un certain temps, puis reviennent dans leur royaume.**
+   - **C'est une voie sans crime vers le trône, « assez stylée »** : **s'installer dans un royaume, se faire apprécier, le voir attaqué et perdre le raid** (*ou s'arranger pour que le roi soit en danger*), **et être choisi** (*ça découle des autres règles*).
+2. **Le haut fait : validé** ; **le roi anoblit à des conditions de ce genre.**
+3. **Le défi du chef de bande : validé** (« super idée »).
+4. **Les complots des nobles : pas nécessaires** (retirés).
+5. **Les rangs sociaux disparaissent** : le statut, ce sont **les places, les grades et les traits d'histoire**.
+
+## 10. Les questions d'origine
 1. **Les trois chemins vers le trône** (le favori, le mariage, la force) : ça te va ? Il en manque un (la conquête, par la guerre ?) ?
 2. **Le haut fait = une grande commande du roi réussie** : d'accord ?
 3. **Le défi du chef de bande** (un combat, hors la loi) : d'accord ?

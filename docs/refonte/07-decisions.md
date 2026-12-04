@@ -9,6 +9,7 @@
 
 - Une règle ne cite **jamais une personne ni un jour précis** : elle parle de « sa maison », « son outil », « un marchand sur la place ».
 - **Le repli existe toujours** : si rien n'est possible, il y a une façon plus lente de faire (**à la main**), ou d'attendre.
+- **Le « Sinon » peut renvoyer à une autre règle** (décision de l'utilisateur) : les règles s'enchaînent (« Sinon → règle 2b »). Pour un même besoin, on a donc **une chaîne de règles**, essayées dans l'ordre ; la première possible gagne.
 
 ## 2. L'ordre des besoins (qui passe avant quoi)
 *Quand deux règles s'appliquent en même temps, celle du besoin le plus urgent gagne* :
@@ -51,11 +52,12 @@
 ### À tout moment
 | # | Décision | Si | Alors | Sinon |
 |---|---|---|---|---|
-| 10 | **La faim** | il a faim, sans nourriture ni or | il **récolte à manger à la main** (pêcher, cueillir) ; *s'il a très faim : **il mendie, puis il vole*** | il s'affaiblit, tombe malade, **meurt de faim** |
-| 11 | *Fonder une famille* | *maison stade 2 et seul* | *il cherche un conjoint* (comment : à décider) | — |
+| 10 | **La faim** | il a faim, sans nourriture ni or | il **récolte à manger à la main** (pêcher, cueillir) | → règle 10b |
+| 10b | **La faim qui dure** | il a faim depuis longtemps | *il mendie* ; **la faim peut lui donner envie de devenir bandit** : il quitte son rôle et rejoint une bande | il s'affaiblit, tombe malade, **meurt de faim** |
+| 11 | *Fonder une famille* | *maison stade 2 et seul* | *il cherche un conjoint* (comment : dépend des relations, §6) | — |
 | 12 | *Avoir un enfant* | *maison stade 3, en couple, nourriture assurée* | *un enfant naît* | — |
 
-*La règle 10 est importante : **le crime naît de la faim, sans script**. Un village affamé (moulin cassé, farine volée) se met à voler.*
+**Les citoyens restent honnêtes** (décision de l'utilisateur) : le vol est l'affaire des bandits. Mais **la faim fait des bandits** : un village affamé (moulin cassé, farine volée) **grossit les bandes**, sans script. Ça s'arrête là.
 
 ## 4. Ce qu'il faut ajouter, au cas par cas (*la suite*)
 - **Les règles des métiers** qui ne suivent pas exactement ce moule : le meunier (il achète du blé, il vend de la farine), le boulanger (il cuisine), **le marchand** (il achète à bas prix et va revendre où c'est cher), le pêcheur (son bateau).
@@ -63,8 +65,32 @@
 - **Les règles des hors-la-loi** : quand le bandit attaque (un convoi qui passe, la faim au camp).
 - **Les missions** : comment une décision devient une mission donnée à quelqu'un (le capitaine décide d'escorter, puis désigne des gardes).
 
-## 5. Questions
-1. **Le format « Quand · Si · Alors · Sinon »** te parle-t-il ? C'est avec lui qu'on écrira toutes les règles.
-2. **L'ordre des besoins** (survivre, manger, dormir, travailler, améliorer, famille) : d'accord ?
-3. **La faim qui pousse à mendier puis à voler** : d'accord ?
-4. **Fonder une famille** : comment deux PNJ se mettent-ils en couple, sans script ?
+## 5. Validé
+- **L'ordre des besoins** : validé.
+- **Le format** : validé, facile à transcrire ; **le « Sinon » peut être une autre règle**.
+- **La faim** : les citoyens ne volent pas ; elle peut pousser à **devenir bandit**, et c'est tout.
+
+## 6. Les relations (question de l'utilisateur : « un graphe de tout le monde, qui s'aime ou non : est-ce gourmand ? comment fait RimWorld ? »)
+
+### Est-ce gourmand ?
+- **Pour l'ordinateur, non.** 135 PNJ, c'est environ 18 000 paires ; un nombre par paire, c'est rien.
+- **Le vrai coût est ailleurs** : la conception et la **lisibilité**. La leçon de la v0.2, c'est que des avis invisibles ne servent à rien. Une relation doit **se voir** et **changer des décisions**.
+
+### Comment fait *RimWorld* (en gros)
+- Chaque colon a **un avis sur chaque autre colon, de −100 à +100**. Cet avis est **la somme de souvenirs** (« on a bavardé », « il m'a insulté », « il m'a sauvé ») qui **s'effacent avec le temps**, plus des **éléments fixes** : la parenté (frère, mère…), les traits de caractère, l'apparence.
+- **Les interactions** (bavarder, discuter en profondeur, insulter, tenter une approche) arrivent **quand deux colons sont proches**, plus souvent selon leurs traits et leur entente.
+- **Le couple** : un colon tente une approche selon l'avis et l'attirance ; amants, puis fiancés, puis mariés. **Un avis très bas mène aux bagarres.**
+- **Tout se voit** dans l'onglet « Social » : la liste des avis, et le détail de chaque avis (« +15 bavardé », « −20 m'a insulté »).
+- Mais *RimWorld* repose beaucoup **sur le hasard** (les chances d'interaction et de réussite), ce qu'on s'interdit.
+
+### Proposition pour nous (*Claude*)
+1. **On ne connaît que ceux qu'on côtoie** : la même équipe, la même taverne, les voisins, ceux à qui on vend. **Le graphe se construit tout seul**, et il reste petit pour chacun.
+2. **L'avis vient de peu de causes, toutes visibles** : **le temps passé ensemble** (travailler, boire à la même table) le fait monter lentement ; **les actes** (m'a vendu à manger quand j'avais faim, m'a aidé sur mon chantier, m'a frappé, m'a volé) le font bouger d'un coup. Les souvenirs s'effacent avec le temps.
+3. **Sans hasard** : quand deux PNJ seuls **s'apprécient assez**, et que l'un a une **maison de stade 2**, ils se mettent en couple (et s'installent chez lui). Ça règle la règle 11.
+4. **Ce que ça change dans les décisions** : à qui je vends d'abord, qui j'aide quand il a faim, qui je suis chez les bandits (*on rejoint la bande d'un ami*), qui je fais venir sur mon chantier, avec qui je me mets en couple.
+5. **Ça se voit** : dans le carnet (l'avis en mots, et pourquoi), et dans le monde (ils boivent ensemble, ils se saluent, ils s'évitent).
+6. **Le joueur est dans le même graphe** que les PNJ.
+
+### Questions
+1. Un graphe **construit par le fait de se côtoyer**, avec **peu de causes** et **sans hasard** : ça te va ?
+2. On reprend les **paliers en mots** de la v0.2 (ennemi, hostile, méfiant, connaissance, ami, proche) ?

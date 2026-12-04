@@ -35,7 +35,7 @@
 | 11 | **Les quêtes** | La réserve de quêtes écrites à la main : leur forme, qui les donne, comment on les résout librement, les récompenses (les Jokers sont abandonnés : voir séance 4) | |
 | 12 | **L'interface** | Carnet, carte, indications, ce qui s'affiche (sans mur de texte) | |
 | — | **La vie organique** (ajoutée, V1) | Besoins, moyens, ressources, paliers, nourritures, artisans, or, prix : `06-vie-organique.md` ; les règles de décision : `07-decisions.md` | en cours |
-| B1 | **Brainstorm : bandits, lois, justice** (demandé par l'utilisateur) | Où et comment les bandits vendent, volent, recrutent ; les crimes ; la justice | à faire |
+| B1 | **Brainstorm : bandits, lois, justice** (demandé par l'utilisateur) | Où et comment les bandits vendent, volent, recrutent ; les crimes ; la justice | en cours (`10-hors-la-loi-justice.md`) |
 | B2 | **Brainstorm : missions journalières et taverne** | Le travail à la journée, ce que voit le joueur, comment on monte | fait : **l'ardoise des commandes** (`08-taverne-journaliers.md`) |
 | B3 | **Brainstorm : l'organicité du royaume** | Qui attribue ce qui est libre, qui décide quoi (intendant, capitaine, roi), le renouvellement de la population, citoyen ↔ bandit | fait (`09-organicite-royaume.md`) |
 | 13 | **Synthèse** | `systemes.md`, les parties écrites, le plan d'implémentation complet | |

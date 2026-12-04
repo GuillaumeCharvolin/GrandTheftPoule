@@ -121,7 +121,7 @@ Chaque rôle appartient à une **équipe** qui travaille au même endroit. **Le 
 2. **L'ordre pour la place du bas** (jeune, joueur, journalier, nouveau venu) : d'accord ?
 3. **Le joueur commence journalier** : d'accord ?
 
-# Partie B — Les listes (à regrouper par équipe une fois le modèle validé)
+# Partie B — Les listes (ANCIENNES : remplacées par `05-personnages-types.md` et `contenu/pnj.json`)
 
 ## 1. Les rôles
 

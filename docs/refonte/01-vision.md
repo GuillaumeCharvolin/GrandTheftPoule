@@ -13,7 +13,7 @@ Le plaisir vient de **l'expérimentation et de la découverte** : découvrir les
 Sur la route, on trouve une corne magique. Au village voisin, un habitant la reconnaît : le capitaine la cherche. Les gardes bloquent l'accès au capitaine et la confisqueraient. On paie cinq tournées aux gardes, qui ne rentrent pas à la caserne ; le capitaine vient lui-même à la taverne voir pourquoi. On lui parle, il paie très cher et nous apprécie. Avec l'or, une maison en bordure de ville, un coffre, un jardin.
 
 ## Les piliers
-0. **Organique et systémique avant tout** (VALIDÉ, l'intérêt principal du jeu) : les PNJ agissent selon **leurs besoins et leurs moyens** (« s'il a assez de pain, il fait X »), jamais selon un script (« le jour 4, il demande… »). Rien de scripté façon RPG classique, pas d'objets ni d'histoires écrits pour une personne. Très ambitieux, et c'est voulu. Voir `06-vie-organique.md`.
+0. **Organique et systémique avant tout** (VALIDÉ, l'intérêt principal du jeu) : les PNJ agissent selon **leurs besoins et leurs moyens** (« s'il a assez de pain, il fait X »), jamais selon un script (« le jour 4, il demande… »). Rien de scripté façon RPG classique, pas d'objets ni d'histoires écrits pour une personne. Très ambitieux, et c'est voulu. **Un peu de hasard est permis**, par-ci par-là (comme dans *RimWorld*). Voir `06-vie-organique.md` et `07-decisions.md`.
 1. **Un monde qui a l'air vrai** : les gens vivent sans nous, **interagissent entre eux** (s'aident, se disputent, se volent, se courtisent), et réagissent visiblement à ce qu'on fait.
 2. **Ce qu'on ne voit pas n'existe pas** : chaque règle se voit à l'écran ; pas de jauge cachée, pas de notice.
 3. **Des outils simples, des plans libres** : chaque outil a un effet évident ; le joueur combine.

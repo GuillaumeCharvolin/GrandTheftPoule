@@ -40,7 +40,7 @@ Une journée est une suite de **moments**, la même pour tout le monde : **dormi
 | **Faire une tournée** | il suit un trajet, s'arrête en chemin | garde de ronde, berger, collecteur, marchand itinérant |
 | **Siéger** | il reste à sa place et reçoit | roi, intendant, bailli, chef de bande |
 
-- **Les jours particuliers sont écrits dans le rôle**, toujours les mêmes : « le jeudi matin, le fermier vend au marché » ; « le lundi, l'intendant fait la collecte ». **Pas de hasard** : une journée est prévisible, donc on peut faire des plans.
+- **Les jours particuliers sont écrits dans le rôle**, toujours les mêmes : « le jeudi matin, le fermier vend au marché » ; « le lundi, l'intendant fait la collecte ». *(Mise à jour : un peu de hasard est permis, par-ci par-là, voir `07-decisions.md` §6 ; les jours fixes sont remplacés par des décisions, voir `06-vie-organique.md`.)*
 
 ### Les affaires : ce qui rend chaque PNJ unique
 | Affaire | Exemple | À qui elle est |

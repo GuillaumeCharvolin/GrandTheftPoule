@@ -81,16 +81,35 @@
 - **Les interactions** (bavarder, discuter en profondeur, insulter, tenter une approche) arrivent **quand deux colons sont proches**, plus souvent selon leurs traits et leur entente.
 - **Le couple** : un colon tente une approche selon l'avis et l'attirance ; amants, puis fiancés, puis mariés. **Un avis très bas mène aux bagarres.**
 - **Tout se voit** dans l'onglet « Social » : la liste des avis, et le détail de chaque avis (« +15 bavardé », « −20 m'a insulté »).
-- Mais *RimWorld* repose beaucoup **sur le hasard** (les chances d'interaction et de réussite), ce qu'on s'interdit.
+- *RimWorld* met **du hasard** dans les chances d'interaction et de réussite, et ça marche bien. **Le hasard n'est pas interdit chez nous** (correction de l'utilisateur) : un peu, par-ci par-là.
 
 ### Proposition pour nous (*Claude*)
 1. **On ne connaît que ceux qu'on côtoie** : la même équipe, la même taverne, les voisins, ceux à qui on vend. **Le graphe se construit tout seul**, et il reste petit pour chacun.
 2. **L'avis vient de peu de causes, toutes visibles** : **le temps passé ensemble** (travailler, boire à la même table) le fait monter lentement ; **les actes** (m'a vendu à manger quand j'avais faim, m'a aidé sur mon chantier, m'a frappé, m'a volé) le font bouger d'un coup. Les souvenirs s'effacent avec le temps.
-3. **Sans hasard** : quand deux PNJ seuls **s'apprécient assez**, et que l'un a une **maison de stade 2**, ils se mettent en couple (et s'installent chez lui). Ça règle la règle 11.
+3. **Le couple** : quand deux PNJ seuls **s'apprécient assez**, et que l'un a une **maison de stade 2**, ils peuvent se mettre en couple (*avec une part de hasard, comme une approche qui réussit ou non*). Ils s'installent dans la meilleure des deux maisons (§7). Ça règle la règle 11.
 4. **Ce que ça change dans les décisions** : à qui je vends d'abord, qui j'aide quand il a faim, qui je suis chez les bandits (*on rejoint la bande d'un ami*), qui je fais venir sur mon chantier, avec qui je me mets en couple.
 5. **Ça se voit** : dans le carnet (l'avis en mots, et pourquoi), et dans le monde (ils boivent ensemble, ils se saluent, ils s'évitent).
 6. **Le joueur est dans le même graphe** que les PNJ.
 
+### Validé
+- **Le graphe des relations, tel que proposé, est validé.** (*Les paliers en mots de la v0.2 : ennemi, hostile, méfiant, connaissance, ami, proche, sauf avis contraire.*)
+- **Un peu de hasard est permis**, par-ci par-là (comme dans *RimWorld*). *Remarque de Claude : on le garde pour la variété (une approche qui réussit ou non, une interaction plutôt qu'une autre), pas pour ce que le joueur doit pouvoir prévoir pour faire un plan (où travaille quelqu'un, quand il rentre chez lui).*
+
+## 7. Les maisons : à qui elles sont, et à qui elles passent
+Question de l'utilisateur : en couple, une des deux maisons se vide. Revient-elle à l'enfant devenu adulte ? Si son propriétaire meurt, revient-elle au roi, qui la revend ?
+
+*Proposition (elle reprend les deux idées de l'utilisateur)* :
+
+| Quand | Ce qui arrive à la maison |
+|---|---|
+| **Deux PNJ se mettent en couple** | ils vivent dans **la meilleure des deux maisons** (le stade le plus haut) ; **l'autre reste à son propriétaire, vide** |
+| **Une maison vide appartient à un couple** | **elle est gardée pour un enfant**, qui s'y installe **quand il devient adulte** (idée de l'utilisateur) ; *s'il n'y a pas d'enfant, le couple peut la vendre au royaume (de l'or pour lui)* |
+| **Le propriétaire meurt** | la maison passe **à son conjoint**, sinon **à ses enfants** ; **sinon, elle revient au roi**, qui **la revend** (idée de l'utilisateur) |
+| **Le royaume a des maisons à vendre** | elles vont à ceux qui n'en ont pas : **un nouveau venu, un journalier, un enfant devenu adulte, le joueur** ; *le prix suit l'offre et la demande, comme le reste* |
+| *Le royaume a des terrains libres* | *le roi les vend pour qu'on y bâtisse une maison neuve* (une autre façon de faire entrer de l'or au trésor) |
+
+- *Ce que ça crée* : des **maisons vides** qui se voient (à acheter, ou à cambrioler), une **raison pour le trésor** de gagner de l'or (revendre les maisons des morts), et **de la place pour les nouveaux** sans script : un village où l'on meurt beaucoup se remplit de maisons à vendre.
+
 ### Questions
-1. Un graphe **construit par le fait de se côtoyer**, avec **peu de causes** et **sans hasard** : ça te va ?
-2. On reprend les **paliers en mots** de la v0.2 (ennemi, hostile, méfiant, connaissance, ami, proche) ?
+1. Ce tableau te va-t-il ?
+2. Une maison vendue au roi : il la **rachète** (de l'or sort du trésor), ou il la **récupère seulement** à la mort sans héritier ?

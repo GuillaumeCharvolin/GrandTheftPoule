@@ -48,9 +48,9 @@
 | Trait | Effet | Origine |
 |---|---|---|
 | *a connu la faim* | il garde toujours plus de nourriture en réserve | avoir eu très faim |
-| *ruiné* | il épargne davantage | avoir tout perdu |
-| *ancien bandit* | les gardes s'en méfient, les bandits l'apprécient | avoir quitté une bande |
-| *veuf* | *il épargne pour ses enfants ; il se remet en couple plus difficilement* | la mort de son conjoint |
+| *a été ruiné* | il épargne davantage ; *il négocie mieux* | avoir tout perdu |
+| *a été bandit* | les gardes s'en méfient, les bandits l'apprécient | avoir quitté une bande |
+| *a perdu son conjoint* | *il épargne pour ses enfants ; il se remet en couple plus difficilement* | la mort de son conjoint |
 
 ## 3. Comment un trait influence les choses : il modifie ce qui existe
 *Aucun trait n'ajoute de mécanique : il **pèse** sur une règle déjà écrite* :
@@ -110,7 +110,15 @@
 - **V1 ?** *seulement les traits « habile [métier] » et quatre traits de caractère ;*
 - **V1 ?** *les affinités réduites à « les contraires se repoussent ».*
 
-## 9. Questions
+## 9. Réponses de l'utilisateur
+1. **La liste : « globalement bien »** ; il la regardera en détail plus tard.
+2. **« Ce qui se ressemble s'assemble, les contraires se repoussent » : validé, comme dans *RimWorld*.**
+3. **Le maître = quelqu'un qui a le trait et accepte d'enseigner : validé.**
+4. **Les traits du joueur au départ** : on verra plus tard.
+5. **Les traits ne se perdent pas**, **parce qu'ils viennent d'événements marquants** : *« ruiné » devient **« a été ruiné »*** (un passé, pas un état), **et ça change quelque chose dans les interactions** (*par exemple : il négocie mieux*). *Donc les traits d'histoire s'écrivent au passé : « a connu la faim », « a été ruiné », « a été bandit », « a perdu son conjoint ».*
+- **On reviendra sur les traits**, sans doute **quand on mettra les équations sur le papier**.
+
+## 10. Les questions d'origine
 1. **La liste** (§2) : des traits à ajouter ou à retirer ?
 2. **« Ce qui se ressemble s'assemble, les contraires se repoussent »** comme règle des affinités : d'accord ?
 3. **Le maître = quelqu'un qui a le trait et accepte d'enseigner** (pour quelqu'un qu'il apprécie, ou contre de l'or) : d'accord ?

@@ -1,4 +1,4 @@
-# Brainstorm B4 — Les marchands et le village marchand (version 2 : la guilde)
+# Brainstorm B4 — Les marchands et le village marchand (version 3 : marchands d'État et marchands libres)
 
 > **Version 2**, après les réponses de l'utilisateur à la première proposition de Claude.
 > Légende : en **gras**, les décisions de l'utilisateur ; en *italique*, les propositions de Claude ; chaque règle nouvelle tient en une phrase.
@@ -54,7 +54,32 @@
 ## 6. Ce qu'on retire de la v1
 - Les prix « vus lors de ses passages » (**omniscient**), la hotte, la mule et la charrette (**un gros sac**), le souvenir du chemin, l'escorte des marchands (**ils n'en ont plus besoin**), le marchand volé qui repart de chez lui (**on ne les vole presque jamais**).
 
-## 7. Questions
+## 7. Version 3 : marchands d'État et marchands libres
+> Remarques de l'utilisateur sur la v2 : **« un peu bizarre : maintenant, qui attaque les marchands ? »** ; **la sanction de la guilde lui plaît** ; **quel rapport entre les marchands d'État et les marchands libres (du comptoir) ?**
+
+*Proposition : deux sortes de marchands, avec la même routine mais pas la même loi ni la même protection. **C'est cette différence qui redonne des cibles aux bandits.***
+
+| | **Marchand d'État** (Perrine, Mahiet, Alan) | **Marchand libre** (la guilde, le comptoir) |
+|---|---|---|
+| Sa maison | dans un royaume | au comptoir |
+| Son impôt | **au royaume** | **à la guilde** |
+| Sa loi | **celle du royaume** (la garde, les étoiles) | **celle de la guilde** (l'interdiction de commerce, le prix du sang) |
+| Sa protection | **l'escorte de la garde** : *la règle du capitaine, déjà décidée : « beaucoup de gardes → il escorte les marchands »* | **sa propre force** (riche, donc bien équipé) |
+| À qui il achète | **aux gens en règle** : *pas aux recherchés de son royaume* | **à tout le monde**, bandits et bannis compris |
+| Son avantage | *les commandes de son royaume (l'intendant, le roi passent par lui)* | *il achète le butin à bas prix* |
+| Son risque | **les embuscades** | presque aucun |
+
+### Qui attaque les marchands, alors ?
+- ***Les bandits attaquent les marchands d'État*** *: ils sont moins bien armés, et ne sont protégés que si la garde a assez d'hommes pour les escorter. **Ils revendent le butin aux marchands libres, au comptoir.***
+- ***Les marchands libres ne sont presque jamais attaqués*** *: ils sont forts, et la guilde ferait cesser tout commerce. **Seuls ceux qui n'ont plus rien à perdre s'y risquent** : une bande déjà interdite de commerce, un désespéré… ou le joueur.*
+- *Ce que ça donne, sans script : **la guilde profite des bandits** (elle rachète ce qu'ils volent aux royaumes). Les marchands libres ne sont pas des saints : **une zone grise**, entre les royaumes et les hors-la-loi.*
+
+### Pour plus tard
+- *Ce que peut faire un roi face aux marchands libres : les taxer à l'entrée de ses villes, ou les interdire (une décision du roi, avec les conflits et les poules).*
+- *Ce que la guilde fait de son or (sinon il s'y entasse).*
+- *Devenir marchand d'État (une annonce du tavernier) ou libre (une annonce de l'aubergiste du comptoir).*
+
+## 8. Questions (v2)
 1. **Tous les marchands membres de la guilde**, le village marchand devenu **son comptoir** : c'est l'articulation que tu cherchais ?
 2. **Leur puissance vient de leur richesse** (le meilleur équipement), sans règle spéciale : d'accord ?
 3. **La loi de la guilde = l'interdiction de commerce** (quelques jours, longtemps, pour toujours) **et le prix du sang** pour se racheter : d'accord ?

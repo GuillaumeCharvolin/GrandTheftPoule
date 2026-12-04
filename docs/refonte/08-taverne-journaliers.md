@@ -7,19 +7,38 @@
 ## 1. L'idée en une phrase
 ***Chaque matin, à la taverne, c'est « la louée »*** (*le nom des foires à l'embauche du Moyen Âge*) : les patrons qui ont trop de travail pour leurs bras viennent proposer une journée ; les journaliers qui attendent la prennent ; le soir, le patron paie.
 
-## 2. Pourquoi un patron embauche (sans script)
-*Un patron embauche quand il a **plus de travail que de bras** et **de quoi payer** :*
+## 2. Pourquoi et quand un patron embauche (révisé)
+> Remarque de l'utilisateur : « il n'y a rien comme une charge de travail dans nos mécanismes : il bosse et il produit ». La v1 de ce paragraphe supposait « plus de travail que de bras » sans le définir. *Proposition : on ajoute **une seule notion, les places d'un lieu de travail**, et **une seule question, que le patron se pose chaque matin**.*
 
-| Le patron | Ce qui lui donne trop de travail | La journée qu'il propose |
+### 2.1 Les places d'un lieu de travail
+***Un lieu de travail a un nombre de places : le nombre de personnes qui peuvent y travailler en même temps.*** Chaque personne qui y travaille produit sa part, selon l'équation déjà décidée (rendement × outil × forme).
+- *Le palier du lieu donne ses places* : par exemple **palier 1 : 2 places ; palier 2 : 3 places ; palier 3 : 4 places** (chiffres à régler). Un grand champ, un moulin amélioré, un grand bateau font travailler plus de monde.
+- *L'équipe du patron occupe des places ; **les places vides sont du travail qui n'est pas fait.***
+- *Ça se voit* : un lieu de travail montre ses places (les postes au moulin, les bancs du bateau, les rangs du champ) ; une place vide se voit.
+
+### 2.2 La question du patron, chaque matin
+> **Quand** le matin · **Si** son lieu a une place vide, **et si une journée de plus rapporte plus qu'elle ne coûte** (ce qu'un journalier produirait × le prix de ce produit dans le royaume **>** le prix d'une journée), **et s'il peut payer** en gardant sa réserve · **Alors** il va à la louée proposer cette place · **Sinon** il travaille avec son équipe.
+
+- **Le journalier travaille à la main ou avec un outil prêté par le patron** : il produit donc moins que le patron lui-même. *Un patron qui a un outil de plus peut le lui prêter (il produit plus, il est donc plus rentable).*
+- ***Le prix d'une journée*** *suit la même règle que les autres prix : beaucoup de journaliers sans travail → la journée est bon marché ; peu de journaliers → elle est chère.*
+
+### 2.3 Ce que ça donne, sans rien écrire de plus
+- **L'économie se règle toute seule** : le pain manque → la farine et le blé deviennent chers → une journée aux champs rapporte plus → les fermiers embauchent → plus de blé → les prix redescendent.
+- **Quand ça va mal, personne n'embauche** : prix bas, ou patrons sans or → les journaliers récoltent à la main, ont faim, et certains finissent chez les bandits.
+- **Améliorer son lieu de travail** (palier supérieur) **ouvre des places**, donc des embauches, donc des places pour les jeunes, les nouveaux venus, le joueur.
+
+### 2.4 Les autres raisons d'embaucher : un travail qui a une quantité
+*Certains travaux ont une quantité à faire, écrite dans le monde* :
+
+| Travail | Sa quantité | Le patron embauche si… |
 |---|---|---|
-| fermier, bûcheron, carrier, mineur, pêcheur, berger | un bon outil (ou un bateau de palier 2-3) mais pas assez de bras | **récolter** avec lui |
-| meunier, herboriste, tisserand | beaucoup de matières à transformer | **aider à l'atelier** |
-| n'importe qui avec un chantier ouvert | sa maison ou son lieu de travail à améliorer | **bâtir** (porter, assembler) |
-| un récoltant ou un artisan | des sacs à livrer (le blé au moulin, le minerai à la forge) | **porter** |
-| un marchand | un voyage près d'un camp de bandits | **escorter** (plusieurs jours) |
-| le tavernier | une taverne pleine | **servir** |
+| **Un chantier** (maison, lieu, bateau) | *un nombre de journées de travail* | il veut finir plus vite et peut payer (sinon il y travaille seul, le soir, comme décidé) |
+| **Porter** | *une charge plus lourde que ce qu'il peut porter seul* | il a plus à livrer qu'il ne peut porter |
+| **Escorter** | *le danger du chemin* (un camp de bandits près de la route) | la valeur de sa marchandise justifie le prix d'une escorte |
+| **Servir** (la taverne) | *le nombre de clients le soir* | la salle est pleine |
 
-> *La règle* : **le matin · si le travail qui l'attend dépasse ce que son équipe peut faire, et qu'il peut payer une journée en gardant sa réserve · alors il va à la louée · sinon il travaille avec son équipe.*
+### 2.5 La place permanente
+*Un journalier embauché souvent par le même patron finit par lui coûter plus cher qu'un ouvrier* : ***si un patron a pris le même journalier plusieurs jours de suite et qu'il l'apprécie · alors il lui propose de devenir ouvrier (une place permanente dans son équipe, payée chaque jour)***. C'est le premier chemin pour monter (§5).
 
 ## 3. La louée, pas à pas
 | Moment | Ce qui se passe | Ce que voit le joueur |
@@ -90,6 +109,7 @@
 - **V1 ?** pas de part du tavernier, pas de paliers de taverne.
 
 ## 9. Questions
+0. **Les places d'un lieu de travail** (2, 3, 4 selon le palier) et **la question du patron** (une journée de plus rapporte-t-elle plus qu'elle ne coûte ?) : ça règle la question « quand un patron propose-t-il » ?
 1. **« La louée »** chaque matin à la taverne, avec **l'ardoise** du tavernier : ça te parle ?
 2. **Les cinq modèles** (récolter, porter, bâtir, escorter, servir) : il en manque ?
 3. **La part du tavernier** sur chaque journée : oui ?

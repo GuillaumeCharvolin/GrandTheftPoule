@@ -68,10 +68,37 @@
   - tenir le chemin du fer, et les outils de fer deviennent rares et chers.
 - **Le joueur est dans la même économie** : il récolte, vend, achète, améliore son outil et sa maison, fonde un foyer.
 
-## 7. Ce qu'il faut encore trouver
-1. **L'or** : d'où il vient et où il part. Une économie fermée se bloque (tout l'or finit chez le boulanger) ; il faut des **sources** (l'impôt redistribué, la vente aux autres royaumes ?) et des **puits** (l'usure, la nourriture mangée, les améliorations).
-2. **Les prix** : fixes (on les choisit) ou selon l'offre et la demande (le pain plus cher quand il manque) ?
-3. **Le marché** : on ne veut pas de « jour de marché » écrit. *Le marchand vient quand il a des marchandises à vendre et que ça vaut le voyage ?*
-4. **La faim** : combien par jour, ce qui arrive quand on n'a pas mangé (travailler moins, tomber malade, mourir ?).
-5. **Les chefs** (roi, intendant, capitaine) dans ce monde : quelles règles les font agir (*l'intendant collecte quand le trésor ne suffit plus à payer la garde ?*).
-6. **Les risques**, assumés mais à surveiller : l'effondrement (tout le monde a faim), l'emballement (tout le monde est riche), et la lisibilité (le joueur doit comprendre pourquoi). *La parade : tous les chiffres dans un seul fichier, et des tests qui font tourner le monde des centaines de jours sans joueur pour vérifier qu'il reste vivant.*
+## 7. Décisions de l'utilisateur (après la première lecture)
+- **L'or : une quantité fixe**, jamais créée ni détruite ; il ne fait que circuler.
+- **Les prix évoluent**, et **on triche** : le jeu connaît les quantités totales (combien de bois, de fer…) et fixe les prix à partir de ces données absolues, pour équilibrer.
+- **Le marchand a sa propre routine** : il achète aux artisans, puis va dans une autre ville pour revendre.
+- **Des équations pour plein de choses** : par exemple, la quantité récoltée est une équation, **qui dépend de la faim** ; **à terme, on peut mourir de faim**.
+- **Six ressources de base suffisent** : **poisson, moutons, blé** (de quoi manger et s'habiller) et **bois, pierre, fer** (de quoi s'outiller et bâtir). Elles couvrent les améliorations, les vêtements, les outils et la nourriture.
+- **Faire tourner des simulations, c'est pour bien plus tard** : on en est au début du design.
+
+## 8. Le parcours des biens (*proposition*, à partir des six ressources)
+| Ressource de base | Qui la récolte | Ce qu'elle devient | Qui la transforme | À quoi elle sert |
+|---|---|---|---|---|
+| **Blé** | fermier | farine → **pain** ; **bière** | meunier, boulanger ; tavernier | **manger**, boire |
+| **Poisson** | pêcheur | — (mangé tel quel) | — | **manger** |
+| **Moutons** | berger | **viande** ; **laine** → **vêtements** | berger ; tisserand | **manger** ; **s'habiller** |
+| **Bois** | bûcheron | **outils de bois** ; **barque** ; **maison stade 1** ; **charbon** | outilleur ; charpentier ; bâtisseur ; charbonnier (ou forgeron) | s'outiller, pêcher, bâtir ; **la forge en a besoin** |
+| **Pierre** | carrier | **outils de pierre** ; **maison stade 2** | outilleur ; bâtisseur | s'outiller, bâtir |
+| **Fer** (minerai) | mineur | fer (minerai + charbon) → **outils de fer**, **armes**, **armures** ; **maison stade 3** | forgeron ; bâtisseur | s'outiller, se battre, bâtir |
+
+- **Trois besoins** pour tout le monde : **manger** (pain, poisson ou viande), **s'outiller** (outil ou bateau, trois paliers), **se loger** (maison, trois stades). *Un quatrième, plus tard : s'habiller (le froid en montagne ? le rang ?).*
+- **Les chaînes les plus longues sont les plus fragiles**, et ce sont les meilleures occasions pour le joueur. Le pain dépend du fermier, du meunier et du boulanger. Le fer dépend du mineur, du bûcheron (le charbon) et du forgeron.
+
+## 9. La forme des équations (*proposition*, sans chiffres)
+- **Récolte du jour** = rendement du métier × **qualité de l'outil** (bois, pierre, fer) × **forme** du PNJ.
+- **Forme** : elle baisse avec **la faim** et avec **une mauvaise nuit** (dormir par terre), et remonte quand il mange et qu'il dort dans une maison.
+- **La faim** : chaque jour, une ration ; sans ration, la faim monte. Elle fait d'abord baisser la forme, puis rend malade, puis on **meurt de faim**.
+- **L'usure** : chaque jour de travail use l'outil ; un outil de fer dure plus longtemps qu'un outil de bois.
+- **Le prix d'un bien** = un prix de base × (ce qu'il en faut ÷ ce qu'il y en a) : plus il manque, plus il est cher.
+- **Le marchand** achète là où un bien est bon marché et le revend là où il est cher.
+
+## 10. Ce qu'il faut encore trouver
+1. *Une remarque de Claude* : **si le prix est le même partout sur l'île, le marchand n'a aucune raison de voyager**. Il faut donc des **prix par ville ou par royaume**, calculés sur les stocks de l'endroit. Le pain est cher au port s'il en manque au port.
+2. L'or fixe : **pour toute l'île, ou une quantité par royaume** ?
+3. Les **chefs** (roi, intendant, capitaine) : quelles règles les font agir ? *Par exemple, l'intendant collecte quand le trésor ne suffit plus à payer la garde.*
+4. **Les risques**, assumés mais à garder en tête : l'effondrement (tout le monde a faim), l'emballement (tout le monde est riche), et la lisibilité (le joueur doit comprendre pourquoi les choses arrivent).

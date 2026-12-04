@@ -55,6 +55,7 @@ Une journée est une suite de **moments**, la même pour tout le monde : **dormi
 C'est ce qui rend le code réutilisable. Le code n'écrit jamais « Gervais va au champ 3 » ; il écrit « **le fermier va à son champ** », et Gervais a le champ 3.
 
 ### L'équipe : le chef, les grades et la relève
+> ⚠️ **En révision** (`12-traits.md`) : l'utilisateur n'est pas fan du passage automatique maître → apprenti ou parent → enfant ; proposition : la place va au meilleur candidat (traits, puis relations).
 Chaque rôle appartient à une **équipe** qui travaille au même endroit. **Le grade, c'est la place dans l'équipe ; la relève, c'est la place juste en dessous.**
 
 | Équipe | Du chef au plus bas (les grades) |

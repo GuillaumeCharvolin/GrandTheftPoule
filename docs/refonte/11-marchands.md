@@ -46,6 +46,7 @@
 | E1 | *Quand une place de la guilde est annoncée · si un marchand a assez d'or pour **le droit d'entrée** en gardant de quoi commercer · alors il l'achète et s'installe au comptoir · sinon il continue d'épargner.* |
 | E2 | *Chaque semaine, la guilde réclame **une cotisation** à ses membres · celui qui ne peut pas la payer est exclu, et **sa maison du comptoir revient à la guilde, qui l'annonce** (la chaise musicale, mais par l'or).* |
 | E3 | ***Le seuil pour entrer est plus haut que le seuil pour sortir*** *: on ne fait pas l'aller-retour chaque semaine.* |
+| E4 | **Validé : le droit d'entrée est cher, mais l'impôt est plus bas au comptoir** : **c'est pour ça que les marchands veulent devenir indépendants.** |
 
 *Pourquoi on veut entrer, et pourquoi on peut préférer rester* :
 

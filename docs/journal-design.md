@@ -941,5 +941,6 @@ Corrigé :
 - Carte version 4 : forêts, bois et ponts à personne (sauf un pont dans ou à côté d'une ville) ; deux bois au centre pour les plaines ; un micro-village marchand au carrefour du centre. Le cycle des ressources est remis à plus tard (question de systèmes, pas de carte).
 
 ## Refonte — séance 4 : rôles, rangs, missions (en cours)
-- Demande de l'utilisateur : lister tous les rôles, grades et missions utiles ; simplifier les systèmes, peut-être avec plus de PNJ. Proposition de Claude dans `refonte/04-roles.md` : quatre notions (métier, rang, charge, mission), une échelle de rangs propre à chaque royaume, des PNJ nommés et des figurants (~135 personnes, ~65 nommés), des missions-modèles que les PNJ se donnent entre eux (le remplacement des Jokers).
+- Demande de l'utilisateur : lister tous les rôles, grades et missions utiles ; simplifier les systèmes, peut-être avec plus de PNJ.
+- **Décisions de l'utilisateur** : **pas de figurants** (tous les PNJ sont à part entière) ; **on oublie les rumeurs, les mensonges** et le reste : retour à des choses beaucoup plus simples. Pour l'instant, **juste une liste** de rôles, de grades et de missions (`refonte/04-roles.md`), que l'utilisateur complète ; pas de réputation ni d'opinion à ce stade.
 

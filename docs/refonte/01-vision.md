@@ -30,7 +30,7 @@ Médiéval, avec de l'humour : un monde crédible, des situations et des répliq
 Mode difficile : mort définitive. Sinon : retour au début de la journée.
 
 ## Ce qu'on ne fera pas (au moins au début)
-- Pas de rumeurs abstraites ni de procès : l'information voyage avec des corps (le témoin qui court).
+- **Pas de rumeurs, pas de mensonges, pas de procès** (VALIDÉ, séance 4) : on revient à des choses beaucoup plus simples.
 - Pas de conditions de victoire chiffrées et codées.
 - **Pas d'histoire principale** ni de quête principale / secondaire à la *Skyrim*. Mais des **PNJ qui proposent des quêtes**, tirées d'une **réserve de quêtes écrites à la main** (VALIDÉ) ; le joueur les résout comme il veut.
 - *Pas de combat élaboré* (le combat reste simple).

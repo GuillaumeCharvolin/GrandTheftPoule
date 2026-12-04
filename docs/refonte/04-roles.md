@@ -1,5 +1,7 @@
 # Séance 4 — Les rôles, les grades et les missions
 
+> 📌 **La synthèse `systemes.md` fait foi** : ce fichier garde l'historique des réflexions ; quand il diffère de la synthèse, c'est la synthèse qui a raison.
+
 > **Décisions de l'utilisateur** :
 > - pas de figurants : tous les PNJ sont des PNJ à part entière ;
 > - on oublie les rumeurs, les mensonges et le reste : on revient à des choses beaucoup plus simples ;

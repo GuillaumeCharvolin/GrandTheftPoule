@@ -1,5 +1,7 @@
 # Brainstorm B6 — Le roi, la poule aux œufs d'or et les conflits
 
+> 📌 **La synthèse `systemes.md` fait foi** : ce fichier garde l'historique des réflexions ; quand il diffère de la synthèse, c'est la synthèse qui a raison.
+
 > **Proposition de Claude**, demandée par l'utilisateur (« tu me proposes quoi ? »). Le moins de mécaniques nouvelles possible ; chaque règle tient en une phrase.
 > Légende : en **gras**, les décisions de l'utilisateur ; en *italique*, les propositions de Claude.
 

@@ -1,5 +1,7 @@
 # Séance 2 — le monde à l'échelle 1
 
+> 📌 **La synthèse `systemes.md` fait foi** : ce fichier garde l'historique des réflexions ; quand il diffère de la synthèse, c'est la synthèse qui a raison.
+
 ## Décisions
 - **Taille : l'île entière**, conçue et construite d'un bloc (décision de l'utilisateur : pas de nouveau MVP ; voir `00-methode.md`).
 - **Les trois royaumes du GDD sont gardés**, à préciser.

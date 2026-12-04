@@ -1,5 +1,7 @@
 # Brainstorm B3 — L'organicité du royaume (version 2)
 
+> 📌 **La synthèse `systemes.md` fait foi** : ce fichier garde l'historique des réflexions ; quand il diffère de la synthèse, c'est la synthèse qui a raison.
+
 > **Version 2**, après les réponses de l'utilisateur à la première proposition de Claude.
 > Principe : **le moins de mécaniques nouvelles possible** ; chaque règle tient en une phrase.
 > Légende : en **gras**, les décisions de l'utilisateur ; en *italique*, les propositions de Claude.

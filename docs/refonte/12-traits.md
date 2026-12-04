@@ -1,5 +1,7 @@
 # Brainstorm B5 — Les traits des personnages
 
+> 📌 **La synthèse `systemes.md` fait foi** : ce fichier garde l'historique des réflexions ; quand il diffère de la synthèse, c'est la synthèse qui a raison.
+
 > **Proposition de Claude** pour le brainstorm demandé par l'utilisateur : l'influence des traits, comment le joueur et les PNJ les obtiennent, et comment ils jouent avec **le graphe des relations à la *RimWorld*** (validé, `07-decisions.md` §6) : **certains traits n'apprécient pas d'autres traits, de base**.
 > Légende : en **gras**, les décisions de l'utilisateur ; en *italique*, les propositions de Claude ; « **V1 ?** » = simplification possible.
 

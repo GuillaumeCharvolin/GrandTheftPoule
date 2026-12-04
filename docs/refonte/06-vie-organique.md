@@ -1,5 +1,7 @@
 # La vie organique des PNJ (l'économie du quotidien)
 
+> 📌 **La synthèse `systemes.md` fait foi** : ce fichier garde l'historique des réflexions ; quand il diffère de la synthèse, c'est la synthèse qui a raison.
+
 > **Décision de l'utilisateur** (la plus importante depuis la vision) : l'intérêt principal du jeu est **le côté organique et systémique**. Les PNJ agissent **selon leurs besoins et leurs moyens** (« s'il a assez de pain, alors il fait X »), pas selon un script (« le jour 4, il demande… »). **Rien de scripté façon RPG classique** (pas de « montre de son grand-père »). C'est très ambitieux, et c'est voulu.
 > **Méthode (décision de l'utilisateur)** : on conçoit d'abord **la version ultime du jeu, la « v10 »**, où tout fonctionne parfaitement ensemble. **Ensuite seulement, on écrème** pour la v1 (par exemple : du charbon dans la v10, sans doute pas dans la v1). La colonne ou la mention « **V1 ?** » note les idées de simplification à garder pour l'écrémage.
 > ⚠️ **Les rôles et la nourriture ont été revus dans `05-personnages-types.md`, qui fait foi** : plus de boulanger (le meunier cuisine), un cuisinier par royaume (meunier, herboriste, tisserand), rien ne pourrit (plus de sel), recettes avec herbes, outilleurs / armuriers / constructeurs chacun dans un seul royaume, lieux de travail améliorables, vêtements = rembourrage des armures.

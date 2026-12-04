@@ -1,5 +1,7 @@
 # Brainstorm B1 — Les bandits, les lois et la justice
 
+> 📌 **La synthèse `systemes.md` fait foi** : ce fichier garde l'historique des réflexions ; quand il diffère de la synthèse, c'est la synthèse qui a raison.
+
 > **Proposition de Claude**, qui part de **ce qu'on avait déjà discuté** (rappelé au §0). Le moins de mécaniques nouvelles possible ; chaque règle tient en une phrase et est marquée **[déjà décidé]** ou **[nouveau]**.
 > Légende : en **gras**, les décisions de l'utilisateur ; en *italique*, les propositions de Claude.
 

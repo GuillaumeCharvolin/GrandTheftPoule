@@ -1,5 +1,7 @@
 # Séance — Le joueur et l'information
 
+> 📌 **La synthèse `systemes.md` fait foi** : ce fichier garde l'historique des réflexions ; quand il diffère de la synthèse, c'est la synthèse qui a raison.
+
 > Légende : en **gras**, les décisions et idées de l'utilisateur ; en *italique*, les propositions et avis de Claude.
 
 ## 0. Ce que dit l'utilisateur

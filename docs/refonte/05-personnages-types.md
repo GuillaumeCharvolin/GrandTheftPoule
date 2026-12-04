@@ -1,5 +1,7 @@
 # Les rôles et tous les PNJ (version ultime, « v10 »)
 
+> 📌 **La synthèse `systemes.md` fait foi** : ce fichier garde l'historique des réflexions ; quand il diffère de la synthèse, c'est la synthèse qui a raison.
+
 > S'appuie sur : le modèle des PNJ (`04-roles.md`, partie A : rôle + affaires + équipe, la relève, la mission), la vie organique (`06-vie-organique.md`), les règles de décision (`07-decisions.md` : Quand · Si · Alors · Sinon, l'ordre des besoins, les relations, les maisons). **Ce fichier fait foi pour les rôles et la nourriture** quand il diffère de `06`.
 > **Rien n'est écrit pour une personne en particulier** : pas de jour fixe, pas d'objet personnel. Un PNJ = **un rôle** (ses règles) + **ses affaires** (sa maison, son outil, sa famille). Tout le reste vient des décisions.
 > **Tous les PNJ de l'île** : `contenu/pnj.json` (les données) ; récapitulatif lisible et vérifié : `contenu/pnj.md` (`node scripts/pnj-recap.mjs`).

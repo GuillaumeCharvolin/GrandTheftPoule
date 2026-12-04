@@ -1,5 +1,7 @@
 # Brainstorm B2 — La taverne, les commandes et les journaliers
 
+> 📌 **La synthèse `systemes.md` fait foi** : ce fichier garde l'historique des réflexions ; quand il diffère de la synthèse, c'est la synthèse qui a raison.
+
 > **Version 3** (brainstorm en cours).
 > - La v1 ajoutait trop de mécaniques (places, chef de production) : écartée, rangée dans `idees-en-vrac.md`.
 > - La v2 faisait du journalier « celui qu'on paie pour aller plus vite ».

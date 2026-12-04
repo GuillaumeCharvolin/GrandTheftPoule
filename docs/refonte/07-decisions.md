@@ -1,5 +1,7 @@
 # Les règles de décision des PNJ (le cerveau commun)
 
+> 📌 **La synthèse `systemes.md` fait foi** : ce fichier garde l'historique des réflexions ; quand il diffère de la synthèse, c'est la synthèse qui a raison.
+
 > Relie le modèle des PNJ (`04-roles.md` : rôle, affaires, équipe, relève, mission) et la vie organique (`06-vie-organique.md` : besoins, moyens, économie).
 > Version ultime (« v10 »), à écrémer ensuite ; les simplifications possibles sont notées « **V1 ?** ».
 > Légende : en **gras**, ce qui vient des décisions de l'utilisateur ; en *italique*, les propositions de Claude. **Pas de chiffres ici** : les seuils (« quelques jours de réserve ») se fixeront plus tard.

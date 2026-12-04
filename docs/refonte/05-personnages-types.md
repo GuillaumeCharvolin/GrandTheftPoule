@@ -1,5 +1,7 @@
 # Le patron de personnage, et des personnages types
 
+> ⚠️ **À RÉÉCRIRE** (décision de l'utilisateur, voir `06-vie-organique.md`) : les jours fixes (« le jour 1, l'intendante collecte ») et les objets personnels (« l'épée de son grand-père ») sont du script. Le comportement doit venir des besoins et des moyens du PNJ.
+
 > Applique le modèle des PNJ validé (`04-roles.md`, partie A) : **rôle + affaires + équipe**, la relève prend la place le lendemain, la mission est une parenthèse.
 > Ce qui est en *italique* est une proposition de Claude. Les chiffres (or, salaires, prix) viendront avec la séance sur l'économie.
 > Une fois stables, ces fiches seront écrites en données (`contenu/`), lues directement par le code.

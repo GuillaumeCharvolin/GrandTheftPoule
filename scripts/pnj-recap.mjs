@@ -103,7 +103,7 @@ L.push('## Les équipes : le chef, puis la relève dans l\'ordre', '');
 for (const [t, ms] of [...teams].sort()) if (ms.length > 1) L.push(`- **${t}** : ${ms.map((p) => `${p.prenom} ${p.nom} (${p.grade})`).join(' → ')}`);
 L.push('');
 L.push('## Les lieux de travail améliorables (palier 1 à 3)', '');
-for (const w of works) L.push(`- ${w.royaume}, ${w.lieu} : **${w.nom}**, palier ${w.palier} (équipe ${w.equipe})`);
+for (const w of works) L.push(`- ${w.royaume}, ${w.lieu} : **${w.nom}**, palier ${w.palier} `);
 L.push('');
 L.push('## Les maisons à vendre au départ', '');
 for (const h of maisons.filter((h) => h.proprietaire === 'royaume' && !h.fonction)) L.push(`- ${h.royaume}, ${h.lieu} : stade ${h.stade}`);

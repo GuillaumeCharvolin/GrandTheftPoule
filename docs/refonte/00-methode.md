@@ -39,6 +39,7 @@
 | B4 | **Brainstorm : les marchands et le village marchand** (demandé par l'utilisateur) | Leur routine, leur village, ce qu'ils font quand on les vole | en cours (`11-marchands.md`) |
 | B2 | **Brainstorm : missions journalières et taverne** | Le travail à la journée, ce que voit le joueur, comment on monte | fait : **l'ardoise des commandes** (`08-taverne-journaliers.md`) |
 | B3 | **Brainstorm : l'organicité du royaume** | Qui attribue ce qui est libre, qui décide quoi (intendant, capitaine, roi), le renouvellement de la population, citoyen ↔ bandit | fait (`09-organicite-royaume.md`) |
+| B5 | **Brainstorm : les traits** (demandé par l'utilisateur) | La liste, d'où ils viennent, comment on les gagne ou les apprend, ce qu'ils changent ; plus de quatre par personnage, visibles | à faire (`12-traits.md`, première proposition) |
 | 13 | **Synthèse** | `systemes.md`, les parties écrites, le plan d'implémentation complet | |
 
 ## 3. Ce qu'on reprend de la v0.2 (proposition, à confirmer séance par séance)

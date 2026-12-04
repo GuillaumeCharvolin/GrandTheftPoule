@@ -58,7 +58,7 @@
 | Âge | 36 ans | de 10 à 49 ans |
 | Royaume, lieu | plaines, hameau des moulins | |
 | Rôle | fermier | ses règles sont celles du rôle (§8) |
-| Équipe, grade | la ferme Labêche, patron | **la relève = le suivant dans l'équipe** |
+| Grade | (seulement garde, noblesse, intendance, bande) | *une place libre va au meilleur candidat (`12-traits.md`)* |
 | Maison | la maison Labêche (stade 3) | **à la personne** ; ou un logement de fonction (château, caserne, taverne, camp) |
 | Lieu de travail | le champ 3, le moulin 2, la barque des Marée | **au rôle** ; s'il s'améliore, son palier (§3) |
 | Famille | conjoint, parents | **le couple vit sous le même toit** |
@@ -89,16 +89,16 @@
 | **Bandit** | à son lieu | son camp | **pour l'instant, il récolte et vend comme tout le monde** : herbes (forêt noire), poisson (lac du volcan), moutons (petit massif) | arme | *à voir* | nourriture, armes |
 | **Journalier** | — | là où on l'embauche | son temps → de l'or | à la main | — | nourriture, un lit à la taverne |
 
-## 8. Les équipes et les grades (du chef au plus bas ; la relève est le suivant)
-| Équipe | Grades |
+## 8. Les grades (seulement là où il y a une hiérarchie)
+> **Correction de l'utilisateur** : l'« équipe » avec un patron pour les métiers n'a jamais été validée (l'idée d'équipe venait à l'origine des groupes d'amitié de la v0.2). **Les métiers n'ont ni équipe, ni patron, ni grade** : chacun travaille à son lieu de travail. Ce qui différencie deux fermiers, ce sont **leurs traits** (`12-traits.md`).
+
+| Groupe | Grades |
 |---|---|
-| La cour (noblesse) | roi → héritier → conjoint → chevaliers |
+| La noblesse | roi → héritier → conjoint → chevaliers |
 | L'intendance | intendant → clerc |
 | La garde | capitaine → sergents → gardes → recrues |
-| Un atelier (moulin, herboristerie, tissage, outillerie, forge, constructeurs, taverne) | maître → compagnon → apprenti |
-| Une exploitation (ferme, bateau, coupe, carrière, mine, bergerie) | patron → ouvrier → apprenti |
-| Une caravane | maître marchand → apprenti |
-| Une bande | chef → lieutenant → bandits |
+| Une bande | chef → bandits |
+| *La guilde des marchands* | *membres (pas de grade, pour l'instant)* |
 
 ## 9. Les règles propres à chaque rôle (*propositions*, en plus des décisions communes)
 Toutes au format **Quand · Si · Alors · Sinon** ; « → » renvoie à la règle suivante.

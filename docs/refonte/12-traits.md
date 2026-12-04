@@ -1,5 +1,7 @@
 # Brainstorm — Les traits des personnages (et la fin de l'apprenti automatique)
 
+> **Réponses de l'utilisateur** : l'« équipe » avec un patron pour les métiers était **une invention de Claude, jamais validée** (l'idée d'équipe venait des groupes d'amitié) : retirée. **Les personnages peuvent avoir plus de quatre traits.** **Ils sont visibles, pour le joueur et pour les PNJ quand on leur parle.** **On peut en gagner en jouant, ou les apprendre.** **Un brainstorm dédié aux traits est à faire.**
+
 > **Proposition de Claude.** Demande de l'utilisateur : il n'est **pas fan de la notion maître / apprenti, ni parent / enfant** comme passage automatique ; **même si être l'enfant d'un marchand doit aider à devenir marchand, ça ne doit pas être automatique** ; il propose **des traits** que les personnages ont, **qui dépendent de plein de choses, un peu comme des attributs**, et **qui les avantagent ou les pénalisent selon les situations**.
 > Légende : en **gras**, les idées de l'utilisateur ; en *italique*, les propositions de Claude.
 > Ce brainstorm **modifie la relève** décidée dans `04-roles.md` (« la relève = la place juste en dessous dans l'équipe ») : voir §4.
@@ -37,7 +39,7 @@
 > ***Quand** une place se libère · **Alors** celui qui l'attribue (le patron, le capitaine, le roi, la guilde) **choisit parmi ceux qui la demandent** : **d'abord celui qui a le trait du métier** (habile, puis élevé chez des…), **puis celui qu'il apprécie le plus** (les relations) · **Sinon** la place reste annoncée.*
 
 - *L'enfant d'un marchand a donc **une longueur d'avance** (« élevé chez des marchands »), mais un journalier **habile** ou **mieux apprécié** peut lui passer devant.*
-- ***On retire les grades maître / compagnon / apprenti*** *: une équipe, c'est **un patron et ceux qui travaillent avec lui** ; la différence entre eux, ce sont **leurs traits**.*
+- **Il n'y a ni équipe ni patron dans les métiers** (correction de l'utilisateur : ça n'avait jamais été validé) : *chacun travaille à son lieu de travail ; quand il meurt, **son lieu de travail se libère** et va au meilleur candidat.*
 - *Les grades **de la garde** (recrue, garde, sergent, capitaine) **et de la noblesse** restent : ce sont des rangs, pas des liens de maître à élève.*
 - *La maison, elle, passe toujours à la famille (c'est un bien, pas une place).*
 

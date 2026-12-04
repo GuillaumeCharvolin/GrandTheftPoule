@@ -83,6 +83,19 @@
 
 *Remarque de Claude* : **b et c ensemble** donneraient du mouvement **sans mécanique lourde**. La convoitise pousse à la guerre et aux vols ; les fugues relancent la course quand personne ne la garde bien. Mais c'est à toi de trancher.
 
+### ★ Décidé : la convoitise et l'usure du roi
+- **Piste b retenue (la convoitise), sans les fugues** (« pas fan ») ; **les nids sont abandonnés** (piste a) ; la piste d n'est pas retenue.
+- **Le roi a une sorte de compteur d'usure** : **au bout d'un moment, il préfère vendre la poule.**
+
+| # | Règle (*la forme proposée par Claude*) |
+|---|---|
+| U1 | ***L'usure du roi monte*** *avec le temps qu'il garde la poule, et à chaque ennui qu'elle lui cause : une tentative de vol, un raid, un roi voisin qui se fâche (la jalousie, C5).* |
+| U2 | ***Quand l'usure dépasse ce qu'il supporte*** *(ses traits jouent : un **ambitieux** tient plus longtemps, un **peureux** moins) · alors **il met la poule en vente** : les autres rois font une offre, il la vend au plus offrant (**jamais à la guilde**, qui la refuse) · sinon il la garde.* |
+| U3 | ***Ça se voit*** *: le roi usé le dit (« cette poule ne m'apporte que des ennuis ») ; le carnet le note.* |
+| U4 | *Après la vente, **son usure retombe** ; celle du nouveau roi commence.* |
+
+*Ce que ça donne* : **la poule circule d'elle-même**. Un roi la garde, s'enrichit, attire la jalousie, les vols, les raids ; il s'use et la vend ; elle voyage (une escorte, des bandits sur la route…) ; un autre roi recommence. **Le joueur peut accélérer l'usure** (tenter des vols, provoquer des raids) **ou intercepter la poule pendant le voyage.**
+
 ### Questions (v2, d'origine)
 1. **La monnaie = l'œuf d'or**, directement : d'accord ?
 2. **On sait qui tient la poule, pas où ; on l'entend caqueter de près** : c'est le bon compromis ?

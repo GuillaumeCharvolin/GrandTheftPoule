@@ -118,10 +118,43 @@
   - tenir le chemin du fer, et le palier 3 devient hors de prix.
 - **Le joueur est dans la même économie** : il récolte, vend, achète, améliore ses outils et sa maison, fonde un foyer.
 
-## 11. Ce qu'il faut encore trouver
-1. **Manger cru** : un poisson ou un mouton seul, sans farine, se mange-t-il ? (*Proposition : oui, mais il nourrit moins que le pain.*)
-2. **L'or fixe** : pour toute l'île, ou une quantité par royaume ?
-3. **Les bâtisseurs** : celui qui veut une maison de pierre fait-il venir un bâtisseur (qui se déplace), ou achète-t-il la pierre pour le bâtisseur de chez lui ?
-4. **Les chefs** (roi, intendant, capitaine) : quelles règles les font agir ? (*Par exemple, l'intendant collecte quand le trésor ne suffit plus à payer la garde.*)
-5. **D'autres ressources pour la v10** (poules, sel, cuir, lin, herbes) ?
-6. **Les risques**, assumés : l'effondrement (tout le monde a faim), l'emballement (tout le monde est riche), et la lisibilité (le joueur doit comprendre pourquoi les choses arrivent).
+## 11. Réponses de l'utilisateur (deuxième lecture)
+1. **Manger cru** : **oui, le poisson et le mouton se mangent seuls, mais nourrissent moins**.
+2. **L'or** : **on le répartit au tout début, de manière logique, puis on laisse tourner** : pas de création monétaire, seuls **les prix changent**. **Où l'or s'entasse dit si l'économie marche** (les bandits ont tout récupéré, le roi garde tout pour lui…) : c'est notre **outil de diagnostic**.
+3. **Les artisans** : pas tranché. **Pour la v1, chacun fait lui-même** : le paysan améliore sa maison et fait ses outils, le garde fait son armure. Pour la v10, peut-être : **de tout dans chaque royaume, mais certains sont meilleurs (plus rapides)**. La question se pose surtout pour **les bâtisseurs** ; les armuriers du port, eux, peuvent fabriquer et vendre au marchand. → *proposition de Claude au §12*.
+4. **Les chefs** : des règles à fixer (difficile), du type :
+   - **l'intendant** : mon peuple est pauvre, je baisse les impôts ; il est riche, je les augmente ;
+   - **le capitaine** : j'ai beaucoup de gardes, j'escorte les marchands ; j'en ai peu, je protège le trésor ;
+   - **le roi** : même idée. → §13.
+5. **Les ressources** : pas de cultures ni d'animaux à la *Stardew Valley* avant **après** la v10. **Dans la v10 : les moutons, plus quelques ressources (sel, herbes, lin), pas trop, et chacune doit dire à quoi elle sert.** Les poules : **pas de poules ordinaires**, mais peut-être **une poule qui pond de l'or** → §14.
+
+## 12. Faire soi-même, ou payer l'artisan (*proposition de Claude*)
+*Une seule règle qui marche pour la v1 et pour la v10* :
+- **Tout le monde peut tout faire soi-même** (son outil, son armure, sa maison), **lentement**.
+- **L'artisan fait la même chose plus vite**, et il est payé pour ça. Un PNJ choisit selon ses moyens : **s'il a de l'or, il paie l'artisan** et garde son temps pour travailler ; **s'il n'en a pas, il le fait lui-même**, le soir ou en fin de semaine.
+- **Il y a des artisans dans chaque royaume, mais ceux de la matière locale sont les meilleurs** (plus rapides) : les bâtisseurs des montagnes, les forgerons du port, les charpentiers des plaines.
+- **Les bâtisseurs** : une maison à améliorer devient **un chantier** (une quantité de travail et de matières). Le propriétaire y travaille lui-même, ou **paie un bâtisseur, qui vient sur place**. Le plus rapide est celui des montagnes : **un riche des plaines le fera venir**, un pauvre le fera lui-même. Le voyage du bâtisseur n'est écrit nulle part : il **découle du choix**.
+- **Pour la v1** : seulement « faire soi-même ». **Pour la v10** : on ajoute les artisans, sans rien changer à la règle.
+
+## 13. Les règles des chefs (*à fixer ; premières lignes*)
+| Chef | Ce qu'il regarde | Ce qu'il décide |
+|---|---|---|
+| **L'intendant** | la richesse du peuple | **pauvre → il baisse l'impôt ; riche → il l'augmente** |
+| **Le capitaine** | le nombre de gardes | **beaucoup → il escorte les marchands ; peu → il protège le trésor** |
+| **Le roi** | *le trésor, la garde, la faim du peuple* | *trésor plein → il recrute des gardes ou fait bâtir (murailles, ponts) ; peuple affamé → il achète du grain aux autres royaumes ? (à écrire)* |
+
+## 14. Les ressources de la v10 (*à préciser*)
+| Ressource | À quoi elle sert (*proposition*) |
+|---|---|
+| **Sel** | *conserver le poisson et la viande, qui sinon se gâtent : sans sel, on ne les transporte pas loin* |
+| **Herbes** | *les remèdes : soigner une maladie (la faim qui dure) ou une blessure* |
+| **Lin** | *les vêtements des plaines (légers), à côté de la laine des montagnes (chaude)* |
+
+**La poule aux œufs d'or** (idée de l'utilisateur, pas encore définie) : **pas de poules ordinaires dans le royaume**, mais **une poule unique qui pond de l'or**, peut-être **le seul moyen de créer de l'argent**. Elle serait **un enjeu entre les royaumes, un peu comme l'anneau unique** dans *La Bataille pour la Terre du Milieu*.
+- *Remarque de Claude* : c'est **la seule exception à l'or fixe**, et c'est ce qui la rendrait si précieuse. Celui qui la tient enrichit son royaume chaque jour ; les autres la veulent. Et le jeu s'appelle *Grand Theft Poule*…
+
+## 15. Ce qu'il faut encore trouver
+1. Les artisans : la règle du §12 (faire soi-même, ou payer l'artisan plus rapide) te va-t-elle ?
+2. La règle du roi.
+3. Ce que fait exactement la poule aux œufs d'or (combien d'or, qui la garde, ce qu'on gagne à la voler).
+4. **Les risques**, assumés : l'effondrement (tout le monde a faim), l'emballement (tout le monde est riche), et la lisibilité (le joueur doit comprendre pourquoi les choses arrivent).

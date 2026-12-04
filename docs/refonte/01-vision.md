@@ -7,10 +7,10 @@ Un **RPG médiéval en monde ouvert**, vu de dessus, où l'on débarque sur une 
 
 On progresse **pour de vrai** : on gagne de l'or, on apprend des savoir-faire auprès de maîtres, on monte en rang, on a une maison, des alliés, et on finit par peser sur le royaume entier, jusqu'à le diriger, le sauver ou le mettre à feu et à sang.
 
-Le plaisir vient de **l'expérimentation et de la découverte** : découvrir les villages, les gens, leurs routines ; trouver ses propres plans avec des outils simples aux effets évidents (une tournée de bière, un pain offert, une poule lâchée).
+Le plaisir vient de **l'expérimentation et de la découverte** : découvrir les villages, les gens, leurs routines ; trouver ses propres plans avec des outils simples aux effets évidents (une tournée de bière, un plat offert ; **plus de « poule lâchée »** : la seule poule est la poule aux œufs d'or).
 
 ## La soirée type
-Sur la route, on trouve une corne magique. Au village voisin, un habitant la reconnaît : le capitaine la cherche. Les gardes bloquent l'accès au capitaine et la confisqueraient. On paie cinq tournées aux gardes, qui ne rentrent pas à la caserne ; le capitaine vient lui-même à la taverne voir pourquoi. On lui parle, il paie très cher et nous apprécie. Avec l'or, une maison en bordure de ville, un coffre, un jardin.
+~~La corne magique que le capitaine cherche~~ : **abandonnée, dépassée** (un objet et un désir écrits pour une personne). *Une soirée type de la V1 viendra des systèmes : l'ardoise, une embuscade, la poule.*
 
 ## Les piliers
 0. **Organique et systémique avant tout** (VALIDÉ, l'intérêt principal du jeu) : les PNJ agissent selon **leurs besoins et leurs moyens** (« s'il a assez de pain, il fait X »), jamais selon un script (« le jour 4, il demande… »). Rien de scripté façon RPG classique, pas d'objets ni d'histoires écrits pour une personne. Très ambitieux, et c'est voulu. **Un peu de hasard est permis dans les choix des PNJ** (un marchand qui choisit sa destination), **jamais sur les conséquences d'une action** (pas de « 70 % de chances que le vol passe » : une action réussit ou échoue pour une raison visible). Voir `06-vie-organique.md` et `07-decisions.md`.
@@ -29,11 +29,11 @@ Médiéval, avec de l'humour : un monde crédible, des situations et des répliq
 - Pour le développeur : un projet long, loisir, et un **terrain d'expérimentation** (mécaniques, méthodes de dev, outils IA).
 
 ## La mort
-Mode difficile : mort définitive. Sinon : retour au début de la journée.
+**Une option laissée au joueur, traitée à part, jamais centrale** (comme ses traits de départ) ; à ajouter plus tard. *(Ancienne piste : mode difficile = mort définitive, sinon retour au début de la journée.)*
 
 ## Ce qu'on ne fera pas (au moins au début)
 - **Pas de rumeurs, pas de mensonges, pas de procès** (VALIDÉ, séance 4) : on revient à des choses beaucoup plus simples.
 - Pas de conditions de victoire chiffrées et codées.
-- **Pas d'histoire principale** ni de quête principale / secondaire à la *Skyrim*. Mais des **PNJ qui proposent des quêtes**, tirées d'une **réserve de quêtes écrites à la main** (VALIDÉ) ; le joueur les résout comme il veut.
+- **Pas d'histoire principale** ni de quête principale / secondaire à la *Skyrim*. ~~Une réserve de quêtes écrites à la main~~ : **abandonnée** (on verra plus tard) ; **les quêtes naissent de l'ardoise des commandes**.
 - *Pas de combat élaboré* (le combat reste simple).
 - **Pas de Jokers** (VALIDÉ) : ils sont remplacés par des **PNJ encore plus vivants**, qui ont leurs propres interactions entre eux (envies, disputes, alliances, petits méfaits) et font bouger le monde sans le joueur.

@@ -88,7 +88,7 @@
 - *Voit* : la faim au HUD (joueur), un PNJ affamé qui le montre. *Liens* : S3, S16 (la faim fait des bandits).
 
 ### S7. L'argent : l'œuf d'or
-- **La monnaie, ce sont les œufs d'or de la poule** : pas de pièces. **Tout l'or de l'île, c'est ce qu'elle a pondu** ; **le monde commence avec les œufs déjà pondus, répartis de manière logique**. **Le seul or qui entre est l'œuf du jour** (S18). *⚠️ Voir §5.1 : ce n'est plus tout à fait « l'or fixe ».*
+- **La monnaie, ce sont les œufs d'or de la poule** : pas de pièces. **Tout l'or de l'île, c'est ce qu'elle a pondu** ; **le monde commence avec les œufs déjà pondus, répartis de manière logique**. **Le seul or qui entre est l'œuf du jour** (S18). ***Environ 500 œufs au départ*** *(à régler en simulant)*. *⚠️ Voir §5.1 : ce n'est plus tout à fait « l'or fixe ».*
 - **Les prix évoluent et sont calculés par royaume**, **en trichant** : le jeu connaît les quantités et fixe les prix pour équilibrer (*forme : prix de base × ce qu'il en faut ÷ ce qu'il y en a*).
 - **Où l'or s'entasse dit si l'économie marche** (le roi garde tout, les bandits ont tout…) : **c'est notre diagnostic**.
 - **Les flux** : l'impôt (S14), la paie des gardes, la cotisation de la guilde (S17), les chantiers du roi (qui remettent l'or en circulation), les ventes, les commandes.
@@ -133,7 +133,7 @@
 - **Maison stade 1 (bois)** : on se repose bien (sinon on dort par terre) ; **stade 2 (+ pierre)** : on peut vivre en couple ; **stade 3 (+ fer)** : on peut avoir un enfant.
 - **Le couple** : deux PNJ seuls qui s'apprécient assez, dont l'un a une maison de stade 2 (*une part de hasard*) ; ils vivent dans la meilleure des deux maisons ; l'autre reste vide.
 - **Les naissances sont le renouvellement principal** : *au plus une par an et par couple*, en maison de stade 3, avec de quoi nourrir une bouche de plus ; **l'enfant naît à 10 ans, journalier** (il loge chez ses parents).
-- **L'héritage** : la maison passe au conjoint, sinon aux enfants, **sinon au roi, qui la revend**. **Une maison vide du couple est gardée pour un enfant devenu adulte.**
+- **L'héritage** : la maison passe au conjoint, sinon aux enfants, **sinon au roi, qui la revend**. **Une maison vide du couple est gardée pour un enfant devenu adulte** ; **les couples ne vendent pas**.
 - **La mort** : vieillesse (50 ans), faim, violence.
 - *Voit* : la maison et son stade, les maisons vides, les naissances. *Liens* : S4, S5, S7, S9, S13.
 
@@ -191,6 +191,7 @@
 - **Un personnage comme les autres** (il mange, dort, vieillit, a des traits, prend des places), **avec deux libertés** : **plusieurs commandes à la fois** et **pas de journée imposée**.
 - **Il peut tout faire et prendre n'importe quel rôle** ; **dans un rôle, il le fait lui-même**, et **ses décisions se prennent dans le monde** (aller voir quelqu'un) ; **s'il ne le fait pas, rien ne le fait à sa place**.
 - **Il commence naufragé et journalier**, sur la plage au sud des plaines.
+- **Sa mort, son âge, ses traits de départ** : **des options laissées au joueur, traitées à part, jamais centrales** (à ajouter plus tard).
 - **Sa progression** : ses traits, son or, sa maison, ses places, ses relations.
 
 ### S21. L'information
@@ -230,17 +231,19 @@
 | Les relations | « la même équipe » | **ceux qui travaillent au même endroit, la même taverne, les voisins, les clients** |
 | « Un événement chaque jour dans chaque village » (`02`) | | **remplacé par la vie organique** : ce qui se passe vient des décisions (arrivée d'un marchand, chantier, raid, embuscade, naufrage…) |
 
-### 5.2 ⚠️ Contradictions ou questions encore ouvertes (à trancher par l'utilisateur)
-1. **Les quêtes écrites à la main** (`01-vision`, « VALIDÉ ») **contre « rien d'écrit pour une personne »** : l'ardoise fabrique déjà les quêtes. *Proposition : abandonner la réserve de quêtes écrites, ou la réduire à des **modèles de commandes rares** (rapporter un objet unique) que le monde fait apparaître.*
-2. **La soirée type de la vision** (la corne magique que le capitaine cherche) suppose **un objet et un désir écrits pour une personne**. *À réécrire avec ce qui existe : la poule (le seul objet unique), l'ardoise, les traits.*
-3. **« Une poule lâchée » comme outil du joueur** (`01-vision`) : **il n'y a plus de poules ordinaires**. *À retirer, ou à remplacer (un autre outil simple : la tournée de bière, un plat offert).*
-4. **La mort du joueur** : *mode difficile = mort définitive ; sinon retour au début de la journée* (`01`) **contre un joueur qui vieillit et meurt à 50 ans**. *Que se passe-t-il à 50 ans : la fin, ou continuer avec son enfant ?*
-5. **La maison qu'un couple vend** : le roi la rachète-t-il (de l'or sort du trésor), ou faut-il trouver un acheteur (`07` §7) ?
-6. **Où est la poule au départ**, et combien d'œufs existent déjà (`13`) ?
-7. **Les traits du joueur au départ** : au hasard ou choisis (`12`) ?
-8. **La semaine de 5 jours** et **l'année de 10 jours** : à valider (*la semaine sert à l'impôt, aux chantiers, à la cotisation de la guilde*).
-9. **Les rangs sociaux** (habitant, notable, chevalier, seigneur… des anciennes listes de `04`) : **abandonnés** au profit des places et des traits ? *Les ambitions (devenir roi) restent à concevoir.*
-10. **Les objets du joueur** (la bière, le plat offert, les outils simples du pilier 3) : à concevoir.
+### 5.2 Les questions de la première relecture : réponses de l'utilisateur
+| # | Question | Décision |
+|---|---|---|
+| 1 | Les quêtes écrites à la main | **abandonnées** (on verra plus tard) ; **l'ardoise fabrique les quêtes** |
+| 2 | La soirée type de la vision (la corne magique) | **dépassée : abandonnée** |
+| 3 | « Une poule lâchée » comme outil | **retirée** : la seule poule, c'est **la poule aux œufs d'or** |
+| 4 | Le joueur à 50 ans (la fin, ou son enfant ?) | **une option laissée au joueur**, comme ses traits de départ : **des choix traités à part, jamais centraux, à ajouter plus tard** |
+| 5 | Le couple qui vend sa maison au roi | **les couples n'ont pas de raison de vendre** : *la maison vide attend un enfant devenu adulte ; sinon, elle revient au roi à la mort de ses propriétaires* |
+| 6 | La poule au départ, les œufs déjà pondus | ***environ 500 œufs*** **à répartir entre tous**, mais **ce genre d'équilibre se règle en simulant** ; *où est la poule au départ : à régler avec le reste* |
+| 7 | La semaine de 5 jours, l'année de 10 jours | **oui, à ajuster si ça marche mal** |
+| 8 | Les rangs sociaux (habitant, notable…) | **en faire des traits ? pas tranché** ; *proposition : les rangs disparaissent ; le statut d'un personnage, ce sont **ses places, ses grades** (garde, noblesse) **et des traits d'histoire** (« a été adoubé », « a été banni »)* |
+| 9 | L'écrémage de la V1 (§8) | **plus tard** |
+| 10 | Les objets du joueur | toujours à concevoir (§5.4) |
 
 ### 5.3 ⚠️ Les risques d'équilibre (à surveiller dès la construction)
 | Risque | Pourquoi | Parade proposée |
@@ -320,13 +323,8 @@
 - *Simplifiés* : **un seul objet « outil »** (un palier et une usure, dessiné selon le métier) ; **peu de traits** (habile [métier] et quatre traits de caractère) ; les relations réduites aux contraires qui se repoussent ; *pas encore* de guerre (seulement la poule et l'usure), *pas encore* de vêtements ni de bateaux à paliers.
 - *Plus tard* : la guilde complète, les raids et les alliances, les chaînes de commandes, les lieux de savoir.
 
-## 9. Les questions à trancher (récapitulatif)
-1. Les quêtes écrites à la main : abandonnées, ou réduites à des commandes rares ? (§5.2-1)
-2. La soirée type de la vision : à réécrire ? (§5.2-2)
-3. « Une poule lâchée » : à retirer ? (§5.2-3)
-4. Le joueur à 50 ans : la fin, ou son enfant ? (§5.2-4)
-5. Le couple qui vend sa maison au roi : rachat ou non ? (§5.2-5)
-6. La poule au départ (où, combien d'œufs déjà pondus) (§5.2-6)
-7. La semaine (5 jours) et l'année (10 jours) (§5.2-8)
-8. Les rangs sociaux : abandonnés ? (§5.2-9)
-9. L'écrémage de la V1 (§8) : d'accord avec cette direction ?
+## 9. Les questions encore ouvertes
+1. **Les rangs sociaux** : disparaissent-ils (statut = places, grades, traits d'histoire) ? (§5.2-8)
+2. **Où est la poule au départ.**
+3. **L'écrémage de la V1** (plus tard).
+4. **Les trous** (§5.4) : combat, nuit, ambitions, équations, interface, sous-cartes, objets du joueur.

@@ -5,6 +5,27 @@
 > **Tous les PNJ de l'île** sont dans `contenu/pnj.json` (les données) ; leur récapitulatif lisible et vérifié est `contenu/pnj.md` (généré par `node scripts/pnj-recap.mjs`).
 > Légende : en **gras**, les décisions de l'utilisateur ; en *italique*, les propositions de Claude ; « **V1 ?** », une simplification possible pour l'écrémage.
 
+## 0. ⚠️ Décisions de l'utilisateur à intégrer (la suite du fichier et `contenu/pnj.json` seront mis à jour après les questions)
+- **Pas de boulanger.** **L'herboriste seulement au port, le tisserand seulement dans les montagnes, le meunier seulement dans les plaines**, « et les trois cuisines ».
+- **Cuisiner demande des herbes.** **On oublie que les choses pourrissent** ; **le poisson et le mouton doivent être cuisinés avant d'être mangés.**
+- **L'herboriste rapporte du lin et des plantes**, pour les vêtements et pour la cuisine. **C'est l'exception** : il fait **une tournée en forêt** dans la journée, là où les récoltants ne lui vendent rien.
+- **Maçon et charpentier, c'est redondant** : un seul rôle de **constructeur**.
+- **Pas de bailli** : ses responsabilités vont à quelqu'un d'autre.
+- **Pas d'enfants** : **tout le monde naît à 10 ans et travaille tout de suite** ; jeune adulte, puis adulte, sans autre différence (sauf, plus tard, le mariage et les enfants).
+- **« Famille royale » n'est pas un rôle** : on garde **« noblesse »**.
+- **Les artisans, tranché** : **des outilleurs seulement dans les plaines, des armuriers seulement au port, des constructeurs seulement dans les montagnes.** On peut toujours tout faire soi-même avec quelqu'un du coin, mais moins vite. **Pareil pour la cuisine.**
+- **Les rôles qui ont besoin d'un lieu peuvent l'améliorer** (palier 1, 2, 3) : le bateau du pêcheur, l'endroit où l'on cuisine, le moulin…
+- **Les bandits, pour l'instant, simples : ils commercent comme tout le monde.** Ceux de la forêt noire vendent des produits d'herboriste, ceux du volcan du poisson, ceux des montagnes des moutons. Le reste viendra avec la séance « hors-la-loi, crimes, justice ».
+- **Le roi** : plus tard, **clairement lié aux poules**.
+- **Le berger reste à son lieu** (pas de tournée).
+- **Le tavernier s'occupe des journaliers.**
+- **Le classement des rôles** :
+  - récoltants purs : fermier, bûcheron, carrier, mineur, berger (et les bandits, pour l'instant) ;
+  - entre récoltant et cuisinier : l'herboriste ;
+  - cuisiniers et acheteurs : le meunier ;
+  - entre artisan et cuisinier : le tisserand ;
+  - purs artisans : armurier, constructeur, outilleur.
+
 ## 1. Le patron d'un PNJ (ce qui est propre à une personne)
 | Champ | Exemple | Remarque |
 |---|---|---|

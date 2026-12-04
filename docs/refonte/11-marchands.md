@@ -141,3 +141,6 @@
 3. **La loi de la guilde = l'interdiction de commerce** (quelques jours, longtemps, pour toujours) **et le prix du sang** pour se racheter : d'accord ?
 4. **La marque de la guilde** visible, comme les étoiles : d'accord ?
 5. **Ceux du comptoir paient l'impôt à la guilde** : d'accord ? (*Que fait la guilde de son or ? À voir : sinon il s'y entasse, et l'économie se bloque.*)
+
+## La guilde et la poule
+- **La guilde refuse la poule, toujours** (décision de l'utilisateur) : **elle sait que ça attire la convoitise.**

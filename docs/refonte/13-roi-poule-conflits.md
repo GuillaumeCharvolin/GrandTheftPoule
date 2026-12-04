@@ -66,7 +66,24 @@
 ### F. Les alliances
 - ***Deux rois qui détestent le même troisième et s'apprécient entre eux s'allient*** *(le graphe des relations, et la règle de l'équilibre C5) : **ils déclarent la guerre ensemble et envoient leurs troupes le même jour**, chacune avec son but.*
 
-### Questions (v2)
+### Réponses de l'utilisateur (v2)
+1. **La monnaie = l'œuf d'or : validé** (« niquel »).
+2. **On sait qui la tient, pas où : validé.** **Si c'est un royaume, on le sait ; si ce sont des bandits, on doit chercher** (« très cool »).
+3. **Les trois nids : pas convaincu**, il faut y réfléchir encore (voir les pistes ci-dessous).
+4. **Le raid : validé** (« niquel »).
+5. **Vendre la poule à la guilde : trop fort.** **La guilde refuse la poule, toujours : elle sait que ça attire la convoitise.**
+
+### Pourquoi la poule bouge : des pistes pour réfléchir (*Claude*, rien de décidé)
+| Piste | L'idée | Ce qui plaît | Ce qui gêne |
+|---|---|---|---|
+| a. Les nids qui s'épuisent | (la v2) | une raison mécanique, claire | une règle artificielle ; l'utilisateur n'est pas convaincu |
+| b. **La convoitise** | *aucune règle de plus : plus un royaume garde la poule longtemps, plus les autres le jalousent (la règle d'équilibre C5) ; **le garder, c'est attirer la guerre**, donc un roi peut préférer la vendre, la prêter, la cacher ailleurs* | **déjà dans nos règles**, très organique | ça ne force pas le mouvement : un roi fort peut la garder longtemps |
+| c. **Les fugues** | *la poule est un animal : **quand elle est mal gardée** (peu de gardes, personne près d'elle), **elle s'échappe** (un peu de hasard : c'est son choix, pas une conséquence) et se retrouve dans la nature ; tout le monde se lance à sa poursuite* | drôle, fidèle au titre, et ça fabrique des courses-poursuites | on perd le contrôle : il faut que ce soit rare |
+| d. **Elle ne pond que bien traitée** | *elle a un besoin (comme les PNJ) : par exemple, elle ne pond que si on la sort chaque jour, ou si elle change d'air de temps en temps ; enfermée trop longtemps, elle arrête* | une raison de la sortir, donc de l'exposer | c'est encore une règle de plus |
+
+*Remarque de Claude* : **b et c ensemble** donneraient du mouvement **sans mécanique lourde**. La convoitise pousse à la guerre et aux vols ; les fugues relancent la course quand personne ne la garde bien. Mais c'est à toi de trancher.
+
+### Questions (v2, d'origine)
 1. **La monnaie = l'œuf d'or**, directement : d'accord ?
 2. **On sait qui tient la poule, pas où ; on l'entend caqueter de près** : c'est le bon compromis ?
 3. **Les trois nids qui s'épuisent** (et, en option, **la clé du souverain** pour chaque nid) : ça répond à « pourquoi la déplacer » ?

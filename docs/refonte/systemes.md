@@ -31,10 +31,12 @@
 - **Les forêts, les bois, le petit massif et les ponts hors des villes n'appartiennent à personne.**
 - **Les sous-cartes** (`cartes/plaines.json`, `port.json`, `montagnes.json`, `comptoir.json`, n° 2 après les retours de l'utilisateur) : chaque maison et lieu de travail de `pnj.json` y est placé.
   - **Plaines** : le château et sa cour (caserne, une maison noble) sur une vraie presqu'île, derrière ses douves et son pont-levis ; la taverne au pied du pont-levis ; un petit mur en amont protège une partie de la ville ; le hameau des moulins juste au nord ; les bûcherons dans le bois des plaines.
-  - **Port** : un grand quai de bois au nord de la crique, chaque bateau à sa place (on y améliore les bateaux) ; **le trône est dans un palais flottant**, relié au quai par une passerelle ; deux tours de guet à l'entrée de la crique ; **pas de mine : des fosses de minerai** dans le marécage, creusées à la pelle, **une par famille**.
+  - **Port** : un grand quai de bois au nord de la crique, chaque bateau à sa place (on y améliore les bateaux) ; **le trône est dans un palais flottant**, relié au quai par une passerelle ; deux tours de guet au bord des chemins (l'entrée de la crique, le marais) ; **pas de mine : des fosses de minerai** dans le marécage, creusées à la pelle, **une par famille**.
   - **Montagnes** : peu de murailles, la roche fait le reste (un mur devant la ville, de part et d'autre de la rivière, et sur les flancs).
   - **Comptoir** : adossé à la grande rivière, ceint d'une muraille épaisse, une seule porte ; **le marché est devant la porte** (la partie la plus accessible), la halle et son coffre au fond, contre la rivière.
-  - *Identité visuelle (proposition)* : **les toits ont la couleur du royaume** (chaume dans les plaines, bois goudronné au port, lauze dans les montagnes) ; **les murs montrent le stade** de la maison (bois, pierre, pierre et fer).
+  - **Identité visuelle** : **les toits ont la couleur du royaume** (chaume dans les plaines, bois goudronné au port, lauze dans les montagnes) ; **l'extérieur de la maison change selon son palier** (à faire avec le graphisme).
+  - **Les camps de bandits** (`camp-lac.json`, `camp-montagne.json`, `camp-foret.json`) : **le lac dort sur ses bateaux et sous des tentes, avec un petit port** ; **les montagnes dorment dans des grottes** ; **la forêt dort sous des tentes et dans des cabanes dans les arbres**. *Chaque camp : un feu, un couchage par bandit, le butin chez le chef, un poste de guet qui voit le chemin proche, deux lieux d'embuscade ; à environ 1 min du chemin, par un sentier.*
+- ***Les chemins dans les forêts*** *(proposition)* : *dans la forêt noire, le chemin 1 est une piste étroite sous un couvert épais, **où l'on voit comme au crépuscule** (la vue réduite de la nuit, déjà dans le MVP), coupée de deux clairières ; hors de la piste, on passe lentement. Dans la forêt du nord, le chemin 3 est un chemin de collines : on voit loin sur les crêtes, mal dans les creux.*
 - **Le temps** : **une journée = 10 minutes** ; *une semaine = 5 jours (repris de la v0.2)* ; ***une année = 10 jours*** (*proposition, ~1 h 40*).
 - **L'âge** : **on naît à 10 ans et on travaille tout de suite** ; jeune (10-20), adulte (20-40), vieux (40-50) ; **mort de vieillesse à 50 ans**.
 - **Les mêmes lois partout.**
@@ -176,6 +178,7 @@
 - **Le tempérament d'une bande sort de son environnement** (ce que rapporte sa récolte, les chemins proches, les gardes).
 - **La souffrance mène aux bandes** (*on rejoint la plus proche, ou celle d'un ami*) ; **un bandit qui a de quoi s'installer revient** (*un lit et une place qu'il peut prendre, dans un royaume où il n'est pas banni*).
 - *La chasse : « chasser la bande » sur l'ardoise, ou des gardes envoyés ; pour le roi, c'est le haut fait du chevalier.*
+- *Les camps* (sous-cartes) : *le butin de la bande est chez le chef* (à bord de son bateau, au fond de sa grotte, dans sa cabane) ; *un poste de guet voit le chemin proche : c'est de là que le chef décide une embuscade* ; *deux lieux d'embuscade par camp, là où l'on voit mal* (un creux, un col, une clairière au bout d'une piste sombre).
 - *Voit* : les embuscades, les camps. *Liens* : S6, S7, S15, S17.
 
 ### S17. Les marchands et la guilde
@@ -289,7 +292,7 @@
 ### 5.4 Les trous (pas encore conçus)
 - **Les équations et les chiffres** (S6, S7, S10, l'usure, les seuils).
 - **L'interface** (le carnet, l'ardoise, le HUD, les dialogues).
-- **Les sous-cartes des camps de bandits et des forêts** (les villes et le comptoir sont faits).
+- **Les sous-cartes des hameaux à part et des forêts en entier** (les villes, le comptoir et les camps sont faits).
 - **Les objets du joueur.**
 
 ---

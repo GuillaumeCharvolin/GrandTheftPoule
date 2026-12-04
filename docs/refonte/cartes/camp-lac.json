@@ -1,0 +1,264 @@
+{
+ "_lisez_moi": "Sous-carte du camp des bandits du lac : un zoom de ile.json. Dessin : node scripts/carte-ile.mjs docs/refonte/cartes/camp-lac.json",
+ "titre": "Le camp du lac — sous-carte n° 1",
+ "sous_titre": "Proposition de Claude, à commenter. Les bandits du lac (des pêcheurs) vivent sur la rive nord du lac du volcan : des tentes dans une clairière, des bateaux où l'on dort, un petit port de bois. Le butin est à bord du bateau de la cheffe. Le chemin 3 passe à l'est, derrière une crête.",
+ "vue": [
+  9,
+  22,
+  23,
+  17
+ ],
+ "echelle": 40,
+ "royaumes": [
+  "hors"
+ ],
+ "lieux": [
+  "lac du volcan"
+ ],
+ "camp": "camp_lac",
+ "cacher": [
+  "camp",
+  "bateau"
+ ],
+ "clairieres": [
+  [
+   [
+    15.0,
+    25.8
+   ],
+   [
+    21.8,
+    25.6
+   ],
+   [
+    23.0,
+    28.4
+   ],
+   [
+    21.2,
+    29.6
+   ],
+   [
+    16.6,
+    29.8
+   ],
+   [
+    14.6,
+    28.4
+   ]
+  ]
+ ],
+ "quais": [
+  {
+   "nom": "le petit port",
+   "forme": [
+    [
+     18.3,
+     29.3
+    ],
+    [
+     18.9,
+     29.3
+    ],
+    [
+     18.9,
+     31.5
+    ],
+    [
+     18.3,
+     31.5
+    ]
+   ],
+   "sens": "vertical"
+  },
+  {
+   "forme": [
+    [
+     16.9,
+     31.5
+    ],
+    [
+     20.3,
+     31.5
+    ],
+    [
+     20.3,
+     32.0
+    ],
+    [
+     16.9,
+     32.0
+    ]
+   ]
+  }
+ ],
+ "batiments": [
+  {
+   "nom": "Le feu du camp",
+   "type": "feu",
+   "x": 19.4,
+   "y": 27.6,
+   "ref": "camp_lac",
+   "note": "on y mange le poisson, on y décide ; le soir, toute la bande est là"
+  },
+  {
+   "nom": "Le lac (on y pêche en barque)",
+   "type": "repere",
+   "x": 17.4,
+   "y": 36.6,
+   "travail": "le lac (pêche)"
+  },
+  {
+   "nom": "Le bateau de la cheffe (et le butin)",
+   "type": "grand_bateau",
+   "x": 20.8,
+   "y": 33.4,
+   "dort": [
+    "ursule_carpe"
+   ],
+   "note": "ancré au bout du port : pour voler le butin, il faut une barque, ou nager"
+  },
+  {
+   "nom": "Le butin de la bande",
+   "type": "coffre",
+   "x": 21.7,
+   "y": 33.9
+  },
+  {
+   "nom": "Barque de Benoît",
+   "type": "barque",
+   "x": 17.0,
+   "y": 33.0,
+   "dort": [
+    "benoit_tanche"
+   ]
+  },
+  {
+   "nom": "Barque de Léon",
+   "type": "barque",
+   "x": 15.6,
+   "y": 32.2,
+   "dort": [
+    "leon_perche"
+   ]
+  },
+  {
+   "nom": "Tente de Gaston",
+   "type": "tente",
+   "x": 16.6,
+   "y": 27.4,
+   "dort": [
+    "gaston_brochet"
+   ]
+  },
+  {
+   "nom": "Tente de Rosalie",
+   "type": "tente",
+   "x": 17.8,
+   "y": 26.6,
+   "dort": [
+    "rosalie_ablette"
+   ]
+  },
+  {
+   "nom": "Le séchoir à poisson",
+   "type": "repere",
+   "x": 21.2,
+   "y": 27.0,
+   "note": "le poisson qu'on ne mange pas sèche ici, avant d'être vendu au comptoir"
+  },
+  {
+   "nom": "Poste de guet de la crête",
+   "type": "guet",
+   "x": 24.6,
+   "y": 29.6,
+   "note": "un bandit y voit passer les voyageurs du chemin 3, sans être vu"
+  },
+  {
+   "nom": "Embuscade du lac",
+   "type": "embuscade",
+   "x": 26.7,
+   "y": 35.2,
+   "note": "là où le chemin 3 passe le plus près de l'eau"
+  },
+  {
+   "nom": "Embuscade des collines",
+   "type": "embuscade",
+   "x": 29.8,
+   "y": 27.6,
+   "note": "dans un creux, sous les arbres"
+  }
+ ],
+ "chemins": [
+  {
+   "sentier": true,
+   "points": [
+    [
+     19.4,
+     27.6
+    ],
+    [
+     18.6,
+     28.6
+    ],
+    [
+     18.6,
+     29.4
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     19.4,
+     27.6
+    ],
+    [
+     22.0,
+     28.2
+    ],
+    [
+     24.6,
+     29.6
+    ],
+    [
+     27.8,
+     30.4
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     16.6,
+     27.4
+    ],
+    [
+     19.4,
+     27.6
+    ],
+    [
+     21.2,
+     27.0
+    ]
+   ]
+  }
+ ],
+ "etiquettes": [
+  {
+   "texte": "le camp du lac",
+   "x": 20.8,
+   "y": 25.1,
+   "gras": true
+  }
+ ],
+ "notes": [
+  "Un seul camp, sur la rive nord, loin du chemin 3 (environ 1 min de marche) : on ne tombe pas dessus par hasard.",
+  "On dort sur les bateaux (la cheffe, le lieutenant, un autre) ou sous la tente. Le butin dort avec la cheffe, à bord, au bout du port.",
+  "Ils pêchent dans le lac, sèchent le poisson et le vendent comme tout le monde (au comptoir).",
+  "Le poste de guet sur la crête voit le chemin 3 : c'est de là que la cheffe décide une embuscade (quand la bande en a besoin et qu'aucun garde ne rôde). Les deux lieux d'embuscade sont sur le chemin, près du camp.",
+  "Le chemin 3 dans la forêt du nord : un chemin de collines, assez large ; on voit loin sur les crêtes, mal dans les creux (c'est là qu'on s'embusque)."
+ ]
+}

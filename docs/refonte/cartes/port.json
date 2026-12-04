@@ -1,7 +1,7 @@
 {
   "_lisez_moi": "Sous-carte du port : un zoom de ile.json (mêmes coordonnées), avec les bâtiments. Dessin : node scripts/carte-ile.mjs docs/refonte/cartes/port.json",
   "titre": "Le port — sous-carte n° 2",
-  "sous_titre": "Après les retours de l'utilisateur : un grand quai de bois au nord de la crique, chaque bateau à sa place ; le palais flottant (la salle du trône) relié au quai par une passerelle ; deux tours de guet à l'entrée de la crique ; les fosses de minerai du marécage, une par famille.",
+  "sous_titre": "Après les retours de l'utilisateur : un grand quai de bois au nord de la crique, chaque bateau à sa place ; le palais flottant (la salle du trône) relié au quai par une passerelle ; deux tours de guet (l'entrée de la crique, et le marais) ; les fosses de minerai du marécage, une par famille.",
   "vue": [3, 45, 36, 25],
   "echelle": 30,
   "royaumes": ["port"],
@@ -26,7 +26,7 @@
     { "nom": "Grand bateau des Filet", "type": "grand_bateau", "x": 19.8, "y": 59.0, "ref": "bateau_filet" },
     { "nom": "Barque de Rozenn", "type": "barque", "x": 22.3, "y": 58.9, "ref": "barque_goemon" },
     { "nom": "Tour de guet du nord", "type": "tour", "x": 7.7, "y": 55.3, "w": 1.0, "h": 1.0, "drapeau": "#2f6a8f", "note": "un garde y voit qui entre dans la crique, et la rue du quai" },
-    { "nom": "Tour de guet du sud", "type": "tour", "x": 8.6, "y": 61.4, "w": 1.0, "h": 1.0, "drapeau": "#2f6a8f", "note": "un garde y voit l'entrée de la crique et le chemin du confluent" },
+    { "nom": "Tour de guet du marais", "type": "tour", "x": 27.6, "y": 52.6, "w": 1.0, "h": 1.0, "drapeau": "#2f6a8f", "note": "à l'entrée de la ville, côté marais : un garde y voit le chemin du centre, le hameau du fer et les fosses" },
     { "nom": "Maison Écaille", "type": "maison", "stade": 1, "x": 6.6, "y": 53.2, "ref": "maison_ecaille" },
     { "nom": "Maison Racine", "type": "maison", "stade": 1, "x": 8.6, "y": 52.6, "ref": "maison_racine" },
     { "nom": "Herboristerie", "type": "herboristerie", "x": 11.0, "y": 53.9, "w": 1.2, "h": 0.9, "ref": "herboristerie_port", "etiquette": true },
@@ -72,7 +72,7 @@
   "notes": [
     "Le grand quai de bois empiète sur la crique, au nord : chaque bateau a sa place entre deux pontons. C'est là qu'on améliore les bateaux (les constructeurs y viennent).",
     "Le palais flottant : un bâtiment sur un ponton, la salle du trône, relié au quai par une passerelle. Une seule entrée, facile à garder ; mais on peut l'approcher en barque.",
-    "Deux tours de guet, de part et d'autre de l'entrée de la crique : des postes de garde, avec une vue large (ce qui entre par la mer, la rue du quai, le chemin du confluent).",
+    "Deux tours de guet, des postes de garde avec une vue large : celle du nord, au bord de la rue du quai, voit ce qui entre dans la crique ; celle du marais, à l'entrée de la ville, voit le chemin du centre, le hameau du fer et les fosses. Les deux sont au bord d'un chemin : les gardes y vont à pied.",
     "Le marécage : une extraction de minerai à la mode médiévale. Des parcelles drainées, creusées à la pelle, une par famille (fosse 1 à 4), et pas une mine commune.",
     "Le quartier de la forge est de l'autre côté du chemin 1 : armuriers, pêcheurs de l'est.",
     "Les toits de la ville sont en bois goudronné : c'est la couleur du port (chaume dans les plaines, lauze dans les montagnes)."

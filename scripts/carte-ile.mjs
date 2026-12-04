@@ -248,7 +248,8 @@ const STYLE = {
   bergerie: { mur: '#d6c39b', toit: '#7d6a45' },
 };
 const scBats = () => (SC.batiments ?? []).map((b, i) => ({ ...b, num: i + 1 }));
-const isBuilding = (b) => !['puits', 'etal', 'barque', 'grand_bateau', 'coupe', 'quai', 'chantier', 'enclos', 'repere'].includes(b.type);
+const isBuilding = (b) => !['puits', 'etal', 'barque', 'grand_bateau', 'coupe', 'quai', 'chantier', 'enclos', 'repere',
+  'tente', 'cabane', 'grotte', 'feu', 'coffre', 'guet', 'embuscade', 'herbes'].includes(b.type);
 
 const MURS = { 1: '#b98a55', 2: '#c9c6bd', 3: '#9aa1a8' };
 function batSvg(b) {
@@ -314,12 +315,33 @@ function smallSvg(b) {
         `<path d="M${f(x - w / 4)},${f(y)} l${f(w / 2)},0 M${f(x - w / 4)},${f(y + 5)} l${f(w / 2)},0" stroke="#8b5a2b" stroke-width="3"/>`;
     }
     case 'enclos': return '';
+    case 'tente': return sc(`<path d="M${f(x - 11)},${f(y + 7)} L${f(x)},${f(y - 10)} L${f(x + 11)},${f(y + 7)} Z" fill="${b.chef ? '#9b3b2a' : '#b9a27a'}" stroke="#4a3520" stroke-width="1.3"/>` +
+      `<path d="M${f(x)},${f(y + 7)} L${f(x)},${f(y - 2)} L${f(x + 4)},${f(y + 7)} Z" fill="#3a2a18"/>`, x, y);
+    case 'cabane': return sc(`<circle cx="${f(x)}" cy="${f(y)}" r="15" fill="#3f6b35" stroke="#24401f" stroke-width="1.2"/>` +
+      `<circle cx="${f(x - 5)}" cy="${f(y - 5)}" r="5" fill="#5b8a4a" opacity="0.7"/>` +
+      `<rect x="${f(x - 7)}" y="${f(y - 4)}" width="14" height="10" fill="#a7743f" stroke="#3d2814" stroke-width="1.2"/>` +
+      `<path d="M${f(x - 9)},${f(y - 4)} L${f(x)},${f(y - 11)} L${f(x + 9)},${f(y - 4)} Z" fill="${b.chef ? '#9b3b2a' : '#7a5233'}" stroke="#3d2814" stroke-width="1"/>` +
+      `<path d="M${f(x + 4)},${f(y + 6)} l0,9 M${f(x + 1)},${f(y + 9)} l6,0 M${f(x + 1)},${f(y + 12)} l6,0" stroke="#5a4129" stroke-width="1.3"/>`, x, y);
+    case 'grotte': return sc(`<path d="M${f(x - 16)},${f(y + 8)} Q${f(x - 14)},${f(y - 14)} ${f(x)},${f(y - 15)} Q${f(x + 15)},${f(y - 14)} ${f(x + 16)},${f(y + 8)} Z" fill="#8f8577" stroke="#3a342c" stroke-width="1.4"/>` +
+      `<path d="M${f(x - 8)},${f(y + 8)} Q${f(x - 7)},${f(y - 6)} ${f(x)},${f(y - 7)} Q${f(x + 7)},${f(y - 6)} ${f(x + 8)},${f(y + 8)} Z" fill="#1e1a15"/>` +
+      (b.chef ? `<path d="M${f(x + 9)},${f(y - 13)} l0,-10 l9,3 l-9,3" fill="#9b3b2a" stroke="#3a342c" stroke-width="1"/>` : ''), x, y);
+    case 'feu': return sc(`<circle cx="${f(x)}" cy="${f(y)}" r="9" fill="none" stroke="#6d675c" stroke-width="3" stroke-dasharray="3 2"/>` +
+      `<path d="M${f(x)},${f(y + 5)} q-7,-7 0,-15 q7,8 0,15" fill="#f2b03d" stroke="#d9772b" stroke-width="1.6"/>`, x, y);
+    case 'coffre': return sc(`<rect x="${f(x - 8)}" y="${f(y - 5)}" width="16" height="11" rx="2" fill="#8b5a2b" stroke="#3d2814" stroke-width="1.3"/>` +
+      `<path d="M${f(x - 8)},${f(y - 1)} l16,0" stroke="#d4a72c" stroke-width="2"/><circle cx="${f(x)}" cy="${f(y + 1)}" r="1.8" fill="#d4a72c"/>`, x, y);
+    case 'guet': return sc(`<circle cx="${f(x)}" cy="${f(y)}" r="11" fill="none" stroke="#7a2516" stroke-width="1.5" stroke-dasharray="3 3"/>` +
+      `<ellipse cx="${f(x)}" cy="${f(y)}" rx="6" ry="3.6" fill="#fff" stroke="#3a342c" stroke-width="1.2"/><circle cx="${f(x)}" cy="${f(y)}" r="2" fill="#3a342c"/>`, x, y);
+    case 'embuscade': return sc(`<path d="M${f(x - 8)},${f(y - 8)} L${f(x + 8)},${f(y + 8)} M${f(x + 8)},${f(y - 8)} L${f(x - 8)},${f(y + 8)}" stroke="#b5231a" stroke-width="3.2" stroke-linecap="round"/>` +
+      `<path d="M${f(x - 10)},${f(y + 4)} l4,4 M${f(x + 10)},${f(y + 4)} l-4,4" stroke="#5a1a10" stroke-width="2.4"/>`, x, y);
+    case 'herbes': return sc([[-8, 2], [0, -4], [8, 3], [-2, 6], [5, -8]].map(([dx, dy]) => `<path d="M${f(x + dx)},${f(y + dy + 4)} q-3,-6 -1,-9 M${f(x + dx)},${f(y + dy + 4)} q1,-7 4,-8 M${f(x + dx)},${f(y + dy + 4)} l0,-8" stroke="#6f9a3a" stroke-width="1.6" fill="none"/>` +
+      `<circle cx="${f(x + dx)}" cy="${f(y + dy - 4)}" r="1.6" fill="#c2577a"/>`).join(''), x, y);
   }
   return '';
 }
 function drawSousCarte(layer) {
   const bats = scBats();
   if (layer === 'sol') {
+    for (const c of SC.clairieres ?? []) out.push(`<path d="${smooth(c, true)}" fill="#c9dc96" stroke="#9db872" stroke-width="1.2" opacity="0.95"/>`);
     for (const pl of SC.places ?? []) out.push(`<path d="${smooth(pl.forme, true)}" fill="#e6d9b8" stroke="#b5a27a" stroke-width="1.2"/>`);
     for (const c of SC.champs ?? []) {
       out.push(`<path d="${smooth(c.forme, true)}" fill="#e6cf7a" stroke="#b49a4a" stroke-width="1.2"/>`);
@@ -351,6 +373,7 @@ function drawSousCarte(layer) {
       out.push(`<path d="${planks}" stroke="#6b4522" stroke-width="1" opacity="0.7"/>`);
     }
     for (const r of SC.chemins ?? []) {
+      if (r.sentier) { out.push(`<path d="${smooth(r.points)}" fill="none" stroke="#a88d63" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>`); continue; }
       out.push(`<path d="${smooth(r.points)}" fill="none" stroke="#cdb48a" stroke-width="${f(0.45 * S)}" stroke-linecap="round" stroke-linejoin="round"/>`);
       out.push(`<path d="${smooth(r.points)}" fill="none" stroke="#e3d2a9" stroke-width="${f(0.3 * S)}" stroke-linecap="round" stroke-linejoin="round"/>`);
     }
@@ -395,6 +418,11 @@ function verifierSousCarte() {
     for (const r of rivers) if (corners.concat([[b.x, b.y]]).some((c) => distLine(c, r.points) < r.largeur * 0.4 + 0.25)) warnings.push(`n° ${b.num} ${b.nom} : sur la ${r.nom}`);
     for (const o of bats) if (o.num > b.num && isBuilding(o) && Math.abs(o.x - b.x) < hw + (o.w ?? 0.9) / 2 && Math.abs(o.y - b.y) < hh + (o.h ?? 0.7) / 2) warnings.push(`n° ${b.num} et n° ${o.num} se chevauchent`);
   }
+  if (SC.camp) {
+    const dorment = new Set(bats.flatMap((b) => b.dort ?? []));
+    for (const id of bats.flatMap((b) => b.dort ?? [])) if (!d.pnj.some((p) => p.id === id)) warnings.push(`personnage inconnu : ${id}`);
+    for (const p of d.pnj.filter((p) => p.maison === SC.camp)) if (!dorment.has(p.id)) warnings.push(`${p.prenom} ${p.nom} ne dort nulle part`);
+  }
   for (const k of SC.royaumes ?? []) {
     for (const h of d.maisons.filter((h) => h.royaume === k && (SC.lieux ? SC.lieux.includes(h.lieu) : true))) if (!refs.has(h.id)) warnings.push(`maison non placée : ${h.id}`);
     for (const w of d.lieux_de_travail.filter((w) => w.royaume === k && (SC.lieux ? SC.lieux.includes(w.lieu) : true))) if (!refs.has(w.id)) warnings.push(`lieu de travail non placé : ${w.id}`);
@@ -410,25 +438,42 @@ function panneauSousCarte() {
   out.push(text(px, py, SC.titre, { size: 21, weight: 700, anchor: 'start' })); py += 24;
   if (SC.sous_titre) { wrap(SC.sous_titre, 80).forEach((ln) => { out.push(text(px, py, ln, { size: 12.5, style: 'italic', anchor: 'start', fill: '#6b5b3e' })); py += 16; }); py += 14; }
   h2('Légende');
-  const leg = [['maison-1', 'maison de stade 1 : murs de bois'], ['maison-2', 'maison de stade 2 : murs de pierre'], ['maison-3', 'maison de stade 3 : murs de pierre et fer'], ['taverne', 'taverne, auberge'], ['caserne', 'caserne, capitainerie'], ['atelier', 'atelier, forge, herboristerie, tissage']];
-  leg.forEach(([k, t], i) => {
-    const col = i % 2, x = px + col * 300, y = py + Math.floor(i / 2) * 26;
-    let st = STYLE[k];
-    if (SC.toit && k.startsWith('maison-')) st = { mur: MURS[+k.slice(-1)], toit: SC.toit.couleur };
-    out.push(`<rect x="${x}" y="${y - 12}" width="26" height="18" fill="${st.mur}" stroke="#3f3424"/><rect x="${x + 3}" y="${y - 9}" width="20" height="12" fill="${st.toit}"/>`);
-    out.push(text(x + 34, y + 2, t, { size: 12, anchor: 'start' }));
-  });
-  py += Math.ceil(leg.length / 2) * 26 + 6;
-  if (SC.toit) { out.push(text(px, py + 2, `Les toits des maisons ont la couleur du royaume : ${SC.toit.nom}.`, { size: 12, anchor: 'start', style: 'italic' })); py += 24; }
-  out.push(`<rect x="${px}" y="${py - 12}" width="26" height="18" fill="#e6cf7a" stroke="#b49a4a"/>`); out.push(text(px + 34, py + 2, 'champ (on y lit qui le cultive)', { size: 12, anchor: 'start' }));
-  out.push(`<rect x="${px + 300}" y="${py - 12}" width="26" height="18" fill="#e6d9b8" stroke="#b5a27a"/>`); out.push(text(px + 334, py + 2, 'place, marché', { size: 12, anchor: 'start' }));
+  if (SC.camp) {
+    const U = (px_, py_) => ({ x: VIEW[0] + (px_ - M) / S, y: VIEW[1] + (py_ - M) / S });
+    const legC = [['tente', 'tente (rouge : le chef)'], ['cabane', 'cabane dans un arbre'], ['grotte', 'grotte, caverne (drapeau : le chef)'], ['barque', 'bateau (on y dort)'],
+      ['feu', 'le feu du camp'], ['coffre', 'le butin de la bande'], ['guet', 'poste de guet'], ['embuscade', "lieu d'embuscade possible"], ['herbes', 'coin de cueillette']];
+    const present = new Set(bats.map((b) => (b.type === 'grand_bateau' ? 'barque' : b.type)));
+    const legF = legC.filter(([k]) => present.has(k));
+    legF.forEach(([k, t], i) => {
+      const col = i % 2, x = px + col * 300, y = py + Math.floor(i / 2) * 34;
+      out.push(`<g transform="translate(${x + 13},${y - 2}) scale(${f(1.15 / GK)}) translate(${-(x + 13)},${-(y - 2)})">${smallSvg({ type: k, ...U(x + 13, y - 2) })}</g>`);
+      out.push(text(x + 38, y + 2, t, { size: 12, anchor: 'start' }));
+    });
+    py += Math.ceil(legF.length / 2) * 34;
+    out.push(`<path d="M${px},${py - 4} l26,0" stroke="#a88d63" stroke-width="2" stroke-dasharray="2 4"/>`); out.push(text(px + 38, py, 'sentier du camp', { size: 12, anchor: 'start' }));
+    if (SC.clairieres) { out.push(`<rect x="${px + 300}" y="${py - 12}" width="26" height="18" fill="#c9dc96" stroke="#9db872"/>`); out.push(text(px + 338, py + 2, 'clairière', { size: 12, anchor: 'start' })); }
+  } else {
+    const leg = [['maison-1', 'maison de stade 1 : murs de bois'], ['maison-2', 'maison de stade 2 : murs de pierre'], ['maison-3', 'maison de stade 3 : murs de pierre et fer'], ['taverne', 'taverne, auberge'], ['caserne', 'caserne, capitainerie'], ['atelier', 'atelier, forge, herboristerie, tissage']];
+    leg.forEach(([k, t], i) => {
+      const col = i % 2, x = px + col * 300, y = py + Math.floor(i / 2) * 26;
+      let st = STYLE[k];
+      if (SC.toit && k.startsWith('maison-')) st = { mur: MURS[+k.slice(-1)], toit: SC.toit.couleur };
+      out.push(`<rect x="${x}" y="${y - 12}" width="26" height="18" fill="${st.mur}" stroke="#3f3424"/><rect x="${x + 3}" y="${y - 9}" width="20" height="12" fill="${st.toit}"/>`);
+      out.push(text(x + 34, y + 2, t, { size: 12, anchor: 'start' }));
+    });
+    py += Math.ceil(leg.length / 2) * 26 + 6;
+    if (SC.toit) { out.push(text(px, py + 2, `Les toits des maisons ont la couleur du royaume : ${SC.toit.nom}.`, { size: 12, anchor: 'start', style: 'italic' })); py += 24; }
+    out.push(`<rect x="${px}" y="${py - 12}" width="26" height="18" fill="#e6cf7a" stroke="#b49a4a"/>`); out.push(text(px + 34, py + 2, 'champ (on y lit qui le cultive)', { size: 12, anchor: 'start' }));
+    out.push(`<rect x="${px + 300}" y="${py - 12}" width="26" height="18" fill="#e6d9b8" stroke="#b5a27a"/>`); out.push(text(px + 334, py + 2, 'place, marché', { size: 12, anchor: 'start' }));
+  }
   py += 34;
-  h2('Qui habite et travaille où');
+  h2(SC.camp ? 'Qui dort et travaille où' : 'Qui habite et travaille où');
   for (const b of bats) {
     const lines = [];
-    const habitants = b.ref ? d.pnj.filter((p) => p.maison === b.ref) : [];
-    const travailleurs = d.pnj.filter((p) => p.travail && (p.travail === b.ref || (b.travail && p.travail === b.travail && p.royaume === (b.royaume ?? SC.royaumes?.[0]))));
-    if (habitants.length) lines.push('vit ici : ' + habitants.map(label).join(' ; '));
+    const habitants = b.dort ? b.dort.map((id) => d.pnj.find((p) => p.id === id)).filter(Boolean)
+      : b.ref && b.type !== 'feu' ? d.pnj.filter((p) => p.maison === b.ref) : [];
+    const travailleurs = b.type === 'feu' ? [] : d.pnj.filter((p) => p.travail && (p.travail === b.ref || (b.travail && p.travail === b.travail && p.royaume === (b.royaume ?? SC.royaumes?.[0]))));
+    if (habitants.length) lines.push((b.dort ? 'dort ici : ' : 'vit ici : ') + habitants.map(label).join(' ; '));
     const tr = travailleurs.filter((p) => !habitants.includes(p));
     if (tr.length) lines.push('travaille ici : ' + tr.map(label).join(' ; '));
     if (b.note) lines.push(b.note);
@@ -533,7 +578,7 @@ const avoid = SC ? data.lieux.filter((l) => ['trone', 'camp', 'mine', 'fosses', 
 const scBlocks = SC ? [...(SC.batiments ?? []), ...(SC.champs ?? []).map((c) => ({ forme: c.forme })), ...(SC.places ?? []).map((c) => ({ forme: c.forme }))] : [];
 const nearBlock = (p) => scBlocks.some((b) => (b.forme ? inPoly(p, b.forme) : Math.abs(p[0] - b.x) < (b.w ?? 1) / 2 + 0.6 && Math.abs(p[1] - b.y) < (b.h ?? 1) / 2 + 0.6))
   || (SC?.murailles ?? []).some((m) => !m.ouverte && inPoly(p, m.points))
-  || (SC?.zones_libres ?? []).some((z) => inPoly(p, z))
+  || (SC?.zones_libres ?? []).some((z) => inPoly(p, z)) || (SC?.clairieres ?? []).some((z) => inPoly(p, z))
   || (SC?.fosses ?? []).some((c) => inPoly(p, c.forme)) || (SC?.quais ?? []).some((c) => inPoly(p, c.forme));
 const avoidR = { ville: 6, ville_crique: 0, hameau: 3, marchand: 3.5, camp: 3.8 };
 for (const z of data.zones) {
@@ -617,7 +662,7 @@ for (const l of data.lieux) {
   if (l.type === 'ville' || l.type === 'ville_crique') {
     const [x, y] = l.etiquette ?? [l.x, l.y + 7];
     out.push(text(X(x), Y(y), l.nom, { size: 21, weight: 700, fill: l.couleur }));
-  } else if (l.type === 'camp' && l.nom) out.push(text(X(l.x), Y(l.y) + 22, l.nom, { size: 11.5, fill: '#7a2516' }));
+  } else if (l.type === 'camp' && l.nom) out.push(l.etiquette ? text(X(l.etiquette[0]), Y(l.etiquette[1]), l.nom, { size: 11.5, fill: '#7a2516' }) : text(X(l.x), Y(l.y) + 22, l.nom, { size: 11.5, fill: '#7a2516' }));
   else if (l.type === 'hameau' || l.type === 'marchand') out.push(text(X(l.x), Y(l.y) + 22, l.nom, { size: 11, style: 'italic' }));
   else if (['pont', 'pont_levis'].includes(l.type) && l.nom) out.push(text(X(l.x) + (l.type === 'pont_levis' ? -6 : 0), Y(l.y) + 26, l.nom, { size: 11 }));
   else if (l.type === 'trone') out.push(text(X(l.x), Y(l.y) - 24, l.nom, { size: 12, weight: 700 }));
@@ -685,6 +730,7 @@ if (numbered.length) {
   for (const r of numbered) {
     out.push(g.routeNum(px + 10, py - 4, r.numero));
     wrap(r.nom, 68).forEach((ln) => { out.push(text(px + 28, py, ln, { size: 12.5, anchor: 'start' })); py += 16; });
+    if (r.nature) wrap(r.nature, 72).forEach((ln) => { out.push(text(px + 28, py, ln, { size: 11.5, anchor: 'start', style: 'italic', fill: '#6b5b3e' })); py += 15; });
     py += 6;
   }
   py += 10;

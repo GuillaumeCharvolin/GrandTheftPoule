@@ -1,0 +1,186 @@
+{
+ "_lisez_moi": "Sous-carte du camp des bandits des montagnes : un zoom de ile.json. Dessin : node scripts/carte-ile.mjs docs/refonte/cartes/camp-montagne.json",
+ "titre": "Le camp des montagnes — sous-carte n° 1",
+ "sous_titre": "Proposition de Claude, à commenter. Les bandits des montagnes vivent dans des grottes du petit massif, près de la source de la rivière des moulins. Ils gardent des moutons sur les pentes. Le butin est au fond de la grotte du chef. Le chemin 5 passe en contrebas, à l'ouest.",
+ "vue": [
+  63,
+  21,
+  22,
+  18
+ ],
+ "echelle": 40,
+ "royaumes": [
+  "hors"
+ ],
+ "lieux": [
+  "petit massif"
+ ],
+ "camp": "camp_montagne",
+ "cacher": [
+  "camp"
+ ],
+ "zones_libres": [
+  [
+   [
+    72.0,
+    25.2
+   ],
+   [
+    77.6,
+    25.2
+   ],
+   [
+    77.6,
+    29.0
+   ],
+   [
+    72.0,
+    29.0
+   ]
+  ]
+ ],
+ "batiments": [
+  {
+   "nom": "Le feu du camp",
+   "type": "feu",
+   "x": 74.8,
+   "y": 28.0,
+   "ref": "camp_montagne",
+   "note": "devant les grottes, à l'abri du vent"
+  },
+  {
+   "nom": "La grotte du chef (et le butin)",
+   "type": "grotte",
+   "chef": true,
+   "x": 75.0,
+   "y": 26.2,
+   "dort": [
+    "gondebaud_peage"
+   ],
+   "note": "la plus profonde : le butin est au fond"
+  },
+  {
+   "nom": "Le butin de la bande",
+   "type": "coffre",
+   "x": 76.1,
+   "y": 26.6
+  },
+  {
+   "nom": "Grotte de Frida",
+   "type": "grotte",
+   "x": 73.0,
+   "y": 26.6,
+   "dort": [
+    "frida_rocaille"
+   ]
+  },
+  {
+   "nom": "La grande caverne",
+   "type": "grotte",
+   "x": 77.0,
+   "y": 27.8,
+   "dort": [
+    "hagen_corniche",
+    "sigebert_eboulis",
+    "wala_crevasse"
+   ],
+   "note": "les autres dorment ensemble"
+  },
+  {
+   "nom": "Les pâtures de la bande",
+   "type": "enclos",
+   "x": 75.8,
+   "y": 31.4,
+   "travail": "le petit massif (moutons)",
+   "forme": [
+    [
+     74.4,
+     30.2
+    ],
+    [
+     77.0,
+     30.0
+    ],
+    [
+     77.2,
+     32.6
+    ],
+    [
+     74.6,
+     32.8
+    ]
+   ]
+  },
+  {
+   "nom": "Poste de guet du rocher",
+   "type": "guet",
+   "x": 70.4,
+   "y": 30.6,
+   "note": "un éperon rocheux d'où l'on voit tout le chemin 5, de la montée jusqu'au pont-moulin"
+  },
+  {
+   "nom": "Embuscade du col",
+   "type": "embuscade",
+   "x": 66.4,
+   "y": 30.6,
+   "note": "le chemin 5 monte entre deux rochers"
+  },
+  {
+   "nom": "Embuscade de la source",
+   "type": "embuscade",
+   "x": 73.6,
+   "y": 36.8,
+   "note": "là où le chemin 5 passe sous le massif"
+  }
+ ],
+ "chemins": [
+  {
+   "sentier": true,
+   "points": [
+    [
+     74.8,
+     28.0
+    ],
+    [
+     72.6,
+     29.2
+    ],
+    [
+     70.4,
+     30.6
+    ],
+    [
+     69.0,
+     32.6
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     74.8,
+     28.0
+    ],
+    [
+     75.4,
+     30.2
+    ]
+   ]
+  }
+ ],
+ "etiquettes": [
+  {
+   "texte": "le camp des montagnes",
+   "x": 74.8,
+   "y": 24.0,
+   "gras": true
+  }
+ ],
+ "notes": [
+  "Les grottes sont creusées dans la roche, au-dessus de la source : on n'y monte que par le sentier du camp.",
+  "Le chef dort dans la grotte la plus profonde, avec le butin ; le lieutenant a la sienne ; les autres dorment ensemble dans la grande caverne.",
+  "Ils gardent des moutons sur les pentes, sous les grottes, et vendent la laine et la viande comme tout le monde.",
+  "Le poste de guet du rocher voit tout le chemin 5 : c'est le chemin entre les plaines et les montagnes, le plus surveillé par cette bande."
+ ]
+}

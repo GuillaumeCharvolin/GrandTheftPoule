@@ -1,0 +1,256 @@
+{
+ "_lisez_moi": "Sous-carte du camp des bandits de la forêt : un zoom de ile.json. Dessin : node scripts/carte-ile.mjs docs/refonte/cartes/camp-foret.json",
+ "titre": "Le camp de la forêt — sous-carte n° 1",
+ "sous_titre": "Proposition de Claude, à commenter. Les bandits de la forêt noire vivent dans une clairière cachée, au sud du chemin 1 : des tentes, et des cabanes dans les arbres. Ils cueillent des herbes. Le butin est dans la cabane du chef. Le chemin 1 traverse la forêt au nord : une piste étroite et sombre.",
+ "vue": [
+  44,
+  74,
+  22,
+  18
+ ],
+ "echelle": 40,
+ "royaumes": [
+  "hors"
+ ],
+ "lieux": [
+  "forêt noire"
+ ],
+ "camp": "camp_foret",
+ "cacher": [
+  "camp"
+ ],
+ "clairieres": [
+  [
+   [
+    52.6,
+    85.2
+   ],
+   [
+    57.6,
+    84.8
+   ],
+   [
+    58.6,
+    88.0
+   ],
+   [
+    56.8,
+    90.0
+   ],
+   [
+    53.2,
+    90.0
+   ],
+   [
+    51.8,
+    87.6
+   ]
+  ],
+  [
+   [
+    48.2,
+    78.6
+   ],
+   [
+    51.4,
+    78.0
+   ],
+   [
+    52.0,
+    79.6
+   ],
+   [
+    48.8,
+    80.2
+   ]
+  ],
+  [
+   [
+    61.4,
+    77.2
+   ],
+   [
+    64.6,
+    76.4
+   ],
+   [
+    65.2,
+    78.0
+   ],
+   [
+    62.0,
+    78.8
+   ]
+  ]
+ ],
+ "batiments": [
+  {
+   "nom": "Le feu du camp",
+   "type": "feu",
+   "x": 55.4,
+   "y": 87.6,
+   "ref": "camp_foret",
+   "note": "au milieu de la clairière"
+  },
+  {
+   "nom": "La cabane du chef (et le butin)",
+   "type": "cabane",
+   "chef": true,
+   "x": 58.8,
+   "y": 86.6,
+   "dort": [
+    "renaud_brisebois"
+   ],
+   "note": "la plus haute ; on y monte par une échelle de corde, qu'on remonte la nuit"
+  },
+  {
+   "nom": "Le butin de la bande",
+   "type": "coffre",
+   "x": 59.8,
+   "y": 87.6
+  },
+  {
+   "nom": "Cabane de Mordrec",
+   "type": "cabane",
+   "x": 51.4,
+   "y": 86.8,
+   "dort": [
+    "mordrec_sombrelame"
+   ]
+  },
+  {
+   "nom": "Cabane de Bertrade",
+   "type": "cabane",
+   "x": 57.0,
+   "y": 90.8,
+   "dort": [
+    "bertrade_houx"
+   ]
+  },
+  {
+   "nom": "Tente de Fulk",
+   "type": "tente",
+   "x": 54.0,
+   "y": 86.4,
+   "dort": [
+    "fulk_ronce"
+   ]
+  },
+  {
+   "nom": "Tente d'Odilon",
+   "type": "tente",
+   "x": 56.2,
+   "y": 86.0,
+   "dort": [
+    "odilon_fourre"
+   ]
+  },
+  {
+   "nom": "Le coin des herbes",
+   "type": "herbes",
+   "x": 49.4,
+   "y": 84.4,
+   "travail": "la forêt noire (herbes)",
+   "note": "les herbes poussent à l'ombre, un peu partout ; ici, il y en a beaucoup"
+  },
+  {
+   "nom": "Le coin des herbes de l'est",
+   "type": "herbes",
+   "x": 61.8,
+   "y": 90.0
+  },
+  {
+   "nom": "Poste de guet du grand chêne",
+   "type": "guet",
+   "x": 55.8,
+   "y": 81.4,
+   "note": "un arbre immense, près du chemin : on y voit arriver les voyageurs de loin"
+  },
+  {
+   "nom": "Embuscade de l'ouest",
+   "type": "embuscade",
+   "x": 48.9,
+   "y": 78.9,
+   "note": "une clairière sur le chemin : le seul endroit où le voyageur voit loin… et où il est vu"
+  },
+  {
+   "nom": "Embuscade de l'est",
+   "type": "embuscade",
+   "x": 63.0,
+   "y": 77.4,
+   "note": "une autre clairière, plus près des plaines"
+  }
+ ],
+ "chemins": [
+  {
+   "sentier": true,
+   "points": [
+    [
+     55.4,
+     87.6
+    ],
+    [
+     55.2,
+     84.4
+    ],
+    [
+     55.8,
+     81.4
+    ],
+    [
+     56.0,
+     79.3
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     55.4,
+     87.6
+    ],
+    [
+     52.8,
+     86.4
+    ],
+    [
+     49.4,
+     84.4
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     55.4,
+     87.6
+    ],
+    [
+     58.4,
+     89.4
+    ],
+    [
+     61.8,
+     90.0
+    ]
+   ]
+  }
+ ],
+ "etiquettes": [
+  {
+   "texte": "le camp de la forêt",
+   "x": 50.6,
+   "y": 91.3,
+   "gras": true
+  }
+ ],
+ "notes": [
+  "La clairière du camp est à environ 1 min au sud du chemin 1, au fond de la forêt : on n'y va que par le sentier du camp.",
+  "Les jeunes dorment sous la tente ; le chef, le lieutenant et Bertrade dans des cabanes, dans les arbres. Le butin est dans la cabane du chef (on remonte l'échelle la nuit).",
+  "Ils cueillent les herbes de la forêt noire et les vendent comme tout le monde : c'est la seule bande qui fournit des herbes.",
+  "Le chemin 1 dans la forêt noire : une piste étroite et sinueuse, sous un couvert épais ; on y voit mal, comme au crépuscule (la vue réduite de la nuit, déjà dans le MVP). Deux clairières coupent la piste : on y voit loin, et c'est là que la bande s'embusque.",
+  "Hors de la piste, la forêt noire est très dense : on passe, mais lentement (proposition)."
+ ]
+}

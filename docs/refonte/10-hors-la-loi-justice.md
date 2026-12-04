@@ -53,10 +53,21 @@
 | H1 | **Les bandits n'ont pas besoin de manger, ou très peu** : *ils vivent de ce qu'ils récoltent (le poisson du lac, les herbes de la forêt, les moutons du massif).* | déjà décidé + *proposition* |
 | H2 | ***Un bandit n'est pas recherché pour ce qu'il est, mais pour ce qu'il a fait*** *: seuls ses crimes vus comptent. Un bandit du lac qui n'a jamais rien fait de vu **peut vendre son poisson au marché du port** ; un bandit banni ne peut vendre qu'**au village marchand** (terrain neutre) **ou aux marchands de passage**.* | *proposition* (répond à « où vendent-ils ? ») |
 | H3 | ***L'attaque*** *: quand un voyageur passe près du camp · si son escorte est plus faible que la bande · alors ils l'attaquent : ils **assomment et volent** (ils ne tuent pas, sauf si on les tue) · sinon ils le laissent passer.* | *proposition* |
-| H4 | ***Le tempérament de chaque bande*** *(un réglage, pas un script)* : **le lac** n'attaque que quand la pêche ne suffit pas ; **la forêt** attaque dès qu'elle est la plus forte (le chemin 1) ; **les montagnes** réclament **un péage** et n'attaquent que si on refuse (le chemin 5). | *proposition* (les personnalités décidées en séance 2) |
+| H4 | ~~Le tempérament fixe de chaque bande~~ → **remplacé** (« pas ouf ») par **H8 à H10** : le chef décide, et **c'est l'environnement qui pousse la bande à agir d'une certaine façon**, même si tous ses membres changent. | décidé |
 | H5 | ***Le recrutement*** *: la bande accepte **les miséreux et les bannis** ; **plus elle grossit, plus elle attaque** (elle est plus souvent la plus forte).* | déjà décidé + *proposition* |
 | H6 | ***La chasse*** *: si une bande a attaqué souvent (des attaques connues) · alors le capitaine écrit sur l'ardoise « chasser la bande » (une récompense) ou y envoie des gardes s'il en a assez ; **pour le roi, c'est le haut fait qui ouvre la place de chevalier** (`09`).* | *proposition* |
 | H7 | ***Le retour*** *: un bandit peut redevenir citoyen **dans un royaume où il n'est pas banni** (un lit, une annonce de place, `09`).* | déjà décidé + *proposition* |
+
+### Le chef de bande et l'environnement (v2, après la remarque de l'utilisateur)
+**Chaque bande a un chef (le rôle « chef de bande ») ; les autres bandits, globalement, récoltent ; le chef peut demander à certains de le suivre pour tendre une embuscade.** *Ce qui le pousse à le faire ne vient pas de la bande, mais de **sa situation** :*
+
+| # | Règle | |
+|---|---|---|
+| H8 | ***Ce que rapporte la récolte*** *: comme tout le monde, la bande veut **améliorer sa condition** (de meilleures armes, plus d'or). **Si ce qu'elle récolte se vend bien** (le poisson du lac au port), **elle n'a pas besoin d'attaquer** ; si ça se vend mal (les herbes de la forêt, en concurrence avec l'herboriste du port), elle a besoin d'autre chose.* | *proposition* |
+| H9 | ***Ce qui passe près du camp*** *: le chef **regarde les chemins**, et **il lit l'ardoise** comme tout le monde (« une escorte vers le port » dit qu'un marchand va passer). La forêt noire est sur le chemin 1, très fréquenté ; le lac est loin des grands passages.* | *proposition* |
+| H10 | ***Le rapport de force*** *: **Quand** une cible passe · **Si** la bande en a besoin (H8) **et** qu'elle est **nettement plus forte** que l'escorte · **Alors** le chef prend **ses meilleurs bandits** et tend une embuscade (assommer et voler) · **Sinon, si** elle est **à peu près aussi forte** · **Alors** il réclame **un péage** (une menace, sans combat si on paie) · **Sinon** ils récoltent. **Et si des gardes rôdent** (une chasse récente, des rondes doublées), **ils se tiennent tranquilles**.* | *proposition* |
+
+*Ce que ça donne* : **le « tempérament » d'une bande sort de son environnement**. La bande du lac vend bien son poisson et vit loin des chemins : elle est paisible. Celle de la forêt noire vend mal ses herbes et voit passer tout le chemin 1 : elle attaque. Celle des montagnes est souvent à égalité avec les escortes : elle réclame des péages. **Si les prix ou les chemins changent, les bandes changent**, quels que soient leurs membres.
 
 *La boucle qui en sort, sans script* : **une famine grossit les bandes → elles attaquent plus → le roi fait bâtir une muraille, le capitaine les chasse → la bande maigrit → les bandits qui ont de quoi reviennent en ville.**
 
@@ -73,7 +84,13 @@
 5. **L'attaque des bandits** (escorte plus faible → assommer et voler) et **le tempérament de chaque bande**.
 6. **La chasse aux bandits** sur l'ardoise.
 
-## 7. Questions
+## 7. Réponses de l'utilisateur
+- **Tout est validé** (« tout me semble cool »), sauf le tempérament fixe des bandes (remplacé par H8 à H10).
+- **Les témoins voient beaucoup plus loin que dans le MVP** (la vision des PNJ sera bien plus grande ; chiffres plus tard).
+- 1. **Trois crimes suffisent.** 2. **On ne paie pas un témoin.** 3. **Les étoiles se voient, à la *GTA*, quand on entre dans la zone d'un royaume ; trois étoiles veut dire banni.** 4. **Bandit recherché seulement pour ses crimes vus : validé.** 5. **Le roi peut pardonner : « très bonne idée ».** 6. Le tempérament : voir H8 à H10.
+- **À faire** : **un brainstorm sur les marchands et leur village** (par exemple : que fait un marchand qui se fait voler tout ce qu'il a ?).
+
+## 8. Les questions d'origine
 1. **Trois crimes, trois peines** : ça te va, ou il manque un crime (entrer chez quelqu'un, la nuit ?) ?
 2. **Payer un témoin pour qu'il se taise** : oui ou non ?
 3. **Les étoiles visibles** (dans le carnet, ou au-dessus du personnage) : la v0.2 avait retiré le bandeau à ta demande ; on montre les étoiles, ou seulement le comportement des gardes ?

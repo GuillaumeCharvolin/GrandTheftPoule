@@ -10,7 +10,72 @@
 - *Le GDD* : **si un royaume devient trop puissant, les deux autres s'allient contre lui** ; les trois royaumes sont **en paix au départ**.
 - **Pas de combat élaboré** (`01-vision.md`).
 
-## 1. La poule aux œufs d'or
+## ★ Version 2 (après les réponses de l'utilisateur)
+> **Réponses de l'utilisateur à la v1** :
+> - **La monnaie** : est-ce que l'or est fondu en pièces, ou est-ce que **l'argent du jeu, ce sont directement les œufs d'or** (s'il y en a 1 000 dans le royaume, c'est que la poule a vécu 1 000 jours) ?
+> - **Pas besoin de blé.**
+> - **Elle appartient à qui la tient.**
+> - **Tout le monde sait où elle est** : ça fait sens, mais **c'est un peu trop « broken »** ; il faut **un compromis**, pas juste affiché sur la carte tout le temps.
+> - **Comment la voler, quoi en faire, ce que font les royaumes pour l'obtenir, et pourquoi on aurait intérêt à la déplacer** (donc à se la faire voler) : **elle pourrait avoir besoin de bouger, ou se « recharger » à partir d'un autre élément du jeu, par exemple les clés des souverains**.
+> - **Le roi : « pas mal au final », il a déjà plein de responsabilités.**
+> - **La guerre est une mécanique ultra importante.** D'accord avec la v1, mais **comment se passe exactement l'affrontement ?** Une attaque désorganisée sur le village, les habitants qui fuient, les gardes qui se battent entre eux, qui volent et cassent ? **Intéressant mais difficile à faire.**
+> - **Deux royaumes doivent pouvoir s'allier pour en attaquer un troisième.**
+> - **Pas de bataille simulée**, sinon autant enlever la guerre.
+
+### A. La monnaie : l'œuf d'or (*proposition : oui, directement*)
+- ***La monnaie du jeu, c'est l'œuf d'or*** *: on paie en œufs. Pas de fonte, pas de pièces, pas d'atelier de frappe (une mécanique de moins).*
+- ***Tout l'or de l'île est l'histoire de la poule*** *: s'il y a 1 000 œufs sur l'île, elle en a pondu 1 000. **Le monde commence avec les œufs déjà pondus**, répartis « de manière logique » (décidé) ; **chaque nouvel œuf est la seule richesse qui entre**.*
+- *Les chiffres (le prix d'un pain en œufs ? un œuf vaut-il une journée de travail ?) viendront avec les équations.*
+
+### B. Ce qu'on sait de la poule (*le compromis*)
+| # | Règle (*proposition*) |
+|---|---|
+| S1 | ***On sait qui la tient, pas où elle est*** *: « les plaines tiennent la poule » se sait (leur trésor grossit, ça se voit et ça se dit) ; **l'endroit exact, non**.* |
+| S2 | ***Elle caquette*** *: **on l'entend de près** (une petite distance), même cachée : c'est comme ça qu'on la trouve, et comme ça qu'un voleur se fait repérer en la portant.* |
+| S3 | ***Si un particulier la vole et la cache***, *on sait seulement **qu'elle a disparu de chez untel** : la chasse commence.* |
+
+### C. Pourquoi elle doit bouger : les trois nids (*proposition, avec l'idée des clés de l'utilisateur*)
+| # | Règle (*proposition*) |
+|---|---|
+| N1 | ***Elle ne pond que sur un nid*** *: **il y en a trois sur l'île, un dans chaque royaume**, près du trône (sous la salle du trône des montagnes, dans la cale du grand navire du port, dans le château des plaines).* |
+| N2 | ***Un nid s'épuise*** *: après avoir servi un certain temps, il faut **le laisser se recharger** ; pendant ce temps, **la poule ne pond que si on l'emmène sur un autre nid**.* |
+| N3 | *Option : **chaque nid est fermé par la clé de son souverain*** *(l'idée de l'utilisateur) : pour faire pondre la poule dans un autre royaume, il faut **sa clé** : un accord avec son roi, un vol, ou une guerre.* |
+
+*Ce que ça donne* : **celui qui tient la poule doit la déplacer**, donc **la faire voyager** (une escorte, une route, des bandits), **et négocier avec les autres rois** (louer leur nid, leur payer un tribut), **ou les attaquer**. Personne ne peut garder la poule tranquillement dans son coffre : **elle doit circuler, donc elle se fait voler**.
+
+### D. Quoi en faire, et comment la voler
+- ***La voler*** *: c'est un vol comme les autres (`10`) : si on est vu, les étoiles ; elle caquette (S2), donc on se fait remarquer.*
+- ***Quoi en faire*** *: **la faire pondre** (sur un nid rechargé), **la vendre** (à un roi, très cher ; **ou à la guilde : l'argent n'a pas d'odeur**), **la rendre** contre une récompense, **la cacher** pour affaiblir un royaume.*
+- ***Ce que font les royaumes*** *: les règles du roi (R5, R6) : la garder, l'acheter, la faire voler, la guerre ; **et maintenant aussi : louer ou refuser leur nid**.*
+
+### E. La guerre : le raid, joué avec les règles de tout le monde
+*La réponse à « comment se passe l'affrontement ? » : **pas de bataille simulée, mais une attaque désorganisée, jouée sous les yeux du joueur par des personnages qui appliquent les règles qu'ils ont déjà***.
+
+| Qui | Ce qu'il fait (une règle qui existe déjà) |
+|---|---|
+| **Les attaquants** (la troupe envoyée par le capitaine, des chevaliers, des journaliers payés sur l'ardoise) | une **mission** : aller dans la ville ennemie et atteindre **un but** (la poule, le trésor, **un lieu de travail à casser**, le nid) |
+| **Les gardes qui défendent** | ils traitent les attaquants comme des criminels : **ils les poursuivent et les combattent** (le combat normal, 0 PV = assommé) |
+| **Les habitants** | leur **réaction** déjà décidée : **ils crient et fuient** (les courageux se défendent) |
+| **Les assommés** | **emmenés au cachot** par le camp qui tient le terrain : des **prisonniers** à rendre contre une rançon (un tribut) |
+| **La fin du raid** | les attaquants **repartent** quand ils ont leur but, ou quand la plupart sont assommés |
+
+- *Deux choses nouvelles seulement* : ***l'état de guerre*** *(les gens du royaume ennemi sont des ennemis : la garde les attaque à vue)* ***et un geste, « casser »*** *(un lieu de travail cassé **perd un palier** : le moulin ennemi ne produit plus que comme un moulin de palier 1 ; les bandits pourront s'en servir aussi).*
+- ***Le joueur*** *peut se battre d'un côté (une commande de guerre), **profiter du chaos pour voler**, ou cacher la poule pendant que tout le monde se bat.*
+- ***Difficile à faire, mais pas une mécanique à part*** : *c'est le même combat, les mêmes réactions, les mêmes missions, en plus grand. **V1 ?** de petits raids (quelques gardes) avant les grands.*
+
+### F. Les alliances
+- ***Deux rois qui détestent le même troisième et s'apprécient entre eux s'allient*** *(le graphe des relations, et la règle de l'équilibre C5) : **ils déclarent la guerre ensemble et envoient leurs troupes le même jour**, chacune avec son but.*
+
+### Questions (v2)
+1. **La monnaie = l'œuf d'or**, directement : d'accord ?
+2. **On sait qui tient la poule, pas où ; on l'entend caqueter de près** : c'est le bon compromis ?
+3. **Les trois nids qui s'épuisent** (et, en option, **la clé du souverain** pour chaque nid) : ça répond à « pourquoi la déplacer » ?
+4. **Le raid** (des personnages avec leurs règles habituelles, un but, l'état de guerre, le geste « casser ») : c'est la guerre que tu imagines ?
+5. **Vendre la poule à la guilde** : d'accord, ou trop fort ?
+
+---
+
+## 1. (v1) La poule aux œufs d'or
 | # | Règle (*proposition*) |
 |---|---|
 | P1 | ***Elle pond un œuf d'or chaque matin*** *: **c'est le seul or qui entre dans le monde**.* |

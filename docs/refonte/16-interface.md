@@ -92,3 +92,18 @@ La v0.2 a appris une chose : **chaque confusion a ajouté une couche d'explicati
 3. *Les points de vue comme règle pour tous (un garde sur une tour voit et témoigne de plus loin) : d'accord ?*
 4. *L'ardoise : lire toute la journée, prendre seulement à la louée ; le joueur peut écrire ses commandes : d'accord ?*
 5. *Le carnet daté (une info peut être vieille, on va la rafraîchir aux lieux de savoir) : d'accord ?*
+
+## 9. Réponses de l'utilisateur (décidé)
+1. **Les cinq principes : validés** (« très bien »).
+2. **Pas de mini-carte. La carte du carnet se découvre par étapes, en lisant les panneaux à l'entrée des villes** : lire un panneau inscrit la ville dans le carnet.
+   - **Un camp de bandits n'est sur aucun panneau** : tant qu'on n'est pas tombé dessus (on a seulement pris le chemin de la forêt et lu son panneau), **on ne sait pas qu'il existe**.
+   - *Précisions de Claude (à corriger si besoin)* :
+     - *un panneau à chaque entrée de ville, de hameau et du comptoir (un par chemin qui y entre), et un à chaque bout des chemins qui traversent une forêt ;*
+     - *le panneau d'une ville inscrit son plan (la taverne, les lieux de savoir, les maisons) et les chemins qui en partent, avec leur destination (« chemin 3 : vers les montagnes, par la forêt du nord ») ;*
+     - *le panneau d'une forêt inscrit la forêt et son chemin, rien de plus ;*
+     - *ce qu'on voit soi-même s'inscrit aussi* : un camp sur lequel on tombe, un lieu vu depuis un point de vue.
+3. **Les points de vue, une règle pour tous** (le garde sur une tour voit et témoigne de plus loin) : **validé** (« une super idée »).
+4. **L'ardoise** (lue toute la journée, prise à la louée, le joueur peut y écrire) : **validée**.
+5. **Le carnet daté : validé** ; ça donne **un vrai intérêt à aller à la taverne**.
+   - **Le graphe des relations est dans le carnet, mais il n'est pas forcément à jour.**
+   - **Il se remplit de trois façons** : **à la taverne** (d'un coup, daté) ; **en voyant deux personnes interagir** (boire ensemble, se disputer : on apprend leur lien) ; **en discutant** avec quelqu'un (il parle de ses proches).

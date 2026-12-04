@@ -224,12 +224,14 @@
 ### S20b. Le combat et la nuit
 - **Le combat : comme le MVP** (points de vie, coups, **0 PV = assommé**, achever = tuer, la dague dans le dos) ; **les armures réduisent les dégâts** ; **des traits ajoutent des points de vie** (*fort*…).
 - **La nuit : comme le MVP** ; **on voit moins loin** ; **globalement, on va dormir** (chez soi, ou à la taverne).
-- **Les points de vue** (idée de l'utilisateur) : **on peut monter sur les tours de guet et certains points des murailles pour voir plus loin** (la caméra montre plus) ; *tout est simulé en permanence, donc on voit vraiment ce qui se passe au loin*. ***Proposition*** *: la même règle pour les PNJ, avec trois portées de vue : **réduite** (la nuit, la forêt noire, les creux), **normale**, **grande** (les points de vue) ; un garde sur une tour est témoin de plus loin (S15), le guetteur d'une bande voit le chemin (S16).*
+- **Les points de vue** (idée de l'utilisateur) : **on peut monter sur les tours de guet et certains points des murailles pour voir plus loin** (la caméra montre plus) ; *tout est simulé en permanence, donc on voit vraiment ce qui se passe au loin*. **Validé : la même règle pour les PNJ**, *avec trois portées de vue* : **réduite** (la nuit, la forêt noire, les creux), **normale**, **grande** (les points de vue) ; un garde sur une tour est témoin de plus loin (S15), le guetteur d'une bande voit le chemin (S16).*
 
 ### S21. L'information
 - **Hors du lore** : **le HUD** (or, faim, étoiles, marque de la guilde, commandes), **les dialogues** (ce que dit un PNJ, ses traits), **les bulles des PNJ entre eux**, **l'ardoise**, *le carnet* (les gens rencontrés, leurs traits, ce qu'ils pensent de nous, ses propres traits, qui tient la poule).
 - **Les lieux de savoir** : **le comptoir** (toutes les transactions, les prix de l'île), **l'intendance** (population, trésor, impôt), **la caserne** (recherchés, bannis), **la taverne** (qui s'entend avec qui).
-- ***L'interface (proposition, `16-interface.md`, maquette `maquettes/interface.png`)*** *: cinq principes (le monde d'abord ; des mots, pas des chiffres ; une raison en une phrase ; le carnet est une mémoire, pas un manuel ; l'ardoise est un objet du monde) ; **le HUD** dans les coins, sans mini-carte ; **l'ardoise** en trois colonnes (commandes, places, grandes commandes) avec « il manque » en haut, lisible toute la journée, prise à la louée, et le joueur peut y écrire ; **le carnet** en six onglets (moi et les échelles, commandes, les gens, les royaumes, la carte, le journal), **où chaque information dit où et quand on l'a apprise**.*
+- **L'interface (validée, `16-interface.md`, maquette `maquettes/interface.png`)** : cinq principes (le monde d'abord ; des mots, pas des chiffres ; une raison en une phrase ; le carnet est une mémoire, pas un manuel ; l'ardoise est un objet du monde) ; **le HUD** dans les coins, sans mini-carte ; **l'ardoise** en trois colonnes (commandes, places, grandes commandes) avec « il manque » en haut, lisible toute la journée, prise à la louée, et le joueur peut y écrire ; **le carnet** en six onglets (moi et les échelles, commandes, les gens, les royaumes, la carte, le journal), **où chaque information dit où et quand on l'a apprise**.
+  - **Pas de mini-carte : la carte du carnet se découvre en lisant les panneaux à l'entrée des villes** (et des chemins des forêts, *proposition*) ; **les camps de bandits ne sont sur aucun panneau** : on les découvre en tombant dessus.
+  - **Le graphe des relations est dans le carnet, pas forcément à jour** : il se remplit **à la taverne** (d'un coup, daté), **en voyant deux personnes interagir**, et **en discutant**.
 
 ### S22. Le mode triche (spectateur)
 - **Un vrai mode à part** : suivre n'importe quel PNJ, **voir pourquoi il fait ce qu'il fait** (la règle qui s'applique, ses besoins, ses traits), accélérer le temps, **voir où est l'or**, la population, les bandits, la poule, tout le graphe.
@@ -294,7 +296,7 @@
 
 ### 5.4 Les trous (pas encore conçus)
 - **Les équations et les chiffres** (S6, S7, S10, l'usure, les seuils).
-- **L'interface** : *proposée* (`16-interface.md`), à valider.
+- **L'interface** : validée (`16-interface.md`) ; *les détails (les dialogues, le mode triche) se feront en construisant.*
 - **Les sous-cartes des hameaux à part et des forêts en entier** (les villes, le comptoir et les camps sont faits).
 - **Les objets du joueur.**
 

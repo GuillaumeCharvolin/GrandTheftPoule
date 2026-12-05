@@ -82,6 +82,7 @@
 - **On peut toujours tout faire à la main, en plus lent** : c'est le palier 0.
 - **Les vêtements** (laine + lin, chez le tisserand) **protègent comme une armure légère et servent de rembourrage aux armures** : une armure du port demande un vêtement des montagnes.
 - *Voit* : le palier dans la main (bois, pierre, fer), la maison, le bateau. *Liens* : S5, S6, S12.
+- **L'inventaire, à la *Minecraft*** (décidé) : **des cases, et des piles cohérentes** (*5 bûches, 5 pierres, mais 20 gerbes de blé*) ; **le sac des marchands donne plus de place**. *Proposition (`17-objets.md`) : pas de poids ; les objets fabriqués ne s'empilent pas (palier + usure) ; les PNJ ont le même inventaire ; poches 6, besace 12, sac 18, sac de marchand 30 (faits par le tisserand) ; la ceinture (1 à 6), le vêtement et l'armure à part ; fabriquer en choisissant dans une liste ; le coffre de la maison grandit avec le stade (9, 18, 27) ; la poule prend une case et caquette.*
 
 ### S5. Fabriquer et bâtir
 - **Tout le monde peut tout faire soi-même, lentement ; le spécialiste le fait plus vite, contre paiement.** Chacun choisit selon ses moyens (de l'or → il paie ; sinon il le fait le soir).
@@ -298,7 +299,7 @@
 - **Les équations et les chiffres** (S6, S7, S10, l'usure, les seuils).
 - **L'interface** : validée (`16-interface.md`) ; *les détails (les dialogues, le mode triche) se feront en construisant.*
 - **Les sous-cartes des hameaux à part et des forêts en entier** (les villes, le comptoir et les camps sont faits).
-- **Les objets du joueur.**
+- **Les objets du joueur** : *proposés* (`17-objets.md`).
 
 ---
 
@@ -356,6 +357,6 @@
 - *Plus tard* : la guilde complète, les raids et les alliances, les chaînes de commandes, les lieux de savoir.
 
 ## 9. Les questions encore ouvertes
-2. **Où est la poule au départ.**
-3. **L'écrémage de la V1** (plus tard).
+2. **Où est la poule au départ** : *proposition (`17-objets.md` §6) : un prologue simulé (la poule chez le roi des montagnes, puis le monde tourne sans le joueur pendant une à deux années) ; elle est là où la simulation l'a laissée.*
+3. **L'écrémage de la V1** : **en dernier** (décidé).
 4. **Les trous** (§5.4) : combat, nuit, ambitions, équations, interface, sous-cartes, objets du joueur.

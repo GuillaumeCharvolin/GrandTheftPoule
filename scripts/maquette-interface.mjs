@@ -8,7 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const html = join(here, '..', 'docs', 'refonte', 'maquettes', 'interface.html');
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1960, height: 1300 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: 1960, height: 1800 }, deviceScaleFactor: 1 });
 await page.goto(pathToFileURL(html).href);
 const png = html.replace(/\.html$/, '.png');
 await page.locator('.planche').screenshot({ path: png });

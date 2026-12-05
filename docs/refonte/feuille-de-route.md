@@ -1,0 +1,58 @@
+# La feuille de route : du MVP à la V1, puis à la V2
+
+> Demande de l'utilisateur : **au lieu d'écrémer**, une **feuille de route vers la V1, puis vers la V2** (la V2 remplace la « v10 » : tout ce qui est décidé).
+> Elle s'appuie sur la synthèse `systemes.md` (qui fait foi) et reprend l'ordre de construction (§7.2). **Proposition de Claude, à valider.**
+
+## 0. Est-ce faisable, ou faut-il beaucoup écrémer ?
+***Faisable, sans rien jeter*** *: la conception est grosse, mais **elle est faite de règles simples qui se réutilisent** (Quand · Si · Alors · Sinon, les paliers, l'ardoise, la chaise musicale, la vue des témoins). Ce n'est pas une montagne de cas particuliers.*
+
+*Pour situer : le MVP fait environ **9 000 lignes de code**. La V2 complète en fera sans doute **3 à 5 fois plus**. C'est beaucoup, mais **par étapes de la taille du MVP**, chacune jouable.*
+
+***Ce qui est vraiment difficile*** *n'est pas la quantité de règles, c'est :*
+1. ***l'équilibre*** *: 150 PNJ, une économie, des familles. Il faudra beaucoup de simulations sans joueur (des centaines de jours en accéléré) pour que rien ne s'écroule ni ne s'emballe. **C'est pour ça que le mode triche arrive dès la première étape** ;*
+2. ***la lisibilité*** *: que tu comprennes ce qui se passe en regardant (les bulles, le carnet, le mode triche) ;*
+3. ***les graphismes*** *: beaucoup de bâtiments, de métiers, d'objets. On commence avec des formes simples (comme les cartes), qu'on remplace ensuite ;*
+4. ***la guerre*** *(les raids, les alliances) : le système le plus imprévisible. **C'est pour ça qu'il est en V2.***
+
+***Donc : on n'écrème pas, on range.*** *La V1 est **le jeu complet sans la guerre ni la guilde**, et tout ce qui est en V2 s'ajoute sans rien casser.*
+
+## 1. Comment on travaille
+- ***Un code neuf***, *dans le même dépôt, avec les mêmes outils (TypeScript, Phaser, Vite, Vitest) ; on reprend du MVP ce qui marche (le moteur d'affichage, le combat, la vue des témoins, les bulles), mais **la simulation repart de zéro** (les règles ont trop changé).*
+- ***Une branche `v0.3`***, *en ligne à `…/GrandTheftPoule/v0.3/` (la `v0.2` reste figée, comme le MVP) ; on ajoute une adresse par version.*
+- ***Chaque étape*** *: ce que tu peux tester (avec des scénarios précis, comme avant), et **un test de simulation sans joueur** qui doit passer.*
+- ***Les chiffres*** *: Claude les fixe et les règle en simulant, dans un seul fichier de réglages (décidé).*
+
+## 2. Vers la V1 : le monde, l'économie, les gens, le pouvoir, la loi, la poule
+| Étape | Nom | Ce qu'on construit | Ce que tu pourras faire / voir | Le test sans joueur |
+|---|---|---|---|---|
+| **v0.3** | **L'île** | la carte de l'île et des villes (depuis `ile.json` et les sous-cartes), le jour et la nuit, les déplacements, la caméra, **les points de vue** ; **le mode triche** (accélérer, suivre, voir) | marcher partout sur l'île, de la plage au palais flottant ; monter sur une tour | on va de n'importe où à n'importe où |
+| **v0.4** | **L'île habitée** | les 153 PNJ de `pnj.json`, **leur journée** (dormir chez soi, aller travailler, manger, le soir), **le cerveau** (Quand · Si · Alors · Sinon, réactions > missions > journée) | regarder un village vivre ; suivre quelqu'un dans le mode triche | 10 jours : chacun suit sa journée |
+| **v0.5** | **L'économie** | récolter (à la main, puis outils : palier, usure), **l'inventaire à la Minecraft et les sacs**, cuisiner (les recettes), la faim et la forme, **le soin** (dormir, les potions), les prix par royaume, les œufs, acheter et vendre, les coffres | vivre comme un journalier : récolter, vendre, manger, s'acheter une besace | **des centaines de jours** : personne ne meurt de faim sans raison ; on voit où va l'or |
+| **v0.6** | **Les familles et les places** | les maisons et leurs stades, les couples, les naissances, la mort, l'héritage ; **le journalier**, la taverne et ses lits ; **l'ardoise** (commandes simples, annonces de places), les migrations, les naufragés | prendre une commande à la louée ; obtenir un champ ; acheter une maison | **plusieurs vies de PNJ** : la population tient |
+| **v0.7** | **Les gens** | **les traits**, **les relations** (le graphe), les choix qui mélangent les deux ; **le carnet** (moi, les gens, commandes, la carte, le journal), **les panneaux** et la carte qui se découvre, les dialogues, les bulles | parler à tout le monde, voir ce qu'on pense de toi ; découvrir l'île dans le carnet | les couples se forment, les places vont aux bons candidats |
+| **v0.8** | **Le pouvoir et le commerce** | **les responsables** (l'intendant et l'impôt, la paie, le capitaine et ses gardes, le roi qui nomme et construit), **les artisans** (outilleur, armurier, constructeur et ses chantiers), **les marchands** entre royaumes, l'ardoise complète (chaînes, grandes commandes), **les lieux de savoir** et le carnet daté | devenir garde, artisan, marchand ; voir un chantier du roi | l'or ne s'entasse pas ; les trésors vivent |
+| **v0.9** | **La loi et l'ombre** | les crimes, **les témoins et les trois portées de vue**, les étoiles, le cachot, le bannissement, le pardon ; **les bandits** (camps, guetteurs, embuscades, péage), la misère qui mène aux bandes et le retour ; le combat | voler, se faire voir, être banni ; rejoindre une bande ; tomber dans une embuscade | la spirale de la misère reste bornée |
+| **V1** | **La poule** | **la poule** (pond chaque matin, se porte, se voit, se vole, se vend), **l'usure selon le statut**, le rachat par le roi, la vente à un marchand, le chef de bande ; **le prologue simulé** ; **les hauts faits** (retrouver la poule) et **l'adoubement** ; **trois chemins vers le trône** (le favori, le mariage, la force) | **de naufragé à roi** | le prologue (1 à 2 ans) donne un monde vivant ; la poule change de mains |
+
+***La V1, c'est donc*** *: toute l'île, tous les rôles, l'économie, les familles, les traits et les relations, le pouvoir, la loi, les bandits, la poule, le prologue, et trois chemins vers le trône. **Sans la guerre ni la guilde.***
+
+*Les marchands de la V1 sont tous « d'État » (ils paient l'impôt de leur royaume) ; le comptoir existe comme un marché neutre au carrefour, avec son auberge.*
+
+## 3. Vers la V2 : tout ce qui est décidé
+| Bloc | Ce qu'il ajoute |
+|---|---|
+| **La guerre** | l'état de guerre, **les raids** (entre royaumes **et contre les camps**), **la mort une fois sur dix**, « casser » un lieu, les prisonniers au cachot, **la capture du roi** (le 4ᵉ chemin vers le trône), **les alliances**, le tribut, la paix |
+| **La guilde** | l'échelle (droit d'entrée, cotisation, exclusion), sa loi au comptoir (l'interdiction de commerce, le prix du sang), le coffre de la guilde, le roi qui taxe ou interdit la guilde |
+| **Les ambitions complètes** | **le défi du chef de bande**, les échelles dans le carnet, la ligne de succession visible à la cour |
+| **Les paliers partout** | les vêtements et les armures rembourrées, **les bateaux à paliers**, les lieux de travail améliorés |
+| **Les traits complets** | toute la liste, **les maîtres** qui enseignent, les traits d'histoire |
+| **Les options du joueur** | sa mort, son âge, ses traits de départ |
+| **Les graphismes** | les vrais dessins (les maisons qui changent selon le palier, les toits des royaumes, les métiers) |
+
+## 4. Ce qu'on surveille à chaque étape (le tableau de bord du mode triche)
+**Où est l'or** ; **la population** ; **la faim** ; **les prix** par royaume ; **les places libres** et les journaliers ; **les bandits** ; **qui tient la poule**, et depuis quand.
+
+## 5. Questions pour l'utilisateur
+1. *La V1 sans la guerre ni la guilde (elles sont en V2) : d'accord ?*
+2. *Un code neuf (en reprenant ce qui marche du MVP), sur une branche `v0.3` en ligne à part : d'accord ?*
+3. *Les étapes dans cet ordre (l'île, les habitants, l'économie, les familles, les gens, le pouvoir, la loi, la poule) : d'accord ?*

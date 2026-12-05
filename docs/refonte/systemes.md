@@ -50,7 +50,7 @@
 
 ### S1. Le cerveau des PNJ
 - **Une journée commune** (dormir, se lever, travailler, manger, le soir) ; le rôle dit ce que veut dire « travailler ». ***Quatre façons de travailler*** : à son lieu de travail, tenir boutique, faire une tournée, siéger.
-- **Les affaires** : la maison, les habitudes **et ce qu'on a dans son sac (outils compris)** sont **à la personne** ; le lieu de travail et le logement de fonction sont **au rôle**. *(Relecture 2 : les outils passent « à la personne », puisqu'on les achète et qu'on les porte dans son sac ; §5.5.)* *Le code dit « le fermier va à son champ », les données disent lequel.*
+- **Les affaires** : la maison, les habitudes **et ce qu'on a dans son sac (outils compris)** sont **à la personne** ; le lieu de travail et le logement de fonction sont **au rôle**. **Les outils sont à la personne** (relecture 2, décidé) ; **qui commence un métier sans outil a toujours ses mains**. *Le code dit « le fermier va à son champ », les données disent lequel.*
 - **Les décisions** s'écrivent **Quand · Si · Alors · Sinon** ; **le « Sinon » peut renvoyer à une autre règle** (des chaînes) ; **il y a toujours un repli** (faire à la main, attendre).
 - **L'ordre des besoins** : **survivre, manger, dormir, travailler, améliorer sa condition, fonder une famille.**
 - **Ce qui passe avant quoi** : **une réaction** (fuir, se défendre, crier, arrêter) **> une mission > la journée**. **Une mission est une parenthèse** : à la fin, le PNJ reprend ce que dit sa journée **à l'heure qu'il est** (on ne retient pas « où il en était »).
@@ -82,7 +82,7 @@
 - **On peut toujours tout faire à la main, en plus lent** : c'est le palier 0.
 - **Les vêtements** (laine + lin, chez le tisserand) **protègent comme une armure légère et servent de rembourrage aux armures** : une armure du port demande un vêtement des montagnes.
 - *Voit* : le palier dans la main (bois, pierre, fer), la maison, le bateau. *Liens* : S5, S6, S12.
-- **L'inventaire, à la *Minecraft*** (décidé) : **des cases, et des piles cohérentes** (*5 bûches, 5 pierres, mais 20 gerbes de blé*) ; **le sac des marchands donne plus de place**. **Validé (`17-objets.md`)** : pas de poids ; les objets fabriqués ne s'empilent pas (palier + usure) ; les PNJ ont le même inventaire ; **poches 6, besace 12, sac 18, sac de marchand 30** (faits par le tisserand) ; la ceinture (1 à 6), le vêtement et l'armure à part ; **fabriquer en choisissant dans une liste** ; le coffre de la maison grandit avec le stade (9, 18, 27) ; la poule prend une case et caquette. **Les œufs d'or ne sont pas des objets comme les autres** : **autant qu'on veut dans sa bourse**, et **une case spéciale, sans limite, dans les coffres**.
+- **L'inventaire, à la *Minecraft*** (décidé) : **des cases, et des piles cohérentes** (*5 bûches, 5 pierres, mais 20 gerbes de blé*) ; **le sac des marchands donne plus de place**. **Validé (`17-objets.md`)** : pas de poids ; les objets fabriqués ne s'empilent pas (palier + usure) ; les PNJ ont le même inventaire ; **poches 6, besace 12, sac 18, sac de marchand 30** (faits par le tisserand) ; la ceinture (1 à 6), le vêtement et l'armure à part ; **fabriquer en choisissant dans une liste** ; le coffre de la maison grandit avec le stade (9, 18, 27) ; la poule prend une case. **Les œufs d'or ne sont pas des objets comme les autres** : **autant qu'on veut dans sa bourse**, et **une case spéciale, sans limite, dans les coffres**.
 
 ### S5. Fabriquer et bâtir
 - **Tout le monde peut tout faire soi-même, lentement ; le spécialiste le fait plus vite, contre paiement.** Chacun choisit selon ses moyens (de l'or → il paie ; sinon il le fait le soir).
@@ -192,19 +192,19 @@
 
 ### S18. La poule aux œufs d'or
 - **Unique ; elle pond un œuf par jour** (*chaque matin*) ; **pas besoin de blé** ; **elle appartient à qui la tient** (on peut la porter, la cacher, la voler, la vendre).
-- **On sait quel royaume la tient ; si ce sont des bandits ou un particulier, il faut chercher** ; *on l'entend caqueter de près*.
+- **On sait quel royaume la tient ; si ce sont des bandits ou un particulier, il faut chercher.** **On l'apprend par les yeux** : *celui qui la tient l'emmène avec lui* (**le chef de bande la porte quand il va commercer**), **donc tôt ou tard, quelqu'un la voit et ça se sait** ; *un garde qui l'apprend le dit à son roi ; un roi qui ne sait pas écrit « retrouver la poule » sur l'ardoise (un haut fait)*.
 - **Elle circule par la convoitise et l'usure** : *l'usure monte avec le temps et les ennuis (vols tentés, raids, rois fâchés) ; au-delà de ce que ses traits supportent, il la vend au plus offrant*. **Pas de fugue, pas de nids.**
 - **Qui l'obtient la possède** (n'importe qui). **Le roi du royaume essaie de la lui racheter**, *jusqu'à aller négocier lui-même*.
 - **L'usure touche tout le monde, et bien plus vite selon qui l'on est** : **les rois sont ceux qui la gardent le plus longtemps** (*un paysan, un marchand, un garde la revendent vite*).
 - **Les marchands de la guilde refusent de l'acheter** (décidé : elle attire la convoitise).
-- **Chez les bandits** : **le chef ne négocie pas avec les siens, il la prend directement** ; **les bandits ne la perdent que par un raid** (*la même chose qu'un raid entre royaumes : un royaume peut raider un camp*).
+- **Chez les bandits** : **le chef ne négocie pas avec les siens, il la prend directement** ; **les bandits la perdent par un raid** (*un royaume peut raider un camp*) **ou parce que le chef, usé, la vend à un marchand** (*pas à la guilde, qui refuse*).
 - **Au départ** : **un prologue simulé** (validé) : *la poule chez le roi des montagnes et les 500 œufs répartis à la main, puis le monde tourne sans le joueur pendant une à deux années ; quand le naufragé arrive, tout est là où la simulation l'a laissé.*
 - *Voit* : qui la tient (carnet), le roi usé qui le dit. *Liens* : S7, S14, S19.
 
 ### S19. La guerre et les alliances
 - **Les rois s'apprécient ou non** (S11) ; *ce qui les fâche : la poule, leurs marchands attaqués, la jalousie envers le plus riche*.
 - *La guerre : un roi qui en déteste un autre et a plus de gardes la déclare* ; **l'état de guerre** : *les gens de l'ennemi sont attaqués à vue, les marchands d'État ne passent plus, des commandes de guerre sur l'ardoise*.
-- **L'affrontement, c'est le raid** : *une troupe en mission vers un but (la poule, le trésor, un lieu à casser, **le roi**)* ; **les gardes combattent, les habitants fuient, les assommés sont capturés : au cachot un certain temps, puis ils rentrent chez eux** ; **un roi capturé perd sa couronne** (S19b) ; **dans un raid, qui tombe est assommé neuf fois sur dix et meurt une fois sur dix** (*décision de l'utilisateur, pour que la guerre coûte vraiment ; **tout le temps** : guerre entre royaumes comme raid contre un camp ; la seule exception à « pas de hasard sur les conséquences »*) ; **un royaume peut aussi raider un camp de bandits** ; ***un geste nouveau : « casser » (un lieu de travail perd un palier)*** ; **pas de bataille simulée**.
+- **L'affrontement, c'est le raid** : *une troupe en mission vers un but (la poule, le trésor, un lieu à casser, **le roi**)* ; **les gardes combattent, les habitants fuient, les assommés sont capturés : au cachot un certain temps, puis ils rentrent chez eux** ; **un roi capturé perd sa couronne** (S19b) ; **dans un raid, qui tombe est assommé neuf fois sur dix et meurt une fois sur dix** (*décision de l'utilisateur, pour que la guerre coûte vraiment ; dans tous les raids, entre royaumes comme contre un camp, **et seulement dans les raids** ; la seule exception à « pas de hasard sur les conséquences »*) ; **un royaume peut aussi raider un camp de bandits** ; ***un geste nouveau : « casser » (un lieu de travail perd un palier)*** ; **pas de bataille simulée**.
 - **Deux royaumes peuvent s'allier contre un troisième** (*ils détestent le même et s'apprécient entre eux ; équilibre : le trop riche voit les deux autres s'allier*).
 - *La paix : la poule change de mains, un roi meurt, ou un tribut est payé.*
 - *Liens* : S11, S14, S15, S18.
@@ -228,7 +228,8 @@
 - **Sa progression** : ses traits, son or, sa maison, ses places, ses relations.
 
 ### S20b. Le combat et la nuit
-- **Le combat : comme le MVP** (points de vie, coups, **0 PV = assommé**, achever = tuer, la dague dans le dos) ; **les armures réduisent les dégâts** ; **des traits ajoutent des points de vie** (*fort*…).
+- **Le combat : comme le MVP** (points de vie, coups, **0 PV = assommé**, achever = tuer, la dague dans le dos) ; **les armures réduisent les dégâts** ; **des traits ajoutent des points de vie** (*fort*…). **Hors des raids, on ne meurt pas en tombant** (la mort une fois sur dix est réservée aux raids).
+- **Se soigner** : **dormir soigne tout le monde** ; **l'herboriste vend des potions de soin** (*herbes ; pile de 5*).
 - **La nuit : comme le MVP** ; **on voit moins loin** ; **globalement, on va dormir** (chez soi, ou à la taverne).
 - **Les points de vue** (idée de l'utilisateur) : **on peut monter sur les tours de guet et certains points des murailles pour voir plus loin** (la caméra montre plus) ; *tout est simulé en permanence, donc on voit vraiment ce qui se passe au loin*. **Validé : la même règle pour les PNJ**, *avec trois portées de vue* : **réduite** (la nuit, la forêt noire, les creux), **normale**, **grande** (les points de vue) ; un garde sur une tour est témoin de plus loin (S15), le guetteur d'une bande voit le chemin (S16).
 
@@ -297,7 +298,7 @@
 | **Les plaines, grenier unique** | toute la bonne nourriture passe par la farine | *c'est voulu (une cible stratégique) ; vérifier que le port et les montagnes survivent sans elle (recettes aux herbes)* |
 | **Trop peu de places** | les naissances et les naufragés créent des journaliers sans place | **les chantiers du roi créent des places** ; **les migrations** répartissent |
 | **L'ardoise déborde, ou des chaînes sans fin** | une commande en appelle une autre | une commande par besoin, des échéances, **construction par étapes** |
-| **La poule ne bouge jamais** | un roi très fort la garde ; **ou une bande la garde** (elle ne la perd que par un raid) | **l'usure** (décidée) ; *régler pour qu'elle change de mains quelques fois par vie de PNJ* ; **les raids contre les camps doivent exister dès que les bandits peuvent tenir la poule** (§8) |
+| **La poule ne bouge jamais** | un roi très fort la garde ; **ou une bande la garde** (elle ne la perd que par un raid) | **l'usure** (décidée) ; *régler pour qu'elle change de mains quelques fois par vie de PNJ* ; **le chef de bande, usé, la vend à un marchand** (décidé) ; *les raids contre les camps viennent en V2* |
 | **La lisibilité** | 150 PNJ, des dizaines de règles | **chaque décision montre sa raison** (bulles, carnet), **le mode triche** |
 
 ### 5.4 Les trous (pas encore conçus)
@@ -315,12 +316,14 @@
 - **La mort une fois sur dix** vaut **dans tous les raids** (guerre et camps : « oui, tout le temps ») (S19).
 - **Les sacs** existent maintenant (S4) ; les questions 6 et 10 de la première relecture sont réglées ; les trous (§5.4) remis à jour.
 
-**Trois questions de gameplay** :
+**Trois questions de gameplay** (*réponses de l'utilisateur en dessous*) :
 | # | Ce qui ne colle pas | *Proposition de Claude* |
 |---|---|---|
 | 1 | **Les outils sont « au rôle »** (S1, décidé tôt), mais depuis, **on les achète avec ses œufs, on les porte dans son sac, ils s'usent et on les revend** (S4, S6, `17`). Un fermier qui devient garde : garde-t-il sa houe ? | ***Les outils sont à la personne*** *(comme tout ce qui est dans le sac) ; seuls le lieu de travail et le logement de fonction restent au rôle. Le fermier devenu garde garde sa houe, et peut la vendre.* |
 | 2 | **« Qui l'obtient la possède, et le roi du royaume essaie de la racheter »**, mais aussi **« si c'est un particulier ou des bandits, il faut chercher »** : comment un roi apprend-il qu'un de ses sujets l'a, ou quelle bande l'a ? | ***Par les yeux, comme les crimes*** *: celui qui **voit ou entend** la poule (elle caquette) le sait ; un garde qui l'apprend le dit à son roi. Le roi qui ne sait pas **écrit une grande commande « retrouver la poule »** sur l'ardoise (un haut fait) ; quand il sait, **il va racheter** (un sujet) **ou il raide** (une bande). Aucune règle nouvelle : la vue, les témoins, l'ardoise, le raid.* |
 | 3 | **La mort une fois sur dix « dans un raid »** : et dans **un combat ordinaire** (une embuscade, une agression en ville, le défi du chef de bande) ? | ***Seulement dans les raids*** *: ailleurs, on reste sur le MVP (0 PV = assommé ; tuer demande d'achever). Sinon, chaque bagarre de taverne deviendrait parfois un meurtre, avec le bannissement.* |
+
+**Réponses** : 1. **les outils sont à la personne** ; sans outil, on a toujours ses mains. 2. **Pas de caquètement** (« pourquoi quelqu'un l'entendrait ? ») : **le chef de bande se promène avec la poule quand il va commercer, donc tôt ou tard ça se sait** ; **et il peut la vendre à un marchand, par usure**. 3. **La mort une fois sur dix seulement dans les raids** (« sinon c'est pénible ») ; **dormir soigne tout le monde** ; **l'herboriste vend des potions de soin**.
 
 ---
 
@@ -363,7 +366,7 @@
 | 7 | **Les responsables** (S14) | impôt, paie, chantiers ; l'or ne s'entasse pas |
 | 8 | **La loi** (S15) puis **les bandits** (S16) | crimes vus, étoiles, bannissement ; embuscades, retour des bandits ; la spirale de la misère reste bornée |
 | 9 | **Les marchands et la guilde** (S17) | commerce entre royaumes, échelle de la guilde |
-| 10 | **La poule, les rois, la guerre** (S18, S19) | la poule circule ; les raids ; les alliances |
+| 10 | **La poule, les rois** (S18), *puis en V2 la guerre (S19)* | la poule circule ; *V2 : les raids, les alliances* |
 | 11 | **Le joueur dans tous les rôles** (S20) et **l'information** (S21) | un joueur neuf comprend sans explication |
 
 ### 7.3 Ce qu'on mesure en permanence (le tableau de bord du mode triche)
@@ -371,13 +374,8 @@
 
 ---
 
-## 8. *Proposition d'écrémage pour la V1 (à discuter)*
-*Ce que je garderais pour une première version jouable, en gardant les règles de la v10 (on ajoute ensuite sans rien changer)* :
-- **Le monde, le cerveau, l'économie de base, les maisons et la famille, l'ardoise (étapes 1-2), les places, la loi, les bandits.**
-- *Simplifiés* : **un seul objet « outil »** (un palier et une usure, dessiné selon le métier) ; **peu de traits** (habile [métier] et quatre traits de caractère) ; les relations réduites aux contraires qui se repoussent ; *pas encore* de guerre (seulement la poule et l'usure), *pas encore* de vêtements ni de bateaux à paliers.
-- *Plus tard* : la guilde complète, les raids et les alliances, les chaînes de commandes, les lieux de savoir.
-- ⚠️ *Relecture 2* : **si la V1 n'a pas de raids, les bandits ne doivent pas pouvoir garder la poule** (ils ne la perdent que par un raid) ; sinon elle reste coincée. **Les deux vont ensemble.**
+## 8. La feuille de route (au lieu de l'écrémage)
+**Décision de l'utilisateur : pas d'écrémage, mais une feuille de route vers la V1, puis la V2** (la V2 remplace la « v10 »). *Proposition : `feuille-de-route.md` — la V1 est le jeu complet sans la guerre ni la guilde (l'île, les habitants, l'économie, les familles, les gens, le pouvoir, la loi, la poule et le prologue, trois chemins vers le trône) ; la V2 ajoute la guerre (raids, capture, alliances), la guilde, les ambitions complètes, les paliers partout, les traits complets, les options du joueur, les graphismes.*
 
 ## 9. Les questions encore ouvertes
-1. **Les trois questions de la relecture 2** (§5.5).
-2. **L'écrémage de la V1** : **en dernier** (décidé).
+1. **La feuille de route** (`feuille-de-route.md`) : à valider.

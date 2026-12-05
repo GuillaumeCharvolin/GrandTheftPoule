@@ -15,6 +15,7 @@ Jeu vidéo perso, développé sur le temps libre avec Claude Code.
   - `main` = **v0.1 stable** (ne plus y toucher, sauf correction urgente, à reporter ensuite dans `v0.2`) → https://guillaumecharvolin.github.io/GrandTheftPoule/
   - `v0.2` = **le MVP terminé** (figé) → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/
   - `v0.3` = **la V1 en construction** (tout le nouveau travail se fait ici) → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/
+  - ⚠️ **GitHub n'autorise la mise en ligne que depuis `main` et `v0.2`** (règle de l'environnement `github-pages`) : après un push sur `v0.3`, relancer la mise en ligne depuis `v0.2` (`gh workflow run pages.yml --ref v0.2`), qui construit aussi la v0.3. *(Ou ajouter `v0.3` aux branches autorisées : Settings → Environments → github-pages.)*
   - Spécification : `docs/v0.2.md`.
 - Le design est formalisé dans `docs/` (GDD, village du MVP, architecture).
 - Claude écrit le code ; l'utilisateur lance le jeu et dit ce qui marche ou non. Il ne veut pas entrer dans les détails du code.

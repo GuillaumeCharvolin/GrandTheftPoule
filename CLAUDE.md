@@ -27,7 +27,7 @@ Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 - TypeScript + Phaser 3, Vite, Vitest.
 - `src/sim/` = logique pure (jamais d'import de Phaser), `src/game/` = affichage. **Les données viennent directement de `docs/refonte/`** (cartes, PNJ) : une seule source.
 - **Tous les chiffres dans `src/sim/reglages.ts`.**
-- Le code de la v0.3 est neuf (le MVP reste sur la branche `v0.2`). L'île : `src/sim/terrain.ts` construit le terrain case par case (1 case = 0,05 unité ≈ 55 cm) depuis les cartes ; `src/game/rendu.ts` le dessine par morceaux.
+- Le code de la v0.3 est neuf (le MVP reste sur la branche `v0.2`). L'île : `src/sim/terrain.ts` construit le terrain case par case (1 case = 0,05 unité ≈ 55 cm) depuis les cartes ; `src/game/rendu.ts` le dessine par morceaux. Les habitants (v0.4) : `src/sim/habitants.ts` (le lit, le travail, la journée en règles « Quand · Si · Alors » avec leur raison) ; `src/sim/chemins.ts` (A* sur des cellules de 2 × 2 cases).
 - Avant de pousser : `npm test`, `npm run typecheck`.
 
 ## Fichiers

@@ -48,6 +48,28 @@
 - **À faire** : avec la carte du mode triche, va au port, aux montagnes (la salle du trône entre les deux cascades), au comptoir de la guilde ; fais au moins un trajet entier à pied (par exemple la plaine → le comptoir par le pont central).
 - **À observer** : chaque bâtiment des cartes est là ; les rivières ne se traversent que par les ponts ; un royaume est à environ 1 min 30 de marche du suivant.
 
+## V1 en construction — v0.4 : les habitants
+> Les 153 PNJ de `contenu/pnj.json`, avec leur lit, leur travail et leur journée (se lever, la louée, travailler, manger à midi, le soir, dormir). **Mode triche (F2) : un clic sur un habitant le suit** ; en bas à gauche, qui il est, ce qu'il fait et **pourquoi** (la règle « Quand · Si · Alors »). De près, la bulle du plus proche dit ce qu'il fait.
+> **Pas encore** : l'économie (ils « travaillent » sans rien produire), les familles, les traits, la loi. **En attendant les traits (v0.7)**, qui passe la soirée à la taverne est fixé pour chacun.
+
+### 1. Le réveil d'un hameau
+- **Adresse** : …/v0.3/?x=89&y=50&heure=6.5
+- **À faire** : reste au milieu du hameau des moulins, accélère le temps (F2, puis +).
+- **À observer** : à 7 h, les fermiers sortent de chez eux et partent vers leurs champs, de l'autre côté de la rivière, par les ponts des moulins ; les meuniers vont à leur moulin ; chacun part à une minute un peu différente.
+
+### 2. Suivre quelqu'un toute une journée
+- **Adresse** : …/v0.3/?x=93.4&y=61.9&heure=6
+- **À faire** : F2, clic sur un habitant (par exemple la marchande de la place, ou un garde), puis accélère (+).
+- **À observer** : la caméra le suit ; la fiche en bas à gauche change à chaque moment de la journée, avec sa raison (« Quand il est 12 h · Si sa maison est proche · Alors il rentre manger »).
+
+### 3. Le soir à la taverne, la nuit dans les lits
+- **Adresse** : …/v0.3/?x=24.6&y=54.4&heure=19
+- **À observer** : la taverne du port se remplit (🍺), la tavernière tient boutique ; vers 22 h tout le monde rentre, et à 23 h les maisons sont occupées (💤). Les gardes de la capitainerie dorment à la caserne.
+
+### 4. Les bandits, les marchands, l'herboriste
+- **Adresse** : …/v0.3/?x=55.4&y=86&heure=9 (le camp de la forêt), puis F2, M, et regarde la carte : les points rouges sont les habitants.
+- **À observer** : les bandits de la forêt cueillent leurs herbes, se retrouvent au feu le soir et dorment dans leurs tentes et leurs cabanes ; les trois marchands itinérants font le tour des places (plaines, comptoir, port, montagnes) ; le matin, les herboristes du port sont dans la forêt du nord.
+
 ## Incréments 3a + 3b — rôles, demandes, mémoire, rumeurs
 
 ### 1. La collecte de l'impôt

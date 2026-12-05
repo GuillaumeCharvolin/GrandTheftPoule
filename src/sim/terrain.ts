@@ -35,8 +35,18 @@ const OBJETS_PLEINS: Record<string, [number, number]> = { puits: [0.3, 0.3], eta
 export interface BatimentPose {
   nom: string; type: string; x: number; y: number; w: number; h: number; rond: boolean;
   porte: Pt; cote: 'n' | 's' | 'e' | 'o'; ou: string; stade?: number; toit?: string;
+  /** La sous-carte d'où il vient (plaines, port…), et le lien vers contenu/pnj.json (maison ou lieu de travail). */
+  carte: string; ref?: string;
 }
-export interface Decor { type: string; x: number; y: number; w: number; h: number; nom: string; forme?: Pt[]; chef?: boolean }
+export interface Decor {
+  type: string; x: number; y: number; w: number; h: number; nom: string; forme?: Pt[]; chef?: boolean;
+  carte: string; ref?: string; travail?: string; dort?: string[];
+}
+/** Un point nommé des cartes, sans rien de construit (le lac où l'on pêche, un séchoir…). */
+export interface Repere { nom: string; x: number; y: number; carte: string; ref?: string; travail?: string }
+/** Une parcelle : un champ, une fosse, la carrière, une place. */
+export interface Parcelle { nom: string; sorte: 'champ' | 'fosse' | 'carriere' | 'place'; carte: string; forme: Pt[] }
+export interface Bateau { x: number; y: number; grand: boolean; nom: string; carte: string; ref?: string; dort?: string[] }
 export interface Arbre { x: number; y: number; r: number; sorte: 0 | 1 | 2 } // 0 bois, 1 collines, 2 forêt noire
 export interface Pic { x: number; y: number; s: number }
 export interface PointDeVue { x: number; y: number; nom: string }
@@ -50,7 +60,10 @@ export interface Terrain {
   batiments: BatimentPose[]; decors: Decor[]; arbres: Arbre[]; pics: Pic[];
   pointsDeVue: PointDeVue[];
   /** Les barques et bateaux (décor sur l'eau). */
-  bateaux: { x: number; y: number; grand: boolean }[];
+  bateaux: Bateau[];
+  reperes: Repere[]; parcelles: Parcelle[];
+  /** Les portes des murailles (des postes de garde). */
+  portes: { x: number; y: number; carte: string }[];
 }
 
 const TYPES_BATEAU = new Set(['barque', 'grand_bateau']);
@@ -133,7 +146,13 @@ export function construireTerrain(data: IleData = ILE): Terrain {
 
   // ─── 6. Les sous-cartes : champs, places, carrières, fosses, clairières, douves, quais, chemins, murailles ───
   const zonesLibres: Poly[] = [];
-  for (const { carte } of SOUS_CARTES) {
+  const parcelles: Parcelle[] = [], reperes: Repere[] = [], portes: Terrain['portes'] = [];
+  for (const { carte, id: cid } of SOUS_CARTES) {
+    for (const c of carte.champs ?? []) parcelles.push({ nom: c.nom, sorte: 'champ', carte: cid, forme: c.forme });
+    for (const c of carte.fosses ?? []) parcelles.push({ nom: c.nom, sorte: 'fosse', carte: cid, forme: c.forme });
+    for (const c of carte.carrieres ?? []) parcelles.push({ nom: c.nom, sorte: 'carriere', carte: cid, forme: c.forme });
+    for (const c of carte.places ?? []) parcelles.push({ nom: c.nom ?? 'la place', sorte: 'place', carte: cid, forme: c.forme });
+    for (const m of carte.murailles ?? []) for (const [x, y] of m.portes ?? []) portes.push({ x, y, carte: cid });
     for (const c of carte.clairieres ?? []) peindrePoly(lisser(c, true), Sol.Clairiere, surTerre);
     for (const c of carte.champs ?? []) peindrePoly(lisser(c.forme, true), Sol.Champ, surTerre);
     for (const c of carte.carrieres ?? []) peindrePoly(lisser(c.forme, true), Sol.Carriere, surTerre);
@@ -181,9 +200,9 @@ export function construireTerrain(data: IleData = ILE): Terrain {
   }
 
   // ─── 8. Les bâtiments (murs, sol, porte) et les petits objets ───
-  const batiments: BatimentPose[] = [], decors: Decor[] = [], bateaux: Terrain['bateaux'] = [], pointsDeVue: PointDeVue[] = [];
+  const batiments: BatimentPose[] = [], decors: Decor[] = [], bateaux: Bateau[] = [], pointsDeVue: PointDeVue[] = [];
   const marcheSur = (s: number) => [Sol.Chemin, Sol.Sentier, Sol.Place, Sol.Quai, Sol.Pont, Sol.PorteMur].includes(s);
-  const poser = (b: Batiment, ou: string, toit?: string) => {
+  const poser = (b: Batiment, ou: string, carte: string, toit?: string) => {
     const w = b.w ?? 0.9, h = b.h ?? 0.7, rond = b.type === 'tour';
     // La porte : du côté qui donne sur un chemin, une place ou un quai (sinon au sud).
     const cotes: { c: BatimentPose['cote']; p: Pt; dx: number; dy: number }[] = [
@@ -201,7 +220,7 @@ export function construireTerrain(data: IleData = ILE): Terrain {
       }
       if (sc > score) { score = sc; meilleur = c; }
     }
-    const pose: BatimentPose = { nom: b.nom, type: b.type, x: b.x, y: b.y, w, h, rond, porte: meilleur.p, cote: meilleur.c, ou, stade: b.stade, toit };
+    const pose: BatimentPose = { nom: b.nom, type: b.type, x: b.x, y: b.y, w, h, rond, porte: meilleur.p, cote: meilleur.c, ou, stade: b.stade, toit, carte, ref: b.ref };
     batiments.push(pose);
     const e = T * 1.01; // épaisseur d'un mur : une case
     parcourir(b.x - w / 2, b.y - h / 2, b.x + w / 2, b.y + h / 2, (i, j, [x, y]) => {
@@ -213,13 +232,14 @@ export function construireTerrain(data: IleData = ILE): Terrain {
     });
     if (rond) pointsDeVue.push({ x: b.x, y: b.y, nom: b.nom });
   };
-  for (const { carte, nom: ou } of SOUS_CARTES) {
+  for (const { carte, nom: ou, id: cid } of SOUS_CARTES) {
     for (const b of carte.batiments) {
-      if (AVEC_MURS.has(b.type)) { poser(b, ou, carte.toit?.couleur); continue; }
-      if (TYPES_BATEAU.has(b.type)) { bateaux.push({ x: b.x, y: b.y, grand: b.type === 'grand_bateau' }); continue; }
-      if (b.type === 'embuscade' || b.type === 'repere') continue; // des repères de conception, pas des choses du monde
+      if (AVEC_MURS.has(b.type)) { poser(b, ou, cid, carte.toit?.couleur); continue; }
+      if (TYPES_BATEAU.has(b.type)) { bateaux.push({ x: b.x, y: b.y, grand: b.type === 'grand_bateau', nom: b.nom, carte: cid, ref: b.ref, dort: b.dort }); continue; }
+      if (b.type === 'embuscade') continue; // un repère de conception, pas une chose du monde
+      if (b.type === 'repere') { reperes.push({ nom: b.nom, x: b.x, y: b.y, carte: cid, ref: b.ref, travail: b.travail }); continue; }
       const [w, h] = OBJETS_PLEINS[b.type] ?? [b.w ?? 0.4, b.h ?? 0.4];
-      decors.push({ type: b.type, x: b.x, y: b.y, w, h, nom: b.nom, forme: b.forme, chef: b.chef });
+      decors.push({ type: b.type, x: b.x, y: b.y, w, h, nom: b.nom, forme: b.forme, chef: b.chef, carte: cid, ref: b.ref, travail: b.travail, dort: b.dort });
       if (b.type === 'guet') pointsDeVue.push({ x: b.x, y: b.y, nom: b.nom });
       if (OBJETS_PLEINS[b.type]) parcourir(b.x - w / 2, b.y - h / 2, b.x + w / 2, b.y + h / 2, (i, j) => { obstacle[j * n + i] = 1; });
     }
@@ -227,9 +247,9 @@ export function construireTerrain(data: IleData = ILE): Terrain {
   }
   // Ce que l'île place seule : les moulins (à côté de leur pont), la salle du trône, la barque de la plage.
   for (const l of data.lieux) {
-    if (l.type === 'moulin') poser({ nom: 'Un moulin', type: 'moulin', x: l.x, y: l.y, w: 0.8, h: 0.7 }, 'Royaume des plaines');
-    if (l.type === 'trone') poser({ nom: 'La salle du trône', type: 'trone', x: l.x, y: l.y, w: 2.4, h: 1.6 }, 'Royaume des montagnes');
-    if (l.type === 'bateau' && l.y > 80) bateaux.push({ x: l.x, y: l.y, grand: false });
+    if (l.type === 'moulin') poser({ nom: `Le moulin ${l.id.slice(-1)}`, type: 'moulin', x: l.x, y: l.y, w: 0.8, h: 0.7, ref: l.id }, 'Royaume des plaines', 'plaines');
+    if (l.type === 'trone') poser({ nom: 'La salle du trône', type: 'trone', x: l.x, y: l.y, w: 2.4, h: 1.6, ref: 'donjon_montagnes' }, 'Royaume des montagnes', 'montagnes');
+    if (l.type === 'bateau' && l.y > 80) bateaux.push({ x: l.x, y: l.y, grand: false, nom: 'La barque échouée', carte: 'ile' });
   }
 
   // ─── 9. La roche des montagnes : on ne passe que par les chemins, les vallées, les villes ───
@@ -314,7 +334,7 @@ export function construireTerrain(data: IleData = ILE): Terrain {
     pics.push({ x, y, s: 0.75 + h * 0.5 });
   });
 
-  return { x0, y0, n, tuile: T, sol, obstacle, batiments, decors, arbres, pics, pointsDeVue, bateaux };
+  return { x0, y0, n, tuile: T, sol, obstacle, batiments, decors, arbres, pics, pointsDeVue, bateaux, reperes, parcelles, portes };
 }
 
 // ─── Questions sur le terrain ───

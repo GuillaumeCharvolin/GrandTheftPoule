@@ -8,6 +8,7 @@ import comptoir from '../../docs/refonte/cartes/comptoir.json';
 import campLac from '../../docs/refonte/cartes/camp-lac.json';
 import campMontagne from '../../docs/refonte/cartes/camp-montagne.json';
 import campForet from '../../docs/refonte/cartes/camp-foret.json';
+import pnjJson from '../../docs/refonte/contenu/pnj.json';
 import type { Pt } from './geo';
 
 export interface Riviere { nom: string; largeur: number; points: Pt[] }
@@ -23,6 +24,7 @@ export interface IleData {
 export interface Batiment {
   nom: string; type: string; x: number; y: number; w?: number; h?: number;
   ref?: string; stade?: number; forme?: Pt[]; chef?: boolean; drapeau?: string;
+  travail?: string; dort?: string[];
 }
 export interface Muraille { points: Pt[]; portes?: Pt[]; ouverte?: boolean; epaisseur?: number }
 export interface SousCarte {
@@ -48,3 +50,12 @@ export const SOUS_CARTES: { id: string; nom: string; royaume?: string; carte: So
   { id: 'camp-montagne', nom: 'Le camp des montagnes', carte: campMontagne as unknown as SousCarte },
   { id: 'camp-foret', nom: 'Le camp de la forêt', carte: campForet as unknown as SousCarte },
 ];
+
+/** Un habitant tel que la conception le décrit (contenu/pnj.json). */
+export interface Pnj {
+  id: string; prenom: string; nom: string; genre: 'H' | 'F'; age: number;
+  royaume: 'plaines' | 'port' | 'montagnes' | 'hors'; lieu: string; role: string; grade: string | null;
+  maison: string; travail: string | null; conjoint?: string; parents?: string[];
+  richesse: string; oeufs: number; outil: number;
+}
+export const PNJ = (pnjJson as unknown as { pnj: Pnj[] }).pnj;

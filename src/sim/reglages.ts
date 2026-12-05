@@ -27,6 +27,21 @@ export const REGLAGES = {
   zoom: { normal: 1.25, pointDeVue: 0.4, min: 0.3, max: 3 },
   /** En montagne, la largeur des passages autour des chemins, des villes et des vallées (en cellules de 5 cases ≈ 0,25 unité). */
   margeMontagne: 2,
+  /** La journée commune des PNJ (S1). */
+  journee: {
+    /** À midi, on rentre manger si sa maison est à moins de… (unités). */
+    maisonProche: 3,
+    /** La fin de la journée de travail (heure). */
+    finTravail: 18,
+    /** Le temps d'arrêt à chaque point d'une tournée (secondes de jeu). */
+    pauseTournee: 12,
+    /** Chacun a son heure, à quelques minutes près (en heures : ±0,2 h). */
+    decalage: 0.4,
+    /** Combien de chemins on calcule au plus à chaque pas de simulation (pour ne pas saccader). */
+    cheminsParPas: 12,
+  },
+  /** La bulle d'un habitant : on lit ce qu'il fait quand on est à moins de… (unités). */
+  bulle: { distance: 1.2 },
   /** Distance pour agir sur quelque chose (monter sur une tour…), en unités. */
   porteeAction: 0.35,
 } as const;

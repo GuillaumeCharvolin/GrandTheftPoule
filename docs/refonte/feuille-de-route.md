@@ -93,3 +93,7 @@
 - **La marche ×4** pour le joueur (« au moins ») et **×3,5 pour les PNJ** : 40 et 35 unités à la minute ; **un royaume est à environ 1 min 30 du suivant** (environ 3 heures de jeu, au lieu d'une demi-journée).
 - **Les points de vue montrent un quart de moins** (la caméra recule moins ; la grande portée passe de 14 à 10,5 unités).
 - **La lisibilité est moins bonne que dans le MVP** : à reprendre plus tard (« pas hyper important pour l'instant »).
+
+## 8. Les étapes livrées
+- **v0.3 — l'île** : livrée (le terrain depuis les cartes, la marche, le jour et la nuit, les points de vue, le mode triche ; corrections : la douve, les murailles, la roche des montagnes, les ponts de la salle du trône).
+- **v0.4 — les habitants** : livrée. Les 153 PNJ, leur lit, leur travail (les quatre façons : à son lieu, tenir boutique, la tournée, siéger), la journée commune en règles « Quand · Si · Alors · Sinon » (la raison se lit dans le mode triche), la recherche de chemin sur toute l'île ; le test sans joueur : dix jours, chaque nuit tout le monde dort chez soi. *Choix provisoires* : la soirée à la taverne fixée pour chacun (en attendant les traits) ; pas encore de garde de nuit ; les journaliers attendent à la taverne (en attendant l'ardoise).

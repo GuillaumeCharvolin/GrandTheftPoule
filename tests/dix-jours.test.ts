@@ -1,0 +1,17 @@
+// Le test de la feuille de route pour la v0.4 : dix jours sans joueur, chacun suit sa journée, chaque nuit.
+import { expect, it } from 'vitest';
+import { creerMonde } from '../src/sim/monde';
+import { faireVivre } from '../src/sim/habitants';
+import { REGLAGES } from '../src/sim/reglages';
+
+it('dix jours sans joueur : chaque nuit, tout le monde est rentré dormir', () => {
+  const m = creerMonde(), D = REGLAGES.dureeJournee;
+  const t0 = Date.now();
+  for (let jour = 2; jour <= 11; jour++) {
+    const fin = (jour - 1) * D + (3 / 24) * D; // 3 h du matin
+    while (m.horloge.t < fin) { m.horloge.t += 1; faireVivre(m.habitants, m.navigation, m.horloge, 1); }
+    const dehors = m.habitants.filter((h) => Math.hypot(h.x - h.couchage[0], h.y - h.couchage[1]) > 0.4);
+    expect(dehors.map((h) => `jour ${jour} : ${h.p.prenom} ${h.p.nom}`)).toEqual([]);
+  }
+  console.log(`dix jours simulés en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+}, 300_000);

@@ -20,6 +20,7 @@ export class HudScene extends Phaser.Scene {
   private action!: Phaser.GameObjects.Text;
   private aide!: Phaser.GameObjects.Text;
   private triche!: Phaser.GameObjects.Text;
+  private fiche!: Phaser.GameObjects.Text;
   private carte?: Phaser.GameObjects.Container;
   private dernierEndroit = '';
   private bandeauJusqua = 0;
@@ -44,6 +45,7 @@ export class HudScene extends Phaser.Scene {
     this.aide = this.add.text(0, 0, 'ZQSD ou flèches : marcher · E : monter, descendre · molette : zoom · F2 : mode triche',
       { fontFamily: POLICE, fontSize: '12px', color: '#f3ecd9', backgroundColor: 'rgba(30,24,16,0.55)', padding: { x: 8, y: 4 } }).setOrigin(1, 1);
     this.triche = this.add.text(0, 12, '', { ...boite, fontSize: '13px', color: '#f6d28a' }).setOrigin(1, 0).setVisible(false);
+    this.fiche = this.add.text(12, 0, '', { ...boite, fontSize: '13px', wordWrap: { width: 560 } }).setOrigin(0, 1).setVisible(false);
     const kb = this.input.keyboard!;
     kb.on('keydown-F2', () => { this.monde.triche.actif = !this.monde.triche.actif; if (!this.monde.triche.actif) this.fermerCarte(); });
     kb.on('keydown', (ev: KeyboardEvent) => {
@@ -102,6 +104,20 @@ export class HudScene extends Phaser.Scene {
         `temps : ×${tr.vitesseTemps} (+ / -) · H : une heure de plus`,
         `Maj : courir ×8 · N : traverser les murs (${tr.fantome ? 'oui' : 'non'})`,
         'M : la carte de l\'île (clic : y aller)',
+        'clic sur un habitant : le suivre',
+      ].join('\n'));
+    }
+    // L'habitant suivi (mode triche) : qui il est, ce qu'il fait, et pourquoi.
+    const h = this.ile.suivi;
+    this.fiche.setVisible(!!h && m.triche.actif).setPosition(12, H - 12);
+    if (h && m.triche.actif) {
+      const p = h.p, grade = p.grade && p.grade !== p.role ? `, ${p.grade}` : '';
+      this.fiche.setText([
+        `SUIVI : ${p.prenom} ${p.nom} — ${p.role}${grade} (${p.royaume}), ${p.age} ans`,
+        `Chez soi : ${h.chezSoi} · Travail : ${h.travail ? h.travail.nom : 'aucun (journalier)'}`,
+        `Fait : ${h.intention?.activite ?? '…'}`,
+        `Pourquoi : ${h.intention?.raison ?? '…'}`,
+        '(clic ailleurs : revenir au joueur)',
       ].join('\n'));
     }
     if (this.carte) this.majCarte();
@@ -126,9 +142,10 @@ export class HudScene extends Phaser.Scene {
     const H = this.scale.height, W = this.scale.width, s = (H * 0.86) / taille;
     const fond = this.add.rectangle(0, 0, W * 2, H * 2, 0x000000, 0.55).setOrigin(0.5);
     const img = this.add.image(0, 0, 'carte').setScale(s);
+    const gens = this.add.graphics().setName('gens');
     const point = this.add.circle(0, 0, 5, 0xf2c94c).setStrokeStyle(2, 0x2b2116).setName('point');
     const titre = this.add.text(0, -taille * s / 2 - 8, "L'île (mode triche) · clic : y aller · M : fermer", { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(0.5, 1);
-    this.carte = this.add.container(W / 2, H / 2 + 10, [fond, img, point, titre]);
+    this.carte = this.add.container(W / 2, H / 2 + 10, [fond, img, gens, point, titre]);
     img.setInteractive().on('pointerdown', (ptr: Phaser.Input.Pointer) => {
       const lx = (ptr.x - (W / 2 - (taille * s) / 2)) / s, ly = (ptr.y - (H / 2 + 10 - (taille * s) / 2)) / s;
       this.ile.teleporter(t.x0 + lx * PAS_CARTE * t.tuile, t.y0 + ly * PAS_CARTE * t.tuile);
@@ -138,6 +155,10 @@ export class HudScene extends Phaser.Scene {
   private majCarte(): void {
     const t = this.monde.terrain, taille = Math.floor(t.n / PAS_CARTE), s = (this.scale.height * 0.86) / taille;
     const pt = this.carte!.getByName('point') as Phaser.GameObjects.Arc;
+    const gens = this.carte!.getByName('gens') as Phaser.GameObjects.Graphics;
+    const ech = PAS_CARTE * t.tuile;
+    gens.clear().fillStyle(0xb5231a);
+    for (const h of this.monde.habitants) gens.fillRect(((h.x - t.x0) / ech - taille / 2) * s - 1.5, ((h.y - t.y0) / ech - taille / 2) * s - 1.5, 3, 3);
     pt.setPosition(((this.monde.joueur.x - t.x0) / (PAS_CARTE * t.tuile) - taille / 2) * s, ((this.monde.joueur.y - t.y0) / (PAS_CARTE * t.tuile) - taille / 2) * s);
   }
 

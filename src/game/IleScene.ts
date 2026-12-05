@@ -1,5 +1,6 @@
 // La scène du monde : l'île dessinée par morceaux, le joueur, la caméra.
 import Phaser from 'phaser';
+import { faireVivre, type Habitant } from '../sim/habitants';
 import { avancer, creerMonde, monterOuDescendre, type Monde } from '../sim/monde';
 import { REGLAGES } from '../sim/reglages';
 import { dessinerMorceau, indexer, MORCEAU, PX, PX_MONDE, type Index } from './rendu';
@@ -14,6 +15,10 @@ export class IleScene extends Phaser.Scene {
   private morceaux = new Map<number, { img: Phaser.GameObjects.Image; vu: number }>();
   private joueur!: Phaser.GameObjects.Container;
   private touches!: Record<string, Phaser.Input.Keyboard.Key>;
+  /** Le dessin de chaque habitant (un rond, et sa bulle). */
+  private gens: { h: Habitant; corps: Phaser.GameObjects.Container; bulle: Phaser.GameObjects.Text }[] = [];
+  /** L'habitant suivi dans le mode triche (clic sur lui). */
+  suivi: Habitant | null = null;
   /** Le zoom choisi à la molette (le point de vue l'écarte, le temps d'y être). */
   zoomVoulu: number = REGLAGES.zoom.normal;
   pret = false;
@@ -30,6 +35,7 @@ export class IleScene extends Phaser.Scene {
       attente.destroy();
       this.cameras.main.setBackgroundColor('#9cc7d4');
       this.creerJoueur();
+      this.creerHabitants();
       this.cameras.main.setZoom(this.zoomVoulu);
       this.cameras.main.startFollow(this.joueur, true, 0.2, 0.2);
       const kb = this.input.keyboard!;
@@ -42,7 +48,19 @@ export class IleScene extends Phaser.Scene {
       // Pour les scénarios de test : ?x=…&y=… (une position), &heure=… (l'heure du premier jour).
       const q = new URLSearchParams(window.location.search);
       if (q.has('x') && q.has('y')) this.teleporter(Number(q.get('x')), Number(q.get('y')));
-      if (q.has('heure')) this.monde.horloge.t = (Number(q.get('heure')) / 24) * REGLAGES.dureeJournee;
+      if (q.has('heure')) {
+        // On fait vivre le monde jusqu'à l'heure demandée (chacun est là où il doit être).
+        const fin = (Number(q.get('heure')) / 24) * REGLAGES.dureeJournee, m = this.monde;
+        while (m.horloge.t < fin) { m.horloge.t += 1; faireVivre(m.habitants, m.navigation, m.horloge, 1); }
+      }
+      // Le mode triche : un clic sur un habitant le suit ; un clic ailleurs revient au joueur.
+      this.input.on('pointerdown', (ptr: Phaser.Input.Pointer) => {
+        if (!this.monde.triche.actif) return;
+        const x = ptr.worldX / PXU, y = ptr.worldY / PXU;
+        let best: Habitant | null = null, d = 0.35;
+        for (const h of this.monde.habitants) { const dd = Math.hypot(h.x - x, h.y - y); if (dd < d) { d = dd; best = h; } }
+        this.suivre(best);
+      });
       this.pret = true;
       this.scene.launch('hud');
     });
@@ -57,6 +75,53 @@ export class IleScene extends Phaser.Scene {
     this.joueur = this.add.container(this.monde.joueur.x * PXU, this.monde.joueur.y * PXU, [g]).setDepth(10);
   }
 
+  /** Les couleurs : celle du royaume (le corps), et un signe pour les gardes et les nobles. */
+  private creerHabitants(): void {
+    const COULEUR: Record<string, number> = { plaines: 0xd9a441, port: 0x3c78a8, montagnes: 0xa0522d, hors: 0x6b4f8a };
+    const r = 0.034 * PXU;
+    for (const h of this.monde.habitants) {
+      const g = this.add.graphics();
+      const c = h.p.role === 'bandit' ? 0x5a2a2a : COULEUR[h.p.royaume];
+      g.fillStyle(0x000000, 0.22).fillEllipse(2, r * 0.9, r * 2, r);
+      g.fillStyle(c).fillCircle(0, 0, r).lineStyle(2, 0x2b2116).strokeCircle(0, 0, r);
+      if (h.p.role === 'garde') g.lineStyle(3, 0x9aa1a8).strokeCircle(0, 0, r * 0.62);
+      if (h.p.role === 'noblesse') g.fillStyle(0xd4a72c).fillTriangle(-r * 0.5, -r * 0.2, r * 0.5, -r * 0.2, 0, -r * 0.85);
+      if (h.p.age < 18) g.setScale(0.85);
+      const corps = this.add.container(h.x * PXU, h.y * PXU, [g]).setDepth(9);
+      const bulle = this.add.text(0, 0, '', { fontFamily: 'DejaVu Sans, sans-serif', fontSize: '13px', color: '#2b2116', backgroundColor: '#ffffffee', padding: { x: 5, y: 2 } })
+        .setOrigin(0.5, 1).setDepth(11).setVisible(false);
+      this.gens.push({ h, corps, bulle });
+    }
+  }
+
+  /** Suivre un habitant (mode triche), ou revenir au joueur. */
+  suivre(h: Habitant | null): void {
+    this.suivi = h;
+    const g = h ? this.gens.find((x) => x.h === h) : null;
+    this.cameras.main.startFollow(g ? g.corps : this.joueur, true, 0.2, 0.2);
+  }
+
+  private majHabitants(): void {
+    const v = this.cameras.main.worldView, m = this.monde, marge = 200;
+    const triche = m.triche.actif, jx = m.joueur.x, jy = m.joueur.y;
+    // Le plus proche du joueur (à portée) : c'est le seul dont la bulle dit ce qu'il fait ; les autres, une icône.
+    let lePlusProche: Habitant | null = null, dmin: number = REGLAGES.bulle.distance;
+    for (const { h } of this.gens) { const d = Math.hypot(h.x - jx, h.y - jy); if (d < dmin) { dmin = d; lePlusProche = h; } }
+    for (const { h, corps, bulle } of this.gens) {
+      const px = h.x * PXU, py = h.y * PXU;
+      corps.setPosition(px, py); // toujours : la caméra peut suivre quelqu'un hors de l'écran
+      const visible = px > v.x - marge && px < v.right + marge && py > v.y - marge && py < v.bottom + marge;
+      corps.setVisible(visible);
+      if (!visible) { bulle.setVisible(false); continue; }
+      const proche = Math.hypot(h.x - jx, h.y - jy) < REGLAGES.bulle.distance;
+      const it = h.intention;
+      if ((proche || triche || h === this.suivi) && it) {
+        const texte = h === lePlusProche || h === this.suivi ? `${it.bulle} ${h.p.prenom} · ${it.activite}` : triche ? `${it.bulle} ${h.p.prenom}` : it.bulle;
+        bulle.setText(texte).setPosition(px, py - 0.05 * PXU).setVisible(true).setScale(1 / Math.max(0.6, this.cameras.main.zoom));
+      } else bulle.setVisible(false);
+    }
+  }
+
   update(_t: number, deltaMs: number): void {
     if (!this.pret) return;
     const dt = Math.min(0.1, deltaMs / 1000), k = this.touches;
@@ -68,6 +133,7 @@ export class IleScene extends Phaser.Scene {
     this.monde.triche.course = this.monde.triche.actif && k.SHIFT.isDown ? 8 : 1;
     avancer(this.monde, dt, dx, dy);
     this.joueur.setPosition(this.monde.joueur.x * PXU, this.monde.joueur.y * PXU);
+    this.majHabitants();
     // La caméra : on recule sur un point de vue.
     const cam = this.cameras.main;
     const cible = this.monde.joueur.enHaut ? Math.min(this.zoomVoulu, REGLAGES.zoom.pointDeVue) : this.zoomVoulu;

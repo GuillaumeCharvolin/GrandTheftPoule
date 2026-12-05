@@ -1,0 +1,237 @@
+// Les habitants (v0.4) : les 153 PNJ de contenu/pnj.json, leur lit, leur travail, leur journée.
+// Le cerveau (S1) : une réaction passe avant une mission, qui passe avant la journée ; chaque décision
+// s'écrit « Quand · Si · Alors · Sinon » et garde sa raison (on la lit dans le mode triche).
+import { trouverChemin, pointPraticable, praticable as estPraticable, type Navigation } from './chemins';
+import { PNJ, type Pnj } from './donnees';
+import { boite, hash, inPoly, type Pt } from './geo';
+import { REGLAGES } from './reglages';
+import { vitesseSur, type BatimentPose, type Terrain } from './terrain';
+import { lireHeure, type Horloge } from './temps';
+
+/** Les quatre façons de travailler (S1). */
+export type Facon = 'lieu' | 'boutique' | 'tournee' | 'sieger';
+export interface Travail {
+  nom: string; facon: Facon; points: Pt[];
+  /** L'herboriste fait sa tournée en forêt le matin, puis tient boutique (décidé). */
+  tourneeDuMatin?: Pt[];
+}
+export interface Intention {
+  activite: string; bulle: string; raison: string;
+  /** Un point où aller, ou une tournée (on va de point en point). */
+  vers: Pt[]; tournee: boolean;
+}
+export interface Habitant {
+  p: Pnj;
+  x: number; y: number;
+  couchage: Pt; chezSoi: string;
+  travail: Travail | null;
+  soiree: { point: Pt; nom: string };
+  intention: Intention | null;
+  chemin: Pt[]; etape: number; pause: number;
+  /** Le chemin reste à calculer (on étale les calculs sur plusieurs images). */
+  aCalculer: boolean;
+  /** Un léger décalage de l'heure, propre à chacun : tout le monde ne part pas à la même minute. */
+  decalage: number;
+}
+
+const ROYAUME_CARTE: Record<string, string> = { plaines: 'plaines', port: 'port', montagnes: 'montagnes' };
+const SIEGES: Record<string, string> = { plaines: 'chateau_plaines', port: 'navire_port', montagnes: 'donjon_montagnes' };
+const BOUTIQUES = new Set(['taverne', 'auberge', 'atelier', 'forge', 'herboristerie', 'tissage', 'moulin', 'halle', 'capitainerie', 'caserne']);
+/** La forêt du nord, près du port : la tournée de l'herboriste (le long du chemin 3). */
+const TOURNEE_HERBORISTE: Pt[] = [[20.5, 46.5], [23.5, 41.5], [25.5, 37.5], [21.5, 43.5]];
+
+const centre = (f: Pt[]): Pt => { const b = boite(f); return [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2]; };
+
+/** Ce qui manque dans les données pour placer quelqu'un (le test exige que ce soit vide). */
+export const introuvables: string[] = [];
+
+export function creerHabitants(t: Terrain, nv: Navigation): Habitant[] {
+  introuvables.length = 0;
+  const praticable = (p: Pt, r = 2): Pt => pointPraticable(nv, p[0], p[1], r) ?? p;
+  const bat = (ref: string | null | undefined): BatimentPose | undefined => (ref ? t.batiments.find((b) => b.ref === ref) : undefined);
+  /** Un endroit dans un bâtiment (différent pour chacun, mais toujours le même pour une personne). */
+  const dedans = (b: BatimentPose, cle: string): Pt => {
+    const h1 = hash(cle.length * 7.3, cle.charCodeAt(0) + cle.charCodeAt(cle.length - 1) * 3.1), h2 = hash(h1 * 91.7, cle.length);
+    return praticable([b.x + (h1 - 0.5) * (b.w - 0.25), b.y + (h2 - 0.5) * (b.h - 0.25)]);
+  };
+  const dansForme = (f: Pt[], cle: string): Pt => {
+    const b = boite(f);
+    for (let k = 0; k < 30; k++) {
+      const p: Pt = [b.x0 + hash(k * 3.7, cle.length + k) * (b.x1 - b.x0), b.y0 + hash(cle.charCodeAt(0) + k, k * 1.3) * (b.y1 - b.y0)];
+      if (inPoly(p, f) && estPraticable(nv, p[0], p[1])) return p;
+    }
+    return praticable(centre(f));
+  };
+  const lit = (b: BatimentPose, rang: number): Pt => {
+    const e = t.tuile * 1.5;
+    return praticable([b.x - b.w / 2 + e + (0.19 + 0.18 * rang) * (b.w - 2 * e), b.y - b.h / 2 + e + 0.4 * (b.h - 2 * e)]);
+  };
+  const tavernes: Record<string, BatimentPose | undefined> = {
+    plaines: bat('taverne_plaines'), port: bat('taverne_port'), montagnes: bat('taverne_montagnes'), hors: bat('auberge_relais'),
+  };
+  const places: Record<string, Pt | undefined> = {};
+  for (const pa of t.parcelles.filter((p) => p.sorte === 'place')) places[pa.carte] ??= praticable(centre(pa.forme));
+  const etal = (carte: string): Pt | undefined => {
+    const d = t.decors.find((d) => d.type === 'etal' && d.carte === carte);
+    return d ? praticable([d.x, d.y + 0.35]) : undefined;
+  };
+  const portesDe = (carte: string): Pt[] => {
+    const ps = t.portes.filter((p) => p.carte === carte).map((p) => praticable([p.x, p.y]));
+    const tours = t.batiments.filter((b) => b.type === 'tour' && b.carte === carte).map((b) => praticable(b.porte, 1));
+    return [...ps, ...tours];
+  };
+  const rang = new Map<string, number>(); // le rang de chacun parmi ceux qui ont le même travail (pour se répartir les postes)
+  const suivant = (cle: string) => { const r = rang.get(cle) ?? 0; rang.set(cle, r + 1); return r; };
+  const occupants = new Map<string, number>();
+
+  const habitants: Habitant[] = [];
+  for (const p of PNJ) {
+    const carte = ROYAUME_CARTE[p.royaume];
+    // ─── Le lit ───
+    let couchage: Pt | null = null, chezSoi = '';
+    const maison = bat(p.maison);
+    if (maison) {
+      const r = occupants.get(p.maison) ?? 0; occupants.set(p.maison, r + 1);
+      couchage = maison.type === 'maison' ? lit(maison, r % 3) : dedans(maison, p.id);
+      chezSoi = maison.nom;
+    } else {
+      const d = t.decors.find((d) => d.dort?.includes(p.id));
+      const bt = t.bateaux.find((b) => b.dort?.includes(p.id));
+      if (d) { couchage = praticable([d.x, d.y + d.h / 2 + 0.1]); chezSoi = d.nom; }
+      else if (bt) { couchage = praticable([bt.x, bt.y], 3); chezSoi = bt.nom; }
+    }
+    if (!couchage) { introuvables.push(`${p.prenom} ${p.nom} : pas de lit (${p.maison})`); couchage = praticable(places[carte] ?? [50, 50], 5); }
+
+    // ─── Le travail ───
+    let travail: Travail | null = null;
+    const w = p.travail ?? '';
+    const siege = bat(SIEGES[p.royaume]);
+    if (p.role === 'noblesse' || w === 'intendance') {
+      if (siege) travail = { nom: siege.nom, facon: 'sieger', points: [p.grade === 'roi' ? praticable([siege.x, siege.y - siege.h * 0.2]) : dedans(siege, p.id + 'cour')] };
+    } else if (p.role === 'garde') {
+      const portes = portesDe(carte), r = suivant(`${p.royaume}:${w}`);
+      const caserne = bat(w === 'capitainerie' ? 'capitainerie_port' : `caserne_${p.royaume}`) ?? bat('capitainerie_port');
+      const ronde = [places[carte], ...portes, tavernes[p.royaume]?.porte, siege?.porte].filter((q): q is Pt => !!q);
+      if ((w === 'caserne' || w === 'capitainerie') && caserne) travail = { nom: caserne.nom, facon: 'lieu', points: [dedans(caserne, p.id)] };
+      else if (w === 'quai') travail = { nom: 'le quai', facon: 'lieu', points: [etal('port') ?? ronde[0]] };
+      else if (w.includes('ronde') && (r % 2 === 1 || !portes.length || w === 'ronde')) travail = { nom: 'la ronde', facon: 'tournee', points: rotation(ronde, r) };
+      else if (portes.length) travail = { nom: 'une porte', facon: 'lieu', points: [portes[r % portes.length]] };
+      else if (ronde.length) travail = { nom: 'la ronde', facon: 'tournee', points: rotation(ronde, r) };
+    } else if (p.role === 'marchand') {
+      if (w === 'les chemins') {
+        const tour = [places.plaines, places.comptoir, places.port, places.comptoir, places.montagnes].filter((q): q is Pt => !!q);
+        travail = { nom: 'les chemins', facon: 'tournee', points: rotation(tour, suivant('marchand')) };
+      } else {
+        const c = w === 'place des plaines' ? 'plaines' : w === 'place des montagnes' ? 'montagnes' : 'port';
+        const e = etal(c);
+        if (e) travail = { nom: w, facon: 'boutique', points: [e] };
+      }
+    } else if (w) {
+      const b = bat(w);
+      const d = t.decors.find((d) => d.ref === w || d.travail === w || (w.startsWith('prairie') && d.type === 'enclos' && d.carte === 'montagnes' && d.nom.includes(w.slice(w.indexOf('de ') + 3))));
+      const bt = t.bateaux.find((x) => x.ref === w);
+      const rp = t.reperes.find((x) => x.travail === w);
+      const pa = t.parcelles.find((x) => (x.nom === w || (w === 'carrière' && x.sorte === 'carriere')) && (x.carte === carte || w === 'carrière'));
+      if (b && p.role === 'herboriste') travail = { nom: b.nom, facon: 'boutique', points: [dedans(b, p.id)], tourneeDuMatin: TOURNEE_HERBORISTE.map((q) => praticable(q)) };
+      else if (b) travail = { nom: b.nom, facon: BOUTIQUES.has(b.type) ? 'boutique' : 'lieu', points: [dedans(b, p.id)] };
+      else if (d?.forme) travail = { nom: d.nom, facon: 'lieu', points: [dansForme(d.forme, p.id)] };
+      else if (d) travail = { nom: d.nom, facon: 'lieu', points: [praticable([d.x + (hash(p.age, d.x) - 0.5) * 0.8, d.y + 0.4], 3)] };
+      else if (bt) travail = { nom: bt.nom, facon: 'lieu', points: [praticable([bt.x, bt.y], 3)] };
+      else if (rp) travail = { nom: rp.nom, facon: 'lieu', points: [praticable([rp.x, rp.y], 4)] };
+      else if (pa) travail = { nom: pa.nom, facon: 'lieu', points: [dansForme(pa.forme, p.id)] };
+    }
+    if (w && !travail) introuvables.push(`${p.prenom} ${p.nom} : travail introuvable (${w})`);
+    if (p.role === 'noblesse' && !travail) introuvables.push(`${p.prenom} ${p.nom} : pas de siège`);
+
+    // ─── La soirée (en attendant les traits, v0.7 : une préférence fixe, la même chaque soir) ───
+    let soiree: Habitant['soiree'] = { point: couchage, nom: chezSoi };
+    const tav = tavernes[p.royaume];
+    if (p.role === 'bandit') {
+      const feu = t.decors.find((d) => d.type === 'feu' && d.carte === p.maison.replace('_', '-'));
+      if (feu) soiree = { point: praticable([feu.x, feu.y + 0.3]), nom: 'le feu du camp' };
+    } else if (p.role === 'tavernier' && tav) soiree = { point: dedans(tav, p.id + 'soir'), nom: tav.nom };
+    else if (p.role !== 'noblesse' && tav && hash(p.age * 1.7, p.prenom.length * 3.3) < 0.45) soiree = { point: dedans(tav, p.id + 'soir'), nom: tav.nom };
+
+    const decalage = (hash(p.age * 3.3 + p.nom.length, p.prenom.charCodeAt(0)) - 0.5) * REGLAGES.journee.decalage;
+    habitants.push({ p, x: couchage[0], y: couchage[1], couchage, chezSoi, travail, soiree, intention: null, chemin: [], etape: 0, pause: 0, aCalculer: false, decalage });
+  }
+  return habitants;
+}
+
+function rotation<T>(l: T[], r: number): T[] { if (!l.length) return l; const k = r % l.length; return [...l.slice(k), ...l.slice(0, k)]; }
+
+const H = (h: number) => `${Math.floor(h)} h`;
+const VERBES: Record<Facon, [string, string]> = {
+  lieu: ['travaille', '⚒'], boutique: ['tient boutique', '⚒'], tournee: ['fait sa tournée', '🚶'], sieger: ['siège', '👑'],
+};
+
+/** La journée commune (S1), règle par règle. */
+function journee(h: Habitant, heure: number): Intention {
+  const p = h.p, tr = h.travail, il = p.genre === 'F' ? 'elle' : 'il';
+  const ici = (activite: string, bulle: string, raison: string, vers: Pt): Intention => ({ activite, bulle, raison, vers: [vers], tournee: false });
+  const finTravail = p.role === 'tavernier' ? 23 : 22;
+  // Quand il fait nuit · Alors dormir chez soi.
+  if (heure >= finTravail || heure < 6) return ici('dort', '💤', `Quand il est ${H(heure)} (la nuit) · Alors ${il} dort (${h.chezSoi})`, h.couchage);
+  // Quand c'est le matin · Alors se lever et manger.
+  if (heure < 7) return ici('se lève', '🍞', `Quand il est ${H(heure)} (le réveil) · Alors ${il} se lève et mange chez soi`, h.couchage);
+  // Quand c'est la louée · Si journalier · Alors aller à la taverne (décidé : 7 h-8 h).
+  if (heure < 8 && !tr) return ici('à la louée', '📋', `Quand il est 7 h (la louée) · Si ${il} n'a pas de place · Alors ${il} va à la taverne`, h.soiree.point);
+  // Quand c'est midi · Si sa maison est proche · Alors manger chez soi · Sinon manger sur place.
+  if (heure >= 12 && heure < 13 && tr) {
+    const loin = Math.hypot(h.couchage[0] - tr.points[0][0], h.couchage[1] - tr.points[0][1]);
+    if (loin < REGLAGES.journee.maisonProche) return ici('mange', '🍲', `Quand il est midi · Si sa maison est proche · Alors ${il} rentre manger`, h.couchage);
+    return { activite: 'mange sur place', bulle: '🍲', raison: `Quand il est midi · Si sa maison est loin · Alors ${il} mange sur place (${tr.nom})`, vers: [], tournee: false };
+  }
+  // Quand c'est l'heure du travail · Si une place · Alors travailler, selon sa façon · Sinon chercher du travail.
+  if (heure < REGLAGES.journee.finTravail || (p.role === 'tavernier' && heure < finTravail)) {
+    if (tr) {
+      if (tr.tourneeDuMatin && heure < 12) return { activite: 'cueille en forêt', bulle: '🌿', raison: `Quand c'est le matin · Si ${il} est herboriste · Alors ${il} fait sa tournée en forêt`, vers: tr.tourneeDuMatin, tournee: true };
+      const [verbe, icone] = VERBES[tr.facon];
+      return { activite: `${verbe} (${tr.nom})`, bulle: icone, raison: `Quand il est ${H(heure)} (le travail) · Si ${il} a une place (${tr.nom}) · Alors ${il} ${verbe}`, vers: tr.points, tournee: tr.facon === 'tournee' };
+    }
+    return ici('cherche du travail', '❔', `Quand il est ${H(heure)} (le travail) · Si ${il} n'a pas de place · Alors ${il} attend à la taverne (les commandes viendront en v0.6)`, h.soiree.point);
+  }
+  // Quand c'est le soir · Alors la taverne, le feu du camp, ou chez soi.
+  return ici(`le soir (${h.soiree.nom})`, h.soiree.point === h.couchage ? '🏠' : '🍺', `Quand il est ${H(heure)} (le soir) · Alors ${il} passe la soirée : ${h.soiree.nom}`, h.soiree.point);
+}
+
+/** Le cerveau : une réaction > une mission > la journée. (Réactions et missions arrivent avec la loi et l'ardoise.) */
+export function decider(h: Habitant, horloge: Horloge): Intention {
+  const heure = (lireHeure(horloge).heure + h.decalage + 24) % 24;
+  return journee(h, heure);
+}
+
+/** Fait vivre les habitants pendant dt secondes de jeu. */
+export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horloge, dt: number): void {
+  let budget = REGLAGES.journee.cheminsParPas;
+  for (const h of habitants) {
+    const it = decider(h, horloge);
+    if (!h.intention || h.intention.activite !== it.activite || !memesPoints(h.intention.vers, it.vers)) {
+      h.intention = it; h.etape = 0; h.pause = 0; h.chemin = []; h.aCalculer = it.vers.length > 0;
+    }
+    h.intention.raison = it.raison;
+    if (h.aCalculer && budget > 0) {
+      budget--; h.aCalculer = false;
+      h.chemin = trouverChemin(nv, [h.x, h.y], h.intention.vers[h.etape]) ?? [];
+    }
+    // Avancer le long du chemin.
+    let reste = REGLAGES.vitesseMarchePnj * dt;
+    while (reste > 0 && h.chemin.length) {
+      const [cx, cy] = h.chemin[0], d = Math.hypot(cx - h.x, cy - h.y), v = vitesseSur(nv.t, h.x, h.y);
+      const pas = reste * v;
+      if (d <= pas) { h.x = cx; h.y = cy; h.chemin.shift(); reste -= d / v; }
+      else { h.x += ((cx - h.x) / d) * pas; h.y += ((cy - h.y) / d) * pas; reste = 0; }
+    }
+    // Une tournée : arrivé à un point, on s'y arrête un moment, puis on va au suivant.
+    if (!h.chemin.length && !h.aCalculer && h.intention.tournee && h.intention.vers.length > 1) {
+      h.pause += dt;
+      if (h.pause >= REGLAGES.journee.pauseTournee) {
+        h.pause = 0; h.etape = (h.etape + 1) % h.intention.vers.length; h.aCalculer = true;
+      }
+    }
+  }
+}
+
+function memesPoints(a: Pt[], b: Pt[]): boolean {
+  return a.length === b.length && a.every((p, i) => p[0] === b[i][0] && p[1] === b[i][1]);
+}

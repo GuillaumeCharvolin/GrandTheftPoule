@@ -1,4 +1,6 @@
 // Le monde de la v0.3 : le terrain, le temps, le joueur. (Les habitants arrivent en v0.4.)
+import { construireNavigation, type Navigation } from './chemins';
+import { creerHabitants, faireVivre, type Habitant } from './habitants';
 import { endroit, type Endroit } from './lieux';
 import { marcher, placeLibre, type Corps } from './marcher';
 import { REGLAGES } from './reglages';
@@ -10,6 +12,8 @@ export const DEPART = { x: 81.4, y: 83 };
 
 export interface Monde {
   terrain: Terrain;
+  navigation: Navigation;
+  habitants: Habitant[];
   horloge: Horloge;
   joueur: Corps & { enHaut: PointDeVue | null };
   /** Le mode triche : la vitesse du temps, et traverser les murs. */
@@ -19,8 +23,9 @@ export interface Monde {
 export function creerMonde(): Monde {
   const terrain = construireTerrain();
   const p = placeLibre(terrain, DEPART.x, DEPART.y);
+  const navigation = construireNavigation(terrain);
   return {
-    terrain, horloge: nouvelleHorloge(),
+    terrain, navigation, habitants: creerHabitants(terrain, navigation), horloge: nouvelleHorloge(),
     joueur: { ...p, enHaut: null },
     triche: { actif: false, vitesseTemps: 1, fantome: false, course: 1 },
   };
@@ -28,7 +33,12 @@ export function creerMonde(): Monde {
 
 /** Fait avancer le monde de dt secondes réelles, avec la direction voulue par le joueur. */
 export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
-  m.horloge.t += dt * m.triche.vitesseTemps;
+  // Le temps passe, et les habitants vivent par petits pas (même quand le temps est accéléré).
+  for (let reste = dt * m.triche.vitesseTemps; reste > 0; reste -= 1) {
+    const pas = Math.min(1, reste);
+    m.horloge.t += pas;
+    faireVivre(m.habitants, m.navigation, m.horloge, pas);
+  }
   if (dx || dy) {
     if (m.joueur.enHaut) m.joueur.enHaut = null; // on redescend en bougeant
     marcher(m.terrain, m.joueur, dx, dy, dt, m.triche.actif ? m.triche.course : 1, m.triche.actif && m.triche.fantome);

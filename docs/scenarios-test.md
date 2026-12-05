@@ -38,6 +38,11 @@
 - **À faire** : quitte le chemin vers le sud en suivant le petit sentier.
 - **À observer** : le bandeau **« Le camp de la forêt »** n'apparaît qu'une fois tout près ; les tentes, les cabanes dans les arbres, le feu, le coffre. (Les autres : le lac …?x=19&y=27, les grottes …?x=74.8&y=28.)
 
+### 6 bis. Les fortifications (après correction)
+- **Adresse** : …/v0.3/?x=94&y=61 puis …/v0.3/?x=50&y=19
+- **À faire** : fais le tour de la ville des plaines par l'extérieur ; puis, aux montagnes, essaie de sortir de la ville ailleurs que par les portes et les chemins.
+- **À observer** : la douve va d'une mer à l'autre ; le mur des plaines rejoint la douve, on n'entre que par la porte de l'ouest (ou par le pont-levis, depuis la cour du château) ; aux montagnes, la roche ferme tout : on sort par les portes, et la salle du trône s'atteint par les deux petits ponts, entre les cascades.
+
 ### 7. Traverser l'île
 - **Adresse** : …/v0.3/ puis F2, M
 - **À faire** : avec la carte du mode triche, va au port, aux montagnes (la salle du trône entre les deux cascades), au comptoir de la guilde ; fais au moins un trajet entier à pied (par exemple la plaine → le comptoir par le pont central).

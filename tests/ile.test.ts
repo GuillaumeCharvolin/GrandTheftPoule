@@ -65,6 +65,23 @@ describe("l'île", () => {
     expect(bloque(t, 14, 63)).toBe(true);
   });
 
+  it("la douve de la presqu'île va d'une mer à l'autre ; le mur des plaines la rejoint", () => {
+    let terre = 0;
+    for (let y = 40; y <= 70; y += 0.05) {
+      const s = solA(t, 96.35, y);
+      if (s !== Sol.Douve && s !== Sol.Mer && s !== Sol.Pont && s !== Sol.Sable) terre++;
+    }
+    expect(terre).toBe(0);
+    expect(solA(t, 93.6, 57.5)).toBe(Sol.Mur);
+    expect(solA(t, 93.6, 64.5)).toBe(Sol.Mur);
+  });
+
+  it("la montagne est infranchissable hors des passages : la salle du trône ne s'atteint que par devant", () => {
+    expect(solA(t, 50, 7.4)).toBe(Sol.Roc); // derrière la salle du trône
+    expect(solA(t, 40, 10)).toBe(Sol.Roc); // au cœur du massif
+    expect(solA(t, 49.07, 14.2)).toBe(Sol.Pont); // le pont du bras ouest, depuis la ville
+  });
+
   it('marcher : 40 unités à la minute pour le joueur (×4 après le premier essai)', () => {
     const c = { x: 84, y: 76 };
     const x0 = c.x;

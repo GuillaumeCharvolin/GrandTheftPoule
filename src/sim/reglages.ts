@@ -25,6 +25,8 @@ export const REGLAGES = {
   noirceurDePres: 0.5,
   /** La caméra : zoom habituel, et sur un point de vue (on voit plus loin). */
   zoom: { normal: 1.25, pointDeVue: 0.4, min: 0.3, max: 3 },
+  /** En montagne, la largeur des passages autour des chemins, des villes et des vallées (en cellules de 5 cases ≈ 0,25 unité). */
+  margeMontagne: 2,
   /** Distance pour agir sur quelque chose (monter sur une tour…), en unités. */
   porteeAction: 0.35,
 } as const;

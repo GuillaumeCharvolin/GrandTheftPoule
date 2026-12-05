@@ -18,7 +18,7 @@ const COULEURS: Record<number, string[]> = {
   [Sol.Sentier]: ['#c9b78a', '#c3b184'], [Sol.Place]: ['#e6d9b8', '#ddd0ae', '#e9dcbd'], [Sol.Champ]: ['#e6cf7a', '#dcc46c'],
   [Sol.Pont]: ['#a7743f', '#9a6a37'], [Sol.Quai]: ['#9c6a3a', '#8f6033'], [Sol.Fosse]: ['#7a5a3a', '#6f5234'],
   [Sol.Carriere]: ['#b8b2a6', '#b1ab9f'], [Sol.Clairiere]: ['#c9dc96', '#c4d891'], [Sol.Mur]: ['#8d8577', '#9b917f', '#857d70'],
-  [Sol.PorteMur]: ['#8b6a43'], [Sol.SolBat]: ['#d8c49e'], [Sol.MurBat]: ['#6b5b3e'], [Sol.PorteBat]: ['#5a3d1e'],
+[Sol.Roc]: ['#b5a585', '#ad9d7d', '#bbab8b'],   [Sol.PorteMur]: ['#8b6a43'], [Sol.SolBat]: ['#d8c49e'], [Sol.MurBat]: ['#6b5b3e'], [Sol.PorteBat]: ['#5a3d1e'],
 };
 
 /** Couleurs des murs (selon le stade pour les maisons, décidé : bois, pierre, pierre et fer) et des sols intérieurs. */

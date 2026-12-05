@@ -691,6 +691,22 @@
    "longueur": 26
   },
   {
+   "id": "pont_trone_o",
+   "type": "pont",
+   "x": 49.07,
+   "y": 14.2,
+   "angle": -35.5,
+   "note": "sur le bras ouest : de la ville à la salle du trône"
+  },
+  {
+   "id": "pont_trone_e",
+   "type": "pont",
+   "x": 50.93,
+   "y": 14.2,
+   "angle": 35.5,
+   "note": "sur le bras est : de la ville à la salle du trône"
+  },
+  {
    "id": "hameau_mo",
    "type": "hameau",
    "nom": "hameau de l'ouest",
@@ -1102,8 +1118,12 @@
      25
     ],
     [
-     49.5,
-     20.5
+     48.2,
+     22.05
+    ],
+    [
+     49.3,
+     20.6
     ]
    ]
   },
@@ -1187,8 +1207,8 @@
      16
     ],
     [
-     45,
-     17.5
+     45.25,
+     18.6
     ],
     [
      48.5,
@@ -1204,8 +1224,8 @@
      16
     ],
     [
-     55,
-     17.5
+     54.75,
+     18.6
     ],
     [
      51.5,

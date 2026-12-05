@@ -9,6 +9,8 @@ export enum Sol {
   Mer, Sable, Herbe, Prairie, Mont, Foret, ForetColline, ForetDense, Marais, ChampsZone,
   Lac, Riviere, Douve, Rocher, Chemin, Sentier, Place, Champ, Pont, Quai,
   Fosse, Carriere, Clairiere, Mur, PorteMur, SolBat, MurBat, PorteBat,
+  /** La roche des montagnes : infranchissable (on passe par les chemins et les vallées). */
+  Roc,
 }
 export const NOMS_SOL: Record<number, string> = {
   [Sol.Mer]: 'la mer', [Sol.Sable]: 'le sable', [Sol.Herbe]: "l'herbe", [Sol.Prairie]: 'la prairie', [Sol.Mont]: 'la montagne',
@@ -16,10 +18,10 @@ export const NOMS_SOL: Record<number, string> = {
   [Sol.ChampsZone]: 'les champs', [Sol.Lac]: 'le lac', [Sol.Riviere]: 'la rivière', [Sol.Douve]: 'la douve', [Sol.Rocher]: 'les rochers',
   [Sol.Chemin]: 'le chemin', [Sol.Sentier]: 'un sentier', [Sol.Place]: 'la place', [Sol.Champ]: 'un champ', [Sol.Pont]: 'un pont',
   [Sol.Quai]: 'le quai', [Sol.Fosse]: 'une fosse', [Sol.Carriere]: 'la carrière', [Sol.Clairiere]: 'une clairière', [Sol.Mur]: 'une muraille',
-  [Sol.PorteMur]: 'une porte', [Sol.SolBat]: 'un bâtiment', [Sol.MurBat]: 'un mur', [Sol.PorteBat]: 'une porte',
+  [Sol.PorteMur]: 'une porte', [Sol.SolBat]: 'un bâtiment', [Sol.MurBat]: 'un mur', [Sol.PorteBat]: 'une porte', [Sol.Roc]: 'la roche',
 };
 const EAU = new Set<number>([Sol.Mer, Sol.Lac, Sol.Riviere, Sol.Douve]);
-const BLOQUANT = new Set<number>([Sol.Mer, Sol.Lac, Sol.Riviere, Sol.Douve, Sol.Rocher, Sol.Mur, Sol.MurBat]);
+const BLOQUANT = new Set<number>([Sol.Mer, Sol.Lac, Sol.Riviere, Sol.Douve, Sol.Rocher, Sol.Mur, Sol.MurBat, Sol.Roc]);
 /** Ce qui est aménagé par l'homme : ni arbre ni montagne n'y pousse. */
 const AMENAGE = new Set<number>([Sol.Chemin, Sol.Sentier, Sol.Place, Sol.Champ, Sol.Pont, Sol.Quai, Sol.Fosse, Sol.Carriere,
   Sol.Clairiere, Sol.Mur, Sol.PorteMur, Sol.SolBat, Sol.MurBat, Sol.PorteBat, Sol.Douve, Sol.Prairie]);
@@ -137,7 +139,18 @@ export function construireTerrain(data: IleData = ILE): Terrain {
     for (const c of carte.carrieres ?? []) peindrePoly(lisser(c.forme, true), Sol.Carriere, surTerre);
     for (const c of carte.fosses ?? []) peindrePoly(c.forme, Sol.Fosse, surTerre);
     for (const c of carte.places ?? []) peindrePoly(lisser(c.forme, true), Sol.Place, surTerre);
-    for (const d of carte.douves ?? []) peindrePoly(d, Sol.Douve);
+    for (const d of carte.douves ?? []) {
+      peindrePoly(d, Sol.Douve);
+      // Une douve coupe la terre d'une mer à l'autre : on la prolonge jusqu'à l'eau, des deux côtés.
+      const b = boite(d);
+      for (let i = ix(b.x0); i <= ix(b.x1); i++) for (const sens of [-1, 1]) {
+        for (let j = sens < 0 ? iy(b.y0) : iy(b.y1), k = 0; k < 400; j += sens, k++) {
+          if (get(i, j) === Sol.Mer) break;
+          if (inPoly([cx(i), cy(j)], d)) continue;
+          set(i, j, Sol.Douve);
+        }
+      }
+    }
     for (const q of carte.quais ?? []) peindrePoly(q.forme, Sol.Quai);
     for (const c of carte.chemins ?? []) peindreLigne(lisser(c.points), c.sentier ? 0.07 : 0.14, c.sentier ? Sol.Sentier : Sol.Chemin,
       (o) => surTerre(o) && o !== Sol.Place && o !== Sol.Quai);
@@ -219,16 +232,48 @@ export function construireTerrain(data: IleData = ILE): Terrain {
     if (l.type === 'bateau' && l.y > 80) bateaux.push({ x: l.x, y: l.y, grand: false });
   }
 
-  // ─── 9. Les arbres et les montagnes (des obstacles, jamais sur ce qui est aménagé) ───
-  // Un masque grossier (cellules de 5 cases) de ce qui est aménagé, pour les tenir à l'écart.
-  const C = 5, nc = Math.ceil(n / C), masque = new Uint8Array(nc * nc);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (AMENAGE.has(sol[j * n + i]) || obstacle[j * n + i]) masque[Math.floor(j / C) * nc + Math.floor(i / C)] = 1;
+  // ─── 9. La roche des montagnes : on ne passe que par les chemins, les vallées, les villes ───
+  // (Sur les cartes, « la roche fait le reste » : ici, la montagne loin de tout aménagement est infranchissable.)
+  const C = 5, nc = Math.ceil(n / C);
+  const celluleLibre = new Uint8Array(nc * nc);
   for (const z of zonesLibres) {
     const b = boite(z);
     for (let cj = Math.max(0, Math.floor(iy(b.y0) / C)); cj <= Math.min(nc - 1, Math.floor(iy(b.y1) / C)); cj++)
       for (let ci = Math.max(0, Math.floor(ix(b.x0) / C)); ci <= Math.min(nc - 1, Math.floor(ix(b.x1) / C)); ci++)
-        if (inPoly([x0 + (ci + 0.5) * C * T, y0 + (cj + 0.5) * C * T], z)) masque[cj * nc + ci] = 1;
+        if (inPoly([x0 + (ci + 0.5) * C * T, y0 + (cj + 0.5) * C * T], z)) celluleLibre[cj * nc + ci] = 1;
   }
+  {
+    const graine = new Set<number>([...AMENAGE].filter((s) => s !== Sol.Mur));
+    const dist = new Int16Array(nc * nc).fill(-1), file = new Int32Array(nc * nc);
+    let a = 0, b = 0;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      if (!graine.has(sol[j * n + i]) && !obstacle[j * n + i]) continue;
+      const c = Math.floor(j / C) * nc + Math.floor(i / C);
+      if (dist[c] < 0) { dist[c] = 0; file[b++] = c; }
+    }
+    const M = REGLAGES.margeMontagne;
+    while (a < b) {
+      const c = file[a++], ci = c % nc, cj = (c - ci) / nc;
+      if (dist[c] >= M) continue;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const ii = ci + di, jj = cj + dj;
+        if (ii < 0 || jj < 0 || ii >= nc || jj >= nc) continue;
+        const cc = jj * nc + ii;
+        if (dist[cc] < 0) { dist[cc] = dist[c] + 1; file[b++] = cc; }
+      }
+    }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      if (sol[j * n + i] !== Sol.Mont) continue;
+      const c = Math.floor(j / C) * nc + Math.floor(i / C);
+      if (!celluleLibre[c] && dist[c] < 0) sol[j * n + i] = Sol.Roc;
+    }
+  }
+
+  // ─── 10. Les arbres et les sommets (jamais sur ce qui est aménagé) ───
+  // Un masque grossier (cellules de 5 cases) de ce qui est aménagé, pour les tenir à l'écart.
+  const masque = new Uint8Array(nc * nc);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (AMENAGE.has(sol[j * n + i]) || obstacle[j * n + i]) masque[Math.floor(j / C) * nc + Math.floor(i / C)] = 1;
+  for (let c = 0; c < nc * nc; c++) if (celluleLibre[c]) masque[c] = 1;
   const libre = (x: number, y: number, r: number) => {
     const ci0 = Math.floor(ix(x - r) / C), ci1 = Math.floor(ix(x + r) / C), cj0 = Math.floor(iy(y - r) / C), cj1 = Math.floor(iy(y + r) / C);
     for (let cj = cj0; cj <= cj1; cj++) for (let ci = ci0; ci <= ci1; ci++) {
@@ -262,10 +307,11 @@ export function construireTerrain(data: IleData = ILE): Terrain {
     if (h > 0.25 || !libre(x, y, 0.6) || pres(x, y, 0.5, nonPassable)) return;
     arbres.push({ x, y, r: 0.3 + h * 0.3, sorte: 0 }); bloquer(x, y, T * 0.9);
   });
-  semer(Sol.Mont, 1.25, (x, y, h) => {
-    if (!libre(x, y, 0.95) || pres(x, y, 0.7, nonPassable)) return;
-    const s = 0.75 + h * 0.5;
-    pics.push({ x, y, s }); bloquer(x, y - 0.1, 0.38 * s);
+  // Les sommets : dessinés sur la roche (elle bloque déjà), jamais au bord d'un passage.
+  const passable = new Set<number>([Sol.Mont, Sol.Herbe, Sol.Prairie, Sol.Chemin, Sol.Sentier, ...AMENAGE]);
+  semer(Sol.Roc, 0.95, (x, y, h) => {
+    if (pres(x, y, 0.55, passable) || pres(x, y - 0.6, 0.3, passable) || pres(x, y, 0.4, nonPassable)) return;
+    pics.push({ x, y, s: 0.75 + h * 0.5 });
   });
 
   return { x0, y0, n, tuile: T, sol, obstacle, batiments, decors, arbres, pics, pointsDeVue, bateaux };

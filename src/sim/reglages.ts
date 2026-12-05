@@ -44,12 +44,13 @@ export const REGLAGES = {
   economie: {
     /** Le nombre de cases de chaque sac (décidé). */
     cases: { poches: 6, besace: 12, sac: 18, sac_marchand: 30 },
-    /** Les prix de base (en œufs) ; le prix du jour suit ce qu'il y a et ce qu'il en faut, royaume par royaume (décidé : en trichant). */
-    // L'échelle : une journée de travail rapporte environ 0,15 œuf ; une journée de nourriture en coûte environ 0,07.
+    /** Les prix de base (en œufs) ; le prix du jour suit ce qu'il y a et ce qu'il en faut, royaume par royaume (décidé : en trichant).
+     *  Décidé : un œuf d'or ne se coupe pas, tous les prix sont entiers ; on équilibre avec le nombre d'œufs et la ponte. */
+    // L'échelle : une journée de travail rapporte environ 120 œufs ; une journée de nourriture en coûte environ 70.
     prixBase: {
-      buche: 0.012, pierre: 0.012, minerai: 0.02, ble: 0.002, poisson: 0.008, mouton: 0.01, laine: 0.008, lin: 0.006, herbes: 0.002,
-      farine: 0.009, pain: 0.025, plat_poisson: 0.025, plat_mouton: 0.03, pain_poisson: 0.04, pain_mouton: 0.045, biere: 0.01,
-      potion: 0.06, outil: 0.12, besace: 0.4, sac: 0.8, sac_marchand: 2,
+      buche: 12, pierre: 12, minerai: 20, ble: 2, poisson: 8, mouton: 10, laine: 8, lin: 6, herbes: 2,
+      farine: 9, pain: 25, plat_poisson: 25, plat_mouton: 30, pain_poisson: 40, pain_mouton: 45, biere: 10,
+      potion: 60, outil: 120, besace: 400, sac: 800, sac_marchand: 2000,
     },
     /** Le stock que chaque marché trouve « normal » : au-dessous, le prix monte ; au-dessus, il baisse. */
     stockNormal: 60, stockNormalNourriture: 40,
@@ -58,7 +59,7 @@ export const REGLAGES = {
     /** Le marché d'un royaume n'achète plus au-delà de… (par objet). */
     stockMaxMarche: 250,
     /** Ce qu'une boutique garde en caisse avant de payer ses tenanciers. */
-    reserveBoutique: 1.5,
+    reserveBoutique: 1500,
     /** En voyage, on achète à manger dans la boutique la plus proche, même d'un autre royaume (à moins de… unités). */
     procheAilleurs: 8,
     /** Les bornes du prix du jour (en multiple du prix de base). */
@@ -87,21 +88,27 @@ export const REGLAGES = {
     /** Les courses s'arrêtent le soir (heure), et on abandonne une course qui dure plus de… heures. */
     finDesCourses: 21, dureeMaxCourse: 3,
     /** La paie du matin (décidé pour la garde ; provisoire pour la cour, l'intendance, les constructeurs et les armuriers, en attendant les chantiers et les commandes). */
-    paie: 0.12,
+    paie: 120,
     /** Ce que gagne un journalier aux chantiers du roi (provisoire, en attendant l'ardoise, v0.6). */
-    paieJournalier: 0.06,
+    paieJournalier: 60,
     /** L'impôt, en fin de semaine (provisoire : prélevé d'un coup, en attendant la tournée de l'intendant, v0.8) ; décidé : on donne ce qu'on a. */
     impot: 0.1,
     /** La bourse moyenne « normale » : au-dessus, l'impôt monte ; au-dessous, il baisse (décidé). */
-    bourseNormale: 1.5,
+    bourseNormale: 1500,
     /** La cotisation de la guilde, chaque semaine (provisoire). */
     cotisation: 0.1,
     /** Au-delà de ce trésor, le roi lance des chantiers (l'or retourne au marché). */
-    tresorQuiDeborde: 50,
+    tresorQuiDeborde: 50000,
     /** Les bandits ne souffrent pas de la faim (décidé) : leur faim ne descend pas sous… */
     plancherBandits: 30,
+    /** La poule pond chaque matin… œufs (qui vont au trésor de celui qui la tient). Avec le nombre d'œufs du départ, c'est ce qui règle l'économie (décidé). */
+    ponte: 1000,
+    /** Les œufs de l'île au départ (répartis à la main dans pnj.json). */
+    oeufsAuDepart: 500000,
+    /** Un marchand itinérant est ruiné sous… œufs (sans rien à vendre). */
+    marchandRuine: 50,
     /** Ce que le royaume avance à son marché (l'étal du marchand d'État) au départ, pris sur le trésor. */
-    fondsDuMarche: 8,
+    fondsDuMarche: 8000,
     /** Les chantiers du roi (provisoire) : la part des matières du marché employée chaque jour. */
     chantiersDuRoi: 0.3,
     /** Les réserves du départ (le monde ne démarre pas à vide). */

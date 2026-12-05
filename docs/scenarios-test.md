@@ -50,7 +50,7 @@
 
 ## V1 en construction — v0.5 : l'économie
 > **Nouvelles touches** : **tenir E en forêt** : récolter à la main (du bois dans un bois, des herbes dans la forêt noire ou la forêt du nord) · **E devant une boutique ouverte** : commercer (clic : 1, Maj + clic : 10) · **I** : le sac · **R** : manger. En haut à gauche : ta bourse et ta faim. **Mode triche** : les trésors, les morts de faim ; en suivant quelqu'un, sa bourse, sa faim, son outil, son sac.
-> **Les prix sont minuscules** : il n'y a que 500 œufs sur l'île, un pain vaut un peu plus d'un centième d'œuf.
+> **Les prix sont entiers** (un œuf ne se coupe pas) : il y a 500 000 œufs sur l'île, la poule en pond 1 000 par jour ; un pain vaut une douzaine à une trentaine d'œufs selon le royaume et le jour, une bûche une dizaine.
 
 ### 1. Le naufragé gagne son pain
 - **Adresse** : …/v0.3/ (la plage), puis va au bois des plaines (à l'ouest de la ville, …/v0.3/?x=71&y=60 pour aller plus vite).

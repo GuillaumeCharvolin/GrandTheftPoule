@@ -19,7 +19,7 @@ const rank = (p) => GRADES.indexOf(p.grade) * 100 - p.age;
 
 // ─── Vérifications ─────────────────────────────────────────────────────────
 const issues = [];
-const OEUFS = 500;
+const OEUFS = 500000;
 const totalOeufs = pnj.reduce((a, p) => a + (p.oeufs ?? 0), 0) + coffres.reduce((a, c) => a + c.oeufs, 0);
 if (totalOeufs !== OEUFS) issues.push(`les œufs d'or font ${totalOeufs}, et non ${OEUFS}`);
 if (poule && !byId.get(poule.tenue_par)) issues.push(`la poule est tenue par un inconnu (${poule.tenue_par})`);

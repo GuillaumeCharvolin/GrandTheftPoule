@@ -3,7 +3,7 @@
 import { expect, it } from 'vitest';
 import { creerMonde } from '../src/sim/monde';
 import { faireVivre } from '../src/sim/habitants';
-import { vieEconomique, ouEstLOr, prixDe } from '../src/sim/economie';
+import { vieEconomique, ouEstLOr, venteDans } from '../src/sim/economie';
 import { REGLAGES } from '../src/sim/reglages';
 
 const JOURS = Number((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.JOURS ?? 100);
@@ -20,12 +20,15 @@ it(`${JOURS} jours sans joueur : personne ne meurt de faim, l'or circule`, () =>
       const or = ouEstLOr(eco, m.habitants);
       const faim = m.habitants.filter((h) => !h.eco.mort && h.p.role !== 'bandit');
       const affames = faim.filter((h) => h.eco.faim <= 0).length;
-      console.log(`jour ${jour} : ${Object.entries(or).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(' · ')} | affamés ${affames} | pain plaines ${prixDe(eco, 'plaines', 'pain').toFixed(3)} · plat port ${prixDe(eco, 'port', 'plat_poisson').toFixed(3)} · mouton montagnes ${prixDe(eco, 'montagnes', 'mouton').toFixed(3)}`);
+      console.log(`jour ${jour} : ${Object.entries(or).map(([k, v]) => `${k} ${v}`).join(' · ')} | affamés ${affames} | pain plaines ${venteDans(eco, 'plaines', 'pain')} · plat port ${venteDans(eco, 'port', 'plat_poisson')} · mouton montagnes ${venteDans(eco, 'montagnes', 'mouton')}`);
     }
   }
   console.log(`(${JOURS} jours en ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
   console.log(eco.journal.slice(0, 20).join('\n'));
-  // L'or ne se crée pas (seule la poule pond, un œuf par jour) et ne se perd pas.
-  expect(total()).toBeCloseTo(depart + JOURS, 0);
+  // Un œuf ne se coupe pas (décidé) : toutes les bourses, caisses et trésors sont des nombres entiers.
+  const montants = [...m.habitants.map((h) => h.eco.bourse), ...eco.boutiques.map((b) => b.caisse), ...Object.values(eco.tresors)];
+  expect(montants.filter((n) => !Number.isInteger(n))).toEqual([]);
+  // L'or ne se crée pas (seule la poule pond) et ne se perd pas.
+  expect(total()).toBe(depart + JOURS * REGLAGES.economie.ponte);
   expect(eco.journal.filter((l) => l.includes('mort de faim'))).toEqual([]);
 }, 600_000);

@@ -28,7 +28,7 @@ it('le naufragé : du bois à la main, vendu au marché, un pain acheté et mang
 
 it("une besace achetée se met sur le dos : 12 cases", () => {
   const m = creerMonde(), j = m.joueur;
-  j.bourse = 5;
+  j.bourse = 5000;
   const marche = m.economie.boutiques.find((b) => b.id === 'marche_plaines')!;
   expect(acheterJoueur(m, marche, 'besace', 1)).toBe(1);
   expect(j.sac.taille).toBe('besace');

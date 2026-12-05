@@ -6,8 +6,8 @@ import { manger } from '../sim/economie';
 import { capacite, OBJETS, type IdObjet } from '../sim/objets';
 
 const POLICE = 'DejaVu Sans, sans-serif';
-/** Un montant en œufs d'or (les petits prix avec trois décimales : un pain vaut un peu plus d'un centième d'œuf). */
-export const oeufs = (n: number): string => `${n.toFixed(n > 0 && n < 0.1 ? 3 : 2).replace('.', ',')} œuf${n >= 2 ? 's' : ''}`;
+/** Un montant en œufs d'or (décidé : un œuf ne se coupe pas ; les grands nombres avec une espace : 12 500). */
+export const oeufs = (n: number): string => `${Math.floor(n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} œuf${n >= 2 ? 's' : ''}`;
 
 /** Le panneau d'échange : à gauche ce que la boutique vend, à droite ce qu'on peut lui vendre. Clic : 1 ; Maj + clic : 10. */
 export class PanneauEchange {

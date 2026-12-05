@@ -99,7 +99,7 @@
 - *Voit* : la faim au HUD (joueur), un PNJ affamé qui le montre. *Liens* : S3, S16 (la faim fait des bandits).
 
 ### S7. L'argent : l'œuf d'or
-- **La monnaie, ce sont les œufs d'or de la poule** : pas de pièces. **Tout l'or de l'île, c'est ce qu'elle a pondu** ; **le monde commence avec les œufs déjà pondus, répartis de manière logique**. **Le seul or qui entre est l'œuf du jour** (S18). **500 œufs au départ, répartis à la main de manière cohérente** (*`pnj.json` : la bourse de chaque PNJ selon sa richesse, les trésors, le coffre de la guilde, les butins des bandes ; récapitulatif dans `pnj.md`*), **puis le prologue les fait circuler** (S18). *⚠️ Voir §5.1 : ce n'est plus tout à fait « l'or fixe ».*
+- **La monnaie, ce sont les œufs d'or de la poule** : pas de pièces. **Tout l'or de l'île, c'est ce qu'elle a pondu** ; **le monde commence avec les œufs déjà pondus, répartis de manière logique**. **Le seul or qui entre est l'œuf du jour** (S18). **500 000 œufs au départ, répartis à la main de manière cohérente** (*décidé : **un œuf d'or ne se coupe pas, tous les prix sont entiers** ; on équilibre avec le nombre d'œufs du départ et la ponte de la poule ; un pain vaut environ 25 œufs, une journée de travail environ 120*) (*`pnj.json` : la bourse de chaque PNJ selon sa richesse, les trésors, le coffre de la guilde, les butins des bandes ; récapitulatif dans `pnj.md`*), **puis le prologue les fait circuler** (S18). *⚠️ Voir §5.1 : ce n'est plus tout à fait « l'or fixe ».*
 - **Les prix évoluent et sont calculés par royaume**, **en trichant** : le jeu connaît les quantités et fixe les prix pour équilibrer (*forme : prix de base × ce qu'il en faut ÷ ce qu'il y en a*).
 - **Où l'or s'entasse dit si l'économie marche** (le roi garde tout, les bandits ont tout…) : **c'est notre diagnostic**.
 - **Les flux** : l'impôt (S14), la paie des gardes, la cotisation de la guilde (S17), les chantiers du roi (qui remettent l'or en circulation), les ventes, les commandes.
@@ -192,14 +192,14 @@
 - *Voit* : les marchands sur les chemins, la marque de la guilde, le comptoir (lieu de savoir : toutes les transactions). *Liens* : S7, S8, S14, S16.
 
 ### S18. La poule aux œufs d'or
-- **Unique ; elle pond un œuf par jour** (*chaque matin*) ; **pas besoin de blé** ; **elle appartient à qui la tient** (on peut la porter, la cacher, la voler, la vendre).
+- **Unique ; elle pond chaque matin** (*1 000 œufs, un réglage : avec le nombre d'œufs du départ, c'est ce qui équilibre l'économie*) ; **pas besoin de blé** ; **elle appartient à qui la tient** (on peut la porter, la cacher, la voler, la vendre).
 - **On sait quel royaume la tient ; si ce sont des bandits ou un particulier, il faut chercher.** **On l'apprend par les yeux** : *celui qui la tient l'emmène avec lui* (**le chef de bande la porte quand il va commercer**), **donc tôt ou tard, quelqu'un la voit et ça se sait** ; *un garde qui l'apprend le dit à son roi ; un roi qui ne sait pas écrit « retrouver la poule » sur l'ardoise (un haut fait)*.
 - **Elle circule par la convoitise et l'usure** : *l'usure monte avec le temps et les ennuis (vols tentés, raids, rois fâchés) ; au-delà de ce que ses traits supportent, il la vend au plus offrant*. **Pas de fugue, pas de nids.**
 - **Qui l'obtient la possède** (n'importe qui). **Le roi du royaume essaie de la lui racheter**, *jusqu'à aller négocier lui-même*.
 - **L'usure touche tout le monde, et bien plus vite selon qui l'on est** : **les rois sont ceux qui la gardent le plus longtemps** (*un paysan, un marchand, un garde la revendent vite*).
 - **Les marchands de la guilde refusent de l'acheter** (décidé : elle attire la convoitise).
 - **Chez les bandits** : **le chef ne négocie pas avec les siens, il la prend directement** ; **les bandits la perdent par un raid** (*un royaume peut raider un camp*) **ou parce que le chef, usé, la vend à un marchand** (*pas à la guilde, qui refuse*).
-- **Au départ** : **un prologue simulé** (validé) : *la poule chez le roi des montagnes et les 500 œufs répartis à la main, puis le monde tourne sans le joueur pendant une à deux années ; quand le naufragé arrive, tout est là où la simulation l'a laissé.*
+- **Au départ** : **un prologue simulé** (validé) : *la poule chez le roi des montagnes et les 500 000 œufs répartis à la main, puis le monde tourne sans le joueur pendant une à deux années ; quand le naufragé arrive, tout est là où la simulation l'a laissé.*
 - *Voit* : qui la tient (carnet), le roi usé qui le dit. *Liens* : S7, S14, S19.
 
 ### S19. La guerre et les alliances
@@ -282,7 +282,7 @@
 | 3 | « Une poule lâchée » comme outil | **retirée** : la seule poule, c'est **la poule aux œufs d'or** |
 | 4 | Le joueur à 50 ans (la fin, ou son enfant ?) | **une option laissée au joueur**, comme ses traits de départ : **des choix traités à part, jamais centraux, à ajouter plus tard** |
 | 5 | Le couple qui vend sa maison au roi | **les couples n'ont pas de raison de vendre** : *la maison vide attend un enfant devenu adulte ; sinon, elle revient au roi à la mort de ses propriétaires* |
-| 6 | La poule au départ, les œufs déjà pondus | **500 œufs répartis à la main** (`pnj.json`), puis **le prologue simulé** (S18) |
+| 6 | La poule au départ, les œufs déjà pondus | **500 000 œufs répartis à la main** (`pnj.json`), puis **le prologue simulé** (S18) |
 | 7 | La semaine de 5 jours, l'année de 10 jours | **oui, à ajuster si ça marche mal** |
 | 8 | Les rangs sociaux (habitant, notable…) | **disparaissent** : le statut, ce sont **les places, les grades et les traits d'histoire** (`15`) |
 | 9 | L'écrémage de la V1 (§8) | **plus tard** |
@@ -293,7 +293,7 @@
 |---|---|---|
 | **La population s'effondre** | ~~les naissances demandent du fer~~ → **réglé en grande partie** par la nouvelle règle (un enfant dès le stade 2, donc la pierre) ; reste : une mort de vieillesse tous les 2-3 jours | **les durées se règlent en simulant** (décidé) |
 | **L'or s'entasse** | trésors (impôt), guilde (cotisations), coffres des riches | **les chantiers du roi** (déjà décidé) ; *la guilde doit aussi dépenser (améliorer le comptoir ?)* |
-| **L'or gonfle** | un œuf par jour, sans jamais disparaître | *les prix calculés absorbent ; régler la valeur d'un œuf par rapport au stock de départ* |
+| **L'or gonfle** | la ponte du jour, sans jamais disparaître | *les prix calculés absorbent ; régler la ponte et les œufs du départ (décidé : c'est par là qu'on équilibre, un œuf ne se coupe pas)* |
 | **La spirale de la misère** | faim → bandits → embuscades → prix → faim | la chasse aux bandits, le retour des bandits, *l'impôt qui baisse quand le peuple est pauvre* |
 | **Le trésor vide** | plus de paie → plus de garde → plus de protection | *renvoyer la réserve d'abord (décidé) ; vendre ce qui est libre* |
 | **Les plaines, grenier unique** | toute la bonne nourriture passe par la farine | *c'est voulu (une cible stratégique) ; vérifier que le port et les montagnes survivent sans elle (recettes aux herbes)* |

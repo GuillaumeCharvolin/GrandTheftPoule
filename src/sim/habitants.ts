@@ -220,7 +220,7 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
   for (const h of habitants) {
     if (h.eco.mort) continue;
     // Le marchand ruiné (plus un œuf, plus rien à vendre) devient journalier (décidé) : il récolte à la main.
-    if (h.p.role === 'marchand' && h.travail?.facon === 'tournee' && h.eco.bourse < 0.05 && !h.eco.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture')) {
+    if (h.p.role === 'marchand' && h.travail?.facon === 'tournee' && h.eco.bourse < REGLAGES.economie.marchandRuine && !h.eco.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture')) {
       h.p = { ...h.p, role: 'journalier', travail: null };
       h.travail = travailDeJournalier(nv.t, nv, [h.x, h.y]);
       eco?.journal.push(`${h.p.prenom} ${h.p.nom}, ruiné, devient journalier`);

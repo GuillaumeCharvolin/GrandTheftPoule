@@ -1,12 +1,13 @@
 # Met le jeu en ligne sur GitHub Pages, en deux versions :
 #   - la version stable (branche main)      → https://guillaumecharvolin.github.io/GrandTheftPoule/
-#   - la version en développement (v0.2)   → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/
-# Un push sur l'une ou l'autre branche reconstruit les deux (après les tests).
+#   - le MVP terminé (v0.2)                 → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/
+#   - la V1 en construction (v0.3)          → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/
+# Un push sur l'une des branches reconstruit tout (après les tests).
 name: Mettre le jeu en ligne
 
 on:
   push:
-    branches: [main, v0.2]
+    branches: [main, v0.2, v0.3]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +31,10 @@ jobs:
         with:
           ref: v0.2
           path: next
+      - uses: actions/checkout@v4
+        with:
+          ref: v0.3
+          path: v03
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -39,11 +44,15 @@ jobs:
       - name: Version en développement (v0.2)
         working-directory: next
         run: npm ci && npm test && npm run build
+      - name: La V1 en construction (v0.3)
+        working-directory: v03
+        run: npm ci && npm test && npm run build
       - name: Assembler le site
         run: |
-          mkdir -p site/v0.2
+          mkdir -p site/v0.2 site/v0.3
           cp -r stable/dist/* site/
           cp -r next/dist/* site/v0.2/
+          cp -r v03/dist/* site/v0.3/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

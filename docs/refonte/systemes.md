@@ -38,6 +38,7 @@
   - **Identité visuelle** : **les toits ont la couleur du royaume** (chaume dans les plaines, bois goudronné au port, lauze dans les montagnes) ; **l'extérieur de la maison change selon son palier** (à faire avec le graphisme).
   - **Les camps de bandits** (`camp-lac.json`, `camp-montagne.json`, `camp-foret.json`) : **le lac dort sur ses bateaux et sous des tentes, avec un petit port** ; **les montagnes dorment dans des grottes** ; **la forêt dort sous des tentes et dans des cabanes dans les arbres**. *Chaque camp : un feu, un couchage par bandit, le butin chez le chef, un poste de guet qui voit le chemin proche, deux lieux d'embuscade ; à environ 1 min du chemin, par un sentier.*
 - **Les chemins dans les forêts** (**validé**) : *dans la forêt noire, le chemin 1 est une piste étroite sous un couvert épais, **où l'on voit comme au crépuscule** (la vue réduite de la nuit, déjà dans le MVP), coupée de deux clairières ; hors de la piste, on passe lentement. Dans la forêt du nord, le chemin 3 est un chemin de collines : on voit loin sur les crêtes, mal dans les creux.*
+- **Le rythme cible** : **sa maison en 2 h de jeu, chevalier en 6 h, roi en 10 h** (pour un joueur qui découvre) ; **une demi-journée de marche d'un royaume à l'autre**.
 - **Le temps** : **une journée = 10 minutes** ; *une semaine = 5 jours (repris de la v0.2)* ; ***une année = 10 jours*** (*proposition, ~1 h 40*).
 - **L'âge** : **on naît à 10 ans et on travaille tout de suite** ; jeune (10-20), adulte (20-40), vieux (40-50) ; **mort de vieillesse à 50 ans**.
 - **Les mêmes lois partout.**
@@ -378,4 +379,4 @@
 **Décision de l'utilisateur : pas d'écrémage, mais une feuille de route vers la V1, puis la V2** (la V2 remplace la « v10 »). **Validée** (`feuille-de-route.md`) : * la V1 est le jeu complet sans la guerre ni la guilde (l'île, les habitants, l'économie, les familles, les gens, le pouvoir, la loi, la poule et le prologue, trois chemins vers le trône) ; la V2 ajoute la guerre (raids, capture, alliances), la guilde, les ambitions complètes, les paliers partout, les traits complets, les options du joueur, les graphismes.*
 
 ## 9. Les questions encore ouvertes
-1. **Les deux questions de rythme** (`feuille-de-route.md` §6.3) : le temps pour avoir sa maison, une place, devenir chevalier, roi ; la durée des trajets.
+- *Aucune.* **Le rythme cible** (décidé, `feuille-de-route.md` §6.3) : **sa maison en 2 h de jeu, chevalier en 6 h, roi en 10 h** (pour un joueur qui découvre) ; **une demi-journée de marche d'un royaume à l'autre**.

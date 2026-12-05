@@ -84,3 +84,7 @@
 ### 6.3 Deux questions de gameplay qui orientent les réglages
 1. ***Le rythme de la partie*** *: en combien de temps de jeu le joueur devrait-il, en jouant bien, **avoir sa maison**, **une place** (garde, artisan), **devenir chevalier**, **devenir roi** ? Un ordre de grandeur suffit (« une heure », « une soirée », « plusieurs soirées »). C'est ce qui règle tous les prix et toutes les durées.*
 2. ***Les trajets*** *: aujourd'hui, **une journée dure 10 minutes**, et **un royaume est à 5 ou 6 minutes du suivant : la moitié d'une journée de marche**. Un marchand fait donc un aller-retour par jour au plus. C'est le rythme voulu, ou l'île doit-elle se traverser plus vite ?*
+
+**Réponses de l'utilisateur (décidé)** :
+1. **Le rythme, pour un joueur qui découvre tout** : **sa maison en 2 heures**, **chevalier en 6 heures**, **roi en 10 heures**. *(Avec une journée de 10 minutes : la maison vers le 12ᵉ jour, chevalier vers le 36ᵉ, roi vers le 60ᵉ, soit environ 6 années de jeu ; une place de garde ou d'artisan se situe entre la maison et la chevalerie, à régler.)*
+2. **Les trajets** : **une demi-journée d'un royaume à l'autre, un aller-retour par jour : validé.**

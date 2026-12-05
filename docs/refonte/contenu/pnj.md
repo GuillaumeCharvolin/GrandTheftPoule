@@ -54,6 +54,17 @@
 | aisé | 17 | 13 | 9 | 2 |
 | riche | 3 | 4 | 4 | 1 |
 
+| Œufs d'or (500 en tout) | Les plaines | Les montagnes | Le port | Hors des royaumes |
+|---|---|---|---|---|
+| dans la bourse des pauvres | 8 | 7 | 6 | 10 |
+| dans la bourse des modestes | 34 | 21 | 18 | 6 |
+| dans la bourse des aisés | 45 | 36 | 27 | 7 |
+| dans la bourse des riches | 27 | 34 | 34 | 10 |
+| **dans les bourses** | **114** | **98** | **85** | **33** |
+| dans les coffres | le trésor des plaines : 45 | le trésor des montagnes : 45 | le trésor du port : 40 | le coffre de la guilde : 25, le butin du lac : 5, le butin de la forêt : 5, le butin des montagnes : 5 |
+
+**La poule** : tenue par Bohémond de Rochefière (au départ du prologue : chez le roi des montagnes ; puis le monde tourne sans le joueur).
+
 | Outil au départ | Les plaines | Les montagnes | Le port | Hors des royaumes |
 |---|---|---|---|---|
 | aucun (à la main) | 8 | 5 | 4 |  |
@@ -65,232 +76,232 @@
 
 ### Château
 
-| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |
-|---|---|---|---|---|---|---|---|---|
-| **Aldric de Plainval** ♂ | 47 ans (vieux) | noblesse | roi | plaines_cour | chateau_plaines (logement) | époux·se de Béatrix de Plainval | 0 | riche |
-| **Béatrix de Plainval** ♀ | 45 ans (vieux) | noblesse | conjoint | plaines_cour | chateau_plaines (logement) | époux·se de Aldric de Plainval | 0 | riche |
-| **Isaure de Plainval** ♀ | 18 ans (jeune) | noblesse | héritier | plaines_cour | chateau_plaines (logement) | enfant de Aldric de Plainval et Béatrix de Plainval | 0 | riche |
-| **Godefroy de Briseserpolet** ♂ | 33 ans (adulte) | noblesse | chevalier | plaines_cour | chateau_plaines (logement) | — | 3 | aisé |
-| **Yolande de Fierlance** ♀ | 29 ans (adulte) | noblesse | chevalier | plaines_cour | chateau_plaines (logement) | — | 3 | aisé |
-| **Ermengarde Comptebien** ♀ | 36 ans (adulte) | intendant | intendant | plaines_intendance | chateau_plaines (logement) | — | 0 | aisé |
-| **Barnabé Plumet** ♂ | 17 ans (jeune) | intendant | clerc | plaines_intendance | chateau_plaines (logement) | — | 0 | modeste |
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Aldric de Plainval** ♂ | 47 ans (vieux) | noblesse | roi | plaines_cour | chateau_plaines (logement) | époux·se de Béatrix de Plainval | 0 | riche | 13 |
+| **Béatrix de Plainval** ♀ | 45 ans (vieux) | noblesse | conjoint | plaines_cour | chateau_plaines (logement) | époux·se de Aldric de Plainval | 0 | riche | 7 |
+| **Isaure de Plainval** ♀ | 18 ans (jeune) | noblesse | héritier | plaines_cour | chateau_plaines (logement) | enfant de Aldric de Plainval et Béatrix de Plainval | 0 | riche | 7 |
+| **Godefroy de Briseserpolet** ♂ | 33 ans (adulte) | noblesse | chevalier | plaines_cour | chateau_plaines (logement) | — | 3 | aisé | 3 |
+| **Yolande de Fierlance** ♀ | 29 ans (adulte) | noblesse | chevalier | plaines_cour | chateau_plaines (logement) | — | 3 | aisé | 3 |
+| **Ermengarde Comptebien** ♀ | 36 ans (adulte) | intendant | intendant | plaines_intendance | chateau_plaines (logement) | — | 0 | aisé | 3 |
+| **Barnabé Plumet** ♂ | 17 ans (jeune) | intendant | clerc | plaines_intendance | chateau_plaines (logement) | — | 0 | modeste | 2 |
 
 ### Ville
 
-| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |
-|---|---|---|---|---|---|---|---|---|
-| **Aymeric de Hautepierre** ♂ | 35 ans (adulte) | garde | capitaine | plaines_garde | maison_hautepierre (2) | époux·se de Clémence de Hautepierre | 3 | aisé |
-| **Hugo Ferrand** ♂ | 32 ans (adulte) | garde | sergent | plaines_garde | caserne_plaines (logement) | — | 2 | modeste |
-| **Agnès Rudebrise** ♀ | 28 ans (adulte) | garde | sergent | plaines_garde | caserne_plaines (logement) | — | 2 | modeste |
-| **Thibaut Lagrille** ♂ | 26 ans (adulte) | garde | garde | plaines_garde | caserne_plaines (logement) | — | 2 | modeste |
-| **Gautier Roussel** ♂ | 30 ans (adulte) | garde | garde | plaines_garde | caserne_plaines (logement) | — | 2 | modeste |
-| **Roland Grosbras** ♂ | 37 ans (adulte) | garde | garde | plaines_garde | caserne_plaines (logement) | — | 2 | modeste |
-| **Martin Courtepaille** ♂ | 24 ans (adulte) | garde | garde | plaines_garde | caserne_plaines (logement) | — | 2 | modeste |
-| **Josselin Piedferme** ♂ | 21 ans (adulte) | garde | garde | plaines_garde | caserne_plaines (logement) | — | 2 | modeste |
-| **Hélène Lafronde** ♀ | 27 ans (adulte) | garde | garde | plaines_garde | caserne_plaines (logement) | — | 2 | modeste |
-| **Gaucher Petitpas** ♂ | 16 ans (jeune) | garde | recrue | plaines_garde | caserne_plaines (logement) | — | 1 | pauvre |
-| **Mahaut Tournevent** ♀ | 15 ans (jeune) | garde | recrue | plaines_garde | caserne_plaines (logement) | — | 1 | pauvre |
-| **Mathilde Boncru** ♀ | 39 ans (adulte) | tavernier | — | — | taverne_plaines (logement) | — | 2 | aisé |
-| **Jeannot Verseau** ♂ | 17 ans (jeune) | tavernier | — | — | taverne_plaines (logement) | — | 1 | pauvre |
-| **Anselme Copeau** ♂ | 44 ans (vieux) | outilleur | — | — | maison_copeau (2) | — | 3 | aisé |
-| **Ivon Tenaille** ♂ | 29 ans (adulte) | outilleur | — | — | maison_tenaille (2) | — | 2 | modeste |
-| **Clémence de Hautepierre** ♀ | 31 ans (adulte) | outilleur | — | — | maison_hautepierre (2) | époux·se de Aymeric de Hautepierre | 2 | aisé |
-| **Lison Copeau** ♀ | 14 ans (jeune) | outilleur | — | — | maison_copeau (2) | — | 1 | pauvre |
-| **Perrine Troquet** ♀ | 34 ans (adulte) | marchand | — | — | maison_troquet (1) | — | 1 | modeste |
-| **Baudri Souche** ♂ | 33 ans (adulte) | bûcheron | — | — | maison_souche (1) | — | 2 | modeste |
-| **Perrin Sansterre** ♂ | 19 ans (jeune) | journalier | — | — | taverne_plaines (logement) | — | 0 | pauvre |
-| **Hodierne Vadrouille** ♀ | 18 ans (jeune) | journalier | — | — | taverne_plaines (logement) | — | 0 | pauvre |
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Aymeric de Hautepierre** ♂ | 35 ans (adulte) | garde | capitaine | plaines_garde | maison_hautepierre (2) | époux·se de Clémence de Hautepierre | 3 | aisé | 3 |
+| **Hugo Ferrand** ♂ | 32 ans (adulte) | garde | sergent | plaines_garde | caserne_plaines (logement) | — | 2 | modeste | 2 |
+| **Agnès Rudebrise** ♀ | 28 ans (adulte) | garde | sergent | plaines_garde | caserne_plaines (logement) | — | 2 | modeste | 2 |
+| **Thibaut Lagrille** ♂ | 26 ans (adulte) | garde | garde | plaines_garde | caserne_plaines (logement) | — | 2 | modeste | 2 |
+| **Gautier Roussel** ♂ | 30 ans (adulte) | garde | garde | plaines_garde | caserne_plaines (logement) | — | 2 | modeste | 2 |
+| **Roland Grosbras** ♂ | 37 ans (adulte) | garde | garde | plaines_garde | caserne_plaines (logement) | — | 2 | modeste | 2 |
+| **Martin Courtepaille** ♂ | 24 ans (adulte) | garde | garde | plaines_garde | caserne_plaines (logement) | — | 2 | modeste | 2 |
+| **Josselin Piedferme** ♂ | 21 ans (adulte) | garde | garde | plaines_garde | caserne_plaines (logement) | — | 2 | modeste | 2 |
+| **Hélène Lafronde** ♀ | 27 ans (adulte) | garde | garde | plaines_garde | caserne_plaines (logement) | — | 2 | modeste | 2 |
+| **Gaucher Petitpas** ♂ | 16 ans (jeune) | garde | recrue | plaines_garde | caserne_plaines (logement) | — | 1 | pauvre | 1 |
+| **Mahaut Tournevent** ♀ | 15 ans (jeune) | garde | recrue | plaines_garde | caserne_plaines (logement) | — | 1 | pauvre | 1 |
+| **Mathilde Boncru** ♀ | 39 ans (adulte) | tavernier | — | — | taverne_plaines (logement) | — | 2 | aisé | 3 |
+| **Jeannot Verseau** ♂ | 17 ans (jeune) | tavernier | — | — | taverne_plaines (logement) | — | 1 | pauvre | 1 |
+| **Anselme Copeau** ♂ | 44 ans (vieux) | outilleur | — | — | maison_copeau (2) | — | 3 | aisé | 3 |
+| **Ivon Tenaille** ♂ | 29 ans (adulte) | outilleur | — | — | maison_tenaille (2) | — | 2 | modeste | 2 |
+| **Clémence de Hautepierre** ♀ | 31 ans (adulte) | outilleur | — | — | maison_hautepierre (2) | époux·se de Aymeric de Hautepierre | 2 | aisé | 3 |
+| **Lison Copeau** ♀ | 14 ans (jeune) | outilleur | — | — | maison_copeau (2) | — | 1 | pauvre | 1 |
+| **Perrine Troquet** ♀ | 34 ans (adulte) | marchand | — | — | maison_troquet (1) | — | 1 | modeste | 2 |
+| **Baudri Souche** ♂ | 33 ans (adulte) | bûcheron | — | — | maison_souche (1) | — | 2 | modeste | 2 |
+| **Perrin Sansterre** ♂ | 19 ans (jeune) | journalier | — | — | taverne_plaines (logement) | — | 0 | pauvre | 1 |
+| **Hodierne Vadrouille** ♀ | 18 ans (jeune) | journalier | — | — | taverne_plaines (logement) | — | 0 | pauvre | 1 |
 
 ### Hameau des moulins
 
-| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |
-|---|---|---|---|---|---|---|---|---|
-| **Raoul Gerbier** ♂ | 46 ans (vieux) | fermier | — | — | maison_gerbier (2) | époux·se de Berthe Gerbier | 2 | aisé |
-| **Berthe Gerbier** ♀ | 43 ans (vieux) | fermier | — | — | maison_gerbier (2) | époux·se de Raoul Gerbier | 2 | aisé |
-| **Jacquemin Meule** ♂ | 38 ans (adulte) | meunier | — | — | maison_meule (2) | époux·se de Ysabeau Meule | 2 | aisé |
-| **Ysabeau Meule** ♀ | 35 ans (adulte) | meunier | — | — | maison_meule (2) | époux·se de Jacquemin Meule | 2 | aisé |
-| **Odon Farinier** ♂ | 45 ans (vieux) | meunier | — | — | maison_farinier (1) | — | 2 | modeste |
-| **Fulbert Pétrin** ♂ | 33 ans (adulte) | meunier | — | — | maison_petrin (3) | époux·se de Aude Pétrin | 2 | aisé |
-| **Pierrot Pétrin** ♂ | 12 ans (jeune) | meunier | — | — | maison_petrin (3) | enfant de Fulbert Pétrin et Aude Pétrin | 1 | aisé |
-| **Marguerite Blutoir** ♀ | 31 ans (adulte) | meunier | — | — | maison_blutoir (1) | — | 1 | modeste |
-| **Aude Pétrin** ♀ | 30 ans (adulte) | meunier | — | — | maison_petrin (3) | époux·se de Fulbert Pétrin | 2 | aisé |
-| **Gervais Labêche** ♂ | 36 ans (adulte) | fermier | — | — | maison_labeche (3) | époux·se de Jehanne Labêche | 2 | modeste |
-| **Jehanne Labêche** ♀ | 34 ans (adulte) | fermier | — | — | maison_labeche (3) | époux·se de Gervais Labêche | 2 | modeste |
-| **Colin Labêche** ♂ | 13 ans (jeune) | fermier | — | — | maison_labeche (3) | enfant de Gervais Labêche et Jehanne Labêche | 1 | modeste |
-| **Margot Labêche** ♀ | 11 ans (jeune) | fermier | — | — | maison_labeche (3) | enfant de Gervais Labêche et Jehanne Labêche | 0 | modeste |
-| **Josse Sillon** ♂ | 29 ans (adulte) | fermier | — | — | maison_sillon (2) | époux·se de Guillemette Sillon | 1 | modeste |
-| **Guillemette Sillon** ♀ | 27 ans (adulte) | fermier | — | — | maison_sillon (2) | époux·se de Josse Sillon | 1 | modeste |
-| **Arnoul Glaneur** ♂ | 19 ans (jeune) | fermier | — | — | maison_glaneur (1) | — | 1 | pauvre |
-| **Ermessinde Motte** ♀ | 42 ans (vieux) | fermier | — | — | maison_motte (2) | — | 1 | modeste |
-| **Thomas Javelle** ♂ | 38 ans (adulte) | fermier | — | — | maison_javelle (3) | époux·se de Alix Javelle | 3 | aisé |
-| **Alix Javelle** ♀ | 35 ans (adulte) | fermier | — | — | maison_javelle (3) | époux·se de Thomas Javelle | 2 | aisé |
-| **Tiphaine Javelle** ♀ | 12 ans (jeune) | fermier | — | — | maison_javelle (3) | enfant de Thomas Javelle et Alix Javelle | 1 | aisé |
-| **Enguerrand Lécorce** ♂ | 31 ans (adulte) | bûcheron | — | — | maison_lecorce (1) | — | 2 | modeste |
-| **Perceval Fendoir** ♂ | 16 ans (jeune) | bûcheron | — | — | maison_lecorce (1) | — | 1 | pauvre |
-| **Sybille Cognée** ♀ | 28 ans (adulte) | bûcheron | — | — | maison_cognee (1) | — | 1 | modeste |
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Raoul Gerbier** ♂ | 46 ans (vieux) | fermier | — | — | maison_gerbier (2) | époux·se de Berthe Gerbier | 2 | aisé | 3 |
+| **Berthe Gerbier** ♀ | 43 ans (vieux) | fermier | — | — | maison_gerbier (2) | époux·se de Raoul Gerbier | 2 | aisé | 3 |
+| **Jacquemin Meule** ♂ | 38 ans (adulte) | meunier | — | — | maison_meule (2) | époux·se de Ysabeau Meule | 2 | aisé | 3 |
+| **Ysabeau Meule** ♀ | 35 ans (adulte) | meunier | — | — | maison_meule (2) | époux·se de Jacquemin Meule | 2 | aisé | 3 |
+| **Odon Farinier** ♂ | 45 ans (vieux) | meunier | — | — | maison_farinier (1) | — | 2 | modeste | 2 |
+| **Fulbert Pétrin** ♂ | 33 ans (adulte) | meunier | — | — | maison_petrin (3) | époux·se de Aude Pétrin | 2 | aisé | 3 |
+| **Pierrot Pétrin** ♂ | 12 ans (jeune) | meunier | — | — | maison_petrin (3) | enfant de Fulbert Pétrin et Aude Pétrin | 1 | aisé | 0 |
+| **Marguerite Blutoir** ♀ | 31 ans (adulte) | meunier | — | — | maison_blutoir (1) | — | 1 | modeste | 1 |
+| **Aude Pétrin** ♀ | 30 ans (adulte) | meunier | — | — | maison_petrin (3) | époux·se de Fulbert Pétrin | 2 | aisé | 3 |
+| **Gervais Labêche** ♂ | 36 ans (adulte) | fermier | — | — | maison_labeche (3) | époux·se de Jehanne Labêche | 2 | modeste | 1 |
+| **Jehanne Labêche** ♀ | 34 ans (adulte) | fermier | — | — | maison_labeche (3) | époux·se de Gervais Labêche | 2 | modeste | 1 |
+| **Colin Labêche** ♂ | 13 ans (jeune) | fermier | — | — | maison_labeche (3) | enfant de Gervais Labêche et Jehanne Labêche | 1 | modeste | 0 |
+| **Margot Labêche** ♀ | 11 ans (jeune) | fermier | — | — | maison_labeche (3) | enfant de Gervais Labêche et Jehanne Labêche | 0 | modeste | 0 |
+| **Josse Sillon** ♂ | 29 ans (adulte) | fermier | — | — | maison_sillon (2) | époux·se de Guillemette Sillon | 1 | modeste | 1 |
+| **Guillemette Sillon** ♀ | 27 ans (adulte) | fermier | — | — | maison_sillon (2) | époux·se de Josse Sillon | 1 | modeste | 1 |
+| **Arnoul Glaneur** ♂ | 19 ans (jeune) | fermier | — | — | maison_glaneur (1) | — | 1 | pauvre | 1 |
+| **Ermessinde Motte** ♀ | 42 ans (vieux) | fermier | — | — | maison_motte (2) | — | 1 | modeste | 1 |
+| **Thomas Javelle** ♂ | 38 ans (adulte) | fermier | — | — | maison_javelle (3) | époux·se de Alix Javelle | 3 | aisé | 3 |
+| **Alix Javelle** ♀ | 35 ans (adulte) | fermier | — | — | maison_javelle (3) | époux·se de Thomas Javelle | 2 | aisé | 3 |
+| **Tiphaine Javelle** ♀ | 12 ans (jeune) | fermier | — | — | maison_javelle (3) | enfant de Thomas Javelle et Alix Javelle | 1 | aisé | 0 |
+| **Enguerrand Lécorce** ♂ | 31 ans (adulte) | bûcheron | — | — | maison_lecorce (1) | — | 2 | modeste | 1 |
+| **Perceval Fendoir** ♂ | 16 ans (jeune) | bûcheron | — | — | maison_lecorce (1) | — | 1 | pauvre | 1 |
+| **Sybille Cognée** ♀ | 28 ans (adulte) | bûcheron | — | — | maison_cognee (1) | — | 1 | modeste | 1 |
 
 ## Les montagnes
 
 ### Salle du trône
 
-| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |
-|---|---|---|---|---|---|---|---|---|
-| **Bohémond de Rochefière** ♂ | 41 ans (vieux) | noblesse | roi | montagnes_cour | donjon_montagnes (logement) | époux·se de Adélaïde de Rochefière | 3 | riche |
-| **Adélaïde de Rochefière** ♀ | 38 ans (adulte) | noblesse | conjoint | montagnes_cour | donjon_montagnes (logement) | époux·se de Bohémond de Rochefière | 0 | riche |
-| **Tancrède de Rochefière** ♂ | 19 ans (jeune) | noblesse | héritier | montagnes_cour | donjon_montagnes (logement) | enfant de Bohémond de Rochefière et Adélaïde de Rochefière | 2 | riche |
-| **Hildegarde de Roquebrune** ♀ | 34 ans (adulte) | noblesse | chevalier | montagnes_cour | donjon_montagnes (logement) | — | 3 | aisé |
-| **Bertrand Durécu** ♂ | 30 ans (adulte) | noblesse | chevalier | montagnes_cour | donjon_montagnes (logement) | — | 3 | aisé |
-| **Amaury Fortpaulx** ♂ | 26 ans (adulte) | noblesse | chevalier | montagnes_cour | donjon_montagnes (logement) | — | 3 | aisé |
-| **Galeran de Crêtenoire** ♂ | 39 ans (adulte) | noblesse | chevalier | montagnes_cour | donjon_montagnes (logement) | — | 3 | aisé |
-| **Gontran Sacdor** ♂ | 46 ans (vieux) | intendant | intendant | montagnes_intendance | donjon_montagnes (logement) | — | 0 | aisé |
-| **Eudes Grattepapier** ♂ | 18 ans (jeune) | intendant | clerc | montagnes_intendance | donjon_montagnes (logement) | — | 0 | modeste |
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Bohémond de Rochefière** ♂ | 41 ans (vieux) | noblesse | roi | montagnes_cour | donjon_montagnes (logement) | époux·se de Adélaïde de Rochefière | 3 | riche | 13 |
+| **Adélaïde de Rochefière** ♀ | 38 ans (adulte) | noblesse | conjoint | montagnes_cour | donjon_montagnes (logement) | époux·se de Bohémond de Rochefière | 0 | riche | 7 |
+| **Tancrède de Rochefière** ♂ | 19 ans (jeune) | noblesse | héritier | montagnes_cour | donjon_montagnes (logement) | enfant de Bohémond de Rochefière et Adélaïde de Rochefière | 2 | riche | 7 |
+| **Hildegarde de Roquebrune** ♀ | 34 ans (adulte) | noblesse | chevalier | montagnes_cour | donjon_montagnes (logement) | — | 3 | aisé | 3 |
+| **Bertrand Durécu** ♂ | 30 ans (adulte) | noblesse | chevalier | montagnes_cour | donjon_montagnes (logement) | — | 3 | aisé | 3 |
+| **Amaury Fortpaulx** ♂ | 26 ans (adulte) | noblesse | chevalier | montagnes_cour | donjon_montagnes (logement) | — | 3 | aisé | 3 |
+| **Galeran de Crêtenoire** ♂ | 39 ans (adulte) | noblesse | chevalier | montagnes_cour | donjon_montagnes (logement) | — | 3 | aisé | 3 |
+| **Gontran Sacdor** ♂ | 46 ans (vieux) | intendant | intendant | montagnes_intendance | donjon_montagnes (logement) | — | 0 | aisé | 3 |
+| **Eudes Grattepapier** ♂ | 18 ans (jeune) | intendant | clerc | montagnes_intendance | donjon_montagnes (logement) | — | 0 | modeste | 1 |
 
 ### Ville
 
-| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |
-|---|---|---|---|---|---|---|---|---|
-| **Brunehaut Poingdacier** ♀ | 37 ans (adulte) | garde | capitaine | montagnes_garde | caserne_montagnes (logement) | — | 3 | aisé |
-| **Odo Tranchemont** ♂ | 35 ans (adulte) | garde | sergent | montagnes_garde | caserne_montagnes (logement) | — | 3 | modeste |
-| **Raimbaut Gardebois** ♂ | 31 ans (adulte) | garde | sergent | montagnes_garde | caserne_montagnes (logement) | — | 3 | modeste |
-| **Ida Roide** ♀ | 29 ans (adulte) | garde | sergent | montagnes_garde | caserne_montagnes (logement) | — | 3 | modeste |
-| **Anseau Brisetête** ♂ | 33 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste |
-| **Clotilde Hallebarde** ♀ | 27 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste |
-| **Foulque Mâchefer** ♂ | 36 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste |
-| **Garnier Créneau** ♂ | 24 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste |
-| **Herbert Meurtrière** ♂ | 29 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste |
-| **Isarn Pont-Dormant** ♂ | 22 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste |
-| **Jordane Herse** ♀ | 25 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste |
-| **Lothaire Rempart** ♂ | 31 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste |
-| **Manfred Chemin-de-Ronde** ♂ | 28 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste |
-| **Néhémie Bastion** ♀ | 21 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste |
-| **Ogier Petitcasque** ♂ | 16 ans (jeune) | garde | recrue | montagnes_garde | caserne_montagnes (logement) | — | 1 | pauvre |
-| **Pétronille Lancebois** ♀ | 15 ans (jeune) | garde | recrue | montagnes_garde | caserne_montagnes (logement) | — | 1 | pauvre |
-| **Mathurin Lépierre** ♂ | 48 ans (vieux) | constructeur | — | — | maison_lepierre (3) | — | 3 | riche |
-| **Gilles Lépierre** ♂ | 27 ans (adulte) | constructeur | — | — | maison_lepierre (3) | enfant de Mathurin Lépierre | 2 | aisé |
-| **Évrard Rabot** ♂ | 32 ans (adulte) | constructeur | — | — | maison_rabot (1) | — | 2 | modeste |
-| **Hersent Martelot** ♀ | 30 ans (adulte) | constructeur | — | — | maison_martelot (2) | — | 2 | modeste |
-| **Oriane Truelle** ♀ | 15 ans (jeune) | constructeur | — | — | maison_lepierre (3) | — | 1 | pauvre |
-| **Hugues Caillou** ♂ | 33 ans (adulte) | carrier | — | — | maison_caillou (2) | époux·se de Pernelle Caillou | 2 | modeste |
-| **Pernelle Caillou** ♀ | 31 ans (adulte) | carrier | — | — | maison_caillou (2) | époux·se de Hugues Caillou | 2 | modeste |
-| **Lambert Gravier** ♂ | 18 ans (jeune) | carrier | — | — | maison_gravier (1) | — | 1 | pauvre |
-| **Berthilde Fuseau** ♀ | 36 ans (adulte) | tisserand | — | — | maison_fuseau (2) | — | 2 | modeste |
-| **Isembard Croûton** ♂ | 29 ans (adulte) | tisserand | — | — | maison_crouton (2) | — | 2 | modeste |
-| **Guiraud Lachope** ♂ | 38 ans (adulte) | tavernier | — | — | taverne_montagnes (logement) | — | 2 | aisé |
-| **Mahiet Bourse** ♂ | 31 ans (adulte) | marchand | — | — | maison_bourse (1) | — | 1 | modeste |
-| **Jacquot Sanslier** ♂ | 17 ans (jeune) | journalier | — | — | taverne_montagnes (logement) | — | 0 | pauvre |
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Brunehaut Poingdacier** ♀ | 37 ans (adulte) | garde | capitaine | montagnes_garde | caserne_montagnes (logement) | — | 3 | aisé | 3 |
+| **Odo Tranchemont** ♂ | 35 ans (adulte) | garde | sergent | montagnes_garde | caserne_montagnes (logement) | — | 3 | modeste | 1 |
+| **Raimbaut Gardebois** ♂ | 31 ans (adulte) | garde | sergent | montagnes_garde | caserne_montagnes (logement) | — | 3 | modeste | 1 |
+| **Ida Roide** ♀ | 29 ans (adulte) | garde | sergent | montagnes_garde | caserne_montagnes (logement) | — | 3 | modeste | 1 |
+| **Anseau Brisetête** ♂ | 33 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste | 1 |
+| **Clotilde Hallebarde** ♀ | 27 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste | 1 |
+| **Foulque Mâchefer** ♂ | 36 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste | 1 |
+| **Garnier Créneau** ♂ | 24 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste | 1 |
+| **Herbert Meurtrière** ♂ | 29 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste | 1 |
+| **Isarn Pont-Dormant** ♂ | 22 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste | 1 |
+| **Jordane Herse** ♀ | 25 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste | 1 |
+| **Lothaire Rempart** ♂ | 31 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste | 1 |
+| **Manfred Chemin-de-Ronde** ♂ | 28 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste | 1 |
+| **Néhémie Bastion** ♀ | 21 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste | 1 |
+| **Ogier Petitcasque** ♂ | 16 ans (jeune) | garde | recrue | montagnes_garde | caserne_montagnes (logement) | — | 1 | pauvre | 1 |
+| **Pétronille Lancebois** ♀ | 15 ans (jeune) | garde | recrue | montagnes_garde | caserne_montagnes (logement) | — | 1 | pauvre | 1 |
+| **Mathurin Lépierre** ♂ | 48 ans (vieux) | constructeur | — | — | maison_lepierre (3) | — | 3 | riche | 7 |
+| **Gilles Lépierre** ♂ | 27 ans (adulte) | constructeur | — | — | maison_lepierre (3) | enfant de Mathurin Lépierre | 2 | aisé | 3 |
+| **Évrard Rabot** ♂ | 32 ans (adulte) | constructeur | — | — | maison_rabot (1) | — | 2 | modeste | 1 |
+| **Hersent Martelot** ♀ | 30 ans (adulte) | constructeur | — | — | maison_martelot (2) | — | 2 | modeste | 1 |
+| **Oriane Truelle** ♀ | 15 ans (jeune) | constructeur | — | — | maison_lepierre (3) | — | 1 | pauvre | 1 |
+| **Hugues Caillou** ♂ | 33 ans (adulte) | carrier | — | — | maison_caillou (2) | époux·se de Pernelle Caillou | 2 | modeste | 1 |
+| **Pernelle Caillou** ♀ | 31 ans (adulte) | carrier | — | — | maison_caillou (2) | époux·se de Hugues Caillou | 2 | modeste | 1 |
+| **Lambert Gravier** ♂ | 18 ans (jeune) | carrier | — | — | maison_gravier (1) | — | 1 | pauvre | 1 |
+| **Berthilde Fuseau** ♀ | 36 ans (adulte) | tisserand | — | — | maison_fuseau (2) | — | 2 | modeste | 1 |
+| **Isembard Croûton** ♂ | 29 ans (adulte) | tisserand | — | — | maison_crouton (2) | — | 2 | modeste | 1 |
+| **Guiraud Lachope** ♂ | 38 ans (adulte) | tavernier | — | — | taverne_montagnes (logement) | — | 2 | aisé | 3 |
+| **Mahiet Bourse** ♂ | 31 ans (adulte) | marchand | — | — | maison_bourse (1) | — | 1 | modeste | 1 |
+| **Jacquot Sanslier** ♂ | 17 ans (jeune) | journalier | — | — | taverne_montagnes (logement) | — | 0 | pauvre | 1 |
 
 ### Hameau de l'ouest
 
-| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |
-|---|---|---|---|---|---|---|---|---|
-| **Aubry Toison** ♂ | 47 ans (vieux) | berger | — | — | maison_toison (2) | époux·se de Gisèle Toison | 2 | aisé |
-| **Gisèle Toison** ♀ | 44 ans (vieux) | berger | — | — | maison_toison (2) | époux·se de Aubry Toison | 2 | aisé |
-| **Thierry Bêlant** ♂ | 17 ans (jeune) | berger | — | — | maison_belant (1) | — | 1 | pauvre |
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Aubry Toison** ♂ | 47 ans (vieux) | berger | — | — | maison_toison (2) | époux·se de Gisèle Toison | 2 | aisé | 3 |
+| **Gisèle Toison** ♀ | 44 ans (vieux) | berger | — | — | maison_toison (2) | époux·se de Aubry Toison | 2 | aisé | 3 |
+| **Thierry Bêlant** ♂ | 17 ans (jeune) | berger | — | — | maison_belant (1) | — | 1 | pauvre | 1 |
 
 ### Hameau de l'est
 
-| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |
-|---|---|---|---|---|---|---|---|---|
-| **Garin Houlette** ♂ | 36 ans (adulte) | berger | — | — | maison_houlette (3) | époux·se de Rolande Houlette | 2 | aisé |
-| **Rolande Houlette** ♀ | 33 ans (adulte) | berger | — | — | maison_houlette (3) | époux·se de Garin Houlette | 2 | aisé |
-| **Bertin Houlette** ♂ | 11 ans (jeune) | berger | — | — | maison_houlette (3) | enfant de Garin Houlette et Rolande Houlette | 0 | aisé |
-| **Agathe Bergerette** ♀ | 18 ans (jeune) | berger | — | — | maison_bergerette (1) | — | 1 | pauvre |
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Garin Houlette** ♂ | 36 ans (adulte) | berger | — | — | maison_houlette (3) | époux·se de Rolande Houlette | 2 | aisé | 3 |
+| **Rolande Houlette** ♀ | 33 ans (adulte) | berger | — | — | maison_houlette (3) | époux·se de Garin Houlette | 2 | aisé | 3 |
+| **Bertin Houlette** ♂ | 11 ans (jeune) | berger | — | — | maison_houlette (3) | enfant de Garin Houlette et Rolande Houlette | 0 | aisé | 0 |
+| **Agathe Bergerette** ♀ | 18 ans (jeune) | berger | — | — | maison_bergerette (1) | — | 1 | pauvre | 1 |
 
 ## Le port
 
 ### Grand navire
 
-| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |
-|---|---|---|---|---|---|---|---|---|
-| **Morgane Brisevague** ♀ | 39 ans (adulte) | noblesse | roi | port_cour | navire_port (logement) | époux·se de Loïc Brisevague | 3 | riche |
-| **Loïc Brisevague** ♂ | 41 ans (vieux) | noblesse | conjoint | port_cour | navire_port (logement) | époux·se de Morgane Brisevague | 2 | riche |
-| **Nolwenn Brisevague** ♀ | 16 ans (jeune) | noblesse | héritier | port_cour | navire_port (logement) | enfant de Morgane Brisevague et Loïc Brisevague | 0 | riche |
-| **Armel Lamebleue** ♂ | 31 ans (adulte) | noblesse | chevalier | port_cour | navire_port (logement) | — | 3 | aisé |
-| **Salomon Écu** ♂ | 37 ans (adulte) | intendant | intendant | port_intendance | navire_port (logement) | — | 0 | aisé |
-| **Corentin Plume** ♂ | 19 ans (jeune) | intendant | clerc | port_intendance | navire_port (logement) | — | 0 | modeste |
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Morgane Brisevague** ♀ | 39 ans (adulte) | noblesse | roi | port_cour | navire_port (logement) | époux·se de Loïc Brisevague | 3 | riche | 13 |
+| **Loïc Brisevague** ♂ | 41 ans (vieux) | noblesse | conjoint | port_cour | navire_port (logement) | époux·se de Morgane Brisevague | 2 | riche | 7 |
+| **Nolwenn Brisevague** ♀ | 16 ans (jeune) | noblesse | héritier | port_cour | navire_port (logement) | enfant de Morgane Brisevague et Loïc Brisevague | 0 | riche | 7 |
+| **Armel Lamebleue** ♂ | 31 ans (adulte) | noblesse | chevalier | port_cour | navire_port (logement) | — | 3 | aisé | 3 |
+| **Salomon Écu** ♂ | 37 ans (adulte) | intendant | intendant | port_intendance | navire_port (logement) | — | 0 | aisé | 3 |
+| **Corentin Plume** ♂ | 19 ans (jeune) | intendant | clerc | port_intendance | navire_port (logement) | — | 0 | modeste | 1 |
 
 ### Ville de la crique
 
-| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |
-|---|---|---|---|---|---|---|---|---|
-| **Erwan Tempête** ♂ | 34 ans (adulte) | garde | capitaine | port_garde | capitainerie_port (logement) | — | 3 | aisé |
-| **Soazig Rivage** ♀ | 30 ans (adulte) | garde | sergent | port_garde | capitainerie_port (logement) | — | 3 | modeste |
-| **Gwenaël Ancre** ♂ | 28 ans (adulte) | garde | garde | port_garde | capitainerie_port (logement) | — | 3 | modeste |
-| **Tanguy Récif** ♂ | 25 ans (adulte) | garde | garde | port_garde | capitainerie_port (logement) | — | 3 | modeste |
-| **Maëla Hune** ♀ | 27 ans (adulte) | garde | garde | port_garde | capitainerie_port (logement) | — | 3 | modeste |
-| **Riwal Cordage** ♂ | 33 ans (adulte) | garde | garde | port_garde | capitainerie_port (logement) | — | 3 | modeste |
-| **Malo Mousse** ♂ | 15 ans (jeune) | garde | recrue | port_garde | capitainerie_port (logement) | — | 2 | pauvre |
-| **Yannick Marée** ♂ | 35 ans (adulte) | pêcheur | — | — | maison_maree (3) | époux·se de Katell Marée | 2 | modeste |
-| **Katell Marée** ♀ | 33 ans (adulte) | pêcheur | — | — | maison_maree (3) | époux·se de Yannick Marée | 2 | modeste |
-| **Loïza Marée** ♀ | 12 ans (jeune) | pêcheur | — | — | maison_maree (3) | enfant de Yannick Marée et Katell Marée | 1 | modeste |
-| **Jopic Écaille** ♂ | 46 ans (vieux) | pêcheur | — | — | maison_ecaille (1) | — | 1 | pauvre |
-| **Anaïg Filet** ♀ | 31 ans (adulte) | pêcheur | — | — | maison_filet (2) | époux·se de Hervé Filet | 3 | aisé |
-| **Hervé Filet** ♂ | 34 ans (adulte) | pêcheur | — | — | maison_filet (2) | époux·se de Anaïg Filet | 3 | aisé |
-| **Goulven Sardine** ♂ | 17 ans (jeune) | pêcheur | — | — | taverne_port (logement) | — | 1 | pauvre |
-| **Fañch Bigorneau** ♂ | 30 ans (adulte) | pêcheur | — | — | maison_bigorneau (1) | — | 2 | modeste |
-| **Rozenn Goémon** ♀ | 28 ans (adulte) | pêcheur | — | — | maison_goemon (1) | — | 1 | modeste |
-| **Gaspard Martel** ♂ | 47 ans (vieux) | armurier | — | — | maison_martel (3) | — | 3 | riche |
-| **Lou Martel** ♀ | 18 ans (jeune) | armurier | — | — | maison_martel (3) | enfant de Gaspard Martel | 2 | aisé |
-| **Briac Enclume** ♂ | 29 ans (adulte) | armurier | — | — | maison_enclume (2) | — | 3 | modeste |
-| **Grisélidis Racine** ♀ | 45 ans (vieux) | herboriste | — | — | maison_racine (1) | — | 2 | modeste |
-| **Tugdual Serpolet** ♂ | 32 ans (adulte) | herboriste | — | — | maison_serpolet (2) | époux·se de Gwenola Serpolet | 2 | modeste |
-| **Gwenola Serpolet** ♀ | 30 ans (adulte) | herboriste | — | — | maison_serpolet (2) | époux·se de Tugdual Serpolet | 2 | modeste |
-| **Bleuenn Gosier** ♀ | 36 ans (adulte) | tavernier | — | — | taverne_port (logement) | — | 2 | aisé |
-| **Mikaël Godet** ♂ | 17 ans (jeune) | tavernier | — | — | taverne_port (logement) | — | 1 | pauvre |
-| **Alan Comptoir** ♂ | 35 ans (adulte) | marchand | — | — | maison_comptoir (2) | — | 2 | aisé |
-| **Erell Sansport** ♀ | 18 ans (jeune) | journalier | — | — | taverne_port (logement) | — | 0 | pauvre |
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Erwan Tempête** ♂ | 34 ans (adulte) | garde | capitaine | port_garde | capitainerie_port (logement) | — | 3 | aisé | 3 |
+| **Soazig Rivage** ♀ | 30 ans (adulte) | garde | sergent | port_garde | capitainerie_port (logement) | — | 3 | modeste | 1 |
+| **Gwenaël Ancre** ♂ | 28 ans (adulte) | garde | garde | port_garde | capitainerie_port (logement) | — | 3 | modeste | 1 |
+| **Tanguy Récif** ♂ | 25 ans (adulte) | garde | garde | port_garde | capitainerie_port (logement) | — | 3 | modeste | 1 |
+| **Maëla Hune** ♀ | 27 ans (adulte) | garde | garde | port_garde | capitainerie_port (logement) | — | 3 | modeste | 1 |
+| **Riwal Cordage** ♂ | 33 ans (adulte) | garde | garde | port_garde | capitainerie_port (logement) | — | 3 | modeste | 1 |
+| **Malo Mousse** ♂ | 15 ans (jeune) | garde | recrue | port_garde | capitainerie_port (logement) | — | 2 | pauvre | 1 |
+| **Yannick Marée** ♂ | 35 ans (adulte) | pêcheur | — | — | maison_maree (3) | époux·se de Katell Marée | 2 | modeste | 1 |
+| **Katell Marée** ♀ | 33 ans (adulte) | pêcheur | — | — | maison_maree (3) | époux·se de Yannick Marée | 2 | modeste | 1 |
+| **Loïza Marée** ♀ | 12 ans (jeune) | pêcheur | — | — | maison_maree (3) | enfant de Yannick Marée et Katell Marée | 1 | modeste | 0 |
+| **Jopic Écaille** ♂ | 46 ans (vieux) | pêcheur | — | — | maison_ecaille (1) | — | 1 | pauvre | 1 |
+| **Anaïg Filet** ♀ | 31 ans (adulte) | pêcheur | — | — | maison_filet (2) | époux·se de Hervé Filet | 3 | aisé | 3 |
+| **Hervé Filet** ♂ | 34 ans (adulte) | pêcheur | — | — | maison_filet (2) | époux·se de Anaïg Filet | 3 | aisé | 3 |
+| **Goulven Sardine** ♂ | 17 ans (jeune) | pêcheur | — | — | taverne_port (logement) | — | 1 | pauvre | 1 |
+| **Fañch Bigorneau** ♂ | 30 ans (adulte) | pêcheur | — | — | maison_bigorneau (1) | — | 2 | modeste | 1 |
+| **Rozenn Goémon** ♀ | 28 ans (adulte) | pêcheur | — | — | maison_goemon (1) | — | 1 | modeste | 1 |
+| **Gaspard Martel** ♂ | 47 ans (vieux) | armurier | — | — | maison_martel (3) | — | 3 | riche | 7 |
+| **Lou Martel** ♀ | 18 ans (jeune) | armurier | — | — | maison_martel (3) | enfant de Gaspard Martel | 2 | aisé | 3 |
+| **Briac Enclume** ♂ | 29 ans (adulte) | armurier | — | — | maison_enclume (2) | — | 3 | modeste | 1 |
+| **Grisélidis Racine** ♀ | 45 ans (vieux) | herboriste | — | — | maison_racine (1) | — | 2 | modeste | 1 |
+| **Tugdual Serpolet** ♂ | 32 ans (adulte) | herboriste | — | — | maison_serpolet (2) | époux·se de Gwenola Serpolet | 2 | modeste | 1 |
+| **Gwenola Serpolet** ♀ | 30 ans (adulte) | herboriste | — | — | maison_serpolet (2) | époux·se de Tugdual Serpolet | 2 | modeste | 1 |
+| **Bleuenn Gosier** ♀ | 36 ans (adulte) | tavernier | — | — | taverne_port (logement) | — | 2 | aisé | 3 |
+| **Mikaël Godet** ♂ | 17 ans (jeune) | tavernier | — | — | taverne_port (logement) | — | 1 | pauvre | 1 |
+| **Alan Comptoir** ♂ | 35 ans (adulte) | marchand | — | — | maison_comptoir (2) | — | 2 | aisé | 3 |
+| **Erell Sansport** ♀ | 18 ans (jeune) | journalier | — | — | taverne_port (logement) | — | 0 | pauvre | 1 |
 
 ### Hameau du fer
 
-| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |
-|---|---|---|---|---|---|---|---|---|
-| **Judikaël Rouille** ♂ | 46 ans (vieux) | mineur | — | — | maison_rouille (2) | époux·se de Morwenna Rouille | 3 | aisé |
-| **Morwenna Rouille** ♀ | 43 ans (vieux) | mineur | — | — | maison_rouille (2) | époux·se de Judikaël Rouille | 3 | modeste |
-| **Kristen Pioche** ♂ | 30 ans (adulte) | mineur | — | — | maison_pioche (1) | — | 2 | modeste |
-| **Annick Filon** ♀ | 27 ans (adulte) | mineur | — | — | maison_filon (1) | — | 2 | modeste |
-| **Pol Grisou** ♂ | 29 ans (adulte) | mineur | — | — | maison_grisou (1) | — | 2 | modeste |
-| **Youenn Galerie** ♂ | 16 ans (jeune) | mineur | — | — | maison_pioche (1) | — | 1 | pauvre |
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Judikaël Rouille** ♂ | 46 ans (vieux) | mineur | — | — | maison_rouille (2) | époux·se de Morwenna Rouille | 3 | aisé | 3 |
+| **Morwenna Rouille** ♀ | 43 ans (vieux) | mineur | — | — | maison_rouille (2) | époux·se de Judikaël Rouille | 3 | modeste | 1 |
+| **Kristen Pioche** ♂ | 30 ans (adulte) | mineur | — | — | maison_pioche (1) | — | 2 | modeste | 1 |
+| **Annick Filon** ♀ | 27 ans (adulte) | mineur | — | — | maison_filon (1) | — | 2 | modeste | 1 |
+| **Pol Grisou** ♂ | 29 ans (adulte) | mineur | — | — | maison_grisou (1) | — | 2 | modeste | 1 |
+| **Youenn Galerie** ♂ | 16 ans (jeune) | mineur | — | — | maison_pioche (1) | — | 1 | pauvre | 1 |
 
 ## Hors des royaumes
 
 ### Lac du volcan
 
-| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |
-|---|---|---|---|---|---|---|---|---|
-| **Ursule la Carpe** ♀ | 38 ans (adulte) | bandit | chef | bande_lac | camp_lac (logement) | — | 2 | modeste |
-| **Benoît Tanche** ♂ | 33 ans (adulte) | bandit | lieutenant | bande_lac | camp_lac (logement) | — | 2 | modeste |
-| **Gaston Brochet** ♂ | 17 ans (jeune) | bandit | bandit | bande_lac | camp_lac (logement) | — | 1 | pauvre |
-| **Léon Perche** ♂ | 29 ans (adulte) | bandit | bandit | bande_lac | camp_lac (logement) | — | 1 | pauvre |
-| **Rosalie Ablette** ♀ | 19 ans (jeune) | bandit | bandit | bande_lac | camp_lac (logement) | — | 1 | pauvre |
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Ursule la Carpe** ♀ | 38 ans (adulte) | bandit | chef | bande_lac | camp_lac (logement) | — | 2 | modeste | 1 |
+| **Benoît Tanche** ♂ | 33 ans (adulte) | bandit | lieutenant | bande_lac | camp_lac (logement) | — | 2 | modeste | 1 |
+| **Gaston Brochet** ♂ | 17 ans (jeune) | bandit | bandit | bande_lac | camp_lac (logement) | — | 1 | pauvre | 1 |
+| **Léon Perche** ♂ | 29 ans (adulte) | bandit | bandit | bande_lac | camp_lac (logement) | — | 1 | pauvre | 1 |
+| **Rosalie Ablette** ♀ | 19 ans (jeune) | bandit | bandit | bande_lac | camp_lac (logement) | — | 1 | pauvre | 1 |
 
 ### Forêt noire
 
-| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |
-|---|---|---|---|---|---|---|---|---|
-| **Renaud Brisebois** ♂ | 36 ans (adulte) | bandit | chef | bande_foret | camp_foret (logement) | — | 3 | modeste |
-| **Mordrec Sombrelame** ♂ | 31 ans (adulte) | bandit | lieutenant | bande_foret | camp_foret (logement) | — | 2 | modeste |
-| **Fulk Ronce** ♂ | 18 ans (jeune) | bandit | bandit | bande_foret | camp_foret (logement) | — | 1 | pauvre |
-| **Bertrade Houx** ♀ | 27 ans (adulte) | bandit | bandit | bande_foret | camp_foret (logement) | — | 1 | pauvre |
-| **Odilon Fourré** ♂ | 16 ans (jeune) | bandit | bandit | bande_foret | camp_foret (logement) | — | 1 | pauvre |
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Renaud Brisebois** ♂ | 36 ans (adulte) | bandit | chef | bande_foret | camp_foret (logement) | — | 3 | modeste | 1 |
+| **Mordrec Sombrelame** ♂ | 31 ans (adulte) | bandit | lieutenant | bande_foret | camp_foret (logement) | — | 2 | modeste | 1 |
+| **Fulk Ronce** ♂ | 18 ans (jeune) | bandit | bandit | bande_foret | camp_foret (logement) | — | 1 | pauvre | 1 |
+| **Bertrade Houx** ♀ | 27 ans (adulte) | bandit | bandit | bande_foret | camp_foret (logement) | — | 1 | pauvre | 1 |
+| **Odilon Fourré** ♂ | 16 ans (jeune) | bandit | bandit | bande_foret | camp_foret (logement) | — | 1 | pauvre | 1 |
 
 ### Petit massif
 
-| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |
-|---|---|---|---|---|---|---|---|---|
-| **Gondebaud Péage** ♂ | 47 ans (vieux) | bandit | chef | bande_montagne | camp_montagne (logement) | — | 2 | modeste |
-| **Frida Rocaille** ♀ | 32 ans (adulte) | bandit | lieutenant | bande_montagne | camp_montagne (logement) | — | 2 | modeste |
-| **Hagen Corniche** ♂ | 28 ans (adulte) | bandit | bandit | bande_montagne | camp_montagne (logement) | — | 1 | pauvre |
-| **Sigebert Éboulis** ♂ | 17 ans (jeune) | bandit | bandit | bande_montagne | camp_montagne (logement) | — | 1 | pauvre |
-| **Wala Crevasse** ♀ | 19 ans (jeune) | bandit | bandit | bande_montagne | camp_montagne (logement) | — | 1 | pauvre |
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Gondebaud Péage** ♂ | 47 ans (vieux) | bandit | chef | bande_montagne | camp_montagne (logement) | — | 2 | modeste | 1 |
+| **Frida Rocaille** ♀ | 32 ans (adulte) | bandit | lieutenant | bande_montagne | camp_montagne (logement) | — | 2 | modeste | 1 |
+| **Hagen Corniche** ♂ | 28 ans (adulte) | bandit | bandit | bande_montagne | camp_montagne (logement) | — | 1 | pauvre | 1 |
+| **Sigebert Éboulis** ♂ | 17 ans (jeune) | bandit | bandit | bande_montagne | camp_montagne (logement) | — | 1 | pauvre | 1 |
+| **Wala Crevasse** ♀ | 19 ans (jeune) | bandit | bandit | bande_montagne | camp_montagne (logement) | — | 1 | pauvre | 1 |
 
 ### Village marchand
 
-| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |
-|---|---|---|---|---|---|---|---|---|
-| **Bonaventure Relais** ♂ | 40 ans (vieux) | tavernier | — | — | auberge_relais (logement) | — | 2 | aisé |
-| **Ysengrin Bonmarché** ♂ | 37 ans (adulte) | marchand | — | — | maison_bonmarche (3) | — | 2 | riche |
-| **Pacôme Bâtier** ♂ | 16 ans (jeune) | marchand | — | — | maison_bonmarche (3) | — | 1 | pauvre |
-| **Ermeline Colporte** ♀ | 33 ans (adulte) | marchand | — | — | maison_colporte (2) | — | 2 | aisé |
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Bonaventure Relais** ♂ | 40 ans (vieux) | tavernier | — | — | auberge_relais (logement) | — | 2 | aisé | 3 |
+| **Ysengrin Bonmarché** ♂ | 37 ans (adulte) | marchand | — | — | maison_bonmarche (3) | — | 2 | riche | 10 |
+| **Pacôme Bâtier** ♂ | 16 ans (jeune) | marchand | — | — | maison_bonmarche (3) | — | 1 | pauvre | 1 |
+| **Ermeline Colporte** ♀ | 33 ans (adulte) | marchand | — | — | maison_colporte (2) | — | 2 | aisé | 4 |
 
 ## Les équipes : le chef, puis la relève dans l'ordre
 

@@ -74,7 +74,7 @@
 | **Fermier** | à son lieu | un champ | → **blé** | houe, faux | meunier, tavernier | nourriture, outils |
 | **Bûcheron** | à son lieu | une coupe | → **bois** | hache | outilleur, constructeur, armurier | nourriture, outils |
 | **Carrier** | à son lieu | la carrière | → **pierre** | pic | outilleur, constructeur, armurier | nourriture, outils |
-| **Mineur** | à son lieu | la mine | → **minerai de fer** | pioche | armurier, outilleur, constructeur | nourriture, outils |
+| **Mineur** | à son lieu | **sa fosse** (le marécage) | → **minerai de fer** | **pelle** | armurier, outilleur, constructeur | nourriture, outils |
 | **Berger** | **à son lieu** | une prairie | → **moutons** (laine, viande) | cisailles, houlette | tisserand, meunier | nourriture, outils |
 | **Pêcheur** | à son lieu | **son bateau** (palier 1 à 3) | → **poisson** | filet | herboriste, meunier | nourriture, outils |
 | **Herboriste** | **une tournée en forêt** | l'herboristerie (s'améliore) | → **herbes, lin** ; poisson (+ farine) + herbes → **plats** | serpe | tout le monde ; le lin au tisserand | poisson, farine |

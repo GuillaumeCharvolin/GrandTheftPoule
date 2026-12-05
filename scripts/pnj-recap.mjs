@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'refonte', 'contenu');
-const { maisons, lieux_de_travail: works = [], pnj } = JSON.parse(readFileSync(join(dir, 'pnj.json'), 'utf8'));
+const { maisons, lieux_de_travail: works = [], pnj, coffres = [], poule } = JSON.parse(readFileSync(join(dir, 'pnj.json'), 'utf8'));
 const byId = new Map(pnj.map((p) => [p.id, p]));
 const house = new Map(maisons.map((h) => [h.id, h]));
 const name = (id) => { const p = byId.get(id); return p ? `${p.prenom} ${p.nom}` : id; };
@@ -19,6 +19,10 @@ const rank = (p) => GRADES.indexOf(p.grade) * 100 - p.age;
 
 // ─── Vérifications ─────────────────────────────────────────────────────────
 const issues = [];
+const OEUFS = 500;
+const totalOeufs = pnj.reduce((a, p) => a + (p.oeufs ?? 0), 0) + coffres.reduce((a, c) => a + c.oeufs, 0);
+if (totalOeufs !== OEUFS) issues.push(`les œufs d'or font ${totalOeufs}, et non ${OEUFS}`);
+if (poule && !byId.get(poule.tenue_par)) issues.push(`la poule est tenue par un inconnu (${poule.tenue_par})`);
 for (const p of pnj) {
   const h = house.get(p.maison);
   if (!h) issues.push(`${name(p.id)} : maison inconnue (${p.maison})`);
@@ -79,6 +83,12 @@ L.push('');
 L.push('| Richesse | ' + KINGDOMS.map(([, k]) => k).join(' | ') + ' |', '|---|' + KINGDOMS.map(() => '---|').join(''));
 for (const w of ['pauvre', 'modeste', 'aisé', 'riche']) L.push(`| ${w} | ` + KINGDOMS.map(([k]) => count((p) => p.royaume === k && p.richesse === w) || '').join(' | ') + ' |');
 L.push('');
+L.push(`| Œufs d'or (${OEUFS} en tout) | ` + KINGDOMS.map(([, k]) => k).join(' | ') + ' |', '|---|' + KINGDOMS.map(() => '---|').join(''));
+for (const w of ['pauvre', 'modeste', 'aisé', 'riche']) L.push(`| dans la bourse des ${w}s | ` + KINGDOMS.map(([k]) => pnj.filter((p) => p.royaume === k && p.richesse === w).reduce((a, p) => a + (p.oeufs ?? 0), 0) || '').join(' | ') + ' |');
+L.push('| **dans les bourses** | ' + KINGDOMS.map(([k]) => `**${pnj.filter((p) => p.royaume === k).reduce((a, p) => a + (p.oeufs ?? 0), 0)}**`).join(' | ') + ' |');
+L.push('| dans les coffres | ' + KINGDOMS.map(([k]) => coffres.filter((c) => c.royaume === k).map((c) => `${c.nom} : ${c.oeufs}`).join(', ') || '').join(' | ') + ' |');
+L.push('');
+if (poule) L.push(`**La poule** : tenue par ${name(poule.tenue_par)}${poule.note ? ` (${poule.note})` : ''}.`, '');
 L.push('| Outil au départ | ' + KINGDOMS.map(([, k]) => k).join(' | ') + ' |', '|---|' + KINGDOMS.map(() => '---|').join(''));
 for (const o of [0, 1, 2, 3]) L.push(`| ${['aucun (à la main)', 'palier 1 (bois)', 'palier 2 (bois + pierre)', 'palier 3 (bois + pierre + fer)'][o]} | ` + KINGDOMS.map(([k]) => count((p) => p.royaume === k && p.outil === o) || '').join(' | ') + ' |');
 L.push('');
@@ -88,12 +98,12 @@ for (const [k, label] of KINGDOMS) {
   const lieux = [...new Set(pnj.filter((p) => p.royaume === k).map((p) => p.lieu))];
   for (const lieu of lieux) {
     L.push(`### ${lieu[0].toUpperCase() + lieu.slice(1)}`, '');
-    L.push('| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse |', '|---|---|---|---|---|---|---|---|---|');
+    L.push('| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |', '|---|---|---|---|---|---|---|---|---|---|');
     const ps = pnj.filter((p) => p.royaume === k && p.lieu === lieu);
     for (const p of ps) {
       const h = house.get(p.maison);
       const fam = [p.conjoint && `époux·se de ${name(p.conjoint)}`, p.parents && `enfant de ${p.parents.map(name).join(' et ')}`].filter(Boolean).join(' ; ');
-      L.push(`| **${p.prenom} ${p.nom}** ${p.genre === 'F' ? '♀' : '♂'} | ${p.age} ans (${tranche(p.age)}) | ${p.role} | ${p.grade ?? '—'} | ${p.equipe ?? '—'} | ${p.maison}${h ? ` (${h.fonction ? 'logement' : h.stade})` : ''} | ${fam || '—'} | ${p.outil} | ${p.richesse} |`);
+      L.push(`| **${p.prenom} ${p.nom}** ${p.genre === 'F' ? '♀' : '♂'} | ${p.age} ans (${tranche(p.age)}) | ${p.role} | ${p.grade ?? '—'} | ${p.equipe ?? '—'} | ${p.maison}${h ? ` (${h.fonction ? 'logement' : h.stade})` : ''} | ${fam || '—'} | ${p.outil} | ${p.richesse} | ${p.oeufs ?? 0} |`);
     }
     L.push('');
   }

@@ -14,7 +14,7 @@
 5. **Au sommet, la poule aux œufs d'or** : la seule source d'argent de l'île, que les rois se disputent.
 
 ### Les piliers (dans l'ordre)
-0. **Organique avant tout** : des règles, jamais des histoires ; **un peu de hasard dans les choix des PNJ, jamais sur les conséquences d'une action**.
+0. **Organique avant tout** : des règles, jamais des histoires ; **un peu de hasard dans les choix des PNJ, jamais sur les conséquences d'une action** (*une seule exception, voulue par l'utilisateur : qui tombe à la guerre meurt une fois sur dix, S19*).
 1. **Un monde qui a l'air vrai** : les gens vivent sans nous, interagissent entre eux, réagissent à ce qu'on fait.
 2. **Ce qu'on ne voit pas n'existe pas** : chaque règle se voit (HUD, bulles, carnet, ardoise, lieux de savoir).
 3. **Des outils simples, des plans libres.**
@@ -59,7 +59,7 @@
 ### S2. Les rôles
 | Famille | Rôles | Où |
 |---|---|---|
-| **Récoltants** | fermier (blé), bûcheron (bois), carrier (pierre), mineur (fer, extrait à la pelle dans les fosses du marécage), berger (moutons), pêcheur (poisson) | là où est la ressource |
+| **Récoltants** | fermier (blé), bûcheron (bois), carrier (pierre), mineur (minerai de fer, **extrait à la pelle** dans les fosses du marécage), berger (moutons), pêcheur (poisson) | là où est la ressource |
 | **Récoltant et cuisinier** | **herboriste** (herbes, lin ; il récolte lui-même en tournée en forêt) | **le port seulement** |
 | **Cuisinier et acheteur** | **meunier** (farine ; il cuisine ; le boulanger a disparu) | **les plaines seulement** |
 | **Artisan et cuisinier** | **tisserand** (vêtements ; il cuisine) | **les montagnes seulement** |
@@ -82,7 +82,7 @@
 - **On peut toujours tout faire à la main, en plus lent** : c'est le palier 0.
 - **Les vêtements** (laine + lin, chez le tisserand) **protègent comme une armure légère et servent de rembourrage aux armures** : une armure du port demande un vêtement des montagnes.
 - *Voit* : le palier dans la main (bois, pierre, fer), la maison, le bateau. *Liens* : S5, S6, S12.
-- **L'inventaire, à la *Minecraft*** (décidé) : **des cases, et des piles cohérentes** (*5 bûches, 5 pierres, mais 20 gerbes de blé*) ; **le sac des marchands donne plus de place**. *Proposition (`17-objets.md`) : pas de poids ; les objets fabriqués ne s'empilent pas (palier + usure) ; les PNJ ont le même inventaire ; poches 6, besace 12, sac 18, sac de marchand 30 (faits par le tisserand) ; la ceinture (1 à 6), le vêtement et l'armure à part ; fabriquer en choisissant dans une liste ; le coffre de la maison grandit avec le stade (9, 18, 27) ; la poule prend une case et caquette.*
+- **L'inventaire, à la *Minecraft*** (décidé) : **des cases, et des piles cohérentes** (*5 bûches, 5 pierres, mais 20 gerbes de blé*) ; **le sac des marchands donne plus de place**. **Validé (`17-objets.md`)** : pas de poids ; les objets fabriqués ne s'empilent pas (palier + usure) ; les PNJ ont le même inventaire ; **poches 6, besace 12, sac 18, sac de marchand 30** (faits par le tisserand) ; la ceinture (1 à 6), le vêtement et l'armure à part ; **fabriquer en choisissant dans une liste** ; le coffre de la maison grandit avec le stade (9, 18, 27) ; la poule prend une case et caquette. **Les œufs d'or ne sont pas des objets comme les autres** : **autant qu'on veut dans sa bourse**, et **une case spéciale, sans limite, dans les coffres**.
 
 ### S5. Fabriquer et bâtir
 - **Tout le monde peut tout faire soi-même, lentement ; le spécialiste le fait plus vite, contre paiement.** Chacun choisit selon ses moyens (de l'or → il paie ; sinon il le fait le soir).
@@ -98,7 +98,7 @@
 - *Voit* : la faim au HUD (joueur), un PNJ affamé qui le montre. *Liens* : S3, S16 (la faim fait des bandits).
 
 ### S7. L'argent : l'œuf d'or
-- **La monnaie, ce sont les œufs d'or de la poule** : pas de pièces. **Tout l'or de l'île, c'est ce qu'elle a pondu** ; **le monde commence avec les œufs déjà pondus, répartis de manière logique**. **Le seul or qui entre est l'œuf du jour** (S18). ***Environ 500 œufs au départ*** *(à régler en simulant)*. *⚠️ Voir §5.1 : ce n'est plus tout à fait « l'or fixe ».*
+- **La monnaie, ce sont les œufs d'or de la poule** : pas de pièces. **Tout l'or de l'île, c'est ce qu'elle a pondu** ; **le monde commence avec les œufs déjà pondus, répartis de manière logique**. **Le seul or qui entre est l'œuf du jour** (S18). **500 œufs au départ, répartis à la main de manière cohérente** (*`pnj.json` : la bourse de chaque PNJ selon sa richesse, les trésors, le coffre de la guilde, les butins des bandes ; récapitulatif dans `pnj.md`*), **puis le prologue les fait circuler** (S18). *⚠️ Voir §5.1 : ce n'est plus tout à fait « l'or fixe ».*
 - **Les prix évoluent et sont calculés par royaume**, **en trichant** : le jeu connaît les quantités et fixe les prix pour équilibrer (*forme : prix de base × ce qu'il en faut ÷ ce qu'il y en a*).
 - **Où l'or s'entasse dit si l'économie marche** (le roi garde tout, les bandits ont tout…) : **c'est notre diagnostic**.
 - **Les flux** : l'impôt (S14), la paie des gardes, la cotisation de la guilde (S17), les chantiers du roi (qui remettent l'or en circulation), les ventes, les commandes.
@@ -193,13 +193,18 @@
 ### S18. La poule aux œufs d'or
 - **Unique ; elle pond un œuf par jour** (*chaque matin*) ; **pas besoin de blé** ; **elle appartient à qui la tient** (on peut la porter, la cacher, la voler, la vendre).
 - **On sait quel royaume la tient ; si ce sont des bandits ou un particulier, il faut chercher** ; *on l'entend caqueter de près*.
-- **Elle circule par la convoitise et l'usure du roi** : *l'usure monte avec le temps et les ennuis (vols tentés, raids, rois fâchés) ; au-delà de ce que ses traits supportent, il la vend au plus offrant (jamais à la guilde)*. **Pas de fugue, pas de nids.**
+- **Elle circule par la convoitise et l'usure** : *l'usure monte avec le temps et les ennuis (vols tentés, raids, rois fâchés) ; au-delà de ce que ses traits supportent, il la vend au plus offrant*. **Pas de fugue, pas de nids.**
+- **Qui l'obtient la possède** (n'importe qui). **Le roi du royaume essaie de la lui racheter**, *jusqu'à aller négocier lui-même*.
+- **L'usure touche tout le monde, et bien plus vite selon qui l'on est** : **les rois sont ceux qui la gardent le plus longtemps** (*un paysan, un marchand, un garde la revendent vite*).
+- **Les marchands de la guilde refusent de l'acheter** (décidé : elle attire la convoitise).
+- **Chez les bandits** : **le chef ne négocie pas avec les siens, il la prend directement** ; **les bandits ne la perdent que par un raid** (*la même chose qu'un raid entre royaumes : un royaume peut raider un camp*).
+- **Au départ** : **un prologue simulé** (validé) : *la poule chez le roi des montagnes et les 500 œufs répartis à la main, puis le monde tourne sans le joueur pendant une à deux années ; quand le naufragé arrive, tout est là où la simulation l'a laissé.*
 - *Voit* : qui la tient (carnet), le roi usé qui le dit. *Liens* : S7, S14, S19.
 
 ### S19. La guerre et les alliances
 - **Les rois s'apprécient ou non** (S11) ; *ce qui les fâche : la poule, leurs marchands attaqués, la jalousie envers le plus riche*.
 - *La guerre : un roi qui en déteste un autre et a plus de gardes la déclare* ; **l'état de guerre** : *les gens de l'ennemi sont attaqués à vue, les marchands d'État ne passent plus, des commandes de guerre sur l'ardoise*.
-- **L'affrontement, c'est le raid** : *une troupe en mission vers un but (la poule, le trésor, un lieu à casser, **le roi**)* ; **les gardes combattent, les habitants fuient, les assommés sont capturés : au cachot un certain temps, puis ils rentrent chez eux** ; **un roi capturé perd sa couronne** (S19b) ; ***un geste nouveau : « casser » (un lieu de travail perd un palier)*** ; **pas de bataille simulée**.
+- **L'affrontement, c'est le raid** : *une troupe en mission vers un but (la poule, le trésor, un lieu à casser, **le roi**)* ; **les gardes combattent, les habitants fuient, les assommés sont capturés : au cachot un certain temps, puis ils rentrent chez eux** ; **un roi capturé perd sa couronne** (S19b) ; **à la guerre, qui tombe est assommé neuf fois sur dix et meurt une fois sur dix** (*décision de l'utilisateur, pour que la guerre coûte vraiment ; la seule exception à « pas de hasard sur les conséquences »*) ; **un royaume peut aussi raider un camp de bandits** ; ***un geste nouveau : « casser » (un lieu de travail perd un palier)*** ; **pas de bataille simulée**.
 - **Deux royaumes peuvent s'allier contre un troisième** (*ils détestent le même et s'apprécient entre eux ; équilibre : le trop riche voit les deux autres s'allier*).
 - *La paix : la poule change de mains, un roi meurt, ou un tribut est payé.*
 - *Liens* : S11, S14, S15, S18.
@@ -299,7 +304,7 @@
 - **Les équations et les chiffres** (S6, S7, S10, l'usure, les seuils).
 - **L'interface** : validée (`16-interface.md`) ; *les détails (les dialogues, le mode triche) se feront en construisant.*
 - **Les sous-cartes des hameaux à part et des forêts en entier** (les villes, le comptoir et les camps sont faits).
-- **Les objets du joueur** : *proposés* (`17-objets.md`).
+- **Les objets** : validés (`17-objets.md`).
 
 ---
 
@@ -324,7 +329,7 @@
 ### 7.1 Comment trancher quand la conception est muette
 1. **Réutiliser une règle qui existe** plutôt qu'en créer une (la leçon des brainstorms : chaque nouvelle mécanique a été retirée ou fusionnée).
 2. **La règle la plus simple qui respecte les piliers**, au format **Quand · Si · Alors · Sinon**, avec **un repli**.
-3. **Pas de hasard sur les conséquences** ; un peu de hasard dans les choix seulement.
+3. **Pas de hasard sur les conséquences** ; un peu de hasard dans les choix seulement (*exception : la mort à la guerre, S19*).
 4. **Que ça se voie** : toute décision importante d'un PNJ montre sa raison (bulle, carnet, mode triche).
 5. **Rien d'écrit pour une personne** : uniquement des rôles, des traits, des données.
 6. **Les chiffres dans un seul fichier de réglages**, jamais dans le code.
@@ -357,6 +362,6 @@
 - *Plus tard* : la guilde complète, les raids et les alliances, les chaînes de commandes, les lieux de savoir.
 
 ## 9. Les questions encore ouvertes
-2. **Où est la poule au départ** : *proposition (`17-objets.md` §6) : un prologue simulé (la poule chez le roi des montagnes, puis le monde tourne sans le joueur pendant une à deux années) ; elle est là où la simulation l'a laissée.*
+2. ~~Où est la poule au départ~~ : **le prologue simulé** (S18).
 3. **L'écrémage de la V1** : **en dernier** (décidé).
 4. **Les trous** (§5.4) : combat, nuit, ambitions, équations, interface, sous-cartes, objets du joueur.

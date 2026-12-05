@@ -106,3 +106,16 @@
 2. *Les œufs d'or : dans la bourse (sans case), ou dans des cases (pile de 20) ?*
 3. *La fabrication par une liste plutôt qu'une grille à la Minecraft : d'accord ?*
 4. *La poule au départ : le prologue simulé (A) ?*
+
+## 9. Réponses de l'utilisateur (décidé)
+1. **Les piles et les sacs (6 / 12 / 18 / 30) : validés.**
+2. **Les œufs d'or ne sont pas des objets comme les autres** : **on peut en avoir autant qu'on veut dans sa bourse**, et **les coffres ont une case spéciale, sans limite**, pour eux.
+3. **La fabrication par une liste : validée.** **Le mineur travaille à la pelle** (le marécage) : validé.
+4. **Le prologue simulé : validé**, mais **on répartit d'abord nous-mêmes, de manière cohérente, les 500 œufs dans les bourses**, puis on fait tourner.
+   - *Fait* : `pnj.json` (champ `oeufs` de chaque PNJ, liste `coffres`, objet `poule`) ; *330 œufs dans les bourses, selon la richesse (pauvre 1, modeste 1 à 2, aisé 3 à 4, riche 7 à 10, un roi 13 ; rien pour les moins de 14 ans, qui vivent chez leurs parents) ; 130 dans les trésors (plaines 45, montagnes 45, port 40) ; 25 au coffre de la guilde ; 5 dans le butin de chaque bande* ; le tableau est dans `pnj.md`.
+5. **La poule** (précisions de l'utilisateur) :
+   - **les marchands de la guilde refusent de l'acheter** ;
+   - **qui l'obtient la possède**, et **le roi du royaume essaie de la racheter**, *jusqu'à aller négocier lui-même* ;
+   - **l'usure touche tout le monde, bien plus vite selon qui l'on est** : **les rois la gardent le plus longtemps** ;
+   - **le chef de bande ne négocie pas avec les siens : il la prend directement** ; **les bandits ne la perdent que par un raid** (le même principe qu'entre royaumes : **un royaume peut raider un camp**).
+6. **La guerre** : **qui tombe est assommé neuf fois sur dix, et meurt une fois sur dix**, pour que la guerre ait un impact vraiment négatif. *C'est la seule exception à « pas de hasard sur les conséquences ».*

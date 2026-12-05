@@ -1,9 +1,11 @@
 // Les habitants (v0.4) : les 153 PNJ de contenu/pnj.json, leur lit, leur travail, leur journée.
 // Le cerveau (S1) : une réaction passe avant une mission, qui passe avant la journée ; chaque décision
 // s'écrit « Quand · Si · Alors · Sinon » et garde sa raison (on la lit dans le mode triche).
+import { commercer, etatDeDepart, intentionDeCourse, type Economie, type EtatEco } from './economie';
 import { trouverChemin, pointPraticable, praticable as estPraticable, type Navigation } from './chemins';
 import { PNJ, type Pnj } from './donnees';
 import { boite, hash, inPoly, type Pt } from './geo';
+import { OBJETS } from './objets';
 import { REGLAGES } from './reglages';
 import { vitesseSur, type BatimentPose, type Terrain } from './terrain';
 import { lireHeure, type Horloge } from './temps';
@@ -32,6 +34,8 @@ export interface Habitant {
   aCalculer: boolean;
   /** Un léger décalage de l'heure, propre à chacun : tout le monde ne part pas à la même minute. */
   decalage: number;
+  /** Son sac, sa bourse, sa faim, son outil, sa course en cours (v0.5). */
+  eco: EtatEco;
 }
 
 const ROYAUME_CARTE: Record<string, string> = { plaines: 'plaines', port: 'port', montagnes: 'montagnes' };
@@ -140,6 +144,8 @@ export function creerHabitants(t: Terrain, nv: Navigation): Habitant[] {
       else if (rp) travail = { nom: rp.nom, facon: 'lieu', points: [praticable([rp.x, rp.y], 4)] };
       else if (pa) travail = { nom: pa.nom, facon: 'lieu', points: [dansForme(pa.forme, p.id)] };
     }
+    // Le journalier sans place récolte à la main (décidé) : du bois, dans le bois le plus proche de chez lui.
+    if (p.role === 'journalier' && !travail) travail = travailDeJournalier(t, nv, couchage);
     if (w && !travail) introuvables.push(`${p.prenom} ${p.nom} : travail introuvable (${w})`);
     if (p.role === 'noblesse' && !travail) introuvables.push(`${p.prenom} ${p.nom} : pas de siège`);
 
@@ -153,9 +159,16 @@ export function creerHabitants(t: Terrain, nv: Navigation): Habitant[] {
     else if (p.role !== 'noblesse' && tav && hash(p.age * 1.7, p.prenom.length * 3.3) < 0.45) soiree = { point: dedans(tav, p.id + 'soir'), nom: tav.nom };
 
     const decalage = (hash(p.age * 3.3 + p.nom.length, p.prenom.charCodeAt(0)) - 0.5) * REGLAGES.journee.decalage;
-    habitants.push({ p, x: couchage[0], y: couchage[1], couchage, chezSoi, travail, soiree, intention: null, chemin: [], etape: 0, pause: 0, aCalculer: false, decalage });
+    habitants.push({ p, x: couchage[0], y: couchage[1], couchage, chezSoi, travail, soiree, intention: null, chemin: [], etape: 0, pause: 0, aCalculer: false, decalage, eco: etatDeDepart(p.role, p.oeufs, p.outil) });
   }
   return habitants;
+}
+
+/** Récolter du bois à la main, dans le bois le plus proche (le journalier, décidé). */
+export function travailDeJournalier(t: Terrain, nv: Navigation, pres: Pt): Travail | null {
+  let best: Pt | null = null, d = Infinity;
+  for (const a of t.arbres) { if (a.sorte !== 0) continue; const dd = Math.hypot(a.x - pres[0], a.y - pres[1]); if (dd < d) { d = dd; best = [a.x, a.y + a.r + 0.1]; } }
+  return best ? { nom: 'le bois, à la main', facon: 'lieu', points: [pointPraticable(nv, best[0], best[1], 2) ?? best] } : null;
 }
 
 function rotation<T>(l: T[], r: number): T[] { if (!l.length) return l; const k = r % l.length; return [...l.slice(k), ...l.slice(0, k)]; }
@@ -175,7 +188,7 @@ function journee(h: Habitant, heure: number): Intention {
   // Quand c'est le matin · Alors se lever et manger.
   if (heure < 7) return ici('se lève', '🍞', `Quand il est ${H(heure)} (le réveil) · Alors ${il} se lève et mange chez soi`, h.couchage);
   // Quand c'est la louée · Si journalier · Alors aller à la taverne (décidé : 7 h-8 h).
-  if (heure < 8 && !tr) return ici('à la louée', '📋', `Quand il est 7 h (la louée) · Si ${il} n'a pas de place · Alors ${il} va à la taverne`, h.soiree.point);
+  if (heure < 8 && (!tr || p.role === 'journalier')) return ici('à la louée', '📋', `Quand il est 7 h (la louée) · Si ${il} n'a pas de place · Alors ${il} va à la taverne`, h.soiree.point);
   // Quand c'est midi · Si sa maison est proche · Alors manger chez soi · Sinon manger sur place.
   if (heure >= 12 && heure < 13 && tr) {
     const loin = Math.hypot(h.couchage[0] - tr.points[0][0], h.couchage[1] - tr.points[0][1]);
@@ -198,13 +211,20 @@ function journee(h: Habitant, heure: number): Intention {
 /** Le cerveau : une réaction > une mission > la journée. (Réactions et missions arrivent avec la loi et l'ardoise.) */
 export function decider(h: Habitant, horloge: Horloge): Intention {
   const heure = (lireHeure(horloge).heure + h.decalage + 24) % 24;
-  return journee(h, heure);
+  return intentionDeCourse(h) ?? journee(h, heure);
 }
 
 /** Fait vivre les habitants pendant dt secondes de jeu. */
-export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horloge, dt: number): void {
+export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horloge, dt: number, eco?: Economie): void {
   let budget = REGLAGES.journee.cheminsParPas;
   for (const h of habitants) {
+    if (h.eco.mort) continue;
+    // Le marchand ruiné (plus un œuf, plus rien à vendre) devient journalier (décidé) : il récolte à la main.
+    if (h.p.role === 'marchand' && h.travail?.facon === 'tournee' && h.eco.bourse < 0.05 && !h.eco.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture')) {
+      h.p = { ...h.p, role: 'journalier', travail: null };
+      h.travail = travailDeJournalier(nv.t, nv, [h.x, h.y]);
+      eco?.journal.push(`${h.p.prenom} ${h.p.nom}, ruiné, devient journalier`);
+    }
     const it = decider(h, horloge);
     if (!h.intention || h.intention.activite !== it.activite || !memesPoints(h.intention.vers, it.vers)) {
       h.intention = it; h.etape = 0; h.pause = 0; h.chemin = []; h.aCalculer = it.vers.length > 0;
@@ -224,6 +244,8 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
     }
     // Une tournée : arrivé à un point, on s'y arrête un moment, puis on va au suivant.
     if (!h.chemin.length && !h.aCalculer && h.intention.tournee && h.intention.vers.length > 1) {
+      // Le marchand itinérant, arrivé sur une place, commerce avec le marché.
+      if (h.pause === 0 && eco && h.p.role === 'marchand') commercer(eco, h);
       h.pause += dt;
       if (h.pause >= REGLAGES.journee.pauseTournee) {
         h.pause = 0; h.etape = (h.etape + 1) % h.intention.vers.length; h.aCalculer = true;

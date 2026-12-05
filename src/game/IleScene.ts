@@ -1,7 +1,9 @@
 // La scène du monde : l'île dessinée par morceaux, le joueur, la caméra.
 import Phaser from 'phaser';
 import { faireVivre, type Habitant } from '../sim/habitants';
-import { avancer, creerMonde, monterOuDescendre, type Monde } from '../sim/monde';
+import { avancer, boutiqueProche, creerMonde, monterOuDescendre, pointDeVueProche, recolterJoueur, type Monde } from '../sim/monde';
+import { OBJETS } from '../sim/objets';
+import type { HudScene } from './HudScene';
 import { REGLAGES } from '../sim/reglages';
 import { dessinerMorceau, indexer, MORCEAU, PX, PX_MONDE, type Index } from './rendu';
 
@@ -39,8 +41,8 @@ export class IleScene extends Phaser.Scene {
       this.cameras.main.setZoom(this.zoomVoulu);
       this.cameras.main.startFollow(this.joueur, true, 0.2, 0.2);
       const kb = this.input.keyboard!;
-      this.touches = kb.addKeys('UP,DOWN,LEFT,RIGHT,Z,Q,S,D,W,A,SHIFT') as Record<string, Phaser.Input.Keyboard.Key>;
-      kb.on('keydown-E', () => monterOuDescendre(this.monde));
+      this.touches = kb.addKeys('UP,DOWN,LEFT,RIGHT,Z,Q,S,D,W,A,SHIFT,E') as Record<string, Phaser.Input.Keyboard.Key>;
+      kb.on('keydown-E', () => this.agir());
       this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => {
         const Z = REGLAGES.zoom;
         this.zoomVoulu = Phaser.Math.Clamp(this.zoomVoulu * (dy > 0 ? 0.85 : 1.18), Z.min, Z.max);
@@ -94,6 +96,17 @@ export class IleScene extends Phaser.Scene {
     }
   }
 
+  private get hud(): HudScene { return this.scene.get('hud') as HudScene; }
+
+  /** E : monter sur un point de vue, commercer avec une boutique, ou fermer un panneau. (Tenir E en forêt : récolter.) */
+  private agir(): void {
+    const m = this.monde;
+    if (this.hud.panneauOuvert) { this.hud.fermerPanneaux(); return; }
+    if (m.joueur.enHaut || pointDeVueProche(m)) { monterOuDescendre(m); return; }
+    const b = boutiqueProche(m);
+    if (b) this.hud.ouvrirEchange(b);
+  }
+
   /** Suivre un habitant (mode triche), ou revenir au joueur. */
   suivre(h: Habitant | null): void {
     this.suivi = h;
@@ -110,7 +123,7 @@ export class IleScene extends Phaser.Scene {
     for (const { h, corps, bulle } of this.gens) {
       const px = h.x * PXU, py = h.y * PXU;
       corps.setPosition(px, py); // toujours : la caméra peut suivre quelqu'un hors de l'écran
-      const visible = px > v.x - marge && px < v.right + marge && py > v.y - marge && py < v.bottom + marge;
+      const visible = !h.eco.mort && px > v.x - marge && px < v.right + marge && py > v.y - marge && py < v.bottom + marge;
       corps.setVisible(visible);
       if (!visible) { bulle.setVisible(false); continue; }
       const proche = Math.hypot(h.x - jx, h.y - jy) < REGLAGES.bulle.distance;
@@ -131,7 +144,13 @@ export class IleScene extends Phaser.Scene {
     if (k.UP.isDown || k.Z.isDown || k.W.isDown) dy -= 1;
     if (k.DOWN.isDown || k.S.isDown) dy += 1;
     this.monde.triche.course = this.monde.triche.actif && k.SHIFT.isDown ? 8 : 1;
+    if (this.hud?.panneauOuvert) { dx = 0; dy = 0; }
     avancer(this.monde, dt, dx, dy);
+    // Tenir E en forêt : récolter à la main.
+    if (k.E.isDown && !dx && !dy && !this.hud?.panneauOuvert) {
+      const id = recolterJoueur(this.monde, dt);
+      if (id) this.hud.dire(`+1 ${OBJETS[id].icone} ${OBJETS[id].nom}`);
+    } else this.monde.joueur.recolte = null;
     this.joueur.setPosition(this.monde.joueur.x * PXU, this.monde.joueur.y * PXU);
     this.majHabitants();
     // La caméra : on recule sur un point de vue.

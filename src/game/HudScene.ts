@@ -1,6 +1,9 @@
 // Le HUD (dans les coins, décidé) : l'heure, le bandeau du lieu, ce qu'on peut faire ; la nuit ; le mode triche.
 import Phaser from 'phaser';
-import { ouSuisJe, pointDeVueProche, portee, type Monde } from '../sim/monde';
+import { boutiqueProche, ouSuisJe, pointDeVueProche, portee, recolteIci, type Monde } from '../sim/monde';
+import { manger, type Boutique } from '../sim/economie';
+import { OBJETS } from '../sim/objets';
+import { oeufs, PanneauEchange, PanneauSac } from './panneaux';
 import { REGLAGES } from '../sim/reglages';
 import { NOMS_SOL, solA } from '../sim/terrain';
 import { estLaLouee, noirceurNuit, texteHeure } from '../sim/temps';
@@ -21,6 +24,10 @@ export class HudScene extends Phaser.Scene {
   private aide!: Phaser.GameObjects.Text;
   private triche!: Phaser.GameObjects.Text;
   private fiche!: Phaser.GameObjects.Text;
+  private messages!: Phaser.GameObjects.Text;
+  private journal: { t: string; jusqua: number }[] = [];
+  echange?: PanneauEchange;
+  sac?: PanneauSac;
   private carte?: Phaser.GameObjects.Container;
   private dernierEndroit = '';
   private bandeauJusqua = 0;
@@ -42,11 +49,15 @@ export class HudScene extends Phaser.Scene {
     this.heure = this.add.text(12, 12, '', boite);
     this.bandeau = this.add.text(0, 14, '', { fontFamily: SERIF, fontSize: '24px', fontStyle: 'bold', color: '#ffffff', padding: { x: 18, y: 8 } }).setOrigin(0.5, 0).setAlpha(0);
     this.action = this.add.text(0, 0, '', { ...boite, fontSize: '14px' }).setOrigin(0.5, 1);
-    this.aide = this.add.text(0, 0, 'ZQSD ou flèches : marcher · E : monter, descendre · molette : zoom · F2 : mode triche',
+    this.messages = this.add.text(12, 0, '', { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', backgroundColor: 'rgba(30,24,16,0.6)', padding: { x: 8, y: 4 } }).setOrigin(0, 1);
+    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir (tenir E en forêt : récolter) · I : le sac · R : manger · molette : zoom · F2 : triche',
       { fontFamily: POLICE, fontSize: '12px', color: '#f3ecd9', backgroundColor: 'rgba(30,24,16,0.55)', padding: { x: 8, y: 4 } }).setOrigin(1, 1);
     this.triche = this.add.text(0, 12, '', { ...boite, fontSize: '13px', color: '#f6d28a' }).setOrigin(1, 0).setVisible(false);
     this.fiche = this.add.text(12, 0, '', { ...boite, fontSize: '13px', wordWrap: { width: 560 } }).setOrigin(0, 1).setVisible(false);
     const kb = this.input.keyboard!;
+    kb.on('keydown-I', () => { if (this.sac) this.fermerPanneaux(); else { this.fermerPanneaux(); this.sac = new PanneauSac(this, this.monde, (t) => this.dire(t)); } });
+    kb.on('keydown-ESC', () => this.fermerPanneaux());
+    kb.on('keydown-R', () => { const id = manger(this.monde.joueur); this.dire(id ? `Tu manges : ${OBJETS[id].nom}.` : "Tu n'as rien à manger dans ton sac."); });
     kb.on('keydown-F2', () => { this.monde.triche.actif = !this.monde.triche.actif; if (!this.monde.triche.actif) this.fermerCarte(); });
     kb.on('keydown', (ev: KeyboardEvent) => {
       const tr = this.monde.triche;
@@ -74,8 +85,9 @@ export class HudScene extends Phaser.Scene {
       this.ombre.fillRect(0, 0, W, Math.max(0, t)).fillRect(0, b, W, Math.max(0, H - b))
         .fillRect(0, Math.max(0, t), Math.max(0, l), d).fillRect(r, Math.max(0, t), Math.max(0, W - r), d);
     }
-    // L'heure.
-    this.heure.setText(texteHeure(m.horloge) + (estLaLouee(m.horloge) ? '  · la louée' : ''));
+    // L'heure, la bourse, la faim (décidé : dans les coins, des mots plutôt que des chiffres).
+    const f = m.joueur.faim, faim = f > 70 ? 'rassasié' : f > 35 ? 'a faim' : f > 0 ? 'affamé' : 'affamé (tu faiblis)';
+    this.heure.setText(`${texteHeure(m.horloge)}${estLaLouee(m.horloge) ? '  · la louée' : ''}\n🥚 ${oeufs(m.joueur.bourse)} · 🍲 ${faim}`);
     // Le bandeau du lieu, en changeant d'endroit.
     const e = ouSuisJe(m);
     if (e.nom !== this.dernierEndroit) {
@@ -87,13 +99,19 @@ export class HudScene extends Phaser.Scene {
     }
     this.bandeau.setPosition(W / 2, 14).setAlpha(Phaser.Math.Clamp((this.bandeauJusqua - this.time.now) / 600, 0, 1));
     // Ce qu'on peut faire, et où l'on est.
-    const pv = pointDeVueProche(m), bat = this.batimentIci();
+    const pv = pointDeVueProche(m), bat = this.batimentIci(), bq = boutiqueProche(m), rc = recolteIci(m);
     let texte = '';
     if (m.joueur.enHaut) texte = `👁 ${m.joueur.enHaut.nom} · tu vois loin (bouge pour redescendre)`;
     else if (pv) texte = `E : monter (${pv.nom})`;
+    else if (bq) texte = `E : commercer (${bq.nom})`;
+    else if (rc) texte = m.joueur.recolte ? `${rc === 'buche' ? '🪵 tu ramasses du bois' : '🌿 tu cueilles des herbes'}… ${Math.floor(m.joueur.recolte.progres * 100)} %`
+      : `tiens E : ${rc === 'buche' ? 'ramasser du bois' : 'cueillir des herbes'} (à la main)`;
     else if (bat) texte = bat;
-    this.action.setText(texte).setVisible(!!texte).setPosition(W / 2, H - 16);
+    this.action.setText(texte).setVisible(!!texte).setPosition(W / 2, H - 42);
     this.aide.setPosition(W - 10, H - 10);
+    const maintenant = this.time.now;
+    this.journal = this.journal.filter((j) => j.jusqua > maintenant);
+    this.messages.setText(this.journal.map((j) => j.t).join('\n')).setVisible(this.journal.length > 0 && !(this.ile.suivi && m.triche.actif)).setPosition(12, H - 12);
     // Le mode triche.
     this.triche.setVisible(m.triche.actif).setPosition(W - 12, 12);
     if (m.triche.actif) {
@@ -105,6 +123,8 @@ export class HudScene extends Phaser.Scene {
         `Maj : courir ×8 · N : traverser les murs (${tr.fantome ? 'oui' : 'non'})`,
         'M : la carte de l\'île (clic : y aller)',
         'clic sur un habitant : le suivre',
+        `trésors : plaines ${oeufs(m.economie.tresors.plaines)} · port ${oeufs(m.economie.tresors.port)} · montagnes ${oeufs(m.economie.tresors.montagnes)}`,
+        `morts de faim : ${m.habitants.filter((h) => h.eco.mort).length}`,
       ].join('\n'));
     }
     // L'habitant suivi (mode triche) : qui il est, ce qu'il fait, et pourquoi.
@@ -116,12 +136,32 @@ export class HudScene extends Phaser.Scene {
         `SUIVI : ${p.prenom} ${p.nom} — ${p.role}${grade} (${p.royaume}), ${p.age} ans`,
         `Chez soi : ${h.chezSoi} · Travail : ${h.travail ? h.travail.nom : 'aucun (journalier)'}`,
         `Fait : ${h.intention?.activite ?? '…'}`,
+        `Bourse : ${oeufs(h.eco.bourse)} · faim ${h.eco.faim.toFixed(0)} · outil palier ${h.eco.outil.palier} · sac : ${h.eco.sac.cases.filter(Boolean).map((c) => `${OBJETS[c!.id].icone}${c!.n}`).join(' ') || 'vide'}`,
         `Pourquoi : ${h.intention?.raison ?? '…'}`,
         '(clic ailleurs : revenir au joueur)',
       ].join('\n'));
     }
     if (this.carte) this.majCarte();
   }
+
+  /** Un message, qui reste quelques secondes (en bas à gauche). */
+  dire(t: string): void {
+    if (!t) return;
+    this.journal.push({ t, jusqua: this.time.now + 4500 });
+    if (this.journal.length > 4) this.journal.shift();
+  }
+
+  ouvrirEchange(b: Boutique): void {
+    this.fermerPanneaux();
+    this.echange = new PanneauEchange(this, this.monde, b, (t) => this.dire(t));
+  }
+
+  fermerPanneaux(): void {
+    this.echange?.fermer(); this.echange = undefined;
+    this.sac?.fermer(); this.sac = undefined;
+  }
+
+  get panneauOuvert(): boolean { return !!(this.echange || this.sac); }
 
   /** Le bâtiment dans lequel on est, ou dont on est devant la porte. */
   private batimentIci(): string {

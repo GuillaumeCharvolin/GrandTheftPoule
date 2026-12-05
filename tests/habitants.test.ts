@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { creerMonde, type Monde } from '../src/sim/monde';
 import { faireVivre, introuvables, type Habitant } from '../src/sim/habitants';
-import { praticable } from '../src/sim/chemins';
+import { praticable, trouverChemin } from '../src/sim/chemins';
 import { lireHeure } from '../src/sim/temps';
 import { REGLAGES } from '../src/sim/reglages';
 
@@ -21,6 +21,15 @@ describe('les habitants', () => {
     expect(m.habitants.length).toBe(153);
     expect(introuvables).toEqual([]);
     for (const h of m.habitants) expect(praticable(m.navigation, h.couchage[0], h.couchage[1]), h.p.id).toBe(true);
+  });
+
+  it('chacun trouve son chemin de son lit à chacun de ses lieux (travail, soirée)', () => {
+    const bloques: string[] = [];
+    for (const h of m.habitants) {
+      const buts = [...(h.travail?.points ?? []), ...(h.travail?.tourneeDuMatin ?? []), h.soiree.point];
+      for (const b of buts) if (!trouverChemin(m.navigation, h.couchage, b)) bloques.push(`${h.p.prenom} ${h.p.nom} : ${h.chezSoi} → ${b.map((v) => v.toFixed(1))}`);
+    }
+    expect(bloques).toEqual([]);
   });
 
   it("à 10 h, chacun est au travail (les marchands et les rondes sont en route) ; à midi, on mange", () => {

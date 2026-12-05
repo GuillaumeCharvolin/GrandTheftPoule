@@ -48,6 +48,28 @@
 - **À faire** : avec la carte du mode triche, va au port, aux montagnes (la salle du trône entre les deux cascades), au comptoir de la guilde ; fais au moins un trajet entier à pied (par exemple la plaine → le comptoir par le pont central).
 - **À observer** : chaque bâtiment des cartes est là ; les rivières ne se traversent que par les ponts ; un royaume est à environ 1 min 30 de marche du suivant.
 
+## V1 en construction — v0.5 : l'économie
+> **Nouvelles touches** : **tenir E en forêt** : récolter à la main (du bois dans un bois, des herbes dans la forêt noire ou la forêt du nord) · **E devant une boutique ouverte** : commercer (clic : 1, Maj + clic : 10) · **I** : le sac · **R** : manger. En haut à gauche : ta bourse et ta faim. **Mode triche** : les trésors, les morts de faim ; en suivant quelqu'un, sa bourse, sa faim, son outil, son sac.
+> **Les prix sont minuscules** : il n'y a que 500 œufs sur l'île, un pain vaut un peu plus d'un centième d'œuf.
+
+### 1. Le naufragé gagne son pain
+- **Adresse** : …/v0.3/ (la plage), puis va au bois des plaines (à l'ouest de la ville, …/v0.3/?x=71&y=60 pour aller plus vite).
+- **À faire** : tiens E entre les arbres jusqu'à avoir quelques bûches ; va au marché de la place des plaines (…?x=93.1&y=61.9), E, vends le bois ; achète un pain (au marché, ou au moulin) ; mange-le (R).
+- **À observer** : la bourse et la faim en haut à gauche ; les bûches s'empilent par 5 dans une case ; le prix change d'un royaume à l'autre et d'un jour à l'autre. **Est-ce que gagner son pain te paraît trop lent, trop rapide ?**
+
+### 2. La chaîne du pain
+- **Adresse** : …/v0.3/?x=84&y=52&heure=16
+- **À faire** : F2, suis un fermier (clic), accélère (+).
+- **À observer** : vers 17 h il va vendre son blé au moulin le plus proche (« va vendre », 💰) ; le meunier fait farine puis pain ; le soir, les gens vont acheter à manger (🛒). Dans sa fiche : sa bourse, sa faim, son outil (il s'use : à 0, il travaille à la main, puis va en racheter un).
+
+### 3. Le port et les montagnes
+- **Adresse** : …/v0.3/?x=11&y=54.5&heure=14 (l'herboristerie), puis …/v0.3/?x=52.9&y=19.5&heure=14 (le tissage)
+- **À observer** : au port, le poisson et les herbes font le « poisson aux herbes » ; aux montagnes, sans herbes (elles viennent du port, avec les marchands), on mange surtout du mouton cru. C'est voulu : les montagnes ont besoin du port.
+
+### 4. Où est l'or
+- **Adresse** : …/v0.3/ puis F2, et accélère beaucoup (+ plusieurs fois)
+- **À observer** : dans le panneau de triche, les trésors des trois royaumes changent au fil des jours (la paie le matin, l'impôt en fin de semaine, l'œuf de la poule chaque matin dans le trésor des montagnes) ; les morts de faim restent à 0.
+
 ## V1 en construction — v0.4 : les habitants
 > Les 153 PNJ de `contenu/pnj.json`, avec leur lit, leur travail et leur journée (se lever, la louée, travailler, manger à midi, le soir, dormir). **Mode triche (F2) : un clic sur un habitant le suit** ; en bas à gauche, qui il est, ce qu'il fait et **pourquoi** (la règle « Quand · Si · Alors »). De près, la bulle du plus proche dit ce qu'il fait.
 > **Pas encore** : l'économie (ils « travaillent » sans rien produire), les familles, les traits, la loi. **En attendant les traits (v0.7)**, qui passe la soirée à la taverne est fixé pour chacun.

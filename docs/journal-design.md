@@ -1051,3 +1051,6 @@ Corrigé :
 
 ## V1 — v0.4, les habitants
 - « Go continue » : la v0.4 est construite. Les 153 PNJ vivent leur journée (le lit, le travail selon sa façon, midi, le soir, la nuit), trouvent leur chemin sur toute l'île, et chaque décision garde sa raison (« Quand · Si · Alors »), lisible dans le mode triche en suivant quelqu'un. Choix provisoires notés dans la feuille de route (§8).
+
+## V1 — v0.5, l'économie
+- « On continue, je ferai plein de retours plus tard. » La v0.5 est construite : objets et sac à la Minecraft, récolte, boutiques et recettes, prix du jour par royaume, faim, paie, impôt, poule, marchands itinérants, et le joueur (récolter à la main, acheter, vendre, manger). Réglée en simulant : de nombreuses morts de faim au début (meuniers partis acheter à l'autre bout de l'île, blé bradé au marché, sacs pleins, marchands à perte, outils trop durables ou pas assez…), corrigées une par une ; **300 jours sans un mort de faim**. Les choix provisoires et ce que montre le diagnostic de l'or sont dans la feuille de route (§8). Question ouverte : une petite unité pour les prix (un pain ≈ un centième d'œuf).

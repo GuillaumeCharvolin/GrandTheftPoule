@@ -97,3 +97,17 @@
 ## 8. Les étapes livrées
 - **v0.3 — l'île** : livrée (le terrain depuis les cartes, la marche, le jour et la nuit, les points de vue, le mode triche ; corrections : la douve, les murailles, la roche des montagnes, les ponts de la salle du trône).
 - **v0.4 — les habitants** : livrée. Les 153 PNJ, leur lit, leur travail (les quatre façons : à son lieu, tenir boutique, la tournée, siéger), la journée commune en règles « Quand · Si · Alors · Sinon » (la raison se lit dans le mode triche), la recherche de chemin sur toute l'île ; le test sans joueur : dix jours, chaque nuit tout le monde dort chez soi. *Choix provisoires* : la soirée à la taverne fixée pour chacun (en attendant les traits) ; pas encore de garde de nuit ; les journaliers attendent à la taverne (en attendant l'ardoise).
+- **v0.5 — l'économie** : livrée. Les objets et le sac à la Minecraft (piles, poches 6, besace 12…), la récolte (selon le métier, l'outil et sa forme ; l'outil s'use, puis on travaille à la main), les boutiques (moulins, herboristerie, tissage, atelier de l'outilleur, tavernes) et leurs recettes (décidées), le marché de chaque royaume, les prix du jour par royaume (en trichant), la faim et la forme, la paie, l'impôt, la poule qui pond, les marchands itinérants (omniscients), le joueur (récolter à la main en tenant E, acheter et vendre, manger, s'acheter une besace). **Le test sans joueur : 300 jours, personne ne meurt de faim** (100 jours dans les tests de chaque push).
+  - **Les prix sont en œufs décimaux** : un pain vaut un peu plus d'un centième d'œuf (il n'y a que 500 œufs sur l'île). *À trancher : faut-il une petite unité (un « éclat d'or » = un centième d'œuf ?) pour que ce soit plus lisible ?*
+  - **Le principe de réglage** : même à la main, un royaume produit de quoi se nourrir ; l'outil sert à s'enrichir.
+  - **Choix provisoires** (en attendant leurs étapes) :
+    - **le marché du royaume** (l'étal du marchand d'État) achète et vend de tout ; le trésor le renfloue chaque matin ;
+    - **la paie du trésor** : la garde (décidé) et, en attendant leurs commandes, la cour, l'intendance, les constructeurs, les armuriers, les outilleurs, les taverniers (en attendant les chambres) et les journaliers (en attendant l'ardoise : « les chantiers du roi les emploient ») ; au comptoir, la guilde paie son aubergiste et touche une cotisation de ses marchands ;
+    - **l'impôt** (décidé : il s'adapte à la richesse du peuple) est prélevé d'un coup en fin de semaine, en attendant la tournée de l'intendant (v0.8) ;
+    - **les chantiers du roi** : chaque jour, le royaume emploie une part du bois, de la pierre et du fer de son marché ; le trésor qui déborde retourne au marché ;
+    - le soir, on boit une bière à la taverne (avec les chambres, c'est ce qui la fait vivre) ;
+    - **le cuisinier mange ce qu'il cuisine ; la famille partage** (un enfant mange ce qu'ont ses parents) ;
+    - **les bandits mangent, mais leur faim ne descend jamais sous un plancher** (décidé : ils ne souffrent pas de la faim) ;
+    - **on garde toujours une case libre dans son sac** (pour pouvoir acheter à manger) ;
+    - **le marchand ruiné devient journalier** (décidé) et récolte à la main.
+  - **Ce que dit le diagnostic de l'or** (le mode triche le montre) : le trésor des montagnes grossit (la poule : « le roi garde tout ») ; le port s'appauvrit lentement ; le coffre de la guilde se vide. À traiter avec les vrais chantiers, l'intendant et la poule (v0.8, V1).

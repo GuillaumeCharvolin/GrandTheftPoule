@@ -7,9 +7,12 @@ import { ouEstLOr, vieEconomique } from '../src/sim/economie';
 import { population, vieSociale } from '../src/sim/societe';
 import { REGLAGES } from '../src/sim/reglages';
 
+/** Rend la main au lanceur de tests une fois par jour simulé (sinon, sur une machine lente, il croit que le test est bloqué). */
+const respirer = () => new Promise((r) => setTimeout(r, 0));
+
 const JOURS = Number((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.VIES_JOURS ?? 120);
 
-it(`${JOURS} jours : la population tient, l'or ne se perd pas`, () => {
+it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
   const m = creerMonde(), D = REGLAGES.dureeJournee, eco = m.economie, soc = m.societe;
   const or = () => Object.values(ouEstLOr(eco, m.habitants)).reduce((a, b) => a + b, 0);
   const depart = or();
@@ -17,6 +20,7 @@ it(`${JOURS} jours : la population tient, l'or ne se perd pas`, () => {
   const avant = gens();
   let min = avant, max = avant;
   for (let jour = 1; jour <= JOURS; jour++) {
+    await respirer();
     const fin = jour * D + (7 / 24) * D;
     while (m.horloge.t < fin) { m.horloge.t += 1; faireVivre(m.habitants, m.navigation, m.horloge, 1, eco); vieEconomique(eco, m.habitants, m.horloge, 1); vieSociale(soc, m.habitants, eco, m.horloge); }
     const n = gens(); min = Math.min(min, n); max = Math.max(max, n);

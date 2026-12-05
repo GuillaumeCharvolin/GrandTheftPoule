@@ -4,10 +4,14 @@ import { creerMonde } from '../src/sim/monde';
 import { faireVivre } from '../src/sim/habitants';
 import { REGLAGES } from '../src/sim/reglages';
 
-it('dix jours sans joueur : chaque nuit, tout le monde est rentré dormir', () => {
+/** Rend la main au lanceur de tests une fois par jour simulé (sinon, sur une machine lente, il croit que le test est bloqué). */
+const respirer = () => new Promise((r) => setTimeout(r, 0));
+
+it('dix jours sans joueur : chaque nuit, tout le monde est rentré dormir', async () => {
   const m = creerMonde(), D = REGLAGES.dureeJournee;
   const t0 = Date.now();
   for (let jour = 2; jour <= 11; jour++) {
+    await respirer();
     const fin = (jour - 1) * D + (3 / 24) * D; // 3 h du matin
     while (m.horloge.t < fin) { m.horloge.t += 1; faireVivre(m.habitants, m.navigation, m.horloge, 1); }
     const dehors = m.habitants.filter((h) => Math.hypot(h.x - h.couchage[0], h.y - h.couchage[1]) > 0.4);

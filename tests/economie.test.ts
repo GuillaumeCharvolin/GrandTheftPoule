@@ -6,14 +6,18 @@ import { faireVivre } from '../src/sim/habitants';
 import { vieEconomique, ouEstLOr, venteDans } from '../src/sim/economie';
 import { REGLAGES } from '../src/sim/reglages';
 
+/** Rend la main au lanceur de tests une fois par jour simulé (sinon, sur une machine lente, il croit que le test est bloqué). */
+const respirer = () => new Promise((r) => setTimeout(r, 0));
+
 const JOURS = Number((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.JOURS ?? 100);
 
-it(`${JOURS} jours sans joueur : personne ne meurt de faim, l'or circule`, () => {
+it(`${JOURS} jours sans joueur : personne ne meurt de faim, l'or circule`, async () => {
   const m = creerMonde(), D = REGLAGES.dureeJournee, eco = m.economie;
   const total = () => Object.values(ouEstLOr(eco, m.habitants)).reduce((a, b) => a + b, 0) + m.habitants.reduce((a, h) => a + (h.p.role === 'bandit' ? 0 : 0), 0);
   const depart = total();
   const t0 = Date.now();
   for (let jour = 1; jour <= JOURS; jour++) {
+    await respirer();
     const fin = jour * D + (7 / 24) * D;
     while (m.horloge.t < fin) { m.horloge.t += 1; faireVivre(m.habitants, m.navigation, m.horloge, 1, eco); vieEconomique(eco, m.habitants, m.horloge, 1); }
     if (jour % 10 === 0 || jour === 1) {

@@ -10,6 +10,9 @@ import { pratiquer, traitsDeNaissance } from '../src/sim/traits';
 import { parler } from '../src/sim/dialogue';
 import { REGLAGES } from '../src/sim/reglages';
 
+/** Rend la main au lanceur de tests une fois par jour simulé (sinon, sur une machine lente, il croit que le test est bloqué). */
+const respirer = () => new Promise((r) => setTimeout(r, 0));
+
 it('les traits : ce qui se ressemble s’assemble, les contraires se repoussent', () => {
   const a = { id: 'a', traits: ['travailleur', 'sociable'] }, b = { id: 'b', traits: ['travailleur'] }, c = { id: 'c', traits: ['paresseux'] };
   expect(affinite(a, b).base).toBeGreaterThan(0);
@@ -41,9 +44,10 @@ it('les places vont aux bons candidats : l’habile l’emporte, et la raison se
   expect(habile).toBe(20);
 }, 60_000);
 
-it('60 jours : les couples se forment entre gens qui s’apprécient ; parler et lire un panneau remplissent le carnet', () => {
+it('60 jours : les couples se forment entre gens qui s’apprécient ; parler et lire un panneau remplissent le carnet', async () => {
   const m = creerMonde(), D = REGLAGES.dureeJournee, eco = m.economie, soc = m.societe;
   for (let jour = 1; jour <= 60; jour++) {
+    await respirer();
     const fin = jour * D + (7 / 24) * D;
     while (m.horloge.t < fin) { m.horloge.t += 1; faireVivre(m.habitants, m.navigation, m.horloge, 1, eco); vieEconomique(eco, m.habitants, m.horloge, 1); vieSociale(soc, m.habitants, eco, m.horloge); }
   }

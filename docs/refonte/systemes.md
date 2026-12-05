@@ -114,6 +114,7 @@
 - **Les marchands relient les ardoises des royaumes.** **Les chefs y écrivent aussi** (escortes, chasse aux bandits, recrues, chantiers du roi, commandes de guerre).
 - **À construire par étapes** : commandes simples → artisans → chaînes → marchands entre royaumes → chefs.
 - *Voit* : l'ardoise (et ce qui manque dans le royaume), ses commandes dans le carnet. *Liens* : S5, S9, S14, S16, S17, S19.
+- ***Étape 1 construite en v0.6*** *: les commandes simples, « Sinon » du ravitaillement d'une boutique.*
 
 ### S9. Les places, les annonces et le journalier
 - **Celui qui n'a pas de place est journalier** (statut neutre) : **le joueur au départ**, le jeune qui naît, la recrue renvoyée, le bandit qui revient. Il dort à la taverne (lit loué) et vit des commandes, ou **récolte à la main**.
@@ -126,6 +127,7 @@
 - **La chaise musicale** : dans la garde, la noblesse, l'intendance et les bandes, **une place vide est prise par celui du grade en dessous** (*le lendemain à 6 h*), et c'est la place du bas qui s'annonce. **Dans les métiers, un lieu de travail libre va au meilleur candidat.**
 - **Les migrations** : **un journalier sans travail depuis plusieurs jours part vers un autre royaume.**
 - *Voit* : les annonces, leurs conditions, qui a été choisi et pourquoi. *Liens* : S10-S14.
+- ***Construit en v0.6*** *(la louée, les annonces, la chaise musicale, les migrations ; le choix entre candidats attend les traits, v0.7 ; en attendant les hauts faits, l'enfant adulte d'un noble reprend une place de chevalier vacante)*.
 
 ### S10. Les traits
 - **Un trait = un mot qui change une règle déjà écrite** ; **plus de quatre possibles** ; **visibles** (les siens, et ceux d'un PNJ quand on lui parle) ; **ils ne se perdent pas** (ils viennent d'événements marquants, écrits au passé : « a été ruiné »).
@@ -153,6 +155,7 @@
 - **L'héritage** : la maison passe au conjoint, sinon aux enfants, **sinon au roi, qui la revend**. **Une maison vide du couple est gardée pour un enfant devenu adulte** ; **les couples ne vendent pas**.
 - **La mort** : vieillesse (50 ans), faim, violence.
 - *Voit* : la maison et son stade, les maisons vides, les naissances. *Liens* : S4, S5, S7, S9, S13.
+- ***Construit en v0.6*** *(les choix provisoires : `feuille-de-route.md` §8) ; « un enfant » / « plusieurs » compte les jeunes de moins de 20 ans à la maison.*
 
 ### S13. La population
 - **Naissances** (S12), **morts**, **migrations** (S9), **passages aux bandits et retours** (S16).

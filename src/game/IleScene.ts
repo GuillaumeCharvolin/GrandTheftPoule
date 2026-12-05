@@ -1,7 +1,8 @@
 // La scène du monde : l'île dessinée par morceaux, le joueur, la caméra.
 import Phaser from 'phaser';
-import { faireVivre, type Habitant } from '../sim/habitants';
-import { avancer, boutiqueProche, creerMonde, monterOuDescendre, pointDeVueProche, recolterJoueur, type Monde } from '../sim/monde';
+import type { Habitant } from '../sim/habitants';
+import { avancer, boutiqueProche, creerMonde, dormir, maisonIci, monterOuDescendre, pointDeVueProche, recolterJoueur, taverneIci, type Monde } from '../sim/monde';
+import { ageDe } from '../sim/societe';
 import { OBJETS } from '../sim/objets';
 import type { HudScene } from './HudScene';
 import { REGLAGES } from '../sim/reglages';
@@ -18,7 +19,7 @@ export class IleScene extends Phaser.Scene {
   private joueur!: Phaser.GameObjects.Container;
   private touches!: Record<string, Phaser.Input.Keyboard.Key>;
   /** Le dessin de chaque habitant (un rond, et sa bulle). */
-  private gens: { h: Habitant; corps: Phaser.GameObjects.Container; bulle: Phaser.GameObjects.Text }[] = [];
+  private gens: { h: Habitant; corps: Phaser.GameObjects.Container; bulle: Phaser.GameObjects.Text; cle: string }[] = [];
   /** L'habitant suivi dans le mode triche (clic sur lui). */
   suivi: Habitant | null = null;
   /** Le zoom choisi à la molette (le point de vue l'écarte, le temps d'y être). */
@@ -50,10 +51,11 @@ export class IleScene extends Phaser.Scene {
       // Pour les scénarios de test : ?x=…&y=… (une position), &heure=… (l'heure du premier jour).
       const q = new URLSearchParams(window.location.search);
       if (q.has('x') && q.has('y')) this.teleporter(Number(q.get('x')), Number(q.get('y')));
-      if (q.has('heure')) {
-        // On fait vivre le monde jusqu'à l'heure demandée (chacun est là où il doit être).
-        const fin = (Number(q.get('heure')) / 24) * REGLAGES.dureeJournee, m = this.monde;
-        while (m.horloge.t < fin) { m.horloge.t += 1; faireVivre(m.habitants, m.navigation, m.horloge, 1); }
+      if (q.has('heure') || q.has('jour')) {
+        // On fait vivre le monde jusqu'au jour et à l'heure demandés (chacun est là où il doit être ; ?jour=… : des jours entiers de vie).
+        const D = REGLAGES.dureeJournee, m = this.monde;
+        const fin = (Number(q.get('jour') ?? 1) - 1) * D + (Number(q.get('heure') ?? REGLAGES.heureDepart) / 24) * D;
+        while (m.horloge.t < fin) avancer(m, 1, 0, 0);
       }
       // Le mode triche : un clic sur un habitant le suit ; un clic ailleurs revient au joueur.
       this.input.on('pointerdown', (ptr: Phaser.Input.Pointer) => {
@@ -79,21 +81,32 @@ export class IleScene extends Phaser.Scene {
 
   /** Les couleurs : celle du royaume (le corps), et un signe pour les gardes et les nobles. */
   private creerHabitants(): void {
+    for (const h of this.monde.habitants) this.ajouterHabitant(h);
+  }
+
+  /** Ce qui change le dessin d'un habitant : son royaume, son rôle, s'il est jeune. */
+  private cleDe(h: Habitant): string { return `${h.p.royaume}|${h.p.role}|${ageDe(h, this.monde.horloge) < 18}`; }
+
+  private dessinerHabitant(g: Phaser.GameObjects.Graphics, h: Habitant): void {
     const COULEUR: Record<string, number> = { plaines: 0xd9a441, port: 0x3c78a8, montagnes: 0xa0522d, hors: 0x6b4f8a };
     const r = 0.034 * PXU;
-    for (const h of this.monde.habitants) {
-      const g = this.add.graphics();
-      const c = h.p.role === 'bandit' ? 0x5a2a2a : COULEUR[h.p.royaume];
-      g.fillStyle(0x000000, 0.22).fillEllipse(2, r * 0.9, r * 2, r);
-      g.fillStyle(c).fillCircle(0, 0, r).lineStyle(2, 0x2b2116).strokeCircle(0, 0, r);
-      if (h.p.role === 'garde') g.lineStyle(3, 0x9aa1a8).strokeCircle(0, 0, r * 0.62);
-      if (h.p.role === 'noblesse') g.fillStyle(0xd4a72c).fillTriangle(-r * 0.5, -r * 0.2, r * 0.5, -r * 0.2, 0, -r * 0.85);
-      if (h.p.age < 18) g.setScale(0.85);
-      const corps = this.add.container(h.x * PXU, h.y * PXU, [g]).setDepth(9);
-      const bulle = this.add.text(0, 0, '', { fontFamily: 'DejaVu Sans, sans-serif', fontSize: '13px', color: '#2b2116', backgroundColor: '#ffffffee', padding: { x: 5, y: 2 } })
-        .setOrigin(0.5, 1).setDepth(11).setVisible(false);
-      this.gens.push({ h, corps, bulle });
-    }
+    g.clear();
+    const c = h.p.role === 'bandit' ? 0x5a2a2a : COULEUR[h.p.royaume];
+    g.fillStyle(0x000000, 0.22).fillEllipse(2, r * 0.9, r * 2, r);
+    g.fillStyle(c).fillCircle(0, 0, r).lineStyle(2, 0x2b2116).strokeCircle(0, 0, r);
+    if (h.p.role === 'garde') g.lineStyle(3, 0x9aa1a8).strokeCircle(0, 0, r * 0.62);
+    if (h.p.role === 'noblesse') g.fillStyle(0xd4a72c).fillTriangle(-r * 0.5, -r * 0.2, r * 0.5, -r * 0.2, 0, -r * 0.85);
+    g.setScale(ageDe(h, this.monde.horloge) < 18 ? 0.8 : 1);
+  }
+
+  /** Un habitant de plus (au départ, une naissance, un naufragé). */
+  private ajouterHabitant(h: Habitant): void {
+    const g = this.add.graphics();
+    this.dessinerHabitant(g, h);
+    const corps = this.add.container(h.x * PXU, h.y * PXU, [g]).setDepth(9);
+    const bulle = this.add.text(0, 0, '', { fontFamily: 'DejaVu Sans, sans-serif', fontSize: '13px', color: '#2b2116', backgroundColor: '#ffffffee', padding: { x: 5, y: 2 } })
+      .setOrigin(0.5, 1).setDepth(11).setVisible(false);
+    this.gens.push({ h, corps, bulle, cle: this.cleDe(h) });
   }
 
   private get hud(): HudScene { return this.scene.get('hud') as HudScene; }
@@ -103,6 +116,11 @@ export class IleScene extends Phaser.Scene {
     const m = this.monde;
     if (this.hud.panneauOuvert) { this.hud.fermerPanneaux(); return; }
     if (m.joueur.enHaut || pointDeVueProche(m)) { monterOuDescendre(m); return; }
+    // À la taverne : l'ardoise (et, de là, commercer avec la taverne).
+    const tav = taverneIci(m);
+    if (tav) { this.hud.ouvrirArdoise(tav); return; }
+    // Chez soi : dormir jusqu'au matin.
+    if (maisonIci(m)) { this.hud.dire(dormir(m)); return; }
     const b = boutiqueProche(m);
     if (b) this.hud.ouvrirEchange(b);
   }
@@ -116,6 +134,12 @@ export class IleScene extends Phaser.Scene {
 
   private majHabitants(): void {
     const v = this.cameras.main.worldView, m = this.monde, marge = 200;
+    // Les nouveaux venus (naissances, naufragés), et ceux dont le dessin change (une nouvelle place, un autre royaume).
+    for (let i = this.gens.length; i < m.habitants.length; i++) this.ajouterHabitant(m.habitants[i]);
+    if (Math.floor(this.time.now / 1000) % 2 === 0) for (const g of this.gens) {
+      const cle = this.cleDe(g.h);
+      if (cle !== g.cle && !g.h.eco.mort) { g.cle = cle; this.dessinerHabitant(g.corps.getAt(0) as Phaser.GameObjects.Graphics, g.h); }
+    }
     const triche = m.triche.actif, jx = m.joueur.x, jy = m.joueur.y;
     // Le plus proche du joueur (à portée) : c'est le seul dont la bulle dit ce qu'il fait ; les autres, une icône.
     let lePlusProche: Habitant | null = null, dmin: number = REGLAGES.bulle.distance;
@@ -144,7 +168,7 @@ export class IleScene extends Phaser.Scene {
     if (k.UP.isDown || k.Z.isDown || k.W.isDown) dy -= 1;
     if (k.DOWN.isDown || k.S.isDown) dy += 1;
     this.monde.triche.course = this.monde.triche.actif && k.SHIFT.isDown ? 8 : 1;
-    if (this.hud?.panneauOuvert) { dx = 0; dy = 0; }
+    if (this.hud?.panneauOuvert || this.monde.joueur.dort) { dx = 0; dy = 0; }
     avancer(this.monde, dt, dx, dy);
     // Tenir E en forêt : récolter à la main.
     if (k.E.isDown && !dx && !dy && !this.hud?.panneauOuvert) {

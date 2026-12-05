@@ -1,0 +1,132 @@
+// L'ardoise des commandes (v0.6, S8, étape 1 : les commandes simples).
+// Une commande, c'est le « Sinon » d'une décision qui existe déjà : quand une boutique veut se ravitailler et que
+// personne ne vend ce qui lui manque dans le royaume, elle l'écrit sur l'ardoise de la taverne. N'importe qui peut la prendre
+// (un journalier, le joueur), à la louée (7 h-8 h) ; on la lit toute la journée. Échue, elle revient mieux payée.
+import type { Boutique, Economie } from './economie';
+import type { Pt } from './geo';
+import type { Habitant } from './habitants';
+import { compter, OBJETS, retirer, type IdObjet, type Sac } from './objets';
+import { REGLAGES } from './reglages';
+import type { Terrain } from './terrain';
+
+const A = REGLAGES.ardoise;
+
+export interface Commande {
+  id: number; royaume: string; boutique: Boutique; objet: IdObjet;
+  /** Combien il en reste à livrer. */
+  n: number;
+  /** Le prix payé par objet livré (en œufs entiers). */
+  prixUnite: number;
+  /** Le dernier jour pour livrer. */
+  echeance: number;
+  /** Qui l'a prise : l'id d'un habitant, « joueur », ou personne. */
+  preneur: string | null;
+  /** Combien de fois elle est revenue (échue). */
+  retours: number;
+  raison: string;
+}
+export interface Ardoise { commandes: Commande[]; prochainId: number; journal: string[]; stats: { ecrites: number; livrees: number; echues: number } }
+
+export const nouvelleArdoise = (): Ardoise => ({ commandes: [], prochainId: 1, journal: [], stats: { ecrites: 0, livrees: 0, echues: 0 } });
+
+/** Ce qu'un journalier sait récolter à la main (décidé : le bois, et les herbes des forêts qui ne sont à personne). */
+export const A_LA_MAIN: IdObjet[] = ['buche', 'herbes'];
+
+/** Les besoins sans vendeur deviennent des commandes (une seule par boutique et par objet). */
+export function ecrireCommandes(ar: Ardoise, eco: Economie, jour: number): void {
+  for (const b of eco.besoins.splice(0)) {
+    if (ar.commandes.some((c) => c.boutique === b.boutique && c.objet === b.objet)) continue;
+    const n = Math.min(A.quantite, Math.max(0, REGLAGES.economie.besoinBoutique - (b.boutique.stock[b.objet] ?? 0)));
+    const prixUnite = Math.max(1, Math.round(eco.prix[b.boutique.royaume]?.[b.objet] ?? REGLAGES.economie.prixBase[b.objet as keyof typeof REGLAGES.economie.prixBase] ?? 1));
+    if (n <= 0 || b.boutique.caisse < n * prixUnite) continue;
+    ar.commandes.push({
+      id: ar.prochainId++, royaume: b.boutique.royaume, boutique: b.boutique, objet: b.objet, n, prixUnite, echeance: jour + A.duree, preneur: null, retours: 0,
+      raison: `Quand ${b.boutique.nom} veut se ravitailler · Si personne n'a de ${OBJETS[b.objet].nom} à vendre dans le royaume · Alors elle l'écrit sur l'ardoise`,
+    });
+    ar.stats.ecrites++;
+    noter(ar, jour, `${b.boutique.nom} demande ${n} ${OBJETS[b.objet].nom} (${prixUnite} œufs pièce)`);
+  }
+}
+
+/** Une commande échue revient sur l'ardoise, mieux payée (décidé). */
+export function echeances(ar: Ardoise, habitants: Habitant[], jour: number): void {
+  for (const c of ar.commandes) {
+    if (c.echeance >= jour) continue;
+    const h = habitants.find((x) => x.p.id === c.preneur);
+    if (h) h.vie.commande = null;
+    c.preneur = null; c.echeance = jour + A.duree; c.retours++;
+    // Mieux payée, mais jamais au-delà de ce que le prix du jour peut atteindre (le plafond des prix).
+    const plafond = Math.ceil((REGLAGES.economie.prixBase[c.objet as keyof typeof REGLAGES.economie.prixBase] ?? c.prixUnite) * REGLAGES.economie.prixMax);
+    c.prixUnite = Math.max(c.prixUnite, Math.min(plafond, Math.ceil(c.prixUnite * (1 + A.mieuxPayee))));
+    ar.stats.echues++;
+    if (c.retours <= 3) noter(ar, jour, `la commande de ${c.boutique.nom} (${c.n} ${OBJETS[c.objet].nom}) revient sur l'ardoise : ${c.prixUnite} œufs pièce`);
+  }
+  // Une boutique qui n'a plus de quoi payer retire sa commande.
+  ar.commandes = ar.commandes.filter((c) => c.boutique.caisse >= c.prixUnite || c.preneur);
+}
+
+/** On lâche sa commande (on a trouvé une place) : elle retourne sur l'ardoise. */
+export function abandonner(ar: Ardoise, h: Habitant): void {
+  const c = ar.commandes.find((x) => x.preneur === h.p.id);
+  if (c) c.preneur = null;
+  h.vie.commande = null;
+}
+
+/** Un journalier prend une commande qu'il sait remplir à la main : il ira récolter, puis livrer. */
+export function prendreCommandePnj(ar: Ardoise, t: Terrain, h: Habitant): Commande | null {
+  const c = ar.commandes.find((x) => !x.preneur && x.royaume === h.p.royaume && A_LA_MAIN.includes(x.objet));
+  if (!c) return null;
+  c.preneur = h.p.id;
+  h.vie.commande = { id: c.id, objet: c.objet, n: c.n, vers: c.boutique.point, ou: ouRecolter(t, c.objet, [h.x, h.y]), nom: c.boutique.nom };
+  return c;
+}
+
+/** Le joueur prend une commande (il peut en prendre plusieurs, décidé). */
+export function prendreCommandeJoueur(ar: Ardoise, c: Commande): boolean {
+  if (c.preneur || !ar.commandes.includes(c)) return false;
+  c.preneur = 'joueur';
+  return true;
+}
+
+/** Livrer (tout ou partie) : la boutique paie à la livraison, avec sa caisse. Rend combien ont été livrés. */
+export function livrer(ar: Ardoise, c: Commande, sac: Sac, bourse: { bourse: number }, jour: number, qui: string): number {
+  const n = Math.min(c.n, compter(sac, c.objet), Math.floor(c.boutique.caisse / c.prixUnite));
+  if (n <= 0) return 0;
+  retirer(sac, c.objet, n);
+  c.boutique.stock[c.objet] = (c.boutique.stock[c.objet] ?? 0) + n;
+  c.boutique.caisse -= n * c.prixUnite; bourse.bourse += n * c.prixUnite;
+  c.n -= n;
+  if (c.n <= 0) { ar.commandes.splice(ar.commandes.indexOf(c), 1); ar.stats.livrees++; }
+  noter(ar, jour, `${qui} livre ${n} ${OBJETS[c.objet].nom} à ${c.boutique.nom} (${n * c.prixUnite} œufs)${c.n > 0 ? ` ; il en manque encore ${c.n}` : ' : commande remplie'}`);
+  return n;
+}
+
+/** Les journaliers qui ont une commande : arrivés à la boutique avec la marchandise, ils livrent. */
+export function livraisonsPnj(ar: Ardoise, habitants: Habitant[], jour: number): void {
+  for (const h of habitants) {
+    const m = h.vie.commande;
+    if (!m || h.eco.mort) continue;
+    const c = ar.commandes.find((x) => x.id === m.id && x.preneur === h.p.id);
+    if (!c) { h.vie.commande = null; continue; }
+    if (Math.hypot(h.x - c.boutique.point[0], h.y - c.boutique.point[1]) > 0.7 || compter(h.eco.sac, c.objet) <= 0 || h.chemin.length) continue;
+    livrer(ar, c, h.eco.sac, h.eco, jour, `${h.p.prenom} ${h.p.nom}`);
+    if (!ar.commandes.includes(c)) h.vie.commande = null; else m.n = c.n;
+  }
+}
+
+/** Où récolter un objet à la main, au plus près : le bois dans un bois, les herbes dans la forêt noire ou celle du nord. */
+export function ouRecolter(t: Terrain, objet: IdObjet, pres: Pt): Pt {
+  const sortes = objet === 'herbes' ? [1, 2] : [0];
+  let best: Pt = pres, d = Infinity;
+  for (const a of t.arbres) {
+    if (!sortes.includes(a.sorte)) continue;
+    const dd = Math.hypot(a.x - pres[0], a.y - pres[1]);
+    if (dd < d) { d = dd; best = [a.x, a.y + a.r + 0.08]; }
+  }
+  return best;
+}
+
+function noter(ar: Ardoise, jour: number, texte: string): void {
+  ar.journal.push(`jour ${jour} : ${texte}`);
+  if (ar.journal.length > 300) ar.journal.splice(0, ar.journal.length - 300);
+}

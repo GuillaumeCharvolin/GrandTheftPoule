@@ -1,7 +1,9 @@
 // Les panneaux du joueur (v0.5) : l'échange avec une boutique, et le sac (à la Minecraft, décidé).
 import Phaser from 'phaser';
 import type { Boutique } from '../sim/economie';
-import { acheterJoueur, nomObjet, prixPourAcheter, prixPourVendre, vendreJoueur, type Monde } from '../sim/monde';
+import { acheterJoueur, commandesDuJoueur, empechement, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur, type Monde } from '../sim/monde';
+import { compter } from '../sim/objets';
+import { lireHeure } from '../sim/temps';
 import { manger } from '../sim/economie';
 import { capacite, OBJETS, type IdObjet } from '../sim/objets';
 
@@ -55,7 +57,75 @@ export class PanneauEchange {
       });
       y += 28;
     }
+    // Les commandes de l'ardoise à livrer ici (v0.6).
+    let yc = y0 + H - 52;
+    for (const c of commandesDuJoueur(m, b)) {
+      const o = OBJETS[c.objet], n = Math.min(c.n, compter(m.joueur.sac, c.objet));
+      ligne(x0 + 16, yc, `📦 Livrer la commande : ${o.icone} ${o.nom} ${n}/${c.n} · ${oeufs(c.prixUnite)} pièce`, n > 0, () => {
+        const k = livrerJoueur(m, c);
+        this.dire(k ? `Tu livres ${k} ${o.nom} (${oeufs(k * c.prixUnite)}).${c.n > 0 ? ` Il en manque encore ${c.n}.` : ' Commande remplie !'}` : "La boutique n'a plus de quoi payer.");
+      });
+      yc -= 28;
+    }
     this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, 'E ou Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
+  }
+}
+
+/** L'ardoise de la taverne (v0.6) : les commandes, les places, les maisons. On la lit toute la journée ; on prend à la louée (7 h-8 h). */
+export class PanneauArdoise {
+  private c: Phaser.GameObjects.Container;
+  constructor(private s: Phaser.Scene, private m: Monde, readonly royaume: string, private dire: (t: string) => void, private commercer: (() => void) | null) {
+    this.c = s.add.container(0, 0).setDepth(50);
+    this.dessiner();
+  }
+  fermer(): void { this.c.destroy(); }
+  dessiner(): void {
+    const { s, m } = this;
+    this.c.removeAll(true);
+    const W = 760, H = 470, x0 = (s.scale.width - W) / 2, y0 = (s.scale.height - H) / 2;
+    const { commandes, annonces } = lireArdoise(m, this.royaume);
+    const jour = lireHeure(m.horloge).jour;
+    this.c.add(s.add.rectangle(x0, y0, W, H, 0x23272a, 0.96).setOrigin(0).setStrokeStyle(3, 0x8a6a3e));
+    this.c.add(s.add.text(x0 + 16, y0 + 12, "L'ardoise de la taverne", { fontFamily: 'DejaVu Serif, serif', fontSize: '18px', color: '#f3ecd9', fontStyle: 'bold' }));
+    this.c.add(s.add.text(x0 + W - 16, y0 + 14, `ta bourse : 🥚 ${oeufs(m.joueur.bourse)}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(1, 0));
+    this.c.add(s.add.text(x0 + 16, y0 + 40, 'On la lit toute la journée ; on prend à la louée, de 7 h à 8 h.', { fontFamily: POLICE, fontSize: '12px', color: '#b9b2a2' }));
+    const ligne = (x: number, y: number, texte: string, raison: string | null, action: () => string, largeur: number) => {
+      const t = s.add.text(x, y, texte + (raison ? `\n   (${raison})` : ''), { fontFamily: POLICE, fontSize: '13px', color: raison ? '#8f887a' : '#ffffff', backgroundColor: raison ? undefined : '#3b3f42', padding: { x: 6, y: 3 }, wordWrap: { width: largeur } });
+      if (!raison) t.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.dire(action()); this.dessiner(); });
+      this.c.add(t);
+      return t.height + 6;
+    };
+    // Les commandes.
+    let y = y0 + 66;
+    this.c.add(s.add.text(x0 + 16, y, 'Les commandes', { fontFamily: POLICE, fontSize: '14px', color: '#f6d28a' })); y += 24;
+    if (!commandes.length) { this.c.add(s.add.text(x0 + 16, y, 'Aucune pour le moment.', { fontFamily: POLICE, fontSize: '13px', color: '#8f887a' })); y += 22; }
+    for (const c of commandes.slice(0, 7)) {
+      const o = OBJETS[c.objet], qui = c.preneur === 'joueur' ? ' · ✔ prise par toi' : c.preneur ? ' · prise' : '';
+      const texte = `${o.icone} ${c.n} ${o.nom} pour ${c.boutique.nom} · ${oeufs(c.prixUnite)} pièce · avant la fin du jour ${c.echeance}${c.retours ? ' (revenue, mieux payée)' : ''}${qui}`;
+      y += ligne(x0 + 16, y, texte, c.preneur === 'joueur' ? null : empechement(m, c), () => (c.preneur === 'joueur' ? `À livrer à ${c.boutique.nom} : ${c.n} ${o.nom}.` : prendreSurArdoise(m, c)), W / 2 - 30);
+    }
+    // Les annonces.
+    y = y0 + 66;
+    const x1 = x0 + W / 2 + 4;
+    this.c.add(s.add.text(x1, y, 'Les annonces (places, maisons)', { fontFamily: POLICE, fontSize: '14px', color: '#f6d28a' })); y += 24;
+    if (!annonces.length) { this.c.add(s.add.text(x1, y, 'Aucune place libre, aucune maison à vendre.', { fontFamily: POLICE, fontSize: '13px', color: '#8f887a' })); y += 22; }
+    for (const a of annonces.slice(0, 8)) {
+      const texte = `${a.sorte === 'maison' ? '🏠' : '⚒'} ${a.texte}${a.prix ? ` · ${oeufs(a.prix)}` : ' · gratuit'}`;
+      y += ligne(x1, y, texte, empechement(m, a), () => prendreSurArdoise(m, a), W / 2 - 30);
+    }
+    // Où l'on en est.
+    const miennes = commandesDuJoueur(m);
+    const pied = [
+      m.joueur.place ? `Ta place : ${m.joueur.place.nom}` : 'Pas de place (tu es journalier).',
+      miennes.length ? `Tes commandes : ${miennes.map((c) => `${c.n} ${OBJETS[c.objet].nom} → ${c.boutique.nom} (jour ${c.echeance})`).join(' ; ')}` : '',
+    ].filter(Boolean).join('\n');
+    this.c.add(s.add.text(x0 + 16, y0 + H - 70, pied + `\n(jour ${jour})`, { fontFamily: POLICE, fontSize: '12px', color: '#d8d0bd', wordWrap: { width: W - 200 } }));
+    if (this.commercer) {
+      const b = s.add.text(x0 + W - 16, y0 + H - 44, '🍺 Commercer avec la taverne', { fontFamily: POLICE, fontSize: '13px', color: '#fff', backgroundColor: '#5a4630', padding: { x: 8, y: 4 } }).setOrigin(1, 0)
+        .setInteractive({ useHandCursor: true }).on('pointerdown', () => this.commercer!());
+      this.c.add(b);
+    }
+    this.c.add(s.add.text(x0 + W / 2, y0 + H - 18, 'E ou Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
   }
 }
 

@@ -2,6 +2,40 @@
 
 > À chaque incrément, Claude ajoute ici des scénarios précis à jouer, avec l'adresse de départ et ce qu'il faut observer.
 
+## V1 en construction — v0.6 : les familles et les places
+> **Nouveau** : on vieillit (une année = 10 jours ; on naît à 10 ans, on meurt à 50) ; les couples, les naissances, l'héritage ; les places qui se libèrent et la chaise musicale ; **la louée** (7 h-8 h) et **l'ardoise de la taverne** (les commandes, les places, les maisons à vendre) ; le lit à la taverne pour les journaliers ; les migrations ; les naufragés.
+> **Nouvelles touches** : **E à la taverne** : lire l'ardoise (et, de là, commercer avec la taverne) · **E devant sa maison** : dormir jusqu'au matin (à partir de 19 h). **Mode triche** : **O** +1 000 œufs ; le panneau dit la population, les places libres, les naissances et les morts, et les trois derniers événements ; en suivant quelqu'un : son âge, sa famille, sa commande.
+> **Dans l'adresse** : `&jour=…` fait vivre l'île des jours entiers avant de commencer (compter environ 1 seconde de chargement pour 5 jours).
+
+### 1. La louée et l'ardoise
+- **Adresse** : …/v0.3/?x=94.4&y=59.6&heure=7.2 (dans la taverne des plaines, à la louée)
+- **À faire** : **E** pour lire l'ardoise ; regarde les commandes et les annonces ; attends 8 h et relis-la.
+- **À observer** : « c'est la louée : on peut prendre » ; les journaliers (📋) sont là ; à 8 h, ce qu'on ne peut plus prendre est grisé, **avec la raison** (« on prend à la louée, de 7 h à 8 h »). Le bouton « Commercer avec la taverne » ouvre l'échange.
+
+### 2. Une commande : récolter, puis livrer
+- **Adresse** : …/v0.3/?x=52.6&y=16.1&jour=3&heure=7.2 (la taverne des montagnes, à la louée du jour 3)
+- **À faire** : **E**, prends la commande d'herbes du tissage (s'il en reste une : sinon, un journalier a été plus rapide que toi) ; va cueillir des herbes dans la forêt du nord ou la forêt noire (tenir E) ; reviens à l'atelier de tissage (…?x=52.9&y=20) et **E** : « Livrer la commande ».
+- **À observer** : la commande s'affiche en haut à gauche (📦) ; on est payé à la livraison, par la boutique ; livrée en partie, il en manque encore ; échue, elle revient sur l'ardoise mieux payée. **Est-ce que ça vaut le trajet ?**
+
+### 3. Acheter une maison, et y dormir
+- **Adresse** : …/v0.3/?x=94.4&y=59.6&heure=7.2
+- **À faire** : F2, **O** trois fois (3 000 œufs) ; **E** : achète « la maison libre (plaines) » ; va devant sa porte (…?x=89.6&y=62.4) ; attends 19 h (H en mode triche) ; **E** : dormir.
+- **À observer** : en haut à gauche, 🏠 et le nom de ta maison ; en dormant, le temps file jusqu'à 6 h. *(Sans triche, il faut environ 2 500 œufs : le rythme cible est d'avoir sa maison en 2 h de jeu.)*
+
+### 4. Prendre un champ
+- **Adresse** : …/v0.3/?x=94.4&y=59.6&jour=120&heure=7.2 (il faut une place libre : vers le jour 120, des fermiers sont morts de vieillesse ; chargement d'une vingtaine de secondes)
+- **À faire** : **E**, regarde les annonces ; s'il y a « un champ (fermier) », prends-le (F2, O si tu n'as pas les œufs) ; va à ton champ (son nom s'affiche en haut à gauche) et tiens E.
+- **À observer** : tu récoltes du blé (à la main : deux fois moins vite qu'avec un outil ; un outil dans le sac et tu vas au rythme d'un fermier). Le prix d'une place que personne ne prend baisse de moitié tous les deux jours. *(Pour l'instant, le joueur ne peut prendre que les places des récoltants : fermier, bûcheron, carrier, mineur, berger, pêcheur.)*
+
+### 5. Une famille au fil des années
+- **Adresse** : …/v0.3/?jour=40 puis F2
+- **À faire** : regarde le panneau du mode triche (les gens, les naissances, les morts, les trois derniers événements) ; clique sur un enfant (les petits ronds) pour le suivre.
+- **À observer** : son âge, ses parents, sa maison ; les enfants vont à la louée à 7 h (ils sont journaliers) ; les couples se forment entre gens qui passent leurs soirées ou leurs journées au même endroit, et vivent dans la maison de l'un des deux. **Est-ce que ça a l'air vrai ?**
+
+### 6. Les naufragés et les migrations
+- **Adresse** : …/v0.3/?jour=150&x=81.4&y=83 puis F2
+- **À observer** : quand l'île a bien plus de places libres que de journaliers, une barque s'échoue de temps en temps sur la plage (le panneau du mode triche le dit) ; les naufragés montent à la taverne des plaines ; un journalier sans place depuis quelques jours part vers un royaume qui en annonce.
+
 ## V1 en construction — v0.3 : l'île
 > **En ligne** : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/ (ou `npm run dev` sur la branche `v0.3`, puis http://localhost:5173/).
 > **Touches** : ZQSD ou flèches pour marcher · **E** monter sur un point de vue (bouger pour redescendre) · **molette** zoom · **F2** le mode triche : **M** la carte de l'île (clic : y aller), **Maj** courir ×8, **N** traverser les murs, **+ / -** accélérer le temps, **H** une heure de plus.

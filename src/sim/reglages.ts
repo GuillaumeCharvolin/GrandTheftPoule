@@ -70,11 +70,11 @@ export const REGLAGES = {
     margeMarchand: 0.15,
     /** La récolte par heure de travail, avec un outil de palier 1 et en pleine forme.
      *  Principe de réglage : même à la main (palier 0), un royaume produit de quoi se nourrir ; l'outil sert à s'enrichir. */
-    recolte: { ble: 10, buche: 2, pierre: 2, minerai: 1.5, poisson: 5, mouton: 8, laine: 1, herbes: 15, lin: 2 } as Record<string, number>,
+    recolte: { ble: 14, buche: 2, pierre: 2, minerai: 1.5, poisson: 7, mouton: 11, laine: 1, herbes: 15, lin: 2 } as Record<string, number>,
     /** L'effet du palier de l'outil (0 = à la main, décidé : toujours possible, plus lent). */
     palier: [0.5, 1, 1.5, 2],
     /** L'usure d'un outil : combien d'heures de travail il tient, selon son palier. */
-    dureeOutil: [0, 100, 160, 250],
+    dureeOutil: [0, 400, 600, 900],
     /** Ce qu'une personne transforme par heure, dans sa boutique (une étape de recette). */
     transformation: 15,
     /** La faim : 100 = rassasié ; on perd 100 en une journée. On mange quand on descend sous… */
@@ -86,7 +86,7 @@ export const REGLAGES = {
     /** Sous cette faim, sans rien à manger, on va acheter tout de suite (pas seulement le soir). */
     urgence: 40,
     /** Les courses s'arrêtent le soir (heure), et on abandonne une course qui dure plus de… heures. */
-    finDesCourses: 21, dureeMaxCourse: 3,
+    finDesCourses: 21, dureeMaxCourse: 5,
     /** La paie du matin (décidé pour la garde ; provisoire pour la cour, l'intendance, les constructeurs et les armuriers, en attendant les chantiers et les commandes). */
     paie: 120,
     /** Ce que gagne un journalier aux chantiers du roi (provisoire, en attendant l'ardoise, v0.6). */
@@ -116,6 +116,38 @@ export const REGLAGES = {
     /** Le joueur affamé avance moins vite (en attendant les options du joueur : sa mort, décidé, est une option). */
     lenteurAffame: 0.7,
   },
+  /** La vie (v0.6) : les âges, les couples, les naissances, les places, les maisons (S12, S13, S9). */
+  vie: {
+    /** Une année = 10 jours (décidé : proposition, ~1 h 40). */
+    anneeEnJours: 10,
+    /** On naît à 10 ans (et on travaille tout de suite) ; adulte à 20 ; mort de vieillesse à 50 (décidé). */
+    ageNaissance: 10, ageAdulte: 20, ageVieux: 40, ageMort: 50,
+    /** On peut se mettre en couple à partir de… ans (provisoire). */
+    ageCouple: 18,
+    /** On entre dans la garde à partir de… ans (provisoire, en attendant la condition « avoir une arme », v0.8). */
+    ageGarde: 18,
+    /** Chaque jour, la chance qu'un couple se forme entre deux personnes seules qui passent leurs soirées ou leurs journées
+     *  au même endroit ; ou qui vivent simplement dans le même royaume (provisoire, en attendant les relations, v0.7). */
+    coupleProches: 0.06, coupleRoyaume: 0.004,
+    /** Chaque jour, la chance d'une naissance pour un couple qui le peut ; et le temps minimum entre deux enfants (jours). */
+    naissanceParJour: 0.15, entreDeuxEnfants: 10,
+    /** Combien d'enfants à la maison selon son stade (décidé : 1 bois, couple ; 2 + pierre, un enfant ; 3 + fer, plusieurs). */
+    enfantsSelonStade: [0, 0, 1, 3],
+    /** Le prix d'une maison selon son stade, payé au trésor (à l'intendant) ; et celui d'une place de métier (provisoire). */
+    prixMaison: [0, 2500, 5000, 10000], prixPlace: 600,
+    /** Une place que personne ne prend voit son prix baisser de moitié tous les… jours (provisoire). */
+    baissePlace: 2,
+    /** Un lit à la taverne, la nuit (décidé : la taverne gagne sur les chambres). */
+    prixLit: 15,
+    /** Le journalier sans place part vers un royaume qui en annonce, après… jours (décidé : « plusieurs jours »). */
+    joursAvantMigration: 3,
+    /** Les naufragés (décidé : rares) : quand les places libres dépassent les journaliers d'au moins…, une barque tous les… jours au plus. */
+    naufrages: { ecart: 3, joursEntre: 5 },
+    /** Le joueur : on travaille à sa place à moins de… unités du lieu ; on peut se coucher à partir de… h ; en dormant, le temps va… fois plus vite. */
+    porteePlace: 2.5, heureCoucher: 19, vitesseSommeil: 120,
+  },
+  /** L'ardoise (v0.6) : une commande dure… jours ; échue, elle revient mieux payée (de…) ; elle demande au plus… objets. */
+  ardoise: { duree: 2, mieuxPayee: 0.2, quantite: 20 },
   /** La bulle d'un habitant : on lit ce qu'il fait quand on est à moins de… (unités). */
   bulle: { distance: 1.2 },
   /** Distance pour agir sur quelque chose (monter sur une tour…), en unités. */

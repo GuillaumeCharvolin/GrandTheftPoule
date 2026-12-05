@@ -1,9 +1,10 @@
 // Le HUD (dans les coins, décidé) : l'heure, le bandeau du lieu, ce qu'on peut faire ; la nuit ; le mode triche.
 import Phaser from 'phaser';
-import { boutiqueProche, ouSuisJe, pointDeVueProche, portee, recolteIci, type Monde } from '../sim/monde';
+import { boutiqueProche, commandesDuJoueur, maisonIci, ouSuisJe, pointDeVueProche, portee, recolteIci, taverneIci, type Monde } from '../sim/monde';
+import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
-import { oeufs, PanneauEchange, PanneauSac } from './panneaux';
+import { oeufs, PanneauArdoise, PanneauEchange, PanneauSac } from './panneaux';
 import { REGLAGES } from '../sim/reglages';
 import { NOMS_SOL, solA } from '../sim/terrain';
 import { estLaLouee, noirceurNuit, texteHeure } from '../sim/temps';
@@ -28,6 +29,7 @@ export class HudScene extends Phaser.Scene {
   private journal: { t: string; jusqua: number }[] = [];
   echange?: PanneauEchange;
   sac?: PanneauSac;
+  ardoise?: PanneauArdoise;
   private carte?: Phaser.GameObjects.Container;
   private dernierEndroit = '';
   private bandeauJusqua = 0;
@@ -65,6 +67,7 @@ export class HudScene extends Phaser.Scene {
       if (ev.key === 'm' || ev.key === 'M') this.carte ? this.fermerCarte() : this.ouvrirCarte();
       if (ev.key === 'n' || ev.key === 'N') tr.fantome = !tr.fantome;
       if (ev.key === 'h' || ev.key === 'H') this.monde.horloge.t += REGLAGES.dureeJournee / 24;
+      if (ev.key === 'o' || ev.key === 'O') { this.monde.joueur.bourse += 1000; this.dire('Triche : +1 000 œufs.'); }
       if (ev.key === '+' || ev.key === '=') tr.vitesseTemps = Math.min(240, tr.vitesseTemps * 4);
       if (ev.key === '-' || ev.key === '6') tr.vitesseTemps = Math.max(1, tr.vitesseTemps / 4);
     });
@@ -87,7 +90,13 @@ export class HudScene extends Phaser.Scene {
     }
     // L'heure, la bourse, la faim (décidé : dans les coins, des mots plutôt que des chiffres).
     const f = m.joueur.faim, faim = f > 70 ? 'rassasié' : f > 35 ? 'a faim' : f > 0 ? 'affamé' : 'affamé (tu faiblis)';
-    this.heure.setText(`${texteHeure(m.horloge)}${estLaLouee(m.horloge) ? '  · la louée' : ''}\n🥚 ${oeufs(m.joueur.bourse)} · 🍲 ${faim}`);
+    const chezMoi = maisonA(m.societe, 'joueur'), miennes = commandesDuJoueur(m);
+    this.heure.setText([
+      `${texteHeure(m.horloge)}${estLaLouee(m.horloge) ? '  · la louée' : ''}${m.joueur.dort ? '  · 💤 tu dors' : ''}`,
+      `🥚 ${oeufs(m.joueur.bourse)} · 🍲 ${faim}`,
+      m.joueur.place || chezMoi ? `${m.joueur.place ? `⚒ ${m.joueur.place.nom}` : ''}${m.joueur.place && chezMoi ? ' · ' : ''}${chezMoi ? `🏠 ${chezMoi.nom}` : ''}` : '',
+      miennes.length ? `📦 ${miennes.map((c) => `${c.n} ${OBJETS[c.objet].nom} → ${c.boutique.nom}`).join(' ; ')}` : '',
+    ].filter(Boolean).join('\n'));
     // Le bandeau du lieu, en changeant d'endroit.
     const e = ouSuisJe(m);
     if (e.nom !== this.dernierEndroit) {
@@ -99,13 +108,16 @@ export class HudScene extends Phaser.Scene {
     }
     this.bandeau.setPosition(W / 2, 14).setAlpha(Phaser.Math.Clamp((this.bandeauJusqua - this.time.now) / 600, 0, 1));
     // Ce qu'on peut faire, et où l'on est.
-    const pv = pointDeVueProche(m), bat = this.batimentIci(), bq = boutiqueProche(m), rc = recolteIci(m);
+    const pv = pointDeVueProche(m), bat = this.batimentIci(), bq = boutiqueProche(m), rc = recolteIci(m), tav = taverneIci(m), maison = maisonIci(m);
     let texte = '';
-    if (m.joueur.enHaut) texte = `👁 ${m.joueur.enHaut.nom} · tu vois loin (bouge pour redescendre)`;
+    if (m.joueur.dort) texte = '💤 tu dors jusqu\'au matin…';
+    else if (m.joueur.enHaut) texte = `👁 ${m.joueur.enHaut.nom} · tu vois loin (bouge pour redescendre)`;
     else if (pv) texte = `E : monter (${pv.nom})`;
+    else if (tav) texte = `E : lire l'ardoise${estLaLouee(m.horloge) ? ' (c\'est la louée : on peut prendre)' : ''}`;
+    else if (maison) texte = `E : dormir (${maison})`;
     else if (bq) texte = `E : commercer (${bq.nom})`;
-    else if (rc) texte = m.joueur.recolte ? `${rc === 'buche' ? '🪵 tu ramasses du bois' : '🌿 tu cueilles des herbes'}… ${Math.floor(m.joueur.recolte.progres * 100)} %`
-      : `tiens E : ${rc === 'buche' ? 'ramasser du bois' : 'cueillir des herbes'} (à la main)`;
+    else if (rc) texte = m.joueur.recolte ? `${OBJETS[rc].icone} tu récoltes : ${OBJETS[rc].nom}… ${Math.floor(m.joueur.recolte.progres * 100)} %`
+      : `tiens E : récolter ${OBJETS[rc].nom} (${m.joueur.place && recolteIci(m) === rc && rc !== 'buche' && rc !== 'herbes' ? m.joueur.place.nom : 'à la main'})`;
     else if (bat) texte = bat;
     this.action.setText(texte).setVisible(!!texte).setPosition(W / 2, H - 42);
     this.aide.setPosition(W - 10, H - 10);
@@ -119,12 +131,21 @@ export class HudScene extends Phaser.Scene {
       this.triche.setText([
         'MODE TRICHE (F2)',
         `position : ${m.joueur.x.toFixed(1)} ; ${m.joueur.y.toFixed(1)} · ${NOMS_SOL[solA(m.terrain, m.joueur.x, m.joueur.y)]}`,
-        `temps : ×${tr.vitesseTemps} (+ / -) · H : une heure de plus`,
+        `temps : ×${tr.vitesseTemps} (+ / -) · H : une heure de plus · O : +1 000 œufs`,
         `Maj : courir ×8 · N : traverser les murs (${tr.fantome ? 'oui' : 'non'})`,
         'M : la carte de l\'île (clic : y aller)',
         'clic sur un habitant : le suivre',
         `trésors : plaines ${oeufs(m.economie.tresors.plaines)} · port ${oeufs(m.economie.tresors.port)} · montagnes ${oeufs(m.economie.tresors.montagnes)}`,
-        `morts de faim : ${m.habitants.filter((h) => h.eco.mort).length}`,
+        ...(() => {
+          const pop = population(m.societe, m.habitants, m.horloge), st = m.societe.stats;
+          return [
+            `gens : ${Object.entries(pop).map(([k, v]) => `${k} ${v.gens}`).join(' · ')}`,
+            `places libres : ${Object.entries(pop).filter(([, v]) => v.places).map(([k, v]) => `${k} ${v.places}`).join(' · ') || 'aucune'} · maisons à vendre : ${Object.values(pop).reduce((a, v) => a + v.maisons, 0)}`,
+            `naissances ${st.naissances} · morts : vieillesse ${st.vieillesse}, faim ${st.faim} · couples ${st.couples} · naufragés ${st.naufrages} · migrations ${st.migrations}`,
+            `ardoise : ${m.societe.ardoise.commandes.length} commandes · ${m.societe.ardoise.stats.livrees} livrées`,
+            ...m.societe.journal.slice(-3).map((l) => `› ${l.length > 110 ? l.slice(0, 110) + '…' : l}`),
+          ];
+        })(),
       ].join('\n'));
     }
     // L'habitant suivi (mode triche) : qui il est, ce qu'il fait, et pourquoi.
@@ -133,8 +154,9 @@ export class HudScene extends Phaser.Scene {
     if (h && m.triche.actif) {
       const p = h.p, grade = p.grade && p.grade !== p.role ? `, ${p.grade}` : '';
       this.fiche.setText([
-        `SUIVI : ${p.prenom} ${p.nom} — ${p.role}${grade} (${p.royaume}), ${p.age} ans`,
-        `Chez soi : ${h.chezSoi} · Travail : ${h.travail ? h.travail.nom : 'aucun (journalier)'}`,
+        `SUIVI : ${p.prenom} ${p.nom} — ${p.role}${grade} (${p.royaume}), ${Math.floor(ageDe(h, m.horloge))} ans${h.eco.mort ? ' (mort)' : ''}`,
+        `Chez soi : ${h.chezSoi}${maisonA(m.societe, p.id) ? ' (à lui)' : ''} · Travail : ${h.travail ? h.travail.nom : 'aucun (journalier)'}`,
+        `Famille : ${[p.conjoint ? `en couple avec ${this.nomDe(p.conjoint)}` : 'seul', p.parents?.length ? `enfant de ${p.parents.map((x) => this.nomDe(x)).join(' et ')}` : '', (() => { const e = m.habitants.filter((o) => !o.eco.mort && o.p.parents?.includes(p.id)); return e.length ? `${e.length} enfant${e.length > 1 ? 's' : ''} (${e.map((o) => o.p.prenom).join(', ')})` : ''; })()].filter(Boolean).join(' · ')}${h.vie.commande ? ` · commande : ${h.vie.commande.n} ${OBJETS[h.vie.commande.objet].nom} → ${h.vie.commande.nom}` : ''}`,
         `Fait : ${h.intention?.activite ?? '…'}`,
         `Bourse : ${oeufs(h.eco.bourse)} · faim ${h.eco.faim.toFixed(0)} · outil palier ${h.eco.outil.palier} · sac : ${h.eco.sac.cases.filter(Boolean).map((c) => `${OBJETS[c!.id].icone}${c!.n}`).join(' ') || 'vide'}`,
         `Pourquoi : ${h.intention?.raison ?? '…'}`,
@@ -151,6 +173,15 @@ export class HudScene extends Phaser.Scene {
     if (this.journal.length > 4) this.journal.shift();
   }
 
+  private nomDe(id: string): string { const o = this.monde.habitants.find((x) => x.p.id === id); return o ? `${o.p.prenom} ${o.p.nom}${o.eco.mort ? ' (†)' : ''}` : id; }
+
+  /** L'ardoise de la taverne (et, de là, commercer avec la taverne). */
+  ouvrirArdoise(royaume: string): void {
+    this.fermerPanneaux();
+    const b = this.monde.economie.boutiques.find((x) => x.id === { plaines: 'taverne_plaines', port: 'taverne_port', montagnes: 'taverne_montagnes', hors: 'auberge_relais' }[royaume]);
+    this.ardoise = new PanneauArdoise(this, this.monde, royaume, (t) => this.dire(t), b ? () => this.ouvrirEchange(b) : null);
+  }
+
   ouvrirEchange(b: Boutique): void {
     this.fermerPanneaux();
     this.echange = new PanneauEchange(this, this.monde, b, (t) => this.dire(t));
@@ -159,9 +190,10 @@ export class HudScene extends Phaser.Scene {
   fermerPanneaux(): void {
     this.echange?.fermer(); this.echange = undefined;
     this.sac?.fermer(); this.sac = undefined;
+    this.ardoise?.fermer(); this.ardoise = undefined;
   }
 
-  get panneauOuvert(): boolean { return !!(this.echange || this.sac); }
+  get panneauOuvert(): boolean { return !!(this.echange || this.sac || this.ardoise); }
 
   /** Le bâtiment dans lequel on est, ou dont on est devant la porte. */
   private batimentIci(): string {

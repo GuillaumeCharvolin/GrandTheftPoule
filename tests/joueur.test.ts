@@ -34,3 +34,59 @@ it("une besace achetée se met sur le dos : 12 cases", () => {
   expect(j.sac.taille).toBe('besace');
   expect(j.sac.cases.length).toBe(12);
 }, 30_000);
+
+// ─── v0.6 : l'ardoise, la maison, la place ───
+import { avancer, dormir, lireArdoise, livrerJoueur, maisonIci, prendreSurArdoise, recolteIci as recolteAvecPlace } from '../src/sim/monde';
+import { ajouter as ajouterObjet } from '../src/sim/objets';
+import { lireHeure } from '../src/sim/temps';
+import { maisonA } from '../src/sim/societe';
+
+it("à la louée : acheter une maison libre, puis y dormir jusqu'au matin", () => {
+  const m = creerMonde(), j = m.joueur;
+  m.horloge.t = (7.5 / 24) * REGLAGES.dureeJournee;
+  j.bourse = 20000;
+  const a = lireArdoise(m, 'plaines').annonces.find((x) => x.sorte === 'maison')!;
+  expect(a).toBeTruthy();
+  expect(prendreSurArdoise(m, a)).toContain('Tu achètes');
+  const ma = maisonA(m.societe, 'joueur')!;
+  expect(ma.id).toBe(a.maison!.id);
+  const b = m.terrain.batiments.find((x) => x.ref === ma.id)!;
+  j.x = b.porte[0]; j.y = b.porte[1];
+  expect(maisonIci(m)).toBe(ma.nom);
+  m.horloge.t = (20 / 24) * REGLAGES.dureeJournee;
+  expect(dormir(m)).toBe('Tu dors…');
+  for (let k = 0; k < 200 && j.dort; k++) avancer(m, 0.1, 0, 0);
+  expect(j.dort).toBe(false);
+  const { jour, heure } = lireHeure(m.horloge);
+  expect(jour).toBe(2);
+  expect(heure).toBeGreaterThanOrEqual(6);
+  expect(heure).toBeLessThan(7);
+}, 60_000);
+
+it("à la louée : prendre une commande, puis la livrer (payée à la livraison)", () => {
+  const m = creerMonde(), j = m.joueur, ar = m.societe.ardoise;
+  const moulin = m.economie.boutiques.find((b) => b.id === 'moulin_1')!;
+  ar.commandes.push({ id: 99, royaume: 'plaines', boutique: moulin, objet: 'ble', n: 5, prixUnite: 3, echeance: 3, preneur: null, retours: 0, raison: '' });
+  m.horloge.t = (7.5 / 24) * REGLAGES.dureeJournee;
+  const c = lireArdoise(m, 'plaines').commandes.find((x) => x.id === 99)!;
+  expect(prendreSurArdoise(m, c)).toContain('Tu prends la commande');
+  m.horloge.t = (10 / 24) * REGLAGES.dureeJournee;
+  ajouterObjet(j.sac, 'ble', 5);
+  const avant = j.bourse;
+  expect(livrerJoueur(m, c)).toBe(5);
+  expect(j.bourse).toBe(avant + 15);
+  expect(ar.commandes.includes(c)).toBe(false);
+}, 60_000);
+
+it("à la louée : prendre un champ libre, puis y récolter du blé", () => {
+  const m = creerMonde(), j = m.joueur;
+  const pl = m.societe.places.find((p) => p.role === 'fermier')!;
+  pl.titulaire = null; pl.libreDepuis = 1;
+  m.horloge.t = (7.5 / 24) * REGLAGES.dureeJournee;
+  j.bourse = 1000;
+  const a = lireArdoise(m, 'plaines').annonces.find((x) => x.place === pl)!;
+  expect(prendreSurArdoise(m, a)).toContain('Tu prends');
+  expect(j.bourse).toBe(1000 - REGLAGES.vie.prixPlace);
+  j.x = j.place!.point[0]; j.y = j.place!.point[1];
+  expect(recolteAvecPlace(m)).toBe('ble');
+}, 60_000);

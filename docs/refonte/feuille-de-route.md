@@ -88,3 +88,8 @@
 **Réponses de l'utilisateur (décidé)** :
 1. **Le rythme, pour un joueur qui découvre tout** : **sa maison en 2 heures**, **chevalier en 6 heures**, **roi en 10 heures**. *(Avec une journée de 10 minutes : la maison vers le 12ᵉ jour, chevalier vers le 36ᵉ, roi vers le 60ᵉ, soit environ 6 années de jeu ; une place de garde ou d'artisan se situe entre la maison et la chevalerie, à régler.)*
 2. **Les trajets** : **une demi-journée d'un royaume à l'autre, un aller-retour par jour : validé.**
+
+## 7. Après l'essai de la v0.3 (décidé)
+- **La marche ×4** pour le joueur (« au moins ») et **×3,5 pour les PNJ** : 40 et 35 unités à la minute ; **un royaume est à environ 1 min 30 du suivant** (environ 3 heures de jeu, au lieu d'une demi-journée).
+- **Les points de vue montrent un quart de moins** (la caméra recule moins ; la grande portée passe de 14 à 10,5 unités).
+- **La lisibilité est moins bonne que dans le MVP** : à reprendre plus tard (« pas hyper important pour l'instant »).

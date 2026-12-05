@@ -10,7 +10,7 @@
 
 ### 1. Le naufragé sur la plage
 - **Adresse** : …/v0.3/ (sans rien)
-- **À faire** : regarde autour de toi, puis remonte vers le nord-ouest par le chemin 6 jusqu'à la ville des plaines (environ 2 minutes de marche).
+- **À faire** : regarde autour de toi, puis remonte vers le nord-ouest par le chemin 6 jusqu'à la ville des plaines (environ 30 secondes de marche).
 - **À observer** : on commence sur la plage, jour 1, 7 h, « la louée » dans le coin ; le bandeau **« Royaume des plaines »** apparaît en arrivant ; la ville, la place, le puits, la taverne au pied du pont-levis, le château sur sa presqu'île. **Est-ce que la marche te paraît trop lente, trop rapide, juste ?**
 
 ### 2. Entrer dans les maisons
@@ -41,7 +41,7 @@
 ### 7. Traverser l'île
 - **Adresse** : …/v0.3/ puis F2, M
 - **À faire** : avec la carte du mode triche, va au port, aux montagnes (la salle du trône entre les deux cascades), au comptoir de la guilde ; fais au moins un trajet entier à pied (par exemple la plaine → le comptoir par le pont central).
-- **À observer** : chaque bâtiment des cartes est là ; les rivières ne se traversent que par les ponts ; un royaume est à environ une demi-journée de marche du suivant.
+- **À observer** : chaque bâtiment des cartes est là ; les rivières ne se traversent que par les ponts ; un royaume est à environ 1 min 30 de marche du suivant.
 
 ## Incréments 3a + 3b — rôles, demandes, mémoire, rumeurs
 

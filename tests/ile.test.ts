@@ -65,12 +65,13 @@ describe("l'île", () => {
     expect(bloque(t, 14, 63)).toBe(true);
   });
 
-  it('marcher : 10 unités prennent environ une minute ; la forêt noire, hors du chemin, est deux fois plus lente', () => {
+  it('marcher : 40 unités à la minute pour le joueur (×4 après le premier essai)', () => {
     const c = { x: 84, y: 76 };
     const x0 = c.x;
-    for (let k = 0; k < 600; k++) marcher(t, c, 0, -1, 0.1);
+    for (let k = 0; k < 100; k++) marcher(t, c, 0, -1, 0.1);
     expect(Math.hypot(c.x - x0, c.y - 76)).toBeGreaterThan(4);
-    expect(REGLAGES.vitesseMarche * 60).toBeCloseTo(10);
+    expect(REGLAGES.vitesseMarche * 60).toBeCloseTo(40);
+    expect(REGLAGES.vitesseMarchePnj * 60).toBeCloseTo(35);
   });
 
   it("le bandeau dit où l'on est (sans révéler les camps de loin)", () => {

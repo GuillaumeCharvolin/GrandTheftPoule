@@ -1,6 +1,6 @@
 # Le jeu en un document : la synthèse de la V1 (version ultime, « v10 »)
 
-> **Ce document fait foi.** Il rassemble **la dernière décision** de chaque sujet, prise dans les séances (`01` à `14`, `cartes/`, `contenu/`). Quand un ancien fichier dit autre chose, **c'est ce document qui a raison** (les anciens fichiers gardent l'historique des réflexions).
+> **Ce document fait foi.** Il rassemble **la dernière décision** de chaque sujet, prise dans les séances (`01` à `17`, `cartes/`, `contenu/`, `maquettes/`). Quand un ancien fichier dit autre chose, **c'est ce document qui a raison** (les anciens fichiers gardent l'historique des réflexions).
 > **À quoi il sert** : à **construire le jeu** (le code v0.3) en sachant, à chaque choix, ce qui est décidé, ce qui ne l'est pas, et comment trancher (§7).
 > Légende : **gras** = décidé par l'utilisateur ; *italique* = proposition de Claude, pas encore validée ; ⚠️ = contradiction ou question ouverte (§5). Les **chiffres** viendront avec les équations : ici, on ne fixe que des formes.
 
@@ -14,7 +14,7 @@
 5. **Au sommet, la poule aux œufs d'or** : la seule source d'argent de l'île, que les rois se disputent.
 
 ### Les piliers (dans l'ordre)
-0. **Organique avant tout** : des règles, jamais des histoires ; **un peu de hasard dans les choix des PNJ, jamais sur les conséquences d'une action** (*une seule exception, voulue par l'utilisateur : qui tombe à la guerre meurt une fois sur dix, S19*).
+0. **Organique avant tout** : des règles, jamais des histoires ; **un peu de hasard dans les choix des PNJ, jamais sur les conséquences d'une action** (*une seule exception, voulue par l'utilisateur : qui tombe dans un raid meurt une fois sur dix, S19*).
 1. **Un monde qui a l'air vrai** : les gens vivent sans nous, interagissent entre eux, réagissent à ce qu'on fait.
 2. **Ce qu'on ne voit pas n'existe pas** : chaque règle se voit (HUD, bulles, carnet, ardoise, lieux de savoir).
 3. **Des outils simples, des plans libres.**
@@ -50,7 +50,7 @@
 
 ### S1. Le cerveau des PNJ
 - **Une journée commune** (dormir, se lever, travailler, manger, le soir) ; le rôle dit ce que veut dire « travailler ». ***Quatre façons de travailler*** : à son lieu de travail, tenir boutique, faire une tournée, siéger.
-- **Les affaires** : la maison et les habitudes sont **à la personne** ; le lieu de travail, le logement de fonction et les outils sont **au rôle**. *Le code dit « le fermier va à son champ », les données disent lequel.*
+- **Les affaires** : la maison, les habitudes **et ce qu'on a dans son sac (outils compris)** sont **à la personne** ; le lieu de travail et le logement de fonction sont **au rôle**. *(Relecture 2 : les outils passent « à la personne », puisqu'on les achète et qu'on les porte dans son sac ; §5.5.)* *Le code dit « le fermier va à son champ », les données disent lequel.*
 - **Les décisions** s'écrivent **Quand · Si · Alors · Sinon** ; **le « Sinon » peut renvoyer à une autre règle** (des chaînes) ; **il y a toujours un repli** (faire à la main, attendre).
 - **L'ordre des besoins** : **survivre, manger, dormir, travailler, améliorer sa condition, fonder une famille.**
 - **Ce qui passe avant quoi** : **une réaction** (fuir, se défendre, crier, arrêter) **> une mission > la journée**. **Une mission est une parenthèse** : à la fin, le PNJ reprend ce que dit sa journée **à l'heure qu'il est** (on ne retient pas « où il en était »).
@@ -73,12 +73,12 @@
 - **Rien ne pourrit.** **Le blé doit être moulu ; le poisson et le mouton doivent être cuisinés.** *Cru, ils nourrissent moins.*
 - **Les recettes, du moins au plus nourrissant** : **poisson + herbes < mouton + herbes < farine + farine (le pain) < farine + poisson < farine + mouton.**
 - **Chaque royaume a son cuisinier** (meunier, herboriste, tisserand), qui cuisine dans son lieu de travail. **Tout le monde peut cuisiner chez soi, plus lentement.**
-- *Ce que ça donne* : **chaque royaume peut se nourrir**, mais **la farine des plaines nourrit le mieux** ; **les herbes ne viennent que du port**, donc **les montagnes ont besoin du port** pour cuisiner leur mouton.
+- *Ce que ça donne* : **chaque royaume peut se nourrir**, mais **la farine des plaines nourrit le mieux** ; **les herbes viennent surtout du port** (*et un peu des bandits de la forêt, qui les vendent au comptoir*), donc **les montagnes ont besoin du port, ou des bandits**, pour cuisiner leur mouton.
 - *Voit* : le panier, ce qu'on mange, le PNJ qui a faim. *Liens* : S6, S7, S8.
 
 ### S4. Les paliers (bois < bois + pierre < bois + pierre + fer)
 - **Le bois est très commun, la pierre moins, le fer est rare** ; **un objet de palier supérieur demande aussi les matières des paliers inférieurs.**
-- **S'améliorent en trois paliers** : **les outils** (des outils pour chaque métier), **les lieux de travail** (moulin, herboristerie, atelier de tissage, atelier de l'outilleur, forge, taverne, **le bateau du pêcheur**), **les maisons**, **les armes et armures**. *Les champs, coupes, carrière et fosses ne s'améliorent pas : c'est l'outil qui fait la différence.* *V10 : le sac du marchand, peut-être.*
+- **S'améliorent en trois paliers** : **les outils** (des outils pour chaque métier), **les lieux de travail** (moulin, herboristerie, atelier de tissage, atelier de l'outilleur, forge, taverne, **le bateau du pêcheur**), **les maisons**, **les armes et armures**. *Les champs, coupes, carrière et fosses ne s'améliorent pas : c'est l'outil qui fait la différence.* **Les sacs** ont leurs trois tailles (S4, inventaire).
 - **On peut toujours tout faire à la main, en plus lent** : c'est le palier 0.
 - **Les vêtements** (laine + lin, chez le tisserand) **protègent comme une armure légère et servent de rembourrage aux armures** : une armure du port demande un vêtement des montagnes.
 - *Voit* : le palier dans la main (bois, pierre, fer), la maison, le bateau. *Liens* : S5, S6, S12.
@@ -107,7 +107,7 @@
 ### S8. L'ardoise des commandes (le moteur de la demande, et les « quêtes »)
 - **Toute demande qu'on ne peut pas satisfaire sur place s'écrit sur l'ardoise de la taverne** ; **n'importe qui peut la prendre** (un artisan, un marchand, un journalier, **le joueur**). **Une commande, c'est le « Sinon » d'une décision qui existe déjà** (améliorer son outil, ouvrir un chantier, manquer d'herbes, partir sur une route dangereuse…).
 - **Une commande** : qui, quoi (un bien ou un service), où livrer, combien (au plus le prix du royaume), jusqu'à quand. *Une seule par besoin et par personne.*
-- **De 7 h à 8 h, à la taverne (« la louée »)** ; **le joueur peut en prendre plusieurs**, *un PNJ une seule* ; premier arrivé, premier servi. **Réussie ou ratée pour une raison visible** ; *échéance passée : elle revient, souvent mieux payée*.
+- **On lit l'ardoise toute la journée ; on prend de 7 h à 8 h, à la taverne (« la louée »)** ; **le joueur peut aussi y écrire ses commandes** ; **le joueur peut en prendre plusieurs**, *un PNJ une seule* ; premier arrivé, premier servi. **Réussie ou ratée pour une raison visible** ; *échéance passée : elle revient, souvent mieux payée*.
 - **La vie de tous les jours ne passe pas par l'ardoise** (on achète sa nourriture chez le cuisinier).
 - **Le journalier** = celui qu'on paie pour faire ce qu'on ferait soi-même, plus lentement (bâtir, escorter…). **La taverne gagne sur les chambres, pas sur les commandes.**
 - **Les marchands relient les ardoises des royaumes.** **Les chefs y écrivent aussi** (escortes, chasse aux bandits, recrues, chantiers du roi, commandes de guerre).
@@ -137,7 +137,7 @@
 - **Les traits donnent l'avis de départ : ce qui se ressemble s'assemble, les contraires se repoussent.**
 - **L'avis change des décisions** : à qui vendre, qui aider, quelle bande rejoindre, qui choisir pour une place, avec qui se mettre en couple.
 - **Le joueur est dans le même graphe.**
-- *Voit* : dans le carnet (l'avis en mots, et pourquoi) ; dans le monde (ils boivent ensemble, s'évitent) ; **le graphe complet dans un lieu de savoir** (la taverne). *Liens* : S9, S12, S16, S19.
+- *Voit* : dans le carnet (l'avis en mots, et pourquoi) ; dans le monde (ils boivent ensemble, s'évitent) ; **le graphe dans le carnet, pas forcément à jour** : il se remplit à la taverne, en voyant deux personnes interagir, en discutant (S21). *Liens* : S9, S12, S16, S19.
 
 ### S12. Les maisons, les couples, les naissances, les morts
 - **La famille suit la maison** (décision de l'utilisateur, remplace l'ancienne règle) :
@@ -204,7 +204,7 @@
 ### S19. La guerre et les alliances
 - **Les rois s'apprécient ou non** (S11) ; *ce qui les fâche : la poule, leurs marchands attaqués, la jalousie envers le plus riche*.
 - *La guerre : un roi qui en déteste un autre et a plus de gardes la déclare* ; **l'état de guerre** : *les gens de l'ennemi sont attaqués à vue, les marchands d'État ne passent plus, des commandes de guerre sur l'ardoise*.
-- **L'affrontement, c'est le raid** : *une troupe en mission vers un but (la poule, le trésor, un lieu à casser, **le roi**)* ; **les gardes combattent, les habitants fuient, les assommés sont capturés : au cachot un certain temps, puis ils rentrent chez eux** ; **un roi capturé perd sa couronne** (S19b) ; **à la guerre, qui tombe est assommé neuf fois sur dix et meurt une fois sur dix** (*décision de l'utilisateur, pour que la guerre coûte vraiment ; la seule exception à « pas de hasard sur les conséquences »*) ; **un royaume peut aussi raider un camp de bandits** ; ***un geste nouveau : « casser » (un lieu de travail perd un palier)*** ; **pas de bataille simulée**.
+- **L'affrontement, c'est le raid** : *une troupe en mission vers un but (la poule, le trésor, un lieu à casser, **le roi**)* ; **les gardes combattent, les habitants fuient, les assommés sont capturés : au cachot un certain temps, puis ils rentrent chez eux** ; **un roi capturé perd sa couronne** (S19b) ; **dans un raid, qui tombe est assommé neuf fois sur dix et meurt une fois sur dix** (*décision de l'utilisateur, pour que la guerre coûte vraiment ; **tout le temps** : guerre entre royaumes comme raid contre un camp ; la seule exception à « pas de hasard sur les conséquences »*) ; **un royaume peut aussi raider un camp de bandits** ; ***un geste nouveau : « casser » (un lieu de travail perd un palier)*** ; **pas de bataille simulée**.
 - **Deux royaumes peuvent s'allier contre un troisième** (*ils détestent le même et s'apprécient entre eux ; équilibre : le trop riche voit les deux autres s'allier*).
 - *La paix : la poule change de mains, un roi meurt, ou un tribut est payé.*
 - *Liens* : S11, S14, S15, S18.
@@ -280,11 +280,11 @@
 | 3 | « Une poule lâchée » comme outil | **retirée** : la seule poule, c'est **la poule aux œufs d'or** |
 | 4 | Le joueur à 50 ans (la fin, ou son enfant ?) | **une option laissée au joueur**, comme ses traits de départ : **des choix traités à part, jamais centraux, à ajouter plus tard** |
 | 5 | Le couple qui vend sa maison au roi | **les couples n'ont pas de raison de vendre** : *la maison vide attend un enfant devenu adulte ; sinon, elle revient au roi à la mort de ses propriétaires* |
-| 6 | La poule au départ, les œufs déjà pondus | ***environ 500 œufs*** **à répartir entre tous**, mais **ce genre d'équilibre se règle en simulant** ; *où est la poule au départ : à régler avec le reste* |
+| 6 | La poule au départ, les œufs déjà pondus | **500 œufs répartis à la main** (`pnj.json`), puis **le prologue simulé** (S18) |
 | 7 | La semaine de 5 jours, l'année de 10 jours | **oui, à ajuster si ça marche mal** |
 | 8 | Les rangs sociaux (habitant, notable…) | **disparaissent** : le statut, ce sont **les places, les grades et les traits d'histoire** (`15`) |
 | 9 | L'écrémage de la V1 (§8) | **plus tard** |
-| 10 | Les objets du joueur | toujours à concevoir (§5.4) |
+| 10 | Les objets du joueur | **l'inventaire à la Minecraft** (S4, `17-objets.md`) |
 
 ### 5.3 ⚠️ Les risques d'équilibre (à surveiller dès la construction)
 | Risque | Pourquoi | Parade proposée |
@@ -297,14 +297,30 @@
 | **Les plaines, grenier unique** | toute la bonne nourriture passe par la farine | *c'est voulu (une cible stratégique) ; vérifier que le port et les montagnes survivent sans elle (recettes aux herbes)* |
 | **Trop peu de places** | les naissances et les naufragés créent des journaliers sans place | **les chantiers du roi créent des places** ; **les migrations** répartissent |
 | **L'ardoise déborde, ou des chaînes sans fin** | une commande en appelle une autre | une commande par besoin, des échéances, **construction par étapes** |
-| **La poule ne bouge jamais** | un roi très fort la garde | **l'usure** (décidée) ; *régler pour qu'elle change de mains quelques fois par vie de PNJ* |
+| **La poule ne bouge jamais** | un roi très fort la garde ; **ou une bande la garde** (elle ne la perd que par un raid) | **l'usure** (décidée) ; *régler pour qu'elle change de mains quelques fois par vie de PNJ* ; **les raids contre les camps doivent exister dès que les bandits peuvent tenir la poule** (§8) |
 | **La lisibilité** | 150 PNJ, des dizaines de règles | **chaque décision montre sa raison** (bulles, carnet), **le mode triche** |
 
 ### 5.4 Les trous (pas encore conçus)
-- **Les équations et les chiffres** (S6, S7, S10, l'usure, les seuils).
-- **L'interface** : validée (`16-interface.md`) ; *les détails (les dialogues, le mode triche) se feront en construisant.*
-- **Les sous-cartes des hameaux à part et des forêts en entier** (les villes, le comptoir et les camps sont faits).
-- **Les objets** : validés (`17-objets.md`).
+- **Les équations et les chiffres** : **Claude les fixe en construisant et les vérifie en simulant** (décision de l'utilisateur : inutile de les concevoir ensemble) ; tous dans un seul fichier de réglages (§7.1).
+- *Les détails qui se feront en construisant* : les dialogues, le mode triche, **les panneaux à placer sur les cartes** (à l'entrée des villes et des chemins des forêts), les sous-cartes des forêts en entier.
+- *Faits* : l'interface (`16`), les objets (`17`), les cartes des villes, du comptoir et des camps.
+
+### 5.5 La relecture 2 (après les cartes, l'interface, les objets et la poule)
+> *Consigne de l'utilisateur : ne trancher ensemble que **les gros éléments de gameplay** ; ce qui se change facilement plus tard (les chiffres, les détails) se règle en construisant.*
+
+**Corrigé sans question** (des formulations dépassées par une décision plus récente) :
+- **Les herbes** ne viennent pas « que du port » : **les bandits de la forêt en cueillent aussi** (`pnj.json`) et les vendent au comptoir ; les montagnes peuvent donc s'en passer du port, en payant les bandits (S3).
+- **L'ardoise** : on la lit toute la journée et le joueur peut y écrire (S8, décidé avec l'interface).
+- **Le graphe des relations** est dans le carnet, pas forcément à jour (S11, décidé avec l'interface).
+- **La mort une fois sur dix** vaut **dans tous les raids** (guerre et camps : « oui, tout le temps ») (S19).
+- **Les sacs** existent maintenant (S4) ; les questions 6 et 10 de la première relecture sont réglées ; les trous (§5.4) remis à jour.
+
+**Trois questions de gameplay** :
+| # | Ce qui ne colle pas | *Proposition de Claude* |
+|---|---|---|
+| 1 | **Les outils sont « au rôle »** (S1, décidé tôt), mais depuis, **on les achète avec ses œufs, on les porte dans son sac, ils s'usent et on les revend** (S4, S6, `17`). Un fermier qui devient garde : garde-t-il sa houe ? | ***Les outils sont à la personne*** *(comme tout ce qui est dans le sac) ; seuls le lieu de travail et le logement de fonction restent au rôle. Le fermier devenu garde garde sa houe, et peut la vendre.* |
+| 2 | **« Qui l'obtient la possède, et le roi du royaume essaie de la racheter »**, mais aussi **« si c'est un particulier ou des bandits, il faut chercher »** : comment un roi apprend-il qu'un de ses sujets l'a, ou quelle bande l'a ? | ***Par les yeux, comme les crimes*** *: celui qui **voit ou entend** la poule (elle caquette) le sait ; un garde qui l'apprend le dit à son roi. Le roi qui ne sait pas **écrit une grande commande « retrouver la poule »** sur l'ardoise (un haut fait) ; quand il sait, **il va racheter** (un sujet) **ou il raide** (une bande). Aucune règle nouvelle : la vue, les témoins, l'ardoise, le raid.* |
+| 3 | **La mort une fois sur dix « dans un raid »** : et dans **un combat ordinaire** (une embuscade, une agression en ville, le défi du chef de bande) ? | ***Seulement dans les raids*** *: ailleurs, on reste sur le MVP (0 PV = assommé ; tuer demande d'achever). Sinon, chaque bagarre de taverne deviendrait parfois un meurtre, avec le bannissement.* |
 
 ---
 
@@ -329,7 +345,7 @@
 ### 7.1 Comment trancher quand la conception est muette
 1. **Réutiliser une règle qui existe** plutôt qu'en créer une (la leçon des brainstorms : chaque nouvelle mécanique a été retirée ou fusionnée).
 2. **La règle la plus simple qui respecte les piliers**, au format **Quand · Si · Alors · Sinon**, avec **un repli**.
-3. **Pas de hasard sur les conséquences** ; un peu de hasard dans les choix seulement (*exception : la mort à la guerre, S19*).
+3. **Pas de hasard sur les conséquences** ; un peu de hasard dans les choix seulement (*exception : la mort dans un raid, S19*).
 4. **Que ça se voie** : toute décision importante d'un PNJ montre sa raison (bulle, carnet, mode triche).
 5. **Rien d'écrit pour une personne** : uniquement des rôles, des traits, des données.
 6. **Les chiffres dans un seul fichier de réglages**, jamais dans le code.
@@ -360,8 +376,8 @@
 - **Le monde, le cerveau, l'économie de base, les maisons et la famille, l'ardoise (étapes 1-2), les places, la loi, les bandits.**
 - *Simplifiés* : **un seul objet « outil »** (un palier et une usure, dessiné selon le métier) ; **peu de traits** (habile [métier] et quatre traits de caractère) ; les relations réduites aux contraires qui se repoussent ; *pas encore* de guerre (seulement la poule et l'usure), *pas encore* de vêtements ni de bateaux à paliers.
 - *Plus tard* : la guilde complète, les raids et les alliances, les chaînes de commandes, les lieux de savoir.
+- ⚠️ *Relecture 2* : **si la V1 n'a pas de raids, les bandits ne doivent pas pouvoir garder la poule** (ils ne la perdent que par un raid) ; sinon elle reste coincée. **Les deux vont ensemble.**
 
 ## 9. Les questions encore ouvertes
-2. ~~Où est la poule au départ~~ : **le prologue simulé** (S18).
-3. **L'écrémage de la V1** : **en dernier** (décidé).
-4. **Les trous** (§5.4) : combat, nuit, ambitions, équations, interface, sous-cartes, objets du joueur.
+1. **Les trois questions de la relecture 2** (§5.5).
+2. **L'écrémage de la V1** : **en dernier** (décidé).

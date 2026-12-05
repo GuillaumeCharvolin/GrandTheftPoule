@@ -1,7 +1,7 @@
 # La feuille de route : du MVP à la V1, puis à la V2
 
 > Demande de l'utilisateur : **au lieu d'écrémer**, une **feuille de route vers la V1, puis vers la V2** (la V2 remplace la « v10 » : tout ce qui est décidé).
-> Elle s'appuie sur la synthèse `systemes.md` (qui fait foi) et reprend l'ordre de construction (§7.2). **Proposition de Claude, à valider.**
+> Elle s'appuie sur la synthèse `systemes.md` (qui fait foi) et reprend l'ordre de construction (§7.2). **Validée par l'utilisateur** (§5).
 
 ## 0. Est-ce faisable, ou faut-il beaucoup écrémer ?
 ***Faisable, sans rien jeter*** *: la conception est grosse, mais **elle est faite de règles simples qui se réutilisent** (Quand · Si · Alors · Sinon, les paliers, l'ardoise, la chaise musicale, la vue des témoins). Ce n'est pas une montagne de cas particuliers.*
@@ -56,3 +56,31 @@
 1. *La V1 sans la guerre ni la guilde (elles sont en V2) : d'accord ?*
 2. *Un code neuf (en reprenant ce qui marche du MVP), sur une branche `v0.3` en ligne à part : d'accord ?*
 3. *Les étapes dans cet ordre (l'île, les habitants, l'économie, les familles, les gens, le pouvoir, la loi, la poule) : d'accord ?*
+
+**Réponses de l'utilisateur** : **oui aux trois** (la V1 sans la guerre ni la guilde ; un code neuf sur une branche `v0.3` ; les étapes dans cet ordre).
+
+## 6. Le dernier point : où Claude aura besoin de l'utilisateur
+### 6.1 Ce que Claude choisira par défaut (à contester maintenant, sinon on le verra en jouant)
+| Sujet | Choix par défaut | Pourquoi |
+|---|---|---|
+| **Le monde** | **d'un seul tenant** : on marche de la plage au palais flottant sans écran de chargement | les sous-cartes sont dans les mêmes coordonnées que l'île ; la simulation tourne partout en même temps |
+| **Les bâtiments** | **vus de dessus comme dans le MVP** : des murs, des portes, l'intérieur visible ; pas de scène à part pour entrer | on voit les PNJ vivre dedans ; les murs coupent la vue des témoins (repris du MVP) |
+| **Les touches** | comme le MVP : **ZQSD ou les flèches**, **E** agir, **F** parler, **Espace** frapper, **Tab** le carnet, **I** le sac, **1 à 6** la ceinture, **F2** le mode triche | l'habitude |
+| **La sauvegarde** | **automatique à l'aube**, et « recommencer la journée » (repris du MVP) | simple, éprouvé |
+| **Le son** | **aucun en V1** | à voir en V2 avec les graphismes |
+| **Le dessin** | **des formes simples** (dans l'esprit des cartes) jusqu'à la V2 | le dessin ne doit pas ralentir les systèmes |
+| **La langue** | français | |
+
+### 6.2 Ce que Claude ne pourra pas juger seul (ton avis à chaque étape)
+*Les tests sans joueur diront si **ça tient** (personne ne meurt de faim, l'or circule, la population reste stable). Ils ne diront pas si **c'est bien** :*
+1. ***le rythme*** *: la vitesse de marche, la longueur d'une journée, des trajets, d'une vie ;*
+2. ***la lisibilité*** *: est-ce que tu comprends ce qui se passe **sans explication** (le principe n° 1 de l'interface) ;*
+3. ***« un monde qui a l'air vrai »*** *: est-ce que les PNJ ont l'air de vivre, ou de suivre un programme ;*
+4. ***le ton*** *: l'humour des bulles et des dialogues (Claude les écrit, tu dis si ça sonne juste) ;*
+5. ***la difficulté*** *: le combat, les embuscades, la faim, le prix des choses pour le joueur ;*
+6. ***le dessin*** *: si on s'y retrouve à l'écran.*
+*À chaque étape, Claude donnera des scénarios précis (comme avant) qui visent ces points.*
+
+### 6.3 Deux questions de gameplay qui orientent les réglages
+1. ***Le rythme de la partie*** *: en combien de temps de jeu le joueur devrait-il, en jouant bien, **avoir sa maison**, **une place** (garde, artisan), **devenir chevalier**, **devenir roi** ? Un ordre de grandeur suffit (« une heure », « une soirée », « plusieurs soirées »). C'est ce qui règle tous les prix et toutes les durées.*
+2. ***Les trajets*** *: aujourd'hui, **une journée dure 10 minutes**, et **un royaume est à 5 ou 6 minutes du suivant : la moitié d'une journée de marche**. Un marchand fait donc un aller-retour par jour au plus. C'est le rythme voulu, ou l'île doit-elle se traverser plus vite ?*

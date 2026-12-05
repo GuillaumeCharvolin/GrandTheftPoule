@@ -375,7 +375,7 @@
 ---
 
 ## 8. La feuille de route (au lieu de l'écrémage)
-**Décision de l'utilisateur : pas d'écrémage, mais une feuille de route vers la V1, puis la V2** (la V2 remplace la « v10 »). *Proposition : `feuille-de-route.md` — la V1 est le jeu complet sans la guerre ni la guilde (l'île, les habitants, l'économie, les familles, les gens, le pouvoir, la loi, la poule et le prologue, trois chemins vers le trône) ; la V2 ajoute la guerre (raids, capture, alliances), la guilde, les ambitions complètes, les paliers partout, les traits complets, les options du joueur, les graphismes.*
+**Décision de l'utilisateur : pas d'écrémage, mais une feuille de route vers la V1, puis la V2** (la V2 remplace la « v10 »). **Validée** (`feuille-de-route.md`) : * la V1 est le jeu complet sans la guerre ni la guilde (l'île, les habitants, l'économie, les familles, les gens, le pouvoir, la loi, la poule et le prologue, trois chemins vers le trône) ; la V2 ajoute la guerre (raids, capture, alliances), la guilde, les ambitions complètes, les paliers partout, les traits complets, les options du joueur, les graphismes.*
 
 ## 9. Les questions encore ouvertes
-1. **La feuille de route** (`feuille-de-route.md`) : à valider.
+1. **Les deux questions de rythme** (`feuille-de-route.md` §6.3) : le temps pour avoir sa maison, une place, devenir chevalier, roi ; la durée des trajets.

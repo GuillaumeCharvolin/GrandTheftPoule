@@ -2,8 +2,10 @@
 
 Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 
-## Phase actuelle : CONCEPTION DE LA V1 (la refonte, `docs/refonte/`)
-- **La v0.2 est terminée** : c'était la version du MVP (« Un village »). On conçoit maintenant la **V1** en entier, sans coder. Le code viendra plus tard, sous le nom **v0.3**.
+## Phase actuelle : LA CONCEPTION DE LA V1 EST FAITE ; on va coder la v0.3
+- **La v0.2 est terminée** : c'était la version du MVP (« Un village »). **La V1 est conçue** (`docs/refonte/`, la synthèse `systemes.md` fait foi).
+- **La suite suit `docs/refonte/feuille-de-route.md`** (validée) : un code neuf (en reprenant ce qui marche du MVP) sur une branche **`v0.3`**, mise en ligne à part ; étapes v0.3 l'île → v0.4 les habitants → v0.5 l'économie → v0.6 les familles et les places → v0.7 les gens → v0.8 le pouvoir et le commerce → v0.9 la loi et l'ombre → **V1** la poule et le prologue ; puis **V2** (la guerre, la guilde…).
+- **Les chiffres** : Claude les fixe et les règle en simulant (un seul fichier de réglages) ; l'utilisateur juge le rythme, la lisibilité, le ton, la difficulté, le dessin (`feuille-de-route.md` §6).
 - Les Jokers sont abandonnés (remplacés par des PNJ plus vivants).
 
 ## Historique : le MVP « Un village » (v0.1, v0.2)

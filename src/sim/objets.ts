@@ -5,7 +5,7 @@ import { REGLAGES } from './reglages';
 export type IdObjet =
   | 'buche' | 'pierre' | 'minerai' | 'ble' | 'poisson' | 'mouton' | 'laine' | 'lin' | 'herbes'
   | 'farine' | 'pain' | 'plat_poisson' | 'plat_mouton' | 'pain_poisson' | 'pain_mouton' | 'biere' | 'potion'
-  | 'outil' | 'besace' | 'sac' | 'sac_marchand';
+  | 'outil' | 'outil_pierre' | 'outil_fer' | 'arme' | 'besace' | 'sac' | 'sac_marchand';
 
 export interface DefObjet {
   nom: string; icone: string;
@@ -36,10 +36,18 @@ export const OBJETS: Record<IdObjet, DefObjet> = {
   biere: { nom: 'bière', icone: '🍺', pile: 5, sorte: 'nourriture', nourrit: 5 },
   potion: { nom: 'potion de soin', icone: '🧪', pile: 5, sorte: 'fabrique' },
   outil: { nom: 'outil de bois', icone: '⛏', pile: 1, sorte: 'fabrique' },
+  outil_pierre: { nom: 'outil de pierre', icone: '⚒', pile: 1, sorte: 'fabrique' },
+  outil_fer: { nom: 'outil de fer', icone: '🛠', pile: 1, sorte: 'fabrique' },
+  arme: { nom: 'épée', icone: '🗡', pile: 1, sorte: 'fabrique' },
   besace: { nom: 'besace', icone: '👝', pile: 1, sorte: 'sac' },
   sac: { nom: 'sac', icone: '🎒', pile: 1, sorte: 'sac' },
   sac_marchand: { nom: 'sac de marchand', icone: '🧺', pile: 1, sorte: 'sac' },
 };
+/** Le palier de chaque outil (décidé : bois < bois + pierre < bois + pierre + fer). */
+export const PALIER_OUTIL: Partial<Record<IdObjet, number>> = { outil: 1, outil_pierre: 2, outil_fer: 3 };
+export const OUTILS: IdObjet[] = ['outil', 'outil_pierre', 'outil_fer'];
+/** Le meilleur outil du sac (son palier), ou 0 : à la main. */
+export const meilleurOutil = (s: Sac): number => Math.max(0, ...OUTILS.filter((id) => compter(s, id) > 0).map((id) => PALIER_OUTIL[id]!));
 export const NOURRITURES = (Object.keys(OBJETS) as IdObjet[]).filter((k) => OBJETS[k].nourrit && k !== 'biere');
 
 export interface Case { id: IdObjet; n: number }

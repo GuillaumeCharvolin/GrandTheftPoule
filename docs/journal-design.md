@@ -1064,3 +1064,6 @@ Corrigé :
 ## V1 — v0.7, les gens
 - La v0.7 est construite (les traits, le graphe des relations, les choix qui mélangent les deux, le dialogue, les bulles entre PNJ, la taverne lieu de savoir, les panneaux, le carnet daté avec sa carte qui se découvre). Choix provisoires dans la feuille de route (§8, v0.7) ; notamment : le joueur commence sans trait ; c'est le tavernier qui choisit pour les places de métier ; les panneaux sont calculés là où les chemins entrent dans les villes et les forêts.
 
+## V1 — v0.8, le pouvoir et le commerce
+- La v0.8 est construite (outils à paliers et épées, chantiers et constructeur, le roi qui construit, la tournée de l'impôt, la réserve de la garde, les marchands et l'ardoise, les lieux de savoir, les échelles, fabriquer, le joueur artisan et garde). La mise au point a demandé beaucoup de simulations (l'île s'effondrait de plusieurs façons) ; ce qu'elle a appris et les choix provisoires sont dans la feuille de route (§8, v0.8). Pour chercher ce qui déstabilise, les nouveautés se coupent une à une dans les tests (`SANS=chantiers,outils… npx vitest run tests/vies.test.ts`).
+

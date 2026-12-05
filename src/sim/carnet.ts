@@ -18,13 +18,15 @@ export interface Carnet {
   journal: LigneJournal[];
   /** Les commandes terminées, réussies ou ratées, avec la raison. */
   commandes: LigneJournal[];
+  /** Ce qu'on a appris aux lieux de savoir (v0.8) : l'intendance (le royaume en chiffres), la caserne (la garde), le comptoir (les prix de l'île). */
+  savoirs: Map<string, { titre: string; lignes: string[]; appris: string }>;
 }
 
 /** La grille de ce qu'on a vu : des cases de… unités, sur l'île (de -6 à 106). */
 export const CASE_VUE = 1, ORIGINE_VUE = -6, COTE_VUE = 112;
 
 export const nouveauCarnet = (): Carnet => ({
-  gens: new Map(), liens: new Map(), lieux: new Map(), vu: new Uint8Array(COTE_VUE * COTE_VUE), journal: [], commandes: [],
+  gens: new Map(), liens: new Map(), lieux: new Map(), vu: new Uint8Array(COTE_VUE * COTE_VUE), journal: [], commandes: [], savoirs: new Map(),
 });
 
 export function noterJournal(c: Carnet, quand: string, texte: string): void {

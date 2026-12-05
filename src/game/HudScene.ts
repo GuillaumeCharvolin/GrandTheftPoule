@@ -4,7 +4,7 @@ import { boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, 
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
-import { oeufs, PanneauArdoise, PanneauDialogue, PanneauEchange, PanneauSac } from './panneaux';
+import { oeufs, PanneauArdoise, PanneauDialogue, PanneauEchange, PanneauFabriquer, PanneauSac } from './panneaux';
 import { pnjProche } from '../sim/dialogue';
 import type { Habitant } from '../sim/habitants';
 import { PanneauCarnet } from './carnet';
@@ -36,6 +36,7 @@ export class HudScene extends Phaser.Scene {
   ardoise?: PanneauArdoise;
   dialogue?: PanneauDialogue;
   carnet?: PanneauCarnet;
+  fabrique?: PanneauFabriquer;
   private carte?: Phaser.GameObjects.Container;
   private dernierEndroit = '';
   private bandeauJusqua = 0;
@@ -58,13 +59,14 @@ export class HudScene extends Phaser.Scene {
     this.bandeau = this.add.text(0, 14, '', { fontFamily: SERIF, fontSize: '24px', fontStyle: 'bold', color: '#ffffff', padding: { x: 18, y: 8 } }).setOrigin(0.5, 0).setAlpha(0);
     this.action = this.add.text(0, 0, '', { ...boite, fontSize: '14px' }).setOrigin(0.5, 1);
     this.messages = this.add.text(12, 0, '', { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', backgroundColor: 'rgba(30,24,16,0.6)', padding: { x: 8, y: 4 } }).setOrigin(0, 1);
-    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir (tenir E : récolter) · I : le sac · Tab : le carnet · R : manger · molette : zoom · F2 : triche',
+    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir (tenir E : récolter) · I : le sac · F : fabriquer · Tab : le carnet · R : manger · molette : zoom · F2 : triche',
       { fontFamily: POLICE, fontSize: '12px', color: '#f3ecd9', backgroundColor: 'rgba(30,24,16,0.55)', padding: { x: 8, y: 4 } }).setOrigin(1, 1);
     this.triche = this.add.text(0, 12, '', { ...boite, fontSize: '13px', color: '#f6d28a' }).setOrigin(1, 0).setVisible(false);
     this.fiche = this.add.text(12, 0, '', { ...boite, fontSize: '13px', wordWrap: { width: 560 } }).setOrigin(0, 1).setVisible(false);
     const kb = this.input.keyboard!;
     kb.on('keydown-I', () => { if (this.sac) this.fermerPanneaux(); else { this.fermerPanneaux(); this.sac = new PanneauSac(this, this.monde, (t) => this.dire(t)); } });
     kb.on('keydown-ESC', () => this.fermerPanneaux());
+    kb.on('keydown-F', () => { if (this.fabrique) this.fermerPanneaux(); else { this.fermerPanneaux(); this.fabrique = new PanneauFabriquer(this, this.monde, (t) => this.dire(t), () => this.fermerPanneaux()); } });
     kb.addCapture('TAB');
     kb.on('keydown-TAB', () => {
       if (this.carnet) { this.carnet.ongletSuivant(); return; }
@@ -123,6 +125,7 @@ export class HudScene extends Phaser.Scene {
     const pv = pointDeVueProche(m), bat = this.batimentIci(), bq = boutiqueProche(m), rc = recolteIci(m), tav = taverneIci(m), maison = maisonIci(m);
     let texte = '';
     if (m.joueur.dort) texte = '💤 tu dors jusqu\'au matin…';
+    else if (m.joueur.occupeJusqua !== null) texte = '🔨 tu fabriques…';
     else if (m.joueur.enHaut) texte = `👁 ${m.joueur.enHaut.nom} · tu vois loin (bouge pour redescendre)`;
     else if (pv) texte = `E : monter (${pv.nom})`;
     else if (panneauProche(m)) texte = `E : lire le panneau (${panneauProche(m)!.nom})`;
@@ -218,9 +221,10 @@ export class HudScene extends Phaser.Scene {
     this.ardoise?.fermer(); this.ardoise = undefined;
     this.dialogue?.fermer(); this.dialogue = undefined;
     this.carnet?.fermer(); this.carnet = undefined;
+    this.fabrique?.fermer(); this.fabrique = undefined;
   }
 
-  get panneauOuvert(): boolean { return !!(this.echange || this.sac || this.ardoise || this.dialogue || this.carnet); }
+  get panneauOuvert(): boolean { return !!(this.echange || this.sac || this.ardoise || this.dialogue || this.carnet || this.fabrique); }
 
   /** Le bâtiment dans lequel on est, ou dont on est devant la porte. */
   private batimentIci(): string {

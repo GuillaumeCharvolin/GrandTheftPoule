@@ -184,7 +184,7 @@ export class IleScene extends Phaser.Scene {
     if (k.UP.isDown || k.Z.isDown || k.W.isDown) dy -= 1;
     if (k.DOWN.isDown || k.S.isDown) dy += 1;
     this.monde.triche.course = this.monde.triche.actif && k.SHIFT.isDown ? 8 : 1;
-    if (this.hud?.panneauOuvert || this.monde.joueur.dort) { dx = 0; dy = 0; }
+    if (this.hud?.panneauOuvert || this.monde.joueur.dort || this.monde.joueur.occupeJusqua !== null) { dx = 0; dy = 0; }
     avancer(this.monde, dt, dx, dy);
     // Tenir E en forêt : récolter à la main.
     if (k.E.isDown && !dx && !dy && !this.hud?.panneauOuvert) {
@@ -201,7 +201,14 @@ export class IleScene extends Phaser.Scene {
   }
 
   /** Dessine les morceaux visibles (quelques-uns par image, pour ne pas saccader) et oublie les plus anciens. */
+  private chantiersVus = 0;
   private gererMorceaux(): void {
+    // Un chantier fini (une maison agrandie) : on redessine l'île (les murs changent selon le stade).
+    if (this.monde.societe.chantiers.finis !== this.chantiersVus) {
+      this.chantiersVus = this.monde.societe.chantiers.finis;
+      for (const [key, m] of this.morceaux) { m.img.destroy(); this.textures.remove(`m${key}`); }
+      this.morceaux.clear();
+    }
     const t = this.monde.terrain, cam = this.cameras.main, v = cam.worldView;
     const taille = MORCEAU * PX_MONDE, ox = t.x0 * PXU, oy = t.y0 * PXU;
     const i0 = Math.floor((v.x - ox) / taille) - 1, i1 = Math.floor((v.right - ox) / taille) + 1;

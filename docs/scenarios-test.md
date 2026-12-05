@@ -2,6 +2,31 @@
 
 > À chaque incrément, Claude ajoute ici des scénarios précis à jouer, avec l'adresse de départ et ce qu'il faut observer.
 
+## V1 en construction — v0.8 : le pouvoir et le commerce
+> **Nouveau** : **F : fabriquer** (une liste ; à ton atelier, plus vite) ; outils de bois, de pierre, de fer ; épées ; les chantiers (🔨) et le constructeur ; la tournée de l'impôt (📜, escortée 🛡) ; les lieux de savoir (parle à l'intendant, au capitaine ou à un sergent, à l'aubergiste du comptoir) ; les échelles dans le carnet (Tab → Moi).
+
+### 1. Fabriquer
+- **Adresse** : …/v0.3/?x=71&y=60 (le bois des plaines)
+- **À faire** : ramasse 3 bûches (tenir E), puis **F** : « outil de bois » ; regarde le temps passer (4 h : ce n'est pas ton métier) ; vends-le au marché, ou garde-le : tu récoltes alors deux fois plus vite.
+- **À observer** : ce qui manque est grisé avec la raison (« il faut 2 minerai de fer »).
+
+### 2. La tournée de l'impôt
+- **Adresse** : …/v0.3/?x=93&y=62&jour=5&heure=9.5 (jour de l'impôt, dans la ville des plaines) puis F2
+- **À observer** : l'intendante (📜 « lève l'impôt (Maison X) ») va de maison en maison, un garde (🛡) la suit ; à la fin, « fin de la tournée de l'impôt : N œufs levés » dans le panneau de triche. Si tu as une maison, elle passe chez toi.
+
+### 3. Les chantiers
+- **Adresse** : …/v0.3/?jour=40 puis F2, M (la carte) : suis un constructeur (role constructeur, des montagnes)
+- **À observer** : « travaille au chantier (agrandir Maison X) » ; il traverse l'île ; une fois fini, la maison change de murs (pierre, puis fer) ; les familles s'agrandissent. Sur l'ardoise : « le chantier (…) demande 20 pierre ».
+
+### 4. Les lieux de savoir
+- **Adresse** : …/v0.3/?x=91&y=56&heure=10 (le château des plaines) ; parle à l'intendante (E), « Le royaume en chiffres » ; puis au capitaine ; puis, au comptoir (…?x=49.7&y=44.3), à l'aubergiste : « Les prix de l'île ».
+- **À observer** : Tab → « Les royaumes » : la population, le trésor, l'impôt, les chantiers, la garde, les prix de toute l'île, **avec qui te l'a dit et quand**.
+
+### 5. Devenir garde
+- **Adresse** : …/v0.3/?jour=30&x=94.4&y=59.6&heure=7.2 (s'il y a une place de recrue annoncée)
+- **À faire** : achète une épée (la forge du port, ou un marché ; F2 puis O pour les œufs) ; à la louée, prends la place de recrue ; va à ton poste chaque jour.
+- **À observer** : le matin, « l'intendant te paie » si tu étais à ton poste ; sinon pas de paie, et au bout de trois jours le capitaine donne ta place à un autre. Tab → Moi : l'échelle de la garde.
+
 ## V1 en construction — v0.7 : les gens
 > **Nouveau** : les traits, les relations, les choix qui mélangent les deux ; **E près de quelqu'un : lui parler** ; **E devant un panneau : le lire** ; **Tab : le carnet** (Tab encore : onglet suivant ; molette : défiler). Le soir, des bulles 🍻 / 💢 : deux amis trinquent, deux ennemis se disputent.
 > **Ce qu'on juge ici** : est-ce que les gens ont l'air d'avoir un caractère ? les raisons (« il a eu la place : … ») sont-elles claires ? le carnet est-il utile sans expliquer les règles ?

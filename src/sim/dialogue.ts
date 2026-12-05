@@ -2,13 +2,13 @@
 // ce qu'il pense de toi (en mots), ce qu'il fait et ce qui lui manque ; les actions qui ont un sens ici, grisées avec leur raison sinon.
 // En discutant, il parle de ses proches (décidé : le graphe du carnet se remplit aussi en discutant).
 import { apprendreLien } from './carnet';
-import { ouverte, prixVente, type Boutique } from './economie';
+import { ouverte, prixVente, tauxImpot, venteDans, type Boutique } from './economie';
 import type { Habitant } from './habitants';
 import { annoncer, moi, quand, taverneIci, type Monde } from './monde';
-import { OBJETS } from './objets';
+import { OBJETS, type IdObjet } from './objets';
 import { REGLAGES } from './reglages';
 import { acte, avisDe, avisEnMots, lien, palier } from './relations';
-import { ageDe, personne, TAVERNES } from './societe';
+import { ageDe, annonces, personne, TAVERNES } from './societe';
 import { lireHeure } from './temps';
 import { nomTrait } from './traits';
 
@@ -23,7 +23,7 @@ export function pnjProche(m: Monde): Habitant | null {
   return best;
 }
 
-export interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'taverne' }
+export interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' }
 export interface Dialogue {
   h: Habitant; titre: string; place: string; traits: string[]; avis: string; fait: string; dit: string[]; actions: ActionDialogue[];
   boutique: Boutique | null;
@@ -71,6 +71,10 @@ export function parler(m: Monde, h: Habitant): Dialogue {
     const prix = tav ? prixVente(m.economie, tav, 'biere') : 10;
     actions.push({ texte: `Qui s'entend avec qui ? (offrir une bière : ${prix} œufs)`, raison: m.joueur.bourse < prix ? `il faut ${prix} œufs` : null, sorte: 'taverne' });
   }
+  // Les lieux de savoir (décidé) : l'intendance, la caserne, le comptoir.
+  if (h.p.role === 'intendant') actions.push({ texte: 'Le royaume en chiffres (l’intendance)', raison: null, sorte: 'intendance' });
+  if (h.p.role === 'garde' && (h.p.grade === 'capitaine' || h.p.grade === 'sergent')) actions.push({ texte: 'La garde (la caserne)', raison: null, sorte: 'caserne' });
+  if (h.p.royaume === 'hors' && (h.p.role === 'tavernier' || h.p.role === 'marchand')) actions.push({ texte: "Les prix de l'île (le comptoir)", raison: null, sorte: 'comptoir' });
   const avis = lien(m.societe.relations, h.p.id, 'joueur');
   const avisTexte = `${f ? 'Elle' : 'Il'} ${avisEnMots(avis?.avis)}${avis && avis.pourquoi && avis.pourquoi !== 'ils se côtoient' ? ` (${avis.pourquoi})` : ''}.`;
   return {
@@ -98,4 +102,37 @@ export function demanderAuTavernier(m: Monde, h: Habitant): string {
   acte(r, personne(h), moi(m), REGLAGES.relations.commercer, 'tu lui as payé une bière');
   annoncer(m, `${h.p.prenom} te raconte qui s'entend avec qui (${n} liens, dans ton carnet).`);
   return `Tu offres une bière (${prix} œufs). ${h.p.prenom} parle : ${n} liens notés dans ton carnet (onglet « Les gens »).`;
+}
+
+/** Un lieu de savoir (décidé) : on y apprend, d'un coup et daté, ce que le lieu sait. */
+export function apprendreAuLieu(m: Monde, h: Habitant, sorte: 'intendance' | 'caserne' | 'comptoir'): string {
+  const c = m.joueur.carnet, r = h.p.royaume, appris = `${h.p.prenom} ${h.p.nom}, ${quand(m)}`;
+  const gens = m.habitants.filter((x) => !x.eco.mort && x.p.royaume === r);
+  if (sorte === 'intendance') {
+    const places = annonces(m.societe, r, lireHeure(m.horloge).jour).filter((a) => a.sorte === 'place').length;
+    const chantiers = m.societe.chantiers.liste.filter((x) => x.royaume === r);
+    const roi = gens.find((x) => x.p.role === 'noblesse' && x.p.grade === 'roi'), cap = gens.find((x) => x.p.grade === 'capitaine'), int = gens.find((x) => x.p.grade === 'intendant');
+    c.savoirs.set(`intendance:${r}`, { titre: `${r} : l'intendance`, appris, lignes: [
+      `${gens.length} habitants (${gens.filter((x) => ageDe(x, m.horloge) < 20).length} jeunes, ${gens.filter((x) => x.p.role === 'journalier').length} journaliers)`,
+      `le trésor : ${m.economie.tresors[r].toLocaleString('fr-FR')} œufs · l'impôt de la semaine : ${Math.round(tauxImpot(m.habitants, r) * 100)} %`,
+      `${places} places à prendre · ${chantiers.length} chantier${chantiers.length > 1 ? 's' : ''} en cours${chantiers.length ? ` (${chantiers.map((x) => x.nom).join(', ')})` : ''}`,
+      `le roi : ${roi ? `${roi.p.prenom} ${roi.p.nom}` : 'personne'} · le capitaine : ${cap ? `${cap.p.prenom} ${cap.p.nom}` : 'personne'} · l'intendant : ${int ? `${int.p.prenom} ${int.p.nom}` : 'personne'}`,
+    ] });
+    return `${h.p.prenom} t'ouvre les registres de l'intendance : c'est dans ton carnet (« Les royaumes »).`;
+  }
+  if (sorte === 'caserne') {
+    const gardes = gens.filter((x) => x.p.role === 'garde');
+    const par = (g: string) => gardes.filter((x) => x.p.grade === g).map((x) => x.p.prenom).join(', ') || 'personne';
+    c.savoirs.set(`caserne:${r}`, { titre: `${r} : la caserne`, appris, lignes: [
+      `${gardes.length} gardes : capitaine ${par('capitaine')} · sergents ${par('sergent')} · recrues ${par('recrue')}`,
+      `${m.societe.places.filter((p) => p.reserve && p.royaume === r).length} places de réserve · pour entrer : une arme, et que le capitaine t'apprécie`,
+      'les recherchés et les bannis : personne (bientôt : la loi)',
+    ] });
+    return `${h.p.prenom} te parle de la garde : c'est dans ton carnet (« Les royaumes »).`;
+  }
+  const lignes: string[] = [];
+  const objets: IdObjet[] = ['pain', 'plat_poisson', 'plat_mouton', 'ble', 'poisson', 'mouton', 'buche', 'pierre', 'minerai', 'herbes', 'outil', 'outil_pierre', 'outil_fer', 'arme', 'besace'];
+  for (const id of objets) lignes.push(`${OBJETS[id].icone} ${OBJETS[id].nom} : ${['plaines', 'port', 'montagnes'].map((x) => `${x} ${venteDans(m.economie, x as 'plaines', id)}`).join(' · ')}`);
+  c.savoirs.set('comptoir', { titre: "le comptoir : les prix de l'île (à la vente)", appris, lignes });
+  return `${h.p.prenom} te donne les prix de toute l'île : c'est dans ton carnet (« Les royaumes »).`;
 }

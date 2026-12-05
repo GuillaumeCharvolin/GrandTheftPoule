@@ -56,6 +56,10 @@ export interface Vie {
   traits: string[];
   /** Ses heures de travail dans chaque métier (on y devient habile, v0.7). */
   pratique: Record<string, number>;
+  /** Une mission (v0.8) : un chantier, la tournée de l'impôt, une escorte ; pendant ses heures, elle passe avant la journée. */
+  mission?: (Intention & { heures: [number, number] }) | null;
+  /** Le dernier jour où il est venu à la louée (v0.8 : on compte tous ceux qui sont passés entre 7 h et 8 h). */
+  louee?: number;
   /** De quoi il est mort (la faim, sinon la vieillesse). */
   cause?: 'vieillesse' | 'faim';
   /** La commande de l'ardoise qu'il a prise (v0.6). */
@@ -289,7 +293,8 @@ function intentionDeCommande(h: Habitant, heure: number): Intention | null {
 /** Le cerveau : une réaction > une mission > la journée. (Réactions et missions arrivent avec la loi et l'ardoise.) */
 export function decider(h: Habitant, horloge: Horloge): Intention {
   const heure = (lireHeure(horloge).heure + h.decalage + 24) % 24;
-  return intentionDeCourse(h) ?? intentionDeCommande(h, heure) ?? journee(h, heure);
+  const m = h.vie.mission, mission = m && heure >= m.heures[0] && heure < m.heures[1] ? m : null;
+  return intentionDeCourse(h) ?? mission ?? intentionDeCommande(h, heure) ?? journee(h, heure);
 }
 
 /** Fait vivre les habitants pendant dt secondes de jeu. */

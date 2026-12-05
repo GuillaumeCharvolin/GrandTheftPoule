@@ -13,6 +13,9 @@ const respirer = () => new Promise((r) => setTimeout(r, 0));
 const JOURS = Number((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.VIES_JOURS ?? 120);
 
 it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
+  // Pour chercher ce qui déstabilise : SANS=chantiers,outils,… coupe des nouveautés de la v0.8.
+  const sans = ((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.SANS ?? '').split(',').filter(Boolean);
+  for (const k of sans) (REGLAGES.v08 as Record<string, boolean>)[k] = false;
   const m = creerMonde(), D = REGLAGES.dureeJournee, eco = m.economie, soc = m.societe;
   const or = () => Object.values(ouEstLOr(eco, m.habitants)).reduce((a, b) => a + b, 0);
   const depart = or();
@@ -34,6 +37,8 @@ it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
       const recoltants = m.habitants.filter((h) => !h.eco.mort && ['fermier', 'pêcheur', 'berger', 'bûcheron', 'carrier', 'mineur'].includes(h.p.role));
       const poule = m.habitants.find((h) => h.p.id === eco.pouleChez);
       console.log(`   poule : ${poule ? `${poule.p.prenom} ${poule.p.nom} (${poule.p.role}, ${poule.p.grade ?? ''}, ${poule.p.royaume})${poule.eco.mort ? ' MORT' : ''}` : eco.pouleChez} · or ${or() - depart - (jour - 0) * REGLAGES.economie.ponte}`);
+      console.log(`   chantiers : ${soc.chantiers.liste.length} en cours (${soc.chantiers.liste.map((c) => `${c.nom} [${Object.entries(c.matieres).filter(([, n]) => n! > 0).map(([k, n]) => `${k} ${n}`).join(' ')}${c.heures > 0 ? ` ${Math.round(c.heures)} h` : ''}]`).join(' ; ')}) · ${soc.chantiers.finis} finis · maisons par stade ${[1, 2, 3].map((st) => soc.maisons.filter((m) => !m.fonction && m.stade === st).length).join('/')}`);
+      console.log(`   places libres : ${['plaines', 'port', 'montagnes'].map((r) => `${r} ${soc.places.filter((p) => !p.titulaire && p.royaume === r).map((p) => `${p.role}${p.grade ? `/${p.grade}` : ''}`).join(',')}`).join(' · ')}`);
       console.log(`   à la main : ${recoltants.filter((h) => h.eco.outil.palier === 0).length} récoltants sur ${recoltants.length}`);
       console.log(`   trésors ${Math.round(eco.tresors.plaines)}/${Math.round(eco.tresors.port)}/${Math.round(eco.tresors.montagnes)} · plats ${nourriture('plaines')}/${nourriture('port')}/${nourriture('montagnes')} · plaines : ${roles('plaines')} · port : ${roles('port')} · montagnes : ${roles('montagnes')}`);
       console.log(`jour ${jour} : ${Object.entries(pop).map(([k, v]) => `${k} ${v.gens} (${v.enfants} jeunes, ${v.journaliers} journ., ${v.places} places, ${v.maisons} maisons)`).join(' · ')}`);
@@ -48,5 +53,9 @@ it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
   // Les commandes ne s'envolent pas (une commande échue revient mieux payée, mais plafonnée).
   for (const c of soc.ardoise.commandes) expect(c.prixUnite).toBeLessThanOrEqual(Math.ceil((REGLAGES.economie.prixBase[c.objet as keyof typeof REGLAGES.economie.prixBase] ?? 1) * REGLAGES.economie.prixMax));
   expect(min).toBeGreaterThan(avant * 0.75);
+  // L'or ne s'entasse pas (v0.8) : aucun trésor ne garde plus de la moitié de l'or de l'île.
+  const o = ouEstLOr(eco, m.habitants), tout = or();
+  console.log(`trésors : ${['plaines', 'port', 'montagnes', 'hors'].map((r) => `${r} ${Math.round((100 * o[`trésor ${r}`]) / tout)} %`).join(' · ')}`);
+  for (const r of ['plaines', 'port', 'montagnes', 'hors']) expect(o[`trésor ${r}`] / tout).toBeLessThan(0.5);
   expect(max).toBeLessThan(avant * 1.4);
 }, 1_800_000);

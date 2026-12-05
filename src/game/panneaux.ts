@@ -1,10 +1,10 @@
 // Les panneaux du joueur (v0.5) : l'échange avec une boutique, et le sac (à la Minecraft, décidé).
 import Phaser from 'phaser';
 import type { Boutique } from '../sim/economie';
-import { acheterJoueur, commandesDuJoueur, empechement, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur, type Monde } from '../sim/monde';
+import { acheterJoueur, commandesDuJoueur, empechement, fabriquer, recettesDuJoueur, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur, type Monde } from '../sim/monde';
 import { compter } from '../sim/objets';
 import { lireHeure } from '../sim/temps';
-import { demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
+import { apprendreAuLieu, demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
 import type { Habitant } from '../sim/habitants';
 import { manger } from '../sim/economie';
 import { capacite, OBJETS, type IdObjet } from '../sim/objets';
@@ -112,7 +112,7 @@ export class PanneauArdoise {
     this.c.add(s.add.text(x1, y, 'Les annonces (places, maisons)', { fontFamily: POLICE, fontSize: '14px', color: '#f6d28a' })); y += 24;
     if (!annonces.length) { this.c.add(s.add.text(x1, y, 'Aucune place libre, aucune maison à vendre.', { fontFamily: POLICE, fontSize: '13px', color: '#8f887a' })); y += 22; }
     for (const a of annonces.slice(0, 8)) {
-      const texte = `${a.sorte === 'maison' ? '🏠' : '⚒'} ${a.texte}${a.prix ? ` · ${oeufs(a.prix)}` : ' · gratuit'}`;
+      const texte = `${a.sorte === 'maison' ? '🏠' : '⚒'} ${a.texte}${a.prix ? ` · ${oeufs(a.prix)}` : ' · gratuit'}${a.exige ? ` · il faut ${a.exige}` : ''}`;
       y += ligne(x1, y, texte, empechement(m, a), () => prendreSurArdoise(m, a), W / 2 - 30);
     }
     // Où l'on en est.
@@ -202,11 +202,38 @@ export class PanneauDialogue {
       const t = s.add.text(x0 + W - 14, y, a.texte + (a.raison ? `\n(${a.raison})` : ''), { fontFamily: POLICE, fontSize: '13px', color: a.raison ? '#8f887a' : '#fff', backgroundColor: a.raison ? undefined : '#5a4630', padding: { x: 6, y: 3 }, align: 'right', wordWrap: { width: 230 } }).setOrigin(1, 0);
       if (!a.raison) t.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
         if (a.sorte === 'taverne') { this.dire(demanderAuTavernier(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
+        else if (a.sorte === 'intendance' || a.sorte === 'caserne' || a.sorte === 'comptoir') this.dire(apprendreAuLieu(this.m, this.h, a.sorte));
         else this.ouvrir(a.sorte, d);
       });
       this.c.add(t);
       y += t.height + 6;
     }
     this.c.add(s.add.text(x0 + W / 2, y0 + H - 16, 'E ou Échap : fermer · Tab : le carnet', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
+  }
+}
+
+/** Fabriquer (touche F, v0.8) : une liste de recettes (décidé) ; tout le monde peut tout faire, lentement ; à son atelier, le spécialiste va plus vite. */
+export class PanneauFabriquer {
+  private c: Phaser.GameObjects.Container;
+  constructor(private s: Phaser.Scene, private m: Monde, private dire: (t: string) => void, private fermerTout: () => void) {
+    this.c = s.add.container(0, 0).setDepth(50);
+    this.dessiner();
+  }
+  fermer(): void { this.c.destroy(); }
+  dessiner(): void {
+    const { s, m } = this;
+    this.c.removeAll(true);
+    const liste = recettesDuJoueur(m);
+    const W = 720, H = 90 + liste.length * 30, x0 = (s.scale.width - W) / 2, y0 = Math.max(10, (s.scale.height - H) / 2);
+    this.c.add(s.add.rectangle(x0, y0, W, H, 0x2b2116, 0.95).setOrigin(0).setStrokeStyle(2, 0xc9b98f));
+    this.c.add(s.add.text(x0 + 16, y0 + 12, 'Fabriquer', { fontFamily: 'DejaVu Serif, serif', fontSize: '18px', color: '#f6d28a', fontStyle: 'bold' }));
+    this.c.add(s.add.text(x0 + 16, y0 + 38, "Tout le monde peut tout faire, lentement ; à ton atelier (ta place), tu vas plus vite.", { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }));
+    liste.forEach((x, i) => {
+      const o = OBJETS[x.r.sortie], ent = Object.entries(x.r.entrees).map(([id, n]) => `${n} ${OBJETS[id as IdObjet].icone}`).join(' + ');
+      const t = s.add.text(x0 + 16, y0 + 62 + i * 30, `${o.icone} ${o.nom} ← ${ent} · ${x.heures} h (${x.r.metier})${x.manque ? `   (${x.manque})` : ''}`, { fontFamily: POLICE, fontSize: '13px', color: x.manque ? '#7d7466' : '#fff', backgroundColor: x.manque ? undefined : '#3d3022', padding: { x: 6, y: 3 } });
+      if (!x.manque) t.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.dire(fabriquer(m, i)); this.fermerTout(); });
+      this.c.add(t);
+    });
+    this.c.add(s.add.text(x0 + W / 2, y0 + H - 16, 'F ou Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
   }
 }

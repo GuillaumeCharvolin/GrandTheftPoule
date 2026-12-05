@@ -50,7 +50,7 @@ export const REGLAGES = {
     prixBase: {
       buche: 12, pierre: 12, minerai: 20, ble: 2, poisson: 8, mouton: 10, laine: 8, lin: 6, herbes: 2,
       farine: 9, pain: 25, plat_poisson: 25, plat_mouton: 30, pain_poisson: 40, pain_mouton: 45, biere: 10,
-      potion: 60, outil: 120, besace: 400, sac: 800, sac_marchand: 2000,
+      potion: 60, outil: 120, outil_pierre: 250, outil_fer: 500, arme: 300, besace: 400, sac: 800, sac_marchand: 2000,
     },
     /** Le stock que chaque marché trouve « normal » : au-dessous, le prix monte ; au-dessus, il baisse. */
     stockNormal: 60, stockNormalNourriture: 40,
@@ -70,7 +70,7 @@ export const REGLAGES = {
     margeMarchand: 0.15,
     /** La récolte par heure de travail, avec un outil de palier 1 et en pleine forme.
      *  Principe de réglage : même à la main (palier 0), un royaume produit de quoi se nourrir ; l'outil sert à s'enrichir. */
-    recolte: { ble: 14, buche: 2, pierre: 2, minerai: 1.5, poisson: 7, mouton: 11, laine: 1, herbes: 15, lin: 2 } as Record<string, number>,
+    recolte: { ble: 18, buche: 3, pierre: 4, minerai: 3, poisson: 9, mouton: 14, laine: 1, herbes: 15, lin: 2 } as Record<string, number>,
     /** L'effet du palier de l'outil (0 = à la main, décidé : toujours possible, plus lent). */
     palier: [0.5, 1, 1.5, 2],
     /** L'usure d'un outil : combien d'heures de travail il tient, selon son palier. */
@@ -86,9 +86,11 @@ export const REGLAGES = {
     /** Sous cette faim, sans rien à manger, on va acheter tout de suite (pas seulement le soir). */
     urgence: 40,
     /** Les courses s'arrêtent le soir (heure), et on abandonne une course qui dure plus de… heures. */
-    finDesCourses: 21, dureeMaxCourse: 5,
+    finDesCourses: 21, dureeMaxCourse: 5, dureeMaxCourseFaim: 12,
     /** La paie du matin (décidé pour la garde ; provisoire pour la cour, l'intendance, les constructeurs et les armuriers, en attendant les chantiers et les commandes). */
     paie: 120,
+    /** Un royaume dont le trésor dépasse… paie mieux (×2 au double, au plus ×…) : c'est ce qui remet en circulation l'or de la poule (v0.8, provisoire). */
+    tresorRiche: 100000, paieMax: 4,
     /** Ce que gagne un journalier aux chantiers du roi (provisoire, en attendant l'ardoise, v0.6). */
     paieJournalier: 60,
     /** L'impôt, en fin de semaine (provisoire : prélevé d'un coup, en attendant la tournée de l'intendant, v0.8) ; décidé : on donne ce qu'on a. */
@@ -109,8 +111,10 @@ export const REGLAGES = {
     marchandRuine: 50,
     /** Ce que le royaume avance à son marché (l'étal du marchand d'État) au départ, pris sur le trésor. */
     fondsDuMarche: 8000,
+    /** Le marchand d'État fait venir de quoi manger quand son marché en a moins de… (v0.8). */
+    importSous: 60,
     /** Les chantiers du roi (provisoire) : la part des matières du marché employée chaque jour. */
-    chantiersDuRoi: 0.3,
+    chantiersDuRoi: 0.2,
     /** Les réserves du départ (le monde ne démarre pas à vide). */
     depart: { repasEnPoche: 4, platsEnBoutique: 60, matiereEnBoutique: 40, nourritureAuMarche: 80 },
     /** Le joueur affamé avance moins vite (en attendant les options du joueur : sa mort, décidé, est une option). */
@@ -124,18 +128,22 @@ export const REGLAGES = {
     ageNaissance: 10, ageAdulte: 20, ageVieux: 40, ageMort: 50,
     /** On peut se mettre en couple à partir de… ans (provisoire). */
     ageCouple: 18,
+    /** On peut partir chercher une place dans un autre royaume à partir de… ans (v0.8). */
+    ageMigration: 16,
     /** On entre dans la garde à partir de… ans (provisoire, en attendant la condition « avoir une arme », v0.8). */
     ageGarde: 18,
     /** Chaque soir, la chance qu'un couple se forme entre deux personnes seules qui s'apprécient assez (v0.7 : selon le graphe des relations). */
     coupleParJour: 0.2,
     /** Chaque jour, la chance d'une naissance pour un couple qui le peut ; et le temps minimum entre deux enfants (jours). */
-    naissanceParJour: 0.25, entreDeuxEnfants: 10,
+    naissanceParJour: 0.1, entreDeuxEnfants: 15,
+    /** Un couple a un enfant s'il a, à eux deux, au moins… œufs (de quoi le nourrir ; v0.8). */
+    boursepourEnfant: 1200,
     /** Combien d'enfants à la maison selon son stade (décidé : 1 bois, couple ; 2 + pierre, un enfant ; 3 + fer, plusieurs). */
-    enfantsSelonStade: [0, 0, 1, 3],
+    enfantsSelonStade: [0, 0, 1, 2],
     /** Le prix d'une maison selon son stade, payé au trésor (à l'intendant) ; et celui d'une place de métier (provisoire). */
     prixMaison: [0, 2500, 5000, 10000], prixPlace: 600,
     /** Une place que personne ne prend voit son prix baisser de moitié tous les… jours (provisoire). */
-    baissePlace: 2,
+    baissePlace: 1,
     /** Une maison que personne n'achète voit son prix baisser de moitié tous les… jours, jusqu'à… œufs (provisoire). */
     baisseMaison: 10, prixMaisonMin: 400,
     /** Pour se faire marchand, il faut en plus un capital (de quoi acheter sa première marchandise ; provisoire). */
@@ -148,6 +156,8 @@ export const REGLAGES = {
     naufrages: { ecart: 3, joursEntre: 5 },
     /** Le joueur : on travaille à sa place à moins de… unités du lieu ; on peut se coucher à partir de… h ; en dormant, le temps va… fois plus vite. */
     porteePlace: 2.5, heureCoucher: 19, vitesseSommeil: 120,
+    /** Fabriquer (v0.8) : … heures à son atelier (le spécialiste), … heures soi-même (lentement) ; absent… jours, le garde perd sa place. */
+    heuresSpecialiste: 1, heuresSoiMeme: 4, joursAbsentMax: 3,
   },
   /** Les traits (v0.7) : ce qu'ils changent (multiplicateurs), et comment on les gagne. */
   traits: {
@@ -162,6 +172,25 @@ export const REGLAGES = {
     habileApres: 300, eleveRaccourcit: 0.6,
     /** Celui qui a connu la faim garde… repas de plus en réserve ; celui qui a perdu son conjoint se remet en couple… fois moins souvent. */
     reserveFaim: 2, veuf: 0.4,
+  },
+  /** Les nouveautés de la v0.8, qu'on peut couper une à une pour chercher ce qui déstabilise l'île (tests). */
+  v08: { chantiers: true, outils: true, importer: true, payeArtisans: false, tournee: true, garde: true, desencombrer: true, bourseEnfant: false },
+  /** La garde (v0.8) : la réserve, recrutée quand le trésor dépasse…, renvoyée quand il passe sous… ; au plus… gardes de réserve par royaume. */
+  garde: { tresorPourRecruter: 80000, tresorPourRenvoyer: 25000, reserveMax: 3 },
+  /** Les chantiers (v0.8) : ce qu'ils demandent, ce que gagne le constructeur, la marge du budget. */
+  chantiers: {
+    /** Agrandir une maison : du bois au stade 2 (+ pierre), du stade 2 au stade 3 (+ fer) (décidé : bois < + pierre < + fer). */
+    agrandir2: { matieres: { pierre: 20, buche: 10 }, heures: 40 },
+    agrandir3: { matieres: { minerai: 15, pierre: 10 }, heures: 60 },
+    /** Une nouvelle place (un champ de plus, une barque…) : décidé, construire crée des places. */
+    place: { matieres: { buche: 15, pierre: 5 }, heures: 30 },
+    /** Un ouvrage (une muraille, un pont, une route : décidé, « le roi décide de ce qu'on construit » ; il remet l'or en circulation). */
+    ouvrage: { matieres: { pierre: 30, buche: 20 }, heures: 50 },
+    paieHeure: 25, marge: 1.3,
+    /** Le roi construit quand le trésor dépasse… (décidé : quand il déborde) ; au plus… chantiers du roi à la fois. */
+    tresorPourConstruire: 60000, chantiersDuRoiMax: 3,
+    /** …et un chantier de plus à la fois par… œufs du trésor au-delà. */
+    chantierDePlusPar: 60000,
   },
   /** Les relations (v0.7) : l'avis de départ (les affinités des traits), le temps passé ensemble, l'oubli, les paliers, les actes. */
   relations: {

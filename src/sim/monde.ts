@@ -1,11 +1,11 @@
 // Le monde : le terrain, le temps, les habitants (v0.4), l'économie (v0.5), le joueur.
 import { ILE } from './donnees';
 import { construireNavigation, type Navigation } from './chemins';
-import { acheterA, creerEconomie, manger, ouverte, prixAchat, prixVente, RECOLTE, vendreA, vieEconomique, type Boutique, type Economie } from './economie';
+import { acheterA, creerEconomie, manger, ouverte, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, vieEconomique, type Boutique, type Economie } from './economie';
 import { livrer, prendreCommandeJoueur, type Commande } from './ardoise';
 import type { Pt } from './geo';
 import { annonces, maisonA, TAVERNES, type Annonce, type Place } from './societe';
-import { compter } from './objets';
+import { compter, meilleurOutil } from './objets';
 import { estLaLouee, lireHeure } from './temps';
 import { effetTrait, facteurTravail, nomTrait, pratiquer } from './traits';
 import { apprendreLien, noterJournal, nouveauCarnet, voir, voirZone, type Carnet } from './carnet';
@@ -13,8 +13,8 @@ import { acte } from './relations';
 import { personne } from './societe';
 import { texteHeure } from './temps';
 import { creerHabitants, creerPlaceur, faireVivre, type Habitant } from './habitants';
-import { creerSociete, vieSociale, type Societe } from './societe';
-import { ajouter, changerDeSac, OBJETS, nouveauSac, retirer, type IdObjet, type Sac, type TailleSac } from './objets';
+import { brancher, creerSociete, vieSociale, type Societe } from './societe';
+import { ajouter, changerDeSac, OBJETS, nouveauSac, place, retirer, type IdObjet, type Sac, type TailleSac } from './objets';
 import { endroit, type Endroit } from './lieux';
 import { marcher, placeLibre, type Corps } from './marcher';
 import { REGLAGES } from './reglages';
@@ -40,6 +40,10 @@ export interface Monde {
     place: { place: Place; point: Pt; nom: string } | null;
     /** Il dort (dans sa maison) : le temps file jusqu'au matin. */
     dort: boolean;
+    /** Il fabrique quelque chose : le temps file jusqu'à… (v0.8). */
+    occupeJusqua: number | null;
+    /** Les heures passées à son poste aujourd'hui (le garde est payé s'il y est allé, décidé : ce qui se fait avec les mains demande sa présence). */
+    aSonPoste: number; joursAbsent: number;
     /** Ses traits (v0.7 : il en gagne en jouant ; au départ, aucun : « on verra plus tard », décidé) et sa pratique. */
     traits: string[]; pratique: Record<string, number>;
     /** Son carnet (v0.7) : ce qu'il a vu et appris, avec où et quand. */
@@ -61,20 +65,25 @@ export function creerMonde(): Monde {
   const navigation = construireNavigation(terrain);
   const placeur = creerPlaceur(terrain, navigation);
   const habitants = creerHabitants(terrain, navigation, placeur);
-  return {
-    terrain, navigation, habitants, economie: creerEconomie(terrain, habitants), societe: creerSociete(habitants, placeur, [DEPART.x, DEPART.y]), horloge: nouvelleHorloge(),
+  const economie = creerEconomie(terrain, habitants), societe = creerSociete(habitants, placeur, [DEPART.x, DEPART.y]);
+  brancher(societe, economie);
+  const m: Monde = {
+    terrain, navigation, habitants, economie, societe, horloge: nouvelleHorloge(),
     // Le naufragé : rien dans les poches, pas un œuf (décidé : on débarque sans rien).
-    joueur: { ...p, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, recolte: null, place: null, dort: false, traits: [], pratique: {}, carnet: nouveauCarnet() },
+    joueur: { ...p, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, recolte: null, place: null, dort: false, occupeJusqua: null, aSonPoste: 0, joursAbsent: 0, traits: [], pratique: {}, carnet: nouveauCarnet() },
     triche: { actif: false, vitesseTemps: 1, fantome: false, course: 1 },
     evenements: [], vuJusqua: 0, parleLe: new Map(),
   };
+  // La société voit le joueur (sa bourse, pour l'impôt de sa maison).
+  societe.joueur = m.joueur;
+  return m;
 }
 
 /** Fait avancer le monde de dt secondes réelles, avec la direction voulue par le joueur. */
 export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
   // Le temps passe, et les habitants vivent par petits pas (même quand le temps est accéléré).
   // Dormir chez soi : le temps file jusqu'au matin (6 h), puis on se réveille.
-  const vitesse = m.joueur.dort ? REGLAGES.vie.vitesseSommeil : m.triche.vitesseTemps;
+  const vitesse = m.joueur.dort || m.joueur.occupeJusqua !== null ? REGLAGES.vie.vitesseSommeil : m.triche.vitesseTemps;
   for (let reste = dt * vitesse; reste > 0; reste -= 1) {
     const pas = Math.min(1, reste);
     m.horloge.t += pas;
@@ -84,6 +93,8 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     // Le joueur a faim, comme tout le monde.
     m.joueur.faim = Math.max(0, m.joueur.faim - (REGLAGES.economie.faimParJour * pas) / REGLAGES.dureeJournee);
     if (m.joueur.dort) { const h = lireHeure(m.horloge).heure; if (h >= 6 && h < 7) { m.joueur.dort = false; break; } }
+    if (m.joueur.occupeJusqua !== null && m.horloge.t >= m.joueur.occupeJusqua) { m.joueur.occupeJusqua = null; break; }
+    sonPoste(m, pas);
   }
   // Ce qu'on voit s'inscrit sur la carte du carnet ; ce qu'on voit entre les gens aussi (v0.7).
   voir(m.joueur.carnet, [m.joueur.x, m.joueur.y], portee(m, 0).rayon);
@@ -92,8 +103,9 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     m.vuJusqua = x.n;
     apprendreLien(m.joueur.carnet, x.a, x.b, x.sorte === 'boivent' ? 'amis' : 'ennemis', `vus ${x.sorte === 'boivent' ? 'boire ensemble' : 'se disputer'}, ${quand(m)}`);
   }
+  for (const t of m.societe.evenementsJoueur.splice(0)) annoncer(m, t);
   for (const r of m.societe.ardoise.ratesDuJoueur.splice(0)) { m.joueur.carnet.commandes.push({ quand: quand(m), texte: r }); annoncer(m, `Commande ${r}.`); }
-  if (m.joueur.dort) return;
+  if (m.joueur.dort || m.joueur.occupeJusqua !== null) return;
   if (dx || dy) {
     if (m.joueur.enHaut) m.joueur.enHaut = null; // on redescend en bougeant
     m.joueur.recolte = null; // on s'arrête de récolter en bougeant
@@ -162,7 +174,7 @@ export function recolterJoueur(m: Monde, dt: number): IdObjet | null {
   if (!id || (j.recolte && j.recolte.id !== id)) { j.recolte = null; return null; }
   j.recolte ??= { id, progres: 0 };
   // Avec un outil dans le sac, on récolte comme un ouvrier (palier 1) ; sinon, à la main (décidé).
-  const E = REGLAGES.economie, parHeure = (E.recolte[id] ?? 1) * E.palier[compter(j.sac, 'outil') > 0 ? 1 : 0];
+  const E = REGLAGES.economie, parHeure = (E.recolte[id] ?? 1) * E.palier[meilleurOutil(j.sac)];
   const role = m.joueur.place && RECOLTE[m.joueur.place.place.role]?.includes(id) ? m.joueur.place.place.role : 'journalier';
   const heures = (dt * m.triche.vitesseTemps) / (REGLAGES.dureeJournee / 24);
   j.recolte.progres += heures * parHeure * facteurTravail(j.traits, role);
@@ -226,7 +238,7 @@ export function lireArdoise(m: Monde, royaume: string): { commandes: Commande[];
 }
 
 /** Les métiers que le joueur peut prendre en v0.6 : ceux qui récoltent (il travaille en tenant E à sa place). */
-export const METIERS_DU_JOUEUR = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur'];
+export const METIERS_DU_JOUEUR = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'outilleur', 'armurier', 'garde'];
 
 /** Pourquoi on ne peut pas prendre quelque chose sur l'ardoise (ou rien si l'on peut). */
 export function empechement(m: Monde, a: Annonce | Commande): string | null {
@@ -235,6 +247,7 @@ export function empechement(m: Monde, a: Annonce | Commande): string | null {
   if (a.condition) return `il faut ${a.condition}`;
   if (m.joueur.bourse < a.prix) return `il faut ${a.prix} œufs`;
   if (a.sorte === 'maison') return maisonA(m.societe, 'joueur') ? 'tu as déjà une maison' : null;
+  if (a.exige === 'une arme' && compter(m.joueur.sac, 'arme') === 0) return 'il faut une arme (une épée : la forge du port)';
   if (!METIERS_DU_JOUEUR.includes(a.place!.role)) return 'pas encore pour toi (bientôt)';
   if (m.joueur.place) return 'tu as déjà une place';
   return null;
@@ -318,4 +331,48 @@ export function lirePanneau(m: Monde, p: Panneau): string {
   const texte = `${p.nom}${p.chemins.length ? ` — ${p.chemins.map((x) => `chemin ${ILE.routes.find((r) => r.nom === x)?.numero ?? ''} : ${x}`).join(' ; ')}` : ''}`;
   if (nouveau) noterJournal(c, quand(m), `Tu lis le panneau : ${p.nom} (inscrit sur ta carte).`);
   return `🪧 ${texte}${nouveau ? ' (sur ta carte)' : ''}`;
+}
+
+// ─── Le joueur dans un rôle (v0.8) ───
+
+/** Le garde est payé chaque matin s'il est allé à son poste la veille ; absent plusieurs jours, le capitaine donne sa place à un autre (décidé). */
+function sonPoste(m: Monde, pas: number): void {
+  const j = m.joueur, pl = j.place;
+  if (!pl || pl.place.role !== 'garde') return;
+  const { heure } = lireHeure(m.horloge), avant = lireHeure({ t: m.horloge.t - pas }).heure;
+  if (heure >= 8 && heure < REGLAGES.journee.finTravail && Math.hypot(pl.point[0] - j.x, pl.point[1] - j.y) < REGLAGES.vie.porteePlace) j.aSonPoste += pas / (REGLAGES.dureeJournee / 24);
+  if (avant < 7 && heure >= 7) {
+    const r = pl.place.royaume;
+    if (j.aSonPoste >= 1) {
+      const k = Math.min(REGLAGES.economie.paie, m.economie.tresors[r]); m.economie.tresors[r] -= k; j.bourse += k; j.joursAbsent = 0;
+      annoncer(m, `L'intendant te paie : ${k} œufs (tu étais à ton poste hier).`);
+    } else if (++j.joursAbsent >= REGLAGES.vie.joursAbsentMax) {
+      pl.place.titulaire = null; pl.place.libreDepuis = lireHeure(m.horloge).jour; j.place = null; j.joursAbsent = 0;
+      annoncer(m, `Le capitaine a donné ta place à un autre : tu n'étais pas à ton poste.`);
+    } else annoncer(m, `Pas de paie : tu n'étais pas à ton poste hier.`);
+    j.aSonPoste = 0;
+  }
+}
+
+/** Les recettes qu'on peut faire (décidé : tout le monde peut tout faire soi-même, lentement ; le spécialiste, à son atelier, plus vite). */
+export function recettesDuJoueur(m: Monde): { r: (typeof RECETTES)[number]; heures: number; manque: string | null }[] {
+  const j = m.joueur;
+  return RECETTES.map((r) => {
+    const atelier = j.place?.place.role === r.metier && Math.hypot(j.place.point[0] - j.x, j.place.point[1] - j.y) < REGLAGES.vie.porteePlace + 1;
+    const heures = atelier ? REGLAGES.vie.heuresSpecialiste : REGLAGES.vie.heuresSoiMeme;
+    const manque = Object.entries(r.entrees).filter(([id, n]) => compter(j.sac, id as IdObjet) < n!).map(([id, n]) => `${n} ${OBJETS[id as IdObjet].nom}`);
+    return { r, heures, manque: manque.length ? `il faut ${manque.join(', ')}` : place(j.sac, r.sortie) <= 0 ? 'plus de place dans le sac' : null };
+  });
+}
+
+/** Fabriquer : les matières partent du sac, le temps passe (on ne peut rien faire d'autre), l'objet arrive. */
+export function fabriquer(m: Monde, i: number): string {
+  const x = recettesDuJoueur(m)[i];
+  if (!x || x.manque) return x ? `Impossible : ${x.manque}.` : '';
+  for (const [id, n] of Object.entries(x.r.entrees)) retirer(m.joueur.sac, id as IdObjet, n!);
+  ajouter(m.joueur.sac, x.r.sortie, 1);
+  m.joueur.occupeJusqua = m.horloge.t + (x.heures * REGLAGES.dureeJournee) / 24;
+  const texte = `Tu fabriques : ${OBJETS[x.r.sortie].nom} (${x.heures} h${x.heures === REGLAGES.vie.heuresSpecialiste ? ', à ton atelier' : ', lentement : ce n’est pas ton métier'}).`;
+  noterJournal(m.joueur.carnet, quand(m), texte);
+  return texte;
 }

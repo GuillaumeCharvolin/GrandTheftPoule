@@ -70,7 +70,16 @@ export class PanneauCarnet {
           L.push('', 'CE QUE TU APPRENDS');
           for (const [r, h] of pratique) { const f = h / REGLAGES.traits.habileApres; L.push(`• ${r} : ${f < 0.25 ? 'tu débutes' : f < 0.6 ? 'tu commences à connaître le métier' : 'tu y es presque habile'}`); }
         }
-        L.push('', 'LES ÉCHELLES', '(bientôt : la garde, la cour, le commerce… avec la marche suivante et ce qu’elle demande)');
+        // Les échelles (décidé, S19b) : où il en est, la marche suivante et ce qu'elle demande (telle que l'annonce la donne, jamais une liste de conditions).
+        L.push('', 'LES ÉCHELLES');
+        const pl = j.place?.place, role = pl?.role;
+        const marche = (nomE: string, marches: string[], ici: number, suite: string) => L.push(`• ${nomE} : ${marches.map((x, i) => (i === ici ? `[${x}]` : x)).join(' → ')}${suite ? ` — ${suite}` : ''}`);
+        marche('Un métier', ['journalier', 'une place', 'habile'], role && role !== 'garde' ? (j.traits.includes(`habile:${role}`) ? 2 : 1) : 0,
+          role && role !== 'garde' ? (j.traits.includes(`habile:${role}`) ? '' : `à force de travailler à ta place, tu deviendras habile`) : "la prochaine marche : une place annoncée sur l'ardoise, choisie par le tavernier");
+        const grades = ['journalier', 'recrue', 'garde', 'sergent', 'capitaine'];
+        marche('La garde', grades, role === 'garde' ? Math.max(1, grades.indexOf(pl!.grade ?? 'recrue')) : 0, role === 'garde' ? 'la marche suivante : le grade au-dessus, quand il se libère (choisi par le capitaine)' : 'la prochaine marche : une place de recrue annoncée par le capitaine (il faut une arme)');
+        marche('La cour', ['chevalier', 'héritier', 'roi'], -1, 'un haut fait, et que le roi t’apprécie (bientôt)');
+        marche('La maison', ['aucune', 'bois', 'pierre', 'fer'], ma ? ma.stade : 0, ma ? (ma.stade < 3 ? 'pour l’agrandir : le constructeur des montagnes (bientôt pour toi)' : '') : 'les maisons à vendre sont sur l’ardoise');
         break;
       }
       case 'Commandes': {
@@ -114,7 +123,10 @@ export class PanneauCarnet {
           const chefs = connus.filter((h) => h!.p.grade === 'roi' || h!.p.grade === 'capitaine' || h!.p.grade === 'intendant').map((h) => `${h!.p.grade} : ${h!.p.prenom} ${h!.p.nom}`);
           L.push(`• ${r} : ${connus.length} personne${connus.length > 1 ? 's' : ''} rencontrée${connus.length > 1 ? 's' : ''}${chefs.length ? ` · ${chefs.join(' · ')}` : ''}`);
         }
-        L.push('', 'Qui tient la poule : tu ne le sais pas. (Bientôt : les lieux de savoir, l’intendance, la caserne, le comptoir.)');
+        L.push('', 'CE QUE TU AS APPRIS AUX LIEUX DE SAVOIR (parle à l’intendant, au capitaine ou à un sergent, à l’aubergiste du comptoir)');
+        if (!c.savoirs.size) L.push('Rien encore.');
+        for (const s of c.savoirs.values()) { L.push(`${s.titre.toUpperCase()} (${s.appris})`); for (const l of s.lignes) L.push(`   ${l}`); }
+        L.push('', 'Qui tient la poule : tu ne le sais pas (bientôt).');
         void avisDe;
         break;
       }

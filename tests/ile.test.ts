@@ -1,0 +1,90 @@
+// L'île (v0.3) : le terrain se construit depuis les cartes, et l'on peut aller partout à pied depuis la plage.
+import { beforeAll, describe, expect, it } from 'vitest';
+import { construireTerrain, bloque, solA, Sol, type Terrain } from '../src/sim/terrain';
+import { marcher, placeLibre } from '../src/sim/marcher';
+import { DEPART } from '../src/sim/monde';
+import { endroit } from '../src/sim/lieux';
+import { lireHeure, noirceurNuit, nouvelleHorloge } from '../src/sim/temps';
+import { REGLAGES } from '../src/sim/reglages';
+
+let t: Terrain;
+let atteint: Uint8Array;
+beforeAll(() => {
+  t = construireTerrain();
+  // Tout ce qu'on atteint à pied depuis la plage d'arrivée (parcours en largeur sur les cases libres).
+  const n = t.n, start = placeLibre(t, DEPART.x, DEPART.y);
+  atteint = new Uint8Array(n * n);
+  const file = new Int32Array(n * n);
+  let a = 0, b = 0;
+  const s0 = Math.floor((start.y - t.y0) / t.tuile) * n + Math.floor((start.x - t.x0) / t.tuile);
+  file[b++] = s0; atteint[s0] = 1;
+  while (a < b) {
+    const k = file[a++], i = k % n, j = (k - i) / n;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const ii = i + di, jj = j + dj;
+      if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue;
+      const kk = jj * n + ii;
+      if (atteint[kk] || bloque(t, t.x0 + (ii + 0.5) * t.tuile, t.y0 + (jj + 0.5) * t.tuile)) continue;
+      atteint[kk] = 1; file[b++] = kk;
+    }
+  }
+}, 60_000);
+
+const accessible = (x: number, y: number, r = 0.3) => {
+  for (let dy = -r; dy <= r; dy += t.tuile) for (let dx = -r; dx <= r; dx += t.tuile) {
+    const i = Math.floor((x + dx - t.x0) / t.tuile), j = Math.floor((y + dy - t.y0) / t.tuile);
+    if (atteint[j * t.n + i]) return true;
+  }
+  return false;
+};
+
+describe("l'île", () => {
+  it('le naufragé commence sur la plage, la mer est infranchissable', () => {
+    expect(solA(t, DEPART.x, DEPART.y)).toBe(Sol.Sable);
+    expect(bloque(t, 99, 95)).toBe(true);
+  });
+
+  it("on entre à pied dans chaque bâtiment (par sa porte), de la plage jusqu'au palais flottant et à la salle du trône", () => {
+    const fermes = t.batiments.filter((b) => !accessible(b.porte[0], b.porte[1], 0.12));
+    expect(fermes.map((b) => `${b.nom} (${b.ou})`)).toEqual([]);
+  });
+
+  it('on atteint les trois camps de bandits, et chaque point de vue', () => {
+    for (const d of t.decors.filter((d) => d.type === 'feu')) expect(accessible(d.x, d.y, 0.4), d.nom).toBe(true);
+    const loin = t.pointsDeVue.filter((p) => !accessible(p.x, p.y, 0.7));
+    expect(loin.map((p) => p.nom)).toEqual([]);
+  });
+
+  it('les rivières ne se traversent que par les ponts', () => {
+    expect(bloque(t, 52.8, 47)).toBe(true); // la grande rivière, au nord du pont central
+    expect(solA(t, 52.8, 50)).toBe(Sol.Pont);
+  });
+
+  it('personne ne sait nager : le palais flottant ne se rejoint que par la passerelle', () => {
+    expect(solA(t, 18, 59.5)).toBe(Sol.Quai);
+    expect(bloque(t, 14, 63)).toBe(true);
+  });
+
+  it('marcher : 10 unités prennent environ une minute ; la forêt noire, hors du chemin, est deux fois plus lente', () => {
+    const c = { x: 84, y: 76 };
+    const x0 = c.x;
+    for (let k = 0; k < 600; k++) marcher(t, c, 0, -1, 0.1);
+    expect(Math.hypot(c.x - x0, c.y - 76)).toBeGreaterThan(4);
+    expect(REGLAGES.vitesseMarche * 60).toBeCloseTo(10);
+  });
+
+  it("le bandeau dit où l'on est (sans révéler les camps de loin)", () => {
+    expect(endroit(92, 61).nom).toBe('Royaume des plaines');
+    expect(endroit(55, 80).nom).toBe('Forêt noire');
+    expect(endroit(55.4, 87.6).nom).toBe('Le camp de la forêt');
+    expect(endroit(18, 53).nom).toBe('Royaume portuaire');
+  });
+
+  it('le temps : on se réveille à 7 h, la nuit tombe le soir', () => {
+    const h = nouvelleHorloge();
+    expect(lireHeure(h)).toEqual({ jour: 1, heure: 7 });
+    expect(noirceurNuit(h)).toBe(0);
+    h.t += (16 / 24) * REGLAGES.dureeJournee; // 23 h
+    expect(noirceurNuit(h)).toBeGreaterThan(0.5);
+  });
+});

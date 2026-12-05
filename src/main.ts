@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { WorldScene } from './game/WorldScene';
-import { UIScene } from './game/UIScene';
+import { IleScene } from './game/IleScene';
+import { HudScene } from './game/HudScene';
 
 // (exposé pour les captures d'écran automatiques)
 (window as unknown as { game: Phaser.Game }).game = new Phaser.Game({
@@ -9,5 +9,5 @@ import { UIScene } from './game/UIScene';
   backgroundColor: '#111111',
   pixelArt: true,
   scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
-  scene: [WorldScene, UIScene],
+  scene: [IleScene, HudScene],
 });

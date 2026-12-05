@@ -2,7 +2,7 @@
 
 Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 
-## Phase actuelle : LA CONCEPTION DE LA V1 EST FAITE ; on va coder la v0.3
+## Phase actuelle : ON CODE LA V1 (branche `v0.3`, en ligne à …/GrandTheftPoule/v0.3/)
 - **La v0.2 est terminée** : c'était la version du MVP (« Un village »). **La V1 est conçue** (`docs/refonte/`, la synthèse `systemes.md` fait foi).
 - **La suite suit `docs/refonte/feuille-de-route.md`** (validée) : un code neuf (en reprenant ce qui marche du MVP) sur une branche **`v0.3`**, mise en ligne à part ; étapes v0.3 l'île → v0.4 les habitants → v0.5 l'économie → v0.6 les familles et les places → v0.7 les gens → v0.8 le pouvoir et le commerce → v0.9 la loi et l'ombre → **V1** la poule et le prologue ; puis **V2** (la guerre, la guilde…).
 - **Le rythme cible** (pour régler) : sa maison en 2 h de jeu, chevalier en 6 h, roi en 10 h ; une demi-journée de marche d'un royaume à l'autre.
@@ -10,9 +10,10 @@ Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 - Les Jokers sont abandonnés (remplacés par des PNJ plus vivants).
 
 ## Historique : le MVP « Un village » (v0.1, v0.2)
-- **Deux versions en ligne** (`.github/workflows/pages.yml`, reconstruites à chaque push sur l'une ou l'autre branche) :
+- **Les versions en ligne** (`.github/workflows/pages.yml`, reconstruites à chaque push sur `main`, `v0.2` ou `v0.3` ; **le fichier doit être le même sur `v0.2` et `v0.3`**, sinon un push sur l'une efface l'autre du site) :
   - `main` = **v0.1 stable** (ne plus y toucher, sauf correction urgente, à reporter ensuite dans `v0.2`) → https://guillaumecharvolin.github.io/GrandTheftPoule/
-  - `v0.2` = **version en développement** (tout le nouveau travail se fait ici) → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/
+  - `v0.2` = **le MVP terminé** (figé) → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/
+  - `v0.3` = **la V1 en construction** (tout le nouveau travail se fait ici) → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/
   - Spécification : `docs/v0.2.md`.
 - Le design est formalisé dans `docs/` (GDD, village du MVP, architecture).
 - Claude écrit le code ; l'utilisateur lance le jeu et dit ce qui marche ou non. Il ne veut pas entrer dans les détails du code.
@@ -22,7 +23,9 @@ Jeu vidéo perso, développé sur le temps libre avec Claude Code.
 
 ## Technique
 - TypeScript + Phaser 3, Vite, Vitest.
-- `src/sim/` = logique pure (jamais d'import de Phaser), `src/game/` = affichage, `src/data/` = contenu.
+- `src/sim/` = logique pure (jamais d'import de Phaser), `src/game/` = affichage. **Les données viennent directement de `docs/refonte/`** (cartes, PNJ) : une seule source.
+- **Tous les chiffres dans `src/sim/reglages.ts`.**
+- Le code de la v0.3 est neuf (le MVP reste sur la branche `v0.2`). L'île : `src/sim/terrain.ts` construit le terrain case par case (1 case = 0,05 unité ≈ 55 cm) depuis les cartes ; `src/game/rendu.ts` le dessine par morceaux.
 - Avant de pousser : `npm test`, `npm run typecheck`.
 
 ## Fichiers

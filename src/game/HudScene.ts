@@ -1,0 +1,145 @@
+// Le HUD (dans les coins, décidé) : l'heure, le bandeau du lieu, ce qu'on peut faire ; la nuit ; le mode triche.
+import Phaser from 'phaser';
+import { ouSuisJe, pointDeVueProche, portee, type Monde } from '../sim/monde';
+import { REGLAGES } from '../sim/reglages';
+import { NOMS_SOL, solA } from '../sim/terrain';
+import { estLaLouee, noirceurNuit, texteHeure } from '../sim/temps';
+import { IleScene, PXU } from './IleScene';
+import { dessinerCarte } from './rendu';
+
+const POLICE = 'DejaVu Sans, sans-serif', SERIF = 'DejaVu Serif, serif';
+const COULEUR_ROYAUME: Record<string, string> = { plaines: '#a07a1e', port: '#2f6a8f', montagnes: '#8a5a3c' };
+const PAS_CARTE = 4;
+
+export class HudScene extends Phaser.Scene {
+  private ile!: IleScene;
+  private vision!: Phaser.GameObjects.Image;
+  private ombre!: Phaser.GameObjects.Graphics;
+  private heure!: Phaser.GameObjects.Text;
+  private bandeau!: Phaser.GameObjects.Text;
+  private action!: Phaser.GameObjects.Text;
+  private aide!: Phaser.GameObjects.Text;
+  private triche!: Phaser.GameObjects.Text;
+  private carte?: Phaser.GameObjects.Container;
+  private dernierEndroit = '';
+  private bandeauJusqua = 0;
+
+  constructor() { super('hud'); }
+
+  private get monde(): Monde { return this.ile.monde; }
+
+  create(): void {
+    this.ile = this.scene.get('ile') as IleScene;
+    // La vue : un dégradé autour du joueur, et l'ombre autour.
+    const tex = this.textures.createCanvas('vision', 512, 512)!, c = tex.getContext();
+    const g = c.createRadialGradient(256, 256, 0, 256, 256, 256);
+    g.addColorStop(0, 'rgba(8,10,24,0)'); g.addColorStop(0.55, 'rgba(8,10,24,0.15)'); g.addColorStop(1, 'rgba(8,10,24,1)');
+    c.fillStyle = g; c.fillRect(0, 0, 512, 512); tex.refresh();
+    this.vision = this.add.image(0, 0, 'vision');
+    this.ombre = this.add.graphics();
+    const boite = { fontFamily: POLICE, fontSize: '15px', color: '#ffffff', backgroundColor: 'rgba(30,24,16,0.72)', padding: { x: 10, y: 6 } };
+    this.heure = this.add.text(12, 12, '', boite);
+    this.bandeau = this.add.text(0, 14, '', { fontFamily: SERIF, fontSize: '24px', fontStyle: 'bold', color: '#ffffff', padding: { x: 18, y: 8 } }).setOrigin(0.5, 0).setAlpha(0);
+    this.action = this.add.text(0, 0, '', { ...boite, fontSize: '14px' }).setOrigin(0.5, 1);
+    this.aide = this.add.text(0, 0, 'ZQSD ou flèches : marcher · E : monter, descendre · molette : zoom · F2 : mode triche',
+      { fontFamily: POLICE, fontSize: '12px', color: '#f3ecd9', backgroundColor: 'rgba(30,24,16,0.55)', padding: { x: 8, y: 4 } }).setOrigin(1, 1);
+    this.triche = this.add.text(0, 12, '', { ...boite, fontSize: '13px', color: '#f6d28a' }).setOrigin(1, 0).setVisible(false);
+    const kb = this.input.keyboard!;
+    kb.on('keydown-F2', () => { this.monde.triche.actif = !this.monde.triche.actif; if (!this.monde.triche.actif) this.fermerCarte(); });
+    kb.on('keydown', (ev: KeyboardEvent) => {
+      const tr = this.monde.triche;
+      if (!tr.actif) return;
+      if (ev.key === 'm' || ev.key === 'M') this.carte ? this.fermerCarte() : this.ouvrirCarte();
+      if (ev.key === 'n' || ev.key === 'N') tr.fantome = !tr.fantome;
+      if (ev.key === 'h' || ev.key === 'H') this.monde.horloge.t += REGLAGES.dureeJournee / 24;
+      if (ev.key === '+' || ev.key === '=') tr.vitesseTemps = Math.min(240, tr.vitesseTemps * 4);
+      if (ev.key === '-' || ev.key === '6') tr.vitesseTemps = Math.max(1, tr.vitesseTemps / 4);
+    });
+  }
+
+  update(): void {
+    const W = this.scale.width, H = this.scale.height, m = this.monde, cam = this.ile.cameras.main;
+    // La nuit, la forêt noire, le point de vue : la portée de vue (décidé : réduite, normale, grande).
+    const p = portee(m, noirceurNuit(m.horloge));
+    const sx = Math.round((m.joueur.x * PXU - cam.worldView.x) * cam.zoom), sy = Math.round((m.joueur.y * PXU - cam.worldView.y) * cam.zoom);
+    const d = Math.round(p.rayon * PXU * cam.zoom * 2);
+    this.vision.setPosition(sx, sy).setDisplaySize(d, d).setAlpha(p.noirceur).setVisible(p.noirceur > 0.01);
+    this.ombre.clear();
+    if (p.noirceur > 0.01) {
+      this.ombre.fillStyle(0x080a18, p.noirceur * REGLAGES.noirceurDePres).fillRect(0, 0, W, H);
+      this.ombre.fillStyle(0x080a18, p.noirceur);
+      const l = sx - d / 2 + 1, r = sx + d / 2 - 1, t = sy - d / 2 + 1, b = sy + d / 2 - 1; // un pixel de recouvrement : pas de liseré
+      this.ombre.fillRect(0, 0, W, Math.max(0, t)).fillRect(0, b, W, Math.max(0, H - b))
+        .fillRect(0, Math.max(0, t), Math.max(0, l), d).fillRect(r, Math.max(0, t), Math.max(0, W - r), d);
+    }
+    // L'heure.
+    this.heure.setText(texteHeure(m.horloge) + (estLaLouee(m.horloge) ? '  · la louée' : ''));
+    // Le bandeau du lieu, en changeant d'endroit.
+    const e = ouSuisJe(m);
+    if (e.nom !== this.dernierEndroit) {
+      this.dernierEndroit = e.nom;
+      if (e.nom) {
+        this.bandeau.setText(e.nom).setBackgroundColor(COULEUR_ROYAUME[e.royaume ?? ''] ?? 'rgba(30,24,16,0.78)');
+        this.bandeauJusqua = this.time.now + 3500;
+      }
+    }
+    this.bandeau.setPosition(W / 2, 14).setAlpha(Phaser.Math.Clamp((this.bandeauJusqua - this.time.now) / 600, 0, 1));
+    // Ce qu'on peut faire, et où l'on est.
+    const pv = pointDeVueProche(m), bat = this.batimentIci();
+    let texte = '';
+    if (m.joueur.enHaut) texte = `👁 ${m.joueur.enHaut.nom} · tu vois loin (bouge pour redescendre)`;
+    else if (pv) texte = `E : monter (${pv.nom})`;
+    else if (bat) texte = bat;
+    this.action.setText(texte).setVisible(!!texte).setPosition(W / 2, H - 16);
+    this.aide.setPosition(W - 10, H - 10);
+    // Le mode triche.
+    this.triche.setVisible(m.triche.actif).setPosition(W - 12, 12);
+    if (m.triche.actif) {
+      const tr = m.triche;
+      this.triche.setText([
+        'MODE TRICHE (F2)',
+        `position : ${m.joueur.x.toFixed(1)} ; ${m.joueur.y.toFixed(1)} · ${NOMS_SOL[solA(m.terrain, m.joueur.x, m.joueur.y)]}`,
+        `temps : ×${tr.vitesseTemps} (+ / -) · H : une heure de plus`,
+        `Maj : courir ×8 · N : traverser les murs (${tr.fantome ? 'oui' : 'non'})`,
+        'M : la carte de l\'île (clic : y aller)',
+      ].join('\n'));
+    }
+    if (this.carte) this.majCarte();
+  }
+
+  /** Le bâtiment dans lequel on est, ou dont on est devant la porte. */
+  private batimentIci(): string {
+    const { x, y } = this.monde.joueur;
+    for (const b of this.monde.terrain.batiments) {
+      if (Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2) return b.nom;
+      if (Math.hypot(x - b.porte[0], y - b.porte[1]) < 0.25) return `${b.nom} (la porte)`;
+    }
+    return '';
+  }
+
+  private ouvrirCarte(): void {
+    const t = this.monde.terrain, taille = Math.floor(t.n / PAS_CARTE);
+    if (!this.textures.exists('carte')) {
+      const tex = this.textures.createCanvas('carte', taille, taille)!;
+      dessinerCarte(tex.getContext(), t, PAS_CARTE); tex.refresh();
+    }
+    const H = this.scale.height, W = this.scale.width, s = (H * 0.86) / taille;
+    const fond = this.add.rectangle(0, 0, W * 2, H * 2, 0x000000, 0.55).setOrigin(0.5);
+    const img = this.add.image(0, 0, 'carte').setScale(s);
+    const point = this.add.circle(0, 0, 5, 0xf2c94c).setStrokeStyle(2, 0x2b2116).setName('point');
+    const titre = this.add.text(0, -taille * s / 2 - 8, "L'île (mode triche) · clic : y aller · M : fermer", { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(0.5, 1);
+    this.carte = this.add.container(W / 2, H / 2 + 10, [fond, img, point, titre]);
+    img.setInteractive().on('pointerdown', (ptr: Phaser.Input.Pointer) => {
+      const lx = (ptr.x - (W / 2 - (taille * s) / 2)) / s, ly = (ptr.y - (H / 2 + 10 - (taille * s) / 2)) / s;
+      this.ile.teleporter(t.x0 + lx * PAS_CARTE * t.tuile, t.y0 + ly * PAS_CARTE * t.tuile);
+    });
+  }
+
+  private majCarte(): void {
+    const t = this.monde.terrain, taille = Math.floor(t.n / PAS_CARTE), s = (this.scale.height * 0.86) / taille;
+    const pt = this.carte!.getByName('point') as Phaser.GameObjects.Arc;
+    pt.setPosition(((this.monde.joueur.x - t.x0) / (PAS_CARTE * t.tuile) - taille / 2) * s, ((this.monde.joueur.y - t.y0) / (PAS_CARTE * t.tuile) - taille / 2) * s);
+  }
+
+  private fermerCarte(): void { this.carte?.destroy(); this.carte = undefined; }
+}

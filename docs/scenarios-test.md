@@ -1,8 +1,47 @@
 # Scénarios de test
 
 > À chaque incrément, Claude ajoute ici des scénarios précis à jouer, avec l'adresse de départ et ce qu'il faut observer.
-> Lancer le jeu : `npm run dev`, puis ouvrir les adresses ci-dessous. **T** accélère le temps, **Tab** ouvre le panneau de debug.
-> Paramètres utiles dans l'adresse : `jour`, `heure`, `x` et `y` (position de départ), `or`, `objet=epee,dague,poison`, `vitesse=10`, `debug`.
+
+## V1 en construction — v0.3 : l'île
+> **En ligne** : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/ (ou `npm run dev` sur la branche `v0.3`, puis http://localhost:5173/).
+> **Touches** : ZQSD ou flèches pour marcher · **E** monter sur un point de vue (bouger pour redescendre) · **molette** zoom · **F2** le mode triche : **M** la carte de l'île (clic : y aller), **Maj** courir ×8, **N** traverser les murs, **+ / -** accélérer le temps, **H** une heure de plus.
+> **Dans l'adresse** : `?x=…&y=…` (une position, en coordonnées de l'île) et `&heure=…` (l'heure du premier jour).
+> **Ce qu'on juge ici** (ce que les tests ne peuvent pas dire) : **le rythme** (la vitesse de marche, la taille des villes, la durée des trajets), **la lisibilité** (on reconnaît les lieux ?), **le dessin**.
+
+### 1. Le naufragé sur la plage
+- **Adresse** : …/v0.3/ (sans rien)
+- **À faire** : regarde autour de toi, puis remonte vers le nord-ouest par le chemin 6 jusqu'à la ville des plaines (environ 2 minutes de marche).
+- **À observer** : on commence sur la plage, jour 1, 7 h, « la louée » dans le coin ; le bandeau **« Royaume des plaines »** apparaît en arrivant ; la ville, la place, le puits, la taverne au pied du pont-levis, le château sur sa presqu'île. **Est-ce que la marche te paraît trop lente, trop rapide, juste ?**
+
+### 2. Entrer dans les maisons
+- **Adresse** : …/v0.3/?x=92.6&y=62.6
+- **À faire** : entre dans les maisons par leur porte (le trou dans le mur), puis dans la taverne.
+- **À observer** : on voit l'intérieur (un lit, une table ; les tables et le comptoir de la taverne) ; en bas de l'écran, le nom du lieu ; les murs selon le stade (bois, pierre, pierre et fer) et le liseré du toit du royaume (chaume, bois goudronné, lauze).
+
+### 3. La tour de guet du marais (un point de vue)
+- **Adresse** : …/v0.3/?x=27.6&y=53.3
+- **À faire** : approche-toi de la tour, **E** pour monter ; puis bouge pour redescendre.
+- **À observer** : la caméra recule, on voit tout le marais, les fosses, le hameau du fer, la forge ; « tu vois loin » en bas. Même chose sur la tour du nord (…?x=7.7&y=55.6) et sur les portes des murailles des montagnes.
+
+### 4. Le palais flottant (personne ne sait nager)
+- **Adresse** : …/v0.3/?x=18&y=56
+- **À faire** : descends la passerelle jusqu'au palais ; essaie d'aller dans l'eau.
+- **À observer** : la seule entrée du palais est la passerelle ; l'eau bloque ; les barques à leur place, entre les pontons du grand quai.
+
+### 5. La forêt noire, de jour et de nuit
+- **Adresse** : …/v0.3/?x=52&y=79&heure=12
+- **À faire** : suis le chemin vers l'est, puis sors de la piste, entre les arbres.
+- **À observer** : sous les arbres, il fait sombre comme au crépuscule ; hors de la piste, on avance deux fois moins vite. Puis, en mode triche, **H** jusqu'à 22 h : la nuit tombe, on ne voit presque plus rien autour de soi.
+
+### 6. Les camps de bandits (on les découvre en tombant dessus)
+- **Adresse** : …/v0.3/?x=55.6&y=80&heure=10
+- **À faire** : quitte le chemin vers le sud en suivant le petit sentier.
+- **À observer** : le bandeau **« Le camp de la forêt »** n'apparaît qu'une fois tout près ; les tentes, les cabanes dans les arbres, le feu, le coffre. (Les autres : le lac …?x=19&y=27, les grottes …?x=74.8&y=28.)
+
+### 7. Traverser l'île
+- **Adresse** : …/v0.3/ puis F2, M
+- **À faire** : avec la carte du mode triche, va au port, aux montagnes (la salle du trône entre les deux cascades), au comptoir de la guilde ; fais au moins un trajet entier à pied (par exemple la plaine → le comptoir par le pont central).
+- **À observer** : chaque bâtiment des cartes est là ; les rivières ne se traversent que par les ponts ; un royaume est à environ une demi-journée de marche du suivant.
 
 ## Incréments 3a + 3b — rôles, demandes, mémoire, rumeurs
 

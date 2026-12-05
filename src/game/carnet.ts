@@ -1,0 +1,151 @@
+// Le carnet (touche Tab, v0.7) : six onglets (décidé, `16-interface.md` §4). Une mémoire, pas un manuel :
+// on n'y lit que ce qu'on a vu ou appris, avec où et quand.
+import Phaser from 'phaser';
+import { COTE_VUE, ORIGINE_VUE, CASE_VUE } from '../sim/carnet';
+import { commandesDuJoueur, type Monde } from '../sim/monde';
+import { OBJETS } from '../sim/objets';
+import { REGLAGES } from '../sim/reglages';
+import { avisDe, avisEnMots, lien } from '../sim/relations';
+import { ageDe, maisonA } from '../sim/societe';
+import { effetTrait, METIERS, nomTrait } from '../sim/traits';
+import { oeufs } from './panneaux';
+
+const POLICE = 'DejaVu Sans, sans-serif', SERIF = 'DejaVu Serif, serif';
+const ONGLETS = ['Moi', 'Commandes', 'Les gens', 'Les royaumes', 'La carte', 'Le journal'] as const;
+type Onglet = (typeof ONGLETS)[number];
+
+export class PanneauCarnet {
+  private c: Phaser.GameObjects.Container;
+  private onglet: Onglet = 'Moi';
+  private defile = 0;
+  constructor(private s: Phaser.Scene, private m: Monde, private texCarte: string, private pasCarte: number) {
+    this.c = s.add.container(0, 0).setDepth(60);
+    this.dessiner();
+    s.input.on('wheel', this.molette, this);
+  }
+  private molette = (_p: unknown, _o: unknown, _dx: number, dy: number) => { this.defile = Math.max(0, this.defile + (dy > 0 ? 3 : -3)); this.dessiner(); };
+  fermer(): void { this.s.input.off('wheel', this.molette, this); this.c.destroy(); }
+  ongletSuivant(): void { this.onglet = ONGLETS[(ONGLETS.indexOf(this.onglet) + 1) % ONGLETS.length]; this.defile = 0; this.dessiner(); }
+
+  dessiner(): void {
+    const { s } = this;
+    this.c.removeAll(true);
+    const W = Math.min(980, s.scale.width - 30), H = Math.min(620, s.scale.height - 30), x0 = (s.scale.width - W) / 2, y0 = (s.scale.height - H) / 2;
+    this.c.add(s.add.rectangle(x0, y0, W, H, 0x3a2a1a, 0.97).setOrigin(0).setStrokeStyle(3, 0x8a6a3e));
+    this.c.add(s.add.rectangle(x0 + 10, y0 + 46, W - 20, H - 80, 0xefe3c6, 1).setOrigin(0));
+    // Les onglets.
+    let x = x0 + 14;
+    for (const o of ONGLETS) {
+      const t = s.add.text(x, y0 + 12, o, { fontFamily: SERIF, fontSize: '15px', color: o === this.onglet ? '#2b2116' : '#f3ecd9', backgroundColor: o === this.onglet ? '#efe3c6' : '#5a4630', padding: { x: 10, y: 5 } })
+        .setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.onglet = o; this.defile = 0; this.dessiner(); });
+      this.c.add(t);
+      x += t.width + 6;
+    }
+    this.c.add(s.add.text(x0 + W / 2, y0 + H - 18, 'Tab : onglet suivant · molette : faire défiler · Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#e0d2b0' }).setOrigin(0.5));
+    const zone = { x: x0 + 26, y: y0 + 60, w: W - 52, h: H - 110 };
+    if (this.onglet === 'La carte') { this.carte(zone); return; }
+    const lignes = this.lignes();
+    const parPage = Math.floor(zone.h / 19);
+    this.defile = Math.min(this.defile, Math.max(0, lignes.length - parPage));
+    const vues = lignes.slice(this.defile, this.defile + parPage);
+    this.c.add(s.add.text(zone.x, zone.y, vues.join('\n'), { fontFamily: POLICE, fontSize: '13px', color: '#2b2116', lineSpacing: 4, wordWrap: { width: zone.w } }));
+  }
+
+  /** Le contenu de l'onglet, ligne par ligne. */
+  private lignes(): string[] {
+    const m = this.m, j = m.joueur, c = j.carnet, L: string[] = [];
+    const nomDe = (id: string) => { if (id === 'joueur') return 'toi'; const h = m.habitants.find((x) => x.p.id === id); return h ? `${h.p.prenom} ${h.p.nom}${h.eco.mort ? ' (†)' : ''}` : id; };
+    switch (this.onglet) {
+      case 'Moi': {
+        const ma = maisonA(m.societe, 'joueur');
+        L.push('LE NAUFRAGÉ', '');
+        L.push(`🥚 ${oeufs(j.bourse)} · 🍲 ${j.faim > 70 ? 'rassasié' : j.faim > 35 ? 'a faim' : 'affamé'}`);
+        L.push(`Ta place : ${j.place ? j.place.nom : 'aucune (tu es journalier)'}`);
+        L.push(`Ta maison : ${ma ? `${ma.nom} (stade ${ma.stade})` : 'aucune'}`);
+        L.push('', 'TES TRAITS');
+        if (!j.traits.length) L.push("Aucun pour l'instant : tu en gagneras en jouant (à force de pratiquer un métier, par ce qui t'arrive).");
+        for (const t of j.traits) L.push(`• ${nomTrait(t)} : ${effetTrait(t)}`);
+        const pratique = Object.entries(j.pratique).filter(([r, h]) => METIERS.includes(r) && h > 0 && !j.traits.includes(`habile:${r}`));
+        if (pratique.length) {
+          L.push('', 'CE QUE TU APPRENDS');
+          for (const [r, h] of pratique) { const f = h / REGLAGES.traits.habileApres; L.push(`• ${r} : ${f < 0.25 ? 'tu débutes' : f < 0.6 ? 'tu commences à connaître le métier' : 'tu y es presque habile'}`); }
+        }
+        L.push('', 'LES ÉCHELLES', '(bientôt : la garde, la cour, le commerce… avec la marche suivante et ce qu’elle demande)');
+        break;
+      }
+      case 'Commandes': {
+        const miennes = commandesDuJoueur(m);
+        L.push('EN COURS');
+        if (!miennes.length) L.push("Aucune. (On les prend sur l'ardoise de la taverne, à la louée.)");
+        for (const x of miennes) L.push(`• ${x.n} ${OBJETS[x.objet].nom} pour ${x.boutique.nom} · ${oeufs(x.prixUnite)} pièce · avant la fin du jour ${x.echeance}`);
+        L.push('', 'TERMINÉES');
+        if (!c.commandes.length) L.push('Aucune.');
+        for (const x of [...c.commandes].reverse()) L.push(`• ${x.quand} : ${x.texte}`);
+        break;
+      }
+      case 'Les gens': {
+        const fiches = [...c.gens.values()].sort((a, b) => nomDe(a.id).localeCompare(nomDe(b.id)));
+        if (!fiches.length) L.push("Tu n'as encore parlé à personne. (E près de quelqu'un : lui parler.)");
+        for (const f of fiches) {
+          const h = m.habitants.find((x) => x.p.id === f.id);
+          if (!h) continue;
+          const role = h.p.grade && h.p.grade !== h.p.role ? `${h.p.grade} (${h.p.role})` : h.p.role;
+          L.push(`${h.p.prenom.toUpperCase()} ${h.p.nom.toUpperCase()}${h.eco.mort ? ' (mort)' : ''} — ${role}, ${h.p.royaume === 'hors' ? 'le comptoir' : h.p.royaume}, ${Math.floor(ageDe(h, m.horloge))} ans · rencontré ${f.rencontre}`);
+          L.push(`   traits : ${f.traits.length ? f.traits.map((t) => nomTrait(t, h.p.genre)).join(', ') : 'rien de marquant'} (vu ${f.vueLe})`);
+          const l = lien(m.societe.relations, h.p.id, 'joueur');
+          L.push(`   ${h.p.genre === 'F' ? 'elle' : 'il'} ${avisEnMots(l?.avis)}${l?.pourquoi && l.pourquoi !== 'ils se côtoient' ? ` (${l.pourquoi})` : ''}`);
+          const liens = [...c.liens.values()].filter((x) => x.a === h.p.id || x.b === h.p.id);
+          for (const x of liens) L.push(`   ${x.palier} avec ${nomDe(x.a === h.p.id ? x.b : x.a)} (${x.appris})`);
+        }
+        const autres = [...c.liens.values()].filter((x) => !c.gens.has(x.a) && !c.gens.has(x.b));
+        if (autres.length) {
+          L.push('', "CE QU'ON T'A DIT DES AUTRES (le graphe n'est pas forcément à jour)");
+          for (const x of autres) L.push(`• ${nomDe(x.a)} et ${nomDe(x.b)} : ${x.palier} (${x.appris})`);
+        }
+        break;
+      }
+      case 'Les royaumes': {
+        L.push('LES LIEUX QUE TU CONNAIS (en lisant les panneaux, et ce que tu as vu)');
+        if (!c.lieux.size) L.push("Aucun : lis les panneaux à l'entrée des villes et des forêts (E).");
+        for (const l of c.lieux.values()) L.push(`• ${l.nom} (${l.appris})`);
+        L.push('', 'LES ROYAUMES');
+        for (const r of ['plaines', 'port', 'montagnes']) {
+          const connus = [...c.gens.keys()].map((id) => m.habitants.find((h) => h.p.id === id)).filter((h) => h && h.p.royaume === r);
+          const chefs = connus.filter((h) => h!.p.grade === 'roi' || h!.p.grade === 'capitaine' || h!.p.grade === 'intendant').map((h) => `${h!.p.grade} : ${h!.p.prenom} ${h!.p.nom}`);
+          L.push(`• ${r} : ${connus.length} personne${connus.length > 1 ? 's' : ''} rencontrée${connus.length > 1 ? 's' : ''}${chefs.length ? ` · ${chefs.join(' · ')}` : ''}`);
+        }
+        L.push('', 'Qui tient la poule : tu ne le sais pas. (Bientôt : les lieux de savoir, l’intendance, la caserne, le comptoir.)');
+        void avisDe;
+        break;
+      }
+      case 'Le journal':
+        if (!c.journal.length) L.push('Rien encore.');
+        for (const x of [...c.journal].reverse()) L.push(`${x.quand} : ${x.texte}`);
+        break;
+    }
+    return L;
+  }
+
+  /** La carte : l'île, là où l'on a vu (soi-même, ou en lisant un panneau) ; le reste est blanc. */
+  private carte(z: { x: number; y: number; w: number; h: number }): void {
+    const { s, m } = this, t = m.terrain, taille = Math.floor(t.n / this.pasCarte), ech = Math.min(z.w, z.h) / taille;
+    const ox = z.x + (z.w - taille * ech) / 2, oy = z.y;
+    this.c.add(s.add.image(ox, oy, this.texCarte).setOrigin(0).setScale(ech));
+    // Le blanc de ce qu'on n'a pas vu (1 unité = taille / (n × tuile) pixels de la carte).
+    const pxu = (taille * ech) / (t.n * t.tuile), g = s.add.graphics();
+    g.fillStyle(0xefe3c6, 1);
+    const c = m.joueur.carnet;
+    for (let jj = 0; jj < COTE_VUE; jj++) for (let ii = 0; ii < COTE_VUE; ii++) {
+      if (c.vu[jj * COTE_VUE + ii]) continue;
+      const ux = ORIGINE_VUE + ii * CASE_VUE, uy = ORIGINE_VUE + jj * CASE_VUE;
+      g.fillRect(ox + (ux - t.x0) * pxu - 0.5, oy + (uy - t.y0) * pxu - 0.5, CASE_VUE * pxu + 1, CASE_VUE * pxu + 1);
+    }
+    this.c.add(g);
+    // Les lieux connus, et soi.
+    for (const l of c.lieux.values()) void l;
+    const moi = s.add.circle(ox + (m.joueur.x - t.x0) * pxu, oy + (m.joueur.y - t.y0) * pxu, 5, 0xf2c94c).setStrokeStyle(2, 0x2b2116);
+    this.c.add(moi);
+    this.c.add(s.add.text(z.x + z.w, z.y, `Les lieux connus :\n${[...c.lieux.values()].map((l) => `• ${l.nom}`).join('\n') || '(aucun)'}`, { fontFamily: POLICE, fontSize: '12px', color: '#2b2116', align: 'right' }).setOrigin(1, 0));
+    void REGLAGES;
+  }
+}

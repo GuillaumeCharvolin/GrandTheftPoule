@@ -174,6 +174,10 @@ function dessinerDecor(ctx: CanvasRenderingContext2D, d: Decor, X: (x: number) =
       ctx.fillStyle = '#c2577a'; for (let k = 0; k < 5; k++) ctx.fillRect(x + (hash(k, d.y) - 0.5) * 0.6 * U, y + (hash(d.x, k) - 0.5) * 0.6 * U, 2, 2); break;
     case 'coupe':
       ctx.fillStyle = '#a7743f'; for (const [dx, dy] of [[-0.2, 0], [0.15, -0.1], [0.05, 0.15]]) { ctx.beginPath(); ctx.ellipse(x + dx * U, y + dy * U, 0.12 * U, 0.08 * U, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } break;
+    case 'panneau':
+      ctx.fillStyle = '#6b4a2b'; ctx.fillRect(x - 0.02 * U, y - 0.05 * U, 0.04 * U, 0.2 * U);
+      ctx.fillStyle = '#c9a26b'; ctx.fillRect(x - 0.15 * U, y - 0.16 * U, 0.3 * U, 0.12 * U); ctx.strokeRect(x - 0.15 * U, y - 0.16 * U, 0.3 * U, 0.12 * U);
+      ctx.fillStyle = '#3d2814'; ctx.fillRect(x - 0.1 * U, y - 0.11 * U, 0.2 * U, 0.015 * U); break;
     case 'chantier': ctx.setLineDash([6, 4]); ctx.strokeRect(x - w / 2, y - h / 2, w, h); ctx.setLineDash([]); break;
     case 'enclos':
       if (d.forme) {

@@ -1,10 +1,14 @@
 // Le HUD (dans les coins, décidé) : l'heure, le bandeau du lieu, ce qu'on peut faire ; la nuit ; le mode triche.
 import Phaser from 'phaser';
-import { boutiqueProche, commandesDuJoueur, maisonIci, ouSuisJe, pointDeVueProche, portee, recolteIci, taverneIci, type Monde } from '../sim/monde';
+import { boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, portee, recolteIci, taverneIci, type Monde } from '../sim/monde';
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
-import { oeufs, PanneauArdoise, PanneauEchange, PanneauSac } from './panneaux';
+import { oeufs, PanneauArdoise, PanneauDialogue, PanneauEchange, PanneauSac } from './panneaux';
+import { pnjProche } from '../sim/dialogue';
+import type { Habitant } from '../sim/habitants';
+import { PanneauCarnet } from './carnet';
+import { nomTrait } from '../sim/traits';
 import { REGLAGES } from '../sim/reglages';
 import { NOMS_SOL, solA } from '../sim/terrain';
 import { estLaLouee, noirceurNuit, texteHeure } from '../sim/temps';
@@ -30,6 +34,8 @@ export class HudScene extends Phaser.Scene {
   echange?: PanneauEchange;
   sac?: PanneauSac;
   ardoise?: PanneauArdoise;
+  dialogue?: PanneauDialogue;
+  carnet?: PanneauCarnet;
   private carte?: Phaser.GameObjects.Container;
   private dernierEndroit = '';
   private bandeauJusqua = 0;
@@ -52,13 +58,19 @@ export class HudScene extends Phaser.Scene {
     this.bandeau = this.add.text(0, 14, '', { fontFamily: SERIF, fontSize: '24px', fontStyle: 'bold', color: '#ffffff', padding: { x: 18, y: 8 } }).setOrigin(0.5, 0).setAlpha(0);
     this.action = this.add.text(0, 0, '', { ...boite, fontSize: '14px' }).setOrigin(0.5, 1);
     this.messages = this.add.text(12, 0, '', { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', backgroundColor: 'rgba(30,24,16,0.6)', padding: { x: 8, y: 4 } }).setOrigin(0, 1);
-    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir (tenir E en forêt : récolter) · I : le sac · R : manger · molette : zoom · F2 : triche',
+    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir (tenir E : récolter) · I : le sac · Tab : le carnet · R : manger · molette : zoom · F2 : triche',
       { fontFamily: POLICE, fontSize: '12px', color: '#f3ecd9', backgroundColor: 'rgba(30,24,16,0.55)', padding: { x: 8, y: 4 } }).setOrigin(1, 1);
     this.triche = this.add.text(0, 12, '', { ...boite, fontSize: '13px', color: '#f6d28a' }).setOrigin(1, 0).setVisible(false);
     this.fiche = this.add.text(12, 0, '', { ...boite, fontSize: '13px', wordWrap: { width: 560 } }).setOrigin(0, 1).setVisible(false);
     const kb = this.input.keyboard!;
     kb.on('keydown-I', () => { if (this.sac) this.fermerPanneaux(); else { this.fermerPanneaux(); this.sac = new PanneauSac(this, this.monde, (t) => this.dire(t)); } });
     kb.on('keydown-ESC', () => this.fermerPanneaux());
+    kb.addCapture('TAB');
+    kb.on('keydown-TAB', () => {
+      if (this.carnet) { this.carnet.ongletSuivant(); return; }
+      this.fermerPanneaux(); this.texteCarte();
+      this.carnet = new PanneauCarnet(this, this.monde, 'carte', PAS_CARTE);
+    });
     kb.on('keydown-R', () => { const id = manger(this.monde.joueur); this.dire(id ? `Tu manges : ${OBJETS[id].nom}.` : "Tu n'as rien à manger dans ton sac."); });
     kb.on('keydown-F2', () => { this.monde.triche.actif = !this.monde.triche.actif; if (!this.monde.triche.actif) this.fermerCarte(); });
     kb.on('keydown', (ev: KeyboardEvent) => {
@@ -113,6 +125,8 @@ export class HudScene extends Phaser.Scene {
     if (m.joueur.dort) texte = '💤 tu dors jusqu\'au matin…';
     else if (m.joueur.enHaut) texte = `👁 ${m.joueur.enHaut.nom} · tu vois loin (bouge pour redescendre)`;
     else if (pv) texte = `E : monter (${pv.nom})`;
+    else if (panneauProche(m)) texte = `E : lire le panneau (${panneauProche(m)!.nom})`;
+    else if (pnjProche(m) && !rc) texte = `E : parler à ${pnjProche(m)!.p.prenom}`;
     else if (tav) texte = `E : lire l'ardoise${estLaLouee(m.horloge) ? ' (c\'est la louée : on peut prendre)' : ''}`;
     else if (maison) texte = `E : dormir (${maison})`;
     else if (bq) texte = `E : commercer (${bq.nom})`;
@@ -121,6 +135,8 @@ export class HudScene extends Phaser.Scene {
     else if (bat) texte = bat;
     this.action.setText(texte).setVisible(!!texte).setPosition(W / 2, H - 42);
     this.aide.setPosition(W - 10, H - 10);
+    // Ce qui est arrivé au joueur (un trait gagné, une commande ratée…).
+    for (const t of m.evenements.splice(0)) this.dire(t);
     const maintenant = this.time.now;
     this.journal = this.journal.filter((j) => j.jusqua > maintenant);
     this.messages.setText(this.journal.map((j) => j.t).join('\n')).setVisible(this.journal.length > 0 && !(this.ile.suivi && m.triche.actif)).setPosition(12, H - 12);
@@ -157,6 +173,7 @@ export class HudScene extends Phaser.Scene {
         `SUIVI : ${p.prenom} ${p.nom} — ${p.role}${grade} (${p.royaume}), ${Math.floor(ageDe(h, m.horloge))} ans${h.eco.mort ? ' (mort)' : ''}`,
         `Chez soi : ${h.chezSoi}${maisonA(m.societe, p.id) ? ' (à lui)' : ''} · Travail : ${h.travail ? h.travail.nom : 'aucun (journalier)'}`,
         `Famille : ${[p.conjoint ? `en couple avec ${this.nomDe(p.conjoint)}` : 'seul', p.parents?.length ? `enfant de ${p.parents.map((x) => this.nomDe(x)).join(' et ')}` : '', (() => { const e = m.habitants.filter((o) => !o.eco.mort && o.p.parents?.includes(p.id)); return e.length ? `${e.length} enfant${e.length > 1 ? 's' : ''} (${e.map((o) => o.p.prenom).join(', ')})` : ''; })()].filter(Boolean).join(' · ')}${h.vie.commande ? ` · commande : ${h.vie.commande.n} ${OBJETS[h.vie.commande.objet].nom} → ${h.vie.commande.nom}` : ''}`,
+        `Traits : ${h.vie.traits.map((t) => nomTrait(t, p.genre)).join(', ') || 'aucun'}`,
         `Fait : ${h.intention?.activite ?? '…'}`,
         `Bourse : ${oeufs(h.eco.bourse)} · faim ${h.eco.faim.toFixed(0)} · outil palier ${h.eco.outil.palier} · sac : ${h.eco.sac.cases.filter(Boolean).map((c) => `${OBJETS[c!.id].icone}${c!.n}`).join(' ') || 'vide'}`,
         `Pourquoi : ${h.intention?.raison ?? '…'}`,
@@ -182,6 +199,14 @@ export class HudScene extends Phaser.Scene {
     this.ardoise = new PanneauArdoise(this, this.monde, royaume, (t) => this.dire(t), b ? () => this.ouvrirEchange(b) : null);
   }
 
+  ouvrirDialogue(h: Habitant): void {
+    this.fermerPanneaux();
+    this.dialogue = new PanneauDialogue(this, this.monde, h, (t) => this.dire(t), (sorte, d) => {
+      if (sorte === 'commercer' && d.boutique) this.ouvrirEchange(d.boutique);
+      if (sorte === 'ardoise') { const r = taverneIci(this.monde); if (r) this.ouvrirArdoise(r); }
+    });
+  }
+
   ouvrirEchange(b: Boutique): void {
     this.fermerPanneaux();
     this.echange = new PanneauEchange(this, this.monde, b, (t) => this.dire(t));
@@ -191,9 +216,11 @@ export class HudScene extends Phaser.Scene {
     this.echange?.fermer(); this.echange = undefined;
     this.sac?.fermer(); this.sac = undefined;
     this.ardoise?.fermer(); this.ardoise = undefined;
+    this.dialogue?.fermer(); this.dialogue = undefined;
+    this.carnet?.fermer(); this.carnet = undefined;
   }
 
-  get panneauOuvert(): boolean { return !!(this.echange || this.sac || this.ardoise); }
+  get panneauOuvert(): boolean { return !!(this.echange || this.sac || this.ardoise || this.dialogue || this.carnet); }
 
   /** Le bâtiment dans lequel on est, ou dont on est devant la porte. */
   private batimentIci(): string {
@@ -205,12 +232,18 @@ export class HudScene extends Phaser.Scene {
     return '';
   }
 
-  private ouvrirCarte(): void {
+  /** La carte de l'île, dessinée une fois (pour le carnet et le mode triche). */
+  private texteCarte(): void {
     const t = this.monde.terrain, taille = Math.floor(t.n / PAS_CARTE);
     if (!this.textures.exists('carte')) {
       const tex = this.textures.createCanvas('carte', taille, taille)!;
       dessinerCarte(tex.getContext(), t, PAS_CARTE); tex.refresh();
     }
+  }
+
+  private ouvrirCarte(): void {
+    const t = this.monde.terrain, taille = Math.floor(t.n / PAS_CARTE);
+    this.texteCarte();
     const H = this.scale.height, W = this.scale.width, s = (H * 0.86) / taille;
     const fond = this.add.rectangle(0, 0, W * 2, H * 2, 0x000000, 0.55).setOrigin(0.5);
     const img = this.add.image(0, 0, 'carte').setScale(s);

@@ -1,4 +1,5 @@
 // Le monde : le terrain, le temps, les habitants (v0.4), l'économie (v0.5), le joueur.
+import { ILE } from './donnees';
 import { construireNavigation, type Navigation } from './chemins';
 import { acheterA, creerEconomie, manger, ouverte, prixAchat, prixVente, RECOLTE, vendreA, vieEconomique, type Boutique, type Economie } from './economie';
 import { livrer, prendreCommandeJoueur, type Commande } from './ardoise';
@@ -6,13 +7,18 @@ import type { Pt } from './geo';
 import { annonces, maisonA, TAVERNES, type Annonce, type Place } from './societe';
 import { compter } from './objets';
 import { estLaLouee, lireHeure } from './temps';
+import { effetTrait, facteurTravail, nomTrait, pratiquer } from './traits';
+import { apprendreLien, noterJournal, nouveauCarnet, voir, voirZone, type Carnet } from './carnet';
+import { acte } from './relations';
+import { personne } from './societe';
+import { texteHeure } from './temps';
 import { creerHabitants, creerPlaceur, faireVivre, type Habitant } from './habitants';
 import { creerSociete, vieSociale, type Societe } from './societe';
 import { ajouter, changerDeSac, OBJETS, nouveauSac, retirer, type IdObjet, type Sac, type TailleSac } from './objets';
 import { endroit, type Endroit } from './lieux';
 import { marcher, placeLibre, type Corps } from './marcher';
 import { REGLAGES } from './reglages';
-import { construireTerrain, Sol, solA, type PointDeVue, type Terrain } from './terrain';
+import { construireTerrain, Sol, solA, type Panneau, type PointDeVue, type Terrain } from './terrain';
 import { nouvelleHorloge, type Horloge } from './temps';
 
 /** Le naufragé arrive sur la plage d'arrivée, au sud des plaines (décidé). */
@@ -34,7 +40,17 @@ export interface Monde {
     place: { place: Place; point: Pt; nom: string } | null;
     /** Il dort (dans sa maison) : le temps file jusqu'au matin. */
     dort: boolean;
+    /** Ses traits (v0.7 : il en gagne en jouant ; au départ, aucun : « on verra plus tard », décidé) et sa pratique. */
+    traits: string[]; pratique: Record<string, number>;
+    /** Son carnet (v0.7) : ce qu'il a vu et appris, avec où et quand. */
+    carnet: Carnet;
   };
+  /** Ce qui arrive au joueur et qu'il faut lui dire (le HUD les affiche, puis vide la liste). */
+  evenements: string[];
+  /** La dernière interaction entre PNJ déjà vue (pour ne pas la compter deux fois). */
+  vuJusqua: number;
+  /** Le dernier jour où l'on a parlé à chacun (parler rapproche, une fois par jour). */
+  parleLe: Map<string, number>;
   /** Le mode triche : la vitesse du temps, et traverser les murs. */
   triche: { actif: boolean; vitesseTemps: number; fantome: boolean; course: number };
 }
@@ -48,8 +64,9 @@ export function creerMonde(): Monde {
   return {
     terrain, navigation, habitants, economie: creerEconomie(terrain, habitants), societe: creerSociete(habitants, placeur, [DEPART.x, DEPART.y]), horloge: nouvelleHorloge(),
     // Le naufragé : rien dans les poches, pas un œuf (décidé : on débarque sans rien).
-    joueur: { ...p, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, recolte: null, place: null, dort: false },
+    joueur: { ...p, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, recolte: null, place: null, dort: false, traits: [], pratique: {}, carnet: nouveauCarnet() },
     triche: { actif: false, vitesseTemps: 1, fantome: false, course: 1 },
+    evenements: [], vuJusqua: 0, parleLe: new Map(),
   };
 }
 
@@ -63,11 +80,19 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     m.horloge.t += pas;
     faireVivre(m.habitants, m.navigation, m.horloge, pas, m.economie);
     vieEconomique(m.economie, m.habitants, m.horloge, pas);
-    vieSociale(m.societe, m.habitants, m.economie, m.horloge);
+    vieSociale(m.societe, m.habitants, m.economie, m.horloge, { id: 'joueur', traits: m.joueur.traits, x: m.joueur.x, y: m.joueur.y });
     // Le joueur a faim, comme tout le monde.
     m.joueur.faim = Math.max(0, m.joueur.faim - (REGLAGES.economie.faimParJour * pas) / REGLAGES.dureeJournee);
     if (m.joueur.dort) { const h = lireHeure(m.horloge).heure; if (h >= 6 && h < 7) { m.joueur.dort = false; break; } }
   }
+  // Ce qu'on voit s'inscrit sur la carte du carnet ; ce qu'on voit entre les gens aussi (v0.7).
+  voir(m.joueur.carnet, [m.joueur.x, m.joueur.y], portee(m, 0).rayon);
+  for (const x of m.societe.interactions) {
+    if (x.n <= m.vuJusqua || Math.hypot(x.ou[0] - m.joueur.x, x.ou[1] - m.joueur.y) > REGLAGES.relations.voirDeLoin) continue;
+    m.vuJusqua = x.n;
+    apprendreLien(m.joueur.carnet, x.a, x.b, x.sorte === 'boivent' ? 'amis' : 'ennemis', `vus ${x.sorte === 'boivent' ? 'boire ensemble' : 'se disputer'}, ${quand(m)}`);
+  }
+  for (const r of m.societe.ardoise.ratesDuJoueur.splice(0)) { m.joueur.carnet.commandes.push({ quand: quand(m), texte: r }); annoncer(m, `Commande ${r}.`); }
   if (m.joueur.dort) return;
   if (dx || dy) {
     if (m.joueur.enHaut) m.joueur.enHaut = null; // on redescend en bougeant
@@ -138,7 +163,12 @@ export function recolterJoueur(m: Monde, dt: number): IdObjet | null {
   j.recolte ??= { id, progres: 0 };
   // Avec un outil dans le sac, on récolte comme un ouvrier (palier 1) ; sinon, à la main (décidé).
   const E = REGLAGES.economie, parHeure = (E.recolte[id] ?? 1) * E.palier[compter(j.sac, 'outil') > 0 ? 1 : 0];
-  j.recolte.progres += (dt * m.triche.vitesseTemps * parHeure) / (REGLAGES.dureeJournee / 24);
+  const role = m.joueur.place && RECOLTE[m.joueur.place.place.role]?.includes(id) ? m.joueur.place.place.role : 'journalier';
+  const heures = (dt * m.triche.vitesseTemps) / (REGLAGES.dureeJournee / 24);
+  j.recolte.progres += heures * parHeure * facteurTravail(j.traits, role);
+  // La pratique : à force de travailler à sa place, on y devient habile (v0.7).
+  const gagne = pratiquer(j.traits, j.pratique, role, heures);
+  if (gagne) annoncer(m, `Tu deviens ${nomTrait(gagne)} : ${effetTrait(gagne)}.`);
   if (j.recolte.progres >= 1) {
     j.recolte.progres -= 1;
     return ajouter(j.sac, id, 1) ? id : null;
@@ -152,9 +182,27 @@ const SACS: Partial<Record<IdObjet, TailleSac>> = { besace: 'besace', sac: 'sac'
 export function acheterJoueur(m: Monde, b: Boutique, id: IdObjet, n = 1): number {
   const k = acheterA(m.economie, b, m.joueur.sac, m.joueur, id, n);
   if (k && SACS[id]) { retirer(m.joueur.sac, id, 1); changerDeSac(m.joueur.sac, SACS[id]!); }
+  if (k) actesDesTenanciers(m, b, REGLAGES.relations.commercer, 'tu lui achètes');
   return k;
 }
-export const vendreJoueur = (m: Monde, b: Boutique, id: IdObjet, n = 1): number => vendreA(m.economie, b, m.joueur.sac, m.joueur, id, n);
+export function vendreJoueur(m: Monde, b: Boutique, id: IdObjet, n = 1): number {
+  const k = vendreA(m.economie, b, m.joueur.sac, m.joueur, id, n);
+  if (k) actesDesTenanciers(m, b, REGLAGES.relations.commercer, 'tu lui vends');
+  return k;
+}
+/** Un acte du joueur envers ceux qui tiennent une boutique (ils s'en souviennent). */
+function actesDesTenanciers(m: Monde, b: Boutique, delta: number, pourquoi: string): void {
+  for (const h of b.tenanciers) if (!h.eco.mort) acte(m.societe.relations, personne(h), moi(m), delta, pourquoi);
+}
+/** Le joueur, tel que les autres le jugent. */
+export const moi = (m: Monde) => ({ id: 'joueur', traits: m.joueur.traits, role: m.joueur.place?.place.role ?? 'journalier' });
+/** « jour 4, 7 h » : quand on a appris quelque chose. */
+export const quand = (m: Monde): string => texteHeure(m.horloge).replace('Jour', 'jour').replace(/ h \d+$/, ' h');
+/** Quelque chose arrive au joueur : on le lui dit, et ça s'écrit dans le journal du carnet. */
+export function annoncer(m: Monde, texte: string): void {
+  m.evenements.push(texte);
+  noterJournal(m.joueur.carnet, quand(m), texte);
+}
 export const prixPourAcheter = (m: Monde, b: Boutique, id: IdObjet) => prixVente(m.economie, b, id);
 export const prixPourVendre = (m: Monde, b: Boutique, id: IdObjet) => prixAchat(m.economie, b, id);
 export const nomObjet = (id: IdObjet) => OBJETS[id];
@@ -194,6 +242,11 @@ export function empechement(m: Monde, a: Annonce | Commande): string | null {
 
 /** Prendre une commande, une place ou une maison sur l'ardoise (à la louée). Rend un message. */
 export function prendreSurArdoise(m: Monde, a: Annonce | Commande): string {
+  const texte = prendre(m, a);
+  if (!texte.startsWith('Impossible')) noterJournal(m.joueur.carnet, quand(m), texte);
+  return texte;
+}
+function prendre(m: Monde, a: Annonce | Commande): string {
   const non = empechement(m, a);
   if (non) return `Impossible : ${non}.`;
   if ('objet' in a) {
@@ -216,7 +269,10 @@ export function prendreSurArdoise(m: Monde, a: Annonce | Commande): string {
 export const commandesDuJoueur = (m: Monde, b?: Boutique): Commande[] => m.societe.ardoise.commandes.filter((c) => c.preneur === 'joueur' && (!b || c.boutique === b));
 
 export function livrerJoueur(m: Monde, c: Commande): number {
-  return livrer(m.societe.ardoise, c, m.joueur.sac, m.joueur, lireHeure(m.horloge).jour, 'Le naufragé');
+  const n = livrer(m.societe.ardoise, c, m.joueur.sac, m.joueur, lireHeure(m.horloge).jour, 'Le naufragé');
+  if (n) actesDesTenanciers(m, c.boutique, REGLAGES.relations.livrer, 'tu as livré sa commande');
+  if (n && c.n <= 0) m.joueur.carnet.commandes.push({ quand: quand(m), texte: `réussie : ${OBJETS[c.objet].nom} pour ${c.boutique.nom}` });
+  return n;
 }
 
 /** Sa maison, si l'on est devant (ou dedans). */
@@ -235,4 +291,31 @@ export function dormir(m: Monde): string {
   if (h >= 6 && h < REGLAGES.vie.heureCoucher) return `Trop tôt pour dormir (à partir de ${REGLAGES.vie.heureCoucher} h).`;
   m.joueur.dort = true;
   return 'Tu dors…';
+}
+
+// ─── Les panneaux (v0.7) : la carte du carnet se découvre en les lisant (décidé) ───
+
+export function panneauProche(m: Monde): Panneau | null {
+  let best: Panneau | null = null, d = REGLAGES.porteeAction + 0.25;
+  for (const p of m.terrain.panneaux) { const dd = Math.hypot(p.x - m.joueur.x, p.y - m.joueur.y); if (dd < d) { d = dd; best = p; } }
+  return best;
+}
+
+/** Lire un panneau : le lieu s'inscrit dans le carnet, sur la carte, avec les chemins qui y passent (jamais les camps : ils ne sont sur aucun panneau). */
+export function lirePanneau(m: Monde, p: Panneau): string {
+  const c = m.joueur.carnet, nouveau = !c.lieux.has(p.cible);
+  c.lieux.set(p.cible, { nom: p.nom, appris: `panneau, ${quand(m)}` });
+  const b = p.boite;
+  voirZone(c, b.x0, b.y0, b.x1, b.y1, p.dedans);
+  // Les chemins qui y passent, sur toute leur longueur.
+  for (const pn of m.terrain.panneaux) if (pn.chemins.some((x) => p.chemins.includes(x))) voir(c, [pn.x, pn.y], 1.5);
+  for (const r of ILE.routes) if (p.chemins.includes(r.nom)) {
+    for (let i = 0; i + 1 < r.points.length; i++) {
+      const [a, z] = [r.points[i], r.points[i + 1]], n = Math.ceil(Math.hypot(z[0] - a[0], z[1] - a[1]) / 0.8);
+      for (let k = 0; k <= n; k++) voir(c, [a[0] + ((z[0] - a[0]) * k) / n, a[1] + ((z[1] - a[1]) * k) / n], 1);
+    }
+  }
+  const texte = `${p.nom}${p.chemins.length ? ` — ${p.chemins.map((x) => `chemin ${ILE.routes.find((r) => r.nom === x)?.numero ?? ''} : ${x}`).join(' ; ')}` : ''}`;
+  if (nouveau) noterJournal(c, quand(m), `Tu lis le panneau : ${p.nom} (inscrit sur ta carte).`);
+  return `🪧 ${texte}${nouveau ? ' (sur ta carte)' : ''}`;
 }

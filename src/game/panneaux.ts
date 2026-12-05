@@ -4,6 +4,8 @@ import type { Boutique } from '../sim/economie';
 import { acheterJoueur, commandesDuJoueur, empechement, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur, type Monde } from '../sim/monde';
 import { compter } from '../sim/objets';
 import { lireHeure } from '../sim/temps';
+import { demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
+import type { Habitant } from '../sim/habitants';
 import { manger } from '../sim/economie';
 import { capacite, OBJETS, type IdObjet } from '../sim/objets';
 
@@ -168,5 +170,43 @@ export class PanneauSac {
       });
     });
     this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, 'I ou Échap : fermer · clic sur un plat : le manger', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
+  }
+}
+
+/** Parler à quelqu'un (v0.7) : en bas de l'écran, le PNJ reste visible dans le monde. */
+export class PanneauDialogue {
+  private c: Phaser.GameObjects.Container;
+  private d: Dialogue;
+  constructor(private s: Phaser.Scene, private m: Monde, readonly h: Habitant, private dire: (t: string) => void,
+    private ouvrir: (sorte: 'commercer' | 'ardoise', d: Dialogue) => void) {
+    this.c = s.add.container(0, 0).setDepth(50);
+    this.d = parler(m, h);
+    this.dessiner();
+  }
+  fermer(): void { this.c.destroy(); }
+  dessiner(): void {
+    const { s, d } = this;
+    this.c.removeAll(true);
+    const W = Math.min(860, s.scale.width - 40), H = 210, x0 = (s.scale.width - W) / 2, y0 = s.scale.height - H - 56;
+    this.c.add(s.add.rectangle(x0, y0, W, H, 0x2b2116, 0.94).setOrigin(0).setStrokeStyle(2, 0xc9b98f));
+    this.c.add(s.add.text(x0 + 14, y0 + 10, d.titre, { fontFamily: 'DejaVu Serif, serif', fontSize: '16px', color: '#f6d28a', fontStyle: 'bold' }));
+    const lignes = [
+      `${d.place} · ${d.fait}`,
+      `Traits : ${d.traits.length ? d.traits.join(', ') : 'rien de marquant'}`,
+      d.avis,
+      ...d.dit,
+    ];
+    this.c.add(s.add.text(x0 + 14, y0 + 36, lignes.join('\n'), { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', lineSpacing: 3, wordWrap: { width: W - 260 } }));
+    let y = y0 + 36;
+    for (const a of d.actions) {
+      const t = s.add.text(x0 + W - 14, y, a.texte + (a.raison ? `\n(${a.raison})` : ''), { fontFamily: POLICE, fontSize: '13px', color: a.raison ? '#8f887a' : '#fff', backgroundColor: a.raison ? undefined : '#5a4630', padding: { x: 6, y: 3 }, align: 'right', wordWrap: { width: 230 } }).setOrigin(1, 0);
+      if (!a.raison) t.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
+        if (a.sorte === 'taverne') { this.dire(demanderAuTavernier(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
+        else this.ouvrir(a.sorte, d);
+      });
+      this.c.add(t);
+      y += t.height + 6;
+    }
+    this.c.add(s.add.text(x0 + W / 2, y0 + H - 16, 'E ou Échap : fermer · Tab : le carnet', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
   }
 }

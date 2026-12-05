@@ -50,6 +50,14 @@ export interface Bateau { x: number; y: number; grand: boolean; nom: string; car
 export interface Arbre { x: number; y: number; r: number; sorte: 0 | 1 | 2 } // 0 bois, 1 collines, 2 forêt noire
 export interface Pic { x: number; y: number; s: number }
 export interface PointDeVue { x: number; y: number; nom: string }
+/** Un panneau à l'entrée d'une ville, d'un hameau, du comptoir ou d'une forêt (v0.7) : le lire inscrit le lieu dans le carnet (décidé). */
+export interface Panneau {
+  x: number; y: number; cible: string; nom: string; sorte: 'ville' | 'foret';
+  /** Les chemins qui y passent (leur nom dit leur destination). */
+  chemins: string[];
+  /** La zone du lieu (pour l'inscrire sur la carte du carnet). */
+  dedans: (x: number, y: number) => boolean; boite: { x0: number; y0: number; x1: number; y1: number };
+}
 
 export interface Terrain {
   /** Origine (unités) et taille de la grille (cases). */
@@ -59,6 +67,7 @@ export interface Terrain {
   obstacle: Uint8Array;
   batiments: BatimentPose[]; decors: Decor[]; arbres: Arbre[]; pics: Pic[];
   pointsDeVue: PointDeVue[];
+  panneaux: Panneau[];
   /** Les barques et bateaux (décor sur l'eau). */
   bateaux: Bateau[];
   reperes: Repere[]; parcelles: Parcelle[];
@@ -334,7 +343,47 @@ export function construireTerrain(data: IleData = ILE): Terrain {
     pics.push({ x, y, s: 0.75 + h * 0.5 });
   });
 
-  return { x0, y0, n, tuile: T, sol, obstacle, batiments, decors, arbres, pics, pointsDeVue, bateaux, reperes, parcelles, portes };
+  // Les panneaux (v0.7) : là où un chemin entre dans une ville, un hameau, le comptoir ou une forêt (proposition de Claude, `16-interface.md` §9).
+  const panneaux: Panneau[] = [];
+  const RAYONS: Record<string, number> = { ville: 4.5, ville_crique: 4.5, hameau: 2.2, marchand: 4.2 };
+  // Le point du port est au milieu de la crique (dans l'eau) : sa ville est au nord, autour du quai.
+  const CENTRES: Record<string, Pt> = { port: [21.5, 53.5] };
+  type Cible = Omit<Panneau, 'x' | 'y' | 'chemins'>;
+  const cibles: Cible[] = [];
+  for (const l of data.lieux) {
+    const r = RAYONS[l.type];
+    if (!r || !l.nom) continue;
+    const [cx, cy] = CENTRES[l.id] ?? [l.x, l.y];
+    cibles.push({ cible: l.id, nom: l.type === 'marchand' ? 'Le comptoir de la guilde' : l.nom, sorte: 'ville', dedans: (x, y) => Math.hypot(x - cx, y - cy) <= r, boite: { x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r } });
+  }
+  for (const z of data.zones) {
+    if (!['foret', 'foret_colline', 'foret_dense'].includes(z.type)) continue;
+    const f = lisser(z.forme, true), b = boite(f);
+    cibles.push({ cible: z.id, nom: z.nom === 'bois' ? 'le bois' : z.nom, sorte: 'foret', dedans: (x, y) => inPoly([x, y], f), boite: b });
+  }
+  for (const r of data.routes) {
+    const pts = lisser(r.points), fin: Pt[] = [];
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [a, b] = [pts[i], pts[i + 1]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25));
+      for (let k = 0; k < n; k++) fin.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+    }
+    for (const c of cibles) {
+      for (let i = 1; i < fin.length; i++) {
+        const avant = c.dedans(fin[i - 1][0], fin[i - 1][1]), maintenant = c.dedans(fin[i][0], fin[i][1]);
+        if (avant === maintenant) continue;
+        // Juste dehors, sur le bord du chemin.
+        const dehors = avant ? fin[Math.min(fin.length - 1, i + 1)] : fin[Math.max(0, i - 2)];
+        const [dx, dy] = [fin[i][0] - fin[i - 1][0], fin[i][1] - fin[i - 1][1]], l = Math.hypot(dx, dy) || 1;
+        const p: Pt = [dehors[0] - (dy / l) * 0.32, dehors[1] + (dx / l) * 0.32];
+        const meme = panneaux.find((q) => q.cible === c.cible && Math.hypot(q.x - p[0], q.y - p[1]) < 3);
+        if (meme) { if (!meme.chemins.includes(r.nom)) meme.chemins.push(r.nom); continue; }
+        panneaux.push({ ...c, x: p[0], y: p[1], chemins: [r.nom] });
+        decors.push({ type: 'panneau', x: p[0], y: p[1], w: 0.3, h: 0.3, nom: `Panneau : ${c.nom}`, carte: 'ile' });
+      }
+    }
+  }
+
+  return { x0, y0, n, tuile: T, sol, obstacle, batiments, decors, arbres, pics, pointsDeVue, panneaux, bateaux, reperes, parcelles, portes };
 }
 
 // ─── Questions sur le terrain ───

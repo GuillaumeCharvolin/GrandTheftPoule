@@ -7,6 +7,8 @@ import { hash, type Pt } from './geo';
 import { nouvelHabitant, placer, type Habitant, type Placeur } from './habitants';
 import { ajouter, place } from './objets';
 import { REGLAGES } from './reglages';
+import { a as aLeTrait, ajouterTrait, nomTrait, traitsDeNaissance } from './traits';
+import { acte, avisDe, connaitre, nouvellesRelations, oublier, palier, passerUneHeure, type Personne, type Relations } from './relations';
 import { lireHeure, type Horloge } from './temps';
 import { abandonner, echeances, ecrireCommandes, livraisonsPnj, nouvelleArdoise, prendreCommandePnj, type Ardoise } from './ardoise';
 import pnjJson from '../../docs/refonte/contenu/pnj.json';
@@ -19,6 +21,8 @@ export interface Maison {
   proprietaire: string | null;
   /** Un logement de fonction (caserne, château…) : au rôle, pas à la personne (décidé). */
   fonction: boolean;
+  /** Depuis quand elle est à vendre (jour) : une maison que personne n'achète voit son prix baisser (provisoire). */
+  aVendreDepuis: number;
 }
 /** Une place : un rôle, un grade, un lieu de travail, un logement de fonction ; et qui l'occupe. */
 export interface Place {
@@ -35,16 +39,22 @@ export interface Annonce {
   condition?: string;
   texte: string;
 }
+export interface Interaction { n: number; a: string; b: string; sorte: 'boivent' | 'disputent'; jusqua: number; ou: Pt }
 export interface Societe {
   maisons: Maison[];
   places: Place[];
   /** L'ardoise des commandes (une par royaume, toutes ensemble). */
   ardoise: Ardoise;
+  /** Le graphe des relations (v0.7) : qui pense quoi de qui (le joueur aussi, sous l'id « joueur »). */
+  relations: Relations;
+  /** Ce qui se passe entre les gens et qui se voit (v0.7) : deux amis qui boivent ensemble, deux ennemis qui se disputent. */
+  interactions: Interaction[];
   placeur: Placeur;
   /** Là où les barques des naufragés s'échouent. */
   plage: Pt;
   heureVue: number;
   dernierNaufrage: number;
+  prochaineInteraction: number;
   hasard: () => number;
   journal: string[];
   stats: { naissances: number; vieillesse: number; faim: number; couples: number; migrations: number; naufrages: number; places: number; maisons: number; parTerre: number };
@@ -70,7 +80,7 @@ const NOMS_NAUFRAGES = ['Lépave', 'Radeau', 'Bourrasque', 'Varech', 'Dérive', 
 export function creerSociete(habitants: Habitant[], placeur: Placeur, plage: Pt, graine = 7): Societe {
   const donnees = (pnjJson as unknown as { maisons: { id: string; royaume: string; stade: number; proprietaire: string; fonction?: boolean }[] }).maisons;
   const maisons: Maison[] = donnees.map((m) => ({
-    id: m.id, royaume: m.royaume, stade: m.stade, fonction: !!m.fonction,
+    id: m.id, royaume: m.royaume, stade: m.stade, fonction: !!m.fonction, aVendreDepuis: 0,
     proprietaire: m.proprietaire === 'royaume' ? null : m.proprietaire,
     nom: m.id.startsWith('maison_libre') ? `la maison libre (${m.royaume})` : placeur.t.batiments.find((b) => b.ref === m.id)?.nom ?? m.id,
   }));
@@ -84,9 +94,94 @@ export function creerSociete(habitants: Habitant[], placeur: Placeur, plage: Pt,
   let graineCourante = graine;
   const hasard = () => { graineCourante = (graineCourante + 0x6d2b79f5) | 0; let t = graineCourante; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   return {
-    maisons, places, ardoise: nouvelleArdoise(), placeur, plage, heureVue: -1, dernierNaufrage: -999, hasard, journal: [],
+    maisons, places, ardoise: nouvelleArdoise(), relations: premieresRelations(habitants), interactions: [], placeur, plage, heureVue: -1, dernierNaufrage: -999, prochaineInteraction: 1, hasard, journal: [],
     stats: { naissances: 0, vieillesse: 0, faim: 0, couples: 0, migrations: 0, naufrages: 0, places: 0, maisons: 0, parTerre: 0 },
   };
+}
+
+// ─── Les relations (v0.7) ───
+/** Ce qu'il faut pour juger quelqu'un : ses traits, sa famille, son rôle. */
+export const personne = (h: Habitant): Personne => ({ id: h.p.id, traits: h.vie.traits, famille: [...(h.p.parents ?? []), ...(h.p.conjoint ? [h.p.conjoint] : [])], role: h.p.role });
+
+/** Au départ, on connaît ceux avec qui l'on vit, travaille ou passe ses soirées, et sa famille. */
+function premieresRelations(habitants: Habitant[]): Relations {
+  const r = nouvellesRelations();
+  const groupes = new Map<string, Habitant[]>();
+  const mettre = (k: string, h: Habitant) => { const g = groupes.get(k) ?? []; g.push(h); groupes.set(k, g); };
+  for (const h of habitants) {
+    mettre(`maison:${h.p.maison}`, h);
+    if (h.travail) mettre(`travail:${h.travail.nom}:${h.p.royaume}`, h);
+    mettre(`soir:${h.soiree.nom}`, h);
+    if (h.p.equipe) mettre(`equipe:${h.p.equipe}`, h);
+  }
+  for (const g of groupes.values()) {
+    if (g.length > 40) continue;
+    for (const x of g) for (const y of g) if (x !== y) connaitre(r, personne(x), personne(y), REGLAGES.relations.collegues);
+  }
+  return r;
+}
+
+/** Une heure passée : ceux qui sont ensemble (au même endroit) apprennent à se connaître (décidé : lentement). */
+function heureEnsemble(soc: Societe, habitants: Habitant[], horloge: Horloge, h24: number, joueur?: Personne & { x: number; y: number }): void {
+  const d = REGLAGES.relations.distance, cases = new Map<string, (Personne & { x: number; y: number })[]>();
+  const gens: (Personne & { x: number; y: number })[] = vivants(habitants).map((h) => ({ ...personne(h), x: h.x, y: h.y }));
+  if (joueur) gens.push(joueur);
+  for (const g of gens) { const k = `${Math.floor(g.x / d)},${Math.floor(g.y / d)}`; const c = cases.get(k) ?? []; c.push(g); cases.set(k, c); }
+  for (const g of gens) {
+    const cx = Math.floor(g.x / d), cy = Math.floor(g.y / d);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of cases.get(`${cx + i},${cy + j}`) ?? []) {
+      if (o.id <= g.id || Math.hypot(o.x - g.x, o.y - g.y) > d) continue;
+      passerUneHeure(soc.relations, g, o);
+      // Le soir, ça se voit : deux amis boivent ensemble, deux ennemis se disputent (et ça n'arrange rien).
+      if (h24 >= 18 && h24 < 23 && g.id !== 'joueur' && o.id !== 'joueur' && soc.hasard() < REGLAGES.relations.chanceDeSeVoir) {
+        const P = REGLAGES.relations.paliers, ab = avisDe(soc.relations, g.id, o.id), ba = avisDe(soc.relations, o.id, g.id);
+        const sorte = ab >= P.ami && ba >= P.ami ? 'boivent' : ab <= P.hostile || ba <= P.hostile ? 'disputent' : null;
+        if (sorte) {
+          soc.interactions.push({ n: soc.prochaineInteraction++, a: g.id, b: o.id, sorte, jusqua: horloge.t + REGLAGES.dureeJournee / 24, ou: [(g.x + o.x) / 2, (g.y + o.y) / 2] });
+          if (sorte === 'disputent') { acte(soc.relations, g, o, -REGLAGES.relations.dispute, 'une dispute'); acte(soc.relations, o, g, -REGLAGES.relations.dispute, 'une dispute'); }
+        }
+      }
+    }
+  }
+}
+
+/** Celui qui choisit pour une place : le tavernier (les métiers, décidé : il affiche les places du peuple), le capitaine, l'intendant, le roi, le chef. */
+function quiChoisit(habitants: Habitant[], pl: Place): Habitant | undefined {
+  const v = vivants(habitants).filter((h) => h.p.royaume === pl.royaume);
+  if (pl.role === 'garde') return v.find((h) => h.p.role === 'garde' && h.p.grade === 'capitaine');
+  if (pl.role === 'intendant') return v.find((h) => h.p.role === 'intendant' && h.p.grade === 'intendant');
+  if (pl.role === 'noblesse') return v.find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi');
+  if (pl.role === 'bandit') return vivants(habitants).find((h) => h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === pl.camp);
+  return v.find((h) => h.p.role === 'tavernier' && h.p.travail === TAVERNES[pl.royaume]);
+}
+
+/** Ce que les traits valent pour une place (décidé : habile compte beaucoup ; élevé chez des… un peu). */
+function valeurPourPlace(h: Habitant, role: string): { valeur: number; raisons: string[] } {
+  const t = h.vie.traits, raisons: string[] = [];
+  let valeur = 0;
+  const poids: [string, number][] = [[`habile:${role}`, 3], [`élevé:${role}`, 1.5], ['travailleur', 0.5], ['paresseux', -0.5], ['ambitieux', 0.5]];
+  if (role === 'garde') poids.push(['courageux', 1], ['peureux', -1], ['fort', 0.5], ['frêle', -0.5]);
+  if (role === 'intendant') poids.push(['honnête', 1], ['sans scrupules', -1], ['économe', 0.5]);
+  if (role === 'noblesse') poids.push(['courageux', 0.5], ['honnête', 0.5]);
+  for (const [tr, p] of poids) if (aLeTrait(t, tr)) { valeur += p; if (p > 0) raisons.push(nomTrait(tr, h.p.genre)); }
+  return { valeur, raisons };
+}
+
+/** Le choix entre candidats (décidé) : ce qu'ils savent faire et ce que pense d'eux celui qui choisit, avec un peu de hasard quand ils se valent. */
+export function choisir(soc: Societe, habitants: Habitant[], pl: Place, candidats: Habitant[]): { h: Habitant; raison: string } | null {
+  if (!candidats.length) return null;
+  const chef = quiChoisit(habitants, pl);
+  let best: { h: Habitant; score: number; raisons: string[]; avis: number } | null = null;
+  for (const c of candidats) {
+    const { valeur, raisons } = valeurPourPlace(c, pl.role);
+    const avis = chef ? avisDe(soc.relations, chef.p.id, c.p.id) : 0;
+    const score = valeur + avis / REGLAGES.relations.paliers.ami + soc.hasard() * 0.6;
+    if (!best || score > best.score) best = { h: c, score, raisons, avis };
+  }
+  const b = best!, qui = chef ? `${chef.p.role === 'tavernier' ? 'le tavernier' : chef.p.grade === 'capitaine' ? 'le capitaine' : chef.p.grade === 'roi' ? 'le roi' : chef.p.grade === 'chef' ? 'le chef' : "l'intendant"} (${chef.p.prenom})` : '';
+  const avisTexte = chef ? (b.avis >= REGLAGES.relations.paliers.ami ? `${qui} l'apprécie` : b.avis <= REGLAGES.relations.paliers.mefiant ? `${qui} se méfie de ${b.h.p.genre === 'F' ? 'elle' : 'lui'}, mais personne de mieux` : '') : '';
+  const morceaux = [b.raisons.length ? `${il(b.h)} est ${b.raisons.join(', ')}` : '', avisTexte].filter(Boolean);
+  return { h: b.h, raison: morceaux.length ? morceaux.join(' et ') : candidats.length > 1 ? 'les candidats se valaient : le hasard a tranché' : 'le seul candidat' };
 }
 
 // ─── Petits outils ───
@@ -126,7 +221,8 @@ export function annonces(soc: Societe, royaume?: string, jour = 0): Annonce[] {
   }
   for (const m of soc.maisons) {
     if (m.proprietaire || m.fonction || (royaume && m.royaume !== royaume)) continue;
-    r.push({ sorte: 'maison', royaume: m.royaume, prix: V.prixMaison[m.stade] ?? V.prixMaison[1], maison: m, texte: `${m.nom} (stade ${m.stade})` });
+    const prix = Math.max(V.prixMaisonMin, Math.floor((V.prixMaison[m.stade] ?? V.prixMaison[1]) * 0.5 ** Math.floor(Math.max(0, jour - m.aVendreDepuis) / V.baisseMaison)));
+    r.push({ sorte: 'maison', royaume: m.royaume, prix, maison: m, texte: `${m.nom} (stade ${m.stade})` });
   }
   return r;
 }
@@ -141,7 +237,7 @@ export function prendrePlace(soc: Societe, eco: Economie, habitants: Habitant[],
 }
 
 // ─── La vie, heure par heure ───
-export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
+export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, joueur?: Personne & { x: number; y: number }): void {
   livraisonsPnj(soc.ardoise, habitants, lireHeure(horloge).jour);
   const heureAbs = Math.floor(horloge.t / (REGLAGES.dureeJournee / 24));
   if (heureAbs === soc.heureVue) return;
@@ -149,6 +245,7 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   const h24 = heureAbs % 24, jour = Math.floor(heureAbs / 24) + 1;
 
   // Quand on atteint 50 ans · Alors on meurt de vieillesse (décidé).
+  for (const h of habitants) if (!h.eco.mort && ageDe(h, horloge) >= V.ageVieux) ajouterTrait(h.vie.traits, 'vieux');
   for (const h of habitants) if (!h.eco.mort && ageDe(h, horloge) >= V.ageMort) { h.eco.mort = true; h.eco.course = null; h.vie.cause = 'vieillesse'; }
   // Les morts (de vieillesse ou de faim) : l'héritage, la place qui se libère.
   for (const h of habitants) if (h.eco.mort && !h.vie.enterre) enterrer(soc, habitants, eco, horloge, h);
@@ -158,6 +255,9 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
     if (!t || t.eco.mort || t.p.role !== pl.role) { pl.titulaire = null; pl.libreDepuis = jour; }
   }
 
+  soc.interactions = soc.interactions.filter((x) => x.jusqua > horloge.t);
+  heureEnsemble(soc, habitants, horloge, h24, joueur);
+  if (h24 === 0) oublier(soc.relations);
   ecrireCommandes(soc.ardoise, eco, jour);
   if (h24 === 0) echeances(soc.ardoise, habitants, jour);
   if (h24 === 6) { chaiseMusicale(soc, habitants, eco, horloge); naufrages(soc, habitants, eco, horloge, jour); }
@@ -192,7 +292,7 @@ function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, horloge: H
   // Les maisons.
   for (const m of soc.maisons.filter((x) => x.proprietaire === h.p.id)) {
     if (heritiers[0]) m.proprietaire = heritiers[0].p.id;
-    else { m.proprietaire = null; noter(soc, horloge, `${m.nom} revient au royaume, qui la met en vente`); }
+    else { m.proprietaire = null; m.aVendreDepuis = lireHeure(horloge).jour; noter(soc, horloge, `${m.nom} revient au royaume, qui la met en vente`); }
   }
   // La poule passe à l'héritier ; sinon, à qui prend la place (le nouveau roi), sinon au roi du royaume.
   if (eco.pouleChez === h.p.id) {
@@ -201,7 +301,7 @@ function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, horloge: H
     if (qui) { eco.pouleChez = qui.p.id; noter(soc, horloge, `la poule passe à ${nom(qui)}`); }
     else { eco.pouleChez = `royaume:${h.p.royaume}`; noter(soc, horloge, `la poule reste au trésor (${h.p.royaume}) : personne pour la prendre`); }
   }
-  if (conjoint) conjoint.p.conjoint = undefined;
+  if (conjoint) { conjoint.p.conjoint = undefined; ajouterTrait(conjoint.vie.traits, 'a perdu son conjoint'); }
   // Sa place se libère (le conjoint du roi n'est pas une place qu'on annonce : elle disparaît).
   const pl = soc.places.find((x) => x.titulaire === h.p.id);
   if (pl) { pl.titulaire = null; pl.libreDepuis = lireHeure(horloge).jour; if (pl.role === 'noblesse' && pl.grade === 'conjoint') soc.places.splice(soc.places.indexOf(pl), 1); }
@@ -217,15 +317,16 @@ function chaiseMusicale(soc: Societe, habitants: Habitant[], eco: Economie, horl
       if (pl.titulaire || !echelle || !pl.grade) continue;
       const i = echelle.indexOf(pl.grade);
       if (i < 0 || i === echelle.length - 1) continue;
-      // Le plus ancien du grade juste en dessous, dans le même royaume (ou la même bande).
+      // Celui du grade juste en dessous, dans le même royaume (ou la même bande), que choisit le chef (traits et appréciation).
       const dessous = soc.places.filter((x) => x.titulaire && x.role === pl.role && x.royaume === pl.royaume && x.camp === pl.camp && x.grade === echelle[i + 1]);
-      const candidats = dessous.map((x) => habitants.find((h) => h.p.id === x.titulaire)!).filter((h) => h && !h.eco.mort).sort((a, b) => a.vie.naissance - b.vie.naissance);
-      const h = candidats[0];
-      if (!h) continue;
+      const candidats = dessous.map((x) => habitants.find((h) => h.p.id === x.titulaire)!).filter((h) => h && !h.eco.mort);
+      const choix = choisir(soc, habitants, pl, candidats);
+      if (!choix) continue;
+      const h = choix.h;
       const ancienne = soc.places.find((x) => x.titulaire === h.p.id)!;
       ancienne.titulaire = null; ancienne.libreDepuis = lireHeure(horloge).jour;
       prendrePlace(soc, eco, habitants, h, pl);
-      noter(soc, horloge, `${nom(h)} monte : ${pl.grade} (${pl.role}, ${pl.royaume})`);
+      noter(soc, horloge, `${nom(h)} monte : ${pl.grade} (${pl.role}, ${pl.royaume}) : ${choix.raison}`);
       bouge = true;
     }
     if (!bouge) break;
@@ -254,15 +355,16 @@ function louee(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horl
       && (Math.hypot(h.x - tav.x, h.y - tav.y) < 4 || h.intention?.activite === 'à la louée'));
     presents.sort((a, b) => a.vie.sansPlaceDepuis - b.vie.sansPlaceDepuis || a.vie.naissance - b.vie.naissance);
     for (const a of annonces(soc, royaume, lireHeure(horloge).jour).filter((x) => x.sorte === 'place' && !x.condition)) {
-      // Le choix entre candidats (en attendant les traits et les relations, v0.7) : celui qui attend depuis le plus longtemps.
-      const h = presents.find((c) => c.eco.bourse >= a.prix && (a.place!.role !== 'garde' || ageDe(c, horloge) >= V.ageGarde));
-      if (!h) continue;
+      // Le choix entre candidats (décidé) : traits et appréciation de celui qui choisit, un peu de hasard quand ils se valent.
+      const choix = choisir(soc, habitants, a.place!, presents.filter((c) => c.eco.bourse >= a.prix + (a.place!.role === 'marchand' ? V.capitalMarchand : 0) && (a.place!.role !== 'garde' || ageDe(c, horloge) >= V.ageGarde)));
+      if (!choix) continue;
+      const h = choix.h;
       presents.splice(presents.indexOf(h), 1);
       h.eco.bourse -= a.prix; eco.tresors[royaume] += a.prix;
       prendrePlace(soc, eco, habitants, h, a.place!);
       soc.stats.places++;
       abandonner(soc.ardoise, h);
-      noter(soc, horloge, `à la louée (${ref}), ${nom(h)} prend ${a.texte}${a.prix ? ` pour ${a.prix} œufs` : ''} (Quand c'est la louée · Si ${il(h)} attend une place depuis le jour ${Math.max(1, Math.floor(h.vie.sansPlaceDepuis) + 1)} · Alors ${il(h)} la prend)`);
+      noter(soc, horloge, `à la louée (${ref}), ${nom(h)} a eu ${a.texte}${a.prix ? ` pour ${a.prix} œufs` : ''} : ${choix.raison}`);
     }
     // Les autres prennent une commande qu'ils savent remplir à la main (décidé : n'importe qui peut prendre une commande).
     for (const h of presents) {
@@ -276,10 +378,11 @@ function louee(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horl
 
 /** Quand une maison est à vendre · Si quelqu'un du royaume n'a pas de maison à soi et en a les moyens · Alors il l'achète (au trésor). */
 function maisonsAVendre(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
-  for (const a of annonces(soc).filter((x) => x.sorte === 'maison')) {
-    const reserve = REGLAGES.economie.paie * 5;
+  for (const a of annonces(soc, undefined, lireHeure(horloge).jour).filter((x) => x.sorte === 'maison')) {
+    // L'économe se contente d'une petite réserve, le dépensier en veut une grosse (v0.7).
+    const reserve = (h: Habitant) => REGLAGES.economie.paie * 5 * (aLeTrait(h.vie.traits, 'économe') ? 0.5 : aLeTrait(h.vie.traits, 'dépensier') ? 2 : 1);
     const acheteurs = vivants(habitants).filter((h) => h.p.royaume === a.royaume && h.p.role !== 'bandit' && !h.p.conjoint && !maisonA(soc, h.p.id)
-      && ageDe(h, horloge) >= V.ageCouple && h.eco.bourse >= a.prix + reserve);
+      && ageDe(h, horloge) >= V.ageCouple && h.eco.bourse >= a.prix + reserve(h));
     acheteurs.sort((x, y) => y.eco.bourse - x.eco.bourse);
     const h = acheteurs[0];
     if (!h) continue;
@@ -315,8 +418,11 @@ function couples(soc: Societe, habitants: Habitant[], horloge: Horloge): void {
       if (b === a || pris.has(b) || b.p.royaume !== a.p.royaume) continue;
       if (Math.abs(ageDe(a, horloge) - ageDe(b, horloge)) > 15) continue;
       if (a.p.parents?.some((x) => b.p.parents?.includes(x)) || a.p.parents?.includes(b.p.id) || b.p.parents?.includes(a.p.id)) continue;
-      const proches = a.soiree.nom === b.soiree.nom || (!!a.travail && a.travail.nom === b.travail?.nom);
-      if (soc.hasard() >= (proches ? V.coupleProches : V.coupleRoyaume)) continue;
+      // Deux personnes qui s'apprécient assez (décidé), avec une part de hasard ; celui qui a perdu son conjoint s'y remet difficilement.
+      const S = REGLAGES.relations.pourCouple, ab = avisDe(soc.relations, a.p.id, b.p.id), ba = avisDe(soc.relations, b.p.id, a.p.id);
+      if (ab < S || ba < S) continue;
+      const veuf = aLeTrait(a.vie.traits, 'a perdu son conjoint') || aLeTrait(b.vie.traits, 'a perdu son conjoint') ? REGLAGES.traits.veuf : 1;
+      if (soc.hasard() >= V.coupleParJour * veuf) continue;
       // Ils vivent dans la meilleure des deux maisons ; l'autre reste vide (gardée, décidé : les couples ne vendent pas).
       const mb = maisonA(soc, b.p.id);
       const [hote, vient] = mb && mb.stade > ma.stade ? [b, a] : [a, b];
@@ -325,7 +431,7 @@ function couples(soc: Societe, habitants: Habitant[], horloge: Horloge): void {
       pris.add(a); pris.add(b);
       emmenager(soc, habitants, vient, maison.id);
       soc.stats.couples++;
-      noter(soc, horloge, `${nom(a)} et ${nom(b)} se mettent en couple ; ils vivent dans ${maison.nom} (Quand le soir · Si deux personnes seules se côtoient (${proches ? 'au même endroit' : 'dans le même royaume'}) et que l'une a une maison · Alors elles se mettent en couple)`);
+      noter(soc, horloge, `${nom(a)} et ${nom(b)} se mettent en couple (${palier(Math.min(ab, ba))}s) ; ils vivent dans ${maison.nom}`);
       break;
     }
   }
@@ -355,7 +461,7 @@ function naissances(soc: Societe, habitants: Habitant[], horloge: Horloge, jour:
       richesse: a.p.richesse, oeufs: 0, outil: 0,
     };
     const rang = occupantsDe(habitants, m.id).length;
-    const h = nouvelHabitant(p, soc.placeur, rang, jourDe(horloge) - V.ageNaissance * V.anneeEnJours, undefined, true);
+    const h = nouvelHabitant(p, soc.placeur, rang, jourDe(horloge) - V.ageNaissance * V.anneeEnJours, undefined, true, traitsDeNaissance(soc.hasard, [a, b].map((x) => ({ traits: x.vie.traits, role: x.p.role }))));
     h.vie.sansPlaceDepuis = jourDe(horloge);
     habitants.push(h);
     soc.stats.naissances++;
@@ -375,18 +481,24 @@ function lits(soc: Societe, habitants: Habitant[], eco: Economie): void {
 
 /** Le journalier sans place depuis plusieurs jours part vers un royaume qui en annonce (décidé). */
 function migrations(soc: Societe, habitants: Habitant[], horloge: Horloge, jour: number): void {
+  // Le manque de bras d'un royaume : ses places libres, moins ses journaliers adultes qui en cherchent.
   const libres = (r: string) => annonces(soc, r).filter((a) => a.sorte === 'place' && !a.condition).length;
+  const cherchent = (r: string) => vivants(habitants).filter((h) => h.p.role === 'journalier' && h.p.royaume === r && ageDe(h, horloge) >= V.ageCouple).length;
+  const manque: Record<string, number> = {};
+  for (const r of Object.keys(TAVERNES)) manque[r] = libres(r) - cherchent(r);
   for (const h of vivants(habitants)) {
-    if (h.p.role !== 'journalier' || !estTaverne(h.p.maison) || h.vie.commande) continue;
-    if (jour - h.vie.sansPlaceDepuis < V.joursAvantMigration || libres(h.p.royaume) > 0) continue;
-    const ailleurs = Object.keys(TAVERNES).filter((r) => r !== h.p.royaume && libres(r) > 0).sort((x, y) => libres(y) - libres(x))[0];
+    // Un journalier adulte sans maison à lui (à la taverne, ou encore chez ses parents), qui n'est pas casanier.
+    if (h.p.role !== 'journalier' || h.vie.commande || aLeTrait(h.vie.traits, 'casanier') || maisonA(soc, h.p.id) || h.p.conjoint || ageDe(h, horloge) < V.ageCouple) continue;
+    if (jour - h.vie.sansPlaceDepuis < V.joursAvantMigration || manque[h.p.royaume] >= 0) continue;
+    const ailleurs = Object.keys(TAVERNES).filter((r) => r !== h.p.royaume && manque[r] > 0).sort((x, y) => manque[y] - manque[x])[0];
     if (!ailleurs) continue;
     const de = h.p.royaume;
     h.p.royaume = ailleurs as Pnj['royaume'];
     emmenager(soc, habitants, h, TAVERNES[ailleurs]);
     h.vie.sansPlaceDepuis = jour;
+    manque[de]++; manque[ailleurs]--;
     soc.stats.migrations++;
-    noter(soc, horloge, `${nom(h)} quitte ${de} pour ${ailleurs} (Quand ${il(h)} cherche une place depuis plusieurs jours · Si ${ailleurs} en annonce et pas ${de} · Alors ${il(h)} y part)`);
+    noter(soc, horloge, `${nom(h)} quitte ${de} pour ${ailleurs} (Quand ${il(h)} cherche une place depuis plusieurs jours · Si ${ailleurs} manque de bras et pas ${de} · Alors ${il(h)} y part)`);
   }
 }
 
@@ -406,7 +518,7 @@ function naufrages(soc: Societe, habitants: Habitant[], eco: Economie, horloge: 
       genre, age, royaume: 'plaines', lieu: 'ville', role: 'journalier', grade: null, maison: TAVERNES.plaines, travail: null, richesse: 'pauvre', oeufs: 0, outil: 0,
     };
     const ou: Pt = [soc.plage[0] + (hash(jour, k) - 0.5) * 0.6, soc.plage[1]];
-    const h = nouvelHabitant(p, soc.placeur, occupantsDe(habitants, p.maison).length, jourDe(horloge) - age * V.anneeEnJours, soc.placeur.praticable(ou, 3), true);
+    const h = nouvelHabitant(p, soc.placeur, occupantsDe(habitants, p.maison).length, jourDe(horloge) - age * V.anneeEnJours, soc.placeur.praticable(ou, 3), true, traitsDeNaissance(soc.hasard));
     h.vie.sansPlaceDepuis = jour;
     habitants.push(h);
     venus.push(nom(h));

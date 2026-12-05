@@ -126,17 +126,20 @@ export const REGLAGES = {
     ageCouple: 18,
     /** On entre dans la garde à partir de… ans (provisoire, en attendant la condition « avoir une arme », v0.8). */
     ageGarde: 18,
-    /** Chaque jour, la chance qu'un couple se forme entre deux personnes seules qui passent leurs soirées ou leurs journées
-     *  au même endroit ; ou qui vivent simplement dans le même royaume (provisoire, en attendant les relations, v0.7). */
-    coupleProches: 0.06, coupleRoyaume: 0.004,
+    /** Chaque soir, la chance qu'un couple se forme entre deux personnes seules qui s'apprécient assez (v0.7 : selon le graphe des relations). */
+    coupleParJour: 0.2,
     /** Chaque jour, la chance d'une naissance pour un couple qui le peut ; et le temps minimum entre deux enfants (jours). */
-    naissanceParJour: 0.15, entreDeuxEnfants: 10,
+    naissanceParJour: 0.25, entreDeuxEnfants: 10,
     /** Combien d'enfants à la maison selon son stade (décidé : 1 bois, couple ; 2 + pierre, un enfant ; 3 + fer, plusieurs). */
     enfantsSelonStade: [0, 0, 1, 3],
     /** Le prix d'une maison selon son stade, payé au trésor (à l'intendant) ; et celui d'une place de métier (provisoire). */
     prixMaison: [0, 2500, 5000, 10000], prixPlace: 600,
     /** Une place que personne ne prend voit son prix baisser de moitié tous les… jours (provisoire). */
     baissePlace: 2,
+    /** Une maison que personne n'achète voit son prix baisser de moitié tous les… jours, jusqu'à… œufs (provisoire). */
+    baisseMaison: 10, prixMaisonMin: 400,
+    /** Pour se faire marchand, il faut en plus un capital (de quoi acheter sa première marchandise ; provisoire). */
+    capitalMarchand: 1500,
     /** Un lit à la taverne, la nuit (décidé : la taverne gagne sur les chambres). */
     prixLit: 15,
     /** Le journalier sans place part vers un royaume qui en annonce, après… jours (décidé : « plusieurs jours »). */
@@ -145,6 +148,41 @@ export const REGLAGES = {
     naufrages: { ecart: 3, joursEntre: 5 },
     /** Le joueur : on travaille à sa place à moins de… unités du lieu ; on peut se coucher à partir de… h ; en dormant, le temps va… fois plus vite. */
     porteePlace: 2.5, heureCoucher: 19, vitesseSommeil: 120,
+  },
+  /** Les traits (v0.7) : ce qu'ils changent (multiplicateurs), et comment on les gagne. */
+  traits: {
+    /** Au travail (récolte, transformation) : habile, travailleur, paresseux, vieux. */
+    habile: 1.25, travailleur: 1.15, paresseux: 0.85, vieux: 0.9,
+    /** La faim : le gourmand mange plus, le sobre moins. */
+    gourmand: 1.2, sobre: 0.85,
+    /** À la naissance : la chance de prendre un trait de caractère d'un parent ; d'avoir un trait de corps ;
+     *  au départ, la chance qu'un adulte de plus de 25 ans soit habile à son métier. */
+    heritage: 0.5, corps: 0.3, habilesAuDepart: 0.6,
+    /** On devient habile après… heures de travail dans un métier (moins si l'on y a été élevé : ×…). */
+    habileApres: 300, eleveRaccourcit: 0.6,
+    /** Celui qui a connu la faim garde… repas de plus en réserve ; celui qui a perdu son conjoint se remet en couple… fois moins souvent. */
+    reserveFaim: 2, veuf: 0.4,
+  },
+  /** Les relations (v0.7) : l'avis de départ (les affinités des traits), le temps passé ensemble, l'oubli, les paliers, les actes. */
+  relations: {
+    /** L'avis de départ : un trait de caractère en commun, des contraires, le même savoir-faire, sociable, un ancien bandit, la famille. */
+    semblables: 8, contraires: 12, memeMetier: 10, sociable: 5, ancienBandit: 15, famille: 40,
+    /** Ceux qui vivent, travaillent ou passent leurs soirées ensemble se connaissent au départ (avis de départ + …). */
+    collegues: 10,
+    /** Une heure ensemble (à moins de… unités) : l'avis bouge de… (×1,6 pour un sociable, ×0,5 pour un solitaire ; deux contraires s'éloignent ×0,6). */
+    distance: 1.2, parHeure: 0.6, vitesseSociable: 1.6, vitesseSolitaire: 0.5, contrairesSEloignent: 0.6,
+    /** Chaque jour, l'avis revient vers l'avis de départ de… (les souvenirs s'effacent). */
+    oubli: 0.03,
+    /** Les paliers en mots. */
+    paliers: { ennemi: -50, hostile: -20, mefiant: -5, ami: 25, proche: 55 },
+    /** Les actes : livrer une commande, acheter ou vendre, parler (une fois par jour), se mettre en couple, être choisi. */
+    livrer: 15, commercer: 2, parler: 3,
+    /** Le soir, deux amis (ou deux ennemis) ensemble ont, chaque heure, cette chance de boire ensemble (de se disputer : l'avis baisse de…). */
+    chanceDeSeVoir: 0.25, dispute: 3,
+    /** On voit deux personnes boire ensemble ou se disputer à moins de… unités (et on l'apprend). */
+    voirDeLoin: 5,
+    /** Pour se mettre en couple, il faut que chacun pense de l'autre au moins… (décidé : « deux PNJ seuls qui s'apprécient assez »). */
+    pourCouple: 25,
   },
   /** L'ardoise (v0.6) : une commande dure… jours ; échue, elle revient mieux payée (de…) ; elle demande au plus… objets. */
   ardoise: { duree: 2, mieuxPayee: 0.2, quantite: 20 },

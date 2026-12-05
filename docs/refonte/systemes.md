@@ -134,12 +134,14 @@
 - **Familles** : métier (**habile [métier]**, élevé chez des [métier], bretteur), caractère (paires de contraires : travailleur/paresseux, économe/dépensier, courageux/peureux, honnête/sans scrupules, sociable/solitaire, ambitieux/casanier, gourmand/sobre), corps (fort/frêle, vieux), histoire (a connu la faim, a été ruiné, a été bandit, a perdu son conjoint).
 - **On les gagne** à la naissance (*au hasard, souvent ceux d'un parent*), **par la pratique**, **auprès d'un maître** (**quelqu'un qui a le trait et accepte d'enseigner**), par les événements.
 - *Liste à détailler avec les équations.* *Liens* : S6, S9, S11, S14, S16.
+- ***Construit en v0.7*** *(les chiffres dans `reglages.ts`, les choix provisoires dans `feuille-de-route.md` §8).*
 
 ### S11. Les relations
 - **Un avis de chacun sur chacun, à la *RimWorld*** : **on ne connaît que ceux qu'on côtoie** ; l'avis vient **du temps passé ensemble** (lentement) et **des actes** (d'un coup) ; les souvenirs s'effacent. ***Paliers en mots*** : ennemi, hostile, méfiant, connaissance, ami, proche.
 - **Les traits donnent l'avis de départ : ce qui se ressemble s'assemble, les contraires se repoussent.**
 - **L'avis change des décisions** : à qui vendre, qui aider, quelle bande rejoindre, qui choisir pour une place, avec qui se mettre en couple.
 - **Le joueur est dans le même graphe.**
+- ***Construit en v0.7*** *: l'avis de départ (affinités des traits, famille), le temps passé ensemble, les actes (commercer, livrer, parler, se disputer), l'oubli ; les couples et les places se choisissent avec.*
 - *Voit* : dans le carnet (l'avis en mots, et pourquoi) ; dans le monde (ils boivent ensemble, s'évitent) ; **le graphe dans le carnet, pas forcément à jour** : il se remplit à la taverne, en voyant deux personnes interagir, en discutant (S21). *Liens* : S9, S12, S16, S19.
 
 ### S12. Les maisons, les couples, les naissances, les morts

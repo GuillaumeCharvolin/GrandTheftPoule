@@ -1059,4 +1059,8 @@ Corrigé :
 
 ## V1 — v0.6, les familles et les places
 - « Je te laisse continuer » : la v0.6 est construite (l'âge, la mort et l'héritage, les places et la chaise musicale, la louée et l'ardoise, les couples et les naissances, le lit de la taverne, les migrations, les naufragés ; le joueur prend une commande, une place de récoltant, achète une maison et y dort). Le test « plusieurs vies » a d'abord montré des effondrements (famines en chaîne) : naufragés sans le sou face à des places trop chères, outils qui s'usaient sans être remplacés, journaliers qui allaient à la louée chez eux, poule perdue chez une morte. Corrigé ; les choix provisoires sont listés dans la feuille de route (§8, v0.6). Deux interprétations à signaler à l'utilisateur : « un enfant / plusieurs » compte les enfants de moins de 20 ans à la maison ; en attendant les hauts faits, un enfant de noble reprend une place de chevalier vacante.
+- L'utilisateur : les choix de la v0.6 lui vont dans l'ensemble ; **on va au bout jusqu'à la V1** ; une fois tout implémenté, il fera **une batterie de tests personnels** et demandera **une relecture de presque tout** (un gros chantier) ; **en attendant, Claude implémente la suite** sans attendre de retours.
+
+## V1 — v0.7, les gens
+- La v0.7 est construite (les traits, le graphe des relations, les choix qui mélangent les deux, le dialogue, les bulles entre PNJ, la taverne lieu de savoir, les panneaux, le carnet daté avec sa carte qui se découvre). Choix provisoires dans la feuille de route (§8, v0.7) ; notamment : le joueur commence sans trait ; c'est le tavernier qui choisit pour les places de métier ; les panneaux sont calculés là où les chemins entrent dans les villes et les forêts.
 

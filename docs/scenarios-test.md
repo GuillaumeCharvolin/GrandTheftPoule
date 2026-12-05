@@ -2,6 +2,32 @@
 
 > À chaque incrément, Claude ajoute ici des scénarios précis à jouer, avec l'adresse de départ et ce qu'il faut observer.
 
+## V1 en construction — v0.7 : les gens
+> **Nouveau** : les traits, les relations, les choix qui mélangent les deux ; **E près de quelqu'un : lui parler** ; **E devant un panneau : le lire** ; **Tab : le carnet** (Tab encore : onglet suivant ; molette : défiler). Le soir, des bulles 🍻 / 💢 : deux amis trinquent, deux ennemis se disputent.
+> **Ce qu'on juge ici** : est-ce que les gens ont l'air d'avoir un caractère ? les raisons (« il a eu la place : … ») sont-elles claires ? le carnet est-il utile sans expliquer les règles ?
+
+### 1. Parler aux gens
+- **Adresse** : …/v0.3/?x=94.4&y=59.6&jour=2&heure=19.5 (la taverne des plaines, le soir)
+- **À faire** : approche-toi de quelqu'un, **E** ; recommence avec deux ou trois personnes ; puis **Tab** → « Les gens ».
+- **À observer** : son rôle, son âge, ses traits (« ambitieuse, frêle »), ce qu'il pense de toi et pourquoi, ce qui lui manque (« je cherche une place », « il nous manque des herbes »), ses amis (« Perrin ? Un ami. »). Tout s'inscrit dans le carnet, daté.
+
+### 2. Le tavernier, lieu de savoir
+- **Même adresse** ; trouve le tavernier ou la tavernière (derrière le comptoir), **E**, « Qui s'entend avec qui ? (offrir une bière) » (F2 puis O si tu n'as pas les œufs).
+- **À observer** : « N liens, dans ton carnet » ; dans « Les gens », en bas : « ce qu'on t'a dit des autres », avec la date. **Est-ce que ça donne envie d'aller à la taverne ?**
+
+### 3. Les bulles du soir
+- **Même adresse**, reste dans la taverne de 19 h à 22 h.
+- **À observer** : « 🍻 Jeannot trinque avec Mathilde » ; parfois « 💢 … se dispute avec … » ; ce que tu as vu s'inscrit dans le carnet (« vus boire ensemble, jour 2, 20 h »).
+
+### 4. Les panneaux et la carte
+- **Adresse** : …/v0.3/ (la plage) ; monte vers la ville par le chemin 6.
+- **À faire** : **E** devant le panneau à l'entrée de la ville ; **Tab** jusqu'à « La carte ».
+- **À observer** : la carte est blanche sauf ce que tu as vu et ce que les panneaux t'ont appris (la ville, les chemins qui en partent) ; un camp de bandits n'apparaît que si tu tombes dessus.
+
+### 5. Les raisons des choix (mode triche)
+- **Adresse** : …/v0.3/?jour=30 puis F2
+- **À observer** : dans les trois derniers événements du panneau de triche, « à la louée, X a eu … : il est habile pêcheur et le tavernier l'apprécie », « X monte : sergent : … », « X et Y se mettent en couple (amis) ». En suivant quelqu'un : ses traits.
+
 ## V1 en construction — v0.6 : les familles et les places
 > **Nouveau** : on vieillit (une année = 10 jours ; on naît à 10 ans, on meurt à 50) ; les couples, les naissances, l'héritage ; les places qui se libèrent et la chaise musicale ; **la louée** (7 h-8 h) et **l'ardoise de la taverne** (les commandes, les places, les maisons à vendre) ; le lit à la taverne pour les journaliers ; les migrations ; les naufragés.
 > **Nouvelles touches** : **E à la taverne** : lire l'ardoise (et, de là, commercer avec la taverne) · **E devant sa maison** : dormir jusqu'au matin (à partir de 19 h). **Mode triche** : **O** +1 000 œufs ; le panneau dit la population, les places libres, les naissances et les morts, et les trois derniers événements ; en suivant quelqu'un : son âge, sa famille, sa commande.

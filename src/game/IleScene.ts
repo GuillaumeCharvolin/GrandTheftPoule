@@ -1,8 +1,9 @@
 // La scène du monde : l'île dessinée par morceaux, le joueur, la caméra.
 import Phaser from 'phaser';
 import type { Habitant } from '../sim/habitants';
-import { avancer, boutiqueProche, creerMonde, dormir, maisonIci, monterOuDescendre, pointDeVueProche, recolterJoueur, taverneIci, type Monde } from '../sim/monde';
+import { avancer, boutiqueProche, creerMonde, dormir, lirePanneau, recolteIci, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, taverneIci, type Monde } from '../sim/monde';
 import { ageDe } from '../sim/societe';
+import { pnjProche } from '../sim/dialogue';
 import { OBJETS } from '../sim/objets';
 import type { HudScene } from './HudScene';
 import { REGLAGES } from '../sim/reglages';
@@ -116,6 +117,14 @@ export class IleScene extends Phaser.Scene {
     const m = this.monde;
     if (this.hud.panneauOuvert) { this.hud.fermerPanneaux(); return; }
     if (m.joueur.enHaut || pointDeVueProche(m)) { monterOuDescendre(m); return; }
+    // Un panneau : le lire inscrit le lieu dans le carnet (v0.7).
+    const pan = panneauProche(m);
+    if (pan) { this.hud.dire(lirePanneau(m, pan)); return; }
+    // Là où l'on récolte, E sert à récolter (on le tient).
+    if (recolteIci(m)) return;
+    // Quelqu'un tout près : lui parler (v0.7 ; de là, commercer ou lire l'ardoise).
+    const pnj = pnjProche(m);
+    if (pnj) { this.hud.ouvrirDialogue(pnj); return; }
     // À la taverne : l'ardoise (et, de là, commercer avec la taverne).
     const tav = taverneIci(m);
     if (tav) { this.hud.ouvrirArdoise(tav); return; }
@@ -152,6 +161,13 @@ export class IleScene extends Phaser.Scene {
       if (!visible) { bulle.setVisible(false); continue; }
       const proche = Math.hypot(h.x - jx, h.y - jy) < REGLAGES.bulle.distance;
       const it = h.intention;
+      // Deux amis qui boivent ensemble, deux ennemis qui se disputent (v0.7) : ça se voit.
+      const x = m.societe.interactions.find((i) => i.a === h.p.id);
+      if (x && Math.hypot(h.x - jx, h.y - jy) < REGLAGES.relations.voirDeLoin) {
+        const o = m.habitants.find((q) => q.p.id === x.b);
+        bulle.setText(`${x.sorte === 'boivent' ? '🍻' : '💢'} ${h.p.prenom} ${x.sorte === 'boivent' ? 'trinque avec' : 'se dispute avec'} ${o?.p.prenom ?? '…'}`).setPosition(px, py - 0.05 * PXU).setVisible(true).setScale(1 / Math.max(0.6, this.cameras.main.zoom));
+        continue;
+      }
       if ((proche || triche || h === this.suivi) && it) {
         const texte = h === lePlusProche || h === this.suivi ? `${it.bulle} ${h.p.prenom} · ${it.activite}` : triche ? `${it.bulle} ${h.p.prenom}` : it.bulle;
         bulle.setText(texte).setPosition(px, py - 0.05 * PXU).setVisible(true).setScale(1 / Math.max(0.6, this.cameras.main.zoom));

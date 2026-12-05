@@ -55,7 +55,7 @@ export const SOUS_CARTES: { id: string; nom: string; royaume?: string; carte: So
 export interface Pnj {
   id: string; prenom: string; nom: string; genre: 'H' | 'F'; age: number;
   royaume: 'plaines' | 'port' | 'montagnes' | 'hors'; lieu: string; role: string; grade: string | null;
-  maison: string; travail: string | null; conjoint?: string; parents?: string[];
+  maison: string; travail: string | null; conjoint?: string; parents?: string[]; equipe?: string | null;
   richesse: string; oeufs: number; outil: number;
 }
 export const PNJ = (pnjJson as unknown as { pnj: Pnj[] }).pnj;

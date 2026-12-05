@@ -8,6 +8,7 @@ export type { Pnj };
 import { boite, hash, inPoly, type Pt } from './geo';
 import { compter, OBJETS, type IdObjet } from './objets';
 import { REGLAGES } from './reglages';
+import { ajouterTrait, traitsDuDepart } from './traits';
 import { vitesseSur, type BatimentPose, type Terrain } from './terrain';
 import { lireHeure, type Horloge } from './temps';
 
@@ -51,6 +52,10 @@ export interface Vie {
   derniereNaissance: number;
   /** Le journalier : depuis quand il cherche une place (pour les migrations). */
   sansPlaceDepuis: number;
+  /** Ses traits (v0.7) : des mots (« travailleur », « habile:pêcheur », « a connu la faim »…). */
+  traits: string[];
+  /** Ses heures de travail dans chaque métier (on y devient habile, v0.7). */
+  pratique: Record<string, number>;
   /** De quoi il est mort (la faim, sinon la vieillesse). */
   cause?: 'vieillesse' | 'faim';
   /** La commande de l'ardoise qu'il a prise (v0.6). */
@@ -197,12 +202,12 @@ export function placer(h: Habitant, pl: Placeur, rang: number): void {
 }
 
 /** Une nouvelle personne (au départ, une naissance, un naufragé). */
-export function nouvelHabitant(p: Pnj, pl: Placeur, rang: number, naissance: number, ou?: Pt, sansRien = false): Habitant {
+export function nouvelHabitant(p: Pnj, pl: Placeur, rang: number, naissance: number, ou?: Pt, sansRien = false, traits: string[] = []): Habitant {
   const decalage = (hash(p.id.length * 3.3 + p.nom.length, p.prenom.charCodeAt(0) + p.id.charCodeAt(1)) - 0.5) * REGLAGES.journee.decalage;
   const h = {
     p, x: 0, y: 0, couchage: null as unknown as Pt, chezSoi: '', taverne: [0, 0] as Pt, travail: null, soiree: { point: [0, 0] as Pt, nom: '' }, intention: null,
     chemin: [], etape: 0, pause: 0, aCalculer: false, decalage, eco: etatDeDepart(p.role, p.oeufs, p.outil, sansRien),
-    vie: { naissance, enterre: false, derniereNaissance: -999, sansPlaceDepuis: 0, commande: null },
+    vie: { naissance, enterre: false, derniereNaissance: -999, sansPlaceDepuis: 0, commande: null, traits, pratique: {} },
   } as Habitant;
   placer(h, pl, rang);
   [h.x, h.y] = ou ?? h.couchage;
@@ -218,7 +223,8 @@ export function creerHabitants(t: Terrain, nv: Navigation, pl = creerPlaceur(t, 
     const r = occupants.get(p.maison) ?? 0; occupants.set(p.maison, r + 1);
     // Les anniversaires sont étalés dans l'année (personne ne meurt à la même minute).
     const naissance = -(p.age + hash(p.id.length * 5.1, p.id.charCodeAt(0) * 1.9 + p.id.charCodeAt(3)) * 0.99) * REGLAGES.vie.anneeEnJours;
-    const h = nouvelHabitant(p, pl, r, naissance);
+    const parents = (p.parents ?? []).map((id) => PNJ.find((x) => x.id === id)?.role ?? '');
+    const h = nouvelHabitant(p, pl, r, naissance, undefined, false, traitsDuDepart(p.id, p.age, p.role, parents));
     if (p.travail && !h.travail) introuvables.push(`${p.prenom} ${p.nom} : travail introuvable (${p.travail})`);
     if (p.role === 'noblesse' && !h.travail) introuvables.push(`${p.prenom} ${p.nom} : pas de siège`);
     habitants.push(h);
@@ -294,6 +300,7 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
     // Le marchand ruiné (plus un œuf, plus rien à vendre) devient journalier (décidé) : il récolte à la main.
     if (h.p.role === 'marchand' && h.travail?.facon === 'tournee' && h.eco.bourse < REGLAGES.economie.marchandRuine && !h.eco.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture')) {
       h.p = { ...h.p, role: 'journalier', travail: null };
+      ajouterTrait(h.vie.traits, 'a été ruiné');
       h.travail = travailDeJournalier(nv.t, nv, [h.x, h.y]);
       eco?.journal.push(`${h.p.prenom} ${h.p.nom}, ruiné, devient journalier`);
     }

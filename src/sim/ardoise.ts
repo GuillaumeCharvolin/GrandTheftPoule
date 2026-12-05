@@ -25,9 +25,9 @@ export interface Commande {
   retours: number;
   raison: string;
 }
-export interface Ardoise { commandes: Commande[]; prochainId: number; journal: string[]; stats: { ecrites: number; livrees: number; echues: number } }
+export interface Ardoise { commandes: Commande[]; prochainId: number; journal: string[]; stats: { ecrites: number; livrees: number; echues: number }; ratesDuJoueur: string[] }
 
-export const nouvelleArdoise = (): Ardoise => ({ commandes: [], prochainId: 1, journal: [], stats: { ecrites: 0, livrees: 0, echues: 0 } });
+export const nouvelleArdoise = (): Ardoise => ({ commandes: [], prochainId: 1, journal: [], stats: { ecrites: 0, livrees: 0, echues: 0 }, ratesDuJoueur: [] });
 
 /** Ce qu'un journalier sait récolter à la main (décidé : le bois, et les herbes des forêts qui ne sont à personne). */
 export const A_LA_MAIN: IdObjet[] = ['buche', 'herbes'];
@@ -54,6 +54,7 @@ export function echeances(ar: Ardoise, habitants: Habitant[], jour: number): voi
     if (c.echeance >= jour) continue;
     const h = habitants.find((x) => x.p.id === c.preneur);
     if (h) h.vie.commande = null;
+    if (c.preneur === 'joueur') ar.ratesDuJoueur.push(`ratée : ${c.n} ${OBJETS[c.objet].nom} pour ${c.boutique.nom} (pas livrée avant la fin du jour ${c.echeance})`);
     c.preneur = null; c.echeance = jour + A.duree; c.retours++;
     // Mieux payée, mais jamais au-delà de ce que le prix du jour peut atteindre (le plafond des prix).
     const plafond = Math.ceil((REGLAGES.economie.prixBase[c.objet as keyof typeof REGLAGES.economie.prixBase] ?? c.prixUnite) * REGLAGES.economie.prixMax);

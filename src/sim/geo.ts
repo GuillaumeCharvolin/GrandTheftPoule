@@ -23,11 +23,11 @@ export function distLine(p: Pt, pts: Poly): number {
   return d;
 }
 
-export interface Ellipse { cx: number; cy: number; rx: number; ry: number }
+interface Ellipse { cx: number; cy: number; rx: number; ry: number }
 export const inEllipse = ([x, y]: Pt, e: Ellipse, pad = 0): boolean =>
   ((x - e.cx) / (e.rx + pad)) ** 2 + ((y - e.cy) / (e.ry + pad)) ** 2 <= 1;
 
-export interface Boite { x0: number; y0: number; x1: number; y1: number }
+interface Boite { x0: number; y0: number; x1: number; y1: number }
 export function boite(pts: Poly, marge = 0): Boite {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }

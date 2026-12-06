@@ -12,10 +12,10 @@ import pnjJson from '../../docs/refonte/contenu/pnj.json';
 import type { Pt } from './geo';
 
 export interface Riviere { nom: string; largeur: number; points: Pt[] }
-export interface Zone { id: string; nom: string; type: string; forme: Pt[] }
-export interface Route { numero?: number; nom: string; points: Pt[] }
-export interface Lieu { id: string; type: string; nom?: string; x: number; y: number; angle?: number; couleur?: string }
-export interface Eau { id: string; type: string; nom?: string; cx: number; cy: number; rx: number; ry: number; embouchure?: number }
+interface Zone { id: string; nom: string; type: string; forme: Pt[] }
+interface Route { numero?: number; nom: string; points: Pt[] }
+interface Lieu { id: string; type: string; nom?: string; x: number; y: number; angle?: number; couleur?: string }
+interface Eau { id: string; type: string; nom?: string; cx: number; cy: number; rx: number; ry: number; embouchure?: number }
 export interface IleData {
   ile: { cx: number; cy: number; r: number; presquiles: { angle: number; largeur: number; longueur: number }[]; rochers: [number, number][]; plage: [number, number] };
   eaux: Eau[]; zones: Zone[]; rivieres: Riviere[]; lieux: Lieu[]; routes: Route[];
@@ -26,8 +26,8 @@ export interface Batiment {
   ref?: string; stade?: number; forme?: Pt[]; chef?: boolean; drapeau?: string;
   travail?: string; dort?: string[];
 }
-export interface Muraille { points: Pt[]; portes?: Pt[]; ouverte?: boolean; epaisseur?: number }
-export interface SousCarte {
+interface Muraille { points: Pt[]; portes?: Pt[]; ouverte?: boolean; epaisseur?: number }
+interface SousCarte {
   titre: string; vue: [number, number, number, number]; royaumes?: string[];
   batiments: Batiment[];
   champs?: { nom: string; forme: Pt[] }[]; places?: { nom?: string; forme: Pt[] }[];
@@ -61,6 +61,6 @@ export interface Pnj {
 export const PNJ = (pnjJson as unknown as { pnj: Pnj[] }).pnj;
 
 /** Les coffres du départ (les trésors, la guilde, les butins) et la poule (contenu/pnj.json). */
-export interface CoffreDepart { id: string; nom: string; lieu: string; royaume: string; oeufs: number }
+interface CoffreDepart { id: string; nom: string; lieu: string; royaume: string; oeufs: number }
 export const COFFRES = (pnjJson as unknown as { coffres: CoffreDepart[] }).coffres;
 export const POULE = (pnjJson as unknown as { poule: { tenue_par: string } }).poule;

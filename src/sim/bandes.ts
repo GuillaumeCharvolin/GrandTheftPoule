@@ -3,7 +3,7 @@
 // il emmène ses meilleurs sur un chemin ; ça tombe sur qui passe ; nettement plus forts → attaque (assommer, voler) ;
 // à égalité → péage ; plus faibles → rester caché. Les gardes arrêtent les bandits recherchés qu'ils voient.
 import type { Pt } from './geo';
-import { nouvelHabitant, placer, type Habitant } from './habitants';
+import { nom, placer, type Habitant } from './habitants';
 import { assommer, crime, estKo, forceDe, noter } from './loi';
 import type { Monde } from './monde';
 import { REGLAGES } from './reglages';
@@ -14,10 +14,8 @@ import { a, ajouterTrait } from './traits';
 const B = REGLAGES.bandes;
 export interface Embuscade { camp: string; point: Pt; nom: string; membres: string[]; jusqua: number; vus: Set<string> }
 const CAMPS = ['camp_lac', 'camp_foret', 'camp_montagne'];
-void nouvelHabitant;
 
 const vivants = (m: Monde) => m.habitants.filter((h) => !h.eco.mort);
-const nom = (h: Habitant) => `${h.p.prenom} ${h.p.nom}`;
 
 /** Chaque soir : celui qui a connu trop de jours de faim, sans maison ni place, rejoint la bande la plus proche (décidé : la souffrance mène aux bandes). */
 export function misere(m: Monde): void {

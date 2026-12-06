@@ -14,13 +14,13 @@ import { vitesseSur, type BatimentPose, type Terrain } from './terrain';
 import { lireHeure, type Horloge } from './temps';
 
 /** Les quatre façons de travailler (S1). */
-export type Facon = 'lieu' | 'boutique' | 'tournee' | 'sieger';
+type Facon = 'lieu' | 'boutique' | 'tournee' | 'sieger';
 export interface Travail {
   nom: string; facon: Facon; points: Pt[];
   /** L'herboriste fait sa tournée en forêt le matin, puis tient boutique (décidé). */
   tourneeDuMatin?: Pt[];
 }
-export interface Intention {
+interface Intention {
   activite: string; bulle: string; raison: string;
   /** Un point où aller, ou une tournée (on va de point en point). */
   vers: Pt[]; tournee: boolean;
@@ -44,7 +44,7 @@ export interface Habitant {
   /** Sa vie (v0.6) : sa naissance (en jours), ses naissances, depuis quand il cherche une place, sa commande. */
   vie: Vie;
 }
-export interface Vie {
+interface Vie {
   /** Le jour de sa naissance (négatif pour ceux qui sont nés avant le début) ; l'âge = (jour - naissance) / années. */
   naissance: number;
   /** Sa mort a été traitée (héritage, place libérée). */
@@ -85,6 +85,8 @@ const centre = (f: Pt[]): Pt => { const b = boite(f); return [(b.x0 + b.x1) / 2,
 
 /** Ce qui manque dans les données pour placer quelqu'un (le test exige que ce soit vide). */
 export const introuvables: string[] = [];
+/** Le prénom et le nom. */
+export const nom = (h: Habitant): string => `${h.p.prenom} ${h.p.nom}`;
 
 /** Ce qui sait placer quelqu'un dans le monde : son lit, son travail, sa soirée (v0.6 : on peut changer de maison, de place). */
 export interface Placeur {
@@ -196,7 +198,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
       return travail;
     },
     soiree(p, couchage, chezSoi) {
-      // En attendant les traits (v0.7) : une préférence fixe, la même chaque soir.
+      // Une préférence fixe, la même chaque soir (provisoire).
       const tav = tavernes[p.royaume];
       if (p.role === 'bandit') {
         const feu = t.decors.find((d) => d.type === 'feu' && d.carte === p.maison.replace('_', '-'));
@@ -254,7 +256,7 @@ export function creerHabitants(t: Terrain, nv: Navigation, pl = creerPlaceur(t, 
 }
 
 /** Récolter du bois à la main, dans le bois le plus proche (le journalier, décidé). */
-export function travailDeJournalier(t: Terrain, nv: Navigation, pres: Pt): Travail | null {
+function travailDeJournalier(t: Terrain, nv: Navigation, pres: Pt): Travail | null {
   let best: Pt | null = null, d = Infinity;
   for (const a of t.arbres) { if (a.sorte !== 0) continue; const dd = Math.hypot(a.x - pres[0], a.y - pres[1]); if (dd < d) { d = dd; best = [a.x, a.y + a.r + 0.1]; } }
   return best ? { nom: 'le bois, à la main', facon: 'lieu', points: [pointPraticable(nv, best[0], best[1], 2) ?? best] } : null;
@@ -308,7 +310,7 @@ function intentionDeCommande(h: Habitant, heure: number): Intention | null {
 }
 
 /** Le cerveau : une réaction > une mission > la journée. (Réactions et missions arrivent avec la loi et l'ardoise.) */
-export function decider(h: Habitant, horloge: Horloge): Intention {
+function decider(h: Habitant, horloge: Horloge): Intention {
   const heure = (lireHeure(horloge).heure + h.decalage + 24) % 24;
   // Assommé (v0.9) : il ne bouge plus jusqu'à ce qu'il revienne à lui.
   if (h.vie.koJusqua !== null && horloge.t < h.vie.koJusqua) return { activite: 'assommé', bulle: '💫', raison: `Quand on l'a assommé · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste à terre`, vers: [], tournee: false };

@@ -1,9 +1,9 @@
-// Se déplacer sur l'île : la même règle pour le joueur et, plus tard, pour les PNJ.
+// Se déplacer sur l'île : la règle du joueur (les PNJ suivent leurs chemins : chemins.ts).
 import { REGLAGES } from './reglages';
 import { bloque, vitesseSur, type Terrain } from './terrain';
 
 /** Le rayon d'une personne (en unités) : sa place sur le terrain. */
-export const RAYON_PERSONNE = 0.02;
+const RAYON_PERSONNE = 0.02;
 
 const libre = (t: Terrain, x: number, y: number, r: number): boolean =>
   !bloque(t, x - r, y - r) && !bloque(t, x + r, y - r) && !bloque(t, x - r, y + r) && !bloque(t, x + r, y + r);

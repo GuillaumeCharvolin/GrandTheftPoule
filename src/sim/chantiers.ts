@@ -5,7 +5,7 @@ import type { Boutique, Economie } from './economie';
 import { prixVente } from './economie';
 import type { Pt } from './geo';
 import type { Habitant } from './habitants';
-import { OBJETS, type IdObjet } from './objets';
+import type { IdObjet } from './objets';
 import { REGLAGES } from './reglages';
 import type { Horloge } from './temps';
 import { lireHeure } from './temps';
@@ -115,4 +115,3 @@ export function noter(ch: Chantiers, horloge: Horloge, texte: string): void {
   if (ch.journal.length > 300) ch.journal.splice(0, ch.journal.length - 300);
 }
 
-export const texteMatieres = (m: Partial<Record<IdObjet, number>>): string => Object.entries(m).filter(([, n]) => (n ?? 0) > 0).map(([id, n]) => `${n} ${OBJETS[id as IdObjet].nom}`).join(', ');

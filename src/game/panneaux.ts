@@ -1,7 +1,8 @@
 // Les panneaux du joueur (v0.5) : l'échange avec une boutique, et le sac (à la Minecraft, décidé).
 import Phaser from 'phaser';
 import type { Boutique } from '../sim/economie';
-import { acheterJoueur, commandesDuJoueur, empechement, fabriquer, recettesDuJoueur, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur, type Monde } from '../sim/monde';
+import { type Monde } from '../sim/monde';
+import { acheterJoueur, commandesDuJoueur, empechement, fabriquer, recettesDuJoueur, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur } from '../sim/joueur';
 import { compter } from '../sim/objets';
 import { lireHeure } from '../sim/temps';
 import { apprendreAuLieu, demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';

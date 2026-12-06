@@ -3,10 +3,10 @@
 import type { Pt } from './geo';
 
 /** Une personne rencontrée : ce qu'on sait d'elle, et quand on l'a appris. */
-export interface FicheGens { id: string; rencontre: string; traits: string[]; vueLe: string }
+interface FicheGens { id: string; rencontre: string; traits: string[]; vueLe: string }
 /** Un lien entre deux personnes, tel qu'on l'a appris (« amis, vu à la taverne des plaines, jour 4 »). */
-export interface LienConnu { a: string; b: string; palier: string; appris: string }
-export interface LigneJournal { quand: string; texte: string }
+interface LienConnu { a: string; b: string; palier: string; appris: string }
+interface LigneJournal { quand: string; texte: string }
 
 export interface Carnet {
   gens: Map<string, FicheGens>;

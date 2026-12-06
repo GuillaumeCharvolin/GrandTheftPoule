@@ -12,9 +12,6 @@ const respirer = () => new Promise((r) => setTimeout(r, 0));
 const JOURS = Number((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.VIES_JOURS ?? 120);
 
 it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
-  // Pour chercher ce qui déstabilise : SANS=chantiers,outils,… coupe des nouveautés de la v0.8.
-  const sans = ((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.SANS ?? '').split(',').filter(Boolean);
-  for (const k of sans) (REGLAGES.v08 as Record<string, boolean>)[k] = false;
   const m = creerMonde(), D = REGLAGES.dureeJournee, eco = m.economie, soc = m.societe;
   const or = () => Object.values(ouEstLOr(eco, m.habitants)).reduce((a, b) => a + b, 0);
   const depart = or();

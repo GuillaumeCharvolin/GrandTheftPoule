@@ -2,7 +2,7 @@
 // vers le trône dans la ligne de la noblesse (roi → héritier → conjoint → chevaliers) : le favori (sans héritier ni conjoint, la
 // couronne va au chevalier que la cour apprécie le plus), le mariage, la force (écarter ceux qui sont devant ; un meurtre vu, c'est
 // le bannissement). La capture (un roi capturé pendant un raid) est en V2, avec la guerre.
-import type { Habitant } from './habitants';
+import { nom, type Habitant } from './habitants';
 import { noter } from './loi';
 import type { Monde } from './monde';
 import { REGLAGES } from './reglages';
@@ -11,7 +11,6 @@ import { maisonA, personne, type Place } from './societe';
 import { lireHeure } from './temps';
 
 const vivants = (m: Monde) => m.habitants.filter((h) => !h.eco.mort);
-const nom = (h: Habitant) => `${h.p.prenom} ${h.p.nom}`;
 
 /** Ce qui manque pour être adoubé par ce roi (ou rien). */
 export function adoubementImpossible(m: Monde, roi: Habitant): string | null {

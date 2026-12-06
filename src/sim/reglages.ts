@@ -87,13 +87,13 @@ export const REGLAGES = {
     urgence: 40,
     /** Les courses s'arrêtent le soir (heure), et on abandonne une course qui dure plus de… heures. */
     finDesCourses: 21, dureeMaxCourse: 5, dureeMaxCourseFaim: 12,
-    /** La paie du matin (décidé pour la garde ; provisoire pour la cour, l'intendance, les constructeurs et les armuriers, en attendant les chantiers et les commandes). */
+    /** La paie du matin (décidé pour la garde ; provisoire pour l'intendance et les artisans, tant que leurs métiers ne suffisent pas). */
     paie: 120,
     /** Un royaume dont le trésor dépasse… paie mieux (×2 au double, au plus ×…) : c'est ce qui remet en circulation l'or de la poule (v0.8, provisoire). */
     tresorRiche: 100000, paieMax: 4,
-    /** Ce que gagne un journalier aux chantiers du roi (provisoire, en attendant l'ardoise, v0.6). */
+    /** Ce que gagne un journalier adulte aux chantiers du roi (provisoire). */
     paieJournalier: 60,
-    /** L'impôt, en fin de semaine (provisoire : prélevé d'un coup, en attendant la tournée de l'intendant, v0.8) ; décidé : on donne ce qu'on a. */
+    /** L'impôt, en fin de semaine, levé par la tournée de l'intendant (v0.8) ; décidé : on donne ce qu'on a. */
     impot: 0.1,
     /** La bourse moyenne « normale » : au-dessus, l'impôt monte ; au-dessous, il baisse (décidé). */
     bourseNormale: 1500,
@@ -130,14 +130,12 @@ export const REGLAGES = {
     ageCouple: 18,
     /** On peut partir chercher une place dans un autre royaume à partir de… ans (v0.8). */
     ageMigration: 16,
-    /** On entre dans la garde à partir de… ans (provisoire, en attendant la condition « avoir une arme », v0.8). */
+    /** On entre dans la garde à partir de… ans, avec une arme (provisoire). */
     ageGarde: 18,
     /** Chaque soir, la chance qu'un couple se forme entre deux personnes seules qui s'apprécient assez (v0.7 : selon le graphe des relations). */
     coupleParJour: 0.2,
     /** Chaque jour, la chance d'une naissance pour un couple qui le peut ; et le temps minimum entre deux enfants (jours). */
     naissanceParJour: 0.1, entreDeuxEnfants: 15,
-    /** Un couple a un enfant s'il a, à eux deux, au moins… œufs (de quoi le nourrir ; v0.8). */
-    boursepourEnfant: 1200,
     /** Combien d'enfants à la maison selon son stade (décidé : 1 bois, couple ; 2 + pierre, un enfant ; 3 + fer, plusieurs). */
     enfantsSelonStade: [0, 0, 1, 2],
     /** Le prix d'une maison selon son stade, payé au trésor (à l'intendant) ; et celui d'une place de métier (provisoire). */
@@ -208,8 +206,6 @@ export const REGLAGES = {
   prologue: { jours: 15 },
   /** La cour (V1) : se marier demande que chacun aime beaucoup l'autre (au moins…). */
   cour: { pourMariage: 55 },
-  /** Les nouveautés de la v0.8, qu'on peut couper une à une pour chercher ce qui déstabilise l'île (tests). */
-  v08: { chantiers: true, outils: true, importer: true, payeArtisans: false, tournee: true, garde: true, desencombrer: true, bourseEnfant: false },
   /** La garde (v0.8) : la réserve, recrutée quand le trésor dépasse…, renvoyée quand il passe sous… ; au plus… gardes de réserve par royaume. */
   garde: { tresorPourRecruter: 80000, tresorPourRenvoyer: 25000, reserveMax: 3 },
   /** Les chantiers (v0.8) : ce qu'ils demandent, ce que gagne le constructeur, la marge du budget. */

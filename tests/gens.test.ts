@@ -1,7 +1,8 @@
 // Les gens (v0.7) : les traits, les relations, et les choix qui mélangent les deux (le test de la feuille de route :
 // « les couples se forment, les places vont aux bons candidats »).
 import { expect, it } from 'vitest';
-import { creerMonde, unPas, lirePanneau } from '../src/sim/monde';
+import { creerMonde, unPas } from '../src/sim/monde';
+import { lirePanneau } from '../src/sim/joueur';
 import { choisir } from '../src/sim/societe';
 import { affinite, avisDe, nouvellesRelations, passerUneHeure, palier } from '../src/sim/relations';
 import { pratiquer, traitsDeNaissance } from '../src/sim/traits';

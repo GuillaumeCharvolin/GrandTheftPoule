@@ -1,0 +1,197 @@
+// La société : ses données (les maisons, les places, les annonces, les tournées), sa création, les premières relations
+// et les petits outils partagés par les places, les familles et le pouvoir.
+import { type Pt } from '../geo';
+import { placer, type Habitant, type Placeur } from '../habitants';
+import { REGLAGES } from '../reglages';
+import { acte, avisDe, connaitre, nouvellesRelations, passerUneHeure, type Personne, type Relations } from '../relations';
+import { lireHeure, type Horloge } from '../temps';
+import { nouvelleLoi, type Loi } from '../loi';
+import type { Embuscade } from '../bandes';
+import { nouveauxChantiers, type Chantiers } from '../chantiers';
+import { nouvelleArdoise, type Ardoise } from '../ardoise';
+import pnjJson from '../../../docs/refonte/contenu/pnj.json';
+
+export const V = REGLAGES.vie;
+
+export interface Maison {
+  id: string; nom: string; royaume: string; stade: number;
+  /** L'id de son propriétaire ; null : au royaume (à vendre, ou logement de fonction). */
+  proprietaire: string | null;
+  /** Un logement de fonction (caserne, château…) : au rôle, pas à la personne (décidé). */
+  fonction: boolean;
+  /** Depuis quand elle est à vendre (jour) : une maison que personne n'achète voit son prix baisser (provisoire). */
+  aVendreDepuis: number;
+}
+
+/** Une place : un rôle, un grade, un lieu de travail, un logement de fonction ; et qui l'occupe. */
+export interface Place {
+  id: number; royaume: string; role: string; grade: string | null; travail: string | null;
+  logement: string | null; camp: string | null;
+  titulaire: string | null;
+  /** Depuis quand elle est libre (jour) : une place que personne ne prend voit son prix baisser. */
+  libreDepuis: number;
+  /** Une place de la réserve de la garde (v0.8 : recrutée quand le trésor le permet, renvoyée d'abord). */
+  reserve?: boolean;
+  /** Son dernier titulaire (V1 : pour la succession, le conjoint du roi mort). */
+  ancien?: string;
+}
+
+export interface Annonce {
+  sorte: 'place' | 'maison'; royaume: string; prix: number;
+  place?: Place; maison?: Maison;
+  /** Ce qu'il faut pour la prendre (si personne ne peut : elle reste affichée). */
+  condition?: string;
+  /** Ce qu'il faut avoir (décidé : une arme pour la garde). */
+  exige?: string;
+  texte: string;
+}
+
+export interface Tournee { royaume: string; collecteur: string; escorte: string | null; etapes: { maison: string; nom: string; point: Pt }[]; i: number; leve: number; maisons: number; taux: number; depuis: number }
+
+export interface Interaction { n: number; a: string; b: string; sorte: 'boivent' | 'disputent'; jusqua: number; ou: Pt }
+
+export interface Societe {
+  maisons: Maison[];
+  places: Place[];
+  /** L'ardoise des commandes (une par royaume, toutes ensemble). */
+  ardoise: Ardoise;
+  /** Les chantiers (v0.8). */
+  chantiers: Chantiers;
+  /** La loi (v0.9) : les témoins qui courent prévenir un garde, le journal des crimes. */
+  loi: Loi;
+  /** Les embuscades en cours (v0.9). */
+  embuscades: Embuscade[];
+  /** Les tournées de l'impôt en cours (v0.8). */
+  tournees: Tournee[];
+  /** Le joueur, pour la tournée de l'impôt (sa maison, sa bourse) ; branché par le monde. */
+  joueur?: { bourse: number; x: number; y: number };
+  /** Ce qui arrive au joueur du fait de la société (le monde le lui dit). */
+  evenementsJoueur: string[];
+  /** Le graphe des relations (v0.7) : qui pense quoi de qui (le joueur aussi, sous l'id « joueur »). */
+  relations: Relations;
+  /** Ce qui se passe entre les gens et qui se voit (v0.7) : deux amis qui boivent ensemble, deux ennemis qui se disputent. */
+  interactions: Interaction[];
+  placeur: Placeur;
+  /** Là où les barques des naufragés s'échouent. */
+  plage: Pt;
+  heureVue: number;
+  dernierNaufrage: number;
+  prochaineInteraction: number;
+  hasard: () => number;
+  journal: string[];
+  stats: { naissances: number; vieillesse: number; faim: number; couples: number; migrations: number; naufrages: number; places: number; maisons: number; parTerre: number; violence: number; bandits: number; retours: number };
+}
+
+/** Les échelles de grades (décidé : la chaise musicale, dans la garde, la noblesse, l'intendance et les bandes). */
+export const ECHELLES: Record<string, string[]> = {
+  garde: ['capitaine', 'sergent', 'garde', 'recrue'],
+  noblesse: ['roi', 'héritier', 'chevalier'],
+  intendant: ['intendant', 'clerc'],
+  bandit: ['chef', 'lieutenant', 'bandit'],
+};
+
+export const TAVERNES: Record<string, string> = { plaines: 'taverne_plaines', port: 'taverne_port', montagnes: 'taverne_montagnes', hors: 'auberge_relais' };
+
+export const NOMS_ROLES: Record<string, string> = {
+  fermier: 'un champ (fermier)', 'bûcheron': 'une coupe (bûcheron)', carrier: 'la carrière (carrier)', mineur: 'une fosse (mineur)',
+  berger: 'un troupeau (berger)', 'pêcheur': 'un bateau (pêcheur)', meunier: 'un moulin (meunier)', herboriste: "l'herboristerie",
+  tisserand: 'le tissage', tavernier: 'la taverne', outilleur: "l'atelier de l'outilleur", armurier: 'la forge', constructeur: 'le chantier (constructeur)',
+  marchand: 'un étal (marchand)', garde: 'la garde (recrue)', intendant: "l'intendance (clerc)", noblesse: 'la noblesse (chevalier)',
+};
+
+/** Les noms de famille des naufragés (ils arrivent sans rien, pas même un nom d'ici). */
+export const NOMS_NAUFRAGES = ['Lépave', 'Radeau', 'Bourrasque', 'Varech', 'Dérive', 'Brisant', 'Sablon', 'Écume', 'Grève', 'Laisse'];
+
+export function creerSociete(habitants: Habitant[], placeur: Placeur, plage: Pt, graine = 7): Societe {
+  const donnees = (pnjJson as unknown as { maisons: { id: string; royaume: string; stade: number; proprietaire: string; fonction?: boolean }[] }).maisons;
+  const maisons: Maison[] = donnees.map((m) => ({
+    id: m.id, royaume: m.royaume, stade: m.stade, fonction: !!m.fonction, aVendreDepuis: 0,
+    proprietaire: m.proprietaire === 'royaume' ? null : m.proprietaire,
+    nom: m.id.startsWith('maison_libre') ? `la maison libre (${m.royaume})` : placeur.t.batiments.find((b) => b.ref === m.id)?.nom ?? m.id,
+  }));
+  const places: Place[] = [];
+  for (const h of habitants) {
+    const p = h.p;
+    if (p.role === 'journalier') continue;
+    const m = maisons.find((x) => x.id === p.maison);
+    places.push({ id: places.length, royaume: p.royaume, role: p.role, grade: p.grade, travail: p.travail, logement: m?.fonction ? m.id : null, camp: p.role === 'bandit' ? p.maison : null, titulaire: p.id, libreDepuis: 0 });
+  }
+  let graineCourante = graine;
+  const hasard = () => { graineCourante = (graineCourante + 0x6d2b79f5) | 0; let t = graineCourante; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return {
+    maisons, places, ardoise: nouvelleArdoise(), relations: premieresRelations(habitants), interactions: [], chantiers: nouveauxChantiers(), loi: nouvelleLoi(), embuscades: [], tournees: [], evenementsJoueur: [], placeur, plage, heureVue: -1, dernierNaufrage: -999, prochaineInteraction: 1, hasard, journal: [],
+    stats: { naissances: 0, vieillesse: 0, faim: 0, couples: 0, migrations: 0, naufrages: 0, places: 0, maisons: 0, parTerre: 0, violence: 0, bandits: 0, retours: 0 },
+  };
+}
+
+/** Ce qu'il faut pour juger quelqu'un : ses traits, sa famille, son rôle. */
+export const personne = (h: Habitant): Personne => ({ id: h.p.id, traits: h.vie.traits, famille: [...(h.p.parents ?? []), ...(h.p.conjoint ? [h.p.conjoint] : [])], role: h.p.role });
+
+/** Au départ, on connaît ceux avec qui l'on vit, travaille ou passe ses soirées, et sa famille. */
+function premieresRelations(habitants: Habitant[]): Relations {
+  const r = nouvellesRelations();
+  const groupes = new Map<string, Habitant[]>();
+  const mettre = (k: string, h: Habitant) => { const g = groupes.get(k) ?? []; g.push(h); groupes.set(k, g); };
+  for (const h of habitants) {
+    mettre(`maison:${h.p.maison}`, h);
+    if (h.travail) mettre(`travail:${h.travail.nom}:${h.p.royaume}`, h);
+    mettre(`soir:${h.soiree.nom}`, h);
+    if (h.p.equipe) mettre(`equipe:${h.p.equipe}`, h);
+  }
+  for (const g of groupes.values()) {
+    if (g.length > 40) continue;
+    for (const x of g) for (const y of g) if (x !== y) connaitre(r, personne(x), personne(y), REGLAGES.relations.collegues);
+  }
+  return r;
+}
+
+/** Une heure passée : ceux qui sont ensemble (au même endroit) apprennent à se connaître (décidé : lentement). */
+export function heureEnsemble(soc: Societe, habitants: Habitant[], horloge: Horloge, h24: number, joueur?: Personne & { x: number; y: number }): void {
+  const d = REGLAGES.relations.distance, cases = new Map<string, (Personne & { x: number; y: number })[]>();
+  const gens: (Personne & { x: number; y: number })[] = vivants(habitants).map((h) => ({ ...personne(h), x: h.x, y: h.y }));
+  if (joueur) gens.push(joueur);
+  for (const g of gens) { const k = `${Math.floor(g.x / d)},${Math.floor(g.y / d)}`; const c = cases.get(k) ?? []; c.push(g); cases.set(k, c); }
+  for (const g of gens) {
+    const cx = Math.floor(g.x / d), cy = Math.floor(g.y / d);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of cases.get(`${cx + i},${cy + j}`) ?? []) {
+      if (o.id <= g.id || Math.hypot(o.x - g.x, o.y - g.y) > d) continue;
+      passerUneHeure(soc.relations, g, o);
+      // Le soir, ça se voit : deux amis boivent ensemble, deux ennemis se disputent (et ça n'arrange rien).
+      if (h24 >= 18 && h24 < 23 && g.id !== 'joueur' && o.id !== 'joueur' && soc.hasard() < REGLAGES.relations.chanceDeSeVoir) {
+        const P = REGLAGES.relations.paliers, ab = avisDe(soc.relations, g.id, o.id), ba = avisDe(soc.relations, o.id, g.id);
+        const sorte = ab >= P.ami && ba >= P.ami ? 'boivent' : ab <= P.hostile || ba <= P.hostile ? 'disputent' : null;
+        if (sorte) {
+          soc.interactions.push({ n: soc.prochaineInteraction++, a: g.id, b: o.id, sorte, jusqua: horloge.t + REGLAGES.dureeJournee / 24, ou: [(g.x + o.x) / 2, (g.y + o.y) / 2] });
+          if (sorte === 'disputent') { acte(soc.relations, g, o, -REGLAGES.relations.dispute, 'une dispute'); acte(soc.relations, o, g, -REGLAGES.relations.dispute, 'une dispute'); }
+        }
+      }
+    }
+  }
+}
+
+export const jourDe = (horloge: Horloge) => horloge.t / REGLAGES.dureeJournee;
+
+export const ageDe = (h: Habitant, horloge: Horloge): number => (jourDe(horloge) - h.vie.naissance) / V.anneeEnJours;
+
+export const vivants = (habitants: Habitant[]) => habitants.filter((h) => !h.eco.mort);
+
+
+export const il = (h: Habitant) => (h.p.genre === 'F' ? 'elle' : 'il');
+
+export const maisonA = (soc: Societe, id: string): Maison | undefined => soc.maisons.find((m) => m.proprietaire === id && !m.fonction);
+
+export const occupantsDe = (habitants: Habitant[], maison: string) => habitants.filter((h) => !h.eco.mort && h.p.maison === maison);
+
+export const estTaverne = (ref: string) => Object.values(TAVERNES).includes(ref);
+
+export function noter(soc: Societe, horloge: Horloge, texte: string): void {
+  soc.journal.push(`jour ${lireHeure(horloge).jour} : ${texte}`);
+  if (soc.journal.length > 400) soc.journal.splice(0, soc.journal.length - 400);
+}
+
+/** Emménager quelque part : on y prend un lit (le suivant), et l'on recalcule sa journée. */
+export function emmenager(soc: Societe, habitants: Habitant[], h: Habitant, maison: string): void {
+  h.p.maison = maison;
+  const rang = occupantsDe(habitants, maison).filter((o) => o !== h).length;
+  placer(h, soc.placeur, rang);
+}

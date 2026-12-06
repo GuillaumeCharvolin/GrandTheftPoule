@@ -2,10 +2,11 @@
 // on n'y lit que ce qu'on a vu ou appris, avec où et quand.
 import Phaser from 'phaser';
 import { COTE_VUE, ORIGINE_VUE, CASE_VUE } from '../sim/carnet';
-import { commandesDuJoueur, type Monde } from '../sim/monde';
+import { type Monde } from '../sim/monde';
+import { commandesDuJoueur } from '../sim/joueur';
 import { OBJETS } from '../sim/objets';
 import { REGLAGES } from '../sim/reglages';
-import { avisDe, avisEnMots, lien } from '../sim/relations';
+import { avisEnMots, lien } from '../sim/relations';
 import { ageDe, maisonA } from '../sim/societe';
 import { effetTrait, METIERS, nomTrait } from '../sim/traits';
 import { oeufs } from './panneaux';
@@ -127,7 +128,6 @@ export class PanneauCarnet {
         if (!c.savoirs.size) L.push('Rien encore.');
         for (const s of c.savoirs.values()) { L.push(`${s.titre.toUpperCase()} (${s.appris})`); for (const l of s.lignes) L.push(`   ${l}`); }
         L.push('', 'Qui tient la poule : tu ne le sais pas (bientôt).');
-        void avisDe;
         break;
       }
       case 'Le journal':
@@ -154,10 +154,8 @@ export class PanneauCarnet {
     }
     this.c.add(g);
     // Les lieux connus, et soi.
-    for (const l of c.lieux.values()) void l;
     const moi = s.add.circle(ox + (m.joueur.x - t.x0) * pxu, oy + (m.joueur.y - t.y0) * pxu, 5, 0xf2c94c).setStrokeStyle(2, 0x2b2116);
     this.c.add(moi);
     this.c.add(s.add.text(z.x + z.w, z.y, `Les lieux connus :\n${[...c.lieux.values()].map((l) => `• ${l.nom}`).join('\n') || '(aucun)'}`, { fontFamily: POLICE, fontSize: '12px', color: '#2b2116', align: 'right' }).setOrigin(1, 0));
-    void REGLAGES;
   }
 }

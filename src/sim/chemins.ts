@@ -29,11 +29,11 @@ export function construireNavigation(t: Terrain): Navigation {
   };
 }
 
-export const celluleDe = (nv: Navigation, x: number, y: number): number => {
+const celluleDe = (nv: Navigation, x: number, y: number): number => {
   const i = Math.floor((x - nv.t.x0) / nv.c), j = Math.floor((y - nv.t.y0) / nv.c);
   return i < 0 || j < 0 || i >= nv.m || j >= nv.m ? -1 : j * nv.m + i;
 };
-export const centreDe = (nv: Navigation, k: number): Pt => {
+const centreDe = (nv: Navigation, k: number): Pt => {
   const i = k % nv.m, j = (k - i) / nv.m;
   return [nv.t.x0 + (i + 0.5) * nv.c, nv.t.y0 + (j + 0.5) * nv.c];
 };

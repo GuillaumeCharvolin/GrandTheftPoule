@@ -3,7 +3,7 @@
 // la gardent le plus longtemps) ; usé, on la vend au plus offrant (pas à la guilde, qui refuse). Le roi du royaume essaie de la
 // racheter, jusqu'à aller négocier lui-même. Le chef de bande la prend aux siens. On l'apprend par les yeux : celui qui la tient
 // l'emporte avec lui. Un roi qui l'a perdue écrit « retrouver la poule » sur l'ardoise : un haut fait.
-import type { Habitant } from './habitants';
+import { nom, type Habitant } from './habitants';
 import { estKo, noter } from './loi';
 import type { Monde } from './monde';
 import { ajouter, compter, retirer } from './objets';
@@ -33,7 +33,6 @@ export function detenteur(m: Monde): { joueur: boolean; h: Habitant | null; roya
   return { joueur: false, h, royaume: h?.p.royaume ?? 'hors' };
 }
 const estRoi = (h: Habitant | null) => !!h && h.p.role === 'noblesse' && h.p.grade === 'roi';
-const nomH = (h: Habitant) => `${h.p.prenom} ${h.p.nom}`;
 const roiDe = (m: Monde, r: string) => m.habitants.find((h) => !h.eco.mort && h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === r);
 
 /** La valeur de la poule : … jours de ponte (le prix qu'on en demande). */
@@ -50,7 +49,7 @@ export function donner(m: Monde, a: string, raison: string): void {
   const apres = detenteur(m);
   if (roiAvant && !(estRoi(apres.h) && apres.h!.p.royaume === roiAvant)) { m.poule.cherchee = roiAvant; m.poule.connue[roiAvant] = ''; }
   if (estRoi(apres.h) && m.poule.cherchee === apres.h!.p.royaume) m.poule.cherchee = null;
-  noterPoule(m, `la poule passe ${a === 'joueur' ? 'au naufragé' : `à ${apres.h ? nomH(apres.h) : a}`} (${raison})`);
+  noterPoule(m, `la poule passe ${a === 'joueur' ? 'au naufragé' : `à ${apres.h ? nom(apres.h) : a}`} (${raison})`);
 }
 
 /** Chaque matin : l'usure de celui qui la tient (décidé : bien plus vite selon qui l'on est ; les rois la gardent le plus longtemps). */
@@ -69,10 +68,10 @@ export function userPoule(m: Monde): void {
   const o = offres[0];
   if (o && (!marchand || o.prix >= marchand.eco.bourse * 0.8 || h.p.role !== 'bandit')) {
     m.economie.tresors[o.r] -= o.prix; payer(m, h, o.prix);
-    donner(m, o.roi!.p.id, `vendue au roi ${o.roi!.p.prenom} (${o.r}) pour ${o.prix} œufs : ${nomH(h)} était usé${h.p.genre === 'F' ? 'e' : ''}`);
+    donner(m, o.roi!.p.id, `vendue au roi ${o.roi!.p.prenom} (${o.r}) pour ${o.prix} œufs : ${nom(h)} était usé${h.p.genre === 'F' ? 'e' : ''}`);
   } else if (marchand) {
     const prix = Math.floor(marchand.eco.bourse * 0.8); marchand.eco.bourse -= prix; payer(m, h, prix);
-    donner(m, marchand.p.id, `vendue au marchand ${nomH(marchand)} pour ${prix} œufs : ${nomH(h)} était usé${h.p.genre === 'F' ? 'e' : ''}`);
+    donner(m, marchand.p.id, `vendue au marchand ${nom(marchand)} pour ${prix} œufs : ${nom(h)} était usé${h.p.genre === 'F' ? 'e' : ''}`);
   }
 }
 /** Le vendeur est payé (un roi : au trésor). */
@@ -109,13 +108,13 @@ export function voirLaPoule(m: Monde): void {
   for (const g of m.habitants) {
     if (g.eco.mort || g.p.role !== 'garde' || estKo(g, t) || !['plaines', 'port', 'montagnes'].includes(g.p.royaume)) continue;
     if (Math.hypot(g.x - h.x, g.y - h.y) > P.voir) continue;
-    if (!m.poule.connue[g.p.royaume]) noterPoule(m, `le garde ${g.p.prenom} (${g.p.royaume}) voit la poule chez ${nomH(h)} et le dit à son roi`);
-    m.poule.connue[g.p.royaume] = `chez ${nomH(h)}, vue le jour ${lireHeure(m.horloge).jour}`;
+    if (!m.poule.connue[g.p.royaume]) noterPoule(m, `le garde ${g.p.prenom} (${g.p.royaume}) voit la poule chez ${nom(h)} et le dit à son roi`);
+    m.poule.connue[g.p.royaume] = `chez ${nom(h)}, vue le jour ${lireHeure(m.horloge).jour}`;
   }
   if (Math.hypot(m.joueur.x - h.x, m.joueur.y - h.y) < P.voir) {
     const c = m.joueur.carnet;
     const deja = c.savoirs.get('poule')?.lignes[0];
-    const ligne = `Tu as vu la poule chez ${nomH(h)} (${h.p.role}${h.p.role === 'bandit' ? `, ${h.p.maison.replace('camp_', 'bande du ')}` : `, ${h.p.royaume}`}).`;
+    const ligne = `Tu as vu la poule chez ${nom(h)} (${h.p.role}${h.p.role === 'bandit' ? `, ${h.p.maison.replace('camp_', 'bande du ')}` : `, ${h.p.royaume}`}).`;
     if (deja !== ligne) { c.savoirs.set('poule', { titre: 'la poule', lignes: [ligne], appris: `de tes yeux, jour ${lireHeure(m.horloge).jour}` }); m.evenements.push(`🐔 ${ligne}`); }
   }
 }
@@ -126,7 +125,7 @@ export function voirLaPoule(m: Monde): void {
 export function volerPoule(m: Monde, h: Habitant): string {
   if (m.economie.pouleChez !== h.p.id) return '';
   if (compter(m.joueur.sac, 'poule') === 0 && !m.joueur.sac.cases.some((c) => !c)) return 'Plus de place dans ton sac.';
-  donner(m, 'joueur', `volée par le naufragé à ${nomH(h)}`);
+  donner(m, 'joueur', `volée par le naufragé à ${nom(h)}`);
   acte(m.societe.relations, personne(h), { id: 'joueur', traits: m.joueur.traits }, -60, 'tu lui as volé la poule');
   return 'Tu prends la poule ! Elle pondra pour toi chaque matin… mais on va la chercher.';
 }

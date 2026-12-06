@@ -1,6 +1,7 @@
 // Le joueur (v0.5) : le naufragé sans rien ramasse du bois à la main, le vend au marché, s'achète du pain et le mange.
 import { expect, it } from 'vitest';
-import { acheterJoueur, creerMonde, recolterJoueur, recolteIci, vendreJoueur } from '../src/sim/monde';
+import { creerMonde } from '../src/sim/monde';
+import { acheterJoueur, recolterJoueur, recolteIci, vendreJoueur } from '../src/sim/joueur';
 import { compter } from '../src/sim/objets';
 import { manger } from '../src/sim/economie';
 import { REGLAGES } from '../src/sim/reglages';
@@ -36,7 +37,8 @@ it("une besace achetée se met sur le dos : 12 cases", () => {
 }, 30_000);
 
 // ─── v0.6 : l'ardoise, la maison, la place ───
-import { avancer, dormir, lireArdoise, livrerJoueur, maisonIci, prendreSurArdoise, recolteIci as recolteAvecPlace } from '../src/sim/monde';
+import { avancer } from '../src/sim/monde';
+import { dormir, lireArdoise, livrerJoueur, maisonIci, prendreSurArdoise, recolteIci as recolteAvecPlace } from '../src/sim/joueur';
 import { ajouter as ajouterObjet } from '../src/sim/objets';
 import { lireHeure } from '../src/sim/temps';
 import { maisonA } from '../src/sim/societe';

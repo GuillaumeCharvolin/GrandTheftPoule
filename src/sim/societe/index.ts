@@ -1,0 +1,76 @@
+// La société (v0.6) : les âges, la mort et l'héritage, les maisons, les places et la chaise musicale, la louée,
+// les couples et les naissances, les lits de la taverne, les migrations, les naufragés (S9, S12, S13).
+// Ce fichier règle la vie sociale heure par heure ; le détail est dans commun, places, familles et pouvoir.
+import { type Economie } from '../economie';
+import { type Habitant } from '../habitants';
+import { REGLAGES } from '../reglages';
+import { ajouterTrait } from '../traits';
+import { oublier, type Personne } from '../relations';
+import { lireHeure, type Horloge } from '../temps';
+import { avancerChantiers } from '../chantiers';
+import { echeances, ecrireCommandes, livraisonsPnj } from '../ardoise';
+import { V, type Societe, heureEnsemble, ageDe, vivants } from './commun';
+import { annonces, chaiseMusicale, louee, migrations } from './places';
+import { enterrer, maisonsAVendre, enfantsQuiPartent, couples, naissances, lits, naufrages } from './familles';
+import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, commencerTournees, avancerTournees, reserveDeLaGarde } from './pouvoir';
+
+export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, joueur?: Personne & { x: number; y: number }): void {
+  const { jour: jourCourant, heure: heureCourante } = lireHeure(horloge);
+  livraisonsPnj(soc.ardoise, habitants, jourCourant);
+  // La louée : ceux qui passent à la taverne entre 7 h et 8 h sont candidats (même s'ils arrivent du hameau à la dernière minute).
+  if (heureCourante >= 7 && heureCourante < 8.3) for (const h of habitants) {
+    if (h.eco.mort || h.p.role !== 'journalier' || h.vie.louee === jourCourant) continue;
+    if (Math.hypot(h.x - h.taverne[0], h.y - h.taverne[1]) < 2) h.vie.louee = jourCourant;
+  }
+  avancerTournees(soc, habitants, eco, horloge);
+  const heureAbs = Math.floor(horloge.t / (REGLAGES.dureeJournee / 24));
+  if (heureAbs === soc.heureVue) return;
+  soc.heureVue = heureAbs;
+  const h24 = heureAbs % 24, jour = Math.floor(heureAbs / 24) + 1;
+
+  // Quand on atteint 50 ans · Alors on meurt de vieillesse (décidé).
+  for (const h of habitants) if (!h.eco.mort && ageDe(h, horloge) >= V.ageVieux) ajouterTrait(h.vie.traits, 'vieux');
+  for (const h of habitants) if (!h.eco.mort && ageDe(h, horloge) >= V.ageMort) { h.eco.mort = true; h.eco.course = null; h.vie.cause = 'vieillesse'; }
+  // Les morts (de vieillesse ou de faim) : l'héritage, la place qui se libère.
+  for (const h of habitants) if (h.eco.mort && !h.vie.enterre) enterrer(soc, habitants, eco, horloge, h);
+  // Une place dont le titulaire a changé de rôle (le marchand ruiné, par exemple) se libère.
+  for (const pl of soc.places) if (pl.titulaire && pl.titulaire !== 'joueur') {
+    const t = habitants.find((x) => x.p.id === pl.titulaire);
+    if (!t || t.eco.mort || t.p.role !== pl.role) { pl.titulaire = null; pl.libreDepuis = jour; }
+  }
+
+  soc.interactions = soc.interactions.filter((x) => x.jusqua > horloge.t);
+  heureEnsemble(soc, habitants, horloge, h24, joueur);
+  if (h24 === 0) oublier(soc.relations);
+  ecrireCommandes(soc.ardoise, eco, jour);
+  if (h24 === 0) echeances(soc.ardoise, habitants, jour);
+  avancerChantiers(soc.chantiers, eco, habitants, horloge, h24, (c) => finirChantier(soc, habitants, eco, horloge, c));
+  if (h24 === 10) { proprietairesQuiAgrandissent(soc, habitants, eco, horloge); if (jour % 5 === 2) leRoiConstruit(soc, habitants, eco, horloge); }
+  if (h24 === 9 && jour % 5 === 0) commencerTournees(soc, habitants, horloge);
+  if (h24 === 6 && jour % 5 === 1) reserveDeLaGarde(soc, habitants, eco, horloge);
+  if (h24 === 6) { chaiseMusicale(soc, habitants, eco, horloge); naufrages(soc, habitants, horloge, jour); }
+  // Le capitaine recrute : les journaliers le savent (ils iront s'acheter une arme).
+  eco.gardeRecrute = new Set(annonces(soc).filter((a) => a.sorte === 'place' && a.place?.role === 'garde').map((a) => a.royaume));
+  if (h24 === 9) louee(soc, habitants, eco, horloge);
+  if (h24 === 9) { maisonsAVendre(soc, habitants, eco, horloge); enfantsQuiPartent(soc, habitants, horloge); migrations(soc, habitants, horloge, jour); }
+  if (h24 === 21) { couples(soc, habitants, horloge); naissances(soc, habitants, horloge, jour); }
+  if (h24 === 22) lits(soc, habitants, eco);
+}
+
+/** Le tableau de bord (mode triche) : la population, par royaume. */
+export function population(soc: Societe, habitants: Habitant[], horloge: Horloge): Record<string, { gens: number; enfants: number; journaliers: number; places: number; maisons: number }> {
+  const r: Record<string, { gens: number; enfants: number; journaliers: number; places: number; maisons: number }> = {};
+  for (const k of ['plaines', 'port', 'montagnes', 'hors', 'bandits']) r[k] = { gens: 0, enfants: 0, journaliers: 0, places: 0, maisons: 0 };
+  for (const h of vivants(habitants)) {
+    const k = h.p.role === 'bandit' ? 'bandits' : h.p.royaume;
+    r[k].gens++;
+    if (ageDe(h, horloge) < V.ageAdulte) r[k].enfants++;
+    if (h.p.role === 'journalier') r[k].journaliers++;
+  }
+  for (const a of annonces(soc)) { if (a.sorte === 'place' && !a.condition) r[a.royaume].places++; if (a.sorte === 'maison') r[a.royaume].maisons++; }
+  return r;
+}
+
+export { TAVERNES, NOMS_ROLES, ageDe, maisonA, personne, creerSociete, type Maison, type Place, type Annonce, type Tournee, type Interaction, type Societe } from './commun';
+export { annonces, choisir, prendrePlace } from './places';
+export { brancher } from './pouvoir';

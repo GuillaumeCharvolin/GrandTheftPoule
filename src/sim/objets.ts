@@ -7,7 +7,7 @@ export type IdObjet =
   | 'farine' | 'pain' | 'plat_poisson' | 'plat_mouton' | 'pain_poisson' | 'pain_mouton' | 'biere' | 'potion'
   | 'outil' | 'outil_pierre' | 'outil_fer' | 'arme' | 'besace' | 'sac' | 'sac_marchand' | 'poule';
 
-export interface DefObjet {
+interface DefObjet {
   nom: string; icone: string;
   /** La pile : combien dans une case (décidé : 5 bûches, 5 pierres, 20 gerbes…). Les objets fabriqués : 1. */
   pile: number;
@@ -50,9 +50,8 @@ export const PALIER_OUTIL: Partial<Record<IdObjet, number>> = { outil: 1, outil_
 export const OUTILS: IdObjet[] = ['outil', 'outil_pierre', 'outil_fer'];
 /** Le meilleur outil du sac (son palier), ou 0 : à la main. */
 export const meilleurOutil = (s: Sac): number => Math.max(0, ...OUTILS.filter((id) => compter(s, id) > 0).map((id) => PALIER_OUTIL[id]!));
-export const NOURRITURES = (Object.keys(OBJETS) as IdObjet[]).filter((k) => OBJETS[k].nourrit && k !== 'biere');
 
-export interface Case { id: IdObjet; n: number }
+interface Case { id: IdObjet; n: number }
 /** Les quatre tailles (décidé) : les poches 6, la besace 12, le sac 18, le sac de marchand 30. */
 export type TailleSac = 'poches' | 'besace' | 'sac' | 'sac_marchand';
 export interface Sac { taille: TailleSac; cases: (Case | null)[] }

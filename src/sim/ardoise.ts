@@ -30,7 +30,7 @@ export interface Ardoise { commandes: Commande[]; prochainId: number; journal: s
 export const nouvelleArdoise = (): Ardoise => ({ commandes: [], prochainId: 1, journal: [], stats: { ecrites: 0, livrees: 0, echues: 0 }, ratesDuJoueur: [] });
 
 /** Ce qu'un journalier sait récolter à la main (décidé : le bois, et les herbes des forêts qui ne sont à personne). */
-export const A_LA_MAIN: IdObjet[] = ['buche', 'herbes'];
+const A_LA_MAIN: IdObjet[] = ['buche', 'herbes'];
 
 /** Les besoins sans vendeur deviennent des commandes (une seule par boutique et par objet). */
 export function ecrireCommandes(ar: Ardoise, eco: Economie, jour: number): void {
@@ -116,7 +116,7 @@ export function livraisonsPnj(ar: Ardoise, habitants: Habitant[], jour: number):
 }
 
 /** Où récolter un objet à la main, au plus près : le bois dans un bois, les herbes dans la forêt noire ou celle du nord. */
-export function ouRecolter(t: Terrain, objet: IdObjet, pres: Pt): Pt {
+function ouRecolter(t: Terrain, objet: IdObjet, pres: Pt): Pt {
   const sortes = objet === 'herbes' ? [1, 2] : [0];
   let best: Pt = pres, d = Infinity;
   for (const a of t.arbres) {

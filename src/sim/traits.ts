@@ -8,8 +8,7 @@ export const CARACTERES: [string, string][] = [
   ['travailleur', 'paresseux'], ['économe', 'dépensier'], ['courageux', 'peureux'], ['honnête', 'sans scrupules'],
   ['sociable', 'solitaire'], ['ambitieux', 'casanier'], ['gourmand', 'sobre'],
 ];
-export const CORPS: [string, string][] = [['fort', 'frêle']];
-export const HISTOIRE = ['a connu la faim', 'a été ruiné', 'a été bandit', 'a perdu son conjoint'];
+const CORPS: [string, string][] = [['fort', 'frêle']];
 /** Les métiers où l'on devient habile par la pratique. */
 export const METIERS = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'herboriste', 'meunier', 'tisserand', 'outilleur', 'armurier', 'constructeur', 'marchand', 'tavernier'];
 
@@ -52,7 +51,7 @@ export function effetTrait(t: string): string {
 
 export const a = (traits: string[] | undefined, t: string): boolean => !!traits?.includes(t);
 /** Le contraire d'un trait de caractère ou de corps (ou rien). */
-export function contraire(t: string): string | null {
+function contraire(t: string): string | null {
   for (const [x, y] of [...CARACTERES, ...CORPS]) { if (t === x) return y; if (t === y) return x; }
   return null;
 }

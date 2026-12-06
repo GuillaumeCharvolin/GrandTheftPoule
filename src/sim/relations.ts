@@ -6,7 +6,7 @@ import { a, CARACTERES } from './traits';
 
 const R = REGLAGES.relations;
 
-export interface Lien {
+interface Lien {
   /** L'avis, de -100 (ennemi) à 100 (proche). */
   avis: number;
   /** L'avis de départ, que donnent les traits et la famille (l'avis y revient, lentement, quand les souvenirs s'effacent). */

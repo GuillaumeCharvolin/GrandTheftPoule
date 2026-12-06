@@ -1,7 +1,8 @@
 // La scène du monde : l'île dessinée par morceaux, le joueur, la caméra.
 import Phaser from 'phaser';
 import type { Habitant } from '../sim/habitants';
-import { avancer, boutiqueProche, creerMonde, prologue, dormir, lirePanneau, recolteIci, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, taverneIci, type Monde } from '../sim/monde';
+import { avancer, creerMonde, prologue, type Monde } from '../sim/monde';
+import { boutiqueProche, dormir, lirePanneau, recolteIci, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, taverneIci } from '../sim/joueur';
 import { ageDe } from '../sim/societe';
 import { pnjProche } from '../sim/dialogue';
 import { frapper } from '../sim/loi';

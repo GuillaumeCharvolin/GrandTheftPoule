@@ -4,7 +4,8 @@
 import { apprendreLien } from './carnet';
 import { ouverte, prixVente, tauxImpot, venteDans, type Boutique } from './economie';
 import type { Habitant } from './habitants';
-import { annoncer, moi, quand, taverneIci, type Monde } from './monde';
+import { annoncer, quand, type Monde } from './monde';
+import { moi, taverneIci } from './joueur';
 import { OBJETS, type IdObjet } from './objets';
 import { REGLAGES } from './reglages';
 import { acte, avisDe, avisEnMots, lien, palier } from './relations';
@@ -25,7 +26,7 @@ export function pnjProche(m: Monde): Habitant | null {
   return best;
 }
 
-export interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'voler' | 'pardon' | 'volerPoule' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' }
+interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'voler' | 'pardon' | 'volerPoule' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' }
 export interface Dialogue {
   h: Habitant; titre: string; place: string; traits: string[]; avis: string; fait: string; dit: string[]; actions: ActionDialogue[];
   boutique: Boutique | null;

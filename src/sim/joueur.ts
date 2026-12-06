@@ -1,0 +1,249 @@
+// Ce que le joueur fait : regarder, récolter, acheter et vendre, prendre une place ou une commande sur l'ardoise,
+// dormir chez soi, lire les panneaux, fabriquer.
+import { ILE } from './donnees';
+import { acheterA, ouverte, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
+import { livrer, prendreCommandeJoueur, type Commande } from './ardoise';
+import { annonces, maisonA, personne, TAVERNES, type Annonce } from './societe';
+import { ajouter, changerDeSac, compter, meilleurOutil, OBJETS, place, retirer, type IdObjet, type TailleSac } from './objets';
+import { estLaLouee, lireHeure } from './temps';
+import { effetTrait, facteurTravail, nomTrait, pratiquer } from './traits';
+import { noterJournal, voir, voirZone } from './carnet';
+import { acte } from './relations';
+import { estBanni } from './loi';
+import { endroit, type Endroit } from './lieux';
+import { REGLAGES } from './reglages';
+import { Sol, solA, type Panneau, type PointDeVue } from './terrain';
+import { annoncer, quand, type Monde } from './monde';
+
+/** Le point de vue le plus proche, s'il est à portée de main. */
+export function pointDeVueProche(m: Monde): PointDeVue | null {
+  let best: PointDeVue | null = null, d = REGLAGES.porteeAction + 0.35;
+  for (const p of m.terrain.pointsDeVue) {
+    const dd = Math.hypot(p.x - m.joueur.x, p.y - m.joueur.y);
+    if (dd < d) { d = dd; best = p; }
+  }
+  return best;
+}
+
+/** Monter sur un point de vue (ou en redescendre). */
+export function monterOuDescendre(m: Monde): void {
+  if (m.joueur.enHaut) { m.joueur.enHaut = null; return; }
+  m.joueur.enHaut = pointDeVueProche(m);
+}
+
+export const ouSuisJe = (m: Monde): Endroit => endroit(m.joueur.x, m.joueur.y);
+
+
+// ─── Ce que le joueur peut faire (v0.5) ───
+
+/** La boutique devant laquelle on se tient (et qui est ouverte : quelqu'un la tient). */
+export function boutiqueProche(m: Monde): Boutique | null {
+  let best: Boutique | null = null, d = REGLAGES.porteeAction + 0.3;
+  for (const b of m.economie.boutiques) {
+    const dd = Math.hypot(b.point[0] - m.joueur.x, b.point[1] - m.joueur.y);
+    // Un banni ne commerce plus dans le royaume (décidé).
+    if (dd < d && ouverte(b) && !estBanni(m, b.royaume)) { d = dd; best = b; }
+  }
+  return best;
+}
+
+/** Ce qu'on peut récolter à la main ici (décidé : le journalier récolte à la main ; les forêts n'appartiennent à personne). */
+export function recolteIci(m: Monde): IdObjet | null {
+  // À sa place (un champ, une coupe, un bateau…) : ce que le métier récolte.
+  const pl = m.joueur.place;
+  if (pl && Math.hypot(pl.point[0] - m.joueur.x, pl.point[1] - m.joueur.y) < REGLAGES.vie.porteePlace) return RECOLTE[pl.place.role]?.[0] ?? null;
+  const s = solA(m.terrain, m.joueur.x, m.joueur.y);
+  if (s === Sol.Foret) return 'buche';
+  if (s === Sol.ForetDense || s === Sol.ForetColline) return 'herbes';
+  return null;
+}
+
+/** Récolter à la main, tant qu'on tient E : une bûche ou des herbes de temps en temps (au rythme d'un journalier). */
+export function recolterJoueur(m: Monde, dt: number): IdObjet | null {
+  const j = m.joueur, id = recolteIci(m);
+  if (!id || (j.recolte && j.recolte.id !== id)) { j.recolte = null; return null; }
+  j.recolte ??= { id, progres: 0 };
+  // Avec un outil dans le sac, on récolte comme un ouvrier (palier 1) ; sinon, à la main (décidé).
+  const E = REGLAGES.economie, parHeure = (E.recolte[id] ?? 1) * E.palier[meilleurOutil(j.sac)];
+  const role = m.joueur.place && RECOLTE[m.joueur.place.place.role]?.includes(id) ? m.joueur.place.place.role : 'journalier';
+  const heures = (dt * m.triche.vitesseTemps) / (REGLAGES.dureeJournee / 24);
+  j.recolte.progres += heures * parHeure * facteurTravail(j.traits, role);
+  // La pratique : à force de travailler à sa place, on y devient habile (v0.7).
+  const gagne = pratiquer(j.traits, j.pratique, role, heures);
+  if (gagne) annoncer(m, `Tu deviens ${nomTrait(gagne)} : ${effetTrait(gagne)}.`);
+  if (j.recolte.progres >= 1) {
+    j.recolte.progres -= 1;
+    return ajouter(j.sac, id, 1) ? id : null;
+  }
+  return null;
+}
+
+const SACS: Partial<Record<IdObjet, TailleSac>> = { besace: 'besace', sac: 'sac', sac_marchand: 'sac_marchand' };
+
+/** Acheter à une boutique (un sac acheté se met tout de suite sur le dos). */
+export function acheterJoueur(m: Monde, b: Boutique, id: IdObjet, n = 1): number {
+  const k = acheterA(m.economie, b, m.joueur.sac, m.joueur, id, n);
+  if (k && SACS[id]) { retirer(m.joueur.sac, id, 1); changerDeSac(m.joueur.sac, SACS[id]!); }
+  if (k) actesDesTenanciers(m, b, REGLAGES.relations.commercer, 'tu lui achètes');
+  return k;
+}
+
+export function vendreJoueur(m: Monde, b: Boutique, id: IdObjet, n = 1): number {
+  const k = vendreA(m.economie, b, m.joueur.sac, m.joueur, id, n);
+  if (k) actesDesTenanciers(m, b, REGLAGES.relations.commercer, 'tu lui vends');
+  return k;
+}
+
+/** Un acte du joueur envers ceux qui tiennent une boutique (ils s'en souviennent). */
+function actesDesTenanciers(m: Monde, b: Boutique, delta: number, pourquoi: string): void {
+  for (const h of b.tenanciers) if (!h.eco.mort) acte(m.societe.relations, personne(h), moi(m), delta, pourquoi);
+}
+
+/** Le joueur, tel que les autres le jugent. */
+export const moi = (m: Monde) => ({ id: 'joueur', traits: m.joueur.traits, role: m.joueur.place?.place.role ?? 'journalier' });
+
+export const prixPourAcheter = (m: Monde, b: Boutique, id: IdObjet) => prixVente(m.economie, b, id);
+
+export const prixPourVendre = (m: Monde, b: Boutique, id: IdObjet) => prixAchat(m.economie, b, id);
+
+export const nomObjet = (id: IdObjet) => OBJETS[id];
+
+// ─── La taverne, l'ardoise, la louée (v0.6) ───
+
+/** La taverne où l'on est (dedans, ou devant la porte) : son royaume. */
+export function taverneIci(m: Monde): string | null {
+  for (const [royaume, ref] of Object.entries(TAVERNES)) {
+    const b = m.terrain.batiments.find((x) => x.ref === ref);
+    if (!b) continue;
+    const { x, y } = m.joueur;
+    if ((Math.abs(x - b.x) <= b.w / 2 + 0.1 && Math.abs(y - b.y) <= b.h / 2 + 0.1) || Math.hypot(x - b.porte[0], y - b.porte[1]) < 0.5) return royaume;
+  }
+  return null;
+}
+
+/** L'ardoise d'une taverne : les commandes du royaume, et les annonces (places, maisons). */
+export function lireArdoise(m: Monde, royaume: string): { commandes: Commande[]; annonces: Annonce[] } {
+  return { commandes: m.societe.ardoise.commandes.filter((c) => c.royaume === royaume), annonces: annonces(m.societe, royaume, lireHeure(m.horloge).jour) };
+}
+
+/** Les métiers que le joueur peut prendre en v0.6 : ceux qui récoltent (il travaille en tenant E à sa place). */
+const METIERS_DU_JOUEUR = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'outilleur', 'armurier', 'garde'];
+
+/** Pourquoi on ne peut pas prendre quelque chose sur l'ardoise (ou rien si l'on peut). */
+export function empechement(m: Monde, a: Annonce | Commande): string | null {
+  if (!estLaLouee(m.horloge)) return 'on prend à la louée, de 7 h à 8 h';
+  if ('objet' in a) return a.preneur ? 'déjà prise' : null;
+  if (a.condition) return `il faut ${a.condition}`;
+  if (m.joueur.bourse < a.prix) return `il faut ${a.prix} œufs`;
+  if (a.sorte === 'maison') return maisonA(m.societe, 'joueur') ? 'tu as déjà une maison' : null;
+  if (a.exige === 'une arme' && compter(m.joueur.sac, 'arme') === 0) return 'il faut une arme (une épée : la forge du port)';
+  if (!METIERS_DU_JOUEUR.includes(a.place!.role)) return 'pas encore pour toi (bientôt)';
+  if (m.joueur.place) return 'tu as déjà une place';
+  return null;
+}
+
+/** Prendre une commande, une place ou une maison sur l'ardoise (à la louée). Rend un message. */
+export function prendreSurArdoise(m: Monde, a: Annonce | Commande): string {
+  const texte = prendre(m, a);
+  if (!texte.startsWith('Impossible')) noterJournal(m.joueur.carnet, quand(m), texte);
+  return texte;
+}
+
+function prendre(m: Monde, a: Annonce | Commande): string {
+  const non = empechement(m, a);
+  if (non) return `Impossible : ${non}.`;
+  if ('objet' in a) {
+    prendreCommandeJoueur(m.societe.ardoise, a);
+    return `Tu prends la commande : ${a.n} ${OBJETS[a.objet].nom} à livrer à ${a.boutique.nom} avant la fin du jour ${a.echeance} (${a.prixUnite} œufs pièce).`;
+  }
+  m.joueur.bourse -= a.prix; m.economie.tresors[a.royaume] += a.prix;
+  if (a.sorte === 'maison') {
+    a.maison!.proprietaire = 'joueur';
+    return `Tu achètes ${a.maison!.nom} pour ${a.prix} œufs. C'est chez toi : E devant la porte pour y dormir.`;
+  }
+  const pl = a.place!;
+  pl.titulaire = 'joueur';
+  const tr = m.societe.placeur.travail({ id: 'joueur', prenom: 'toi', nom: '', genre: 'H', age: 20, royaume: pl.royaume as 'plaines', lieu: '', role: pl.role, grade: pl.grade, maison: '', travail: pl.travail, richesse: 'pauvre', oeufs: 0, outil: 0 }, [m.joueur.x, m.joueur.y]);
+  m.joueur.place = { place: pl, point: tr?.points[0] ?? [m.joueur.x, m.joueur.y], nom: tr?.nom ?? pl.travail ?? pl.role };
+  return `Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs` : ''} : ${m.joueur.place.nom}. Tiens E sur place pour travailler.`;
+}
+
+/** Les commandes que le joueur a prises (et qu'il peut livrer à cette boutique). */
+export const commandesDuJoueur = (m: Monde, b?: Boutique): Commande[] => m.societe.ardoise.commandes.filter((c) => c.preneur === 'joueur' && (!b || c.boutique === b));
+
+export function livrerJoueur(m: Monde, c: Commande): number {
+  const n = livrer(m.societe.ardoise, c, m.joueur.sac, m.joueur, lireHeure(m.horloge).jour, 'Le naufragé');
+  if (n) actesDesTenanciers(m, c.boutique, REGLAGES.relations.livrer, 'tu as livré sa commande');
+  if (n && c.n <= 0) m.joueur.carnet.commandes.push({ quand: quand(m), texte: `réussie : ${OBJETS[c.objet].nom} pour ${c.boutique.nom}` });
+  return n;
+}
+
+/** Sa maison, si l'on est devant (ou dedans). */
+export function maisonIci(m: Monde): string | null {
+  const ma = maisonA(m.societe, 'joueur');
+  if (!ma) return null;
+  const b = m.terrain.batiments.find((x) => x.ref === ma.id);
+  if (!b) return null;
+  const { x, y } = m.joueur;
+  return (Math.abs(x - b.x) <= b.w / 2 + 0.1 && Math.abs(y - b.y) <= b.h / 2 + 0.1) || Math.hypot(x - b.porte[0], y - b.porte[1]) < 0.5 ? ma.nom : null;
+}
+
+/** Dormir chez soi jusqu'au matin (on se repose : la vie se soigne en dormant, décidé). */
+export function dormir(m: Monde): string {
+  const h = lireHeure(m.horloge).heure;
+  if (h >= 6 && h < REGLAGES.vie.heureCoucher) return `Trop tôt pour dormir (à partir de ${REGLAGES.vie.heureCoucher} h).`;
+  m.joueur.dort = true;
+  return 'Tu dors…';
+}
+
+// ─── Les panneaux (v0.7) : la carte du carnet se découvre en les lisant (décidé) ───
+
+export function panneauProche(m: Monde): Panneau | null {
+  let best: Panneau | null = null, d = REGLAGES.porteeAction + 0.25;
+  for (const p of m.terrain.panneaux) { const dd = Math.hypot(p.x - m.joueur.x, p.y - m.joueur.y); if (dd < d) { d = dd; best = p; } }
+  return best;
+}
+
+/** Lire un panneau : le lieu s'inscrit dans le carnet, sur la carte, avec les chemins qui y passent (jamais les camps : ils ne sont sur aucun panneau). */
+export function lirePanneau(m: Monde, p: Panneau): string {
+  const c = m.joueur.carnet, nouveau = !c.lieux.has(p.cible);
+  c.lieux.set(p.cible, { nom: p.nom, appris: `panneau, ${quand(m)}` });
+  const b = p.boite;
+  voirZone(c, b.x0, b.y0, b.x1, b.y1, p.dedans);
+  // Les chemins qui y passent, sur toute leur longueur.
+  for (const pn of m.terrain.panneaux) if (pn.chemins.some((x) => p.chemins.includes(x))) voir(c, [pn.x, pn.y], 1.5);
+  for (const r of ILE.routes) if (p.chemins.includes(r.nom)) {
+    for (let i = 0; i + 1 < r.points.length; i++) {
+      const [a, z] = [r.points[i], r.points[i + 1]], n = Math.ceil(Math.hypot(z[0] - a[0], z[1] - a[1]) / 0.8);
+      for (let k = 0; k <= n; k++) voir(c, [a[0] + ((z[0] - a[0]) * k) / n, a[1] + ((z[1] - a[1]) * k) / n], 1);
+    }
+  }
+  const texte = `${p.nom}${p.chemins.length ? ` — ${p.chemins.map((x) => `chemin ${ILE.routes.find((r) => r.nom === x)?.numero ?? ''} : ${x}`).join(' ; ')}` : ''}`;
+  if (nouveau) noterJournal(c, quand(m), `Tu lis le panneau : ${p.nom} (inscrit sur ta carte).`);
+  return `🪧 ${texte}${nouveau ? ' (sur ta carte)' : ''}`;
+}
+
+// ─── Le joueur dans un rôle (v0.8) ───
+
+/** Les recettes qu'on peut faire (décidé : tout le monde peut tout faire soi-même, lentement ; le spécialiste, à son atelier, plus vite). */
+export function recettesDuJoueur(m: Monde): { r: (typeof RECETTES)[number]; heures: number; manque: string | null }[] {
+  const j = m.joueur;
+  return RECETTES.map((r) => {
+    const atelier = j.place?.place.role === r.metier && Math.hypot(j.place.point[0] - j.x, j.place.point[1] - j.y) < REGLAGES.vie.porteePlace + 1;
+    const heures = atelier ? REGLAGES.vie.heuresSpecialiste : REGLAGES.vie.heuresSoiMeme;
+    const manque = Object.entries(r.entrees).filter(([id, n]) => compter(j.sac, id as IdObjet) < n!).map(([id, n]) => `${n} ${OBJETS[id as IdObjet].nom}`);
+    return { r, heures, manque: manque.length ? `il faut ${manque.join(', ')}` : place(j.sac, r.sortie) <= 0 ? 'plus de place dans le sac' : null };
+  });
+}
+
+/** Fabriquer : les matières partent du sac, le temps passe (on ne peut rien faire d'autre), l'objet arrive. */
+export function fabriquer(m: Monde, i: number): string {
+  const x = recettesDuJoueur(m)[i];
+  if (!x || x.manque) return x ? `Impossible : ${x.manque}.` : '';
+  for (const [id, n] of Object.entries(x.r.entrees)) retirer(m.joueur.sac, id as IdObjet, n!);
+  ajouter(m.joueur.sac, x.r.sortie, 1);
+  m.joueur.occupeJusqua = m.horloge.t + (x.heures * REGLAGES.dureeJournee) / 24;
+  const texte = `Tu fabriques : ${OBJETS[x.r.sortie].nom} (${x.heures} h${x.heures === REGLAGES.vie.heuresSpecialiste ? ', à ton atelier' : ', lentement : ce n’est pas ton métier'}).`;
+  noterJournal(m.joueur.carnet, quand(m), texte);
+  return texte;
+}

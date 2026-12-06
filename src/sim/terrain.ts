@@ -43,10 +43,10 @@ export interface Decor {
   carte: string; ref?: string; travail?: string; dort?: string[];
 }
 /** Un point nommé des cartes, sans rien de construit (le lac où l'on pêche, un séchoir…). */
-export interface Repere { nom: string; x: number; y: number; carte: string; ref?: string; travail?: string }
+interface Repere { nom: string; x: number; y: number; carte: string; ref?: string; travail?: string }
 /** Une parcelle : un champ, une fosse, la carrière, une place. */
-export interface Parcelle { nom: string; sorte: 'champ' | 'fosse' | 'carriere' | 'place'; carte: string; forme: Pt[] }
-export interface Bateau { x: number; y: number; grand: boolean; nom: string; carte: string; ref?: string; dort?: string[] }
+interface Parcelle { nom: string; sorte: 'champ' | 'fosse' | 'carriere' | 'place'; carte: string; forme: Pt[] }
+interface Bateau { x: number; y: number; grand: boolean; nom: string; carte: string; ref?: string; dort?: string[] }
 export interface Arbre { x: number; y: number; r: number; sorte: 0 | 1 | 2 } // 0 bois, 1 collines, 2 forêt noire
 export interface Pic { x: number; y: number; s: number }
 export interface PointDeVue { x: number; y: number; nom: string }
@@ -408,4 +408,3 @@ export function vitesseSur(t: Terrain, x: number, y: number): number {
     default: return 1;
   }
 }
-export const estEau = (s: number): boolean => EAU.has(s);

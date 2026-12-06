@@ -13,17 +13,17 @@ import { donner } from './poule';
 import type { Pt } from './geo';
 
 const L = REGLAGES.loi;
-export type Crime = 'vol' | 'agression' | 'meurtre';
+type Crime = 'vol' | 'agression' | 'meurtre';
 const ETOILES: Record<Crime, number> = { vol: 1, agression: 2, meurtre: 3 };
 const NOMS: Record<Crime, string> = { vol: 'un vol', agression: 'une agression', meurtre: 'un meurtre' };
 
-export interface Signalement { temoin: string; criminel: string; crime: Crime; depuis: number; ou: Pt }
+interface Signalement { temoin: string; criminel: string; crime: Crime; depuis: number; ou: Pt }
 export interface Loi { signalements: Signalement[]; journal: string[]; stats: { crimes: number; vus: number; signales: number; arrestations: number } }
 export const nouvelleLoi = (): Loi => ({ signalements: [], journal: [], stats: { crimes: 0, vus: 0, signales: 0, arrestations: 0 } });
 
 // ─── Le combat ───
 export const pvMaxDe = (traits: string[]): number => L.pv + (a(traits, 'fort') ? L.fort : 0) - (a(traits, 'frêle') ? L.frele : 0) - (a(traits, 'vieux') ? L.vieux : 0);
-export const degatsDe = (traits: string[], sac: Sac): number => L.mains + (compter(sac, 'arme') > 0 ? L.arme : 0) + (a(traits, 'bretteur') ? 1 : 0) + (a(traits, 'fort') ? 1 : 0);
+const degatsDe = (traits: string[], sac: Sac): number => L.mains + (compter(sac, 'arme') > 0 ? L.arme : 0) + (a(traits, 'bretteur') ? 1 : 0) + (a(traits, 'fort') ? 1 : 0);
 /** La force (pour une rencontre résolue d'un coup : une embuscade, une arrestation) : ses points de vie et ses coups. */
 export const forceDe = (h: Habitant): number => (h.vie.koJusqua ? 0 : h.vie.pv + degatsDe(h.vie.traits, h.eco.sac) * 3);
 export const estKo = (h: Habitant, t: number): boolean => h.vie.koJusqua !== null && t < h.vie.koJusqua;
@@ -43,7 +43,7 @@ function porteeDe(m: Monde, h: Habitant): number {
 const batimentDe = (m: Monde, x: number, y: number) => m.terrain.batiments.find((b) => Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2) ?? null;
 
 /** Qui voit ce qui se passe en `ou` (les gens éveillés, à portée, pas derrière un mur). */
-export function temoins(m: Monde, ou: Pt, sauf: Set<string>): Habitant[] {
+function temoins(m: Monde, ou: Pt, sauf: Set<string>): Habitant[] {
   const ici = batimentDe(m, ou[0], ou[1]);
   return m.habitants.filter((h) => {
     if (h.eco.mort || sauf.has(h.p.id) || estKo(h, m.horloge.t) || h.intention?.activite === 'dort') return false;
@@ -129,7 +129,7 @@ export function noter(m: Monde, texte: string): void {
 // ─── Le joueur et la loi (v0.9) ───
 
 /** Celui qu'on peut frapper ou voler (tout près). */
-export function cibleProche(m: Monde): Habitant | null {
+function cibleProche(m: Monde): Habitant | null {
   let best: Habitant | null = null, d = REGLAGES.porteeAction + 0.15;
   for (const h of m.habitants) { if (h.eco.mort) continue; const dd = Math.hypot(h.x - m.joueur.x, h.y - m.joueur.y); if (dd < d) { d = dd; best = h; } }
   return best;

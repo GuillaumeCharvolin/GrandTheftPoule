@@ -1,7 +1,7 @@
 // La scène du monde : l'île dessinée par morceaux, le joueur, la caméra.
 import Phaser from 'phaser';
 import type { Habitant } from '../sim/habitants';
-import { avancer, boutiqueProche, creerMonde, dormir, lirePanneau, recolteIci, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, taverneIci, type Monde } from '../sim/monde';
+import { avancer, boutiqueProche, creerMonde, prologue, dormir, lirePanneau, recolteIci, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, taverneIci, type Monde } from '../sim/monde';
 import { ageDe } from '../sim/societe';
 import { pnjProche } from '../sim/dialogue';
 import { frapper } from '../sim/loi';
@@ -31,10 +31,13 @@ export class IleScene extends Phaser.Scene {
   constructor() { super('ile'); }
 
   create(): void {
-    const attente = this.add.text(20, 20, "L'île se dessine…", { fontFamily: 'DejaVu Serif, serif', fontSize: '22px', color: '#f3ecd9' }).setScrollFactor(0);
+    const attente = this.add.text(20, 20, "L'île se dessine… puis elle vit quelques semaines sans toi (le prologue) : un instant.", { fontFamily: 'DejaVu Serif, serif', fontSize: '22px', color: '#f3ecd9' }).setScrollFactor(0);
     // On laisse s'afficher le message avant le gros calcul du terrain.
     this.time.delayedCall(30, () => {
       this.monde = creerMonde();
+      // Le prologue (V1) : l'île vit sans toi, puis tu débarques (pas dans les scénarios de test : ?x=…, ?jour=…, ?prologue=0).
+      const q0 = new URLSearchParams(window.location.search);
+      if (!q0.has('x') && !q0.has('jour') && !q0.has('heure') && q0.get('prologue') !== '0') prologue(this.monde, Number(q0.get('prologue') ?? REGLAGES.prologue.jours));
       this.idx = indexer(this.monde.terrain);
       (window as unknown as { monde: Monde }).monde = this.monde;
       attente.destroy();

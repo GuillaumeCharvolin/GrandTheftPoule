@@ -89,6 +89,8 @@ export interface Economie {
   annexes: Boutique[];
   /** Les royaumes où le capitaine recrute (une place de garde est annoncée) : les journaliers vont s'acheter une arme (v0.8). */
   gardeRecrute: Set<string>;
+  /** Les œufs pondus pour le joueur (V1 : le monde les lui donne). */
+  ponteJoueur: number;
   /** Qui tient la poule (son id) : elle pond dans le trésor de son royaume (v0.6 : elle passe en héritage). */
   pouleChez: string;
 }
@@ -139,7 +141,7 @@ export function creerEconomie(t: Terrain, habitants: Habitant[]): Economie {
     if (b.marche && b.royaume !== 'hors') { const f = Math.min(E.fondsDuMarche, tresors[b.royaume]); tresors[b.royaume] -= f; b.caisse += f; }
     for (const h of b.tenanciers) { const k = Math.floor(h.eco.bourse / 2); h.eco.bourse -= k; b.caisse += k; }
   }
-  const eco: Economie = { boutiques, tresors, prix: {}, heureVue: -1, journal: [], stats: {}, besoins: [], annexes: [], gardeRecrute: new Set(), pouleChez: POULE.tenue_par };
+  const eco: Economie = { boutiques, tresors, prix: {}, heureVue: -1, journal: [], stats: {}, ponteJoueur: 0, besoins: [], annexes: [], gardeRecrute: new Set(), pouleChez: POULE.tenue_par };
   // Un peu de stock au départ : de quoi manger les premiers jours, et quelques besaces et outils au marché.
   // (Le monde ne démarre pas à vide : des réserves dans chaque boutique, et la matière à transformer.)
   const D = E.depart;
@@ -491,10 +493,13 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
   // La poule pond chaque matin, dans le trésor du royaume qui la tient (décidé ; combien : un réglage, avec les œufs du départ c'est ce qui équilibre l'économie).
   if (h24 === 6) {
     // Personne ne la tient (« royaume:… ») : elle pond au trésor de ce royaume.
+    // V1 : elle pond chez qui la tient (décidé) : un roi, au trésor ; le joueur, dans sa bourse ; les autres, dans leur bourse.
     if (eco.pouleChez.startsWith('royaume:')) eco.tresors[eco.pouleChez.slice(8)] += E.ponte;
+    else if (eco.pouleChez === 'joueur') eco.ponteJoueur += E.ponte;
     else {
       const qui = habitants.find((h) => h.p.id === eco.pouleChez);
-      if (qui) eco.tresors[qui.p.royaume] += E.ponte; // (même le matin où il meurt : la poule pond)
+      if (qui && qui.p.role === 'noblesse' && qui.p.royaume !== 'hors') eco.tresors[qui.p.royaume] += E.ponte; // (même le matin où il meurt : la poule pond)
+      else if (qui) qui.eco.bourse += E.ponte;
     }
   }
   // Le marché du royaume est celui du marchand d'État : chaque matin, le trésor le renfloue (provisoire, en attendant l'intendant, v0.8).

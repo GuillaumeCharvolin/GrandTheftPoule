@@ -8,6 +8,8 @@ import { compter, type Sac } from './objets';
 import { REGLAGES } from './reglages';
 import { lireHeure, noirceurNuit } from './temps';
 import { a } from './traits';
+import { hautFait } from './cour';
+import { donner } from './poule';
 import type { Pt } from './geo';
 
 const L = REGLAGES.loi;
@@ -140,7 +142,8 @@ export function frapper(m: Monde): string {
   const h = cibleProche(m);
   if (!h) return '';
   j.dernierCoup = t;
-  const defense = j.agresseurs.has(h.p.id);
+  // Se défendre, ou frapper un recherché, n'est pas un crime.
+  const defense = j.agresseurs.has(h.p.id) || Object.values(h.vie.recherche).some((n) => n > 0);
   if (estKo(h, t)) {
     h.eco.mort = true; h.vie.cause = 'violence';
     if (!defense) crime(m, 'joueur', 'meurtre', [h.x, h.y], undefined);
@@ -148,7 +151,7 @@ export function frapper(m: Monde): string {
   }
   h.vie.pv -= degatsDe(j.traits, j.sac);
   const premier = !h.vie.reaction || h.vie.reaction.cible !== 'joueur';
-  if (h.vie.pv <= 0) { assommer(h, t); if (!defense && premier) crime(m, 'joueur', 'agression', [h.x, h.y], undefined); return `${h.p.prenom} tombe, assommé${h.p.genre === 'F' ? 'e' : ''}.`; }
+  if (h.vie.pv <= 0) { assommer(h, t); if (h.p.role === 'bandit' && h.p.grade === 'chef') hautFait(m, 'a vaincu un chef de bande'); if (!defense && premier) crime(m, 'joueur', 'agression', [h.x, h.y], undefined); return `${h.p.prenom} tombe, assommé${h.p.genre === 'F' ? 'e' : ''}.`; }
   // La riposte (le courageux, le garde, le bandit, le fort) ou la fuite.
   const riposte = h.p.role === 'garde' || h.p.role === 'bandit' || a(h.vie.traits, 'courageux') || a(h.vie.traits, 'fort');
   if (riposte) h.vie.reaction = { activite: 'se bat', bulle: '⚔', vers: [[j.x, j.y]], tournee: false, jusqua: t + REGLAGES.dureeJournee / 24, cible: 'joueur', raison: `Quand on l'attaque · Si ${h.p.genre === 'F' ? 'elle' : 'il'} est courageux · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} se défend` };
@@ -197,6 +200,7 @@ function joueurAssomme(m: Monde, par: Habitant): void {
     const k = Math.floor(j.bourse * REGLAGES.bandes.butin); j.bourse -= k;
     const chef = m.habitants.find((h) => !h.eco.mort && h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === par.p.maison) ?? par;
     chef.eco.bourse += k;
+    if (m.economie.pouleChez === 'joueur') donner(m, chef.p.id, 'prise au naufragé par les bandits');
     m.evenements.push(`Tu tombes. Quand tu reviens à toi, ta bourse est plus légère de ${k} œufs.`);
     return;
   }

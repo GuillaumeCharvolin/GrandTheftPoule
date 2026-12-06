@@ -5,7 +5,9 @@ import { acheterJoueur, commandesDuJoueur, empechement, fabriquer, recettesDuJou
 import { compter } from '../sim/objets';
 import { lireHeure } from '../sim/temps';
 import { apprendreAuLieu, demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
-import { demanderPardon, volerBourse } from '../sim/loi';
+import { crime, demanderPardon, volerBourse } from '../sim/loi';
+import { rendrePoule, vendrePoule, volerPoule } from '../sim/poule';
+import { adouber, marier } from '../sim/cour';
 import type { Habitant } from '../sim/habitants';
 import { manger } from '../sim/economie';
 import { capacite, OBJETS, type IdObjet } from '../sim/objets';
@@ -91,7 +93,7 @@ export class PanneauArdoise {
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x23272a, 0.96).setOrigin(0).setStrokeStyle(3, 0x8a6a3e));
     this.c.add(s.add.text(x0 + 16, y0 + 12, "L'ardoise de la taverne", { fontFamily: 'DejaVu Serif, serif', fontSize: '18px', color: '#f3ecd9', fontStyle: 'bold' }));
     this.c.add(s.add.text(x0 + W - 16, y0 + 14, `ta bourse : 🥚 ${oeufs(m.joueur.bourse)}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(1, 0));
-    this.c.add(s.add.text(x0 + 16, y0 + 40, 'On la lit toute la journée ; on prend à la louée, de 7 h à 8 h.', { fontFamily: POLICE, fontSize: '12px', color: '#b9b2a2' }));
+    this.c.add(s.add.text(x0 + 16, y0 + 40, m.poule.cherchee === this.royaume ? '🐔 Le roi cherche sa poule : qui la lui rendra fera un haut fait.' : 'On la lit toute la journée ; on prend à la louée, de 7 h à 8 h.', { fontFamily: POLICE, fontSize: '12px', color: m.poule.cherchee === this.royaume ? '#f6d28a' : '#b9b2a2' }));
     const ligne = (x: number, y: number, texte: string, raison: string | null, action: () => string, largeur: number) => {
       const t = s.add.text(x, y, texte + (raison ? `\n   (${raison})` : ''), { fontFamily: POLICE, fontSize: '13px', color: raison ? '#8f887a' : '#ffffff', backgroundColor: raison ? undefined : '#3b3f42', padding: { x: 6, y: 3 }, wordWrap: { width: largeur } });
       if (!raison) t.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.dire(action()); this.dessiner(); });
@@ -188,7 +190,7 @@ export class PanneauDialogue {
   dessiner(): void {
     const { s, d } = this;
     this.c.removeAll(true);
-    const W = Math.min(860, s.scale.width - 40), H = 210, x0 = (s.scale.width - W) / 2, y0 = s.scale.height - H - 56;
+    const W = Math.min(860, s.scale.width - 40), H = Math.max(210, 70 + d.actions.length * 40), x0 = (s.scale.width - W) / 2, y0 = Math.max(10, s.scale.height - H - 56);
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x2b2116, 0.94).setOrigin(0).setStrokeStyle(2, 0xc9b98f));
     this.c.add(s.add.text(x0 + 14, y0 + 10, d.titre, { fontFamily: 'DejaVu Serif, serif', fontSize: '16px', color: '#f6d28a', fontStyle: 'bold' }));
     const lignes = [
@@ -205,6 +207,11 @@ export class PanneauDialogue {
         if (a.sorte === 'taverne') { this.dire(demanderAuTavernier(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else if (a.sorte === 'intendance' || a.sorte === 'caserne' || a.sorte === 'comptoir') this.dire(apprendreAuLieu(this.m, this.h, a.sorte));
         else if (a.sorte === 'voler') { this.dire(volerBourse(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
+        else if (a.sorte === 'volerPoule') { const dort = this.h.intention?.activite === 'dort'; this.dire(volerPoule(this.m, this.h)); crime(this.m, 'joueur', 'vol', [this.h.x, this.h.y], dort ? undefined : this.h); this.d = parler(this.m, this.h); this.dessiner(); }
+        else if (a.sorte === 'vendrePoule') { this.dire(vendrePoule(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
+        else if (a.sorte === 'rendrePoule') { this.dire(rendrePoule(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
+        else if (a.sorte === 'adouber') { this.dire(adouber(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
+        else if (a.sorte === 'marier') { this.dire(marier(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else if (a.sorte === 'pardon') { this.dire(demanderPardon(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else this.ouvrir(a.sorte, d);
       });

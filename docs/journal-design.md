@@ -1071,3 +1071,6 @@ Corrigé :
 ## V1 — v0.9, la loi et l'ombre
 - La v0.9 est construite (le combat, les crimes vus, les témoins, les étoiles, la sommation, le cachot, le bannissement, le pardon ; la misère qui mène aux bandes, le retour, les embuscades, les arrestations). Mise au point et choix provisoires : feuille de route (§8, v0.9).
 
+## V1 — la poule et le prologue
+- La V1 est construite (la poule objet, l'usure, la convoitise, le rachat par le roi, le chef de bande, la poule qu'on voit ; le joueur la vole, la vend, la rend ; le prologue ; les hauts faits, l'adoubement, le mariage, la succession : de naufragé à roi). Choix provisoires : feuille de route (§8, V1). À l'utilisateur maintenant : sa batterie de tests et la grande relecture.
+

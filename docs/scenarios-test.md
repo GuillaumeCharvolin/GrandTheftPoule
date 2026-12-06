@@ -2,6 +2,27 @@
 
 > À chaque incrément, Claude ajoute ici des scénarios précis à jouer, avec l'adresse de départ et ce qu'il faut observer.
 
+## V1 — la poule et le prologue
+> **Nouveau** : **le prologue** (l'île vit 15 jours sans toi ; on débarque au jour 16 : une dizaine de secondes de chargement ; pas dans les adresses de test avec `x`, `jour` ou `heure`, ni avec `?prologue=0`) ; **la poule** (🐔) ; **les hauts faits** ; **l'adoubement** ; **le mariage** ; **la succession**. Mode triche : « poule : chez X · usure · cherchée par · hauts faits ».
+
+### 1. Une vraie partie
+- **Adresse** : …/v0.3/ (sans rien)
+- **À faire** : joue ! De naufragé à roi : une maison, une place, un haut fait, l'adoubement, puis la couronne (le favori de la cour, le mariage, ou la force).
+- **À juger** : **le rythme** (le but : sa maison en 2 h, chevalier en 6 h, roi en 10 h), la difficulté, la lisibilité, le ton.
+
+### 2. Voler la poule
+- **Adresse** : …/v0.3/?x=50&y=12&heure=10 (la salle du trône des montagnes)
+- **À faire** : parle au roi (E), « Voler la poule ».
+- **À observer** : ★ (toute la cour t'a vu) ; 🐔 en haut à gauche ; le lendemain à 6 h, « la poule a pondu : +1 000 œufs » ; à la taverne des montagnes, l'ardoise dit que le roi cherche sa poule. Puis rends-la (E au roi, « Rendre la poule ») : un haut fait, une récompense, et le roi t'apprécie.
+
+### 3. L'adoubement
+- **Après un haut fait** (rendre la poule, ou assommer un chef de bande recherché) et quand le roi t'apprécie (parle-lui souvent, rends-lui service) : E au roi, « Demander à être adoubé ».
+- **À observer** : « tu es chevalier » ; Tab → Moi : l'échelle de la cour ; la paie chaque matin.
+
+### 4. La poule qui circule (mode triche)
+- **Adresse** : …/v0.3/?jour=60 puis F2
+- **À observer** : la ligne « poule » : chez qui, son usure ; dans les événements, « la poule passe à… (vendue, rachetée, prise par le chef) ».
+
 ## V1 en construction — v0.9 : la loi et l'ombre
 > **Nouveau** : **Espace : frapper** (à 0 point de vie, assommé ; frapper un assommé, c'est le tuer) ; dans le dialogue, **voler sa bourse** ; les étoiles en haut à gauche (★ recherché, ★★★ banni) ; **se rendre ou fuir** devant un garde ; **payer, se battre ou fuir** devant des bandits ; **demander pardon** au roi.
 

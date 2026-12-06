@@ -46,6 +46,7 @@ it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
   }
   console.log(JSON.stringify(soc.stats), JSON.stringify(soc.ardoise.stats), JSON.stringify(soc.loi.stats));
   console.log(soc.loi.journal.slice(-25).join('\n'));
+  console.log('LA POULE :\n' + m.poule.journal.join('\n'));
   console.log(soc.ardoise.journal.slice(-15).join('\n'));
   console.log(soc.journal.slice(-60).join('\n'));
   console.log(eco.journal.slice(-10).join('\n'));

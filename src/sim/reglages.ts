@@ -198,6 +198,16 @@ export const REGLAGES = {
     /** Une victime passe à moins de… unités de l'embuscade ; un garde à moins de… unités, et le chef renonce. */
     distance: 2.5, gardeProche: 8,
   },
+  /** La poule (V1) : sa valeur (en jours de ponte), ce qu'un roi en offre (une part de son trésor), quand on accepte, la récompense de qui la rend ;
+   *  on la voit à moins de… unités ; l'usure par jour selon qui la tient (décidé : les rois la gardent le plus longtemps). */
+  poule: {
+    valeurEnJours: 40, partDuTresor: 0.5, offreAcceptee: 0.8, usurePourVendre: 40, recompense: 0.3, voir: 3,
+    usure: { roi: 0.5, noble: 1.5, bandit: 2.5, marchand: 6, garde: 6, autre: 8 },
+  },
+  /** Le prologue (V1, décidé : le monde tourne sans le joueur avant qu'il n'arrive ; « une à deux années ») : … jours. */
+  prologue: { jours: 15 },
+  /** La cour (V1) : se marier demande que chacun aime beaucoup l'autre (au moins…). */
+  cour: { pourMariage: 55 },
   /** Les nouveautés de la v0.8, qu'on peut couper une à une pour chercher ce qui déstabilise l'île (tests). */
   v08: { chantiers: true, outils: true, importer: true, payeArtisans: false, tournee: true, garde: true, desencombrer: true, bourseEnfant: false },
   /** La garde (v0.8) : la réserve, recrutée quand le trésor dépasse…, renvoyée quand il passe sous… ; au plus… gardes de réserve par royaume. */

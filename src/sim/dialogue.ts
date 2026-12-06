@@ -11,6 +11,8 @@ import { acte, avisDe, avisEnMots, lien, palier } from './relations';
 import { ageDe, annonces, personne, TAVERNES } from './societe';
 import { lireHeure } from './temps';
 import { nomTrait } from './traits';
+import { prixPoule } from './poule';
+import { adoubementImpossible, mariageImpossible } from './cour';
 
 /** Le PNJ à qui l'on peut parler (tout près). */
 export function pnjProche(m: Monde): Habitant | null {
@@ -23,7 +25,7 @@ export function pnjProche(m: Monde): Habitant | null {
   return best;
 }
 
-export interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'voler' | 'pardon' }
+export interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'voler' | 'pardon' | 'volerPoule' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' }
 export interface Dialogue {
   h: Habitant; titre: string; place: string; traits: string[]; avis: string; fait: string; dit: string[]; actions: ActionDialogue[];
   boutique: Boutique | null;
@@ -81,6 +83,16 @@ export function parler(m: Monde, h: Habitant): Dialogue {
     const l = lien(m.societe.relations, h.p.id, 'joueur');
     actions.push({ texte: 'Demander pardon', raison: (l?.avis ?? 0) >= REGLAGES.relations.paliers.ami ? null : 'le roi ne t’apprécie pas assez', sorte: 'pardon' });
   }
+  // La poule (V1) : la voler à qui la tient ; la vendre à un roi, ou la rendre à celui qui l'a perdue (un haut fait).
+  if (m.economie.pouleChez === h.p.id) actions.push({ texte: '🐔 Voler la poule', raison: null, sorte: 'volerPoule' });
+  const roi = h.p.role === 'noblesse' && h.p.grade === 'roi';
+  if (roi && m.economie.pouleChez === 'joueur') {
+    actions.push({ texte: `🐔 Vendre la poule (${Math.min(prixPoule(), Math.floor(m.economie.tresors[h.p.royaume] * REGLAGES.poule.partDuTresor))} œufs)`, raison: null, sorte: 'vendrePoule' });
+    if (m.poule.cherchee === h.p.royaume) actions.push({ texte: '🐔 Rendre la poule à son roi (un haut fait)', raison: null, sorte: 'rendrePoule' });
+  }
+  // La cour (V1) : l'adoubement (un haut fait et l'appréciation du roi), le mariage.
+  if (roi) actions.push({ texte: '⚔ Demander à être adoubé', raison: adoubementImpossible(m, h), sorte: 'adouber' });
+  if (h.p.role !== 'bandit' && ageDe(h, m.horloge) >= REGLAGES.vie.ageCouple) actions.push({ texte: '💍 Demander en mariage', raison: mariageImpossible(m, h), sorte: 'marier' });
   const avis = lien(m.societe.relations, h.p.id, 'joueur');
   const avisTexte = `${f ? 'Elle' : 'Il'} ${avisEnMots(avis?.avis)}${avis && avis.pourquoi && avis.pourquoi !== 'ils se côtoient' ? ` (${avis.pourquoi})` : ''}.`;
   return {

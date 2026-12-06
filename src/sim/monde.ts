@@ -16,6 +16,8 @@ import { creerHabitants, creerPlaceur, faireVivre, type Habitant } from './habit
 import { brancher, creerSociete, vieSociale, type Societe } from './societe';
 import { avancerLoi, combatsDuJoueur, estBanni, oublierFautes } from './loi';
 import { arrestations, avancerEmbuscades, deciderEmbuscades, misere, retours } from './bandes';
+import { convoitises, nouvellePoule, userPoule, voirLaPoule, type EtatPoule } from './poule';
+import { succession } from './cour';
 import { ajouter, changerDeSac, OBJETS, nouveauSac, place, retirer, type IdObjet, type Sac, type TailleSac } from './objets';
 import { endroit, type Endroit } from './lieux';
 import { marcher, placeLibre, type Corps } from './marcher';
@@ -54,12 +56,18 @@ export interface Monde {
     pv: number; pvMax: number; koJusqua: number | null; dernierCoup: number; agresseurs: Set<string>;
     /** La loi (v0.9) : ses étoiles par royaume (1 vol, 2 agression, 3 banni), le jour de sa dernière faute ; s'il a refusé de se rendre. */
     etoiles: Record<string, number>; fauteLe: Record<string, number>; enFuite: Record<string, boolean>;
+    /** Ses hauts faits (V1 : retrouver la poule, vaincre un chef de bande…) ; son conjoint. */
+    hautsFaits: string[]; conjoint: string | null;
   };
+  /** La poule (V1) : son usure, ce que les royaumes savent d'elle, qui la cherche. */
+  poule: EtatPoule;
   /** Un garde le somme de se rendre (v0.9) ; des bandits lui barrent la route (v0.9). */
   sommation: { garde: string; royaume: string } | null;
   embuscade: { n: number; peage: number } | null;
   /** La dernière heure où la loi et les bandes ont fait leurs choses du jour. */
   heureLoi: number;
+  /** Le prologue est en cours (V1) : l'île vit sans le joueur. */
+  enPrologue: boolean;
   /** Ce qui arrive au joueur et qu'il faut lui dire (le HUD les affiche, puis vide la liste). */
   evenements: string[];
   /** La dernière interaction entre PNJ déjà vue (pour ne pas la compter deux fois). */
@@ -81,8 +89,9 @@ export function creerMonde(): Monde {
   const m: Monde = {
     terrain, navigation, habitants, economie, societe, horloge: nouvelleHorloge(),
     // Le naufragé : rien dans les poches, pas un œuf (décidé : on débarque sans rien).
-    joueur: { ...p, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, recolte: null, place: null, dort: false, occupeJusqua: null, aSonPoste: 0, joursAbsent: 0, traits: [], pratique: {}, carnet: nouveauCarnet(), pv: REGLAGES.loi.pv, pvMax: REGLAGES.loi.pv, koJusqua: null, dernierCoup: 0, agresseurs: new Set(), etoiles: {}, fauteLe: {}, enFuite: {} },
-    sommation: null, embuscade: null, heureLoi: -1,
+    joueur: { ...p, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, recolte: null, place: null, dort: false, occupeJusqua: null, aSonPoste: 0, joursAbsent: 0, traits: [], pratique: {}, carnet: nouveauCarnet(), pv: REGLAGES.loi.pv, pvMax: REGLAGES.loi.pv, koJusqua: null, dernierCoup: 0, agresseurs: new Set(), etoiles: {}, fauteLe: {}, enFuite: {}, hautsFaits: [], conjoint: null },
+    poule: nouvellePoule(),
+    sommation: null, embuscade: null, heureLoi: -1, enPrologue: false,
     triche: { actif: false, vitesseTemps: 1, fantome: false, course: 1 },
     evenements: [], vuJusqua: 0, parleLe: new Map(),
   };
@@ -129,22 +138,37 @@ export function unPas(m: Monde, pas: number): void {
   m.horloge.t += pas;
   faireVivre(m.habitants, m.navigation, m.horloge, pas, m.economie);
   vieEconomique(m.economie, m.habitants, m.horloge, pas);
-  vieSociale(m.societe, m.habitants, m.economie, m.horloge, { id: 'joueur', traits: m.joueur.traits, x: m.joueur.x, y: m.joueur.y });
+  vieSociale(m.societe, m.habitants, m.economie, m.horloge, m.enPrologue ? undefined : { id: 'joueur', traits: m.joueur.traits, x: m.joueur.x, y: m.joueur.y });
   // La loi et l'ombre (v0.9).
-  avancerLoi(m); avancerEmbuscades(m); arrestations(m); combatsDuJoueur(m);
+  avancerLoi(m); avancerEmbuscades(m); arrestations(m);
+  if (!m.enPrologue) { combatsDuJoueur(m); voirLaPoule(m); }
+  if (m.economie.ponteJoueur) { m.joueur.bourse += m.economie.ponteJoueur; m.evenements.push(`🐔 La poule a pondu : +${m.economie.ponteJoueur} œufs.`); m.economie.ponteJoueur = 0; }
   const heureAbs = Math.floor(m.horloge.t / (REGLAGES.dureeJournee / 24));
   if (heureAbs !== m.heureLoi) {
     m.heureLoi = heureAbs;
     const h24 = heureAbs % 24;
     if (h24 === 0) oublierFautes(m);
     if (h24 === 6) { for (const h of m.habitants) if (!h.eco.mort && h.vie.koJusqua === null) h.vie.pv = h.vie.pvMax; } // dormir soigne (décidé)
+    if (h24 === 5) for (const pl of m.societe.places) if (pl.role === 'noblesse' && pl.grade === 'roi' && !pl.titulaire) succession(m, pl, pl.ancien ?? null);
+    if (h24 === 7) userPoule(m);
+    if (h24 === 10) convoitises(m);
     if (h24 === 8) deciderEmbuscades(m);
     if (h24 === 9) retours(m);
     if (h24 === 21) misere(m);
   }
+  if (m.enPrologue) return;
   // Le joueur a faim, comme tout le monde ; dormir le soigne.
   m.joueur.faim = Math.max(0, m.joueur.faim - (REGLAGES.economie.faimParJour * pas) / REGLAGES.dureeJournee);
   if (m.joueur.dort) m.joueur.pv = m.joueur.pvMax;
+}
+
+/** Le prologue (V1, décidé) : l'île vit sans le joueur pendant… jours (« une à deux années ») ; quand le naufragé arrive, à 7 h,
+ *  tout est là où la simulation l'a laissé. `chaqueJour` permet d'afficher l'avancée. */
+export function prologue(m: Monde, jours: number = REGLAGES.prologue.jours, chaqueJour?: (j: number) => void): void {
+  m.enPrologue = true;
+  const D = REGLAGES.dureeJournee, fin = (Math.floor(m.horloge.t / D) + jours) * D + (REGLAGES.heureDepart / 24) * D;
+  while (m.horloge.t < fin) { unPas(m, 1); if (chaqueJour && Math.floor(m.horloge.t) % D === 0) chaqueJour(Math.floor(m.horloge.t / D)); }
+  m.enPrologue = false;
 }
 
 /** Le point de vue le plus proche, s'il est à portée de main. */
@@ -371,6 +395,8 @@ export function lirePanneau(m: Monde, p: Panneau): string {
 /** Le garde est payé chaque matin s'il est allé à son poste la veille ; absent plusieurs jours, le capitaine donne sa place à un autre (décidé). */
 function sonPoste(m: Monde, pas: number): void {
   const j = m.joueur, pl = j.place;
+  // La noblesse (V1) : payée chaque matin (elle siège à la cour quand elle le veut).
+  if (pl && pl.place.role === 'noblesse') { const { heure } = lireHeure(m.horloge), avant = lireHeure({ t: m.horloge.t - pas }).heure; if (avant < 7 && heure >= 7) { const r = pl.place.royaume, k = Math.min(REGLAGES.economie.paie * (pl.place.grade === 'roi' ? 3 : 1), m.economie.tresors[r]); m.economie.tresors[r] -= k; j.bourse += k; } return; }
   if (!pl || pl.place.role !== 'garde') return;
   const { heure } = lireHeure(m.horloge), avant = lireHeure({ t: m.horloge.t - pas }).heure;
   if (heure >= 8 && heure < REGLAGES.journee.finTravail && Math.hypot(pl.point[0] - j.x, pl.point[1] - j.y) < REGLAGES.vie.porteePlace) j.aSonPoste += pas / (REGLAGES.dureeJournee / 24);

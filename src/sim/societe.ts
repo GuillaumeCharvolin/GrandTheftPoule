@@ -36,6 +36,8 @@ export interface Place {
   libreDepuis: number;
   /** Une place de la réserve de la garde (v0.8 : recrutée quand le trésor le permet, renvoyée d'abord). */
   reserve?: boolean;
+  /** Son dernier titulaire (V1 : pour la succession, le conjoint du roi mort). */
+  ancien?: string;
 }
 export interface Annonce {
   sorte: 'place' | 'maison'; royaume: string; prix: number;
@@ -537,7 +539,7 @@ function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, horloge: H
   if (conjoint) { conjoint.p.conjoint = undefined; ajouterTrait(conjoint.vie.traits, 'a perdu son conjoint'); }
   // Sa place se libère (le conjoint du roi n'est pas une place qu'on annonce : elle disparaît).
   const pl = soc.places.find((x) => x.titulaire === h.p.id);
-  if (pl) { pl.titulaire = null; pl.libreDepuis = lireHeure(horloge).jour; if (pl.role === 'noblesse' && pl.grade === 'conjoint') soc.places.splice(soc.places.indexOf(pl), 1); }
+  if (pl) { pl.ancien = h.p.id; pl.titulaire = null; pl.libreDepuis = lireHeure(horloge).jour; if (pl.role === 'noblesse' && pl.grade === 'conjoint') soc.places.splice(soc.places.indexOf(pl), 1); }
   noter(soc, horloge, `${nom(h)} est mort${h.p.genre === 'F' ? 'e' : ''} (${cause === 'vieillesse' ? 'de vieillesse' : cause === 'violence' ? 'de mort violente' : 'de faim'}, ${h.p.role}, ${Math.floor(ageDe(h, horloge))} ans)${heritiers.length ? ` ; ${heritiers.map(nom).join(', ')} hérite${heritiers.length > 1 ? 'nt' : ''}` : ''}`);
 }
 

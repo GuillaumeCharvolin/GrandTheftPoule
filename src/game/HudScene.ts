@@ -111,7 +111,7 @@ export class HudScene extends Phaser.Scene {
     const chezMoi = maisonA(m.societe, 'joueur'), miennes = commandesDuJoueur(m);
     this.heure.setText([
       `${texteHeure(m.horloge)}${estLaLouee(m.horloge) ? '  · la louée' : ''}${m.joueur.dort ? '  · 💤 tu dors' : ''}`,
-      `🥚 ${oeufs(m.joueur.bourse)} · 🍲 ${faim}${m.joueur.pv < m.joueur.pvMax ? ` · ❤ ${'▮'.repeat(Math.max(0, m.joueur.pv))}${'▯'.repeat(Math.max(0, m.joueur.pvMax - Math.max(0, m.joueur.pv)))}` : ''}`,
+      `${m.economie.pouleChez === 'joueur' ? '🐔 ' : ''}🥚 ${oeufs(m.joueur.bourse)} · 🍲 ${faim}${m.joueur.pv < m.joueur.pvMax ? ` · ❤ ${'▮'.repeat(Math.max(0, m.joueur.pv))}${'▯'.repeat(Math.max(0, m.joueur.pvMax - Math.max(0, m.joueur.pv)))}` : ''}`,
       (() => { const r = ouSuisJe(m).royaume ?? ''; const n = m.joueur.etoiles[r] ?? 0; return n ? `${'★'.repeat(n)} ${n >= 3 ? 'banni' : 'recherché'} ici${m.joueur.enFuite[r] ? ' (en fuite)' : ''}` : ''; })(),
       m.joueur.place || chezMoi ? `${m.joueur.place ? `⚒ ${m.joueur.place.nom}` : ''}${m.joueur.place && chezMoi ? ' · ' : ''}${chezMoi ? `🏠 ${chezMoi.nom}` : ''}` : '',
       miennes.length ? `📦 ${miennes.map((c) => `${c.n} ${OBJETS[c.objet].nom} → ${c.boutique.nom}`).join(' ; ')}` : '',
@@ -181,6 +181,7 @@ export class HudScene extends Phaser.Scene {
             `gens : ${Object.entries(pop).map(([k, v]) => `${k} ${v.gens}`).join(' · ')}`,
             `places libres : ${Object.entries(pop).filter(([, v]) => v.places).map(([k, v]) => `${k} ${v.places}`).join(' · ') || 'aucune'} · maisons à vendre : ${Object.values(pop).reduce((a, v) => a + v.maisons, 0)}`,
             `naissances ${st.naissances} · morts : vieillesse ${st.vieillesse}, faim ${st.faim} · couples ${st.couples} · naufragés ${st.naufrages} · migrations ${st.migrations}`,
+            `poule : ${(() => { const id = m.economie.pouleChez; const h = m.habitants.find((x) => x.p.id === id); return id === 'joueur' ? 'chez toi' : h ? `${h.p.prenom} ${h.p.nom} (${h.p.role}${h.p.grade ? `, ${h.p.grade}` : ''}, ${h.p.royaume})` : id; })()} · usure ${Math.round(m.poule.usure)} · cherchée par ${m.poule.cherchee ?? 'personne'} · hauts faits : ${m.joueur.hautsFaits.join(', ') || 'aucun'}`,
             `ardoise : ${m.societe.ardoise.commandes.length} commandes · ${m.societe.ardoise.stats.livrees} livrées · bandits ${m.habitants.filter((h) => !h.eco.mort && h.p.role === 'bandit').length} · crimes ${m.societe.loi.stats.crimes} (vus ${m.societe.loi.stats.vus}) · embuscades en cours ${m.societe.embuscades.length}`,
             ...m.societe.journal.slice(-3).map((l) => `› ${l.length > 110 ? l.slice(0, 110) + '…' : l}`),
           ];

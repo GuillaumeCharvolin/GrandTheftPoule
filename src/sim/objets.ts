@@ -5,7 +5,7 @@ import { REGLAGES } from './reglages';
 export type IdObjet =
   | 'buche' | 'pierre' | 'minerai' | 'ble' | 'poisson' | 'mouton' | 'laine' | 'lin' | 'herbes'
   | 'farine' | 'pain' | 'plat_poisson' | 'plat_mouton' | 'pain_poisson' | 'pain_mouton' | 'biere' | 'potion'
-  | 'outil' | 'outil_pierre' | 'outil_fer' | 'arme' | 'besace' | 'sac' | 'sac_marchand';
+  | 'outil' | 'outil_pierre' | 'outil_fer' | 'arme' | 'besace' | 'sac' | 'sac_marchand' | 'poule';
 
 export interface DefObjet {
   nom: string; icone: string;
@@ -40,6 +40,8 @@ export const OBJETS: Record<IdObjet, DefObjet> = {
   outil_fer: { nom: 'outil de fer', icone: '🛠', pile: 1, sorte: 'fabrique' },
   arme: { nom: 'épée', icone: '🗡', pile: 1, sorte: 'fabrique' },
   besace: { nom: 'besace', icone: '👝', pile: 1, sorte: 'sac' },
+  // La poule aux œufs d'or (V1, décidé : elle prend une case).
+  poule: { nom: 'la poule aux œufs d’or', icone: '🐔', pile: 1, sorte: 'fabrique' },
   sac: { nom: 'sac', icone: '🎒', pile: 1, sorte: 'sac' },
   sac_marchand: { nom: 'sac de marchand', icone: '🧺', pile: 1, sorte: 'sac' },
 };

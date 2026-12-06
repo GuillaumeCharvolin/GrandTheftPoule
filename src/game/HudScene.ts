@@ -4,7 +4,9 @@ import { boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, 
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
-import { oeufs, PanneauArdoise, PanneauDialogue, PanneauEchange, PanneauFabriquer, PanneauSac } from './panneaux';
+import { oeufs, PanneauArdoise, PanneauChoix, PanneauDialogue, PanneauEchange, PanneauFabriquer, PanneauSac } from './panneaux';
+import { fuir, seRendre } from '../sim/loi';
+import { repondreEmbuscade } from '../sim/bandes';
 import { pnjProche } from '../sim/dialogue';
 import type { Habitant } from '../sim/habitants';
 import { PanneauCarnet } from './carnet';
@@ -37,6 +39,8 @@ export class HudScene extends Phaser.Scene {
   dialogue?: PanneauDialogue;
   carnet?: PanneauCarnet;
   fabrique?: PanneauFabriquer;
+  choix?: PanneauChoix;
+  private choixPour = '';
   private carte?: Phaser.GameObjects.Container;
   private dernierEndroit = '';
   private bandeauJusqua = 0;
@@ -59,7 +63,7 @@ export class HudScene extends Phaser.Scene {
     this.bandeau = this.add.text(0, 14, '', { fontFamily: SERIF, fontSize: '24px', fontStyle: 'bold', color: '#ffffff', padding: { x: 18, y: 8 } }).setOrigin(0.5, 0).setAlpha(0);
     this.action = this.add.text(0, 0, '', { ...boite, fontSize: '14px' }).setOrigin(0.5, 1);
     this.messages = this.add.text(12, 0, '', { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', backgroundColor: 'rgba(30,24,16,0.6)', padding: { x: 8, y: 4 } }).setOrigin(0, 1);
-    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir (tenir E : récolter) · I : le sac · F : fabriquer · Tab : le carnet · R : manger · molette : zoom · F2 : triche',
+    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir (tenir E : récolter) · Espace : frapper · I : le sac · F : fabriquer · Tab : le carnet · R : manger · F2 : triche',
       { fontFamily: POLICE, fontSize: '12px', color: '#f3ecd9', backgroundColor: 'rgba(30,24,16,0.55)', padding: { x: 8, y: 4 } }).setOrigin(1, 1);
     this.triche = this.add.text(0, 12, '', { ...boite, fontSize: '13px', color: '#f6d28a' }).setOrigin(1, 0).setVisible(false);
     this.fiche = this.add.text(12, 0, '', { ...boite, fontSize: '13px', wordWrap: { width: 560 } }).setOrigin(0, 1).setVisible(false);
@@ -107,7 +111,8 @@ export class HudScene extends Phaser.Scene {
     const chezMoi = maisonA(m.societe, 'joueur'), miennes = commandesDuJoueur(m);
     this.heure.setText([
       `${texteHeure(m.horloge)}${estLaLouee(m.horloge) ? '  · la louée' : ''}${m.joueur.dort ? '  · 💤 tu dors' : ''}`,
-      `🥚 ${oeufs(m.joueur.bourse)} · 🍲 ${faim}`,
+      `🥚 ${oeufs(m.joueur.bourse)} · 🍲 ${faim}${m.joueur.pv < m.joueur.pvMax ? ` · ❤ ${'▮'.repeat(Math.max(0, m.joueur.pv))}${'▯'.repeat(Math.max(0, m.joueur.pvMax - Math.max(0, m.joueur.pv)))}` : ''}`,
+      (() => { const r = ouSuisJe(m).royaume ?? ''; const n = m.joueur.etoiles[r] ?? 0; return n ? `${'★'.repeat(n)} ${n >= 3 ? 'banni' : 'recherché'} ici${m.joueur.enFuite[r] ? ' (en fuite)' : ''}` : ''; })(),
       m.joueur.place || chezMoi ? `${m.joueur.place ? `⚒ ${m.joueur.place.nom}` : ''}${m.joueur.place && chezMoi ? ' · ' : ''}${chezMoi ? `🏠 ${chezMoi.nom}` : ''}` : '',
       miennes.length ? `📦 ${miennes.map((c) => `${c.n} ${OBJETS[c.objet].nom} → ${c.boutique.nom}`).join(' ; ')}` : '',
     ].filter(Boolean).join('\n'));
@@ -124,7 +129,8 @@ export class HudScene extends Phaser.Scene {
     // Ce qu'on peut faire, et où l'on est.
     const pv = pointDeVueProche(m), bat = this.batimentIci(), bq = boutiqueProche(m), rc = recolteIci(m), tav = taverneIci(m), maison = maisonIci(m);
     let texte = '';
-    if (m.joueur.dort) texte = '💤 tu dors jusqu\'au matin…';
+    if (m.joueur.koJusqua !== null) texte = '💫 tu es assommé…';
+    else if (m.joueur.dort) texte = '💤 tu dors jusqu\'au matin…';
     else if (m.joueur.occupeJusqua !== null) texte = '🔨 tu fabriques…';
     else if (m.joueur.enHaut) texte = `👁 ${m.joueur.enHaut.nom} · tu vois loin (bouge pour redescendre)`;
     else if (pv) texte = `E : monter (${pv.nom})`;
@@ -138,6 +144,20 @@ export class HudScene extends Phaser.Scene {
     else if (bat) texte = bat;
     this.action.setText(texte).setVisible(!!texte).setPosition(W / 2, H - 42);
     this.aide.setPosition(W - 10, H - 10);
+    // Les choix pressants (v0.9) : la sommation d'un garde, une embuscade.
+    const pour = m.sommation ? `s:${m.sommation.garde}` : m.embuscade ? 'e' : '';
+    if (pour !== this.choixPour) {
+      this.choix?.fermer(); this.choix = undefined; this.choixPour = pour;
+      if (m.sommation) {
+        const g = m.habitants.find((h) => h.p.id === m.sommation!.garde);
+        this.choix = new PanneauChoix(this, `✋ ${g ? g.p.prenom : 'Un garde'} te somme de te rendre`, `« Au nom du royaume, rends-toi ! » (${'★'.repeat(m.joueur.etoiles[m.sommation.royaume] ?? 1)}) — se rendre : l'amende (le vol) ou le cachot jusqu'au matin (l'agression). Fuir : les gardes te poursuivront.`,
+          [{ texte: 'Se rendre', faire: () => this.dire(seRendre(this.monde)) }, { texte: 'Fuir', faire: () => this.dire(fuir(this.monde)) }]);
+      } else if (m.embuscade) {
+        const e = m.embuscade;
+        this.choix = new PanneauChoix(this, `🗡 Des bandits te barrent la route (${e.n})`, `« Ton or ou la vie ! » Ils demandent ${oeufs(e.peage)}.`,
+          [{ texte: `Payer (${oeufs(e.peage)})`, faire: () => this.dire(repondreEmbuscade(this.monde, 'payer')) }, { texte: 'Se battre', faire: () => this.dire(repondreEmbuscade(this.monde, 'battre')) }, { texte: 'Fuir', faire: () => this.dire(repondreEmbuscade(this.monde, 'fuir')) }]);
+      }
+    }
     // Ce qui est arrivé au joueur (un trait gagné, une commande ratée…).
     for (const t of m.evenements.splice(0)) this.dire(t);
     const maintenant = this.time.now;
@@ -161,7 +181,7 @@ export class HudScene extends Phaser.Scene {
             `gens : ${Object.entries(pop).map(([k, v]) => `${k} ${v.gens}`).join(' · ')}`,
             `places libres : ${Object.entries(pop).filter(([, v]) => v.places).map(([k, v]) => `${k} ${v.places}`).join(' · ') || 'aucune'} · maisons à vendre : ${Object.values(pop).reduce((a, v) => a + v.maisons, 0)}`,
             `naissances ${st.naissances} · morts : vieillesse ${st.vieillesse}, faim ${st.faim} · couples ${st.couples} · naufragés ${st.naufrages} · migrations ${st.migrations}`,
-            `ardoise : ${m.societe.ardoise.commandes.length} commandes · ${m.societe.ardoise.stats.livrees} livrées`,
+            `ardoise : ${m.societe.ardoise.commandes.length} commandes · ${m.societe.ardoise.stats.livrees} livrées · bandits ${m.habitants.filter((h) => !h.eco.mort && h.p.role === 'bandit').length} · crimes ${m.societe.loi.stats.crimes} (vus ${m.societe.loi.stats.vus}) · embuscades en cours ${m.societe.embuscades.length}`,
             ...m.societe.journal.slice(-3).map((l) => `› ${l.length > 110 ? l.slice(0, 110) + '…' : l}`),
           ];
         })(),

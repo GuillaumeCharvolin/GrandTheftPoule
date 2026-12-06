@@ -1066,4 +1066,8 @@ Corrigé :
 
 ## V1 — v0.8, le pouvoir et le commerce
 - La v0.8 est construite (outils à paliers et épées, chantiers et constructeur, le roi qui construit, la tournée de l'impôt, la réserve de la garde, les marchands et l'ardoise, les lieux de savoir, les échelles, fabriquer, le joueur artisan et garde). La mise au point a demandé beaucoup de simulations (l'île s'effondrait de plusieurs façons) ; ce qu'elle a appris et les choix provisoires sont dans la feuille de route (§8, v0.8). Pour chercher ce qui déstabilise, les nouveautés se coupent une à une dans les tests (`SANS=chantiers,outils… npx vitest run tests/vies.test.ts`).
+- L'utilisateur : « je te laisse avancer jusqu'à la V1, et après je ferai des tests approfondis ».
+
+## V1 — v0.9, la loi et l'ombre
+- La v0.9 est construite (le combat, les crimes vus, les témoins, les étoiles, la sommation, le cachot, le bannissement, le pardon ; la misère qui mène aux bandes, le retour, les embuscades, les arrestations). Mise au point et choix provisoires : feuille de route (§8, v0.9).
 

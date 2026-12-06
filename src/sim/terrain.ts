@@ -245,7 +245,8 @@ export function construireTerrain(data: IleData = ILE): Terrain {
     for (const b of carte.batiments) {
       if (AVEC_MURS.has(b.type)) { poser(b, ou, cid, carte.toit?.couleur); continue; }
       if (TYPES_BATEAU.has(b.type)) { bateaux.push({ x: b.x, y: b.y, grand: b.type === 'grand_bateau', nom: b.nom, carte: cid, ref: b.ref, dort: b.dort }); continue; }
-      if (b.type === 'embuscade') continue; // un repère de conception, pas une chose du monde
+      // Les lieux d'embuscade (v0.9) : des repères (rien n'y est construit).
+      if (b.type === 'embuscade') { reperes.push({ nom: b.nom, x: b.x, y: b.y, carte: cid, travail: 'embuscade' }); continue; }
       if (b.type === 'repere') { reperes.push({ nom: b.nom, x: b.x, y: b.y, carte: cid, ref: b.ref, travail: b.travail }); continue; }
       const [w, h] = OBJETS_PLEINS[b.type] ?? [b.w ?? 0.4, b.h ?? 0.4];
       decors.push({ type: b.type, x: b.x, y: b.y, w, h, nom: b.nom, forme: b.forme, chef: b.chef, carte: cid, ref: b.ref, travail: b.travail, dort: b.dort });

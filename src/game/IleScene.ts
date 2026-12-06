@@ -4,6 +4,7 @@ import type { Habitant } from '../sim/habitants';
 import { avancer, boutiqueProche, creerMonde, dormir, lirePanneau, recolteIci, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, taverneIci, type Monde } from '../sim/monde';
 import { ageDe } from '../sim/societe';
 import { pnjProche } from '../sim/dialogue';
+import { frapper } from '../sim/loi';
 import { OBJETS } from '../sim/objets';
 import type { HudScene } from './HudScene';
 import { REGLAGES } from '../sim/reglages';
@@ -45,6 +46,8 @@ export class IleScene extends Phaser.Scene {
       const kb = this.input.keyboard!;
       this.touches = kb.addKeys('UP,DOWN,LEFT,RIGHT,Z,Q,S,D,W,A,SHIFT,E') as Record<string, Phaser.Input.Keyboard.Key>;
       kb.on('keydown-E', () => this.agir());
+      kb.addCapture('SPACE');
+      kb.on('keydown-SPACE', () => { if (!this.hud?.panneauOuvert && this.monde.joueur.koJusqua === null) this.hud.dire(frapper(this.monde)); });
       this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => {
         const Z = REGLAGES.zoom;
         this.zoomVoulu = Phaser.Math.Clamp(this.zoomVoulu * (dy > 0 ? 0.85 : 1.18), Z.min, Z.max);
@@ -184,7 +187,7 @@ export class IleScene extends Phaser.Scene {
     if (k.UP.isDown || k.Z.isDown || k.W.isDown) dy -= 1;
     if (k.DOWN.isDown || k.S.isDown) dy += 1;
     this.monde.triche.course = this.monde.triche.actif && k.SHIFT.isDown ? 8 : 1;
-    if (this.hud?.panneauOuvert || this.monde.joueur.dort || this.monde.joueur.occupeJusqua !== null) { dx = 0; dy = 0; }
+    if (this.hud?.panneauOuvert || this.monde.joueur.dort || this.monde.joueur.occupeJusqua !== null || this.monde.joueur.koJusqua !== null) { dx = 0; dy = 0; }
     avancer(this.monde, dt, dx, dy);
     // Tenir E en forêt : récolter à la main.
     if (k.E.isDown && !dx && !dy && !this.hud?.panneauOuvert) {

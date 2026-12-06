@@ -1,10 +1,9 @@
 // La société (v0.6) : le test de la feuille de route, « plusieurs vies de PNJ : la population tient ».
 // Une vie dure 40 ans, soit 400 jours ; VIES_JOURS=1000 npx vitest run tests/vies.test.ts pour deux vies et demie.
 import { expect, it } from 'vitest';
-import { creerMonde } from '../src/sim/monde';
-import { faireVivre } from '../src/sim/habitants';
-import { ouEstLOr, vieEconomique } from '../src/sim/economie';
-import { population, vieSociale } from '../src/sim/societe';
+import { creerMonde, unPas } from '../src/sim/monde';
+import { ouEstLOr } from '../src/sim/economie';
+import { population } from '../src/sim/societe';
 import { REGLAGES } from '../src/sim/reglages';
 
 /** Rend la main au lanceur de tests une fois par jour simulé (sinon, sur une machine lente, il croit que le test est bloqué). */
@@ -25,7 +24,7 @@ it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
   for (let jour = 1; jour <= JOURS; jour++) {
     await respirer();
     const fin = jour * D + (7 / 24) * D;
-    while (m.horloge.t < fin) { m.horloge.t += 1; faireVivre(m.habitants, m.navigation, m.horloge, 1, eco); vieEconomique(eco, m.habitants, m.horloge, 1); vieSociale(soc, m.habitants, eco, m.horloge); }
+    while (m.horloge.t < fin) unPas(m, 1);
     const n = gens(); min = Math.min(min, n); max = Math.max(max, n);
     const PAS = Number((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.PAS ?? 25), DES = Number((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.DES ?? 0);
     if (jour % PAS === 0 || jour === 1 || (DES && jour >= DES && jour % 5 === 0)) {
@@ -39,12 +38,14 @@ it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
       console.log(`   poule : ${poule ? `${poule.p.prenom} ${poule.p.nom} (${poule.p.role}, ${poule.p.grade ?? ''}, ${poule.p.royaume})${poule.eco.mort ? ' MORT' : ''}` : eco.pouleChez} · or ${or() - depart - (jour - 0) * REGLAGES.economie.ponte}`);
       console.log(`   chantiers : ${soc.chantiers.liste.length} en cours (${soc.chantiers.liste.map((c) => `${c.nom} [${Object.entries(c.matieres).filter(([, n]) => n! > 0).map(([k, n]) => `${k} ${n}`).join(' ')}${c.heures > 0 ? ` ${Math.round(c.heures)} h` : ''}]`).join(' ; ')}) · ${soc.chantiers.finis} finis · maisons par stade ${[1, 2, 3].map((st) => soc.maisons.filter((m) => !m.fonction && m.stade === st).length).join('/')}`);
       console.log(`   places libres : ${['plaines', 'port', 'montagnes'].map((r) => `${r} ${soc.places.filter((p) => !p.titulaire && p.royaume === r).map((p) => `${p.role}${p.grade ? `/${p.grade}` : ''}`).join(',')}`).join(' · ')}`);
+      console.log(`   bandits : ${['camp_lac', 'camp_foret', 'camp_montagne'].map((c) => `${c.slice(5)} ${m.habitants.filter((h) => !h.eco.mort && h.p.role === 'bandit' && h.p.maison === c).length}`).join(' · ')}`);
       console.log(`   à la main : ${recoltants.filter((h) => h.eco.outil.palier === 0).length} récoltants sur ${recoltants.length}`);
       console.log(`   trésors ${Math.round(eco.tresors.plaines)}/${Math.round(eco.tresors.port)}/${Math.round(eco.tresors.montagnes)} · plats ${nourriture('plaines')}/${nourriture('port')}/${nourriture('montagnes')} · plaines : ${roles('plaines')} · port : ${roles('port')} · montagnes : ${roles('montagnes')}`);
       console.log(`jour ${jour} : ${Object.entries(pop).map(([k, v]) => `${k} ${v.gens} (${v.enfants} jeunes, ${v.journaliers} journ., ${v.places} places, ${v.maisons} maisons)`).join(' · ')}`);
     }
   }
-  console.log(JSON.stringify(soc.stats), JSON.stringify(soc.ardoise.stats));
+  console.log(JSON.stringify(soc.stats), JSON.stringify(soc.ardoise.stats), JSON.stringify(soc.loi.stats));
+  console.log(soc.loi.journal.slice(-25).join('\n'));
   console.log(soc.ardoise.journal.slice(-15).join('\n'));
   console.log(soc.journal.slice(-60).join('\n'));
   console.log(eco.journal.slice(-10).join('\n'));

@@ -14,6 +14,8 @@ import { personne } from './societe';
 import { texteHeure } from './temps';
 import { creerHabitants, creerPlaceur, faireVivre, type Habitant } from './habitants';
 import { brancher, creerSociete, vieSociale, type Societe } from './societe';
+import { avancerLoi, combatsDuJoueur, estBanni, oublierFautes } from './loi';
+import { arrestations, avancerEmbuscades, deciderEmbuscades, misere, retours } from './bandes';
 import { ajouter, changerDeSac, OBJETS, nouveauSac, place, retirer, type IdObjet, type Sac, type TailleSac } from './objets';
 import { endroit, type Endroit } from './lieux';
 import { marcher, placeLibre, type Corps } from './marcher';
@@ -48,7 +50,16 @@ export interface Monde {
     traits: string[]; pratique: Record<string, number>;
     /** Son carnet (v0.7) : ce qu'il a vu et appris, avec où et quand. */
     carnet: Carnet;
+    /** Le combat (v0.9) : ses points de vie ; assommé jusqu'à… ; son dernier coup ; ceux qui l'ont attaqué (se défendre n'est pas un crime). */
+    pv: number; pvMax: number; koJusqua: number | null; dernierCoup: number; agresseurs: Set<string>;
+    /** La loi (v0.9) : ses étoiles par royaume (1 vol, 2 agression, 3 banni), le jour de sa dernière faute ; s'il a refusé de se rendre. */
+    etoiles: Record<string, number>; fauteLe: Record<string, number>; enFuite: Record<string, boolean>;
   };
+  /** Un garde le somme de se rendre (v0.9) ; des bandits lui barrent la route (v0.9). */
+  sommation: { garde: string; royaume: string } | null;
+  embuscade: { n: number; peage: number } | null;
+  /** La dernière heure où la loi et les bandes ont fait leurs choses du jour. */
+  heureLoi: number;
   /** Ce qui arrive au joueur et qu'il faut lui dire (le HUD les affiche, puis vide la liste). */
   evenements: string[];
   /** La dernière interaction entre PNJ déjà vue (pour ne pas la compter deux fois). */
@@ -70,7 +81,8 @@ export function creerMonde(): Monde {
   const m: Monde = {
     terrain, navigation, habitants, economie, societe, horloge: nouvelleHorloge(),
     // Le naufragé : rien dans les poches, pas un œuf (décidé : on débarque sans rien).
-    joueur: { ...p, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, recolte: null, place: null, dort: false, occupeJusqua: null, aSonPoste: 0, joursAbsent: 0, traits: [], pratique: {}, carnet: nouveauCarnet() },
+    joueur: { ...p, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, recolte: null, place: null, dort: false, occupeJusqua: null, aSonPoste: 0, joursAbsent: 0, traits: [], pratique: {}, carnet: nouveauCarnet(), pv: REGLAGES.loi.pv, pvMax: REGLAGES.loi.pv, koJusqua: null, dernierCoup: 0, agresseurs: new Set(), etoiles: {}, fauteLe: {}, enFuite: {} },
+    sommation: null, embuscade: null, heureLoi: -1,
     triche: { actif: false, vitesseTemps: 1, fantome: false, course: 1 },
     evenements: [], vuJusqua: 0, parleLe: new Map(),
   };
@@ -83,15 +95,12 @@ export function creerMonde(): Monde {
 export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
   // Le temps passe, et les habitants vivent par petits pas (même quand le temps est accéléré).
   // Dormir chez soi : le temps file jusqu'au matin (6 h), puis on se réveille.
-  const vitesse = m.joueur.dort || m.joueur.occupeJusqua !== null ? REGLAGES.vie.vitesseSommeil : m.triche.vitesseTemps;
+  const vitesse = m.joueur.dort || m.joueur.occupeJusqua !== null || m.joueur.koJusqua !== null ? REGLAGES.vie.vitesseSommeil : m.triche.vitesseTemps;
   for (let reste = dt * vitesse; reste > 0; reste -= 1) {
     const pas = Math.min(1, reste);
-    m.horloge.t += pas;
-    faireVivre(m.habitants, m.navigation, m.horloge, pas, m.economie);
-    vieEconomique(m.economie, m.habitants, m.horloge, pas);
-    vieSociale(m.societe, m.habitants, m.economie, m.horloge, { id: 'joueur', traits: m.joueur.traits, x: m.joueur.x, y: m.joueur.y });
-    // Le joueur a faim, comme tout le monde.
-    m.joueur.faim = Math.max(0, m.joueur.faim - (REGLAGES.economie.faimParJour * pas) / REGLAGES.dureeJournee);
+    unPas(m, pas);
+    // Assommé : le temps file jusqu'à ce qu'il revienne à lui (v0.9).
+    if (m.joueur.koJusqua !== null && m.horloge.t >= m.joueur.koJusqua) { m.joueur.koJusqua = null; m.joueur.pv = Math.ceil(m.joueur.pvMax / 2); break; }
     if (m.joueur.dort) { const h = lireHeure(m.horloge).heure; if (h >= 6 && h < 7) { m.joueur.dort = false; break; } }
     if (m.joueur.occupeJusqua !== null && m.horloge.t >= m.joueur.occupeJusqua) { m.joueur.occupeJusqua = null; break; }
     sonPoste(m, pas);
@@ -105,7 +114,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
   }
   for (const t of m.societe.evenementsJoueur.splice(0)) annoncer(m, t);
   for (const r of m.societe.ardoise.ratesDuJoueur.splice(0)) { m.joueur.carnet.commandes.push({ quand: quand(m), texte: r }); annoncer(m, `Commande ${r}.`); }
-  if (m.joueur.dort || m.joueur.occupeJusqua !== null) return;
+  if (m.joueur.dort || m.joueur.occupeJusqua !== null || m.joueur.koJusqua !== null) return;
   if (dx || dy) {
     if (m.joueur.enHaut) m.joueur.enHaut = null; // on redescend en bougeant
     m.joueur.recolte = null; // on s'arrête de récolter en bougeant
@@ -113,6 +122,29 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     const faible = m.joueur.faim <= 0 ? REGLAGES.economie.lenteurAffame : 1;
     marcher(m.terrain, m.joueur, dx, dy, dt, (m.triche.actif ? m.triche.course : 1) * faible, m.triche.actif && m.triche.fantome);
   }
+}
+
+/** Un pas de vie de l'île (une seconde de jeu au plus) : les habitants, l'économie, la société, la loi et les bandes (v0.9). */
+export function unPas(m: Monde, pas: number): void {
+  m.horloge.t += pas;
+  faireVivre(m.habitants, m.navigation, m.horloge, pas, m.economie);
+  vieEconomique(m.economie, m.habitants, m.horloge, pas);
+  vieSociale(m.societe, m.habitants, m.economie, m.horloge, { id: 'joueur', traits: m.joueur.traits, x: m.joueur.x, y: m.joueur.y });
+  // La loi et l'ombre (v0.9).
+  avancerLoi(m); avancerEmbuscades(m); arrestations(m); combatsDuJoueur(m);
+  const heureAbs = Math.floor(m.horloge.t / (REGLAGES.dureeJournee / 24));
+  if (heureAbs !== m.heureLoi) {
+    m.heureLoi = heureAbs;
+    const h24 = heureAbs % 24;
+    if (h24 === 0) oublierFautes(m);
+    if (h24 === 6) { for (const h of m.habitants) if (!h.eco.mort && h.vie.koJusqua === null) h.vie.pv = h.vie.pvMax; } // dormir soigne (décidé)
+    if (h24 === 8) deciderEmbuscades(m);
+    if (h24 === 9) retours(m);
+    if (h24 === 21) misere(m);
+  }
+  // Le joueur a faim, comme tout le monde ; dormir le soigne.
+  m.joueur.faim = Math.max(0, m.joueur.faim - (REGLAGES.economie.faimParJour * pas) / REGLAGES.dureeJournee);
+  if (m.joueur.dort) m.joueur.pv = m.joueur.pvMax;
 }
 
 /** Le point de vue le plus proche, s'il est à portée de main. */
@@ -152,7 +184,8 @@ export function boutiqueProche(m: Monde): Boutique | null {
   let best: Boutique | null = null, d = REGLAGES.porteeAction + 0.3;
   for (const b of m.economie.boutiques) {
     const dd = Math.hypot(b.point[0] - m.joueur.x, b.point[1] - m.joueur.y);
-    if (dd < d && ouverte(b)) { d = dd; best = b; }
+    // Un banni ne commerce plus dans le royaume (décidé).
+    if (dd < d && ouverte(b) && !estBanni(m, b.royaume)) { d = dd; best = b; }
   }
   return best;
 }

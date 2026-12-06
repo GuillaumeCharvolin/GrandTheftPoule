@@ -1,10 +1,8 @@
 // Les gens (v0.7) : les traits, les relations, et les choix qui mélangent les deux (le test de la feuille de route :
 // « les couples se forment, les places vont aux bons candidats »).
 import { expect, it } from 'vitest';
-import { creerMonde, lirePanneau } from '../src/sim/monde';
-import { faireVivre } from '../src/sim/habitants';
-import { vieEconomique } from '../src/sim/economie';
-import { choisir, vieSociale } from '../src/sim/societe';
+import { creerMonde, unPas, lirePanneau } from '../src/sim/monde';
+import { choisir } from '../src/sim/societe';
 import { affinite, avisDe, nouvellesRelations, passerUneHeure, palier } from '../src/sim/relations';
 import { pratiquer, traitsDeNaissance } from '../src/sim/traits';
 import { parler } from '../src/sim/dialogue';
@@ -45,11 +43,11 @@ it('les places vont aux bons candidats : l’habile l’emporte, et la raison se
 }, 60_000);
 
 it('60 jours : les couples se forment entre gens qui s’apprécient ; parler et lire un panneau remplissent le carnet', async () => {
-  const m = creerMonde(), D = REGLAGES.dureeJournee, eco = m.economie, soc = m.societe;
+  const m = creerMonde(), D = REGLAGES.dureeJournee, soc = m.societe;
   for (let jour = 1; jour <= 60; jour++) {
     await respirer();
     const fin = jour * D + (7 / 24) * D;
-    while (m.horloge.t < fin) { m.horloge.t += 1; faireVivre(m.habitants, m.navigation, m.horloge, 1, eco); vieEconomique(eco, m.habitants, m.horloge, 1); vieSociale(soc, m.habitants, eco, m.horloge); }
+    while (m.horloge.t < fin) unPas(m, 1);
   }
   const couples = soc.journal.filter((l) => l.includes('se mettent en couple'));
   console.log(`${couples.length} couples ; ${soc.journal.filter((l) => l.includes(' a eu ')).length} places données ; exemples :\n${[...couples.slice(0, 3), ...soc.journal.filter((l) => l.includes(' a eu ')).slice(0, 4)].join('\n')}`);

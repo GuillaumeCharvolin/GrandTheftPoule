@@ -23,7 +23,7 @@ export function pnjProche(m: Monde): Habitant | null {
   return best;
 }
 
-export interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' }
+export interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'voler' | 'pardon' }
 export interface Dialogue {
   h: Habitant; titre: string; place: string; traits: string[]; avis: string; fait: string; dit: string[]; actions: ActionDialogue[];
   boutique: Boutique | null;
@@ -75,6 +75,12 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   if (h.p.role === 'intendant') actions.push({ texte: 'Le royaume en chiffres (l’intendance)', raison: null, sorte: 'intendance' });
   if (h.p.role === 'garde' && (h.p.grade === 'capitaine' || h.p.grade === 'sergent')) actions.push({ texte: 'La garde (la caserne)', raison: null, sorte: 'caserne' });
   if (h.p.royaume === 'hors' && (h.p.role === 'tavernier' || h.p.role === 'marchand')) actions.push({ texte: "Les prix de l'île (le comptoir)", raison: null, sorte: 'comptoir' });
+  // L'ombre (v0.9) : voler sa bourse (un crime, s'il est vu) ; demander pardon au roi (décidé : le roi peut pardonner un banni).
+  actions.push({ texte: 'Voler sa bourse', raison: h.eco.bourse <= 0 ? "il n'a rien" : null, sorte: 'voler' });
+  if (h.p.role === 'noblesse' && h.p.grade === 'roi' && (m.joueur.etoiles[h.p.royaume] ?? 0) >= 3) {
+    const l = lien(m.societe.relations, h.p.id, 'joueur');
+    actions.push({ texte: 'Demander pardon', raison: (l?.avis ?? 0) >= REGLAGES.relations.paliers.ami ? null : 'le roi ne t’apprécie pas assez', sorte: 'pardon' });
+  }
   const avis = lien(m.societe.relations, h.p.id, 'joueur');
   const avisTexte = `${f ? 'Elle' : 'Il'} ${avisEnMots(avis?.avis)}${avis && avis.pourquoi && avis.pourquoi !== 'ils se côtoient' ? ` (${avis.pourquoi})` : ''}.`;
   return {

@@ -10,6 +10,8 @@ import { REGLAGES } from './reglages';
 import { a as aLeTrait, ajouterTrait, nomTrait, traitsDeNaissance } from './traits';
 import { acte, avisDe, connaitre, nouvellesRelations, oublier, palier, passerUneHeure, type Personne, type Relations } from './relations';
 import { lireHeure, type Horloge } from './temps';
+import { nouvelleLoi, type Loi } from './loi';
+import type { Embuscade } from './bandes';
 import { avancerChantiers, besoinDe, budgetDe, noter as noterChantier, nouveauxChantiers, ouvrir, texteMatieres, veutAgrandir, type Chantier, type Chantiers } from './chantiers';
 import { abandonner, echeances, ecrireCommandes, livrer, livraisonsPnj, nouvelleArdoise, prendreCommandePnj, type Ardoise } from './ardoise';
 import pnjJson from '../../docs/refonte/contenu/pnj.json';
@@ -53,6 +55,10 @@ export interface Societe {
   ardoise: Ardoise;
   /** Les chantiers (v0.8). */
   chantiers: Chantiers;
+  /** La loi (v0.9) : les témoins qui courent prévenir un garde, le journal des crimes. */
+  loi: Loi;
+  /** Les embuscades en cours (v0.9). */
+  embuscades: Embuscade[];
   /** Les tournées de l'impôt en cours (v0.8). */
   tournees: Tournee[];
   /** Le joueur, pour la tournée de l'impôt (sa maison, sa bourse) ; branché par le monde. */
@@ -71,7 +77,7 @@ export interface Societe {
   prochaineInteraction: number;
   hasard: () => number;
   journal: string[];
-  stats: { naissances: number; vieillesse: number; faim: number; couples: number; migrations: number; naufrages: number; places: number; maisons: number; parTerre: number };
+  stats: { naissances: number; vieillesse: number; faim: number; couples: number; migrations: number; naufrages: number; places: number; maisons: number; parTerre: number; violence: number; bandits: number; retours: number };
 }
 
 /** Les échelles de grades (décidé : la chaise musicale, dans la garde, la noblesse, l'intendance et les bandes). */
@@ -108,8 +114,8 @@ export function creerSociete(habitants: Habitant[], placeur: Placeur, plage: Pt,
   let graineCourante = graine;
   const hasard = () => { graineCourante = (graineCourante + 0x6d2b79f5) | 0; let t = graineCourante; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   return {
-    maisons, places, ardoise: nouvelleArdoise(), relations: premieresRelations(habitants), interactions: [], chantiers: nouveauxChantiers(), tournees: [], evenementsJoueur: [], placeur, plage, heureVue: -1, dernierNaufrage: -999, prochaineInteraction: 1, hasard, journal: [],
-    stats: { naissances: 0, vieillesse: 0, faim: 0, couples: 0, migrations: 0, naufrages: 0, places: 0, maisons: 0, parTerre: 0 },
+    maisons, places, ardoise: nouvelleArdoise(), relations: premieresRelations(habitants), interactions: [], chantiers: nouveauxChantiers(), loi: nouvelleLoi(), embuscades: [], tournees: [], evenementsJoueur: [], placeur, plage, heureVue: -1, dernierNaufrage: -999, prochaineInteraction: 1, hasard, journal: [],
+    stats: { naissances: 0, vieillesse: 0, faim: 0, couples: 0, migrations: 0, naufrages: 0, places: 0, maisons: 0, parTerre: 0, violence: 0, bandits: 0, retours: 0 },
   };
 }
 
@@ -490,7 +496,7 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
 function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, h: Habitant): void {
   h.vie.enterre = true;
   const cause = h.vie.cause ?? 'faim';
-  if (cause === 'vieillesse') soc.stats.vieillesse++; else soc.stats.faim++;
+  if (cause === 'vieillesse') soc.stats.vieillesse++; else if (cause === 'faim') soc.stats.faim++; else soc.stats.violence++;
   const conjoint = habitants.find((o) => !o.eco.mort && o.p.id === h.p.conjoint);
   const enfants = habitants.filter((o) => !o.eco.mort && o.p.parents?.includes(h.p.id)).sort((a, b) => a.vie.naissance - b.vie.naissance);
   const heritiers = conjoint ? [conjoint] : enfants;
@@ -532,7 +538,7 @@ function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, horloge: H
   // Sa place se libère (le conjoint du roi n'est pas une place qu'on annonce : elle disparaît).
   const pl = soc.places.find((x) => x.titulaire === h.p.id);
   if (pl) { pl.titulaire = null; pl.libreDepuis = lireHeure(horloge).jour; if (pl.role === 'noblesse' && pl.grade === 'conjoint') soc.places.splice(soc.places.indexOf(pl), 1); }
-  noter(soc, horloge, `${nom(h)} est mort${h.p.genre === 'F' ? 'e' : ''} (${cause === 'vieillesse' ? 'de vieillesse' : 'de faim'}, ${h.p.role}, ${Math.floor(ageDe(h, horloge))} ans)${heritiers.length ? ` ; ${heritiers.map(nom).join(', ')} hérite${heritiers.length > 1 ? 'nt' : ''}` : ''}`);
+  noter(soc, horloge, `${nom(h)} est mort${h.p.genre === 'F' ? 'e' : ''} (${cause === 'vieillesse' ? 'de vieillesse' : cause === 'violence' ? 'de mort violente' : 'de faim'}, ${h.p.role}, ${Math.floor(ageDe(h, horloge))} ans)${heritiers.length ? ` ; ${heritiers.map(nom).join(', ')} hérite${heritiers.length > 1 ? 'nt' : ''}` : ''}`);
 }
 
 /** Quand une place à grade est vide · Alors, le lendemain à 6 h, celui du grade en dessous la prend ; c'est la place du bas qui s'annonce (décidé). */

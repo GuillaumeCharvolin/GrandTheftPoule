@@ -9,6 +9,7 @@ import { boite, hash, inPoly, type Pt } from './geo';
 import { compter, OBJETS, type IdObjet } from './objets';
 import { REGLAGES } from './reglages';
 import { ajouterTrait, traitsDuDepart } from './traits';
+import { pvMaxDe } from './loi';
 import { vitesseSur, type BatimentPose, type Terrain } from './terrain';
 import { lireHeure, type Horloge } from './temps';
 
@@ -56,12 +57,20 @@ export interface Vie {
   traits: string[];
   /** Ses heures de travail dans chaque métier (on y devient habile, v0.7). */
   pratique: Record<string, number>;
+  /** Le combat (v0.9) : ses points de vie ; assommé jusqu'à… (secondes de jeu). */
+  pv: number; pvMax: number; koJusqua: number | null;
+  /** Recherché (v0.9) : ses étoiles dans chaque royaume (1 vol, 2 agression, 3 meurtre = banni). */
+  recherche: Record<string, number>;
+  /** Une réaction (v0.9 : fuir, poursuivre, se battre, prévenir un garde) : elle passe avant tout (décidé : réaction > mission > journée). */
+  reaction?: (Intention & { jusqua: number; cible?: string; dernierCoup?: number }) | null;
   /** Une mission (v0.8) : un chantier, la tournée de l'impôt, une escorte ; pendant ses heures, elle passe avant la journée. */
   mission?: (Intention & { heures: [number, number] }) | null;
+  /** Depuis quand il est dans une bande (v0.9 : au bout d'un moment, il revient s'il le peut). */
+  bandeDepuis?: number;
   /** Le dernier jour où il est venu à la louée (v0.8 : on compte tous ceux qui sont passés entre 7 h et 8 h). */
   louee?: number;
   /** De quoi il est mort (la faim, sinon la vieillesse). */
-  cause?: 'vieillesse' | 'faim';
+  cause?: 'vieillesse' | 'faim' | 'violence';
   /** La commande de l'ardoise qu'il a prise (v0.6). */
   commande: { id: number; objet: IdObjet; n: number; vers: Pt; ou: Pt; nom: string } | null;
 }
@@ -130,6 +139,12 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
     lit(maisonRef, cle, rang) {
       const maison = bat(maisonRef);
       if (maison) return { couchage: maison.type === 'maison' ? litDans(maison, rang) : dedans(maison, cle), chezSoi: maison.nom };
+      // Un camp de bandits (v0.9 : les nouveaux venus dorment près du feu).
+      if (maisonRef.startsWith('camp_')) {
+        const d0 = t.decors.find((d) => d.dort?.includes(cle));
+        const feu = t.decors.find((d) => d.type === 'feu' && d.carte === maisonRef.replace('_', '-'));
+        if (!d0 && feu) return { couchage: praticable([feu.x + (hash(cle.length, rang) - 0.5) * 1.6, feu.y + 0.6 + hash(rang, cle.length) * 0.8], 3), chezSoi: 'le camp' };
+      }
       const d = t.decors.find((d) => d.dort?.includes(cle));
       const bt = t.bateaux.find((b) => b.dort?.includes(cle));
       if (d) return { couchage: praticable([d.x, d.y + d.h / 2 + 0.1]), chezSoi: d.nom };
@@ -154,7 +169,8 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
         else if (ronde.length) travail = { nom: 'la ronde', facon: 'tournee', points: rotation(ronde, r) };
       } else if (p.role === 'marchand') {
         if (w === 'les chemins') {
-          const tour = [places.plaines, places.comptoir, places.port, places.comptoir, places.montagnes].filter((q): q is Pt => !!q);
+          // La tournée (v0.9) : par les chemins des montagnes et des forêts, là où guettent les bandes (le danger de la route, décidé).
+          const tour = [places.plaines, places.montagnes, places.port, places.comptoir].filter((q): q is Pt => !!q);
           travail = { nom: 'les chemins', facon: 'tournee', points: rotation(tour, rangDe('marchand', p.id)) };
         } else {
           const c = w === 'place des plaines' ? 'plaines' : w === 'place des montagnes' ? 'montagnes' : 'port';
@@ -211,9 +227,10 @@ export function nouvelHabitant(p: Pnj, pl: Placeur, rang: number, naissance: num
   const h = {
     p, x: 0, y: 0, couchage: null as unknown as Pt, chezSoi: '', taverne: [0, 0] as Pt, travail: null, soiree: { point: [0, 0] as Pt, nom: '' }, intention: null,
     chemin: [], etape: 0, pause: 0, aCalculer: false, decalage, eco: etatDeDepart(p.role, p.oeufs, p.outil, sansRien),
-    vie: { naissance, enterre: false, derniereNaissance: -999, sansPlaceDepuis: 0, commande: null, traits, pratique: {} },
+    vie: { naissance, enterre: false, derniereNaissance: -999, sansPlaceDepuis: 0, commande: null, traits, pratique: {}, pv: 0, pvMax: 0, koJusqua: null, recherche: {} },
   } as Habitant;
   placer(h, pl, rang);
+  h.vie.pvMax = h.vie.pv = pvMaxDe(traits);
   [h.x, h.y] = ou ?? h.couchage;
   return h;
 }
@@ -293,6 +310,13 @@ function intentionDeCommande(h: Habitant, heure: number): Intention | null {
 /** Le cerveau : une réaction > une mission > la journée. (Réactions et missions arrivent avec la loi et l'ardoise.) */
 export function decider(h: Habitant, horloge: Horloge): Intention {
   const heure = (lireHeure(horloge).heure + h.decalage + 24) % 24;
+  // Assommé (v0.9) : il ne bouge plus jusqu'à ce qu'il revienne à lui.
+  if (h.vie.koJusqua !== null && horloge.t < h.vie.koJusqua) return { activite: 'assommé', bulle: '💫', raison: `Quand on l'a assommé · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste à terre`, vers: [], tournee: false };
+  if (h.vie.koJusqua !== null) { h.vie.koJusqua = null; h.vie.pv = Math.max(h.vie.pv, Math.ceil(h.vie.pvMax / 2)); }
+  // Une réaction passe avant tout (décidé : réaction > mission > journée).
+  const r = h.vie.reaction;
+  if (r && horloge.t < r.jusqua) return r;
+  if (r) h.vie.reaction = null;
   const m = h.vie.mission, mission = m && heure >= m.heures[0] && heure < m.heures[1] ? m : null;
   return intentionDeCourse(h) ?? mission ?? intentionDeCommande(h, heure) ?? journee(h, heure);
 }

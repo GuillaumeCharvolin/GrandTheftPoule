@@ -2,6 +2,28 @@
 
 > À chaque incrément, Claude ajoute ici des scénarios précis à jouer, avec l'adresse de départ et ce qu'il faut observer.
 
+## V1 en construction — v0.9 : la loi et l'ombre
+> **Nouveau** : **Espace : frapper** (à 0 point de vie, assommé ; frapper un assommé, c'est le tuer) ; dans le dialogue, **voler sa bourse** ; les étoiles en haut à gauche (★ recherché, ★★★ banni) ; **se rendre ou fuir** devant un garde ; **payer, se battre ou fuir** devant des bandits ; **demander pardon** au roi.
+
+### 1. Un crime vu
+- **Adresse** : …/v0.3/?x=93.1&y=61.9&heure=10 (la place des plaines, du monde partout)
+- **À faire** : approche-toi de la marchande et **Espace** deux ou trois fois.
+- **À observer** : elle se défend (ou s'enfuit, selon son caractère) ; un témoin crie (❗) et court vers un garde ; quand le garde l'apprend : « ★★ recherché ici » ; le garde vient et te somme de te rendre : **se rendre** (le cachot jusqu'au matin) ou **fuir** (il te poursuit).
+
+### 2. Un crime que personne ne voit
+- **Adresse** : …/v0.3/?x=91&y=56&heure=23 (la nuit, près du château)
+- **À faire** : trouve quelqu'un qui dort seul chez lui, **E**, « Voler sa bourse ».
+- **À observer** : « Personne n'a rien vu » : pas d'étoile.
+
+### 3. Une embuscade
+- **Adresse** : …/v0.3/?x=66.4&y=31.5&jour=2&heure=9.5 (le col, sur le chemin des plaines aux montagnes ; les embuscades ont lieu les jours pairs, de 9 h à 16 h)
+- **À faire** : attends sur le chemin (F2, H pour avancer d'une heure si besoin).
+- **À observer** : « Des bandits te barrent la route : ton or ou la vie ! » — payer, se battre (Espace), ou fuir. Assommé par eux, tu te réveilles la bourse plus légère.
+
+### 4. Les bandes (mode triche)
+- **Adresse** : …/v0.3/?jour=60 puis F2
+- **À observer** : dans le panneau, le nombre de bandits et de crimes ; dans les événements : « X, affamé, rejoint la bande », « X quitte la bande et revient », « les gardes arrêtent X, bandit recherché ».
+
 ## V1 en construction — v0.8 : le pouvoir et le commerce
 > **Nouveau** : **F : fabriquer** (une liste ; à ton atelier, plus vite) ; outils de bois, de pierre, de fer ; épées ; les chantiers (🔨) et le constructeur ; la tournée de l'impôt (📜, escortée 🛡) ; les lieux de savoir (parle à l'intendant, au capitaine ou à un sergent, à l'aubergiste du comptoir) ; les échelles dans le carnet (Tab → Moi).
 

@@ -1,0 +1,168 @@
+// Les bandes (v0.9, S16). Trois camps, chacun avec un chef ; les autres récoltent et vendent ; ils ne souffrent pas de la faim.
+// La souffrance mène aux bandes ; un bandit qui a de quoi s'installer revient (décidé). L'embuscade est une décision du chef :
+// il emmène ses meilleurs sur un chemin ; ça tombe sur qui passe ; nettement plus forts → attaque (assommer, voler) ;
+// à égalité → péage ; plus faibles → rester caché. Les gardes arrêtent les bandits recherchés qu'ils voient.
+import type { Pt } from './geo';
+import { nouvelHabitant, placer, type Habitant } from './habitants';
+import { assommer, crime, estKo, forceDe, noter } from './loi';
+import type { Monde } from './monde';
+import { REGLAGES } from './reglages';
+import { ageDe, annonces, maisonA, TAVERNES } from './societe';
+import { lireHeure } from './temps';
+import { a, ajouterTrait } from './traits';
+
+const B = REGLAGES.bandes;
+export interface Embuscade { camp: string; point: Pt; nom: string; membres: string[]; jusqua: number; vus: Set<string> }
+const CAMPS = ['camp_lac', 'camp_foret', 'camp_montagne'];
+void nouvelHabitant;
+
+const vivants = (m: Monde) => m.habitants.filter((h) => !h.eco.mort);
+const nom = (h: Habitant) => `${h.p.prenom} ${h.p.nom}`;
+
+/** Chaque soir : celui qui a connu trop de jours de faim, sans maison ni place, rejoint la bande la plus proche (décidé : la souffrance mène aux bandes). */
+export function misere(m: Monde): void {
+  const soc = m.societe;
+  for (const h of vivants(m)) {
+    if (['bandit', 'noblesse', 'garde', 'intendant'].includes(h.p.role) || ageDe(h, m.horloge) < REGLAGES.vie.ageCouple || maisonA(soc, h.p.id) || h.p.conjoint) continue;
+    const seuil = B.joursDeFaim * (a(h.vie.traits, 'honnête') ? B.honnete : a(h.vie.traits, 'sans scrupules') ? B.sansScrupules : 1);
+    if (h.eco.joursAffame < seuil || h.eco.bourse >= B.sansLeSou) continue;
+    // La bande la plus proche (ou celle d'un ami, plus tard).
+    const camp = CAMPS.map((c) => ({ c, feu: m.terrain.decors.find((d) => d.type === 'feu' && d.carte === c.replace('_', '-')) }))
+      .filter((x) => x.feu && m.habitants.filter((y) => !y.eco.mort && y.p.role === 'bandit' && y.p.maison === x.c).length < B.couchages)
+      .sort((x, y) => Math.hypot(x.feu!.x - h.x, x.feu!.y - h.y) - Math.hypot(y.feu!.x - h.x, y.feu!.y - h.y))[0];
+    if (!camp) continue;
+    const ancienne = soc.places.find((p) => p.titulaire === h.p.id);
+    if (ancienne) { ancienne.titulaire = null; ancienne.libreDepuis = lireHeure(m.horloge).jour; }
+    const modele = m.habitants.find((x) => x.p.role === 'bandit' && x.p.maison === camp.c);
+    let pl = soc.places.find((p) => p.role === 'bandit' && p.camp === camp.c && p.grade === 'bandit' && !p.titulaire);
+    if (!pl) { pl = { id: soc.places.length + 9000, royaume: 'hors', role: 'bandit', grade: 'bandit', travail: modele?.p.travail ?? null, logement: null, camp: camp.c, titulaire: null, libreDepuis: 0 }; soc.places.push(pl); }
+    pl.titulaire = h.p.id;
+    h.p.role = 'bandit'; h.p.grade = 'bandit'; h.p.royaume = 'hors'; h.p.maison = camp.c; h.p.travail = pl.travail;
+    h.eco.joursAffame = 0; h.vie.commande = null; h.vie.mission = null; h.vie.bandeDepuis = lireHeure(m.horloge).jour;
+    placer(h, soc.placeur, m.habitants.filter((x) => x.p.maison === camp.c).length);
+    soc.stats.bandits++;
+    noter(m, `${nom(h)}, affamé${h.p.genre === 'F' ? 'e' : ''}, rejoint la bande (${camp.c.replace('camp_', '')}) (Quand ${h.p.genre === 'F' ? 'elle' : 'il'} a trop faim · Si ${h.p.genre === 'F' ? 'elle' : 'il'} n'a ni maison ni place · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} rejoint les bandits)`);
+  }
+}
+
+/** Chaque matin : le bandit qui a de quoi s'installer revient, dans un royaume qui annonce une place et où il n'est pas recherché (décidé). */
+export function retours(m: Monde): void {
+  const soc = m.societe, jour = lireHeure(m.horloge).jour;
+  for (const h of vivants(m)) {
+    if (h.p.role !== 'bandit' || h.p.grade === 'chef') continue;
+    // Celui que la misère a amené revient vite (de quoi tenir quelques nuits, ou après quelques semaines) ; le bandit de toujours, seulement riche.
+    const venuParMisere = h.vie.bandeDepuis !== undefined;
+    if (venuParMisere ? h.eco.bourse < B.retour && jour - h.vie.bandeDepuis! < B.retourApres : h.eco.bourse < B.retourRiche) continue;
+    const r = ['plaines', 'port', 'montagnes'].find((x) => !(h.vie.recherche[x] > 0) && annonces(soc, x, jour).some((an) => an.sorte === 'place' && !an.condition && !an.exige));
+    if (!r) continue;
+    const pl = soc.places.find((p) => p.titulaire === h.p.id);
+    if (pl) { pl.titulaire = null; pl.libreDepuis = jour; }
+    h.p.role = 'journalier'; h.p.grade = null; h.p.royaume = r as Habitant['p']['royaume']; h.p.maison = TAVERNES[r]; h.p.travail = null;
+    ajouterTrait(h.vie.traits, 'a été bandit');
+    placer(h, soc.placeur, 0); h.vie.sansPlaceDepuis = jour;
+    soc.stats.retours++;
+    noter(m, `${nom(h)} quitte la bande et revient (${r}) : ${h.eco.bourse} œufs, de quoi s'installer`);
+  }
+}
+
+/** Le chef décide d'une embuscade (tous les… jours, s'il n'y a pas de garde près du lieu) : il y emmène ses meilleurs. */
+export function deciderEmbuscades(m: Monde): void {
+  const jour = lireHeure(m.horloge).jour, t = m.horloge.t;
+  if (jour % B.tousLes !== 0) return;
+  for (const camp of CAMPS) {
+    if (m.societe.embuscades.some((e) => e.camp === camp)) continue;
+    const bande = vivants(m).filter((h) => h.p.role === 'bandit' && h.p.maison === camp && !estKo(h, t));
+    const chef = bande.find((h) => h.p.grade === 'chef');
+    if (!chef || bande.length < 2) continue;
+    const lieux = m.terrain.reperes.filter((d) => d.travail === 'embuscade' && d.carte === camp.replace('_', '-'));
+    const lieu = lieux[jour % Math.max(1, lieux.length)];
+    if (!lieu) continue;
+    if (m.habitants.some((g) => !g.eco.mort && g.p.role === 'garde' && Math.hypot(g.x - lieu.x, g.y - lieu.y) < B.gardeProche)) continue;
+    const membres = [chef, ...bande.filter((h) => h !== chef).sort((x, y) => forceDe(y) - forceDe(x)).slice(0, 2)];
+    const fin = t + ((B.fin - B.debut) * REGLAGES.dureeJournee) / 24;
+    for (const h of membres) h.vie.mission = { activite: `s'embusque (${lieu.nom})`, bulle: '🗡', vers: [[lieu.x, lieu.y]], tournee: false, heures: [B.debut, B.fin], raison: `Quand le chef le décide · Si aucun garde ne rôde · Alors la bande s'embusque (${lieu.nom})` };
+    m.societe.embuscades.push({ camp, point: [lieu.x, lieu.y], nom: lieu.nom, membres: membres.map((h) => h.p.id), jusqua: fin, vus: new Set() });
+    noter(m, `${nom(chef)} emmène ${membres.length - 1} bandit${membres.length > 2 ? 's' : ''} s'embusquer (${lieu.nom})`);
+  }
+}
+
+/** À chaque pas : qui passe près d'une embuscade tombe dessus (attaque, péage ou rien, selon les forces). */
+export function avancerEmbuscades(m: Monde): void {
+  const t = m.horloge.t;
+  for (const e of [...m.societe.embuscades]) {
+    const membres = e.membres.map((id) => m.habitants.find((h) => h.p.id === id)).filter((h): h is Habitant => !!h && !h.eco.mort && !estKo(h, t));
+    if (t > e.jusqua || !membres.length) {
+      for (const h of membres) h.vie.mission = null;
+      m.societe.embuscades.splice(m.societe.embuscades.indexOf(e), 1);
+      continue;
+    }
+    const la = membres.filter((h) => Math.hypot(h.x - e.point[0], h.y - e.point[1]) < 1.5);
+    if (!la.length) continue;
+    const force = la.reduce((s, h) => s + forceDe(h), 0);
+    // Le joueur.
+    const j = m.joueur;
+    if (!e.vus.has('joueur') && j.koJusqua === null && Math.hypot(j.x - e.point[0], j.y - e.point[1]) < B.distance) {
+      e.vus.add('joueur');
+      const lui = j.pv + (j.sac.cases.some((c) => c?.id === 'arme') ? REGLAGES.loi.arme * 3 : REGLAGES.loi.mains * 3);
+      if (force >= lui * B.peage) m.embuscade = { n: e.membres.length, peage: Math.max(10, Math.floor(j.bourse * (force >= lui * B.attaque ? B.butin : B.partPeage))) };
+    }
+    // Les PNJ qui passent (pas les bandits).
+    for (const v of vivants(m)) {
+      if (v.p.role === 'bandit' || e.vus.has(v.p.id) || estKo(v, t) || Math.hypot(v.x - e.point[0], v.y - e.point[1]) > B.distance) continue;
+      e.vus.add(v.p.id);
+      const escorte = m.habitants.filter((g) => !g.eco.mort && g.p.role === 'garde' && g !== v && Math.hypot(g.x - v.x, g.y - v.y) < 3);
+      const eux = forceDe(v) + escorte.reduce((s, g) => s + forceDe(g), 0);
+      const chef = membres.find((h) => h.p.grade === 'chef') ?? membres[0];
+      if (force >= eux * B.attaque) {
+        // L'attaque : assommer et voler (et la victime, en revenant à elle, ira prévenir un garde).
+        for (const g of escorte) assommer(g, t);
+        assommer(v, t);
+        const k = Math.floor(v.eco.bourse * B.butin); v.eco.bourse -= k; chef.eco.bourse += k;
+        crime(m, chef.p.id, 'agression', [v.x, v.y], v);
+        noter(m, `embuscade (${e.nom}) : ${nom(v)} est assommé${v.p.genre === 'F' ? 'e' : ''} et volé${v.p.genre === 'F' ? 'e' : ''} (${k} œufs)`);
+      } else if (force >= eux * B.peage) {
+        const k = Math.floor(v.eco.bourse * B.partPeage); v.eco.bourse -= k; chef.eco.bourse += k;
+        noter(m, `embuscade (${e.nom}) : ${nom(v)} paie le péage (${k} œufs)`);
+      }
+    }
+  }
+}
+
+/** Les gardes arrêtent les bandits recherchés qu'ils voient (si le garde et ceux qui l'entourent sont plus forts). */
+export function arrestations(m: Monde): void {
+  const t = m.horloge.t;
+  for (const b of vivants(m)) {
+    if (b.p.role !== 'bandit' || estKo(b, t)) continue;
+    const r = Object.keys(b.vie.recherche).find((x) => b.vie.recherche[x] > 0);
+    if (!r) continue;
+    const gardes = m.habitants.filter((g) => !g.eco.mort && g.p.role === 'garde' && g.p.royaume === r && !estKo(g, t) && Math.hypot(g.x - b.x, g.y - b.y) < 2);
+    if (!gardes.length) continue;
+    if (gardes.reduce((s, g) => s + forceDe(g), 0) >= forceDe(b)) {
+      assommer(b, t, 12); b.vie.recherche[r] = 0; m.societe.loi.stats.arrestations++;
+      noter(m, `les gardes (${r}) arrêtent ${nom(b)}, bandit recherché : une nuit au cachot`);
+    }
+  }
+}
+
+/** Le joueur répond aux bandits : payer, se battre, fuir. */
+export function repondreEmbuscade(m: Monde, choix: 'payer' | 'battre' | 'fuir'): string {
+  const e = m.embuscade;
+  if (!e) return '';
+  m.embuscade = null;
+  const emb = m.societe.embuscades.find((x) => x.vus.has('joueur'));
+  if (choix === 'payer') {
+    const k = Math.min(e.peage, m.joueur.bourse); m.joueur.bourse -= k;
+    const chef = emb && m.habitants.find((h) => h.p.id === emb.membres[0]);
+    if (chef) chef.eco.bourse += k;
+    return `Tu paies ${k} œufs. Les bandits te laissent passer.`;
+  }
+  if (choix === 'battre' && emb) {
+    for (const id of emb.membres) {
+      const h = m.habitants.find((x) => x.p.id === id);
+      if (h && !h.eco.mort) h.vie.reaction = { activite: 'attaque le naufragé', bulle: '⚔', vers: [[m.joueur.x, m.joueur.y]], tournee: false, jusqua: m.horloge.t + REGLAGES.dureeJournee / 24, cible: 'joueur', raison: 'Quand le naufragé refuse de payer · Alors la bande attaque' };
+      if (h) m.joueur.agresseurs.add(h.p.id);
+    }
+    return 'Tu refuses : les bandits attaquent ! (Espace : frapper)';
+  }
+  return 'Tu prends la fuite.';
+}

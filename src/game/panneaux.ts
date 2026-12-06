@@ -5,6 +5,7 @@ import { acheterJoueur, commandesDuJoueur, empechement, fabriquer, recettesDuJou
 import { compter } from '../sim/objets';
 import { lireHeure } from '../sim/temps';
 import { apprendreAuLieu, demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
+import { demanderPardon, volerBourse } from '../sim/loi';
 import type { Habitant } from '../sim/habitants';
 import { manger } from '../sim/economie';
 import { capacite, OBJETS, type IdObjet } from '../sim/objets';
@@ -203,6 +204,8 @@ export class PanneauDialogue {
       if (!a.raison) t.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
         if (a.sorte === 'taverne') { this.dire(demanderAuTavernier(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else if (a.sorte === 'intendance' || a.sorte === 'caserne' || a.sorte === 'comptoir') this.dire(apprendreAuLieu(this.m, this.h, a.sorte));
+        else if (a.sorte === 'voler') { this.dire(volerBourse(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
+        else if (a.sorte === 'pardon') { this.dire(demanderPardon(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else this.ouvrir(a.sorte, d);
       });
       this.c.add(t);
@@ -236,4 +239,23 @@ export class PanneauFabriquer {
     });
     this.c.add(s.add.text(x0 + W / 2, y0 + H - 16, 'F ou Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
   }
+}
+
+/** Un choix pressant (v0.9) : un garde te somme de te rendre ; des bandits te barrent la route. */
+export class PanneauChoix {
+  private c: Phaser.GameObjects.Container;
+  constructor(s: Phaser.Scene, titre: string, texte: string, choix: { texte: string; faire: () => void }[]) {
+    this.c = s.add.container(0, 0).setDepth(55);
+    const W = 560, H = 150, x0 = (s.scale.width - W) / 2, y0 = s.scale.height / 2 - 40;
+    this.c.add(s.add.rectangle(x0, y0, W, H, 0x3a1d16, 0.96).setOrigin(0).setStrokeStyle(3, 0xd96b4a));
+    this.c.add(s.add.text(x0 + 16, y0 + 12, titre, { fontFamily: 'DejaVu Serif, serif', fontSize: '17px', color: '#ffd9a8', fontStyle: 'bold' }));
+    this.c.add(s.add.text(x0 + 16, y0 + 40, texte, { fontFamily: POLICE, fontSize: '14px', color: '#fff', wordWrap: { width: W - 32 } }));
+    let x = x0 + 16;
+    for (const ch of choix) {
+      const t = s.add.text(x, y0 + H - 42, ch.texte, { fontFamily: POLICE, fontSize: '14px', color: '#fff', backgroundColor: '#6b3a2a', padding: { x: 10, y: 6 } })
+        .setInteractive({ useHandCursor: true }).on('pointerdown', () => ch.faire());
+      this.c.add(t); x += t.width + 12;
+    }
+  }
+  fermer(): void { this.c.destroy(); }
 }

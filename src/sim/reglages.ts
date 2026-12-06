@@ -173,6 +173,31 @@ export const REGLAGES = {
     /** Celui qui a connu la faim garde… repas de plus en réserve ; celui qui a perdu son conjoint se remet en couple… fois moins souvent. */
     reserveFaim: 2, veuf: 0.4,
   },
+  /** La loi et le combat (v0.9) : les points de vie, les coups, l'assommé, les peines, l'oubli. */
+  loi: {
+    /** Les points de vie : de base, et selon les traits (fort, frêle, vieux). */
+    pv: 10, fort: 3, frele: 2, vieux: 2,
+    /** Les coups : à mains nues, avec une épée (en plus) ; un coup toutes les… secondes. */
+    mains: 1, arme: 3, cadence: 0.7,
+    /** Assommé pendant… heures (décidé : hors des raids, on ne meurt pas en tombant). */
+    koHeures: 3,
+    /** L'amende (décidé : on paie ce qu'on a) : une part de la bourse ; l'alerte retombe d'une étoile tous les… jours sans faute. */
+    amende: 0.5, joursPourOublier: 3,
+    /** Voler une bourse : on en prend… (une part). */
+    larcin: 0.3,
+  },
+  /** Les bandes (v0.9) : la misère (jours de faim avant de partir ; honnête : plus ; sans scrupules : moins), le retour, les embuscades. */
+  bandes: {
+    joursDeFaim: 2, honnete: 1.5, sansScrupules: 0.5,
+    /** On ne part chez les bandits que sans le sou (moins de… œufs) ; un camp a… couchages (décidé : un couchage par bandit). */
+    sansLeSou: 100, couchages: 10,
+    /** Un bandit revient s'il a au moins… œufs (de quoi s'installer) et qu'un royaume annonce une place. */
+    retour: 400, retourApres: 15, retourRiche: 4000,
+    /** L'embuscade : tous les… jours, de… h à… h ; on attaque si l'on est… fois plus fort, péage si l'on se vaut (au moins…), sinon on reste caché. */
+    tousLes: 2, debut: 9, fin: 16, attaque: 1.4, peage: 0.8, partPeage: 0.1, butin: 0.5,
+    /** Une victime passe à moins de… unités de l'embuscade ; un garde à moins de… unités, et le chef renonce. */
+    distance: 2.5, gardeProche: 8,
+  },
   /** Les nouveautés de la v0.8, qu'on peut couper une à une pour chercher ce qui déstabilise l'île (tests). */
   v08: { chantiers: true, outils: true, importer: true, payeArtisans: false, tournee: true, garde: true, desencombrer: true, bourseEnfant: false },
   /** La garde (v0.8) : la réserve, recrutée quand le trésor dépasse…, renvoyée quand il passe sous… ; au plus… gardes de réserve par royaume. */

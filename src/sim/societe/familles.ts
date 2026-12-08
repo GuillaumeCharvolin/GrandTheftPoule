@@ -42,9 +42,12 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
   // L'outil aussi (décidé : les outils sont à la personne), s'il vaut mieux que le sien.
   if (heritiers[0] && h.eco.outil.palier > heritiers[0].eco.outil.palier) heritiers[0].eco.outil = { ...h.eco.outil };
   h.eco.outil = { palier: 0, usure: 0 };
-  // Les maisons.
+  // Les maisons (décidé après les tests de la V1) : au conjoint ; sinon, chaque maison va à un enfant qui n'en a pas (celui qui y vit
+  // d'abord, puis l'aîné) ; ce qui reste, à l'aîné ; sans héritier, au royaume, qui la revend.
   for (const m of soc.maisons.filter((x) => x.proprietaire === h.p.id)) {
-    if (heritiers[0]) m.proprietaire = heritiers[0].p.id;
+    const sansMaison = heritiers.filter((o) => !maisonA(soc, o.p.id));
+    const qui = conjoint ?? sansMaison.find((o) => o.p.maison === m.id) ?? sansMaison[0] ?? heritiers[0];
+    if (qui) m.proprietaire = qui.p.id;
     else { m.proprietaire = null; m.aVendreDepuis = lireHeure(horloge).jour; noter(soc, horloge, `${m.nom} revient au royaume, qui la met en vente`); }
   }
   // La poule passe à l'héritier ; sinon, à qui prend la place (le nouveau roi), sinon au roi du royaume.
@@ -122,7 +125,7 @@ export function couples(soc: Societe, habitants: Habitant[], horloge: Horloge): 
   }
 }
 
-/** Un couple dont la maison le permet a un enfant (décidé : stade 2, un enfant ; stade 3, plusieurs ; il naît à 10 ans, journalier). */
+/** Un couple dont la maison le permet a un enfant (décidé après les tests de la V1 : bois, un ; pierre, deux ; fer, trois ; il naît à 10 ans, journalier). */
 export function naissances(soc: Societe, habitants: Habitant[], horloge: Horloge, jour: number): void {
   const fait = new Set<Habitant>();
   for (const a of vivants(habitants)) {
@@ -134,8 +137,9 @@ export function naissances(soc: Societe, habitants: Habitant[], horloge: Horloge
     const max = V.enfantsSelonStade[m.stade] ?? 0;
     // Les enfants « à la maison » : les jeunes (un grand qui n'a pas encore de maison à lui n'empêche pas d'en avoir un autre).
     const enfants = occupantsDe(habitants, m.id).filter((o) => (o.p.parents?.includes(a.p.id) || o.p.parents?.includes(b.p.id)) && ageDe(o, horloge) < V.ageAdulte).length;
-    // Un enfant, si l'on a de quoi le nourrir (v0.8 : les œufs du couple ; en temps de disette, ils fondent).
+    // Un enfant, si l'on a de quoi le nourrir (les œufs d'or du couple : de quoi nourrir tous les enfants quelques jours).
     if (enfants >= max || Math.min(ageDe(a, horloge), ageDe(b, horloge)) >= V.ageVieux) continue;
+    if (a.eco.bourse + b.eco.bourse < (enfants + 1) * V.reservePourEnfant) continue;
     if (jour - Math.max(a.vie.derniereNaissance, b.vie.derniereNaissance) < V.entreDeuxEnfants) continue;
     if (soc.hasard() >= V.naissanceParJour) continue;
     a.vie.derniereNaissance = b.vie.derniereNaissance = jour;

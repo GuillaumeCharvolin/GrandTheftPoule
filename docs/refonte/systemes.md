@@ -151,6 +151,7 @@
   - **maison stade 1 (bois)** : on peut vivre **en couple** ;
   - **maison stade 2 (+ pierre)** : on peut avoir **un enfant** ;
   - **maison stade 3 (+ fer)** : on peut avoir **plusieurs enfants** (*« des doublés »*).
+  - ***Remplacé après les tests de la V1 (décidé)*** : **bois, un enfant ; pierre, deux ; fer, trois** ; *et un enfant de plus seulement si le couple a de quoi le nourrir (80 œufs d'or par enfant)*. **L'héritage revu** : la maison va au conjoint ; *sinon, chaque maison va à un enfant qui n'en a pas (celui qui y vit d'abord, puis l'aîné), le reste à l'aîné*.
   - **Les durées (combien de temps entre deux naissances) se régleront en simulant.**
 - *Une maison permet aussi de bien dormir (sinon, par terre : la forme baisse).*
 - **Le couple** : deux PNJ seuls qui s'apprécient assez, dont l'un a une maison (*une part de hasard*) ; ils vivent dans la meilleure des deux ; l'autre reste vide.

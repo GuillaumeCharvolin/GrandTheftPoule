@@ -133,9 +133,11 @@ export const REGLAGES = {
     /** Chaque soir, la chance qu'un couple se forme entre deux personnes seules qui s'apprécient assez (v0.7 : selon le graphe des relations). */
     coupleParJour: 0.2,
     /** Chaque jour, la chance d'une naissance pour un couple qui le peut ; et le temps minimum entre deux enfants (jours). */
-    naissanceParJour: 0.13, entreDeuxEnfants: 15,
-    /** Combien d'enfants à la maison selon son stade (décidé : 1 bois, couple ; 2 + pierre, un enfant ; 3 + fer, plusieurs). */
-    enfantsSelonStade: [0, 0, 1, 2],
+    naissanceParJour: 0.1, entreDeuxEnfants: 15,
+    /** Pour avoir un enfant de plus, le couple doit avoir… œufs d'or par enfant (de quoi le nourrir). */
+    reservePourEnfant: 80,
+    /** Combien d'enfants à la maison selon son stade (décidé après les tests de la V1 : bois, un enfant ; pierre, deux ; fer, trois). */
+    enfantsSelonStade: [0, 1, 2, 3],
     /** Le prix d'une maison selon son stade, payé au trésor (à l'intendant) ; et celui d'une place de métier (provisoire). */
     prixMaison: [0, 120, 240, 480], prixPlace: 40,
     /** Une place que personne ne prend voit son prix baisser de moitié tous les… jours (provisoire). */

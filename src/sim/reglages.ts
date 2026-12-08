@@ -51,14 +51,45 @@ export const REGLAGES = {
   economie: {
     /** Le nombre de cases de chaque sac (décidé). */
     cases: { poches: 6, besace: 12, sac: 18, sac_marchand: 30 },
-    /** Ce que vaut une journée de travail (en œufs d'or) : c'est l'étalon. Les prix et les rendements en sont DÉDUITS (production.ts). */
+    /** Ce que vaut une journée de travail (en œufs d'or) : c'est l'étalon des prix ci-dessous et des paies. */
     journee: 20,
-    /** Les besoins de l'île, d'où l'on déduit les rendements et les prix (décidé : « tant d'habitants, tant de nourriture, tant de
-     *  fermiers : ils produisent de quoi être tranquilles ») : les heures de travail (de récolte, de cueillette pour l'herboriste),
-     *  l'aisance (on produit… fois le besoin), la bière du soir, les potions, les besaces, les chantiers par jour, les grands sacs. */
+    /** CE QUE RÉCOLTE CHAQUE MÉTIER, par heure, avec un outil de bois et en pleine forme (décidé : un chiffre par métier, posé à la main
+     *  en raisonnant sur les besoins de l'île au départ ; en jeu, récolte = rendement × outil × forme, sans aucun lien avec ce qui se
+     *  consomme ; si la simulation montre qu'on en récolte trop, on baisse ici le rendement de base). Le calcul : ce que l'île mange
+     *  (pnj.json : 51 aux plaines, 38 au port, 45 aux montagnes, 4 au comptoir, 15 bandits ; un pain par jour, ou son équivalent),
+     *  divisé par les récoltants, leurs 9 heures de travail et leur outil moyen au départ (×1,2 à ×1,6 : beaucoup travaillent à la main).
+     *   · fermier : 60 pains (plaines, comptoir, bandits de la forêt) = 120 gerbes, + 30 bières = 150 gerbes ; 13 fermiers × 9 h × 1,23 → 1,05
+     *   · pêcheur : le port mange 51 poissons aux herbes ; 9 pêcheurs × 9 h × 1,32 → 0,48
+     *   · berger : les montagnes mangent 100 moutons (crus, tant que les herbes n'arrivent pas) ; 7 bergers × 9 h × 1,21 → 1,3
+     *   · bûcheron (et le journalier, à la main) : 6 outils de bois par jour, une épée, les chantiers : 33 bûches ; 4 × 9 h × 1,25 → 0,72
+     *   · carrier : les chantiers, ~20 pierres ; 3 × 9 h × 1,33 → 0,55 · mineur : ~7 minerais (épées, outils de fer, maisons) ; 6 × 9 h × 1,58 → 0,08
+     *   · herboriste (le matin : 4 h) : les herbes des 51 plats du port ; 3 × 4 h × 1,38 → 3,2 ; le lin des besaces → 0,1
+     *   · les bandits (décidé : ils vivent de leur récolte) : le lac pêche de quoi manger (13 poissons) → 0,22 ; la forêt cueille des herbes
+     *     à vendre → 1 ; le petit massif garde des moutons (10 par jour) → 0,3.
+     *  Réglé ensuite en simulant (30 jours : ce qu'on récolte et ce qui reste invendu dans les sacs) : trop de mouton (les montagnes cuisinent
+     *  dès que les herbes arrivent), trop d'herbes (la forêt) et de bûches (les journaliers en coupent aussi) → berger 1,3 → 1,1 ; massif
+     *  0,3 → 0,25 ; forêt 1 → 0,6 ; bûcheron 0,72 → 0,5. Mais réglés au plus juste, un royaume manque de tout dès qu'un outil casse ou que
+     *  la faim ralentit les bras (en 400 jours, le port se vidait) : la nourriture garde donc une marge d'environ 30 % (fermier 1,35 ; pêcheur 0,65 ;
+     *  berger 1,4 ; herboriste 3,4 ; le lac 0,3). Le surplus se garde ou se brade (décidé). */
+    recolte: {
+      fermier: { ble: 1.35 }, 'pêcheur': { poisson: 0.65 }, berger: { mouton: 1.4 }, 'bûcheron': { buche: 0.5 }, journalier: { buche: 0.5 },
+      carrier: { pierre: 0.55 }, mineur: { minerai: 0.08 }, herboriste: { herbes: 3.4, lin: 0.1 },
+      camp_lac: { poisson: 0.3 }, camp_foret: { herbes: 0.6 }, camp_montagne: { mouton: 0.25 },
+    },
+    /** LES PRIX DE BASE (en œufs d'or ; le prix du jour s'en écarte selon les stocks), écrits à la main. Le calcul : une journée de récolte
+     *  vendue rapporte une journée de travail (20) ; une chose fabriquée vaut ses matières, plus le travail de l'artisan (sa journée,
+     *  partagée entre ce qu'il fait dans le jour). Exemples : une gerbe ~1,7 (un fermier en vend ~9 par jour) ; un pain = 2 sacs de farine
+     *  + le meunier ≈ 5,8 ; un outil de bois = 3 bûches + une demi-journée d'outilleur ≈ 21 ; une épée = 1 bûche + 2 minerais + l'armurier ≈ 64. */
+    prixBase: {
+      buche: 2.5, pierre: 3.1, minerai: 17.7, ble: 1.7, poisson: 4.4, mouton: 2.4, laine: 1.2, lin: 7.4, herbes: 2.2,
+      farine: 2.5, pain: 5.8, plat_poisson: 7.1, plat_mouton: 5.3, pain_poisson: 7.7, pain_mouton: 5.7, biere: 3.7,
+      potion: 9.2, outil: 20.7, outil_pierre: 37.7, outil_fer: 81, arme: 64.4, besace: 45, sac: 90, sac_marchand: 226,
+    } as Record<string, number>,
+    /** Ce que l'île consomme (pour la taille des boutiques et le stock « normal » des marchés) : les heures de travail, la bière du soir,
+     *  les potions, les besaces, les chantiers par jour, les grands sacs. */
     besoins: {
-      heuresDeTravail: 9, heuresDeCueillette: 4, aisance: 1.25,
-      bieresParPersonne: 0.4, potionsParJour: 0.5, besacesParJour: 0.3, chantiersParJour: 1.2,
+      heuresDeTravail: 9, heuresDeCueillette: 4,
+      bieresParPersonne: 0.2, potionsParJour: 0.5, besacesParJour: 0.3, chantiersParJour: 1.2,
       sacs: { sac: 2, sac_marchand: 5 },
       /** Les stocks : une boutique garde au plus… jours de ce qu'on lui demande ; un royaume trouve « normal »… jours de ce qu'il consomme (au moins…). */
       joursDeStock: 2, stockMin: 4,
@@ -81,6 +112,8 @@ export const REGLAGES = {
     palier: [0.5, 1, 1.5, 2],
     /** L'usure d'un outil : combien d'heures de travail il tient, selon son palier ; une épée de la garde : … jours de service. */
     dureeOutil: [0, 90, 150, 240], dureeArme: 30,
+    /** Sans place, on récolte à la main là où travaille un récoltant (à moins de… unités de lui). */
+    recolteAutour: 1.5,
     /** Ce qu'une personne transforme par heure, dans sa boutique (une étape de recette). */
     transformation: 15,
     /** La faim : 100 = rassasié ; on en perd… par jour (un pain par jour, refonte de la V1). On mange quand on descend sous… */
@@ -114,7 +147,7 @@ export const REGLAGES = {
      *  au-delà du double, le marché lui rend ce qu'il a gagné. */
     fondsDuMarche: 400, joursDePaieGardes: 3,
     /** Les réserves du départ (le monde ne démarre pas à vide). */
-    depart: { repasEnPoche: 4 },
+    depart: { repasEnPoche: 2 },
     /** Le joueur affamé avance moins vite (en attendant les options du joueur : sa mort, décidé, est une option). */
     lenteurAffame: 0.7,
   },
@@ -152,6 +185,11 @@ export const REGLAGES = {
     joursAvantMigration: 3,
     /** Un récoltant ou un artisan qui a faim depuis… jours, sans le sou, quitte sa place (elle ne le nourrit plus) ; pas avant d'y avoir passé… jours. */
     joursAvantDeQuitter: 1.5, joursPourEssayer: 5,
+    /** On prend une place qui rapporte au moins… fois ce qu'on gagne (décidé S9 : « nettement plus que sa place »). */
+    mieuxPaye: 2,
+    /** Changer de métier pour une place qui rapporte plus : coupé pour l'instant (en simulation, les gens sautaient de place en place
+     *  et le port se vidait ; à concevoir avec l'utilisateur). */
+    changerDeMetier: false,
     /** Les naufragés (décidé : rares) : quand les places libres dépassent les journaliers d'au moins…, une barque tous les… jours au plus. */
     naufrages: { ecart: 3, joursEntre: 5 },
     /** Le joueur : on travaille à sa place à moins de… unités du lieu ; on peut se coucher à partir de… h ; en dormant, le temps va… fois plus vite. */

@@ -18,9 +18,9 @@ it(`${JOURS} jours sans joueur : personne ne meurt de faim, l'or circule`, async
   eco.tourneeImpot = false;
   const total = () => Object.values(ouEstLOr(eco, m.habitants)).reduce((a, b) => a + b, 0) + m.habitants.reduce((a, h) => a + (h.p.role === 'bandit' ? 0 : 0), 0);
   const depart = total();
-  // Les chiffres déduits des besoins (production.ts) : rendements par heure, prix de base.
-  const f = (o: Record<string, number | undefined>) => Object.entries(o).map(([k, v]) => `${k} ${(v ?? 0).toFixed(2)}`).join(' · ');
-  console.log(`rendements : ${f(CALIBRAGE.rendement)}\nprix de base : ${f(CALIBRAGE.prix)}`);
+  // Ce que l'île consomme par jour (production.ts) : à comparer à ce qui se récolte (les rendements de reglages.ts).
+  const f = (o: Record<string, number | undefined>) => Object.entries(o).map(([k, v]) => `${k} ${(v ?? 0).toFixed(1)}`).join(' · ');
+  console.log(`besoins de l'île par jour : ${f(CALIBRAGE.besoin)}`);
   const t0 = Date.now();
   for (let jour = 1; jour <= JOURS; jour++) {
     await respirer();

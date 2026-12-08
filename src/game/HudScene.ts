@@ -1,7 +1,7 @@
 // Le HUD (dans les coins, décidé) : l'heure, le bandeau du lieu, ce qu'on peut faire ; la nuit ; le mode triche.
 import Phaser from 'phaser';
 import { portee, type Monde } from '../sim/monde';
-import { attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
+import { aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
@@ -141,12 +141,12 @@ export class HudScene extends Phaser.Scene {
     else if (m.joueur.enHaut) texte = `👁 ${m.joueur.enHaut.nom} · tu vois loin (bouge pour redescendre)`;
     else if (pv) texte = `E : monter (${pv.nom})`;
     else if (panneauProche(m)) texte = `E : lire le panneau (${panneauProche(m)!.nom})`;
-    else if (sc && !rc) { texte = sc.touches.join('  ·  '); risque = sc.temoins.length > 0; }
+    else if (sc) { texte = sc.touches.join('  ·  '); risque = sc.temoins.length > 0; }
     else if (tav) texte = `E : lire l'ardoise${estLaLouee(m.horloge) ? ' (c\'est la louée : on peut prendre)' : ''}`;
     else if (maison) texte = `E : dormir (${maison})`;
     else if (bq) texte = `E : commercer (${bq.nom})`;
     else if (rc) texte = m.joueur.recolte ? `${OBJETS[rc].icone} tu récoltes : ${OBJETS[rc].nom}… ${Math.floor(m.joueur.recolte.progres * 100)} %`
-      : `tiens E : récolter ${OBJETS[rc].nom} (${m.joueur.place && recolteIci(m) === rc && rc !== 'buche' && rc !== 'herbes' ? m.joueur.place.nom : 'à la main'})`;
+      : `tiens E : récolter ${OBJETS[rc].nom} (${aSaPlace(m) ? m.joueur.place!.nom : 'à la main, lentement'})`;
     else if (bat) texte = bat;
     this.action.setText(texte).setVisible(!!texte).setPosition(W / 2, H - 42).setColor(risque ? '#ffb0a0' : '#ffffff');
     this.aide.setPosition(W - 10, H - 10);

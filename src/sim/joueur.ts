@@ -13,7 +13,7 @@ import { cibleProche, estBanni, estKo, temoins, volIci } from './loi';
 import type { Habitant } from './habitants';
 import { endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
-import { RENDEMENT } from './production';
+import { rendementALaMain, rendementDe } from './production';
 import { Sol, solA, type Panneau, type PointDeVue } from './terrain';
 import { annoncer, quand, type Monde } from './monde';
 
@@ -49,14 +49,27 @@ export function boutiqueProche(m: Monde): Boutique | null {
   return best;
 }
 
-/** Ce qu'on peut récolter à la main ici (décidé : le journalier récolte à la main ; les forêts n'appartiennent à personne). */
+/** À sa place (un champ, une coupe, un bateau…) : on y travaille avec son outil. */
+export const aSaPlace = (m: Monde): boolean => !!m.joueur.place && Math.hypot(m.joueur.place.point[0] - m.joueur.x, m.joueur.place.point[1] - m.joueur.y) < REGLAGES.vie.porteePlace;
+
+/** Ce qu'on peut récolter ici (décidé après les tests de la V1 : partout où quelqu'un récolte, on peut récolter aussi, à la main,
+ *  lentement ; à sa place, avec son outil). */
 export function recolteIci(m: Monde): IdObjet | null {
-  // À sa place (un champ, une coupe, un bateau…) : ce que le métier récolte.
-  const pl = m.joueur.place;
-  if (pl && Math.hypot(pl.point[0] - m.joueur.x, pl.point[1] - m.joueur.y) < REGLAGES.vie.porteePlace) return RECOLTE[pl.place.role]?.[0] ?? null;
-  const s = solA(m.terrain, m.joueur.x, m.joueur.y);
+  const j = m.joueur;
+  if (aSaPlace(m)) return RECOLTE[j.place!.place.role]?.[0] ?? null;
+  const s = solA(m.terrain, j.x, j.y);
   if (s === Sol.Foret) return 'buche';
   if (s === Sol.ForetDense || s === Sol.ForetColline) return 'herbes';
+  if (s === Sol.Champ) return 'ble';
+  if (s === Sol.Carriere) return 'pierre';
+  if (s === Sol.Fosse) return 'minerai';
+  if (s === Sol.Quai) return 'poisson';
+  // Ailleurs : là où travaille un récoltant (une prairie à moutons, une barque, une coupe…).
+  for (const h of m.habitants) {
+    const id = RECOLTE[h.p.role]?.[0];
+    if (!id || h.eco.mort || h.p.role === 'journalier' || !h.travail || h.travail.facon !== 'lieu') continue;
+    if (Math.hypot(h.travail.points[0][0] - j.x, h.travail.points[0][1] - j.y) < REGLAGES.economie.recolteAutour) return id;
+  }
   return null;
 }
 
@@ -65,8 +78,8 @@ export function recolterJoueur(m: Monde, dt: number): IdObjet | null {
   const j = m.joueur, id = recolteIci(m);
   if (!id || (j.recolte && j.recolte.id !== id)) { j.recolte = null; return null; }
   j.recolte ??= { id, progres: 0 };
-  // Avec un outil dans le sac, on récolte comme un ouvrier (palier 1) ; sinon, à la main (décidé).
-  const E = REGLAGES.economie, parHeure = (RENDEMENT[id] ?? 0) * E.palier[meilleurOutil(j.sac)];
+  // À sa place, avec le meilleur outil du sac ; ailleurs, à la main (lentement, décidé).
+  const E = REGLAGES.economie, parHeure = (aSaPlace(m) ? rendementDe(m.joueur.place!.place.role, id) : rendementALaMain(id)) * E.palier[aSaPlace(m) ? meilleurOutil(j.sac) : 0];
   const role = m.joueur.place && RECOLTE[m.joueur.place.place.role]?.includes(id) ? m.joueur.place.place.role : 'journalier';
   const heures = (dt * m.triche.vitesseTemps) / (REGLAGES.dureeJournee / 24);
   j.recolte.progres += heures * parHeure * facteurTravail(j.traits, role);

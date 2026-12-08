@@ -1,10 +1,6 @@
-// Ce que produit l'île (après les tests de la V1, décidé) : les recettes, qui récolte quoi, et surtout les chiffres qui en
-// découlent. On ne fixe pas les rendements ni les prix à la main : on part des besoins (tant d'habitants mangent tant par jour,
-// tant de récoltants pour le faire ; tant d'outils s'usent, tant d'épées, tant de chantiers…) et l'on en déduit :
-//  · le rendement de chaque récolte (de quoi couvrir le besoin, « tranquille » : un peu plus) ;
-//  · le prix de base de chaque chose (une journée de récolte vendue rapporte une journée de travail ; une chose fabriquée vaut
-//    ses matières, plus le travail de l'artisan).
-// Les seuls chiffres posés à la main sont dans reglages.ts (economie.besoins) : la valeur d'une journée, la faim, l'aisance…
+// Ce que produit l'île : les recettes, qui récolte quoi, et ce que l'île consomme par jour (d'où la taille des boutiques et le stock
+// « normal » des marchés). Les rendements et les prix sont écrits À LA MAIN dans reglages.ts (décidé : un chiffre par métier, posé
+// une fois en raisonnant sur les besoins ; en jeu, récolte = rendement × outil × forme, sans lien avec ce qui se consomme).
 import { PNJ } from './donnees';
 import { OBJETS, type IdObjet } from './objets';
 import { REGLAGES } from './reglages';
@@ -113,18 +109,8 @@ function brut(id: IdObjet, q: number, acc: Partial<Record<IdObjet, number>>): vo
   for (const [e, k] of Object.entries(r.entrees)) brut(e as IdObjet, q * k!, acc);
 }
 
-/** Les heures de récolte de l'île, par matière (un récoltant à la journée ; l'herboriste, le matin seulement). */
-function heuresDeRecolte(royaume?: string): Partial<Record<IdObjet, number>> {
-  const h: Partial<Record<IdObjet, number>> = {};
-  for (const p of vivants) {
-    if (royaume && (p.royaume !== royaume || p.role === 'bandit')) continue;
-    const sorte = p.role === 'bandit' ? RECOLTE_BANDITS[p.maison] : p.role === 'herboriste' ? CUEILLETTE : p.role !== 'journalier' ? RECOLTE[p.role] : undefined;
-    for (const id of sorte ?? []) h[id] = (h[id] ?? 0) + (p.role === 'herboriste' ? B.heuresDeCueillette : B.heuresDeTravail);
-  }
-  return h;
-}
-
-/** Le calcul (une fois, au chargement) : besoins → rendements → prix. */
+/** Le calcul (une fois, au chargement) : ce que l'île consomme, d'où la taille des boutiques et le stock « normal » des marchés.
+ *  (Les rendements et les prix de base, eux, sont écrits à la main dans reglages.ts, avec leur calcul en commentaire.) */
 function calibrer() {
   const demande = demandeDuJour();
   const besoin: Partial<Record<IdObjet, number>> = {};
@@ -132,61 +118,14 @@ function calibrer() {
   // Les chantiers (les maisons qu'on agrandit, les places, les ouvrages) : en moyenne, tant par jour.
   const CH = REGLAGES.chantiers, sortes = [CH.agrandir2, CH.agrandir3, CH.place, CH.ouvrage];
   for (const s of sortes) for (const [id, n] of Object.entries(s.matieres)) besoin[id as IdObjet] = (besoin[id as IdObjet] ?? 0) + (n! * B.chantiersParJour) / sortes.length;
-  const heures = heuresDeRecolte();
-  // Le rendement (par heure, avec un outil de bois) : de quoi couvrir le besoin, avec un peu d'aisance ; et, pour ce qui se mange,
-  // de quoi nourrir chaque royaume avec ses seuls récoltants (décidé : chaque royaume peut se nourrir).
-  const rendement: Partial<Record<IdObjet, number>> = {};
-  for (const [id, h] of Object.entries(heures)) rendement[id as IdObjet] = ((besoin[id as IdObjet] ?? 0) * B.aisance) / h!;
-  for (const r of ['plaines', 'port', 'montagnes']) {
-    const local: Partial<Record<IdObjet, number>> = {};
-    const repas = repasDe(r);
-    brut(repas, (popDe(r) * E.faimParJour) / nourrit(repas), local);
-    const hLocales = heuresDeRecolte(r);
-    for (const [id, q] of Object.entries(local)) if (hLocales[id as IdObjet]) rendement[id as IdObjet] = Math.max(rendement[id as IdObjet] ?? 0, (q! * B.aisance) / hLocales[id as IdObjet]!);
-  }
-  // Le prix d'une matière brute : ce que le besoin rapporte doit faire vivre ceux qui la récoltent (une journée chacun).
-  const prix: Partial<Record<IdObjet, number>> = {};
-  for (const id of Object.keys(heures) as IdObjet[]) {
-    // (celui qui récolte deux choses partage sa journée entre elles ; l'herboriste ne cueille que le matin)
-    let journees = 0;
-    for (const p of vivants) {
-      const sorte = p.role === 'bandit' ? RECOLTE_BANDITS[p.maison] : p.role === 'herboriste' ? CUEILLETTE : p.role !== 'journalier' ? RECOLTE[p.role] : undefined;
-      if (sorte?.includes(id)) journees += (p.role === 'herboriste' ? B.heuresDeCueillette / B.heuresDeTravail : 1) / sorte.length;
-    }
-    prix[id] = (E.journee * journees) / Math.max(1, besoin[id] ?? 1);
-  }
-  // Le prix d'une chose fabriquée : ses matières, plus le travail de l'artisan (sa journée, partagée entre ce qu'il fait dans le jour).
-  const travail: Record<string, number> = {};
+  // Ce qu'une boutique garde au plus de chaque chose qu'elle fait : … jours de ce qu'on lui demande (partagé entre les ateliers pareils).
   for (const [atelier, role] of Object.entries(ARTISANS)) {
-    // (l'herboriste cueille le matin ; le tavernier vit aussi de ses chambres et des repas qu'il revend)
-    // (l'armurier, sans les armures (V2), ne forge des épées qu'à mi-temps)
-    const n = combien((p) => p.role === role) * (role === 'herboriste' || role === 'tavernier' || role === 'armurier' ? 0.5 : 1);
-    // (un cuisinier cuisine pour son royaume, quand il a de quoi : on compte ce que mangerait le royaume s'il ne mangeait que ça)
     const ou = new Set(vivants.filter((p) => p.role === role).map((p) => p.royaume));
+    // (un cuisinier cuisine pour son royaume, quand il a de quoi : on compte ce que mangerait le royaume s'il ne mangeait que ça)
     const pour = (id: IdObjet) => (OBJETS[id].nourrit && id !== 'biere' ? Math.max(demande[id] ?? 0, [...ou].reduce((t, r) => t + (popDe(r) * E.faimParJour) / nourrit(id), 0)) : demande[id] ?? 0);
-    const faits = MODELES[atelier].recettes.reduce((s, r) => s + (r.sortie === 'farine' ? pour('pain') * 2 : pour(r.sortie)), 0);
-    travail[atelier] = (E.journee * n) / Math.max(1, faits);
-    // Ce qu'une boutique garde au plus de chaque chose qu'elle fait : … jours de ce qu'on lui demande (partagé entre les ateliers pareils).
     const ateliers = Math.max(1, new Set(vivants.filter((p) => p.role === role).map((p) => p.travail)).size);
     for (const r of MODELES[atelier].recettes) r.plafond = Math.max(3, Math.ceil((B.joursDeStock * (r.sortie === 'farine' ? pour('pain') * 2 : pour(r.sortie))) / ateliers));
   }
-  const prixDe = (id: IdObjet): number => {
-    if (prix[id] !== undefined) return prix[id]!;
-    const r = RECETTES.find((x) => x.sortie === id) ?? (id === 'biere' ? { atelier: 'taverne', entrees: MODELES.taverne.recettes[0].entrees } : undefined);
-    if (!r) return 0;
-    const palier = id === 'outil_pierre' ? 2 : id === 'outil_fer' ? 3 : 1;
-    const v = Object.entries(r.entrees).reduce((s, [e, k]) => s + prixDe(e as IdObjet) * k!, 0) + travail[r.atelier] * palier;
-    prix[id] = v;
-    return v;
-  };
-  for (const id of Object.keys(OBJETS) as IdObjet[]) prixDe(id);
-  // Ce qui n'a pas de recette : le pain garni (farine + poisson ou mouton, au moulin), la laine (V2), les grands sacs.
-  prix.pain_poisson = prixDe('farine') + prixDe('poisson') + travail.moulin;
-  prix.pain_mouton = prixDe('farine') + prixDe('mouton') + travail.moulin;
-  prix.laine = prixDe('mouton') / 2;
-  prix.sac = prixDe('besace') * B.sacs.sac;
-  prix.sac_marchand = prixDe('besace') * B.sacs.sac_marchand;
-  delete prix.poule;
   // Le stock « normal » de chaque chose dans un royaume (au-dessous, le prix monte ; au-dessus, il baisse) : … jours de ce qu'il en consomme.
   const normal: Record<string, Partial<Record<IdObjet, number>>> = {};
   for (const r of ['plaines', 'port', 'montagnes', 'hors']) {
@@ -199,15 +138,22 @@ function calibrer() {
     }
     normal[r] = n;
   }
-  return { demande, besoin, rendement, prix, travail, normal };
+  return { demande, besoin, normal };
 }
 
 const C = calibrer();
-/** La récolte par heure de travail, avec un outil de bois et en pleine forme (déduite des besoins). */
-export const RENDEMENT: Partial<Record<IdObjet, number>> = C.rendement;
-/** Le prix de base de chaque chose, en œufs d'or (déduit des besoins ; le prix du jour s'en écarte selon les stocks). */
-export const PRIX_BASE: Partial<Record<IdObjet, number>> = C.prix;
 /** Le stock « normal » d'une chose dans un royaume (le prix du jour s'en écarte). */
 export const stockNormal = (r: string, id: IdObjet): number => C.normal[r]?.[id] ?? B.stockMin;
-/** Pour le diagnostic (le test de l'économie l'affiche) : la demande, les besoins bruts, le travail de chaque atelier. */
+/** Pour le diagnostic (le test de l'économie l'affiche) : la demande et les besoins bruts de l'île, par jour. */
 export const CALIBRAGE = C;
+/** Le prix de base de chaque chose (écrit à la main : reglages.ts). */
+export const PRIX_BASE: Partial<Record<IdObjet, number>> = E.prixBase;
+/** Ce qu'un métier récolte d'une chose, par heure, avec un outil de bois et en pleine forme (écrit à la main : reglages.ts).
+ *  `qui` : le rôle, ou le camp d'un bandit. */
+export const rendementDe = (qui: string, id: IdObjet): number => (E.recolte as Record<string, Partial<Record<IdObjet, number>>>)[qui]?.[id] ?? 0;
+/** Ce qu'on récolte d'une chose quand ce n'est pas son métier (le journalier, le joueur sans place) : le geste de celui dont c'est
+ *  le métier (le palier « à la main » le ralentit). */
+export function rendementALaMain(id: IdObjet): number {
+  for (const [qui, r] of Object.entries(E.recolte as Record<string, Partial<Record<IdObjet, number>>>)) if (!qui.startsWith('camp_') && r[id]) return r[id]!;
+  return 0;
+}

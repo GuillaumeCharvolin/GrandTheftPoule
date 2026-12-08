@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import type { Habitant } from '../sim/habitants';
 import { avancer, creerMonde, prologue, type Monde } from '../sim/monde';
-import { boutiqueProche, dormir, lirePanneau, recolteIci, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
+import { boutiqueProche, dormir, lirePanneau, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe } from '../sim/societe';
 import { pnjProche } from '../sim/dialogue';
 import { estKo, frapper, voler } from '../sim/loi';
@@ -172,8 +172,6 @@ export class IleScene extends Phaser.Scene {
     // Un panneau : le lire inscrit le lieu dans le carnet (v0.7).
     const pan = panneauProche(m);
     if (pan) { this.hud.dire(lirePanneau(m, pan)); return; }
-    // Là où l'on récolte, E sert à récolter (on le tient).
-    if (recolteIci(m)) return;
     // Quelqu'un tout près : lui parler (v0.7 ; de là, commercer ou lire l'ardoise).
     const pnj = pnjProche(m);
     if (pnj) { this.hud.ouvrirDialogue(pnj); return; }
@@ -183,7 +181,8 @@ export class IleScene extends Phaser.Scene {
     // Chez soi : dormir jusqu'au matin.
     if (maisonIci(m)) { this.hud.dire(dormir(m)); return; }
     const b = boutiqueProche(m);
-    if (b) this.hud.ouvrirEchange(b);
+    if (b) { this.hud.ouvrirEchange(b); return; }
+    // Sinon, là où l'on récolte, E sert à récolter (on le tient : voir update).
   }
 
   /** Suivre un habitant (mode triche), ou revenir au joueur. */

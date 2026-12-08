@@ -134,7 +134,7 @@ function calibrer() {
       // (le repas du royaume, ce qu'il mange ; une matière, le tiers de ce que l'île en emploie ; une chose fabriquée, le tiers de ce qu'on en use)
       const repas = repasDe(r) === id || (r === 'hors' && id === 'pain') ? (popDe(r) * E.faimParJour) / nourrit(id) : 0;
       const mange = repas + (recetteDe(id) ? (OBJETS[id].nourrit && id !== 'biere' ? 0 : demande[id] ?? 0) : besoin[id] ?? 0) / 3;
-      n[id] = Math.max(B.stockMin, B.joursDeStock * mange);
+      n[id] = Math.max(B.stockMin, B.joursNormaux * mange);
     }
     normal[r] = n;
   }

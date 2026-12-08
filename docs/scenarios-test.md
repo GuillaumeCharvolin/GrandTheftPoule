@@ -28,6 +28,11 @@
 - **Adresse** : …/v0.3/?x=92.6&y=63.4&heure=10 (l'atelier de l'outilleur, dans les plaines)
 - **À observer** : **un seul** outilleur au comptoir, juste derrière la porte (« ⚒ … tient boutique ») ; les autres au fond, à l'établi (« 🔨 … travaille à l'établi »). À midi, quand celui du comptoir part manger, un autre prend sa place. Pareil aux moulins, à la forge, à l'herboristerie, au tissage, à la taverne.
 
+### L6. Récolter partout (Q5) et les sacs des récoltants
+- **Adresse** : …/v0.3/?x=93.4&y=62.3&heure=9 (la place des plaines), puis va dans un champ, sur le quai du port, dans la carrière, près d'un berger.
+- **À observer** : « tiens E : récolter … (à la main, lentement) » partout où quelqu'un récolte ; en tenant E, une gerbe ou un poisson de temps en temps (bien plus lentement qu'un fermier ou un pêcheur avec son outil).
+- **En triche** (clic sur un pêcheur, un fermier) : leur sac ne déborde plus (quelques poissons, une dizaine de gerbes) ; le soir, s'il leur en reste, ils vont vendre chez l'acheteur suivant.
+
 ### L5. L'économie refondue
 - **Adresse** : …/v0.3/ (une vraie partie)
 - **À observer** : des œufs d'or « de poche » (quelques dizaines sur la plupart des gens, deux ou trois cents sur les riches : parle-leur, ou suis-les en triche) ; un pain vaut environ 5 œufs d'or, une journée de travail en rapporte environ 20 ; un lit à la taverne : 2 ; une maison en bois : 120 (moins si elle reste invendue) ; un fermier ramasse une dizaine de gerbes par jour, pas une centaine ; à la main, une bûche toutes les deux heures environ.

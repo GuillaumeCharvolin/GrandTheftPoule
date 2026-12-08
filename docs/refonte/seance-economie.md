@@ -73,3 +73,14 @@
 - **Décidé** : « une maison en bois, un enfant ; en pierre, deux ; en fer, trois », et revoir l'héritage.
 - **Fait** : `enfantsSelonStade` [0, 1, 2, 3] ; **l'héritage** : la maison va au conjoint, sinon à un enfant qui n'en a pas (celui qui y vit, puis l'aîné), le reste à l'aîné (avant : tout à l'aîné, même s'il avait déjà la sienne) ; *choix de Claude* : **un enfant de plus seulement si le couple a 80 œufs d'or par enfant** (sans cette condition, la simulation faisait un baby-boom, 244 naissances, puis une famine, 259 morts).
 - **Résultat** (400 jours) : 138 → 124 habitants (au plus bas 110, au plus haut 147) ; 159 naissances, 141 morts de vieillesse, 137 de faim.
+
+## 8. Après le lot 1 : « pas de règle triche » (décidé)
+- **Ce que l'utilisateur a refusé** (essais de Claude, retirés) : *un récoltant qui s'arrête quand sa récolte ne se vend pas* (« pas organique, pas systémique ») ; *une nature qui repousse de ce que l'île consomme* (« je ne vois pas le lien réaliste entre la consommation de l'île et la récolte »).
+- **Décidé** :
+  - **un rendement par métier, écrit à la main** dans `reglages.ts` avec son calcul en commentaire (on raisonne une fois sur les besoins de l'île au départ) ; **en jeu : récolte = rendement × outil × forme**, rien d'autre ; si une simulation montre trop d'une chose, **on baisse son rendement de base** ; les prix de base aussi, à la main ;
+  - **quand une récolte ne se vend pas** : on **va vendre ailleurs** (chez l'acheteur suivant, le même soir), on **garde ou on brade** (c'est normal), et plus tard **on change de métier** (S9, à concevoir : « plus tard ») ;
+  - **une marge d'environ 30 % sur la nourriture** (pour qu'un outil cassé ou la faim ne fassent pas tomber un royaume) ;
+  - **pas** de cueillette à la main pour l'affamé sans or (la règle 10 de `07-decisions.md` n'est pas faite) ;
+  - **Q5** : **on peut récolter partout où quelqu'un récolte, à la main, lentement** (le joueur).
+- **Réglé en simulant** (30 jours, ce qui se récolte et ce qui reste invendu dans les sacs ; puis 400 jours) : mouton, herbes, bûches baissés ; nourriture avec sa marge ; **le prix du jour** : le stock « normal » d'un marché est d'un jour de consommation (avant : deux jours, autant que ce qu'une boutique peut garder : le prix restait toujours au-dessus de la base, et au port les gardes ne pouvaient plus se nourrir).
+- **Résultat** (400 jours) : 138 → 128 habitants (au plus bas 119) ; le port tient (38 → 32) ; 120 morts de faim (0,3 par jour), 160 naissances, 148 morts de vieillesse.

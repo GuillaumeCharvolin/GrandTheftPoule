@@ -91,8 +91,9 @@ export const REGLAGES = {
       heuresDeTravail: 9, heuresDeCueillette: 4,
       bieresParPersonne: 0.2, potionsParJour: 0.5, besacesParJour: 0.3, chantiersParJour: 1.2,
       sacs: { sac: 2, sac_marchand: 5 },
-      /** Les stocks : une boutique garde au plus… jours de ce qu'on lui demande ; un royaume trouve « normal »… jours de ce qu'il consomme (au moins…). */
-      joursDeStock: 2, stockMin: 4,
+      /** Les stocks : une boutique garde au plus… jours de ce qu'on lui demande ; un royaume trouve « normal »… jours de ce qu'il consomme (au moins…) :
+       *  une boutique pleine vend sous le prix de base, une boutique vide au-dessus. */
+      joursDeStock: 2, joursNormaux: 1, stockMin: 4,
     },
     /** Une boutique (pas le marché) n'achète plus ce dont elle a déjà assez (ce qu'elle revend sans le fabriquer : au plus…). */
     besoinBoutique: 20,

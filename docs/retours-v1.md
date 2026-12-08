@@ -22,7 +22,10 @@
 | 6 | Tous ceux d'une boutique se tiennent au comptoir | trou dans les données | `pnj.json` met plusieurs personnes au même atelier (4 outilleurs, 3 meuniers par moulin) | `refonte/seance-economie.md` (Q6) |
 | 7 | L'économie n'a pas de sens : les récoltants se gavent de ressources, même avec de mauvais outils | **règle à revoir** | les quantités ont été gonflées pour que le test de 1 000 jours tienne, et des béquilles tiennent l'économie | `refonte/seance-economie.md` |
 
-**Traité (lot 1)** : 1 (la poule sur la carte du mode triche), 3 et 4 (la vue, l'œil, le cercle jaune, le vol de dos, la flèche : `refonte/inventaire-mvp.md` §6), 6 (le comptoir et l'établi), 7 (l'économie refondue : `refonte/seance-economie.md` §5-6). Le 2 (la poule pendant le prologue) : « tant pis, on laisse comme ça ». **Reste ouvert** : le 5 (ce qu'on récolte sans place : la question Q5 est à redemander).
+**Traité (lot 1)** : 1 (la poule sur la carte du mode triche), 3 et 4 (la vue, l'œil, le cercle jaune, le vol de dos, la flèche : `refonte/inventaire-mvp.md` §6), 6 (le comptoir et l'établi), 7 (l'économie refondue : `refonte/seance-economie.md` §5-6). Le 2 (la poule pendant le prologue) : « tant pis, on laisse comme ça ». **Le 5 (Q5)** : fait, on récolte partout où quelqu'un récolte, à la main, lentement.
+
+### Lot 1 bis
+- « Les pêcheurs ont le sac plein de poisson en un rien de temps » : les rendements étaient trop hauts (calculés sur un outil de bois, alors qu'on part avec de meilleurs outils). **Refait** : un rendement par métier écrit à la main, réglé en simulant ; pas de règle « triche » (`refonte/seance-economie.md` §8).
 
 La question de fond de l'utilisateur (« beaucoup de fonctions ont été très simplifiées : exprès, manque de temps ou manque de contexte ? ») et la réponse : voir `refonte/choix-provisoires.md`, en tête.
 

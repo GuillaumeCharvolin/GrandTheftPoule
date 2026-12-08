@@ -6,8 +6,8 @@ import { acheterJoueur, commandesDuJoueur, empechement, fabriquer, recettesDuJou
 import { compter } from '../sim/objets';
 import { lireHeure } from '../sim/temps';
 import { apprendreAuLieu, demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
-import { crime, demanderPardon, volerBourse } from '../sim/loi';
-import { rendrePoule, vendrePoule, volerPoule } from '../sim/poule';
+import { demanderPardon } from '../sim/loi';
+import { rendrePoule, vendrePoule } from '../sim/poule';
 import { adouber, marier } from '../sim/cour';
 import type { Habitant } from '../sim/habitants';
 import { manger } from '../sim/economie';
@@ -15,7 +15,7 @@ import { capacite, OBJETS, type IdObjet } from '../sim/objets';
 
 const POLICE = 'DejaVu Sans, sans-serif';
 /** Un montant en œufs d'or (décidé : un œuf ne se coupe pas ; les grands nombres avec une espace : 12 500). */
-export const oeufs = (n: number): string => `${Math.floor(n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} œuf${n >= 2 ? 's' : ''}`;
+export const oeufs = (n: number): string => `${Math.floor(n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} œuf${n >= 2 ? 's' : ''} d'or`;
 
 /** Le panneau d'échange : à gauche ce que la boutique vend, à droite ce qu'on peut lui vendre. Clic : 1 ; Maj + clic : 10. */
 export class PanneauEchange {
@@ -47,7 +47,7 @@ export class PanneauEchange {
       const p = prixPourAcheter(m, b, id), o = OBJETS[id];
       ligne(x0 + 16, y, `${o.icone} ${o.nom} · ${oeufs(p)} (${b.stock[id]})`, m.joueur.bourse >= p, (n) => {
         const k = acheterJoueur(m, b, id, n);
-        this.dire(k ? `Tu achètes ${k} ${nomObjet(id).nom} (${oeufs(k * p)}).` : "Pas assez d'œufs, ou plus de place dans ton sac.");
+        this.dire(k ? `Tu achètes ${k} ${nomObjet(id).nom} (${oeufs(k * p)}).` : "Pas assez d'œufs d'or, ou plus de place dans ton sac.");
       });
       y += 28;
     }
@@ -152,7 +152,7 @@ export class PanneauSac {
     const noms: Record<string, string> = { poches: 'tes poches', besace: 'ta besace', sac: 'ton sac', sac_marchand: 'ton sac de marchand' };
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x2b2116, 0.94).setOrigin(0).setStrokeStyle(2, 0xc9b98f));
     this.c.add(s.add.text(x0 + 16, y0 + 12, `Le sac : ${noms[sac.taille]} (${capacite(sac.taille)} cases)`, { fontFamily: 'DejaVu Serif, serif', fontSize: '17px', color: '#f6d28a', fontStyle: 'bold' }));
-    this.c.add(s.add.text(x0 + 16, y0 + 40, `🥚 ${oeufs(m.joueur.bourse)} (la bourse : les œufs ne prennent pas de place)`, { fontFamily: POLICE, fontSize: '13px', color: '#fff' }));
+    this.c.add(s.add.text(x0 + 16, y0 + 40, `🥚 ${oeufs(m.joueur.bourse)} (la bourse : les œufs d'or ne prennent pas de place)`, { fontFamily: POLICE, fontSize: '13px', color: '#fff' }));
     sac.cases.forEach((c, i) => {
       const x = x0 + 20 + (i % cols) * (cote + gap), y = y0 + 68 + Math.floor(i / cols) * (cote + gap);
       const r = s.add.rectangle(x, y, cote, cote, 0x4a3d2c).setOrigin(0).setStrokeStyle(3, i < 6 ? 0xc9b98f : 0x6b5b3e);
@@ -207,8 +207,6 @@ export class PanneauDialogue {
       if (!a.raison) t.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
         if (a.sorte === 'taverne') { this.dire(demanderAuTavernier(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else if (a.sorte === 'intendance' || a.sorte === 'caserne' || a.sorte === 'comptoir') this.dire(apprendreAuLieu(this.m, this.h, a.sorte));
-        else if (a.sorte === 'voler') { this.dire(volerBourse(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
-        else if (a.sorte === 'volerPoule') { const dort = this.h.intention?.activite === 'dort'; this.dire(volerPoule(this.m, this.h)); crime(this.m, 'joueur', 'vol', [this.h.x, this.h.y], dort ? undefined : this.h); this.d = parler(this.m, this.h); this.dessiner(); }
         else if (a.sorte === 'vendrePoule') { this.dire(vendrePoule(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else if (a.sorte === 'rendrePoule') { this.dire(rendrePoule(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else if (a.sorte === 'adouber') { this.dire(adouber(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }

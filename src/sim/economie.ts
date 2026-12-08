@@ -440,7 +440,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
       if (h.p.role !== 'bandit' && !act.startsWith('ramasse')) pratiquer(h.vie.traits, h.vie.pratique, h.p.role, heures);
     }
     // L'herboriste revient de sa tournée : il dépose sa cueillette dans sa boutique.
-    if (h.p.role === 'herboriste' && act.startsWith('tient boutique')) {
+    if (h.p.role === 'herboriste' && /^(tient boutique|travaille à l'établi)/.test(act)) {
       const b = eco.boutiques.find((x) => x.id === h.p.travail);
       if (b) for (const id of ['herbes', 'lin'] as IdObjet[]) { const n = retirer(e.sac, id, compter(e.sac, id)); if (n) b.stock[id] = (b.stock[id] ?? 0) + n; }
     }

@@ -75,7 +75,7 @@ export function maisonsAVendre(soc: Societe, habitants: Habitant[], eco: Economi
     a.maison!.proprietaire = h.p.id;
     emmenager(soc, habitants, h, a.maison!.id);
     soc.stats.maisons++;
-    noter(soc, horloge, `${nom(h)} achète ${a.maison!.nom} pour ${a.prix} œufs (Quand une maison est à vendre · Si ${il(h)} n'a pas de maison à soi et en a les moyens · Alors ${il(h)} l'achète)`);
+    noter(soc, horloge, `${nom(h)} achète ${a.maison!.nom} pour ${a.prix} œufs d'or (Quand une maison est à vendre · Si ${il(h)} n'a pas de maison à soi et en a les moyens · Alors ${il(h)} l'achète)`);
   }
 }
 

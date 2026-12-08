@@ -150,14 +150,14 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
       prendrePlace(soc, eco, habitants, h, a.place!);
       soc.stats.places++;
       abandonner(soc.ardoise, h);
-      noter(soc, horloge, `à la louée (${ref}), ${nom(h)} a eu ${a.texte}${a.prix ? ` pour ${a.prix} œufs` : ''} : ${choix.raison}`);
+      noter(soc, horloge, `à la louée (${ref}), ${nom(h)} a eu ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${choix.raison}`);
     }
     // Les autres prennent une commande qu'ils savent remplir à la main (décidé : n'importe qui peut prendre une commande).
     for (const h of presents) {
       if (h.vie.commande) continue;
       const c = prendreCommandePnj(soc.ardoise, soc.placeur.t, h);
       if (!c) break;
-      noter(soc, horloge, `à la louée (${ref}), ${nom(h)} prend la commande de ${c.boutique.nom} (${c.n} ${c.objet}, ${c.prixUnite} œufs pièce)`);
+      noter(soc, horloge, `à la louée (${ref}), ${nom(h)} prend la commande de ${c.boutique.nom} (${c.n} ${c.objet}, ${c.prixUnite} œufs d'or pièce)`);
     }
   }
 }

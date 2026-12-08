@@ -1,0 +1,67 @@
+// La vue (décidé après les tests de la V1, en reprenant le MVP) : chacun regarde quelque part (une flèche au sol le montre).
+// Le joueur voit autour de lui (l'écran, un peu agrandi) ; un PNJ voit un cercle DEVANT lui, dont il est le bord, et dont
+// le diamètre est la moitié de la vue du joueur : rien dans son dos. Les murs et la roche coupent la vue.
+// Trois portées (décidé) : réduite (la nuit, la forêt noire), normale, grande (les points de vue).
+import type { Habitant } from './habitants';
+import type { Monde } from './monde';
+import { REGLAGES } from './reglages';
+import { Sol, solA, type Terrain } from './terrain';
+import { noirceurNuit } from './temps';
+import type { Pt } from './geo';
+
+/** Ce qui coupe la vue : les murailles, les murs des maisons, la roche. */
+const OPAQUE = new Set<number>([Sol.Mur, Sol.MurBat, Sol.Roc]);
+
+/** La portée de vue en un point (le rayon de la vue du joueur ; celle d'un PNJ en est le diamètre). */
+export function porteeIci(m: Monde, x: number, y: number): number {
+  const P = REGLAGES.portee;
+  if (m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - x, p.y - y) < 0.6)) return P.grande;
+  const sombre = Math.max(noirceurNuit(m.horloge), solA(m.terrain, x, y) === Sol.ForetDense ? REGLAGES.foretNoire.noirceur : 0);
+  return sombre > 0.3 ? P.reduite : P.normale;
+}
+
+/** Rien entre deux points ne coupe la vue (on regarde la ligne pas à pas). */
+export function aVue(t: Terrain, ax: number, ay: number, bx: number, by: number): boolean {
+  const n = Math.ceil(Math.hypot(bx - ax, by - ay) / REGLAGES.vue.pas);
+  for (let i = 1; i < n; i++) if (OPAQUE.has(solA(t, ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n))) return false;
+  return true;
+}
+
+/** Le point est-il dans le cercle de vue devant `o` (diamètre `d`, `o` sur son bord) ? */
+export function dansLeChamp(o: { x: number; y: number; regard: Pt }, d: number, x: number, y: number): boolean {
+  const cx = o.x + (o.regard[0] * d) / 2, cy = o.y + (o.regard[1] * d) / 2;
+  return Math.hypot(x - cx, y - cy) <= d / 2;
+}
+
+/** Un PNJ est-il en état de voir (éveillé, debout) ? */
+export const peutVoir = (m: Monde, h: Habitant): boolean =>
+  !h.eco.mort && h.intention?.activite !== 'dort' && !(h.vie.koJusqua !== null && m.horloge.t < h.vie.koJusqua);
+
+/** Ce PNJ voit-il ce point ? */
+export function pnjVoit(m: Monde, h: Habitant, x: number, y: number): boolean {
+  if (!peutVoir(m, h)) return false;
+  return dansLeChamp(h, porteeIci(m, h.x, h.y), x, y) && aVue(m.terrain, h.x, h.y, x, y);
+}
+
+/** Le PNJ est-il pris de dos (ou sans défense : endormi, assommé) ? Il ne voit pas le joueur. */
+export const sansLeVoir = (m: Monde, h: Habitant): boolean => !pnjVoit(m, h, m.joueur.x, m.joueur.y);
+
+/** Une direction (unité) à partir d'un déplacement ; garde l'ancienne si l'on ne bouge pas. */
+export function versOu(ancien: Pt, dx: number, dy: number): Pt {
+  const d = Math.hypot(dx, dy);
+  return d > 1e-6 ? [dx / d, dy / d] : ancien;
+}
+
+/** Celui qui est devant le joueur, à portée de main (le cercle jaune) : le plus proche, ceux de devant d'abord. */
+export function quiEstDevant(m: Monde, portee: number): Habitant | null {
+  const j = m.joueur;
+  let best: Habitant | null = null, score = Infinity;
+  for (const h of m.habitants) {
+    if (h.eco.mort) continue;
+    const dx = h.x - j.x, dy = h.y - j.y, d = Math.hypot(dx, dy);
+    if (d >= portee) continue;
+    const s = d + (dx * j.regard[0] + dy * j.regard[1] < 0 ? portee : 0);
+    if (s < score) { score = s; best = h; }
+  }
+  return best;
+}

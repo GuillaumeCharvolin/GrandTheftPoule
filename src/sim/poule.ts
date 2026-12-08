@@ -8,6 +8,7 @@ import { estKo, noter } from './loi';
 import type { Monde } from './monde';
 import { ajouter, compter, retirer } from './objets';
 import { REGLAGES } from './reglages';
+import type { Pt } from './geo';
 import { acte } from './relations';
 import { personne } from './societe';
 import { lireHeure } from './temps';
@@ -31,6 +32,14 @@ export function detenteur(m: Monde): { joueur: boolean; h: Habitant | null; roya
   if (id.startsWith('royaume:')) return { joueur: false, h: null, royaume: id.slice(8) };
   const h = m.habitants.find((x) => x.p.id === id) ?? null;
   return { joueur: false, h, royaume: h?.p.royaume ?? 'hors' };
+}
+/** Où est la poule (le mode triche la montre sur la carte) : chez qui la tient ; au trésor, près du roi. */
+export function ouEstLaPoule(m: Monde): Pt | null {
+  const d = detenteur(m);
+  if (d.joueur) return [m.joueur.x, m.joueur.y];
+  if (d.h) return [d.h.x, d.h.y];
+  const roi = roiDe(m, d.royaume);
+  return roi ? [roi.x, roi.y] : null;
 }
 const estRoi = (h: Habitant | null) => !!h && h.p.role === 'noblesse' && h.p.grade === 'roi';
 const roiDe = (m: Monde, r: string) => m.habitants.find((h) => !h.eco.mort && h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === r);
@@ -68,10 +77,10 @@ export function userPoule(m: Monde): void {
   const o = offres[0];
   if (o && (!marchand || o.prix >= marchand.eco.bourse * 0.8 || h.p.role !== 'bandit')) {
     m.economie.tresors[o.r] -= o.prix; payer(m, h, o.prix);
-    donner(m, o.roi!.p.id, `vendue au roi ${o.roi!.p.prenom} (${o.r}) pour ${o.prix} œufs : ${nom(h)} était usé${h.p.genre === 'F' ? 'e' : ''}`);
+    donner(m, o.roi!.p.id, `vendue au roi ${o.roi!.p.prenom} (${o.r}) pour ${o.prix} œufs d'or : ${nom(h)} était usé${h.p.genre === 'F' ? 'e' : ''}`);
   } else if (marchand) {
     const prix = Math.floor(marchand.eco.bourse * 0.8); marchand.eco.bourse -= prix; payer(m, h, prix);
-    donner(m, marchand.p.id, `vendue au marchand ${nom(marchand)} pour ${prix} œufs : ${nom(h)} était usé${h.p.genre === 'F' ? 'e' : ''}`);
+    donner(m, marchand.p.id, `vendue au marchand ${nom(marchand)} pour ${prix} œufs d'or : ${nom(h)} était usé${h.p.genre === 'F' ? 'e' : ''}`);
   }
 }
 /** Le vendeur est payé (un roi : au trésor). */
@@ -96,7 +105,7 @@ export function convoitises(m: Monde): void {
   if (offre >= prixPoule() * P.offreAcceptee || m.poule.usure >= P.usurePourVendre) {
     m.economie.tresors[h.p.royaume] -= offre; h.eco.bourse += offre;
     roi.vie.mission = null;
-    donner(m, roi.p.id, `rachetée par le roi ${roi.p.prenom} pour ${offre} œufs`);
+    donner(m, roi.p.id, `rachetée par le roi ${roi.p.prenom} pour ${offre} œufs d'or`);
   }
 }
 
@@ -135,8 +144,8 @@ export function vendrePoule(m: Monde, roi: Habitant): string {
   if (m.economie.pouleChez !== 'joueur') return '';
   const prix = Math.min(prixPoule(), Math.floor(m.economie.tresors[roi.p.royaume] * P.partDuTresor));
   m.economie.tresors[roi.p.royaume] -= prix; m.joueur.bourse += prix;
-  donner(m, roi.p.id, `vendue par le naufragé au roi ${roi.p.prenom} pour ${prix} œufs`);
-  return `Tu vends la poule au roi ${roi.p.prenom} : ${prix} œufs.`;
+  donner(m, roi.p.id, `vendue par le naufragé au roi ${roi.p.prenom} pour ${prix} œufs d'or`);
+  return `Tu vends la poule au roi ${roi.p.prenom} : ${prix} œufs d'or.`;
 }
 
 /** Rendre la poule au roi qui l'a perdue : un haut fait (décidé : « retrouver la poule »), une récompense, et le roi t'en sait gré. */
@@ -147,7 +156,7 @@ export function rendrePoule(m: Monde, roi: Habitant): string {
   donner(m, roi.p.id, `rendue par le naufragé au roi ${roi.p.prenom}`);
   if (!m.joueur.hautsFaits.includes('a retrouvé la poule')) m.joueur.hautsFaits.push('a retrouvé la poule');
   acte(m.societe.relations, personne(roi), { id: 'joueur', traits: m.joueur.traits }, 60, 'tu lui as rendu la poule');
-  return `Tu rends la poule au roi ${roi.p.prenom}. Un haut fait ! Il te récompense : ${prix} œufs, et il t'en sait gré.`;
+  return `Tu rends la poule au roi ${roi.p.prenom}. Un haut fait ! Il te récompense : ${prix} œufs d'or, et il t'en sait gré.`;
 }
 
 function noterPoule(m: Monde, texte: string): void {

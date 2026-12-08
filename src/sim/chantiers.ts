@@ -52,7 +52,7 @@ export function ouvrir(ch: Chantiers, eco: Economie, horloge: Horloge, c: Omit<C
   const boutique: Boutique = { id: `chantier_${id}`, nom: `le chantier (${c.nom})`, royaume: c.royaume as Boutique['royaume'], point: c.point, stock: {}, caisse: budget, achete: Object.keys(b.matieres) as IdObjet[], vend: [], recettes: [], marche: false, tenanciers: [] };
   const x: Chantier = { ...c, id, matieres: b.matieres, heures: b.heures, boutique, constructeur: null, ouvertLe: lireHeure(horloge).jour };
   ch.liste.push(x); eco.annexes.push(boutique);
-  noter(ch, horloge, `chantier ouvert : ${c.nom} (${c.royaume}), payé par ${c.payeur.startsWith('roi:') ? 'le trésor' : 'son propriétaire'} : ${budget} œufs`);
+  noter(ch, horloge, `chantier ouvert : ${c.nom} (${c.royaume}), payé par ${c.payeur.startsWith('roi:') ? 'le trésor' : 'son propriétaire'} : ${budget} œufs d'or`);
   return x;
 }
 

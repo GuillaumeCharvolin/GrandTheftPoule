@@ -8,6 +8,7 @@ export type { Pnj };
 import { boite, hash, inPoly, type Pt } from './geo';
 import { compter, OBJETS, type IdObjet } from './objets';
 import { REGLAGES } from './reglages';
+import { versOu } from './vue';
 import { ajouterTrait, traitsDuDepart } from './traits';
 import { pvMaxDe } from './loi';
 import { vitesseSur, type BatimentPose, type Terrain } from './terrain';
@@ -19,7 +20,12 @@ export interface Travail {
   nom: string; facon: Facon; points: Pt[];
   /** L'herboriste fait sa tournée en forêt le matin, puis tient boutique (décidé). */
   tourneeDuMatin?: Pt[];
+  /** Le lieu partagé avec ses collègues (une boutique) : un comptoir, puis des établis. */
+  lieu?: LieuDeTravail;
 }
+/** Un lieu de travail partagé (décidé après les tests de la V1) : un comptoir, puis des établis. Le premier qui vient travailler
+ *  tient le comptoir (c'est lui qui vend) ; les autres travaillent à l'établi ; quand le comptoir se libère, un autre le reprend. */
+export interface LieuDeTravail { nom: string; postes: Pt[]; tenus: (string | null)[] }
 interface Intention {
   activite: string; bulle: string; raison: string;
   /** Un point où aller, ou une tournée (on va de point en point). */
@@ -28,6 +34,10 @@ interface Intention {
 export interface Habitant {
   p: Pnj;
   x: number; y: number;
+  /** Là où il regarde (une direction ; la flèche au sol) : il voit devant lui, rien dans son dos (décidé, comme le MVP). */
+  regard: Pt;
+  /** Le poste qu'il tient dans un lieu partagé (0 : le comptoir ; sinon un établi). */
+  poste: { lieu: LieuDeTravail; i: number } | null;
   couchage: Pt; chezSoi: string;
   /** La taverne de son royaume : on y va à la louée (7 h-8 h) quand on cherche une place ou une commande. */
   taverne: Pt;
@@ -132,6 +142,20 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
     const tours = t.batiments.filter((b) => b.type === 'tour' && b.carte === carte).map((b) => praticable(b.porte, 1));
     return [...ps, ...tours];
   };
+  /** Les lieux partagés : un comptoir juste derrière la porte, des établis au fond (un de plus que de collègues au départ). */
+  const lieux = new Map<string, LieuDeTravail>();
+  const lieuDe = (b: BatimentPose): LieuDeTravail => {
+    const deja = lieux.get(b.nom);
+    if (deja) return deja;
+    const dx = b.x - b.porte[0], dy = b.y - b.porte[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+    const profond = b.cote === 'n' || b.cote === 's' ? b.h / 2 : b.w / 2, large = b.cote === 'n' || b.cote === 's' ? b.w / 2 : b.h / 2;
+    const marge = REGLAGES.journee.comptoir;
+    const postes: Pt[] = [praticable([b.porte[0] + ux * marge, b.porte[1] + uy * marge])];
+    for (const k of [-0.5, 0.5, -0.15, 0.15, -0.8, 0.8]) postes.push(praticable([b.x + ux * profond * 0.45 - uy * large * k, b.y + uy * profond * 0.45 + ux * large * k]));
+    const l = { nom: b.nom, postes, tenus: postes.map(() => null) };
+    lieux.set(b.nom, l);
+    return l;
+  };
   /** Le rang de chacun parmi ceux qui ont le même travail (pour se répartir les postes) : toujours le même pour une personne. */
   const rangDe = (cle: string, id: string) => Math.floor(hash(id.length * 1.7 + cle.length, id.charCodeAt(1) * 2.3 + id.charCodeAt(id.length - 1)) * 1000);
 
@@ -185,8 +209,9 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
         const bt = t.bateaux.find((x) => x.ref === w);
         const rp = t.reperes.find((x) => x.travail === w);
         const pa = t.parcelles.find((x) => (x.nom === w || (w === 'carrière' && x.sorte === 'carriere')) && (x.carte === carte || w === 'carrière'));
-        if (b && p.role === 'herboriste') travail = { nom: b.nom, facon: 'boutique', points: [dedans(b, p.id)], tourneeDuMatin: TOURNEE_HERBORISTE.map((q) => praticable(q)) };
-        else if (b) travail = { nom: b.nom, facon: BOUTIQUES.has(b.type) ? 'boutique' : 'lieu', points: [dedans(b, p.id)] };
+        if (b && p.role === 'herboriste') travail = { nom: b.nom, facon: 'boutique', points: [dedans(b, p.id)], lieu: lieuDe(b), tourneeDuMatin: TOURNEE_HERBORISTE.map((q) => praticable(q)) };
+        else if (b && BOUTIQUES.has(b.type)) travail = { nom: b.nom, facon: 'boutique', points: [dedans(b, p.id)], lieu: lieuDe(b) };
+        else if (b) travail = { nom: b.nom, facon: 'lieu', points: [dedans(b, p.id)] };
         else if (d?.forme) travail = { nom: d.nom, facon: 'lieu', points: [dansForme(d.forme, p.id)] };
         else if (d) travail = { nom: d.nom, facon: 'lieu', points: [praticable([d.x + (hash(p.id.length, d.x) - 0.5) * 0.8, d.y + 0.4], 3)] };
         else if (bt) travail = { nom: bt.nom, facon: 'lieu', points: [praticable([bt.x, bt.y], 3)] };
@@ -227,7 +252,7 @@ export function placer(h: Habitant, pl: Placeur, rang: number): void {
 export function nouvelHabitant(p: Pnj, pl: Placeur, rang: number, naissance: number, ou?: Pt, sansRien = false, traits: string[] = []): Habitant {
   const decalage = (hash(p.id.length * 3.3 + p.nom.length, p.prenom.charCodeAt(0) + p.id.charCodeAt(1)) - 0.5) * REGLAGES.journee.decalage;
   const h = {
-    p, x: 0, y: 0, couchage: null as unknown as Pt, chezSoi: '', taverne: [0, 0] as Pt, travail: null, soiree: { point: [0, 0] as Pt, nom: '' }, intention: null,
+    p, x: 0, y: 0, regard: [0, 1] as Pt, poste: null, couchage: null as unknown as Pt, chezSoi: '', taverne: [0, 0] as Pt, travail: null, soiree: { point: [0, 0] as Pt, nom: '' }, intention: null,
     chemin: [], etape: 0, pause: 0, aCalculer: false, decalage, eco: etatDeDepart(p.role, p.oeufs, p.outil, sansRien),
     vie: { naissance, enterre: false, derniereNaissance: -999, sansPlaceDepuis: 0, commande: null, traits, pratique: {}, pv: 0, pvMax: 0, koJusqua: null, recherche: {} },
   } as Habitant;
@@ -290,6 +315,12 @@ function journee(h: Habitant, heure: number): Intention {
   if (heure < REGLAGES.journee.finTravail || (p.role === 'tavernier' && heure < finTravail)) {
     if (tr) {
       if (tr.tourneeDuMatin && heure < 12) return { activite: 'cueille en forêt', bulle: '🌿', raison: `Quand c'est le matin · Si ${il} est herboriste · Alors ${il} fait sa tournée en forêt`, vers: tr.tourneeDuMatin, tournee: true };
+      if (tr.lieu) {
+        const i = prendrePoste(h, tr.lieu);
+        return i === 0
+          ? { activite: `tient boutique (${tr.nom})`, bulle: '⚒', raison: `Quand il est ${H(heure)} (le travail) · Si le comptoir est libre (${tr.nom}) · Alors ${il} tient boutique (${il} vend)`, vers: [tr.lieu.postes[0]], tournee: false }
+          : { activite: `travaille à l'établi (${tr.nom})`, bulle: '🔨', raison: `Quand il est ${H(heure)} (le travail) · Si quelqu'un tient déjà le comptoir · Alors ${il} travaille à l'établi`, vers: [tr.lieu.postes[i]], tournee: false };
+      }
       const [verbe, icone] = VERBES[tr.facon];
       return { activite: `${verbe} (${tr.nom})`, bulle: icone, raison: `Quand il est ${H(heure)} (le travail) · Si ${il} a une place (${tr.nom}) · Alors ${il} ${verbe}`, vers: tr.points, tournee: tr.facon === 'tournee' };
     }
@@ -297,6 +328,23 @@ function journee(h: Habitant, heure: number): Intention {
   }
   // Quand c'est le soir · Alors la taverne, le feu du camp, ou chez soi.
   return ici(`le soir (${h.soiree.nom})`, h.soiree.point === h.couchage ? '🏠' : '🍺', `Quand il est ${H(heure)} (le soir) · Alors ${il} passe la soirée : ${h.soiree.nom}`, h.soiree.point);
+}
+
+/** Prendre un poste dans un lieu partagé : le comptoir s'il est libre (on y monte depuis l'établi), sinon le premier établi libre. */
+function prendrePoste(h: Habitant, l: LieuDeTravail): number {
+  if (h.poste && h.poste.lieu !== l) libererPoste(h);
+  if (h.poste && (h.poste.i === 0 || l.tenus[0] !== null)) return h.poste.i;
+  if (h.poste) libererPoste(h);
+  let i = l.tenus.findIndex((x) => x === null);
+  if (i < 0) i = l.postes.length - 1; // plus d'établi libre : on se serre au dernier
+  else l.tenus[i] = h.p.id;
+  h.poste = { lieu: l, i };
+  return i;
+}
+/** Quitter son poste (on s'en va, on mange, on meurt). */
+function libererPoste(h: Habitant): void {
+  if (h.poste && h.poste.lieu.tenus[h.poste.i] === h.p.id) h.poste.lieu.tenus[h.poste.i] = null;
+  h.poste = null;
 }
 
 /** Une commande de l'ardoise (une mission, v0.6) : pendant les heures de travail, récolter à la main, puis livrer. */
@@ -327,7 +375,7 @@ function decider(h: Habitant, horloge: Horloge): Intention {
 export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horloge, dt: number, eco?: Economie): void {
   let budget = REGLAGES.journee.cheminsParPas;
   for (const h of habitants) {
-    if (h.eco.mort) continue;
+    if (h.eco.mort) { if (h.poste) libererPoste(h); continue; }
     // Le marchand ruiné (plus un œuf, plus rien à vendre) devient journalier (décidé) : il récolte à la main.
     if (h.p.role === 'marchand' && h.travail?.facon === 'tournee' && h.eco.bourse < REGLAGES.economie.marchandRuine && !h.eco.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture')) {
       h.p = { ...h.p, role: 'journalier', travail: null };
@@ -340,18 +388,21 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
       h.intention = it; h.etape = 0; h.pause = 0; h.chemin = []; h.aCalculer = it.vers.length > 0;
     }
     h.intention.raison = it.raison;
+    if (h.poste && !/^(tient boutique|travaille à l'établi)/.test(it.activite)) libererPoste(h);
     if (h.aCalculer && budget > 0) {
       budget--; h.aCalculer = false;
       h.chemin = trouverChemin(nv, [h.x, h.y], h.intention.vers[h.etape]) ?? [];
     }
     // Avancer le long du chemin.
     let reste = REGLAGES.vitesseMarchePnj * dt;
+    const x0 = h.x, y0 = h.y;
     while (reste > 0 && h.chemin.length) {
       const [cx, cy] = h.chemin[0], d = Math.hypot(cx - h.x, cy - h.y), v = vitesseSur(nv.t, h.x, h.y);
       const pas = reste * v;
       if (d <= pas) { h.x = cx; h.y = cy; h.chemin.shift(); reste -= d / v; }
       else { h.x += ((cx - h.x) / d) * pas; h.y += ((cy - h.y) / d) * pas; reste = 0; }
     }
+    h.regard = versOu(h.regard, h.x - x0, h.y - y0);
     // Une tournée : arrivé à un point, on s'y arrête un moment, puis on va au suivant.
     if (!h.chemin.length && !h.aCalculer && h.intention.tournee && h.intention.vers.length > 1) {
       // Le marchand itinérant, arrivé sur une place, commerce avec le marché.

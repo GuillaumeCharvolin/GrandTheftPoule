@@ -35,7 +35,7 @@ describe('les habitants', () => {
   it("à 10 h, chacun est au travail (les marchands et les rondes sont en route) ; à midi, on mange", () => {
     jusqua(1, 10.5);
     const absents = m.habitants.filter((h) => h.travail && h.travail.facon !== 'tournee' && !h.travail.tourneeDuMatin
-      && !h.travail.points.some((p) => pres(h, p, 0.5)));
+      && !(h.poste ? [h.poste.lieu.postes[h.poste.i]] : h.travail.points).some((p) => pres(h, p, 0.5)));
     expect(absents.map((h) => `${h.p.prenom} ${h.p.nom} (${h.intention?.activite})`)).toEqual([]);
     jusqua(1, 12.5);
     expect(m.habitants.filter((h) => h.intention?.activite.startsWith('mange')).length).toBeGreaterThan(80);

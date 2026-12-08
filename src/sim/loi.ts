@@ -2,14 +2,15 @@
 // jusqu'au matin), le meurtre (banni du royaume). Un crime n'existe que s'il est vu : le témoin crie et court prévenir un garde
 // (on peut le rattraper). Les étoiles, à la GTA, par royaume (1 vol, 2 agression, 3 banni) ; l'alerte retombe, sauf le meurtre.
 // Le combat : des points de vie, des coups, 0 = assommé ; achever = tuer. Hors des raids, on ne meurt pas en tombant (décidé).
-import type { Habitant } from './habitants';
 import type { Monde } from './monde';
 import { compter, type Sac } from './objets';
 import { REGLAGES } from './reglages';
-import { lireHeure, noirceurNuit } from './temps';
+import { lireHeure } from './temps';
+import { pnjVoit, quiEstDevant } from './vue';
+import type { Habitant } from './habitants';
 import { a } from './traits';
 import { hautFait } from './cour';
-import { donner } from './poule';
+import { donner, volerPoule } from './poule';
 import type { Pt } from './geo';
 
 const L = REGLAGES.loi;
@@ -18,8 +19,12 @@ const ETOILES: Record<Crime, number> = { vol: 1, agression: 2, meurtre: 3 };
 const NOMS: Record<Crime, string> = { vol: 'un vol', agression: 'une agression', meurtre: 'un meurtre' };
 
 interface Signalement { temoin: string; criminel: string; crime: Crime; depuis: number; ou: Pt }
-export interface Loi { signalements: Signalement[]; journal: string[]; stats: { crimes: number; vus: number; signales: number; arrestations: number } }
-export const nouvelleLoi = (): Loi => ({ signalements: [], journal: [], stats: { crimes: 0, vus: 0, signales: 0, arrestations: 0 } });
+export interface Loi {
+  signalements: Signalement[]; journal: string[]; stats: { crimes: number; vus: number; signales: number; arrestations: number };
+  /** Ceux qui viennent de voir un crime du joueur (l'écran leur met un œil rouge). */
+  temoinsDuJoueur: string[];
+}
+export const nouvelleLoi = (): Loi => ({ signalements: [], journal: [], stats: { crimes: 0, vus: 0, signales: 0, arrestations: 0 }, temoinsDuJoueur: [] });
 
 // ─── Le combat ───
 export const pvMaxDe = (traits: string[]): number => L.pv + (a(traits, 'fort') ? L.fort : 0) - (a(traits, 'frêle') ? L.frele : 0) - (a(traits, 'vieux') ? L.vieux : 0);
@@ -34,23 +39,10 @@ export function assommer(h: Habitant, t: number, heures: number = L.koHeures): v
   h.eco.course = null; h.chemin = []; h.vie.reaction = null;
 }
 
-// ─── Voir : les témoins (décidé : ils voient bien plus loin que dans le MVP ; trois portées : réduite, normale, grande) ───
-function porteeDe(m: Monde, h: Habitant): number {
-  const P = REGLAGES.portee;
-  if (m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - h.x, p.y - h.y) < 0.6)) return P.grande;
-  return noirceurNuit(m.horloge) > 0.3 ? P.reduite : P.normale;
-}
-const batimentDe = (m: Monde, x: number, y: number) => m.terrain.batiments.find((b) => Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2) ?? null;
-
-/** Qui voit ce qui se passe en `ou` (les gens éveillés, à portée, pas derrière un mur). */
-function temoins(m: Monde, ou: Pt, sauf: Set<string>): Habitant[] {
-  const ici = batimentDe(m, ou[0], ou[1]);
-  return m.habitants.filter((h) => {
-    if (h.eco.mort || sauf.has(h.p.id) || estKo(h, m.horloge.t) || h.intention?.activite === 'dort') return false;
-    const d = Math.hypot(h.x - ou[0], h.y - ou[1]);
-    if (d > porteeDe(m, h)) return false;
-    return batimentDe(m, h.x, h.y) === ici || d < 1;
-  });
+// ─── Voir : les témoins (décidé : la vue du MVP, un cercle devant soi, coupé par les murs ; trois portées : vue.ts) ───
+/** Qui voit ce qui se passe en `ou` (éveillés, qui regardent par là, sans mur entre eux). */
+export function temoins(m: Monde, ou: Pt, sauf: Set<string>): Habitant[] {
+  return m.habitants.filter((h) => !sauf.has(h.p.id) && Math.hypot(h.x - ou[0], h.y - ou[1]) <= REGLAGES.portee.grande && pnjVoit(m, h, ou[0], ou[1]));
 }
 
 /** Un crime : s'il est vu, le témoin le plus proche crie et court prévenir un garde (un garde qui voit, lui, sait tout de suite). */
@@ -63,6 +55,7 @@ export function crime(m: Monde, criminel: string, crime: Crime, ou: Pt, victime?
   if (victime && !estKo(victime, m.horloge.t) && !t.includes(victime) && victime.p.role !== 'bandit') t.push(victime);
   if (!t.length) { noter(m, `${nomDe(m, criminel)} : ${NOMS[crime]}, que personne n'a vu`); return { vu: false }; }
   loi.stats.vus++;
+  if (criminel === 'joueur') loi.temoinsDuJoueur.push(...t.map((h) => h.p.id));
   const garde = t.find((h) => h.p.role === 'garde');
   if (garde) { signaler(m, { temoin: garde.p.id, criminel, crime, depuis: m.horloge.t, ou }, garde); return { vu: true, temoin: garde }; }
   t.sort((x, y) => Math.hypot(x.x - ou[0], x.y - ou[1]) - Math.hypot(y.x - ou[0], y.y - ou[1]));
@@ -128,12 +121,8 @@ export function noter(m: Monde, texte: string): void {
 
 // ─── Le joueur et la loi (v0.9) ───
 
-/** Celui qu'on peut frapper ou voler (tout près). */
-function cibleProche(m: Monde): Habitant | null {
-  let best: Habitant | null = null, d = REGLAGES.porteeAction + 0.15;
-  for (const h of m.habitants) { if (h.eco.mort) continue; const dd = Math.hypot(h.x - m.joueur.x, h.y - m.joueur.y); if (dd < d) { d = dd; best = h; } }
-  return best;
-}
+/** Celui qu'on peut frapper ou voler (tout près, devant soi : le cercle jaune). */
+export const cibleProche = (m: Monde): Habitant | null => quiEstDevant(m, REGLAGES.porteeAction + 0.15);
 
 /** Frapper (Espace) : un coup ; à 0, assommé ; frapper un assommé, c'est le tuer (décidé : achever = tuer). Se défendre n'est pas un crime. */
 export function frapper(m: Monde): string {
@@ -180,7 +169,7 @@ export function combatsDuJoueur(m: Monde): void {
   for (const g of m.habitants) {
     if (g.eco.mort || g.p.role !== 'garde' || estKo(g, t)) continue;
     const r = g.p.royaume, n = j.etoiles[r] ?? 0;
-    if (!n || Math.hypot(g.x - j.x, g.y - j.y) > porteeDe(m, g)) continue;
+    if (!n || !pnjVoit(m, g, j.x, j.y)) continue;
     if (n >= 3 || j.enFuite[r]) {
       if (!g.vie.reaction || g.vie.reaction.cible !== 'joueur') g.vie.reaction = { activite: 'poursuit le naufragé', bulle: '⚔', vers: [[j.x, j.y]], tournee: false, jusqua: t + REGLAGES.dureeJournee / 12, cible: 'joueur', raison: `Quand ${g.p.genre === 'F' ? 'elle' : 'il'} voit un recherché · Alors ${g.p.genre === 'F' ? 'elle' : 'il'} le poursuit` };
     } else if (!m.sommation) {
@@ -201,7 +190,7 @@ function joueurAssomme(m: Monde, par: Habitant): void {
     const chef = m.habitants.find((h) => !h.eco.mort && h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === par.p.maison) ?? par;
     chef.eco.bourse += k;
     if (m.economie.pouleChez === 'joueur') donner(m, chef.p.id, 'prise au naufragé par les bandits');
-    m.evenements.push(`Tu tombes. Quand tu reviens à toi, ta bourse est plus légère de ${k} œufs.`);
+    m.evenements.push(`Tu tombes. Quand tu reviens à toi, ta bourse est plus légère de ${k} œufs d'or.`);
     return;
   }
   m.evenements.push(`Tu tombes, assommé par ${par.p.prenom}.`);
@@ -218,7 +207,7 @@ export function seRendre(m: Monde): string {
   if (n >= 2) return cachot(m, s.royaume, false);
   const k = Math.floor(m.joueur.bourse * L.amende); m.joueur.bourse -= k; m.economie.tresors[s.royaume] += k;
   m.joueur.etoiles[s.royaume] = 0; m.societe.loi.stats.arrestations++;
-  return `Tu te rends. Tu paies l'amende : ${k} œufs (on paie ce qu'on a). Tu n'es plus recherché ici.`;
+  return `Tu te rends. Tu paies l'amende : ${k} œufs d'or (on paie ce qu'on a). Tu n'es plus recherché ici.`;
 }
 export function fuir(m: Monde): string {
   const s = m.sommation;
@@ -234,19 +223,35 @@ export function cachot(m: Monde, r: string, assomme: boolean): string {
   const k = Math.floor(j.bourse * L.amende); j.bourse -= k; m.economie.tresors[r] = (m.economie.tresors[r] ?? 0) + k;
   if ((j.etoiles[r] ?? 0) < 3) j.etoiles[r] = 0;
   j.enFuite[r] = false; j.dort = true; m.societe.loi.stats.arrestations++;
-  const texte = `${assomme ? 'Les gardes te ramassent. ' : ''}Au cachot jusqu'au matin, et ${k} œufs d'amende.`;
+  const texte = `${assomme ? 'Les gardes te ramassent. ' : ''}Au cachot jusqu'au matin, et une amende de ${k} œufs d'or.`;
   m.evenements.push(texte);
   return texte;
 }
 
-/** Voler une bourse (dans le dialogue) : on en prend une part ; si quelqu'un le voit (la victime éveillée la première), c'est un vol. */
-export function volerBourse(m: Monde, h: Habitant): string {
-  const k = Math.floor(h.eco.bourse * L.larcin);
-  if (k <= 0) return `${h.p.prenom} n'a rien sur lui.`;
-  h.eco.bourse -= k; m.joueur.bourse += k;
-  const dort = h.intention?.activite === 'dort' || estKo(h, m.horloge.t);
-  const { vu } = crime(m, 'joueur', 'vol', [h.x, h.y], dort ? undefined : h);
-  return `Tu prends ${k} œufs à ${h.p.prenom}.${vu ? ' On t\'a vu !' : ' Personne n\'a rien vu.'}`;
+/** Ce que V ferait sur la cible : voler sa bourse, ou la poule s'il la tient ; seulement s'il ne te voit pas (de dos, endormi, assommé). */
+export function volIci(m: Monde): { h: Habitant; quoi: 'bourse' | 'poule'; possible: boolean } | null {
+  const h = cibleProche(m);
+  if (!h) return null;
+  return { h, quoi: m.economie.pouleChez === h.p.id ? 'poule' : 'bourse', possible: !pnjVoit(m, h, m.joueur.x, m.joueur.y) };
+}
+
+/** Voler (V, décidé : comme le MVP, de dos) : sa bourse (une part) ou la poule. La victime ne s'en aperçoit pas ; les autres, s'ils regardent. */
+export function voler(m: Monde): string {
+  const v = volIci(m);
+  if (!v) return '';
+  const h = v.h, il = h.p.genre === 'F' ? 'elle' : 'il';
+  if (!v.possible) return `${h.p.prenom} te voit venir : passe dans son dos.`;
+  let texte: string;
+  if (v.quoi === 'poule') { texte = volerPoule(m, h); if (m.economie.pouleChez !== 'joueur') return texte; }
+  else {
+    const k = Math.floor(h.eco.bourse * L.larcin);
+    if (k <= 0) return `${h.p.prenom} n'a rien sur ${il === 'elle' ? 'elle' : 'lui'}.`;
+    h.eco.bourse -= k; m.joueur.bourse += k;
+    texte = `Tu prends ${k} œufs d'or à ${h.p.prenom}.`;
+  }
+  // Les témoins voient le voleur (la victime, prise de dos, ne voit rien).
+  const { vu } = crime(m, 'joueur', 'vol', [m.joueur.x, m.joueur.y]);
+  return `${texte}${vu ? " On t'a vu !" : ' Personne ne t\'a vu.'}`;
 }
 
 /** Le roi pardonne un banni (décidé) : s'il apprécie le joueur. */

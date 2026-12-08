@@ -22,7 +22,7 @@ export function proprietairesQuiAgrandissent(soc: Societe, habitants: Habitant[]
     h.eco.bourse -= budget;
     const b = soc.placeur.t.batiments.find((x) => x.ref === m.id);
     ouvrir(soc.chantiers, eco, horloge, { royaume: m.royaume, sorte: 'agrandir', nom: `agrandir ${m.nom}`, maison: m.id, payeur: h.p.id, point: b ? b.porte : soc.plage, stade: m.stade }, budget);
-    noter(soc, horloge, `${nom(h)} fait agrandir ${m.nom} (stade ${m.stade} → ${m.stade + 1}) : ${budget} œufs (Quand ${il(h)} a de l'épargne · Si sa maison peut grandir · Alors ${il(h)} fait venir le constructeur)`);
+    noter(soc, horloge, `${nom(h)} fait agrandir ${m.nom} (stade ${m.stade} → ${m.stade + 1}) : ${budget} œufs d'or (Quand ${il(h)} a de l'épargne · Si sa maison peut grandir · Alors ${il(h)} fait venir le constructeur)`);
   }
 }
 
@@ -144,7 +144,7 @@ export function avancerTournees(soc: Societe, habitants: Habitant[], eco: Econom
       for (const e of t.etapes.slice(t.i)) for (const h of vivants(habitants).filter((x) => x.p.maison === e.maison && x.p.royaume === t.royaume)) {
         const k = Math.floor(h.eco.bourse * t.taux); h.eco.bourse -= k; eco.tresors[t.royaume] += k; t.leve += k;
       }
-      noter(soc, horloge, `fin de la tournée de l'impôt (${t.royaume}) : ${t.leve} œufs levés dans ${t.maisons} maisons`);
+      noter(soc, horloge, `fin de la tournée de l'impôt (${t.royaume}) : ${t.leve} œufs d'or levés dans ${t.maisons} maisons`);
       continue;
     }
     const e = t.etapes[t.i];
@@ -159,7 +159,7 @@ export function avancerTournees(soc: Societe, habitants: Habitant[], eco: Econom
     }
     if (soc.joueur && soc.maisons.find((m) => m.id === e.maison)?.proprietaire === 'joueur') {
       const k = Math.floor(soc.joueur.bourse * t.taux); soc.joueur.bourse -= k; eco.tresors[t.royaume] += k; t.leve += k;
-      soc.evenementsJoueur.push(`L'intendant est passé chez toi : tu as payé ${k} œufs d'impôt (${Math.round(t.taux * 100)} %).`);
+      soc.evenementsJoueur.push(`L'intendant est passé chez toi : tu as payé ${k} œufs d'or d'impôt (${Math.round(t.taux * 100)} %).`);
     }
     t.maisons++; t.i++; t.depuis = horloge.t;
   }

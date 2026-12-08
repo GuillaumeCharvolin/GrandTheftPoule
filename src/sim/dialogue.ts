@@ -8,6 +8,7 @@ import { annoncer, quand, type Monde } from './monde';
 import { moi, taverneIci } from './joueur';
 import { OBJETS, type IdObjet } from './objets';
 import { REGLAGES } from './reglages';
+import { quiEstDevant } from './vue';
 import { acte, avisDe, avisEnMots, lien, palier } from './relations';
 import { ageDe, annonces, personne, TAVERNES } from './societe';
 import { lireHeure } from './temps';
@@ -16,17 +17,9 @@ import { prixPoule } from './poule';
 import { adoubementImpossible, mariageImpossible } from './cour';
 
 /** Le PNJ à qui l'on peut parler (tout près). */
-export function pnjProche(m: Monde): Habitant | null {
-  let best: Habitant | null = null, d = REGLAGES.porteeAction + 0.1;
-  for (const h of m.habitants) {
-    if (h.eco.mort) continue;
-    const dd = Math.hypot(h.x - m.joueur.x, h.y - m.joueur.y);
-    if (dd < d) { d = dd; best = h; }
-  }
-  return best;
-}
+export const pnjProche = (m: Monde): Habitant | null => quiEstDevant(m, REGLAGES.porteeAction + 0.1);
 
-interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'voler' | 'pardon' | 'volerPoule' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' }
+interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'pardon' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' }
 export interface Dialogue {
   h: Habitant; titre: string; place: string; traits: string[]; avis: string; fait: string; dit: string[]; actions: ActionDialogue[];
   boutique: Boutique | null;
@@ -72,23 +65,21 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   if (h.p.role === 'tavernier') {
     const tav = m.economie.boutiques.find((x) => x.id === TAVERNES[h.p.royaume]);
     const prix = tav ? prixVente(m.economie, tav, 'biere') : 10;
-    actions.push({ texte: `Qui s'entend avec qui ? (offrir une bière : ${prix} œufs)`, raison: m.joueur.bourse < prix ? `il faut ${prix} œufs` : null, sorte: 'taverne' });
+    actions.push({ texte: `Qui s'entend avec qui ? (offrir une bière : ${prix} œufs d'or)`, raison: m.joueur.bourse < prix ? `il faut ${prix} œufs d'or` : null, sorte: 'taverne' });
   }
   // Les lieux de savoir (décidé) : l'intendance, la caserne, le comptoir.
   if (h.p.role === 'intendant') actions.push({ texte: 'Le royaume en chiffres (l’intendance)', raison: null, sorte: 'intendance' });
   if (h.p.role === 'garde' && (h.p.grade === 'capitaine' || h.p.grade === 'sergent')) actions.push({ texte: 'La garde (la caserne)', raison: null, sorte: 'caserne' });
   if (h.p.royaume === 'hors' && (h.p.role === 'tavernier' || h.p.role === 'marchand')) actions.push({ texte: "Les prix de l'île (le comptoir)", raison: null, sorte: 'comptoir' });
-  // L'ombre (v0.9) : voler sa bourse (un crime, s'il est vu) ; demander pardon au roi (décidé : le roi peut pardonner un banni).
-  actions.push({ texte: 'Voler sa bourse', raison: h.eco.bourse <= 0 ? "il n'a rien" : null, sorte: 'voler' });
+  // Demander pardon au roi (décidé : le roi peut pardonner un banni). (Voler se fait dans le monde, de dos : touche V.)
   if (h.p.role === 'noblesse' && h.p.grade === 'roi' && (m.joueur.etoiles[h.p.royaume] ?? 0) >= 3) {
     const l = lien(m.societe.relations, h.p.id, 'joueur');
     actions.push({ texte: 'Demander pardon', raison: (l?.avis ?? 0) >= REGLAGES.relations.paliers.ami ? null : 'le roi ne t’apprécie pas assez', sorte: 'pardon' });
   }
-  // La poule (V1) : la voler à qui la tient ; la vendre à un roi, ou la rendre à celui qui l'a perdue (un haut fait).
-  if (m.economie.pouleChez === h.p.id) actions.push({ texte: '🐔 Voler la poule', raison: null, sorte: 'volerPoule' });
+  // La poule (V1) : la vendre à un roi, ou la rendre à celui qui l'a perdue (un haut fait). (La voler : de dos, touche V.)
   const roi = h.p.role === 'noblesse' && h.p.grade === 'roi';
   if (roi && m.economie.pouleChez === 'joueur') {
-    actions.push({ texte: `🐔 Vendre la poule (${Math.min(prixPoule(), Math.floor(m.economie.tresors[h.p.royaume] * REGLAGES.poule.partDuTresor))} œufs)`, raison: null, sorte: 'vendrePoule' });
+    actions.push({ texte: `🐔 Vendre la poule (${Math.min(prixPoule(), Math.floor(m.economie.tresors[h.p.royaume] * REGLAGES.poule.partDuTresor))} œufs d'or)`, raison: null, sorte: 'vendrePoule' });
     if (m.poule.cherchee === h.p.royaume) actions.push({ texte: '🐔 Rendre la poule à son roi (un haut fait)', raison: null, sorte: 'rendrePoule' });
   }
   // La cour (V1) : l'adoubement (un haut fait et l'appréciation du roi), le mariage.
@@ -106,7 +97,7 @@ export function parler(m: Monde, h: Habitant): Dialogue {
 export function demanderAuTavernier(m: Monde, h: Habitant): string {
   const tav = m.economie.boutiques.find((x) => x.id === TAVERNES[h.p.royaume]);
   const prix = tav ? prixVente(m.economie, tav, 'biere') : 10;
-  if (m.joueur.bourse < prix) return `Il faut ${prix} œufs.`;
+  if (m.joueur.bourse < prix) return `Il faut ${prix} œufs d'or.`;
   m.joueur.bourse -= prix; if (tav) tav.caisse += prix;
   const P = REGLAGES.relations.paliers, r = m.societe.relations, gens = m.habitants.filter((x) => !x.eco.mort && x.p.royaume === h.p.royaume);
   let n = 0;
@@ -120,7 +111,7 @@ export function demanderAuTavernier(m: Monde, h: Habitant): string {
   }
   acte(r, personne(h), moi(m), REGLAGES.relations.commercer, 'tu lui as payé une bière');
   annoncer(m, `${h.p.prenom} te raconte qui s'entend avec qui (${n} liens, dans ton carnet).`);
-  return `Tu offres une bière (${prix} œufs). ${h.p.prenom} parle : ${n} liens notés dans ton carnet (onglet « Les gens »).`;
+  return `Tu offres une bière (${prix} œufs d'or). ${h.p.prenom} parle : ${n} liens notés dans ton carnet (onglet « Les gens »).`;
 }
 
 /** Un lieu de savoir (décidé) : on y apprend, d'un coup et daté, ce que le lieu sait. */
@@ -133,7 +124,7 @@ export function apprendreAuLieu(m: Monde, h: Habitant, sorte: 'intendance' | 'ca
     const roi = gens.find((x) => x.p.role === 'noblesse' && x.p.grade === 'roi'), cap = gens.find((x) => x.p.grade === 'capitaine'), int = gens.find((x) => x.p.grade === 'intendant');
     c.savoirs.set(`intendance:${r}`, { titre: `${r} : l'intendance`, appris, lignes: [
       `${gens.length} habitants (${gens.filter((x) => ageDe(x, m.horloge) < 20).length} jeunes, ${gens.filter((x) => x.p.role === 'journalier').length} journaliers)`,
-      `le trésor : ${m.economie.tresors[r].toLocaleString('fr-FR')} œufs · l'impôt de la semaine : ${Math.round(tauxImpot(m.habitants, r) * 100)} %`,
+      `le trésor : ${m.economie.tresors[r].toLocaleString('fr-FR')} œufs d'or · l'impôt de la semaine : ${Math.round(tauxImpot(m.habitants, r) * 100)} %`,
       `${places} places à prendre · ${chantiers.length} chantier${chantiers.length > 1 ? 's' : ''} en cours${chantiers.length ? ` (${chantiers.map((x) => x.nom).join(', ')})` : ''}`,
       `le roi : ${roi ? `${roi.p.prenom} ${roi.p.nom}` : 'personne'} · le capitaine : ${cap ? `${cap.p.prenom} ${cap.p.nom}` : 'personne'} · l'intendant : ${int ? `${int.p.prenom} ${int.p.nom}` : 'personne'}`,
     ] });

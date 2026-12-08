@@ -59,7 +59,7 @@ export function retours(m: Monde): void {
     ajouterTrait(h.vie.traits, 'a été bandit');
     placer(h, soc.placeur, 0); h.vie.sansPlaceDepuis = jour;
     soc.stats.retours++;
-    noter(m, `${nom(h)} quitte la bande et revient (${r}) : ${h.eco.bourse} œufs, de quoi s'installer`);
+    noter(m, `${nom(h)} quitte la bande et revient (${r}) : ${h.eco.bourse} œufs d'or, de quoi s'installer`);
   }
 }
 
@@ -117,10 +117,10 @@ export function avancerEmbuscades(m: Monde): void {
         assommer(v, t);
         const k = Math.floor(v.eco.bourse * B.butin); v.eco.bourse -= k; chef.eco.bourse += k;
         crime(m, chef.p.id, 'agression', [v.x, v.y], v);
-        noter(m, `embuscade (${e.nom}) : ${nom(v)} est assommé${v.p.genre === 'F' ? 'e' : ''} et volé${v.p.genre === 'F' ? 'e' : ''} (${k} œufs)`);
+        noter(m, `embuscade (${e.nom}) : ${nom(v)} est assommé${v.p.genre === 'F' ? 'e' : ''} et volé${v.p.genre === 'F' ? 'e' : ''} (${k} œufs d'or)`);
       } else if (force >= eux * B.peage) {
         const k = Math.floor(v.eco.bourse * B.partPeage); v.eco.bourse -= k; chef.eco.bourse += k;
-        noter(m, `embuscade (${e.nom}) : ${nom(v)} paie le péage (${k} œufs)`);
+        noter(m, `embuscade (${e.nom}) : ${nom(v)} paie le péage (${k} œufs d'or)`);
       }
     }
   }
@@ -152,7 +152,7 @@ export function repondreEmbuscade(m: Monde, choix: 'payer' | 'battre' | 'fuir'):
     const k = Math.min(e.peage, m.joueur.bourse); m.joueur.bourse -= k;
     const chef = emb && m.habitants.find((h) => h.p.id === emb.membres[0]);
     if (chef) chef.eco.bourse += k;
-    return `Tu paies ${k} œufs. Les bandits te laissent passer.`;
+    return `Tu paies ${k} œufs d'or. Les bandits te laissent passer.`;
   }
   if (choix === 'battre' && emb) {
     for (const id of emb.membres) {

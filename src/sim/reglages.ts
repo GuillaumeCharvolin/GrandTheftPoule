@@ -17,14 +17,18 @@ export const REGLAGES = {
   heureDepart: 7,
   /** La nuit : du soir au matin (heures), et sa noirceur. */
   nuit: { debutSoir: 20, nuitNoire: 22, finNuit: 5, aube: 7, noirceur: 0.82 },
-  /** Les portées de vue (rayon autour de soi, en unités) : réduite, normale, grande (décidé). */
-  portee: { reduite: 1.3, normale: 6, grande: 10.5 },
+  /** Les portées de vue (décidé) : réduite (la nuit, la forêt noire), normale, grande (les points de vue). C'est le rayon de la vue
+   *  du joueur (l'écran en montre autant, un peu agrandi après les tests de la V1) ; un PNJ voit un cercle devant lui dont c'est le diamètre. */
+  portee: { reduite: 1.1, normale: 2.2, grande: 5.5 },
+  /** La vue : le pas pour savoir si un mur coupe la vue (unités) ; combien de temps l'œil rouge reste au-dessus d'un témoin (secondes réelles). */
+  vue: { pas: 0.1, oeilRouge: 4 },
   /** Le crépuscule permanent de la forêt noire. */
   foretNoire: { noirceur: 0.55 },
   /** Une part de la noirceur couvre tout l'écran (même tout près de soi, la nuit est sombre). */
   noirceurDePres: 0.5,
-  /** La caméra : zoom habituel, et sur un point de vue (on voit plus loin). */
-  zoom: { normal: 1.25, pointDeVue: 0.4, min: 0.3, max: 3 },
+  /** La caméra : on voit la portée de vue (l'écran fait 2 × la portée de large) ; la molette rapproche, mais n'éloigne pas plus
+   *  que la vue (décidé : le zoom n'est pas une triche), sauf en mode triche (jusqu'à min). */
+  zoom: { min: 0.3, max: 3 },
   /** En montagne, la largeur des passages autour des chemins, des villes et des vallées (en cellules de 5 cases ≈ 0,25 unité). */
   margeMontagne: 2,
   /** La journée commune des PNJ (S1). */
@@ -33,6 +37,8 @@ export const REGLAGES = {
     maisonProche: 3,
     /** La fin de la journée de travail (heure). */
     finTravail: 18,
+    /** Le comptoir d'une boutique : à… unités derrière la porte (les autres travaillent à l'établi, au fond). */
+    comptoir: 0.3,
     /** Le temps d'arrêt à chaque point d'une tournée (secondes de jeu). */
     pauseTournee: 12,
     /** Chacun a son heure, à quelques minutes près (en heures : ±0,2 h). */

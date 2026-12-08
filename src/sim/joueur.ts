@@ -9,7 +9,8 @@ import { estLaLouee, lireHeure } from './temps';
 import { effetTrait, facteurTravail, nomTrait, pratiquer } from './traits';
 import { noterJournal, voir, voirZone } from './carnet';
 import { acte } from './relations';
-import { estBanni } from './loi';
+import { cibleProche, estBanni, estKo, temoins, volIci } from './loi';
+import type { Habitant } from './habitants';
 import { endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
 import { Sol, solA, type Panneau, type PointDeVue } from './terrain';
@@ -134,7 +135,7 @@ export function empechement(m: Monde, a: Annonce | Commande): string | null {
   if (!estLaLouee(m.horloge)) return 'on prend à la louée, de 7 h à 8 h';
   if ('objet' in a) return a.preneur ? 'déjà prise' : null;
   if (a.condition) return `il faut ${a.condition}`;
-  if (m.joueur.bourse < a.prix) return `il faut ${a.prix} œufs`;
+  if (m.joueur.bourse < a.prix) return `il faut ${a.prix} œufs d'or`;
   if (a.sorte === 'maison') return maisonA(m.societe, 'joueur') ? 'tu as déjà une maison' : null;
   if (a.exige === 'une arme' && compter(m.joueur.sac, 'arme') === 0) return 'il faut une arme (une épée : la forge du port)';
   if (!METIERS_DU_JOUEUR.includes(a.place!.role)) return 'pas encore pour toi (bientôt)';
@@ -154,18 +155,18 @@ function prendre(m: Monde, a: Annonce | Commande): string {
   if (non) return `Impossible : ${non}.`;
   if ('objet' in a) {
     prendreCommandeJoueur(m.societe.ardoise, a);
-    return `Tu prends la commande : ${a.n} ${OBJETS[a.objet].nom} à livrer à ${a.boutique.nom} avant la fin du jour ${a.echeance} (${a.prixUnite} œufs pièce).`;
+    return `Tu prends la commande : ${a.n} ${OBJETS[a.objet].nom} à livrer à ${a.boutique.nom} avant la fin du jour ${a.echeance} (${a.prixUnite} œufs d'or pièce).`;
   }
   m.joueur.bourse -= a.prix; m.economie.tresors[a.royaume] += a.prix;
   if (a.sorte === 'maison') {
     a.maison!.proprietaire = 'joueur';
-    return `Tu achètes ${a.maison!.nom} pour ${a.prix} œufs. C'est chez toi : E devant la porte pour y dormir.`;
+    return `Tu achètes ${a.maison!.nom} pour ${a.prix} œufs d'or. C'est chez toi : E devant la porte pour y dormir.`;
   }
   const pl = a.place!;
   pl.titulaire = 'joueur';
   const tr = m.societe.placeur.travail({ id: 'joueur', prenom: 'toi', nom: '', genre: 'H', age: 20, royaume: pl.royaume as 'plaines', lieu: '', role: pl.role, grade: pl.grade, maison: '', travail: pl.travail, richesse: 'pauvre', oeufs: 0, outil: 0 }, [m.joueur.x, m.joueur.y]);
   m.joueur.place = { place: pl, point: tr?.points[0] ?? [m.joueur.x, m.joueur.y], nom: tr?.nom ?? pl.travail ?? pl.role };
-  return `Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs` : ''} : ${m.joueur.place.nom}. Tiens E sur place pour travailler.`;
+  return `Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${m.joueur.place.nom}. Tiens E sur place pour travailler.`;
 }
 
 /** Les commandes que le joueur a prises (et qu'il peut livrer à cette boutique). */
@@ -246,4 +247,30 @@ export function fabriquer(m: Monde, i: number): string {
   const texte = `Tu fabriques : ${OBJETS[x.r.sortie].nom} (${x.heures} h${x.heures === REGLAGES.vie.heuresSpecialiste ? ', à ton atelier' : ', lentement : ce n’est pas ton métier'}).`;
   noterJournal(m.joueur.carnet, quand(m), texte);
   return texte;
+}
+
+/** Ce qu'on peut faire à celui qui est devant soi (le cercle jaune), et qui le verrait (décidé : comme le MVP, avant d'agir). */
+export function surLaCible(m: Monde): { h: Habitant; touches: string[]; temoins: Habitant[] } | null {
+  const h = cibleProche(m);
+  if (!h) return null;
+  const ko = estKo(h, m.horloge.t), dort = h.intention?.activite === 'dort', v = volIci(m);
+  const touches: string[] = [];
+  if (!ko && !dort) touches.push(`E parler à ${h.p.prenom}`);
+  if (v?.possible) touches.push(v.quoi === 'poule' ? 'V voler la poule (vol)' : 'V voler sa bourse (vol)');
+  else if (v) touches.push('(de face : pas de vol)');
+  touches.push(ko ? 'Espace achever (meurtre)' : 'Espace frapper (agression)');
+  // Ceux qui verraient (la victime prise de dos ne voit rien ; les bandits ne disent rien).
+  const t = temoins(m, [m.joueur.x, m.joueur.y], new Set([h.p.id])).filter((x) => x.p.role !== 'bandit');
+  touches.push(t.length ? `${t.length} témoin${t.length > 1 ? 's' : ''} : ${t.slice(0, 3).map((x) => x.p.prenom).join(', ')}${t.length > 3 ? '…' : ''}` : 'personne ne te voit');
+  return { h, touches, temoins: t };
+}
+
+/** Attendre (N, comme le MVP) jusqu'à une heure : le monde continue, le temps file. Pas quand on te poursuit. */
+export function attendre(m: Monde, heure: number): string {
+  if (m.habitants.some((h) => !h.eco.mort && h.vie.reaction?.cible === 'joueur')) return 'Pas le moment : on te poursuit !';
+  const D = REGLAGES.dureeJournee, maintenant = m.horloge.t;
+  let fin = Math.floor(maintenant / D) * D + (heure / 24) * D;
+  if (fin <= maintenant + D / 96) fin += D;
+  m.joueur.occupeJusqua = fin; m.joueur.attend = true; m.joueur.recolte = null;
+  return '';
 }

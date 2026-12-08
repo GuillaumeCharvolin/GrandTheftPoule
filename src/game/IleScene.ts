@@ -2,10 +2,11 @@
 import Phaser from 'phaser';
 import type { Habitant } from '../sim/habitants';
 import { avancer, creerMonde, prologue, type Monde } from '../sim/monde';
-import { boutiqueProche, dormir, lirePanneau, recolteIci, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, taverneIci } from '../sim/joueur';
+import { boutiqueProche, dormir, lirePanneau, recolteIci, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe } from '../sim/societe';
 import { pnjProche } from '../sim/dialogue';
-import { frapper } from '../sim/loi';
+import { estKo, frapper, voler } from '../sim/loi';
+import { porteeIci } from '../sim/vue';
 import { OBJETS } from '../sim/objets';
 import type { HudScene } from './HudScene';
 import { REGLAGES } from '../sim/reglages';
@@ -21,12 +22,21 @@ export class IleScene extends Phaser.Scene {
   private morceaux = new Map<number, { img: Phaser.GameObjects.Image; vu: number }>();
   private joueur!: Phaser.GameObjects.Container;
   private touches!: Record<string, Phaser.Input.Keyboard.Key>;
-  /** Le dessin de chaque habitant (un rond, et sa bulle). */
-  private gens: { h: Habitant; corps: Phaser.GameObjects.Container; bulle: Phaser.GameObjects.Text; cle: string }[] = [];
+  /** Le dessin de chaque habitant (un rond, sa flèche au sol, son œil, sa bulle). */
+  private gens: { h: Habitant; corps: Phaser.GameObjects.Container; fleche: Phaser.GameObjects.Image; oeil: Phaser.GameObjects.Image; bulle: Phaser.GameObjects.Text; cle: string }[] = [];
+  private flecheJoueur!: Phaser.GameObjects.Image;
+  /** Le cercle jaune sous celui qui est devant soi (décidé : comme le MVP). */
+  private cible!: Phaser.GameObjects.Graphics;
+  /** L'œil rouge : ceux qui viennent de te voir commettre un crime (jusqu'à…, en ms). */
+  private oeilRouge = new Map<string, number>();
+  /** La vue de chaque PNJ (mode triche, B). */
+  private vues!: Phaser.GameObjects.Graphics;
+  /** Ce que le joueur avait (pour faire monter « +12 🥚 », « −2 ❤ » au-dessus de sa tête). */
+  private avant = { bourse: 0, pv: 0 };
   /** L'habitant suivi dans le mode triche (clic sur lui). */
   suivi: Habitant | null = null;
   /** Le zoom choisi à la molette (le point de vue l'écarte, le temps d'y être). */
-  zoomVoulu: number = REGLAGES.zoom.normal;
+  zoomVoulu = 1;
   pret = false;
 
   constructor() { super('ile'); }
@@ -42,6 +52,8 @@ export class IleScene extends Phaser.Scene {
       this.idx = indexer(this.monde.terrain);
       (window as unknown as { monde: Monde }).monde = this.monde;
       attente.destroy();
+      this.texturesDeLaVue();
+      this.zoomVoulu = this.zoomPour(REGLAGES.portee.normale);
       this.cameras.main.setBackgroundColor('#9cc7d4');
       this.creerJoueur();
       this.creerHabitants();
@@ -52,9 +64,11 @@ export class IleScene extends Phaser.Scene {
       kb.on('keydown-E', () => this.agir());
       kb.addCapture('SPACE');
       kb.on('keydown-SPACE', () => { if (!this.hud?.panneauOuvert && this.monde.joueur.koJusqua === null) this.hud.dire(frapper(this.monde)); });
+      // V : voler (décidé : comme le MVP, de dos ; sa bourse, ou la poule).
+      kb.on('keydown-V', () => { if (!this.hud?.panneauOuvert && this.monde.joueur.koJusqua === null) this.hud.dire(voler(this.monde)); });
       this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => {
         const Z = REGLAGES.zoom;
-        this.zoomVoulu = Phaser.Math.Clamp(this.zoomVoulu * (dy > 0 ? 0.85 : 1.18), Z.min, Z.max);
+        this.zoomVoulu = Phaser.Math.Clamp(this.zoomVoulu * (dy > 0 ? 0.85 : 1.18), this.zoomMin(), Z.max);
       });
       // Pour les scénarios de test : ?x=…&y=… (une position), &heure=… (l'heure du premier jour).
       const q = new URLSearchParams(window.location.search);
@@ -85,6 +99,35 @@ export class IleScene extends Phaser.Scene {
     g.fillStyle(0xf2c94c).fillCircle(0, 0, r).lineStyle(2, 0x2b2116).strokeCircle(0, 0, r);
     g.fillStyle(0x2b2116).fillCircle(0, -r * 0.45, r * 0.22);
     this.joueur = this.add.container(this.monde.joueur.x * PXU, this.monde.joueur.y * PXU, [g]).setDepth(10);
+    this.flecheJoueur = this.add.image(0, 0, 'regard').setDepth(8.5);
+    this.cible = this.add.graphics().setDepth(8.4);
+    this.vues = this.add.graphics().setDepth(8.3);
+    this.avant = { bourse: this.monde.joueur.bourse, pv: this.monde.joueur.pv };
+  }
+
+  /** Un texte qui monte et s'efface (décidé : comme le MVP, « +6 or, −2 PV », les cœurs). */
+  private flotter(x: number, y: number, texte: string, couleur = '#ffffff'): void {
+    const t = this.add.text(x * PXU, y * PXU - 0.05 * PXU, texte, { fontFamily: 'DejaVu Sans, sans-serif', fontSize: '15px', fontStyle: 'bold', color: couleur, stroke: '#2b2116', strokeThickness: 3 })
+      .setOrigin(0.5, 1).setDepth(12).setScale(1 / Math.max(0.6, this.cameras.main.zoom));
+    this.tweens.add({ targets: t, y: t.y - 0.12 * PXU, alpha: 0, duration: 1600, ease: 'Sine.easeOut', onComplete: () => t.destroy() });
+  }
+
+  /** Le zoom qui montre une portée de vue (l'écran fait deux portées de large). */
+  private zoomPour(r: number): number { return this.scale.width / (2 * r * PXU); }
+  /** On ne recule pas plus que la vue (décidé : le zoom n'est pas une triche), sauf en mode triche. */
+  private zoomMin(): number { return this.monde.triche.actif ? REGLAGES.zoom.min : this.zoomPour(REGLAGES.portee.normale); }
+
+  /** La flèche du regard (au sol) et l'œil (jaune : te verrait ; rouge : t'a vu). */
+  private texturesDeLaVue(): void {
+    if (this.textures.exists('regard')) return;
+    const f = this.add.graphics();
+    f.fillStyle(0xffffff, 0.85).fillTriangle(0, 0, 12, 6, 0, 12).lineStyle(1, 0x2b2116, 0.6).strokeTriangle(0, 0, 12, 6, 0, 12);
+    f.generateTexture('regard', 13, 13); f.clear();
+    for (const [cle, c] of [['oeil', 0xfff1a8], ['oeil_rouge', 0xff6a5a]] as const) {
+      f.clear().fillStyle(0x2b2116).fillEllipse(12, 8, 24, 15).fillStyle(c).fillEllipse(12, 8, 20, 11).fillStyle(0x2b2116).fillCircle(12, 8, 4);
+      f.generateTexture(cle, 24, 16);
+    }
+    f.destroy();
   }
 
   /** Les couleurs : celle du royaume (le corps), et un signe pour les gardes et les nobles. */
@@ -112,9 +155,11 @@ export class IleScene extends Phaser.Scene {
     const g = this.add.graphics();
     this.dessinerHabitant(g, h);
     const corps = this.add.container(h.x * PXU, h.y * PXU, [g]).setDepth(9);
+    const fleche = this.add.image(0, 0, 'regard').setDepth(8.5).setVisible(false);
+    const oeil = this.add.image(0, 0, 'oeil').setOrigin(0.5, 1).setDepth(11.5).setVisible(false);
     const bulle = this.add.text(0, 0, '', { fontFamily: 'DejaVu Sans, sans-serif', fontSize: '13px', color: '#2b2116', backgroundColor: '#ffffffee', padding: { x: 5, y: 2 } })
       .setOrigin(0.5, 1).setDepth(11).setVisible(false);
-    this.gens.push({ h, corps, bulle, cle: this.cleDe(h) });
+    this.gens.push({ h, corps, fleche, oeil, bulle, cle: this.cleDe(h) });
   }
 
   private get hud(): HudScene { return this.scene.get('hud') as HudScene; }
@@ -160,11 +205,40 @@ export class IleScene extends Phaser.Scene {
     // Le plus proche du joueur (à portée) : c'est le seul dont la bulle dit ce qu'il fait ; les autres, une icône.
     let lePlusProche: Habitant | null = null, dmin: number = REGLAGES.bulle.distance;
     for (const { h } of this.gens) { const d = Math.hypot(h.x - jx, h.y - jy); if (d < dmin) { dmin = d; lePlusProche = h; } }
-    for (const { h, corps, bulle } of this.gens) {
+    // Voir et être vu (décidé : comme le MVP) : le cercle jaune sous la cible ; l'œil jaune au-dessus de ceux qui te verraient
+    // faire ; l'œil rouge (quelques secondes) au-dessus de ceux qui viennent de te voir commettre un crime.
+    const libre = !this.hud?.panneauOuvert && m.joueur.koJusqua === null && !m.joueur.dort;
+    const sc = libre ? surLaCible(m) : null, jaunes = new Set(sc?.temoins.map((x) => x.p.id) ?? []);
+    for (const id of m.societe.loi.temoinsDuJoueur.splice(0)) this.oeilRouge.set(id, this.time.now + REGLAGES.vue.oeilRouge * 1000);
+    // Les cœurs (comme le MVP) : l'avis de quelqu'un sur toi monte (1 à 3 cœurs) ou baisse (un cœur brisé).
+    for (const c of m.societe.relations.surLeJoueur.splice(0)) {
+      const o = m.habitants.find((x) => x.p.id === c.id);
+      if (o && Math.hypot(o.x - jx, o.y - jy) < REGLAGES.portee.grande) this.flotter(o.x, o.y, c.delta > 0 ? '❤'.repeat(Math.min(3, Math.ceil(c.delta / 10))) : '💔', '#ff6b81');
+    }
+    // Ce que tu gagnes ou perds : œufs d'or, points de vie.
+    const db = m.joueur.bourse - this.avant.bourse, dp = m.joueur.pv - this.avant.pv;
+    if (db) this.flotter(jx, jy, `${db > 0 ? '+' : '−'}${Math.abs(db)} 🥚`, db > 0 ? '#f6d28a' : '#ffb0a0');
+    if (dp < 0) this.flotter(jx + 0.06, jy, `−${-dp} ❤`, '#ff8a8a');
+    this.avant = { bourse: m.joueur.bourse, pv: m.joueur.pv };
+    // La vue des PNJ (mode triche, B) : le cercle devant chacun.
+    this.vues.clear();
+    const montrerVues = triche && m.triche.vues;
+    this.cible.clear();
+    if (sc) this.cible.lineStyle(3, 0xf2c94c, 0.95).strokeEllipse(sc.h.x * PXU, sc.h.y * PXU + 0.02 * PXU, 0.11 * PXU, 0.06 * PXU);
+    const jr = m.joueur.regard;
+    this.flecheJoueur.setPosition((jx + jr[0] * 0.06) * PXU, (jy + jr[1] * 0.06) * PXU + 0.01 * PXU).setRotation(Math.atan2(jr[1], jr[0]));
+    for (const { h, corps, fleche, oeil, bulle } of this.gens) {
       const px = h.x * PXU, py = h.y * PXU;
       corps.setPosition(px, py); // toujours : la caméra peut suivre quelqu'un hors de l'écran
       const visible = !h.eco.mort && px > v.x - marge && px < v.right + marge && py > v.y - marge && py < v.bottom + marge;
       corps.setVisible(visible);
+      const debout = visible && h.intention?.activite !== 'dort' && !estKo(h, m.horloge.t);
+      fleche.setVisible(debout);
+      if (debout) fleche.setPosition((h.x + h.regard[0] * 0.055) * PXU, (h.y + h.regard[1] * 0.055) * PXU + 0.01 * PXU).setRotation(Math.atan2(h.regard[1], h.regard[0]));
+      const rouge = (this.oeilRouge.get(h.p.id) ?? 0) > this.time.now;
+      oeil.setVisible(visible && (rouge || jaunes.has(h.p.id)));
+      if (oeil.visible) oeil.setTexture(rouge ? 'oeil_rouge' : 'oeil').setPosition(h.x * PXU + 0.045 * PXU, h.y * PXU - 0.02 * PXU);
+      if (montrerVues && debout) { const d = porteeIci(m, h.x, h.y); this.vues.fillStyle(h.p.role === 'garde' ? 0xd9534f : 0xfff1a8, 0.13).fillCircle((h.x + (h.regard[0] * d) / 2) * PXU, (h.y + (h.regard[1] * d) / 2) * PXU, (d / 2) * PXU); }
       if (!visible) { bulle.setVisible(false); continue; }
       const proche = Math.hypot(h.x - jx, h.y - jy) < REGLAGES.bulle.distance;
       const it = h.intention;
@@ -176,7 +250,9 @@ export class IleScene extends Phaser.Scene {
         continue;
       }
       if ((proche || triche || h === this.suivi) && it) {
-        const texte = h === lePlusProche || h === this.suivi ? `${it.bulle} ${h.p.prenom} · ${it.activite}` : triche ? `${it.bulle} ${h.p.prenom}` : it.bulle;
+        // Les prénoms sont toujours affichés (décidé : comme le MVP) ; le plus proche dit aussi ce qu'il fait.
+        const poule = triche && m.economie.pouleChez === h.p.id ? '🐔 ' : '';
+        const texte = poule + (h === lePlusProche || h === this.suivi ? `${it.bulle} ${h.p.prenom} · ${it.activite}` : `${it.bulle} ${h.p.prenom}`);
         bulle.setText(texte).setPosition(px, py - 0.05 * PXU).setVisible(true).setScale(1 / Math.max(0.6, this.cameras.main.zoom));
       } else bulle.setVisible(false);
     }
@@ -202,7 +278,8 @@ export class IleScene extends Phaser.Scene {
     this.majHabitants();
     // La caméra : on recule sur un point de vue.
     const cam = this.cameras.main;
-    const cible = this.monde.joueur.enHaut ? Math.min(this.zoomVoulu, REGLAGES.zoom.pointDeVue) : this.zoomVoulu;
+    const voulu = Math.max(this.zoomVoulu, this.zoomMin());
+    const cible = this.monde.joueur.enHaut ? Math.min(voulu, this.zoomPour(REGLAGES.portee.grande)) : voulu;
     cam.setZoom(cam.zoom + (cible - cam.zoom) * Math.min(1, dt * 4));
     this.gererMorceaux();
   }

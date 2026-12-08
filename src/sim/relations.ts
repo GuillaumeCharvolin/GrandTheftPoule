@@ -15,11 +15,15 @@ interface Lien {
   pourquoi: string;
 }
 /** Qui pense quoi de qui : liens.get(a).get(b) = ce que a pense de b. */
-export interface Relations { liens: Map<string, Map<string, Lien>> }
+export interface Relations {
+  liens: Map<string, Map<string, Lien>>;
+  /** Les actes qui changent l'avis de quelqu'un sur le joueur (l'écran montre des cœurs, ou un cœur brisé). */
+  surLeJoueur: { id: string; delta: number }[];
+}
 /** Ce qu'il faut savoir de quelqu'un pour le juger (un habitant, ou le joueur). */
 export interface Personne { id: string; traits: string[]; famille?: string[]; role?: string }
 
-export const nouvellesRelations = (): Relations => ({ liens: new Map() });
+export const nouvellesRelations = (): Relations => ({ liens: new Map(), surLeJoueur: [] });
 
 export const lien = (r: Relations, de: string, sur: string): Lien | undefined => r.liens.get(de)?.get(sur);
 export const avisDe = (r: Relations, de: string, sur: string): number => lien(r, de, sur)?.avis ?? 0;
@@ -54,6 +58,7 @@ export function acte(r: Relations, de: Personne, sur: Personne, delta: number, p
   const l = connaitre(r, de, sur);
   l.avis = borne(l.avis + delta);
   l.pourquoi = pourquoi;
+  if (sur.id === 'joueur' && delta && r.surLeJoueur.length < 20) r.surLeJoueur.push({ id: de.id, delta });
 }
 
 /** Une heure passée ensemble : l'avis va lentement dans le sens de l'affinité (deux contraires finissent par s'éviter). */

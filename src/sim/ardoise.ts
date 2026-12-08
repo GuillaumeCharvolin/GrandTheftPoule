@@ -44,7 +44,7 @@ export function ecrireCommandes(ar: Ardoise, eco: Economie, jour: number): void 
       raison: `Quand ${b.boutique.nom} veut se ravitailler · Si personne n'a de ${OBJETS[b.objet].nom} à vendre dans le royaume · Alors elle l'écrit sur l'ardoise`,
     });
     ar.stats.ecrites++;
-    noter(ar, jour, `${b.boutique.nom} demande ${n} ${OBJETS[b.objet].nom} (${prixUnite} œufs pièce)`);
+    noter(ar, jour, `${b.boutique.nom} demande ${n} ${OBJETS[b.objet].nom} (${prixUnite} œufs d'or pièce)`);
   }
 }
 
@@ -60,7 +60,7 @@ export function echeances(ar: Ardoise, habitants: Habitant[], jour: number): voi
     const plafond = Math.ceil((REGLAGES.economie.prixBase[c.objet as keyof typeof REGLAGES.economie.prixBase] ?? c.prixUnite) * REGLAGES.economie.prixMax);
     c.prixUnite = Math.max(c.prixUnite, Math.min(plafond, Math.ceil(c.prixUnite * (1 + A.mieuxPayee))));
     ar.stats.echues++;
-    if (c.retours <= 3) noter(ar, jour, `la commande de ${c.boutique.nom} (${c.n} ${OBJETS[c.objet].nom}) revient sur l'ardoise : ${c.prixUnite} œufs pièce`);
+    if (c.retours <= 3) noter(ar, jour, `la commande de ${c.boutique.nom} (${c.n} ${OBJETS[c.objet].nom}) revient sur l'ardoise : ${c.prixUnite} œufs d'or pièce`);
   }
   // Une boutique qui n'a plus de quoi payer retire sa commande.
   ar.commandes = ar.commandes.filter((c) => c.boutique.caisse >= c.prixUnite || c.preneur);
@@ -98,7 +98,7 @@ export function livrer(ar: Ardoise, c: Commande, sac: Sac, bourse: { bourse: num
   c.boutique.caisse -= n * c.prixUnite; bourse.bourse += n * c.prixUnite;
   c.n -= n;
   if (c.n <= 0) { ar.commandes.splice(ar.commandes.indexOf(c), 1); ar.stats.livrees++; }
-  noter(ar, jour, `${qui} livre ${n} ${OBJETS[c.objet].nom} à ${c.boutique.nom} (${n * c.prixUnite} œufs)${c.n > 0 ? ` ; il en manque encore ${c.n}` : ' : commande remplie'}`);
+  noter(ar, jour, `${qui} livre ${n} ${OBJETS[c.objet].nom} à ${c.boutique.nom} (${n * c.prixUnite} œufs d'or)${c.n > 0 ? ` ; il en manque encore ${c.n}` : ' : commande remplie'}`);
   return n;
 }
 

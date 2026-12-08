@@ -14,6 +14,7 @@ import { convoitises, nouvellePoule, userPoule, voirLaPoule, type EtatPoule } fr
 import { succession } from './cour';
 import { marcher, placeLibre, type Corps } from './marcher';
 import { REGLAGES } from './reglages';
+import { versOu } from './vue';
 import { construireTerrain, Sol, solA, type PointDeVue, type Terrain } from './terrain';
 
 /** Le naufragé arrive sur la plage d'arrivée, au sud des plaines (décidé). */
@@ -29,6 +30,8 @@ export interface Monde {
   horloge: Horloge;
   joueur: Corps & {
     enHaut: PointDeVue | null; sac: Sac; bourse: number; faim: number;
+    /** Là où il regarde (sa dernière direction de marche) : ce qui est devant lui est sa cible. */
+    regard: Pt;
     /** Une récolte à la main en cours (on tient E) : sa progression, de 0 à 1. */
     recolte: { id: IdObjet; progres: number } | null;
     /** Sa place (v0.6 : un champ, une coupe, un bateau…) et l'endroit où l'on y travaille. */
@@ -37,6 +40,8 @@ export interface Monde {
     dort: boolean;
     /** Il fabrique quelque chose : le temps file jusqu'à… (v0.8). */
     occupeJusqua: number | null;
+    /** Il attend (N, comme le MVP) plutôt que de fabriquer. */
+    attend: boolean;
     /** Les heures passées à son poste aujourd'hui (le garde est payé s'il y est allé, décidé : ce qui se fait avec les mains demande sa présence). */
     aSonPoste: number; joursAbsent: number;
     /** Ses traits (v0.7 : il en gagne en jouant ; au départ, aucun : « on verra plus tard », décidé) et sa pratique. */
@@ -66,7 +71,8 @@ export interface Monde {
   /** Le dernier jour où l'on a parlé à chacun (parler rapproche, une fois par jour). */
   parleLe: Map<string, number>;
   /** Le mode triche : la vitesse du temps, et traverser les murs. */
-  triche: { actif: boolean; vitesseTemps: number; fantome: boolean; course: number };
+  /** Le mode triche (F2) : le temps, courir, traverser les murs, voir la vue des PNJ. */
+  triche: { actif: boolean; vitesseTemps: number; fantome: boolean; course: number; vues: boolean };
 }
 
 export function creerMonde(): Monde {
@@ -80,10 +86,10 @@ export function creerMonde(): Monde {
   const m: Monde = {
     terrain, navigation, habitants, economie, societe, horloge: nouvelleHorloge(),
     // Le naufragé : rien dans les poches, pas un œuf (décidé : on débarque sans rien).
-    joueur: { ...p, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, recolte: null, place: null, dort: false, occupeJusqua: null, aSonPoste: 0, joursAbsent: 0, traits: [], pratique: {}, carnet: nouveauCarnet(), pv: REGLAGES.loi.pv, pvMax: REGLAGES.loi.pv, koJusqua: null, dernierCoup: 0, agresseurs: new Set(), etoiles: {}, fauteLe: {}, enFuite: {}, hautsFaits: [], conjoint: null },
+    joueur: { ...p, regard: [0, -1] as Pt, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, recolte: null, place: null, dort: false, occupeJusqua: null, attend: false, aSonPoste: 0, joursAbsent: 0, traits: [], pratique: {}, carnet: nouveauCarnet(), pv: REGLAGES.loi.pv, pvMax: REGLAGES.loi.pv, koJusqua: null, dernierCoup: 0, agresseurs: new Set(), etoiles: {}, fauteLe: {}, enFuite: {}, hautsFaits: [], conjoint: null },
     poule: nouvellePoule(),
     sommation: null, embuscade: null, heureLoi: -1, enPrologue: false,
-    triche: { actif: false, vitesseTemps: 1, fantome: false, course: 1 },
+    triche: { actif: false, vitesseTemps: 1, fantome: false, course: 1, vues: false },
     evenements: [], vuJusqua: 0, parleLe: new Map(),
   };
   // La société voit le joueur (sa bourse, pour l'impôt de sa maison).
@@ -102,7 +108,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     // Assommé : le temps file jusqu'à ce qu'il revienne à lui (v0.9).
     if (m.joueur.koJusqua !== null && m.horloge.t >= m.joueur.koJusqua) { m.joueur.koJusqua = null; m.joueur.pv = Math.ceil(m.joueur.pvMax / 2); break; }
     if (m.joueur.dort) { const h = lireHeure(m.horloge).heure; if (h >= 6 && h < 7) { m.joueur.dort = false; break; } }
-    if (m.joueur.occupeJusqua !== null && m.horloge.t >= m.joueur.occupeJusqua) { m.joueur.occupeJusqua = null; break; }
+    if (m.joueur.occupeJusqua !== null && m.horloge.t >= m.joueur.occupeJusqua) { m.joueur.occupeJusqua = null; m.joueur.attend = false; break; }
     sonPoste(m, pas);
   }
   // Ce qu'on voit s'inscrit sur la carte du carnet ; ce qu'on voit entre les gens aussi (v0.7).
@@ -116,6 +122,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
   for (const r of m.societe.ardoise.ratesDuJoueur.splice(0)) { m.joueur.carnet.commandes.push({ quand: quand(m), texte: r }); annoncer(m, `Commande ${r}.`); }
   if (m.joueur.dort || m.joueur.occupeJusqua !== null || m.joueur.koJusqua !== null) return;
   if (dx || dy) {
+    m.joueur.regard = versOu(m.joueur.regard, dx, dy);
     if (m.joueur.enHaut) m.joueur.enHaut = null; // on redescend en bougeant
     m.joueur.recolte = null; // on s'arrête de récolter en bougeant
     // Affamé, on avance moins vite.
@@ -133,7 +140,7 @@ export function unPas(m: Monde, pas: number): void {
   // La loi et l'ombre (v0.9).
   avancerLoi(m); avancerEmbuscades(m); arrestations(m);
   if (!m.enPrologue) { combatsDuJoueur(m); voirLaPoule(m); }
-  if (m.economie.ponteJoueur) { m.joueur.bourse += m.economie.ponteJoueur; m.evenements.push(`🐔 La poule a pondu : +${m.economie.ponteJoueur} œufs.`); m.economie.ponteJoueur = 0; }
+  if (m.economie.ponteJoueur) { m.joueur.bourse += m.economie.ponteJoueur; m.evenements.push(`🐔 La poule a pondu : +${m.economie.ponteJoueur} œufs d'or.`); m.economie.ponteJoueur = 0; }
   const heureAbs = Math.floor(m.horloge.t / (REGLAGES.dureeJournee / 24));
   if (heureAbs !== m.heureLoi) {
     m.heureLoi = heureAbs;
@@ -192,7 +199,7 @@ function sonPoste(m: Monde, pas: number): void {
     const r = pl.place.royaume;
     if (j.aSonPoste >= 1) {
       const k = Math.min(REGLAGES.economie.paie, m.economie.tresors[r]); m.economie.tresors[r] -= k; j.bourse += k; j.joursAbsent = 0;
-      annoncer(m, `L'intendant te paie : ${k} œufs (tu étais à ton poste hier).`);
+      annoncer(m, `L'intendant te paie : ${k} œufs d'or (tu étais à ton poste hier).`);
     } else if (++j.joursAbsent >= REGLAGES.vie.joursAbsentMax) {
       pl.place.titulaire = null; pl.place.libreDepuis = lireHeure(m.horloge).jour; j.place = null; j.joursAbsent = 0;
       annoncer(m, `Le capitaine a donné ta place à un autre : tu n'étais pas à ton poste.`);

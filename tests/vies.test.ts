@@ -5,6 +5,7 @@ import { creerMonde, unPas } from '../src/sim/monde';
 import { ouEstLOr } from '../src/sim/economie';
 import { population } from '../src/sim/societe';
 import { REGLAGES } from '../src/sim/reglages';
+import { PRIX_BASE } from '../src/sim/production';
 
 /** Rend la main au lanceur de tests une fois par jour simulé (sinon, sur une machine lente, il croit que le test est bloqué). */
 const respirer = () => new Promise((r) => setTimeout(r, 0));
@@ -50,7 +51,7 @@ it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
   console.log(`population hors bandits : départ ${avant}, min ${min}, max ${max}, fin ${gens()}`);
   expect(or()).toBe(depart + JOURS * REGLAGES.economie.ponte);
   // Les commandes ne s'envolent pas (une commande échue revient mieux payée, mais plafonnée).
-  for (const c of soc.ardoise.commandes) expect(c.prixUnite).toBeLessThanOrEqual(Math.ceil((REGLAGES.economie.prixBase[c.objet as keyof typeof REGLAGES.economie.prixBase] ?? 1) * REGLAGES.economie.prixMax));
+  for (const c of soc.ardoise.commandes) expect(c.prixUnite).toBeLessThanOrEqual(Math.ceil((PRIX_BASE[c.objet] ?? 1) * REGLAGES.economie.prixMax));
   expect(min).toBeGreaterThan(avant * 0.75);
   // L'or ne s'entasse pas (v0.8) : aucun trésor ne garde plus de la moitié de l'or de l'île.
   const o = ouEstLOr(eco, m.habitants), tout = or();

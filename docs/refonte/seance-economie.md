@@ -42,3 +42,29 @@
 | Q5 | **Ce qui se récolte sans place** (pour le joueur et les journaliers) : le design dit que les forêts, les bois et le petit massif n'appartiennent à personne. | bois et herbes dans les forêts (déjà là), **pierre** au petit massif, **poisson à la ligne** depuis la rive (lentement, sans bateau) ; le blé, les moutons et le minerai restent aux places |
 | Q6 | **Plusieurs personnes au même atelier** (4 outilleurs, 3 meuniers par moulin) : | **un seul tient le comptoir** (le propriétaire, le plus habile) ; les autres travaillent derrière, à l'établi ou à la meule, et on les voit travailler |
 | Q7 | **Le rythme** (sa maison en 2 h de jeu, soit 12 jours) : un journalier doit-il pouvoir se payer une maison en bois en ~12 jours en travaillant bien ? | oui (c'est le rythme décidé) : les prix des maisons suivent la nouvelle échelle |
+
+## 5. Les réponses de l'utilisateur (décidé)
+- **Q1** : pas de chiffre à choisir : « il y a x habitants, ils ont besoin de x nourriture par jour, il y a x fermiers, donc il faut qu'ils produisent x blé pour que ce soit tranquille ; c'est de cette manière que tu dois fixer les valeurs ».
+- **Q2** : « fais comme tu le sens », mais **les œufs d'or doivent être une chose qu'il fait sens d'avoir sur soi** (de petits œufs, comme des œufs en chocolat : **deux cents sur un riche, une dizaine sur un pauvre**, pas absolu). Et l'on dit **« œufs d'or »**, pas « œufs ».
+- **Q3** : **pas de feu de bois**.
+- **Q4** : **retirer les béquilles**, et faire fonctionner l'économie sur ce qui est décidé dans le design.
+- **Q5** : (« sans place ? ») : *à redemander* (ce que le joueur et les journaliers peuvent récolter sans avoir de place).
+- **Q6** : **oui** (un seul au comptoir, les autres à l'établi), **avec un système logique et réutilisable**, pas un cas écrit à la main.
+- **Q7** : **oui** (une maison en bois en une douzaine de jours).
+
+## 6. Ce qui a été fait (lot 1 des retours)
+- **Les chiffres sont déduits des besoins** (`src/sim/production.ts`) : au départ, d'après `pnj.json`, on compte ce que l'île mange (chaque royaume se nourrit avec ses seules ressources : les plaines de pain, le port de poisson aux herbes, les montagnes de mouton cru tant que les herbes n'arrivent pas), ce qui s'use (les outils, les épées de la garde), ce qui se boit, ce que demandent les chantiers ; on en déduit **le rendement de chaque récolte** (de quoi couvrir le besoin avec ses récoltants, plus un quart : « tranquille ») et **le prix de base de chaque chose** (une journée de récolte vendue rapporte une journée de travail ; une chose fabriquée vaut ses matières plus le travail de l'artisan). **Les seuls chiffres posés à la main** : la valeur d'une journée (20 œufs d'or), la faim (un pain par jour), l'aisance, les durées d'usure, les heures de travail (`reglages.ts`, `economie.besoins`).
+- **Ce que ça donne** (par heure, avec un outil de bois) : blé ~1,9 (un fermier, une quinzaine de gerbes par jour), mouton ~1,8, poisson ~0,8, herbes ~5 (le matin seulement), bûches ~0,9, pierre ~0,5, minerai ~0,1. Les prix : une gerbe ~1,5 œuf d'or, une bûche ~3, un pain ~5, un poisson aux herbes ~7, un outil de bois ~23, une épée ~80, une besace ~45.
+- **Les œufs d'or de poche** : tous les œufs du départ divisés par 40 (`pnj.json`) : **12 500 en tout** (une vingtaine sur un garde, deux ou trois cents sur un noble riche, ~1 100 par trésor). **La poule pond 60 œufs d'or par jour** (≈ 4 paies de garde). Une maison : 120 / 240 / 480 ; un lit : 2 ; une place de métier : 40.
+- **Les béquilles retirées** : le trésor ne paie plus que **ceux qui servent le roi** (la garde, la cour, l'intendance : 14 œufs d'or par jour, ils sont logés) ; plus d'import automatique de nourriture ; plus de « chantiers du roi » qui détruisaient les matières ; plus de paie plus forte quand le trésor est riche ; la laine attend les vêtements (V2).
+- **Des règles nouvelles, toutes « Quand · Si · Alors »** (*choix de Claude, à valider*) :
+  - **l'épée du garde s'use** (30 jours de service) : le capitaine lui en fait acheter une par le trésor (c'est ce qui fait vivre la forge) ;
+  - **l'impôt ne touche que ce qu'on a au-delà de 30 œufs d'or** (le pauvre ne paie rien), et les boutiques paient sur leur caisse ;
+  - **quand le trésor déborde (plus de 2 500), le roi ne lève pas l'impôt** cette semaine ;
+  - **le marché du royaume** (l'étal du marchand d'État) : le trésor lui avance de quoi acheter s'il garde trois jours de paie pour les siens ; le marché lui rend ce qu'il gagne au-delà ;
+  - **une caisse vide** : les tenanciers y remettent de leur bourse ;
+  - **un garde ou un clerc impayé depuis 3 jours quitte sa place** (« trésor vide → moins de garde », décidé) ;
+  - **un récoltant ou un artisan qui a faim, sans le sou, quitte sa place** (elle ne le nourrit plus) et redevient journalier ;
+  - **les stocks** : chaque boutique garde au plus deux jours de ce qu'on lui demande ; le prix du jour suit le stock du royaume rapporté à deux jours de ce qu'il consomme (entre ×0,6 et ×1,8).
+- **Le résultat** (400 jours sans joueur, `VIES_JOURS=400`) : la population passe de 138 à 127 (au plus bas 109) ; 159 naissances, 140 morts de vieillesse ; aucun trésor ne garde plus de 10 % de l'or ; la poule a changé de mains (rachetée, puis vendue par un roi usé).
+- **Ce qui reste à surveiller** (le point faible) : **les morts de faim, environ 0,3 par jour** (autant qu'avec les béquilles) : surtout des journaliers (le bois à la main se vend mal), des gens des métiers des matières (bois, pierre, fer, outils, épées : ils vivent des chantiers et des outils qui s'usent), et quelques gardes d'un royaume au trésor vide ; **le port** va et vient (entre 22 et 36 habitants) ; beaucoup dorment par terre (le lit à 2 œufs d'or reste cher pour un journalier). *Pistes pour un prochain lot* : ce qu'on récolte sans place (Q5), un journalier qui va là où l'on paie, des chantiers du roi qui emploient des journaliers.

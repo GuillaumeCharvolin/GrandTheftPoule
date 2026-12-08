@@ -2,6 +2,38 @@
 
 > À chaque incrément, Claude ajoute ici des scénarios précis à jouer, avec l'adresse de départ et ce qu'il faut observer.
 
+## Après les tests de la V1 — lot 1 : voir et être vu, le confort, le comptoir, l'économie refondue
+> **Nouveau** : la **vue du MVP** (chacun regarde quelque part : la flèche au sol ; un PNJ voit un cercle devant lui, rien dans son dos, coupé par les murs) ; **l'œil** (jaune : te verrait ; rouge : t'a vu) ; **le cercle jaune** sous la cible, avec les touches et les témoins ; **V : voler, de dos** ; **les cœurs**, les **textes qui montent**, **N : attendre** ; mode triche : **B** (la vue des PNJ), **G** (traverser les murs), **M** (la carte, avec 🐔) ; **le comptoir et l'établi** ; **l'économie refondue** (des œufs d'or de poche ; des récoltes à la mesure des besoins).
+
+### L1. Voir et être vu
+- **Adresse** : …/v0.3/?x=93.4&y=62.3&heure=11 (la place des plaines)
+- **À observer** : une petite flèche blanche au sol devant chaque habitant (là où il regarde) ; les prénoms au-dessus de chacun ; l'écran montre un peu plus loin qu'avant, et la molette ne recule plus au-delà (sauf en triche).
+- **À faire** : approche-toi de quelqu'un **de face**, puis passe **dans son dos**.
+- **À observer** : un cercle jaune sous lui ; en bas, « E parler · V voler sa bourse (vol) · Espace frapper (agression) · 2 témoins : … » (en rouge s'il y a des témoins) ; un œil jaune au-dessus de ceux qui te verraient. De face : « (de face : pas de vol) ».
+- **À faire** : de dos, sans témoin, V.
+- **À observer** : « Tu prends … œufs d'or à … Personne ne t'a vu. », et « +… 🥚 » qui monte au-dessus de ta tête. Recommence devant quelqu'un qui regarde : « On t'a vu ! », un œil rouge au-dessus des témoins, et le témoin court prévenir un garde.
+
+### L2. Voler la poule (de dos)
+- **Adresse** : …/v0.3/?x=50&y=12&heure=10 (la salle du trône des montagnes) ; F2 puis M : la 🐔 est sur la carte.
+- **À faire** : passe dans le dos du roi (attention à la cour : les yeux jaunes), V.
+- **À observer** : « V voler la poule (vol) » quand tu es dans son dos ; la poule passe chez toi (🐔 en haut à gauche) ; le lendemain matin, « la poule a pondu : +60 œufs d'or ».
+
+### L3. Le confort
+- **N** : « Attendre une heure / midi / le soir / demain matin » ; le monde continue (« ⏳ tu attends… »).
+- **Les cœurs** : achète quelque chose, livre une commande, parle à quelqu'un : des ❤ montent au-dessus de lui ; frappe-le : 💔.
+- **Les messages** restent une dizaine de secondes.
+- **Triche (F2)** : B montre la vue de chaque PNJ (un disque devant lui ; rouge pour les gardes), G traverse les murs, O : +100 œufs d'or.
+
+### L4. Le comptoir et l'établi
+- **Adresse** : …/v0.3/?x=92.6&y=63.4&heure=10 (l'atelier de l'outilleur, dans les plaines)
+- **À observer** : **un seul** outilleur au comptoir, juste derrière la porte (« ⚒ … tient boutique ») ; les autres au fond, à l'établi (« 🔨 … travaille à l'établi »). À midi, quand celui du comptoir part manger, un autre prend sa place. Pareil aux moulins, à la forge, à l'herboristerie, au tissage, à la taverne.
+
+### L5. L'économie refondue
+- **Adresse** : …/v0.3/ (une vraie partie)
+- **À observer** : des œufs d'or « de poche » (quelques dizaines sur la plupart des gens, deux ou trois cents sur les riches : parle-leur, ou suis-les en triche) ; un pain vaut environ 5 œufs d'or, une journée de travail en rapporte environ 20 ; un lit à la taverne : 2 ; une maison en bois : 120 (moins si elle reste invendue) ; un fermier ramasse une dizaine de gerbes par jour, pas une centaine ; à la main, une bûche toutes les deux heures environ.
+- **À juger** : est-ce que ça a du sens ? Le rythme (une maison en bois en une douzaine de jours de jeu, soit 2 h) ?
+- **En triche** : la ligne « trésors » ; un royaume dont le trésor déborde ne lève plus l'impôt (« pas d'impôt cette semaine ») ; un garde qui n'est plus payé quitte la garde ; un artisan que sa place ne nourrit plus redevient journalier.
+
 ## V1 — la poule et le prologue
 > **Nouveau** : **le prologue** (l'île vit 15 jours sans toi ; on débarque au jour 16 : une dizaine de secondes de chargement ; pas dans les adresses de test avec `x`, `jour` ou `heure`, ni avec `?prologue=0`) ; **la poule** (🐔) ; **les hauts faits** ; **l'adoubement** ; **le mariage** ; **la succession**. Mode triche : « poule : chez X · usure · cherchée par · hauts faits ».
 
@@ -12,8 +44,8 @@
 
 ### 2. Voler la poule
 - **Adresse** : …/v0.3/?x=50&y=12&heure=10 (la salle du trône des montagnes)
-- **À faire** : parle au roi (E), « Voler la poule ».
-- **À observer** : ★ (toute la cour t'a vu) ; 🐔 en haut à gauche ; le lendemain à 6 h, « la poule a pondu : +1 000 œufs » ; à la taverne des montagnes, l'ardoise dit que le roi cherche sa poule. Puis rends-la (E au roi, « Rendre la poule ») : un haut fait, une récompense, et le roi t'apprécie.
+- **À faire** : (depuis le lot 1 : de dos, V) vole la poule au roi.
+- **À observer** : ★ (si la cour t'a vu) ; 🐔 en haut à gauche ; le lendemain à 6 h, « la poule a pondu : +60 œufs d'or » ; à la taverne des montagnes, l'ardoise dit que le roi cherche sa poule. Puis rends-la (E au roi, « Rendre la poule ») : un haut fait, une récompense, et le roi t'apprécie.
 
 ### 3. L'adoubement
 - **Après un haut fait** (rendre la poule, ou assommer un chef de bande recherché) et quand le roi t'apprécie (parle-lui souvent, rends-lui service) : E au roi, « Demander à être adoubé ».

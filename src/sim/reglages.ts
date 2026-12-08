@@ -46,45 +46,45 @@ export const REGLAGES = {
     /** Combien de chemins on calcule au plus à chaque pas de simulation (pour ne pas saccader). */
     cheminsParPas: 12,
   },
-  /** L'économie (v0.5). Les prix sont en œufs d'or (décimaux : un pain vaut quelques centièmes d'œuf). */
+  /** L'économie (refondue après les tests de la V1). Les œufs d'or sont de petits œufs qu'on porte sur soi (décidé : une dizaine sur
+   *  un pauvre, deux cents sur un riche) ; un œuf d'or ne se coupe pas (décidé : tous les prix et échanges sont entiers). */
   economie: {
     /** Le nombre de cases de chaque sac (décidé). */
     cases: { poches: 6, besace: 12, sac: 18, sac_marchand: 30 },
-    /** Les prix de base (en œufs) ; le prix du jour suit ce qu'il y a et ce qu'il en faut, royaume par royaume (décidé : en trichant).
-     *  Décidé : un œuf d'or ne se coupe pas, tous les prix sont entiers ; on équilibre avec le nombre d'œufs et la ponte. */
-    // L'échelle : une journée de travail rapporte environ 120 œufs ; une journée de nourriture en coûte environ 70.
-    prixBase: {
-      buche: 12, pierre: 12, minerai: 20, ble: 2, poisson: 8, mouton: 10, laine: 8, lin: 6, herbes: 2,
-      farine: 9, pain: 25, plat_poisson: 25, plat_mouton: 30, pain_poisson: 40, pain_mouton: 45, biere: 10,
-      potion: 60, outil: 120, outil_pierre: 250, outil_fer: 500, arme: 300, besace: 400, sac: 800, sac_marchand: 2000,
+    /** Ce que vaut une journée de travail (en œufs d'or) : c'est l'étalon. Les prix et les rendements en sont DÉDUITS (production.ts). */
+    journee: 20,
+    /** Les besoins de l'île, d'où l'on déduit les rendements et les prix (décidé : « tant d'habitants, tant de nourriture, tant de
+     *  fermiers : ils produisent de quoi être tranquilles ») : les heures de travail (de récolte, de cueillette pour l'herboriste),
+     *  l'aisance (on produit… fois le besoin), la bière du soir, les potions, les besaces, les chantiers par jour, les grands sacs. */
+    besoins: {
+      heuresDeTravail: 9, heuresDeCueillette: 4, aisance: 1.25,
+      bieresParPersonne: 0.4, potionsParJour: 0.5, besacesParJour: 0.3, chantiersParJour: 1.2,
+      sacs: { sac: 2, sac_marchand: 5 },
+      /** Les stocks : une boutique garde au plus… jours de ce qu'on lui demande ; un royaume trouve « normal »… jours de ce qu'il consomme (au moins…). */
+      joursDeStock: 2, stockMin: 4,
     },
-    /** Le stock que chaque marché trouve « normal » : au-dessous, le prix monte ; au-dessus, il baisse. */
-    stockNormal: 60, stockNormalNourriture: 40,
-    /** Une boutique (pas le marché) n'achète plus ce dont elle a déjà assez. */
-    besoinBoutique: 50,
+    /** Une boutique (pas le marché) n'achète plus ce dont elle a déjà assez (ce qu'elle revend sans le fabriquer : au plus…). */
+    besoinBoutique: 20,
     /** Le marché d'un royaume n'achète plus au-delà de… (par objet). */
-    stockMaxMarche: 250,
+    stockMaxMarche: 40,
     /** Ce qu'une boutique garde en caisse avant de payer ses tenanciers. */
-    reserveBoutique: 1500,
+    reserveBoutique: 60,
     /** En voyage, on achète à manger dans la boutique la plus proche, même d'un autre royaume (à moins de… unités). */
     procheAilleurs: 8,
     /** Les bornes du prix du jour (en multiple du prix de base). */
-    prixMin: 0.4, prixMax: 2.5,
+    prixMin: 0.6, prixMax: 1.8,
     /** Une boutique achète un peu moins cher qu'elle ne vend (c'est ce qui la fait vivre). */
     margeAchat: 0.85, margeVente: 1.15,
     /** Le marchand itinérant n'achète que ce qui rapporte au moins… (en part du prix). */
     margeMarchand: 0.15,
-    /** La récolte par heure de travail, avec un outil de palier 1 et en pleine forme.
-     *  Principe de réglage : même à la main (palier 0), un royaume produit de quoi se nourrir ; l'outil sert à s'enrichir. */
-    recolte: { ble: 18, buche: 3, pierre: 4, minerai: 3, poisson: 9, mouton: 14, laine: 1, herbes: 15, lin: 2 } as Record<string, number>,
     /** L'effet du palier de l'outil (0 = à la main, décidé : toujours possible, plus lent). */
     palier: [0.5, 1, 1.5, 2],
-    /** L'usure d'un outil : combien d'heures de travail il tient, selon son palier. */
-    dureeOutil: [0, 400, 600, 900],
+    /** L'usure d'un outil : combien d'heures de travail il tient, selon son palier ; une épée de la garde : … jours de service. */
+    dureeOutil: [0, 90, 150, 240], dureeArme: 30,
     /** Ce qu'une personne transforme par heure, dans sa boutique (une étape de recette). */
     transformation: 15,
-    /** La faim : 100 = rassasié ; on perd 100 en une journée. On mange quand on descend sous… */
-    faimParJour: 100, mangerSous: 55,
+    /** La faim : 100 = rassasié ; on en perd… par jour (un pain par jour, refonte de la V1). On mange quand on descend sous… */
+    faimParJour: 40, mangerSous: 55,
     /** Sans rien dans le ventre : malade après 3 jours, mort après 6 (décidé : faim → malade → mort). */
     joursAvantMalade: 3, joursAvantMort: 6,
     /** Le soir, on rachète à manger si on a moins de… repas dans le sac (et on en prend jusqu'à…). */
@@ -93,36 +93,28 @@ export const REGLAGES = {
     urgence: 40,
     /** Les courses s'arrêtent le soir (heure), et on abandonne une course qui dure plus de… heures. */
     finDesCourses: 21, dureeMaxCourse: 5, dureeMaxCourseFaim: 12,
-    /** La paie du matin (décidé pour la garde ; provisoire pour l'intendance et les artisans, tant que leurs métiers ne suffisent pas). */
-    paie: 120,
-    /** Un royaume dont le trésor dépasse… paie mieux (×2 au double, au plus ×…) : c'est ce qui remet en circulation l'or de la poule (v0.8, provisoire). */
-    tresorRiche: 100000, paieMax: 4,
-    /** Ce que gagne un journalier adulte aux chantiers du roi (provisoire). */
-    paieJournalier: 60,
-    /** L'impôt, en fin de semaine, levé par la tournée de l'intendant (v0.8) ; décidé : on donne ce qu'on a. */
-    impot: 0.1,
+    /** La paie du matin (décidé : le roi paie ceux qui le servent, la garde, la cour, l'intendance ; ils sont logés : un peu moins qu'une journée). */
+    paie: 14,
+    /** L'impôt, en fin de semaine, levé par la tournée de l'intendant (v0.8) ; décidé : on donne ce qu'on a. Il ne touche que ce qu'on a
+     *  au-delà de… œufs d'or (le pauvre ne paie rien) ; le taux suit la richesse du royaume (au plus…). */
+    impot: 0.25, franchise: 30, impotMax: 0.5,
+    /** Quand le trésor dépasse… œufs d'or, le roi ne lève pas l'impôt (l'or reste chez les gens). */
+    tresorSansImpot: 2500,
     /** La bourse moyenne « normale » : au-dessus, l'impôt monte ; au-dessous, il baisse (décidé). */
-    bourseNormale: 1500,
+    bourseNormale: 60,
     /** La cotisation de la guilde, chaque semaine (provisoire). */
     cotisation: 0.1,
-    /** Au-delà de ce trésor, le roi lance des chantiers (l'or retourne au marché). */
-    tresorQuiDeborde: 50000,
     /** Les bandits ne souffrent pas de la faim (décidé) : leur faim ne descend pas sous… */
     plancherBandits: 30,
-    /** La poule pond chaque matin… œufs (qui vont au trésor de celui qui la tient). Avec le nombre d'œufs du départ, c'est ce qui règle l'économie (décidé). */
-    ponte: 1000,
-    /** Les œufs de l'île au départ (répartis à la main dans pnj.json). */
-    oeufsAuDepart: 500000,
-    /** Un marchand itinérant est ruiné sous… œufs (sans rien à vendre). */
-    marchandRuine: 50,
-    /** Ce que le royaume avance à son marché (l'étal du marchand d'État) au départ, pris sur le trésor. */
-    fondsDuMarche: 8000,
-    /** Le marchand d'État fait venir de quoi manger quand son marché en a moins de… (v0.8). */
-    importSous: 60,
-    /** Les chantiers du roi (provisoire) : la part des matières du marché employée chaque jour. */
-    chantiersDuRoi: 0.2,
+    /** La poule pond chaque matin… œufs d'or (chez qui la tient). Avec les œufs du départ (pnj.json), c'est ce qui règle l'économie (décidé). */
+    ponte: 60,
+    /** Un marchand itinérant est ruiné sous… œufs d'or (sans rien à vendre). */
+    marchandRuine: 5,
+    /** Ce que le trésor avance à son marché (l'étal du marchand d'État) chaque matin, s'il garde… jours de paie pour les siens ;
+     *  au-delà du double, le marché lui rend ce qu'il a gagné. */
+    fondsDuMarche: 400, joursDePaieGardes: 3,
     /** Les réserves du départ (le monde ne démarre pas à vide). */
-    depart: { repasEnPoche: 4, platsEnBoutique: 60, matiereEnBoutique: 40, nourritureAuMarche: 80 },
+    depart: { repasEnPoche: 4 },
     /** Le joueur affamé avance moins vite (en attendant les options du joueur : sa mort, décidé, est une option). */
     lenteurAffame: 0.7,
   },
@@ -141,21 +133,23 @@ export const REGLAGES = {
     /** Chaque soir, la chance qu'un couple se forme entre deux personnes seules qui s'apprécient assez (v0.7 : selon le graphe des relations). */
     coupleParJour: 0.2,
     /** Chaque jour, la chance d'une naissance pour un couple qui le peut ; et le temps minimum entre deux enfants (jours). */
-    naissanceParJour: 0.1, entreDeuxEnfants: 15,
+    naissanceParJour: 0.13, entreDeuxEnfants: 15,
     /** Combien d'enfants à la maison selon son stade (décidé : 1 bois, couple ; 2 + pierre, un enfant ; 3 + fer, plusieurs). */
     enfantsSelonStade: [0, 0, 1, 2],
     /** Le prix d'une maison selon son stade, payé au trésor (à l'intendant) ; et celui d'une place de métier (provisoire). */
-    prixMaison: [0, 2500, 5000, 10000], prixPlace: 600,
+    prixMaison: [0, 120, 240, 480], prixPlace: 40,
     /** Une place que personne ne prend voit son prix baisser de moitié tous les… jours (provisoire). */
     baissePlace: 1,
     /** Une maison que personne n'achète voit son prix baisser de moitié tous les… jours, jusqu'à… œufs (provisoire). */
-    baisseMaison: 10, prixMaisonMin: 400,
+    baisseMaison: 10, prixMaisonMin: 30,
     /** Pour se faire marchand, il faut en plus un capital (de quoi acheter sa première marchandise ; provisoire). */
-    capitalMarchand: 1500,
+    capitalMarchand: 100,
     /** Un lit à la taverne, la nuit (décidé : la taverne gagne sur les chambres). */
-    prixLit: 15,
+    prixLit: 2,
     /** Le journalier sans place part vers un royaume qui en annonce, après… jours (décidé : « plusieurs jours »). */
     joursAvantMigration: 3,
+    /** Un récoltant ou un artisan qui a faim depuis… jours, sans le sou, quitte sa place (elle ne le nourrit plus) ; pas avant d'y avoir passé… jours. */
+    joursAvantDeQuitter: 1.5, joursPourEssayer: 5,
     /** Les naufragés (décidé : rares) : quand les places libres dépassent les journaliers d'au moins…, une barque tous les… jours au plus. */
     naufrages: { ecart: 3, joursEntre: 5 },
     /** Le joueur : on travaille à sa place à moins de… unités du lieu ; on peut se coucher à partir de… h ; en dormant, le temps va… fois plus vite. */
@@ -194,9 +188,9 @@ export const REGLAGES = {
   bandes: {
     joursDeFaim: 2, honnete: 1.5, sansScrupules: 0.5,
     /** On ne part chez les bandits que sans le sou (moins de… œufs) ; un camp a… couchages (décidé : un couchage par bandit). */
-    sansLeSou: 100, couchages: 10,
+    sansLeSou: 15, couchages: 10,
     /** Un bandit revient s'il a au moins… œufs (de quoi s'installer) et qu'un royaume annonce une place. */
-    retour: 400, retourApres: 15, retourRiche: 4000,
+    retour: 60, retourApres: 15, retourRiche: 600,
     /** L'embuscade : tous les… jours, de… h à… h ; on attaque si l'on est… fois plus fort, péage si l'on se vaut (au moins…), sinon on reste caché. */
     tousLes: 2, debut: 9, fin: 16, attaque: 1.4, peage: 0.8, partPeage: 0.1, butin: 0.5,
     /** Une victime passe à moins de… unités de l'embuscade ; un garde à moins de… unités, et le chef renonce. */
@@ -213,7 +207,7 @@ export const REGLAGES = {
   /** La cour (V1) : se marier demande que chacun aime beaucoup l'autre (au moins…). */
   cour: { pourMariage: 55 },
   /** La garde (v0.8) : la réserve, recrutée quand le trésor dépasse…, renvoyée quand il passe sous… ; au plus… gardes de réserve par royaume. */
-  garde: { tresorPourRecruter: 80000, tresorPourRenvoyer: 25000, reserveMax: 3 },
+  garde: { tresorPourRecruter: 2500, tresorPourRenvoyer: 800, reserveMax: 3, joursSansPaie: 3 },
   /** Les chantiers (v0.8) : ce qu'ils demandent, ce que gagne le constructeur, la marge du budget. */
   chantiers: {
     /** Agrandir une maison : du bois au stade 2 (+ pierre), du stade 2 au stade 3 (+ fer) (décidé : bois < + pierre < + fer). */
@@ -223,11 +217,11 @@ export const REGLAGES = {
     place: { matieres: { buche: 15, pierre: 5 }, heures: 30 },
     /** Un ouvrage (une muraille, un pont, une route : décidé, « le roi décide de ce qu'on construit » ; il remet l'or en circulation). */
     ouvrage: { matieres: { pierre: 30, buche: 20 }, heures: 50 },
-    paieHeure: 25, marge: 1.3,
+    paieHeure: 2, marge: 1.3,
     /** Le roi construit quand le trésor dépasse… (décidé : quand il déborde) ; au plus… chantiers du roi à la fois. */
-    tresorPourConstruire: 60000, chantiersDuRoiMax: 3,
+    tresorPourConstruire: 300, chantiersDuRoiMax: 3,
     /** …et un chantier de plus à la fois par… œufs du trésor au-delà. */
-    chantierDePlusPar: 60000,
+    chantierDePlusPar: 3000,
   },
   /** Les relations (v0.7) : l'avis de départ (les affinités des traits), le temps passé ensemble, l'oubli, les paliers, les actes. */
   relations: {

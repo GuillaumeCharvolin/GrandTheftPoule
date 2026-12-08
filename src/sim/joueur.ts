@@ -13,6 +13,7 @@ import { cibleProche, estBanni, estKo, temoins, volIci } from './loi';
 import type { Habitant } from './habitants';
 import { endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
+import { RENDEMENT } from './production';
 import { Sol, solA, type Panneau, type PointDeVue } from './terrain';
 import { annoncer, quand, type Monde } from './monde';
 
@@ -65,7 +66,7 @@ export function recolterJoueur(m: Monde, dt: number): IdObjet | null {
   if (!id || (j.recolte && j.recolte.id !== id)) { j.recolte = null; return null; }
   j.recolte ??= { id, progres: 0 };
   // Avec un outil dans le sac, on récolte comme un ouvrier (palier 1) ; sinon, à la main (décidé).
-  const E = REGLAGES.economie, parHeure = (E.recolte[id] ?? 1) * E.palier[meilleurOutil(j.sac)];
+  const E = REGLAGES.economie, parHeure = (RENDEMENT[id] ?? 0) * E.palier[meilleurOutil(j.sac)];
   const role = m.joueur.place && RECOLTE[m.joueur.place.place.role]?.includes(id) ? m.joueur.place.place.role : 'journalier';
   const heures = (dt * m.triche.vitesseTemps) / (REGLAGES.dureeJournee / 24);
   j.recolte.progres += heures * parHeure * facteurTravail(j.traits, role);

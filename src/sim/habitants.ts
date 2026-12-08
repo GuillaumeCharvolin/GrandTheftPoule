@@ -6,7 +6,7 @@ import { trouverChemin, pointPraticable, praticable as estPraticable, type Navig
 import { PNJ, type Pnj } from './donnees';
 export type { Pnj };
 import { boite, hash, inPoly, type Pt } from './geo';
-import { compter, OBJETS, type IdObjet } from './objets';
+import { ajouter, compter, OBJETS, type IdObjet } from './objets';
 import { REGLAGES } from './reglages';
 import { versOu } from './vue';
 import { ajouterTrait, traitsDuDepart } from './traits';
@@ -25,7 +25,7 @@ export interface Travail {
 }
 /** Un lieu de travail partagé (décidé après les tests de la V1) : un comptoir, puis des établis. Le premier qui vient travailler
  *  tient le comptoir (c'est lui qui vend) ; les autres travaillent à l'établi ; quand le comptoir se libère, un autre le reprend. */
-export interface LieuDeTravail { nom: string; postes: Pt[]; tenus: (string | null)[] }
+export interface LieuDeTravail { nom: string; postes: Pt[]; tenus: (string | null)[]; porte: Pt }
 interface Intention {
   activite: string; bulle: string; raison: string;
   /** Un point où aller, ou une tournée (on va de point en point). */
@@ -63,6 +63,8 @@ interface Vie {
   derniereNaissance: number;
   /** Le journalier : depuis quand il cherche une place (pour les migrations). */
   sansPlaceDepuis: number;
+  /** Le jour où il a pris sa place (on ne la quitte pas avant d'avoir pu en vivre). */
+  placeLe?: number;
   /** Ses traits (v0.7) : des mots (« travailleur », « habile:pêcheur », « a connu la faim »…). */
   traits: string[];
   /** Ses heures de travail dans chaque métier (on y devient habile, v0.7). */
@@ -152,7 +154,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
     const marge = REGLAGES.journee.comptoir;
     const postes: Pt[] = [praticable([b.porte[0] + ux * marge, b.porte[1] + uy * marge])];
     for (const k of [-0.5, 0.5, -0.15, 0.15, -0.8, 0.8]) postes.push(praticable([b.x + ux * profond * 0.45 - uy * large * k, b.y + uy * profond * 0.45 + ux * large * k]));
-    const l = { nom: b.nom, postes, tenus: postes.map(() => null) };
+    const l = { nom: b.nom, postes, tenus: postes.map(() => null), porte: b.porte };
     lieux.set(b.nom, l);
     return l;
   };
@@ -258,6 +260,12 @@ export function nouvelHabitant(p: Pnj, pl: Placeur, rang: number, naissance: num
   } as Habitant;
   placer(h, pl, rang);
   h.vie.pvMax = h.vie.pv = pvMaxDe(traits);
+  // Au départ, les outils et les épées ne sont pas neufs (sinon, tous cassent le même jour) ; les gardes ont leur épée.
+  if (!sansRien) {
+    const usage = 0.15 + 0.85 * hash(p.id.length * 5.1 + p.prenom.length, p.id.charCodeAt(0) * 1.9 + p.nom.length);
+    h.eco.outil.usure = Math.ceil(h.eco.outil.usure * usage);
+    if (p.role === 'garde') { ajouter(h.eco.sac, 'arme', 1); h.eco.arme = Math.ceil(REGLAGES.economie.dureeArme * usage); }
+  }
   [h.x, h.y] = ou ?? h.couchage;
   return h;
 }
@@ -403,6 +411,8 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
       else { h.x += ((cx - h.x) / d) * pas; h.y += ((cy - h.y) / d) * pas; reste = 0; }
     }
     h.regard = versOu(h.regard, h.x - x0, h.y - y0);
+    // À son poste : au comptoir, on fait face à la porte (aux clients) ; à l'établi, à son ouvrage (dos à la porte).
+    if (h.poste && !h.chemin.length) { const p = h.poste.lieu.porte, s = h.poste.i === 0 ? 1 : -1; h.regard = versOu(h.regard, s * (p[0] - h.x), s * (p[1] - h.y)); }
     // Une tournée : arrivé à un point, on s'y arrête un moment, puis on va au suivant.
     if (!h.chemin.length && !h.aCalculer && h.intention.tournee && h.intention.vers.length > 1) {
       // Le marchand itinérant, arrivé sur une place, commerce avec le marché.

@@ -10,9 +10,9 @@ import { lireHeure, type Horloge } from '../temps';
 import { avancerChantiers } from '../chantiers';
 import { echeances, ecrireCommandes, livraisonsPnj } from '../ardoise';
 import { V, type Societe, heureEnsemble, ageDe, vivants } from './commun';
-import { annonces, chaiseMusicale, louee, migrations } from './places';
+import { annonces, chaiseMusicale, louee, migrations, quittentUnePlaceQuiNeNourritPas } from './places';
 import { enterrer, maisonsAVendre, enfantsQuiPartent, couples, naissances, lits, naufrages } from './familles';
-import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, commencerTournees, avancerTournees, reserveDeLaGarde } from './pouvoir';
+import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, commencerTournees, avancerTournees, quittentFauteDePaie, reserveDeLaGarde } from './pouvoir';
 
 export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, joueur?: Personne & { x: number; y: number }): void {
   const { jour: jourCourant, heure: heureCourante } = lireHeure(horloge);
@@ -46,11 +46,13 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   if (h24 === 0) echeances(soc.ardoise, habitants, jour);
   avancerChantiers(soc.chantiers, eco, habitants, horloge, h24, (c) => finirChantier(soc, habitants, eco, horloge, c));
   if (h24 === 10) { proprietairesQuiAgrandissent(soc, habitants, eco, horloge); if (jour % 5 === 2) leRoiConstruit(soc, habitants, eco, horloge); }
-  if (h24 === 9 && jour % 5 === 0) commencerTournees(soc, habitants, horloge);
+  if (h24 === 9 && jour % 5 === 0) commencerTournees(soc, habitants, eco, horloge);
   if (h24 === 6 && jour % 5 === 1) reserveDeLaGarde(soc, habitants, eco, horloge);
+  if (h24 === 8) quittentFauteDePaie(soc, habitants, eco, horloge);
   if (h24 === 6) { chaiseMusicale(soc, habitants, eco, horloge); naufrages(soc, habitants, horloge, jour); }
   // Le capitaine recrute : les journaliers le savent (ils iront s'acheter une arme).
   eco.gardeRecrute = new Set(annonces(soc).filter((a) => a.sorte === 'place' && a.place?.role === 'garde').map((a) => a.royaume));
+  if (h24 === 8) quittentUnePlaceQuiNeNourritPas(soc, habitants, eco, horloge);
   if (h24 === 9) louee(soc, habitants, eco, horloge);
   if (h24 === 9) { maisonsAVendre(soc, habitants, eco, horloge); enfantsQuiPartent(soc, habitants, horloge); migrations(soc, habitants, horloge, jour); }
   if (h24 === 21) { couples(soc, habitants, horloge); naissances(soc, habitants, horloge, jour); }

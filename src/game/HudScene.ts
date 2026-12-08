@@ -90,7 +90,7 @@ export class HudScene extends Phaser.Scene {
       if (ev.key === 'g' || ev.key === 'G') tr.fantome = !tr.fantome;
       if (ev.key === 'b' || ev.key === 'B') tr.vues = !tr.vues;
       if (ev.key === 'h' || ev.key === 'H') this.monde.horloge.t += REGLAGES.dureeJournee / 24;
-      if (ev.key === 'o' || ev.key === 'O') { this.monde.joueur.bourse += 1000; this.dire("Triche : +1 000 œufs d'or."); }
+      if (ev.key === 'o' || ev.key === 'O') { this.monde.joueur.bourse += 100; this.dire("Triche : +100 œufs d'or."); }
       if (ev.key === '+' || ev.key === '=') tr.vitesseTemps = Math.min(240, tr.vitesseTemps * 4);
       if (ev.key === '-' || ev.key === '6') tr.vitesseTemps = Math.max(1, tr.vitesseTemps / 4);
     });
@@ -176,7 +176,7 @@ export class HudScene extends Phaser.Scene {
       this.triche.setText([
         'MODE TRICHE (F2)',
         `position : ${m.joueur.x.toFixed(1)} ; ${m.joueur.y.toFixed(1)} · ${NOMS_SOL[solA(m.terrain, m.joueur.x, m.joueur.y)]}`,
-        `temps : ×${tr.vitesseTemps} (+ / -) · H : une heure de plus · O : +1 000 œufs d'or`,
+        `temps : ×${tr.vitesseTemps} (+ / -) · H : une heure de plus · O : +100 œufs d'or`,
         `Maj : courir ×8 · G : traverser les murs (${tr.fantome ? 'oui' : 'non'}) · B : la vue des PNJ (${tr.vues ? 'oui' : 'non'})`,
         'M : la carte de l\'île, avec la poule 🐔 (clic : y aller)',
         'clic sur un habitant : le suivre',

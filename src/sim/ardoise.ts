@@ -7,6 +7,8 @@ import type { Pt } from './geo';
 import type { Habitant } from './habitants';
 import { compter, OBJETS, retirer, type IdObjet, type Sac } from './objets';
 import { REGLAGES } from './reglages';
+import { PRIX_BASE } from './production';
+import { besoinDe } from './economie';
 import type { Terrain } from './terrain';
 
 const A = REGLAGES.ardoise;
@@ -36,8 +38,8 @@ const A_LA_MAIN: IdObjet[] = ['buche', 'herbes'];
 export function ecrireCommandes(ar: Ardoise, eco: Economie, jour: number): void {
   for (const b of eco.besoins.splice(0)) {
     if (ar.commandes.some((c) => c.boutique === b.boutique && c.objet === b.objet)) continue;
-    const n = Math.min(A.quantite, Math.max(0, REGLAGES.economie.besoinBoutique - (b.boutique.stock[b.objet] ?? 0)));
-    const prixUnite = Math.max(1, Math.round(eco.prix[b.boutique.royaume]?.[b.objet] ?? REGLAGES.economie.prixBase[b.objet as keyof typeof REGLAGES.economie.prixBase] ?? 1));
+    const n = Math.min(A.quantite, Math.max(0, besoinDe(b.boutique, b.objet) - (b.boutique.stock[b.objet] ?? 0)));
+    const prixUnite = Math.max(1, Math.round(eco.prix[b.boutique.royaume]?.[b.objet] ?? PRIX_BASE[b.objet] ?? 1));
     if (n <= 0 || b.boutique.caisse < n * prixUnite) continue;
     ar.commandes.push({
       id: ar.prochainId++, royaume: b.boutique.royaume, boutique: b.boutique, objet: b.objet, n, prixUnite, echeance: jour + A.duree, preneur: null, retours: 0,
@@ -57,7 +59,7 @@ export function echeances(ar: Ardoise, habitants: Habitant[], jour: number): voi
     if (c.preneur === 'joueur') ar.ratesDuJoueur.push(`ratée : ${c.n} ${OBJETS[c.objet].nom} pour ${c.boutique.nom} (pas livrée avant la fin du jour ${c.echeance})`);
     c.preneur = null; c.echeance = jour + A.duree; c.retours++;
     // Mieux payée, mais jamais au-delà de ce que le prix du jour peut atteindre (le plafond des prix).
-    const plafond = Math.ceil((REGLAGES.economie.prixBase[c.objet as keyof typeof REGLAGES.economie.prixBase] ?? c.prixUnite) * REGLAGES.economie.prixMax);
+    const plafond = Math.ceil((PRIX_BASE[c.objet] ?? c.prixUnite) * REGLAGES.economie.prixMax);
     c.prixUnite = Math.max(c.prixUnite, Math.min(plafond, Math.ceil(c.prixUnite * (1 + A.mieuxPayee))));
     ar.stats.echues++;
     if (c.retours <= 3) noter(ar, jour, `la commande de ${c.boutique.nom} (${c.n} ${OBJETS[c.objet].nom}) revient sur l'ardoise : ${c.prixUnite} œufs d'or pièce`);

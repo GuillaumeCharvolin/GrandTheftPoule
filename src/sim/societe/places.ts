@@ -1,9 +1,9 @@
 // Les places (S9) : les annonces de la taverne, qui choisit pour une place, la chaise musicale, la louée, les migrations.
 // Chaque décision s'écrit « Quand · Si · Alors · Sinon » et se lit dans le journal (mode triche).
 import { type Pnj } from '../donnees';
-import { prixVente, rattacher, type Economie } from '../economie';
+import { equiper, prixVente, rattacher, type Economie } from '../economie';
 import { placer, nom, type Habitant } from '../habitants';
-import { ajouter, compter } from '../objets';
+import { compter } from '../objets';
 import { REGLAGES } from '../reglages';
 import { a as aLeTrait, nomTrait } from '../traits';
 import { avisDe } from '../relations';
@@ -50,14 +50,12 @@ export function choisir(soc: Societe, habitants: Habitant[], pl: Place, candidat
   return { h: b.h, raison: morceaux.length ? morceaux.join(' et ') : candidats.length > 1 ? 'les candidats se valaient : le hasard a tranché' : 'le seul candidat' };
 }
 
-/** Une épée pour la recrue, achetée par le trésor là où il y en a (la forge du port, un marché). Rend si c'est possible (et le fait si `acheter`). */
-function armeDuTresor(eco: Economie, royaume: string, acheter: boolean, h?: Habitant): boolean {
+/** Le trésor peut-il acheter une épée à la recrue (là où il y en a : la forge du port, un marché) ? */
+function armeDuTresor(eco: Economie, royaume: string): boolean {
   const b = eco.boutiques.filter((x) => (x.stock.arme ?? 0) > 0).sort((x, y) => (x.royaume === royaume ? 0 : 1) - (y.royaume === royaume ? 0 : 1))[0];
   if (!b) return false;
   const prix = prixVente(eco, b, 'arme');
-  if (eco.tresors[royaume] < prix * 2) return false;
-  if (acheter && h) { eco.tresors[royaume] -= prix; b.caisse += prix; b.stock.arme! -= 1; ajouter(h.eco.sac, 'arme', 1); }
-  return true;
+  return eco.tresors[royaume] >= prix * 2;
 }
 
 /** Les places libres et les maisons à vendre, telles que l'ardoise de la taverne les affiche. */
@@ -85,7 +83,7 @@ export function annonces(soc: Societe, royaume?: string, jour = 0): Annonce[] {
 /** Prendre une place (PNJ ou joueur) : on en prend le rôle, le grade, le lieu de travail et, s'il y en a un, le logement. */
 export function prendrePlace(soc: Societe, eco: Economie, habitants: Habitant[], h: Habitant, pl: Place): void {
   pl.titulaire = h.p.id;
-  h.p.role = pl.role; h.p.grade = pl.grade; h.p.travail = pl.travail;
+  h.p.role = pl.role; h.p.grade = pl.grade; h.p.travail = pl.travail; h.vie.placeLe = soc.heureVue / 24;
   if (pl.logement && !maisonA(soc, h.p.id) && !h.p.conjoint) emmenager(soc, habitants, h, pl.logement);
   else placer(h, soc.placeur, occupantsDe(habitants, h.p.maison).filter((o) => o !== h).length);
   rattacher(eco, h);
@@ -128,6 +126,25 @@ export function chaiseMusicale(soc: Societe, habitants: Habitant[], eco: Economi
   }
 }
 
+/** Quand sa place ne nourrit plus (décidé : « tout le monde peut prendre une annonce qui rapporte plus que sa place » ; ici, l'inverse) :
+ *  un récoltant ou un artisan qui a faim depuis… jours, sans le sou, quitte sa place et redevient journalier (il récolte à la main,
+ *  va à la louée, ou part ailleurs) ; sa place s'annonce, et quelqu'un la reprendra quand elle rapportera de nouveau. */
+export function quittentUnePlaceQuiNeNourritPas(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
+  const jour = lireHeure(horloge).jour;
+  for (const h of vivants(habitants)) {
+    if (['journalier', 'bandit', 'noblesse', 'garde', 'intendant', 'marchand'].includes(h.p.role)) continue;
+    if (h.eco.joursAffame < V.joursAvantDeQuitter || h.eco.bourse >= REGLAGES.economie.journee || jour - (h.vie.placeLe ?? -99) < V.joursPourEssayer) continue;
+    const pl = soc.places.find((x) => x.titulaire === h.p.id);
+    if (!pl) continue;
+    pl.titulaire = null; pl.libreDepuis = jour;
+    const metier = h.p.role;
+    h.p.role = 'journalier'; h.p.grade = null; h.p.travail = null;
+    if (pl.logement && h.p.maison === pl.logement) emmenager(soc, habitants, h, TAVERNES[h.p.royaume]); else placer(h, soc.placeur, occupantsDe(habitants, h.p.maison).filter((o) => o !== h).length);
+    rattacher(eco, h); h.vie.sansPlaceDepuis = jour;
+    noter(soc, horloge, `${nom(h)} quitte sa place (${metier}, ${h.p.royaume}) : elle ne ${il(h) === 'elle' ? "la" : 'le'} nourrit plus (Quand ${il(h)} a faim depuis des jours · Si ${il(h)} n'a plus le sou · Alors ${il(h)} redevient journali${il(h) === 'elle' ? 'ère' : 'er'})`);
+  }
+}
+
 /** La louée (7 h-8 h, décidé) : les journaliers venus à la taverne prennent les places annoncées. */
 export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
   for (const [royaume, ref] of Object.entries(TAVERNES)) {
@@ -140,11 +157,11 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
     presents.sort((a, b) => a.vie.sansPlaceDepuis - b.vie.sansPlaceDepuis || a.vie.naissance - b.vie.naissance);
     for (const a of annonces(soc, royaume, lireHeure(horloge).jour).filter((x) => x.sorte === 'place' && !x.condition)) {
       // Le choix entre candidats (décidé) : traits et appréciation de celui qui choisit, un peu de hasard quand ils se valent.
-      const choix = choisir(soc, habitants, a.place!, presents.filter((c) => c.eco.bourse >= a.prix + (a.place!.role === 'marchand' ? V.capitalMarchand : 0) && (a.place!.role !== 'garde' || (ageDe(c, horloge) >= V.ageGarde && (compter(c.eco.sac, 'arme') > 0 || armeDuTresor(eco, royaume, false))))));
+      const choix = choisir(soc, habitants, a.place!, presents.filter((c) => c.eco.bourse >= a.prix + (a.place!.role === 'marchand' ? V.capitalMarchand : 0) && (a.place!.role !== 'garde' || (ageDe(c, horloge) >= V.ageGarde && (compter(c.eco.sac, 'arme') > 0 || armeDuTresor(eco, royaume))))));
       if (!choix) continue;
       const h = choix.h;
       // Le capitaine équipe sa recrue (provisoire) : le trésor lui achète une épée.
-      if (a.place!.role === 'garde' && compter(h.eco.sac, 'arme') === 0) armeDuTresor(eco, royaume, true, h);
+      if (a.place!.role === 'garde' && compter(h.eco.sac, 'arme') === 0) equiper(eco, h, royaume);
       presents.splice(presents.indexOf(h), 1);
       h.eco.bourse -= a.prix; eco.tresors[royaume] += a.prix;
       prendrePlace(soc, eco, habitants, h, a.place!);

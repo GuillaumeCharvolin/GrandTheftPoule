@@ -14,11 +14,11 @@ it('le naufragé : du bois à la main, vendu au marché, un pain acheté et mang
   const arbre = m.terrain.arbres.filter((a) => a.sorte === 0).sort((a, b) => Math.hypot(a.x - 70, a.y - 60) - Math.hypot(b.x - 70, b.y - 60))[0];
   j.x = arbre.x + arbre.r; j.y = arbre.y;
   expect(recolteIci(m)).toBe('buche');
-  for (let k = 0; k < 4000 && compter(j.sac, 'buche') < 10; k++) recolterJoueur(m, 0.1);
-  expect(compter(j.sac, 'buche')).toBe(10);
+  for (let k = 0; k < 8000 && compter(j.sac, 'buche') < 5; k++) recolterJoueur(m, 0.1);
+  expect(compter(j.sac, 'buche')).toBe(5);
   // Au marché des plaines, on vend le bois, puis on achète un pain.
   const marche = m.economie.boutiques.find((b) => b.id === 'marche_plaines')!;
-  expect(vendreJoueur(m, marche, 'buche', 10)).toBe(10);
+  expect(vendreJoueur(m, marche, 'buche', 5)).toBe(5);
   expect(j.bourse).toBeGreaterThan(0);
   const moulin = m.economie.boutiques.find((b) => b.id.startsWith('moulin') && (b.stock.pain ?? 0) > 0)!;
   expect(acheterJoueur(m, moulin, 'pain', 1)).toBe(1);

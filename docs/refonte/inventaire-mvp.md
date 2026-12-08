@@ -36,3 +36,18 @@ Le combat (PV, assommé, achever = tuer), la sommation du garde, le cachot, le t
 
 ## 5. Ce que ça donnerait : un lot « voir et être vu »
 Les n° 1 à 5 et 11 vont ensemble (une seule règle de vue, pour les témoins, les gardes, les bandits, la poule) ; puis 6 et 7 (les outils et les maisons) ; puis 8 à 10 (le confort). La portée de vue du joueur (retour n° 4) se règle avec : *proposition : « ce qui est à l'écran, je le vois » (la caméra fait la portée), et les points de vue dézooment nettement plus.*
+
+## 6. Les décisions de l'utilisateur, et ce qui est fait (lot 1)
+| # | Décision | Fait |
+|---|---|---|
+| 1 | **La vue : un cercle dont le personnage est le bord**, son diamètre est **la moitié de la vue du joueur**, et **on agrandit un peu la vue du joueur** | ✅ `src/sim/vue.ts` : la vue du joueur (2,2 unités de rayon ; l'écran en montre autant) ; un PNJ voit un disque devant lui de ce diamètre ; les murs et la roche coupent la vue ; la nuit, la forêt noire (réduite) et les points de vue (grande). La molette ne recule plus au-delà de la vue (sauf en triche). |
+| 2 | **L'œil : on le reprend** | ✅ jaune au-dessus de ceux qui te verraient faire (près d'une cible) ; rouge quelques secondes au-dessus de ceux qui t'ont vu commettre un crime |
+| 3 | **Le cercle jaune : oui** | ✅ sous la cible, avec les touches et les témoins (en rouge s'il y en a) |
+| 4 | **Voler de dos : oui** | ✅ **V** : la bourse (ou la poule) de celui qui ne te voit pas ; de face, « il te voit venir » ; ce n'est plus dans le menu de discussion |
+| 5 | **La flèche au sol** (le regard) : on la reprend | ✅ pour chacun, joueur compris |
+| 6 | La bière et le pain : **non, pas besoin** | — |
+| 7 | Les maisons fermées et les coffres : **pour l'instant on oublie** | — |
+| 8 | Les cœurs : **on reprend** | ✅ ❤ (1 à 3) quand l'avis sur toi monte, 💔 quand il baisse |
+| 9 | Les textes qui montent, les messages qui restent, les prénoms : **on reprend** | ✅ « +12 🥚 », « −2 ❤ » ; les messages restent 10 s ; les prénoms toujours affichés |
+| 10 | Attendre : **on reprend** | ✅ **N** : une heure, midi, le soir, demain matin |
+| 11 | La vue des PNJ en triche : **dans les options du F2** | ✅ **B** (et la poule sur la carte, **M**) ; « traverser les murs » passe sur **G** |

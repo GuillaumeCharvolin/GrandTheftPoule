@@ -10,6 +10,8 @@ Trois causes, de la plus excusable à la moins :
 
 Et un rythme rapide (v0.6 → V1 d'une traite, « la règle la plus simple » à chaque fois) : tout est là, en surface.
 
+> **État après le lot 1** (décisions de l'utilisateur) : A (les béquilles) **retirées**, et l'économie refaite (`seance-economie.md` §6, avec les règles nouvelles que Claude a choisies, à valider) ; B : la récolte sans place reste à trancher (Q5) ; C : **le comptoir et l'établi faits** ; D : **la vue du MVP reprise, le vol de dos fait** ; E : **la poule sur la carte du mode triche** ; la poule pendant le prologue, « on laisse comme ça » ; F : la vue du joueur décidée (un peu agrandie), les portes « plus tard ».
+
 ## A. Les béquilles de l'économie *(les plus importantes : voir `seance-economie.md`)*
 | Choix provisoire | Ce qu'il cache | Proposition |
 |---|---|---|

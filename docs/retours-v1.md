@@ -10,4 +10,19 @@
 - **Ce que j'attendais** :
 
 ## Les retours
+
+### Lot 1 (après les premières parties), trié par Claude
+| # | Le retour | Type | Cause | Où ça se traite |
+|---|---|---|---|---|
+| 1 | Le mode triche devrait montrer où est la poule | lisibilité | oubli : la triche la donne en texte, pas sur la carte | `choix-provisoires.md` (petit lot lisibilité) |
+| 2 | La poule ne change pas de mains pendant le prologue ; son intérêt est surtout en V2 | règle | voulu mais lent : un roi s'use deux fois moins vite, 15 jours ne suffisent pas (sur 300 jours, elle change de mains 4 fois) | séance poule, plus tard ; la convoitise vraie vient avec la guerre (V2) |
+| 3 | Le vol ne marche pas comme dans le MVP (la direction du regard, l'œil au-dessus de ceux qui voient) | **régression** | contexte perdu en réécrivant (la vue du MVP n'était pas décrite dans `systemes.md`) | `refonte/inventaire-mvp.md` |
+| 4 | La vue est trop courte (ou alors le zoom n'est pas de la triche, mais il faut plus de vue sur les points de vue) | règle + réglage | rayon de 6 unités (9 s de marche) | `refonte/inventaire-mvp.md` (avec la vue du MVP) |
+| 5 | On ne peut pas récolter la plupart des ressources | simplification | sans place, le joueur ne récolte que le bois (forêt) et les herbes (forêt dense) | `refonte/seance-economie.md` (Q5) |
+| 6 | Tous ceux d'une boutique se tiennent au comptoir | trou dans les données | `pnj.json` met plusieurs personnes au même atelier (4 outilleurs, 3 meuniers par moulin) | `refonte/seance-economie.md` (Q6) |
+| 7 | L'économie n'a pas de sens : les récoltants se gavent de ressources, même avec de mauvais outils | **règle à revoir** | les quantités ont été gonflées pour que le test de 1 000 jours tienne, et des béquilles tiennent l'économie | `refonte/seance-economie.md` |
+
+La question de fond de l'utilisateur (« beaucoup de fonctions ont été très simplifiées : exprès, manque de temps ou manque de contexte ? ») et la réponse : voir `refonte/choix-provisoires.md`, en tête.
+
+### Lot 2
 - 

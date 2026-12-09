@@ -3,8 +3,8 @@
 // la gardent le plus longtemps) ; usé, on la vend au plus offrant (pas à la guilde, qui refuse). Le roi du royaume essaie de la
 // racheter, jusqu'à aller négocier lui-même. Le chef de bande la prend aux siens. On l'apprend par les yeux : celui qui la tient
 // l'emporte avec lui. Un roi qui l'a perdue écrit « retrouver la poule » sur l'ardoise : un haut fait.
-import { nom, type Habitant } from './habitants';
-import { estKo, noter } from './loi';
+import { nom, peutAgir, type Habitant } from './habitants';
+import { noter } from './loi';
 import type { Monde } from './monde';
 import { ajouter, compter, retirer } from './objets';
 import { REGLAGES } from './reglages';
@@ -115,7 +115,7 @@ export function voirLaPoule(m: Monde): void {
   if (d.joueur || !d.h || estRoi(d.h)) { if (estRoi(d.h)) m.poule.connue[d.h!.p.royaume] = `chez le roi ${d.h!.p.prenom}`; return; }
   const h = d.h;
   for (const g of m.habitants) {
-    if (g.eco.mort || g.p.role !== 'garde' || estKo(g, t) || !['plaines', 'port', 'montagnes'].includes(g.p.royaume)) continue;
+    if (g.p.role !== 'garde' || !peutAgir(g, t) || !['plaines', 'port', 'montagnes'].includes(g.p.royaume)) continue;
     if (Math.hypot(g.x - h.x, g.y - h.y) > P.voir) continue;
     if (!m.poule.connue[g.p.royaume]) noterPoule(m, `le garde ${g.p.prenom} (${g.p.royaume}) voit la poule chez ${nom(h)} et le dit à son roi`);
     m.poule.connue[g.p.royaume] = `chez ${nom(h)}, vue le jour ${lireHeure(m.horloge).jour}`;

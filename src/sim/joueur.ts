@@ -3,7 +3,7 @@
 import { ILE } from './donnees';
 import { acheterA, ouverte, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
 import { livrer, prendreCommandeJoueur, type Commande } from './ardoise';
-import { annonces, maisonA, personne, TAVERNES, type Annonce } from './societe';
+import { annonces, donnerPlaceAuJoueur, maisonA, personne, TAVERNES, type Annonce } from './societe';
 import { ajouter, changerDeSac, compter, meilleurOutil, OBJETS, place, retirer, type IdObjet, type TailleSac } from './objets';
 import { estLaLouee, lireHeure } from './temps';
 import { effetTrait, facteurTravail, nomTrait, pratiquer } from './traits';
@@ -176,11 +176,8 @@ function prendre(m: Monde, a: Annonce | Commande): string {
     a.maison!.proprietaire = 'joueur';
     return `Tu achètes ${a.maison!.nom} pour ${a.prix} œufs d'or. C'est chez toi : E devant la porte pour y dormir.`;
   }
-  const pl = a.place!;
-  pl.titulaire = 'joueur';
-  const tr = m.societe.placeur.travail({ id: 'joueur', prenom: 'toi', nom: '', genre: 'H', age: 20, royaume: pl.royaume as 'plaines', lieu: '', role: pl.role, grade: pl.grade, maison: '', travail: pl.travail, richesse: 'pauvre', oeufs: 0, outil: 0 }, [m.joueur.x, m.joueur.y]);
-  m.joueur.place = { place: pl, point: tr?.points[0] ?? [m.joueur.x, m.joueur.y], nom: tr?.nom ?? pl.travail ?? pl.role };
-  return `Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${m.joueur.place.nom}. Tiens E sur place pour travailler.`;
+  donnerPlaceAuJoueur(m.societe, a.place!);
+  return `Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${m.joueur.place?.nom}. Tiens E sur place pour travailler.`;
 }
 
 /** Les commandes que le joueur a prises (et qu'il peut livrer à cette boutique). */

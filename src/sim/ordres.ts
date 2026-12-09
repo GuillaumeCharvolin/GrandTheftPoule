@@ -5,6 +5,7 @@ import type { Habitant } from './habitants';
 import type { Monde } from './monde';
 import { enGuerre, declarer, partir, proposerLaPaix, royaumeDeLaPoule, roiDe, treveJusqua, usureDe, gardesDe, ROYAUMES_EN_GUERRE, type But } from './guerre';
 import { batir, projetsDuRoi } from './societe/pouvoir';
+import { donnerPlaceAuJoueur } from './societe';
 import { tauxImpot } from './economie';
 import { lireHeure } from './temps';
 
@@ -64,9 +65,6 @@ export function devenir(m: Monde, role: 'roi' | 'capitaine', r: string): string 
   if (!pl) return `Pas de ${role} ici.`;
   const avant = m.habitants.find((h) => h.p.id === pl.titulaire);
   if (avant) avant.p.grade = role === 'roi' ? 'chevalier' : 'garde';
-  const ancienne = m.joueur.place?.place;
-  if (ancienne && ancienne !== pl) ancienne.titulaire = null;
-  pl.titulaire = 'joueur';
-  m.joueur.place = { place: pl, point: [m.joueur.x, m.joueur.y], nom: role === 'roi' ? `le trône (${r})` : `la garde (${r})` };
+  donnerPlaceAuJoueur(m.societe, pl, role === 'roi' ? `le trône (${r})` : undefined);
   return `Triche : tu es ${role} (${r}).`;
 }

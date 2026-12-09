@@ -1,7 +1,7 @@
 // La société : ses données (les maisons, les places, les annonces, les tournées), sa création, les premières relations
 // et les petits outils partagés par les places, les familles et le pouvoir.
 import { type Pt } from '../geo';
-import { placer, type Habitant, type Placeur } from '../habitants';
+import { peutAgir, placer, type Habitant, type Placeur } from '../habitants';
 import { REGLAGES } from '../reglages';
 import { acte, avisDe, connaitre, nouvellesRelations, passerUneHeure, type Personne, type Relations } from '../relations';
 import { lireHeure, type Horloge } from '../temps';
@@ -47,10 +47,17 @@ export interface Annonce {
   texte: string;
 }
 
-export interface Tournee { royaume: string; collecteur: string; escorte: string | null; etapes: { maison: string; nom: string; point: Pt; boutique?: string }[]; i: number; leve: number; maisons: number; taux: number; depuis: number }
+export interface Tournee { royaume: string; collecteur: string; escorte: string | null; etapes: { maison: string; nom: string; point: Pt; boutique?: string }[]; i: number; leve: number; maisons: number; taux: number; depuis: number; payes: string[] }
 
 /** La paie du roi (décidé après les tests de la V1 : c'est le travail du capitaine) : il va prendre l'argent au trésor, puis le porte à chacun. */
 export interface Paie { royaume: string; payeur: string; aPayer: string[]; aPris: boolean; payes: number; depuis: number }
+
+/** Le joueur, tel que la société le voit (le même objet que celui du monde) : sa bourse, où il est, sa place, ses traits. */
+export interface JoueurVu {
+  bourse: number; x: number; y: number; traits: string[];
+  place: { place: Place; point: Pt; nom: string } | null;
+  paieDue?: { royaume: string; k: number } | null; prisonnier?: unknown; mort?: boolean;
+}
 
 export interface Interaction { n: number; a: string; b: string; sorte: 'boivent' | 'disputent'; jusqua: number; ou: Pt }
 
@@ -74,7 +81,7 @@ export interface Societe {
   /** L'impôt fixé par le joueur roi (V2), par royaume ; sinon, celui que donne la richesse du royaume. */
   impotDuRoi?: Record<string, number>;
   /** Le joueur, pour la tournée de l'impôt (sa maison, sa bourse) ; branché par le monde. */
-  joueur?: { bourse: number; x: number; y: number; paieDue?: { royaume: string; k: number } | null };
+  joueur?: JoueurVu;
   /** Ce qui arrive au joueur du fait de la société (le monde le lui dit). */
   evenementsJoueur: string[];
   /** Le graphe des relations (v0.7) : qui pense quoi de qui (le joueur aussi, sous l'id « joueur »). */
@@ -189,6 +196,9 @@ export const jourDe = (horloge: Horloge) => horloge.t / REGLAGES.dureeJournee;
 export const ageDe = (h: Habitant, horloge: Horloge): number => (jourDe(horloge) - h.vie.naissance) / V.anneeEnJours;
 
 export const vivants = (habitants: Habitant[]) => habitants.filter((h) => !h.eco.mort);
+/** Ceux qui peuvent décider et agir maintenant (une règle pour tous : ni mort, ni assommé, ni prisonnier) : se mettre en couple, migrer,
+ *  rejoindre une bande, revenir, déménager… ne se décident pas depuis un cachot. */
+export const quiPeuventAgir = (habitants: Habitant[], t: number): Habitant[] => habitants.filter((h) => peutAgir(h, t));
 
 
 export const il = (h: Habitant) => (h.p.genre === 'F' ? 'elle' : 'il');

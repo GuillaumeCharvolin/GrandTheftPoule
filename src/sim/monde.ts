@@ -107,6 +107,9 @@ export function creerMonde(): Monde {
   return m;
 }
 
+/** Le joueur peut-il agir ? (la même règle que pour les PNJ : vivant, conscient, libre ; ni endormi, ni occupé). */
+export const joueurPeutAgir = (m: Monde): boolean => { const j = m.joueur; return !j.mort && j.koJusqua === null && !j.dort && j.occupeJusqua === null && !j.prisonnier; };
+
 /** Fait avancer le monde de dt secondes réelles, avec la direction voulue par le joueur. */
 export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
   // Le temps passe, et les habitants vivent par petits pas (même quand le temps est accéléré).

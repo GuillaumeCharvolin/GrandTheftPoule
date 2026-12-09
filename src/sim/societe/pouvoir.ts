@@ -1,16 +1,16 @@
 // Le pouvoir et le commerce (v0.8) : les chantiers, les marchands et l'ardoise, la tournée de l'impôt, la réserve de la garde.
 import { type Pnj } from '../donnees';
-import { acheterA, estPaye, impotSur, prixVente, rattacher, tauxImpot, type Boutique, type Economie } from '../economie';
+import { acheterA, estPaye, impotSur, prixVente, tauxImpot, type Boutique, type Economie } from '../economie';
 import { type Pt } from '../geo';
-import { placer, nom, present, librePourUneMission, type Habitant } from '../habitants';
+import { nom, present, librePourUneMission, type Habitant } from '../habitants';
 import { compter, type IdObjet } from '../objets';
 import { REGLAGES } from '../reglages';
 import { lireHeure, type Horloge } from '../temps';
 import { besoinDe, budgetDe, noter as noterChantier, ouvrir, veutAgrandir, type Chantier } from '../chantiers';
 import { livrer } from '../ardoise';
-import { V, type Paie, type Place, type Tournee, type Societe, TAVERNES, NOMS_ROLES, ageDe, vivants, il, noter, emmenager, personne } from './commun';
+import { V, type Paie, type Tournee, type Societe, TAVERNES, NOMS_ROLES, ageDe, vivants, il, noter, personne } from './commun';
 import { acte, avisDe } from '../relations';
-import { annonces } from './places';
+import { annonces, quitterSaPlace } from './places';
 
 /** Le propriétaire qui a de l'épargne agrandit sa maison (décidé : épargner, améliorer sa maison ; bois → pierre → fer). */
 export function proprietairesQuiAgrandissent(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
@@ -147,7 +147,7 @@ export function commencerTournees(soc: Societe, habitants: Habitant[], eco: Econ
     // Quand le trésor déborde · Alors le roi ne lève pas l'impôt cette semaine (l'or reste chez les gens).
     if (eco.tresors[r] >= REGLAGES.economie.tresorSansImpot) { noter(soc, horloge, `pas d'impôt cette semaine (${r}) : le trésor déborde (${eco.tresors[r]} œufs d'or)`); continue; }
     // Les maisons où vivent des gens du royaume (et la taverne, pour les journaliers ; et la maison du joueur).
-    const refs = new Set(v.map((h) => h.p.maison));
+    const refs = new Set([...v.map((h) => h.p.maison), TAVERNES[r]]);
     const joueur = soc.maisons.find((m) => m.proprietaire === 'joueur' && m.royaume === r);
     if (joueur) refs.add(joueur.id);
     const etapes = [...refs].map((ref) => { const b = soc.placeur.t.batiments.find((x) => x.ref === ref); return b ? { maison: ref, nom: b.nom, point: soc.placeur.praticable(b.porte, 2) } : null; }).filter((x): x is Tournee['etapes'][number] => !!x);
@@ -161,17 +161,19 @@ export function commencerTournees(soc: Societe, habitants: Habitant[], eco: Econ
     let p: Pt = [col.x, col.y];
     while (etapes.length) { etapes.sort((a, b) => Math.hypot(a.point[0] - p[0], a.point[1] - p[1]) - Math.hypot(b.point[0] - p[0], b.point[1] - p[1])); const e = etapes.shift()!; ordre.push(e); p = e.point; }
     const escorte = v.filter((h) => h.p.role === 'garde' && (h.p.grade === 'garde' || h.p.grade === 'recrue') && librePourUneMission(h, horloge.t)).sort((a, b) => Math.hypot(a.x - col.x, a.y - col.y) - Math.hypot(b.x - col.x, b.y - col.y))[0];
-    const t: Tournee = { royaume: r, collecteur: col.p.id, escorte: escorte?.p.id ?? null, etapes: ordre, i: 0, leve: 0, maisons: 0, taux: soc.impotDuRoi?.[r] ?? tauxImpot(habitants, r), depuis: horloge.t };
+    const t: Tournee = { royaume: r, collecteur: col.p.id, escorte: escorte?.p.id ?? null, etapes: ordre, i: 0, leve: 0, maisons: 0, payes: [], taux: soc.impotDuRoi?.[r] ?? tauxImpot(habitants, r), depuis: horloge.t };
     soc.tournees.push(t);
     noter(soc, horloge, `${nom(col)} commence la tournée de l'impôt (${r}, ${ordre.length} maisons, ${Math.round(t.taux * 100)} %)${escorte ? `, escorté${col.p.genre === 'F' ? 'e' : ''} par ${nom(escorte)}` : ''}`);
   }
 }
 
+/** L'intendant fait payer ceux qu'il trouve à moins de… d'une étape (dans la maison, la taverne, la boutique). */
+const ICI = 2.5;
 export function avancerTournees(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
   const heure = lireHeure(horloge).heure;
   for (const t of [...soc.tournees]) {
     const col = habitants.find((h) => h.p.id === t.collecteur), esc = habitants.find((h) => h.p.id === t.escorte);
-    const fin = !col || !present(col, horloge.t) || t.i >= t.etapes.length || heure >= 20;
+    const fin = !col || !present(col, horloge.t) || t.i >= t.etapes.length || heure >= 23.9 || heure < 12;
     if (fin) {
       if (col) col.vie.mission = null;
       if (esc) esc.vie.mission = null;
@@ -181,21 +183,23 @@ export function avancerTournees(soc: Societe, habitants: Habitant[], eco: Econom
       continue;
     }
     const e = t.etapes[t.i];
-    col!.vie.mission = { activite: `lève l'impôt (${e.nom})`, bulle: '📜', vers: [e.point], tournee: false, heures: [9, 20], raison: `Quand c'est la fin de la semaine · Si ${col!.p.genre === 'F' ? 'elle' : 'il'} est intendant · Alors ${col!.p.genre === 'F' ? 'elle' : 'il'} lève l'impôt, maison par maison` };
+    col!.vie.mission = { activite: `lève l'impôt (${e.nom})`, bulle: '📜', vers: [e.point], tournee: false, heures: [19, 24], raison: `Quand c'est le soir, en fin de semaine · Si ${col!.p.genre === 'F' ? 'elle' : 'il'} est intendant · Alors ${col!.p.genre === 'F' ? 'elle' : 'il'} lève l'impôt, maison par maison` };
     if (esc && !esc.eco.mort && (!esc.vie.mission || Math.hypot(esc.vie.mission.vers[0][0] - col!.x, esc.vie.mission.vers[0][1] - col!.y) > 1.5))
-      esc.vie.mission = { activite: `escorte l'intendant (${col!.p.prenom})`, bulle: '🛡', vers: [[col!.x, col!.y]], tournee: false, heures: [9, 20], raison: `Quand l'intendant fait sa tournée · Alors un garde l'escorte` };
+      esc.vie.mission = { activite: `escorte l'intendant (${col!.p.prenom})`, bulle: '🛡', vers: [[col!.x, col!.y]], tournee: false, heures: [19, 24], raison: `Quand l'intendant fait sa tournée · Alors un garde l'escorte` };
     const arrive = Math.hypot(col!.x - e.point[0], col!.y - e.point[1]) < 0.9 || (!col!.chemin.length && !col!.aCalculer && horloge.t - t.depuis > REGLAGES.dureeJournee / 24 * 1.5);
     if (!arrive) continue;
-    // On donne ce qu'on a (décidé) : chacun de la maison, selon le taux de la semaine.
-    for (const h of vivants(habitants).filter((x) => x.p.maison === e.maison && x.p.royaume === t.royaume)) {
-      const k = impotSur(h.eco.bourse, t.taux); h.eco.bourse -= k; eco.tresors[t.royaume] += k; t.leve += k;
+    // On donne ce qu'on a (décidé), en main propre (après les tests de la V2 : rien à distance) : il fait payer ceux du royaume qu'il
+    // trouve là (chez eux, à la taverne, à la boutique), une fois par semaine chacun ; qui n'est pas là ne paie pas cette semaine.
+    for (const h of vivants(habitants).filter((x) => x.p.royaume === t.royaume && !t.payes.includes(x.p.id) && present(x, horloge.t) && Math.hypot(x.x - e.point[0], x.y - e.point[1]) < ICI)) {
+      const k = impotSur(h.eco.bourse, t.taux); h.eco.bourse -= k; eco.tresors[t.royaume] += k; t.leve += k; t.payes.push(h.p.id);
     }
     // Une boutique paie sur ce qu'elle a en caisse au-delà de sa réserve (décidé : on donne ce qu'on a).
     const bt = e.boutique ? eco.boutiques.find((x) => x.id === e.boutique) : undefined;
     if (bt) { const k = Math.floor(Math.max(0, bt.caisse - REGLAGES.economie.reserveBoutique) * t.taux); bt.caisse -= k; eco.tresors[t.royaume] += k; t.leve += k; }
-    if (soc.joueur && soc.maisons.find((m) => m.id === e.maison)?.proprietaire === 'joueur') {
-      const k = impotSur(soc.joueur.bourse, t.taux); soc.joueur.bourse -= k; eco.tresors[t.royaume] += k; t.leve += k;
-      soc.evenementsJoueur.push(`L'intendant est passé chez toi : tu as payé ${k} œufs d'or d'impôt (${Math.round(t.taux * 100)} %).`);
+    const j = soc.joueur;
+    if (j && !t.payes.includes('joueur') && Math.hypot(j.x - e.point[0], j.y - e.point[1]) < ICI && (soc.maisons.some((m) => m.proprietaire === 'joueur' && m.royaume === t.royaume) || soc.places.some((p) => p.titulaire === 'joueur' && p.royaume === t.royaume))) {
+      const k = impotSur(j.bourse, t.taux); j.bourse -= k; eco.tresors[t.royaume] += k; t.leve += k; t.payes.push('joueur');
+      soc.evenementsJoueur.push(`L'intendant passe (${e.nom}) : tu paies ${k} œufs d'or d'impôt (${Math.round(t.taux * 100)} %).`);
     }
     t.maisons++; t.i++; t.depuis = horloge.t;
   }
@@ -213,8 +217,8 @@ export function reserveDeLaGarde(soc: Societe, habitants: Habitant[], eco: Econo
     } else if (eco.tresors[r] < G.tresorPourRenvoyer && reserve.length) {
       const p = reserve[reserve.length - 1];
       const h = habitants.find((x) => x.p.id === p.titulaire);
+      if (h && !h.eco.mort) quitterSaPlace(soc, habitants, eco, horloge, h, `${nom(h)}, garde de réserve, est renvoyé${h.p.genre === 'F' ? 'e' : ''} (${r} : le trésor est bas)`);
       soc.places.splice(soc.places.indexOf(p), 1);
-      if (h && !h.eco.mort) quitter(soc, habitants, eco, horloge, h, p, `${nom(h)}, garde de réserve, est renvoyé${h.p.genre === 'F' ? 'e' : ''} (${r} : le trésor est bas)`);
     }
   }
 }
@@ -226,19 +230,9 @@ export function quittentFauteDePaie(soc: Societe, habitants: Habitant[], eco: Ec
     if (h.eco.impaye < REGLAGES.garde.joursSansPaie || !((h.p.role === 'garde' && h.p.grade !== 'capitaine') || (h.p.role === 'intendant' && h.p.grade !== 'intendant'))) continue;
     const p = soc.places.find((x) => x.titulaire === h.p.id);
     if (!p) continue;
-    p.titulaire = null; p.libreDepuis = lireHeure(horloge).jour;
-    quitter(soc, habitants, eco, horloge, h, p, `${nom(h)} quitte ${h.p.role === 'garde' ? 'la garde' : "l'intendance"} (${h.p.royaume}) : le trésor ne ${il(h) === 'elle' ? "l'" : 'le '}paie plus depuis ${h.eco.impaye} jours`);
+    quitterSaPlace(soc, habitants, eco, horloge, h, `${nom(h)} quitte ${h.p.role === 'garde' ? 'la garde' : "l'intendance"} (${h.p.royaume}) : le trésor ne ${il(h) === 'elle' ? "l'" : 'le '}paie plus depuis ${h.eco.impaye} jours`);
     h.eco.impaye = 0;
   }
-}
-
-/** Quitter une place du roi : on redevient journalier (et l'on quitte le logement de fonction). */
-function quitter(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, h: Habitant, p: Place, texte: string): void {
-  const r = h.p.royaume;
-  h.p.role = 'journalier'; h.p.grade = null; h.p.travail = null;
-  if (p.logement && h.p.maison === p.logement) emmenager(soc, habitants, h, TAVERNES[r]); else placer(h, soc.placeur, 0);
-  rattacher(eco, h); h.vie.sansPlaceDepuis = lireHeure(horloge).jour;
-  noter(soc, horloge, texte);
 }
 
 /** Là où est le trésor de chaque royaume. */

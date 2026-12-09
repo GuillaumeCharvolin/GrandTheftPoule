@@ -27,6 +27,11 @@
 ## V2 — la paix par l'usure, la présence
 > **Changé** (décidé) : **plus de tribut ni de rançon** ; **la paix, c'est quand les deux rois la veulent** : chaque royaume s'use à la guerre (chaque jour ; plus vite à chaque mort ou prisonnier des siens, trésor pillé, lieu cassé, roi pris) ; un roi usé veut la paix, celui qui tient la poule aussi ; un roi qui tombe ne finit plus la guerre. **Une règle de présence** : on n'attend sa paie, on ne lève l'impôt, on ne part en mission, on ne prévient un garde, on ne donne à manger que si l'on est là (ni prisonnier, ni parti en raid). **Le lit de la taverne** se paie en y arrivant.
 
+### W6. L'impôt le soir, la montée en grade
+- **Adresse** : …/v0.3/?x=93.4&y=62.3&heure=18&jour=5 (le soir de l'impôt dans les plaines), avec une maison ou une place dans les plaines (triche : K, ou achète une maison).
+- **À observer** (F2, suis l'intendante Ermengarde) : à 19 h, « lève l'impôt (…) » de maison en maison, puis la taverne ; si tu es là quand elle passe : « L'intendant passe (…) : tu paies … œufs d'or » ; si tu n'es pas là, tu ne paies pas cette semaine.
+- **Montée en grade** : recrue dans la garde (louée), quand une place au-dessus se libère, le lendemain à 6 h : « Tu montes en grade : garde (…) ».
+
 ### W5. La paix par l'usure
 - **Adresse** : …/v0.3/?x=93.4&y=62.3&heure=9, F2, **K**, au capitaine : déclare la guerre au port.
 - **À observer** (en accéléré ; F2 : la ligne « guerre : plaines ⚔ port (usure 12/30) ») : l'usure monte chaque jour, et d'un coup à chaque perte (prisonniers, pillage). Au bout de quelques jours, « le roi de port veut la paix… : si tu la veux aussi, dis-le à ton capitaine » ; « Vouloir la paix » → « la paix entre plaines et port (les deux rois la veulent) » ; les prisonniers rentrent ; une trêve de 10 jours.

@@ -389,7 +389,9 @@ function decider(h: Habitant, horloge: Horloge): Intention {
   if (r && horloge.t < r.jusqua) return r;
   if (r) h.vie.reaction = null;
   const m = h.vie.mission, mission = m && heure >= m.heures[0] && heure < m.heures[1] ? m : null;
-  return intentionDeCourse(h) ?? mission ?? intentionDeCommande(h, heure) ?? journee(h, heure);
+  // Le devoir (une mission) passe avant ses courses, sauf quand la faim presse (après les tests de la V2 : un soldat ne quittait plus son raid pour vendre sa récolte).
+  const course = intentionDeCourse(h), faim = h.eco.faim < REGLAGES.economie.urgence;
+  return (mission && !faim ? mission : course) ?? mission ?? intentionDeCommande(h, heure) ?? journee(h, heure);
 }
 
 /** Fait vivre les habitants pendant dt secondes de jeu. */

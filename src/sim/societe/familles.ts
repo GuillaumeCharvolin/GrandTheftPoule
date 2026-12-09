@@ -9,7 +9,7 @@ import { REGLAGES } from '../reglages';
 import { a as aLeTrait, ajouterTrait, traitsDeNaissance } from '../traits';
 import { avisDe, connaitre, palier } from '../relations';
 import { lireHeure, type Horloge } from '../temps';
-import { V, type Societe, TAVERNES, NOMS_NAUFRAGES, jourDe, ageDe, vivants, il, maisonA, occupantsDe, estTaverne, noter, emmenager, personne } from './commun';
+import { V, type Societe, TAVERNES, NOMS_NAUFRAGES, jourDe, ageDe, vivants, il, maisonA, occupantsDe, estTaverne, noter, emmenager, personne, quiPeuventAgir } from './commun';
 import { annonces } from './places';
 
 /** Quand quelqu'un meurt · Alors ses œufs, ses affaires et sa maison vont au conjoint, sinon aux enfants, sinon au roi (décidé) ; sa place se libère. */
@@ -86,7 +86,7 @@ export function maisonsAVendre(soc: Societe, habitants: Habitant[], eco: Economi
 
 /** Quand un enfant devient adulte · Si ses parents ont une maison vide · Alors elle est à lui (décidé : « gardée pour un enfant devenu adulte »). */
 export function enfantsQuiPartent(soc: Societe, habitants: Habitant[], horloge: Horloge): void {
-  for (const h of vivants(habitants)) {
+  for (const h of quiPeuventAgir(habitants, horloge.t)) {
     if (!h.p.parents?.length || maisonA(soc, h.p.id) || ageDe(h, horloge) < V.ageAdulte) continue;
     if (!h.p.parents.some((id) => habitants.find((o) => o.p.id === id && o.p.maison === h.p.maison))) continue;
     const vide = soc.maisons.find((m) => m.proprietaire && h.p.parents!.includes(m.proprietaire) && !m.fonction && occupantsDe(habitants, m.id).length === 0);
@@ -99,7 +99,7 @@ export function enfantsQuiPartent(soc: Societe, habitants: Habitant[], horloge: 
 
 /** Le soir : deux personnes seules qui se côtoient, dont l'une a une maison, se mettent en couple (un peu de hasard ; décidé : la famille suit la maison). */
 export function couples(soc: Societe, habitants: Habitant[], horloge: Horloge): void {
-  const seuls = vivants(habitants).filter((h) => !h.p.conjoint && h.p.role !== 'bandit' && ageDe(h, horloge) >= V.ageCouple && ageDe(h, horloge) < V.ageMort - 5);
+  const seuls = quiPeuventAgir(habitants, horloge.t).filter((h) => !h.p.conjoint && h.p.role !== 'bandit' && ageDe(h, horloge) >= V.ageCouple && ageDe(h, horloge) < V.ageMort - 5);
   const pris = new Set<Habitant>();
   for (const a of seuls) {
     const ma = maisonA(soc, a.p.id);

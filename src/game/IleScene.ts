@@ -1,7 +1,7 @@
 // La scène du monde : l'île dessinée par morceaux, le joueur, la caméra.
 import Phaser from 'phaser';
 import type { Habitant } from '../sim/habitants';
-import { avancer, creerMonde, prologue, type Monde } from '../sim/monde';
+import { avancer, creerMonde, joueurPeutAgir, prologue, type Monde } from '../sim/monde';
 import { charger, sauver } from '../sim/sauvegarde';
 import { ecrireSauvegarde, lireSauvegarde } from './stockage';
 import { boutiqueProche, dormir, lirePanneau, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
@@ -81,9 +81,9 @@ export class IleScene extends Phaser.Scene {
       this.touches = kb.addKeys('UP,DOWN,LEFT,RIGHT,Z,Q,S,D,W,A,SHIFT,E') as Record<string, Phaser.Input.Keyboard.Key>;
       kb.on('keydown-E', () => this.agir());
       kb.addCapture('SPACE');
-      kb.on('keydown-SPACE', () => { if (!this.hud?.panneauOuvert && this.monde.joueur.koJusqua === null) this.hud.dire(frapper(this.monde)); });
+      kb.on('keydown-SPACE', () => { if (!this.hud?.panneauOuvert && joueurPeutAgir(this.monde)) this.hud.dire(frapper(this.monde)); });
       // V : voler (décidé : comme le MVP, de dos ; sa bourse, ou la poule).
-      kb.on('keydown-V', () => { if (!this.hud?.panneauOuvert && this.monde.joueur.koJusqua === null) this.hud.dire(voler(this.monde)); });
+      kb.on('keydown-V', () => { if (!this.hud?.panneauOuvert && joueurPeutAgir(this.monde)) this.hud.dire(voler(this.monde)); });
       this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => {
         const Z = REGLAGES.zoom;
         this.zoomVoulu = Phaser.Math.Clamp(this.zoomVoulu * (dy > 0 ? 0.85 : 1.18), this.zoomMin(), Z.max);
@@ -186,6 +186,7 @@ export class IleScene extends Phaser.Scene {
   private agir(): void {
     const m = this.monde;
     if (this.hud.panneauOuvert) { this.hud.fermerPanneaux(); return; }
+    if (!joueurPeutAgir(m)) return;
     if (m.joueur.enHaut || pointDeVueProche(m)) { monterOuDescendre(m); return; }
     // Un panneau : le lire inscrit le lieu dans le carnet (v0.7).
     const pan = panneauProche(m);
@@ -224,7 +225,7 @@ export class IleScene extends Phaser.Scene {
     for (const { h } of this.gens) { const d = Math.hypot(h.x - jx, h.y - jy); if (d < dmin) { dmin = d; lePlusProche = h; } }
     // Voir et être vu (décidé : comme le MVP) : le cercle jaune sous la cible ; l'œil jaune au-dessus de ceux qui te verraient
     // faire ; l'œil rouge (quelques secondes) au-dessus de ceux qui viennent de te voir commettre un crime.
-    const libre = !this.hud?.panneauOuvert && m.joueur.koJusqua === null && !m.joueur.dort;
+    const libre = !this.hud?.panneauOuvert && joueurPeutAgir(m);
     const sc = libre ? surLaCible(m) : null, jaunes = new Set(sc?.temoins.map((x) => x.p.id) ?? []);
     for (const id of m.societe.loi.temoinsDuJoueur.splice(0)) this.oeilRouge.set(id, this.time.now + REGLAGES.vue.oeilRouge * 1000);
     // Les cœurs (comme le MVP) : l'avis de quelqu'un sur toi monte (1 à 3 cœurs) ou baisse (un cœur brisé).

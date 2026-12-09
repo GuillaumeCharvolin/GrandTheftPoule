@@ -3,12 +3,13 @@
 // il emmène ses meilleurs sur un chemin ; ça tombe sur qui passe ; nettement plus forts → attaque (assommer, voler) ;
 // à égalité → péage ; plus faibles → rester caché. Les gardes arrêtent les bandits recherchés qu'ils voient.
 import type { Pt } from './geo';
-import { librePourUneMission, nom, placer, type Habitant } from './habitants';
+import { librePourUneMission, nom, peutAgir, placer, type Habitant } from './habitants';
 import { assommer, crime, estKo, forceDe, noter } from './loi';
 import { engager, quandIlTombe } from './combat';
 import type { Monde } from './monde';
 import { REGLAGES } from './reglages';
 import { ageDe, annonces, maisonA, TAVERNES } from './societe';
+import { quiPeuventAgir } from './societe/commun';
 import { lireHeure } from './temps';
 import { a, ajouterTrait } from './traits';
 
@@ -21,7 +22,7 @@ const vivants = (m: Monde) => m.habitants.filter((h) => !h.eco.mort);
 /** Chaque soir : celui qui a connu trop de jours de faim, sans maison ni place, rejoint la bande la plus proche (décidé : la souffrance mène aux bandes). */
 export function misere(m: Monde): void {
   const soc = m.societe;
-  for (const h of vivants(m)) {
+  for (const h of quiPeuventAgir(m.habitants, m.horloge.t)) {
     if (['bandit', 'noblesse', 'garde', 'intendant'].includes(h.p.role) || ageDe(h, m.horloge) < REGLAGES.vie.ageCouple || maisonA(soc, h.p.id) || h.p.conjoint) continue;
     const seuil = B.joursDeFaim * (a(h.vie.traits, 'honnête') ? B.honnete : a(h.vie.traits, 'sans scrupules') ? B.sansScrupules : 1);
     if (h.eco.joursAffame < seuil || h.eco.bourse >= B.sansLeSou) continue;
@@ -47,7 +48,7 @@ export function misere(m: Monde): void {
 /** Chaque matin : le bandit qui a de quoi s'installer revient, dans un royaume qui annonce une place et où il n'est pas recherché (décidé). */
 export function retours(m: Monde): void {
   const soc = m.societe, jour = lireHeure(m.horloge).jour;
-  for (const h of vivants(m)) {
+  for (const h of quiPeuventAgir(m.habitants, m.horloge.t)) {
     if (h.p.role !== 'bandit' || h.p.grade === 'chef') continue;
     // Celui que la misère a amené revient vite (de quoi tenir quelques nuits, ou après quelques semaines) ; le bandit de toujours, seulement riche.
     const venuParMisere = h.vie.bandeDepuis !== undefined;
@@ -100,7 +101,7 @@ export function avancerEmbuscades(m: Monde): void {
     const force = la.reduce((s, h) => s + forceDe(h), 0);
     // Le joueur.
     const j = m.joueur;
-    if (!e.vus.has('joueur') && j.koJusqua === null && Math.hypot(j.x - e.point[0], j.y - e.point[1]) < B.distance) {
+    if (!e.vus.has('joueur') && j.koJusqua === null && !j.mort && !j.prisonnier && Math.hypot(j.x - e.point[0], j.y - e.point[1]) < B.distance) {
       e.vus.add('joueur');
       const lui = j.pv + (j.sac.cases.some((c) => c?.id === 'arme') ? REGLAGES.loi.arme * 3 : REGLAGES.loi.mains * 3);
       if (force >= lui * B.peage) m.embuscade = { n: e.membres.length, peage: Math.max(10, Math.floor(j.bourse * (force >= lui * B.attaque ? B.butin : B.partPeage))) };
@@ -129,11 +130,11 @@ export function avancerEmbuscades(m: Monde): void {
 /** Les gardes arrêtent les bandits recherchés qu'ils voient (si le garde et ceux qui l'entourent sont plus forts). */
 export function arrestations(m: Monde): void {
   const t = m.horloge.t;
-  for (const b of vivants(m)) {
-    if (b.p.role !== 'bandit' || estKo(b, t)) continue;
+  for (const b of quiPeuventAgir(m.habitants, t)) {
+    if (b.p.role !== 'bandit') continue;
     const r = Object.keys(b.vie.recherche).find((x) => b.vie.recherche[x] > 0);
     if (!r) continue;
-    const gardes = m.habitants.filter((g) => !g.eco.mort && g.p.role === 'garde' && g.p.royaume === r && !estKo(g, t) && Math.hypot(g.x - b.x, g.y - b.y) < 2);
+    const gardes = m.habitants.filter((g) => g.p.role === 'garde' && g.p.royaume === r && peutAgir(g, t) && Math.hypot(g.x - b.x, g.y - b.y) < 2);
     if (!gardes.length) continue;
     // (Après les tests de la V1 : un vrai combat.) Les gardes ne s'y jettent que s'ils sont les plus forts.
     if (gardes.some((g) => g.vie.reaction?.cible === b.p.id)) continue;

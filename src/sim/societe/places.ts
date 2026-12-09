@@ -2,14 +2,14 @@
 // Chaque décision s'écrit « Quand · Si · Alors · Sinon » et se lit dans le journal (mode triche).
 import { type Pnj } from '../donnees';
 import { equiper, prixVente, rattacher, type Economie } from '../economie';
-import { placer, nom, type Habitant } from '../habitants';
+import { placer, nom, peutAgir, type Habitant } from '../habitants';
 import { compter } from '../objets';
 import { REGLAGES } from '../reglages';
 import { a as aLeTrait, nomTrait } from '../traits';
 import { avisDe } from '../relations';
 import { lireHeure, type Horloge } from '../temps';
 import { abandonner, prendreCommandePnj } from '../ardoise';
-import { V, type Place, type Annonce, type Societe, ECHELLES, TAVERNES, NOMS_ROLES, ageDe, vivants, il, maisonA, occupantsDe, noter, emmenager } from './commun';
+import { V, type Place, type Annonce, type Societe, ECHELLES, TAVERNES, NOMS_ROLES, ageDe, vivants, il, maisonA, occupantsDe, noter, emmenager, quiPeuventAgir } from './commun';
 
 /** Celui qui choisit pour une place : le tavernier (les métiers, décidé : il affiche les places du peuple), le capitaine, l'intendant, le roi, le chef. */
 function quiChoisit(habitants: Habitant[], pl: Place): Habitant | undefined {
@@ -21,32 +21,39 @@ function quiChoisit(habitants: Habitant[], pl: Place): Habitant | undefined {
   return v.find((h) => h.p.role === 'tavernier' && h.p.travail === TAVERNES[pl.royaume]);
 }
 
+/** Un candidat à une place : un habitant, ou le joueur (après les tests de la V2 : il monte en grade comme les autres). */
+export type Candidat = Habitant | 'joueur';
+const traitsDe = (soc: Societe, c: Candidat): string[] => (c === 'joueur' ? soc.joueur?.traits ?? [] : c.vie.traits);
+const idDe = (c: Candidat): string => (c === 'joueur' ? 'joueur' : c.p.id);
+export const nomDe = (c: Candidat): string => (c === 'joueur' ? 'le naufragé' : nom(c));
+
 /** Ce que les traits valent pour une place (décidé : habile compte beaucoup ; élevé chez des… un peu). */
-function valeurPourPlace(h: Habitant, role: string): { valeur: number; raisons: string[] } {
-  const t = h.vie.traits, raisons: string[] = [];
+function valeurPourPlace(soc: Societe, c: Candidat, role: string): { valeur: number; raisons: string[] } {
+  const t = traitsDe(soc, c), genre = c === 'joueur' ? 'H' : c.p.genre, raisons: string[] = [];
   let valeur = 0;
   const poids: [string, number][] = [[`habile:${role}`, 3], [`élevé:${role}`, 1.5], ['travailleur', 0.5], ['paresseux', -0.5], ['ambitieux', 0.5]];
   if (role === 'garde') poids.push(['courageux', 1], ['peureux', -1], ['fort', 0.5], ['frêle', -0.5]);
   if (role === 'intendant') poids.push(['honnête', 1], ['sans scrupules', -1], ['économe', 0.5]);
   if (role === 'noblesse') poids.push(['courageux', 0.5], ['honnête', 0.5]);
-  for (const [tr, p] of poids) if (aLeTrait(t, tr)) { valeur += p; if (p > 0) raisons.push(nomTrait(tr, h.p.genre)); }
+  for (const [tr, p] of poids) if (aLeTrait(t, tr)) { valeur += p; if (p > 0) raisons.push(nomTrait(tr, genre)); }
   return { valeur, raisons };
 }
 
 /** Le choix entre candidats (décidé) : ce qu'ils savent faire et ce que pense d'eux celui qui choisit, avec un peu de hasard quand ils se valent. */
-export function choisir(soc: Societe, habitants: Habitant[], pl: Place, candidats: Habitant[]): { h: Habitant; raison: string } | null {
+export function choisir<C extends Candidat>(soc: Societe, habitants: Habitant[], pl: Place, candidats: C[]): { h: C; raison: string } | null {
   if (!candidats.length) return null;
   const chef = quiChoisit(habitants, pl);
-  let best: { h: Habitant; score: number; raisons: string[]; avis: number } | null = null;
+  let best: { h: C; score: number; raisons: string[]; avis: number } | null = null;
   for (const c of candidats) {
-    const { valeur, raisons } = valeurPourPlace(c, pl.role);
-    const avis = chef ? avisDe(soc.relations, chef.p.id, c.p.id) : 0;
+    const { valeur, raisons } = valeurPourPlace(soc, c, pl.role);
+    const avis = chef ? avisDe(soc.relations, chef.p.id, idDe(c)) : 0;
     const score = valeur + avis / REGLAGES.relations.paliers.ami + soc.hasard() * 0.6;
     if (!best || score > best.score) best = { h: c, score, raisons, avis };
   }
   const b = best!, qui = chef ? `${chef.p.role === 'tavernier' ? 'le tavernier' : chef.p.grade === 'capitaine' ? 'le capitaine' : chef.p.grade === 'roi' ? 'le roi' : chef.p.grade === 'chef' ? 'le chef' : "l'intendant"} (${chef.p.prenom})` : '';
-  const avisTexte = chef ? (b.avis >= REGLAGES.relations.paliers.ami ? `${qui} l'apprécie` : b.avis <= REGLAGES.relations.paliers.mefiant ? `${qui} se méfie de ${b.h.p.genre === 'F' ? 'elle' : 'lui'}, mais personne de mieux` : '') : '';
-  const morceaux = [b.raisons.length ? `${il(b.h)} est ${b.raisons.join(', ')}` : '', avisTexte].filter(Boolean);
+  const f = b.h !== 'joueur' && b.h.p.genre === 'F';
+  const avisTexte = chef ? (b.avis >= REGLAGES.relations.paliers.ami ? `${qui} l'apprécie` : b.avis <= REGLAGES.relations.paliers.mefiant ? `${qui} se méfie de ${f ? 'elle' : 'lui'}, mais personne de mieux` : '') : '';
+  const morceaux = [b.raisons.length ? `${f ? 'elle' : 'il'} est ${b.raisons.join(', ')}` : '', avisTexte].filter(Boolean);
   return { h: b.h, raison: morceaux.length ? morceaux.join(' et ') : candidats.length > 1 ? 'les candidats se valaient : le hasard a tranché' : 'le seul candidat' };
 }
 
@@ -80,6 +87,16 @@ export function annonces(soc: Societe, royaume?: string, jour = 0): Annonce[] {
   return r;
 }
 
+/** Le joueur prend une place (la louée, l'adoubement, la chaise musicale, la triche : une seule façon) : il quitte l'ancienne. */
+export function donnerPlaceAuJoueur(soc: Societe, pl: Place, nomDeLaPlace?: string): void {
+  const j = soc.joueur;
+  if (!j) return;
+  if (j.place && j.place.place !== pl && j.place.place.titulaire === 'joueur') { j.place.place.titulaire = null; j.place.place.libreDepuis = Math.floor(soc.heureVue / 24) + 1; }
+  pl.titulaire = 'joueur';
+  const tr = soc.placeur.travail({ id: 'joueur', prenom: 'toi', nom: '', genre: 'H', age: 20, royaume: pl.royaume as Pnj['royaume'], lieu: '', role: pl.role, grade: pl.grade, maison: '', travail: pl.travail, richesse: 'pauvre', oeufs: 0, outil: 0 }, [j.x, j.y]);
+  j.place = { place: pl, point: tr?.points[0] ?? [j.x, j.y], nom: nomDeLaPlace ?? tr?.nom ?? pl.travail ?? pl.role };
+}
+
 /** Prendre une place (PNJ ou joueur) : on en prend le rôle, le grade, le lieu de travail et, s'il y en a un, le logement. */
 export function prendrePlace(soc: Societe, eco: Economie, habitants: Habitant[], h: Habitant, pl: Place): void {
   pl.titulaire = h.p.id;
@@ -99,15 +116,18 @@ export function chaiseMusicale(soc: Societe, habitants: Habitant[], eco: Economi
       const i = echelle.indexOf(pl.grade);
       if (i < 0 || i === echelle.length - 1) continue;
       // Celui du grade juste en dessous, dans le même royaume (ou la même bande), que choisit le chef (traits et appréciation).
+      // (Qui peut la prendre : il peut agir ; le joueur aussi, s'il tient la place du dessous.)
       const dessous = soc.places.filter((x) => x.titulaire && x.role === pl.role && x.royaume === pl.royaume && x.camp === pl.camp && x.grade === echelle[i + 1]);
-      const candidats = dessous.map((x) => habitants.find((h) => h.p.id === x.titulaire)!).filter((h) => h && !h.eco.mort);
+      const candidats: Candidat[] = dessous.map((x) => (x.titulaire === 'joueur' ? 'joueur' : habitants.find((h) => h.p.id === x.titulaire)!))
+        .filter((c) => (c === 'joueur' ? !soc.joueur?.prisonnier && !soc.joueur?.mort : !!c && peutAgir(c, horloge.t)));
       const choix = choisir(soc, habitants, pl, candidats);
       if (!choix) continue;
       const h = choix.h;
-      const ancienne = soc.places.find((x) => x.titulaire === h.p.id)!;
+      const ancienne = soc.places.find((x) => x.titulaire === idDe(h))!;
       ancienne.titulaire = null; ancienne.libreDepuis = lireHeure(horloge).jour;
-      prendrePlace(soc, eco, habitants, h, pl);
-      noter(soc, horloge, `${nom(h)} monte : ${pl.grade} (${pl.role}, ${pl.royaume}) : ${choix.raison}`);
+      if (h === 'joueur') { donnerPlaceAuJoueur(soc, pl); soc.evenementsJoueur.push(`Tu montes en grade : ${pl.grade} (${pl.role}, ${pl.royaume}) — ${choix.raison}.`); }
+      else prendrePlace(soc, eco, habitants, h, pl);
+      noter(soc, horloge, `${nomDe(h)} monte : ${pl.grade} (${pl.role}, ${pl.royaume}) : ${choix.raison}`);
       bouge = true;
     }
     if (!bouge) break;
@@ -134,15 +154,19 @@ export function quittentUnePlaceQuiNeNourritPas(soc: Societe, habitants: Habitan
   for (const h of vivants(habitants)) {
     if (['journalier', 'bandit', 'noblesse', 'garde', 'intendant', 'marchand'].includes(h.p.role)) continue;
     if (h.eco.joursAffame < V.joursAvantDeQuitter || h.eco.bourse >= REGLAGES.economie.journee || jour - (h.vie.placeLe ?? -99) < V.joursPourEssayer) continue;
-    const pl = soc.places.find((x) => x.titulaire === h.p.id);
-    if (!pl) continue;
-    pl.titulaire = null; pl.libreDepuis = jour;
     const metier = h.p.role;
-    h.p.role = 'journalier'; h.p.grade = null; h.p.travail = null;
-    if (pl.logement && h.p.maison === pl.logement) emmenager(soc, habitants, h, TAVERNES[h.p.royaume]); else placer(h, soc.placeur, occupantsDe(habitants, h.p.maison).filter((o) => o !== h).length);
-    rattacher(eco, h); h.vie.sansPlaceDepuis = jour;
-    noter(soc, horloge, `${nom(h)} quitte sa place (${metier}, ${h.p.royaume}) : elle ne ${il(h) === 'elle' ? "la" : 'le'} nourrit plus (Quand ${il(h)} a faim depuis des jours · Si ${il(h)} n'a plus le sou · Alors ${il(h)} redevient journali${il(h) === 'elle' ? 'ère' : 'er'})`);
+    quitterSaPlace(soc, habitants, eco, horloge, h, `${nom(h)} quitte sa place (${metier}, ${h.p.royaume}) : elle ne ${il(h) === 'elle' ? "la" : 'le'} nourrit plus (Quand ${il(h)} a faim depuis des jours · Si ${il(h)} n'a plus le sou · Alors ${il(h)} redevient journali${il(h) === 'elle' ? 'ère' : 'er'})`);
   }
+}
+
+/** Quitter sa place (une seule façon, pour toutes les raisons) : on redevient journalier ; on quitte le logement de fonction ; la place s'annonce. */
+export function quitterSaPlace(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, h: Habitant, texte: string): void {
+  const jour = lireHeure(horloge).jour, pl = soc.places.find((x) => x.titulaire === h.p.id);
+  if (pl) { pl.titulaire = null; pl.libreDepuis = jour; }
+  h.p.role = 'journalier'; h.p.grade = null; h.p.travail = null;
+  if (pl?.logement && h.p.maison === pl.logement) emmenager(soc, habitants, h, TAVERNES[h.p.royaume]); else placer(h, soc.placeur, occupantsDe(habitants, h.p.maison).filter((o) => o !== h).length);
+  rattacher(eco, h); h.vie.sansPlaceDepuis = jour;
+  noter(soc, horloge, texte);
 }
 
 /** Les métiers qu'on quitte pour une place qui rapporte plus (pas la garde ni la cour : on y monte par les grades). */
@@ -202,7 +226,7 @@ export function migrations(soc: Societe, habitants: Habitant[], horloge: Horloge
   const cherchent = (r: string) => vivants(habitants).filter((h) => h.p.role === 'journalier' && h.p.royaume === r && ageDe(h, horloge) >= V.ageMigration).length;
   const manque: Record<string, number> = {};
   for (const r of Object.keys(TAVERNES)) manque[r] = libres(r) - cherchent(r);
-  for (const h of vivants(habitants)) {
+  for (const h of quiPeuventAgir(habitants, horloge.t)) {
     // Un journalier adulte sans maison à lui (à la taverne, ou encore chez ses parents), qui n'est pas casanier.
     if (h.p.role !== 'journalier' || h.vie.commande || aLeTrait(h.vie.traits, 'casanier') || maisonA(soc, h.p.id) || h.p.conjoint || ageDe(h, horloge) < V.ageMigration) continue;
     if (jour - h.vie.sansPlaceDepuis < V.joursAvantMigration || manque[h.p.royaume] >= 0) continue;

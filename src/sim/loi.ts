@@ -155,7 +155,7 @@ export function frapper(m: Monde): string {
 /** À chaque pas : ceux qui se battent contre le joueur le suivent et frappent ; les gardes qui le voient, s'il est recherché, le somment ou le poursuivent. */
 export function combatsDuJoueur(m: Monde): void {
   const j = m.joueur, t = m.horloge.t;
-  if (j.koJusqua !== null) return;
+  if (j.koJusqua !== null || j.mort || j.prisonnier) return;
   const cadence = L.cadence * (REGLAGES.dureeJournee / 600);
   for (const h of m.habitants) {
     const r = h.vie.reaction;

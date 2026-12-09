@@ -46,7 +46,10 @@ export interface Annonce {
   texte: string;
 }
 
-export interface Tournee { royaume: string; collecteur: string; escorte: string | null; etapes: { maison: string; nom: string; point: Pt }[]; i: number; leve: number; maisons: number; taux: number; depuis: number }
+export interface Tournee { royaume: string; collecteur: string; escorte: string | null; etapes: { maison: string; nom: string; point: Pt; boutique?: string }[]; i: number; leve: number; maisons: number; taux: number; depuis: number }
+
+/** La paie du roi (décidé après les tests de la V1 : c'est le travail du capitaine) : il va prendre l'argent au trésor, puis le porte à chacun. */
+export interface Paie { royaume: string; payeur: string; aPayer: string[]; aPris: boolean; payes: number; depuis: number }
 
 export interface Interaction { n: number; a: string; b: string; sorte: 'boivent' | 'disputent'; jusqua: number; ou: Pt }
 
@@ -63,8 +66,10 @@ export interface Societe {
   embuscades: Embuscade[];
   /** Les tournées de l'impôt en cours (v0.8). */
   tournees: Tournee[];
+  /** Les tournées de la paie en cours. */
+  paies: Paie[];
   /** Le joueur, pour la tournée de l'impôt (sa maison, sa bourse) ; branché par le monde. */
-  joueur?: { bourse: number; x: number; y: number };
+  joueur?: { bourse: number; x: number; y: number; paieDue?: { royaume: string; k: number } | null };
   /** Ce qui arrive au joueur du fait de la société (le monde le lui dit). */
   evenementsJoueur: string[];
   /** Le graphe des relations (v0.7) : qui pense quoi de qui (le joueur aussi, sous l'id « joueur »). */
@@ -119,7 +124,7 @@ export function creerSociete(habitants: Habitant[], placeur: Placeur, plage: Pt,
   let graineCourante = graine;
   const hasard = () => { graineCourante = (graineCourante + 0x6d2b79f5) | 0; let t = graineCourante; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   return {
-    maisons, places, ardoise: nouvelleArdoise(), relations: premieresRelations(habitants), interactions: [], chantiers: nouveauxChantiers(), loi: nouvelleLoi(), embuscades: [], tournees: [], evenementsJoueur: [], placeur, plage, heureVue: -1, dernierNaufrage: -999, prochaineInteraction: 1, hasard, journal: [],
+    maisons, places, ardoise: nouvelleArdoise(), relations: premieresRelations(habitants), interactions: [], chantiers: nouveauxChantiers(), loi: nouvelleLoi(), embuscades: [], tournees: [], paies: [], evenementsJoueur: [], placeur, plage, heureVue: -1, dernierNaufrage: -999, prochaineInteraction: 1, hasard, journal: [],
     stats: { naissances: 0, vieillesse: 0, faim: 0, couples: 0, migrations: 0, naufrages: 0, places: 0, maisons: 0, parTerre: 0, violence: 0, bandits: 0, retours: 0 },
   };
 }

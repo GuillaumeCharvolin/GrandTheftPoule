@@ -29,5 +29,6 @@
 
 La question de fond de l'utilisateur (« beaucoup de fonctions ont été très simplifiées : exprès, manque de temps ou manque de contexte ? ») et la réponse : voir `refonte/choix-provisoires.md`, en tête.
 
-### Lot 2
-- 
+### Lot 2 — plus rien à distance
+- « J'ai vendu un poisson à un marchand, mais il ne l'a pas dans son inventaire » : il allait dans le stock du marché du royaume (une caisse du trésor). **Refait** : chaque marchand a son étal, à lui (sa bourse, sa marchandise), visible dans sa fiche (triche).
+- « Reste-t-il des triches ? L'intendant passe-t-il chez tout le monde ? Le capitaine paie-t-il sans bouger ? » : Claude a listé tout ce qui se faisait à distance ; l'utilisateur a tranché (`refonte/seance-economie.md` §9). **Fait** : la boutique sans patron (chacun se paie le soir selon ses heures), l'étal du marchand, le cadeau de naissance, demander à manger à quelqu'un qui t'apprécie, la paie portée par le capitaine (le joueur aussi), l'impôt seulement là où passe l'intendant. **Reste** (dans l'ordre) : l'épée, les matières des chantiers, l'achat d'une maison, la vente de l'héritage, la poule usée ; et une séance pour régler les relations (que tout le royaume ne devienne pas ami). 

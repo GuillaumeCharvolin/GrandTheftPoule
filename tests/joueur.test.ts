@@ -17,7 +17,7 @@ it('le naufragé : du bois à la main, vendu au marché, un pain acheté et mang
   for (let k = 0; k < 8000 && compter(j.sac, 'buche') < 5; k++) recolterJoueur(m, 0.1);
   expect(compter(j.sac, 'buche')).toBe(5);
   // Au marché des plaines, on vend le bois, puis on achète un pain.
-  const marche = m.economie.boutiques.find((b) => b.id === 'marche_plaines')!;
+  const marche = m.economie.boutiques.find((b) => b.marche && b.royaume === 'plaines')!;
   expect(vendreJoueur(m, marche, 'buche', 5)).toBe(5);
   expect(j.bourse).toBeGreaterThan(0);
   const moulin = m.economie.boutiques.find((b) => b.id.startsWith('moulin') && (b.stock.pain ?? 0) > 0)!;
@@ -30,7 +30,7 @@ it('le naufragé : du bois à la main, vendu au marché, un pain acheté et mang
 it("une besace achetée se met sur le dos : 12 cases", () => {
   const m = creerMonde(), j = m.joueur;
   j.bourse = 5000;
-  const marche = m.economie.boutiques.find((b) => b.id === 'marche_plaines')!;
+  const marche = m.economie.boutiques.find((b) => b.marche && b.royaume === 'plaines')!;
   expect(acheterJoueur(m, marche, 'besace', 1)).toBe(1);
   expect(j.sac.taille).toBe('besace');
   expect(j.sac.cases.length).toBe(12);

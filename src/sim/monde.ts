@@ -44,6 +44,8 @@ export interface Monde {
     attend: boolean;
     /** Les heures passées à son poste aujourd'hui (le garde est payé s'il y est allé, décidé : ce qui se fait avec les mains demande sa présence). */
     aSonPoste: number; joursAbsent: number;
+    /** Sa paie du jour, que le capitaine doit lui apporter (après les tests de la V1 : plus de paie à distance). */
+    paieDue?: { royaume: string; k: number } | null;
     /** Ses traits (v0.7 : il en gagne en jouant ; au départ, aucun : « on verra plus tard », décidé) et sa pratique. */
     traits: string[]; pratique: Record<string, number>;
     /** Son carnet (v0.7) : ce qu'il a vu et appris, avec où et quand. */
@@ -191,15 +193,15 @@ export function annoncer(m: Monde, texte: string): void {
 function sonPoste(m: Monde, pas: number): void {
   const j = m.joueur, pl = j.place;
   // La noblesse (V1) : payée chaque matin (elle siège à la cour quand elle le veut).
-  if (pl && pl.place.role === 'noblesse') { const { heure } = lireHeure(m.horloge), avant = lireHeure({ t: m.horloge.t - pas }).heure; if (avant < 7 && heure >= 7) { const r = pl.place.royaume, k = Math.min(REGLAGES.economie.paie * (pl.place.grade === 'roi' ? 3 : 1), m.economie.tresors[r]); m.economie.tresors[r] -= k; j.bourse += k; } return; }
+  if (pl && pl.place.role === 'noblesse') { const { heure } = lireHeure(m.horloge), avant = lireHeure({ t: m.horloge.t - pas }).heure; if (avant < 7 && heure >= 7) j.paieDue = { royaume: pl.place.royaume, k: REGLAGES.economie.paie * (pl.place.grade === 'roi' ? 3 : 1) }; return; }
   if (!pl || pl.place.role !== 'garde') return;
   const { heure } = lireHeure(m.horloge), avant = lireHeure({ t: m.horloge.t - pas }).heure;
   if (heure >= 8 && heure < REGLAGES.journee.finTravail && Math.hypot(pl.point[0] - j.x, pl.point[1] - j.y) < REGLAGES.vie.porteePlace) j.aSonPoste += pas / (REGLAGES.dureeJournee / 24);
   if (avant < 7 && heure >= 7) {
     const r = pl.place.royaume;
     if (j.aSonPoste >= 1) {
-      const k = Math.min(REGLAGES.economie.paie, m.economie.tresors[r]); m.economie.tresors[r] -= k; j.bourse += k; j.joursAbsent = 0;
-      annoncer(m, `L'intendant te paie : ${k} œufs d'or (tu étais à ton poste hier).`);
+      j.paieDue = { royaume: r, k: REGLAGES.economie.paie }; j.joursAbsent = 0;
+      annoncer(m, `Tu étais à ton poste hier : le capitaine t'apportera ta paie aujourd'hui.`);
     } else if (++j.joursAbsent >= REGLAGES.vie.joursAbsentMax) {
       pl.place.titulaire = null; pl.place.libreDepuis = lireHeure(m.horloge).jour; j.place = null; j.joursAbsent = 0;
       annoncer(m, `Le capitaine a donné ta place à un autre : tu n'étais pas à ton poste.`);

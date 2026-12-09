@@ -2,7 +2,7 @@
 // ce qui manque au marché s'écrit sur l'ardoise (les « grandes commandes »). Qui paie : le propriétaire qui agrandit sa maison
 // avec son épargne, ou le roi, quand le trésor déborde (décidé : selon ce qui manque ; construire crée des places).
 import type { Boutique, Economie } from './economie';
-import { prixVente } from './economie';
+import { prixVente, venteDans } from './economie';
 import type { Pt } from './geo';
 import type { Habitant } from './habitants';
 import type { IdObjet } from './objets';
@@ -39,11 +39,11 @@ export function besoinDe(sorte: 'agrandir' | 'place' | 'ouvrage', stade = 1): { 
   return { matieres: { ...a.matieres }, heures: a.heures };
 }
 
-/** Son budget : les matières au prix du marché, le travail du constructeur, et une marge. */
+/** Son budget : les matières au prix du royaume, et une marge (le constructeur, lui, est payé par le roi comme un garde : décidé après les tests de la V1). */
 export function budgetDe(eco: Economie, royaume: string, b: { matieres: Partial<Record<IdObjet, number>>; heures: number }): number {
-  const marche = eco.boutiques.find((x) => x.marche && x.royaume === royaume) ?? eco.boutiques.find((x) => x.marche)!;
-  const mat = Object.entries(b.matieres).reduce((s, [id, n]) => s + prixVente(eco, marche, id as IdObjet) * n!, 0);
-  return Math.ceil((mat + b.heures * C.paieHeure) * C.marge);
+  const r = (royaume in eco.prix ? royaume : 'plaines') as Boutique['royaume'];
+  const mat = Object.entries(b.matieres).reduce((s, [id, n]) => s + venteDans(eco, r, id as IdObjet) * n!, 0);
+  return Math.ceil(mat * C.marge);
 }
 
 /** Ouvrir un chantier : le payeur met le budget dans sa caisse. */
@@ -92,7 +92,6 @@ export function avancerChantiers(ch: Chantiers, eco: Economie, habitants: Habita
       };
       if (h24 >= 8 && h24 < REGLAGES.journee.finTravail && Math.hypot(cons.x - c.point[0], cons.y - c.point[1]) < 1.5) {
         c.heures -= facteurTravail(cons.vie.traits, 'constructeur');
-        const paie = Math.min(C.paieHeure, b.caisse); b.caisse -= paie; cons.eco.bourse += paie;
       }
     }
     if (pret && c.heures <= 0) {

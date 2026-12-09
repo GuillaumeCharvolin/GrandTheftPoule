@@ -17,7 +17,7 @@ Et un rythme rapide (v0.6 → V1 d'une traite, « la règle la plus simple » à
 |---|---|---|
 | Les récoltes gonflées (le fermier fait ~160 gerbes par jour avec un outil en bois) | l'île produit 3 à 4 fois ce qu'elle mange | **retirer** (des quantités crédibles) |
 | Le trésor paie chaque matin les artisans, les taverniers, l'intendance et les journaliers adultes | leurs métiers ne les font pas vivre | **retirer** (seule la garde et la cour sont payées par le roi, décidé) |
-| Le marché du royaume est renfloué par le trésor chaque matin | les ventes ne suffisent pas | **retirer** ou garder comme « marchand d'État » qui a sa propre caisse |
+| Le marché du royaume est renfloué par le trésor chaque matin | les ventes ne suffisent pas | **retiré** (lot 2) : chaque marchand a son étal, avec sa bourse (`seance-economie.md` §9) |
 | Le marchand d'État importe de la nourriture quand son marché en manque | des famines | **retirer** (ce sont les marchands itinérants qui doivent le faire) |
 | Les « chantiers du roi » détruisent chaque jour 20 % du bois, de la pierre, du fer, de la laine et du lin du marché | personne n'a vraiment besoin de ces matières | **retirer** (une vraie demande : chantiers, outils, chauffage ?) |
 | Le trésor qui déborde est versé au marché ; un royaume riche paie jusqu'à ×4 | l'or de la poule s'entasse | **à revoir** avec la séance |

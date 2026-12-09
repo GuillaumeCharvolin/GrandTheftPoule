@@ -206,6 +206,7 @@ export class HudScene extends Phaser.Scene {
         `Traits : ${h.vie.traits.map((t) => nomTrait(t, p.genre)).join(', ') || 'aucun'}`,
         `Fait : ${h.intention?.activite ?? '…'}`,
         `Bourse : ${oeufs(h.eco.bourse)} · faim ${h.eco.faim.toFixed(0)} · outil palier ${h.eco.outil.palier} · sac : ${h.eco.sac.cases.filter(Boolean).map((c) => `${OBJETS[c!.id].icone}${c!.n}`).join(' ') || 'vide'}`,
+        ...m.economie.boutiques.filter((b) => b.tenanciers.includes(h)).map((b) => `${b.proprio ? 'Son étal' : `Boutique (à ceux qui y travaillent) : ${b.nom}`} · ${b.proprio ? 'sa bourse' : `caisse ${oeufs(b.caisse)}`} · stock : ${(Object.entries(b.stock) as [keyof typeof OBJETS, number][]).filter(([, n]) => n > 0).map(([id, n]) => `${OBJETS[id].icone}${n}`).join(' ') || 'vide'}`),
         `Pourquoi : ${h.intention?.raison ?? '…'}`,
         '(clic ailleurs : revenir au joueur)',
       ].join('\n'));

@@ -258,7 +258,7 @@ export const REGLAGES = {
     place: { matieres: { buche: 15, pierre: 5 }, heures: 30 },
     /** Un ouvrage (une muraille, un pont, une route : décidé, « le roi décide de ce qu'on construit » ; il remet l'or en circulation). */
     ouvrage: { matieres: { pierre: 30, buche: 20 }, heures: 50 },
-    paieHeure: 2, marge: 1.3,
+    marge: 1.3,
     /** Le roi construit quand le trésor dépasse… (décidé : quand il déborde) ; au plus… chantiers du roi à la fois. */
     tresorPourConstruire: 300, chantiersDuRoiMax: 3,
     /** …et un chantier de plus à la fois par… œufs du trésor au-delà. */
@@ -278,6 +278,8 @@ export const REGLAGES = {
     paliers: { ennemi: -50, hostile: -20, mefiant: -5, ami: 25, proche: 55 },
     /** Les actes : livrer une commande, acheter ou vendre, parler (une fois par jour), se mettre en couple, être choisi. */
     livrer: 15, commercer: 2, parler: 3,
+    /** Recevoir à manger de quelqu'un, quand on a faim (après les tests de la V1). */
+    donner: 10,
     /** Le soir, deux amis (ou deux ennemis) ensemble ont, chaque heure, cette chance de boire ensemble (de se disputer : l'avis baisse de…). */
     chanceDeSeVoir: 0.25, dispute: 3,
     /** On voit deux personnes boire ensemble ou se disputer à moins de… unités (et on l'apprend). */

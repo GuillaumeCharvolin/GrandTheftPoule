@@ -2,6 +2,31 @@
 
 > À chaque incrément, Claude ajoute ici des scénarios précis à jouer, avec l'adresse de départ et ce qu'il faut observer.
 
+## Après les tests de la V1 — lot 2 : plus rien à distance
+> **Nouveau** : les boutiques sont à ceux qui y travaillent (chacun se paie le soir selon ses heures) ; **chaque marchand a son étal** (sa bourse, sa marchandise) ; **le cadeau de naissance** ; **demander à manger** à quelqu'un qui t'apprécie ; **le capitaine porte la paie** ; **l'impôt seulement là où passe l'intendant**. Tout se voit en mode triche (F2, clic sur un habitant pour le suivre).
+
+### M1. L'étal du marchand
+- **Adresse** : …/v0.3/?x=93.4&y=62.3&heure=10 (la place des plaines)
+- **À faire** : F2, clic sur Perrine (la marchande). Vends-lui un poisson ou une gerbe (E, commercer).
+- **À observer** : sa fiche montre « Son étal · sa bourse · stock : … » ; après ta vente, ce que tu as vendu apparaît dans **son** stock, et sa bourse a baissé d'autant.
+
+### M2. La boutique sans patron
+- **Adresse** : …/v0.3/?x=92.6&y=63.4&heure=16 (l'outillerie des plaines)
+- **À faire** : F2, clic sur un outilleur ; N (attendre) jusqu'au soir.
+- **À observer** : « Boutique (à ceux qui y travaillent) : … · caisse … · stock … » ; vers 17 h, chaque outilleur encore là voit sa bourse monter (sa part, selon ses heures) et la caisse redescendre vers 60. Le matin, plus personne ne remet de sa bourse dans la caisse.
+
+### M3. La paie du capitaine
+- **Adresse** : …/v0.3/?x=93.4&y=62.3&heure=6 (les plaines, avant 7 h)
+- **À faire** : F2, clic sur Aymeric (le capitaine), puis attends 7 h.
+- **À observer** : « va prendre la paie au trésor » (il va au château), puis « porte la paie (…) » : il va voir chaque garde, chaque noble, chaque clerc, le plus proche d'abord ; la bourse de chacun monte quand il le rejoint. Un garde que le capitaine ne voit pas de la journée n'est pas payé (trois jours de suite : il quitte la garde).
+
+### M4. Demander à manger
+- **En triche**, suis un journalier sans le sou ou un enfant qui vient de naître (« naissance : … » dans le journal F2).
+- **À observer** : l'enfant naît avec quelques dizaines d'œufs d'or et un ou deux repas (le cadeau de ses parents) ; quand quelqu'un a faim et n'a plus rien, « 🙏 va demander à manger (…) » : il rejoint celui qui l'apprécie le plus (souvent un parent), qui lui donne un repas s'il en a plus d'un.
+
+### M5. L'impôt là où passe l'intendant
+- **À observer** (en triche, le journal, un jour multiple de 5) : la tournée passe par les maisons **et les boutiques** ; « fin de la tournée … (N pas visitées : elles ne paient pas) » si elle n'a pas fini à 20 h.
+
 ## Après les tests de la V1 — lot 1 : voir et être vu, le confort, le comptoir, l'économie refondue
 > **Nouveau** : la **vue du MVP** (chacun regarde quelque part : la flèche au sol ; un PNJ voit un cercle devant lui, rien dans son dos, coupé par les murs) ; **l'œil** (jaune : te verrait ; rouge : t'a vu) ; **le cercle jaune** sous la cible, avec les touches et les témoins ; **V : voler, de dos** ; **les cœurs**, les **textes qui montent**, **N : attendre** ; mode triche : **B** (la vue des PNJ), **G** (traverser les murs), **M** (la carte, avec 🐔) ; **le comptoir et l'établi** ; **l'économie refondue** (des œufs d'or de poche ; des récoltes à la mesure des besoins).
 

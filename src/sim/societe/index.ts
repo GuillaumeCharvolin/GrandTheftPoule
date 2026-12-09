@@ -12,7 +12,7 @@ import { echeances, ecrireCommandes, livraisonsPnj } from '../ardoise';
 import { V, type Societe, heureEnsemble, ageDe, vivants } from './commun';
 import { annonces, chaiseMusicale, louee, migrations, quittentUnePlaceQuiNeNourritPas } from './places';
 import { enterrer, maisonsAVendre, enfantsQuiPartent, couples, naissances, lits, naufrages } from './familles';
-import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, commencerTournees, avancerTournees, quittentFauteDePaie, reserveDeLaGarde } from './pouvoir';
+import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, commencerTournees, avancerTournees, quittentFauteDePaie, reserveDeLaGarde, commencerPaies, avancerPaies } from './pouvoir';
 
 export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, joueur?: Personne & { x: number; y: number }): void {
   const { jour: jourCourant, heure: heureCourante } = lireHeure(horloge);
@@ -23,6 +23,7 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
     if (Math.hypot(h.x - h.taverne[0], h.y - h.taverne[1]) < 2) h.vie.louee = jourCourant;
   }
   avancerTournees(soc, habitants, eco, horloge);
+  avancerPaies(soc, habitants, eco, horloge);
   const heureAbs = Math.floor(horloge.t / (REGLAGES.dureeJournee / 24));
   if (heureAbs === soc.heureVue) return;
   soc.heureVue = heureAbs;
@@ -48,6 +49,7 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   if (h24 === 10) { proprietairesQuiAgrandissent(soc, habitants, eco, horloge); if (jour % 5 === 2) leRoiConstruit(soc, habitants, eco, horloge); }
   if (h24 === 9 && jour % 5 === 0) commencerTournees(soc, habitants, eco, horloge);
   if (h24 === 6 && jour % 5 === 1) reserveDeLaGarde(soc, habitants, eco, horloge);
+  if (h24 === 7) commencerPaies(soc, habitants, horloge);
   if (h24 === 8) quittentFauteDePaie(soc, habitants, eco, horloge);
   if (h24 === 6) { chaiseMusicale(soc, habitants, eco, horloge); naufrages(soc, habitants, horloge, jour); }
   // Le capitaine recrute : les journaliers le savent (ils iront s'acheter une arme).

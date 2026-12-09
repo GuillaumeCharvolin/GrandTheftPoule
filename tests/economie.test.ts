@@ -14,8 +14,8 @@ const JOURS = Number((globalThis as unknown as { process?: { env: Record<string,
 
 it(`${JOURS} jours sans joueur : personne ne meurt de faim, l'or circule`, async () => {
   const m = creerMonde(), D = REGLAGES.dureeJournee, eco = m.economie;
-  // L'économie seule (sans la société) : pas de tournée de l'intendant, l'impôt est prélevé d'un coup, comme avant la v0.8.
-  eco.tourneeImpot = false;
+  // L'économie seule (sans la société) : pas de tournée de l'intendant ni de capitaine, l'impôt et la paie se font d'un coup.
+  eco.tourneeImpot = false; eco.paieParCapitaine = false;
   const total = () => Object.values(ouEstLOr(eco, m.habitants)).reduce((a, b) => a + b, 0) + m.habitants.reduce((a, h) => a + (h.p.role === 'bandit' ? 0 : 0), 0);
   const depart = total();
   // Ce que l'île consomme par jour (production.ts) : à comparer à ce qui se récolte (les rendements de reglages.ts).

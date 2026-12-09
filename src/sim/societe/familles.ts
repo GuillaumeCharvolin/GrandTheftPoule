@@ -1,15 +1,15 @@
 // Les familles (S12, S13) : la mort et l'héritage, les maisons à vendre, les enfants qui partent, les couples,
 // les naissances, les lits de la taverne, les naufragés.
 import { PNJ, type Pnj } from '../donnees';
-import { vendreA, type Economie } from '../economie';
+import { etalDe, replierEtal, vendreA, type Economie } from '../economie';
 import { hash, type Pt } from '../geo';
 import { nouvelHabitant, nom, type Habitant } from '../habitants';
-import { ajouter, OBJETS, place } from '../objets';
+import { ajouter, meilleurRepas, OBJETS, place, repasDansLeSac, retirer } from '../objets';
 import { REGLAGES } from '../reglages';
 import { a as aLeTrait, ajouterTrait, traitsDeNaissance } from '../traits';
-import { avisDe, palier } from '../relations';
+import { avisDe, connaitre, palier } from '../relations';
 import { lireHeure, type Horloge } from '../temps';
-import { V, type Societe, TAVERNES, NOMS_NAUFRAGES, jourDe, ageDe, vivants, il, maisonA, occupantsDe, estTaverne, noter, emmenager } from './commun';
+import { V, type Societe, TAVERNES, NOMS_NAUFRAGES, jourDe, ageDe, vivants, il, maisonA, occupantsDe, estTaverne, noter, emmenager, personne } from './commun';
 import { annonces } from './places';
 
 /** Quand quelqu'un meurt · Alors ses œufs, ses affaires et sa maison vont au conjoint, sinon aux enfants, sinon au roi (décidé) ; sa place se libère. */
@@ -31,6 +31,9 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
   } else eco.tresors[h.p.royaume] += bourse;
   // Les affaires : la nourriture va dans le sac de l'héritier ; le reste est vendu au marché pour lui (v0.8 : sinon les sacs se remplissent
   // d'héritages et l'on ne peut plus acheter à manger).
+  // Le marchand mort : son étal est replié (sa marchandise rejoint ses affaires).
+  const etal = etalDe(eco, h);
+  if (etal) replierEtal(eco, etal);
   if (heritiers[0]) {
     const her = heritiers[0], marche = eco.boutiques.find((b) => b.marche && b.royaume === her.p.royaume) ?? eco.boutiques.find((b) => b.marche);
     for (const c of h.eco.sac.cases) {
@@ -154,6 +157,13 @@ export function naissances(soc: Societe, habitants: Habitant[], horloge: Horloge
     const h = nouvelHabitant(p, soc.placeur, rang, jourDe(horloge) - V.ageNaissance * V.anneeEnJours, undefined, true, traitsDeNaissance(soc.hasard, [a, b].map((x) => ({ traits: x.vie.traits, role: x.p.role }))));
     h.vie.sansPlaceDepuis = jourDe(horloge);
     habitants.push(h);
+    // Le cadeau de naissance (décidé après les tests de la V1) : les parents lui donnent l'épargne gardée pour lui, et un repas chacun ;
+    // il peut vivre dès le premier jour. Et ils se connaissent (la famille).
+    let don = V.reservePourEnfant;
+    for (const x of [a, b]) { const k = Math.min(x.eco.bourse, Math.ceil(don / 2), don); x.eco.bourse -= k; h.eco.bourse += k; don -= k; }
+    for (const x of [a, b]) { const k = Math.min(don, x.eco.bourse); x.eco.bourse -= k; h.eco.bourse += k; don -= k; }
+    for (const x of [a, b]) { const id = meilleurRepas(x.eco.sac); if (id && repasDansLeSac(x.eco.sac) >= 2) { retirer(x.eco.sac, id, 1); ajouter(h.eco.sac, id, 1); } }
+    for (const x of [a, b]) { connaitre(soc.relations, personne(x), personne(h)); connaitre(soc.relations, personne(h), personne(x)); }
     soc.stats.naissances++;
     noter(soc, horloge, `naissance : ${nom(h)}, enfant de ${nom(a)} et ${nom(b)} (${m.nom}, stade ${m.stade})`);
   }

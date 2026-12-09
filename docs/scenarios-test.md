@@ -2,6 +2,28 @@
 
 > À chaque incrément, Claude ajoute ici des scénarios précis à jouer, avec l'adresse de départ et ce qu'il faut observer.
 
+## V2 — la sauvegarde, le combat entre PNJ, la guerre, le joueur roi
+> **Nouveau** : **la sauvegarde** (automatique à l'aube ; au lancement, on reprend sa partie ; N : « recommencer la journée », « nouvelle partie ») ; **le combat entre PNJ** comme le MVP (on s'approche, on frappe, les PV baissent ; les embuscades et les arrestations sont de vrais combats) ; **la guerre** (les rois qui se fâchent, la déclaration et les alliances, les raids, les prisonniers, « casser », la paix) ; **le joueur roi ou capitaine** décide en allant voir quelqu'un. Triche (F2) : **K** devenir roi ici, **J** devenir capitaine ici ; la ligne « guerre : … ».
+
+### W1. La sauvegarde
+- **Adresse** : …/v0.3/ (une vraie partie, sans paramètres)
+- **À faire** : joue jusqu'au lendemain 6 h (ou N → demain matin).
+- **À observer** : « 💾 L'aube : la partie est sauvée. » Recharge la page : « On reprend ta partie (jour …, à l'aube) » ; tu es là où tu étais à l'aube, avec ta bourse.
+- **À faire** : N → « Recommencer la journée » (tout revient à l'aube) ; N → « Nouvelle partie » (le prologue repart).
+
+### W2. Le combat entre PNJ
+- **Adresse** : …/v0.3/?x=50&y=30&heure=10 (le petit massif, sur le chemin), en triche (F2) : regarde une embuscade (ligne « embuscades en cours ») ou suis un garde près d'un bandit recherché.
+- **À observer** : les bandits courent sur le passant et frappent (⚔) ; il rend les coups (garde, courageux, fort) ou s'enfuit (😱) ; assommé (💫), il se fait prendre sa bourse ; un garde qui voit un bandit recherché se jette sur lui et l'emmène au cachot.
+
+### W3. La guerre (et le joueur roi)
+- **Adresse** : …/v0.3/?x=93.4&y=62.3&heure=9 (la place des plaines), F2 puis **K** : tu es roi des plaines.
+- **À faire** : va à la caserne (au nord-ouest de la place), parle au capitaine Aymeric (E) : « ⚔ La guerre et la paix » → « Déclarer la guerre à port ». Puis « ⚔ Ordonner un raid » → « Raid contre port : piller le trésor ».
+- **À observer** : « ⚔ La guerre : plaines contre port… » ; la troupe part (6 gardes, bulle ⚔) ; en accéléré (+), suis-les jusqu'au port : les gardes du port se jettent sur eux, les habitants fuient (😱) ; « le raid de plaines pille le trésor de port » ; des prisonniers (⛓, « est prisonnier ») au cachot ; parfois un mort (une fois sur dix).
+- **À faire** : parle à l'intendante (Ermengarde, au château) : « 📜 L'impôt » (bas, haut…), « 🏗 Bâtir » (un champ de plus, agrandir une maison…).
+- **À faire** : au capitaine, « Demander la paix à port » : ton intendante part porter un tribut ; à son arrivée, « la paix entre plaines et port ».
+- **Sans tricher** : la poule enrichit les montagnes ; les deux autres rois les jalousent, s'allient et finissent par déclarer la guerre (ligne « guerre : … » en triche) : raids pour prendre la poule, piller, casser un lieu (il perd un palier : le roi le fait réparer), capturer le roi (il perd sa couronne).
+- **Dans un raid, tu peux mourir** (une fois sur dix) : « ☠ Tu es mort », N → recommencer la journée.
+
 ## Après les tests de la V1 — lot 2 : plus rien à distance
 > **Nouveau** : les boutiques sont à ceux qui y travaillent (chacun se paie le soir selon ses heures) ; **chaque marchand a son étal** (sa bourse, sa marchandise) ; **le cadeau de naissance** ; **demander à manger** à quelqu'un qui t'apprécie ; **le capitaine porte la paie** ; **l'impôt seulement là où passe l'intendant**. Tout se voit en mode triche (F2, clic sur un habitant pour le suivre).
 

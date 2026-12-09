@@ -55,6 +55,7 @@ it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
   console.log(`population hors bandits : départ ${avant}, min ${min}, max ${max}, fin ${gens()}`);
   const n = (re: RegExp) => lignes.filter((l) => re.test(l)).length;
   console.log(`sur toute la simulation : ${n(/quitte la garde/)} gardes partis faute de paie, ${n(/sans paie aujourd'hui/)} jours de paie incomplète, ${n(/quitte \w+ pour/)} migrations, ${n(/ouvre un chantier/)} chantiers du roi`);
+  console.log(`la guerre : ${JSON.stringify(soc.guerre.stats)}\n${soc.guerre.journal.filter((l) => /guerre :|paix|capturé|prend la poule/.test(l)).slice(-20).join('\n')}`);
   expect(or()).toBe(depart + JOURS * REGLAGES.economie.ponte);
   // Les commandes ne s'envolent pas (une commande échue revient mieux payée, mais plafonnée).
   for (const c of soc.ardoise.commandes) expect(c.prixUnite).toBeLessThanOrEqual(Math.ceil((PRIX_BASE[c.objet] ?? 1) * REGLAGES.economie.prixMax));

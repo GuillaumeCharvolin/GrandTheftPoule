@@ -2,6 +2,8 @@
 import Phaser from 'phaser';
 import type { Habitant } from '../sim/habitants';
 import { avancer, creerMonde, prologue, type Monde } from '../sim/monde';
+import { charger, sauver } from '../sim/sauvegarde';
+import { ecrireSauvegarde, lireSauvegarde } from './stockage';
 import { boutiqueProche, dormir, lirePanneau, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe } from '../sim/societe';
 import { pnjProche } from '../sim/dialogue';
@@ -38,17 +40,33 @@ export class IleScene extends Phaser.Scene {
   /** Le zoom choisi à la molette (le point de vue l'écarte, le temps d'y être). */
   zoomVoulu = 1;
   pret = false;
+  /** Le dernier jour sauvé à l'aube. */
+  private derniereAube = -1;
 
   constructor() { super('ile'); }
+
+  /** Sauver la partie (à l'aube, décidé : automatique). */
+  sauverMaintenant(): void {
+    if (this.monde.enPrologue) return;
+    const jour = Math.floor(this.monde.horloge.t / REGLAGES.dureeJournee) + 1;
+    void ecrireSauvegarde({ texte: sauver(this.monde), jour, quand: new Date().toISOString() });
+  }
 
   create(): void {
     const attente = this.add.text(20, 20, "L'île se dessine… puis elle vit quelques semaines sans toi (le prologue) : un instant.", { fontFamily: 'DejaVu Serif, serif', fontSize: '22px', color: '#f3ecd9' }).setScrollFactor(0);
     // On laisse s'afficher le message avant le gros calcul du terrain.
-    this.time.delayedCall(30, () => {
-      this.monde = creerMonde();
-      // Le prologue (V1) : l'île vit sans toi, puis tu débarques (pas dans les scénarios de test : ?x=…, ?jour=…, ?prologue=0).
+    this.time.delayedCall(30, async () => {
+      // La sauvegarde de l'aube (décidé) : on reprend là où l'on en était, sauf dans les scénarios de test (?x=…, ?jour=…) ou ?nouvelle.
       const q0 = new URLSearchParams(window.location.search);
-      if (!q0.has('x') && !q0.has('jour') && !q0.has('heure') && q0.get('prologue') !== '0') prologue(this.monde, Number(q0.get('prologue') ?? REGLAGES.prologue.jours));
+      const test = q0.has('x') || q0.has('jour') || q0.has('heure') || q0.has('prologue');
+      const sauve = test || q0.has('nouvelle') ? undefined : await lireSauvegarde();
+      let charge: Monde | null = null;
+      if (sauve) { attente.setText(`On reprend ta partie (jour ${sauve.jour}, à l'aube)…`); await new Promise((r) => setTimeout(r, 30)); try { charge = charger(sauve.texte); } catch (e) { console.error('sauvegarde illisible', e); } }
+      this.monde = charge ?? creerMonde();
+      // Le prologue (V1) : l'île vit sans toi, puis tu débarques (pas dans les scénarios de test : ?x=…, ?jour=…, ?prologue=0).
+      if (!charge && !q0.has('x') && !q0.has('jour') && !q0.has('heure') && q0.get('prologue') !== '0') prologue(this.monde, Number(q0.get('prologue') ?? REGLAGES.prologue.jours));
+      if (!charge && !test) this.sauverMaintenant();
+      this.derniereAube = Math.floor((this.monde.horloge.t - (6 / 24) * REGLAGES.dureeJournee) / REGLAGES.dureeJournee);
       this.idx = indexer(this.monde.terrain);
       (window as unknown as { monde: Monde }).monde = this.monde;
       attente.destroy();
@@ -268,6 +286,9 @@ export class IleScene extends Phaser.Scene {
     this.monde.triche.course = this.monde.triche.actif && k.SHIFT.isDown ? 8 : 1;
     if (this.hud?.panneauOuvert || this.monde.joueur.dort || this.monde.joueur.occupeJusqua !== null || this.monde.joueur.koJusqua !== null) { dx = 0; dy = 0; }
     avancer(this.monde, dt, dx, dy);
+    // L'aube (6 h) : la partie se sauve toute seule.
+    const aube = Math.floor((this.monde.horloge.t - (6 / 24) * REGLAGES.dureeJournee) / REGLAGES.dureeJournee);
+    if (aube !== this.derniereAube) { this.derniereAube = aube; if (!new URLSearchParams(window.location.search).has('x')) { this.sauverMaintenant(); this.hud?.dire("💾 L'aube : la partie est sauvée."); } }
     // Tenir E en forêt : récolter à la main.
     if (k.E.isDown && !dx && !dy && !this.hud?.panneauOuvert) {
       const id = recolterJoueur(this.monde, dt);

@@ -82,7 +82,7 @@ export interface Societe {
   heureVue: number;
   dernierNaufrage: number;
   prochaineInteraction: number;
-  hasard: () => number;
+  hasard: () => number; etatHasard: { graine: number };
   journal: string[];
   stats: { naissances: number; vieillesse: number; faim: number; couples: number; migrations: number; naufrages: number; places: number; maisons: number; parTerre: number; violence: number; bandits: number; retours: number };
 }
@@ -107,6 +107,11 @@ export const NOMS_ROLES: Record<string, string> = {
 /** Les noms de famille des naufragés (ils arrivent sans rien, pas même un nom d'ici). */
 export const NOMS_NAUFRAGES = ['Lépave', 'Radeau', 'Bourrasque', 'Varech', 'Dérive', 'Brisant', 'Sablon', 'Écume', 'Grève', 'Laisse'];
 
+/** Le hasard de la société (déterministe) ; son état est une donnée, pour qu'une sauvegarde le reprenne là où il en était. */
+export function faireHasard(etat: { graine: number }): () => number {
+  return () => { etat.graine = (etat.graine + 0x6d2b79f5) | 0; let t = etat.graine; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
 export function creerSociete(habitants: Habitant[], placeur: Placeur, plage: Pt, graine = 7): Societe {
   const donnees = (pnjJson as unknown as { maisons: { id: string; royaume: string; stade: number; proprietaire: string; fonction?: boolean }[] }).maisons;
   const maisons: Maison[] = donnees.map((m) => ({
@@ -121,10 +126,10 @@ export function creerSociete(habitants: Habitant[], placeur: Placeur, plage: Pt,
     const m = maisons.find((x) => x.id === p.maison);
     places.push({ id: places.length, royaume: p.royaume, role: p.role, grade: p.grade, travail: p.travail, logement: m?.fonction ? m.id : null, camp: p.role === 'bandit' ? p.maison : null, titulaire: p.id, libreDepuis: 0 });
   }
-  let graineCourante = graine;
-  const hasard = () => { graineCourante = (graineCourante + 0x6d2b79f5) | 0; let t = graineCourante; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const etatHasard = { graine };
+  const hasard = faireHasard(etatHasard);
   return {
-    maisons, places, ardoise: nouvelleArdoise(), relations: premieresRelations(habitants), interactions: [], chantiers: nouveauxChantiers(), loi: nouvelleLoi(), embuscades: [], tournees: [], paies: [], evenementsJoueur: [], placeur, plage, heureVue: -1, dernierNaufrage: -999, prochaineInteraction: 1, hasard, journal: [],
+    maisons, places, ardoise: nouvelleArdoise(), relations: premieresRelations(habitants), interactions: [], chantiers: nouveauxChantiers(), loi: nouvelleLoi(), embuscades: [], tournees: [], paies: [], evenementsJoueur: [], placeur, plage, heureVue: -1, dernierNaufrage: -999, prochaineInteraction: 1, hasard, etatHasard, journal: [],
     stats: { naissances: 0, vieillesse: 0, faim: 0, couples: 0, migrations: 0, naufrages: 0, places: 0, maisons: 0, parTerre: 0, violence: 0, bandits: 0, retours: 0 },
   };
 }

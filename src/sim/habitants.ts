@@ -108,6 +108,8 @@ export interface Placeur {
   soiree(p: Pnj, couchage: Pt, chezSoi: string): { point: Pt; nom: string };
   taverne(royaume: string): BatimentPose | undefined;
   praticable(p: Pt, r?: number): Pt;
+  /** Les lieux de travail partagés (qui tient quel poste) : c'est un état, que la sauvegarde garde. */
+  lieux: Map<string, LieuDeTravail>;
 }
 
 export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
@@ -162,7 +164,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
   const rangDe = (cle: string, id: string) => Math.floor(hash(id.length * 1.7 + cle.length, id.charCodeAt(1) * 2.3 + id.charCodeAt(id.length - 1)) * 1000);
 
   return {
-    t, nv, praticable,
+    t, nv, praticable, lieux,
     taverne: (r) => tavernes[r],
     lit(maisonRef, cle, rang) {
       const maison = bat(maisonRef);

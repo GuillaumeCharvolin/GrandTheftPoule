@@ -1,5 +1,6 @@
 // Le HUD (dans les coins, décidé) : l'heure, le bandeau du lieu, ce qu'on peut faire ; la nuit ; le mode triche.
 import Phaser from 'phaser';
+import { effacerSauvegarde } from './stockage';
 import { portee, type Monde } from '../sim/monde';
 import { aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe, maisonA, population } from '../sim/societe';
@@ -260,7 +261,10 @@ export class HudScene extends Phaser.Scene {
     const aller = (heure: number) => () => { this.fermerPanneaux(); this.dire(attendre(this.monde, heure)); };
     this.attente = new PanneauChoix(this, '⏳ Attendre', 'Le monde continue pendant ce temps (N ou Échap : fermer).', [
       { texte: 'une heure', faire: aller((h + 1) % 24) }, { texte: 'midi', faire: aller(12) }, { texte: 'le soir (19 h)', faire: aller(19) },
-      { texte: 'demain matin (7 h)', faire: aller(7) }, { texte: 'Fermer', faire: () => this.fermerPanneaux() },
+      { texte: 'demain matin (7 h)', faire: aller(7) },
+      { texte: "Recommencer la journée (depuis la sauvegarde de l'aube)", faire: () => { if (window.location.search) window.location.search = ''; else window.location.reload(); } },
+      { texte: 'Nouvelle partie (efface la sauvegarde)', faire: () => { void effacerSauvegarde().then(() => { window.location.search = '?nouvelle'; }); } },
+      { texte: 'Fermer', faire: () => this.fermerPanneaux() },
     ]);
   }
 

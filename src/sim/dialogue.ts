@@ -15,6 +15,7 @@ import { lireHeure } from './temps';
 import { nomTrait } from './traits';
 import { prixPoule } from './poule';
 import { adoubementImpossible, mariageImpossible } from './cour';
+import { ordresPour, type Ordres } from './ordres';
 
 /** Le PNJ à qui l'on peut parler (tout près). */
 export const pnjProche = (m: Monde): Habitant | null => quiEstDevant(m, REGLAGES.porteeAction + 0.1);
@@ -23,6 +24,8 @@ interface ActionDialogue { texte: string; raison: string | null; sorte: 'commerc
 export interface Dialogue {
   h: Habitant; titre: string; place: string; traits: string[]; avis: string; fait: string; dit: string[]; actions: ActionDialogue[];
   boutique: Boutique | null;
+  /** Ce que le joueur, s'il est roi ou capitaine, peut lui ordonner (V2). */
+  ordres: Ordres[];
 }
 
 const ROLES_F: Record<string, string> = { fermier: 'fermière', 'bûcheron': 'bûcheronne', carrier: 'carrière', berger: 'bergère', 'pêcheur': 'pêcheuse', meunier: 'meunière', herboriste: 'herboriste', tisserand: 'tisserande', outilleur: 'outilleuse', armurier: 'armurière', constructeur: 'constructrice', marchand: 'marchande', tavernier: 'tavernière', journalier: 'journalière', intendant: 'intendante', bandit: 'bandit' };
@@ -89,7 +92,7 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   const avisTexte = `${f ? 'Elle' : 'Il'} ${avisEnMots(avis?.avis)}${avis && avis.pourquoi && avis.pourquoi !== 'ils se côtoient' ? ` (${avis.pourquoi})` : ''}.`;
   return {
     h, titre, place: h.travail ? h.travail.nom : 'pas de place', traits: h.vie.traits.map((t) => nomTrait(t, h.p.genre)), avis: avisTexte,
-    fait: h.intention?.activite ?? '…', dit, actions, boutique: b,
+    fait: h.intention?.activite ?? '…', dit, actions, boutique: b, ordres: ordresPour(m, h),
   };
 }
 

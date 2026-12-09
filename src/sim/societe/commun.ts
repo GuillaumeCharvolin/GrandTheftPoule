@@ -71,6 +71,8 @@ export interface Societe {
   paies: Paie[];
   /** La guerre (V2) : les guerres, les raids, les tributs en route. */
   guerre: EtatGuerre;
+  /** L'impôt fixé par le joueur roi (V2), par royaume ; sinon, celui que donne la richesse du royaume. */
+  impotDuRoi?: Record<string, number>;
   /** Le joueur, pour la tournée de l'impôt (sa maison, sa bourse) ; branché par le monde. */
   joueur?: { bourse: number; x: number; y: number; paieDue?: { royaume: string; k: number } | null };
   /** Ce qui arrive au joueur du fait de la société (le monde le lui dit). */

@@ -124,14 +124,7 @@ export function declarerOuFaireLaPaix(m: Monde): void {
     if (jour - w.depuis < G.joursAvantTribut || g.tributs.some((t) => (t.de === w.a && t.a === w.b) || (t.de === w.b && t.a === w.a))) continue;
     const faible = gardesDe(m, w.a).length < gardesDe(m, w.b).length ? w.a : w.b, fort = faible === w.a ? w.b : w.a;
     if (idDuRoi(m, faible) === 'joueur') continue;
-    const porteur = vivants(m.habitants).filter((h) => h.p.role === 'intendant' && h.p.royaume === faible && libre(m, h)).sort((x, y) => (x.p.grade === 'intendant' ? -1 : 0) - (y.p.grade === 'intendant' ? -1 : 0))[0];
-    const vers = tresorDe(m, fort);
-    if (!porteur || !vers) continue;
-    const montant = Math.floor(m.economie.tresors[faible] * G.tribut);
-    if (montant <= 0) continue;
-    m.economie.tresors[faible] -= montant; porteur.eco.bourse += montant;
-    g.tributs.push({ de: faible, a: fort, porteur: porteur.p.id, montant, vers });
-    noter(m, `${faible} demande la paix : ${nom(porteur)} part porter un tribut de ${montant} œufs d'or à ${fort}`, true);
+    envoyerTribut(m, faible, fort);
   }
   // Déclarer : un roi (pas le joueur : il décide lui-même) qui en déteste un autre, si sa garde et celle de ses alliés sont plus nombreuses.
   for (const a of ROYAUMES_EN_GUERRE) {
@@ -147,6 +140,23 @@ export function declarerOuFaireLaPaix(m: Monde): void {
     }
   }
 }
+/** Le plus faible demande la paix : son intendant porte un tribut (une part du trésor) au trésor de l'autre. Rend ce qui empêche, sinon null. */
+export function envoyerTribut(m: Monde, faible: string, fort: string): string | null {
+  const g = m.societe.guerre;
+  if (g.tributs.some((t) => t.de === faible && t.a === fort)) return 'un tribut est déjà en route';
+  const porteur = vivants(m.habitants).filter((h) => h.p.role === 'intendant' && h.p.royaume === faible && libre(m, h)).sort((x, y) => (x.p.grade === 'intendant' ? -1 : 0) - (y.p.grade === 'intendant' ? -1 : 0))[0];
+  const vers = tresorDe(m, fort);
+  if (!porteur || !vers) return 'personne pour le porter';
+  const montant = Math.floor(m.economie.tresors[faible] * G.tribut);
+  if (montant <= 0) return 'le trésor est vide';
+  m.economie.tresors[faible] -= montant; porteur.eco.bourse += montant;
+  g.tributs.push({ de: faible, a: fort, porteur: porteur.p.id, montant, vers });
+  noter(m, `${faible} demande la paix : ${nom(porteur)} part porter un tribut de ${montant} œufs d'or à ${fort}`, true);
+  return null;
+}
+export const tributDe = (m: Monde, r: string): number => Math.floor(m.economie.tresors[r] * G.tribut);
+export const treveJusqua = (m: Monde, a: string, b: string): number => m.societe.guerre.treves[`${a}|${b}`] ?? 0;
+
 export function declarer(m: Monde, a: string, b: string, pourquoi: string): void {
   const g = m.societe.guerre;
   g.guerres.push({ a, b, depuis: lireHeure(m.horloge).jour, rois: [idDuRoi(m, a) ?? '', idDuRoi(m, b) ?? ''], poule: royaumeDeLaPoule(m), pourquoi });
@@ -199,22 +209,25 @@ function choisirBut(m: Monde, y: string): But {
   const casser = m.economie.boutiques.some((b) => b.royaume === y && (b.palier ?? 1) > 1);
   return casser && k < G.chanceRoi + G.chanceCasser ? 'casser' : 'tresor';
 }
-function partir(m: Monde, x: string, contre: string, but: But): void {
+/** Une troupe part en raid (le capitaine l'envoie). Rend ce qui empêche, sinon null. */
+export function partir(m: Monde, x: string, contre: string, but: But): string | null {
   const g = m.societe.guerre, t = m.horloge.t;
   const gardes = gardesDe(m, x).filter((h) => !h.vie.reaction && !(h.vie.mission && /escorte|paie/.test(h.vie.mission.activite)));
   const n = Math.max(G.troupeMin, Math.ceil(gardes.length * G.partDeLaGarde));
-  if (gardes.length < G.troupeMin) return;
+  if (m.societe.guerre.raids.some((r) => r.de === x)) return 'une troupe est déjà partie';
+  if (gardes.length < G.troupeMin) return `il faut au moins ${G.troupeMin} gardes disponibles`;
   gardes.sort((a, b) => (a.p.grade === 'capitaine' ? -1 : 0) - (b.p.grade === 'capitaine' ? -1 : 0) || forceDe(b) - forceDe(a));
   const troupe = gardes.slice(0, n), maison = tresorDe(m, x);
-  if (!maison) return;
+  if (!maison) return 'pas de trésor où rentrer';
   const point = pointDuBut(m, contre, but, null) ?? (contre.startsWith('camp_') ? cachotDe(m, contre) : tresorDe(m, contre));
-  if (!point) return;
+  if (!point) return 'le but est introuvable';
   const raid: Raid = { n: g.prochain++, de: x, contre, but, troupe: troupe.map((h) => h.p.id), taille: troupe.length, point, cible: null, phase: 'aller', depuis: t, maison, porte: {}, fait: '' };
   if (but === 'casser') { const b = m.economie.boutiques.filter((v) => v.royaume === contre && (v.palier ?? 1) > 1).sort((p, q) => (q.palier ?? 1) - (p.palier ?? 1))[0]; if (b) { raid.cible = b.id; raid.point = m.societe.placeur.praticable(b.point, 2); } }
   g.raids.push(raid); g.stats.raids++;
   const quoi = { poule: 'prendre la poule', tresor: 'piller le trésor', casser: 'casser un lieu de travail', roi: 'capturer le roi', camp: 'chasser la bande' }[but];
   const rj = royaumeDuJoueur(m);
   noter(m, `un raid part de ${x} contre ${contre.startsWith('camp_') ? `le ${contre.replace('_', ' ')}` : contre} : ${troupe.length} gardes, pour ${quoi}`, rj === x || rj === contre);
+  return null;
 }
 function pointDuBut(m: Monde, contre: string, but: But, ancien: Pt | null): Pt | null {
   if (but === 'poule') { const p = ouEstLaPoule(m); return p ?? ancien; }

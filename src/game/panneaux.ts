@@ -8,6 +8,7 @@ import { lireHeure } from '../sim/temps';
 import { apprendreAuLieu, demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
 import { demanderPardon } from '../sim/loi';
 import { rendrePoule, vendrePoule } from '../sim/poule';
+import type { Ordres } from '../sim/ordres';
 import { adouber, marier } from '../sim/cour';
 import type { Habitant } from '../sim/habitants';
 import { manger } from '../sim/economie';
@@ -181,6 +182,8 @@ export class PanneauSac {
 export class PanneauDialogue {
   private c: Phaser.GameObjects.Container;
   private d: Dialogue;
+  /** Un groupe d'ordres ouvert (le joueur roi ou capitaine, V2). */
+  private sous: Ordres | null = null;
   constructor(private s: Phaser.Scene, private m: Monde, readonly h: Habitant, private dire: (t: string) => void,
     private ouvrir: (sorte: 'commercer' | 'ardoise', d: Dialogue) => void) {
     this.c = s.add.container(0, 0).setDepth(50);
@@ -191,7 +194,8 @@ export class PanneauDialogue {
   dessiner(): void {
     const { s, d } = this;
     this.c.removeAll(true);
-    const W = Math.min(860, s.scale.width - 40), H = Math.max(210, 70 + d.actions.length * 40), x0 = (s.scale.width - W) / 2, y0 = Math.max(10, s.scale.height - H - 56);
+    const n = this.sous ? this.sous.choix.length + 1 : d.actions.length + d.ordres.length;
+    const W = Math.min(860, s.scale.width - 40), H = Math.max(210, 70 + n * 40), x0 = (s.scale.width - W) / 2, y0 = Math.max(10, s.scale.height - H - 56);
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x2b2116, 0.94).setOrigin(0).setStrokeStyle(2, 0xc9b98f));
     this.c.add(s.add.text(x0 + 14, y0 + 10, d.titre, { fontFamily: 'DejaVu Serif, serif', fontSize: '16px', color: '#f6d28a', fontStyle: 'bold' }));
     const lignes = [
@@ -202,7 +206,17 @@ export class PanneauDialogue {
     ];
     this.c.add(s.add.text(x0 + 14, y0 + 36, lignes.join('\n'), { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', lineSpacing: 3, wordWrap: { width: W - 260 } }));
     let y = y0 + 36;
-    for (const a of d.actions) {
+    // Les ordres (V2) : un bouton par groupe ; ouvert, ses choix (grisés avec leur raison), et « retour ».
+    const bouton = (texte: string, raison: string | null, clic: () => void) => {
+      const t = s.add.text(x0 + W - 14, y, texte + (raison ? `\n(${raison})` : ''), { fontFamily: POLICE, fontSize: '13px', color: raison ? '#8f887a' : '#fff', backgroundColor: raison ? undefined : '#3f5a30', padding: { x: 6, y: 3 }, align: 'right', wordWrap: { width: 300 } }).setOrigin(1, 0);
+      if (!raison) t.setInteractive({ useHandCursor: true }).on('pointerdown', clic);
+      this.c.add(t); y += t.height + 6;
+    };
+    if (this.sous) {
+      for (const o of this.sous.choix) bouton(o.texte, o.raison, () => { this.dire(o.faire()); this.sous = null; this.d = parler(this.m, this.h); this.dessiner(); });
+      bouton('← Retour', null, () => { this.sous = null; this.dessiner(); });
+    } else for (const g of d.ordres) bouton(g.texte, null, () => { this.sous = g; this.dessiner(); });
+    if (!this.sous) for (const a of d.actions) {
       const t = s.add.text(x0 + W - 14, y, a.texte + (a.raison ? `\n(${a.raison})` : ''), { fontFamily: POLICE, fontSize: '13px', color: a.raison ? '#8f887a' : '#fff', backgroundColor: a.raison ? undefined : '#5a4630', padding: { x: 6, y: 3 }, align: 'right', wordWrap: { width: 230 } }).setOrigin(1, 0);
       if (!a.raison) t.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
         if (a.sorte === 'taverne') { this.dire(demanderAuTavernier(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }

@@ -27,51 +27,58 @@ export function proprietairesQuiAgrandissent(soc: Societe, habitants: Habitant[]
   }
 }
 
-/** Le roi construit quand le trésor déborde (décidé : selon ce qui manque ; construire crée des places). */
+type Projet = { c: Parameters<typeof ouvrir>[3]; pourquoi: string; budget: number };
+/** Ce que le roi pourrait bâtir, dans l'ordre (décidé : selon ce qui manque) : réparer ce qu'un raid a cassé, une place de plus s'il y a des
+ *  bras sans place, agrandir une maison à vendre, sinon un ouvrage. */
+export function projetsDuRoi(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, r: string): Projet[] {
+  const res: Omit<Projet, 'budget'>[] = [];
+  const journaliers = vivants(habitants).filter((h) => h.p.role === 'journalier' && h.p.royaume === r && ageDe(h, horloge) >= V.ageCouple).length;
+  const libres = annonces(soc, r).filter((a) => a.sorte === 'place' && !a.condition && !a.exige).length;
+  // Réparer ce qu'un raid a cassé (V2 : un lieu de travail qui a perdu un palier).
+  const casse = eco.boutiques.find((b) => b.royaume === r && (b.palier ?? 1) < (b.palierDepart ?? 1) && !soc.chantiers.liste.some((y) => y.lieu === b.id));
+  if (casse) res.push({ c: { royaume: r, sorte: 'ouvrage', nom: `réparer ${casse.nom}`, lieu: casse.id, payeur: `roi:${r}`, point: soc.placeur.praticable(casse.point, 2) }, pourquoi: "un raid l'a cassé" });
+  // Des bras sans place : une place de plus, là où l'on nourrit le royaume (le métier le plus nombreux qui récolte de quoi manger).
+  const metiers = ['fermier', 'pêcheur', 'berger', 'meunier', 'herboriste', 'tisserand'];
+  const modele = metiers.map((role) => soc.places.find((p) => p.royaume === r && p.role === role && !p.grade)).find(Boolean);
+  if (modele) {
+    const tr = soc.placeur.travail({ id: `chantier_${r}`, prenom: '', nom: '', genre: 'H', age: 30, royaume: r as Pnj['royaume'], lieu: '', role: modele.role, grade: null, maison: '', travail: modele.travail, richesse: '', oeufs: 0, outil: 0 }, soc.plage);
+    res.push({ c: { royaume: r, sorte: 'place', nom: `${NOMS_ROLES[modele.role] ?? modele.role} de plus`, role: modele.role, travail: modele.travail, payeur: `roi:${r}`, point: tr?.points[0] ?? soc.plage }, pourquoi: journaliers > libres ? `${journaliers} journaliers pour ${libres} places` : 'des bras de plus' });
+  }
+  // Agrandir une maison du royaume (à vendre), pour les familles.
+  const m = soc.maisons.find((x) => x.royaume === r && !x.proprietaire && !x.fonction && x.stade < 3 && !soc.chantiers.liste.some((y) => y.maison === x.id));
+  const b = m && soc.placeur.t.batiments.find((x) => x.ref === m.id);
+  if (m) res.push({ c: { royaume: r, sorte: 'agrandir', nom: `agrandir ${m.nom}`, maison: m.id, payeur: `roi:${r}`, point: b ? b.porte : soc.plage, stade: m.stade }, pourquoi: 'une maison à vendre, trop petite pour une famille' });
+  // Un ouvrage (une muraille, un pont, une route) : il fait travailler le royaume et remet l'or en circulation.
+  const OUVRAGES = ['la muraille', 'un pont', 'la route', 'le quai', 'la place'];
+  const quoi = OUVRAGES[soc.chantiers.prochain % OUVRAGES.length], tav = soc.placeur.taverne(r);
+  res.push({ c: { royaume: r, sorte: 'ouvrage', nom: `${quoi} (${r})`, payeur: `roi:${r}`, point: tav ? soc.placeur.praticable(tav.porte, 3) : soc.plage }, pourquoi: 'le roi embellit son royaume' });
+  // (La place de plus ne vient qu'après l'agrandissement si personne n'attend de place.)
+  if (journaliers <= libres) { const k = res.findIndex((x) => x.c.sorte === 'place'); if (k >= 0) res.push(...res.splice(k, 1)); }
+  return res.map((x) => ({ ...x, budget: budgetDe(eco, r, besoinDe(x.c.sorte, x.c.stade)) }));
+}
+/** Ouvrir le chantier choisi, payé par le trésor. */
+export function batir(soc: Societe, eco: Economie, horloge: Horloge, r: string, p: Projet, qui: string): void {
+  eco.tresors[r] -= p.budget;
+  ouvrir(soc.chantiers, eco, horloge, p.c, p.budget);
+  noter(soc, horloge, `${qui} (${r}) ouvre un chantier : ${p.c.nom} (${p.pourquoi})`);
+}
+
+/** Le roi construit quand le trésor déborde (décidé : selon ce qui manque ; construire crée des places). Le joueur roi décide lui-même. */
 export function leRoiConstruit(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
   const CH = REGLAGES.chantiers;
   for (const r of ['plaines', 'port', 'montagnes']) {
+    if (soc.places.some((p) => p.titulaire === 'joueur' && p.role === 'noblesse' && p.grade === 'roi' && p.royaume === r)) continue;
     const enCours = soc.chantiers.liste.filter((c) => c.payeur === `roi:${r}`).length;
     const max = CH.chantiersDuRoiMax + Math.floor(Math.max(0, eco.tresors[r] - CH.tresorPourConstruire) / CH.chantierDePlusPar);
     if (eco.tresors[r] < CH.tresorPourConstruire || enCours >= max) continue;
     const roi = vivants(habitants).find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === r);
-    const journaliers = vivants(habitants).filter((h) => h.p.role === 'journalier' && h.p.royaume === r && ageDe(h, horloge) >= V.ageCouple).length;
-    const libres = annonces(soc, r).filter((a) => a.sorte === 'place' && !a.condition && !a.exige).length;
-    let c: Parameters<typeof ouvrir>[3] | null = null, pourquoi = '';
-    // D'abord, réparer ce qu'un raid a cassé (V2 : un lieu de travail qui a perdu un palier).
-    const casse = eco.boutiques.find((b) => b.royaume === r && (b.palier ?? 1) < (b.palierDepart ?? 1) && !soc.chantiers.liste.some((y) => y.lieu === b.id));
-    if (casse) { c = { royaume: r, sorte: 'ouvrage', nom: `réparer ${casse.nom}`, lieu: casse.id, payeur: `roi:${r}`, point: soc.placeur.praticable(casse.point, 2) }; pourquoi = 'un raid l\'a cassé'; }
-    if (!c && journaliers > libres) {
-      // Des bras sans place : une place de plus, là où l'on nourrit le royaume (le métier le plus nombreux qui récolte de quoi manger).
-      const metiers = ['fermier', 'pêcheur', 'berger', 'meunier', 'herboriste', 'tisserand'];
-      const modele = metiers.map((role) => soc.places.find((p) => p.royaume === r && p.role === role && !p.grade)).find(Boolean);
-      if (modele) {
-        const tr = soc.placeur.travail({ id: `chantier_${r}`, prenom: '', nom: '', genre: 'H', age: 30, royaume: r as Pnj['royaume'], lieu: '', role: modele.role, grade: null, maison: '', travail: modele.travail, richesse: '', oeufs: 0, outil: 0 }, soc.plage);
-        c = { royaume: r, sorte: 'place', nom: `${NOMS_ROLES[modele.role] ?? modele.role} de plus`, role: modele.role, travail: modele.travail, payeur: `roi:${r}`, point: tr?.points[0] ?? soc.plage };
-        pourquoi = `${journaliers} journaliers pour ${libres} places`;
-      }
-    }
-    if (!c) {
-      // Sinon : agrandir une maison du royaume (à vendre), pour les familles.
-      const m = soc.maisons.find((x) => x.royaume === r && !x.proprietaire && !x.fonction && x.stade < 3 && !soc.chantiers.liste.some((y) => y.maison === x.id));
-      const b = m && soc.placeur.t.batiments.find((x) => x.ref === m.id);
-      if (m) { c = { royaume: r, sorte: 'agrandir', nom: `agrandir ${m.nom}`, maison: m.id, payeur: `roi:${r}`, point: b ? b.porte : soc.plage, stade: m.stade }; pourquoi = 'une maison à vendre, trop petite pour une famille'; }
-    }
-    if (!c) {
-      // Sinon : un ouvrage (une muraille, un pont, une route) : il fait travailler le royaume et remet l'or en circulation.
-      const OUVRAGES = ['la muraille', 'un pont', 'la route', 'le quai', 'la place'];
-      const quoi = OUVRAGES[soc.chantiers.prochain % OUVRAGES.length], tav = soc.placeur.taverne(r);
-      c = { royaume: r, sorte: 'ouvrage', nom: `${quoi} (${r})`, payeur: `roi:${r}`, point: tav ? soc.placeur.praticable(tav.porte, 3) : soc.plage };
-      pourquoi = 'rien ne manque : le roi embellit son royaume';
-    }
-    const budget = budgetDe(eco, r, besoinDe(c.sorte, c.stade));
+    const p = projetsDuRoi(soc, habitants, eco, horloge, r)[0];
+    if (!p) continue;
     // Le roi ne construit qu'avec ce qui déborde (décidé : il garde de quoi payer sa garde) : après le chantier, il lui reste de quoi
     // payer tous ceux qu'il paie jusqu'au lendemain de la prochaine tournée de l'impôt (corrigé après les tests de la V1 : il bâtissait
     // juste après l'impôt, le trésor se vidait avant le suivant, et les gardes partaient faute de paie).
-    if (eco.tresors[r] - budget < Math.max(CH.tresorPourConstruire / 2, paieJusquALImpot(soc, habitants, r, horloge))) continue;
-    eco.tresors[r] -= budget;
-    ouvrir(soc.chantiers, eco, horloge, c, budget);
-    noter(soc, horloge, `${roi ? `le roi ${roi.p.prenom}` : 'le royaume'} (${r}) ouvre un chantier : ${c.nom} (${pourquoi} ; le trésor déborde)`);
+    if (eco.tresors[r] - p.budget < Math.max(CH.tresorPourConstruire / 2, paieJusquALImpot(soc, habitants, r, horloge))) continue;
+    batir(soc, eco, horloge, r, p, roi ? `le roi ${roi.p.prenom}` : 'le royaume');
   }
 }
 
@@ -153,7 +160,7 @@ export function commencerTournees(soc: Societe, habitants: Habitant[], eco: Econ
     let p: Pt = [col.x, col.y];
     while (etapes.length) { etapes.sort((a, b) => Math.hypot(a.point[0] - p[0], a.point[1] - p[1]) - Math.hypot(b.point[0] - p[0], b.point[1] - p[1])); const e = etapes.shift()!; ordre.push(e); p = e.point; }
     const escorte = v.filter((h) => h.p.role === 'garde' && (h.p.grade === 'garde' || h.p.grade === 'recrue') && !soc.paies.some((x) => x.payeur === h.p.id)).sort((a, b) => Math.hypot(a.x - col.x, a.y - col.y) - Math.hypot(b.x - col.x, b.y - col.y))[0];
-    const t: Tournee = { royaume: r, collecteur: col.p.id, escorte: escorte?.p.id ?? null, etapes: ordre, i: 0, leve: 0, maisons: 0, taux: tauxImpot(habitants, r), depuis: horloge.t };
+    const t: Tournee = { royaume: r, collecteur: col.p.id, escorte: escorte?.p.id ?? null, etapes: ordre, i: 0, leve: 0, maisons: 0, taux: soc.impotDuRoi?.[r] ?? tauxImpot(habitants, r), depuis: horloge.t };
     soc.tournees.push(t);
     noter(soc, horloge, `${nom(col)} commence la tournée de l'impôt (${r}, ${ordre.length} maisons, ${Math.round(t.taux * 100)} %)${escorte ? `, escorté${col.p.genre === 'F' ? 'e' : ''} par ${nom(escorte)}` : ''}`);
   }

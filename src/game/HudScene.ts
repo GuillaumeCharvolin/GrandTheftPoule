@@ -1,6 +1,7 @@
 // Le HUD (dans les coins, décidé) : l'heure, le bandeau du lieu, ce qu'on peut faire ; la nuit ; le mode triche.
 import Phaser from 'phaser';
 import { effacerSauvegarde } from './stockage';
+import { devenir } from '../sim/ordres';
 import { portee, type Monde } from '../sim/monde';
 import { aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe, maisonA, population } from '../sim/societe';
@@ -95,6 +96,7 @@ export class HudScene extends Phaser.Scene {
       if (ev.key === 'b' || ev.key === 'B') tr.vues = !tr.vues;
       if (ev.key === 'h' || ev.key === 'H') this.monde.horloge.t += REGLAGES.dureeJournee / 24;
       if (ev.key === 'o' || ev.key === 'O') { this.monde.joueur.bourse += 100; this.dire("Triche : +100 œufs d'or."); }
+      if (ev.key === 'k' || ev.key === 'K' || ev.key === 'j' || ev.key === 'J') { const r = ouSuisJe(this.monde).royaume; this.dire(r ? devenir(this.monde, ev.key.toLowerCase() === 'k' ? 'roi' : 'capitaine', r) : 'Triche : va dans un royaume.'); }
       if (ev.key === '+' || ev.key === '=') tr.vitesseTemps = Math.min(240, tr.vitesseTemps * 4);
       if (ev.key === '-' || ev.key === '6') tr.vitesseTemps = Math.max(1, tr.vitesseTemps / 4);
     });
@@ -181,7 +183,7 @@ export class HudScene extends Phaser.Scene {
       this.triche.setText([
         'MODE TRICHE (F2)',
         `position : ${m.joueur.x.toFixed(1)} ; ${m.joueur.y.toFixed(1)} · ${NOMS_SOL[solA(m.terrain, m.joueur.x, m.joueur.y)]}`,
-        `temps : ×${tr.vitesseTemps} (+ / -) · H : une heure de plus · O : +100 œufs d'or`,
+        `temps : ×${tr.vitesseTemps} (+ / -) · H : une heure de plus · O : +100 œufs d'or · K : devenir roi ici · J : devenir capitaine ici`,
         `Maj : courir ×8 · G : traverser les murs (${tr.fantome ? 'oui' : 'non'}) · B : la vue des PNJ (${tr.vues ? 'oui' : 'non'})`,
         'M : la carte de l\'île, avec la poule 🐔 (clic : y aller)',
         'clic sur un habitant : le suivre',

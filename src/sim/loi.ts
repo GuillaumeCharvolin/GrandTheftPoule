@@ -28,7 +28,7 @@ export const nouvelleLoi = (): Loi => ({ signalements: [], journal: [], stats: {
 
 // ─── Le combat ───
 export const pvMaxDe = (traits: string[]): number => L.pv + (a(traits, 'fort') ? L.fort : 0) - (a(traits, 'frêle') ? L.frele : 0) - (a(traits, 'vieux') ? L.vieux : 0);
-const degatsDe = (traits: string[], sac: Sac): number => L.mains + (compter(sac, 'arme') > 0 ? L.arme : 0) + (a(traits, 'bretteur') ? 1 : 0) + (a(traits, 'fort') ? 1 : 0);
+export const degatsDe = (traits: string[], sac: Sac): number => L.mains + (compter(sac, 'arme') > 0 ? L.arme : 0) + (a(traits, 'bretteur') ? 1 : 0) + (a(traits, 'fort') ? 1 : 0);
 /** La force (pour une rencontre résolue d'un coup : une embuscade, une arrestation) : ses points de vie et ses coups. */
 export const forceDe = (h: Habitant): number => (h.vie.koJusqua ? 0 : h.vie.pv + degatsDe(h.vie.traits, h.eco.sac) * 3);
 export const estKo = (h: Habitant, t: number): boolean => h.vie.koJusqua !== null && t < h.vie.koJusqua;

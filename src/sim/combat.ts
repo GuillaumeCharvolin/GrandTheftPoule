@@ -1,0 +1,55 @@
+// Le combat entre PNJ (après les tests de la V1, décidé : « le système simple du MVP, qui marchait très bien » : on s'approche,
+// on frappe, les points de vie baissent ; à 0, assommé ; les gardes se jettent sur leurs adversaires).
+// Le joueur se bat avec les mêmes coups (loi.ts). Hors des raids, on ne meurt pas en tombant ; dans un raid, une fois sur dix (décidé).
+import type { Monde } from './monde';
+import type { Habitant } from './habitants';
+import { REGLAGES } from './reglages';
+import { assommer, degatsDe, estKo } from './loi';
+import { a } from './traits';
+
+const L = REGLAGES.loi;
+/** Ce qui arrive quand l'adversaire tombe : le voler (une embuscade), l'arrêter (un recherché), le capturer (un raid). */
+export type Issue = 'voler' | 'arreter' | 'capturer' | 'battre';
+
+const il = (h: Habitant) => (h.p.genre === 'F' ? 'elle' : 'il');
+/** Celui qui rend les coups (les autres s'enfuient). */
+export const combattant = (h: Habitant): boolean => h.p.role === 'garde' || h.p.role === 'bandit' || a(h.vie.traits, 'courageux') || a(h.vie.traits, 'fort');
+
+/** `x` se jette sur `y` (pour une heure au plus, ou jusqu'à ce que l'un tombe). */
+export function engager(m: Monde, x: Habitant, y: Habitant, issue: Issue, raison: string, raid = false): void {
+  if (x.eco.mort || estKo(x, m.horloge.t) || x === y) return;
+  x.vie.reaction = { activite: `se bat contre ${y.p.prenom}`, bulle: '⚔', vers: [[y.x, y.y]], tournee: false, jusqua: m.horloge.t + REGLAGES.dureeJournee / 24, cible: y.p.id, issue, raid, raison };
+}
+export const seBatContre = (h: Habitant): string | null => (h.vie.reaction?.cible && h.vie.reaction.cible !== 'joueur' ? h.vie.reaction.cible : null);
+
+/** Ce qui se passe quand quelqu'un tombe (le butin, l'arrestation, la capture) : chaque module qui lance des combats s'y inscrit. */
+export const quandIlTombe: ((m: Monde, vainqueur: Habitant, vaincu: Habitant, issue: Issue, raid: boolean) => void)[] = [];
+
+/** À chaque pas : chacun qui se bat contre un PNJ le suit et frappe ; le frappé rend les coups ou s'enfuit. */
+export function combatsEntrePnj(m: Monde): void {
+  const t = m.horloge.t, cadence = L.cadence * (REGLAGES.dureeJournee / 600);
+  for (const x of m.habitants) {
+    const r = x.vie.reaction;
+    if (!r?.cible || r.cible === 'joueur' || x.eco.mort || estKo(x, t)) continue;
+    const y = m.habitants.find((h) => h.p.id === r.cible);
+    if (!y || y.eco.mort || estKo(y, t) || t > r.jusqua) { x.vie.reaction = null; continue; }
+    // (On ne recalcule son chemin que si l'autre s'est éloigné du point visé.)
+    if (Math.hypot(r.vers[0][0] - y.x, r.vers[0][1] - y.y) > 0.3) r.vers = [[y.x, y.y]];
+    if (Math.hypot(x.x - y.x, x.y - y.y) > 0.5 || t - (r.dernierCoup ?? 0) < cadence) continue;
+    r.dernierCoup = t;
+    y.vie.pv -= degatsDe(x.vie.traits, x.eco.sac);
+    if (y.vie.pv <= 0) {
+      // Dans un raid, qui tombe meurt une fois sur dix (décidé, la seule exception à « pas de hasard sur les conséquences »).
+      if (r.raid && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid) { y.eco.mort = true; y.vie.cause = 'violence'; y.eco.course = null; }
+      else assommer(y, t);
+      x.vie.reaction = null;
+      for (const f of quandIlTombe) f(m, x, y, r.issue ?? 'battre', !!r.raid);
+      continue;
+    }
+    // Le frappé : il rend les coups s'il en est capable (et qu'il ne se bat pas déjà), sinon il s'enfuit.
+    const ry = y.vie.reaction;
+    if (ry?.cible) continue;
+    if (combattant(y)) engager(m, y, x, 'battre', `Quand on l'attaque · Si ${il(y)} sait se battre · Alors ${il(y)} se défend`, !!r.raid);
+    else y.vie.reaction = { activite: 'fuit', bulle: '😱', vers: [y.couchage], tournee: false, jusqua: t + REGLAGES.dureeJournee / 24, raison: `Quand on l'attaque · Alors ${il(y)} s'enfuit` };
+  }
+}

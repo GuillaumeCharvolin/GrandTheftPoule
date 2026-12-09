@@ -227,6 +227,10 @@ export const REGLAGES = {
     /** Voler une bourse : on en prend… (une part). */
     larcin: 0.3,
   },
+  /** La guerre (V2, S19) : dans un raid, qui tombe meurt une fois sur… (décidé : une fois sur dix). */
+  guerre: {
+    mortDansUnRaid: 0.1,
+  },
   /** Les bandes (v0.9) : la misère (jours de faim avant de partir ; honnête : plus ; sans scrupules : moins), le retour, les embuscades. */
   bandes: {
     joursDeFaim: 2, honnete: 1.5, sansScrupules: 0.5,

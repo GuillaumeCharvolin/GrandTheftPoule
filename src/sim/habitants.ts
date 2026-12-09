@@ -74,7 +74,7 @@ interface Vie {
   /** Recherché (v0.9) : ses étoiles dans chaque royaume (1 vol, 2 agression, 3 meurtre = banni). */
   recherche: Record<string, number>;
   /** Une réaction (v0.9 : fuir, poursuivre, se battre, prévenir un garde) : elle passe avant tout (décidé : réaction > mission > journée). */
-  reaction?: (Intention & { jusqua: number; cible?: string; dernierCoup?: number }) | null;
+  reaction?: (Intention & { jusqua: number; cible?: string; dernierCoup?: number; issue?: 'voler' | 'arreter' | 'capturer' | 'battre'; raid?: boolean }) | null;
   /** Une mission (v0.8) : un chantier, la tournée de l'impôt, une escorte ; pendant ses heures, elle passe avant la journée. */
   mission?: (Intention & { heures: [number, number] }) | null;
   /** Depuis quand il est dans une bande (v0.9 : au bout d'un moment, il revient s'il le peut). */

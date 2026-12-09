@@ -5,6 +5,7 @@
 import type { Pt } from './geo';
 import { nom, placer, type Habitant } from './habitants';
 import { assommer, crime, estKo, forceDe, noter } from './loi';
+import { engager, quandIlTombe } from './combat';
 import type { Monde } from './monde';
 import { REGLAGES } from './reglages';
 import { ageDe, annonces, maisonA, TAVERNES } from './societe';
@@ -112,12 +113,11 @@ export function avancerEmbuscades(m: Monde): void {
       const eux = forceDe(v) + escorte.reduce((s, g) => s + forceDe(g), 0);
       const chef = membres.find((h) => h.p.grade === 'chef') ?? membres[0];
       if (force >= eux * B.attaque) {
-        // L'attaque : assommer et voler (et la victime, en revenant à elle, ira prévenir un garde).
-        for (const g of escorte) assommer(g, t);
-        assommer(v, t);
-        const k = Math.floor(v.eco.bourse * B.butin); v.eco.bourse -= k; chef.eco.bourse += k;
+        // L'attaque (après les tests de la V1 : un vrai combat, comme le joueur) : la bande se jette sur la victime, l'escorte se défend.
+        for (const h of la) engager(m, h, v, 'voler', `Quand quelqu'un passe · Si la bande est plus forte · Alors elle attaque (${v.p.prenom})`);
+        for (const g of escorte) engager(m, g, la[0], 'arreter', `Quand des bandits attaquent · Alors ${g.p.genre === 'F' ? 'elle' : 'il'} défend ${v.p.prenom}`);
         crime(m, chef.p.id, 'agression', [v.x, v.y], v);
-        noter(m, `embuscade (${e.nom}) : ${nom(v)} est assommé${v.p.genre === 'F' ? 'e' : ''} et volé${v.p.genre === 'F' ? 'e' : ''} (${k} œufs d'or)`);
+        noter(m, `embuscade (${e.nom}) : la bande attaque ${nom(v)}${escorte.length ? ` (escorté${v.p.genre === 'F' ? 'e' : ''} par ${escorte.length} garde${escorte.length > 1 ? 's' : ''})` : ''}`);
       } else if (force >= eux * B.peage) {
         const k = Math.floor(v.eco.bourse * B.partPeage); v.eco.bourse -= k; chef.eco.bourse += k;
         noter(m, `embuscade (${e.nom}) : ${nom(v)} paie le péage (${k} œufs d'or)`);
@@ -135,10 +135,10 @@ export function arrestations(m: Monde): void {
     if (!r) continue;
     const gardes = m.habitants.filter((g) => !g.eco.mort && g.p.role === 'garde' && g.p.royaume === r && !estKo(g, t) && Math.hypot(g.x - b.x, g.y - b.y) < 2);
     if (!gardes.length) continue;
-    if (gardes.reduce((s, g) => s + forceDe(g), 0) >= forceDe(b)) {
-      assommer(b, t, 12); b.vie.recherche[r] = 0; m.societe.loi.stats.arrestations++;
-      noter(m, `les gardes (${r}) arrêtent ${nom(b)}, bandit recherché : une nuit au cachot`);
-    }
+    // (Après les tests de la V1 : un vrai combat.) Les gardes ne s'y jettent que s'ils sont les plus forts.
+    if (gardes.some((g) => g.vie.reaction?.cible === b.p.id)) continue;
+    if (gardes.reduce((s, g) => s + forceDe(g), 0) >= forceDe(b))
+      for (const g of gardes) if (!g.vie.reaction?.cible) engager(m, g, b, 'arreter', `Quand ${g.p.genre === 'F' ? 'elle' : 'il'} voit un bandit recherché · Si les gardes sont les plus forts · Alors ${g.p.genre === 'F' ? 'elle' : 'il'} l'arrête`);
   }
 }
 
@@ -164,3 +164,20 @@ export function repondreEmbuscade(m: Monde, choix: 'payer' | 'battre' | 'fuir'):
   }
   return 'Tu prends la fuite.';
 }
+
+// Quand quelqu'un tombe : la bande vole sa victime ; les gardes emmènent le recherché au cachot.
+quandIlTombe.push((m, x, y, issue) => {
+  const t = m.horloge.t;
+  if (issue === 'voler' && x.p.role === 'bandit') {
+    const k = Math.floor(y.eco.bourse * B.butin); y.eco.bourse -= k; x.eco.bourse += k;
+    noter(m, `embuscade : ${nom(y)} tombe, ${nom(x)} lui prend ${k} œufs d'or`);
+    for (const h of m.habitants) if (h.vie.reaction?.cible === y.p.id && h.vie.reaction.issue === 'voler') h.vie.reaction = null;
+  }
+  if (issue === 'arreter' && x.p.role === 'garde') {
+    const r = x.p.royaume;
+    assommer(y, t, 12);
+    if (y.vie.recherche[r]) { y.vie.recherche[r] = 0; m.societe.loi.stats.arrestations++; }
+    noter(m, `${nom(x)} (garde, ${r}) arrête ${nom(y)} : une nuit au cachot`);
+    for (const h of m.habitants) if (h.vie.reaction?.cible === y.p.id) h.vie.reaction = null;
+  }
+});

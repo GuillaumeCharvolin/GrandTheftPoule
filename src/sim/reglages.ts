@@ -132,6 +132,8 @@ export const REGLAGES = {
     /** L'impôt, en fin de semaine, levé par la tournée de l'intendant (v0.8) ; décidé : on donne ce qu'on a. Il ne touche que ce qu'on a
      *  au-delà de… œufs d'or (le pauvre ne paie rien) ; le taux suit la richesse du royaume (au plus…). */
     impot: 0.25, franchise: 30, impotMax: 0.5,
+    /** Une semaine : l'impôt est levé tous les… jours. */
+    joursEntreImpots: 5,
     /** Quand le trésor dépasse… œufs d'or, le roi ne lève pas l'impôt (l'or reste chez les gens). */
     tresorSansImpot: 2500,
     /** La bourse moyenne « normale » : au-dessus, l'impôt monte ; au-dessous, il baisse (décidé). */

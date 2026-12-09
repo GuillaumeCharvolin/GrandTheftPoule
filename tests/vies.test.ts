@@ -16,6 +16,10 @@ it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
   const m = creerMonde(), D = REGLAGES.dureeJournee, eco = m.economie, soc = m.societe;
   const or = () => Object.values(ouEstLOr(eco, m.habitants)).reduce((a, b) => a + b, 0);
   const depart = or();
+  // Tout le journal de la société (il ne garde que ses dernières lignes) : pour compter ce qui arrive sur toute la simulation.
+  const lignes: string[] = [];
+  const push = soc.journal.push.bind(soc.journal);
+  soc.journal.push = (...l: string[]) => { lignes.push(...l); return push(...l); };
   const gens = () => m.habitants.filter((h) => !h.eco.mort && h.p.role !== 'bandit').length;
   const avant = gens();
   let min = avant, max = avant;
@@ -49,6 +53,8 @@ it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
   console.log(soc.journal.slice(-60).join('\n'));
   console.log(eco.journal.slice(-10).join('\n'));
   console.log(`population hors bandits : départ ${avant}, min ${min}, max ${max}, fin ${gens()}`);
+  const n = (re: RegExp) => lignes.filter((l) => re.test(l)).length;
+  console.log(`sur toute la simulation : ${n(/quitte la garde/)} gardes partis faute de paie, ${n(/sans paie aujourd'hui/)} jours de paie incomplète, ${n(/quitte \w+ pour/)} migrations, ${n(/ouvre un chantier/)} chantiers du roi`);
   expect(or()).toBe(depart + JOURS * REGLAGES.economie.ponte);
   // Les commandes ne s'envolent pas (une commande échue revient mieux payée, mais plafonnée).
   for (const c of soc.ardoise.commandes) expect(c.prixUnite).toBeLessThanOrEqual(Math.ceil((PRIX_BASE[c.objet] ?? 1) * REGLAGES.economie.prixMax));

@@ -47,7 +47,7 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   if (h24 === 0) echeances(soc.ardoise, habitants, jour);
   avancerChantiers(soc.chantiers, eco, habitants, horloge, h24, (c) => finirChantier(soc, habitants, eco, horloge, c));
   if (h24 === 10) { proprietairesQuiAgrandissent(soc, habitants, eco, horloge); if (jour % 5 === 2) leRoiConstruit(soc, habitants, eco, horloge); }
-  if (h24 === 9 && jour % 5 === 0) commencerTournees(soc, habitants, eco, horloge);
+  if (h24 === 9 && jour % REGLAGES.economie.joursEntreImpots === 0) commencerTournees(soc, habitants, eco, horloge);
   if (h24 === 6 && jour % 5 === 1) reserveDeLaGarde(soc, habitants, eco, horloge);
   if (h24 === 7) commencerPaies(soc, habitants, horloge);
   if (h24 === 8) quittentFauteDePaie(soc, habitants, eco, horloge);

@@ -577,7 +577,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
   // L'impôt, en fin de semaine (décidé : on donne ce qu'on a). Chez les gens, c'est la tournée de l'intendant (v0.8, dans la société) ;
   // sans la société (le test de l'économie seule), il est prélevé ici d'un coup.
   const jourAbs = Math.floor(heureAbs / 24) + 1;
-  if (h24 === 20 && jourAbs % 5 === 0) {
+  if (h24 === 20 && jourAbs % E.joursEntreImpots === 0) {
     const taux: Record<string, number> = {};
     for (const r of ROYAUMES) taux[r] = eco.tresors[r] >= E.tresorSansImpot ? 0 : tauxImpot(habitants, r);
     for (const h of habitants) {

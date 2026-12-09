@@ -58,10 +58,10 @@
 |---|---|---|---|---|
 | dans la bourse des pauvres | 200 | 175 | 150 | 250 |
 | dans la bourse des modestes | 800 | 500 | 450 | 150 |
-| dans la bourse des aisés | 1475 | 1225 | 975 | 175 |
+| dans la bourse des aisés | 1375 | 1125 | 875 | 175 |
 | dans la bourse des riches | 675 | 850 | 850 | 250 |
-| **dans les bourses** | **3150** | **2750** | **2425** | **825** |
-| dans les coffres | le trésor des plaines : 825 | le trésor des montagnes : 825 | le trésor du port : 700 | le coffre de la guilde : 625, le butin du lac : 125, le butin de la forêt : 125, le butin des montagnes : 125 |
+| **dans les bourses** | **3050** | **2650** | **2325** | **825** |
+| dans les coffres | le trésor des plaines : 1125 | le trésor des montagnes : 1125 | le trésor du port : 1000 | le coffre de la guilde : 25, le butin du lac : 125, le butin de la forêt : 125, le butin des montagnes : 125 |
 
 **La poule** : tenue par Bohémond de Rochefière (au départ du prologue : chez le roi des montagnes ; puis le monde tourne sans le joueur).
 
@@ -107,7 +107,7 @@
 | **Ivon Tenaille** ♂ | 29 ans (adulte) | outilleur | — | — | maison_tenaille (2) | — | 2 | modeste | 50 |
 | **Clémence de Hautepierre** ♀ | 31 ans (adulte) | outilleur | — | — | maison_hautepierre (2) | époux·se de Aymeric de Hautepierre | 2 | aisé | 75 |
 | **Lison Copeau** ♀ | 14 ans (jeune) | outilleur | — | — | maison_copeau (2) | — | 1 | pauvre | 25 |
-| **Perrine Troquet** ♀ | 34 ans (adulte) | marchand | — | — | maison_troquet (1) | — | 1 | aisé | 350 |
+| **Perrine Troquet** ♀ | 34 ans (adulte) | marchand | — | — | maison_troquet (1) | — | 1 | aisé | 250 |
 | **Baudri Souche** ♂ | 33 ans (adulte) | bûcheron | — | — | maison_souche (1) | — | 2 | modeste | 50 |
 | **Perrin Sansterre** ♂ | 19 ans (jeune) | journalier | — | — | taverne_plaines (logement) | — | 0 | pauvre | 25 |
 | **Hodierne Vadrouille** ♀ | 18 ans (jeune) | journalier | — | — | taverne_plaines (logement) | — | 0 | pauvre | 25 |
@@ -187,7 +187,7 @@
 | **Berthilde Fuseau** ♀ | 36 ans (adulte) | tisserand | — | — | maison_fuseau (2) | — | 2 | modeste | 25 |
 | **Isembard Croûton** ♂ | 29 ans (adulte) | tisserand | — | — | maison_crouton (2) | — | 2 | modeste | 25 |
 | **Guiraud Lachope** ♂ | 38 ans (adulte) | tavernier | — | — | taverne_montagnes (logement) | — | 2 | aisé | 75 |
-| **Mahiet Bourse** ♂ | 31 ans (adulte) | marchand | — | — | maison_bourse (1) | — | 1 | aisé | 325 |
+| **Mahiet Bourse** ♂ | 31 ans (adulte) | marchand | — | — | maison_bourse (1) | — | 1 | aisé | 225 |
 | **Jacquot Sanslier** ♂ | 17 ans (jeune) | journalier | — | — | taverne_montagnes (logement) | — | 0 | pauvre | 25 |
 
 ### Hameau de l'ouest
@@ -248,7 +248,7 @@
 | **Gwenola Serpolet** ♀ | 30 ans (adulte) | herboriste | — | — | maison_serpolet (2) | époux·se de Tugdual Serpolet | 2 | modeste | 25 |
 | **Bleuenn Gosier** ♀ | 36 ans (adulte) | tavernier | — | — | taverne_port (logement) | — | 2 | aisé | 75 |
 | **Mikaël Godet** ♂ | 17 ans (jeune) | tavernier | — | — | taverne_port (logement) | — | 1 | pauvre | 25 |
-| **Alan Comptoir** ♂ | 35 ans (adulte) | marchand | — | — | maison_comptoir (2) | — | 2 | aisé | 375 |
+| **Alan Comptoir** ♂ | 35 ans (adulte) | marchand | — | — | maison_comptoir (2) | — | 2 | aisé | 275 |
 | **Erell Sansport** ♀ | 18 ans (jeune) | journalier | — | — | taverne_port (logement) | — | 0 | pauvre | 25 |
 
 ### Hameau du fer

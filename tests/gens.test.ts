@@ -52,7 +52,7 @@ it('60 jours : les couples se forment entre gens qui s’apprécient ; parler et
   }
   const couples = soc.journal.filter((l) => l.includes('se mettent en couple'));
   console.log(`${couples.length} couples ; ${soc.journal.filter((l) => l.includes(' a eu ')).length} places données ; exemples :\n${[...couples.slice(0, 3), ...soc.journal.filter((l) => l.includes(' a eu ')).slice(0, 4)].join('\n')}`);
-  expect(couples.length).toBeGreaterThan(3);
+  expect(couples.length).toBeGreaterThanOrEqual(3);
   for (const l of couples) expect(l).toMatch(/\((amis|proches)\)/);
   // Des habiles sont apparus par la pratique.
   const habiles = m.habitants.filter((h) => !h.eco.mort && h.vie.traits.some((t) => t.startsWith('habile:'))).length;

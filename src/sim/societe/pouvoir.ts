@@ -62,12 +62,22 @@ export function leRoiConstruit(soc: Societe, habitants: Habitant[], eco: Economi
       pourquoi = 'rien ne manque : le roi embellit son royaume';
     }
     const budget = budgetDe(eco, r, besoinDe(c.sorte, c.stade));
-    // Le roi ne construit qu'avec ce qui déborde (il garde de quoi payer sa garde).
-    if (eco.tresors[r] - budget < CH.tresorPourConstruire / 2) continue;
+    // Le roi ne construit qu'avec ce qui déborde (décidé : il garde de quoi payer sa garde) : après le chantier, il lui reste de quoi
+    // payer tous ceux qu'il paie jusqu'au lendemain de la prochaine tournée de l'impôt (corrigé après les tests de la V1 : il bâtissait
+    // juste après l'impôt, le trésor se vidait avant le suivant, et les gardes partaient faute de paie).
+    if (eco.tresors[r] - budget < Math.max(CH.tresorPourConstruire / 2, paieJusquALImpot(soc, habitants, r, horloge))) continue;
     eco.tresors[r] -= budget;
     ouvrir(soc.chantiers, eco, horloge, c, budget);
     noter(soc, horloge, `${roi ? `le roi ${roi.p.prenom}` : 'le royaume'} (${r}) ouvre un chantier : ${c.nom} (${pourquoi} ; le trésor déborde)`);
   }
+}
+
+/** Ce que coûte la paie du roi (ceux qu'il paie, le joueur compris) jusqu'au lendemain de la prochaine tournée de l'impôt. */
+export function paieJusquALImpot(soc: Societe, habitants: Habitant[], r: string, horloge: Horloge, plus = 0): number {
+  const E = REGLAGES.economie, jour = lireHeure(horloge).jour;
+  const jours = (E.joursEntreImpots - (jour % E.joursEntreImpots)) % E.joursEntreImpots + 1 + plus;
+  const payes = vivants(habitants).filter((h) => h.p.royaume === r && estPaye(h)).length + (soc.places.some((p) => p.titulaire === 'joueur' && p.royaume === r && (p.role === 'garde' || p.role === 'noblesse')) ? 1 : 0);
+  return payes * E.paie * jours;
 }
 
 /** Un chantier fini : la maison grandit, ou une place s'ouvre ; ce qui reste de la caisse retourne au payeur. */

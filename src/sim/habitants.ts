@@ -73,8 +73,10 @@ interface Vie {
   pv: number; pvMax: number; koJusqua: number | null;
   /** Recherché (v0.9) : ses étoiles dans chaque royaume (1 vol, 2 agression, 3 meurtre = banni). */
   recherche: Record<string, number>;
+  /** Prisonnier de guerre (V2) : au cachot de… jusqu'à…, là. */
+  prisonnier?: { chez: string; jusqua: number; ou: Pt } | null;
   /** Une réaction (v0.9 : fuir, poursuivre, se battre, prévenir un garde) : elle passe avant tout (décidé : réaction > mission > journée). */
-  reaction?: (Intention & { jusqua: number; cible?: string; dernierCoup?: number; issue?: 'voler' | 'arreter' | 'capturer' | 'battre'; raid?: boolean }) | null;
+  reaction?: (Intention & { jusqua: number; cible?: string; dernierCoup?: number; issue?: 'voler' | 'arreter' | 'capturer' | 'battre' | 'prendre'; raid?: boolean }) | null;
   /** Une mission (v0.8) : un chantier, la tournée de l'impôt, une escorte ; pendant ses heures, elle passe avant la journée. */
   mission?: (Intention & { heures: [number, number] }) | null;
   /** Depuis quand il est dans une bande (v0.9 : au bout d'un moment, il revient s'il le peut). */
@@ -88,7 +90,7 @@ interface Vie {
 }
 
 const ROYAUME_CARTE: Record<string, string> = { plaines: 'plaines', port: 'port', montagnes: 'montagnes' };
-const SIEGES: Record<string, string> = { plaines: 'chateau_plaines', port: 'navire_port', montagnes: 'donjon_montagnes' };
+export const SIEGES: Record<string, string> = { plaines: 'chateau_plaines', port: 'navire_port', montagnes: 'donjon_montagnes' };
 const BOUTIQUES = new Set(['taverne', 'auberge', 'atelier', 'forge', 'herboristerie', 'tissage', 'moulin', 'halle', 'capitainerie', 'caserne']);
 /** La forêt du nord, près du port : la tournée de l'herboriste (le long du chemin 3). */
 const TOURNEE_HERBORISTE: Pt[] = [[20.5, 46.5], [23.5, 41.5], [25.5, 37.5], [21.5, 43.5]];
@@ -373,6 +375,10 @@ function decider(h: Habitant, horloge: Horloge): Intention {
   // Assommé (v0.9) : il ne bouge plus jusqu'à ce qu'il revienne à lui.
   if (h.vie.koJusqua !== null && horloge.t < h.vie.koJusqua) return { activite: 'assommé', bulle: '💫', raison: `Quand on l'a assommé · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste à terre`, vers: [], tournee: false };
   if (h.vie.koJusqua !== null) { h.vie.koJusqua = null; h.vie.pv = Math.max(h.vie.pv, Math.ceil(h.vie.pvMax / 2)); }
+  // Prisonnier de guerre : il reste au cachot de ceux qui l'ont pris (il n'en sort qu'à la paix, ou au bout de quelques jours).
+  const pr = h.vie.prisonnier;
+  if (pr && horloge.t < pr.jusqua) return { activite: `est prisonnier (${pr.chez})`, bulle: '⛓', raison: `Quand on l'a pris dans un raid · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste au cachot (${pr.chez})`, vers: [pr.ou], tournee: false };
+  if (pr) h.vie.prisonnier = null;
   // Une réaction passe avant tout (décidé : réaction > mission > journée).
   const r = h.vie.reaction;
   if (r && horloge.t < r.jusqua) return r;

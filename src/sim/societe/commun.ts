@@ -7,6 +7,7 @@ import { acte, avisDe, connaitre, nouvellesRelations, passerUneHeure, type Perso
 import { lireHeure, type Horloge } from '../temps';
 import { nouvelleLoi, type Loi } from '../loi';
 import type { Embuscade } from '../bandes';
+import { nouvelEtatDeGuerre, type EtatGuerre } from '../guerre';
 import { nouveauxChantiers, type Chantiers } from '../chantiers';
 import { nouvelleArdoise, type Ardoise } from '../ardoise';
 import pnjJson from '../../../docs/refonte/contenu/pnj.json';
@@ -68,6 +69,8 @@ export interface Societe {
   tournees: Tournee[];
   /** Les tournées de la paie en cours. */
   paies: Paie[];
+  /** La guerre (V2) : les guerres, les raids, les tributs en route. */
+  guerre: EtatGuerre;
   /** Le joueur, pour la tournée de l'impôt (sa maison, sa bourse) ; branché par le monde. */
   joueur?: { bourse: number; x: number; y: number; paieDue?: { royaume: string; k: number } | null };
   /** Ce qui arrive au joueur du fait de la société (le monde le lui dit). */
@@ -129,7 +132,7 @@ export function creerSociete(habitants: Habitant[], placeur: Placeur, plage: Pt,
   const etatHasard = { graine };
   const hasard = faireHasard(etatHasard);
   return {
-    maisons, places, ardoise: nouvelleArdoise(), relations: premieresRelations(habitants), interactions: [], chantiers: nouveauxChantiers(), loi: nouvelleLoi(), embuscades: [], tournees: [], paies: [], evenementsJoueur: [], placeur, plage, heureVue: -1, dernierNaufrage: -999, prochaineInteraction: 1, hasard, etatHasard, journal: [],
+    maisons, places, ardoise: nouvelleArdoise(), relations: premieresRelations(habitants), interactions: [], chantiers: nouveauxChantiers(), loi: nouvelleLoi(), embuscades: [], tournees: [], paies: [], guerre: nouvelEtatDeGuerre(), evenementsJoueur: [], placeur, plage, heureVue: -1, dernierNaufrage: -999, prochaineInteraction: 1, hasard, etatHasard, journal: [],
     stats: { naissances: 0, vieillesse: 0, faim: 0, couples: 0, migrations: 0, naufrages: 0, places: 0, maisons: 0, parTerre: 0, violence: 0, bandits: 0, retours: 0 },
   };
 }

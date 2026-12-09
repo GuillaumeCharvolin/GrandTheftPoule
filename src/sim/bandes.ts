@@ -171,6 +171,7 @@ quandIlTombe.push((m, x, y, issue) => {
   if (issue === 'voler' && x.p.role === 'bandit') {
     const k = Math.floor(y.eco.bourse * B.butin); y.eco.bourse -= k; x.eco.bourse += k;
     noter(m, `embuscade : ${nom(y)} tombe, ${nom(x)} lui prend ${k} œufs d'or`);
+    const cle = `${x.p.maison}|${y.p.royaume}`; m.societe.guerre.embuscades[cle] = (m.societe.guerre.embuscades[cle] ?? 0) + 1;
     for (const h of m.habitants) if (h.vie.reaction?.cible === y.p.id && h.vie.reaction.issue === 'voler') h.vie.reaction = null;
   }
   if (issue === 'arreter' && x.p.role === 'garde') {

@@ -38,7 +38,10 @@ export function leRoiConstruit(soc: Societe, habitants: Habitant[], eco: Economi
     const journaliers = vivants(habitants).filter((h) => h.p.role === 'journalier' && h.p.royaume === r && ageDe(h, horloge) >= V.ageCouple).length;
     const libres = annonces(soc, r).filter((a) => a.sorte === 'place' && !a.condition && !a.exige).length;
     let c: Parameters<typeof ouvrir>[3] | null = null, pourquoi = '';
-    if (journaliers > libres) {
+    // D'abord, réparer ce qu'un raid a cassé (V2 : un lieu de travail qui a perdu un palier).
+    const casse = eco.boutiques.find((b) => b.royaume === r && (b.palier ?? 1) < (b.palierDepart ?? 1) && !soc.chantiers.liste.some((y) => y.lieu === b.id));
+    if (casse) { c = { royaume: r, sorte: 'ouvrage', nom: `réparer ${casse.nom}`, lieu: casse.id, payeur: `roi:${r}`, point: soc.placeur.praticable(casse.point, 2) }; pourquoi = 'un raid l\'a cassé'; }
+    if (!c && journaliers > libres) {
       // Des bras sans place : une place de plus, là où l'on nourrit le royaume (le métier le plus nombreux qui récolte de quoi manger).
       const metiers = ['fermier', 'pêcheur', 'berger', 'meunier', 'herboriste', 'tisserand'];
       const modele = metiers.map((role) => soc.places.find((p) => p.royaume === r && p.role === role && !p.grade)).find(Boolean);
@@ -86,6 +89,9 @@ export function finirChantier(soc: Societe, habitants: Habitant[], eco: Economie
   if (c.sorte === 'agrandir' && c.maison) {
     const m = soc.maisons.find((x) => x.id === c.maison);
     if (m) { m.stade = Math.min(3, m.stade + 1); const b = soc.placeur.t.batiments.find((x) => x.ref === m.id); if (b) b.stade = m.stade; }
+  } else if (c.lieu) {
+    const b = eco.boutiques.find((x) => x.id === c.lieu);
+    if (b) b.palier = Math.min(b.palierDepart ?? 1, (b.palier ?? 1) + 1);
   } else if (c.sorte === 'place' && c.role) {
     soc.places.push({ id: soc.places.length + 1000 + c.id, royaume: c.royaume, role: c.role, grade: null, travail: c.travail ?? null, logement: null, camp: null, titulaire: null, libreDepuis: jour });
   }

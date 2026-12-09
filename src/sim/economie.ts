@@ -1,6 +1,6 @@
 // L'économie (v0.5) : récolter, vendre, cuisiner, manger, la paie, l'impôt, la poule, les prix du jour.
 // S3 (ressources, recettes), S4 (paliers, sacs), S6 (faim, forme), S7 (l'œuf d'or, les prix par royaume, en trichant).
-import { COFFRES, POULE } from './donnees';
+import { COFFRES, LIEUX_DE_TRAVAIL, POULE } from './donnees';
 import type { Pt } from './geo';
 import type { Habitant } from './habitants';
 import { ajouter, compter, meilleurRepas, OUTILS, PALIER_OUTIL, nouveauSac, OBJETS, place, placeEnGardantUneCase, repasDansLeSac, retirer, type IdObjet, type Sac } from './objets';
@@ -28,6 +28,8 @@ export interface Boutique {
   proprio?: Habitant;
   /** Une boutique sans patron (décidé : elle est à tous ceux qui y travaillent) : les heures de chacun, pas encore payées. */
   heures?: Record<string, number>;
+  /** Le palier du lieu (V2 : un raid peut le « casser », il perd un palier ; le roi le répare) et son palier de départ. Il règle la vitesse de fabrication. */
+  palier?: number; palierDepart?: number;
 }
 
 const TOUT: IdObjet[] = ['buche', 'pierre', 'minerai', 'ble', 'poisson', 'mouton', 'laine', 'lin', 'herbes', 'farine', 'pain', 'plat_poisson', 'plat_mouton', 'pain_poisson', 'pain_mouton', 'potion', 'outil', 'outil_pierre', 'outil_fer', 'arme', 'besace', 'sac'];
@@ -65,6 +67,8 @@ export interface Economie {
   /** Ce que l'un pense de l'autre (la société le sait : v0.7) ; et ce qui se passe quand l'un donne à manger à l'autre. */
   avis?: (de: Habitant, sur: Habitant) => number;
   apresDon?: (qui: Habitant, a: Habitant) => void;
+  /** Les royaumes en guerre (« a|b ») : on ne va plus commercer chez l'ennemi (V2, décidé : C3). */
+  ennemis?: Set<string>;
   /** Où sont les places de marché (là où les marchands posent leur étal), par royaume. */
   placesDeMarche: Partial<Record<Royaume, Pt>>;
   /** La paie du roi est portée par le capitaine (la société s'en charge) ; sans la société, le trésor paie d'un coup.
@@ -106,6 +110,8 @@ interface Course {
 const butDe = (c: Course): Pt => c.vers ?? c.boutique.point;
 
 const ROYAUME_DE = (h: Habitant): Royaume => h.p.royaume as Royaume;
+/** Peut-il aller dans cette boutique ? (pas chez l'ennemi, en guerre) */
+const permis = (eco: Economie, h: Habitant, b: Boutique): boolean => !eco.ennemis?.has(`${h.p.royaume}|${b.royaume}`);
 
 export function creerEconomie(t: Terrain, habitants: Habitant[]): Economie {
   const boutiques: Boutique[] = [];
@@ -118,7 +124,7 @@ export function creerEconomie(t: Terrain, habitants: Habitant[]): Economie {
     const modele = b.ref && (MODELES[b.type] ?? (b.ref === 'outillerie_plaines' ? MODELES.atelier : undefined));
     if (!modele || !b.ref) continue;
     const roy = (b.carte === 'comptoir' ? 'hors' : b.carte) as Royaume;
-    boutiques.push({ id: b.ref, nom: b.nom, royaume: roy, point: b.porte, stock: {}, caisse: 0, ...modele, marche: false, tenanciers: [], heures: {} });
+    boutiques.push({ id: b.ref, nom: b.nom, royaume: roy, point: b.porte, stock: {}, caisse: 0, ...modele, marche: false, tenanciers: [], heures: {}, palier: PALIERS_LIEUX[b.ref] ?? 1, palierDepart: PALIERS_LIEUX[b.ref] ?? 1 });
   }
   // Les places de marché : chaque marchand y pose son étal (décidé après les tests de la V1) ; au comptoir, l'étal de l'auberge.
   const placesDeMarche: Partial<Record<Royaume, Pt>> = {};
@@ -150,6 +156,8 @@ export function creerEconomie(t: Terrain, habitants: Habitant[]): Economie {
   return eco;
 }
 
+/** Le palier de chaque lieu de travail (pnj.json). */
+const PALIERS_LIEUX: Record<string, number> = Object.fromEntries(LIEUX_DE_TRAVAIL.map((l) => [l.id, l.palier]));
 /** Les places où un marchand pose son étal. */
 const PLACES: Record<string, Royaume> = { 'place des plaines': 'plaines', 'place des montagnes': 'montagnes', quai: 'port' };
 function rattacherA(eco: Economie, h: Habitant): void {
@@ -270,7 +278,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
     const r: Royaume = p.role === 'bandit' ? 'hors' : roy;
     // Ceux du comptoir (hors des royaumes, sauf les bandits) vendent au plus proche, où qu'il soit.
     const ici = (b: Boutique) => b.royaume === r || (roy === 'hors' && p.role !== 'bandit');
-    const acheteurs = eco.boutiques.filter((b) => ici(b) && b.caisse >= 1 && !e.venduChez.includes(b.id)
+    const acheteurs = eco.boutiques.filter((b) => ici(b) && permis(eco, h, b) && b.caisse >= 1 && !e.venduChez.includes(b.id)
       && aVendre.some((id) => b.achete.includes(id) && (b.marche || (b.stock[id] ?? 0) < besoinDe(b, id))));
     acheteurs.sort((a, b) => (a.marche ? 1 : 0) - (b.marche ? 1 : 0) || dist(h, a.point) - dist(h, b.point));
     const b = acheteurs[0];
@@ -315,7 +323,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   if (recolte.length && p.role !== 'journalier' && e.outil.palier < 3 && heure >= 8 && heure < 17) {
     const casse = e.outil.palier === 0;
     const marge = (id: IdObjet, b: Boutique) => (casse ? prixVente(eco, b, id) : prixVente(eco, b, id) * (aLeTrait(h.vie.traits, 'économe') ? 2 : aLeTrait(h.vie.traits, 'dépensier') ? 5 : 3));
-    const offres = (ici: (b: Boutique) => boolean) => eco.boutiques.filter(ici).flatMap((b) => OUTILS.filter((id) => (b.stock[id] ?? 0) > 0 && PALIER_OUTIL[id]! > e.outil.palier && e.bourse >= marge(id, b)).map((id) => ({ b, id })));
+    const offres = (ici: (b: Boutique) => boolean) => eco.boutiques.filter((b) => ici(b) && permis(eco, h, b)).flatMap((b) => OUTILS.filter((id) => (b.stock[id] ?? 0) > 0 && PALIER_OUTIL[id]! > e.outil.palier && e.bourse >= marge(id, b)).map((id) => ({ b, id })));
     // Dans son royaume d'abord ; sinon, là où il y en a (décidé : les outils se fabriquent dans les plaines).
     let o = offres((b) => b.royaume === roy);
     if (!o.length && casse) o = offres((b) => b.royaume !== 'hors');
@@ -356,7 +364,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
     const vendeurs = eco.boutiques.filter((b) => ((p.role === 'bandit' ? b.royaume === 'hors' : b.royaume === roy || roy === 'hors') || dist(h, b.point) < E.procheAilleurs)
       && b.vend.some((id) => OBJETS[id].nourrit && id !== 'biere' && (b.stock[id] ?? 0) > 0));
     // Sinon (plus rien à manger chez soi, et la faim presse) : la boutique la plus proche qui en a, où qu'elle soit.
-    if (!vendeurs.length && urgence) vendeurs.push(...eco.boutiques.filter((b) => (p.role === 'bandit' ? b.royaume === 'hors' : true) && b.vend.some((id) => OBJETS[id].nourrit && id !== 'biere' && (b.stock[id] ?? 0) > 0)));
+    if (!vendeurs.length && urgence) vendeurs.push(...eco.boutiques.filter((b) => (p.role === 'bandit' ? b.royaume === 'hors' : permis(eco, h, b)) && b.vend.some((id) => OBJETS[id].nourrit && id !== 'biere' && (b.stock[id] ?? 0) > 0)));
     vendeurs.sort((a, b) => dist(h, a.point) + (a.marche ? 2 : 0) - dist(h, b.point) - (b.marche ? 2 : 0));
     const b = vendeurs.find((b) => e.bourse >= Math.min(...b.vend.filter((id) => (b.stock[id] ?? 0) > 0 && OBJETS[id].nourrit).map((id) => prixVente(eco, b, id))));
     if (b) {
@@ -518,7 +526,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     // Chacun transforme selon ses traits (habile, travailleur…), et y gagne de la pratique.
     const presents = la.reduce((s, h) => s + facteurTravail(h.vie.traits, h.p.role), 0);
     for (const h of la) pratiquer(h.vie.traits, h.vie.pratique, h.p.role, 1);
-    for (let k = 0; k < Math.round(presents * E.transformation); k++) {
+    for (let k = 0; k < Math.round(presents * E.transformation * (b.palier ?? 1) / (b.palierDepart ?? 1)); k++) {
       const r = b.recettes.find((r) => (b.stock[r.sortie] ?? 0) < r.plafond && Object.entries(r.entrees).every(([id, n]) => (b.stock[id as IdObjet] ?? 0) >= n!));
       if (!r) break;
       for (const [id, n] of Object.entries(r.entrees)) b.stock[id as IdObjet]! -= n!;

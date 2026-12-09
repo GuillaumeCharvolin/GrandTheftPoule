@@ -9,7 +9,7 @@ import { a } from './traits';
 
 const L = REGLAGES.loi;
 /** Ce qui arrive quand l'adversaire tombe : le voler (une embuscade), l'arrêter (un recherché), le capturer (un raid). */
-export type Issue = 'voler' | 'arreter' | 'capturer' | 'battre';
+export type Issue = 'voler' | 'arreter' | 'capturer' | 'battre' | 'prendre';
 
 const il = (h: Habitant) => (h.p.genre === 'F' ? 'elle' : 'il');
 /** Celui qui rend les coups (les autres s'enfuient). */

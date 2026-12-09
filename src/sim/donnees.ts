@@ -63,4 +63,5 @@ export const PNJ = (pnjJson as unknown as { pnj: Pnj[] }).pnj;
 /** Les coffres du départ (les trésors, la guilde, les butins) et la poule (contenu/pnj.json). */
 interface CoffreDepart { id: string; nom: string; lieu: string; royaume: string; oeufs: number }
 export const COFFRES = (pnjJson as unknown as { coffres: CoffreDepart[] }).coffres;
+export const LIEUX_DE_TRAVAIL = (pnjJson as unknown as { lieux_de_travail: { id: string; palier: number }[] }).lieux_de_travail;
 export const POULE = (pnjJson as unknown as { poule: { tenue_par: string } }).poule;

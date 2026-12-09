@@ -49,6 +49,8 @@ export class HudScene extends Phaser.Scene {
   private dernierEndroit = '';
   private bandeauJusqua = 0;
 
+  /** L'écran de la mort (dans un raid, une fois sur dix). */
+  private mort!: Phaser.GameObjects.Text;
   constructor() { super('hud'); }
 
   private get monde(): Monde { return this.ile.monde; }
@@ -66,6 +68,7 @@ export class HudScene extends Phaser.Scene {
     this.heure = this.add.text(12, 12, '', boite);
     this.bandeau = this.add.text(0, 14, '', { fontFamily: SERIF, fontSize: '24px', fontStyle: 'bold', color: '#ffffff', padding: { x: 18, y: 8 } }).setOrigin(0.5, 0).setAlpha(0);
     this.action = this.add.text(0, 0, '', { ...boite, fontSize: '14px' }).setOrigin(0.5, 1);
+    this.mort = this.add.text(0, 0, '☠ Tu es mort.\n\nN : recommencer la journée (depuis la sauvegarde de l\'aube)', { fontFamily: SERIF, fontSize: '28px', color: '#ffffff', backgroundColor: 'rgba(20,8,8,0.85)', align: 'center', padding: { x: 30, y: 20 } }).setOrigin(0.5).setDepth(50).setVisible(false);
     this.messages = this.add.text(12, 0, '', { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', backgroundColor: 'rgba(30,24,16,0.6)', padding: { x: 8, y: 4 } }).setOrigin(0, 1);
     this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir (tenir E : récolter) · V : voler (de dos) · Espace : frapper · I : le sac · F : fabriquer · Tab : le carnet · R : manger · F2 : triche',
       { fontFamily: POLICE, fontSize: '12px', color: '#f3ecd9', backgroundColor: 'rgba(30,24,16,0.55)', padding: { x: 8, y: 4 } }).setOrigin(1, 1);
@@ -99,6 +102,7 @@ export class HudScene extends Phaser.Scene {
 
   update(): void {
     const W = this.scale.width, H = this.scale.height, m = this.monde, cam = this.ile.cameras.main;
+    this.mort.setPosition(W / 2, H / 2).setVisible(!!m.joueur.mort);
     // La nuit, la forêt noire, le point de vue : la portée de vue (décidé : réduite, normale, grande).
     const p = portee(m, noirceurNuit(m.horloge));
     const sx = Math.round((m.joueur.x * PXU - cam.worldView.x) * cam.zoom), sy = Math.round((m.joueur.y * PXU - cam.worldView.y) * cam.zoom);
@@ -190,6 +194,7 @@ export class HudScene extends Phaser.Scene {
             `naissances ${st.naissances} · morts : vieillesse ${st.vieillesse}, faim ${st.faim} · couples ${st.couples} · naufragés ${st.naufrages} · migrations ${st.migrations}`,
             `poule : ${(() => { const id = m.economie.pouleChez; const h = m.habitants.find((x) => x.p.id === id); return id === 'joueur' ? 'chez toi' : h ? `${h.p.prenom} ${h.p.nom} (${h.p.role}${h.p.grade ? `, ${h.p.grade}` : ''}, ${h.p.royaume})` : id; })()} · usure ${Math.round(m.poule.usure)} · cherchée par ${m.poule.cherchee ?? 'personne'} · hauts faits : ${m.joueur.hautsFaits.join(', ') || 'aucun'}`,
             `ardoise : ${m.societe.ardoise.commandes.length} commandes · ${m.societe.ardoise.stats.livrees} livrées · bandits ${m.habitants.filter((h) => !h.eco.mort && h.p.role === 'bandit').length} · crimes ${m.societe.loi.stats.crimes} (vus ${m.societe.loi.stats.vus}) · embuscades en cours ${m.societe.embuscades.length}`,
+            (() => { const g = m.societe.guerre; return `guerre : ${g.guerres.map((w) => `${w.a} ⚔ ${w.b}`).join(', ') || 'la paix'}${g.raids.length ? ` · raids : ${g.raids.map((r) => `${r.de}→${r.contre} (${r.but}, ${r.phase})`).join(', ')}` : ''} · prisonniers ${m.habitants.filter((h) => h.vie.prisonnier && !h.eco.mort).length}${g.journal.length ? ` · › ${g.journal[g.journal.length - 1].slice(0, 80)}` : ''}`; })(),
             ...m.societe.journal.slice(-3).map((l) => `› ${l.length > 110 ? l.slice(0, 110) + '…' : l}`),
           ];
         })(),

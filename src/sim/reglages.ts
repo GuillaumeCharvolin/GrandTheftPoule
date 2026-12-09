@@ -230,6 +230,22 @@ export const REGLAGES = {
   /** La guerre (V2, S19) : dans un raid, qui tombe meurt une fois sur… (décidé : une fois sur dix). */
   guerre: {
     mortDansUnRaid: 0.1,
+    /** Ce qui fâche les rois (l'avis, de -100 à 100, qui revient chaque jour de 3 % vers l'avis de départ) : la poule passée chez l'autre ;
+     *  la jalousie, chaque jour, envers le royaume… fois plus riche que la moyenne des autres (et au moins…) ; la poule compte pour… œufs d'or ;
+     *  ceux qui jalousent le même se rapprochent de… par jour. */
+    pouleVolee: 40, jalousie: 1.5, jalousieSeuil: 1.5, richeAuMoins: 1500, valeurDeLaPoule: 2000, entente: 0.8,
+    /** On déclare la guerre à qui l'on déteste à ce point (avis) ; on s'allie à qui l'on apprécie au moins… ; la paix rapproche de… */
+    haine: -35, alliance: 10, apaisement: 40,
+    /** Après la paix, une trêve de… jours (pas de nouvelle guerre entre eux). */
+    treve: 10,
+    /** Un raid tous les… jours de guerre ; la troupe : une part de la garde (au moins…) ; elle bat en retraite sous… de son effectif, ou au bout de… heures. */
+    raidTousLes: 2, partDeLaGarde: 0.5, troupeMin: 3, retraite: 0.5, dureeRaid: 14,
+    /** Le but : capturer le roi (une chance sur…), casser un lieu, sinon piller le trésor (au plus… œufs d'or). */
+    chanceRoi: 0.2, chanceCasser: 0.35, pillage: 400,
+    /** Un prisonnier reste au cachot… jours au plus ; le plus faible paie un tribut (une part de son trésor) après… jours de guerre. */
+    joursPrison: 3, tribut: 0.3, joursAvantTribut: 6,
+    /** Un roi raide un camp de bandits quand ses gens y ont été attaqués… fois. */
+    embuscadesAvantRaid: 4,
   },
   /** Les bandes (v0.9) : la misère (jours de faim avant de partir ; honnête : plus ; sans scrupules : moins), le retour, les embuscades. */
   bandes: {

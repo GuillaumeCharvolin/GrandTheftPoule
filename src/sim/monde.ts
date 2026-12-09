@@ -11,6 +11,7 @@ import { creerHabitants, creerPlaceur, faireVivre, type Habitant } from './habit
 import { avancerLoi, combatsDuJoueur, oublierFautes } from './loi';
 import { arrestations, avancerEmbuscades, deciderEmbuscades, misere, retours } from './bandes';
 import { combatsEntrePnj } from './combat';
+import { avancerRaids, avancerTributs, declarerOuFaireLaPaix, gardesEnGuerre, humeurDesRois, lancerRaids } from './guerre';
 import { convoitises, nouvellePoule, userPoule, voirLaPoule, type EtatPoule } from './poule';
 import { succession } from './cour';
 import { marcher, placeLibre, type Corps } from './marcher';
@@ -57,6 +58,8 @@ export interface Monde {
     etoiles: Record<string, number>; fauteLe: Record<string, number>; enFuite: Record<string, boolean>;
     /** Ses hauts faits (V1 : retrouver la poule, vaincre un chef de bande…) ; son conjoint. */
     hautsFaits: string[]; conjoint: string | null;
+    /** Mort (dans un raid : une fois sur dix) : la partie s'arrête ; on recommence la journée. */
+    mort?: boolean;
   };
   /** La poule (V1) : son usure, ce que les royaumes savent d'elle, qui la cherche. */
   poule: EtatPoule;
@@ -123,7 +126,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
   }
   for (const t of m.societe.evenementsJoueur.splice(0)) annoncer(m, t);
   for (const r of m.societe.ardoise.ratesDuJoueur.splice(0)) { m.joueur.carnet.commandes.push({ quand: quand(m), texte: r }); annoncer(m, `Commande ${r}.`); }
-  if (m.joueur.dort || m.joueur.occupeJusqua !== null || m.joueur.koJusqua !== null) return;
+  if (m.joueur.dort || m.joueur.occupeJusqua !== null || m.joueur.koJusqua !== null || m.joueur.mort) return;
   if (dx || dy) {
     m.joueur.regard = versOu(m.joueur.regard, dx, dy);
     if (m.joueur.enHaut) m.joueur.enHaut = null; // on redescend en bougeant
@@ -142,6 +145,8 @@ export function unPas(m: Monde, pas: number): void {
   vieSociale(m.societe, m.habitants, m.economie, m.horloge, m.enPrologue ? undefined : { id: 'joueur', traits: m.joueur.traits, x: m.joueur.x, y: m.joueur.y });
   // La loi et l'ombre (v0.9).
   avancerLoi(m); avancerEmbuscades(m); arrestations(m); combatsEntrePnj(m);
+  // La guerre (V2).
+  avancerRaids(m); gardesEnGuerre(m); avancerTributs(m);
   if (!m.enPrologue) { combatsDuJoueur(m); voirLaPoule(m); }
   if (m.economie.ponteJoueur) { m.joueur.bourse += m.economie.ponteJoueur; m.evenements.push(`🐔 La poule a pondu : +${m.economie.ponteJoueur} œufs d'or.`); m.economie.ponteJoueur = 0; }
   const heureAbs = Math.floor(m.horloge.t / (REGLAGES.dureeJournee / 24));
@@ -154,6 +159,10 @@ export function unPas(m: Monde, pas: number): void {
     if (h24 === 7) userPoule(m);
     if (h24 === 10) convoitises(m);
     if (h24 === 8) deciderEmbuscades(m);
+    if (h24 === 8) lancerRaids(m);
+    if (h24 === 11) humeurDesRois(m);
+    if (h24 === 12) declarerOuFaireLaPaix(m);
+    m.economie.ennemis = new Set(m.societe.guerre.guerres.flatMap((w) => [`${w.a}|${w.b}`, `${w.b}|${w.a}`]));
     if (h24 === 9) retours(m);
     if (h24 === 21) misere(m);
   }

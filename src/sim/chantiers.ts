@@ -18,6 +18,8 @@ export interface Chantier {
   nom: string;
   /** La maison à agrandir, ou la place à créer (son rôle et son lieu de travail). */
   maison?: string; role?: string; travail?: string | null;
+  /** Un lieu de travail à réparer (V2 : cassé par un raid). */
+  lieu?: string;
   /** Ce qu'il reste à fournir et à faire. */
   matieres: Partial<Record<IdObjet, number>>; heures: number;
   /** Le payeur : « roi:plaines » (le trésor), ou l'id d'un habitant. */

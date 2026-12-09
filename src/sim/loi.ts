@@ -162,7 +162,12 @@ export function combatsDuJoueur(m: Monde): void {
     if (Math.hypot(h.x - j.x, h.y - j.y) < 0.5 && t - (r.dernierCoup ?? 0) >= cadence) {
       r.dernierCoup = t; j.agresseurs.add(h.p.id);
       j.pv -= degatsDe(h.vie.traits, h.eco.sac);
-      if (j.pv <= 0) { joueurAssomme(m, h); return; }
+      if (j.pv <= 0) {
+        // Dans un raid, qui tombe meurt une fois sur dix (décidé) ; le joueur aussi.
+        if (r.raid && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid) { j.mort = true; j.pv = 0; m.evenements.push(`☠ Tu tombes sous les coups de ${h.p.prenom}, dans un raid, et tu ne te relèves pas.`); return; }
+        if (r.issue === 'prendre' && m.economie.pouleChez === 'joueur') { donner(m, h.p.id, `prise au naufragé dans un raid`); m.evenements.push(`On t'a pris la poule.`); }
+        joueurAssomme(m, h); return;
+      }
     }
   }
   // Les gardes (décidé : ils somment de se rendre ; le banni, ils le poursuivent à vue).

@@ -1,0 +1,366 @@
+// La guerre et les alliances (V2, S19 ; 13-roi-poule-conflits.md §E, §F, §3). Pas de bataille simulée : des personnages qui
+// appliquent leurs règles habituelles, en plus grand. Les rois s'apprécient ou non (le graphe) ; ce qui les fâche : la poule prise,
+// la jalousie envers le plus riche (C1, C5). Un roi qui en déteste un autre et a plus de gardes (avec ses alliés) déclare la guerre (C2).
+// L'état de guerre : les gardes attaquent à vue les gens de l'ennemi chez eux ; on ne va plus commercer chez l'ennemi (C3).
+// Le raid : une troupe en mission vers un but (la poule, le trésor, un lieu à casser, le roi ; un camp de bandits) ; les gardes qui
+// défendent se jettent sur les attaquants, les habitants fuient ; qui tombe dans un raid meurt une fois sur dix (décidé) ; les autres
+// sont faits prisonniers. Un roi capturé perd sa couronne (le 4ᵉ chemin vers le trône). La paix : un roi qui change, la poule qui
+// change de mains, ou le plus faible qui paie un tribut (porté par son intendant) (C4).
+import type { Monde } from './monde';
+import type { Pt } from './geo';
+import { nom, SIEGES, type Habitant } from './habitants';
+import { REGLAGES } from './reglages';
+import { lireHeure } from './temps';
+import { estKo, forceDe, noter as noterLoi } from './loi';
+import { combattant, engager, quandIlTombe } from './combat';
+import { detenteur, donner, ouEstLaPoule } from './poule';
+import { acte, avisDe, connaitre } from './relations';
+import { personne, vivants } from './societe/commun';
+import { endroit } from './lieux';
+import { pnjVoit } from './vue';
+
+const G = REGLAGES.guerre;
+export const ROYAUMES_EN_GUERRE = ['plaines', 'port', 'montagnes'] as const;
+
+export type But = 'poule' | 'tresor' | 'casser' | 'roi' | 'camp';
+export interface Guerre { a: string; b: string; depuis: number; rois: [string, string]; poule: string; pourquoi: string }
+export interface Raid { n: number; de: string; contre: string; but: But; troupe: string[]; taille: number; point: Pt; cible: string | null; phase: 'aller' | 'retour'; depuis: number; maison: Pt; porte: Record<string, number>; fait: string }
+export interface Tribut { de: string; a: string; porteur: string; montant: number; vers: Pt }
+export interface EtatGuerre {
+  guerres: Guerre[]; raids: Raid[]; tributs: Tribut[];
+  /** Où était la poule hier (un royaume, « camp:… », ou rien). */
+  pouleHier: string;
+  /** Les embuscades subies par les gens d'un royaume, par camp (« camp_lac|port » → n) : trop, et le roi raide le camp. */
+  embuscades: Record<string, number>;
+  /** Les trêves : pas de nouvelle guerre entre deux royaumes avant le jour… (« a|b »). */
+  treves: Record<string, number>;
+  prochain: number; journal: string[];
+  stats: { guerres: number; paix: number; raids: number; prisonniers: number; morts: number; roisCaptures: number; casses: number };
+}
+export const nouvelEtatDeGuerre = (): EtatGuerre => ({ guerres: [], raids: [], tributs: [], pouleHier: '', embuscades: {}, treves: {}, prochain: 1, journal: [], stats: { guerres: 0, paix: 0, raids: 0, prisonniers: 0, morts: 0, roisCaptures: 0, casses: 0 } });
+
+// ─── Qui est qui ───
+const il = (h: Habitant) => (h.p.genre === 'F' ? 'elle' : 'il');
+export const roiDe = (m: Monde, r: string): Habitant | undefined => vivants(m.habitants).find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === r && !h.vie.prisonnier);
+/** Le roi d'un royaume, ou « joueur » s'il l'est. */
+export function idDuRoi(m: Monde, r: string): string | null {
+  const pl = m.joueur.place?.place;
+  if (pl && pl.role === 'noblesse' && pl.grade === 'roi' && pl.royaume === r) return 'joueur';
+  return roiDe(m, r)?.p.id ?? null;
+}
+const libre = (m: Monde, h: Habitant) => !h.eco.mort && !estKo(h, m.horloge.t) && !h.vie.prisonnier;
+export const gardesDe = (m: Monde, r: string): Habitant[] => m.habitants.filter((h) => h.p.role === 'garde' && h.p.royaume === r && libre(m, h));
+/** Le royaume du joueur : celui de sa place, sinon de sa maison (le naufragé sans rien n'est de nulle part). */
+export function royaumeDuJoueur(m: Monde): string | null {
+  const pl = m.joueur.place?.place;
+  if (pl && pl.royaume !== 'hors') return pl.royaume;
+  return m.societe.maisons.find((x) => x.proprietaire === 'joueur')?.royaume ?? null;
+}
+/** Où est la poule : un royaume (chez un de ses gens, ou au trésor), « camp:… » chez une bande, le royaume du joueur s'il la tient. */
+export function royaumeDeLaPoule(m: Monde): string {
+  const d = detenteur(m);
+  if (d.joueur) return royaumeDuJoueur(m) ?? '';
+  if (d.h) return d.h.p.role === 'bandit' ? `camp:${d.h.p.maison}` : d.h.p.royaume;
+  return d.royaume;
+}
+export const enGuerre = (m: Monde, a: string, b: string): boolean => m.societe.guerre.guerres.some((g) => (g.a === a && g.b === b) || (g.a === b && g.b === a));
+export const ennemisDe = (m: Monde, r: string): string[] => m.societe.guerre.guerres.flatMap((g) => (g.a === r ? [g.b] : g.b === r ? [g.a] : []));
+const avisRoi = (m: Monde, de: string, sur: string): number => { const x = idDuRoi(m, de), y = idDuRoi(m, sur); return x && y ? avisDe(m.societe.relations, x, y) : 0; };
+
+function noter(m: Monde, texte: string, auJoueur = false): void {
+  const g = m.societe.guerre;
+  g.journal.push(`jour ${lireHeure(m.horloge).jour} : ${texte}`);
+  if (g.journal.length > 300) g.journal.splice(0, g.journal.length - 300);
+  if (auJoueur && !m.enPrologue) m.evenements.push(`⚔ ${texte[0].toUpperCase()}${texte.slice(1)}.`);
+}
+
+/** Le point d'arrivée d'un royaume : son trésor (là où siège le roi). */
+function tresorDe(m: Monde, r: string): Pt | null {
+  const b = m.terrain.batiments.find((x) => x.ref === SIEGES[r]);
+  return b ? m.societe.placeur.praticable(b.porte, 2) : null;
+}
+function cachotDe(m: Monde, chez: string): Pt {
+  if (chez.startsWith('camp_')) { const feu = m.terrain.decors.find((d) => d.type === 'feu' && d.carte === chez.replace('_', '-')); if (feu) return m.societe.placeur.praticable([feu.x, feu.y + 0.6], 3); }
+  const b = m.terrain.batiments.find((x) => x.ref === (chez === 'port' ? 'capitainerie_port' : `caserne_${chez}`));
+  return b ? m.societe.placeur.praticable([b.x, b.y], 2) : [m.joueur.x, m.joueur.y];
+}
+
+// ─── Les rois : ce qui les fâche (C1, C5), chaque jour ───
+export function humeurDesRois(m: Monde): void {
+  const soc = m.societe, g = soc.guerre, rel = soc.relations;
+  const rois = ROYAUMES_EN_GUERRE.map((r) => ({ r, h: roiDe(m, r) })).filter((x): x is { r: (typeof ROYAUMES_EN_GUERRE)[number]; h: Habitant } => !!x.h);
+  // Les rois se connaissent.
+  for (const x of rois) for (const y of rois) if (x !== y) connaitre(rel, personne(x.h), personne(y.h));
+  // La poule prise par un autre royaume (C1) : le roi qui l'a perdue en veut au roi de celui qui la tient.
+  const ici = royaumeDeLaPoule(m);
+  if (g.pouleHier && ici !== g.pouleHier && !g.pouleHier.startsWith('camp:') && !ici.startsWith('camp:') && ici) {
+    const perdu = roiDe(m, g.pouleHier), gagne = roiDe(m, ici);
+    if (perdu && gagne && perdu !== gagne) { acte(rel, personne(perdu), personne(gagne), -G.pouleVolee, `la poule est passée chez ${ici}`); noter(m, `le roi ${perdu.p.prenom} (${g.pouleHier}) en veut au roi ${gagne.p.prenom} (${ici}) : la poule est chez lui`); }
+  }
+  g.pouleHier = ici;
+  // La jalousie (C5) : le royaume bien plus riche que les autres (son trésor, la poule) ; les deux autres se rapprochent.
+  const richesse = (r: string) => m.economie.tresors[r] + (ici === r ? G.valeurDeLaPoule : 0);
+  for (const x of rois) {
+    const autres = rois.filter((y) => y !== x);
+    if (!autres.length) continue;
+    const moyenne = autres.reduce((s, y) => s + richesse(y.r), 0) / autres.length;
+    if (richesse(x.r) < Math.max(G.richeAuMoins, moyenne * G.jalousieSeuil)) continue;
+    for (const y of autres) acte(rel, personne(y.h), personne(x.h), -G.jalousie, `la jalousie : ${x.r} est trop riche`);
+    for (const y of autres) for (const z of autres) if (y !== z) acte(rel, personne(y.h), personne(z.h), G.entente, `une même jalousie envers ${x.r}`);
+  }
+}
+
+// ─── Déclarer la guerre (C2), avec ses alliés (§F) ; la paix (C4) ───
+export function declarerOuFaireLaPaix(m: Monde): void {
+  const soc = m.societe, g = soc.guerre, jour = lireHeure(m.horloge).jour;
+  // La paix.
+  for (const w of [...g.guerres]) {
+    const rois: [string, string] = [idDuRoi(m, w.a) ?? '', idDuRoi(m, w.b) ?? ''];
+    if (rois[0] !== w.rois[0] || rois[1] !== w.rois[1]) paix(m, w, 'un des rois a changé');
+    else if (royaumeDeLaPoule(m) !== w.poule && (w.poule === w.a || w.poule === w.b || royaumeDeLaPoule(m) === w.a || royaumeDeLaPoule(m) === w.b)) paix(m, w, 'la poule a changé de mains');
+  }
+  // Le tribut : le plus faible, après quelques jours de guerre, envoie son intendant payer (s'il n'est pas le joueur).
+  for (const w of g.guerres) {
+    if (jour - w.depuis < G.joursAvantTribut || g.tributs.some((t) => (t.de === w.a && t.a === w.b) || (t.de === w.b && t.a === w.a))) continue;
+    const faible = gardesDe(m, w.a).length < gardesDe(m, w.b).length ? w.a : w.b, fort = faible === w.a ? w.b : w.a;
+    if (idDuRoi(m, faible) === 'joueur') continue;
+    const porteur = vivants(m.habitants).filter((h) => h.p.role === 'intendant' && h.p.royaume === faible && libre(m, h)).sort((x, y) => (x.p.grade === 'intendant' ? -1 : 0) - (y.p.grade === 'intendant' ? -1 : 0))[0];
+    const vers = tresorDe(m, fort);
+    if (!porteur || !vers) continue;
+    const montant = Math.floor(m.economie.tresors[faible] * G.tribut);
+    if (montant <= 0) continue;
+    m.economie.tresors[faible] -= montant; porteur.eco.bourse += montant;
+    g.tributs.push({ de: faible, a: fort, porteur: porteur.p.id, montant, vers });
+    noter(m, `${faible} demande la paix : ${nom(porteur)} part porter un tribut de ${montant} œufs d'or à ${fort}`, true);
+  }
+  // Déclarer : un roi (pas le joueur : il décide lui-même) qui en déteste un autre, si sa garde et celle de ses alliés sont plus nombreuses.
+  for (const a of ROYAUMES_EN_GUERRE) {
+    const roi = idDuRoi(m, a);
+    if (!roi || roi === 'joueur') continue;
+    for (const b of ROYAUMES_EN_GUERRE) {
+      if (a === b || enGuerre(m, a, b) || !idDuRoi(m, b) || avisRoi(m, a, b) > G.haine || (g.treves[`${a}|${b}`] ?? 0) > jour) continue;
+      const allies = ROYAUMES_EN_GUERRE.filter((c) => c !== a && c !== b && idDuRoi(m, c) !== 'joueur' && !enGuerre(m, c, a) && avisRoi(m, c, b) <= G.haine && avisRoi(m, c, a) >= G.alliance);
+      const force = gardesDe(m, a).length + allies.reduce((s, c) => s + gardesDe(m, c).length, 0);
+      if (force <= gardesDe(m, b).length) continue;
+      declarer(m, a, b, `le roi de ${a} déteste celui de ${b}${allies.length ? `, avec ${allies.join(' et ')} pour alliés` : ''}`);
+      for (const c of allies) if (!enGuerre(m, c, b) && (g.treves[`${c}|${b}`] ?? 0) <= jour) declarer(m, c, b, `allié de ${a} contre ${b}`);
+    }
+  }
+}
+export function declarer(m: Monde, a: string, b: string, pourquoi: string): void {
+  const g = m.societe.guerre;
+  g.guerres.push({ a, b, depuis: lireHeure(m.horloge).jour, rois: [idDuRoi(m, a) ?? '', idDuRoi(m, b) ?? ''], poule: royaumeDeLaPoule(m), pourquoi });
+  g.stats.guerres++;
+  noter(m, `la guerre : ${a} contre ${b} (${pourquoi})`, true);
+}
+export function paix(m: Monde, w: Guerre, pourquoi: string): void {
+  const g = m.societe.guerre;
+  g.guerres.splice(g.guerres.indexOf(w), 1); g.stats.paix++;
+  const fin = lireHeure(m.horloge).jour + G.treve; g.treves[`${w.a}|${w.b}`] = fin; g.treves[`${w.b}|${w.a}`] = fin;
+  // Les prisonniers rentrent chez eux ; les troupes en route reviennent ; les rois se calment un peu.
+  for (const h of m.habitants) if (h.vie.prisonnier && ((h.p.royaume === w.a && h.vie.prisonnier.chez === w.b) || (h.p.royaume === w.b && h.vie.prisonnier.chez === w.a))) h.vie.prisonnier = null;
+  for (const r of g.raids) if ((r.de === w.a && r.contre === w.b) || (r.de === w.b && r.contre === w.a)) r.phase = 'retour';
+  const x = roiDe(m, w.a), y = roiDe(m, w.b);
+  if (x && y) { acte(m.societe.relations, personne(x), personne(y), G.apaisement, 'la paix'); acte(m.societe.relations, personne(y), personne(x), G.apaisement, 'la paix'); }
+  noter(m, `la paix entre ${w.a} et ${w.b} (${pourquoi})`, true);
+}
+
+// ─── Les raids ───
+/** Le matin : le capitaine envoie une troupe quand il est le plus fort (avec ses alliés) ; un roi raide aussi un camp de bandits. */
+export function lancerRaids(m: Monde): void {
+  const soc = m.societe, g = soc.guerre, jour = lireHeure(m.horloge).jour;
+  for (const x of ROYAUMES_EN_GUERRE) {
+    if (g.raids.some((r) => r.de === x)) continue;
+    // Le capitaine (s'il est le joueur, c'est à lui de décider).
+    const pl = m.joueur.place?.place;
+    if (pl && pl.role === 'garde' && pl.grade === 'capitaine' && pl.royaume === x) continue;
+    const ennemis = ennemisDe(m, x);
+    let cible: string | null = null, but: But | null = null;
+    for (const y of ennemis) {
+      const w = g.guerres.find((v) => (v.a === x && v.b === y) || (v.a === y && v.b === x))!;
+      if ((jour - w.depuis) % G.raidTousLes !== 0) continue;
+      const allies = ennemisDe(m, y).filter((c) => c !== x);
+      if (gardesDe(m, x).length + allies.reduce((s, c) => s + gardesDe(m, c).length, 0) <= gardesDe(m, y).length) continue;
+      cible = y; but = choisirBut(m, y); break;
+    }
+    // Un camp de bandits : s'il tient la poule (que ce royaume cherche), ou si ses gens y ont été trop souvent attaqués.
+    if (!cible) {
+      const ici = royaumeDeLaPoule(m);
+      if (ici.startsWith('camp:') && m.poule.cherchee === x) { cible = ici.slice(5); but = 'poule'; }
+      else for (const camp of ['camp_lac', 'camp_foret', 'camp_montagne']) if ((g.embuscades[`${camp}|${x}`] ?? 0) >= G.embuscadesAvantRaid) { cible = camp; but = 'camp'; g.embuscades[`${camp}|${x}`] = 0; break; }
+    }
+    if (cible && but) partir(m, x, cible, but);
+  }
+}
+function choisirBut(m: Monde, y: string): But {
+  if (royaumeDeLaPoule(m) === y) return 'poule';
+  const k = m.societe.hasard();
+  if (k < G.chanceRoi && roiDe(m, y)) return 'roi';
+  const casser = m.economie.boutiques.some((b) => b.royaume === y && (b.palier ?? 1) > 1);
+  return casser && k < G.chanceRoi + G.chanceCasser ? 'casser' : 'tresor';
+}
+function partir(m: Monde, x: string, contre: string, but: But): void {
+  const g = m.societe.guerre, t = m.horloge.t;
+  const gardes = gardesDe(m, x).filter((h) => !h.vie.reaction && !(h.vie.mission && /escorte|paie/.test(h.vie.mission.activite)));
+  const n = Math.max(G.troupeMin, Math.ceil(gardes.length * G.partDeLaGarde));
+  if (gardes.length < G.troupeMin) return;
+  gardes.sort((a, b) => (a.p.grade === 'capitaine' ? -1 : 0) - (b.p.grade === 'capitaine' ? -1 : 0) || forceDe(b) - forceDe(a));
+  const troupe = gardes.slice(0, n), maison = tresorDe(m, x);
+  if (!maison) return;
+  const point = pointDuBut(m, contre, but, null) ?? (contre.startsWith('camp_') ? cachotDe(m, contre) : tresorDe(m, contre));
+  if (!point) return;
+  const raid: Raid = { n: g.prochain++, de: x, contre, but, troupe: troupe.map((h) => h.p.id), taille: troupe.length, point, cible: null, phase: 'aller', depuis: t, maison, porte: {}, fait: '' };
+  if (but === 'casser') { const b = m.economie.boutiques.filter((v) => v.royaume === contre && (v.palier ?? 1) > 1).sort((p, q) => (q.palier ?? 1) - (p.palier ?? 1))[0]; if (b) { raid.cible = b.id; raid.point = m.societe.placeur.praticable(b.point, 2); } }
+  g.raids.push(raid); g.stats.raids++;
+  const quoi = { poule: 'prendre la poule', tresor: 'piller le trésor', casser: 'casser un lieu de travail', roi: 'capturer le roi', camp: 'chasser la bande' }[but];
+  const rj = royaumeDuJoueur(m);
+  noter(m, `un raid part de ${x} contre ${contre.startsWith('camp_') ? `le ${contre.replace('_', ' ')}` : contre} : ${troupe.length} gardes, pour ${quoi}`, rj === x || rj === contre);
+}
+function pointDuBut(m: Monde, contre: string, but: But, ancien: Pt | null): Pt | null {
+  if (but === 'poule') { const p = ouEstLaPoule(m); return p ?? ancien; }
+  if (but === 'roi') { const r = roiDe(m, contre); return r ? [r.x, r.y] : ancien; }
+  if (but === 'camp') { const chef = vivants(m.habitants).find((h) => h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === contre && !h.vie.prisonnier); return chef ? [chef.x, chef.y] : ancien; }
+  return ancien;
+}
+const raidDe = (m: Monde, id: string): Raid | undefined => m.societe.guerre.raids.find((r) => r.troupe.includes(id));
+const estDefenseur = (r: Raid, h: Habitant) => (r.contre.startsWith('camp_') ? h.p.role === 'bandit' && h.p.maison === r.contre : h.p.royaume === r.contre && h.p.role === 'garde');
+
+/** À chaque pas : la troupe va au but ; arrivée, elle l'accomplit ; les défenseurs se jettent sur elle, les habitants fuient ; puis elle rentre. */
+export function avancerRaids(m: Monde): void {
+  const g = m.societe.guerre, t = m.horloge.t;
+  for (const r of [...g.raids]) {
+    const membres = r.troupe.map((id) => m.habitants.find((h) => h.p.id === id)).filter((h): h is Habitant => !!h && libre(m, h));
+    if (!membres.length) { finir(m, r, r.fait || 'la troupe est tombée'); continue; }
+    if (r.phase === 'aller' && (membres.length < r.taille * G.retraite || t - r.depuis > (G.dureeRaid * REGLAGES.dureeJournee) / 24)) { r.phase = 'retour'; r.fait ||= membres.length < r.taille * G.retraite ? 'la troupe bat en retraite' : 'la troupe rentre sans rien'; }
+    if (r.phase === 'aller') {
+      const p = pointDuBut(m, r.contre, r.but, r.point);
+      if (!p || (r.but === 'poule' && (royaumeDeLaPoule(m) === r.de || r.troupe.includes(m.economie.pouleChez)))) { r.phase = 'retour'; r.fait ||= r.troupe.includes(m.economie.pouleChez) ? 'la poule est prise' : 'le but a disparu'; }
+      else r.point = p;
+    }
+    for (const h of membres) {
+      if (h.vie.reaction?.cible) continue; // il se bat
+      const vers = r.phase === 'aller' ? r.point : r.maison;
+      const m0 = h.vie.mission;
+      if (!m0 || !m0.activite.startsWith('raid') || Math.hypot(m0.vers[0][0] - vers[0], m0.vers[0][1] - vers[1]) > 0.8)
+        h.vie.mission = { activite: r.phase === 'aller' ? `raid contre ${r.contre}` : `raid : rentre (${r.de})`, bulle: '⚔', vers: [vers], tournee: false, heures: [0, 24],
+          raison: r.phase === 'aller' ? `Quand le capitaine l'envoie · Alors ${il(h)} part en raid (${r.contre} : ${r.but})` : `Quand le raid est fini · Alors ${il(h)} rentre` };
+      const la = Math.hypot(h.x - vers[0], h.y - vers[1]) < 1.3;
+      if (r.phase === 'aller' && la) accomplir(m, r, h);
+      if (r.phase === 'retour' && la) rentrer(m, r, h);
+    }
+    if (r.phase === 'retour' && membres.every((h) => !h.vie.mission?.activite.startsWith('raid'))) finir(m, r, r.fait);
+    // Les défenseurs se jettent sur les attaquants qu'ils voient ; les habitants qui les voient fuient.
+    if (r.phase !== 'aller') continue;
+    for (const d of m.habitants) {
+      if (!libre(m, d) || d.vie.reaction?.cible || r.troupe.includes(d.p.id)) continue;
+      const proche = membres.find((a) => Math.hypot(a.x - d.x, a.y - d.y) < REGLAGES.portee.normale * 1.5);
+      if (!proche) continue;
+      if (estDefenseur(r, d) && pnjVoit(m, d, proche.x, proche.y)) engager(m, d, proche, 'capturer', `Quand ${il(d)} voit un raid ennemi · Alors ${il(d)} se jette sur les attaquants`, true);
+      else if (!r.contre.startsWith('camp_') && d.p.royaume === r.contre && !combattant(d) && !d.vie.reaction && Math.hypot(proche.x - d.x, proche.y - d.y) < 3)
+        d.vie.reaction = { activite: 'fuit le raid', bulle: '😱', vers: [d.couchage], tournee: false, jusqua: t + REGLAGES.dureeJournee / 24, raison: `Quand des soldats ennemis arrivent · Alors ${il(d)} s'enfuit` };
+    }
+  }
+}
+/** Arrivé au but. */
+function accomplir(m: Monde, r: Raid, h: Habitant): void {
+  const eco = m.economie, g = m.societe.guerre;
+  if (r.but === 'tresor' && !r.fait) {
+    const k = Math.min(eco.tresors[r.contre] ?? 0, G.pillage);
+    eco.tresors[r.contre] -= k; h.eco.bourse += k; r.porte[h.p.id] = (r.porte[h.p.id] ?? 0) + k;
+    r.fait = `${k} œufs d'or pris au trésor de ${r.contre}`; r.phase = 'retour';
+    noter(m, `le raid de ${r.de} pille le trésor de ${r.contre} : ${k} œufs d'or`, [r.de, r.contre].includes(royaumeDuJoueur(m) ?? ''));
+  } else if (r.but === 'casser' && !r.fait) {
+    const b = eco.boutiques.find((x) => x.id === r.cible);
+    if (b && (b.palier ?? 1) > 1) { b.palier = (b.palier ?? 1) - 1; g.stats.casses++; }
+    r.fait = `${b?.nom ?? 'un lieu'} cassé`; r.phase = 'retour';
+    noter(m, `le raid de ${r.de} casse ${b?.nom ?? 'un lieu de travail'} (${r.contre}) : il perd un palier`, [r.de, r.contre].includes(royaumeDuJoueur(m) ?? ''));
+  } else if (r.but === 'poule') {
+    const d = detenteur(m);
+    if (d.h && !d.h.vie.reaction?.cible) engager(m, h, d.h, 'prendre', `Quand ${il(h)} trouve la poule · Alors ${il(h)} la prend de force`, true);
+    else if (d.joueur && !h.vie.reaction) h.vie.reaction = { activite: 'attaque le naufragé (la poule)', bulle: '⚔', vers: [[m.joueur.x, m.joueur.y]], tournee: false, jusqua: m.horloge.t + REGLAGES.dureeJournee / 24, cible: 'joueur', raid: true, issue: 'prendre', raison: 'Quand le raid trouve la poule · Alors il la prend de force' };
+    else if (!d.h && !d.joueur && d.royaume === r.contre) { donner(m, h.p.id, `prise au trésor de ${r.contre} par un raid de ${r.de}`); r.fait = 'la poule est prise'; r.phase = 'retour'; noter(m, `le raid de ${r.de} prend la poule au trésor de ${r.contre}`, true); }
+  } else if (r.but === 'roi') {
+    const roi = roiDe(m, r.contre);
+    if (roi && !roi.vie.reaction?.cible) engager(m, h, roi, 'capturer', `Quand ${il(h)} trouve le roi ennemi · Alors ${il(h)} veut le capturer`, true);
+  } else if (r.but === 'camp') {
+    const chef = vivants(m.habitants).find((x) => x.p.role === 'bandit' && x.p.grade === 'chef' && x.p.maison === r.contre && libre(m, x));
+    if (chef && !chef.vie.reaction?.cible) engager(m, h, chef, 'capturer', `Quand ${il(h)} trouve le chef de bande · Alors ${il(h)} l'arrête`, true);
+    if (!chef) { r.fait ||= 'la bande est chassée'; r.phase = 'retour'; }
+  }
+}
+/** Rentré : il dépose au trésor ce qu'il a pris ; la poule va au roi. */
+function rentrer(m: Monde, r: Raid, h: Habitant): void {
+  const k = Math.min(r.porte[h.p.id] ?? 0, h.eco.bourse);
+  if (k) { h.eco.bourse -= k; m.economie.tresors[r.de] += k; r.porte[h.p.id] = 0; }
+  if (m.economie.pouleChez === h.p.id) { const roi = roiDe(m, r.de); if (roi) donner(m, roi.p.id, `rapportée par le raid de ${r.de}`); }
+  h.vie.mission = null;
+}
+function finir(m: Monde, r: Raid, comment: string): void {
+  const g = m.societe.guerre;
+  for (const id of r.troupe) { const h = m.habitants.find((x) => x.p.id === id); if (h?.vie.mission?.activite.startsWith('raid')) h.vie.mission = null; }
+  g.raids.splice(g.raids.indexOf(r), 1);
+  noter(m, `fin du raid de ${r.de} contre ${r.contre} : ${comment || 'rien'}`);
+}
+
+// ─── L'état de guerre : les gardes attaquent à vue les gens de l'ennemi chez eux (C3) ───
+export function gardesEnGuerre(m: Monde): void {
+  const g = m.societe.guerre;
+  if (!g.guerres.length) return;
+  const t = m.horloge.t;
+  for (const garde of m.habitants) {
+    if (garde.p.role !== 'garde' || !libre(m, garde) || garde.vie.reaction || raidDe(m, garde.p.id)) continue;
+    const ennemis = ennemisDe(m, garde.p.royaume);
+    if (!ennemis.length) continue;
+    // Le joueur, s'il est d'un royaume ennemi, chez nous.
+    const rj = royaumeDuJoueur(m), j = m.joueur;
+    if (rj && ennemis.includes(rj) && j.koJusqua === null && Math.hypot(j.x - garde.x, j.y - garde.y) < REGLAGES.portee.normale * 1.5 && pnjVoit(m, garde, j.x, j.y) && endroit(j.x, j.y).royaume === garde.p.royaume) {
+      garde.vie.reaction = { activite: 'attaque un ennemi (le naufragé)', bulle: '⚔', vers: [[j.x, j.y]], tournee: false, jusqua: t + REGLAGES.dureeJournee / 24, cible: 'joueur', raison: `Quand c'est la guerre · Si ${il(garde)} voit quelqu'un de ${rj} · Alors ${il(garde)} l'attaque` };
+      continue;
+    }
+    const e = m.habitants.find((x) => libre(m, x) && ennemis.includes(x.p.royaume) && x.p.role !== 'bandit' && !x.vie.mission?.activite.startsWith('porte le tribut')
+      && Math.hypot(x.x - garde.x, x.y - garde.y) < REGLAGES.portee.normale * 1.5 && pnjVoit(m, garde, x.x, x.y) && endroit(x.x, x.y).royaume === garde.p.royaume);
+    if (e) engager(m, garde, e, 'capturer', `Quand c'est la guerre · Si ${il(garde)} voit quelqu'un de ${e.p.royaume} · Alors ${il(garde)} l'attaque`);
+  }
+}
+
+// ─── Le tribut en route ───
+export function avancerTributs(m: Monde): void {
+  const g = m.societe.guerre;
+  for (const tr of [...g.tributs]) {
+    const p = m.habitants.find((h) => h.p.id === tr.porteur);
+    const w = g.guerres.find((v) => (v.a === tr.de && v.b === tr.a) || (v.a === tr.a && v.b === tr.de));
+    if (!p || p.eco.mort || !w) { if (p && !p.eco.mort) { p.vie.mission = null; const k = Math.min(tr.montant, p.eco.bourse); p.eco.bourse -= k; m.economie.tresors[tr.de] += k; } g.tributs.splice(g.tributs.indexOf(tr), 1); continue; }
+    p.vie.mission = { activite: `porte le tribut (${tr.a})`, bulle: '💰', vers: [tr.vers], tournee: false, heures: [0, 24], raison: `Quand son royaume demande la paix · Alors ${il(p)} porte le tribut au roi de ${tr.a}` };
+    if (Math.hypot(p.x - tr.vers[0], p.y - tr.vers[1]) < 1.3) {
+      const k = Math.min(tr.montant, p.eco.bourse); p.eco.bourse -= k; m.economie.tresors[tr.a] += k;
+      p.vie.mission = null; g.tributs.splice(g.tributs.indexOf(tr), 1);
+      paix(m, w, `${tr.de} a payé un tribut de ${k} œufs d'or`);
+    }
+  }
+}
+
+// ─── Qui tombe : prisonnier, roi détrôné, poule prise ───
+quandIlTombe.push((m, x, y, issue, raid) => {
+  const g = m.societe.guerre;
+  if (y.eco.mort) { if (raid) { g.stats.morts++; noter(m, `${nom(y)} meurt dans le raid`, false); } return; }
+  if (issue === 'prendre') {
+    if (m.economie.pouleChez === y.p.id) { donner(m, x.p.id, `prise de force par ${nom(x)}, dans un raid`); const r = raidDe(m, x.p.id); if (r) { r.fait = 'la poule est prise'; r.phase = 'retour'; } noter(m, `${nom(x)} (${x.p.royaume}) prend la poule à ${nom(y)}`, true); }
+    return;
+  }
+  if (issue !== 'capturer') return;
+  const chez = x.p.role === 'bandit' ? x.p.maison : x.p.royaume;
+  y.vie.prisonnier = { chez, jusqua: m.horloge.t + G.joursPrison * REGLAGES.dureeJournee, ou: cachotDe(m, chez) };
+  y.vie.mission = null; y.eco.course = null; g.stats.prisonniers++;
+  for (const h of m.habitants) if (h.vie.reaction?.cible === y.p.id) h.vie.reaction = null;
+  // Un roi capturé perd sa couronne (décidé : le 4ᵉ chemin vers le trône) ; la succession la donnera au suivant.
+  if (y.p.role === 'noblesse' && y.p.grade === 'roi') {
+    const pl = m.societe.places.find((p) => p.titulaire === y.p.id);
+    if (pl) { pl.titulaire = null; pl.ancien = y.p.id; pl.libreDepuis = lireHeure(m.horloge).jour; }
+    y.p.grade = 'chevalier'; g.stats.roisCaptures++;
+    const r = raidDe(m, x.p.id); if (r) { r.fait = `le roi ${y.p.prenom} est capturé`; r.phase = 'retour'; }
+    noter(m, `le roi ${nom(y)} (${y.p.royaume}) est capturé par ${nom(x)} (${x.p.royaume}) : il perd sa couronne`, true);
+  } else if (y.p.role === 'bandit' && y.p.grade === 'chef') {
+    const r = raidDe(m, x.p.id); if (r) { r.fait = `le chef ${y.p.prenom} est pris`; r.phase = 'retour'; }
+    noter(m, `${nom(x)} (${x.p.royaume}) prend le chef de bande ${nom(y)}`, true);
+  } else noterLoi(m, `${nom(y)} (${y.p.royaume}) est fait prisonnier par ${nom(x)} (${chez})`);
+});

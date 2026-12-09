@@ -24,6 +24,15 @@
 - **Sans tricher** : la poule enrichit les montagnes ; les deux autres rois les jalousent, s'allient et finissent par déclarer la guerre (ligne « guerre : … » en triche) : raids pour prendre la poule, piller, casser un lieu (il perd un palier : le roi le fait réparer), capturer le roi (il perd sa couronne).
 - **Dans un raid, tu peux mourir** (une fois sur dix) : « ☠ Tu es mort », N → recommencer la journée.
 
+## V2 — audit de la guerre et du combat
+> **Corrigé** : les coups partent **au contact** (avant : à plus de six fois la taille d'un personnage) ; le joueur frappe et vole **devant lui, au contact** (« E parler » s'affiche un peu plus loin) ; **les soldats attaquent à vue** (même en route vers leur but), sentent un ennemi tout près même dans leur dos, et **viennent aider un des leurs** qui se bat ; **le joueur roi capturé perd sa couronne** (et sa poule) ; **frapper un ennemi en guerre n'est pas un crime**.
+
+### W4. La défense et la capture du roi
+- **Adresse** : …/v0.3/?x=93.4&y=62.3&heure=9, F2, **K** (roi des plaines). Va à la caserne, parle au capitaine : déclare la guerre aux montagnes.
+- **À observer** (en accéléré, +) : les montagnes envoient des raids ; quand la troupe arrive, les gardes des plaines qui la voient (ou l'entendent se battre) se jettent dessus ; les combattants se frappent **au contact** ; des prisonniers (⛓) dans les deux camps ; la troupe bat en retraite si elle perd la moitié des siens.
+- **Si un raid vient « capturer le roi »** : la troupe vient à toi ; si tu tombes, « ⛓ Tu es fait prisonnier… » et « le roi (le naufragé) est capturé : il perd sa couronne » ; le lendemain matin, un autre roi. Le temps file au cachot ; à la paix, ou au bout de 3 jours, tu es relâché, avec quelques heures pour rentrer sans être attaqué.
+- **Frappe un soldat ennemi** (Espace, au contact) : pas d'étoile (« ★ ») dans ton royaume.
+
 ## Après les tests de la V1 — lot 2 : plus rien à distance
 > **Nouveau** : les boutiques sont à ceux qui y travaillent (chacun se paie le soir selon ses heures) ; **chaque marchand a son étal** (sa bourse, sa marchandise) ; **le cadeau de naissance** ; **demander à manger** à quelqu'un qui t'apprécie ; **le capitaine porte la paie** ; **l'impôt seulement là où passe l'intendant**. Tout se voit en mode triche (F2, clic sur un habitant pour le suivre).
 

@@ -60,7 +60,7 @@ export function combatsEntrePnj(m: Monde): void {
     y.vie.pv -= degatsDe(x.vie.traits, x.eco.sac);
     if (y.vie.pv <= 0) {
       // Dans un raid, qui tombe meurt une fois sur dix (décidé, la seule exception à « pas de hasard sur les conséquences »).
-      if (r.raid && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid) { y.eco.mort = true; y.vie.cause = 'violence'; y.eco.course = null; }
+      if (r.raid && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid) { y.eco.mort = true; y.vie.cause = 'violence'; y.eco.course = null; y.vie.reaction = null; y.vie.mission = null; }
       else assommer(y, t);
       x.vie.reaction = null;
       for (const f of quandIlTombe) f(m, x, y, r.issue ?? 'battre', !!r.raid);

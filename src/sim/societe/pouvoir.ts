@@ -267,7 +267,7 @@ export function avancerPaies(soc: Societe, habitants: Habitant[], eco: Economie,
     const payeur = habitants.find((h) => h.p.id === p.payeur);
     const restants = p.aPayer.map((id) => habitants.find((h) => h.p.id === id)).filter((h): h is Habitant => !!h && !h.eco.mort && !h.vie.prisonnier && !h.vie.mission?.activite.startsWith('raid'));
     const j = soc.joueur, joueurAttend = !!j?.paieDue && j.paieDue.royaume === p.royaume;
-    if (!payeur || payeur.eco.mort || heure >= 20 || (p.aPris && !restants.length && !joueurAttend)) {
+    if (!payeur || payeur.eco.mort || payeur.vie.prisonnier || heure >= 20 || (p.aPris && !restants.length && !joueurAttend)) {
       if (joueurAttend) { j!.paieDue = null; soc.evenementsJoueur.push(`Le capitaine ne t'a pas trouvé aujourd'hui : pas de paie.`); }
       // Ceux qu'il n'a pas vus ne sont pas payés aujourd'hui ; ce qu'il porte encore, il le rendra au trésor demain (s'il meurt, on le retrouve sur lui).
       for (const h of restants) if (!h.vie.prisonnier && !h.vie.mission?.activite.startsWith('raid')) h.eco.impaye++;

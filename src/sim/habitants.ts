@@ -75,6 +75,8 @@ interface Vie {
   recherche: Record<string, number>;
   /** Prisonnier de guerre (V2) : au cachot de… jusqu'à…, là. */
   prisonnier?: { chez: string; jusqua: number; ou: Pt } | null;
+  /** Relâché (V2) : les gardes ennemis le laissent rentrer chez lui jusqu'à… */
+  saufConduit?: number;
   /** Une réaction (v0.9 : fuir, poursuivre, se battre, prévenir un garde) : elle passe avant tout (décidé : réaction > mission > journée). */
   reaction?: (Intention & { jusqua: number; cible?: string; dernierCoup?: number; issue?: 'voler' | 'arreter' | 'capturer' | 'battre' | 'prendre'; raid?: boolean }) | null;
   /** Une mission (v0.8) : un chantier, la tournée de l'impôt, une escorte ; pendant ses heures, elle passe avant la journée. */
@@ -378,7 +380,7 @@ function decider(h: Habitant, horloge: Horloge): Intention {
   // Prisonnier de guerre : il reste au cachot de ceux qui l'ont pris (il n'en sort qu'à la paix, ou au bout de quelques jours).
   const pr = h.vie.prisonnier;
   if (pr && horloge.t < pr.jusqua) return { activite: `est prisonnier (${pr.chez})`, bulle: '⛓', raison: `Quand on l'a pris dans un raid · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste au cachot (${pr.chez})`, vers: [pr.ou], tournee: false };
-  if (pr) h.vie.prisonnier = null;
+  if (pr) { h.vie.prisonnier = null; h.vie.saufConduit = horloge.t + REGLAGES.dureeJournee / 4; }
   // Une réaction passe avant tout (décidé : réaction > mission > journée).
   const r = h.vie.reaction;
   if (r && horloge.t < r.jusqua) return r;

@@ -20,11 +20,11 @@ it('un PNJ voit devant lui, pas dans son dos ; on vole de dos, pas de face ; les
   expect(pnjVoit(m, a, a.x + d * 1.2, a.y)).toBe(false); // trop loin
   // Le joueur de face : pas de vol.
   a.eco.bourse = 100;
-  m.joueur.x = a.x + 0.3; m.joueur.y = a.y; m.joueur.regard = [-1, 0];
+  m.joueur.x = a.x + 0.2; m.joueur.y = a.y; m.joueur.regard = [-1, 0];
   expect(voler(m)).toContain('te voit venir');
   expect(a.eco.bourse).toBe(100);
   // De dos : le vol passe, et personne ne le voit.
-  m.joueur.x = a.x - 0.3; m.joueur.regard = [1, 0];
+  m.joueur.x = a.x - 0.2; m.joueur.regard = [1, 0];
   expect(surLaCible(m)?.touches.join(' ')).toContain('V voler sa bourse');
   expect(voler(m)).toContain('Personne');
   expect(a.eco.bourse).toBeLessThan(100);

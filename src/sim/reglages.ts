@@ -220,6 +220,9 @@ export const REGLAGES = {
     pv: 10, fort: 3, frele: 2, vieux: 2,
     /** Les coups : à mains nues, avec une épée (en plus) ; un coup toutes les… secondes. */
     mains: 1, arme: 3, cadence: 0.7,
+    /** L'allonge (après les tests de la V2 : « les hitbox n'ont pas de sens ») : on se frappe au contact (un personnage fait ~0,04 de rayon) ;
+     *  le joueur frappe, vole, voit le cercle jaune sur qui est devant lui, à moins de… */
+    allonge: 0.16, allongeJoueur: 0.24,
     /** Assommé pendant… heures (décidé : hors des raids, on ne meurt pas en tombant). */
     koHeures: 3,
     /** L'amende (décidé : on paie ce qu'on a) : une part de la bourse ; l'alerte retombe d'une étoile tous les… jours sans faute. */

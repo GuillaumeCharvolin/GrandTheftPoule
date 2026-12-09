@@ -3,6 +3,7 @@ import { type Pnj } from '../donnees';
 import { acheterA, estPaye, impotSur, prixVente, rattacher, tauxImpot, type Boutique, type Economie } from '../economie';
 import { type Pt } from '../geo';
 import { placer, nom, type Habitant } from '../habitants';
+import { estKo } from '../loi';
 import { compter, type IdObjet } from '../objets';
 import { REGLAGES } from '../reglages';
 import { lireHeure, type Horloge } from '../temps';
@@ -249,8 +250,10 @@ export function commencerPaies(soc: Societe, habitants: Habitant[], horloge: Hor
   for (const r of Object.keys(TRESORS)) {
     if (soc.paies.some((p) => p.royaume === r)) continue;
     const v = vivants(habitants).filter((h) => h.p.royaume === r);
-    const payeur = v.filter((h) => h.p.role === 'garde').sort((a, b) => GRADES_PAYEUR.indexOf(a.p.grade ?? 'recrue') - GRADES_PAYEUR.indexOf(b.p.grade ?? 'recrue'))[0];
-    const aPayer = v.filter((h) => estPaye(h)).map((h) => h.p.id);
+    // (Ni un prisonnier, ni un garde parti en raid : ils sont absents ; on ne leur compte pas la paie manquée.)
+    const absent = (h: Habitant) => !!h.vie.prisonnier || !!h.vie.mission?.activite.startsWith('raid') || estKo(h, horloge.t);
+    const payeur = v.filter((h) => h.p.role === 'garde' && !absent(h)).sort((a, b) => GRADES_PAYEUR.indexOf(a.p.grade ?? 'recrue') - GRADES_PAYEUR.indexOf(b.p.grade ?? 'recrue'))[0];
+    const aPayer = v.filter((h) => estPaye(h) && !h.vie.prisonnier && !h.vie.mission?.activite.startsWith('raid')).map((h) => h.p.id);
     // Personne pour porter la paie : personne n'est payé aujourd'hui.
     if (!payeur) { for (const h of v.filter((x) => estPaye(x))) h.eco.impaye++; continue; }
     soc.paies.push({ royaume: r, payeur: payeur.p.id, aPayer, aPris: false, payes: 0, depuis: horloge.t });
@@ -262,12 +265,12 @@ export function avancerPaies(soc: Societe, habitants: Habitant[], eco: Economie,
   const heure = lireHeure(horloge).heure, E = REGLAGES.economie;
   for (const p of [...soc.paies]) {
     const payeur = habitants.find((h) => h.p.id === p.payeur);
-    const restants = p.aPayer.map((id) => habitants.find((h) => h.p.id === id)).filter((h): h is Habitant => !!h && !h.eco.mort);
+    const restants = p.aPayer.map((id) => habitants.find((h) => h.p.id === id)).filter((h): h is Habitant => !!h && !h.eco.mort && !h.vie.prisonnier && !h.vie.mission?.activite.startsWith('raid'));
     const j = soc.joueur, joueurAttend = !!j?.paieDue && j.paieDue.royaume === p.royaume;
     if (!payeur || payeur.eco.mort || heure >= 20 || (p.aPris && !restants.length && !joueurAttend)) {
       if (joueurAttend) { j!.paieDue = null; soc.evenementsJoueur.push(`Le capitaine ne t'a pas trouvé aujourd'hui : pas de paie.`); }
       // Ceux qu'il n'a pas vus ne sont pas payés aujourd'hui ; ce qu'il porte encore, il le rendra au trésor demain (s'il meurt, on le retrouve sur lui).
-      for (const h of restants) h.eco.impaye++;
+      for (const h of restants) if (!h.vie.prisonnier && !h.vie.mission?.activite.startsWith('raid')) h.eco.impaye++;
       if (payeur) payeur.vie.mission = null;
       if (!payeur || payeur.eco.mort) { eco.tresors[p.royaume] += eco.paieEnPoche[p.royaume] ?? 0; eco.paieEnPoche[p.royaume] = 0; }
       soc.paies.splice(soc.paies.indexOf(p), 1);

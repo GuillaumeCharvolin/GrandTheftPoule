@@ -11,6 +11,7 @@ import type { Habitant } from './habitants';
 import { a } from './traits';
 import { hautFait } from './cour';
 import { donner, volerPoule } from './poule';
+import { approcher, crochetsGuerre } from './combat';
 import type { Pt } from './geo';
 
 const L = REGLAGES.loi;
@@ -122,7 +123,7 @@ export function noter(m: Monde, texte: string): void {
 // ─── Le joueur et la loi (v0.9) ───
 
 /** Celui qu'on peut frapper ou voler (tout près, devant soi : le cercle jaune). */
-export const cibleProche = (m: Monde): Habitant | null => quiEstDevant(m, REGLAGES.porteeAction + 0.15);
+export const cibleProche = (m: Monde): Habitant | null => quiEstDevant(m, L.allongeJoueur, true);
 
 /** Frapper (Espace) : un coup ; à 0, assommé ; frapper un assommé, c'est le tuer (décidé : achever = tuer). Se défendre n'est pas un crime. */
 export function frapper(m: Monde): string {
@@ -132,7 +133,8 @@ export function frapper(m: Monde): string {
   if (!h) return '';
   j.dernierCoup = t;
   // Se défendre, ou frapper un recherché, n'est pas un crime.
-  const defense = j.agresseurs.has(h.p.id) || Object.values(h.vie.recherche).some((n) => n > 0);
+  // (En guerre, frapper un ennemi n'est pas un crime : V2.)
+  const defense = j.agresseurs.has(h.p.id) || Object.values(h.vie.recherche).some((n) => n > 0) || crochetsGuerre.ennemiDuJoueur(m, h);
   if (estKo(h, t)) {
     h.eco.mort = true; h.vie.cause = 'violence';
     if (!defense) crime(m, 'joueur', 'meurtre', [h.x, h.y], undefined);
@@ -158,14 +160,16 @@ export function combatsDuJoueur(m: Monde): void {
   for (const h of m.habitants) {
     const r = h.vie.reaction;
     if (h.eco.mort || estKo(h, t) || !r || r.cible !== 'joueur') continue;
-    r.vers = [[j.x, j.y]];
-    if (Math.hypot(h.x - j.x, h.y - j.y) < 0.5 && t - (r.dernierCoup ?? 0) >= cadence) {
+    approcher(m, h, r, j.x, j.y);
+    if (Math.hypot(h.x - j.x, h.y - j.y) <= L.allonge && t - (r.dernierCoup ?? 0) >= cadence) {
       r.dernierCoup = t; j.agresseurs.add(h.p.id);
       j.pv -= degatsDe(h.vie.traits, h.eco.sac);
       if (j.pv <= 0) {
         // Dans un raid, qui tombe meurt une fois sur dix (décidé) ; le joueur aussi.
         if (r.raid && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid) { j.mort = true; j.pv = 0; m.evenements.push(`☠ Tu tombes sous les coups de ${h.p.prenom}, dans un raid, et tu ne te relèves pas.`); return; }
         if (r.issue === 'prendre' && m.economie.pouleChez === 'joueur') { donner(m, h.p.id, `prise au naufragé dans un raid`); m.evenements.push(`On t'a pris la poule.`); }
+        // Pris par l'ennemi (la guerre) : prisonnier ; sinon, assommé.
+        if (crochetsGuerre.joueurPris(m, h, r.issue)) { for (const x of m.habitants) if (x.vie.reaction?.cible === 'joueur') x.vie.reaction = null; return; }
         joueurAssomme(m, h); return;
       }
     }

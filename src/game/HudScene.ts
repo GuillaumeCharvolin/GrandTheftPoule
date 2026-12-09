@@ -1,6 +1,7 @@
 // Le HUD (dans les coins, décidé) : l'heure, le bandeau du lieu, ce qu'on peut faire ; la nuit ; le mode triche.
 import Phaser from 'phaser';
 import { effacerSauvegarde } from './stockage';
+import { pnjProche } from '../sim/dialogue';
 import { devenir } from '../sim/ordres';
 import { portee, type Monde } from '../sim/monde';
 import { aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
@@ -149,6 +150,7 @@ export class HudScene extends Phaser.Scene {
     else if (pv) texte = `E : monter (${pv.nom})`;
     else if (panneauProche(m)) texte = `E : lire le panneau (${panneauProche(m)!.nom})`;
     else if (sc) { texte = sc.touches.join('  ·  '); risque = sc.temoins.length > 0; }
+    else if (pnjProche(m)) texte = `E parler à ${pnjProche(m)!.p.prenom}  ·  (au contact : frapper, voler)`;
     else if (tav) texte = `E : lire l'ardoise${estLaLouee(m.horloge) ? ' (c\'est la louée : on peut prendre)' : ''}`;
     else if (maison) texte = `E : dormir (${maison})`;
     else if (bq) texte = `E : commercer (${bq.nom})`;

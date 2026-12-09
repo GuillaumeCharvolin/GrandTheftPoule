@@ -53,13 +53,13 @@ export function versOu(ancien: Pt, dx: number, dy: number): Pt {
 }
 
 /** Celui qui est devant le joueur, à portée de main (le cercle jaune) : le plus proche, ceux de devant d'abord. */
-export function quiEstDevant(m: Monde, portee: number): Habitant | null {
+export function quiEstDevant(m: Monde, portee: number, devantSeulement = false): Habitant | null {
   const j = m.joueur;
   let best: Habitant | null = null, score = Infinity;
   for (const h of m.habitants) {
     if (h.eco.mort) continue;
     const dx = h.x - j.x, dy = h.y - j.y, d = Math.hypot(dx, dy);
-    if (d >= portee) continue;
+    if (d >= portee || (devantSeulement && d > 0.05 && dx * j.regard[0] + dy * j.regard[1] < 0)) continue;
     const s = d + (dx * j.regard[0] + dy * j.regard[1] < 0 ? portee : 0);
     if (s < score) { score = s; best = h; }
   }

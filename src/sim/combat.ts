@@ -6,6 +6,8 @@ import type { Habitant } from './habitants';
 import { REGLAGES } from './reglages';
 import { assommer, degatsDe, estKo } from './loi';
 import { a } from './traits';
+import { aVue } from './vue';
+import type { Pt } from './geo';
 
 const L = REGLAGES.loi;
 /** Ce qui arrive quand l'adversaire tombe : le voler (une embuscade), l'arrêter (un recherché), le capturer (un raid). */
@@ -22,8 +24,27 @@ export function engager(m: Monde, x: Habitant, y: Habitant, issue: Issue, raison
 }
 export const seBatContre = (h: Habitant): string | null => (h.vie.reaction?.cible && h.vie.reaction.cible !== 'joueur' ? h.vie.reaction.cible : null);
 
+/** Ce que la guerre dit au combat du joueur (branché par guerre.ts) : qui est un ennemi (le frapper n'est pas un crime) ; et le joueur
+ *  qui tombe aux mains de l'ennemi (fait prisonnier : rend vrai si c'est réglé). */
+export const crochetsGuerre: { ennemiDuJoueur: (m: Monde, h: Habitant) => boolean; joueurPris: (m: Monde, par: Habitant, issue: Issue | undefined) => boolean } = {
+  ennemiDuJoueur: () => false, joueurPris: () => false,
+};
+
 /** Ce qui se passe quand quelqu'un tombe (le butin, l'arrestation, la capture) : chaque module qui lance des combats s'y inscrit. */
 export const quandIlTombe: ((m: Monde, vainqueur: Habitant, vaincu: Habitant, issue: Issue, raid: boolean) => void)[] = [];
+
+/** Aller au contact de quelqu'un : de loin, par un chemin (recalculé seulement s'il s'est éloigné du point visé) ; tout près et sans mur
+ *  entre eux, droit sur lui, jusqu'à portée de coup. Il fait face à son adversaire. */
+export function approcher(m: Monde, h: Habitant, r: { vers: Pt[] }, x: number, y: number): void {
+  const d = Math.hypot(x - h.x, y - h.y);
+  if (d < 1.2 && aVue(m.terrain, h.x, h.y, x, y)) {
+    if (d > L.allonge * 0.8) { const k = (d - L.allonge * 0.6) / d; h.chemin = [[h.x + (x - h.x) * k, h.y + (y - h.y) * k]]; h.aCalculer = false; }
+    else h.chemin = [];
+    if (d > 0.01) h.regard = [(x - h.x) / d, (y - h.y) / d];
+    return;
+  }
+  if (Math.hypot(r.vers[0][0] - x, r.vers[0][1] - y) > 0.3) r.vers = [[x, y]];
+}
 
 /** À chaque pas : chacun qui se bat contre un PNJ le suit et frappe ; le frappé rend les coups ou s'enfuit. */
 export function combatsEntrePnj(m: Monde): void {
@@ -33,9 +54,8 @@ export function combatsEntrePnj(m: Monde): void {
     if (!r?.cible || r.cible === 'joueur' || x.eco.mort || estKo(x, t)) continue;
     const y = m.habitants.find((h) => h.p.id === r.cible);
     if (!y || y.eco.mort || estKo(y, t) || t > r.jusqua) { x.vie.reaction = null; continue; }
-    // (On ne recalcule son chemin que si l'autre s'est éloigné du point visé.)
-    if (Math.hypot(r.vers[0][0] - y.x, r.vers[0][1] - y.y) > 0.3) r.vers = [[y.x, y.y]];
-    if (Math.hypot(x.x - y.x, x.y - y.y) > 0.5 || t - (r.dernierCoup ?? 0) < cadence) continue;
+    approcher(m, x, r, y.x, y.y);
+    if (Math.hypot(x.x - y.x, x.y - y.y) > L.allonge || t - (r.dernierCoup ?? 0) < cadence) continue;
     r.dernierCoup = t;
     y.vie.pv -= degatsDe(x.vie.traits, x.eco.sac);
     if (y.vie.pv <= 0) {

@@ -60,6 +60,10 @@ export interface Monde {
     hautsFaits: string[]; conjoint: string | null;
     /** Mort (dans un raid : une fois sur dix) : la partie s'arrête ; on recommence la journée. */
     mort?: boolean;
+    /** Prisonnier de guerre (V2) : au cachot de… jusqu'à… (le temps file ; la paix le libère). */
+    prisonnier?: { chez: string; jusqua: number } | null;
+    /** Relâché : les gardes ennemis le laissent rentrer jusqu'à… */
+    saufConduit?: number;
   };
   /** La poule (V1) : son usure, ce que les royaumes savent d'elle, qui la cherche. */
   poule: EtatPoule;
@@ -114,7 +118,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     // Assommé : le temps file jusqu'à ce qu'il revienne à lui (v0.9).
     if (m.joueur.koJusqua !== null && m.horloge.t >= m.joueur.koJusqua) { m.joueur.koJusqua = null; m.joueur.pv = Math.ceil(m.joueur.pvMax / 2); break; }
     if (m.joueur.dort) { const h = lireHeure(m.horloge).heure; if (h >= 6 && h < 7) { m.joueur.dort = false; break; } }
-    if (m.joueur.occupeJusqua !== null && m.horloge.t >= m.joueur.occupeJusqua) { m.joueur.occupeJusqua = null; m.joueur.attend = false; break; }
+    if (m.joueur.occupeJusqua !== null && m.horloge.t >= m.joueur.occupeJusqua) { m.joueur.occupeJusqua = null; m.joueur.attend = false; if (m.joueur.prisonnier) { m.joueur.prisonnier = null; m.joueur.saufConduit = m.horloge.t + REGLAGES.dureeJournee / 4; m.evenements.push('⛓ On te relâche : tu as quelques heures pour rentrer chez toi.'); } break; }
     sonPoste(m, pas);
   }
   // Ce qu'on voit s'inscrit sur la carte du carnet ; ce qu'on voit entre les gens aussi (v0.7).
@@ -205,6 +209,8 @@ function sonPoste(m: Monde, pas: number): void {
   // La noblesse (V1) : payée chaque matin (elle siège à la cour quand elle le veut).
   if (pl && pl.place.role === 'noblesse') { const { heure } = lireHeure(m.horloge), avant = lireHeure({ t: m.horloge.t - pas }).heure; if (avant < 7 && heure >= 7) j.paieDue = { royaume: pl.place.royaume, k: REGLAGES.economie.paie * (pl.place.grade === 'roi' ? 3 : 1) }; return; }
   if (!pl || pl.place.role !== 'garde') return;
+  // Prisonnier de guerre : il n'est pas « absent » (V2).
+  if (j.prisonnier) { j.aSonPoste = Math.max(j.aSonPoste, 1); return; }
   const { heure } = lireHeure(m.horloge), avant = lireHeure({ t: m.horloge.t - pas }).heure;
   if (heure >= 8 && heure < REGLAGES.journee.finTravail && Math.hypot(pl.point[0] - j.x, pl.point[1] - j.y) < REGLAGES.vie.porteePlace) j.aSonPoste += pas / (REGLAGES.dureeJournee / 24);
   if (avant < 7 && heure >= 7) {

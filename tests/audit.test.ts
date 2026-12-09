@@ -98,9 +98,9 @@ it(`${JOURS} jours avec une guerre : rien ne se casse`, async () => {
   expect(soc.guerre.stats.raids).toBeGreaterThan(0);
 }, 900_000);
 
-it('le joueur roi capturé dans un raid perd sa couronne ; frapper un ennemi en guerre n\'est pas un crime', () => {
+it('le joueur roi capturé dans un raid perd sa couronne ; frapper un ennemi en guerre n\'est pas un crime', async () => {
   const m = creerMonde();
-  while (m.horloge.t < D * 0.42) unPas(m, 1);
+  while (m.horloge.t < D * 0.42) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   devenir(m, 'roi', 'plaines');
   declarer(m, 'montagnes', 'plaines', 'test');
   expect(enGuerre(m, 'plaines', 'montagnes')).toBe(true);
@@ -112,7 +112,7 @@ it('le joueur roi capturé dans un raid perd sa couronne ; frapper un ennemi en 
   expect(m.joueur.etoiles.plaines ?? 0).toBe(0);
   // Un raid pour capturer le roi (le joueur) : la troupe vient à lui et le prend.
   expect(partir(m, 'montagnes', 'plaines', 'roi')).toBeNull();
-  for (let k = 0; k < 2400 && !m.joueur.prisonnier && !m.joueur.mort; k++) avancer(m, 0.25, 0, 0);
+  for (let k = 0; k < 2400 && !m.joueur.prisonnier && !m.joueur.mort; k++) { avancer(m, 0.25, 0, 0); if (k % 200 === 0) await respirer(); }
   console.log(m.societe.guerre.journal.join('\n'));
   expect(m.joueur.prisonnier || m.joueur.mort).toBeTruthy();
   if (m.joueur.prisonnier) {
@@ -122,9 +122,9 @@ it('le joueur roi capturé dans un raid perd sa couronne ; frapper un ennemi en 
   }
 }, 300_000);
 
-it('un combat entre PNJ se fait au contact', () => {
+it('un combat entre PNJ se fait au contact', async () => {
   const m = creerMonde();
-  while (m.horloge.t < D * 0.45) unPas(m, 1);
+  while (m.horloge.t < D * 0.45) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   const a = m.habitants.find((h) => h.p.role === 'garde' && h.p.royaume === 'port')!;
   const b = m.habitants.find((h) => h.p.role === 'pêcheur')!;
   b.x = a.x + 0.8; b.y = a.y; b.chemin = [];
@@ -142,7 +142,7 @@ it('en pleine guerre, une sauvegarde rechargée vit exactement comme l\'original
   while (m.horloge.t < D * 0.33) unPas(m, 1);
   declarer(m, 'montagnes', 'plaines', 'test');
   expect(partir(m, 'montagnes', 'plaines', 'tresor')).toBeNull();
-  while (m.horloge.t < D * 0.45) unPas(m, 1);
+  while (m.horloge.t < D * 0.45) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   const c = charger(sauver(m));
   while (m.horloge.t < D * 0.7) { unPas(m, 1); unPas(c, 1); }
   const a = sauver(m), b = sauver(c);
@@ -151,16 +151,16 @@ it('en pleine guerre, une sauvegarde rechargée vit exactement comme l\'original
   expect(a === b).toBe(true);
 }, 300_000);
 
-it('le joueur garde est payé par le capitaine, qui vient le trouver', () => {
+it('le joueur garde est payé par le capitaine, qui vient le trouver', async () => {
   const m = creerMonde(), soc = m.societe;
-  while (m.horloge.t < D * 0.5) unPas(m, 1);
+  while (m.horloge.t < D * 0.5) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   const pl = soc.places.find((p) => p.role === 'garde' && p.grade === 'garde' && p.royaume === 'plaines')!;
   const avant = m.habitants.find((h) => h.p.id === pl.titulaire);
   if (avant) { avant.p.role = 'journalier'; avant.p.grade = null; }
   pl.titulaire = 'joueur'; m.joueur.place = { place: pl, point: [m.joueur.x, m.joueur.y], nom: 'la garde' };
   m.joueur.aSonPoste = 2;
   const b0 = m.joueur.bourse;
-  while (m.horloge.t < D * 1.6) { avancer(m, 0.5, 0, 0); m.joueur.aSonPoste = Math.max(m.joueur.aSonPoste, 1); }
+  while (m.horloge.t < D * 1.6) { avancer(m, 0.5, 0, 0); m.joueur.aSonPoste = Math.max(m.joueur.aSonPoste, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   console.log(m.evenements.filter((e) => /paie|capitaine/.test(e)).join('\n'));
   expect(m.joueur.bourse).toBeGreaterThan(b0);
 }, 300_000);
@@ -168,7 +168,7 @@ it('le joueur garde est payé par le capitaine, qui vient le trouver', () => {
 it('le joueur monte en grade comme les autres, et ne tient jamais deux places', async () => {
   const { donnerPlaceAuJoueur } = await import('../src/sim/societe');
   const m = creerMonde(), soc = m.societe;
-  while (m.horloge.t < D * 0.5) unPas(m, 1);
+  while (m.horloge.t < D * 0.5) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   // Il prend une place de recrue, puis une autre : la première se libère.
   const recrues = soc.places.filter((p) => p.role === 'garde' && p.royaume === 'plaines' && p.grade === 'recrue');
   const p1 = soc.places.find((p) => p.role === 'fermier' && p.royaume === 'plaines')!;
@@ -183,7 +183,7 @@ it('le joueur monte en grade comme les autres, et ne tient jamais deux places', 
   const h = m.habitants.find((x) => x.p.id === audessus.titulaire);
   for (const p of soc.places) if (p !== p2 && p.role === 'garde' && p.royaume === 'plaines' && p.grade === p2.grade && p.titulaire && p.titulaire !== 'joueur') { const o = m.habitants.find((x) => x.p.id === p.titulaire); if (o) { o.p.role = 'journalier'; o.p.grade = null; } p.titulaire = null; }
   if (h) { h.eco.mort = true; }
-  while (m.horloge.t < D * 1.3) unPas(m, 1);
+  while (m.horloge.t < D * 1.3) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   console.log(m.societe.journal.filter((l) => l.includes('naufragé')).join('\n'));
   expect(m.joueur.place?.place.grade).toBe(grades[i - 1]);
   expect(soc.places.filter((p) => p.titulaire === 'joueur').length).toBe(1);

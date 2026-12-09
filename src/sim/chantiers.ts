@@ -4,7 +4,7 @@
 import type { Boutique, Economie } from './economie';
 import { prixVente, venteDans } from './economie';
 import type { Pt } from './geo';
-import type { Habitant } from './habitants';
+import { librePourUneMission, present, type Habitant } from './habitants';
 import type { IdObjet } from './objets';
 import { REGLAGES } from './reglages';
 import type { Horloge } from './temps';
@@ -80,9 +80,9 @@ export function avancerChantiers(ch: Chantiers, eco: Economie, habitants: Habita
     }
     // Le constructeur (décidé : il se déplace) : le premier libre vient ; quand les matières sont là, il travaille.
     const pret = Object.values(c.matieres).every((n) => (n ?? 0) <= 0);
-    let cons = habitants.find((h) => h.p.id === c.constructeur && !h.eco.mort && h.p.role === 'constructeur');
+    let cons = habitants.find((h) => h.p.id === c.constructeur && present(h, _horloge.t) && h.p.role === 'constructeur');
     if (!cons && pret) {
-      const libres = habitants.filter((h) => !h.eco.mort && h.p.role === 'constructeur' && !ch.liste.some((x) => x.constructeur === h.p.id));
+      const libres = habitants.filter((h) => h.p.role === 'constructeur' && librePourUneMission(h, _horloge.t) && !ch.liste.some((x) => x.constructeur === h.p.id));
       libres.sort((x, y) => Math.hypot(x.x - c.point[0], x.y - c.point[1]) - Math.hypot(y.x - c.point[0], y.y - c.point[1]));
       cons = libres[0];
       if (cons) c.constructeur = cons.p.id;

@@ -1,7 +1,7 @@
 // Les familles (S12, S13) : la mort et l'héritage, les maisons à vendre, les enfants qui partent, les couples,
 // les naissances, les lits de la taverne, les naufragés.
 import { PNJ, type Pnj } from '../donnees';
-import { etalDe, replierEtal, vendreA, type Economie } from '../economie';
+import { rattacher, vendreA, type Economie } from '../economie';
 import { hash, type Pt } from '../geo';
 import { nouvelHabitant, nom, type Habitant } from '../habitants';
 import { ajouter, meilleurRepas, OBJETS, place, repasDansLeSac, retirer } from '../objets';
@@ -31,9 +31,8 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
   } else eco.tresors[h.p.royaume] += bourse;
   // Les affaires : la nourriture va dans le sac de l'héritier ; le reste est vendu au marché pour lui (v0.8 : sinon les sacs se remplissent
   // d'héritages et l'on ne peut plus acheter à manger).
-  // Le marchand mort : son étal est replié (sa marchandise rejoint ses affaires).
-  const etal = etalDe(eco, h);
-  if (etal) replierEtal(eco, etal);
+  // Il ne tient plus rien (ses boutiques, son étal, replié : sa marchandise rejoint ses affaires).
+  rattacher(eco, h);
   if (heritiers[0]) {
     const her = heritiers[0], marche = eco.boutiques.find((b) => b.marche && b.royaume === her.p.royaume) ?? eco.boutiques.find((b) => b.marche);
     for (const c of h.eco.sac.cases) {
@@ -170,12 +169,14 @@ export function naissances(soc: Societe, habitants: Habitant[], horloge: Horloge
 }
 
 /** La nuit, le journalier dort à la taverne : il paie son lit ; sinon il dort par terre (et se repose mal). */
-export function lits(soc: Societe, habitants: Habitant[], eco: Economie): void {
+export function lits(soc: Societe, habitants: Habitant[], eco: Economie, nuit: number, derniereHeure: boolean): void {
   for (const h of vivants(habitants)) {
-    if (!estTaverne(h.p.maison) || h.p.role === 'tavernier') continue;
+    if (!estTaverne(h.p.maison) || h.p.role === 'tavernier' || h.vie.litLe === nuit) continue;
+    // On paie son lit en y arrivant (après les tests de la V2 : rien à distance) ; qui n'y arrive pas, ou n'a pas de quoi, dort par terre.
     const tav = eco.boutiques.find((b) => b.id === h.p.maison);
-    if (tav && h.eco.bourse >= V.prixLit) { h.eco.bourse -= V.prixLit; tav.caisse += V.prixLit; }
-    else { h.eco.forme = Math.max(0.3, h.eco.forme - 0.1); soc.stats.parTerre++; }
+    const auLit = Math.hypot(h.x - h.couchage[0], h.y - h.couchage[1]) < 1;
+    if (tav && auLit && h.eco.bourse >= V.prixLit) { h.eco.bourse -= V.prixLit; tav.caisse += V.prixLit; h.vie.litLe = nuit; }
+    else if (derniereHeure) { h.eco.forme = Math.max(0.3, h.eco.forme - 0.1); soc.stats.parTerre++; h.vie.litLe = nuit; }
   }
 }
 

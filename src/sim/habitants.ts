@@ -75,12 +75,14 @@ interface Vie {
   recherche: Record<string, number>;
   /** Prisonnier de guerre (V2) : au cachot de… jusqu'à…, là. */
   prisonnier?: { chez: string; jusqua: number; ou: Pt } | null;
+  /** La dernière nuit où il a eu son lit à la taverne (payé en y arrivant). */
+  litLe?: number;
   /** Relâché (V2) : les gardes ennemis le laissent rentrer chez lui jusqu'à… */
   saufConduit?: number;
   /** Une réaction (v0.9 : fuir, poursuivre, se battre, prévenir un garde) : elle passe avant tout (décidé : réaction > mission > journée). */
   reaction?: (Intention & { jusqua: number; cible?: string; dernierCoup?: number; issue?: 'voler' | 'arreter' | 'capturer' | 'battre' | 'prendre'; raid?: boolean }) | null;
   /** Une mission (v0.8) : un chantier, la tournée de l'impôt, une escorte ; pendant ses heures, elle passe avant la journée. */
-  mission?: (Intention & { heures: [number, number] }) | null;
+  mission?: (Intention & { heures: [number, number]; loin?: boolean }) | null;
   /** Depuis quand il est dans une bande (v0.9 : au bout d'un moment, il revient s'il le peut). */
   bandeDepuis?: number;
   /** Le dernier jour où il est venu à la louée (v0.8 : on compte tous ceux qui sont passés entre 7 h et 8 h). */
@@ -103,6 +105,7 @@ const centre = (f: Pt[]): Pt => { const b = boite(f); return [(b.x0 + b.x1) / 2,
 export const introuvables: string[] = [];
 /** Le prénom et le nom. */
 export const nom = (h: Habitant): string => `${h.p.prenom} ${h.p.nom}`;
+export { peutAgir, present, librePourUneMission } from './presence';
 
 /** Ce qui sait placer quelqu'un dans le monde : son lit, son travail, sa soirée (v0.6 : on peut changer de maison, de place). */
 export interface Placeur {

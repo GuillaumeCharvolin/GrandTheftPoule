@@ -23,7 +23,7 @@ function verifier(m: Monde, depart: number, jours: number): string[] {
     if (![h.x, h.y, h.eco.bourse, h.eco.faim, h.vie.pv].every(fini)) pb.push(`nombre cassé : ${h.p.id}`);
     if (h.eco.bourse < 0) pb.push(`bourse négative : ${h.p.id} ${h.eco.bourse}`);
     if (h.vie.prisonnier && h.vie.prisonnier.jusqua < t - D / 24) pb.push(`prisonnier oublié : ${h.p.id}`);
-    if (h.vie.mission?.activite.startsWith('raid') && !soc.guerre.raids.some((r) => r.troupe.includes(h.p.id))) pb.push(`mission de raid sans raid : ${h.p.id}`);
+    if (h.vie.mission?.loin && !soc.guerre.raids.some((r) => r.troupe.includes(h.p.id))) pb.push(`mission de raid sans raid : ${h.p.id}`);
     const c = h.vie.reaction?.cible;
     if (c && c !== 'joueur') { const y = m.habitants.find((x) => x.p.id === c); if (!y || y.eco.mort) pb.push(`se bat contre un mort : ${h.p.id} → ${c}`); }
   }
@@ -34,10 +34,40 @@ function verifier(m: Monde, depart: number, jours: number): string[] {
   const p = m.economie.pouleChez;
   if (p !== 'joueur' && !p.startsWith('royaume:')) { const h = m.habitants.find((x) => x.p.id === p); if (!h || h.eco.mort) pb.push(`la poule chez un mort : ${p}`); }
   for (const pl of soc.places) if (pl.role === 'noblesse' && pl.grade === 'roi' && !pl.titulaire && t - pl.libreDepuis * D > D * 2) pb.push(`trône vide depuis plus d'un jour : ${pl.royaume}`);
+  // Les places : un titulaire vivant, du bon rôle ; personne ne tient deux places.
+  const tenues = new Map<string, number>();
+  for (const pl of soc.places) {
+    if (!pl.titulaire || pl.titulaire === 'joueur') continue;
+    tenues.set(pl.titulaire, (tenues.get(pl.titulaire) ?? 0) + 1);
+    const h = m.habitants.find((x) => x.p.id === pl.titulaire);
+    if (!h || (h.eco.mort && h.vie.enterre)) pb.push(`place tenue par un mort : ${pl.role} ${pl.royaume}`);
+    else if (h.p.role !== pl.role) pb.push(`place d'un autre rôle : ${pl.role} tenue par un ${h.p.role}`);
+  }
+  for (const [id, n] of tenues) if (n > 1) pb.push(`deux places pour une personne : ${id}`);
+  // Les boutiques et les étals : des tenanciers vivants ; un étal a son marchand.
+  for (const b of m.economie.boutiques) {
+    if (b.tenanciers.some((h) => h.eco.mort && h.vie.enterre)) pb.push(`un mort tient une boutique : ${b.id}`);
+    for (const id of Object.keys(b.heures ?? {})) if (!b.tenanciers.some((h) => h.p.id === id)) pb.push(`des heures pour qui n'y travaille plus : ${b.id}`);
+    if (b.proprio && ((b.proprio.eco.mort && b.proprio.vie.enterre) || b.proprio.p.role !== 'marchand')) pb.push(`un étal sans marchand : ${b.id}`);
+  }
+  // Les maisons : un propriétaire vivant (ou personne, ou le joueur).
+  for (const x of soc.maisons) if (x.proprietaire && x.proprietaire !== 'joueur' && !x.fonction) { const h = m.habitants.find((y) => y.p.id === x.proprietaire); if (!h || h.eco.mort) pb.push(`maison d'un mort : ${x.id}`); }
+  // Les couples : réciproques.
+  for (const h of m.habitants) if (!h.eco.mort && h.p.conjoint) { const c = m.habitants.find((y) => y.p.id === h.p.conjoint); if (!c || c.eco.mort || c.p.conjoint !== h.p.id) pb.push(`couple à sens unique : ${h.p.id}`); }
+  // Personne ne reste en panne : une intention qui demande d'aller quelque part, sans chemin, loin de son but.
+  for (const h of m.habitants) {
+    if (h.eco.mort || !h.intention?.vers.length || h.chemin.length || h.aCalculer) continue;
+    const v = h.intention.vers[h.etape] ?? h.intention.vers[0];
+    if (Math.hypot(v[0] - h.x, v[1] - h.y) > 3 && !h.intention.tournee) (h as unknown as { _panne?: number })._panne = ((h as unknown as { _panne?: number })._panne ?? 0) + 1;
+    else (h as unknown as { _panne?: number })._panne = 0;
+    if (((h as unknown as { _panne?: number })._panne ?? 0) >= 2) pb.push(`en panne loin de son but : ${h.p.role} (${h.intention.activite})`);
+  }
   return pb;
 }
 
-it('25 jours avec une guerre : rien ne se casse', async () => {
+const JOURS = Number((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.AUDIT_JOURS ?? 25);
+
+it(`${JOURS} jours avec une guerre : rien ne se casse`, async () => {
   const m = creerMonde(), soc = m.societe;
   const depart = or(m);
   while (m.horloge.t < D * 0.4) unPas(m, 1);
@@ -45,7 +75,7 @@ it('25 jours avec une guerre : rien ne se casse', async () => {
   for (const [x, y, d] of [[P, M, -90], [O, M, -90], [P, O, 40], [O, P, 40], [M, P, -90]] as const) acte(soc.relations, personne(x), personne(y), d, 'test');
   const problemes = new Set<string>();
   let coups = 0, loin = 0;
-  for (let jour = 1; jour <= 25; jour++) {
+  for (let jour = 1; jour <= JOURS; jour++) {
     await respirer();
     while (m.horloge.t < (jour + 0.4) * D) {
       // La portée des coups : on vérifie la distance quand un coup part.
@@ -58,7 +88,7 @@ it('25 jours avec une guerre : rien ne se casse', async () => {
       }
     }
     // La ponte compte depuis le jour 1 (le test de l'or).
-    for (const x of verifier(m, depart, jour)) problemes.add(x.replace(/\d+(\.\d+)?/g, 'N'));
+    for (const x of verifier(m, depart, jour)) { const k = x.replace(/\d+(\.\d+)?/g, 'N'); if (!problemes.has(k)) console.log(`jour ${jour} : ${x}`); problemes.add(k); }
   }
   console.log(`coups : ${coups} (dont ${loin} de trop loin) · guerre : ${JSON.stringify(soc.guerre.stats)}`);
   console.log([...problemes].join('\n') || 'aucun problème');

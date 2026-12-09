@@ -58,7 +58,7 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   if (h24 === 9) louee(soc, habitants, eco, horloge);
   if (h24 === 9) { maisonsAVendre(soc, habitants, eco, horloge); enfantsQuiPartent(soc, habitants, horloge); migrations(soc, habitants, horloge, jour); }
   if (h24 === 21) { couples(soc, habitants, horloge); naissances(soc, habitants, horloge, jour); }
-  if (h24 === 22) lits(soc, habitants, eco);
+  if (h24 >= 22 || h24 <= 2) lits(soc, habitants, eco, h24 >= 22 ? jour : jour - 1, h24 === 2);
 }
 
 /** Le tableau de bord (mode triche) : la population, par royaume. */

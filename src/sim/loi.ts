@@ -7,7 +7,7 @@ import { compter, type Sac } from './objets';
 import { REGLAGES } from './reglages';
 import { lireHeure } from './temps';
 import { pnjVoit, quiEstDevant } from './vue';
-import type { Habitant } from './habitants';
+import { present, type Habitant } from './habitants';
 import { a } from './traits';
 import { hautFait } from './cour';
 import { donner, volerPoule } from './poule';
@@ -72,7 +72,7 @@ export function avancerLoi(m: Monde): void {
   for (const s of [...loi.signalements]) {
     const w = m.habitants.find((h) => h.p.id === s.temoin);
     if (!w || w.eco.mort || estKo(w, t) || t - s.depuis > REGLAGES.dureeJournee) { loi.signalements.splice(loi.signalements.indexOf(s), 1); continue; }
-    const garde = m.habitants.filter((h) => !h.eco.mort && h.p.role === 'garde' && !estKo(h, t)).sort((x, y) => Math.hypot(x.x - w.x, x.y - w.y) - Math.hypot(y.x - w.x, y.y - w.y))[0];
+    const garde = m.habitants.filter((h) => h.p.role === 'garde' && present(h, t)).sort((x, y) => Math.hypot(x.x - w.x, x.y - w.y) - Math.hypot(y.x - w.x, y.y - w.y))[0];
     if (!garde) continue;
     if (Math.hypot(garde.x - w.x, garde.y - w.y) < 1.2) { loi.signalements.splice(loi.signalements.indexOf(s), 1); signaler(m, s, garde); continue; }
     w.vie.reaction = { activite: `court prévenir un garde`, bulle: '❗', vers: [[garde.x, garde.y]], tournee: false, jusqua: t + REGLAGES.dureeJournee / 24,

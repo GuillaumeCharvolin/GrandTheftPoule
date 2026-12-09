@@ -4,14 +4,16 @@
 // L'état de guerre : les gardes attaquent à vue les gens de l'ennemi chez eux ; on ne va plus commercer chez l'ennemi (C3).
 // Le raid : une troupe en mission vers un but (la poule, le trésor, un lieu à casser, le roi ; un camp de bandits) ; les gardes qui
 // défendent se jettent sur les attaquants, les habitants fuient ; qui tombe dans un raid meurt une fois sur dix (décidé) ; les autres
-// sont faits prisonniers. Un roi capturé perd sa couronne (le 4ᵉ chemin vers le trône). La paix : un roi qui change, la poule qui
-// change de mains, ou le plus faible qui paie un tribut (porté par son intendant) (C4).
+// sont faits prisonniers. Un roi capturé perd sa couronne (le 4ᵉ chemin vers le trône). La paix (décidé après les tests de la V2 :
+// « la paix, c'est quand le roi le veut ») : chaque royaume s'use à la guerre (les jours, les pertes, les pillages), comme on s'use à
+// garder la poule ; un roi usé veut la paix, celui qui tient la poule aussi (il n'a plus rien à gagner) ; quand les deux la veulent, c'est
+// la paix. Pas de rançon ni de tribut (décidé : « pour l'instant »).
 import type { Monde } from './monde';
 import type { Pt } from './geo';
-import { nom, SIEGES, type Habitant } from './habitants';
+import { librePourUneMission, nom, peutAgir, SIEGES, type Habitant } from './habitants';
 import { REGLAGES } from './reglages';
 import { lireHeure } from './temps';
-import { estKo, forceDe, noter as noterLoi } from './loi';
+import { forceDe, noter as noterLoi } from './loi';
 import { combattant, crochetsGuerre, engager, quandIlTombe } from './combat';
 import { detenteur, donner, ouEstLaPoule } from './poule';
 import { acte, avisDe, connaitre } from './relations';
@@ -23,11 +25,14 @@ const G = REGLAGES.guerre;
 export const ROYAUMES_EN_GUERRE = ['plaines', 'port', 'montagnes'] as const;
 
 export type But = 'poule' | 'tresor' | 'casser' | 'roi' | 'camp';
-export interface Guerre { a: string; b: string; depuis: number; rois: [string, string]; poule: string; pourquoi: string }
+export interface Guerre {
+  a: string; b: string; depuis: number; pourquoi: string;
+  /** L'usure de chaque camp (de 0 à ce que son roi supporte) ; ce que veut le joueur roi (il le dit à son capitaine) ; qui a déjà dit vouloir la paix. */
+  usure: Record<string, number>; joueurVeutLaPaix: boolean; veulentLaPaix: string[];
+}
 export interface Raid { n: number; de: string; contre: string; but: But; troupe: string[]; taille: number; point: Pt; cible: string | null; phase: 'aller' | 'retour'; depuis: number; maison: Pt; porte: Record<string, number>; fait: string }
-export interface Tribut { de: string; a: string; porteur: string; montant: number; vers: Pt }
 export interface EtatGuerre {
-  guerres: Guerre[]; raids: Raid[]; tributs: Tribut[];
+  guerres: Guerre[]; raids: Raid[];
   /** Où était la poule hier (un royaume, « camp:… », ou rien). */
   pouleHier: string;
   /** Les embuscades subies par les gens d'un royaume, par camp (« camp_lac|port » → n) : trop, et le roi raide le camp. */
@@ -37,7 +42,7 @@ export interface EtatGuerre {
   prochain: number; journal: string[];
   stats: { guerres: number; paix: number; raids: number; prisonniers: number; morts: number; roisCaptures: number; casses: number };
 }
-export const nouvelEtatDeGuerre = (): EtatGuerre => ({ guerres: [], raids: [], tributs: [], pouleHier: '', embuscades: {}, treves: {}, prochain: 1, journal: [], stats: { guerres: 0, paix: 0, raids: 0, prisonniers: 0, morts: 0, roisCaptures: 0, casses: 0 } });
+export const nouvelEtatDeGuerre = (): EtatGuerre => ({ guerres: [], raids: [], pouleHier: '', embuscades: {}, treves: {}, prochain: 1, journal: [], stats: { guerres: 0, paix: 0, raids: 0, prisonniers: 0, morts: 0, roisCaptures: 0, casses: 0 } });
 
 // ─── Qui est qui ───
 const il = (h: Habitant) => (h.p.genre === 'F' ? 'elle' : 'il');
@@ -48,7 +53,7 @@ export function idDuRoi(m: Monde, r: string): string | null {
   if (pl && pl.role === 'noblesse' && pl.grade === 'roi' && pl.royaume === r) return 'joueur';
   return roiDe(m, r)?.p.id ?? null;
 }
-const libre = (m: Monde, h: Habitant) => !h.eco.mort && !estKo(h, m.horloge.t) && !h.vie.prisonnier;
+const libre = (m: Monde, h: Habitant) => peutAgir(h, m.horloge.t);
 export const gardesDe = (m: Monde, r: string): Habitant[] => m.habitants.filter((h) => h.p.role === 'garde' && h.p.royaume === r && libre(m, h));
 /** Le royaume du joueur : celui de sa place, sinon de sa maison (le naufragé sans rien n'est de nulle part). */
 export function royaumeDuJoueur(m: Monde): string | null {
@@ -113,18 +118,12 @@ export function humeurDesRois(m: Monde): void {
 // ─── Déclarer la guerre (C2), avec ses alliés (§F) ; la paix (C4) ───
 export function declarerOuFaireLaPaix(m: Monde): void {
   const soc = m.societe, g = soc.guerre, jour = lireHeure(m.horloge).jour;
-  // La paix.
+  // L'usure : chaque jour de guerre use les deux camps ; un roi usé veut la paix ; quand les deux la veulent, c'est la paix.
   for (const w of [...g.guerres]) {
-    const rois: [string, string] = [idDuRoi(m, w.a) ?? '', idDuRoi(m, w.b) ?? ''];
-    if (rois[0] !== w.rois[0] || rois[1] !== w.rois[1]) paix(m, w, 'un des rois a changé');
-    else if (royaumeDeLaPoule(m) !== w.poule && (w.poule === w.a || w.poule === w.b || royaumeDeLaPoule(m) === w.a || royaumeDeLaPoule(m) === w.b)) paix(m, w, 'la poule a changé de mains');
-  }
-  // Le tribut : le plus faible, après quelques jours de guerre, envoie son intendant payer (s'il n'est pas le joueur).
-  for (const w of g.guerres) {
-    if (jour - w.depuis < G.joursAvantTribut || g.tributs.some((t) => (t.de === w.a && t.a === w.b) || (t.de === w.b && t.a === w.a))) continue;
-    const faible = gardesDe(m, w.a).length < gardesDe(m, w.b).length ? w.a : w.b, fort = faible === w.a ? w.b : w.a;
-    if (idDuRoi(m, faible) === 'joueur') continue;
-    envoyerTribut(m, faible, fort);
+    for (const r of [w.a, w.b]) user(w, r, G.usureParJour);
+    const veut = [w.a, w.b].filter((r) => veutLaPaix(m, w, r));
+    for (const r of veut) if (!w.veulentLaPaix.includes(r)) { w.veulentLaPaix.push(r); noter(m, `le roi de ${r} veut la paix avec ${r === w.a ? w.b : w.a} (${raisonDeLaPaix(m, r)})${idDuRoi(m, r === w.a ? w.b : w.a) === 'joueur' ? ' : si tu la veux aussi, dis-le à ton capitaine' : ''}`, [w.a, w.b].includes(royaumeDuJoueur(m) ?? '')); }
+    if (veut.length === 2) paix(m, w, 'les deux rois la veulent');
   }
   // Déclarer : un roi (pas le joueur : il décide lui-même) qui en déteste un autre, si sa garde et celle de ses alliés sont plus nombreuses.
   for (const a of ROYAUMES_EN_GUERRE) {
@@ -140,26 +139,37 @@ export function declarerOuFaireLaPaix(m: Monde): void {
     }
   }
 }
-/** Le plus faible demande la paix : son intendant porte un tribut (une part du trésor) au trésor de l'autre. Rend ce qui empêche, sinon null. */
-export function envoyerTribut(m: Monde, faible: string, fort: string): string | null {
-  const g = m.societe.guerre;
-  if (g.tributs.some((t) => t.de === faible && t.a === fort)) return 'un tribut est déjà en route';
-  const porteur = vivants(m.habitants).filter((h) => h.p.role === 'intendant' && h.p.royaume === faible && libre(m, h)).sort((x, y) => (x.p.grade === 'intendant' ? -1 : 0) - (y.p.grade === 'intendant' ? -1 : 0))[0];
-  const vers = tresorDe(m, fort);
-  if (!porteur || !vers) return 'personne pour le porter';
-  const montant = Math.floor(m.economie.tresors[faible] * G.tribut);
-  if (montant <= 0) return 'le trésor est vide';
-  m.economie.tresors[faible] -= montant; porteur.eco.bourse += montant;
-  g.tributs.push({ de: faible, a: fort, porteur: porteur.p.id, montant, vers });
-  noter(m, `${faible} demande la paix : ${nom(porteur)} part porter un tribut de ${montant} œufs d'or à ${fort}`, true);
-  return null;
+/** Ce que la guerre coûte à un camp : son usure monte (les jours, ses morts et ses prisonniers, ses trésors pillés, ses lieux cassés, son roi pris). */
+export function user(w: Guerre, r: string, k: number): void {
+  w.usure[r] = (w.usure[r] ?? 0) + k;
 }
-export const tributDe = (m: Monde, r: string): number => Math.floor(m.economie.tresors[r] * G.tribut);
+const guerreEntre = (m: Monde, a: string, b: string): Guerre | undefined => m.societe.guerre.guerres.find((w) => (w.a === a && w.b === b) || (w.a === b && w.b === a));
+/** Ce qu'un roi supporte avant de vouloir la paix (ses traits : le courageux tient plus, le peureux moins). */
+export function endurance(m: Monde, r: string): number {
+  const roi = roiDe(m, r), t = roi?.vie.traits ?? [];
+  return G.endurance * (t.includes('courageux') ? 1.5 : t.includes('peureux') ? 0.6 : 1) * (t.includes('ambitieux') ? 1.3 : 1);
+}
+/** Le roi veut-il la paix ? Usé, ou il tient la poule (il n'a plus rien à gagner) ; le joueur roi, s'il l'a dit à son capitaine. */
+export function veutLaPaix(m: Monde, w: Guerre, r: string): boolean {
+  if (idDuRoi(m, r) === 'joueur') return w.joueurVeutLaPaix;
+  return (w.usure[r] ?? 0) >= endurance(m, r) || royaumeDeLaPoule(m) === r;
+}
+const raisonDeLaPaix = (m: Monde, r: string): string => idDuRoi(m, r) === 'joueur' ? 'tu l\'as dit à ton capitaine' : royaumeDeLaPoule(m) === r ? 'il tient la poule : il n\'a plus rien à gagner' : 'la guerre l\'a usé';
+/** L'usure d'un camp, en part de ce que son roi supporte (pour le dire au joueur). */
+export const usureDe = (m: Monde, a: string, b: string): number => { const w = guerreEntre(m, a, b); return w ? Math.round((100 * (w.usure[a] ?? 0)) / endurance(m, a)) : 0; };
+/** Le joueur roi propose la paix (ou la refuse à nouveau). */
+export function proposerLaPaix(m: Monde, r: string, x: string): string {
+  const w = guerreEntre(m, r, x);
+  if (!w) return `Tu n'es pas en guerre avec ${x}.`;
+  w.joueurVeutLaPaix = true;
+  if (veutLaPaix(m, w, x)) { paix(m, w, 'les deux rois la veulent'); return `${x} accepte : c'est la paix.`; }
+  return `Le roi de ${x} refuse pour l'instant : il veut encore se battre (son usure : ${usureDe(m, x, r)} %). La paix se fera quand il la voudra aussi.`;
+}
 export const treveJusqua = (m: Monde, a: string, b: string): number => m.societe.guerre.treves[`${a}|${b}`] ?? 0;
 
 export function declarer(m: Monde, a: string, b: string, pourquoi: string): void {
   const g = m.societe.guerre;
-  g.guerres.push({ a, b, depuis: lireHeure(m.horloge).jour, rois: [idDuRoi(m, a) ?? '', idDuRoi(m, b) ?? ''], poule: royaumeDeLaPoule(m), pourquoi });
+  g.guerres.push({ a, b, depuis: lireHeure(m.horloge).jour, pourquoi, usure: { [a]: 0, [b]: 0 }, joueurVeutLaPaix: false, veulentLaPaix: [] });
   g.stats.guerres++;
   noter(m, `la guerre : ${a} contre ${b} (${pourquoi})`, true);
 }
@@ -214,7 +224,7 @@ function choisirBut(m: Monde, y: string): But {
 /** Une troupe part en raid (le capitaine l'envoie). Rend ce qui empêche, sinon null. */
 export function partir(m: Monde, x: string, contre: string, but: But): string | null {
   const g = m.societe.guerre, t = m.horloge.t;
-  const gardes = gardesDe(m, x).filter((h) => !h.vie.reaction && !(h.vie.mission && /escorte|paie/.test(h.vie.mission.activite)));
+  const gardes = gardesDe(m, x).filter((h) => librePourUneMission(h, m.horloge.t));
   const n = Math.max(G.troupeMin, Math.ceil(gardes.length * G.partDeLaGarde));
   if (m.societe.guerre.raids.some((r) => r.de === x)) return 'une troupe est déjà partie';
   if (gardes.length < G.troupeMin) return `il faut au moins ${G.troupeMin} gardes disponibles`;
@@ -256,14 +266,14 @@ export function avancerRaids(m: Monde): void {
       if (h.vie.reaction?.cible) continue; // il se bat
       const vers = r.phase === 'aller' ? r.point : r.maison;
       const m0 = h.vie.mission;
-      if (!m0 || !m0.activite.startsWith('raid') || Math.hypot(m0.vers[0][0] - vers[0], m0.vers[0][1] - vers[1]) > 0.8)
-        h.vie.mission = { activite: r.phase === 'aller' ? `raid contre ${r.contre}` : `raid : rentre (${r.de})`, bulle: '⚔', vers: [vers], tournee: false, heures: [0, 24],
+      if (!m0?.loin || Math.hypot(m0.vers[0][0] - vers[0], m0.vers[0][1] - vers[1]) > 0.8)
+        h.vie.mission = { activite: r.phase === 'aller' ? `raid contre ${r.contre}` : `raid : rentre (${r.de})`, bulle: '⚔', vers: [vers], tournee: false, heures: [0, 24], loin: true,
           raison: r.phase === 'aller' ? `Quand le capitaine l'envoie · Alors ${il(h)} part en raid (${r.contre} : ${r.but})` : `Quand le raid est fini · Alors ${il(h)} rentre` };
       const la = Math.hypot(h.x - vers[0], h.y - vers[1]) < 1.3;
       if (r.phase === 'aller' && la) accomplir(m, r, h);
       if (r.phase === 'retour' && la) rentrer(m, r, h);
     }
-    if (r.phase === 'retour' && membres.every((h) => !h.vie.mission?.activite.startsWith('raid'))) finir(m, r, r.fait);
+    if (r.phase === 'retour' && membres.every((h) => !h.vie.mission?.loin)) finir(m, r, r.fait);
     // Les habitants qui voient arriver la troupe fuient (les soldats, eux, se battent : soldatsAVue).
     if (r.phase !== 'aller' || r.contre.startsWith('camp_')) continue;
     for (const d of m.habitants) {
@@ -280,11 +290,12 @@ function accomplir(m: Monde, r: Raid, h: Habitant): void {
   if (r.but === 'tresor' && !r.fait) {
     const k = Math.min(eco.tresors[r.contre] ?? 0, G.pillage);
     eco.tresors[r.contre] -= k; h.eco.bourse += k; r.porte[h.p.id] = (r.porte[h.p.id] ?? 0) + k;
+    const w = guerreEntre(m, r.de, r.contre); if (w) user(w, r.contre, G.usurePillage);
     r.fait = `${k} œufs d'or pris au trésor de ${r.contre}`; r.phase = 'retour';
     noter(m, `le raid de ${r.de} pille le trésor de ${r.contre} : ${k} œufs d'or`, [r.de, r.contre].includes(royaumeDuJoueur(m) ?? ''));
   } else if (r.but === 'casser' && !r.fait) {
     const b = eco.boutiques.find((x) => x.id === r.cible);
-    if (b && (b.palier ?? 1) > 1) { b.palier = (b.palier ?? 1) - 1; g.stats.casses++; }
+    if (b && (b.palier ?? 1) > 1) { b.palier = (b.palier ?? 1) - 1; g.stats.casses++; const w = guerreEntre(m, r.de, r.contre); if (w) user(w, r.contre, G.usureCasse); }
     r.fait = `un lieu cassé (${b?.nom ?? '?'})`; r.phase = 'retour';
     noter(m, `le raid de ${r.de} casse ${b?.nom ?? 'un lieu de travail'} (${r.contre}) : il perd un palier`, [r.de, r.contre].includes(royaumeDuJoueur(m) ?? ''));
   } else if (r.but === 'poule') {
@@ -311,7 +322,7 @@ function rentrer(m: Monde, r: Raid, h: Habitant): void {
 }
 function finir(m: Monde, r: Raid, comment: string): void {
   const g = m.societe.guerre;
-  for (const id of r.troupe) { const h = m.habitants.find((x) => x.p.id === id); if (h?.vie.mission?.activite.startsWith('raid')) h.vie.mission = null; }
+  for (const id of r.troupe) { const h = m.habitants.find((x) => x.p.id === id); if (h?.vie.mission?.loin) h.vie.mission = null; }
   g.raids.splice(g.raids.indexOf(r), 1);
   noter(m, `fin du raid de ${r.de} contre ${r.contre} : ${comment || 'rien'}`);
 }
@@ -350,7 +361,7 @@ export function gardesEnGuerre(m: Monde): void {
       if (monRaid) { ennemi = estDefenseur(monRaid, e) || (!!rE && rE.contre === monRaid.de); enRaid = true; }
       else if (campAttaque) { ennemi = rE === campAttaque; enRaid = true; }
       else if (rE && (rE.contre === s.p.royaume || ennemis.includes(rE.de))) { ennemi = true; enRaid = rE.contre === s.p.royaume; }
-      else if (e.p.role !== 'bandit' && ennemis.includes(e.p.royaume) && !e.vie.mission?.activite.startsWith('porte le tribut') && (e.vie.saufConduit ?? 0) < t && zoneDe(e) === s.p.royaume) ennemi = true;
+      else if (e.p.role !== 'bandit' && ennemis.includes(e.p.royaume) && (e.vie.saufConduit ?? 0) < t && zoneDe(e) === s.p.royaume) ennemi = true;
       if (!ennemi || !voit(s, e.x, e.y)) continue;
       best = e; bd = d; raid = enRaid;
     }
@@ -377,25 +388,12 @@ export function gardesEnGuerre(m: Monde): void {
   }
 }
 
-// ─── Le tribut en route ───
-export function avancerTributs(m: Monde): void {
-  const g = m.societe.guerre;
-  for (const tr of [...g.tributs]) {
-    const p = m.habitants.find((h) => h.p.id === tr.porteur);
-    const w = g.guerres.find((v) => (v.a === tr.de && v.b === tr.a) || (v.a === tr.a && v.b === tr.de));
-    if (!p || p.eco.mort || !w) { if (p && !p.eco.mort) { p.vie.mission = null; const k = Math.min(tr.montant, p.eco.bourse); p.eco.bourse -= k; m.economie.tresors[tr.de] += k; } g.tributs.splice(g.tributs.indexOf(tr), 1); continue; }
-    p.vie.mission = { activite: `porte le tribut (${tr.a})`, bulle: '💰', vers: [tr.vers], tournee: false, heures: [0, 24], raison: `Quand son royaume demande la paix · Alors ${il(p)} porte le tribut au roi de ${tr.a}` };
-    if (Math.hypot(p.x - tr.vers[0], p.y - tr.vers[1]) < 1.3) {
-      const k = Math.min(tr.montant, p.eco.bourse); p.eco.bourse -= k; m.economie.tresors[tr.a] += k;
-      p.vie.mission = null; g.tributs.splice(g.tributs.indexOf(tr), 1);
-      paix(m, w, `${tr.de} a payé un tribut de ${k} œufs d'or`);
-    }
-  }
-}
-
 // ─── Qui tombe : prisonnier, roi détrôné, poule prise ───
 quandIlTombe.push((m, x, y, issue, raid) => {
   const g = m.societe.guerre;
+  // Une perte, dans une guerre entre leurs deux royaumes : le camp qui la subit s'use (bien plus si c'est son roi).
+  const w = guerreEntre(m, x.p.royaume, y.p.royaume);
+  if (w && (issue === 'capturer' || y.eco.mort)) user(w, y.p.royaume, y.p.role === 'noblesse' && y.p.grade === 'roi' ? G.usureRoi : G.usurePerte);
   if (y.eco.mort) { if (raid) { g.stats.morts++; noter(m, `${nom(y)} meurt dans le raid`, false); } return; }
   if (issue === 'prendre') {
     if (m.economie.pouleChez === y.p.id) { donner(m, x.p.id, `prise de force par ${nom(x)}, dans un raid`); const r = raidDe(m, x.p.id); if (r) { r.fait = 'la poule est prise'; r.phase = 'retour'; } noter(m, `${nom(x)} (${x.p.royaume}) prend la poule à ${nom(y)}`, true); }
@@ -436,6 +434,8 @@ crochetsGuerre.joueurPris = (m, par, issue) => {
   const chez = par.p.role === 'bandit' ? par.p.maison : par.p.royaume;
   if (m.economie.pouleChez === 'joueur') donner(m, par.p.id, `prise au naufragé, fait prisonnier par ${nom(par)}`);
   const pl = j.place?.place;
+  const wj = guerreEntre(m, par.p.royaume, royaumeDuJoueur(m) ?? '');
+  if (wj) user(wj, royaumeDuJoueur(m)!, pl && pl.role === 'noblesse' && pl.grade === 'roi' ? G.usureRoi : G.usurePerte);
   if (pl && pl.role === 'noblesse' && pl.grade === 'roi') {
     pl.titulaire = null; pl.ancien = 'joueur'; pl.libreDepuis = jour; j.place = null; g.stats.roisCaptures++;
     noter(m, `le roi (le naufragé, ${pl.royaume}) est capturé par ${nom(par)} (${par.p.royaume}) : il perd sa couronne`, true);

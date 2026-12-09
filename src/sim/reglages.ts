@@ -245,8 +245,12 @@ export const REGLAGES = {
     raidTousLes: 2, partDeLaGarde: 0.5, troupeMin: 3, retraite: 0.5, dureeRaid: 14,
     /** Le but : capturer le roi (une chance sur…), casser un lieu, sinon piller le trésor (au plus… œufs d'or). */
     chanceRoi: 0.2, chanceCasser: 0.35, pillage: 400,
-    /** Un prisonnier reste au cachot… jours au plus ; le plus faible paie un tribut (une part de son trésor) après… jours de guerre. */
-    joursPrison: 3, tribut: 0.3, joursAvantTribut: 6,
+    /** Un prisonnier reste au cachot… jours au plus (la paix le libère). */
+    joursPrison: 3,
+    /** L'usure de guerre (décidé : « la paix, c'est quand le roi le veut », comme l'usure de la poule) : chaque jour ; chaque mort ou prisonnier
+     *  de son camp ; son roi pris ; son trésor pillé ; un de ses lieux cassé. Un roi veut la paix quand l'usure atteint son endurance
+     *  (× 1,5 courageux, × 0,6 peureux, × 1,3 ambitieux) ; ou quand il tient la poule. Visé : une guerre de 10 à 20 jours. */
+    usureParJour: 5, usurePerte: 4, usureRoi: 30, usurePillage: 12, usureCasse: 10, endurance: 100,
     /** Un roi raide un camp de bandits quand ses gens y ont été attaqués… fois. */
     embuscadesAvantRaid: 4,
   },

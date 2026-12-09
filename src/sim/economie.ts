@@ -3,6 +3,7 @@
 import { COFFRES, LIEUX_DE_TRAVAIL, POULE } from './donnees';
 import type { Pt } from './geo';
 import type { Habitant } from './habitants';
+import { present } from './presence';
 import { ajouter, compter, meilleurRepas, OUTILS, PALIER_OUTIL, nouveauSac, OBJETS, place, placeEnGardantUneCase, repasDansLeSac, retirer, type IdObjet, type Sac } from './objets';
 import { REGLAGES } from './reglages';
 import { CUEILLETTE, MODELES, PRIX_BASE, RECOLTE, RECOLTE_BANDITS, rendementALaMain, rendementDe, stockNormal, type Recette } from './production';
@@ -169,10 +170,11 @@ function rattacherA(eco: Economie, h: Habitant): void {
     if (etal) { etal.royaume = r; etal.point = pointDEtal(eco, r, etal); etal.nom = `L'étal de ${h.p.prenom}`; etal.tenanciers = [h]; }
     else ouvrirEtal(eco, h, r);
   } else if (etal) replierEtal(eco, etal);
-  for (const id of [w, w === 'auberge_relais' ? 'marche_hors' : undefined]) { const b = eco.boutiques.find((x) => x.id === id && !x.proprio); if (b) b.tenanciers.push(h); }
+  // (Un mort ne tient plus rien : on recalcule d'après ce qu'il est, pas au cas par cas.)
+  if (!h.eco.mort) for (const id of [w, w === 'auberge_relais' ? 'marche_hors' : undefined]) { const b = eco.boutiques.find((x) => x.id === id && !x.proprio); if (b) b.tenanciers.push(h); }
   for (const b of eco.boutiques) if (b.heures && !b.tenanciers.includes(h)) delete b.heures[h.p.id];
 }
-/** Quelqu'un change de place (v0.6) : il tient la boutique de sa nouvelle place, et plus l'ancienne. */
+/** Quelqu'un change de place (v0.6), ou meurt : il tient la boutique de sa (nouvelle) place, et plus les autres. */
 export const rattacher = (eco: Economie, h: Habitant): void => rattacherA(eco, h);
 
 /** L'étal d'un marchand : sa caisse EST sa bourse (il paie et encaisse avec ses œufs d'or). */
@@ -265,7 +267,7 @@ export const ouverte = (b: Boutique): boolean => b.tenanciers.some((h) => !h.eco
 const dist = (h: Habitant, p: Pt) => Math.hypot(h.x - p[0], h.y - p[1]);
 
 /** Les courses : quand les créer (une mission, qui passe avant la journée). */
-function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number, habitants: Habitant[]): void {
+function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number, habitants: Habitant[], t: number): void {
   const e = h.eco, p = h.p, il = p.genre === 'F' ? 'elle' : 'il', roy = ROYAUME_DE(h);
   if (e.course || e.mort) return;
   const recolte = p.role === 'bandit' ? RECOLTE_BANDITS[p.maison] ?? [] : p.role === 'herboriste' ? CUEILLETTE : RECOLTE[p.role] ?? [];
@@ -380,7 +382,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   if (urgence && eco.avis && e.demandeLe !== quand) {
     e.demandeLe = quand;
     const ami = REGLAGES.relations.paliers.ami;
-    const qui = habitants.filter((o) => o !== h && !o.eco.mort && repasDansLeSac(o.eco.sac) >= 2 && eco.avis!(o, h) >= ami)
+    const qui = habitants.filter((o) => o !== h && present(o, t) && repasDansLeSac(o.eco.sac) >= 2 && eco.avis!(o, h) >= ami)
       .sort((a, b) => eco.avis!(b, h) - eco.avis!(a, h) || dist(h, [a.x, a.y]) - dist(h, [b.x, b.y]))[0];
     if (qui) e.course = { but: 'demander', boutique: undefined as unknown as Boutique, qui, vers: [qui.x, qui.y], quoi: [], activite: `va demander à manger (${qui.p.prenom})`,
       raison: `Quand ${il} a faim · Si ${il} n'a plus rien, ni de quoi en acheter · Alors ${il} va demander à manger à ${qui.p.prenom}, qui l'apprécie` };
@@ -507,7 +509,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     const maxCourse = e.course?.but === 'acheter' && e.faim < E.urgence ? E.dureeMaxCourseFaim : E.dureeMaxCourse;
     if (e.course && (hp >= E.finDesCourses || hp < 6 || horloge.t - e.courseDepuis > maxCourse * REGLAGES.dureeJournee / 24)) e.course = null;
     const avant = e.course;
-    prevoirCourses(eco, h, hp, jour, habitants);
+    prevoirCourses(eco, h, hp, jour, habitants, horloge.t);
     if (e.course && e.course !== avant) e.courseDepuis = horloge.t;
     // Celui à qui l'on va demander bouge : on le suit.
     const c = e.course;

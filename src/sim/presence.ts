@@ -1,0 +1,11 @@
+// La présence (après les tests de la V2 : une règle pour tous, plutôt que des cas un par un) : qui peut agir, qui est là pour ses tâches,
+// à qui l'on peut confier une mission. Tout ce qui demande quelqu'un sur place (être payé, lever l'impôt, escorter, bâtir, partir en raid,
+// prévenir un garde, donner à manger…) s'en sert.
+import type { Habitant } from './habitants';
+
+/** Peut-il agir ? Vivant, conscient (pas assommé), libre (pas prisonnier). */
+export const peutAgir = (h: Habitant, t: number): boolean => !h.eco.mort && !(h.vie.koJusqua !== null && t < h.vie.koJusqua) && !h.vie.prisonnier;
+/** Est-il là pour ses tâches de tous les jours ? Il peut agir, et n'est pas parti au loin pour une mission (un raid). */
+export const present = (h: Habitant, t: number): boolean => peutAgir(h, t) && !h.vie.mission?.loin;
+/** Peut-on lui confier une mission ? Il est là, et n'en a pas déjà une (une mission à la fois), ni ne se bat. */
+export const librePourUneMission = (h: Habitant, t: number): boolean => present(h, t) && !h.vie.mission && !h.vie.reaction;

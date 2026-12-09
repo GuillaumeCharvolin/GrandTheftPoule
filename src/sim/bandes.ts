@@ -3,7 +3,7 @@
 // il emmène ses meilleurs sur un chemin ; ça tombe sur qui passe ; nettement plus forts → attaque (assommer, voler) ;
 // à égalité → péage ; plus faibles → rester caché. Les gardes arrêtent les bandits recherchés qu'ils voient.
 import type { Pt } from './geo';
-import { nom, placer, type Habitant } from './habitants';
+import { librePourUneMission, nom, placer, type Habitant } from './habitants';
 import { assommer, crime, estKo, forceDe, noter } from './loi';
 import { engager, quandIlTombe } from './combat';
 import type { Monde } from './monde';
@@ -70,7 +70,7 @@ export function deciderEmbuscades(m: Monde): void {
   if (jour % B.tousLes !== 0) return;
   for (const camp of CAMPS) {
     if (m.societe.embuscades.some((e) => e.camp === camp)) continue;
-    const bande = vivants(m).filter((h) => h.p.role === 'bandit' && h.p.maison === camp && !estKo(h, t));
+    const bande = vivants(m).filter((h) => h.p.role === 'bandit' && h.p.maison === camp && librePourUneMission(h, t));
     const chef = bande.find((h) => h.p.grade === 'chef');
     if (!chef || bande.length < 2) continue;
     const lieux = m.terrain.reperes.filter((d) => d.travail === 'embuscade' && d.carte === camp.replace('_', '-'));

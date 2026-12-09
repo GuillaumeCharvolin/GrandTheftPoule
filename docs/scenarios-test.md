@@ -20,9 +20,17 @@
 - **À faire** : va à la caserne (au nord-ouest de la place), parle au capitaine Aymeric (E) : « ⚔ La guerre et la paix » → « Déclarer la guerre à port ». Puis « ⚔ Ordonner un raid » → « Raid contre port : piller le trésor ».
 - **À observer** : « ⚔ La guerre : plaines contre port… » ; la troupe part (6 gardes, bulle ⚔) ; en accéléré (+), suis-les jusqu'au port : les gardes du port se jettent sur eux, les habitants fuient (😱) ; « le raid de plaines pille le trésor de port » ; des prisonniers (⛓, « est prisonnier ») au cachot ; parfois un mort (une fois sur dix).
 - **À faire** : parle à l'intendante (Ermengarde, au château) : « 📜 L'impôt » (bas, haut…), « 🏗 Bâtir » (un champ de plus, agrandir une maison…).
-- **À faire** : au capitaine, « Demander la paix à port » : ton intendante part porter un tribut ; à son arrivée, « la paix entre plaines et port ».
+- **À faire** : au capitaine, « Vouloir la paix avec port (ton usure : … % · la leur : … %) » : si leur roi est usé (ou tient la poule), c'est la paix tout de suite ; sinon « il refuse pour l'instant », et la paix se fera quand il la voudra aussi (« le roi de port veut la paix »).
 - **Sans tricher** : la poule enrichit les montagnes ; les deux autres rois les jalousent, s'allient et finissent par déclarer la guerre (ligne « guerre : … » en triche) : raids pour prendre la poule, piller, casser un lieu (il perd un palier : le roi le fait réparer), capturer le roi (il perd sa couronne).
 - **Dans un raid, tu peux mourir** (une fois sur dix) : « ☠ Tu es mort », N → recommencer la journée.
+
+## V2 — la paix par l'usure, la présence
+> **Changé** (décidé) : **plus de tribut ni de rançon** ; **la paix, c'est quand les deux rois la veulent** : chaque royaume s'use à la guerre (chaque jour ; plus vite à chaque mort ou prisonnier des siens, trésor pillé, lieu cassé, roi pris) ; un roi usé veut la paix, celui qui tient la poule aussi ; un roi qui tombe ne finit plus la guerre. **Une règle de présence** : on n'attend sa paie, on ne lève l'impôt, on ne part en mission, on ne prévient un garde, on ne donne à manger que si l'on est là (ni prisonnier, ni parti en raid). **Le lit de la taverne** se paie en y arrivant.
+
+### W5. La paix par l'usure
+- **Adresse** : …/v0.3/?x=93.4&y=62.3&heure=9, F2, **K**, au capitaine : déclare la guerre au port.
+- **À observer** (en accéléré ; F2 : la ligne « guerre : plaines ⚔ port (usure 12/30) ») : l'usure monte chaque jour, et d'un coup à chaque perte (prisonniers, pillage). Au bout de quelques jours, « le roi de port veut la paix… : si tu la veux aussi, dis-le à ton capitaine » ; « Vouloir la paix » → « la paix entre plaines et port (les deux rois la veulent) » ; les prisonniers rentrent ; une trêve de 10 jours.
+- **Sans tricher** : celui qui prend la poule veut aussitôt la paix (« il tient la poule : il n'a plus rien à gagner ») ; l'autre continue jusqu'à être usé.
 
 ## V2 — audit de la guerre et du combat
 > **Corrigé** : les coups partent **au contact** (avant : à plus de six fois la taille d'un personnage) ; le joueur frappe et vole **devant lui, au contact** (« E parler » s'affiche un peu plus loin) ; **les soldats attaquent à vue** (même en route vers leur but), sentent un ennemi tout près même dans leur dos, et **viennent aider un des leurs** qui se bat ; **le joueur roi capturé perd sa couronne** (et sa poule) ; **frapper un ennemi en guerre n'est pas un crime**.

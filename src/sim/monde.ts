@@ -11,7 +11,7 @@ import { creerHabitants, creerPlaceur, faireVivre, type Habitant } from './habit
 import { avancerLoi, combatsDuJoueur, oublierFautes } from './loi';
 import { arrestations, avancerEmbuscades, deciderEmbuscades, misere, retours } from './bandes';
 import { combatsEntrePnj } from './combat';
-import { avancerRaids, avancerTributs, declarerOuFaireLaPaix, gardesEnGuerre, humeurDesRois, lancerRaids } from './guerre';
+import { avancerRaids, declarerOuFaireLaPaix, gardesEnGuerre, humeurDesRois, lancerRaids } from './guerre';
 import { convoitises, nouvellePoule, userPoule, voirLaPoule, type EtatPoule } from './poule';
 import { succession } from './cour';
 import { marcher, placeLibre, type Corps } from './marcher';
@@ -150,7 +150,7 @@ export function unPas(m: Monde, pas: number): void {
   // La loi et l'ombre (v0.9).
   avancerLoi(m); avancerEmbuscades(m); arrestations(m); combatsEntrePnj(m);
   // La guerre (V2).
-  avancerRaids(m); gardesEnGuerre(m); avancerTributs(m);
+  avancerRaids(m); gardesEnGuerre(m);
   if (!m.enPrologue) { combatsDuJoueur(m); voirLaPoule(m); }
   if (m.economie.ponteJoueur) { m.joueur.bourse += m.economie.ponteJoueur; m.evenements.push(`🐔 La poule a pondu : +${m.economie.ponteJoueur} œufs d'or.`); m.economie.ponteJoueur = 0; }
   const heureAbs = Math.floor(m.horloge.t / (REGLAGES.dureeJournee / 24));

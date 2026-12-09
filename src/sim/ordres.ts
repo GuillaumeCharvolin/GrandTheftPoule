@@ -1,9 +1,9 @@
 // Le joueur dans un rôle de chef (V2, décidé : « il le fait lui-même, dans le monde » ; « s'il ne fait rien, rien ne le fait à sa place »).
 // Ses décisions se prennent en allant voir quelqu'un : roi, il parle à son capitaine (la guerre, la paix, les raids), à son intendant
-// (l'impôt, les chantiers, le tribut), à un banni (le pardon) ; capitaine, il parle à ses gardes (les raids).
+// (l'impôt, les chantiers), à un banni (le pardon) ; capitaine, il parle à ses gardes (les raids).
 import type { Habitant } from './habitants';
 import type { Monde } from './monde';
-import { enGuerre, envoyerTribut, declarer, partir, royaumeDeLaPoule, roiDe, treveJusqua, tributDe, gardesDe, ROYAUMES_EN_GUERRE, type But } from './guerre';
+import { enGuerre, declarer, partir, proposerLaPaix, royaumeDeLaPoule, roiDe, treveJusqua, usureDe, gardesDe, ROYAUMES_EN_GUERRE, type But } from './guerre';
 import { batir, projetsDuRoi } from './societe/pouvoir';
 import { tauxImpot } from './economie';
 import { lireHeure } from './temps';
@@ -25,7 +25,7 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
   // Le roi au capitaine : la guerre et la paix.
   if (roi && h.p.role === 'garde' && h.p.grade === 'capitaine') {
     res.push({ texte: '⚔ La guerre et la paix', choix: ROYAUMES_EN_GUERRE.filter((x) => x !== r).map((x): Ordre => enGuerre(m, r, x)
-      ? { texte: `Demander la paix à ${x} : ton intendant porte un tribut (${tributDe(m, r)} œufs d'or)`, raison: null, faire: () => envoyerTribut(m, r, x) ?? `Ton intendant part porter le tribut à ${x}.` }
+      ? { texte: `Vouloir la paix avec ${x} (ton usure : ${usureDe(m, r, x)} % · la leur : ${usureDe(m, x, r)} %)`, raison: null, faire: () => proposerLaPaix(m, r, x) }
       : { texte: `Déclarer la guerre à ${x} (${gardesDe(m, r).length} gardes contre ${gardesDe(m, x).length})`, raison: treveJusqua(m, r, x) > jour ? `une trêve, jusqu'au jour ${treveJusqua(m, r, x)}` : !roiDe(m, x) ? `${x} n'a pas de roi` : null,
           faire: () => { declarer(m, r, x, `le roi (toi) l'a décidé`); return `C'est la guerre contre ${x}.`; } }) });
   }

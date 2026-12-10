@@ -24,6 +24,24 @@
 - **Sans tricher** : la poule enrichit les montagnes ; les deux autres rois les jalousent, s'allient et finissent par déclarer la guerre (ligne « guerre : … » en triche) : raids pour prendre la poule, piller, casser un lieu (il perd un palier : le roi le fait réparer), capturer le roi (il perd sa couronne).
 - **Dans un raid, tu peux mourir** (une fois sur dix) : « ☠ Tu es mort », N → recommencer la journée.
 
+## V2 — l'armurerie, les tombes et les coffres, la poule qui se vend à pied, les rôles du joueur
+> **Nouveau** (décidé) : **l'armurerie** (le capitaine garde des épées ; elles ne cassent plus toutes seules, seulement en frappant) ; **la tombe** (ce qu'un mort portait reste là où il est tombé ; l'héritier vient le chercher) et **le coffre de la maison** (on y range, on y reprend) ; **la poule** : usé, on va la vendre à pied ; à bout, on l'abandonne (le premier venu la ramasse) ; le roi dépose les œufs au trésor ; **le joueur qui choisit** (capitaine, roi, tavernier) donne lui-même les places ; **l'étal du joueur marchand** ; **les chevaliers sont des soldats**.
+
+### W7. L'armurerie
+- **En triche** (F2), suis un garde pendant un combat (une embuscade, un raid) : son épée s'use à chaque coup ; cassée, « va prendre une épée (L'armurerie…) » ; à la caserne, il en reprend une. Le capitaine (fiche F2) tient l'armurerie : son stock et sa caisse, regarnie le matin avec la paie.
+
+### W8. La tombe et le coffre
+- **En triche**, regarde le journal : « X est mort » ; une petite stèle grise là où il est tombé ; son héritier vient la vider (« va chercher ce qui lui revient »). Sans héritier, l'intendant vient chercher l'or pour le trésor.
+- **Toi** : E sur une stèle : « prendre » (si c'est à toi) ou « fouiller » (un vol, si on te voit). Avec une maison : E au milieu de la maison : ranger ton sac dans ton coffre, ou le reprendre.
+
+### W9. La poule, à pied
+- **En triche**, quand celui qui tient la poule est usé : « part vendre la poule à … » : il marche jusqu'à l'acheteur (le roi au château, ou un marchand). À bout, « abandonne la poule » : un rond jaune par terre ; le premier qui passe la ramasse (toi aussi : E).
+
+### W10. Les rôles du joueur
+- **Capitaine** (F2, J) : une place de garde libre n'est plus prise à la louée ; parle à un journalier adulte : « 📋 Lui donner une place » → la garde. **Roi** (K) : pareil pour la noblesse (adouber quelqu'un).
+- **Marchand** (une place de marchand sur une place de marché) : « E : ton étal » : pose ta marchandise ; tant que tu es là, on vient t'acheter (et te vendre) au prix du jour.
+- **En guerre** : les chevaliers partent en raid avec la garde et défendent le château.
+
 ## V2 — la paix par l'usure, la présence
 > **Changé** (décidé) : **plus de tribut ni de rançon** ; **la paix, c'est quand les deux rois la veulent** : chaque royaume s'use à la guerre (chaque jour ; plus vite à chaque mort ou prisonnier des siens, trésor pillé, lieu cassé, roi pris) ; un roi usé veut la paix, celui qui tient la poule aussi ; un roi qui tombe ne finit plus la guerre. **Une règle de présence** : on n'attend sa paie, on ne lève l'impôt, on ne part en mission, on ne prévient un garde, on ne donne à manger que si l'on est là (ni prisonnier, ni parti en raid). **Le lit de la taverne** se paie en y arrivant.
 

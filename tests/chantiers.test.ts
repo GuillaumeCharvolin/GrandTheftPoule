@@ -44,9 +44,9 @@ it('un chantier du roi : embauche à la louée, matières rapportées à pied, p
   console.log(`or : ${avant} → ${total(ouEstLOr(m.economie, m.habitants))}`);
 }, 300_000);
 
-it('le joueur travaille au chantier en tenant E : payé à l\'heure par la caisse, sur place', () => {
+it('le joueur travaille au chantier en tenant E : payé à l\'heure par la caisse, sur place', async () => {
   const m = creerMonde(), D = REGLAGES.dureeJournee, soc = m.societe;
-  while (m.horloge.t < D * 0.4) unPas(m, 1);
+  for (let k = 0; m.horloge.t < D * 0.4; k++) { unPas(m, 1); if (k % 200 === 0) await respirer(); }
   const r = 'plaines', p = projetsDuRoi(soc, m.habitants, m.economie, m.horloge, r)[0];
   m.economie.tresors[r] += p.budget;
   batir(soc, m.economie, m.horloge, r, p, 'le test');
@@ -57,7 +57,7 @@ it('le joueur travaille au chantier en tenant E : payé à l\'heure par la caiss
   expect(chantierIci(m)).toBe(c);
   const bourse = m.joueur.bourse, caisse = c.boutique.caisse, heures = c.heures;
   let msg: string | null = null;
-  for (let k = 0; k < 3 * (D / 24) * 10 && !msg; k++) msg = travaillerAuChantier(m, 0.1);
+  for (let k = 0; k < 3 * (D / 24) * 10 && !msg; k++) { msg = travaillerAuChantier(m, 0.1); if (k % 200 === 0) await respirer(); }
   console.log(msg);
   expect(m.joueur.bourse).toBe(bourse + REGLAGES.chantiers.paieHeure);
   expect(c.boutique.caisse).toBe(caisse - REGLAGES.chantiers.paieHeure);

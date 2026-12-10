@@ -10,7 +10,7 @@ import type { Embuscade } from '../bandes';
 import { nouvelEtatDeGuerre, type EtatGuerre } from '../guerre';
 import { nouveauxChantiers, type Chantiers } from '../chantiers';
 import { nouvelleArdoise, type Ardoise } from '../ardoise';
-import pnjJson from '../../../docs/refonte/contenu/pnj.json';
+import pnjJson from '../../../docs/donnees/contenu/pnj.json';
 
 export const V = REGLAGES.vie;
 

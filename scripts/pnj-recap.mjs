@@ -1,10 +1,10 @@
-// Récapitulatif lisible et vérifications des PNJ (docs/refonte/contenu/pnj.json → pnj.md).
+// Récapitulatif lisible et vérifications des PNJ (docs/donnees/contenu/pnj.json → pnj.md).
 // Usage : node scripts/pnj-recap.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'refonte', 'contenu');
+const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'donnees', 'contenu');
 const { maisons, lieux_de_travail: works = [], pnj, coffres = [], poule } = JSON.parse(readFileSync(join(dir, 'pnj.json'), 'utf8'));
 const byId = new Map(pnj.map((p) => [p.id, p]));
 const house = new Map(maisons.map((h) => [h.id, h]));

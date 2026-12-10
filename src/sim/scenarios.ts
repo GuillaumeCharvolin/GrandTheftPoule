@@ -1,0 +1,212 @@
+// Les scénarios de test (décidé après la grosse session de test de la V2 : « c'est dur de tester une fonctionnalité précise »).
+// Chaque scénario prépare le monde lui-même (l'heure, la place du joueur, l'état de l'île) au lieu de compter sur la chance,
+// dit ce qu'il faut observer, et promet un résultat que `tests/scenarios.test.ts` vérifie : un scénario ne peut pas vieillir
+// sans qu'on le sache. On les lance par F2 puis L (la liste), ou par l'adresse `?scenario=…`.
+import { armurerieDe } from './economie';
+import { idDuRoi, declarer, partir, roiDe } from './guerre';
+import type { Habitant } from './habitants';
+import { unPas, type Monde } from './monde';
+import { compter, retirer } from './objets';
+import { devenir } from './ordres';
+import { depotDeLaPoule, donner } from './poule';
+import { REGLAGES } from './reglages';
+import { quitterSaPlace } from './societe';
+import { batir, commencerTournees, projetsDuRoi } from './societe/pouvoir';
+import { lireHeure } from './temps';
+
+export interface Scenario {
+  id: string; titre: string;
+  /** La fiche du système testé (`docs/jeu/…`). */
+  systeme: string;
+  /** Ce qu'il faut observer en jouant (affiché à l'écran). */
+  observer: string[];
+  /** Préparer le monde (il part d'une île neuve, sans prologue) ; rend ce dont la vérification a besoin. */
+  preparer: (m: Monde) => unknown;
+  /** Ce que le scénario promet, et en combien d'heures de jeu au plus (le test le vérifie chaque heure). */
+  promet: { quoi: string; heures: number; vrai: (m: Monde, etat: any) => boolean };
+}
+
+const D = REGLAGES.dureeJournee;
+/** Faire vivre l'île jusqu'au jour et à l'heure dits. */
+export function jusqua(m: Monde, jour: number, heure: number): void {
+  const fin = (jour - 1) * D + (heure / 24) * D;
+  while (m.horloge.t < fin) unPas(m, 1);
+}
+const vivant = (m: Monde, f: (h: Habitant) => boolean): Habitant | undefined => m.habitants.find((h) => !h.eco.mort && f(h));
+/** Poser le joueur à côté de quelqu'un (ou d'un point). */
+function aCote(m: Monde, p: { x: number; y: number }): void { m.joueur.x = p.x + 0.15; m.joueur.y = p.y + 0.15; m.joueur.enHaut = null; }
+
+export const SCENARIOS: Scenario[] = [
+  {
+    id: 'chantier', titre: 'Un chantier : la louée, les matières, le travail', systeme: 'commandes-chantiers.md',
+    observer: [
+      "Le roi a ouvert un chantier hier soir. Tu es à la taverne des plaines, juste avant la louée (7 h).",
+      "E sur la taverne : l'ardoise montre « 🔨 le chantier… : 2 œufs d'or l'heure… il manque… ».",
+      "À 9 h, un journalier est embauché (F2 : le journal). Suis-le (clic, en triche) : il va chercher les matières au marché, puis il revient.",
+      "Quand tout est là, trois ouvriers « travaillent au chantier » (🔨) ; un tas de planches et de pierres marque l'endroit.",
+      "Toi : sur le tas, tiens E pour travailler (« +2 🥚 une heure au chantier »).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 18);
+      const p = projetsDuRoi(m.societe, m.habitants, m.economie, m.horloge, 'plaines')[0];
+      m.economie.tresors.plaines += p.budget;
+      batir(m.societe, m.economie, m.horloge, 'plaines', p, 'le roi (scénario)');
+      const c = m.societe.chantiers.liste.at(-1)!;
+      jusqua(m, 2, 6.75);
+      const tav = m.societe.placeur.taverne('plaines')!;
+      aCote(m, { x: tav.porte[0], y: tav.porte[1] });
+      return c.id;
+    },
+    promet: { quoi: 'un journalier est embauché au chantier', heures: 12, vrai: (m, id) => m.habitants.some((h) => h.vie.chantier?.id === id) || !m.societe.chantiers.liste.some((c) => c.id === id) },
+  },
+  {
+    id: 'guerre', titre: 'La guerre : un raid des plaines contre le port', systeme: 'guerre.md',
+    observer: [
+      "Les plaines viennent de déclarer la guerre au port ; une troupe part piller le trésor du port. Tu es à côté du capitaine.",
+      "Suis la troupe (bulle ⚔) ; en accéléré (+ en triche). Au port, les gardes se jettent sur elle, les habitants fuient (😱).",
+      "La ligne « guerre » du mode triche donne l'usure de chaque camp ; le journal dit ce que fait le raid (pille, prisonniers, retour).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 7.5);
+      declarer(m, 'plaines', 'port', 'le scénario');
+      const cap = vivant(m, (h) => h.p.role === 'garde' && h.p.grade === 'capitaine' && h.p.royaume === 'plaines')!;
+      aCote(m, cap);
+      partir(m, 'plaines', 'port', 'tresor');
+      return null;
+    },
+    promet: { quoi: 'le raid arrive et agit (pille, prend, capture, ou rentre)', heures: 16, vrai: (m) => m.societe.guerre.journal.some((l) => /pille|casse|prend la poule|capturé|prisonnier|fin du raid|rentre/.test(l)) },
+  },
+  {
+    id: 'roi', titre: 'Le joueur roi : ses ordres', systeme: 'joueur.md',
+    observer: [
+      "Tu es roi des plaines, à côté de ton capitaine.",
+      "E sur le capitaine : « ⚔ La guerre et la paix », « ⚔ Ordonner un raid » (ce qui l'empêche est grisé, avec la raison).",
+      "Va voir l'intendante au château : « 📜 L'impôt », « 🏗 Bâtir ».",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 9);
+      // On se met près du roi, puis on prend sa place (la triche K fait pareil).
+      aCote(m, roiDe(m, 'plaines')!);
+      devenir(m, 'roi', 'plaines');
+      aCote(m, vivant(m, (h) => h.p.role === 'garde' && h.p.grade === 'capitaine' && h.p.royaume === 'plaines')!);
+      return null;
+    },
+    promet: { quoi: 'le joueur est roi des plaines', heures: 1, vrai: (m) => idDuRoi(m, 'plaines') === 'joueur' },
+  },
+  {
+    id: 'poule-vente', titre: 'La poule : un détenteur usé la vend à pied', systeme: 'poule-cour.md',
+    observer: [
+      "Un fermier des plaines tient la poule, et il est usé. Tu es à côté de lui.",
+      "À 7 h (l'usure), il part vendre la poule (en triche, sa fiche : « part vendre la poule à… ») : suis-le jusqu'à l'acheteur.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 6.5);
+      const h = vivant(m, (x) => x.p.role === 'fermier' && x.p.royaume === 'plaines')!;
+      donner(m, h.p.id, 'le scénario'); m.poule.usure = 99; m.poule.affaire = null;
+      aCote(m, h);
+      return null;
+    },
+    promet: { quoi: 'il part vendre la poule', heures: 10, vrai: (m) => m.poule.journal.some((l) => l.includes('part vendre la poule') || l.includes('vendue')) },
+  },
+  {
+    id: 'poule-abandon', titre: "La poule : à bout, on l'abandonne", systeme: 'poule-cour.md',
+    observer: [
+      "Un pêcheur du port tient la poule, et il n'en peut plus. Tu es à côté de lui.",
+      "À 7 h, il l'abandonne : un rond jaune par terre. Le premier qui passe la ramasse (toi aussi : E).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 6.5);
+      const h = vivant(m, (x) => x.p.role === 'pêcheur' && x.p.royaume === 'port')!;
+      donner(m, h.p.id, 'le scénario'); m.poule.usure = REGLAGES.poule.usureAbandon - 1; m.poule.affaire = null;
+      aCote(m, h);
+      return null;
+    },
+    promet: { quoi: 'la poule est abandonnée', heures: 10, vrai: (m) => !!depotDeLaPoule(m) || m.poule.journal.some((l) => l.includes('abandonne la poule')) },
+  },
+  {
+    id: 'tombe', titre: "La tombe : l'héritier vient chercher ce qui lui revient", systeme: 'societe.md',
+    observer: [
+      "Un fermier marié vient de mourir à côté de toi : une stèle grise, là où il est tombé.",
+      "E sur la stèle : « fouiller » (c'est un vol, si on te voit).",
+      "Le soir (17 h-21 h), son conjoint vient la vider (« va chercher ce qui lui revient ») et range ce qui ne sert pas dans son coffre.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 10);
+      const h = vivant(m, (x) => x.p.royaume === 'plaines' && x.p.role === 'fermier' && !!x.p.conjoint && m.habitants.some((y) => y.p.id === x.p.conjoint && !y.eco.mort))!;
+      h.eco.mort = true; h.eco.course = null; h.vie.cause = 'violence';
+      aCote(m, h);
+      return h.p.conjoint;
+    },
+    promet: { quoi: 'une tombe est au conjoint', heures: 2, vrai: (m, conjoint) => m.economie.depots.liste.some((d) => d.sorte === 'tombe' && d.proprietaire === conjoint) },
+  },
+  {
+    id: 'armurerie', titre: "L'armurerie : un garde sans épée va en reprendre une", systeme: 'pouvoir.md',
+    observer: [
+      "L'épée de ce garde vient de casser. Tu es à côté de lui.",
+      "Il va à la caserne (« va prendre une épée (L'armurerie…) ») et en ressort armé ; la fiche du capitaine (en triche) dit le stock de l'armurerie.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 9);
+      const g = vivant(m, (h) => h.p.role === 'garde' && h.p.grade === 'garde' && h.p.royaume === 'plaines' && compter(h.eco.sac, 'arme') > 0)!;
+      retirer(g.eco.sac, 'arme', compter(g.eco.sac, 'arme')); g.eco.arme = 0;
+      aCote(m, g);
+      return g.p.id;
+    },
+    promet: { quoi: 'il a de nouveau une épée', heures: 8, vrai: (m, id) => compter(m.habitants.find((h) => h.p.id === id)!.eco.sac, 'arme') > 0 && !!armurerieDe(m.economie, 'plaines') },
+  },
+  {
+    id: 'impot', titre: "L'impôt : la tournée de l'intendant, le soir", systeme: 'pouvoir.md',
+    observer: [
+      "C'est le soir de l'impôt dans les plaines : l'intendant part en tournée (escorté), de maison en maison, puis les boutiques et la taverne.",
+      "Il fait payer ceux qu'il trouve là ; qui n'est pas là ne paie pas cette semaine. Toi aussi, s'il te trouve.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 19);
+      commencerTournees(m.societe, m.habitants, m.economie, m.horloge);
+      const t = m.societe.tournees.find((x) => x.royaume === 'plaines');
+      const col = t && vivant(m, (h) => h.p.id === t.collecteur);
+      if (col) aCote(m, col);
+      return null;
+    },
+    promet: { quoi: "l'intendant lève l'impôt", heures: 5, vrai: (m) => m.societe.tournees.some((t) => t.royaume === 'plaines' && t.leve > 0) || m.societe.journal.some((l) => /fin de la tournée de l'impôt \(plaines\) : [1-9]/.test(l)) },
+  },
+  {
+    id: 'capitaine', titre: 'Le joueur capitaine donne lui-même les places de sa garde', systeme: 'joueur.md',
+    observer: [
+      "Tu es capitaine des plaines, et une place de garde vient de se libérer. Tu es à la taverne, avant la louée.",
+      "La louée (9 h) ne la donne plus à ta place : va trouver un journalier adulte, E, « 📋 Lui donner une place ».",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 10);
+      const cap = vivant(m, (h) => h.p.role === 'garde' && h.p.grade === 'capitaine' && h.p.royaume === 'plaines')!;
+      aCote(m, cap);
+      devenir(m, 'capitaine', 'plaines');
+      const pl = m.societe.places.find((p) => p.role === 'garde' && p.royaume === 'plaines' && p.grade === 'recrue' && p.titulaire && p.titulaire !== 'joueur')
+        ?? m.societe.places.find((p) => p.role === 'garde' && p.royaume === 'plaines' && p.grade === 'garde' && p.titulaire && p.titulaire !== 'joueur')!;
+      const ancien = m.habitants.find((h) => h.p.id === pl.titulaire)!;
+      quitterSaPlace(m.societe, m.habitants, m.economie, m.horloge, ancien, 'le scénario');
+      jusqua(m, 2, 6.75);
+      const tav = m.societe.placeur.taverne('plaines')!;
+      aCote(m, { x: tav.porte[0], y: tav.porte[1] });
+      return pl;
+    },
+    promet: { quoi: 'après la louée, la place de garde est toujours libre', heures: 4, vrai: (m, pl) => lireHeure(m.horloge).heure >= 9.5 && pl.titulaire === null },
+  },
+  {
+    id: 'vol', titre: 'Voler de dos, au marché des plaines', systeme: 'loi.md',
+    observer: [
+      "Tu es au marché des plaines, en pleine matinée.",
+      "Approche quelqu'un par derrière : le cercle jaune, « V voler sa bourse », et l'œil jaune au-dessus de ceux qui te verraient.",
+      "De face : « il te voit venir ». Vu, un témoin crie et court prévenir un garde (une étoile).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 10);
+      const b = m.economie.boutiques.find((x) => x.marche && x.royaume === 'plaines') ?? m.economie.boutiques.find((x) => x.royaume === 'plaines')!;
+      aCote(m, { x: b.point[0], y: b.point[1] + 0.4 });
+      return null;
+    },
+    promet: { quoi: 'rien ne casse (à jouer à la main)', heures: 1, vrai: () => true },
+  },
+];
+
+export const scenario = (id: string | null): Scenario | undefined => SCENARIOS.find((s) => s.id === id);

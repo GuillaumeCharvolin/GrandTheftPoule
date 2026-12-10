@@ -8,7 +8,7 @@ import { chantierIci, texteChantier, depotIci, sonEtalIci, texteDepot, aSaPlace,
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
-import { oeufs, PanneauArdoise, PanneauChoix, PanneauDialogue, PanneauEchange, PanneauFabriquer, PanneauSac } from './panneaux';
+import { oeufs, PanneauArdoise, PanneauChoix, PanneauListe, PanneauDialogue, PanneauEchange, PanneauFabriquer, PanneauSac } from './panneaux';
 import { fuir, seRendre } from '../sim/loi';
 import { repondreEmbuscade } from '../sim/bandes';
 import type { Habitant } from '../sim/habitants';
@@ -20,6 +20,7 @@ import { estLaLouee, lireHeure, noirceurNuit, texteHeure } from '../sim/temps';
 import { ouEstLaPoule } from '../sim/poule';
 import { IleScene, PXU } from './IleScene';
 import { dessinerCarte } from './rendu';
+import { SCENARIOS, scenario } from '../sim/scenarios';
 
 const POLICE = 'DejaVu Sans, sans-serif', SERIF = 'DejaVu Serif, serif';
 const COULEUR_ROYAUME: Record<string, string> = { plaines: '#a07a1e', port: '#2f6a8f', montagnes: '#8a5a3c' };
@@ -46,6 +47,10 @@ export class HudScene extends Phaser.Scene {
   choix?: PanneauChoix;
   /** N : attendre (comme le MVP). */
   attente?: PanneauChoix;
+  /** La liste des scénarios de test (triche : L). */
+  scenarios?: PanneauListe;
+  /** Le scénario en cours (?scenario=…) : ce qu'il faut observer. */
+  private encadre!: Phaser.GameObjects.Text;
   private choixPour = '';
   private carte?: Phaser.GameObjects.Container;
   private dernierEndroit = '';
@@ -76,6 +81,10 @@ export class HudScene extends Phaser.Scene {
       { fontFamily: POLICE, fontSize: '12px', color: '#f3ecd9', backgroundColor: 'rgba(30,24,16,0.55)', padding: { x: 8, y: 4 } }).setOrigin(1, 1);
     this.triche = this.add.text(0, 12, '', { ...boite, fontSize: '13px', color: '#f6d28a' }).setOrigin(1, 0).setVisible(false);
     this.fiche = this.add.text(12, 0, '', { ...boite, fontSize: '13px', wordWrap: { width: 560 } }).setOrigin(0, 1).setVisible(false);
+    // Le scénario de test en cours (?scenario=…) : son titre et ce qu'il faut observer.
+    const sc = scenario(new URLSearchParams(window.location.search).get('scenario'));
+    this.encadre = this.add.text(12, 0, sc ? [`🧪 Scénario : ${sc.titre}`, ...sc.observer.map((l) => `• ${l}`), '(F2 puis L : les autres scénarios)'].join('\n') : '',
+      { fontFamily: POLICE, fontSize: '13px', color: '#f3ecd9', backgroundColor: 'rgba(20,40,30,0.82)', padding: { x: 10, y: 8 }, wordWrap: { width: 520 } }).setVisible(!!sc).setDepth(5);
     const kb = this.input.keyboard!;
     kb.on('keydown-I', () => { if (this.sac) this.fermerPanneaux(); else { this.fermerPanneaux(); this.sac = new PanneauSac(this, this.monde, (t) => this.dire(t)); } });
     kb.on('keydown-ESC', () => this.fermerPanneaux());
@@ -92,6 +101,8 @@ export class HudScene extends Phaser.Scene {
     kb.on('keydown', (ev: KeyboardEvent) => {
       const tr = this.monde.triche;
       if (!tr.actif) return;
+      if (ev.key === 'l' || ev.key === 'L') { if (this.scenarios) this.fermerPanneaux(); else this.ouvrirScenarios(); return; }
+      if (this.scenarios) return;
       if (ev.key === 'm' || ev.key === 'M') this.carte ? this.fermerCarte() : this.ouvrirCarte();
       if (ev.key === 'g' || ev.key === 'G') tr.fantome = !tr.fantome;
       if (ev.key === 'b' || ev.key === 'B') tr.vues = !tr.vues;
@@ -129,6 +140,7 @@ export class HudScene extends Phaser.Scene {
       m.joueur.place || chezMoi ? `${m.joueur.place ? `⚒ ${m.joueur.place.nom}` : ''}${m.joueur.place && chezMoi ? ' · ' : ''}${chezMoi ? `🏠 ${chezMoi.nom}` : ''}` : '',
       miennes.length ? `📦 ${miennes.map((c) => `${c.n} ${OBJETS[c.objet].nom} → ${c.boutique.nom}`).join(' ; ')}` : '',
     ].filter(Boolean).join('\n'));
+    this.encadre.setPosition(12, this.heure.y + this.heure.height + 8).setVisible(this.encadre.text !== '' && !this.panneauOuvert);
     // Le bandeau du lieu, en changeant d'endroit.
     const e = ouSuisJe(m);
     if (e.nom !== this.dernierEndroit) {
@@ -190,7 +202,7 @@ export class HudScene extends Phaser.Scene {
         `position : ${m.joueur.x.toFixed(1)} ; ${m.joueur.y.toFixed(1)} · ${NOMS_SOL[solA(m.terrain, m.joueur.x, m.joueur.y)]}`,
         `temps : ×${tr.vitesseTemps} (+ / -) · H : une heure de plus · O : +100 œufs d'or · K : devenir roi ici · J : devenir capitaine ici`,
         `Maj : courir ×8 · G : traverser les murs (${tr.fantome ? 'oui' : 'non'}) · B : la vue des PNJ (${tr.vues ? 'oui' : 'non'})`,
-        'M : la carte de l\'île, avec la poule 🐔 (clic : y aller)',
+        'M : la carte de l\'île, avec la poule 🐔 (clic : y aller) · L : les scénarios de test',
         'clic sur un habitant : le suivre',
         `trésors : plaines ${oeufs(m.economie.tresors.plaines)} · port ${oeufs(m.economie.tresors.port)} · montagnes ${oeufs(m.economie.tresors.montagnes)}`,
         ...(() => {
@@ -264,6 +276,14 @@ export class HudScene extends Phaser.Scene {
     this.carnet?.fermer(); this.carnet = undefined;
     this.fabrique?.fermer(); this.fabrique = undefined;
     this.attente?.fermer(); this.attente = undefined;
+    this.scenarios?.fermer(); this.scenarios = undefined;
+  }
+
+  /** Triche, L : les scénarios de test (chacun prépare l'île et dit ce qu'il faut observer). */
+  private ouvrirScenarios(): void {
+    this.fermerPanneaux();
+    this.scenarios = new PanneauListe(this, '🧪 Les scénarios de test', "Chacun repart d'une île neuve, préparée pour montrer un système (un chiffre ou un clic ; L ou Échap : fermer).",
+      SCENARIOS.map((s) => ({ texte: s.titre, detail: s.systeme.replace('.md', ''), faire: () => { window.location.search = `?scenario=${s.id}`; } })));
   }
 
   /** N : attendre jusqu'à… (comme le MVP) ; le monde continue pendant ce temps. */
@@ -280,7 +300,7 @@ export class HudScene extends Phaser.Scene {
     ]);
   }
 
-  get panneauOuvert(): boolean { return !!(this.echange || this.sac || this.ardoise || this.dialogue || this.carnet || this.fabrique || this.attente); }
+  get panneauOuvert(): boolean { return !!(this.echange || this.sac || this.ardoise || this.dialogue || this.carnet || this.fabrique || this.attente || this.scenarios); }
 
   /** Le bâtiment dans lequel on est, ou dont on est devant la porte. */
   private batimentIci(): string {

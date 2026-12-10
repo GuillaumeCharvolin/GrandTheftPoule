@@ -1,0 +1,34 @@
+# Le monde : l'île, le terrain, les chemins, la vue, la nuit
+
+**Code** : `terrain.ts` (le terrain case par case), `chemins.ts` (A*), `marcher.ts` (le joueur), `vue.ts` (qui voit quoi), `lieux.ts` (le nom de l'endroit), `donnees.ts` (lit les cartes) ; affichage : `src/game/rendu.ts`.
+**Données** : `docs/donnees/cartes/` (`ile.json` et les sous-cartes `plaines`, `port`, `montagnes`, `comptoir`, `camp-lac`, `camp-montagne`, `camp-foret`) ; `node scripts/carte-ile.mjs [sous-carte]` les dessine. Tout est en coordonnées 0 à 100.
+**Réglages** : `tuile`, `vitesseMarche`, `vitesseMarchePnj`, `ralentissement`, `nuit`, `portee`, `foretNoire`, `zoom`, `margeMontagne`.
+
+## L'île
+- **Ronde** : les plaines à l'est et au sud-est (château sur une presqu'île derrière ses douves, la plage d'arrivée au sud), le port autour d'une crique à l'ouest (le trône sur un palais flottant, relié par une passerelle ; les fosses de minerai dans le marécage, une par famille), les montagnes au nord (la roche est infranchissable hors des passages). Le comptoir de la guilde au carrefour du centre. Trois camps de bandits (le lac, le petit massif, la forêt noire), à l'écart des chemins.
+- Forêts, bois, petit massif, ponts hors des villes : **à personne**. **Personne ne sait nager** (l'eau arrête tout le monde ; les barques sont du décor).
+- Les toits ont la couleur du royaume (chaume, bois goudronné, lauze).
+
+## Le terrain
+- **1 case = 0,05 unité ≈ 55 cm.** Le terrain est construit au chargement depuis les cartes : la côte, les zones, les eaux, les rivières et leurs ponts, les chemins, les sous-cartes (champs, places, carrières, fosses, quais, murailles et leurs portes), les bâtiments (murs, sol, une porte du côté d'un chemin), les arbres et les sommets (jamais sur ce qui est aménagé), les panneaux.
+- **La vitesse** dépend du sol (`ralentissement` : forêt dense, marais, fosse, sable). *Décidé (retours V2) : les chemins iront ×1,25 plus vite ; les PNJ les prendront.*
+- Les PNJ trouvent leur chemin par **A* sur des cellules de 2 × 2 cases** (une porte de trois cases passe toujours) ; les chemins trouvés sont gardés en cache.
+
+## La vue et la nuit
+- **Trois portées** : réduite (la nuit, la forêt noire), normale, grande (les points de vue). C'est le rayon de la vue du joueur (l'écran en montre autant). **Un PNJ voit un disque devant lui** dont il est le bord, d'un diamètre égal à cette portée : **rien dans son dos**. Murs, murailles et roche coupent la vue. (Voir `loi.md` : les témoins.)
+- **Les points de vue** (tours, remparts, sommets) : on y monte (E), on voit loin ; on redescend en bougeant.
+- **La nuit** : la noirceur monte le soir et baisse à l'aube ; la forêt noire est un crépuscule permanent.
+- *Décidé (retours V2)* : **des torches** à certains endroits éclairent autour d'elles la nuit ; d'un point de vue, on voit les endroits éclairés, pas plus loin autour de soi. *Bug connu* : un carré noir fin autour du champ de vision la nuit.
+
+## Les lieux, les panneaux
+- Le bandeau dit où l'on est (les camps ne se révèlent que de près).
+- **Les panneaux** (là où un chemin entre dans une ville, un hameau, une forêt) : les lire inscrit le lieu et les chemins qui y passent sur la carte du carnet. *Retours V2 : un panneau est dans la forge (erreur de carte) ; ce qu'il révèle doit s'annoncer en grand.*
+
+## Provisoire / à venir
+- **Les cartes à reprendre** (chemins incohérents avec les maisons et les ponts, chemins manquants) : **l'utilisateur les reprend avec un éditeur** (à faire), Claude traduit.
+- **La carte M** pour tous (grande, les zones découvertes ; en triche, toute l'île) ; à terme, un zoom sur un endroit.
+- Récolter au contact de la ressource (l'eau, l'arbre, le champ, la roche), ce qu'on peut récolter s'éclaire.
+- L'ennui en route : rencontres, voyageurs, bêtes en forêt.
+
+## Tests
+`tests/ile.test.ts` (la plage, chaque bâtiment par sa porte, les camps et les points de vue atteignables, les rivières par les ponts, la passerelle, la douve, la montagne, la vitesse, le bandeau, le temps), `tests/vue.test.ts`.

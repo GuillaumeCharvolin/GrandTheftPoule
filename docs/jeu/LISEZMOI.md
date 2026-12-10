@@ -1,0 +1,31 @@
+# Le jeu tel qu'il est aujourd'hui (ce dossier fait foi)
+
+> Ce dossier décrit **ce que fait le code**, système par système. Les chiffres ne sont pas recopiés ici : ils vivent dans
+> `src/sim/reglages.ts` (chacun avec son calcul en commentaire) ; une fiche dit seulement **quel réglage** compte.
+> L'histoire des décisions (pourquoi, quand, qui) est dans `docs/journal.md` (V2) et `docs/archive/` (avant).
+
+## Comment s'en servir (Claude)
+Le jeu est un graphe : un système en touche d'autres. Pour travailler sur un système :
+1. **`noyau.md`** : toujours (les règles communes à tous : la présence, les missions, les courses, les places, rien à distance, le temps). La plupart des bugs viennent de là.
+2. **La fiche du système.**
+3. **Ses arêtes dans `liens.md`**, puis, dans les fiches voisines, seulement les règles que ces arêtes désignent.
+4. **Avant d'ajouter une mécanique** : écrire ses arêtes dans `liens.md` (ce qu'elle touche, la règle, le test qui la vérifie), puis coder.
+5. **Après** : mettre la fiche à jour (règles, fichiers, provisoire). Une fiche reste courte (moins de 10 Ko).
+
+## Les fiches
+| Fiche | Le système | Le code |
+|---|---|---|
+| `vision.md` | le jeu en une page : ce qu'on veut, ce qu'on ne fait pas | — |
+| `noyau.md` | les règles communes, l'horloge de la journée | `presence.ts`, `monde.ts` (`unPas`), `temps.ts`, `societe/index.ts` |
+| `liens.md` | **le graphe** : chaque arête entre deux systèmes, sa règle, son test | — |
+| `monde.md` | l'île, le terrain, les chemins, la vue, la nuit, les panneaux | `terrain.ts`, `chemins.ts`, `marcher.ts`, `vue.ts`, `lieux.ts`, `donnees.ts` |
+| `habitants.md` | les 153 PNJ, leur journée, le cerveau (réaction > mission > course > journée) | `habitants.ts` |
+| `economie.md` | les objets, récolter, fabriquer, les boutiques, les prix, la faim, la paie, l'impôt, l'or | `objets.ts`, `production.ts`, `economie.ts`, `depots.ts` |
+| `commandes-chantiers.md` | l'ardoise des commandes, la louée, les chantiers | `ardoise.ts`, `chantiers.ts` |
+| `societe.md` | les âges, la mort et l'héritage, les maisons, les couples, les naissances, les places | `societe/` |
+| `gens.md` | les traits, les relations, parler, le carnet | `traits.ts`, `relations.ts`, `dialogue.ts`, `carnet.ts` |
+| `pouvoir.md` | le roi, l'intendant (l'impôt), le capitaine (la paie, l'armurerie), les marchands | `societe/pouvoir.ts` |
+| `loi.md` | les crimes, les témoins, les étoiles, les gardes, le vol, le combat, les bandes | `loi.ts`, `combat.ts`, `bandes.ts` |
+| `poule-cour.md` | la poule aux œufs d'or, l'usure, la cour (adoubement, mariage, succession) | `poule.ts`, `cour.ts` |
+| `guerre.md` | les rois, la guerre, les raids, les prisonniers, la paix | `guerre.ts` |
+| `joueur.md` | ce que fait le joueur, ses rôles et ses ordres, l'interface, la triche, la sauvegarde, les scénarios | `joueur.ts`, `ordres.ts`, `sauvegarde.ts`, `scenarios.ts`, `src/game/` |

@@ -11,6 +11,7 @@ import { estKo, frapper, voler } from '../sim/loi';
 import { porteeIci } from '../sim/vue';
 import { OBJETS } from '../sim/objets';
 import type { HudScene } from './HudScene';
+import { scenario } from '../sim/scenarios';
 import { REGLAGES } from '../sim/reglages';
 import { dessinerMorceau, indexer, MORCEAU, PX, PX_MONDE, type Index } from './rendu';
 
@@ -55,18 +56,21 @@ export class IleScene extends Phaser.Scene {
   }
 
   create(): void {
-    const attente = this.add.text(20, 20, "L'île se dessine… puis elle vit quelques semaines sans toi (le prologue) : un instant.", { fontFamily: 'DejaVu Serif, serif', fontSize: '22px', color: '#f3ecd9' }).setScrollFactor(0);
+    const q00 = new URLSearchParams(window.location.search);
+    const attente = this.add.text(20, 20, q00.has('scenario') ? "L'île se dessine, puis le scénario se prépare : un instant." : q00.has('x') || q00.has('jour') || q00.has('heure') ? "L'île se dessine : un instant." : "L'île se dessine… puis elle vit quelques semaines sans toi (le prologue) : un instant.", { fontFamily: 'DejaVu Serif, serif', fontSize: '22px', color: '#f3ecd9' }).setScrollFactor(0);
     // On laisse s'afficher le message avant le gros calcul du terrain.
     this.time.delayedCall(30, async () => {
       // La sauvegarde de l'aube (décidé) : on reprend là où l'on en était, sauf dans les scénarios de test (?x=…, ?jour=…) ou ?nouvelle.
       const q0 = new URLSearchParams(window.location.search);
-      const test = q0.has('x') || q0.has('jour') || q0.has('heure') || q0.has('prologue');
+      const sc = scenario(q0.get('scenario'));
+      const test = q0.has('x') || q0.has('jour') || q0.has('heure') || q0.has('prologue') || !!sc;
       const sauve = test || q0.has('nouvelle') ? undefined : await lireSauvegarde();
       let charge: Monde | null = null;
       if (sauve) { attente.setText(`On reprend ta partie (jour ${sauve.jour}, à l'aube)…`); await new Promise((r) => setTimeout(r, 30)); try { charge = charger(sauve.texte); } catch (e) { console.error('sauvegarde illisible', e); } }
       this.monde = charge ?? creerMonde();
       // Le prologue (V1) : l'île vit sans toi, puis tu débarques (pas dans les scénarios de test : ?x=…, ?jour=…, ?prologue=0).
-      if (!charge && !q0.has('x') && !q0.has('jour') && !q0.has('heure') && q0.get('prologue') !== '0') prologue(this.monde, Number(q0.get('prologue') ?? REGLAGES.prologue.jours));
+      if (sc) sc.preparer(this.monde);
+      else if (!charge && !q0.has('x') && !q0.has('jour') && !q0.has('heure') && q0.get('prologue') !== '0') prologue(this.monde, Number(q0.get('prologue') ?? REGLAGES.prologue.jours));
       if (!charge && !test) this.sauverMaintenant();
       this.derniereAube = Math.floor((this.monde.horloge.t - (6 / 24) * REGLAGES.dureeJournee) / REGLAGES.dureeJournee);
       this.idx = indexer(this.monde.terrain);
@@ -93,6 +97,7 @@ export class IleScene extends Phaser.Scene {
       // Pour les scénarios de test : ?x=…&y=… (une position), &heure=… (l'heure du premier jour).
       const q = new URLSearchParams(window.location.search);
       if (q.has('x') && q.has('y')) this.teleporter(Number(q.get('x')), Number(q.get('y')));
+      if (sc) this.teleporter(this.monde.joueur.x, this.monde.joueur.y);
       if (q.has('heure') || q.has('jour')) {
         // On fait vivre le monde jusqu'au jour et à l'heure demandés (chacun est là où il doit être ; ?jour=… : des jours entiers de vie).
         const D = REGLAGES.dureeJournee, m = this.monde;
@@ -311,7 +316,7 @@ export class IleScene extends Phaser.Scene {
     avancer(this.monde, dt, dx, dy);
     // L'aube (6 h) : la partie se sauve toute seule.
     const aube = Math.floor((this.monde.horloge.t - (6 / 24) * REGLAGES.dureeJournee) / REGLAGES.dureeJournee);
-    if (aube !== this.derniereAube) { this.derniereAube = aube; if (!new URLSearchParams(window.location.search).has('x')) { this.sauverMaintenant(); this.hud?.dire("💾 L'aube : la partie est sauvée."); } }
+    if (aube !== this.derniereAube) { this.derniereAube = aube; { const qa = new URLSearchParams(window.location.search); if (!qa.has('x') && !qa.has('scenario') && !qa.has('jour') && !qa.has('heure')) { this.sauverMaintenant(); this.hud?.dire("💾 L'aube : la partie est sauvée."); } } }
     // Tenir E en forêt : récolter à la main.
     if (k.E.isDown && !dx && !dy && !this.hud?.panneauOuvert) {
       // Sur un chantier : y travailler, payé à l'heure (V2) ; ailleurs : récolter.

@@ -1,14 +1,14 @@
-// Les données de conception, lues telles quelles (une seule source : docs/refonte/).
+// Les données de conception, lues telles quelles (une seule source : docs/donnees/).
 // La carte de l'île (ile.json) et les sous-cartes sont dans les mêmes coordonnées (0 à 100).
-import ileJson from '../../docs/refonte/cartes/ile.json';
-import plaines from '../../docs/refonte/cartes/plaines.json';
-import port from '../../docs/refonte/cartes/port.json';
-import montagnes from '../../docs/refonte/cartes/montagnes.json';
-import comptoir from '../../docs/refonte/cartes/comptoir.json';
-import campLac from '../../docs/refonte/cartes/camp-lac.json';
-import campMontagne from '../../docs/refonte/cartes/camp-montagne.json';
-import campForet from '../../docs/refonte/cartes/camp-foret.json';
-import pnjJson from '../../docs/refonte/contenu/pnj.json';
+import ileJson from '../../docs/donnees/cartes/ile.json';
+import plaines from '../../docs/donnees/cartes/plaines.json';
+import port from '../../docs/donnees/cartes/port.json';
+import montagnes from '../../docs/donnees/cartes/montagnes.json';
+import comptoir from '../../docs/donnees/cartes/comptoir.json';
+import campLac from '../../docs/donnees/cartes/camp-lac.json';
+import campMontagne from '../../docs/donnees/cartes/camp-montagne.json';
+import campForet from '../../docs/donnees/cartes/camp-foret.json';
+import pnjJson from '../../docs/donnees/contenu/pnj.json';
 import type { Pt } from './geo';
 
 export interface Riviere { nom: string; largeur: number; points: Pt[] }

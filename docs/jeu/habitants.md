@@ -1,0 +1,26 @@
+# Les habitants : les 153 PNJ, leur journée, leur cerveau
+
+**Code** : `habitants.ts` (le placement, la journée, `decider`, `faireVivre`), `presence.ts`.
+**Données** : `docs/donnees/contenu/pnj.json` (tous les PNJ, leurs maisons, leurs lieux de travail, les coffres, la poule) ; `node scripts/pnj-recap.mjs` génère `pnj.md` (récapitulatif et vérifications).
+**Réglages** : `journee` (maison proche, fin du travail, comptoir, pause de tournée, décalage, chemins par pas), `vitesseMarchePnj`.
+
+## Qui
+153 PNJ et 62 maisons au départ. Chacun a un **rôle** (fermier, bûcheron, carrier, mineur, berger, pêcheur, herboriste, meunier, tisserand, outilleur, armurier, tavernier, marchand, garde, intendant, noblesse, bandit, journalier), un grade s'il est dans une échelle (garde, noblesse, intendance, bande), une maison, un lieu de travail. Les constructeurs n'existent plus (V2 : les chantiers embauchent des journaliers).
+
+## Le placement (`creerPlaceur`, `placer`)
+- Le lit (selon la maison et son rang parmi ceux qui y dorment), le travail, la soirée. Tout se recalcule quand on change de maison ou de place.
+- **Quatre façons de travailler** : à un lieu (un champ, une coupe…), en tournée (l'herboriste en forêt le matin, les rondes, le marchand itinérant de place en place), dans un **lieu partagé** (une boutique : un comptoir près de la porte, des établis au fond ; on monte au comptoir quand il se libère), ou sans place (le journalier récolte du bois à la main dans le bois le plus proche).
+- Chacun a un léger décalage d'heure (tout le monde ne part pas à la même minute).
+
+## La journée commune (`journee`), règle par règle (« Quand · Si · Alors »)
+Nuit → dormir chez soi. Matin → se lever, manger. **7 h-8 h, la louée** → le journalier va à la taverne. Midi → manger chez soi si c'est proche, sinon sur place. Heures de travail → travailler selon sa façon, sinon chercher du travail. Soir → la taverne, le feu du camp, ou chez soi (une préférence fixe, provisoire).
+
+## Le cerveau (`decider`)
+**réaction > mission > course > chantier > commande > journée** (détail dans `noyau.md` §2). Chaque décision garde sa raison (« Quand · Si · Alors ») : on la lit en triche, dans la fiche du PNJ.
+
+## Provisoire / à revoir (retours V2)
+- **Un audit des journées de tout le monde** (décidé) : que chaque rôle ait une journée qui a du sens (les nobles ne bougent pas : leur trouver une vraie utilité ; des PNJ travaillent tous au même point, comme les bandits du volcan ; des PNJ restent bloqués chez le marchand).
+- Les PNJ ne prennent pas les chemins (à venir avec la vitesse ×1,25).
+
+## Tests
+`tests/habitants.test.ts` (un lit pour chacun, chaque chemin trouvé, chacun au travail à 10 h, la nuit chez soi, chaque décision a sa raison, personne dans un mur), `tests/economie.test.ts` (dix nuits : tout le monde rentre dormir).

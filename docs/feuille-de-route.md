@@ -1,0 +1,38 @@
+# La feuille de route (ce qui reste à faire)
+
+> Ce qui est fait se lit dans `docs/jeu/` (le jeu tel qu'il est) ; l'histoire, dans `docs/journal.md` et `docs/archive/` (l'ancienne feuille de route, du MVP à la V1).
+
+## Où on en est
+- **Branche `v0.3`**, en ligne : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/ (après un push, relancer la mise en ligne depuis `v0.2` : `gh workflow run pages.yml --ref v0.2`).
+- **La V1 est construite** (l'île, les habitants, l'économie, les familles et les places, les gens, le pouvoir et le commerce, la loi et l'ombre, la poule et la cour).
+- **La V2 est en cours** (décidé : les fonctionnalités d'abord, l'équilibrage plus tard). Fait : la sauvegarde, le combat entre PNJ, la guerre (raids, prisonniers, usure, paix), le joueur roi ou capitaine, l'armurerie, les tombes et les coffres, la poule vendue à pied, les rôles du joueur, les chantiers sans constructeur.
+
+## Les lots décidés (après la grosse session de test : `docs/retours-v2.md`)
+1. ✅ **Lot 0** : les documents courts (`docs/jeu/`), les scénarios dans le jeu.
+2. **L'éditeur de carte** (pour que l'utilisateur reprenne les chemins, les maisons, les ponts, les torches) : une page à part, avec les éléments du jeu ; il exporte les cartes de `docs/donnees/cartes/`.
+3. **Les bugs** (`retours-v2.md` A) : la sauvegarde qui ne se recharge pas, le message du prologue dans les scénarios, la nuit (le carré noir, le point de vue), les courses qui tournent en rond (le meunier, les PNJ bloqués chez le marchand), les achats à un étal sans personne, **le roi au-dessus des lois**, le panneau dans la forge, les bandits tous au même point, le raid contre la forêt noire.
+4. **Le confort** : écran de chargement, pause, barres (PV, faim), « équipé », E vise ce qu'on regarde, les menus au clavier, la carte M pour tous, les enseignes et leurs heures, la commande qui dit quand la prendre, le carnet refait.
+5. **La graine** (à la place du prologue) et **l'audit des journées** de tout le monde.
+6. **Les chemins** (×1,25, les PNJ les prennent, les sentiers des bandits, les embuscades qui arrivent) et **les torches** — après les cartes reprises par l'utilisateur.
+7. **La loi** : se rendre au contact d'un garde ; arrêté, on perd tout ; les maisons fermées, le coffre qu'on crochète ; l'escorte des prisonniers ; riposter selon ses traits ; l'armurerie privée.
+8. **Le temps du joueur** : travailler / récolter en accéléré (un mini-jeu plus tard) ; la fatigue (payer son lit) ; la bière.
+9. **Les rôles lisibles** (repères sur la carte selon le rôle, les étapes des ambitions), **le rassemblement des raids**, **l'utilité des nobles** (à concevoir ensemble).
+10. **L'ennui en route** : rencontres, voyageurs, bêtes en forêt (les gardes les repoussent, les épées s'usent).
+
+## Ensuite (la V2, dans l'ordre décidé)
+| Bloc | Ce qu'il ajoute |
+|---|---|
+| **La guilde** (Ysengrin Bonmarché) | l'échelle (droit d'entrée, cotisation, exclusion), sa loi au comptoir, son coffre, le roi qui la taxe ou l'interdit |
+| **Les ambitions complètes** | le défi du chef de bande, les échelles dans le carnet, la ligne de succession visible |
+| **Les paliers partout** | vêtements et armures, bateaux à paliers, lieux de travail améliorés |
+| **Les traits complets** | toute la liste, les maîtres qui enseignent, les traits d'histoire |
+| **Les options du joueur** | sa mort, son âge, ses traits de départ |
+| **Les graphismes** | les vrais dessins (maisons selon le palier, toits des royaumes, métiers, roi et capitaine reconnaissables) |
+
+## Plus tard : l'économie (décidé : après les fonctionnalités)
+Connu : la paie dépasse l'impôt ; qui tient la poule entasse l'or ; sur 400 jours, l'île se vide (138 → 64) et dérive vers les plaines ; tout le monde finit ami ; les guerres viennent tous les ~80 jours (visé : 20 à 30) ; un chantier à court d'argent s'arrête.
+
+## Questions ouvertes (à l'utilisateur)
+- **Les nobles** : quelle vraie utilité ?
+- **Le vol** : comment le rendre plus dur, sans échec au hasard ?
+- **La guilde** : que gagne un joueur marchand à y entrer (à part un impôt plus bas) ? *Proposition : les commandes entre royaumes.*

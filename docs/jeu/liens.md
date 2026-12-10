@@ -1,0 +1,83 @@
+# Le graphe des systèmes : chaque arête, sa règle, son test
+
+> **Avant d'ajouter une mécanique** : écrire ici ses arêtes (ce qu'elle touche, la règle qui les lie, le test qui le vérifie).
+> Une arête sans test est marquée **⚠️ sans test** : c'est là qu'un bug peut se cacher.
+> Les règles communes (présence, une mission à la fois, rien à distance, l'or conservé) sont dans `noyau.md` : elles valent pour toutes les arêtes.
+
+## Le dessin
+```mermaid
+graph LR
+  Monde[Monde : terrain, chemins, vue]
+  Hab[Habitants : journée, cerveau]
+  Eco[Économie : objets, boutiques, faim, paie, impôt]
+  Cmd[Commandes et chantiers]
+  Soc[Société : âges, morts, maisons, couples, places]
+  Gens[Gens : traits, relations, carnet]
+  Pouv[Pouvoir : roi, intendant, capitaine, marchands]
+  Loi[Loi : crimes, combat, bandes]
+  Poule[Poule et cour]
+  Guerre[Guerre : raids, prisonniers, paix]
+  Joueur[Joueur : actions, rôles, ordres]
+  Hab --> Monde
+  Eco <--> Hab
+  Eco --> Cmd
+  Cmd --> Soc
+  Pouv --> Cmd
+  Pouv <--> Eco
+  Soc --> Eco
+  Soc <--> Gens
+  Gens --> Eco
+  Loi --> Monde
+  Loi <--> Gens
+  Loi --> Soc
+  Poule --> Eco
+  Poule --> Guerre
+  Guerre --> Poule
+  Guerre --> Soc
+  Guerre --> Eco
+  Guerre <--> Loi
+  Guerre --> Pouv
+  Poule --> Soc
+  Joueur --> Soc
+  Joueur --> Pouv
+  Joueur --> Guerre
+  Joueur --> Loi
+```
+
+## Les arêtes
+| De → vers | La règle | Le test |
+|---|---|---|
+| Habitants → Monde | on suit ses chemins (A* sur cellules de 2×2 cases) ; on ne marche ni dans un mur ni dans l'eau ; on ne traverse une rivière que par un pont | `habitants`, `ile` |
+| Économie ↔ Habitants | une course devient l'intention ; la faim fait chercher à manger ; on récolte au travail (rendement × outil × forme × traits) | `economie`, `joueur` |
+| Économie → Commandes | ce qui manque à une boutique et que **personne ne vend dans le royaume** devient une commande de l'ardoise | `joueur` (commande livrée) |
+| Commandes → Économie | une commande se paie à la livraison, avec la caisse de la boutique ; échue, elle revient mieux payée (plafonnée) | `vies` (prix plafonnés) |
+| Commandes → Société | **la louée** (7 h-8 h) : les journaliers venus à la taverne prennent d'abord les places, puis les chantiers, puis les commandes | `chantiers` |
+| Chantiers → Économie | l'ouvrier prend l'argent dans la caisse, achète au marché du royaume, rapporte ; ce qu'il porte n'est ni vendu ni rangé | `chantiers` |
+| Chantiers → Société | un chantier fini : la maison grandit, une place s'ouvre, un lieu cassé retrouve son palier ; le reste d'une maison va dans son coffre | `chantiers`, `ordres` |
+| Pouvoir → Chantiers | le roi bâtit avec ce qui déborde du trésor (il garde la paie jusqu'à l'impôt suivant) ; le propriétaire agrandit avec son épargne | `ordres` ⚠️ (le roi PNJ sans test direct) |
+| Pouvoir → Économie (l'impôt) | l'intendant passe le soir et fait payer **ceux qu'il trouve là** (maisons, boutiques, taverne), une fois par semaine chacun | ⚠️ sans test direct (l'or : `audit`) |
+| Pouvoir → Économie (la paie) | le capitaine prend la paie au trésor et **va voir chacun** ; l'absent (raid, prisonnier) n'est pas compté comme impayé | `audit` (joueur garde payé) |
+| Pouvoir → Places | trésor vide → plus de paie → les gardes partent ; trésor plein → la réserve de la garde recrute | ⚠️ sans test direct |
+| Société → Économie | un mort : tombe (ses affaires, là où il est tombé) ; ses boutiques et son étal se détachent ; son argent de chantier tombe avec lui | `audit` (tombe) |
+| Société → Économie (naissance, lits) | le cadeau de naissance passe des parents à l'enfant ; le lit de la taverne se paie en y arrivant | ⚠️ sans test direct |
+| Société ↔ Gens | les couples se font entre gens qui s'apprécient ; celui qui choisit pour une place juge les traits et son avis | `gens` |
+| Gens → Économie | sans rien à manger ni argent, on va demander à quelqu'un qui nous apprécie ; le don rapproche | ⚠️ sans test direct |
+| Loi → Monde (la vue) | un crime n'existe que s'il est vu : les témoins voient devant eux, pas à travers les murs ; on vole de dos | `vue` |
+| Loi ↔ Gens | le courageux, le fort, le garde, le bandit rendent les coups ; les autres fuient ; les bandits ne dénoncent pas | `combat` |
+| Loi → Société | banni (3 étoiles) : poursuivi à vue, plus de commerce ni de place dans le royaume ; le roi peut pardonner | ⚠️ sans test direct |
+| Bandes → Société | la misère (des jours de faim, sans maison ni place) mène à la bande ; le bandit qui a de quoi s'installer revient | `vies` |
+| Bandes → Monde | les embuscades se tiennent sur les chemins ; ça tombe sur qui passe | ⚠️ rares en jeu (retours V2 : les PNJ ne prennent pas les chemins) |
+| Poule → Économie | la poule pond chaque matin **chez qui la tient** (le roi la porte au trésor) : la seule source d'or | `poule`, `audit` (l'or) |
+| Poule → Dépôts | abandonnée (usure au bout), elle est un tas que le premier qui passe ramasse (pas celui qui l'a laissée) | `audit` (poule) |
+| Poule → Guerre | la poule prise fâche le roi qui l'a perdue ; le royaume trop riche rend les autres jaloux ; un raid peut viser la poule ; le roi qui la tient veut la paix | `guerre` |
+| Poule → Cour | rendre la poule à son roi est un haut fait | `poule` |
+| Guerre → Cour (succession) | un roi capturé perd sa couronne ; seul monte sur le trône qui peut agir (pas un prisonnier) | `audit` (joueur roi capturé) |
+| Guerre → Présence | un prisonnier ne peut pas agir ; un soldat en raid n'est pas présent (`mission.loin`) | `audit` (invariants) |
+| Guerre ↔ Loi | frapper un ennemi en guerre n'est pas un crime ; qui tombe dans un raid meurt une fois sur dix, les autres sont faits prisonniers | `audit`, `guerre` |
+| Guerre → Économie | on ne commerce plus chez l'ennemi ; un raid pille le trésor, casse un lieu (il perd un palier) ; l'épée s'use en frappant, l'armurerie en redonne | `guerre`, `combat` |
+| Guerre → Chantiers | le roi répare d'abord ce qu'un raid a cassé | ⚠️ sans test direct |
+| Cour → Places | l'adoubement et la succession passent par les mêmes fonctions de place (`donnerPlaceAuJoueur`, `prendrePlace`) | `poule` (la cour), `audit` |
+| Joueur → Places | le joueur est un candidat comme les autres (monte en grade, une seule place) ; quand il choisit pour une place, personne ne la donne à sa place | `audit`, `ordres` |
+| Joueur → Pouvoir | le joueur roi décide en allant voir son capitaine (guerre, paix, raids) ou son intendant (impôt, bâtir) | `ordres` |
+| Joueur → Loi | le joueur roi n'est **pas encore** au-dessus des lois (régression à corriger, retours V2) | ⚠️ |
+| Sauvegarde → tout | tout l'état est dans `Monde`, en données ; les branchements se refont au chargement | `sauvegarde`, `audit` (en pleine guerre) |

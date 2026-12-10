@@ -1,4 +1,4 @@
-// Dessine la carte de l'île à partir de docs/refonte/cartes/ile.json, ou une sous-carte (un zoom avec les bâtiments).
+// Dessine la carte de l'île à partir de docs/donnees/cartes/ile.json, ou une sous-carte (un zoom avec les bâtiments).
 // Usage : node scripts/carte-ile.mjs [fichier.json]  → <nom>.svg et <nom>.png à côté du fichier
 //   - ile.json : la carte de l'île ;
 //   - une sous-carte (un fichier avec "vue") : le terrain de ile.json, zoomé, plus les bâtiments, champs, places…
@@ -10,7 +10,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const cartes = join(here, '..', 'docs', 'refonte', 'cartes');
+const cartes = join(here, '..', 'docs', 'donnees', 'cartes');
 const src = resolve(process.argv[2] ?? join(cartes, 'ile.json'));
 const first = JSON.parse(readFileSync(src, 'utf8'));
 const SC = first.vue ? first : null; // une sous-carte ?
@@ -234,7 +234,7 @@ const centroid = (poly) => poly.reduce(([a, b], [x, y]) => [a + x / poly.length,
 
 // ─── Les sous-cartes : bâtiments, champs, places, chemins locaux ───────────────
 function pnjData() {
-  if (!pnjData.d) pnjData.d = JSON.parse(readFileSync(join(here, '..', 'docs', 'refonte', 'contenu', 'pnj.json'), 'utf8'));
+  if (!pnjData.d) pnjData.d = JSON.parse(readFileSync(join(here, '..', 'docs', 'donnees', 'contenu', 'pnj.json'), 'utf8'));
   return pnjData.d;
 }
 const STYLE = {

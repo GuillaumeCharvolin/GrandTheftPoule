@@ -1,0 +1,32 @@
+# La guerre et les alliances
+
+**Code** : `guerre.ts` (l'humeur des rois, la déclaration, l'usure, la paix, les raids, les soldats qui attaquent à vue, les prisonniers, le roi capturé), `combat.ts` (les coups), `ordres.ts` (le joueur roi ou capitaine).
+**Réglages** : `guerre` (mort dans un raid, ce qui fâche les rois, haine, alliance, trêve, raids, buts, prisons, usure, endurance, embuscades avant un raid de camp).
+**Principe** : pas de bataille simulée ; des personnages qui appliquent leurs règles habituelles, en plus grand.
+
+## Ce qui fâche les rois (11 h, chaque jour)
+Les rois s'apprécient ou non (le graphe des relations). **La poule prise** par un autre royaume : le roi qui l'a perdue en veut à celui qui la tient. **La jalousie** : le royaume bien plus riche que les autres (son trésor, la poule) ; les deux autres se rapprochent (une alliance).
+
+## Déclarer la guerre, faire la paix (12 h)
+- **Déclarer** : un roi (pas le joueur : il décide lui-même) qui en déteste un autre (`haine`), si ses soldats et ceux de ses alliés sont plus nombreux. Ses alliés (ceux qu'il apprécie, `alliance`) entrent en guerre avec lui.
+- **L'état de guerre** : les soldats attaquent à vue les gens de l'ennemi chez eux ; **on ne va plus commercer chez l'ennemi** ; frapper un ennemi n'est pas un crime.
+- **L'usure de guerre** (décidé, comme l'usure de la poule) : chaque jour, chaque mort ou prisonnier de son camp, son trésor pillé, un lieu cassé, et surtout son roi pris. **Un roi veut la paix** quand l'usure atteint son endurance (selon ses traits : courageux, peureux, ambitieux), **ou quand il tient la poule** (il n'a plus rien à gagner) ; le joueur roi le dit à son capitaine. **Quand les deux la veulent, c'est la paix** : les prisonniers rentrent, les troupes reviennent, une **trêve**. **Pas de rançon ni de tribut** (décidé, pour l'instant).
+
+## Les raids (8 h)
+- **Le capitaine envoie une troupe** (tous les `raidTousLes` jours de guerre, s'il est le plus fort avec ses alliés) : une part de ses **soldats** (la garde et les chevaliers, qui ont la défense du royaume pour charge), libres pour une mission. Le joueur capitaine ou roi décide lui-même.
+- **Les buts** : la poule, piller le trésor (`pillage` au plus), **casser un lieu** (il perd un palier ; le roi le répare par un chantier), capturer le roi ; ou **un camp de bandits** (s'il tient la poule, ou si les gens du royaume y ont été trop souvent attaqués).
+- La troupe va au but (`mission.loin` : elle n'est plus « présente » chez elle) ; **les défenseurs se jettent sur elle, les habitants fuient** ; elle bat en retraite si elle fond, ou au bout de `dureeRaid` heures ; **rentrée, elle dépose au trésor ce qu'elle a pris** (la poule va au roi).
+- **Les soldats attaquent à vue** (« même avec un objectif ») : un garde en guerre, un membre d'un raid, un bandit dont le camp est attaqué se jette sur l'ennemi le plus proche qu'il voit, sent tout près, ou entend se battre.
+
+## Qui tombe
+- Dans un raid : **mort une fois sur dix** ; sinon **prisonnier** au cachot de ceux qui l'ont pris (au plus `joursPrison` jours ; la paix le libère ; relâché, un sauf-conduit pour rentrer). Celui qui portait la poule la perd. **Un roi capturé perd sa couronne** (la succession la donne au suivant) ; le joueur aussi.
+- Le joueur pris : prisonnier (le temps file) ; mort dans un raid : « recommencer la journée ».
+
+## Retours V2 (décidé, à faire)
+- **Le rassemblement** : la troupe se réunit à la caserne, puis part ensemble ; l'ordre dit avant combien partiraient.
+- **L'escorte** : celui qui capture emmène le prisonnier (aujourd'hui, le prisonnier va seul au cachot).
+- Le raid contre les bandits de la forêt noire a mal marché (à rejouer).
+- *Connu* : les guerres viennent tous les ~80 jours (visé : 20 à 30) ; qui tient la poule entasse l'or (à reprendre avec l'économie).
+
+## Tests
+`tests/guerre.test.ts` (la haine mène à la guerre ; les raids partent, se battent, prennent, rentrent), `tests/audit.test.ts` (25 jours de guerre sans rien casser ; le joueur roi capturé ; une sauvegarde en pleine guerre), `tests/ordres.test.ts`.

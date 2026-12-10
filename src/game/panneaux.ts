@@ -286,3 +286,24 @@ export class PanneauChoix {
   }
   fermer(): void { this.c.destroy(); }
 }
+
+/** Une liste de choix les uns sous les autres, au clavier (1 à 9, puis 0) ou à la souris (les scénarios de test). */
+export class PanneauListe {
+  private c: Phaser.GameObjects.Container;
+  private touche: (ev: KeyboardEvent) => void;
+  constructor(private s: Phaser.Scene, titre: string, texte: string, choix: { texte: string; detail?: string; faire: () => void }[]) {
+    this.c = s.add.container(0, 0).setDepth(55);
+    const W = Math.min(760, s.scale.width - 40), H = 96 + choix.length * 34, x0 = (s.scale.width - W) / 2, y0 = Math.max(20, (s.scale.height - H) / 2);
+    this.c.add(s.add.rectangle(x0, y0, W, H, 0x1e1810, 0.96).setOrigin(0).setStrokeStyle(3, 0xf6d28a));
+    this.c.add(s.add.text(x0 + 16, y0 + 12, titre, { fontFamily: 'DejaVu Serif, serif', fontSize: '17px', color: '#f6d28a', fontStyle: 'bold' }));
+    this.c.add(s.add.text(x0 + 16, y0 + 40, texte, { fontFamily: POLICE, fontSize: '13px', color: '#d8c9a8', wordWrap: { width: W - 32 } }));
+    choix.forEach((ch, i) => {
+      const t = s.add.text(x0 + 16, y0 + 72 + i * 34, `${(i + 1) % 10}. ${ch.texte}${ch.detail ? `  ·  ${ch.detail}` : ''}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff', backgroundColor: '#3b3f42', padding: { x: 8, y: 5 } })
+        .setInteractive({ useHandCursor: true }).on('pointerdown', () => ch.faire());
+      this.c.add(t);
+    });
+    this.touche = (ev) => { const k = Number(ev.key); if (Number.isInteger(k) && ev.key !== ' ') { const ch = choix[(k + 9) % 10]; if (ch) ch.faire(); } };
+    s.input.keyboard!.on('keydown', this.touche);
+  }
+  fermer(): void { this.s.input.keyboard!.off('keydown', this.touche); this.c.destroy(); }
+}

@@ -1,0 +1,35 @@
+# La société : les âges, la mort et l'héritage, les maisons, les couples, les naissances, les places
+
+**Code** : `societe/index.ts` (la vie sociale heure par heure), `societe/commun.ts` (les données : maisons, places, annonces ; les outils), `societe/places.ts` (annonces, choisir, chaise musicale, louée, migrations, quitter sa place), `societe/familles.ts` (mort et héritage, maisons à vendre, couples, naissances, lits, naufragés).
+**Réglages** : `vie` (âges, année, couples, naissances, places, maisons, migrations, naufragés…).
+
+## Les âges et la mort
+On naît à 10 ans et on travaille tout de suite (journalier) ; adulte à 20 ; vieux à 40 (le trait « vieux ») ; **mort de vieillesse à 50**. On meurt aussi de faim, ou par violence (un raid).
+
+## L'héritage (« quelqu'un possède ses objets et les organise lui-même »)
+- **La tombe** : ce que le mort portait (bourse, sac, outil, l'argent d'un chantier) reste **là où il est tombé**. Elle est à l'héritier : le conjoint, sinon l'aîné des enfants ; un bandit, à son chef ; sinon, au royaume (un intendant vient chercher l'or pour le trésor ; le reste est à qui le trouve). **L'héritier vient la chercher** quand il a le temps et range ce qui ne sert pas dans le coffre de sa maison.
+- **Les maisons** : au conjoint ; sinon chaque maison à un enfant qui n'en a pas (celui qui y vit d'abord) ; sans héritier, au royaume, qui la revend.
+- **La poule** passe à l'héritier, sinon à qui prend sa place.
+- **Sa place se libère** ; il ne tient plus ses boutiques ; son étal est replié.
+
+## Les maisons
+- Trois stades (bois, pierre, fer) ; on les agrandit par un chantier (voir `commandes-chantiers.md`). Le coffre grandit avec le stade.
+- **Une maison à vendre** : quelqu'un du royaume sans maison à lui, qui en a les moyens (selon ses traits : l'économe se contente d'une petite réserve), l'achète au trésor ; son prix baisse si personne ne l'achète.
+- Un enfant devenu adulte prend la maison vide de ses parents.
+- *À venir (retours V2)* : les maisons fermées quand personne n'est là ; le coffre visible, qu'on peut crocheter.
+
+## Les couples et les naissances
+- Le soir, deux personnes seules **qui s'apprécient assez** (avec un peu de hasard ; celui qui a perdu son conjoint s'y remet difficilement), dont l'une a une maison, se mettent en couple ; ils vivent dans la meilleure des deux maisons. *Décidé (retours V2) : seulement un homme et une femme.*
+- **Un enfant** si la maison le permet (bois : un ; pierre : deux ; fer : trois) et si le couple peut le nourrir ; **le cadeau de naissance** : l'épargne gardée pour lui et un repas de chacun des parents.
+
+## Les places
+- **Une place** = un rôle, un grade, un lieu de travail, parfois un logement de fonction, et qui la tient. Les règles d'entrée et de sortie sont dans `noyau.md` §3.
+- **Les annonces** (l'ardoise de la taverne) : les places libres et les maisons à vendre. Dans une échelle de grades (garde, noblesse, intendance, bande), **seule la place du bas s'annonce** : **la chaise musicale** (à 6 h, celui du grade du dessous monte, choisi par le chef). Le prix d'une place de métier baisse tant que personne ne la prend (provisoire).
+- **Qui choisit** : le tavernier (les métiers), le capitaine (la garde), l'intendant, le roi (la noblesse), le chef (la bande). **Choisir** = les traits qui comptent pour la place + l'avis de celui qui choisit + un peu de hasard quand ils se valent. Quand c'est le joueur qui choisit, c'est à lui d'aller trouver quelqu'un (voir `joueur.md`).
+- **Changer de métier** : on prend une annonce qui rapporte nettement plus que sa place ; on quitte une place qui ne nourrit pas.
+- **Les migrations** : le journalier sans place depuis plusieurs jours (pas casanier) part vers un royaume qui manque de bras.
+- **Les naufragés** (rares) : quand l'île a bien plus de places libres que de journaliers, une barque s'échoue sur la plage.
+- **Les lits de la taverne** : le journalier sans maison y dort ; il paie son lit en arrivant (22 h-2 h) ; sinon il dort par terre (et se repose mal).
+
+## Tests
+`tests/gens.test.ts` (les couples, les places aux bons candidats), `tests/audit.test.ts` (la tombe et l'héritier ; places et maisons cohérentes), `tests/vies.test.ts` (la population sur plusieurs vies), `tests/joueur.test.ts` (acheter une maison à la louée).

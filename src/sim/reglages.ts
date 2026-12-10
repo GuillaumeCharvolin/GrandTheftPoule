@@ -287,7 +287,7 @@ export const REGLAGES = {
   cour: { pourMariage: 55 },
   /** La garde (v0.8) : la réserve, recrutée quand le trésor dépasse…, renvoyée quand il passe sous… ; au plus… gardes de réserve par royaume. */
   garde: { tresorPourRecruter: 2500, tresorPourRenvoyer: 800, reserveMax: 3, joursSansPaie: 3 },
-  /** Les chantiers (v0.8) : ce qu'ils demandent, ce que gagne le constructeur, la marge du budget. */
+  /** Les chantiers (v0.8 ; V2 : plus de constructeur) : ce qu'ils demandent, la marge du budget, la paie de l'heure, combien d'ouvriers au plus. */
   chantiers: {
     /** Agrandir une maison : du bois au stade 2 (+ pierre), du stade 2 au stade 3 (+ fer) (décidé : bois < + pierre < + fer). */
     agrandir2: { matieres: { pierre: 20, buche: 10 }, heures: 40 },
@@ -297,6 +297,8 @@ export const REGLAGES = {
     /** Un ouvrage (une muraille, un pont, une route : décidé, « le roi décide de ce qu'on construit » ; il remet l'or en circulation). */
     ouvrage: { matieres: { pierre: 30, buche: 20 }, heures: 50 },
     marge: 1.3,
+    /** L'heure de travail, payée sur place par la caisse du chantier (une journée de 10 h ≈ ce qu'il faut pour vivre) ; au plus… ouvriers. */
+    paieHeure: 2, ouvriers: 3,
     /** Le roi construit quand le trésor dépasse… (décidé : quand il déborde) ; au plus… chantiers du roi à la fois. */
     tresorPourConstruire: 300, chantiersDuRoiMax: 3,
     /** …et un chantier de plus à la fois par… œufs du trésor au-delà. */

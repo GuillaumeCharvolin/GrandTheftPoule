@@ -91,6 +91,8 @@ interface Vie {
   cause?: 'vieillesse' | 'faim' | 'violence';
   /** La commande de l'ardoise qu'il a prise (v0.6). */
   commande: { id: number; objet: IdObjet; n: number; vers: Pt; ou: Pt; nom: string } | null;
+  /** Le chantier où il est embauché (V2 : à la louée, jusqu'à ce qu'il soit fini) ; l'argent de la caisse qu'il porte, et ce qu'il en a acheté pour le chantier. */
+  chantier?: { id: number; point: Pt; nom: string; porte: number; rapporte: Partial<Record<IdObjet, number>> } | null;
 }
 
 const ROYAUME_CARTE: Record<string, string> = { plaines: 'plaines', port: 'port', montagnes: 'montagnes' };
@@ -374,6 +376,14 @@ function intentionDeCommande(h: Habitant, heure: number): Intention | null {
   return { activite: `ramasse ${nom} (commande)`, bulle: '🪓', raison: `Quand ${il} a pris une commande à la louée (${c.n} ${nom} pour ${c.nom}) · Alors ${il} va les récolter à la main`, vers: [c.ou], tournee: false };
 }
 
+/** Un chantier (V2) : pendant les heures de travail, on y va (on y travaille, on y rapporte les matières). */
+function intentionDeChantier(h: Habitant, heure: number): Intention | null {
+  const c = h.vie.chantier;
+  if (!c || heure < 8 || heure >= REGLAGES.journee.finTravail) return null;
+  const il = h.p.genre === 'F' ? 'elle' : 'il';
+  return { activite: `travaille au chantier (${c.nom})`, bulle: '🔨', raison: `Quand ${il} a été embauché${h.p.genre === 'F' ? 'e' : ''} à la louée · Alors ${il} travaille au chantier (${c.nom}), payé${h.p.genre === 'F' ? 'e' : ''} à l'heure`, vers: [c.point], tournee: false };
+}
+
 /** Le cerveau : une réaction > une mission > la journée. (Réactions et missions arrivent avec la loi et l'ardoise.) */
 function decider(h: Habitant, horloge: Horloge): Intention {
   const heure = (lireHeure(horloge).heure + h.decalage + 24) % 24;
@@ -391,7 +401,7 @@ function decider(h: Habitant, horloge: Horloge): Intention {
   const m = h.vie.mission, mission = m && heure >= m.heures[0] && heure < m.heures[1] ? m : null;
   // Le devoir (une mission) passe avant ses courses, sauf quand la faim presse (après les tests de la V2 : un soldat ne quittait plus son raid pour vendre sa récolte).
   const course = intentionDeCourse(h), faim = h.eco.faim < REGLAGES.economie.urgence;
-  return (mission && !faim ? mission : course) ?? mission ?? intentionDeCommande(h, heure) ?? journee(h, heure);
+  return (mission && !faim ? mission : course) ?? mission ?? intentionDeChantier(h, heure) ?? intentionDeCommande(h, heure) ?? journee(h, heure);
 }
 
 /** Fait vivre les habitants pendant dt secondes de jeu. */

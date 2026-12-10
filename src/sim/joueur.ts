@@ -12,6 +12,7 @@ import { acte } from './relations';
 import { cibleProche, crime, estBanni, estKo, temoins, volIci } from './loi';
 import { coffreDe, prendre as prendreAuDepot, ranger, type Depot } from './depots';
 import { donner } from './poule';
+import { manque as manqueAuChantier, pret as pretChantier, travaillerUneHeure, type Chantier } from './chantiers';
 import type { Habitant } from './habitants';
 import { endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
@@ -93,6 +94,30 @@ export function recolterJoueur(m: Monde, dt: number): IdObjet | null {
     return ajouter(j.sac, id, 1) ? id : null;
   }
   return null;
+}
+
+// ─── Les chantiers (V2 : n'importe qui peut y travailler, payé à l'heure sur place) ───
+/** Le chantier tout près. */
+export function chantierIci(m: Monde): Chantier | null {
+  return m.societe.chantiers.liste.find((c) => Math.hypot(c.point[0] - m.joueur.x, c.point[1] - m.joueur.y) < 1.2) ?? null;
+}
+/** Ce qu'on lit en arrivant sur un chantier. */
+export function texteChantier(m: Monde, c: Chantier): string {
+  if (m.joueur.auChantier?.id === c.id) return `🔨 tu travailles au chantier (${c.nom})… ${Math.floor(m.joueur.auChantier.progres * 100)} % de l'heure · il reste ~${Math.max(0, Math.ceil(c.heures))} h de travail`;
+  if (!pretChantier(c)) return `le chantier (${c.nom}) attend ses matières : ${manqueAuChantier(c).map(([k, n]) => `${n} ${OBJETS[k].nom}`).join(', ')} (vends-les-lui avec une commande de l'ardoise)`;
+  return `tiens E : travailler au chantier (${c.nom}) — ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure, payés sur place ; il reste ~${Math.ceil(c.heures)} h`;
+}
+/** Travailler au chantier, tant qu'on tient E : chaque heure faite est payée par la caisse (plus vite avec un bon outil). Rend un message à chaque heure. */
+export function travaillerAuChantier(m: Monde, dt: number): string | null {
+  const j = m.joueur, c = chantierIci(m);
+  if (!c) { j.auChantier = null; return null; }
+  if (j.auChantier?.id !== c.id) j.auChantier = { id: c.id, progres: 0 };
+  j.auChantier.progres += (dt * m.triche.vitesseTemps) / (REGLAGES.dureeJournee / 24);
+  if (j.auChantier.progres < 1) return null;
+  j.auChantier.progres -= 1;
+  const refus = travaillerUneHeure(c, j.traits, meilleurOutil(j.sac), j);
+  if (refus) { j.auChantier = null; return refus; }
+  return `+${REGLAGES.chantiers.paieHeure} 🥚 une heure au chantier (il reste ~${Math.max(0, Math.ceil(c.heures))} h)`;
 }
 
 const SACS: Partial<Record<IdObjet, TailleSac>> = { besace: 'besace', sac: 'sac', sac_marchand: 'sac_marchand' };

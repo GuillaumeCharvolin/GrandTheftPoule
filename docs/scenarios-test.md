@@ -24,6 +24,14 @@
 - **Sans tricher** : la poule enrichit les montagnes ; les deux autres rois les jalousent, s'allient et finissent par déclarer la guerre (ligne « guerre : … » en triche) : raids pour prendre la poule, piller, casser un lieu (il perd un palier : le roi le fait réparer), capturer le roi (il perd sa couronne).
 - **Dans un raid, tu peux mourir** (une fois sur dix) : « ☠ Tu es mort », N → recommencer la journée.
 
+## V2 — les chantiers sans constructeur
+> **Changé** (décidé) : **plus de constructeur** (les 5 des montagnes sont devenus journaliers). Un chantier **embauche des journaliers à la louée** (au plus 3), **les paie à l'heure, sur place, avec sa caisse** (2 œufs d'or l'heure) ; **un meilleur outil va plus vite** ; un ouvrier **prend l'argent dans la caisse, va acheter les matières** au marché du royaume et les rapporte ; ce que personne ne vend dans le royaume va sur l'ardoise. **Le joueur peut y travailler** (tenir E). Ce qui reste d'une maison agrandie (or, matières) va dans le coffre de la maison.
+
+### W11. Un chantier
+- **Adresse** : …/v0.3/?x=93.4&y=62.3&heure=9 (la place des plaines), F2 puis **K** (roi des plaines). Va voir l'intendante (au château) : « 🏗 Bâtir » → un projet.
+- **À observer** : un tas de planches et de pierres apparaît là où l'on bâtit. Le lendemain à la louée (7 h, à la taverne), l'ardoise montre « 🔨 le chantier … : 2 œufs d'or l'heure… il manque … » ; en triche, le journal : « X est embauché au chantier ». Suis-le : « va chercher pierre pour le chantier (…) » au marché, puis il revient ; quand tout est là, trois ouvriers « travaillent au chantier » (🔨), de 8 h à 18 h. Fini : « chantier fini » (une place de plus à la taverne, une maison qui grandit).
+- **Toi** : sur le tas, « tiens E : travailler au chantier » : « +2 🥚 une heure au chantier ». Sans les matières : « le chantier attend ses matières ». Avec un outil dans ton sac, le travail avance plus vite.
+
 ## V2 — l'armurerie, les tombes et les coffres, la poule qui se vend à pied, les rôles du joueur
 > **Nouveau** (décidé) : **l'armurerie** (le capitaine garde des épées ; elles ne cassent plus toutes seules, seulement en frappant) ; **la tombe** (ce qu'un mort portait reste là où il est tombé ; l'héritier vient le chercher) et **le coffre de la maison** (on y range, on y reprend) ; **la poule** : usé, on va la vendre à pied ; à bout, on l'abandonne (le premier venu la ramasse) ; le roi dépose les œufs au trésor ; **le joueur qui choisit** (capitaine, roi, tavernier) donne lui-même les places ; **l'étal du joueur marchand** ; **les chevaliers sont des soldats**.
 

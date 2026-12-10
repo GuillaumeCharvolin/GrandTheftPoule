@@ -1,4 +1,5 @@
 // Les panneaux du joueur (v0.5) : l'échange avec une boutique, et le sac (à la Minecraft, décidé).
+import { REGLAGES } from '../sim/reglages';
 import Phaser from 'phaser';
 import type { Boutique } from '../sim/economie';
 import { type Monde } from '../sim/monde';
@@ -119,6 +120,12 @@ export class PanneauArdoise {
     for (const a of annonces.slice(0, 8)) {
       const texte = `${a.sorte === 'maison' ? '🏠' : '⚒'} ${a.texte}${a.prix ? ` · ${oeufs(a.prix)}` : ' · gratuit'}${a.exige ? ` · il faut ${a.exige}` : ''}`;
       y += ligne(x1, y, texte, empechement(m, a), () => prendreSurArdoise(m, a), W / 2 - 30);
+    }
+    // Les chantiers du royaume (V2) : ils embauchent à la louée ; on peut aussi y aller travailler (tenir E), payé à l'heure.
+    for (const c of m.societe.chantiers.liste.filter((x) => x.royaume === this.royaume).slice(0, 3)) {
+      const manque = Object.entries(c.matieres).filter(([, n]) => (n ?? 0) > 0).map(([k, n]) => `${n} ${OBJETS[k as keyof typeof OBJETS].nom}`);
+      const t = s.add.text(x1, y, `🔨 ${c.nom} : ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure, payés sur place · il reste ~${Math.ceil(c.heures)} h${manque.length ? ` · il manque ${manque.join(', ')}` : ''}`, { fontFamily: POLICE, fontSize: '13px', color: '#d8c9a8', wordWrap: { width: W / 2 - 30 } });
+      this.c.add(t); y += t.height + 6;
     }
     // Où l'on en est.
     const miennes = commandesDuJoueur(m);

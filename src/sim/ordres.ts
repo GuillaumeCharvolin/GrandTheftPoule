@@ -59,7 +59,7 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
     res.push({ texte: "📜 L'impôt", choix: [taux(0, 'Pas d\'impôt'), taux(0.15, 'Bas'), taux(undefined, 'Selon la richesse du peuple'), taux(0.4, 'Haut')] });
     res.push({ texte: '🏗 Bâtir', choix: projetsDuRoi(soc, m.habitants, m.economie, m.horloge, r).map((p): Ordre => ({
       texte: `${p.c.nom[0].toUpperCase()}${p.c.nom.slice(1)} (${p.budget} œufs d'or : ${p.pourquoi})`, raison: m.economie.tresors[r] < p.budget ? `le trésor n'a que ${m.economie.tresors[r]} œufs d'or` : null,
-      faire: () => { batir(soc, m.economie, m.horloge, r, p, 'le roi (toi)'); return `Le chantier s'ouvre : ${p.c.nom}. Un constructeur viendra quand les matières seront là.`; } })) });
+      faire: () => { batir(soc, m.economie, m.horloge, r, p, 'le roi (toi)'); return `Le chantier s'ouvre : ${p.c.nom}. Il embauchera des journaliers à la louée.`; } })) });
   }
   // Celui qui choisit pour une place, c'est le joueur (capitaine, roi, tavernier…) : il va trouver quelqu'un et lui donne la place (décidé).
   const aDonner = annonces(soc, r, jour).filter((x) => x.sorte === 'place' && x.place && choisitLeJoueur(soc, x.place));

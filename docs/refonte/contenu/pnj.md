@@ -3,7 +3,7 @@
 > Fichier **généré** par `node scripts/pnj-recap.mjs` à partir de `pnj.json` : ne pas modifier à la main.
 > Règles des rôles : `../05-personnages-types.md` ; décisions communes : `../07-decisions.md`.
 
-**153 PNJ**, **62 maisons et logements**, **17 lieux de travail améliorables**.
+**153 PNJ**, **62 maisons et logements**, **16 lieux de travail améliorables**.
 
 ## Vérifications
 
@@ -18,12 +18,11 @@
 | berger |  | 7 |  |  | 7 |
 | bûcheron | 4 |  |  |  | 4 |
 | carrier |  | 3 |  |  | 3 |
-| constructeur |  | 5 |  |  | 5 |
 | fermier | 13 |  |  |  | 13 |
 | garde | 11 | 16 | 7 |  | 34 |
 | herboriste |  |  | 3 |  | 3 |
 | intendant | 2 | 2 | 2 |  | 6 |
-| journalier | 2 | 1 | 1 |  | 4 |
+| journalier | 2 | 6 | 1 |  | 9 |
 | marchand | 1 | 1 | 1 | 3 | 6 |
 | meunier | 7 |  |  |  | 7 |
 | mineur |  |  | 6 |  | 6 |
@@ -176,11 +175,11 @@
 | **Néhémie Bastion** ♀ | 21 ans (adulte) | garde | garde | montagnes_garde | caserne_montagnes (logement) | — | 2 | modeste | 25 |
 | **Ogier Petitcasque** ♂ | 16 ans (jeune) | garde | recrue | montagnes_garde | caserne_montagnes (logement) | — | 1 | pauvre | 25 |
 | **Pétronille Lancebois** ♀ | 15 ans (jeune) | garde | recrue | montagnes_garde | caserne_montagnes (logement) | — | 1 | pauvre | 25 |
-| **Mathurin Lépierre** ♂ | 48 ans (vieux) | constructeur | — | — | maison_lepierre (3) | — | 3 | riche | 175 |
-| **Gilles Lépierre** ♂ | 27 ans (adulte) | constructeur | — | — | maison_lepierre (3) | enfant de Mathurin Lépierre | 2 | aisé | 75 |
-| **Évrard Rabot** ♂ | 32 ans (adulte) | constructeur | — | — | maison_rabot (1) | — | 2 | modeste | 25 |
-| **Hersent Martelot** ♀ | 30 ans (adulte) | constructeur | — | — | maison_martelot (2) | — | 2 | modeste | 25 |
-| **Oriane Truelle** ♀ | 15 ans (jeune) | constructeur | — | — | maison_lepierre (3) | — | 1 | pauvre | 25 |
+| **Mathurin Lépierre** ♂ | 48 ans (vieux) | journalier | — | — | maison_lepierre (3) | — | 3 | riche | 175 |
+| **Gilles Lépierre** ♂ | 27 ans (adulte) | journalier | — | — | maison_lepierre (3) | enfant de Mathurin Lépierre | 2 | aisé | 75 |
+| **Évrard Rabot** ♂ | 32 ans (adulte) | journalier | — | — | maison_rabot (1) | — | 2 | modeste | 25 |
+| **Hersent Martelot** ♀ | 30 ans (adulte) | journalier | — | — | maison_martelot (2) | — | 2 | modeste | 25 |
+| **Oriane Truelle** ♀ | 15 ans (jeune) | journalier | — | — | maison_lepierre (3) | — | 1 | pauvre | 25 |
 | **Hugues Caillou** ♂ | 33 ans (adulte) | carrier | — | — | maison_caillou (2) | époux·se de Pernelle Caillou | 2 | modeste | 25 |
 | **Pernelle Caillou** ♀ | 31 ans (adulte) | carrier | — | — | maison_caillou (2) | époux·se de Hugues Caillou | 2 | modeste | 25 |
 | **Lambert Gravier** ♂ | 18 ans (jeune) | carrier | — | — | maison_gravier (1) | — | 1 | pauvre | 25 |
@@ -325,7 +324,6 @@
 - plaines, hameau des moulins : **le moulin 1 (farine et cuisine)**, palier 2 
 - plaines, hameau des moulins : **le moulin 2 (farine et cuisine)**, palier 1 
 - plaines, hameau des moulins : **le moulin 3 (farine et cuisine)**, palier 1 
-- montagnes, ville : **la cour des constructeurs (ils vont de chantier en chantier, bateaux compris)**, palier 3 
 - montagnes, ville : **l'atelier de tissage (vêtements et cuisine)**, palier 2 
 - montagnes, ville : **la taverne « La Chope fendue »**, palier 2 
 - port, ville de la crique : **la barque des Marée**, palier 2 

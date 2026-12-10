@@ -36,6 +36,8 @@ export interface Monde {
     regard: Pt;
     /** Une récolte à la main en cours (on tient E) : sa progression, de 0 à 1. */
     recolte: { id: IdObjet; progres: number } | null;
+    /** Le chantier où il travaille, tant qu'il tient E (V2) : l'heure en cours. */
+    auChantier?: { id: number; progres: number } | null;
     /** Sa place (v0.6 : un champ, une coupe, un bateau…) et l'endroit où l'on y travaille. */
     place: { place: Place; point: Pt; nom: string } | null;
     /** Il dort (dans sa maison) : le temps file jusqu'au matin. */
@@ -139,7 +141,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
   if (dx || dy) {
     m.joueur.regard = versOu(m.joueur.regard, dx, dy);
     if (m.joueur.enHaut) m.joueur.enHaut = null; // on redescend en bougeant
-    m.joueur.recolte = null; // on s'arrête de récolter en bougeant
+    m.joueur.recolte = null; m.joueur.auChantier = null; // on s'arrête de récolter (ou de travailler) en bougeant
     // Affamé, on avance moins vite.
     const faible = m.joueur.faim <= 0 ? REGLAGES.economie.lenteurAffame : 1;
     marcher(m.terrain, m.joueur, dx, dy, dt, (m.triche.actif ? m.triche.course : 1) * faible, m.triche.actif && m.triche.fantome);

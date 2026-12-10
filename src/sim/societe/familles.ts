@@ -23,6 +23,8 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
   const heritiers = conjoint ? [conjoint] : enfants;
   // Il ne tient plus rien (ses boutiques ; son étal, replié : sa marchandise rejoint ses affaires).
   rattacher(eco, h);
+  // L'argent d'un chantier qu'il portait est sur lui : il tombe avec le reste.
+  if (h.vie.chantier) { h.eco.bourse += h.vie.chantier.porte; h.vie.chantier = null; }
   // Sa bourse, son sac, son outil restent là où il est tombé : une tombe (après les tests de la V2, décidé : rien ne passe à distance ;
   // l'héritier vient la chercher). Elle est à l'héritier (le conjoint, sinon l'aîné) ; un bandit, à son chef ; sinon, au royaume.
   const chef = h.p.role === 'bandit' ? habitants.find((o) => !o.eco.mort && o.p.role === 'bandit' && o.p.grade === 'chef' && o.p.maison === h.p.maison && o !== h) : undefined;

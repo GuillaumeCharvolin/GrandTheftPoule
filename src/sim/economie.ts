@@ -43,8 +43,8 @@ export interface Boutique {
 const TOUT: IdObjet[] = ['buche', 'pierre', 'minerai', 'ble', 'poisson', 'mouton', 'laine', 'lin', 'herbes', 'farine', 'pain', 'plat_poisson', 'plat_mouton', 'pain_poisson', 'pain_mouton', 'potion', 'outil', 'outil_pierre', 'outil_fer', 'arme', 'besace', 'sac'];
 
 /** Ceux que le trésor paie chaque jour (décidé : le roi ne paie que ceux qui le servent ; les autres vivent de leur travail ;
- *  après les tests de la V1 : le constructeur aussi, comme un garde, en attendant de revoir les chantiers). */
-const PAYES = new Set(['garde', 'noblesse', 'intendant', 'constructeur']);
+ *  les ouvriers des chantiers, eux, sont payés à l'heure par la caisse du chantier, V2). */
+const PAYES = new Set(['garde', 'noblesse', 'intendant']);
 export const estPaye = (h: Habitant): boolean => PAYES.has(h.p.role);
 
 export interface Economie {
@@ -118,7 +118,9 @@ export interface EtatEco {
   pourTresor?: number;
 }
 interface Course {
-  but: 'vendre' | 'acheter' | 'ravitailler' | 'outil' | 'livrer' | 'demander' | 'armurerie' | 'recuperer'; boutique: Boutique; quoi: IdObjet[]; raison: string; activite: string;
+  but: 'vendre' | 'acheter' | 'ravitailler' | 'outil' | 'livrer' | 'demander' | 'armurerie' | 'recuperer' | 'materiaux'; boutique: Boutique; quoi: IdObjet[]; raison: string; activite: string;
+  /** Combien en acheter (les matières d'un chantier). */
+  combien?: number;
   /** Demander à manger : à qui, et où on l'a vu ; aller chercher son héritage : le dépôt. */
   qui?: Habitant; vers?: Pt; depot?: Depot;
 }
@@ -294,6 +296,8 @@ export function acheterA(eco: Economie, b: Boutique, sac: Sac, bourse: { bourse:
 
 export const ouverte = (b: Boutique): boolean => b.tenanciers.some((h) => !h.eco.mort && h.intention && /boutique|travaille/.test(h.intention.activite) && !h.chemin.length);
 const dist = (h: Habitant, p: Pt) => Math.hypot(h.x - p[0], h.y - p[1]);
+/** Ce qu'on porte pour un autre (une commande à livrer, les matières d'un chantier) : on ne le vend pas, on ne le range pas (V2). */
+const pourUnAutre = (h: Habitant, id: IdObjet): boolean => id === h.vie.commande?.objet || (h.vie.chantier?.rapporte[id] ?? 0) > 0;
 
 /** Les courses : quand les créer (une mission, qui passe avant la journée). */
 function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number, habitants: Habitant[], t: number): void {
@@ -301,7 +305,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   if (e.course || e.mort) return;
   const recolte = p.role === 'bandit' ? RECOLTE_BANDITS[p.maison] ?? [] : p.role === 'herboriste' ? CUEILLETTE : RECOLTE[p.role] ?? [];
   // Vendre sa récolte : en fin de journée de travail, ou quand le sac est plein.
-  const aVendre = recolte.filter((id) => compter(e.sac, id) > 0);
+  const aVendre = recolte.filter((id) => compter(e.sac, id) > 0 && !pourUnAutre(h, id));
   const plein = recolte.some((id) => placeEnGardantUneCase(e.sac, id) === 0);
   // (s'il lui en reste après une boutique, il va à la suivante, le même soir : décidé après les tests de la V1)
   if (e.venduLe !== jour) e.venduChez = [];
@@ -389,7 +393,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   }
   // Le sac presque plein de choses qui ne servent pas (un héritage, une marchandise) : aller les vendre au marché (v0.8 ; sinon on ne peut plus acheter à manger).
   const libres = e.sac.cases.filter((c) => !c).length;
-  const encombre = [...new Set(e.sac.cases.filter((c) => c && OBJETS[c.id].sorte !== 'nourriture' && c.id !== 'arme' && !recolte.includes(c.id) && p.role !== 'marchand').map((c) => c!.id))];
+  const encombre = [...new Set(e.sac.cases.filter((c) => c && OBJETS[c.id].sorte !== 'nourriture' && c.id !== 'arme' && !recolte.includes(c.id) && !pourUnAutre(h, c.id) && p.role !== 'marchand').map((c) => c!.id))];
   // (Et quand on manque d'argent, on vend ce qui ne sert pas : un héritage, ce qu'on a repris dans son coffre.)
   if ((libres <= 1 || e.bourse < E.journee) && encombre.length && heure >= 8 && heure < 19) {
     const marche = eco.boutiques.filter((b) => b.marche && (b.royaume === roy || roy === 'hors') && b.caisse > 0).sort((a, b) => dist(h, a.point) - dist(h, b.point))[0];
@@ -443,6 +447,13 @@ function faireCourse(eco: Economie, h: Habitant): void {
     prendre(eco.depots, c.depot, e.sac, e);
     // Un outil meilleur que le sien : il le prend en main.
     for (const id of OUTILS) if (compter(e.sac, id) > 0 && PALIER_OUTIL[id]! > e.outil.palier) { retirer(e.sac, id, 1); e.outil = { palier: PALIER_OUTIL[id]!, usure: E.dureeOutil[PALIER_OUTIL[id]!] }; }
+  }
+  else if (c.but === 'materiaux' && h.vie.chantier) {
+    // Les matières d'un chantier : achetées avec l'argent de sa caisse, que l'ouvrier porte ; il les rapporte (et le reste de l'argent).
+    const porte = { bourse: h.vie.chantier.porte };
+    const v = h.vie.chantier;
+    for (const id of c.quoi) { const n = acheterA(eco, b, e.sac, porte, id, c.combien ?? 1); if (n) v.rapporte[id] = (v.rapporte[id] ?? 0) + n; }
+    v.porte = porte.bourse;
   }
   else if (c.but === 'armurerie') { if ((b.stock.arme ?? 0) > 0 && compter(e.sac, 'arme') === 0) { b.stock.arme! -= 1; ajouter(e.sac, 'arme', 1); e.arme = E.dureeArme; } }
   else if (c.but === 'vendre') for (const id of c.quoi) vendreA(eco, b, e.sac, e, id, compter(e.sac, id));
@@ -601,8 +612,8 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     if (!m) continue;
     const coffre = coffreDe(eco.depots, h.p.maison, m.stade, h.couchage, m.proprietaire);
     const recolte = h.p.role === 'herboriste' ? CUEILLETTE : RECOLTE[h.p.role] ?? [];
-    const inutile = (id: IdObjet) => OBJETS[id].sorte !== 'nourriture' && !(id === 'arme' && h.p.role === 'garde') && !recolte.includes(id) && id !== h.vie.commande?.objet && h.p.role !== 'marchand';
-    if (h.eco.bourse < E.journee) prendre(eco.depots, coffre, h.eco.sac, { bourse: 0 }, true, (id) => OBJETS[id].sorte !== 'nourriture');
+    const inutile = (id: IdObjet) => OBJETS[id].sorte !== 'nourriture' && !(id === 'arme' && h.p.role === 'garde') && !recolte.includes(id) && !pourUnAutre(h, id) && h.p.role !== 'marchand';
+    if (h.eco.bourse < E.journee) prendre(eco.depots, coffre, h.eco.sac, h.eco, true, (id) => OBJETS[id].sorte !== 'nourriture');
     else ranger(coffre, h.eco.sac, inutile);
   }
   if (h24 % 3 === 0) calculerPrix(eco);
@@ -699,7 +710,7 @@ export function ouEstLOr(eco: Economie, habitants: Habitant[]): Record<string, n
     r[`bourses ${k}`] = habitants.filter((h) => h.p.royaume === k && h.p.role !== 'bandit').reduce((a, h) => a + h.eco.bourse, 0);
   }
   r['bandits'] = habitants.filter((h) => h.p.role === 'bandit').reduce((a, h) => a + h.eco.bourse, 0);
-  r['chantiers'] = eco.annexes.reduce((a, b) => a + b.caisse, 0);
+  r['chantiers'] = eco.annexes.reduce((a, b) => a + b.caisse, 0) + habitants.reduce((a, h) => a + (h.vie.chantier?.porte ?? 0), 0);
   r['paie en route'] = Object.values(eco.paieEnPoche).reduce((a, b) => a + b, 0);
   r['dépôts'] = eco.depots.liste.reduce((a, d) => a + d.bourse, 0);
   return r;

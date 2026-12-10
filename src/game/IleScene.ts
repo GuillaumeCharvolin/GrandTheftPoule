@@ -4,7 +4,7 @@ import type { Habitant } from '../sim/habitants';
 import { avancer, creerMonde, joueurPeutAgir, prologue, type Monde } from '../sim/monde';
 import { charger, sauver } from '../sim/sauvegarde';
 import { ecrireSauvegarde, lireSauvegarde } from './stockage';
-import { boutiqueProche, sonEtalIci, utiliserEtal, depotIci, utiliserDepot, dormir, lirePanneau, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
+import { chantierIci, travaillerAuChantier, boutiqueProche, sonEtalIci, utiliserEtal, depotIci, utiliserDepot, dormir, lirePanneau, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe } from '../sim/societe';
 import { pnjProche } from '../sim/dialogue';
 import { estKo, frapper, voler } from '../sim/loi';
@@ -257,6 +257,12 @@ export class IleScene extends Phaser.Scene {
       this.tombes.fillStyle(0x8a8a8a).fillRect(x - u, y - u * 1.4, u * 2, u * 2.6).lineStyle(1, 0x3a3a3a).strokeRect(x - u, y - u * 1.4, u * 2, u * 2.6);
       this.tombes.lineStyle(1.5, 0x3a3a3a).lineBetween(x, y - u, x, y + u * 0.6).lineBetween(x - u * 0.5, y - u * 0.4, x + u * 0.5, y - u * 0.4);
     }
+    // Les chantiers (V2) : un tas de planches et de pierres, là où l'on travaille.
+    for (const c of this.monde.societe.chantiers.liste) {
+      const x = c.point[0] * PXU, y = c.point[1] * PXU, u = 0.03 * PXU;
+      this.tombes.fillStyle(0xa0703a).fillRect(x - u * 2, y - u * 0.6, u * 4, u * 0.8).fillRect(x - u * 1.6, y - u * 1.3, u * 3.2, u * 0.7);
+      this.tombes.fillStyle(0x9a9a9a).fillCircle(x + u * 2.6, y, u * 0.8).fillCircle(x + u * 3.4, y - u * 0.4, u * 0.6);
+    }
     this.cible.clear();
     if (sc) this.cible.lineStyle(3, 0xf2c94c, 0.95).strokeEllipse(sc.h.x * PXU, sc.h.y * PXU + 0.02 * PXU, 0.11 * PXU, 0.06 * PXU);
     const jr = m.joueur.regard;
@@ -308,9 +314,13 @@ export class IleScene extends Phaser.Scene {
     if (aube !== this.derniereAube) { this.derniereAube = aube; if (!new URLSearchParams(window.location.search).has('x')) { this.sauverMaintenant(); this.hud?.dire("💾 L'aube : la partie est sauvée."); } }
     // Tenir E en forêt : récolter à la main.
     if (k.E.isDown && !dx && !dy && !this.hud?.panneauOuvert) {
-      const id = recolterJoueur(this.monde, dt);
-      if (id) this.hud.dire(`+1 ${OBJETS[id].icone} ${OBJETS[id].nom}`);
-    } else this.monde.joueur.recolte = null;
+      // Sur un chantier : y travailler, payé à l'heure (V2) ; ailleurs : récolter.
+      if (chantierIci(this.monde)) { const msg = travaillerAuChantier(this.monde, dt); if (msg) this.hud.dire(msg); }
+      else {
+        const id = recolterJoueur(this.monde, dt);
+        if (id) this.hud.dire(`+1 ${OBJETS[id].icone} ${OBJETS[id].nom}`);
+      }
+    } else { this.monde.joueur.recolte = null; this.monde.joueur.auChantier = null; }
     this.joueur.setPosition(this.monde.joueur.x * PXU, this.monde.joueur.y * PXU);
     this.majHabitants();
     // La caméra : on recule sur un point de vue.

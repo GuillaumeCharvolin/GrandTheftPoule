@@ -28,7 +28,7 @@ export interface Dialogue {
   ordres: Ordres[];
 }
 
-const ROLES_F: Record<string, string> = { fermier: 'fermière', 'bûcheron': 'bûcheronne', carrier: 'carrière', berger: 'bergère', 'pêcheur': 'pêcheuse', meunier: 'meunière', herboriste: 'herboriste', tisserand: 'tisserande', outilleur: 'outilleuse', armurier: 'armurière', constructeur: 'constructrice', marchand: 'marchande', tavernier: 'tavernière', journalier: 'journalière', intendant: 'intendante', bandit: 'bandit' };
+const ROLES_F: Record<string, string> = { fermier: 'fermière', 'bûcheron': 'bûcheronne', carrier: 'carrière', berger: 'bergère', 'pêcheur': 'pêcheuse', meunier: 'meunière', herboriste: 'herboriste', tisserand: 'tisserande', outilleur: 'outilleuse', armurier: 'armurière', marchand: 'marchande', tavernier: 'tavernière', journalier: 'journalière', intendant: 'intendante', bandit: 'bandit' };
 
 /** Parler à quelqu'un : ce qu'on voit et ce qu'on apprend (et ça s'écrit dans le carnet). */
 export function parler(m: Monde, h: Habitant): Dialogue {

@@ -68,12 +68,17 @@ export function echeances(ar: Ardoise, habitants: Habitant[], jour: number): voi
   ar.commandes = ar.commandes.filter((c) => c.boutique.caisse >= c.prixUnite || c.preneur);
 }
 
-/** On lâche sa commande (on a trouvé une place) : elle retourne sur l'ardoise. */
+/** On lâche sa commande (on a trouvé une place) : elle retourne sur l'ardoise ; et son chantier, sauf s'il y porte encore
+ *  l'argent ou les matières : il les rapporte d'abord (le chantier le libère alors). */
 export function abandonner(ar: Ardoise, h: Habitant): void {
   const c = ar.commandes.find((x) => x.preneur === h.p.id);
   if (c) c.preneur = null;
   h.vie.commande = null;
+  if (!portePourUnChantier(h)) h.vie.chantier = null;
 }
+
+/** L'ouvrier porte l'argent ou les matières d'un chantier : il les rapporte avant de prendre une autre place. */
+export const portePourUnChantier = (h: Habitant): boolean => !!h.vie.chantier && (h.vie.chantier.porte > 0 || Object.values(h.vie.chantier.rapporte).some((n) => (n ?? 0) > 0));
 
 /** Un journalier prend une commande qu'il sait remplir à la main : il ira récolter, puis livrer. */
 export function prendreCommandePnj(ar: Ardoise, t: Terrain, h: Habitant): Commande | null {

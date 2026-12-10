@@ -49,17 +49,6 @@
    "ref": "maison_bourse"
   },
   {
-   "nom": "La cour des constructeurs",
-   "type": "chantier",
-   "x": 47.0,
-   "y": 20.4,
-   "w": 1.6,
-   "h": 1.0,
-   "ref": "chantier_montagnes",
-   "etiquette": true,
-   "note": "d'ici, les constructeurs partent sur les chantiers de toute l'île (maisons, lieux de travail, bateaux)"
-  },
-  {
    "nom": "Maison Rabot",
    "type": "maison",
    "stade": 1,
@@ -445,7 +434,7 @@
  ],
  "notes": [
   "Peu de murailles (décision) : la roche protège la ville au nord et sur les hauteurs. Un mur devant la ville, à gauche et à droite de la rivière, et un sur chaque flanc ; quatre portes (ouest, est, et deux au sud, de part et d'autre de la rivière). Au nord, on monte librement vers la salle du trône.",
-  "La rivière coupe la ville : la caserne, la cour des constructeurs et la maison du maître constructeur à l'ouest ; la taverne, le marché et le tissage à l'est.",
+  "La rivière coupe la ville : la caserne et la maison Lépierre (d'anciens constructeurs, devenus journaliers) à l'ouest ; la taverne, le marché et le tissage à l'est.",
   "Les carriers vivent hors les murs, près de la carrière ; la maison à vendre est dans le faubourg sud-est.",
   "La salle du trône n'est accessible que par le chemin de la porte nord, entre les deux cascades.",
   "Les toits sont en lauze (pierre grise) : la couleur des montagnes."

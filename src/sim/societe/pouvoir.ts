@@ -1,10 +1,10 @@
 // Le pouvoir et le commerce (v0.8) : les chantiers, les marchands et l'ardoise, la tournée de l'impôt, la réserve de la garde.
 import { type Pnj } from '../donnees';
-import { prendre } from '../depots';
+import { coffreDe, prendre } from '../depots';
 import { acheterA, armurerieDe, estPaye, impotSur, prixVente, tauxImpot, type Boutique, type Economie } from '../economie';
 import { type Pt } from '../geo';
 import { nom, present, librePourUneMission, type Habitant } from '../habitants';
-import { compter, type IdObjet } from '../objets';
+import { ajouter, compter, type IdObjet } from '../objets';
 import { REGLAGES } from '../reglages';
 import { lireHeure, type Horloge } from '../temps';
 import { besoinDe, budgetDe, noter as noterChantier, ouvrir, veutAgrandir, type Chantier } from '../chantiers';
@@ -24,7 +24,7 @@ export function proprietairesQuiAgrandissent(soc: Societe, habitants: Habitant[]
     h.eco.bourse -= budget;
     const b = soc.placeur.t.batiments.find((x) => x.ref === m.id);
     ouvrir(soc.chantiers, eco, horloge, { royaume: m.royaume, sorte: 'agrandir', nom: `agrandir ${m.nom}`, maison: m.id, payeur: h.p.id, point: b ? b.porte : soc.plage, stade: m.stade }, budget);
-    noter(soc, horloge, `${nom(h)} fait agrandir ${m.nom} (stade ${m.stade} → ${m.stade + 1}) : ${budget} œufs d'or (Quand ${il(h)} a de l'épargne · Si sa maison peut grandir · Alors ${il(h)} fait venir le constructeur)`);
+    noter(soc, horloge, `${nom(h)} fait agrandir ${m.nom} (stade ${m.stade} → ${m.stade + 1}) : ${budget} œufs d'or (Quand ${il(h)} a de l'épargne · Si sa maison peut grandir · Alors ${il(h)} ouvre un chantier)`);
   }
 }
 
@@ -105,7 +105,17 @@ export function finirChantier(soc: Societe, habitants: Habitant[], eco: Economie
   }
   const reste = c.boutique.caisse; c.boutique.caisse = 0;
   const payeur = habitants.find((h) => h.p.id === c.payeur && !h.eco.mort);
-  if (payeur) payeur.eco.bourse += reste; else eco.tresors[c.payeur.startsWith('roi:') ? c.payeur.slice(4) : c.royaume] += reste;
+  // Le reste de la caisse : dans le coffre de la maison agrandie (V2 : rien ne passe à distance) ; sinon (provisoire) au payeur, au trésor.
+  const ma = c.maison ? soc.maisons.find((x) => x.id === c.maison) : undefined;
+  if (ma) {
+    const coffre = coffreDe(eco.depots, ma.id, ma.stade, payeur?.p.maison === ma.id ? payeur.couchage : c.point, ma.proprietaire);
+    coffre.bourse += reste;
+    // (Les matières en trop aussi, s'il y a la place.)
+    for (const [k, n] of Object.entries(c.boutique.stock) as [IdObjet, number][]) if (n > 0) ajouter(coffre.sac, k, n);
+  } else if (payeur) payeur.eco.bourse += reste; else eco.tresors[c.payeur.startsWith('roi:') ? c.payeur.slice(4) : c.royaume] += reste;
+  // Ses commandes de l'ardoise s'effacent.
+  for (const x of soc.ardoise.commandes.filter((y) => y.boutique === c.boutique)) { const h = habitants.find((o) => o.p.id === x.preneur); if (h) h.vie.commande = null; if (x.preneur === 'joueur') soc.ardoise.ratesDuJoueur.push(`annulée : ${c.boutique.nom} est fini`); }
+  soc.ardoise.commandes = soc.ardoise.commandes.filter((y) => y.boutique !== c.boutique);
   noterChantier(soc.chantiers, horloge, `chantier fini : ${c.nom} (${c.royaume})`);
   noter(soc, horloge, `chantier fini : ${c.nom} (${c.royaume})${c.sorte === 'place' ? ' : une place de plus, annoncée à la taverne' : ''}`);
 }

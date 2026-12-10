@@ -8,7 +8,8 @@ import { REGLAGES } from '../reglages';
 import { a as aLeTrait, nomTrait } from '../traits';
 import { avisDe } from '../relations';
 import { lireHeure, type Horloge } from '../temps';
-import { abandonner, prendreCommandePnj } from '../ardoise';
+import { abandonner, portePourUnChantier, prendreCommandePnj } from '../ardoise';
+import { embaucher } from '../chantiers';
 import { V, type Place, type Annonce, type Societe, ECHELLES, TAVERNES, NOMS_ROLES, ageDe, vivants, il, maisonA, occupantsDe, noter, emmenager, quiPeuventAgir } from './commun';
 
 /** Celui qui choisit pour une place : le tavernier (les métiers, décidé : il affiche les places du peuple), le capitaine, l'intendant, le roi, le chef. */
@@ -107,6 +108,8 @@ export function donnerPlaceAuJoueur(soc: Societe, pl: Place, nomDeLaPlace?: stri
 /** Prendre une place (PNJ ou joueur) : on en prend le rôle, le grade, le lieu de travail et, s'il y en a un, le logement. */
 export function prendrePlace(soc: Societe, eco: Economie, habitants: Habitant[], h: Habitant, pl: Place): void {
   pl.titulaire = h.p.id;
+  // Une place, c'est fini des commandes et des chantiers (une seule façon : la louée, la chaise musicale, le joueur capitaine…).
+  abandonner(soc.ardoise, h);
   h.p.role = pl.role; h.p.grade = pl.grade; h.p.travail = pl.travail; h.vie.placeLe = soc.heureVue / 24;
   if (pl.logement && !maisonA(soc, h.p.id) && !h.p.conjoint) emmenager(soc, habitants, h, pl.logement);
   else placer(h, soc.placeur, occupantsDe(habitants, h.p.maison).filter((o) => o !== h).length);
@@ -177,7 +180,7 @@ export function quitterSaPlace(soc: Societe, habitants: Habitant[], eco: Economi
 }
 
 /** Les métiers qu'on quitte pour une place qui rapporte plus (pas la garde ni la cour : on y monte par les grades). */
-const METIERS_LIBRES = new Set(['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'tavernier', 'outilleur', 'armurier', 'constructeur', 'marchand']);
+const METIERS_LIBRES = new Set(['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'tavernier', 'outilleur', 'armurier', 'marchand']);
 /** Ce que rapporte d'habitude une place de ce rôle dans le royaume (ce que gagnent ceux qui l'ont ; la garde : sa paie). */
 function revenuDe(habitants: Habitant[], role: string, royaume: string): number {
   if (role === 'garde' || role === 'intendant') return REGLAGES.economie.paie;
@@ -193,7 +196,7 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
     // Les journaliers présents (à la taverne, ou en chemin pour la louée).
     const jour = lireHeure(horloge).jour;
     const presents = vivants(habitants).filter((h) => h.p.role === 'journalier' && h.p.royaume === royaume
-      && (h.vie.louee === jour || Math.hypot(h.x - tav.x, h.y - tav.y) < 4));
+      && (h.vie.louee === jour || Math.hypot(h.x - tav.x, h.y - tav.y) < 4) && !portePourUnChantier(h));
     presents.sort((a, b) => a.vie.sansPlaceDepuis - b.vie.sansPlaceDepuis || a.vie.naissance - b.vie.naissance);
     for (const a of annonces(soc, royaume, lireHeure(horloge).jour).filter((x) => x.sorte === 'place' && !x.condition && !choisitLeJoueur(soc, x.place!))) {
       // Décidé (S9) : tout le monde peut prendre une annonce qui rapporte nettement plus que sa place (un paysan devient garde).
@@ -215,9 +218,14 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
       abandonner(soc.ardoise, h);
       noter(soc, horloge, `à la louée (${ref}), ${nom(h)} a eu ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${choix.raison}`);
     }
+    // Les chantiers embauchent (V2 : plus de constructeur ; payé à l'heure, c'est mieux que le bois ramassé à la main).
+    for (const { h, c } of embaucher(soc.chantiers, eco, habitants, royaume, presents)) {
+      presents.splice(presents.indexOf(h), 1);
+      noter(soc, horloge, `à la louée (${ref}), ${nom(h)} est embauché${h.p.genre === 'F' ? 'e' : ''} au chantier (${c.nom}) : ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure`);
+    }
     // Les autres prennent une commande qu'ils savent remplir à la main (décidé : n'importe qui peut prendre une commande).
     for (const h of presents) {
-      if (h.vie.commande) continue;
+      if (h.vie.commande || h.vie.chantier) continue;
       const c = prendreCommandePnj(soc.ardoise, soc.placeur.t, h);
       if (!c) break;
       noter(soc, horloge, `à la louée (${ref}), ${nom(h)} prend la commande de ${c.boutique.nom} (${c.n} ${c.objet}, ${c.prixUnite} œufs d'or pièce)`);
@@ -234,7 +242,7 @@ export function migrations(soc: Societe, habitants: Habitant[], horloge: Horloge
   for (const r of Object.keys(TAVERNES)) manque[r] = libres(r) - cherchent(r);
   for (const h of quiPeuventAgir(habitants, horloge.t)) {
     // Un journalier adulte sans maison à lui (à la taverne, ou encore chez ses parents), qui n'est pas casanier.
-    if (h.p.role !== 'journalier' || h.vie.commande || aLeTrait(h.vie.traits, 'casanier') || maisonA(soc, h.p.id) || h.p.conjoint || ageDe(h, horloge) < V.ageMigration) continue;
+    if (h.p.role !== 'journalier' || h.vie.commande || h.vie.chantier || aLeTrait(h.vie.traits, 'casanier') || maisonA(soc, h.p.id) || h.p.conjoint || ageDe(h, horloge) < V.ageMigration) continue;
     if (jour - h.vie.sansPlaceDepuis < V.joursAvantMigration || manque[h.p.royaume] >= 0) continue;
     const ailleurs = Object.keys(TAVERNES).filter((r) => r !== h.p.royaume && manque[r] > 0).sort((x, y) => manque[y] - manque[x])[0];
     if (!ailleurs) continue;

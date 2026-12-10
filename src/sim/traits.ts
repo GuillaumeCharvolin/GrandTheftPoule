@@ -10,7 +10,7 @@ export const CARACTERES: [string, string][] = [
 ];
 const CORPS: [string, string][] = [['fort', 'frêle']];
 /** Les métiers où l'on devient habile par la pratique. */
-export const METIERS = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'herboriste', 'meunier', 'tisserand', 'outilleur', 'armurier', 'constructeur', 'marchand', 'tavernier'];
+export const METIERS = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'herboriste', 'meunier', 'tisserand', 'outilleur', 'armurier', 'marchand', 'tavernier'];
 
 const PLURIEL: Record<string, string> = { 'pêcheur': 'pêcheurs', marchand: 'marchands' };
 const pluriel = (m: string) => PLURIEL[m] ?? `${m}s`;

@@ -38,7 +38,9 @@ export function misere(m: Monde): void {
     if (!pl) { pl = { id: soc.places.length + 9000, royaume: 'hors', role: 'bandit', grade: 'bandit', travail: modele?.p.travail ?? null, logement: null, camp: camp.c, titulaire: null, libreDepuis: 0 }; soc.places.push(pl); }
     pl.titulaire = h.p.id;
     h.p.role = 'bandit'; h.p.grade = 'bandit'; h.p.royaume = 'hors'; h.p.maison = camp.c; h.p.travail = pl.travail;
-    h.eco.joursAffame = 0; h.vie.commande = null; h.vie.mission = null; h.vie.bandeDepuis = lireHeure(m.horloge).jour;
+    h.eco.joursAffame = 0; h.vie.commande = null; h.vie.mission = null;
+    // (L'ouvrier d'un chantier part avec l'argent qu'il portait pour lui.)
+    if (h.vie.chantier) { h.eco.bourse += h.vie.chantier.porte; h.vie.chantier = null; } h.vie.bandeDepuis = lireHeure(m.horloge).jour;
     placer(h, soc.placeur, m.habitants.filter((x) => x.p.maison === camp.c).length);
     soc.stats.bandits++;
     noter(m, `${nom(h)}, affamé${h.p.genre === 'F' ? 'e' : ''}, rejoint la bande (${camp.c.replace('camp_', '')}) (Quand ${h.p.genre === 'F' ? 'elle' : 'il'} a trop faim · Si ${h.p.genre === 'F' ? 'elle' : 'il'} n'a ni maison ni place · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} rejoint les bandits)`);

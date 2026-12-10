@@ -87,8 +87,8 @@
 
 ### S5. Fabriquer et bâtir
 - **Tout le monde peut tout faire soi-même, lentement ; le spécialiste le fait plus vite, contre paiement.** Chacun choisit selon ses moyens (de l'or → il paie ; sinon il le fait le soir).
-- **Les spécialistes sont dans un seul royaume** (S2) : **leurs produits voyagent avec les marchands** ; **le constructeur des montagnes se déplace** pour les chantiers (maisons, lieux de travail, **bateaux**).
-- **Un chantier** = une quantité de travail et de matières ; on y travaille soi-même, on paie un journalier (S8), ou on fait venir le constructeur.
+- **Les spécialistes sont dans un seul royaume** (S2) : **leurs produits voyagent avec les marchands** ; **le constructeur des montagnes se déplace** (V2 : retiré, les chantiers embauchent des journaliers) pour les chantiers (maisons, lieux de travail, **bateaux**).
+- **Un chantier** = une quantité de travail et de matières ; on y travaille soi-même, on paie un journalier (S8), ou on fait venir le constructeur. **V2 (décidé) : plus de constructeur ; le chantier embauche des journaliers à la louée et les paie à l'heure sur place ; l'outil fait aller plus vite** (`journal-design.md`).
 - *Voit* : les chantiers ouverts, le constructeur sur la route. *Liens* : S7, S8, S12.
 
 ### S6. La faim et la forme

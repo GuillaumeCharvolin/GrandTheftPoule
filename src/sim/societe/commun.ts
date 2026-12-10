@@ -112,7 +112,7 @@ export const TAVERNES: Record<string, string> = { plaines: 'taverne_plaines', po
 export const NOMS_ROLES: Record<string, string> = {
   fermier: 'un champ (fermier)', 'bûcheron': 'une coupe (bûcheron)', carrier: 'la carrière (carrier)', mineur: 'une fosse (mineur)',
   berger: 'un troupeau (berger)', 'pêcheur': 'un bateau (pêcheur)', meunier: 'un moulin (meunier)', herboriste: "l'herboristerie",
-  tisserand: 'le tissage', tavernier: 'la taverne', outilleur: "l'atelier de l'outilleur", armurier: 'la forge', constructeur: 'le chantier (constructeur)',
+  tisserand: 'le tissage', tavernier: 'la taverne', outilleur: "l'atelier de l'outilleur", armurier: 'la forge',
   marchand: 'un étal (marchand)', garde: 'la garde (recrue)', intendant: "l'intendance (clerc)", noblesse: 'la noblesse (chevalier)',
 };
 

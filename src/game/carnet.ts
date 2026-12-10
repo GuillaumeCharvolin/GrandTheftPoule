@@ -80,7 +80,7 @@ export class PanneauCarnet {
         const grades = ['journalier', 'recrue', 'garde', 'sergent', 'capitaine'];
         marche('La garde', grades, role === 'garde' ? Math.max(1, grades.indexOf(pl!.grade ?? 'recrue')) : 0, role === 'garde' ? 'la marche suivante : le grade au-dessus, quand il se libère (choisi par le capitaine)' : 'la prochaine marche : une place de recrue annoncée par le capitaine (il faut une arme)');
         marche('La cour', ['chevalier', 'héritier', 'roi'], -1, 'un haut fait, et que le roi t’apprécie (bientôt)');
-        marche('La maison', ['aucune', 'bois', 'pierre', 'fer'], ma ? ma.stade : 0, ma ? (ma.stade < 3 ? 'pour l’agrandir : le constructeur des montagnes (bientôt pour toi)' : '') : 'les maisons à vendre sont sur l’ardoise');
+        marche('La maison', ['aucune', 'bois', 'pierre', 'fer'], ma ? ma.stade : 0, ma ? (ma.stade < 3 ? 'pour l’agrandir : un chantier, où travaillent des journaliers (bientôt pour toi)' : '') : 'les maisons à vendre sont sur l’ardoise');
         break;
       }
       case 'Commandes': {

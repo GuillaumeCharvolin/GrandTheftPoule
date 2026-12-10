@@ -9,7 +9,7 @@
 
 ## Les lots décidés (après la grosse session de test : `docs/retours-v2.md`)
 1. ✅ **Lot 0** : les documents courts (`docs/jeu/`), les scénarios dans le jeu.
-2. **L'éditeur de carte** (pour que l'utilisateur reprenne les chemins, les maisons, les ponts, les torches) : une page à part, avec les éléments du jeu ; il exporte les cartes de `docs/donnees/cartes/`.
+2. ✅ **L'éditeur de carte** (…/v0.3/editeur.html ; l'utilisateur reprend les cartes) (pour que l'utilisateur reprenne les chemins, les maisons, les ponts, les torches) : une page à part, avec les éléments du jeu ; il exporte les cartes de `docs/donnees/cartes/`.
 3. **Les bugs** (`retours-v2.md` A) : la sauvegarde qui ne se recharge pas, le message du prologue dans les scénarios, la nuit (le carré noir, le point de vue), les courses qui tournent en rond (le meunier, les PNJ bloqués chez le marchand), les achats à un étal sans personne, **le roi au-dessus des lois**, le panneau dans la forge, les bandits tous au même point, le raid contre la forêt noire.
 4. **Le confort** : écran de chargement, pause, barres (PV, faim), « équipé », E vise ce qu'on regarde, les menus au clavier, la carte M pour tous, les enseignes et leurs heures, la commande qui dit quand la prendre, le carnet refait.
 5. **La graine** (à la place du prologue) et **l'audit des journées** de tout le monde.

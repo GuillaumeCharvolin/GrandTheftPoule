@@ -24,8 +24,13 @@
 - Le bandeau dit où l'on est (les camps ne se révèlent que de près).
 - **Les panneaux** (là où un chemin entre dans une ville, un hameau, une forêt) : les lire inscrit le lieu et les chemins qui y passent sur la carte du carnet. *Retours V2 : un panneau est dans la forge (erreur de carte) ; ce qu'il révèle doit s'annoncer en grand.*
 
+## L'éditeur de carte (`editeur.html`, code : `src/editeur/main.ts`)
+- En ligne : …/v0.3/editeur.html. Il retouche **les vraies cartes** : l'île (routes, rivières, ponts et lieux, zones, lac et crique) et les sous-cartes (bâtiments, chemins et sentiers, murailles et portes, parcelles, étiquettes), plus **les torches** (`torches` dans une sous-carte ou l'île : pas encore utilisées par le jeu). Le fond est le terrain que le jeu construit à partir de ces cartes (`construireTerrain(île, sous-cartes)`), recalculé après chaque retouche ; de près, le vrai dessin du jeu.
+- **Vérifier** : les accès à pied depuis la plage (chaque porte, chaque point de vue), comme les PNJ marchent.
+- Le travail reste dans le navigateur ; **télécharger** donne un fichier ; **`node scripts/appliquer-cartes.mjs <fichier>`** le met dans `docs/donnees/cartes/` (puis `npm test` : le test de l'île vérifie les accès). Si les cartes du jeu ont changé depuis les retouches, l'éditeur le dit.
+
 ## Provisoire / à venir
-- **Les cartes à reprendre** (chemins incohérents avec les maisons et les ponts, chemins manquants) : **l'utilisateur les reprend avec un éditeur** (à faire), Claude traduit.
+- **Les cartes à reprendre** (chemins incohérents avec les maisons et les ponts, chemins manquants) : **l'utilisateur les reprend avec l'éditeur de carte** (ci-dessous), Claude met ses cartes dans le jeu.
 - **La carte M** pour tous (grande, les zones découvertes ; en triche, toute l'île) ; à terme, un zoom sur un endroit.
 - Récolter au contact de la ressource (l'eau, l'arbre, le champ, la roche), ce qu'on peut récolter s'éclaire.
 - L'ennui en route : rencontres, voyageurs, bêtes en forêt.

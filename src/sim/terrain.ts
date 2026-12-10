@@ -77,7 +77,8 @@ export interface Terrain {
 
 const TYPES_BATEAU = new Set(['barque', 'grand_bateau']);
 
-export function construireTerrain(data: IleData = ILE): Terrain {
+/** Construire le terrain ; l'éditeur de carte passe ses propres cartes (l'île et les sous-cartes en cours de retouche). */
+export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES = SOUS_CARTES): Terrain {
   const T = REGLAGES.tuile, x0 = -6, y0 = -6, n = Math.ceil(112 / T);
   const sol = new Uint8Array(n * n), obstacle = new Uint8Array(n * n);
   const ix = (x: number) => Math.floor((x - x0) / T), iy = (y: number) => Math.floor((y - y0) / T);
@@ -156,7 +157,7 @@ export function construireTerrain(data: IleData = ILE): Terrain {
   // ─── 6. Les sous-cartes : champs, places, carrières, fosses, clairières, douves, quais, chemins, murailles ───
   const zonesLibres: Poly[] = [];
   const parcelles: Parcelle[] = [], reperes: Repere[] = [], portes: Terrain['portes'] = [];
-  for (const { carte, id: cid } of SOUS_CARTES) {
+  for (const { carte, id: cid } of sous) {
     for (const c of carte.champs ?? []) parcelles.push({ nom: c.nom, sorte: 'champ', carte: cid, forme: c.forme });
     for (const c of carte.fosses ?? []) parcelles.push({ nom: c.nom, sorte: 'fosse', carte: cid, forme: c.forme });
     for (const c of carte.carrieres ?? []) parcelles.push({ nom: c.nom, sorte: 'carriere', carte: cid, forme: c.forme });
@@ -185,7 +186,7 @@ export function construireTerrain(data: IleData = ILE): Terrain {
     for (const z of carte.zones_libres ?? []) zonesLibres.push(z);
   }
   // Les murailles en dernier (elles passent par-dessus tout), puis leurs portes.
-  for (const { carte } of SOUS_CARTES) for (const m of carte.murailles ?? []) {
+  for (const { carte } of sous) for (const m of carte.murailles ?? []) {
     const pts = lisser(m.ouverte ? m.points : [...m.points, m.points[0]], false);
     peindreLigne(pts, 0.13 * (m.epaisseur ?? 1), Sol.Mur, (o) => !EAU.has(o));
     for (const [gx, gy] of m.portes ?? []) parcourir(gx - 0.45, gy - 0.45, gx + 0.45, gy + 0.45, (i, j) => { if (get(i, j) === Sol.Mur) set(i, j, Sol.PorteMur); });
@@ -241,7 +242,7 @@ export function construireTerrain(data: IleData = ILE): Terrain {
     });
     if (rond) pointsDeVue.push({ x: b.x, y: b.y, nom: b.nom });
   };
-  for (const { carte, nom: ou, id: cid } of SOUS_CARTES) {
+  for (const { carte, nom: ou, id: cid } of sous) {
     for (const b of carte.batiments) {
       if (AVEC_MURS.has(b.type)) { poser(b, ou, cid, carte.toit?.couleur); continue; }
       if (TYPES_BATEAU.has(b.type)) { bateaux.push({ x: b.x, y: b.y, grand: b.type === 'grand_bateau', nom: b.nom, carte: cid, ref: b.ref, dort: b.dort }); continue; }

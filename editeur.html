@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Éditeur de carte — Grand Theft Poule</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #1b1712; color: #f3ecd9; font: 13px 'DejaVu Sans', sans-serif; overflow: hidden; }
+      #ecran { position: absolute; left: 0; top: 0; right: 340px; bottom: 0; }
+      #ecran canvas { display: block; width: 100%; height: 100%; }
+      #barre { position: absolute; top: 0; right: 0; width: 340px; bottom: 0; background: #241d15; border-left: 2px solid #5a4a30; overflow-y: auto; padding: 10px 12px; box-sizing: border-box; }
+      h1 { font: bold 16px 'DejaVu Serif', serif; color: #f6d28a; margin: 0 0 6px; }
+      h2 { font: bold 13px 'DejaVu Serif', serif; color: #f6d28a; margin: 14px 0 6px; border-top: 1px solid #4a3d28; padding-top: 10px; }
+      button { background: #3b3f42; color: #fff; border: 1px solid #5f6467; border-radius: 4px; padding: 4px 8px; margin: 2px 2px 2px 0; cursor: pointer; font: inherit; }
+      button:hover { background: #4b5154; }
+      button.actif { background: #8a5a2c; border-color: #f6d28a; }
+      button.danger { background: #6b2a22; }
+      label { display: inline-block; margin: 1px 8px 1px 0; cursor: pointer; }
+      textarea { width: 100%; height: 150px; box-sizing: border-box; background: #15110c; color: #f3ecd9; border: 1px solid #5a4a30; font: 12px monospace; }
+      select { background: #15110c; color: #f3ecd9; border: 1px solid #5a4a30; font: inherit; }
+      .petit { color: #b8ab8c; font-size: 12px; line-height: 1.45; }
+      .ok { color: #9fd48a; } .ko { color: #ff9a86; }
+      #etat { position: absolute; left: 10px; bottom: 10px; background: rgba(20,16,10,0.85); padding: 6px 10px; border-radius: 4px; pointer-events: none; }
+      #aide-outil { position: absolute; left: 10px; top: 10px; background: rgba(20,16,10,0.85); padding: 6px 10px; border-radius: 4px; pointer-events: none; max-width: 60%; }
+      ul { margin: 4px 0; padding-left: 18px; } li { margin: 2px 0; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <div id="ecran"><canvas id="toile"></canvas><div id="aide-outil"></div><div id="etat"></div></div>
+    <div id="barre">
+      <h1>🗺 Éditeur de carte</h1>
+      <div class="petit">Tu retouches les vraies cartes du jeu (<code>docs/donnees/cartes/</code>). Le fond est l'île telle que le jeu la construit : elle se recalcule après chaque retouche. Ton travail est gardé dans ce navigateur ; quand tu as fini, <b>télécharge</b> et envoie-moi le fichier.</div>
+
+      <h2>Outils</h2>
+      <div id="outils"></div>
+      <div id="choix-batiment" class="petit" style="display:none">Sorte : <select id="type-batiment"></select></div>
+
+      <h2>Ce qu'on montre</h2>
+      <div id="calques"></div>
+
+      <h2>La sélection</h2>
+      <div id="selection" class="petit">Rien (clique sur un élément).</div>
+
+      <h2>Vérifier</h2>
+      <button id="verifier">🚶 Les accès à pied depuis la plage</button>
+      <div id="verif" class="petit"></div>
+
+      <h2>Enregistrer</h2>
+      <div id="modifs" class="petit"></div>
+      <button id="telecharger">⬇ Télécharger mes cartes (un fichier)</button>
+      <button id="annuler-tout" class="danger">Tout effacer (repartir des cartes du jeu)</button>
+
+      <h2>Comment faire</h2>
+      <div class="petit">
+        <b>Molette</b> : zoomer · <b>glisser le fond</b> (ou clic droit) : se déplacer · <b>clic</b> : choisir un élément · <b>glisser</b> un élément ou un de ses points : le déplacer · <b>double-clic</b> sur un trait choisi : ajouter un point · <b>clic droit</b> sur un point : l'enlever · <b>Suppr</b> : enlever l'élément · <b>Ctrl+Z</b> / <b>Ctrl+Y</b> : annuler / refaire · <b>Échap</b> : arrêter.
+        <br>Tracer : chaque clic pose un point ; <b>Entrée</b> ou double-clic pour finir.
+        <br>Un nouvel élément va dans la sous-carte où tu cliques (les cadres pointillés) ; une route, un pont : sur l'île.
+      </div>
+    </div>
+    <script type="module" src="/src/editeur/main.ts"></script>
+  </body>
+</html>

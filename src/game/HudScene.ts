@@ -203,7 +203,7 @@ export class HudScene extends Phaser.Scene {
         `temps : ×${tr.vitesseTemps} (+ / -) · H : une heure de plus · O : +100 œufs d'or · K : devenir roi ici · J : devenir capitaine ici`,
         `Maj : courir ×8 · G : traverser les murs (${tr.fantome ? 'oui' : 'non'}) · B : la vue des PNJ (${tr.vues ? 'oui' : 'non'})`,
         'M : la carte de l\'île, avec la poule 🐔 (clic : y aller) · L : les scénarios de test',
-        'clic sur un habitant : le suivre',
+        'clic sur un habitant : le suivre · l\'éditeur de carte : …/v0.3/editeur.html',
         `trésors : plaines ${oeufs(m.economie.tresors.plaines)} · port ${oeufs(m.economie.tresors.port)} · montagnes ${oeufs(m.economie.tresors.montagnes)}`,
         ...(() => {
           const pop = population(m.societe, m.habitants, m.horloge), st = m.societe.stats;

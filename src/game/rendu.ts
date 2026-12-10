@@ -219,5 +219,5 @@ export function dessinerCarte(ctx: CanvasRenderingContext2D, t: Terrain, pas: nu
   const U = 1 / (t.tuile * pas);
   ctx.fillStyle = '#4f7d3a'; for (const a of t.arbres) if (a.sorte === 2 || hash(a.x, a.y) > 0.6) ctx.fillRect((a.x - t.x0) * U, (a.y - t.y0) * U, 1, 1);
   ctx.fillStyle = '#9c8463'; for (const p of t.pics) ctx.fillRect((p.x - t.x0) * U - 1, (p.y - t.y0) * U - 1, 2, 2);
-  ctx.fillStyle = '#6b3a1c'; for (const b of t.batiments) ctx.fillRect((b.x - t.x0) * U - 1, (b.y - t.y0) * U - 1, Math.max(2, b.w * U), Math.max(2, b.h * U));
+  ctx.fillStyle = '#6b3a1c'; for (const b of t.batiments) { const w = Math.max(2, b.w * U), h = Math.max(2, b.h * U); ctx.fillRect((b.x - t.x0) * U - w / 2, (b.y - t.y0) * U - h / 2, w, h); }
 }

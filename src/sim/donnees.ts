@@ -36,6 +36,8 @@ interface SousCarte {
   clairieres?: Pt[][]; zones_libres?: Pt[][];
   chemins?: { points: Pt[]; sentier?: boolean }[];
   toit?: { nom: string; couleur: string };
+  /** Les torches (posées avec l'éditeur de carte ; le jeu les éclairera la nuit, à venir). */
+  torches?: Pt[];
 }
 
 export const ILE = ileJson as unknown as IleData;

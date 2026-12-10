@@ -14,6 +14,8 @@ export interface Depot {
   maison?: string;
   /** Qui est parti le chercher (pour le royaume : un intendant). */
   vaChercher?: string;
+  /** Celui qui l'a laissé là (la poule abandonnée : il ne la reprend pas). */
+  laissePar?: string;
 }
 export interface Depots { liste: Depot[]; prochain: number }
 export const nouveauxDepots = (): Depots => ({ liste: [], prochain: 1 });

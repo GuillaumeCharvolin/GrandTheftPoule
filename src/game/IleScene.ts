@@ -251,6 +251,7 @@ export class IleScene extends Phaser.Scene {
     for (const d of this.monde.economie.depots.liste) {
       if (d.sorte !== 'tombe') continue;
       const x = d.point[0] * PXU, y = d.point[1] * PXU, u = 0.03 * PXU;
+      if (this.monde.economie.pouleChez === `depot:${d.n}`) { this.tombes.fillStyle(0xf6d28a).fillCircle(x, y, u * 1.6).lineStyle(1.5, 0x3a2a10).strokeCircle(x, y, u * 1.6); continue; }
       this.tombes.fillStyle(0x8a8a8a).fillRect(x - u, y - u * 1.4, u * 2, u * 2.6).lineStyle(1, 0x3a3a3a).strokeRect(x - u, y - u * 1.4, u * 2, u * 2.6);
       this.tombes.lineStyle(1.5, 0x3a3a3a).lineBetween(x, y - u, x, y + u * 0.6).lineBetween(x - u * 0.5, y - u * 0.4, x + u * 0.5, y - u * 0.4);
     }

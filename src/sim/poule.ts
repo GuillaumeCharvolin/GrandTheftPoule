@@ -11,6 +11,7 @@ import { REGLAGES } from './reglages';
 import type { Pt } from './geo';
 import { acte } from './relations';
 import { personne } from './societe';
+import { auTresor } from './societe/pouvoir';
 import { lireHeure } from './temps';
 import { a } from './traits';
 
@@ -22,14 +23,17 @@ export interface EtatPoule {
   /** Le royaume qui l'a perdue et la cherche (« retrouver la poule », un haut fait). */
   cherchee: string | null;
   journal: string[];
+  /** Une affaire en cours (après les tests de la V2 : rien à distance) : le détenteur usé qui va la vendre, le roi qui va la racheter. */
+  affaire?: { sorte: 'vente' | 'rachat'; vendeur: string; acheteur: string; prix: number; depuis: number } | null;
 }
-export const nouvellePoule = (): EtatPoule => ({ usure: 0, connue: { plaines: '', port: '', montagnes: '' }, cherchee: null, journal: [] });
+export const nouvellePoule = (): EtatPoule => ({ usure: 0, connue: { plaines: '', port: '', montagnes: '' }, cherchee: null, journal: [], affaire: null });
 
 /** Qui la tient : le joueur, un habitant, ou le trésor d'un royaume (personne). */
 export function detenteur(m: Monde): { joueur: boolean; h: Habitant | null; royaume: string } {
   const id = m.economie.pouleChez;
   if (id === 'joueur') return { joueur: true, h: null, royaume: '' };
   if (id.startsWith('royaume:')) return { joueur: false, h: null, royaume: id.slice(8) };
+  if (id.startsWith('depot:')) return { joueur: false, h: null, royaume: '' };
   const h = m.habitants.find((x) => x.p.id === id) ?? null;
   return { joueur: false, h, royaume: h?.p.royaume ?? 'hors' };
 }
@@ -38,6 +42,8 @@ export function ouEstLaPoule(m: Monde): Pt | null {
   const d = detenteur(m);
   if (d.joueur) return [m.joueur.x, m.joueur.y];
   if (d.h) return [d.h.x, d.h.y];
+  const dep = depotDeLaPoule(m);
+  if (dep) return dep.point;
   const roi = roiDe(m, d.royaume);
   return roi ? [roi.x, roi.y] : null;
 }
@@ -61,52 +67,95 @@ export function donner(m: Monde, a: string, raison: string): void {
   noterPoule(m, `la poule passe ${a === 'joueur' ? 'au naufragé' : `à ${apres.h ? nom(apres.h) : a}`} (${raison})`);
 }
 
-/** Chaque matin : l'usure de celui qui la tient (décidé : bien plus vite selon qui l'on est ; les rois la gardent le plus longtemps). */
+/** Le tas où elle a été abandonnée (V2), s'il y en a un. */
+export const depotDeLaPoule = (m: Monde) => (m.economie.pouleChez.startsWith('depot:') ? m.economie.depots.liste.find((d) => `depot:${d.n}` === m.economie.pouleChez) : undefined);
+
+/** Chaque matin : l'usure de celui qui la tient (décidé : un concept de jeu, une stat qui monte tant que ça dure ; bien plus vite selon qui
+ *  l'on est ; les rois la gardent le plus longtemps). Usé, il va la vendre au plus offrant (à pied : décidé, rien à distance) ; s'il ne
+ *  trouve personne et s'use encore, il finit par l'abandonner là où il est (le premier qui passe la ramasse). */
 export function userPoule(m: Monde): void {
   const d = detenteur(m);
   if (d.joueur || !d.h) return;
   const h = d.h, U = P.usure;
   const vitesse = estRoi(h) ? U.roi : h.p.role === 'noblesse' ? U.noble : h.p.role === 'bandit' ? U.bandit : h.p.role === 'marchand' ? U.marchand : h.p.role === 'garde' ? U.garde : U.autre;
   m.poule.usure += vitesse * (a(h.vie.traits, 'courageux') ? 0.7 : a(h.vie.traits, 'peureux') ? 1.5 : 1);
-  if (m.poule.usure < 100) return;
-  // Usé : il la vend au plus offrant (décidé ; pas à la guilde). Un roi la vend à un autre roi ; les autres d'abord à leur roi.
+  if (m.poule.usure >= P.usureAbandon && !estRoi(h)) { abandonner(m, h); return; }
+  if (m.poule.usure < 100 || m.poule.affaire) return;
+  // Le plus offrant (pas la guilde) : un roi (il paie au trésor, chez lui), sinon un marchand (de sa bourse).
   const offres = (['plaines', 'port', 'montagnes'] as const).map((r) => ({ r, roi: roiDe(m, r) })).filter((x) => x.roi && x.roi !== h)
     .map((x) => ({ ...x, prix: Math.min(prixPoule(), Math.floor(m.economie.tresors[x.r] * P.partDuTresor)) })).filter((x) => x.prix > 0)
     .sort((x, y) => y.prix - x.prix);
-  const marchand = m.habitants.filter((x) => !x.eco.mort && x.p.role === 'marchand' && x.p.royaume !== 'hors').sort((x, y) => y.eco.bourse - x.eco.bourse)[0];
+  const marchand = m.habitants.filter((x) => peutAgir(x, m.horloge.t) && x.p.role === 'marchand' && x.p.royaume !== 'hors').sort((x, y) => y.eco.bourse - x.eco.bourse)[0];
   const o = offres[0];
-  if (o && (!marchand || o.prix >= marchand.eco.bourse * 0.8 || h.p.role !== 'bandit')) {
-    m.economie.tresors[o.r] -= o.prix; payer(m, h, o.prix);
-    donner(m, o.roi!.p.id, `vendue au roi ${o.roi!.p.prenom} (${o.r}) pour ${o.prix} œufs d'or : ${nom(h)} était usé${h.p.genre === 'F' ? 'e' : ''}`);
-  } else if (marchand) {
-    const prix = Math.floor(marchand.eco.bourse * 0.8); marchand.eco.bourse -= prix; payer(m, h, prix);
-    donner(m, marchand.p.id, `vendue au marchand ${nom(marchand)} pour ${prix} œufs d'or : ${nom(h)} était usé${h.p.genre === 'F' ? 'e' : ''}`);
-  }
+  if (o && (!marchand || o.prix >= marchand.eco.bourse * 0.8 || h.p.role !== 'bandit')) m.poule.affaire = { sorte: 'vente', vendeur: h.p.id, acheteur: o.roi!.p.id, prix: o.prix, depuis: m.horloge.t };
+  else if (marchand) m.poule.affaire = { sorte: 'vente', vendeur: h.p.id, acheteur: marchand.p.id, prix: Math.floor(marchand.eco.bourse * 0.8), depuis: m.horloge.t };
+  if (m.poule.affaire) noterPoule(m, `${nom(h)}, usé${h.p.genre === 'F' ? 'e' : ''}, part vendre la poule à ${nom(m.habitants.find((x) => x.p.id === m.poule.affaire!.acheteur)!)}`);
 }
-/** Le vendeur est payé (un roi : au trésor). */
-function payer(m: Monde, h: Habitant, prix: number): void { if (estRoi(h)) m.economie.tresors[h.p.royaume] += prix; else h.eco.bourse += prix; }
+/** L'abandonner là où l'on est : un tas que le premier venu ramasse. */
+function abandonner(m: Monde, h: Habitant): void {
+  const d = { n: m.economie.depots.prochain++, sorte: 'tombe' as const, nom: 'la poule abandonnée', point: [h.x, h.y] as Pt, sac: { taille: 'sac_marchand' as const, cases: Array(4).fill(null) }, bourse: 0, proprietaire: null, laissePar: h.p.id };
+  m.economie.depots.liste.push(d);
+  m.economie.pouleChez = `depot:${d.n}`; m.poule.usure = 0; m.poule.affaire = null;
+  noterPoule(m, `${nom(h)}, à bout, abandonne la poule (là où ${h.p.genre === 'F' ? 'elle' : 'il'} est)`);
+}
 
-/** Chaque jour : le roi rachète la poule à qui la tient dans son royaume (décidé : jusqu'à aller négocier lui-même) ; le chef de bande la prend aux siens. */
+/** Chaque jour : le roi rachète la poule à qui la tient dans son royaume (décidé : il va négocier lui-même ; il prend l'argent au trésor) ;
+ *  le chef de bande la prend aux siens quand ils se retrouvent. */
 export function convoitises(m: Monde): void {
   const d = detenteur(m);
-  if (d.joueur || !d.h) return;
+  if (d.joueur || !d.h || m.poule.affaire) return;
   const h = d.h;
-  if (h.p.role === 'bandit' && h.p.grade !== 'chef') {
-    const chef = m.habitants.find((x) => !x.eco.mort && x.p.role === 'bandit' && x.p.grade === 'chef' && x.p.maison === h.p.maison);
-    if (chef) donner(m, chef.p.id, `le chef ne négocie pas avec les siens : il la prend`);
-    return;
-  }
+  if (h.p.role === 'bandit' && h.p.grade !== 'chef') return; // (voir affaires : le chef la prend quand ils se retrouvent)
   if (estRoi(h) || h.p.role === 'bandit') return;
   const roi = roiDe(m, h.p.royaume);
-  if (!roi || !m.poule.connue[h.p.royaume]) return;
+  if (!roi || !m.poule.connue[h.p.royaume] || !peutAgir(roi, m.horloge.t) || !auTresor(m.societe, roi, roi.p.royaume)) return;
   const offre = Math.min(prixPoule(), Math.floor(m.economie.tresors[h.p.royaume] * P.partDuTresor));
-  // Il va le voir lui-même (on le voit traverser le royaume) ; l'autre accepte si l'offre est belle, ou s'il est déjà un peu usé.
-  roi.vie.mission = { activite: `va racheter la poule (chez ${h.p.prenom})`, bulle: '🐔', vers: [[h.x, h.y]], tournee: false, heures: [10, 16], raison: `Quand le roi sait qui tient la poule · Alors il va la racheter lui-même` };
-  if (offre >= prixPoule() * P.offreAcceptee || m.poule.usure >= P.usurePourVendre) {
-    m.economie.tresors[h.p.royaume] -= offre; h.eco.bourse += offre;
-    roi.vie.mission = null;
-    donner(m, roi.p.id, `rachetée par le roi ${roi.p.prenom} pour ${offre} œufs d'or`);
+  if (offre <= 0) return;
+  m.economie.tresors[h.p.royaume] -= offre; roi.eco.bourse += offre;
+  m.poule.affaire = { sorte: 'rachat', vendeur: h.p.id, acheteur: roi.p.id, prix: offre, depuis: m.horloge.t };
+  noterPoule(m, `le roi ${roi.p.prenom} (${roi.p.royaume}) part racheter la poule à ${nom(h)} (${offre} œufs d'or)`);
+}
+
+/** À chaque pas : l'affaire en cours se fait sur place ; la poule abandonnée, le premier qui passe la ramasse ; le chef la prend aux siens. */
+export function affairesDeLaPoule(m: Monde): void {
+  const t = m.horloge.t, f = m.poule.affaire;
+  // Le chef de bande la prend aux siens quand ils se retrouvent (décidé : il ne négocie pas).
+  const d0 = detenteur(m);
+  if (d0.h && d0.h.p.role === 'bandit' && d0.h.p.grade !== 'chef') {
+    const chef = m.habitants.find((x) => peutAgir(x, t) && x.p.role === 'bandit' && x.p.grade === 'chef' && x.p.maison === d0.h!.p.maison);
+    if (chef && Math.hypot(chef.x - d0.h.x, chef.y - d0.h.y) < 2) donner(m, chef.p.id, `le chef ne négocie pas avec les siens : il la prend`);
   }
+  // La poule abandonnée : le premier qui passe (et peut agir) la ramasse.
+  const tas = depotDeLaPoule(m);
+  if (tas) {
+    const qui = m.habitants.find((x) => x.p.id !== tas.laissePar && peutAgir(x, t) && Math.hypot(x.x - tas.point[0], x.y - tas.point[1]) < 1);
+    if (qui) { m.economie.depots.liste.splice(m.economie.depots.liste.indexOf(tas), 1); qui.eco.bourse += tas.bourse; tas.bourse = 0; donner(m, qui.p.id, `ramassée là où on l'avait abandonnée`); }
+  }
+  if (!f) return;
+  const v = m.habitants.find((x) => x.p.id === f.vendeur), a = m.habitants.find((x) => x.p.id === f.acheteur);
+  const fin = (texte?: string) => {
+    if (f.sorte === 'rachat' && a && !a.eco.mort) { a.eco.pourTresor = (a.eco.pourTresor ?? 0) + Math.min(f.prix, a.eco.bourse); a.vie.mission = null; }
+    if (v?.vie.mission?.activite.startsWith('va vendre la poule')) v.vie.mission = null;
+    m.poule.affaire = null;
+    if (texte) noterPoule(m, texte);
+  };
+  if (!v || !a || !peutAgir(v, t) || !peutAgir(a, t) || m.economie.pouleChez !== v.p.id || t - f.depuis > 2 * REGLAGES.dureeJournee) { fin(); return; }
+  // Qui marche : le vendeur va à l'acheteur (une vente) ; le roi va au vendeur (un rachat).
+  const marche = f.sorte === 'vente' ? v : a, cible = f.sorte === 'vente' ? a : v;
+  marche.vie.mission = { activite: f.sorte === 'vente' ? `va vendre la poule (à ${cible.p.prenom})` : `va racheter la poule (chez ${cible.p.prenom})`, bulle: '🐔', vers: [[cible.x, cible.y]], tournee: false, heures: [7, 21],
+    raison: f.sorte === 'vente' ? `Quand ${marche.p.genre === 'F' ? 'elle' : 'il'} est usé${marche.p.genre === 'F' ? 'e' : ''} · Alors ${marche.p.genre === 'F' ? 'elle' : 'il'} va la vendre au plus offrant` : `Quand le roi sait qui tient la poule · Alors il va la racheter lui-même` };
+  if (Math.hypot(v.x - a.x, v.y - a.y) > 1.5) return;
+  // Sur place : le roi paie (au trésor s'il y est, sinon de ce qu'il porte), le marchand de sa bourse ; un rachat n'est accepté que si l'offre est belle, ou le détenteur un peu usé.
+  if (f.sorte === 'rachat' && !(f.prix >= prixPoule() * P.offreAcceptee || m.poule.usure >= P.usurePourVendre)) { fin(`${nom(v)} refuse de vendre la poule au roi ${a.p.prenom}`); return; }
+  const roi = estRoi(a), paieAuTresor = roi && f.sorte === 'vente' && auTresor(m.societe, a, a.p.royaume);
+  const prix = Math.min(f.prix, paieAuTresor ? m.economie.tresors[a.p.royaume] : a.eco.bourse);
+  if (paieAuTresor) m.economie.tresors[a.p.royaume] -= prix; else a.eco.bourse -= prix;
+  v.eco.bourse += prix;
+  m.poule.affaire = null;
+  if (a.vie.mission?.activite.startsWith('va racheter')) a.vie.mission = null;
+  if (v.vie.mission?.activite.startsWith('va vendre la poule')) v.vie.mission = null;
+  donner(m, a.p.id, `${f.sorte === 'vente' ? 'vendue' : 'rachetée'} par ${nom(v)} à ${nom(a)} pour ${prix} œufs d'or`);
+  if (f.sorte === 'rachat' && a.eco.bourse > 0) a.eco.pourTresor = (a.eco.pourTresor ?? 0) + Math.max(0, f.prix - prix);
 }
 
 /** À chaque pas : on la voit chez qui la tient (un roi la garde au château ; les autres l'emportent avec eux) ; un garde qui la voit le dit à son roi. */

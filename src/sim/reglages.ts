@@ -277,6 +277,8 @@ export const REGLAGES = {
    *  on la voit à moins de… unités ; l'usure par jour selon qui la tient (décidé : les rois la gardent le plus longtemps). */
   poule: {
     valeurEnJours: 40, partDuTresor: 0.5, offreAcceptee: 0.8, usurePourVendre: 40, recompense: 0.3, voir: 3,
+    /** Usé au-delà de… (sans avoir trouvé d'acheteur), il l'abandonne là où il est (décidé : « ou même l'abandonner au bout d'un moment »). */
+    usureAbandon: 250,
     usure: { roi: 0.5, noble: 1.5, bandit: 2.5, marchand: 6, garde: 6, autre: 8 },
   },
   /** Le prologue (V1, décidé : le monde tourne sans le joueur avant qu'il n'arrive ; « une à deux années ») : … jours. */

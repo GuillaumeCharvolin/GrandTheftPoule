@@ -12,7 +12,7 @@ import { avancerLoi, combatsDuJoueur, oublierFautes } from './loi';
 import { arrestations, avancerEmbuscades, deciderEmbuscades, misere, retours } from './bandes';
 import { combatsEntrePnj } from './combat';
 import { avancerRaids, declarerOuFaireLaPaix, gardesEnGuerre, humeurDesRois, lancerRaids } from './guerre';
-import { convoitises, nouvellePoule, userPoule, voirLaPoule, type EtatPoule } from './poule';
+import { affairesDeLaPoule, convoitises, nouvellePoule, userPoule, voirLaPoule, type EtatPoule } from './poule';
 import { succession } from './cour';
 import { marcher, placeLibre, type Corps } from './marcher';
 import { REGLAGES } from './reglages';
@@ -156,6 +156,7 @@ export function unPas(m: Monde, pas: number): void {
   avancerLoi(m); avancerEmbuscades(m); arrestations(m); combatsEntrePnj(m);
   // La guerre (V2).
   avancerRaids(m); gardesEnGuerre(m);
+  affairesDeLaPoule(m);
   if (!m.enPrologue) { combatsDuJoueur(m); voirLaPoule(m); }
   if (m.economie.ponteJoueur) { m.joueur.bourse += m.economie.ponteJoueur; m.evenements.push(`🐔 La poule a pondu : +${m.economie.ponteJoueur} œufs d'or.`); m.economie.ponteJoueur = 0; }
   const heureAbs = Math.floor(m.horloge.t / (REGLAGES.dureeJournee / 24));

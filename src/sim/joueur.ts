@@ -11,6 +11,7 @@ import { noterJournal, voir, voirZone } from './carnet';
 import { acte } from './relations';
 import { cibleProche, crime, estBanni, estKo, temoins, volIci } from './loi';
 import { coffreDe, prendre as prendreAuDepot, ranger, type Depot } from './depots';
+import { donner } from './poule';
 import type { Habitant } from './habitants';
 import { endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
@@ -315,6 +316,14 @@ export function utiliserDepot(m: Monde, d: Depot): string {
     return objets ? `Tu reprends ${objets} objet${objets > 1 ? 's' : ''} de ton coffre.` : 'Ton coffre est vide (ou ton sac est plein).';
   }
   const a = d.proprietaire === 'joueur' || d.proprietaire === null, nom = d.nom;
+  // La poule abandonnée : on la ramasse (V2).
+  if (m.economie.pouleChez === `depot:${d.n}`) {
+    if (!j.sac.cases.some((c) => !c)) return 'Plus de place dans ton sac pour la poule.';
+    j.bourse += d.bourse; const oeufs = d.bourse; d.bourse = 0;
+    m.economie.depots.liste.splice(m.economie.depots.liste.indexOf(d), 1);
+    donner(m, 'joueur', 'ramassée par le naufragé, là où on l\'avait abandonnée');
+    return `Tu ramasses la poule${oeufs ? ` (et ${oeufs} œufs d'or pondus là)` : ''} !`;
+  }
   const { oeufs, objets } = prendreAuDepot(m.economie.depots, d, j.sac, j, false);
   const texte = `Tu prends ${[oeufs ? `${oeufs} œufs d'or` : '', objets ? `${objets} objet${objets > 1 ? 's' : ''}` : ''].filter(Boolean).join(' et ') || 'rien (ton sac est plein)'} (${nom}).`;
   if (a) return texte;

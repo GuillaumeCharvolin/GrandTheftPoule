@@ -613,12 +613,13 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
   if (h24 === 6) {
     // Personne ne la tient (« royaume:… ») : elle pond au trésor de ce royaume.
     // V1 : elle pond chez qui la tient (décidé) : un roi, au trésor ; le joueur, dans sa bourse ; les autres, dans leur bourse.
+    // (Après les tests de la V2, décidé : elle pond chez qui la tient ; le roi met les œufs de côté pour le trésor et les y dépose dès qu'il peut.)
     if (eco.pouleChez.startsWith('royaume:')) eco.tresors[eco.pouleChez.slice(8)] += E.ponte;
     else if (eco.pouleChez === 'joueur') eco.ponteJoueur += E.ponte;
+    else if (eco.pouleChez.startsWith('depot:')) { const d = eco.depots.liste.find((x) => `depot:${x.n}` === eco.pouleChez); if (d) d.bourse += E.ponte; }
     else {
       const qui = habitants.find((h) => h.p.id === eco.pouleChez);
-      if (qui && qui.p.role === 'noblesse' && qui.p.royaume !== 'hors') eco.tresors[qui.p.royaume] += E.ponte; // (même le matin où il meurt : la poule pond)
-      else if (qui) qui.eco.bourse += E.ponte;
+      if (qui) { qui.eco.bourse += E.ponte; if (qui.p.role === 'noblesse' && qui.p.grade === 'roi' && qui.p.royaume !== 'hors') qui.eco.pourTresor = (qui.eco.pourTresor ?? 0) + E.ponte; }
     }
   }
   // La paie du matin. Avec la société, c'est le capitaine qui la porte à chacun (décidé : c'est son travail) ;

@@ -8,7 +8,12 @@
 - **Les témoins** : ceux qui voient la scène (éveillés, qui regardent par là, sans mur entre eux : `vue.ts`). Le témoin le plus proche **crie et court prévenir un garde** (on peut le rattraper ; assommé, il perd le fil) ; un garde qui voit sait tout de suite. Les bandits ne dénoncent pas.
 - **Les étoiles**, à la GTA, par royaume : 1 vol, 2 agression, 3 meurtre = **banni** (poursuivi à vue, plus de commerce ni de place dans le royaume, libre ailleurs ; **le roi peut pardonner** s'il apprécie). L'alerte retombe d'une étoile tous les `joursPourOublier` jours sans faute, sauf le bannissement. Un crime hors d'un royaume relève du royaume dont un garde l'apprend.
 - **Les gardes** somment le recherché de se rendre (se rendre / fuir / se battre) ; le banni, ils le poursuivent. Ils arrêtent les bandits recherchés qu'ils voient, s'ils sont les plus forts.
-- *Décidé (retours V2)* : **arrêté, on perd tout ce qu'on porte** ; « se rendre » seulement **au contact d'un garde**, le jeu attend la réponse ; **le roi est au-dessus des lois** (régression : il se fait encore arrêter). **Le vol** : trop facile, mais **on n'y touche pas pour l'instant** (pas de vol qui échoue au hasard : à concevoir).
+- **Se rendre** (fait, après les tests de la V2) : le garde qui voit un recherché **vient jusqu'à lui** ; c'est **à son contact** (`loi.contactSommation`) qu'il le somme de se rendre, et le jeu attend la réponse. **Arrêté (se rendre, ou assommé par un garde), on perd tout ce qu'on porte** (`saisir`) : l'or, le garde le porte au trésor ; les affaires vont au **coffre des saisies** de la caserne (on peut les y reprendre : un vol) ; la poule, au roi. L'agression et le meurtre : le cachot jusqu'au matin en plus. **Le roi est au-dessus des lois** dans son royaume. **Le vol** : trop facile, mais on n'y touche pas pour l'instant (pas d'échec au hasard : à concevoir).
+
+## Les maisons fermées, les coffres (comme le MVP ; après les tests de la V2)
+- **La maison d'un autre est fermée à clé** quand il n'y a personne dedans, ou la nuit : le joueur n'y entre pas (`maisonFermee`, `interditAuJoueur`).
+- **Crocheter la porte** (ajout de Claude, pour que le coffre d'une maison vide se vole) : un moment (`loi.crochet`), et **ça s'entend** (les voisins tout près, même de dos) ; ensuite la porte reste ouverte un moment pour lui.
+- **Le coffre** se voit au milieu de chaque maison ; le fouiller est un vol si on le voit, et **un dormeur à côté se réveille** (`loi.reveil`).
 
 ## Voler (V, comme le MVP)
 De dos (ou sur quelqu'un d'endormi, d'assommé) : sa bourse (une part, `larcin`) ou la poule. La victime ne s'en aperçoit pas ; les autres, s'ils regardent. De face : « il te voit venir ». Avant d'agir, le cercle jaune montre la cible, les touches et les témoins ; l'œil jaune au-dessus de ceux qui verraient, rouge au-dessus de ceux qui ont vu.
@@ -16,7 +21,7 @@ De dos (ou sur quelqu'un d'endormi, d'assommé) : sa bourse (une part, `larcin`)
 ## Le combat (comme le MVP, décidé)
 - **On s'approche, on frappe au contact** (`allonge` ; le joueur `allongeJoueur`, devant lui) : les PV baissent ; **à 0, assommé** (`koHeures`) ; **achever un assommé, c'est le tuer**. Hors des raids, **on ne meurt pas en tombant** ; **dans un raid, une fois sur dix** (la seule exception au « pas de hasard sur les conséquences »).
 - Les coups : à mains nues, plus fort avec une épée (qui s'use à chaque coup), bretteur, fort. Les PV : selon fort, frêle, vieux. Dormir soigne.
-- **Qui rend les coups** : le garde, le bandit, le courageux, le fort ; **les autres fuient**. *Retours V2 : quand on les bouscule, tous fuient : selon les traits, certains devraient riposter.*
+- **Qui rend les coups** (`combattant`, après les tests de la V2) : le garde, le bandit, le courageux, le fort jusqu'au bout ; le peureux fuit tout de suite ; **les autres ripostent tant qu'ils ont plus de la moitié de leurs forces, puis s'enfuient**. Devant une troupe (un raid), seuls les gens d'armes, les courageux et les forts tiennent tête (`homeDArmes`).
 - Ce qui se passe quand quelqu'un tombe dépend de qui a lancé le combat (`quandIlTombe`) : voler (embuscade), arrêter (un recherché, au cachot), capturer (un raid : prisonnier).
 
 ## Les bandes (trois camps, chacun son chef)

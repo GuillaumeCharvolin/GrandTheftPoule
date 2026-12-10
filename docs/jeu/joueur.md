@@ -3,10 +3,10 @@
 **Code** : `joueur.ts` (récolter, acheter, vendre, l'ardoise, dormir, les panneaux, fabriquer, attendre, les dépôts, l'étal, les chantiers), `ordres.ts` (le joueur chef), `monde.ts` (`avancer`, le poste du garde, `joueurPeutAgir`), `sauvegarde.ts`, `scenarios.ts` ; affichage : `src/game/IleScene.ts` (le monde, les touches du monde), `HudScene.ts` (le HUD, les panneaux, la triche), `panneaux.ts` (sac, boutique, ardoise, dialogue, fabriquer, attendre), `carnet.ts` (Tab), `stockage.ts` (IndexedDB).
 
 ## Le départ
-Le naufragé débarque sur la plage des plaines, à 7 h, **sans rien** (ni trait, ni place), après un prologue où l'île vit sans lui. *Décidé (retours V2) : une graine à la place du prologue.*
+Le naufragé débarque sur la plage des plaines, à 7 h, **sans rien** (ni trait, ni place). **Chaque nouvelle partie a sa graine** (décidé, à la place du prologue) : elle change le départ (qui tient la poule, la fortune de chacun, le hasard des choix des PNJ) ; `?graine=…` rejoue la même ; N la rappelle.
 
 ## Les touches
-ZQSD / flèches : marcher · **E** : agir (parler, commercer, lire l'ardoise, dormir chez soi, monter sur un point de vue, une tombe, son coffre, son étal) · **tenir E** : récolter (à sa place avec son outil ; ailleurs, à la main, lentement) ou travailler au chantier · **V** : voler (de dos) · **Espace** : frapper · **I** : le sac · **F** : fabriquer (le temps passe) · **Tab** : le carnet · **R** : manger · **N** : attendre (une heure, midi, le soir, demain matin), recommencer la journée, nouvelle partie · Échap : fermer · **F2** : la triche.
+ZQSD / flèches : marcher · **E** : agir (parler, commercer, lire l'ardoise, dormir chez soi, monter sur un point de vue, une tombe, son coffre, son étal) · **tenir E** : récolter (à sa place avec son outil ; ailleurs, à la main, lentement) ou travailler au chantier · **V** : voler (de dos) · **Espace** : frapper · **I** : le sac · **F** : fabriquer (le temps passe) · **Tab** : le carnet · **R** : manger · **N** : attendre (une heure, midi, le soir, demain matin), recommencer la journée, nouvelle partie · **P** (ou Échap) : la pause · **M** : la grande carte (ce qu'on a découvert) · **les chiffres** : choisir dans un menu (1 à 9, puis 0) · Échap : fermer · **F2** : la triche.
 
 ## Ce qu'il peut faire
 - **Gagner sa vie** : récolter et vendre ; les commandes de l'ardoise (à la louée) ; travailler sur un chantier (payé à l'heure) ; prendre une place (à la louée) ; acheter une maison ; fabriquer.
@@ -16,13 +16,14 @@ ZQSD / flèches : marcher · **E** : agir (parler, commercer, lire l'ardoise, do
 
 ## L'interface
 Le HUD dans les coins : l'heure, le bandeau du lieu, **ce qu'on peut faire ici** (une ligne), la bourse, les messages (qui restent un moment), les textes qui montent (+12 🥚, −2 ❤), les prénoms, les cœurs quand l'avis sur toi change, la flèche du regard, le cercle jaune, l'œil. La nuit et la portée de vue.
-*Décidé (retours V2), à faire* : un écran de chargement ; **la pause** ; **des barres** (PV, faim, fatigue) ; un emplacement « équipé » (outil, arme, armure) ; **E vise ce qu'on regarde** ; **les menus au clavier** ; **M ouvre la grande carte pour tous** ; des enseignes (et leurs heures) ; le carnet refait ; des repères de rôle sur la carte (« comme des quêtes ») ; travailler / récolter en accéléré (puis un mini-jeu) ; la fatigue (payer son lit) et la bière.
+**Fait (retours V2)** : **la pause** (P, Échap) ; **les barres** de vie et de faim, toujours visibles (affamé : elle clignote) ; **« Équipé »** dans le sac (le meilleur outil du sac sert tout seul ; l'épée et ses coups) ; **la personne devant soi passe d'abord** quand on appuie sur E ; **les menus au clavier** (les petits menus, la discussion, l'ardoise sont numérotés) ; **M : la grande carte** ; **les enseignes** au-dessus des portes (🍞 ⚒ 🗡 🌿 🧵 🍺 🛡 👑, 🛒 les étals) et, devant une boutique, ses heures ou « personne au comptoir » ; l'ardoise dit clairement quand on prend (la louée, 7 h-8 h) et pourquoi une ligne est grisée.
+*À faire* : le carnet refait (à revoir avec l'utilisateur) ; des repères de rôle sur la carte (« comme des quêtes ») ; travailler / récolter en accéléré (puis un mini-jeu) ; la fatigue (payer son lit) et la bière.
 
 ## La triche (F2)
 M : la carte de l'île (clic : y aller ; la poule) · G : traverser les murs · B : la vue des PNJ · H : +1 heure · O : +100 œufs d'or · **K** : devenir roi, **J** : devenir capitaine (du royaume où l’on est) · **L** : les scénarios de test · + / − : le temps plus ou moins vite · Maj : courir · clic sur un PNJ : le suivre (sa fiche : ce qu'il fait et pourquoi) · le tableau de bord (population, or, guerre…).
 
 ## La sauvegarde
-Automatique **à l'aube** (6 h, dans le navigateur : IndexedDB) ; au lancement, on reprend sa partie ; N : « recommencer la journée » (retour à l'aube), « nouvelle partie ». Une adresse de test (`?x=…`, `?scenario=…`) ne charge ni ne sauve rien. *Bug connu (retours V2) : une partie qui ne se recharge pas, sans rien dire.*
+Automatique **à l'aube** (6 h, dans le navigateur : IndexedDB) ; au lancement, on reprend sa partie ; N : « recommencer la journée » (retour à l'aube), « nouvelle partie ». Une adresse de test (`?x=…`, `?scenario=…`) ne charge ni ne sauve rien. Une sauvegarde d'une ancienne version du jeu qui ne vit plus est écartée avec un message (« nouvelle partie »), au lieu de bloquer ; lire la sauvegarde ne bloque jamais plus de quelques secondes.
 
 ## Les scénarios de test (F2 puis L, ou `?scenario=…`)
 Chaque scénario est une fiche dans `src/sim/scenarios.ts` : un titre, le système testé, **ce qu'il prépare** (où l'on est, l'heure, son rôle, l'état du monde) et **ce qu'il faut observer**. Un test (`tests/scenarios.test.ts`) lance chacun et vérifie qu'il arrive bien ce qu'il promet. **À chaque lot, on ajoute ou met à jour les scénarios des systèmes touchés** (plus de long document à tenir à jour).

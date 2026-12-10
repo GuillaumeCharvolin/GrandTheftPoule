@@ -313,7 +313,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
     const r: Royaume = p.role === 'bandit' ? 'hors' : roy;
     // Ceux du comptoir (hors des royaumes, sauf les bandits) vendent au plus proche, où qu'il soit.
     const ici = (b: Boutique) => b.royaume === r || (roy === 'hors' && p.role !== 'bandit');
-    const acheteurs = eco.boutiques.filter((b) => ici(b) && permis(eco, h, b) && b.caisse >= 1 && !e.venduChez.includes(b.id)
+    const acheteurs = eco.boutiques.filter((b) => ici(b) && permis(eco, h, b) && ouverte(b) && b.caisse >= 1 && !e.venduChez.includes(b.id)
       && aVendre.some((id) => b.achete.includes(id) && (b.marche || (b.stock[id] ?? 0) < besoinDe(b, id))));
     acheteurs.sort((a, b) => (a.marche ? 1 : 0) - (b.marche ? 1 : 0) || dist(h, a.point) - dist(h, b.point));
     const b = acheteurs[0];
@@ -330,7 +330,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   if (sienne && heure >= 8 && heure < 11 && e.ravitailleLe !== jour) {
     e.ravitailleLe = jour;
     const manque = sienne.achete.filter((id) => (sienne.stock[id] ?? 0) < Math.min(15, besoinDe(sienne, id)));
-    const source = eco.boutiques.filter((b) => b !== sienne && b.royaume === sienne.royaume && manque.some((id) => b.vend.includes(id) && (b.stock[id] ?? 0) > 0));
+    const source = eco.boutiques.filter((b) => b !== sienne && b.royaume === sienne.royaume && ouverte(b) && manque.some((id) => b.vend.includes(id) && (b.stock[id] ?? 0) > 0));
     source.sort((a, b) => dist(h, a.point) - dist(h, b.point));
     // Sinon (personne n'en vend dans le royaume) : la boutique l'écrit sur l'ardoise (décidé : une commande est le « Sinon » d'une décision).
     for (const id of manque) if (!eco.boutiques.some((b) => b !== sienne && b.royaume === sienne.royaume && b.vend.includes(id) && (b.stock[id] ?? 0) > 0)) eco.besoins.push({ boutique: sienne, objet: id });
@@ -364,7 +364,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   if (recolte.length && p.role !== 'journalier' && e.outil.palier < 3 && heure >= 8 && heure < 17) {
     const casse = e.outil.palier === 0;
     const marge = (id: IdObjet, b: Boutique) => (casse ? prixVente(eco, b, id) : prixVente(eco, b, id) * (aLeTrait(h.vie.traits, 'économe') ? 2 : aLeTrait(h.vie.traits, 'dépensier') ? 5 : 3));
-    const offres = (ici: (b: Boutique) => boolean) => eco.boutiques.filter((b) => ici(b) && permis(eco, h, b)).flatMap((b) => OUTILS.filter((id) => (b.stock[id] ?? 0) > 0 && PALIER_OUTIL[id]! > e.outil.palier && e.bourse >= marge(id, b)).map((id) => ({ b, id })));
+    const offres = (ici: (b: Boutique) => boolean) => eco.boutiques.filter((b) => ici(b) && permis(eco, h, b) && ouverte(b)).flatMap((b) => OUTILS.filter((id) => (b.stock[id] ?? 0) > 0 && PALIER_OUTIL[id]! > e.outil.palier && e.bourse >= marge(id, b)).map((id) => ({ b, id })));
     // Dans son royaume d'abord ; sinon, là où il y en a (décidé : les outils se fabriquent dans les plaines).
     let o = offres((b) => b.royaume === roy);
     if (!o.length && casse) o = offres((b) => b.royaume !== 'hors');
@@ -396,8 +396,11 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   const encombre = [...new Set(e.sac.cases.filter((c) => c && OBJETS[c.id].sorte !== 'nourriture' && c.id !== 'arme' && !recolte.includes(c.id) && !pourUnAutre(h, c.id) && p.role !== 'marchand').map((c) => c!.id))];
   // (Et quand on manque d'argent, on vend ce qui ne sert pas : un héritage, ce qu'on a repris dans son coffre.)
   if ((libres <= 1 || e.bourse < E.journee) && encombre.length && heure >= 8 && heure < 19) {
-    const marche = eco.boutiques.filter((b) => b.marche && (b.royaume === roy || roy === 'hors') && b.caisse > 0).sort((a, b) => dist(h, a.point) - dist(h, b.point))[0];
+    // (Pas un étal où l'on est déjà allé aujourd'hui : après les tests de la V2, un marchand qui n'achetait rien voyait revenir
+    // les mêmes centaines de fois par jour.)
+    const marche = eco.boutiques.filter((b) => b.marche && (b.royaume === roy || roy === 'hors') && b.caisse > 0 && !e.venduChez.includes(b.id)).sort((a, b) => dist(h, a.point) - dist(h, b.point))[0];
     if (marche) {
+      e.venduLe = jour; e.venduChez.push(marche.id);
       e.course = { but: 'vendre', boutique: marche, quoi: encombre, activite: `va vendre ce qui l'encombre (${marche.nom})`, raison: `Quand son sac est plein · Si ${il} porte des choses qui ne lui servent pas · Alors ${il} va les vendre (${marche.nom})` };
       return;
     }
@@ -409,10 +412,11 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   if (!cuisinier && (urgence || (heure >= 18 && heure < 21 && e.achatLe !== jour && repasDansLeSac(e.sac) < E.reserveRepas + (aLeTrait(h.vie.traits, 'a connu la faim') ? REGLAGES.traits.reserveFaim : 0)))) {
     e.achatLe = jour;
     // La boutique la plus proche qui a de quoi manger : dans son royaume, ou tout près (en voyage, on mange où l'on est).
+    // (Une boutique où quelqu'un tient le stand : après les tests de la V2, on achetait à des étals que personne ne tenait.)
     const vendeurs = eco.boutiques.filter((b) => ((p.role === 'bandit' ? b.royaume === 'hors' : b.royaume === roy || roy === 'hors') || dist(h, b.point) < E.procheAilleurs)
-      && b.vend.some((id) => OBJETS[id].nourrit && id !== 'biere' && (b.stock[id] ?? 0) > 0));
+      && ouverte(b) && b.vend.some((id) => OBJETS[id].nourrit && id !== 'biere' && (b.stock[id] ?? 0) > 0));
     // Sinon (plus rien à manger chez soi, et la faim presse) : la boutique la plus proche qui en a, où qu'elle soit.
-    if (!vendeurs.length && urgence) vendeurs.push(...eco.boutiques.filter((b) => (p.role === 'bandit' ? b.royaume === 'hors' : permis(eco, h, b)) && b.vend.some((id) => OBJETS[id].nourrit && id !== 'biere' && (b.stock[id] ?? 0) > 0)));
+    if (!vendeurs.length && urgence) vendeurs.push(...eco.boutiques.filter((b) => (p.role === 'bandit' ? b.royaume === 'hors' : permis(eco, h, b)) && ouverte(b) && b.vend.some((id) => OBJETS[id].nourrit && id !== 'biere' && (b.stock[id] ?? 0) > 0)));
     vendeurs.sort((a, b) => dist(h, a.point) + (a.marche ? 2 : 0) - dist(h, b.point) - (b.marche ? 2 : 0));
     const b = vendeurs.find((b) => e.bourse >= Math.min(...b.vend.filter((id) => (b.stock[id] ?? 0) > 0 && OBJETS[id].nourrit).map((id) => prixVente(eco, b, id))));
     if (b) {
@@ -438,6 +442,13 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
 /** Faire la course, une fois arrivé. */
 function faireCourse(eco: Economie, h: Habitant): void {
   const e = h.eco, c = e.course!, b = c.boutique;
+  // Personne au stand (il est parti depuis) : on ne commerce pas avec une boutique vide ; on en cherchera une autre.
+  if (['acheter', 'vendre', 'ravitailler', 'outil', 'materiaux'].includes(c.but) && b && !b.armurerie && !ouverte(b)) {
+    if (c.but === 'acheter') e.achatLe = -1;
+    if (c.but === 'vendre' && !e.venduChez.includes(b.id)) e.venduChez.push(b.id);
+    e.course = null;
+    return;
+  }
   if (c.but === 'demander' && c.qui) {
     // Il donne un repas, s'il lui en reste plus que le sien (décidé : on ne donne que ce qu'on a en plus).
     const o = c.qui.eco, id = meilleurRepas(o.sac);

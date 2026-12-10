@@ -18,7 +18,7 @@
 - **Trois portées** : réduite (la nuit, la forêt noire), normale, grande (les points de vue). C'est le rayon de la vue du joueur (l'écran en montre autant). **Un PNJ voit un disque devant lui** dont il est le bord, d'un diamètre égal à cette portée : **rien dans son dos**. Murs, murailles et roche coupent la vue. (Voir `loi.md` : les témoins.)
 - **Les points de vue** (tours, remparts, sommets) : on y monte (E), on voit loin ; on redescend en bougeant.
 - **La nuit** : la noirceur monte le soir et baisse à l'aube ; la forêt noire est un crépuscule permanent.
-- *Décidé (retours V2)* : **des torches** à certains endroits éclairent autour d'elles la nuit ; d'un point de vue, on voit les endroits éclairés, pas plus loin autour de soi. *Bug connu* : un carré noir fin autour du champ de vision la nuit.
+- *Décidé (retours V2)* : **des torches** à certains endroits éclairent autour d'elles la nuit ; d'un point de vue, on voit les endroits éclairés, pas plus loin autour de soi. La nuit est une seule couche sombre où l'on creuse la vue (et, à venir, la lumière des torches). **D'un point de vue, la nuit, on ne voit pas plus loin** (pour les PNJ aussi).
 
 ## Les lieux, les panneaux
 - Le bandeau dit où l'on est (les camps ne se révèlent que de près).

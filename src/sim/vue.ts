@@ -15,8 +15,9 @@ const OPAQUE = new Set<number>([Sol.Mur, Sol.MurBat, Sol.Roc]);
 /** La portée de vue en un point (le rayon de la vue du joueur ; celle d'un PNJ en est le diamètre). */
 export function porteeIci(m: Monde, x: number, y: number): number {
   const P = REGLAGES.portee;
-  if (m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - x, p.y - y) < 0.6)) return P.grande;
   const sombre = Math.max(noirceurNuit(m.horloge), solA(m.terrain, x, y) === Sol.ForetDense ? REGLAGES.foretNoire.noirceur : 0);
+  // Un point de vue voit loin, de jour seulement (comme pour le joueur).
+  if (sombre <= 0.3 && m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - x, p.y - y) < 0.6)) return P.grande;
   return sombre > 0.3 ? P.reduite : P.normale;
 }
 

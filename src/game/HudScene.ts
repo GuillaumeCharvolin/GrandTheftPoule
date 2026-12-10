@@ -4,7 +4,7 @@ import { effacerSauvegarde } from './stockage';
 import { pnjProche } from '../sim/dialogue';
 import { devenir } from '../sim/ordres';
 import { portee, type Monde } from '../sim/monde';
-import { chantierIci, texteChantier, depotIci, sonEtalIci, texteDepot, aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
+import { porteFermeeIci, boutiqueFermeeProche, heuresDe, chantierIci, texteChantier, depotIci, sonEtalIci, texteDepot, aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
@@ -25,11 +25,13 @@ import { SCENARIOS, scenario } from '../sim/scenarios';
 const POLICE = 'DejaVu Sans, sans-serif', SERIF = 'DejaVu Serif, serif';
 const COULEUR_ROYAUME: Record<string, string> = { plaines: '#a07a1e', port: '#2f6a8f', montagnes: '#8a5a3c' };
 const PAS_CARTE = 4;
+/** Une barre de dix cases (de 0 à 1). */
+const barre = (k: number) => { const n = Math.max(0, Math.min(10, Math.round(k * 10))); return '▮'.repeat(n) + '▯'.repeat(10 - n); };
 
 export class HudScene extends Phaser.Scene {
   private ile!: IleScene;
   private vision!: Phaser.GameObjects.Image;
-  private ombre!: Phaser.GameObjects.Graphics;
+  private nuit!: Phaser.Textures.CanvasTexture;
   private heure!: Phaser.GameObjects.Text;
   private bandeau!: Phaser.GameObjects.Text;
   private action!: Phaser.GameObjects.Text;
@@ -64,13 +66,10 @@ export class HudScene extends Phaser.Scene {
 
   create(): void {
     this.ile = this.scene.get('ile') as IleScene;
-    // La vue : un dégradé autour du joueur, et l'ombre autour.
-    const tex = this.textures.createCanvas('vision', 512, 512)!, c = tex.getContext();
-    const g = c.createRadialGradient(256, 256, 0, 256, 256, 256);
-    g.addColorStop(0, 'rgba(8,10,24,0)'); g.addColorStop(0.55, 'rgba(8,10,24,0.15)'); g.addColorStop(1, 'rgba(8,10,24,1)');
-    c.fillStyle = g; c.fillRect(0, 0, 512, 512); tex.refresh();
-    this.vision = this.add.image(0, 0, 'vision');
-    this.ombre = this.add.graphics();
+    // La nuit (après les tests de la V2 : un liseré noir apparaissait au bord de la vue) : une seule couche sombre, où l'on creuse
+    // la vue autour du joueur (et, plus tard, la lumière des torches) ; pas de raccord, donc pas de liseré.
+    this.nuit = this.textures.createCanvas('nuit', 16, 16)!;
+    this.vision = this.add.image(0, 0, 'nuit').setOrigin(0);
     const boite = { fontFamily: POLICE, fontSize: '15px', color: '#ffffff', backgroundColor: 'rgba(30,24,16,0.72)', padding: { x: 10, y: 6 } };
     this.heure = this.add.text(12, 12, '', boite);
     this.bandeau = this.add.text(0, 14, '', { fontFamily: SERIF, fontSize: '24px', fontStyle: 'bold', color: '#ffffff', padding: { x: 18, y: 8 } }).setOrigin(0.5, 0).setAlpha(0);
@@ -87,7 +86,22 @@ export class HudScene extends Phaser.Scene {
       { fontFamily: POLICE, fontSize: '13px', color: '#f3ecd9', backgroundColor: 'rgba(20,40,30,0.82)', padding: { x: 10, y: 8 }, wordWrap: { width: 520 } }).setVisible(!!sc).setDepth(5);
     const kb = this.input.keyboard!;
     kb.on('keydown-I', () => { if (this.sac) this.fermerPanneaux(); else { this.fermerPanneaux(); this.sac = new PanneauSac(this, this.monde, (t) => this.dire(t)); } });
-    kb.on('keydown-ESC', () => this.fermerPanneaux());
+    // Échap : fermer ce qui est ouvert ; sinon, la pause (P aussi).
+    kb.on('keydown-ESC', () => { if (this.panneauOuvert && !this.pause) this.fermerPanneaux(); else this.basculerPause(); });
+    kb.on('keydown-P', () => this.basculerPause());
+    // M : la grande carte (ce qu'on a découvert) ; en triche, toute l'île (plus bas).
+    kb.on('keydown-M', () => {
+      if (this.monde.triche.actif) return;
+      if (this.carnet) { this.fermerPanneaux(); return; }
+      this.fermerPanneaux(); this.texteCarte();
+      this.carnet = new PanneauCarnet(this, this.monde, 'carte', PAS_CARTE, 'La carte', true);
+    });
+    // Les chiffres : choisir dans le menu ouvert, sans la souris (après les tests de la V2).
+    kb.on('keydown', (ev: KeyboardEvent) => {
+      if (!/^[0-9]$/.test(ev.key) || this.scenarios || (!this.panneauOuvert && !this.choix)) return;
+      const choix = this.choixDuMenu()[(Number(ev.key) + 9) % 10];
+      if (choix) choix.emit('pointerdown');
+    });
     kb.on('keydown-F', () => { if (this.fabrique) this.fermerPanneaux(); else { this.fermerPanneaux(); this.fabrique = new PanneauFabriquer(this, this.monde, (t) => this.dire(t), () => this.fermerPanneaux()); } });
     kb.addCapture('TAB');
     kb.on('keydown-TAB', () => {
@@ -121,25 +135,33 @@ export class HudScene extends Phaser.Scene {
     const p = portee(m, noirceurNuit(m.horloge));
     const sx = Math.round((m.joueur.x * PXU - cam.worldView.x) * cam.zoom), sy = Math.round((m.joueur.y * PXU - cam.worldView.y) * cam.zoom);
     const d = Math.round(p.rayon * PXU * cam.zoom * 2);
-    this.vision.setPosition(sx, sy).setDisplaySize(d, d).setAlpha(p.noirceur).setVisible(p.noirceur > 0.01);
-    this.ombre.clear();
+    this.vision.setVisible(p.noirceur > 0.01);
     if (p.noirceur > 0.01) {
-      this.ombre.fillStyle(0x080a18, p.noirceur * REGLAGES.noirceurDePres).fillRect(0, 0, W, H);
-      this.ombre.fillStyle(0x080a18, p.noirceur);
-      const l = sx - d / 2 + 1, r = sx + d / 2 - 1, t = sy - d / 2 + 1, b = sy + d / 2 - 1; // un pixel de recouvrement : pas de liseré
-      this.ombre.fillRect(0, 0, W, Math.max(0, t)).fillRect(0, b, W, Math.max(0, H - b))
-        .fillRect(0, Math.max(0, t), Math.max(0, l), d).fillRect(r, Math.max(0, t), Math.max(0, W - r), d);
+      if (this.nuit.width !== W || this.nuit.height !== H) this.nuit.setSize(W, H);
+      const c = this.nuit.getContext();
+      c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
+      c.fillStyle = `rgba(8,10,24,${p.noirceur})`; c.fillRect(0, 0, W, H);
+      // On creuse la vue : au centre, il ne reste qu'une part de la nuit (même tout près, la nuit est sombre) ; au bord, toute.
+      c.globalCompositeOperation = 'destination-out';
+      const g = c.createRadialGradient(sx, sy, 0, sx, sy, d / 2);
+      g.addColorStop(0, `rgba(0,0,0,${1 - REGLAGES.noirceurDePres})`); g.addColorStop(0.55, `rgba(0,0,0,${(1 - REGLAGES.noirceurDePres) * 0.85})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g; c.fillRect(sx - d / 2, sy - d / 2, d, d);
+      c.globalCompositeOperation = 'source-over';
+      this.nuit.refresh();
     }
     // L'heure, la bourse, la faim (décidé : dans les coins, des mots plutôt que des chiffres).
     const f = m.joueur.faim, faim = f > 70 ? 'rassasié' : f > 35 ? 'a faim' : f > 0 ? 'affamé' : 'affamé (tu faiblis)';
     const chezMoi = maisonA(m.societe, 'joueur'), miennes = commandesDuJoueur(m);
     this.heure.setText([
       `${texteHeure(m.horloge)}${estLaLouee(m.horloge) ? '  · la louée' : ''}${m.joueur.dort ? '  · 💤 tu dors' : ''}`,
-      `${m.economie.pouleChez === 'joueur' ? '🐔 ' : ''}🥚 ${oeufs(m.joueur.bourse)} · 🍲 ${faim}${m.joueur.pv < m.joueur.pvMax ? ` · ❤ ${'▮'.repeat(Math.max(0, m.joueur.pv))}${'▯'.repeat(Math.max(0, m.joueur.pvMax - Math.max(0, m.joueur.pv)))}` : ''}`,
+      `${m.economie.pouleChez === 'joueur' ? '🐔 ' : ''}🥚 ${oeufs(m.joueur.bourse)}`,
+      // Les barres, toujours visibles (après les tests de la V2 : « une barre plutôt qu'une phrase » ; affamé, elle clignote).
+      `❤ ${barre(m.joueur.pv / m.joueur.pvMax)}   🍲 ${f <= 0 && Math.floor(this.time.now / 400) % 2 ? '          ' : barre(f / 100)} ${f <= 35 ? faim : ''}`,
       (() => { const r = ouSuisJe(m).royaume ?? ''; const n = m.joueur.etoiles[r] ?? 0; return n ? `${'★'.repeat(n)} ${n >= 3 ? 'banni' : 'recherché'} ici${m.joueur.enFuite[r] ? ' (en fuite)' : ''}` : ''; })(),
       m.joueur.place || chezMoi ? `${m.joueur.place ? `⚒ ${m.joueur.place.nom}` : ''}${m.joueur.place && chezMoi ? ' · ' : ''}${chezMoi ? `🏠 ${chezMoi.nom}` : ''}` : '',
       miennes.length ? `📦 ${miennes.map((c) => `${c.n} ${OBJETS[c.objet].nom} → ${c.boutique.nom}`).join(' ; ')}` : '',
     ].filter(Boolean).join('\n'));
+    if (this.panneauOuvert) this.numeroter();
     this.encadre.setPosition(12, this.heure.y + this.heure.height + 8).setVisible(this.encadre.text !== '' && !this.panneauOuvert);
     // Le bandeau du lieu, en changeant d'endroit.
     const e = ouSuisJe(m);
@@ -157,18 +179,20 @@ export class HudScene extends Phaser.Scene {
     const sc = surLaCible(m);
     if (m.joueur.koJusqua !== null) texte = '💫 tu es assommé…';
     else if (m.joueur.dort) texte = '💤 tu dors jusqu\'au matin…';
-    else if (m.joueur.occupeJusqua !== null) texte = m.joueur.attend ? `⏳ tu attends… (${texteHeure(m.horloge)})` : '🔨 tu fabriques…';
+    else if (m.joueur.occupeJusqua !== null) texte = m.joueur.attend ? `⏳ tu attends… (${texteHeure(m.horloge)})` : (m.joueur.occupation ?? '🔨 tu fabriques…');
     else if (m.joueur.enHaut) texte = `👁 ${m.joueur.enHaut.nom} · tu vois loin (bouge pour redescendre)`;
+    else if (pnjProche(m)) { texte = `E : parler à ${pnjProche(m)!.p.prenom}${sc ? `  ·  ${sc.touches.filter((t) => !t.startsWith('E parler')).join('  ·  ')}` : '  ·  (au contact : frapper, voler)'}`; risque = !!sc && sc.temoins.length > 0; }
     else if (pv) texte = `E : monter (${pv.nom})`;
     else if (panneauProche(m)) texte = `E : lire le panneau (${panneauProche(m)!.nom})`;
     else if (sc) { texte = sc.touches.join('  ·  '); risque = sc.temoins.length > 0; }
-    else if (pnjProche(m)) texte = `E parler à ${pnjProche(m)!.p.prenom}  ·  (au contact : frapper, voler)`;
     else if (depotIci(m)) texte = texteDepot(m, depotIci(m)!);
     else if (sonEtalIci(m)) texte = `E : ton étal (${Object.values(sonEtalIci(m)!.stock).reduce((x, n) => x + (n ?? 0), 0)} objets) — poser ta marchandise, ou la reprendre ; on t'achète quand tu es là`;
     else if (chantierIci(m)) texte = texteChantier(m, chantierIci(m)!);
+    else if (porteFermeeIci(m)) { texte = `🔒 ${porteFermeeIci(m)!.nom} : fermée (personne dedans, ou la nuit) — E : crocheter la porte (bruyant, un moment)`; risque = true; }
     else if (tav) texte = `E : lire l'ardoise${estLaLouee(m.horloge) ? ' (c\'est la louée : on peut prendre)' : ''}`;
     else if (maison) texte = `E : dormir (${maison})`;
-    else if (bq) texte = `E : commercer (${bq.nom})`;
+    else if (bq) texte = `E : commercer (${bq.nom}) · ouvert ${heuresDe(bq)}`;
+    else if (boutiqueFermeeProche(m)) { const f = boutiqueFermeeProche(m)!; texte = `🔒 ${f.nom} : personne au comptoir pour l'instant (ouvert ${heuresDe(f)})`; }
     else if (rc) texte = m.joueur.recolte ? `${OBJETS[rc].icone} tu récoltes : ${OBJETS[rc].nom}… ${Math.floor(m.joueur.recolte.progres * 100)} %`
       : `tiens E : récolter ${OBJETS[rc].nom} (${aSaPlace(m) ? m.joueur.place!.nom : 'à la main, lentement'})`;
     else if (bat) texte = bat;
@@ -180,7 +204,7 @@ export class HudScene extends Phaser.Scene {
       this.choix?.fermer(); this.choix = undefined; this.choixPour = pour;
       if (m.sommation) {
         const g = m.habitants.find((h) => h.p.id === m.sommation!.garde);
-        this.choix = new PanneauChoix(this, `✋ ${g ? g.p.prenom : 'Un garde'} te somme de te rendre`, `« Au nom du royaume, rends-toi ! » (${'★'.repeat(m.joueur.etoiles[m.sommation.royaume] ?? 1)}) — se rendre : l'amende (le vol) ou le cachot jusqu'au matin (l'agression). Fuir : les gardes te poursuivront.`,
+        this.choix = new PanneauChoix(this, `✋ ${g ? g.p.prenom : 'Un garde'} te somme de te rendre`, `« Au nom du royaume, rends-toi ! » (${'★'.repeat(m.joueur.etoiles[m.sommation.royaume] ?? 1)}) — se rendre : on te prend tout ce que tu portes (et, si tu as frappé, le cachot jusqu'au matin). Fuir : les gardes te poursuivront.`,
           [{ texte: 'Se rendre', faire: () => this.dire(seRendre(this.monde)) }, { texte: 'Fuir', faire: () => this.dire(fuir(this.monde)) }]);
       } else if (m.embuscade) {
         const e = m.embuscade;
@@ -277,6 +301,7 @@ export class HudScene extends Phaser.Scene {
     this.fabrique?.fermer(); this.fabrique = undefined;
     this.attente?.fermer(); this.attente = undefined;
     this.scenarios?.fermer(); this.scenarios = undefined;
+    this.pause?.fermer(); this.pause = undefined;
   }
 
   /** Triche, L : les scénarios de test (chacun prépare l'île et dit ce qu'il faut observer). */
@@ -291,7 +316,7 @@ export class HudScene extends Phaser.Scene {
     this.fermerPanneaux();
     const h = Math.floor(lireHeure(this.monde.horloge).heure);
     const aller = (heure: number) => () => { this.fermerPanneaux(); this.dire(attendre(this.monde, heure)); };
-    this.attente = new PanneauChoix(this, '⏳ Attendre', 'Le monde continue pendant ce temps (N ou Échap : fermer).', [
+    this.attente = new PanneauChoix(this, '⏳ Attendre', `Le monde continue pendant ce temps (N ou Échap : fermer).${this.monde.graine !== undefined ? ` · Ta partie : graine ${this.monde.graine} (?graine=${this.monde.graine} pour la rejouer).` : ''}`, [
       { texte: 'une heure', faire: aller((h + 1) % 24) }, { texte: 'midi', faire: aller(12) }, { texte: 'le soir (19 h)', faire: aller(19) },
       { texte: 'demain matin (7 h)', faire: aller(7) },
       { texte: "Recommencer la journée (depuis la sauvegarde de l'aube)", faire: () => { if (window.location.search) window.location.search = ''; else window.location.reload(); } },
@@ -300,7 +325,40 @@ export class HudScene extends Phaser.Scene {
     ]);
   }
 
-  get panneauOuvert(): boolean { return !!(this.echange || this.sac || this.ardoise || this.dialogue || this.carnet || this.fabrique || this.attente || this.scenarios); }
+  get panneauOuvert(): boolean { return !!(this.echange || this.sac || this.ardoise || this.dialogue || this.carnet || this.fabrique || this.attente || this.scenarios || this.pause); }
+  /** Le jeu est-il en pause ? (le monde s'arrête) */
+  get enPause(): boolean { return !!this.pause; }
+  private pause?: PanneauChoix;
+  private basculerPause(): void {
+    if (this.pause) { this.pause.fermer(); this.pause = undefined; return; }
+    this.fermerPanneaux();
+    this.pause = new PanneauChoix(this, '⏸ Pause', `Le monde est arrêté. P ou Échap : reprendre.${this.monde.graine !== undefined ? ` · Ta partie : graine ${this.monde.graine}.` : ''}`, [
+      { texte: 'Reprendre', faire: () => this.basculerPause() },
+      { texte: "Recommencer la journée (depuis l'aube)", faire: () => { if (window.location.search) window.location.search = ''; else window.location.reload(); } },
+      { texte: 'Nouvelle partie', faire: () => { void effacerSauvegarde().then(() => { window.location.search = '?nouvelle'; }); } },
+    ]);
+  }
+  /** Les choix du menu ouvert (ce qu'on peut cliquer), dans l'ordre de lecture ; numérotés à l'écran (1 à 9, puis 0). */
+  private choixDuMenu(): Phaser.GameObjects.Text[] {
+    const p = (this.pause ?? this.attente ?? this.choix ?? this.dialogue ?? this.ardoise) as unknown as { c?: Phaser.GameObjects.Container } | undefined;
+    if (!p?.c?.active) return [];
+    const tous: Phaser.GameObjects.Text[] = [];
+    const parcourir = (o: Phaser.GameObjects.GameObject) => {
+      if (o instanceof Phaser.GameObjects.Container) o.list.forEach(parcourir);
+      else if (o instanceof Phaser.GameObjects.Text && o.input?.enabled) tous.push(o);
+    };
+    parcourir(p.c);
+    return tous.sort((a, b) => (Math.abs(a.y - b.y) > 6 ? a.y - b.y : a.x - b.x)).slice(0, 10);
+  }
+  /** Le numéro devant chaque choix des listes (la discussion, l'ardoise) ; les petits menus se numérotent eux-mêmes. */
+  private numeroter(): void {
+    if (!this.dialogue && !this.ardoise) return;
+    this.choixDuMenu().forEach((t, i) => {
+      const n = `${(i + 1) % 10}`, deja = /^\[\d\] /.exec(t.text);
+      if (deja && deja[0] === `[${n}] `) return;
+      t.setText(`[${n}] ${deja ? t.text.slice(4) : t.text}`);
+    });
+  }
 
   /** Le bâtiment dans lequel on est, ou dont on est devant la porte. */
   private batimentIci(): string {

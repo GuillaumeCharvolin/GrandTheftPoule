@@ -14,7 +14,7 @@ export interface Corps { x: number; y: number }
  * Avance dans la direction (dx, dy) pendant dt secondes, en glissant le long des obstacles.
  * `multiplicateur` : 1 normalement (le mode triche peut accélérer, et traverser tout avec `fantome`).
  */
-export function marcher(t: Terrain, c: Corps, dx: number, dy: number, dt: number, multiplicateur = 1, fantome = false): void {
+export function marcher(t: Terrain, c: Corps, dx: number, dy: number, dt: number, multiplicateur = 1, fantome = false, interdit?: (x: number, y: number) => boolean): void {
   const l = Math.hypot(dx, dy);
   if (!l) return;
   const v = REGLAGES.vitesseMarche * vitesseSur(t, c.x, c.y) * multiplicateur * dt;
@@ -22,8 +22,8 @@ export function marcher(t: Terrain, c: Corps, dx: number, dy: number, dt: number
   const pas = Math.max(1, Math.ceil(v / (t.tuile * 0.5)));
   const sx = ((dx / l) * v) / pas, sy = ((dy / l) * v) / pas;
   for (let k = 0; k < pas; k++) {
-    if (fantome || libre(t, c.x + sx, c.y, RAYON_PERSONNE)) c.x += sx;
-    if (fantome || libre(t, c.x, c.y + sy, RAYON_PERSONNE)) c.y += sy;
+    if (fantome || (libre(t, c.x + sx, c.y, RAYON_PERSONNE) && !interdit?.(c.x + sx, c.y))) c.x += sx;
+    if (fantome || (libre(t, c.x, c.y + sy, RAYON_PERSONNE) && !interdit?.(c.x, c.y + sy))) c.y += sy;
   }
 }
 

@@ -37,6 +37,8 @@ export const REGLAGES = {
     maisonProche: 3,
     /** La fin de la journée de travail (heure). */
     finTravail: 18,
+    /** Celui qui tient le comptoir d'une boutique (ou son étal) reste jusqu'à… : le soir, on vient faire ses courses. */
+    finBoutique: 20,
     /** Le comptoir d'une boutique : à… unités derrière la porte (les autres travaillent à l'établi, au fond). */
     comptoir: 0.3,
     /** Le temps d'arrêt à chaque point d'une tournée (secondes de jeu). */
@@ -234,6 +236,11 @@ export const REGLAGES = {
     amende: 0.5, joursPourOublier: 3,
     /** Voler une bourse : on en prend… (une part). */
     larcin: 0.3,
+    /** Le garde somme le joueur de se rendre à son contact (à moins de… unités ; après les tests de la V2). */
+    contactSommation: 0.5,
+    /** Les maisons fermées (après les tests de la V2) : crocheter une porte prend… minutes de jeu, s'entend à… unités ; la porte reste ouverte… heures ;
+     *  fouiller un coffre réveille un dormeur à moins de… unités. */
+    crochet: { minutes: 20, bruit: 2.5, heures: 1 }, reveil: 1.2,
   },
   /** Les dépôts (V2) : une tombe tient… cases ; le coffre d'une maison… cases selon son stade (décidé, S4 : il grandit avec la maison). */
   depots: { tombe: 40, coffre: [4, 8, 16, 24] },

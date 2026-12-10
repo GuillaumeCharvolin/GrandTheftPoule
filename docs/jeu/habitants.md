@@ -9,7 +9,7 @@
 
 ## Le placement (`creerPlaceur`, `placer`)
 - Le lit (selon la maison et son rang parmi ceux qui y dorment), le travail, la soirée. Tout se recalcule quand on change de maison ou de place.
-- **Quatre façons de travailler** : à un lieu (un champ, une coupe…), en tournée (l'herboriste en forêt le matin, les rondes, le marchand itinérant de place en place), dans un **lieu partagé** (une boutique : un comptoir près de la porte, des établis au fond ; on monte au comptoir quand il se libère), ou sans place (le journalier récolte du bois à la main dans le bois le plus proche).
+- **Quatre façons de travailler** : à un lieu (un champ, une coupe…), en tournée (l'herboriste en forêt le matin, les rondes, le marchand itinérant de place en place), dans un **lieu partagé** (une boutique : un comptoir près de la porte, des établis au fond ; on monte au comptoir quand il se libère), ou sans place (le journalier récolte du bois à la main dans le bois le plus proche). Ceux qui partagent un point de travail (une barque, un repère, un enclos) s'y répartissent, chacun toujours à la même place.
 - Chacun a un léger décalage d'heure (tout le monde ne part pas à la même minute).
 
 ## La journée commune (`journee`), règle par règle (« Quand · Si · Alors »)
@@ -19,7 +19,7 @@ Nuit → dormir chez soi. Matin → se lever, manger. **7 h-8 h, la louée** →
 **réaction > mission > course > chantier > commande > journée** (détail dans `noyau.md` §2). Chaque décision garde sa raison (« Quand · Si · Alors ») : on la lit en triche, dans la fiche du PNJ.
 
 ## Provisoire / à revoir (retours V2)
-- **Un audit des journées de tout le monde** (décidé) : que chaque rôle ait une journée qui a du sens (les nobles ne bougent pas : leur trouver une vraie utilité ; des PNJ travaillent tous au même point, comme les bandits du volcan ; des PNJ restent bloqués chez le marchand).
+- **Un audit des journées de tout le monde** (décidé) : que chaque rôle ait une journée qui a du sens (les nobles ne bougent pas : leur trouver une vraie utilité ; des PNJ restent bloqués chez le marchand : corrigé, voir `economie.md`).
 - Les PNJ ne prennent pas les chemins (à venir avec la vitesse ×1,25).
 
 ## Tests

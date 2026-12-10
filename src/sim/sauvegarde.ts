@@ -9,7 +9,7 @@ import { brancherEtalDuJoueur, type Boutique } from './economie';
 
 /** Ce qui est sauvé du monde (tout, sauf le terrain, la navigation et les fonctions). */
 const CLES: (keyof Monde)[] = ['habitants', 'economie', 'societe', 'horloge', 'joueur', 'poule', 'sommation', 'embuscade', 'heureLoi', 'evenements', 'vuJusqua', 'parleLe', 'triche'];
-export const VERSION_SAUVEGARDE = 1;
+export const VERSION_SAUVEGARDE = 2;
 
 /** Les objets du terrain et de la navigation, numérotés dans un ordre qui ne dépend que de leur construction. */
 function externes(m: Monde): Map<object, number> {

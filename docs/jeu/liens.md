@@ -78,6 +78,9 @@ graph LR
 | Guerre → Chantiers | le roi répare d'abord ce qu'un raid a cassé | ⚠️ sans test direct |
 | Cour → Places | l'adoubement et la succession passent par les mêmes fonctions de place (`donnerPlaceAuJoueur`, `prendrePlace`) | `poule` (la cour), `audit` |
 | Joueur → Places | le joueur est un candidat comme les autres (monte en grade, une seule place) ; quand il choisit pour une place, personne ne la donne à sa place | `audit`, `ordres` |
+| Loi → Économie (l'arrestation) | arrêté, on perd tout ce qu'on porte : l'or au trésor (porté par le garde), les affaires au coffre des saisies de la caserne, la poule au roi | `audit` (arrêté, on perd tout) |
+| Loi → Monde (les maisons) | la maison d'un autre est fermée quand elle est vide ou la nuit : le joueur n'y entre pas ; crocheter s'entend | `audit` (maison fermée la nuit), scénario `maison` |
+| Guerre → Présence (l'escorte) | le prisonnier suit celui qui l'a pris jusqu'au cachot ; si l'escorte ne peut plus agir, il est libre | ⚠️ sans test direct (scénario `raid-bandits`) |
 | Joueur → Pouvoir | le joueur roi décide en allant voir son capitaine (guerre, paix, raids) ou son intendant (impôt, bâtir) | `ordres` |
-| Joueur → Loi | le joueur roi n'est **pas encore** au-dessus des lois (régression à corriger, retours V2) | ⚠️ |
+| Joueur → Loi | le roi (joueur ou PNJ) est au-dessus des lois dans son royaume : ses gardes ne le font pas rechercher ; ailleurs, si | `audit` (le roi au-dessus des lois) |
 | Sauvegarde → tout | tout l'état est dans `Monde`, en données ; les branchements se refont au chargement | `sauvegarde`, `audit` (en pleine guerre) |

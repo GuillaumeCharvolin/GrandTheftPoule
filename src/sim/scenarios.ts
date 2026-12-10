@@ -6,7 +6,8 @@ import { armurerieDe } from './economie';
 import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
 import { unPas, type Monde } from './monde';
-import { compter, retirer } from './objets';
+import { ajouter, compter, retirer } from './objets';
+import { maisonFermee } from './joueur';
 import { devenir } from './ordres';
 import { depotDeLaPoule, donner } from './poule';
 import { REGLAGES } from './reglages';
@@ -75,6 +76,22 @@ export const SCENARIOS: Scenario[] = [
       return null;
     },
     promet: { quoi: 'le raid arrive et agit (pille, prend, capture, ou rentre)', heures: 16, vrai: (m) => m.societe.guerre.journal.some((l) => /pille|casse|prend la poule|capturé|prisonnier|fin du raid|rentre/.test(l)) },
+  },
+  {
+    id: 'raid-bandits', titre: 'Un raid contre les bandits de la forêt noire', systeme: 'guerre.md',
+    observer: [
+      "Le capitaine des plaines envoie une troupe chasser la bande de la forêt noire. Tu es à côté de lui.",
+      "Suis la troupe (⚔) jusqu'au camp (au sud, dans la forêt noire) : les bandits se défendent ; qui tombe est fait prisonnier (une fois sur dix, il meurt).",
+      "Puis la troupe rentre au château, et chacun reprend sa journée (fin du raid dans le journal de la guerre, en triche).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 8);
+      const cap = vivant(m, (h) => h.p.role === 'garde' && h.p.grade === 'capitaine' && h.p.royaume === 'plaines')!;
+      aCote(m, cap);
+      partir(m, 'plaines', 'camp_foret', 'camp');
+      return null;
+    },
+    promet: { quoi: 'le raid finit (la troupe est rentrée)', heures: 16, vrai: (m) => m.societe.guerre.journal.some((l) => l.includes('fin du raid de plaines contre camp_foret')) },
   },
   {
     id: 'roi', titre: 'Le joueur roi : ses ordres', systeme: 'joueur.md',
@@ -191,6 +208,54 @@ export const SCENARIOS: Scenario[] = [
       return pl;
     },
     promet: { quoi: 'après la louée, la place de garde est toujours libre', heures: 4, vrai: (m, pl) => lireHeure(m.horloge).heure >= 9.5 && pl.titulaire === null },
+  },
+  {
+    id: 'roi-loi', titre: 'Le roi est au-dessus des lois', systeme: 'loi.md',
+    observer: [
+      "Tu es roi des plaines, sur la place, devant des témoins.",
+      "Frappe quelqu'un (Espace) ou vole une bourse (V, de dos) : les témoins le voient et préviennent un garde… qui se tait (« tu es le roi »).",
+      "Dans un autre royaume, en revanche, tu es recherché comme tout le monde.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 10);
+      aCote(m, roiDe(m, 'plaines')!);
+      devenir(m, 'roi', 'plaines');
+      const b = m.economie.boutiques.find((x) => x.marche && x.royaume === 'plaines') ?? m.economie.boutiques.find((x) => x.royaume === 'plaines')!;
+      aCote(m, { x: b.point[0], y: b.point[1] + 0.4 });
+      return null;
+    },
+    promet: { quoi: 'le joueur est roi (le reste se joue à la main)', heures: 1, vrai: (m) => idDuRoi(m, 'plaines') === 'joueur' },
+  },
+  {
+    id: 'arrestation', titre: 'Recherché : le garde vient, se rendre coûte tout ce qu\'on porte', systeme: 'loi.md',
+    observer: [
+      "Tu es recherché dans les plaines (un vol), avec 40 œufs d'or et quelques bûches. Un garde te voit.",
+      "Il vient jusqu'à toi : c'est à son contact qu'il te somme de te rendre, et le jeu attend ta réponse.",
+      "Se rendre : on te prend tout ce que tu portes (l'or pour le trésor, tes affaires au coffre des saisies de la caserne). Fuir : il te poursuit.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 10);
+      const g = vivant(m, (h) => h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde')!;
+      m.joueur.etoiles.plaines = 1; m.joueur.fauteLe.plaines = 1; m.joueur.bourse = 40; ajouter(m.joueur.sac, 'buche', 4);
+      m.joueur.x = g.x + 1.2; m.joueur.y = g.y; g.regard = [1, 0]; g.chemin = [];
+      return null;
+    },
+    promet: { quoi: 'le garde vient au contact et somme de se rendre', heures: 2, vrai: (m) => !!m.sommation },
+  },
+  {
+    id: 'maison', titre: 'Une maison fermée, et son coffre', systeme: 'loi.md',
+    observer: [
+      "Tu es devant une maison des plaines ; ses habitants sont au travail : elle est fermée (🔒).",
+      "E : crocheter la porte (un moment ; les voisins tout près l'entendent). Dedans, au milieu : le coffre — E : le fouiller (un vol, si on te voit).",
+      "La nuit, toutes les maisons des autres sont fermées.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 10.5);
+      const b = m.terrain.batiments.find((x) => x.type === 'maison' && x.carte === 'plaines' && maisonFermee(m, x))!;
+      m.joueur.x = b.porte[0] + (b.cote === 'e' ? 0.3 : b.cote === 'o' ? -0.3 : 0); m.joueur.y = b.porte[1] + (b.cote === 's' ? 0.3 : b.cote === 'n' ? -0.3 : 0);
+      return b.ref;
+    },
+    promet: { quoi: 'la maison est fermée', heures: 1, vrai: (m, ref) => maisonFermee(m, m.terrain.batiments.find((x) => x.ref === ref)!) },
   },
   {
     id: 'vol', titre: 'Voler de dos, au marché des plaines', systeme: 'loi.md',

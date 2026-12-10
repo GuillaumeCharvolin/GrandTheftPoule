@@ -1,5 +1,6 @@
 // Le monde : le terrain, le temps, les habitants, l'économie, la société, la loi, la poule ; le joueur qui y marche.
 // Un pas de l'île (`unPas`), le prologue. Ce que le joueur fait (acheter, récolter, l'ardoise, dormir…) est dans joueur.ts.
+import { interditAuJoueur } from './joueur';
 import { construireNavigation, type Navigation } from './chemins';
 import { creerEconomie, etalDuJoueur, vieEconomique, type Economie } from './economie';
 import type { Pt } from './geo';
@@ -11,7 +12,7 @@ import { creerHabitants, creerPlaceur, faireVivre, type Habitant } from './habit
 import { avancerLoi, combatsDuJoueur, oublierFautes } from './loi';
 import { arrestations, avancerEmbuscades, deciderEmbuscades, misere, retours } from './bandes';
 import { combatsEntrePnj } from './combat';
-import { avancerRaids, declarerOuFaireLaPaix, gardesEnGuerre, humeurDesRois, lancerRaids } from './guerre';
+import { avancerRaids, escortes, declarerOuFaireLaPaix, gardesEnGuerre, humeurDesRois, lancerRaids } from './guerre';
 import { affairesDeLaPoule, convoitises, nouvellePoule, userPoule, voirLaPoule, type EtatPoule } from './poule';
 import { succession } from './cour';
 import { marcher, placeLibre, type Corps } from './marcher';
@@ -36,6 +37,8 @@ export interface Monde {
     regard: Pt;
     /** Une récolte à la main en cours (on tient E) : sa progression, de 0 à 1. */
     recolte: { id: IdObjet; progres: number } | null;
+    /** Les portes de maisons qu'il a crochetées (jusqu'à quand elles restent ouvertes pour lui) ; ce qu'il est en train de faire (l'écran le dit). */
+    crochetees?: Record<string, number>; occupation?: string | null;
     /** Le chantier où il travaille, tant qu'il tient E (V2) : l'heure en cours. */
     auChantier?: { id: number; progres: number } | null;
     /** Sa place (v0.6 : un champ, une coupe, un bateau…) et l'endroit où l'on y travaille. */
@@ -85,19 +88,31 @@ export interface Monde {
   /** Le dernier jour où l'on a parlé à chacun (parler rapproche, une fois par jour). */
   parleLe: Map<string, number>;
   /** Le mode triche : la vitesse du temps, et traverser les murs. */
+  /** La graine de la partie (absente : l'île des tests, toujours la même). */
+  graine?: number;
   /** Le mode triche (F2) : le temps, courir, traverser les murs, voir la vue des PNJ. */
   triche: { actif: boolean; vitesseTemps: number; fantome: boolean; course: number; vues: boolean };
 }
 
-export function creerMonde(): Monde {
+/** Créer l'île. Avec une graine (décidé après les tests de la V2, à la place du prologue) : le départ change d'une partie à l'autre
+ *  (qui tient la poule, la fortune de chacun, le hasard des choix des PNJ) ; sans graine (les tests), toujours la même île. */
+export function creerMonde(graine?: number): Monde {
   const terrain = construireTerrain();
   const p = placeLibre(terrain, DEPART.x, DEPART.y);
   const navigation = construireNavigation(terrain);
   const placeur = creerPlaceur(terrain, navigation);
   const habitants = creerHabitants(terrain, navigation, placeur);
-  const economie = creerEconomie(terrain, habitants), societe = creerSociete(habitants, placeur, [DEPART.x, DEPART.y]);
+  if (graine !== undefined) varierLeDepart(habitants, graine);
+  const economie = creerEconomie(terrain, habitants), societe = creerSociete(habitants, placeur, [DEPART.x, DEPART.y], graine ?? 7);
+  if (graine !== undefined) {
+    // La poule commence chez l'un des trois rois.
+    const r = ['plaines', 'port', 'montagnes'][Math.abs(graine) % 3];
+    const roi = habitants.find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === r);
+    if (roi) economie.pouleChez = roi.p.id;
+  }
   brancher(societe, economie);
   const m: Monde = {
+    graine,
     terrain, navigation, habitants, economie, societe, horloge: nouvelleHorloge(),
     // Le naufragé : rien dans les poches, pas un œuf (décidé : on débarque sans rien).
     joueur: { ...p, regard: [0, -1] as Pt, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, recolte: null, place: null, dort: false, occupeJusqua: null, attend: false, aSonPoste: 0, joursAbsent: 0, traits: [], pratique: {}, carnet: nouveauCarnet(), pv: REGLAGES.loi.pv, pvMax: REGLAGES.loi.pv, koJusqua: null, dernierCoup: 0, agresseurs: new Set(), etoiles: {}, fauteLe: {}, enFuite: {}, hautsFaits: [], conjoint: null, arme: REGLAGES.economie.dureeArme },
@@ -109,6 +124,15 @@ export function creerMonde(): Monde {
   // La société voit le joueur (sa bourse, pour l'impôt de sa maison).
   societe.joueur = m.joueur;
   return m;
+}
+
+/** Ce que la graine change au départ : la fortune de chacun (de −30 % à +30 %). */
+function varierLeDepart(habitants: Habitant[], graine: number): void {
+  for (const h of habitants) {
+    let k = graine | 0; for (let i = 0; i < h.p.id.length; i++) k = (Math.imul(k, 31) + h.p.id.charCodeAt(i)) | 0;
+    const f = 0.7 + ((k >>> 0) % 1000) / 1000 * 0.6;
+    h.eco.bourse = Math.round(h.eco.bourse * f);
+  }
 }
 
 /** Le joueur peut-il agir ? (la même règle que pour les PNJ : vivant, conscient, libre ; ni endormi, ni occupé). */
@@ -125,7 +149,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     // Assommé : le temps file jusqu'à ce qu'il revienne à lui (v0.9).
     if (m.joueur.koJusqua !== null && m.horloge.t >= m.joueur.koJusqua) { m.joueur.koJusqua = null; m.joueur.pv = Math.ceil(m.joueur.pvMax / 2); break; }
     if (m.joueur.dort) { const h = lireHeure(m.horloge).heure; if (h >= 6 && h < 7) { m.joueur.dort = false; break; } }
-    if (m.joueur.occupeJusqua !== null && m.horloge.t >= m.joueur.occupeJusqua) { m.joueur.occupeJusqua = null; m.joueur.attend = false; if (m.joueur.prisonnier) { m.joueur.prisonnier = null; m.joueur.saufConduit = m.horloge.t + REGLAGES.dureeJournee / 4; m.evenements.push('⛓ On te relâche : tu as quelques heures pour rentrer chez toi.'); } break; }
+    if (m.joueur.occupeJusqua !== null && m.horloge.t >= m.joueur.occupeJusqua) { m.joueur.occupeJusqua = null; m.joueur.attend = false; m.joueur.occupation = null; if (m.joueur.prisonnier) { m.joueur.prisonnier = null; m.joueur.saufConduit = m.horloge.t + REGLAGES.dureeJournee / 4; m.evenements.push('⛓ On te relâche : tu as quelques heures pour rentrer chez toi.'); } break; }
     sonPoste(m, pas);
   }
   // Ce qu'on voit s'inscrit sur la carte du carnet ; ce qu'on voit entre les gens aussi (v0.7).
@@ -144,7 +168,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     m.joueur.recolte = null; m.joueur.auChantier = null; // on s'arrête de récolter (ou de travailler) en bougeant
     // Affamé, on avance moins vite.
     const faible = m.joueur.faim <= 0 ? REGLAGES.economie.lenteurAffame : 1;
-    marcher(m.terrain, m.joueur, dx, dy, dt, (m.triche.actif ? m.triche.course : 1) * faible, m.triche.actif && m.triche.fantome);
+    marcher(m.terrain, m.joueur, dx, dy, dt, (m.triche.actif ? m.triche.course : 1) * faible, m.triche.actif && m.triche.fantome, interditAuJoueur(m));
   }
 }
 
@@ -157,7 +181,7 @@ export function unPas(m: Monde, pas: number): void {
   // La loi et l'ombre (v0.9).
   avancerLoi(m); avancerEmbuscades(m); arrestations(m); combatsEntrePnj(m);
   // La guerre (V2).
-  avancerRaids(m); gardesEnGuerre(m);
+  avancerRaids(m); escortes(m); gardesEnGuerre(m);
   affairesDeLaPoule(m);
   if (!m.enPrologue) { combatsDuJoueur(m); voirLaPoule(m); }
   if (m.economie.ponteJoueur) { m.joueur.bourse += m.economie.ponteJoueur; m.evenements.push(`🐔 La poule a pondu : +${m.economie.ponteJoueur} œufs d'or.`); m.economie.ponteJoueur = 0; }
@@ -197,7 +221,9 @@ export function prologue(m: Monde, jours: number = REGLAGES.prologue.jours, chaq
 /** La portée de vue du joueur : réduite (nuit, forêt noire), normale, grande (point de vue). */
 export function portee(m: Monde, nuit: number): { rayon: number; noirceur: number; sorte: 'reduite' | 'normale' | 'grande' } {
   const P = REGLAGES.portee;
-  if (m.joueur.enHaut) return { rayon: P.grande, noirceur: nuit * 0.8, sorte: 'grande' };
+  // D'un point de vue, on voit loin… de jour. La nuit, on ne voit pas plus loin autour de soi (après les tests de la V2 ; décidé :
+  // d'en haut, on verra les endroits éclairés par les torches, à venir).
+  if (m.joueur.enHaut && nuit <= 0.3) return { rayon: P.grande, noirceur: nuit * 0.8, sorte: 'grande' };
   const foret = solA(m.terrain, m.joueur.x, m.joueur.y) === Sol.ForetDense;
   const noirceur = Math.max(nuit, foret ? REGLAGES.foretNoire.noirceur : 0);
   return { rayon: noirceur > 0.3 ? P.reduite : P.normale, noirceur, sorte: noirceur > 0.3 ? 'reduite' : 'normale' };

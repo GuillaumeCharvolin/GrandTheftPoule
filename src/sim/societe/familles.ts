@@ -16,6 +16,8 @@ import { annonces } from './places';
 /** Quand quelqu'un meurt · Alors ses œufs, ses affaires et sa maison vont au conjoint, sinon aux enfants, sinon au roi (décidé) ; sa place se libère. */
 export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, h: Habitant): void {
   h.vie.enterre = true;
+  // Un mort ne fait plus rien (après les tests de la V2 : il « se battait » encore).
+  h.vie.reaction = null; h.vie.mission = null; h.eco.course = null;
   const cause = h.vie.cause ?? 'faim';
   if (cause === 'vieillesse') soc.stats.vieillesse++; else if (cause === 'faim') soc.stats.faim++; else soc.stats.violence++;
   const conjoint = habitants.find((o) => !o.eco.mort && o.p.id === h.p.conjoint);

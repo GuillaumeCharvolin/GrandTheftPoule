@@ -12,7 +12,7 @@
 **réaction > mission (le devoir) > course > chantier > commande > journée.**
 - **Réaction** (`vie.reaction`) : fuir, se battre, poursuivre, prévenir un garde. Passe avant tout.
 - **Mission** (`vie.mission`, avec ses heures) : un raid, la tournée de l'impôt, la paie, une escorte. **Le devoir passe avant ses courses, sauf quand la faim presse.**
-- **Course** (`eco.course`) : vendre, acheter à manger, se ravitailler, un outil, une épée à l'armurerie, aller chercher un héritage, demander à manger, les matières d'un chantier. **Une course se pose avec son heure de départ** (`eco.courseDepuis`) : sinon elle est abandonnée au pas suivant. Elle s'abandonne la nuit ou au bout de quelques heures (sauf pour manger quand on a faim).
+- **Course** (`eco.course`, toujours vers un stand tenu) : vendre, acheter à manger, se ravitailler, un outil, une épée à l'armurerie, aller chercher un héritage, demander à manger, les matières d'un chantier. **Une course se pose avec son heure de départ** (`eco.courseDepuis`) : sinon elle est abandonnée au pas suivant. Elle s'abandonne la nuit ou au bout de quelques heures (sauf pour manger quand on a faim).
 - **Chantier** (`vie.chantier`) puis **commande** (`vie.commande`) : le travail du journalier embauché.
 - **La journée** (`journee`) : dormir, manger, la louée, travailler, la soirée.
 - Assommé ou prisonnier : il reste où il est (avant tout le reste).
@@ -47,7 +47,7 @@ Tout l'or est quelque part : trésors, caisses, bourses, chantiers (et ce que po
 | 9 h | la louée se règle (places, chantiers, commandes) ; maisons à vendre, enfants qui partent, migrations ; les bandits qui reviennent |
 | 10 h | les propriétaires qui agrandissent ; le roi qui bâtit (tous les 5 jours) ; les rois qui rachètent la poule |
 | 11 h / 12 h | l'humeur des rois ; la guerre ou la paix |
-| 18 h | fin de la journée de travail (`journee.finTravail`) |
+| 18 h | fin de la journée de travail (`journee.finTravail`) ; celui qui tient le comptoir d'une boutique reste jusqu'à 20 h (`journee.finBoutique`) |
 | 19 h | la tournée de l'impôt part (tous les `economie.joursEntreImpots` jours), jusqu'à minuit |
 | 20 h | la bière du soir à la taverne |
 | 21 h | couples et naissances ; la misère (rejoindre une bande) |

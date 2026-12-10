@@ -19,7 +19,7 @@ Dans le bâtiment où siège le roi (le château, le navire, le donjon). Il reç
 
 ## Le capitaine : la paie, l'armurerie, la garde
 - **La paie** (7 h) : le capitaine (sinon le plus gradé) va au trésor, prend la paie de tous ceux qu'il paie, **puis va voir chacun**, le plus proche d'abord ; ceux qu'il n'a pas vus ne sont pas payés aujourd'hui (l'absent en raid ou prisonnier n'est pas compté comme impayé). Ce qu'il porte encore, il le rend au trésor le lendemain.
-- **L'armurerie** de sa caserne : il y prend chaque matin, avec la paie, de quoi racheter des épées ; les gardes y prennent une épée quand la leur casse ; une recrue sans épée aussi. *Retours V2 : on ne devrait pas pouvoir y acheter (privée).*
+- **L'armurerie** de sa caserne : il y prend chaque matin, avec la paie, de quoi racheter des épées ; les gardes y prennent une épée quand la leur casse ; une recrue sans épée aussi. **Elle est privée** : on n'y commerce pas (on la pille ou on la vole).
 - **La garde** : trésor plein → une réserve est recrutée ; trésor vide → plus de paie → après quelques jours, les gardes partent (`quittentFauteDePaie`).
 - Quand le joueur est capitaine (ou roi), **il donne lui-même les places** de sa garde (ou de la noblesse) : personne ne le fait à sa place.
 

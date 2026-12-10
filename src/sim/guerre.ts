@@ -14,7 +14,7 @@ import { librePourUneMission, nom, peutAgir, SIEGES, type Habitant } from './hab
 import { REGLAGES } from './reglages';
 import { lireHeure } from './temps';
 import { forceDe, noter as noterLoi } from './loi';
-import { combattant, crochetsGuerre, engager, quandIlTombe } from './combat';
+import { homeDArmes, crochetsGuerre, engager, quandIlTombe } from './combat';
 import { detenteur, donner, ouEstLaPoule } from './poule';
 import { acte, avisDe, connaitre } from './relations';
 import { personne, vivants } from './societe/commun';
@@ -30,7 +30,9 @@ export interface Guerre {
   /** L'usure de chaque camp (de 0 à ce que son roi supporte) ; ce que veut le joueur roi (il le dit à son capitaine) ; qui a déjà dit vouloir la paix. */
   usure: Record<string, number>; joueurVeutLaPaix: boolean; veulentLaPaix: string[];
 }
-export interface Raid { n: number; de: string; contre: string; but: But; troupe: string[]; taille: number; point: Pt; cible: string | null; phase: 'aller' | 'retour'; depuis: number; maison: Pt; porte: Record<string, number>; fait: string }
+export interface Raid { n: number; de: string; contre: string; but: But; troupe: string[]; taille: number; point: Pt; cible: string | null; phase: 'aller' | 'retour'; depuis: number; maison: Pt; porte: Record<string, number>; fait: string;
+  /** Ceux qui sont rentrés (après les tests de la V2 : rentrés, ils reprenaient leur journée, et le raid les rappelait au château, encore et encore). */
+  rentres?: string[] }
 export interface EtatGuerre {
   guerres: Guerre[]; raids: Raid[];
   /** Où était la poule hier (un royaume, « camp:… », ou rien). */
@@ -265,7 +267,10 @@ export function avancerRaids(m: Monde): void {
       if (!p || (r.but === 'poule' && (royaumeDeLaPoule(m) === r.de || r.troupe.includes(m.economie.pouleChez)))) { r.phase = 'retour'; r.fait ||= r.troupe.includes(m.economie.pouleChez) ? 'la poule est prise' : 'le but a disparu'; }
       else r.point = p;
     }
+    r.rentres ??= [];
     for (const h of membres) {
+      if (r.rentres.includes(h.p.id)) continue; // déjà rentré : sa journée reprend
+      if (escorte(m, h)) continue; // il emmène un prisonnier
       if (h.vie.reaction?.cible) continue; // il se bat
       const vers = r.phase === 'aller' ? r.point : r.maison;
       const m0 = h.vie.mission;
@@ -276,11 +281,11 @@ export function avancerRaids(m: Monde): void {
       if (r.phase === 'aller' && la) accomplir(m, r, h);
       if (r.phase === 'retour' && la) rentrer(m, r, h);
     }
-    if (r.phase === 'retour' && membres.every((h) => !h.vie.mission?.loin)) finir(m, r, r.fait);
+    if (r.phase === 'retour' && membres.every((h) => r.rentres!.includes(h.p.id) || !h.vie.mission?.loin)) finir(m, r, r.fait);
     // Les habitants qui voient arriver la troupe fuient (les soldats, eux, se battent : soldatsAVue).
     if (r.phase !== 'aller' || r.contre.startsWith('camp_')) continue;
     for (const d of m.habitants) {
-      if (!libre(m, d) || d.vie.reaction || d.p.royaume !== r.contre || combattant(d) || r.troupe.includes(d.p.id)) continue;
+      if (!libre(m, d) || d.vie.reaction || d.p.royaume !== r.contre || homeDArmes(d) || r.troupe.includes(d.p.id)) continue;
       const proche = membres.find((a) => Math.hypot(a.x - d.x, a.y - d.y) < 3);
       if (proche && (Math.hypot(proche.x - d.x, proche.y - d.y) < 1 || pnjVoit(m, d, proche.x, proche.y)))
         d.vie.reaction = { activite: 'fuit le raid', bulle: '😱', vers: [d.couchage], tournee: false, jusqua: t + REGLAGES.dureeJournee / 24, raison: `Quand des soldats ennemis arrivent · Alors ${il(d)} s'enfuit` };
@@ -322,6 +327,7 @@ function rentrer(m: Monde, r: Raid, h: Habitant): void {
   if (k) { h.eco.bourse -= k; m.economie.tresors[r.de] += k; r.porte[h.p.id] = 0; }
   if (m.economie.pouleChez === h.p.id) { const roi = roiDe(m, r.de); if (roi) donner(m, roi.p.id, `rapportée par le raid de ${r.de}`); }
   h.vie.mission = null;
+  (r.rentres ??= []).push(h.p.id);
 }
 function finir(m: Monde, r: Raid, comment: string): void {
   const g = m.societe.guerre;
@@ -391,6 +397,26 @@ export function gardesEnGuerre(m: Monde): void {
   }
 }
 
+// ─── L'escorte des prisonniers ───
+/** Le prisonnier que celui-ci emmène (ou rien). */
+const escorte = (m: Monde, h: Habitant): Habitant | undefined => m.habitants.find((y) => y.vie.prisonnier?.escorte === h.p.id && !y.eco.mort);
+/** À chaque pas : le prisonnier suit celui qui l'emmène ; arrivés au cachot, il y reste ; si l'escorte tombe en route, il est libre (on peut le délivrer). */
+export function escortes(m: Monde): void {
+  for (const y of m.habitants) {
+    const pr = y.vie.prisonnier;
+    if (!pr?.escorte || y.eco.mort) continue;
+    const x = m.habitants.find((h) => h.p.id === pr.escorte);
+    if (!x || !peutAgir(x, m.horloge.t)) {
+      y.vie.prisonnier = null; y.vie.saufConduit = m.horloge.t + REGLAGES.dureeJournee / 4;
+      noter(m, `${nom(y)} est délivré${y.p.genre === 'F' ? 'e' : ''} en route (son escorte est tombée)`, false);
+      continue;
+    }
+    const cachot = cachotDe(m, pr.chez);
+    if (Math.hypot(x.x - cachot[0], x.y - cachot[1]) < 1.2) { pr.ou = cachot; pr.escorte = null; if (x.vie.mission?.activite.startsWith('emmène')) x.vie.mission = null; continue; }
+    pr.ou = [x.x, x.y];
+  }
+}
+
 // ─── Qui tombe : prisonnier, roi détrôné, poule prise ───
 quandIlTombe.push((m, x, y, issue, raid) => {
   const g = m.societe.guerre;
@@ -406,7 +432,10 @@ quandIlTombe.push((m, x, y, issue, raid) => {
   const chez = x.p.role === 'bandit' ? x.p.maison : x.p.royaume;
   // Celui qui portait la poule la perd : elle va à qui le capture.
   if (m.economie.pouleChez === y.p.id) { donner(m, x.p.id, `reprise à ${nom(y)}, fait prisonnier`); noter(m, `${nom(x)} (${x.p.royaume}) reprend la poule à ${nom(y)}`, true); }
-  y.vie.prisonnier = { chez, jusqua: m.horloge.t + G.joursPrison * REGLAGES.dureeJournee, ou: cachotDe(m, chez) };
+  // L'escorte (après les tests de la V2 : le prisonnier allait seul au cachot) : celui qui l'a pris l'emmène ; le prisonnier le suit.
+  y.vie.prisonnier = { chez, jusqua: m.horloge.t + G.joursPrison * REGLAGES.dureeJournee, ou: [x.x, x.y], escorte: x.p.id };
+  x.vie.mission = { activite: `emmène ${y.p.prenom} au cachot (${chez})`, bulle: '⛓', vers: [cachotDe(m, chez)], tournee: false, heures: [0, 24], loin: true,
+    raison: `Quand ${il(x)} a fait un prisonnier · Alors ${il(x)} l'emmène au cachot (${chez})` };
   y.vie.mission = null; y.eco.course = null; g.stats.prisonniers++;
   for (const h of m.habitants) if (h.vie.reaction?.cible === y.p.id) h.vie.reaction = null;
   // Un roi capturé perd sa couronne (décidé : le 4ᵉ chemin vers le trône) ; la succession la donnera au suivant.

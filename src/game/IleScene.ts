@@ -1,10 +1,10 @@
 // La scène du monde : l'île dessinée par morceaux, le joueur, la caméra.
 import Phaser from 'phaser';
 import type { Habitant } from '../sim/habitants';
-import { avancer, creerMonde, joueurPeutAgir, prologue, type Monde } from '../sim/monde';
+import { avancer, creerMonde, joueurPeutAgir, unPas, type Monde } from '../sim/monde';
 import { charger, sauver } from '../sim/sauvegarde';
 import { ecrireSauvegarde, lireSauvegarde } from './stockage';
-import { chantierIci, travaillerAuChantier, boutiqueProche, sonEtalIci, utiliserEtal, depotIci, utiliserDepot, dormir, lirePanneau, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
+import { crocheter, porteFermeeIci, chantierIci, travaillerAuChantier, boutiqueProche, sonEtalIci, utiliserEtal, depotIci, utiliserDepot, dormir, lirePanneau, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe } from '../sim/societe';
 import { pnjProche } from '../sim/dialogue';
 import { estKo, frapper, voler } from '../sim/loi';
@@ -57,20 +57,28 @@ export class IleScene extends Phaser.Scene {
 
   create(): void {
     const q00 = new URLSearchParams(window.location.search);
-    const attente = this.add.text(20, 20, q00.has('scenario') ? "L'île se dessine, puis le scénario se prépare : un instant." : q00.has('x') || q00.has('jour') || q00.has('heure') ? "L'île se dessine : un instant." : "L'île se dessine… puis elle vit quelques semaines sans toi (le prologue) : un instant.", { fontFamily: 'DejaVu Serif, serif', fontSize: '22px', color: '#f3ecd9' }).setScrollFactor(0);
+    const attente = this.add.text(20, 20, q00.has('scenario') ? "L'île se dessine, puis le scénario se prépare : un instant." : q00.has('x') || q00.has('jour') || q00.has('heure') ? "L'île se dessine : un instant." : "L'île se dessine : un instant.", { fontFamily: 'DejaVu Serif, serif', fontSize: '22px', color: '#f3ecd9' }).setScrollFactor(0);
     // On laisse s'afficher le message avant le gros calcul du terrain.
     this.time.delayedCall(30, async () => {
       // La sauvegarde de l'aube (décidé) : on reprend là où l'on en était, sauf dans les scénarios de test (?x=…, ?jour=…) ou ?nouvelle.
       const q0 = new URLSearchParams(window.location.search);
       const sc = scenario(q0.get('scenario'));
-      const test = q0.has('x') || q0.has('jour') || q0.has('heure') || q0.has('prologue') || !!sc;
-      const sauve = test || q0.has('nouvelle') ? undefined : await lireSauvegarde();
-      let charge: Monde | null = null;
-      if (sauve) { attente.setText(`On reprend ta partie (jour ${sauve.jour}, à l'aube)…`); await new Promise((r) => setTimeout(r, 30)); try { charge = charger(sauve.texte); } catch (e) { console.error('sauvegarde illisible', e); } }
-      this.monde = charge ?? creerMonde();
-      // Le prologue (V1) : l'île vit sans toi, puis tu débarques (pas dans les scénarios de test : ?x=…, ?jour=…, ?prologue=0).
+      const test = q0.has('x') || q0.has('jour') || q0.has('heure') || !!sc;
+      // (Lire la sauvegarde ne doit jamais bloquer : au-delà de quelques secondes, on fait sans.)
+      const sauve = test || q0.has('nouvelle') ? undefined : await Promise.race([lireSauvegarde(), new Promise<undefined>((r) => setTimeout(() => r(undefined), 4000))]);
+      let charge: Monde | null = null, echec = '';
+      if (sauve) {
+        attente.setText(`On reprend ta partie (jour ${sauve.jour}, à l'aube)…`); await new Promise((r) => setTimeout(r, 30));
+        // Une sauvegarde d'une ancienne version du jeu peut se relire mais ne plus vivre : on l'essaie quelques pas avant de la garder.
+        try { charge = charger(sauve.texte); for (let k = 0; k < 5; k++) unPas(charge, 1); }
+        catch (e) { console.error('sauvegarde illisible', e); charge = null; echec = "Ta sauvegarde vient d'une ancienne version du jeu et n'a pas pu être reprise : nouvelle partie."; }
+      }
+      // Une nouvelle partie (décidé après les tests de la V2 : une graine plutôt qu'un prologue) : ?graine=… pour rejouer la même.
+      if (!charge) attente.setText(echec ? `${echec}\nL'île se dessine…` : "L'île se dessine…");
+      await new Promise((r) => setTimeout(r, 30));
+      this.monde = charge ?? creerMonde(sc || q0.has('x') || q0.has('jour') || q0.has('heure') ? undefined : Number(q0.get('graine') ?? Math.floor(Math.random() * 100000)));
+      if (echec) this.monde.evenements.push(`⚠ ${echec}`);
       if (sc) sc.preparer(this.monde);
-      else if (!charge && !q0.has('x') && !q0.has('jour') && !q0.has('heure') && q0.get('prologue') !== '0') prologue(this.monde, Number(q0.get('prologue') ?? REGLAGES.prologue.jours));
       if (!charge && !test) this.sauverMaintenant();
       this.derniereAube = Math.floor((this.monde.horloge.t - (6 / 24) * REGLAGES.dureeJournee) / REGLAGES.dureeJournee);
       this.idx = indexer(this.monde.terrain);
@@ -81,6 +89,7 @@ export class IleScene extends Phaser.Scene {
       this.cameras.main.setBackgroundColor('#9cc7d4');
       this.creerJoueur();
       this.creerHabitants();
+      this.creerEnseignes();
       this.cameras.main.setZoom(this.zoomVoulu);
       this.cameras.main.startFollow(this.joueur, true, 0.2, 0.2);
       const kb = this.input.keyboard!;
@@ -156,6 +165,20 @@ export class IleScene extends Phaser.Scene {
     f.destroy();
   }
 
+  /** Les enseignes (après les tests de la V2 : « on n'a aucune info sur où sont les bâtiments ») : une icône au-dessus de la porte
+   *  de chaque boutique, des tavernes, des casernes et du siège du roi. */
+  private creerEnseignes(): void {
+    const ICONES: Record<string, string> = { moulin: '🍞', atelier: '⚒', forge: '🗡', herboristerie: '🌿', tissage: '🧵', taverne: '🍺', auberge: '🍺', halle: '⚖',
+      caserne: '🛡', capitainerie: '🛡', chateau: '👑', palais: '👑', donjon: '👑', trone: '👑' };
+    for (const b of this.monde.terrain.batiments) {
+      const ic = ICONES[b.type];
+      if (!ic) continue;
+      this.add.text(b.porte[0] * PXU, (b.porte[1] - 0.22) * PXU, ic, { fontSize: '15px', backgroundColor: 'rgba(250,240,215,0.85)', padding: { x: 2, y: 1 } }).setOrigin(0.5).setDepth(6);
+    }
+    // Les étals des marchands, sur les places.
+    for (const b of this.monde.economie.boutiques) if (b.marche && !b.etalDuJoueur) this.add.text(b.point[0] * PXU, (b.point[1] - 0.22) * PXU, '🛒', { fontSize: '14px', backgroundColor: 'rgba(250,240,215,0.85)', padding: { x: 2, y: 1 } }).setOrigin(0.5).setDepth(6);
+  }
+
   /** Les couleurs : celle du royaume (le corps), et un signe pour les gardes et les nobles. */
   private creerHabitants(): void {
     for (const h of this.monde.habitants) this.ajouterHabitant(h);
@@ -195,19 +218,22 @@ export class IleScene extends Phaser.Scene {
     const m = this.monde;
     if (this.hud.panneauOuvert) { this.hud.fermerPanneaux(); return; }
     if (!joueurPeutAgir(m)) return;
+    // Quelqu'un devant soi : lui parler d'abord (après les tests de la V2 : un panneau ou un point de vue tout proche passait avant).
+    const pnj = m.joueur.enHaut ? null : pnjProche(m);
+    if (pnj) { this.hud.ouvrirDialogue(pnj); return; }
     if (m.joueur.enHaut || pointDeVueProche(m)) { monterOuDescendre(m); return; }
     // Un panneau : le lire inscrit le lieu dans le carnet (v0.7).
     const pan = panneauProche(m);
     if (pan) { this.hud.dire(lirePanneau(m, pan)); return; }
-    // Quelqu'un tout près : lui parler (v0.7 ; de là, commercer ou lire l'ardoise).
-    const pnj = pnjProche(m);
-    if (pnj) { this.hud.ouvrirDialogue(pnj); return; }
     // À la taverne : l'ardoise (et, de là, commercer avec la taverne).
     const tav = taverneIci(m);
     if (tav) { this.hud.ouvrirArdoise(tav); return; }
     // Une tombe, son coffre (V2) : prendre, ranger.
     const dep = depotIci(m);
     if (dep) { this.hud.dire(utiliserDepot(m, dep)); return; }
+    // La porte fermée d'une maison : la crocheter (après les tests de la V2).
+    const pf = porteFermeeIci(m);
+    if (pf) { this.hud.dire(crocheter(m, pf)); return; }
     // Chez soi : dormir jusqu'au matin.
     if (maisonIci(m)) { this.hud.dire(dormir(m)); return; }
     const etal = sonEtalIci(m);
@@ -305,6 +331,9 @@ export class IleScene extends Phaser.Scene {
 
   update(_t: number, deltaMs: number): void {
     if (!this.pret) return;
+    // La pause : le monde s'arrête (après les tests de la V2).
+    // (Un choix pressant aussi : la sommation d'un garde, une embuscade ; le jeu attend la réponse.)
+    if (this.hud?.enPause || this.hud?.choix) return;
     const dt = Math.min(0.1, deltaMs / 1000), k = this.touches;
     let dx = 0, dy = 0;
     if (k.LEFT.isDown || k.Q.isDown || k.A.isDown) dx -= 1;

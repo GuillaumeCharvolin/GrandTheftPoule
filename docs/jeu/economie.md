@@ -20,7 +20,7 @@
 - **Le marché** d'un royaume : **les étals des marchands** sur la place (l'étal d'un marchand est à lui : sa caisse est sa bourse) ; au comptoir, l'étal de l'auberge.
 - **L'armurerie** de chaque caserne : elle ne vend rien ; le capitaine la tient et la garnit chaque matin (budget pris avec la paie).
 - Une boutique achète ce dont elle a besoin (ses recettes), le marché tant qu'il a de la place. Le matin, un tenancier va se ravitailler ; l'après-midi, il porte le surplus au marché.
-- *Bug connu (retours V2)* : des PNJ achètent à un étal que personne ne tient (le joueur, lui, ne peut acheter qu'à une boutique ouverte).
+- **On ne commerce qu'avec un stand tenu** (`ouverte` : quelqu'un au comptoir, ou le marchand à son étal), pour les PNJ comme pour le joueur ; arrivé devant un stand vide, on en cherche un autre. **Celui qui tient le comptoir reste jusqu'au soir** (`journee.finBoutique`) : c'est là qu'on fait ses courses. Un étal où l'on n'a rien pu vendre, on n'y retourne pas le même jour.
 
 ## Les prix du jour
 Le jeu connaît les quantités : le prix part du **prix de base** et s'écarte selon le stock du royaume par rapport au stock « normal » (`stockNormal`), entre `prixMin` et `prixMax`. Une boutique paie un peu moins qu'elle ne vend (`margeAchat`, `margeVente`). Toujours des œufs entiers.

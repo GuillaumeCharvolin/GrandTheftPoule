@@ -128,7 +128,8 @@ function dessinerBatiment(ctx: CanvasRenderingContext2D, t: Terrain, b: Batiment
 function meubler(ctx: CanvasRenderingContext2D, b: BatimentPose, x: number, y: number, w: number, h: number): void {
   const r = (fx: number, fy: number, fw: number, fh: number, c: string) => { ctx.fillStyle = c; ctx.fillRect(x + fx * w, y + fy * h, fw * w, fh * h); };
   switch (b.type) {
-    case 'maison': r(0.08, 0.1, 0.22, 0.35, '#e9e2d0'); r(0.08, 0.1, 0.22, 0.08, '#b5523b'); r(0.55, 0.45, 0.25, 0.2, '#8b5a2b'); break;
+    // (Et le coffre, au milieu : on y range ce qui ne sert pas ; décidé, S4 ; visible après les tests de la V2.)
+    case 'maison': r(0.08, 0.1, 0.22, 0.35, '#e9e2d0'); r(0.08, 0.1, 0.22, 0.08, '#b5523b'); r(0.55, 0.45, 0.25, 0.2, '#8b5a2b'); r(0.39, 0.44, 0.14, 0.12, '#6b3f1a'); r(0.44, 0.47, 0.04, 0.05, '#d9b45a'); break;
     case 'taverne': case 'auberge':
       r(0.05, 0.08, 0.9, 0.12, '#6b4522');
       for (const fx of [0.15, 0.45, 0.75]) r(fx, 0.45, 0.14, 0.18, '#8b5a2b');

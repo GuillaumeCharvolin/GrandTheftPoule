@@ -15,17 +15,15 @@ Les rois s'apprécient ou non (le graphe des relations). **La poule prise** par 
 ## Les raids (8 h)
 - **Le capitaine envoie une troupe** (tous les `raidTousLes` jours de guerre, s'il est le plus fort avec ses alliés) : une part de ses **soldats** (la garde et les chevaliers, qui ont la défense du royaume pour charge), libres pour une mission. Le joueur capitaine ou roi décide lui-même.
 - **Les buts** : la poule, piller le trésor (`pillage` au plus), **casser un lieu** (il perd un palier ; le roi le répare par un chantier), capturer le roi ; ou **un camp de bandits** (s'il tient la poule, ou si les gens du royaume y ont été trop souvent attaqués).
-- La troupe va au but (`mission.loin` : elle n'est plus « présente » chez elle) ; **les défenseurs se jettent sur elle, les habitants fuient** ; elle bat en retraite si elle fond, ou au bout de `dureeRaid` heures ; **rentrée, elle dépose au trésor ce qu'elle a pris** (la poule va au roi).
+- La troupe va au but (ceux qui sont rentrés reprennent leur journée : le raid ne les rappelle plus) (`mission.loin` : elle n'est plus « présente » chez elle) ; **les défenseurs se jettent sur elle, les habitants fuient** ; elle bat en retraite si elle fond, ou au bout de `dureeRaid` heures ; **rentrée, elle dépose au trésor ce qu'elle a pris** (la poule va au roi).
 - **Les soldats attaquent à vue** (« même avec un objectif ») : un garde en guerre, un membre d'un raid, un bandit dont le camp est attaqué se jette sur l'ennemi le plus proche qu'il voit, sent tout près, ou entend se battre.
 
 ## Qui tombe
-- Dans un raid : **mort une fois sur dix** ; sinon **prisonnier** au cachot de ceux qui l'ont pris (au plus `joursPrison` jours ; la paix le libère ; relâché, un sauf-conduit pour rentrer). Celui qui portait la poule la perd. **Un roi capturé perd sa couronne** (la succession la donne au suivant) ; le joueur aussi.
+- Dans un raid : **mort une fois sur dix** ; sinon **prisonnier** : **celui qui l'a pris l'emmène au cachot** (le prisonnier le suit ; si l'escorte tombe en route, il est délivré : `escortes`), au cachot de ceux qui l'ont pris (au plus `joursPrison` jours ; la paix le libère ; relâché, un sauf-conduit pour rentrer). Celui qui portait la poule la perd. **Un roi capturé perd sa couronne** (la succession la donne au suivant) ; le joueur aussi.
 - Le joueur pris : prisonnier (le temps file) ; mort dans un raid : « recommencer la journée ».
 
 ## Retours V2 (décidé, à faire)
 - **Le rassemblement** : la troupe se réunit à la caserne, puis part ensemble ; l'ordre dit avant combien partiraient.
-- **L'escorte** : celui qui capture emmène le prisonnier (aujourd'hui, le prisonnier va seul au cachot).
-- Le raid contre les bandits de la forêt noire a mal marché (à rejouer).
 - *Connu* : les guerres viennent tous les ~80 jours (visé : 20 à 30) ; qui tient la poule entasse l'or (à reprendre avec l'économie).
 
 ## Tests

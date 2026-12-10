@@ -74,7 +74,7 @@ interface Vie {
   /** Recherché (v0.9) : ses étoiles dans chaque royaume (1 vol, 2 agression, 3 meurtre = banni). */
   recherche: Record<string, number>;
   /** Prisonnier de guerre (V2) : au cachot de… jusqu'à…, là. */
-  prisonnier?: { chez: string; jusqua: number; ou: Pt } | null;
+  prisonnier?: { chez: string; jusqua: number; ou: Pt; escorte?: string | null } | null;
   /** La dernière nuit où il a eu son lit à la taverne (payé en y arrivant). */
   litLe?: number;
   /** Relâché (V2) : les gardes ennemis le laissent rentrer chez lui jusqu'à… */
@@ -172,6 +172,14 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
   /** Le rang de chacun parmi ceux qui ont le même travail (pour se répartir les postes) : toujours le même pour une personne. */
   const rangDe = (cle: string, id: string) => Math.floor(hash(id.length * 1.7 + cle.length, id.charCodeAt(1) * 2.3 + id.charCodeAt(id.length - 1)) * 1000);
 
+  /** Autour d'un point de travail partagé, chacun sa place (toujours la même pour une personne) : après les tests de la V2, les bandits
+   *  du lac travaillaient tous exactement au même point. */
+  const autour = (q: Pt, id: string, r: number): Pt => {
+    let k = 7; for (let i = 0; i < id.length; i++) k = (k * 31 + id.charCodeAt(i)) % 100003;
+    const a = (k % 360) * (Math.PI / 180), d = r * (0.35 + ((k >> 3) % 100) / 154);
+    return praticable([q[0] + Math.cos(a) * d, q[1] + Math.sin(a) * d], 3);
+  };
+
   return {
     t, nv, praticable, lieux,
     taverne: (r) => tavernes[r],
@@ -226,9 +234,9 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
         else if (b && BOUTIQUES.has(b.type)) travail = { nom: b.nom, facon: 'boutique', points: [dedans(b, p.id)], lieu: lieuDe(b) };
         else if (b) travail = { nom: b.nom, facon: 'lieu', points: [dedans(b, p.id)] };
         else if (d?.forme) travail = { nom: d.nom, facon: 'lieu', points: [dansForme(d.forme, p.id)] };
-        else if (d) travail = { nom: d.nom, facon: 'lieu', points: [praticable([d.x + (hash(p.id.length, d.x) - 0.5) * 0.8, d.y + 0.4], 3)] };
-        else if (bt) travail = { nom: bt.nom, facon: 'lieu', points: [praticable([bt.x, bt.y], 3)] };
-        else if (rp) travail = { nom: rp.nom, facon: 'lieu', points: [praticable([rp.x, rp.y], 4)] };
+        else if (d) travail = { nom: d.nom, facon: 'lieu', points: [autour([d.x, d.y + 0.4], p.id, 0.7)] };
+        else if (bt) travail = { nom: bt.nom, facon: 'lieu', points: [autour([bt.x, bt.y], p.id, 0.5)] };
+        else if (rp) travail = { nom: rp.nom, facon: 'lieu', points: [autour([rp.x, rp.y], p.id, 1.6)] };
         else if (pa) travail = { nom: pa.nom, facon: 'lieu', points: [dansForme(pa.forme, p.id)] };
       }
       // Le journalier sans place récolte à la main (décidé) : du bois, dans le bois le plus proche de chez lui.
@@ -331,7 +339,10 @@ function journee(h: Habitant, heure: number): Intention {
     return { activite: 'mange sur place', bulle: '🍲', raison: `Quand il est midi · Si sa maison est loin · Alors ${il} mange sur place (${tr.nom})`, vers: [], tournee: false };
   }
   // Quand c'est l'heure du travail · Si une place · Alors travailler, selon sa façon · Sinon chercher du travail.
-  if (heure < REGLAGES.journee.finTravail || (p.role === 'tavernier' && heure < finTravail)) {
+  // (Celui qui tient le comptoir d'une boutique, ou son étal, reste jusqu'au soir : c'est là qu'on fait ses courses ; décidé après
+  // les tests de la V2, avec la règle « on ne commerce qu'avec un stand tenu ».)
+  const tientLeStand = !!tr && ((tr.lieu && h.poste?.lieu === tr.lieu && h.poste.i === 0) || (tr.facon === 'boutique' && !tr.lieu));
+  if (heure < REGLAGES.journee.finTravail || (p.role === 'tavernier' && heure < finTravail) || (tientLeStand && heure < REGLAGES.journee.finBoutique)) {
     if (tr) {
       if (tr.tourneeDuMatin && heure < 12) return { activite: 'cueille en forêt', bulle: '🌿', raison: `Quand c'est le matin · Si ${il} est herboriste · Alors ${il} fait sa tournée en forêt`, vers: tr.tourneeDuMatin, tournee: true };
       if (tr.lieu) {

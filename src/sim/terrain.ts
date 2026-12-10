@@ -376,7 +376,11 @@ export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES 
         // Juste dehors, sur le bord du chemin.
         const dehors = avant ? fin[Math.min(fin.length - 1, i + 1)] : fin[Math.max(0, i - 2)];
         const [dx, dy] = [fin[i][0] - fin[i - 1][0], fin[i][1] - fin[i - 1][1]], l = Math.hypot(dx, dy) || 1;
-        const p: Pt = [dehors[0] - (dy / l) * 0.32, dehors[1] + (dx / l) * 0.32];
+        // D'un côté du chemin, sinon de l'autre ; jamais dans un bâtiment, un mur ou l'eau (après les tests de la V2 : un panneau dans la forge).
+        const libre = (q: Pt) => { const s = get(ix(q[0]), iy(q[1])); return s !== Sol.SolBat && s !== Sol.MurBat && s !== Sol.PorteBat && s !== Sol.Mur && !EAU.has(s); };
+        const cotes: Pt[] = [[dehors[0] - (dy / l) * 0.32, dehors[1] + (dx / l) * 0.32], [dehors[0] + (dy / l) * 0.32, dehors[1] - (dx / l) * 0.32]];
+        const p = cotes.find(libre);
+        if (!p) continue;
         const meme = panneaux.find((q) => q.cible === c.cible && Math.hypot(q.x - p[0], q.y - p[1]) < 3);
         if (meme) { if (!meme.chemins.includes(r.nom)) meme.chemins.push(r.nom); continue; }
         panneaux.push({ ...c, x: p[0], y: p[1], chemins: [r.nom] });

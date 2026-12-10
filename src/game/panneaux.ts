@@ -4,8 +4,8 @@ import Phaser from 'phaser';
 import type { Boutique } from '../sim/economie';
 import { type Monde } from '../sim/monde';
 import { acheterJoueur, commandesDuJoueur, empechement, fabriquer, recettesDuJoueur, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur } from '../sim/joueur';
-import { compter } from '../sim/objets';
-import { lireHeure } from '../sim/temps';
+import { compter, meilleurOutil } from '../sim/objets';
+import { estLaLouee, lireHeure } from '../sim/temps';
 import { apprendreAuLieu, demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
 import { demanderPardon } from '../sim/loi';
 import { rendrePoule, vendrePoule } from '../sim/poule';
@@ -96,10 +96,11 @@ export class PanneauArdoise {
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x23272a, 0.96).setOrigin(0).setStrokeStyle(3, 0x8a6a3e));
     this.c.add(s.add.text(x0 + 16, y0 + 12, "L'ardoise de la taverne", { fontFamily: 'DejaVu Serif, serif', fontSize: '18px', color: '#f3ecd9', fontStyle: 'bold' }));
     this.c.add(s.add.text(x0 + W - 16, y0 + 14, `ta bourse : 🥚 ${oeufs(m.joueur.bourse)}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(1, 0));
-    this.c.add(s.add.text(x0 + 16, y0 + 40, m.poule.cherchee === this.royaume ? '🐔 Le roi cherche sa poule : qui la lui rendra fera un haut fait.' : 'On la lit toute la journée ; on prend à la louée, de 7 h à 8 h.', { fontFamily: POLICE, fontSize: '12px', color: m.poule.cherchee === this.royaume ? '#f6d28a' : '#b9b2a2' }));
+    this.c.add(s.add.text(x0 + 16, y0 + 40, m.poule.cherchee === this.royaume ? '🐔 Le roi cherche sa poule : qui la lui rendra fera un haut fait.' : `📋 On la lit toute la journée ; les commandes et les places se prennent à la louée, chaque matin de 7 h à 8 h ${estLaLouee(m.horloge) ? '(c\'est maintenant !)' : `(il est ${Math.floor(lireHeure(m.horloge).heure)} h : reviens demain matin, ou N pour attendre)`}.`, { fontFamily: POLICE, fontSize: '12px', color: m.poule.cherchee === this.royaume ? '#f6d28a' : estLaLouee(m.horloge) ? '#9fd48a' : '#e6c98a' }));
     const ligne = (x: number, y: number, texte: string, raison: string | null, action: () => string, largeur: number) => {
       const t = s.add.text(x, y, texte + (raison ? `\n   (${raison})` : ''), { fontFamily: POLICE, fontSize: '13px', color: raison ? '#8f887a' : '#ffffff', backgroundColor: raison ? undefined : '#3b3f42', padding: { x: 6, y: 3 }, wordWrap: { width: largeur } });
       if (!raison) t.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.dire(action()); this.dessiner(); });
+      else t.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.dire(`Pas maintenant : ${raison}.`));
       this.c.add(t);
       return t.height + 6;
     };
@@ -155,14 +156,18 @@ export class PanneauSac {
     const { s, m } = this, sac = m.joueur.sac;
     this.c.removeAll(true);
     const cols = 6, cote = 58, gap = 6, rangs = Math.ceil(capacite(sac.taille) / cols);
-    const W = cols * (cote + gap) + 40, H = rangs * (cote + gap) + 110;
+    const W = cols * (cote + gap) + 40, H = rangs * (cote + gap) + 132;
     const x0 = (s.scale.width - W) / 2, y0 = (s.scale.height - H) / 2;
     const noms: Record<string, string> = { poches: 'tes poches', besace: 'ta besace', sac: 'ton sac', sac_marchand: 'ton sac de marchand' };
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x2b2116, 0.94).setOrigin(0).setStrokeStyle(2, 0xc9b98f));
     this.c.add(s.add.text(x0 + 16, y0 + 12, `Le sac : ${noms[sac.taille]} (${capacite(sac.taille)} cases)`, { fontFamily: 'DejaVu Serif, serif', fontSize: '17px', color: '#f6d28a', fontStyle: 'bold' }));
     this.c.add(s.add.text(x0 + 16, y0 + 40, `🥚 ${oeufs(m.joueur.bourse)} (la bourse : les œufs d'or ne prennent pas de place)`, { fontFamily: POLICE, fontSize: '13px', color: '#fff' }));
+    // Ce qu'on a en main (après les tests de la V2 : « comment équiper un outil ? ») : le meilleur outil du sac, et l'épée.
+    const pal = meilleurOutil(sac), outil = (['', 'outil', 'outil_pierre', 'outil_fer'] as const)[pal];
+    const epee = compter(sac, 'arme') > 0 ? `🗡 épée (encore ~${m.joueur.arme} coups)` : '🗡 pas d\'épée (à mains nues)';
+    this.c.add(s.add.text(x0 + 16, y0 + 60, `Équipé : ${outil ? `${OBJETS[outil].icone} ${OBJETS[outil].nom} (le meilleur de ton sac : tu t'en sers tout seul)` : '✋ pas d\'outil (à la main, lentement)'} · ${epee}`, { fontFamily: POLICE, fontSize: '12px', color: '#d8c9a8', wordWrap: { width: W - 32 } }));
     sac.cases.forEach((c, i) => {
-      const x = x0 + 20 + (i % cols) * (cote + gap), y = y0 + 68 + Math.floor(i / cols) * (cote + gap);
+      const x = x0 + 20 + (i % cols) * (cote + gap), y = y0 + 90 + Math.floor(i / cols) * (cote + gap);
       const r = s.add.rectangle(x, y, cote, cote, 0x4a3d2c).setOrigin(0).setStrokeStyle(3, i < 6 ? 0xc9b98f : 0x6b5b3e);
       this.c.add(r);
       if (!c) return;
@@ -273,16 +278,22 @@ export class PanneauChoix {
   private c: Phaser.GameObjects.Container;
   constructor(s: Phaser.Scene, titre: string, texte: string, choix: { texte: string; faire: () => void }[]) {
     this.c = s.add.container(0, 0).setDepth(55);
-    const W = 560, H = 150, x0 = (s.scale.width - W) / 2, y0 = s.scale.height / 2 - 40;
-    this.c.add(s.add.rectangle(x0, y0, W, H, 0x3a1d16, 0.96).setOrigin(0).setStrokeStyle(3, 0xd96b4a));
+    const W = 600, x0 = (s.scale.width - W) / 2, y0 = s.scale.height / 2 - 80;
+    const fond = s.add.rectangle(x0, y0, W, 100, 0x3a1d16, 0.96).setOrigin(0).setStrokeStyle(3, 0xd96b4a);
+    this.c.add(fond);
     this.c.add(s.add.text(x0 + 16, y0 + 12, titre, { fontFamily: 'DejaVu Serif, serif', fontSize: '17px', color: '#ffd9a8', fontStyle: 'bold' }));
-    this.c.add(s.add.text(x0 + 16, y0 + 40, texte, { fontFamily: POLICE, fontSize: '14px', color: '#fff', wordWrap: { width: W - 32 } }));
-    let x = x0 + 16;
-    for (const ch of choix) {
-      const t = s.add.text(x, y0 + H - 42, ch.texte, { fontFamily: POLICE, fontSize: '14px', color: '#fff', backgroundColor: '#6b3a2a', padding: { x: 10, y: 6 } })
+    const t0 = s.add.text(x0 + 16, y0 + 40, texte, { fontFamily: POLICE, fontSize: '14px', color: '#fff', wordWrap: { width: W - 32 } });
+    this.c.add(t0);
+    // Les boutons, à la ligne quand la ligne est pleine (après les tests de la V2 : ils sortaient du cadre).
+    let x = x0 + 16, y = y0 + 52 + t0.height;
+    for (const [i, ch] of choix.entries()) {
+      // Numérotés (1 à 9, puis 0) : on choisit au clavier (après les tests de la V2).
+      const t = s.add.text(x, y, i < 10 ? `[${(i + 1) % 10}] ${ch.texte}` : ch.texte, { fontFamily: POLICE, fontSize: '14px', color: '#fff', backgroundColor: '#6b3a2a', padding: { x: 10, y: 6 } })
         .setInteractive({ useHandCursor: true }).on('pointerdown', () => ch.faire());
+      if (x > x0 + 16 && x + t.width > x0 + W - 16) { x = x0 + 16; y += t.height + 8; t.setPosition(x, y); }
       this.c.add(t); x += t.width + 12;
     }
+    fond.setSize(W, y - y0 + 46);
   }
   fermer(): void { this.c.destroy(); }
 }

@@ -17,7 +17,7 @@ import type { Habitant } from './habitants';
 import { endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
 import { rendementALaMain, rendementDe } from './production';
-import { Sol, solA, type Panneau, type PointDeVue } from './terrain';
+import { Sol, solA, type BatimentPose, type Panneau, type PointDeVue } from './terrain';
 import { annoncer, quand, type Monde } from './monde';
 
 /** Le point de vue le plus proche, s'il est à portée de main. */
@@ -47,10 +47,23 @@ export function boutiqueProche(m: Monde): Boutique | null {
   for (const b of m.economie.boutiques) {
     const dd = Math.hypot(b.point[0] - m.joueur.x, b.point[1] - m.joueur.y);
     // Un banni ne commerce plus dans le royaume (décidé).
-    if (dd < d && ouverte(b) && !estBanni(m, b.royaume)) { d = dd; best = b; }
+    // (L'armurerie de la caserne est au capitaine : on n'y commerce pas, décidé après les tests de la V2.)
+    if (dd < d && ouverte(b) && !b.armurerie && !estBanni(m, b.royaume)) { d = dd; best = b; }
   }
   return best;
 }
+
+/** Une boutique fermée devant laquelle on se tient (personne au comptoir) : son enseigne dit quand elle ouvre. */
+export function boutiqueFermeeProche(m: Monde): Boutique | null {
+  let best: Boutique | null = null, d = REGLAGES.porteeAction + 0.3;
+  for (const b of m.economie.boutiques) {
+    const dd = Math.hypot(b.point[0] - m.joueur.x, b.point[1] - m.joueur.y);
+    if (dd < d && !ouverte(b) && !b.armurerie && !b.etalDuJoueur) { d = dd; best = b; }
+  }
+  return best;
+}
+/** Les heures d'une boutique (à peu près : celui qui tient le comptoir y est de 8 h au soir ; la taverne, jusqu'à la nuit). */
+export const heuresDe = (b: Boutique): string => (/taverne|auberge/.test(b.id) ? 'de 8 h à 23 h' : `de 8 h à ${REGLAGES.journee.finBoutique} h`);
 
 /** À sa place (un champ, une coupe, un bateau…) : on y travaille avec son outil. */
 export const aSaPlace = (m: Monde): boolean => !!m.joueur.place && Math.hypot(m.joueur.place.point[0] - m.joueur.x, m.joueur.place.point[1] - m.joueur.y) < REGLAGES.vie.porteePlace;
@@ -313,6 +326,36 @@ export function attendre(m: Monde, heure: number): string {
   return '';
 }
 
+// ─── Les maisons fermées (comme le MVP ; après les tests de la V2) ───
+const dansBat = (b: BatimentPose, x: number, y: number, marge = 0) => Math.abs(x - b.x) <= b.w / 2 + marge && Math.abs(y - b.y) <= b.h / 2 + marge;
+/** La maison d'un autre est fermée à clé quand il n'y a personne dedans, ou la nuit ; sauf si l'on a crocheté sa porte (pour un moment). */
+export function maisonFermee(m: Monde, b: BatimentPose): boolean {
+  if (b.type !== 'maison' || !b.ref || maisonA(m.societe, 'joueur')?.id === b.ref) return false;
+  if ((m.joueur.crochetees?.[b.ref] ?? -1) > m.horloge.t) return false;
+  const h = lireHeure(m.horloge).heure;
+  if (h >= 22 || h < 6) return true;
+  return !m.habitants.some((o) => !o.eco.mort && o.p.maison === b.ref && dansBat(b, o.x, o.y));
+}
+/** Pour la marche du joueur : on n'entre pas dans une maison fermée (on peut toujours sortir de celle où l'on est). */
+export function interditAuJoueur(m: Monde): (x: number, y: number) => boolean {
+  const j = m.joueur;
+  const fermees = m.terrain.batiments.filter((b) => b.type === 'maison' && Math.abs(b.x - j.x) < 3 && Math.abs(b.y - j.y) < 3 && !dansBat(b, j.x, j.y) && maisonFermee(m, b));
+  return (x, y) => fermees.some((b) => dansBat(b, x, y, -0.02));
+}
+/** La porte fermée d'une maison, devant soi. */
+export function porteFermeeIci(m: Monde): BatimentPose | null {
+  const j = m.joueur;
+  return m.terrain.batiments.find((b) => b.type === 'maison' && Math.hypot(b.porte[0] - j.x, b.porte[1] - j.y) < 0.45 && !dansBat(b, j.x, j.y, -0.05) && maisonFermee(m, b)) ?? null;
+}
+/** Crocheter une porte (ajout de Claude, pour que le coffre d'une maison vide se vole) : ça prend du temps, et ça s'entend. */
+export function crocheter(m: Monde, b: BatimentPose): string {
+  const j = m.joueur, C = REGLAGES.loi.crochet, h = REGLAGES.dureeJournee / 24;
+  j.occupeJusqua = m.horloge.t + (C.minutes / 60) * h; j.attend = false; j.occupation = `🔓 tu crochètes la porte (${b.nom})…`;
+  (j.crochetees ??= {})[b.ref!] = j.occupeJusqua + C.heures * h;
+  const { vu } = crime(m, 'joueur', 'vol', [b.porte[0], b.porte[1]], undefined, C.bruit);
+  return `Tu crochètes la porte de ${b.nom}… ${vu ? "Quelqu'un t'a entendu !" : 'Personne ne semble avoir entendu.'}`;
+}
+
 // ─── Les dépôts (V2) : les tombes, son coffre ───
 /** Le dépôt devant soi (une tombe, ou le coffre de sa maison). */
 export function depotIci(m: Monde): Depot | null {
@@ -322,12 +365,17 @@ export function depotIci(m: Monde): Depot | null {
     const b = m.terrain.batiments.find((x) => x.ref === ma.id);
     if (b && Math.hypot(j.x - b.x, j.y - b.y) < 0.4) return coffreDe(m.economie.depots, ma.id, ma.stade, [b.x, b.y], 'joueur');
   }
+  // Le coffre d'une autre maison (on y est entré) : au milieu de la maison.
+  const b = m.terrain.batiments.find((x) => x.type === 'maison' && x.ref && x.ref !== ma?.id && Math.hypot(j.x - x.x, j.y - x.y) < 0.4);
+  const mb = b && m.societe.maisons.find((x) => x.id === b.ref);
+  if (b && mb && !mb.fonction) return coffreDe(m.economie.depots, mb.id, mb.stade, [b.x, b.y], mb.proprietaire);
   let best: Depot | null = null, d = 0.5;
   for (const x of m.economie.depots.liste) { if (x.sorte !== 'tombe') continue; const dd = Math.hypot(x.point[0] - j.x, x.point[1] - j.y); if (dd < d) { d = dd; best = x; } }
   return best;
 }
 /** Ce que E ferait au dépôt (pour l'écran). */
 export function texteDepot(m: Monde, d: Depot): string {
+  if (d.sorte === 'coffre' && d.proprietaire !== 'joueur') return `E : fouiller ${d.nom}${d.bourse ? ` (${d.bourse} œufs d'or)` : ''} — ce n’est pas à toi : un vol (un dormeur à côté se réveille)`;
   if (d.sorte === 'coffre') return m.joueur.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture') ? 'E : ranger dans ton coffre (tout sauf la nourriture)' : 'E : reprendre ce qu’il y a dans ton coffre';
   const a = d.proprietaire === 'joueur' || d.proprietaire === null;
   return `E : ${a ? 'prendre' : 'fouiller'} ${d.nom}${d.bourse ? ` (${d.bourse} œufs d'or)` : ''}${a ? '' : ' — ce n’est pas à toi : un vol'}`;
@@ -335,6 +383,11 @@ export function texteDepot(m: Monde, d: Depot): string {
 /** E au dépôt : ranger ou reprendre (son coffre) ; prendre (ce qui est à soi, ou à personne) ; sinon, c'est un vol, si on le voit. */
 export function utiliserDepot(m: Monde, d: Depot): string {
   const j = m.joueur;
+  if (d.sorte === 'coffre' && d.proprietaire !== 'joueur') {
+    const { oeufs, objets } = prendreAuDepot(m.economie.depots, d, j.sac, j, false);
+    const { vu } = crime(m, 'joueur', 'vol', [j.x, j.y], undefined, REGLAGES.loi.reveil);
+    return `Tu fouilles ${d.nom} : ${[oeufs ? `${oeufs} œufs d'or` : '', objets ? `${objets} objet${objets > 1 ? 's' : ''}` : ''].filter(Boolean).join(' et ') || 'rien'}.${vu ? " On t'a vu !" : ' Personne ne t\'a vu.'}`;
+  }
   if (d.sorte === 'coffre') {
     if (j.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture')) { const n = ranger(d, j.sac, (id) => OBJETS[id].sorte !== 'nourriture'); return n ? `Tu ranges ${n} objet${n > 1 ? 's' : ''} dans ton coffre.` : 'Ton coffre est plein.'; }
     const { objets } = prendreAuDepot(m.economie.depots, d, j.sac, j, false);

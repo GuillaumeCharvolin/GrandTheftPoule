@@ -8,7 +8,7 @@ import { roiDe, declarer, partir, enGuerre } from '../src/sim/guerre';
 import { acte } from '../src/sim/relations';
 import { personne } from '../src/sim/societe/commun';
 import { devenir } from '../src/sim/ordres';
-import { frapper } from '../src/sim/loi';
+import { crime, frapper } from '../src/sim/loi';
 import { engager } from '../src/sim/combat';
 
 const respirer = () => new Promise((r) => setTimeout(r, 0));
@@ -51,7 +51,7 @@ function verifier(m: Monde, depart: number, jours: number): string[] {
     if (b.proprio && ((b.proprio.eco.mort && b.proprio.vie.enterre) || b.proprio.p.role !== 'marchand')) pb.push(`un étal sans marchand : ${b.id}`);
   }
   // Les maisons : un propriétaire vivant (ou personne, ou le joueur).
-  for (const x of soc.maisons) if (x.proprietaire && x.proprietaire !== 'joueur' && !x.fonction) { const h = m.habitants.find((y) => y.p.id === x.proprietaire); if (!h || h.eco.mort) pb.push(`maison d'un mort : ${x.id}`); }
+  for (const x of soc.maisons) if (x.proprietaire && x.proprietaire !== 'joueur' && !x.fonction) { const h = m.habitants.find((y) => y.p.id === x.proprietaire); if (!h || (h.eco.mort && h.vie.enterre)) pb.push(`maison d'un mort : ${x.id}`); }
   // Les couples : réciproques.
   for (const h of m.habitants) if (!h.eco.mort && h.p.conjoint) { const c = m.habitants.find((y) => y.p.id === h.p.conjoint); if (!c || c.eco.mort || c.p.conjoint !== h.p.id) pb.push(`couple à sens unique : ${h.p.id}`); }
   // Personne ne reste en panne : une intention qui demande d'aller quelque part, sans chemin, loin de son but.
@@ -225,3 +225,47 @@ it("la poule : le détenteur usé va la vendre à pied ; à bout, il l'abandonne
   for (let k = 0; k < 3000 && depotDeLaPoule(m); k++) unPas(m, 1);
   console.log(m.poule.journal.slice(-2).join('\n'));
 }, 300_000);
+
+it('le roi est au-dessus des lois dans son royaume (pas ailleurs)', async () => {
+  const m = creerMonde();
+  while (m.horloge.t < D * 0.42) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
+  const roi = roiDe(m, 'plaines')!;
+  m.joueur.x = roi.x + 0.2; m.joueur.y = roi.y;
+  devenir(m, 'roi', 'plaines');
+  // Un garde des plaines, juste à côté, qui regarde le joueur : il voit l'agression.
+  const g = m.habitants.find((h) => !h.eco.mort && h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde')!;
+  g.x = m.joueur.x + 0.3; g.y = m.joueur.y; g.chemin = []; g.regard = [-1, 0];
+  crime(m, 'joueur', 'agression', [m.joueur.x, m.joueur.y]);
+  for (let k = 0; k < 30; k++) unPas(m, 0.5);
+  expect(m.joueur.etoiles.plaines ?? 0).toBe(0);
+  // Dans le port, il n'est pas roi : recherché comme tout le monde.
+  const gp = m.habitants.find((h) => !h.eco.mort && h.p.role === 'garde' && h.p.royaume === 'port' && h.p.grade === 'garde')!;
+  m.joueur.x = gp.x - 0.3; m.joueur.y = gp.y; gp.chemin = []; gp.regard = [-1, 0];
+  crime(m, 'joueur', 'agression', [m.joueur.x, m.joueur.y]);
+  for (let k = 0; k < 30; k++) unPas(m, 0.5);
+  console.log(m.societe.loi.journal.slice(-3).join('\n'));
+  expect(m.joueur.etoiles.port ?? 0).toBeGreaterThan(0);
+}, 120_000);
+
+it("arrêté, on perd tout ce qu'on porte ; une maison d'un autre est fermée la nuit, et le joueur n'y entre pas", async () => {
+  const { cachot } = await import('../src/sim/loi');
+  const { ajouter, compter } = await import('../src/sim/objets');
+  const { maisonFermee, interditAuJoueur } = await import('../src/sim/joueur');
+  const m = creerMonde();
+  while (m.horloge.t < D * 0.42) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
+  const g = m.habitants.find((h) => !h.eco.mort && h.p.role === 'garde' && h.p.royaume === 'plaines')!;
+  m.joueur.bourse = 50; ajouter(m.joueur.sac, 'buche', 3);
+  const avant = g.eco.pourTresor ?? 0;
+  console.log(cachot(m, 'plaines', false, g));
+  expect(m.joueur.bourse).toBe(0);
+  expect(m.joueur.sac.cases.every((c) => !c)).toBe(true);
+  expect((g.eco.pourTresor ?? 0) - avant).toBe(50);
+  const saisies = m.economie.depots.liste.find((d) => d.maison === 'saisies_plaines')!;
+  expect(compter(saisies.sac, 'buche')).toBe(3);
+  // La nuit, la maison d'un autre est fermée : le joueur ne peut pas y entrer.
+  while (m.horloge.t < D * 1 + D * (23 / 24)) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
+  const b = m.terrain.batiments.find((x) => x.type === 'maison' && x.ref && m.societe.maisons.some((y) => y.id === x.ref && y.proprietaire && y.proprietaire !== 'joueur'))!;
+  expect(maisonFermee(m, b)).toBe(true);
+  m.joueur.x = b.porte[0]; m.joueur.y = b.porte[1] + (b.cote === 's' ? 0.3 : -0.3);
+  expect(interditAuJoueur(m)(b.x, b.y)).toBe(true);
+}, 120_000);

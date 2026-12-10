@@ -13,13 +13,15 @@ import { oeufs } from './panneaux';
 
 const POLICE = 'DejaVu Sans, sans-serif', SERIF = 'DejaVu Serif, serif';
 const ONGLETS = ['Moi', 'Commandes', 'Les gens', 'Les royaumes', 'La carte', 'Le journal'] as const;
-type Onglet = (typeof ONGLETS)[number];
+export type Onglet = (typeof ONGLETS)[number];
 
 export class PanneauCarnet {
   private c: Phaser.GameObjects.Container;
   private onglet: Onglet = 'Moi';
   private defile = 0;
-  constructor(private s: Phaser.Scene, private m: Monde, private texCarte: string, private pasCarte: number) {
+  /** `plein` : la grande carte (M, décidé après les tests de la V2) : tout l'écran. */
+  constructor(private s: Phaser.Scene, private m: Monde, private texCarte: string, private pasCarte: number, onglet?: Onglet, private plein = false) {
+    if (onglet) this.onglet = onglet;
     this.c = s.add.container(0, 0).setDepth(60);
     this.dessiner();
     s.input.on('wheel', this.molette, this);
@@ -31,7 +33,8 @@ export class PanneauCarnet {
   dessiner(): void {
     const { s } = this;
     this.c.removeAll(true);
-    const W = Math.min(980, s.scale.width - 30), H = Math.min(620, s.scale.height - 30), x0 = (s.scale.width - W) / 2, y0 = (s.scale.height - H) / 2;
+    const grand = this.plein && this.onglet === 'La carte';
+    const W = grand ? s.scale.width - 20 : Math.min(980, s.scale.width - 30), H = grand ? s.scale.height - 20 : Math.min(620, s.scale.height - 30), x0 = (s.scale.width - W) / 2, y0 = (s.scale.height - H) / 2;
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x3a2a1a, 0.97).setOrigin(0).setStrokeStyle(3, 0x8a6a3e));
     this.c.add(s.add.rectangle(x0 + 10, y0 + 46, W - 20, H - 80, 0xefe3c6, 1).setOrigin(0));
     // Les onglets.

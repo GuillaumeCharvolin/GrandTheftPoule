@@ -10,7 +10,7 @@
 - **La convoitise** : le roi du royaume où elle est essaie de la racheter, **jusqu'à aller négocier lui-même** (il prend l'argent au trésor) ; on accepte une belle offre, ou si l'on est un peu usé. Le chef de bande la prend aux siens (il ne négocie pas).
 - **Un roi qui l'a perdue** la cherche : « retrouver la poule » sur l'ardoise ; **la lui rendre est un haut fait** (et une récompense).
 - Dans la guerre : voir `guerre.md` (ce qui fâche les rois, le raid qui la vise, qui la tient veut la paix, celui qui la portait la perd en tombant).
-- *Décidé (retours V2)* : **une graine** (seed) dont dépend le départ, **qui tient la poule** compris, à la place du prologue de 15 jours.
+- **Au départ, la poule est chez l'un des trois rois, selon la graine de la partie** (décidé, à la place du prologue).
 
 ## La cour
 - **Les hauts faits** : retrouver la poule, vaincre un chef de bande.

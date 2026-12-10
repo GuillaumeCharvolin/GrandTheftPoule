@@ -86,3 +86,22 @@
 5. **Le temps du joueur** (D1-D3) : travailler en accéléré, fatigue, bière.
 6. **Les rôles lisibles** (B12, G1, G2) et la journée des nobles (F1).
 7. Puis la guilde, les ambitions… (la suite prévue).
+
+## Les décisions de l'utilisateur (après le tri)
+- **Tout ce qui n'est pas commenté ci-dessous : approuvé.**
+- **Le prologue → une graine (seed)** : la partie part d'une graine ; certaines valeurs du départ en dépendent (qui tient la poule…), en plus des décisions aléatoires. Plus de prologue de 15 jours à attendre.
+- **Un audit des journées de tout le monde** (les horaires de chaque rôle) : que chacun s'y retrouve.
+- **La carte (M)** : sans triche, M ouvre la grande carte (les zones découvertes) ; en triche, M la dévoile toute. À terme, un hybride où l'on peut zoomer sur un endroit.
+- **Les commandes** : **on garde la louée (7 h-8 h)** ; mais en cliquant sur une commande, on lit clairement « on la prend entre 7 h et 8 h ».
+- **Les cartes à reprendre (chemins, maisons, ponts)** : c'est l'utilisateur qui s'en charge, avec **un outil** (un éditeur avec les éléments du jeu) ; Claude traduit ensuite dans le jeu.
+- **L'ennui en route** : oui, plein d'éléments à ajouter.
+- **Récolter et fabriquer** : à terme un mini-jeu ; d'ici là, « travailler 1 h / jusqu'à… » (le temps passe vite).
+- **Le vol qui peut échouer : non.** Il faudra trouver autre chose pour le rendre plus dur ; **en attendant, on ne touche pas au vol.**
+- **Les nobles** : leur trouver une vraie utilité (à concevoir).
+- **La vitesse sur les chemins : ×1,25.**
+- **Pas de commande à toute heure.**
+- **Arrêté, on perd tout ce qu'on porte.**
+- **La fatigue** : on fatigue ; pour dormir, on paie la taverne (ou sa maison) ; sinon, on est moins bon dans ses activités.
+- **La bière** : on la boit pour être moins fatigué et pour manger un peu.
+- **La vue la nuit** : **des torches** à certains endroits, qui éclairent autour d'elles comme autour du personnage ; du haut des remparts, on voit les endroits éclairés, mais pas plus loin autour de soi.
+- **Les scénarios et les documents** : les scénarios deviennent du code (un menu dans le jeu, vérifiés par un test) ; **un audit et une simplification des documents de design** (trop gros : on perd le contexte).

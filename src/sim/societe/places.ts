@@ -1,7 +1,7 @@
 // Les places (S9) : les annonces de la taverne, qui choisit pour une place, la chaise musicale, la louée, les migrations.
 // Chaque décision s'écrit « Quand · Si · Alors · Sinon » et se lit dans le journal (mode triche).
 import { type Pnj } from '../donnees';
-import { equiper, prixVente, rattacher, type Economie } from '../economie';
+import { armurerieDe, rattacher, type Economie } from '../economie';
 import { placer, nom, peutAgir, type Habitant } from '../habitants';
 import { compter } from '../objets';
 import { REGLAGES } from '../reglages';
@@ -57,13 +57,8 @@ export function choisir<C extends Candidat>(soc: Societe, habitants: Habitant[],
   return { h: b.h, raison: morceaux.length ? morceaux.join(' et ') : candidats.length > 1 ? 'les candidats se valaient : le hasard a tranché' : 'le seul candidat' };
 }
 
-/** Le trésor peut-il acheter une épée à la recrue (là où il y en a : la forge du port, un marché) ? */
-function armeDuTresor(eco: Economie, royaume: string): boolean {
-  const b = eco.boutiques.filter((x) => (x.stock.arme ?? 0) > 0).sort((x, y) => (x.royaume === royaume ? 0 : 1) - (y.royaume === royaume ? 0 : 1))[0];
-  if (!b) return false;
-  const prix = prixVente(eco, b, 'arme');
-  return eco.tresors[royaume] >= prix * 2;
-}
+/** L'armurerie de la caserne a-t-elle une épée pour une recrue ? */
+const armeALArmurerie = (eco: Economie, royaume: string): boolean => (armurerieDe(eco, royaume)?.stock.arme ?? 0) > 0;
 
 /** Les places libres et les maisons à vendre, telles que l'ardoise de la taverne les affiche. */
 export function annonces(soc: Societe, royaume?: string, jour = 0): Annonce[] {
@@ -194,11 +189,10 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
       const envieux = vivants(habitants).filter((c) => c.p.royaume === royaume && c.p.role !== 'journalier' && c.p.role !== lui && METIERS_LIBRES.has(c.p.role)
         && ageDe(c, horloge) >= V.ageAdulte && c.eco.revenu * V.mieuxPaye <= attendu && soc.places.some((p) => p.titulaire === c.p.id));
       // Le choix entre candidats (décidé) : traits et appréciation de celui qui choisit, un peu de hasard quand ils se valent.
-      const choix = choisir(soc, habitants, a.place!, [...presents, ...(V.changerDeMetier ? envieux : [])].filter((c) => c.eco.bourse >= a.prix + (a.place!.role === 'marchand' ? V.capitalMarchand : 0) && (a.place!.role !== 'garde' || (ageDe(c, horloge) >= V.ageGarde && (compter(c.eco.sac, 'arme') > 0 || armeDuTresor(eco, royaume))))));
+      const choix = choisir(soc, habitants, a.place!, [...presents, ...(V.changerDeMetier ? envieux : [])].filter((c) => c.eco.bourse >= a.prix + (a.place!.role === 'marchand' ? V.capitalMarchand : 0) && (a.place!.role !== 'garde' || (ageDe(c, horloge) >= V.ageGarde && (compter(c.eco.sac, 'arme') > 0 || armeALArmurerie(eco, royaume))))));
       if (!choix) continue;
       const h = choix.h;
-      // Le capitaine équipe sa recrue (provisoire) : le trésor lui achète une épée.
-      if (a.place!.role === 'garde' && compter(h.eco.sac, 'arme') === 0) equiper(eco, h, royaume);
+      // Sans épée, la recrue ira en prendre une à l'armurerie de la caserne (comme un garde dont l'épée a cassé).
       if (presents.includes(h)) presents.splice(presents.indexOf(h), 1);
       // Il quitte sa place d'avant (elle s'annonce à son tour).
       const avant = soc.places.find((p) => p.titulaire === h.p.id);

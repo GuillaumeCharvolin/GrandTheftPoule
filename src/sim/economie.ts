@@ -31,6 +31,10 @@ export interface Boutique {
   heures?: Record<string, number>;
   /** Le palier du lieu (V2 : un raid peut le « casser », il perd un palier ; le roi le répare) et son palier de départ. Il règle la vitesse de fabrication. */
   palier?: number; palierDepart?: number;
+  /** Ce qu'elle veut garder de chaque chose, si ce n'est pas ce que demandent ses recettes (l'armurerie : quelques épées). */
+  plafonds?: Partial<Record<IdObjet, number>>;
+  /** L'armurerie d'une caserne (V2) : elle ne vend rien ; le capitaine la tient, les gardes y prennent une épée quand la leur casse. */
+  armurerie?: boolean;
 }
 
 const TOUT: IdObjet[] = ['buche', 'pierre', 'minerai', 'ble', 'poisson', 'mouton', 'laine', 'lin', 'herbes', 'farine', 'pain', 'plat_poisson', 'plat_mouton', 'pain_poisson', 'pain_mouton', 'potion', 'outil', 'outil_pierre', 'outil_fer', 'arme', 'besace', 'sac'];
@@ -80,7 +84,7 @@ export interface Economie {
 export interface EtatEco {
   sac: Sac; bourse: number; faim: number; forme: number; joursAffame: number;
   outil: { palier: number; usure: number };
-  /** L'épée (des gardes) : encore… jours de service. */
+  /** L'épée : encore… coups avant qu'elle casse (V2 : elle s'use en frappant). */
   arme: number;
   /** Ceux que le roi paie : depuis combien de matins le trésor n'a pas pu les payer. */
   impaye: number;
@@ -103,7 +107,7 @@ export interface EtatEco {
   demandeLe: number;
 }
 interface Course {
-  but: 'vendre' | 'acheter' | 'ravitailler' | 'outil' | 'livrer' | 'demander'; boutique: Boutique; quoi: IdObjet[]; raison: string; activite: string;
+  but: 'vendre' | 'acheter' | 'ravitailler' | 'outil' | 'livrer' | 'demander' | 'armurerie'; boutique: Boutique; quoi: IdObjet[]; raison: string; activite: string;
   /** Demander à manger : à qui, et où on l'a vu. */
   qui?: Habitant; vers?: Pt;
 }
@@ -135,11 +139,17 @@ export function creerEconomie(t: Terrain, habitants: Habitant[]): Economie {
     placesDeMarche[roy] = [d.x, d.y + 0.35];
     if (roy === 'hors') boutiques.push({ id: 'marche_hors', nom: "Le marché du comptoir", royaume: roy, point: placesDeMarche[roy]!, stock: {}, caisse: 0, achete: TOUT, vend: TOUT, recettes: [], marche: true, tenanciers: [], heures: {} });
   }
+  // L'armurerie de chaque caserne (V2) : quelques épées au départ ; le capitaine la tient.
+  const A = E.armurerie;
+  for (const [r, ref] of Object.entries(CASERNES)) {
+    const b = t.batiments.find((x) => x.ref === ref);
+    if (b) boutiques.push({ id: `armurerie_${r}`, nom: `L'armurerie (${b.nom})`, royaume: r as Royaume, point: [b.x, b.y], stock: { arme: A.stock }, caisse: 0, achete: ['arme'], vend: [], recettes: [], marche: false, tenanciers: [], plafonds: { arme: A.stock }, armurerie: true });
+  }
   const eco: Economie = { boutiques, tresors, prix: {}, heureVue: -1, journal: [], stats: {}, ponteJoueur: 0, besoins: [], annexes: [], gardeRecrute: new Set(), pouleChez: POULE.tenue_par, placesDeMarche, paieEnPoche: {} };
   // Qui tient quoi (et chaque marchand de place, son étal).
   for (const h of habitants) rattacherA(eco, h);
   // L'argent de départ : chaque boutique prend la moitié de la bourse de ses tenanciers (l'étal d'un marchand, lui, est sa bourse).
-  for (const b of boutiques) if (!b.proprio) for (const h of b.tenanciers) { const k = Math.floor(h.eco.bourse / 2); h.eco.bourse -= k; b.caisse += k; }
+  for (const b of boutiques) if (!b.proprio && !b.armurerie) for (const h of b.tenanciers) { const k = Math.floor(h.eco.bourse / 2); h.eco.bourse -= k; b.caisse += k; }
   // Un peu de stock au départ : de quoi manger les premiers jours, et quelques besaces et outils au marché.
   // (Le monde ne démarre pas à vide : des réserves dans chaque boutique, et la matière à transformer.)
   for (const b of boutiques) {
@@ -159,6 +169,9 @@ export function creerEconomie(t: Terrain, habitants: Habitant[]): Economie {
 
 /** Le palier de chaque lieu de travail (pnj.json). */
 const PALIERS_LIEUX: Record<string, number> = Object.fromEntries(LIEUX_DE_TRAVAIL.map((l) => [l.id, l.palier]));
+/** La caserne de chaque royaume (son armurerie). */
+export const CASERNES: Record<string, string> = { plaines: 'caserne_plaines', montagnes: 'caserne_montagnes', port: 'capitainerie_port' };
+export const armurerieDe = (eco: Economie, r: string): Boutique | undefined => eco.boutiques.find((b) => b.armurerie && b.royaume === r);
 /** Les places où un marchand pose son étal. */
 const PLACES: Record<string, Royaume> = { 'place des plaines': 'plaines', 'place des montagnes': 'montagnes', quai: 'port' };
 function rattacherA(eco: Economie, h: Habitant): void {
@@ -171,6 +184,8 @@ function rattacherA(eco: Economie, h: Habitant): void {
     else ouvrirEtal(eco, h, r);
   } else if (etal) replierEtal(eco, etal);
   // (Un mort ne tient plus rien : on recalcule d'après ce qu'il est, pas au cas par cas.)
+  // Le capitaine tient l'armurerie de sa caserne.
+  if (!h.eco.mort && h.p.role === 'garde' && h.p.grade === 'capitaine') armurerieDe(eco, h.p.royaume)?.tenanciers.push(h);
   if (!h.eco.mort) for (const id of [w, w === 'auberge_relais' ? 'marche_hors' : undefined]) { const b = eco.boutiques.find((x) => x.id === id && !x.proprio); if (b) b.tenanciers.push(h); }
   for (const b of eco.boutiques) if (b.heures && !b.tenanciers.includes(h)) delete b.heures[h.p.id];
 }
@@ -217,7 +232,7 @@ function calculerPrix(eco: Economie): void {
     const p: Partial<Record<IdObjet, number>> = {};
     for (const id of TOUT) {
       let stock = 0;
-      for (const b of eco.boutiques) if (b.royaume === r) stock += b.stock[id] ?? 0;
+      for (const b of eco.boutiques) if (b.royaume === r && !b.armurerie) stock += b.stock[id] ?? 0;
       const normal = stockNormal(r, id);
       const f = Math.min(E.prixMax, Math.max(E.prixMin, (normal + 5) / (stock + 5)));
       p[id] = (PRIX_BASE[id] ?? 0) * f;
@@ -250,6 +265,7 @@ export function vendreA(eco: Economie, b: Boutique, sac: Sac, bourse: { bourse: 
 }
 /** Ce dont une boutique a besoin d'une chose : de quoi faire ses recettes jusqu'à leur plafond ; ce qu'elle revend, un peu. */
 export function besoinDe(b: Boutique, id: IdObjet): number {
+  if (b.plafonds?.[id] !== undefined) return b.plafonds[id]!;
   const n = b.recettes.reduce((s, r) => s + (r.entrees[id] ?? 0) * r.plafond, 0);
   return n > 0 ? n : E.besoinBoutique;
 }
@@ -296,7 +312,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   const sienne = eco.boutiques.find((b) => !b.marche && b.tenanciers[0] === h);
   if (sienne && heure >= 8 && heure < 11 && e.ravitailleLe !== jour) {
     e.ravitailleLe = jour;
-    const manque = sienne.achete.filter((id) => (sienne.stock[id] ?? 0) < 15);
+    const manque = sienne.achete.filter((id) => (sienne.stock[id] ?? 0) < Math.min(15, besoinDe(sienne, id)));
     const source = eco.boutiques.filter((b) => b !== sienne && b.royaume === sienne.royaume && manque.some((id) => b.vend.includes(id) && (b.stock[id] ?? 0) > 0));
     source.sort((a, b) => dist(h, a.point) - dist(h, b.point));
     // Sinon (personne n'en vend dans le royaume) : la boutique l'écrit sur l'ardoise (décidé : une commande est le « Sinon » d'une décision).
@@ -337,6 +353,12 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
           : `Quand ${il} a de l'épargne · Si un meilleur outil est en vente · Alors ${il} va l'acheter (${OBJETS[id].nom})` };
       return;
     }
+  }
+  // Le garde sans épée (la sienne a cassé) va en prendre une à l'armurerie de sa caserne (V2, décidé), s'il y en a.
+  const arm = p.role === 'garde' && compter(e.sac, 'arme') === 0 ? armurerieDe(eco, roy) : undefined;
+  if (arm && (arm.stock.arme ?? 0) > 0 && heure >= 6 && heure < 21) {
+    e.course = { but: 'armurerie', boutique: arm, quoi: ['arme'], activite: `va prendre une épée (${arm.nom})`, raison: `Quand son épée a cassé · Si l'armurerie en a · Alors ${il} va en prendre une` };
+    return;
   }
   // Une arme (v0.8, décidé : il faut une arme pour entrer dans la garde) : le journalier adulte qui voit le capitaine recruter va s'en acheter une.
   if (p.role === 'journalier' && eco.gardeRecrute.has(roy) && compter(e.sac, 'arme') === 0 && heure >= 8 && heure < 17 && e.bourse >= (PRIX_BASE.arme ?? 0) * 2) {
@@ -397,6 +419,7 @@ function faireCourse(eco: Economie, h: Habitant): void {
     const o = c.qui.eco, id = meilleurRepas(o.sac);
     if (id && repasDansLeSac(o.sac) >= 2) { retirer(o.sac, id, 1); ajouter(e.sac, id, 1); compte(eco, 'repas donnés', 1); eco.apresDon?.(c.qui, h); }
   }
+  else if (c.but === 'armurerie') { if ((b.stock.arme ?? 0) > 0 && compter(e.sac, 'arme') === 0) { b.stock.arme! -= 1; ajouter(e.sac, 'arme', 1); e.arme = E.dureeArme; } }
   else if (c.but === 'vendre') for (const id of c.quoi) vendreA(eco, b, e.sac, e, id, compter(e.sac, id));
   else if (c.but === 'livrer' && e.livraisonPour) {
     // L'argent va à la boutique ; ce que le marché ne prend pas y retourne.
@@ -576,14 +599,6 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     eco.tresors[h.p.royaume] -= k; h.eco.bourse += k; h.eco.gagne += k;
     h.eco.impaye = k < E.paie ? h.eco.impaye + 1 : 0;
   }
-  if (h24 === 7) for (const h of habitants) {
-    if (h.eco.mort || h.p.royaume === 'hors') continue;
-    // L'épée du garde s'use (une journée de service de plus) ; cassée, le capitaine lui en fait acheter une par le trésor.
-    if (h.p.role === 'garde') {
-      if (compter(h.eco.sac, 'arme') > 0 && --h.eco.arme <= 0) { retirer(h.eco.sac, 'arme', 1); compte(eco, `épée cassée ${h.p.royaume}`, 1); }
-      if (compter(h.eco.sac, 'arme') === 0) equiper(eco, h);
-    }
-  }
   // L'impôt, en fin de semaine (décidé : on donne ce qu'on a). Chez les gens, c'est la tournée de l'intendant (v0.8, dans la société) ;
   // sans la société (le test de l'économie seule), il est prélevé ici d'un coup.
   const jourAbs = Math.floor(heureAbs / 24) + 1;
@@ -599,15 +614,6 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     }
     for (const b of eco.boutiques) if (!b.marche && b.royaume !== 'hors') { const k = Math.floor(Math.max(0, b.caisse - E.reserveBoutique) * taux[b.royaume]); b.caisse -= k; eco.tresors[b.royaume] += k; }
   }
-}
-
-/** Le trésor achète une épée au garde qui n'en a plus (là où il y en a : la forge du port, un marché). */
-export function equiper(eco: Economie, h: Habitant, r: string = h.p.royaume): void {
-  const b = eco.boutiques.filter((x) => (x.stock.arme ?? 0) > 0).sort((x, y) => (x.royaume === r ? 0 : 1) - (y.royaume === r ? 0 : 1))[0];
-  if (!b) return;
-  const prix = prixVente(eco, b, 'arme');
-  if (eco.tresors[r] < prix) return;
-  eco.tresors[r] -= prix; b.caisse += prix; b.stock.arme! -= 1; ajouter(h.eco.sac, 'arme', 1); h.eco.arme = E.dureeArme;
 }
 
 /** L'impôt d'une bourse (décidé : on donne ce qu'on a ; le pauvre ne paie rien, le riche paie une part de ce qu'il a en plus). */
@@ -659,4 +665,12 @@ export function ouEstLOr(eco: Economie, habitants: Habitant[]): Record<string, n
   r['chantiers'] = eco.annexes.reduce((a, b) => a + b.caisse, 0);
   r['paie en route'] = Object.values(eco.paieEnPoche).reduce((a, b) => a + b, 0);
   return r;
+}
+
+/** Un coup porté avec une épée l'use ; cassée, elle disparaît (s'il en a une autre, il la prend). Rend vrai si elle vient de casser. */
+export function userEpee(e: { sac: Sac; arme: number }): boolean {
+  if (compter(e.sac, 'arme') === 0) return false;
+  if (--e.arme > 0) return false;
+  retirer(e.sac, 'arme', 1); e.arme = E.dureeArme;
+  return true;
 }

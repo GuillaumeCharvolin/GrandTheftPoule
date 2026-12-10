@@ -58,6 +58,8 @@ export interface Monde {
     etoiles: Record<string, number>; fauteLe: Record<string, number>; enFuite: Record<string, boolean>;
     /** Ses hauts faits (V1 : retrouver la poule, vaincre un chef de bande…) ; son conjoint. */
     hautsFaits: string[]; conjoint: string | null;
+    /** Son épée : encore… coups (V2 : elle s'use en frappant). */
+    arme: number;
     /** Mort (dans un raid : une fois sur dix) : la partie s'arrête ; on recommence la journée. */
     mort?: boolean;
     /** Prisonnier de guerre (V2) : au cachot de… jusqu'à… (le temps file ; la paix le libère). */
@@ -96,7 +98,7 @@ export function creerMonde(): Monde {
   const m: Monde = {
     terrain, navigation, habitants, economie, societe, horloge: nouvelleHorloge(),
     // Le naufragé : rien dans les poches, pas un œuf (décidé : on débarque sans rien).
-    joueur: { ...p, regard: [0, -1] as Pt, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, recolte: null, place: null, dort: false, occupeJusqua: null, attend: false, aSonPoste: 0, joursAbsent: 0, traits: [], pratique: {}, carnet: nouveauCarnet(), pv: REGLAGES.loi.pv, pvMax: REGLAGES.loi.pv, koJusqua: null, dernierCoup: 0, agresseurs: new Set(), etoiles: {}, fauteLe: {}, enFuite: {}, hautsFaits: [], conjoint: null },
+    joueur: { ...p, regard: [0, -1] as Pt, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, recolte: null, place: null, dort: false, occupeJusqua: null, attend: false, aSonPoste: 0, joursAbsent: 0, traits: [], pratique: {}, carnet: nouveauCarnet(), pv: REGLAGES.loi.pv, pvMax: REGLAGES.loi.pv, koJusqua: null, dernierCoup: 0, agresseurs: new Set(), etoiles: {}, fauteLe: {}, enFuite: {}, hautsFaits: [], conjoint: null, arme: REGLAGES.economie.dureeArme },
     poule: nouvellePoule(),
     sommation: null, embuscade: null, heureLoi: -1, enPrologue: false,
     triche: { actif: false, vitesseTemps: 1, fantome: false, course: 1, vues: false },

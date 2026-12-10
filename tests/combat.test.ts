@@ -21,3 +21,22 @@ it('un garde se jette sur un bandit recherché, le bat et l\'emmène au cachot',
   expect(bandit.vie.koJusqua).not.toBeNull();
   expect(m.societe.loi.journal.some((l) => l.includes('arrête'))).toBe(true);
 }, 120_000);
+
+it("l'épée s'use en frappant ; cassée, le garde va en prendre une à l'armurerie du capitaine", async () => {
+  const { armurerieDe } = await import('../src/sim/economie');
+  const { compter } = await import('../src/sim/objets');
+  const m = creerMonde(), D = REGLAGES.dureeJournee;
+  while (m.horloge.t < D * 0.4) unPas(m, 1);
+  const garde = m.habitants.find((h) => h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde')!;
+  const victime = m.habitants.find((h) => h.p.role === 'fermier' && h.p.royaume === 'plaines')!;
+  const arm = armurerieDe(m.economie, 'plaines')!;
+  const stock0 = arm.stock.arme ?? 0;
+  garde.eco.arme = 1; victime.x = garde.x + 0.1; victime.y = garde.y; victime.chemin = [];
+  engager(m, garde, victime, 'battre', 'test');
+  for (let k = 0; k < 200 && compter(garde.eco.sac, 'arme') > 0; k++) unPas(m, 0.25);
+  expect(compter(garde.eco.sac, 'arme')).toBe(0);
+  for (let k = 0; k < 600 && compter(garde.eco.sac, 'arme') === 0; k++) unPas(m, 1);
+  console.log(`armurerie : ${stock0} → ${arm.stock.arme} ; le garde ${compter(garde.eco.sac, 'arme') ? 'a' : "n'a pas"} une épée (${garde.intention?.activite})`);
+  expect(compter(garde.eco.sac, 'arme')).toBe(1);
+  expect(arm.stock.arme).toBe(stock0 - 1);
+}, 120_000);

@@ -112,7 +112,12 @@ export const REGLAGES = {
     /** L'effet du palier de l'outil (0 = à la main, décidé : toujours possible, plus lent). */
     palier: [0.5, 1, 1.5, 2],
     /** L'usure d'un outil : combien d'heures de travail il tient, selon son palier ; une épée de la garde : … jours de service. */
-    dureeOutil: [0, 90, 150, 240], dureeArme: 30,
+    dureeOutil: [0, 90, 150, 240],
+    /** L'épée (après les tests de la V2, décidé : elle ne casse pas toute seule) : elle tient… coups ; l'île en use environ une par garde tous les… jours. */
+    dureeArme: 60, joursParEpee: 40,
+    /** L'armurerie de la caserne (décidé : le capitaine stocke les épées et les donne quand elles cassent) : elle en garde… ; le capitaine
+     *  y met, chaque matin, de quoi en racheter (au plus… œufs d'or). */
+    armurerie: { stock: 4, budget: 150 },
     /** Sans place, on récolte à la main là où travaille un récoltant (à moins de… unités de lui). */
     recolteAutour: 1.5,
     /** Ce qu'une personne transforme par heure, dans sa boutique (une étape de recette). */

@@ -1,6 +1,6 @@
 // Le pouvoir et le commerce (v0.8) : les chantiers, les marchands et l'ardoise, la tournée de l'impôt, la réserve de la garde.
 import { type Pnj } from '../donnees';
-import { acheterA, estPaye, impotSur, prixVente, tauxImpot, type Boutique, type Economie } from '../economie';
+import { acheterA, armurerieDe, estPaye, impotSur, prixVente, tauxImpot, type Boutique, type Economie } from '../economie';
 import { type Pt } from '../geo';
 import { nom, present, librePourUneMission, type Habitant } from '../habitants';
 import { compter, type IdObjet } from '../objets';
@@ -281,8 +281,15 @@ export function avancerPaies(soc: Societe, habitants: Habitant[], eco: Economie,
       eco.tresors[p.royaume] += eco.paieEnPoche[p.royaume] ?? 0;
       const k = Math.min(eco.tresors[p.royaume], E.paie * restants.length + (joueurAttend ? j!.paieDue!.k : 0));
       eco.tresors[p.royaume] -= k; eco.paieEnPoche[p.royaume] = k; p.aPris = true; p.depuis = horloge.t;
+      // Et de quoi garnir l'armurerie (V2, décidé : le capitaine y garde des épées) : il le déposera en passant à la caserne.
+      const arm = armurerieDe(eco, p.royaume);
+      if (arm) { const a = Math.max(0, Math.min(eco.tresors[p.royaume] - paieJusquALImpot(soc, habitants, p.royaume, horloge), REGLAGES.economie.armurerie.budget - arm.caisse)); eco.tresors[p.royaume] -= a; eco.paieEnPoche[p.royaume] += a; p.pourArmurerie = a; }
       if (restants.includes(payeur)) payer(eco, p, payeur);
       continue;
+    }
+    const arm = armurerieDe(eco, p.royaume);
+    if (arm && p.pourArmurerie && Math.hypot(payeur.x - arm.point[0], payeur.y - arm.point[1]) < 1.5) {
+      const a = Math.min(p.pourArmurerie, eco.paieEnPoche[p.royaume] ?? 0); eco.paieEnPoche[p.royaume] -= a; arm.caisse += a; p.pourArmurerie = 0;
     }
     // Le plus proche de ceux qui attendent leur paie (le joueur aussi, s'il y a droit).
     const qui: { x: number; y: number; p?: Habitant['p'] } = [...restants, ...(joueurAttend ? [j!] : [])].sort((a, b) => Math.hypot(a.x - payeur.x, a.y - payeur.y) - Math.hypot(b.x - payeur.x, b.y - payeur.y))[0];

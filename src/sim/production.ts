@@ -98,7 +98,7 @@ function demandeDuJour(): Partial<Record<IdObjet, number>> {
   // Les outils s'usent (tous ceux qui récoltent en ont un) ; les épées de la garde aussi.
   const outilles = combien((p) => !!RECOLTE[p.role] && p.role !== 'journalier') + combien((p) => p.role === 'herboriste' || p.role === 'bandit');
   plus('outil', (outilles * B.heuresDeTravail) / E.dureeOutil[1]);
-  plus('arme', combien((p) => p.role === 'garde') / E.dureeArme);
+  plus('arme', combien((p) => p.role === 'garde') / E.joursParEpee);
   return d;
 }
 

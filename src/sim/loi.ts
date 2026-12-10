@@ -12,6 +12,7 @@ import { a } from './traits';
 import { hautFait } from './cour';
 import { donner, volerPoule } from './poule';
 import { approcher, crochetsGuerre } from './combat';
+import { userEpee } from './economie';
 import type { Pt } from './geo';
 
 const L = REGLAGES.loi;
@@ -141,6 +142,7 @@ export function frapper(m: Monde): string {
     return `Tu achèves ${h.p.prenom} ${h.p.nom}. ${defense ? '' : '(un meurtre)'}`;
   }
   h.vie.pv -= degatsDe(j.traits, j.sac);
+  if (userEpee(j)) m.evenements.push('Ton épée se brise.');
   const premier = !h.vie.reaction || h.vie.reaction.cible !== 'joueur';
   if (h.vie.pv <= 0) { assommer(h, t); if (h.p.role === 'bandit' && h.p.grade === 'chef') hautFait(m, 'a vaincu un chef de bande'); if (!defense && premier) crime(m, 'joueur', 'agression', [h.x, h.y], undefined); return `${h.p.prenom} tombe, assommé${h.p.genre === 'F' ? 'e' : ''}.`; }
   // La riposte (le courageux, le garde, le bandit, le fort) ou la fuite.
@@ -164,6 +166,7 @@ export function combatsDuJoueur(m: Monde): void {
     if (Math.hypot(h.x - j.x, h.y - j.y) <= L.allonge && t - (r.dernierCoup ?? 0) >= cadence) {
       r.dernierCoup = t; j.agresseurs.add(h.p.id);
       j.pv -= degatsDe(h.vie.traits, h.eco.sac);
+      userEpee(h.eco);
       if (j.pv <= 0) {
         // Dans un raid, qui tombe meurt une fois sur dix (décidé) ; le joueur aussi.
         if (r.raid && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid) { j.mort = true; j.pv = 0; m.evenements.push(`☠ Tu tombes sous les coups de ${h.p.prenom}, dans un raid, et tu ne te relèves pas.`); return; }

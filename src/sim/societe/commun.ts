@@ -50,7 +50,7 @@ export interface Annonce {
 export interface Tournee { royaume: string; collecteur: string; escorte: string | null; etapes: { maison: string; nom: string; point: Pt; boutique?: string }[]; i: number; leve: number; maisons: number; taux: number; depuis: number; payes: string[] }
 
 /** La paie du roi (décidé après les tests de la V1 : c'est le travail du capitaine) : il va prendre l'argent au trésor, puis le porte à chacun. */
-export interface Paie { royaume: string; payeur: string; aPayer: string[]; aPris: boolean; payes: number; depuis: number }
+export interface Paie { royaume: string; payeur: string; aPayer: string[]; aPris: boolean; payes: number; depuis: number; pourArmurerie?: number }
 
 /** Le joueur, tel que la société le voit (le même objet que celui du monde) : sa bourse, où il est, sa place, ses traits. */
 export interface JoueurVu {

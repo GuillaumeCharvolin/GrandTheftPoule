@@ -29,3 +29,30 @@ it('roi, le joueur déclare la guerre, lance un raid, fixe l\'impôt, ouvre un c
   for (let k = 0; k < 400; k++) unPas(m, 1);
   console.log(m.societe.guerre.journal.join('\n'));
 }, 120_000);
+
+it('capitaine, le joueur donne lui-même les places de la garde (la louée ne le fait plus à sa place) ; marchand, il a son étal', async () => {
+  const { annonces, donnerPlaceAuJoueur } = await import('../src/sim/societe');
+  const m = creerMonde(), D = REGLAGES.dureeJournee, soc = m.societe;
+  while (m.horloge.t < D * 0.3) unPas(m, 1);
+  devenir(m, 'capitaine', 'plaines');
+  // Une place de garde se libère.
+  const pl = soc.places.find((p) => p.role === 'garde' && p.royaume === 'plaines' && p.grade === 'recrue') ?? soc.places.find((p) => p.role === 'garde' && p.royaume === 'plaines' && p.grade === 'garde')!;
+  const ancien = m.habitants.find((h) => h.p.id === pl.titulaire);
+  if (ancien) { ancien.eco.mort = true; }
+  while (m.horloge.t < D * 1.5) unPas(m, 1);
+  const libre = annonces(soc, 'plaines', 2).find((a) => a.place?.role === 'garde');
+  expect(libre).toBeTruthy(); // personne ne l'a prise à la louée
+  const { ageDe } = await import('../src/sim/societe');
+  const { quitterSaPlace } = await import('../src/sim/societe');
+  let j = m.habitants.find((h) => h.p.role === 'journalier' && h.p.royaume === 'plaines' && !h.eco.mort && ageDe(h, m.horloge) >= 20);
+  if (!j) { j = m.habitants.find((h) => h.p.role === 'fermier' && h.p.royaume === 'plaines' && !h.eco.mort && ageDe(h, m.horloge) >= 20)!; quitterSaPlace(soc, m.habitants, m.economie, m.horloge, j, 'test'); }
+  const o = ordresPour(m, j!).find((g) => g.texte.includes('place'));
+  expect(o).toBeTruthy();
+  const c = o!.choix.find((x) => x.texte.includes('garde') && !x.raison);
+  if (c) { console.log(c.faire()); expect(j!.p.role).toBe('garde'); }
+  // Marchand : son étal.
+  const marche = soc.places.find((p) => p.role === 'marchand' && p.travail === 'place des plaines')!;
+  donnerPlaceAuJoueur(soc, marche);
+  while (m.horloge.t < D * 1.6) unPas(m, 1);
+  expect(m.economie.boutiques.some((b) => b.etalDuJoueur)).toBe(true);
+}, 300_000);

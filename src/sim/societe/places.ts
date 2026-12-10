@@ -27,6 +27,18 @@ const traitsDe = (soc: Societe, c: Candidat): string[] => (c === 'joueur' ? soc.
 const idDe = (c: Candidat): string => (c === 'joueur' ? 'joueur' : c.p.id);
 export const nomDe = (c: Candidat): string => (c === 'joueur' ? 'le naufragé' : nom(c));
 
+/** La place de celui qui choisit pour cette place (le capitaine, l'intendant, le roi, le chef, le tavernier). */
+function placeDuChef(soc: Societe, pl: Place): Place | undefined {
+  const meme = (p: Place) => p.royaume === pl.royaume;
+  if (pl.role === 'garde') return soc.places.find((p) => meme(p) && p.role === 'garde' && p.grade === 'capitaine');
+  if (pl.role === 'intendant') return soc.places.find((p) => meme(p) && p.role === 'intendant' && p.grade === 'intendant');
+  if (pl.role === 'noblesse') return soc.places.find((p) => meme(p) && p.role === 'noblesse' && p.grade === 'roi');
+  if (pl.role === 'bandit') return soc.places.find((p) => p.role === 'bandit' && p.grade === 'chef' && p.camp === pl.camp);
+  return soc.places.find((p) => meme(p) && p.role === 'tavernier' && p.travail === TAVERNES[pl.royaume]);
+}
+/** Est-ce le joueur qui choisit pour cette place ? (décidé : alors c'est à lui d'aller trouver quelqu'un ; personne ne le fait à sa place). */
+export const choisitLeJoueur = (soc: Societe, pl: Place): boolean => placeDuChef(soc, pl)?.titulaire === 'joueur';
+
 /** Ce que les traits valent pour une place (décidé : habile compte beaucoup ; élevé chez des… un peu). */
 function valeurPourPlace(soc: Societe, c: Candidat, role: string): { valeur: number; raisons: string[] } {
   const t = traitsDe(soc, c), genre = c === 'joueur' ? 'H' : c.p.genre, raisons: string[] = [];
@@ -128,7 +140,7 @@ export function chaiseMusicale(soc: Societe, habitants: Habitant[], eco: Economi
     if (!bouge) break;
   }
   // En plus de l'adoubement (V1, provisoire) : l'enfant adulte d'un noble reprend une place de chevalier vacante.
-  for (const pl of soc.places.filter((x) => x.role === 'noblesse' && x.grade === 'chevalier' && !x.titulaire)) {
+  for (const pl of soc.places.filter((x) => x.role === 'noblesse' && x.grade === 'chevalier' && !x.titulaire && !choisitLeJoueur(soc, x))) {
     const nobles = new Set(habitants.filter((o) => o.p.role === 'noblesse' && o.p.royaume === pl.royaume).map((o) => o.p.id));
     const h = vivants(habitants).filter((o) => o.p.role !== 'noblesse' && o.p.royaume === pl.royaume && ageDe(o, horloge) >= V.ageAdulte && o.p.parents?.some((x) => nobles.has(x)))
       .sort((a, b) => a.vie.naissance - b.vie.naissance)[0];
@@ -183,7 +195,7 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
     const presents = vivants(habitants).filter((h) => h.p.role === 'journalier' && h.p.royaume === royaume
       && (h.vie.louee === jour || Math.hypot(h.x - tav.x, h.y - tav.y) < 4));
     presents.sort((a, b) => a.vie.sansPlaceDepuis - b.vie.sansPlaceDepuis || a.vie.naissance - b.vie.naissance);
-    for (const a of annonces(soc, royaume, lireHeure(horloge).jour).filter((x) => x.sorte === 'place' && !x.condition)) {
+    for (const a of annonces(soc, royaume, lireHeure(horloge).jour).filter((x) => x.sorte === 'place' && !x.condition && !choisitLeJoueur(soc, x.place!))) {
       // Décidé (S9) : tout le monde peut prendre une annonce qui rapporte nettement plus que sa place (un paysan devient garde).
       const attendu = revenuDe(habitants, a.place!.role, royaume), lui = a.place!.role;
       const envieux = vivants(habitants).filter((c) => c.p.royaume === royaume && c.p.role !== 'journalier' && c.p.role !== lui && METIERS_LIBRES.has(c.p.role)

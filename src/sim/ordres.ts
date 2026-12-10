@@ -5,7 +5,14 @@ import type { Habitant } from './habitants';
 import type { Monde } from './monde';
 import { enGuerre, declarer, partir, proposerLaPaix, royaumeDeLaPoule, roiDe, treveJusqua, usureDe, gardesDe, ROYAUMES_EN_GUERRE, type But } from './guerre';
 import { batir, projetsDuRoi } from './societe/pouvoir';
-import { donnerPlaceAuJoueur } from './societe';
+import { ageDe, annonces, choisitLeJoueur, donnerPlaceAuJoueur, personne, prendrePlace } from './societe';
+import { noter as noterSociete } from './societe/commun';
+import { acte } from './relations';
+import { armurerieDe } from './economie';
+import { compter } from './objets';
+import { present } from './presence';
+import { moi } from './joueur';
+import { REGLAGES } from './reglages';
 import { tauxImpot } from './economie';
 import { lireHeure } from './temps';
 
@@ -54,6 +61,23 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
       texte: `${p.c.nom[0].toUpperCase()}${p.c.nom.slice(1)} (${p.budget} œufs d'or : ${p.pourquoi})`, raison: m.economie.tresors[r] < p.budget ? `le trésor n'a que ${m.economie.tresors[r]} œufs d'or` : null,
       faire: () => { batir(soc, m.economie, m.horloge, r, p, 'le roi (toi)'); return `Le chantier s'ouvre : ${p.c.nom}. Un constructeur viendra quand les matières seront là.`; } })) });
   }
+  // Celui qui choisit pour une place, c'est le joueur (capitaine, roi, tavernier…) : il va trouver quelqu'un et lui donne la place (décidé).
+  const aDonner = annonces(soc, r, jour).filter((x) => x.sorte === 'place' && x.place && choisitLeJoueur(soc, x.place));
+  const candidat = h.p.role === 'journalier' && ageDe(h, m.horloge) >= REGLAGES.vie.ageAdulte && present(h, m.horloge.t);
+  if (aDonner.length && (candidat || aDonner.some((x) => x.place!.role === 'noblesse' && h.p.role !== 'noblesse' && ageDe(h, m.horloge) >= REGLAGES.vie.ageAdulte)))
+    res.push({ texte: '📋 Lui donner une place', choix: aDonner.filter((x) => candidat || x.place!.role === 'noblesse').map((x): Ordre => {
+      const pl = x.place!, garde = pl.role === 'garde';
+      const sansArme = garde && compter(h.eco.sac, 'arme') === 0 && !((armurerieDe(m.economie, r)?.stock.arme ?? 0) > 0);
+      return { texte: `${x.texte}${pl.grade ? ` (${pl.grade})` : ''}`, raison: sansArme ? 'il lui faut une épée (l’armurerie est vide)' : garde && ageDe(h, m.horloge) < REGLAGES.vie.ageGarde ? 'trop jeune pour la garde' : null,
+        faire: () => {
+          const avant = soc.places.find((p) => p.titulaire === h.p.id);
+          if (avant) { avant.titulaire = null; avant.libreDepuis = jour; }
+          prendrePlace(soc, m.economie, m.habitants, h, pl);
+          acte(soc.relations, personne(h), moi(m), REGLAGES.relations.livrer, 'tu lui as donné une place');
+          noterSociete(soc, m.horloge, `le naufragé (${pl.royaume}) donne à ${h.p.prenom} ${h.p.nom} la place : ${x.texte}${pl.grade ? ` (${pl.grade})` : ''}`);
+          return `Tu donnes à ${h.p.prenom} la place : ${x.texte}.`;
+        } };
+    }) });
   // Le roi à un banni (décidé : il peut pardonner).
   if (roi && (h.vie.recherche[r] ?? 0) >= 3) res.push({ texte: '🕊 Pardonner', choix: [{ texte: `Pardonner ${h.p.prenom} (il n'est plus banni de ${r})`, raison: null, faire: () => { h.vie.recherche[r] = 0; return `Tu pardonnes ${h.p.prenom}.`; } }] });
   return res;

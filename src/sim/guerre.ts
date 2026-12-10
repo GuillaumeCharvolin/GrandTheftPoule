@@ -54,7 +54,10 @@ export function idDuRoi(m: Monde, r: string): string | null {
   return roiDe(m, r)?.p.id ?? null;
 }
 const libre = (m: Monde, h: Habitant) => peutAgir(h, m.horloge.t);
-export const gardesDe = (m: Monde, r: string): Habitant[] => m.habitants.filter((h) => h.p.role === 'garde' && h.p.royaume === r && libre(m, h));
+/** Un soldat du royaume (décidé : la garde, et les chevaliers, qui ont la défense du royaume pour charge ; ils ne sont pas intouchables). */
+export const soldat = (h: Habitant): boolean => h.p.role === 'garde' || (h.p.role === 'noblesse' && h.p.grade === 'chevalier');
+/** Les soldats d'un royaume qui peuvent se battre (la garde et les chevaliers). */
+export const gardesDe = (m: Monde, r: string): Habitant[] => m.habitants.filter((h) => soldat(h) && h.p.royaume === r && libre(m, h));
 /** Le royaume du joueur : celui de sa place, sinon de sa maison (le naufragé sans rien n'est de nulle part). */
 export function royaumeDuJoueur(m: Monde): string | null {
   const pl = m.joueur.place?.place;
@@ -238,7 +241,7 @@ export function partir(m: Monde, x: string, contre: string, but: But): string | 
   g.raids.push(raid); g.stats.raids++;
   const quoi = { poule: 'prendre la poule', tresor: 'piller le trésor', casser: 'casser un lieu de travail', roi: 'capturer le roi', camp: 'chasser la bande' }[but];
   const rj = royaumeDuJoueur(m);
-  noter(m, `un raid part de ${x} contre ${contre.startsWith('camp_') ? `le ${contre.replace('_', ' ')}` : contre} : ${troupe.length} gardes, pour ${quoi}`, rj === x || rj === contre);
+  noter(m, `un raid part de ${x} contre ${contre.startsWith('camp_') ? `le ${contre.replace('_', ' ')}` : contre} : ${troupe.length} soldats (gardes et chevaliers), pour ${quoi}`, rj === x || rj === contre);
   return null;
 }
 function pointDuBut(m: Monde, contre: string, but: But, ancien: Pt | null): Pt | null {
@@ -248,7 +251,7 @@ function pointDuBut(m: Monde, contre: string, but: But, ancien: Pt | null): Pt |
   return ancien;
 }
 const raidDe = (m: Monde, id: string): Raid | undefined => m.societe.guerre.raids.find((r) => r.troupe.includes(id));
-const estDefenseur = (r: Raid, h: Habitant) => (r.contre.startsWith('camp_') ? h.p.role === 'bandit' && h.p.maison === r.contre : h.p.royaume === r.contre && h.p.role === 'garde');
+const estDefenseur = (r: Raid, h: Habitant) => (r.contre.startsWith('camp_') ? h.p.role === 'bandit' && h.p.maison === r.contre : h.p.royaume === r.contre && soldat(h));
 
 /** À chaque pas : la troupe va au but ; arrivée, elle l'accomplit ; les défenseurs se jettent sur elle, les habitants fuient ; puis elle rentre. */
 export function avancerRaids(m: Monde): void {
@@ -349,8 +352,8 @@ export function gardesEnGuerre(m: Monde): void {
     if (s.vie.reaction?.cible) continue;
     const monRaid = raidDeQui.get(s.p.id);
     const campAttaque = s.p.role === 'bandit' ? g.raids.find((r) => r.contre === s.p.maison) : undefined;
-    const ennemis = s.p.role === 'garde' ? enGuerreAvec.get(s.p.royaume) ?? [] : [];
-    if (!monRaid && !campAttaque && !(s.p.role === 'garde' && (ennemis.length || g.raids.some((r) => r.contre === s.p.royaume)))) continue;
+    const ennemis = soldat(s) ? enGuerreAvec.get(s.p.royaume) ?? [] : [];
+    if (!monRaid && !campAttaque && !(soldat(s) && (ennemis.length || g.raids.some((r) => r.contre === s.p.royaume)))) continue;
     let best: Habitant | null = null, bd = PERCEVOIR, raid = false;
     for (const e of vivantsLibres) {
       if (e === s) continue;
@@ -368,7 +371,7 @@ export function gardesEnGuerre(m: Monde): void {
     // Le joueur : un ennemi chez nous (en guerre), ou un soldat du royaume que ce raid attaque.
     const dj = Math.hypot(j.x - s.x, j.y - s.y);
     const joueurEnnemi = j.koJusqua === null && !j.mort && !j.prisonnier && (j.saufConduit ?? 0) < t && dj < bd && voit(s, j.x, j.y)
-      && ((s.p.role === 'garde' && !monRaid && !!rj && ennemis.includes(rj) && endroit(j.x, j.y).royaume === s.p.royaume) || (!!monRaid && joueurSoldat && rj === monRaid.contre));
+      && ((soldat(s) && !monRaid && !!rj && ennemis.includes(rj) && endroit(j.x, j.y).royaume === s.p.royaume) || (!!monRaid && joueurSoldat && rj === monRaid.contre));
     if (joueurEnnemi) {
       s.vie.reaction = { activite: 'attaque un ennemi (le naufragé)', bulle: '⚔', vers: [[j.x, j.y]], tournee: false, jusqua: t + REGLAGES.dureeJournee / 24, cible: 'joueur', issue: 'capturer', raid: !!monRaid,
         raison: `Quand c'est la guerre · Si ${il(s)} voit un ennemi · Alors ${il(s)} l'attaque` };
@@ -377,7 +380,7 @@ export function gardesEnGuerre(m: Monde): void {
     // Personne en vue : il entend un des siens se battre tout près, et vient l'aider (les gardes se jettent sur leurs adversaires).
     if (!best) {
       const camarade = vivantsLibres.find((x) => x !== s && x.vie.reaction?.cible && x.vie.reaction.cible !== 'joueur' && Math.hypot(x.x - s.x, x.y - s.y) < ENTENDRE
-        && (monRaid ? raidDeQui.get(x.p.id) === monRaid : campAttaque ? x.p.role === 'bandit' && x.p.maison === s.p.maison : x.p.role === 'garde' && x.p.royaume === s.p.royaume && !raidDeQui.has(x.p.id)));
+        && (monRaid ? raidDeQui.get(x.p.id) === monRaid : campAttaque ? x.p.role === 'bandit' && x.p.maison === s.p.maison : soldat(x) && x.p.royaume === s.p.royaume && !raidDeQui.has(x.p.id)));
       const adversaire = camarade && vivantsLibres.find((y) => y.p.id === camarade.vie.reaction!.cible);
       if (adversaire && (raidDeQui.has(adversaire.p.id) || monRaid || campAttaque)) {
         engager(m, s, adversaire, 'capturer', `Quand ${il(s)} entend un des siens se battre · Alors ${il(s)} vient l'aider`, !!camarade.vie.reaction!.raid);
@@ -425,7 +428,7 @@ crochetsGuerre.ennemiDuJoueur = (m, h) => {
   const rj = royaumeDuJoueur(m);
   if (!rj) return false;
   const r = m.societe.guerre.raids.find((x) => x.troupe.includes(h.p.id));
-  return (!!r && r.contre === rj) || (enGuerre(m, rj, h.p.royaume) && (h.p.role === 'garde' || h.p.role === 'noblesse'));
+  return (!!r && r.contre === rj) || (enGuerre(m, rj, h.p.royaume) && soldat(h));
 };
 /** Le joueur tombe aux mains de l'ennemi : prisonnier (le temps file) ; roi, il perd sa couronne ; la poule, on la lui prend. */
 crochetsGuerre.joueurPris = (m, par, issue) => {

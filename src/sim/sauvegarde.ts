@@ -5,7 +5,7 @@
 import { creerMonde, type Monde } from './monde';
 import { brancher } from './societe';
 import { faireHasard } from './societe/commun';
-import type { Boutique } from './economie';
+import { brancherEtalDuJoueur, type Boutique } from './economie';
 
 /** Ce qui est sauvé du monde (tout, sauf le terrain, la navigation et les fonctions). */
 const CLES: (keyof Monde)[] = ['habitants', 'economie', 'societe', 'horloge', 'joueur', 'poule', 'sommation', 'embuscade', 'heureLoi', 'evenements', 'vuJusqua', 'parleLe', 'triche'];
@@ -100,6 +100,7 @@ export function charger(texte: string): Monde {
   m.societe.joueur = m.joueur;
   brancher(m.societe, m.economie);
   // L'étal d'un marchand : sa caisse est sa bourse.
+  for (const b of m.economie.boutiques as Boutique[]) if (b.etalDuJoueur) brancherEtalDuJoueur(b, m.joueur);
   for (const b of m.economie.boutiques as Boutique[]) if (b.proprio) { const h = b.proprio; Object.defineProperty(b, 'caisse', { get: () => h.eco.bourse, set: (v: number) => { h.eco.bourse = v; }, enumerable: true }); }
   return m;
 }

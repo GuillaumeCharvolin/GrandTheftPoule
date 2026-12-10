@@ -4,7 +4,7 @@ import type { Habitant } from '../sim/habitants';
 import { avancer, creerMonde, joueurPeutAgir, prologue, type Monde } from '../sim/monde';
 import { charger, sauver } from '../sim/sauvegarde';
 import { ecrireSauvegarde, lireSauvegarde } from './stockage';
-import { boutiqueProche, depotIci, utiliserDepot, dormir, lirePanneau, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
+import { boutiqueProche, sonEtalIci, utiliserEtal, depotIci, utiliserDepot, dormir, lirePanneau, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe } from '../sim/societe';
 import { pnjProche } from '../sim/dialogue';
 import { estKo, frapper, voler } from '../sim/loi';
@@ -205,6 +205,8 @@ export class IleScene extends Phaser.Scene {
     if (dep) { this.hud.dire(utiliserDepot(m, dep)); return; }
     // Chez soi : dormir jusqu'au matin.
     if (maisonIci(m)) { this.hud.dire(dormir(m)); return; }
+    const etal = sonEtalIci(m);
+    if (etal) { this.hud.dire(utiliserEtal(m, etal)); return; }
     const b = boutiqueProche(m);
     if (b) { this.hud.ouvrirEchange(b); return; }
     // Sinon, là où l'on récolte, E sert à récolter (on le tient : voir update).

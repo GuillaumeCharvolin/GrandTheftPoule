@@ -115,6 +115,7 @@ export function finirChantier(soc: Societe, habitants: Habitant[], eco: Economie
 export function brancher(soc: Societe, eco: Economie): void { eco.surCommerce = (h, b) => marchandEtCommandes(soc, eco, h, b); eco.tourneeImpot = true; eco.paieParCapitaine = true;
   // Demander à manger (décidé après les tests de la V1) : on va voir quelqu'un qui nous apprécie ; il s'en souvient, et nous aussi.
   eco.avis = (de, sur) => avisDe(soc.relations, de.p.id, sur.p.id);
+  eco.joueurIci = (p) => !!soc.joueur && Math.hypot(soc.joueur.x - p[0], soc.joueur.y - p[1]) < 1.2;
   eco.maisonDe = (ref) => { const x = soc.maisons.find((y) => y.id === ref); return x ? { stade: x.stade, proprietaire: x.proprietaire } : null; };
   eco.apresDon = (qui, a) => { acte(soc.relations, personne(a), personne(qui), REGLAGES.relations.donner, `${nom(qui)} lui a donné à manger`); };
 }

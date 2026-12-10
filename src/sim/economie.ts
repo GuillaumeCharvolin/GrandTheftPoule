@@ -36,6 +36,8 @@ export interface Boutique {
   plafonds?: Partial<Record<IdObjet, number>>;
   /** L'armurerie d'une caserne (V2) : elle ne vend rien ; le capitaine la tient, les gardes y prennent une épée quand la leur casse. */
   armurerie?: boolean;
+  /** L'étal du joueur marchand (V2) : sa caisse est sa bourse ; on n'y commerce que quand il est là. */
+  etalDuJoueur?: boolean;
 }
 
 const TOUT: IdObjet[] = ['buche', 'pierre', 'minerai', 'ble', 'poisson', 'mouton', 'laine', 'lin', 'herbes', 'farine', 'pain', 'plat_poisson', 'plat_mouton', 'pain_poisson', 'pain_mouton', 'potion', 'outil', 'outil_pierre', 'outil_fer', 'arme', 'besace', 'sac'];
@@ -79,6 +81,8 @@ export interface Economie {
   depots: Depots;
   /** La maison d'un habitant, telle que la société la connaît (son stade, son propriétaire) : pour son coffre. */
   maisonDe?: (ref: string) => { stade: number; proprietaire: string | null } | null;
+  /** Le joueur est-il là (à son étal) ? (branché par la société) */
+  joueurIci?: (p: Pt) => boolean;
   /** Où sont les places de marché (là où les marchands posent leur étal), par royaume. */
   placesDeMarche: Partial<Record<Royaume, Pt>>;
   /** La paie du roi est portée par le capitaine (la société s'en charge) ; sans la société, le trésor paie d'un coup.
@@ -258,11 +262,12 @@ export const prixVente = (eco: Economie, b: Boutique, id: IdObjet): number => ve
 
 /** Vendre à une boutique (elle paie avec sa caisse, tant qu'elle peut). Rend combien ont été vendus. */
 export function vendreA(eco: Economie, b: Boutique, sac: Sac, bourse: { bourse: number }, id: IdObjet, n: number): number {
+  if (b.etalDuJoueur && !eco.joueurIci?.(b.point)) return 0;
   const prix = prixAchat(eco, b, id);
   // Une boutique n'achète que ce dont elle a besoin (de quoi remplir ses recettes) ; le marché, tant qu'il a de la place.
   const plafond = b.marche ? E.stockMaxMarche : besoinDe(b, id);
   // Le marchand achète avec sa bourse, en gardant de quoi manger aujourd'hui.
-  const dispo = b.proprio ? Math.max(0, b.caisse - E.journee) : b.caisse;
+  const dispo = b.proprio || b.etalDuJoueur ? Math.max(0, b.caisse - E.journee) : b.caisse;
   const k = Math.min(n, compter(sac, id), prix > 0 ? Math.floor(dispo / prix + 1e-9) : 0, Math.max(0, plafond - (b.stock[id] ?? 0)));
   if (k <= 0) return 0;
   retirer(sac, id, k); b.stock[id] = (b.stock[id] ?? 0) + k;
@@ -278,6 +283,7 @@ export function besoinDe(b: Boutique, id: IdObjet): number {
 }
 /** Acheter à une boutique. Rend combien ont été achetés. */
 export function acheterA(eco: Economie, b: Boutique, sac: Sac, bourse: { bourse: number }, id: IdObjet, n: number): number {
+  if (b.etalDuJoueur && !eco.joueurIci?.(b.point)) return 0;
   const prix = prixVente(eco, b, id);
   const k = Math.min(n, b.stock[id] ?? 0, place(sac, id), prix > 0 ? Math.floor(bourse.bourse / prix + 1e-9) : n);
   if (k <= 0) return 0;
@@ -705,4 +711,26 @@ export function userEpee(e: { sac: Sac; arme: number }): boolean {
   if (--e.arme > 0) return false;
   retirer(e.sac, 'arme', 1); e.arme = E.dureeArme;
   return true;
+}
+
+/** L'étal du joueur marchand (V2, décidé : comme les marchands, il a son étal) : il s'ouvre quand il a une place de marchand sur une place
+ *  de marché, se replie sinon (sa marchandise revient dans son sac ; ce qui n'y tient pas reste… perdu, comme pour les PNJ). On le recalcule
+ *  d'après son état (une règle, pas des cas). */
+export function etalDuJoueur(eco: Economie, j: { bourse: number; sac: Sac; place: { place: { role: string; travail: string | null } } | null }): void {
+  const r = j.place?.place.role === 'marchand' ? PLACES[j.place.place.travail ?? ''] : undefined;
+  const b = eco.boutiques.find((x) => x.etalDuJoueur);
+  if (r && eco.placesDeMarche[r]) {
+    if (b) { b.royaume = r; return; }
+    const e: Boutique = { id: 'etal_joueur', nom: 'Ton étal', royaume: r, point: [0, 0], stock: {}, caisse: 0, achete: TOUT, vend: TOUT, recettes: [], marche: true, tenanciers: [], etalDuJoueur: true };
+    brancherEtalDuJoueur(e, j);
+    e.point = pointDEtal(eco, r, e);
+    eco.boutiques.push(e);
+  } else if (b) {
+    eco.boutiques.splice(eco.boutiques.indexOf(b), 1);
+    for (const [id, n] of Object.entries(b.stock) as [IdObjet, number][]) if (n > 0) ajouter(j.sac, id, Math.min(n, place(j.sac, id)));
+  }
+}
+/** Sa caisse est la bourse du joueur. */
+export function brancherEtalDuJoueur(b: Boutique, j: { bourse: number }): void {
+  Object.defineProperty(b, 'caisse', { get: () => j.bourse, set: (v: number) => { j.bourse = v; }, enumerable: true, configurable: true });
 }

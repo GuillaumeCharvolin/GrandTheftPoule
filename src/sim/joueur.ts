@@ -330,3 +330,18 @@ export function utiliserDepot(m: Monde, d: Depot): string {
   const { vu } = crime(m, 'joueur', 'vol', [j.x, j.y]);
   return `${texte}${vu ? " On t'a vu !" : " Personne ne t'a vu."}`;
 }
+
+// ─── Son étal (V2 : le joueur marchand) ───
+export const sonEtalIci = (m: Monde): Boutique | null => { const b = m.economie.boutiques.find((x) => x.etalDuJoueur); return b && Math.hypot(b.point[0] - m.joueur.x, b.point[1] - m.joueur.y) < 0.6 ? b : null; };
+/** E à son étal : poser ce qu'on porte (sauf la nourriture et son épée) ; s'il n'y a rien à poser, reprendre ce qui y est. */
+export function utiliserEtal(m: Monde, b: Boutique): string {
+  const j = m.joueur, aPoser = j.sac.cases.filter((c) => c && OBJETS[c.id].sorte !== 'nourriture' && c.id !== 'arme' && c.id !== 'poule');
+  if (aPoser.length) {
+    let n = 0;
+    for (const c of aPoser) { const k = retirer(j.sac, c!.id, c!.n); b.stock[c!.id] = (b.stock[c!.id] ?? 0) + k; n += k; }
+    return `Tu poses ${n} objet${n > 1 ? 's' : ''} sur ton étal : on te les achètera quand tu y es (au prix du jour).`;
+  }
+  let n = 0;
+  for (const [id, k] of Object.entries(b.stock) as [IdObjet, number][]) { const x = ajouter(j.sac, id, Math.min(k, place(j.sac, id))); b.stock[id] = k - x; n += x; }
+  return n ? `Tu reprends ${n} objet${n > 1 ? 's' : ''} de ton étal.` : 'Ton étal est vide.';
+}

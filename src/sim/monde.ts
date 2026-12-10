@@ -1,7 +1,7 @@
 // Le monde : le terrain, le temps, les habitants, l'économie, la société, la loi, la poule ; le joueur qui y marche.
 // Un pas de l'île (`unPas`), le prologue. Ce que le joueur fait (acheter, récolter, l'ardoise, dormir…) est dans joueur.ts.
 import { construireNavigation, type Navigation } from './chemins';
-import { creerEconomie, vieEconomique, type Economie } from './economie';
+import { creerEconomie, etalDuJoueur, vieEconomique, type Economie } from './economie';
 import type { Pt } from './geo';
 import { brancher, creerSociete, vieSociale, type Place, type Societe } from './societe';
 import { nouveauSac, type IdObjet, type Sac } from './objets';
@@ -164,6 +164,7 @@ export function unPas(m: Monde, pas: number): void {
     m.heureLoi = heureAbs;
     const h24 = heureAbs % 24;
     if (h24 === 0) oublierFautes(m);
+    etalDuJoueur(m.economie, m.joueur);
     if (h24 === 6) { for (const h of m.habitants) if (!h.eco.mort && h.vie.koJusqua === null) h.vie.pv = h.vie.pvMax; } // dormir soigne (décidé)
     if (h24 === 5) for (const pl of m.societe.places) if (pl.role === 'noblesse' && pl.grade === 'roi' && !pl.titulaire) succession(m, pl, pl.ancien ?? null);
     if (h24 === 7) userPoule(m);

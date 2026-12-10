@@ -12,7 +12,7 @@ import { echeances, ecrireCommandes, livraisonsPnj } from '../ardoise';
 import { V, type Societe, heureEnsemble, ageDe, vivants } from './commun';
 import { annonces, chaiseMusicale, louee, migrations, quittentUnePlaceQuiNeNourritPas } from './places';
 import { enterrer, maisonsAVendre, enfantsQuiPartent, couples, naissances, lits, naufrages } from './familles';
-import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, commencerTournees, avancerTournees, quittentFauteDePaie, reserveDeLaGarde, commencerPaies, avancerPaies } from './pouvoir';
+import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, commencerTournees, avancerTournees, quittentFauteDePaie, reserveDeLaGarde, commencerPaies, avancerPaies, deposerAuTresor, tombesDuRoyaume } from './pouvoir';
 
 export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, joueur?: Personne & { x: number; y: number }): void {
   const { jour: jourCourant, heure: heureCourante } = lireHeure(horloge);
@@ -24,6 +24,8 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   }
   avancerTournees(soc, habitants, eco, horloge);
   avancerPaies(soc, habitants, eco, horloge);
+  deposerAuTresor(soc, habitants, eco);
+  tombesDuRoyaume(soc, habitants, eco, horloge);
   const heureAbs = Math.floor(horloge.t / (REGLAGES.dureeJournee / 24));
   if (heureAbs === soc.heureVue) return;
   soc.heureVue = heureAbs;

@@ -188,3 +188,20 @@ it('le joueur monte en grade comme les autres, et ne tient jamais deux places', 
   expect(m.joueur.place?.place.grade).toBe(grades[i - 1]);
   expect(soc.places.filter((p) => p.titulaire === 'joueur').length).toBe(1);
 }, 300_000);
+
+it("la tombe : ce qu'un mort portait reste là ; son héritier vient le chercher", async () => {
+  const m = creerMonde(), soc = m.societe;
+  while (m.horloge.t < D * 0.45) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
+  const h = m.habitants.find((x) => !x.eco.mort && x.p.conjoint && x.eco.bourse > 20 && x.p.role !== 'noblesse')!;
+  const conj = m.habitants.find((x) => x.p.id === h.p.conjoint)!;
+  const b0 = h.eco.bourse, c0 = conj.eco.bourse;
+  h.eco.mort = true; h.vie.cause = 'violence';
+  while (m.horloge.t < D * 0.5) unPas(m, 1);
+  const t = m.economie.depots.liste.find((d) => d.sorte === 'tombe' && d.proprietaire === conj.p.id);
+  expect(t).toBeTruthy();
+  expect(t!.bourse).toBe(b0);
+  while (m.horloge.t < D * 1.9 && m.economie.depots.liste.includes(t!)) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
+  console.log(`${conj.p.prenom} : ${c0} → ${conj.eco.bourse} œufs d'or ; tombe ${m.economie.depots.liste.includes(t!) ? 'encore là' : 'vidée'} ; coffres : ${m.economie.depots.liste.filter((d) => d.sorte === 'coffre').length}`);
+  expect(m.economie.depots.liste.includes(t!)).toBe(false);
+  expect(soc).toBeTruthy();
+}, 300_000);

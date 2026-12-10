@@ -235,6 +235,8 @@ export const REGLAGES = {
     /** Voler une bourse : on en prend… (une part). */
     larcin: 0.3,
   },
+  /** Les dépôts (V2) : une tombe tient… cases ; le coffre d'une maison… cases selon son stade (décidé, S4 : il grandit avec la maison). */
+  depots: { tombe: 40, coffre: [4, 8, 16, 24] },
   /** La guerre (V2, S19) : dans un raid, qui tombe meurt une fois sur… (décidé : une fois sur dix). */
   guerre: {
     mortDansUnRaid: 0.1,

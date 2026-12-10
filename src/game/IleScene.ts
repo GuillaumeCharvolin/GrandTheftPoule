@@ -4,7 +4,7 @@ import type { Habitant } from '../sim/habitants';
 import { avancer, creerMonde, joueurPeutAgir, prologue, type Monde } from '../sim/monde';
 import { charger, sauver } from '../sim/sauvegarde';
 import { ecrireSauvegarde, lireSauvegarde } from './stockage';
-import { boutiqueProche, dormir, lirePanneau, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
+import { boutiqueProche, depotIci, utiliserDepot, dormir, lirePanneau, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe } from '../sim/societe';
 import { pnjProche } from '../sim/dialogue';
 import { estKo, frapper, voler } from '../sim/loi';
@@ -29,6 +29,8 @@ export class IleScene extends Phaser.Scene {
   private flecheJoueur!: Phaser.GameObjects.Image;
   /** Le cercle jaune sous celui qui est devant soi (décidé : comme le MVP). */
   private cible!: Phaser.GameObjects.Graphics;
+  /** Les tombes (V2 : ce qu'un mort laisse, que son héritier viendra chercher). */
+  private tombes!: Phaser.GameObjects.Graphics;
   /** L'œil rouge : ceux qui viennent de te voir commettre un crime (jusqu'à…, en ms). */
   private oeilRouge = new Map<string, number>();
   /** La vue de chaque PNJ (mode triche, B). */
@@ -119,6 +121,7 @@ export class IleScene extends Phaser.Scene {
     this.joueur = this.add.container(this.monde.joueur.x * PXU, this.monde.joueur.y * PXU, [g]).setDepth(10);
     this.flecheJoueur = this.add.image(0, 0, 'regard').setDepth(8.5);
     this.cible = this.add.graphics().setDepth(8.4);
+    this.tombes = this.add.graphics().setDepth(3);
     this.vues = this.add.graphics().setDepth(8.3);
     this.avant = { bourse: this.monde.joueur.bourse, pv: this.monde.joueur.pv };
   }
@@ -197,6 +200,9 @@ export class IleScene extends Phaser.Scene {
     // À la taverne : l'ardoise (et, de là, commercer avec la taverne).
     const tav = taverneIci(m);
     if (tav) { this.hud.ouvrirArdoise(tav); return; }
+    // Une tombe, son coffre (V2) : prendre, ranger.
+    const dep = depotIci(m);
+    if (dep) { this.hud.dire(utiliserDepot(m, dep)); return; }
     // Chez soi : dormir jusqu'au matin.
     if (maisonIci(m)) { this.hud.dire(dormir(m)); return; }
     const b = boutiqueProche(m);
@@ -241,6 +247,13 @@ export class IleScene extends Phaser.Scene {
     // La vue des PNJ (mode triche, B) : le cercle devant chacun.
     this.vues.clear();
     const montrerVues = triche && m.triche.vues;
+    this.tombes.clear();
+    for (const d of this.monde.economie.depots.liste) {
+      if (d.sorte !== 'tombe') continue;
+      const x = d.point[0] * PXU, y = d.point[1] * PXU, u = 0.03 * PXU;
+      this.tombes.fillStyle(0x8a8a8a).fillRect(x - u, y - u * 1.4, u * 2, u * 2.6).lineStyle(1, 0x3a3a3a).strokeRect(x - u, y - u * 1.4, u * 2, u * 2.6);
+      this.tombes.lineStyle(1.5, 0x3a3a3a).lineBetween(x, y - u, x, y + u * 0.6).lineBetween(x - u * 0.5, y - u * 0.4, x + u * 0.5, y - u * 0.4);
+    }
     this.cible.clear();
     if (sc) this.cible.lineStyle(3, 0xf2c94c, 0.95).strokeEllipse(sc.h.x * PXU, sc.h.y * PXU + 0.02 * PXU, 0.11 * PXU, 0.06 * PXU);
     const jr = m.joueur.regard;

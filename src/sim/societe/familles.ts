@@ -1,10 +1,11 @@
 // Les familles (S12, S13) : la mort et l'héritage, les maisons à vendre, les enfants qui partent, les couples,
 // les naissances, les lits de la taverne, les naufragés.
 import { PNJ, type Pnj } from '../donnees';
-import { rattacher, vendreA, type Economie } from '../economie';
+import { rattacher, type Economie } from '../economie';
+import { tombe } from '../depots';
 import { hash, type Pt } from '../geo';
 import { nouvelHabitant, nom, type Habitant } from '../habitants';
-import { ajouter, meilleurRepas, OBJETS, place, repasDansLeSac, retirer } from '../objets';
+import { ajouter, meilleurRepas, repasDansLeSac, retirer } from '../objets';
 import { REGLAGES } from '../reglages';
 import { a as aLeTrait, ajouterTrait, traitsDeNaissance } from '../traits';
 import { avisDe, connaitre, palier } from '../relations';
@@ -20,30 +21,13 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
   const conjoint = habitants.find((o) => !o.eco.mort && o.p.id === h.p.conjoint);
   const enfants = habitants.filter((o) => !o.eco.mort && o.p.parents?.includes(h.p.id)).sort((a, b) => a.vie.naissance - b.vie.naissance);
   const heritiers = conjoint ? [conjoint] : enfants;
-  // Les œufs (aucun ne se perd : sans héritier, ils vont au trésor du royaume ; un bandit, à sa bande).
-  const bourse = h.eco.bourse; h.eco.bourse = 0;
-  if (heritiers.length) {
-    const part = Math.floor(bourse / heritiers.length);
-    heritiers.forEach((o, i) => { o.eco.bourse += part + (i === 0 ? bourse - part * heritiers.length : 0); });
-  } else if (h.p.role === 'bandit') {
-    const bande = habitants.find((o) => !o.eco.mort && o.p.role === 'bandit' && o.p.maison === h.p.maison);
-    if (bande) bande.eco.bourse += bourse; else eco.tresors.hors += bourse;
-  } else eco.tresors[h.p.royaume] += bourse;
-  // Les affaires : la nourriture va dans le sac de l'héritier ; le reste est vendu au marché pour lui (v0.8 : sinon les sacs se remplissent
-  // d'héritages et l'on ne peut plus acheter à manger).
-  // Il ne tient plus rien (ses boutiques, son étal, replié : sa marchandise rejoint ses affaires).
+  // Il ne tient plus rien (ses boutiques ; son étal, replié : sa marchandise rejoint ses affaires).
   rattacher(eco, h);
-  if (heritiers[0]) {
-    const her = heritiers[0], marche = eco.boutiques.find((b) => b.marche && b.royaume === her.p.royaume) ?? eco.boutiques.find((b) => b.marche);
-    for (const c of h.eco.sac.cases) {
-      if (!c) continue;
-      if (OBJETS[c.id].sorte === 'nourriture') ajouter(her.eco.sac, c.id, Math.min(c.n, place(her.eco.sac, c.id)));
-      else if (marche) vendreA(eco, marche, h.eco.sac, her.eco, c.id, c.n);
-    }
-  }
-  // L'outil aussi (décidé : les outils sont à la personne), s'il vaut mieux que le sien.
-  if (heritiers[0] && h.eco.outil.palier > heritiers[0].eco.outil.palier) heritiers[0].eco.outil = { ...h.eco.outil };
-  h.eco.outil = { palier: 0, usure: 0 };
+  // Sa bourse, son sac, son outil restent là où il est tombé : une tombe (après les tests de la V2, décidé : rien ne passe à distance ;
+  // l'héritier vient la chercher). Elle est à l'héritier (le conjoint, sinon l'aîné) ; un bandit, à son chef ; sinon, au royaume.
+  const chef = h.p.role === 'bandit' ? habitants.find((o) => !o.eco.mort && o.p.role === 'bandit' && o.p.grade === 'chef' && o.p.maison === h.p.maison && o !== h) : undefined;
+  const a = heritiers[0]?.p.id ?? chef?.p.id ?? `royaume:${h.p.royaume}`;
+  if (h.eco.bourse > 0 || h.eco.sac.cases.some(Boolean) || h.eco.outil.palier > 0) tombe(eco.depots, [h.x, h.y], nom(h), a, h.eco);
   // Les maisons (décidé après les tests de la V1) : au conjoint ; sinon, chaque maison va à un enfant qui n'en a pas (celui qui y vit
   // d'abord, puis l'aîné) ; ce qui reste, à l'aîné ; sans héritier, au royaume, qui la revend.
   for (const m of soc.maisons.filter((x) => x.proprietaire === h.p.id)) {

@@ -9,7 +9,8 @@ import { estLaLouee, lireHeure } from './temps';
 import { effetTrait, facteurTravail, nomTrait, pratiquer } from './traits';
 import { noterJournal, voir, voirZone } from './carnet';
 import { acte } from './relations';
-import { cibleProche, estBanni, estKo, temoins, volIci } from './loi';
+import { cibleProche, crime, estBanni, estKo, temoins, volIci } from './loi';
+import { coffreDe, prendre as prendreAuDepot, ranger, type Depot } from './depots';
 import type { Habitant } from './habitants';
 import { endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
@@ -284,4 +285,39 @@ export function attendre(m: Monde, heure: number): string {
   if (fin <= maintenant + D / 96) fin += D;
   m.joueur.occupeJusqua = fin; m.joueur.attend = true; m.joueur.recolte = null;
   return '';
+}
+
+// ─── Les dépôts (V2) : les tombes, son coffre ───
+/** Le dépôt devant soi (une tombe, ou le coffre de sa maison). */
+export function depotIci(m: Monde): Depot | null {
+  const j = m.joueur, ma = maisonA(m.societe, 'joueur');
+  // Son coffre : au milieu de sa maison.
+  if (ma) {
+    const b = m.terrain.batiments.find((x) => x.ref === ma.id);
+    if (b && Math.hypot(j.x - b.x, j.y - b.y) < 0.4) return coffreDe(m.economie.depots, ma.id, ma.stade, [b.x, b.y], 'joueur');
+  }
+  let best: Depot | null = null, d = 0.5;
+  for (const x of m.economie.depots.liste) { if (x.sorte !== 'tombe') continue; const dd = Math.hypot(x.point[0] - j.x, x.point[1] - j.y); if (dd < d) { d = dd; best = x; } }
+  return best;
+}
+/** Ce que E ferait au dépôt (pour l'écran). */
+export function texteDepot(m: Monde, d: Depot): string {
+  if (d.sorte === 'coffre') return m.joueur.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture') ? 'E : ranger dans ton coffre (tout sauf la nourriture)' : 'E : reprendre ce qu’il y a dans ton coffre';
+  const a = d.proprietaire === 'joueur' || d.proprietaire === null;
+  return `E : ${a ? 'prendre' : 'fouiller'} ${d.nom}${d.bourse ? ` (${d.bourse} œufs d'or)` : ''}${a ? '' : ' — ce n’est pas à toi : un vol'}`;
+}
+/** E au dépôt : ranger ou reprendre (son coffre) ; prendre (ce qui est à soi, ou à personne) ; sinon, c'est un vol, si on le voit. */
+export function utiliserDepot(m: Monde, d: Depot): string {
+  const j = m.joueur;
+  if (d.sorte === 'coffre') {
+    if (j.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture')) { const n = ranger(d, j.sac, (id) => OBJETS[id].sorte !== 'nourriture'); return n ? `Tu ranges ${n} objet${n > 1 ? 's' : ''} dans ton coffre.` : 'Ton coffre est plein.'; }
+    const { objets } = prendreAuDepot(m.economie.depots, d, j.sac, j, false);
+    return objets ? `Tu reprends ${objets} objet${objets > 1 ? 's' : ''} de ton coffre.` : 'Ton coffre est vide (ou ton sac est plein).';
+  }
+  const a = d.proprietaire === 'joueur' || d.proprietaire === null, nom = d.nom;
+  const { oeufs, objets } = prendreAuDepot(m.economie.depots, d, j.sac, j, false);
+  const texte = `Tu prends ${[oeufs ? `${oeufs} œufs d'or` : '', objets ? `${objets} objet${objets > 1 ? 's' : ''}` : ''].filter(Boolean).join(' et ') || 'rien (ton sac est plein)'} (${nom}).`;
+  if (a) return texte;
+  const { vu } = crime(m, 'joueur', 'vol', [j.x, j.y]);
+  return `${texte}${vu ? " On t'a vu !" : " Personne ne t'a vu."}`;
 }

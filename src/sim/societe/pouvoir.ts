@@ -1,5 +1,6 @@
 // Le pouvoir et le commerce (v0.8) : les chantiers, les marchands et l'ardoise, la tournée de l'impôt, la réserve de la garde.
 import { type Pnj } from '../donnees';
+import { prendre } from '../depots';
 import { acheterA, armurerieDe, estPaye, impotSur, prixVente, tauxImpot, type Boutique, type Economie } from '../economie';
 import { type Pt } from '../geo';
 import { nom, present, librePourUneMission, type Habitant } from '../habitants';
@@ -114,6 +115,7 @@ export function finirChantier(soc: Societe, habitants: Habitant[], eco: Economie
 export function brancher(soc: Societe, eco: Economie): void { eco.surCommerce = (h, b) => marchandEtCommandes(soc, eco, h, b); eco.tourneeImpot = true; eco.paieParCapitaine = true;
   // Demander à manger (décidé après les tests de la V1) : on va voir quelqu'un qui nous apprécie ; il s'en souvient, et nous aussi.
   eco.avis = (de, sur) => avisDe(soc.relations, de.p.id, sur.p.id);
+  eco.maisonDe = (ref) => { const x = soc.maisons.find((y) => y.id === ref); return x ? { stade: x.stade, proprietaire: x.proprietaire } : null; };
   eco.apresDon = (qui, a) => { acte(soc.relations, personne(a), personne(qui), REGLAGES.relations.donner, `${nom(qui)} lui a donné à manger`); };
 }
 
@@ -313,4 +315,46 @@ function payer(eco: Economie, p: Paie, h: Habitant): void {
   eco.paieEnPoche[p.royaume] = (eco.paieEnPoche[p.royaume] ?? 0) - k; h.eco.bourse += k; h.eco.gagne += k;
   h.eco.impaye = k < E.paie ? h.eco.impaye + 1 : 0;
   p.aPayer = p.aPayer.filter((id) => id !== h.p.id); p.payes++;
+}
+
+// ─── Ce qu'on porte pour le trésor (V2) ───
+/** Est-il au trésor de son royaume (dans le bâtiment où siège le roi) ? */
+export function auTresor(soc: Societe, h: { x: number; y: number }, r: string): boolean {
+  const b = soc.placeur.t.batiments.find((x) => x.ref === TRESORS[r]);
+  return !!b && Math.abs(h.x - b.x) <= b.w / 2 + 0.5 && Math.abs(h.y - b.y) <= b.h / 2 + 0.5;
+}
+/** Chaque pas : ce qu'on porte pour le trésor, on le dépose quand on y est (une règle pour tous : le roi et les œufs, l'intendant et une tombe). */
+export function deposerAuTresor(soc: Societe, habitants: Habitant[], eco: Economie): void {
+  for (const h of habitants) {
+    const k = Math.min(h.eco.pourTresor ?? 0, h.eco.bourse);
+    if (k <= 0 || h.eco.mort || !auTresor(soc, h, h.p.royaume)) continue;
+    h.eco.bourse -= k; eco.tresors[h.p.royaume] += k; h.eco.pourTresor = 0;
+  }
+}
+/** Une tombe sans héritier revient au royaume : un intendant va en chercher l'or et le rapporte au trésor ; ce qui reste est à qui le trouve. */
+export function tombesDuRoyaume(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
+  const t = horloge.t;
+  for (const d of [...eco.depots.liste]) {
+    if (d.sorte !== 'tombe' || !d.proprietaire?.startsWith('royaume:')) continue;
+    const r = d.proprietaire.slice(8);
+    let col = habitants.find((h) => h.p.id === d.vaChercher);
+    if (!col || !present(col, t)) { col = vivants(habitants).find((h) => h.p.role === 'intendant' && h.p.royaume === r && librePourUneMission(h, t)); d.vaChercher = col?.p.id; }
+    if (!col) continue;
+    if (Math.hypot(col.x - d.point[0], col.y - d.point[1]) < 1) {
+      const { oeufs } = prendre(eco.depots, d, col.eco.sac, col.eco, true, () => false);
+      col.eco.pourTresor = (col.eco.pourTresor ?? 0) + oeufs;
+      d.proprietaire = null; d.vaChercher = undefined; col.vie.mission = null;
+      if (eco.depots.liste.includes(d) && d.bourse <= 0 && !d.sac.cases.some(Boolean)) eco.depots.liste.splice(eco.depots.liste.indexOf(d), 1);
+      noter(soc, horloge, `${nom(col)} rapporte au trésor (${r}) ce que laisse ${d.nom} : ${oeufs} œufs d'or`);
+      continue;
+    }
+    col.vie.mission = { activite: `va chercher ce qui revient au royaume (${d.nom})`, bulle: '📜', vers: [d.point], tournee: false, heures: [8, 20], raison: `Quand quelqu'un meurt sans héritier · Alors ce qu'il laisse revient au royaume : ${col.p.genre === 'F' ? 'elle' : 'il'} va le chercher` };
+  }
+  // Puis il le porte au trésor.
+  for (const h of habitants) {
+    if (h.p.role !== 'intendant' || !(h.eco.pourTresor ?? 0) || h.vie.mission) continue;
+    const b = soc.placeur.t.batiments.find((x) => x.ref === TRESORS[h.p.royaume]);
+    if (b) h.vie.mission = { activite: 'porte de l\'or au trésor', bulle: '💰', vers: [soc.placeur.praticable(b.porte, 2)], tournee: false, heures: [8, 22], raison: `Quand ${h.p.genre === 'F' ? 'elle' : 'il'} porte de l'or pour le royaume · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} va le déposer au trésor` };
+  }
+  for (const h of habitants) if (h.vie.mission?.activite === 'porte de l\'or au trésor' && !(h.eco.pourTresor ?? 0)) h.vie.mission = null;
 }

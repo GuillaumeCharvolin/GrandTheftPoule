@@ -106,3 +106,22 @@ describe("l'île", () => {
     expect(noirceurNuit(h)).toBeGreaterThan(0.5);
   });
 });
+
+describe("la côte et les eaux dessinées à l'éditeur", () => {
+  it('un contour tiré du cercle irrégulier (et du lac) donne presque la même île', async () => {
+    const { ILE } = await import('../src/sim/donnees');
+    const { rayonCote } = await import('../src/sim/terrain');
+    const data = JSON.parse(JSON.stringify(ILE));
+    const o = data.ile;
+    o.contour = Array.from({ length: 144 }, (_, k) => { const a = k * 2.5, r = rayonCote(o, a); return [o.cx + r * Math.cos((a * Math.PI) / 180), o.cy + r * Math.sin((a * Math.PI) / 180)]; });
+    for (const e of data.eaux) e.forme = Array.from({ length: 28 }, (_, k) => [e.cx + e.rx * Math.cos((k * Math.PI * 2) / 28), e.cy + e.ry * Math.sin((k * Math.PI * 2) / 28)]);
+    const u = construireTerrain(data);
+    let differentes = 0, terre = 0;
+    const mer = (s: number) => s === Sol.Mer || s === Sol.Lac;
+    for (let k = 0; k < t.sol.length; k++) { if (!mer(t.sol[k])) terre++; if (mer(t.sol[k]) !== mer(u.sol[k])) differentes++; }
+    expect(differentes / terre).toBeLessThan(0.01);
+    // Le lac est toujours là.
+    const lac = data.eaux.find((e: { type: string }) => e.type === 'lac');
+    expect(solA(u, lac.cx, lac.cy)).toBe(Sol.Lac);
+  }, 60000);
+});

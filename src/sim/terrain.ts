@@ -78,6 +78,14 @@ export interface Terrain {
 const TYPES_BATEAU = new Set(['barque', 'grand_bateau']);
 
 /** Construire le terrain ; l'éditeur de carte passe ses propres cartes (l'île et les sous-cartes en cours de retouche). */
+/** Le rayon de la côte (le cercle irrégulier et ses presqu'îles) dans une direction (degrés) : l'île quand elle n'a pas de contour dessiné. */
+export function rayonCote(ile: IleData['ile'], a: number): number {
+  const t = rad(a);
+  let r = ile.r * (1 + 0.022 * Math.sin(3 * t + 0.5) + 0.014 * Math.sin(7 * t + 1.3) + 0.008 * Math.sin(13 * t + 2));
+  for (const p of ile.presquiles ?? []) r += p.longueur * Math.exp(-Math.pow(angDist(a, p.angle) / p.largeur, 4));
+  return r;
+}
+
 export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES = SOUS_CARTES): Terrain {
   const T = REGLAGES.tuile, x0 = -6, y0 = -6, n = Math.ceil(112 / T);
   const sol = new Uint8Array(n * n), obstacle = new Uint8Array(n * n);
@@ -106,14 +114,32 @@ export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES 
 
   // ─── 1. La côte : un cercle irrégulier, la presqu'île, le sable, les rochers, la plage d'arrivée ───
   const ile = data.ile;
-  const coastR = (a: number) => {
-    const t = rad(a);
-    let r = ile.r * (1 + 0.022 * Math.sin(3 * t + 0.5) + 0.014 * Math.sin(7 * t + 1.3) + 0.008 * Math.sin(13 * t + 2));
-    for (const p of ile.presquiles ?? []) r += p.longueur * Math.exp(-Math.pow(angDist(a, p.angle) / p.largeur, 4));
-    return r;
-  };
+  const coastR = (a: number) => rayonCote(ile, a);
   const dansAngle = (a: number, [a0, a1]: [number, number]) => a >= a0 && a <= a1;
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+  const angleDe = (p: Pt) => ((Math.atan2(p[1] - ile.cy, p[0] - ile.cx) * 180) / Math.PI + 360) % 360;
+  if (ile.contour && ile.contour.length >= 3) {
+    // La côte dessinée à l'éditeur : l'herbe dedans (par rangée, les croisements du contour), puis le sable et les rochers le long du bord.
+    const P = lisser(ile.contour, true);
+    sol.fill(Sol.Mer);
+    for (let j = 0; j < n; j++) {
+      const y = cy(j), xs: number[] = [];
+      for (let k = 0; k < P.length; k++) {
+        const a = P[k], b = P[(k + 1) % P.length];
+        if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + ((y - a[1]) * (b[0] - a[0])) / (b[1] - a[1]));
+      }
+      xs.sort((u, v) => u - v);
+      for (let k = 0; k + 1 < xs.length; k += 2) for (let i = Math.max(0, Math.ceil((xs[k] - x0) / T - 0.5)); i < n && cx(i) <= xs[k + 1]; i++) sol[j * n + i] = Sol.Herbe;
+    }
+    for (let k = 0; k < P.length; k++) {
+      const a = P[k], b = P[(k + 1) % P.length];
+      // La plage et les rochers : selon la direction du bout de côte (vu du centre de l'île).
+      const ang = angleDe([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), plage = dansAngle(ang, ile.plage), rocher = (ile.rochers ?? []).some((r) => dansAngle(ang, r));
+      const hl = plage ? 1.4 : 0.45, s = rocher && !plage ? Sol.Rocher : Sol.Sable;
+      parcourir(Math.min(a[0], b[0]) - hl, Math.min(a[1], b[1]) - hl, Math.max(a[0], b[0]) + hl, Math.max(a[1], b[1]) + hl, (i, j, p) => {
+        if (get(i, j) !== Sol.Mer && distSeg(p, a, b) < hl) set(i, j, s);
+      });
+    }
+  } else for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = cx(i), y = cy(j), a = ((Math.atan2(y - ile.cy, x - ile.cx) * 180) / Math.PI + 360) % 360;
     const d = coastR(a) - Math.hypot(x - ile.cx, y - ile.cy);
     let s: number = Sol.Mer;
@@ -135,7 +161,17 @@ export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES 
 
   // ─── 3. Les eaux : le lac, la crique et son chenal vers la mer ───
   for (const e of data.eaux) {
-    parcourir(e.cx - e.rx - 1, e.cy - e.ry - 1, e.cx + e.rx + 1, e.cy + e.ry + 1, (i, j, p) => {
+    if (e.forme && e.forme.length >= 3) {
+      // Un contour libre (dessiné à l'éditeur) : une rive de sable, puis l'eau.
+      const P = lisser(e.forme, true);
+      for (let k = 0; k < P.length; k++) {
+        const a = P[k], b = P[(k + 1) % P.length];
+        parcourir(Math.min(a[0], b[0]) - 0.5, Math.min(a[1], b[1]) - 0.5, Math.max(a[0], b[0]) + 0.5, Math.max(a[1], b[1]) + 0.5, (i, j, p) => {
+          if (distSeg(p, a, b) < 0.45 && get(i, j) !== Sol.Mer) set(i, j, Sol.Sable);
+        });
+      }
+      peindrePoly(P, e.type === 'lac' ? Sol.Lac : Sol.Mer);
+    } else parcourir(e.cx - e.rx - 1, e.cy - e.ry - 1, e.cx + e.rx + 1, e.cy + e.ry + 1, (i, j, p) => {
       if (inEllipse(p, e)) set(i, j, e.type === 'lac' ? Sol.Lac : Sol.Mer);
       else if (inEllipse(p, e, 0.45) && get(i, j) !== Sol.Mer) set(i, j, Sol.Sable);
     });

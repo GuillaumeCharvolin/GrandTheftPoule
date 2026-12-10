@@ -15,9 +15,9 @@ export interface Riviere { nom: string; largeur: number; points: Pt[] }
 interface Zone { id: string; nom: string; type: string; forme: Pt[] }
 interface Route { numero?: number; nom: string; points: Pt[] }
 interface Lieu { id: string; type: string; nom?: string; x: number; y: number; angle?: number; couleur?: string }
-interface Eau { id: string; type: string; nom?: string; cx: number; cy: number; rx: number; ry: number; embouchure?: number }
+interface Eau { id: string; type: string; nom?: string; cx: number; cy: number; rx: number; ry: number; embouchure?: number; /** Un contour libre (dessiné à l'éditeur) : il remplace l'ellipse. */ forme?: Pt[] }
 export interface IleData {
-  ile: { cx: number; cy: number; r: number; presquiles: { angle: number; largeur: number; longueur: number }[]; rochers: [number, number][]; plage: [number, number] };
+  ile: { cx: number; cy: number; r: number; presquiles: { angle: number; largeur: number; longueur: number }[]; rochers: [number, number][]; plage: [number, number]; /** La côte dessinée à l'éditeur : elle remplace le cercle irrégulier. */ contour?: Pt[] };
   eaux: Eau[]; zones: Zone[]; rivieres: Riviere[]; lieux: Lieu[]; routes: Route[];
 }
 

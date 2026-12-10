@@ -1,0 +1,88 @@
+# Les retours sur la V2 (grosse session de test de l'utilisateur, jour du 10/12)
+
+> Même méthode que `retours-v1.md` : l'utilisateur note en vrac ; Claude trie, regroupe par système et propose ; **l'utilisateur tranche** (il a aussi ses propres solutions) ; puis on corrige par lots. **Rien n'est codé tant que ce n'est pas tranché.**
+> Repères : **[bug]** une erreur ; **[régr.]** le MVP le faisait ; **[prévu]** déjà sur la liste ; **[nouveau]** à décider.
+
+## A. Bugs à corriger (sans question de design)
+| # | Le retour | Cause probable | Proposition |
+|---|---|---|---|
+| A1 | Relancer : la partie devait se charger, rien ne s'est passé | le chargement de la sauvegarde (IndexedDB) échoue sans rien dire | chercher la cause ; en cas d'échec, le dire et proposer « nouvelle partie » |
+| A2 | Un scénario (adresse précise) affiche quand même le message du prologue | le message est écrit sans regarder les paramètres | le retirer quand on part d'une adresse de test |
+| A3 | Un carré noir fin autour du champ de vision la nuit | le masque de nuit est dessiné en morceaux qui se touchent mal | à corriger dans le dessin |
+| A4 | Un point de vue la nuit : on voit aussi loin qu'en plein jour | la portée « grande » ignore la nuit | la nuit, un point de vue voit plus loin que d'en bas, mais moins que le jour |
+| A5 | Le meunier fait des allers-retours rapides à l'étal du marchand ; des PNJ restent bloqués chez le marchand | une course qui s'annule et se relance (même famille que le bug des chantiers corrigé hier) | suivre un meunier pas à pas, corriger la règle |
+| A6 | Des villageois achètent à manger alors que personne ne tient l'étal | l'achat des PNJ ne vérifie pas que la boutique est ouverte (le joueur, si) | une seule règle d'ouverture pour tous |
+| A7 | Les prisonniers vont eux-mêmes en prison | la capture « téléporte » l'intention, personne ne les emmène | voir E4 (l'escorte) |
+| A8 | Le raid contre les bandits de la forêt noire n'a pas marché (bizarre) | à rejouer pas à pas | à reproduire en test |
+| A9 | Un panneau dans la forge | une erreur de données de la carte | le déplacer |
+| A10 | On peut lire plusieurs fois le même panneau, et ce qu'il révèle s'écrit en petit en bas (comme un log) | | relire, oui ; mais ce qu'on découvre s'annonce en grand, une seule fois (voir B6) |
+| A11 | Le roi se fait arrêter | **[régr.]** dans le MVP, le roi est au-dessus des lois | personne n'arrête le roi (sauf un ennemi en guerre) |
+| A12 | Des PNJ travaillent tous au même point (les bandits du volcan) | un seul point de travail pour tous | répartir les postes (comme le comptoir et l'établi) |
+
+## B. Lisibilité et interface (**[prévu]** : « la lisibilité, à reprendre »)
+| # | Le retour | Proposition |
+|---|---|---|
+| B1 | Au prologue, au chargement : on ne sait pas si ça a planté | un écran de chargement (une barre, une phrase de ce qui se passe : « l'île vit ses 15 premiers jours… ») |
+| B2 | Pas de pause | **Échap / P** : pause (le temps s'arrête, un menu : reprendre, sauver, recommencer la journée, nouvelle partie) |
+| B3 | La faim est une phrase ; les PV ne se voient qu'en combat ; affamé, rien ne se voit | **des barres toujours visibles** (PV, faim, et la fatigue si on l'ajoute, D3) ; affamé : la barre clignote, on marche plus lentement |
+| B4 | Pas d'emplacement pour l'outil ni l'armure | une ligne « équipé » dans l'inventaire : l'outil en main, l'arme, l'armure ; on équipe depuis le sac |
+| B5 | Le carnet est bien, mais dur à utiliser | des onglets (gens, lieux, commandes, ambitions), au clavier ; une recherche simple |
+| B6 | Les menus : la souris une fois toutes les 10 minutes ; des boutons qui font la même chose ; le menu « bâtir » pas clair, pas cliquable | **tout au clavier** (flèches + E, ou chiffres 1-9) ; revoir chaque menu (un bouton = une action) ; le menu bâtir refait (ce que ça coûte, ce que ça donne) |
+| B7 | On ne peut pas parler aux gens quand ils sont près de quelque chose (un panneau, une boutique) | **E vise ce qu'on regarde** (le PNJ devant soi passe d'abord) ; si deux choses se valent, on change avec une touche |
+| B8 | La carte (M) n'existe qu'en triche ; elle est trop petite | **M pour tous** : grande carte plein écran, ce qu'on a découvert, les noms des lieux, où l'on est |
+| B9 | On ne sait pas où sont les bâtiments ; ils ne sont pas explicites | une enseigne (icône) sur chaque bâtiment ; les noms sur la carte M ; les panneaux des chemins |
+| B10 | Devant une boutique : quand ouvre-t-elle ? | l'enseigne dit « ouvert de 8 h à 18 h » (à peu près), ou « fermé : revient vers 8 h » |
+| B11 | Roi, intendant, capitaine : aucune différence avec les autres | **[prévu, graphismes]** couronne, chapeau, plume, étendard ; en attendant : une petite marque de couleur |
+| B12 | Le roi ne sait pas où est son capitaine ; on ne comprend pas comment arriver à un rôle ni ce qu'il permet | **[prévu]** « comme des quêtes » : selon son rôle, des repères sur la carte (le roi voit son capitaine, son intendant ; le garde, sa ronde) ; dans le carnet, chaque ambition dit ses étapes (« pour être chevalier : un haut fait, que le roi t'apprécie ») et ce qu'elle donne |
+| B13 | Je ne comprends pas comment prendre une commande à la taverne | la louée (7 h-8 h) n'est pas expliquée ; proposition : **prendre à toute heure** (la louée reste le moment où les journaliers viennent), et l'ardoise dit clairement « E : prendre » |
+
+## C. Le monde, les chemins, l'ennui en route
+| # | Le retour | Proposition |
+|---|---|---|
+| C1 | On va aussi vite hors des chemins : ils ne sont qu'un dessin | **[nouveau]** **on va plus vite sur un chemin** (×1,3 ?), plus lentement dans l'herbe haute, la forêt, le marécage ; **les PNJ prennent les chemins** (le calcul de route les préfère) |
+| C2 | Les chemins n'ont pas de sens par rapport aux maisons et aux ponts ; il en manque | reprendre les cartes : chaque porte reliée à un chemin, chaque pont au bout d'un chemin |
+| C3 | Presque jamais d'embuscade ; les bandits vont à découvert, près de la guilde ; ceux du nord passent au milieu des fosses du marécage | conséquence de C1 : quand tout le monde passe par les chemins, les embuscades (prévues sur les chemins) arrivent. Les bandits ont **leurs sentiers** (en forêt, à couvert) et ne sortent que pour l'embuscade, le marché du comptoir, leur retour |
+| C4 | La carte est vide, on s'ennuie en route | **[nouveau]** des rencontres sur la route : marchands et voyageurs (C1 les y met), bêtes en forêt (**[prévu]** : les gardes les repoussent, les épées s'usent), un PNJ qui demande de l'aide, des objets à ramasser ; la route plus courte en temps (C1) |
+| C5 | Des arbres qu'on ne peut pas récolter, sans différence visuelle | on récolte à n'importe quel arbre d'un bois (pas seulement les zones) ; sinon, les arbres récoltables se distinguent |
+| C6 | Les zones de récolte sont « fainéantes » (le quai à 200 m de l'eau) ; on ne sait pas où récolter | **récolter au contact de la ressource** : l'eau (au bord, ou en barque), l'arbre, le champ, la roche ; la ressource s'éclaire quand on est assez près (comme la cible du vol) |
+
+## D. Le joueur : le temps, le corps
+| # | Le retour | Proposition |
+|---|---|---|
+| D1 | Fabriquer fait passer le temps ; récolter prend du temps réel (et on s'ennuie) | **une seule règle** : on choisit « travailler 1 h / jusqu'à midi / jusqu'au soir », le temps passe vite pendant qu'on regarde son personnage travailler (on peut s'arrêter) ; ce qu'on récolte s'affiche à la fin |
+| D2 | Pas de malus à ne pas dormir | **[nouveau]** une jauge de fatigue : sans sommeil, on récolte moins, on voit moins loin, on frappe moins fort ; dormir dehors repose mal (déjà vrai pour les PNJ) |
+| D3 | On ne peut pas boire de bière | **[nouveau]** boire : la fatigue baisse un peu et on a du courage (frapper plus fort ? les gens nous apprécient plus à la taverne ?), mais trop boire : on titube, on voit moins bien |
+| D4 | Se marier seulement avec quelqu'un du sexe opposé | **[nouveau, simple]** ; ça colle avec les naissances (et les PNJ font déjà des couples homme-femme ? à vérifier) |
+
+## E. La loi, le vol, les maisons
+| # | Le retour | Proposition |
+|---|---|---|
+| E1 | La justice n'est pas intuitive : un message, mais on bouge encore ; « se rendre » arrête ou fait payer alors que personne n'est à côté | **se rendre au garde qui est là** : le garde vient jusqu'à nous ; le choix (se rendre / fuir / se battre) n'apparaît qu'à son contact, et le jeu attend la réponse ; sans garde, on est « recherché » et rien d'autre |
+| E2 | Voler est trop facile et la sanction ridicule | **arrêté = on perd tout ce qu'on porte** (rendu aux volés, le reste au trésor) + le cachot ; **voler devient plus dur** : chaque vol peut échouer (on se fait sentir), plus dur sur quelqu'un qui est réveillé et qui marche ; les gens se souviennent de qui était là quand leur bourse a disparu |
+| E3 | Les maisons devraient être fermées quand personne n'est là (comme le MVP), avec un coffre qu'on peut voler | **[régr.]** porte fermée à clé quand la maison est vide ; le coffre (qui existe déjà, invisible) se dessine ; le crocheter prend du temps et fait du bruit |
+| E4 | Quand on les bouscule, tous les villageois fuient | selon les traits : le courageux, le fort ripostent ; le peureux fuit ; le garde arrête |
+| E5 | (lié) Les prisonniers vont seuls au cachot | **l'escorte** : celui qui capture emmène le prisonnier (il le suit attaché) ; on peut le délivrer en route |
+
+## F. Les PNJ et l'économie
+| # | Le retour | Proposition |
+|---|---|---|
+| F1 | Les nobles ne bougent pas de la journée | **[nouveau]** une journée de noble : la cour le matin (au château), la ronde des terres ou la chasse l'après-midi, la taverne le soir ; en guerre, ils défendent (déjà) |
+| F2 | Commercer avec le capitaine (l'armurerie) n'a pas de sens | l'armurerie est privée : on ne l'achète pas ; elle se pille (raid) ou se vole |
+
+## G. La guerre et les rôles du joueur
+| # | Le retour | Proposition |
+|---|---|---|
+| G1 | L'armée n'attend personne pour partir en raid ; on ne sait pas combien partiront avant d'ordonner | **le rassemblement** : la troupe se réunit à la caserne (une heure), puis part ensemble ; l'ordre dit avant « 6 soldats partiraient (4 gardes, 2 chevaliers) » |
+| G2 | Les rôles ne marchent pas bien : on ne comprend pas comment y arriver ni ce qu'ils permettent | voir B12 (repères de rôle, étapes des ambitions) ; et pour chaque rôle, une fiche « ce que tu peux faire » |
+
+## H. Les scénarios de test
+- **« Je ne sais pas comment ouvrir les scénarios »** : ils sont dans `docs/scenarios-test.md` (des adresses à coller). Proposition : **un menu des scénarios dans le jeu** (en triche, F2 → « scénarios » : on clique, la partie part au bon endroit, à la bonne heure, avec le bon rôle), et chaque fin de lot donne la liste avec des **liens complets** cliquables.
+
+## Ordre proposé (à trancher)
+1. **Les bugs** (A) et **le roi au-dessus des lois** : un lot court.
+2. **Le confort de base** : pause, barres, chargement, E qui vise, menus au clavier, carte M (B1-B8).
+3. **Les chemins qui comptent** (C1-C3) : ça règle à la fois l'ennui, les embuscades, les bandits à découvert.
+4. **La loi** (E1-E5) : se rendre, perdre tout, maisons fermées, coffre, escorte.
+5. **Le temps du joueur** (D1-D3) : travailler en accéléré, fatigue, bière.
+6. **Les rôles lisibles** (B12, G1, G2) et la journée des nobles (F1).
+7. Puis la guilde, les ambitions… (la suite prévue).

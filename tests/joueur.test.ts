@@ -56,7 +56,7 @@ it("à la louée : acheter une maison libre, puis y dormir jusqu'au matin", () =
   j.x = b.porte[0]; j.y = b.porte[1];
   expect(maisonIci(m)).toBe(ma.nom);
   m.horloge.t = (20 / 24) * REGLAGES.dureeJournee;
-  expect(dormir(m)).toBe('Tu dors…');
+  expect(dormir(m)).toBe('Tu dors chez toi…');
   for (let k = 0; k < 200 && j.dort; k++) avancer(m, 0.1, 0, 0);
   expect(j.dort).toBe(false);
   const { jour, heure } = lireHeure(m.horloge);

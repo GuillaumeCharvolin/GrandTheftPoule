@@ -7,7 +7,7 @@ import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
 import { unPas, type Monde } from './monde';
 import { ajouter, compter, retirer } from './objets';
-import { maisonFermee } from './joueur';
+import { maisonFermee, recolteIci } from './joueur';
 import { devenir } from './ordres';
 import { depotDeLaPoule, donner } from './poule';
 import { REGLAGES } from './reglages';
@@ -45,7 +45,7 @@ export const SCENARIOS: Scenario[] = [
       "E sur la taverne : l'ardoise montre « 🔨 le chantier… : 2 œufs d'or l'heure… il manque… ».",
       "À 9 h, un journalier est embauché (F2 : le journal). Suis-le (clic, en triche) : il va chercher les matières au marché, puis il revient.",
       "Quand tout est là, trois ouvriers « travaillent au chantier » (🔨) ; un tas de planches et de pierres marque l'endroit.",
-      "Toi : sur le tas, tiens E pour travailler (« +2 🥚 une heure au chantier »).",
+      "Toi : sur le tas, E pour travailler (une heure, jusqu'à midi… : le temps file, payé à l'heure).",
     ],
     preparer: (m) => {
       jusqua(m, 1, 18);
@@ -256,6 +256,22 @@ export const SCENARIOS: Scenario[] = [
       return b.ref;
     },
     promet: { quoi: 'la maison est fermée', heures: 1, vrai: (m, ref) => maisonFermee(m, m.terrain.batiments.find((x) => x.ref === ref)!) },
+  },
+  {
+    id: 'travail', titre: 'Travailler, se fatiguer, boire, dormir', systeme: 'joueur.md',
+    observer: [
+      "Tu es dans un bois, au matin, avec deux bières et quelques œufs d'or. Regarde la barre 💤 (la fatigue).",
+      "E : « ⛏ Récolter ici » → une heure, jusqu'à midi, jusqu'au soir : le temps file, puis tu vois ce que tu as récolté (à la main, c'est lent).",
+      "I, clic sur une bière : moins fatigué (trois de suite : ivre, la vue baisse). Le soir : un lit à la taverne (E sur la taverne), ou N → dormir par terre (on se repose mal).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 8.5);
+      const a = m.terrain.arbres.find((x) => x.sorte === 0 && Math.hypot(x.x - 85, x.y - 66) < 14 && (() => { m.joueur.x = x.x + x.r + 0.12; m.joueur.y = x.y; return recolteIci(m) === 'buche'; })());
+      if (!a) m.terrain.arbres.find((x) => x.sorte === 0 && (() => { m.joueur.x = x.x + x.r + 0.12; m.joueur.y = x.y; return recolteIci(m) === 'buche'; })());
+      ajouter(m.joueur.sac, 'biere', 2); m.joueur.bourse = 12;
+      return null;
+    },
+    promet: { quoi: 'on peut récolter ici', heures: 1, vrai: (m) => recolteIci(m) === 'buche' },
   },
   {
     id: 'vol', titre: 'Voler de dos, au marché des plaines', systeme: 'loi.md',

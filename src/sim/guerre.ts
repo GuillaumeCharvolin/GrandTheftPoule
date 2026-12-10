@@ -30,7 +30,7 @@ export interface Guerre {
   /** L'usure de chaque camp (de 0 à ce que son roi supporte) ; ce que veut le joueur roi (il le dit à son capitaine) ; qui a déjà dit vouloir la paix. */
   usure: Record<string, number>; joueurVeutLaPaix: boolean; veulentLaPaix: string[];
 }
-export interface Raid { n: number; de: string; contre: string; but: But; troupe: string[]; taille: number; point: Pt; cible: string | null; phase: 'aller' | 'retour'; depuis: number; maison: Pt; porte: Record<string, number>; fait: string;
+export interface Raid { n: number; de: string; contre: string; but: But; troupe: string[]; taille: number; point: Pt; cible: string | null; phase: 'rassemblement' | 'aller' | 'retour'; depuis: number; maison: Pt; porte: Record<string, number>; fait: string;
   /** Ceux qui sont rentrés (après les tests de la V2 : rentrés, ils reprenaient leur journée, et le raid les rappelait au château, encore et encore). */
   rentres?: string[] }
 export interface EtatGuerre {
@@ -227,6 +227,11 @@ function choisirBut(m: Monde, y: string): But {
   return casser && k < G.chanceRoi + G.chanceCasser ? 'casser' : 'tresor';
 }
 /** Une troupe part en raid (le capitaine l'envoie). Rend ce qui empêche, sinon null. */
+/** La troupe qu'un royaume enverrait (combien, et parmi combien de soldats libres) : l'ordre le dit avant qu'on le donne. */
+export function troupePossible(m: Monde, x: string): { n: number; libres: number } {
+  const libres = gardesDe(m, x).filter((h) => librePourUneMission(h, m.horloge.t)).length;
+  return { n: Math.min(libres, Math.max(G.troupeMin, Math.ceil(libres * G.partDeLaGarde))), libres };
+}
 export function partir(m: Monde, x: string, contre: string, but: But): string | null {
   const g = m.societe.guerre, t = m.horloge.t;
   const gardes = gardesDe(m, x).filter((h) => librePourUneMission(h, m.horloge.t));
@@ -238,7 +243,8 @@ export function partir(m: Monde, x: string, contre: string, but: But): string | 
   if (!maison) return 'pas de trésor où rentrer';
   const point = pointDuBut(m, contre, but, null) ?? (contre.startsWith('camp_') ? cachotDe(m, contre) : tresorDe(m, contre));
   if (!point) return 'le but est introuvable';
-  const raid: Raid = { n: g.prochain++, de: x, contre, but, troupe: troupe.map((h) => h.p.id), taille: troupe.length, point, cible: null, phase: 'aller', depuis: t, maison, porte: {}, fait: '' };
+  // Le rassemblement (après les tests de la V2 : « l'armée ne s'attend pas ») : la troupe se réunit au château, puis part ensemble.
+  const raid: Raid = { n: g.prochain++, de: x, contre, but, troupe: troupe.map((h) => h.p.id), taille: troupe.length, point, cible: null, phase: 'rassemblement', depuis: t, maison, porte: {}, fait: '' };
   if (but === 'casser') { const b = m.economie.boutiques.filter((v) => v.royaume === contre && (v.palier ?? 1) > 1).sort((p, q) => (q.palier ?? 1) - (p.palier ?? 1))[0]; if (b) { raid.cible = b.id; raid.point = m.societe.placeur.praticable(b.point, 2); } }
   g.raids.push(raid); g.stats.raids++;
   const quoi = { poule: 'prendre la poule', tresor: 'piller le trésor', casser: 'casser un lieu de travail', roi: 'capturer le roi', camp: 'chasser la bande' }[but];
@@ -261,6 +267,19 @@ export function avancerRaids(m: Monde): void {
   for (const r of [...g.raids]) {
     const membres = r.troupe.map((id) => m.habitants.find((h) => h.p.id === id)).filter((h): h is Habitant => !!h && libre(m, h));
     if (!membres.length) { finir(m, r, r.fait || 'la troupe est tombée'); continue; }
+    // Le rassemblement : chacun vient au château ; quand tous y sont (ou au bout d'une heure), la troupe part ensemble.
+    if (r.phase === 'rassemblement') {
+      for (const h of membres) {
+        if (h.vie.reaction?.cible) continue;
+        if (h.vie.mission?.activite !== `se rassemble pour le raid (contre ${r.contre})`)
+          h.vie.mission = { activite: `se rassemble pour le raid (contre ${r.contre})`, bulle: '⚔', vers: [r.maison], tournee: false, heures: [0, 24], loin: true, raison: `Quand le capitaine lève une troupe · Alors ${il(h)} la rejoint au château` };
+      }
+      if (membres.every((h) => Math.hypot(h.x - r.maison[0], h.y - r.maison[1]) < 2) || t - r.depuis > REGLAGES.dureeJournee / 24) {
+        r.phase = 'aller'; r.depuis = t;
+        noter(m, `la troupe de ${r.de} est rassemblée (${membres.length}) : elle part contre ${r.contre}`, [r.de, r.contre].includes(royaumeDuJoueur(m) ?? ''));
+      }
+      continue;
+    }
     if (r.phase === 'aller' && (membres.length < r.taille * G.retraite || t - r.depuis > (G.dureeRaid * REGLAGES.dureeJournee) / 24)) { r.phase = 'retour'; r.fait ||= membres.length < r.taille * G.retraite ? 'la troupe bat en retraite' : 'la troupe rentre sans rien'; }
     if (r.phase === 'aller') {
       const p = pointDuBut(m, r.contre, r.but, r.point);
@@ -415,6 +434,8 @@ export function escortes(m: Monde): void {
     if (Math.hypot(x.x - cachot[0], x.y - cachot[1]) < 1.2) { pr.ou = cachot; pr.escorte = null; if (x.vie.mission?.activite.startsWith('emmène')) x.vie.mission = null; continue; }
     pr.ou = [x.x, x.y];
   }
+  // Plus personne à emmener (le prisonnier est mort, libéré par la paix, ou sa peine est finie) : l'escorte lâche sa mission.
+  for (const x of m.habitants) if (x.vie.mission?.activite.startsWith('emmène') && !escorte(m, x)) x.vie.mission = null;
 }
 
 // ─── Qui tombe : prisonnier, roi détrôné, poule prise ───

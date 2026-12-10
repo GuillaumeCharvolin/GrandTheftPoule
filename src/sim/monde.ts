@@ -1,5 +1,6 @@
 // Le monde : le terrain, le temps, les habitants, l'économie, la société, la loi, la poule ; le joueur qui y marche.
 // Un pas de l'île (`unPas`), le prologue. Ce que le joueur fait (acheter, récolter, l'ardoise, dormir…) est dans joueur.ts.
+import { avancerTravail, finirTravail } from './joueur';
 import { interditAuJoueur } from './joueur';
 import { construireNavigation, type Navigation } from './chemins';
 import { creerEconomie, etalDuJoueur, vieEconomique, type Economie } from './economie';
@@ -37,6 +38,10 @@ export interface Monde {
     regard: Pt;
     /** Une récolte à la main en cours (on tient E) : sa progression, de 0 à 1. */
     recolte: { id: IdObjet; progres: number } | null;
+    /** La fatigue (100 : reposé ; décidé après les tests de la V2), le lit de la nuit, l'ivresse (en bières). */
+    fatigue: number; lit?: 'maison' | 'taverne' | 'terre' | null; ivresse: number;
+    /** Un travail en cours (le temps file : récolter, ou travailler au chantier, jusqu'à une heure choisie). */
+    travail?: { sorte: 'recolte' | 'chantier'; id?: IdObjet; chantier?: number; progres: number; gain: number; arret?: string } | null;
     /** Les portes de maisons qu'il a crochetées (jusqu'à quand elles restent ouvertes pour lui) ; ce qu'il est en train de faire (l'écran le dit). */
     crochetees?: Record<string, number>; occupation?: string | null;
     /** Le chantier où il travaille, tant qu'il tient E (V2) : l'heure en cours. */
@@ -115,7 +120,7 @@ export function creerMonde(graine?: number): Monde {
     graine,
     terrain, navigation, habitants, economie, societe, horloge: nouvelleHorloge(),
     // Le naufragé : rien dans les poches, pas un œuf (décidé : on débarque sans rien).
-    joueur: { ...p, regard: [0, -1] as Pt, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, recolte: null, place: null, dort: false, occupeJusqua: null, attend: false, aSonPoste: 0, joursAbsent: 0, traits: [], pratique: {}, carnet: nouveauCarnet(), pv: REGLAGES.loi.pv, pvMax: REGLAGES.loi.pv, koJusqua: null, dernierCoup: 0, agresseurs: new Set(), etoiles: {}, fauteLe: {}, enFuite: {}, hautsFaits: [], conjoint: null, arme: REGLAGES.economie.dureeArme },
+    joueur: { ...p, regard: [0, -1] as Pt, enHaut: null, sac: nouveauSac('poches'), bourse: 0, faim: 80, fatigue: 100, ivresse: 0, recolte: null, place: null, dort: false, occupeJusqua: null, attend: false, aSonPoste: 0, joursAbsent: 0, traits: [], pratique: {}, carnet: nouveauCarnet(), pv: REGLAGES.loi.pv, pvMax: REGLAGES.loi.pv, koJusqua: null, dernierCoup: 0, agresseurs: new Set(), etoiles: {}, fauteLe: {}, enFuite: {}, hautsFaits: [], conjoint: null, arme: REGLAGES.economie.dureeArme },
     poule: nouvellePoule(),
     sommation: null, embuscade: null, heureLoi: -1, enPrologue: false,
     triche: { actif: false, vitesseTemps: 1, fantome: false, course: 1, vues: false },
@@ -148,8 +153,9 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     unPas(m, pas);
     // Assommé : le temps file jusqu'à ce qu'il revienne à lui (v0.9).
     if (m.joueur.koJusqua !== null && m.horloge.t >= m.joueur.koJusqua) { m.joueur.koJusqua = null; m.joueur.pv = Math.ceil(m.joueur.pvMax / 2); break; }
-    if (m.joueur.dort) { const h = lireHeure(m.horloge).heure; if (h >= 6 && h < 7) { m.joueur.dort = false; break; } }
-    if (m.joueur.occupeJusqua !== null && m.horloge.t >= m.joueur.occupeJusqua) { m.joueur.occupeJusqua = null; m.joueur.attend = false; m.joueur.occupation = null; if (m.joueur.prisonnier) { m.joueur.prisonnier = null; m.joueur.saufConduit = m.horloge.t + REGLAGES.dureeJournee / 4; m.evenements.push('⛓ On te relâche : tu as quelques heures pour rentrer chez toi.'); } break; }
+    if (m.joueur.dort) { const h = lireHeure(m.horloge).heure; if (h >= 6 && h < 7) { m.joueur.dort = false; seReveiller(m); break; } }
+    if (m.joueur.travail && m.joueur.occupeJusqua !== null) avancerTravail(m, pas);
+    if (m.joueur.occupeJusqua !== null && m.horloge.t >= m.joueur.occupeJusqua) { m.joueur.occupeJusqua = null; m.joueur.attend = false; m.joueur.occupation = null; if (m.joueur.travail) annoncer(m, finirTravail(m)); if (m.joueur.prisonnier) { m.joueur.prisonnier = null; m.joueur.saufConduit = m.horloge.t + REGLAGES.dureeJournee / 4; m.evenements.push('⛓ On te relâche : tu as quelques heures pour rentrer chez toi.'); } break; }
     sonPoste(m, pas);
   }
   // Ce qu'on voit s'inscrit sur la carte du carnet ; ce qu'on voit entre les gens aussi (v0.7).
@@ -167,7 +173,8 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     if (m.joueur.enHaut) m.joueur.enHaut = null; // on redescend en bougeant
     m.joueur.recolte = null; m.joueur.auChantier = null; // on s'arrête de récolter (ou de travailler) en bougeant
     // Affamé, on avance moins vite.
-    const faible = m.joueur.faim <= 0 ? REGLAGES.economie.lenteurAffame : 1;
+    const F = REGLAGES.fatigue;
+    const faible = (m.joueur.faim <= 0 ? REGLAGES.economie.lenteurAffame : 1) * (m.joueur.fatigue < F.seuil ? F.effet : 1) * (m.joueur.ivresse >= F.ivre ? F.effetIvre : 1);
     marcher(m.terrain, m.joueur, dx, dy, dt, (m.triche.actif ? m.triche.course : 1) * faible, m.triche.actif && m.triche.fantome, interditAuJoueur(m));
   }
 }
@@ -204,9 +211,20 @@ export function unPas(m: Monde, pas: number): void {
     if (h24 === 21) misere(m);
   }
   if (m.enPrologue) return;
-  // Le joueur a faim, comme tout le monde ; dormir le soigne.
+  // Le joueur a faim, comme tout le monde ; dormir le soigne. Il fatigue éveillé (plus en travaillant) ; l'ivresse se dissipe.
   m.joueur.faim = Math.max(0, m.joueur.faim - (REGLAGES.economie.faimParJour * pas) / REGLAGES.dureeJournee);
+  const F = REGLAGES.fatigue, heures = pas / (REGLAGES.dureeJournee / 24);
+  if (!m.joueur.dort) m.joueur.fatigue = Math.max(0, m.joueur.fatigue - F.parHeure * heures * (m.joueur.travail ? F.enTravaillant : 1));
+  if (m.joueur.ivresse > 0) m.joueur.ivresse = Math.max(0, m.joueur.ivresse - heures / F.degrise);
   if (m.joueur.dort) m.joueur.pv = m.joueur.pvMax;
+}
+
+/** Au réveil : un lit (chez soi, à la taverne) repose tout ; par terre, à moitié (décidé après les tests de la V2). */
+function seReveiller(m: Monde): void {
+  const j = m.joueur, F = REGLAGES.fatigue;
+  j.fatigue = j.lit === 'maison' || j.lit === 'taverne' ? 100 : Math.max(j.fatigue, F.parTerre);
+  if (j.lit === 'terre') annoncer(m, 'Tu as dormi par terre : tu te reposes mal.');
+  j.lit = null;
 }
 
 /** Le prologue (V1, décidé) : l'île vit sans le joueur pendant… jours (« une à deux années ») ; quand le naufragé arrive, à 7 h,
@@ -224,6 +242,8 @@ export function portee(m: Monde, nuit: number): { rayon: number; noirceur: numbe
   // D'un point de vue, on voit loin… de jour. La nuit, on ne voit pas plus loin autour de soi (après les tests de la V2 ; décidé :
   // d'en haut, on verra les endroits éclairés par les torches, à venir).
   if (m.joueur.enHaut && nuit <= 0.3) return { rayon: P.grande, noirceur: nuit * 0.8, sorte: 'grande' };
+  // Ivre, on voit moins loin (décidé après les tests de la V2 : trop boire).
+  if (m.joueur.ivresse >= REGLAGES.fatigue.ivre) { const p = portee({ ...m, joueur: { ...m.joueur, ivresse: 0 } }, nuit); return { ...p, rayon: p.rayon * REGLAGES.fatigue.effetIvre }; }
   const foret = solA(m.terrain, m.joueur.x, m.joueur.y) === Sol.ForetDense;
   const noirceur = Math.max(nuit, foret ? REGLAGES.foretNoire.noirceur : 0);
   return { rayon: noirceur > 0.3 ? P.reduite : P.normale, noirceur, sorte: noirceur > 0.3 ? 'reduite' : 'normale' };

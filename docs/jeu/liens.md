@@ -81,6 +81,7 @@ graph LR
 | Loi → Économie (l'arrestation) | arrêté, on perd tout ce qu'on porte : l'or au trésor (porté par le garde), les affaires au coffre des saisies de la caserne, la poule au roi | `audit` (arrêté, on perd tout) |
 | Loi → Monde (les maisons) | la maison d'un autre est fermée quand elle est vide ou la nuit : le joueur n'y entre pas ; crocheter s'entend | `audit` (maison fermée la nuit), scénario `maison` |
 | Guerre → Présence (l'escorte) | le prisonnier suit celui qui l'a pris jusqu'au cachot ; si l'escorte ne peut plus agir, il est libre | ⚠️ sans test direct (scénario `raid-bandits`) |
+| Joueur → Économie (la fatigue) | dormir dans un lit repose tout ; le lit de la taverne se paie sur place à la taverne ; fatigué, on récolte moins | `audit` (travailler en accéléré) |
 | Joueur → Pouvoir | le joueur roi décide en allant voir son capitaine (guerre, paix, raids) ou son intendant (impôt, bâtir) | `ordres` |
 | Joueur → Loi | le roi (joueur ou PNJ) est au-dessus des lois dans son royaume : ses gardes ne le font pas rechercher ; ailleurs, si | `audit` (le roi au-dessus des lois) |
 | Sauvegarde → tout | tout l'état est dans `Monde`, en données ; les branchements se refont au chargement | `sauvegarde`, `audit` (en pleine guerre) |

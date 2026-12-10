@@ -3,7 +3,7 @@ import { REGLAGES } from '../sim/reglages';
 import Phaser from 'phaser';
 import type { Boutique } from '../sim/economie';
 import { type Monde } from '../sim/monde';
-import { acheterJoueur, commandesDuJoueur, empechement, fabriquer, recettesDuJoueur, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur } from '../sim/joueur';
+import { boire, acheterJoueur, commandesDuJoueur, empechement, fabriquer, recettesDuJoueur, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur } from '../sim/joueur';
 import { compter, meilleurOutil } from '../sim/objets';
 import { estLaLouee, lireHeure } from '../sim/temps';
 import { apprendreAuLieu, demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
@@ -82,7 +82,7 @@ export class PanneauEchange {
 /** L'ardoise de la taverne (v0.6) : les commandes, les places, les maisons. On la lit toute la journée ; on prend à la louée (7 h-8 h). */
 export class PanneauArdoise {
   private c: Phaser.GameObjects.Container;
-  constructor(private s: Phaser.Scene, private m: Monde, readonly royaume: string, private dire: (t: string) => void, private commercer: (() => void) | null) {
+  constructor(private s: Phaser.Scene, private m: Monde, readonly royaume: string, private dire: (t: string) => void, private commercer: (() => void) | null, private lit: (() => void) | null = null) {
     this.c = s.add.container(0, 0).setDepth(50);
     this.dessiner();
   }
@@ -122,7 +122,7 @@ export class PanneauArdoise {
       const texte = `${a.sorte === 'maison' ? '🏠' : '⚒'} ${a.texte}${a.prix ? ` · ${oeufs(a.prix)}` : ' · gratuit'}${a.exige ? ` · il faut ${a.exige}` : ''}`;
       y += ligne(x1, y, texte, empechement(m, a), () => prendreSurArdoise(m, a), W / 2 - 30);
     }
-    // Les chantiers du royaume (V2) : ils embauchent à la louée ; on peut aussi y aller travailler (tenir E), payé à l'heure.
+    // Les chantiers du royaume (V2) : ils embauchent à la louée ; on peut aussi y aller travailler (E), payé à l'heure.
     for (const c of m.societe.chantiers.liste.filter((x) => x.royaume === this.royaume).slice(0, 3)) {
       const manque = Object.entries(c.matieres).filter(([, n]) => (n ?? 0) > 0).map(([k, n]) => `${n} ${OBJETS[k as keyof typeof OBJETS].nom}`);
       const t = s.add.text(x1, y, `🔨 ${c.nom} : ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure, payés sur place · il reste ~${Math.ceil(c.heures)} h${manque.length ? ` · il manque ${manque.join(', ')}` : ''}`, { fontFamily: POLICE, fontSize: '13px', color: '#d8c9a8', wordWrap: { width: W / 2 - 30 } });
@@ -135,6 +135,12 @@ export class PanneauArdoise {
       miennes.length ? `Tes commandes : ${miennes.map((c) => `${c.n} ${OBJETS[c.objet].nom} → ${c.boutique.nom} (jour ${c.echeance})`).join(' ; ')}` : '',
     ].filter(Boolean).join('\n');
     this.c.add(s.add.text(x0 + 16, y0 + H - 70, pied + `\n(jour ${jour})`, { fontFamily: POLICE, fontSize: '12px', color: '#d8d0bd', wordWrap: { width: W - 200 } }));
+    // Un lit pour la nuit (décidé après les tests de la V2 : la fatigue ; on paie la taverne pour dormir).
+    if (this.lit) {
+      const l = s.add.text(x0 + W - 16, y0 + H - 74, `🛏 Un lit pour la nuit (${REGLAGES.vie.prixLit} œufs d'or)`, { fontFamily: POLICE, fontSize: '13px', color: '#fff', backgroundColor: '#5a4630', padding: { x: 8, y: 4 } }).setOrigin(1, 0)
+        .setInteractive({ useHandCursor: true }).on('pointerdown', () => this.lit!());
+      this.c.add(l);
+    }
     if (this.commercer) {
       const b = s.add.text(x0 + W - 16, y0 + H - 44, '🍺 Commercer avec la taverne', { fontFamily: POLICE, fontSize: '13px', color: '#fff', backgroundColor: '#5a4630', padding: { x: 8, y: 4 } }).setOrigin(1, 0)
         .setInteractive({ useHandCursor: true }).on('pointerdown', () => this.commercer!());
@@ -176,6 +182,8 @@ export class PanneauSac {
       this.c.add(s.add.text(x + cote - 4, y + cote - 2, String(c.n), { fontFamily: POLICE, fontSize: '13px', color: '#fff', stroke: '#000', strokeThickness: 3 }).setOrigin(1, 1));
       r.setInteractive({ useHandCursor: !!o.nourrit }).on('pointerdown', () => {
         if (!o.nourrit) { this.dire(`${o.icone} ${o.nom} (${c.n} sur ${o.pile} par case)`); return; }
+        // La bière, on la boit (moins fatigué ; décidé après les tests de la V2).
+        if (c.id === 'biere') { this.dire(boire(m)); this.dessiner(); return; }
         const avant = c.id;
         // On mange d'abord ce sur quoi on a cliqué.
         const autres = m.joueur.sac.cases.map((x) => x);
@@ -186,7 +194,7 @@ export class PanneauSac {
         this.dessiner();
       });
     });
-    this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, 'I ou Échap : fermer · clic sur un plat : le manger', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
+    this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, 'I ou Échap : fermer · clic sur un plat : le manger · sur une bière : la boire', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
   }
 }
 

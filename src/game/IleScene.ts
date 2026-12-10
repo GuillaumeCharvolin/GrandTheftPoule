@@ -240,7 +240,8 @@ export class IleScene extends Phaser.Scene {
     if (etal) { this.hud.dire(utiliserEtal(m, etal)); return; }
     const b = boutiqueProche(m);
     if (b) { this.hud.ouvrirEchange(b); return; }
-    // Sinon, là où l'on récolte, E sert à récolter (on le tient : voir update).
+    // Là où l'on récolte, ou sur un chantier : travailler (le temps file ; décidé après les tests de la V2).
+    this.hud.ouvrirTravail();
   }
 
   /** Suivre un habitant (mode triche), ou revenir au joueur. */

@@ -23,7 +23,7 @@ function verifier(m: Monde, depart: number, jours: number): string[] {
     if (![h.x, h.y, h.eco.bourse, h.eco.faim, h.vie.pv].every(fini)) pb.push(`nombre cassé : ${h.p.id}`);
     if (h.eco.bourse < 0) pb.push(`bourse négative : ${h.p.id} ${h.eco.bourse}`);
     if (h.vie.prisonnier && h.vie.prisonnier.jusqua < t - D / 24) pb.push(`prisonnier oublié : ${h.p.id}`);
-    if (h.vie.mission?.loin && !soc.guerre.raids.some((r) => r.troupe.includes(h.p.id))) pb.push(`mission de raid sans raid : ${h.p.id}`);
+    if (h.vie.mission?.loin && !soc.guerre.raids.some((r) => r.troupe.includes(h.p.id)) && !m.habitants.some((y) => y.vie.prisonnier?.escorte === h.p.id)) pb.push(`mission de raid sans raid : ${h.p.id}`);
     const c = h.vie.reaction?.cible;
     if (c && c !== 'joueur') { const y = m.habitants.find((x) => x.p.id === c); if (!y || y.eco.mort) pb.push(`se bat contre un mort : ${h.p.id} → ${c}`); }
   }
@@ -269,3 +269,31 @@ it("arrêté, on perd tout ce qu'on porte ; une maison d'un autre est fermée la
   m.joueur.x = b.porte[0]; m.joueur.y = b.porte[1] + (b.cote === 's' ? 0.3 : -0.3);
   expect(interditAuJoueur(m)(b.x, b.y)).toBe(true);
 }, 120_000);
+
+it('travailler en accéléré : le temps file, la récolte arrive ; la fatigue baisse, un lit la rend, la bière aide', async () => {
+  const { commencerTravail, recolteIci, boire, dormirALaTaverne } = await import('../src/sim/joueur');
+  const { ajouter, compter } = await import('../src/sim/objets');
+  const { lireHeure } = await import('../src/sim/temps');
+  const m = creerMonde();
+  while (m.horloge.t < D * 0.375) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
+  // Un bois où l'on récolte à la main.
+  const a = m.terrain.arbres.find((x) => x.sorte === 0 && (() => { m.joueur.x = x.x + x.r + 0.12; m.joueur.y = x.y; return recolteIci(m) === 'buche'; })())!;
+  expect(a).toBeTruthy();
+  const f0 = m.joueur.fatigue;
+  console.log(commencerTravail(m, 17));
+  for (let k = 0; k < 6000 && m.joueur.occupeJusqua !== null; k++) { avancer(m, 0.05, 0, 0); if (k % 100 === 0) await respirer(); }
+  expect(m.joueur.occupeJusqua).toBeNull();
+  expect(compter(m.joueur.sac, 'buche')).toBeGreaterThan(0);
+  expect(m.joueur.fatigue).toBeLessThan(f0);
+  console.log(`bûches : ${compter(m.joueur.sac, 'buche')} · fatigue ${f0} → ${Math.round(m.joueur.fatigue)}`);
+  // La bière.
+  const f1 = m.joueur.fatigue; ajouter(m.joueur.sac, 'biere', 1); boire(m);
+  expect(m.joueur.fatigue).toBeGreaterThan(f1);
+  // Le soir, un lit à la taverne : au réveil, reposé.
+  while (lireHeure(m.horloge).heure < 21) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
+  m.joueur.bourse = 10; m.joueur.fatigue = 20;
+  console.log(dormirALaTaverne(m, 'plaines'));
+  for (let k = 0; k < 4000 && m.joueur.dort; k++) { avancer(m, 0.05, 0, 0); if (k % 200 === 0) await respirer(); }
+  expect(m.joueur.dort).toBe(false);
+  expect(m.joueur.fatigue).toBe(100);
+}, 180_000);

@@ -98,7 +98,7 @@ export function recolterJoueur(m: Monde, dt: number): IdObjet | null {
   const E = REGLAGES.economie, parHeure = (aSaPlace(m) ? rendementDe(m.joueur.place!.place.role, id) : rendementALaMain(id)) * E.palier[aSaPlace(m) ? meilleurOutil(j.sac) : 0];
   const role = m.joueur.place && RECOLTE[m.joueur.place.place.role]?.includes(id) ? m.joueur.place.place.role : 'journalier';
   const heures = (dt * m.triche.vitesseTemps) / (REGLAGES.dureeJournee / 24);
-  j.recolte.progres += heures * parHeure * facteurTravail(j.traits, role);
+  j.recolte.progres += heures * parHeure * facteurTravail(j.traits, role) * fatigue(m);
   // La pratique : à force de travailler à sa place, on y devient habile (v0.7).
   const gagne = pratiquer(j.traits, j.pratique, role, heures);
   if (gagne) annoncer(m, `Tu deviens ${nomTrait(gagne)} : ${effetTrait(gagne)}.`);
@@ -118,7 +118,7 @@ export function chantierIci(m: Monde): Chantier | null {
 export function texteChantier(m: Monde, c: Chantier): string {
   if (m.joueur.auChantier?.id === c.id) return `🔨 tu travailles au chantier (${c.nom})… ${Math.floor(m.joueur.auChantier.progres * 100)} % de l'heure · il reste ~${Math.max(0, Math.ceil(c.heures))} h de travail`;
   if (!pretChantier(c)) return `le chantier (${c.nom}) attend ses matières : ${manqueAuChantier(c).map(([k, n]) => `${n} ${OBJETS[k].nom}`).join(', ')} (vends-les-lui avec une commande de l'ardoise)`;
-  return `tiens E : travailler au chantier (${c.nom}) — ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure, payés sur place ; il reste ~${Math.ceil(c.heures)} h`;
+  return `E : travailler au chantier (${c.nom}) — ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure, payés sur place ; il reste ~${Math.ceil(c.heures)} h`;
 }
 /** Travailler au chantier, tant qu'on tient E : chaque heure faite est payée par la caisse (plus vite avec un bon outil). Rend un message à chaque heure. */
 export function travaillerAuChantier(m: Monde, dt: number): string | null {
@@ -244,8 +244,105 @@ export function maisonIci(m: Monde): string | null {
 export function dormir(m: Monde): string {
   const h = lireHeure(m.horloge).heure;
   if (h >= 6 && h < REGLAGES.vie.heureCoucher) return `Trop tôt pour dormir (à partir de ${REGLAGES.vie.heureCoucher} h).`;
-  m.joueur.dort = true;
-  return 'Tu dors…';
+  m.joueur.dort = true; m.joueur.lit = 'maison';
+  return 'Tu dors chez toi…';
+}
+/** Un lit à la taverne pour la nuit (décidé après les tests de la V2 : on paie la taverne pour dormir) : payé sur place, à la taverne. */
+export function dormirALaTaverne(m: Monde, royaume: string): string {
+  const h = lireHeure(m.horloge).heure, prix = REGLAGES.vie.prixLit;
+  if (h >= 6 && h < REGLAGES.vie.heureCoucher) return `Les lits se prennent le soir (à partir de ${REGLAGES.vie.heureCoucher} h).`;
+  const tav = m.economie.boutiques.find((b) => b.id === TAVERNES[royaume]);
+  if (!tav) return "Pas de lit ici.";
+  if (m.joueur.bourse < prix) return `Un lit coûte ${prix} œufs d'or : tu n'as pas de quoi (tu peux dormir par terre : N).`;
+  m.joueur.bourse -= prix; tav.caisse += prix;
+  m.joueur.dort = true; m.joueur.lit = 'taverne';
+  return `Tu prends un lit à la taverne (${prix} œufs d'or) : tu dors…`;
+}
+/** Dormir par terre, là où l'on est : on se repose mal. */
+export function dormirParTerre(m: Monde): string {
+  const h = lireHeure(m.horloge).heure;
+  if (h >= 6 && h < REGLAGES.vie.heureCoucher) return `Trop tôt pour dormir (à partir de ${REGLAGES.vie.heureCoucher} h).`;
+  m.joueur.dort = true; m.joueur.lit = 'terre';
+  return 'Tu dors par terre… (on se repose mal)';
+}
+/** Boire une bière (décidé après les tests de la V2) : moins fatigué, un peu nourri ; trop, et l'on est ivre. */
+export function boire(m: Monde): string {
+  const j = m.joueur, F = REGLAGES.fatigue;
+  if (!retirer(j.sac, 'biere', 1)) return "Tu n'as pas de bière.";
+  j.fatigue = Math.min(100, j.fatigue + F.biere); j.faim = Math.min(100, j.faim + (OBJETS.biere.nourrit ?? 0)); j.ivresse += 1;
+  return j.ivresse >= F.ivre ? 'Tu bois une bière… tu es ivre : tu vois flou, tu titubes.' : 'Tu bois une bière : ça requinque.';
+}
+/** Fatigué : moins bon dans ce qu'on fait (récolter, frapper, marcher). */
+export const fatigue = (m: Monde): number => (m.joueur.fatigue < REGLAGES.fatigue.seuil ? REGLAGES.fatigue.effet : 1);
+
+// ─── Travailler (décidé après les tests de la V2 : une seule règle pour récolter et fabriquer : le temps file) ───
+/** Ce qu'on peut faire ici en travaillant : récolter, ou travailler au chantier. */
+export function travailIci(m: Monde): { sorte: 'recolte'; id: IdObjet } | { sorte: 'chantier'; c: Chantier } | null {
+  const c = chantierIci(m);
+  if (c) return { sorte: 'chantier', c };
+  const id = recolteIci(m);
+  return id ? { sorte: 'recolte', id } : null;
+}
+/** Commencer à travailler jusqu'à une heure (le temps file ; on voit ce qu'on a gagné à la fin). */
+export function commencerTravail(m: Monde, jusqua: number): string {
+  const j = m.joueur, w = travailIci(m);
+  if (!w) return '';
+  const D = REGLAGES.dureeJournee, { jour } = lireHeure(m.horloge);
+  const fin = (jour - 1) * D + (jusqua / 24) * D;
+  if (fin <= m.horloge.t) return 'Il est déjà plus tard que ça.';
+  j.travail = w.sorte === 'chantier' ? { sorte: 'chantier', chantier: w.c.id, progres: 0, gain: 0 } : { sorte: 'recolte', id: w.id, progres: 0, gain: 0 };
+  j.occupeJusqua = fin; j.attend = false;
+  j.occupation = w.sorte === 'chantier' ? `🔨 tu travailles au chantier (${w.c.nom}) jusqu'à ${jusqua} h…` : `⛏ tu récoltes (${OBJETS[w.id].nom}) jusqu'à ${jusqua} h…`;
+  return w.sorte === 'chantier' ? `Tu te mets au travail sur le chantier, jusqu'à ${jusqua} h.` : `Tu te mets à récolter (${OBJETS[w.id].nom}), jusqu'à ${jusqua} h.`;
+}
+/** À chaque pas du travail : la récolte avance (rendement × outil × traits × fatigue), ou les heures de chantier (payées). */
+export function avancerTravail(m: Monde, pas: number): void {
+  const j = m.joueur, tr = j.travail!, E = REGLAGES.economie, heures = pas / (REGLAGES.dureeJournee / 24);
+  const arreter = (pourquoi: string) => { tr.arret = pourquoi; j.occupeJusqua = m.horloge.t; };
+  if (tr.sorte === 'recolte') {
+    const id = tr.id!, place = aSaPlace(m);
+    const role = j.place && RECOLTE[j.place.place.role]?.includes(id) ? j.place.place.role : 'journalier';
+    const parHeure = (place ? rendementDe(j.place!.place.role, id) : rendementALaMain(id)) * E.palier[place ? meilleurOutil(j.sac) : 0];
+    tr.progres += heures * parHeure * facteurTravail(j.traits, role) * fatigue(m);
+    const gagne = pratiquer(j.traits, j.pratique, role, heures);
+    if (gagne) annoncer(m, `Tu deviens ${nomTrait(gagne)} : ${effetTrait(gagne)}.`);
+    while (tr.progres >= 1) { tr.progres -= 1; if (!ajouter(j.sac, id, 1)) { arreter('ton sac est plein'); break; } tr.gain++; }
+  } else {
+    const c = m.societe.chantiers.liste.find((x) => x.id === tr.chantier);
+    if (!c) { arreter('le chantier est fini'); return; }
+    tr.progres += heures * fatigue(m);
+    while (tr.progres >= 1) { tr.progres -= 1; const refus = travaillerUneHeure(c, j.traits, meilleurOutil(j.sac), j); if (refus) { arreter(refus); break; } tr.gain += REGLAGES.chantiers.paieHeure; }
+  }
+}
+/** Fin du travail : ce qu'on a gagné. */
+export function finirTravail(m: Monde): string {
+  const tr = m.joueur.travail;
+  m.joueur.travail = null;
+  if (!tr) return '';
+  const bilan = tr.sorte === 'recolte' ? `+${tr.gain} ${OBJETS[tr.id!].icone} ${OBJETS[tr.id!].nom}` : `+${tr.gain} 🥚 au chantier`;
+  return `Tu t'arrêtes de travailler : ${bilan}${tr.arret ? ` (${tr.arret})` : ''}.`;
+}
+
+// ─── Les repères de son rôle (après les tests de la V2 : « le roi ne sait pas où est son capitaine ») ───
+/** Ceux qu'il faut savoir trouver quand on a un rôle : roi → son capitaine, son intendant ; capitaine → le roi ; garde, chevalier → le capitaine, le roi. */
+export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: number }[] {
+  const pl = m.joueur.place?.place;
+  if (!pl) return [];
+  const r = pl.royaume, vivants = m.habitants.filter((h) => !h.eco.mort && h.p.royaume === r);
+  const cap = vivants.find((h) => h.p.role === 'garde' && h.p.grade === 'capitaine'), roi = vivants.find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi');
+  const int = vivants.find((h) => h.p.role === 'intendant' && h.p.grade === 'intendant') ?? vivants.find((h) => h.p.role === 'intendant');
+  // (Accordés : ta capitaine, ton intendante, la reine.)
+  const F = (h: typeof cap) => h?.p.genre === 'F';
+  const capi = F(cap) ? 'ta capitaine' : 'ton capitaine', inte = F(int) ? 'ton intendante' : 'ton intendant', rr = F(roi) ? 'la reine' : 'le roi';
+  const liste: [string, typeof cap][] = pl.role === 'noblesse' && pl.grade === 'roi' ? [[capi, cap], [inte, int]]
+    : pl.role === 'garde' && pl.grade === 'capitaine' ? [[rr, roi]]
+    : pl.role === 'garde' || pl.role === 'noblesse' ? [[capi, cap], [rr, roi]] : [];
+  return liste.filter(([, h]) => !!h).map(([qui, h]) => {
+    const dx = h!.x - m.joueur.x, dy = h!.y - m.joueur.y, d = Math.hypot(dx, dy);
+    const a = (Math.atan2(dy, dx) * 180) / Math.PI;
+    const dir = d < 1 ? 'tout près' : ['à l\'est', 'au sud-est', 'au sud', 'au sud-ouest', 'à l\'ouest', 'au nord-ouest', 'au nord', 'au nord-est'][((Math.round(a / 45) % 8) + 8) % 8];
+    return { qui: `${qui} ${h!.p.prenom}`, dir, dist: Math.round(d) };
+  });
 }
 
 // ─── Les panneaux (v0.7) : la carte du carnet se découvre en les lisant (décidé) ───

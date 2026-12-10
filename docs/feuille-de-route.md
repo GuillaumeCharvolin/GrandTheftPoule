@@ -15,8 +15,8 @@
 5. ✅ **La graine** (à la place du prologue) ; **l'audit des journées** de tout le monde (commencé : les boutiques tenues jusqu'à 20 h).
 6. **Les chemins** (×1,25, les PNJ les prennent, les sentiers des bandits, les embuscades qui arrivent) et **les torches** — après les cartes reprises par l'utilisateur.
 7. ✅ **La loi** : se rendre au contact d'un garde ; arrêté, on perd tout ; les maisons fermées, le coffre qu'on crochète ; l'escorte des prisonniers ; riposter selon ses traits ; l'armurerie privée.
-8. **Le temps du joueur** : travailler / récolter en accéléré (un mini-jeu plus tard) ; la fatigue (payer son lit) ; la bière.
-9. **Les rôles lisibles** (repères sur la carte selon le rôle, les étapes des ambitions), **le rassemblement des raids**, **l'utilité des nobles** (à concevoir ensemble).
+8. ✅ **Le temps du joueur** : travailler / récolter en accéléré (un mini-jeu plus tard) ; la fatigue (payer son lit) ; la bière.
+9. **Les rôles lisibles** (fait : les repères du rôle dans le coin, le rassemblement des raids ; reste : les étapes des ambitions, **l'utilité des nobles**, à concevoir ensemble).
 10. **L'ennui en route** : rencontres, voyageurs, bêtes en forêt (les gardes les repoussent, les épées s'usent).
 
 ## Ensuite (la V2, dans l'ordre décidé)

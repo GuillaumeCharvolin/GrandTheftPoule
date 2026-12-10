@@ -4,7 +4,7 @@ import { effacerSauvegarde } from './stockage';
 import { pnjProche } from '../sim/dialogue';
 import { devenir } from '../sim/ordres';
 import { portee, type Monde } from '../sim/monde';
-import { porteFermeeIci, boutiqueFermeeProche, heuresDe, chantierIci, texteChantier, depotIci, sonEtalIci, texteDepot, aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
+import { reperesDuRole, travailIci, commencerTravail, dormirParTerre, dormirALaTaverne, porteFermeeIci, boutiqueFermeeProche, heuresDe, chantierIci, texteChantier, depotIci, sonEtalIci, texteDepot, aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
@@ -76,7 +76,7 @@ export class HudScene extends Phaser.Scene {
     this.action = this.add.text(0, 0, '', { ...boite, fontSize: '14px' }).setOrigin(0.5, 1);
     this.mort = this.add.text(0, 0, '☠ Tu es mort.\n\nN : recommencer la journée (depuis la sauvegarde de l\'aube)', { fontFamily: SERIF, fontSize: '28px', color: '#ffffff', backgroundColor: 'rgba(20,8,8,0.85)', align: 'center', padding: { x: 30, y: 20 } }).setOrigin(0.5).setDepth(50).setVisible(false);
     this.messages = this.add.text(12, 0, '', { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', backgroundColor: 'rgba(30,24,16,0.6)', padding: { x: 8, y: 4 } }).setOrigin(0, 1);
-    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir (tenir E : récolter) · V : voler (de dos) · Espace : frapper · I : le sac · F : fabriquer · Tab : le carnet · R : manger · F2 : triche',
+    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir (travailler, récolter) · V : voler (de dos) · Espace : frapper · I : le sac · F : fabriquer · Tab : le carnet · M : la carte · N : attendre · P : pause · F2 : triche',
       { fontFamily: POLICE, fontSize: '12px', color: '#f3ecd9', backgroundColor: 'rgba(30,24,16,0.55)', padding: { x: 8, y: 4 } }).setOrigin(1, 1);
     this.triche = this.add.text(0, 12, '', { ...boite, fontSize: '13px', color: '#f6d28a' }).setOrigin(1, 0).setVisible(false);
     this.fiche = this.add.text(12, 0, '', { ...boite, fontSize: '13px', wordWrap: { width: 560 } }).setOrigin(0, 1).setVisible(false);
@@ -157,6 +157,8 @@ export class HudScene extends Phaser.Scene {
       `${m.economie.pouleChez === 'joueur' ? '🐔 ' : ''}🥚 ${oeufs(m.joueur.bourse)}`,
       // Les barres, toujours visibles (après les tests de la V2 : « une barre plutôt qu'une phrase » ; affamé, elle clignote).
       `❤ ${barre(m.joueur.pv / m.joueur.pvMax)}   🍲 ${f <= 0 && Math.floor(this.time.now / 400) % 2 ? '          ' : barre(f / 100)} ${f <= 35 ? faim : ''}`,
+      `💤 ${barre(m.joueur.fatigue / 100)} ${m.joueur.fatigue < REGLAGES.fatigue.seuil ? 'fatigué (va dormir : chez toi, ou un lit à la taverne)' : ''}${m.joueur.ivresse >= REGLAGES.fatigue.ivre ? ' · 🍺 ivre' : ''}`,
+      ...reperesDuRole(m).map((r) => `🧭 ${r.qui} : ${r.dir}${r.dist >= 1 ? ` (${r.dist} pas)` : ''}`),
       (() => { const r = ouSuisJe(m).royaume ?? ''; const n = m.joueur.etoiles[r] ?? 0; return n ? `${'★'.repeat(n)} ${n >= 3 ? 'banni' : 'recherché'} ici${m.joueur.enFuite[r] ? ' (en fuite)' : ''}` : ''; })(),
       m.joueur.place || chezMoi ? `${m.joueur.place ? `⚒ ${m.joueur.place.nom}` : ''}${m.joueur.place && chezMoi ? ' · ' : ''}${chezMoi ? `🏠 ${chezMoi.nom}` : ''}` : '',
       miennes.length ? `📦 ${miennes.map((c) => `${c.n} ${OBJETS[c.objet].nom} → ${c.boutique.nom}`).join(' ; ')}` : '',
@@ -193,8 +195,7 @@ export class HudScene extends Phaser.Scene {
     else if (maison) texte = `E : dormir (${maison})`;
     else if (bq) texte = `E : commercer (${bq.nom}) · ouvert ${heuresDe(bq)}`;
     else if (boutiqueFermeeProche(m)) { const f = boutiqueFermeeProche(m)!; texte = `🔒 ${f.nom} : personne au comptoir pour l'instant (ouvert ${heuresDe(f)})`; }
-    else if (rc) texte = m.joueur.recolte ? `${OBJETS[rc].icone} tu récoltes : ${OBJETS[rc].nom}… ${Math.floor(m.joueur.recolte.progres * 100)} %`
-      : `tiens E : récolter ${OBJETS[rc].nom} (${aSaPlace(m) ? m.joueur.place!.nom : 'à la main, lentement'})`;
+    else if (rc) texte = `E : travailler ici (récolter ${OBJETS[rc].nom}, ${aSaPlace(m) ? m.joueur.place!.nom : 'à la main, lentement'})`;
     else if (bat) texte = bat;
     this.action.setText(texte).setVisible(!!texte).setPosition(W / 2, H - 42).setColor(risque ? '#ffb0a0' : '#ffffff');
     this.aide.setPosition(W - 10, H - 10);
@@ -276,7 +277,7 @@ export class HudScene extends Phaser.Scene {
   ouvrirArdoise(royaume: string): void {
     this.fermerPanneaux();
     const b = this.monde.economie.boutiques.find((x) => x.id === { plaines: 'taverne_plaines', port: 'taverne_port', montagnes: 'taverne_montagnes', hors: 'auberge_relais' }[royaume]);
-    this.ardoise = new PanneauArdoise(this, this.monde, royaume, (t) => this.dire(t), b ? () => this.ouvrirEchange(b) : null);
+    this.ardoise = new PanneauArdoise(this, this.monde, royaume, (t) => this.dire(t), b ? () => this.ouvrirEchange(b) : null, () => this.prendreUnLit(royaume));
   }
 
   ouvrirDialogue(h: Habitant): void {
@@ -304,6 +305,24 @@ export class HudScene extends Phaser.Scene {
     this.pause?.fermer(); this.pause = undefined;
   }
 
+  /** E sur un lieu de récolte ou un chantier : travailler jusqu'à une heure (le temps file ; décidé après les tests de la V2). */
+  ouvrirTravail(): void {
+    const w = travailIci(this.monde);
+    if (!w) return;
+    this.fermerPanneaux();
+    const h = lireHeure(this.monde.horloge).heure;
+    const aller = (heure: number) => () => { this.fermerPanneaux(); this.dire(commencerTravail(this.monde, heure)); };
+    const choix = [{ texte: 'une heure', faire: aller(Math.min(23.9, Math.floor(h) + 1 + (h % 1))) }];
+    if (h < 12) choix.push({ texte: "jusqu'à midi", faire: aller(12) });
+    if (h < 18) choix.push({ texte: "jusqu'au soir (18 h)", faire: aller(18) });
+    if (h < 22) choix.push({ texte: "jusqu'à la nuit (22 h)", faire: aller(22) });
+    choix.push({ texte: 'Fermer', faire: () => this.fermerPanneaux() });
+    this.attente = new PanneauChoix(this, w.sorte === 'chantier' ? `🔨 Travailler au chantier (${w.c.nom})` : `⛏ Récolter ici (${OBJETS[w.id].nom})`,
+      `Le temps file pendant que tu travailles ; tu vois à la fin ce que tu as gagné.${w.sorte === 'chantier' ? ` ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure, payés sur place.` : ''} Fatigué, on travaille moins bien.`, choix);
+  }
+  /** La taverne : un lit pour la nuit. */
+  prendreUnLit(royaume: string): void { this.fermerPanneaux(); this.dire(dormirALaTaverne(this.monde, royaume)); }
+
   /** Triche, L : les scénarios de test (chacun prépare l'île et dit ce qu'il faut observer). */
   private ouvrirScenarios(): void {
     this.fermerPanneaux();
@@ -319,6 +338,7 @@ export class HudScene extends Phaser.Scene {
     this.attente = new PanneauChoix(this, '⏳ Attendre', `Le monde continue pendant ce temps (N ou Échap : fermer).${this.monde.graine !== undefined ? ` · Ta partie : graine ${this.monde.graine} (?graine=${this.monde.graine} pour la rejouer).` : ''}`, [
       { texte: 'une heure', faire: aller((h + 1) % 24) }, { texte: 'midi', faire: aller(12) }, { texte: 'le soir (19 h)', faire: aller(19) },
       { texte: 'demain matin (7 h)', faire: aller(7) },
+      { texte: 'Dormir ici, par terre (on se repose mal)', faire: () => { this.fermerPanneaux(); this.dire(dormirParTerre(this.monde)); } },
       { texte: "Recommencer la journée (depuis la sauvegarde de l'aube)", faire: () => { if (window.location.search) window.location.search = ''; else window.location.reload(); } },
       { texte: 'Nouvelle partie (efface la sauvegarde)', faire: () => { void effacerSauvegarde().then(() => { window.location.search = '?nouvelle'; }); } },
       { texte: 'Fermer', faire: () => this.fermerPanneaux() },

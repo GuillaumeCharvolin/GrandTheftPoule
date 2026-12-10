@@ -19,7 +19,7 @@ Dans l'ordre : **les places** annoncées (les journaliers présents, et ceux d'u
 - **Il embauche à la louée** des journaliers (le mieux outillé d'abord) : jusqu'à `chantiers.ouvriers` quand les matières sont là, **un seul** pour aller les chercher sinon. L'embauché le reste jusqu'à la fin du chantier (ou jusqu'à ce qu'il trouve une place).
 - **Les matières** : un ouvrier **prend l'argent dans la caisse, va acheter au marché du royaume, rapporte** les matières et le reste de l'argent. Si personne n'en vend dans le royaume : **une commande sur l'ardoise**.
 - **Le travail** : de 8 h à la fin de la journée, sur place, quand les matières sont là ; **chaque heure est payée par la caisse** (`paieHeure`) ; **la vitesse dépend de l'outil** (comme récolter ; l'outil s'use) et des traits. *À terme : des outils de bâtisseur.*
-- **Le joueur** peut travailler sur n'importe quel chantier : tenir E, payé à l'heure sur place.
+- **Le joueur** peut travailler sur n'importe quel chantier : E (une heure, jusqu'à midi, jusqu'au soir ; le temps file), payé à l'heure sur place.
 - **Fini** : la maison grandit (le reste de la caisse et des matières va dans son coffre), une place s'ouvre (annoncée à la taverne), un lieu cassé retrouve son palier ; ses commandes s'effacent.
 - *Provisoire* : le reste d'un chantier du roi retourne au trésor (à distance) ; **un chantier dont la caisse est vide s'arrête** (pas encore de règle) ; le joueur ne peut pas encore ouvrir un chantier sur sa maison.
 

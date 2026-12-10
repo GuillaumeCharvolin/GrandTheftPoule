@@ -151,7 +151,8 @@ export function frapper(m: Monde): string {
     if (!defense) crime(m, 'joueur', 'meurtre', [h.x, h.y], undefined);
     return `Tu achèves ${h.p.prenom} ${h.p.nom}. ${defense ? '' : '(un meurtre)'}`;
   }
-  h.vie.pv -= degatsDe(j.traits, j.sac);
+  // (Fatigué, on frappe moins fort : décidé après les tests de la V2.)
+  h.vie.pv -= Math.max(1, degatsDe(j.traits, j.sac) - (j.fatigue < REGLAGES.fatigue.seuil ? 1 : 0));
   if (userEpee(j)) m.evenements.push('Ton épée se brise.');
   const premier = !h.vie.reaction || h.vie.reaction.cible !== 'joueur';
   if (h.vie.pv <= 0) { assommer(h, t); if (h.p.role === 'bandit' && h.p.grade === 'chef') hautFait(m, 'a vaincu un chef de bande'); if (!defense && premier) crime(m, 'joueur', 'agression', [h.x, h.y], undefined); return `${h.p.prenom} tombe, assommé${h.p.genre === 'F' ? 'e' : ''}.`; }

@@ -13,6 +13,7 @@ Les rois s'apprécient ou non (le graphe des relations). **La poule prise** par 
 - **L'usure de guerre** (décidé, comme l'usure de la poule) : chaque jour, chaque mort ou prisonnier de son camp, son trésor pillé, un lieu cassé, et surtout son roi pris. **Un roi veut la paix** quand l'usure atteint son endurance (selon ses traits : courageux, peureux, ambitieux), **ou quand il tient la poule** (il n'a plus rien à gagner) ; le joueur roi le dit à son capitaine. **Quand les deux la veulent, c'est la paix** : les prisonniers rentrent, les troupes reviennent, une **trêve**. **Pas de rançon ni de tribut** (décidé, pour l'instant).
 
 ## Les raids (8 h)
+- **Le rassemblement** : la troupe se réunit d'abord au château (au plus une heure), puis part ensemble. **L'ordre dit avant combien partiraient** (`troupePossible`).
 - **Le capitaine envoie une troupe** (tous les `raidTousLes` jours de guerre, s'il est le plus fort avec ses alliés) : une part de ses **soldats** (la garde et les chevaliers, qui ont la défense du royaume pour charge), libres pour une mission. Le joueur capitaine ou roi décide lui-même.
 - **Les buts** : la poule, piller le trésor (`pillage` au plus), **casser un lieu** (il perd un palier ; le roi le répare par un chantier), capturer le roi ; ou **un camp de bandits** (s'il tient la poule, ou si les gens du royaume y ont été trop souvent attaqués).
 - La troupe va au but (ceux qui sont rentrés reprennent leur journée : le raid ne les rappelle plus) (`mission.loin` : elle n'est plus « présente » chez elle) ; **les défenseurs se jettent sur elle, les habitants fuient** ; elle bat en retraite si elle fond, ou au bout de `dureeRaid` heures ; **rentrée, elle dépose au trésor ce qu'elle a pris** (la poule va au roi).
@@ -23,7 +24,6 @@ Les rois s'apprécient ou non (le graphe des relations). **La poule prise** par 
 - Le joueur pris : prisonnier (le temps file) ; mort dans un raid : « recommencer la journée ».
 
 ## Retours V2 (décidé, à faire)
-- **Le rassemblement** : la troupe se réunit à la caserne, puis part ensemble ; l'ordre dit avant combien partiraient.
 - *Connu* : les guerres viennent tous les ~80 jours (visé : 20 à 30) ; qui tient la poule entasse l'or (à reprendre avec l'économie).
 
 ## Tests

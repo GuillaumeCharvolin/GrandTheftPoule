@@ -3,7 +3,7 @@
 // (l'impôt, les chantiers), à un banni (le pardon) ; capitaine, il parle à ses gardes (les raids).
 import type { Habitant } from './habitants';
 import type { Monde } from './monde';
-import { enGuerre, declarer, partir, proposerLaPaix, royaumeDeLaPoule, roiDe, treveJusqua, usureDe, gardesDe, ROYAUMES_EN_GUERRE, type But } from './guerre';
+import { enGuerre, declarer, partir, troupePossible, proposerLaPaix, royaumeDeLaPoule, roiDe, treveJusqua, usureDe, gardesDe, ROYAUMES_EN_GUERRE, type But } from './guerre';
 import { batir, projetsDuRoi } from './societe/pouvoir';
 import { ageDe, annonces, choisitLeJoueur, donnerPlaceAuJoueur, personne, prendrePlace } from './societe';
 import { noter as noterSociete } from './societe/commun';
@@ -41,13 +41,15 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
   if ((roi && h.p.role === 'garde' && h.p.grade === 'capitaine') || (capitaine && h.p.role === 'garde')) {
     const choix: Ordre[] = [];
     const deja = soc.guerre.raids.some((x) => x.de === r) ? 'une troupe est déjà partie' : null;
+    // Combien partiraient (après les tests de la V2 : on ne le savait pas avant d'ordonner).
+    const tp = troupePossible(m, r), combien = ` · ${tp.n} soldats partiraient (sur ${tp.libres} libres)`;
     for (const x of ROYAUMES_EN_GUERRE.filter((y) => y !== r)) {
       const buts: But[] = ['tresor', 'casser', 'roi', ...(royaumeDeLaPoule(m) === x ? ['poule' as But] : [])];
-      for (const b of buts) choix.push({ texte: `Raid contre ${x} : ${NOMS_BUTS[b]}`, raison: deja ?? (!enGuerre(m, r, x) ? `pas en guerre avec ${x}` : null), faire: () => partir(m, r, x, b) ?? `La troupe part (${x} : ${NOMS_BUTS[b]}).` });
+      for (const b of buts) choix.push({ texte: `Raid contre ${x} : ${NOMS_BUTS[b]}${combien}`, raison: deja ?? (!enGuerre(m, r, x) ? `pas en guerre avec ${x}` : null), faire: () => partir(m, r, x, b) ?? `La troupe part (${x} : ${NOMS_BUTS[b]}).` });
     }
     for (const [c, nomCamp] of Object.entries(CAMPS)) {
       const poule = royaumeDeLaPoule(m) === `camp:${c}`;
-      choix.push({ texte: `Raid contre ${nomCamp} : ${poule ? 'prendre la poule' : 'prendre le chef'}`, raison: deja, faire: () => partir(m, r, c, poule ? 'poule' : 'camp') ?? `La troupe part contre ${nomCamp}.` });
+      choix.push({ texte: `Raid contre ${nomCamp} : ${poule ? 'prendre la poule' : 'prendre le chef'}${combien}`, raison: deja, faire: () => partir(m, r, c, poule ? 'poule' : 'camp') ?? `La troupe part contre ${nomCamp}.` });
     }
     res.push({ texte: '⚔ Ordonner un raid', choix });
   }

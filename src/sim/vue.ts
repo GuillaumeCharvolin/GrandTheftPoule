@@ -47,7 +47,8 @@ export function pnjVoit(m: Monde, h: Habitant, x: number, y: number): boolean {
   const P = REGLAGES.portee, enHaut = m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - h.x, p.y - h.y) < 0.6);
   const d = noirceurNuit(m.horloge) > 0.3 ? (eclaire(m.terrain, x, y) ? (enHaut ? P.grande : P.normale) : P.contact) : porteeIci(m, h.x, h.y);
   if (!dansLeChamp(h, d, x, y)) return false;
-  return enHaut ? solA(m.terrain, x, y) !== Sol.SolBat : aVue(m.terrain, h.x, h.y, x, y);
+  // (Dans les maisons, non ; mais tout près de lui, dans sa propre tour, oui.)
+  return enHaut ? solA(m.terrain, x, y) !== Sol.SolBat || Math.hypot(x - h.x, y - h.y) < 1 : aVue(m.terrain, h.x, h.y, x, y);
 }
 
 /** Le PNJ est-il pris de dos (ou sans défense : endormi, assommé) ? Il ne voit pas le joueur. */

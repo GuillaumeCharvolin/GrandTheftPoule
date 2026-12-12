@@ -160,6 +160,8 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
   const FORETS = new Set<number>([Sol.Foret, Sol.ForetColline, Sol.ForetDense]);
   for (const pa of carte.parcelles) {
     // Une zone libre (une seule sorte, décidé déc. 2026) : ni arbre ni roche (plus bas), et le sous-bois s'y ouvre en clairière.
+    // Une sorte inconnue (une ancienne carte) : ignorée, plutôt que peinte au hasard.
+    if (pa.sorte !== 'libre' && SOL_DE_PARCELLE[pa.sorte] === undefined) continue;
     if (pa.sorte === 'libre') { zonesLibres.push(pa.forme); peindrePoly(lisser(pa.forme, true), Sol.Clairiere, (o) => FORETS.has(o)); continue; }
     const centre: Pt = [pa.forme.reduce((s, q) => s + q[0], 0) / pa.forme.length, pa.forme.reduce((s, q) => s + q[1], 0) / pa.forme.length];
     if (pa.sorte !== 'quai') parcelles.push({ nom: pa.nom ?? (pa.sorte === 'place' ? 'la place' : pa.sorte), sorte: pa.sorte, carte: aQui(centre).carte, forme: pa.forme });

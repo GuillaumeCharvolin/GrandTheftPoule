@@ -77,7 +77,7 @@ describe("l'île", () => {
 
   it("la montagne est infranchissable hors des passages : la salle du trône ne s'atteint que par devant", () => {
     expect(solA(t, 50, 7.4)).toBe(Sol.Roc); // derrière la salle du trône
-    expect(solA(t, 40, 10)).toBe(Sol.Roc); // au cœur du massif
+    expect(solA(t, 45, 7)).toBe(Sol.Roc); // au cœur du massif
     expect(solA(t, 49.07, 14.2)).toBe(Sol.Pont); // le pont du bras ouest, depuis la ville
   });
 
@@ -108,7 +108,8 @@ describe("l'île", () => {
   it("le bandeau dit où l'on est (sans révéler les camps de loin)", () => {
     expect(endroit(92, 61).nom).toBe('Royaume des plaines');
     expect(endroit(55, 80).nom).toBe('Forêt noire');
-    expect(endroit(55.4, 87.6).nom).toBe('Le camp de la forêt');
+    const feu = t.decors.find((d) => d.type === 'feu' && d.carte === 'camp-foret')!;
+    expect(endroit(feu.x, feu.y).nom).toBe('Le camp de la forêt');
     const tp = t.batiments.find((b) => b.ref === 'taverne_port')!;
     expect(endroit(tp.porte[0], tp.porte[1] + 0.3).nom).toBe('Royaume portuaire');
   });

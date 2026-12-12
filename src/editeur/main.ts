@@ -797,6 +797,10 @@ function controles(): { titre: string; vide: string; items: { nom: string; p?: P
     ...attendus.filter((x: string) => !refs.includes(x)).map((x: string) => ({ nom: `absent : ${x}` })),
     ...[...new Set(doubles)].map((x) => ({ nom: `en double : ${x}`, p: (() => { const b = B.find((y) => y.ref === x); return b ? [b.x, b.y] as Pt : undefined; })() })),
   ] });
+  out.push({ titre: "Sortes que le jeu ne connaît pas (d'une ancienne carte)", vide: 'Toutes les sortes sont connues du jeu.', items: [
+    ...(c.parcelles ?? []).filter((p: Json) => !(SORTES_PARCELLE as readonly string[]).includes(p.sorte)).map((p: Json) => ({ nom: `parcelle « ${p.sorte} »`, p: centreDe(p.forme) })),
+    ...(c.zones ?? []).filter((z: Json) => !(SORTES_ZONE as readonly string[]).includes(z.type)).map((z: Json) => ({ nom: `zone « ${z.type} »`, p: centreDe(z.forme) })),
+  ] });
   out.push({ titre: 'Choses à placer (📌) qui attendent', vide: 'Aucune chose à placer.', items: (c.choses_a_placer ?? []).map((x: Json) => ({ nom: x.nom, p: x.points[0] })) });
   return out;
 }

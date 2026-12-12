@@ -44,6 +44,7 @@
       <div id="choix-nature" class="petit" style="display:none">Sorte : <select id="sorte-nature"></select></div>
       <div id="choix-chemin" class="petit" style="display:none">Niveau : <select id="niveau-chemin"></select></div>
       <div id="choix-parcelle" class="petit" style="display:none">Sorte : <select id="sorte-parcelle"></select></div>
+      <div id="choix-trajet" class="petit" style="display:none"><div id="trajet-info">Clique un départ.</div></div>
       <datalist id="refs"></datalist>
       <div id="choix-a-placer" class="petit" style="display:none">Forme : <select id="forme-a-placer"><option value="point">📍 un point</option><option value="zone">⬠ une zone</option><option value="ligne">〰 une ligne</option></select><br>Nom : <input id="nom-a-placer" placeholder="ex. : un moulin à vent"><br>Pour me dire où tu voudrais une chose qui n'existe pas encore : elle n'est pas dans le jeu, seulement dans tes cartes.</div>
 
@@ -54,7 +55,7 @@
       <div id="selection" class="petit">Rien (clique sur un élément).</div>
 
       <h2>Vérifier</h2>
-      <button id="verifier">🚶 Les accès à pied depuis le départ</button>
+      <button id="verifier">🔍 Contrôler la carte</button><div class="petit">Les accès à pied, les emplacements, les ponts, les portes, ce qu'il faut à chaque royaume et à chaque camp, les herbes, les liens vers pnj.json.</div>
       <div id="verif" class="petit"></div>
 
       <h2>Enregistrer</h2>
@@ -69,6 +70,8 @@
         <br><b>La côte, les lacs, les zones, les régions</b> : coche-les dans « Ce qu'on montre », prends-les par leur bord et tire leurs points (double-clic sur le trait : un point de plus). Un lac, c'est un trou dans l'île ; une presqu'île, c'est la côte.
         <br><b>Les régions</b> : ce qui est dedans appartient à leur royaume (ou au comptoir, à un camp) ; leur nom s'affiche dans le bandeau ; elles donnent la couleur des toits. Une région sans propriétaire n'est qu'un nom (elle prend le propriétaire de la région autour).
         <br><b>Sentier, chemin, route</b> : ×1,1, ×1,2, ×1,3 plus vite qu'hors chemin ; les gens les préfèrent. Les panneaux se posent là où une route nommée entre dans une région ou une forêt.
+        <br><b>Les emplacements</b> (pour les graphismes en 3/4) : un bâtiment = un emplacement de la taille de son dernier palier (« Emplacement standard ») ; le trait blanc montre la porte (choisis-la plutôt en bas) ; deux emplacements qui se chevauchent sont en rouge.
+        <br><b>🧭 Trajet</b> : le chemin qu'un PNJ prendrait entre deux points, sa durée et les embuscades croisées (leur rayon en pointillés rouges, une ligne vers leur camp : le plus proche). Les ponts montrent leur vraie longueur, en rouge s'ils n'enjambent rien.
         <br><b>📌 À placer</b> : une chose nommée qui n'existe pas encore (un point, une zone ou une ligne), pour me montrer où tu la veux.
         <br>Le fond ne bouge pas tant que tu ne cliques pas sur <b>🔄 Recalculer l'île</b> : les traits de couleur, eux, sont toujours à jour.
       </div>

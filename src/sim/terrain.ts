@@ -211,7 +211,9 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
       { c: 'e', p: [b.x + w / 2, b.y], dx: 1, dy: 0 }, { c: 'o', p: [b.x - w / 2, b.y], dx: -1, dy: 0 },
     ];
     let meilleur = cotes[0], score = -1;
-    for (const c of cotes) {
+    const impose = b.porte ? cotes.find((c) => c.c === b.porte) : undefined;
+    if (impose) meilleur = impose;
+    else for (const c of cotes) {
       let sc = 0;
       for (let k = 1; k <= 14; k++) {
         const s = get(ix(c.p[0] + c.dx * k * T), iy(c.p[1] + c.dy * k * T));

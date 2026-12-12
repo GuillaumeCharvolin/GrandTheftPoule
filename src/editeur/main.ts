@@ -5,8 +5,10 @@
 import carteJson from '../../docs/donnees/cartes/carte.json';
 import pnjJson from '../../docs/donnees/contenu/pnj.json';
 import { NIVEAUX, PROPRIETAIRES, SORTES_PARCELLE, SORTES_ZONE, type Carte } from '../sim/donnees';
-import { construireTerrain, type Terrain } from '../sim/terrain';
-import { construireNavigation, pointPraticable } from '../sim/chemins';
+import { AVEC_MURS, construireTerrain, Sol, vitesseSur, type Terrain } from '../sim/terrain';
+import { construireNavigation, pointPraticable, trouverChemin, type Navigation } from '../sim/chemins';
+import { regionsDe } from '../sim/regions';
+import { SIEGES } from '../sim/habitants';
 import { REGLAGES } from '../sim/reglages';
 import { dessinerCarte, dessinerMorceau, indexer, MORCEAU, PX, type Index } from '../game/rendu';
 
@@ -39,7 +41,7 @@ function annuler(): void { if (!avant.length) return; apres.push(JSON.stringify(
 function refaire(): void { if (!apres.length) return; avant.push(JSON.stringify(carte)); carte = JSON.parse(apres.pop()!); selection = null; change(); }
 
 // ─── Les calques : une sorte d'élément chacun ───
-type Calque = 'a_placer' | 'depart' | 'batiments' | 'chemins' | 'ponts' | 'murailles' | 'regions' | 'parcelles' | 'zones' | 'lacs' | 'rivieres' | 'cote' | 'torches';
+type Calque = 'a_placer' | 'depart' | 'batiments' | 'chemins' | 'ponts' | 'murailles' | 'regions' | 'parcelles' | 'zones' | 'lacs' | 'rivieres' | 'cote' | 'torches' | 'panneaux' | 'portees';
 const CALQUES: { id: Calque; nom: string; couleur: string; vu: boolean }[] = [
   { id: 'a_placer', nom: 'à placer (tes choses nommées)', couleur: '#ff5c8a', vu: true },
   { id: 'depart', nom: 'départ du joueur', couleur: '#ffffff', vu: true },
@@ -54,7 +56,16 @@ const CALQUES: { id: Calque; nom: string; couleur: string; vu: boolean }[] = [
   { id: 'rivieres', nom: 'rivières', couleur: '#3a7bff', vu: false },
   { id: 'cote', nom: "côte de l'île", couleur: '#f4e3a1', vu: false },
   { id: 'torches', nom: 'torches (pas encore dans le jeu)', couleur: '#ffef7a', vu: false },
+  { id: 'panneaux', nom: 'panneaux (calculés : où une route nommée entre)', couleur: '#d9b27a', vu: false },
+  { id: 'portees', nom: 'portée des points de vue (tours, guets, portes)', couleur: '#7ad9ff', vu: false },
 ];
+/** La couleur de chaque propriétaire de région (la teinte des régions). */
+const COULEUR_PROPRIETAIRE: Record<string, string> = { plaines: '#e0b040', port: '#3a8ad0', montagnes: '#8a6a50', comptoir: '#b050c0', 'camp-lac': '#d04040', 'camp-montagne': '#d04040', 'camp-foret': '#d04040' };
+/** Les emplacements standard (décidé : on réserve la taille du dernier palier ; les assets en 3/4 devront y rentrer). */
+const GABARITS: Record<string, [number, number]> = {
+  'maison (palier 3)': [1.1, 0.85], 'atelier, forge, tissage, herboristerie': [1.4, 1.0], 'taverne, auberge, halle': [2.4, 1.2],
+  'caserne, capitainerie': [2.4, 1.8], 'château, palais': [2.8, 2.4], 'salle du trône': [2.4, 1.6], 'tour': [1.0, 1.0], 'moulin': [0.8, 0.7], 'grange': [1.6, 1.1],
+};
 const calque = (id: Calque) => CALQUES.find((c) => c.id === id)!;
 const COULEUR_NIVEAU: Record<string, string> = { sentier: '#e8c97a', chemin: '#ffd24a', route: '#ff8c2a' };
 
@@ -139,7 +150,35 @@ let inaccessibles: { nom: string; p: Pt }[] = [];
 const sansNotes = () => JSON.stringify(carte, (k, v) => (k === 'choses_a_placer' ? undefined : v));
 let dessinee = '';
 const aJour = () => sansNotes() === dessinee;
+/** La navigation des PNJ (pour l'outil Trajet), faite à la demande sur le terrain dessiné. */
+let nav: Navigation | null = null;
+/** Les bâtiments dont l'emplacement en chevauche un autre (en rouge). */
+let chevauchent = new Set<Json>();
+function calculerChevauchements(): void {
+  chevauchent = new Set();
+  const B = (carte.batiments ?? []).filter((b: Json) => b.w && b.h && !b.forme);
+  for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+    const a = B[i], b = B[j];
+    if (Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2) { chevauchent.add(a); chevauchent.add(b); }
+  }
+}
+/** Le camp d'une embuscade : celui dont le feu est le plus proche (la règle du jeu). */
+function campDe(e: Json): { feu: Json; camp: string } | null {
+  const R = regionsDe(carte as Carte);
+  const feux = (carte.batiments ?? []).filter((b: Json) => b.type === 'feu').map((f: Json) => ({ feu: f, camp: R.proprietaire([f.x, f.y])?.appartient ?? '' })).filter((x: Json) => x.camp.startsWith('camp-'));
+  return feux.length ? feux.reduce((a: Json, b: Json) => (Math.hypot(b.feu.x - e.x, b.feu.y - e.y) < Math.hypot(a.feu.x - e.x, a.feu.y - e.y) ? b : a)) : null;
+}
+/** La largeur de la rivière sous un pont (comme le jeu : la plus proche à moins de 1,5), ou rien. */
+function riviereSous(l: Json): number | null {
+  let riv: number | null = null;
+  for (const r of carte.rivieres ?? []) for (let k = 1; k < r.points.length; k++) {
+    const d = distSegment([l.x, l.y], r.points[k - 1], r.points[k]).d;
+    if (d < 1.5) riv = Math.max(riv ?? 0, r.largeur);
+  }
+  return riv;
+}
 function construire(): void {
+  nav = null;
   terrain = construireTerrain(carte as Carte);
   idx = indexer(terrain);
   fond = document.createElement('canvas'); fond.width = fond.height = terrain.n;
@@ -161,7 +200,7 @@ function recalculer(): void {
   }, 20);
 }
 function change(): void {
-  tous = elements(); reselectionner(); garder(); panneaux(); majRecalcul(); dessiner();
+  tous = elements(); reselectionner(); calculerChevauchements(); garder(); panneaux(); majRecalcul(); dessiner();
 }
 
 // ─── La vue ───
@@ -196,6 +235,23 @@ function dessiner(): void {
   // Les éléments des calques montrés (les grandes surfaces d'abord).
   const ordre: Calque[] = ['cote', 'zones', 'regions', 'lacs', 'parcelles', 'rivieres', 'chemins', 'murailles', 'ponts', 'batiments', 'torches', 'depart', 'a_placer'];
   for (const cq of ordre) for (const e of tous) if (e.calque === cq && calque(cq).vu) tracer(e, e === selection);
+  // Les panneaux (calculés par le jeu au dernier recalcul) et les portées des points de vue.
+  if (calque('panneaux').vu) for (const pn of terrain.panneaux) {
+    const [x, y] = versEcran([pn.x, pn.y]);
+    ctx.fillStyle = calque('panneaux').couleur; ctx.fillRect(x - 4, y - 4, 8, 8); ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.strokeRect(x - 4, y - 4, 8, 8);
+    if (vue.s > 20) etiquette(`🪧 ${pn.nom}`, [x, y]);
+  }
+  if (calque('portees').vu) {
+    ctx.strokeStyle = 'rgba(122,217,255,0.8)'; ctx.fillStyle = 'rgba(122,217,255,0.08)'; ctx.lineWidth = 1;
+    for (const v of terrain.pointsDeVue) { const [x, y] = versEcran([v.x, v.y]); ctx.beginPath(); ctx.arc(x, y, REGLAGES.portee.grande * vue.s, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  }
+  // Le trajet calculé (outil Trajet).
+  if (trajet.chemin) {
+    ctx.strokeStyle = '#ff00ff'; ctx.lineWidth = 3; ctx.beginPath();
+    trajet.chemin.forEach((p, i) => { const [x, y] = versEcran(p); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+    ctx.stroke();
+  }
+  for (const p of [trajet.a, trajet.b]) if (p) { const [x, y] = versEcran(p); ctx.fillStyle = '#ff00ff'; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill(); }
   // Ce qu'on est en train de tracer.
   if (trace.length) {
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath();
@@ -232,15 +288,69 @@ function tracer(e: Element, choisi: boolean): void {
     if (e.forme !== 'ligne') ctx.closePath();
     ctx.stroke();
     if (e.forme !== 'ligne' && (choisi || note)) { ctx.globalAlpha = note && !choisi ? 0.2 : 0.15; ctx.fill(); ctx.globalAlpha = 1; }
+    // Une région : teintée de la couleur de son propriétaire.
+    if (e.calque === 'regions' && e.obj.appartient && !choisi) { ctx.fillStyle = COULEUR_PROPRIETAIRE[e.obj.appartient] ?? '#888'; ctx.globalAlpha = 0.1; ctx.fill(); ctx.globalAlpha = 1; }
   }
   ctx.setLineDash([]);
+  if (e.calque === 'batiments') decorerBatiment(e);
+  if (e.calque === 'ponts') dessinerPont(e.obj);
   // Les noms : des bâtiments de près, des régions et des choses à placer toujours, de ce qui est choisi.
   const Q = e.pts();
   if (note) etiquette(`📌 ${e.obj.nom}`, versEcran(e.forme === 'poly' ? centreDe(Q) : e.forme === 'ligne' ? Q[Math.floor((Q.length - 1) / 2)] : Q[0]), 'rgba(120,10,50,0.85)', true);
-  else if (e.calque === 'regions' && e.obj.nom) etiquette(e.obj.nom, versEcran(centreDe(Q)), 'rgba(110,60,10,0.8)', true);
+  else if (e.calque === 'regions' && e.obj.nom) etiquette(`${e.obj.nom}${e.obj.appartient ? ` (${e.obj.appartient})` : ''}`, versEcran(centreDe(Q)), 'rgba(110,60,10,0.8)', true);
   else if (e.calque === 'depart') etiquette('départ', P[0]);
   else if ((e.calque === 'batiments' && vue.s > 30) || choisi) etiquette(e.obj.nom ?? e.nom, versEcran(e.forme === 'rect' ? [e.obj.x, e.obj.y] : e.forme === 'poly' ? centreDe(Q) : Q[0]));
   if (choisi) for (const p of e.poignees) { const [x, y] = versEcran(p.get()); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.fillRect(x - 4, y - 4, 8, 8); ctx.strokeRect(x - 4, y - 4, 8, 8); }
+}
+
+/** Un bâtiment : son emplacement en rouge s'il en chevauche un autre ; le côté de sa porte ; une embuscade, son rayon et son camp. */
+function decorerBatiment(e: Element): void {
+  const b = e.obj;
+  if (e.forme === 'rect') {
+    const [x0, y0] = versEcran([b.x - b.w / 2, b.y - b.h / 2]), w = b.w * vue.s, h = b.h * vue.s;
+    if (chevauchent.has(b)) { ctx.strokeStyle = '#ff2a2a'; ctx.lineWidth = 3; ctx.strokeRect(x0, y0, w, h); }
+    // La porte : celle choisie, sinon celle que le jeu a posée (au dernier recalcul).
+    let cote: string | undefined = b.porte;
+    if (!cote && AVEC_MURS.has(b.type)) cote = terrain.batiments.find((p) => Math.abs(p.x - b.x) < 0.01 && Math.abs(p.y - b.y) < 0.01)?.cote;
+    if (cote) {
+      ctx.strokeStyle = b.porte ? '#ffffff' : 'rgba(255,255,255,0.6)'; ctx.lineWidth = 4; ctx.beginPath();
+      const m = 0.18 * vue.s;
+      if (cote === 's') { ctx.moveTo(x0 + w / 2 - m, y0 + h); ctx.lineTo(x0 + w / 2 + m, y0 + h); }
+      if (cote === 'n') { ctx.moveTo(x0 + w / 2 - m, y0); ctx.lineTo(x0 + w / 2 + m, y0); }
+      if (cote === 'e') { ctx.moveTo(x0 + w, y0 + h / 2 - m); ctx.lineTo(x0 + w, y0 + h / 2 + m); }
+      if (cote === 'o') { ctx.moveTo(x0, y0 + h / 2 - m); ctx.lineTo(x0, y0 + h / 2 + m); }
+      ctx.stroke();
+    }
+  }
+  if (b.type === 'embuscade') {
+    const [x, y] = versEcran([b.x, b.y]);
+    ctx.strokeStyle = 'rgba(255,60,60,0.8)'; ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.arc(x, y, REGLAGES.bandes.distance * vue.s, 0, Math.PI * 2); ctx.stroke();
+    const c = campDe(b);
+    if (c) { const [fx, fy] = versEcran([c.feu.x, c.feu.y]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(fx, fy); ctx.stroke(); }
+    ctx.setLineDash([]);
+  }
+}
+/** Un pont enjambe-t-il de l'eau (une rivière, ou la mer et un lac, comme le pont-levis) ? Sur le fond dessiné : de l'eau de part et d'autre du tablier. */
+function surEau(l: Json): boolean {
+  if (riviereSous(l) !== null) return true;
+  if (!terrain) return true;
+  const t = (l.angle * Math.PI) / 180, ux = Math.cos(t), uy = Math.sin(t);
+  for (const a of [-0.3, 0, 0.3]) for (const b of [-0.35, 0.35]) {
+    const x = l.x + ux * a - uy * b, y = l.y + uy * a + ux * b;
+    const s = terrain.sol[Math.floor((y - terrain.y0) / terrain.tuile) * terrain.n + Math.floor((x - terrain.x0) / terrain.tuile)];
+    if (s === Sol.Mer || s === Sol.Lac || s === Sol.Riviere) return true;
+  }
+  return false;
+}
+/** Un pont tel que le jeu le pose : sa longueur suit la rivière enjambée ; en rouge s'il n'enjambe pas d'eau. */
+function dessinerPont(l: Json): void {
+  const riv = riviereSous(l), ok = surEau(l), demiL = (riv ?? 1) * 0.3 + 0.5, demiW = 0.2, t = (l.angle * Math.PI) / 180;
+  const ux = Math.cos(t), uy = Math.sin(t);
+  const coin = (a: number, b: number): Pt => versEcran([l.x + ux * a - uy * b, l.y + uy * a + ux * b]);
+  ctx.strokeStyle = ok ? '#ff4fd8' : '#ff2a2a'; ctx.lineWidth = ok ? 1.5 : 3; ctx.beginPath();
+  [coin(-demiL, -demiW), coin(demiL, -demiW), coin(demiL, demiW), coin(-demiL, demiW)].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath(); ctx.stroke();
 }
 
 // ─── Toucher ───
@@ -290,9 +400,10 @@ function poigneeSous(p: Pt): Poignee | null {
 }
 
 // ─── Les outils ───
-type Outil = 'choisir' | 'chemin' | 'nature' | 'region' | 'parcelle' | 'muraille' | 'batiment' | 'pont' | 'torche' | 'a_placer';
+type Outil = 'choisir' | 'trajet' | 'chemin' | 'nature' | 'region' | 'parcelle' | 'muraille' | 'batiment' | 'pont' | 'torche' | 'a_placer';
 const OUTILS: { id: Outil; nom: string; touche: string; aide: string; trace?: boolean }[] = [
   { id: 'choisir', nom: '👆 Choisir', touche: 'v', aide: 'Clique sur un élément pour le choisir ; glisse-le, ou glisse un de ses points. Les grandes surfaces (côte, régions, zones) se prennent par leur bord.' },
+  { id: 'trajet', nom: '🧭 Trajet', touche: 'j', aide: "Clique un départ puis une arrivée : le chemin qu'un PNJ prendrait (il préfère les routes), sa durée, les embuscades qu'il croise. Un troisième clic recommence. (Sur le fond dessiné : recalcule après tes retouches.)" },
   { id: 'chemin', nom: '〰 Sentier, chemin, route', touche: 'c', aide: 'Choisis le niveau (à droite) ; chaque clic pose un point ; Entrée ou double-clic pour finir.', trace: true },
   { id: 'nature', nom: '🌲 Zone, lac, rivière', touche: 'z', aide: 'Choisis la sorte (à droite) ; chaque clic pose un point ; Entrée pour finir.', trace: true },
   { id: 'region', nom: '🏰 Région', touche: 'r', aide: "Une région : à qui appartient ce qui est dedans (un royaume, le comptoir, un camp), son nom (le bandeau, les panneaux), la couleur des toits. Chaque clic pose un point ; Entrée pour finir.", trace: true },
@@ -304,6 +415,28 @@ const OUTILS: { id: Outil; nom: string; touche: string; aide: string; trace?: bo
   { id: 'a_placer', nom: '📌 À placer (nommé)', touche: 'n', aide: "Une chose qui n'existe pas encore dans le jeu : choisis sa forme et son nom (à droite). Un point : un clic. Une zone, une ligne : chaque clic pose un point ; Entrée pour finir." },
 ];
 let outil: Outil = 'choisir';
+const trajet: { a: Pt | null; b: Pt | null; chemin: Pt[] | null } = { a: null, b: null, chemin: null };
+function clicTrajet(p: Pt): void {
+  if (!trajet.a || trajet.b) { trajet.a = p; trajet.b = null; trajet.chemin = null; $('trajet-info').innerHTML = 'Clique l\'arrivée.'; dessiner(); return; }
+  trajet.b = p;
+  if (!aJour()) construire();
+  nav ??= construireNavigation(terrain);
+  const trouve = trouverChemin(nav, trajet.a, trajet.b), ch = trouve ? trouve.map((q): Pt => [q[0], q[1]]) : null;
+  trajet.chemin = ch;
+  if (!ch) { $('trajet-info').innerHTML = '<span class="ko">Aucun chemin à pied entre ces deux points.</span>'; dessiner(); return; }
+  // La longueur, la durée (selon la vitesse sur chaque sol), les embuscades croisées (à moins de leur rayon).
+  let longueur = 0, temps = 0;
+  for (let i = 1; i < ch.length; i++) {
+    const d = Math.hypot(ch[i][0] - ch[i - 1][0], ch[i][1] - ch[i - 1][1]);
+    longueur += d; temps += d / vitesseSur(terrain, (ch[i][0] + ch[i - 1][0]) / 2, (ch[i][1] + ch[i - 1][1]) / 2);
+  }
+  // Le temps de jeu : un PNJ fait vitesseMarchePnj unités par seconde ; une journée dure dureeJournee secondes.
+  const heures = temps / REGLAGES.vitesseMarchePnj / (REGLAGES.dureeJournee / 24);
+  const pres = (carte.batiments ?? []).filter((b: Json) => b.type === 'embuscade' && ch.some((q, i) => i > 0 && distSegment([b.x, b.y], ch[i - 1], q).d < REGLAGES.bandes.distance));
+  $('trajet-info').innerHTML = `Longueur : <b>${longueur.toFixed(1)}</b> unités · à pied (PNJ) : <b>≈ ${Math.floor(heures)} h ${String(Math.round((heures % 1) * 60)).padStart(2, '0')}</b> de jeu`
+    + (pres.length ? `<br><span class="ko">Passe près de : ${pres.map((b: Json) => `${b.nom ?? 'embuscade'} (${campDe(b)?.camp ?? '?'})`).join(', ')}</span>` : '<br><span class="ok">Aucune embuscade sur ce trajet.</span>');
+  dessiner();
+}
 let trace: Pt[] = [];
 let souris: Pt | null = null;
 const TYPES_BATIMENT = ['maison', 'atelier', 'forge', 'tissage', 'herboristerie', 'taverne', 'auberge', 'halle', 'caserne', 'capitainerie', 'chateau', 'palais', 'trone', 'moulin', 'tour',
@@ -390,6 +523,7 @@ toile.addEventListener('mousedown', (ev) => {
   if (ev.button === 1) { prise = { sorte: 'vue', de: [ev.offsetX, ev.offsetY], o: [vue.ox, vue.oy] }; return; }
   const o = OUTILS.find((x) => x.id === outil)!;
   if (o.trace || (outil === 'a_placer' && formeAPlacer() !== 'point')) { trace.push(p); dessiner(); return; }
+  if (outil === 'trajet') { clicTrajet(p); return; }
   if (outil !== 'choisir') { poser(p); return; }
   const h = poigneeSous(p);
   if (h) { retenir(); prise = { sorte: 'poignee', h }; return; }
@@ -464,7 +598,7 @@ function choisirOutil(o: Outil): void {
   if (trace.length && o !== outil) finirTrace();
   outil = o;
   for (const b of $('outils').querySelectorAll('button')) b.classList.toggle('actif', b.dataset.id === o);
-  for (const [id, pour] of [['choix-batiment', 'batiment'], ['choix-a-placer', 'a_placer'], ['choix-nature', 'nature'], ['choix-chemin', 'chemin'], ['choix-parcelle', 'parcelle']] as const)
+  for (const [id, pour] of [['choix-batiment', 'batiment'], ['choix-a-placer', 'a_placer'], ['choix-nature', 'nature'], ['choix-chemin', 'chemin'], ['choix-parcelle', 'parcelle'], ['choix-trajet', 'trajet']] as const)
     ($(id) as HTMLElement).style.display = o === pour ? 'block' : 'none';
   $('aide-outil').textContent = OUTILS.find((x) => x.id === o)!.aide;
   panneaux(); dessiner();
@@ -475,8 +609,7 @@ const REFS: string[] = [
   ...(pnjJson as Json).maisons.map((m: Json) => m.id), ...(pnjJson as Json).lieux_de_travail.map((l: Json) => l.id), ...(pnjJson as Json).coffres.map((c: Json) => c.id),
 ];
 /** Les champs que le jeu lit, par calque : seulement ceux-là sont montrés. */
-type Champ = { cle: string; nom: string; sorte: 'texte' | 'nombre' | 'choix' | 'case' | 'couleur' | 'liste'; choix?: readonly string[]; si?: (o: Json) => boolean; aide?: string };
-const AVEC_MURS = new Set(['maison', 'atelier', 'forge', 'tissage', 'herboristerie', 'taverne', 'auberge', 'halle', 'caserne', 'capitainerie', 'chateau', 'palais', 'trone', 'moulin', 'tour']);
+type Champ = { cle: string; nom: string; sorte: 'texte' | 'nombre' | 'choix' | 'case' | 'couleur' | 'liste'; choix?: readonly string[]; noms?: Record<string, string>; si?: (o: Json) => boolean; aide?: string };
 const CHAMPS: Partial<Record<Calque, Champ[]>> = {
   batiments: [
     { cle: 'type', nom: 'Sorte', sorte: 'choix', choix: TYPES_BATIMENT },
@@ -487,6 +620,9 @@ const CHAMPS: Partial<Record<Calque, Champ[]>> = {
     { cle: 'dort', nom: 'Qui y dort', sorte: 'liste', si: (o) => ['tente', 'cabane', 'grotte', 'barque', 'grand_bateau'].includes(o.type), aide: 'des identifiants de pnj.json, séparés par des virgules' },
     { cle: 'chef', nom: 'Le chef', sorte: 'case', si: (o) => ['tente', 'cabane', 'grotte'].includes(o.type) },
     { cle: 'creuse', nom: 'Creusé dans la roche', sorte: 'case', si: (o) => AVEC_MURS.has(o.type) },
+    { cle: 'porte', nom: 'Porte', sorte: 'choix', choix: ['', 's', 'e', 'o', 'n'], noms: { '': 'du côté du chemin (auto)', s: 'en bas', e: 'à droite', o: 'à gauche', n: 'en haut' }, si: (o) => AVEC_MURS.has(o.type), aide: 'en 3/4, plutôt en bas (une porte en haut serait cachée)' },
+    { cle: 'w', nom: 'Largeur', sorte: 'nombre', si: (o) => !!o.w },
+    { cle: 'h', nom: 'Hauteur', sorte: 'nombre', si: (o) => !!o.h },
   ],
   zones: [{ cle: 'type', nom: 'Sorte', sorte: 'choix', choix: SORTES_ZONE }, { cle: 'nom', nom: 'Nom', sorte: 'texte', aide: 'le bandeau ; les panneaux à l\'entrée des forêts' }],
   regions: [
@@ -505,7 +641,7 @@ function champ(o: Json, c: Champ): HTMLElement {
   const l = document.createElement('label'); l.className = 'champ';
   const t = document.createElement('span'); t.textContent = c.nom; l.append(t);
   let e: HTMLInputElement | HTMLSelectElement;
-  if (c.sorte === 'choix') { const s = document.createElement('select'); for (const v of c.choix!) { const op = document.createElement('option'); op.value = v; op.textContent = v || '(personne)'; s.append(op); } s.value = o[c.cle] ?? ''; e = s; }
+  if (c.sorte === 'choix') { const s = document.createElement('select'); for (const v of c.choix!) { const op = document.createElement('option'); op.value = v; op.textContent = c.noms?.[v] ?? (v || '(personne)'); s.append(op); } s.value = o[c.cle] ?? ''; e = s; }
   else {
     const i = document.createElement('input');
     i.type = c.sorte === 'nombre' ? 'number' : c.sorte === 'case' ? 'checkbox' : c.sorte === 'couleur' ? 'color' : 'text';
@@ -538,6 +674,16 @@ function panneaux(): void {
     titre.innerHTML = `<b>${sel.nom}</b>${sel.calque === 'batiments' && ROLE_BATIMENT[o.type] ? `<br><span class="petit">dans le jeu : ${ROLE_BATIMENT[o.type]}</span>` : ''}`;
     s.append(titre);
     for (const c of CHAMPS[sel.calque] ?? []) if (!c.si || c.si(o)) s.append(champ(o, c));
+    // Un bâtiment : un emplacement standard (la taille du dernier palier, pour les assets en 3/4).
+    if (sel.calque === 'batiments' && (AVEC_MURS.has(o.type) || o.type === 'grange')) {
+      const l = document.createElement('label'); l.className = 'champ';
+      const t = document.createElement('span'); t.textContent = 'Emplacement standard';
+      const g = document.createElement('select');
+      const vide = document.createElement('option'); vide.value = ''; vide.textContent = '(choisir)'; g.append(vide);
+      for (const [k, [w, h]] of Object.entries(GABARITS)) { const op = document.createElement('option'); op.value = k; op.textContent = `${k} : ${w} × ${h}`; g.append(op); }
+      g.onchange = () => { const v = GABARITS[g.value]; if (!v) return; retenir(); o.w = v[0]; o.h = v[1]; change(); };
+      l.append(t, g); s.append(l);
+    }
     // Une muraille : ajouter une porte (au milieu de son premier pan).
     if (sel.calque === 'murailles' && !Array.isArray(o)) {
       const b = document.createElement('button'); b.textContent = '+ une porte';
@@ -580,15 +726,66 @@ function verifier(): void {
     if (depart < 0) inaccessibles.push({ nom: 'le départ du joueur (il tombe dans l\'eau ou un mur)', p: carte.depart });
     for (const b of terrain.batiments) { const k = cellule([b.porte[0], b.porte[1]]); if (k < 0 || !vu[k]) inaccessibles.push({ nom: `${b.nom} (${b.ou || 'à personne'})`, p: [b.porte[0], b.porte[1]] }); }
     for (const v of terrain.pointsDeVue) { const k = cellule([v.x, v.y]); if (k < 0 || !vu[k]) inaccessibles.push({ nom: `point de vue : ${v.nom}`, p: [v.x, v.y] }); }
-    const r = $('verif');
-    r.innerHTML = inaccessibles.length ? `<span class="ko">${inaccessibles.length} endroit(s) qu'on n'atteint pas à pied depuis le départ</span> (croix rouges ; clic : y aller) :` : '<span class="ok">✔ Tout s\'atteint à pied depuis le départ.</span>';
-    if (inaccessibles.length) {
+    const r = $('verif'); r.innerHTML = '';
+    const section = (titre: string, items: { nom: string; p?: Pt }[], vide: string) => {
+      const h = document.createElement('div'); h.innerHTML = items.length ? `<span class="ko">${titre} (${items.length})</span>` : `<span class="ok">✔ ${vide}</span>`; r.append(h);
+      if (!items.length) return;
       const ul = document.createElement('ul');
-      for (const x of inaccessibles) { const li = document.createElement('li'); li.textContent = x.nom; li.onclick = () => centrer(x.p, 60); ul.append(li); }
+      for (const x of items) { const li = document.createElement('li'); li.textContent = x.nom; if (x.p) li.onclick = () => centrer(x.p!, 60); ul.append(li); }
       r.append(ul);
-    }
+    };
+    section("Qu'on n'atteint pas à pied depuis le départ (croix rouges ; clic : y aller)", inaccessibles, "Tout s'atteint à pied depuis le départ.");
+    for (const x of controles()) section(x.titre, x.items, x.vide);
     etat(''); dessiner();
   }, 20);
+}
+
+/** Le contrôle de la carte : ce que les systèmes du jeu attendent d'elle (décidé avec l'utilisateur, déc. 2026). */
+function controles(): { titre: string; vide: string; items: { nom: string; p?: Pt }[] }[] {
+  const c = carte, B: Json[] = c.batiments ?? [], R = regionsDe(c as Carte), a = (b: Json) => R.proprietaire([b.x, b.y])?.appartient;
+  const centreP = (f: Pt[]): Pt => centreDe(f);
+  const out: { titre: string; vide: string; items: { nom: string; p?: Pt }[] }[] = [];
+  out.push({ titre: 'Emplacements qui se chevauchent', vide: 'Aucun emplacement ne se chevauche.', items: B.filter((b) => chevauchent.has(b)).map((b) => ({ nom: b.nom ?? b.type, p: [b.x, b.y] as Pt })) });
+  out.push({ titre: "Ponts qui n'enjambent pas d'eau", vide: "Chaque pont enjambe de l'eau.", items: (c.ponts ?? []).filter((l: Json) => !surEau(l)).map((l: Json) => ({ nom: `pont ${l.x} ; ${l.y}`, p: [l.x, l.y] as Pt })) });
+  out.push({ titre: 'Bâtiments sans emplacement (taille par défaut)', vide: 'Chaque bâtiment a son emplacement.', items: B.filter((b) => AVEC_MURS.has(b.type) && !(b.w && b.h)).map((b) => ({ nom: b.nom ?? b.type, p: [b.x, b.y] as Pt })) });
+  out.push({ titre: 'Portes en haut (cachées en 3/4)', vide: 'Aucune porte en haut.', items: terrain.batiments.filter((b) => b.cote === 'n').map((b) => ({ nom: b.nom, p: [b.x, b.y] as Pt })) });
+  // Chaque royaume : sa place, son étal, sa taverne, sa caserne, son siège, un seul puits (la place du marché, à venir).
+  const manque: { nom: string; p?: Pt }[] = [];
+  for (const r of ['plaines', 'port', 'montagnes']) {
+    const dans = (b: Json) => a(b) === r;
+    if (!(c.parcelles ?? []).some((p: Json) => p.sorte === 'place' && R.proprietaire(centreP(p.forme))?.appartient === r)) manque.push({ nom: `${r} : pas de place (parcelle « place »)` });
+    if (!B.some((b) => b.type === 'etal' && dans(b))) manque.push({ nom: `${r} : pas d'étal` });
+    if (!B.some((b) => b.ref === `taverne_${r}`)) manque.push({ nom: `${r} : pas de taverne (lien taverne_${r})` });
+    if (!B.some((b) => b.ref === (r === 'port' ? 'capitainerie_port' : `caserne_${r}`))) manque.push({ nom: `${r} : pas de caserne` });
+    if (!B.some((b) => b.ref === SIEGES[r])) manque.push({ nom: `${r} : pas de siège du roi (lien ${SIEGES[r]})` });
+    const puits = B.filter((b) => b.type === 'puits' && dans(b));
+    if (puits.length !== 1) manque.push({ nom: `${r} : ${puits.length} puits (il en faudra un seul : la place du marché)`, p: puits[0] ? [puits[0].x, puits[0].y] : undefined });
+  }
+  out.push({ titre: 'Ce qui manque aux royaumes', vide: 'Chaque royaume a sa place, son étal, sa taverne, sa caserne, son siège et un puits.', items: manque });
+  // Chaque camp : son feu, son butin, des lits, des embuscades (au camp le plus proche), un poste de guet.
+  const camps: { nom: string; p?: Pt }[] = [];
+  for (const k of ['camp-lac', 'camp-montagne', 'camp-foret']) {
+    const feu = B.find((b) => b.type === 'feu' && a(b) === k);
+    if (!feu) { camps.push({ nom: `${k} : pas de feu (le cœur du camp)` }); continue; }
+    if (!B.some((b) => b.type === 'coffre' && a(b) === k)) camps.push({ nom: `${k} : pas de butin (coffre)`, p: [feu.x, feu.y] });
+    if (!B.some((b) => b.dort?.length && a(b) === k)) camps.push({ nom: `${k} : personne n'y dort (tente, cabane, grotte, bateau)`, p: [feu.x, feu.y] });
+    const emb = B.filter((b) => b.type === 'embuscade' && campDe(b)?.camp === k);
+    if (emb.length < 2) camps.push({ nom: `${k} : ${emb.length} embuscade(s) (une par route, au moins deux)`, p: [feu.x, feu.y] });
+  }
+  out.push({ titre: 'Ce qui manque aux camps', vide: 'Chaque camp a son feu, son butin, ses lits et ses embuscades.', items: camps });
+  // Les herbes : seulement dans la forêt du sud (décidé) ; la tournée des herboristes passe par celles hors des camps.
+  const herbes = B.filter((b) => b.type === 'herbes');
+  out.push({ titre: "Coins d'herbes hors de la forêt noire (décidé : seulement au sud)", vide: "Les herbes sont toutes dans la forêt noire.", items: herbes.filter((b) => !(c.zones ?? []).some((z: Json) => z.type === 'foret_dense' && dedans([b.x, b.y], z.forme))).map((b) => ({ nom: b.nom ?? 'herbes', p: [b.x, b.y] as Pt })) });
+  if (!herbes.some((b) => !String(a(b) ?? '').startsWith('camp-'))) out.push({ titre: "Aucun coin d'herbes hors des camps : les herboristes n'ont pas de tournée", vide: '', items: [{ nom: 'poser des herbes dans la forêt noire, hors du camp' }] });
+  // Les liens vers pnj.json : chaque maison et chaque lieu de travail sur la carte, une seule fois.
+  const refs = B.map((b) => b.ref).filter(Boolean), doubles = refs.filter((x: string, i: number) => refs.indexOf(x) !== i);
+  const P = pnjJson as Json, attendus = [...P.maisons.map((m: Json) => m.id), ...P.lieux_de_travail.map((l: Json) => l.id)];
+  out.push({ titre: 'Liens vers pnj.json absents ou en double', vide: 'Chaque maison et chaque lieu de travail de pnj.json est sur la carte, une fois.', items: [
+    ...attendus.filter((x: string) => !refs.includes(x)).map((x: string) => ({ nom: `absent : ${x}` })),
+    ...[...new Set(doubles)].map((x) => ({ nom: `en double : ${x}`, p: (() => { const b = B.find((y) => y.ref === x); return b ? [b.x, b.y] as Pt : undefined; })() })),
+  ] });
+  out.push({ titre: 'Choses à placer (📌) qui attendent', vide: 'Aucune chose à placer.', items: (c.choses_a_placer ?? []).map((x: Json) => ({ nom: x.nom, p: x.points[0] })) });
+  return out;
 }
 
 // ─── Le départ ───

@@ -29,6 +29,8 @@ export interface Batiment {
   /** Qui y dort (les bandits). */ dort?: string[];
   /** Ce qu'on y fait (la coupe, une bergerie, un coin d'herbes…). */ travail?: string;
   chef?: boolean;
+  /** Le côté de la porte (s : en bas, e : à droite, o : à gauche, n : en haut) ; sans lui, du côté du chemin le plus proche. En 3/4 (décidé), plutôt en bas. */
+  porte?: 's' | 'e' | 'o' | 'n';
   /** Creusé dans la roche : la montagne reste infranchissable tout autour, sauf devant la porte. */
   creuse?: boolean;
 }

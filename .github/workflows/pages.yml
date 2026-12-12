@@ -2,12 +2,14 @@
 #   - la version stable (branche main)      → https://guillaumecharvolin.github.io/GrandTheftPoule/
 #   - le MVP terminé (v0.2)                 → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/
 #   - la V1 en construction (v0.3)          → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/
-# Un push sur l'une des branches reconstruit tout (après les tests).
+# Un push sur main ou v0.2, ou un lancement à la main, reconstruit tout. Les tests ne tournent plus ici (décidé, déc. 2026 :
+# 25 minutes par mise en ligne) : on les lance avant de pousser. GitHub ne met en ligne que depuis main et v0.2 : après un push
+# sur v0.3, lancer « gh workflow run pages.yml --ref v0.2 ». Ce fichier doit être le même sur v0.2 et v0.3.
 name: Mettre le jeu en ligne
 
 on:
   push:
-    branches: [main, v0.2, v0.3]
+    branches: [main, v0.2]
   workflow_dispatch:
 
 permissions:
@@ -40,13 +42,13 @@ jobs:
           node-version: 22
       - name: Version stable (main)
         working-directory: stable
-        run: npm ci && npm test && npm run build
+        run: npm ci && npm run build
       - name: Version en développement (v0.2)
         working-directory: next
-        run: npm ci && npm test && npm run build
+        run: npm ci && npm run build
       - name: La V1 en construction (v0.3)
         working-directory: v03
-        run: npm ci && npm test && npm run build
+        run: npm ci && npm run build
       - name: Assembler le site
         run: |
           mkdir -p site/v0.2 site/v0.3

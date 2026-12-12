@@ -282,6 +282,8 @@ export const REGLAGES = {
    *  ne décide pas) ; le garde a… heure pour le rejoindre ; l'escorte s'arrête au marché, ou à… h. Il l'engage en quittant la place
    *  (à moins de… unités d'un étal). */
   escorte: { auMarche: 2.5, trajetMin: 8, chargeMin: 150, prix: 10, portee: 8, partDeLaGarde: 0.25, heuresPourRejoindre: 1, finDuJour: 23 },
+  /** Les butins enterrés (déc. 2026) : chacun… à… œufs d'or (dix-neuf sur la carte : environ 600 œufs, dix jours de ponte de la poule). */
+  butin: { min: 15, max: 50 },
   /** Les monstres, en petit (déc. 2026, décidé : « giga nuls » pour l'instant, pour tester le combat et user les épées). Chaque heure, un antre
    *  sans monstre en laisse sortir un avec une chance de… (le jour) ou… (la nuit, de… h à l'aube), ×… pour un antre énervé : sur dix antres,
    *  à peu près un monstre le jour et cinq la nuit ; tous rentrent à l'aube (… h). Plus lents qu'un PNJ (×…), … points de vie (un coup d'épée,
@@ -311,7 +313,7 @@ export const REGLAGES = {
    *  on en perd… par heure éveillé (×… en travaillant) ; sous…, on est fatigué : la récolte, les coups et la marche baissent (×…) ;
    *  un lit (chez soi, à la taverne) repose tout, dormir par terre jusqu'à… ; une bière rend… (décidé : on boit pour être moins fatigué,
    *  et elle nourrit un peu) ; à… bières, on est ivre (la vue et la marche baissent : ×…) ; une bière se dissipe en… heures. */
-  fatigue: { parHeure: 4.5, enTravaillant: 1.3, seuil: 30, effet: 0.7, parTerre: 60, biere: 25, ivre: 3, effetIvre: 0.8, degrise: 2 },
+  fatigue: { parHeure: 4.5, enTravaillant: 1.3, seuil: 30, effet: 0.7, parTerre: 60, abri: 85, biere: 25, ivre: 3, effetIvre: 0.8, degrise: 2 },
   /** Le prologue (V1, décidé : le monde tourne sans le joueur avant qu'il n'arrive ; « une à deux années ») : … jours. */
   prologue: { jours: 15 },
   /** La cour (V1) : se marier demande que chacun aime beaucoup l'autre (au moins…). */

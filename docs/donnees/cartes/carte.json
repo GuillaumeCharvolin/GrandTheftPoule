@@ -6287,11 +6287,6 @@
    "y": 76.37
   },
   {
-   "type": "ponton",
-   "x": 57.72,
-   "y": 39.44
-  },
-  {
    "type": "grange",
    "x": 82.6,
    "y": 43.13,
@@ -6351,19 +6346,19 @@
    "y": 78
   },
   {
-   "type": "echouage",
+   "type": "epave",
    "nom": "La plage d'échouage des plaines",
    "x": 88.72,
    "y": 73.56
   },
   {
-   "type": "echouage",
+   "type": "epave",
    "nom": "La plage d'échouage des montagnes",
    "x": 74.5,
    "y": 22.5
   },
   {
-   "type": "echouage",
+   "type": "epave",
    "nom": "La plage d'échouage du port",
    "x": 24.2,
    "y": 55.4

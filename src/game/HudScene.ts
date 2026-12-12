@@ -6,7 +6,7 @@ import { effacerSauvegarde } from './stockage';
 import { pnjProche } from '../sim/dialogue';
 import { devenir } from '../sim/ordres';
 import { portee, type Monde } from '../sim/monde';
-import { reperesDuRole, travailIci, commencerTravail, dormirParTerre, dormirALaTaverne, porteFermeeIci, boutiqueFermeeProche, heuresDe, chantierIci, texteChantier, depotIci, sonEtalIci, texteDepot, aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
+import { abriIci, reperesDuRole, travailIci, commencerTravail, dormirParTerre, dormirALaTaverne, porteFermeeIci, boutiqueFermeeProche, heuresDe, chantierIci, texteChantier, depotIci, sonEtalIci, texteDepot, aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
@@ -367,7 +367,7 @@ export class HudScene extends Phaser.Scene {
     this.attente = new PanneauChoix(this, '⏳ Attendre', `Le monde continue pendant ce temps (N ou Échap : fermer).${this.monde.graine !== undefined ? ` · Ta partie : graine ${this.monde.graine} (?graine=${this.monde.graine} pour la rejouer).` : ''}`, [
       { texte: 'une heure', faire: aller((h + 1) % 24) }, { texte: 'midi', faire: aller(12) }, { texte: 'le soir (19 h)', faire: aller(19) },
       { texte: 'demain matin (7 h)', faire: aller(7) },
-      { texte: 'Dormir ici, par terre (on se repose mal)', faire: () => { this.fermerPanneaux(); this.dire(dormirParTerre(this.monde)); } },
+      { texte: abriIci(this.monde) ? `Dormir ici, à l'abri (${abriIci(this.monde)!.nom} : gratuit, mieux que par terre)` : 'Dormir ici, par terre (on se repose mal)', faire: () => { this.fermerPanneaux(); this.dire(dormirParTerre(this.monde)); } },
       { texte: "Recommencer la journée (depuis la sauvegarde de l'aube)", faire: () => { if (window.location.search) window.location.search = ''; else window.location.reload(); } },
       { texte: 'Nouvelle partie (efface la sauvegarde)', faire: () => { void effacerSauvegarde().then(() => { window.location.search = '?nouvelle'; }); } },
       { texte: 'Fermer', faire: () => this.fermerPanneaux() },

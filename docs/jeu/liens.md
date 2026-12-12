@@ -63,6 +63,8 @@ graph LR
 | Société ↔ Gens | les couples se font entre gens qui s'apprécient ; celui qui choisit pour une place juge les traits et son avis | `gens` |
 | Gens → Économie | sans rien à manger ni argent, on va demander à quelqu'un qui nous apprécie ; le don rapproche | ⚠️ sans test direct |
 | Loi → Monde (la vue) | un crime n'existe que s'il est vu : les témoins voient devant eux, pas à travers les murs ; on vole de dos | `vue` |
+| Monde (butins) → Économie | l'or des butins enterrés compte dans l'or de départ ; il passe à qui le déterre (sur place) | scénario `butin`, `audit` (l'or) |
+| Monde (abris) → Joueur | dormir dans une grange, un abri, une paillasse : gratuit, mieux que par terre | scénario `butin` |
 | Monde (lumières) → Loi | la nuit, dans la lumière on voit et l'on est vu comme de jour : un vol sous une lanterne se voit de loin | scénario `nuit` |
 | Monde (hauteurs) → Loi | un garde de ronde sur quatre veille en haut d'une tour de son royaume (il voit loin, de jour) ; l'œil prévient le joueur | scénario `guet` |
 | Loi ↔ Gens | le courageux, le fort, le garde, le bandit rendent les coups ; les autres fuient ; les bandits ne dénoncent pas | `combat` |

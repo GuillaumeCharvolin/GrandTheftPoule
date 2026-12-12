@@ -100,7 +100,7 @@ function point(c: Calque, nom: string, obj: Json, liste: Json[] | null, get: () 
 }
 /** Les objets sans murs ni taille (un point). */
 const SANS_TAILLE = new Set(['puits', 'repere', 'feu', 'embuscade', 'coffre', 'barque', 'herbes', 'coupe', 'antre', 'grotte', 'guet', 'tente', 'cabane', 'etal', 'grand_bateau',
-  'grand_arbre', 'belvedere', 'souche', 'affleurement', 'filon', 'ponton', 'paillasse', 'butin', 'epave', 'lanterne', 'brasero', 'echouage', 'phare', 'clocher']);
+  'grand_arbre', 'belvedere', 'paillasse', 'butin', 'epave', 'lanterne', 'brasero', 'phare', 'clocher', 'abri']);
 
 function elements(): Element[] {
   const els: Element[] = [], c = carte;
@@ -455,23 +455,23 @@ let trace: Pt[] = [];
 let souris: Pt | null = null;
 const TYPES_BATIMENT = ['maison', 'atelier', 'forge', 'tissage', 'herboristerie', 'taverne', 'auberge', 'halle', 'caserne', 'capitainerie', 'chateau', 'palais', 'trone', 'moulin', 'tour',
   'etal', 'puits', 'enclos', 'coupe', 'herbes', 'repere', 'embuscade', 'guet', 'feu', 'tente', 'cabane', 'grotte', 'coffre', 'barque', 'grand_bateau', 'antre',
-  // À venir (décidé avec l'utilisateur, déc. 2026) : posés à l'éditeur dès maintenant, le jeu leur donnera leur rôle ensuite.
-  'grand_arbre', 'belvedere', 'clocher', 'phare', 'souche', 'affleurement', 'filon', 'ponton', 'grange', 'abri', 'paillasse', 'butin', 'epave', 'lanterne', 'brasero', 'echouage'];
+  // Les points de vue, les abris, le butin, l'épave, les lumières (déc. 2026).
+  'grand_arbre', 'belvedere', 'clocher', 'phare', 'grange', 'abri', 'paillasse', 'butin', 'epave', 'lanterne', 'brasero'];
 /** Ce que fait chaque sorte de bâtiment dans le jeu (pour l'aide). */
 const ROLE_BATIMENT: Record<string, string> = {
   maison: 'on y dort (lien vers une maison de pnj.json ; palier de départ)', atelier: 'un lieu de travail (lien)', forge: 'un lieu de travail (lien)', tissage: 'un lieu de travail (lien)',
   herboristerie: 'un lieu de travail (lien)', taverne: 'la louée, les lits, la soirée (lien)', auberge: 'comme une taverne (lien)', halle: 'un lieu de travail (lien)',
   caserne: 'les gardes, le cachot (lien caserne_<royaume>)', capitainerie: 'la caserne du port (lien)', chateau: 'le siège du roi, le trésor (lien)', palais: 'le siège du roi du port (lien)',
   trone: 'le siège du roi des montagnes (lien) ; creusé dans la roche', moulin: 'un lieu de travail (lien moulin_N)', tour: 'un point de vue ; un garde s\'y poste',
-  etal: 'la boutique de la place', puits: 'marquera la place du marché (à venir ; aujourd\'hui, c\'est la parcelle « place » qui la donne)', enclos: 'des bêtes (travail : ce qu\'on y fait)', coupe: 'les bûcherons (travail)', herbes: 'un coin d\'herbes (travail ; hors des camps : la tournée des herboristes)',
+  etal: 'la boutique de la place', puits: 'la place du marché : les marchands posent leur étal juste à côté du puits', enclos: 'des bêtes (travail : ce qu\'on y fait)', coupe: 'les bûcherons (travail)', herbes: 'un coin d\'herbes (travail ; hors des camps : la tournée des herboristes)',
   repere: 'un point de travail (lien ou travail)', embuscade: 'les bandits du camp le plus proche y guettent', guet: 'un point de vue', feu: 'le cœur d\'un camp',
   tente: 'un lit (qui y dort)', cabane: 'un lit (qui y dort)', grotte: 'un lit (qui y dort)', coffre: 'le butin d\'un camp', barque: 'une barque (lien ; qui y dort)', grand_bateau: 'un bateau (lien ; qui y dort)',
   antre: 'un antre de monstres (place réservée)',
   grand_arbre: 'un point de vue (on y monte : on voit les alentours ; un garde là-haut voit loin)', belvedere: 'un rocher-belvédère, point de vue', clocher: 'un clocher, point de vue',
-  phare: 'un point de vue qui éclaire loin la nuit', souche: 'à venir : du bois à récolter à la main', affleurement: 'à venir : de la pierre à récolter à la main',
-  filon: 'à venir : du minerai à récolter à la main', ponton: 'à venir : un coin de pêche à la main', grange: 'à venir : un abri où l\'on dort mieux que par terre (gratuit)',
-  abri: 'à venir : un abri où l\'on dort mieux que par terre', paillasse: 'à venir : une paillasse, mieux que par terre', butin: 'à venir : un butin enterré, à qui le trouve',
-  epave: 'à venir : une épave, une zone de butin', echouage: 'une plage d\'échouage : les naufragés y arrivent (celle la plus proche de la taverne du royaume qui manque le plus de bras)', lanterne: 'une lumière la nuit (elle s\'allume seule)', brasero: 'une lumière la nuit, plus large (sur une place)',
+  phare: 'un point de vue qui éclaire loin la nuit',
+  grange: 'un abri : on y dort gratuitement, mieux que par terre',
+  abri: 'un abri : on y dort gratuitement, mieux que par terre', paillasse: 'une paillasse : on y dort gratuitement, mieux que par terre', butin: 'un butin enterré : de l\'or (compté dans l\'or de départ), à qui le trouve (E : creuser)',
+  epave: 'une épave sur une plage : les naufragés y arrivent (celle la plus proche de la taverne du royaume qui manque le plus de bras)', lanterne: 'une lumière la nuit (elle s\'allume seule)', brasero: 'une lumière la nuit, plus large (sur une place)',
 };
 
 const valeurDe = (id: string) => (document.getElementById(id) as HTMLSelectElement | HTMLInputElement).value;
@@ -764,7 +764,7 @@ function controles(): { titre: string; vide: string; items: { nom: string; p?: P
   out.push({ titre: "Ponts qui n'enjambent pas d'eau", vide: "Chaque pont enjambe de l'eau.", items: (c.ponts ?? []).filter((l: Json) => !surEau(l)).map((l: Json) => ({ nom: `pont ${l.x} ; ${l.y}`, p: [l.x, l.y] as Pt })) });
   out.push({ titre: 'Bâtiments sans emplacement (taille par défaut)', vide: 'Chaque bâtiment a son emplacement.', items: B.filter((b) => AVEC_MURS.has(b.type) && !(b.w && b.h)).map((b) => ({ nom: b.nom ?? b.type, p: [b.x, b.y] as Pt })) });
   out.push({ titre: 'Portes en haut (cachées en 3/4)', vide: 'Aucune porte en haut.', items: terrain.batiments.filter((b) => b.cote === 'n').map((b) => ({ nom: b.nom, p: [b.x, b.y] as Pt })) });
-  // Chaque royaume : sa place, son étal, sa taverne, sa caserne, son siège, un seul puits (la place du marché, à venir).
+  // Chaque royaume : sa place, son étal, sa taverne, sa caserne, son siège, un seul puits (la place du marché : les étals sont à côté).
   const manque: { nom: string; p?: Pt }[] = [];
   for (const r of ['plaines', 'port', 'montagnes']) {
     const dans = (b: Json) => a(b) === r;
@@ -774,7 +774,7 @@ function controles(): { titre: string; vide: string; items: { nom: string; p?: P
     if (!B.some((b) => b.ref === (r === 'port' ? 'capitainerie_port' : `caserne_${r}`))) manque.push({ nom: `${r} : pas de caserne` });
     if (!B.some((b) => b.ref === SIEGES[r])) manque.push({ nom: `${r} : pas de siège du roi (lien ${SIEGES[r]})` });
     const puits = B.filter((b) => b.type === 'puits' && dans(b));
-    if (puits.length !== 1) manque.push({ nom: `${r} : ${puits.length} puits (il en faudra un seul : la place du marché)`, p: puits[0] ? [puits[0].x, puits[0].y] : undefined });
+    if (puits.length !== 1) manque.push({ nom: `${r} : ${puits.length} puits (il en faut un seul : la place du marché)`, p: puits[0] ? [puits[0].x, puits[0].y] : undefined });
   }
   out.push({ titre: 'Ce qui manque aux royaumes', vide: 'Chaque royaume a sa place, son étal, sa taverne, sa caserne, son siège et un puits.', items: manque });
   // Chaque camp : son feu, son butin, des lits, des embuscades (au camp le plus proche), un poste de guet.

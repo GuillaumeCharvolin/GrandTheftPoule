@@ -202,6 +202,16 @@ function dessinerDecor(ctx: CanvasRenderingContext2D, d: Decor, X: (x: number) =
       ctx.fillStyle = '#6b4a2b'; ctx.fillRect(x - 0.05 * U, y - 0.05 * U, 0.1 * U, 0.25 * U);
       ctx.fillStyle = '#2f5a2a'; ctx.beginPath(); ctx.arc(x, y - 0.2 * U, 0.45 * U, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#3f7a35'; ctx.beginPath(); ctx.arc(x - 0.1 * U, y - 0.28 * U, 0.25 * U, 0, Math.PI * 2); ctx.fill(); break;
+    // Les abris (on y dort gratuitement) et l'épave (les naufragés y arrivent).
+    case 'grange':
+      ctx.fillStyle = '#9b4a32'; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+      ctx.fillStyle = '#e3c27a'; ctx.fillRect(x - w * 0.15, y + h * 0.1, w * 0.3, h * 0.4); ctx.strokeRect(x - w * 0.15, y + h * 0.1, w * 0.3, h * 0.4); break;
+    case 'abri':
+      ctx.fillStyle = '#8b6a3f'; ctx.beginPath(); ctx.moveTo(x - 0.3 * U, y + 0.15 * U); ctx.lineTo(x, y - 0.2 * U); ctx.lineTo(x + 0.3 * U, y + 0.15 * U); ctx.closePath(); ctx.fill(); ctx.stroke(); break;
+    case 'paillasse': ctx.fillStyle = '#e3c27a'; ctx.fillRect(x - 0.2 * U, y - 0.1 * U, 0.4 * U, 0.2 * U); ctx.strokeRect(x - 0.2 * U, y - 0.1 * U, 0.4 * U, 0.2 * U); break;
+    case 'epave':
+      ctx.fillStyle = '#6b4a2b'; ctx.beginPath(); ctx.ellipse(x, y, 0.45 * U, 0.18 * U, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#3d2814'; ctx.beginPath(); ctx.moveTo(x - 0.1 * U, y); ctx.lineTo(x + 0.05 * U, y - 0.45 * U); ctx.stroke(); ctx.strokeStyle = '#2b2116'; break;
     case 'belvedere': case 'clocher':
       ctx.fillStyle = d.type === 'clocher' ? '#c9b48a' : '#8f8577'; ctx.beginPath(); ctx.arc(x, y, 0.25 * U, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); break;
     case 'chantier': ctx.setLineDash([6, 4]); ctx.strokeRect(x - w / 2, y - h / 2, w, h); ctx.setLineDash([]); break;

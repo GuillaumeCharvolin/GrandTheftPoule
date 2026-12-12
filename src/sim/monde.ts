@@ -14,6 +14,7 @@ import { avancerLoi, combatsDuJoueur, oublierFautes } from './loi';
 import { arrestations, avancerEmbuscades, deciderEmbuscades, misere, retours } from './bandes';
 import { avancerMonstres, sortieDesMonstres } from './monstres';
 import { eclaire } from './lumieres';
+import { enterrerLesButins } from './depots';
 import { combatsEntrePnj } from './combat';
 import { avancerRaids, escortes, declarerOuFaireLaPaix, gardesEnGuerre, humeurDesRois, lancerRaids } from './guerre';
 import { affairesDeLaPoule, convoitises, nouvellePoule, userPoule, voirLaPoule, type EtatPoule } from './poule';
@@ -43,7 +44,7 @@ export interface Monde {
     /** Une récolte à la main en cours (on tient E) : sa progression, de 0 à 1. */
     recolte: { id: IdObjet; progres: number } | null;
     /** La fatigue (100 : reposé ; décidé après les tests de la V2), le lit de la nuit, l'ivresse (en bières). */
-    fatigue: number; lit?: 'maison' | 'taverne' | 'terre' | null; ivresse: number;
+    fatigue: number; lit?: 'maison' | 'taverne' | 'abri' | 'terre' | null; ivresse: number;
     /** Un travail en cours (le temps file : récolter, ou travailler au chantier, jusqu'à une heure choisie). */
     travail?: { sorte: 'recolte' | 'chantier'; id?: IdObjet; chantier?: number; progres: number; gain: number; arret?: string } | null;
     /** Les portes de maisons qu'il a crochetées (jusqu'à quand elles restent ouvertes pour lui) ; ce qu'il est en train de faire (l'écran le dit). */
@@ -120,6 +121,7 @@ export function creerMonde(graine?: number): Monde {
     if (roi) economie.pouleChez = roi.p.id;
   }
   brancher(societe, economie);
+  enterrerLesButins(economie.depots, terrain.decors.filter((d) => d.type === 'butin').map((d): Pt => [d.x, d.y]), graine ?? 7);
   const m: Monde = {
     graine,
     terrain, navigation, habitants, economie, societe, horloge: nouvelleHorloge(),
@@ -228,7 +230,8 @@ export function unPas(m: Monde, pas: number): void {
 /** Au réveil : un lit (chez soi, à la taverne) repose tout ; par terre, à moitié (décidé après les tests de la V2). */
 function seReveiller(m: Monde): void {
   const j = m.joueur, F = REGLAGES.fatigue;
-  j.fatigue = j.lit === 'maison' || j.lit === 'taverne' ? 100 : Math.max(j.fatigue, F.parTerre);
+  // (Un abri — grange, abri, paillasse : gratuit, mieux que par terre ; déc. 2026.)
+  j.fatigue = j.lit === 'maison' || j.lit === 'taverne' ? 100 : Math.max(j.fatigue, j.lit === 'abri' ? F.abri : F.parTerre);
   if (j.lit === 'terre') annoncer(m, 'Tu as dormi par terre : tu te reposes mal.');
   j.lit = null;
 }

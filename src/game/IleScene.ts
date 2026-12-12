@@ -287,6 +287,8 @@ export class IleScene extends Phaser.Scene {
     const montrerVues = triche && m.triche.vues;
     this.tombes.clear();
     for (const d of this.monde.economie.depots.liste) {
+      // Un butin enterré : de la terre remuée, discrète (à qui la remarque).
+      if (d.sorte === 'butin') { const x = d.point[0] * PXU, y = d.point[1] * PXU, u = 0.03 * PXU; this.tombes.fillStyle(0x7a5a3a, 0.55).fillEllipse(x, y, u * 3.2, u * 1.8).fillStyle(0x5a3f26, 0.6).fillEllipse(x - u * 0.6, y - u * 0.2, u * 1.2, u * 0.6).fillEllipse(x + u * 0.7, y + u * 0.3, u * 0.9, u * 0.5); continue; }
       if (d.sorte !== 'tombe') continue;
       const x = d.point[0] * PXU, y = d.point[1] * PXU, u = 0.03 * PXU;
       if (this.monde.economie.pouleChez === `depot:${d.n}`) { this.tombes.fillStyle(0xf6d28a).fillCircle(x, y, u * 1.6).lineStyle(1.5, 0x3a2a10).strokeCircle(x, y, u * 1.6); continue; }

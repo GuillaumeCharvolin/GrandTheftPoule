@@ -7,7 +7,7 @@ import { ajouter, OBJETS, PALIER_OUTIL, place, retirer, compter, type IdObjet, t
 import { REGLAGES } from './reglages';
 
 export interface Depot {
-  n: number; sorte: 'tombe' | 'coffre'; nom: string; point: Pt; sac: Sac; bourse: number;
+  n: number; sorte: 'tombe' | 'coffre' | 'butin'; nom: string; point: Pt; sac: Sac; bourse: number;
   /** À qui il est : un habitant, « joueur », « royaume:… », ou personne (alors, qui le trouve le prend). */
   proprietaire: string | null;
   /** Le coffre d'une maison (son id). */
@@ -76,3 +76,13 @@ export const vide = (d: Depot): boolean => d.bourse <= 0 && !d.sac.cases.some(Bo
 export const contient = (d: Depot, id: IdObjet): number => compter(d.sac, id);
 /** Le palier d'un outil rangé comme objet (0 si ce n'en est pas un). */
 export const palierDeLObjet = (id: IdObjet): number => PALIER_OUTIL[id] ?? 0;
+
+/** Les butins enterrés (déc. 2026, décidé) : de l'or enfoui dès le départ (il compte dans l'or de l'île), à personne : à qui le trouve
+ *  et le déterre. La somme de chacun change avec la graine de la partie. */
+export function enterrerLesButins(ds: Depots, points: Pt[], graine: number): void {
+  const B = REGLAGES.butin;
+  points.forEach((p, i) => {
+    const k = Math.round(B.min + (B.max - B.min) * ((Math.sin((i + 1) * 12.9898 + graine * 78.233) * 43758.5453) % 1 + 1) % 1);
+    ds.liste.push({ n: ds.prochain++, sorte: 'butin', nom: 'un butin enterré', point: p, sac: sacDe(1), bourse: k, proprietaire: null });
+  });
+}

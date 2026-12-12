@@ -258,12 +258,18 @@ export function dormirALaTaverne(m: Monde, royaume: string): string {
   m.joueur.dort = true; m.joueur.lit = 'taverne';
   return `Tu prends un lit à la taverne (${prix} œufs d'or) : tu dors…`;
 }
-/** Dormir par terre, là où l'on est : on se repose mal. */
+/** Un abri tout proche (une grange, un abri, une paillasse : déc. 2026) : on y dort gratuitement, mieux que par terre. */
+export function abriIci(m: Monde): { nom: string } | null {
+  const j = m.joueur;
+  return m.terrain.decors.find((d) => ['grange', 'abri', 'paillasse'].includes(d.type) && Math.abs(j.x - d.x) <= d.w / 2 + 0.3 && Math.abs(j.y - d.y) <= d.h / 2 + 0.3) ?? null;
+}
+/** Dormir là où l'on est : par terre, on se repose mal ; à l'abri, mieux. */
 export function dormirParTerre(m: Monde): string {
   const h = lireHeure(m.horloge).heure;
   if (h >= 6 && h < REGLAGES.vie.heureCoucher) return `Trop tôt pour dormir (à partir de ${REGLAGES.vie.heureCoucher} h).`;
-  m.joueur.dort = true; m.joueur.lit = 'terre';
-  return 'Tu dors par terre… (on se repose mal)';
+  const abri = abriIci(m);
+  m.joueur.dort = true; m.joueur.lit = abri ? 'abri' : 'terre';
+  return abri ? `Tu dors à l'abri (${abri.nom}) : gratuit, et mieux que par terre.` : 'Tu dors par terre… (on se repose mal)';
 }
 /** Boire une bière (décidé après les tests de la V2) : moins fatigué, un peu nourri ; trop, et l'on est ivre. */
 export function boire(m: Monde): string {
@@ -467,11 +473,12 @@ export function depotIci(m: Monde): Depot | null {
   const mb = b && m.societe.maisons.find((x) => x.id === b.ref);
   if (b && mb && !mb.fonction) return coffreDe(m.economie.depots, mb.id, mb.stade, [b.x, b.y], mb.proprietaire);
   let best: Depot | null = null, d = 0.5;
-  for (const x of m.economie.depots.liste) { if (x.sorte !== 'tombe') continue; const dd = Math.hypot(x.point[0] - j.x, x.point[1] - j.y); if (dd < d) { d = dd; best = x; } }
+  for (const x of m.economie.depots.liste) { if (x.sorte === 'coffre') continue; const dd = Math.hypot(x.point[0] - j.x, x.point[1] - j.y); if (dd < d) { d = dd; best = x; } }
   return best;
 }
 /** Ce que E ferait au dépôt (pour l'écran). */
 export function texteDepot(m: Monde, d: Depot): string {
+  if (d.sorte === 'butin') return 'E : creuser (la terre a été remuée ici : un butin enterré ?)';
   if (d.sorte === 'coffre' && d.proprietaire !== 'joueur') return `E : fouiller ${d.nom}${d.bourse ? ` (${d.bourse} œufs d'or)` : ''} — ce n’est pas à toi : un vol (un dormeur à côté se réveille)`;
   if (d.sorte === 'coffre') return m.joueur.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture') ? 'E : ranger dans ton coffre (tout sauf la nourriture)' : 'E : reprendre ce qu’il y a dans ton coffre';
   const a = d.proprietaire === 'joueur' || d.proprietaire === null;
@@ -480,6 +487,12 @@ export function texteDepot(m: Monde, d: Depot): string {
 /** E au dépôt : ranger ou reprendre (son coffre) ; prendre (ce qui est à soi, ou à personne) ; sinon, c'est un vol, si on le voit. */
 export function utiliserDepot(m: Monde, d: Depot): string {
   const j = m.joueur;
+  // Un butin enterré (déc. 2026) : à qui le trouve.
+  if (d.sorte === 'butin') {
+    const { oeufs } = prendreAuDepot(m.economie.depots, d, j.sac, j, false);
+    annoncer(m, `⛏ Tu creuses… un butin enterré : ${oeufs} œufs d'or !`);
+    return '';
+  }
   if (d.sorte === 'coffre' && d.proprietaire !== 'joueur') {
     const { oeufs, objets } = prendreAuDepot(m.economie.depots, d, j.sac, j, false);
     const { vu } = crime(m, 'joueur', 'vol', [j.x, j.y], undefined, REGLAGES.loi.reveil);

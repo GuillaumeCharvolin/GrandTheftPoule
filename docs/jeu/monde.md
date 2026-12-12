@@ -10,7 +10,7 @@
 - **Les régions** (des contours) : **ce qui est dedans appartient** à leur propriétaire (un royaume, le comptoir, un camp ; la plus petite région qui en a un l'emporte), elles donnent **la couleur des toits** et leur **nom** (le bandeau, les panneaux). Une région sans propriétaire n'est qu'un nom (il n'y a plus de hameaux : supprimés, décidé déc. 2026).
 - **Les chemins** : **sentier ×1,2, chemin ×1,4, route ×1,6** la vitesse hors chemin (décidé, mesuré : aucun trajet de marchand ne traverse un camp) ; les PNJ les préfèrent (le coût d'une case de l'A* suit la vitesse). Le nom d'une **route** sert aux panneaux.
 - **Les parcelles** (champ, place, quai, fosse, carrière, et **la zone libre** : ni arbre ni roche, le sous-bois s'y ouvre en clairière ; un passage dans la montagne, une clairière en forêt, une cour), **les murailles** (portes, ouverte, épaisseur), **les bâtiments** (sorte, place, taille ou contour, lien `ref` vers pnj.json, palier de départ, qui y dort, travail, chef, creusé dans la roche). **Une embuscade appartient au camp le plus proche.** La tournée des herboristes passe par les coins d'herbes hors des camps.
-- **Les plages d'échouage** (`echouage` : les naufragés y arrivent). **Les noms** (décidé) : une référence à un autre jeu ou livre **seulement si le lieu ressemble vraiment à l'original** (Route Victoire, Route 1, le Pays de Dun, les Monts Brumeux, Le Poney Fringant). **Les choses à placer** (📌, pour l'éditeur seulement).
+- **Les épaves** (`epave`, sur les plages d'échouage : les naufragés y arrivent). **Les butins enterrés** (`butin`, déc. 2026) : de l'or enfoui dès le départ (compté dans l'or de l'île, la somme change avec la graine), de la terre remuée à qui la remarque : E pour creuser. **Les abris** (grange, abri, paillasse) : on y dort gratuitement, mieux que par terre. **Le puits** marque la place du marché (les étals juste à côté). **Les noms** (décidé) : une référence à un autre jeu ou livre **seulement si le lieu ressemble vraiment à l'original** (Route Victoire, Route 1, le Pays de Dun, les Monts Brumeux, Le Poney Fringant). **Les choses à placer** (📌, pour l'éditeur seulement).
 
 ## L'île
 - Les plaines à l'est (le château sur sa presqu'île, reliée par le pont-levis ; la plage d'arrivée au sud-est), le port à l'ouest (le trône sur un palais flottant ; les fosses de minerai, une par famille), les montagnes au nord (la roche est infranchissable hors des passages). Le comptoir de la guilde au carrefour du centre. Trois camps de bandits (le lac, le petit massif, la forêt noire), à l'écart des chemins.
@@ -43,10 +43,8 @@
 - Le travail reste dans le navigateur ; **télécharger** donne un fichier ; **`node scripts/appliquer-cartes.mjs <fichier>`** écrit `carte.json`. Si la carte du jeu a changé depuis les retouches, l'éditeur conseille de repartir d'elle (sinon le travail de Claude serait écrasé).
 
 ## Provisoire / à venir
-- **Les cartes à reprendre** (chemins incohérents avec les maisons et les ponts, chemins manquants) : **l'utilisateur les reprend avec l'éditeur de carte** (ci-dessous), Claude met ses cartes dans le jeu.
 - **La carte M** pour tous (grande, les zones découvertes ; en triche, toute l'île) ; à terme, un zoom sur un endroit.
-- Récolter au contact de la ressource (l'eau, l'arbre, le champ, la roche), ce qu'on peut récolter s'éclaire.
-- L'ennui en route : rencontres, voyageurs, bêtes en forêt.
+- Récolter au contact de la ressource ; ce qu'on peut récolter s'éclaire.
 
 ## Tests
 `tests/ile.test.ts` (la plage, chaque bâtiment par sa porte, les camps et les points de vue atteignables, les rivières par les ponts, la presqu'île et son pont-levis, la montagne, la vitesse, le bandeau, le temps), `tests/vue.test.ts`.

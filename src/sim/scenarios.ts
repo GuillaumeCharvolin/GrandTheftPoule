@@ -7,7 +7,7 @@ import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
 import { unPas, type Monde } from './monde';
 import { ajouter, compter, retirer } from './objets';
-import { maisonFermee, recolteIci } from './joueur';
+import { depotIci, maisonFermee, recolteIci, utiliserDepot } from './joueur';
 import { devenir } from './ordres';
 import { depotDeLaPoule, donner } from './poule';
 import { REGLAGES } from './reglages';
@@ -413,6 +413,21 @@ export const SCENARIOS: Scenario[] = [
       return b ? [b.x, b.y] : null;
     },
     promet: { quoi: 'la nuit, on voit comme de jour près du brasero, et peu ailleurs', heures: 1, vrai: (m, p: [number, number] | null) => !!p && porteeIci(m, p[0], p[1] + 0.5) === REGLAGES.portee.normale && porteeIci(m, p[0] - 5, p[1] + 4) === REGLAGES.portee.reduite },
+  },
+  {
+    id: 'butin', titre: 'Un butin enterré, et un abri pour la nuit', systeme: 'monde.md',
+    observer: [
+      "Tu es à côté d'un butin enterré : de la terre remuée, discrète. Dix-neuf sont cachés sur l'île ; leur or compte dans l'or de départ, et il est à qui le trouve.",
+      "E : creuser. Puis, le soir venu, cherche une grange (la grange de la plage, celle des moulins) : N, « Dormir ici, à l'abri » : gratuit, et l'on se repose mieux que par terre.",
+      "Les naufragés (et toi) arrivent près d'une épave, sur une plage d'échouage.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 9);
+      const b = m.economie.depots.liste.filter((d) => d.sorte === 'butin').sort((p, q) => Math.hypot(p.point[0] - m.joueur.x, p.point[1] - m.joueur.y) - Math.hypot(q.point[0] - m.joueur.x, q.point[1] - m.joueur.y))[0];
+      if (b) { m.joueur.x = b.point[0] + 0.2; m.joueur.y = b.point[1]; m.joueur.enHaut = null; }
+      return b ?? null;
+    },
+    promet: { quoi: 'creuser rapporte l\'or du butin', heures: 1, vrai: (m, b) => { if (!b) return false; const d = depotIci(m); if (!d || d !== b) return false; const avant = m.joueur.bourse; utiliserDepot(m, d); return m.joueur.bourse > avant; } },
   },
 ];
 

@@ -146,10 +146,11 @@ export function creerEconomie(t: Terrain, habitants: Habitant[]): Economie {
   }
   // Les places de marché : chaque marchand y pose son étal (décidé après les tests de la V1) ; au comptoir, l'étal de l'auberge.
   const placesDeMarche: Partial<Record<Royaume, Pt>> = {};
-  for (const d of t.decors.filter((d) => d.type === 'etal')) {
+  // Le puits marque la place du marché (décidé, déc. 2026) : les étals se posent juste à côté ; sans puits, au premier étal posé.
+  for (const d of [...t.decors.filter((d) => d.type === 'puits'), ...t.decors.filter((d) => d.type === 'etal')]) {
     const roy = (d.carte === 'comptoir' ? 'hors' : d.carte) as Royaume;
     if (placesDeMarche[roy]) continue;
-    placesDeMarche[roy] = [d.x, d.y + 0.35];
+    placesDeMarche[roy] = d.type === 'puits' ? [d.x, d.y + 0.45] : [d.x, d.y + 0.35];
     if (roy === 'hors') boutiques.push({ id: 'marche_hors', nom: "Le marché du comptoir", royaume: roy, point: placesDeMarche[roy]!, stock: {}, caisse: 0, achete: TOUT, vend: TOUT, recettes: [], marche: true, tenanciers: [], heures: {} });
   }
   // L'armurerie de chaque caserne (V2) : quelques épées au départ ; le capitaine la tient.

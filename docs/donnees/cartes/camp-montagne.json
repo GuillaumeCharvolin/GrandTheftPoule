@@ -3,10 +3,10 @@
  "titre": "Le camp des montagnes — sous-carte n° 1",
  "sous_titre": "Proposition de Claude, à commenter. Les bandits des montagnes vivent dans des grottes du petit massif, près de la source de la rivière des moulins. Ils gardent des moutons sur les pentes. Le butin est au fond de la grotte du chef. Le chemin 5 passe en contrebas, à l'ouest.",
  "vue": [
-  63,
-  21,
+  53,
+  18,
   22,
-  18
+  20
  ],
  "echelle": 40,
  "royaumes": [
@@ -22,20 +22,80 @@
  "zones_libres": [
   [
    [
-    72.0,
-    25.2
+    56.59,
+    28.83
    ],
    [
-    77.6,
-    25.2
+    63.85,
+    28.4
    ],
    [
-    77.6,
-    29.0
+    64.71,
+    34.12
    ],
    [
-    72.0,
-    29.0
+    59.13,
+    32.1
+   ]
+  ],
+  [
+   [
+    71.75,
+    26.84
+   ],
+   [
+    71.39,
+    27.23
+   ],
+   [
+    70.76,
+    27.29
+   ],
+   [
+    70.31,
+    26.7
+   ],
+   [
+    70.6,
+    26.06
+   ],
+   [
+    71.16,
+    25.92
+   ],
+   [
+    71.66,
+    26.15
+   ]
+  ],
+  [
+   [
+    73.99,
+    32.48
+   ],
+   [
+    73.72,
+    32.77
+   ],
+   [
+    73.24,
+    32.82
+   ],
+   [
+    72.91,
+    32.38
+   ],
+   [
+    73.13,
+    31.89
+   ],
+   [
+    73.55,
+    31.79
+   ],
+   [
+    73.92,
+    31.96
    ]
   ]
  ],
@@ -43,8 +103,8 @@
   {
    "nom": "Le feu du camp",
    "type": "feu",
-   "x": 74.8,
-   "y": 28.0,
+   "x": 61.95,
+   "y": 31.17,
    "ref": "camp_montagne",
    "note": "devant les grottes, à l'abri du vent"
   },
@@ -52,8 +112,8 @@
    "nom": "La grotte du chef (et le butin)",
    "type": "grotte",
    "chef": true,
-   "x": 75.0,
-   "y": 26.2,
+   "x": 57.84,
+   "y": 29.44,
    "dort": [
     "gondebaud_peage"
    ],
@@ -62,14 +122,14 @@
   {
    "nom": "Le butin de la bande",
    "type": "coffre",
-   "x": 76.1,
-   "y": 26.6
+   "x": 57.25,
+   "y": 29.12
   },
   {
    "nom": "Grotte de Frida",
    "type": "grotte",
-   "x": 73.0,
-   "y": 26.6,
+   "x": 58.33,
+   "y": 30.56,
    "dort": [
     "frida_rocaille"
    ]
@@ -77,8 +137,8 @@
   {
    "nom": "La grande caverne",
    "type": "grotte",
-   "x": 77.0,
-   "y": 27.8,
+   "x": 63.95,
+   "y": 29.95,
    "dort": [
     "hagen_corniche",
     "sigebert_eboulis",
@@ -94,43 +154,43 @@
    "travail": "le petit massif (moutons)",
    "forme": [
     [
-     74.4,
-     30.2
+     54.7,
+     24.24
     ],
     [
-     77.0,
-     30.0
+     60.45,
+     22.38
     ],
     [
-     77.2,
-     32.6
+     61.81,
+     26.34
     ],
     [
-     74.6,
-     32.8
+     55.48,
+     26.82
     ]
    ]
   },
   {
    "nom": "Poste de guet du rocher",
    "type": "guet",
-   "x": 70.4,
-   "y": 30.6,
-   "note": "un éperon rocheux d'où l'on voit tout le chemin 5, de la montée jusqu'au pont-moulin"
+   "x": 65.4,
+   "y": 28.3,
+   "note": "un éperon au-dessus des gorges : les bandits y voient monter la route des plaines"
   },
   {
    "nom": "Embuscade du col",
    "type": "embuscade",
-   "x": 66.4,
-   "y": 30.6,
-   "note": "le chemin 5 monte entre deux rochers"
+   "x": 67,
+   "y": 25,
+   "note": "les gorges se resserrent ; la bande attend dans le renfoncement"
   },
   {
-   "nom": "Embuscade de la source",
+   "nom": "Embuscade du bas des gorges",
    "type": "embuscade",
-   "x": 73.6,
-   "y": 36.8,
-   "note": "là où le chemin 5 passe sous le massif"
+   "x": 71.2,
+   "y": 31.6,
+   "note": "à l'entrée des gorges, côté plaines ; la bande sort d'un renfoncement"
   }
  ],
  "chemins": [
@@ -138,19 +198,108 @@
    "sentier": true,
    "points": [
     [
-     74.8,
-     28.0
+     64.77,
+     22.98
     ],
     [
-     72.6,
+     64.03,
+     26.93
+    ],
+    [
+     61.83,
+     28.33
+    ],
+    [
+     59.11,
+     34.48
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     63.6,
+     32.2
+    ],
+    [
+     66.2,
+     32
+    ],
+    [
+     68.6,
+     31.6
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     67.4,
+     27.6
+    ],
+    [
+     66.2,
+     27.6
+    ],
+    [
+     65.4,
+     28.3
+    ],
+    [
+     64.2,
+     29.2
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     70.4,
+     32.4
+    ],
+    [
+     71.8,
+     31.2
+    ],
+    [
+     72.4,
+     29.8
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     68.9,
      29.2
     ],
     [
      70.4,
-     30.6
+     28.4
     ],
     [
-     69.0,
+     71,
+     27
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     71.2,
+     34.6
+    ],
+    [
+     72.8,
+     34
+    ],
+    [
+     73.6,
      32.6
     ]
    ]
@@ -159,12 +308,33 @@
    "sentier": true,
    "points": [
     [
-     74.8,
-     28.0
+     67.9,
+     25.6
     ],
     [
-     75.4,
-     30.2
+     69.6,
+     24.7
+    ],
+    [
+     70.2,
+     23.4
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     62.6,
+     19.2
+    ],
+    [
+     61.4,
+     21
+    ],
+    [
+     61.2,
+     22.6
     ]
    ]
   }
@@ -172,15 +342,15 @@
  "etiquettes": [
   {
    "texte": "le camp des montagnes",
-   "x": 74.8,
-   "y": 24.0,
+   "x": 60.74467570432334,
+   "y": 30.420628973590773,
    "gras": true
   }
  ],
  "notes": [
-  "Les grottes sont creusées dans la roche, au-dessus de la source : on n'y monte que par le sentier du camp.",
+  "Le camp est à l'intérieur des terres, entre la ville et la forêt qui descend vers le comptoir de la guilde : la bande va plus vite à la guilde.",
   "Le chef dort dans la grotte la plus profonde, avec le butin ; le lieutenant a la sienne ; les autres dorment ensemble dans la grande caverne.",
-  "Ils gardent des moutons sur les pentes, sous les grottes, et vendent la laine et la viande comme tout le monde.",
-  "Le poste de guet du rocher voit tout le chemin 5 : c'est le chemin entre les plaines et les montagnes, le plus surveillé par cette bande."
+  "Ils gardent des moutons sur leurs pâtures, au-dessus du camp, et vendent la laine et la viande comme tout le monde.",
+  "Les gorges (la route victoire) : la route des plaines monte en lacets, avec des renfoncements et des cavités ; la bande s'y embusque."
  ]
 }

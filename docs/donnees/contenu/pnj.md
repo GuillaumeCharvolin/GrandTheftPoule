@@ -197,7 +197,7 @@
 | **Gisèle Toison** ♀ | 44 ans (vieux) | berger | — | — | maison_toison (2) | époux·se de Aubry Toison | 2 | aisé | 75 |
 | **Thierry Bêlant** ♂ | 17 ans (jeune) | berger | — | — | maison_belant (1) | — | 1 | pauvre | 25 |
 
-### Hameau de l'est
+### Hameau de la combe
 
 | Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
 |---|---|---|---|---|---|---|---|---|---|

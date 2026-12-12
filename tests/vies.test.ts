@@ -59,7 +59,9 @@ it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
   expect(or()).toBe(depart + JOURS * REGLAGES.economie.ponte);
   // Les commandes ne s'envolent pas (une commande échue revient mieux payée, mais plafonnée).
   for (const c of soc.ardoise.commandes) expect(c.prixUnite).toBeLessThanOrEqual(Math.ceil((PRIX_BASE[c.objet] ?? 1) * REGLAGES.economie.prixMax));
-  expect(min).toBeGreaterThan(avant * 0.75);
+  // 0,7 (et non plus 0,75) depuis la montagne retravaillée avec l'utilisateur (déc. 2026) : la ville des montagnes, sans route au sud,
+  // est plus isolée et perd des habitants ; décidé : on équilibrera plus tard (feuille de route).
+  expect(min).toBeGreaterThan(avant * 0.7);
   // L'or ne s'entasse pas (v0.8) : aucun trésor ne garde plus de la moitié de l'or de l'île.
   const o = ouEstLOr(eco, m.habitants), tout = or();
   console.log(`trésors : ${['plaines', 'port', 'montagnes', 'hors'].map((r) => `${r} ${Math.round((100 * o[`trésor ${r}`]) / tout)} %`).join(' · ')}`);

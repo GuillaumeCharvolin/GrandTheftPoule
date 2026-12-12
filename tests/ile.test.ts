@@ -82,6 +82,23 @@ describe("l'île", () => {
     expect(solA(t, 49.07, 14.2)).toBe(Sol.Pont); // le pont du bras ouest, depuis la ville
   });
 
+  it("la salle du trône est creusée dans la montagne : la roche tout autour, l'entrée entre les deux cascades", () => {
+    expect(solA(t, 48.4, 9.4)).toBe(Sol.Roc); // entre la salle et la cascade ouest
+    expect(solA(t, 51.6, 9.4)).toBe(Sol.Roc); // entre la salle et la cascade est
+    expect(solA(t, 47.6, 9.6)).toBe(Sol.Riviere); // les cascades sortent de la roche, de part et d'autre
+    expect(solA(t, 52.4, 9.6)).toBe(Sol.Riviere);
+    expect(accessible(50, 10.6, 0.2)).toBe(true); // devant l'entrée
+  });
+
+  it("la montagne : falaises au nord-est, les gorges de la route des plaines, les antres (monstres à venir) qu'on atteint", () => {
+    expect(solA(t, 75, 15)).toBe(Sol.Roc); // l'ancienne bande d'herbe du nord-est
+    expect(solA(t, 85, 28)).toBe(Sol.Roc);
+    for (const [x, y] of [[73.4, 36.6], [68.9, 29.2], [66.2, 24.0], [60.3, 16.1]]) expect(accessible(x, y, 0.3), `gorges ${x};${y}`).toBe(true);
+    const antres = t.decors.filter((d) => d.type === 'antre');
+    expect(antres.length).toBeGreaterThanOrEqual(6);
+    expect(antres.filter((d) => !accessible(d.x, d.y, 0.9)).map((d) => `${d.x};${d.y}`)).toEqual([]);
+  });
+
   it('marcher : 40 unités à la minute pour le joueur (×4 après le premier essai)', () => {
     const c = { x: 84, y: 76 };
     const x0 = c.x;

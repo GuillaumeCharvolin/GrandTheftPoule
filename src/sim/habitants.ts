@@ -308,10 +308,25 @@ export function creerHabitants(t: Terrain, nv: Navigation, pl = creerPlaceur(t, 
 }
 
 /** Récolter du bois à la main, dans le bois le plus proche (le journalier, décidé). */
+/** Le bois le plus proche **à pied** (la montagne peut cacher un bois tout proche à vol d'oiseau) : parmi les arbres les plus proches, en des endroits différents, celui où l'on marche le moins. */
 function travailDeJournalier(t: Terrain, nv: Navigation, pres: Pt): Travail | null {
+  const arbres = t.arbres.filter((a) => a.sorte === 0).map((a) => ({ a, d: Math.hypot(a.x - pres[0], a.y - pres[1]) })).sort((u, v) => u.d - v.d);
+  const candidats: Pt[] = [];
+  for (const { a } of arbres) {
+    const p: Pt = [a.x, a.y + a.r + 0.1];
+    if (candidats.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 4)) continue;
+    candidats.push(p);
+    if (candidats.length >= 6) break;
+  }
   let best: Pt | null = null, d = Infinity;
-  for (const a of t.arbres) { if (a.sorte !== 0) continue; const dd = Math.hypot(a.x - pres[0], a.y - pres[1]); if (dd < d) { d = dd; best = [a.x, a.y + a.r + 0.1]; } }
-  return best ? { nom: 'le bois, à la main', facon: 'lieu', points: [pointPraticable(nv, best[0], best[1], 2) ?? best] } : null;
+  for (const c of candidats) {
+    const point = pointPraticable(nv, c[0], c[1], 2) ?? c;
+    const ch = trouverChemin(nv, pres, point);
+    const l = ch ? ch.reduce((s, q, i) => s + (i ? Math.hypot(q[0] - ch[i - 1][0], q[1] - ch[i - 1][1]) : 0), 0) : Infinity;
+    if (l < d) { d = l; best = point; }
+  }
+  best ??= candidats[0] ?? null;
+  return best ? { nom: 'le bois, à la main', facon: 'lieu', points: [best] } : null;
 }
 
 function rotation<T>(l: T[], r: number): T[] { if (!l.length) return l; const k = r % l.length; return [...l.slice(k), ...l.slice(0, k)]; }

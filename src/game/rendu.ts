@@ -160,6 +160,11 @@ function dessinerDecor(ctx: CanvasRenderingContext2D, d: Decor, X: (x: number) =
       ctx.fillStyle = '#3f6b35'; ctx.beginPath(); ctx.arc(x, y, 0.4 * U, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#a7743f'; ctx.fillRect(x - 0.15 * U, y - 0.12 * U, 0.3 * U, 0.24 * U); ctx.strokeRect(x - 0.15 * U, y - 0.12 * U, 0.3 * U, 0.24 * U);
       ctx.fillStyle = d.chef ? '#9b3b2a' : '#7a5233'; ctx.fillRect(x - 0.17 * U, y - 0.16 * U, 0.34 * U, 0.06 * U); break;
+    case 'antre':
+      // Un antre de monstres (les monstres viendront plus tard) : une grotte sombre, deux yeux rouges.
+      ctx.fillStyle = '#6e665b'; ctx.beginPath(); ctx.ellipse(x, y, 0.5 * U, 0.4 * U, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#0d0b09'; ctx.beginPath(); ctx.ellipse(x, y, 0.3 * U, 0.26 * U, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#e0302a'; ctx.fillRect(x - 0.1 * U, y - 0.13 * U, 2, 2); ctx.fillRect(x + 0.06 * U, y - 0.13 * U, 2, 2); break;
     case 'grotte':
       ctx.fillStyle = '#8f8577'; ctx.beginPath(); ctx.ellipse(x, y, 0.45 * U, 0.35 * U, 0, Math.PI, 0); ctx.fill();
       ctx.fillStyle = '#1e1a15'; ctx.beginPath(); ctx.ellipse(x, y, 0.22 * U, 0.2 * U, 0, Math.PI, 0); ctx.fill(); break;

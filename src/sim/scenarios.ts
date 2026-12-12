@@ -14,6 +14,7 @@ import { REGLAGES } from './reglages';
 import { quitterSaPlace } from './societe';
 import { batir, commencerTournees, projetsDuRoi } from './societe/pouvoir';
 import { lireHeure } from './temps';
+import { trouverChemin } from './chemins';
 
 export interface Scenario {
   id: string; titre: string;
@@ -287,6 +288,38 @@ export const SCENARIOS: Scenario[] = [
       return null;
     },
     promet: { quoi: 'rien ne casse (à jouer à la main)', heures: 1, vrai: () => true },
+  },
+  {
+    id: 'montagne-gorges', titre: 'La montagne : les gorges de la route des plaines', systeme: 'monde.md',
+    observer: [
+      "Tu es en bas des gorges (la « route victoire »), en venant des plaines. Monte vers la ville des montagnes.",
+      "La route grimpe en lacets ; partout, des renfoncements et des cavités. Les bandits s'embusquent à l'entrée des renfoncements (le bas des gorges, le col) ; leur poste de guet est sur un éperon, au-dessus.",
+      "Près de la porte est, des grottes s'ouvrent : les antres des monstres (des places réservées, les monstres viendront plus tard).",
+    ],
+    preparer: (m) => { jusqua(m, 1, 9); m.joueur.x = 73.4; m.joueur.y = 36.7; m.joueur.enHaut = null; return null; },
+    promet: { quoi: 'on monte à pied des plaines à la porte est', heures: 1, vrai: (m) => !!trouverChemin(m.navigation, [73.4, 36.7], [60.3, 16.1]) },
+  },
+  {
+    id: 'montagne-ouest', titre: "La montagne : les hameaux, leurs prés et l'alpage", systeme: 'monde.md',
+    observer: [
+      "Tu es dans la combe, au matin : le hameau de la combe et sa bergerie. Le chemin du port arrive par là.",
+      "Trois prés entre les montagnes, reliés par des sentiers : la combe, le pré du hameau de l'ouest (puis la porte ouest de la ville), l'alpage en hauteur (les moutons).",
+      "La tour de guet, sur son éperon, voit l'alpage et la combe ; au-dessus de l'alpage et dans la roche, deux antres (les monstres descendront de là, plus tard).",
+    ],
+    preparer: (m) => { jusqua(m, 1, 9); m.joueur.x = 35.4; m.joueur.y = 22.9; m.joueur.enHaut = null; return null; },
+    promet: {
+      quoi: 'les bergers de la combe gardent leur bergerie', heures: 4,
+      vrai: (m) => m.habitants.some((h) => !h.eco.mort && h.p.travail === 'prairie de la combe' && Math.hypot(h.x - 34.5, h.y - 21.4) < 1.6),
+    },
+  },
+  {
+    id: 'montagne-trone', titre: 'La salle du trône, creusée dans la montagne', systeme: 'monde.md',
+    observer: [
+      "Tu es devant la salle du trône des montagnes : elle est creusée dans la roche, on n'y entre que par devant.",
+      "Les deux cascades sortent de la montagne, à gauche et à droite de l'entrée.",
+    ],
+    preparer: (m) => { jusqua(m, 1, 10); m.joueur.x = 50; m.joueur.y = 11.2; m.joueur.enHaut = null; return null; },
+    promet: { quoi: "on va à pied de la ville jusqu'à l'entrée", heures: 1, vrai: (m) => !!trouverChemin(m.navigation, [52, 17.6], [50, 10.6]) },
   },
 ];
 

@@ -247,6 +247,8 @@ export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES 
 
   // ─── 8. Les bâtiments (murs, sol, porte) et les petits objets ───
   const batiments: BatimentPose[] = [], decors: Decor[] = [], bateaux: Bateau[] = [], pointsDeVue: PointDeVue[] = [];
+  /** Les cases des bâtiments creusés dans la roche (hors de leur porte) : elles n'ouvrent pas la montagne autour d'elles. */
+  const creuses = new Uint8Array(n * n);
   const marcheSur = (s: number) => [Sol.Chemin, Sol.Sentier, Sol.Place, Sol.Quai, Sol.Pont, Sol.PorteMur].includes(s);
   const poser = (b: Batiment, ou: string, carte: string, toit?: string) => {
     const w = b.w ?? 0.9, h = b.h ?? 0.7, rond = b.type === 'tour';
@@ -273,8 +275,10 @@ export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES 
       let bord: boolean;
       if (rond) { const r = Math.hypot(x - b.x, y - b.y); if (r > w / 2) return; bord = r > w / 2 - e; }
       else bord = x < b.x - w / 2 + e || x > b.x + w / 2 - e || y < b.y - h / 2 + e || y > b.y + h / 2 - e;
-      const pres = Math.hypot(x - meilleur.p[0], y - meilleur.p[1]) <= T * 1.6;
+      // La porte : un carré autour de son point (au moins trois cases de large, même si le point tombe entre deux rangées de cases).
+      const pres = Math.abs(x - meilleur.p[0]) <= T * 1.6 && Math.abs(y - meilleur.p[1]) <= T * 1.6;
       set(i, j, bord ? (pres ? Sol.PorteBat : Sol.MurBat) : Sol.SolBat);
+      if (b.creuse && !(bord && pres)) creuses[j * n + i] = 1;
     });
     if (rond) pointsDeVue.push({ x: b.x, y: b.y, nom: b.nom });
   };
@@ -295,7 +299,7 @@ export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES 
   // Ce que l'île place seule : les moulins (à côté de leur pont), la salle du trône, la barque de la plage.
   for (const l of data.lieux) {
     if (l.type === 'moulin') poser({ nom: `Le moulin ${l.id.slice(-1)}`, type: 'moulin', x: l.x, y: l.y, w: 0.8, h: 0.7, ref: l.id }, 'Royaume des plaines', 'plaines');
-    if (l.type === 'trone') poser({ nom: 'La salle du trône', type: 'trone', x: l.x, y: l.y, w: 2.4, h: 1.6, ref: 'donjon_montagnes' }, 'Royaume des montagnes', 'montagnes');
+    if (l.type === 'trone') poser({ nom: 'La salle du trône', type: 'trone', x: l.x, y: l.y, w: 2.4, h: 1.6, ref: 'donjon_montagnes', creuse: l.creuse }, 'Royaume des montagnes', 'montagnes');
     if (l.type === 'bateau' && l.y > 80) bateaux.push({ x: l.x, y: l.y, grand: false, nom: 'La barque échouée', carte: 'ile' });
   }
 
@@ -314,7 +318,7 @@ export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES 
     const dist = new Int16Array(nc * nc).fill(-1), file = new Int32Array(nc * nc);
     let a = 0, b = 0;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      if (!graine.has(sol[j * n + i]) && !obstacle[j * n + i]) continue;
+      if ((!graine.has(sol[j * n + i]) && !obstacle[j * n + i]) || creuses[j * n + i]) continue;
       const c = Math.floor(j / C) * nc + Math.floor(i / C);
       if (dist[c] < 0) { dist[c] = 0; file[b++] = c; }
     }

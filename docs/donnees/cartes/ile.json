@@ -61,114 +61,202 @@
    ],
    "forme": [
     [
-     25,
-     14
+     23.58,
+     13
     ],
     [
-     31,
-     8
+     31.58,
+     6
     ],
     [
-     40,
-     5
+     38.81,
+     2.57
     ],
     [
-     50,
-     4
+     48.89,
+     0.25
     ],
     [
      60,
-     5
+     -1
     ],
     [
-     69,
+     72,
+     2
+    ],
+    [
+     83,
      8
     ],
     [
-     75,
-     14
+     92,
+     17
     ],
     [
-     73,
-     22
+     97,
+     27
     ],
     [
-     64,
-     25
+     95,
+     33
     ],
     [
-     56,
-     23
+     86,
+     35.6
     ],
     [
-     50,
-     26
+     83,
+     33
     ],
     [
-     44,
-     23
+     79.6,
+     27.2
     ],
     [
-     36,
-     25
+     76.5,
+     22.5
     ],
     [
-     27,
-     22
+     72.23,
+     21.84
+    ],
+    [
+     66.29,
+     24.11
+    ],
+    [
+     60.36,
+     27.05
+    ],
+    [
+     54.26,
+     27.37
+    ],
+    [
+     46.89,
+     27.37
+    ],
+    [
+     39.35,
+     26.42
+    ],
+    [
+     22.32,
+     20.28
     ]
    ]
   },
   {
-   "id": "prairie_o",
-   "nom": "prairie",
+   "id": "pre_ouest",
+   "nom": "le pré du hameau de l'ouest",
    "type": "prairie",
    "forme": [
     [
-     31,
-     15
+     33.2,
+     13.6
     ],
     [
-     37,
-     13
+     35.6,
+     12.4
     ],
     [
-     42,
-     16
+     38.6,
+     12.6
     ],
     [
-     40,
+     41.4,
+     13.8
+    ],
+    [
+     42.4,
+     15.6
+    ],
+    [
+     41.6,
+     17.6
+    ],
+    [
+     38.8,
+     18.3
+    ],
+    [
+     35.4,
+     18
+    ],
+    [
+     33.4,
+     16.4
+    ]
+   ]
+  },
+  {
+   "id": "combe",
+   "nom": "la combe",
+   "type": "prairie",
+   "forme": [
+    [
+     32.6,
+     20.4
+    ],
+    [
+     34.8,
+     19.3
+    ],
+    [
+     37.6,
+     19.6
+    ],
+    [
+     38.8,
      21
+    ],
+    [
+     38,
+     22.8
+    ],
+    [
+     35.4,
+     23.6
     ],
     [
      33,
-     21
+     23
     ]
    ]
   },
   {
-   "id": "prairie_e",
-   "nom": "prairie",
+   "id": "alpage",
+   "nom": "l'alpage",
    "type": "prairie",
+   "note": "les moutons de la montagne ; les monstres descendent des hauteurs (à venir)",
    "forme": [
     [
-     58,
-     16
-    ],
-    [
-     63,
+     26.2,
      13
     ],
     [
-     69,
-     15
+     28.4,
+     11.6
     ],
     [
-     67,
-     21
+     31,
+     11.9
     ],
     [
-     60,
-     21
+     31.9,
+     14
+    ],
+    [
+     31.1,
+     16.1
+    ],
+    [
+     28.6,
+     16.8
+    ],
+    [
+     26.4,
+     15.6
     ]
    ]
   },
@@ -182,36 +270,36 @@
    ],
    "forme": [
     [
-     66,
-     27
+     51.22,
+     30.01
     ],
     [
-     72,
-     23
+     70.07,
+     14.68
     ],
     [
-     80,
-     22
+     76.5,
+     21.96
     ],
     [
-     87,
-     25
+     80.66,
+     27.81
     ],
     [
-     89,
-     31
+     81.92,
+     31.18
     ],
     [
-     84,
-     35
+     83.86,
+     35.37
     ],
     [
-     77,
-     35
+     76.86,
+     35.37
     ],
     [
-     69,
-     33
+     65.09,
+     36.13
     ]
    ]
   },
@@ -341,28 +429,28 @@
    ],
    "forme": [
     [
-     60,
-     38
+     51.46,
+     32.95
     ],
     [
-     63.5,
-     36.5
+     51.81,
+     30.81
     ],
     [
-     67.5,
-     37.5
+     59.55,
+     34
     ],
     [
-     69,
-     41.5
+     68.17,
+     38.18
     ],
     [
-     66,
-     44.5
+     65.75,
+     44.95
     ],
     [
-     61.5,
-     43.5
+     53.62,
+     46.55
     ]
    ]
   },
@@ -491,6 +579,29 @@
      46
     ]
    ]
+  },
+  {
+   "id": "patures_bandits",
+   "nom": "les pâtures de la bande",
+   "type": "prairie",
+   "forme": [
+    [
+     54.7,
+     24.24
+    ],
+    [
+     60.45,
+     22.38
+    ],
+    [
+     61.81,
+     26.34
+    ],
+    [
+     55.48,
+     26.82
+    ]
+   ]
   }
  ],
  "rivieres": [
@@ -499,8 +610,8 @@
    "largeur": 0.7,
    "points": [
     [
-     47.5,
-     7
+     47.6,
+     8.9
     ],
     [
      47.5,
@@ -517,8 +628,8 @@
    "largeur": 0.7,
    "points": [
     [
-     52.5,
-     7
+     52.4,
+     8.9
     ],
     [
      52.5,
@@ -581,44 +692,44 @@
    ],
    "points": [
     [
-     78,
-     30
+     72.55,
+     24.88
     ],
     [
      79,
-     36
+     35.96
     ],
     [
      81.5,
-     43
+     42.96
     ],
     [
      83.5,
-     51
+     50.96
     ],
     [
      83,
-     58
+     57.96
     ],
     [
      78,
-     63.5
+     63.46
     ],
     [
      68,
-     67
+     66.96
     ],
     [
      55,
-     69
+     68.96
     ],
     [
      44,
-     69.5
+     69.46
     ],
     [
      36,
-     68
+     67.96
     ]
    ]
   },
@@ -652,19 +763,20 @@
    "nom": "Salle du trône",
    "x": 50,
    "y": 9.5,
-   "note": "creusée dans la montagne, entrée entre deux cascades"
+   "note": "creusée dans la montagne : seule l'entrée s'ouvre, entre les deux cascades",
+   "creuse": true
   },
   {
    "id": "cascade_o",
    "type": "cascade",
-   "x": 47.5,
-   "y": 11
+   "x": 47.6,
+   "y": 9.8
   },
   {
    "id": "cascade_e",
    "type": "cascade",
-   "x": 52.5,
-   "y": 11
+   "x": 52.4,
+   "y": 9.8
   },
   {
    "id": "montagnes",
@@ -710,27 +822,27 @@
    "id": "hameau_mo",
    "type": "hameau",
    "nom": "hameau de l'ouest",
-   "x": 38.5,
-   "y": 16
+   "x": 38.6,
+   "y": 15.4
   },
   {
    "id": "hameau_me",
    "type": "hameau",
-   "nom": "hameau de l'est",
-   "x": 61.5,
-   "y": 16
+   "nom": "hameau de la combe",
+   "x": 35.6,
+   "y": 21.4
   },
   {
    "id": "moutons_o",
    "type": "moutons",
-   "x": 34,
-   "y": 21
+   "x": 28.8,
+   "y": 14.2
   },
   {
    "id": "moutons_e",
    "type": "moutons",
-   "x": 66,
-   "y": 21
+   "x": 58.21,
+   "y": 24.9
   },
   {
    "id": "port",
@@ -792,7 +904,7 @@
    "maisons": 13,
    "rayon": 2.4,
    "etiquette": [
-    84.0,
+    84,
     70.8
    ],
    "note": "le premier royaume du joueur ; très grand ; moulins et blé le long de la rivière, puis la petite ville et le château ; bois, blé ; les meilleurs outilleurs"
@@ -903,7 +1015,7 @@
    "nom": "bandits du lac (pêcheurs)",
    "etiquette": [
     17.4,
-    25.0
+    25
    ],
    "note": "un seul camp, sur la rive nord : des tentes, des bateaux où l'on dort, un petit port"
   },
@@ -924,8 +1036,8 @@
    "id": "camp_montagne",
    "type": "camp",
    "nom": "bandits des montagnes",
-   "x": 74.5,
-   "y": 27.5
+   "x": 60.04050732630529,
+   "y": 30.222581617273196
   }
  ],
  "routes": [
@@ -1009,7 +1121,7 @@
      48.6
     ],
     [
-     47.0,
+     47,
      47.4
     ],
     [
@@ -1071,65 +1183,27 @@
      30
     ],
     [
-     33,
-     23
+     31.4,
+     25.4
     ],
     [
-     38.5,
-     17
+     34,
+     22.4
+    ],
+    [
+     36.4,
+     19.2
+    ],
+    [
+     38.4,
+     16.6
     ]
    ],
    "nature": "Dans la forêt du nord : un chemin de collines, plus large et plus clair ; on voit loin sur les crêtes, mal dans les creux ; il longe le lac."
   },
   {
-   "numero": 4,
-   "nom": "Port ↔ montagnes par le marécage et le village marchand, en remontant la grande rivière.",
-   "etiquette": [
-    47.6,
-    34.5
-   ],
-   "points": [
-    [
-     30,
-     54.5
-    ],
-    [
-     37,
-     50.5
-    ],
-    [
-     44,
-     48.6
-    ],
-    [
-     46.0,
-     44.0
-    ],
-    [
-     47,
-     40
-    ],
-    [
-     48,
-     30
-    ],
-    [
-     48.5,
-     25
-    ],
-    [
-     48.2,
-     22.05
-    ],
-    [
-     49.3,
-     20.6
-    ]
-   ]
-  },
-  {
    "numero": 5,
-   "nom": "Plaines ↔ montagnes : un pont-moulin, puis on remonte près de la source et des bandits des montagnes.",
+   "nom": "Plaines ↔ montagnes : un pont-moulin, puis les gorges (la route victoire), pleines de renfoncements où guettent les bandits des montagnes.",
    "etiquette": [
     68,
     32.2
@@ -1156,20 +1230,56 @@
      38.5
     ],
     [
-     71,
-     35.5
+     73.4,
+     36.6
     ],
     [
-     65,
-     29
+     71.2,
+     34.6
     ],
     [
-     62,
+     70.4,
+     32.4
+    ],
+    [
+     68.6,
+     31.4
+    ],
+    [
+     68.9,
+     29.2
+    ],
+    [
+     67.4,
+     27.6
+    ],
+    [
+     67.9,
+     25.6
+    ],
+    [
+     66.2,
+     24
+    ],
+    [
+     64.6,
+     22.8
+    ],
+    [
+     63.4,
      21
     ],
     [
-     61.5,
+     62.6,
+     19.2
+    ],
+    [
+     61.4,
      17
+    ],
+    [
+     60.3,
+     16.1
     ]
    ]
   },
@@ -1203,33 +1313,16 @@
    "nom": "hameaux ↔ ville des montagnes",
    "points": [
     [
-     38.5,
-     16
+     38.4,
+     16.6
     ],
     [
-     45.25,
-     18.6
+     41.4,
+     16.4
     ],
     [
-     48.5,
-     18.5
-    ]
-   ]
-  },
-  {
-   "nom": "hameaux ↔ ville des montagnes",
-   "points": [
-    [
-     61.5,
-     16
-    ],
-    [
-     54.75,
-     18.6
-    ],
-    [
-     51.5,
-     18.5
+     44.6,
+     16.6
     ]
    ]
   }

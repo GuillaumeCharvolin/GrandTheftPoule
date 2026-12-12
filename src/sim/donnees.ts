@@ -14,7 +14,7 @@ import type { Pt } from './geo';
 export interface Riviere { nom: string; largeur: number; points: Pt[] }
 interface Zone { id: string; nom: string; type: string; forme: Pt[] }
 interface Route { numero?: number; nom: string; points: Pt[] }
-interface Lieu { id: string; type: string; nom?: string; x: number; y: number; angle?: number; couleur?: string }
+interface Lieu { id: string; type: string; nom?: string; x: number; y: number; angle?: number; couleur?: string; /** Creusé dans la roche (la salle du trône) : seule sa porte ouvre sur la montagne. */ creuse?: boolean }
 interface Eau { id: string; type: string; nom?: string; cx: number; cy: number; rx: number; ry: number; embouchure?: number; /** Un contour libre (dessiné à l'éditeur) : il remplace l'ellipse. */ forme?: Pt[] }
 export interface IleData {
   ile: { cx: number; cy: number; r: number; presquiles: { angle: number; largeur: number; longueur: number }[]; rochers: [number, number][]; plage: [number, number]; /** La côte dessinée à l'éditeur : elle remplace le cercle irrégulier. */ contour?: Pt[] };
@@ -25,6 +25,8 @@ export interface Batiment {
   nom: string; type: string; x: number; y: number; w?: number; h?: number;
   ref?: string; stade?: number; forme?: Pt[]; chef?: boolean; drapeau?: string;
   travail?: string; dort?: string[];
+  /** Creusé dans la roche : la montagne reste infranchissable tout autour, sauf devant la porte. */
+  creuse?: boolean;
 }
 interface Muraille { points: Pt[]; portes?: Pt[]; ouverte?: boolean; epaisseur?: number }
 interface SousCarte {

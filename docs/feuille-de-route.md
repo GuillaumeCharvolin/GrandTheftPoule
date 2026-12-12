@@ -17,7 +17,8 @@
 7. ✅ **La loi** : se rendre au contact d'un garde ; arrêté, on perd tout ; les maisons fermées, le coffre qu'on crochète ; l'escorte des prisonniers ; riposter selon ses traits ; l'armurerie privée.
 8. ✅ **Le temps du joueur** : travailler / récolter en accéléré (un mini-jeu plus tard) ; la fatigue (payer son lit) ; la bière.
 9. **Les rôles lisibles** (fait : les repères du rôle dans le coin, le rassemblement des raids ; reste : les étapes des ambitions, **l'utilité des nobles**, à concevoir ensemble).
-10. **L'ennui en route** : rencontres, voyageurs, bêtes en forêt (les gardes les repoussent, les épées s'usent).
+10. **L'ennui en route** : rencontres, voyageurs, bêtes en forêt (les gardes les repoussent, les épées s'usent). **Les monstres** (décidé avec l'utilisateur) : ils sortent des antres déjà posés sur la carte (les deux flancs de la montagne, le pied du petit massif) et attaquent les habitants ; la tour de guet de l'alpage les voit venir.
+11. **Les cartes reprises par l'utilisateur** : la montagne est faite (déc. 2026) ; les autres régions suivront à l'éditeur. *Conséquences notées, à reprendre plus tard (décidé)* : la ville des montagnes, sans route au sud, est plus isolée et perd des habitants dans la simulation (33 au jour 100 au lieu de 47 ; test de garde assoupli à 70 %) ; le plus court de la guilde à la ville passe par le bois et le camp des bandits (l'utilisateur s'en occupera : les sentiers seront plus lents que les routes, les marchands garderont la route).
 
 ## Ensuite (la V2, dans l'ordre décidé)
 | Bloc | Ce qu'il ajoute |

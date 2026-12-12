@@ -26,7 +26,7 @@
    "type": "chateau",
    "x": 101.3,
    "y": 61.2,
-   "w": 2.0,
+   "w": 2,
    "h": 1.6,
    "ref": "chateau_plaines",
    "drapeau": "#a07a1e",
@@ -36,9 +36,9 @@
    "nom": "Caserne et cachot (dans la cour)",
    "type": "caserne",
    "x": 98.6,
-   "y": 59.0,
+   "y": 59,
    "w": 1.6,
-   "h": 1.0,
+   "h": 1,
    "ref": "caserne_plaines",
    "drapeau": "#a07a1e"
   },
@@ -47,7 +47,7 @@
    "type": "maison",
    "stade": 2,
    "x": 98.6,
-   "y": 63.0,
+   "y": 63,
    "ref": "maison_hautepierre"
   },
   {
@@ -56,7 +56,7 @@
    "x": 94.4,
    "y": 59.6,
    "w": 1.6,
-   "h": 1.0,
+   "h": 1,
    "ref": "taverne_plaines",
    "etiquette": true,
    "note": "à deux pas du pont-levis ; la louée chaque matin ; l'ardoise ; les lits des journaliers"
@@ -85,7 +85,7 @@
    "nom": "Maison Copeau",
    "type": "maison",
    "stade": 2,
-   "x": 92.0,
+   "x": 92,
    "y": 63.3,
    "ref": "maison_copeau"
   },
@@ -102,7 +102,7 @@
    "nom": "Maison Tenaille",
    "type": "maison",
    "stade": 2,
-   "x": 95.0,
+   "x": 95,
    "y": 63.3,
    "ref": "maison_tenaille"
   },
@@ -140,14 +140,14 @@
    "nom": "Moulin 3",
    "type": "repere",
    "x": 85.8,
-   "y": 59.0,
+   "y": 59,
    "ref": "moulin_3"
   },
   {
    "nom": "Maison Motte",
    "type": "maison",
    "stade": 2,
-   "x": 88.0,
+   "x": 88,
    "y": 42.6,
    "ref": "maison_motte"
   },
@@ -171,9 +171,9 @@
    "nom": "Maison Javelle",
    "type": "maison",
    "stade": 3,
-   "x": 88.0,
-   "y": 46.0,
-   "w": 1.0,
+   "x": 88,
+   "y": 46,
+   "w": 1,
    "h": 0.8,
    "ref": "maison_javelle"
   },
@@ -181,9 +181,9 @@
    "nom": "Maison Labêche",
    "type": "maison",
    "stade": 3,
-   "x": 90.0,
+   "x": 90,
    "y": 47.6,
-   "w": 1.0,
+   "w": 1,
    "h": 0.8,
    "ref": "maison_labeche"
   },
@@ -214,7 +214,7 @@
    "type": "maison",
    "stade": 1,
    "x": 89.5,
-   "y": 52.0,
+   "y": 52,
    "ref": "maison_libre_hameau_moulins"
   },
   {
@@ -231,7 +231,7 @@
    "stade": 3,
    "x": 89.9,
    "y": 54.8,
-   "w": 1.0,
+   "w": 1,
    "h": 0.8,
    "ref": "maison_petrin"
   },
@@ -240,7 +240,7 @@
    "type": "maison",
    "stade": 1,
    "x": 89.7,
-   "y": 57.0,
+   "y": 57,
    "ref": "maison_blutoir"
   },
   {
@@ -267,6 +267,13 @@
    "travail": "bois des plaines",
    "royaume": "plaines",
    "etiquette": true
+  },
+  {
+   "nom": "Antre des monstres (à venir)",
+   "type": "antre",
+   "x": 67.85,
+   "y": 37.3,
+   "note": "au pied du petit massif, à l'orée du bois"
   }
  ],
  "champs": [
@@ -307,7 +314,7 @@
      45.6
     ],
     [
-     72.0,
+     72,
      46.2
     ]
    ]
@@ -316,16 +323,16 @@
    "nom": "champ 3",
    "forme": [
     [
-     72.0,
-     47.0
+     72,
+     47
     ],
     [
-     81.0,
+     81,
      46.4
     ],
     [
      81.8,
-     50.0
+     50
     ],
     [
      72.2,
@@ -345,12 +352,12 @@
      51.2
     ],
     [
-     82.0,
+     82,
      54.4
     ],
     [
      72.4,
-     55.0
+     55
     ]
    ]
   },
@@ -362,7 +369,7 @@
      55.8
     ],
     [
-     82.0,
+     82,
      55.2
     ],
     [
@@ -371,7 +378,7 @@
     ],
     [
      72.8,
-     59.0
+     59
     ]
    ]
   },
@@ -379,8 +386,8 @@
    "nom": "champ 6",
    "forme": [
     [
-     73.0,
-     60.0
+     73,
+     60
     ],
     [
      80.6,
@@ -391,7 +398,7 @@
      62.2
     ],
     [
-     74.0,
+     74,
      62.4
     ]
    ]
@@ -410,7 +417,7 @@
      60.6
     ],
     [
-     95.0,
+     95,
      62.3
     ],
     [
@@ -423,19 +430,19 @@
  "douves": [
   [
    [
-    96.0,
-    57.0
+    96,
+    57
    ],
    [
     96.7,
-    57.0
+    57
    ],
    [
     96.7,
     64.6
    ],
    [
-    96.0,
+    96,
     64.6
    ]
   ]
@@ -474,7 +481,7 @@
   {
    "points": [
     [
-     96.0,
+     96,
      57.7
     ],
     [
@@ -502,7 +509,7 @@
      64.5
     ],
     [
-     96.0,
+     96,
      64.5
     ]
    ],
@@ -584,11 +591,11 @@
     ],
     [
      88.9,
-     49.0
+     49
     ],
     [
      88.9,
-     53.0
+     53
     ],
     [
      88.7,
@@ -604,7 +611,7 @@
    "points": [
     [
      81.5,
-     43.0
+     43
     ],
     [
      79.8,
@@ -615,8 +622,8 @@
   {
    "points": [
     [
-     83.0,
-     58.0
+     83,
+     58
     ],
     [
      81.8,
@@ -631,7 +638,7 @@
   {
    "points": [
     [
-     71.0,
+     71,
      56.8
     ],
     [
@@ -647,7 +654,7 @@
      60.2
     ],
     [
-     69.0,
+     69,
      59.6
     ],
     [

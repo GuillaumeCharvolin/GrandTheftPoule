@@ -367,8 +367,8 @@ function ajouterAPlacer(nom: string, forme: 'point' | 'zone' | 'ligne', points: 
 let outil: Outil = 'choisir';
 let trace: Pt[] = [];
 let souris: Pt | null = null;
-const TYPES_BATIMENT = ['maison', 'atelier', 'taverne', 'auberge', 'caserne', 'tour', 'guet', 'etal', 'puits', 'repere', 'feu', 'tente', 'cabane', 'grotte', 'coffre', 'enclos', 'barque', 'embuscade', 'halle', 'forge', 'tissage', 'herboristerie', 'capitainerie', 'chateau', 'palais', 'coupe', 'herbes', 'grand_bateau'];
-const SANS_TAILLE = new Set(['puits', 'repere', 'feu', 'embuscade', 'coffre', 'barque', 'herbes', 'coupe']);
+const TYPES_BATIMENT = ['maison', 'atelier', 'taverne', 'auberge', 'caserne', 'tour', 'guet', 'etal', 'puits', 'repere', 'feu', 'tente', 'cabane', 'grotte', 'antre', 'coffre', 'enclos', 'barque', 'embuscade', 'halle', 'forge', 'tissage', 'herboristerie', 'capitainerie', 'chateau', 'palais', 'coupe', 'herbes', 'grand_bateau'];
+const SANS_TAILLE = new Set(['puits', 'repere', 'feu', 'embuscade', 'coffre', 'barque', 'herbes', 'coupe', 'antre', 'grotte']);
 
 /** La sous-carte où tombe un point (son cadre). */
 function sousCarteDe(p: Pt): string | null {

@@ -16,17 +16,17 @@
   {
    "nom": "La salle du trône (le roi, la cour, l'intendance, le trésor)",
    "type": "repere",
-   "x": 50.0,
+   "x": 50,
    "y": 9.5,
    "ref": "donjon_montagnes"
   },
   {
    "nom": "Caserne et cachot",
    "type": "caserne",
-   "x": 47.3,
-   "y": 16.5,
-   "w": 1.8,
-   "h": 1.2,
+   "x": 57.22,
+   "y": 17.04,
+   "w": 2.46,
+   "h": 1.79,
    "ref": "caserne_montagnes",
    "drapeau": "#8a5a3c"
   },
@@ -34,8 +34,8 @@
    "nom": "Maison Lépierre",
    "type": "maison",
    "stade": 3,
-   "x": 46.9,
-   "y": 18.6,
+   "x": 55.99,
+   "y": 15.17,
    "w": 1.1,
    "h": 0.85,
    "ref": "maison_lepierre"
@@ -44,25 +44,25 @@
    "nom": "Maison Bourse",
    "type": "maison",
    "stade": 1,
-   "x": 48.6,
-   "y": 18.6,
+   "x": 48.2,
+   "y": 17.07,
    "ref": "maison_bourse"
   },
   {
    "nom": "Maison Rabot",
    "type": "maison",
    "stade": 1,
-   "x": 48.5,
-   "y": 20.6,
+   "x": 54.21,
+   "y": 18.62,
    "ref": "maison_rabot"
   },
   {
    "nom": "Taverne « La Chope fendue »",
    "type": "taverne",
-   "x": 52.6,
-   "y": 16.1,
-   "w": 1.6,
-   "h": 1.0,
+   "x": 52,
+   "y": 16.04,
+   "w": 2.49,
+   "h": 1.03,
    "ref": "taverne_montagnes"
   },
   {
@@ -89,15 +89,15 @@
    "nom": "Maison Fuseau",
    "type": "maison",
    "stade": 2,
-   "x": 52.8,
-   "y": 18.6,
+   "x": 45.26,
+   "y": 13.86,
    "ref": "maison_fuseau"
   },
   {
    "nom": "Atelier de tissage",
    "type": "tissage",
-   "x": 52.9,
-   "y": 20.0,
+   "x": 47.29,
+   "y": 14.59,
    "w": 1.2,
    "h": 0.9,
    "ref": "tissage_montagnes",
@@ -107,71 +107,71 @@
    "nom": "Maison Martelot",
    "type": "maison",
    "stade": 2,
-   "x": 51.4,
-   "y": 20.6,
+   "x": 46.36,
+   "y": 12.57,
    "ref": "maison_martelot"
   },
   {
    "nom": "Maison à vendre (faubourg)",
    "type": "maison",
    "stade": 2,
-   "x": 54.6,
-   "y": 21.6,
+   "x": 43.4,
+   "y": 19.07,
    "ref": "maison_libre_ville_montagnes"
   },
   {
    "nom": "Maison Caillou",
    "type": "maison",
    "stade": 2,
-   "x": 45.3,
-   "y": 22.9,
+   "x": 55.31,
+   "y": 13.86,
    "ref": "maison_caillou"
   },
   {
    "nom": "Maison Gravier",
    "type": "maison",
    "stade": 1,
-   "x": 42.4,
-   "y": 24.4,
+   "x": 57.46,
+   "y": 13.93,
    "ref": "maison_gravier"
   },
   {
    "nom": "Maison Toison",
    "type": "maison",
    "stade": 2,
-   "x": 38.2,
-   "y": 15.0,
+   "x": 37.6,
+   "y": 14,
    "ref": "maison_toison"
   },
   {
    "nom": "Maison Bêlant",
    "type": "maison",
    "stade": 1,
-   "x": 39.7,
-   "y": 16.7,
+   "x": 39.6,
+   "y": 15,
    "ref": "maison_belant"
   },
   {
    "nom": "Bergerie de l'ouest",
    "type": "enclos",
-   "x": 35.3,
-   "y": 17.4,
+   "x": 35.2,
+   "y": 15.6,
    "forme": [
     [
-     33.4,
-     16.2
+     33.9,
+     14.2
     ],
     [
-     36.6,
-     15.4
+     36.4,
+     13.7
     ],
     [
-     37.2,
-     18.6
+     36.8,
+     16.3
     ],
     [
-     34.0,
-     19.4
+     34.3,
+     16.8
     ]
    ]
   },
@@ -179,9 +179,9 @@
    "nom": "Maison Houlette",
    "type": "maison",
    "stade": 3,
-   "x": 61.0,
-   "y": 15.0,
-   "w": 1.0,
+   "x": 36.6,
+   "y": 20.5,
+   "w": 1,
    "h": 0.8,
    "ref": "maison_houlette"
   },
@@ -189,33 +189,78 @@
    "nom": "Maison Bergerette",
    "type": "maison",
    "stade": 1,
-   "x": 62.6,
-   "y": 16.6,
+   "x": 37.4,
+   "y": 21.9,
    "ref": "maison_bergerette"
   },
   {
-   "nom": "Bergerie de l'est",
+   "nom": "Bergerie de la combe",
    "type": "enclos",
-   "x": 65.5,
-   "y": 17.0,
+   "x": 34.4,
+   "y": 21.4,
    "forme": [
     [
-     63.6,
-     15.6
+     33.3,
+     20.5
     ],
     [
-     66.8,
-     15.0
+     35.4,
+     20.1
     ],
     [
-     67.4,
-     18.2
+     35.8,
+     22.2
     ],
     [
-     64.2,
-     18.8
+     33.7,
+     22.6
     ]
    ]
+  },
+  {
+   "nom": "Tour de guet de l'alpage",
+   "type": "tour",
+   "x": 31.9,
+   "y": 18.3,
+   "w": 1,
+   "h": 1,
+   "drapeau": "#8a5a3c",
+   "note": "sur un éperon entre l'alpage et la combe : un garde y voit les deux prés"
+  },
+  {
+   "nom": "Antre des monstres (à venir)",
+   "type": "antre",
+   "x": 30.4,
+   "y": 9.9,
+   "note": "au-dessus de l'alpage"
+  },
+  {
+   "nom": "Antre des monstres (à venir)",
+   "type": "antre",
+   "x": 28.3,
+   "y": 18.7,
+   "note": "dans la roche, entre l'alpage et la combe"
+  },
+  {
+   "nom": "Antre des monstres (à venir)",
+   "type": "antre",
+   "x": 63.4,
+   "y": 11.3,
+   "note": "au fond des grottes"
+  },
+  {
+   "nom": "Antre des monstres (à venir)",
+   "type": "antre",
+   "x": 66.5,
+   "y": 14.5,
+   "note": "dans les grottes"
+  },
+  {
+   "nom": "Antre des monstres (à venir)",
+   "type": "antre",
+   "x": 65.1,
+   "y": 20.1,
+   "note": "tout près de la route, sous la porte est : c'est par là qu'ils attaqueront"
   }
  ],
  "places": [
@@ -223,19 +268,19 @@
    "nom": "le marché",
    "forme": [
     [
-     50.9,
+     50.84,
      17.1
     ],
     [
-     53.9,
+     53.84,
      17.1
     ],
     [
-     53.9,
+     53.84,
      17.9
     ],
     [
-     50.9,
+     50.84,
      17.9
     ]
    ]
@@ -246,20 +291,20 @@
    "nom": "la carrière",
    "forme": [
     [
-     40.6,
-     21.6
+     54.06,
+     10.43
     ],
     [
-     43.4,
-     21.2
+     58.74,
+     10.5
     ],
     [
-     43.8,
-     23.2
+     58.41,
+     12.94
     ],
     [
-     41.0,
-     23.6
+     54.43,
+     12.82
     ]
    ]
   }
@@ -270,34 +315,34 @@
    "epaisseur": 1.3,
    "points": [
     [
-     45.6,
-     15.8
+     43.36,
+     11.78
     ],
     [
-     45.2,
-     17.6
+     43.97,
+     14.78
     ],
     [
-     45.4,
-     19.6
+     44.19,
+     17.2
     ],
     [
-     46.4,
-     21.5
+     46.52,
+     18.63
     ],
     [
-     49.2,
-     22.3
+     49.32,
+     19.43
     ]
    ],
    "portes": [
     [
-     45.25,
-     18.6
+     44.14,
+     16.58
     ],
     [
-     48.2,
-     22.05
+     47.94,
+     19.02
     ]
    ]
   },
@@ -306,34 +351,42 @@
    "epaisseur": 1.3,
    "points": [
     [
-     54.4,
-     15.8
+     50.41,
+     19.43
     ],
     [
-     54.8,
-     17.6
+     53.14,
+     19.28
     ],
     [
-     54.6,
-     19.6
+     55.72,
+     19.43
     ],
     [
-     53.6,
-     21.5
+     57.99,
+     18.54
     ],
     [
-     50.8,
-     22.3
+     59.56,
+     17.54
+    ],
+    [
+     59.56,
+     17.54
+    ],
+    [
+     60.2,
+     11.84
     ]
    ],
    "portes": [
     [
-     54.75,
-     18.6
+     59.73,
+     16.05
     ],
     [
-     51.8,
-     22.05
+     56.85,
+     19
     ]
    ]
   }
@@ -343,7 +396,7 @@
    "points": [
     [
      50.4,
-     14.0
+     14
     ],
     [
      50.8,
@@ -358,56 +411,237 @@
   {
    "points": [
     [
-     45.1,
-     18.6
+     44.2,
+     16.8
     ],
     [
-     44.0,
-     20.4
+     43.6,
+     17.6
     ],
     [
-     43.2,
-     21.6
+     43.4,
+     18.5
     ]
    ]
   },
   {
    "points": [
     [
-     46.0,
-     18.4
+     47.2,
+     18.2
     ],
     [
-     49.2,
-     19.6
+     47.94,
+     19.02
+    ],
+    [
+     48.8,
+     19.9
     ],
     [
      50.1,
      21.3
     ],
     [
-     51.0,
-     19.6
+     51.6,
+     20.2
     ],
     [
-     54.0,
-     18.4
+     54.6,
+     19.9
+    ],
+    [
+     56.85,
+     19
+    ],
+    [
+     57.3,
+     18.3
     ]
    ]
   },
   {
    "points": [
     [
-     51.8,
-     22.2
+     58.35,
+     26.13
     ],
     [
-     53.0,
-     22.75
+     59.15,
+     26.83
     ],
     [
-     54.3,
-     22.3
+     60.63,
+     29.92
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     33.4,
+     15
+    ],
+    [
+     32.6,
+     14.4
+    ],
+    [
+     31.6,
+     14.4
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     33.6,
+     21.2
+    ],
+    [
+     32.6,
+     20
+    ],
+    [
+     31.9,
+     18.9
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     31.9,
+     17.8
+    ],
+    [
+     31.2,
+     16.8
+    ],
+    [
+     30.6,
+     16.2
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     28.6,
+     16.6
+    ],
+    [
+     28.4,
+     17.4
+    ],
+    [
+     28.3,
+     18.2
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     29.9,
+     12
+    ],
+    [
+     30.3,
+     10.6
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     63.4,
+     21
+    ],
+    [
+     64.8,
+     20.3
+    ],
+    [
+     66,
+     18.8
+    ],
+    [
+     66.6,
+     16.6
+    ],
+    [
+     66.5,
+     15.2
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     66.2,
+     14.4
+    ],
+    [
+     65,
+     12.9
+    ],
+    [
+     63.8,
+     11.8
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     66.6,
+     16.6
+    ],
+    [
+     68.4,
+     17.2
+    ],
+    [
+     69.4,
+     19
+    ],
+    [
+     69.2,
+     21.2
+    ],
+    [
+     68,
+     23
+    ],
+    [
+     66.2,
+     24
+    ]
+   ]
+  },
+  {
+   "sentier": true,
+   "points": [
+    [
+     69.4,
+     19
+    ],
+    [
+     70.8,
+     18
+    ],
+    [
+     71.4,
+     16.4
     ]
    ]
   }
@@ -415,28 +649,38 @@
  "etiquettes": [
   {
    "texte": "hameau de l'ouest",
-   "x": 37.4,
-   "y": 13.0,
+   "x": 38.4,
+   "y": 12,
    "gras": true
   },
   {
-   "texte": "hameau de l'est",
-   "x": 64.0,
-   "y": 13.4,
+   "texte": "hameau de la combe",
+   "x": 35.6,
+   "y": 24.4,
    "gras": true
+  },
+  {
+   "texte": "l'alpage",
+   "x": 28.8,
+   "y": 11.2
   },
   {
    "texte": "la ville fortifiée",
-   "x": 50.0,
-   "y": 24.0,
+   "x": 50,
+   "y": 24,
    "gras": true
+  },
+  {
+   "texte": "les gorges",
+   "x": 69.6,
+   "y": 22.6
   }
  ],
  "notes": [
-  "Peu de murailles (décision) : la roche protège la ville au nord et sur les hauteurs. Un mur devant la ville, à gauche et à droite de la rivière, et un sur chaque flanc ; quatre portes (ouest, est, et deux au sud, de part et d'autre de la rivière). Au nord, on monte librement vers la salle du trône.",
-  "La rivière coupe la ville : la caserne et la maison Lépierre (d'anciens constructeurs, devenus journaliers) à l'ouest ; la taverne, le marché et le tissage à l'est.",
-  "Les carriers vivent hors les murs, près de la carrière ; la maison à vendre est dans le faubourg sud-est.",
-  "La salle du trône n'est accessible que par le chemin de la porte nord, entre les deux cascades.",
+  "La ville n'a plus que deux entrées, par ses flancs : à l'ouest les hameaux et leurs prés, à l'est les gorges qui montent des plaines. Au sud, la roche ; au nord, la montagne et la salle du trône.",
+  "La salle du trône est creusée dans la montagne : on n'y entre que par devant, entre les deux cascades.",
+  "À l'ouest, trois prés entre les montagnes, reliés par des sentiers : le pré du hameau de l'ouest, la combe (le hameau de la combe) et l'alpage, en hauteur, où sont les moutons. Une tour de guet les surveille ; les monstres descendront des hauteurs (antres, à venir).",
+  "À l'est, des grottes s'ouvrent sous la porte est : les monstres attaqueront par là (antres, à venir).",
   "Les toits sont en lauze (pierre grise) : la couleur des montagnes."
  ],
  "toit": {
@@ -447,70 +691,160 @@
  "zones_libres": [
   [
    [
-    45.9,
+    45.93,
     13.8
    ],
    [
-    54.1,
+    54.13,
     13.8
    ],
    [
-    54.3,
+    54.33,
     15.9
    ],
    [
-    54.4,
+    54.43,
     17.6
    ],
    [
-    54.3,
+    54.33,
     19.5
    ],
    [
-    53.4,
+    53.43,
     21.3
    ],
    [
-    50.8,
+    50.83,
     21.95
    ],
    [
-    49.2,
+    49.23,
     21.95
    ],
    [
-    46.6,
+    46.63,
     21.3
    ],
    [
-    45.7,
+    45.73,
     19.5
    ],
    [
-    45.6,
+    45.63,
     17.6
    ],
    [
-    45.7,
+    45.73,
     15.9
    ]
   ],
   [
    [
-    46,
-    23
+    43,
+    11.6
    ],
    [
-    54,
-    23
+    61.4,
+    12
    ],
    [
-    54,
-    26.5
+    61.2,
+    20.2
    ],
    [
-    46,
-    26.5
+    43,
+    20.8
+   ]
+  ],
+  [
+   [
+    64.01,
+    11.72
+   ],
+   [
+    63.67,
+    12.09
+   ],
+   [
+    63.08,
+    12.15
+   ],
+   [
+    62.66,
+    11.59
+   ],
+   [
+    62.93,
+    10.99
+   ],
+   [
+    63.46,
+    10.86
+   ],
+   [
+    63.93,
+    11.08
+   ]
+  ],
+  [
+   [
+    67.11,
+    14.92
+   ],
+   [
+    66.77,
+    15.29
+   ],
+   [
+    66.18,
+    15.35
+   ],
+   [
+    65.76,
+    14.79
+   ],
+   [
+    66.03,
+    14.19
+   ],
+   [
+    66.56,
+    14.06
+   ],
+   [
+    67.03,
+    14.28
+   ]
+  ],
+  [
+   [
+    69.09,
+    17.58
+   ],
+   [
+    68.82,
+    17.87
+   ],
+   [
+    68.34,
+    17.92
+   ],
+   [
+    68.01,
+    17.48
+   ],
+   [
+    68.23,
+    16.99
+   ],
+   [
+    68.65,
+    16.89
+   ],
+   [
+    69.02,
+    17.06
    ]
   ]
  ]

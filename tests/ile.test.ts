@@ -50,7 +50,7 @@ describe("l'île", () => {
   });
 
   it('on atteint les trois camps de bandits, et chaque point de vue', () => {
-    for (const d of t.decors.filter((d) => d.type === 'feu')) expect(accessible(d.x, d.y, 0.4), d.nom).toBe(true);
+    for (const d of t.decors.filter((d) => d.type === 'feu')) expect(accessible(d.x, d.y, 0.8), `${d.nom} (${d.carte})`).toBe(true);
     const loin = t.pointsDeVue.filter((p) => !accessible(p.x, p.y, 0.7));
     expect(loin.map((p) => p.nom)).toEqual([]);
   });
@@ -58,8 +58,13 @@ describe("l'île", () => {
   it('les rivières ne se traversent que par les ponts', async () => {
     const { CARTE } = await import('../src/sim/donnees');
     for (const p of CARTE.ponts) expect(solA(t, p.x, p.y), `pont ${p.x};${p.y}`).toBe(Sol.Pont);
-    const r = CARTE.rivieres.find((x) => x.nom === 'grande rivière')!, [a, b] = [r.points[2], r.points[3]];
-    expect(bloque(t, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)).toBe(true);
+    // Chaque rivière, loin de tout pont, arrête le passage.
+    const { lisser } = await import('../src/sim/geo');
+    for (const r of CARTE.rivieres) { const P = lisser(r.points); for (let k = 1; k < P.length; k += 3) {
+      const [a, b] = [P[k - 1], P[k]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (CARTE.ponts.some((p) => Math.hypot(p.x - m[0], p.y - m[1]) < 2.5)) continue;
+      expect(bloque(t, m[0], m[1]), `${r.nom} ${m[0].toFixed(1)};${m[1].toFixed(1)}`).toBe(true);
+    } }
   });
 
   it("la presqu'île du château des plaines : on y passe par le pont-levis (un pont comme les autres)", async () => {

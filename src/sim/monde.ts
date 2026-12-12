@@ -19,10 +19,12 @@ import { succession } from './cour';
 import { marcher, placeLibre, type Corps } from './marcher';
 import { REGLAGES } from './reglages';
 import { versOu } from './vue';
+import { CARTE } from './donnees';
 import { construireTerrain, Sol, solA, type PointDeVue, type Terrain } from './terrain';
 
 /** Le naufragé arrive sur la plage d'arrivée, au sud des plaines (décidé). */
-export const DEPART = { x: 81.4, y: 83 };
+/** Le départ du joueur : posé sur la carte (la plage d'arrivée). */
+export const DEPART = { x: CARTE.depart[0], y: CARTE.depart[1] };
 
 export interface Monde {
   terrain: Terrain;

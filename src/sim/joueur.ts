@@ -1,6 +1,6 @@
 // Ce que le joueur fait : regarder, récolter, acheter et vendre, prendre une place ou une commande sur l'ardoise,
 // dormir chez soi, lire les panneaux, fabriquer.
-import { ILE } from './donnees';
+import { CARTE } from './donnees';
 import { acheterA, ouverte, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
 import { livrer, prendreCommandeJoueur, type Commande } from './ardoise';
 import { annonces, donnerPlaceAuJoueur, maisonA, personne, TAVERNES, type Annonce } from './societe';
@@ -361,13 +361,13 @@ export function lirePanneau(m: Monde, p: Panneau): string {
   voirZone(c, b.x0, b.y0, b.x1, b.y1, p.dedans);
   // Les chemins qui y passent, sur toute leur longueur.
   for (const pn of m.terrain.panneaux) if (pn.chemins.some((x) => p.chemins.includes(x))) voir(c, [pn.x, pn.y], 1.5);
-  for (const r of ILE.routes) if (p.chemins.includes(r.nom)) {
+  for (const r of CARTE.chemins) if (r.niveau === 'route' && r.nom && p.chemins.includes(r.nom)) {
     for (let i = 0; i + 1 < r.points.length; i++) {
       const [a, z] = [r.points[i], r.points[i + 1]], n = Math.ceil(Math.hypot(z[0] - a[0], z[1] - a[1]) / 0.8);
       for (let k = 0; k <= n; k++) voir(c, [a[0] + ((z[0] - a[0]) * k) / n, a[1] + ((z[1] - a[1]) * k) / n], 1);
     }
   }
-  const texte = `${p.nom}${p.chemins.length ? ` — ${p.chemins.map((x) => `chemin ${ILE.routes.find((r) => r.nom === x)?.numero ?? ''} : ${x}`).join(' ; ')}` : ''}`;
+  const texte = `${p.nom}${p.chemins.length ? ` — ${p.chemins.join(' ; ')}` : ''}`;
   if (nouveau) noterJournal(c, quand(m), `Tu lis le panneau : ${p.nom} (inscrit sur ta carte).`);
   return `🪧 ${texte}${nouveau ? ' (sur ta carte)' : ''}`;
 }

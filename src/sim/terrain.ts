@@ -1,48 +1,55 @@
-// Le terrain de l'île, case par case, construit à partir des cartes de conception (ile.json et les sous-cartes).
+// Le terrain de l'île, case par case, construit à partir de la carte (carte.json : une seule carte simple, décidé déc. 2026).
 // Pur : aucune dépendance à l'affichage. Une case = REGLAGES.tuile unité (≈ 55 cm).
-import { ILE, SOUS_CARTES, type Batiment, type IleData } from './donnees';
-import { angDist, boite, distSeg, hash, inEllipse, inPoly, lisser, rad, type Poly, type Pt } from './geo';
+import { CARTE, type Batiment, type Carte } from './donnees';
+import { boite, distSeg, hash, inPoly, lisser, type Poly, type Pt } from './geo';
+import { regionsDe } from './regions';
 import { REGLAGES } from './reglages';
 
 /** Les sortes de sol. */
 export enum Sol {
   Mer, Sable, Herbe, Prairie, Mont, Foret, ForetColline, ForetDense, Marais, ChampsZone,
-  Lac, Riviere, Douve, Rocher, Chemin, Sentier, Place, Champ, Pont, Quai,
+  Lac, Riviere, Rocher, Chemin, Sentier, Place, Champ, Pont, Quai,
   Fosse, Carriere, Clairiere, Mur, PorteMur, SolBat, MurBat, PorteBat,
   /** La roche des montagnes : infranchissable (on passe par les chemins et les vallées). */
   Roc,
+  /** Une route (plus large et plus rapide qu'un chemin). */
+  Route,
 }
 export const NOMS_SOL: Record<number, string> = {
   [Sol.Mer]: 'la mer', [Sol.Sable]: 'le sable', [Sol.Herbe]: "l'herbe", [Sol.Prairie]: 'la prairie', [Sol.Mont]: 'la montagne',
   [Sol.Foret]: 'le bois', [Sol.ForetColline]: 'la forêt de collines', [Sol.ForetDense]: 'la forêt noire', [Sol.Marais]: 'le marais',
-  [Sol.ChampsZone]: 'les champs', [Sol.Lac]: 'le lac', [Sol.Riviere]: 'la rivière', [Sol.Douve]: 'la douve', [Sol.Rocher]: 'les rochers',
-  [Sol.Chemin]: 'le chemin', [Sol.Sentier]: 'un sentier', [Sol.Place]: 'la place', [Sol.Champ]: 'un champ', [Sol.Pont]: 'un pont',
+  [Sol.ChampsZone]: 'les champs', [Sol.Lac]: 'le lac', [Sol.Riviere]: 'la rivière', [Sol.Rocher]: 'les rochers',
+  [Sol.Chemin]: 'le chemin', [Sol.Sentier]: 'un sentier', [Sol.Route]: 'la route', [Sol.Place]: 'la place', [Sol.Champ]: 'un champ', [Sol.Pont]: 'un pont',
   [Sol.Quai]: 'le quai', [Sol.Fosse]: 'une fosse', [Sol.Carriere]: 'la carrière', [Sol.Clairiere]: 'une clairière', [Sol.Mur]: 'une muraille',
   [Sol.PorteMur]: 'une porte', [Sol.SolBat]: 'un bâtiment', [Sol.MurBat]: 'un mur', [Sol.PorteBat]: 'une porte', [Sol.Roc]: 'la roche',
 };
-const EAU = new Set<number>([Sol.Mer, Sol.Lac, Sol.Riviere, Sol.Douve]);
-const BLOQUANT = new Set<number>([Sol.Mer, Sol.Lac, Sol.Riviere, Sol.Douve, Sol.Rocher, Sol.Mur, Sol.MurBat, Sol.Roc]);
+const EAU = new Set<number>([Sol.Mer, Sol.Lac, Sol.Riviere]);
+const BLOQUANT = new Set<number>([Sol.Mer, Sol.Lac, Sol.Riviere, Sol.Rocher, Sol.Mur, Sol.MurBat, Sol.Roc]);
 /** Ce qui est aménagé par l'homme : ni arbre ni montagne n'y pousse. */
-const AMENAGE = new Set<number>([Sol.Chemin, Sol.Sentier, Sol.Place, Sol.Champ, Sol.Pont, Sol.Quai, Sol.Fosse, Sol.Carriere,
-  Sol.Clairiere, Sol.Mur, Sol.PorteMur, Sol.SolBat, Sol.MurBat, Sol.PorteBat, Sol.Douve, Sol.Prairie]);
+const AMENAGE = new Set<number>([Sol.Chemin, Sol.Sentier, Sol.Route, Sol.Place, Sol.Champ, Sol.Pont, Sol.Quai, Sol.Fosse, Sol.Carriere,
+  Sol.Clairiere, Sol.Mur, Sol.PorteMur, Sol.SolBat, Sol.MurBat, Sol.PorteBat, Sol.Prairie]);
 
 /** Les bâtiments qui ont des murs et une porte (on y entre). */
-const AVEC_MURS = new Set(['maison', 'taverne', 'auberge', 'caserne', 'capitainerie', 'atelier', 'forge', 'herboristerie',
+export const AVEC_MURS = new Set(['maison', 'taverne', 'auberge', 'caserne', 'capitainerie', 'atelier', 'forge', 'herboristerie',
   'tissage', 'halle', 'donjon', 'chateau', 'bergerie', 'palais', 'tour', 'moulin', 'trone']);
 /** Les petits objets qui bloquent le passage. */
 const OBJETS_PLEINS: Record<string, [number, number]> = { puits: [0.3, 0.3], etal: [0.45, 0.25], tente: [0.5, 0.4], feu: [0.25, 0.25], coffre: [0.2, 0.15] };
+/** Les sols de chaque sorte de zone. */
+const SOL_DE_ZONE: Record<string, number> = { montagne: Sol.Mont, prairie: Sol.Prairie, foret: Sol.Foret, foret_colline: Sol.ForetColline, foret_dense: Sol.ForetDense, marais: Sol.Marais, champs: Sol.ChampsZone, plage: Sol.Sable, rochers: Sol.Rocher };
+/** Les sols et les demi-largeurs des trois niveaux de chemins. */
+const SOL_DE_CHEMIN: Record<string, [number, number]> = { sentier: [Sol.Sentier, 0.07], chemin: [Sol.Chemin, 0.14], route: [Sol.Route, 0.16] };
 
 export interface BatimentPose {
   nom: string; type: string; x: number; y: number; w: number; h: number; rond: boolean;
   porte: Pt; cote: 'n' | 's' | 'e' | 'o'; ou: string; stade?: number; toit?: string;
-  /** La sous-carte d'où il vient (plaines, port…), et le lien vers contenu/pnj.json (maison ou lieu de travail). */
+  /** À qui il appartient (la région : plaines, port, montagnes, comptoir, un camp ; « ile » si personne), et le lien vers contenu/pnj.json. */
   carte: string; ref?: string;
 }
 export interface Decor {
   type: string; x: number; y: number; w: number; h: number; nom: string; forme?: Pt[]; chef?: boolean;
   carte: string; ref?: string; travail?: string; dort?: string[];
 }
-/** Un point nommé des cartes, sans rien de construit (le lac où l'on pêche, un séchoir…). */
+/** Un point nommé de la carte, sans rien de construit (le lac où l'on pêche, une embuscade…). */
 interface Repere { nom: string; x: number; y: number; carte: string; ref?: string; travail?: string }
 /** Une parcelle : un champ, une fosse, la carrière, une place. */
 interface Parcelle { nom: string; sorte: 'champ' | 'fosse' | 'carriere' | 'place'; carte: string; forme: Pt[] }
@@ -50,10 +57,10 @@ interface Bateau { x: number; y: number; grand: boolean; nom: string; carte: str
 export interface Arbre { x: number; y: number; r: number; sorte: 0 | 1 | 2 } // 0 bois, 1 collines, 2 forêt noire
 export interface Pic { x: number; y: number; s: number }
 export interface PointDeVue { x: number; y: number; nom: string }
-/** Un panneau à l'entrée d'une ville, d'un hameau, du comptoir ou d'une forêt (v0.7) : le lire inscrit le lieu dans le carnet (décidé). */
+/** Un panneau à l'entrée d'une région nommée ou d'une forêt nommée (v0.7) : le lire inscrit le lieu dans le carnet (décidé). */
 export interface Panneau {
   x: number; y: number; cible: string; nom: string; sorte: 'ville' | 'foret';
-  /** Les chemins qui y passent (leur nom dit leur destination). */
+  /** Les routes qui y passent (leur nom dit leur destination). */
   chemins: string[];
   /** La zone du lieu (pour l'inscrire sur la carte du carnet). */
   dedans: (x: number, y: number) => boolean; boite: { x0: number; y0: number; x1: number; y1: number };
@@ -77,16 +84,8 @@ export interface Terrain {
 
 const TYPES_BATEAU = new Set(['barque', 'grand_bateau']);
 
-/** Construire le terrain ; l'éditeur de carte passe ses propres cartes (l'île et les sous-cartes en cours de retouche). */
-/** Le rayon de la côte (le cercle irrégulier et ses presqu'îles) dans une direction (degrés) : l'île quand elle n'a pas de contour dessiné. */
-export function rayonCote(ile: IleData['ile'], a: number): number {
-  const t = rad(a);
-  let r = ile.r * (1 + 0.022 * Math.sin(3 * t + 0.5) + 0.014 * Math.sin(7 * t + 1.3) + 0.008 * Math.sin(13 * t + 2));
-  for (const p of ile.presquiles ?? []) r += p.longueur * Math.exp(-Math.pow(angDist(a, p.angle) / p.largeur, 4));
-  return r;
-}
-
-export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES = SOUS_CARTES): Terrain {
+/** Construire le terrain ; l'éditeur de carte passe sa propre carte (en cours de retouche). */
+export function construireTerrain(carte: Carte = CARTE): Terrain {
   const T = REGLAGES.tuile, x0 = -6, y0 = -6, n = Math.ceil(112 / T);
   const sol = new Uint8Array(n * n), obstacle = new Uint8Array(n * n);
   const ix = (x: number) => Math.floor((x - x0) / T), iy = (y: number) => Math.floor((y - y0) / T);
@@ -111,130 +110,82 @@ export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES 
       });
     }
   };
-
-  // ─── 1. La côte : un cercle irrégulier, la presqu'île, le sable, les rochers, la plage d'arrivée ───
-  const ile = data.ile;
-  const coastR = (a: number) => rayonCote(ile, a);
-  const dansAngle = (a: number, [a0, a1]: [number, number]) => a >= a0 && a <= a1;
-  const angleDe = (p: Pt) => ((Math.atan2(p[1] - ile.cy, p[0] - ile.cx) * 180) / Math.PI + 360) % 360;
-  if (ile.contour && ile.contour.length >= 3) {
-    // La côte dessinée à l'éditeur : l'herbe dedans (par rangée, les croisements du contour), puis le sable et les rochers le long du bord.
-    const P = lisser(ile.contour, true);
-    sol.fill(Sol.Mer);
-    for (let j = 0; j < n; j++) {
-      const y = cy(j), xs: number[] = [];
-      for (let k = 0; k < P.length; k++) {
-        const a = P[k], b = P[(k + 1) % P.length];
-        if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + ((y - a[1]) * (b[0] - a[0])) / (b[1] - a[1]));
-      }
-      xs.sort((u, v) => u - v);
-      for (let k = 0; k + 1 < xs.length; k += 2) for (let i = Math.max(0, Math.ceil((xs[k] - x0) / T - 0.5)); i < n && cx(i) <= xs[k + 1]; i++) sol[j * n + i] = Sol.Herbe;
-    }
+  /** Un liseré de sable le long d'un contour fermé (la côte, la rive d'un lac), sur ce qui n'est pas la mer. */
+  const lisere = (P: Pt[], hl: number) => {
     for (let k = 0; k < P.length; k++) {
       const a = P[k], b = P[(k + 1) % P.length];
-      // La plage et les rochers : selon la direction du bout de côte (vu du centre de l'île).
-      const ang = angleDe([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), plage = dansAngle(ang, ile.plage), rocher = (ile.rochers ?? []).some((r) => dansAngle(ang, r));
-      const hl = plage ? 1.4 : 0.45, s = rocher && !plage ? Sol.Rocher : Sol.Sable;
       parcourir(Math.min(a[0], b[0]) - hl, Math.min(a[1], b[1]) - hl, Math.max(a[0], b[0]) + hl, Math.max(a[1], b[1]) + hl, (i, j, p) => {
-        if (get(i, j) !== Sol.Mer && distSeg(p, a, b) < hl) set(i, j, s);
+        if (get(i, j) !== Sol.Mer && distSeg(p, a, b) < hl) set(i, j, Sol.Sable);
       });
     }
-  } else for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const x = cx(i), y = cy(j), a = ((Math.atan2(y - ile.cy, x - ile.cx) * 180) / Math.PI + 360) % 360;
-    const d = coastR(a) - Math.hypot(x - ile.cx, y - ile.cy);
-    let s: number = Sol.Mer;
-    if (d > 0) {
-      const plage = dansAngle(a, ile.plage);
-      const rocher = (ile.rochers ?? []).some((r) => dansAngle(a, r));
-      if (d < (plage ? 1.4 : 0.45)) s = rocher && !plage ? Sol.Rocher : Sol.Sable;
-      else s = Sol.Herbe;
-    }
-    sol[j * n + i] = s;
-  }
+  };
+  const regions = regionsDe(carte);
+  /** À qui appartient un point (la clé de sa région), et le nom de cette région. */
+  const aQui = (p: Pt) => { const r = regions.proprietaire(p); return { carte: r?.appartient ?? 'ile', ou: r?.nom ?? '' }; };
 
-  // ─── 2. Les zones (montagnes, prairies, forêts, marais, champs) ───
-  const zoneSol: Record<string, number> = { montagne: Sol.Mont, prairie: Sol.Prairie, foret: Sol.Foret, foret_colline: Sol.ForetColline, foret_dense: Sol.ForetDense, marais: Sol.Marais, champs: Sol.ChampsZone };
-  for (const z of data.zones) {
-    const s = zoneSol[z.type];
-    if (s !== undefined) peindrePoly(lisser(z.forme, true), s, (o) => o !== Sol.Mer && o !== Sol.Sable && o !== Sol.Rocher);
-  }
-
-  // ─── 3. Les eaux : le lac, la crique et son chenal vers la mer ───
-  for (const e of data.eaux) {
-    if (e.forme && e.forme.length >= 3) {
-      // Un contour libre (dessiné à l'éditeur) : une rive de sable, puis l'eau.
-      const P = lisser(e.forme, true);
-      for (let k = 0; k < P.length; k++) {
-        const a = P[k], b = P[(k + 1) % P.length];
-        parcourir(Math.min(a[0], b[0]) - 0.5, Math.min(a[1], b[1]) - 0.5, Math.max(a[0], b[0]) + 0.5, Math.max(a[1], b[1]) + 0.5, (i, j, p) => {
-          if (distSeg(p, a, b) < 0.45 && get(i, j) !== Sol.Mer) set(i, j, Sol.Sable);
-        });
-      }
-      peindrePoly(P, e.type === 'lac' ? Sol.Lac : Sol.Mer);
-    } else parcourir(e.cx - e.rx - 1, e.cy - e.ry - 1, e.cx + e.rx + 1, e.cy + e.ry + 1, (i, j, p) => {
-      if (inEllipse(p, e)) set(i, j, e.type === 'lac' ? Sol.Lac : Sol.Mer);
-      else if (inEllipse(p, e, 0.45) && get(i, j) !== Sol.Mer) set(i, j, Sol.Sable);
-    });
-    if (e.type === 'crique' && e.embouchure !== undefined) {
-      const t = rad(e.embouchure), hw = e.ry * 0.3;
-      const fin: Pt = [e.cx + Math.cos(t) * (e.rx + 12), e.cy + Math.sin(t) * (e.rx + 12)];
-      peindreLigne([[e.cx, e.cy], fin], hw + 0.45, Sol.Sable, (o) => o !== Sol.Mer);
-      peindreLigne([[e.cx, e.cy], fin], hw, Sol.Mer);
+  // ─── 1. La côte : l'herbe dedans (par rangée, les croisements du contour), un liseré de sable le long du bord ───
+  const cote = lisser(carte.contour, true);
+  for (let j = 0; j < n; j++) {
+    const y = cy(j), xs: number[] = [];
+    for (let k = 0; k < cote.length; k++) {
+      const a = cote[k], b = cote[(k + 1) % cote.length];
+      if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + ((y - a[1]) * (b[0] - a[0])) / (b[1] - a[1]));
     }
+    xs.sort((u, v) => u - v);
+    for (let k = 0; k + 1 < xs.length; k += 2) for (let i = Math.max(0, Math.ceil((xs[k] - x0) / T - 0.5)); i < n && cx(i) <= xs[k + 1]; i++) sol[j * n + i] = Sol.Herbe;
   }
+  lisere(cote, 0.45);
+
+  // ─── 2. Les zones du sol ; la plage et les rochers par-dessus (même sur le sable du bord) ───
+  for (const z of carte.zones) {
+    const s = SOL_DE_ZONE[z.type];
+    if (s !== undefined && z.type !== 'plage' && z.type !== 'rochers') peindrePoly(lisser(z.forme, true), s, (o) => o !== Sol.Mer && o !== Sol.Sable && o !== Sol.Rocher);
+  }
+  for (const z of carte.zones) if (z.type === 'plage' || z.type === 'rochers') peindrePoly(lisser(z.forme, true), SOL_DE_ZONE[z.type], (o) => o !== Sol.Mer);
+
+  // ─── 3. Les lacs : des trous dans l'île (une rive de sable, puis l'eau) ───
+  for (const l of carte.lacs) { const P = lisser(l.forme, true); lisere(P, 0.45); peindrePoly(P, Sol.Lac); }
 
   // ─── 4. Les rivières ───
-  for (const r of data.rivieres) peindreLigne(lisser(r.points), r.largeur * 0.3, Sol.Riviere);
+  for (const r of carte.rivieres) peindreLigne(lisser(r.points), r.largeur * 0.3, Sol.Riviere);
 
-  // ─── 5. Les chemins de l'île ───
+  // ─── 5. Les routes (avant les parcelles : un champ ou une place passent par-dessus) ───
   const surTerre = (o: number) => !EAU.has(o) && o !== Sol.Rocher;
-  for (const r of data.routes) peindreLigne(lisser(r.points), 0.16, Sol.Chemin, surTerre);
+  for (const c of carte.chemins) if (c.niveau === 'route') peindreLigne(lisser(c.points), SOL_DE_CHEMIN.route[1], Sol.Route, surTerre);
 
-  // ─── 6. Les sous-cartes : champs, places, carrières, fosses, clairières, douves, quais, chemins, murailles ───
+  // ─── 6. Les parcelles, les chemins et les sentiers, les murailles ───
   const zonesLibres: Poly[] = [];
   const parcelles: Parcelle[] = [], reperes: Repere[] = [], portes: Terrain['portes'] = [];
-  for (const { carte, id: cid } of sous) {
-    for (const c of carte.champs ?? []) parcelles.push({ nom: c.nom, sorte: 'champ', carte: cid, forme: c.forme });
-    for (const c of carte.fosses ?? []) parcelles.push({ nom: c.nom, sorte: 'fosse', carte: cid, forme: c.forme });
-    for (const c of carte.carrieres ?? []) parcelles.push({ nom: c.nom, sorte: 'carriere', carte: cid, forme: c.forme });
-    for (const c of carte.places ?? []) parcelles.push({ nom: c.nom ?? 'la place', sorte: 'place', carte: cid, forme: c.forme });
-    for (const m of carte.murailles ?? []) for (const [x, y] of m.portes ?? []) portes.push({ x, y, carte: cid });
-    for (const c of carte.clairieres ?? []) peindrePoly(lisser(c, true), Sol.Clairiere, surTerre);
-    for (const c of carte.champs ?? []) peindrePoly(lisser(c.forme, true), Sol.Champ, surTerre);
-    for (const c of carte.carrieres ?? []) peindrePoly(lisser(c.forme, true), Sol.Carriere, surTerre);
-    for (const c of carte.fosses ?? []) peindrePoly(c.forme, Sol.Fosse, surTerre);
-    for (const c of carte.places ?? []) peindrePoly(lisser(c.forme, true), Sol.Place, surTerre);
-    for (const d of carte.douves ?? []) {
-      peindrePoly(d, Sol.Douve);
-      // Une douve coupe la terre d'une mer à l'autre : on la prolonge jusqu'à l'eau, des deux côtés.
-      const b = boite(d);
-      for (let i = ix(b.x0); i <= ix(b.x1); i++) for (const sens of [-1, 1]) {
-        for (let j = sens < 0 ? iy(b.y0) : iy(b.y1), k = 0; k < 400; j += sens, k++) {
-          if (get(i, j) === Sol.Mer) break;
-          if (inPoly([cx(i), cy(j)], d)) continue;
-          set(i, j, Sol.Douve);
-        }
-      }
-    }
-    for (const q of carte.quais ?? []) peindrePoly(q.forme, Sol.Quai);
-    for (const c of carte.chemins ?? []) peindreLigne(lisser(c.points), c.sentier ? 0.07 : 0.14, c.sentier ? Sol.Sentier : Sol.Chemin,
-      (o) => surTerre(o) && o !== Sol.Place && o !== Sol.Quai);
-    for (const z of carte.zones_libres ?? []) zonesLibres.push(z);
+  const SOL_DE_PARCELLE: Record<string, number> = { champ: Sol.Champ, place: Sol.Place, quai: Sol.Quai, fosse: Sol.Fosse, carriere: Sol.Carriere, clairiere: Sol.Clairiere };
+  for (const pa of carte.parcelles) {
+    if (pa.sorte === 'libre') { zonesLibres.push(pa.forme); continue; }
+    const centre: Pt = [pa.forme.reduce((s, q) => s + q[0], 0) / pa.forme.length, pa.forme.reduce((s, q) => s + q[1], 0) / pa.forme.length];
+    if (pa.sorte !== 'clairiere' && pa.sorte !== 'quai') parcelles.push({ nom: pa.nom ?? (pa.sorte === 'place' ? 'la place' : pa.sorte), sorte: pa.sorte, carte: aQui(centre).carte, forme: pa.forme });
+    // (Les fosses et les quais gardent leurs angles ; le reste est arrondi.)
+    const forme = pa.sorte === 'fosse' || pa.sorte === 'quai' ? pa.forme : lisser(pa.forme, true);
+    peindrePoly(forme, SOL_DE_PARCELLE[pa.sorte], pa.sorte === 'quai' ? undefined : surTerre);
+  }
+  for (const c of carte.chemins) {
+    if (c.niveau === 'route') continue;
+    const [s, hl] = SOL_DE_CHEMIN[c.niveau] ?? SOL_DE_CHEMIN.chemin;
+    peindreLigne(lisser(c.points), hl, s, (o) => surTerre(o) && o !== Sol.Place && o !== Sol.Quai);
   }
   // Les murailles en dernier (elles passent par-dessus tout), puis leurs portes.
-  for (const { carte } of sous) for (const m of carte.murailles ?? []) {
+  for (const m of carte.murailles) {
     const pts = lisser(m.ouverte ? m.points : [...m.points, m.points[0]], false);
     peindreLigne(pts, 0.13 * (m.epaisseur ?? 1), Sol.Mur, (o) => !EAU.has(o));
-    for (const [gx, gy] of m.portes ?? []) parcourir(gx - 0.45, gy - 0.45, gx + 0.45, gy + 0.45, (i, j) => { if (get(i, j) === Sol.Mur) set(i, j, Sol.PorteMur); });
+    for (const [gx, gy] of m.portes ?? []) {
+      parcourir(gx - 0.45, gy - 0.45, gx + 0.45, gy + 0.45, (i, j) => { if (get(i, j) === Sol.Mur) set(i, j, Sol.PorteMur); });
+      portes.push({ x: gx, y: gy, carte: aQui([gx, gy]).carte });
+    }
   }
 
-  // ─── 7. Les ponts (et le pont-levis) : ils passent par-dessus l'eau ───
-  for (const l of data.lieux) {
-    if (l.type !== 'pont' && l.type !== 'pont_levis') continue;
-    const t = rad(l.angle ?? 0), ux = Math.cos(t), uy = Math.sin(t);
+  // ─── 7. Les ponts : ils passent par-dessus l'eau ───
+  for (const l of carte.ponts) {
+    const t = (l.angle * Math.PI) / 180, ux = Math.cos(t), uy = Math.sin(t);
     // La rivière enjambée : la plus proche (sa largeur donne la longueur du pont).
     let riv = 1;
-    for (const r of data.rivieres) {
+    for (const r of carte.rivieres) {
       const pts = lisser(r.points);
       for (let k = 1; k < pts.length; k++) if (distSeg([l.x, l.y], pts[k - 1], pts[k]) < 1.5) riv = Math.max(riv === 1 ? 0 : riv, r.largeur);
     }
@@ -249,8 +200,8 @@ export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES 
   const batiments: BatimentPose[] = [], decors: Decor[] = [], bateaux: Bateau[] = [], pointsDeVue: PointDeVue[] = [];
   /** Les cases des bâtiments creusés dans la roche (hors de leur porte) : elles n'ouvrent pas la montagne autour d'elles. */
   const creuses = new Uint8Array(n * n);
-  const marcheSur = (s: number) => [Sol.Chemin, Sol.Sentier, Sol.Place, Sol.Quai, Sol.Pont, Sol.PorteMur].includes(s);
-  const poser = (b: Batiment, ou: string, carte: string, toit?: string) => {
+  const marcheSur = (s: number) => [Sol.Chemin, Sol.Sentier, Sol.Route, Sol.Place, Sol.Quai, Sol.Pont, Sol.PorteMur].includes(s);
+  const poser = (b: Batiment, nom: string, ou: string, carteDe: string, toit?: string) => {
     const w = b.w ?? 0.9, h = b.h ?? 0.7, rond = b.type === 'tour';
     // La porte : du côté qui donne sur un chemin, une place ou un quai (sinon au sud).
     const cotes: { c: BatimentPose['cote']; p: Pt; dx: number; dy: number }[] = [
@@ -268,7 +219,7 @@ export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES 
       }
       if (sc > score) { score = sc; meilleur = c; }
     }
-    const pose: BatimentPose = { nom: b.nom, type: b.type, x: b.x, y: b.y, w, h, rond, porte: meilleur.p, cote: meilleur.c, ou, stade: b.stade, toit, carte, ref: b.ref };
+    const pose: BatimentPose = { nom, type: b.type, x: b.x, y: b.y, w, h, rond, porte: meilleur.p, cote: meilleur.c, ou, stade: b.stade, toit, carte: carteDe, ref: b.ref };
     batiments.push(pose);
     const e = T * 1.01; // épaisseur d'un mur : une case
     parcourir(b.x - w / 2, b.y - h / 2, b.x + w / 2, b.y + h / 2, (i, j, [x, y]) => {
@@ -280,28 +231,24 @@ export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES 
       set(i, j, bord ? (pres ? Sol.PorteBat : Sol.MurBat) : Sol.SolBat);
       if (b.creuse && !(bord && pres)) creuses[j * n + i] = 1;
     });
-    if (rond) pointsDeVue.push({ x: b.x, y: b.y, nom: b.nom });
+    if (rond) pointsDeVue.push({ x: b.x, y: b.y, nom });
   };
-  for (const { carte, nom: ou, id: cid } of sous) {
-    for (const b of carte.batiments) {
-      if (AVEC_MURS.has(b.type)) { poser(b, ou, cid, carte.toit?.couleur); continue; }
-      if (TYPES_BATEAU.has(b.type)) { bateaux.push({ x: b.x, y: b.y, grand: b.type === 'grand_bateau', nom: b.nom, carte: cid, ref: b.ref, dort: b.dort }); continue; }
-      // Les lieux d'embuscade (v0.9) : des repères (rien n'y est construit).
-      if (b.type === 'embuscade') { reperes.push({ nom: b.nom, x: b.x, y: b.y, carte: cid, travail: 'embuscade' }); continue; }
-      if (b.type === 'repere') { reperes.push({ nom: b.nom, x: b.x, y: b.y, carte: cid, ref: b.ref, travail: b.travail }); continue; }
-      const [w, h] = OBJETS_PLEINS[b.type] ?? [b.w ?? 0.4, b.h ?? 0.4];
-      decors.push({ type: b.type, x: b.x, y: b.y, w, h, nom: b.nom, forme: b.forme, chef: b.chef, carte: cid, ref: b.ref, travail: b.travail, dort: b.dort });
-      if (b.type === 'guet') pointsDeVue.push({ x: b.x, y: b.y, nom: b.nom });
-      if (OBJETS_PLEINS[b.type]) parcourir(b.x - w / 2, b.y - h / 2, b.x + w / 2, b.y + h / 2, (i, j) => { obstacle[j * n + i] = 1; });
-    }
-    for (const m of carte.murailles ?? []) for (const [gx, gy] of m.portes ?? []) pointsDeVue.push({ x: gx, y: gy, nom: 'Une porte des murailles' });
+  for (const b of carte.batiments) {
+    const { carte: cid, ou } = aQui([b.x, b.y]), nom = b.nom ?? b.type;
+    if (AVEC_MURS.has(b.type)) { poser(b, nom, ou, cid, regions.toit([b.x, b.y])); continue; }
+    if (TYPES_BATEAU.has(b.type)) { bateaux.push({ x: b.x, y: b.y, grand: b.type === 'grand_bateau', nom, carte: cid, ref: b.ref, dort: b.dort }); continue; }
+    // Les lieux d'embuscade (v0.9) : des repères (rien n'y est construit).
+    if (b.type === 'embuscade') { reperes.push({ nom, x: b.x, y: b.y, carte: cid, travail: 'embuscade' }); continue; }
+    if (b.type === 'repere') { reperes.push({ nom, x: b.x, y: b.y, carte: cid, ref: b.ref, travail: b.travail }); continue; }
+    const [w, h] = OBJETS_PLEINS[b.type] ?? [b.w ?? 0.4, b.h ?? 0.4];
+    decors.push({ type: b.type, x: b.x, y: b.y, w, h, nom, forme: b.forme, chef: b.chef, carte: cid, ref: b.ref, travail: b.travail, dort: b.dort });
+    if (b.type === 'guet') pointsDeVue.push({ x: b.x, y: b.y, nom });
+    if (OBJETS_PLEINS[b.type]) parcourir(b.x - w / 2, b.y - h / 2, b.x + w / 2, b.y + h / 2, (i, j) => { obstacle[j * n + i] = 1; });
   }
-  // Ce que l'île place seule : les moulins (à côté de leur pont), la salle du trône, la barque de la plage.
-  for (const l of data.lieux) {
-    if (l.type === 'moulin') poser({ nom: `Le moulin ${l.id.slice(-1)}`, type: 'moulin', x: l.x, y: l.y, w: 0.8, h: 0.7, ref: l.id }, 'Royaume des plaines', 'plaines');
-    if (l.type === 'trone') poser({ nom: 'La salle du trône', type: 'trone', x: l.x, y: l.y, w: 2.4, h: 1.6, ref: 'donjon_montagnes', creuse: l.creuse }, 'Royaume des montagnes', 'montagnes');
-    if (l.type === 'bateau' && l.y > 80) bateaux.push({ x: l.x, y: l.y, grand: false, nom: 'La barque échouée', carte: 'ile' });
-  }
+  // Une embuscade appartient au camp le plus proche (les bandits guettent près de chez eux).
+  const feux = decors.filter((d) => d.type === 'feu' && d.carte.startsWith('camp-'));
+  for (const r of reperes) if (r.travail === 'embuscade' && feux.length) r.carte = feux.reduce((a, b) => (Math.hypot(b.x - r.x, b.y - r.y) < Math.hypot(a.x - r.x, a.y - r.y) ? b : a)).carte;
+  for (const p of portes) pointsDeVue.push({ x: p.x, y: p.y, nom: 'Une porte des murailles' });
 
   // ─── 9. La roche des montagnes : on ne passe que par les chemins, les vallées, les villes ───
   // (Sur les cartes, « la roche fait le reste » : ici, la montagne loin de tout aménagement est infranchissable.)
@@ -385,25 +332,20 @@ export function construireTerrain(data: IleData = ILE, sous: typeof SOUS_CARTES 
     pics.push({ x, y, s: 0.75 + h * 0.5 });
   });
 
-  // Les panneaux (v0.7) : là où un chemin entre dans une ville, un hameau, le comptoir ou une forêt (proposition de Claude, `16-interface.md` §9).
+  // Les panneaux (v0.7) : là où une route entre dans une région nommée (un royaume, un hameau, le comptoir, un camp) ou dans une forêt nommée.
   const panneaux: Panneau[] = [];
-  const RAYONS: Record<string, number> = { ville: 4.5, ville_crique: 4.5, hameau: 2.2, marchand: 4.2 };
-  // Le point du port est au milieu de la crique (dans l'eau) : sa ville est au nord, autour du quai.
-  const CENTRES: Record<string, Pt> = { port: [21.5, 53.5] };
   type Cible = Omit<Panneau, 'x' | 'y' | 'chemins'>;
   const cibles: Cible[] = [];
-  for (const l of data.lieux) {
-    const r = RAYONS[l.type];
-    if (!r || !l.nom) continue;
-    const [cx, cy] = CENTRES[l.id] ?? [l.x, l.y];
-    cibles.push({ cible: l.id, nom: l.type === 'marchand' ? 'Le comptoir de la guilde' : l.nom, sorte: 'ville', dedans: (x, y) => Math.hypot(x - cx, y - cy) <= r, boite: { x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r } });
-  }
-  for (const z of data.zones) {
-    if (!['foret', 'foret_colline', 'foret_dense'].includes(z.type)) continue;
-    const f = lisser(z.forme, true), b = boite(f);
-    cibles.push({ cible: z.id, nom: z.nom === 'bois' ? 'le bois' : z.nom, sorte: 'foret', dedans: (x, y) => inPoly([x, y], f), boite: b });
-  }
-  for (const r of data.routes) {
+  carte.regions.forEach((r, k) => {
+    if (!r.nom || r.forme.length < 3) return;
+    cibles.push({ cible: `region_${k}`, nom: r.nom, sorte: 'ville', dedans: (x, y) => inPoly([x, y], r.forme), boite: boite(r.forme) });
+  });
+  carte.zones.forEach((z, k) => {
+    if (!z.nom || !['foret', 'foret_colline', 'foret_dense'].includes(z.type)) return;
+    const f = lisser(z.forme, true);
+    cibles.push({ cible: `zone_${k}`, nom: z.nom, sorte: 'foret', dedans: (x, y) => inPoly([x, y], f), boite: boite(f) });
+  });
+  for (const r of carte.chemins.filter((c) => c.niveau === 'route' && c.nom).map((c) => ({ nom: c.nom!, points: c.points }))) {
     const pts = lisser(r.points), fin: Pt[] = [];
     for (let i = 0; i + 1 < pts.length; i++) {
       const [a, b] = [pts[i], pts[i + 1]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25));
@@ -450,6 +392,9 @@ export function vitesseSur(t: Terrain, x: number, y: number): number {
     case Sol.Marais: return R.marais;
     case Sol.Fosse: return R.fosse;
     case Sol.Sable: return R.sable;
+    case Sol.Sentier: return REGLAGES.vitesseChemins.sentier;
+    case Sol.Chemin: return REGLAGES.vitesseChemins.chemin;
+    case Sol.Route: return REGLAGES.vitesseChemins.route;
     default: return 1;
   }
 }

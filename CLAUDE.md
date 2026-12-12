@@ -17,7 +17,7 @@ Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le 
 ## Les documents (lire seulement ce qu'il faut)
 - **`docs/jeu/` fait foi** : le jeu tel qu'il est, système par système (`LISEZMOI.md` dit comment s'en servir). **Toujours `noyau.md`** (les règles communes : présence, missions, courses, places, rien à distance, l'or, l'horloge de la journée), puis la fiche du système, puis **ses arêtes dans `liens.md`** (le graphe des systèmes : chaque lien, sa règle, son test). **Avant d'ajouter une mécanique : écrire ses arêtes dans `liens.md`.** Une fiche reste sous 10 Ko.
 - `docs/feuille-de-route.md` (ce qui reste), `docs/journal.md` (les décisions depuis la V1), `docs/retours-v2.md` (les derniers retours), `docs/idees-en-vrac.md`.
-- **`docs/donnees/`** : les données que le code lit (une seule source) : `contenu/pnj.json` (tous les PNJ et maisons ; `node scripts/pnj-recap.mjs` → `pnj.md`), `cartes/ile.json` et les sous-cartes (`node scripts/carte-ile.mjs [sous-carte]` les dessine).
+- **`docs/donnees/`** : les données que le code lit (une seule source) : `contenu/pnj.json` (tous les PNJ et maisons ; `node scripts/pnj-recap.mjs` → `pnj.md`), `cartes/carte.json` (une seule carte, retouchée par l'utilisateur avec l'éditeur ; `node scripts/appliquer-cartes.mjs <fichier>` met la sienne dans le jeu).
 - **`docs/archive/`** : l'historique (le MVP, la conception de la V1, l'ancien journal, les anciens scénarios). **Ne pas lire sauf besoin précis** : ce n'est plus à jour.
 
 ## Technique
@@ -25,7 +25,7 @@ Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le 
 - Captures d'écran : `node scripts/screenshot.cjs <url> <png>`. Diagnostic de l'économie : `JOURS=300 npx vitest run tests/economie.test.ts` ; plusieurs vies : `VIES_JOURS=1000 npx vitest run tests/vies.test.ts` ; l'audit : `AUDIT_JOURS=150 npx vitest run tests/audit.test.ts`.
 
 ## Les versions en ligne
-- `.github/workflows/pages.yml` reconstruit le site à chaque push sur `main`, `v0.2` ou `v0.3` ; **le fichier doit être le même sur `v0.2` et `v0.3`** (sinon un push sur l'une efface l'autre du site).
+- `.github/workflows/pages.yml` reconstruit le site à chaque push sur `main` ou `v0.2` (et à la main) ; **le fichier doit être le même sur `v0.2` et `v0.3`** (sinon un push sur l'une efface l'autre du site).
 - `main` = la v0.1 (ne plus y toucher) → …/GrandTheftPoule/ ; `v0.2` = le MVP terminé (figé) → …/v0.2/ ; **`v0.3` = tout le nouveau travail** → …/v0.3/.
 - ⚠️ **GitHub n'autorise la mise en ligne que depuis `main` et `v0.2`** : après un push sur `v0.3`, lancer `gh workflow run pages.yml --repo GuillaumeCharvolin/GrandTheftPoule --ref v0.2` (qui construit aussi la v0.3) et attendre qu'elle réussisse (5 minutes environ). **La mise en ligne ne lance plus les tests** (décidé) : les lancer ici avant de pousser.
 

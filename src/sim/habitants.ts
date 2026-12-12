@@ -99,7 +99,7 @@ const ROYAUME_CARTE: Record<string, string> = { plaines: 'plaines', port: 'port'
 export const SIEGES: Record<string, string> = { plaines: 'chateau_plaines', port: 'navire_port', montagnes: 'donjon_montagnes' };
 const BOUTIQUES = new Set(['taverne', 'auberge', 'atelier', 'forge', 'herboristerie', 'tissage', 'moulin', 'halle', 'capitainerie', 'caserne']);
 /** La forêt du nord, près du port : la tournée de l'herboriste (le long du chemin 3). */
-const TOURNEE_HERBORISTE: Pt[] = [[20.5, 46.5], [23.5, 41.5], [25.5, 37.5], [21.5, 43.5]];
+
 
 const centre = (f: Pt[]): Pt => { const b = boite(f); return [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2]; };
 
@@ -144,6 +144,8 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
   const tavernes: Record<string, BatimentPose | undefined> = {
     plaines: bat('taverne_plaines'), port: bat('taverne_port'), montagnes: bat('taverne_montagnes'), hors: bat('auberge_relais'),
   };
+  /** La tournée des herboristes : les coins d'herbes de la carte, hors des camps (avant : quatre points écrits dans le code). */
+  const tourneeHerboriste = (): Pt[] => t.decors.filter((d) => d.type === 'herbes' && !d.carte.startsWith('camp-')).map((d) => praticable([d.x, d.y]));
   const places: Record<string, Pt | undefined> = {};
   for (const pa of t.parcelles.filter((p) => p.sorte === 'place')) places[pa.carte] ??= praticable(centre(pa.forme));
   const etal = (carte: string): Pt | undefined => {
@@ -226,11 +228,11 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
         }
       } else if (w) {
         const b = bat(w);
-        const d = t.decors.find((d) => d.ref === w || d.travail === w || (w.startsWith('prairie') && d.type === 'enclos' && d.carte === 'montagnes' && d.nom.includes(w.slice(w.indexOf('de ') + 3))));
+        const d = t.decors.find((d) => d.ref === w || d.travail === w || false);
         const bt = t.bateaux.find((x) => x.ref === w);
         const rp = t.reperes.find((x) => x.travail === w);
         const pa = t.parcelles.find((x) => (x.nom === w || (w === 'carrière' && x.sorte === 'carriere')) && (x.carte === carte || w === 'carrière'));
-        if (b && p.role === 'herboriste') travail = { nom: b.nom, facon: 'boutique', points: [dedans(b, p.id)], lieu: lieuDe(b), tourneeDuMatin: TOURNEE_HERBORISTE.map((q) => praticable(q)) };
+        if (b && p.role === 'herboriste') travail = { nom: b.nom, facon: 'boutique', points: [dedans(b, p.id)], lieu: lieuDe(b), tourneeDuMatin: tourneeHerboriste() };
         else if (b && BOUTIQUES.has(b.type)) travail = { nom: b.nom, facon: 'boutique', points: [dedans(b, p.id)], lieu: lieuDe(b) };
         else if (b) travail = { nom: b.nom, facon: 'lieu', points: [dedans(b, p.id)] };
         else if (d?.forme) travail = { nom: d.nom, facon: 'lieu', points: [dansForme(d.forme, p.id)] };

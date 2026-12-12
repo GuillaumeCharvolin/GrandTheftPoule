@@ -11,10 +11,10 @@ export const PX_MONDE = 16;
 
 const COULEURS: Record<number, string[]> = {
   [Sol.Mer]: ['#9cc7d4', '#a3ccd8', '#98c3d0'], [Sol.Lac]: ['#6eb0d4', '#73b4d7'], [Sol.Riviere]: ['#6eb0d4', '#74b5d9'],
-  [Sol.Douve]: ['#5f9fc2', '#649fc0'], [Sol.Sable]: ['#e7d8a6', '#e3d39f', '#ebdcab'], [Sol.Rocher]: ['#a7a198', '#9b958b', '#b0aaa0'],
+  [Sol.Sable]: ['#e7d8a6', '#e3d39f', '#ebdcab'], [Sol.Rocher]: ['#a7a198', '#9b958b', '#b0aaa0'],
   [Sol.Herbe]: ['#cddf9f', '#c8db99', '#d2e3a5'], [Sol.Prairie]: ['#dcebaa', '#d7e7a3'], [Sol.Mont]: ['#d2c09b', '#cbb993', '#d7c6a2'],
   [Sol.Foret]: ['#a6c47f', '#a0bf79'], [Sol.ForetColline]: ['#b2cd86', '#accb80'], [Sol.ForetDense]: ['#7fa565', '#7aa060', '#84aa6a'],
-  [Sol.Marais]: ['#a9c0a0', '#a3bb9a', '#9fb894'], [Sol.ChampsZone]: ['#d9dc96', '#d4d791'], [Sol.Chemin]: ['#dcc89a', '#d6c293', '#e0cda0'],
+  [Sol.Marais]: ['#a9c0a0', '#a3bb9a', '#9fb894'], [Sol.ChampsZone]: ['#d9dc96', '#d4d791'], [Sol.Chemin]: ['#dcc89a', '#d6c293', '#e0cda0'], [Sol.Route]: ['#e3d1a4', '#ddcb9d', '#e6d5aa'],
   [Sol.Sentier]: ['#c9b78a', '#c3b184'], [Sol.Place]: ['#e6d9b8', '#ddd0ae', '#e9dcbd'], [Sol.Champ]: ['#e6cf7a', '#dcc46c'],
   [Sol.Pont]: ['#a7743f', '#9a6a37'], [Sol.Quai]: ['#9c6a3a', '#8f6033'], [Sol.Fosse]: ['#7a5a3a', '#6f5234'],
   [Sol.Carriere]: ['#b8b2a6', '#b1ab9f'], [Sol.Clairiere]: ['#c9dc96', '#c4d891'], [Sol.Mur]: ['#8d8577', '#9b917f', '#857d70'],

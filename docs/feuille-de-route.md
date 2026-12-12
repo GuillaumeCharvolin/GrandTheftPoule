@@ -13,7 +13,7 @@
 3. ✅ **Les bugs** (`retours-v2.md` A) : la sauvegarde qui ne se recharge pas, le message du prologue dans les scénarios, la nuit (le carré noir, le point de vue), les courses qui tournent en rond (le meunier, les PNJ bloqués chez le marchand), les achats à un étal sans personne, **le roi au-dessus des lois**, le panneau dans la forge, les bandits tous au même point, le raid contre la forêt noire.
 4. ✅ **Le confort** (sauf le carnet, à revoir ensemble) : écran de chargement, pause, barres (PV, faim), « équipé », E vise ce qu'on regarde, les menus au clavier, la carte M pour tous, les enseignes et leurs heures, la commande qui dit quand la prendre, le carnet refait.
 5. ✅ **La graine** (à la place du prologue) ; **l'audit des journées** de tout le monde (commencé : les boutiques tenues jusqu'à 20 h).
-6. **Les chemins** (×1,25, les PNJ les prennent, les sentiers des bandits, les embuscades qui arrivent) et **les torches** — après les cartes reprises par l'utilisateur.
+6. **Les chemins** : ✅ sentier ×1,1, chemin ×1,2, route ×1,3, les PNJ les préfèrent (déc. 2026) ; reste **les torches** (posées à l'éditeur, pas encore éclairées) et les embuscades qui arrivent.
 7. ✅ **La loi** : se rendre au contact d'un garde ; arrêté, on perd tout ; les maisons fermées, le coffre qu'on crochète ; l'escorte des prisonniers ; riposter selon ses traits ; l'armurerie privée.
 8. ✅ **Le temps du joueur** : travailler / récolter en accéléré (un mini-jeu plus tard) ; la fatigue (payer son lit) ; la bière.
 9. **Les rôles lisibles** (fait : les repères du rôle dans le coin, le rassemblement des raids ; reste : les étapes des ambitions, **l'utilité des nobles**, à concevoir ensemble).

@@ -11,6 +11,8 @@ export const REGLAGES = {
   vitesseMarchePnj: 3.5 / 6,
   /** Ralentissements selon le sol (décidé : hors de la piste, la forêt noire est lente). */
   ralentissement: { foretDense: 0.5, marais: 0.7, fosse: 0.8, sable: 0.9 } as const,
+  /** Sentier +1, chemin +2, route +3 (décidé avec l'utilisateur, déc. 2026) : la vitesse de marche sur eux, par rapport à hors chemin. Les PNJ les préfèrent (A* : le coût d'une case suit la vitesse). */
+  vitesseChemins: { sentier: 1.1, chemin: 1.2, route: 1.3 } as const,
   /** Une journée de jeu, en secondes réelles (10 minutes). */
   dureeJournee: 600,
   /** L'heure du réveil du naufragé, au premier jour. */

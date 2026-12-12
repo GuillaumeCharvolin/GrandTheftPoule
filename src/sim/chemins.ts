@@ -2,6 +2,7 @@
 // Une cellule est praticable si ses quatre cases le sont : les murs bloquent, une porte de trois cases passe toujours.
 import type { Pt } from './geo';
 import { bloque, vitesseSur, type Terrain } from './terrain';
+import { REGLAGES } from './reglages';
 
 export interface Navigation {
   t: Terrain;
@@ -15,12 +16,16 @@ export interface Navigation {
   cache: Map<string, Pt[] | null>;
 }
 
+/** Le plus petit coût d'une case (sur une route) : l'heuristique de l'A* ne doit jamais le dépasser. */
+const H_MIN = Math.floor(10 / REGLAGES.vitesseChemins.route);
+
 export function construireNavigation(t: Terrain): Navigation {
   const m = Math.floor(t.n / 2), c = t.tuile * 2, cout = new Uint8Array(m * m);
   for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
     const x = t.x0 + (i * 2 + 0.5) * t.tuile, y = t.y0 + (j * 2 + 0.5) * t.tuile, e = t.tuile;
     if (bloque(t, x, y) || bloque(t, x + e, y) || bloque(t, x, y + e) || bloque(t, x + e, y + e)) continue;
-    cout[j * m + i] = Math.max(1, Math.round(1 / vitesseSur(t, x + e / 2, y + e / 2)));
+    // Le coût d'une case : 10 à vitesse normale, moins sur les chemins (on les préfère), plus en forêt dense (≤ 255).
+    cout[j * m + i] = Math.max(1, Math.round(10 / vitesseSur(t, x + e / 2, y + e / 2)));
   }
   const N = m * m;
   return {
@@ -96,7 +101,7 @@ function aEtoile(nv: Navigation, s: number, cible: number): Pt[] | null {
   const { m, cout, g, venu, vu, ferme, tas, f } = nv;
   const tour = ++nv.tour;
   const tx = cible % m, ty = (cible - tx) / m;
-  const h = (k: number) => { const x = k % m, y = (k - x) / m, dx = Math.abs(x - tx), dy = Math.abs(y - ty); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); };
+  const h = (k: number) => { const x = k % m, y = (k - x) / m, dx = Math.abs(x - tx), dy = Math.abs(y - ty); return H_MIN * (Math.max(dx, dy) + 0.414 * Math.min(dx, dy)); };
   let n = 0;
   const pousser = (k: number) => { // tas binaire sur f
     let i = n++; tas[i] = k;

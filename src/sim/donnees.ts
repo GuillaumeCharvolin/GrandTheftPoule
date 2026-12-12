@@ -1,59 +1,52 @@
 // Les données de conception, lues telles quelles (une seule source : docs/donnees/).
-// La carte de l'île (ile.json) et les sous-cartes sont dans les mêmes coordonnées (0 à 100).
-import ileJson from '../../docs/donnees/cartes/ile.json';
-import plaines from '../../docs/donnees/cartes/plaines.json';
-import port from '../../docs/donnees/cartes/port.json';
-import montagnes from '../../docs/donnees/cartes/montagnes.json';
-import comptoir from '../../docs/donnees/cartes/comptoir.json';
-import campLac from '../../docs/donnees/cartes/camp-lac.json';
-import campMontagne from '../../docs/donnees/cartes/camp-montagne.json';
-import campForet from '../../docs/donnees/cartes/camp-foret.json';
+// La carte (carte.json) : une seule carte simple, retouchée avec l'éditeur (décidé avec l'utilisateur, déc. 2026 : docs/audit-carte.md).
+import carteJson from '../../docs/donnees/cartes/carte.json';
 import pnjJson from '../../docs/donnees/contenu/pnj.json';
 import type { Pt } from './geo';
 
-export interface Riviere { nom: string; largeur: number; points: Pt[] }
-interface Zone { id: string; nom: string; type: string; forme: Pt[] }
-interface Route { numero?: number; nom: string; points: Pt[] }
-interface Lieu { id: string; type: string; nom?: string; x: number; y: number; angle?: number; couleur?: string; /** Creusé dans la roche (la salle du trône) : seule sa porte ouvre sur la montagne. */ creuse?: boolean }
-interface Eau { id: string; type: string; nom?: string; cx: number; cy: number; rx: number; ry: number; embouchure?: number; /** Un contour libre (dessiné à l'éditeur) : il remplace l'ellipse. */ forme?: Pt[] }
-export interface IleData {
-  ile: { cx: number; cy: number; r: number; presquiles: { angle: number; largeur: number; longueur: number }[]; rochers: [number, number][]; plage: [number, number]; /** La côte dessinée à l'éditeur : elle remplace le cercle irrégulier. */ contour?: Pt[] };
-  eaux: Eau[]; zones: Zone[]; rivieres: Riviere[]; lieux: Lieu[]; routes: Route[];
-}
+export interface Riviere { nom?: string; largeur: number; points: Pt[] }
+/** Les sortes de zones du sol (montagne : roche infranchissable hors des passages ; plage : du sable ; rochers : infranchissables). */
+export const SORTES_ZONE = ['montagne', 'prairie', 'foret', 'foret_colline', 'foret_dense', 'marais', 'champs', 'plage', 'rochers'] as const;
+export interface Zone { type: string; nom?: string; forme: Pt[] }
+/** À qui peut appartenir une région (ce qui est dedans lui appartient) : un royaume, le comptoir, un camp de bandits. */
+export const PROPRIETAIRES = ['plaines', 'port', 'montagnes', 'comptoir', 'camp-lac', 'camp-montagne', 'camp-foret'] as const;
+export interface Region { nom: string; appartient?: string; toit?: string; forme: Pt[] }
+/** Sentier, chemin, route : plus large, plus rapide (REGLAGES.vitesseChemins). Le nom d'une route sert aux panneaux. */
+export const NIVEAUX = ['sentier', 'chemin', 'route'] as const;
+export type Niveau = (typeof NIVEAUX)[number];
+export interface Chemin { niveau: Niveau; nom?: string; points: Pt[] }
+export const SORTES_PARCELLE = ['champ', 'place', 'quai', 'fosse', 'carriere', 'clairiere', 'libre'] as const;
+export interface ParcelleCarte { sorte: (typeof SORTES_PARCELLE)[number]; nom?: string; forme: Pt[] }
+export interface Muraille { points: Pt[]; portes?: Pt[]; ouverte?: boolean; epaisseur?: number }
+export interface Pont { x: number; y: number; angle: number }
 
 export interface Batiment {
-  nom: string; type: string; x: number; y: number; w?: number; h?: number;
-  ref?: string; stade?: number; forme?: Pt[]; chef?: boolean; drapeau?: string;
-  travail?: string; dort?: string[];
+  nom?: string; type: string; x: number; y: number; w?: number; h?: number; forme?: Pt[];
+  /** Le lien vers contenu/pnj.json (une maison, un lieu de travail). */
+  ref?: string;
+  /** Le palier de départ d'une maison. */ stade?: number;
+  /** Qui y dort (les bandits). */ dort?: string[];
+  /** Ce qu'on y fait (la coupe, une bergerie, un coin d'herbes…). */ travail?: string;
+  chef?: boolean;
   /** Creusé dans la roche : la montagne reste infranchissable tout autour, sauf devant la porte. */
   creuse?: boolean;
 }
-interface Muraille { points: Pt[]; portes?: Pt[]; ouverte?: boolean; epaisseur?: number }
-interface SousCarte {
-  titre: string; vue: [number, number, number, number]; royaumes?: string[];
-  batiments: Batiment[];
-  champs?: { nom: string; forme: Pt[] }[]; places?: { nom?: string; forme: Pt[] }[];
-  quais?: { nom?: string; forme: Pt[]; sens?: string }[]; douves?: Pt[][];
-  murailles?: Muraille[]; fosses?: { nom: string; forme: Pt[] }[]; carrieres?: { nom: string; forme: Pt[] }[];
-  clairieres?: Pt[][]; zones_libres?: Pt[][];
-  chemins?: { points: Pt[]; sentier?: boolean }[];
-  toit?: { nom: string; couleur: string };
-  /** Les torches (posées avec l'éditeur de carte ; le jeu les éclairera la nuit, à venir). */
+
+/** La carte de l'île. */
+export interface Carte {
+  /** Le point de départ du joueur (la plage d'arrivée). */
+  depart: Pt;
+  contour: Pt[];
+  /** Les lacs : des trous dans l'île (de l'eau douce). */
+  lacs: { forme: Pt[] }[];
+  rivieres: Riviere[]; ponts: Pont[]; zones: Zone[]; regions: Region[]; chemins: Chemin[];
+  parcelles: ParcelleCarte[]; murailles: Muraille[]; batiments: Batiment[];
+  /** Les torches (le jeu les éclairera la nuit, à venir). */
   torches?: Pt[];
+  /** Pour l'éditeur seulement : les choses nommées que l'utilisateur veut voir apparaître (le jeu les ignore). */
+  choses_a_placer?: unknown[];
 }
-
-export const ILE = ileJson as unknown as IleData;
-
-/** Les sous-cartes, avec le nom de l'endroit qu'elles décrivent. */
-export const SOUS_CARTES: { id: string; nom: string; royaume?: string; carte: SousCarte }[] = [
-  { id: 'plaines', nom: 'Royaume des plaines', royaume: 'plaines', carte: plaines as unknown as SousCarte },
-  { id: 'port', nom: 'Royaume portuaire', royaume: 'port', carte: port as unknown as SousCarte },
-  { id: 'montagnes', nom: 'Royaume des montagnes', royaume: 'montagnes', carte: montagnes as unknown as SousCarte },
-  { id: 'comptoir', nom: 'Le comptoir de la guilde', carte: comptoir as unknown as SousCarte },
-  { id: 'camp-lac', nom: 'Le camp du lac', carte: campLac as unknown as SousCarte },
-  { id: 'camp-montagne', nom: 'Le camp des montagnes', carte: campMontagne as unknown as SousCarte },
-  { id: 'camp-foret', nom: 'Le camp de la forêt', carte: campForet as unknown as SousCarte },
-];
+export const CARTE = carteJson as unknown as Carte;
 
 /** Un habitant tel que la conception le décrit (contenu/pnj.json). */
 export interface Pnj {

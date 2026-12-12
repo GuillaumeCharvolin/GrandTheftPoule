@@ -1,5 +1,5 @@
 // Met dans le jeu les cartes retouchées avec l'éditeur (editeur.html) : node scripts/appliquer-cartes.mjs <cartes-retouchees-….json>
-// Chaque carte du fichier remplace celle de docs/donnees/cartes/ (même format : JSON indenté d'un espace).
+// La carte du fichier remplace docs/donnees/cartes/carte.json (même format : JSON indenté d'un espace).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,4 +15,4 @@ for (const [nom, carte] of Object.entries(cartes)) {
   writeFileSync(cible, JSON.stringify(carte, null, 1) + '\n');
   console.log(`✔ ${nom}.json`);
 }
-console.log('Ensuite : npm test (le test de l\'île vérifie qu\'on entre partout à pied), puis node scripts/carte-ile.mjs pour les dessins.');
+console.log('Ensuite : npm test (le test de l\'île vérifie qu\'on entre partout à pied), ');

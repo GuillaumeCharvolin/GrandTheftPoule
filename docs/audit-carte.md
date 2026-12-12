@@ -1,5 +1,7 @@
 # Audit de la carte : éditeur ↔ jeu (déc. 2026)
 
+**Fait** (décisions de l'utilisateur : sentier ×1,1, chemin ×1,2, route ×1,3 ; des régions dessinées à la place des sous-cartes ; un liseré de sable + des zones plage et rochers ; la mise en ligne sans les tests). Tout est dans une seule carte, `docs/donnees/cartes/carte.json` ; les anciens fichiers sont dans `docs/archive/cartes-avant-dec-2026/`. Ce qui suit est l'état d'avant, et ce qui a été fait de chaque chose.
+
 Demandé par l'utilisateur : « tout ce qui n'a pas d'utilité dans le code du jeu ne devrait pas être dans l'éditeur, et vice versa » ; des choses simples (un lac = un trou dans l'île ; sentier +1, chemin +2, route +3).
 Pour chaque élément : **ce que le jeu en fait**, puis le verdict proposé.
 

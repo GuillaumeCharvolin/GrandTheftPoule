@@ -364,7 +364,8 @@ export function lirePanneau(m: Monde, p: Panneau): string {
   const c = m.joueur.carnet, nouveau = !c.lieux.has(p.cible);
   c.lieux.set(p.cible, { nom: p.nom, appris: `panneau, ${quand(m)}` });
   const b = p.boite;
-  voirZone(c, b.x0, b.y0, b.x1, b.y1, p.dedans);
+  // (Sauf les sous-zones cachées : on ne les découvre qu'en y entrant ; déc. 2026.)
+  voirZone(c, b.x0, b.y0, b.x1, b.y1, (x, y) => p.dedans(x, y) && !m.terrain.cachees.some((q) => q.cible !== p.cible && q.dedans(x, y)));
   // Les chemins qui y passent, sur toute leur longueur.
   for (const pn of m.terrain.panneaux) if (pn.chemins.some((x) => p.chemins.includes(x))) voir(c, [pn.x, pn.y], 1.5);
   for (const r of CARTE.chemins) if (r.niveau === 'route' && r.nom && p.chemins.includes(r.nom)) {
@@ -374,7 +375,7 @@ export function lirePanneau(m: Monde, p: Panneau): string {
     }
   }
   const texte = `${p.nom}${p.chemins.length ? ` — ${p.chemins.join(' ; ')}` : ''}`;
-  if (nouveau) noterJournal(c, quand(m), `Tu lis le panneau : ${p.nom} (inscrit sur ta carte).`);
+  if (nouveau) annoncer(m, `🗺 Le panneau : ${p.nom} s'inscrit sur ta carte (Tab).`);
   return `🪧 ${texte}${nouveau ? ' (sur ta carte)' : ''}`;
 }
 
@@ -532,4 +533,15 @@ export function utiliserEtal(m: Monde, b: Boutique): string {
   let n = 0;
   for (const [id, k] of Object.entries(b.stock) as [IdObjet, number][]) { const x = ajouter(j.sac, id, Math.min(k, place(j.sac, id))); b.stock[id] = k - x; n += x; }
   return n ? `Tu reprends ${n} objet${n > 1 ? 's' : ''} de ton étal.` : 'Ton étal est vide.';
+}
+
+/** Entrer dans une sous-zone cachée la révèle sur la carte (déc. 2026 : l'information comme ressource). */
+export function decouvrirCachees(m: Monde): void {
+  const c = m.joueur.carnet, j = m.joueur;
+  for (const q of m.terrain.cachees) {
+    if (c.lieux.has(q.cible) || !q.dedans(j.x, j.y)) continue;
+    c.lieux.set(q.cible, { nom: q.nom, appris: `découvert, ${quand(m)}` });
+    voirZone(c, q.boite.x0, q.boite.y0, q.boite.x1, q.boite.y1, q.dedans);
+    annoncer(m, `🗺 Tu découvres ${q.nom} : un lieu qu'aucun panneau n'indique (sur ta carte).`);
+  }
 }

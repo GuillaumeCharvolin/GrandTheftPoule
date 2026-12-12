@@ -32,7 +32,7 @@
 
 ## Les lieux, les panneaux
 - Le bandeau dit où l'on est : **la plus petite région ou zone nommée** qui contient le joueur (les camps ne se révèlent que de près : leur région est petite).
-- **Les panneaux** (là où une route nommée entre dans une région nommée ou une forêt nommée) : les lire inscrit le lieu et les chemins qui y passent sur la carte du carnet. *Retours V2 : un panneau est dans la forge (erreur de carte) ; ce qu'il révèle doit s'annoncer en grand.*
+- **La carte se découvre** (déc. 2026) : **les panneaux** (là où une route nommée entre dans une région ou une forêt nommée) révèlent la grande zone et ses routes (annoncé en grand) ; **les hauteurs** montrent les alentours ; **les lieux cachés** (case « Cachée » : les camps) n'apparaissent qu'en y entrant (« 🗺 Tu découvres… »).
 
 ## L'éditeur de carte (`editeur.html`, code : `src/editeur/main.ts`)
 - En ligne : …/v0.3/editeur.html. **Il montre tout ce que le jeu lit, et seulement ça** (un calque par sorte d'élément) ; la sélection est un formulaire avec les seuls champs utiles (et ce que la chose fait dans le jeu). Outils : sentier/chemin/route, zone/lac/rivière, région, parcelle, muraille (et ses portes), bâtiment, pont, torche, 📌 à placer.

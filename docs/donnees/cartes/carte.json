@@ -2390,7 +2390,8 @@
      33.69,
      42.82
     ]
-   ]
+   ],
+   "cachee": true
   },
   {
    "nom": "le Pays de Dun",
@@ -2436,7 +2437,8 @@
      50.52,
      25.27
     ]
-   ]
+   ],
+   "cachee": true
   },
   {
    "nom": "Le camp de la forêt",
@@ -2474,7 +2476,8 @@
      49.6,
      75.85
     ]
-   ]
+   ],
+   "cachee": true
   }
  ],
  "chemins": [

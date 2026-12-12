@@ -7,7 +7,7 @@ import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
 import { unPas, type Monde } from './monde';
 import { ajouter, compter, retirer } from './objets';
-import { depotIci, maisonFermee, recolteIci, utiliserDepot } from './joueur';
+import { depotIci, lirePanneau, maisonFermee, recolteIci, utiliserDepot } from './joueur';
 import { devenir } from './ordres';
 import { depotDeLaPoule, donner } from './poule';
 import { REGLAGES } from './reglages';
@@ -428,6 +428,22 @@ export const SCENARIOS: Scenario[] = [
       return b ?? null;
     },
     promet: { quoi: 'creuser rapporte l\'or du butin', heures: 1, vrai: (m, b) => { if (!b) return false; const d = depotIci(m); if (!d || d !== b) return false; const avant = m.joueur.bourse; utiliserDepot(m, d); return m.joueur.bourse > avant; } },
+  },
+  {
+    id: 'decouverte', titre: 'La carte qui se découvre : un panneau, un camp caché', systeme: 'monde.md',
+    observer: [
+      "Tu es devant un panneau. E pour le lire : sa grande zone s'inscrit sur ta carte (Tab, ou M), avec les routes qui y passent.",
+      "Mais les lieux cachés qu'elle contient (les camps des bandits) restent dans le blanc : aucun panneau ne les indique. Tu les découvres en y entrant (« 🗺 Tu découvres… »).",
+      "Monter en hauteur (une tour, un grand arbre) montre les alentours, de jour. À l'éditeur, la case « Cachée » d'une région ou d'une zone fait un lieu caché.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 9);
+      const t = m.terrain;
+      const p = t.panneaux.find((p) => t.cachees.some((k) => k.cible !== p.cible && p.dedans((k.boite.x0 + k.boite.x1) / 2, (k.boite.y0 + k.boite.y1) / 2))) ?? t.panneaux[0];
+      m.joueur.x = p.x + 0.15; m.joueur.y = p.y + 0.15; m.joueur.enHaut = null;
+      return p;
+    },
+    promet: { quoi: 'lire le panneau inscrit sa zone, sans les lieux cachés', heures: 1, vrai: (m, p) => { lirePanneau(m, p); return m.joueur.carnet.lieux.has(p.cible) && !m.terrain.cachees.some((k) => m.joueur.carnet.lieux.has(k.cible)); } },
   },
 ];
 

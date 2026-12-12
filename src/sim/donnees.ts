@@ -7,10 +7,11 @@ import type { Pt } from './geo';
 export interface Riviere { nom?: string; largeur: number; points: Pt[] }
 /** Les sortes de zones du sol (montagne : roche infranchissable hors des passages ; plage : du sable ; rochers : infranchissables). */
 export const SORTES_ZONE = ['montagne', 'prairie', 'foret', 'foret_colline', 'foret_dense', 'marais', 'champs', 'plage', 'rochers'] as const;
-export interface Zone { type: string; nom?: string; forme: Pt[] }
+/** `cachee` (déc. 2026) : une sous-zone qu'aucun panneau ne révèle ; on la découvre en y entrant. */
+export interface Zone { type: string; nom?: string; forme: Pt[]; cachee?: boolean }
 /** À qui peut appartenir une région (ce qui est dedans lui appartient) : un royaume, le comptoir, un camp de bandits. */
 export const PROPRIETAIRES = ['plaines', 'port', 'montagnes', 'comptoir', 'camp-lac', 'camp-montagne', 'camp-foret'] as const;
-export interface Region { nom: string; appartient?: string; toit?: string; forme: Pt[] }
+export interface Region { nom: string; appartient?: string; toit?: string; forme: Pt[]; cachee?: boolean }
 /** Sentier, chemin, route : plus large, plus rapide (REGLAGES.vitesseChemins). Le nom d'une route sert aux panneaux. */
 export const NIVEAUX = ['sentier', 'chemin', 'route'] as const;
 export type Niveau = (typeof NIVEAUX)[number];

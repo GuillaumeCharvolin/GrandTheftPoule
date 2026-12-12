@@ -639,11 +639,12 @@ const CHAMPS: Partial<Record<Calque, Champ[]>> = {
     { cle: 'w', nom: 'Largeur', sorte: 'nombre', si: (o) => !!o.w },
     { cle: 'h', nom: 'Hauteur', sorte: 'nombre', si: (o) => !!o.h },
   ],
-  zones: [{ cle: 'type', nom: 'Sorte', sorte: 'choix', choix: SORTES_ZONE }, { cle: 'nom', nom: 'Nom', sorte: 'texte', aide: 'le bandeau ; les panneaux à l\'entrée des forêts' }],
+  zones: [{ cle: 'type', nom: 'Sorte', sorte: 'choix', choix: SORTES_ZONE }, { cle: 'nom', nom: 'Nom', sorte: 'texte', aide: 'le bandeau ; les panneaux à l\'entrée des forêts' }, { cle: 'cachee', nom: 'Cachée', sorte: 'case', aide: 'aucun panneau ne la révèle : on la découvre en y entrant' }],
   regions: [
     { cle: 'nom', nom: 'Nom', sorte: 'texte', aide: 'le bandeau, les panneaux à l\'entrée' },
     { cle: 'appartient', nom: 'À qui', sorte: 'choix', choix: ['', ...PROPRIETAIRES], aide: 'ce qui est dedans lui appartient (vide : la région autour décide)' },
     { cle: 'toit', nom: 'Couleur des toits', sorte: 'couleur' },
+    { cle: 'cachee', nom: 'Cachée', sorte: 'case', aide: 'aucun panneau ne la révèle : on la découvre en y entrant (un camp, un village caché)' },
   ],
   chemins: [{ cle: 'niveau', nom: 'Niveau', sorte: 'choix', choix: NIVEAUX, aide: 'sentier ×1,1, chemin ×1,2, route ×1,3 (la vitesse)' }, { cle: 'nom', nom: 'Nom', sorte: 'texte', si: (o) => o.niveau === 'route', aide: 'les panneaux disent les routes qui passent' }],
   parcelles: [{ cle: 'sorte', nom: 'Sorte', sorte: 'choix', choix: SORTES_PARCELLE }, { cle: 'nom', nom: 'Nom', sorte: 'texte', si: (o) => ['champ', 'fosse', 'place'].includes(o.sorte), aide: 'le travail de pnj.json (« champ 3 », « fosse 1 »)' }],

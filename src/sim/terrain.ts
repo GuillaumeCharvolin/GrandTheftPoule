@@ -79,6 +79,8 @@ export interface Terrain {
   batiments: BatimentPose[]; decors: Decor[]; arbres: Arbre[]; pics: Pic[];
   pointsDeVue: PointDeVue[];
   panneaux: Panneau[];
+  /** Les sous-zones cachées (déc. 2026) : aucun panneau ne les révèle ; on les découvre en y entrant. */
+  cachees: { cible: string; nom: string; dedans: (x: number, y: number) => boolean; boite: { x0: number; y0: number; x1: number; y1: number } }[];
   /** Les barques et bateaux (décor sur l'eau). */
   bateaux: Bateau[];
   reperes: Repere[]; parcelles: Parcelle[];
@@ -344,6 +346,10 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
     pics.push({ x, y, s: 0.75 + h * 0.5 });
   });
 
+  // Les sous-zones cachées (déc. 2026) : une région ou une zone cochée « cachée » à l'éditeur.
+  const cachees: Terrain['cachees'] = [];
+  carte.regions.forEach((r, k) => { if (r.cachee && r.forme.length >= 3) cachees.push({ cible: `region_${k}`, nom: r.nom || 'un lieu caché', dedans: (x, y) => inPoly([x, y], r.forme), boite: boite(r.forme) }); });
+  carte.zones.forEach((z, k) => { if (z.cachee && z.forme.length >= 3) { const f = lisser(z.forme, true); cachees.push({ cible: `zone_${k}`, nom: z.nom || 'un lieu caché', dedans: (x, y) => inPoly([x, y], f), boite: boite(f) }); } });
   // Les panneaux (v0.7) : là où une route entre dans une région nommée (un royaume, le comptoir, un camp) ou dans une forêt nommée.
   const panneaux: Panneau[] = [];
   type Cible = Omit<Panneau, 'x' | 'y' | 'chemins'>;
@@ -383,7 +389,7 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
     }
   }
 
-  return { x0, y0, n, tuile: T, sol, obstacle, batiments, decors, arbres, pics, pointsDeVue, panneaux, bateaux, reperes, parcelles, portes, torches: carte.torches ?? [] };
+  return { x0, y0, n, tuile: T, sol, obstacle, batiments, decors, arbres, pics, pointsDeVue, panneaux, bateaux, reperes, parcelles, portes, torches: carte.torches ?? [], cachees };
 }
 
 // ─── Questions sur le terrain ───

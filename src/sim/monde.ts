@@ -1,6 +1,6 @@
 // Le monde : le terrain, le temps, les habitants, l'économie, la société, la loi, la poule ; le joueur qui y marche.
 // Un pas de l'île (`unPas`), le prologue. Ce que le joueur fait (acheter, récolter, l'ardoise, dormir…) est dans joueur.ts.
-import { avancerTravail, finirTravail } from './joueur';
+import { avancerTravail, decouvrirCachees, finirTravail } from './joueur';
 import { interditAuJoueur } from './joueur';
 import { construireNavigation, type Navigation } from './chemins';
 import { creerEconomie, etalDuJoueur, vieEconomique, type Economie } from './economie';
@@ -166,6 +166,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
   }
   // Ce qu'on voit s'inscrit sur la carte du carnet ; ce qu'on voit entre les gens aussi (v0.7).
   voir(m.joueur.carnet, [m.joueur.x, m.joueur.y], portee(m, 0).rayon);
+  decouvrirCachees(m);
   for (const x of m.societe.interactions) {
     if (x.n <= m.vuJusqua || Math.hypot(x.ou[0] - m.joueur.x, x.ou[1] - m.joueur.y) > REGLAGES.relations.voirDeLoin) continue;
     m.vuJusqua = x.n;

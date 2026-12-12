@@ -378,7 +378,7 @@ export const SCENARIOS: Scenario[] = [
         const p = pointPraticable(m.navigation, a.x + (w.x - a.x) * k, a.y + (w.y - a.y) * k, 1);
         if (p) { x.x = p[0]; x.y = p[1]; x.vers = p; }
       }
-      const j = pointPraticable(m.navigation, x.x + 1, x.y + 0.3, 1) ?? [x.x, x.y];
+      const j = pointPraticable(m.navigation, x.x + 2.2, x.y + 0.5, 1) ?? [x.x, x.y];
       m.joueur.x = j[0]; m.joueur.y = j[1]; m.joueur.enHaut = null;
       return null;
     },

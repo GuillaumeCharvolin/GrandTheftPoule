@@ -289,7 +289,7 @@ export const REGLAGES = {
    *  à peu près un monstre le jour et cinq la nuit ; tous rentrent à l'aube (… h). Plus lents qu'un PNJ (×…), … points de vie (un coup d'épée,
    *  quatre à mains nues), … de dégâts par coup ; ils voient à… unités et ne s'éloignent pas de leur antre de plus de… (ils errent à… autour) ;
    *  ils n'assomment que pour… heure. Celui qui en voit un, à moins de… unités, court prévenir un garde. */
-  monstres: { parHeureJour: 0.01, parHeureNuit: 0.05, nuitDe: 20, enerve: 3, aube: 6, vitesse: 0.6, pv: 4, degats: 1, vue: 3, rayon: 7, errance: 3, koHeures: 1, voir: 3.5 },
+  monstres: { parHeureJour: 0.01, parHeureNuit: 0.05, nuitDe: 20, enerve: 3, aube: 6, vitesse: 0.6, pv: 4, degats: 1, vue: 4, rayon: 7, errance: 3, koHeures: 1, voir: 3.5 },
   bandes: {
     joursDeFaim: 2, honnete: 1.5, sansScrupules: 0.5,
     /** On ne part chez les bandits que sans le sou (moins de… œufs) ; un camp a… couchages (décidé : un couchage par bandit). */

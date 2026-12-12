@@ -61,11 +61,13 @@ const CALQUES: { id: Calque; nom: string; couleur: string; vu: boolean }[] = [
 ];
 /** La couleur de chaque propriétaire de région (la teinte des régions). */
 const COULEUR_PROPRIETAIRE: Record<string, string> = { plaines: '#e0b040', port: '#3a8ad0', montagnes: '#8a6a50', comptoir: '#b050c0', 'camp-lac': '#d04040', 'camp-montagne': '#d04040', 'camp-foret': '#d04040' };
-/** Les emplacements standard (décidé : on réserve la taille du dernier palier ; les assets en 3/4 devront y rentrer). */
+/** L'emplacement du palier 3 de chaque sorte (décidé : assez large ; les assets en 3/4 devront y rentrer). */
 const GABARITS: Record<string, [number, number]> = {
-  'maison (palier 3)': [1.1, 0.85], 'atelier, forge, tissage, herboristerie': [1.4, 1.0], 'taverne, auberge, halle': [2.4, 1.2],
-  'caserne, capitainerie': [2.4, 1.8], 'château, palais': [2.8, 2.4], 'salle du trône': [2.4, 1.6], 'tour': [1.0, 1.0], 'moulin': [0.8, 0.7], 'grange': [1.6, 1.1],
+  maison: [1.2, 0.9], atelier: [1.6, 1.1], forge: [1.6, 1.1], tissage: [1.6, 1.1], herboristerie: [1.6, 1.1], taverne: [2.6, 1.4], auberge: [2.6, 1.4], halle: [2.6, 1.4],
+  caserne: [2.6, 1.8], capitainerie: [2.6, 1.8], chateau: [3.0, 2.4], palais: [3.0, 2.4], trone: [2.4, 1.6], tour: [1.0, 1.0], moulin: [1.2, 1.0], grange: [1.8, 1.2],
 };
+/** En 3/4, le dessin dépasse vers le haut de l'emplacement de cette fraction de sa profondeur (proposition, à régler avec les vrais assets). */
+const HAUTEUR_34 = 0.6;
 const calque = (id: Calque) => CALQUES.find((c) => c.id === id)!;
 const COULEUR_NIVEAU: Record<string, string> = { sentier: '#e8c97a', chemin: '#ffd24a', route: '#ff8c2a' };
 
@@ -154,12 +156,18 @@ const aJour = () => sansNotes() === dessinee;
 let nav: Navigation | null = null;
 /** Les bâtiments dont l'emplacement en chevauche un autre (en rouge). */
 let chevauchent = new Set<Json>();
+/** En 3/4 : le dessin d'un bâtiment monte sur celui du dessus (couple : celui du bas, celui qu'il cache). */
+let caches: [Json, Json][] = [];
 function calculerChevauchements(): void {
-  chevauchent = new Set();
+  chevauchent = new Set(); caches = [];
   const B = (carte.batiments ?? []).filter((b: Json) => b.w && b.h && !b.forme);
   for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
-    const a = B[i], b = B[j];
-    if (Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2) { chevauchent.add(a); chevauchent.add(b); }
+    const a = B[i], b = B[j], enX = Math.abs(a.x - b.x) < (a.w + b.w) / 2;
+    if (enX && Math.abs(a.y - b.y) < (a.h + b.h) / 2) { chevauchent.add(a); chevauchent.add(b); }
+    else if (enX && AVEC_MURS.has(a.type) && AVEC_MURS.has(b.type)) {
+      const [bas, haut] = a.y > b.y ? [a, b] : [b, a];
+      if (bas.y - bas.h / 2 - HAUTEUR_34 * bas.h < haut.y + haut.h / 2) caches.push([bas, haut]);
+    }
   }
 }
 /** Le camp d'une embuscade : celui dont le feu est le plus proche (la règle du jeu). */
@@ -309,6 +317,12 @@ function decorerBatiment(e: Element): void {
   if (e.forme === 'rect') {
     const [x0, y0] = versEcran([b.x - b.w / 2, b.y - b.h / 2]), w = b.w * vue.s, h = b.h * vue.s;
     if (chevauchent.has(b)) { ctx.strokeStyle = '#ff2a2a'; ctx.lineWidth = 3; ctx.strokeRect(x0, y0, w, h); }
+    // En 3/4 : la place que prendra le dessin au-dessus de l'emplacement (pointillés ; orange s'il monte sur un voisin).
+    if (AVEC_MURS.has(b.type)) {
+      const hh = HAUTEUR_34 * h, gene = caches.some(([bas]) => bas === b);
+      ctx.strokeStyle = gene ? '#ff9d3b' : 'rgba(255,255,255,0.75)'; ctx.lineWidth = gene ? 2 : 1.2; ctx.setLineDash([3, 3]);
+      ctx.strokeRect(x0, y0 - hh, w, hh); ctx.setLineDash([]);
+    }
     // La porte : celle choisie, sinon celle que le jeu a posée (au dernier recalcul).
     let cote: string | undefined = b.porte;
     if (!cote && AVEC_MURS.has(b.type)) cote = terrain.batiments.find((p) => Math.abs(p.x - b.x) < 0.01 && Math.abs(p.y - b.y) < 0.01)?.cote;
@@ -674,15 +688,12 @@ function panneaux(): void {
     titre.innerHTML = `<b>${sel.nom}</b>${sel.calque === 'batiments' && ROLE_BATIMENT[o.type] ? `<br><span class="petit">dans le jeu : ${ROLE_BATIMENT[o.type]}</span>` : ''}`;
     s.append(titre);
     for (const c of CHAMPS[sel.calque] ?? []) if (!c.si || c.si(o)) s.append(champ(o, c));
-    // Un bâtiment : un emplacement standard (la taille du dernier palier, pour les assets en 3/4).
-    if (sel.calque === 'batiments' && (AVEC_MURS.has(o.type) || o.type === 'grange')) {
-      const l = document.createElement('label'); l.className = 'champ';
-      const t = document.createElement('span'); t.textContent = 'Emplacement standard';
-      const g = document.createElement('select');
-      const vide = document.createElement('option'); vide.value = ''; vide.textContent = '(choisir)'; g.append(vide);
-      for (const [k, [w, h]] of Object.entries(GABARITS)) { const op = document.createElement('option'); op.value = k; op.textContent = `${k} : ${w} × ${h}`; g.append(op); }
-      g.onchange = () => { const v = GABARITS[g.value]; if (!v) return; retenir(); o.w = v[0]; o.h = v[1]; change(); };
-      l.append(t, g); s.append(l);
+    // Un bâtiment : l'emplacement du palier 3 de sa sorte (pour les assets en 3/4).
+    if (sel.calque === 'batiments' && GABARITS[o.type]) {
+      const [gw, gh] = GABARITS[o.type];
+      const b = document.createElement('button'); b.textContent = `Emplacement du palier 3 (${gw} × ${gh})`;
+      b.onclick = () => { retenir(); o.w = gw; o.h = gh; change(); };
+      s.append(b);
     }
     // Une muraille : ajouter une porte (au milieu de son premier pan).
     if (sel.calque === 'murailles' && !Array.isArray(o)) {
@@ -746,6 +757,8 @@ function controles(): { titre: string; vide: string; items: { nom: string; p?: P
   const centreP = (f: Pt[]): Pt => centreDe(f);
   const out: { titre: string; vide: string; items: { nom: string; p?: Pt }[] }[] = [];
   out.push({ titre: 'Emplacements qui se chevauchent', vide: 'Aucun emplacement ne se chevauche.', items: B.filter((b) => chevauchent.has(b)).map((b) => ({ nom: b.nom ?? b.type, p: [b.x, b.y] as Pt })) });
+  out.push({ titre: 'En 3/4, des dessins qui montent sur le voisin du dessus', vide: 'En 3/4, aucun dessin ne monte sur un voisin.', items: caches.map(([bas, haut]) => ({ nom: `${bas.nom ?? bas.type} cache ${haut.nom ?? haut.type}`, p: [bas.x, bas.y] as Pt })) });
+  out.push({ titre: 'Emplacements plus petits que le palier 3', vide: 'Chaque construction a au moins son emplacement du palier 3.', items: B.filter((b) => GABARITS[b.type] && !b.forme && ((b.w ?? 0) < GABARITS[b.type][0] || (b.h ?? 0) < GABARITS[b.type][1])).map((b) => ({ nom: b.nom ?? b.type, p: [b.x, b.y] as Pt })) });
   out.push({ titre: "Ponts qui n'enjambent pas d'eau", vide: "Chaque pont enjambe de l'eau.", items: (c.ponts ?? []).filter((l: Json) => !surEau(l)).map((l: Json) => ({ nom: `pont ${l.x} ; ${l.y}`, p: [l.x, l.y] as Pt })) });
   out.push({ titre: 'Bâtiments sans emplacement (taille par défaut)', vide: 'Chaque bâtiment a son emplacement.', items: B.filter((b) => AVEC_MURS.has(b.type) && !(b.w && b.h)).map((b) => ({ nom: b.nom ?? b.type, p: [b.x, b.y] as Pt })) });
   out.push({ titre: 'Portes en haut (cachées en 3/4)', vide: 'Aucune porte en haut.', items: terrain.batiments.filter((b) => b.cote === 'n').map((b) => ({ nom: b.nom, p: [b.x, b.y] as Pt })) });
@@ -816,7 +829,7 @@ function demarrer(): void {
     garder();
   } else if (modifiee()) etat('tes retouches gardées dans ce navigateur sont reprises');
   try { construire(); } catch (e) { etat(`⚠ le jeu ne sait pas construire cette carte : ${(e as Error).message}`); }
-  tous = elements();
+  tous = elements(); calculerChevauchements();
   window.addEventListener('resize', taille);
   taille();
   centrer([50, 50], Math.min(toile.width, toile.height) / 105);

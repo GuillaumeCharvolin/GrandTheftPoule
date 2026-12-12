@@ -156,6 +156,8 @@ export const REGLAGES = {
     ponte: 60,
     /** Un marchand itinérant est ruiné sous… œufs d'or (sans rien à vendre). */
     marchandRuine: 5,
+    /** Le marchand libre doit être rentré chez lui avant… h (il peut rentrer tard ; décidé, déc. 2026). */
+    marchandRentre: 22,
     /** Ce que le trésor avance à son marché (l'étal du marchand d'État) chaque matin, s'il garde… jours de paie pour les siens ;
      *  au-delà du double, le marché lui rend ce qu'il a gagné. */
     fondsDuMarche: 400, joursDePaieGardes: 3,
@@ -272,6 +274,18 @@ export const REGLAGES = {
     embuscadesAvantRaid: 4,
   },
   /** Les bandes (v0.9) : la misère (jours de faim avant de partir ; honnête : plus ; sans scrupules : moins), le retour, les embuscades. */
+  /** L'escorte payée (déc. 2026) : un marchand libre qui part pour au moins… unités avec au moins… œufs d'or (bourse + marchandise
+   *  au prix de base ; le butin des bandits en prendrait la moitié) paie… œufs d'or (un peu moins que la paie d'une journée de garde, 14,
+   *  pour quelques heures de marche) à un garde à moins de… unités ; une part… de la garde peut escorter à la fois (si le capitaine
+   *  ne décide pas) ; le garde a… heure pour le rejoindre ; l'escorte s'arrête au marché, ou à… h. Il l'engage en quittant la place
+   *  (à moins de… unités d'un étal). */
+  escorte: { auMarche: 2.5, trajetMin: 8, chargeMin: 150, prix: 10, portee: 8, partDeLaGarde: 0.25, heuresPourRejoindre: 1, finDuJour: 23 },
+  /** Les monstres, en petit (déc. 2026, décidé : « giga nuls » pour l'instant, pour tester le combat et user les épées). Chaque heure, un antre
+   *  sans monstre en laisse sortir un avec une chance de… (le jour) ou… (la nuit, de… h à l'aube), ×… pour un antre énervé : sur dix antres,
+   *  à peu près un monstre le jour et cinq la nuit ; tous rentrent à l'aube (… h). Plus lents qu'un PNJ (×…), … points de vie (un coup d'épée,
+   *  quatre à mains nues), … de dégâts par coup ; ils voient à… unités et ne s'éloignent pas de leur antre de plus de… (ils errent à… autour) ;
+   *  ils n'assomment que pour… heure. Celui qui en voit un, à moins de… unités, court prévenir un garde. */
+  monstres: { parHeureJour: 0.01, parHeureNuit: 0.05, nuitDe: 20, enerve: 3, aube: 6, vitesse: 0.6, pv: 4, degats: 1, vue: 3, rayon: 7, errance: 3, koHeures: 1, voir: 3.5 },
   bandes: {
     joursDeFaim: 2, honnete: 1.5, sansScrupules: 0.5,
     /** On ne part chez les bandits que sans le sou (moins de… œufs) ; un camp a… couchages (décidé : un couchage par bandit). */

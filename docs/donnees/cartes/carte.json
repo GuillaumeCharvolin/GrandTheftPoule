@@ -5260,7 +5260,7 @@
   },
   {
    "type": "antre",
-   "nom": "Antre des monstres (à venir)",
+   "nom": "Un antre",
    "x": 65.98,
    "y": 36.33
   },
@@ -5754,31 +5754,31 @@
   },
   {
    "type": "antre",
-   "nom": "Antre des monstres (à venir)",
+   "nom": "Un antre",
    "x": 30.4,
    "y": 10.25
   },
   {
    "type": "antre",
-   "nom": "Antre des monstres (à venir)",
+   "nom": "Un antre",
    "x": 25.71,
    "y": 16.78
   },
   {
    "type": "antre",
-   "nom": "Antre des monstres (à venir)",
+   "nom": "Un antre",
    "x": 63.4,
    "y": 11.3
   },
   {
    "type": "antre",
-   "nom": "Antre des monstres (à venir)",
+   "nom": "Un antre",
    "x": 77.83,
    "y": 29.82
   },
   {
    "type": "antre",
-   "nom": "Antre des monstres (à venir)",
+   "nom": "Un antre",
    "x": 72.15,
    "y": 20.92
   },
@@ -6367,6 +6367,67 @@
    "nom": "La plage d'échouage du port",
    "x": 24.2,
    "y": 55.4
+  },
+  {
+   "type": "embuscade",
+   "nom": "Embuscade de l'étang",
+   "x": 20.95,
+   "y": 36.15
+  },
+  {
+   "type": "embuscade",
+   "nom": "Embuscade du piémont",
+   "x": 26.85,
+   "y": 24.55
+  },
+  {
+   "type": "embuscade",
+   "nom": "Embuscade de la côte",
+   "x": 71.55,
+   "y": 27.15
+  },
+  {
+   "type": "embuscade",
+   "nom": "Embuscade de la grève",
+   "x": 74.35,
+   "y": 30.75
+  },
+  {
+   "type": "embuscade",
+   "nom": "Embuscade du sous-bois",
+   "x": 53.25,
+   "y": 81.65
+  },
+  {
+   "type": "embuscade",
+   "nom": "Embuscade des ronces",
+   "x": 62.05,
+   "y": 81.65
+  },
+  {
+   "type": "antre",
+   "nom": "L'antre énervé",
+   "x": 45.5,
+   "y": 50.6,
+   "enerve": true
+  },
+  {
+   "type": "antre",
+   "nom": "Un antre de la forêt noire",
+   "x": 37.95,
+   "y": 78.01
+  },
+  {
+   "type": "antre",
+   "nom": "Un antre de la forêt noire",
+   "x": 43.57,
+   "y": 81.04
+  },
+  {
+   "type": "antre",
+   "nom": "Un antre de la forêt noire",
+   "x": 61.5,
+   "y": 75.14
   }
  ],
  "torches": [],
@@ -6414,74 +6475,6 @@
     [
      61,
      36.76
-    ]
-   ]
-  },
-  {
-   "nom": "An antre de monstre?",
-   "forme": "zone",
-   "points": [
-    [
-     45.97,
-     48.22
-    ],
-    [
-     41.64,
-     48.72
-    ],
-    [
-     42.69,
-     50.63
-    ],
-    [
-     43.66,
-     53.34
-    ],
-    [
-     46.59,
-     52.87
-    ],
-    [
-     49.69,
-     51.61
-    ],
-    [
-     47.74,
-     49.62
-    ],
-    [
-     47.42,
-     48.83
-    ]
-   ]
-  },
-  {
-   "nom": "Monstre",
-   "forme": "point",
-   "points": [
-    [
-     37.95,
-     78.01
-    ]
-   ]
-  },
-  {
-   "nom": "Monstre",
-   "forme": "point",
-   "points": [
-    [
-     43.57,
-     81.04
-    ]
-   ]
-  },
-  {
-   "nom": "Monstre",
-   "forme": "point",
-   "points": [
-    [
-     61.5,
-     75.14
     ]
    ]
   },

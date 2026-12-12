@@ -12,6 +12,7 @@ import { apprendreLien, noterJournal, nouveauCarnet, voir, type Carnet } from '.
 import { creerHabitants, creerPlaceur, faireVivre, type Habitant } from './habitants';
 import { avancerLoi, combatsDuJoueur, oublierFautes } from './loi';
 import { arrestations, avancerEmbuscades, deciderEmbuscades, misere, retours } from './bandes';
+import { avancerMonstres, sortieDesMonstres } from './monstres';
 import { combatsEntrePnj } from './combat';
 import { avancerRaids, escortes, declarerOuFaireLaPaix, gardesEnGuerre, humeurDesRois, lancerRaids } from './guerre';
 import { affairesDeLaPoule, convoitises, nouvellePoule, userPoule, voirLaPoule, type EtatPoule } from './poule';
@@ -189,6 +190,7 @@ export function unPas(m: Monde, pas: number): void {
   vieSociale(m.societe, m.habitants, m.economie, m.horloge, m.enPrologue ? undefined : { id: 'joueur', traits: m.joueur.traits, x: m.joueur.x, y: m.joueur.y });
   // La loi et l'ombre (v0.9).
   avancerLoi(m); avancerEmbuscades(m); arrestations(m); combatsEntrePnj(m);
+  avancerMonstres(m, pas);
   // La guerre (V2).
   avancerRaids(m); escortes(m); gardesEnGuerre(m);
   affairesDeLaPoule(m);
@@ -205,6 +207,7 @@ export function unPas(m: Monde, pas: number): void {
     if (h24 === 7) userPoule(m);
     if (h24 === 10) convoitises(m);
     if (h24 === 8) deciderEmbuscades(m);
+    sortieDesMonstres(m, h24);
     if (h24 === 8) lancerRaids(m);
     if (h24 === 11) humeurDesRois(m);
     if (h24 === 12) declarerOuFaireLaPaix(m);

@@ -77,7 +77,8 @@ export function deciderEmbuscades(m: Monde): void {
     const chef = bande.find((h) => h.p.grade === 'chef');
     if (!chef || bande.length < 2) continue;
     const lieux = m.terrain.reperes.filter((d) => d.travail === 'embuscade' && d.carte === camp.replace('_', '-'));
-    const lieu = lieux[jour % Math.max(1, lieux.length)];
+    // Le chef tire son lieu au hasard parmi les siens (décidé : deux chemins par trajet, deux lieux sur chacun) : la moitié du temps, il guette le chemin que personne ne prend.
+    const lieu = lieux[Math.floor(m.societe.hasard() * lieux.length)];
     if (!lieu) continue;
     if (m.habitants.some((g) => !g.eco.mort && g.p.role === 'garde' && Math.hypot(g.x - lieu.x, g.y - lieu.y) < B.gardeProche)) continue;
     const membres = [chef, ...bande.filter((h) => h !== chef).sort((x, y) => forceDe(y) - forceDe(x)).slice(0, 2)];

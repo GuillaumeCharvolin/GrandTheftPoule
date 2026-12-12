@@ -66,7 +66,11 @@ graph LR
 | Loi ↔ Gens | le courageux, le fort, le garde, le bandit rendent les coups ; les autres fuient ; les bandits ne dénoncent pas | `combat` |
 | Loi → Société | banni (3 étoiles) : poursuivi à vue, plus de commerce ni de place dans le royaume ; le roi peut pardonner | ⚠️ sans test direct |
 | Bandes → Société | la misère (des jours de faim, sans maison ni place) mène à la bande ; le bandit qui a de quoi s'installer revient | `vies` |
-| Bandes → Monde | les embuscades se tiennent sur les chemins ; ça tombe sur qui passe | ⚠️ rares en jeu (retours V2 : les PNJ ne prennent pas les chemins) |
+| Bandes → Monde | les embuscades se tiennent sur les chemins (quatre lieux par camp, le chef tire au hasard) ; ça tombe sur qui passe | scénario `embuscade` |
+| Monstres → Loi | un monstre assomme (ne tue pas) qui passe près de son antre ; qui le voit court prévenir un garde, une fois, puis se remet au travail ; le garde vient le tuer ; les gens d'armes et les nobles armés l'attaquent eux-mêmes ; à l'aube, ils rentrent | scénario `monstre` |
+| Monstres → Économie | frapper un monstre use l'épée ; l'armurerie en redonne (aux gardes et aux nobles) | scénario `monstre` |
+| Économie → Monde (marchand libre) | le marchand choisit son prochain marché par les prix et le temps de marche ; il rentre le soir ; jamais chez l'ennemi | scénario `marchand-libre` |
+| Économie → Pouvoir (escorte) | le marchand chargé paie un garde en main propre ; le garde le suit jusqu'au marché ; le capitaine fixe combien de gardes escortent ; un garde près de l'embuscade fait renoncer le chef, sinon il se bat | scénario `marchand-libre`, `ordres` |
 | Poule → Économie | la poule pond chaque matin **chez qui la tient** (le roi la porte au trésor) : la seule source d'or | `poule`, `audit` (l'or) |
 | Poule → Dépôts | abandonnée (usure au bout), elle est un tas que le premier qui passe ramasse (pas celui qui l'a laissée) | `audit` (poule) |
 | Poule → Guerre | la poule prise fâche le roi qui l'a perdue ; le royaume trop riche rend les autres jaloux ; un raid peut viser la poule ; le roi qui la tient veut la paix | `guerre` |

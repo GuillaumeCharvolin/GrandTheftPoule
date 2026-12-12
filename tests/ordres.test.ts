@@ -50,6 +50,11 @@ it('capitaine, le joueur donne lui-même les places de la garde (la louée ne le
   expect(o).toBeTruthy();
   const c = o!.choix.find((x) => x.texte.includes('garde') && !x.raison);
   if (c) { console.log(c.faire()); expect(j!.p.role).toBe('garde'); }
+  // Capitaine : combien de gardes peuvent escorter les marchands (décidé, déc. 2026).
+  const garde = m.habitants.find((h) => h.p.role === 'garde' && h.p.grade !== 'capitaine' && h.p.royaume === 'plaines' && !h.eco.mort)!;
+  const esc = ordresPour(m, garde).find((g) => g.texte.includes('escortes'))!;
+  console.log(esc.choix[0].faire());
+  expect(soc.escortesDuCapitaine?.plaines).toBe(0);
   // Marchand : son étal.
   const marche = soc.places.find((p) => p.role === 'marchand' && p.travail === 'place des plaines')!;
   donnerPlaceAuJoueur(soc, marche);

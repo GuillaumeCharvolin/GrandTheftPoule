@@ -7,6 +7,8 @@ import { acte, avisDe, connaitre, nouvellesRelations, passerUneHeure, type Perso
 import { lireHeure, type Horloge } from '../temps';
 import { nouvelleLoi, type Loi } from '../loi';
 import type { Embuscade } from '../bandes';
+import type { Escorte } from './escortes';
+import type { Monstre } from '../monstres';
 import { nouvelEtatDeGuerre, type EtatGuerre } from '../guerre';
 import { nouveauxChantiers, type Chantiers } from '../chantiers';
 import { nouvelleArdoise, type Ardoise } from '../ardoise';
@@ -76,6 +78,12 @@ export interface Societe {
   tournees: Tournee[];
   /** Les tournées de la paie en cours. */
   paies: Paie[];
+  /** Les escortes payées par les marchands (déc. 2026 ; `??=` : les anciennes sauvegardes n'en ont pas). */
+  escortes?: Escorte[];
+  /** Les monstres dehors (déc. 2026 ; `??=`), et le numéro du prochain. */
+  monstres?: Monstre[]; prochainMonstre?: number;
+  /** Combien de gardes peuvent escorter à la fois, décidé par le joueur capitaine (sinon une part de la garde). */
+  escortesDuCapitaine?: Record<string, number>;
   /** La guerre (V2) : les guerres, les raids, les tributs en route. */
   guerre: EtatGuerre;
   /** L'impôt fixé par le joueur roi (V2), par royaume ; sinon, celui que donne la richesse du royaume. */
@@ -141,7 +149,7 @@ export function creerSociete(habitants: Habitant[], placeur: Placeur, plage: Pt,
   const etatHasard = { graine };
   const hasard = faireHasard(etatHasard);
   return {
-    maisons, places, ardoise: nouvelleArdoise(), relations: premieresRelations(habitants), interactions: [], chantiers: nouveauxChantiers(), loi: nouvelleLoi(), embuscades: [], tournees: [], paies: [], guerre: nouvelEtatDeGuerre(), evenementsJoueur: [], placeur, plage, heureVue: -1, dernierNaufrage: -999, prochaineInteraction: 1, hasard, etatHasard, journal: [],
+    maisons, places, ardoise: nouvelleArdoise(), relations: premieresRelations(habitants), interactions: [], chantiers: nouveauxChantiers(), loi: nouvelleLoi(), embuscades: [], tournees: [], paies: [], escortes: [], guerre: nouvelEtatDeGuerre(), evenementsJoueur: [], placeur, plage, heureVue: -1, dernierNaufrage: -999, prochaineInteraction: 1, hasard, etatHasard, journal: [],
     stats: { naissances: 0, vieillesse: 0, faim: 0, couples: 0, migrations: 0, naufrages: 0, places: 0, maisons: 0, parTerre: 0, violence: 0, bandits: 0, retours: 0 },
   };
 }

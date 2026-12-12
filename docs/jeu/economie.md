@@ -27,6 +27,7 @@ Le jeu connaît les quantités : le prix part du **prix de base** et s'écarte s
 
 ## Les courses (ce qu'un PNJ va faire en ville)
 Vendre sa récolte (le soir, ou sac plein), se ravitailler, livrer le surplus, acheter à manger (après le travail ; en voyage, là où l'on est), un outil (cassé ou meilleur), une épée (recrue, ou à l'armurerie), aller chercher un héritage (une tombe), vendre ce qui encombre, **demander à manger** à quelqu'un qui nous apprécie (sans rien ni argent), les matières d'un chantier. **On ne vend ni ne range ce qu'on porte pour un autre.** Le marchand itinérant achète ce qui vaut plus cher ailleurs (omniscient, décidé) et remplit les commandes.
+- **Le marchand libre** (déc. 2026, `prochainMarche`) : pas de tournée écrite ; à chaque marché il choisit le suivant (un autre royaume, pas en guerre avec le sien) par les prix (vendre ce qu'il porte, acheter de quoi revendre ailleurs) rapportés au temps de marche, s'il peut encore rentrer chez lui avant `marchandRentre` (22 h) ; sinon il rentre. Chargé, il **paie une escorte** (voir `pouvoir.md`).
 
 ## La faim et la forme
 La faim baisse chaque jour (`faimParJour`, × traits gourmand/sobre) ; on mange le meilleur repas du sac quand on descend sous un seuil ; affamé, on marche moins vite ; trop de jours affamé, on meurt. Les bandits ne descendent jamais sous un plancher (décidé). *À venir (décidé) : la fatigue (dormir, payer son lit) et la bière (moins fatigué, un peu nourri).*

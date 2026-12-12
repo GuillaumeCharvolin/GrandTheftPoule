@@ -53,6 +53,13 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
     }
     res.push({ texte: '⚔ Ordonner un raid', choix });
   }
+  // Le capitaine à un de ses gardes : combien de gardes peuvent escorter les marchands à la fois (décidé, déc. 2026).
+  if (capitaine && h.p.role === 'garde') {
+    const n = gardesDe(m, r).length, actuel = soc.escortesDuCapitaine?.[r];
+    const choix = (k: number | undefined, texte: string): Ordre => ({ texte: `${texte}${actuel === k ? ' ✓' : ''}`, raison: null,
+      faire: () => { soc.escortesDuCapitaine ??= {}; if (k === undefined) delete soc.escortesDuCapitaine[r]; else soc.escortesDuCapitaine[r] = k; return k === 0 ? 'Plus aucun garde n\'escorte les marchands.' : `Les gardes escortent les marchands qui les paient${k === undefined ? '' : ` (${k} à la fois au plus)`}.`; } });
+    res.push({ texte: '🛡 Les escortes des marchands', choix: [choix(0, 'Aucune : la garde reste en ville'), choix(1, 'Un garde à la fois'), choix(2, 'Deux gardes à la fois'), choix(undefined, `Un garde sur quatre (aujourd'hui ${Math.floor(n * REGLAGES.escorte.partDeLaGarde)})`), choix(Math.floor(n / 2), `La moitié de la garde (${Math.floor(n / 2)})`)] });
+  }
   // Le roi à l'intendant : l'impôt, les chantiers.
   if (roi && h.p.role === 'intendant') {
     const auto = tauxImpot(m.habitants, r), actuel = soc.impotDuRoi?.[r];

@@ -634,6 +634,7 @@ const CHAMPS: Partial<Record<Calque, Champ[]>> = {
     { cle: 'dort', nom: 'Qui y dort', sorte: 'liste', si: (o) => ['tente', 'cabane', 'grotte', 'barque', 'grand_bateau'].includes(o.type), aide: 'des identifiants de pnj.json, séparés par des virgules' },
     { cle: 'chef', nom: 'Le chef', sorte: 'case', si: (o) => ['tente', 'cabane', 'grotte'].includes(o.type) },
     { cle: 'creuse', nom: 'Creusé dans la roche', sorte: 'case', si: (o) => AVEC_MURS.has(o.type) },
+    { cle: 'enerve', nom: 'Énervé', sorte: 'case', si: (o) => o.type === 'antre', aide: 'les monstres en sortent plus souvent' },
     { cle: 'porte', nom: 'Porte', sorte: 'choix', choix: ['', 's', 'e', 'o', 'n'], noms: { '': 'du côté du chemin (auto)', s: 'en bas', e: 'à droite', o: 'à gauche', n: 'en haut' }, si: (o) => AVEC_MURS.has(o.type), aide: 'en 3/4, plutôt en bas (une porte en haut serait cachée)' },
     { cle: 'w', nom: 'Largeur', sorte: 'nombre', si: (o) => !!o.w },
     { cle: 'h', nom: 'Hauteur', sorte: 'nombre', si: (o) => !!o.h },

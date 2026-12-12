@@ -8,6 +8,7 @@ import { crocheter, porteFermeeIci, chantierIci, travaillerAuChantier, boutiqueP
 import { ageDe } from '../sim/societe';
 import { pnjProche } from '../sim/dialogue';
 import { estKo, frapper, voler } from '../sim/loi';
+import { frapperMonstre, monstreDevant, monstresDe } from '../sim/monstres';
 import { porteeIci } from '../sim/vue';
 import { OBJETS } from '../sim/objets';
 import type { HudScene } from './HudScene';
@@ -32,6 +33,8 @@ export class IleScene extends Phaser.Scene {
   private cible!: Phaser.GameObjects.Graphics;
   /** Les tombes (V2 : ce qu'un mort laisse, que son héritier viendra chercher). */
   private tombes!: Phaser.GameObjects.Graphics;
+  /** Les monstres (déc. 2026). */
+  private monstres!: Phaser.GameObjects.Graphics;
   /** L'œil rouge : ceux qui viennent de te voir commettre un crime (jusqu'à…, en ms). */
   private oeilRouge = new Map<string, number>();
   /** La vue de chaque PNJ (mode triche, B). */
@@ -96,7 +99,7 @@ export class IleScene extends Phaser.Scene {
       this.touches = kb.addKeys('UP,DOWN,LEFT,RIGHT,Z,Q,S,D,W,A,SHIFT,E') as Record<string, Phaser.Input.Keyboard.Key>;
       kb.on('keydown-E', () => this.agir());
       kb.addCapture('SPACE');
-      kb.on('keydown-SPACE', () => { if (!this.hud?.panneauOuvert && joueurPeutAgir(this.monde)) this.hud.dire(frapper(this.monde)); });
+      kb.on('keydown-SPACE', () => { if (!this.hud?.panneauOuvert && joueurPeutAgir(this.monde)) { const mo = monstreDevant(this.monde); this.hud.dire(mo ? frapperMonstre(this.monde, mo) : frapper(this.monde)); } });
       // V : voler (décidé : comme le MVP, de dos ; sa bourse, ou la poule).
       kb.on('keydown-V', () => { if (!this.hud?.panneauOuvert && joueurPeutAgir(this.monde)) this.hud.dire(voler(this.monde)); });
       this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => {
@@ -136,6 +139,7 @@ export class IleScene extends Phaser.Scene {
     this.flecheJoueur = this.add.image(0, 0, 'regard').setDepth(8.5);
     this.cible = this.add.graphics().setDepth(8.4);
     this.tombes = this.add.graphics().setDepth(3);
+    this.monstres = this.add.graphics().setDepth(9.2);
     this.vues = this.add.graphics().setDepth(8.3);
     this.avant = { bourse: this.monde.joueur.bourse, pv: this.monde.joueur.pv };
   }
@@ -294,6 +298,16 @@ export class IleScene extends Phaser.Scene {
       const x = c.point[0] * PXU, y = c.point[1] * PXU, u = 0.03 * PXU;
       this.tombes.fillStyle(0xa0703a).fillRect(x - u * 2, y - u * 0.6, u * 4, u * 0.8).fillRect(x - u * 1.6, y - u * 1.3, u * 3.2, u * 0.7);
       this.tombes.fillStyle(0x9a9a9a).fillCircle(x + u * 2.6, y, u * 0.8).fillCircle(x + u * 3.4, y - u * 0.4, u * 0.6);
+    }
+    // Les monstres : une bête sombre aux yeux rouges, et sa vie.
+    this.monstres.clear();
+    for (const x of monstresDe(m)) {
+      const px = x.x * PXU, py = x.y * PXU, r = 0.045 * PXU, ox = x.regard[0] * r * 0.35, oy = x.regard[1] * r * 0.35;
+      this.monstres.fillStyle(0x000000, 0.25).fillEllipse(px + 2, py + r * 0.8, r * 2.2, r);
+      this.monstres.fillStyle(0x3b2a4a).fillCircle(px, py, r).lineStyle(2, 0x140c1c).strokeCircle(px, py, r);
+      this.monstres.fillStyle(0x3b2a4a).fillTriangle(px - r, py - r * 0.3, px - r * 0.55, py - r * 1.35, px - r * 0.2, py - r * 0.7).fillTriangle(px + r, py - r * 0.3, px + r * 0.55, py - r * 1.35, px + r * 0.2, py - r * 0.7);
+      this.monstres.fillStyle(0xff4a3a).fillCircle(px + ox - r * 0.35, py + oy - r * 0.15, r * 0.18).fillCircle(px + ox + r * 0.35, py + oy - r * 0.15, r * 0.18);
+      if (x.pv < REGLAGES.monstres.pv) this.monstres.fillStyle(0x000000, 0.5).fillRect(px - r, py - r * 1.7, r * 2, 4).fillStyle(0xff5a4a).fillRect(px - r, py - r * 1.7, (r * 2 * x.pv) / REGLAGES.monstres.pv, 4);
     }
     this.cible.clear();
     if (sc) this.cible.lineStyle(3, 0xf2c94c, 0.95).strokeEllipse(sc.h.x * PXU, sc.h.y * PXU + 0.02 * PXU, 0.11 * PXU, 0.06 * PXU);

@@ -21,15 +21,20 @@ De dos (ou sur quelqu'un d'endormi, d'assommé) : sa bourse (une part, `larcin`)
 ## Le combat (comme le MVP, décidé)
 - **On s'approche, on frappe au contact** (`allonge` ; le joueur `allongeJoueur`, devant lui) : les PV baissent ; **à 0, assommé** (`koHeures`) ; **achever un assommé, c'est le tuer**. Hors des raids, **on ne meurt pas en tombant** ; **dans un raid, une fois sur dix** (la seule exception au « pas de hasard sur les conséquences »).
 - Les coups : à mains nues, plus fort avec une épée (qui s'use à chaque coup), bretteur, fort. Les PV : selon fort, frêle, vieux. Dormir soigne.
-- **Qui rend les coups** (`combattant`, après les tests de la V2) : le garde, le bandit, le courageux, le fort jusqu'au bout ; le peureux fuit tout de suite ; **les autres ripostent tant qu'ils ont plus de la moitié de leurs forces, puis s'enfuient**. Devant une troupe (un raid), seuls les gens d'armes, les courageux et les forts tiennent tête (`homeDArmes`).
+- **Qui rend les coups** (`combattant`, après les tests de la V2) : le garde, le bandit, le courageux, le fort, **le noble armé** (déc. 2026 : les nobles et le roi ont une épée, la reprennent à l'armurerie, et se battent en dernier recours) jusqu'au bout ; le peureux fuit tout de suite ; **les autres ripostent tant qu'ils ont plus de la moitié de leurs forces, puis s'enfuient**. Devant une troupe (un raid), seuls les gens d'armes, les courageux et les forts tiennent tête (`homeDArmes`).
 - Ce qui se passe quand quelqu'un tombe dépend de qui a lancé le combat (`quandIlTombe`) : voler (embuscade), arrêter (un recherché, au cachot), capturer (un raid : prisonnier).
 
 ## Les bandes (trois camps, chacun son chef)
 - Les bandits récoltent et vendent (le lac pêche, la forêt cueille des herbes, le massif garde des moutons) ; ils ne souffrent pas de la faim (un plancher).
 - **La misère mène aux bandes** : le soir, celui qui a connu trop de jours de faim, sans maison ni place, rejoint la bande la plus proche (l'honnête tient plus, le sans-scrupules moins). **Le retour** : le bandit qui a de quoi s'installer revient dans un royaume qui annonce une place et où il n'est pas recherché.
-- **L'embuscade** (décision du chef, tous les quelques jours, s'il n'y a pas de garde près du lieu) : il emmène ses meilleurs sur un chemin ; ça tombe sur qui passe : nettement plus forts → **attaque** (un vrai combat : assommer, voler) ; à égalité → **péage** ; plus faibles → rester caché. Le joueur répond : payer, se battre, fuir.
+- **L'embuscade** (décision du chef, tous les quelques jours, s'il n'y a pas de garde près du lieu) : chaque camp a **quatre lieux** (deux sur chacun des chemins qui passent près de lui) ; **le chef en tire un au hasard** (déc. 2026) et y emmène ses meilleurs ; ça tombe sur qui passe : nettement plus forts → **attaque** (un vrai combat : assommer, voler) ; à égalité → **péage** ; plus faibles → rester caché. Le joueur répond : payer, se battre, fuir.
 - Un roi raide un camp quand ses gens y ont été trop souvent attaqués, ou s'il tient la poule (voir `guerre.md`).
-- *Retours V2* : les embuscades sont rares (les PNJ ne prennent pas les chemins) ; les bandits se promènent à découvert, près de la guilde, au milieu des fosses : **leurs sentiers à couvert** (à faire avec les chemins).
+- *Retours V2* : les embuscades étaient rares (les PNJ ne prenaient pas les chemins : les routes vont maintenant plus vite, ×1,2 / ×1,4 / ×1,6) ; les bandits se promènent à découvert : **leurs sentiers à couvert** (à faire).
+
+## Les monstres, en petit (déc. 2026, `monstres.ts`, réglages `monstres`)
+- Pour l'instant **« giga nuls »** (décidé ; leur utilité : tester le combat, user les épées). **Ils sortent des antres** (`antre` à l'éditeur ; « Énervé » : plus souvent) au hasard, chaque heure, plus souvent la nuit ; **à l'aube, ils rentrent tous**.
+- Ils errent autour de leur antre et s'en prennent à qui passe à portée (sans trop s'en éloigner). **Plus lents qu'un PNJ** ; **ils assomment** (une heure), ne tuent pas, ne volent rien. Un coup d'épée les tue (quatre à mains nues).
+- **Celui qui en voit un court prévenir un garde** (une fois par monstre), puis se remet au travail ; **le garde vient le tuer**. Les gens d'armes (gardes, bandits, courageux, forts) et les nobles armés l'attaquent d'eux-mêmes. Le joueur le frappe (Espace) : ce n'est jamais un crime.
 
 ## Tests
-`tests/vue.test.ts` (voir devant, pas dans son dos ; voler de dos ; les témoins), `tests/combat.test.ts` (un garde bat un bandit recherché et l'emmène ; l'épée et l'armurerie), `tests/audit.test.ts` (combats au contact ; frapper un ennemi en guerre n'est pas un crime).
+`tests/vue.test.ts` (voir devant, pas dans son dos ; voler de dos ; les témoins), `tests/combat.test.ts` (un garde bat un bandit recherché et l'emmène ; l'épée et l'armurerie), `tests/audit.test.ts` (combats au contact ; frapper un ennemi en guerre n'est pas un crime). Scénarios : `embuscade`, `monstre`, `marchand-libre`.

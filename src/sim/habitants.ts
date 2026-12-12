@@ -1,7 +1,7 @@
 // Les habitants (v0.4) : les 153 PNJ de contenu/pnj.json, leur lit, leur travail, leur journée.
 // Le cerveau (S1) : une réaction passe avant une mission, qui passe avant la journée ; chaque décision
 // s'écrit « Quand · Si · Alors · Sinon » et garde sa raison (on la lit dans le mode triche).
-import { commercer, etatDeDepart, intentionDeCourse, type Economie, type EtatEco } from './economie';
+import { commercer, etatDeDepart, intentionDeCourse, prochainMarche, type Economie, type EtatEco } from './economie';
 import { trouverChemin, pointPraticable, praticable as estPraticable, type Navigation } from './chemins';
 import { PNJ, type Pnj } from './donnees';
 export type { Pnj };
@@ -80,9 +80,9 @@ interface Vie {
   /** Relâché (V2) : les gardes ennemis le laissent rentrer chez lui jusqu'à… */
   saufConduit?: number;
   /** Une réaction (v0.9 : fuir, poursuivre, se battre, prévenir un garde) : elle passe avant tout (décidé : réaction > mission > journée). */
-  reaction?: (Intention & { jusqua: number; cible?: string; dernierCoup?: number; issue?: 'voler' | 'arreter' | 'capturer' | 'battre' | 'prendre'; raid?: boolean }) | null;
+  reaction?: (Intention & { jusqua: number; cible?: string; dernierCoup?: number; issue?: 'voler' | 'arreter' | 'capturer' | 'battre' | 'prendre'; raid?: boolean; monstre?: number; prevenir?: boolean }) | null;
   /** Une mission (v0.8) : un chantier, la tournée de l'impôt, une escorte ; pendant ses heures, elle passe avant la journée. */
-  mission?: (Intention & { heures: [number, number]; loin?: boolean }) | null;
+  mission?: (Intention & { heures: [number, number]; loin?: boolean; escorte?: boolean }) | null;
   /** Depuis quand il est dans une bande (v0.9 : au bout d'un moment, il revient s'il le peut). */
   bandeDepuis?: number;
   /** Le dernier jour où il est venu à la louée (v0.8 : on compte tous ceux qui sont passés entre 7 h et 8 h). */
@@ -220,7 +220,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
         if (w === 'les chemins') {
           // La tournée (v0.9) : par les chemins des montagnes et des forêts, là où guettent les bandes (le danger de la route, décidé).
           const tour = [places.plaines, places.montagnes, places.port, places.comptoir].filter((q): q is Pt => !!q);
-          travail = { nom: 'les chemins', facon: 'tournee', points: rotation(tour, rangDe('marchand', p.id)) };
+          travail = { nom: 'le commerce', facon: 'tournee', points: rotation(tour, rangDe('marchand', p.id)) };
         } else {
           const c = w === 'place des plaines' ? 'plaines' : w === 'place des montagnes' ? 'montagnes' : 'port';
           const e = etal(c);
@@ -285,7 +285,8 @@ export function nouvelHabitant(p: Pnj, pl: Placeur, rang: number, naissance: num
   if (!sansRien) {
     const usage = 0.15 + 0.85 * hash(p.id.length * 5.1 + p.prenom.length, p.id.charCodeAt(0) * 1.9 + p.nom.length);
     h.eco.outil.usure = Math.ceil(h.eco.outil.usure * usage);
-    if (p.role === 'garde') { ajouter(h.eco.sac, 'arme', 1); h.eco.arme = Math.ceil(REGLAGES.economie.dureeArme * usage); }
+    // Les gardes, et les nobles (décidé, déc. 2026 : ils se battent en dernier recours), ont une épée.
+    if (p.role === 'garde' || p.role === 'noblesse') { ajouter(h.eco.sac, 'arme', 1); h.eco.arme = Math.ceil(REGLAGES.economie.dureeArme * usage); }
   }
   [h.x, h.y] = ou ?? h.couchage;
   return h;
@@ -329,6 +330,20 @@ function travailDeJournalier(t: Terrain, nv: Navigation, pres: Pt): Travail | nu
   }
   best ??= candidats[0] ?? null;
   return best ? { nom: 'le bois, à la main', facon: 'lieu', points: [best] } : null;
+}
+
+/** La durée d'un trajet à pied, en heures de jeu (le chemin le plus court, gardé en mémoire). */
+const DUREES = new WeakMap<Navigation, Map<string, number>>();
+function dureeEntre(nv: Navigation, a: Pt, b: Pt): number {
+  let memo = DUREES.get(nv); if (!memo) { memo = new Map(); DUREES.set(nv, memo); }
+  const cle = `${a[0].toFixed(1)},${a[1].toFixed(1)}|${b[0].toFixed(1)},${b[1].toFixed(1)}`;
+  const deja = memo.get(cle); if (deja !== undefined) return deja;
+  const ch = trouverChemin(nv, a, b);
+  let s = Infinity;
+  if (ch) { s = 0; for (let i = 1; i < ch.length; i++) s += Math.hypot(ch[i][0] - ch[i - 1][0], ch[i][1] - ch[i - 1][1]) / vitesseSur(nv.t, ch[i][0], ch[i][1]); }
+  const h = s / REGLAGES.vitesseMarchePnj / (REGLAGES.dureeJournee / 24);
+  memo.set(cle, h);
+  return h;
 }
 
 function rotation<T>(l: T[], r: number): T[] { if (!l.length) return l; const k = r % l.length; return [...l.slice(k), ...l.slice(0, k)]; }
@@ -469,7 +484,16 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
     // Une tournée : arrivé à un point, on s'y arrête un moment, puis on va au suivant.
     if (!h.chemin.length && !h.aCalculer && h.intention.tournee && h.intention.vers.length > 1) {
       // Le marchand itinérant, arrivé sur une place, commerce avec le marché.
-      if (h.pause === 0 && eco && h.p.role === 'marchand') commercer(eco, h);
+      if (h.pause === 0 && eco && h.p.role === 'marchand') {
+        commercer(eco, h);
+        // Le marchand libre (décidé, déc. 2026) : il choisit son prochain marché par les prix (et rentre chez lui le soir).
+        if (h.p.travail === 'les chemins' && h.travail) {
+          const prochain = prochainMarche(eco, h, (a, b) => dureeEntre(nv, a, b), lireHeure(horloge).heure);
+          // (Deux fois le même point : arrivé, il commerce et choisit de nouveau ; le matin, il repart de là où il voulait aller.)
+          const vers: Pt = prochain ? pointPraticable(nv, prochain.point[0], prochain.point[1], 1) ?? prochain.point : [h.x, h.y];
+          h.travail.points = [vers, vers];
+        }
+      }
       h.pause += dt;
       if (h.pause >= REGLAGES.journee.pauseTournee) {
         h.pause = 0; h.etape = (h.etape + 1) % h.intention.vers.length; h.aCalculer = true;

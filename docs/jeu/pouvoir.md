@@ -8,7 +8,7 @@ Dans le bâtiment où siège le roi (le château, le navire, le donjon). Il reç
 
 ## Le roi
 - **Bâtit avec ce qui déborde** (après le chantier, il lui reste la paie de tous jusqu'au lendemain de la prochaine tournée de l'impôt) : réparer, une place de plus, agrandir une maison, un ouvrage (voir `commandes-chantiers.md`).
-- **Choisit la noblesse** (adoube) ; **peut pardonner un banni** ; **ne lève pas l'impôt** quand le trésor déborde.
+- **Choisit la noblesse** (adoube) ; les nobles et le roi ont une épée (déc. 2026), qu'ils reprennent à l'armurerie quand elle casse, et se battent en dernier recours ; **peut pardonner un banni** ; **ne lève pas l'impôt** quand le trésor déborde.
 - La guerre et la paix : voir `guerre.md`. La succession : voir `poule-cour.md`.
 - *Retours V2* : les nobles ne bougent pas de la journée ; **leur trouver une vraie utilité** (à concevoir) ; aujourd'hui, les chevaliers sont des soldats (ils défendent et partent en raid).
 
@@ -22,9 +22,10 @@ Dans le bâtiment où siège le roi (le château, le navire, le donjon). Il reç
 - **L'armurerie** de sa caserne : il y prend chaque matin, avec la paie, de quoi racheter des épées ; les gardes y prennent une épée quand la leur casse ; une recrue sans épée aussi. **Elle est privée** : on n'y commerce pas (on la pille ou on la vole).
 - **La garde** : trésor plein → une réserve est recrutée ; trésor vide → plus de paie → après quelques jours, les gardes partent (`quittentFauteDePaie`).
 - Quand le joueur est capitaine (ou roi), **il donne lui-même les places** de sa garde (ou de la noblesse) : personne ne le fait à sa place.
+- **Les escortes** (déc. 2026, `societe/escortes.ts`, réglages `escorte`) : les gardes restent en ville ; un marchand libre qui quitte une place chargé engage un garde libre tout près, l'attend, **le paie en main propre**, et le garde le suit jusqu'au marché suivant (ou 23 h). Au plus un garde sur quatre à la fois, ou **ce que décide le joueur capitaine** (« 🛡 Les escortes des marchands », à un de ses gardes).
 
 ## Les marchands
-- Le marchand de place a **son étal** sur la place du marché (sa caisse est sa bourse) ; le marchand itinérant va de place en place, vend tout, achète ce qui vaut plus cher ailleurs, **remplit les commandes** de l'ardoise (il les prend là où l'objet est moins cher). Le marchand ruiné devient journalier.
+- Le marchand de place a **son étal** sur la place du marché (sa caisse est sa bourse) ; le marchand libre (sans tournée écrite : voir `economie.md`) va de place en place, vend tout, achète ce qui vaut plus cher ailleurs, **remplit les commandes** de l'ardoise (il les prend là où l'objet est moins cher). Le marchand ruiné devient journalier.
 - Le joueur marchand a son étal : on lui achète quand il est là.
 - *À venir : la guilde (Ysengrin Bonmarché).*
 

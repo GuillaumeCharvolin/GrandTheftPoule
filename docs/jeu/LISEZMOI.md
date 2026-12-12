@@ -24,8 +24,8 @@ Le jeu est un graphe : un système en touche d'autres. Pour travailler sur un sy
 | `commandes-chantiers.md` | l'ardoise des commandes, la louée, les chantiers | `ardoise.ts`, `chantiers.ts` |
 | `societe.md` | les âges, la mort et l'héritage, les maisons, les couples, les naissances, les places | `societe/` |
 | `gens.md` | les traits, les relations, parler, le carnet | `traits.ts`, `relations.ts`, `dialogue.ts`, `carnet.ts` |
-| `pouvoir.md` | le roi, l'intendant (l'impôt), le capitaine (la paie, l'armurerie), les marchands | `societe/pouvoir.ts` |
-| `loi.md` | les crimes, les témoins, les étoiles, les gardes, le vol, le combat, les bandes | `loi.ts`, `combat.ts`, `bandes.ts` |
+| `pouvoir.md` | le roi, l'intendant (l'impôt), le capitaine (la paie, l'armurerie, les escortes), les marchands | `societe/pouvoir.ts`, `societe/escortes.ts` |
+| `loi.md` | les crimes, les témoins, les étoiles, les gardes, le vol, le combat, les bandes, les monstres | `loi.ts`, `combat.ts`, `bandes.ts`, `monstres.ts` |
 | `poule-cour.md` | la poule aux œufs d'or, l'usure, la cour (adoubement, mariage, succession) | `poule.ts`, `cour.ts` |
 | `guerre.md` | les rois, la guerre, les raids, les prisonniers, la paix | `guerre.ts` |
 | `joueur.md` | ce que fait le joueur, ses rôles et ses ordres, l'interface, la triche, la sauvegarde, les scénarios | `joueur.ts`, `ordres.ts`, `sauvegarde.ts`, `scenarios.ts`, `src/game/` |

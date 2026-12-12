@@ -1,6 +1,7 @@
 // La société (v0.6) : les âges, la mort et l'héritage, les maisons, les places et la chaise musicale, la louée,
 // les couples et les naissances, les lits de la taverne, les migrations, les naufragés (S9, S12, S13).
 // Ce fichier règle la vie sociale heure par heure ; le détail est dans commun, places, familles et pouvoir.
+import { avancerEscortes } from './escortes';
 import { type Economie } from '../economie';
 import { type Habitant } from '../habitants';
 import { REGLAGES } from '../reglages';
@@ -23,6 +24,7 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
     if (Math.hypot(h.x - h.taverne[0], h.y - h.taverne[1]) < 2) h.vie.louee = jourCourant;
   }
   avancerTournees(soc, habitants, eco, horloge);
+  avancerEscortes(soc, habitants, eco, horloge);
   avancerPaies(soc, habitants, eco, horloge);
   deposerAuTresor(soc, habitants, eco);
   tombesDuRoyaume(soc, habitants, eco, horloge);

@@ -378,7 +378,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
     }
   }
   // Le garde sans épée (la sienne a cassé) va en prendre une à l'armurerie de sa caserne (V2, décidé), s'il y en a.
-  const arm = p.role === 'garde' && compter(e.sac, 'arme') === 0 ? armurerieDe(eco, roy) : undefined;
+  const arm = (p.role === 'garde' || p.role === 'noblesse') && compter(e.sac, 'arme') === 0 ? armurerieDe(eco, roy) : undefined;
   if (arm && (arm.stock.arme ?? 0) > 0 && heure >= 6 && heure < 21) {
     e.course = { but: 'armurerie', boutique: arm, quoi: ['arme'], activite: `va prendre une épée (${arm.nom})`, raison: `Quand son épée a cassé · Si l'armurerie en a · Alors ${il} va en prendre une` };
     return;
@@ -527,6 +527,33 @@ export function commercer(eco: Economie, h: Habitant): void {
   // Et de quoi manger pour la route.
   for (const id of ['pain', 'plat_poisson', 'plat_mouton', 'mouton', 'poisson'] as IdObjet[]) if (repasDansLeSac(e.sac) < E.achatRepas) acheterA(eco, r, e.sac, e, id, E.achatRepas);
 }
+/** Le marchand libre (décidé, déc. 2026 : pas de tournée écrite) choisit son prochain marché par les prix : là où ce qu'il porte se vend le mieux,
+ *  ou là où il trouvera de quoi revendre plus cher ailleurs, rapporté au temps de trajet ; il doit pouvoir rentrer chez lui le soir
+ *  (`duree` : en heures de jeu ; `heure` : l'heure qu'il est). Rien de mieux : son marché à lui (ou rester). */
+export function prochainMarche(eco: Economie, h: Habitant, duree: (a: Pt, b: Pt) => number, heure: number): Boutique | null {
+  const marches = eco.boutiques.filter((b) => b.marche), ici = quelMarche(eco, h);
+  const chezLui = marches.find((b) => b.royaume === h.p.royaume) ?? null;
+  if (!ici || !chezLui) return chezLui;
+  const enGuerre = (r: string) => !!eco.ennemis?.has(`${h.p.royaume}|${r}`) || !!eco.ennemis?.has(`${r}|${h.p.royaume}`);
+  let best: Boutique | null = null, bs = 0;
+  for (const M of marches) {
+    // (Plusieurs étals sur une place : c'est le même marché ; on va dans un autre royaume.)
+    if (M.royaume === ici.royaume || enGuerre(M.royaume)) continue;
+    const t1 = duree(ici.point, M.point), t2 = duree(M.point, chezLui.point);
+    if (heure + t1 + 1 + t2 > REGLAGES.economie.marchandRentre) continue;
+    let vente = 0;
+    for (const c of h.eco.sac.cases) if (c && OBJETS[c.id].sorte !== 'nourriture') vente += prixAchat(eco, M, c.id) * c.n;
+    let achat = 0;
+    for (const id of TOUT) {
+      const stock = M.stock[id] ?? 0; if (!stock) continue;
+      const ailleurs = Math.max(...marches.filter((x) => x.royaume !== M.royaume).map((x) => prixAchat(eco, x, id)));
+      achat = Math.max(achat, (ailleurs - prixVente(eco, M, id)) * Math.min(stock, 20));
+    }
+    const score = (vente + achat) / (t1 + 0.5);
+    if (score > bs) { bs = score; best = M; }
+  }
+  return best ?? (ici.royaume !== chezLui.royaume ? chezLui : null);
+}
 function quelMarche(eco: Economie, h: Habitant): Boutique | null {
   let best: Boutique | null = null, d = 1.2;
   for (const b of eco.boutiques) if (b.marche) { const dd = dist(h, b.point); if (dd < d) { d = dd; best = b; } }
@@ -623,7 +650,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     if (!m) continue;
     const coffre = coffreDe(eco.depots, h.p.maison, m.stade, h.couchage, m.proprietaire);
     const recolte = h.p.role === 'herboriste' ? CUEILLETTE : RECOLTE[h.p.role] ?? [];
-    const inutile = (id: IdObjet) => OBJETS[id].sorte !== 'nourriture' && !(id === 'arme' && h.p.role === 'garde') && !recolte.includes(id) && !pourUnAutre(h, id) && h.p.role !== 'marchand';
+    const inutile = (id: IdObjet) => OBJETS[id].sorte !== 'nourriture' && !(id === 'arme' && (h.p.role === 'garde' || h.p.role === 'noblesse')) && !recolte.includes(id) && !pourUnAutre(h, id) && h.p.role !== 'marchand';
     if (h.eco.bourse < E.journee) prendre(eco.depots, coffre, h.eco.sac, h.eco, true, (id) => OBJETS[id].sorte !== 'nourriture');
     else ranger(coffre, h.eco.sac, inutile);
   }

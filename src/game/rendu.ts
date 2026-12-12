@@ -161,10 +161,13 @@ function dessinerDecor(ctx: CanvasRenderingContext2D, d: Decor, X: (x: number) =
       ctx.fillStyle = '#a7743f'; ctx.fillRect(x - 0.15 * U, y - 0.12 * U, 0.3 * U, 0.24 * U); ctx.strokeRect(x - 0.15 * U, y - 0.12 * U, 0.3 * U, 0.24 * U);
       ctx.fillStyle = d.chef ? '#9b3b2a' : '#7a5233'; ctx.fillRect(x - 0.17 * U, y - 0.16 * U, 0.34 * U, 0.06 * U); break;
     case 'antre':
-      // Un antre de monstres (les monstres viendront plus tard) : une grotte sombre, deux yeux rouges.
-      ctx.fillStyle = '#6e665b'; ctx.beginPath(); ctx.ellipse(x, y, 0.5 * U, 0.4 * U, 0, Math.PI, 0); ctx.fill();
+      // Un antre de monstres : une grotte sombre, deux yeux rouges ; l'antre énervé, rougeoyant, griffé.
+      if (d.enerve) { ctx.fillStyle = 'rgba(200,40,30,0.35)'; ctx.beginPath(); ctx.ellipse(x, y, 0.75 * U, 0.55 * U, 0, Math.PI, 0); ctx.fill(); }
+      ctx.fillStyle = d.enerve ? '#5a4a42' : '#6e665b'; ctx.beginPath(); ctx.ellipse(x, y, 0.5 * U, 0.4 * U, 0, Math.PI, 0); ctx.fill();
       ctx.fillStyle = '#0d0b09'; ctx.beginPath(); ctx.ellipse(x, y, 0.3 * U, 0.26 * U, 0, Math.PI, 0); ctx.fill();
-      ctx.fillStyle = '#e0302a'; ctx.fillRect(x - 0.1 * U, y - 0.13 * U, 2, 2); ctx.fillRect(x + 0.06 * U, y - 0.13 * U, 2, 2); break;
+      ctx.fillStyle = '#e0302a'; ctx.fillRect(x - 0.1 * U, y - 0.13 * U, 2, 2); ctx.fillRect(x + 0.06 * U, y - 0.13 * U, 2, 2);
+      if (d.enerve) { ctx.strokeStyle = '#2a1410'; ctx.beginPath(); for (let k = -1; k <= 1; k++) { ctx.moveTo(x + k * 0.12 * U - 0.06 * U, y - 0.42 * U); ctx.lineTo(x + k * 0.12 * U + 0.06 * U, y - 0.3 * U); } ctx.stroke(); ctx.strokeStyle = '#2b2116'; }
+      break;
     case 'grotte':
       ctx.fillStyle = '#8f8577'; ctx.beginPath(); ctx.ellipse(x, y, 0.45 * U, 0.35 * U, 0, Math.PI, 0); ctx.fill();
       ctx.fillStyle = '#1e1a15'; ctx.beginPath(); ctx.ellipse(x, y, 0.22 * U, 0.2 * U, 0, Math.PI, 0); ctx.fill(); break;

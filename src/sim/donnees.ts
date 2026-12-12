@@ -33,6 +33,8 @@ export interface Batiment {
   porte?: 's' | 'e' | 'o' | 'n';
   /** Creusé dans la roche : la montagne reste infranchissable tout autour, sauf devant la porte. */
   creuse?: boolean;
+  /** Un antre « énervé » : les monstres en sortent plus souvent. */
+  enerve?: boolean;
 }
 
 /** La carte de l'île. */

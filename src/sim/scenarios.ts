@@ -14,7 +14,8 @@ import { REGLAGES } from './reglages';
 import { quitterSaPlace } from './societe';
 import { batir, commencerTournees, projetsDuRoi } from './societe/pouvoir';
 import { lireHeure } from './temps';
-import { trouverChemin } from './chemins';
+import { pointPraticable, trouverChemin } from './chemins';
+import { sortirUnMonstre } from './monstres';
 
 export interface Scenario {
   id: string; titre: string;
@@ -320,6 +321,66 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => { jusqua(m, 1, 10); m.joueur.x = 50; m.joueur.y = 11.2; m.joueur.enHaut = null; return null; },
     promet: { quoi: "on va à pied de la ville jusqu'à l'entrée", heures: 1, vrai: (m) => !!trouverChemin(m.navigation, [52, 17.6], [50, 10.6]) },
+  },
+  {
+    id: 'marchand-libre', titre: "Le marchand libre : il choisit son marché, et paie une escorte", systeme: 'economie.md',
+    observer: [
+      "Tu es à côté d'Ysengrin Bonmarché, au comptoir, au matin. Il n'a plus de tournée écrite : il va là où ce qu'il porte se vend le mieux, ou là où il trouvera de quoi revendre ailleurs, en comptant le trajet ; il doit pouvoir rentrer le soir (avant 22 h).",
+      "Suis-le (clic, en triche : sa raison). Quand il quitte une place chargé (bourse et marchandise : au moins 150 œufs d'or), il engage un garde du royaume (10 œufs d'or), l'attend (⏳), le paie en main propre, puis part, le garde sur ses talons (🛡).",
+      "Le garde le quitte au marché suivant, ou le soir. Une bande ne s'embusque pas là où un garde rôde ; si elle attaque quand même, le garde se bat.",
+      "Capitaine (F2 : devenir capitaine), parle à un de tes gardes : « 🛡 Les escortes des marchands » : combien de gardes peuvent escorter à la fois (aucun : la garde reste en ville).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 7.5);
+      const y = vivant(m, (h) => h.p.id === 'ysengrin_bonmarche')!;
+      aCote(m, y);
+      return y.p.id;
+    },
+    promet: { quoi: 'Ysengrin va dans un autre royaume et un garde l\'escorte', heures: 16, vrai: (m, id) => (m.societe.escortes ?? []).some((x) => x.marchand === id && x.paye) || m.societe.journal.some((l) => /a escorté Ysengrin/.test(l)) },
+  },
+  {
+    id: 'embuscade', titre: 'Les bandes : le chef choisit où il s\'embusque', systeme: 'loi.md',
+    observer: [
+      "C'est le matin d'un jour d'embuscade (tous les deux jours, de 9 h à 16 h). Chaque camp a quatre lieux d'embuscade, deux sur chacun des chemins qui passent près de lui ; le chef en tire un au hasard (la moitié du temps, il guette le chemin que personne ne prend).",
+      "F2 : le journal de la loi dit où chaque chef emmène sa bande. Tu es près du camp de la forêt noire : va voir où ils sont (en triche, les lieux d'embuscade sont marqués).",
+      "Recommence le scénario un autre jour : le lieu change. Les marchands passent toujours au plus court : ce sont eux qui risquent, ou paient une escorte.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 2, 8.2);
+      const feu = m.terrain.decors.find((d) => d.type === 'feu' && d.carte === 'camp-foret');
+      if (feu) { m.joueur.x = feu.x + 3; m.joueur.y = feu.y; m.joueur.enHaut = null; }
+      return new Set<string>();
+    },
+    promet: {
+      quoi: 'chaque bande arrive sur le lieu choisi par son chef', heures: 4,
+      vrai: (m, arrivees: Set<string>) => {
+        for (const e of m.societe.embuscades) if (e.membres.some((id) => { const h = m.habitants.find((x) => x.p.id === id); return !!h && Math.hypot(h.x - e.point[0], h.y - e.point[1]) < 1.5; })) arrivees.add(e.camp);
+        return arrivees.size >= 3;
+      },
+    },
+  },
+  {
+    id: 'monstre', titre: 'Un monstre sort de son antre, près des bûcherons', systeme: 'loi.md',
+    observer: [
+      "Un monstre vient de sortir de l'antre au-dessus de la route des plaines, près de ceux qui coupent du bois. Les monstres sont faibles pour l'instant : plus lents qu'un PNJ, ils assomment, ne tuent pas, et rentrent tous à l'aube.",
+      "Celui qui le voit court prévenir un garde (❗), puis se remet au travail ; le garde vient le tuer (une épée : un coup). Les gardes, les bandits, les courageux, les forts et les nobles armés l'attaquent d'eux-mêmes.",
+      "Toi : Espace pour le frapper (quatre coups à mains nues, un à l'épée) ; il peut t'assommer, pas plus. Ils sortent plus souvent la nuit, et de l'antre énervé, à l'est du port.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 10);
+      const a = m.terrain.decors.filter((d) => d.type === 'antre').sort((p, q) => Math.hypot(p.x - 66, p.y - 36.3) - Math.hypot(q.x - 66, q.y - 36.3))[0];
+      const x = sortirUnMonstre(m, a)!;
+      // Il s'approche de celui qui travaille le plus près (et le joueur regarde de plus loin).
+      const w = m.habitants.filter((h) => !h.eco.mort && h.p.role !== 'garde' && /^travaille/.test(h.intention?.activite ?? '')).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
+      if (w && Math.hypot(w.x - a.x, w.y - a.y) < REGLAGES.monstres.rayon) {
+        const d = Math.hypot(w.x - a.x, w.y - a.y), k = Math.max(0, (d - 2) / d);
+        const p = pointPraticable(m.navigation, a.x + (w.x - a.x) * k, a.y + (w.y - a.y) * k, 1);
+        if (p) { x.x = p[0]; x.y = p[1]; x.vers = p; }
+      }
+      m.joueur.x = x.x + 4; m.joueur.y = x.y; m.joueur.enHaut = null;
+      return null;
+    },
+    promet: { quoi: 'quelqu\'un tue le monstre', heures: 6, vrai: (m) => m.societe.loi.journal.some((l) => /tue un monstre/.test(l)) },
   },
 ];
 

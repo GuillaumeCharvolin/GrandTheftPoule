@@ -46,7 +46,7 @@ export interface BatimentPose {
   carte: string; ref?: string;
 }
 export interface Decor {
-  type: string; x: number; y: number; w: number; h: number; nom: string; forme?: Pt[]; chef?: boolean;
+  type: string; x: number; y: number; w: number; h: number; nom: string; forme?: Pt[]; chef?: boolean; enerve?: boolean;
   carte: string; ref?: string; travail?: string; dort?: string[];
 }
 /** Un point nommé de la carte, sans rien de construit (le lac où l'on pêche, une embuscade…). */
@@ -247,7 +247,7 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
     if (b.type === 'embuscade') { reperes.push({ nom, x: b.x, y: b.y, carte: cid, travail: 'embuscade' }); continue; }
     if (b.type === 'repere') { reperes.push({ nom, x: b.x, y: b.y, carte: cid, ref: b.ref, travail: b.travail }); continue; }
     const [w, h] = OBJETS_PLEINS[b.type] ?? [b.w ?? 0.4, b.h ?? 0.4];
-    decors.push({ type: b.type, x: b.x, y: b.y, w, h, nom, forme: b.forme, chef: b.chef, carte: cid, ref: b.ref, travail: b.travail, dort: b.dort });
+    decors.push({ type: b.type, x: b.x, y: b.y, w, h, nom, forme: b.forme, chef: b.chef, enerve: b.enerve, carte: cid, ref: b.ref, travail: b.travail, dort: b.dort });
     if (b.type === 'guet') pointsDeVue.push({ x: b.x, y: b.y, nom });
     if (OBJETS_PLEINS[b.type]) parcourir(b.x - w / 2, b.y - h / 2, b.x + w / 2, b.y + h / 2, (i, j) => { obstacle[j * n + i] = 1; });
   }

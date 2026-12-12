@@ -27,7 +27,7 @@ Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le 
 ## Les versions en ligne
 - `.github/workflows/pages.yml` reconstruit le site à chaque push sur `main`, `v0.2` ou `v0.3` ; **le fichier doit être le même sur `v0.2` et `v0.3`** (sinon un push sur l'une efface l'autre du site).
 - `main` = la v0.1 (ne plus y toucher) → …/GrandTheftPoule/ ; `v0.2` = le MVP terminé (figé) → …/v0.2/ ; **`v0.3` = tout le nouveau travail** → …/v0.3/.
-- ⚠️ **GitHub n'autorise la mise en ligne que depuis `main` et `v0.2`** : après un push sur `v0.3`, attendre la fin de la construction lancée par le push, puis `gh workflow run pages.yml --repo GuillaumeCharvolin/GrandTheftPoule --ref v0.2` (qui construit aussi la v0.3) et attendre qu'elle réussisse.
+- ⚠️ **GitHub n'autorise la mise en ligne que depuis `main` et `v0.2`** : après un push sur `v0.3`, lancer `gh workflow run pages.yml --repo GuillaumeCharvolin/GrandTheftPoule --ref v0.2` (qui construit aussi la v0.3) et attendre qu'elle réussisse (5 minutes environ). **La mise en ligne ne lance plus les tests** (décidé) : les lancer ici avant de pousser.
 
 ## Contexte utilisateur
 Deux machines : PC Windows (jeu) et PC Ubuntu (code). GitHub est le point central.

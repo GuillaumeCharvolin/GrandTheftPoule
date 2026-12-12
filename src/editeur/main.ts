@@ -86,7 +86,8 @@ function point(c: Calque, nom: string, obj: Json, liste: Json[] | null, get: () 
   return { calque: c, nom, forme: 'point', obj, liste, pts: () => [get()], poignees: [{ get, set }, ...extra], deplacer: (dx, dy) => { const p = get(); set(pt([p[0] + dx, p[1] + dy])); } };
 }
 /** Les objets sans murs ni taille (un point). */
-const SANS_TAILLE = new Set(['puits', 'repere', 'feu', 'embuscade', 'coffre', 'barque', 'herbes', 'coupe', 'antre', 'grotte', 'guet', 'tente', 'cabane', 'etal', 'grand_bateau']);
+const SANS_TAILLE = new Set(['puits', 'repere', 'feu', 'embuscade', 'coffre', 'barque', 'herbes', 'coupe', 'antre', 'grotte', 'guet', 'tente', 'cabane', 'etal', 'grand_bateau',
+  'grand_arbre', 'belvedere', 'souche', 'affleurement', 'filon', 'ponton', 'paillasse', 'butin', 'epave', 'lanterne', 'brasero']);
 
 function elements(): Element[] {
   const els: Element[] = [], c = carte;
@@ -306,17 +307,24 @@ let outil: Outil = 'choisir';
 let trace: Pt[] = [];
 let souris: Pt | null = null;
 const TYPES_BATIMENT = ['maison', 'atelier', 'forge', 'tissage', 'herboristerie', 'taverne', 'auberge', 'halle', 'caserne', 'capitainerie', 'chateau', 'palais', 'trone', 'moulin', 'tour',
-  'etal', 'puits', 'enclos', 'coupe', 'herbes', 'repere', 'embuscade', 'guet', 'feu', 'tente', 'cabane', 'grotte', 'coffre', 'barque', 'grand_bateau', 'antre'];
+  'etal', 'puits', 'enclos', 'coupe', 'herbes', 'repere', 'embuscade', 'guet', 'feu', 'tente', 'cabane', 'grotte', 'coffre', 'barque', 'grand_bateau', 'antre',
+  // À venir (décidé avec l'utilisateur, déc. 2026) : posés à l'éditeur dès maintenant, le jeu leur donnera leur rôle ensuite.
+  'grand_arbre', 'belvedere', 'clocher', 'phare', 'souche', 'affleurement', 'filon', 'ponton', 'grange', 'abri', 'paillasse', 'butin', 'epave', 'lanterne', 'brasero'];
 /** Ce que fait chaque sorte de bâtiment dans le jeu (pour l'aide). */
 const ROLE_BATIMENT: Record<string, string> = {
   maison: 'on y dort (lien vers une maison de pnj.json ; palier de départ)', atelier: 'un lieu de travail (lien)', forge: 'un lieu de travail (lien)', tissage: 'un lieu de travail (lien)',
   herboristerie: 'un lieu de travail (lien)', taverne: 'la louée, les lits, la soirée (lien)', auberge: 'comme une taverne (lien)', halle: 'un lieu de travail (lien)',
   caserne: 'les gardes, le cachot (lien caserne_<royaume>)', capitainerie: 'la caserne du port (lien)', chateau: 'le siège du roi, le trésor (lien)', palais: 'le siège du roi du port (lien)',
   trone: 'le siège du roi des montagnes (lien) ; creusé dans la roche', moulin: 'un lieu de travail (lien moulin_N)', tour: 'un point de vue ; un garde s\'y poste',
-  etal: 'la boutique de la place', puits: 'un obstacle', enclos: 'des bêtes (travail : ce qu\'on y fait)', coupe: 'les bûcherons (travail)', herbes: 'un coin d\'herbes (travail ; hors des camps : la tournée des herboristes)',
+  etal: 'la boutique de la place', puits: 'marquera la place du marché (à venir ; aujourd\'hui, c\'est la parcelle « place » qui la donne)', enclos: 'des bêtes (travail : ce qu\'on y fait)', coupe: 'les bûcherons (travail)', herbes: 'un coin d\'herbes (travail ; hors des camps : la tournée des herboristes)',
   repere: 'un point de travail (lien ou travail)', embuscade: 'les bandits du camp le plus proche y guettent', guet: 'un point de vue', feu: 'le cœur d\'un camp',
   tente: 'un lit (qui y dort)', cabane: 'un lit (qui y dort)', grotte: 'un lit (qui y dort)', coffre: 'le butin d\'un camp', barque: 'une barque (lien ; qui y dort)', grand_bateau: 'un bateau (lien ; qui y dort)',
   antre: 'un antre de monstres (place réservée)',
+  grand_arbre: 'à venir : un point de vue (on y monte)', belvedere: 'à venir : un rocher-belvédère, point de vue', clocher: 'à venir : un clocher, point de vue',
+  phare: 'à venir : un point de vue qui éclaire la nuit', souche: 'à venir : du bois à récolter à la main', affleurement: 'à venir : de la pierre à récolter à la main',
+  filon: 'à venir : du minerai à récolter à la main', ponton: 'à venir : un coin de pêche à la main', grange: 'à venir : un abri où l\'on dort mieux que par terre (gratuit)',
+  abri: 'à venir : un abri où l\'on dort mieux que par terre', paillasse: 'à venir : une paillasse, mieux que par terre', butin: 'à venir : un butin enterré, à qui le trouve',
+  epave: 'à venir : là où arrivent les naufragés (aujourd\'hui : le départ du joueur)', lanterne: 'à venir : une lumière la nuit', brasero: 'à venir : une lumière la nuit',
 };
 
 const valeurDe = (id: string) => (document.getElementById(id) as HTMLSelectElement | HTMLInputElement).value;

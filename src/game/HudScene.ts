@@ -6,7 +6,7 @@ import { effacerSauvegarde } from './stockage';
 import { pnjProche } from '../sim/dialogue';
 import { devenir } from '../sim/ordres';
 import { portee, type Monde } from '../sim/monde';
-import { abriIci, reperesDuRole, travailIci, commencerTravail, dormirParTerre, dormirALaTaverne, porteFermeeIci, boutiqueFermeeProche, heuresDe, chantierIci, texteChantier, depotIci, sonEtalIci, texteDepot, aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
+import { abriIci, pourquoiLent, reperesDuRole, travailIci, commencerTravail, dormirParTerre, dormirALaTaverne, porteFermeeIci, boutiqueFermeeProche, heuresDe, chantierIci, texteChantier, depotIci, sonEtalIci, texteDepot, aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
@@ -186,7 +186,8 @@ export class HudScene extends Phaser.Scene {
       `${m.economie.pouleChez === 'joueur' ? '🐔 ' : ''}🥚 ${oeufs(m.joueur.bourse)}`,
       // Les barres, toujours visibles (après les tests de la V2 : « une barre plutôt qu'une phrase » ; affamé, elle clignote).
       `❤ ${barre(m.joueur.pv / m.joueur.pvMax)}   🍲 ${f <= 0 && Math.floor(this.time.now / 400) % 2 ? '          ' : barre(f / 100)} ${f <= 35 ? faim : ''}`,
-      `💤 ${barre(m.joueur.fatigue / 100)} ${m.joueur.fatigue < REGLAGES.fatigue.seuil ? 'fatigué (va dormir : chez toi, ou un lit à la taverne)' : ''}${m.joueur.ivresse >= REGLAGES.fatigue.ivre ? ' · 🍺 ivre' : ''}`,
+      `💤 ${barre(m.joueur.fatigue / 100)} ${m.joueur.fatigue < REGLAGES.fatigue.seuil ? 'fatigué (va dormir : chez toi, à la taverne, dans un abri, ou par terre : N)' : ''}${m.joueur.ivresse >= REGLAGES.fatigue.ivre ? ' · 🍺 ivre' : ''}`,
+      (() => { const l = pourquoiLent(m); return l.length ? `🐢 tu avances moins vite : ${l.join(', ')}` : ''; })(),
       ...reperesDuRole(m).map((r) => `🧭 ${r.qui} : ${r.dir}${r.dist >= 1 ? ` (${r.dist} pas)` : ''}`),
       (() => { const r = ouSuisJe(m).royaume ?? ''; const n = m.joueur.etoiles[r] ?? 0; return n ? `${'★'.repeat(n)} ${n >= 3 ? 'banni' : 'recherché'} ici${m.joueur.enFuite[r] ? ' (en fuite)' : ''}` : ''; })(),
       m.joueur.place || chezMoi ? `${m.joueur.place ? `⚒ ${m.joueur.place.nom}` : ''}${m.joueur.place && chezMoi ? ' · ' : ''}${chezMoi ? `🏠 ${chezMoi.nom}` : ''}` : '',
@@ -209,7 +210,7 @@ export class HudScene extends Phaser.Scene {
     let texte = '', risque = false;
     const sc = surLaCible(m);
     if (m.joueur.koJusqua !== null) texte = '💫 tu es assommé…';
-    else if (m.joueur.dort) texte = '💤 tu dors jusqu\'au matin…';
+    else if (m.joueur.dort) texte = '💤 tu dors, jusqu\'à être reposé (le matin, si c\'est la nuit)…';
     else if (m.joueur.occupeJusqua !== null) texte = m.joueur.attend ? `⏳ tu attends… (${texteHeure(m.horloge)})` : (m.joueur.occupation ?? '🔨 tu fabriques…');
     else if (m.joueur.enHaut) texte = `👁 ${m.joueur.enHaut.nom} · tu vois loin (bouge pour redescendre)`;
     else if (pnjProche(m)) { texte = `E : parler à ${pnjProche(m)!.p.prenom}${sc ? `  ·  ${sc.touches.filter((t) => !t.startsWith('E parler')).join('  ·  ')}` : '  ·  (au contact : frapper, voler)'}`; risque = !!sc && sc.temoins.length > 0; }
@@ -222,6 +223,7 @@ export class HudScene extends Phaser.Scene {
     else if (porteFermeeIci(m)) { texte = `🔒 ${porteFermeeIci(m)!.nom} : fermée (personne dedans, ou la nuit) — E : crocheter la porte (bruyant, un moment)`; risque = true; }
     else if (tav) texte = `E : lire l'ardoise${estLaLouee(m.horloge) ? ' (c\'est la louée : on peut prendre)' : ''}`;
     else if (maison) texte = `E : dormir (${maison})`;
+    else if (abriIci(m)) texte = `E : dormir ici, à l'abri (${abriIci(m)!.nom} : gratuit, mieux que par terre)`;
     else if (bq) texte = `E : commercer (${bq.nom}) · ouvert ${heuresDe(bq)}`;
     else if (boutiqueFermeeProche(m)) { const f = boutiqueFermeeProche(m)!; texte = `🔒 ${f.nom} : personne au comptoir pour l'instant (ouvert ${heuresDe(f)})`; }
     else if (rc) texte = `E : travailler ici (récolter ${OBJETS[rc].nom}, ${aSaPlace(m) ? m.joueur.place!.nom : 'à la main, lentement'})`;

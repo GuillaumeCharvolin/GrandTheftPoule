@@ -9,3 +9,6 @@ export const peutAgir = (h: Habitant, t: number): boolean => !h.eco.mort && !(h.
 export const present = (h: Habitant, t: number): boolean => peutAgir(h, t) && !h.vie.mission?.loin;
 /** Peut-on lui confier une mission ? Il est là, et n'en a pas déjà une (une mission à la fois), ni ne se bat. */
 export const librePourUneMission = (h: Habitant, t: number): boolean => present(h, t) && !h.vie.mission && !h.vie.reaction;
+
+/** Le décalage de sa journée : un peu, selon chacun ; douze heures pour qui fait le quart de nuit (déc. 2026). */
+export const decalageDe = (h: Habitant): number => h.decalage + (h.travail?.quart === 'nuit' ? 12 : 0);

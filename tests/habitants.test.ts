@@ -34,7 +34,7 @@ describe('les habitants', () => {
 
   it("à 10 h, chacun est au travail (les marchands et les rondes sont en route) ; à midi, on mange", () => {
     jusqua(1, 10.5);
-    const absents = m.habitants.filter((h) => h.travail && h.travail.facon !== 'tournee' && !h.travail.tourneeDuMatin
+    const absents = m.habitants.filter((h) => h.travail && h.travail.facon !== 'tournee' && !h.travail.tourneeDuMatin && h.travail.quart !== 'nuit'
       && !(h.poste ? [h.poste.lieu.postes[h.poste.i]] : h.travail.points).some((p) => pres(h, p, 0.5)));
     expect(absents.map((h) => `${h.p.prenom} ${h.p.nom} (${h.intention?.activite})`)).toEqual([]);
     jusqua(1, 12.5);
@@ -43,8 +43,13 @@ describe('les habitants', () => {
 
   it('la nuit, tout le monde dort chez soi, et le lendemain tout recommence', () => {
     jusqua(2, 3);
-    const dehors = m.habitants.filter((h) => !pres(h, h.couchage, 0.4));
+    const dehors = m.habitants.filter((h) => h.travail?.quart !== 'nuit' && !pres(h, h.couchage, 0.4));
     expect(dehors.map((h) => `${h.p.prenom} ${h.p.nom} (${h.intention?.activite})`)).toEqual([]);
+    // Le quart de nuit (déc. 2026) : ces gardes-là sont à leur poste (au guet, aux portes, en ronde).
+    const deNuit = m.habitants.filter((h) => h.travail?.quart === 'nuit');
+    expect(deNuit.length).toBeGreaterThan(3);
+    const auPoste = deNuit.filter((h) => h.travail!.facon === 'tournee' || h.travail!.points.some((p) => pres(h, p, 0.6)));
+    expect(auPoste.length, deNuit.map((h) => `${h.p.prenom} (${h.intention?.activite})`).join(', ')).toBeGreaterThanOrEqual(deNuit.length - 1);
     jusqua(2, 10.5);
     expect(lireHeure(m.horloge).jour).toBe(2);
     expect(m.habitants.filter((h) => h.intention?.activite.includes('(') && !h.intention.activite.startsWith('le soir')).length).toBeGreaterThan(100);

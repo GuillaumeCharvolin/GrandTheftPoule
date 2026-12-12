@@ -1,6 +1,6 @@
 // Le monde : le terrain, le temps, les habitants, l'économie, la société, la loi, la poule ; le joueur qui y marche.
 // Un pas de l'île (`unPas`), le prologue. Ce que le joueur fait (acheter, récolter, l'ardoise, dormir…) est dans joueur.ts.
-import { avancerTravail, decouvrirCachees, finirTravail } from './joueur';
+import { avancerTravail, decouvrirCachees, finirTravail, plafondDuLit } from './joueur';
 import { interditAuJoueur } from './joueur';
 import { construireNavigation, type Navigation } from './chemins';
 import { creerEconomie, etalDuJoueur, vieEconomique, type Economie } from './economie';
@@ -159,7 +159,8 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     unPas(m, pas);
     // Assommé : le temps file jusqu'à ce qu'il revienne à lui (v0.9).
     if (m.joueur.koJusqua !== null && m.horloge.t >= m.joueur.koJusqua) { m.joueur.koJusqua = null; m.joueur.pv = Math.ceil(m.joueur.pvMax / 2); break; }
-    if (m.joueur.dort) { const h = lireHeure(m.horloge).heure; if (h >= 6 && h < 7) { m.joueur.dort = false; seReveiller(m); break; } }
+    // Le réveil (après les tests, déc. 2026) : reposé autant que le lit le permet ; la nuit, on dort jusqu'au matin.
+    if (m.joueur.dort) { const h = lireHeure(m.horloge).heure, nuit = h >= REGLAGES.vie.heureCoucher || h < 6; if (!nuit && m.joueur.fatigue >= plafondDuLit(m.joueur.lit) - 0.5) { m.joueur.dort = false; seReveiller(m); break; } }
     if (m.joueur.travail && m.joueur.occupeJusqua !== null) avancerTravail(m, pas);
     if (m.joueur.occupeJusqua !== null && m.horloge.t >= m.joueur.occupeJusqua) { m.joueur.occupeJusqua = null; m.joueur.attend = false; m.joueur.occupation = null; if (m.joueur.travail) annoncer(m, finirTravail(m)); if (m.joueur.prisonnier) { m.joueur.prisonnier = null; m.joueur.saufConduit = m.horloge.t + REGLAGES.dureeJournee / 4; m.evenements.push('⛓ On te relâche : tu as quelques heures pour rentrer chez toi.'); } break; }
     sonPoste(m, pas);
@@ -224,6 +225,7 @@ export function unPas(m: Monde, pas: number): void {
   m.joueur.faim = Math.max(0, m.joueur.faim - (REGLAGES.economie.faimParJour * pas) / REGLAGES.dureeJournee);
   const F = REGLAGES.fatigue, heures = pas / (REGLAGES.dureeJournee / 24);
   if (!m.joueur.dort) m.joueur.fatigue = Math.max(0, m.joueur.fatigue - F.parHeure * heures * (m.joueur.travail ? F.enTravaillant : 1));
+  else m.joueur.fatigue = Math.max(m.joueur.fatigue, Math.min(plafondDuLit(m.joueur.lit), m.joueur.fatigue + F.repos * heures)); // en dormant, jusqu'au plafond du lit
   if (m.joueur.ivresse > 0) m.joueur.ivresse = Math.max(0, m.joueur.ivresse - heures / F.degrise);
   if (m.joueur.dort) m.joueur.pv = m.joueur.pvMax;
 }
@@ -231,8 +233,8 @@ export function unPas(m: Monde, pas: number): void {
 /** Au réveil : un lit (chez soi, à la taverne) repose tout ; par terre, à moitié (décidé après les tests de la V2). */
 function seReveiller(m: Monde): void {
   const j = m.joueur, F = REGLAGES.fatigue;
-  // (Un abri — grange, abri, paillasse : gratuit, mieux que par terre ; déc. 2026.)
-  j.fatigue = j.lit === 'maison' || j.lit === 'taverne' ? 100 : Math.max(j.fatigue, j.lit === 'abri' ? F.abri : F.parTerre);
+  // (Le repos se prend en dormant, jusqu'au plafond du lit : un lit, un abri — grange, abri, paillasse, gratuit —, par terre ; déc. 2026.)
+  void F;
   if (j.lit === 'terre') annoncer(m, 'Tu as dormi par terre : tu te reposes mal.');
   j.lit = null;
 }

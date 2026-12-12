@@ -4,7 +4,7 @@ import type { Habitant } from '../sim/habitants';
 import { avancer, creerMonde, joueurPeutAgir, unPas, type Monde } from '../sim/monde';
 import { charger, sauver } from '../sim/sauvegarde';
 import { ecrireSauvegarde, lireSauvegarde } from './stockage';
-import { crocheter, porteFermeeIci, chantierIci, travaillerAuChantier, boutiqueProche, sonEtalIci, utiliserEtal, depotIci, utiliserDepot, dormir, lirePanneau, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
+import { abriIci, dormirParTerre, crocheter, porteFermeeIci, chantierIci, travaillerAuChantier, boutiqueProche, sonEtalIci, utiliserEtal, depotIci, utiliserDepot, dormir, lirePanneau, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe } from '../sim/societe';
 import { pnjProche } from '../sim/dialogue';
 import { estKo, frapper, voler } from '../sim/loi';
@@ -240,6 +240,8 @@ export class IleScene extends Phaser.Scene {
     if (pf) { this.hud.dire(crocheter(m, pf)); return; }
     // Chez soi : dormir jusqu'au matin.
     if (maisonIci(m)) { this.hud.dire(dormir(m)); return; }
+    // Un abri (une grange, un abri, une paillasse) : dormir ici, gratuitement (après les tests, déc. 2026).
+    if (abriIci(m)) { this.hud.dire(dormirParTerre(m)); return; }
     const etal = sonEtalIci(m);
     if (etal) { this.hud.dire(utiliserEtal(m, etal)); return; }
     const b = boutiqueProche(m);
@@ -337,12 +339,15 @@ export class IleScene extends Phaser.Scene {
         bulle.setText(`${x.sorte === 'boivent' ? '🍻' : '💢'} ${h.p.prenom} ${x.sorte === 'boivent' ? 'trinque avec' : 'se dispute avec'} ${o?.p.prenom ?? '…'}`).setPosition(px, py - 0.05 * PXU).setVisible(true).setScale(1 / Math.max(0.6, this.cameras.main.zoom));
         continue;
       }
+      // Un garde en hauteur (une tour, un guet) : un signe au-dessus de lui (après les tests, déc. 2026).
+      const enHaut = h.p.role === 'garde' && m.terrain.pointsDeVue.some((q) => Math.hypot(q.x - h.x, q.y - h.y) < 0.6) ? '🔭 ' : '';
       if ((proche || triche || h === this.suivi) && it) {
         // Les prénoms sont toujours affichés (décidé : comme le MVP) ; le plus proche dit aussi ce qu'il fait.
-        const poule = triche && m.economie.pouleChez === h.p.id ? '🐔 ' : '';
+        const poule = (triche && m.economie.pouleChez === h.p.id ? '🐔 ' : '') + enHaut;
         const texte = poule + (h === lePlusProche || h === this.suivi ? `${it.bulle} ${h.p.prenom} · ${it.activite}` : `${it.bulle} ${h.p.prenom}`);
         bulle.setText(texte).setPosition(px, py - 0.05 * PXU).setVisible(true).setScale(1 / Math.max(0.6, this.cameras.main.zoom));
-      } else bulle.setVisible(false);
+      } else if (enHaut) bulle.setText('🔭').setPosition(px, py - 0.05 * PXU).setVisible(true).setScale(1 / Math.max(0.6, this.cameras.main.zoom));
+      else bulle.setVisible(false);
     }
   }
 

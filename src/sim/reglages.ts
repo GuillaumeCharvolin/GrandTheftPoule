@@ -21,8 +21,9 @@ export const REGLAGES = {
   /** La nuit : du soir au matin (heures), et sa noirceur. */
   nuit: { debutSoir: 20, nuitNoire: 22, finNuit: 5, aube: 7, noirceur: 0.82 },
   /** Les portées de vue (décidé) : réduite (la nuit, la forêt noire), normale, grande (les points de vue). C'est le rayon de la vue
-   *  du joueur (l'écran en montre autant, un peu agrandi après les tests de la V1) ; un PNJ voit un cercle devant lui dont c'est le diamètre. */
-  portee: { reduite: 1.1, normale: 2.2, grande: 5.5 },
+   *  du joueur (l'écran en montre autant, un peu agrandi après les tests de la V1) ; un PNJ voit un cercle devant lui dont c'est le diamètre.
+   *  La grande portée a gagné un tiers (5,5 → 7,3, déc. 2026) ; la nuit, un PNJ ne voit ce qui n'est pas éclairé que tout contre lui (contact). */
+  portee: { reduite: 1.1, normale: 2.2, grande: 7.3, contact: 0.5 },
   /** La vue : le pas pour savoir si un mur coupe la vue (unités) ; combien de temps l'œil rouge reste au-dessus d'un témoin (secondes réelles). */
   vue: { pas: 0.1, oeilRouge: 4 },
   /** Le crépuscule permanent de la forêt noire. */
@@ -287,9 +288,9 @@ export const REGLAGES = {
   /** Les monstres, en petit (déc. 2026, décidé : « giga nuls » pour l'instant, pour tester le combat et user les épées). Chaque heure, un antre
    *  sans monstre en laisse sortir un avec une chance de… (le jour) ou… (la nuit, de… h à l'aube), ×… pour un antre énervé : sur dix antres,
    *  à peu près un monstre le jour et cinq la nuit ; tous rentrent à l'aube (… h). Plus lents qu'un PNJ (×…), … points de vie (un coup d'épée,
-   *  quatre à mains nues), … de dégâts par coup ; ils voient à… unités et ne s'éloignent pas de leur antre de plus de… (ils errent à… autour) ;
+   *  quatre à mains nues), … de dégâts par coup ; ils repèrent leur proie à… unités et la poursuivent tant qu'ils sont à moins de… de leur antre (sans proie, ils errent à… autour) ;
    *  ils n'assomment que pour… heure. Celui qui en voit un, à moins de… unités, court prévenir un garde. */
-  monstres: { parHeureJour: 0.01, parHeureNuit: 0.05, nuitDe: 20, enerve: 3, aube: 6, vitesse: 0.6, pv: 4, degats: 1, vue: 4, rayon: 7, errance: 3, koHeures: 1, voir: 3.5 },
+  monstres: { parHeureJour: 0.01, parHeureNuit: 0.05, nuitDe: 20, enerve: 3, aube: 6, vitesse: 0.6, pv: 4, degats: 1, vue: 6, rayon: 14, errance: 3, koHeures: 1, voir: 3.5 },
   bandes: {
     joursDeFaim: 2, honnete: 1.5, sansScrupules: 0.5,
     /** On ne part chez les bandits que sans le sou (moins de… œufs) ; un camp a… couchages (décidé : un couchage par bandit). */
@@ -311,9 +312,10 @@ export const REGLAGES = {
   },
   /** La fatigue du joueur (décidé après les tests de la V2 : on fatigue, on paie un lit à la taverne pour dormir, sinon on est moins bon) :
    *  on en perd… par heure éveillé (×… en travaillant) ; sous…, on est fatigué : la récolte, les coups et la marche baissent (×…) ;
-   *  un lit (chez soi, à la taverne) repose tout, dormir par terre jusqu'à… ; une bière rend… (décidé : on boit pour être moins fatigué,
+   *  en dormant (à toute heure, déc. 2026), on regagne… par heure, jusqu'au plafond du lit : un lit (chez soi, à la taverne) tout, par terre…,
+   *  un abri (grange, abri, paillasse)… ; une bière rend… (décidé : on boit pour être moins fatigué,
    *  et elle nourrit un peu) ; à… bières, on est ivre (la vue et la marche baissent : ×…) ; une bière se dissipe en… heures. */
-  fatigue: { parHeure: 4.5, enTravaillant: 1.3, seuil: 30, effet: 0.7, parTerre: 60, abri: 85, biere: 25, ivre: 3, effetIvre: 0.8, degrise: 2 },
+  fatigue: { parHeure: 4.5, enTravaillant: 1.3, seuil: 30, effet: 0.7, repos: 12.5, parTerre: 60, abri: 85, biere: 25, ivre: 3, effetIvre: 0.8, degrise: 2 },
   /** Le prologue (V1, décidé : le monde tourne sans le joueur avant qu'il n'arrive ; « une à deux années ») : … jours. */
   prologue: { jours: 15 },
   /** La cour (V1) : se marier demande que chacun aime beaucoup l'autre (au moins…). */

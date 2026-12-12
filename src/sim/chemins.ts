@@ -24,8 +24,10 @@ export function construireNavigation(t: Terrain): Navigation {
   for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
     const x = t.x0 + (i * 2 + 0.5) * t.tuile, y = t.y0 + (j * 2 + 0.5) * t.tuile, e = t.tuile;
     if (bloque(t, x, y) || bloque(t, x + e, y) || bloque(t, x, y + e) || bloque(t, x + e, y + e)) continue;
-    // Le coût d'une case : 10 à vitesse normale, moins sur les chemins (on les préfère), plus en forêt dense (≤ 255).
-    cout[j * m + i] = Math.max(1, Math.round(10 / vitesseSur(t, x + e / 2, y + e / 2)));
+    // Le coût d'une case : 10 à vitesse normale, moins sur les chemins (on les préfère), plus en forêt dense (≤ 255). La vitesse de sa
+    // case la plus lente (après les tests, déc. 2026 : les PNJ longeaient le bord de la route, à moitié dans l'herbe).
+    const v = Math.min(vitesseSur(t, x, y), vitesseSur(t, x + e, y), vitesseSur(t, x, y + e), vitesseSur(t, x + e, y + e));
+    cout[j * m + i] = Math.max(1, Math.round(10 / v));
   }
   const N = m * m;
   return {

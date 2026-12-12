@@ -3,6 +3,7 @@
 import { COFFRES, LIEUX_DE_TRAVAIL, POULE } from './donnees';
 import type { Pt } from './geo';
 import type { Habitant } from './habitants';
+import { decalageDe } from './presence';
 import { present } from './presence';
 import { coffreDe, nouveauxDepots, prendre, ranger, type Depot, type Depots } from './depots';
 import { ajouter, compter, meilleurRepas, OUTILS, PALIER_OUTIL, nouveauSac, OBJETS, place, placeEnGardantUneCase, repasDansLeSac, retirer, type IdObjet, type Sac } from './objets';
@@ -602,7 +603,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
       if (b) for (const id of ['herbes', 'lin'] as IdObjet[]) { const n = retirer(e.sac, id, Math.min(compter(e.sac, id), Math.max(0, besoinDe(b, id) - (b.stock[id] ?? 0)))); if (n) b.stock[id] = (b.stock[id] ?? 0) + n; }
     }
     // Une course ne dure pas la nuit, ni plus de quelques heures : sinon on l'abandonne (et on rentre).
-    const hp = (heure + h.decalage + 24) % 24;
+    const hp = (heure + decalageDe(h) + 24) % 24;
     // (Pour manger, quand on a faim, on va jusqu'au bout : la boutique peut être dans un autre royaume.)
     const maxCourse = e.course?.but === 'acheter' && e.faim < E.urgence ? E.dureeMaxCourseFaim : E.dureeMaxCourse;
     if (e.course && (hp >= E.finDesCourses || hp < 6 || horloge.t - e.courseDepuis > maxCourse * REGLAGES.dureeJournee / 24)) e.course = null;
@@ -637,7 +638,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     // celui qui n'est pas là sera payé quand il y repassera : ses heures l'attendent).
     if (b.heures) for (const h of la) {
       const fin = (h.p.role === 'tavernier' ? 23 : REGLAGES.journee.finTravail) - 1;
-      if ((h24 + h.decalage + 24) % 24 < fin || !b.heures[h.p.id]) continue;
+      if ((h24 + decalageDe(h) + 24) % 24 < fin || !b.heures[h.p.id]) continue;
       const total = b.tenanciers.reduce((s, x) => s + (b.heures![x.p.id] ?? 0), 0);
       const part = Math.floor((Math.max(0, b.caisse - E.reserveBoutique) * b.heures[h.p.id]) / total);
       b.heures[h.p.id] = 0;

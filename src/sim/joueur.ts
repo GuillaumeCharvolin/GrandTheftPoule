@@ -241,16 +241,22 @@ export function maisonIci(m: Monde): string | null {
 }
 
 /** Dormir chez soi jusqu'au matin (on se repose : la vie se soigne en dormant, décidé). */
+/** Dormir à toute heure (après les tests, déc. 2026 : « on ne devrait pas avoir à attendre la nuit ») : on dort jusqu'à être reposé
+ *  autant que ce lit le permet (un lit : tout ; un abri : beaucoup ; par terre : à moitié) ; la nuit, jusqu'au matin. */
+export const plafondDuLit = (lit: Monde['joueur']['lit']): number => (lit === 'maison' || lit === 'taverne' ? 100 : lit === 'abri' ? REGLAGES.fatigue.abri : REGLAGES.fatigue.parTerre);
+const pasSommeil = (m: Monde, lit: Monde['joueur']['lit']): string | null => {
+  const h = lireHeure(m.horloge).heure, nuit = h >= REGLAGES.vie.heureCoucher || h < 6;
+  return !nuit && m.joueur.fatigue >= plafondDuLit(lit) - 1 ? "Tu n'as pas sommeil (ici, tu ne te reposerais pas plus)." : null;
+};
 export function dormir(m: Monde): string {
-  const h = lireHeure(m.horloge).heure;
-  if (h >= 6 && h < REGLAGES.vie.heureCoucher) return `Trop tôt pour dormir (à partir de ${REGLAGES.vie.heureCoucher} h).`;
+  const non = pasSommeil(m, 'maison'); if (non) return non;
   m.joueur.dort = true; m.joueur.lit = 'maison';
   return 'Tu dors chez toi…';
 }
 /** Un lit à la taverne pour la nuit (décidé après les tests de la V2 : on paie la taverne pour dormir) : payé sur place, à la taverne. */
 export function dormirALaTaverne(m: Monde, royaume: string): string {
-  const h = lireHeure(m.horloge).heure, prix = REGLAGES.vie.prixLit;
-  if (h >= 6 && h < REGLAGES.vie.heureCoucher) return `Les lits se prennent le soir (à partir de ${REGLAGES.vie.heureCoucher} h).`;
+  const prix = REGLAGES.vie.prixLit;
+  const non = pasSommeil(m, 'taverne'); if (non) return non;
   const tav = m.economie.boutiques.find((b) => b.id === TAVERNES[royaume]);
   if (!tav) return "Pas de lit ici.";
   if (m.joueur.bourse < prix) return `Un lit coûte ${prix} œufs d'or : tu n'as pas de quoi (tu peux dormir par terre : N).`;
@@ -265,9 +271,8 @@ export function abriIci(m: Monde): { nom: string } | null {
 }
 /** Dormir là où l'on est : par terre, on se repose mal ; à l'abri, mieux. */
 export function dormirParTerre(m: Monde): string {
-  const h = lireHeure(m.horloge).heure;
-  if (h >= 6 && h < REGLAGES.vie.heureCoucher) return `Trop tôt pour dormir (à partir de ${REGLAGES.vie.heureCoucher} h).`;
   const abri = abriIci(m);
+  const non = pasSommeil(m, abri ? 'abri' : 'terre'); if (non) return non;
   m.joueur.dort = true; m.joueur.lit = abri ? 'abri' : 'terre';
   return abri ? `Tu dors à l'abri (${abri.nom}) : gratuit, et mieux que par terre.` : 'Tu dors par terre… (on se repose mal)';
 }
@@ -443,8 +448,11 @@ export function maisonFermee(m: Monde, b: BatimentPose): boolean {
 /** Pour la marche du joueur : on n'entre pas dans une maison fermée (on peut toujours sortir de celle où l'on est). */
 export function interditAuJoueur(m: Monde): (x: number, y: number) => boolean {
   const j = m.joueur;
-  const fermees = m.terrain.batiments.filter((b) => b.type === 'maison' && Math.abs(b.x - j.x) < 3 && Math.abs(b.y - j.y) < 3 && !dansBat(b, j.x, j.y) && maisonFermee(m, b));
-  return (x, y) => fermees.some((b) => dansBat(b, x, y, -0.02));
+  // (Après les tests de déc. 2026 : depuis le seuil de la porte, on entrait quand même — le seuil comptait comme « dedans ». Dedans,
+  // c'est au-delà de l'épaisseur du mur, pour les deux questions.)
+  const DEDANS = -0.06;
+  const fermees = m.terrain.batiments.filter((b) => b.type === 'maison' && Math.abs(b.x - j.x) < 3 && Math.abs(b.y - j.y) < 3 && !dansBat(b, j.x, j.y, DEDANS) && maisonFermee(m, b));
+  return (x, y) => fermees.some((b) => dansBat(b, x, y, DEDANS));
 }
 /** La porte fermée d'une maison, devant soi. */
 export function porteFermeeIci(m: Monde): BatimentPose | null {
@@ -544,4 +552,16 @@ export function decouvrirCachees(m: Monde): void {
     voirZone(c, q.boite.x0, q.boite.y0, q.boite.x1, q.boite.y1, q.dedans);
     annoncer(m, `🗺 Tu découvres ${q.nom} : un lieu qu'aucun panneau n'indique (sur ta carte).`);
   }
+}
+
+/** Pourquoi le joueur avance moins vite (après les tests, déc. 2026 : « parfois on est lent, sans savoir pourquoi »). */
+export function pourquoiLent(m: Monde): string[] {
+  const j = m.joueur, F = REGLAGES.fatigue, r: string[] = [];
+  if (j.faim <= 0) r.push('affamé');
+  if (j.fatigue < F.seuil) r.push('fatigué');
+  if (j.ivresse >= F.ivre) r.push('ivre');
+  const s = solA(m.terrain, j.x, j.y);
+  const SOLS: Partial<Record<number, string>> = { [Sol.ForetDense]: 'la forêt dense', [Sol.Marais]: 'le marais', [Sol.Fosse]: 'la fosse', [Sol.Sable]: 'le sable' };
+  if (SOLS[s]) r.push(SOLS[s]!);
+  return r;
 }

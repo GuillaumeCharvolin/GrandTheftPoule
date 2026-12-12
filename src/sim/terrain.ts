@@ -177,10 +177,11 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
     const forme = pa.sorte === 'fosse' || pa.sorte === 'quai' ? pa.forme : lisser(pa.forme, true);
     peindrePoly(forme, SOL_DE_PARCELLE[pa.sorte], pa.sorte === 'quai' ? undefined : surTerre);
   }
-  for (const c of carte.chemins) {
-    if (c.niveau === 'route') continue;
-    const [s, hl] = SOL_DE_CHEMIN[c.niveau] ?? SOL_DE_CHEMIN.chemin;
-    peindreLigne(lisser(c.points), hl, s, (o) => surTerre(o) && o !== Sol.Place && o !== Sol.Quai);
+  // Route > chemin > sentier (après les tests, déc. 2026) : un chemin ne coupe pas une route, un sentier ni l'un ni l'autre.
+  for (const niveau of ['chemin', 'sentier'] as const) for (const c of carte.chemins) {
+    if ((c.niveau === 'route' ? 'route' : c.niveau === 'sentier' ? 'sentier' : 'chemin') !== niveau) continue;
+    const [s, hl] = SOL_DE_CHEMIN[niveau];
+    peindreLigne(lisser(c.points), hl, s, (o) => surTerre(o) && o !== Sol.Place && o !== Sol.Quai && o !== Sol.Route && (niveau === 'chemin' || o !== Sol.Chemin));
   }
   // Les murailles en dernier (elles passent par-dessus tout), puis leurs portes.
   for (const m of carte.murailles) {
@@ -412,7 +413,8 @@ export function vitesseSur(t: Terrain, x: number, y: number): number {
     case Sol.Sable: return R.sable;
     case Sol.Sentier: return REGLAGES.vitesseChemins.sentier;
     case Sol.Chemin: return REGLAGES.vitesseChemins.chemin;
-    case Sol.Route: return REGLAGES.vitesseChemins.route;
+    // Le pont et la place du marché comptent comme une route (après les tests, déc. 2026).
+    case Sol.Route: case Sol.Pont: case Sol.Place: return REGLAGES.vitesseChemins.route;
     default: return 1;
   }
 }

@@ -268,6 +268,9 @@ it("arrêté, on perd tout ce qu'on porte ; une maison d'un autre est fermée la
   expect(maisonFermee(m, b)).toBe(true);
   m.joueur.x = b.porte[0]; m.joueur.y = b.porte[1] + (b.cote === 's' ? 0.3 : -0.3);
   expect(interditAuJoueur(m)(b.x, b.y)).toBe(true);
+  // Même depuis le seuil de la porte (après les tests de déc. 2026 : on entrait quand même).
+  m.joueur.x = b.porte[0]; m.joueur.y = b.porte[1];
+  expect(interditAuJoueur(m)(b.x, b.y)).toBe(true);
 }, 120_000);
 
 it('travailler en accéléré : le temps file, la récolte arrive ; la fatigue baisse, un lit la rend, la bière aide', async () => {
@@ -296,4 +299,14 @@ it('travailler en accéléré : le temps file, la récolte arrive ; la fatigue b
   for (let k = 0; k < 4000 && m.joueur.dort; k++) { avancer(m, 0.05, 0, 0); if (k % 200 === 0) await respirer(); }
   expect(m.joueur.dort).toBe(false);
   expect(m.joueur.fatigue).toBe(100);
+  // Le jour, on peut dormir aussi (déc. 2026) : par terre, on se réveille reposé à moitié.
+  const { dormirParTerre } = await import('../src/sim/joueur');
+  while (lireHeure(m.horloge).heure < 10) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
+  m.joueur.fatigue = 30;
+  console.log(dormirParTerre(m));
+  expect(m.joueur.dort).toBe(true);
+  for (let k = 0; k < 4000 && m.joueur.dort; k++) { avancer(m, 0.05, 0, 0); if (k % 200 === 0) await respirer(); }
+  expect(m.joueur.dort).toBe(false);
+  expect(Math.round(m.joueur.fatigue)).toBeGreaterThanOrEqual(REGLAGES.fatigue.parTerre - 1);
+  expect(lireHeure(m.horloge).heure).toBeLessThan(16);
 }, 180_000);

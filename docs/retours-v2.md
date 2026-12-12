@@ -105,3 +105,26 @@
 - **La bière** : on la boit pour être moins fatigué et pour manger un peu.
 - **La vue la nuit** : **des torches** à certains endroits, qui éclairent autour d'elles comme autour du personnage ; du haut des remparts, on voit les endroits éclairés, mais pas plus loin autour de soi.
 - **Les scénarios et les documents** : les scénarios deviennent du code (un menu dans le jeu, vérifiés par un test) ; **un audit et une simplification des documents de design** (trop gros : on perd le contexte).
+
+## Tests des étapes 1 à 5 (déc. 2026) — retours de l'utilisateur, mis en forme
+| # | Scénario | Le retour | Ce qu'on fait |
+|---|---|---|---|
+| T1 | marchand | Ysengrin n'a pas pris d'escorte alors qu'il avait la somme | normal s'il part du comptoir (pas de garde au comptoir) ; à vérifier : il n'engage qu'en quittant une place où un garde est libre tout près |
+| T2 | marchand | il suit mal les routes (il passe sur les bords, dans l'herbe) | les chemins tracés à la cellule « coupent » les virages ; corriger le tracé |
+| T3 | embuscade | bandits et herboristes cueillent au même endroit | les herboristes vont aux coins d'herbes près de la lisière ; jamais au même endroit que les bandits |
+| T4 | embuscade | « fuir » : les bandits ne poursuivent pas | ils poursuivent celui qui fuit (un moment) |
+| T5 | embuscade | le bandit attend pile sur la route ; on repasse au même endroit sans réaction | une cachette au bord de la route (les bandits y sont cachés, ils te tombent dessus) ; une embuscade retombe sur qui repasse |
+| T6 | embuscade | après un combat : le bandit assommé, le garde et le marchand restés plantés, les autres bandits retournés guetter | la bande se bat ensemble ; personne ne reste planté (règle générale : qui est loin de son but sans chemin le recalcule) |
+| T7 | embuscade | parfois on est « lent » sans savoir pourquoi | dire pourquoi (fatigue, sol, ivresse…) |
+| T8 | embuscade | route > chemin > sentier, au dessin comme à la vitesse ; pont et place du marché = route | à faire |
+| T9 | embuscade | une escorte bugge (Gautier suit Ermeline, puis va-et-vient très rapide, puis rentre) | suivre de près sans recalculer le chemin à chaque pas |
+| T10 | monstre | ils restent près de l'antre | ils foncent sur leur cible : parmi les trois plus proches de métiers différents, une au hasard |
+| T11 | monstre | ils ne réattaquent pas quand on reprend ses esprits | ils réattaquent (on annule « il ne s'acharne pas ») |
+| T12 | guet | rien ne montre qu'un garde est en haut | un signe au-dessus de lui |
+| T13 | guet | les gardes ne restent pas assez en haut ; personne la nuit | presque toujours un garde à chaque tour, même la nuit ; des gardes de nuit en ville |
+| T14 | guet | la vue des points de vue : +1/3 | grande portée ×4/3 |
+| T15 | guet | une maison fermée : parfois on entre sans crocheter | bug à trouver |
+| T16 | guet | la nuit, un garde ne voit que ce qui est éclairé ; en hauteur, il voit par-dessus les murs, pas dans les maisons | à faire (règle générale de la vue) |
+| T17 | butin | les endroits où dormir : une indication, et E propose de dormir | à faire |
+| T18 | butin | ne pas attendre la nuit pour dormir | dormir à toute heure, jusqu'à être reposé |
+| T19 | carte | « oui ok pas mal » | — |

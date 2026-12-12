@@ -40,12 +40,14 @@ export function dansLeChamp(o: { x: number; y: number; regard: Pt }, d: number, 
 export const peutVoir = (m: Monde, h: Habitant): boolean =>
   !h.eco.mort && h.intention?.activite !== 'dort' && !(h.vie.koJusqua !== null && m.horloge.t < h.vie.koJusqua);
 
-/** Ce PNJ voit-il ce point ? */
+/** Ce PNJ voit-il ce point ? (Après les tests de déc. 2026 :) la nuit, on ne voit que ce qui est éclairé (ou tout contre soi) ;
+ *  en hauteur (une tour, un guet, un point de vue), on voit loin et par-dessus les murs, mais pas dans les maisons. */
 export function pnjVoit(m: Monde, h: Habitant, x: number, y: number): boolean {
   if (!peutVoir(m, h)) return false;
-  // Ce qui est dans la lumière se voit de plus loin, la nuit (on évite les lanternes pour voler).
-  const d = Math.max(porteeIci(m, h.x, h.y), noirceurNuit(m.horloge) > 0.3 && eclaire(m.terrain, x, y) ? REGLAGES.portee.normale : 0);
-  return dansLeChamp(h, d, x, y) && aVue(m.terrain, h.x, h.y, x, y);
+  const P = REGLAGES.portee, enHaut = m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - h.x, p.y - h.y) < 0.6);
+  const d = noirceurNuit(m.horloge) > 0.3 ? (eclaire(m.terrain, x, y) ? (enHaut ? P.grande : P.normale) : P.contact) : porteeIci(m, h.x, h.y);
+  if (!dansLeChamp(h, d, x, y)) return false;
+  return enHaut ? solA(m.terrain, x, y) !== Sol.SolBat : aVue(m.terrain, h.x, h.y, x, y);
 }
 
 /** Le PNJ est-il pris de dos (ou sans défense : endormi, assommé) ? Il ne voit pas le joueur. */

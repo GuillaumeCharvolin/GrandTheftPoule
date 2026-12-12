@@ -22,6 +22,8 @@ export interface Travail {
   tourneeDuMatin?: Pt[];
   /** Le lieu partagé avec ses collègues (une boutique) : un comptoir, puis des établis. */
   lieu?: LieuDeTravail;
+  /** Le quart de nuit (déc. 2026 : des gardes de nuit, au guet et en ville) : toute sa journée est décalée de douze heures. */
+  quart?: 'nuit';
 }
 /** Un lieu de travail partagé (décidé après les tests de la V1) : un comptoir, puis des établis. Le premier qui vient travailler
  *  tient le comptoir (c'est lui qui vend) ; les autres travaillent à l'établi ; quand le comptoir se libère, un autre le reprend. */
@@ -107,7 +109,8 @@ const centre = (f: Pt[]): Pt => { const b = boite(f); return [(b.x0 + b.x1) / 2,
 export const introuvables: string[] = [];
 /** Le prénom et le nom. */
 export const nom = (h: Habitant): string => `${h.p.prenom} ${h.p.nom}`;
-export { peutAgir, present, librePourUneMission } from './presence';
+export { peutAgir, present, librePourUneMission, decalageDe } from './presence';
+import { decalageDe } from './presence';
 
 /** Ce qui sait placer quelqu'un dans le monde : son lit, son travail, sa soirée (v0.6 : on peut changer de maison, de place). */
 export interface Placeur {
@@ -219,17 +222,29 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
         const portes = portesDe(carte), r = rangDe(`${p.royaume}:${w}`, p.id);
         const caserne = bat(w === 'capitainerie' ? 'capitainerie_port' : `caserne_${p.royaume}`) ?? bat('capitainerie_port');
         const ronde = [places[carte], ...portes, tavernes[p.royaume]?.porte, siege?.porte].filter((q): q is Pt => !!q);
-        // Le guet (déc. 2026, décidé : des gardes en hauteur) : un garde de ronde sur quatre veille en haut d'une tour de son royaume.
+        // Le guet (décidé, déc. 2026 : des gardes en hauteur, presque toujours un à chaque tour, même la nuit) : les tours de son royaume
+        // prennent deux gardes chacune (un de jour, un de nuit), tirés parmi les gardes de ronde et de porte ; une part des autres
+        // fait le quart de nuit en ville.
         const tours: Pt[] = [...t.batiments.filter((b) => b.type === 'tour' && b.carte === carte).map((b): Pt => [b.x, b.y]),
           ...t.decors.filter((d) => d.type === 'guet' && d.carte === carte).map((d): Pt => [d.x, d.y])];
-        const tour = tours.length && !w.includes('caserne') && w !== 'capitainerie' && w !== 'quai' && r % 4 === 0 ? tours[(r >> 2) % tours.length] : null;
+        const estDeGarde = (q: Pnj) => q.role === 'garde' && q.grade !== 'capitaine' && !(q.travail ?? '').includes('caserne') && q.travail !== 'capitainerie' && q.travail !== 'quai';
+        const deGarde = estDeGarde(p);
+        // Les gardes du départ, dans l'ordre : tour 1 de jour, tour 2 de jour…, puis tour 1 de nuit… ; un nouveau venu, au hasard.
+        const rang = (q: Pnj) => rangDe(`${q.royaume}:${q.travail}`, q.id);
+        const ordre = PNJ.filter((q) => q.royaume === p.royaume && estDeGarde(q)).sort((a, b) => rang(a) - rang(b) || (a.id < b.id ? -1 : 1));
+        const i = ordre.findIndex((q) => q.id === p.id), nGardes = Math.max(1, ordre.length);
+        const u = (r % 1000) / 1000, part = Math.min(0.9, (2 * tours.length) / nGardes);
+        const k = i >= 0 ? i : Math.floor((u / part) * tours.length * 2);
+        const tour = tours.length && deGarde && (i >= 0 ? i < Math.min(2 * tours.length, Math.ceil(nGardes * 0.9)) : u < part) ? tours[k % tours.length] : null;
         const nomTour = tour && ([...t.batiments, ...t.decors].find((b) => b.x === tour[0] && b.y === tour[1])?.nom ?? 'la tour');
-        if (tour) travail = { nom: `le guet (${nomTour})`, facon: 'lieu', points: [praticable(tour, 0.5)] };
+        if (tour) travail = { nom: `le guet (${nomTour})`, facon: 'lieu', points: [praticable(tour, 0.5)], ...(k >= tours.length ? { quart: 'nuit' as const } : {}) };
         else if ((w === 'caserne' || w === 'capitainerie') && caserne) travail = { nom: caserne.nom, facon: 'lieu', points: [dedans(caserne, p.id)] };
         else if (w === 'quai') travail = { nom: 'le quai', facon: 'lieu', points: [etal('port') ?? ronde[0]] };
         else if (w.includes('ronde') && (r % 2 === 1 || !portes.length || w === 'ronde')) travail = { nom: 'la ronde', facon: 'tournee', points: rotation(ronde, r) };
         else if (portes.length) travail = { nom: 'une porte', facon: 'lieu', points: [portes[r % portes.length]] };
         else if (ronde.length) travail = { nom: 'la ronde', facon: 'tournee', points: rotation(ronde, r) };
+        // Le quart de nuit en ville : un garde de ronde ou de porte sur trois.
+        if (travail && !travail.quart && deGarde && (w.includes('ronde') || w.includes('porte')) && Math.floor(r / 7) % 3 === 0) travail.quart = 'nuit';
       } else if (p.role === 'marchand') {
         if (w === 'les chemins') {
           // La tournée (v0.9) : par les chemins des montagnes et des forêts, là où guettent les bandes (le danger de la route, décidé).
@@ -443,7 +458,7 @@ function intentionDeChantier(h: Habitant, heure: number): Intention | null {
 
 /** Le cerveau : une réaction > une mission > la journée. (Réactions et missions arrivent avec la loi et l'ardoise.) */
 function decider(h: Habitant, horloge: Horloge): Intention {
-  const heure = (lireHeure(horloge).heure + h.decalage + 24) % 24;
+  const heure = (lireHeure(horloge).heure + decalageDe(h) + 24) % 24;
   // Assommé (v0.9) : il ne bouge plus jusqu'à ce qu'il revienne à lui.
   if (h.vie.koJusqua !== null && horloge.t < h.vie.koJusqua) return { activite: 'assommé', bulle: '💫', raison: `Quand on l'a assommé · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste à terre`, vers: [], tournee: false };
   if (h.vie.koJusqua !== null) { h.vie.koJusqua = null; h.vie.pv = Math.max(h.vie.pv, Math.ceil(h.vie.pvMax / 2)); }

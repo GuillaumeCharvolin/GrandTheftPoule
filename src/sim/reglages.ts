@@ -289,10 +289,11 @@ export const REGLAGES = {
   butin: { min: 15, max: 50 },
   /** Les monstres, en petit (déc. 2026, décidé : « giga nuls » pour l'instant, pour tester le combat et user les épées). Chaque heure, un antre
    *  sans monstre en laisse sortir un avec une chance de… (le jour) ou… (la nuit, de… h à l'aube), ×… pour un antre énervé : sur dix antres,
-   *  à peu près un monstre le jour et cinq la nuit ; tous rentrent à l'aube (… h). Plus lents qu'un PNJ (×…), … points de vie (un coup d'épée,
-   *  quatre à mains nues), … de dégâts par coup ; ils repèrent leur proie à… unités et la poursuivent tant qu'ils sont à moins de… de leur antre (sans proie, ils errent à… autour) ;
-   *  ils n'assomment que pour… heure. Celui qui en voit un, à moins de… unités, court prévenir un garde. */
-  monstres: { parHeureJour: 0.01, parHeureNuit: 0.05, nuitDe: 20, enerve: 3, aube: 6, vitesse: 0.6, pv: 4, degats: 1, vue: 6, rayon: 14, errance: 3, koHeures: 1, voir: 3.5 },
+   *  à peu près un monstre le jour et cinq la nuit ; tous rentrent à l'aube (… h). L'antre n'est qu'un lieu d'apparition (décidé) : le monstre
+   *  choisit sa proie où qu'elle soit (parmi les trois plus proches de métiers différents) et la poursuit jusqu'à l'assommer. Plus lent
+   *  qu'un PNJ (×…), … points de vie (un coup d'épée, quatre à mains nues), … de dégâts par coup ; il n'assomme que pour… heure ; sans proie (tout le monde dort), il erre à… de son antre. Celui
+   *  qui en voit un, à moins de… unités, court prévenir un garde. */
+  monstres: { parHeureJour: 0.01, parHeureNuit: 0.05, nuitDe: 20, enerve: 3, aube: 6, vitesse: 0.6, pv: 4, degats: 1, koHeures: 1, voir: 3.5, errance: 3 },
   bandes: {
     joursDeFaim: 2, honnete: 1.5, sansScrupules: 0.5,
     /** On ne part chez les bandits que sans le sou (moins de… œufs) ; un camp a… couchages (décidé : un couchage par bandit). */

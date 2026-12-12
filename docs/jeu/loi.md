@@ -34,7 +34,7 @@ De dos (ou sur quelqu'un d'endormi, d'assommé) : sa bourse (une part, `larcin`)
 
 ## Les monstres, en petit (déc. 2026, `monstres.ts`, réglages `monstres`)
 - Pour l'instant **« giga nuls »** (décidé ; leur utilité : tester le combat, user les épées). **Ils sortent des antres** (`antre` à l'éditeur ; « Énervé » : plus souvent) au hasard, chaque heure, plus souvent la nuit ; **à l'aube, ils rentrent tous**.
-- **Ils foncent sur une proie** : parmi les trois plus proches de métiers différents (pas toujours un bandit), une au hasard ; ils ne la lâchent qu'assez loin de leur antre ; ils réattaquent qui se relève. **Plus lents qu'un PNJ** ; **ils assomment** (une heure), ne tuent pas, ne volent rien. Un coup d'épée les tue (quatre à mains nues).
+- **L'antre n'est qu'un lieu d'apparition** (décidé) : le monstre choisit sa proie **où qu'elle soit** (parmi les trois plus proches de métiers différents, pas toujours un bandit, une au hasard), fonce dessus et la poursuit jusqu'à l'assommer ; il réattaque qui se relève. Sans proie (tout le monde dort), il erre près de son antre. **Plus lents qu'un PNJ** ; **ils assomment** (une heure), ne tuent pas, ne volent rien. Un coup d'épée les tue (quatre à mains nues).
 - **Celui qui en voit un court prévenir un garde** (une fois par monstre), puis se remet au travail ; **le garde vient le tuer**. Les gens d'armes (gardes, bandits, courageux, forts) et les nobles armés l'attaquent d'eux-mêmes. Le joueur le frappe (Espace) : ce n'est jamais un crime.
 
 ## Tests

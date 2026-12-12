@@ -374,7 +374,7 @@ export const SCENARIOS: Scenario[] = [
       const x = sortirUnMonstre(m, a)!;
       // Il s'approche de celui qui travaille le plus près (et le joueur regarde de plus loin).
       const w = m.habitants.filter((h) => !h.eco.mort && h.p.role !== 'garde' && /^travaille/.test(h.intention?.activite ?? '')).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
-      if (w && Math.hypot(w.x - a.x, w.y - a.y) < REGLAGES.monstres.rayon) {
+      if (w && Math.hypot(w.x - a.x, w.y - a.y) < 7) {
         const d = Math.hypot(w.x - a.x, w.y - a.y), k = Math.max(0, (d - 2) / d);
         const p = pointPraticable(m.navigation, a.x + (w.x - a.x) * k, a.y + (w.y - a.y) * k, 1);
         if (p) { x.x = p[0]; x.y = p[1]; x.vers = p; }

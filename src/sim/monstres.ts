@@ -64,7 +64,6 @@ function proie(m: Monde, x: Monstre): { x: number; y: number; h?: Habitant } | n
   const h = m.habitants.find((q) => q.p.id === x.cible);
   return h && present(h, m.horloge.t) && h.intention?.activite !== 'dort' ? { x: h.x, y: h.y, h } : null;
 }
-const loinDeLAntre = (x: Monstre, p: { x: number; y: number }) => Math.hypot(p.x - x.antre[0], p.y - x.antre[1]) > M.rayon;
 
 /** À chaque pas : les monstres errent, chassent, frappent ; ceux qui les voient fuient prévenir un garde ou les attaquent ; on les tue. */
 export function avancerMonstres(m: Monde, dt: number): void {
@@ -74,19 +73,20 @@ export function avancerMonstres(m: Monde, dt: number): void {
   for (const x of liste) {
     // 1. La proie : la garder si elle est à portée, sinon en chercher une (le plus proche qu'il voit, pas trop loin de son antre).
     let p = x.cible ? proie(m, x) : null;
-    if (!p || loinDeLAntre(x, p) || Math.hypot(p.x - x.x, p.y - x.y) > M.vue * 1.5) { x.cible = null; p = null; }
+    // (L'antre n'est qu'un lieu d'apparition, décidé après les tests : le monstre poursuit sa proie où qu'elle aille, jusqu'à l'assommer.)
+    if (!p) x.cible = null;
     if (!p) {
       // Sa proie (après les tests, déc. 2026) : parmi les trois plus proches de métiers différents (pas toujours un bandit, même
       // s'il y en a plusieurs à côté), une au hasard ; puis il fonce dessus.
       const proches = new Map<string, { id: string; d: number }>();
       for (const h of m.habitants) {
         const dd = Math.hypot(h.x - x.x, h.y - x.y);
-        if (dd > M.vue || !present(h, t) || h.intention?.activite === 'dort' || loinDeLAntre(x, h) || !aVue(m.terrain, x.x, x.y, h.x, h.y)) continue;
+        if (!present(h, t) || h.intention?.activite === 'dort') continue;
         const k = proches.get(h.p.role);
         if (!k || dd < k.d) proches.set(h.p.role, { id: h.p.id, d: dd });
       }
       const j = m.joueur, dj = Math.hypot(j.x - x.x, j.y - x.y);
-      if (dj <= M.vue && !m.enPrologue && j.koJusqua === null && !j.mort && !j.prisonnier && !j.dort && !loinDeLAntre(x, j) && aVue(m.terrain, x.x, x.y, j.x, j.y)) proches.set('joueur', { id: 'joueur', d: dj });
+      if (!m.enPrologue && j.koJusqua === null && !j.mort && !j.prisonnier && !j.dort) proches.set('joueur', { id: 'joueur', d: dj });
       const trois = [...proches.values()].sort((a, b) => a.d - b.d).slice(0, 3);
       x.cible = trois.length ? trois[Math.floor(m.societe.hasard() * trois.length)].id : null;
       p = x.cible ? proie(m, x) : null;
@@ -95,7 +95,8 @@ export function avancerMonstres(m: Monde, dt: number): void {
     if (p) {
       const d = Math.hypot(p.x - x.x, p.y - x.y);
       if (d < 1.2 && aVue(m.terrain, x.x, x.y, p.x, p.y)) x.chemin = d > L.allonge * 0.8 ? [[p.x, p.y]] : [];
-      else if (Math.hypot(x.vers[0] - p.x, x.vers[1] - p.y) > 0.6 && budget > 0) { budget--; x.vers = [p.x, p.y]; x.chemin = trouverChemin(m.navigation, [x.x, x.y], x.vers) ?? []; }
+      // (Loin d'elle, il ne recalcule son trajet que si elle a beaucoup bougé : un cinquième de la distance qui les sépare.)
+      else if ((Math.hypot(x.vers[0] - p.x, x.vers[1] - p.y) > Math.max(0.6, d * 0.2) || !x.chemin.length) && budget > 0) { budget--; x.vers = [p.x, p.y]; x.chemin = trouverChemin(m.navigation, [x.x, x.y], x.vers) ?? []; }
     } else if (!x.chemin.length) {
       x.attente -= dt;
       if (x.attente <= 0 && budget > 0) {

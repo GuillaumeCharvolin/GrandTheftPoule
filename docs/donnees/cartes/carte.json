@@ -6428,6 +6428,132 @@
    "nom": "Un antre de la forêt noire",
    "x": 61.5,
    "y": 75.14
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de la salle du trône",
+   "x": 50.35,
+   "y": 10.3
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne du château",
+   "x": 103.97,
+   "y": 65.98
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de la caserne",
+   "x": 100.95,
+   "y": 66.89
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de la taverne",
+   "x": 99.58,
+   "y": 60.67
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne du palais",
+   "x": 22.13,
+   "y": 63.58
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de la capitainerie",
+   "x": 26.96,
+   "y": 59.13
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de la taverne",
+   "x": 29.46,
+   "y": 63.38
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de la caserne",
+   "x": 57.57,
+   "y": 18.73
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de la taverne",
+   "x": 52.35,
+   "y": 16.74
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de l'auberge",
+   "x": 55.85,
+   "y": 55.03
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de la halle",
+   "x": 50.73,
+   "y": 57.36
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de la porte",
+   "x": 97.47,
+   "y": 60.41
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de la porte",
+   "x": 44.44,
+   "y": 16.58
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de la porte",
+   "x": 48.24,
+   "y": 19.02
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de la porte",
+   "x": 60.03,
+   "y": 16.05
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de la porte",
+   "x": 57.15,
+   "y": 19
+  },
+  {
+   "type": "lanterne",
+   "nom": "Lanterne de la porte",
+   "x": 56.99,
+   "y": 58.1
+  },
+  {
+   "type": "brasero",
+   "nom": "Le brasero de la place",
+   "x": 95.08,
+   "y": 60
+  },
+  {
+   "type": "brasero",
+   "nom": "Le brasero de la place",
+   "x": 34.23,
+   "y": 61.08
+  },
+  {
+   "type": "brasero",
+   "nom": "Le brasero de la place",
+   "x": 53.9,
+   "y": 17.5
+  },
+  {
+   "type": "brasero",
+   "nom": "Le brasero de la place",
+   "x": 54.45,
+   "y": 56.79
   }
  ],
  "torches": [],

@@ -16,6 +16,7 @@ import { batir, commencerTournees, projetsDuRoi } from './societe/pouvoir';
 import { lireHeure } from './temps';
 import { pointPraticable, trouverChemin } from './chemins';
 import { sortirUnMonstre } from './monstres';
+import { porteeIci } from './vue';
 
 export interface Scenario {
   id: string; titre: string;
@@ -377,10 +378,41 @@ export const SCENARIOS: Scenario[] = [
         const p = pointPraticable(m.navigation, a.x + (w.x - a.x) * k, a.y + (w.y - a.y) * k, 1);
         if (p) { x.x = p[0]; x.y = p[1]; x.vers = p; }
       }
-      m.joueur.x = x.x + 4; m.joueur.y = x.y; m.joueur.enHaut = null;
+      const j = pointPraticable(m.navigation, x.x + 1, x.y + 0.3, 1) ?? [x.x, x.y];
+      m.joueur.x = j[0]; m.joueur.y = j[1]; m.joueur.enHaut = null;
       return null;
     },
     promet: { quoi: 'quelqu\'un tue le monstre', heures: 6, vrai: (m) => m.societe.loi.journal.some((l) => /tue un monstre/.test(l)) },
+  },
+  {
+    id: 'guet', titre: 'Un garde en haut de la tour de guet', systeme: 'monde.md',
+    observer: [
+      "Tu es près de la tour de guet du nord (le port), le matin. Un garde de ronde sur quatre veille en haut d'une tour de son royaume : de là-haut, il voit loin (de jour).",
+      "Quand il te voit, l'œil s'affiche en haut de l'écran : « 👁 Un garde te voit, de là-haut ». Essaie de voler ou de frapper sous son nez…",
+      "Toi aussi, tu peux monter (E sur la tour, un grand arbre, le phare) : de là-haut, tu vois les alentours.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 9);
+      const t = m.terrain.batiments.find((b) => b.nom === 'Tour de guet du nord') ?? m.terrain.batiments.find((b) => b.type === 'tour')!;
+      m.joueur.x = t.x + 2.5; m.joueur.y = t.y + 1; m.joueur.enHaut = null;
+      return [t.x, t.y];
+    },
+    promet: { quoi: 'un garde veille en haut de la tour', heures: 4, vrai: (m, p: [number, number]) => m.habitants.some((h) => !h.eco.mort && h.p.role === 'garde' && Math.hypot(h.x - p[0], h.y - p[1]) < 0.6) },
+  },
+  {
+    id: 'nuit', titre: 'La nuit : les lanternes et le brasero de la place', systeme: 'monde.md',
+    observer: [
+      "C'est la nuit sur la place des plaines. Les lumières se sont allumées seules : le brasero de la place, les lanternes aux portes de la taverne, de la caserne, du château, des murailles ; le phare éclaire loin.",
+      "Dans la lumière, on voit (et l'on est vu) comme de jour ; dans le noir, la vue est courte. Pour voler, reste dans l'ombre.",
+      "On voit de loin les endroits éclairés : promène-toi, monte sur une porte des murailles.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 22.5);
+      const b = m.terrain.decors.filter((d) => d.type === 'brasero').sort((p, q) => q.x - p.x)[0];
+      if (b) { m.joueur.x = b.x + 1.5; m.joueur.y = b.y + 0.5; m.joueur.enHaut = null; }
+      return b ? [b.x, b.y] : null;
+    },
+    promet: { quoi: 'la nuit, on voit comme de jour près du brasero, et peu ailleurs', heures: 1, vrai: (m, p: [number, number] | null) => !!p && porteeIci(m, p[0], p[1] + 0.5) === REGLAGES.portee.normale && porteeIci(m, p[0] - 5, p[1] + 4) === REGLAGES.portee.reduite },
   },
 ];
 

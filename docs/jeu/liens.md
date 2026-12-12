@@ -63,6 +63,8 @@ graph LR
 | Société ↔ Gens | les couples se font entre gens qui s'apprécient ; celui qui choisit pour une place juge les traits et son avis | `gens` |
 | Gens → Économie | sans rien à manger ni argent, on va demander à quelqu'un qui nous apprécie ; le don rapproche | ⚠️ sans test direct |
 | Loi → Monde (la vue) | un crime n'existe que s'il est vu : les témoins voient devant eux, pas à travers les murs ; on vole de dos | `vue` |
+| Monde (lumières) → Loi | la nuit, dans la lumière on voit et l'on est vu comme de jour : un vol sous une lanterne se voit de loin | scénario `nuit` |
+| Monde (hauteurs) → Loi | un garde de ronde sur quatre veille en haut d'une tour de son royaume (il voit loin, de jour) ; l'œil prévient le joueur | scénario `guet` |
 | Loi ↔ Gens | le courageux, le fort, le garde, le bandit rendent les coups ; les autres fuient ; les bandits ne dénoncent pas | `combat` |
 | Loi → Société | banni (3 étoiles) : poursuivi à vue, plus de commerce ni de place dans le royaume ; le roi peut pardonner | ⚠️ sans test direct |
 | Bandes → Société | la misère (des jours de faim, sans maison ni place) mène à la bande ; le bandit qui a de quoi s'installer revient | `vies` |

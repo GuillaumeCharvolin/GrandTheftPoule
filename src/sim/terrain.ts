@@ -33,7 +33,11 @@ const AMENAGE = new Set<number>([Sol.Chemin, Sol.Sentier, Sol.Route, Sol.Place, 
 export const AVEC_MURS = new Set(['maison', 'taverne', 'auberge', 'caserne', 'capitainerie', 'atelier', 'forge', 'herboristerie',
   'tissage', 'halle', 'donjon', 'chateau', 'bergerie', 'palais', 'tour', 'moulin', 'trone']);
 /** Les petits objets qui bloquent le passage. */
-const OBJETS_PLEINS: Record<string, [number, number]> = { puits: [0.3, 0.3], etal: [0.45, 0.25], tente: [0.5, 0.4], feu: [0.25, 0.25], coffre: [0.2, 0.15] };
+const OBJETS_PLEINS: Record<string, [number, number]> = { puits: [0.3, 0.3], etal: [0.45, 0.25], tente: [0.5, 0.4], feu: [0.25, 0.25], coffre: [0.2, 0.15], brasero: [0.2, 0.2] };
+/** Le nom d'un objet que l'éditeur n'a pas nommé. */
+const NOMS_PAR_DEFAUT: Record<string, string> = { grand_arbre: 'Un grand arbre', belvedere: 'Un belvédère', clocher: 'Le clocher', lanterne: 'Une lanterne', brasero: 'Un brasero', torche: 'Une torche' };
+/** Les hauteurs où l'on monte (des points de vue, en plus des tours, des guets, des portes des murailles). */
+const HAUTEURS = new Set(['guet', 'grand_arbre', 'belvedere', 'clocher', 'phare']);
 /** Les sols de chaque sorte de zone. */
 const SOL_DE_ZONE: Record<string, number> = { montagne: Sol.Mont, prairie: Sol.Prairie, foret: Sol.Foret, foret_colline: Sol.ForetColline, foret_dense: Sol.ForetDense, marais: Sol.Marais, champs: Sol.ChampsZone, plage: Sol.Sable, rochers: Sol.Rocher };
 /** Les sols et les demi-largeurs des trois niveaux de chemins. */
@@ -78,6 +82,8 @@ export interface Terrain {
   /** Les barques et bateaux (décor sur l'eau). */
   bateaux: Bateau[];
   reperes: Repere[]; parcelles: Parcelle[];
+  /** Les torches posées à l'éditeur (des lumières, la nuit). */
+  torches: Pt[];
   /** Les portes des murailles (des postes de garde). */
   portes: { x: number; y: number; carte: string }[];
 }
@@ -240,7 +246,7 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
     if (rond) pointsDeVue.push({ x: b.x, y: b.y, nom });
   };
   for (const b of carte.batiments) {
-    const { carte: cid, ou } = aQui([b.x, b.y]), nom = b.nom ?? b.type;
+    const { carte: cid, ou } = aQui([b.x, b.y]), nom = b.nom ?? NOMS_PAR_DEFAUT[b.type] ?? b.type;
     if (AVEC_MURS.has(b.type)) { poser(b, nom, ou, cid, regions.toit([b.x, b.y])); continue; }
     if (TYPES_BATEAU.has(b.type)) { bateaux.push({ x: b.x, y: b.y, grand: b.type === 'grand_bateau', nom, carte: cid, ref: b.ref, dort: b.dort }); continue; }
     // Les lieux d'embuscade (v0.9) : des repères (rien n'y est construit).
@@ -248,7 +254,7 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
     if (b.type === 'repere') { reperes.push({ nom, x: b.x, y: b.y, carte: cid, ref: b.ref, travail: b.travail }); continue; }
     const [w, h] = OBJETS_PLEINS[b.type] ?? [b.w ?? 0.4, b.h ?? 0.4];
     decors.push({ type: b.type, x: b.x, y: b.y, w, h, nom, forme: b.forme, chef: b.chef, enerve: b.enerve, carte: cid, ref: b.ref, travail: b.travail, dort: b.dort });
-    if (b.type === 'guet') pointsDeVue.push({ x: b.x, y: b.y, nom });
+    if (HAUTEURS.has(b.type)) pointsDeVue.push({ x: b.x, y: b.y, nom });
     if (OBJETS_PLEINS[b.type]) parcourir(b.x - w / 2, b.y - h / 2, b.x + w / 2, b.y + h / 2, (i, j) => { obstacle[j * n + i] = 1; });
   }
   // Une embuscade appartient au camp le plus proche (les bandits guettent près de chez eux).
@@ -377,7 +383,7 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
     }
   }
 
-  return { x0, y0, n, tuile: T, sol, obstacle, batiments, decors, arbres, pics, pointsDeVue, panneaux, bateaux, reperes, parcelles, portes };
+  return { x0, y0, n, tuile: T, sol, obstacle, batiments, decors, arbres, pics, pointsDeVue, panneaux, bateaux, reperes, parcelles, portes, torches: carte.torches ?? [] };
 }
 
 // ─── Questions sur le terrain ───

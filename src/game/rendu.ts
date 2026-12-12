@@ -187,6 +187,23 @@ function dessinerDecor(ctx: CanvasRenderingContext2D, d: Decor, X: (x: number) =
       ctx.fillStyle = '#6b4a2b'; ctx.fillRect(x - 0.02 * U, y - 0.05 * U, 0.04 * U, 0.2 * U);
       ctx.fillStyle = '#c9a26b'; ctx.fillRect(x - 0.15 * U, y - 0.16 * U, 0.3 * U, 0.12 * U); ctx.strokeRect(x - 0.15 * U, y - 0.16 * U, 0.3 * U, 0.12 * U);
       ctx.fillStyle = '#3d2814'; ctx.fillRect(x - 0.1 * U, y - 0.11 * U, 0.2 * U, 0.015 * U); break;
+    // Les lumières (déc. 2026) et les hauteurs où l'on monte.
+    case 'lanterne': case 'torche':
+      ctx.fillStyle = '#4a3a2a'; ctx.fillRect(x - 0.015 * U, y - 0.05 * U, 0.03 * U, 0.2 * U);
+      ctx.fillStyle = '#f6c45a'; ctx.beginPath(); ctx.arc(x, y - 0.08 * U, 0.06 * U, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); break;
+    case 'brasero':
+      ctx.fillStyle = '#4a4440'; ctx.beginPath(); ctx.arc(x, y, 0.1 * U, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f08a2a'; ctx.beginPath(); ctx.arc(x, y - 0.02 * U, 0.06 * U, 0, Math.PI * 2); ctx.fill(); break;
+    case 'phare':
+      ctx.fillStyle = '#e9e2d0'; ctx.fillRect(x - 0.12 * U, y - 0.4 * U, 0.24 * U, 0.5 * U); ctx.strokeRect(x - 0.12 * U, y - 0.4 * U, 0.24 * U, 0.5 * U);
+      ctx.fillStyle = '#b5523b'; ctx.fillRect(x - 0.12 * U, y - 0.2 * U, 0.24 * U, 0.08 * U);
+      ctx.fillStyle = '#f6d25a'; ctx.beginPath(); ctx.arc(x, y - 0.45 * U, 0.09 * U, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); break;
+    case 'grand_arbre':
+      ctx.fillStyle = '#6b4a2b'; ctx.fillRect(x - 0.05 * U, y - 0.05 * U, 0.1 * U, 0.25 * U);
+      ctx.fillStyle = '#2f5a2a'; ctx.beginPath(); ctx.arc(x, y - 0.2 * U, 0.45 * U, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3f7a35'; ctx.beginPath(); ctx.arc(x - 0.1 * U, y - 0.28 * U, 0.25 * U, 0, Math.PI * 2); ctx.fill(); break;
+    case 'belvedere': case 'clocher':
+      ctx.fillStyle = d.type === 'clocher' ? '#c9b48a' : '#8f8577'; ctx.beginPath(); ctx.arc(x, y, 0.25 * U, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); break;
     case 'chantier': ctx.setLineDash([6, 4]); ctx.strokeRect(x - w / 2, y - h / 2, w, h); ctx.setLineDash([]); break;
     case 'enclos':
       if (d.forme) {

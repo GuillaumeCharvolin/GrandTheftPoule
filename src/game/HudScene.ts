@@ -1,5 +1,7 @@
 // Le HUD (dans les coins, décidé) : l'heure, le bandeau du lieu, ce qu'on peut faire ; la nuit ; le mode triche.
 import Phaser from 'phaser';
+import { lumieresDe } from '../sim/lumieres';
+import { gardeEnHauteurQuiVoit } from '../sim/vue';
 import { effacerSauvegarde } from './stockage';
 import { pnjProche } from '../sim/dialogue';
 import { devenir } from '../sim/ordres';
@@ -60,6 +62,9 @@ export class HudScene extends Phaser.Scene {
 
   /** L'écran de la mort (dans un raid, une fois sur dix). */
   private mort!: Phaser.GameObjects.Text;
+  /** L'œil : un garde en hauteur te voit (déc. 2026). */
+  private guet!: Phaser.GameObjects.Text;
+  private guetVu = -1;
   constructor() { super('hud'); }
 
   private get monde(): Monde { return this.ile.monde; }
@@ -72,6 +77,7 @@ export class HudScene extends Phaser.Scene {
     this.vision = this.add.image(0, 0, 'nuit').setOrigin(0);
     const boite = { fontFamily: POLICE, fontSize: '15px', color: '#ffffff', backgroundColor: 'rgba(30,24,16,0.72)', padding: { x: 10, y: 6 } };
     this.heure = this.add.text(12, 12, '', boite);
+    this.guet = this.add.text(0, 60, '', { ...boite, fontSize: '14px', color: '#fff1a8' }).setOrigin(0.5, 0).setVisible(false);
     this.bandeau = this.add.text(0, 14, '', { fontFamily: SERIF, fontSize: '24px', fontStyle: 'bold', color: '#ffffff', padding: { x: 18, y: 8 } }).setOrigin(0.5, 0).setAlpha(0);
     this.action = this.add.text(0, 0, '', { ...boite, fontSize: '14px' }).setOrigin(0.5, 1);
     this.mort = this.add.text(0, 0, '☠ Tu es mort.\n\nN : recommencer la journée (depuis la sauvegarde de l\'aube)', { fontFamily: SERIF, fontSize: '28px', color: '#ffffff', backgroundColor: 'rgba(20,8,8,0.85)', align: 'center', padding: { x: 30, y: 20 } }).setOrigin(0.5).setDepth(50).setVisible(false);
@@ -131,6 +137,13 @@ export class HudScene extends Phaser.Scene {
   update(): void {
     const W = this.scale.width, H = this.scale.height, m = this.monde, cam = this.ile.cameras.main;
     this.mort.setPosition(W / 2, H / 2).setVisible(!!m.joueur.mort);
+    // Un garde en hauteur te voit : l'œil (on le vérifie quelques fois par seconde).
+    if (Math.floor(this.time.now / 250) !== this.guetVu) {
+      this.guetVu = Math.floor(this.time.now / 250);
+      const g = m.enPrologue ? null : gardeEnHauteurQuiVoit(m);
+      this.guet.setText(g ? `👁 Un garde te voit, de là-haut (${g.p.prenom})` : '').setVisible(!!g);
+    }
+    this.guet.setPosition(W / 2, 64);
     // La nuit, la forêt noire, le point de vue : la portée de vue (décidé : réduite, normale, grande).
     const p = portee(m, noirceurNuit(m.horloge));
     const sx = Math.round((m.joueur.x * PXU - cam.worldView.x) * cam.zoom), sy = Math.round((m.joueur.y * PXU - cam.worldView.y) * cam.zoom);
@@ -146,7 +159,23 @@ export class HudScene extends Phaser.Scene {
       const g = c.createRadialGradient(sx, sy, 0, sx, sy, d / 2);
       g.addColorStop(0, `rgba(0,0,0,${1 - REGLAGES.noirceurDePres})`); g.addColorStop(0.55, `rgba(0,0,0,${(1 - REGLAGES.noirceurDePres) * 0.85})`); g.addColorStop(1, 'rgba(0,0,0,0)');
       c.fillStyle = g; c.fillRect(sx - d / 2, sy - d / 2, d, d);
+      // Les lumières (déc. 2026) : elles s'allument seules à la nuit ; on voit de loin ce qu'elles éclairent.
+      if (p.noirceur > 0.3) for (const q of lumieresDe(m.terrain)) {
+        const lx = (q.x * PXU - cam.worldView.x) * cam.zoom, ly = (q.y * PXU - cam.worldView.y) * cam.zoom, lr = q.rayon * PXU * cam.zoom;
+        if (lx < -lr || ly < -lr || lx > W + lr || ly > H + lr) continue;
+        const gl = c.createRadialGradient(lx, ly, 0, lx, ly, lr);
+        gl.addColorStop(0, 'rgba(0,0,0,0.85)'); gl.addColorStop(0.6, 'rgba(0,0,0,0.6)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = gl; c.fillRect(lx - lr, ly - lr, lr * 2, lr * 2);
+      }
       c.globalCompositeOperation = 'source-over';
+      // Une lueur chaude sur ce qui est éclairé.
+      if (p.noirceur > 0.3) for (const q of lumieresDe(m.terrain)) {
+        const lx = (q.x * PXU - cam.worldView.x) * cam.zoom, ly = (q.y * PXU - cam.worldView.y) * cam.zoom, lr = q.rayon * PXU * cam.zoom * 0.8;
+        if (lx < -lr || ly < -lr || lx > W + lr || ly > H + lr) continue;
+        const gl = c.createRadialGradient(lx, ly, 0, lx, ly, lr);
+        gl.addColorStop(0, 'rgba(255,170,60,0.22)'); gl.addColorStop(1, 'rgba(255,170,60,0)');
+        c.fillStyle = gl; c.fillRect(lx - lr, ly - lr, lr * 2, lr * 2);
+      }
       this.nuit.refresh();
     }
     // L'heure, la bourse, la faim (décidé : dans les coins, des mots plutôt que des chiffres).

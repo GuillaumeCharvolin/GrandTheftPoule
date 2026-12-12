@@ -13,6 +13,7 @@ import { creerHabitants, creerPlaceur, faireVivre, type Habitant } from './habit
 import { avancerLoi, combatsDuJoueur, oublierFautes } from './loi';
 import { arrestations, avancerEmbuscades, deciderEmbuscades, misere, retours } from './bandes';
 import { avancerMonstres, sortieDesMonstres } from './monstres';
+import { eclaire } from './lumieres';
 import { combatsEntrePnj } from './combat';
 import { avancerRaids, escortes, declarerOuFaireLaPaix, gardesEnGuerre, humeurDesRois, lancerRaids } from './guerre';
 import { affairesDeLaPoule, convoitises, nouvellePoule, userPoule, voirLaPoule, type EtatPoule } from './poule';
@@ -244,14 +245,16 @@ export function prologue(m: Monde, jours: number = REGLAGES.prologue.jours, chaq
 /** La portée de vue du joueur : réduite (nuit, forêt noire), normale, grande (point de vue). */
 export function portee(m: Monde, nuit: number): { rayon: number; noirceur: number; sorte: 'reduite' | 'normale' | 'grande' } {
   const P = REGLAGES.portee;
-  // D'un point de vue, on voit loin… de jour. La nuit, on ne voit pas plus loin autour de soi (après les tests de la V2 ; décidé :
-  // d'en haut, on verra les endroits éclairés par les torches, à venir).
+  // D'un point de vue, on voit loin… de jour. La nuit, on ne voit pas plus loin autour de soi (après les tests de la V2) ; mais les
+  // endroits éclairés se voient de loin (le HUD creuse la nuit autour de chaque lumière).
   if (m.joueur.enHaut && nuit <= 0.3) return { rayon: P.grande, noirceur: nuit * 0.8, sorte: 'grande' };
   // Ivre, on voit moins loin (décidé après les tests de la V2 : trop boire).
   if (m.joueur.ivresse >= REGLAGES.fatigue.ivre) { const p = portee({ ...m, joueur: { ...m.joueur, ivresse: 0 } }, nuit); return { ...p, rayon: p.rayon * REGLAGES.fatigue.effetIvre }; }
   const foret = solA(m.terrain, m.joueur.x, m.joueur.y) === Sol.ForetDense;
   const noirceur = Math.max(nuit, foret ? REGLAGES.foretNoire.noirceur : 0);
-  return { rayon: noirceur > 0.3 ? P.reduite : P.normale, noirceur, sorte: noirceur > 0.3 ? 'reduite' : 'normale' };
+  // Dans la lumière (déc. 2026), on voit comme de jour.
+  const sombre = noirceur > 0.3 && !eclaire(m.terrain, m.joueur.x, m.joueur.y);
+  return { rayon: sombre ? P.reduite : P.normale, noirceur, sorte: sombre ? 'reduite' : 'normale' };
 }
 
 /** « jour 4, 7 h » : quand on a appris quelque chose. */

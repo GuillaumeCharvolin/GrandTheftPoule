@@ -27,6 +27,8 @@ export const REGLAGES = {
   vue: { pas: 0.1, oeilRouge: 4 },
   /** Le crépuscule permanent de la forêt noire. */
   foretNoire: { noirceur: 0.55 },
+  /** Les lumières (déc. 2026) : la portée de leur clarté la nuit (unités) — une lanterne ou une torche, un brasero, un feu de camp, le phare. */
+  lumieres: { lanterne: 1.3, brasero: 1.9, feu: 1.6, phare: 6 },
   /** Une part de la noirceur couvre tout l'écran (même tout près de soi, la nuit est sombre). */
   noirceurDePres: 0.5,
   /** La caméra : on voit la portée de vue (l'écran fait 2 × la portée de large) ; la molette rapproche, mais n'éloigne pas plus

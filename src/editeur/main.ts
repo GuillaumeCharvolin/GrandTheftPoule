@@ -467,11 +467,11 @@ const ROLE_BATIMENT: Record<string, string> = {
   repere: 'un point de travail (lien ou travail)', embuscade: 'les bandits du camp le plus proche y guettent', guet: 'un point de vue', feu: 'le cœur d\'un camp',
   tente: 'un lit (qui y dort)', cabane: 'un lit (qui y dort)', grotte: 'un lit (qui y dort)', coffre: 'le butin d\'un camp', barque: 'une barque (lien ; qui y dort)', grand_bateau: 'un bateau (lien ; qui y dort)',
   antre: 'un antre de monstres (place réservée)',
-  grand_arbre: 'à venir : un point de vue (on y monte)', belvedere: 'à venir : un rocher-belvédère, point de vue', clocher: 'à venir : un clocher, point de vue',
-  phare: 'à venir : un point de vue qui éclaire la nuit', souche: 'à venir : du bois à récolter à la main', affleurement: 'à venir : de la pierre à récolter à la main',
+  grand_arbre: 'un point de vue (on y monte : on voit les alentours ; un garde là-haut voit loin)', belvedere: 'un rocher-belvédère, point de vue', clocher: 'un clocher, point de vue',
+  phare: 'un point de vue qui éclaire loin la nuit', souche: 'à venir : du bois à récolter à la main', affleurement: 'à venir : de la pierre à récolter à la main',
   filon: 'à venir : du minerai à récolter à la main', ponton: 'à venir : un coin de pêche à la main', grange: 'à venir : un abri où l\'on dort mieux que par terre (gratuit)',
   abri: 'à venir : un abri où l\'on dort mieux que par terre', paillasse: 'à venir : une paillasse, mieux que par terre', butin: 'à venir : un butin enterré, à qui le trouve',
-  epave: 'à venir : une épave, une zone de butin', echouage: 'une plage d\'échouage : les naufragés y arrivent (celle la plus proche de la taverne du royaume qui manque le plus de bras)', lanterne: 'à venir : une lumière la nuit', brasero: 'à venir : une lumière la nuit',
+  epave: 'à venir : une épave, une zone de butin', echouage: 'une plage d\'échouage : les naufragés y arrivent (celle la plus proche de la taverne du royaume qui manque le plus de bras)', lanterne: 'une lumière la nuit (elle s\'allume seule)', brasero: 'une lumière la nuit, plus large (sur une place)',
 };
 
 const valeurDe = (id: string) => (document.getElementById(id) as HTMLSelectElement | HTMLInputElement).value;

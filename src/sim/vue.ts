@@ -7,6 +7,7 @@ import type { Monde } from './monde';
 import { REGLAGES } from './reglages';
 import { Sol, solA, type Terrain } from './terrain';
 import { noirceurNuit } from './temps';
+import { eclaire } from './lumieres';
 import type { Pt } from './geo';
 
 /** Ce qui coupe la vue : les murailles, les murs des maisons, la roche. */
@@ -18,7 +19,8 @@ export function porteeIci(m: Monde, x: number, y: number): number {
   const sombre = Math.max(noirceurNuit(m.horloge), solA(m.terrain, x, y) === Sol.ForetDense ? REGLAGES.foretNoire.noirceur : 0);
   // Un point de vue voit loin, de jour seulement (comme pour le joueur).
   if (sombre <= 0.3 && m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - x, p.y - y) < 0.6)) return P.grande;
-  return sombre > 0.3 ? P.reduite : P.normale;
+  // La nuit, dans la lumière (une lanterne, un brasero, un feu, le phare), on voit comme de jour (déc. 2026).
+  return sombre > 0.3 && !eclaire(m.terrain, x, y) ? P.reduite : P.normale;
 }
 
 /** Rien entre deux points ne coupe la vue (on regarde la ligne pas à pas). */
@@ -41,7 +43,9 @@ export const peutVoir = (m: Monde, h: Habitant): boolean =>
 /** Ce PNJ voit-il ce point ? */
 export function pnjVoit(m: Monde, h: Habitant, x: number, y: number): boolean {
   if (!peutVoir(m, h)) return false;
-  return dansLeChamp(h, porteeIci(m, h.x, h.y), x, y) && aVue(m.terrain, h.x, h.y, x, y);
+  // Ce qui est dans la lumière se voit de plus loin, la nuit (on évite les lanternes pour voler).
+  const d = Math.max(porteeIci(m, h.x, h.y), noirceurNuit(m.horloge) > 0.3 && eclaire(m.terrain, x, y) ? REGLAGES.portee.normale : 0);
+  return dansLeChamp(h, d, x, y) && aVue(m.terrain, h.x, h.y, x, y);
 }
 
 /** Le PNJ est-il pris de dos (ou sans défense : endormi, assommé) ? Il ne voit pas le joueur. */
@@ -65,4 +69,13 @@ export function quiEstDevant(m: Monde, portee: number, devantSeulement = false):
     if (s < score) { score = s; best = h; }
   }
   return best;
+}
+
+/** Un garde en hauteur (une tour, un guet, un point de vue) qui voit le joueur (déc. 2026 : l'œil du HUD). */
+export function gardeEnHauteurQuiVoit(m: Monde): Habitant | null {
+  for (const h of m.habitants) {
+    if (h.p.role !== 'garde' || !m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - h.x, p.y - h.y) < 0.6)) continue;
+    if (pnjVoit(m, h, m.joueur.x, m.joueur.y)) return h;
+  }
+  return null;
 }

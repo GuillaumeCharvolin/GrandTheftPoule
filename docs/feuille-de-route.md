@@ -24,7 +24,7 @@
 ## Les prochaines étapes (décidées avec les feuilles de questions, déc. 2026 ; le détail : `docs/journal.md`)
 1. ✅ **Les routes vivantes** : les marchands libres (prix, aller-retour, rentrer le soir) ; l'escorte payée par un marchand ; le chef de bande qui choisit où s'embusquer.
 2. ✅ **Les monstres, en petit** : apparaître aux antres, attaquer ceux qui travaillent dehors, prévenir un garde, le combat ; les nobles et le roi armés.
-3. **Voir et éclairer** : les hauteurs qui allongent la vue des PNJ, l'œil « un garde en hauteur te voit », les lumières qui s'allument seules, le phare.
+3. ✅ **Voir et éclairer** : les hauteurs qui allongent la vue des PNJ, l'œil « un garde en hauteur te voit », les lumières qui s'allument seules, le phare.
 4. **Les petits objets** : le butin (or enfoui au départ), les abris (dormir gratuit), les épaves (arrivée des habitants), le puits = la place du marché ; retirer les coins de ressource.
 5. **La carte qui se découvre** (zones et sous-zones, l'information comme ressource, les panneaux revus).
 6. **La guilde** : un impôt bien plus bas. **Le carnet** : sa mise à jour à part.

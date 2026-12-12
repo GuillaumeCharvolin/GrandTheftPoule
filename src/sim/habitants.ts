@@ -219,7 +219,13 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
         const portes = portesDe(carte), r = rangDe(`${p.royaume}:${w}`, p.id);
         const caserne = bat(w === 'capitainerie' ? 'capitainerie_port' : `caserne_${p.royaume}`) ?? bat('capitainerie_port');
         const ronde = [places[carte], ...portes, tavernes[p.royaume]?.porte, siege?.porte].filter((q): q is Pt => !!q);
-        if ((w === 'caserne' || w === 'capitainerie') && caserne) travail = { nom: caserne.nom, facon: 'lieu', points: [dedans(caserne, p.id)] };
+        // Le guet (déc. 2026, décidé : des gardes en hauteur) : un garde de ronde sur quatre veille en haut d'une tour de son royaume.
+        const tours: Pt[] = [...t.batiments.filter((b) => b.type === 'tour' && b.carte === carte).map((b): Pt => [b.x, b.y]),
+          ...t.decors.filter((d) => d.type === 'guet' && d.carte === carte).map((d): Pt => [d.x, d.y])];
+        const tour = tours.length && !w.includes('caserne') && w !== 'capitainerie' && w !== 'quai' && r % 4 === 0 ? tours[(r >> 2) % tours.length] : null;
+        const nomTour = tour && ([...t.batiments, ...t.decors].find((b) => b.x === tour[0] && b.y === tour[1])?.nom ?? 'la tour');
+        if (tour) travail = { nom: `le guet (${nomTour})`, facon: 'lieu', points: [praticable(tour, 0.5)] };
+        else if ((w === 'caserne' || w === 'capitainerie') && caserne) travail = { nom: caserne.nom, facon: 'lieu', points: [dedans(caserne, p.id)] };
         else if (w === 'quai') travail = { nom: 'le quai', facon: 'lieu', points: [etal('port') ?? ronde[0]] };
         else if (w.includes('ronde') && (r % 2 === 1 || !portes.length || w === 'ronde')) travail = { nom: 'la ronde', facon: 'tournee', points: rotation(ronde, r) };
         else if (portes.length) travail = { nom: 'une porte', facon: 'lieu', points: [portes[r % portes.length]] };

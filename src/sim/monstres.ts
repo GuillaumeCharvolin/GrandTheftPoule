@@ -22,6 +22,8 @@ export interface Monstre {
   chemin: Pt[]; vers: Pt; attente: number; dernierCoup: number;
   /** Ceux qui ont déjà prévenu un garde de ce monstre (ils ne recommencent pas : ils se remettent au travail). */
   prevenu: string[];
+  /** Ceux qu'il a déjà assommés : il les laisse (il ne s'acharne pas). */
+  assomme?: string[];
 }
 
 const M = REGLAGES.monstres, L = REGLAGES.loi;
@@ -79,10 +81,10 @@ export function avancerMonstres(m: Monde, dt: number): void {
       let d: number = M.vue;
       for (const h of m.habitants) {
         const dd = Math.hypot(h.x - x.x, h.y - x.y);
-        if (dd < d && present(h, t) && h.intention?.activite !== 'dort' && !loinDeLAntre(x, h) && aVue(m.terrain, x.x, x.y, h.x, h.y)) { d = dd; x.cible = h.p.id; }
+        if (dd < d && !(x.assomme ?? []).includes(h.p.id) && present(h, t) && h.intention?.activite !== 'dort' && !loinDeLAntre(x, h) && aVue(m.terrain, x.x, x.y, h.x, h.y)) { d = dd; x.cible = h.p.id; }
       }
       const j = m.joueur, dj = Math.hypot(j.x - x.x, j.y - x.y);
-      if (dj < d && !m.enPrologue && j.koJusqua === null && !j.mort && !j.prisonnier && !j.dort && !loinDeLAntre(x, j) && aVue(m.terrain, x.x, x.y, j.x, j.y)) x.cible = 'joueur';
+      if (dj < d && !(x.assomme ?? []).includes('joueur') && !m.enPrologue && j.koJusqua === null && !j.mort && !j.prisonnier && !j.dort && !loinDeLAntre(x, j) && aVue(m.terrain, x.x, x.y, j.x, j.y)) x.cible = 'joueur';
       p = x.cible ? proie(m, x) : null;
     }
     // 2. Bouger : vers la proie (droit dessus si elle est tout près), sinon errer autour de l'antre.
@@ -111,12 +113,12 @@ export function avancerMonstres(m: Monde, dt: number): void {
       x.dernierCoup = t;
       if (p.h) {
         p.h.vie.pv -= M.degats;
-        if (p.h.vie.pv <= 0) { assommer(p.h, t, M.koHeures); noter(m, `un monstre assomme ${nom(p.h)}`); x.cible = null; }
+        if (p.h.vie.pv <= 0) { assommer(p.h, t, M.koHeures); noter(m, `un monstre assomme ${nom(p.h)}`); (x.assomme ??= []).push(p.h.p.id); x.cible = null; }
         else if (!p.h.vie.reaction?.monstre) reagir(m, p.h, x);
       } else {
         const j = m.joueur; j.pv -= M.degats;
         if (j.pv <= 0) {
-          j.pv = 0; j.koJusqua = t + (M.koHeures * REGLAGES.dureeJournee) / 24; x.cible = null;
+          j.pv = 0; j.koJusqua = t + (M.koHeures * REGLAGES.dureeJournee) / 24; x.cible = null; (x.assomme ??= []).push('joueur');
           m.evenements.push('Un monstre t\'assomme. Tu reviens à toi un peu plus tard.');
         }
       }

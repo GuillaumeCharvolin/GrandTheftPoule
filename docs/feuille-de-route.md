@@ -21,6 +21,14 @@
 12. **Les objets « à venir »** (posés à l'éditeur, décidé) : grand arbre, belvédère, clocher, phare (points de vue ; le phare éclaire), souche, affleurement, filon, ponton (récolter à la main), grange, abri, paillasse (dormir mieux que par terre), butin enterré et épave (des zones de butin, à qui les trouve), lanterne, brasero (la lumière) ; le puits = la place du marché. ✅ Fait : les herbes au sud, les emplacements pour les graphismes (3/4), les naufragés près des trois royaumes (plages d'échouage). Reste : les marchands guidés par les prix (pas de tournée écrite), la caserne-bateau du port, l'antre « énervé » à l'est du port (brainstorm).
 11. **Les cartes reprises par l'utilisateur** : la montagne est faite (déc. 2026) ; les autres régions suivront à l'éditeur. *Conséquences notées, à reprendre plus tard (décidé)* : la ville des montagnes, sans route au sud, est plus isolée et perd des habitants dans la simulation (33 au jour 100 au lieu de 47 ; test de garde assoupli à 70 %) ; le plus court de la guilde à la ville passe par le bois et le camp des bandits (l'utilisateur s'en occupera : les sentiers seront plus lents que les routes, les marchands garderont la route).
 
+## Les prochaines étapes (décidées avec les feuilles de questions, déc. 2026 ; le détail : `docs/journal.md`)
+1. **Les routes vivantes** : les marchands libres (prix, aller-retour, rentrer le soir) ; l'escorte payée par un marchand ; le chef de bande qui choisit où s'embusquer.
+2. **Les monstres, en petit** : apparaître aux antres, attaquer ceux qui travaillent dehors, prévenir un garde, le combat ; les nobles et le roi armés.
+3. **Voir et éclairer** : les hauteurs qui allongent la vue des PNJ, l'œil « un garde en hauteur te voit », les lumières qui s'allument seules, le phare.
+4. **Les petits objets** : le butin (or enfoui au départ), les abris (dormir gratuit), les épaves (arrivée des habitants), le puits = la place du marché ; retirer les coins de ressource.
+5. **La carte qui se découvre** (zones et sous-zones, l'information comme ressource, les panneaux revus).
+6. **La guilde** : un impôt bien plus bas. **Le carnet** : sa mise à jour à part.
+
 ## Ensuite (la V2, dans l'ordre décidé)
 | Bloc | Ce qu'il ajoute |
 |---|---|

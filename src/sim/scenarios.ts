@@ -388,14 +388,14 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'guet', titre: 'Un garde en haut de la tour de guet', systeme: 'monde.md',
     observer: [
-      "Tu es près de la tour de guet du nord (le port), le matin. Un garde de ronde sur quatre veille en haut d'une tour de son royaume : de là-haut, il voit loin (de jour).",
+      "Tu es au pied de la tour de guet du nord (le port), le matin. Chaque tour a son guetteur de jour et son guetteur de nuit (🔭 au-dessus de lui) : de là-haut, il voit loin, par-dessus les murs (pas dans les maisons) ; la nuit, seulement ce qui est éclairé.",
       "Quand il te voit, l'œil s'affiche en haut de l'écran : « 👁 Un garde te voit, de là-haut ». Essaie de voler ou de frapper sous son nez…",
       "Toi aussi, tu peux monter (E sur la tour, un grand arbre, le phare) : de là-haut, tu vois les alentours.",
     ],
     preparer: (m) => {
       jusqua(m, 1, 9);
       const t = m.terrain.batiments.find((b) => b.nom === 'Tour de guet du nord') ?? m.terrain.batiments.find((b) => b.type === 'tour')!;
-      m.joueur.x = t.x + 2.5; m.joueur.y = t.y + 1; m.joueur.enHaut = null;
+      m.joueur.x = t.porte[0] + 0.6; m.joueur.y = t.porte[1] + 0.4; m.joueur.enHaut = null;
       return [t.x, t.y];
     },
     promet: { quoi: 'un garde veille en haut de la tour', heures: 4, vrai: (m, p: [number, number]) => m.habitants.some((h) => !h.eco.mort && h.p.role === 'garde' && Math.hypot(h.x - p[0], h.y - p[1]) < 0.6) },

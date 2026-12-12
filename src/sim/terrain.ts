@@ -156,11 +156,13 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
   // ─── 6. Les parcelles, les chemins et les sentiers, les murailles ───
   const zonesLibres: Poly[] = [];
   const parcelles: Parcelle[] = [], reperes: Repere[] = [], portes: Terrain['portes'] = [];
-  const SOL_DE_PARCELLE: Record<string, number> = { champ: Sol.Champ, place: Sol.Place, quai: Sol.Quai, fosse: Sol.Fosse, carriere: Sol.Carriere, clairiere: Sol.Clairiere };
+  const SOL_DE_PARCELLE: Record<string, number> = { champ: Sol.Champ, place: Sol.Place, quai: Sol.Quai, fosse: Sol.Fosse, carriere: Sol.Carriere };
+  const FORETS = new Set<number>([Sol.Foret, Sol.ForetColline, Sol.ForetDense]);
   for (const pa of carte.parcelles) {
-    if (pa.sorte === 'libre') { zonesLibres.push(pa.forme); continue; }
+    // Une zone libre (une seule sorte, décidé déc. 2026) : ni arbre ni roche (plus bas), et le sous-bois s'y ouvre en clairière.
+    if (pa.sorte === 'libre') { zonesLibres.push(pa.forme); peindrePoly(lisser(pa.forme, true), Sol.Clairiere, (o) => FORETS.has(o)); continue; }
     const centre: Pt = [pa.forme.reduce((s, q) => s + q[0], 0) / pa.forme.length, pa.forme.reduce((s, q) => s + q[1], 0) / pa.forme.length];
-    if (pa.sorte !== 'clairiere' && pa.sorte !== 'quai') parcelles.push({ nom: pa.nom ?? (pa.sorte === 'place' ? 'la place' : pa.sorte), sorte: pa.sorte, carte: aQui(centre).carte, forme: pa.forme });
+    if (pa.sorte !== 'quai') parcelles.push({ nom: pa.nom ?? (pa.sorte === 'place' ? 'la place' : pa.sorte), sorte: pa.sorte, carte: aQui(centre).carte, forme: pa.forme });
     // (Les fosses et les quais gardent leurs angles ; le reste est arrondi.)
     const forme = pa.sorte === 'fosse' || pa.sorte === 'quai' ? pa.forme : lisser(pa.forme, true);
     peindrePoly(forme, SOL_DE_PARCELLE[pa.sorte], pa.sorte === 'quai' ? undefined : surTerre);
@@ -332,7 +334,7 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
     pics.push({ x, y, s: 0.75 + h * 0.5 });
   });
 
-  // Les panneaux (v0.7) : là où une route entre dans une région nommée (un royaume, un hameau, le comptoir, un camp) ou dans une forêt nommée.
+  // Les panneaux (v0.7) : là où une route entre dans une région nommée (un royaume, le comptoir, un camp) ou dans une forêt nommée.
   const panneaux: Panneau[] = [];
   type Cible = Omit<Panneau, 'x' | 'y' | 'chemins'>;
   const cibles: Cible[] = [];

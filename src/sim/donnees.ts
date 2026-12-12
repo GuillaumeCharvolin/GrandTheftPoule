@@ -15,7 +15,8 @@ export interface Region { nom: string; appartient?: string; toit?: string; forme
 export const NIVEAUX = ['sentier', 'chemin', 'route'] as const;
 export type Niveau = (typeof NIVEAUX)[number];
 export interface Chemin { niveau: Niveau; nom?: string; points: Pt[] }
-export const SORTES_PARCELLE = ['champ', 'place', 'quai', 'fosse', 'carriere', 'clairiere', 'libre'] as const;
+/** « libre » : ni arbre, ni roche, et le sous-bois s'ouvre en clairière (un passage dans la montagne, une clairière en forêt, une cour sans arbres). */
+export const SORTES_PARCELLE = ['champ', 'place', 'quai', 'fosse', 'carriere', 'libre'] as const;
 export interface ParcelleCarte { sorte: (typeof SORTES_PARCELLE)[number]; nom?: string; forme: Pt[] }
 export interface Muraille { points: Pt[]; portes?: Pt[]; ouverte?: boolean; epaisseur?: number }
 export interface Pont { x: number; y: number; angle: number }

@@ -48,7 +48,7 @@ const CALQUES: { id: Calque; nom: string; couleur: string; vu: boolean }[] = [
   { id: 'ponts', nom: 'ponts', couleur: '#ff4fd8', vu: true },
   { id: 'murailles', nom: 'murailles et portes', couleur: '#e05a4a', vu: true },
   { id: 'regions', nom: 'régions (à qui, toits, noms)', couleur: '#ff9d3b', vu: true },
-  { id: 'parcelles', nom: 'champs, places, quais, fosses, carrières, clairières, passages', couleur: '#9fe07a', vu: false },
+  { id: 'parcelles', nom: 'champs, places, quais, fosses, carrières, zones libres', couleur: '#9fe07a', vu: false },
   { id: 'zones', nom: 'zones du sol (montagne, forêt, plage…)', couleur: '#c4a7ff', vu: false },
   { id: 'lacs', nom: 'lacs', couleur: '#2fd0c0', vu: false },
   { id: 'rivieres', nom: 'rivières', couleur: '#3a7bff', vu: false },
@@ -295,7 +295,7 @@ const OUTILS: { id: Outil; nom: string; touche: string; aide: string; trace?: bo
   { id: 'chemin', nom: '〰 Sentier, chemin, route', touche: 'c', aide: 'Choisis le niveau (à droite) ; chaque clic pose un point ; Entrée ou double-clic pour finir.', trace: true },
   { id: 'nature', nom: '🌲 Zone, lac, rivière', touche: 'z', aide: 'Choisis la sorte (à droite) ; chaque clic pose un point ; Entrée pour finir.', trace: true },
   { id: 'region', nom: '🏰 Région', touche: 'r', aide: "Une région : à qui appartient ce qui est dedans (un royaume, le comptoir, un camp), son nom (le bandeau, les panneaux), la couleur des toits. Chaque clic pose un point ; Entrée pour finir.", trace: true },
-  { id: 'parcelle', nom: '▦ Parcelle', touche: 'a', aide: 'Un champ, une place, un quai, une fosse, une carrière, une clairière ou un passage dans la montagne. Chaque clic pose un point ; Entrée pour finir.', trace: true },
+  { id: 'parcelle', nom: '▦ Parcelle', touche: 'a', aide: "Un champ, une place, un quai, une fosse, une carrière, ou une zone libre (ni arbre ni roche : un passage dans la montagne, une clairière en forêt, une cour). Chaque clic pose un point ; Entrée pour finir.", trace: true },
   { id: 'muraille', nom: '🧱 Muraille', touche: 'm', aide: 'Chaque clic pose un point ; Entrée pour finir. Ajoute ses portes en la choisissant (« + une porte »).', trace: true },
   { id: 'batiment', nom: '🏠 Bâtiment, objet', touche: 'b', aide: 'Choisis la sorte (à droite), puis clique là où le poser.' },
   { id: 'pont', nom: '🌉 Pont', touche: 'p', aide: 'Clique sur une rivière ; puis tourne-le avec sa poignée.' },
@@ -593,7 +593,7 @@ function demarrer(): void {
   remplir('type-batiment', TYPES_BATIMENT);
   remplir('niveau-chemin', NIVEAUX, { sentier: 'sentier (×1,1)', chemin: 'chemin (×1,2)', route: 'route (×1,3)' });
   remplir('sorte-nature', [...SORTES_ZONE, 'lac', 'riviere'], { foret: 'forêt', foret_colline: 'forêt de colline', foret_dense: 'forêt dense', riviere: 'rivière' });
-  remplir('sorte-parcelle', SORTES_PARCELLE, { carriere: 'carrière', clairiere: 'clairière', libre: 'passage dans la montagne' });
+  remplir('sorte-parcelle', SORTES_PARCELLE, { carriere: 'carrière', libre: 'libre (ni arbre ni roche : passage, clairière, cour)' });
   const dl = $('refs'); for (const r of REFS) { const op = document.createElement('option'); op.value = r; dl.append(op); }
   for (const c of CALQUES) {
     const l = document.createElement('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = c.vu; cb.dataset.id = c.id;

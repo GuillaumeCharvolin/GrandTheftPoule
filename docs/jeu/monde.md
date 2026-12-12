@@ -43,7 +43,7 @@
 - Le travail reste dans le navigateur ; **télécharger** donne un fichier ; **`node scripts/appliquer-cartes.mjs <fichier>`** écrit `carte.json`. Si la carte du jeu a changé depuis les retouches, l'éditeur conseille de repartir d'elle (sinon le travail de Claude serait écrasé).
 
 ## Provisoire / à venir
-- **La carte M** pour tous (grande, les zones découvertes ; en triche, toute l'île) ; à terme, un zoom sur un endroit.
+- **La carte M** : à terme, un zoom sur un endroit.
 - Récolter au contact de la ressource ; ce qu'on peut récolter s'éclaire.
 
 ## Tests

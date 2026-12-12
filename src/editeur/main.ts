@@ -801,6 +801,11 @@ function controles(): { titre: string; vide: string; items: { nom: string; p?: P
     ...(c.parcelles ?? []).filter((p: Json) => !(SORTES_PARCELLE as readonly string[]).includes(p.sorte)).map((p: Json) => ({ nom: `parcelle « ${p.sorte} »`, p: centreDe(p.forme) })),
     ...(c.zones ?? []).filter((z: Json) => !(SORTES_ZONE as readonly string[]).includes(z.type)).map((z: Json) => ({ nom: `zone « ${z.type} »`, p: centreDe(z.forme) })),
   ] });
+  // Les métiers de pnj.json : chacun a son lieu (un lien, un champ ou une fosse par son nom, un enclos ou une coupe par son travail).
+  const SANS_LIEU = new Set(['porte ou rempart', 'ronde', 'porte ou ronde', 'intendance', 'quai ou ronde', 'porte', 'caserne', 'capitainerie', 'les chemins', 'place des plaines', 'place des montagnes', 'quai', 'carrière']);
+  const lieuxConnus = new Set<string>([...refs, ...(c.parcelles ?? []).map((p: Json) => p.nom), ...B.map((b) => b.travail), ...B.map((b) => b.nom)].filter(Boolean));
+  const metiers = [...new Set(P.pnj.map((x: Json) => x.travail).filter(Boolean))] as string[];
+  out.push({ titre: 'Métiers de pnj.json sans leur lieu sur la carte', vide: 'Chaque métier a son lieu sur la carte.', items: metiers.filter((t) => !SANS_LIEU.has(t) && !lieuxConnus.has(t)).map((t) => ({ nom: `« ${t} » : ${P.pnj.filter((x: Json) => x.travail === t).length} personne(s) sans lieu (un champ, une fosse : par son nom ; un enclos, une coupe : par son travail)` })) });
   out.push({ titre: 'Choses à placer (📌) qui attendent', vide: 'Aucune chose à placer.', items: (c.choses_a_placer ?? []).map((x: Json) => ({ nom: x.nom, p: x.points[0] })) });
   return out;
 }

@@ -175,20 +175,26 @@ export function naufrages(soc: Societe, habitants: Habitant[], horloge: Horloge,
   if (libres - journaliers < V.naufrages.ecart || jour - soc.dernierNaufrage < V.naufrages.joursEntre) return;
   soc.dernierNaufrage = jour;
   const n = soc.hasard() < 0.5 ? 1 : 2, venus: string[] = [];
+  // Ils s'échouent près du royaume qui manque le plus de bras (le plus de places libres), sur la plage d'échouage la plus proche
+  // de sa taverne (décidé, déc. 2026 : une par royaume) ; sans plage d'échouage, sur la plage d'arrivée.
+  const r = (['plaines', 'port', 'montagnes'] as const).map((x) => ({ x, n: annonces(soc, x).filter((a) => a.sorte === 'place' && !a.condition && !a.exige).length })).reduce((a, b) => (b.n > a.n ? b : a)).x;
+  const tav = soc.placeur.taverne(r), plages = soc.placeur.t.decors.filter((d) => d.type === 'echouage');
+  const plage = tav && plages.length ? plages.reduce((a, b) => (Math.hypot(b.x - tav.x, b.y - tav.y) < Math.hypot(a.x - tav.x, a.y - tav.y) ? b : a)) : null;
+  const ici: Pt = plage ? [plage.x, plage.y] : soc.plage;
   for (let k = 0; k < n; k++) {
     const genre: 'H' | 'F' = soc.hasard() < 0.5 ? 'H' : 'F';
     const prenoms = PNJ.filter((p) => p.genre === genre).map((p) => p.prenom);
     const age = 18 + Math.floor(soc.hasard() * 12);
     const p: Pnj = {
       id: `naufrage_${jour}_${k}`, prenom: prenoms[Math.floor(soc.hasard() * prenoms.length)], nom: NOMS_NAUFRAGES[Math.floor(soc.hasard() * NOMS_NAUFRAGES.length)],
-      genre, age, royaume: 'plaines', lieu: 'ville', role: 'journalier', grade: null, maison: TAVERNES.plaines, travail: null, richesse: 'pauvre', oeufs: 0, outil: 0,
+      genre, age, royaume: r, lieu: 'ville', role: 'journalier', grade: null, maison: TAVERNES[r], travail: null, richesse: 'pauvre', oeufs: 0, outil: 0,
     };
-    const ou: Pt = [soc.plage[0] + (hash(jour, k) - 0.5) * 0.6, soc.plage[1]];
+    const ou: Pt = [ici[0] + (hash(jour, k) - 0.5) * 0.6, ici[1]];
     const h = nouvelHabitant(p, soc.placeur, occupantsDe(habitants, p.maison).length, jourDe(horloge) - age * V.anneeEnJours, soc.placeur.praticable(ou, 3), true, traitsDeNaissance(soc.hasard));
     h.vie.sansPlaceDepuis = jour;
     habitants.push(h);
     venus.push(nom(h));
   }
   soc.stats.naufrages += n;
-  noter(soc, horloge, `une barque s'échoue sur la plage : ${venus.join(' et ')} (Quand l'île a ${libres} places libres pour ${journaliers} journaliers · Alors des naufragés arrivent)`);
+  noter(soc, horloge, `une barque s'échoue sur la plage (${r}) : ${venus.join(' et ')} (Quand l'île a ${libres} places libres pour ${journaliers} journaliers · Alors des naufragés arrivent)`);
 }

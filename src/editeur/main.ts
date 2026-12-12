@@ -100,12 +100,12 @@ function point(c: Calque, nom: string, obj: Json, liste: Json[] | null, get: () 
 }
 /** Les objets sans murs ni taille (un point). */
 const SANS_TAILLE = new Set(['puits', 'repere', 'feu', 'embuscade', 'coffre', 'barque', 'herbes', 'coupe', 'antre', 'grotte', 'guet', 'tente', 'cabane', 'etal', 'grand_bateau',
-  'grand_arbre', 'belvedere', 'souche', 'affleurement', 'filon', 'ponton', 'paillasse', 'butin', 'epave', 'lanterne', 'brasero']);
+  'grand_arbre', 'belvedere', 'souche', 'affleurement', 'filon', 'ponton', 'paillasse', 'butin', 'epave', 'lanterne', 'brasero', 'echouage', 'phare', 'clocher']);
 
 function elements(): Element[] {
   const els: Element[] = [], c = carte;
   els.push(trait('cote', "la côte de l'île", c, null, c.contour, true));
-  (c.lacs ?? []).forEach((l: Json) => els.push(trait('lacs', 'un lac', l, c.lacs, l.forme, true)));
+  (c.lacs ?? []).forEach((l: Json) => els.push(trait('lacs', l.nom ? `lac : ${l.nom}` : 'un lac', l, c.lacs, l.forme, true)));
   (c.rivieres ?? []).forEach((r: Json) => els.push(trait('rivieres', `rivière${r.nom ? ` : ${r.nom}` : ''}`, r, c.rivieres, r.points, false)));
   (c.zones ?? []).forEach((z: Json) => els.push(trait('zones', `${z.type}${z.nom ? ` : ${z.nom}` : ''}`, z, c.zones, z.forme, true)));
   (c.regions ?? []).forEach((r: Json) => els.push(trait('regions', `région : ${r.nom}`, r, c.regions, r.forme, true)));
@@ -456,7 +456,7 @@ let souris: Pt | null = null;
 const TYPES_BATIMENT = ['maison', 'atelier', 'forge', 'tissage', 'herboristerie', 'taverne', 'auberge', 'halle', 'caserne', 'capitainerie', 'chateau', 'palais', 'trone', 'moulin', 'tour',
   'etal', 'puits', 'enclos', 'coupe', 'herbes', 'repere', 'embuscade', 'guet', 'feu', 'tente', 'cabane', 'grotte', 'coffre', 'barque', 'grand_bateau', 'antre',
   // À venir (décidé avec l'utilisateur, déc. 2026) : posés à l'éditeur dès maintenant, le jeu leur donnera leur rôle ensuite.
-  'grand_arbre', 'belvedere', 'clocher', 'phare', 'souche', 'affleurement', 'filon', 'ponton', 'grange', 'abri', 'paillasse', 'butin', 'epave', 'lanterne', 'brasero'];
+  'grand_arbre', 'belvedere', 'clocher', 'phare', 'souche', 'affleurement', 'filon', 'ponton', 'grange', 'abri', 'paillasse', 'butin', 'epave', 'lanterne', 'brasero', 'echouage'];
 /** Ce que fait chaque sorte de bâtiment dans le jeu (pour l'aide). */
 const ROLE_BATIMENT: Record<string, string> = {
   maison: 'on y dort (lien vers une maison de pnj.json ; palier de départ)', atelier: 'un lieu de travail (lien)', forge: 'un lieu de travail (lien)', tissage: 'un lieu de travail (lien)',
@@ -471,7 +471,7 @@ const ROLE_BATIMENT: Record<string, string> = {
   phare: 'à venir : un point de vue qui éclaire la nuit', souche: 'à venir : du bois à récolter à la main', affleurement: 'à venir : de la pierre à récolter à la main',
   filon: 'à venir : du minerai à récolter à la main', ponton: 'à venir : un coin de pêche à la main', grange: 'à venir : un abri où l\'on dort mieux que par terre (gratuit)',
   abri: 'à venir : un abri où l\'on dort mieux que par terre', paillasse: 'à venir : une paillasse, mieux que par terre', butin: 'à venir : un butin enterré, à qui le trouve',
-  epave: 'à venir : là où arrivent les naufragés (aujourd\'hui : le départ du joueur)', lanterne: 'à venir : une lumière la nuit', brasero: 'à venir : une lumière la nuit',
+  epave: 'à venir : une épave, une zone de butin', echouage: 'une plage d\'échouage : les naufragés y arrivent (celle la plus proche de la taverne du royaume qui manque le plus de bras)', lanterne: 'à venir : une lumière la nuit', brasero: 'à venir : une lumière la nuit',
 };
 
 const valeurDe = (id: string) => (document.getElementById(id) as HTMLSelectElement | HTMLInputElement).value;
@@ -646,6 +646,7 @@ const CHAMPS: Partial<Record<Calque, Champ[]>> = {
   ],
   chemins: [{ cle: 'niveau', nom: 'Niveau', sorte: 'choix', choix: NIVEAUX, aide: 'sentier ×1,1, chemin ×1,2, route ×1,3 (la vitesse)' }, { cle: 'nom', nom: 'Nom', sorte: 'texte', si: (o) => o.niveau === 'route', aide: 'les panneaux disent les routes qui passent' }],
   parcelles: [{ cle: 'sorte', nom: 'Sorte', sorte: 'choix', choix: SORTES_PARCELLE }, { cle: 'nom', nom: 'Nom', sorte: 'texte', si: (o) => ['champ', 'fosse', 'place'].includes(o.sorte), aide: 'le travail de pnj.json (« champ 3 », « fosse 1 »)' }],
+  lacs: [{ cle: 'nom', nom: 'Nom', sorte: 'texte', aide: 'pour s\'y retrouver (le jeu ne l\'affiche pas encore)' }],
   rivieres: [{ cle: 'nom', nom: 'Nom', sorte: 'texte' }, { cle: 'largeur', nom: 'Largeur', sorte: 'nombre', aide: 'aussi la longueur des ponts' }],
   ponts: [{ cle: 'angle', nom: 'Angle', sorte: 'nombre' }],
   murailles: [{ cle: 'ouverte', nom: 'Ouverte (pas fermée en boucle)', sorte: 'case' }, { cle: 'epaisseur', nom: 'Épaisseur', sorte: 'nombre' }],

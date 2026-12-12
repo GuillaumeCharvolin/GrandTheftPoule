@@ -561,7 +561,8 @@
      39.84,
      37.87
     ]
-   ]
+   ],
+   "nom": "le lac du camp"
   },
   {
    "forme": [
@@ -629,7 +630,8 @@
      20.21,
      40.02
     ]
-   ]
+   ],
+   "nom": "l'étang de l'ouest"
   },
   {
    "forme": [
@@ -693,7 +695,8 @@
      21.73,
      31.1
     ]
-   ]
+   ],
+   "nom": "l'étang des collines"
   },
   {
    "forme": [
@@ -773,7 +776,8 @@
      52.92,
      36.71
     ]
-   ]
+   ],
+   "nom": "le lac de la guilde"
   }
  ],
  "rivieres": [
@@ -1079,7 +1083,7 @@
  "zones": [
   {
    "type": "montagne",
-   "nom": "Massif montagneux",
+   "nom": "les Monts Brumeux",
    "forme": [
     [
      23.6,
@@ -1882,7 +1886,8 @@
      21.81,
      20.07
     ]
-   ]
+   ],
+   "nom": "les falaises du nord"
   },
   {
    "type": "rochers",
@@ -1947,7 +1952,8 @@
      79.85,
      33.16
     ]
-   ]
+   ],
+   "nom": "les récifs de l'est"
   },
   {
    "type": "plage",
@@ -1992,7 +1998,8 @@
      77.36,
      27.51
     ]
-   ]
+   ],
+   "nom": "la plage des Gorges"
   },
   {
    "type": "plage",
@@ -2073,7 +2080,8 @@
      88.09,
      30.17
     ]
-   ]
+   ],
+   "nom": "l'anse de l'Est"
   },
   {
    "type": "prairie",
@@ -2150,7 +2158,8 @@
      47.37,
      12.54
     ]
-   ]
+   ],
+   "nom": "le jardin du roi"
   }
  ],
  "regions": [
@@ -2384,7 +2393,7 @@
    ]
   },
   {
-   "nom": "Le camp des montagnes",
+   "nom": "le Pays de Dun",
    "appartient": "camp-montagne",
    "forme": [
     [
@@ -2466,118 +2475,12 @@
      75.85
     ]
    ]
-  },
-  {
-   "nom": "hameau de l'ouest",
-   "forme": [
-    [
-     40.8,
-     15.4
-    ],
-    [
-     40.51,
-     16.5
-    ],
-    [
-     39.7,
-     17.31
-    ],
-    [
-     38.6,
-     17.6
-    ],
-    [
-     37.5,
-     17.31
-    ],
-    [
-     36.69,
-     16.5
-    ],
-    [
-     36.4,
-     15.4
-    ],
-    [
-     36.69,
-     14.3
-    ],
-    [
-     37.5,
-     13.49
-    ],
-    [
-     38.6,
-     13.2
-    ],
-    [
-     39.7,
-     13.49
-    ],
-    [
-     40.51,
-     14.3
-    ]
-   ]
-  },
-  {
-   "nom": "hameau de la combe",
-   "forme": [
-    [
-     37.8,
-     21.4
-    ],
-    [
-     37.51,
-     22.5
-    ],
-    [
-     36.7,
-     23.31
-    ],
-    [
-     35.6,
-     23.6
-    ],
-    [
-     34.5,
-     23.31
-    ],
-    [
-     33.69,
-     22.5
-    ],
-    [
-     33.4,
-     21.4
-    ],
-    [
-     33.69,
-     20.3
-    ],
-    [
-     34.5,
-     19.49
-    ],
-    [
-     35.6,
-     19.2
-    ],
-    [
-     36.7,
-     19.49
-    ],
-    [
-     37.51,
-     20.3
-    ]
-   ]
   }
  ],
  "chemins": [
   {
    "niveau": "route",
-   "nom": "Port ↔ plaines par le sud : le pont du confluent, puis la forêt noire.",
+   "nom": "la route du Sud",
    "points": [
     [
      35.71,
@@ -2627,7 +2530,7 @@
   },
   {
    "niveau": "route",
-   "nom": "Port ↔ montagnes par la forêt du nord, en passant près du lac.",
+   "nom": "la route des Lacs",
    "points": [
     [
      30.84,
@@ -2669,7 +2572,7 @@
   },
   {
    "niveau": "route",
-   "nom": "Plaines ↔ montagnes : un pont-moulin, puis les gorges (la route victoire), pleines de renfoncements où guettent les bandits des montagnes.",
+   "nom": "Route Victoire",
    "points": [
     [
      90.21,
@@ -2751,7 +2654,7 @@
   },
   {
    "niveau": "route",
-   "nom": "Plage d'arrivée ↔ ville des plaines.",
+   "nom": "Route 1",
    "points": [
     [
      88.98,
@@ -2773,7 +2676,7 @@
   },
   {
    "niveau": "route",
-   "nom": "hameaux ↔ ville des montagnes",
+   "nom": "le chemin des Bergers",
    "points": [
     [
      38.4,
@@ -3374,7 +3277,8 @@
      73.35,
      36.53
     ]
-   ]
+   ],
+   "nom": "la route de la Guilde"
   },
   {
    "niveau": "sentier",
@@ -3905,8 +3809,74 @@
      50.11
     ],
     [
-     81.8,
-     51.43
+     79.48,
+     50.19
+    ],
+    [
+     79.48,
+     55.02
+    ],
+    [
+     77.79,
+     55.43
+    ],
+    [
+     76.33,
+     54.31
+    ]
+   ]
+  },
+  {
+   "sorte": "champ",
+   "nom": "champ 4",
+   "forme": [
+    [
+     79.78,
+     50.35
+    ],
+    [
+     81.68,
+     51.37
+    ],
+    [
+     81.68,
+     54.49
+    ],
+    [
+     79.78,
+     54.95
+    ]
+   ]
+  },
+  {
+   "sorte": "champ",
+   "nom": "champ 5",
+   "forme": [
+    [
+     81.98,
+     51.55
+    ],
+    [
+     82.78,
+     52.09
+    ],
+    [
+     82.78,
+     54.21
+    ],
+    [
+     81.98,
+     54.41
+    ]
+   ]
+  },
+  {
+   "sorte": "champ",
+   "nom": "champ 2",
+   "forme": [
+    [
+     83.08,
+     52.29
     ],
     [
      83.21,
@@ -3917,12 +3887,8 @@
      53.91
     ],
     [
-     77.79,
-     55.43
-    ],
-    [
-     76.33,
-     54.31
+     83.08,
+     54.14
     ]
    ]
   },
@@ -4978,6 +4944,28 @@
     ]
    ],
    "epaisseur": 1.8
+  },
+  {
+   "points": [
+    [
+     34.19,
+     49.95
+    ],
+    [
+     36.33,
+     52.15
+    ],
+    [
+     36.29,
+     54.09
+    ],
+    [
+     39.05,
+     56.15
+    ]
+   ],
+   "ouverte": true,
+   "portes": []
   }
  ],
  "batiments": [
@@ -5100,7 +5088,8 @@
    "y": 62.44,
    "w": 1.6,
    "h": 1.1,
-   "ref": "outillerie_plaines"
+   "ref": "outillerie_plaines",
+   "porte": "s"
   },
   {
    "type": "maison",
@@ -5537,7 +5526,7 @@
    "type": "caserne",
    "nom": "Caserne et cachot",
    "x": 57.22,
-   "y": 17.04,
+   "y": 17.83,
    "w": 2.6,
    "h": 1.8,
    "ref": "caserne_montagnes"
@@ -5546,7 +5535,7 @@
    "type": "maison",
    "nom": "Maison Lépierre",
    "x": 55.99,
-   "y": 15.17,
+   "y": 15.35,
    "w": 1.2,
    "h": 0.9,
    "ref": "maison_lepierre",
@@ -5570,7 +5559,8 @@
    "ref": "maison_rabot",
    "stade": 1,
    "w": 1.2,
-   "h": 0.9
+   "h": 0.9,
+   "porte": "s"
   },
   {
    "type": "taverne",
@@ -5601,13 +5591,14 @@
    "ref": "maison_crouton",
    "stade": 2,
    "w": 1.2,
-   "h": 0.9
+   "h": 0.9,
+   "porte": "e"
   },
   {
    "type": "maison",
    "nom": "Maison Fuseau",
    "x": 45.26,
-   "y": 13.86,
+   "y": 14.06,
    "ref": "maison_fuseau",
    "stade": 2,
    "w": 1.2,
@@ -5640,7 +5631,8 @@
    "ref": "maison_libre_ville_montagnes",
    "stade": 2,
    "w": 1.2,
-   "h": 0.9
+   "h": 0.9,
+   "porte": "s"
   },
   {
    "type": "maison",
@@ -5721,7 +5713,7 @@
    "type": "maison",
    "nom": "Maison Bergerette",
    "x": 37.4,
-   "y": 21.9,
+   "y": 21.99,
    "ref": "maison_bergerette",
    "stade": 1,
    "w": 1.2,
@@ -5792,7 +5784,7 @@
   },
   {
    "type": "auberge",
-   "nom": "Auberge du carrefour",
+   "nom": "Le Poney Fringant",
    "x": 55.5,
    "y": 53.98,
    "w": 3.67,
@@ -6148,7 +6140,7 @@
    "y": 52.14,
    "w": 1.24,
    "h": 0.92,
-   "nom": "nouveau : maison",
+   "nom": "Maison vide",
    "stade": 1
   },
   {
@@ -6157,90 +6149,90 @@
    "y": 57.69,
    "w": 1.4,
    "h": 1,
-   "nom": "nouveau : tour"
+   "nom": "Tour de guet de l'est"
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 50.31,
    "y": 51.61
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 49.71,
    "y": 34.32
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 45.47,
    "y": 31.33
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 51.78,
    "y": 30.97
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 26.36,
    "y": 12.12
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 23.06,
    "y": 21.01
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 69.82,
    "y": 13.69
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 80.52,
    "y": 29.94
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 84.55,
    "y": 36.07
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 94.08,
    "y": 30.49
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 101.97,
    "y": 49.81
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 81.71,
    "y": 81.31
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 68,
    "y": 79.53
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 30.87,
    "y": 78.96
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 16.98,
    "y": 51.35
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 28.19,
    "y": 40.21
   },
   {
-   "type": "coffre",
+   "type": "butin",
    "x": 41.12,
    "y": 28.35
   },
@@ -6303,31 +6295,82 @@
    "type": "grange",
    "x": 82.6,
    "y": 43.13,
-   "w": 1.4,
-   "h": 1,
-   "nom": "nouveau : grange"
+   "w": 1.8,
+   "h": 1.2,
+   "nom": "Grange des moulins"
   },
   {
    "type": "grange",
    "x": 90.14,
    "y": 63.73,
-   "w": 1.4,
-   "h": 1,
-   "nom": "nouveau : grange"
+   "w": 1.8,
+   "h": 1.2,
+   "nom": "Grange de la plage"
+  },
+  {
+   "type": "epave",
+   "nom": "L'épave",
+   "x": 94.88,
+   "y": 31.62
+  },
+  {
+   "type": "butin",
+   "x": 95.68,
+   "y": 32.02
+  },
+  {
+   "type": "butin",
+   "x": 94.18,
+   "y": 32.22
+  },
+  {
+   "type": "phare",
+   "nom": "Le phare",
+   "x": 18.13,
+   "y": 50.96
+  },
+  {
+   "type": "phare",
+   "nom": "Le phare",
+   "x": 31.45,
+   "y": 78.11
+  },
+  {
+   "type": "grand_arbre",
+   "x": 33.5,
+   "y": 45.5
+  },
+  {
+   "type": "grand_arbre",
+   "x": 24.5,
+   "y": 37.5
+  },
+  {
+   "type": "grand_arbre",
+   "x": 48,
+   "y": 78
+  },
+  {
+   "type": "echouage",
+   "nom": "La plage d'échouage des plaines",
+   "x": 88.72,
+   "y": 73.56
+  },
+  {
+   "type": "echouage",
+   "nom": "La plage d'échouage des montagnes",
+   "x": 74.5,
+   "y": 22.5
+  },
+  {
+   "type": "echouage",
+   "nom": "La plage d'échouage du port",
+   "x": 24.2,
+   "y": 55.4
   }
  ],
  "torches": [],
  "choses_a_placer": [
-  {
-   "nom": "Epave?",
-   "forme": "point",
-   "points": [
-    [
-     94.88,
-     31.62
-    ]
-   ]
-  },
   {
    "nom": "Village abandonné?",
    "forme": "zone",
@@ -6413,28 +6456,6 @@
    ]
   },
   {
-   "nom": "Des défenses?",
-   "forme": "ligne",
-   "points": [
-    [
-     34.19,
-     49.95
-    ],
-    [
-     36.33,
-     52.15
-    ],
-    [
-     36.29,
-     54.09
-    ],
-    [
-     39.05,
-     56.15
-    ]
-   ]
-  },
-  {
    "nom": "Monstre",
    "forme": "point",
    "points": [
@@ -6461,26 +6482,6 @@
     [
      61.5,
      75.14
-    ]
-   ]
-  },
-  {
-   "nom": "Phare?",
-   "forme": "point",
-   "points": [
-    [
-     18.13,
-     50.96
-    ]
-   ]
-  },
-  {
-   "nom": "Phare?",
-   "forme": "point",
-   "points": [
-    [
-     31.45,
-     78.11
     ]
    ]
   },
@@ -6543,7 +6544,7 @@
    ]
   },
   {
-   "nom": "Zone de guerre?",
+   "nom": "Vallée d'Alterac (zone de guerre ?)",
    "forme": "zone",
    "points": [
     [

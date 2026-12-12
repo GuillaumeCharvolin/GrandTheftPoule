@@ -28,7 +28,7 @@ On naît à 10 ans et on travaille tout de suite (journalier) ; adulte à 20 ; v
 - **Qui choisit** : le tavernier (les métiers), le capitaine (la garde), l'intendant, le roi (la noblesse), le chef (la bande). **Choisir** = les traits qui comptent pour la place + l'avis de celui qui choisit + un peu de hasard quand ils se valent. Quand c'est le joueur qui choisit, c'est à lui d'aller trouver quelqu'un (voir `joueur.md`).
 - **Changer de métier** : on prend une annonce qui rapporte nettement plus que sa place ; on quitte une place qui ne nourrit pas.
 - **Les migrations** : le journalier sans place depuis plusieurs jours (pas casanier) part vers un royaume qui manque de bras.
-- **Les naufragés** (rares) : quand l'île a bien plus de places libres que de journaliers, une barque s'échoue sur la plage.
+- **Les naufragés** (rares) : quand l'île a bien plus de places libres que de journaliers, une barque s'échoue **près du royaume qui manque le plus de bras** : sur la plage d'échouage la plus proche de sa taverne (une par royaume, posées à l'éditeur, décidé déc. 2026) ; ils deviennent journaliers de ce royaume.
 - **Les lits de la taverne** : le journalier sans maison y dort ; il paie son lit en arrivant (22 h-2 h) ; sinon il dort par terre (et se repose mal).
 
 ## Tests

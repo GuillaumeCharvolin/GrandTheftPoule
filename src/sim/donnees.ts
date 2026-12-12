@@ -41,7 +41,7 @@ export interface Carte {
   depart: Pt;
   contour: Pt[];
   /** Les lacs : des trous dans l'île (de l'eau douce). */
-  lacs: { forme: Pt[] }[];
+  lacs: { nom?: string; forme: Pt[] }[];
   rivieres: Riviere[]; ponts: Pont[]; zones: Zone[]; regions: Region[]; chemins: Chemin[];
   parcelles: ParcelleCarte[]; murailles: Muraille[]; batiments: Batiment[];
   /** Les torches (le jeu les éclairera la nuit, à venir). */

@@ -233,13 +233,14 @@ it('le roi est au-dessus des lois dans son royaume (pas ailleurs)', async () => 
   m.joueur.x = roi.x + 0.2; m.joueur.y = roi.y;
   devenir(m, 'roi', 'plaines');
   // Un garde des plaines, juste à côté, qui regarde le joueur : il voit l'agression.
-  const g = m.habitants.find((h) => !h.eco.mort && h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde')!;
+  const g = m.habitants.find((h) => !h.eco.mort && h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde' && h.intention?.activite !== 'dort')!;
   g.x = m.joueur.x + 0.3; g.y = m.joueur.y; g.chemin = []; g.regard = [-1, 0];
   crime(m, 'joueur', 'agression', [m.joueur.x, m.joueur.y]);
   for (let k = 0; k < 30; k++) unPas(m, 0.5);
   expect(m.joueur.etoiles.plaines ?? 0).toBe(0);
   // Dans le port, il n'est pas roi : recherché comme tout le monde.
-  const gp = m.habitants.find((h) => !h.eco.mort && h.p.role === 'garde' && h.p.royaume === 'port' && h.p.grade === 'garde')!;
+  // (Un garde éveillé : depuis déc. 2026, certains font le quart de nuit et dorment le jour.)
+  const gp = m.habitants.find((h) => !h.eco.mort && h.p.role === 'garde' && h.p.royaume === 'port' && h.p.grade === 'garde' && h.intention?.activite !== 'dort')!;
   m.joueur.x = gp.x - 0.3; m.joueur.y = gp.y; gp.chemin = []; gp.regard = [-1, 0];
   crime(m, 'joueur', 'agression', [m.joueur.x, m.joueur.y]);
   for (let k = 0; k < 30; k++) unPas(m, 0.5);

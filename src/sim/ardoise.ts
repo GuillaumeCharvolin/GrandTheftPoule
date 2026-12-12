@@ -81,11 +81,11 @@ export function abandonner(ar: Ardoise, h: Habitant): void {
 export const portePourUnChantier = (h: Habitant): boolean => !!h.vie.chantier && (h.vie.chantier.porte > 0 || Object.values(h.vie.chantier.rapporte).some((n) => (n ?? 0) > 0));
 
 /** Un journalier prend une commande qu'il sait remplir à la main : il ira récolter, puis livrer. */
-export function prendreCommandePnj(ar: Ardoise, t: Terrain, h: Habitant): Commande | null {
+export function prendreCommandePnj(ar: Ardoise, t: Terrain, h: Habitant, atteignable: (p: Pt) => boolean = () => true): Commande | null {
   const c = ar.commandes.find((x) => !x.preneur && x.royaume === h.p.royaume && A_LA_MAIN.includes(x.objet));
   if (!c) return null;
   c.preneur = h.p.id;
-  h.vie.commande = { id: c.id, objet: c.objet, n: c.n, vers: c.boutique.point, ou: ouRecolter(t, c.objet, [h.x, h.y]), nom: c.boutique.nom };
+  h.vie.commande = { id: c.id, objet: c.objet, n: c.n, vers: c.boutique.point, ou: ouRecolter(t, c.objet, [h.x, h.y], atteignable), nom: c.boutique.nom };
   return c;
 }
 
@@ -122,16 +122,18 @@ export function livraisonsPnj(ar: Ardoise, habitants: Habitant[], jour: number):
   }
 }
 
-/** Où récolter un objet à la main, au plus près : le bois dans un bois, les herbes dans la forêt noire ou celle du nord. */
-function ouRecolter(t: Terrain, objet: IdObjet, pres: Pt): Pt {
+/** Où récolter un objet à la main, au plus près : le bois dans un bois, les herbes dans la forêt noire ou celle du nord ; un endroit
+ *  qu'on peut atteindre à pied (après l'audit de déc. 2026 : l'arbre le plus proche à vol d'oiseau était parfois de l'autre côté de l'eau). */
+function ouRecolter(t: Terrain, objet: IdObjet, pres: Pt, atteignable: (p: Pt) => boolean): Pt {
   const sortes = objet === 'herbes' ? [1, 2] : [0];
-  let best: Pt = pres, d = Infinity;
-  for (const a of t.arbres) {
-    if (!sortes.includes(a.sorte)) continue;
-    const dd = Math.hypot(a.x - pres[0], a.y - pres[1]);
-    if (dd < d) { d = dd; best = [a.x, a.y + a.r + 0.08]; }
+  const proches = t.arbres.filter((a) => sortes.includes(a.sorte)).map((a): Pt => [a.x, a.y + a.r + 0.08])
+    .sort((u, v) => Math.hypot(u[0] - pres[0], u[1] - pres[1]) - Math.hypot(v[0] - pres[0], v[1] - pres[1]));
+  let essais = 0;
+  for (const p of proches) {
+    if (essais++ > 12) break;
+    if (atteignable(p)) return p;
   }
-  return best;
+  return proches[0] ?? pres;
 }
 
 function noter(ar: Ardoise, jour: number, texte: string): void {

@@ -14,7 +14,8 @@ import { lireHeure } from './temps';
 import { a, ajouterTrait } from './traits';
 
 const B = REGLAGES.bandes;
-export interface Embuscade { camp: string; point: Pt; nom: string; membres: string[]; jusqua: number; vus: Set<string> }
+/** `point` : le lieu, sur le chemin (on y tombe dessus) ; `cachette` : où la bande attend, cachée à côté (déc. 2026). */
+export interface Embuscade { camp: string; point: Pt; cachette?: Pt; nom: string; membres: string[]; jusqua: number; vus: Set<string> }
 const CAMPS = ['camp_lac', 'camp_foret', 'camp_montagne'];
 
 const vivants = (m: Monde) => m.habitants.filter((h) => !h.eco.mort);
@@ -83,8 +84,9 @@ export function deciderEmbuscades(m: Monde): void {
     if (m.habitants.some((g) => !g.eco.mort && g.p.role === 'garde' && Math.hypot(g.x - lieu.x, g.y - lieu.y) < B.gardeProche)) continue;
     const membres = [chef, ...bande.filter((h) => h !== chef).sort((x, y) => forceDe(y) - forceDe(x)).slice(0, 2)];
     const fin = t + ((B.fin - B.debut) * REGLAGES.dureeJournee) / 24;
-    for (const h of membres) h.vie.mission = { activite: `s'embusque (${lieu.nom})`, bulle: '🗡', vers: [[lieu.x, lieu.y]], tournee: false, heures: [B.debut, B.fin], raison: `Quand le chef le décide · Si aucun garde ne rôde · Alors la bande s'embusque (${lieu.nom})` };
-    m.societe.embuscades.push({ camp, point: [lieu.x, lieu.y], nom: lieu.nom, membres: membres.map((h) => h.p.id), jusqua: fin, vus: new Set() });
+    const cachette: Pt = lieu.cachette ?? [lieu.x, lieu.y];
+    for (const h of membres) h.vie.mission = { activite: `s'embusque (${lieu.nom})`, bulle: '🗡', vers: [cachette], tournee: false, heures: [B.debut, B.fin], raison: `Quand le chef le décide · Si aucun garde ne rôde · Alors la bande s'embusque, cachée au bord du chemin (${lieu.nom})` };
+    m.societe.embuscades.push({ camp, point: [lieu.x, lieu.y], cachette, nom: lieu.nom, membres: membres.map((h) => h.p.id), jusqua: fin, vus: new Set() });
     noter(m, `${nom(chef)} emmène ${membres.length - 1} bandit${membres.length > 2 ? 's' : ''} s'embusquer (${lieu.nom})`);
   }
 }
@@ -99,8 +101,29 @@ export function avancerEmbuscades(m: Monde): void {
       m.societe.embuscades.splice(m.societe.embuscades.indexOf(e), 1);
       continue;
     }
-    const la = membres.filter((h) => Math.hypot(h.x - e.point[0], h.y - e.point[1]) < 1.5);
+    const c = e.cachette ?? e.point;
+    const la = membres.filter((h) => Math.hypot(h.x - c[0], h.y - c[1]) < 1.5 || h.vie.reaction?.cible);
     if (!la.length) continue;
+    // La bande se bat ensemble (après les tests, déc. 2026) : si l'un des siens se bat, les autres s'y mettent.
+    for (const h of la) {
+      const cible = h.vie.reaction?.cible;
+      if (!cible) continue;
+      for (const o of la) if (o !== h && !o.vie.reaction?.cible) {
+        if (cible === 'joueur') { o.vie.reaction = { ...h.vie.reaction!, activite: 'attaque le naufragé', vers: [[m.joueur.x, m.joueur.y]], dernierCoup: 0 }; m.joueur.agresseurs.add(o.p.id); }
+        else { const y = m.habitants.find((q) => q.p.id === cible); if (y) engager(m, o, y, h.vie.reaction!.issue ?? 'voler', `Quand un des siens se bat · Alors ${o.p.genre === 'F' ? 'elle' : 'il'} s'y met aussi`); }
+      }
+      // Et qui se bat contre l'un des siens est un adversaire.
+    }
+    for (const g of m.habitants) {
+      const cible = g.vie.reaction?.cible;
+      if (!cible || g.eco.mort || estKo(g, t) || !e.membres.includes(cible)) continue;
+      for (const o of la) if (!o.vie.reaction?.cible) engager(m, o, g, 'voler', `Quand on attaque un des siens · Alors ${o.p.genre === 'F' ? 'elle' : 'il'} le défend`);
+    }
+    // Qui s'est éloigné peut retomber dessus en repassant (après les tests, déc. 2026 : on repassait sans que rien n'arrive).
+    for (const id of [...e.vus]) {
+      const q = id === 'joueur' ? m.joueur : m.habitants.find((x) => x.p.id === id);
+      if (!q || Math.hypot(q.x - e.point[0], q.y - e.point[1]) > B.distance + 1.5) e.vus.delete(id);
+    }
     const force = la.reduce((s, h) => s + forceDe(h), 0);
     // Le joueur.
     const j = m.joueur;
@@ -165,6 +188,14 @@ export function repondreEmbuscade(m: Monde, choix: 'payer' | 'battre' | 'fuir'):
       if (h) m.joueur.agresseurs.add(h.p.id);
     }
     return 'Tu refuses : les bandits attaquent ! (Espace : frapper)';
+  }
+  // Fuir (après les tests, déc. 2026 : ils ne poursuivaient pas) : la bande te court après, un moment.
+  if (choix === 'fuir' && emb) {
+    for (const id of emb.membres) {
+      const h = m.habitants.find((x) => x.p.id === id);
+      if (h && !h.eco.mort && !estKo(h, m.horloge.t)) { h.vie.reaction = { activite: 'poursuit le naufragé', bulle: '⚔', vers: [[m.joueur.x, m.joueur.y]], tournee: false, jusqua: m.horloge.t + (B.poursuite * REGLAGES.dureeJournee) / 24, cible: 'joueur', issue: 'voler', raison: 'Quand le naufragé s\'enfuit · Alors la bande lui court après' }; m.joueur.agresseurs.add(h.p.id); }
+    }
+    return 'Tu prends la fuite… les bandits te courent après !';
   }
   return 'Tu prends la fuite.';
 }

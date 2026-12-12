@@ -51,6 +51,8 @@ export const REGLAGES = {
     pauseTournee: 12,
     /** Chacun a son heure, à quelques minutes près (en heures : ±0,2 h). */
     decalage: 0.4,
+    /** Planté sans chemin à plus de… unités de son but, on recalcule son chemin au bout de… secondes de jeu (déc. 2026). */
+    loinDuBut: 2.5, relance: 6,
     /** Combien de chemins on calcule au plus à chaque pas de simulation (pour ne pas saccader). */
     cheminsParPas: 12,
   },
@@ -301,6 +303,10 @@ export const REGLAGES = {
     tousLes: 2, debut: 9, fin: 16, attaque: 1.4, peage: 0.8, partPeage: 0.1, butin: 0.5,
     /** Une victime passe à moins de… unités de l'embuscade ; un garde à moins de… unités, et le chef renonce. */
     distance: 2.5, gardeProche: 8,
+    /** Celui qui fuit, la bande lui court après pendant… heure (déc. 2026). */
+    poursuite: 0.5,
+    /** Cachée dans son buisson, la bande ne se voit qu'à moins de… unités. */
+    voirCache: 1.0,
   },
   /** La poule (V1) : sa valeur (en jours de ponte), ce qu'un roi en offre (une part de son trésor), quand on accepte, la récompense de qui la rend ;
    *  on la voit à moins de… unités ; l'usure par jour selon qui la tient (décidé : les rois la gardent le plus longtemps). */

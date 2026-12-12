@@ -203,6 +203,8 @@ function dessinerDecor(ctx: CanvasRenderingContext2D, d: Decor, X: (x: number) =
       ctx.fillStyle = '#2f5a2a'; ctx.beginPath(); ctx.arc(x, y - 0.2 * U, 0.45 * U, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#3f7a35'; ctx.beginPath(); ctx.arc(x - 0.1 * U, y - 0.28 * U, 0.25 * U, 0, Math.PI * 2); ctx.fill(); break;
     // Les abris (on y dort gratuitement) et l'épave (les naufragés y arrivent).
+    case 'cachette': // un buisson épais, au bord du chemin (une embuscade)
+      ctx.fillStyle = '#2f5a2a'; for (const [dx, dy, r] of [[-0.1, 0.02, 0.13], [0.08, 0, 0.14], [0, -0.07, 0.12]]) { ctx.beginPath(); ctx.arc(x + dx * U, y + dy * U, r * U, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } break;
     case 'grange':
       ctx.fillStyle = '#9b4a32'; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.strokeRect(x - w / 2, y - h / 2, w, h);
       ctx.fillStyle = '#e3c27a'; ctx.fillRect(x - w * 0.15, y + h * 0.1, w * 0.3, h * 0.4); ctx.strokeRect(x - w * 0.15, y + h * 0.1, w * 0.3, h * 0.4); break;

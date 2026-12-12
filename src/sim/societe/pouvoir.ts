@@ -197,7 +197,8 @@ export function avancerTournees(soc: Societe, habitants: Habitant[], eco: Econom
     }
     const e = t.etapes[t.i];
     col!.vie.mission = { activite: `lève l'impôt (${e.nom})`, bulle: '📜', vers: [e.point], tournee: false, heures: [19, 24], raison: `Quand c'est le soir, en fin de semaine · Si ${col!.p.genre === 'F' ? 'elle' : 'il'} est intendant · Alors ${col!.p.genre === 'F' ? 'elle' : 'il'} lève l'impôt, maison par maison` };
-    if (esc && !esc.eco.mort && (!esc.vie.mission || Math.hypot(esc.vie.mission.vers[0][0] - col!.x, esc.vie.mission.vers[0][1] - col!.y) > 1.5))
+    // (Seulement s'il n'a pas un autre devoir : sinon deux devoirs se disputaient le garde, qui faisait des allers-retours.)
+    if (esc && !esc.eco.mort && (!esc.vie.mission || (esc.vie.mission.activite.startsWith("escorte l'intendant") && Math.hypot(esc.vie.mission.vers[0][0] - col!.x, esc.vie.mission.vers[0][1] - col!.y) > 1.5)))
       esc.vie.mission = { activite: `escorte l'intendant (${col!.p.prenom})`, bulle: '🛡', vers: [[col!.x, col!.y]], tournee: false, heures: [19, 24], raison: `Quand l'intendant fait sa tournée · Alors un garde l'escorte` };
     const arrive = Math.hypot(col!.x - e.point[0], col!.y - e.point[1]) < 0.9 || (!col!.chemin.length && !col!.aCalculer && horloge.t - t.depuis > REGLAGES.dureeJournee / 24 * 1.5);
     if (!arrive) continue;

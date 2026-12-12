@@ -107,7 +107,7 @@
 - **Les scénarios et les documents** : les scénarios deviennent du code (un menu dans le jeu, vérifiés par un test) ; **un audit et une simplification des documents de design** (trop gros : on perd le contexte).
 
 ## Tests des étapes 1 à 5 (déc. 2026) — retours de l'utilisateur, mis en forme
-| # | Scénario | Le retour | Ce qu'on fait |
+| # | Scénario | Le retour | Ce qu'on fait (✅ fait, déc. 2026 : `journal.md`) |
 |---|---|---|---|
 | T1 | marchand | Ysengrin n'a pas pris d'escorte alors qu'il avait la somme | normal s'il part du comptoir (pas de garde au comptoir) ; à vérifier : il n'engage qu'en quittant une place où un garde est libre tout près |
 | T2 | marchand | il suit mal les routes (il passe sur les bords, dans l'herbe) | les chemins tracés à la cellule « coupent » les virages ; corriger le tracé |

@@ -4,6 +4,7 @@
 **Réglages** : `loi` (PV, coups, allonge, assommé, amende, oubli, larcin), `vue`, `bandes`.
 
 ## Les crimes (un crime n'existe que s'il est vu)
+- **La vue des PNJ** (déc. 2026) : **la nuit, on ne voit que ce qui est éclairé** (ou tout contre soi) ; **en hauteur**, on voit loin et par-dessus les murs, mais pas dans les maisons.
 - **Trois crimes** : le **vol** (rendre et payer l'amende : on paie ce qu'on a), l'**agression** (le cachot jusqu'au matin), le **meurtre** (banni du royaume).
 - **Les témoins** : ceux qui voient la scène (éveillés, qui regardent par là, sans mur entre eux : `vue.ts`). Le témoin le plus proche **crie et court prévenir un garde** (on peut le rattraper ; assommé, il perd le fil) ; un garde qui voit sait tout de suite. Les bandits ne dénoncent pas.
 - **Les étoiles**, à la GTA, par royaume : 1 vol, 2 agression, 3 meurtre = **banni** (poursuivi à vue, plus de commerce ni de place dans le royaume, libre ailleurs ; **le roi peut pardonner** s'il apprécie). L'alerte retombe d'une étoile tous les `joursPourOublier` jours sans faute, sauf le bannissement. Un crime hors d'un royaume relève du royaume dont un garde l'apprend.
@@ -27,13 +28,13 @@ De dos (ou sur quelqu'un d'endormi, d'assommé) : sa bourse (une part, `larcin`)
 ## Les bandes (trois camps, chacun son chef)
 - Les bandits récoltent et vendent (le lac pêche, la forêt cueille des herbes, le massif garde des moutons) ; ils ne souffrent pas de la faim (un plancher).
 - **La misère mène aux bandes** : le soir, celui qui a connu trop de jours de faim, sans maison ni place, rejoint la bande la plus proche (l'honnête tient plus, le sans-scrupules moins). **Le retour** : le bandit qui a de quoi s'installer revient dans un royaume qui annonce une place et où il n'est pas recherché.
-- **L'embuscade** (décision du chef, tous les quelques jours, s'il n'y a pas de garde près du lieu) : chaque camp a **quatre lieux** (deux sur chacun des chemins qui passent près de lui) ; **le chef en tire un au hasard** (déc. 2026) et y emmène ses meilleurs ; ça tombe sur qui passe : nettement plus forts → **attaque** (un vrai combat : assommer, voler) ; à égalité → **péage** ; plus faibles → rester caché. Le joueur répond : payer, se battre, fuir.
+- **L'embuscade** (décision du chef, tous les quelques jours, s'il n'y a pas de garde près du lieu) : chaque camp a **quatre lieux** (deux sur chacun des chemins qui passent près de lui) ; **le chef en tire un au hasard** (déc. 2026) et y emmène ses meilleurs, **cachés dans un buisson épais à un pas du chemin** (on ne les voit que tout près) ; **la bande se bat ensemble** ; qui fuit, elle lui court après ; qui repasse, elle retombe dessus ; ça tombe sur qui passe : nettement plus forts → **attaque** (un vrai combat : assommer, voler) ; à égalité → **péage** ; plus faibles → rester caché. Le joueur répond : payer, se battre, fuir.
 - Un roi raide un camp quand ses gens y ont été trop souvent attaqués, ou s'il tient la poule (voir `guerre.md`).
 - *Retours V2* : les embuscades étaient rares (les PNJ ne prenaient pas les chemins : les routes vont maintenant plus vite, ×1,2 / ×1,4 / ×1,6) ; les bandits se promènent à découvert : **leurs sentiers à couvert** (à faire).
 
 ## Les monstres, en petit (déc. 2026, `monstres.ts`, réglages `monstres`)
 - Pour l'instant **« giga nuls »** (décidé ; leur utilité : tester le combat, user les épées). **Ils sortent des antres** (`antre` à l'éditeur ; « Énervé » : plus souvent) au hasard, chaque heure, plus souvent la nuit ; **à l'aube, ils rentrent tous**.
-- Ils errent autour de leur antre et s'en prennent à qui passe à portée (sans trop s'en éloigner). **Plus lents qu'un PNJ** ; **ils assomment** (une heure), ne tuent pas, ne volent rien. Un coup d'épée les tue (quatre à mains nues).
+- **Ils foncent sur une proie** : parmi les trois plus proches de métiers différents (pas toujours un bandit), une au hasard ; ils ne la lâchent qu'assez loin de leur antre ; ils réattaquent qui se relève. **Plus lents qu'un PNJ** ; **ils assomment** (une heure), ne tuent pas, ne volent rien. Un coup d'épée les tue (quatre à mains nues).
 - **Celui qui en voit un court prévenir un garde** (une fois par monstre), puis se remet au travail ; **le garde vient le tuer**. Les gens d'armes (gardes, bandits, courageux, forts) et les nobles armés l'attaquent d'eux-mêmes. Le joueur le frappe (Espace) : ce n'est jamais un crime.
 
 ## Tests

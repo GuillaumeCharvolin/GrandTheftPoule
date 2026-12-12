@@ -8,6 +8,7 @@ import { nom, present, librePourUneMission, type Habitant } from '../habitants';
 import { OBJETS } from '../objets';
 import { PRIX_BASE } from '../production';
 import { REGLAGES } from '../reglages';
+import { aVue } from '../vue';
 import { lireHeure, type Horloge } from '../temps';
 import { vivants, noter, type Societe } from './commun';
 
@@ -32,7 +33,9 @@ export function avancerEscortes(soc: Societe, habitants: Habitant[], eco: Econom
   for (const x of [...soc.escortes]) {
     const m = habitants.find((h) => h.p.id === x.marchand), g = habitants.find((h) => h.p.id === x.garde);
     const arrive = !!m && Math.hypot(m.x - x.vers[0], m.y - x.vers[1]) < 2;
-    const fin = !m || !g || !present(m, t) || !present(g, t) || arrive || heure >= E.finDuJour || (!x.paye && t - x.depuis > uneHeure * E.heuresPourRejoindre);
+    // (Un autre devoir l'a pris — l'escorte de l'intendant, un raid : l'escorte s'arrête.)
+    const pris = !!g?.vie.mission && !g.vie.mission.escorte;
+    const fin = !m || !g || pris || !present(m, t) || !present(g, t) || arrive || heure >= E.finDuJour || (!x.paye && t - x.depuis > uneHeure * E.heuresPourRejoindre);
     if (fin) {
       if (g && g.vie.mission?.escorte) g.vie.mission = null;
       if (m && m.vie.mission?.escorte) m.vie.mission = null;
@@ -40,8 +43,12 @@ export function avancerEscortes(soc: Societe, habitants: Habitant[], eco: Econom
       if (m && g) noter(soc, horloge, x.paye ? `${nom(g)} a escorté ${nom(m)}${arrive ? " jusqu'au marché" : ''}` : `${nom(g)} n'a pas rejoint ${nom(m)} : pas d'escorte`);
       continue;
     }
-    // Le garde rejoint, puis suit (il ne recalcule son chemin que si le marchand s'est éloigné).
-    if (!g!.vie.mission || Math.hypot(g!.vie.mission.vers[0][0] - m!.x, g!.vie.mission.vers[0][1] - m!.y) > 1.5)
+    // Le garde rejoint, puis suit : tout près, il marche droit derrière lui, sans recalculer de chemin (après les tests, déc. 2026 :
+    // un garde faisait des allers-retours très rapides) ; plus loin, il recalcule seulement si le marchand s'est éloigné.
+    const dg = Math.hypot(g!.x - m!.x, g!.y - m!.y);
+    if (g!.vie.mission?.escorte && !g!.vie.reaction && dg < 1.5 && aVue(soc.placeur.t, g!.x, g!.y, m!.x, m!.y)) {
+      if (dg > 0.45) { const k = (dg - 0.35) / dg; g!.chemin = [[g!.x + (m!.x - g!.x) * k, g!.y + (m!.y - g!.y) * k]]; g!.aCalculer = false; } else g!.chemin = [];
+    } else if (!g!.vie.mission || Math.hypot(g!.vie.mission.vers[0][0] - m!.x, g!.vie.mission.vers[0][1] - m!.y) > 1.5)
       g!.vie.mission = { activite: `escorte ${m!.p.prenom} (marchand)`, bulle: '🛡', vers: [[m!.x, m!.y]], tournee: false, heures: [0, 24], escorte: true,
         raison: `Quand un marchand part chargé · Si ${m!.p.prenom} l'a payé · Alors ${g!.p.genre === 'F' ? 'elle' : 'il'} l'escorte jusqu'au marché` };
     // En main propre : le marchand paie quand le garde est à côté de lui.

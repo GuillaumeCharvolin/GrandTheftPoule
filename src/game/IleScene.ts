@@ -320,7 +320,10 @@ export class IleScene extends Phaser.Scene {
     for (const { h, corps, fleche, oeil, bulle } of this.gens) {
       const px = h.x * PXU, py = h.y * PXU;
       corps.setPosition(px, py); // toujours : la caméra peut suivre quelqu'un hors de l'écran
-      const visible = !h.eco.mort && px > v.x - marge && px < v.right + marge && py > v.y - marge && py < v.bottom + marge;
+      // Les bandits embusqués, cachés dans leur buisson : on ne les voit que tout près (ou quand ils attaquent ; déc. 2026).
+      const cache = !triche && h.p.role === 'bandit' && !h.vie.reaction?.cible && Math.hypot(h.x - jx, h.y - jy) > REGLAGES.bandes.voirCache
+        && m.societe.embuscades.some((e) => e.cachette && e.membres.includes(h.p.id) && Math.hypot(h.x - e.cachette[0], h.y - e.cachette[1]) < 0.6);
+      const visible = !h.eco.mort && !cache && px > v.x - marge && px < v.right + marge && py > v.y - marge && py < v.bottom + marge;
       corps.setVisible(visible);
       const debout = visible && h.intention?.activite !== 'dort' && !estKo(h, m.horloge.t);
       fleche.setVisible(debout);

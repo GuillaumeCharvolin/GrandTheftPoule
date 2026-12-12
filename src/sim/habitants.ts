@@ -47,6 +47,8 @@ export interface Habitant {
   soiree: { point: Pt; nom: string };
   intention: Intention | null;
   chemin: Pt[]; etape: number; pause: number;
+  /** Planté sans chemin, loin de son but, depuis… (on recalcule au bout d'un moment). */
+  planteDepuis?: number;
   /** Le chemin reste à calculer (on étale les calculs sur plusieurs images). */
   aCalculer: boolean;
   /** Un léger décalage de l'heure, propre à chacun : tout le monde ne part pas à la même minute. */
@@ -148,7 +150,8 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
     plaines: bat('taverne_plaines'), port: bat('taverne_port'), montagnes: bat('taverne_montagnes'), hors: bat('auberge_relais'),
   };
   /** La tournée des herboristes : les coins d'herbes de la carte, hors des camps (avant : quatre points écrits dans le code). */
-  const tourneeHerboriste = (): Pt[] => t.decors.filter((d) => d.type === 'herbes' && !d.carte.startsWith('camp-')).map((d) => praticable([d.x, d.y]));
+  // (Un coin d'herbes qui a son travail — celui des bandits de la forêt — est à eux ; les herboristes vont aux autres : après les tests, déc. 2026.)
+  const tourneeHerboriste = (): Pt[] => t.decors.filter((d) => d.type === 'herbes' && !d.carte.startsWith('camp-') && !d.travail).map((d) => praticable([d.x, d.y]));
   const places: Record<string, Pt | undefined> = {};
   for (const pa of t.parcelles.filter((p) => p.sorte === 'place')) places[pa.carte] ??= praticable(centre(pa.forme));
   const etal = (carte: string): Pt | undefined => {
@@ -510,8 +513,14 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
     h.regard = versOu(h.regard, h.x - x0, h.y - y0);
     // À son poste : au comptoir, on fait face à la porte (aux clients) ; à l'établi, à son ouvrage (dos à la porte).
     if (h.poste && !h.chemin.length) { const p = h.poste.lieu.porte, s = h.poste.i === 0 ? 1 : -1; h.regard = versOu(h.regard, s * (p[0] - h.x), s * (p[1] - h.y)); }
+    // Personne ne reste planté loin de son but (après les tests, déc. 2026 : après un combat, un garde et un marchand restaient là) :
+    // sans chemin, loin de là où l'on va, on le recalcule au bout d'un moment.
+    const but = h.intention.vers[h.etape] ?? h.intention.vers[0];
+    const plante = !h.chemin.length && !h.aCalculer && !!but && !h.vie.reaction?.cible && Math.hypot(but[0] - h.x, but[1] - h.y) > REGLAGES.journee.loinDuBut;
+    if (plante) { h.planteDepuis ??= horloge.t; if (horloge.t - h.planteDepuis > REGLAGES.journee.relance) { h.planteDepuis = undefined; h.aCalculer = true; } }
+    else h.planteDepuis = undefined;
     // Une tournée : arrivé à un point, on s'y arrête un moment, puis on va au suivant.
-    if (!h.chemin.length && !h.aCalculer && h.intention.tournee && h.intention.vers.length > 1) {
+    if (!plante && !h.chemin.length && !h.aCalculer && h.intention.tournee && h.intention.vers.length > 1) {
       // Le marchand itinérant, arrivé sur une place, commerce avec le marché.
       if (h.pause === 0 && eco && h.p.role === 'marchand') {
         commercer(eco, h);

@@ -176,10 +176,18 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
 
   /** Autour d'un point de travail partagé, chacun sa place (toujours la même pour une personne) : après les tests de la V2, les bandits
    *  du lac travaillaient tous exactement au même point. */
-  const autour = (q: Pt, id: string, r: number): Pt => {
+  //  Une place qu'on peut atteindre depuis son lit (après l'audit de déc. 2026 : un nouveau bandit du lac tombait sur une poche
+  //  isolée au milieu du lac, sans chemin) : sinon, on tourne autour du point jusqu'à en trouver une.
+  const autour = (q: Pt, id: string, r: number, depuis?: Pt): Pt => {
     let k = 7; for (let i = 0; i < id.length; i++) k = (k * 31 + id.charCodeAt(i)) % 100003;
-    const a = (k % 360) * (Math.PI / 180), d = r * (0.35 + ((k >> 3) % 100) / 154);
-    return praticable([q[0] + Math.cos(a) * d, q[1] + Math.sin(a) * d], 3);
+    const d = r * (0.35 + ((k >> 3) % 100) / 154);
+    let premier: Pt | null = null;
+    for (let i = 0; i < 12; i++) {
+      const a = ((k % 360) + i * 30) * (Math.PI / 180), p = praticable([q[0] + Math.cos(a) * d, q[1] + Math.sin(a) * d], 3);
+      premier ??= p;
+      if (!depuis || trouverChemin(nv, depuis, p)) return p;
+    }
+    return premier!;
   };
 
   return {
@@ -236,9 +244,9 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
         else if (b && BOUTIQUES.has(b.type)) travail = { nom: b.nom, facon: 'boutique', points: [dedans(b, p.id)], lieu: lieuDe(b) };
         else if (b) travail = { nom: b.nom, facon: 'lieu', points: [dedans(b, p.id)] };
         else if (d?.forme) travail = { nom: d.nom, facon: 'lieu', points: [dansForme(d.forme, p.id)] };
-        else if (d) travail = { nom: d.nom, facon: 'lieu', points: [autour([d.x, d.y + 0.4], p.id, 0.7)] };
-        else if (bt) travail = { nom: bt.nom, facon: 'lieu', points: [autour([bt.x, bt.y], p.id, 0.5)] };
-        else if (rp) travail = { nom: rp.nom, facon: 'lieu', points: [autour([rp.x, rp.y], p.id, 1.6)] };
+        else if (d) travail = { nom: d.nom, facon: 'lieu', points: [autour([d.x, d.y + 0.4], p.id, 0.7, couchage)] };
+        else if (bt) travail = { nom: bt.nom, facon: 'lieu', points: [autour([bt.x, bt.y], p.id, 0.5, couchage)] };
+        else if (rp) travail = { nom: rp.nom, facon: 'lieu', points: [autour([rp.x, rp.y], p.id, 1.6, couchage)] };
         else if (pa) travail = { nom: pa.nom, facon: 'lieu', points: [dansForme(pa.forme, p.id)] };
       }
       // Le journalier sans place récolte à la main (décidé) : du bois, dans le bois le plus proche de chez lui.

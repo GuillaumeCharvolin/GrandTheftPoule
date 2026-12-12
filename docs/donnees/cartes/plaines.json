@@ -24,10 +24,10 @@
   {
    "nom": "Le château (la cour, l'intendance, le trésor)",
    "type": "chateau",
-   "x": 101.3,
-   "y": 61.2,
-   "w": 2,
-   "h": 1.6,
+   "x": 103.76,
+   "y": 63.44,
+   "w": 2.86,
+   "h": 5.08,
    "ref": "chateau_plaines",
    "drapeau": "#a07a1e",
    "etiquette": true
@@ -35,10 +35,10 @@
   {
    "nom": "Caserne et cachot (dans la cour)",
    "type": "caserne",
-   "x": 98.6,
-   "y": 59,
-   "w": 1.6,
-   "h": 1,
+   "x": 99.88,
+   "y": 64.97,
+   "w": 2.59,
+   "h": 2.42,
    "ref": "caserne_plaines",
    "drapeau": "#a07a1e"
   },
@@ -46,17 +46,17 @@
    "nom": "Maison de Hautepierre (dans la cour)",
    "type": "maison",
    "stade": 2,
-   "x": 98.6,
-   "y": 63,
+   "x": 99.6,
+   "y": 62.74,
    "ref": "maison_hautepierre"
   },
   {
    "nom": "Taverne « Au Chausson joyeux »",
    "type": "taverne",
-   "x": 94.4,
-   "y": 59.6,
-   "w": 1.6,
-   "h": 1,
+   "x": 99.82,
+   "y": 60.9,
+   "w": 2.3,
+   "h": 1.53,
    "ref": "taverne_plaines",
    "etiquette": true,
    "note": "à deux pas du pont-levis ; la louée chaque matin ; l'ardoise ; les lits des journaliers"
@@ -102,8 +102,8 @@
    "nom": "Maison Tenaille",
    "type": "maison",
    "stade": 2,
-   "x": 95,
-   "y": 63.3,
+   "x": 90.82,
+   "y": 62.91,
    "ref": "maison_tenaille"
   },
   {
@@ -417,8 +417,8 @@
      60.6
     ],
     [
-     95,
-     62.3
+     95.12,
+     62.57
     ],
     [
      92.5,
@@ -427,97 +427,43 @@
    ]
   }
  ],
- "douves": [
-  [
-   [
-    96,
-    57
-   ],
-   [
-    96.7,
-    57
-   ],
-   [
-    96.7,
-    64.6
-   ],
-   [
-    96,
-    64.6
-   ]
-  ]
- ],
+ "douves": [],
  "murailles": [
   {
    "points": [
     [
-     97.1,
-     57.4
+     101.57,
+     58.45
     ],
     [
-     101.8,
-     57.9
+     104.49,
+     57.35
     ],
     [
-     103.2,
-     61.2
+     106.31,
+     60.48
     ],
     [
-     101.8,
-     64.3
+     105.54,
+     67.83
     ],
     [
-     97.1,
-     64.6
+     100.93,
+     68.28
+    ],
+    [
+     97.44,
+     66.27
+    ],
+    [
+     96.92,
+     60.18
     ]
    ],
    "portes": [
     [
-     97.1,
-     60.6
-    ]
-   ]
-  },
-  {
-   "points": [
-    [
-     96,
-     57.7
-    ],
-    [
-     93.6,
-     57.5
-    ],
-    [
-     91.4,
-     57.6
-    ],
-    [
-     90.8,
-     59.4
-    ],
-    [
-     90.8,
-     61.6
-    ],
-    [
-     91.4,
-     64.2
-    ],
-    [
-     93.6,
-     64.5
-    ],
-    [
-     96,
-     64.5
-    ]
-   ],
-   "ouverte": true,
-   "portes": [
-    [
-     90.8,
-     60.5
+     96.5,
+     60.04
     ]
    ]
   }
@@ -525,20 +471,20 @@
  "zones_libres": [
   [
    [
-    96,
-    56.6
+    96.07,
+    56.64
    ],
    [
-    104,
-    56.6
+    104.07,
+    56.64
    ],
    [
-    104,
-    65
+    104.07,
+    65.04
    ],
    [
-    96,
-    65
+    96.07,
+    65.04
    ]
   ]
  ],

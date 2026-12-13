@@ -2,6 +2,7 @@
 // jusqu'au matin), le meurtre (banni du royaume). Un crime n'existe que s'il est vu : le témoin crie et court prévenir un garde
 // (on peut le rattraper). Les étoiles, à la GTA, par royaume (1 vol, 2 agression, 3 banni) ; l'alerte retombe, sauf le meurtre.
 // Le combat : des points de vie, des coups, 0 = assommé ; achever = tuer. Hors des raids, on ne meurt pas en tombant (décidé).
+import { accord, pronom } from './mots';
 import { estRoi } from './capacites';
 import { caserneDe } from './lieux';
 import { estFatigue, type Fiche } from './fiche';
@@ -89,7 +90,7 @@ export function avancerLoi(m: Monde): void {
     if (Math.hypot(garde.x - w.x, garde.y - w.y) < 1.2) { loi.signalements.splice(loi.signalements.indexOf(s), 1); signaler(m, s, garde); continue; }
     if (w.vie.reaction?.sorte !== 'prevenir' || w.vie.reaction.suit?.qui !== garde.p.id)
       w.vie.reaction = reagir(t, 'prevenir', [garde.x, garde.y], { activite: `court prévenir un garde`, bulle: '❗',
-        raison: `Quand ${w.p.genre === 'F' ? 'elle' : 'il'} a vu ${NOMS[s.crime]} · Alors ${w.p.genre === 'F' ? 'elle' : 'il'} court prévenir un garde (${garde.p.prenom})` }, { suit: suivre(garde.p.id) });
+        raison: `Quand ${pronom(w.p)} a vu ${NOMS[s.crime]} · Alors ${pronom(w.p)} court prévenir un garde (${garde.p.prenom})` }, { suit: suivre(garde.p.id) });
   }
 }
 
@@ -168,12 +169,12 @@ export function frapper(m: Monde): string {
   h.fiche.pv -= coupDe(j.fiche);
   if (userEpee(j.fiche)) m.evenements.push('Ton épée se brise.');
   const premier = !h.vie.reaction || h.vie.reaction.cible !== 'joueur';
-  if (h.fiche.pv <= 0) { assommer(h, t); if (h.p.role === 'bandit' && h.p.grade === 'chef') hautFait(m, 'a vaincu un chef de bande'); if (!defense && premier) crime(m, 'joueur', 'agression', [h.x, h.y], undefined); return `${h.p.prenom} tombe, assommé${h.p.genre === 'F' ? 'e' : ''}.`; }
+  if (h.fiche.pv <= 0) { assommer(h, t); if (h.p.role === 'bandit' && h.p.grade === 'chef') hautFait(m, 'a vaincu un chef de bande'); if (!defense && premier) crime(m, 'joueur', 'agression', [h.x, h.y], undefined); return `${h.p.prenom} tombe, assommé${accord(h.p)}.`; }
   // La riposte, la fuite, ou la surprise (la même règle que pour un coup de PNJ : `reagirALAttaque`).
   reagirALAttaque(m, h, 'joueur', false);
   const riposte = h.vie.reaction?.sorte === 'combat', surpris = h.vie.reaction?.sorte === 'surpris';
   if (premier && !defense) crime(m, 'joueur', 'agression', [h.x, h.y], h);
-  const il = h.p.genre === 'F' ? 'elle' : 'il';
+  const il = pronom(h.p);
   return `Tu frappes ${h.p.prenom} (${surpris ? `${il} est pris par surprise` : riposte ? `${il} se défend` : `${il} s'enfuit`}).`;
 }
 
@@ -205,10 +206,10 @@ export function combatsDuJoueur(m: Monde): void {
     const r = g.p.royaume, n = j.fiche.etoiles[r] ?? 0;
     if (!n || !pnjVoit(m, g, j.x, j.y)) continue;
     if (n >= 3 || j.enFuite[r]) {
-      if (!g.vie.reaction || g.vie.reaction.cible !== 'joueur') g.vie.reaction = reagir(t, 'combat', [j.x, j.y], { activite: 'poursuit le naufragé', bulle: '⚔', raison: `Quand ${g.p.genre === 'F' ? 'elle' : 'il'} voit un recherché · Alors ${g.p.genre === 'F' ? 'elle' : 'il'} le poursuit` }, { jusqua: t + REGLAGES.dureeJournee / 12, cible: 'joueur' });
+      if (!g.vie.reaction || g.vie.reaction.cible !== 'joueur') g.vie.reaction = reagir(t, 'combat', [j.x, j.y], { activite: 'poursuit le naufragé', bulle: '⚔', raison: `Quand ${pronom(g.p)} voit un recherché · Alors ${pronom(g.p)} le poursuit` }, { jusqua: t + REGLAGES.dureeJournee / 12, cible: 'joueur' });
     } else if (!m.sommation) {
       // Il vient jusqu'au joueur ; c'est à son contact qu'il le somme de se rendre (après les tests de la V2 : la sommation venait de loin).
-      if (g.vie.reaction?.sorte !== 'arrestation') g.vie.reaction = reagir(t, 'arrestation', [j.x, j.y], { activite: 'vient arrêter le naufragé', bulle: '✋', raison: `Quand ${g.p.genre === 'F' ? 'elle' : 'il'} voit un recherché · Alors ${g.p.genre === 'F' ? 'elle' : 'il'} va l'arrêter` }, { suit: suivre('joueur', AU_CONTACT) });
+      if (g.vie.reaction?.sorte !== 'arrestation') g.vie.reaction = reagir(t, 'arrestation', [j.x, j.y], { activite: 'vient arrêter le naufragé', bulle: '✋', raison: `Quand ${pronom(g.p)} voit un recherché · Alors ${pronom(g.p)} va l'arrêter` }, { suit: suivre('joueur', AU_CONTACT) });
     }
   }
   // Le garde qui vient arrêter le joueur (sa marche le suit) : à son contact, il le somme de se rendre.
@@ -299,7 +300,7 @@ export function volIci(m: Monde): { h: Habitant; quoi: 'bourse' | 'poule'; possi
 export function voler(m: Monde): string {
   const v = volIci(m);
   if (!v) return '';
-  const h = v.h, il = h.p.genre === 'F' ? 'elle' : 'il';
+  const h = v.h, il = pronom(h.p);
   if (!v.possible) return `${h.p.prenom} te voit venir : passe dans son dos.`;
   let texte: string;
   if (v.quoi === 'poule') { texte = volerPoule(m, h); if (m.economie.pouleChez !== 'joueur') return texte; }

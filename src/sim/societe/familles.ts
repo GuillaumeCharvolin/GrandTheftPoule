@@ -1,5 +1,6 @@
 // Les familles (S12, S13) : la mort et l'héritage, les maisons à vendre, les enfants qui partent, les couples,
 // les naissances, les lits de la taverne, les naufragés.
+import { accord } from '../mots';
 import { estRoi } from '../capacites';
 import { ROYAUMES_DE_LA_CARTE } from '../lieux';
 import { PNJ, type Pnj } from '../donnees';
@@ -53,7 +54,7 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
   // Sa place se libère (le conjoint du roi n'est pas une place qu'on annonce : elle disparaît).
   const pl = soc.places.find((x) => x.titulaire === h.p.id);
   if (pl) { pl.ancien = h.p.id; pl.titulaire = null; pl.libreDepuis = lireHeure(horloge).jour; if (pl.role === 'noblesse' && pl.grade === 'conjoint') soc.places.splice(soc.places.indexOf(pl), 1); }
-  noter(soc, horloge, `${nom(h)} est mort${h.p.genre === 'F' ? 'e' : ''} (${cause === 'vieillesse' ? 'de vieillesse' : cause === 'violence' ? 'de mort violente' : 'de faim'}, ${h.p.role}, ${Math.floor(ageDe(h, horloge))} ans)${heritiers.length ? ` ; ${heritiers.map(nom).join(', ')} hérite${heritiers.length > 1 ? 'nt' : ''}` : ''}`);
+  noter(soc, horloge, `${nom(h)} est mort${accord(h.p)} (${cause === 'vieillesse' ? 'de vieillesse' : cause === 'violence' ? 'de mort violente' : 'de faim'}, ${h.p.role}, ${Math.floor(ageDe(h, horloge))} ans)${heritiers.length ? ` ; ${heritiers.map(nom).join(', ')} hérite${heritiers.length > 1 ? 'nt' : ''}` : ''}`);
 }
 
 /** Quand une maison est à vendre · Si quelqu'un du royaume n'a pas de maison à soi et en a les moyens · Alors il l'achète (au trésor). */
@@ -83,7 +84,7 @@ export function enfantsQuiPartent(soc: Societe, habitants: Habitant[], horloge: 
     if (!vide) continue;
     vide.proprietaire = h.p.id;
     emmenager(soc, habitants, h, vide.id);
-    noter(soc, horloge, `${nom(h)}, devenu${h.p.genre === 'F' ? 'e' : ''} adulte, s'installe dans ${vide.nom} (la maison vide de ses parents)`);
+    noter(soc, horloge, `${nom(h)}, devenu${accord(h.p)} adulte, s'installe dans ${vide.nom} (la maison vide de ses parents)`);
   }
 }
 

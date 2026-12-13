@@ -2,6 +2,7 @@
 // vers le trône dans la ligne de la noblesse (roi → héritier → conjoint → chevaliers) : le favori (sans héritier ni conjoint, la
 // couronne va au chevalier que la cour apprécie le plus), le mariage, la force (écarter ceux qui sont devant ; un meurtre vu, c'est
 // le bannissement). La capture (un roi capturé pendant un raid) est en V2, avec la guerre.
+import { pronom } from './mots';
 import { nom, peutAgir, type Habitant } from './habitants';
 import { noter } from './loi';
 import type { Monde } from './monde';
@@ -52,7 +53,7 @@ export function marier(m: Monde, h: Habitant): string {
   acte(m.societe.relations, personne(h), { id: 'joueur', traits: m.joueur.fiche.traits }, 20, 'vous êtes mariés');
   const royal = h.p.role === 'noblesse' && (h.p.grade === 'roi' || h.p.grade === 'héritier');
   noter(m, `le naufragé épouse ${nom(h)}${royal ? ' : il entre dans la famille royale' : ''}`);
-  return `Tu épouses ${nom(h)}.${royal ? ` Tu entres dans la famille royale (${h.p.royaume}) : si ${h.p.genre === 'F' ? 'elle' : 'il'} règne et meurt sans héritier, la couronne te revient.` : ''}`;
+  return `Tu épouses ${nom(h)}.${royal ? ` Tu entres dans la famille royale (${h.p.royaume}) : si ${pronom(h.p)} règne et meurt sans héritier, la couronne te revient.` : ''}`;
 }
 
 /** Vaincre un chef de bande (un haut fait). */

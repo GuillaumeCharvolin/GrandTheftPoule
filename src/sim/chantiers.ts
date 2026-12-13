@@ -3,6 +3,7 @@
 // V2 (décidé après les tests de la V1) : plus de constructeur. Le chantier embauche des journaliers à la louée, les paie à l'heure,
 // sur place, avec sa caisse ; on va plus vite avec un meilleur outil. Ses ouvriers vont acheter les matières au marché du
 // royaume avec l'argent de la caisse et les rapportent ; ce que personne ne vend dans le royaume s'écrit sur l'ardoise.
+import { pronom } from './mots';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { effetFatigue } from './fiche';
 import type { Boutique, Economie } from './economie';
@@ -124,7 +125,7 @@ export function avancerChantiers(ch: Chantiers, eco: Economie, habitants: Habita
       if (!source) { eco.besoins.push({ boutique: b, objet: k }); continue; }
       const h = aLOuvrage().find((x) => x.vie.chantier!.porte === 0);
       if (!h || h24 < 8 || h24 >= REGLAGES.journee.finTravail - 1) continue;
-      const v = h.vie.chantier!, il = h.p.genre === 'F' ? 'elle' : 'il';
+      const v = h.vie.chantier!, il = pronom(h.p);
       v.porte = Math.min(b.caisse, Math.ceil(prixVente(eco, source, k) * n * 1.2)); b.caisse -= v.porte;
       h.eco.course = { but: 'materiaux', boutique: source, quoi: [k], combien: n, activite: `va chercher ${OBJETS[k].nom} pour le chantier (${source.nom})`,
         raison: `Quand le chantier (${c.nom}) manque de ${OBJETS[k].nom} · Si ${source.nom} en vend · Alors ${il} prend l'argent dans la caisse et va en acheter` };

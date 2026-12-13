@@ -1,5 +1,6 @@
 // L'économie (v0.5) : récolter, vendre, cuisiner, manger, la paie, l'impôt, la poule, les prix du jour.
 // S3 (ressources, recettes), S4 (paliers, sacs), S6 (faim, forme), S7 (l'œuf d'or, les prix par royaume, en trichant).
+import { pronom } from './mots';
 import { estCapitaine, payeParLeTresor, porteUneEpee, estRoi } from './capacites';
 import { aUnRoi, caserneDe, COMPTOIR, regionDu, ROYAUMES_DE_LA_CARTE, taverneDe } from './lieux';
 import { AU_TRAVAIL, RECOLTER, suivre, type Intention } from './cerveau';
@@ -306,7 +307,7 @@ const pourUnAutre = (h: Habitant, id: IdObjet): boolean => id === h.vie.commande
 
 /** Les courses : quand les créer (une mission, qui passe avant la journée). */
 function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number, habitants: Habitant[], t: number): void {
-  const e = h.eco, p = h.p, il = p.genre === 'F' ? 'elle' : 'il', roy = ROYAUME_DE(h);
+  const e = h.eco, p = h.p, il = pronom(p), roy = ROYAUME_DE(h);
   if (e.course || h.fiche.mort) return;
   const recolte = recolteDe(h);
   // Vendre sa récolte : en fin de journée de travail, ou quand le sac est plein.

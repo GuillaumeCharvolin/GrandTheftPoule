@@ -1,5 +1,6 @@
 // Les places (S9) : les annonces de la taverne, qui choisit pour une place, la chaise musicale, la louée, les migrations.
 // Chaque décision s'écrit « Quand · Si · Alors · Sinon » et se lit dans le journal (mode triche).
+import { accord } from '../mots';
 import { estCapitaine, estRoi } from '../capacites';
 import { type Pnj } from '../donnees';
 import { armurerieDe, rattacher, type Economie } from '../economie';
@@ -223,7 +224,7 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
     // Les chantiers embauchent (V2 : plus de constructeur ; payé à l'heure, c'est mieux que le bois ramassé à la main).
     for (const { h, c } of embaucher(soc.chantiers, eco, habitants, royaume, presents)) {
       presents.splice(presents.indexOf(h), 1);
-      noter(soc, horloge, `à la louée (${ref}), ${nom(h)} est embauché${h.p.genre === 'F' ? 'e' : ''} au chantier (${c.nom}) : ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure`);
+      noter(soc, horloge, `à la louée (${ref}), ${nom(h)} est embauché${accord(h.p)} au chantier (${c.nom}) : ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure`);
     }
     // Les autres prennent une commande qu'ils savent remplir à la main (décidé : n'importe qui peut prendre une commande).
     for (const h of presents) {

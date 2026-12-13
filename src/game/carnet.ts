@@ -1,5 +1,6 @@
 // Le carnet (touche Tab, v0.7) : six onglets (décidé, `16-interface.md` §4). Une mémoire, pas un manuel :
 // on n'y lit que ce qu'on a vu ou appris, avec où et quand.
+import { pronom } from '../sim/mots';
 import Phaser from 'phaser';
 import { COTE_VUE, ORIGINE_VUE, CASE_VUE } from '../sim/carnet';
 import { type Monde } from '../sim/monde';
@@ -106,7 +107,7 @@ export class PanneauCarnet {
           L.push(`${h.p.prenom.toUpperCase()} ${h.p.nom.toUpperCase()}${h.fiche.mort ? ' (mort)' : ''} — ${role}, ${h.p.royaume === 'hors' ? 'le comptoir' : h.p.royaume}, ${Math.floor(ageDe(h, m.horloge))} ans · rencontré ${f.rencontre}`);
           L.push(`   traits : ${f.traits.length ? f.traits.map((t) => nomTrait(t, h.p.genre)).join(', ') : 'rien de marquant'} (vu ${f.vueLe})`);
           const l = lien(m.societe.relations, h.p.id, 'joueur');
-          L.push(`   ${h.p.genre === 'F' ? 'elle' : 'il'} ${avisEnMots(l?.avis)}${l?.pourquoi && l.pourquoi !== 'ils se côtoient' ? ` (${l.pourquoi})` : ''}`);
+          L.push(`   ${pronom(h.p)} ${avisEnMots(l?.avis)}${l?.pourquoi && l.pourquoi !== 'ils se côtoient' ? ` (${l.pourquoi})` : ''}`);
           const liens = [...c.liens.values()].filter((x) => x.a === h.p.id || x.b === h.p.id);
           for (const x of liens) L.push(`   ${x.palier} avec ${nomDe(x.a === h.p.id ? x.b : x.a)} (${x.appris})`);
         }

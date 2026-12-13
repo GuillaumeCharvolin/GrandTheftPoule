@@ -3,6 +3,7 @@
 // ils assomment, ils ne tuent pas. Ils sont plus lents qu'un PNJ. Celui qui en voit un court prévenir un garde (le garde vient le tuer,
 // puis chacun se remet au travail) ; les gardes, les bandits, les courageux, les forts et les nobles armés l'attaquent eux-mêmes.
 // À l'aube, ils rentrent tous.
+import { pronom as il } from './mots';
 import { AU_CONTACT, reagir, suivre } from './cerveau';
 import { avancerLeLong, doitRecalculer, suivreDePres } from './marcher';
 import type { Monde } from './monde';
@@ -13,6 +14,7 @@ import { userEpee } from './economie';
 import type { Pt } from './geo';
 import { assommer, coupDe, estKo, noter } from './loi';
 import { present } from './presence';
+import { nom } from './habitants';
 import { REGLAGES } from './reglages';
 import { pnjVoit, versOu } from './vue';
 
@@ -27,8 +29,6 @@ export interface Monstre {
 
 const M = REGLAGES.monstres, L = REGLAGES.loi;
 export const monstresDe = (m: Monde): Monstre[] => (m.societe.monstres ??= []);
-const il = (h: Habitant) => (h.p.genre === 'F' ? 'elle' : 'il');
-const nom = (h: Habitant) => `${h.p.prenom} ${h.p.nom}`;
 /** Ceux qui s'en prennent à un monstre plutôt que de fuir : les gens d'armes (gardes, bandits, courageux, forts), les nobles armés. */
 const attaqueLesMonstres = (h: Habitant): boolean => homeDArmes(h) || nobleArme(h);
 

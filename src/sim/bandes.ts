@@ -2,6 +2,7 @@
 // La souffrance mène aux bandes ; un bandit qui a de quoi s'installer revient (décidé). L'embuscade est une décision du chef :
 // il emmène ses meilleurs sur un chemin ; ça tombe sur qui passe ; nettement plus forts → attaque (assommer, voler) ;
 // à égalité → péage ; plus faibles → rester caché. Les gardes arrêtent les bandits recherchés qu'ils voient.
+import { accord, pronom } from './mots';
 import type { Pt } from './geo';
 import { librePourUneMission, nom, peutAgir, placer, type Habitant } from './habitants';
 import { assommer, crime, estKo, forceDe, noter } from './loi';
@@ -47,7 +48,7 @@ export function misere(m: Monde): void {
     if (h.vie.chantier) { h.fiche.bourse += h.vie.chantier.porte; h.vie.chantier = null; } h.vie.bandeDepuis = lireHeure(m.horloge).jour;
     placer(h, soc.placeur, m.habitants.filter((x) => x.p.maison === camp.c).length);
     soc.stats.bandits++;
-    noter(m, `${nom(h)}, affamé${h.p.genre === 'F' ? 'e' : ''}, rejoint la bande (${camp.c.replace('camp_', '')}) (Quand ${h.p.genre === 'F' ? 'elle' : 'il'} a trop faim · Si ${h.p.genre === 'F' ? 'elle' : 'il'} n'a ni maison ni place · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} rejoint les bandits)`);
+    noter(m, `${nom(h)}, affamé${accord(h.p)}, rejoint la bande (${camp.c.replace('camp_', '')}) (Quand ${pronom(h.p)} a trop faim · Si ${pronom(h.p)} n'a ni maison ni place · Alors ${pronom(h.p)} rejoint les bandits)`);
   }
 }
 
@@ -114,14 +115,14 @@ export function avancerEmbuscades(m: Monde): void {
       if (!cible) continue;
       for (const o of la) if (o !== h && !o.vie.reaction?.cible) {
         if (cible === 'joueur') { o.vie.reaction = { ...h.vie.reaction!, sorte: 'combat', activite: 'attaque le naufragé', vers: [[m.joueur.x, m.joueur.y]], dernierCoup: 0 }; m.joueur.agresseurs.add(o.p.id); }
-        else { const y = m.habitants.find((q) => q.p.id === cible); if (y) engager(m, o, y, h.vie.reaction!.issue ?? 'voler', `Quand un des siens se bat · Alors ${o.p.genre === 'F' ? 'elle' : 'il'} s'y met aussi`); }
+        else { const y = m.habitants.find((q) => q.p.id === cible); if (y) engager(m, o, y, h.vie.reaction!.issue ?? 'voler', `Quand un des siens se bat · Alors ${pronom(o.p)} s'y met aussi`); }
       }
       // Et qui se bat contre l'un des siens est un adversaire.
     }
     for (const g of m.habitants) {
       const cible = g.vie.reaction?.cible;
       if (!cible || g.fiche.mort || estKo(g, t) || !e.membres.includes(cible)) continue;
-      for (const o of la) if (!o.vie.reaction?.cible) engager(m, o, g, 'voler', `Quand on attaque un des siens · Alors ${o.p.genre === 'F' ? 'elle' : 'il'} le défend`);
+      for (const o of la) if (!o.vie.reaction?.cible) engager(m, o, g, 'voler', `Quand on attaque un des siens · Alors ${pronom(o.p)} le défend`);
     }
     // Qui s'est éloigné peut retomber dessus en repassant (après les tests, déc. 2026 : on repassait sans que rien n'arrive).
     for (const id of [...e.vus]) {
@@ -151,13 +152,13 @@ export function avancerEmbuscades(m: Monde): void {
       if (force >= eux * B.attaque) {
         // L'attaque (après les tests de la V1 : un vrai combat, comme le joueur) : la bande se jette sur la victime, l'escorte se défend.
         for (const h of la) engager(m, h, v, 'voler', `Quand quelqu'un passe · Si la bande est plus forte · Alors elle attaque (${v.p.prenom})`);
-        for (const g of escorte) engager(m, g, la[0], 'arreter', `Quand des bandits attaquent · Alors ${g.p.genre === 'F' ? 'elle' : 'il'} défend ${v.p.prenom}`);
+        for (const g of escorte) engager(m, g, la[0], 'arreter', `Quand des bandits attaquent · Alors ${pronom(g.p)} défend ${v.p.prenom}`);
         crime(m, chef.p.id, 'agression', [v.x, v.y], v);
-        noter(m, `embuscade (${e.nom}) : la bande attaque ${nom(v)}${escorte.length ? ` (escorté${v.p.genre === 'F' ? 'e' : ''} par ${escorte.length} garde${escorte.length > 1 ? 's' : ''})` : ''}`);
+        noter(m, `embuscade (${e.nom}) : la bande attaque ${nom(v)}${escorte.length ? ` (escorté${accord(v.p)} par ${escorte.length} garde${escorte.length > 1 ? 's' : ''})` : ''}`);
       } else if (force >= eux * B.peage) {
         // Le péage : la bande surgit et lui barre la route ; il s'arrête ; il paie au contact (rien à distance).
         for (const h of la) if (!h.vie.reaction) h.vie.reaction = surgir(m, h, v.p.id, v.p.prenom);
-        v.vie.reaction = reagir(t, 'surpris', [v.x, v.y], { activite: "s'arrête : des bandits lui barrent la route", bulle: '😨', raison: `Quand des bandits surgissent · Si ${v.p.genre === 'F' ? 'elle' : 'il'} ne peut pas leur tenir tête · Alors ${v.p.genre === 'F' ? 'elle' : 'il'} s'arrête` }, { jusqua: t + (B.poursuite * REGLAGES.dureeJournee) / 24 });
+        v.vie.reaction = reagir(t, 'surpris', [v.x, v.y], { activite: "s'arrête : des bandits lui barrent la route", bulle: '😨', raison: `Quand des bandits surgissent · Si ${pronom(v.p)} ne peut pas leur tenir tête · Alors ${pronom(v.p)} s'arrête` }, { jusqua: t + (B.poursuite * REGLAGES.dureeJournee) / 24 });
       }
     }
     // Le péage, au contact : il paie ce qu'on lui demande, puis chacun reprend sa route.
@@ -205,7 +206,7 @@ export function arrestations(m: Monde): void {
     // (Après les tests de la V1 : un vrai combat.) Les gardes ne s'y jettent que s'ils sont les plus forts.
     if (gardes.some((g) => g.vie.reaction?.cible === b.p.id)) continue;
     if (gardes.reduce((s, g) => s + forceDe(g), 0) >= forceDe(b))
-      for (const g of gardes) if (!g.vie.reaction?.cible) engager(m, g, b, 'arreter', `Quand ${g.p.genre === 'F' ? 'elle' : 'il'} voit un bandit recherché · Si les gardes sont les plus forts · Alors ${g.p.genre === 'F' ? 'elle' : 'il'} l'arrête`);
+      for (const g of gardes) if (!g.vie.reaction?.cible) engager(m, g, b, 'arreter', `Quand ${pronom(g.p)} voit un bandit recherché · Si les gardes sont les plus forts · Alors ${pronom(g.p)} l'arrête`);
   }
 }
 

@@ -1,6 +1,7 @@
 // Le combat entre PNJ (après les tests de la V1, décidé : « le système simple du MVP, qui marchait très bien » : on s'approche,
 // on frappe, les points de vie baissent ; à 0, assommé ; les gardes se jettent sur leurs adversaires).
 // Le joueur se bat avec les mêmes coups (loi.ts). Hors des raids, on ne meurt pas en tombant ; dans un raid, une fois sur dix (décidé).
+import { pronom as il } from './mots';
 import type { Monde } from './monde';
 import type { Habitant } from './habitants';
 import { REGLAGES } from './reglages';
@@ -14,7 +15,6 @@ import { dansUnBuisson, pnjVoit } from './vue';
 const L = REGLAGES.loi;
 export type { Issue } from './cerveau';
 
-const il = (h: Habitant) => (h.p.genre === 'F' ? 'elle' : 'il');
 /** Celui qui rend les coups (les autres s'enfuient). Après les tests de la V2 (« tout le monde fuit quand on le bouscule ») : le garde,
  *  le bandit, le courageux, le fort se battent jusqu'au bout ; le peureux fuit tout de suite ; les autres rendent les coups tant qu'ils
  *  ont plus de la moitié de leurs forces, puis s'enfuient. */

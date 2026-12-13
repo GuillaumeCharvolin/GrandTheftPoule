@@ -211,7 +211,7 @@ export const vivants = (habitants: Habitant[]) => habitants.filter((h) => !h.fic
 export const quiPeuventAgir = (habitants: Habitant[], t: number): Habitant[] => habitants.filter((h) => peutAgir(h, t));
 
 
-export const il = (h: Habitant) => (h.p.genre === 'F' ? 'elle' : 'il');
+export { pronom as il } from '../mots';
 
 export const maisonA = (soc: Societe, id: string): Maison | undefined => soc.maisons.find((m) => m.proprietaire === id && !m.fonction);
 

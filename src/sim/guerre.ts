@@ -8,6 +8,7 @@
 // « la paix, c'est quand le roi le veut ») : chaque royaume s'use à la guerre (les jours, les pertes, les pillages), comme on s'use à
 // garder la poule ; un roi usé veut la paix, celui qui tient la poule aussi (il n'a plus rien à gagner) ; quand les deux la veulent, c'est
 // la paix. Pas de rançon ni de tribut (décidé : « pour l'instant »).
+import { accord, pronom as il } from './mots';
 import { estCapitaine, soldat, estRoi } from './capacites';
 import { aUnRoi, CAMPS_DE_LA_CARTE, caserneDe, ROYAUMES_DE_LA_CARTE, siegeDe } from './lieux';
 import { confier, reagir } from './cerveau';
@@ -51,7 +52,6 @@ export interface EtatGuerre {
 export const nouvelEtatDeGuerre = (): EtatGuerre => ({ guerres: [], raids: [], pouleHier: '', embuscades: {}, treves: {}, prochain: 1, journal: [], stats: { guerres: 0, paix: 0, raids: 0, prisonniers: 0, morts: 0, roisCaptures: 0, casses: 0 } });
 
 // ─── Qui est qui ───
-const il = (h: Habitant) => (h.p.genre === 'F' ? 'elle' : 'il');
 export const roiDe = (m: Monde, r: string): Habitant | undefined => vivants(m.habitants).find((h) => estRoi(h.p) && h.p.royaume === r && !h.fiche.prisonnier);
 /** Le roi d'un royaume, ou « joueur » s'il l'est. */
 export function idDuRoi(m: Monde, r: string): string | null {
@@ -430,7 +430,7 @@ export function escortes(m: Monde): void {
     const x = m.habitants.find((h) => h.p.id === pr.escorte);
     if (!x || !peutAgir(x, m.horloge.t)) {
       y.fiche.prisonnier = null; y.fiche.saufConduit = m.horloge.t + REGLAGES.dureeJournee / 4;
-      noter(m, `${nom(y)} est délivré${y.p.genre === 'F' ? 'e' : ''} en route (son escorte est tombée)`, false);
+      noter(m, `${nom(y)} est délivré${accord(y.p)} en route (son escorte est tombée)`, false);
       continue;
     }
     const cachot = cachotDe(m, pr.chez);

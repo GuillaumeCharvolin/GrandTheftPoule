@@ -1,6 +1,7 @@
 // Les habitants (v0.4) : les 153 PNJ de contenu/pnj.json, leur lit, leur travail, leur journée.
 // Le cerveau (S1) : une réaction passe avant une mission, qui passe avant la journée ; chaque décision
 // s'écrit « Quand · Si · Alors · Sinon » et garde sa raison (on la lit dans le mode triche).
+import { accord, pronom } from './mots';
 import { porteUneEpee } from './capacites';
 import { caserneDe, regionDu, ROYAUMES_DE_LA_CARTE, siegeDe, taverneDe } from './lieux';
 import { commercer, etatDeDepart, intentionDeCourse, prochainMarche, type Economie, type EtatEco } from './economie';
@@ -399,7 +400,7 @@ const VERBES: Record<Facon, [string, string, Sorte]> = {
 
 /** La journée commune (S1), règle par règle. */
 function journee(h: Habitant, heure: number): Intention {
-  const p = h.p, tr = h.travail, il = p.genre === 'F' ? 'elle' : 'il';
+  const p = h.p, tr = h.travail, il = pronom(p);
   const ici = (sorte: Sorte, activite: string, bulle: string, raison: string, vers: Pt): Intention => ({ sorte, activite, bulle, raison, vers: [vers], tournee: false });
   const finTravail = p.role === 'tavernier' ? 23 : 22;
   // Quand il fait nuit · Alors dormir chez soi.
@@ -457,7 +458,7 @@ function libererPoste(h: Habitant): void {
 function intentionDeCommande(h: Habitant, heure: number): Intention | null {
   const c = h.vie.commande;
   if (!c || heure < 8 || heure >= REGLAGES.journee.finTravail) return null;
-  const il = h.p.genre === 'F' ? 'elle' : 'il', nom = OBJETS[c.objet].nom;
+  const il = pronom(h.p), nom = OBJETS[c.objet].nom;
   if (compter(h.fiche.sac, c.objet) >= c.n || compter(h.fiche.sac, c.objet) >= OBJETS[c.objet].pile * 2)
     return { sorte: 'livre', activite: `livre une commande (${c.nom})`, bulle: '📦', raison: `Quand ${il} a de quoi remplir sa commande · Alors ${il} va la livrer (${c.nom})`, vers: [c.vers], tournee: false };
   return { sorte: 'ramasse', activite: `ramasse ${nom} (commande)`, bulle: '🪓', raison: `Quand ${il} a pris une commande à la louée (${c.n} ${nom} pour ${c.nom}) · Alors ${il} va les récolter à la main`, vers: [c.ou], tournee: false };
@@ -467,19 +468,19 @@ function intentionDeCommande(h: Habitant, heure: number): Intention | null {
 function intentionDeChantier(h: Habitant, heure: number): Intention | null {
   const c = h.vie.chantier;
   if (!c || heure < 8 || heure >= REGLAGES.journee.finTravail) return null;
-  const il = h.p.genre === 'F' ? 'elle' : 'il';
-  return { sorte: 'chantier', activite: `travaille au chantier (${c.nom})`, bulle: '🔨', raison: `Quand ${il} a été embauché${h.p.genre === 'F' ? 'e' : ''} à la louée · Alors ${il} travaille au chantier (${c.nom}), payé${h.p.genre === 'F' ? 'e' : ''} à l'heure`, vers: [c.point], tournee: false };
+  const il = pronom(h.p);
+  return { sorte: 'chantier', activite: `travaille au chantier (${c.nom})`, bulle: '🔨', raison: `Quand ${il} a été embauché${accord(h.p)} à la louée · Alors ${il} travaille au chantier (${c.nom}), payé${accord(h.p)} à l'heure`, vers: [c.point], tournee: false };
 }
 
 /** Le cerveau : une réaction > une mission > la journée. (Réactions et missions arrivent avec la loi et l'ardoise.) */
 function decider(h: Habitant, horloge: Horloge): Intention {
   const heure = (lireHeure(horloge).heure + decalageDe(h) + 24) % 24;
   // Assommé (v0.9) : il ne bouge plus jusqu'à ce qu'il revienne à lui.
-  if (h.fiche.koJusqua !== null && horloge.t < h.fiche.koJusqua) return { sorte: 'assomme', activite: 'assommé', bulle: '💫', raison: `Quand on l'a assommé · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste à terre`, vers: [], tournee: false };
+  if (h.fiche.koJusqua !== null && horloge.t < h.fiche.koJusqua) return { sorte: 'assomme', activite: 'assommé', bulle: '💫', raison: `Quand on l'a assommé · Alors ${pronom(h.p)} reste à terre`, vers: [], tournee: false };
   if (h.fiche.koJusqua !== null) { h.fiche.koJusqua = null; h.fiche.pv = Math.max(h.fiche.pv, Math.ceil(h.fiche.pvMax / 2)); }
   // Prisonnier de guerre : il reste au cachot de ceux qui l'ont pris (il n'en sort qu'à la paix, ou au bout de quelques jours).
   const pr = h.fiche.prisonnier;
-  if (pr && horloge.t < pr.jusqua) return { sorte: 'prisonnier', activite: `est prisonnier (${pr.chez})`, bulle: '⛓', raison: `Quand on l'a pris dans un raid · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste au cachot (${pr.chez})`, vers: [pr.ou], tournee: false };
+  if (pr && horloge.t < pr.jusqua) return { sorte: 'prisonnier', activite: `est prisonnier (${pr.chez})`, bulle: '⛓', raison: `Quand on l'a pris dans un raid · Alors ${pronom(h.p)} reste au cachot (${pr.chez})`, vers: [pr.ou], tournee: false };
   if (pr) { h.fiche.prisonnier = null; h.fiche.saufConduit = horloge.t + REGLAGES.dureeJournee / 4; }
   // Une réaction passe avant tout (décidé : réaction > mission > journée).
   const r = h.vie.reaction;

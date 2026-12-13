@@ -3,6 +3,7 @@
 // la gardent le plus longtemps) ; usé, on la vend au plus offrant (pas à la guilde, qui refuse). Le roi du royaume essaie de la
 // racheter, jusqu'à aller négocier lui-même. Le chef de bande la prend aux siens. On l'apprend par les yeux : celui qui la tient
 // l'emporte avec lui. Un roi qui l'a perdue écrit « retrouver la poule » sur l'ardoise : un haut fait.
+import { accord, pronom } from './mots';
 import { estRoi } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { confier, suivre } from './cerveau';
@@ -92,14 +93,14 @@ export function userPoule(m: Monde): void {
   const o = offres[0];
   if (o && (!marchand || o.prix >= marchand.fiche.bourse * 0.8 || h.p.role !== 'bandit')) m.poule.affaire = { sorte: 'vente', vendeur: h.p.id, acheteur: o.roi!.p.id, prix: o.prix, depuis: m.horloge.t };
   else if (marchand) m.poule.affaire = { sorte: 'vente', vendeur: h.p.id, acheteur: marchand.p.id, prix: Math.floor(marchand.fiche.bourse * 0.8), depuis: m.horloge.t };
-  if (m.poule.affaire) noterPoule(m, `${nom(h)}, usé${h.p.genre === 'F' ? 'e' : ''}, part vendre la poule à ${nom(m.habitants.find((x) => x.p.id === m.poule.affaire!.acheteur)!)}`);
+  if (m.poule.affaire) noterPoule(m, `${nom(h)}, usé${accord(h.p)}, part vendre la poule à ${nom(m.habitants.find((x) => x.p.id === m.poule.affaire!.acheteur)!)}`);
 }
 /** L'abandonner là où l'on est : un tas que le premier venu ramasse. */
 function abandonner(m: Monde, h: Habitant): void {
   const d = { n: m.economie.depots.prochain++, sorte: 'tombe' as const, nom: 'la poule abandonnée', point: [h.x, h.y] as Pt, sac: { taille: 'sac_marchand' as const, cases: Array(4).fill(null) }, bourse: 0, proprietaire: null, laissePar: h.p.id };
   m.economie.depots.liste.push(d);
   m.economie.pouleChez = `depot:${d.n}`; m.poule.usure = 0; m.poule.affaire = null;
-  noterPoule(m, `${nom(h)}, à bout, abandonne la poule (là où ${h.p.genre === 'F' ? 'elle' : 'il'} est)`);
+  noterPoule(m, `${nom(h)}, à bout, abandonne la poule (là où ${pronom(h.p)} est)`);
 }
 
 /** Chaque jour : le roi rachète la poule à qui la tient dans son royaume (décidé : il va négocier lui-même ; il prend l'argent au trésor) ;
@@ -146,7 +147,7 @@ export function affairesDeLaPoule(m: Monde): void {
   // Qui marche : le vendeur va à l'acheteur (une vente) ; le roi va au vendeur (un rachat).
   const marche = f.sorte === 'vente' ? v : a, cible = f.sorte === 'vente' ? a : v;
   marche.vie.mission = confier(f.sorte === 'vente' ? 'vendPoule' : 'rachetePoule', [cible.x, cible.y], [7, 21], { activite: f.sorte === 'vente' ? `va vendre la poule (à ${cible.p.prenom})` : `va racheter la poule (chez ${cible.p.prenom})`, bulle: '🐔',
-    raison: f.sorte === 'vente' ? `Quand ${marche.p.genre === 'F' ? 'elle' : 'il'} est usé${marche.p.genre === 'F' ? 'e' : ''} · Alors ${marche.p.genre === 'F' ? 'elle' : 'il'} va la vendre au plus offrant` : `Quand le roi sait qui tient la poule · Alors il va la racheter lui-même` }, { suit: suivre(cible.p.id) });
+    raison: f.sorte === 'vente' ? `Quand ${pronom(marche.p)} est usé${accord(marche.p)} · Alors ${pronom(marche.p)} va la vendre au plus offrant` : `Quand le roi sait qui tient la poule · Alors il va la racheter lui-même` }, { suit: suivre(cible.p.id) });
   if (Math.hypot(v.x - a.x, v.y - a.y) > 1.5) return;
   // Sur place : le roi paie (au trésor s'il y est, sinon de ce qu'il porte), le marchand de sa bourse ; un rachat n'est accepté que si l'offre est belle, ou le détenteur un peu usé.
   if (f.sorte === 'rachat' && !(f.prix >= prixPoule() * P.offreAcceptee || m.poule.usure >= P.usurePourVendre)) { fin(`${nom(v)} refuse de vendre la poule au roi ${a.p.prenom}`); return; }

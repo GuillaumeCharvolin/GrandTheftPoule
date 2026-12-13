@@ -30,7 +30,7 @@ Vendre sa récolte (le soir, ou sac plein), se ravitailler, livrer le surplus, a
 - **Le marchand libre** (déc. 2026, `prochainMarche`) : pas de tournée écrite ; à chaque marché il choisit le suivant (un autre royaume, pas en guerre avec le sien) par les prix (vendre ce qu'il porte, acheter de quoi revendre ailleurs) rapportés au temps de marche, s'il peut encore rentrer chez lui avant `marchandRentre` (22 h) ; sinon il rentre. Chargé, il **paie une escorte** (voir `pouvoir.md`).
 
 ## La faim et la forme
-La faim baisse chaque jour (`faimParJour`, × traits gourmand/sobre) ; on mange le meilleur repas du sac quand on descend sous un seuil ; affamé, on marche moins vite ; trop de jours affamé, on meurt. Les bandits ne descendent jamais sous un plancher (décidé). *À venir (décidé) : la fatigue (dormir, payer son lit) et la bière (moins fatigué, un peu nourri).*
+**La même règle pour tous, le joueur compris** (`fiche.ts`, décidé en déc. 2026) : la faim baisse chaque jour (`faimParJour`, × traits gourmand/sobre) ; un PNJ mange le meilleur repas du sac sous un seuil (le joueur, quand il veut : R) ; **le ventre vide, on marche moins vite et l'on perd sa forme** (la récolte avec) ; au bout d'un jour, on garde le souvenir de la faim ; **au bout de `joursAvantMort` jours, on en meurt** (le joueur aussi). Les bandits ne descendent jamais sous un plancher (décidé). **Récolter** : une seule formule pour tous (`recolteParHeure` : le geste du métier, ou à la main × l'outil × les traits × la forme et la fatigue).
 
 ## L'or : la poule, la paie, l'impôt
 - **La poule pond chaque matin chez qui la tient** (seule source d'or, `ponte`). Voir `poule-cour.md`.

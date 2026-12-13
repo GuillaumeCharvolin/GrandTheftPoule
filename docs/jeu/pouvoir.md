@@ -1,7 +1,7 @@
 # Le pouvoir : le roi, l'intendant (l'impôt), le capitaine (la paie, l'armurerie, la garde), les marchands
 
 **Code** : `societe/pouvoir.ts` (chantiers du roi, tournées de l'impôt, paie, armurerie, réserve de la garde, dépôts au trésor, tombes du royaume, marchands et ardoise), `ordres.ts` (le joueur chef), `economie.ts` (taux de l'impôt, armurerie).
-**Réglages** : `economie` (paie, franchise, taux, `joursEntreImpots`, armurerie), `garde` (réserve, `joursSansPaie`), `chantiers` (le roi qui bâtit).
+**Réglages** : `economie` (paie, franchise, taux, armurerie), `agenda.impot` (tous les… jours), `garde` (réserve, `joursSansPaie`), `chantiers` (le roi qui bâtit).
 
 ## Le trésor
 Dans le bâtiment où siège le roi (le château, le navire, le donjon). Il reçoit la poule (quand le roi la tient), l'impôt, le prix des places et des maisons ; il paie la garde, la noblesse, l'intendance, l'armurerie, les chantiers du roi. **On y dépose ce qu'on porte pour lui en y passant** (`deposerAuTresor`).
@@ -13,7 +13,7 @@ Dans le bâtiment où siège le roi (le château, le navire, le donjon). Il reç
 - *Retours V2* : les nobles ne bougent pas de la journée ; **leur trouver une vraie utilité** (à concevoir) ; aujourd'hui, les chevaliers sont des soldats (ils défendent et partent en raid).
 
 ## L'intendant : la tournée de l'impôt
-- Tous les `joursEntreImpots` jours, **le soir (19 h-minuit)**, l'intendant (escorté d'un garde) passe par les maisons du royaume, la taverne, les boutiques, dans l'ordre du chemin. **Il fait payer ceux qu'il trouve là** (une fois par semaine chacun ; le joueur aussi s'il est là) ; **qui n'est pas là ne paie pas** cette semaine. Une boutique paie sur ce qu'elle a en caisse au-delà de sa réserve.
+- Tous les `agenda.impot.tousLes` jours, **le soir (19 h-minuit)**, l'intendant (escorté d'un garde) passe par les maisons du royaume, la taverne, les boutiques, dans l'ordre du chemin. **Il fait payer ceux qu'il trouve là** (une fois par semaine chacun ; le joueur aussi s'il est là) ; **qui n'est pas là ne paie pas** cette semaine. Une boutique paie sur ce qu'elle a en caisse au-delà de sa réserve.
 - L'impôt : on donne ce qu'on a au-delà d'une franchise ; le taux suit la richesse du royaume. Le joueur roi le fixe (son intendant).
 - **Les tombes sans héritier** : un intendant va en chercher l'or et le rapporte au trésor.
 

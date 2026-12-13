@@ -7,6 +7,9 @@
 - **La V1 est construite** (l'île, les habitants, l'économie, les familles et les places, les gens, le pouvoir et le commerce, la loi et l'ombre, la poule et la cour).
 - **La V2 est en cours** (décidé : les fonctionnalités d'abord, l'équilibrage plus tard). Fait : la sauvegarde, le combat entre PNJ, la guerre (raids, prisonniers, usure, paix), le joueur roi ou capitaine, l'armurerie, les tombes et les coffres, la poule vendue à pied, les rôles du joueur, les chantiers sans constructeur.
 
+## Le tronc commun (déc. 2026) : fait
+Les six étapes de `docs/audit-complet.md` (une fiche, un cerveau, des actions communes, l'agenda, les lieux et capacités tirés des données, le ménage) ; les nouveautés se construisent dessus (`docs/jeu/noyau.md` §1). **Prochaine nouveauté décidée** : tous les marchands choisissent où poser leur étal ; puis la guilde.
+
 ## Les lots décidés (après la grosse session de test : `docs/retours-v2.md`)
 1. ✅ **Lot 0** : les documents courts (`docs/jeu/`), les scénarios dans le jeu.
 2. ✅ **L'éditeur de carte** (…/v0.3/editeur.html ; l'utilisateur reprend les cartes) (pour que l'utilisateur reprenne les chemins, les maisons, les ponts, les torches) : une page à part, avec les éléments du jeu ; il exporte les cartes de `docs/donnees/cartes/`.

@@ -16,11 +16,11 @@ Le jeu est un graphe : un système en touche d'autres. Pour travailler sur un sy
 | Fiche | Le système | Le code |
 |---|---|---|
 | `vision.md` | le jeu en une page : ce qu'on veut, ce qu'on ne fait pas | — |
-| `noyau.md` | les règles communes, l'horloge de la journée | `presence.ts`, `monde.ts` (`unPas`), `temps.ts`, `societe/index.ts` |
+| `noyau.md` | **le tronc commun** (la fiche, le cerveau, la marche, la touche E, l'agenda, les lieux, les capacités), les règles communes | `fiche.ts`, `cerveau.ts`, `marcher.ts`, `ici.ts`, `lieux.ts`, `capacites.ts`, `mots.ts`, `presence.ts`, `monde.ts` (`unPas`), `temps.ts`, `reglages.ts` (`agenda`, `plages`, `portees`) |
 | `liens.md` | **le graphe** : chaque arête entre deux systèmes, sa règle, son test | — |
 | `monde.md` | l'île, le terrain, les chemins, la vue, la nuit, les panneaux | `terrain.ts`, `chemins.ts`, `marcher.ts`, `vue.ts`, `lieux.ts`, `donnees.ts` |
-| `habitants.md` | les 153 PNJ, leur journée, le cerveau (réaction > mission > course > journée) | `habitants.ts` |
-| `economie.md` | les objets, récolter, fabriquer, les boutiques, les prix, la faim, la paie, l'impôt, l'or | `objets.ts`, `production.ts`, `economie.ts`, `depots.ts` |
+| `habitants.md` | les 153 PNJ, leur journée, le cerveau (réaction > mission > course > journée), le placeur | `habitants.ts`, `placeur.ts` |
+| `economie.md` | les objets, récolter, fabriquer, les boutiques, les prix, la faim, la paie, l'impôt, l'or | `objets.ts`, `production.ts`, `economie.ts`, `courses.ts`, `depots.ts` |
 | `commandes-chantiers.md` | l'ardoise des commandes, la louée, les chantiers | `ardoise.ts`, `chantiers.ts` |
 | `societe.md` | les âges, la mort et l'héritage, les maisons, les couples, les naissances, les places | `societe/` |
 | `gens.md` | les traits, les relations, parler, le carnet | `traits.ts`, `relations.ts`, `dialogue.ts`, `carnet.ts` |

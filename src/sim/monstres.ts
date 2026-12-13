@@ -11,7 +11,7 @@ import { pointPraticable, trouverChemin } from './chemins';
 import { homeDArmes, nobleArme } from './combat';
 import { userEpee } from './economie';
 import type { Pt } from './geo';
-import { assommer, degatsDe, estKo, noter } from './loi';
+import { assommer, coupDe, estKo, noter } from './loi';
 import { present } from './presence';
 import { REGLAGES } from './reglages';
 import { pnjVoit, versOu } from './vue';
@@ -150,7 +150,7 @@ export function avancerMonstres(m: Monde, dt: number): void {
     const d = Math.hypot(x.x - h.x, x.y - h.y);
     if (d > L.allonge || t - (r.dernierCoup ?? 0) < cadence) continue;
     r.dernierCoup = t;
-    x.pv -= degatsDe(h.fiche.traits, h.fiche.sac);
+    x.pv -= coupDe(h.fiche);
     userEpee(h.fiche); // l'épée s'use en frappant (décidé)
     if (!x.cible) x.cible = h.p.id;
     if (x.pv <= 0) tuer(m, x, nom(h));
@@ -192,7 +192,7 @@ export function frapperMonstre(m: Monde, x: Monstre): string {
   const j = m.joueur, t = m.horloge.t;
   if (t - j.dernierCoup < L.cadence * (REGLAGES.dureeJournee / 600)) return '';
   j.dernierCoup = t;
-  x.pv -= Math.max(1, degatsDe(j.fiche.traits, j.fiche.sac) - (j.fatigue < REGLAGES.fatigue.seuil ? 1 : 0));
+  x.pv -= coupDe(j.fiche);
   if (userEpee(j.fiche)) m.evenements.push('Ton épée se brise.');
   x.cible = 'joueur';
   if (x.pv <= 0) { tuer(m, x, 'le naufragé (toi)'); return 'Le monstre s\'effondre.'; }

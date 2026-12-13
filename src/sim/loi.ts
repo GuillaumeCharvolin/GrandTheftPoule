@@ -2,6 +2,7 @@
 // jusqu'au matin), le meurtre (banni du royaume). Un crime n'existe que s'il est vu : le témoin crie et court prévenir un garde
 // (on peut le rattraper). Les étoiles, à la GTA, par royaume (1 vol, 2 agression, 3 banni) ; l'alerte retombe, sauf le meurtre.
 // Le combat : des points de vie, des coups, 0 = assommé ; achever = tuer. Hors des raids, on ne meurt pas en tombant (décidé).
+import { estFatigue, type Fiche } from './fiche';
 import { AU_CONTACT, reagir, suivre } from './cerveau';
 import type { Monde } from './monde';
 import { ajouter, compter, type Sac } from './objets';
@@ -34,6 +35,8 @@ export const nouvelleLoi = (): Loi => ({ signalements: [], journal: [], stats: {
 export const pvMaxDe = (traits: string[]): number => L.pv + (a(traits, 'fort') ? L.fort : 0) - (a(traits, 'frêle') ? L.frele : 0) - (a(traits, 'vieux') ? L.vieux : 0);
 export const degatsDe = (traits: string[], sac: Sac): number => L.mains + (compter(sac, 'arme') > 0 ? L.arme : 0) + (a(traits, 'bretteur') ? 1 : 0) + (a(traits, 'fort') ? 1 : 0);
 /** La force (pour une rencontre résolue d'un coup : une embuscade, une arrestation) : ses points de vie et ses coups. */
+/** Un coup : ses mains (ou son épée), ses traits ; fatigué, un peu moins (la même règle pour tous). */
+export const coupDe = (f: Fiche): number => Math.max(1, degatsDe(f.traits, f.sac) - (estFatigue(f) ? 1 : 0));
 export const forceDe = (h: Habitant): number => (h.fiche.koJusqua ? 0 : h.fiche.pv + degatsDe(h.fiche.traits, h.fiche.sac) * 3);
 export const estKo = (h: Habitant, t: number): boolean => h.fiche.koJusqua !== null && t < h.fiche.koJusqua;
 
@@ -100,15 +103,19 @@ function signaler(m: Monde, s: Signalement, garde: Habitant): void {
     return;
   }
   if (s.criminel === 'joueur') {
-    const avant = m.joueur.fiche.etoiles[r] ?? 0;
-    m.joueur.fiche.etoiles[r] = Math.max(avant, n); m.joueur.fiche.fauteLe[r] = lireHeure(m.horloge).jour;
+    recherche(m.joueur.fiche, r, n, lireHeure(m.horloge).jour);
     if (m.joueur.fiche.etoiles[r] >= 3) bannir(m, r);
     m.evenements.push(`${'★'.repeat(m.joueur.fiche.etoiles[r])} Le garde ${garde.p.prenom} sait ce que tu as fait (${NOMS[s.crime]}) : tu es recherché dans ${r === 'hors' ? 'le comptoir' : `le royaume (${r})`}.`);
   } else {
     const c = m.habitants.find((h) => h.p.id === s.criminel);
-    if (c) c.fiche.etoiles[r] = Math.max(c.fiche.etoiles[r] ?? 0, n);
+    if (c) recherche(c.fiche, r, n, lireHeure(m.horloge).jour);
   }
   noter(m, `le garde ${garde.p.prenom} apprend ${NOMS[s.crime]} de ${nomDe(m, s.criminel)} (${r})`);
+}
+
+/** Recherché dans un royaume : ses étoiles (on garde la plus haute), et le jour de sa faute (l'alerte retombe à partir de là). */
+function recherche(f: Fiche, r: string, n: number, jour: number): void {
+  f.etoiles[r] = Math.max(f.etoiles[r] ?? 0, n); f.fauteLe[r] = jour;
 }
 
 /** Banni (décidé : poursuivi à vue, plus de commerce dans le royaume, plus de place ; libre dans les deux autres ; le roi peut pardonner). */
@@ -118,14 +125,14 @@ function bannir(m: Monde, r: string): void {
 }
 export const estBanni = (m: Monde, r: string): boolean => (m.joueur.fiche.etoiles[r] ?? 0) >= 3;
 
-/** Chaque jour : l'alerte retombe (une étoile tous les… jours sans nouvelle faute), sauf le bannissement (décidé). */
+/** Chaque jour : l'alerte retombe d'une étoile tous les… jours sans nouvelle faute, sauf le bannissement (décidé ; la même règle pour
+ *  tous, décidé en déc. 2026 : avant, celle des PNJ suivait le calendrier). */
 export function oublierFautes(m: Monde): void {
   const jour = lireHeure(m.horloge).jour;
-  for (const r of Object.keys(m.joueur.fiche.etoiles)) {
-    const n = m.joueur.fiche.etoiles[r];
-    if (n > 0 && n < 3 && jour - (m.joueur.fiche.fauteLe[r] ?? 0) >= L.joursPourOublier) { m.joueur.fiche.etoiles[r] = n - 1; m.joueur.fiche.fauteLe[r] = jour; }
+  for (const f of [m.joueur.fiche, ...m.habitants.map((h) => h.fiche)]) for (const r of Object.keys(f.etoiles)) {
+    const n = f.etoiles[r];
+    if (n > 0 && n < 3 && jour - (f.fauteLe[r] ?? 0) >= L.joursPourOublier) { f.etoiles[r] = n - 1; f.fauteLe[r] = jour; }
   }
-  for (const h of m.habitants) for (const r of Object.keys(h.fiche.etoiles)) if (h.fiche.etoiles[r] > 0 && h.fiche.etoiles[r] < 3 && jour % L.joursPourOublier === 0) h.fiche.etoiles[r]--;
 }
 
 const nomDe = (m: Monde, id: string) => (id === 'joueur' ? 'le naufragé' : (() => { const h = m.habitants.find((x) => x.p.id === id); return h ? `${h.p.prenom} ${h.p.nom}` : id; })());
@@ -156,7 +163,7 @@ export function frapper(m: Monde): string {
     return `Tu achèves ${h.p.prenom} ${h.p.nom}. ${defense ? '' : '(un meurtre)'}`;
   }
   // (Fatigué, on frappe moins fort : décidé après les tests de la V2.)
-  h.fiche.pv -= Math.max(1, degatsDe(j.fiche.traits, j.fiche.sac) - (j.fatigue < REGLAGES.fatigue.seuil ? 1 : 0));
+  h.fiche.pv -= coupDe(j.fiche);
   if (userEpee(j.fiche)) m.evenements.push('Ton épée se brise.');
   const premier = !h.vie.reaction || h.vie.reaction.cible !== 'joueur';
   if (h.fiche.pv <= 0) { assommer(h, t); if (h.p.role === 'bandit' && h.p.grade === 'chef') hautFait(m, 'a vaincu un chef de bande'); if (!defense && premier) crime(m, 'joueur', 'agression', [h.x, h.y], undefined); return `${h.p.prenom} tombe, assommé${h.p.genre === 'F' ? 'e' : ''}.`; }
@@ -180,7 +187,7 @@ export function combatsDuJoueur(m: Monde): void {
     if (h.fiche.mort || estKo(h, t) || !r || r.cible !== 'joueur') continue;
     if (Math.hypot(h.x - j.x, h.y - j.y) <= L.allonge && t - (r.dernierCoup ?? 0) >= cadence) {
       r.dernierCoup = t; j.agresseurs.add(h.p.id);
-      j.fiche.pv -= degatsDe(h.fiche.traits, h.fiche.sac);
+      j.fiche.pv -= coupDe(h.fiche);
       userEpee(h.fiche);
       if (j.fiche.pv <= 0) {
         // Dans un raid, qui tombe meurt une fois sur dix (décidé) ; le joueur aussi.

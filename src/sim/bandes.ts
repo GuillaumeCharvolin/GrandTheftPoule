@@ -8,6 +8,7 @@ import { assommer, crime, estKo, forceDe, noter } from './loi';
 import { engager, quandIlTombe } from './combat';
 import { AU_CONTACT, confier, reagir, suivre } from './cerveau';
 import { endroit } from './lieux';
+import { trouverChemin } from './chemins';
 import type { Monde } from './monde';
 import { REGLAGES } from './reglages';
 import { ageDe, annonces, maisonA, TAVERNES } from './societe';
@@ -86,8 +87,9 @@ export function deciderEmbuscades(m: Monde): void {
     if (m.habitants.some((g) => !g.fiche.mort && g.p.role === 'garde' && Math.hypot(g.x - lieu.x, g.y - lieu.y) < B.gardeProche)) continue;
     const membres = [chef, ...bande.filter((h) => h !== chef).sort((x, y) => forceDe(y) - forceDe(x)).slice(0, 2)];
     const fin = t + ((B.fin - B.debut) * REGLAGES.dureeJournee) / 24;
-    // Chacun son buisson, autour du lieu (sinon, au lieu même).
-    const cachettes: Pt[] = lieu.cachettes?.length ? lieu.cachettes : [[lieu.x, lieu.y]];
+    // Chacun son buisson, autour du lieu, parmi ceux qu'on atteint à pied (sinon, au lieu même).
+    const atteints = (lieu.cachettes ?? []).filter((c) => !!trouverChemin(m.navigation, [lieu.x, lieu.y], c));
+    const cachettes: Pt[] = atteints.length ? atteints : [[lieu.x, lieu.y]];
     membres.forEach((h, i) => { h.vie.mission = confier('embuscade', cachettes[i % cachettes.length], [B.debut, B.fin], { activite: `s'embusque (${lieu.nom})`, bulle: '🗡', raison: `Quand le chef le décide · Si aucun garde ne rôde · Alors la bande s'embusque, cachée dans les buissons autour du chemin (${lieu.nom})` }); });
     m.societe.embuscades.push({ camp, point: [lieu.x, lieu.y], cachettes, nom: lieu.nom, membres: membres.map((h) => h.p.id), jusqua: fin, vus: new Set() });
     noter(m, `${nom(chef)} emmène ${membres.length - 1} bandit${membres.length > 2 ? 's' : ''} s'embusquer (${lieu.nom})`);

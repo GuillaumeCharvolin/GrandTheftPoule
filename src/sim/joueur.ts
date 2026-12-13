@@ -1,12 +1,13 @@
 // Ce que le joueur fait : regarder, récolter, acheter et vendre, prendre une place ou une commande sur l'ardoise,
 // dormir chez soi, lire les panneaux, fabriquer.
+import { effetFatigue, plafondDuLit, type Lit } from './fiche';
 import { CARTE } from './donnees';
 import { acheterA, ouverte, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
 import { livrer, prendreCommandeJoueur, type Commande } from './ardoise';
 import { annonces, donnerPlaceAuJoueur, maisonA, personne, TAVERNES, type Annonce } from './societe';
 import { ajouter, changerDeSac, compter, meilleurOutil, OBJETS, place, retirer, type IdObjet, type TailleSac } from './objets';
 import { estLaLouee, lireHeure } from './temps';
-import { effetTrait, facteurTravail, nomTrait, pratiquer } from './traits';
+import { effetTrait, nomTrait, pratiquer } from './traits';
 import { noterJournal, voir, voirZone } from './carnet';
 import { acte } from './relations';
 import { cibleProche, crime, estBanni, estKo, temoins, volIci } from './loi';
@@ -16,7 +17,7 @@ import { manque as manqueAuChantier, pret as pretChantier, travaillerUneHeure, t
 import type { Habitant } from './habitants';
 import { endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
-import { rendementALaMain, rendementDe } from './production';
+import { recolteParHeure } from './production';
 import { recolteDuSol, Sol, solA, type BatimentPose, type Panneau, type PointDeVue } from './terrain';
 import { annoncer, quand, type Monde } from './monde';
 
@@ -89,11 +90,9 @@ export function recolterJoueur(m: Monde, dt: number): IdObjet | null {
   const j = m.joueur, id = recolteIci(m);
   if (!id || (j.recolte && j.recolte.id !== id)) { j.recolte = null; return null; }
   j.recolte ??= { id, progres: 0 };
-  // À sa place, avec le meilleur outil du sac ; ailleurs, à la main (lentement, décidé).
-  const E = REGLAGES.economie, parHeure = (aSaPlace(m) ? rendementDe(m.joueur.place!.place.role, id) : rendementALaMain(id)) * E.palier[aSaPlace(m) ? meilleurOutil(j.fiche.sac) : 0];
-  const role = m.joueur.place && RECOLTE[m.joueur.place.place.role]?.includes(id) ? m.joueur.place.place.role : 'journalier';
-  const heures = (dt * m.triche.vitesseTemps) / (REGLAGES.dureeJournee / 24);
-  j.recolte.progres += heures * parHeure * facteurTravail(j.fiche.traits, role) * fatigue(m);
+  // À sa place, avec le meilleur outil du sac ; ailleurs, à la main (lentement, décidé) : la règle commune.
+  const role = metierPour(m, id), heures = (dt * m.triche.vitesseTemps) / (REGLAGES.dureeJournee / 24);
+  j.recolte.progres += heures * recolteDuJoueurParHeure(m, id);
   // La pratique : à force de travailler à sa place, on y devient habile (v0.7).
   const gagne = pratiquer(j.fiche.traits, j.fiche.pratique, role, heures);
   if (gagne) annoncer(m, `Tu deviens ${nomTrait(gagne)} : ${effetTrait(gagne)}.`);
@@ -238,14 +237,13 @@ export function maisonIci(m: Monde): string | null {
 /** Dormir chez soi jusqu'au matin (on se repose : la vie se soigne en dormant, décidé). */
 /** Dormir à toute heure (après les tests, déc. 2026 : « on ne devrait pas avoir à attendre la nuit ») : on dort jusqu'à être reposé
  *  autant que ce lit le permet (un lit : tout ; un abri : beaucoup ; par terre : à moitié) ; la nuit, jusqu'au matin. */
-export const plafondDuLit = (lit: Monde['joueur']['lit']): number => (lit === 'maison' || lit === 'taverne' ? 100 : lit === 'abri' ? REGLAGES.fatigue.abri : REGLAGES.fatigue.parTerre);
-const pasSommeil = (m: Monde, lit: Monde['joueur']['lit']): string | null => {
+const pasSommeil = (m: Monde, lit: Lit | null): string | null => {
   const h = lireHeure(m.horloge).heure, nuit = h >= REGLAGES.vie.heureCoucher || h < 6;
-  return !nuit && m.joueur.fatigue >= plafondDuLit(lit) - 1 ? "Tu n'as pas sommeil (ici, tu ne te reposerais pas plus)." : null;
+  return !nuit && m.joueur.fiche.fatigue >= plafondDuLit(lit) - 1 ? "Tu n'as pas sommeil (ici, tu ne te reposerais pas plus)." : null;
 };
 export function dormir(m: Monde): string {
   const non = pasSommeil(m, 'maison'); if (non) return non;
-  m.joueur.dort = true; m.joueur.lit = 'maison';
+  m.joueur.dort = true; m.joueur.fiche.lit = 'maison';
   return 'Tu dors chez toi…';
 }
 /** Un lit à la taverne pour la nuit (décidé après les tests de la V2 : on paie la taverne pour dormir) : payé sur place, à la taverne. */
@@ -256,7 +254,7 @@ export function dormirALaTaverne(m: Monde, royaume: string): string {
   if (!tav) return "Pas de lit ici.";
   if (m.joueur.fiche.bourse < prix) return `Un lit coûte ${prix} œufs d'or : tu n'as pas de quoi (tu peux dormir par terre : N).`;
   m.joueur.fiche.bourse -= prix; tav.caisse += prix;
-  m.joueur.dort = true; m.joueur.lit = 'taverne';
+  m.joueur.dort = true; m.joueur.fiche.lit = 'taverne';
   return `Tu prends un lit à la taverne (${prix} œufs d'or) : tu dors…`;
 }
 /** Un abri tout proche (une grange, un abri, une paillasse : déc. 2026) : on y dort gratuitement, mieux que par terre. */
@@ -268,18 +266,18 @@ export function abriIci(m: Monde): { nom: string } | null {
 export function dormirParTerre(m: Monde): string {
   const abri = abriIci(m);
   const non = pasSommeil(m, abri ? 'abri' : 'terre'); if (non) return non;
-  m.joueur.dort = true; m.joueur.lit = abri ? 'abri' : 'terre';
+  m.joueur.dort = true; m.joueur.fiche.lit = abri ? 'abri' : 'terre';
   return abri ? `Tu dors à l'abri (${abri.nom}) : gratuit, et mieux que par terre.` : 'Tu dors par terre… (on se repose mal)';
 }
 /** Boire une bière (décidé après les tests de la V2) : moins fatigué, un peu nourri ; trop, et l'on est ivre. */
 export function boire(m: Monde): string {
   const j = m.joueur, F = REGLAGES.fatigue;
   if (!retirer(j.fiche.sac, 'biere', 1)) return "Tu n'as pas de bière.";
-  j.fatigue = Math.min(100, j.fatigue + F.biere); j.fiche.faim = Math.min(100, j.fiche.faim + (OBJETS.biere.nourrit ?? 0)); j.ivresse += 1;
+  j.fiche.fatigue = Math.min(100, j.fiche.fatigue + F.biere); j.fiche.faim = Math.min(100, j.fiche.faim + (OBJETS.biere.nourrit ?? 0)); j.ivresse += 1;
   return j.ivresse >= F.ivre ? 'Tu bois une bière… tu es ivre : tu vois flou, tu titubes.' : 'Tu bois une bière : ça requinque.';
 }
 /** Fatigué : moins bon dans ce qu'on fait (récolter, frapper, marcher). */
-export const fatigue = (m: Monde): number => (m.joueur.fatigue < REGLAGES.fatigue.seuil ? REGLAGES.fatigue.effet : 1);
+export const fatigue = (m: Monde): number => effetFatigue(m.joueur.fiche);
 
 // ─── Travailler (décidé après les tests de la V2 : une seule règle pour récolter et fabriquer : le temps file) ───
 /** Ce qu'on peut faire ici en travaillant : récolter, ou travailler au chantier. */
@@ -303,13 +301,11 @@ export function commencerTravail(m: Monde, jusqua: number): string {
 }
 /** À chaque pas du travail : la récolte avance (rendement × outil × traits × fatigue), ou les heures de chantier (payées). */
 export function avancerTravail(m: Monde, pas: number): void {
-  const j = m.joueur, tr = j.travail!, E = REGLAGES.economie, heures = pas / (REGLAGES.dureeJournee / 24);
+  const j = m.joueur, tr = j.travail!, heures = pas / (REGLAGES.dureeJournee / 24);
   const arreter = (pourquoi: string) => { tr.arret = pourquoi; j.occupeJusqua = m.horloge.t; };
   if (tr.sorte === 'recolte') {
-    const id = tr.id!, place = aSaPlace(m);
-    const role = j.place && RECOLTE[j.place.place.role]?.includes(id) ? j.place.place.role : 'journalier';
-    const parHeure = (place ? rendementDe(j.place!.place.role, id) : rendementALaMain(id)) * E.palier[place ? meilleurOutil(j.fiche.sac) : 0];
-    tr.progres += heures * parHeure * facteurTravail(j.fiche.traits, role) * fatigue(m);
+    const id = tr.id!, role = metierPour(m, id);
+    tr.progres += heures * recolteDuJoueurParHeure(m, id);
     const gagne = pratiquer(j.fiche.traits, j.fiche.pratique, role, heures);
     if (gagne) annoncer(m, `Tu deviens ${nomTrait(gagne)} : ${effetTrait(gagne)}.`);
     while (tr.progres >= 1) { tr.progres -= 1; if (!ajouter(j.fiche.sac, id, 1)) { arreter('ton sac est plein'); break; } tr.gain++; }
@@ -320,6 +316,27 @@ export function avancerTravail(m: Monde, pas: number): void {
     while (tr.progres >= 1) { tr.progres -= 1; const refus = travaillerUneHeure(c, j.fiche.traits, meilleurOutil(j.fiche.sac), j.fiche); if (refus) { arreter(refus); break; } tr.gain += REGLAGES.chantiers.paieHeure; }
   }
 }
+/** Le métier dont on a le geste pour cette récolte : sa place si c'est son métier, sinon « à la main » (comme un journalier). */
+const metierPour = (m: Monde, id: IdObjet): string => (m.joueur.place && RECOLTE[m.joueur.place.place.role]?.includes(id) ? m.joueur.place.place.role : 'journalier');
+/** Ce que le joueur récolte par heure ici (la règle commune : `recolteParHeure`). */
+function recolteDuJoueurParHeure(m: Monde, id: IdObjet): number {
+  const place = aSaPlace(m);
+  return recolteParHeure(place ? m.joueur.place!.place.role : null, id, place ? meilleurOutil(m.joueur.fiche.sac) : 0, m.joueur.fiche.traits, metierPour(m, id), fatigue(m));
+}
+/** Ce qu'on gagnera en travaillant d'ici à… heures (après les tests, déc. 2026 : on travaillait une heure pour rien) : des récoltes
+ *  (ce qui tient dans le sac), ou les œufs du chantier (s'il est prêt et que sa caisse paie). */
+export function estimerTravail(m: Monde, jusqua: number): { n: number; quoi: string } | null {
+  const w = travailIci(m);
+  if (!w) return null;
+  const heures = Math.max(0, jusqua - lireHeure(m.horloge).heure);
+  if (w.sorte === 'chantier') {
+    const n = pretChantier(w.c) ? Math.min(Math.floor(heures * fatigue(m)), Math.floor(w.c.boutique.caisse / REGLAGES.chantiers.paieHeure)) * REGLAGES.chantiers.paieHeure : 0;
+    return { n, quoi: "œufs d'or" };
+  }
+  const n = Math.min(Math.floor(heures * recolteDuJoueurParHeure(m, w.id)), place(m.joueur.fiche.sac, w.id));
+  return { n, quoi: OBJETS[w.id].nom };
+}
+
 /** Fin du travail : ce qu'on a gagné. */
 export function finirTravail(m: Monde): string {
   const tr = m.joueur.travail;
@@ -553,7 +570,7 @@ export function decouvrirCachees(m: Monde): void {
 export function pourquoiLent(m: Monde): string[] {
   const j = m.joueur, F = REGLAGES.fatigue, r: string[] = [];
   if (j.fiche.faim <= 0) r.push('affamé');
-  if (j.fatigue < F.seuil) r.push('fatigué');
+  if (j.fiche.fatigue < F.seuil) r.push('fatigué');
   if (j.ivresse >= F.ivre) r.push('ivre');
   const s = solA(m.terrain, j.x, j.y);
   const SOLS: Partial<Record<number, string>> = { [Sol.ForetDense]: 'la forêt dense', [Sol.Marais]: 'le marais', [Sol.Fosse]: 'la fosse', [Sol.Sable]: 'le sable' };

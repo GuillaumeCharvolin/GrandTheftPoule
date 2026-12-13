@@ -90,8 +90,10 @@ export function trouverChemin(nv: Navigation, a: Pt, b: Pt): Pt[] | null {
   if (!pa || !pb) return null;
   const s = celluleDe(nv, pa[0], pa[1]), cible = celluleDe(nv, pb[0], pb[1]);
   const cle = `${s}>${cible}`;
-  // On finit au point demandé s'il est praticable, sinon au centre de la cellule praticable la plus proche.
-  const fin = (c: Pt[]) => (praticable(nv, b[0], b[1]) ? [...c, b] : c);
+  // On finit au point demandé s'il est praticable, sinon au centre de la cellule praticable la plus proche. Toujours une copie : le
+  // chemin gardé en mémoire ne doit pas être vidé par celui qui marche dessus (bug trouvé en déc. 2026 : vers un point hors d'atteinte,
+  // le premier qui y allait vidait le chemin gardé, et tous les suivants restaient plantés).
+  const fin = (c: Pt[]) => (praticable(nv, b[0], b[1]) ? [...c, b] : [...c]);
   if (nv.cache.has(cle)) { const c = nv.cache.get(cle); return c ? fin(c) : null; }
   const res = aEtoile(nv, s, cible);
   if (nv.cache.size > 20000) nv.cache.clear();

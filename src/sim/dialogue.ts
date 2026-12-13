@@ -8,7 +8,7 @@ import { annoncer, quand, type Monde } from './monde';
 import { moi, taverneIci } from './joueur';
 import { OBJETS, type IdObjet } from './objets';
 import { REGLAGES } from './reglages';
-import { quiEstDevant } from './vue';
+import { peutVoir, quiEstDevant } from './vue';
 import { acte, avisDe, avisEnMots, lien, palier } from './relations';
 import { ageDe, annonces, personne, TAVERNES } from './societe';
 import { lireHeure } from './temps';
@@ -18,7 +18,9 @@ import { adoubementImpossible, mariageImpossible } from './cour';
 import { ordresPour, type Ordres } from './ordres';
 
 /** Le PNJ à qui l'on peut parler (tout près). */
-export const pnjProche = (m: Monde): Habitant | null => quiEstDevant(m, REGLAGES.porteeAction + 0.1);
+/** Quelqu'un à qui parler, devant soi : éveillé et conscient (après les tests, déc. 2026 : un assommé discutait ; un endormi ou un
+ *  assommé, on peut le voler ou le frapper, pas lui parler). */
+export const pnjProche = (m: Monde): Habitant | null => { const h = quiEstDevant(m, REGLAGES.porteeAction + 0.1); return h && peutVoir(m, h) ? h : null; };
 
 interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'pardon' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' }
 export interface Dialogue {

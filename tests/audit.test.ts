@@ -283,31 +283,31 @@ it('travailler en accéléré : le temps file, la récolte arrive ; la fatigue b
   // Un bois où l'on récolte à la main.
   const a = m.terrain.arbres.find((x) => x.sorte === 0 && (() => { m.joueur.x = x.x + x.r + 0.12; m.joueur.y = x.y; return recolteIci(m) === 'buche'; })())!;
   expect(a).toBeTruthy();
-  const f0 = m.joueur.fatigue;
+  const f0 = m.joueur.fiche.fatigue;
   console.log(commencerTravail(m, 17));
   for (let k = 0; k < 6000 && m.joueur.occupeJusqua !== null; k++) { avancer(m, 0.05, 0, 0); if (k % 100 === 0) await respirer(); }
   expect(m.joueur.occupeJusqua).toBeNull();
   expect(compter(m.joueur.fiche.sac, 'buche')).toBeGreaterThan(0);
-  expect(m.joueur.fatigue).toBeLessThan(f0);
-  console.log(`bûches : ${compter(m.joueur.fiche.sac, 'buche')} · fatigue ${f0} → ${Math.round(m.joueur.fatigue)}`);
+  expect(m.joueur.fiche.fatigue).toBeLessThan(f0);
+  console.log(`bûches : ${compter(m.joueur.fiche.sac, 'buche')} · fatigue ${f0} → ${Math.round(m.joueur.fiche.fatigue)}`);
   // La bière.
-  const f1 = m.joueur.fatigue; ajouter(m.joueur.fiche.sac, 'biere', 1); boire(m);
-  expect(m.joueur.fatigue).toBeGreaterThan(f1);
+  const f1 = m.joueur.fiche.fatigue; ajouter(m.joueur.fiche.sac, 'biere', 1); boire(m);
+  expect(m.joueur.fiche.fatigue).toBeGreaterThan(f1);
   // Le soir, un lit à la taverne : au réveil, reposé.
   while (lireHeure(m.horloge).heure < 21) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  m.joueur.fiche.bourse = 10; m.joueur.fatigue = 20;
+  m.joueur.fiche.bourse = 10; m.joueur.fiche.fatigue = 20;
   console.log(dormirALaTaverne(m, 'plaines'));
   for (let k = 0; k < 4000 && m.joueur.dort; k++) { avancer(m, 0.05, 0, 0); if (k % 200 === 0) await respirer(); }
   expect(m.joueur.dort).toBe(false);
-  expect(m.joueur.fatigue).toBe(100);
+  expect(m.joueur.fiche.fatigue).toBe(100);
   // Le jour, on peut dormir aussi (déc. 2026) : par terre, on se réveille reposé à moitié.
   const { dormirParTerre } = await import('../src/sim/joueur');
   while (lireHeure(m.horloge).heure < 10) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  m.joueur.fatigue = 30;
+  m.joueur.fiche.fatigue = 30;
   console.log(dormirParTerre(m));
   expect(m.joueur.dort).toBe(true);
   for (let k = 0; k < 4000 && m.joueur.dort; k++) { avancer(m, 0.05, 0, 0); if (k % 200 === 0) await respirer(); }
   expect(m.joueur.dort).toBe(false);
-  expect(Math.round(m.joueur.fatigue)).toBeGreaterThanOrEqual(REGLAGES.fatigue.parTerre - 1);
+  expect(Math.round(m.joueur.fiche.fatigue)).toBeGreaterThanOrEqual(REGLAGES.fatigue.parTerre - 1);
   expect(lireHeure(m.horloge).heure).toBeLessThan(16);
 }, 180_000);

@@ -4,7 +4,7 @@
 import type { Monde } from './monde';
 import type { Habitant } from './habitants';
 import { REGLAGES } from './reglages';
-import { assommer, degatsDe, estKo } from './loi';
+import { assommer, coupDe, estKo } from './loi';
 import { a } from './traits';
 import { compter } from './objets';
 import { userEpee } from './economie';
@@ -65,7 +65,7 @@ export function combatsEntrePnj(m: Monde): void {
     if (!y || y.fiche.mort || estKo(y, t) || t > r.jusqua) { x.vie.reaction = null; continue; }
     if (Math.hypot(x.x - y.x, x.y - y.y) > L.allonge || t - (r.dernierCoup ?? 0) < cadence) continue;
     r.dernierCoup = t;
-    y.fiche.pv -= degatsDe(x.fiche.traits, x.fiche.sac);
+    y.fiche.pv -= coupDe(x.fiche);
     userEpee(x.fiche); // l'épée s'use en frappant (décidé)
     if (y.fiche.pv <= 0) {
       // Dans un raid, qui tombe meurt une fois sur dix (décidé, la seule exception à « pas de hasard sur les conséquences »).

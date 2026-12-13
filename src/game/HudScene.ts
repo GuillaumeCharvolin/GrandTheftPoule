@@ -6,7 +6,7 @@ import { effacerSauvegarde } from './stockage';
 import { pnjProche } from '../sim/dialogue';
 import { devenir } from '../sim/ordres';
 import { portee, type Monde } from '../sim/monde';
-import { abriIci, pourquoiLent, reperesDuRole, travailIci, commencerTravail, dormirParTerre, dormirALaTaverne, porteFermeeIci, boutiqueFermeeProche, heuresDe, chantierIci, texteChantier, depotIci, sonEtalIci, texteDepot, aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
+import { abriIci, pourquoiLent, reperesDuRole, travailIci, commencerTravail, estimerTravail, dormirParTerre, dormirALaTaverne, porteFermeeIci, boutiqueFermeeProche, heuresDe, chantierIci, texteChantier, depotIci, sonEtalIci, texteDepot, aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
@@ -186,7 +186,7 @@ export class HudScene extends Phaser.Scene {
       `${m.economie.pouleChez === 'joueur' ? '🐔 ' : ''}🥚 ${oeufs(m.joueur.fiche.bourse)}`,
       // Les barres, toujours visibles (après les tests de la V2 : « une barre plutôt qu'une phrase » ; affamé, elle clignote).
       `❤ ${barre(m.joueur.fiche.pv / m.joueur.fiche.pvMax)}   🍲 ${f <= 0 && Math.floor(this.time.now / 400) % 2 ? '          ' : barre(f / 100)} ${f <= 35 ? faim : ''}`,
-      `💤 ${barre(m.joueur.fatigue / 100)} ${m.joueur.fatigue < REGLAGES.fatigue.seuil ? 'fatigué (va dormir : chez toi, à la taverne, dans un abri, ou par terre : N)' : ''}${m.joueur.ivresse >= REGLAGES.fatigue.ivre ? ' · 🍺 ivre' : ''}`,
+      `💤 ${barre(m.joueur.fiche.fatigue / 100)} ${m.joueur.fiche.fatigue < REGLAGES.fatigue.seuil ? 'fatigué (va dormir : chez toi, à la taverne, dans un abri, ou par terre : N)' : ''}${m.joueur.ivresse >= REGLAGES.fatigue.ivre ? ' · 🍺 ivre' : ''}`,
       (() => { const l = pourquoiLent(m); return l.length ? `🐢 tu avances moins vite : ${l.join(', ')}` : ''; })(),
       ...reperesDuRole(m).map((r) => `🧭 ${r.qui} : ${r.dir}${r.dist >= 1 ? ` (${r.dist} pas)` : ''}`),
       (() => { const r = ouSuisJe(m).royaume ?? ''; const n = m.joueur.fiche.etoiles[r] ?? 0; return n ? `${'★'.repeat(n)} ${n >= 3 ? 'banni' : 'recherché'} ici${m.joueur.enFuite[r] ? ' (en fuite)' : ''}` : ''; })(),
@@ -343,13 +343,17 @@ export class HudScene extends Phaser.Scene {
     this.fermerPanneaux();
     const h = lireHeure(this.monde.horloge).heure;
     const aller = (heure: number) => () => { this.fermerPanneaux(); this.dire(commencerTravail(this.monde, heure)); };
-    const choix = [{ texte: 'une heure', faire: aller(Math.min(23.9, Math.floor(h) + 1 + (h % 1))) }];
-    if (h < 12) choix.push({ texte: "jusqu'à midi", faire: aller(12) });
-    if (h < 18) choix.push({ texte: "jusqu'au soir (18 h)", faire: aller(18) });
-    if (h < 22) choix.push({ texte: "jusqu'à la nuit (22 h)", faire: aller(22) });
+    // Chaque durée dit ce qu'on y gagnera (à peu près) ; on ne propose que celles qui rapportent quelque chose (après les tests, déc. 2026).
+    const durees: [string, number][] = [['une heure', Math.min(23.9, Math.floor(h) + 1 + (h % 1))]];
+    if (h < 12) durees.push(["jusqu'à midi", 12]);
+    if (h < 18) durees.push(["jusqu'au soir (18 h)", 18]);
+    if (h < 22) durees.push(["jusqu'à la nuit (22 h)", 22]);
+    const choix: { texte: string; faire: () => void }[] = [];
+    for (const [texte, heure] of durees) { const e = estimerTravail(this.monde, heure); if (e && e.n >= 1) choix.push({ texte: `${texte} : ≈ ${e.n} ${e.quoi}`, faire: aller(heure) }); }
+    if (!choix.length) { const e = estimerTravail(this.monde, durees.at(-1)![1]); this.dire(w.sorte === 'chantier' ? `Le chantier ne te paierait rien aujourd'hui (${e && e.n === 0 ? 'il attend ses matières, ou sa caisse est vide' : 'il est trop tard'}).` : `Ici, tu ne récolterais rien d'ici ${durees.at(-1)![1]} h (${OBJETS[w.id].nom} : trop lent à la main, ou ton sac est plein).`); return; }
     choix.push({ texte: 'Fermer', faire: () => this.fermerPanneaux() });
     this.attente = new PanneauChoix(this, w.sorte === 'chantier' ? `🔨 Travailler au chantier (${w.c.nom})` : `⛏ Récolter ici (${OBJETS[w.id].nom})`,
-      `Le temps file pendant que tu travailles ; tu vois à la fin ce que tu as gagné.${w.sorte === 'chantier' ? ` ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure, payés sur place.` : ''} Fatigué, on travaille moins bien.`, choix);
+      `Le temps file pendant que tu travailles (≈ : ce que tu y gagneras).${w.sorte === 'chantier' ? ` ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure, payés sur place.` : ''} Fatigué, on travaille moins bien.`, choix);
   }
   /** La taverne : un lit pour la nuit. */
   prendreUnLit(royaume: string): void { this.fermerPanneaux(); this.dire(dormirALaTaverne(this.monde, royaume)); }

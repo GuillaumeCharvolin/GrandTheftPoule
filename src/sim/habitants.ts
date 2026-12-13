@@ -13,8 +13,8 @@ import { ajouterTrait, traitsDuDepart } from './traits';
 import { pvMaxDe } from './loi';
 import { recolteDuSol, vitesseSur, type BatimentPose, type Terrain } from './terrain';
 import { lireHeure, type Horloge } from './temps';
-import type { Fiche } from './fiche';
-import type { Intention, Mission, Reaction, Sorte, Suivi } from './cerveau';
+import { effetFatigue, fatiguer, reposer, type Fiche, type Lit } from './fiche';
+import { AU_TRAVAIL, RECOLTER, type Intention, type Mission, type Reaction, type Sorte, type Suivi } from './cerveau';
 import { avancerLeLong, doitRecalculer, suivreDePres } from './marcher';
 import { aVue } from './vue';
 
@@ -42,6 +42,8 @@ export interface Habitant {
   /** Le poste qu'il tient dans un lieu partagé (0 : le comptoir ; sinon un établi). */
   poste: { lieu: LieuDeTravail; i: number } | null;
   couchage: Pt; chezSoi: string;
+  /** La sorte de son lit (une maison, la taverne, un abri, par terre au camp) : elle fixe jusqu'où il se repose. */
+  litSorte: Lit;
   /** La taverne de son royaume : on y va à la louée (7 h-8 h) quand on cherche une place ou une commande. */
   taverne: Pt;
   travail: Travail | null;
@@ -110,7 +112,7 @@ import { decalageDe } from './presence';
 /** Ce qui sait placer quelqu'un dans le monde : son lit, son travail, sa soirée (v0.6 : on peut changer de maison, de place). */
 export interface Placeur {
   t: Terrain; nv: Navigation;
-  lit(maisonRef: string, cle: string, rang: number): { couchage: Pt; chezSoi: string } | null;
+  lit(maisonRef: string, cle: string, rang: number): { couchage: Pt; chezSoi: string; sorte: Lit } | null;
   travail(p: Pnj, couchage: Pt): Travail | null;
   soiree(p: Pnj, couchage: Pt, chezSoi: string): { point: Pt; nom: string };
   taverne(royaume: string): BatimentPose | undefined;
@@ -194,17 +196,17 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
     taverne: (r) => tavernes[r],
     lit(maisonRef, cle, rang) {
       const maison = bat(maisonRef);
-      if (maison) return { couchage: maison.type === 'maison' ? litDans(maison, rang) : dedans(maison, cle), chezSoi: maison.nom };
+      if (maison) return { couchage: maison.type === 'maison' ? litDans(maison, rang) : dedans(maison, cle), chezSoi: maison.nom, sorte: maison.type === 'taverne' || maison.type === 'auberge' ? 'taverne' : 'maison' };
       // Un camp de bandits (v0.9 : les nouveaux venus dorment près du feu).
       if (maisonRef.startsWith('camp_')) {
         const d0 = t.decors.find((d) => d.dort?.includes(cle));
         const feu = t.decors.find((d) => d.type === 'feu' && d.carte === maisonRef.replace('_', '-'));
-        if (!d0 && feu) return { couchage: praticable([feu.x + (hash(cle.length, rang) - 0.5) * 1.6, feu.y + 0.6 + hash(rang, cle.length) * 0.8], 3), chezSoi: 'le camp' };
+        if (!d0 && feu) return { couchage: praticable([feu.x + (hash(cle.length, rang) - 0.5) * 1.6, feu.y + 0.6 + hash(rang, cle.length) * 0.8], 3), chezSoi: 'le camp', sorte: 'terre' };
       }
       const d = t.decors.find((d) => d.dort?.includes(cle));
       const bt = t.bateaux.find((b) => b.dort?.includes(cle));
-      if (d) return { couchage: praticable([d.x, d.y + d.h / 2 + 0.1]), chezSoi: d.nom };
-      if (bt) return { couchage: praticable([bt.x, bt.y], 3), chezSoi: bt.nom };
+      if (d) return { couchage: praticable([d.x, d.y + d.h / 2 + 0.1]), chezSoi: d.nom, sorte: 'abri' };
+      if (bt) return { couchage: praticable([bt.x, bt.y], 3), chezSoi: bt.nom, sorte: 'abri' };
       return null;
     },
     travail(p, couchage) {
@@ -287,8 +289,8 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
 /** (Re)place quelqu'un : son lit (selon sa maison et son rang parmi ceux qui y dorment), son travail, sa soirée. */
 export function placer(h: Habitant, pl: Placeur, rang: number): void {
   const l = pl.lit(h.p.maison, h.p.id, rang);
-  if (l) { h.couchage = l.couchage; h.chezSoi = l.chezSoi; }
-  else if (!h.couchage) { introuvables.push(`${h.p.prenom} ${h.p.nom} : pas de lit (${h.p.maison})`); h.couchage = pl.praticable([50, 50], 5); h.chezSoi = 'dehors'; }
+  if (l) { h.couchage = l.couchage; h.chezSoi = l.chezSoi; h.litSorte = l.sorte; }
+  else if (!h.couchage) { introuvables.push(`${h.p.prenom} ${h.p.nom} : pas de lit (${h.p.maison})`); h.couchage = pl.praticable([50, 50], 5); h.chezSoi = 'dehors'; h.litSorte = 'terre'; }
   h.travail = pl.travail(h.p, h.couchage);
   h.soiree = pl.soiree(h.p, h.couchage, h.chezSoi);
   const tav = pl.taverne(h.p.royaume);
@@ -300,7 +302,7 @@ export function placer(h: Habitant, pl: Placeur, rang: number): void {
 export function nouvelHabitant(p: Pnj, pl: Placeur, rang: number, naissance: number, ou?: Pt, sansRien = false, traits: string[] = []): Habitant {
   const decalage = (hash(p.id.length * 3.3 + p.nom.length, p.prenom.charCodeAt(0) + p.id.charCodeAt(1)) - 0.5) * REGLAGES.journee.decalage;
   const h = {
-    p, x: 0, y: 0, regard: [0, 1] as Pt, poste: null, couchage: null as unknown as Pt, chezSoi: '', taverne: [0, 0] as Pt, travail: null, soiree: { point: [0, 0] as Pt, nom: '' }, intention: null,
+    p, x: 0, y: 0, regard: [0, 1] as Pt, poste: null, couchage: null as unknown as Pt, chezSoi: '', litSorte: 'maison' as Lit, taverne: [0, 0] as Pt, travail: null, soiree: { point: [0, 0] as Pt, nom: '' }, intention: null,
     chemin: [], etape: 0, pause: 0, aCalculer: false, decalage, ...etatDeDepart(p.role, p.oeufs, p.outil, sansRien, traits),
     vie: { naissance, enterre: false, derniereNaissance: -999, sansPlaceDepuis: 0, commande: null },
   } as Habitant;
@@ -354,7 +356,8 @@ function travailDeJournalier(t: Terrain, nv: Navigation, pres: Pt): Travail | nu
     if (l < d) { d = l; best = c; }
   }
   best ??= candidats[0] ?? null;
-  return best ? { nom: `${OBJETS[best.quoi].nom}, à la main`, facon: 'lieu', points: [best.p], recolte: best.quoi } : null;
+  // (Une copie du point : la liste des endroits est partagée par toute l'île ; la sauvegarde ne doit pas y voir un lien entre deux journaliers.)
+  return best ? { nom: `${OBJETS[best.quoi].nom}, à la main`, facon: 'lieu', points: [[best.p[0], best.p[1]]], recolte: best.quoi } : null;
 }
 
 /** Les endroits où l'on récolte à la main ce qui est à qui veut (où l'on peut se tenir), une fois pour toutes. */
@@ -550,9 +553,13 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
       budget--; h.aCalculer = false;
       h.chemin = trouverChemin(nv, [h.x, h.y], h.intention.vers[h.etape]) ?? [];
     }
-    // Avancer le long du chemin ; arrivé, une place à soi (personne ne se tient exactement sur quelqu'un).
+    // La fatigue (la même règle que le joueur) : on se repose dans son lit, on se fatigue éveillé (plus au travail).
+    const heures = dt / (REGLAGES.dureeJournee / 24), so = h.intention.sorte;
+    if (so === 'dort' && !h.chemin.length && Math.hypot(h.x - h.couchage[0], h.y - h.couchage[1]) < REGLAGES.journee.loinDuBut) { h.fiche.lit = h.litSorte; reposer(h.fiche, heures); }
+    else if (so !== 'assomme' && so !== 'prisonnier') fatiguer(h.fiche, heures, RECOLTER.has(so) || AU_TRAVAIL.has(so) || so === 'chantier');
+    // Avancer le long du chemin (fatigué, moins vite) ; arrivé, une place à soi (personne ne se tient exactement sur quelqu'un).
     const x0 = h.x, y0 = h.y, enRoute = h.chemin.length > 0;
-    avancerLeLong(h, nv.t, REGLAGES.vitesseMarchePnj * dt);
+    avancerLeLong(h, nv.t, REGLAGES.vitesseMarchePnj * dt * effetFatigue(h.fiche));
     if (enRoute && !h.chemin.length && !h.intention.suit) placeLibre(h, habitants, nv);
     h.regard = versOu(h.regard, h.x - x0, h.y - y0);
     // À son poste : au comptoir, on fait face à la porte (aux clients) ; à l'établi, à son ouvrage (dos à la porte).

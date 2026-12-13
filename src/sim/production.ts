@@ -4,6 +4,7 @@
 import { PNJ } from './donnees';
 import { OBJETS, type IdObjet } from './objets';
 import { REGLAGES } from './reglages';
+import { facteurTravail } from './traits';
 
 const E = REGLAGES.economie, B = E.besoins;
 
@@ -164,4 +165,11 @@ export function recolteDe(h: { p: { role: string; maison: string }; travail: { r
   if (h.p.role === 'bandit') return RECOLTE_BANDITS[h.p.maison] ?? [];
   if (h.p.role === 'herboriste') return CUEILLETTE;
   return h.travail?.recolte ? [h.travail.recolte] : RECOLTE[h.p.role] ?? [];
+}
+
+/** Combien on récolte d'une chose par heure (une seule règle, pour le joueur et les PNJ) : le geste de son métier (sinon, celui de qui en a
+ *  le métier), × le palier de l'outil (0 : à la main), × ses traits (habile, travailleur… dans le métier `metierDesTraits`), × sa forme. */
+export function recolteParHeure(metier: string | null, id: IdObjet, palier: number, traits: string[], metierDesTraits: string, forme: number): number {
+  const geste = (metier ? rendementDe(metier, id) : 0) || rendementALaMain(id);
+  return geste * E.palier[palier] * facteurTravail(traits, metierDesTraits) * forme;
 }

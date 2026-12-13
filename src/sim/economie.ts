@@ -1,7 +1,7 @@
 // L'économie (v0.5) : récolter, vendre, cuisiner, manger, la paie, l'impôt, la poule, les prix du jour.
 // S3 (ressources, recettes), S4 (paliers, sacs), S6 (faim, forme), S7 (l'œuf d'or, les prix par royaume, en trichant).
 import { AU_TRAVAIL, RECOLTER, suivre, type Intention } from './cerveau';
-import { nouvelleFiche, type Fiche } from './fiche';
+import { effetFatigue, nouvelleFiche, type Fiche } from './fiche';
 import { COFFRES, LIEUX_DE_TRAVAIL, POULE } from './donnees';
 import type { Pt } from './geo';
 import type { Habitant } from './habitants';
@@ -10,7 +10,7 @@ import { present } from './presence';
 import { coffreDe, nouveauxDepots, prendre, ranger, type Depot, type Depots } from './depots';
 import { ajouter, compter, meilleurRepas, OUTILS, PALIER_OUTIL, nouveauSac, OBJETS, place, placeEnGardantUneCase, repasDansLeSac, retirer, type IdObjet, type Sac } from './objets';
 import { REGLAGES } from './reglages';
-import { MODELES, PRIX_BASE, RECOLTE, recolteDe, rendementALaMain, rendementDe, stockNormal, type Recette } from './production';
+import { MODELES, PRIX_BASE, RECOLTE, recolteDe, recolteParHeure, stockNormal, type Recette } from './production';
 export { RECETTES, RECOLTE } from './production';
 import { a as aLeTrait, ajouterTrait, facteurFaim, facteurTravail, pratiquer } from './traits';
 import type { Terrain } from './terrain';
@@ -587,9 +587,8 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
       const pal = h.p.role === 'journalier' || so === 'ramasse' ? 0 : e.outil.palier;
       const heures = dt / (REGLAGES.dureeJournee / 24);
       for (const id of recolte) {
-        // Décidé : récolte = rendement du métier × palier de l'outil × forme (× les traits).
-        const rendement = rendementDe(h.p.role === 'bandit' ? h.p.maison : so === 'cueille' ? 'herboriste' : h.p.role, id) || rendementALaMain(id);
-        e.enCours += rendement * E.palier[pal] * e.forme * facteurTravail(h.fiche.traits, h.p.role) * heures;
+        // La même règle que pour le joueur : le geste du métier × l'outil × les traits × la forme.
+        e.enCours += recolteParHeure(h.p.role === 'bandit' ? h.p.maison : so === 'cueille' ? 'herboriste' : h.p.role, id, pal, h.fiche.traits, h.p.role, e.forme * effetFatigue(h.fiche)) * heures;
         const n = Math.floor(e.enCours);
         if (n > 0) { e.enCours -= n; compte(eco, `récolté ${id}`, ajouter(h.fiche.sac, id, Math.min(n, placeEnGardantUneCase(h.fiche.sac, id)))); }
       }

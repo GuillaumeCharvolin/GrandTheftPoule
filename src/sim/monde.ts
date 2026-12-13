@@ -1,6 +1,6 @@
 // Le monde : le terrain, le temps, les habitants, l'économie, la société, la loi, la poule ; le joueur qui y marche.
 // Un pas de l'île (`unPas`), le prologue. Ce que le joueur fait (acheter, récolter, l'ardoise, dormir…) est dans joueur.ts.
-import { avancerTravail, decouvrirCachees, finirTravail, plafondDuLit } from './joueur';
+import { avancerTravail, decouvrirCachees, finirTravail } from './joueur';
 import { interditAuJoueur } from './joueur';
 import { construireNavigation, type Navigation } from './chemins';
 import { creerEconomie, etalDuJoueur, vieEconomique, type Economie } from './economie';
@@ -23,7 +23,7 @@ import { marcher, placeLibre, type Corps } from './marcher';
 import { REGLAGES } from './reglages';
 import { versOu } from './vue';
 import { CARTE } from './donnees';
-import { nouvelleFiche, type Fiche } from './fiche';
+import { effetFatigue, fatiguer, nouvelleFiche, plafondDuLit, reposer, type Fiche } from './fiche';
 import { construireTerrain, Sol, solA, type PointDeVue, type Terrain } from './terrain';
 
 /** Le naufragé arrive sur la plage d'arrivée, au sud des plaines (décidé). */
@@ -47,7 +47,7 @@ export interface Monde {
     /** Une récolte à la main en cours (on tient E) : sa progression, de 0 à 1. */
     recolte: { id: IdObjet; progres: number } | null;
     /** La fatigue (100 : reposé ; décidé après les tests de la V2), le lit de la nuit, l'ivresse (en bières). */
-    fatigue: number; lit?: 'maison' | 'taverne' | 'abri' | 'terre' | null; ivresse: number;
+    ivresse: number;
     /** Un travail en cours (le temps file : récolter, ou travailler au chantier, jusqu'à une heure choisie). */
     travail?: { sorte: 'recolte' | 'chantier'; id?: IdObjet; chantier?: number; progres: number; gain: number; arret?: string } | null;
     /** Les portes de maisons qu'il a crochetées (jusqu'à quand elles restent ouvertes pour lui) ; ce qu'il est en train de faire (l'écran le dit). */
@@ -118,7 +118,7 @@ export function creerMonde(graine?: number): Monde {
     graine,
     terrain, navigation, habitants, economie, societe, horloge: nouvelleHorloge(),
     // Le naufragé : rien dans les poches, pas un œuf (décidé : on débarque sans rien).
-    joueur: { ...p, fiche: ficheDuNaufrage(), regard: [0, -1] as Pt, enHaut: null, fatigue: 100, ivresse: 0, recolte: null, place: null, dort: false, occupeJusqua: null, attend: false, aSonPoste: 0, joursAbsent: 0, carnet: nouveauCarnet(), dernierCoup: 0, agresseurs: new Set(), enFuite: {} },
+    joueur: { ...p, fiche: ficheDuNaufrage(), regard: [0, -1] as Pt, enHaut: null, ivresse: 0, recolte: null, place: null, dort: false, occupeJusqua: null, attend: false, aSonPoste: 0, joursAbsent: 0, carnet: nouveauCarnet(), dernierCoup: 0, agresseurs: new Set(), enFuite: {} },
     poule: nouvellePoule(),
     sommation: null, embuscade: null, heureLoi: -1, enPrologue: false,
     triche: { actif: false, vitesseTemps: 1, fantome: false, course: 1, vues: false },
@@ -160,7 +160,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     // Assommé : le temps file jusqu'à ce qu'il revienne à lui (v0.9).
     if (m.joueur.fiche.koJusqua !== null && m.horloge.t >= m.joueur.fiche.koJusqua) { m.joueur.fiche.koJusqua = null; m.joueur.fiche.pv = Math.ceil(m.joueur.fiche.pvMax / 2); break; }
     // Le réveil (après les tests, déc. 2026) : reposé autant que le lit le permet ; la nuit, on dort jusqu'au matin.
-    if (m.joueur.dort) { const h = lireHeure(m.horloge).heure, nuit = h >= REGLAGES.vie.heureCoucher || h < 6; if (!nuit && m.joueur.fatigue >= plafondDuLit(m.joueur.lit) - 0.5) { m.joueur.dort = false; seReveiller(m); break; } }
+    if (m.joueur.dort) { const h = lireHeure(m.horloge).heure, nuit = h >= REGLAGES.vie.heureCoucher || h < 6; if (!nuit && m.joueur.fiche.fatigue >= plafondDuLit(m.joueur.fiche.lit) - 0.5) { m.joueur.dort = false; seReveiller(m); break; } }
     if (m.joueur.travail && m.joueur.occupeJusqua !== null) avancerTravail(m, pas);
     if (m.joueur.occupeJusqua !== null && m.horloge.t >= m.joueur.occupeJusqua) { m.joueur.occupeJusqua = null; m.joueur.attend = false; m.joueur.occupation = null; if (m.joueur.travail) annoncer(m, finirTravail(m)); if (m.joueur.fiche.prisonnier) { m.joueur.fiche.prisonnier = null; m.joueur.fiche.saufConduit = m.horloge.t + REGLAGES.dureeJournee / 4; m.evenements.push('⛓ On te relâche : tu as quelques heures pour rentrer chez toi.'); } break; }
     sonPoste(m, pas);
@@ -182,7 +182,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     m.joueur.recolte = null; m.joueur.auChantier = null; // on s'arrête de récolter (ou de travailler) en bougeant
     // Affamé, on avance moins vite.
     const F = REGLAGES.fatigue;
-    const faible = (m.joueur.fiche.faim <= 0 ? REGLAGES.economie.lenteurAffame : 1) * (m.joueur.fatigue < F.seuil ? F.effet : 1) * (m.joueur.ivresse >= F.ivre ? F.effetIvre : 1);
+    const faible = (m.joueur.fiche.faim <= 0 ? REGLAGES.economie.lenteurAffame : 1) * effetFatigue(m.joueur.fiche) * (m.joueur.ivresse >= F.ivre ? F.effetIvre : 1);
     marcher(m.terrain, m.joueur, dx, dy, dt, (m.triche.actif ? m.triche.course : 1) * faible, m.triche.actif && m.triche.fantome, interditAuJoueur(m));
   }
 }
@@ -224,8 +224,8 @@ export function unPas(m: Monde, pas: number): void {
   // Le joueur a faim, comme tout le monde ; dormir le soigne. Il fatigue éveillé (plus en travaillant) ; l'ivresse se dissipe.
   m.joueur.fiche.faim = Math.max(0, m.joueur.fiche.faim - (REGLAGES.economie.faimParJour * pas) / REGLAGES.dureeJournee);
   const F = REGLAGES.fatigue, heures = pas / (REGLAGES.dureeJournee / 24);
-  if (!m.joueur.dort) m.joueur.fatigue = Math.max(0, m.joueur.fatigue - F.parHeure * heures * (m.joueur.travail ? F.enTravaillant : 1));
-  else m.joueur.fatigue = Math.max(m.joueur.fatigue, Math.min(plafondDuLit(m.joueur.lit), m.joueur.fatigue + F.repos * heures)); // en dormant, jusqu'au plafond du lit
+  if (!m.joueur.dort) fatiguer(m.joueur.fiche, heures, !!m.joueur.travail);
+  else reposer(m.joueur.fiche, heures); // en dormant, jusqu'au plafond du lit
   if (m.joueur.ivresse > 0) m.joueur.ivresse = Math.max(0, m.joueur.ivresse - heures / F.degrise);
   if (m.joueur.dort) m.joueur.fiche.pv = m.joueur.fiche.pvMax;
 }
@@ -247,8 +247,8 @@ function seReveiller(m: Monde): void {
   const j = m.joueur, F = REGLAGES.fatigue;
   // (Le repos se prend en dormant, jusqu'au plafond du lit : un lit, un abri — grange, abri, paillasse, gratuit —, par terre ; déc. 2026.)
   void F;
-  if (j.lit === 'terre') annoncer(m, 'Tu as dormi par terre : tu te reposes mal.');
-  j.lit = null;
+  if (j.fiche.lit === 'terre') annoncer(m, 'Tu as dormi par terre : tu te reposes mal.');
+  j.fiche.lit = null;
 }
 
 /** Le prologue (V1, décidé) : l'île vit sans le joueur pendant… jours (« une à deux années ») ; quand le naufragé arrive, à 7 h,

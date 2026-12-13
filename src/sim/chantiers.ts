@@ -3,6 +3,7 @@
 // V2 (décidé après les tests de la V1) : plus de constructeur. Le chantier embauche des journaliers à la louée, les paie à l'heure,
 // sur place, avec sa caisse ; on va plus vite avec un meilleur outil. Ses ouvriers vont acheter les matières au marché du
 // royaume avec l'argent de la caisse et les rapportent ; ce que personne ne vend dans le royaume s'écrit sur l'ardoise.
+import { effetFatigue } from './fiche';
 import type { Boutique, Economie } from './economie';
 import { prixVente, venteDans } from './economie';
 import type { Pt } from './geo';
@@ -131,7 +132,7 @@ export function avancerChantiers(ch: Chantiers, eco: Economie, habitants: Habita
     // Le travail : de 8 h à la fin de la journée, sur place, quand les matières sont là ; payé à l'heure par la caisse.
     if (pret(c) && h24 >= 8 && h24 < REGLAGES.journee.finTravail) for (const h of aLOuvrage()) {
       if (b.caisse < C.paieHeure || c.heures <= 0) break;
-      c.heures -= vitesse(h.fiche.traits, h.eco.outil.palier);
+      c.heures -= vitesse(h.fiche.traits, h.eco.outil.palier) * effetFatigue(h.fiche);
       if (h.eco.outil.palier > 0) { h.eco.outil.usure -= 1; if (h.eco.outil.usure <= 0) h.eco.outil = { palier: 0, usure: 0 }; }
       b.caisse -= C.paieHeure; h.fiche.bourse += C.paieHeure; h.eco.gagne += C.paieHeure;
     }

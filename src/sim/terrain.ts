@@ -54,7 +54,7 @@ export interface Decor {
   carte: string; ref?: string; travail?: string; dort?: string[];
 }
 /** Un point nommé de la carte, sans rien de construit (le lac où l'on pêche, une embuscade…). */
-interface Repere { nom: string; x: number; y: number; carte: string; ref?: string; travail?: string; /** L'embuscade : où la bande attend, cachée (déc. 2026). */ cachette?: Pt }
+interface Repere { nom: string; x: number; y: number; carte: string; ref?: string; travail?: string; /** L'embuscade : les buissons tout autour, où la bande attend, cachée. */ cachettes?: Pt[] }
 /** Une parcelle : un champ, une fosse, la carrière, une place. */
 interface Parcelle { nom: string; sorte: 'champ' | 'fosse' | 'carriere' | 'place'; carte: string; forme: Pt[] }
 interface Bateau { x: number; y: number; grand: boolean; nom: string; carte: string; ref?: string; dort?: string[] }
@@ -405,23 +405,32 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
     }
   }
 
-  // Les cachettes des embuscades (après les tests, déc. 2026 : « le bandit attend pile sur la route ») : à un pas du chemin, à couvert
-  // si possible (sous les arbres, en forêt) ; la bande y attend, cachée, et tombe sur qui passe sur le chemin.
+  // Les buissons des embuscades (après les tests, déc. 2026 : « les buissons doivent entourer le spot ») : quelques buissons épais tout
+  // autour du lieu, de part et d'autre du chemin, à couvert si possible (sous les arbres, en forêt) ; chaque bandit attend dans le sien.
   const t0 = { x0, y0, n, tuile: T, sol, obstacle } as unknown as Terrain;
   const SUR_CHEMIN = new Set<number>([Sol.Route, Sol.Chemin, Sol.Sentier, Sol.Place, Sol.Pont]);
   const libreIci = (x: number, y: number) => [[-0.07, -0.07], [0.07, -0.07], [-0.07, 0.07], [0.07, 0.07]].every(([a, b]) => !bloque(t0, x + a, y + b) && !EAU.has(solA(t0, x + a, y + b)));
+  const B = REGLAGES.bandes;
   for (const r of reperes) {
     if (r.travail !== 'embuscade') continue;
-    let best: Pt | null = null, bs = -Infinity;
-    for (let k = 0; k < 24; k++) for (const d of [1.0, 1.25, 1.5]) {
-      const x = r.x + Math.cos((k * Math.PI) / 12) * d, y = r.y + Math.sin((k * Math.PI) / 12) * d;
+    const possibles: { p: Pt; score: number; a: number }[] = [];
+    for (let k = 0; k < 24; k++) for (const d of B.buissonsA) {
+      const a = (k * Math.PI) / 12, x = r.x + Math.cos(a) * d, y = r.y + Math.sin(a) * d;
       if (!libreIci(x, y) || SUR_CHEMIN.has(solA(t0, x, y))) continue;
-      if ([0, 1, 2, 3, 4, 5, 6, 7].some((q) => SUR_CHEMIN.has(solA(t0, x + Math.cos((q * Math.PI) / 4) * 0.5, y + Math.sin((q * Math.PI) / 4) * 0.5)))) continue;
-      const couvert = arbres.filter((a) => Math.hypot(a.x - x, a.y - y) < 0.9).length + (FORETS.has(solA(t0, x, y)) ? 2 : 0);
-      const score = couvert - Math.abs(d - 1.25);
-      if (score > bs) { bs = score; best = [x, y]; }
+      if ([0, 1, 2, 3, 4, 5, 6, 7].some((q) => SUR_CHEMIN.has(solA(t0, x + Math.cos((q * Math.PI) / 4) * B.bordDuChemin, y + Math.sin((q * Math.PI) / 4) * B.bordDuChemin)))) continue;
+      const couvert = arbres.filter((t) => Math.hypot(t.x - x, t.y - y) < 0.9).length + (FORETS.has(solA(t0, x, y)) ? 2 : 0);
+      possibles.push({ p: [x, y], score: couvert - Math.abs(d - B.buissonsA[1]), a });
     }
-    if (best) { r.cachette = best; decors.push({ type: 'cachette', x: best[0], y: best[1], w: 0.35, h: 0.3, nom: 'Un buisson épais', carte: r.carte }); }
+    // Les meilleurs, chacun d'un côté différent (au moins… de ses voisins, et à un autre angle) : ils entourent le lieu.
+    possibles.sort((u, v) => v.score - u.score);
+    const pris: { p: Pt; a: number }[] = [];
+    for (const c of possibles) {
+      if (pris.length >= B.buissons) break;
+      if (pris.some((q) => Math.hypot(q.p[0] - c.p[0], q.p[1] - c.p[1]) < B.ecartBuissons || Math.abs(Math.atan2(Math.sin(q.a - c.a), Math.cos(q.a - c.a))) < Math.PI / 3)) continue;
+      pris.push(c);
+    }
+    r.cachettes = pris.map((c) => c.p);
+    for (const c of pris) decors.push({ type: 'cachette', x: c.p[0], y: c.p[1], w: 0.35, h: 0.3, nom: 'Un buisson épais', carte: r.carte });
   }
   return { x0, y0, n, tuile: T, sol, obstacle, batiments, decors, arbres, pics, pointsDeVue, panneaux, bateaux, reperes, parcelles, portes, torches: carte.torches ?? [], cachees };
 }

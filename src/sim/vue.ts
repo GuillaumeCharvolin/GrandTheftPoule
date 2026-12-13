@@ -36,6 +36,13 @@ export function dansLeChamp(o: { x: number; y: number; regard: Pt }, d: number, 
   return Math.hypot(x - cx, y - cy) <= d / 2;
 }
 
+/** Dans un buisson épais : ce qu'il y a dedans (quelqu'un de caché) ne se voit que de tout près. */
+export const dansUnBuisson = (t: Terrain, x: number, y: number): boolean =>
+  t.decors.some((d) => d.type === 'cachette' && Math.hypot(d.x - x, d.y - y) < REGLAGES.vue.buisson);
+/** Ce point se voit-il d'où l'on est, malgré un buisson ? (Caché dedans, on ne se voit qu'à moins de… : pour tous.) */
+export const pasCache = (t: Terrain, de: { x: number; y: number }, x: number, y: number): boolean =>
+  Math.hypot(x - de.x, y - de.y) < REGLAGES.vue.voirDansUnBuisson || !dansUnBuisson(t, x, y);
+
 /** Un PNJ est-il en état de voir (éveillé, debout) ? */
 export const peutVoir = (m: Monde, h: Habitant): boolean =>
   !h.fiche.mort && h.intention?.sorte !== 'dort' && !(h.fiche.koJusqua !== null && m.horloge.t < h.fiche.koJusqua);
@@ -43,7 +50,7 @@ export const peutVoir = (m: Monde, h: Habitant): boolean =>
 /** Ce PNJ voit-il ce point ? (Après les tests de déc. 2026 :) la nuit, on ne voit que ce qui est éclairé (ou tout contre soi) ;
  *  en hauteur (une tour, un guet, un point de vue), on voit loin et par-dessus les murs, mais pas dans les maisons. */
 export function pnjVoit(m: Monde, h: Habitant, x: number, y: number): boolean {
-  if (!peutVoir(m, h)) return false;
+  if (!peutVoir(m, h) || !pasCache(m.terrain, h, x, y)) return false;
   const P = REGLAGES.portee, enHaut = m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - h.x, p.y - h.y) < 0.6);
   const d = noirceurNuit(m.horloge) > 0.3 ? (eclaire(m.terrain, x, y) ? (enHaut ? P.grande : P.normale) : P.contact) : porteeIci(m, h.x, h.y);
   if (!dansLeChamp(h, d, x, y)) return false;

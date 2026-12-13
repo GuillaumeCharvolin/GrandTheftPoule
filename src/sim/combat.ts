@@ -9,6 +9,7 @@ import { a } from './traits';
 import { compter } from './objets';
 import { userEpee } from './economie';
 import { reagir, type Issue } from './cerveau';
+import { dansUnBuisson, pnjVoit } from './vue';
 
 const L = REGLAGES.loi;
 export type { Issue } from './cerveau';
@@ -27,6 +28,21 @@ export const homeDArmes = (h: Habitant): boolean => h.p.role === 'garde' || h.p.
 export function engager(m: Monde, x: Habitant, y: Habitant, issue: Issue, raison: string, raid = false): void {
   if (x.fiche.mort || estKo(x, m.horloge.t) || x === y) return;
   x.vie.reaction = reagir(m.horloge.t, 'combat', [y.x, y.y], { activite: `se bat contre ${y.p.prenom}`, bulle: '⚔', raison }, { cible: y.p.id, issue, raid });
+  reagirALAttaque(m, y, x, raid);
+}
+
+/** Celui sur qui on se jette réagit tout de suite (règle générale, après les tests de déc. 2026 : la victime continuait sa route tant
+ *  qu'on ne l'avait pas frappée, et personne ne rattrapait jamais quelqu'un qui marche aussi vite que lui) : pris par surprise (l'attaquant
+ *  sort d'un buisson, ou il ne le voyait pas), il reste interdit un instant ; sinon il se défend (il lui fait face) ou il s'enfuit. */
+function reagirALAttaque(m: Monde, y: Habitant, x: Habitant, raid: boolean): void {
+  const t = m.horloge.t;
+  if (y.fiche.mort || estKo(y, t) || y.vie.reaction?.cible) return;
+  if (dansUnBuisson(m.terrain, x.x, x.y) || !pnjVoit(m, y, x.x, x.y)) {
+    y.vie.reaction = reagir(t, 'surpris', [y.x, y.y], { activite: 'est pris par surprise', bulle: '😨', raison: `Quand on lui tombe dessus sans qu'${il(y)} l'ait vu venir · Alors ${il(y)} reste interdit un instant` }, { jusqua: t + (L.surprise * REGLAGES.dureeJournee) / 24 });
+    return;
+  }
+  if (combattant(y)) engager(m, y, x, 'battre', `Quand on se jette sur ${il(y) === 'elle' ? 'elle' : 'lui'} · Si ${il(y)} sait se battre · Alors ${il(y)} se défend`, raid);
+  else y.vie.reaction = reagir(t, 'fuite', y.couchage, { activite: 'fuit', bulle: '😱', raison: `Quand on se jette sur ${il(y) === 'elle' ? 'elle' : 'lui'} · Alors ${il(y)} s'enfuit` });
 }
 export const seBatContre = (h: Habitant): string | null => (h.vie.reaction?.cible && h.vie.reaction.cible !== 'joueur' ? h.vie.reaction.cible : null);
 

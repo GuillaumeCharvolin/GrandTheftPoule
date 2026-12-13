@@ -6,7 +6,8 @@ import type { Pt } from './geo';
 import { librePourUneMission, nom, peutAgir, placer, type Habitant } from './habitants';
 import { assommer, crime, estKo, forceDe, noter } from './loi';
 import { engager, quandIlTombe } from './combat';
-import { confier, reagir } from './cerveau';
+import { AU_CONTACT, confier, reagir, suivre } from './cerveau';
+import { endroit } from './lieux';
 import type { Monde } from './monde';
 import { REGLAGES } from './reglages';
 import { ageDe, annonces, maisonA, TAVERNES } from './societe';
@@ -15,8 +16,8 @@ import { lireHeure } from './temps';
 import { a, ajouterTrait } from './traits';
 
 const B = REGLAGES.bandes;
-/** `point` : le lieu, sur le chemin (on y tombe dessus) ; `cachette` : où la bande attend, cachée à côté (déc. 2026). */
-export interface Embuscade { camp: string; point: Pt; cachette?: Pt; nom: string; membres: string[]; jusqua: number; vus: Set<string> }
+/** `point` : le lieu, sur le chemin (au milieu des buissons) ; `cachettes` : les buissons autour, un par bandit. */
+export interface Embuscade { camp: string; point: Pt; cachettes: Pt[]; nom: string; membres: string[]; jusqua: number; vus: Set<string> }
 const CAMPS = ['camp_lac', 'camp_foret', 'camp_montagne'];
 
 const vivants = (m: Monde) => m.habitants.filter((h) => !h.fiche.mort);
@@ -85,9 +86,10 @@ export function deciderEmbuscades(m: Monde): void {
     if (m.habitants.some((g) => !g.fiche.mort && g.p.role === 'garde' && Math.hypot(g.x - lieu.x, g.y - lieu.y) < B.gardeProche)) continue;
     const membres = [chef, ...bande.filter((h) => h !== chef).sort((x, y) => forceDe(y) - forceDe(x)).slice(0, 2)];
     const fin = t + ((B.fin - B.debut) * REGLAGES.dureeJournee) / 24;
-    const cachette: Pt = lieu.cachette ?? [lieu.x, lieu.y];
-    for (const h of membres) h.vie.mission = confier('embuscade', cachette, [B.debut, B.fin], { activite: `s'embusque (${lieu.nom})`, bulle: '🗡', raison: `Quand le chef le décide · Si aucun garde ne rôde · Alors la bande s'embusque, cachée au bord du chemin (${lieu.nom})` });
-    m.societe.embuscades.push({ camp, point: [lieu.x, lieu.y], cachette, nom: lieu.nom, membres: membres.map((h) => h.p.id), jusqua: fin, vus: new Set() });
+    // Chacun son buisson, autour du lieu (sinon, au lieu même).
+    const cachettes: Pt[] = lieu.cachettes?.length ? lieu.cachettes : [[lieu.x, lieu.y]];
+    membres.forEach((h, i) => { h.vie.mission = confier('embuscade', cachettes[i % cachettes.length], [B.debut, B.fin], { activite: `s'embusque (${lieu.nom})`, bulle: '🗡', raison: `Quand le chef le décide · Si aucun garde ne rôde · Alors la bande s'embusque, cachée dans les buissons autour du chemin (${lieu.nom})` }); });
+    m.societe.embuscades.push({ camp, point: [lieu.x, lieu.y], cachettes, nom: lieu.nom, membres: membres.map((h) => h.p.id), jusqua: fin, vus: new Set() });
     noter(m, `${nom(chef)} emmène ${membres.length - 1} bandit${membres.length > 2 ? 's' : ''} s'embusquer (${lieu.nom})`);
   }
 }
@@ -102,8 +104,8 @@ export function avancerEmbuscades(m: Monde): void {
       m.societe.embuscades.splice(m.societe.embuscades.indexOf(e), 1);
       continue;
     }
-    const c = e.cachette ?? e.point;
-    const la = membres.filter((h) => Math.hypot(h.x - c[0], h.y - c[1]) < 1.5 || h.vie.reaction?.cible);
+    // Ceux qui sont sur place (dans leurs buissons, ou déjà aux prises avec quelqu'un).
+    const la = membres.filter((h) => Math.hypot(h.x - e.point[0], h.y - e.point[1]) < B.surgir + 1.5 || h.vie.reaction?.cible || h.vie.reaction?.sorte === 'racket');
     if (!la.length) continue;
     // La bande se bat ensemble (après les tests, déc. 2026) : si l'un des siens se bat, les autres s'y mettent.
     for (const h of la) {
@@ -123,19 +125,24 @@ export function avancerEmbuscades(m: Monde): void {
     // Qui s'est éloigné peut retomber dessus en repassant (après les tests, déc. 2026 : on repassait sans que rien n'arrive).
     for (const id of [...e.vus]) {
       const q = id === 'joueur' ? m.joueur : m.habitants.find((x) => x.p.id === id);
-      if (!q || Math.hypot(q.x - e.point[0], q.y - e.point[1]) > B.distance + 1.5) e.vus.delete(id);
+      if (!q || Math.hypot(q.x - e.point[0], q.y - e.point[1]) > B.surgir + 2) e.vus.delete(id);
     }
     const force = la.reduce((s, h) => s + forceDe(h), 0);
-    // Le joueur.
-    const j = m.joueur;
-    if (!e.vus.has('joueur') && j.fiche.koJusqua === null && !j.fiche.mort && !j.fiche.prisonnier && Math.hypot(j.x - e.point[0], j.y - e.point[1]) < B.distance) {
+    // Le joueur passe au milieu des buissons : la bande surgit et vient à lui ; c'est à son contact qu'elle lui barre la route
+    // (après les tests, déc. 2026 : le choix arrivait de loin, sans qu'on ait vu personne).
+    const j = m.joueur, lui = j.fiche.pv + (j.fiche.sac.cases.some((c) => c?.id === 'arme') ? REGLAGES.loi.arme * 3 : REGLAGES.loi.mains * 3);
+    if (!e.vus.has('joueur') && j.fiche.koJusqua === null && !j.fiche.mort && !j.fiche.prisonnier && Math.hypot(j.x - e.point[0], j.y - e.point[1]) < B.surgir) {
       e.vus.add('joueur');
-      const lui = j.fiche.pv + (j.fiche.sac.cases.some((c) => c?.id === 'arme') ? REGLAGES.loi.arme * 3 : REGLAGES.loi.mains * 3);
-      if (force >= lui * B.peage) m.embuscade = { n: e.membres.length, peage: Math.max(10, Math.floor(j.fiche.bourse * (force >= lui * B.attaque ? B.butin : B.partPeage))) };
+      if (force >= lui * B.peage) for (const h of la) if (!h.vie.reaction) h.vie.reaction = surgir(m, h, 'joueur', 'le naufragé');
     }
-    // Les PNJ qui passent (pas les bandits).
+    const auContact = la.find((h) => h.vie.reaction?.sorte === 'racket' && h.vie.reaction.suit?.qui === 'joueur' && Math.hypot(h.x - j.x, h.y - j.y) <= REGLAGES.loi.contactSommation);
+    if (auContact && !m.embuscade && !m.sommation) {
+      m.embuscade = { n: e.membres.length, peage: Math.max(10, Math.floor(j.fiche.bourse * (force >= lui * B.attaque ? B.butin : B.partPeage))) };
+      for (const h of la) if (h.vie.reaction?.sorte === 'racket') h.vie.reaction = null;
+    }
+    // Les PNJ qui passent au milieu des buissons (pas les bandits).
     for (const v of vivants(m)) {
-      if (v.p.role === 'bandit' || e.vus.has(v.p.id) || estKo(v, t) || Math.hypot(v.x - e.point[0], v.y - e.point[1]) > B.distance) continue;
+      if (v.p.role === 'bandit' || e.vus.has(v.p.id) || estKo(v, t) || Math.hypot(v.x - e.point[0], v.y - e.point[1]) > B.surgir) continue;
       e.vus.add(v.p.id);
       const escorte = m.habitants.filter((g) => !g.fiche.mort && g.p.role === 'garde' && g !== v && Math.hypot(g.x - v.x, g.y - v.y) < 3);
       const eux = forceDe(v) + escorte.reduce((s, g) => s + forceDe(g), 0);
@@ -147,10 +154,41 @@ export function avancerEmbuscades(m: Monde): void {
         crime(m, chef.p.id, 'agression', [v.x, v.y], v);
         noter(m, `embuscade (${e.nom}) : la bande attaque ${nom(v)}${escorte.length ? ` (escorté${v.p.genre === 'F' ? 'e' : ''} par ${escorte.length} garde${escorte.length > 1 ? 's' : ''})` : ''}`);
       } else if (force >= eux * B.peage) {
-        const k = Math.floor(v.fiche.bourse * B.partPeage); v.fiche.bourse -= k; chef.fiche.bourse += k;
-        noter(m, `embuscade (${e.nom}) : ${nom(v)} paie le péage (${k} œufs d'or)`);
+        // Le péage : la bande surgit et lui barre la route ; il s'arrête ; il paie au contact (rien à distance).
+        for (const h of la) if (!h.vie.reaction) h.vie.reaction = surgir(m, h, v.p.id, v.p.prenom);
+        v.vie.reaction = reagir(t, 'surpris', [v.x, v.y], { activite: "s'arrête : des bandits lui barrent la route", bulle: '😨', raison: `Quand des bandits surgissent · Si ${v.p.genre === 'F' ? 'elle' : 'il'} ne peut pas leur tenir tête · Alors ${v.p.genre === 'F' ? 'elle' : 'il'} s'arrête` }, { jusqua: t + (B.poursuite * REGLAGES.dureeJournee) / 24 });
       }
     }
+    // Le péage, au contact : il paie ce qu'on lui demande, puis chacun reprend sa route.
+    for (const h of la) {
+      const r = h.vie.reaction, qui = r?.sorte === 'racket' ? r.suit?.qui : undefined;
+      if (!qui || qui === 'joueur') continue;
+      const v = m.habitants.find((x) => x.p.id === qui);
+      if (!v || v.fiche.mort) { h.vie.reaction = null; continue; }
+      if (Math.hypot(h.x - v.x, h.y - v.y) > REGLAGES.loi.contactSommation) continue;
+      const chef = membres.find((x) => x.p.grade === 'chef') ?? membres[0];
+      const k = Math.floor(v.fiche.bourse * B.partPeage); v.fiche.bourse -= k; chef.fiche.bourse += k;
+      noter(m, `embuscade (${e.nom}) : ${nom(v)} paie le péage (${k} œufs d'or)`);
+      for (const x of la) if (x.vie.reaction?.sorte === 'racket' && x.vie.reaction.suit?.qui === qui) x.vie.reaction = null;
+      if (v.vie.reaction?.sorte === 'surpris') v.vie.reaction = null;
+    }
+  }
+}
+
+/** La bande surgit de ses buissons et va barrer la route à quelqu'un (le temps d'une poursuite). */
+function surgir(m: Monde, h: Habitant, qui: string, sonNom: string) {
+  return reagir(m.horloge.t, 'racket', [h.x, h.y], { activite: `surgit devant ${sonNom}`, bulle: '🗡', raison: `Quand quelqu'un passe au milieu des buissons · Si la bande est assez forte · Alors elle surgit et lui barre la route` },
+    { jusqua: m.horloge.t + (B.poursuite * REGLAGES.dureeJournee) / 24, suit: suivre(qui, AU_CONTACT) });
+}
+
+/** La bande lâche sa proie dès que celle-ci entre sur le territoire d'un royaume (décidé : jamais de poursuite dans les villes) ;
+ *  sauf si le bandit y est déjà (on l'y attaque : il se défend). */
+export function lacherAuxPortes(m: Monde): void {
+  for (const h of m.habitants) {
+    const qui = h.p.role === 'bandit' && !h.fiche.mort ? h.vie.reaction?.suit?.qui : undefined;
+    if (!qui) continue;
+    const p = qui === 'joueur' ? m.joueur : m.habitants.find((x) => x.p.id === qui);
+    if (p && endroit(p.x, p.y).royaume && !endroit(h.x, h.y).royaume) h.vie.reaction = null;
   }
 }
 

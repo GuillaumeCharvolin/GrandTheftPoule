@@ -339,7 +339,7 @@ function decorerBatiment(e: Element): void {
   if (b.type === 'embuscade') {
     const [x, y] = versEcran([b.x, b.y]);
     ctx.strokeStyle = 'rgba(255,60,60,0.8)'; ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
-    ctx.beginPath(); ctx.arc(x, y, REGLAGES.bandes.distance * vue.s, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, REGLAGES.bandes.surgir * vue.s, 0, Math.PI * 2); ctx.stroke();
     const c = campDe(b);
     if (c) { const [fx, fy] = versEcran([c.feu.x, c.feu.y]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(fx, fy); ctx.stroke(); }
     ctx.setLineDash([]);
@@ -446,7 +446,7 @@ function clicTrajet(p: Pt): void {
   }
   // Le temps de jeu : un PNJ fait vitesseMarchePnj unités par seconde ; une journée dure dureeJournee secondes.
   const heures = temps / REGLAGES.vitesseMarchePnj / (REGLAGES.dureeJournee / 24);
-  const pres = (carte.batiments ?? []).filter((b: Json) => b.type === 'embuscade' && ch.some((q, i) => i > 0 && distSegment([b.x, b.y], ch[i - 1], q).d < REGLAGES.bandes.distance));
+  const pres = (carte.batiments ?? []).filter((b: Json) => b.type === 'embuscade' && ch.some((q, i) => i > 0 && distSegment([b.x, b.y], ch[i - 1], q).d < REGLAGES.bandes.surgir));
   $('trajet-info').innerHTML = `Longueur : <b>${longueur.toFixed(1)}</b> unités · à pied (PNJ) : <b>≈ ${Math.floor(heures)} h ${String(Math.round((heures % 1) * 60)).padStart(2, '0')}</b> de jeu`
     + (pres.length ? `<br><span class="ko">Passe près de : ${pres.map((b: Json) => `${b.nom ?? 'embuscade'} (${campDe(b)?.camp ?? '?'})`).join(', ')}</span>` : '<br><span class="ok">Aucune embuscade sur ce trajet.</span>');
   dessiner();

@@ -128,3 +128,16 @@
 | T17 | butin | les endroits où dormir : une indication, et E propose de dormir | à faire |
 | T18 | butin | ne pas attendre la nuit pour dormir | dormir à toute heure, jusqu'à être reposé |
 | T19 | carte | « oui ok pas mal » | — |
+
+## Tests après l'étape 2 du tronc commun (13/12/2026) — retours de l'utilisateur
+| # | Sujet | Retour | Ce qui est décidé / fait |
+|---|---|---|---|
+| T20 | embuscade | les bandits sont visibles : rien ne fait « embuscade » | une vraie règle **pour tous** : immobile dans une cachette (un buisson), on n'est vu qu'à courte distance (joueur et PNJ ; le joueur peut s'y cacher) ; plus de bandit invisible partout (la rustine de l'affichage) |
+| T21 | embuscade | ils se mettent tous au même endroit sur la route | des buissons **tout autour** du lieu d'embuscade ; chaque bandit le sien ; ils **surgissent au bon moment** (quand la victime est au milieu) |
+| T22 | embuscade | le marchand va plus vite qu'eux, même sur la route | mesuré : même vitesse, mais un attaquant ne rattrape jamais quelqu'un qui marche aussi vite que lui, et la victime continuait sa route tant qu'on ne l'avait pas frappée. Règle générale : **celui sur qui on se jette réagit tout de suite** (il s'arrête et se défend, ou il fuit). Pas de course pour l'instant (décidé) |
+| T23 | embuscade | arrêter de poursuivre plus vite ; ne jamais entrer dans les villes | la poursuite dure moins longtemps ; **la bande lâche dès que sa proie entre sur le territoire d'un royaume** (décidé) |
+| T24 | embuscade | le popup sort de nulle part | il ne vient **qu'au contact** d'un bandit (comme la sommation du garde) |
+| T25 | discussion | un personnage assommé discute quand même | on ne parle qu'à quelqu'un d'éveillé et conscient |
+| T26 | journaliers | ceux des montagnes vont couper du bois en traversant le camp des bandits ; les montagnes n'ont pas de bois | le journalier récolte **à la main ce que le sol offre, au plus près de chez lui à pied** (la même règle que le joueur) |
+| T27 | travail | plein de PNJ travaillent exactement au même point | **personne ne se tient exactement sur quelqu'un** : à l'arrivée, on prend une place libre autour (comme les postes des boutiques, mais partout) |
+| T28 | travail | on peut travailler une heure sans rien obtenir | **une estimation** de ce qu'on va récolter ; ne proposer que si l'on récolte au moins une ressource |

@@ -79,6 +79,8 @@ export function avancerLoi(m: Monde): void {
     if (!w || w.fiche.mort || estKo(w, t) || t - s.depuis > REGLAGES.dureeJournee) { loi.signalements.splice(loi.signalements.indexOf(s), 1); continue; }
     const garde = m.habitants.filter((h) => h.p.role === 'garde' && present(h, t)).sort((x, y) => Math.hypot(x.x - w.x, x.y - w.y) - Math.hypot(y.x - w.x, y.y - w.y))[0];
     if (!garde) continue;
+    // (Pris dans une bagarre — surpris, en train de se battre ou de fuir — on préviendra après.)
+    if (w.vie.reaction && w.vie.reaction.sorte !== 'prevenir') continue;
     if (Math.hypot(garde.x - w.x, garde.y - w.y) < 1.2) { loi.signalements.splice(loi.signalements.indexOf(s), 1); signaler(m, s, garde); continue; }
     if (w.vie.reaction?.sorte !== 'prevenir' || w.vie.reaction.suit?.qui !== garde.p.id)
       w.vie.reaction = reagir(t, 'prevenir', [garde.x, garde.y], { activite: `court prévenir un garde`, bulle: '❗',

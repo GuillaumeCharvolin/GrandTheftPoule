@@ -343,7 +343,7 @@ export const SCENARIOS: Scenario[] = [
     id: 'embuscade', titre: 'Les bandes : le chef choisit où il s\'embusque', systeme: 'loi.md',
     observer: [
       "C'est le matin d'un jour d'embuscade (tous les deux jours, de 9 h à 16 h). Chaque camp a quatre lieux d'embuscade, deux sur chacun des chemins qui passent près de lui ; le chef en tire un au hasard (la moitié du temps, il guette le chemin que personne ne prend).",
-      "La bande attend cachée dans un buisson épais, à un pas du chemin : on ne la voit que tout près ; elle tombe sur qui passe sur le chemin (et retombe sur qui repasse). Si tu fuis, elle te court après ; si l'un des siens se bat, les autres s'y mettent.",
+      "La bande attend cachée dans des buissons épais tout autour du chemin (chacun le sien) : on ne la voit que tout près. Quand quelqu'un passe au milieu, elle surgit ; c'est à son contact qu'elle te barre la route (la bourse ou la vie). Si tu fuis, elle te court après ; si l'un des siens se bat, les autres s'y mettent.",
       "F2 : le journal de la loi dit où chaque chef emmène sa bande. Tu es près du camp de la forêt noire : va voir où ils sont (en triche, on les voit même cachés).",
       "Recommence le scénario un autre jour : le lieu change. Les marchands passent toujours au plus court : ce sont eux qui risquent, ou paient une escorte.",
     ],
@@ -356,7 +356,7 @@ export const SCENARIOS: Scenario[] = [
     promet: {
       quoi: 'chaque bande arrive sur le lieu choisi par son chef', heures: 4,
       vrai: (m, arrivees: Set<string>) => {
-        for (const e of m.societe.embuscades) { const c = e.cachette ?? e.point; if (e.membres.some((id) => { const h = m.habitants.find((x) => x.p.id === id); return !!h && Math.hypot(h.x - c[0], h.y - c[1]) < 1; })) arrivees.add(e.camp); }
+        for (const e of m.societe.embuscades) { if (e.membres.some((id) => { const h = m.habitants.find((x) => x.p.id === id); return !!h && e.cachettes.some((c) => Math.hypot(h.x - c[0], h.y - c[1]) < 0.6); })) arrivees.add(e.camp); }
         return arrivees.size >= 3;
       },
     },

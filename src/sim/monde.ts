@@ -11,7 +11,7 @@ import { lireHeure, texteHeure, nouvelleHorloge, type Horloge } from './temps';
 import { apprendreLien, noterJournal, nouveauCarnet, voir, type Carnet } from './carnet';
 import { creerHabitants, creerPlaceur, faireVivre, type Habitant, type OuEst } from './habitants';
 import { avancerLoi, combatsDuJoueur, oublierFautes } from './loi';
-import { arrestations, avancerEmbuscades, deciderEmbuscades, misere, retours } from './bandes';
+import { arrestations, avancerEmbuscades, deciderEmbuscades, lacherAuxPortes, misere, retours } from './bandes';
 import { avancerMonstres, monstresDe, sortieDesMonstres } from './monstres';
 import { eclaire } from './lumieres';
 import { enterrerLesButins } from './depots';
@@ -194,7 +194,7 @@ export function unPas(m: Monde, pas: number): void {
   vieEconomique(m.economie, m.habitants, m.horloge, pas);
   vieSociale(m.societe, m.habitants, m.economie, m.horloge, m.enPrologue ? undefined : { id: 'joueur', traits: m.joueur.fiche.traits, x: m.joueur.x, y: m.joueur.y });
   // La loi et l'ombre (v0.9).
-  avancerLoi(m); avancerEmbuscades(m); arrestations(m); combatsEntrePnj(m);
+  avancerLoi(m); avancerEmbuscades(m); lacherAuxPortes(m); arrestations(m); combatsEntrePnj(m);
   avancerMonstres(m, pas);
   // La guerre (V2).
   avancerRaids(m); escortes(m); gardesEnGuerre(m);

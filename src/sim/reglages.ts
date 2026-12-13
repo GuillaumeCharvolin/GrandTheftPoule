@@ -25,7 +25,9 @@ export const REGLAGES = {
    *  La grande portée a gagné un tiers (5,5 → 7,3, déc. 2026) ; la nuit, un PNJ ne voit ce qui n'est pas éclairé que tout contre lui (contact). */
   portee: { reduite: 1.1, normale: 2.2, grande: 7.3, contact: 0.5 },
   /** La vue : le pas pour savoir si un mur coupe la vue (unités) ; combien de temps l'œil rouge reste au-dessus d'un témoin (secondes réelles). */
-  vue: { pas: 0.1, oeilRouge: 4 },
+  /** La vue : le pas du regard (unités) ; l'œil rouge ; dans un buisson épais, on n'est vu (on ne voit ce qu'il y a dedans) qu'à moins de…,
+   *  le buisson couvrant… autour de son centre (une règle pour tous, déc. 2026 : les bandits embusqués, le joueur qui s'y cache). */
+  vue: { pas: 0.1, oeilRouge: 4, voirDansUnBuisson: 1.0, buisson: 0.25 },
   /** Le crépuscule permanent de la forêt noire. */
   foretNoire: { noirceur: 0.55 },
   /** Les lumières (déc. 2026) : la portée de leur clarté la nuit (unités) — une lanterne ou une torche, un brasero, un feu de camp, le phare. */
@@ -257,6 +259,8 @@ export const REGLAGES = {
     larcin: 0.3,
     /** Le garde somme le joueur de se rendre à son contact (à moins de… unités ; après les tests de la V2). */
     contactSommation: 0.5,
+    /** Surpris (attaqué par quelqu'un qu'on ne voyait pas : un bandit qui surgit de son buisson), on reste interdit… heure. */
+    surprise: 0.1,
     /** Les maisons fermées (après les tests de la V2) : crocheter une porte prend… minutes de jeu, s'entend à… unités ; la porte reste ouverte… heures ;
      *  fouiller un coffre réveille un dormeur à moins de… unités. */
     crochet: { minutes: 20, bruit: 2.5, heures: 1 }, reveil: 1.2,
@@ -313,12 +317,14 @@ export const REGLAGES = {
     retour: 60, retourApres: 15, retourRiche: 600,
     /** L'embuscade : tous les… jours, de… h à… h ; on attaque si l'on est… fois plus fort, péage si l'on se vaut (au moins…), sinon on reste caché. */
     tousLes: 2, debut: 9, fin: 16, attaque: 1.4, peage: 0.8, partPeage: 0.1, butin: 0.5,
-    /** Une victime passe à moins de… unités de l'embuscade ; un garde à moins de… unités, et le chef renonce. */
-    distance: 2.5, gardeProche: 8,
-    /** Celui qui fuit, la bande lui court après pendant… heure (déc. 2026). */
-    poursuite: 0.5,
-    /** Cachée dans son buisson, la bande ne se voit qu'à moins de… unités. */
-    voirCache: 1.0,
+    /** Un garde à moins de… unités du lieu, et le chef renonce. */
+    gardeProche: 8,
+    /** Celui qui fuit, la bande lui court après pendant… heure (moins longtemps après les tests, déc. 2026) ; elle lâche dès qu'il entre
+     *  sur le territoire d'un royaume. */
+    poursuite: 0.25,
+    /** Les buissons autour du lieu d'embuscade : combien, à quelles distances du lieu (la préférée au milieu), à au moins… les uns des
+     *  autres, et à au moins… du bord du chemin. La bande surgit quand sa proie passe à moins de… du lieu (au milieu des buissons). */
+    buissons: 4, buissonsA: [0.7, 0.95, 1.2], ecartBuissons: 0.6, bordDuChemin: 0.4, surgir: 0.9,
   },
   /** La poule (V1) : sa valeur (en jours de ponte), ce qu'un roi en offre (une part de son trésor), quand on accepte, la récompense de qui la rend ;
    *  on la voit à moins de… unités ; l'usure par jour selon qui la tient (décidé : les rois la gardent le plus longtemps). */

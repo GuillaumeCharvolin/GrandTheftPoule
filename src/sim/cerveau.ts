@@ -17,7 +17,7 @@ export type Sorte =
   | 'embuscade' | 'rassemblement' | 'raid' | 'cachot' | 'vendPoule' | 'rachetePoule' | 'escorte' | 'attendEscorte'
   | 'impot' | 'prendPaie' | 'portePaie' | 'tresor' | 'recupere'
   // Les réactions
-  | 'combat' | 'fuite' | 'prevenir' | 'arrestation';
+  | 'combat' | 'fuite' | 'prevenir' | 'arrestation' | 'racket' | 'surpris';
 
 /** Quelqu'un qu'on suit : un habitant (son id, ou « joueur ») ou un monstre ; on s'arrête à `pres` de lui. */
 export interface Suivi { qui?: string; monstre?: number; pres: number }

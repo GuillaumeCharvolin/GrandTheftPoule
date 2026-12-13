@@ -9,7 +9,7 @@ import { ageDe } from '../sim/societe';
 import { pnjProche } from '../sim/dialogue';
 import { estKo, frapper, voler } from '../sim/loi';
 import { frapperMonstre, monstreDevant, monstresDe } from '../sim/monstres';
-import { porteeIci } from '../sim/vue';
+import { pasCache, porteeIci } from '../sim/vue';
 import { OBJETS } from '../sim/objets';
 import type { HudScene } from './HudScene';
 import { scenario } from '../sim/scenarios';
@@ -320,9 +320,8 @@ export class IleScene extends Phaser.Scene {
     for (const { h, corps, fleche, oeil, bulle } of this.gens) {
       const px = h.x * PXU, py = h.y * PXU;
       corps.setPosition(px, py); // toujours : la caméra peut suivre quelqu'un hors de l'écran
-      // Les bandits embusqués, cachés dans leur buisson : on ne les voit que tout près (ou quand ils attaquent ; déc. 2026).
-      const cache = !triche && h.p.role === 'bandit' && !h.vie.reaction?.cible && Math.hypot(h.x - jx, h.y - jy) > REGLAGES.bandes.voirCache
-        && m.societe.embuscades.some((e) => e.cachette && e.membres.includes(h.p.id) && Math.hypot(h.x - e.cachette[0], h.y - e.cachette[1]) < 0.6);
+      // Caché dans un buisson épais : on ne le voit que tout près (la même règle pour tous ; en triche, on voit tout).
+      const cache = !triche && !pasCache(m.terrain, m.joueur, h.x, h.y);
       const visible = !h.fiche.mort && !cache && px > v.x - marge && px < v.right + marge && py > v.y - marge && py < v.bottom + marge;
       corps.setVisible(visible);
       const debout = visible && h.intention?.sorte !== 'dort' && !estKo(h, m.horloge.t);

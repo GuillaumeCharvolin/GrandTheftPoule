@@ -59,7 +59,7 @@ const CALQUES: { id: Calque; nom: string; couleur: string; vu: boolean }[] = [
   { id: 'portees', nom: 'portée des points de vue (tours, guets, portes)', couleur: '#7ad9ff', vu: false },
 ];
 /** La couleur de chaque propriétaire de région (la teinte des régions). */
-const COULEUR_PROPRIETAIRE: Record<string, string> = { plaines: '#e0b040', port: '#3a8ad0', montagnes: '#8a6a50', comptoir: '#b050c0', 'camp-lac': '#d04040', 'camp-montagne': '#d04040', 'camp-foret': '#d04040' };
+const COULEUR_PROPRIETAIRE: Record<string, string> = { plaines: '#e0b040', port: '#3a8ad0', montagnes: '#8a6a50', comptoir: '#b050c0', camp_lac: '#d04040', camp_montagne: '#d04040', camp_foret: '#d04040' };
 /** L'emplacement du palier 3 de chaque sorte (décidé : assez large ; les assets en 3/4 devront y rentrer). */
 const GABARITS: Record<string, [number, number]> = {
   maison: [1.2, 0.9], atelier: [1.6, 1.1], forge: [1.6, 1.1], tissage: [1.6, 1.1], herboristerie: [1.6, 1.1], taverne: [2.6, 1.4], auberge: [2.6, 1.4], halle: [2.6, 1.4],
@@ -172,7 +172,7 @@ function calculerChevauchements(): void {
 /** Le camp d'une embuscade : celui dont le feu est le plus proche (la règle du jeu). */
 function campDe(e: Json): { feu: Json; camp: string } | null {
   const R = regionsDe(carte as Carte);
-  const feux = (carte.batiments ?? []).filter((b: Json) => b.type === 'feu').map((f: Json) => ({ feu: f, camp: R.proprietaire([f.x, f.y])?.appartient ?? '' })).filter((x: Json) => x.camp.startsWith('camp-'));
+  const feux = (carte.batiments ?? []).filter((b: Json) => b.type === 'feu').map((f: Json) => ({ feu: f, camp: R.proprietaire([f.x, f.y])?.appartient ?? '' })).filter((x: Json) => x.camp.startsWith('camp_'));
   return feux.length ? feux.reduce((a: Json, b: Json) => (Math.hypot(b.feu.x - e.x, b.feu.y - e.y) < Math.hypot(a.feu.x - e.x, a.feu.y - e.y) ? b : a)) : null;
 }
 /** La largeur de la rivière sous un pont (comme le jeu : la plus proche à moins de 1,5), ou rien. */
@@ -780,8 +780,9 @@ function controles(): { titre: string; vide: string; items: { nom: string; p?: P
   out.push({ titre: 'Ce qui manque aux royaumes', vide: 'Chaque royaume a sa place, son étal, sa taverne, sa caserne, son siège et un puits.', items: manque });
   // Chaque camp : son feu, son butin, des lits, des embuscades (au camp le plus proche), un poste de guet.
   const camps: { nom: string; p?: Pt }[] = [];
-  for (const k of ['camp-lac', 'camp-montagne', 'camp-foret']) {
-    const feu = B.find((b) => b.type === 'feu' && a(b) === k);
+  // (Les camps : ceux qui ont un feu de camp, comme dans le jeu : src/sim/lieux.ts.)
+  for (const k of [...new Set(B.filter((b) => b.type === 'feu').map((b) => b.ref as string))]) {
+    const feu = B.find((b) => b.type === 'feu' && b.ref === k);
     if (!feu) { camps.push({ nom: `${k} : pas de feu (le cœur du camp)` }); continue; }
     if (!B.some((b) => b.type === 'coffre' && a(b) === k)) camps.push({ nom: `${k} : pas de butin (coffre)`, p: [feu.x, feu.y] });
     if (!B.some((b) => b.dort?.length && a(b) === k)) camps.push({ nom: `${k} : personne n'y dort (tente, cabane, grotte, bateau)`, p: [feu.x, feu.y] });
@@ -792,7 +793,7 @@ function controles(): { titre: string; vide: string; items: { nom: string; p?: P
   // Les herbes : seulement dans la forêt du sud (décidé) ; la tournée des herboristes passe par celles hors des camps.
   const herbes = B.filter((b) => b.type === 'herbes');
   out.push({ titre: "Coins d'herbes hors de la forêt noire (décidé : seulement au sud)", vide: "Les herbes sont toutes dans la forêt noire.", items: herbes.filter((b) => !(c.zones ?? []).some((z: Json) => z.type === 'foret_dense' && dedans([b.x, b.y], z.forme))).map((b) => ({ nom: b.nom ?? 'herbes', p: [b.x, b.y] as Pt })) });
-  if (!herbes.some((b) => !String(a(b) ?? '').startsWith('camp-'))) out.push({ titre: "Aucun coin d'herbes hors des camps : les herboristes n'ont pas de tournée", vide: '', items: [{ nom: 'poser des herbes dans la forêt noire, hors du camp' }] });
+  if (!herbes.some((b) => !String(a(b) ?? '').startsWith('camp_'))) out.push({ titre: "Aucun coin d'herbes hors des camps : les herboristes n'ont pas de tournée", vide: '', items: [{ nom: 'poser des herbes dans la forêt noire, hors du camp' }] });
   // Les liens vers pnj.json : chaque maison et chaque lieu de travail sur la carte, une seule fois.
   const refs = B.map((b) => b.ref).filter(Boolean), doubles = refs.filter((x: string, i: number) => refs.indexOf(x) !== i);
   const P = pnjJson as Json, attendus = [...P.maisons.map((m: Json) => m.id), ...P.lieux_de_travail.map((l: Json) => l.id)];

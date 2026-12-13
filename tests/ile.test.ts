@@ -108,7 +108,7 @@ describe("l'île", () => {
   it("le bandeau dit où l'on est (sans révéler les camps de loin)", () => {
     expect(endroit(92, 61).nom).toBe('Royaume des plaines');
     expect(endroit(55, 80).nom).toBe('Forêt noire');
-    const feu = t.decors.find((d) => d.type === 'feu' && d.carte === 'camp-foret')!;
+    const feu = t.decors.find((d) => d.type === 'feu' && d.carte === 'camp_foret')!;
     expect(endroit(feu.x, feu.y).nom).toBe('Le camp de la forêt');
     const tp = t.batiments.find((b) => b.ref === 'taverne_port')!;
     expect(endroit(tp.porte[0], tp.porte[1] + 0.3).nom).toBe('Royaume portuaire');

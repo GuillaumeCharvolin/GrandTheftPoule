@@ -143,7 +143,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
   const tavernes: Record<string, BatimentPose | undefined> = Object.fromEntries([...ROYAUMES_DE_LA_CARTE, 'hors'].map((r) => [r, bat(taverneDe(r))]));
   /** La tournée des herboristes : les coins d'herbes de la carte, hors des camps (avant : quatre points écrits dans le code). */
   // (Un coin d'herbes qui a son travail — celui des bandits de la forêt — est à eux ; les herboristes vont aux autres : après les tests, déc. 2026.)
-  const tourneeHerboriste = (): Pt[] => t.decors.filter((d) => d.type === 'herbes' && !d.carte.startsWith('camp-') && !d.travail).map((d) => praticable([d.x, d.y]));
+  const tourneeHerboriste = (): Pt[] => t.decors.filter((d) => d.type === 'herbes' && !d.carte.startsWith('camp_') && !d.travail).map((d) => praticable([d.x, d.y]));
   const places: Record<string, Pt | undefined> = {};
   for (const pa of t.parcelles.filter((p) => p.sorte === 'place')) places[pa.carte] ??= praticable(centre(pa.forme));
   const etal = (carte: string): Pt | undefined => {
@@ -197,7 +197,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
       // Un camp de bandits (v0.9 : les nouveaux venus dorment près du feu).
       if (maisonRef.startsWith('camp_')) {
         const d0 = t.decors.find((d) => d.dort?.includes(cle));
-        const feu = t.decors.find((d) => d.type === 'feu' && d.carte === maisonRef.replace('_', '-'));
+        const feu = t.decors.find((d) => d.type === 'feu' && d.carte === maisonRef);
         if (!d0 && feu) return { couchage: praticable([feu.x + (hash(cle.length, rang) - 0.5) * 1.6, feu.y + 0.6 + hash(rang, cle.length) * 0.8], 3), chezSoi: 'le camp', sorte: 'terre' };
       }
       const d = t.decors.find((d) => d.dort?.includes(cle));
@@ -272,7 +272,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
       // Une préférence fixe, la même chaque soir (provisoire).
       const tav = tavernes[p.royaume];
       if (p.role === 'bandit') {
-        const feu = t.decors.find((d) => d.type === 'feu' && d.carte === p.maison.replace('_', '-'));
+        const feu = t.decors.find((d) => d.type === 'feu' && d.carte === p.maison);
         if (feu) return { point: praticable([feu.x, feu.y + 0.3]), nom: 'le feu du camp' };
       } else if (tav && (p.role === 'tavernier' || (p.role === 'journalier' && p.maison === tav.ref) || (p.role !== 'noblesse' && hash(p.id.length * 1.7, p.prenom.length * 3.3 + p.id.charCodeAt(2)) < 0.45))) {
         return { point: dedans(tav, p.id + 'soir'), nom: tav.nom };

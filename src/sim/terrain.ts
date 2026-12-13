@@ -277,7 +277,7 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
     if (OBJETS_PLEINS[b.type]) parcourir(b.x - w / 2, b.y - h / 2, b.x + w / 2, b.y + h / 2, (i, j) => { obstacle[j * n + i] = 1; });
   }
   // Une embuscade appartient au camp le plus proche (les bandits guettent près de chez eux).
-  const feux = decors.filter((d) => d.type === 'feu' && d.carte.startsWith('camp-'));
+  const feux = decors.filter((d) => d.type === 'feu' && d.carte.startsWith('camp_'));
   for (const r of reperes) if (r.travail === 'embuscade' && feux.length) r.carte = feux.reduce((a, b) => (Math.hypot(b.x - r.x, b.y - r.y) < Math.hypot(a.x - r.x, a.y - r.y) ? b : a)).carte;
   for (const p of portes) pointsDeVue.push({ x: p.x, y: p.y, nom: 'Une porte des murailles' });
 

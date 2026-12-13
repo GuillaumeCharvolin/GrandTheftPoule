@@ -2360,7 +2360,7 @@
   },
   {
    "nom": "Le camp du lac",
-   "appartient": "camp-lac",
+   "appartient": "camp_lac",
    "forme": [
     [
      32.47,
@@ -2395,7 +2395,7 @@
   },
   {
    "nom": "le Pays de Dun",
-   "appartient": "camp-montagne",
+   "appartient": "camp_montagne",
    "forme": [
     [
      51.42,
@@ -2442,7 +2442,7 @@
   },
   {
    "nom": "Le camp de la forêt",
-   "appartient": "camp-foret",
+   "appartient": "camp_foret",
    "forme": [
     [
      49.62,

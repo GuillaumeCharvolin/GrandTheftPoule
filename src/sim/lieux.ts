@@ -16,6 +16,10 @@ const aQui = (b: { x: number; y: number }): string | undefined => REGIONS.propri
 /** Les royaumes : les régions qui ont un siège, dans l'ordre de la carte. */
 export const ROYAUMES_DE_LA_CARTE: readonly string[] = CARTE.regions.map((r) => r.appartient).filter((a): a is string => !!a && CARTE.batiments.some((b) => SIEGE.has(b.type) && aQui(b) === a));
 const ROYAUMES = new Set(ROYAUMES_DE_LA_CARTE);
+/** Les camps de bandits : ceux qui ont un feu de camp (le feu porte le nom du camp), dans l'ordre de la carte. */
+export const CAMPS_DE_LA_CARTE: readonly string[] = [...new Set(CARTE.batiments.filter((b) => b.type === 'feu' && b.ref).map((b) => b.ref!))];
+/** Le nom d'un camp (celui de sa région sur la carte). */
+export const nomDuCamp = (camp: string): string => CARTE.regions.find((r) => r.appartient === camp)?.nom ?? camp;
 /** La région d'un royaume, tel que les habitants le nomment (« hors » : le comptoir de la guilde, qui n'a pas de roi). */
 export const regionDu = (royaume: string): string => (royaume === 'hors' ? 'comptoir' : royaume);
 const batimentDe = (sortes: Set<string>, royaume: string): string | undefined => CARTE.batiments.find((b) => sortes.has(b.type) && aQui(b) === regionDu(royaume))?.ref;

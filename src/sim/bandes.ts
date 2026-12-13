@@ -7,7 +7,7 @@ import { librePourUneMission, nom, peutAgir, placer, type Habitant } from './hab
 import { assommer, crime, estKo, forceDe, noter } from './loi';
 import { engager, quandIlTombe } from './combat';
 import { AU_CONTACT, confier, reagir, suivre } from './cerveau';
-import { endroit, ROYAUMES_DE_LA_CARTE } from './lieux';
+import { CAMPS_DE_LA_CARTE, endroit, ROYAUMES_DE_LA_CARTE } from './lieux';
 import { trouverChemin } from './chemins';
 import type { Monde } from './monde';
 import { REGLAGES } from './reglages';
@@ -19,7 +19,7 @@ import { a, ajouterTrait } from './traits';
 const B = REGLAGES.bandes;
 /** `point` : le lieu, sur le chemin (au milieu des buissons) ; `cachettes` : les buissons autour, un par bandit. */
 export interface Embuscade { camp: string; point: Pt; cachettes: Pt[]; nom: string; membres: string[]; jusqua: number; vus: Set<string> }
-const CAMPS = ['camp_lac', 'camp_foret', 'camp_montagne'];
+const CAMPS = CAMPS_DE_LA_CARTE;
 
 const vivants = (m: Monde) => m.habitants.filter((h) => !h.fiche.mort);
 
@@ -31,7 +31,7 @@ export function misere(m: Monde): void {
     const seuil = B.joursDeFaim * (a(h.fiche.traits, 'honnête') ? B.honnete : a(h.fiche.traits, 'sans scrupules') ? B.sansScrupules : 1);
     if (h.fiche.joursAffame < seuil || h.fiche.bourse >= B.sansLeSou) continue;
     // La bande la plus proche (ou celle d'un ami, plus tard).
-    const camp = CAMPS.map((c) => ({ c, feu: m.terrain.decors.find((d) => d.type === 'feu' && d.carte === c.replace('_', '-')) }))
+    const camp = CAMPS.map((c) => ({ c, feu: m.terrain.decors.find((d) => d.type === 'feu' && d.carte === c) }))
       .filter((x) => x.feu && m.habitants.filter((y) => !y.fiche.mort && y.p.role === 'bandit' && y.p.maison === x.c).length < B.couchages)
       .sort((x, y) => Math.hypot(x.feu!.x - h.x, x.feu!.y - h.y) - Math.hypot(y.feu!.x - h.x, y.feu!.y - h.y))[0];
     if (!camp) continue;
@@ -79,7 +79,7 @@ export function deciderEmbuscades(m: Monde): void {
     const bande = vivants(m).filter((h) => h.p.role === 'bandit' && h.p.maison === camp && librePourUneMission(h, t));
     const chef = bande.find((h) => h.p.grade === 'chef');
     if (!chef || bande.length < 2) continue;
-    const lieux = m.terrain.reperes.filter((d) => d.travail === 'embuscade' && d.carte === camp.replace('_', '-'));
+    const lieux = m.terrain.reperes.filter((d) => d.travail === 'embuscade' && d.carte === camp);
     // Le chef tire son lieu au hasard parmi les siens (décidé : deux chemins par trajet, deux lieux sur chacun) : la moitié du temps, il guette le chemin que personne ne prend.
     const lieu = lieux[Math.floor(m.societe.hasard() * lieux.length)];
     if (!lieu) continue;

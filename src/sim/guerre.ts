@@ -8,7 +8,7 @@
 // « la paix, c'est quand le roi le veut ») : chaque royaume s'use à la guerre (les jours, les pertes, les pillages), comme on s'use à
 // garder la poule ; un roi usé veut la paix, celui qui tient la poule aussi (il n'a plus rien à gagner) ; quand les deux la veulent, c'est
 // la paix. Pas de rançon ni de tribut (décidé : « pour l'instant »).
-import { caserneDe, ROYAUMES_DE_LA_CARTE, siegeDe } from './lieux';
+import { CAMPS_DE_LA_CARTE, caserneDe, ROYAUMES_DE_LA_CARTE, siegeDe } from './lieux';
 import { confier, reagir } from './cerveau';
 import type { Monde } from './monde';
 import type { Pt } from './geo';
@@ -93,7 +93,7 @@ function tresorDe(m: Monde, r: string): Pt | null {
   return b ? m.societe.placeur.praticable(b.porte, 2) : null;
 }
 function cachotDe(m: Monde, chez: string): Pt {
-  if (chez.startsWith('camp_')) { const feu = m.terrain.decors.find((d) => d.type === 'feu' && d.carte === chez.replace('_', '-')); if (feu) return m.societe.placeur.praticable([feu.x, feu.y + 0.6], 3); }
+  if (chez.startsWith('camp_')) { const feu = m.terrain.decors.find((d) => d.type === 'feu' && d.carte === chez); if (feu) return m.societe.placeur.praticable([feu.x, feu.y + 0.6], 3); }
   const b = m.terrain.batiments.find((x) => x.ref === caserneDe(chez));
   return b ? m.societe.placeur.praticable([b.x, b.y], 2) : [m.joueur.x, m.joueur.y];
 }
@@ -217,7 +217,7 @@ export function lancerRaids(m: Monde): void {
     if (!cible) {
       const ici = royaumeDeLaPoule(m);
       if (ici.startsWith('camp:') && m.poule.cherchee === x) { cible = ici.slice(5); but = 'poule'; }
-      else for (const camp of ['camp_lac', 'camp_foret', 'camp_montagne']) if ((g.embuscades[`${camp}|${x}`] ?? 0) >= G.embuscadesAvantRaid) { cible = camp; but = 'camp'; g.embuscades[`${camp}|${x}`] = 0; break; }
+      else for (const camp of CAMPS_DE_LA_CARTE) if ((g.embuscades[`${camp}|${x}`] ?? 0) >= G.embuscadesAvantRaid) { cible = camp; but = 'camp'; g.embuscades[`${camp}|${x}`] = 0; break; }
     }
     if (cible && but) partir(m, x, cible, but);
   }

@@ -1,7 +1,7 @@
 // Ce que produit l'île : les recettes, qui récolte quoi, et ce que l'île consomme par jour (d'où la taille des boutiques et le stock
 // « normal » des marchés). Les rendements et les prix sont écrits À LA MAIN dans reglages.ts (décidé : un chiffre par métier, posé
 // une fois en raisonnant sur les besoins ; en jeu, récolte = rendement × outil × forme, sans lien avec ce qui se consomme).
-import { ROYAUMES_DE_LA_CARTE } from './lieux';
+import { CAMPS_DE_LA_CARTE, ROYAUMES_DE_LA_CARTE } from './lieux';
 import { PNJ } from './donnees';
 import { OBJETS, type IdObjet } from './objets';
 import { REGLAGES } from './reglages';
@@ -92,8 +92,10 @@ function demandeDuJour(): Partial<Record<IdObjet, number>> {
   // avec ses seules ressources (le commerce ne fait qu'améliorer l'ordinaire) ; les bandits mangent leur pêche ou leurs moutons
   // (ceux de la forêt vendent leurs herbes et achètent leur pain au comptoir).
   for (const r of ROYAUMES_DE_LA_CARTE) plus(repasDe(r), (popDe(r) * F) / nourrit(repasDe(r)));
-  plus('pain', ((popDe('hors') + banditsDe('camp_foret')) * F) / nourrit('pain'));
-  for (const camp of ['camp_lac', 'camp_montagne']) for (const id of RECOLTE_BANDITS[camp]) if (OBJETS[id].nourrit) plus(id, (banditsDe(camp) * F) / nourrit(id));
+  // (Une règle : un camp qui récolte de quoi manger s'en nourrit ; sinon, il achète son pain au comptoir.)
+  const campsAuPain = CAMPS_DE_LA_CARTE.filter((c) => !(RECOLTE_BANDITS[c] ?? []).some((id) => OBJETS[id].nourrit));
+  plus('pain', ((popDe('hors') + campsAuPain.reduce((n, c) => n + banditsDe(c), 0)) * F) / nourrit('pain'));
+  for (const camp of CAMPS_DE_LA_CARTE) for (const id of RECOLTE_BANDITS[camp] ?? []) if (OBJETS[id].nourrit) plus(id, (banditsDe(camp) * F) / nourrit(id));
   plus('biere', vivants.length * B.bieresParPersonne);
   plus('potion', B.potionsParJour);
   plus('besace', B.besacesParJour);

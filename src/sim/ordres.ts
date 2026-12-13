@@ -1,6 +1,7 @@
 // Le joueur dans un rôle de chef (V2, décidé : « il le fait lui-même, dans le monde » ; « s'il ne fait rien, rien ne le fait à sa place »).
 // Ses décisions se prennent en allant voir quelqu'un : roi, il parle à son capitaine (la guerre, la paix, les raids), à son intendant
 // (l'impôt, les chantiers), à un banni (le pardon) ; capitaine, il parle à ses gardes (les raids).
+import { CAMPS_DE_LA_CARTE, nomDuCamp } from './lieux';
 import type { Habitant } from './habitants';
 import type { Monde } from './monde';
 import { enGuerre, declarer, partir, troupePossible, proposerLaPaix, royaumeDeLaPoule, roiDe, treveJusqua, usureDe, gardesDe, ROYAUMES_EN_GUERRE, type But } from './guerre';
@@ -22,7 +23,7 @@ export interface Ordre { texte: string; raison: string | null; faire: () => stri
 export interface Ordres { texte: string; choix: Ordre[] }
 
 const NOMS_BUTS: Record<But, string> = { poule: 'prendre la poule', tresor: 'piller le trésor', casser: 'casser un lieu de travail', roi: 'capturer le roi', camp: 'chasser la bande' };
-const CAMPS: Record<string, string> = { camp_lac: 'la bande du lac', camp_foret: 'la bande de la forêt', camp_montagne: 'la bande du massif' };
+const CAMPS: Record<string, string> = Object.fromEntries(CAMPS_DE_LA_CARTE.map((c) => [c, `la bande (${nomDuCamp(c)})`]));
 
 /** Ce que le joueur peut ordonner à cette personne. */
 export function ordresPour(m: Monde, h: Habitant): Ordres[] {

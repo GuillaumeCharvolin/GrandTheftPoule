@@ -10,7 +10,7 @@ export const SORTES_ZONE = ['montagne', 'prairie', 'foret', 'foret_colline', 'fo
 /** `cachee` (déc. 2026) : une sous-zone qu'aucun panneau ne révèle ; on la découvre en y entrant. */
 export interface Zone { type: string; nom?: string; forme: Pt[]; cachee?: boolean }
 /** À qui peut appartenir une région (ce qui est dedans lui appartient) : un royaume, le comptoir, un camp de bandits. */
-export const PROPRIETAIRES = ['plaines', 'port', 'montagnes', 'comptoir', 'camp-lac', 'camp-montagne', 'camp-foret'] as const;
+export const PROPRIETAIRES = ['plaines', 'port', 'montagnes', 'comptoir', 'camp_lac', 'camp_montagne', 'camp_foret'] as const;
 export interface Region { nom: string; appartient?: string; toit?: string; forme: Pt[]; cachee?: boolean }
 /** Sentier, chemin, route : plus large, plus rapide (REGLAGES.vitesseChemins). Le nom d'une route sert aux panneaux. */
 export const NIVEAUX = ['sentier', 'chemin', 'route'] as const;

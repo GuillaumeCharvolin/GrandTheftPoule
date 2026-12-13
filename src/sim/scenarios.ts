@@ -349,7 +349,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => {
       jusqua(m, 2, 8.2);
-      const feu = m.terrain.decors.find((d) => d.type === 'feu' && d.carte === 'camp-foret');
+      const feu = m.terrain.decors.find((d) => d.type === 'feu' && d.carte === 'camp_foret');
       if (feu) { m.joueur.x = feu.x + 3; m.joueur.y = feu.y; m.joueur.enHaut = null; }
       return new Set<string>();
     },

@@ -12,6 +12,8 @@ const cartes = paquet.cartes ?? paquet;
 for (const [nom, carte] of Object.entries(cartes)) {
   const cible = join(dir, `${nom}.json`);
   if (!existsSync(cible)) { console.error(`carte inconnue : ${nom} (ignorée)`); continue; }
+  // (Une seule orthographe pour les camps depuis déc. 2026 : « camp_lac », comme dans pnj.json ; une carte exportée avant est corrigée.)
+  for (const r of carte.regions ?? []) if (typeof r.appartient === 'string') r.appartient = r.appartient.replace(/^camp-/, 'camp_');
   writeFileSync(cible, JSON.stringify(carte, null, 1) + '\n');
   console.log(`✔ ${nom}.json`);
 }

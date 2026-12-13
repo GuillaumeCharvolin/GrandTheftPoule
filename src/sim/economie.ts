@@ -10,7 +10,7 @@ import { present } from './presence';
 import { coffreDe, nouveauxDepots, prendre, ranger, type Depot, type Depots } from './depots';
 import { ajouter, compter, meilleurRepas, OUTILS, PALIER_OUTIL, nouveauSac, OBJETS, place, placeEnGardantUneCase, repasDansLeSac, retirer, type IdObjet, type Sac } from './objets';
 import { REGLAGES } from './reglages';
-import { CUEILLETTE, MODELES, PRIX_BASE, RECOLTE, RECOLTE_BANDITS, rendementALaMain, rendementDe, stockNormal, type Recette } from './production';
+import { MODELES, PRIX_BASE, RECOLTE, recolteDe, rendementALaMain, rendementDe, stockNormal, type Recette } from './production';
 export { RECETTES, RECOLTE } from './production';
 import { a as aLeTrait, ajouterTrait, facteurFaim, facteurTravail, pratiquer } from './traits';
 import type { Terrain } from './terrain';
@@ -305,7 +305,7 @@ const pourUnAutre = (h: Habitant, id: IdObjet): boolean => id === h.vie.commande
 function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number, habitants: Habitant[], t: number): void {
   const e = h.eco, p = h.p, il = p.genre === 'F' ? 'elle' : 'il', roy = ROYAUME_DE(h);
   if (e.course || h.fiche.mort) return;
-  const recolte = p.role === 'bandit' ? RECOLTE_BANDITS[p.maison] ?? [] : p.role === 'herboriste' ? CUEILLETTE : RECOLTE[p.role] ?? [];
+  const recolte = recolteDe(h);
   // Vendre sa récolte : en fin de journée de travail, ou quand le sac est plein.
   const aVendre = recolte.filter((id) => compter(h.fiche.sac, id) > 0 && !pourUnAutre(h, id));
   const plein = recolte.some((id) => placeEnGardantUneCase(h.fiche.sac, id) === 0);
@@ -582,7 +582,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     // Récolter, au travail (son travail dehors, la cueillette, ramasser pour une commande ; pas au chantier ni à l'établi).
     const so = h.intention?.sorte;
     const auTravail = !h.chemin.length && !e.course && !!so && RECOLTER.has(so);
-    const recolte = h.p.role === 'bandit' ? RECOLTE_BANDITS[h.p.maison] : so === 'cueille' ? CUEILLETTE : h.vie.commande && so === 'ramasse' ? [h.vie.commande.objet] : RECOLTE[h.p.role];
+    const recolte = h.vie.commande && so === 'ramasse' ? [h.vie.commande.objet] : recolteDe(h);
     if (auTravail && recolte) {
       const pal = h.p.role === 'journalier' || so === 'ramasse' ? 0 : e.outil.palier;
       const heures = dt / (REGLAGES.dureeJournee / 24);
@@ -650,7 +650,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     const m = eco.maisonDe?.(h.p.maison);
     if (!m) continue;
     const coffre = coffreDe(eco.depots, h.p.maison, m.stade, h.couchage, m.proprietaire);
-    const recolte = h.p.role === 'herboriste' ? CUEILLETTE : RECOLTE[h.p.role] ?? [];
+    const recolte = recolteDe(h);
     const inutile = (id: IdObjet) => OBJETS[id].sorte !== 'nourriture' && !(id === 'arme' && (h.p.role === 'garde' || h.p.role === 'noblesse')) && !recolte.includes(id) && !pourUnAutre(h, id) && h.p.role !== 'marchand';
     if (h.fiche.bourse < E.journee) prendre(eco.depots, coffre, h.fiche.sac, h.fiche, true, (id) => OBJETS[id].sorte !== 'nourriture');
     else ranger(coffre, h.fiche.sac, inutile);

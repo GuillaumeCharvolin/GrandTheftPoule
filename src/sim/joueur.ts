@@ -17,7 +17,7 @@ import type { Habitant } from './habitants';
 import { endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
 import { rendementALaMain, rendementDe } from './production';
-import { Sol, solA, type BatimentPose, type Panneau, type PointDeVue } from './terrain';
+import { recolteDuSol, Sol, solA, type BatimentPose, type Panneau, type PointDeVue } from './terrain';
 import { annoncer, quand, type Monde } from './monde';
 
 /** Le point de vue le plus proche, s'il est à portée de main. */
@@ -73,13 +73,8 @@ export const aSaPlace = (m: Monde): boolean => !!m.joueur.place && Math.hypot(m.
 export function recolteIci(m: Monde): IdObjet | null {
   const j = m.joueur;
   if (aSaPlace(m)) return RECOLTE[j.place!.place.role]?.[0] ?? null;
-  const s = solA(m.terrain, j.x, j.y);
-  if (s === Sol.Foret) return 'buche';
-  if (s === Sol.ForetDense || s === Sol.ForetColline) return 'herbes';
-  if (s === Sol.Champ) return 'ble';
-  if (s === Sol.Carriere) return 'pierre';
-  if (s === Sol.Fosse) return 'minerai';
-  if (s === Sol.Quai) return 'poisson';
+  const s = recolteDuSol(m.terrain, j.x, j.y);
+  if (s) return s;
   // Ailleurs : là où travaille un récoltant (une prairie à moutons, une barque, une coupe…).
   for (const h of m.habitants) {
     const id = RECOLTE[h.p.role]?.[0];

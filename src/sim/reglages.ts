@@ -66,6 +66,8 @@ export const REGLAGES = {
     decalage: 0.4,
     /** Planté sans chemin à plus de… unités de son but, on recalcule son chemin au bout de… secondes de jeu (déc. 2026). */
     loinDuBut: 2.5, relance: 6,
+    /** Personne ne se tient exactement sur quelqu'un : à moins de… d'un autre, on prend une place libre autour, à… du point (unités). */
+    ecartPersonnes: 0.14, placesAutour: [0.2, 0.32],
     /** Combien de chemins on calcule au plus à chaque pas de simulation (pour ne pas saccader). */
     cheminsParPas: 12,
   },

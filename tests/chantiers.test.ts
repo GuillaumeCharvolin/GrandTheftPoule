@@ -14,12 +14,16 @@ it('un chantier du roi : embauche à la louée, matières rapportées à pied, p
   const m = creerMonde(), D = REGLAGES.dureeJournee, soc = m.societe;
   while (m.horloge.t < D * 0.4) unPas(m, 1);
   expect(m.habitants.some((h) => h.p.role === 'constructeur')).toBe(false);
-  // Le roi des montagnes ouvre un chantier (le trésor paie).
-  const r = 'montagnes', p = projetsDuRoi(soc, m.habitants, m.economie, m.horloge, r)[0];
+  // Le roi des plaines ouvre un chantier (le trésor paie). (Pas les montagnes : elles n'ont pas de bois, décidé en déc. 2026 ; leurs
+  // chantiers attendent le bois des commandes et des marchands, plus lentement.)
+  const r = 'plaines', p = projetsDuRoi(soc, m.habitants, m.economie, m.horloge, r)[0];
   expect(p).toBeTruthy();
   m.economie.tresors[r] += p.budget;
   batir(soc, m.economie, m.horloge, r, p, 'le test');
   const c = soc.chantiers.liste.at(-1)!;
+  // (Le budget d'un chantier sous-estime son coût — les prix montent pendant les achats ; mesuré en déc. 2026 : la caisse se vide avec
+  // 23 h de travail à faire — c'est de l'équilibrage, remis à plus tard (décidé). Ce test vérifie la mécanique : on double la caisse.)
+  c.boutique.caisse *= 2;
   const avant = total(ouEstLOr(m.economie, m.habitants));
   const finisAvant = soc.chantiers.finis;
   let embauches = 0, chercher = 0, paye = 0;

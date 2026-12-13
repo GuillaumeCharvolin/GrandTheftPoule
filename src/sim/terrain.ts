@@ -4,6 +4,7 @@ import { CARTE, type Batiment, type Carte } from './donnees';
 import { boite, distSeg, hash, inPoly, lisser, type Poly, type Pt } from './geo';
 import { regionsDe } from './regions';
 import { REGLAGES } from './reglages';
+import type { IdObjet } from './objets';
 
 /** Les sortes de sol. */
 export enum Sol {
@@ -434,6 +435,17 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
   }
   return { x0, y0, n, tuile: T, sol, obstacle, batiments, decors, arbres, pics, pointsDeVue, panneaux, bateaux, reperes, parcelles, portes, torches: carte.torches ?? [], cachees };
 }
+
+/** Ce que le sol offre à la main (une seule table, pour le joueur sans place et pour le journalier : décidé après les tests de déc. 2026,
+ *  « les montagnes n'ont pas de bois ») ; `sauvage` : à qui veut (le champ et le quai sont à ceux qui y ont leur place). */
+export const RECOLTE_DU_SOL: readonly { sol: Sol; objet: IdObjet; sauvage: boolean }[] = [
+  { sol: Sol.Foret, objet: 'buche', sauvage: true }, { sol: Sol.ForetDense, objet: 'herbes', sauvage: true }, { sol: Sol.ForetColline, objet: 'herbes', sauvage: true },
+  { sol: Sol.Carriere, objet: 'pierre', sauvage: true }, { sol: Sol.Fosse, objet: 'minerai', sauvage: true },
+  { sol: Sol.Champ, objet: 'ble', sauvage: false }, { sol: Sol.Quai, objet: 'poisson', sauvage: false },
+];
+/** Ce qu'on récolte à la main ici (rien : null). */
+export const recolteDuSol = (t: Terrain, x: number, y: number, sauvageSeulement = false): IdObjet | null =>
+  RECOLTE_DU_SOL.find((r) => r.sol === solA(t, x, y) && (!sauvageSeulement || r.sauvage))?.objet ?? null;
 
 // ─── Questions sur le terrain ───
 export const solA = (t: Terrain, x: number, y: number): number => {

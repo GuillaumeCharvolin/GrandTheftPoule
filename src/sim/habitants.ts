@@ -11,11 +11,12 @@ import { REGLAGES } from './reglages';
 import { versOu } from './vue';
 import { ajouterTrait, traitsDuDepart } from './traits';
 import { pvMaxDe } from './loi';
-import { vitesseSur, type BatimentPose, type Terrain } from './terrain';
+import { recolteDuSol, vitesseSur, type BatimentPose, type Terrain } from './terrain';
 import { lireHeure, type Horloge } from './temps';
 import type { Fiche } from './fiche';
 import type { Intention, Mission, Reaction, Sorte, Suivi } from './cerveau';
 import { avancerLeLong, doitRecalculer, suivreDePres } from './marcher';
+import { aVue } from './vue';
 
 /** Les quatre façons de travailler (S1). */
 type Facon = 'lieu' | 'boutique' | 'tournee' | 'sieger';
@@ -27,6 +28,8 @@ export interface Travail {
   lieu?: LieuDeTravail;
   /** Le quart de nuit (déc. 2026 : des gardes de nuit, au guet et en ville) : toute sa journée est décalée de douze heures. */
   quart?: 'nuit';
+  /** Ce qu'on y récolte à la main (le journalier : ce que le sol offre là). */
+  recolte?: IdObjet;
 }
 /** Un lieu de travail partagé (décidé après les tests de la V1) : un comptoir, puis des établis. Le premier qui vient travailler
  *  tient le comptoir (c'est lui qui vend) ; les autres travaillent à l'établi ; quand le comptoir se libère, un autre le reprend. */
@@ -333,26 +336,39 @@ export function creerHabitants(t: Terrain, nv: Navigation, pl = creerPlaceur(t, 
   return habitants;
 }
 
-/** Récolter du bois à la main, dans le bois le plus proche (le journalier, décidé). */
-/** Le bois le plus proche **à pied** (la montagne peut cacher un bois tout proche à vol d'oiseau) : parmi les arbres les plus proches, en des endroits différents, celui où l'on marche le moins. */
+/** Le journalier sans place récolte à la main ce que le sol offre (la même table que le joueur : `RECOLTE_DU_SOL`, ce qui est à qui veut),
+ *  **au plus près de chez lui, à pied** (décidé après les tests, déc. 2026 : les montagnes n'ont pas de bois ; la montagne peut cacher
+ *  un endroit tout proche à vol d'oiseau) : parmi les endroits les plus proches, en des lieux différents, celui où l'on marche le moins. */
 function travailDeJournalier(t: Terrain, nv: Navigation, pres: Pt): Travail | null {
-  const arbres = t.arbres.filter((a) => a.sorte === 0).map((a) => ({ a, d: Math.hypot(a.x - pres[0], a.y - pres[1]) })).sort((u, v) => u.d - v.d);
-  const candidats: Pt[] = [];
-  for (const { a } of arbres) {
-    const p: Pt = [a.x, a.y + a.r + 0.1];
-    if (candidats.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 4)) continue;
-    candidats.push(p);
+  const ici = endroitsALaMain(t, nv).map((e) => ({ ...e, d: Math.hypot(e.p[0] - pres[0], e.p[1] - pres[1]) })).sort((u, v) => u.d - v.d);
+  const candidats: typeof ici = [];
+  for (const e of ici) {
+    if (candidats.some((q) => Math.hypot(q.p[0] - e.p[0], q.p[1] - e.p[1]) < 4)) continue;
+    candidats.push(e);
     if (candidats.length >= 6) break;
   }
-  let best: Pt | null = null, d = Infinity;
+  let best: (typeof ici)[number] | null = null, d = Infinity;
   for (const c of candidats) {
-    const point = pointPraticable(nv, c[0], c[1], 2) ?? c;
-    const ch = trouverChemin(nv, pres, point);
+    const ch = trouverChemin(nv, pres, c.p);
     const l = ch ? ch.reduce((s, q, i) => s + (i ? Math.hypot(q[0] - ch[i - 1][0], q[1] - ch[i - 1][1]) : 0), 0) : Infinity;
-    if (l < d) { d = l; best = point; }
+    if (l < d) { d = l; best = c; }
   }
   best ??= candidats[0] ?? null;
-  return best ? { nom: 'le bois, à la main', facon: 'lieu', points: [best] } : null;
+  return best ? { nom: `${OBJETS[best.quoi].nom}, à la main`, facon: 'lieu', points: [best.p], recolte: best.quoi } : null;
+}
+
+/** Les endroits où l'on récolte à la main ce qui est à qui veut (où l'on peut se tenir), une fois pour toutes. */
+const A_LA_MAIN = new WeakMap<Navigation, { p: Pt; quoi: IdObjet }[]>();
+function endroitsALaMain(t: Terrain, nv: Navigation): { p: Pt; quoi: IdObjet }[] {
+  let l = A_LA_MAIN.get(nv);
+  if (l) return l;
+  l = [];
+  for (let j = 0; j < t.n; j += 2) for (let i = 0; i < t.n; i += 2) {
+    const x = t.x0 + (i + 0.5) * t.tuile, y = t.y0 + (j + 0.5) * t.tuile, quoi = recolteDuSol(t, x, y, true);
+    if (quoi && estPraticable(nv, x, y)) l.push({ p: [x, y], quoi });
+  }
+  A_LA_MAIN.set(nv, l);
+  return l;
 }
 
 /** La durée d'un trajet à pied, en heures de jeu (le chemin le plus court, gardé en mémoire). */
@@ -488,6 +504,20 @@ export function arriveA(h: Habitant, point: Pt, portee: number): boolean {
   return !h.chemin.length && !h.aCalculer && !!but && but[0] === point[0] && but[1] === point[1];
 }
 
+/** Personne ne se tient exactement sur quelqu'un (après les tests, déc. 2026 : plein de PNJ travaillaient au même point, on les
+ *  confondait ; comme les postes des boutiques, mais partout) : arrivé, si quelqu'un se tient déjà là, on prend la première place libre
+ *  autour (en commençant d'un côté propre à chacun). */
+function placeLibre(h: Habitant, habitants: Habitant[], nv: Navigation): void {
+  const J = REGLAGES.journee;
+  const pris = (x: number, y: number) => habitants.some((o) => o !== h && !o.fiche.mort && !o.chemin.length && Math.hypot(o.x - x, o.y - y) < J.ecartPersonnes);
+  if (!pris(h.x, h.y)) return;
+  let k0 = 0; for (let i = 0; i < h.p.id.length; i++) k0 += h.p.id.charCodeAt(i);
+  for (const r of J.placesAutour) for (let k = 0; k < 8; k++) {
+    const a = ((k0 % 8) + k) * (Math.PI / 4), x = h.x + Math.cos(a) * r, y = h.y + Math.sin(a) * r;
+    if (estPraticable(nv, x, y) && aVue(nv.t, h.x, h.y, x, y) && !pris(x, y)) { h.chemin = [[x, y]]; return; }
+  }
+}
+
 /** La même chose à faire (on garde son chemin) : même code, même texte, et le même but (le même point, ou la même personne suivie). */
 function memeIntention(a: Intention, b: Intention): boolean {
   if (a.sorte !== b.sorte || a.activite !== b.activite) return false;
@@ -520,9 +550,10 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
       budget--; h.aCalculer = false;
       h.chemin = trouverChemin(nv, [h.x, h.y], h.intention.vers[h.etape]) ?? [];
     }
-    // Avancer le long du chemin.
-    const x0 = h.x, y0 = h.y;
+    // Avancer le long du chemin ; arrivé, une place à soi (personne ne se tient exactement sur quelqu'un).
+    const x0 = h.x, y0 = h.y, enRoute = h.chemin.length > 0;
     avancerLeLong(h, nv.t, REGLAGES.vitesseMarchePnj * dt);
+    if (enRoute && !h.chemin.length && !h.intention.suit) placeLibre(h, habitants, nv);
     h.regard = versOu(h.regard, h.x - x0, h.y - y0);
     // À son poste : au comptoir, on fait face à la porte (aux clients) ; à l'établi, à son ouvrage (dos à la porte).
     if (h.poste && !h.chemin.length) { const p = h.poste.lieu.porte, s = h.poste.i === 0 ? 1 : -1; h.regard = versOu(h.regard, s * (p[0] - h.x), s * (p[1] - h.y)); }

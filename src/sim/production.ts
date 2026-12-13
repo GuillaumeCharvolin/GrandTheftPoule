@@ -157,3 +157,11 @@ export function rendementALaMain(id: IdObjet): number {
   for (const [qui, r] of Object.entries(E.recolte as Record<string, Partial<Record<IdObjet, number>>>)) if (!qui.startsWith('camp_') && r[id]) return r[id]!;
   return 0;
 }
+
+/** Ce qu'un habitant récolte à son travail : ce que son travail offre (le journalier : ce que le sol offre là), sinon ce que récolte son
+ *  métier ; le bandit, ce que son camp récolte ; l'herboriste, sa cueillette. Une seule source, pour récolter, vendre, ranger. */
+export function recolteDe(h: { p: { role: string; maison: string }; travail: { recolte?: IdObjet } | null }): IdObjet[] {
+  if (h.p.role === 'bandit') return RECOLTE_BANDITS[h.p.maison] ?? [];
+  if (h.p.role === 'herboriste') return CUEILLETTE;
+  return h.travail?.recolte ? [h.travail.recolte] : RECOLTE[h.p.role] ?? [];
+}

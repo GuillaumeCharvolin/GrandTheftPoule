@@ -40,7 +40,7 @@
 | **Les graphismes** | les vrais dessins (maisons selon le palier, toits des royaumes, métiers, roi et capitaine reconnaissables) |
 
 ## Plus tard : l'économie (décidé : après les fonctionnalités)
-Connu : la paie dépasse l'impôt ; qui tient la poule entasse l'or ; sur 400 jours, l'île se vide (138 → 64) et dérive vers les plaines ; tout le monde finit ami ; les guerres viennent tous les ~80 jours (visé : 20 à 30) ; un chantier à court d'argent s'arrête.
+Connu : **le budget d'un chantier sous-estime son coût** (prix du jour de l'ouverture ; mesuré déc. 2026 : un chantier des plaines vide sa caisse avec 23 h de travail à faire) ; **les chantiers des montagnes attendent le bois** des commandes et des marchands (décidé : pas de bois dans les montagnes) ; la paie dépasse l'impôt ; qui tient la poule entasse l'or ; sur 400 jours, l'île se vide (138 → 64) et dérive vers les plaines ; tout le monde finit ami ; les guerres viennent tous les ~80 jours (visé : 20 à 30) ; un chantier à court d'argent s'arrête.
 
 ## Questions ouvertes (à l'utilisateur)
 - **Les nobles** : quelle vraie utilité ?

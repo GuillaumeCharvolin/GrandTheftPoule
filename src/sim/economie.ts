@@ -17,7 +17,8 @@ import { MODELES, PRIX_BASE, RECOLTE, recolteDe, recolteParHeure, stockNormal, t
 export { RECETTES, RECOLTE } from './production';
 import { a as aLeTrait, facteurTravail, pratiquer } from './traits';
 import type { Terrain } from './terrain';
-import { cEst, lireHeure, type Horloge } from './temps';
+import { cEst, dans, lireHeure, type Horloge } from './temps';
+const PL = REGLAGES.plages;
 
 const E = REGLAGES.economie;
 /** Les royaumes (tirés de la carte : ceux qui ont un siège), et le comptoir de la guilde (« hors »). */
@@ -315,7 +316,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   const plein = recolte.some((id) => placeEnGardantUneCase(h.fiche.sac, id) === 0);
   // (s'il lui en reste après une boutique, il va à la suivante, le même soir : décidé après les tests de la V1)
   if (e.venduLe !== jour) e.venduChez = [];
-  if (aVendre.length && (plein || (heure >= 17 && heure < 19.5))) {
+  if (aVendre.length && (plein || dans(PL.vendre, heure))) {
     const r: Royaume = p.role === 'bandit' ? COMPTOIR : roy;
     // Ceux du comptoir (hors des royaumes, sauf les bandits) vendent au plus proche, où qu'il soit.
     const ici = (b: Boutique) => b.royaume === r || (roy === COMPTOIR && p.role !== 'bandit');
@@ -333,7 +334,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   }
   // Se ravitailler : le matin, un tenancier va chercher ce qui manque à sa boutique.
   const sienne = eco.boutiques.find((b) => !b.marche && b.tenanciers[0] === h);
-  if (sienne && heure >= 8 && heure < 11 && e.ravitailleLe !== jour) {
+  if (sienne && dans(PL.seRavitailler, heure) && e.ravitailleLe !== jour) {
     e.ravitailleLe = jour;
     const manque = sienne.achete.filter((id) => (sienne.stock[id] ?? 0) < Math.min(15, besoinDe(sienne, id)));
     const source = eco.boutiques.filter((b) => b !== sienne && b.royaume === sienne.royaume && ouverte(b) && manque.some((id) => b.vend.includes(id) && (b.stock[id] ?? 0) > 0));
@@ -348,7 +349,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   }
   // Livrer le surplus au marché : l'après-midi, un tenancier y porte ce que sa boutique a trop fabriqué.
   const fabrique = eco.boutiques.find((b) => !b.marche && b.tenanciers[b.tenanciers.length - 1] === h && b.recettes.length);
-  if (fabrique && heure >= 15 && heure < 17 && e.livreLe !== jour) {
+  if (fabrique && dans(PL.livrerAuMarche, heure) && e.livreLe !== jour) {
     e.livreLe = jour;
     const marche = eco.boutiques.find((b) => b.marche && b.royaume === fabrique.royaume);
     const surplus = fabrique.recettes.map((r) => r.sortie).filter((id) => (fabrique.stock[id] ?? 0) >= 0.6 * fabrique.recettes.find((r) => r.sortie === id)!.plafond);
@@ -362,12 +363,12 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   }
   // Ce qui est à lui (une tombe : un héritage) : il va le chercher quand il a le temps (après le travail ; le journalier, quand il veut).
   const sien = eco.depots.liste.find((d) => d.sorte === 'tombe' && d.proprietaire === p.id);
-  if (sien && ((heure >= 17 && heure < 21) || (p.role === 'journalier' && heure >= 8 && heure < 21))) {
+  if (sien && (dans(PL.recupererLeSoir, heure) || (p.role === 'journalier' && dans(PL.recupererJournalier, heure)))) {
     e.course = { but: 'recuperer', boutique: undefined as unknown as Boutique, depot: sien, vers: sien.point, quoi: [], activite: `va chercher ce qui lui revient (${sien.nom})`, raison: `Quand ${il} a le temps · Si quelque chose lui revient (${sien.nom}) · Alors ${il} va le chercher` };
     return;
   }
   // L'outil (décidé : il s'use, puis on travaille à la main) : en racheter un quand il est cassé ; et, avec de l'épargne, en prendre un meilleur (v0.8).
-  if (recolte.length && p.role !== 'journalier' && e.outil.palier < 3 && heure >= 8 && heure < 17) {
+  if (recolte.length && p.role !== 'journalier' && e.outil.palier < 3 && dans(PL.acheterUnOutil, heure)) {
     const casse = e.outil.palier === 0;
     const marge = (id: IdObjet, b: Boutique) => (casse ? prixVente(eco, b, id) : prixVente(eco, b, id) * (aLeTrait(h.fiche.traits, 'économe') ? 2 : aLeTrait(h.fiche.traits, 'dépensier') ? 5 : 3));
     const offres = (ici: (b: Boutique) => boolean) => eco.boutiques.filter((b) => ici(b) && permis(eco, h, b) && ouverte(b)).flatMap((b) => OUTILS.filter((id) => (b.stock[id] ?? 0) > 0 && PALIER_OUTIL[id]! > e.outil.palier && h.fiche.bourse >= marge(id, b)).map((id) => ({ b, id })));
@@ -385,12 +386,12 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   }
   // Le garde sans épée (la sienne a cassé) va en prendre une à l'armurerie de sa caserne (V2, décidé), s'il y en a.
   const arm = porteUneEpee(p) && compter(h.fiche.sac, 'arme') === 0 ? armurerieDe(eco, roy) : undefined;
-  if (arm && (arm.stock.arme ?? 0) > 0 && heure >= 6 && heure < 21) {
+  if (arm && (arm.stock.arme ?? 0) > 0 && dans(PL.armurerie, heure)) {
     e.course = { but: 'armurerie', boutique: arm, quoi: ['arme'], activite: `va prendre une épée (${arm.nom})`, raison: `Quand son épée a cassé · Si l'armurerie en a · Alors ${il} va en prendre une` };
     return;
   }
   // Une arme (v0.8, décidé : il faut une arme pour entrer dans la garde) : le journalier adulte qui voit le capitaine recruter va s'en acheter une.
-  if (p.role === 'journalier' && eco.gardeRecrute.has(roy) && compter(h.fiche.sac, 'arme') === 0 && heure >= 8 && heure < 17 && h.fiche.bourse >= (PRIX_BASE.arme ?? 0) * 2) {
+  if (p.role === 'journalier' && eco.gardeRecrute.has(roy) && compter(h.fiche.sac, 'arme') === 0 && dans(PL.acheterUnOutil, heure) && h.fiche.bourse >= (PRIX_BASE.arme ?? 0) * 2) {
     const v = eco.boutiques.filter((b) => aUnRoi(b.royaume) && (b.stock.arme ?? 0) > 0 && h.fiche.bourse >= prixVente(eco, b, 'arme') + E.journee * 2).sort((a, b) => dist(h, a.point) - dist(h, b.point));
     if (v[0]) {
       e.course = { but: 'outil', boutique: v[0], quoi: ['arme'], activite: `va acheter une épée (${v[0].nom})`, raison: `Quand le capitaine recrute · Si ${il} n'a pas d'arme et de quoi payer · Alors ${il} va en acheter une (${v[0].nom})` };
@@ -401,7 +402,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
   const libres = h.fiche.sac.cases.filter((c) => !c).length;
   const encombre = [...new Set(h.fiche.sac.cases.filter((c) => c && OBJETS[c.id].sorte !== 'nourriture' && c.id !== 'arme' && !recolte.includes(c.id) && !pourUnAutre(h, c.id) && p.role !== 'marchand').map((c) => c!.id))];
   // (Et quand on manque d'argent, on vend ce qui ne sert pas : un héritage, ce qu'on a repris dans son coffre.)
-  if ((libres <= 1 || h.fiche.bourse < E.journee) && encombre.length && heure >= 8 && heure < 19) {
+  if ((libres <= 1 || h.fiche.bourse < E.journee) && encombre.length && dans(PL.vendreLEncombrant, heure)) {
     // (Pas un étal où l'on est déjà allé aujourd'hui : après les tests de la V2, un marchand qui n'achetait rien voyait revenir
     // les mêmes centaines de fois par jour.)
     const marche = eco.boutiques.filter((b) => b.marche && (b.royaume === roy || roy === COMPTOIR) && b.caisse > 0 && !e.venduChez.includes(b.id)).sort((a, b) => dist(h, a.point) - dist(h, b.point))[0];
@@ -412,10 +413,10 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
     }
   }
   // Acheter à manger : après le travail, si les réserves baissent (décidé : on achète sa nourriture chez le cuisinier).
-  const urgence = h.fiche.faim < E.urgence && !meilleurRepas(h.fiche.sac) && heure >= 7 && heure < 20;
+  const urgence = h.fiche.faim < E.urgence && !meilleurRepas(h.fiche.sac) && dans(PL.acheterAManger, heure);
   // Le cuisinier ne court pas acheter à manger : il mange ce qu'il fabrique (et il reste à son fourneau)… tant qu'il en reste.
   const cuisinier = eco.boutiques.some((b) => !b.marche && b.tenanciers.includes(h) && b.recettes.some((r) => OBJETS[r.sortie].nourrit && r.sortie !== 'biere' && (b.stock[r.sortie] ?? 0) > 0));
-  if (!cuisinier && (urgence || (heure >= 18 && heure < 21 && e.achatLe !== jour && repasDansLeSac(h.fiche.sac) < E.reserveRepas + (aLeTrait(h.fiche.traits, 'a connu la faim') ? REGLAGES.traits.reserveFaim : 0)))) {
+  if (!cuisinier && (urgence || (dans(PL.provisionsDuSoir, heure) && e.achatLe !== jour && repasDansLeSac(h.fiche.sac) < E.reserveRepas + (aLeTrait(h.fiche.traits, 'a connu la faim') ? REGLAGES.traits.reserveFaim : 0)))) {
     e.achatLe = jour;
     // La boutique la plus proche qui a de quoi manger : dans son royaume, ou tout près (en voyage, on mange où l'on est).
     // (Une boutique où quelqu'un tient le stand : après les tests de la V2, on achetait à des étals que personne ne tenait.)
@@ -611,7 +612,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     if (e.course && e.course !== avant) e.courseDepuis = horloge.t;
     // Celui à qui l'on va demander à manger : sa marche le suit ; s'il meurt, on renonce.
     if (e.course?.qui?.fiche.mort) e.course = null;
-    if (e.course && (e.course.qui ? dist(h, [e.course.qui.x, e.course.qui.y]) < 1.2 : !h.chemin.length && !h.aCalculer && dist(h, butDe(e.course)) < 0.6) && h.intention?.sorte === 'course') faireCourse(eco, h);
+    if (e.course && (e.course.qui ? dist(h, [e.course.qui.x, e.course.qui.y]) < REGLAGES.portees.mainPropre : !h.chemin.length && !h.aCalculer && dist(h, butDe(e.course)) < 0.6) && h.intention?.sorte === 'course') faireCourse(eco, h);
   }
   // Chaque heure : les boutiques transforment, paient leurs tenanciers ; et les événements du jour.
   const heureAbs = Math.floor(horloge.t / (REGLAGES.dureeJournee / 24));
@@ -620,7 +621,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
   // Les rendez-vous du jour (l'agenda : REGLAGES.agenda).
   const h24 = heureAbs % 24, jourAbs = Math.floor(heureAbs / 24) + 1, A = REGLAGES.agenda, ici = (r: { heure: number }) => cEst(r, h24, jourAbs);
   for (const b of eco.boutiques) {
-    const la = b.tenanciers.filter((h) => !h.fiche.mort && dist(h, b.point) < 1.5 && !!h.intention && AU_TRAVAIL.has(h.intention.sorte));
+    const la = b.tenanciers.filter((h) => !h.fiche.mort && dist(h, b.point) < REGLAGES.portees.surPlace && !!h.intention && AU_TRAVAIL.has(h.intention.sorte));
     // Une boutique sans patron (décidé) : on compte les heures de chacun (à la boutique, ou à cueillir pour elle).
     if (b.heures) for (const h of b.tenanciers) if (la.includes(h) || (!h.fiche.mort && h.intention?.sorte === 'cueille' && !h.chemin.length)) b.heures[h.p.id] = (b.heures[h.p.id] ?? 0) + 1;
     // Chacun transforme selon ses traits (habile, travailleur…), et y gagne de la pratique.
@@ -662,7 +663,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
   if (ici(A.biere)) for (const h of habitants) {
     // L'économe ne boit pas sa paie (v0.7).
     if (h.fiche.mort || h.intention?.sorte !== 'soir' || aLeTrait(h.fiche.traits, 'économe')) continue;
-    const t = eco.boutiques.find((b) => !b.marche && b.vend.includes('biere') && dist(h, b.point) < 1.5 && !b.tenanciers.includes(h));
+    const t = eco.boutiques.find((b) => !b.marche && b.vend.includes('biere') && dist(h, b.point) < REGLAGES.portees.surPlace && !b.tenanciers.includes(h));
     if (t && acheterA(eco, t, h.fiche.sac, h.fiche, 'biere', 1)) { retirer(h.fiche.sac, 'biere', 1); h.fiche.faim = Math.min(100, h.fiche.faim + OBJETS.biere.nourrit!); }
   }
   // La poule pond chaque matin, dans le trésor du royaume qui la tient (décidé ; combien : un réglage, avec les œufs du départ c'est ce qui équilibre l'économie).

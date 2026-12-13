@@ -15,7 +15,7 @@ import { versOu } from './vue';
 import { ajouterTrait, traitsDuDepart } from './traits';
 import { pvMaxDe } from './loi';
 import { recolteDuSol, vitesseSur, type BatimentPose, type Terrain } from './terrain';
-import { lireHeure, type Horloge } from './temps';
+import { dans, lireHeure, type Horloge } from './temps';
 import { effetFaim, effetFatigue, fatiguer, reposer, type Fiche, type Lit } from './fiche';
 import { AU_TRAVAIL, RECOLTER, type Intention, type Mission, type Reaction, type Sorte, type Suivi } from './cerveau';
 import { avancerLeLong, doitRecalculer, suivreDePres } from './marcher';
@@ -410,7 +410,7 @@ function journee(h: Habitant, heure: number): Intention {
   // Quand c'est la louée · Si journalier · Alors aller à la taverne (décidé : 7 h-8 h).
   if (heure < 8 && (!tr || p.role === 'journalier')) return ici('louee', 'à la louée', '📋', `Quand il est 7 h (la louée) · Si ${il} n'a pas de place · Alors ${il} va à la taverne`, h.taverne);
   // Quand c'est midi · Si sa maison est proche · Alors manger chez soi · Sinon manger sur place.
-  if (heure >= 12 && heure < 13 && tr) {
+  if (dans(REGLAGES.plages.midi, heure) && tr) {
     const loin = Math.hypot(h.couchage[0] - tr.points[0][0], h.couchage[1] - tr.points[0][1]);
     if (loin < REGLAGES.journee.maisonProche) return ici('mange', 'mange', '🍲', `Quand il est midi · Si sa maison est proche · Alors ${il} rentre manger`, h.couchage);
     return { sorte: 'mange', activite: 'mange sur place', bulle: '🍲', raison: `Quand il est midi · Si sa maison est loin · Alors ${il} mange sur place (${tr.nom})`, vers: [], tournee: false };

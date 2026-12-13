@@ -38,3 +38,6 @@ export const estLaLouee = (h: Horloge): boolean => { const { heure } = lireHeure
  *  comme le compte celui qui demande). */
 export const cEst = (rdv: { heure: number; tousLes?: number; jour?: number }, h24: number, jour: number): boolean =>
   h24 === rdv.heure && (!rdv.tousLes || jour % rdv.tousLes === (rdv.jour ?? 0));
+
+/** Est-on dans cette plage de la journée (`REGLAGES.plages`) ? */
+export const dans = (plage: [number, number], heure: number): boolean => heure >= plage[0] && heure < plage[1];

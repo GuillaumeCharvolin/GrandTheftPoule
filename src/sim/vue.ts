@@ -18,7 +18,7 @@ export function porteeIci(m: Monde, x: number, y: number): number {
   const P = REGLAGES.portee;
   const sombre = Math.max(noirceurNuit(m.horloge), solA(m.terrain, x, y) === Sol.ForetDense ? REGLAGES.foretNoire.noirceur : 0);
   // Un point de vue voit loin, de jour seulement (comme pour le joueur).
-  if (sombre <= 0.3 && m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - x, p.y - y) < 0.6)) return P.grande;
+  if (sombre <= 0.3 && m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - x, p.y - y) < REGLAGES.portees.pointDeVue)) return P.grande;
   // La nuit, dans la lumière (une lanterne, un brasero, un feu, le phare), on voit comme de jour (déc. 2026).
   return sombre > 0.3 && !eclaire(m.terrain, x, y) ? P.reduite : P.normale;
 }
@@ -51,7 +51,7 @@ export const peutVoir = (m: Monde, h: Habitant): boolean =>
  *  en hauteur (une tour, un guet, un point de vue), on voit loin et par-dessus les murs, mais pas dans les maisons. */
 export function pnjVoit(m: Monde, h: Habitant, x: number, y: number): boolean {
   if (!peutVoir(m, h) || !pasCache(m.terrain, h, x, y)) return false;
-  const P = REGLAGES.portee, enHaut = m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - h.x, p.y - h.y) < 0.6);
+  const P = REGLAGES.portee, enHaut = m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - h.x, p.y - h.y) < REGLAGES.portees.pointDeVue);
   const d = noirceurNuit(m.horloge) > 0.3 ? (eclaire(m.terrain, x, y) ? (enHaut ? P.grande : P.normale) : P.contact) : porteeIci(m, h.x, h.y);
   if (!dansLeChamp(h, d, x, y)) return false;
   // (Dans les maisons, non ; mais tout près de lui, dans sa propre tour, oui.)
@@ -84,7 +84,7 @@ export function quiEstDevant(m: Monde, portee: number, devantSeulement = false):
 /** Un garde en hauteur (une tour, un guet, un point de vue) qui voit le joueur (déc. 2026 : l'œil du HUD). */
 export function gardeEnHauteurQuiVoit(m: Monde): Habitant | null {
   for (const h of m.habitants) {
-    if (h.p.role !== 'garde' || !m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - h.x, p.y - h.y) < 0.6)) continue;
+    if (h.p.role !== 'garde' || !m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - h.x, p.y - h.y) < REGLAGES.portees.pointDeVue)) continue;
     if (pnjVoit(m, h, m.joueur.x, m.joueur.y)) return h;
   }
   return null;

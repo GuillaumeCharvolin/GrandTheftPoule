@@ -50,7 +50,7 @@ export function avancerEscortes(soc: Societe, habitants: Habitant[], eco: Econom
       g!.vie.mission = confier('escorte', [m!.x, m!.y], [0, 24], { activite: `escorte ${m!.p.prenom} (marchand)`, bulle: '🛡',
         raison: `Quand un marchand part chargé · Si ${m!.p.prenom} l'a payé · Alors ${pronom(g!.p)} l'escorte jusqu'au marché` }, { escorte: true, suit: suivre(m!.p.id, E.talons) });
     // En main propre : le marchand paie quand le garde est à côté de lui.
-    if (!x.paye && Math.hypot(g!.x - m!.x, g!.y - m!.y) < 1.5) {
+    if (!x.paye && Math.hypot(g!.x - m!.x, g!.y - m!.y) < REGLAGES.portees.mainPropre) {
       const k = Math.min(E.prix, m!.fiche.bourse); m!.fiche.bourse -= k; g!.fiche.bourse += k; x.paye = true;
       if (m!.vie.mission?.escorte) m!.vie.mission = null; // il reprend la route
     }

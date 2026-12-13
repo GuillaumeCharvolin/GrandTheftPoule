@@ -140,7 +140,7 @@ export function avancerMonstres(m: Monde, dt: number): void {
       const g = gardeLePlusProche(m, h);
       // (Le garde le plus proche change : on suit le nouveau ; plus de garde : on rentre chez soi.)
       if (!g) { if (r.suit) h.vie.reaction = { ...r, suit: undefined, vers: [h.couchage] }; continue; }
-      if (Math.hypot(g.x - h.x, g.y - h.y) < 1.2) {
+      if (Math.hypot(g.x - h.x, g.y - h.y) < REGLAGES.portees.mainPropre) {
         h.vie.reaction = null; x.prevenu.push(h.p.id); // il a prévenu : il se remet au travail
         if (!g.vie.reaction?.cible && !g.vie.reaction?.monstre) attaquer(m, g, x, `Quand on lui signale un monstre · Alors ${il(g)} va le tuer`);
         noter(m, `${nom(h)} prévient ${nom(g)} : un monstre (${x.nomAntre})`);

@@ -129,7 +129,7 @@ export function finirChantier(soc: Societe, habitants: Habitant[], eco: Economie
 export function brancher(soc: Societe, eco: Economie): void { eco.surCommerce = (h, b) => marchandEtCommandes(soc, eco, h, b); eco.tourneeImpot = true; eco.paieParCapitaine = true;
   // Demander à manger (décidé après les tests de la V1) : on va voir quelqu'un qui nous apprécie ; il s'en souvient, et nous aussi.
   eco.avis = (de, sur) => avisDe(soc.relations, de.p.id, sur.p.id);
-  eco.joueurIci = (p) => !!soc.joueur && Math.hypot(soc.joueur.x - p[0], soc.joueur.y - p[1]) < 1.2;
+  eco.joueurIci = (p) => !!soc.joueur && Math.hypot(soc.joueur.x - p[0], soc.joueur.y - p[1]) < REGLAGES.portees.mainPropre;
   eco.maisonDe = (ref) => { const x = soc.maisons.find((y) => y.id === ref); return x ? { stade: x.stade, proprietaire: x.proprietaire } : null; };
   eco.apresDon = (qui, a) => { acte(soc.relations, personne(a), personne(qui), REGLAGES.relations.donner, `${nom(qui)} lui a donné à manger`); };
 }
@@ -306,12 +306,12 @@ export function avancerPaies(soc: Societe, habitants: Habitant[], eco: Economie,
       continue;
     }
     const arm = armurerieDe(eco, p.royaume);
-    if (arm && p.pourArmurerie && Math.hypot(payeur.x - arm.point[0], payeur.y - arm.point[1]) < 1.5) {
+    if (arm && p.pourArmurerie && Math.hypot(payeur.x - arm.point[0], payeur.y - arm.point[1]) < REGLAGES.portees.surPlace) {
       const a = Math.min(p.pourArmurerie, eco.paieEnPoche[p.royaume] ?? 0); eco.paieEnPoche[p.royaume] -= a; arm.caisse += a; p.pourArmurerie = 0;
     }
     // Le plus proche de ceux qui attendent leur paie (le joueur aussi, s'il y a droit).
     const qui: { x: number; y: number; p?: Habitant['p'] } = [...restants, ...(joueurAttend ? [j!] : [])].sort((a, b) => Math.hypot(a.x - payeur.x, a.y - payeur.y) - Math.hypot(b.x - payeur.x, b.y - payeur.y))[0];
-    if (Math.hypot(qui.x - payeur.x, qui.y - payeur.y) < 1.5) {
+    if (Math.hypot(qui.x - payeur.x, qui.y - payeur.y) < REGLAGES.portees.mainPropre) {
       if (qui.p) payer(eco, p, qui as Habitant);
       else {
         const k = Math.min(j!.paieDue!.k, eco.paieEnPoche[p.royaume] ?? 0);

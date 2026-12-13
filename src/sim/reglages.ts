@@ -61,6 +61,22 @@ export const REGLAGES = {
     impot: { heure: 19, tousLes: 5, jour: 0 }, biere: { heure: 20 }, impotSansIntendant: { heure: 20, tousLes: 5, jour: 0 },
     misere: { heure: 21 }, couples: { heure: 21 }, naissances: { heure: 21 },
   } as Record<string, { heure: number; tousLes?: number; jour?: number }>,
+  /** Les distances qui reviennent partout (unités) : se passer quelque chose ou prévenir quelqu'un « en main propre » (rien à distance) ;
+   *  être « sur place » (à une boutique, un chantier, l'armurerie) ; être sur un point de vue (une tour, un guet). */
+  portees: { mainPropre: 1.5, surPlace: 1.5, pointDeVue: 0.6 },
+  /** Les plages d'une journée ordinaire (de… h à… h) : quand on fait ses courses et ses petites affaires (le tronc commun, étape 6 ;
+   *  avant : écrites dans chaque règle). `dans(plage, heure)` (temps.ts) dit si l'on y est. */
+  plages: {
+    /** Vendre sa récolte (en fin de journée de travail). */ vendre: [17, 19.5],
+    /** Le tenancier va chercher ce qui manque à sa boutique. */ seRavitailler: [8, 11],
+    /** Le tenancier porte au marché ce que sa boutique a trop fabriqué. */ livrerAuMarche: [15, 17],
+    /** Aller chercher ce qui vous revient (une tombe : un héritage) ; le journalier, toute la journée. */ recupererLeSoir: [17, 21], recupererJournalier: [8, 21],
+    /** Acheter un outil, une épée (le journalier qui veut entrer dans la garde). */ acheterUnOutil: [8, 17],
+    /** Le garde sans épée va en reprendre une à l'armurerie. */ armurerie: [6, 21],
+    /** Vendre ce qui encombre son sac. */ vendreLEncombrant: [8, 19],
+    /** Acheter à manger quand la faim presse ; ou, le soir, s'il n'en reste presque plus. */ acheterAManger: [7, 20], provisionsDuSoir: [18, 21],
+    /** Le repas de midi. */ midi: [12, 13],
+  } as Record<string, [number, number]>,
   /** Suivre quelqu'un (le tronc commun : une seule façon, pour le combat, l'escorte, la paie, prévenir un garde…). */
   suivre: {
     /** Tout près (et sans mur entre eux), on marche droit sur lui (unités). */

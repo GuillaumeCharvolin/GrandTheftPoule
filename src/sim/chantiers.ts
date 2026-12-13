@@ -103,7 +103,7 @@ export function embaucher(ch: Chantiers, eco: Economie, habitants: Habitant[], r
 export function avancerChantiers(ch: Chantiers, eco: Economie, habitants: Habitant[], horloge: Horloge, h24: number, finir: (c: Chantier) => void): void {
   for (const c of [...ch.liste]) {
     const b = c.boutique, ouvriers = ouvriersDe(c, habitants);
-    const ici = (h: Habitant) => present(h, horloge.t) && Math.hypot(h.x - c.point[0], h.y - c.point[1]) < 1.5;
+    const ici = (h: Habitant) => present(h, horloge.t) && Math.hypot(h.x - c.point[0], h.y - c.point[1]) < REGLAGES.portees.surPlace;
     /** Ceux qui travaillent encore ici (un ouvrier qui a trouvé une place entre-temps ne fait que rapporter ce qu'il portait). */
     const aLOuvrage = () => ouvriers.filter((x) => x.vie.chantier?.id === c.id && x.p.role === 'journalier' && ici(x) && !x.eco.course);
     // Arrivé au chantier, l'ouvrier pose ce qu'il a rapporté, et rend ce qui reste de l'argent qu'il a pris.

@@ -7,7 +7,7 @@ import { type Habitant } from '../habitants';
 import { REGLAGES } from '../reglages';
 import { ajouterTrait } from '../traits';
 import { oublier, type Personne } from '../relations';
-import { lireHeure, type Horloge } from '../temps';
+import { cEst, lireHeure, type Horloge } from '../temps';
 import { avancerChantiers } from '../chantiers';
 import { echeances, ecrireCommandes, livraisonsPnj } from '../ardoise';
 import { V, type Societe, heureEnsemble, ageDe, vivants } from './commun';
@@ -31,7 +31,7 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   const heureAbs = Math.floor(horloge.t / (REGLAGES.dureeJournee / 24));
   if (heureAbs === soc.heureVue) return;
   soc.heureVue = heureAbs;
-  const h24 = heureAbs % 24, jour = Math.floor(heureAbs / 24) + 1;
+  const h24 = heureAbs % 24, jour = Math.floor(heureAbs / 24) + 1, A = REGLAGES.agenda, ici = (r: { heure: number }) => cEst(r, h24, jour);
 
   // Quand on atteint 50 ans · Alors on meurt de vieillesse (décidé).
   for (const h of habitants) if (!h.fiche.mort && ageDe(h, horloge) >= V.ageVieux) ajouterTrait(h.fiche.traits, 'vieux');
@@ -46,23 +46,28 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
 
   soc.interactions = soc.interactions.filter((x) => x.jusqua > horloge.t);
   heureEnsemble(soc, habitants, horloge, h24, joueur);
-  if (h24 === 0) oublier(soc.relations);
+  if (ici(A.oublierRelations)) oublier(soc.relations);
   ecrireCommandes(soc.ardoise, eco, jour);
-  if (h24 === 0) echeances(soc.ardoise, habitants, jour);
+  if (ici(A.echeances)) echeances(soc.ardoise, habitants, jour);
   avancerChantiers(soc.chantiers, eco, habitants, horloge, h24, (c) => finirChantier(soc, habitants, eco, horloge, c));
-  if (h24 === 10) { proprietairesQuiAgrandissent(soc, habitants, eco, horloge); if (jour % 5 === 2) leRoiConstruit(soc, habitants, eco, horloge); }
+  if (ici(A.agrandir)) proprietairesQuiAgrandissent(soc, habitants, eco, horloge);
+  if (ici(A.leRoiConstruit)) leRoiConstruit(soc, habitants, eco, horloge);
   // L'impôt (après les tests de la V2) : la tournée passe le soir, quand les gens sont chez eux ou à la taverne.
-  if (h24 === 19 && jour % REGLAGES.economie.joursEntreImpots === 0) commencerTournees(soc, habitants, eco, horloge);
-  if (h24 === 6 && jour % 5 === 1) reserveDeLaGarde(soc, habitants, eco, horloge);
-  if (h24 === 7) commencerPaies(soc, habitants, horloge);
-  if (h24 === 8) quittentFauteDePaie(soc, habitants, eco, horloge);
-  if (h24 === 6) { chaiseMusicale(soc, habitants, eco, horloge); naufrages(soc, habitants, horloge, jour); }
+  if (ici(A.impot)) commencerTournees(soc, habitants, eco, horloge);
+  if (ici(A.reserveDeLaGarde)) reserveDeLaGarde(soc, habitants, eco, horloge);
+  if (ici(A.paies)) commencerPaies(soc, habitants, horloge);
+  if (ici(A.quittentFauteDePaie)) quittentFauteDePaie(soc, habitants, eco, horloge);
+  if (ici(A.chaiseMusicale)) chaiseMusicale(soc, habitants, eco, horloge);
+  if (ici(A.naufrages)) naufrages(soc, habitants, horloge, jour);
   // Le capitaine recrute : les journaliers le savent (ils iront s'acheter une arme).
   eco.gardeRecrute = new Set(annonces(soc).filter((a) => a.sorte === 'place' && a.place?.role === 'garde').map((a) => a.royaume));
-  if (h24 === 8) quittentUnePlaceQuiNeNourritPas(soc, habitants, eco, horloge);
-  if (h24 === 9) louee(soc, habitants, eco, horloge);
-  if (h24 === 9) { maisonsAVendre(soc, habitants, eco, horloge); enfantsQuiPartent(soc, habitants, horloge); migrations(soc, habitants, horloge, jour); }
-  if (h24 === 21) { couples(soc, habitants, horloge); naissances(soc, habitants, horloge, jour); }
+  if (ici(A.quittentUnePlaceQuiNeNourritPas)) quittentUnePlaceQuiNeNourritPas(soc, habitants, eco, horloge);
+  if (ici(A.louee)) louee(soc, habitants, eco, horloge);
+  if (ici(A.maisonsAVendre)) maisonsAVendre(soc, habitants, eco, horloge);
+  if (ici(A.enfantsQuiPartent)) enfantsQuiPartent(soc, habitants, horloge);
+  if (ici(A.migrations)) migrations(soc, habitants, horloge, jour);
+  if (ici(A.couples)) couples(soc, habitants, horloge);
+  if (ici(A.naissances)) naissances(soc, habitants, horloge, jour);
   if (h24 >= 22 || h24 <= 2) lits(soc, habitants, eco, h24 >= 22 ? jour : jour - 1, h24 === 2);
 }
 

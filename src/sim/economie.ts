@@ -14,7 +14,7 @@ import { MODELES, PRIX_BASE, RECOLTE, recolteDe, recolteParHeure, stockNormal, t
 export { RECETTES, RECOLTE } from './production';
 import { a as aLeTrait, ajouterTrait, facteurTravail, pratiquer } from './traits';
 import type { Terrain } from './terrain';
-import { lireHeure, type Horloge } from './temps';
+import { cEst, lireHeure, type Horloge } from './temps';
 
 const E = REGLAGES.economie;
 export const ROYAUMES = ['plaines', 'port', 'montagnes', 'hors'] as const;
@@ -617,7 +617,8 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
   const heureAbs = Math.floor(horloge.t / (REGLAGES.dureeJournee / 24));
   if (heureAbs === eco.heureVue) return;
   eco.heureVue = heureAbs;
-  const h24 = heureAbs % 24;
+  // Les rendez-vous du jour (l'agenda : REGLAGES.agenda).
+  const h24 = heureAbs % 24, jourAbs = Math.floor(heureAbs / 24) + 1, A = REGLAGES.agenda, ici = (r: { heure: number }) => cEst(r, h24, jourAbs);
   for (const b of eco.boutiques) {
     const la = b.tenanciers.filter((h) => !h.fiche.mort && dist(h, b.point) < 1.5 && !!h.intention && AU_TRAVAIL.has(h.intention.sorte));
     // Une boutique sans patron (décidé) : on compte les heures de chacun (à la boutique, ou à cueillir pour elle).
@@ -656,16 +657,16 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
   }
   if (h24 % 3 === 0) calculerPrix(eco);
   // À minuit : ce qu'on gagne d'habitude (une moyenne qui suit les derniers jours).
-  if (h24 === 0) for (const h of habitants) { h.eco.revenu = Math.round(h.eco.revenu * 0.8 + h.eco.gagne * 0.2); h.eco.gagne = 0; }
+  if (ici(A.revenus)) for (const h of habitants) { h.eco.revenu = Math.round(h.eco.revenu * 0.8 + h.eco.gagne * 0.2); h.eco.gagne = 0; }
   // Le soir, à la taverne, on boit une bière (c'est ce qui fait vivre la taverne, avec les chambres, v0.6).
-  if (h24 === 20) for (const h of habitants) {
+  if (ici(A.biere)) for (const h of habitants) {
     // L'économe ne boit pas sa paie (v0.7).
     if (h.fiche.mort || h.intention?.sorte !== 'soir' || aLeTrait(h.fiche.traits, 'économe')) continue;
     const t = eco.boutiques.find((b) => !b.marche && b.vend.includes('biere') && dist(h, b.point) < 1.5 && !b.tenanciers.includes(h));
     if (t && acheterA(eco, t, h.fiche.sac, h.fiche, 'biere', 1)) { retirer(h.fiche.sac, 'biere', 1); h.fiche.faim = Math.min(100, h.fiche.faim + OBJETS.biere.nourrit!); }
   }
   // La poule pond chaque matin, dans le trésor du royaume qui la tient (décidé ; combien : un réglage, avec les œufs du départ c'est ce qui équilibre l'économie).
-  if (h24 === 6) {
+  if (ici(A.ponte)) {
     // Personne ne la tient (« royaume:… ») : elle pond au trésor de ce royaume.
     // V1 : elle pond chez qui la tient (décidé) : un roi, au trésor ; le joueur, dans sa bourse ; les autres, dans leur bourse.
     // (Après les tests de la V2, décidé : elle pond chez qui la tient ; le roi met les œufs de côté pour le trésor et les y dépose dès qu'il peut.)
@@ -679,7 +680,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
   }
   // La paie du matin. Avec la société, c'est le capitaine qui la porte à chacun (décidé : c'est son travail) ;
   // sans elle (le test de l'économie seule), le trésor paie d'un coup.
-  if (h24 === 7 && !eco.paieParCapitaine) for (const h of habitants) {
+  if (ici(A.paieDuMatin) && !eco.paieParCapitaine) for (const h of habitants) {
     if (h.fiche.mort || !estPaye(h) || h.p.royaume === 'hors') continue;
     const k = Math.min(E.paie, eco.tresors[h.p.royaume]);
     eco.tresors[h.p.royaume] -= k; h.fiche.bourse += k; h.eco.gagne += k;
@@ -687,8 +688,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
   }
   // L'impôt, en fin de semaine (décidé : on donne ce qu'on a). Chez les gens, c'est la tournée de l'intendant (v0.8, dans la société) ;
   // sans la société (le test de l'économie seule), il est prélevé ici d'un coup.
-  const jourAbs = Math.floor(heureAbs / 24) + 1;
-  if (h24 === 20 && jourAbs % E.joursEntreImpots === 0) {
+  if (ici(A.impotSansIntendant)) {
     const taux: Record<string, number> = {};
     for (const r of ROYAUMES) taux[r] = eco.tresors[r] >= E.tresorSansImpot ? 0 : tauxImpot(habitants, r);
     for (const h of habitants) {

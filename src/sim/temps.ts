@@ -33,3 +33,8 @@ export function noirceurNuit(h: Horloge): number {
 
 /** La louée : de 7 h à 8 h, on prend les commandes à la taverne. */
 export const estLaLouee = (h: Horloge): boolean => { const { heure } = lireHeure(h); return heure >= 7 && heure < 8; };
+
+/** Est-ce l'heure de ce rendez-vous (l'agenda, `REGLAGES.agenda`) ? `h24` : l'heure qui vient de sonner ; `jour` : le jour (numéroté
+ *  comme le compte celui qui demande). */
+export const cEst = (rdv: { heure: number; tousLes?: number; jour?: number }, h24: number, jour: number): boolean =>
+  h24 === rdv.heure && (!rdv.tousLes || jour % rdv.tousLes === (rdv.jour ?? 0));

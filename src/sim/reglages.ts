@@ -40,6 +40,25 @@ export const REGLAGES = {
   /** En montagne, la largeur des passages autour des chemins, des villes et des vallées (en cellules de 5 cases ≈ 0,25 unité). */
   margeMontagne: 2,
   /** La journée commune des PNJ (S1). */
+  /** L'agenda (le tronc commun, étape 4) : tous les rendez-vous de la journée, à un seul endroit. Chacun a son heure ; certains ne
+   *  reviennent que tous les… jours (le jour où « jour % tousLes === jour »). Les systèmes demandent « est-ce l'heure ? » (`cEst`, temps.ts). */
+  agenda: {
+    // Minuit
+    oublierFautes: { heure: 0 }, oublierRelations: { heure: 0 }, echeances: { heure: 0 }, revenus: { heure: 0 },
+    // L'aube
+    succession: { heure: 5 }, soins: { heure: 6 }, monstresRentrent: { heure: 6 }, ponte: { heure: 6 }, chaiseMusicale: { heure: 6 }, naufrages: { heure: 6 }, reserveDeLaGarde: { heure: 6, tousLes: 5, jour: 1 },
+    // Le matin
+    userPoule: { heure: 7 }, paies: { heure: 7 }, paieDuMatin: { heure: 7 },
+    // (Le chef de bande décide d'une embuscade tous les deux jours.)
+    embuscades: { heure: 8, tousLes: 2, jour: 0 }, raids: { heure: 8 }, quittentFauteDePaie: { heure: 8 }, quittentUnePlaceQuiNeNourritPas: { heure: 8 },
+    retours: { heure: 9 }, louee: { heure: 9 }, maisonsAVendre: { heure: 9 }, enfantsQuiPartent: { heure: 9 }, migrations: { heure: 9 },
+    convoitises: { heure: 10 }, agrandir: { heure: 10 }, leRoiConstruit: { heure: 10, tousLes: 5, jour: 2 },
+    humeurDesRois: { heure: 11 }, guerreOuPaix: { heure: 12 },
+    // Le soir
+    // L'impôt : tous les… jours (la tournée de l'intendant ; sans elle, le test de l'économie seule le prélève d'un coup).
+    impot: { heure: 19, tousLes: 5, jour: 0 }, biere: { heure: 20 }, impotSansIntendant: { heure: 20, tousLes: 5, jour: 0 },
+    misere: { heure: 21 }, couples: { heure: 21 }, naissances: { heure: 21 },
+  } as Record<string, { heure: number; tousLes?: number; jour?: number }>,
   /** Suivre quelqu'un (le tronc commun : une seule façon, pour le combat, l'escorte, la paie, prévenir un garde…). */
   suivre: {
     /** Tout près (et sans mur entre eux), on marche droit sur lui (unités). */
@@ -162,8 +181,7 @@ export const REGLAGES = {
     /** L'impôt, en fin de semaine, levé par la tournée de l'intendant (v0.8) ; décidé : on donne ce qu'on a. Il ne touche que ce qu'on a
      *  au-delà de… œufs d'or (le pauvre ne paie rien) ; le taux suit la richesse du royaume (au plus…). */
     impot: 0.25, franchise: 30, impotMax: 0.5,
-    /** Une semaine : l'impôt est levé tous les… jours. */
-    joursEntreImpots: 5,
+    /** (Une semaine : l'impôt est levé tous les… jours : `agenda.impot`.) */
     /** Quand le trésor dépasse… œufs d'or, le roi ne lève pas l'impôt (l'or reste chez les gens). */
     tresorSansImpot: 2500,
     /** La bourse moyenne « normale » : au-dessus, l'impôt monte ; au-dessous, il baisse (décidé). */
@@ -310,15 +328,15 @@ export const REGLAGES = {
    *  choisit sa proie où qu'elle soit (parmi les trois plus proches de métiers différents) et la poursuit jusqu'à l'assommer. Plus lent
    *  qu'un PNJ (×…), … points de vie (un coup d'épée, quatre à mains nues), … de dégâts par coup ; il n'assomme que pour… heure ; sans proie (tout le monde dort), il erre à… de son antre. Celui
    *  qui en voit un, à moins de… unités, court prévenir un garde. */
-  monstres: { parHeureJour: 0.01, parHeureNuit: 0.05, nuitDe: 20, enerve: 3, aube: 6, vitesse: 0.6, pv: 4, degats: 1, koHeures: 1, voir: 3.5, errance: 3 },
+  monstres: { parHeureJour: 0.01, parHeureNuit: 0.05, nuitDe: 20, enerve: 3, vitesse: 0.6, pv: 4, degats: 1, koHeures: 1, voir: 3.5, errance: 3 },
   bandes: {
     joursDeFaim: 2, honnete: 1.5, sansScrupules: 0.5,
     /** On ne part chez les bandits que sans le sou (moins de… œufs) ; un camp a… couchages (décidé : un couchage par bandit). */
     sansLeSou: 15, couchages: 10,
     /** Un bandit revient s'il a au moins… œufs (de quoi s'installer) et qu'un royaume annonce une place. */
     retour: 60, retourApres: 15, retourRiche: 600,
-    /** L'embuscade : tous les… jours, de… h à… h ; on attaque si l'on est… fois plus fort, péage si l'on se vaut (au moins…), sinon on reste caché. */
-    tousLes: 2, debut: 9, fin: 16, attaque: 1.4, peage: 0.8, partPeage: 0.1, butin: 0.5,
+    /** L'embuscade (le jour : `agenda.embuscades`) : de… h à… h ; on attaque si l'on est… fois plus fort, péage si l'on se vaut (au moins…), sinon on reste caché. */
+    debut: 9, fin: 16, attaque: 1.4, peage: 0.8, partPeage: 0.1, butin: 0.5,
     /** Un garde à moins de… unités du lieu, et le chef renonce. */
     gardeProche: 8,
     /** Celui qui fuit, la bande lui court après pendant… heure (moins longtemps après les tests, déc. 2026) ; elle lâche dès qu'il entre

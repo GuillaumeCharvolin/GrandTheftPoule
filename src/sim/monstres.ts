@@ -35,13 +35,14 @@ const attaqueLesMonstres = (h: Habitant): boolean => homeDArmes(h) || nobleArme(
 /** Chaque heure : un antre sans monstre en laisse sortir un, au hasard ; à l'aube, ils rentrent tous. */
 export function sortieDesMonstres(m: Monde, h24: number): void {
   const liste = monstresDe(m);
-  if (h24 === M.aube) {
+  const aube = REGLAGES.agenda.monstresRentrent.heure;
+  if (h24 === aube) {
     if (liste.length) noter(m, `l'aube : ${liste.length === 1 ? 'le monstre rentre' : `les ${liste.length} monstres rentrent`} dans les antres`);
     liste.length = 0;
     for (const h of m.habitants) if (h.vie.reaction?.monstre) h.vie.reaction = null;
     return;
   }
-  const nuit = h24 >= M.nuitDe || h24 < M.aube;
+  const nuit = h24 >= M.nuitDe || h24 < aube;
   for (const a of m.terrain.decors) {
     if (a.type !== 'antre' || liste.some((x) => x.antre[0] === a.x && x.antre[1] === a.y)) continue;
     if (m.societe.hasard() >= (nuit ? M.parHeureNuit : M.parHeureJour) * (a.enerve ? M.enerve : 1)) continue;

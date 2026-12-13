@@ -71,10 +71,9 @@ export function retours(m: Monde): void {
   }
 }
 
-/** Le chef décide d'une embuscade (tous les… jours, s'il n'y a pas de garde près du lieu) : il y emmène ses meilleurs. */
+/** Le chef décide d'une embuscade (au jour et à l'heure de l'agenda, s'il n'y a pas de garde près du lieu) : il y emmène ses meilleurs. */
 export function deciderEmbuscades(m: Monde): void {
-  const jour = lireHeure(m.horloge).jour, t = m.horloge.t;
-  if (jour % B.tousLes !== 0) return;
+  const t = m.horloge.t;
   for (const camp of CAMPS) {
     if (m.societe.embuscades.some((e) => e.camp === camp)) continue;
     const bande = vivants(m).filter((h) => h.p.role === 'bandit' && h.p.maison === camp && librePourUneMission(h, t));

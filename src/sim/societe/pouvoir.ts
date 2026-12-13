@@ -87,7 +87,7 @@ export function leRoiConstruit(soc: Societe, habitants: Habitant[], eco: Economi
 /** Ce que coûte la paie du roi (ceux qu'il paie, le joueur compris) jusqu'au lendemain de la prochaine tournée de l'impôt. */
 export function paieJusquALImpot(soc: Societe, habitants: Habitant[], r: string, horloge: Horloge, plus = 0): number {
   const E = REGLAGES.economie, jour = lireHeure(horloge).jour;
-  const jours = (E.joursEntreImpots - (jour % E.joursEntreImpots)) % E.joursEntreImpots + 1 + plus;
+  const N = REGLAGES.agenda.impot.tousLes!, jours = (N - (jour % N)) % N + 1 + plus;
   const payes = vivants(habitants).filter((h) => h.p.royaume === r && estPaye(h)).length + (soc.places.some((p) => p.titulaire === 'joueur' && p.royaume === r && (p.role === 'garde' || p.role === 'noblesse')) ? 1 : 0);
   return payes * E.paie * jours;
 }

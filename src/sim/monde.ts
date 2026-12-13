@@ -7,7 +7,7 @@ import { creerEconomie, etalDuJoueur, vieEconomique, type Economie } from './eco
 import type { Pt } from './geo';
 import { brancher, creerSociete, vieSociale, type Place, type Societe } from './societe';
 import { nouveauSac, type IdObjet } from './objets';
-import { lireHeure, texteHeure, nouvelleHorloge, type Horloge } from './temps';
+import { cEst, lireHeure, texteHeure, nouvelleHorloge, type Horloge } from './temps';
 import { apprendreLien, noterJournal, nouveauCarnet, voir, type Carnet } from './carnet';
 import { creerHabitants, creerPlaceur, faireVivre, type Habitant, type OuEst } from './habitants';
 import { avancerLoi, combatsDuJoueur, oublierFautes } from './loi';
@@ -204,21 +204,22 @@ export function unPas(m: Monde, pas: number): void {
   const heureAbs = Math.floor(m.horloge.t / (REGLAGES.dureeJournee / 24));
   if (heureAbs !== m.heureLoi) {
     m.heureLoi = heureAbs;
-    const h24 = heureAbs % 24;
-    if (h24 === 0) oublierFautes(m);
+    // Les rendez-vous du jour (l'agenda : REGLAGES.agenda).
+    const h24 = heureAbs % 24, jour = Math.floor(heureAbs / 24) + 1, A = REGLAGES.agenda, ici = (r: { heure: number }) => cEst(r, h24, jour);
+    if (ici(A.oublierFautes)) oublierFautes(m);
     etalDuJoueur(m.economie, m.joueur);
-    if (h24 === 6) { for (const h of m.habitants) if (!h.fiche.mort && h.fiche.koJusqua === null) h.fiche.pv = h.fiche.pvMax; } // dormir soigne (décidé)
-    if (h24 === 5) for (const pl of m.societe.places) if (pl.role === 'noblesse' && pl.grade === 'roi' && !pl.titulaire) succession(m, pl, pl.ancien ?? null);
-    if (h24 === 7) userPoule(m);
-    if (h24 === 10) convoitises(m);
-    if (h24 === 8) deciderEmbuscades(m);
+    if (ici(A.soins)) { for (const h of m.habitants) if (!h.fiche.mort && h.fiche.koJusqua === null) h.fiche.pv = h.fiche.pvMax; } // dormir soigne (décidé)
+    if (ici(A.succession)) for (const pl of m.societe.places) if (pl.role === 'noblesse' && pl.grade === 'roi' && !pl.titulaire) succession(m, pl, pl.ancien ?? null);
+    if (ici(A.userPoule)) userPoule(m);
+    if (ici(A.convoitises)) convoitises(m);
+    if (ici(A.embuscades)) deciderEmbuscades(m);
     sortieDesMonstres(m, h24);
-    if (h24 === 8) lancerRaids(m);
-    if (h24 === 11) humeurDesRois(m);
-    if (h24 === 12) declarerOuFaireLaPaix(m);
+    if (ici(A.raids)) lancerRaids(m);
+    if (ici(A.humeurDesRois)) humeurDesRois(m);
+    if (ici(A.guerreOuPaix)) declarerOuFaireLaPaix(m);
     m.economie.ennemis = new Set(m.societe.guerre.guerres.flatMap((w) => [`${w.a}|${w.b}`, `${w.b}|${w.a}`]));
-    if (h24 === 9) retours(m);
-    if (h24 === 21) misere(m);
+    if (ici(A.retours)) retours(m);
+    if (ici(A.misere)) misere(m);
   }
   if (m.enPrologue) return;
   // Le joueur a faim, comme tout le monde ; dormir le soigne. Il fatigue éveillé (plus en travaillant) ; l'ivresse se dissipe.

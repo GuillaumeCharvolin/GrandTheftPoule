@@ -14,7 +14,7 @@
 
 ## Le tronc commun (décidé le 13/12 : les nouveautés en pause)
 - **Étape 1 (une seule fiche) : faite. Étape 2 (un seul cerveau, une seule façon de suivre) : faite** (le détail : `docs/journal.md`). L'utilisateur rejoue après les étapes 2 et 3.
-- **Étape 3, en cours** : fait (après les retours T20-T28 de l'utilisateur) : l'embuscade sur le tronc commun (se cacher pour tous, buissons, surgir, réagir dès qu'on vous attaque, lâcher au royaume, la fenêtre au contact), le journalier qui récolte ce que le sol offre, personne exactement sur quelqu'un, parler à quelqu'un d'éveillé, l'estimation du travail, la fatigue et l'alerte pour tous. **Reste de l'étape 3** : une seule version d'acheter, manger, dormir, frapper, voler ; **la touche E = une liste d'actions à portée** (le texte et l'action décidés au même endroit). Puis 4 (l'agenda), 5 (lieux et capacités tirés des données), 6 (le ménage).
+- **Étape 3 (des actions communes) : faite** (la touche E = une seule liste d'actions à portée, `src/sim/ici.ts` ; la faim et la réaction aux coups communes ; l'embuscade et les retours T20-T28). **Étape 4 (l'agenda) : faite** (`REGLAGES.agenda`). **Question à l'utilisateur, sans réponse** : les suites de la famine (un PNJ affamé perd sa forme et meurt de faim ; le joueur, seulement plus lent). **Suite : étape 5** (lieux et capacités tirés des données : la liste des royaumes, tavernes, casernes, sièges, camps, marchés ; « peut arrêter », « porte une épée »… au lieu des 225 tests de métier), puis 6 (le ménage).
 
 ## Ensuite (décidé par l'utilisateur, avant l'audit complet : l'ordre sera peut-être revu)
 1. **L'audit du carnet** (avec l'utilisateur : le carnet est revenu à l'ancien, la carte y est redevenue petite).

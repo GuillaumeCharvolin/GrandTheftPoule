@@ -1,6 +1,7 @@
 // Parler à quelqu'un (v0.7, S21 ; `16-interface.md` §5) : son nom, son rôle, sa place, ses traits (décidé : visibles quand on lui parle),
 // ce qu'il pense de toi (en mots), ce qu'il fait et ce qui lui manque ; les actions qui ont un sens ici, grisées avec leur raison sinon.
 // En discutant, il parle de ses proches (décidé : le graphe du carnet se remplit aussi en discutant).
+import { estRoi } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { apprendreLien } from './carnet';
 import { ouverte, prixVente, tauxImpot, venteDans, type Boutique } from './economie';
@@ -78,12 +79,12 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   if (h.p.role === 'garde' && (h.p.grade === 'capitaine' || h.p.grade === 'sergent')) actions.push({ texte: 'La garde (la caserne)', raison: null, sorte: 'caserne' });
   if (h.p.royaume === 'hors' && (h.p.role === 'tavernier' || h.p.role === 'marchand')) actions.push({ texte: "Les prix de l'île (le comptoir)", raison: null, sorte: 'comptoir' });
   // Demander pardon au roi (décidé : le roi peut pardonner un banni). (Voler se fait dans le monde, de dos : touche V.)
-  if (h.p.role === 'noblesse' && h.p.grade === 'roi' && (m.joueur.fiche.etoiles[h.p.royaume] ?? 0) >= 3) {
+  if (estRoi(h.p) && (m.joueur.fiche.etoiles[h.p.royaume] ?? 0) >= 3) {
     const l = lien(m.societe.relations, h.p.id, 'joueur');
     actions.push({ texte: 'Demander pardon', raison: (l?.avis ?? 0) >= REGLAGES.relations.paliers.ami ? null : 'le roi ne t’apprécie pas assez', sorte: 'pardon' });
   }
   // La poule (V1) : la vendre à un roi, ou la rendre à celui qui l'a perdue (un haut fait). (La voler : de dos, touche V.)
-  const roi = h.p.role === 'noblesse' && h.p.grade === 'roi';
+  const roi = estRoi(h.p);
   if (roi && m.economie.pouleChez === 'joueur') {
     actions.push({ texte: `🐔 Vendre la poule (${Math.min(prixPoule(), Math.floor(m.economie.tresors[h.p.royaume] * REGLAGES.poule.partDuTresor))} œufs d'or)`, raison: null, sorte: 'vendrePoule' });
     if (m.poule.cherchee === h.p.royaume) actions.push({ texte: '🐔 Rendre la poule à son roi (un haut fait)', raison: null, sorte: 'rendrePoule' });
@@ -127,7 +128,7 @@ export function apprendreAuLieu(m: Monde, h: Habitant, sorte: 'intendance' | 'ca
   if (sorte === 'intendance') {
     const places = annonces(m.societe, r, lireHeure(m.horloge).jour).filter((a) => a.sorte === 'place').length;
     const chantiers = m.societe.chantiers.liste.filter((x) => x.royaume === r);
-    const roi = gens.find((x) => x.p.role === 'noblesse' && x.p.grade === 'roi'), cap = gens.find((x) => x.p.grade === 'capitaine'), int = gens.find((x) => x.p.grade === 'intendant');
+    const roi = gens.find((x) => estRoi(x.p)), cap = gens.find((x) => x.p.grade === 'capitaine'), int = gens.find((x) => x.p.grade === 'intendant');
     c.savoirs.set(`intendance:${r}`, { titre: `${r} : l'intendance`, appris, lignes: [
       `${gens.length} habitants (${gens.filter((x) => ageDe(x, m.horloge) < 20).length} jeunes, ${gens.filter((x) => x.p.role === 'journalier').length} journaliers)`,
       `le trésor : ${m.economie.tresors[r].toLocaleString('fr-FR')} œufs d'or · l'impôt de la semaine : ${Math.round(tauxImpot(m.habitants, r) * 100)} %`,

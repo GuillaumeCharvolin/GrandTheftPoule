@@ -1,5 +1,6 @@
 // Le monde : le terrain, le temps, les habitants, l'économie, la société, la loi, la poule ; le joueur qui y marche.
 // Un pas de l'île (`unPas`), le prologue. Ce que le joueur fait (acheter, récolter, l'ardoise, dormir…) est dans joueur.ts.
+import { estRoi } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { avancerTravail, decouvrirCachees, finirTravail } from './joueur';
 import { interditAuJoueur } from './joueur';
@@ -110,7 +111,7 @@ export function creerMonde(graine?: number): Monde {
   if (graine !== undefined) {
     // La poule commence chez l'un des trois rois.
     const r = ROYAUMES_DE_LA_CARTE[Math.abs(graine) % ROYAUMES_DE_LA_CARTE.length];
-    const roi = habitants.find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === r);
+    const roi = habitants.find((h) => estRoi(h.p) && h.p.royaume === r);
     if (roi) economie.pouleChez = roi.p.id;
   }
   brancher(societe, economie);
@@ -210,7 +211,7 @@ export function unPas(m: Monde, pas: number): void {
     if (ici(A.oublierFautes)) oublierFautes(m);
     etalDuJoueur(m.economie, m.joueur);
     if (ici(A.soins)) { for (const h of m.habitants) if (!h.fiche.mort && h.fiche.koJusqua === null) h.fiche.pv = h.fiche.pvMax; } // dormir soigne (décidé)
-    if (ici(A.succession)) for (const pl of m.societe.places) if (pl.role === 'noblesse' && pl.grade === 'roi' && !pl.titulaire) succession(m, pl, pl.ancien ?? null);
+    if (ici(A.succession)) for (const pl of m.societe.places) if (estRoi(pl) && !pl.titulaire) succession(m, pl, pl.ancien ?? null);
     if (ici(A.userPoule)) userPoule(m);
     if (ici(A.convoitises)) convoitises(m);
     if (ici(A.embuscades)) deciderEmbuscades(m);

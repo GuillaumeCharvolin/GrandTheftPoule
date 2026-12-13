@@ -1,5 +1,6 @@
 // Les familles (S12, S13) : la mort et l'héritage, les maisons à vendre, les enfants qui partent, les couples,
 // les naissances, les lits de la taverne, les naufragés.
+import { estRoi } from '../capacites';
 import { ROYAUMES_DE_LA_CARTE } from '../lieux';
 import { PNJ, type Pnj } from '../donnees';
 import { rattacher, type Economie } from '../economie';
@@ -43,7 +44,7 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
   }
   // La poule passe à l'héritier ; sinon, à qui prend la place (le nouveau roi), sinon au roi du royaume.
   if (eco.pouleChez === h.p.id) {
-    const roi = habitants.find((o) => !o.fiche.mort && o.p.role === 'noblesse' && o.p.grade === 'roi' && o.p.royaume === h.p.royaume && o !== h);
+    const roi = habitants.find((o) => !o.fiche.mort && estRoi(o.p) && o.p.royaume === h.p.royaume && o !== h);
     const qui = heritiers[0] ?? habitants.find((o) => !o.fiche.mort && o.p.role === 'noblesse' && o.p.grade === 'héritier' && o.p.royaume === h.p.royaume) ?? roi;
     if (qui) { eco.pouleChez = qui.p.id; noter(soc, horloge, `la poule passe à ${nom(qui)}`); }
     else { eco.pouleChez = `royaume:${h.p.royaume}`; noter(soc, horloge, `la poule reste au trésor (${h.p.royaume}) : personne pour la prendre`); }

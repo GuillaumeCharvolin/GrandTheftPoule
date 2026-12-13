@@ -40,6 +40,8 @@ export const REGLAGES = {
   /** En montagne, la largeur des passages autour des chemins, des villes et des vallées (en cellules de 5 cases ≈ 0,25 unité). */
   margeMontagne: 2,
   /** La journée commune des PNJ (S1). */
+  /** Les capacités (le tronc commun, étape 5 : `capacites.ts`) : qui porte une épée (décidé : la garde et la noblesse) ; qui le trésor paie (la garde, la noblesse, l'intendant). */
+  capacites: { epee: ['garde', 'noblesse'] as string[], payes: ['garde', 'noblesse', 'intendant'] as string[] },
   /** L'agenda (le tronc commun, étape 4) : tous les rendez-vous de la journée, à un seul endroit. Chacun a son heure ; certains ne
    *  reviennent que tous les… jours (le jour où « jour % tousLes === jour »). Les systèmes demandent « est-ce l'heure ? » (`cEst`, temps.ts). */
   agenda: {

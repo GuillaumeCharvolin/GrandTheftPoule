@@ -1,4 +1,5 @@
 // Le pouvoir et le commerce (v0.8) : les chantiers, les marchands et l'ardoise, la tournée de l'impôt, la réserve de la garde.
+import { estCapitaine, gardeDeBase, payeParLeTresor, estRoi } from '../capacites';
 import { ROYAUMES_DE_LA_CARTE, siegeDe } from '../lieux';
 import { confier, suivre } from '../cerveau';
 import { type Pnj } from '../donnees';
@@ -70,11 +71,11 @@ export function batir(soc: Societe, eco: Economie, horloge: Horloge, r: string, 
 export function leRoiConstruit(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
   const CH = REGLAGES.chantiers;
   for (const r of ROYAUMES_DE_LA_CARTE) {
-    if (soc.places.some((p) => p.titulaire === 'joueur' && p.role === 'noblesse' && p.grade === 'roi' && p.royaume === r)) continue;
+    if (soc.places.some((p) => p.titulaire === 'joueur' && estRoi(p) && p.royaume === r)) continue;
     const enCours = soc.chantiers.liste.filter((c) => c.payeur === `roi:${r}`).length;
     const max = CH.chantiersDuRoiMax + Math.floor(Math.max(0, eco.tresors[r] - CH.tresorPourConstruire) / CH.chantierDePlusPar);
     if (eco.tresors[r] < CH.tresorPourConstruire || enCours >= max) continue;
-    const roi = vivants(habitants).find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === r);
+    const roi = vivants(habitants).find((h) => estRoi(h.p) && h.p.royaume === r);
     const p = projetsDuRoi(soc, habitants, eco, horloge, r)[0];
     if (!p) continue;
     // Le roi ne construit qu'avec ce qui déborde (décidé : il garde de quoi payer sa garde) : après le chantier, il lui reste de quoi
@@ -89,7 +90,7 @@ export function leRoiConstruit(soc: Societe, habitants: Habitant[], eco: Economi
 export function paieJusquALImpot(soc: Societe, habitants: Habitant[], r: string, horloge: Horloge, plus = 0): number {
   const E = REGLAGES.economie, jour = lireHeure(horloge).jour;
   const N = REGLAGES.agenda.impot.tousLes!, jours = (N - (jour % N)) % N + 1 + plus;
-  const payes = vivants(habitants).filter((h) => h.p.royaume === r && estPaye(h)).length + (soc.places.some((p) => p.titulaire === 'joueur' && p.royaume === r && (p.role === 'garde' || p.role === 'noblesse')) ? 1 : 0);
+  const payes = vivants(habitants).filter((h) => h.p.royaume === r && estPaye(h)).length + (soc.places.some((p) => p.titulaire === 'joueur' && p.royaume === r && payeParLeTresor(p)) ? 1 : 0);
   return payes * E.paie * jours;
 }
 
@@ -175,7 +176,7 @@ export function commencerTournees(soc: Societe, habitants: Habitant[], eco: Econ
     const ordre: Tournee['etapes'] = [];
     let p: Pt = [col.x, col.y];
     while (etapes.length) { etapes.sort((a, b) => Math.hypot(a.point[0] - p[0], a.point[1] - p[1]) - Math.hypot(b.point[0] - p[0], b.point[1] - p[1])); const e = etapes.shift()!; ordre.push(e); p = e.point; }
-    const escorte = v.filter((h) => h.p.role === 'garde' && (h.p.grade === 'garde' || h.p.grade === 'recrue') && librePourUneMission(h, horloge.t)).sort((a, b) => Math.hypot(a.x - col.x, a.y - col.y) - Math.hypot(b.x - col.x, b.y - col.y))[0];
+    const escorte = v.filter((h) => gardeDeBase(h.p) && librePourUneMission(h, horloge.t)).sort((a, b) => Math.hypot(a.x - col.x, a.y - col.y) - Math.hypot(b.x - col.x, b.y - col.y))[0];
     const t: Tournee = { royaume: r, collecteur: col.p.id, escorte: escorte?.p.id ?? null, etapes: ordre, i: 0, leve: 0, maisons: 0, payes: [], taux: soc.impotDuRoi?.[r] ?? tauxImpot(habitants, r), depuis: horloge.t };
     soc.tournees.push(t);
     noter(soc, horloge, `${nom(col)} commence la tournée de l'impôt (${r}, ${ordre.length} maisons, ${Math.round(t.taux * 100)} %)${escorte ? `, escorté${col.p.genre === 'F' ? 'e' : ''} par ${nom(escorte)}` : ''}`);
@@ -225,7 +226,7 @@ export function reserveDeLaGarde(soc: Societe, habitants: Habitant[], eco: Econo
   const G = REGLAGES.garde;
   for (const r of ROYAUMES_DE_LA_CARTE) {
     const reserve = soc.places.filter((p) => p.reserve && p.royaume === r);
-    const cap = vivants(habitants).find((h) => h.p.role === 'garde' && h.p.grade === 'capitaine' && h.p.royaume === r);
+    const cap = vivants(habitants).find((h) => estCapitaine(h.p) && h.p.royaume === r);
     if (eco.tresors[r] >= G.tresorPourRecruter && reserve.length < G.reserveMax) {
       const caserne = soc.places.find((p) => p.role === 'garde' && p.royaume === r && p.logement)?.logement ?? null;
       soc.places.push({ id: soc.places.length + 5000, royaume: r, role: 'garde', grade: 'recrue', travail: 'caserne', logement: caserne, camp: null, titulaire: null, libreDepuis: lireHeure(horloge).jour, reserve: true });

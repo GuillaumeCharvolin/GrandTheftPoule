@@ -1,5 +1,6 @@
 // Les places (S9) : les annonces de la taverne, qui choisit pour une place, la chaise musicale, la louée, les migrations.
 // Chaque décision s'écrit « Quand · Si · Alors · Sinon » et se lit dans le journal (mode triche).
+import { estCapitaine, estRoi } from '../capacites';
 import { type Pnj } from '../donnees';
 import { armurerieDe, rattacher, type Economie } from '../economie';
 import { placer, nom, peutAgir, type Habitant } from '../habitants';
@@ -16,9 +17,9 @@ import { V, type Place, type Annonce, type Societe, ECHELLES, TAVERNES, NOMS_ROL
 /** Celui qui choisit pour une place : le tavernier (les métiers, décidé : il affiche les places du peuple), le capitaine, l'intendant, le roi, le chef. */
 function quiChoisit(habitants: Habitant[], pl: Place): Habitant | undefined {
   const v = vivants(habitants).filter((h) => h.p.royaume === pl.royaume);
-  if (pl.role === 'garde') return v.find((h) => h.p.role === 'garde' && h.p.grade === 'capitaine');
+  if (pl.role === 'garde') return v.find((h) => estCapitaine(h.p));
   if (pl.role === 'intendant') return v.find((h) => h.p.role === 'intendant' && h.p.grade === 'intendant');
-  if (pl.role === 'noblesse') return v.find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi');
+  if (pl.role === 'noblesse') return v.find((h) => estRoi(h.p));
   if (pl.role === 'bandit') return vivants(habitants).find((h) => h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === pl.camp);
   return v.find((h) => h.p.role === 'tavernier' && h.p.travail === TAVERNES[pl.royaume]);
 }
@@ -32,9 +33,9 @@ export const nomDe = (c: Candidat): string => (c === 'joueur' ? 'le naufragé' :
 /** La place de celui qui choisit pour cette place (le capitaine, l'intendant, le roi, le chef, le tavernier). */
 function placeDuChef(soc: Societe, pl: Place): Place | undefined {
   const meme = (p: Place) => p.royaume === pl.royaume;
-  if (pl.role === 'garde') return soc.places.find((p) => meme(p) && p.role === 'garde' && p.grade === 'capitaine');
+  if (pl.role === 'garde') return soc.places.find((p) => meme(p) && estCapitaine(p));
   if (pl.role === 'intendant') return soc.places.find((p) => meme(p) && p.role === 'intendant' && p.grade === 'intendant');
-  if (pl.role === 'noblesse') return soc.places.find((p) => meme(p) && p.role === 'noblesse' && p.grade === 'roi');
+  if (pl.role === 'noblesse') return soc.places.find((p) => meme(p) && estRoi(p));
   if (pl.role === 'bandit') return soc.places.find((p) => p.role === 'bandit' && p.grade === 'chef' && p.camp === pl.camp);
   return soc.places.find((p) => meme(p) && p.role === 'tavernier' && p.travail === TAVERNES[pl.royaume]);
 }

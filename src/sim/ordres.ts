@@ -1,6 +1,7 @@
 // Le joueur dans un rôle de chef (V2, décidé : « il le fait lui-même, dans le monde » ; « s'il ne fait rien, rien ne le fait à sa place »).
 // Ses décisions se prennent en allant voir quelqu'un : roi, il parle à son capitaine (la guerre, la paix, les raids), à son intendant
 // (l'impôt, les chantiers), à un banni (le pardon) ; capitaine, il parle à ses gardes (les raids).
+import { estCapitaine, estRoi } from './capacites';
 import { CAMPS_DE_LA_CARTE, nomDuCamp } from './lieux';
 import type { Habitant } from './habitants';
 import type { Monde } from './monde';
@@ -29,17 +30,17 @@ const CAMPS: Record<string, string> = Object.fromEntries(CAMPS_DE_LA_CARTE.map((
 export function ordresPour(m: Monde, h: Habitant): Ordres[] {
   const pl = m.joueur.place?.place, res: Ordres[] = [];
   if (!pl || h.p.royaume !== pl.royaume) return res;
-  const r = pl.royaume, roi = pl.role === 'noblesse' && pl.grade === 'roi', capitaine = pl.role === 'garde' && pl.grade === 'capitaine';
+  const r = pl.royaume, roi = estRoi(pl), capitaine = estCapitaine(pl);
   const jour = lireHeure(m.horloge).jour, soc = m.societe;
   // Le roi au capitaine : la guerre et la paix.
-  if (roi && h.p.role === 'garde' && h.p.grade === 'capitaine') {
+  if (roi && estCapitaine(h.p)) {
     res.push({ texte: '⚔ La guerre et la paix', choix: ROYAUMES_EN_GUERRE.filter((x) => x !== r).map((x): Ordre => enGuerre(m, r, x)
       ? { texte: `Vouloir la paix avec ${x} (ton usure : ${usureDe(m, r, x)} % · la leur : ${usureDe(m, x, r)} %)`, raison: null, faire: () => proposerLaPaix(m, r, x) }
       : { texte: `Déclarer la guerre à ${x} (${gardesDe(m, r).length} gardes contre ${gardesDe(m, x).length})`, raison: treveJusqua(m, r, x) > jour ? `une trêve, jusqu'au jour ${treveJusqua(m, r, x)}` : !roiDe(m, x) ? `${x} n'a pas de roi` : null,
           faire: () => { declarer(m, r, x, `le roi (toi) l'a décidé`); return `C'est la guerre contre ${x}.`; } }) });
   }
   // Le roi au capitaine, ou le capitaine à un de ses gardes : les raids.
-  if ((roi && h.p.role === 'garde' && h.p.grade === 'capitaine') || (capitaine && h.p.role === 'garde')) {
+  if ((roi && estCapitaine(h.p)) || (capitaine && h.p.role === 'garde')) {
     const choix: Ordre[] = [];
     const deja = soc.guerre.raids.some((x) => x.de === r) ? 'une troupe est déjà partie' : null;
     // Combien partiraient (après les tests de la V2 : on ne le savait pas avant d'ordonner).
@@ -95,7 +96,7 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
 
 /** Triche (F2, pour tester) : prendre la place du roi, ou du capitaine, du royaume où l'on est. */
 export function devenir(m: Monde, role: 'roi' | 'capitaine', r: string): string {
-  const pl = m.societe.places.find((p) => (role === 'roi' ? p.role === 'noblesse' && p.grade === 'roi' : p.role === 'garde' && p.grade === 'capitaine') && p.royaume === r);
+  const pl = m.societe.places.find((p) => (role === 'roi' ? estRoi(p) : estCapitaine(p)) && p.royaume === r);
   if (!pl) return `Pas de ${role} ici.`;
   const avant = m.habitants.find((h) => h.p.id === pl.titulaire);
   if (avant) avant.p.grade = role === 'roi' ? 'chevalier' : 'garde';

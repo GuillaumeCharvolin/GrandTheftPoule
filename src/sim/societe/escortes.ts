@@ -2,6 +2,7 @@
 // jusqu'au marché suivant. Le capitaine décide combien de ses gardes peuvent escorter à la fois. Le paiement se fait en main propre :
 // le marchand l'engage au marché, attend qu'il le rejoigne, le paie, puis part, le garde sur ses talons. Une escorte fait renoncer
 // le chef de bande (un garde proche de l'embuscade).
+import { gardeDeBase } from '../capacites';
 import { confier, suivre } from '../cerveau';
 import { type Economie } from '../economie';
 import { type Pt } from '../geo';
@@ -14,7 +15,7 @@ import { vivants, noter, type Societe } from './commun';
 
 export interface Escorte { royaume: string; marchand: string; garde: string; vers: Pt; paye: boolean; depuis: number }
 
-const gardesDe = (habitants: Habitant[], r: string) => vivants(habitants).filter((h) => h.p.role === 'garde' && (h.p.grade === 'garde' || h.p.grade === 'recrue') && h.p.royaume === r);
+const gardesDe = (habitants: Habitant[], r: string) => vivants(habitants).filter((h) => gardeDeBase(h.p) && h.p.royaume === r);
 /** Combien de gardes peuvent escorter à la fois : ce que le capitaine a décidé (le joueur capitaine), sinon une part de la garde. */
 export function escortesMax(soc: Societe, habitants: Habitant[], r: string): number {
   return soc.escortesDuCapitaine?.[r] ?? Math.floor(gardesDe(habitants, r).length * REGLAGES.escorte.partDeLaGarde);
@@ -62,7 +63,7 @@ export function avancerEscortes(soc: Societe, habitants: Habitant[], eco: Econom
     const vers = m.intention.vers[m.etape];
     if (!vers || Math.hypot(m.x - vers[0], m.y - vers[1]) < E.trajetMin || m.fiche.bourse < E.prix + REGLAGES.economie.journee || charge(m) < E.chargeMin) continue;
     // Un garde libre à portée de voix, d'un royaume où il reste des escortes possibles (le capitaine l'a décidé).
-    const g = vivants(habitants).filter((h) => h.p.role === 'garde' && (h.p.grade === 'garde' || h.p.grade === 'recrue') && librePourUneMission(h, t)
+    const g = vivants(habitants).filter((h) => gardeDeBase(h.p) && librePourUneMission(h, t)
       && Math.hypot(h.x - m.x, h.y - m.y) < E.portee && soc.escortes!.filter((x) => x.royaume === h.p.royaume).length < escortesMax(soc, habitants, h.p.royaume))
       .sort((a, b) => Math.hypot(a.x - m.x, a.y - m.y) - Math.hypot(b.x - m.x, b.y - m.y))[0];
     if (!g) continue;

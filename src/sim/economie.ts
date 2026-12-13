@@ -1,5 +1,6 @@
 // L'économie (v0.5) : récolter, vendre, cuisiner, manger, la paie, l'impôt, la poule, les prix du jour.
 // S3 (ressources, recettes), S4 (paliers, sacs), S6 (faim, forme), S7 (l'œuf d'or, les prix par royaume, en trichant).
+import { estCapitaine, payeParLeTresor, porteUneEpee, estRoi } from './capacites';
 import { caserneDe, ROYAUMES_DE_LA_CARTE, taverneDe } from './lieux';
 import { AU_TRAVAIL, RECOLTER, suivre, type Intention } from './cerveau';
 import { avoirFaim, effetFatigue, nouvelleFiche, souffrirDeLaFaim, type Fiche } from './fiche';
@@ -49,8 +50,7 @@ const TOUT: IdObjet[] = ['buche', 'pierre', 'minerai', 'ble', 'poisson', 'mouton
 
 /** Ceux que le trésor paie chaque jour (décidé : le roi ne paie que ceux qui le servent ; les autres vivent de leur travail ;
  *  les ouvriers des chantiers, eux, sont payés à l'heure par la caisse du chantier, V2). */
-const PAYES = new Set(['garde', 'noblesse', 'intendant']);
-export const estPaye = (h: Habitant): boolean => PAYES.has(h.p.role);
+export const estPaye = (h: Habitant): boolean => payeParLeTresor(h.p);
 
 export interface Economie {
   boutiques: Boutique[];
@@ -203,7 +203,7 @@ function rattacherA(eco: Economie, h: Habitant): void {
   } else if (etal) replierEtal(eco, etal);
   // (Un mort ne tient plus rien : on recalcule d'après ce qu'il est, pas au cas par cas.)
   // Le capitaine tient l'armurerie de sa caserne.
-  if (!h.fiche.mort && h.p.role === 'garde' && h.p.grade === 'capitaine') armurerieDe(eco, h.p.royaume)?.tenanciers.push(h);
+  if (!h.fiche.mort && estCapitaine(h.p)) armurerieDe(eco, h.p.royaume)?.tenanciers.push(h);
   if (!h.fiche.mort) for (const id of [w, w === taverneDe('hors') ? 'marche_hors' : undefined]) { const b = eco.boutiques.find((x) => x.id === id && !x.proprio); if (b) b.tenanciers.push(h); }
   for (const b of eco.boutiques) if (b.heures && !b.tenanciers.includes(h)) delete b.heures[h.p.id];
 }
@@ -383,7 +383,7 @@ function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: number,
     }
   }
   // Le garde sans épée (la sienne a cassé) va en prendre une à l'armurerie de sa caserne (V2, décidé), s'il y en a.
-  const arm = (p.role === 'garde' || p.role === 'noblesse') && compter(h.fiche.sac, 'arme') === 0 ? armurerieDe(eco, roy) : undefined;
+  const arm = porteUneEpee(p) && compter(h.fiche.sac, 'arme') === 0 ? armurerieDe(eco, roy) : undefined;
   if (arm && (arm.stock.arme ?? 0) > 0 && heure >= 6 && heure < 21) {
     e.course = { but: 'armurerie', boutique: arm, quoi: ['arme'], activite: `va prendre une épée (${arm.nom})`, raison: `Quand son épée a cassé · Si l'armurerie en a · Alors ${il} va en prendre une` };
     return;
@@ -650,7 +650,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     if (!m) continue;
     const coffre = coffreDe(eco.depots, h.p.maison, m.stade, h.couchage, m.proprietaire);
     const recolte = recolteDe(h);
-    const inutile = (id: IdObjet) => OBJETS[id].sorte !== 'nourriture' && !(id === 'arme' && (h.p.role === 'garde' || h.p.role === 'noblesse')) && !recolte.includes(id) && !pourUnAutre(h, id) && h.p.role !== 'marchand';
+    const inutile = (id: IdObjet) => OBJETS[id].sorte !== 'nourriture' && !(id === 'arme' && porteUneEpee(h.p)) && !recolte.includes(id) && !pourUnAutre(h, id) && h.p.role !== 'marchand';
     if (h.fiche.bourse < E.journee) prendre(eco.depots, coffre, h.fiche.sac, h.fiche, true, (id) => OBJETS[id].sorte !== 'nourriture');
     else ranger(coffre, h.fiche.sac, inutile);
   }
@@ -674,7 +674,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     else if (eco.pouleChez.startsWith('depot:')) { const d = eco.depots.liste.find((x) => `depot:${x.n}` === eco.pouleChez); if (d) d.bourse += E.ponte; }
     else {
       const qui = habitants.find((h) => h.p.id === eco.pouleChez);
-      if (qui) { qui.fiche.bourse += E.ponte; if (qui.p.role === 'noblesse' && qui.p.grade === 'roi' && qui.p.royaume !== 'hors') qui.eco.pourTresor = (qui.eco.pourTresor ?? 0) + E.ponte; }
+      if (qui) { qui.fiche.bourse += E.ponte; if (estRoi(qui.p) && qui.p.royaume !== 'hors') qui.eco.pourTresor = (qui.eco.pourTresor ?? 0) + E.ponte; }
     }
   }
   // La paie du matin. Avec la société, c'est le capitaine qui la porte à chacun (décidé : c'est son travail) ;

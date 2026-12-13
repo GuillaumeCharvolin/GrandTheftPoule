@@ -2,6 +2,7 @@
 // jusqu'au matin), le meurtre (banni du royaume). Un crime n'existe que s'il est vu : le témoin crie et court prévenir un garde
 // (on peut le rattraper). Les étoiles, à la GTA, par royaume (1 vol, 2 agression, 3 banni) ; l'alerte retombe, sauf le meurtre.
 // Le combat : des points de vie, des coups, 0 = assommé ; achever = tuer. Hors des raids, on ne meurt pas en tombant (décidé).
+import { estRoi } from './capacites';
 import { caserneDe } from './lieux';
 import { estFatigue, type Fiche } from './fiche';
 import { AU_CONTACT, reagir, suivre } from './cerveau';
@@ -98,7 +99,7 @@ function signaler(m: Monde, s: Signalement, garde: Habitant): void {
   m.societe.loi.stats.signales++;
   // Le roi est au-dessus des lois dans son royaume (comme le MVP ; après les tests de la V2) : ses gardes ne le font pas rechercher
   // (le roi, PNJ ou joueur ; ceux qui l'ont vu s'en souviennent quand même).
-  if (m.societe.places.some((p) => p.role === 'noblesse' && p.grade === 'roi' && p.royaume === r && p.titulaire === s.criminel)) {
+  if (m.societe.places.some((p) => estRoi(p) && p.royaume === r && p.titulaire === s.criminel)) {
     noter(m, `le garde ${garde.p.prenom} apprend ${NOMS[s.crime]} de ${nomDe(m, s.criminel)}, mais c'est le roi (${r}) : il ne dit rien`);
     if (s.criminel === 'joueur') m.evenements.push(`👑 Le garde ${garde.p.prenom} sait ce que tu as fait, mais tu es le roi : il se tait.`);
     return;
@@ -257,7 +258,7 @@ export function saisir(m: Monde, r: string, garde?: Habitant): string {
   if (garde && !garde.fiche.mort) { garde.fiche.bourse += k; garde.eco.pourTresor = (garde.eco.pourTresor ?? 0) + k; }
   else m.economie.tresors[r] = (m.economie.tresors[r] ?? 0) + k;
   if (m.economie.pouleChez === 'joueur') {
-    const roi = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === r);
+    const roi = m.habitants.find((h) => !h.fiche.mort && estRoi(h.p) && h.p.royaume === r);
     donner(m, roi?.p.id ?? garde?.p.id ?? `royaume:${r}`, 'saisie par la garde');
   }
   const b = m.terrain.batiments.find((x) => x.ref === caserneDe(r));

@@ -2,6 +2,7 @@
 // Chaque scénario prépare le monde lui-même (l'heure, la place du joueur, l'état de l'île) au lieu de compter sur la chance,
 // dit ce qu'il faut observer, et promet un résultat que `tests/scenarios.test.ts` vérifie : un scénario ne peut pas vieillir
 // sans qu'on le sache. On les lance par F2 puis L (la liste), ou par l'adresse `?scenario=…`.
+import { estCapitaine } from './capacites';
 import { armurerieDe } from './economie';
 import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
@@ -73,7 +74,7 @@ export const SCENARIOS: Scenario[] = [
     preparer: (m) => {
       jusqua(m, 1, 7.5);
       declarer(m, 'plaines', 'port', 'le scénario');
-      const cap = vivant(m, (h) => h.p.role === 'garde' && h.p.grade === 'capitaine' && h.p.royaume === 'plaines')!;
+      const cap = vivant(m, (h) => estCapitaine(h.p) && h.p.royaume === 'plaines')!;
       aCote(m, cap);
       partir(m, 'plaines', 'port', 'tresor');
       return null;
@@ -89,7 +90,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => {
       jusqua(m, 1, 8);
-      const cap = vivant(m, (h) => h.p.role === 'garde' && h.p.grade === 'capitaine' && h.p.royaume === 'plaines')!;
+      const cap = vivant(m, (h) => estCapitaine(h.p) && h.p.royaume === 'plaines')!;
       aCote(m, cap);
       partir(m, 'plaines', 'camp_foret', 'camp');
       return null;
@@ -108,7 +109,7 @@ export const SCENARIOS: Scenario[] = [
       // On se met près du roi, puis on prend sa place (la triche K fait pareil).
       aCote(m, roiDe(m, 'plaines')!);
       devenir(m, 'roi', 'plaines');
-      aCote(m, vivant(m, (h) => h.p.role === 'garde' && h.p.grade === 'capitaine' && h.p.royaume === 'plaines')!);
+      aCote(m, vivant(m, (h) => estCapitaine(h.p) && h.p.royaume === 'plaines')!);
       return null;
     },
     promet: { quoi: 'le joueur est roi des plaines', heures: 1, vrai: (m) => idDuRoi(m, 'plaines') === 'joueur' },
@@ -198,7 +199,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => {
       jusqua(m, 1, 10);
-      const cap = vivant(m, (h) => h.p.role === 'garde' && h.p.grade === 'capitaine' && h.p.royaume === 'plaines')!;
+      const cap = vivant(m, (h) => estCapitaine(h.p) && h.p.royaume === 'plaines')!;
       aCote(m, cap);
       devenir(m, 'capitaine', 'plaines');
       const pl = m.societe.places.find((p) => p.role === 'garde' && p.royaume === 'plaines' && p.grade === 'recrue' && p.titulaire && p.titulaire !== 'joueur')

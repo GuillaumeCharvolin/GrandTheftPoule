@@ -1,5 +1,6 @@
 // Ce que le joueur fait : regarder, récolter, acheter et vendre, prendre une place ou une commande sur l'ardoise,
 // dormir chez soi, lire les panneaux, fabriquer.
+import { estCapitaine, payeParLeTresor, estRoi } from './capacites';
 import { effetFatigue, plafondDuLit, type Lit } from './fiche';
 import { CARTE } from './donnees';
 import { acheterA, ouverte, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
@@ -352,14 +353,14 @@ export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: numbe
   const pl = m.joueur.place?.place;
   if (!pl) return [];
   const r = pl.royaume, vivants = m.habitants.filter((h) => !h.fiche.mort && h.p.royaume === r);
-  const cap = vivants.find((h) => h.p.role === 'garde' && h.p.grade === 'capitaine'), roi = vivants.find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi');
+  const cap = vivants.find((h) => estCapitaine(h.p)), roi = vivants.find((h) => estRoi(h.p));
   const int = vivants.find((h) => h.p.role === 'intendant' && h.p.grade === 'intendant') ?? vivants.find((h) => h.p.role === 'intendant');
   // (Accordés : ta capitaine, ton intendante, la reine.)
   const F = (h: typeof cap) => h?.p.genre === 'F';
   const capi = F(cap) ? 'ta capitaine' : 'ton capitaine', inte = F(int) ? 'ton intendante' : 'ton intendant', rr = F(roi) ? 'la reine' : 'le roi';
-  const liste: [string, typeof cap][] = pl.role === 'noblesse' && pl.grade === 'roi' ? [[capi, cap], [inte, int]]
-    : pl.role === 'garde' && pl.grade === 'capitaine' ? [[rr, roi]]
-    : pl.role === 'garde' || pl.role === 'noblesse' ? [[capi, cap], [rr, roi]] : [];
+  const liste: [string, typeof cap][] = estRoi(pl) ? [[capi, cap], [inte, int]]
+    : estCapitaine(pl) ? [[rr, roi]]
+    : payeParLeTresor(pl) ? [[capi, cap], [rr, roi]] : [];
   return liste.filter(([, h]) => !!h).map(([qui, h]) => {
     const dx = h!.x - m.joueur.x, dy = h!.y - m.joueur.y, d = Math.hypot(dx, dy);
     const a = (Math.atan2(dy, dx) * 180) / Math.PI;

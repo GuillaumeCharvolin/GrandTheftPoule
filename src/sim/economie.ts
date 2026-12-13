@@ -1,7 +1,7 @@
 // L'économie (v0.5) : récolter, vendre, cuisiner, manger, la paie, l'impôt, la poule, les prix du jour.
 // S3 (ressources, recettes), S4 (paliers, sacs), S6 (faim, forme), S7 (l'œuf d'or, les prix par royaume, en trichant).
 import { AU_TRAVAIL, RECOLTER, suivre, type Intention } from './cerveau';
-import { effetFatigue, nouvelleFiche, type Fiche } from './fiche';
+import { avoirFaim, effetFatigue, nouvelleFiche, type Fiche } from './fiche';
 import { COFFRES, LIEUX_DE_TRAVAIL, POULE } from './donnees';
 import type { Pt } from './geo';
 import type { Habitant } from './habitants';
@@ -12,7 +12,7 @@ import { ajouter, compter, meilleurRepas, OUTILS, PALIER_OUTIL, nouveauSac, OBJE
 import { REGLAGES } from './reglages';
 import { MODELES, PRIX_BASE, RECOLTE, recolteDe, recolteParHeure, stockNormal, type Recette } from './production';
 export { RECETTES, RECOLTE } from './production';
-import { a as aLeTrait, ajouterTrait, facteurFaim, facteurTravail, pratiquer } from './traits';
+import { a as aLeTrait, ajouterTrait, facteurTravail, pratiquer } from './traits';
 import type { Terrain } from './terrain';
 import { lireHeure, type Horloge } from './temps';
 
@@ -571,7 +571,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     if (h.fiche.mort) continue;
     // La faim. Les bandits ne souffrent pas de la faim (décidé) : ils mangent, mais ne descendent jamais sous un plancher.
     {
-      h.fiche.faim = Math.max(h.p.role === 'bandit' ? E.plancherBandits : 0, h.fiche.faim - E.faimParJour * facteurFaim(h.fiche.traits) * jourDt);
+      avoirFaim(h.fiche, jourDt, h.p.role === 'bandit' ? E.plancherBandits : 0);
       if (h.fiche.faim < E.mangerSous) { const id = manger(h.fiche); if (id) compte(eco, `mangé ${id} ${h.p.royaume}`, 1); else mangerALaBoutique(eco, h); }
       if (h.fiche.faim <= 0) {
         e.joursAffame += jourDt; e.forme = Math.max(0.2, e.forme - 0.4 * jourDt);

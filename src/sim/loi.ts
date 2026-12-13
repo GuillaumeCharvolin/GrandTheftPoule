@@ -14,7 +14,7 @@ import { present, type Habitant } from './habitants';
 import { a } from './traits';
 import { hautFait } from './cour';
 import { donner, volerPoule } from './poule';
-import { combattant, crochetsGuerre } from './combat';
+import { crochetsGuerre, reagirALAttaque } from './combat';
 import { userEpee } from './economie';
 import type { Pt } from './geo';
 
@@ -167,14 +167,12 @@ export function frapper(m: Monde): string {
   if (userEpee(j.fiche)) m.evenements.push('Ton épée se brise.');
   const premier = !h.vie.reaction || h.vie.reaction.cible !== 'joueur';
   if (h.fiche.pv <= 0) { assommer(h, t); if (h.p.role === 'bandit' && h.p.grade === 'chef') hautFait(m, 'a vaincu un chef de bande'); if (!defense && premier) crime(m, 'joueur', 'agression', [h.x, h.y], undefined); return `${h.p.prenom} tombe, assommé${h.p.genre === 'F' ? 'e' : ''}.`; }
-  // La riposte ou la fuite (une seule règle, celle du combat entre PNJ : `combattant`).
-  const riposte = combattant(h);
-  if (riposte) h.vie.reaction = reagir(t, 'combat', [j.x, j.y], { activite: 'se bat', bulle: '⚔', raison: `Quand on l'attaque · Si ${h.p.genre === 'F' ? 'elle' : 'il'} est courageux · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} se défend` }, { cible: 'joueur' });
-  // (Celui qui riposte s'enfuit quand il n'en peut plus : la riposte se réévalue à chaque coup, voir combatsDuJoueur.)
-  else h.vie.reaction = reagir(t, 'fuite', h.couchage, { activite: 'fuit', bulle: '😱', raison: `Quand on l'attaque · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} s'enfuit` });
+  // La riposte, la fuite, ou la surprise (la même règle que pour un coup de PNJ : `reagirALAttaque`).
+  reagirALAttaque(m, h, 'joueur', false);
+  const riposte = h.vie.reaction?.sorte === 'combat', surpris = h.vie.reaction?.sorte === 'surpris';
   if (premier && !defense) crime(m, 'joueur', 'agression', [h.x, h.y], h);
   const il = h.p.genre === 'F' ? 'elle' : 'il';
-  return `Tu frappes ${h.p.prenom} (${riposte ? `${il} se défend` : `${il} s'enfuit`}).`;
+  return `Tu frappes ${h.p.prenom} (${surpris ? `${il} est pris par surprise` : riposte ? `${il} se défend` : `${il} s'enfuit`}).`;
 }
 
 /** À chaque pas : ceux qui se battent contre le joueur frappent dès qu'ils sont à portée (leur marche le suit) ; les gardes qui le voient, s'il est recherché, le somment ou le poursuivent. */

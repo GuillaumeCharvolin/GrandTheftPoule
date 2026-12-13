@@ -3,6 +3,7 @@
 import type { Pt } from './geo';
 import { nouveauSac, type Sac } from './objets';
 import { REGLAGES } from './reglages';
+import { facteurFaim } from './traits';
 
 /** Où l'on dort : un lit (chez soi, à la taverne), un abri (grange, paillasse, tente), par terre. */
 export type Lit = 'maison' | 'taverne' | 'abri' | 'terre';
@@ -51,3 +52,9 @@ export const effetFatigue = (f: Fiche): number => (estFatigue(f) ? F.effet : 1);
 export function fatiguer(f: Fiche, heures: number, auTravail: boolean): void { f.fatigue = Math.max(0, f.fatigue - F.parHeure * heures * (auTravail ? F.enTravaillant : 1)); }
 /** En dormant, on se repose, jusqu'au plafond de son lit (on ne perd rien en dormant mal). */
 export function reposer(f: Fiche, heures: number): void { f.fatigue = Math.max(f.fatigue, Math.min(plafondDuLit(f.lit), f.fatigue + F.repos * heures)); }
+
+// ─── La faim (la même règle pour tous) ───
+/** Le temps passe : on a faim (un gourmand plus vite, un sobre moins) ; on ne descend pas sous `plancher` (les bandits, décidé). */
+export function avoirFaim(f: Fiche, jours: number, plancher = 0): void {
+  f.faim = Math.max(plancher, f.faim - REGLAGES.economie.faimParJour * facteurFaim(f.traits) * jours);
+}

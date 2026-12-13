@@ -23,7 +23,7 @@ import { marcher, placeLibre, type Corps } from './marcher';
 import { REGLAGES } from './reglages';
 import { versOu } from './vue';
 import { CARTE } from './donnees';
-import { effetFatigue, fatiguer, nouvelleFiche, plafondDuLit, reposer, type Fiche } from './fiche';
+import { avoirFaim, effetFatigue, fatiguer, nouvelleFiche, plafondDuLit, reposer, type Fiche } from './fiche';
 import { construireTerrain, Sol, solA, type PointDeVue, type Terrain } from './terrain';
 
 /** Le naufragé arrive sur la plage d'arrivée, au sud des plaines (décidé). */
@@ -222,7 +222,7 @@ export function unPas(m: Monde, pas: number): void {
   }
   if (m.enPrologue) return;
   // Le joueur a faim, comme tout le monde ; dormir le soigne. Il fatigue éveillé (plus en travaillant) ; l'ivresse se dissipe.
-  m.joueur.fiche.faim = Math.max(0, m.joueur.fiche.faim - (REGLAGES.economie.faimParJour * pas) / REGLAGES.dureeJournee);
+  avoirFaim(m.joueur.fiche, pas / REGLAGES.dureeJournee);
   const F = REGLAGES.fatigue, heures = pas / (REGLAGES.dureeJournee / 24);
   if (!m.joueur.dort) fatiguer(m.joueur.fiche, heures, !!m.joueur.travail);
   else reposer(m.joueur.fiche, heures); // en dormant, jusqu'au plafond du lit

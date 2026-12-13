@@ -31,18 +31,27 @@ export function engager(m: Monde, x: Habitant, y: Habitant, issue: Issue, raison
   reagirALAttaque(m, y, x, raid);
 }
 
-/** Celui sur qui on se jette réagit tout de suite (règle générale, après les tests de déc. 2026 : la victime continuait sa route tant
- *  qu'on ne l'avait pas frappée, et personne ne rattrapait jamais quelqu'un qui marche aussi vite que lui) : pris par surprise (l'attaquant
- *  sort d'un buisson, ou il ne le voyait pas), il reste interdit un instant ; sinon il se défend (il lui fait face) ou il s'enfuit. */
-function reagirALAttaque(m: Monde, y: Habitant, x: Habitant, raid: boolean): void {
-  const t = m.horloge.t;
-  if (y.fiche.mort || estKo(y, t) || y.vie.reaction?.cible) return;
-  if (dansUnBuisson(m.terrain, x.x, x.y) || !pnjVoit(m, y, x.x, x.y)) {
+/** Celui sur qui on se jette (ou qu'on frappe) réagit tout de suite — la même règle, que l'attaquant soit un PNJ ou le joueur (après les
+ *  tests de déc. 2026 : la victime continuait sa route tant qu'on ne l'avait pas frappée, et personne ne rattrapait jamais quelqu'un qui
+ *  marche aussi vite que lui) : pris par surprise (l'attaquant sort d'un buisson, ou il ne le voyait pas ; une fois), il reste interdit un
+ *  instant ; sinon il se défend (il lui fait face) ou il s'enfuit. */
+export function reagirALAttaque(m: Monde, y: Habitant, x: Habitant | 'joueur', raid: boolean): void {
+  const t = m.horloge.t, ax = x === 'joueur' ? m.joueur : x, idX = x === 'joueur' ? 'joueur' : x.p.id;
+  if (y.fiche.mort || estKo(y, t)) return;
+  // Déjà aux prises : on se défend tant qu'on en est capable ; à bout (et pas homme d'armes), on s'enfuit (à chaque coup reçu).
+  if (y.vie.reaction?.cible) {
+    if (y.vie.reaction.cible === idX && !combattant(y)) y.vie.reaction = reagir(t, 'fuite', y.couchage, { activite: 'fuit', bulle: '😱', raison: `Quand ${il(y)} n'en peut plus · Alors ${il(y)} s'enfuit` });
+    return;
+  }
+  if (y.vie.reaction?.sorte !== 'surpris' && (dansUnBuisson(m.terrain, ax.x, ax.y) || !pnjVoit(m, y, ax.x, ax.y))) {
     y.vie.reaction = reagir(t, 'surpris', [y.x, y.y], { activite: 'est pris par surprise', bulle: '😨', raison: `Quand on lui tombe dessus sans qu'${il(y)} l'ait vu venir · Alors ${il(y)} reste interdit un instant` }, { jusqua: t + (L.surprise * REGLAGES.dureeJournee) / 24 });
     return;
   }
-  if (combattant(y)) engager(m, y, x, 'battre', `Quand on se jette sur ${il(y) === 'elle' ? 'elle' : 'lui'} · Si ${il(y)} sait se battre · Alors ${il(y)} se défend`, raid);
-  else y.vie.reaction = reagir(t, 'fuite', y.couchage, { activite: 'fuit', bulle: '😱', raison: `Quand on se jette sur ${il(y) === 'elle' ? 'elle' : 'lui'} · Alors ${il(y)} s'enfuit` });
+  const raison = `Quand on se jette sur ${il(y) === 'elle' ? 'elle' : 'lui'} · Si ${il(y)} sait se battre · Alors ${il(y)} se défend`;
+  if (combattant(y)) {
+    if (x === 'joueur') y.vie.reaction = reagir(t, 'combat', [ax.x, ax.y], { activite: 'se bat', bulle: '⚔', raison }, { cible: 'joueur' });
+    else engager(m, y, x, 'battre', raison, raid);
+  } else y.vie.reaction = reagir(t, 'fuite', y.couchage, { activite: 'fuit', bulle: '😱', raison: `Quand on se jette sur ${il(y) === 'elle' ? 'elle' : 'lui'} · Alors ${il(y)} s'enfuit` });
 }
 export const seBatContre = (h: Habitant): string | null => (h.vie.reaction?.cible && h.vie.reaction.cible !== 'joueur' ? h.vie.reaction.cible : null);
 
@@ -75,10 +84,7 @@ export function combatsEntrePnj(m: Monde): void {
       for (const f of quandIlTombe) f(m, x, y, r.issue ?? 'battre', !!r.raid);
       continue;
     }
-    // Le frappé : il rend les coups s'il en est capable (et qu'il ne se bat pas déjà), sinon il s'enfuit.
-    const ry = y.vie.reaction;
-    if (ry?.cible) continue;
-    if (combattant(y)) engager(m, y, x, 'battre', `Quand on l'attaque · Si ${il(y)} sait se battre · Alors ${il(y)} se défend`, !!r.raid);
-    else y.vie.reaction = reagir(t, 'fuite', y.couchage, { activite: 'fuit', bulle: '😱', raison: `Quand on l'attaque · Alors ${il(y)} s'enfuit` });
+    // Le frappé réagit (la règle commune : `reagirALAttaque`).
+    reagirALAttaque(m, y, x, !!r.raid);
   }
 }

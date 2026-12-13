@@ -9,7 +9,7 @@
 // garder la poule ; un roi usé veut la paix, celui qui tient la poule aussi (il n'a plus rien à gagner) ; quand les deux la veulent, c'est
 // la paix. Pas de rançon ni de tribut (décidé : « pour l'instant »).
 import { estCapitaine, soldat, estRoi } from './capacites';
-import { CAMPS_DE_LA_CARTE, caserneDe, ROYAUMES_DE_LA_CARTE, siegeDe } from './lieux';
+import { aUnRoi, CAMPS_DE_LA_CARTE, caserneDe, ROYAUMES_DE_LA_CARTE, siegeDe } from './lieux';
 import { confier, reagir } from './cerveau';
 import type { Monde } from './monde';
 import type { Pt } from './geo';
@@ -66,7 +66,7 @@ export const gardesDe = (m: Monde, r: string): Habitant[] => m.habitants.filter(
 /** Le royaume du joueur : celui de sa place, sinon de sa maison (le naufragé sans rien n'est de nulle part). */
 export function royaumeDuJoueur(m: Monde): string | null {
   const pl = m.joueur.place?.place;
-  if (pl && pl.royaume !== 'hors') return pl.royaume;
+  if (pl && aUnRoi(pl.royaume)) return pl.royaume;
   return m.societe.maisons.find((x) => x.proprietaire === 'joueur')?.royaume ?? null;
 }
 /** Où est la poule : un royaume (chez un de ses gens, ou au trésor), « camp:… » chez une bande, le royaume du joueur s'il la tient. */

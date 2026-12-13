@@ -20,6 +20,11 @@ const ROYAUMES = new Set(ROYAUMES_DE_LA_CARTE);
 export const CAMPS_DE_LA_CARTE: readonly string[] = [...new Set(CARTE.batiments.filter((b) => b.type === 'feu' && b.ref).map((b) => b.ref!))];
 /** Le nom d'un camp (celui de sa région sur la carte). */
 export const nomDuCamp = (camp: string): string => CARTE.regions.find((r) => r.appartient === camp)?.nom ?? camp;
+/** Le comptoir de la guilde : un lieu neutre, sans roi (ni impôt, ni trésor, ni garde payée) ; les bandits y commercent. Ses gens
+ *  ont pour royaume « hors ». */
+export const COMPTOIR = 'hors';
+/** Ce royaume a-t-il un roi (un siège, un trésor, l'impôt) ? Le comptoir, non. */
+export const aUnRoi = (royaume: string): boolean => ROYAUMES.has(royaume);
 /** La région d'un royaume, tel que les habitants le nomment (« hors » : le comptoir de la guilde, qui n'a pas de roi). */
 export const regionDu = (royaume: string): string => (royaume === 'hors' ? 'comptoir' : royaume);
 const batimentDe = (sortes: Set<string>, royaume: string): string | undefined => CARTE.batiments.find((b) => sortes.has(b.type) && aQui(b) === regionDu(royaume))?.ref;

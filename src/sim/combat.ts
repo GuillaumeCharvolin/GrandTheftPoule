@@ -10,10 +10,10 @@ import { compter } from './objets';
 import { userEpee } from './economie';
 import { aVue } from './vue';
 import type { Pt } from './geo';
+import { reagir, type Issue } from './cerveau';
 
 const L = REGLAGES.loi;
-/** Ce qui arrive quand l'adversaire tombe : le voler (une embuscade), l'arrêter (un recherché), le capturer (un raid). */
-export type Issue = 'voler' | 'arreter' | 'capturer' | 'battre' | 'prendre';
+export type { Issue } from './cerveau';
 
 const il = (h: Habitant) => (h.p.genre === 'F' ? 'elle' : 'il');
 /** Celui qui rend les coups (les autres s'enfuient). Après les tests de la V2 (« tout le monde fuit quand on le bouscule ») : le garde,
@@ -28,7 +28,7 @@ export const homeDArmes = (h: Habitant): boolean => h.p.role === 'garde' || h.p.
 /** `x` se jette sur `y` (pour une heure au plus, ou jusqu'à ce que l'un tombe). */
 export function engager(m: Monde, x: Habitant, y: Habitant, issue: Issue, raison: string, raid = false): void {
   if (x.fiche.mort || estKo(x, m.horloge.t) || x === y) return;
-  x.vie.reaction = { activite: `se bat contre ${y.p.prenom}`, bulle: '⚔', vers: [[y.x, y.y]], tournee: false, jusqua: m.horloge.t + REGLAGES.dureeJournee / 24, cible: y.p.id, issue, raid, raison };
+  x.vie.reaction = reagir(m.horloge.t, 'combat', [y.x, y.y], { activite: `se bat contre ${y.p.prenom}`, bulle: '⚔', raison }, { cible: y.p.id, issue, raid });
 }
 export const seBatContre = (h: Habitant): string | null => (h.vie.reaction?.cible && h.vie.reaction.cible !== 'joueur' ? h.vie.reaction.cible : null);
 
@@ -79,6 +79,6 @@ export function combatsEntrePnj(m: Monde): void {
     const ry = y.vie.reaction;
     if (ry?.cible) continue;
     if (combattant(y)) engager(m, y, x, 'battre', `Quand on l'attaque · Si ${il(y)} sait se battre · Alors ${il(y)} se défend`, !!r.raid);
-    else y.vie.reaction = { activite: 'fuit', bulle: '😱', vers: [y.couchage], tournee: false, jusqua: t + REGLAGES.dureeJournee / 24, raison: `Quand on l'attaque · Alors ${il(y)} s'enfuit` };
+    else y.vie.reaction = reagir(t, 'fuite', y.couchage, { activite: 'fuit', bulle: '😱', raison: `Quand on l'attaque · Alors ${il(y)} s'enfuit` });
   }
 }

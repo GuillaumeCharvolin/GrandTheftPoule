@@ -3,6 +3,7 @@
 // ils assomment, ils ne tuent pas. Ils sont plus lents qu'un PNJ. Celui qui en voit un court prévenir un garde (le garde vient le tuer,
 // puis chacun se remet au travail) ; les gardes, les bandits, les courageux, les forts et les nobles armés l'attaquent eux-mêmes.
 // À l'aube, ils rentrent tous.
+import { reagir } from './cerveau';
 import type { Monde } from './monde';
 import type { Habitant } from './habitants';
 import { pointPraticable, trouverChemin } from './chemins';
@@ -62,7 +63,7 @@ export function sortirUnMonstre(m: Monde, a: { x: number; y: number; nom: string
 function proie(m: Monde, x: Monstre): { x: number; y: number; h?: Habitant } | null {
   if (x.cible === 'joueur') { const j = m.joueur; return j.fiche.koJusqua === null && !j.fiche.mort && !j.fiche.prisonnier && !j.dort && !m.enPrologue ? j : null; }
   const h = m.habitants.find((q) => q.p.id === x.cible);
-  return h && present(h, m.horloge.t) && h.intention?.activite !== 'dort' ? { x: h.x, y: h.y, h } : null;
+  return h && present(h, m.horloge.t) && h.intention?.sorte !== 'dort' ? { x: h.x, y: h.y, h } : null;
 }
 
 /** À chaque pas : les monstres errent, chassent, frappent ; ceux qui les voient fuient prévenir un garde ou les attaquent ; on les tue. */
@@ -81,7 +82,7 @@ export function avancerMonstres(m: Monde, dt: number): void {
       const proches = new Map<string, { id: string; d: number }>();
       for (const h of m.habitants) {
         const dd = Math.hypot(h.x - x.x, h.y - x.y);
-        if (!present(h, t) || h.intention?.activite === 'dort') continue;
+        if (!present(h, t) || h.intention?.sorte === 'dort') continue;
         const k = proches.get(h.p.role);
         if (!k || dd < k.d) proches.set(h.p.role, { id: h.p.id, d: dd });
       }
@@ -119,7 +120,7 @@ export function avancerMonstres(m: Monde, dt: number): void {
       if (p.h) {
         p.h.fiche.pv -= M.degats;
         if (p.h.fiche.pv <= 0) { assommer(p.h, t, M.koHeures); noter(m, `un monstre assomme ${nom(p.h)}`); x.cible = null; }
-        else if (!p.h.vie.reaction?.monstre) reagir(m, p.h, x);
+        else if (!p.h.vie.reaction?.monstre) voirLeMonstre(m, p.h, x);
       } else {
         const j = m.joueur; j.fiche.pv -= M.degats;
         if (j.fiche.pv <= 0) {
@@ -133,7 +134,7 @@ export function avancerMonstres(m: Monde, dt: number): void {
   for (const h of m.habitants) {
     if (h.vie.reaction?.monstre || h.vie.reaction?.cible || !present(h, t)) continue;
     const x = liste.find((q) => Math.hypot(q.x - h.x, q.y - h.y) < M.voir && !q.prevenu.includes(h.p.id) && pnjVoit(m, h, q.x, q.y));
-    if (x) reagir(m, h, x);
+    if (x) voirLeMonstre(m, h, x);
   }
   // 5. Les combats contre les monstres, et ceux qui préviennent un garde.
   for (const h of m.habitants) {
@@ -170,16 +171,15 @@ function gardeLePlusProche(m: Monde, h: Habitant): Habitant | undefined {
   return best;
 }
 function attaquer(m: Monde, h: Habitant, x: Monstre, raison: string): void {
-  h.vie.reaction = { activite: 'se bat contre un monstre', bulle: '⚔', vers: [[x.x, x.y]], tournee: false, jusqua: m.horloge.t + REGLAGES.dureeJournee / 24, monstre: x.id, raison };
+  h.vie.reaction = reagir(m.horloge.t, 'combat', [x.x, x.y], { activite: 'se bat contre un monstre', bulle: '⚔', raison }, { monstre: x.id });
 }
 /** Voir un monstre (ou être frappé par lui) : l'attaquer, ou courir prévenir un garde. */
-function reagir(m: Monde, h: Habitant, x: Monstre): void {
+function voirLeMonstre(m: Monde, h: Habitant, x: Monstre): void {
   if (estKo(h, m.horloge.t)) return;
   if (attaqueLesMonstres(h)) { attaquer(m, h, x, `Quand ${il(h)} voit un monstre · Si ${il(h)} sait se battre · Alors ${il(h)} l'attaque`); return; }
-  h.vie.reaction = { activite: 'court prévenir un garde (un monstre)', bulle: '❗', vers: [h.couchage], tournee: false, jusqua: m.horloge.t + REGLAGES.dureeJournee / 12, monstre: x.id, prevenir: true,
-    raison: `Quand ${il(h)} voit un monstre · Alors ${il(h)} court prévenir un garde` };
   const g = gardeLePlusProche(m, h);
-  if (g) h.vie.reaction.vers = [[g.x, g.y]];
+  h.vie.reaction = reagir(m.horloge.t, 'prevenir', g ? [g.x, g.y] : h.couchage, { activite: 'court prévenir un garde (un monstre)', bulle: '❗',
+    raison: `Quand ${il(h)} voit un monstre · Alors ${il(h)} court prévenir un garde` }, { jusqua: m.horloge.t + REGLAGES.dureeJournee / 12, monstre: x.id, prevenir: true });
 }
 function tuer(m: Monde, x: Monstre, par: string): void {
   const liste = monstresDe(m), i = liste.indexOf(x);

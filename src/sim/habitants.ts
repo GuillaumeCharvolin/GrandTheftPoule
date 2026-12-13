@@ -14,6 +14,7 @@ import { pvMaxDe } from './loi';
 import { vitesseSur, type BatimentPose, type Terrain } from './terrain';
 import { lireHeure, type Horloge } from './temps';
 import type { Fiche } from './fiche';
+import type { Intention, Mission, Reaction, Sorte } from './cerveau';
 
 /** Les quatre façons de travailler (S1). */
 type Facon = 'lieu' | 'boutique' | 'tournee' | 'sieger';
@@ -29,11 +30,6 @@ export interface Travail {
 /** Un lieu de travail partagé (décidé après les tests de la V1) : un comptoir, puis des établis. Le premier qui vient travailler
  *  tient le comptoir (c'est lui qui vend) ; les autres travaillent à l'établi ; quand le comptoir se libère, un autre le reprend. */
 export interface LieuDeTravail { nom: string; postes: Pt[]; tenus: (string | null)[]; porte: Pt }
-interface Intention {
-  activite: string; bulle: string; raison: string;
-  /** Un point où aller, ou une tournée (on va de point en point). */
-  vers: Pt[]; tournee: boolean;
-}
 export interface Habitant {
   p: Pnj;
   x: number; y: number;
@@ -74,10 +70,10 @@ interface Vie {
   placeLe?: number;
   /** La dernière nuit où il a eu son lit à la taverne (payé en y arrivant). */
   litLe?: number;
-  /** Une réaction (v0.9 : fuir, poursuivre, se battre, prévenir un garde) : elle passe avant tout (décidé : réaction > mission > journée). */
-  reaction?: (Intention & { jusqua: number; cible?: string; dernierCoup?: number; issue?: 'voler' | 'arreter' | 'capturer' | 'battre' | 'prendre'; raid?: boolean; monstre?: number; prevenir?: boolean }) | null;
-  /** Une mission (v0.8) : un chantier, la tournée de l'impôt, une escorte ; pendant ses heures, elle passe avant la journée. */
-  mission?: (Intention & { heures: [number, number]; loin?: boolean; escorte?: boolean }) | null;
+  /** Une réaction (fuir, poursuivre, se battre, prévenir un garde) : elle passe avant tout (réaction > mission > journée). */
+  reaction?: Reaction | null;
+  /** Une mission (la tournée de l'impôt, une escorte, un raid…) : pendant ses heures, elle passe avant la journée. */
+  mission?: Mission | null;
   /** Depuis quand il est dans une bande (v0.9 : au bout d'un moment, il revient s'il le peut). */
   bandeDepuis?: number;
   /** Le dernier jour où il est venu à la louée (v0.8 : on compte tous ceux qui sont passés entre 7 h et 8 h). */
@@ -373,26 +369,26 @@ function dureeEntre(nv: Navigation, a: Pt, b: Pt): number {
 function rotation<T>(l: T[], r: number): T[] { if (!l.length) return l; const k = r % l.length; return [...l.slice(k), ...l.slice(0, k)]; }
 
 const H = (h: number) => `${Math.floor(h)} h`;
-const VERBES: Record<Facon, [string, string]> = {
-  lieu: ['travaille', '⚒'], boutique: ['tient boutique', '⚒'], tournee: ['fait sa tournée', '🚶'], sieger: ['siège', '👑'],
+const VERBES: Record<Facon, [string, string, Sorte]> = {
+  lieu: ['travaille', '⚒', 'travail'], boutique: ['tient boutique', '⚒', 'comptoir'], tournee: ['fait sa tournée', '🚶', 'tournee'], sieger: ['siège', '👑', 'siege'],
 };
 
 /** La journée commune (S1), règle par règle. */
 function journee(h: Habitant, heure: number): Intention {
   const p = h.p, tr = h.travail, il = p.genre === 'F' ? 'elle' : 'il';
-  const ici = (activite: string, bulle: string, raison: string, vers: Pt): Intention => ({ activite, bulle, raison, vers: [vers], tournee: false });
+  const ici = (sorte: Sorte, activite: string, bulle: string, raison: string, vers: Pt): Intention => ({ sorte, activite, bulle, raison, vers: [vers], tournee: false });
   const finTravail = p.role === 'tavernier' ? 23 : 22;
   // Quand il fait nuit · Alors dormir chez soi.
-  if (heure >= finTravail || heure < 6) return ici('dort', '💤', `Quand il est ${H(heure)} (la nuit) · Alors ${il} dort (${h.chezSoi})`, h.couchage);
+  if (heure >= finTravail || heure < 6) return ici('dort', 'dort', '💤', `Quand il est ${H(heure)} (la nuit) · Alors ${il} dort (${h.chezSoi})`, h.couchage);
   // Quand c'est le matin · Alors se lever et manger.
-  if (heure < 7) return ici('se lève', '🍞', `Quand il est ${H(heure)} (le réveil) · Alors ${il} se lève et mange chez soi`, h.couchage);
+  if (heure < 7) return ici('leve', 'se lève', '🍞', `Quand il est ${H(heure)} (le réveil) · Alors ${il} se lève et mange chez soi`, h.couchage);
   // Quand c'est la louée · Si journalier · Alors aller à la taverne (décidé : 7 h-8 h).
-  if (heure < 8 && (!tr || p.role === 'journalier')) return ici('à la louée', '📋', `Quand il est 7 h (la louée) · Si ${il} n'a pas de place · Alors ${il} va à la taverne`, h.taverne);
+  if (heure < 8 && (!tr || p.role === 'journalier')) return ici('louee', 'à la louée', '📋', `Quand il est 7 h (la louée) · Si ${il} n'a pas de place · Alors ${il} va à la taverne`, h.taverne);
   // Quand c'est midi · Si sa maison est proche · Alors manger chez soi · Sinon manger sur place.
   if (heure >= 12 && heure < 13 && tr) {
     const loin = Math.hypot(h.couchage[0] - tr.points[0][0], h.couchage[1] - tr.points[0][1]);
-    if (loin < REGLAGES.journee.maisonProche) return ici('mange', '🍲', `Quand il est midi · Si sa maison est proche · Alors ${il} rentre manger`, h.couchage);
-    return { activite: 'mange sur place', bulle: '🍲', raison: `Quand il est midi · Si sa maison est loin · Alors ${il} mange sur place (${tr.nom})`, vers: [], tournee: false };
+    if (loin < REGLAGES.journee.maisonProche) return ici('mange', 'mange', '🍲', `Quand il est midi · Si sa maison est proche · Alors ${il} rentre manger`, h.couchage);
+    return { sorte: 'mange', activite: 'mange sur place', bulle: '🍲', raison: `Quand il est midi · Si sa maison est loin · Alors ${il} mange sur place (${tr.nom})`, vers: [], tournee: false };
   }
   // Quand c'est l'heure du travail · Si une place · Alors travailler, selon sa façon · Sinon chercher du travail.
   // (Celui qui tient le comptoir d'une boutique, ou son étal, reste jusqu'au soir : c'est là qu'on fait ses courses ; décidé après
@@ -400,20 +396,20 @@ function journee(h: Habitant, heure: number): Intention {
   const tientLeStand = !!tr && ((tr.lieu && h.poste?.lieu === tr.lieu && h.poste.i === 0) || (tr.facon === 'boutique' && !tr.lieu));
   if (heure < REGLAGES.journee.finTravail || (p.role === 'tavernier' && heure < finTravail) || (tientLeStand && heure < REGLAGES.journee.finBoutique)) {
     if (tr) {
-      if (tr.tourneeDuMatin && heure < 12) return { activite: 'cueille en forêt', bulle: '🌿', raison: `Quand c'est le matin · Si ${il} est herboriste · Alors ${il} fait sa tournée en forêt`, vers: tr.tourneeDuMatin, tournee: true };
+      if (tr.tourneeDuMatin && heure < 12) return { sorte: 'cueille', activite: 'cueille en forêt', bulle: '🌿', raison: `Quand c'est le matin · Si ${il} est herboriste · Alors ${il} fait sa tournée en forêt`, vers: tr.tourneeDuMatin, tournee: true };
       if (tr.lieu) {
         const i = prendrePoste(h, tr.lieu);
         return i === 0
-          ? { activite: `tient boutique (${tr.nom})`, bulle: '⚒', raison: `Quand il est ${H(heure)} (le travail) · Si le comptoir est libre (${tr.nom}) · Alors ${il} tient boutique (${il} vend)`, vers: [tr.lieu.postes[0]], tournee: false }
-          : { activite: `travaille à l'établi (${tr.nom})`, bulle: '🔨', raison: `Quand il est ${H(heure)} (le travail) · Si quelqu'un tient déjà le comptoir · Alors ${il} travaille à l'établi`, vers: [tr.lieu.postes[i]], tournee: false };
+          ? { sorte: 'comptoir', activite: `tient boutique (${tr.nom})`, bulle: '⚒', raison: `Quand il est ${H(heure)} (le travail) · Si le comptoir est libre (${tr.nom}) · Alors ${il} tient boutique (${il} vend)`, vers: [tr.lieu.postes[0]], tournee: false }
+          : { sorte: 'etabli', activite: `travaille à l'établi (${tr.nom})`, bulle: '🔨', raison: `Quand il est ${H(heure)} (le travail) · Si quelqu'un tient déjà le comptoir · Alors ${il} travaille à l'établi`, vers: [tr.lieu.postes[i]], tournee: false };
       }
-      const [verbe, icone] = VERBES[tr.facon];
-      return { activite: `${verbe} (${tr.nom})`, bulle: icone, raison: `Quand il est ${H(heure)} (le travail) · Si ${il} a une place (${tr.nom}) · Alors ${il} ${verbe}`, vers: tr.points, tournee: tr.facon === 'tournee' };
+      const [verbe, icone, sorte] = VERBES[tr.facon];
+      return { sorte, activite: `${verbe} (${tr.nom})`, bulle: icone, raison: `Quand il est ${H(heure)} (le travail) · Si ${il} a une place (${tr.nom}) · Alors ${il} ${verbe}`, vers: tr.points, tournee: tr.facon === 'tournee' };
     }
-    return ici('cherche du travail', '❔', `Quand il est ${H(heure)} (le travail) · Si ${il} n'a pas de place · Alors ${il} attend à la taverne`, h.taverne);
+    return ici('cherche', 'cherche du travail', '❔', `Quand il est ${H(heure)} (le travail) · Si ${il} n'a pas de place · Alors ${il} attend à la taverne`, h.taverne);
   }
   // Quand c'est le soir · Alors la taverne, le feu du camp, ou chez soi.
-  return ici(`le soir (${h.soiree.nom})`, h.soiree.point === h.couchage ? '🏠' : '🍺', `Quand il est ${H(heure)} (le soir) · Alors ${il} passe la soirée : ${h.soiree.nom}`, h.soiree.point);
+  return ici('soir', `le soir (${h.soiree.nom})`, h.soiree.point === h.couchage ? '🏠' : '🍺', `Quand il est ${H(heure)} (le soir) · Alors ${il} passe la soirée : ${h.soiree.nom}`, h.soiree.point);
 }
 
 /** Prendre un poste dans un lieu partagé : le comptoir s'il est libre (on y monte depuis l'établi), sinon le premier établi libre. */
@@ -439,8 +435,8 @@ function intentionDeCommande(h: Habitant, heure: number): Intention | null {
   if (!c || heure < 8 || heure >= REGLAGES.journee.finTravail) return null;
   const il = h.p.genre === 'F' ? 'elle' : 'il', nom = OBJETS[c.objet].nom;
   if (compter(h.fiche.sac, c.objet) >= c.n || compter(h.fiche.sac, c.objet) >= OBJETS[c.objet].pile * 2)
-    return { activite: `livre une commande (${c.nom})`, bulle: '📦', raison: `Quand ${il} a de quoi remplir sa commande · Alors ${il} va la livrer (${c.nom})`, vers: [c.vers], tournee: false };
-  return { activite: `ramasse ${nom} (commande)`, bulle: '🪓', raison: `Quand ${il} a pris une commande à la louée (${c.n} ${nom} pour ${c.nom}) · Alors ${il} va les récolter à la main`, vers: [c.ou], tournee: false };
+    return { sorte: 'commande', activite: `livre une commande (${c.nom})`, bulle: '📦', raison: `Quand ${il} a de quoi remplir sa commande · Alors ${il} va la livrer (${c.nom})`, vers: [c.vers], tournee: false };
+  return { sorte: 'commande', activite: `ramasse ${nom} (commande)`, bulle: '🪓', raison: `Quand ${il} a pris une commande à la louée (${c.n} ${nom} pour ${c.nom}) · Alors ${il} va les récolter à la main`, vers: [c.ou], tournee: false };
 }
 
 /** Un chantier (V2) : pendant les heures de travail, on y va (on y travaille, on y rapporte les matières). */
@@ -448,18 +444,18 @@ function intentionDeChantier(h: Habitant, heure: number): Intention | null {
   const c = h.vie.chantier;
   if (!c || heure < 8 || heure >= REGLAGES.journee.finTravail) return null;
   const il = h.p.genre === 'F' ? 'elle' : 'il';
-  return { activite: `travaille au chantier (${c.nom})`, bulle: '🔨', raison: `Quand ${il} a été embauché${h.p.genre === 'F' ? 'e' : ''} à la louée · Alors ${il} travaille au chantier (${c.nom}), payé${h.p.genre === 'F' ? 'e' : ''} à l'heure`, vers: [c.point], tournee: false };
+  return { sorte: 'chantier', activite: `travaille au chantier (${c.nom})`, bulle: '🔨', raison: `Quand ${il} a été embauché${h.p.genre === 'F' ? 'e' : ''} à la louée · Alors ${il} travaille au chantier (${c.nom}), payé${h.p.genre === 'F' ? 'e' : ''} à l'heure`, vers: [c.point], tournee: false };
 }
 
 /** Le cerveau : une réaction > une mission > la journée. (Réactions et missions arrivent avec la loi et l'ardoise.) */
 function decider(h: Habitant, horloge: Horloge): Intention {
   const heure = (lireHeure(horloge).heure + decalageDe(h) + 24) % 24;
   // Assommé (v0.9) : il ne bouge plus jusqu'à ce qu'il revienne à lui.
-  if (h.fiche.koJusqua !== null && horloge.t < h.fiche.koJusqua) return { activite: 'assommé', bulle: '💫', raison: `Quand on l'a assommé · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste à terre`, vers: [], tournee: false };
+  if (h.fiche.koJusqua !== null && horloge.t < h.fiche.koJusqua) return { sorte: 'assomme', activite: 'assommé', bulle: '💫', raison: `Quand on l'a assommé · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste à terre`, vers: [], tournee: false };
   if (h.fiche.koJusqua !== null) { h.fiche.koJusqua = null; h.fiche.pv = Math.max(h.fiche.pv, Math.ceil(h.fiche.pvMax / 2)); }
   // Prisonnier de guerre : il reste au cachot de ceux qui l'ont pris (il n'en sort qu'à la paix, ou au bout de quelques jours).
   const pr = h.fiche.prisonnier;
-  if (pr && horloge.t < pr.jusqua) return { activite: `est prisonnier (${pr.chez})`, bulle: '⛓', raison: `Quand on l'a pris dans un raid · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste au cachot (${pr.chez})`, vers: [pr.ou], tournee: false };
+  if (pr && horloge.t < pr.jusqua) return { sorte: 'prisonnier', activite: `est prisonnier (${pr.chez})`, bulle: '⛓', raison: `Quand on l'a pris dans un raid · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste au cachot (${pr.chez})`, vers: [pr.ou], tournee: false };
   if (pr) { h.fiche.prisonnier = null; h.fiche.saufConduit = horloge.t + REGLAGES.dureeJournee / 4; }
   // Une réaction passe avant tout (décidé : réaction > mission > journée).
   const r = h.vie.reaction;
@@ -484,11 +480,11 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
       eco?.journal.push(`${h.p.prenom} ${h.p.nom}, ruiné, devient journalier`);
     }
     const it = decider(h, horloge);
-    if (!h.intention || h.intention.activite !== it.activite || !memesPoints(h.intention.vers, it.vers)) {
+    if (!h.intention || h.intention.sorte !== it.sorte || h.intention.activite !== it.activite || !memesPoints(h.intention.vers, it.vers)) {
       h.intention = it; h.etape = 0; h.pause = 0; h.chemin = []; h.aCalculer = it.vers.length > 0;
     }
     h.intention.raison = it.raison;
-    if (h.poste && !/^(tient boutique|travaille à l'établi)/.test(it.activite)) libererPoste(h);
+    if (h.poste && it.sorte !== 'comptoir' && it.sorte !== 'etabli') libererPoste(h);
     if (h.aCalculer && budget > 0) {
       budget--; h.aCalculer = false;
       h.chemin = trouverChemin(nv, [h.x, h.y], h.intention.vers[h.etape]) ?? [];

@@ -325,7 +325,7 @@ export class IleScene extends Phaser.Scene {
         && m.societe.embuscades.some((e) => e.cachette && e.membres.includes(h.p.id) && Math.hypot(h.x - e.cachette[0], h.y - e.cachette[1]) < 0.6);
       const visible = !h.fiche.mort && !cache && px > v.x - marge && px < v.right + marge && py > v.y - marge && py < v.bottom + marge;
       corps.setVisible(visible);
-      const debout = visible && h.intention?.activite !== 'dort' && !estKo(h, m.horloge.t);
+      const debout = visible && h.intention?.sorte !== 'dort' && !estKo(h, m.horloge.t);
       fleche.setVisible(debout);
       if (debout) fleche.setPosition((h.x + h.regard[0] * 0.055) * PXU, (h.y + h.regard[1] * 0.055) * PXU + 0.01 * PXU).setRotation(Math.atan2(h.regard[1], h.regard[0]));
       const rouge = (this.oeilRouge.get(h.p.id) ?? 0) > this.time.now;

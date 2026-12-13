@@ -373,7 +373,7 @@ export const SCENARIOS: Scenario[] = [
       const a = m.terrain.decors.filter((d) => d.type === 'antre').sort((p, q) => Math.hypot(p.x - 66, p.y - 36.3) - Math.hypot(q.x - 66, q.y - 36.3))[0];
       const x = sortirUnMonstre(m, a)!;
       // Il s'approche de celui qui travaille le plus près (et le joueur regarde de plus loin).
-      const w = m.habitants.filter((h) => !h.fiche.mort && h.p.role !== 'garde' && /^travaille/.test(h.intention?.activite ?? '')).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
+      const w = m.habitants.filter((h) => !h.fiche.mort && h.p.role !== 'garde' && h.intention?.sorte === 'travail').sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
       if (w && Math.hypot(w.x - a.x, w.y - a.y) < 7) {
         const d = Math.hypot(w.x - a.x, w.y - a.y), k = Math.max(0, (d - 2) / d);
         const p = pointPraticable(m.navigation, a.x + (w.x - a.x) * k, a.y + (w.y - a.y) * k, 1);

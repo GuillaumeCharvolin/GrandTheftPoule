@@ -3,6 +3,7 @@
 // la gardent le plus longtemps) ; usé, on la vend au plus offrant (pas à la guilde, qui refuse). Le roi du royaume essaie de la
 // racheter, jusqu'à aller négocier lui-même. Le chef de bande la prend aux siens. On l'apprend par les yeux : celui qui la tient
 // l'emporte avec lui. Un roi qui l'a perdue écrit « retrouver la poule » sur l'ardoise : un haut fait.
+import { confier } from './cerveau';
 import { nom, peutAgir, type Habitant } from './habitants';
 import { noter } from './loi';
 import type { Monde } from './monde';
@@ -135,15 +136,15 @@ export function affairesDeLaPoule(m: Monde): void {
   const v = m.habitants.find((x) => x.p.id === f.vendeur), a = m.habitants.find((x) => x.p.id === f.acheteur);
   const fin = (texte?: string) => {
     if (f.sorte === 'rachat' && a && !a.fiche.mort) { a.eco.pourTresor = (a.eco.pourTresor ?? 0) + Math.min(f.prix, a.fiche.bourse); a.vie.mission = null; }
-    if (v?.vie.mission?.activite.startsWith('va vendre la poule')) v.vie.mission = null;
+    if (v?.vie.mission?.sorte === 'vendPoule') v.vie.mission = null;
     m.poule.affaire = null;
     if (texte) noterPoule(m, texte);
   };
   if (!v || !a || !peutAgir(v, t) || !peutAgir(a, t) || m.economie.pouleChez !== v.p.id || t - f.depuis > 2 * REGLAGES.dureeJournee) { fin(); return; }
   // Qui marche : le vendeur va à l'acheteur (une vente) ; le roi va au vendeur (un rachat).
   const marche = f.sorte === 'vente' ? v : a, cible = f.sorte === 'vente' ? a : v;
-  marche.vie.mission = { activite: f.sorte === 'vente' ? `va vendre la poule (à ${cible.p.prenom})` : `va racheter la poule (chez ${cible.p.prenom})`, bulle: '🐔', vers: [[cible.x, cible.y]], tournee: false, heures: [7, 21],
-    raison: f.sorte === 'vente' ? `Quand ${marche.p.genre === 'F' ? 'elle' : 'il'} est usé${marche.p.genre === 'F' ? 'e' : ''} · Alors ${marche.p.genre === 'F' ? 'elle' : 'il'} va la vendre au plus offrant` : `Quand le roi sait qui tient la poule · Alors il va la racheter lui-même` };
+  marche.vie.mission = confier(f.sorte === 'vente' ? 'vendPoule' : 'rachetePoule', [cible.x, cible.y], [7, 21], { activite: f.sorte === 'vente' ? `va vendre la poule (à ${cible.p.prenom})` : `va racheter la poule (chez ${cible.p.prenom})`, bulle: '🐔',
+    raison: f.sorte === 'vente' ? `Quand ${marche.p.genre === 'F' ? 'elle' : 'il'} est usé${marche.p.genre === 'F' ? 'e' : ''} · Alors ${marche.p.genre === 'F' ? 'elle' : 'il'} va la vendre au plus offrant` : `Quand le roi sait qui tient la poule · Alors il va la racheter lui-même` });
   if (Math.hypot(v.x - a.x, v.y - a.y) > 1.5) return;
   // Sur place : le roi paie (au trésor s'il y est, sinon de ce qu'il porte), le marchand de sa bourse ; un rachat n'est accepté que si l'offre est belle, ou le détenteur un peu usé.
   if (f.sorte === 'rachat' && !(f.prix >= prixPoule() * P.offreAcceptee || m.poule.usure >= P.usurePourVendre)) { fin(`${nom(v)} refuse de vendre la poule au roi ${a.p.prenom}`); return; }
@@ -152,8 +153,8 @@ export function affairesDeLaPoule(m: Monde): void {
   if (paieAuTresor) m.economie.tresors[a.p.royaume] -= prix; else a.fiche.bourse -= prix;
   v.fiche.bourse += prix;
   m.poule.affaire = null;
-  if (a.vie.mission?.activite.startsWith('va racheter')) a.vie.mission = null;
-  if (v.vie.mission?.activite.startsWith('va vendre la poule')) v.vie.mission = null;
+  if (a.vie.mission?.sorte === 'rachetePoule') a.vie.mission = null;
+  if (v.vie.mission?.sorte === 'vendPoule') v.vie.mission = null;
   donner(m, a.p.id, `${f.sorte === 'vente' ? 'vendue' : 'rachetée'} par ${nom(v)} à ${nom(a)} pour ${prix} œufs d'or`);
   if (f.sorte === 'rachat' && a.fiche.bourse > 0) a.eco.pourTresor = (a.eco.pourTresor ?? 0) + Math.max(0, f.prix - prix);
 }

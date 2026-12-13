@@ -38,7 +38,7 @@ export function dansLeChamp(o: { x: number; y: number; regard: Pt }, d: number, 
 
 /** Un PNJ est-il en état de voir (éveillé, debout) ? */
 export const peutVoir = (m: Monde, h: Habitant): boolean =>
-  !h.fiche.mort && h.intention?.activite !== 'dort' && !(h.fiche.koJusqua !== null && m.horloge.t < h.fiche.koJusqua);
+  !h.fiche.mort && h.intention?.sorte !== 'dort' && !(h.fiche.koJusqua !== null && m.horloge.t < h.fiche.koJusqua);
 
 /** Ce PNJ voit-il ce point ? (Après les tests de déc. 2026 :) la nuit, on ne voit que ce qui est éclairé (ou tout contre soi) ;
  *  en hauteur (une tour, un guet, un point de vue), on voit loin et par-dessus les murs, mais pas dans les maisons. */

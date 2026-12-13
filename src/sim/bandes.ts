@@ -6,6 +6,7 @@ import type { Pt } from './geo';
 import { librePourUneMission, nom, peutAgir, placer, type Habitant } from './habitants';
 import { assommer, crime, estKo, forceDe, noter } from './loi';
 import { engager, quandIlTombe } from './combat';
+import { confier, reagir } from './cerveau';
 import type { Monde } from './monde';
 import { REGLAGES } from './reglages';
 import { ageDe, annonces, maisonA, TAVERNES } from './societe';
@@ -85,7 +86,7 @@ export function deciderEmbuscades(m: Monde): void {
     const membres = [chef, ...bande.filter((h) => h !== chef).sort((x, y) => forceDe(y) - forceDe(x)).slice(0, 2)];
     const fin = t + ((B.fin - B.debut) * REGLAGES.dureeJournee) / 24;
     const cachette: Pt = lieu.cachette ?? [lieu.x, lieu.y];
-    for (const h of membres) h.vie.mission = { activite: `s'embusque (${lieu.nom})`, bulle: '🗡', vers: [cachette], tournee: false, heures: [B.debut, B.fin], raison: `Quand le chef le décide · Si aucun garde ne rôde · Alors la bande s'embusque, cachée au bord du chemin (${lieu.nom})` };
+    for (const h of membres) h.vie.mission = confier('embuscade', cachette, [B.debut, B.fin], { activite: `s'embusque (${lieu.nom})`, bulle: '🗡', raison: `Quand le chef le décide · Si aucun garde ne rôde · Alors la bande s'embusque, cachée au bord du chemin (${lieu.nom})` });
     m.societe.embuscades.push({ camp, point: [lieu.x, lieu.y], cachette, nom: lieu.nom, membres: membres.map((h) => h.p.id), jusqua: fin, vus: new Set() });
     noter(m, `${nom(chef)} emmène ${membres.length - 1} bandit${membres.length > 2 ? 's' : ''} s'embusquer (${lieu.nom})`);
   }
@@ -109,7 +110,7 @@ export function avancerEmbuscades(m: Monde): void {
       const cible = h.vie.reaction?.cible;
       if (!cible) continue;
       for (const o of la) if (o !== h && !o.vie.reaction?.cible) {
-        if (cible === 'joueur') { o.vie.reaction = { ...h.vie.reaction!, activite: 'attaque le naufragé', vers: [[m.joueur.x, m.joueur.y]], dernierCoup: 0 }; m.joueur.agresseurs.add(o.p.id); }
+        if (cible === 'joueur') { o.vie.reaction = { ...h.vie.reaction!, sorte: 'combat', activite: 'attaque le naufragé', vers: [[m.joueur.x, m.joueur.y]], dernierCoup: 0 }; m.joueur.agresseurs.add(o.p.id); }
         else { const y = m.habitants.find((q) => q.p.id === cible); if (y) engager(m, o, y, h.vie.reaction!.issue ?? 'voler', `Quand un des siens se bat · Alors ${o.p.genre === 'F' ? 'elle' : 'il'} s'y met aussi`); }
       }
       // Et qui se bat contre l'un des siens est un adversaire.
@@ -184,7 +185,7 @@ export function repondreEmbuscade(m: Monde, choix: 'payer' | 'battre' | 'fuir'):
   if (choix === 'battre' && emb) {
     for (const id of emb.membres) {
       const h = m.habitants.find((x) => x.p.id === id);
-      if (h && !h.fiche.mort) h.vie.reaction = { activite: 'attaque le naufragé', bulle: '⚔', vers: [[m.joueur.x, m.joueur.y]], tournee: false, jusqua: m.horloge.t + REGLAGES.dureeJournee / 24, cible: 'joueur', raison: 'Quand le naufragé refuse de payer · Alors la bande attaque' };
+      if (h && !h.fiche.mort) h.vie.reaction = reagir(m.horloge.t, 'combat', [m.joueur.x, m.joueur.y], { activite: 'attaque le naufragé', bulle: '⚔', raison: 'Quand le naufragé refuse de payer · Alors la bande attaque' }, { cible: 'joueur' });
       if (h) m.joueur.agresseurs.add(h.p.id);
     }
     return 'Tu refuses : les bandits attaquent ! (Espace : frapper)';
@@ -193,7 +194,7 @@ export function repondreEmbuscade(m: Monde, choix: 'payer' | 'battre' | 'fuir'):
   if (choix === 'fuir' && emb) {
     for (const id of emb.membres) {
       const h = m.habitants.find((x) => x.p.id === id);
-      if (h && !h.fiche.mort && !estKo(h, m.horloge.t)) { h.vie.reaction = { activite: 'poursuit le naufragé', bulle: '⚔', vers: [[m.joueur.x, m.joueur.y]], tournee: false, jusqua: m.horloge.t + (B.poursuite * REGLAGES.dureeJournee) / 24, cible: 'joueur', issue: 'voler', raison: 'Quand le naufragé s\'enfuit · Alors la bande lui court après' }; m.joueur.agresseurs.add(h.p.id); }
+      if (h && !h.fiche.mort && !estKo(h, m.horloge.t)) { h.vie.reaction = reagir(m.horloge.t, 'combat', [m.joueur.x, m.joueur.y], { activite: 'poursuit le naufragé', bulle: '⚔', raison: 'Quand le naufragé s\'enfuit · Alors la bande lui court après' }, { jusqua: m.horloge.t + (B.poursuite * REGLAGES.dureeJournee) / 24, cible: 'joueur', issue: 'voler' }); m.joueur.agresseurs.add(h.p.id); }
     }
     return 'Tu prends la fuite… les bandits te courent après !';
   }

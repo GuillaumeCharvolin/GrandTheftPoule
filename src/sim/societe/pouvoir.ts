@@ -1,4 +1,5 @@
 // Le pouvoir et le commerce (v0.8) : les chantiers, les marchands et l'ardoise, la tournée de l'impôt, la réserve de la garde.
+import { confier } from '../cerveau';
 import { type Pnj } from '../donnees';
 import { coffreDe, prendre } from '../depots';
 import { acheterA, armurerieDe, estPaye, impotSur, prixVente, tauxImpot, type Boutique, type Economie } from '../economie';
@@ -196,10 +197,10 @@ export function avancerTournees(soc: Societe, habitants: Habitant[], eco: Econom
       continue;
     }
     const e = t.etapes[t.i];
-    col!.vie.mission = { activite: `lève l'impôt (${e.nom})`, bulle: '📜', vers: [e.point], tournee: false, heures: [19, 24], raison: `Quand c'est le soir, en fin de semaine · Si ${col!.p.genre === 'F' ? 'elle' : 'il'} est intendant · Alors ${col!.p.genre === 'F' ? 'elle' : 'il'} lève l'impôt, maison par maison` };
+    col!.vie.mission = confier('impot', e.point, [19, 24], { activite: `lève l'impôt (${e.nom})`, bulle: '📜', raison: `Quand c'est le soir, en fin de semaine · Si ${col!.p.genre === 'F' ? 'elle' : 'il'} est intendant · Alors ${col!.p.genre === 'F' ? 'elle' : 'il'} lève l'impôt, maison par maison` });
     // (Seulement s'il n'a pas un autre devoir : sinon deux devoirs se disputaient le garde, qui faisait des allers-retours.)
-    if (esc && !esc.fiche.mort && (!esc.vie.mission || (esc.vie.mission.activite.startsWith("escorte l'intendant") && Math.hypot(esc.vie.mission.vers[0][0] - col!.x, esc.vie.mission.vers[0][1] - col!.y) > 1.5)))
-      esc.vie.mission = { activite: `escorte l'intendant (${col!.p.prenom})`, bulle: '🛡', vers: [[col!.x, col!.y]], tournee: false, heures: [19, 24], raison: `Quand l'intendant fait sa tournée · Alors un garde l'escorte` };
+    if (esc && !esc.fiche.mort && (!esc.vie.mission || (esc.vie.mission.sorte === 'escorte' && !esc.vie.mission.escorte && Math.hypot(esc.vie.mission.vers[0][0] - col!.x, esc.vie.mission.vers[0][1] - col!.y) > 1.5)))
+      esc.vie.mission = confier('escorte', [col!.x, col!.y], [19, 24], { activite: `escorte l'intendant (${col!.p.prenom})`, bulle: '🛡', raison: `Quand l'intendant fait sa tournée · Alors un garde l'escorte` });
     const arrive = Math.hypot(col!.x - e.point[0], col!.y - e.point[1]) < 0.9 || (!col!.chemin.length && !col!.aCalculer && horloge.t - t.depuis > REGLAGES.dureeJournee / 24 * 1.5);
     if (!arrive) continue;
     // On donne ce qu'on a (décidé), en main propre (après les tests de la V2 : rien à distance) : il fait payer ceux du royaume qu'il
@@ -288,7 +289,7 @@ export function avancerPaies(soc: Societe, habitants: Habitant[], eco: Economie,
     if (!p.aPris) {
       const b = soc.placeur.t.batiments.find((x) => x.ref === TRESORS[p.royaume]);
       const point = b ? soc.placeur.praticable(b.porte, 2) : ([payeur.x, payeur.y] as Pt);
-      payeur.vie.mission = { activite: `va prendre la paie au trésor (${p.royaume})`, bulle: '💰', vers: [point], tournee: false, heures: [7, 20], raison: `Quand c'est le matin · Si ${il} commande la garde · Alors ${il} va prendre la paie au trésor` };
+      payeur.vie.mission = confier('prendPaie', point, [7, 20], { activite: `va prendre la paie au trésor (${p.royaume})`, bulle: '💰', raison: `Quand c'est le matin · Si ${il} commande la garde · Alors ${il} va prendre la paie au trésor` });
       const arrive = Math.hypot(payeur.x - point[0], payeur.y - point[1]) < 1.2 || (!payeur.chemin.length && !payeur.aCalculer && horloge.t - p.depuis > REGLAGES.dureeJournee / 24 * 3);
       if (!arrive) continue;
       // Il rend ce qu'il portait encore d'hier, prend de quoi payer tout le monde (s'il y en a), et se paie.
@@ -318,8 +319,8 @@ export function avancerPaies(soc: Societe, habitants: Habitant[], eco: Economie,
     }
     const prenom = qui.p?.prenom ?? 'toi';
     const m = payeur.vie.mission;
-    if (!m || !m.activite.startsWith('porte la paie') || Math.hypot(m.vers[0][0] - qui.x, m.vers[0][1] - qui.y) > 1.5)
-      payeur.vie.mission = { activite: `porte la paie (${prenom})`, bulle: '💰', vers: [soc.placeur.praticable([qui.x, qui.y], 2)], tournee: false, heures: [7, 20], raison: `Quand ${il} a pris la paie · Alors ${il} la porte à chacun (${prenom}, le plus proche)` };
+    if (!m || m.sorte !== 'portePaie' || Math.hypot(m.vers[0][0] - qui.x, m.vers[0][1] - qui.y) > 1.5)
+      payeur.vie.mission = confier('portePaie', soc.placeur.praticable([qui.x, qui.y], 2), [7, 20], { activite: `porte la paie (${prenom})`, bulle: '💰', raison: `Quand ${il} a pris la paie · Alors ${il} la porte à chacun (${prenom}, le plus proche)` });
   }
 }
 function payer(eco: Economie, p: Paie, h: Habitant): void {
@@ -360,13 +361,13 @@ export function tombesDuRoyaume(soc: Societe, habitants: Habitant[], eco: Econom
       noter(soc, horloge, `${nom(col)} rapporte au trésor (${r}) ce que laisse ${d.nom} : ${oeufs} œufs d'or`);
       continue;
     }
-    col.vie.mission = { activite: `va chercher ce qui revient au royaume (${d.nom})`, bulle: '📜', vers: [d.point], tournee: false, heures: [8, 20], raison: `Quand quelqu'un meurt sans héritier · Alors ce qu'il laisse revient au royaume : ${col.p.genre === 'F' ? 'elle' : 'il'} va le chercher` };
+    col.vie.mission = confier('recupere', d.point, [8, 20], { activite: `va chercher ce qui revient au royaume (${d.nom})`, bulle: '📜', raison: `Quand quelqu'un meurt sans héritier · Alors ce qu'il laisse revient au royaume : ${col.p.genre === 'F' ? 'elle' : 'il'} va le chercher` });
   }
   // Puis il le porte au trésor.
   for (const h of habitants) {
     if (h.p.role !== 'intendant' || !(h.eco.pourTresor ?? 0) || h.vie.mission) continue;
     const b = soc.placeur.t.batiments.find((x) => x.ref === TRESORS[h.p.royaume]);
-    if (b) h.vie.mission = { activite: 'porte de l\'or au trésor', bulle: '💰', vers: [soc.placeur.praticable(b.porte, 2)], tournee: false, heures: [8, 22], raison: `Quand ${h.p.genre === 'F' ? 'elle' : 'il'} porte de l'or pour le royaume · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} va le déposer au trésor` };
+    if (b) h.vie.mission = confier('tresor', soc.placeur.praticable(b.porte, 2), [8, 22], { activite: 'porte de l\'or au trésor', bulle: '💰', raison: `Quand ${h.p.genre === 'F' ? 'elle' : 'il'} porte de l'or pour le royaume · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} va le déposer au trésor` });
   }
-  for (const h of habitants) if (h.vie.mission?.activite === 'porte de l\'or au trésor' && !(h.eco.pourTresor ?? 0)) h.vie.mission = null;
+  for (const h of habitants) if (h.vie.mission?.sorte === 'tresor' && !(h.eco.pourTresor ?? 0)) h.vie.mission = null;
 }

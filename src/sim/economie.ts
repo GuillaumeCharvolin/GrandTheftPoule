@@ -1,5 +1,6 @@
 // L'économie (v0.5) : récolter, vendre, cuisiner, manger, la paie, l'impôt, la poule, les prix du jour.
 // S3 (ressources, recettes), S4 (paliers, sacs), S6 (faim, forme), S7 (l'œuf d'or, les prix par royaume, en trichant).
+import { AU_TRAVAIL, type Intention } from './cerveau';
 import { nouvelleFiche, type Fiche } from './fiche';
 import { COFFRES, LIEUX_DE_TRAVAIL, POULE } from './donnees';
 import type { Pt } from './geo';
@@ -295,7 +296,7 @@ export function acheterA(eco: Economie, b: Boutique, sac: Sac, bourse: { bourse:
   return k;
 }
 
-export const ouverte = (b: Boutique): boolean => b.tenanciers.some((h) => !h.fiche.mort && h.intention && /boutique|travaille/.test(h.intention.activite) && !h.chemin.length);
+export const ouverte = (b: Boutique): boolean => b.tenanciers.some((h) => !h.fiche.mort && !!h.intention && AU_TRAVAIL.has(h.intention.sorte) && !h.chemin.length);
 const dist = (h: Habitant, p: Pt) => Math.hypot(h.x - p[0], h.y - p[1]);
 /** Ce qu'on porte pour un autre (une commande à livrer, les matières d'un chantier) : on ne le vend pas, on ne le range pas (V2). */
 const pourUnAutre = (h: Habitant, id: IdObjet): boolean => id === h.vie.commande?.objet || (h.vie.chantier?.rapporte[id] ?? 0) > 0;
@@ -612,7 +613,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     // Celui à qui l'on va demander bouge : on le suit.
     const c = e.course;
     if (c?.qui) { if (c.qui.fiche.mort) e.course = null; else if (dist(c.qui, c.vers!) > 1.5) c.vers = [c.qui.x, c.qui.y]; }
-    if (e.course && (e.course.qui ? dist(h, [e.course.qui.x, e.course.qui.y]) < 1.2 : !h.chemin.length && !h.aCalculer && dist(h, butDe(e.course)) < 0.6) && h.intention?.activite === e.course.activite) faireCourse(eco, h);
+    if (e.course && (e.course.qui ? dist(h, [e.course.qui.x, e.course.qui.y]) < 1.2 : !h.chemin.length && !h.aCalculer && dist(h, butDe(e.course)) < 0.6) && h.intention?.sorte === 'course') faireCourse(eco, h);
   }
   // Chaque heure : les boutiques transforment, paient leurs tenanciers ; et les événements du jour.
   const heureAbs = Math.floor(horloge.t / (REGLAGES.dureeJournee / 24));
@@ -620,9 +621,9 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
   eco.heureVue = heureAbs;
   const h24 = heureAbs % 24;
   for (const b of eco.boutiques) {
-    const la = b.tenanciers.filter((h) => !h.fiche.mort && dist(h, b.point) < 1.5 && /boutique|travaille/.test(h.intention?.activite ?? ''));
+    const la = b.tenanciers.filter((h) => !h.fiche.mort && dist(h, b.point) < 1.5 && !!h.intention && AU_TRAVAIL.has(h.intention.sorte));
     // Une boutique sans patron (décidé) : on compte les heures de chacun (à la boutique, ou à cueillir pour elle).
-    if (b.heures) for (const h of b.tenanciers) if (la.includes(h) || (!h.fiche.mort && h.intention?.activite === 'cueille en forêt' && !h.chemin.length)) b.heures[h.p.id] = (b.heures[h.p.id] ?? 0) + 1;
+    if (b.heures) for (const h of b.tenanciers) if (la.includes(h) || (!h.fiche.mort && h.intention?.sorte === 'cueille' && !h.chemin.length)) b.heures[h.p.id] = (b.heures[h.p.id] ?? 0) + 1;
     // Chacun transforme selon ses traits (habile, travailleur…), et y gagne de la pratique.
     const presents = la.reduce((s, h) => s + facteurTravail(h.fiche.traits, h.p.role), 0);
     for (const h of la) pratiquer(h.fiche.traits, h.fiche.pratique, h.p.role, 1);
@@ -661,7 +662,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
   // Le soir, à la taverne, on boit une bière (c'est ce qui fait vivre la taverne, avec les chambres, v0.6).
   if (h24 === 20) for (const h of habitants) {
     // L'économe ne boit pas sa paie (v0.7).
-    if (h.fiche.mort || !(h.intention?.activite ?? '').startsWith('le soir') || aLeTrait(h.fiche.traits, 'économe')) continue;
+    if (h.fiche.mort || h.intention?.sorte !== 'soir' || aLeTrait(h.fiche.traits, 'économe')) continue;
     const t = eco.boutiques.find((b) => !b.marche && b.vend.includes('biere') && dist(h, b.point) < 1.5 && !b.tenanciers.includes(h));
     if (t && acheterA(eco, t, h.fiche.sac, h.fiche, 'biere', 1)) { retirer(h.fiche.sac, 'biere', 1); h.fiche.faim = Math.min(100, h.fiche.faim + OBJETS.biere.nourrit!); }
   }
@@ -733,10 +734,10 @@ export function manger(f: { sac: Sac; faim: number }): IdObjet | null {
 }
 
 /** La course en cours devient l'intention (une mission passe avant la journée). */
-export function intentionDeCourse(h: Habitant): { activite: string; bulle: string; raison: string; vers: Pt[]; tournee: boolean } | null {
+export function intentionDeCourse(h: Habitant): Intention | null {
   const c = h.eco.course;
   if (!c) return null;
-  return { activite: c.activite, bulle: c.but === 'vendre' || c.but === 'livrer' ? '💰' : c.but === 'acheter' ? '🛒' : c.but === 'demander' ? '🙏' : '📦', raison: c.raison, vers: [butDe(c)], tournee: false };
+  return { sorte: 'course', activite: c.activite, bulle: c.but === 'vendre' || c.but === 'livrer' ? '💰' : c.but === 'acheter' ? '🛒' : c.but === 'demander' ? '🙏' : '📦', raison: c.raison, vers: [butDe(c)], tournee: false };
 }
 
 /** Où est l'or (le diagnostic, décidé) : trésors, boutiques, bourses par royaume. */

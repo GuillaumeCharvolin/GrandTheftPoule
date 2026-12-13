@@ -2,6 +2,7 @@
 // jusqu'au marché suivant. Le capitaine décide combien de ses gardes peuvent escorter à la fois. Le paiement se fait en main propre :
 // le marchand l'engage au marché, attend qu'il le rejoigne, le paie, puis part, le garde sur ses talons. Une escorte fait renoncer
 // le chef de bande (un garde proche de l'embuscade).
+import { confier } from '../cerveau';
 import { type Economie } from '../economie';
 import { type Pt } from '../geo';
 import { nom, present, librePourUneMission, type Habitant } from '../habitants';
@@ -49,8 +50,8 @@ export function avancerEscortes(soc: Societe, habitants: Habitant[], eco: Econom
     if (g!.vie.mission?.escorte && !g!.vie.reaction && dg < 1.5 && aVue(soc.placeur.t, g!.x, g!.y, m!.x, m!.y)) {
       if (dg > 0.45) { const k = (dg - 0.35) / dg; g!.chemin = [[g!.x + (m!.x - g!.x) * k, g!.y + (m!.y - g!.y) * k]]; g!.aCalculer = false; } else g!.chemin = [];
     } else if (!g!.vie.mission || Math.hypot(g!.vie.mission.vers[0][0] - m!.x, g!.vie.mission.vers[0][1] - m!.y) > 1.5)
-      g!.vie.mission = { activite: `escorte ${m!.p.prenom} (marchand)`, bulle: '🛡', vers: [[m!.x, m!.y]], tournee: false, heures: [0, 24], escorte: true,
-        raison: `Quand un marchand part chargé · Si ${m!.p.prenom} l'a payé · Alors ${g!.p.genre === 'F' ? 'elle' : 'il'} l'escorte jusqu'au marché` };
+      g!.vie.mission = confier('escorte', [m!.x, m!.y], [0, 24], { activite: `escorte ${m!.p.prenom} (marchand)`, bulle: '🛡',
+        raison: `Quand un marchand part chargé · Si ${m!.p.prenom} l'a payé · Alors ${g!.p.genre === 'F' ? 'elle' : 'il'} l'escorte jusqu'au marché` }, { escorte: true });
     // En main propre : le marchand paie quand le garde est à côté de lui.
     if (!x.paye && Math.hypot(g!.x - m!.x, g!.y - m!.y) < 1.5) {
       const k = Math.min(E.prix, m!.fiche.bourse); m!.fiche.bourse -= k; g!.fiche.bourse += k; x.paye = true;
@@ -71,8 +72,8 @@ export function avancerEscortes(soc: Societe, habitants: Habitant[], eco: Econom
       .sort((a, b) => Math.hypot(a.x - m.x, a.y - m.y) - Math.hypot(b.x - m.x, b.y - m.y))[0];
     if (!g) continue;
     soc.escortes.push({ royaume: g.p.royaume, marchand: m.p.id, garde: g.p.id, vers: [vers[0], vers[1]], paye: false, depuis: t });
-    m.vie.mission = { activite: 'attend son escorte', bulle: '⏳', vers: [[m.x, m.y]], tournee: false, heures: [0, 24], escorte: true,
-      raison: `Quand ${m.p.genre === 'F' ? 'elle' : 'il'} repart chargé${m.p.genre === 'F' ? 'e' : ''} · Si un garde peut l'escorter · Alors ${m.p.genre === 'F' ? 'elle' : 'il'} l'engage et l'attend` };
+    m.vie.mission = confier('attendEscorte', [m.x, m.y], [0, 24], { activite: 'attend son escorte', bulle: '⏳',
+      raison: `Quand ${m.p.genre === 'F' ? 'elle' : 'il'} repart chargé${m.p.genre === 'F' ? 'e' : ''} · Si un garde peut l'escorter · Alors ${m.p.genre === 'F' ? 'elle' : 'il'} l'engage et l'attend` }, { escorte: true });
     noter(soc, horloge, `${nom(m)} engage ${nom(g)} pour l'escorter (${E.prix} œufs d'or)`);
   }
 }

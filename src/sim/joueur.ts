@@ -413,7 +413,7 @@ export function fabriquer(m: Monde, i: number): string {
 export function surLaCible(m: Monde): { h: Habitant; touches: string[]; temoins: Habitant[] } | null {
   const h = cibleProche(m);
   if (!h) return null;
-  const ko = estKo(h, m.horloge.t), dort = h.intention?.activite === 'dort', v = volIci(m);
+  const ko = estKo(h, m.horloge.t), dort = h.intention?.sorte === 'dort', v = volIci(m);
   const touches: string[] = [];
   if (!ko && !dort) touches.push(`E parler à ${h.p.prenom}`);
   if (v?.possible) touches.push(v.quoi === 'poule' ? 'V voler la poule (vol)' : 'V voler sa bourse (vol)');

@@ -14,7 +14,7 @@
 
 ## Le tronc commun (décidé le 13/12 : les nouveautés en pause)
 - **Étape 1 (une seule fiche) : faite. Étape 2 (un seul cerveau, une seule façon de suivre) : faite** (le détail : `docs/journal.md`). L'utilisateur rejoue après les étapes 2 et 3.
-- **Suite : étape 3** (des actions communes au joueur et aux PNJ ; la touche E = la liste des actions à portée), puis 4 (l'agenda), 5 (lieux et capacités tirés des données), 6 (le ménage). Questions en attente : les PNJ se fatiguent-ils ? (la fatigue n'existe que pour le joueur).
+- **Étape 3, en cours** : fait (après les retours T20-T28 de l'utilisateur) : l'embuscade sur le tronc commun (se cacher pour tous, buissons, surgir, réagir dès qu'on vous attaque, lâcher au royaume, la fenêtre au contact), le journalier qui récolte ce que le sol offre, personne exactement sur quelqu'un, parler à quelqu'un d'éveillé, l'estimation du travail, la fatigue et l'alerte pour tous. **Reste de l'étape 3** : une seule version d'acheter, manger, dormir, frapper, voler ; **la touche E = une liste d'actions à portée** (le texte et l'action décidés au même endroit). Puis 4 (l'agenda), 5 (lieux et capacités tirés des données), 6 (le ménage).
 
 ## Ensuite (décidé par l'utilisateur, avant l'audit complet : l'ordre sera peut-être revu)
 1. **L'audit du carnet** (avec l'utilisateur : le carnet est revenu à l'ancien, la carte y est redevenue petite).

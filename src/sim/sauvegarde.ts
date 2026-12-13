@@ -9,7 +9,7 @@ import { brancherEtalDuJoueur, type Boutique } from './economie';
 
 /** Ce qui est sauvé du monde (tout, sauf le terrain, la navigation et les fonctions). */
 const CLES: (keyof Monde)[] = ['habitants', 'economie', 'societe', 'horloge', 'joueur', 'poule', 'sommation', 'embuscade', 'heureLoi', 'evenements', 'vuJusqua', 'parleLe', 'triche'];
-export const VERSION_SAUVEGARDE = 2;
+export const VERSION_SAUVEGARDE = 3;
 
 /** Les objets du terrain et de la navigation, numérotés dans un ordre qui ne dépend que de leur construction. */
 function externes(m: Monde): Map<object, number> {
@@ -101,6 +101,6 @@ export function charger(texte: string): Monde {
   brancher(m.societe, m.economie);
   // L'étal d'un marchand : sa caisse est sa bourse.
   for (const b of m.economie.boutiques as Boutique[]) if (b.etalDuJoueur) brancherEtalDuJoueur(b, m.joueur);
-  for (const b of m.economie.boutiques as Boutique[]) if (b.proprio) { const h = b.proprio; Object.defineProperty(b, 'caisse', { get: () => h.eco.bourse, set: (v: number) => { h.eco.bourse = v; }, enumerable: true }); }
+  for (const b of m.economie.boutiques as Boutique[]) if (b.proprio) { const h = b.proprio; Object.defineProperty(b, 'caisse', { get: () => h.fiche.bourse, set: (v: number) => { h.fiche.bourse = v; }, enumerable: true }); }
   return m;
 }

@@ -25,12 +25,12 @@ const sacDe = (cases: number): Sac => ({ taille: 'sac_marchand', cases: Array(ca
 const OUTIL_DU_PALIER: IdObjet[] = ['outil', 'outil', 'outil_pierre', 'outil_fer'];
 
 /** Une tombe, là où quelqu'un est tombé : sa bourse, son sac, son outil. */
-export function tombe(ds: Depots, point: Pt, nom: string, proprietaire: string | null, e: { sac: Sac; bourse: number; outil: { palier: number } }): Depot {
+export function tombe(ds: Depots, point: Pt, nom: string, proprietaire: string | null, e: { sac: Sac; bourse: number }, outil: { palier: number }): Depot {
   const d: Depot = { n: ds.prochain++, sorte: 'tombe', nom: `la tombe de ${nom}`, point, sac: sacDe(D.tombe), bourse: e.bourse, proprietaire };
   e.bourse = 0;
   for (const c of e.sac.cases) if (c) ajouter(d.sac, c.id, c.n);
   e.sac.cases.fill(null);
-  if (e.outil.palier > 0) { ajouter(d.sac, OUTIL_DU_PALIER[e.outil.palier], 1); e.outil.palier = 0; }
+  if (outil.palier > 0) { ajouter(d.sac, OUTIL_DU_PALIER[outil.palier], 1); outil.palier = 0; }
   ds.liste.push(d);
   return d;
 }

@@ -141,7 +141,7 @@ export class IleScene extends Phaser.Scene {
     this.tombes = this.add.graphics().setDepth(3);
     this.monstres = this.add.graphics().setDepth(9.2);
     this.vues = this.add.graphics().setDepth(8.3);
-    this.avant = { bourse: this.monde.joueur.bourse, pv: this.monde.joueur.pv };
+    this.avant = { bourse: this.monde.joueur.fiche.bourse, pv: this.monde.joueur.fiche.pv };
   }
 
   /** Un texte qui monte et s'efface (décidé : comme le MVP, « +6 or, −2 PV », les cœurs). */
@@ -263,7 +263,7 @@ export class IleScene extends Phaser.Scene {
     for (let i = this.gens.length; i < m.habitants.length; i++) this.ajouterHabitant(m.habitants[i]);
     if (Math.floor(this.time.now / 1000) % 2 === 0) for (const g of this.gens) {
       const cle = this.cleDe(g.h);
-      if (cle !== g.cle && !g.h.eco.mort) { g.cle = cle; this.dessinerHabitant(g.corps.getAt(0) as Phaser.GameObjects.Graphics, g.h); }
+      if (cle !== g.cle && !g.h.fiche.mort) { g.cle = cle; this.dessinerHabitant(g.corps.getAt(0) as Phaser.GameObjects.Graphics, g.h); }
     }
     const triche = m.triche.actif, jx = m.joueur.x, jy = m.joueur.y;
     // Le plus proche du joueur (à portée) : c'est le seul dont la bulle dit ce qu'il fait ; les autres, une icône.
@@ -280,10 +280,10 @@ export class IleScene extends Phaser.Scene {
       if (o && Math.hypot(o.x - jx, o.y - jy) < REGLAGES.portee.grande) this.flotter(o.x, o.y, c.delta > 0 ? '❤'.repeat(Math.min(3, Math.ceil(c.delta / 10))) : '💔', '#ff6b81');
     }
     // Ce que tu gagnes ou perds : œufs d'or, points de vie.
-    const db = m.joueur.bourse - this.avant.bourse, dp = m.joueur.pv - this.avant.pv;
+    const db = m.joueur.fiche.bourse - this.avant.bourse, dp = m.joueur.fiche.pv - this.avant.pv;
     if (db) this.flotter(jx, jy, `${db > 0 ? '+' : '−'}${Math.abs(db)} 🥚`, db > 0 ? '#f6d28a' : '#ffb0a0');
     if (dp < 0) this.flotter(jx + 0.06, jy, `−${-dp} ❤`, '#ff8a8a');
-    this.avant = { bourse: m.joueur.bourse, pv: m.joueur.pv };
+    this.avant = { bourse: m.joueur.fiche.bourse, pv: m.joueur.fiche.pv };
     // La vue des PNJ (mode triche, B) : le cercle devant chacun.
     this.vues.clear();
     const montrerVues = triche && m.triche.vues;
@@ -323,7 +323,7 @@ export class IleScene extends Phaser.Scene {
       // Les bandits embusqués, cachés dans leur buisson : on ne les voit que tout près (ou quand ils attaquent ; déc. 2026).
       const cache = !triche && h.p.role === 'bandit' && !h.vie.reaction?.cible && Math.hypot(h.x - jx, h.y - jy) > REGLAGES.bandes.voirCache
         && m.societe.embuscades.some((e) => e.cachette && e.membres.includes(h.p.id) && Math.hypot(h.x - e.cachette[0], h.y - e.cachette[1]) < 0.6);
-      const visible = !h.eco.mort && !cache && px > v.x - marge && px < v.right + marge && py > v.y - marge && py < v.bottom + marge;
+      const visible = !h.fiche.mort && !cache && px > v.x - marge && px < v.right + marge && py > v.y - marge && py < v.bottom + marge;
       corps.setVisible(visible);
       const debout = visible && h.intention?.activite !== 'dort' && !estKo(h, m.horloge.t);
       fleche.setVisible(debout);
@@ -366,7 +366,7 @@ export class IleScene extends Phaser.Scene {
     if (k.UP.isDown || k.Z.isDown || k.W.isDown) dy -= 1;
     if (k.DOWN.isDown || k.S.isDown) dy += 1;
     this.monde.triche.course = this.monde.triche.actif && k.SHIFT.isDown ? 8 : 1;
-    if (this.hud?.panneauOuvert || this.monde.joueur.dort || this.monde.joueur.occupeJusqua !== null || this.monde.joueur.koJusqua !== null) { dx = 0; dy = 0; }
+    if (this.hud?.panneauOuvert || this.monde.joueur.dort || this.monde.joueur.occupeJusqua !== null || this.monde.joueur.fiche.koJusqua !== null) { dx = 0; dy = 0; }
     avancer(this.monde, dt, dx, dy);
     // L'aube (6 h) : la partie se sauve toute seule.
     const aube = Math.floor((this.monde.horloge.t - (6 / 24) * REGLAGES.dureeJournee) / REGLAGES.dureeJournee);

@@ -37,7 +37,7 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   const titre = `${h.p.prenom} ${h.p.nom} — ${role}, ${Math.floor(ageDe(h, m.horloge))} ans (${h.p.royaume === 'hors' ? 'le comptoir' : h.p.royaume})`;
   // Ce qu'on apprend : ses traits (décidé : visibles quand on lui parle).
   const fiche = c.gens.get(h.p.id);
-  c.gens.set(h.p.id, { id: h.p.id, rencontre: fiche?.rencontre ?? quand(m), traits: [...h.vie.traits], vueLe: quand(m) });
+  c.gens.set(h.p.id, { id: h.p.id, rencontre: fiche?.rencontre ?? quand(m), traits: [...h.fiche.traits], vueLe: quand(m) });
   // Une fois par jour, parler rapproche un peu.
   if (m.parleLe.get(h.p.id) !== jour) {
     m.parleLe.set(h.p.id, jour);
@@ -48,18 +48,18 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   // En discutant, il parle de ses proches (et de ceux qu'il ne supporte pas).
   const dit: string[] = [];
   const liens = [...(m.societe.relations.liens.get(h.p.id) ?? new Map()).entries()]
-    .map(([id, l]) => ({ o: m.habitants.find((x) => x.p.id === id), l })).filter((x) => x.o && !x.o.eco.mort && x.o !== h);
+    .map(([id, l]) => ({ o: m.habitants.find((x) => x.p.id === id), l })).filter((x) => x.o && !x.o.fiche.mort && x.o !== h);
   const ami = liens.filter((x) => x.l.avis >= REGLAGES.relations.paliers.ami).sort((a, b) => b.l.avis - a.l.avis)[0];
   const ennemi = liens.filter((x) => x.l.avis <= REGLAGES.relations.paliers.hostile).sort((a, b) => a.l.avis - b.l.avis)[0];
   if (ami?.o) { dit.push(`« ${ami.o.p.prenom} ${ami.o.p.nom} ? ${palier(ami.l.avis) === 'proche' ? 'C’est quelqu’un de très cher.' : 'Un ami.'} »`); apprendreLien(c, h.p.id, ami.o.p.id, palier(ami.l.avis) === 'proche' ? 'proches' : 'amis', `${h.p.prenom} te l'a dit, ${quand(m)}`); }
   if (ennemi?.o) { dit.push(`« Ne me parle pas de ${ennemi.o.p.prenom} ${ennemi.o.p.nom}. »`); apprendreLien(c, h.p.id, ennemi.o.p.id, 'ennemis', `${h.p.prenom} te l'a dit, ${quand(m)}`); }
   // Ce qui lui manque.
-  if (h.eco.faim < 30) dit.push('« J’ai faim. »');
+  if (h.fiche.faim < 30) dit.push('« J’ai faim. »');
   if (h.p.role === 'journalier' && ageDe(h, m.horloge) >= 10) dit.push(h.vie.commande ? `« J’ai une commande : ${h.vie.commande.n} ${OBJETS[h.vie.commande.objet].nom} pour ${h.vie.commande.nom}. »` : '« Je cherche une place. »');
   const sienne = m.economie.boutiques.find((b) => b.tenanciers.includes(h) && !b.marche) ?? m.economie.boutiques.find((b) => b.tenanciers.includes(h));
   const manque = m.societe.ardoise.commandes.filter((x) => x.boutique === sienne);
   if (manque.length) dit.push(`« Il nous manque ${manque.map((x) => OBJETS[x.objet].nom).join(', ')} : c’est sur l’ardoise. »`);
-  if (h.p.conjoint) { const cj = m.habitants.find((x) => x.p.id === h.p.conjoint); if (cj) { dit.push(`« Je vis avec ${cj.p.prenom}. »`); apprendreLien(c, h.p.id, cj.p.id, 'en couple', `${h.p.prenom} te l'a dit, ${quand(m)}`); } }
+  if (h.fiche.conjoint) { const cj = m.habitants.find((x) => x.p.id === h.fiche.conjoint); if (cj) { dit.push(`« Je vis avec ${cj.p.prenom}. »`); apprendreLien(c, h.p.id, cj.p.id, 'en couple', `${h.p.prenom} te l'a dit, ${quand(m)}`); } }
   // Les actions qui ont un sens ici.
   const actions: ActionDialogue[] = [];
   const b = sienne && Math.hypot(sienne.point[0] - m.joueur.x, sienne.point[1] - m.joueur.y) < 2 ? sienne : null;
@@ -68,14 +68,14 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   if (h.p.role === 'tavernier') {
     const tav = m.economie.boutiques.find((x) => x.id === TAVERNES[h.p.royaume]);
     const prix = tav ? prixVente(m.economie, tav, 'biere') : 10;
-    actions.push({ texte: `Qui s'entend avec qui ? (offrir une bière : ${prix} œufs d'or)`, raison: m.joueur.bourse < prix ? `il faut ${prix} œufs d'or` : null, sorte: 'taverne' });
+    actions.push({ texte: `Qui s'entend avec qui ? (offrir une bière : ${prix} œufs d'or)`, raison: m.joueur.fiche.bourse < prix ? `il faut ${prix} œufs d'or` : null, sorte: 'taverne' });
   }
   // Les lieux de savoir (décidé) : l'intendance, la caserne, le comptoir.
   if (h.p.role === 'intendant') actions.push({ texte: 'Le royaume en chiffres (l’intendance)', raison: null, sorte: 'intendance' });
   if (h.p.role === 'garde' && (h.p.grade === 'capitaine' || h.p.grade === 'sergent')) actions.push({ texte: 'La garde (la caserne)', raison: null, sorte: 'caserne' });
   if (h.p.royaume === 'hors' && (h.p.role === 'tavernier' || h.p.role === 'marchand')) actions.push({ texte: "Les prix de l'île (le comptoir)", raison: null, sorte: 'comptoir' });
   // Demander pardon au roi (décidé : le roi peut pardonner un banni). (Voler se fait dans le monde, de dos : touche V.)
-  if (h.p.role === 'noblesse' && h.p.grade === 'roi' && (m.joueur.etoiles[h.p.royaume] ?? 0) >= 3) {
+  if (h.p.role === 'noblesse' && h.p.grade === 'roi' && (m.joueur.fiche.etoiles[h.p.royaume] ?? 0) >= 3) {
     const l = lien(m.societe.relations, h.p.id, 'joueur');
     actions.push({ texte: 'Demander pardon', raison: (l?.avis ?? 0) >= REGLAGES.relations.paliers.ami ? null : 'le roi ne t’apprécie pas assez', sorte: 'pardon' });
   }
@@ -91,7 +91,7 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   const avis = lien(m.societe.relations, h.p.id, 'joueur');
   const avisTexte = `${f ? 'Elle' : 'Il'} ${avisEnMots(avis?.avis)}${avis && avis.pourquoi && avis.pourquoi !== 'ils se côtoient' ? ` (${avis.pourquoi})` : ''}.`;
   return {
-    h, titre, place: h.travail ? h.travail.nom : 'pas de place', traits: h.vie.traits.map((t) => nomTrait(t, h.p.genre)), avis: avisTexte,
+    h, titre, place: h.travail ? h.travail.nom : 'pas de place', traits: h.fiche.traits.map((t) => nomTrait(t, h.p.genre)), avis: avisTexte,
     fait: h.intention?.activite ?? '…', dit, actions, boutique: b, ordres: ordresPour(m, h),
   };
 }
@@ -100,9 +100,9 @@ export function parler(m: Monde, h: Habitant): Dialogue {
 export function demanderAuTavernier(m: Monde, h: Habitant): string {
   const tav = m.economie.boutiques.find((x) => x.id === TAVERNES[h.p.royaume]);
   const prix = tav ? prixVente(m.economie, tav, 'biere') : 10;
-  if (m.joueur.bourse < prix) return `Il faut ${prix} œufs d'or.`;
-  m.joueur.bourse -= prix; if (tav) tav.caisse += prix;
-  const P = REGLAGES.relations.paliers, r = m.societe.relations, gens = m.habitants.filter((x) => !x.eco.mort && x.p.royaume === h.p.royaume);
+  if (m.joueur.fiche.bourse < prix) return `Il faut ${prix} œufs d'or.`;
+  m.joueur.fiche.bourse -= prix; if (tav) tav.caisse += prix;
+  const P = REGLAGES.relations.paliers, r = m.societe.relations, gens = m.habitants.filter((x) => !x.fiche.mort && x.p.royaume === h.p.royaume);
   let n = 0;
   const appris = `le tavernier (${h.p.prenom}), ${quand(m)}`;
   for (const x of gens) for (const y of gens) {
@@ -110,7 +110,7 @@ export function demanderAuTavernier(m: Monde, h: Habitant): string {
     const ab = avisDe(r, x.p.id, y.p.id), ba = avisDe(r, y.p.id, x.p.id);
     if (!lien(r, x.p.id, y.p.id)) continue;
     const p = ab >= P.proche && ba >= P.proche ? 'proches' : ab >= P.ami && ba >= P.ami ? 'amis' : ab <= P.hostile && ba <= P.hostile ? 'ennemis' : null;
-    if (p) { apprendreLien(m.joueur.carnet, x.p.id, y.p.id, x.p.conjoint === y.p.id ? 'en couple' : p, appris); n++; }
+    if (p) { apprendreLien(m.joueur.carnet, x.p.id, y.p.id, x.fiche.conjoint === y.p.id ? 'en couple' : p, appris); n++; }
   }
   acte(r, personne(h), moi(m), REGLAGES.relations.commercer, 'tu lui as payé une bière');
   annoncer(m, `${h.p.prenom} te raconte qui s'entend avec qui (${n} liens, dans ton carnet).`);
@@ -120,7 +120,7 @@ export function demanderAuTavernier(m: Monde, h: Habitant): string {
 /** Un lieu de savoir (décidé) : on y apprend, d'un coup et daté, ce que le lieu sait. */
 export function apprendreAuLieu(m: Monde, h: Habitant, sorte: 'intendance' | 'caserne' | 'comptoir'): string {
   const c = m.joueur.carnet, r = h.p.royaume, appris = `${h.p.prenom} ${h.p.nom}, ${quand(m)}`;
-  const gens = m.habitants.filter((x) => !x.eco.mort && x.p.royaume === r);
+  const gens = m.habitants.filter((x) => !x.fiche.mort && x.p.royaume === r);
   if (sorte === 'intendance') {
     const places = annonces(m.societe, r, lireHeure(m.horloge).jour).filter((a) => a.sorte === 'place').length;
     const chantiers = m.societe.chantiers.liste.filter((x) => x.royaume === r);

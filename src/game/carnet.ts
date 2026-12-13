@@ -58,18 +58,18 @@ export class PanneauCarnet {
   /** Le contenu de l'onglet, ligne par ligne. */
   private lignes(): string[] {
     const m = this.m, j = m.joueur, c = j.carnet, L: string[] = [];
-    const nomDe = (id: string) => { if (id === 'joueur') return 'toi'; const h = m.habitants.find((x) => x.p.id === id); return h ? `${h.p.prenom} ${h.p.nom}${h.eco.mort ? ' (†)' : ''}` : id; };
+    const nomDe = (id: string) => { if (id === 'joueur') return 'toi'; const h = m.habitants.find((x) => x.p.id === id); return h ? `${h.p.prenom} ${h.p.nom}${h.fiche.mort ? ' (†)' : ''}` : id; };
     switch (this.onglet) {
       case 'Moi': {
         const ma = maisonA(m.societe, 'joueur');
         L.push('LE NAUFRAGÉ', '');
-        L.push(`🥚 ${oeufs(j.bourse)} · 🍲 ${j.faim > 70 ? 'rassasié' : j.faim > 35 ? 'a faim' : 'affamé'}`);
+        L.push(`🥚 ${oeufs(j.fiche.bourse)} · 🍲 ${j.fiche.faim > 70 ? 'rassasié' : j.fiche.faim > 35 ? 'a faim' : 'affamé'}`);
         L.push(`Ta place : ${j.place ? j.place.nom : 'aucune (tu es journalier)'}`);
         L.push(`Ta maison : ${ma ? `${ma.nom} (stade ${ma.stade})` : 'aucune'}`);
         L.push('', 'TES TRAITS');
-        if (!j.traits.length) L.push("Aucun pour l'instant : tu en gagneras en jouant (à force de pratiquer un métier, par ce qui t'arrive).");
-        for (const t of j.traits) L.push(`• ${nomTrait(t)} : ${effetTrait(t)}`);
-        const pratique = Object.entries(j.pratique).filter(([r, h]) => METIERS.includes(r) && h > 0 && !j.traits.includes(`habile:${r}`));
+        if (!j.fiche.traits.length) L.push("Aucun pour l'instant : tu en gagneras en jouant (à force de pratiquer un métier, par ce qui t'arrive).");
+        for (const t of j.fiche.traits) L.push(`• ${nomTrait(t)} : ${effetTrait(t)}`);
+        const pratique = Object.entries(j.fiche.pratique).filter(([r, h]) => METIERS.includes(r) && h > 0 && !j.fiche.traits.includes(`habile:${r}`));
         if (pratique.length) {
           L.push('', 'CE QUE TU APPRENDS');
           for (const [r, h] of pratique) { const f = h / REGLAGES.traits.habileApres; L.push(`• ${r} : ${f < 0.25 ? 'tu débutes' : f < 0.6 ? 'tu commences à connaître le métier' : 'tu y es presque habile'}`); }
@@ -78,8 +78,8 @@ export class PanneauCarnet {
         L.push('', 'LES ÉCHELLES');
         const pl = j.place?.place, role = pl?.role;
         const marche = (nomE: string, marches: string[], ici: number, suite: string) => L.push(`• ${nomE} : ${marches.map((x, i) => (i === ici ? `[${x}]` : x)).join(' → ')}${suite ? ` — ${suite}` : ''}`);
-        marche('Un métier', ['journalier', 'une place', 'habile'], role && role !== 'garde' ? (j.traits.includes(`habile:${role}`) ? 2 : 1) : 0,
-          role && role !== 'garde' ? (j.traits.includes(`habile:${role}`) ? '' : `à force de travailler à ta place, tu deviendras habile`) : "la prochaine marche : une place annoncée sur l'ardoise, choisie par le tavernier");
+        marche('Un métier', ['journalier', 'une place', 'habile'], role && role !== 'garde' ? (j.fiche.traits.includes(`habile:${role}`) ? 2 : 1) : 0,
+          role && role !== 'garde' ? (j.fiche.traits.includes(`habile:${role}`) ? '' : `à force de travailler à ta place, tu deviendras habile`) : "la prochaine marche : une place annoncée sur l'ardoise, choisie par le tavernier");
         const grades = ['journalier', 'recrue', 'garde', 'sergent', 'capitaine'];
         marche('La garde', grades, role === 'garde' ? Math.max(1, grades.indexOf(pl!.grade ?? 'recrue')) : 0, role === 'garde' ? 'la marche suivante : le grade au-dessus, quand il se libère (choisi par le capitaine)' : 'la prochaine marche : une place de recrue annoncée par le capitaine (il faut une arme)');
         marche('La cour', ['chevalier', 'héritier', 'roi'], -1, 'un haut fait, et que le roi t’apprécie (bientôt)');
@@ -103,7 +103,7 @@ export class PanneauCarnet {
           const h = m.habitants.find((x) => x.p.id === f.id);
           if (!h) continue;
           const role = h.p.grade && h.p.grade !== h.p.role ? `${h.p.grade} (${h.p.role})` : h.p.role;
-          L.push(`${h.p.prenom.toUpperCase()} ${h.p.nom.toUpperCase()}${h.eco.mort ? ' (mort)' : ''} — ${role}, ${h.p.royaume === 'hors' ? 'le comptoir' : h.p.royaume}, ${Math.floor(ageDe(h, m.horloge))} ans · rencontré ${f.rencontre}`);
+          L.push(`${h.p.prenom.toUpperCase()} ${h.p.nom.toUpperCase()}${h.fiche.mort ? ' (mort)' : ''} — ${role}, ${h.p.royaume === 'hors' ? 'le comptoir' : h.p.royaume}, ${Math.floor(ageDe(h, m.horloge))} ans · rencontré ${f.rencontre}`);
           L.push(`   traits : ${f.traits.length ? f.traits.map((t) => nomTrait(t, h.p.genre)).join(', ') : 'rien de marquant'} (vu ${f.vueLe})`);
           const l = lien(m.societe.relations, h.p.id, 'joueur');
           L.push(`   ${h.p.genre === 'F' ? 'elle' : 'il'} ${avisEnMots(l?.avis)}${l?.pourquoi && l.pourquoi !== 'ils se côtoient' ? ` (${l.pourquoi})` : ''}`);

@@ -1,5 +1,6 @@
 // La société : ses données (les maisons, les places, les annonces, les tournées), sa création, les premières relations
 // et les petits outils partagés par les places, les familles et le pouvoir.
+import type { Fiche } from '../fiche';
 import { type Pt } from '../geo';
 import { peutAgir, placer, type Habitant, type Placeur } from '../habitants';
 import { REGLAGES } from '../reglages';
@@ -56,9 +57,9 @@ export interface Paie { royaume: string; payeur: string; aPayer: string[]; aPris
 
 /** Le joueur, tel que la société le voit (le même objet que celui du monde) : sa bourse, où il est, sa place, ses traits. */
 export interface JoueurVu {
-  bourse: number; x: number; y: number; traits: string[];
+  fiche: Fiche; x: number; y: number;
   place: { place: Place; point: Pt; nom: string } | null;
-  paieDue?: { royaume: string; k: number } | null; prisonnier?: unknown; mort?: boolean;
+  paieDue?: { royaume: string; k: number } | null;
 }
 
 export interface Interaction { n: number; a: string; b: string; sorte: 'boivent' | 'disputent'; jusqua: number; ou: Pt }
@@ -155,7 +156,7 @@ export function creerSociete(habitants: Habitant[], placeur: Placeur, plage: Pt,
 }
 
 /** Ce qu'il faut pour juger quelqu'un : ses traits, sa famille, son rôle. */
-export const personne = (h: Habitant): Personne => ({ id: h.p.id, traits: h.vie.traits, famille: [...(h.p.parents ?? []), ...(h.p.conjoint ? [h.p.conjoint] : [])], role: h.p.role });
+export const personne = (h: Habitant): Personne => ({ id: h.p.id, traits: h.fiche.traits, famille: [...(h.p.parents ?? []), ...(h.fiche.conjoint ? [h.fiche.conjoint] : [])], role: h.p.role });
 
 /** Au départ, on connaît ceux avec qui l'on vit, travaille ou passe ses soirées, et sa famille. */
 function premieresRelations(habitants: Habitant[]): Relations {
@@ -203,7 +204,7 @@ export const jourDe = (horloge: Horloge) => horloge.t / REGLAGES.dureeJournee;
 
 export const ageDe = (h: Habitant, horloge: Horloge): number => (jourDe(horloge) - h.vie.naissance) / V.anneeEnJours;
 
-export const vivants = (habitants: Habitant[]) => habitants.filter((h) => !h.eco.mort);
+export const vivants = (habitants: Habitant[]) => habitants.filter((h) => !h.fiche.mort);
 /** Ceux qui peuvent décider et agir maintenant (une règle pour tous : ni mort, ni assommé, ni prisonnier) : se mettre en couple, migrer,
  *  rejoindre une bande, revenir, déménager… ne se décident pas depuis un cachot. */
 export const quiPeuventAgir = (habitants: Habitant[], t: number): Habitant[] => habitants.filter((h) => peutAgir(h, t));
@@ -213,7 +214,7 @@ export const il = (h: Habitant) => (h.p.genre === 'F' ? 'elle' : 'il');
 
 export const maisonA = (soc: Societe, id: string): Maison | undefined => soc.maisons.find((m) => m.proprietaire === id && !m.fonction);
 
-export const occupantsDe = (habitants: Habitant[], maison: string) => habitants.filter((h) => !h.eco.mort && h.p.maison === maison);
+export const occupantsDe = (habitants: Habitant[], maison: string) => habitants.filter((h) => !h.fiche.mort && h.p.maison === maison);
 
 export const estTaverne = (ref: string) => Object.values(TAVERNES).includes(ref);
 

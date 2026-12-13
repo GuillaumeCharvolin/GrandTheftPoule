@@ -20,18 +20,18 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
   h.vie.reaction = null; h.vie.mission = null; h.eco.course = null;
   const cause = h.vie.cause ?? 'faim';
   if (cause === 'vieillesse') soc.stats.vieillesse++; else if (cause === 'faim') soc.stats.faim++; else soc.stats.violence++;
-  const conjoint = habitants.find((o) => !o.eco.mort && o.p.id === h.p.conjoint);
-  const enfants = habitants.filter((o) => !o.eco.mort && o.p.parents?.includes(h.p.id)).sort((a, b) => a.vie.naissance - b.vie.naissance);
+  const conjoint = habitants.find((o) => !o.fiche.mort && o.p.id === h.fiche.conjoint);
+  const enfants = habitants.filter((o) => !o.fiche.mort && o.p.parents?.includes(h.p.id)).sort((a, b) => a.vie.naissance - b.vie.naissance);
   const heritiers = conjoint ? [conjoint] : enfants;
   // Il ne tient plus rien (ses boutiques ; son étal, replié : sa marchandise rejoint ses affaires).
   rattacher(eco, h);
   // L'argent d'un chantier qu'il portait est sur lui : il tombe avec le reste.
-  if (h.vie.chantier) { h.eco.bourse += h.vie.chantier.porte; h.vie.chantier = null; }
+  if (h.vie.chantier) { h.fiche.bourse += h.vie.chantier.porte; h.vie.chantier = null; }
   // Sa bourse, son sac, son outil restent là où il est tombé : une tombe (après les tests de la V2, décidé : rien ne passe à distance ;
   // l'héritier vient la chercher). Elle est à l'héritier (le conjoint, sinon l'aîné) ; un bandit, à son chef ; sinon, au royaume.
-  const chef = h.p.role === 'bandit' ? habitants.find((o) => !o.eco.mort && o.p.role === 'bandit' && o.p.grade === 'chef' && o.p.maison === h.p.maison && o !== h) : undefined;
+  const chef = h.p.role === 'bandit' ? habitants.find((o) => !o.fiche.mort && o.p.role === 'bandit' && o.p.grade === 'chef' && o.p.maison === h.p.maison && o !== h) : undefined;
   const a = heritiers[0]?.p.id ?? chef?.p.id ?? `royaume:${h.p.royaume}`;
-  if (h.eco.bourse > 0 || h.eco.sac.cases.some(Boolean) || h.eco.outil.palier > 0) tombe(eco.depots, [h.x, h.y], nom(h), a, h.eco);
+  if (h.fiche.bourse > 0 || h.fiche.sac.cases.some(Boolean) || h.eco.outil.palier > 0) tombe(eco.depots, [h.x, h.y], nom(h), a, h.fiche, h.eco.outil);
   // Les maisons (décidé après les tests de la V1) : au conjoint ; sinon, chaque maison va à un enfant qui n'en a pas (celui qui y vit
   // d'abord, puis l'aîné) ; ce qui reste, à l'aîné ; sans héritier, au royaume, qui la revend.
   for (const m of soc.maisons.filter((x) => x.proprietaire === h.p.id)) {
@@ -42,12 +42,12 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
   }
   // La poule passe à l'héritier ; sinon, à qui prend la place (le nouveau roi), sinon au roi du royaume.
   if (eco.pouleChez === h.p.id) {
-    const roi = habitants.find((o) => !o.eco.mort && o.p.role === 'noblesse' && o.p.grade === 'roi' && o.p.royaume === h.p.royaume && o !== h);
-    const qui = heritiers[0] ?? habitants.find((o) => !o.eco.mort && o.p.role === 'noblesse' && o.p.grade === 'héritier' && o.p.royaume === h.p.royaume) ?? roi;
+    const roi = habitants.find((o) => !o.fiche.mort && o.p.role === 'noblesse' && o.p.grade === 'roi' && o.p.royaume === h.p.royaume && o !== h);
+    const qui = heritiers[0] ?? habitants.find((o) => !o.fiche.mort && o.p.role === 'noblesse' && o.p.grade === 'héritier' && o.p.royaume === h.p.royaume) ?? roi;
     if (qui) { eco.pouleChez = qui.p.id; noter(soc, horloge, `la poule passe à ${nom(qui)}`); }
     else { eco.pouleChez = `royaume:${h.p.royaume}`; noter(soc, horloge, `la poule reste au trésor (${h.p.royaume}) : personne pour la prendre`); }
   }
-  if (conjoint) { conjoint.p.conjoint = undefined; ajouterTrait(conjoint.vie.traits, 'a perdu son conjoint'); }
+  if (conjoint) { conjoint.fiche.conjoint = null; ajouterTrait(conjoint.fiche.traits, 'a perdu son conjoint'); }
   // Sa place se libère (le conjoint du roi n'est pas une place qu'on annonce : elle disparaît).
   const pl = soc.places.find((x) => x.titulaire === h.p.id);
   if (pl) { pl.ancien = h.p.id; pl.titulaire = null; pl.libreDepuis = lireHeure(horloge).jour; if (pl.role === 'noblesse' && pl.grade === 'conjoint') soc.places.splice(soc.places.indexOf(pl), 1); }
@@ -58,13 +58,13 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
 export function maisonsAVendre(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
   for (const a of annonces(soc, undefined, lireHeure(horloge).jour).filter((x) => x.sorte === 'maison')) {
     // L'économe se contente d'une petite réserve, le dépensier en veut une grosse (v0.7).
-    const reserve = (h: Habitant) => REGLAGES.economie.paie * 5 * (aLeTrait(h.vie.traits, 'économe') ? 0.5 : aLeTrait(h.vie.traits, 'dépensier') ? 2 : 1);
-    const acheteurs = vivants(habitants).filter((h) => h.p.royaume === a.royaume && h.p.role !== 'bandit' && !h.p.conjoint && !maisonA(soc, h.p.id)
-      && ageDe(h, horloge) >= V.ageCouple && h.eco.bourse >= a.prix + reserve(h));
-    acheteurs.sort((x, y) => y.eco.bourse - x.eco.bourse);
+    const reserve = (h: Habitant) => REGLAGES.economie.paie * 5 * (aLeTrait(h.fiche.traits, 'économe') ? 0.5 : aLeTrait(h.fiche.traits, 'dépensier') ? 2 : 1);
+    const acheteurs = vivants(habitants).filter((h) => h.p.royaume === a.royaume && h.p.role !== 'bandit' && !h.fiche.conjoint && !maisonA(soc, h.p.id)
+      && ageDe(h, horloge) >= V.ageCouple && h.fiche.bourse >= a.prix + reserve(h));
+    acheteurs.sort((x, y) => y.fiche.bourse - x.fiche.bourse);
     const h = acheteurs[0];
     if (!h) continue;
-    h.eco.bourse -= a.prix; eco.tresors[a.royaume] += a.prix;
+    h.fiche.bourse -= a.prix; eco.tresors[a.royaume] += a.prix;
     a.maison!.proprietaire = h.p.id;
     emmenager(soc, habitants, h, a.maison!.id);
     soc.stats.maisons++;
@@ -87,7 +87,7 @@ export function enfantsQuiPartent(soc: Societe, habitants: Habitant[], horloge: 
 
 /** Le soir : deux personnes seules qui se côtoient, dont l'une a une maison, se mettent en couple (un peu de hasard ; décidé : la famille suit la maison). */
 export function couples(soc: Societe, habitants: Habitant[], horloge: Horloge): void {
-  const seuls = quiPeuventAgir(habitants, horloge.t).filter((h) => !h.p.conjoint && h.p.role !== 'bandit' && ageDe(h, horloge) >= V.ageCouple && ageDe(h, horloge) < V.ageMort - 5);
+  const seuls = quiPeuventAgir(habitants, horloge.t).filter((h) => !h.fiche.conjoint && h.p.role !== 'bandit' && ageDe(h, horloge) >= V.ageCouple && ageDe(h, horloge) < V.ageMort - 5);
   const pris = new Set<Habitant>();
   for (const a of seuls) {
     const ma = maisonA(soc, a.p.id);
@@ -99,13 +99,13 @@ export function couples(soc: Societe, habitants: Habitant[], horloge: Horloge): 
       // Deux personnes qui s'apprécient assez (décidé), avec une part de hasard ; celui qui a perdu son conjoint s'y remet difficilement.
       const S = REGLAGES.relations.pourCouple, ab = avisDe(soc.relations, a.p.id, b.p.id), ba = avisDe(soc.relations, b.p.id, a.p.id);
       if (ab < S || ba < S) continue;
-      const veuf = aLeTrait(a.vie.traits, 'a perdu son conjoint') || aLeTrait(b.vie.traits, 'a perdu son conjoint') ? REGLAGES.traits.veuf : 1;
+      const veuf = aLeTrait(a.fiche.traits, 'a perdu son conjoint') || aLeTrait(b.fiche.traits, 'a perdu son conjoint') ? REGLAGES.traits.veuf : 1;
       if (soc.hasard() >= V.coupleParJour * veuf) continue;
       // Ils vivent dans la meilleure des deux maisons ; l'autre reste vide (gardée, décidé : les couples ne vendent pas).
       const mb = maisonA(soc, b.p.id);
       const [hote, vient] = mb && mb.stade > ma.stade ? [b, a] : [a, b];
       const maison = maisonA(soc, hote.p.id)!;
-      a.p.conjoint = b.p.id; b.p.conjoint = a.p.id;
+      a.fiche.conjoint = b.p.id; b.fiche.conjoint = a.p.id;
       pris.add(a); pris.add(b);
       emmenager(soc, habitants, vient, maison.id);
       soc.stats.couples++;
@@ -119,7 +119,7 @@ export function couples(soc: Societe, habitants: Habitant[], horloge: Horloge): 
 export function naissances(soc: Societe, habitants: Habitant[], horloge: Horloge, jour: number): void {
   const fait = new Set<Habitant>();
   for (const a of vivants(habitants)) {
-    const b = a.p.conjoint ? habitants.find((o) => o.p.id === a.p.conjoint && !o.eco.mort) : undefined;
+    const b = a.fiche.conjoint ? habitants.find((o) => o.p.id === a.fiche.conjoint && !o.fiche.mort) : undefined;
     if (!b || fait.has(a) || fait.has(b) || a.p.maison !== b.p.maison) continue;
     fait.add(a); fait.add(b);
     const m = soc.maisons.find((x) => x.id === a.p.maison);
@@ -129,7 +129,7 @@ export function naissances(soc: Societe, habitants: Habitant[], horloge: Horloge
     const enfants = occupantsDe(habitants, m.id).filter((o) => (o.p.parents?.includes(a.p.id) || o.p.parents?.includes(b.p.id)) && ageDe(o, horloge) < V.ageAdulte).length;
     // Un enfant, si l'on a de quoi le nourrir (les œufs d'or du couple : de quoi nourrir tous les enfants quelques jours).
     if (enfants >= max || Math.min(ageDe(a, horloge), ageDe(b, horloge)) >= V.ageVieux) continue;
-    if (a.eco.bourse + b.eco.bourse < (enfants + 1) * V.reservePourEnfant) continue;
+    if (a.fiche.bourse + b.fiche.bourse < (enfants + 1) * V.reservePourEnfant) continue;
     if (jour - Math.max(a.vie.derniereNaissance, b.vie.derniereNaissance) < V.entreDeuxEnfants) continue;
     if (soc.hasard() >= V.naissanceParJour) continue;
     a.vie.derniereNaissance = b.vie.derniereNaissance = jour;
@@ -141,15 +141,15 @@ export function naissances(soc: Societe, habitants: Habitant[], horloge: Horloge
       richesse: a.p.richesse, oeufs: 0, outil: 0,
     };
     const rang = occupantsDe(habitants, m.id).length;
-    const h = nouvelHabitant(p, soc.placeur, rang, jourDe(horloge) - V.ageNaissance * V.anneeEnJours, undefined, true, traitsDeNaissance(soc.hasard, [a, b].map((x) => ({ traits: x.vie.traits, role: x.p.role }))));
+    const h = nouvelHabitant(p, soc.placeur, rang, jourDe(horloge) - V.ageNaissance * V.anneeEnJours, undefined, true, traitsDeNaissance(soc.hasard, [a, b].map((x) => ({ traits: x.fiche.traits, role: x.p.role }))));
     h.vie.sansPlaceDepuis = jourDe(horloge);
     habitants.push(h);
     // Le cadeau de naissance (décidé après les tests de la V1) : les parents lui donnent l'épargne gardée pour lui, et un repas chacun ;
     // il peut vivre dès le premier jour. Et ils se connaissent (la famille).
     let don = V.reservePourEnfant;
-    for (const x of [a, b]) { const k = Math.min(x.eco.bourse, Math.ceil(don / 2), don); x.eco.bourse -= k; h.eco.bourse += k; don -= k; }
-    for (const x of [a, b]) { const k = Math.min(don, x.eco.bourse); x.eco.bourse -= k; h.eco.bourse += k; don -= k; }
-    for (const x of [a, b]) { const id = meilleurRepas(x.eco.sac); if (id && repasDansLeSac(x.eco.sac) >= 2) { retirer(x.eco.sac, id, 1); ajouter(h.eco.sac, id, 1); } }
+    for (const x of [a, b]) { const k = Math.min(x.fiche.bourse, Math.ceil(don / 2), don); x.fiche.bourse -= k; h.fiche.bourse += k; don -= k; }
+    for (const x of [a, b]) { const k = Math.min(don, x.fiche.bourse); x.fiche.bourse -= k; h.fiche.bourse += k; don -= k; }
+    for (const x of [a, b]) { const id = meilleurRepas(x.fiche.sac); if (id && repasDansLeSac(x.fiche.sac) >= 2) { retirer(x.fiche.sac, id, 1); ajouter(h.fiche.sac, id, 1); } }
     for (const x of [a, b]) { connaitre(soc.relations, personne(x), personne(h)); connaitre(soc.relations, personne(h), personne(x)); }
     soc.stats.naissances++;
     noter(soc, horloge, `naissance : ${nom(h)}, enfant de ${nom(a)} et ${nom(b)} (${m.nom}, stade ${m.stade})`);
@@ -163,7 +163,7 @@ export function lits(soc: Societe, habitants: Habitant[], eco: Economie, nuit: n
     // On paie son lit en y arrivant (après les tests de la V2 : rien à distance) ; qui n'y arrive pas, ou n'a pas de quoi, dort par terre.
     const tav = eco.boutiques.find((b) => b.id === h.p.maison);
     const auLit = Math.hypot(h.x - h.couchage[0], h.y - h.couchage[1]) < 1;
-    if (tav && auLit && h.eco.bourse >= V.prixLit) { h.eco.bourse -= V.prixLit; tav.caisse += V.prixLit; h.vie.litLe = nuit; }
+    if (tav && auLit && h.fiche.bourse >= V.prixLit) { h.fiche.bourse -= V.prixLit; tav.caisse += V.prixLit; h.vie.litLe = nuit; }
     else if (derniereHeure) { h.eco.forme = Math.max(0.3, h.eco.forme - 0.1); soc.stats.parTerre++; h.vie.litLe = nuit; }
   }
 }

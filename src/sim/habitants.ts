@@ -13,6 +13,7 @@ import { ajouterTrait, traitsDuDepart } from './traits';
 import { pvMaxDe } from './loi';
 import { vitesseSur, type BatimentPose, type Terrain } from './terrain';
 import { lireHeure, type Horloge } from './temps';
+import type { Fiche } from './fiche';
 
 /** Les quatre façons de travailler (S1). */
 type Facon = 'lieu' | 'boutique' | 'tournee' | 'sieger';
@@ -53,7 +54,9 @@ export interface Habitant {
   aCalculer: boolean;
   /** Un léger décalage de l'heure, propre à chacun : tout le monde ne part pas à la même minute. */
   decalage: number;
-  /** Son sac, sa bourse, sa faim, son outil, sa course en cours (v0.5). */
+  /** Sa fiche (le tronc commun) : sac, bourse, faim, épée, points de vie, traits, étoiles, prison — comme le joueur. */
+  fiche: Fiche;
+  /** Sa vie économique : son outil, sa course en cours (v0.5). */
   eco: EtatEco;
   /** Sa vie (v0.6) : sa naissance (en jours), ses naissances, depuis quand il cherche une place, sa commande. */
   vie: Vie;
@@ -69,20 +72,8 @@ interface Vie {
   sansPlaceDepuis: number;
   /** Le jour où il a pris sa place (on ne la quitte pas avant d'avoir pu en vivre). */
   placeLe?: number;
-  /** Ses traits (v0.7) : des mots (« travailleur », « habile:pêcheur », « a connu la faim »…). */
-  traits: string[];
-  /** Ses heures de travail dans chaque métier (on y devient habile, v0.7). */
-  pratique: Record<string, number>;
-  /** Le combat (v0.9) : ses points de vie ; assommé jusqu'à… (secondes de jeu). */
-  pv: number; pvMax: number; koJusqua: number | null;
-  /** Recherché (v0.9) : ses étoiles dans chaque royaume (1 vol, 2 agression, 3 meurtre = banni). */
-  recherche: Record<string, number>;
-  /** Prisonnier de guerre (V2) : au cachot de… jusqu'à…, là. */
-  prisonnier?: { chez: string; jusqua: number; ou: Pt; escorte?: string | null } | null;
   /** La dernière nuit où il a eu son lit à la taverne (payé en y arrivant). */
   litLe?: number;
-  /** Relâché (V2) : les gardes ennemis le laissent rentrer chez lui jusqu'à… */
-  saufConduit?: number;
   /** Une réaction (v0.9 : fuir, poursuivre, se battre, prévenir un garde) : elle passe avant tout (décidé : réaction > mission > journée). */
   reaction?: (Intention & { jusqua: number; cible?: string; dernierCoup?: number; issue?: 'voler' | 'arreter' | 'capturer' | 'battre' | 'prendre'; raid?: boolean; monstre?: number; prevenir?: boolean }) | null;
   /** Une mission (v0.8) : un chantier, la tournée de l'impôt, une escorte ; pendant ses heures, elle passe avant la journée. */
@@ -308,17 +299,18 @@ export function nouvelHabitant(p: Pnj, pl: Placeur, rang: number, naissance: num
   const decalage = (hash(p.id.length * 3.3 + p.nom.length, p.prenom.charCodeAt(0) + p.id.charCodeAt(1)) - 0.5) * REGLAGES.journee.decalage;
   const h = {
     p, x: 0, y: 0, regard: [0, 1] as Pt, poste: null, couchage: null as unknown as Pt, chezSoi: '', taverne: [0, 0] as Pt, travail: null, soiree: { point: [0, 0] as Pt, nom: '' }, intention: null,
-    chemin: [], etape: 0, pause: 0, aCalculer: false, decalage, eco: etatDeDepart(p.role, p.oeufs, p.outil, sansRien),
-    vie: { naissance, enterre: false, derniereNaissance: -999, sansPlaceDepuis: 0, commande: null, traits, pratique: {}, pv: 0, pvMax: 0, koJusqua: null, recherche: {} },
+    chemin: [], etape: 0, pause: 0, aCalculer: false, decalage, ...etatDeDepart(p.role, p.oeufs, p.outil, sansRien, traits),
+    vie: { naissance, enterre: false, derniereNaissance: -999, sansPlaceDepuis: 0, commande: null },
   } as Habitant;
   placer(h, pl, rang);
-  h.vie.pvMax = h.vie.pv = pvMaxDe(traits);
+  h.fiche.pvMax = h.fiche.pv = pvMaxDe(traits);
+  h.fiche.conjoint = p.conjoint ?? null;
   // Au départ, les outils et les épées ne sont pas neufs (sinon, tous cassent le même jour) ; les gardes ont leur épée.
   if (!sansRien) {
     const usage = 0.15 + 0.85 * hash(p.id.length * 5.1 + p.prenom.length, p.id.charCodeAt(0) * 1.9 + p.nom.length);
     h.eco.outil.usure = Math.ceil(h.eco.outil.usure * usage);
     // Les gardes, et les nobles (décidé, déc. 2026 : ils se battent en dernier recours), ont une épée.
-    if (p.role === 'garde' || p.role === 'noblesse') { ajouter(h.eco.sac, 'arme', 1); h.eco.arme = Math.ceil(REGLAGES.economie.dureeArme * usage); }
+    if (p.role === 'garde' || p.role === 'noblesse') { ajouter(h.fiche.sac, 'arme', 1); h.fiche.arme = Math.ceil(REGLAGES.economie.dureeArme * usage); }
   }
   [h.x, h.y] = ou ?? h.couchage;
   return h;
@@ -446,7 +438,7 @@ function intentionDeCommande(h: Habitant, heure: number): Intention | null {
   const c = h.vie.commande;
   if (!c || heure < 8 || heure >= REGLAGES.journee.finTravail) return null;
   const il = h.p.genre === 'F' ? 'elle' : 'il', nom = OBJETS[c.objet].nom;
-  if (compter(h.eco.sac, c.objet) >= c.n || compter(h.eco.sac, c.objet) >= OBJETS[c.objet].pile * 2)
+  if (compter(h.fiche.sac, c.objet) >= c.n || compter(h.fiche.sac, c.objet) >= OBJETS[c.objet].pile * 2)
     return { activite: `livre une commande (${c.nom})`, bulle: '📦', raison: `Quand ${il} a de quoi remplir sa commande · Alors ${il} va la livrer (${c.nom})`, vers: [c.vers], tournee: false };
   return { activite: `ramasse ${nom} (commande)`, bulle: '🪓', raison: `Quand ${il} a pris une commande à la louée (${c.n} ${nom} pour ${c.nom}) · Alors ${il} va les récolter à la main`, vers: [c.ou], tournee: false };
 }
@@ -463,19 +455,19 @@ function intentionDeChantier(h: Habitant, heure: number): Intention | null {
 function decider(h: Habitant, horloge: Horloge): Intention {
   const heure = (lireHeure(horloge).heure + decalageDe(h) + 24) % 24;
   // Assommé (v0.9) : il ne bouge plus jusqu'à ce qu'il revienne à lui.
-  if (h.vie.koJusqua !== null && horloge.t < h.vie.koJusqua) return { activite: 'assommé', bulle: '💫', raison: `Quand on l'a assommé · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste à terre`, vers: [], tournee: false };
-  if (h.vie.koJusqua !== null) { h.vie.koJusqua = null; h.vie.pv = Math.max(h.vie.pv, Math.ceil(h.vie.pvMax / 2)); }
+  if (h.fiche.koJusqua !== null && horloge.t < h.fiche.koJusqua) return { activite: 'assommé', bulle: '💫', raison: `Quand on l'a assommé · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste à terre`, vers: [], tournee: false };
+  if (h.fiche.koJusqua !== null) { h.fiche.koJusqua = null; h.fiche.pv = Math.max(h.fiche.pv, Math.ceil(h.fiche.pvMax / 2)); }
   // Prisonnier de guerre : il reste au cachot de ceux qui l'ont pris (il n'en sort qu'à la paix, ou au bout de quelques jours).
-  const pr = h.vie.prisonnier;
+  const pr = h.fiche.prisonnier;
   if (pr && horloge.t < pr.jusqua) return { activite: `est prisonnier (${pr.chez})`, bulle: '⛓', raison: `Quand on l'a pris dans un raid · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} reste au cachot (${pr.chez})`, vers: [pr.ou], tournee: false };
-  if (pr) { h.vie.prisonnier = null; h.vie.saufConduit = horloge.t + REGLAGES.dureeJournee / 4; }
+  if (pr) { h.fiche.prisonnier = null; h.fiche.saufConduit = horloge.t + REGLAGES.dureeJournee / 4; }
   // Une réaction passe avant tout (décidé : réaction > mission > journée).
   const r = h.vie.reaction;
   if (r && horloge.t < r.jusqua) return r;
   if (r) h.vie.reaction = null;
   const m = h.vie.mission, mission = m && heure >= m.heures[0] && heure < m.heures[1] ? m : null;
   // Le devoir (une mission) passe avant ses courses, sauf quand la faim presse (après les tests de la V2 : un soldat ne quittait plus son raid pour vendre sa récolte).
-  const course = intentionDeCourse(h), faim = h.eco.faim < REGLAGES.economie.urgence;
+  const course = intentionDeCourse(h), faim = h.fiche.faim < REGLAGES.economie.urgence;
   return (mission && !faim ? mission : course) ?? mission ?? intentionDeChantier(h, heure) ?? intentionDeCommande(h, heure) ?? journee(h, heure);
 }
 
@@ -483,11 +475,11 @@ function decider(h: Habitant, horloge: Horloge): Intention {
 export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horloge, dt: number, eco?: Economie): void {
   let budget = REGLAGES.journee.cheminsParPas;
   for (const h of habitants) {
-    if (h.eco.mort) { if (h.poste) libererPoste(h); continue; }
+    if (h.fiche.mort) { if (h.poste) libererPoste(h); continue; }
     // Le marchand ruiné (plus un œuf, plus rien à vendre) devient journalier (décidé) : il récolte à la main.
-    if (h.p.role === 'marchand' && h.travail?.facon === 'tournee' && h.eco.bourse < REGLAGES.economie.marchandRuine && !h.eco.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture')) {
+    if (h.p.role === 'marchand' && h.travail?.facon === 'tournee' && h.fiche.bourse < REGLAGES.economie.marchandRuine && !h.fiche.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture')) {
       h.p = { ...h.p, role: 'journalier', travail: null };
-      ajouterTrait(h.vie.traits, 'a été ruiné');
+      ajouterTrait(h.fiche.traits, 'a été ruiné');
       h.travail = travailDeJournalier(nv.t, nv, [h.x, h.y]);
       eco?.journal.push(`${h.p.prenom} ${h.p.nom}, ruiné, devient journalier`);
     }

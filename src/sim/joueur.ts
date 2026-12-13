@@ -83,7 +83,7 @@ export function recolteIci(m: Monde): IdObjet | null {
   // Ailleurs : là où travaille un récoltant (une prairie à moutons, une barque, une coupe…).
   for (const h of m.habitants) {
     const id = RECOLTE[h.p.role]?.[0];
-    if (!id || h.eco.mort || h.p.role === 'journalier' || !h.travail || h.travail.facon !== 'lieu') continue;
+    if (!id || h.fiche.mort || h.p.role === 'journalier' || !h.travail || h.travail.facon !== 'lieu') continue;
     if (Math.hypot(h.travail.points[0][0] - j.x, h.travail.points[0][1] - j.y) < REGLAGES.economie.recolteAutour) return id;
   }
   return null;
@@ -95,16 +95,16 @@ export function recolterJoueur(m: Monde, dt: number): IdObjet | null {
   if (!id || (j.recolte && j.recolte.id !== id)) { j.recolte = null; return null; }
   j.recolte ??= { id, progres: 0 };
   // À sa place, avec le meilleur outil du sac ; ailleurs, à la main (lentement, décidé).
-  const E = REGLAGES.economie, parHeure = (aSaPlace(m) ? rendementDe(m.joueur.place!.place.role, id) : rendementALaMain(id)) * E.palier[aSaPlace(m) ? meilleurOutil(j.sac) : 0];
+  const E = REGLAGES.economie, parHeure = (aSaPlace(m) ? rendementDe(m.joueur.place!.place.role, id) : rendementALaMain(id)) * E.palier[aSaPlace(m) ? meilleurOutil(j.fiche.sac) : 0];
   const role = m.joueur.place && RECOLTE[m.joueur.place.place.role]?.includes(id) ? m.joueur.place.place.role : 'journalier';
   const heures = (dt * m.triche.vitesseTemps) / (REGLAGES.dureeJournee / 24);
-  j.recolte.progres += heures * parHeure * facteurTravail(j.traits, role) * fatigue(m);
+  j.recolte.progres += heures * parHeure * facteurTravail(j.fiche.traits, role) * fatigue(m);
   // La pratique : à force de travailler à sa place, on y devient habile (v0.7).
-  const gagne = pratiquer(j.traits, j.pratique, role, heures);
+  const gagne = pratiquer(j.fiche.traits, j.fiche.pratique, role, heures);
   if (gagne) annoncer(m, `Tu deviens ${nomTrait(gagne)} : ${effetTrait(gagne)}.`);
   if (j.recolte.progres >= 1) {
     j.recolte.progres -= 1;
-    return ajouter(j.sac, id, 1) ? id : null;
+    return ajouter(j.fiche.sac, id, 1) ? id : null;
   }
   return null;
 }
@@ -128,7 +128,7 @@ export function travaillerAuChantier(m: Monde, dt: number): string | null {
   j.auChantier.progres += (dt * m.triche.vitesseTemps) / (REGLAGES.dureeJournee / 24);
   if (j.auChantier.progres < 1) return null;
   j.auChantier.progres -= 1;
-  const refus = travaillerUneHeure(c, j.traits, meilleurOutil(j.sac), j);
+  const refus = travaillerUneHeure(c, j.fiche.traits, meilleurOutil(j.fiche.sac), j.fiche);
   if (refus) { j.auChantier = null; return refus; }
   return `+${REGLAGES.chantiers.paieHeure} 🥚 une heure au chantier (il reste ~${Math.max(0, Math.ceil(c.heures))} h)`;
 }
@@ -137,25 +137,25 @@ const SACS: Partial<Record<IdObjet, TailleSac>> = { besace: 'besace', sac: 'sac'
 
 /** Acheter à une boutique (un sac acheté se met tout de suite sur le dos). */
 export function acheterJoueur(m: Monde, b: Boutique, id: IdObjet, n = 1): number {
-  const k = acheterA(m.economie, b, m.joueur.sac, m.joueur, id, n);
-  if (k && SACS[id]) { retirer(m.joueur.sac, id, 1); changerDeSac(m.joueur.sac, SACS[id]!); }
+  const k = acheterA(m.economie, b, m.joueur.fiche.sac, m.joueur.fiche, id, n);
+  if (k && SACS[id]) { retirer(m.joueur.fiche.sac, id, 1); changerDeSac(m.joueur.fiche.sac, SACS[id]!); }
   if (k) actesDesTenanciers(m, b, REGLAGES.relations.commercer, 'tu lui achètes');
   return k;
 }
 
 export function vendreJoueur(m: Monde, b: Boutique, id: IdObjet, n = 1): number {
-  const k = vendreA(m.economie, b, m.joueur.sac, m.joueur, id, n);
+  const k = vendreA(m.economie, b, m.joueur.fiche.sac, m.joueur.fiche, id, n);
   if (k) actesDesTenanciers(m, b, REGLAGES.relations.commercer, 'tu lui vends');
   return k;
 }
 
 /** Un acte du joueur envers ceux qui tiennent une boutique (ils s'en souviennent). */
 function actesDesTenanciers(m: Monde, b: Boutique, delta: number, pourquoi: string): void {
-  for (const h of b.tenanciers) if (!h.eco.mort) acte(m.societe.relations, personne(h), moi(m), delta, pourquoi);
+  for (const h of b.tenanciers) if (!h.fiche.mort) acte(m.societe.relations, personne(h), moi(m), delta, pourquoi);
 }
 
 /** Le joueur, tel que les autres le jugent. */
-export const moi = (m: Monde) => ({ id: 'joueur', traits: m.joueur.traits, role: m.joueur.place?.place.role ?? 'journalier' });
+export const moi = (m: Monde) => ({ id: 'joueur', traits: m.joueur.fiche.traits, role: m.joueur.place?.place.role ?? 'journalier' });
 
 export const prixPourAcheter = (m: Monde, b: Boutique, id: IdObjet) => prixVente(m.economie, b, id);
 
@@ -189,9 +189,9 @@ export function empechement(m: Monde, a: Annonce | Commande): string | null {
   if (!estLaLouee(m.horloge)) return 'on prend à la louée, de 7 h à 8 h';
   if ('objet' in a) return a.preneur ? 'déjà prise' : null;
   if (a.condition) return `il faut ${a.condition}`;
-  if (m.joueur.bourse < a.prix) return `il faut ${a.prix} œufs d'or`;
+  if (m.joueur.fiche.bourse < a.prix) return `il faut ${a.prix} œufs d'or`;
   if (a.sorte === 'maison') return maisonA(m.societe, 'joueur') ? 'tu as déjà une maison' : null;
-  if (a.exige === 'une arme' && compter(m.joueur.sac, 'arme') === 0) return 'il faut une arme (une épée : la forge du port)';
+  if (a.exige === 'une arme' && compter(m.joueur.fiche.sac, 'arme') === 0) return 'il faut une arme (une épée : la forge du port)';
   if (!METIERS_DU_JOUEUR.includes(a.place!.role)) return 'pas encore pour toi (bientôt)';
   if (m.joueur.place) return 'tu as déjà une place';
   return null;
@@ -211,7 +211,7 @@ function prendre(m: Monde, a: Annonce | Commande): string {
     prendreCommandeJoueur(m.societe.ardoise, a);
     return `Tu prends la commande : ${a.n} ${OBJETS[a.objet].nom} à livrer à ${a.boutique.nom} avant la fin du jour ${a.echeance} (${a.prixUnite} œufs d'or pièce).`;
   }
-  m.joueur.bourse -= a.prix; m.economie.tresors[a.royaume] += a.prix;
+  m.joueur.fiche.bourse -= a.prix; m.economie.tresors[a.royaume] += a.prix;
   if (a.sorte === 'maison') {
     a.maison!.proprietaire = 'joueur';
     return `Tu achètes ${a.maison!.nom} pour ${a.prix} œufs d'or. C'est chez toi : E devant la porte pour y dormir.`;
@@ -224,7 +224,7 @@ function prendre(m: Monde, a: Annonce | Commande): string {
 export const commandesDuJoueur = (m: Monde, b?: Boutique): Commande[] => m.societe.ardoise.commandes.filter((c) => c.preneur === 'joueur' && (!b || c.boutique === b));
 
 export function livrerJoueur(m: Monde, c: Commande): number {
-  const n = livrer(m.societe.ardoise, c, m.joueur.sac, m.joueur, lireHeure(m.horloge).jour, 'Le naufragé');
+  const n = livrer(m.societe.ardoise, c, m.joueur.fiche.sac, m.joueur.fiche, lireHeure(m.horloge).jour, 'Le naufragé');
   if (n) actesDesTenanciers(m, c.boutique, REGLAGES.relations.livrer, 'tu as livré sa commande');
   if (n && c.n <= 0) m.joueur.carnet.commandes.push({ quand: quand(m), texte: `réussie : ${OBJETS[c.objet].nom} pour ${c.boutique.nom}` });
   return n;
@@ -259,8 +259,8 @@ export function dormirALaTaverne(m: Monde, royaume: string): string {
   const non = pasSommeil(m, 'taverne'); if (non) return non;
   const tav = m.economie.boutiques.find((b) => b.id === TAVERNES[royaume]);
   if (!tav) return "Pas de lit ici.";
-  if (m.joueur.bourse < prix) return `Un lit coûte ${prix} œufs d'or : tu n'as pas de quoi (tu peux dormir par terre : N).`;
-  m.joueur.bourse -= prix; tav.caisse += prix;
+  if (m.joueur.fiche.bourse < prix) return `Un lit coûte ${prix} œufs d'or : tu n'as pas de quoi (tu peux dormir par terre : N).`;
+  m.joueur.fiche.bourse -= prix; tav.caisse += prix;
   m.joueur.dort = true; m.joueur.lit = 'taverne';
   return `Tu prends un lit à la taverne (${prix} œufs d'or) : tu dors…`;
 }
@@ -279,8 +279,8 @@ export function dormirParTerre(m: Monde): string {
 /** Boire une bière (décidé après les tests de la V2) : moins fatigué, un peu nourri ; trop, et l'on est ivre. */
 export function boire(m: Monde): string {
   const j = m.joueur, F = REGLAGES.fatigue;
-  if (!retirer(j.sac, 'biere', 1)) return "Tu n'as pas de bière.";
-  j.fatigue = Math.min(100, j.fatigue + F.biere); j.faim = Math.min(100, j.faim + (OBJETS.biere.nourrit ?? 0)); j.ivresse += 1;
+  if (!retirer(j.fiche.sac, 'biere', 1)) return "Tu n'as pas de bière.";
+  j.fatigue = Math.min(100, j.fatigue + F.biere); j.fiche.faim = Math.min(100, j.fiche.faim + (OBJETS.biere.nourrit ?? 0)); j.ivresse += 1;
   return j.ivresse >= F.ivre ? 'Tu bois une bière… tu es ivre : tu vois flou, tu titubes.' : 'Tu bois une bière : ça requinque.';
 }
 /** Fatigué : moins bon dans ce qu'on fait (récolter, frapper, marcher). */
@@ -313,16 +313,16 @@ export function avancerTravail(m: Monde, pas: number): void {
   if (tr.sorte === 'recolte') {
     const id = tr.id!, place = aSaPlace(m);
     const role = j.place && RECOLTE[j.place.place.role]?.includes(id) ? j.place.place.role : 'journalier';
-    const parHeure = (place ? rendementDe(j.place!.place.role, id) : rendementALaMain(id)) * E.palier[place ? meilleurOutil(j.sac) : 0];
-    tr.progres += heures * parHeure * facteurTravail(j.traits, role) * fatigue(m);
-    const gagne = pratiquer(j.traits, j.pratique, role, heures);
+    const parHeure = (place ? rendementDe(j.place!.place.role, id) : rendementALaMain(id)) * E.palier[place ? meilleurOutil(j.fiche.sac) : 0];
+    tr.progres += heures * parHeure * facteurTravail(j.fiche.traits, role) * fatigue(m);
+    const gagne = pratiquer(j.fiche.traits, j.fiche.pratique, role, heures);
     if (gagne) annoncer(m, `Tu deviens ${nomTrait(gagne)} : ${effetTrait(gagne)}.`);
-    while (tr.progres >= 1) { tr.progres -= 1; if (!ajouter(j.sac, id, 1)) { arreter('ton sac est plein'); break; } tr.gain++; }
+    while (tr.progres >= 1) { tr.progres -= 1; if (!ajouter(j.fiche.sac, id, 1)) { arreter('ton sac est plein'); break; } tr.gain++; }
   } else {
     const c = m.societe.chantiers.liste.find((x) => x.id === tr.chantier);
     if (!c) { arreter('le chantier est fini'); return; }
     tr.progres += heures * fatigue(m);
-    while (tr.progres >= 1) { tr.progres -= 1; const refus = travaillerUneHeure(c, j.traits, meilleurOutil(j.sac), j); if (refus) { arreter(refus); break; } tr.gain += REGLAGES.chantiers.paieHeure; }
+    while (tr.progres >= 1) { tr.progres -= 1; const refus = travaillerUneHeure(c, j.fiche.traits, meilleurOutil(j.fiche.sac), j.fiche); if (refus) { arreter(refus); break; } tr.gain += REGLAGES.chantiers.paieHeure; }
   }
 }
 /** Fin du travail : ce qu'on a gagné. */
@@ -339,7 +339,7 @@ export function finirTravail(m: Monde): string {
 export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: number }[] {
   const pl = m.joueur.place?.place;
   if (!pl) return [];
-  const r = pl.royaume, vivants = m.habitants.filter((h) => !h.eco.mort && h.p.royaume === r);
+  const r = pl.royaume, vivants = m.habitants.filter((h) => !h.fiche.mort && h.p.royaume === r);
   const cap = vivants.find((h) => h.p.role === 'garde' && h.p.grade === 'capitaine'), roi = vivants.find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi');
   const int = vivants.find((h) => h.p.role === 'intendant' && h.p.grade === 'intendant') ?? vivants.find((h) => h.p.role === 'intendant');
   // (Accordés : ta capitaine, ton intendante, la reine.)
@@ -392,8 +392,8 @@ export function recettesDuJoueur(m: Monde): { r: (typeof RECETTES)[number]; heur
   return RECETTES.map((r) => {
     const atelier = j.place?.place.role === r.metier && Math.hypot(j.place.point[0] - j.x, j.place.point[1] - j.y) < REGLAGES.vie.porteePlace + 1;
     const heures = atelier ? REGLAGES.vie.heuresSpecialiste : REGLAGES.vie.heuresSoiMeme;
-    const manque = Object.entries(r.entrees).filter(([id, n]) => compter(j.sac, id as IdObjet) < n!).map(([id, n]) => `${n} ${OBJETS[id as IdObjet].nom}`);
-    return { r, heures, manque: manque.length ? `il faut ${manque.join(', ')}` : place(j.sac, r.sortie) <= 0 ? 'plus de place dans le sac' : null };
+    const manque = Object.entries(r.entrees).filter(([id, n]) => compter(j.fiche.sac, id as IdObjet) < n!).map(([id, n]) => `${n} ${OBJETS[id as IdObjet].nom}`);
+    return { r, heures, manque: manque.length ? `il faut ${manque.join(', ')}` : place(j.fiche.sac, r.sortie) <= 0 ? 'plus de place dans le sac' : null };
   });
 }
 
@@ -401,8 +401,8 @@ export function recettesDuJoueur(m: Monde): { r: (typeof RECETTES)[number]; heur
 export function fabriquer(m: Monde, i: number): string {
   const x = recettesDuJoueur(m)[i];
   if (!x || x.manque) return x ? `Impossible : ${x.manque}.` : '';
-  for (const [id, n] of Object.entries(x.r.entrees)) retirer(m.joueur.sac, id as IdObjet, n!);
-  ajouter(m.joueur.sac, x.r.sortie, 1);
+  for (const [id, n] of Object.entries(x.r.entrees)) retirer(m.joueur.fiche.sac, id as IdObjet, n!);
+  ajouter(m.joueur.fiche.sac, x.r.sortie, 1);
   m.joueur.occupeJusqua = m.horloge.t + (x.heures * REGLAGES.dureeJournee) / 24;
   const texte = `Tu fabriques : ${OBJETS[x.r.sortie].nom} (${x.heures} h${x.heures === REGLAGES.vie.heuresSpecialiste ? ', à ton atelier' : ', lentement : ce n’est pas ton métier'}).`;
   noterJournal(m.joueur.carnet, quand(m), texte);
@@ -427,7 +427,7 @@ export function surLaCible(m: Monde): { h: Habitant; touches: string[]; temoins:
 
 /** Attendre (N, comme le MVP) jusqu'à une heure : le monde continue, le temps file. Pas quand on te poursuit. */
 export function attendre(m: Monde, heure: number): string {
-  if (m.habitants.some((h) => !h.eco.mort && h.vie.reaction?.cible === 'joueur')) return 'Pas le moment : on te poursuit !';
+  if (m.habitants.some((h) => !h.fiche.mort && h.vie.reaction?.cible === 'joueur')) return 'Pas le moment : on te poursuit !';
   const D = REGLAGES.dureeJournee, maintenant = m.horloge.t;
   let fin = Math.floor(maintenant / D) * D + (heure / 24) * D;
   if (fin <= maintenant + D / 96) fin += D;
@@ -443,7 +443,7 @@ export function maisonFermee(m: Monde, b: BatimentPose): boolean {
   if ((m.joueur.crochetees?.[b.ref] ?? -1) > m.horloge.t) return false;
   const h = lireHeure(m.horloge).heure;
   if (h >= 22 || h < 6) return true;
-  return !m.habitants.some((o) => !o.eco.mort && o.p.maison === b.ref && dansBat(b, o.x, o.y));
+  return !m.habitants.some((o) => !o.fiche.mort && o.p.maison === b.ref && dansBat(b, o.x, o.y));
 }
 /** Pour la marche du joueur : on n'entre pas dans une maison fermée (on peut toujours sortir de celle où l'on est). */
 export function interditAuJoueur(m: Monde): (x: number, y: number) => boolean {
@@ -489,7 +489,7 @@ export function depotIci(m: Monde): Depot | null {
 export function texteDepot(m: Monde, d: Depot): string {
   if (d.sorte === 'butin') return 'E : creuser (la terre a été remuée ici : un butin enterré ?)';
   if (d.sorte === 'coffre' && d.proprietaire !== 'joueur') return `E : fouiller ${d.nom}${d.bourse ? ` (${d.bourse} œufs d'or)` : ''} — ce n’est pas à toi : un vol (un dormeur à côté se réveille)`;
-  if (d.sorte === 'coffre') return m.joueur.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture') ? 'E : ranger dans ton coffre (tout sauf la nourriture)' : 'E : reprendre ce qu’il y a dans ton coffre';
+  if (d.sorte === 'coffre') return m.joueur.fiche.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture') ? 'E : ranger dans ton coffre (tout sauf la nourriture)' : 'E : reprendre ce qu’il y a dans ton coffre';
   const a = d.proprietaire === 'joueur' || d.proprietaire === null;
   return `E : ${a ? 'prendre' : 'fouiller'} ${d.nom}${d.bourse ? ` (${d.bourse} œufs d'or)` : ''}${a ? '' : ' — ce n’est pas à toi : un vol'}`;
 }
@@ -498,30 +498,30 @@ export function utiliserDepot(m: Monde, d: Depot): string {
   const j = m.joueur;
   // Un butin enterré (déc. 2026) : à qui le trouve.
   if (d.sorte === 'butin') {
-    const { oeufs } = prendreAuDepot(m.economie.depots, d, j.sac, j, false);
+    const { oeufs } = prendreAuDepot(m.economie.depots, d, j.fiche.sac, j.fiche, false);
     annoncer(m, `⛏ Tu creuses… un butin enterré : ${oeufs} œufs d'or !`);
     return '';
   }
   if (d.sorte === 'coffre' && d.proprietaire !== 'joueur') {
-    const { oeufs, objets } = prendreAuDepot(m.economie.depots, d, j.sac, j, false);
+    const { oeufs, objets } = prendreAuDepot(m.economie.depots, d, j.fiche.sac, j.fiche, false);
     const { vu } = crime(m, 'joueur', 'vol', [j.x, j.y], undefined, REGLAGES.loi.reveil);
     return `Tu fouilles ${d.nom} : ${[oeufs ? `${oeufs} œufs d'or` : '', objets ? `${objets} objet${objets > 1 ? 's' : ''}` : ''].filter(Boolean).join(' et ') || 'rien'}.${vu ? " On t'a vu !" : ' Personne ne t\'a vu.'}`;
   }
   if (d.sorte === 'coffre') {
-    if (j.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture')) { const n = ranger(d, j.sac, (id) => OBJETS[id].sorte !== 'nourriture'); return n ? `Tu ranges ${n} objet${n > 1 ? 's' : ''} dans ton coffre.` : 'Ton coffre est plein.'; }
-    const { objets } = prendreAuDepot(m.economie.depots, d, j.sac, j, false);
+    if (j.fiche.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture')) { const n = ranger(d, j.fiche.sac, (id) => OBJETS[id].sorte !== 'nourriture'); return n ? `Tu ranges ${n} objet${n > 1 ? 's' : ''} dans ton coffre.` : 'Ton coffre est plein.'; }
+    const { objets } = prendreAuDepot(m.economie.depots, d, j.fiche.sac, j.fiche, false);
     return objets ? `Tu reprends ${objets} objet${objets > 1 ? 's' : ''} de ton coffre.` : 'Ton coffre est vide (ou ton sac est plein).';
   }
   const a = d.proprietaire === 'joueur' || d.proprietaire === null, nom = d.nom;
   // La poule abandonnée : on la ramasse (V2).
   if (m.economie.pouleChez === `depot:${d.n}`) {
-    if (!j.sac.cases.some((c) => !c)) return 'Plus de place dans ton sac pour la poule.';
-    j.bourse += d.bourse; const oeufs = d.bourse; d.bourse = 0;
+    if (!j.fiche.sac.cases.some((c) => !c)) return 'Plus de place dans ton sac pour la poule.';
+    j.fiche.bourse += d.bourse; const oeufs = d.bourse; d.bourse = 0;
     m.economie.depots.liste.splice(m.economie.depots.liste.indexOf(d), 1);
     donner(m, 'joueur', 'ramassée par le naufragé, là où on l\'avait abandonnée');
     return `Tu ramasses la poule${oeufs ? ` (et ${oeufs} œufs d'or pondus là)` : ''} !`;
   }
-  const { oeufs, objets } = prendreAuDepot(m.economie.depots, d, j.sac, j, false);
+  const { oeufs, objets } = prendreAuDepot(m.economie.depots, d, j.fiche.sac, j.fiche, false);
   const texte = `Tu prends ${[oeufs ? `${oeufs} œufs d'or` : '', objets ? `${objets} objet${objets > 1 ? 's' : ''}` : ''].filter(Boolean).join(' et ') || 'rien (ton sac est plein)'} (${nom}).`;
   if (a) return texte;
   const { vu } = crime(m, 'joueur', 'vol', [j.x, j.y]);
@@ -532,14 +532,14 @@ export function utiliserDepot(m: Monde, d: Depot): string {
 export const sonEtalIci = (m: Monde): Boutique | null => { const b = m.economie.boutiques.find((x) => x.etalDuJoueur); return b && Math.hypot(b.point[0] - m.joueur.x, b.point[1] - m.joueur.y) < 0.6 ? b : null; };
 /** E à son étal : poser ce qu'on porte (sauf la nourriture et son épée) ; s'il n'y a rien à poser, reprendre ce qui y est. */
 export function utiliserEtal(m: Monde, b: Boutique): string {
-  const j = m.joueur, aPoser = j.sac.cases.filter((c) => c && OBJETS[c.id].sorte !== 'nourriture' && c.id !== 'arme' && c.id !== 'poule');
+  const j = m.joueur, aPoser = j.fiche.sac.cases.filter((c) => c && OBJETS[c.id].sorte !== 'nourriture' && c.id !== 'arme' && c.id !== 'poule');
   if (aPoser.length) {
     let n = 0;
-    for (const c of aPoser) { const k = retirer(j.sac, c!.id, c!.n); b.stock[c!.id] = (b.stock[c!.id] ?? 0) + k; n += k; }
+    for (const c of aPoser) { const k = retirer(j.fiche.sac, c!.id, c!.n); b.stock[c!.id] = (b.stock[c!.id] ?? 0) + k; n += k; }
     return `Tu poses ${n} objet${n > 1 ? 's' : ''} sur ton étal : on te les achètera quand tu y es (au prix du jour).`;
   }
   let n = 0;
-  for (const [id, k] of Object.entries(b.stock) as [IdObjet, number][]) { const x = ajouter(j.sac, id, Math.min(k, place(j.sac, id))); b.stock[id] = k - x; n += x; }
+  for (const [id, k] of Object.entries(b.stock) as [IdObjet, number][]) { const x = ajouter(j.fiche.sac, id, Math.min(k, place(j.fiche.sac, id))); b.stock[id] = k - x; n += x; }
   return n ? `Tu reprends ${n} objet${n > 1 ? 's' : ''} de ton étal.` : 'Ton étal est vide.';
 }
 
@@ -557,7 +557,7 @@ export function decouvrirCachees(m: Monde): void {
 /** Pourquoi le joueur avance moins vite (après les tests, déc. 2026 : « parfois on est lent, sans savoir pourquoi »). */
 export function pourquoiLent(m: Monde): string[] {
   const j = m.joueur, F = REGLAGES.fatigue, r: string[] = [];
-  if (j.faim <= 0) r.push('affamé');
+  if (j.fiche.faim <= 0) r.push('affamé');
   if (j.fatigue < F.seuil) r.push('fatigué');
   if (j.ivresse >= F.ivre) r.push('ivre');
   const s = solA(m.terrain, j.x, j.y);

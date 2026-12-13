@@ -11,14 +11,14 @@ it('un garde se jette sur un bandit recherché, le bat et l\'emmène au cachot',
   const bandit = m.habitants.find((h) => h.p.role === 'bandit' && h.p.grade !== 'chef')!;
   // Le bandit est amené près du garde.
   bandit.x = garde.x + 1; bandit.y = garde.y; bandit.chemin = [];
-  bandit.vie.pv = 4;
+  bandit.fiche.pv = 4;
   engager(m, garde, bandit, 'arreter', 'test');
-  const pv0 = bandit.vie.pv;
+  const pv0 = bandit.fiche.pv;
   let vu = false;
-  for (let k = 0; k < 600 && !vu; k++) { unPas(m, 0.25); if (bandit.vie.pv < pv0) vu = true; }
+  for (let k = 0; k < 600 && !vu; k++) { unPas(m, 0.25); if (bandit.fiche.pv < pv0) vu = true; }
   expect(vu).toBe(true);
-  for (let k = 0; k < 2000 && bandit.vie.koJusqua === null; k++) unPas(m, 0.25);
-  expect(bandit.vie.koJusqua).not.toBeNull();
+  for (let k = 0; k < 2000 && bandit.fiche.koJusqua === null; k++) unPas(m, 0.25);
+  expect(bandit.fiche.koJusqua).not.toBeNull();
   expect(m.societe.loi.journal.some((l) => l.includes('arrête'))).toBe(true);
 }, 120_000);
 
@@ -31,12 +31,12 @@ it("l'épée s'use en frappant ; cassée, le garde va en prendre une à l'armure
   const victime = m.habitants.find((h) => h.p.role === 'fermier' && h.p.royaume === 'plaines')!;
   const arm = armurerieDe(m.economie, 'plaines')!;
   const stock0 = arm.stock.arme ?? 0;
-  garde.eco.arme = 1; victime.x = garde.x + 0.1; victime.y = garde.y; victime.chemin = [];
+  garde.fiche.arme = 1; victime.x = garde.x + 0.1; victime.y = garde.y; victime.chemin = [];
   engager(m, garde, victime, 'battre', 'test');
-  for (let k = 0; k < 200 && compter(garde.eco.sac, 'arme') > 0; k++) unPas(m, 0.25);
-  expect(compter(garde.eco.sac, 'arme')).toBe(0);
-  for (let k = 0; k < 600 && compter(garde.eco.sac, 'arme') === 0; k++) unPas(m, 1);
-  console.log(`armurerie : ${stock0} → ${arm.stock.arme} ; le garde ${compter(garde.eco.sac, 'arme') ? 'a' : "n'a pas"} une épée (${garde.intention?.activite})`);
-  expect(compter(garde.eco.sac, 'arme')).toBe(1);
+  for (let k = 0; k < 200 && compter(garde.fiche.sac, 'arme') > 0; k++) unPas(m, 0.25);
+  expect(compter(garde.fiche.sac, 'arme')).toBe(0);
+  for (let k = 0; k < 600 && compter(garde.fiche.sac, 'arme') === 0; k++) unPas(m, 1);
+  console.log(`armurerie : ${stock0} → ${arm.stock.arme} ; le garde ${compter(garde.fiche.sac, 'arme') ? 'a' : "n'a pas"} une épée (${garde.intention?.activite})`);
+  expect(compter(garde.fiche.sac, 'arme')).toBe(1);
   expect(arm.stock.arme).toBe(stock0 - 1);
 }, 120_000);

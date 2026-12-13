@@ -37,7 +37,7 @@ it('les places vont aux bons candidats : l’habile l’emporte, et la raison se
   const m = creerMonde(), soc = m.societe;
   const pl = soc.places.find((p) => p.role === 'pêcheur')!;
   const [x, y] = m.habitants.filter((h) => h.p.role === 'journalier').slice(0, 2);
-  x.vie.traits = ['paresseux']; y.vie.traits = ['habile:pêcheur'];
+  x.fiche.traits = ['paresseux']; y.fiche.traits = ['habile:pêcheur'];
   let habile = 0;
   for (let k = 0; k < 20; k++) { const c = choisir(soc, m.habitants, pl, [x, y])!; if (c.h === y) habile++; if (k === 0) expect(c.raison).toContain('habile pêcheur'); }
   expect(habile).toBe(20);
@@ -55,13 +55,13 @@ it('10 jours : les couples se forment entre gens qui s’apprécient ; parler et
   expect(couples.length).toBeGreaterThanOrEqual(3);
   for (const l of couples) expect(l).toMatch(/\((amis|proches)\)/);
   // Des habiles sont apparus par la pratique.
-  const habiles = m.habitants.filter((h) => !h.eco.mort && h.vie.traits.some((t) => t.startsWith('habile:'))).length;
+  const habiles = m.habitants.filter((h) => !h.fiche.mort && h.fiche.traits.some((t) => t.startsWith('habile:'))).length;
   expect(habiles).toBeGreaterThan(20);
   // Parler à quelqu'un : ses traits dans le carnet ; lire un panneau : le lieu.
-  const h = m.habitants.find((x) => !x.eco.mort && x.p.role === 'tavernier')!;
+  const h = m.habitants.find((x) => !x.fiche.mort && x.p.role === 'tavernier')!;
   const d = parler(m, h);
   expect(d.titre).toContain(h.p.prenom);
-  expect(m.joueur.carnet.gens.get(h.p.id)?.traits).toEqual(h.vie.traits);
+  expect(m.joueur.carnet.gens.get(h.p.id)?.traits).toEqual(h.fiche.traits);
   const pn = m.terrain.panneaux.find((p) => p.nom === 'Royaume des plaines')!;
   lirePanneau(m, pn);
   expect(m.joueur.carnet.lieux.has(pn.cible)).toBe(true);

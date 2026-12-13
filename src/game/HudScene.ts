@@ -115,7 +115,7 @@ export class HudScene extends Phaser.Scene {
       this.fermerPanneaux(); this.texteCarte();
       this.carnet = new PanneauCarnet(this, this.monde, 'carte', PAS_CARTE);
     });
-    kb.on('keydown-R', () => { const id = manger(this.monde.joueur); this.dire(id ? `Tu manges : ${OBJETS[id].nom}.` : "Tu n'as rien à manger dans ton sac."); });
+    kb.on('keydown-R', () => { const id = manger(this.monde.joueur.fiche); this.dire(id ? `Tu manges : ${OBJETS[id].nom}.` : "Tu n'as rien à manger dans ton sac."); });
     kb.on('keydown-N', () => { if (this.attente) this.fermerPanneaux(); else this.ouvrirAttente(); });
     kb.on('keydown-F2', () => { this.monde.triche.actif = !this.monde.triche.actif; if (!this.monde.triche.actif) this.fermerCarte(); });
     kb.on('keydown', (ev: KeyboardEvent) => {
@@ -127,7 +127,7 @@ export class HudScene extends Phaser.Scene {
       if (ev.key === 'g' || ev.key === 'G') tr.fantome = !tr.fantome;
       if (ev.key === 'b' || ev.key === 'B') tr.vues = !tr.vues;
       if (ev.key === 'h' || ev.key === 'H') this.monde.horloge.t += REGLAGES.dureeJournee / 24;
-      if (ev.key === 'o' || ev.key === 'O') { this.monde.joueur.bourse += 100; this.dire("Triche : +100 œufs d'or."); }
+      if (ev.key === 'o' || ev.key === 'O') { this.monde.joueur.fiche.bourse += 100; this.dire("Triche : +100 œufs d'or."); }
       if (ev.key === 'k' || ev.key === 'K' || ev.key === 'j' || ev.key === 'J') { const r = ouSuisJe(this.monde).royaume; this.dire(r ? devenir(this.monde, ev.key.toLowerCase() === 'k' ? 'roi' : 'capitaine', r) : 'Triche : va dans un royaume.'); }
       if (ev.key === '+' || ev.key === '=') tr.vitesseTemps = Math.min(240, tr.vitesseTemps * 4);
       if (ev.key === '-' || ev.key === '6') tr.vitesseTemps = Math.max(1, tr.vitesseTemps / 4);
@@ -136,7 +136,7 @@ export class HudScene extends Phaser.Scene {
 
   update(): void {
     const W = this.scale.width, H = this.scale.height, m = this.monde, cam = this.ile.cameras.main;
-    this.mort.setPosition(W / 2, H / 2).setVisible(!!m.joueur.mort);
+    this.mort.setPosition(W / 2, H / 2).setVisible(!!m.joueur.fiche.mort);
     // Un garde en hauteur te voit : l'œil (on le vérifie quelques fois par seconde).
     if (Math.floor(this.time.now / 250) !== this.guetVu) {
       this.guetVu = Math.floor(this.time.now / 250);
@@ -179,17 +179,17 @@ export class HudScene extends Phaser.Scene {
       this.nuit.refresh();
     }
     // L'heure, la bourse, la faim (décidé : dans les coins, des mots plutôt que des chiffres).
-    const f = m.joueur.faim, faim = f > 70 ? 'rassasié' : f > 35 ? 'a faim' : f > 0 ? 'affamé' : 'affamé (tu faiblis)';
+    const f = m.joueur.fiche.faim, faim = f > 70 ? 'rassasié' : f > 35 ? 'a faim' : f > 0 ? 'affamé' : 'affamé (tu faiblis)';
     const chezMoi = maisonA(m.societe, 'joueur'), miennes = commandesDuJoueur(m);
     this.heure.setText([
       `${texteHeure(m.horloge)}${estLaLouee(m.horloge) ? '  · la louée' : ''}${m.joueur.dort ? '  · 💤 tu dors' : ''}`,
-      `${m.economie.pouleChez === 'joueur' ? '🐔 ' : ''}🥚 ${oeufs(m.joueur.bourse)}`,
+      `${m.economie.pouleChez === 'joueur' ? '🐔 ' : ''}🥚 ${oeufs(m.joueur.fiche.bourse)}`,
       // Les barres, toujours visibles (après les tests de la V2 : « une barre plutôt qu'une phrase » ; affamé, elle clignote).
-      `❤ ${barre(m.joueur.pv / m.joueur.pvMax)}   🍲 ${f <= 0 && Math.floor(this.time.now / 400) % 2 ? '          ' : barre(f / 100)} ${f <= 35 ? faim : ''}`,
+      `❤ ${barre(m.joueur.fiche.pv / m.joueur.fiche.pvMax)}   🍲 ${f <= 0 && Math.floor(this.time.now / 400) % 2 ? '          ' : barre(f / 100)} ${f <= 35 ? faim : ''}`,
       `💤 ${barre(m.joueur.fatigue / 100)} ${m.joueur.fatigue < REGLAGES.fatigue.seuil ? 'fatigué (va dormir : chez toi, à la taverne, dans un abri, ou par terre : N)' : ''}${m.joueur.ivresse >= REGLAGES.fatigue.ivre ? ' · 🍺 ivre' : ''}`,
       (() => { const l = pourquoiLent(m); return l.length ? `🐢 tu avances moins vite : ${l.join(', ')}` : ''; })(),
       ...reperesDuRole(m).map((r) => `🧭 ${r.qui} : ${r.dir}${r.dist >= 1 ? ` (${r.dist} pas)` : ''}`),
-      (() => { const r = ouSuisJe(m).royaume ?? ''; const n = m.joueur.etoiles[r] ?? 0; return n ? `${'★'.repeat(n)} ${n >= 3 ? 'banni' : 'recherché'} ici${m.joueur.enFuite[r] ? ' (en fuite)' : ''}` : ''; })(),
+      (() => { const r = ouSuisJe(m).royaume ?? ''; const n = m.joueur.fiche.etoiles[r] ?? 0; return n ? `${'★'.repeat(n)} ${n >= 3 ? 'banni' : 'recherché'} ici${m.joueur.enFuite[r] ? ' (en fuite)' : ''}` : ''; })(),
       m.joueur.place || chezMoi ? `${m.joueur.place ? `⚒ ${m.joueur.place.nom}` : ''}${m.joueur.place && chezMoi ? ' · ' : ''}${chezMoi ? `🏠 ${chezMoi.nom}` : ''}` : '',
       miennes.length ? `📦 ${miennes.map((c) => `${c.n} ${OBJETS[c.objet].nom} → ${c.boutique.nom}`).join(' ; ')}` : '',
     ].filter(Boolean).join('\n'));
@@ -209,7 +209,7 @@ export class HudScene extends Phaser.Scene {
     const pv = pointDeVueProche(m), bat = this.batimentIci(), bq = boutiqueProche(m), rc = recolteIci(m), tav = taverneIci(m), maison = maisonIci(m);
     let texte = '', risque = false;
     const sc = surLaCible(m);
-    if (m.joueur.koJusqua !== null) texte = '💫 tu es assommé…';
+    if (m.joueur.fiche.koJusqua !== null) texte = '💫 tu es assommé…';
     else if (m.joueur.dort) texte = '💤 tu dors, jusqu\'à être reposé (le matin, si c\'est la nuit)…';
     else if (m.joueur.occupeJusqua !== null) texte = m.joueur.attend ? `⏳ tu attends… (${texteHeure(m.horloge)})` : (m.joueur.occupation ?? '🔨 tu fabriques…');
     else if (m.joueur.enHaut) texte = `👁 ${m.joueur.enHaut.nom} · tu vois loin (bouge pour redescendre)`;
@@ -236,7 +236,7 @@ export class HudScene extends Phaser.Scene {
       this.choix?.fermer(); this.choix = undefined; this.choixPour = pour;
       if (m.sommation) {
         const g = m.habitants.find((h) => h.p.id === m.sommation!.garde);
-        this.choix = new PanneauChoix(this, `✋ ${g ? g.p.prenom : 'Un garde'} te somme de te rendre`, `« Au nom du royaume, rends-toi ! » (${'★'.repeat(m.joueur.etoiles[m.sommation.royaume] ?? 1)}) — se rendre : on te prend tout ce que tu portes (et, si tu as frappé, le cachot jusqu'au matin). Fuir : les gardes te poursuivront.`,
+        this.choix = new PanneauChoix(this, `✋ ${g ? g.p.prenom : 'Un garde'} te somme de te rendre`, `« Au nom du royaume, rends-toi ! » (${'★'.repeat(m.joueur.fiche.etoiles[m.sommation.royaume] ?? 1)}) — se rendre : on te prend tout ce que tu portes (et, si tu as frappé, le cachot jusqu'au matin). Fuir : les gardes te poursuivront.`,
           [{ texte: 'Se rendre', faire: () => this.dire(seRendre(this.monde)) }, { texte: 'Fuir', faire: () => this.dire(fuir(this.monde)) }]);
       } else if (m.embuscade) {
         const e = m.embuscade;
@@ -267,9 +267,9 @@ export class HudScene extends Phaser.Scene {
             `gens : ${Object.entries(pop).map(([k, v]) => `${k} ${v.gens}`).join(' · ')}`,
             `places libres : ${Object.entries(pop).filter(([, v]) => v.places).map(([k, v]) => `${k} ${v.places}`).join(' · ') || 'aucune'} · maisons à vendre : ${Object.values(pop).reduce((a, v) => a + v.maisons, 0)}`,
             `naissances ${st.naissances} · morts : vieillesse ${st.vieillesse}, faim ${st.faim} · couples ${st.couples} · naufragés ${st.naufrages} · migrations ${st.migrations}`,
-            `poule : ${(() => { const id = m.economie.pouleChez; const h = m.habitants.find((x) => x.p.id === id); return id === 'joueur' ? 'chez toi' : h ? `${h.p.prenom} ${h.p.nom} (${h.p.role}${h.p.grade ? `, ${h.p.grade}` : ''}, ${h.p.royaume})` : id; })()} · usure ${Math.round(m.poule.usure)} · cherchée par ${m.poule.cherchee ?? 'personne'} · hauts faits : ${m.joueur.hautsFaits.join(', ') || 'aucun'}`,
-            `ardoise : ${m.societe.ardoise.commandes.length} commandes · ${m.societe.ardoise.stats.livrees} livrées · bandits ${m.habitants.filter((h) => !h.eco.mort && h.p.role === 'bandit').length} · crimes ${m.societe.loi.stats.crimes} (vus ${m.societe.loi.stats.vus}) · embuscades en cours ${m.societe.embuscades.length}`,
-            (() => { const g = m.societe.guerre; return `guerre : ${g.guerres.map((w) => `${w.a} ⚔ ${w.b} (usure ${Math.round(w.usure[w.a] ?? 0)}/${Math.round(w.usure[w.b] ?? 0)})`).join(', ') || 'la paix'}${g.raids.length ? ` · raids : ${g.raids.map((r) => `${r.de}→${r.contre} (${r.but}, ${r.phase})`).join(', ')}` : ''} · prisonniers ${m.habitants.filter((h) => h.vie.prisonnier && !h.eco.mort).length}${g.journal.length ? ` · › ${g.journal[g.journal.length - 1].slice(0, 80)}` : ''}`; })(),
+            `poule : ${(() => { const id = m.economie.pouleChez; const h = m.habitants.find((x) => x.p.id === id); return id === 'joueur' ? 'chez toi' : h ? `${h.p.prenom} ${h.p.nom} (${h.p.role}${h.p.grade ? `, ${h.p.grade}` : ''}, ${h.p.royaume})` : id; })()} · usure ${Math.round(m.poule.usure)} · cherchée par ${m.poule.cherchee ?? 'personne'} · hauts faits : ${m.joueur.fiche.hautsFaits.join(', ') || 'aucun'}`,
+            `ardoise : ${m.societe.ardoise.commandes.length} commandes · ${m.societe.ardoise.stats.livrees} livrées · bandits ${m.habitants.filter((h) => !h.fiche.mort && h.p.role === 'bandit').length} · crimes ${m.societe.loi.stats.crimes} (vus ${m.societe.loi.stats.vus}) · embuscades en cours ${m.societe.embuscades.length}`,
+            (() => { const g = m.societe.guerre; return `guerre : ${g.guerres.map((w) => `${w.a} ⚔ ${w.b} (usure ${Math.round(w.usure[w.a] ?? 0)}/${Math.round(w.usure[w.b] ?? 0)})`).join(', ') || 'la paix'}${g.raids.length ? ` · raids : ${g.raids.map((r) => `${r.de}→${r.contre} (${r.but}, ${r.phase})`).join(', ')}` : ''} · prisonniers ${m.habitants.filter((h) => h.fiche.prisonnier && !h.fiche.mort).length}${g.journal.length ? ` · › ${g.journal[g.journal.length - 1].slice(0, 80)}` : ''}`; })(),
             ...m.societe.journal.slice(-3).map((l) => `› ${l.length > 110 ? l.slice(0, 110) + '…' : l}`),
           ];
         })(),
@@ -281,12 +281,12 @@ export class HudScene extends Phaser.Scene {
     if (h && m.triche.actif) {
       const p = h.p, grade = p.grade && p.grade !== p.role ? `, ${p.grade}` : '';
       this.fiche.setText([
-        `SUIVI : ${p.prenom} ${p.nom} — ${p.role}${grade} (${p.royaume}), ${Math.floor(ageDe(h, m.horloge))} ans${h.eco.mort ? ' (mort)' : ''}`,
+        `SUIVI : ${p.prenom} ${p.nom} — ${p.role}${grade} (${p.royaume}), ${Math.floor(ageDe(h, m.horloge))} ans${h.fiche.mort ? ' (mort)' : ''}`,
         `Chez soi : ${h.chezSoi}${maisonA(m.societe, p.id) ? ' (à lui)' : ''} · Travail : ${h.travail ? h.travail.nom : 'aucun (journalier)'}`,
-        `Famille : ${[p.conjoint ? `en couple avec ${this.nomDe(p.conjoint)}` : 'seul', p.parents?.length ? `enfant de ${p.parents.map((x) => this.nomDe(x)).join(' et ')}` : '', (() => { const e = m.habitants.filter((o) => !o.eco.mort && o.p.parents?.includes(p.id)); return e.length ? `${e.length} enfant${e.length > 1 ? 's' : ''} (${e.map((o) => o.p.prenom).join(', ')})` : ''; })()].filter(Boolean).join(' · ')}${h.vie.commande ? ` · commande : ${h.vie.commande.n} ${OBJETS[h.vie.commande.objet].nom} → ${h.vie.commande.nom}` : ''}`,
-        `Traits : ${h.vie.traits.map((t) => nomTrait(t, p.genre)).join(', ') || 'aucun'}`,
+        `Famille : ${[h.fiche.conjoint ? `en couple avec ${this.nomDe(h.fiche.conjoint)}` : 'seul', p.parents?.length ? `enfant de ${p.parents.map((x) => this.nomDe(x)).join(' et ')}` : '', (() => { const e = m.habitants.filter((o) => !o.fiche.mort && o.p.parents?.includes(p.id)); return e.length ? `${e.length} enfant${e.length > 1 ? 's' : ''} (${e.map((o) => o.p.prenom).join(', ')})` : ''; })()].filter(Boolean).join(' · ')}${h.vie.commande ? ` · commande : ${h.vie.commande.n} ${OBJETS[h.vie.commande.objet].nom} → ${h.vie.commande.nom}` : ''}`,
+        `Traits : ${h.fiche.traits.map((t) => nomTrait(t, p.genre)).join(', ') || 'aucun'}`,
         `Fait : ${h.intention?.activite ?? '…'}`,
-        `Bourse : ${oeufs(h.eco.bourse)} · faim ${h.eco.faim.toFixed(0)} · outil palier ${h.eco.outil.palier} · sac : ${h.eco.sac.cases.filter(Boolean).map((c) => `${OBJETS[c!.id].icone}${c!.n}`).join(' ') || 'vide'}`,
+        `Bourse : ${oeufs(h.fiche.bourse)} · faim ${h.fiche.faim.toFixed(0)} · outil palier ${h.eco.outil.palier} · sac : ${h.fiche.sac.cases.filter(Boolean).map((c) => `${OBJETS[c!.id].icone}${c!.n}`).join(' ') || 'vide'}`,
         ...m.economie.boutiques.filter((b) => b.tenanciers.includes(h)).map((b) => `${b.proprio ? 'Son étal' : `Boutique (à ceux qui y travaillent) : ${b.nom}`} · ${b.proprio ? 'sa bourse' : `caisse ${oeufs(b.caisse)}`} · stock : ${(Object.entries(b.stock) as [keyof typeof OBJETS, number][]).filter(([, n]) => n > 0).map(([id, n]) => `${OBJETS[id].icone}${n}`).join(' ') || 'vide'}`),
         `Pourquoi : ${h.intention?.raison ?? '…'}`,
         '(clic ailleurs : revenir au joueur)',
@@ -302,7 +302,7 @@ export class HudScene extends Phaser.Scene {
     if (this.journal.length > 4) this.journal.shift();
   }
 
-  private nomDe(id: string): string { const o = this.monde.habitants.find((x) => x.p.id === id); return o ? `${o.p.prenom} ${o.p.nom}${o.eco.mort ? ' (†)' : ''}` : id; }
+  private nomDe(id: string): string { const o = this.monde.habitants.find((x) => x.p.id === id); return o ? `${o.p.prenom} ${o.p.nom}${o.fiche.mort ? ' (†)' : ''}` : id; }
 
   /** L'ardoise de la taverne (et, de là, commercer avec la taverne). */
   ouvrirArdoise(royaume: string): void {

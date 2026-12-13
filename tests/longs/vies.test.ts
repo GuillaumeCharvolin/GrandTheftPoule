@@ -20,7 +20,7 @@ it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
   const lignes: string[] = [];
   const push = soc.journal.push.bind(soc.journal);
   soc.journal.push = (...l: string[]) => { lignes.push(...l); return push(...l); };
-  const gens = () => m.habitants.filter((h) => !h.eco.mort && h.p.role !== 'bandit').length;
+  const gens = () => m.habitants.filter((h) => !h.fiche.mort && h.p.role !== 'bandit').length;
   const avant = gens();
   let min = avant, max = avant;
   for (let jour = 1; jour <= JOURS; jour++) {
@@ -31,16 +31,16 @@ it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
     const PAS = Number((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.PAS ?? 25), DES = Number((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.DES ?? 0);
     if (jour % PAS === 0 || jour === 1 || (DES && jour >= DES && jour % 5 === 0)) {
       const pop = population(soc, m.habitants, m.horloge);
-      const roles = (r: string) => ['fermier', 'meunier', 'pêcheur', 'herboriste', 'berger', 'tisserand'].map((x) => `${x} ${m.habitants.filter((h) => !h.eco.mort && h.p.royaume === r && h.p.role === x).length}`).join(' ');
+      const roles = (r: string) => ['fermier', 'meunier', 'pêcheur', 'herboriste', 'berger', 'tisserand'].map((x) => `${x} ${m.habitants.filter((h) => !h.fiche.mort && h.p.royaume === r && h.p.role === x).length}`).join(' ');
       const nourriture = (r: string) => eco.boutiques.filter((b) => b.royaume === r).reduce((a, b) => a + (b.stock.pain ?? 0) + (b.stock.plat_poisson ?? 0) + (b.stock.plat_mouton ?? 0), 0);
-      const bourses = (r: string) => { const g = m.habitants.filter((h) => !h.eco.mort && h.p.royaume === r); return `${Math.round(g.reduce((a, h) => a + h.eco.bourse, 0) / Math.max(1, g.length))} moy., ${g.filter((h) => h.eco.faim <= 0).length} affamés, ${g.filter((h) => h.eco.bourse < 30).length} sans le sou`; };
+      const bourses = (r: string) => { const g = m.habitants.filter((h) => !h.fiche.mort && h.p.royaume === r); return `${Math.round(g.reduce((a, h) => a + h.fiche.bourse, 0) / Math.max(1, g.length))} moy., ${g.filter((h) => h.fiche.faim <= 0).length} affamés, ${g.filter((h) => h.fiche.bourse < 30).length} sans le sou`; };
       console.log(`   bourses plaines ${bourses('plaines')} · port ${bourses('port')} · montagnes ${bourses('montagnes')} · boutiques plaines ${eco.boutiques.filter((b) => b.royaume === 'plaines').map((b) => `${b.id}:${b.caisse}`).join(' ')}`);
-      const recoltants = m.habitants.filter((h) => !h.eco.mort && ['fermier', 'pêcheur', 'berger', 'bûcheron', 'carrier', 'mineur'].includes(h.p.role));
+      const recoltants = m.habitants.filter((h) => !h.fiche.mort && ['fermier', 'pêcheur', 'berger', 'bûcheron', 'carrier', 'mineur'].includes(h.p.role));
       const poule = m.habitants.find((h) => h.p.id === eco.pouleChez);
-      console.log(`   poule : ${poule ? `${poule.p.prenom} ${poule.p.nom} (${poule.p.role}, ${poule.p.grade ?? ''}, ${poule.p.royaume})${poule.eco.mort ? ' MORT' : ''}` : eco.pouleChez} · or ${or() - depart - (jour - 0) * REGLAGES.economie.ponte}`);
+      console.log(`   poule : ${poule ? `${poule.p.prenom} ${poule.p.nom} (${poule.p.role}, ${poule.p.grade ?? ''}, ${poule.p.royaume})${poule.fiche.mort ? ' MORT' : ''}` : eco.pouleChez} · or ${or() - depart - (jour - 0) * REGLAGES.economie.ponte}`);
       console.log(`   chantiers : ${soc.chantiers.liste.length} en cours (${soc.chantiers.liste.map((c) => `${c.nom} [${Object.entries(c.matieres).filter(([, n]) => n! > 0).map(([k, n]) => `${k} ${n}`).join(' ')}${c.heures > 0 ? ` ${Math.round(c.heures)} h` : ''}]`).join(' ; ')}) · ${soc.chantiers.finis} finis · maisons par stade ${[1, 2, 3].map((st) => soc.maisons.filter((m) => !m.fonction && m.stade === st).length).join('/')}`);
       console.log(`   places libres : ${['plaines', 'port', 'montagnes'].map((r) => `${r} ${soc.places.filter((p) => !p.titulaire && p.royaume === r).map((p) => `${p.role}${p.grade ? `/${p.grade}` : ''}`).join(',')}`).join(' · ')}`);
-      console.log(`   bandits : ${['camp_lac', 'camp_foret', 'camp_montagne'].map((c) => `${c.slice(5)} ${m.habitants.filter((h) => !h.eco.mort && h.p.role === 'bandit' && h.p.maison === c).length}`).join(' · ')}`);
+      console.log(`   bandits : ${['camp_lac', 'camp_foret', 'camp_montagne'].map((c) => `${c.slice(5)} ${m.habitants.filter((h) => !h.fiche.mort && h.p.role === 'bandit' && h.p.maison === c).length}`).join(' · ')}`);
       console.log(`   à la main : ${recoltants.filter((h) => h.eco.outil.palier === 0).length} récoltants sur ${recoltants.length}`);
       console.log(`   trésors ${Math.round(eco.tresors.plaines)}/${Math.round(eco.tresors.port)}/${Math.round(eco.tresors.montagnes)} · plats ${nourriture('plaines')}/${nourriture('port')}/${nourriture('montagnes')} · plaines : ${roles('plaines')} · port : ${roles('port')} · montagnes : ${roles('montagnes')}`);
       console.log(`jour ${jour} : ${Object.entries(pop).map(([k, v]) => `${k} ${v.gens} (${v.enfants} jeunes, ${v.journaliers} journ., ${v.places} places, ${v.maisons} maisons)`).join(' · ')}`);

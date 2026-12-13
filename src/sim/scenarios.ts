@@ -36,7 +36,7 @@ export function jusqua(m: Monde, jour: number, heure: number): void {
   const fin = (jour - 1) * D + (heure / 24) * D;
   while (m.horloge.t < fin) unPas(m, 1);
 }
-const vivant = (m: Monde, f: (h: Habitant) => boolean): Habitant | undefined => m.habitants.find((h) => !h.eco.mort && f(h));
+const vivant = (m: Monde, f: (h: Habitant) => boolean): Habitant | undefined => m.habitants.find((h) => !h.fiche.mort && f(h));
 /** Poser le joueur à côté de quelqu'un (ou d'un point). */
 function aCote(m: Monde, p: { x: number; y: number }): void { m.joueur.x = p.x + 0.15; m.joueur.y = p.y + 0.15; m.joueur.enHaut = null; }
 
@@ -152,10 +152,10 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => {
       jusqua(m, 1, 10);
-      const h = vivant(m, (x) => x.p.royaume === 'plaines' && x.p.role === 'fermier' && !!x.p.conjoint && m.habitants.some((y) => y.p.id === x.p.conjoint && !y.eco.mort))!;
-      h.eco.mort = true; h.eco.course = null; h.vie.cause = 'violence';
+      const h = vivant(m, (x) => x.p.royaume === 'plaines' && x.p.role === 'fermier' && !!x.fiche.conjoint && m.habitants.some((y) => y.p.id === x.fiche.conjoint && !y.fiche.mort))!;
+      h.fiche.mort = true; h.eco.course = null; h.vie.cause = 'violence';
       aCote(m, h);
-      return h.p.conjoint;
+      return h.fiche.conjoint;
     },
     promet: { quoi: 'une tombe est au conjoint', heures: 2, vrai: (m, conjoint) => m.economie.depots.liste.some((d) => d.sorte === 'tombe' && d.proprietaire === conjoint) },
   },
@@ -167,12 +167,12 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => {
       jusqua(m, 1, 9);
-      const g = vivant(m, (h) => h.p.role === 'garde' && h.p.grade === 'garde' && h.p.royaume === 'plaines' && compter(h.eco.sac, 'arme') > 0)!;
-      retirer(g.eco.sac, 'arme', compter(g.eco.sac, 'arme')); g.eco.arme = 0;
+      const g = vivant(m, (h) => h.p.role === 'garde' && h.p.grade === 'garde' && h.p.royaume === 'plaines' && compter(h.fiche.sac, 'arme') > 0)!;
+      retirer(g.fiche.sac, 'arme', compter(g.fiche.sac, 'arme')); g.fiche.arme = 0;
       aCote(m, g);
       return g.p.id;
     },
-    promet: { quoi: 'il a de nouveau une épée', heures: 8, vrai: (m, id) => compter(m.habitants.find((h) => h.p.id === id)!.eco.sac, 'arme') > 0 && !!armurerieDe(m.economie, 'plaines') },
+    promet: { quoi: 'il a de nouveau une épée', heures: 8, vrai: (m, id) => compter(m.habitants.find((h) => h.p.id === id)!.fiche.sac, 'arme') > 0 && !!armurerieDe(m.economie, 'plaines') },
   },
   {
     id: 'impot', titre: "L'impôt : la tournée de l'intendant, le soir", systeme: 'pouvoir.md',
@@ -239,7 +239,7 @@ export const SCENARIOS: Scenario[] = [
     preparer: (m) => {
       jusqua(m, 1, 10);
       const g = vivant(m, (h) => h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde')!;
-      m.joueur.etoiles.plaines = 1; m.joueur.fauteLe.plaines = 1; m.joueur.bourse = 40; ajouter(m.joueur.sac, 'buche', 4);
+      m.joueur.fiche.etoiles.plaines = 1; m.joueur.fiche.fauteLe.plaines = 1; m.joueur.fiche.bourse = 40; ajouter(m.joueur.fiche.sac, 'buche', 4);
       m.joueur.x = g.x + 1.2; m.joueur.y = g.y; g.regard = [1, 0]; g.chemin = [];
       return null;
     },
@@ -271,7 +271,7 @@ export const SCENARIOS: Scenario[] = [
       jusqua(m, 1, 8.5);
       const a = m.terrain.arbres.find((x) => x.sorte === 0 && Math.hypot(x.x - 85, x.y - 66) < 14 && (() => { m.joueur.x = x.x + x.r + 0.12; m.joueur.y = x.y; return recolteIci(m) === 'buche'; })());
       if (!a) m.terrain.arbres.find((x) => x.sorte === 0 && (() => { m.joueur.x = x.x + x.r + 0.12; m.joueur.y = x.y; return recolteIci(m) === 'buche'; })());
-      ajouter(m.joueur.sac, 'biere', 2); m.joueur.bourse = 12;
+      ajouter(m.joueur.fiche.sac, 'biere', 2); m.joueur.fiche.bourse = 12;
       return null;
     },
     promet: { quoi: 'on peut récolter ici', heures: 1, vrai: (m) => recolteIci(m) === 'buche' },
@@ -311,7 +311,7 @@ export const SCENARIOS: Scenario[] = [
     preparer: (m) => { jusqua(m, 1, 9); m.joueur.x = 35.4; m.joueur.y = 22.9; m.joueur.enHaut = null; return null; },
     promet: {
       quoi: 'les bergers de la combe gardent leur bergerie', heures: 4,
-      vrai: (m) => m.habitants.some((h) => !h.eco.mort && h.p.travail === 'prairie de la combe' && Math.hypot(h.x - 34.5, h.y - 21.4) < 1.6),
+      vrai: (m) => m.habitants.some((h) => !h.fiche.mort && h.p.travail === 'prairie de la combe' && Math.hypot(h.x - 34.5, h.y - 21.4) < 1.6),
     },
   },
   {
@@ -373,7 +373,7 @@ export const SCENARIOS: Scenario[] = [
       const a = m.terrain.decors.filter((d) => d.type === 'antre').sort((p, q) => Math.hypot(p.x - 66, p.y - 36.3) - Math.hypot(q.x - 66, q.y - 36.3))[0];
       const x = sortirUnMonstre(m, a)!;
       // Il s'approche de celui qui travaille le plus près (et le joueur regarde de plus loin).
-      const w = m.habitants.filter((h) => !h.eco.mort && h.p.role !== 'garde' && /^travaille/.test(h.intention?.activite ?? '')).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
+      const w = m.habitants.filter((h) => !h.fiche.mort && h.p.role !== 'garde' && /^travaille/.test(h.intention?.activite ?? '')).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
       if (w && Math.hypot(w.x - a.x, w.y - a.y) < 7) {
         const d = Math.hypot(w.x - a.x, w.y - a.y), k = Math.max(0, (d - 2) / d);
         const p = pointPraticable(m.navigation, a.x + (w.x - a.x) * k, a.y + (w.y - a.y) * k, 1);
@@ -398,7 +398,7 @@ export const SCENARIOS: Scenario[] = [
       m.joueur.x = t.porte[0] + 0.6; m.joueur.y = t.porte[1] + 0.4; m.joueur.enHaut = null;
       return [t.x, t.y];
     },
-    promet: { quoi: 'un garde veille en haut de la tour', heures: 4, vrai: (m, p: [number, number]) => m.habitants.some((h) => !h.eco.mort && h.p.role === 'garde' && Math.hypot(h.x - p[0], h.y - p[1]) < 0.6) },
+    promet: { quoi: 'un garde veille en haut de la tour', heures: 4, vrai: (m, p: [number, number]) => m.habitants.some((h) => !h.fiche.mort && h.p.role === 'garde' && Math.hypot(h.x - p[0], h.y - p[1]) < 0.6) },
   },
   {
     id: 'nuit', titre: 'La nuit : les lanternes et le brasero de la place', systeme: 'monde.md',
@@ -428,7 +428,7 @@ export const SCENARIOS: Scenario[] = [
       if (b) { m.joueur.x = b.point[0] + 0.2; m.joueur.y = b.point[1]; m.joueur.enHaut = null; }
       return b ?? null;
     },
-    promet: { quoi: 'creuser rapporte l\'or du butin', heures: 1, vrai: (m, b) => { if (!b) return false; const d = depotIci(m); if (!d || d !== b) return false; const avant = m.joueur.bourse; utiliserDepot(m, d); return m.joueur.bourse > avant; } },
+    promet: { quoi: 'creuser rapporte l\'or du butin', heures: 1, vrai: (m, b) => { if (!b) return false; const d = depotIci(m); if (!d || d !== b) return false; const avant = m.joueur.fiche.bourse; utiliserDepot(m, d); return m.joueur.fiche.bourse > avant; } },
   },
   {
     id: 'decouverte', titre: 'La carte qui se découvre : un panneau, un camp caché', systeme: 'monde.md',

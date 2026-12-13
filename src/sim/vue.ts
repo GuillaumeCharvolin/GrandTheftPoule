@@ -38,7 +38,7 @@ export function dansLeChamp(o: { x: number; y: number; regard: Pt }, d: number, 
 
 /** Un PNJ est-il en état de voir (éveillé, debout) ? */
 export const peutVoir = (m: Monde, h: Habitant): boolean =>
-  !h.eco.mort && h.intention?.activite !== 'dort' && !(h.vie.koJusqua !== null && m.horloge.t < h.vie.koJusqua);
+  !h.fiche.mort && h.intention?.activite !== 'dort' && !(h.fiche.koJusqua !== null && m.horloge.t < h.fiche.koJusqua);
 
 /** Ce PNJ voit-il ce point ? (Après les tests de déc. 2026 :) la nuit, on ne voit que ce qui est éclairé (ou tout contre soi) ;
  *  en hauteur (une tour, un guet, un point de vue), on voit loin et par-dessus les murs, mais pas dans les maisons. */
@@ -65,7 +65,7 @@ export function quiEstDevant(m: Monde, portee: number, devantSeulement = false):
   const j = m.joueur;
   let best: Habitant | null = null, score = Infinity;
   for (const h of m.habitants) {
-    if (h.eco.mort) continue;
+    if (h.fiche.mort) continue;
     const dx = h.x - j.x, dy = h.y - j.y, d = Math.hypot(dx, dy);
     if (d >= portee || (devantSeulement && d > 0.05 && dx * j.regard[0] + dy * j.regard[1] < 0)) continue;
     const s = d + (dx * j.regard[0] + dy * j.regard[1] < 0 ? portee : 0);

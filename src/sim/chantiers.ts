@@ -71,7 +71,7 @@ const sourceDe = (eco: Economie, c: Chantier, k: IdObjet): Boutique | undefined 
   eco.boutiques.filter((b) => b.royaume === c.royaume && (b.marche || b.vend.includes(k)) && (b.stock[k] ?? 0) > 0 && !b.etalDuJoueur)
     .sort((a, b) => Math.hypot(a.point[0] - c.point[0], a.point[1] - c.point[1]) - Math.hypot(b.point[0] - c.point[0], b.point[1] - c.point[1]))[0];
 /** Ses ouvriers (embauchés à la louée, jusqu'à ce qu'il soit fini). */
-export const ouvriersDe = (c: Chantier, habitants: Habitant[]): Habitant[] => habitants.filter((h) => h.vie.chantier?.id === c.id && !h.eco.mort);
+export const ouvriersDe = (c: Chantier, habitants: Habitant[]): Habitant[] => habitants.filter((h) => h.vie.chantier?.id === c.id && !h.fiche.mort);
 /** Combien d'ouvriers il cherche : tous quand les matières sont là, un seul (pour aller les chercher) quand elles s'achètent dans le royaume. */
 export function bras(eco: Economie, c: Chantier): number {
   if (pret(c)) return Math.max(1, Math.min(C.ouvriers, Math.ceil(c.heures / 10)));
@@ -106,7 +106,7 @@ export function avancerChantiers(ch: Chantiers, eco: Economie, habitants: Habita
     // Arrivé au chantier, l'ouvrier pose ce qu'il a rapporté, et rend ce qui reste de l'argent qu'il a pris.
     for (const h of ouvriers.filter(ici)) {
       const v = h.vie.chantier!;
-      for (const [k, n] of Object.entries(v.rapporte) as [IdObjet, number][]) { const m = Math.min(n, compter(h.eco.sac, k)); if (m > 0) { retirer(h.eco.sac, k, m); b.stock[k] = (b.stock[k] ?? 0) + m; } delete v.rapporte[k]; }
+      for (const [k, n] of Object.entries(v.rapporte) as [IdObjet, number][]) { const m = Math.min(n, compter(h.fiche.sac, k)); if (m > 0) { retirer(h.fiche.sac, k, m); b.stock[k] = (b.stock[k] ?? 0) + m; } delete v.rapporte[k]; }
       if (v.porte > 0 && !h.eco.course) { b.caisse += v.porte; v.porte = 0; }
       // Il a trouvé une place entre-temps : ce qu'il portait est rendu, le chantier le libère.
       if (h.p.role !== 'journalier' && v.porte === 0) h.vie.chantier = null;
@@ -131,9 +131,9 @@ export function avancerChantiers(ch: Chantiers, eco: Economie, habitants: Habita
     // Le travail : de 8 h à la fin de la journée, sur place, quand les matières sont là ; payé à l'heure par la caisse.
     if (pret(c) && h24 >= 8 && h24 < REGLAGES.journee.finTravail) for (const h of aLOuvrage()) {
       if (b.caisse < C.paieHeure || c.heures <= 0) break;
-      c.heures -= vitesse(h.vie.traits, h.eco.outil.palier);
+      c.heures -= vitesse(h.fiche.traits, h.eco.outil.palier);
       if (h.eco.outil.palier > 0) { h.eco.outil.usure -= 1; if (h.eco.outil.usure <= 0) h.eco.outil = { palier: 0, usure: 0 }; }
-      b.caisse -= C.paieHeure; h.eco.bourse += C.paieHeure; h.eco.gagne += C.paieHeure;
+      b.caisse -= C.paieHeure; h.fiche.bourse += C.paieHeure; h.eco.gagne += C.paieHeure;
     }
     if (pret(c) && c.heures <= 0) {
       for (const h of habitants) if (h.vie.chantier?.id === c.id) { b.caisse += h.vie.chantier.porte; h.vie.chantier = null; }
@@ -155,8 +155,8 @@ export function travaillerUneHeure(c: Chantier, traits: string[], palier: number
 
 /** Faut-il agrandir sa maison ? (le propriétaire, avec son épargne ; décidé : « épargner, améliorer sa maison ») */
 export const veutAgrandir = (h: Habitant, budget: number): boolean => {
-  if (aLeTrait(h.vie.traits, 'dépensier')) return h.eco.bourse >= budget * 2.5;
-  return h.eco.bourse >= budget + REGLAGES.economie.paie * (aLeTrait(h.vie.traits, 'économe') ? 2 : 5);
+  if (aLeTrait(h.fiche.traits, 'dépensier')) return h.fiche.bourse >= budget * 2.5;
+  return h.fiche.bourse >= budget + REGLAGES.economie.paie * (aLeTrait(h.fiche.traits, 'économe') ? 2 : 5);
 };
 
 export function noter(ch: Chantiers, horloge: Horloge, texte: string): void {

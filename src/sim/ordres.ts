@@ -76,7 +76,7 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
   if (aDonner.length && (candidat || aDonner.some((x) => x.place!.role === 'noblesse' && h.p.role !== 'noblesse' && ageDe(h, m.horloge) >= REGLAGES.vie.ageAdulte)))
     res.push({ texte: '📋 Lui donner une place', choix: aDonner.filter((x) => candidat || x.place!.role === 'noblesse').map((x): Ordre => {
       const pl = x.place!, garde = pl.role === 'garde';
-      const sansArme = garde && compter(h.eco.sac, 'arme') === 0 && !((armurerieDe(m.economie, r)?.stock.arme ?? 0) > 0);
+      const sansArme = garde && compter(h.fiche.sac, 'arme') === 0 && !((armurerieDe(m.economie, r)?.stock.arme ?? 0) > 0);
       return { texte: `${x.texte}${pl.grade ? ` (${pl.grade})` : ''}`, raison: sansArme ? 'il lui faut une épée (l’armurerie est vide)' : garde && ageDe(h, m.horloge) < REGLAGES.vie.ageGarde ? 'trop jeune pour la garde' : null,
         faire: () => {
           const avant = soc.places.find((p) => p.titulaire === h.p.id);
@@ -88,7 +88,7 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
         } };
     }) });
   // Le roi à un banni (décidé : il peut pardonner).
-  if (roi && (h.vie.recherche[r] ?? 0) >= 3) res.push({ texte: '🕊 Pardonner', choix: [{ texte: `Pardonner ${h.p.prenom} (il n'est plus banni de ${r})`, raison: null, faire: () => { h.vie.recherche[r] = 0; return `Tu pardonnes ${h.p.prenom}.`; } }] });
+  if (roi && (h.fiche.etoiles[r] ?? 0) >= 3) res.push({ texte: '🕊 Pardonner', choix: [{ texte: `Pardonner ${h.p.prenom} (il n'est plus banni de ${r})`, raison: null, faire: () => { h.fiche.etoiles[r] = 0; return `Tu pardonnes ${h.p.prenom}.`; } }] });
   return res;
 }
 

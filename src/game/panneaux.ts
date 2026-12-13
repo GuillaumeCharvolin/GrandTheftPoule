@@ -33,7 +33,7 @@ export class PanneauEchange {
     const W = 640, H = 420, x0 = (s.scale.width - W) / 2, y0 = (s.scale.height - H) / 2;
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x2b2116, 0.94).setOrigin(0).setStrokeStyle(2, 0xc9b98f));
     this.c.add(s.add.text(x0 + 16, y0 + 12, `${b.nom}`, { fontFamily: 'DejaVu Serif, serif', fontSize: '18px', color: '#f6d28a', fontStyle: 'bold' }));
-    this.c.add(s.add.text(x0 + W - 16, y0 + 14, `ta bourse : 🥚 ${oeufs(m.joueur.bourse)}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(1, 0));
+    this.c.add(s.add.text(x0 + W - 16, y0 + 14, `ta bourse : 🥚 ${oeufs(m.joueur.fiche.bourse)}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(1, 0));
     this.c.add(s.add.text(x0 + 16, y0 + 44, 'Acheter (clic : 1 · Maj + clic : 10)', { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
     this.c.add(s.add.text(x0 + W / 2 + 8, y0 + 44, 'Vendre (ce que la boutique achète)', { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
     const ligne = (x: number, y: number, texte: string, ok: boolean, action: (n: number) => void) => {
@@ -47,7 +47,7 @@ export class PanneauEchange {
     if (!enVente.length) this.c.add(s.add.text(x0 + 16, y, 'Rien à vendre pour le moment.', { fontFamily: POLICE, fontSize: '13px', color: '#9a8f7c' }));
     for (const id of enVente.slice(0, 11)) {
       const p = prixPourAcheter(m, b, id), o = OBJETS[id];
-      ligne(x0 + 16, y, `${o.icone} ${o.nom} · ${oeufs(p)} (${b.stock[id]})`, m.joueur.bourse >= p, (n) => {
+      ligne(x0 + 16, y, `${o.icone} ${o.nom} · ${oeufs(p)} (${b.stock[id]})`, m.joueur.fiche.bourse >= p, (n) => {
         const k = acheterJoueur(m, b, id, n);
         this.dire(k ? `Tu achètes ${k} ${nomObjet(id).nom} (${oeufs(k * p)}).` : "Pas assez d'œufs d'or, ou plus de place dans ton sac.");
       });
@@ -55,10 +55,10 @@ export class PanneauEchange {
     }
     // Ce qu'on peut lui vendre.
     y = y0 + 68;
-    const aVendre = [...new Set(m.joueur.sac.cases.filter((c) => c && b.achete.includes(c.id)).map((c) => c!.id))];
+    const aVendre = [...new Set(m.joueur.fiche.sac.cases.filter((c) => c && b.achete.includes(c.id)).map((c) => c!.id))];
     if (!aVendre.length) this.c.add(s.add.text(x0 + W / 2 + 8, y, "Tu n'as rien que cette boutique achète.", { fontFamily: POLICE, fontSize: '13px', color: '#9a8f7c', wordWrap: { width: W / 2 - 24 } }));
     for (const id of aVendre.slice(0, 11)) {
-      const p = prixPourVendre(m, b, id), o = OBJETS[id], n = m.joueur.sac.cases.reduce((a, c) => a + (c && c.id === id ? c.n : 0), 0);
+      const p = prixPourVendre(m, b, id), o = OBJETS[id], n = m.joueur.fiche.sac.cases.reduce((a, c) => a + (c && c.id === id ? c.n : 0), 0);
       ligne(x0 + W / 2 + 8, y, `${o.icone} ${o.nom} ×${n} · ${oeufs(p)}`, b.caisse >= p, (k) => {
         const v = vendreJoueur(m, b, id as IdObjet, k);
         this.dire(v ? `Tu vends ${v} ${nomObjet(id as IdObjet).nom} (${oeufs(v * p)}).` : "La boutique n'a plus de quoi payer, ou n'en veut plus.");
@@ -68,7 +68,7 @@ export class PanneauEchange {
     // Les commandes de l'ardoise à livrer ici (v0.6).
     let yc = y0 + H - 52;
     for (const c of commandesDuJoueur(m, b)) {
-      const o = OBJETS[c.objet], n = Math.min(c.n, compter(m.joueur.sac, c.objet));
+      const o = OBJETS[c.objet], n = Math.min(c.n, compter(m.joueur.fiche.sac, c.objet));
       ligne(x0 + 16, yc, `📦 Livrer la commande : ${o.icone} ${o.nom} ${n}/${c.n} · ${oeufs(c.prixUnite)} pièce`, n > 0, () => {
         const k = livrerJoueur(m, c);
         this.dire(k ? `Tu livres ${k} ${o.nom} (${oeufs(k * c.prixUnite)}).${c.n > 0 ? ` Il en manque encore ${c.n}.` : ' Commande remplie !'}` : "La boutique n'a plus de quoi payer.");
@@ -95,7 +95,7 @@ export class PanneauArdoise {
     const jour = lireHeure(m.horloge).jour;
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x23272a, 0.96).setOrigin(0).setStrokeStyle(3, 0x8a6a3e));
     this.c.add(s.add.text(x0 + 16, y0 + 12, "L'ardoise de la taverne", { fontFamily: 'DejaVu Serif, serif', fontSize: '18px', color: '#f3ecd9', fontStyle: 'bold' }));
-    this.c.add(s.add.text(x0 + W - 16, y0 + 14, `ta bourse : 🥚 ${oeufs(m.joueur.bourse)}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(1, 0));
+    this.c.add(s.add.text(x0 + W - 16, y0 + 14, `ta bourse : 🥚 ${oeufs(m.joueur.fiche.bourse)}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(1, 0));
     this.c.add(s.add.text(x0 + 16, y0 + 40, m.poule.cherchee === this.royaume ? '🐔 Le roi cherche sa poule : qui la lui rendra fera un haut fait.' : `📋 On la lit toute la journée ; les commandes et les places se prennent à la louée, chaque matin de 7 h à 8 h ${estLaLouee(m.horloge) ? '(c\'est maintenant !)' : `(il est ${Math.floor(lireHeure(m.horloge).heure)} h : reviens demain matin, ou N pour attendre)`}.`, { fontFamily: POLICE, fontSize: '12px', color: m.poule.cherchee === this.royaume ? '#f6d28a' : estLaLouee(m.horloge) ? '#9fd48a' : '#e6c98a' }));
     const ligne = (x: number, y: number, texte: string, raison: string | null, action: () => string, largeur: number) => {
       const t = s.add.text(x, y, texte + (raison ? `\n   (${raison})` : ''), { fontFamily: POLICE, fontSize: '13px', color: raison ? '#8f887a' : '#ffffff', backgroundColor: raison ? undefined : '#3b3f42', padding: { x: 6, y: 3 }, wordWrap: { width: largeur } });
@@ -159,7 +159,7 @@ export class PanneauSac {
   }
   fermer(): void { this.c.destroy(); }
   dessiner(): void {
-    const { s, m } = this, sac = m.joueur.sac;
+    const { s, m } = this, sac = m.joueur.fiche.sac;
     this.c.removeAll(true);
     const cols = 6, cote = 58, gap = 6, rangs = Math.ceil(capacite(sac.taille) / cols);
     const W = cols * (cote + gap) + 40, H = rangs * (cote + gap) + 132;
@@ -167,10 +167,10 @@ export class PanneauSac {
     const noms: Record<string, string> = { poches: 'tes poches', besace: 'ta besace', sac: 'ton sac', sac_marchand: 'ton sac de marchand' };
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x2b2116, 0.94).setOrigin(0).setStrokeStyle(2, 0xc9b98f));
     this.c.add(s.add.text(x0 + 16, y0 + 12, `Le sac : ${noms[sac.taille]} (${capacite(sac.taille)} cases)`, { fontFamily: 'DejaVu Serif, serif', fontSize: '17px', color: '#f6d28a', fontStyle: 'bold' }));
-    this.c.add(s.add.text(x0 + 16, y0 + 40, `🥚 ${oeufs(m.joueur.bourse)} (la bourse : les œufs d'or ne prennent pas de place)`, { fontFamily: POLICE, fontSize: '13px', color: '#fff' }));
+    this.c.add(s.add.text(x0 + 16, y0 + 40, `🥚 ${oeufs(m.joueur.fiche.bourse)} (la bourse : les œufs d'or ne prennent pas de place)`, { fontFamily: POLICE, fontSize: '13px', color: '#fff' }));
     // Ce qu'on a en main (après les tests de la V2 : « comment équiper un outil ? ») : le meilleur outil du sac, et l'épée.
     const pal = meilleurOutil(sac), outil = (['', 'outil', 'outil_pierre', 'outil_fer'] as const)[pal];
-    const epee = compter(sac, 'arme') > 0 ? `🗡 épée (encore ~${m.joueur.arme} coups)` : '🗡 pas d\'épée (à mains nues)';
+    const epee = compter(sac, 'arme') > 0 ? `🗡 épée (encore ~${m.joueur.fiche.arme} coups)` : '🗡 pas d\'épée (à mains nues)';
     this.c.add(s.add.text(x0 + 16, y0 + 60, `Équipé : ${outil ? `${OBJETS[outil].icone} ${OBJETS[outil].nom} (le meilleur de ton sac : tu t'en sers tout seul)` : '✋ pas d\'outil (à la main, lentement)'} · ${epee}`, { fontFamily: POLICE, fontSize: '12px', color: '#d8c9a8', wordWrap: { width: W - 32 } }));
     sac.cases.forEach((c, i) => {
       const x = x0 + 20 + (i % cols) * (cote + gap), y = y0 + 90 + Math.floor(i / cols) * (cote + gap);
@@ -186,10 +186,10 @@ export class PanneauSac {
         if (c.id === 'biere') { this.dire(boire(m)); this.dessiner(); return; }
         const avant = c.id;
         // On mange d'abord ce sur quoi on a cliqué.
-        const autres = m.joueur.sac.cases.map((x) => x);
-        m.joueur.sac.cases = m.joueur.sac.cases.map((x) => (x && x.id === avant ? x : null));
-        const mange = manger(m.joueur);
-        m.joueur.sac.cases = autres.map((x) => (x && x.n > 0 ? x : null));
+        const autres = m.joueur.fiche.sac.cases.map((x) => x);
+        m.joueur.fiche.sac.cases = m.joueur.fiche.sac.cases.map((x) => (x && x.id === avant ? x : null));
+        const mange = manger(m.joueur.fiche);
+        m.joueur.fiche.sac.cases = autres.map((x) => (x && x.n > 0 ? x : null));
         this.dire(mange ? `Tu manges : ${OBJETS[mange].nom}.` : '');
         this.dessiner();
       });

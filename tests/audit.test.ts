@@ -13,26 +13,26 @@ import { engager } from '../src/sim/combat';
 
 const respirer = () => new Promise((r) => setTimeout(r, 0));
 const D = REGLAGES.dureeJournee;
-const or = (m: Monde) => Object.values(ouEstLOr(m.economie, m.habitants)).reduce((a, b) => a + b, 0) + m.joueur.bourse;
+const or = (m: Monde) => Object.values(ouEstLOr(m.economie, m.habitants)).reduce((a, b) => a + b, 0) + m.joueur.fiche.bourse;
 
 function verifier(m: Monde, depart: number, jours: number): string[] {
   const pb: string[] = [], t = m.horloge.t, soc = m.societe;
   const fini = (x: number) => Number.isFinite(x);
   for (const h of m.habitants) {
-    if (h.eco.mort) continue;
-    if (![h.x, h.y, h.eco.bourse, h.eco.faim, h.vie.pv].every(fini)) pb.push(`nombre cassé : ${h.p.id}`);
-    if (h.eco.bourse < 0) pb.push(`bourse négative : ${h.p.id} ${h.eco.bourse}`);
-    if (h.vie.prisonnier && h.vie.prisonnier.jusqua < t - D / 24) pb.push(`prisonnier oublié : ${h.p.id}`);
-    if (h.vie.mission?.loin && !soc.guerre.raids.some((r) => r.troupe.includes(h.p.id)) && !m.habitants.some((y) => y.vie.prisonnier?.escorte === h.p.id)) pb.push(`mission de raid sans raid : ${h.p.id}`);
+    if (h.fiche.mort) continue;
+    if (![h.x, h.y, h.fiche.bourse, h.fiche.faim, h.fiche.pv].every(fini)) pb.push(`nombre cassé : ${h.p.id}`);
+    if (h.fiche.bourse < 0) pb.push(`bourse négative : ${h.p.id} ${h.fiche.bourse}`);
+    if (h.fiche.prisonnier && h.fiche.prisonnier.jusqua < t - D / 24) pb.push(`prisonnier oublié : ${h.p.id}`);
+    if (h.vie.mission?.loin && !soc.guerre.raids.some((r) => r.troupe.includes(h.p.id)) && !m.habitants.some((y) => y.fiche.prisonnier?.escorte === h.p.id)) pb.push(`mission de raid sans raid : ${h.p.id}`);
     const c = h.vie.reaction?.cible;
-    if (c && c !== 'joueur') { const y = m.habitants.find((x) => x.p.id === c); if (!y || y.eco.mort) pb.push(`se bat contre un mort : ${h.p.id} → ${c}`); }
+    if (c && c !== 'joueur') { const y = m.habitants.find((x) => x.p.id === c); if (!y || y.fiche.mort) pb.push(`se bat contre un mort : ${h.p.id} → ${c}`); }
   }
   for (const b of m.economie.boutiques) { if (!fini(b.caisse) || b.caisse < 0) pb.push(`caisse cassée : ${b.id} ${b.caisse}`); for (const [k, n] of Object.entries(b.stock)) if ((n ?? 0) < 0) pb.push(`stock négatif : ${b.id} ${k}`); }
   for (const [r, v] of Object.entries(m.economie.tresors)) if (!fini(v) || v < 0) pb.push(`trésor cassé : ${r} ${v}`);
   const total = or(m), attendu = depart + jours * REGLAGES.economie.ponte;
   if (total !== attendu) pb.push(`l'or : ${total} au lieu de ${attendu}`);
   const p = m.economie.pouleChez;
-  if (p !== 'joueur' && !p.startsWith('royaume:')) { const h = m.habitants.find((x) => x.p.id === p); if (!h || h.eco.mort) pb.push(`la poule chez un mort : ${p}`); }
+  if (p !== 'joueur' && !p.startsWith('royaume:')) { const h = m.habitants.find((x) => x.p.id === p); if (!h || h.fiche.mort) pb.push(`la poule chez un mort : ${p}`); }
   for (const pl of soc.places) if (pl.role === 'noblesse' && pl.grade === 'roi' && !pl.titulaire && t - pl.libreDepuis * D > D * 2) pb.push(`trône vide depuis plus d'un jour : ${pl.royaume}`);
   // Les places : un titulaire vivant, du bon rôle ; personne ne tient deux places.
   const tenues = new Map<string, number>();
@@ -40,23 +40,23 @@ function verifier(m: Monde, depart: number, jours: number): string[] {
     if (!pl.titulaire || pl.titulaire === 'joueur') continue;
     tenues.set(pl.titulaire, (tenues.get(pl.titulaire) ?? 0) + 1);
     const h = m.habitants.find((x) => x.p.id === pl.titulaire);
-    if (!h || (h.eco.mort && h.vie.enterre)) pb.push(`place tenue par un mort : ${pl.role} ${pl.royaume}`);
+    if (!h || (h.fiche.mort && h.vie.enterre)) pb.push(`place tenue par un mort : ${pl.role} ${pl.royaume}`);
     else if (h.p.role !== pl.role) pb.push(`place d'un autre rôle : ${pl.role} tenue par un ${h.p.role}`);
   }
   for (const [id, n] of tenues) if (n > 1) pb.push(`deux places pour une personne : ${id}`);
   // Les boutiques et les étals : des tenanciers vivants ; un étal a son marchand.
   for (const b of m.economie.boutiques) {
-    if (b.tenanciers.some((h) => h.eco.mort && h.vie.enterre)) pb.push(`un mort tient une boutique : ${b.id}`);
+    if (b.tenanciers.some((h) => h.fiche.mort && h.vie.enterre)) pb.push(`un mort tient une boutique : ${b.id}`);
     for (const id of Object.keys(b.heures ?? {})) if (!b.tenanciers.some((h) => h.p.id === id)) pb.push(`des heures pour qui n'y travaille plus : ${b.id}`);
-    if (b.proprio && ((b.proprio.eco.mort && b.proprio.vie.enterre) || b.proprio.p.role !== 'marchand')) pb.push(`un étal sans marchand : ${b.id}`);
+    if (b.proprio && ((b.proprio.fiche.mort && b.proprio.vie.enterre) || b.proprio.p.role !== 'marchand')) pb.push(`un étal sans marchand : ${b.id}`);
   }
   // Les maisons : un propriétaire vivant (ou personne, ou le joueur).
-  for (const x of soc.maisons) if (x.proprietaire && x.proprietaire !== 'joueur' && !x.fonction) { const h = m.habitants.find((y) => y.p.id === x.proprietaire); if (!h || (h.eco.mort && h.vie.enterre)) pb.push(`maison d'un mort : ${x.id}`); }
+  for (const x of soc.maisons) if (x.proprietaire && x.proprietaire !== 'joueur' && !x.fonction) { const h = m.habitants.find((y) => y.p.id === x.proprietaire); if (!h || (h.fiche.mort && h.vie.enterre)) pb.push(`maison d'un mort : ${x.id}`); }
   // Les couples : réciproques.
-  for (const h of m.habitants) if (!h.eco.mort && h.p.conjoint) { const c = m.habitants.find((y) => y.p.id === h.p.conjoint); if (!c || c.eco.mort || c.p.conjoint !== h.p.id) pb.push(`couple à sens unique : ${h.p.id}`); }
+  for (const h of m.habitants) if (!h.fiche.mort && h.fiche.conjoint) { const c = m.habitants.find((y) => y.p.id === h.fiche.conjoint); if (!c || c.fiche.mort || c.fiche.conjoint !== h.p.id) pb.push(`couple à sens unique : ${h.p.id}`); }
   // Personne ne reste en panne : une intention qui demande d'aller quelque part, sans chemin, loin de son but.
   for (const h of m.habitants) {
-    if (h.eco.mort || !h.intention?.vers.length || h.chemin.length || h.aCalculer) continue;
+    if (h.fiche.mort || !h.intention?.vers.length || h.chemin.length || h.aCalculer) continue;
     const v = h.intention.vers[h.etape] ?? h.intention.vers[0];
     if (Math.hypot(v[0] - h.x, v[1] - h.y) > 3 && !h.intention.tournee) (h as unknown as { _panne?: number })._panne = ((h as unknown as { _panne?: number })._panne ?? 0) + 1;
     else (h as unknown as { _panne?: number })._panne = 0;
@@ -79,10 +79,10 @@ it(`${JOURS} jours avec une guerre : rien ne se casse`, async () => {
     await respirer();
     while (m.horloge.t < (jour + 0.4) * D) {
       // La portée des coups : on vérifie la distance quand un coup part.
-      const avant = new Map(m.habitants.map((h) => [h.p.id, h.vie.pv]));
+      const avant = new Map(m.habitants.map((h) => [h.p.id, h.fiche.pv]));
       unPas(m, 1);
       for (const h of m.habitants) {
-        if ((avant.get(h.p.id) ?? 0) <= h.vie.pv) continue;
+        if ((avant.get(h.p.id) ?? 0) <= h.fiche.pv) continue;
         const qui = m.habitants.find((x) => x.vie.reaction?.cible === h.p.id && x.vie.reaction.dernierCoup === m.horloge.t);
         if (qui) { coups++; if (Math.hypot(qui.x - h.x, qui.y - h.y) > REGLAGES.loi.allonge + 1e-6) loin++; }
       }
@@ -109,13 +109,13 @@ it('le joueur roi capturé dans un raid perd sa couronne ; frapper un ennemi en 
   g.x = m.joueur.x + 0.1; g.y = m.joueur.y; g.chemin = []; m.joueur.regard = [1, 0];
   m.joueur.dernierCoup = -99;
   frapper(m);
-  expect(m.joueur.etoiles.plaines ?? 0).toBe(0);
+  expect(m.joueur.fiche.etoiles.plaines ?? 0).toBe(0);
   // Un raid pour capturer le roi (le joueur) : la troupe vient à lui et le prend.
   expect(partir(m, 'montagnes', 'plaines', 'roi')).toBeNull();
-  for (let k = 0; k < 2400 && !m.joueur.prisonnier && !m.joueur.mort; k++) { avancer(m, 0.25, 0, 0); if (k % 200 === 0) await respirer(); }
+  for (let k = 0; k < 2400 && !m.joueur.fiche.prisonnier && !m.joueur.fiche.mort; k++) { avancer(m, 0.25, 0, 0); if (k % 200 === 0) await respirer(); }
   console.log(m.societe.guerre.journal.join('\n'));
-  expect(m.joueur.prisonnier || m.joueur.mort).toBeTruthy();
-  if (m.joueur.prisonnier) {
+  expect(m.joueur.fiche.prisonnier || m.joueur.fiche.mort).toBeTruthy();
+  if (m.joueur.fiche.prisonnier) {
     expect(m.joueur.place).toBeNull();
     const pl = m.societe.places.find((p) => p.role === 'noblesse' && p.grade === 'roi' && p.royaume === 'plaines')!;
     expect(pl.titulaire).not.toBe('joueur');
@@ -130,7 +130,7 @@ it('un combat entre PNJ se fait au contact', async () => {
   b.x = a.x + 0.8; b.y = a.y; b.chemin = [];
   engager(m, a, b, 'battre', 'test');
   let premier = -1;
-  for (let k = 0; k < 400 && premier < 0; k++) { const pv = b.vie.pv; unPas(m, 0.25); if (b.vie.pv < pv) premier = Math.hypot(a.x - b.x, a.y - b.y); }
+  for (let k = 0; k < 400 && premier < 0; k++) { const pv = b.fiche.pv; unPas(m, 0.25); if (b.fiche.pv < pv) premier = Math.hypot(a.x - b.x, a.y - b.y); }
   console.log(`premier coup à ${premier.toFixed(3)} (allonge ${REGLAGES.loi.allonge})`);
   expect(premier).toBeGreaterThan(0);
   expect(premier).toBeLessThanOrEqual(REGLAGES.loi.allonge + 1e-6);
@@ -159,10 +159,10 @@ it('le joueur garde est payé par le capitaine, qui vient le trouver', async () 
   if (avant) { avant.p.role = 'journalier'; avant.p.grade = null; }
   pl.titulaire = 'joueur'; m.joueur.place = { place: pl, point: [m.joueur.x, m.joueur.y], nom: 'la garde' };
   m.joueur.aSonPoste = 2;
-  const b0 = m.joueur.bourse;
+  const b0 = m.joueur.fiche.bourse;
   while (m.horloge.t < D * 1.6) { avancer(m, 0.5, 0, 0); m.joueur.aSonPoste = Math.max(m.joueur.aSonPoste, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   console.log(m.evenements.filter((e) => /paie|capitaine/.test(e)).join('\n'));
-  expect(m.joueur.bourse).toBeGreaterThan(b0);
+  expect(m.joueur.fiche.bourse).toBeGreaterThan(b0);
 }, 300_000);
 
 it('le joueur monte en grade comme les autres, et ne tient jamais deux places', async () => {
@@ -182,7 +182,7 @@ it('le joueur monte en grade comme les autres, et ne tient jamais deux places', 
   const audessus = soc.places.find((p) => p.role === 'garde' && p.royaume === 'plaines' && p.grade === grades[i - 1])!;
   const h = m.habitants.find((x) => x.p.id === audessus.titulaire);
   for (const p of soc.places) if (p !== p2 && p.role === 'garde' && p.royaume === 'plaines' && p.grade === p2.grade && p.titulaire && p.titulaire !== 'joueur') { const o = m.habitants.find((x) => x.p.id === p.titulaire); if (o) { o.p.role = 'journalier'; o.p.grade = null; } p.titulaire = null; }
-  if (h) { h.eco.mort = true; }
+  if (h) { h.fiche.mort = true; }
   while (m.horloge.t < D * 1.3) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   console.log(m.societe.journal.filter((l) => l.includes('naufragé')).join('\n'));
   expect(m.joueur.place?.place.grade).toBe(grades[i - 1]);
@@ -192,16 +192,16 @@ it('le joueur monte en grade comme les autres, et ne tient jamais deux places', 
 it("la tombe : ce qu'un mort portait reste là ; son héritier vient le chercher", async () => {
   const m = creerMonde(), soc = m.societe;
   while (m.horloge.t < D * 0.45) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  const h = m.habitants.find((x) => !x.eco.mort && x.p.conjoint && x.eco.bourse > 20 && x.p.role !== 'noblesse')!;
-  const conj = m.habitants.find((x) => x.p.id === h.p.conjoint)!;
-  const b0 = h.eco.bourse, c0 = conj.eco.bourse;
-  h.eco.mort = true; h.vie.cause = 'violence';
+  const h = m.habitants.find((x) => !x.fiche.mort && x.fiche.conjoint && x.fiche.bourse > 20 && x.p.role !== 'noblesse')!;
+  const conj = m.habitants.find((x) => x.p.id === h.fiche.conjoint)!;
+  const b0 = h.fiche.bourse, c0 = conj.fiche.bourse;
+  h.fiche.mort = true; h.vie.cause = 'violence';
   while (m.horloge.t < D * 0.5) unPas(m, 1);
   const t = m.economie.depots.liste.find((d) => d.sorte === 'tombe' && d.proprietaire === conj.p.id);
   expect(t).toBeTruthy();
   expect(t!.bourse).toBe(b0);
   while (m.horloge.t < D * 1.9 && m.economie.depots.liste.includes(t!)) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  console.log(`${conj.p.prenom} : ${c0} → ${conj.eco.bourse} œufs d'or ; tombe ${m.economie.depots.liste.includes(t!) ? 'encore là' : 'vidée'} ; coffres : ${m.economie.depots.liste.filter((d) => d.sorte === 'coffre').length}`);
+  console.log(`${conj.p.prenom} : ${c0} → ${conj.fiche.bourse} œufs d'or ; tombe ${m.economie.depots.liste.includes(t!) ? 'encore là' : 'vidée'} ; coffres : ${m.economie.depots.liste.filter((d) => d.sorte === 'coffre').length}`);
   expect(m.economie.depots.liste.includes(t!)).toBe(false);
   expect(soc).toBeTruthy();
 }, 300_000);
@@ -210,7 +210,7 @@ it("la poule : le détenteur usé va la vendre à pied ; à bout, il l'abandonne
   const { donner, depotDeLaPoule } = await import('../src/sim/poule');
   const m = creerMonde();
   while (m.horloge.t < D * 0.3) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  const h = m.habitants.find((x) => !x.eco.mort && x.p.role === 'fermier' && x.p.royaume === 'plaines')!;
+  const h = m.habitants.find((x) => !x.fiche.mort && x.p.role === 'fermier' && x.p.royaume === 'plaines')!;
   donner(m, h.p.id, 'test');
   m.poule.usure = 99;
   // Le lendemain matin : usé, il part la vendre (une affaire, à pied).
@@ -218,7 +218,7 @@ it("la poule : le détenteur usé va la vendre à pied ; à bout, il l'abandonne
   console.log(m.poule.journal.slice(-4).join('\n'));
   expect(m.poule.journal.some((l) => l.includes('part vendre la poule') || l.includes('vendue'))).toBe(true);
   // À bout : il l'abandonne.
-  const g = m.habitants.find((x) => !x.eco.mort && x.p.role === 'pêcheur' && x.p.royaume === 'port')!;
+  const g = m.habitants.find((x) => !x.fiche.mort && x.p.role === 'pêcheur' && x.p.royaume === 'port')!;
   donner(m, g.p.id, 'test'); m.poule.usure = 249; m.poule.affaire = null;
   while (m.horloge.t < D * 2.32) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); if (depotDeLaPoule(m)) break; }
   expect(m.poule.journal.some((l) => l.includes('abandonne la poule'))).toBe(true);
@@ -233,19 +233,19 @@ it('le roi est au-dessus des lois dans son royaume (pas ailleurs)', async () => 
   m.joueur.x = roi.x + 0.2; m.joueur.y = roi.y;
   devenir(m, 'roi', 'plaines');
   // Un garde des plaines, juste à côté, qui regarde le joueur : il voit l'agression.
-  const g = m.habitants.find((h) => !h.eco.mort && h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde' && h.intention?.activite !== 'dort')!;
+  const g = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde' && h.intention?.activite !== 'dort')!;
   g.x = m.joueur.x + 0.3; g.y = m.joueur.y; g.chemin = []; g.regard = [-1, 0];
   crime(m, 'joueur', 'agression', [m.joueur.x, m.joueur.y]);
   for (let k = 0; k < 30; k++) unPas(m, 0.5);
-  expect(m.joueur.etoiles.plaines ?? 0).toBe(0);
+  expect(m.joueur.fiche.etoiles.plaines ?? 0).toBe(0);
   // Dans le port, il n'est pas roi : recherché comme tout le monde.
   // (Un garde éveillé : depuis déc. 2026, certains font le quart de nuit et dorment le jour.)
-  const gp = m.habitants.find((h) => !h.eco.mort && h.p.role === 'garde' && h.p.royaume === 'port' && h.p.grade === 'garde' && h.intention?.activite !== 'dort')!;
+  const gp = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'port' && h.p.grade === 'garde' && h.intention?.activite !== 'dort')!;
   m.joueur.x = gp.x - 0.3; m.joueur.y = gp.y; gp.chemin = []; gp.regard = [-1, 0];
   crime(m, 'joueur', 'agression', [m.joueur.x, m.joueur.y]);
   for (let k = 0; k < 30; k++) unPas(m, 0.5);
   console.log(m.societe.loi.journal.slice(-3).join('\n'));
-  expect(m.joueur.etoiles.port ?? 0).toBeGreaterThan(0);
+  expect(m.joueur.fiche.etoiles.port ?? 0).toBeGreaterThan(0);
 }, 120_000);
 
 it("arrêté, on perd tout ce qu'on porte ; une maison d'un autre est fermée la nuit, et le joueur n'y entre pas", async () => {
@@ -254,12 +254,12 @@ it("arrêté, on perd tout ce qu'on porte ; une maison d'un autre est fermée la
   const { maisonFermee, interditAuJoueur } = await import('../src/sim/joueur');
   const m = creerMonde();
   while (m.horloge.t < D * 0.42) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  const g = m.habitants.find((h) => !h.eco.mort && h.p.role === 'garde' && h.p.royaume === 'plaines')!;
-  m.joueur.bourse = 50; ajouter(m.joueur.sac, 'buche', 3);
+  const g = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'plaines')!;
+  m.joueur.fiche.bourse = 50; ajouter(m.joueur.fiche.sac, 'buche', 3);
   const avant = g.eco.pourTresor ?? 0;
   console.log(cachot(m, 'plaines', false, g));
-  expect(m.joueur.bourse).toBe(0);
-  expect(m.joueur.sac.cases.every((c) => !c)).toBe(true);
+  expect(m.joueur.fiche.bourse).toBe(0);
+  expect(m.joueur.fiche.sac.cases.every((c) => !c)).toBe(true);
   expect((g.eco.pourTresor ?? 0) - avant).toBe(50);
   const saisies = m.economie.depots.liste.find((d) => d.maison === 'saisies_plaines')!;
   expect(compter(saisies.sac, 'buche')).toBe(3);
@@ -287,15 +287,15 @@ it('travailler en accéléré : le temps file, la récolte arrive ; la fatigue b
   console.log(commencerTravail(m, 17));
   for (let k = 0; k < 6000 && m.joueur.occupeJusqua !== null; k++) { avancer(m, 0.05, 0, 0); if (k % 100 === 0) await respirer(); }
   expect(m.joueur.occupeJusqua).toBeNull();
-  expect(compter(m.joueur.sac, 'buche')).toBeGreaterThan(0);
+  expect(compter(m.joueur.fiche.sac, 'buche')).toBeGreaterThan(0);
   expect(m.joueur.fatigue).toBeLessThan(f0);
-  console.log(`bûches : ${compter(m.joueur.sac, 'buche')} · fatigue ${f0} → ${Math.round(m.joueur.fatigue)}`);
+  console.log(`bûches : ${compter(m.joueur.fiche.sac, 'buche')} · fatigue ${f0} → ${Math.round(m.joueur.fatigue)}`);
   // La bière.
-  const f1 = m.joueur.fatigue; ajouter(m.joueur.sac, 'biere', 1); boire(m);
+  const f1 = m.joueur.fatigue; ajouter(m.joueur.fiche.sac, 'biere', 1); boire(m);
   expect(m.joueur.fatigue).toBeGreaterThan(f1);
   // Le soir, un lit à la taverne : au réveil, reposé.
   while (lireHeure(m.horloge).heure < 21) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  m.joueur.bourse = 10; m.joueur.fatigue = 20;
+  m.joueur.fiche.bourse = 10; m.joueur.fatigue = 20;
   console.log(dormirALaTaverne(m, 'plaines'));
   for (let k = 0; k < 4000 && m.joueur.dort; k++) { avancer(m, 0.05, 0, 0); if (k % 200 === 0) await respirer(); }
   expect(m.joueur.dort).toBe(false);

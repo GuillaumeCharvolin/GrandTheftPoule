@@ -21,8 +21,8 @@ export function escortesMax(soc: Societe, habitants: Habitant[], r: string): num
 }
 /** Ce que porte le marchand : sa bourse et sa marchandise (au prix de base). */
 function charge(h: Habitant): number {
-  let v = h.eco.bourse;
-  for (const c of h.eco.sac.cases) if (c && OBJETS[c.id].sorte !== 'nourriture') v += (PRIX_BASE[c.id] ?? 0) * c.n;
+  let v = h.fiche.bourse;
+  for (const c of h.fiche.sac.cases) if (c && OBJETS[c.id].sorte !== 'nourriture') v += (PRIX_BASE[c.id] ?? 0) * c.n;
   return v;
 }
 
@@ -53,7 +53,7 @@ export function avancerEscortes(soc: Societe, habitants: Habitant[], eco: Econom
         raison: `Quand un marchand part chargé · Si ${m!.p.prenom} l'a payé · Alors ${g!.p.genre === 'F' ? 'elle' : 'il'} l'escorte jusqu'au marché` };
     // En main propre : le marchand paie quand le garde est à côté de lui.
     if (!x.paye && Math.hypot(g!.x - m!.x, g!.y - m!.y) < 1.5) {
-      const k = Math.min(E.prix, m!.eco.bourse); m!.eco.bourse -= k; g!.eco.bourse += k; x.paye = true;
+      const k = Math.min(E.prix, m!.fiche.bourse); m!.fiche.bourse -= k; g!.fiche.bourse += k; x.paye = true;
       if (m!.vie.mission?.escorte) m!.vie.mission = null; // il reprend la route
     }
   }
@@ -64,7 +64,7 @@ export function avancerEscortes(soc: Societe, habitants: Habitant[], eco: Econom
     // Il vient de choisir son prochain marché et s'en va : il est encore sur la place.
     if (!eco.boutiques.some((b) => b.marche && Math.hypot(b.point[0] - m.x, b.point[1] - m.y) < E.auMarche)) continue;
     const vers = m.intention.vers[m.etape];
-    if (!vers || Math.hypot(m.x - vers[0], m.y - vers[1]) < E.trajetMin || m.eco.bourse < E.prix + REGLAGES.economie.journee || charge(m) < E.chargeMin) continue;
+    if (!vers || Math.hypot(m.x - vers[0], m.y - vers[1]) < E.trajetMin || m.fiche.bourse < E.prix + REGLAGES.economie.journee || charge(m) < E.chargeMin) continue;
     // Un garde libre à portée de voix, d'un royaume où il reste des escortes possibles (le capitaine l'a décidé).
     const g = vivants(habitants).filter((h) => h.p.role === 'garde' && (h.p.grade === 'garde' || h.p.grade === 'recrue') && librePourUneMission(h, t)
       && Math.hypot(h.x - m.x, h.y - m.y) < E.portee && soc.escortes!.filter((x) => x.royaume === h.p.royaume).length < escortesMax(soc, habitants, h.p.royaume))

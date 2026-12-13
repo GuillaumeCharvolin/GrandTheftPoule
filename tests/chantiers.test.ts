@@ -55,11 +55,11 @@ it('le joueur travaille au chantier en tenant E : payé à l\'heure par la caiss
   for (const k of Object.keys(c.matieres) as (keyof typeof c.matieres)[]) c.matieres[k] = 0;
   m.joueur.x = c.point[0]; m.joueur.y = c.point[1];
   expect(chantierIci(m)).toBe(c);
-  const bourse = m.joueur.bourse, caisse = c.boutique.caisse, heures = c.heures;
+  const bourse = m.joueur.fiche.bourse, caisse = c.boutique.caisse, heures = c.heures;
   let msg: string | null = null;
   for (let k = 0; k < 3 * (D / 24) * 10 && !msg; k++) { msg = travaillerAuChantier(m, 0.1); if (k % 200 === 0) await respirer(); }
   console.log(msg);
-  expect(m.joueur.bourse).toBe(bourse + REGLAGES.chantiers.paieHeure);
+  expect(m.joueur.fiche.bourse).toBe(bourse + REGLAGES.chantiers.paieHeure);
   expect(c.boutique.caisse).toBe(caisse - REGLAGES.chantiers.paieHeure);
   expect(c.heures).toBeLessThan(heures);
 }, 120_000);

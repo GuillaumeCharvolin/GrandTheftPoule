@@ -19,15 +19,15 @@ it('un PNJ voit devant lui, pas dans son dos ; on vole de dos, pas de face ; les
   expect(pnjVoit(m, a, a.x - 0.3, a.y)).toBe(false); // dans le dos
   expect(pnjVoit(m, a, a.x + d * 1.2, a.y)).toBe(false); // trop loin
   // Le joueur de face : pas de vol.
-  a.eco.bourse = 100;
+  a.fiche.bourse = 100;
   m.joueur.x = a.x + 0.2; m.joueur.y = a.y; m.joueur.regard = [-1, 0];
   expect(voler(m)).toContain('te voit venir');
-  expect(a.eco.bourse).toBe(100);
+  expect(a.fiche.bourse).toBe(100);
   // De dos : le vol passe, et personne ne le voit.
   m.joueur.x = a.x - 0.2; m.joueur.regard = [1, 0];
   expect(surLaCible(m)?.touches.join(' ')).toContain('V voler sa bourse');
   expect(voler(m)).toContain('Personne');
-  expect(a.eco.bourse).toBeLessThan(100);
+  expect(a.fiche.bourse).toBeLessThan(100);
   // Avec un témoin qui regarde le joueur : il est vu.
   b.x = m.joueur.x - 1; b.y = m.joueur.y; b.regard = [1, 0]; b.intention = null;
   expect(surLaCible(m)?.temoins.map((x) => x.p.id)).toContain(b.p.id);

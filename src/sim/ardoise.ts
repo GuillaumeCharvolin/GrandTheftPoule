@@ -113,11 +113,11 @@ export function livrer(ar: Ardoise, c: Commande, sac: Sac, bourse: { bourse: num
 export function livraisonsPnj(ar: Ardoise, habitants: Habitant[], jour: number): void {
   for (const h of habitants) {
     const m = h.vie.commande;
-    if (!m || h.eco.mort) continue;
+    if (!m || h.fiche.mort) continue;
     const c = ar.commandes.find((x) => x.id === m.id && x.preneur === h.p.id);
     if (!c) { h.vie.commande = null; continue; }
-    if (Math.hypot(h.x - c.boutique.point[0], h.y - c.boutique.point[1]) > 0.7 || compter(h.eco.sac, c.objet) <= 0 || h.chemin.length) continue;
-    livrer(ar, c, h.eco.sac, h.eco, jour, `${h.p.prenom} ${h.p.nom}`);
+    if (Math.hypot(h.x - c.boutique.point[0], h.y - c.boutique.point[1]) > 0.7 || compter(h.fiche.sac, c.objet) <= 0 || h.chemin.length) continue;
+    livrer(ar, c, h.fiche.sac, h.fiche, jour, `${h.p.prenom} ${h.p.nom}`);
     if (!ar.commandes.includes(c)) h.vie.commande = null; else m.n = c.n;
   }
 }

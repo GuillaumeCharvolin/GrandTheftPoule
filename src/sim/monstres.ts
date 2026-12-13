@@ -60,7 +60,7 @@ export function sortirUnMonstre(m: Monde, a: { x: number; y: number; nom: string
 
 /** Où est la proie (rien si elle est hors d'atteinte : assommée, au lit, partie). */
 function proie(m: Monde, x: Monstre): { x: number; y: number; h?: Habitant } | null {
-  if (x.cible === 'joueur') { const j = m.joueur; return j.koJusqua === null && !j.mort && !j.prisonnier && !j.dort && !m.enPrologue ? j : null; }
+  if (x.cible === 'joueur') { const j = m.joueur; return j.fiche.koJusqua === null && !j.fiche.mort && !j.fiche.prisonnier && !j.dort && !m.enPrologue ? j : null; }
   const h = m.habitants.find((q) => q.p.id === x.cible);
   return h && present(h, m.horloge.t) && h.intention?.activite !== 'dort' ? { x: h.x, y: h.y, h } : null;
 }
@@ -86,7 +86,7 @@ export function avancerMonstres(m: Monde, dt: number): void {
         if (!k || dd < k.d) proches.set(h.p.role, { id: h.p.id, d: dd });
       }
       const j = m.joueur, dj = Math.hypot(j.x - x.x, j.y - x.y);
-      if (!m.enPrologue && j.koJusqua === null && !j.mort && !j.prisonnier && !j.dort) proches.set('joueur', { id: 'joueur', d: dj });
+      if (!m.enPrologue && j.fiche.koJusqua === null && !j.fiche.mort && !j.fiche.prisonnier && !j.dort) proches.set('joueur', { id: 'joueur', d: dj });
       const trois = [...proches.values()].sort((a, b) => a.d - b.d).slice(0, 3);
       x.cible = trois.length ? trois[Math.floor(m.societe.hasard() * trois.length)].id : null;
       p = x.cible ? proie(m, x) : null;
@@ -117,13 +117,13 @@ export function avancerMonstres(m: Monde, dt: number): void {
     if (p && Math.hypot(p.x - x.x, p.y - x.y) <= L.allonge && t - x.dernierCoup >= cadence) {
       x.dernierCoup = t;
       if (p.h) {
-        p.h.vie.pv -= M.degats;
-        if (p.h.vie.pv <= 0) { assommer(p.h, t, M.koHeures); noter(m, `un monstre assomme ${nom(p.h)}`); x.cible = null; }
+        p.h.fiche.pv -= M.degats;
+        if (p.h.fiche.pv <= 0) { assommer(p.h, t, M.koHeures); noter(m, `un monstre assomme ${nom(p.h)}`); x.cible = null; }
         else if (!p.h.vie.reaction?.monstre) reagir(m, p.h, x);
       } else {
-        const j = m.joueur; j.pv -= M.degats;
-        if (j.pv <= 0) {
-          j.pv = 0; j.koJusqua = t + (M.koHeures * REGLAGES.dureeJournee) / 24; x.cible = null;
+        const j = m.joueur; j.fiche.pv -= M.degats;
+        if (j.fiche.pv <= 0) {
+          j.fiche.pv = 0; j.fiche.koJusqua = t + (M.koHeures * REGLAGES.dureeJournee) / 24; x.cible = null;
           m.evenements.push('Un monstre t\'assomme. Tu reviens à toi un peu plus tard.');
         }
       }
@@ -157,8 +157,8 @@ export function avancerMonstres(m: Monde, dt: number): void {
     else if (Math.hypot(r.vers[0][0] - x.x, r.vers[0][1] - x.y) > 0.6) r.vers = [[x.x, x.y]];
     if (d > L.allonge || t - (r.dernierCoup ?? 0) < cadence) continue;
     r.dernierCoup = t;
-    x.pv -= degatsDe(h.vie.traits, h.eco.sac);
-    userEpee(h.eco); // l'épée s'use en frappant (décidé)
+    x.pv -= degatsDe(h.fiche.traits, h.fiche.sac);
+    userEpee(h.fiche); // l'épée s'use en frappant (décidé)
     if (!x.cible) x.cible = h.p.id;
     if (x.pv <= 0) tuer(m, x, nom(h));
   }
@@ -200,8 +200,8 @@ export function frapperMonstre(m: Monde, x: Monstre): string {
   const j = m.joueur, t = m.horloge.t;
   if (t - j.dernierCoup < L.cadence * (REGLAGES.dureeJournee / 600)) return '';
   j.dernierCoup = t;
-  x.pv -= Math.max(1, degatsDe(j.traits, j.sac) - (j.fatigue < REGLAGES.fatigue.seuil ? 1 : 0));
-  if (userEpee(j)) m.evenements.push('Ton épée se brise.');
+  x.pv -= Math.max(1, degatsDe(j.fiche.traits, j.fiche.sac) - (j.fatigue < REGLAGES.fatigue.seuil ? 1 : 0));
+  if (userEpee(j.fiche)) m.evenements.push('Ton épée se brise.');
   x.cible = 'joueur';
   if (x.pv <= 0) { tuer(m, x, 'le naufragé (toi)'); return 'Le monstre s\'effondre.'; }
   return 'Tu frappes le monstre.';

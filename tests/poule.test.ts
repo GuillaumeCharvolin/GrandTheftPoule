@@ -20,13 +20,13 @@ it('la poule : chez le roi, elle pond au trésor ; volée, elle pond pour le jou
   expect(m.economie.tresors[r]).toBeGreaterThanOrEqual(avant + REGLAGES.economie.ponte - 5000); // (la paie du matin vient après)
   volerPoule(m, roi);
   expect(m.economie.pouleChez).toBe('joueur');
-  expect(compter(m.joueur.sac, 'poule')).toBe(1);
+  expect(compter(m.joueur.fiche.sac, 'poule')).toBe(1);
   expect(m.poule.cherchee).toBe(r);
-  const b = m.joueur.bourse;
+  const b = m.joueur.fiche.bourse;
   jusqua(m, 3, 6.5);
-  expect(m.joueur.bourse).toBe(b + REGLAGES.economie.ponte);
+  expect(m.joueur.fiche.bourse).toBe(b + REGLAGES.economie.ponte);
   expect(rendrePoule(m, roi)).toContain('haut fait');
-  expect(m.joueur.hautsFaits).toContain('a retrouvé la poule');
+  expect(m.joueur.fiche.hautsFaits).toContain('a retrouvé la poule');
   expect(m.poule.cherchee).toBeNull();
 }, 120_000);
 
@@ -47,26 +47,26 @@ it("la cour : un haut fait et l'appréciation du roi → chevalier ; sans hérit
   const m = creerMonde();
   const roi = m.habitants.find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === 'plaines')!;
   expect(adouber(m, roi)).toContain('Impossible');
-  m.joueur.hautsFaits.push('a vaincu un chef de bande');
+  m.joueur.fiche.hautsFaits.push('a vaincu un chef de bande');
   acte(m.societe.relations, personne(roi), { id: 'joueur', traits: [] }, 60, 'test');
   expect(adouber(m, roi)).toContain('chevalier');
   expect(m.joueur.place?.place.grade).toBe('chevalier');
   // La cour aime le joueur ; le roi, l'héritier et le conjoint disparaissent (la force, ou le temps).
   const nobles = m.habitants.filter((h) => h.p.role === 'noblesse' && h.p.royaume === 'plaines');
   for (const n of nobles) acte(m.societe.relations, personne(n), { id: 'joueur', traits: [] }, 90, 'test');
-  for (const n of nobles.filter((h) => ['roi', 'héritier', 'conjoint'].includes(h.p.grade ?? ''))) { n.eco.mort = true; n.vie.cause = 'violence'; }
+  for (const n of nobles.filter((h) => ['roi', 'héritier', 'conjoint'].includes(h.p.grade ?? ''))) { n.fiche.mort = true; n.vie.cause = 'violence'; }
   jusqua(m, 2, 4);
   const trone = m.societe.places.find((p) => p.role === 'noblesse' && p.grade === 'roi' && p.royaume === 'plaines')!;
   expect(trone.titulaire).toBeNull();
   expect(succession(m, trone, trone.ancien ?? null)).toBe(true);
   expect(trone.titulaire).toBe('joueur');
-  expect(m.joueur.hautsFaits).toContain('est devenu roi');
+  expect(m.joueur.fiche.hautsFaits).toContain('est devenu roi');
 }, 120_000);
 
 it('le prologue : l’île vit sans le joueur, puis il débarque à 7 h', () => {
   const m = creerMonde();
   prologue(m, 3);
   expect(Math.floor(m.horloge.t / D) + 1).toBe(4);
-  expect(m.joueur.faim).toBe(80);
+  expect(m.joueur.fiche.faim).toBe(80);
   expect(m.societe.journal.length).toBeGreaterThan(0);
 }, 120_000);

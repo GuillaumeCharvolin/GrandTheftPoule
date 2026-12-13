@@ -25,7 +25,7 @@ function quiChoisit(habitants: Habitant[], pl: Place): Habitant | undefined {
 
 /** Un candidat à une place : un habitant, ou le joueur (après les tests de la V2 : il monte en grade comme les autres). */
 export type Candidat = Habitant | 'joueur';
-const traitsDe = (soc: Societe, c: Candidat): string[] => (c === 'joueur' ? soc.joueur?.traits ?? [] : c.vie.traits);
+const traitsDe = (soc: Societe, c: Candidat): string[] => (c === 'joueur' ? soc.joueur?.fiche.traits ?? [] : c.fiche.traits);
 const idDe = (c: Candidat): string => (c === 'joueur' ? 'joueur' : c.p.id);
 export const nomDe = (c: Candidat): string => (c === 'joueur' ? 'le naufragé' : nom(c));
 
@@ -112,7 +112,7 @@ export function prendrePlace(soc: Societe, eco: Economie, habitants: Habitant[],
   // Une place, c'est fini des commandes et des chantiers (une seule façon : la louée, la chaise musicale, le joueur capitaine…).
   abandonner(soc.ardoise, h);
   h.p.role = pl.role; h.p.grade = pl.grade; h.p.travail = pl.travail; h.vie.placeLe = soc.heureVue / 24;
-  if (pl.logement && !maisonA(soc, h.p.id) && !h.p.conjoint) emmenager(soc, habitants, h, pl.logement);
+  if (pl.logement && !maisonA(soc, h.p.id) && !h.fiche.conjoint) emmenager(soc, habitants, h, pl.logement);
   else placer(h, soc.placeur, occupantsDe(habitants, h.p.maison).filter((o) => o !== h).length);
   rattacher(eco, h);
 }
@@ -130,7 +130,7 @@ export function chaiseMusicale(soc: Societe, habitants: Habitant[], eco: Economi
       // (Qui peut la prendre : il peut agir ; le joueur aussi, s'il tient la place du dessous.)
       const dessous = soc.places.filter((x) => x.titulaire && x.role === pl.role && x.royaume === pl.royaume && x.camp === pl.camp && x.grade === echelle[i + 1]);
       const candidats: Candidat[] = dessous.map((x) => (x.titulaire === 'joueur' ? 'joueur' : habitants.find((h) => h.p.id === x.titulaire)!))
-        .filter((c) => (c === 'joueur' ? !soc.joueur?.prisonnier && !soc.joueur?.mort : !!c && peutAgir(c, horloge.t)));
+        .filter((c) => (c === 'joueur' ? !soc.joueur?.fiche.prisonnier && !soc.joueur?.fiche.mort : !!c && peutAgir(c, horloge.t)));
       const choix = choisir(soc, habitants, pl, candidats);
       if (!choix) continue;
       const h = choix.h;
@@ -164,7 +164,7 @@ export function quittentUnePlaceQuiNeNourritPas(soc: Societe, habitants: Habitan
   const jour = lireHeure(horloge).jour;
   for (const h of vivants(habitants)) {
     if (['journalier', 'bandit', 'noblesse', 'garde', 'intendant', 'marchand'].includes(h.p.role)) continue;
-    if (h.eco.joursAffame < V.joursAvantDeQuitter || h.eco.bourse >= REGLAGES.economie.journee || jour - (h.vie.placeLe ?? -99) < V.joursPourEssayer) continue;
+    if (h.eco.joursAffame < V.joursAvantDeQuitter || h.fiche.bourse >= REGLAGES.economie.journee || jour - (h.vie.placeLe ?? -99) < V.joursPourEssayer) continue;
     const metier = h.p.role;
     quitterSaPlace(soc, habitants, eco, horloge, h, `${nom(h)} quitte sa place (${metier}, ${h.p.royaume}) : elle ne ${il(h) === 'elle' ? "la" : 'le'} nourrit plus (Quand ${il(h)} a faim depuis des jours · Si ${il(h)} n'a plus le sou · Alors ${il(h)} redevient journali${il(h) === 'elle' ? 'ère' : 'er'})`);
   }
@@ -205,7 +205,7 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
       const envieux = vivants(habitants).filter((c) => c.p.royaume === royaume && c.p.role !== 'journalier' && c.p.role !== lui && METIERS_LIBRES.has(c.p.role)
         && ageDe(c, horloge) >= V.ageAdulte && c.eco.revenu * V.mieuxPaye <= attendu && soc.places.some((p) => p.titulaire === c.p.id));
       // Le choix entre candidats (décidé) : traits et appréciation de celui qui choisit, un peu de hasard quand ils se valent.
-      const choix = choisir(soc, habitants, a.place!, [...presents, ...(V.changerDeMetier ? envieux : [])].filter((c) => c.eco.bourse >= a.prix + (a.place!.role === 'marchand' ? V.capitalMarchand : 0) && (a.place!.role !== 'garde' || (ageDe(c, horloge) >= V.ageGarde && (compter(c.eco.sac, 'arme') > 0 || armeALArmurerie(eco, royaume))))));
+      const choix = choisir(soc, habitants, a.place!, [...presents, ...(V.changerDeMetier ? envieux : [])].filter((c) => c.fiche.bourse >= a.prix + (a.place!.role === 'marchand' ? V.capitalMarchand : 0) && (a.place!.role !== 'garde' || (ageDe(c, horloge) >= V.ageGarde && (compter(c.fiche.sac, 'arme') > 0 || armeALArmurerie(eco, royaume))))));
       if (!choix) continue;
       const h = choix.h;
       // Sans épée, la recrue ira en prendre une à l'armurerie de la caserne (comme un garde dont l'épée a cassé).
@@ -213,7 +213,7 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
       // Il quitte sa place d'avant (elle s'annonce à son tour).
       const avant = soc.places.find((p) => p.titulaire === h.p.id);
       if (avant) { avant.titulaire = null; avant.libreDepuis = jour; noter(soc, horloge, `${nom(h)} quitte sa place (${avant.role}) pour une qui rapporte plus (${a.place!.role} : ~${attendu} œufs d'or par jour, contre ~${h.eco.revenu})`); }
-      h.eco.bourse -= a.prix; eco.tresors[royaume] += a.prix;
+      h.fiche.bourse -= a.prix; eco.tresors[royaume] += a.prix;
       prendrePlace(soc, eco, habitants, h, a.place!);
       soc.stats.places++;
       abandonner(soc.ardoise, h);
@@ -243,7 +243,7 @@ export function migrations(soc: Societe, habitants: Habitant[], horloge: Horloge
   for (const r of Object.keys(TAVERNES)) manque[r] = libres(r) - cherchent(r);
   for (const h of quiPeuventAgir(habitants, horloge.t)) {
     // Un journalier adulte sans maison à lui (à la taverne, ou encore chez ses parents), qui n'est pas casanier.
-    if (h.p.role !== 'journalier' || h.vie.commande || h.vie.chantier || aLeTrait(h.vie.traits, 'casanier') || maisonA(soc, h.p.id) || h.p.conjoint || ageDe(h, horloge) < V.ageMigration) continue;
+    if (h.p.role !== 'journalier' || h.vie.commande || h.vie.chantier || aLeTrait(h.fiche.traits, 'casanier') || maisonA(soc, h.p.id) || h.fiche.conjoint || ageDe(h, horloge) < V.ageMigration) continue;
     if (jour - h.vie.sansPlaceDepuis < V.joursAvantMigration || manque[h.p.royaume] >= 0) continue;
     const ailleurs = Object.keys(TAVERNES).filter((r) => r !== h.p.royaume && manque[r] > 0).sort((x, y) => manque[y] - manque[x])[0];
     if (!ailleurs) continue;

@@ -48,7 +48,7 @@ export const nouvelEtatDeGuerre = (): EtatGuerre => ({ guerres: [], raids: [], p
 
 // ─── Qui est qui ───
 const il = (h: Habitant) => (h.p.genre === 'F' ? 'elle' : 'il');
-export const roiDe = (m: Monde, r: string): Habitant | undefined => vivants(m.habitants).find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === r && !h.vie.prisonnier);
+export const roiDe = (m: Monde, r: string): Habitant | undefined => vivants(m.habitants).find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === r && !h.fiche.prisonnier);
 /** Le roi d'un royaume, ou « joueur » s'il l'est. */
 export function idDuRoi(m: Monde, r: string): string | null {
   const pl = m.joueur.place?.place;
@@ -151,7 +151,7 @@ export function user(w: Guerre, r: string, k: number): void {
 const guerreEntre = (m: Monde, a: string, b: string): Guerre | undefined => m.societe.guerre.guerres.find((w) => (w.a === a && w.b === b) || (w.a === b && w.b === a));
 /** Ce qu'un roi supporte avant de vouloir la paix (ses traits : le courageux tient plus, le peureux moins). */
 export function endurance(m: Monde, r: string): number {
-  const roi = roiDe(m, r), t = roi?.vie.traits ?? [];
+  const roi = roiDe(m, r), t = roi?.fiche.traits ?? [];
   return G.endurance * (t.includes('courageux') ? 1.5 : t.includes('peureux') ? 0.6 : 1) * (t.includes('ambitieux') ? 1.3 : 1);
 }
 /** Le roi veut-il la paix ? Usé, ou il tient la poule (il n'a plus rien à gagner) ; le joueur roi, s'il l'a dit à son capitaine. */
@@ -183,8 +183,8 @@ export function paix(m: Monde, w: Guerre, pourquoi: string): void {
   g.guerres.splice(g.guerres.indexOf(w), 1); g.stats.paix++;
   const fin = lireHeure(m.horloge).jour + G.treve; g.treves[`${w.a}|${w.b}`] = fin; g.treves[`${w.b}|${w.a}`] = fin;
   // Les prisonniers rentrent chez eux ; les troupes en route reviennent ; les rois se calment un peu.
-  for (const h of m.habitants) if (h.vie.prisonnier && ((h.p.royaume === w.a && h.vie.prisonnier.chez === w.b) || (h.p.royaume === w.b && h.vie.prisonnier.chez === w.a))) h.vie.prisonnier = null;
-  const jp = m.joueur.prisonnier, rj = royaumeDuJoueur(m);
+  for (const h of m.habitants) if (h.fiche.prisonnier && ((h.p.royaume === w.a && h.fiche.prisonnier.chez === w.b) || (h.p.royaume === w.b && h.fiche.prisonnier.chez === w.a))) h.fiche.prisonnier = null;
+  const jp = m.joueur.fiche.prisonnier, rj = royaumeDuJoueur(m);
   if (jp && ((jp.chez === w.a && rj === w.b) || (jp.chez === w.b && rj === w.a) || !rj)) m.joueur.occupeJusqua = m.horloge.t;
   for (const r of g.raids) if ((r.de === w.a && r.contre === w.b) || (r.de === w.b && r.contre === w.a)) r.phase = 'retour';
   const x = roiDe(m, w.a), y = roiDe(m, w.b);
@@ -255,7 +255,7 @@ export function partir(m: Monde, x: string, contre: string, but: But): string | 
 function pointDuBut(m: Monde, contre: string, but: But, ancien: Pt | null): Pt | null {
   if (but === 'poule') { const p = ouEstLaPoule(m); return p ?? ancien; }
   if (but === 'roi') { if (idDuRoi(m, contre) === 'joueur') return [m.joueur.x, m.joueur.y]; const r = roiDe(m, contre); return r ? [r.x, r.y] : ancien; }
-  if (but === 'camp') { const chef = vivants(m.habitants).find((h) => h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === contre && !h.vie.prisonnier); return chef ? [chef.x, chef.y] : ancien; }
+  if (but === 'camp') { const chef = vivants(m.habitants).find((h) => h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === contre && !h.fiche.prisonnier); return chef ? [chef.x, chef.y] : ancien; }
   return ancien;
 }
 const raidDe = (m: Monde, id: string): Raid | undefined => m.societe.guerre.raids.find((r) => r.troupe.includes(id));
@@ -316,7 +316,7 @@ function accomplir(m: Monde, r: Raid, h: Habitant): void {
   const eco = m.economie, g = m.societe.guerre;
   if (r.but === 'tresor' && !r.fait) {
     const k = Math.min(eco.tresors[r.contre] ?? 0, G.pillage);
-    eco.tresors[r.contre] -= k; h.eco.bourse += k; r.porte[h.p.id] = (r.porte[h.p.id] ?? 0) + k;
+    eco.tresors[r.contre] -= k; h.fiche.bourse += k; r.porte[h.p.id] = (r.porte[h.p.id] ?? 0) + k;
     const w = guerreEntre(m, r.de, r.contre); if (w) user(w, r.contre, G.usurePillage);
     r.fait = `${k} œufs d'or pris au trésor de ${r.contre}`; r.phase = 'retour';
     noter(m, `le raid de ${r.de} pille le trésor de ${r.contre} : ${k} œufs d'or`, [r.de, r.contre].includes(royaumeDuJoueur(m) ?? ''));
@@ -332,7 +332,7 @@ function accomplir(m: Monde, r: Raid, h: Habitant): void {
     else if (!d.h && !d.joueur && d.royaume === r.contre) { donner(m, h.p.id, `prise au trésor de ${r.contre} par un raid de ${r.de}`); r.fait = 'la poule est prise'; r.phase = 'retour'; noter(m, `le raid de ${r.de} prend la poule au trésor de ${r.contre}`, true); }
   } else if (r.but === 'roi') {
     const roi = roiDe(m, r.contre);
-    if (idDuRoi(m, r.contre) === 'joueur') { if (!h.vie.reaction && !m.joueur.prisonnier) h.vie.reaction = { activite: 'veut capturer le roi (le naufragé)', bulle: '⚔', vers: [[m.joueur.x, m.joueur.y]], tournee: false, jusqua: m.horloge.t + REGLAGES.dureeJournee / 24, cible: 'joueur', issue: 'capturer', raid: true, raison: `Quand ${il(h)} trouve le roi ennemi · Alors ${il(h)} veut le capturer` }; }
+    if (idDuRoi(m, r.contre) === 'joueur') { if (!h.vie.reaction && !m.joueur.fiche.prisonnier) h.vie.reaction = { activite: 'veut capturer le roi (le naufragé)', bulle: '⚔', vers: [[m.joueur.x, m.joueur.y]], tournee: false, jusqua: m.horloge.t + REGLAGES.dureeJournee / 24, cible: 'joueur', issue: 'capturer', raid: true, raison: `Quand ${il(h)} trouve le roi ennemi · Alors ${il(h)} veut le capturer` }; }
     else if (roi && !roi.vie.reaction?.cible) engager(m, h, roi, 'capturer', `Quand ${il(h)} trouve le roi ennemi · Alors ${il(h)} veut le capturer`, true);
   } else if (r.but === 'camp') {
     const chef = vivants(m.habitants).find((x) => x.p.role === 'bandit' && x.p.grade === 'chef' && x.p.maison === r.contre && libre(m, x));
@@ -342,8 +342,8 @@ function accomplir(m: Monde, r: Raid, h: Habitant): void {
 }
 /** Rentré : il dépose au trésor ce qu'il a pris ; la poule va au roi. */
 function rentrer(m: Monde, r: Raid, h: Habitant): void {
-  const k = Math.min(r.porte[h.p.id] ?? 0, h.eco.bourse);
-  if (k) { h.eco.bourse -= k; m.economie.tresors[r.de] += k; r.porte[h.p.id] = 0; }
+  const k = Math.min(r.porte[h.p.id] ?? 0, h.fiche.bourse);
+  if (k) { h.fiche.bourse -= k; m.economie.tresors[r.de] += k; r.porte[h.p.id] = 0; }
   if (m.economie.pouleChez === h.p.id) { const roi = roiDe(m, r.de); if (roi) donner(m, roi.p.id, `rapportée par le raid de ${r.de}`); }
   h.vie.mission = null;
   (r.rentres ??= []).push(h.p.id);
@@ -389,13 +389,13 @@ export function gardesEnGuerre(m: Monde): void {
       if (monRaid) { ennemi = estDefenseur(monRaid, e) || (!!rE && rE.contre === monRaid.de); enRaid = true; }
       else if (campAttaque) { ennemi = rE === campAttaque; enRaid = true; }
       else if (rE && (rE.contre === s.p.royaume || ennemis.includes(rE.de))) { ennemi = true; enRaid = rE.contre === s.p.royaume; }
-      else if (e.p.role !== 'bandit' && ennemis.includes(e.p.royaume) && (e.vie.saufConduit ?? 0) < t && zoneDe(e) === s.p.royaume) ennemi = true;
+      else if (e.p.role !== 'bandit' && ennemis.includes(e.p.royaume) && (e.fiche.saufConduit ?? 0) < t && zoneDe(e) === s.p.royaume) ennemi = true;
       if (!ennemi || !voit(s, e.x, e.y)) continue;
       best = e; bd = d; raid = enRaid;
     }
     // Le joueur : un ennemi chez nous (en guerre), ou un soldat du royaume que ce raid attaque.
     const dj = Math.hypot(j.x - s.x, j.y - s.y);
-    const joueurEnnemi = j.koJusqua === null && !j.mort && !j.prisonnier && (j.saufConduit ?? 0) < t && dj < bd && voit(s, j.x, j.y)
+    const joueurEnnemi = j.fiche.koJusqua === null && !j.fiche.mort && !j.fiche.prisonnier && (j.fiche.saufConduit ?? 0) < t && dj < bd && voit(s, j.x, j.y)
       && ((soldat(s) && !monRaid && !!rj && ennemis.includes(rj) && endroit(j.x, j.y).royaume === s.p.royaume) || (!!monRaid && joueurSoldat && rj === monRaid.contre));
     if (joueurEnnemi) {
       s.vie.reaction = { activite: 'attaque un ennemi (le naufragé)', bulle: '⚔', vers: [[j.x, j.y]], tournee: false, jusqua: t + REGLAGES.dureeJournee / 24, cible: 'joueur', issue: 'capturer', raid: !!monRaid,
@@ -418,15 +418,15 @@ export function gardesEnGuerre(m: Monde): void {
 
 // ─── L'escorte des prisonniers ───
 /** Le prisonnier que celui-ci emmène (ou rien). */
-const escorte = (m: Monde, h: Habitant): Habitant | undefined => m.habitants.find((y) => y.vie.prisonnier?.escorte === h.p.id && !y.eco.mort);
+const escorte = (m: Monde, h: Habitant): Habitant | undefined => m.habitants.find((y) => y.fiche.prisonnier?.escorte === h.p.id && !y.fiche.mort);
 /** À chaque pas : le prisonnier suit celui qui l'emmène ; arrivés au cachot, il y reste ; si l'escorte tombe en route, il est libre (on peut le délivrer). */
 export function escortes(m: Monde): void {
   for (const y of m.habitants) {
-    const pr = y.vie.prisonnier;
-    if (!pr?.escorte || y.eco.mort) continue;
+    const pr = y.fiche.prisonnier;
+    if (!pr?.escorte || y.fiche.mort) continue;
     const x = m.habitants.find((h) => h.p.id === pr.escorte);
     if (!x || !peutAgir(x, m.horloge.t)) {
-      y.vie.prisonnier = null; y.vie.saufConduit = m.horloge.t + REGLAGES.dureeJournee / 4;
+      y.fiche.prisonnier = null; y.fiche.saufConduit = m.horloge.t + REGLAGES.dureeJournee / 4;
       noter(m, `${nom(y)} est délivré${y.p.genre === 'F' ? 'e' : ''} en route (son escorte est tombée)`, false);
       continue;
     }
@@ -443,8 +443,8 @@ quandIlTombe.push((m, x, y, issue, raid) => {
   const g = m.societe.guerre;
   // Une perte, dans une guerre entre leurs deux royaumes : le camp qui la subit s'use (bien plus si c'est son roi).
   const w = guerreEntre(m, x.p.royaume, y.p.royaume);
-  if (w && (issue === 'capturer' || y.eco.mort)) user(w, y.p.royaume, y.p.role === 'noblesse' && y.p.grade === 'roi' ? G.usureRoi : G.usurePerte);
-  if (y.eco.mort) { if (raid) { g.stats.morts++; noter(m, `${nom(y)} meurt dans le raid`, false); } return; }
+  if (w && (issue === 'capturer' || y.fiche.mort)) user(w, y.p.royaume, y.p.role === 'noblesse' && y.p.grade === 'roi' ? G.usureRoi : G.usurePerte);
+  if (y.fiche.mort) { if (raid) { g.stats.morts++; noter(m, `${nom(y)} meurt dans le raid`, false); } return; }
   if (issue === 'prendre') {
     if (m.economie.pouleChez === y.p.id) { donner(m, x.p.id, `prise de force par ${nom(x)}, dans un raid`); const r = raidDe(m, x.p.id); if (r) { r.fait = 'la poule est prise'; r.phase = 'retour'; } noter(m, `${nom(x)} (${x.p.royaume}) prend la poule à ${nom(y)}`, true); }
     return;
@@ -454,7 +454,7 @@ quandIlTombe.push((m, x, y, issue, raid) => {
   // Celui qui portait la poule la perd : elle va à qui le capture.
   if (m.economie.pouleChez === y.p.id) { donner(m, x.p.id, `reprise à ${nom(y)}, fait prisonnier`); noter(m, `${nom(x)} (${x.p.royaume}) reprend la poule à ${nom(y)}`, true); }
   // L'escorte (après les tests de la V2 : le prisonnier allait seul au cachot) : celui qui l'a pris l'emmène ; le prisonnier le suit.
-  y.vie.prisonnier = { chez, jusqua: m.horloge.t + G.joursPrison * REGLAGES.dureeJournee, ou: [x.x, x.y], escorte: x.p.id };
+  y.fiche.prisonnier = { chez, jusqua: m.horloge.t + G.joursPrison * REGLAGES.dureeJournee, ou: [x.x, x.y], escorte: x.p.id };
   x.vie.mission = { activite: `emmène ${y.p.prenom} au cachot (${chez})`, bulle: '⛓', vers: [cachotDe(m, chez)], tournee: false, heures: [0, 24], loin: true,
     raison: `Quand ${il(x)} a fait un prisonnier · Alors ${il(x)} l'emmène au cachot (${chez})` };
   y.vie.mission = null; y.eco.course = null; g.stats.prisonniers++;
@@ -494,9 +494,9 @@ crochetsGuerre.joueurPris = (m, par, issue) => {
     noter(m, `le roi (le naufragé, ${pl.royaume}) est capturé par ${nom(par)} (${par.p.royaume}) : il perd sa couronne`, true);
   }
   const ou = cachotDe(m, chez);
-  j.x = ou[0]; j.y = ou[1]; j.pv = Math.ceil(j.pvMax / 2); j.recolte = null;
+  j.x = ou[0]; j.y = ou[1]; j.fiche.pv = Math.ceil(j.fiche.pvMax / 2); j.recolte = null;
   const jusqua = t + G.joursPrison * REGLAGES.dureeJournee;
-  j.prisonnier = { chez, jusqua }; j.occupeJusqua = jusqua; j.attend = true;
+  j.fiche.prisonnier = { chez, jusqua, ou }; j.occupeJusqua = jusqua; j.attend = true;
   g.stats.prisonniers++;
   m.evenements.push(`⛓ Tu es fait prisonnier par ${par.p.prenom} (${chez}) : au cachot ${G.joursPrison} jours au plus (la paix te libérera).`);
   return true;

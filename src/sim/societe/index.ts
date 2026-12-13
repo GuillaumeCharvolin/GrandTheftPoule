@@ -20,7 +20,7 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   livraisonsPnj(soc.ardoise, habitants, jourCourant);
   // La louée : ceux qui passent à la taverne entre 7 h et 8 h sont candidats (même s'ils arrivent du hameau à la dernière minute).
   if (heureCourante >= 7 && heureCourante < 8.3) for (const h of habitants) {
-    if (h.eco.mort || h.p.role !== 'journalier' || h.vie.louee === jourCourant) continue;
+    if (h.fiche.mort || h.p.role !== 'journalier' || h.vie.louee === jourCourant) continue;
     if (Math.hypot(h.x - h.taverne[0], h.y - h.taverne[1]) < 2) h.vie.louee = jourCourant;
   }
   avancerTournees(soc, habitants, eco, horloge);
@@ -34,14 +34,14 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   const h24 = heureAbs % 24, jour = Math.floor(heureAbs / 24) + 1;
 
   // Quand on atteint 50 ans · Alors on meurt de vieillesse (décidé).
-  for (const h of habitants) if (!h.eco.mort && ageDe(h, horloge) >= V.ageVieux) ajouterTrait(h.vie.traits, 'vieux');
-  for (const h of habitants) if (!h.eco.mort && ageDe(h, horloge) >= V.ageMort) { h.eco.mort = true; h.eco.course = null; h.vie.cause = 'vieillesse'; }
+  for (const h of habitants) if (!h.fiche.mort && ageDe(h, horloge) >= V.ageVieux) ajouterTrait(h.fiche.traits, 'vieux');
+  for (const h of habitants) if (!h.fiche.mort && ageDe(h, horloge) >= V.ageMort) { h.fiche.mort = true; h.eco.course = null; h.vie.cause = 'vieillesse'; }
   // Les morts (de vieillesse ou de faim) : l'héritage, la place qui se libère.
-  for (const h of habitants) if (h.eco.mort && !h.vie.enterre) enterrer(soc, habitants, eco, horloge, h);
+  for (const h of habitants) if (h.fiche.mort && !h.vie.enterre) enterrer(soc, habitants, eco, horloge, h);
   // Une place dont le titulaire a changé de rôle (le marchand ruiné, par exemple) se libère.
   for (const pl of soc.places) if (pl.titulaire && pl.titulaire !== 'joueur') {
     const t = habitants.find((x) => x.p.id === pl.titulaire);
-    if (!t || t.eco.mort || t.p.role !== pl.role) { pl.titulaire = null; pl.libreDepuis = jour; }
+    if (!t || t.fiche.mort || t.p.role !== pl.role) { pl.titulaire = null; pl.libreDepuis = jour; }
   }
 
   soc.interactions = soc.interactions.filter((x) => x.jusqua > horloge.t);

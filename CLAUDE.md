@@ -10,6 +10,8 @@ Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le 
 ## Comment on travaille
 - **Claude écrit le code** ; l'utilisateur joue et dit ce qui marche ou non (il ne veut pas entrer dans le code). Il juge le rythme, la lisibilité, le ton, la difficulté, le dessin ; **Claude fixe les chiffres** et les règle en simulant.
 - **Règles de conception** (`docs/jeu/vision.md`) : organique avant tout ; **pas de règle « triche »** qui force l'équilibre ; **rien à distance** (l'argent et les objets passent de main en main, sur place) ; **une règle logique générale plutôt que des cas particuliers** ; les œufs d'or ne se coupent pas. **En cas de doute sur un choix de design : s'arrêter et demander.**
+- **Pas de rustine** (décidé, 13/12/2026) : une fonctionnalité se construit sur ce qui existe (le tronc commun : `docs/audit-complet.md`), même si c'est plus long. **Si une rustine (un cas particulier, un code à part) semble nécessaire : s'arrêter et demander à l'utilisateur.**
+- **En cours (13/12/2026) : le tronc commun** (`docs/audit-complet.md` § 4, six étapes, sans changer le jeu ; les nouveautés sont en pause ; les fiches de `docs/jeu/` seront mises à jour à la fin).
 - **Ne pas faire que simuler** : relire le code et anticiper les bugs, qui viennent surtout des interactions entre systèmes.
 - **Toute décision de design** s'écrit dans `docs/journal.md` (question, réponse, ce qui est fait) et, si elle change le jeu, dans la fiche du système (`docs/jeu/`).
 - **À chaque lot livré** : des **scénarios de test dans le jeu** (`src/sim/scenarios.ts` : F2 puis L, ou `?scenario=…`, vérifiés par `tests/scenarios.test.ts`), et leurs **liens complets** dans le compte rendu.

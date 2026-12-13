@@ -8,32 +8,32 @@ import { REGLAGES } from '../src/sim/reglages';
 
 it('le naufragé : du bois à la main, vendu au marché, un pain acheté et mangé', () => {
   const m = creerMonde(), j = m.joueur;
-  expect(j.bourse).toBe(0);
-  expect(j.sac.cases.length).toBe(REGLAGES.economie.cases.poches);
+  expect(j.fiche.bourse).toBe(0);
+  expect(j.fiche.sac.cases.length).toBe(REGLAGES.economie.cases.poches);
   // Dans le bois des plaines, on ramasse du bois à la main.
   const arbre = m.terrain.arbres.filter((a) => a.sorte === 0).sort((a, b) => Math.hypot(a.x - 70, a.y - 60) - Math.hypot(b.x - 70, b.y - 60))[0];
   j.x = arbre.x + arbre.r; j.y = arbre.y;
   expect(recolteIci(m)).toBe('buche');
-  for (let k = 0; k < 8000 && compter(j.sac, 'buche') < 5; k++) recolterJoueur(m, 0.1);
-  expect(compter(j.sac, 'buche')).toBe(5);
+  for (let k = 0; k < 8000 && compter(j.fiche.sac, 'buche') < 5; k++) recolterJoueur(m, 0.1);
+  expect(compter(j.fiche.sac, 'buche')).toBe(5);
   // Au marché des plaines, on vend le bois, puis on achète un pain.
   const marche = m.economie.boutiques.find((b) => b.marche && b.royaume === 'plaines')!;
   expect(vendreJoueur(m, marche, 'buche', 5)).toBe(5);
-  expect(j.bourse).toBeGreaterThan(0);
+  expect(j.fiche.bourse).toBeGreaterThan(0);
   const moulin = m.economie.boutiques.find((b) => b.id.startsWith('moulin') && (b.stock.pain ?? 0) > 0)!;
   expect(acheterJoueur(m, moulin, 'pain', 1)).toBe(1);
-  j.faim = 20;
-  expect(manger(j)).toBe('pain');
-  expect(j.faim).toBe(60);
+  j.fiche.faim = 20;
+  expect(manger(j.fiche)).toBe('pain');
+  expect(j.fiche.faim).toBe(60);
 }, 30_000);
 
 it("une besace achetée se met sur le dos : 12 cases", () => {
   const m = creerMonde(), j = m.joueur;
-  j.bourse = 5000;
+  j.fiche.bourse = 5000;
   const marche = m.economie.boutiques.find((b) => b.marche && b.royaume === 'plaines')!;
   expect(acheterJoueur(m, marche, 'besace', 1)).toBe(1);
-  expect(j.sac.taille).toBe('besace');
-  expect(j.sac.cases.length).toBe(12);
+  expect(j.fiche.sac.taille).toBe('besace');
+  expect(j.fiche.sac.cases.length).toBe(12);
 }, 30_000);
 
 // ─── v0.6 : l'ardoise, la maison, la place ───
@@ -46,7 +46,7 @@ import { maisonA } from '../src/sim/societe';
 it("à la louée : acheter une maison libre, puis y dormir jusqu'au matin", () => {
   const m = creerMonde(), j = m.joueur;
   m.horloge.t = (7.5 / 24) * REGLAGES.dureeJournee;
-  j.bourse = 20000;
+  j.fiche.bourse = 20000;
   const a = lireArdoise(m, 'plaines').annonces.find((x) => x.sorte === 'maison')!;
   expect(a).toBeTruthy();
   expect(prendreSurArdoise(m, a)).toContain('Tu achètes');
@@ -73,10 +73,10 @@ it("à la louée : prendre une commande, puis la livrer (payée à la livraison)
   const c = lireArdoise(m, 'plaines').commandes.find((x) => x.id === 99)!;
   expect(prendreSurArdoise(m, c)).toContain('Tu prends la commande');
   m.horloge.t = (10 / 24) * REGLAGES.dureeJournee;
-  ajouterObjet(j.sac, 'ble', 5);
-  const avant = j.bourse;
+  ajouterObjet(j.fiche.sac, 'ble', 5);
+  const avant = j.fiche.bourse;
   expect(livrerJoueur(m, c)).toBe(5);
-  expect(j.bourse).toBe(avant + 15);
+  expect(j.fiche.bourse).toBe(avant + 15);
   expect(ar.commandes.includes(c)).toBe(false);
 }, 60_000);
 
@@ -85,10 +85,10 @@ it("à la louée : prendre un champ libre, puis y récolter du blé", () => {
   const pl = m.societe.places.find((p) => p.role === 'fermier')!;
   pl.titulaire = null; pl.libreDepuis = 1;
   m.horloge.t = (7.5 / 24) * REGLAGES.dureeJournee;
-  j.bourse = 1000;
+  j.fiche.bourse = 1000;
   const a = lireArdoise(m, 'plaines').annonces.find((x) => x.place === pl)!;
   expect(prendreSurArdoise(m, a)).toContain('Tu prends');
-  expect(j.bourse).toBe(1000 - REGLAGES.vie.prixPlace);
+  expect(j.fiche.bourse).toBe(1000 - REGLAGES.vie.prixPlace);
   j.x = j.place!.point[0]; j.y = j.place!.point[1];
   expect(recolteAvecPlace(m)).toBe('ble');
 }, 60_000);

@@ -28,15 +28,15 @@ it(`${JOURS} jours sans joueur : personne ne meurt de faim, l'or circule`, async
     while (m.horloge.t < fin) { m.horloge.t += 1; faireVivre(m.habitants, m.navigation, m.horloge, 1, eco); vieEconomique(eco, m.habitants, m.horloge, 1); }
     if (jour % 10 === 0 || jour === 1) {
       const or = ouEstLOr(eco, m.habitants);
-      const faim = m.habitants.filter((h) => !h.eco.mort && h.p.role !== 'bandit');
-      const affames = faim.filter((h) => h.eco.faim <= 0).length;
+      const faim = m.habitants.filter((h) => !h.fiche.mort && h.p.role !== 'bandit');
+      const affames = faim.filter((h) => h.fiche.faim <= 0).length;
       console.log(`jour ${jour} : ${Object.entries(or).map(([k, v]) => `${k} ${v}`).join(' · ')} | affamés ${affames} | pain plaines ${venteDans(eco, 'plaines', 'pain')} · plat port ${venteDans(eco, 'port', 'plat_poisson')} · mouton montagnes ${venteDans(eco, 'montagnes', 'mouton')}`);
     }
   }
   console.log(`(${JOURS} jours en ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
   console.log(eco.journal.slice(0, 20).join('\n'));
   // Un œuf ne se coupe pas (décidé) : toutes les bourses, caisses et trésors sont des nombres entiers.
-  const montants = [...m.habitants.map((h) => h.eco.bourse), ...eco.boutiques.map((b) => b.caisse), ...Object.values(eco.tresors)];
+  const montants = [...m.habitants.map((h) => h.fiche.bourse), ...eco.boutiques.map((b) => b.caisse), ...Object.values(eco.tresors)];
   expect(montants.filter((n) => !Number.isInteger(n))).toEqual([]);
   // L'or ne se crée pas (seule la poule pond) et ne se perd pas.
   expect(total()).toBe(depart + JOURS * REGLAGES.economie.ponte);

@@ -4,7 +4,7 @@
 import type { Habitant } from './habitants';
 
 /** Peut-il agir ? Vivant, conscient (pas assommé), libre (pas prisonnier). */
-export const peutAgir = (h: Habitant, t: number): boolean => !h.eco.mort && !(h.vie.koJusqua !== null && t < h.vie.koJusqua) && !h.vie.prisonnier;
+export const peutAgir = (h: Habitant, t: number): boolean => !h.fiche.mort && !(h.fiche.koJusqua !== null && t < h.fiche.koJusqua) && !h.fiche.prisonnier;
 /** Est-il là pour ses tâches de tous les jours ? Il peut agir, et n'est pas parti au loin pour une mission (un raid). */
 export const present = (h: Habitant, t: number): boolean => peutAgir(h, t) && !h.vie.mission?.loin;
 /** Peut-on lui confier une mission ? Il est là, et n'en a pas déjà une (une mission à la fois), ni ne se bat. */

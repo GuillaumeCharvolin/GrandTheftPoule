@@ -19,15 +19,15 @@ const il = (h: Habitant) => (h.p.genre === 'F' ? 'elle' : 'il');
 /** Celui qui rend les coups (les autres s'enfuient). Après les tests de la V2 (« tout le monde fuit quand on le bouscule ») : le garde,
  *  le bandit, le courageux, le fort se battent jusqu'au bout ; le peureux fuit tout de suite ; les autres rendent les coups tant qu'ils
  *  ont plus de la moitié de leurs forces, puis s'enfuient. */
-export const combattant = (h: Habitant): boolean => homeDArmes(h) || nobleArme(h) || (!a(h.vie.traits, 'peureux') && h.vie.pv > h.vie.pvMax / 2);
+export const combattant = (h: Habitant): boolean => homeDArmes(h) || nobleArme(h) || (!a(h.fiche.traits, 'peureux') && h.fiche.pv > h.fiche.pvMax / 2);
 /** Le noble armé (décidé, déc. 2026) : il se bat en dernier recours, quand on l'attaque (il ne part pas de lui-même au-devant d'une troupe). */
-export const nobleArme = (h: Habitant): boolean => h.p.role === 'noblesse' && compter(h.eco.sac, 'arme') > 0;
+export const nobleArme = (h: Habitant): boolean => h.p.role === 'noblesse' && compter(h.fiche.sac, 'arme') > 0;
 /** Celui qui tient tête à une troupe (un raid) : les gens d'armes, les courageux, les forts ; les autres fuient. */
-export const homeDArmes = (h: Habitant): boolean => h.p.role === 'garde' || h.p.role === 'bandit' || a(h.vie.traits, 'courageux') || a(h.vie.traits, 'fort');
+export const homeDArmes = (h: Habitant): boolean => h.p.role === 'garde' || h.p.role === 'bandit' || a(h.fiche.traits, 'courageux') || a(h.fiche.traits, 'fort');
 
 /** `x` se jette sur `y` (pour une heure au plus, ou jusqu'à ce que l'un tombe). */
 export function engager(m: Monde, x: Habitant, y: Habitant, issue: Issue, raison: string, raid = false): void {
-  if (x.eco.mort || estKo(x, m.horloge.t) || x === y) return;
+  if (x.fiche.mort || estKo(x, m.horloge.t) || x === y) return;
   x.vie.reaction = { activite: `se bat contre ${y.p.prenom}`, bulle: '⚔', vers: [[y.x, y.y]], tournee: false, jusqua: m.horloge.t + REGLAGES.dureeJournee / 24, cible: y.p.id, issue, raid, raison };
 }
 export const seBatContre = (h: Habitant): string | null => (h.vie.reaction?.cible && h.vie.reaction.cible !== 'joueur' ? h.vie.reaction.cible : null);
@@ -59,17 +59,17 @@ export function combatsEntrePnj(m: Monde): void {
   const t = m.horloge.t, cadence = L.cadence * (REGLAGES.dureeJournee / 600);
   for (const x of m.habitants) {
     const r = x.vie.reaction;
-    if (!r?.cible || r.cible === 'joueur' || x.eco.mort || estKo(x, t)) continue;
+    if (!r?.cible || r.cible === 'joueur' || x.fiche.mort || estKo(x, t)) continue;
     const y = m.habitants.find((h) => h.p.id === r.cible);
-    if (!y || y.eco.mort || estKo(y, t) || t > r.jusqua) { x.vie.reaction = null; continue; }
+    if (!y || y.fiche.mort || estKo(y, t) || t > r.jusqua) { x.vie.reaction = null; continue; }
     approcher(m, x, r, y.x, y.y);
     if (Math.hypot(x.x - y.x, x.y - y.y) > L.allonge || t - (r.dernierCoup ?? 0) < cadence) continue;
     r.dernierCoup = t;
-    y.vie.pv -= degatsDe(x.vie.traits, x.eco.sac);
-    userEpee(x.eco); // l'épée s'use en frappant (décidé)
-    if (y.vie.pv <= 0) {
+    y.fiche.pv -= degatsDe(x.fiche.traits, x.fiche.sac);
+    userEpee(x.fiche); // l'épée s'use en frappant (décidé)
+    if (y.fiche.pv <= 0) {
       // Dans un raid, qui tombe meurt une fois sur dix (décidé, la seule exception à « pas de hasard sur les conséquences »).
-      if (r.raid && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid) { y.eco.mort = true; y.vie.cause = 'violence'; y.eco.course = null; y.vie.reaction = null; y.vie.mission = null; }
+      if (r.raid && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid) { y.fiche.mort = true; y.vie.cause = 'violence'; y.eco.course = null; y.vie.reaction = null; y.vie.mission = null; }
       else assommer(y, t);
       x.vie.reaction = null;
       for (const f of quandIlTombe) f(m, x, y, r.issue ?? 'battre', !!r.raid);

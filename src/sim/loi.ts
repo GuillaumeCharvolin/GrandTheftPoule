@@ -33,12 +33,12 @@ export const nouvelleLoi = (): Loi => ({ signalements: [], journal: [], stats: {
 export const pvMaxDe = (traits: string[]): number => L.pv + (a(traits, 'fort') ? L.fort : 0) - (a(traits, 'frêle') ? L.frele : 0) - (a(traits, 'vieux') ? L.vieux : 0);
 export const degatsDe = (traits: string[], sac: Sac): number => L.mains + (compter(sac, 'arme') > 0 ? L.arme : 0) + (a(traits, 'bretteur') ? 1 : 0) + (a(traits, 'fort') ? 1 : 0);
 /** La force (pour une rencontre résolue d'un coup : une embuscade, une arrestation) : ses points de vie et ses coups. */
-export const forceDe = (h: Habitant): number => (h.vie.koJusqua ? 0 : h.vie.pv + degatsDe(h.vie.traits, h.eco.sac) * 3);
-export const estKo = (h: Habitant, t: number): boolean => h.vie.koJusqua !== null && t < h.vie.koJusqua;
+export const forceDe = (h: Habitant): number => (h.fiche.koJusqua ? 0 : h.fiche.pv + degatsDe(h.fiche.traits, h.fiche.sac) * 3);
+export const estKo = (h: Habitant, t: number): boolean => h.fiche.koJusqua !== null && t < h.fiche.koJusqua;
 
 /** Assommer quelqu'un (pour… heures). */
 export function assommer(h: Habitant, t: number, heures: number = L.koHeures): void {
-  h.vie.pv = 0; h.vie.koJusqua = t + (heures * REGLAGES.dureeJournee) / 24;
+  h.fiche.pv = 0; h.fiche.koJusqua = t + (heures * REGLAGES.dureeJournee) / 24;
   h.eco.course = null; h.chemin = []; h.vie.reaction = null;
 }
 
@@ -56,7 +56,7 @@ export function crime(m: Monde, criminel: string, crime: Crime, ou: Pt, victime?
   // Les bandits ne dénoncent pas leurs crimes (ni ceux de leur bande).
   const t = temoins(m, ou, sauf).filter((h) => h.p.role !== 'bandit');
   // Un crime bruyant (crocheter une porte, fouiller à côté d'un dormeur) : ceux qui sont tout près l'entendent, même de dos, même endormis (ils se réveillent).
-  if (entendu > 0) for (const h of m.habitants) if (!h.eco.mort && !estKo(h, m.horloge.t) && !sauf.has(h.p.id) && h.p.role !== 'bandit' && !t.includes(h) && Math.hypot(h.x - ou[0], h.y - ou[1]) <= entendu) t.push(h);
+  if (entendu > 0) for (const h of m.habitants) if (!h.fiche.mort && !estKo(h, m.horloge.t) && !sauf.has(h.p.id) && h.p.role !== 'bandit' && !t.includes(h) && Math.hypot(h.x - ou[0], h.y - ou[1]) <= entendu) t.push(h);
   if (victime && !estKo(victime, m.horloge.t) && !t.includes(victime) && victime.p.role !== 'bandit') t.push(victime);
   if (!t.length) { noter(m, `${nomDe(m, criminel)} : ${NOMS[crime]}, que personne n'a vu`); return { vu: false }; }
   loi.stats.vus++;
@@ -75,7 +75,7 @@ export function avancerLoi(m: Monde): void {
   const loi = m.societe.loi, t = m.horloge.t;
   for (const s of [...loi.signalements]) {
     const w = m.habitants.find((h) => h.p.id === s.temoin);
-    if (!w || w.eco.mort || estKo(w, t) || t - s.depuis > REGLAGES.dureeJournee) { loi.signalements.splice(loi.signalements.indexOf(s), 1); continue; }
+    if (!w || w.fiche.mort || estKo(w, t) || t - s.depuis > REGLAGES.dureeJournee) { loi.signalements.splice(loi.signalements.indexOf(s), 1); continue; }
     const garde = m.habitants.filter((h) => h.p.role === 'garde' && present(h, t)).sort((x, y) => Math.hypot(x.x - w.x, x.y - w.y) - Math.hypot(y.x - w.x, y.y - w.y))[0];
     if (!garde) continue;
     if (Math.hypot(garde.x - w.x, garde.y - w.y) < 1.2) { loi.signalements.splice(loi.signalements.indexOf(s), 1); signaler(m, s, garde); continue; }
@@ -96,13 +96,13 @@ function signaler(m: Monde, s: Signalement, garde: Habitant): void {
     return;
   }
   if (s.criminel === 'joueur') {
-    const avant = m.joueur.etoiles[r] ?? 0;
-    m.joueur.etoiles[r] = Math.max(avant, n); m.joueur.fauteLe[r] = lireHeure(m.horloge).jour;
-    if (m.joueur.etoiles[r] >= 3) bannir(m, r);
-    m.evenements.push(`${'★'.repeat(m.joueur.etoiles[r])} Le garde ${garde.p.prenom} sait ce que tu as fait (${NOMS[s.crime]}) : tu es recherché dans ${r === 'hors' ? 'le comptoir' : `le royaume (${r})`}.`);
+    const avant = m.joueur.fiche.etoiles[r] ?? 0;
+    m.joueur.fiche.etoiles[r] = Math.max(avant, n); m.joueur.fiche.fauteLe[r] = lireHeure(m.horloge).jour;
+    if (m.joueur.fiche.etoiles[r] >= 3) bannir(m, r);
+    m.evenements.push(`${'★'.repeat(m.joueur.fiche.etoiles[r])} Le garde ${garde.p.prenom} sait ce que tu as fait (${NOMS[s.crime]}) : tu es recherché dans ${r === 'hors' ? 'le comptoir' : `le royaume (${r})`}.`);
   } else {
     const c = m.habitants.find((h) => h.p.id === s.criminel);
-    if (c) c.vie.recherche[r] = Math.max(c.vie.recherche[r] ?? 0, n);
+    if (c) c.fiche.etoiles[r] = Math.max(c.fiche.etoiles[r] ?? 0, n);
   }
   noter(m, `le garde ${garde.p.prenom} apprend ${NOMS[s.crime]} de ${nomDe(m, s.criminel)} (${r})`);
 }
@@ -112,16 +112,16 @@ function bannir(m: Monde, r: string): void {
   if (m.joueur.place && m.joueur.place.place.royaume === r) { m.joueur.place.place.titulaire = null; m.joueur.place = null; }
   m.evenements.push(`★★★ Tu es banni${r === 'hors' ? ' du comptoir' : ` du royaume (${r})`} : les gardes te poursuivront à vue. Seul le roi peut te pardonner.`);
 }
-export const estBanni = (m: Monde, r: string): boolean => (m.joueur.etoiles[r] ?? 0) >= 3;
+export const estBanni = (m: Monde, r: string): boolean => (m.joueur.fiche.etoiles[r] ?? 0) >= 3;
 
 /** Chaque jour : l'alerte retombe (une étoile tous les… jours sans nouvelle faute), sauf le bannissement (décidé). */
 export function oublierFautes(m: Monde): void {
   const jour = lireHeure(m.horloge).jour;
-  for (const r of Object.keys(m.joueur.etoiles)) {
-    const n = m.joueur.etoiles[r];
-    if (n > 0 && n < 3 && jour - (m.joueur.fauteLe[r] ?? 0) >= L.joursPourOublier) { m.joueur.etoiles[r] = n - 1; m.joueur.fauteLe[r] = jour; }
+  for (const r of Object.keys(m.joueur.fiche.etoiles)) {
+    const n = m.joueur.fiche.etoiles[r];
+    if (n > 0 && n < 3 && jour - (m.joueur.fiche.fauteLe[r] ?? 0) >= L.joursPourOublier) { m.joueur.fiche.etoiles[r] = n - 1; m.joueur.fiche.fauteLe[r] = jour; }
   }
-  for (const h of m.habitants) for (const r of Object.keys(h.vie.recherche)) if (h.vie.recherche[r] > 0 && h.vie.recherche[r] < 3 && jour % L.joursPourOublier === 0) h.vie.recherche[r]--;
+  for (const h of m.habitants) for (const r of Object.keys(h.fiche.etoiles)) if (h.fiche.etoiles[r] > 0 && h.fiche.etoiles[r] < 3 && jour % L.joursPourOublier === 0) h.fiche.etoiles[r]--;
 }
 
 const nomDe = (m: Monde, id: string) => (id === 'joueur' ? 'le naufragé' : (() => { const h = m.habitants.find((x) => x.p.id === id); return h ? `${h.p.prenom} ${h.p.nom}` : id; })());
@@ -145,17 +145,17 @@ export function frapper(m: Monde): string {
   j.dernierCoup = t;
   // Se défendre, ou frapper un recherché, n'est pas un crime.
   // (En guerre, frapper un ennemi n'est pas un crime : V2.)
-  const defense = j.agresseurs.has(h.p.id) || Object.values(h.vie.recherche).some((n) => n > 0) || crochetsGuerre.ennemiDuJoueur(m, h);
+  const defense = j.agresseurs.has(h.p.id) || Object.values(h.fiche.etoiles).some((n) => n > 0) || crochetsGuerre.ennemiDuJoueur(m, h);
   if (estKo(h, t)) {
-    h.eco.mort = true; h.vie.cause = 'violence';
+    h.fiche.mort = true; h.vie.cause = 'violence';
     if (!defense) crime(m, 'joueur', 'meurtre', [h.x, h.y], undefined);
     return `Tu achèves ${h.p.prenom} ${h.p.nom}. ${defense ? '' : '(un meurtre)'}`;
   }
   // (Fatigué, on frappe moins fort : décidé après les tests de la V2.)
-  h.vie.pv -= Math.max(1, degatsDe(j.traits, j.sac) - (j.fatigue < REGLAGES.fatigue.seuil ? 1 : 0));
-  if (userEpee(j)) m.evenements.push('Ton épée se brise.');
+  h.fiche.pv -= Math.max(1, degatsDe(j.fiche.traits, j.fiche.sac) - (j.fatigue < REGLAGES.fatigue.seuil ? 1 : 0));
+  if (userEpee(j.fiche)) m.evenements.push('Ton épée se brise.');
   const premier = !h.vie.reaction || h.vie.reaction.cible !== 'joueur';
-  if (h.vie.pv <= 0) { assommer(h, t); if (h.p.role === 'bandit' && h.p.grade === 'chef') hautFait(m, 'a vaincu un chef de bande'); if (!defense && premier) crime(m, 'joueur', 'agression', [h.x, h.y], undefined); return `${h.p.prenom} tombe, assommé${h.p.genre === 'F' ? 'e' : ''}.`; }
+  if (h.fiche.pv <= 0) { assommer(h, t); if (h.p.role === 'bandit' && h.p.grade === 'chef') hautFait(m, 'a vaincu un chef de bande'); if (!defense && premier) crime(m, 'joueur', 'agression', [h.x, h.y], undefined); return `${h.p.prenom} tombe, assommé${h.p.genre === 'F' ? 'e' : ''}.`; }
   // La riposte ou la fuite (une seule règle, celle du combat entre PNJ : `combattant`).
   const riposte = combattant(h);
   if (riposte) h.vie.reaction = { activite: 'se bat', bulle: '⚔', vers: [[j.x, j.y]], tournee: false, jusqua: t + REGLAGES.dureeJournee / 24, cible: 'joueur', raison: `Quand on l'attaque · Si ${h.p.genre === 'F' ? 'elle' : 'il'} est courageux · Alors ${h.p.genre === 'F' ? 'elle' : 'il'} se défend` };
@@ -169,19 +169,19 @@ export function frapper(m: Monde): string {
 /** À chaque pas : ceux qui se battent contre le joueur le suivent et frappent ; les gardes qui le voient, s'il est recherché, le somment ou le poursuivent. */
 export function combatsDuJoueur(m: Monde): void {
   const j = m.joueur, t = m.horloge.t;
-  if (j.koJusqua !== null || j.mort || j.prisonnier) return;
+  if (j.fiche.koJusqua !== null || j.fiche.mort || j.fiche.prisonnier) return;
   const cadence = L.cadence * (REGLAGES.dureeJournee / 600);
   for (const h of m.habitants) {
     const r = h.vie.reaction;
-    if (h.eco.mort || estKo(h, t) || !r || r.cible !== 'joueur') continue;
+    if (h.fiche.mort || estKo(h, t) || !r || r.cible !== 'joueur') continue;
     approcher(m, h, r, j.x, j.y);
     if (Math.hypot(h.x - j.x, h.y - j.y) <= L.allonge && t - (r.dernierCoup ?? 0) >= cadence) {
       r.dernierCoup = t; j.agresseurs.add(h.p.id);
-      j.pv -= degatsDe(h.vie.traits, h.eco.sac);
-      userEpee(h.eco);
-      if (j.pv <= 0) {
+      j.fiche.pv -= degatsDe(h.fiche.traits, h.fiche.sac);
+      userEpee(h.fiche);
+      if (j.fiche.pv <= 0) {
         // Dans un raid, qui tombe meurt une fois sur dix (décidé) ; le joueur aussi.
-        if (r.raid && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid) { j.mort = true; j.pv = 0; m.evenements.push(`☠ Tu tombes sous les coups de ${h.p.prenom}, dans un raid, et tu ne te relèves pas.`); return; }
+        if (r.raid && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid) { j.fiche.mort = true; j.fiche.pv = 0; m.evenements.push(`☠ Tu tombes sous les coups de ${h.p.prenom}, dans un raid, et tu ne te relèves pas.`); return; }
         if (r.issue === 'prendre' && m.economie.pouleChez === 'joueur') { donner(m, h.p.id, `prise au naufragé dans un raid`); m.evenements.push(`On t'a pris la poule.`); }
         // Pris par l'ennemi (la guerre) : prisonnier ; sinon, assommé.
         if (crochetsGuerre.joueurPris(m, h, r.issue)) { for (const x of m.habitants) if (x.vie.reaction?.cible === 'joueur') x.vie.reaction = null; return; }
@@ -191,8 +191,8 @@ export function combatsDuJoueur(m: Monde): void {
   }
   // Les gardes (décidé : ils somment de se rendre ; le banni, ils le poursuivent à vue).
   for (const g of m.habitants) {
-    if (g.eco.mort || g.p.role !== 'garde' || estKo(g, t)) continue;
-    const r = g.p.royaume, n = j.etoiles[r] ?? 0;
+    if (g.fiche.mort || g.p.role !== 'garde' || estKo(g, t)) continue;
+    const r = g.p.royaume, n = j.fiche.etoiles[r] ?? 0;
     if (!n || !pnjVoit(m, g, j.x, j.y)) continue;
     if (n >= 3 || j.enFuite[r]) {
       if (!g.vie.reaction || g.vie.reaction.cible !== 'joueur') g.vie.reaction = { activite: 'poursuit le naufragé', bulle: '⚔', vers: [[j.x, j.y]], tournee: false, jusqua: t + REGLAGES.dureeJournee / 12, cible: 'joueur', raison: `Quand ${g.p.genre === 'F' ? 'elle' : 'il'} voit un recherché · Alors ${g.p.genre === 'F' ? 'elle' : 'il'} le poursuit` };
@@ -204,7 +204,7 @@ export function combatsDuJoueur(m: Monde): void {
   // Le garde qui vient arrêter le joueur : il le suit ; à son contact, il le somme de se rendre.
   if (!m.sommation) for (const g of m.habitants) {
     const r = g.vie.reaction;
-    if (g.eco.mort || estKo(g, t) || r?.activite !== 'vient arrêter le naufragé') continue;
+    if (g.fiche.mort || estKo(g, t) || r?.activite !== 'vient arrêter le naufragé') continue;
     approcher(m, g, r, j.x, j.y);
     if (Math.hypot(g.x - j.x, g.y - j.y) <= L.contactSommation) { m.sommation = { garde: g.p.id, royaume: g.p.royaume }; r.activite = 'somme le naufragé de se rendre'; break; }
   }
@@ -213,13 +213,13 @@ export function combatsDuJoueur(m: Monde): void {
 /** Le joueur tombe : par un garde, le cachot ; par des bandits, ils le volent ; dans tous les cas, il revient à lui plus tard. */
 function joueurAssomme(m: Monde, par: Habitant): void {
   const j = m.joueur, t = m.horloge.t;
-  j.pv = 0; j.koJusqua = t + (L.koHeures * REGLAGES.dureeJournee) / 24;
+  j.fiche.pv = 0; j.fiche.koJusqua = t + (L.koHeures * REGLAGES.dureeJournee) / 24;
   for (const h of m.habitants) if (h.vie.reaction?.cible === 'joueur') h.vie.reaction = null;
   if (par.p.role === 'garde') { cachot(m, par.p.royaume, true, par); return; }
   if (par.p.role === 'bandit') {
-    const k = Math.floor(j.bourse * REGLAGES.bandes.butin); j.bourse -= k;
-    const chef = m.habitants.find((h) => !h.eco.mort && h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === par.p.maison) ?? par;
-    chef.eco.bourse += k;
+    const k = Math.floor(j.fiche.bourse * REGLAGES.bandes.butin); j.fiche.bourse -= k;
+    const chef = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === par.p.maison) ?? par;
+    chef.fiche.bourse += k;
     if (m.economie.pouleChez === 'joueur') donner(m, chef.p.id, 'prise au naufragé par les bandits');
     m.evenements.push(`Tu tombes. Quand tu reviens à toi, ta bourse est plus légère de ${k} œufs d'or.`);
     return;
@@ -234,30 +234,30 @@ export function seRendre(m: Monde): string {
   m.sommation = null;
   const g = m.habitants.find((h) => h.p.id === s.garde);
   if (g) g.vie.reaction = null;
-  const n = m.joueur.etoiles[s.royaume] ?? 0;
+  const n = m.joueur.fiche.etoiles[s.royaume] ?? 0;
   if (n >= 2) return cachot(m, s.royaume, false, g);
   const pris = saisir(m, s.royaume, g);
-  m.joueur.etoiles[s.royaume] = 0; m.societe.loi.stats.arrestations++;
+  m.joueur.fiche.etoiles[s.royaume] = 0; m.societe.loi.stats.arrestations++;
   return `Tu te rends. ${pris} Tu n'es plus recherché ici.`;
 }
 
 /** Arrêté (décidé après les tests de la V2 : on perd tout ce qu'on porte) : le garde prend les œufs d'or pour le trésor ; tes affaires vont
  *  au coffre des saisies de la caserne (on peut aller les y reprendre… c'est un vol) ; la poule va au roi. */
 export function saisir(m: Monde, r: string, garde?: Habitant): string {
-  const j = m.joueur, k = j.bourse;
-  j.bourse = 0;
-  if (garde && !garde.eco.mort) { garde.eco.bourse += k; garde.eco.pourTresor = (garde.eco.pourTresor ?? 0) + k; }
+  const j = m.joueur, k = j.fiche.bourse;
+  j.fiche.bourse = 0;
+  if (garde && !garde.fiche.mort) { garde.fiche.bourse += k; garde.eco.pourTresor = (garde.eco.pourTresor ?? 0) + k; }
   else m.economie.tresors[r] = (m.economie.tresors[r] ?? 0) + k;
   if (m.economie.pouleChez === 'joueur') {
-    const roi = m.habitants.find((h) => !h.eco.mort && h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === r);
+    const roi = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === r);
     donner(m, roi?.p.id ?? garde?.p.id ?? `royaume:${r}`, 'saisie par la garde');
   }
   const b = m.terrain.batiments.find((x) => x.ref === (r === 'port' ? 'capitainerie_port' : `caserne_${r}`));
   const coffre = coffreDe(m.economie.depots, `saisies_${r}`, 3, b ? [b.x, b.y] : [j.x, j.y], `royaume:${r}`);
   coffre.nom = `les affaires saisies (${b?.nom ?? 'la caserne'})`;
   let n = 0;
-  for (const c of j.sac.cases) if (c) { n += ajouter(coffre.sac, c.id, c.n); }
-  j.sac.cases.fill(null);
+  for (const c of j.fiche.sac.cases) if (c) { n += ajouter(coffre.sac, c.id, c.n); }
+  j.fiche.sac.cases.fill(null);
   return `On te prend tout ce que tu portais${k ? ` : ${k} œufs d'or` : ''}${n ? `${k ? ' et' : ' :'} tes affaires (au coffre des saisies de la caserne)` : ''}.`;
 }
 export function fuir(m: Monde): string {
@@ -272,7 +272,7 @@ export function cachot(m: Monde, r: string, assomme: boolean, garde?: Habitant):
   const j = m.joueur, b = m.terrain.batiments.find((x) => x.ref === (r === 'port' ? 'capitainerie_port' : `caserne_${r}`));
   const pris = saisir(m, r, garde);
   if (b) { j.x = b.x; j.y = b.y; }
-  if ((j.etoiles[r] ?? 0) < 3) j.etoiles[r] = 0;
+  if ((j.fiche.etoiles[r] ?? 0) < 3) j.fiche.etoiles[r] = 0;
   j.enFuite[r] = false; j.dort = true; m.societe.loi.stats.arrestations++;
   const texte = `${assomme ? 'Les gardes te ramassent. ' : ''}Au cachot jusqu'au matin. ${pris}`;
   m.evenements.push(texte);
@@ -295,9 +295,9 @@ export function voler(m: Monde): string {
   let texte: string;
   if (v.quoi === 'poule') { texte = volerPoule(m, h); if (m.economie.pouleChez !== 'joueur') return texte; }
   else {
-    const k = Math.floor(h.eco.bourse * L.larcin);
+    const k = Math.floor(h.fiche.bourse * L.larcin);
     if (k <= 0) return `${h.p.prenom} n'a rien sur ${il === 'elle' ? 'elle' : 'lui'}.`;
-    h.eco.bourse -= k; m.joueur.bourse += k;
+    h.fiche.bourse -= k; m.joueur.fiche.bourse += k;
     texte = `Tu prends ${k} œufs d'or à ${h.p.prenom}.`;
   }
   // Les témoins voient le voleur (la victime, prise de dos, ne voit rien).
@@ -308,7 +308,7 @@ export function voler(m: Monde): string {
 /** Le roi pardonne un banni (décidé) : s'il apprécie le joueur. */
 export function demanderPardon(m: Monde, roi: Habitant): string {
   const r = roi.p.royaume;
-  m.joueur.etoiles[r] = 0; m.joueur.enFuite[r] = false;
+  m.joueur.fiche.etoiles[r] = 0; m.joueur.enFuite[r] = false;
   return `Le roi ${roi.p.prenom} te pardonne : tu n'es plus banni du royaume (${r}).`;
 }
 

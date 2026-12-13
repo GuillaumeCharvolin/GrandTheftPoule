@@ -58,7 +58,7 @@ export const CARTE = carteJson as unknown as Carte;
 export interface Pnj {
   id: string; prenom: string; nom: string; genre: 'H' | 'F'; age: number;
   royaume: 'plaines' | 'port' | 'montagnes' | 'hors'; lieu: string; role: string; grade: string | null;
-  maison: string; travail: string | null; conjoint?: string; parents?: string[]; equipe?: string | null;
+  maison: string; travail: string | null; /** Le conjoint au départ (ensuite : `fiche.conjoint`). */ conjoint?: string; parents?: string[]; equipe?: string | null;
   richesse: string; oeufs: number; outil: number;
 }
 export const PNJ = (pnjJson as unknown as { pnj: Pnj[] }).pnj;

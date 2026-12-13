@@ -27,4 +27,4 @@ Les rois s'apprécient ou non (le graphe des relations). **La poule prise** par 
 - *Connu* : les guerres viennent tous les ~80 jours (visé : 20 à 30) ; qui tient la poule entasse l'or (à reprendre avec l'économie).
 
 ## Tests
-`tests/guerre.test.ts` (la haine mène à la guerre ; les raids partent, se battent, prennent, rentrent), `tests/audit.test.ts` (25 jours de guerre sans rien casser ; le joueur roi capturé ; une sauvegarde en pleine guerre), `tests/ordres.test.ts`.
+`tests/guerre.test.ts` (la haine mène à la guerre ; les raids partent, se battent, prennent, rentrent), `tests/audit.test.ts` (10 jours de guerre sans rien casser ; le joueur roi capturé ; une sauvegarde en pleine guerre), `tests/ordres.test.ts`.

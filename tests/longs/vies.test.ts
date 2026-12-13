@@ -1,11 +1,11 @@
 // La société (v0.6) : le test de la feuille de route, « plusieurs vies de PNJ : la population tient ».
 // Une vie dure 40 ans, soit 400 jours ; VIES_JOURS=1000 npx vitest run tests/vies.test.ts pour deux vies et demie.
 import { expect, it } from 'vitest';
-import { creerMonde, unPas } from '../src/sim/monde';
-import { ouEstLOr } from '../src/sim/economie';
-import { population } from '../src/sim/societe';
-import { REGLAGES } from '../src/sim/reglages';
-import { PRIX_BASE } from '../src/sim/production';
+import { creerMonde, unPas } from '../../src/sim/monde';
+import { ouEstLOr } from '../../src/sim/economie';
+import { population } from '../../src/sim/societe';
+import { REGLAGES } from '../../src/sim/reglages';
+import { PRIX_BASE } from '../../src/sim/production';
 
 /** Rend la main au lanceur de tests une fois par jour simulé (sinon, sur une machine lente, il croit que le test est bloqué). */
 const respirer = () => new Promise((r) => setTimeout(r, 0));

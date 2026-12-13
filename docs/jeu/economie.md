@@ -2,7 +2,7 @@
 
 **Code** : `objets.ts` (le sac, les piles), `production.ts` (les recettes, qui récolte quoi, ce que l'île consomme), `economie.ts` (boutiques, prix du jour, courses, faim, paie, impôt, ponte), `depots.ts` (tombes, coffres).
 **Réglages** : `economie` (cases des sacs, journée, **rendements par métier**, **prix de base**, besoins, stocks, marges, paliers d'outil, usure, épée, armurerie, faim, paie, impôt, ponte…), `depots`. *Chaque chiffre y a son calcul en commentaire.*
-**Ce qui fait foi sur l'équilibre** : rien n'est encore équilibré (décidé : les fonctionnalités d'abord). Le diagnostic : `JOURS=300 npx vitest run tests/economie.test.ts` (où est l'or).
+**Ce qui fait foi sur l'équilibre** : rien n'est encore équilibré (décidé : les fonctionnalités d'abord). Le diagnostic : `LONGS=1 JOURS=300 npx vitest run tests/longs/economie` (où est l'or).
 
 ## Les objets et le sac
 - Pas de poids : **des cases et des piles** (5 bûches, 20 gerbes…). Les sacs : poches 6, besace 12, sac 18, sac de marchand 30. On garde toujours une case libre (pour pouvoir acheter à manger). Les œufs d'or ne sont pas des objets : ils sont dans la bourse.
@@ -35,8 +35,8 @@ La faim baisse chaque jour (`faimParJour`, × traits gourmand/sobre) ; on mange 
 ## L'or : la poule, la paie, l'impôt
 - **La poule pond chaque matin chez qui la tient** (seule source d'or, `ponte`). Voir `poule-cour.md`.
 - **La paie** : le trésor ne paie que ceux qui le servent (garde, noblesse, intendance) ; **c'est le capitaine qui la porte** (voir `pouvoir.md`).
-- **L'impôt** : on donne ce qu'on a au-delà d'une franchise, à un taux qui suit la richesse du royaume ; **levé par la tournée de l'intendant**, là où il passe (voir `pouvoir.md`). Au comptoir, la cotisation de la guilde (provisoire).
+- **L'impôt** : on donne ce qu'on a au-delà d'une franchise, à un taux qui suit la richesse du royaume ; **levé par la tournée de l'intendant**, là où il passe (voir `pouvoir.md`). Au comptoir, rien (la cotisation de la guilde viendra avec la guilde).
 - **Le coffre de la maison** : chez soi, on y range ce qui ne sert pas ; à court d'argent, on y reprend (or compris) de quoi vivre. **La tombe** : voir `societe.md`.
 
 ## Tests
-`tests/economie.test.ts` (100 jours sans joueur : personne ne meurt de faim, l'or circule), `tests/joueur.test.ts` (vendre, acheter, la besace), `tests/combat.test.ts` (l'épée et l'armurerie), `tests/audit.test.ts` (l'or conservé).
+`tests/longs/economie.test.ts` (`npm run test:longs` ; 100 jours sans joueur : personne ne meurt de faim, l'or circule), `tests/joueur.test.ts` (vendre, acheter, la besace), `tests/combat.test.ts` (l'épée et l'armurerie), `tests/audit.test.ts` (l'or conservé).

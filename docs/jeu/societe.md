@@ -32,4 +32,4 @@ On naît à 10 ans et on travaille tout de suite (journalier) ; adulte à 20 ; v
 - **Les lits de la taverne** : le journalier sans maison y dort ; il paie son lit en arrivant (22 h-2 h) ; sinon il dort par terre (et se repose mal).
 
 ## Tests
-`tests/gens.test.ts` (les couples, les places aux bons candidats), `tests/audit.test.ts` (la tombe et l'héritier ; places et maisons cohérentes), `tests/vies.test.ts` (la population sur plusieurs vies), `tests/joueur.test.ts` (acheter une maison à la louée).
+`tests/gens.test.ts` (les couples, les places aux bons candidats), `tests/audit.test.ts` (la tombe et l'héritier ; places et maisons cohérentes), `tests/longs/vies.test.ts` (la population sur plusieurs vies, `npm run test:longs`), `tests/joueur.test.ts` (acheter une maison à la louée).

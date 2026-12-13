@@ -13,7 +13,7 @@ Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le 
 - **Ne pas faire que simuler** : relire le code et anticiper les bugs, qui viennent surtout des interactions entre systèmes.
 - **Toute décision de design** s'écrit dans `docs/journal.md` (question, réponse, ce qui est fait) et, si elle change le jeu, dans la fiche du système (`docs/jeu/`).
 - **À chaque lot livré** : des **scénarios de test dans le jeu** (`src/sim/scenarios.ts` : F2 puis L, ou `?scenario=…`, vérifiés par `tests/scenarios.test.ts`), et leurs **liens complets** dans le compte rendu.
-- Avant de pousser : `npm test`, `npm run typecheck`. Les tests longs rendent la main (`await` dans les boucles ; `tests/respirer.ts`), sinon la CI de GitHub coupe (« Timeout calling onTaskUpdate »).
+- Avant de pousser : `npm test` (la non-régression, ~1 min 30), `npm run typecheck`. Les longues simulations (l'économie sur 100 jours, la population sur 120) sont à part : `npm run test:longs` (`tests/longs/`), à lancer quand on touche à l'économie ou à la population. Les tests longs rendent la main (`await` dans les boucles ; `tests/respirer.ts`), sinon la CI de GitHub coupe (« Timeout calling onTaskUpdate »).
 
 ## Les documents (lire seulement ce qu'il faut)
 - **`docs/jeu/` fait foi** : le jeu tel qu'il est, système par système (`LISEZMOI.md` dit comment s'en servir). **Toujours `noyau.md`** (les règles communes : présence, missions, courses, places, rien à distance, l'or, l'horloge de la journée), puis la fiche du système, puis **ses arêtes dans `liens.md`** (le graphe des systèmes : chaque lien, sa règle, son test). **Avant d'ajouter une mécanique : écrire ses arêtes dans `liens.md`.** Une fiche reste sous 10 Ko.
@@ -23,7 +23,7 @@ Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le 
 
 ## Technique
 - TypeScript + Phaser 3, Vite, Vitest. `src/sim/` = logique pure (jamais d'import de Phaser), `src/game/` = affichage. **Tous les chiffres dans `src/sim/reglages.ts`** (avec leur calcul en commentaire). La carte des fichiers par système : `docs/jeu/LISEZMOI.md`.
-- Captures d'écran : `node scripts/screenshot.cjs <url> <png>`. Diagnostic de l'économie : `JOURS=300 npx vitest run tests/economie.test.ts` ; plusieurs vies : `VIES_JOURS=1000 npx vitest run tests/vies.test.ts` ; l'audit : `AUDIT_JOURS=150 npx vitest run tests/audit.test.ts`.
+- Captures d'écran : `node scripts/screenshot.cjs <url> <png>`. Diagnostic de l'économie : `LONGS=1 JOURS=300 npx vitest run tests/longs/economie` ; plusieurs vies : `LONGS=1 VIES_JOURS=1000 npx vitest run tests/longs/vies` ; l'audit : `AUDIT_JOURS=150 npx vitest run tests/audit.test.ts`.
 
 ## Les versions en ligne
 - `.github/workflows/pages.yml` reconstruit le site à chaque push sur `main` ou `v0.2` (et à la main) ; **le fichier doit être le même sur `v0.2` et `v0.3`** (sinon un push sur l'une efface l'autre du site).

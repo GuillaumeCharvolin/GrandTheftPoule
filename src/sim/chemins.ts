@@ -99,6 +99,9 @@ export function trouverChemin(nv: Navigation, a: Pt, b: Pt): Pt[] | null {
   return res ? fin(res) : null;
 }
 
+/** Les huit voisins d'une cellule (dans cet ordre : il départage les chemins de même coût). */
+const VX = [1, -1, 0, 0, 1, 1, -1, -1], VY = [0, 0, 1, -1, 1, -1, 1, -1], VD = [1, 1, 1, 1, 1.414, 1.414, 1.414, 1.414];
+
 function aEtoile(nv: Navigation, s: number, cible: number): Pt[] | null {
   const { m, cout, g, venu, vu, ferme, tas, f } = nv;
   const tour = ++nv.tour;
@@ -124,7 +127,6 @@ function aEtoile(nv: Navigation, s: number, cible: number): Pt[] | null {
     return top;
   };
   g[s] = 0; vu[s] = tour; venu[s] = -1; f[s] = h(s); pousser(s);
-  const voisins = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
   let trouve = false, iter = 0;
   while (n > 0) {
     const k = tirer();
@@ -133,8 +135,8 @@ function aEtoile(nv: Navigation, s: number, cible: number): Pt[] | null {
     if (k === cible) { trouve = true; break; }
     if (++iter > 600000) break;
     const x = k % m, y = (k - x) / m;
-    for (const [dx, dy, d] of voisins) {
-      const xx = x + dx, yy = y + dy;
+    for (let v = 0; v < 8; v++) {
+      const dx = VX[v], dy = VY[v], d = VD[v], xx = x + dx, yy = y + dy;
       if (xx < 0 || yy < 0 || xx >= m || yy >= m) continue;
       const kk = yy * m + xx;
       if (!cout[kk] || ferme[kk] === tour) continue;

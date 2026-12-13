@@ -23,4 +23,4 @@ Nuit → dormir chez soi. Matin → se lever, manger. **7 h-8 h, la louée** →
 - Les PNJ ne prennent pas les chemins (à venir avec la vitesse ×1,25).
 
 ## Tests
-`tests/habitants.test.ts` (un lit pour chacun, chaque chemin trouvé, chacun au travail à 10 h, la nuit chez soi, chaque décision a sa raison, personne dans un mur), `tests/economie.test.ts` (dix nuits : tout le monde rentre dormir).
+`tests/habitants.test.ts` (un lit pour chacun, chaque chemin trouvé, chacun au travail à 10 h, la nuit chez soi, chaque décision a sa raison, personne dans un mur), `tests/dix-jours.test.ts` (dix nuits : tout le monde rentre dormir).

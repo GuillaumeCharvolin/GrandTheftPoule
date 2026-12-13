@@ -1,11 +1,11 @@
 // L'économie (v0.5) : le test de la feuille de route. Des centaines de jours sans joueur :
 // personne ne meurt de faim sans raison, et l'on voit où va l'or.
 import { expect, it } from 'vitest';
-import { creerMonde } from '../src/sim/monde';
-import { faireVivre } from '../src/sim/habitants';
-import { vieEconomique, ouEstLOr, venteDans } from '../src/sim/economie';
-import { REGLAGES } from '../src/sim/reglages';
-import { CALIBRAGE } from '../src/sim/production';
+import { creerMonde } from '../../src/sim/monde';
+import { faireVivre } from '../../src/sim/habitants';
+import { vieEconomique, ouEstLOr, venteDans } from '../../src/sim/economie';
+import { REGLAGES } from '../../src/sim/reglages';
+import { CALIBRAGE } from '../../src/sim/production';
 
 /** Rend la main au lanceur de tests une fois par jour simulé (sinon, sur une machine lente, il croit que le test est bloqué). */
 const respirer = () => new Promise((r) => setTimeout(r, 0));

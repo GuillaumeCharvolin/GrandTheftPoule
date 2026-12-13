@@ -696,8 +696,8 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     for (const h of habitants) {
       if (h.eco.mort) continue;
       if (eco.tourneeImpot && h.p.royaume !== 'hors') continue;
-      // Au comptoir, pas d'impôt, mais la cotisation de la guilde pour ses marchands (provisoire, v0.8 : l'échelle de la guilde).
-      if (h.p.royaume === 'hors') { if (h.p.role === 'marchand') { const k = Math.floor(h.eco.bourse * E.cotisation); h.eco.bourse -= k; eco.tresors.hors += k; } continue; }
+      // Au comptoir, pas d'impôt (la cotisation de la guilde viendra avec la guilde).
+      if (h.p.royaume === 'hors') continue;
       const k = impotSur(h.eco.bourse, taux[h.p.royaume]); h.eco.bourse -= k; eco.tresors[h.p.royaume] += k;
     }
     for (const b of eco.boutiques) if (!b.marche && b.royaume !== 'hors') { const k = Math.floor(Math.max(0, b.caisse - E.reserveBoutique) * taux[b.royaume]); b.caisse -= k; eco.tresors[b.royaume] += k; }

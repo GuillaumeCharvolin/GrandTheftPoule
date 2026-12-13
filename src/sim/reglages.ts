@@ -153,8 +153,6 @@ export const REGLAGES = {
     tresorSansImpot: 2500,
     /** La bourse moyenne « normale » : au-dessus, l'impôt monte ; au-dessous, il baisse (décidé). */
     bourseNormale: 60,
-    /** La cotisation de la guilde, chaque semaine (provisoire). */
-    cotisation: 0.1,
     /** Les bandits ne souffrent pas de la faim (décidé) : leur faim ne descend pas sous… */
     plancherBandits: 30,
     /** La poule pond chaque matin… œufs d'or (chez qui la tient). Avec les œufs du départ (pnj.json), c'est ce qui règle l'économie (décidé). */

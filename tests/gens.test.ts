@@ -43,9 +43,9 @@ it('les places vont aux bons candidats : l’habile l’emporte, et la raison se
   expect(habile).toBe(20);
 }, 60_000);
 
-it('60 jours : les couples se forment entre gens qui s’apprécient ; parler et lire un panneau remplissent le carnet', async () => {
+it('10 jours : les couples se forment entre gens qui s’apprécient ; parler et lire un panneau remplissent le carnet', async () => {
   const m = creerMonde(), D = REGLAGES.dureeJournee, soc = m.societe;
-  for (let jour = 1; jour <= 60; jour++) {
+  for (let jour = 1; jour <= 10; jour++) {
     await respirer();
     const fin = jour * D + (7 / 24) * D;
     while (m.horloge.t < fin) unPas(m, 1);

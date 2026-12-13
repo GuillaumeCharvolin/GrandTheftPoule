@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:longs": "LONGS=1 vitest run tests/longs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

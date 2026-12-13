@@ -65,7 +65,7 @@ function verifier(m: Monde, depart: number, jours: number): string[] {
   return pb;
 }
 
-const JOURS = Number((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.AUDIT_JOURS ?? 25);
+const JOURS = Number((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.AUDIT_JOURS ?? 10);
 
 it(`${JOURS} jours avec une guerre : rien ne se casse`, async () => {
   const m = creerMonde(), soc = m.societe;

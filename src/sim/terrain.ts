@@ -105,9 +105,24 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
     const i0 = Math.max(0, ix(bx0)), i1 = Math.min(n - 1, ix(bx1)), j0 = Math.max(0, iy(by0)), j1 = Math.min(n - 1, iy(by1));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) f(i, j, [cx(i), cy(j)]);
   };
+  /** Peint l'intérieur d'un polygone, rangée par rangée (le même calcul que `inPoly`, au centre de chaque case, en bien plus rapide). */
   const peindrePoly = (forme: Poly, s: number, si?: (old: number) => boolean) => {
-    const b = boite(forme);
-    parcourir(b.x0, b.y0, b.x1, b.y1, (i, j, p) => { if (inPoly(p, forme) && (!si || si(get(i, j)))) set(i, j, s); });
+    const b = boite(forme), j0 = Math.max(0, iy(b.y0)), j1 = Math.min(n - 1, iy(b.y1)), i0 = Math.max(0, ix(b.x0)), i1 = Math.min(n - 1, ix(b.x1));
+    for (let j = j0; j <= j1; j++) {
+      const y = cy(j), xs: number[] = [];
+      for (let k = 0, l = forme.length - 1; k < forme.length; l = k++) {
+        const [xk, yk] = forme[k], [xl, yl] = forme[l];
+        if ((yk > y) !== (yl > y)) xs.push(((xl - xk) * (y - yk)) / (yl - yk) + xk);
+      }
+      if (!xs.length) continue;
+      xs.sort((u, v) => u - v);
+      // Dedans : un nombre impair de croisements strictement à droite du point (comme `inPoly`).
+      for (let i = i0; i <= i1; i++) {
+        const x = cx(i);
+        let droite = 0; for (const c of xs) if (x < c) droite++;
+        if (droite % 2 === 1 && (!si || si(get(i, j)))) set(i, j, s);
+      }
+    }
   };
   /** Peint une bande le long d'une ligne (demi-largeur hl). */
   const peindreLigne = (pts: Poly, hl: number, s: number, si?: (old: number) => boolean) => {

@@ -362,8 +362,6 @@ export const REGLAGES = {
    *  un abri (grange, abri, paillasse)… ; une bière rend… (décidé : on boit pour être moins fatigué,
    *  et elle nourrit un peu) ; à… bières, on est ivre (la vue et la marche baissent : ×…) ; une bière se dissipe en… heures. */
   fatigue: { parHeure: 4.5, enTravaillant: 1.3, seuil: 30, effet: 0.7, repos: 12.5, parTerre: 60, abri: 85, biere: 25, ivre: 3, effetIvre: 0.8, degrise: 2 },
-  /** Le prologue (V1, décidé : le monde tourne sans le joueur avant qu'il n'arrive ; « une à deux années ») : … jours. */
-  prologue: { jours: 15 },
   /** La cour (V1) : se marier demande que chacun aime beaucoup l'autre (au moins…). */
   cour: { pourMariage: 55 },
   /** La garde (v0.8) : la réserve, recrutée quand le trésor dépasse…, renvoyée quand il passe sous… ; au plus… gardes de réserve par royaume. */

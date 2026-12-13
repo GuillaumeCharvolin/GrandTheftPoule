@@ -84,7 +84,7 @@ function noter(m: Monde, texte: string, auJoueur = false): void {
   const g = m.societe.guerre;
   g.journal.push(`jour ${lireHeure(m.horloge).jour} : ${texte}`);
   if (g.journal.length > 300) g.journal.splice(0, g.journal.length - 300);
-  if (auJoueur && !m.enPrologue) m.evenements.push(`⚔ ${texte[0].toUpperCase()}${texte.slice(1)}.`);
+  if (auJoueur) m.evenements.push(`⚔ ${texte[0].toUpperCase()}${texte.slice(1)}.`);
 }
 
 /** Le point d'arrivée d'un royaume : son trésor (là où siège le roi). */

@@ -1,6 +1,6 @@
-// La V1 : la poule (elle pond chez qui la tient, s'use, se vend, se vole, se rend), la cour (l'adoubement, la succession), le prologue.
+// La V1 : la poule (elle pond chez qui la tient, s'use, se vend, se vole, se rend), la cour (l'adoubement, la succession).
 import { expect, it } from 'vitest';
-import { creerMonde, prologue, unPas } from '../src/sim/monde';
+import { creerMonde, unPas } from '../src/sim/monde';
 import { detenteur, donner, rendrePoule, volerPoule } from '../src/sim/poule';
 import { adouber, succession } from '../src/sim/cour';
 import { acte } from '../src/sim/relations';
@@ -63,10 +63,3 @@ it("la cour : un haut fait et l'appréciation du roi → chevalier ; sans hérit
   expect(m.joueur.fiche.hautsFaits).toContain('est devenu roi');
 }, 120_000);
 
-it('le prologue : l’île vit sans le joueur, puis il débarque à 7 h', () => {
-  const m = creerMonde();
-  prologue(m, 3);
-  expect(Math.floor(m.horloge.t / D) + 1).toBe(4);
-  expect(m.joueur.fiche.faim).toBe(80);
-  expect(m.societe.journal.length).toBeGreaterThan(0);
-}, 120_000);

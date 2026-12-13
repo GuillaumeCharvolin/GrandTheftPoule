@@ -55,7 +55,6 @@ export class IleScene extends Phaser.Scene {
 
   /** Sauver la partie (à l'aube, décidé : automatique). */
   sauverMaintenant(): void {
-    if (this.monde.enPrologue) return;
     const jour = Math.floor(this.monde.horloge.t / REGLAGES.dureeJournee) + 1;
     void ecrireSauvegarde({ texte: sauver(this.monde), jour, quand: new Date().toISOString() });
   }

@@ -141,7 +141,7 @@ export class HudScene extends Phaser.Scene {
     // Un garde en hauteur te voit : l'œil (on le vérifie quelques fois par seconde).
     if (Math.floor(this.time.now / 250) !== this.guetVu) {
       this.guetVu = Math.floor(this.time.now / 250);
-      const g = m.enPrologue ? null : gardeEnHauteurQuiVoit(m);
+      const g = gardeEnHauteurQuiVoit(m);
       this.guet.setText(g ? `👁 Un garde te voit, de là-haut (${g.p.prenom})` : '').setVisible(!!g);
     }
     this.guet.setPosition(W / 2, 64);

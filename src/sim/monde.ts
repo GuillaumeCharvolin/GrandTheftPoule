@@ -1,5 +1,5 @@
 // Le monde : le terrain, le temps, les habitants, l'économie, la société, la loi, la poule ; le joueur qui y marche.
-// Un pas de l'île (`unPas`), le prologue. Ce que le joueur fait (acheter, récolter, l'ardoise, dormir…) est dans joueur.ts.
+// Un pas de l'île (`unPas`). Ce que le joueur fait (acheter, récolter, l'ardoise, dormir…) est dans joueur.ts.
 import { estRoi } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { avancerTravail, decouvrirCachees, finirTravail } from './joueur';
@@ -83,8 +83,6 @@ export interface Monde {
   embuscade: { n: number; peage: number } | null;
   /** La dernière heure où la loi et les bandes ont fait leurs choses du jour. */
   heureLoi: number;
-  /** Le prologue est en cours (V1) : l'île vit sans le joueur. */
-  enPrologue: boolean;
   /** Ce qui arrive au joueur et qu'il faut lui dire (le HUD les affiche, puis vide la liste). */
   evenements: string[];
   /** La dernière interaction entre PNJ déjà vue (pour ne pas la compter deux fois). */
@@ -122,7 +120,7 @@ export function creerMonde(graine?: number): Monde {
     // Le naufragé : rien dans les poches, pas un œuf (décidé : on débarque sans rien).
     joueur: { ...p, fiche: ficheDuNaufrage(), regard: [0, -1] as Pt, enHaut: null, ivresse: 0, recolte: null, place: null, dort: false, occupeJusqua: null, attend: false, aSonPoste: 0, joursAbsent: 0, carnet: nouveauCarnet(), dernierCoup: 0, agresseurs: new Set(), enFuite: {} },
     poule: nouvellePoule(),
-    sommation: null, embuscade: null, heureLoi: -1, enPrologue: false,
+    sommation: null, embuscade: null, heureLoi: -1,
     triche: { actif: false, vitesseTemps: 1, fantome: false, course: 1, vues: false },
     evenements: [], vuJusqua: 0, parleLe: new Map(),
   };
@@ -194,14 +192,14 @@ export function unPas(m: Monde, pas: number): void {
   m.horloge.t += pas;
   faireVivre(m.habitants, m.navigation, m.horloge, pas, m.economie, ouEst(m));
   vieEconomique(m.economie, m.habitants, m.horloge, pas);
-  vieSociale(m.societe, m.habitants, m.economie, m.horloge, m.enPrologue ? undefined : { id: 'joueur', traits: m.joueur.fiche.traits, x: m.joueur.x, y: m.joueur.y });
+  vieSociale(m.societe, m.habitants, m.economie, m.horloge, { id: 'joueur', traits: m.joueur.fiche.traits, x: m.joueur.x, y: m.joueur.y });
   // La loi et l'ombre (v0.9).
   avancerLoi(m); avancerEmbuscades(m); lacherAuxPortes(m); arrestations(m); combatsEntrePnj(m);
   avancerMonstres(m, pas);
   // La guerre (V2).
   avancerRaids(m); escortes(m); gardesEnGuerre(m);
   affairesDeLaPoule(m);
-  if (!m.enPrologue) { combatsDuJoueur(m); voirLaPoule(m); }
+  combatsDuJoueur(m); voirLaPoule(m);
   if (m.economie.ponteJoueur) { m.joueur.fiche.bourse += m.economie.ponteJoueur; m.evenements.push(`🐔 La poule a pondu : +${m.economie.ponteJoueur} œufs d'or.`); m.economie.ponteJoueur = 0; }
   const heureAbs = Math.floor(m.horloge.t / (REGLAGES.dureeJournee / 24));
   if (heureAbs !== m.heureLoi) {
@@ -223,7 +221,6 @@ export function unPas(m: Monde, pas: number): void {
     if (ici(A.retours)) retours(m);
     if (ici(A.misere)) misere(m);
   }
-  if (m.enPrologue) return;
   // Le joueur a faim, comme tout le monde ; dormir le soigne. Il fatigue éveillé (plus en travaillant) ; l'ivresse se dissipe.
   avoirFaim(m.joueur.fiche, pas / REGLAGES.dureeJournee);
   if (souffrirDeLaFaim(m.joueur.fiche, pas / REGLAGES.dureeJournee)) m.evenements.push('☠ Tu meurs de faim : voilà des jours que tu n\'as rien mangé.');
@@ -253,15 +250,6 @@ function seReveiller(m: Monde): void {
   void F;
   if (j.fiche.lit === 'terre') annoncer(m, 'Tu as dormi par terre : tu te reposes mal.');
   j.fiche.lit = null;
-}
-
-/** Le prologue (V1, décidé) : l'île vit sans le joueur pendant… jours (« une à deux années ») ; quand le naufragé arrive, à 7 h,
- *  tout est là où la simulation l'a laissé. `chaqueJour` permet d'afficher l'avancée. */
-export function prologue(m: Monde, jours: number = REGLAGES.prologue.jours, chaqueJour?: (j: number) => void): void {
-  m.enPrologue = true;
-  const D = REGLAGES.dureeJournee, fin = (Math.floor(m.horloge.t / D) + jours) * D + (REGLAGES.heureDepart / 24) * D;
-  while (m.horloge.t < fin) { unPas(m, 1); if (chaqueJour && Math.floor(m.horloge.t) % D === 0) chaqueJour(Math.floor(m.horloge.t / D)); }
-  m.enPrologue = false;
 }
 
 /** La portée de vue du joueur : réduite (nuit, forêt noire), normale, grande (point de vue). */

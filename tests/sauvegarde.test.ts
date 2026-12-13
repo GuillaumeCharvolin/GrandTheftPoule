@@ -1,7 +1,7 @@
 // La sauvegarde : un monde rechargé est le même monde, et il continue de vivre exactement comme l'original.
 import { expect, it } from 'vitest';
 import { creerMonde, unPas } from '../src/sim/monde';
-import { charger, sauver } from '../src/sim/sauvegarde';
+import { charger, CLES, NON_SAUVES, sauver } from '../src/sim/sauvegarde';
 import { REGLAGES } from '../src/sim/reglages';
 
 it('sauver puis charger : le même monde, qui vit de la même façon', () => {
@@ -21,3 +21,11 @@ it('sauver puis charger : le même monde, qui vit de la même façon', () => {
   const a = sauver(m), b = sauver(c);
   expect(ecart(b, a)).toBe('');
 }, 300_000);
+
+it("chaque champ du monde est sauvé, ou laissé de côté exprès (un champ nouveau qu'on oublierait ferait échouer ce test)", () => {
+  const m = creerMonde(42);
+  const oublies = Object.keys(m).filter((k) => !CLES.includes(k as never) && !NON_SAUVES.includes(k as never));
+  expect(oublies).toEqual([]);
+  // La graine de la partie se garde.
+  expect(charger(sauver(m)).graine).toBe(42);
+});

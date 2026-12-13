@@ -8,8 +8,10 @@ import { faireHasard } from './societe/commun';
 import { brancherEtalDuJoueur, type Boutique } from './economie';
 
 /** Ce qui est sauvé du monde (tout, sauf le terrain, la navigation et les fonctions). */
-const CLES: (keyof Monde)[] = ['habitants', 'economie', 'societe', 'horloge', 'joueur', 'poule', 'sommation', 'embuscade', 'heureLoi', 'evenements', 'vuJusqua', 'parleLe', 'triche'];
-export const VERSION_SAUVEGARDE = 6;
+export const CLES: (keyof Monde)[] = ['habitants', 'economie', 'societe', 'horloge', 'joueur', 'poule', 'sommation', 'embuscade', 'heureLoi', 'evenements', 'vuJusqua', 'parleLe', 'triche', 'graine'];
+/** Ce qui ne s'écrit pas, exprès : l'île elle-même (elle se reconstruit à l'identique). Un test vérifie que tout le reste est dans CLES. */
+export const NON_SAUVES: (keyof Monde)[] = ['terrain', 'navigation'];
+export const VERSION_SAUVEGARDE = 7;
 
 /** Les objets du terrain et de la navigation, numérotés dans un ordre qui ne dépend que de leur construction. */
 function externes(m: Monde): Map<object, number> {

@@ -25,7 +25,7 @@ export interface Scenario {
   systeme: string;
   /** Ce qu'il faut observer en jouant (affiché à l'écran). */
   observer: string[];
-  /** Préparer le monde (il part d'une île neuve, sans prologue) ; rend ce dont la vérification a besoin. */
+  /** Préparer le monde (il part d'une île neuve) ; rend ce dont la vérification a besoin. */
   preparer: (m: Monde) => unknown;
   /** Ce que le scénario promet, et en combien d'heures de jeu au plus (le test le vérifie chaque heure). */
   promet: { quoi: string; heures: number; vrai: (m: Monde, etat: any) => boolean };

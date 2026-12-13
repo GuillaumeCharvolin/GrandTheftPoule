@@ -62,7 +62,7 @@ export function sortirUnMonstre(m: Monde, a: { x: number; y: number; nom: string
 
 /** Où est la proie (rien si elle est hors d'atteinte : assommée, au lit, partie). */
 function proie(m: Monde, x: Monstre): { x: number; y: number; h?: Habitant } | null {
-  if (x.cible === 'joueur') { const j = m.joueur; return j.fiche.koJusqua === null && !j.fiche.mort && !j.fiche.prisonnier && !j.dort && !m.enPrologue ? j : null; }
+  if (x.cible === 'joueur') { const j = m.joueur; return j.fiche.koJusqua === null && !j.fiche.mort && !j.fiche.prisonnier && !j.dort ? j : null; }
   const h = m.habitants.find((q) => q.p.id === x.cible);
   return h && present(h, m.horloge.t) && h.intention?.sorte !== 'dort' ? { x: h.x, y: h.y, h } : null;
 }
@@ -88,7 +88,7 @@ export function avancerMonstres(m: Monde, dt: number): void {
         if (!k || dd < k.d) proches.set(h.p.role, { id: h.p.id, d: dd });
       }
       const j = m.joueur, dj = Math.hypot(j.x - x.x, j.y - x.y);
-      if (!m.enPrologue && j.fiche.koJusqua === null && !j.fiche.mort && !j.fiche.prisonnier && !j.dort) proches.set('joueur', { id: 'joueur', d: dj });
+      if (j.fiche.koJusqua === null && !j.fiche.mort && !j.fiche.prisonnier && !j.dort) proches.set('joueur', { id: 'joueur', d: dj });
       const trois = [...proches.values()].sort((a, b) => a.d - b.d).slice(0, 3);
       x.cible = trois.length ? trois[Math.floor(m.societe.hasard() * trois.length)].id : null;
       p = x.cible ? proie(m, x) : null;

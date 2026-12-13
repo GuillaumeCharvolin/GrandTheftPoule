@@ -38,6 +38,17 @@ export const REGLAGES = {
   /** En montagne, la largeur des passages autour des chemins, des villes et des vallées (en cellules de 5 cases ≈ 0,25 unité). */
   margeMontagne: 2,
   /** La journée commune des PNJ (S1). */
+  /** Suivre quelqu'un (le tronc commun : une seule façon, pour le combat, l'escorte, la paie, prévenir un garde…). */
+  suivre: {
+    /** Tout près (et sans mur entre eux), on marche droit sur lui (unités). */
+    proche: 1.2,
+    /** On s'arrête à… de lui (par défaut ; le combat : à portée de coup ; l'escorte : sur ses talons). */
+    pres: 0.8,
+    /** On repart quand il s'éloigne au-delà de « pres » × … (pour ne pas trépigner). */
+    marge: 4 / 3,
+    /** Plus loin, on recalcule le chemin quand il s'est éloigné du point visé de plus de… × la distance (au moins…). */
+    recalcul: 0.2, recalculMin: 0.3,
+  },
   journee: {
     /** À midi, on rentre manger si sa maison est à moins de… (unités). */
     maisonProche: 3,
@@ -282,7 +293,9 @@ export const REGLAGES = {
    *  pour quelques heures de marche) à un garde à moins de… unités ; une part… de la garde peut escorter à la fois (si le capitaine
    *  ne décide pas) ; le garde a… heure pour le rejoindre ; l'escorte s'arrête au marché, ou à… h. Il l'engage en quittant la place
    *  (à moins de… unités d'un étal). */
-  escorte: { auMarche: 2.5, trajetMin: 8, chargeMin: 150, prix: 10, portee: 8, partDeLaGarde: 0.25, heuresPourRejoindre: 1, finDuJour: 23 },
+  escorte: {
+    /** Le garde marche sur les talons du marchand : à… de lui. */
+    talons: 0.35, auMarche: 2.5, trajetMin: 8, chargeMin: 150, prix: 10, portee: 8, partDeLaGarde: 0.25, heuresPourRejoindre: 1, finDuJour: 23 },
   /** Les butins enterrés (déc. 2026) : chacun… à… œufs d'or (dix-neuf sur la carte : environ 600 œufs, dix jours de ponte de la poule). */
   butin: { min: 15, max: 50 },
   /** Les monstres, en petit (déc. 2026, décidé : « giga nuls » pour l'instant, pour tester le combat et user les épées). Chaque heure, un antre

@@ -2,7 +2,7 @@
 // jusqu'au matin), le meurtre (banni du royaume). Un crime n'existe que s'il est vu : le témoin crie et court prévenir un garde
 // (on peut le rattraper). Les étoiles, à la GTA, par royaume (1 vol, 2 agression, 3 banni) ; l'alerte retombe, sauf le meurtre.
 // Le combat : des points de vie, des coups, 0 = assommé ; achever = tuer. Hors des raids, on ne meurt pas en tombant (décidé).
-import { reagir } from './cerveau';
+import { AU_CONTACT, reagir, suivre } from './cerveau';
 import type { Monde } from './monde';
 import { ajouter, compter, type Sac } from './objets';
 import { coffreDe } from './depots';
@@ -13,7 +13,7 @@ import { present, type Habitant } from './habitants';
 import { a } from './traits';
 import { hautFait } from './cour';
 import { donner, volerPoule } from './poule';
-import { approcher, combattant, crochetsGuerre } from './combat';
+import { combattant, crochetsGuerre } from './combat';
 import { userEpee } from './economie';
 import type { Pt } from './geo';
 
@@ -80,8 +80,9 @@ export function avancerLoi(m: Monde): void {
     const garde = m.habitants.filter((h) => h.p.role === 'garde' && present(h, t)).sort((x, y) => Math.hypot(x.x - w.x, x.y - w.y) - Math.hypot(y.x - w.x, y.y - w.y))[0];
     if (!garde) continue;
     if (Math.hypot(garde.x - w.x, garde.y - w.y) < 1.2) { loi.signalements.splice(loi.signalements.indexOf(s), 1); signaler(m, s, garde); continue; }
-    w.vie.reaction = reagir(t, 'prevenir', [garde.x, garde.y], { activite: `court prévenir un garde`, bulle: '❗',
-      raison: `Quand ${w.p.genre === 'F' ? 'elle' : 'il'} a vu ${NOMS[s.crime]} · Alors ${w.p.genre === 'F' ? 'elle' : 'il'} court prévenir un garde (${garde.p.prenom})` });
+    if (w.vie.reaction?.sorte !== 'prevenir' || w.vie.reaction.suit?.qui !== garde.p.id)
+      w.vie.reaction = reagir(t, 'prevenir', [garde.x, garde.y], { activite: `court prévenir un garde`, bulle: '❗',
+        raison: `Quand ${w.p.genre === 'F' ? 'elle' : 'il'} a vu ${NOMS[s.crime]} · Alors ${w.p.genre === 'F' ? 'elle' : 'il'} court prévenir un garde (${garde.p.prenom})` }, { suit: suivre(garde.p.id) });
   }
 }
 
@@ -167,7 +168,7 @@ export function frapper(m: Monde): string {
   return `Tu frappes ${h.p.prenom} (${riposte ? `${il} se défend` : `${il} s'enfuit`}).`;
 }
 
-/** À chaque pas : ceux qui se battent contre le joueur le suivent et frappent ; les gardes qui le voient, s'il est recherché, le somment ou le poursuivent. */
+/** À chaque pas : ceux qui se battent contre le joueur frappent dès qu'ils sont à portée (leur marche le suit) ; les gardes qui le voient, s'il est recherché, le somment ou le poursuivent. */
 export function combatsDuJoueur(m: Monde): void {
   const j = m.joueur, t = m.horloge.t;
   if (j.fiche.koJusqua !== null || j.fiche.mort || j.fiche.prisonnier) return;
@@ -175,7 +176,6 @@ export function combatsDuJoueur(m: Monde): void {
   for (const h of m.habitants) {
     const r = h.vie.reaction;
     if (h.fiche.mort || estKo(h, t) || !r || r.cible !== 'joueur') continue;
-    approcher(m, h, r, j.x, j.y);
     if (Math.hypot(h.x - j.x, h.y - j.y) <= L.allonge && t - (r.dernierCoup ?? 0) >= cadence) {
       r.dernierCoup = t; j.agresseurs.add(h.p.id);
       j.fiche.pv -= degatsDe(h.fiche.traits, h.fiche.sac);
@@ -199,14 +199,13 @@ export function combatsDuJoueur(m: Monde): void {
       if (!g.vie.reaction || g.vie.reaction.cible !== 'joueur') g.vie.reaction = reagir(t, 'combat', [j.x, j.y], { activite: 'poursuit le naufragé', bulle: '⚔', raison: `Quand ${g.p.genre === 'F' ? 'elle' : 'il'} voit un recherché · Alors ${g.p.genre === 'F' ? 'elle' : 'il'} le poursuit` }, { jusqua: t + REGLAGES.dureeJournee / 12, cible: 'joueur' });
     } else if (!m.sommation) {
       // Il vient jusqu'au joueur ; c'est à son contact qu'il le somme de se rendre (après les tests de la V2 : la sommation venait de loin).
-      if (g.vie.reaction?.sorte !== 'arrestation') g.vie.reaction = reagir(t, 'arrestation', [j.x, j.y], { activite: 'vient arrêter le naufragé', bulle: '✋', raison: `Quand ${g.p.genre === 'F' ? 'elle' : 'il'} voit un recherché · Alors ${g.p.genre === 'F' ? 'elle' : 'il'} va l'arrêter` });
+      if (g.vie.reaction?.sorte !== 'arrestation') g.vie.reaction = reagir(t, 'arrestation', [j.x, j.y], { activite: 'vient arrêter le naufragé', bulle: '✋', raison: `Quand ${g.p.genre === 'F' ? 'elle' : 'il'} voit un recherché · Alors ${g.p.genre === 'F' ? 'elle' : 'il'} va l'arrêter` }, { suit: suivre('joueur', AU_CONTACT) });
     }
   }
-  // Le garde qui vient arrêter le joueur : il le suit ; à son contact, il le somme de se rendre.
+  // Le garde qui vient arrêter le joueur (sa marche le suit) : à son contact, il le somme de se rendre.
   if (!m.sommation) for (const g of m.habitants) {
     const r = g.vie.reaction;
     if (g.fiche.mort || estKo(g, t) || r?.sorte !== 'arrestation') continue;
-    approcher(m, g, r, j.x, j.y);
     if (Math.hypot(g.x - j.x, g.y - j.y) <= L.contactSommation) { m.sommation = { garde: g.p.id, royaume: g.p.royaume }; r.activite = 'somme le naufragé de se rendre'; break; }
   }
 }

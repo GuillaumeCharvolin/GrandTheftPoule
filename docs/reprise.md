@@ -12,6 +12,10 @@
 2. **La cotisation de la guilde** : **retirée** (fait).
 3. **L'audit du code** : l'utilisateur veut **un audit plus complet** (« ça avance de moins en moins vite ») : **`docs/audit-complet.md`** (le diagnostic en 12 causes, et un tronc commun en six étapes, sans changer le jeu). **Ses quatre questions (§ 5) attendent la réponse de l'utilisateur** ; rien n'est commencé.
 
+## Le tronc commun (décidé le 13/12 : les nouveautés en pause)
+- **Étape 1 (une seule fiche) : faite. Étape 2 (un seul cerveau, une seule façon de suivre) : faite** (le détail : `docs/journal.md`). L'utilisateur rejoue après les étapes 2 et 3.
+- **Suite : étape 3** (des actions communes au joueur et aux PNJ ; la touche E = la liste des actions à portée), puis 4 (l'agenda), 5 (lieux et capacités tirés des données), 6 (le ménage). Questions en attente : les PNJ se fatiguent-ils ? (la fatigue n'existe que pour le joueur).
+
 ## Ensuite (décidé par l'utilisateur, avant l'audit complet : l'ordre sera peut-être revu)
 1. **L'audit du carnet** (avec l'utilisateur : le carnet est revenu à l'ancien, la carte y est redevenue petite).
 2. **L'audit des journées des PNJ** (« la phase schedule » : les horaires des marchands, des gardes, etc.).

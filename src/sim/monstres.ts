@@ -3,7 +3,8 @@
 // ils assomment, ils ne tuent pas. Ils sont plus lents qu'un PNJ. Celui qui en voit un court prévenir un garde (le garde vient le tuer,
 // puis chacun se remet au travail) ; les gardes, les bandits, les courageux, les forts et les nobles armés l'attaquent eux-mêmes.
 // À l'aube, ils rentrent tous.
-import { reagir } from './cerveau';
+import { AU_CONTACT, reagir, suivre } from './cerveau';
+import { avancerLeLong, doitRecalculer, suivreDePres } from './marcher';
 import type { Monde } from './monde';
 import type { Habitant } from './habitants';
 import { pointPraticable, trouverChemin } from './chemins';
@@ -13,8 +14,7 @@ import type { Pt } from './geo';
 import { assommer, degatsDe, estKo, noter } from './loi';
 import { present } from './presence';
 import { REGLAGES } from './reglages';
-import { vitesseSur } from './terrain';
-import { aVue, pnjVoit, versOu } from './vue';
+import { pnjVoit, versOu } from './vue';
 
 export interface Monstre {
   id: number; antre: Pt; nomAntre: string; x: number; y: number; regard: Pt; pv: number;
@@ -92,12 +92,9 @@ export function avancerMonstres(m: Monde, dt: number): void {
       x.cible = trois.length ? trois[Math.floor(m.societe.hasard() * trois.length)].id : null;
       p = x.cible ? proie(m, x) : null;
     }
-    // 2. Bouger : vers la proie (droit dessus si elle est tout près), sinon errer autour de l'antre.
+    // 2. Bouger : vers la proie (la même façon de suivre que les habitants), sinon errer autour de l'antre.
     if (p) {
-      const d = Math.hypot(p.x - x.x, p.y - x.y);
-      if (d < 1.2 && aVue(m.terrain, x.x, x.y, p.x, p.y)) x.chemin = d > L.allonge * 0.8 ? [[p.x, p.y]] : [];
-      // (Loin d'elle, il ne recalcule son trajet que si elle a beaucoup bougé : un cinquième de la distance qui les sépare.)
-      else if ((Math.hypot(x.vers[0] - p.x, x.vers[1] - p.y) > Math.max(0.6, d * 0.2) || !x.chemin.length) && budget > 0) { budget--; x.vers = [p.x, p.y]; x.chemin = trouverChemin(m.navigation, [x.x, x.y], x.vers) ?? []; }
+      if (!suivreDePres(x, m.terrain, p, AU_CONTACT) && (doitRecalculer(x.vers, p, x) || !x.chemin.length) && budget > 0) { budget--; x.vers = [p.x, p.y]; x.chemin = trouverChemin(m.navigation, [x.x, x.y], x.vers) ?? []; }
     } else if (!x.chemin.length) {
       x.attente -= dt;
       if (x.attente <= 0 && budget > 0) {
@@ -107,12 +104,8 @@ export function avancerMonstres(m: Monde, dt: number): void {
         if (v) { x.vers = v; x.chemin = trouverChemin(m.navigation, [x.x, x.y], v) ?? []; }
       }
     }
-    let reste = REGLAGES.vitesseMarchePnj * M.vitesse * dt;
     const x0 = x.x, y0 = x.y;
-    while (reste > 0 && x.chemin.length) {
-      const [cx, cy] = x.chemin[0], d = Math.hypot(cx - x.x, cy - x.y), v = vitesseSur(m.terrain, x.x, x.y), pas = reste * v;
-      if (d <= pas) { x.x = cx; x.y = cy; x.chemin.shift(); reste -= d / v; } else { x.x += ((cx - x.x) / d) * pas; x.y += ((cy - x.y) / d) * pas; reste = 0; }
-    }
+    avancerLeLong(x, m.terrain, REGLAGES.vitesseMarchePnj * M.vitesse * dt);
     x.regard = p ? versOu(x.regard, p.x - x.x, p.y - x.y) : versOu(x.regard, x.x - x0, x.y - y0);
     // 3. Frapper : il assomme, il ne tue pas (décidé).
     if (p && Math.hypot(p.x - x.x, p.y - x.y) <= L.allonge && t - x.dernierCoup >= cadence) {
@@ -144,18 +137,17 @@ export function avancerMonstres(m: Monde, dt: number): void {
     if (!x) { h.vie.reaction = null; continue; }
     if (r.prevenir) {
       const g = gardeLePlusProche(m, h);
-      if (!g) { r.vers = [h.couchage]; continue; }
+      // (Le garde le plus proche change : on suit le nouveau ; plus de garde : on rentre chez soi.)
+      if (!g) { if (r.suit) h.vie.reaction = { ...r, suit: undefined, vers: [h.couchage] }; continue; }
       if (Math.hypot(g.x - h.x, g.y - h.y) < 1.2) {
         h.vie.reaction = null; x.prevenu.push(h.p.id); // il a prévenu : il se remet au travail
         if (!g.vie.reaction?.cible && !g.vie.reaction?.monstre) attaquer(m, g, x, `Quand on lui signale un monstre · Alors ${il(g)} va le tuer`);
         noter(m, `${nom(h)} prévient ${nom(g)} : un monstre (${x.nomAntre})`);
-      } else if (Math.hypot(r.vers[0][0] - g.x, r.vers[0][1] - g.y) > 0.6) r.vers = [[g.x, g.y]];
+      } else if (r.suit?.qui !== g.p.id) h.vie.reaction = { ...r, suit: suivre(g.p.id), vers: [[g.x, g.y]] };
       continue;
     }
     r.jusqua = Math.max(r.jusqua, t + REGLAGES.dureeJournee / 48);
     const d = Math.hypot(x.x - h.x, x.y - h.y);
-    if (d < 1.2 && aVue(m.terrain, h.x, h.y, x.x, x.y)) { h.chemin = d > L.allonge * 0.8 ? [[x.x, x.y]] : []; h.aCalculer = false; if (d > 0.01) h.regard = [(x.x - h.x) / d, (x.y - h.y) / d]; }
-    else if (Math.hypot(r.vers[0][0] - x.x, r.vers[0][1] - x.y) > 0.6) r.vers = [[x.x, x.y]];
     if (d > L.allonge || t - (r.dernierCoup ?? 0) < cadence) continue;
     r.dernierCoup = t;
     x.pv -= degatsDe(h.fiche.traits, h.fiche.sac);
@@ -179,7 +171,7 @@ function voirLeMonstre(m: Monde, h: Habitant, x: Monstre): void {
   if (attaqueLesMonstres(h)) { attaquer(m, h, x, `Quand ${il(h)} voit un monstre · Si ${il(h)} sait se battre · Alors ${il(h)} l'attaque`); return; }
   const g = gardeLePlusProche(m, h);
   h.vie.reaction = reagir(m.horloge.t, 'prevenir', g ? [g.x, g.y] : h.couchage, { activite: 'court prévenir un garde (un monstre)', bulle: '❗',
-    raison: `Quand ${il(h)} voit un monstre · Alors ${il(h)} court prévenir un garde` }, { jusqua: m.horloge.t + REGLAGES.dureeJournee / 12, monstre: x.id, prevenir: true });
+    raison: `Quand ${il(h)} voit un monstre · Alors ${il(h)} court prévenir un garde` }, { jusqua: m.horloge.t + REGLAGES.dureeJournee / 12, monstre: x.id, prevenir: true, ...(g ? { suit: suivre(g.p.id) } : {}) });
 }
 function tuer(m: Monde, x: Monstre, par: string): void {
   const liste = monstresDe(m), i = liste.indexOf(x);

@@ -8,8 +8,6 @@ import { assommer, degatsDe, estKo } from './loi';
 import { a } from './traits';
 import { compter } from './objets';
 import { userEpee } from './economie';
-import { aVue } from './vue';
-import type { Pt } from './geo';
 import { reagir, type Issue } from './cerveau';
 
 const L = REGLAGES.loi;
@@ -41,20 +39,7 @@ export const crochetsGuerre: { ennemiDuJoueur: (m: Monde, h: Habitant) => boolea
 /** Ce qui se passe quand quelqu'un tombe (le butin, l'arrestation, la capture) : chaque module qui lance des combats s'y inscrit. */
 export const quandIlTombe: ((m: Monde, vainqueur: Habitant, vaincu: Habitant, issue: Issue, raid: boolean) => void)[] = [];
 
-/** Aller au contact de quelqu'un : de loin, par un chemin (recalculé seulement s'il s'est éloigné du point visé) ; tout près et sans mur
- *  entre eux, droit sur lui, jusqu'à portée de coup. Il fait face à son adversaire. */
-export function approcher(m: Monde, h: Habitant, r: { vers: Pt[] }, x: number, y: number): void {
-  const d = Math.hypot(x - h.x, y - h.y);
-  if (d < 1.2 && aVue(m.terrain, h.x, h.y, x, y)) {
-    if (d > L.allonge * 0.8) { const k = (d - L.allonge * 0.6) / d; h.chemin = [[h.x + (x - h.x) * k, h.y + (y - h.y) * k]]; h.aCalculer = false; }
-    else h.chemin = [];
-    if (d > 0.01) h.regard = [(x - h.x) / d, (y - h.y) / d];
-    return;
-  }
-  if (Math.hypot(r.vers[0][0] - x, r.vers[0][1] - y) > 0.3) r.vers = [[x, y]];
-}
-
-/** À chaque pas : chacun qui se bat contre un PNJ le suit et frappe ; le frappé rend les coups ou s'enfuit. */
+/** À chaque pas : chacun qui se bat contre un PNJ frappe dès qu'il est à portée (sa marche le suit) ; le frappé rend les coups ou s'enfuit. */
 export function combatsEntrePnj(m: Monde): void {
   const t = m.horloge.t, cadence = L.cadence * (REGLAGES.dureeJournee / 600);
   for (const x of m.habitants) {
@@ -62,7 +47,6 @@ export function combatsEntrePnj(m: Monde): void {
     if (!r?.cible || r.cible === 'joueur' || x.fiche.mort || estKo(x, t)) continue;
     const y = m.habitants.find((h) => h.p.id === r.cible);
     if (!y || y.fiche.mort || estKo(y, t) || t > r.jusqua) { x.vie.reaction = null; continue; }
-    approcher(m, x, r, y.x, y.y);
     if (Math.hypot(x.x - y.x, x.y - y.y) > L.allonge || t - (r.dernierCoup ?? 0) < cadence) continue;
     r.dernierCoup = t;
     y.fiche.pv -= degatsDe(x.fiche.traits, x.fiche.sac);

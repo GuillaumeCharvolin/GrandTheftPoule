@@ -1,10 +1,10 @@
 // Le pouvoir et le commerce (v0.8) : les chantiers, les marchands et l'ardoise, la tournée de l'impôt, la réserve de la garde.
-import { confier } from '../cerveau';
+import { confier, suivre } from '../cerveau';
 import { type Pnj } from '../donnees';
 import { coffreDe, prendre } from '../depots';
 import { acheterA, armurerieDe, estPaye, impotSur, prixVente, tauxImpot, type Boutique, type Economie } from '../economie';
 import { type Pt } from '../geo';
-import { nom, present, librePourUneMission, type Habitant } from '../habitants';
+import { arriveA, nom, present, librePourUneMission, type Habitant } from '../habitants';
 import { ajouter, compter, type IdObjet } from '../objets';
 import { REGLAGES } from '../reglages';
 import { lireHeure, type Horloge } from '../temps';
@@ -199,9 +199,9 @@ export function avancerTournees(soc: Societe, habitants: Habitant[], eco: Econom
     const e = t.etapes[t.i];
     col!.vie.mission = confier('impot', e.point, [19, 24], { activite: `lève l'impôt (${e.nom})`, bulle: '📜', raison: `Quand c'est le soir, en fin de semaine · Si ${col!.p.genre === 'F' ? 'elle' : 'il'} est intendant · Alors ${col!.p.genre === 'F' ? 'elle' : 'il'} lève l'impôt, maison par maison` });
     // (Seulement s'il n'a pas un autre devoir : sinon deux devoirs se disputaient le garde, qui faisait des allers-retours.)
-    if (esc && !esc.fiche.mort && (!esc.vie.mission || (esc.vie.mission.sorte === 'escorte' && !esc.vie.mission.escorte && Math.hypot(esc.vie.mission.vers[0][0] - col!.x, esc.vie.mission.vers[0][1] - col!.y) > 1.5)))
-      esc.vie.mission = confier('escorte', [col!.x, col!.y], [19, 24], { activite: `escorte l'intendant (${col!.p.prenom})`, bulle: '🛡', raison: `Quand l'intendant fait sa tournée · Alors un garde l'escorte` });
-    const arrive = Math.hypot(col!.x - e.point[0], col!.y - e.point[1]) < 0.9 || (!col!.chemin.length && !col!.aCalculer && horloge.t - t.depuis > REGLAGES.dureeJournee / 24 * 1.5);
+    if (esc && !esc.fiche.mort && (!esc.vie.mission || (esc.vie.mission.sorte === 'escorte' && !esc.vie.mission.escorte && esc.vie.mission.suit?.qui !== col!.p.id)))
+      esc.vie.mission = confier('escorte', [col!.x, col!.y], [19, 24], { activite: `escorte l'intendant (${col!.p.prenom})`, bulle: '🛡', raison: `Quand l'intendant fait sa tournée · Alors un garde l'escorte` }, { suit: suivre(col!.p.id) });
+    const arrive = arriveA(col!, e.point, 0.9);
     if (!arrive) continue;
     // On donne ce qu'on a (décidé), en main propre (après les tests de la V2 : rien à distance) : il fait payer ceux du royaume qu'il
     // trouve là (chez eux, à la taverne, à la boutique), une fois par semaine chacun ; qui n'est pas là ne paie pas cette semaine.
@@ -290,7 +290,7 @@ export function avancerPaies(soc: Societe, habitants: Habitant[], eco: Economie,
       const b = soc.placeur.t.batiments.find((x) => x.ref === TRESORS[p.royaume]);
       const point = b ? soc.placeur.praticable(b.porte, 2) : ([payeur.x, payeur.y] as Pt);
       payeur.vie.mission = confier('prendPaie', point, [7, 20], { activite: `va prendre la paie au trésor (${p.royaume})`, bulle: '💰', raison: `Quand c'est le matin · Si ${il} commande la garde · Alors ${il} va prendre la paie au trésor` });
-      const arrive = Math.hypot(payeur.x - point[0], payeur.y - point[1]) < 1.2 || (!payeur.chemin.length && !payeur.aCalculer && horloge.t - p.depuis > REGLAGES.dureeJournee / 24 * 3);
+      const arrive = arriveA(payeur, point, 1.2);
       if (!arrive) continue;
       // Il rend ce qu'il portait encore d'hier, prend de quoi payer tout le monde (s'il y en a), et se paie.
       eco.tresors[p.royaume] += eco.paieEnPoche[p.royaume] ?? 0;
@@ -318,9 +318,9 @@ export function avancerPaies(soc: Societe, habitants: Habitant[], eco: Economie,
       continue;
     }
     const prenom = qui.p?.prenom ?? 'toi';
-    const m = payeur.vie.mission;
-    if (!m || m.sorte !== 'portePaie' || Math.hypot(m.vers[0][0] - qui.x, m.vers[0][1] - qui.y) > 1.5)
-      payeur.vie.mission = confier('portePaie', soc.placeur.praticable([qui.x, qui.y], 2), [7, 20], { activite: `porte la paie (${prenom})`, bulle: '💰', raison: `Quand ${il} a pris la paie · Alors ${il} la porte à chacun (${prenom}, le plus proche)` });
+    const m = payeur.vie.mission, quiId = qui.p?.id ?? 'joueur';
+    if (!m || m.sorte !== 'portePaie' || m.suit?.qui !== quiId)
+      payeur.vie.mission = confier('portePaie', soc.placeur.praticable([qui.x, qui.y], 2), [7, 20], { activite: `porte la paie (${prenom})`, bulle: '💰', raison: `Quand ${il} a pris la paie · Alors ${il} la porte à chacun (${prenom}, le plus proche)` }, { suit: suivre(quiId) });
   }
 }
 function payer(eco: Economie, p: Paie, h: Habitant): void {

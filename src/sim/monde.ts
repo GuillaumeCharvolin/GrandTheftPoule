@@ -9,10 +9,10 @@ import { brancher, creerSociete, vieSociale, type Place, type Societe } from './
 import { nouveauSac, type IdObjet } from './objets';
 import { lireHeure, texteHeure, nouvelleHorloge, type Horloge } from './temps';
 import { apprendreLien, noterJournal, nouveauCarnet, voir, type Carnet } from './carnet';
-import { creerHabitants, creerPlaceur, faireVivre, type Habitant } from './habitants';
+import { creerHabitants, creerPlaceur, faireVivre, type Habitant, type OuEst } from './habitants';
 import { avancerLoi, combatsDuJoueur, oublierFautes } from './loi';
 import { arrestations, avancerEmbuscades, deciderEmbuscades, misere, retours } from './bandes';
-import { avancerMonstres, sortieDesMonstres } from './monstres';
+import { avancerMonstres, monstresDe, sortieDesMonstres } from './monstres';
 import { eclaire } from './lumieres';
 import { enterrerLesButins } from './depots';
 import { combatsEntrePnj } from './combat';
@@ -190,7 +190,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
 /** Un pas de vie de l'île (une seconde de jeu au plus) : les habitants, l'économie, la société, la loi et les bandes (v0.9). */
 export function unPas(m: Monde, pas: number): void {
   m.horloge.t += pas;
-  faireVivre(m.habitants, m.navigation, m.horloge, pas, m.economie);
+  faireVivre(m.habitants, m.navigation, m.horloge, pas, m.economie, ouEst(m));
   vieEconomique(m.economie, m.habitants, m.horloge, pas);
   vieSociale(m.societe, m.habitants, m.economie, m.horloge, m.enPrologue ? undefined : { id: 'joueur', traits: m.joueur.fiche.traits, x: m.joueur.x, y: m.joueur.y });
   // La loi et l'ombre (v0.9).
@@ -228,6 +228,18 @@ export function unPas(m: Monde, pas: number): void {
   else m.joueur.fatigue = Math.max(m.joueur.fatigue, Math.min(plafondDuLit(m.joueur.lit), m.joueur.fatigue + F.repos * heures)); // en dormant, jusqu'au plafond du lit
   if (m.joueur.ivresse > 0) m.joueur.ivresse = Math.max(0, m.joueur.ivresse - heures / F.degrise);
   if (m.joueur.dort) m.joueur.fiche.pv = m.joueur.fiche.pvMax;
+}
+
+/** Où est quelqu'un qu'on suit : le joueur, un habitant (vivant), un monstre. */
+function ouEst(m: Monde): OuEst {
+  let parId: Map<string, Habitant> | null = null;
+  return (s) => {
+    if (s.monstre !== undefined) return monstresDe(m).find((x) => x.id === s.monstre) ?? null;
+    if (s.qui === 'joueur') return m.joueur;
+    parId ??= new Map(m.habitants.map((h) => [h.p.id, h]));
+    const h = s.qui ? parId.get(s.qui) : undefined;
+    return h && !h.fiche.mort ? h : null;
+  };
 }
 
 /** Au réveil : un lit (chez soi, à la taverne) repose tout ; par terre, à moitié (décidé après les tests de la V2). */

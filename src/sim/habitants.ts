@@ -14,7 +14,8 @@ import { pvMaxDe } from './loi';
 import { vitesseSur, type BatimentPose, type Terrain } from './terrain';
 import { lireHeure, type Horloge } from './temps';
 import type { Fiche } from './fiche';
-import type { Intention, Mission, Reaction, Sorte } from './cerveau';
+import type { Intention, Mission, Reaction, Sorte, Suivi } from './cerveau';
+import { avancerLeLong, doitRecalculer, suivreDePres } from './marcher';
 
 /** Les quatre façons de travailler (S1). */
 type Facon = 'lieu' | 'boutique' | 'tournee' | 'sieger';
@@ -44,6 +45,8 @@ export interface Habitant {
   soiree: { point: Pt; nom: string };
   intention: Intention | null;
   chemin: Pt[]; etape: number; pause: number;
+  /** Celui qu'on suit : le point où on l'a vu quand on a calculé le chemin (on recalcule s'il s'en est éloigné). */
+  vise?: Pt | null;
   /** Planté sans chemin, loin de son but, depuis… (on recalcule au bout d'un moment). */
   planteDepuis?: number;
   /** Le chemin reste à calculer (on étale les calculs sur plusieurs images). */
@@ -435,8 +438,8 @@ function intentionDeCommande(h: Habitant, heure: number): Intention | null {
   if (!c || heure < 8 || heure >= REGLAGES.journee.finTravail) return null;
   const il = h.p.genre === 'F' ? 'elle' : 'il', nom = OBJETS[c.objet].nom;
   if (compter(h.fiche.sac, c.objet) >= c.n || compter(h.fiche.sac, c.objet) >= OBJETS[c.objet].pile * 2)
-    return { sorte: 'commande', activite: `livre une commande (${c.nom})`, bulle: '📦', raison: `Quand ${il} a de quoi remplir sa commande · Alors ${il} va la livrer (${c.nom})`, vers: [c.vers], tournee: false };
-  return { sorte: 'commande', activite: `ramasse ${nom} (commande)`, bulle: '🪓', raison: `Quand ${il} a pris une commande à la louée (${c.n} ${nom} pour ${c.nom}) · Alors ${il} va les récolter à la main`, vers: [c.ou], tournee: false };
+    return { sorte: 'livre', activite: `livre une commande (${c.nom})`, bulle: '📦', raison: `Quand ${il} a de quoi remplir sa commande · Alors ${il} va la livrer (${c.nom})`, vers: [c.vers], tournee: false };
+  return { sorte: 'ramasse', activite: `ramasse ${nom} (commande)`, bulle: '🪓', raison: `Quand ${il} a pris une commande à la louée (${c.n} ${nom} pour ${c.nom}) · Alors ${il} va les récolter à la main`, vers: [c.ou], tournee: false };
 }
 
 /** Un chantier (V2) : pendant les heures de travail, on y va (on y travaille, on y rapporte les matières). */
@@ -467,8 +470,33 @@ function decider(h: Habitant, horloge: Horloge): Intention {
   return (mission && !faim ? mission : course) ?? mission ?? intentionDeChantier(h, heure) ?? intentionDeCommande(h, heure) ?? journee(h, heure);
 }
 
+/** Où est celui qu'on suit (un habitant, le joueur, un monstre) ; null s'il n'est plus là. */
+export type OuEst = (s: Suivi) => { x: number; y: number } | null;
+
+/** Suivre quelqu'un (la seule façon de le faire) : tout près et sans mur entre eux, droit sur lui jusqu'à la distance voulue, en lui
+ *  faisant face ; plus loin, un chemin, recalculé seulement s'il s'est éloigné du point visé (d'autant moins souvent qu'il est loin). */
+function suivreQuelquun(h: Habitant, nv: Navigation, s: Suivi, p: { x: number; y: number }): void {
+  if (suivreDePres(h, nv.t, p, s.pres)) { h.aCalculer = false; h.vise = [p.x, p.y]; return; }
+  if (doitRecalculer(h.vise, p, h) || (!h.chemin.length && !h.aCalculer)) { h.vise = [p.x, p.y]; h.intention!.vers = [[p.x, p.y]]; h.etape = 0; h.aCalculer = true; }
+}
+
+/** Arrivé à un point : à moins de… ; ou au bout de son chemin vers ce point (aussi près qu'on peut y aller : le point est dans un mur,
+ *  ou hors d'atteinte). C'est la marche qui le sait : pas besoin d'attendre « un moment » pour deviner qu'on n'ira pas plus loin. */
+export function arriveA(h: Habitant, point: Pt, portee: number): boolean {
+  if (Math.hypot(h.x - point[0], h.y - point[1]) < portee) return true;
+  const but = h.intention?.vers.at(-1);
+  return !h.chemin.length && !h.aCalculer && !!but && but[0] === point[0] && but[1] === point[1];
+}
+
+/** La même chose à faire (on garde son chemin) : même code, même texte, et le même but (le même point, ou la même personne suivie). */
+function memeIntention(a: Intention, b: Intention): boolean {
+  if (a.sorte !== b.sorte || a.activite !== b.activite) return false;
+  if (a.suit || b.suit) return !!a.suit && !!b.suit && a.suit.qui === b.suit.qui && a.suit.monstre === b.suit.monstre;
+  return memesPoints(a.vers, b.vers);
+}
+
 /** Fait vivre les habitants pendant dt secondes de jeu. */
-export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horloge, dt: number, eco?: Economie): void {
+export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horloge, dt: number, eco?: Economie, ouEst?: OuEst): void {
   let budget = REGLAGES.journee.cheminsParPas;
   for (const h of habitants) {
     if (h.fiche.mort) { if (h.poste) libererPoste(h); continue; }
@@ -480,31 +508,28 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
       eco?.journal.push(`${h.p.prenom} ${h.p.nom}, ruiné, devient journalier`);
     }
     const it = decider(h, horloge);
-    if (!h.intention || h.intention.sorte !== it.sorte || h.intention.activite !== it.activite || !memesPoints(h.intention.vers, it.vers)) {
-      h.intention = it; h.etape = 0; h.pause = 0; h.chemin = []; h.aCalculer = it.vers.length > 0;
+    if (!h.intention || !memeIntention(h.intention, it)) {
+      h.intention = it; h.etape = 0; h.pause = 0; h.chemin = []; h.aCalculer = it.vers.length > 0; h.vise = it.suit ? it.vers[0] ?? null : null;
     }
     h.intention.raison = it.raison;
+    // Quelqu'un qu'on suit : la marche le suit (personne d'autre ne touche au chemin).
+    const suivi = h.intention.suit, ou = suivi && ouEst ? ouEst(suivi) : null;
+    if (suivi && ou) suivreQuelquun(h, nv, suivi, ou);
     if (h.poste && it.sorte !== 'comptoir' && it.sorte !== 'etabli') libererPoste(h);
     if (h.aCalculer && budget > 0) {
       budget--; h.aCalculer = false;
       h.chemin = trouverChemin(nv, [h.x, h.y], h.intention.vers[h.etape]) ?? [];
     }
     // Avancer le long du chemin.
-    let reste = REGLAGES.vitesseMarchePnj * dt;
     const x0 = h.x, y0 = h.y;
-    while (reste > 0 && h.chemin.length) {
-      const [cx, cy] = h.chemin[0], d = Math.hypot(cx - h.x, cy - h.y), v = vitesseSur(nv.t, h.x, h.y);
-      const pas = reste * v;
-      if (d <= pas) { h.x = cx; h.y = cy; h.chemin.shift(); reste -= d / v; }
-      else { h.x += ((cx - h.x) / d) * pas; h.y += ((cy - h.y) / d) * pas; reste = 0; }
-    }
+    avancerLeLong(h, nv.t, REGLAGES.vitesseMarchePnj * dt);
     h.regard = versOu(h.regard, h.x - x0, h.y - y0);
     // À son poste : au comptoir, on fait face à la porte (aux clients) ; à l'établi, à son ouvrage (dos à la porte).
     if (h.poste && !h.chemin.length) { const p = h.poste.lieu.porte, s = h.poste.i === 0 ? 1 : -1; h.regard = versOu(h.regard, s * (p[0] - h.x), s * (p[1] - h.y)); }
     // Personne ne reste planté loin de son but (après les tests, déc. 2026 : après un combat, un garde et un marchand restaient là) :
     // sans chemin, loin de là où l'on va, on le recalcule au bout d'un moment.
     const but = h.intention.vers[h.etape] ?? h.intention.vers[0];
-    const plante = !h.chemin.length && !h.aCalculer && !!but && !h.vie.reaction?.cible && Math.hypot(but[0] - h.x, but[1] - h.y) > REGLAGES.journee.loinDuBut;
+    const plante = !h.chemin.length && !h.aCalculer && !!but && !h.intention.suit && Math.hypot(but[0] - h.x, but[1] - h.y) > REGLAGES.journee.loinDuBut;
     if (plante) { h.planteDepuis ??= horloge.t; if (horloge.t - h.planteDepuis > REGLAGES.journee.relance) { h.planteDepuis = undefined; h.aCalculer = true; } }
     else h.planteDepuis = undefined;
     // Une tournée : arrivé à un point, on s'y arrête un moment, puis on va au suivant.

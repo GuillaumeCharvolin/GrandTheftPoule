@@ -12,19 +12,29 @@ export type Sorte =
   // Les états
   | 'assomme' | 'prisonnier'
   // Ce qu'on a pris à la louée, ses courses
-  | 'course' | 'commande' | 'chantier'
+  | 'course' | 'ramasse' | 'livre' | 'chantier'
   // Les missions (des devoirs)
   | 'embuscade' | 'rassemblement' | 'raid' | 'cachot' | 'vendPoule' | 'rachetePoule' | 'escorte' | 'attendEscorte'
   | 'impot' | 'prendPaie' | 'portePaie' | 'tresor' | 'recupere'
   // Les réactions
   | 'combat' | 'fuite' | 'prevenir' | 'arrestation';
 
-/** Ce qu'on fait : le code, ce qu'on en affiche, et où aller (un point, ou une tournée de point en point). */
+/** Quelqu'un qu'on suit : un habitant (son id, ou « joueur ») ou un monstre ; on s'arrête à `pres` de lui. */
+export interface Suivi { qui?: string; monstre?: number; pres: number }
+
+/** Ce qu'on fait : le code, ce qu'on en affiche, et où aller (un point, une tournée de point en point, ou quelqu'un qu'on suit :
+ *  c'est la marche des habitants qui le suit, personne d'autre ne touche à son chemin). */
 export interface Intention {
   sorte: Sorte;
   activite: string; bulle: string; raison: string;
   vers: Pt[]; tournee: boolean;
+  suit?: Suivi;
 }
+
+/** Suivre quelqu'un, s'arrêter à… de lui (par défaut : à portée de voix). */
+export const suivre = (qui: string, pres: number = REGLAGES.suivre.pres): Suivi => ({ qui, pres });
+/** La portée d'un coup : on s'arrête un peu en deçà. */
+export const AU_CONTACT = REGLAGES.loi.allonge * 0.6;
 
 /** Ce qui arrive quand l'adversaire tombe : le voler (une embuscade), l'arrêter (un recherché), le capturer (un raid). */
 export type Issue = 'voler' | 'arreter' | 'capturer' | 'battre' | 'prendre';
@@ -38,15 +48,19 @@ export type Mission = Intention & { heures: [number, number]; loin?: boolean; es
 
 type Texte = { activite: string; bulle: string; raison: string };
 
-/** Une réaction qui dure (par défaut) une heure de jeu. */
+/** Une réaction qui dure (par défaut) une heure de jeu. Contre quelqu'un (ou un monstre), on le suit jusqu'au contact. */
 export function reagir(t: number, sorte: Sorte, vers: Pt, texte: Texte, plus: Partial<Omit<Reaction, 'sorte' | 'vers' | 'activite' | 'bulle' | 'raison'>> = {}): Reaction {
-  return { sorte, ...texte, vers: [vers], tournee: false, jusqua: t + REGLAGES.dureeJournee / 24, ...plus };
+  const suit = plus.cible ? { qui: plus.cible, pres: AU_CONTACT } : plus.monstre !== undefined && !plus.prevenir ? { monstre: plus.monstre, pres: AU_CONTACT } : undefined;
+  return { sorte, ...texte, vers: [vers], tournee: false, jusqua: t + REGLAGES.dureeJournee / 24, ...(suit ? { suit } : {}), ...plus };
 }
 
 /** Une mission, pendant ses heures. */
-export function confier(sorte: Sorte, vers: Pt, heures: [number, number], texte: Texte, plus: { loin?: boolean; escorte?: boolean } = {}): Mission {
+export function confier(sorte: Sorte, vers: Pt, heures: [number, number], texte: Texte, plus: { loin?: boolean; escorte?: boolean; suit?: Suivi } = {}): Mission {
   return { sorte, ...texte, vers: [vers], tournee: false, heures, ...plus };
 }
+
+/** Ce qui fait récolter (son travail dehors, la cueillette, ramasser pour une commande). */
+export const RECOLTER: ReadonlySet<Sorte> = new Set<Sorte>(['travail', 'cueille', 'ramasse']);
 
 /** Les façons d'être à son travail (pour qu'une boutique soit « ouverte », qu'on y compte ses heures). */
 export const AU_TRAVAIL: ReadonlySet<Sorte> = new Set<Sorte>(['comptoir', 'etabli', 'travail']);

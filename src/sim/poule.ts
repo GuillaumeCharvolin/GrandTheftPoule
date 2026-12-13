@@ -3,7 +3,7 @@
 // la gardent le plus longtemps) ; usé, on la vend au plus offrant (pas à la guilde, qui refuse). Le roi du royaume essaie de la
 // racheter, jusqu'à aller négocier lui-même. Le chef de bande la prend aux siens. On l'apprend par les yeux : celui qui la tient
 // l'emporte avec lui. Un roi qui l'a perdue écrit « retrouver la poule » sur l'ardoise : un haut fait.
-import { confier } from './cerveau';
+import { confier, suivre } from './cerveau';
 import { nom, peutAgir, type Habitant } from './habitants';
 import { noter } from './loi';
 import type { Monde } from './monde';
@@ -144,7 +144,7 @@ export function affairesDeLaPoule(m: Monde): void {
   // Qui marche : le vendeur va à l'acheteur (une vente) ; le roi va au vendeur (un rachat).
   const marche = f.sorte === 'vente' ? v : a, cible = f.sorte === 'vente' ? a : v;
   marche.vie.mission = confier(f.sorte === 'vente' ? 'vendPoule' : 'rachetePoule', [cible.x, cible.y], [7, 21], { activite: f.sorte === 'vente' ? `va vendre la poule (à ${cible.p.prenom})` : `va racheter la poule (chez ${cible.p.prenom})`, bulle: '🐔',
-    raison: f.sorte === 'vente' ? `Quand ${marche.p.genre === 'F' ? 'elle' : 'il'} est usé${marche.p.genre === 'F' ? 'e' : ''} · Alors ${marche.p.genre === 'F' ? 'elle' : 'il'} va la vendre au plus offrant` : `Quand le roi sait qui tient la poule · Alors il va la racheter lui-même` });
+    raison: f.sorte === 'vente' ? `Quand ${marche.p.genre === 'F' ? 'elle' : 'il'} est usé${marche.p.genre === 'F' ? 'e' : ''} · Alors ${marche.p.genre === 'F' ? 'elle' : 'il'} va la vendre au plus offrant` : `Quand le roi sait qui tient la poule · Alors il va la racheter lui-même` }, { suit: suivre(cible.p.id) });
   if (Math.hypot(v.x - a.x, v.y - a.y) > 1.5) return;
   // Sur place : le roi paie (au trésor s'il y est, sinon de ce qu'il porte), le marchand de sa bourse ; un rachat n'est accepté que si l'offre est belle, ou le détenteur un peu usé.
   if (f.sorte === 'rachat' && !(f.prix >= prixPoule() * P.offreAcceptee || m.poule.usure >= P.usurePourVendre)) { fin(`${nom(v)} refuse de vendre la poule au roi ${a.p.prenom}`); return; }

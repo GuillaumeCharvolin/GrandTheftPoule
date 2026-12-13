@@ -2,14 +2,13 @@
 // jusqu'au marché suivant. Le capitaine décide combien de ses gardes peuvent escorter à la fois. Le paiement se fait en main propre :
 // le marchand l'engage au marché, attend qu'il le rejoigne, le paie, puis part, le garde sur ses talons. Une escorte fait renoncer
 // le chef de bande (un garde proche de l'embuscade).
-import { confier } from '../cerveau';
+import { confier, suivre } from '../cerveau';
 import { type Economie } from '../economie';
 import { type Pt } from '../geo';
 import { nom, present, librePourUneMission, type Habitant } from '../habitants';
 import { OBJETS } from '../objets';
 import { PRIX_BASE } from '../production';
 import { REGLAGES } from '../reglages';
-import { aVue } from '../vue';
 import { lireHeure, type Horloge } from '../temps';
 import { vivants, noter, type Societe } from './commun';
 
@@ -44,14 +43,10 @@ export function avancerEscortes(soc: Societe, habitants: Habitant[], eco: Econom
       if (m && g) noter(soc, horloge, x.paye ? `${nom(g)} a escorté ${nom(m)}${arrive ? " jusqu'au marché" : ''}` : `${nom(g)} n'a pas rejoint ${nom(m)} : pas d'escorte`);
       continue;
     }
-    // Le garde rejoint, puis suit : tout près, il marche droit derrière lui, sans recalculer de chemin (après les tests, déc. 2026 :
-    // un garde faisait des allers-retours très rapides) ; plus loin, il recalcule seulement si le marchand s'est éloigné.
-    const dg = Math.hypot(g!.x - m!.x, g!.y - m!.y);
-    if (g!.vie.mission?.escorte && !g!.vie.reaction && dg < 1.5 && aVue(soc.placeur.t, g!.x, g!.y, m!.x, m!.y)) {
-      if (dg > 0.45) { const k = (dg - 0.35) / dg; g!.chemin = [[g!.x + (m!.x - g!.x) * k, g!.y + (m!.y - g!.y) * k]]; g!.aCalculer = false; } else g!.chemin = [];
-    } else if (!g!.vie.mission || Math.hypot(g!.vie.mission.vers[0][0] - m!.x, g!.vie.mission.vers[0][1] - m!.y) > 1.5)
+    // Le garde rejoint le marchand, puis marche sur ses talons (sa marche le suit).
+    if (!g!.vie.mission || g!.vie.mission.suit?.qui !== m!.p.id)
       g!.vie.mission = confier('escorte', [m!.x, m!.y], [0, 24], { activite: `escorte ${m!.p.prenom} (marchand)`, bulle: '🛡',
-        raison: `Quand un marchand part chargé · Si ${m!.p.prenom} l'a payé · Alors ${g!.p.genre === 'F' ? 'elle' : 'il'} l'escorte jusqu'au marché` }, { escorte: true });
+        raison: `Quand un marchand part chargé · Si ${m!.p.prenom} l'a payé · Alors ${g!.p.genre === 'F' ? 'elle' : 'il'} l'escorte jusqu'au marché` }, { escorte: true, suit: suivre(m!.p.id, E.talons) });
     // En main propre : le marchand paie quand le garde est à côté de lui.
     if (!x.paye && Math.hypot(g!.x - m!.x, g!.y - m!.y) < 1.5) {
       const k = Math.min(E.prix, m!.fiche.bourse); m!.fiche.bourse -= k; g!.fiche.bourse += k; x.paye = true;

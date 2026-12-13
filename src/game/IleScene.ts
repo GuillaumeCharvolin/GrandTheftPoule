@@ -287,7 +287,7 @@ export class IleScene extends Phaser.Scene {
       this.tombes.fillStyle(0x8a8a8a).fillRect(x - u, y - u * 1.4, u * 2, u * 2.6).lineStyle(1, 0x3a3a3a).strokeRect(x - u, y - u * 1.4, u * 2, u * 2.6);
       this.tombes.lineStyle(1.5, 0x3a3a3a).lineBetween(x, y - u, x, y + u * 0.6).lineBetween(x - u * 0.5, y - u * 0.4, x + u * 0.5, y - u * 0.4);
     }
-    // Les chantiers (V2) : un tas de planches et de pierres, là où l'on travaille.
+    // Les chantiers : un tas de planches et de pierres, là où l'on travaille.
     for (const c of this.monde.societe.chantiers.liste) {
       const x = c.point[0] * PXU, y = c.point[1] * PXU, u = 0.03 * PXU;
       this.tombes.fillStyle(0xa0703a).fillRect(x - u * 2, y - u * 0.6, u * 4, u * 0.8).fillRect(x - u * 1.6, y - u * 1.3, u * 3.2, u * 0.7);
@@ -324,7 +324,7 @@ export class IleScene extends Phaser.Scene {
       if (!visible) { bulle.setVisible(false); continue; }
       const proche = Math.hypot(h.x - jx, h.y - jy) < REGLAGES.bulle.distance;
       const it = h.intention;
-      // Deux amis qui boivent ensemble, deux ennemis qui se disputent (v0.7) : ça se voit.
+      // Deux amis qui boivent ensemble, deux ennemis qui se disputent : ça se voit.
       const x = m.societe.interactions.find((i) => i.a === h.p.id);
       if (x && Math.hypot(h.x - jx, h.y - jy) < REGLAGES.relations.voirDeLoin) {
         const o = m.habitants.find((q) => q.p.id === x.b);
@@ -362,7 +362,7 @@ export class IleScene extends Phaser.Scene {
     if (aube !== this.derniereAube) { this.derniereAube = aube; { const qa = new URLSearchParams(window.location.search); if (!qa.has('x') && !qa.has('scenario') && !qa.has('jour') && !qa.has('heure')) { this.sauverMaintenant(); this.hud?.dire("💾 L'aube : la partie est sauvée."); } } }
     // Tenir E en forêt : récolter à la main.
     if (k.E.isDown && !dx && !dy && !this.hud?.panneauOuvert) {
-      // Sur un chantier : y travailler, payé à l'heure (V2) ; ailleurs : récolter.
+      // Sur un chantier : y travailler, payé à l'heure ; ailleurs : récolter.
       if (chantierIci(this.monde)) { const msg = travaillerAuChantier(this.monde, dt); if (msg) this.hud.dire(msg); }
       else {
         const id = recolterJoueur(this.monde, dt);

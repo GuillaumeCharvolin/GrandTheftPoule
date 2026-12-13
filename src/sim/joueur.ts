@@ -41,7 +41,7 @@ export function monterOuDescendre(m: Monde): void {
 export const ouSuisJe = (m: Monde): Endroit => endroit(m.joueur.x, m.joueur.y);
 
 
-// ─── Ce que le joueur peut faire (v0.5) ───
+// ─── Ce que le joueur peut faire ───
 
 /** La boutique devant laquelle on se tient (et qui est ouverte : quelqu'un la tient). */
 export function boutiqueProche(m: Monde): Boutique | null {
@@ -94,7 +94,7 @@ export function recolterJoueur(m: Monde, dt: number): IdObjet | null {
   // À sa place, avec le meilleur outil du sac ; ailleurs, à la main (lentement, décidé) : la règle commune.
   const role = metierPour(m, id), heures = (dt * m.triche.vitesseTemps) / (REGLAGES.dureeJournee / 24);
   j.recolte.progres += heures * recolteDuJoueurParHeure(m, id);
-  // La pratique : à force de travailler à sa place, on y devient habile (v0.7).
+  // La pratique : à force de travailler à sa place, on y devient habile.
   const gagne = pratiquer(j.fiche.traits, j.fiche.pratique, role, heures);
   if (gagne) annoncer(m, `Tu deviens ${nomTrait(gagne)} : ${effetTrait(gagne)}.`);
   if (j.recolte.progres >= 1) {
@@ -158,7 +158,7 @@ export const prixPourVendre = (m: Monde, b: Boutique, id: IdObjet) => prixAchat(
 
 export const nomObjet = (id: IdObjet) => OBJETS[id];
 
-// ─── La taverne, l'ardoise, la louée (v0.6) ───
+// ─── La taverne, l'ardoise, la louée ───
 
 /** La taverne où l'on est (dedans, ou devant la porte) : son royaume. */
 export function taverneIci(m: Monde): string | null {
@@ -369,7 +369,7 @@ export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: numbe
   });
 }
 
-// ─── Les panneaux (v0.7) : la carte du carnet se découvre en les lisant (décidé) ───
+// ─── Les panneaux : la carte du carnet se découvre en les lisant (décidé) ───
 
 export function panneauProche(m: Monde): Panneau | null {
   let best: Panneau | null = null, d = REGLAGES.porteeAction + 0.25;
@@ -397,7 +397,7 @@ export function lirePanneau(m: Monde, p: Panneau): string {
   return `🪧 ${texte}${nouveau ? ' (sur ta carte)' : ''}`;
 }
 
-// ─── Le joueur dans un rôle (v0.8) ───
+// ─── Le joueur dans un rôle ───
 
 /** Les recettes qu'on peut faire (décidé : tout le monde peut tout faire soi-même, lentement ; le spécialiste, à son atelier, plus vite). */
 export function recettesDuJoueur(m: Monde): { r: (typeof RECETTES)[number]; heures: number; manque: string | null }[] {
@@ -481,7 +481,7 @@ export function crocheter(m: Monde, b: BatimentPose): string {
   return `Tu crochètes la porte de ${b.nom}… ${vu ? "Quelqu'un t'a entendu !" : 'Personne ne semble avoir entendu.'}`;
 }
 
-// ─── Les dépôts (V2) : les tombes, son coffre ───
+// ─── Les dépôts : les tombes, son coffre ───
 /** Le dépôt devant soi (une tombe, ou le coffre de sa maison). */
 export function depotIci(m: Monde): Depot | null {
   const j = m.joueur, ma = maisonA(m.societe, 'joueur');
@@ -526,7 +526,7 @@ export function utiliserDepot(m: Monde, d: Depot): string {
     return objets ? `Tu reprends ${objets} objet${objets > 1 ? 's' : ''} de ton coffre.` : 'Ton coffre est vide (ou ton sac est plein).';
   }
   const a = d.proprietaire === 'joueur' || d.proprietaire === null, nom = d.nom;
-  // La poule abandonnée : on la ramasse (V2).
+  // La poule abandonnée : on la ramasse.
   if (m.economie.pouleChez === `depot:${d.n}`) {
     if (!j.fiche.sac.cases.some((c) => !c)) return 'Plus de place dans ton sac pour la poule.';
     j.fiche.bourse += d.bourse; const oeufs = d.bourse; d.bourse = 0;

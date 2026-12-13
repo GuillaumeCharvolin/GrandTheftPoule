@@ -60,7 +60,7 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
 /** Quand une maison est à vendre · Si quelqu'un du royaume n'a pas de maison à soi et en a les moyens · Alors il l'achète (au trésor). */
 export function maisonsAVendre(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
   for (const a of annonces(soc, undefined, lireHeure(horloge).jour).filter((x) => x.sorte === 'maison')) {
-    // L'économe se contente d'une petite réserve, le dépensier en veut une grosse (v0.7).
+    // L'économe se contente d'une petite réserve, le dépensier en veut une grosse.
     const reserve = (h: Habitant) => REGLAGES.economie.paie * 5 * (aLeTrait(h.fiche.traits, 'économe') ? 0.5 : aLeTrait(h.fiche.traits, 'dépensier') ? 2 : 1);
     const acheteurs = vivants(habitants).filter((h) => h.p.royaume === a.royaume && h.p.role !== 'bandit' && !h.fiche.conjoint && !maisonA(soc, h.p.id)
       && ageDe(h, horloge) >= V.ageCouple && h.fiche.bourse >= a.prix + reserve(h));

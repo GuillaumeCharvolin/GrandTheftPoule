@@ -211,7 +211,7 @@ export class HudScene extends Phaser.Scene {
     const { texte, risque } = ici(m);
     this.action.setText(texte).setVisible(!!texte).setPosition(W / 2, H - 42).setColor(risque ? '#ffb0a0' : '#ffffff');
     this.aide.setPosition(W - 10, H - 10);
-    // Les choix pressants (v0.9) : la sommation d'un garde, une embuscade.
+    // Les choix pressants : la sommation d'un garde, une embuscade.
     const pour = m.sommation ? `s:${m.sommation.garde}` : m.embuscade ? 'e' : '';
     if (pour !== this.choixPour) {
       this.choix?.fermer(); this.choix = undefined; this.choixPour = pour;

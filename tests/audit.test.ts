@@ -311,3 +311,20 @@ it('travailler en accéléré : le temps file, la récolte arrive ; la fatigue b
   expect(Math.round(m.joueur.fiche.fatigue)).toBeGreaterThanOrEqual(REGLAGES.fatigue.parTerre - 1);
   expect(lireHeure(m.horloge).heure).toBeLessThan(16);
 }, 180_000);
+
+// Les mêmes invariants sur d'autres îles (d'autres graines : un autre hasard, d'autres fortunes, la poule chez un autre roi), quelques
+// jours : un bug qui n'apparaît qu'avec un autre tirage se voit ici, sans attendre qu'un changement de règle le fasse ressortir.
+for (const graine of [3, 11]) {
+  it(`la graine ${graine} : quatre jours, rien ne se casse`, async () => {
+    const m = creerMonde(graine);
+    const depart = or(m);
+    while (m.horloge.t < D * 0.4) unPas(m, 1);
+    const problemes = new Set<string>();
+    for (let jour = 1; jour <= 4; jour++) {
+      await respirer();
+      while (m.horloge.t < (jour + 0.4) * D) unPas(m, 1);
+      for (const x of verifier(m, depart, jour)) problemes.add(x.replace(/\d+(\.\d+)?/g, 'N'));
+    }
+    expect([...problemes]).toEqual([]);
+  }, 300_000);
+}

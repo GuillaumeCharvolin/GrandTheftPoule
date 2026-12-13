@@ -62,7 +62,7 @@ interface Bateau { x: number; y: number; grand: boolean; nom: string; carte: str
 export interface Arbre { x: number; y: number; r: number; sorte: 0 | 1 | 2 } // 0 bois, 1 collines, 2 forêt noire
 export interface Pic { x: number; y: number; s: number }
 export interface PointDeVue { x: number; y: number; nom: string }
-/** Un panneau à l'entrée d'une région nommée ou d'une forêt nommée (v0.7) : le lire inscrit le lieu dans le carnet (décidé). */
+/** Un panneau à l'entrée d'une région nommée ou d'une forêt nommée : le lire inscrit le lieu dans le carnet (décidé). */
 export interface Panneau {
   x: number; y: number; cible: string; nom: string; sorte: 'ville' | 'foret';
   /** Les routes qui y passent (leur nom dit leur destination). */
@@ -268,7 +268,7 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
     const { carte: cid, ou } = aQui([b.x, b.y]), nom = b.nom ?? NOMS_PAR_DEFAUT[b.type] ?? b.type;
     if (AVEC_MURS.has(b.type)) { poser(b, nom, ou, cid, regions.toit([b.x, b.y])); continue; }
     if (TYPES_BATEAU.has(b.type)) { bateaux.push({ x: b.x, y: b.y, grand: b.type === 'grand_bateau', nom, carte: cid, ref: b.ref, dort: b.dort }); continue; }
-    // Les lieux d'embuscade (v0.9) : des repères (rien n'y est construit).
+    // Les lieux d'embuscade : des repères (rien n'y est construit).
     if (b.type === 'embuscade') { reperes.push({ nom, x: b.x, y: b.y, carte: cid, travail: 'embuscade' }); continue; }
     if (b.type === 'repere') { reperes.push({ nom, x: b.x, y: b.y, carte: cid, ref: b.ref, travail: b.travail }); continue; }
     const [w, h] = OBJETS_PLEINS[b.type] ?? [b.w ?? 0.4, b.h ?? 0.4];
@@ -367,7 +367,7 @@ export function construireTerrain(carte: Carte = CARTE): Terrain {
   const cachees: Terrain['cachees'] = [];
   carte.regions.forEach((r, k) => { if (r.cachee && r.forme.length >= 3) cachees.push({ cible: `region_${k}`, nom: r.nom || 'un lieu caché', dedans: (x, y) => inPoly([x, y], r.forme), boite: boite(r.forme) }); });
   carte.zones.forEach((z, k) => { if (z.cachee && z.forme.length >= 3) { const f = lisser(z.forme, true); cachees.push({ cible: `zone_${k}`, nom: z.nom || 'un lieu caché', dedans: (x, y) => inPoly([x, y], f), boite: boite(f) }); } });
-  // Les panneaux (v0.7) : là où une route entre dans une région nommée (un royaume, le comptoir, un camp) ou dans une forêt nommée.
+  // Les panneaux : là où une route entre dans une région nommée (un royaume, le comptoir, un camp) ou dans une forêt nommée.
   const panneaux: Panneau[] = [];
   type Cible = Omit<Panneau, 'x' | 'y' | 'chemins'>;
   const cibles: Cible[] = [];

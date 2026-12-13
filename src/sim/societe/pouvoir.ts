@@ -1,4 +1,4 @@
-// Le pouvoir et le commerce (v0.8) : les chantiers, les marchands et l'ardoise, la tournée de l'impôt, la réserve de la garde.
+// Le pouvoir et le commerce : les chantiers, les marchands et l'ardoise, la tournée de l'impôt, la réserve de la garde.
 import { accord, pronom } from '../mots';
 import { estCapitaine, gardeDeBase, payeParLeTresor, estRoi } from '../capacites';
 import { ROYAUMES_DE_LA_CARTE, siegeDe } from '../lieux';
@@ -333,7 +333,7 @@ function payer(eco: Economie, p: Paie, h: Habitant): void {
   p.aPayer = p.aPayer.filter((id) => id !== h.p.id); p.payes++;
 }
 
-// ─── Ce qu'on porte pour le trésor (V2) ───
+// ─── Ce qu'on porte pour le trésor ───
 /** Est-il au trésor de son royaume (dans le bâtiment où siège le roi) ? */
 export function auTresor(soc: Societe, h: { x: number; y: number }, r: string): boolean {
   const b = soc.placeur.t.batiments.find((x) => x.ref === TRESORS[r]);

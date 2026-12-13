@@ -145,7 +145,7 @@ export function noter(m: Monde, texte: string): void {
   if (j.length > 300) j.splice(0, j.length - 300);
 }
 
-// ─── Le joueur et la loi (v0.9) ───
+// ─── Le joueur et la loi ───
 
 /** Celui qu'on peut frapper ou voler (tout près, devant soi : le cercle jaune). */
 export const cibleProche = (m: Monde): Habitant | null => quiEstDevant(m, L.allongeJoueur, true);

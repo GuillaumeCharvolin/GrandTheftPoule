@@ -71,7 +71,7 @@ export function donner(m: Monde, a: string, raison: string): void {
   noterPoule(m, `la poule passe ${a === 'joueur' ? 'au naufragé' : `à ${apres.h ? nom(apres.h) : a}`} (${raison})`);
 }
 
-/** Le tas où elle a été abandonnée (V2), s'il y en a un. */
+/** Le tas où elle a été abandonnée, s'il y en a un. */
 export const depotDeLaPoule = (m: Monde) => (m.economie.pouleChez.startsWith('depot:') ? m.economie.depots.liste.find((d) => `depot:${d.n}` === m.economie.pouleChez) : undefined);
 
 /** Chaque matin : l'usure de celui qui la tient (décidé : un concept de jeu, une stat qui monte tant que ça dure ; bien plus vite selon qui

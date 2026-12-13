@@ -1,4 +1,4 @@
-// Les panneaux du joueur (v0.5) : l'échange avec une boutique, et le sac (à la Minecraft, décidé).
+// Les panneaux du joueur : l'échange avec une boutique, et le sac (à la Minecraft, décidé).
 import { REGLAGES } from '../sim/reglages';
 import Phaser from 'phaser';
 import type { Boutique } from '../sim/economie';
@@ -65,7 +65,7 @@ export class PanneauEchange {
       });
       y += 28;
     }
-    // Les commandes de l'ardoise à livrer ici (v0.6).
+    // Les commandes de l'ardoise à livrer ici.
     let yc = y0 + H - 52;
     for (const c of commandesDuJoueur(m, b)) {
       const o = OBJETS[c.objet], n = Math.min(c.n, compter(m.joueur.fiche.sac, c.objet));
@@ -79,7 +79,7 @@ export class PanneauEchange {
   }
 }
 
-/** L'ardoise de la taverne (v0.6) : les commandes, les places, les maisons. On la lit toute la journée ; on prend à la louée (7 h-8 h). */
+/** L'ardoise de la taverne : les commandes, les places, les maisons. On la lit toute la journée ; on prend à la louée (7 h-8 h). */
 export class PanneauArdoise {
   private c: Phaser.GameObjects.Container;
   constructor(private s: Phaser.Scene, private m: Monde, readonly royaume: string, private dire: (t: string) => void, private commercer: (() => void) | null, private lit: (() => void) | null = null) {
@@ -122,7 +122,7 @@ export class PanneauArdoise {
       const texte = `${a.sorte === 'maison' ? '🏠' : '⚒'} ${a.texte}${a.prix ? ` · ${oeufs(a.prix)}` : ' · gratuit'}${a.exige ? ` · il faut ${a.exige}` : ''}`;
       y += ligne(x1, y, texte, empechement(m, a), () => prendreSurArdoise(m, a), W / 2 - 30);
     }
-    // Les chantiers du royaume (V2) : ils embauchent à la louée ; on peut aussi y aller travailler (E), payé à l'heure.
+    // Les chantiers du royaume : ils embauchent à la louée ; on peut aussi y aller travailler (E), payé à l'heure.
     for (const c of m.societe.chantiers.liste.filter((x) => x.royaume === this.royaume).slice(0, 3)) {
       const manque = Object.entries(c.matieres).filter(([, n]) => (n ?? 0) > 0).map(([k, n]) => `${n} ${OBJETS[k as keyof typeof OBJETS].nom}`);
       const t = s.add.text(x1, y, `🔨 ${c.nom} : ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure, payés sur place · il reste ~${Math.ceil(c.heures)} h${manque.length ? ` · il manque ${manque.join(', ')}` : ''}`, { fontFamily: POLICE, fontSize: '13px', color: '#d8c9a8', wordWrap: { width: W / 2 - 30 } });
@@ -198,7 +198,7 @@ export class PanneauSac {
   }
 }
 
-/** Parler à quelqu'un (v0.7) : en bas de l'écran, le PNJ reste visible dans le monde. */
+/** Parler à quelqu'un : en bas de l'écran, le PNJ reste visible dans le monde. */
 export class PanneauDialogue {
   private c: Phaser.GameObjects.Container;
   private d: Dialogue;
@@ -226,7 +226,7 @@ export class PanneauDialogue {
     ];
     this.c.add(s.add.text(x0 + 14, y0 + 36, lignes.join('\n'), { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', lineSpacing: 3, wordWrap: { width: W - 260 } }));
     let y = y0 + 36;
-    // Les ordres (V2) : un bouton par groupe ; ouvert, ses choix (grisés avec leur raison), et « retour ».
+    // Les ordres : un bouton par groupe ; ouvert, ses choix (grisés avec leur raison), et « retour ».
     const bouton = (texte: string, raison: string | null, clic: () => void) => {
       const t = s.add.text(x0 + W - 14, y, texte + (raison ? `\n(${raison})` : ''), { fontFamily: POLICE, fontSize: '13px', color: raison ? '#8f887a' : '#fff', backgroundColor: raison ? undefined : '#3f5a30', padding: { x: 6, y: 3 }, align: 'right', wordWrap: { width: 300 } }).setOrigin(1, 0);
       if (!raison) t.setInteractive({ useHandCursor: true }).on('pointerdown', clic);
@@ -281,7 +281,7 @@ export class PanneauFabriquer {
   }
 }
 
-/** Un choix pressant (v0.9) : un garde te somme de te rendre ; des bandits te barrent la route. */
+/** Un choix pressant : un garde te somme de te rendre ; des bandits te barrent la route. */
 export class PanneauChoix {
   private c: Phaser.GameObjects.Container;
   constructor(s: Phaser.Scene, titre: string, texte: string, choix: { texte: string; faire: () => void }[]) {

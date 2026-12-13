@@ -70,13 +70,13 @@ export interface Societe {
   places: Place[];
   /** L'ardoise des commandes (une par royaume, toutes ensemble). */
   ardoise: Ardoise;
-  /** Les chantiers (v0.8). */
+  /** Les chantiers. */
   chantiers: Chantiers;
-  /** La loi (v0.9) : les témoins qui courent prévenir un garde, le journal des crimes. */
+  /** La loi : les témoins qui courent prévenir un garde, le journal des crimes. */
   loi: Loi;
-  /** Les embuscades en cours (v0.9). */
+  /** Les embuscades en cours. */
   embuscades: Embuscade[];
-  /** Les tournées de l'impôt en cours (v0.8). */
+  /** Les tournées de l'impôt en cours. */
   tournees: Tournee[];
   /** Les tournées de la paie en cours. */
   paies: Paie[];
@@ -86,17 +86,17 @@ export interface Societe {
   monstres?: Monstre[]; prochainMonstre?: number;
   /** Combien de gardes peuvent escorter à la fois, décidé par le joueur capitaine (sinon une part de la garde). */
   escortesDuCapitaine?: Record<string, number>;
-  /** La guerre (V2) : les guerres, les raids, les tributs en route. */
+  /** La guerre : les guerres, les raids, les tributs en route. */
   guerre: EtatGuerre;
-  /** L'impôt fixé par le joueur roi (V2), par royaume ; sinon, celui que donne la richesse du royaume. */
+  /** L'impôt fixé par le joueur roi, par royaume ; sinon, celui que donne la richesse du royaume. */
   impotDuRoi?: Record<string, number>;
   /** Le joueur, pour la tournée de l'impôt (sa maison, sa bourse) ; branché par le monde. */
   joueur?: JoueurVu;
   /** Ce qui arrive au joueur du fait de la société (le monde le lui dit). */
   evenementsJoueur: string[];
-  /** Le graphe des relations (v0.7) : qui pense quoi de qui (le joueur aussi, sous l'id « joueur »). */
+  /** Le graphe des relations : qui pense quoi de qui (le joueur aussi, sous l'id « joueur »). */
   relations: Relations;
-  /** Ce qui se passe entre les gens et qui se voit (v0.7) : deux amis qui boivent ensemble, deux ennemis qui se disputent. */
+  /** Ce qui se passe entre les gens et qui se voit : deux amis qui boivent ensemble, deux ennemis qui se disputent. */
   interactions: Interaction[];
   placeur: Placeur;
   /** Là où les barques des naufragés s'échouent. */

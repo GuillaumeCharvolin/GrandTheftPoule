@@ -18,7 +18,7 @@ export interface Carnet {
   journal: LigneJournal[];
   /** Les commandes terminées, réussies ou ratées, avec la raison. */
   commandes: LigneJournal[];
-  /** Ce qu'on a appris aux lieux de savoir (v0.8) : l'intendance (le royaume en chiffres), la caserne (la garde), le comptoir (les prix de l'île). */
+  /** Ce qu'on a appris aux lieux de savoir : l'intendance (le royaume en chiffres), la caserne (la garde), le comptoir (les prix de l'île). */
   savoirs: Map<string, { titre: string; lignes: string[]; appris: string }>;
 }
 

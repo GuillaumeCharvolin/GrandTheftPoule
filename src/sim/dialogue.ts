@@ -28,7 +28,7 @@ interface ActionDialogue { texte: string; raison: string | null; sorte: 'commerc
 export interface Dialogue {
   h: Habitant; titre: string; place: string; traits: string[]; avis: string; fait: string; dit: string[]; actions: ActionDialogue[];
   boutique: Boutique | null;
-  /** Ce que le joueur, s'il est roi ou capitaine, peut lui ordonner (V2). */
+  /** Ce que le joueur, s'il est roi ou capitaine, peut lui ordonner. */
   ordres: Ordres[];
 }
 
@@ -83,13 +83,13 @@ export function parler(m: Monde, h: Habitant): Dialogue {
     const l = lien(m.societe.relations, h.p.id, 'joueur');
     actions.push({ texte: 'Demander pardon', raison: (l?.avis ?? 0) >= REGLAGES.relations.paliers.ami ? null : 'le roi ne t’apprécie pas assez', sorte: 'pardon' });
   }
-  // La poule (V1) : la vendre à un roi, ou la rendre à celui qui l'a perdue (un haut fait). (La voler : de dos, touche V.)
+  // La poule : la vendre à un roi, ou la rendre à celui qui l'a perdue (un haut fait). (La voler : de dos, touche V.)
   const roi = estRoi(h.p);
   if (roi && m.economie.pouleChez === 'joueur') {
     actions.push({ texte: `🐔 Vendre la poule (${Math.min(prixPoule(), Math.floor(m.economie.tresors[h.p.royaume] * REGLAGES.poule.partDuTresor))} œufs d'or)`, raison: null, sorte: 'vendrePoule' });
     if (m.poule.cherchee === h.p.royaume) actions.push({ texte: '🐔 Rendre la poule à son roi (un haut fait)', raison: null, sorte: 'rendrePoule' });
   }
-  // La cour (V1) : l'adoubement (un haut fait et l'appréciation du roi), le mariage.
+  // La cour : l'adoubement (un haut fait et l'appréciation du roi), le mariage.
   if (roi) actions.push({ texte: '⚔ Demander à être adoubé', raison: adoubementImpossible(m, h), sorte: 'adouber' });
   if (h.p.role !== 'bandit' && ageDe(h, m.horloge) >= REGLAGES.vie.ageCouple) actions.push({ texte: '💍 Demander en mariage', raison: mariageImpossible(m, h), sorte: 'marier' });
   const avis = lien(m.societe.relations, h.p.id, 'joueur');

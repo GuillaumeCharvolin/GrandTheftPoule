@@ -1,5 +1,5 @@
 // Tous les chiffres du jeu, au même endroit (décision : jamais de chiffre dans le code).
-// Unités : l'unité de l'île (0 à 100). Après le premier essai (v0.3), la marche a été accélérée : 40 unités à la minute
+// Unités : l'unité de l'île (0 à 100). Après le premier essai, la marche a été accélérée : 40 unités à la minute
 // pour le joueur (×4), 35 pour les PNJ (×3,5) ; un royaume est à environ 1 min 30 du suivant.
 
 export const REGLAGES = {
@@ -196,7 +196,7 @@ export const REGLAGES = {
     finDesCourses: 21, dureeMaxCourse: 5, dureeMaxCourseFaim: 12,
     /** La paie du matin (décidé : le roi paie ceux qui le servent, la garde, la cour, l'intendance ; ils sont logés : un peu moins qu'une journée). */
     paie: 14,
-    /** L'impôt, en fin de semaine, levé par la tournée de l'intendant (v0.8) ; décidé : on donne ce qu'on a. Il ne touche que ce qu'on a
+    /** L'impôt, en fin de semaine, levé par la tournée de l'intendant ; décidé : on donne ce qu'on a. Il ne touche que ce qu'on a
      *  au-delà de… œufs d'or (le pauvre ne paie rien) ; le taux suit la richesse du royaume (au plus…). */
     impot: 0.25, franchise: 30, impotMax: 0.5,
     /** (Une semaine : l'impôt est levé tous les… jours : `agenda.impot`.) */
@@ -220,7 +220,7 @@ export const REGLAGES = {
     /** Le joueur affamé avance moins vite (en attendant les options du joueur : sa mort, décidé, est une option). */
     lenteurAffame: 0.7,
   },
-  /** La vie (v0.6) : les âges, les couples, les naissances, les places, les maisons (S12, S13, S9). */
+  /** La vie : les âges, les couples, les naissances, les places, les maisons (S12, S13, S9). */
   vie: {
     /** Une année = 10 jours (décidé : proposition, ~1 h 40). */
     anneeEnJours: 10,
@@ -228,7 +228,7 @@ export const REGLAGES = {
     ageNaissance: 10, ageAdulte: 20, ageVieux: 40, ageMort: 50,
     /** On peut se mettre en couple à partir de… ans (provisoire). */
     ageCouple: 18,
-    /** On peut partir chercher une place dans un autre royaume à partir de… ans (v0.8). */
+    /** On peut partir chercher une place dans un autre royaume à partir de… ans. */
     ageMigration: 16,
     /** On entre dans la garde à partir de… ans, avec une arme (provisoire). */
     ageGarde: 18,
@@ -263,10 +263,10 @@ export const REGLAGES = {
     naufrages: { ecart: 3, joursEntre: 5 },
     /** Le joueur : on travaille à sa place à moins de… unités du lieu ; on peut se coucher à partir de… h ; en dormant, le temps va… fois plus vite. */
     porteePlace: 2.5, heureCoucher: 19, vitesseSommeil: 120,
-    /** Fabriquer (v0.8) : … heures à son atelier (le spécialiste), … heures soi-même (lentement) ; absent… jours, le garde perd sa place. */
+    /** Fabriquer : … heures à son atelier (le spécialiste), … heures soi-même (lentement) ; absent… jours, le garde perd sa place. */
     heuresSpecialiste: 1, heuresSoiMeme: 4, joursAbsentMax: 3,
   },
-  /** Les traits (v0.7) : ce qu'ils changent (multiplicateurs), et comment on les gagne. */
+  /** Les traits : ce qu'ils changent (multiplicateurs), et comment on les gagne. */
   traits: {
     /** Au travail (récolte, transformation) : habile, travailleur, paresseux, vieux. */
     habile: 1.25, travailleur: 1.15, paresseux: 0.85, vieux: 0.9,
@@ -280,7 +280,7 @@ export const REGLAGES = {
     /** Celui qui a connu la faim garde… repas de plus en réserve ; celui qui a perdu son conjoint se remet en couple… fois moins souvent. */
     reserveFaim: 2, veuf: 0.4,
   },
-  /** La loi et le combat (v0.9) : les points de vie, les coups, l'assommé, les peines, l'oubli. */
+  /** La loi et le combat : les points de vie, les coups, l'assommé, les peines, l'oubli. */
   loi: {
     /** Les points de vie : de base, et selon les traits (fort, frêle, vieux). */
     pv: 10, fort: 3, frele: 2, vieux: 2,
@@ -303,7 +303,7 @@ export const REGLAGES = {
      *  fouiller un coffre réveille un dormeur à moins de… unités. */
     crochet: { minutes: 20, bruit: 2.5, heures: 1 }, reveil: 1.2,
   },
-  /** Les dépôts (V2) : une tombe tient… cases ; le coffre d'une maison… cases selon son stade (décidé, S4 : il grandit avec la maison). */
+  /** Les dépôts : une tombe tient… cases ; le coffre d'une maison… cases selon son stade (décidé, S4 : il grandit avec la maison). */
   depots: { tombe: 40, coffre: [4, 8, 16, 24] },
   /** La guerre (V2, S19) : dans un raid, qui tombe meurt une fois sur… (décidé : une fois sur dix). */
   guerre: {
@@ -329,7 +329,7 @@ export const REGLAGES = {
     /** Un roi raide un camp de bandits quand ses gens y ont été attaqués… fois. */
     embuscadesAvantRaid: 4,
   },
-  /** Les bandes (v0.9) : la misère (jours de faim avant de partir ; honnête : plus ; sans scrupules : moins), le retour, les embuscades. */
+  /** Les bandes : la misère (jours de faim avant de partir ; honnête : plus ; sans scrupules : moins), le retour, les embuscades. */
   /** L'escorte payée (déc. 2026) : un marchand libre qui part pour au moins… unités avec au moins… œufs d'or (bourse + marchandise
    *  au prix de base ; le butin des bandits en prendrait la moitié) paie… œufs d'or (un peu moins que la paie d'une journée de garde, 14,
    *  pour quelques heures de marche) à un garde à moins de… unités ; une part… de la garde peut escorter à la fois (si le capitaine
@@ -364,7 +364,7 @@ export const REGLAGES = {
      *  autres, et à au moins… du bord du chemin. La bande surgit quand sa proie passe à moins de… du lieu (au milieu des buissons). */
     buissons: 4, buissonsA: [0.7, 0.95, 1.2], ecartBuissons: 0.6, bordDuChemin: 0.4, surgir: 0.9,
   },
-  /** La poule (V1) : sa valeur (en jours de ponte), ce qu'un roi en offre (une part de son trésor), quand on accepte, la récompense de qui la rend ;
+  /** La poule : sa valeur (en jours de ponte), ce qu'un roi en offre (une part de son trésor), quand on accepte, la récompense de qui la rend ;
    *  on la voit à moins de… unités ; l'usure par jour selon qui la tient (décidé : les rois la gardent le plus longtemps). */
   poule: {
     valeurEnJours: 40, partDuTresor: 0.5, offreAcceptee: 0.8, usurePourVendre: 40, recompense: 0.3, voir: 3,
@@ -378,9 +378,9 @@ export const REGLAGES = {
    *  un abri (grange, abri, paillasse)… ; une bière rend… (décidé : on boit pour être moins fatigué,
    *  et elle nourrit un peu) ; à… bières, on est ivre (la vue et la marche baissent : ×…) ; une bière se dissipe en… heures. */
   fatigue: { parHeure: 4.5, enTravaillant: 1.3, seuil: 30, effet: 0.7, repos: 12.5, parTerre: 60, abri: 85, biere: 25, ivre: 3, effetIvre: 0.8, degrise: 2 },
-  /** La cour (V1) : se marier demande que chacun aime beaucoup l'autre (au moins…). */
+  /** La cour : se marier demande que chacun aime beaucoup l'autre (au moins…). */
   cour: { pourMariage: 55 },
-  /** La garde (v0.8) : la réserve, recrutée quand le trésor dépasse…, renvoyée quand il passe sous… ; au plus… gardes de réserve par royaume. */
+  /** La garde : la réserve, recrutée quand le trésor dépasse…, renvoyée quand il passe sous… ; au plus… gardes de réserve par royaume. */
   garde: { tresorPourRecruter: 2500, tresorPourRenvoyer: 800, reserveMax: 3, joursSansPaie: 3 },
   /** Les chantiers (v0.8 ; V2 : plus de constructeur) : ce qu'ils demandent, la marge du budget, la paie de l'heure, combien d'ouvriers au plus. */
   chantiers: {
@@ -399,7 +399,7 @@ export const REGLAGES = {
     /** …et un chantier de plus à la fois par… œufs du trésor au-delà. */
     chantierDePlusPar: 3000,
   },
-  /** Les relations (v0.7) : l'avis de départ (les affinités des traits), le temps passé ensemble, l'oubli, les paliers, les actes. */
+  /** Les relations : l'avis de départ (les affinités des traits), le temps passé ensemble, l'oubli, les paliers, les actes. */
   relations: {
     /** L'avis de départ : un trait de caractère en commun, des contraires, le même savoir-faire, sociable, un ancien bandit, la famille. */
     semblables: 8, contraires: 12, memeMetier: 10, sociable: 5, ancienBandit: 15, famille: 40,
@@ -422,7 +422,7 @@ export const REGLAGES = {
     /** Pour se mettre en couple, il faut que chacun pense de l'autre au moins… (décidé : « deux PNJ seuls qui s'apprécient assez »). */
     pourCouple: 25,
   },
-  /** L'ardoise (v0.6) : une commande dure… jours ; échue, elle revient mieux payée (de…) ; elle demande au plus… objets. */
+  /** L'ardoise : une commande dure… jours ; échue, elle revient mieux payée (de…) ; elle demande au plus… objets. */
   ardoise: { duree: 2, mieuxPayee: 0.2, quantite: 20 },
   /** La bulle d'un habitant : on lit ce qu'il fait quand on est à moins de… (unités). */
   bulle: { distance: 1.2 },

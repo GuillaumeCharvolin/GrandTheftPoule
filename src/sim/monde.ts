@@ -37,7 +37,7 @@ export interface Monde {
   navigation: Navigation;
   habitants: Habitant[];
   economie: Economie;
-  /** Les maisons, les places, les familles (v0.6). */
+  /** Les maisons, les places, les familles. */
   societe: Societe;
   horloge: Horloge;
   joueur: Corps & {
@@ -54,13 +54,13 @@ export interface Monde {
     travail?: { sorte: 'recolte' | 'chantier'; id?: IdObjet; chantier?: number; progres: number; gain: number; arret?: string } | null;
     /** Les portes de maisons qu'il a crochetées (jusqu'à quand elles restent ouvertes pour lui) ; ce qu'il est en train de faire (l'écran le dit). */
     crochetees?: Record<string, number>; occupation?: string | null;
-    /** Le chantier où il travaille, tant qu'il tient E (V2) : l'heure en cours. */
+    /** Le chantier où il travaille, tant qu'il tient E : l'heure en cours. */
     auChantier?: { id: number; progres: number } | null;
     /** Sa place (v0.6 : un champ, une coupe, un bateau…) et l'endroit où l'on y travaille. */
     place: { place: Place; point: Pt; nom: string } | null;
     /** Il dort (dans sa maison) : le temps file jusqu'au matin. */
     dort: boolean;
-    /** Il fabrique quelque chose : le temps file jusqu'à… (v0.8). */
+    /** Il fabrique quelque chose : le temps file jusqu'à…. */
     occupeJusqua: number | null;
     /** Il attend (N, comme le MVP) plutôt que de fabriquer. */
     attend: boolean;
@@ -68,7 +68,7 @@ export interface Monde {
     aSonPoste: number; joursAbsent: number;
     /** Sa paie du jour, que le capitaine doit lui apporter (après les tests de la V1 : plus de paie à distance). */
     paieDue?: { royaume: string; k: number } | null;
-    /** Son carnet (v0.7) : ce qu'il a vu et appris, avec où et quand. */
+    /** Son carnet : ce qu'il a vu et appris, avec où et quand. */
     carnet: Carnet;
     /** Son dernier coup ; ceux qui l'ont attaqué (se défendre n'est pas un crime). */
     dernierCoup: number; agresseurs: Set<string>;
@@ -76,9 +76,9 @@ export interface Monde {
     enFuite: Record<string, boolean>;
     /** Ses hauts faits (V1 : retrouver la poule, vaincre un chef de bande…) ; son conjoint. */
   };
-  /** La poule (V1) : son usure, ce que les royaumes savent d'elle, qui la cherche. */
+  /** La poule : son usure, ce que les royaumes savent d'elle, qui la cherche. */
   poule: EtatPoule;
-  /** Un garde le somme de se rendre (v0.9) ; des bandits lui barrent la route (v0.9). */
+  /** Un garde le somme de se rendre ; des bandits lui barrent la route. */
   sommation: { garde: string; royaume: string } | null;
   embuscade: { n: number; peage: number } | null;
   /** La dernière heure où la loi et les bandes ont fait leurs choses du jour. */
@@ -157,7 +157,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
   for (let reste = dt * vitesse; reste > 0; reste -= 1) {
     const pas = Math.min(1, reste);
     unPas(m, pas);
-    // Assommé : le temps file jusqu'à ce qu'il revienne à lui (v0.9).
+    // Assommé : le temps file jusqu'à ce qu'il revienne à lui.
     if (m.joueur.fiche.koJusqua !== null && m.horloge.t >= m.joueur.fiche.koJusqua) { m.joueur.fiche.koJusqua = null; m.joueur.fiche.pv = Math.ceil(m.joueur.fiche.pvMax / 2); break; }
     // Le réveil (après les tests, déc. 2026) : reposé autant que le lit le permet ; la nuit, on dort jusqu'au matin.
     if (m.joueur.dort) { const h = lireHeure(m.horloge).heure, nuit = h >= REGLAGES.vie.heureCoucher || h < 6; if (!nuit && m.joueur.fiche.fatigue >= plafondDuLit(m.joueur.fiche.lit) - 0.5) { m.joueur.dort = false; seReveiller(m); break; } }
@@ -165,7 +165,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     if (m.joueur.occupeJusqua !== null && m.horloge.t >= m.joueur.occupeJusqua) { m.joueur.occupeJusqua = null; m.joueur.attend = false; m.joueur.occupation = null; if (m.joueur.travail) annoncer(m, finirTravail(m)); if (m.joueur.fiche.prisonnier) { m.joueur.fiche.prisonnier = null; m.joueur.fiche.saufConduit = m.horloge.t + REGLAGES.dureeJournee / 4; m.evenements.push('⛓ On te relâche : tu as quelques heures pour rentrer chez toi.'); } break; }
     sonPoste(m, pas);
   }
-  // Ce qu'on voit s'inscrit sur la carte du carnet ; ce qu'on voit entre les gens aussi (v0.7).
+  // Ce qu'on voit s'inscrit sur la carte du carnet ; ce qu'on voit entre les gens aussi.
   voir(m.joueur.carnet, [m.joueur.x, m.joueur.y], portee(m, 0).rayon);
   decouvrirCachees(m);
   for (const x of m.societe.interactions) {
@@ -187,16 +187,16 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
   }
 }
 
-/** Un pas de vie de l'île (une seconde de jeu au plus) : les habitants, l'économie, la société, la loi et les bandes (v0.9). */
+/** Un pas de vie de l'île (une seconde de jeu au plus) : les habitants, l'économie, la société, la loi et les bandes. */
 export function unPas(m: Monde, pas: number): void {
   m.horloge.t += pas;
   faireVivre(m.habitants, m.navigation, m.horloge, pas, m.economie, ouEst(m));
   vieEconomique(m.economie, m.habitants, m.horloge, pas);
   vieSociale(m.societe, m.habitants, m.economie, m.horloge, { id: 'joueur', traits: m.joueur.fiche.traits, x: m.joueur.x, y: m.joueur.y });
-  // La loi et l'ombre (v0.9).
+  // La loi et l'ombre.
   avancerLoi(m); avancerEmbuscades(m); lacherAuxPortes(m); arrestations(m); combatsEntrePnj(m);
   avancerMonstres(m, pas);
-  // La guerre (V2).
+  // La guerre.
   avancerRaids(m); escortes(m); gardesEnGuerre(m);
   affairesDeLaPoule(m);
   combatsDuJoueur(m); voirLaPoule(m);
@@ -279,10 +279,10 @@ export function annoncer(m: Monde, texte: string): void {
 /** Le garde est payé chaque matin s'il est allé à son poste la veille ; absent plusieurs jours, le capitaine donne sa place à un autre (décidé). */
 function sonPoste(m: Monde, pas: number): void {
   const j = m.joueur, pl = j.place;
-  // La noblesse (V1) : payée chaque matin (elle siège à la cour quand elle le veut).
+  // La noblesse : payée chaque matin (elle siège à la cour quand elle le veut).
   if (pl && pl.place.role === 'noblesse') { const { heure } = lireHeure(m.horloge), avant = lireHeure({ t: m.horloge.t - pas }).heure; if (avant < 7 && heure >= 7) j.paieDue = { royaume: pl.place.royaume, k: REGLAGES.economie.paie * (pl.place.grade === 'roi' ? 3 : 1) }; return; }
   if (!pl || pl.place.role !== 'garde') return;
-  // Prisonnier de guerre : il n'est pas « absent » (V2).
+  // Prisonnier de guerre : il n'est pas « absent ».
   if (j.fiche.prisonnier) { j.aSonPoste = Math.max(j.aSonPoste, 1); return; }
   const { heure } = lireHeure(m.horloge), avant = lireHeure({ t: m.horloge.t - pas }).heure;
   if (heure >= 8 && heure < REGLAGES.journee.finTravail && Math.hypot(pl.point[0] - j.x, pl.point[1] - j.y) < REGLAGES.vie.porteePlace) j.aSonPoste += pas / (REGLAGES.dureeJournee / 24);

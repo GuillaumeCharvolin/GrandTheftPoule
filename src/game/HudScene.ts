@@ -3,10 +3,10 @@ import Phaser from 'phaser';
 import { lumieresDe } from '../sim/lumieres';
 import { gardeEnHauteurQuiVoit } from '../sim/vue';
 import { effacerSauvegarde } from './stockage';
-import { pnjProche } from '../sim/dialogue';
+import { ici } from '../sim/ici';
 import { devenir } from '../sim/ordres';
 import { portee, type Monde } from '../sim/monde';
-import { abriIci, pourquoiLent, reperesDuRole, travailIci, commencerTravail, estimerTravail, dormirParTerre, dormirALaTaverne, porteFermeeIci, boutiqueFermeeProche, heuresDe, chantierIci, texteChantier, depotIci, sonEtalIci, texteDepot, aSaPlace, attendre, boutiqueProche, commandesDuJoueur, maisonIci, panneauProche, ouSuisJe, pointDeVueProche, recolteIci, surLaCible, taverneIci } from '../sim/joueur';
+import { abriIci, pourquoiLent, reperesDuRole, travailIci, commencerTravail, estimerTravail, dormirParTerre, dormirALaTaverne, attendre, commandesDuJoueur, ouSuisJe, taverneIci } from '../sim/joueur';
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
@@ -206,28 +206,8 @@ export class HudScene extends Phaser.Scene {
     }
     this.bandeau.setPosition(W / 2, 14).setAlpha(Phaser.Math.Clamp((this.bandeauJusqua - this.time.now) / 600, 0, 1));
     // Ce qu'on peut faire, et où l'on est.
-    const pv = pointDeVueProche(m), bat = this.batimentIci(), bq = boutiqueProche(m), rc = recolteIci(m), tav = taverneIci(m), maison = maisonIci(m);
-    let texte = '', risque = false;
-    const sc = surLaCible(m);
-    if (m.joueur.fiche.koJusqua !== null) texte = '💫 tu es assommé…';
-    else if (m.joueur.dort) texte = '💤 tu dors, jusqu\'à être reposé (le matin, si c\'est la nuit)…';
-    else if (m.joueur.occupeJusqua !== null) texte = m.joueur.attend ? `⏳ tu attends… (${texteHeure(m.horloge)})` : (m.joueur.occupation ?? '🔨 tu fabriques…');
-    else if (m.joueur.enHaut) texte = `👁 ${m.joueur.enHaut.nom} · tu vois loin (bouge pour redescendre)`;
-    else if (pnjProche(m)) { texte = `E : parler à ${pnjProche(m)!.p.prenom}${sc ? `  ·  ${sc.touches.filter((t) => !t.startsWith('E parler')).join('  ·  ')}` : '  ·  (au contact : frapper, voler)'}`; risque = !!sc && sc.temoins.length > 0; }
-    else if (pv) texte = `E : monter (${pv.nom})`;
-    else if (panneauProche(m)) texte = `E : lire le panneau (${panneauProche(m)!.nom})`;
-    else if (sc) { texte = sc.touches.join('  ·  '); risque = sc.temoins.length > 0; }
-    else if (depotIci(m)) texte = texteDepot(m, depotIci(m)!);
-    else if (sonEtalIci(m)) texte = `E : ton étal (${Object.values(sonEtalIci(m)!.stock).reduce((x, n) => x + (n ?? 0), 0)} objets) — poser ta marchandise, ou la reprendre ; on t'achète quand tu es là`;
-    else if (chantierIci(m)) texte = texteChantier(m, chantierIci(m)!);
-    else if (porteFermeeIci(m)) { texte = `🔒 ${porteFermeeIci(m)!.nom} : fermée (personne dedans, ou la nuit) — E : crocheter la porte (bruyant, un moment)`; risque = true; }
-    else if (tav) texte = `E : lire l'ardoise${estLaLouee(m.horloge) ? ' (c\'est la louée : on peut prendre)' : ''}`;
-    else if (maison) texte = `E : dormir (${maison})`;
-    else if (abriIci(m)) texte = `E : dormir ici, à l'abri (${abriIci(m)!.nom} : gratuit, mieux que par terre)`;
-    else if (bq) texte = `E : commercer (${bq.nom}) · ouvert ${heuresDe(bq)}`;
-    else if (boutiqueFermeeProche(m)) { const f = boutiqueFermeeProche(m)!; texte = `🔒 ${f.nom} : personne au comptoir pour l'instant (ouvert ${heuresDe(f)})`; }
-    else if (rc) texte = `E : travailler ici (récolter ${OBJETS[rc].nom}, ${aSaPlace(m) ? m.joueur.place!.nom : 'à la main, lentement'})`;
-    else if (bat) texte = bat;
+    // (Une seule liste, celle que la touche E suit aussi : src/sim/ici.ts.)
+    const { texte, risque } = ici(m);
     this.action.setText(texte).setVisible(!!texte).setPosition(W / 2, H - 42).setColor(risque ? '#ffb0a0' : '#ffffff');
     this.aide.setPosition(W - 10, H - 10);
     // Les choix pressants (v0.9) : la sommation d'un garde, une embuscade.
@@ -416,14 +396,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** Le bâtiment dans lequel on est, ou dont on est devant la porte. */
-  private batimentIci(): string {
-    const { x, y } = this.monde.joueur;
-    for (const b of this.monde.terrain.batiments) {
-      if (Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2) return b.nom;
-      if (Math.hypot(x - b.porte[0], y - b.porte[1]) < 0.25) return `${b.nom} (la porte)`;
-    }
-    return '';
-  }
+
 
   /** La carte de l'île, dessinée une fois (pour le carnet et le mode triche). */
   private texteCarte(): void {

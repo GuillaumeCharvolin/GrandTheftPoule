@@ -4,9 +4,10 @@ import type { Habitant } from '../sim/habitants';
 import { avancer, creerMonde, joueurPeutAgir, unPas, type Monde } from '../sim/monde';
 import { charger, sauver } from '../sim/sauvegarde';
 import { ecrireSauvegarde, lireSauvegarde } from './stockage';
-import { abriIci, dormirParTerre, crocheter, porteFermeeIci, chantierIci, travaillerAuChantier, boutiqueProche, sonEtalIci, utiliserEtal, depotIci, utiliserDepot, dormir, lirePanneau, maisonIci, monterOuDescendre, panneauProche, pointDeVueProche, recolterJoueur, surLaCible, taverneIci } from '../sim/joueur';
+import { dormirParTerre, crocheter, chantierIci, travaillerAuChantier, utiliserEtal, utiliserDepot, dormir, lirePanneau, monterOuDescendre, recolterJoueur, surLaCible } from '../sim/joueur';
 import { ageDe } from '../sim/societe';
-import { pnjProche } from '../sim/dialogue';
+
+import { ici } from '../sim/ici';
 import { estKo, frapper, voler } from '../sim/loi';
 import { frapperMonstre, monstreDevant, monstresDe } from '../sim/monstres';
 import { pasCache, porteeIci } from '../sim/vue';
@@ -222,32 +223,22 @@ export class IleScene extends Phaser.Scene {
     const m = this.monde;
     if (this.hud.panneauOuvert) { this.hud.fermerPanneaux(); return; }
     if (!joueurPeutAgir(m)) return;
-    // Quelqu'un devant soi : lui parler d'abord (après les tests de la V2 : un panneau ou un point de vue tout proche passait avant).
-    const pnj = m.joueur.enHaut ? null : pnjProche(m);
-    if (pnj) { this.hud.ouvrirDialogue(pnj); return; }
-    if (m.joueur.enHaut || pointDeVueProche(m)) { monterOuDescendre(m); return; }
-    // Un panneau : le lire inscrit le lieu dans le carnet (v0.7).
-    const pan = panneauProche(m);
-    if (pan) { this.hud.dire(lirePanneau(m, pan)); return; }
-    // À la taverne : l'ardoise (et, de là, commercer avec la taverne).
-    const tav = taverneIci(m);
-    if (tav) { this.hud.ouvrirArdoise(tav); return; }
-    // Une tombe, son coffre (V2) : prendre, ranger.
-    const dep = depotIci(m);
-    if (dep) { this.hud.dire(utiliserDepot(m, dep)); return; }
-    // La porte fermée d'une maison : la crocheter (après les tests de la V2).
-    const pf = porteFermeeIci(m);
-    if (pf) { this.hud.dire(crocheter(m, pf)); return; }
-    // Chez soi : dormir jusqu'au matin.
-    if (maisonIci(m)) { this.hud.dire(dormir(m)); return; }
-    // Un abri (une grange, un abri, une paillasse) : dormir ici, gratuitement (après les tests, déc. 2026).
-    if (abriIci(m)) { this.hud.dire(dormirParTerre(m)); return; }
-    const etal = sonEtalIci(m);
-    if (etal) { this.hud.dire(utiliserEtal(m, etal)); return; }
-    const b = boutiqueProche(m);
-    if (b) { this.hud.ouvrirEchange(b); return; }
-    // Là où l'on récolte, ou sur un chantier : travailler (le temps file ; décidé après les tests de la V2).
-    this.hud.ouvrirTravail();
+    // Ce que dit l'écran, c'est ce que fait E (une seule liste : src/sim/ici.ts).
+    const e = ici(m).e;
+    if (!e) return;
+    switch (e.sorte) {
+      case 'parler': this.hud.ouvrirDialogue(e.h); return;
+      case 'monter': monterOuDescendre(m); return;
+      case 'panneau': this.hud.dire(lirePanneau(m, e.p)); return;
+      case 'ardoise': this.hud.ouvrirArdoise(e.royaume); return;
+      case 'depot': this.hud.dire(utiliserDepot(m, e.d)); return;
+      case 'etal': this.hud.dire(utiliserEtal(m, e.b)); return;
+      case 'travailler': this.hud.ouvrirTravail(); return;
+      case 'crocheter': this.hud.dire(crocheter(m, e.b)); return;
+      case 'dormir': this.hud.dire(dormir(m)); return;
+      case 'dormirAbri': this.hud.dire(dormirParTerre(m)); return;
+      case 'commercer': this.hud.ouvrirEchange(e.b); return;
+    }
   }
 
   /** Suivre un habitant (mode triche), ou revenir au joueur. */

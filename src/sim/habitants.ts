@@ -109,6 +109,9 @@ export const nom = (h: Habitant): string => `${h.p.prenom} ${h.p.nom}`;
 export { peutAgir, present, librePourUneMission, decalageDe } from './presence';
 import { decalageDe } from './presence';
 
+/** Les postes d'un garde, tels que pnj.json les écrit (« porte ou ronde », « quai ou ronde », « caserne »…) : une liste de mots. */
+const postesDe = (q: Pnj): Set<string> => new Set((q.travail ?? '').split(' ou ').map((x) => x.trim()).filter(Boolean));
+
 /** Ce qui sait placer quelqu'un dans le monde : son lit, son travail, sa soirée (v0.6 : on peut changer de maison, de place). */
 export interface Placeur {
   t: Terrain; nv: Navigation;
@@ -223,7 +226,9 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
         // fait le quart de nuit en ville.
         const tours: Pt[] = [...t.batiments.filter((b) => b.type === 'tour' && b.carte === carte).map((b): Pt => [b.x, b.y]),
           ...t.decors.filter((d) => d.type === 'guet' && d.carte === carte).map((d): Pt => [d.x, d.y])];
-        const estDeGarde = (q: Pnj) => q.role === 'garde' && q.grade !== 'capitaine' && !(q.travail ?? '').includes('caserne') && q.travail !== 'capitainerie' && q.travail !== 'quai';
+        const seul = (P: Set<string>, poste: string) => P.size === 1 && P.has(poste);
+        const estDeGarde = (q: Pnj) => { const P = postesDe(q); return q.role === 'garde' && q.grade !== 'capitaine' && !P.has('caserne') && !P.has('capitainerie') && !seul(P, 'quai'); };
+        const P = postesDe(p);
         const deGarde = estDeGarde(p);
         // Les gardes du départ, dans l'ordre : tour 1 de jour, tour 2 de jour…, puis tour 1 de nuit… ; un nouveau venu, au hasard.
         const rang = (q: Pnj) => rangDe(`${q.royaume}:${q.travail}`, q.id);
@@ -234,13 +239,13 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
         const tour = tours.length && deGarde && (i >= 0 ? i < Math.min(2 * tours.length, Math.ceil(nGardes * 0.9)) : u < part) ? tours[k % tours.length] : null;
         const nomTour = tour && ([...t.batiments, ...t.decors].find((b) => b.x === tour[0] && b.y === tour[1])?.nom ?? 'la tour');
         if (tour) travail = { nom: `le guet (${nomTour})`, facon: 'lieu', points: [praticable(tour, 0.5)], ...(k >= tours.length ? { quart: 'nuit' as const } : {}) };
-        else if ((w === 'caserne' || w === 'capitainerie') && caserne) travail = { nom: caserne.nom, facon: 'lieu', points: [dedans(caserne, p.id)] };
-        else if (w === 'quai') travail = { nom: 'le quai', facon: 'lieu', points: [etal(carte) ?? ronde[0]] };
-        else if (w.includes('ronde') && (r % 2 === 1 || !portes.length || w === 'ronde')) travail = { nom: 'la ronde', facon: 'tournee', points: rotation(ronde, r) };
+        else if ((P.has('caserne') || P.has('capitainerie')) && caserne) travail = { nom: caserne.nom, facon: 'lieu', points: [dedans(caserne, p.id)] };
+        else if (seul(P, 'quai')) travail = { nom: 'le quai', facon: 'lieu', points: [etal(carte) ?? ronde[0]] };
+        else if (P.has('ronde') && (r % 2 === 1 || !portes.length || seul(P, 'ronde'))) travail = { nom: 'la ronde', facon: 'tournee', points: rotation(ronde, r) };
         else if (portes.length) travail = { nom: 'une porte', facon: 'lieu', points: [portes[r % portes.length]] };
         else if (ronde.length) travail = { nom: 'la ronde', facon: 'tournee', points: rotation(ronde, r) };
         // Le quart de nuit en ville : un garde de ronde ou de porte sur trois.
-        if (travail && !travail.quart && deGarde && (w.includes('ronde') || w.includes('porte')) && Math.floor(r / 7) % 3 === 0) travail.quart = 'nuit';
+        if (travail && !travail.quart && deGarde && (P.has('ronde') || P.has('porte')) && Math.floor(r / 7) % 3 === 0) travail.quart = 'nuit';
       } else if (p.role === 'marchand') {
         if (w === 'les chemins') {
           // La tournée (v0.9) : par les chemins des montagnes et des forêts, là où guettent les bandes (le danger de la route, décidé).

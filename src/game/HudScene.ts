@@ -4,6 +4,7 @@ import { lumieresDe } from '../sim/lumieres';
 import { gardeEnHauteurQuiVoit } from '../sim/vue';
 import { effacerSauvegarde } from './stockage';
 import { ici } from '../sim/ici';
+import { couleurBandeau } from './couleurs';
 import { taverneDe } from '../sim/lieux';
 import { devenir } from '../sim/ordres';
 import { portee, type Monde } from '../sim/monde';
@@ -26,7 +27,6 @@ import { dessinerCarte } from './rendu';
 import { SCENARIOS, scenario } from '../sim/scenarios';
 
 const POLICE = 'DejaVu Sans, sans-serif', SERIF = 'DejaVu Serif, serif';
-const COULEUR_ROYAUME: Record<string, string> = { plaines: '#a07a1e', port: '#2f6a8f', montagnes: '#8a5a3c' };
 const PAS_CARTE = 4;
 /** Une barre de dix cases (de 0 à 1). */
 const barre = (k: number) => { const n = Math.max(0, Math.min(10, Math.round(k * 10))); return '▮'.repeat(n) + '▯'.repeat(10 - n); };
@@ -201,7 +201,7 @@ export class HudScene extends Phaser.Scene {
     if (e.nom !== this.dernierEndroit) {
       this.dernierEndroit = e.nom;
       if (e.nom) {
-        this.bandeau.setText(e.nom).setBackgroundColor(COULEUR_ROYAUME[e.royaume ?? ''] ?? 'rgba(30,24,16,0.78)');
+        this.bandeau.setText(e.nom).setBackgroundColor(couleurBandeau(e.royaume) ?? 'rgba(30,24,16,0.78)');
         this.bandeauJusqua = this.time.now + 3500;
       }
     }

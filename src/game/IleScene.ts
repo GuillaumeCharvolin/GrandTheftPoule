@@ -8,6 +8,7 @@ import { dormirParTerre, crocheter, chantierIci, travaillerAuChantier, utiliserE
 import { ageDe } from '../sim/societe';
 
 import { ici } from '../sim/ici';
+import { COULEUR_ROYAUME } from './couleurs';
 import { estKo, frapper, voler } from '../sim/loi';
 import { frapperMonstre, monstreDevant, monstresDe } from '../sim/monstres';
 import { pasCache, porteeIci } from '../sim/vue';
@@ -193,10 +194,9 @@ export class IleScene extends Phaser.Scene {
   private cleDe(h: Habitant): string { return `${h.p.royaume}|${h.p.role}|${ageDe(h, this.monde.horloge) < 18}`; }
 
   private dessinerHabitant(g: Phaser.GameObjects.Graphics, h: Habitant): void {
-    const COULEUR: Record<string, number> = { plaines: 0xd9a441, port: 0x3c78a8, montagnes: 0xa0522d, hors: 0x6b4f8a };
     const r = 0.034 * PXU;
     g.clear();
-    const c = h.p.role === 'bandit' ? 0x5a2a2a : COULEUR[h.p.royaume];
+    const c = h.p.role === 'bandit' ? 0x5a2a2a : COULEUR_ROYAUME[h.p.royaume];
     g.fillStyle(0x000000, 0.22).fillEllipse(2, r * 0.9, r * 2, r);
     g.fillStyle(c).fillCircle(0, 0, r).lineStyle(2, 0x2b2116).strokeCircle(0, 0, r);
     if (h.p.role === 'garde') g.lineStyle(3, 0x9aa1a8).strokeCircle(0, 0, r * 0.62);

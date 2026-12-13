@@ -1,6 +1,7 @@
 // La société (v0.6) : les âges, la mort et l'héritage, les maisons, les places et la chaise musicale, la louée,
 // les couples et les naissances, les lits de la taverne, les migrations, les naufragés (S9, S12, S13).
 // Ce fichier règle la vie sociale heure par heure ; le détail est dans commun, places, familles et pouvoir.
+import { ROYAUMES_DE_LA_CARTE } from '../lieux';
 import { avancerEscortes } from './escortes';
 import { type Economie } from '../economie';
 import { type Habitant } from '../habitants';
@@ -74,7 +75,7 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
 /** Le tableau de bord (mode triche) : la population, par royaume. */
 export function population(soc: Societe, habitants: Habitant[], horloge: Horloge): Record<string, { gens: number; enfants: number; journaliers: number; places: number; maisons: number }> {
   const r: Record<string, { gens: number; enfants: number; journaliers: number; places: number; maisons: number }> = {};
-  for (const k of ['plaines', 'port', 'montagnes', 'hors', 'bandits']) r[k] = { gens: 0, enfants: 0, journaliers: 0, places: 0, maisons: 0 };
+  for (const k of [...ROYAUMES_DE_LA_CARTE, 'hors', 'bandits']) r[k] = { gens: 0, enfants: 0, journaliers: 0, places: 0, maisons: 0 };
   for (const h of vivants(habitants)) {
     const k = h.p.role === 'bandit' ? 'bandits' : h.p.royaume;
     r[k].gens++;

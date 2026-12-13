@@ -1,6 +1,7 @@
 // Les habitants (v0.4) : les 153 PNJ de contenu/pnj.json, leur lit, leur travail, leur journée.
 // Le cerveau (S1) : une réaction passe avant une mission, qui passe avant la journée ; chaque décision
 // s'écrit « Quand · Si · Alors · Sinon » et garde sa raison (on la lit dans le mode triche).
+import { caserneDe, regionDu, ROYAUMES_DE_LA_CARTE, siegeDe, taverneDe } from './lieux';
 import { commercer, etatDeDepart, intentionDeCourse, prochainMarche, type Economie, type EtatEco } from './economie';
 import { trouverChemin, pointPraticable, praticable as estPraticable, type Navigation } from './chemins';
 import { PNJ, type Pnj } from './donnees';
@@ -94,8 +95,6 @@ interface Vie {
   chantier?: { id: number; point: Pt; nom: string; porte: number; rapporte: Partial<Record<IdObjet, number>> } | null;
 }
 
-const ROYAUME_CARTE: Record<string, string> = { plaines: 'plaines', port: 'port', montagnes: 'montagnes' };
-export const SIEGES: Record<string, string> = { plaines: 'chateau_plaines', port: 'navire_port', montagnes: 'donjon_montagnes' };
 const BOUTIQUES = new Set(['taverne', 'auberge', 'atelier', 'forge', 'herboristerie', 'tissage', 'moulin', 'halle', 'capitainerie', 'caserne']);
 /** La forêt du nord, près du port : la tournée de l'herboriste (le long du chemin 3). */
 
@@ -141,9 +140,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
     const e = t.tuile * 1.5;
     return praticable([b.x - b.w / 2 + e + (0.19 + 0.18 * (rang % 4)) * (b.w - 2 * e), b.y - b.h / 2 + e + (rang >= 4 ? 0.7 : 0.4) * (b.h - 2 * e)]);
   };
-  const tavernes: Record<string, BatimentPose | undefined> = {
-    plaines: bat('taverne_plaines'), port: bat('taverne_port'), montagnes: bat('taverne_montagnes'), hors: bat('auberge_relais'),
-  };
+  const tavernes: Record<string, BatimentPose | undefined> = Object.fromEntries([...ROYAUMES_DE_LA_CARTE, 'hors'].map((r) => [r, bat(taverneDe(r))]));
   /** La tournée des herboristes : les coins d'herbes de la carte, hors des camps (avant : quatre points écrits dans le code). */
   // (Un coin d'herbes qui a son travail — celui des bandits de la forêt — est à eux ; les herboristes vont aux autres : après les tests, déc. 2026.)
   const tourneeHerboriste = (): Pt[] => t.decors.filter((d) => d.type === 'herbes' && !d.carte.startsWith('camp-') && !d.travail).map((d) => praticable([d.x, d.y]));
@@ -210,15 +207,15 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
       return null;
     },
     travail(p, couchage) {
-      const carte = ROYAUME_CARTE[p.royaume];
+      const carte = regionDu(p.royaume);
       let travail: Travail | null = null;
       const w = p.travail ?? '';
-      const siege = bat(SIEGES[p.royaume]);
+      const siege = bat(siegeDe(p.royaume));
       if (p.role === 'noblesse' || w === 'intendance') {
         if (siege) travail = { nom: siege.nom, facon: 'sieger', points: [p.grade === 'roi' ? praticable([siege.x, siege.y - siege.h * 0.2]) : dedans(siege, p.id + 'cour')] };
       } else if (p.role === 'garde') {
         const portes = portesDe(carte), r = rangDe(`${p.royaume}:${w}`, p.id);
-        const caserne = bat(w === 'capitainerie' ? 'capitainerie_port' : `caserne_${p.royaume}`) ?? bat('capitainerie_port');
+        const caserne = bat(caserneDe(p.royaume));
         const ronde = [places[carte], ...portes, tavernes[p.royaume]?.porte, siege?.porte].filter((q): q is Pt => !!q);
         // Le guet (décidé, déc. 2026 : des gardes en hauteur, presque toujours un à chaque tour, même la nuit) : les tours de son royaume
         // prennent deux gardes chacune (un de jour, un de nuit), tirés parmi les gardes de ronde et de porte ; une part des autres
@@ -237,7 +234,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
         const nomTour = tour && ([...t.batiments, ...t.decors].find((b) => b.x === tour[0] && b.y === tour[1])?.nom ?? 'la tour');
         if (tour) travail = { nom: `le guet (${nomTour})`, facon: 'lieu', points: [praticable(tour, 0.5)], ...(k >= tours.length ? { quart: 'nuit' as const } : {}) };
         else if ((w === 'caserne' || w === 'capitainerie') && caserne) travail = { nom: caserne.nom, facon: 'lieu', points: [dedans(caserne, p.id)] };
-        else if (w === 'quai') travail = { nom: 'le quai', facon: 'lieu', points: [etal('port') ?? ronde[0]] };
+        else if (w === 'quai') travail = { nom: 'le quai', facon: 'lieu', points: [etal(carte) ?? ronde[0]] };
         else if (w.includes('ronde') && (r % 2 === 1 || !portes.length || w === 'ronde')) travail = { nom: 'la ronde', facon: 'tournee', points: rotation(ronde, r) };
         else if (portes.length) travail = { nom: 'une porte', facon: 'lieu', points: [portes[r % portes.length]] };
         else if (ronde.length) travail = { nom: 'la ronde', facon: 'tournee', points: rotation(ronde, r) };
@@ -246,11 +243,10 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
       } else if (p.role === 'marchand') {
         if (w === 'les chemins') {
           // La tournée (v0.9) : par les chemins des montagnes et des forêts, là où guettent les bandes (le danger de la route, décidé).
-          const tour = [places.plaines, places.montagnes, places.port, places.comptoir].filter((q): q is Pt => !!q);
+          const tour = [...ROYAUMES_DE_LA_CARTE, 'comptoir'].map((r) => places[r]).filter((q): q is Pt => !!q);
           travail = { nom: 'le commerce', facon: 'tournee', points: rotation(tour, rangDe('marchand', p.id)) };
         } else {
-          const c = w === 'place des plaines' ? 'plaines' : w === 'place des montagnes' ? 'montagnes' : 'port';
-          const e = etal(c);
+          const e = etal(carte);
           if (e) travail = { nom: w, facon: 'boutique', points: [e] };
         }
       } else if (w) {

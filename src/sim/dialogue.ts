@@ -1,6 +1,7 @@
 // Parler à quelqu'un (v0.7, S21 ; `16-interface.md` §5) : son nom, son rôle, sa place, ses traits (décidé : visibles quand on lui parle),
 // ce qu'il pense de toi (en mots), ce qu'il fait et ce qui lui manque ; les actions qui ont un sens ici, grisées avec leur raison sinon.
 // En discutant, il parle de ses proches (décidé : le graphe du carnet se remplit aussi en discutant).
+import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { apprendreLien } from './carnet';
 import { ouverte, prixVente, tauxImpot, venteDans, type Boutique } from './economie';
 import type { Habitant } from './habitants';
@@ -147,7 +148,7 @@ export function apprendreAuLieu(m: Monde, h: Habitant, sorte: 'intendance' | 'ca
   }
   const lignes: string[] = [];
   const objets: IdObjet[] = ['pain', 'plat_poisson', 'plat_mouton', 'ble', 'poisson', 'mouton', 'buche', 'pierre', 'minerai', 'herbes', 'outil', 'outil_pierre', 'outil_fer', 'arme', 'besace'];
-  for (const id of objets) lignes.push(`${OBJETS[id].icone} ${OBJETS[id].nom} : ${['plaines', 'port', 'montagnes'].map((x) => `${x} ${venteDans(m.economie, x as 'plaines', id)}`).join(' · ')}`);
+  for (const id of objets) lignes.push(`${OBJETS[id].icone} ${OBJETS[id].nom} : ${ROYAUMES_DE_LA_CARTE.map((x) => `${x} ${venteDans(m.economie, x as 'plaines', id)}`).join(' · ')}`);
   c.savoirs.set('comptoir', { titre: "le comptoir : les prix de l'île (à la vente)", appris, lignes });
   return `${h.p.prenom} te donne les prix de toute l'île : c'est dans ton carnet (« Les royaumes »).`;
 }

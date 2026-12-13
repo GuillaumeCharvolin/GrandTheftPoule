@@ -4,6 +4,7 @@ import { lumieresDe } from '../sim/lumieres';
 import { gardeEnHauteurQuiVoit } from '../sim/vue';
 import { effacerSauvegarde } from './stockage';
 import { ici } from '../sim/ici';
+import { taverneDe } from '../sim/lieux';
 import { devenir } from '../sim/ordres';
 import { portee, type Monde } from '../sim/monde';
 import { abriIci, pourquoiLent, reperesDuRole, travailIci, commencerTravail, estimerTravail, dormirParTerre, dormirALaTaverne, attendre, commandesDuJoueur, ouSuisJe, taverneIci } from '../sim/joueur';
@@ -287,7 +288,7 @@ export class HudScene extends Phaser.Scene {
   /** L'ardoise de la taverne (et, de là, commercer avec la taverne). */
   ouvrirArdoise(royaume: string): void {
     this.fermerPanneaux();
-    const b = this.monde.economie.boutiques.find((x) => x.id === { plaines: 'taverne_plaines', port: 'taverne_port', montagnes: 'taverne_montagnes', hors: 'auberge_relais' }[royaume]);
+    const b = this.monde.economie.boutiques.find((x) => x.id === taverneDe(royaume));
     this.ardoise = new PanneauArdoise(this, this.monde, royaume, (t) => this.dire(t), b ? () => this.ouvrirEchange(b) : null, () => this.prendreUnLit(royaume));
   }
 

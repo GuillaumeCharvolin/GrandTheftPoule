@@ -1,5 +1,6 @@
 // Le monde : le terrain, le temps, les habitants, l'économie, la société, la loi, la poule ; le joueur qui y marche.
 // Un pas de l'île (`unPas`), le prologue. Ce que le joueur fait (acheter, récolter, l'ardoise, dormir…) est dans joueur.ts.
+import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { avancerTravail, decouvrirCachees, finirTravail } from './joueur';
 import { interditAuJoueur } from './joueur';
 import { construireNavigation, type Navigation } from './chemins';
@@ -108,7 +109,7 @@ export function creerMonde(graine?: number): Monde {
   const economie = creerEconomie(terrain, habitants), societe = creerSociete(habitants, placeur, [DEPART.x, DEPART.y], graine ?? 7);
   if (graine !== undefined) {
     // La poule commence chez l'un des trois rois.
-    const r = ['plaines', 'port', 'montagnes'][Math.abs(graine) % 3];
+    const r = ROYAUMES_DE_LA_CARTE[Math.abs(graine) % ROYAUMES_DE_LA_CARTE.length];
     const roi = habitants.find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === r);
     if (roi) economie.pouleChez = roi.p.id;
   }

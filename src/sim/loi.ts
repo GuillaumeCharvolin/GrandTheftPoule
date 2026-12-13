@@ -2,6 +2,7 @@
 // jusqu'au matin), le meurtre (banni du royaume). Un crime n'existe que s'il est vu : le témoin crie et court prévenir un garde
 // (on peut le rattraper). Les étoiles, à la GTA, par royaume (1 vol, 2 agression, 3 banni) ; l'alerte retombe, sauf le meurtre.
 // Le combat : des points de vie, des coups, 0 = assommé ; achever = tuer. Hors des raids, on ne meurt pas en tombant (décidé).
+import { caserneDe } from './lieux';
 import { estFatigue, type Fiche } from './fiche';
 import { AU_CONTACT, reagir, suivre } from './cerveau';
 import type { Monde } from './monde';
@@ -259,7 +260,7 @@ export function saisir(m: Monde, r: string, garde?: Habitant): string {
     const roi = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === r);
     donner(m, roi?.p.id ?? garde?.p.id ?? `royaume:${r}`, 'saisie par la garde');
   }
-  const b = m.terrain.batiments.find((x) => x.ref === (r === 'port' ? 'capitainerie_port' : `caserne_${r}`));
+  const b = m.terrain.batiments.find((x) => x.ref === caserneDe(r));
   const coffre = coffreDe(m.economie.depots, `saisies_${r}`, 3, b ? [b.x, b.y] : [j.x, j.y], `royaume:${r}`);
   coffre.nom = `les affaires saisies (${b?.nom ?? 'la caserne'})`;
   let n = 0;
@@ -276,7 +277,7 @@ export function fuir(m: Monde): string {
 
 /** Le cachot jusqu'au matin (décidé), et tout ce qu'on porte saisi ; l'alerte est levée (pas le bannissement). */
 export function cachot(m: Monde, r: string, assomme: boolean, garde?: Habitant): string {
-  const j = m.joueur, b = m.terrain.batiments.find((x) => x.ref === (r === 'port' ? 'capitainerie_port' : `caserne_${r}`));
+  const j = m.joueur, b = m.terrain.batiments.find((x) => x.ref === caserneDe(r));
   const pris = saisir(m, r, garde);
   if (b) { j.x = b.x; j.y = b.y; }
   if ((j.fiche.etoiles[r] ?? 0) < 3) j.fiche.etoiles[r] = 0;

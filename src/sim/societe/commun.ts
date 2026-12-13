@@ -1,5 +1,6 @@
 // La société : ses données (les maisons, les places, les annonces, les tournées), sa création, les premières relations
 // et les petits outils partagés par les places, les familles et le pouvoir.
+import { ROYAUMES_DE_LA_CARTE, taverneDe } from '../lieux';
 import type { Fiche } from '../fiche';
 import { type Pt } from '../geo';
 import { peutAgir, placer, type Habitant, type Placeur } from '../habitants';
@@ -116,7 +117,7 @@ export const ECHELLES: Record<string, string[]> = {
   bandit: ['chef', 'lieutenant', 'bandit'],
 };
 
-export const TAVERNES: Record<string, string> = { plaines: 'taverne_plaines', port: 'taverne_port', montagnes: 'taverne_montagnes', hors: 'auberge_relais' };
+export const TAVERNES: Record<string, string> = Object.fromEntries([...ROYAUMES_DE_LA_CARTE, 'hors'].map((r) => [r, taverneDe(r) ?? '']));
 
 export const NOMS_ROLES: Record<string, string> = {
   fermier: 'un champ (fermier)', 'bûcheron': 'une coupe (bûcheron)', carrier: 'la carrière (carrier)', mineur: 'une fosse (mineur)',

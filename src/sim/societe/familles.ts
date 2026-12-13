@@ -1,5 +1,6 @@
 // Les familles (S12, S13) : la mort et l'héritage, les maisons à vendre, les enfants qui partent, les couples,
 // les naissances, les lits de la taverne, les naufragés.
+import { ROYAUMES_DE_LA_CARTE } from '../lieux';
 import { PNJ, type Pnj } from '../donnees';
 import { rattacher, type Economie } from '../economie';
 import { tombe } from '../depots';
@@ -177,7 +178,7 @@ export function naufrages(soc: Societe, habitants: Habitant[], horloge: Horloge,
   const n = soc.hasard() < 0.5 ? 1 : 2, venus: string[] = [];
   // Ils s'échouent près du royaume qui manque le plus de bras (le plus de places libres), sur la plage d'échouage la plus proche
   // de sa taverne (décidé, déc. 2026 : une par royaume) ; sans plage d'échouage, sur la plage d'arrivée.
-  const r = (['plaines', 'port', 'montagnes'] as const).map((x) => ({ x, n: annonces(soc, x).filter((a) => a.sorte === 'place' && !a.condition && !a.exige).length })).reduce((a, b) => (b.n > a.n ? b : a)).x;
+  const r = ROYAUMES_DE_LA_CARTE.map((x) => ({ x, n: annonces(soc, x).filter((a) => a.sorte === 'place' && !a.condition && !a.exige).length })).reduce((a, b) => (b.n > a.n ? b : a)).x;
   const tav = soc.placeur.taverne(r), plages = soc.placeur.t.decors.filter((d) => d.type === 'epave');
   const plage = tav && plages.length ? plages.reduce((a, b) => (Math.hypot(b.x - tav.x, b.y - tav.y) < Math.hypot(a.x - tav.x, a.y - tav.y) ? b : a)) : null;
   const ici: Pt = plage ? [plage.x, plage.y] : soc.plage;

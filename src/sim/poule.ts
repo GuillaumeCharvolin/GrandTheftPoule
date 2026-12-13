@@ -3,6 +3,7 @@
 // la gardent le plus longtemps) ; usé, on la vend au plus offrant (pas à la guilde, qui refuse). Le roi du royaume essaie de la
 // racheter, jusqu'à aller négocier lui-même. Le chef de bande la prend aux siens. On l'apprend par les yeux : celui qui la tient
 // l'emporte avec lui. Un roi qui l'a perdue écrit « retrouver la poule » sur l'ardoise : un haut fait.
+import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { confier, suivre } from './cerveau';
 import { nom, peutAgir, type Habitant } from './habitants';
 import { noter } from './loi';
@@ -83,7 +84,7 @@ export function userPoule(m: Monde): void {
   if (m.poule.usure >= P.usureAbandon && !estRoi(h)) { abandonner(m, h); return; }
   if (m.poule.usure < 100 || m.poule.affaire) return;
   // Le plus offrant (pas la guilde) : un roi (il paie au trésor, chez lui), sinon un marchand (de sa bourse).
-  const offres = (['plaines', 'port', 'montagnes'] as const).map((r) => ({ r, roi: roiDe(m, r) })).filter((x) => x.roi && x.roi !== h)
+  const offres = ROYAUMES_DE_LA_CARTE.map((r) => ({ r, roi: roiDe(m, r) })).filter((x) => x.roi && x.roi !== h)
     .map((x) => ({ ...x, prix: Math.min(prixPoule(), Math.floor(m.economie.tresors[x.r] * P.partDuTresor)) })).filter((x) => x.prix > 0)
     .sort((x, y) => y.prix - x.prix);
   const marchand = m.habitants.filter((x) => peutAgir(x, m.horloge.t) && x.p.role === 'marchand' && x.p.royaume !== 'hors').sort((x, y) => y.fiche.bourse - x.fiche.bourse)[0];
@@ -165,7 +166,7 @@ export function voirLaPoule(m: Monde): void {
   if (d.joueur || !d.h || estRoi(d.h)) { if (estRoi(d.h)) m.poule.connue[d.h!.p.royaume] = `chez le roi ${d.h!.p.prenom}`; return; }
   const h = d.h;
   for (const g of m.habitants) {
-    if (g.p.role !== 'garde' || !peutAgir(g, t) || !['plaines', 'port', 'montagnes'].includes(g.p.royaume)) continue;
+    if (g.p.role !== 'garde' || !peutAgir(g, t) || !ROYAUMES_DE_LA_CARTE.includes(g.p.royaume)) continue;
     if (Math.hypot(g.x - h.x, g.y - h.y) > P.voir) continue;
     if (!m.poule.connue[g.p.royaume]) noterPoule(m, `le garde ${g.p.prenom} (${g.p.royaume}) voit la poule chez ${nom(h)} et le dit à son roi`);
     m.poule.connue[g.p.royaume] = `chez ${nom(h)}, vue le jour ${lireHeure(m.horloge).jour}`;

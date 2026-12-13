@@ -1,4 +1,5 @@
 // Le pouvoir et le commerce (v0.8) : les chantiers, les marchands et l'ardoise, la tournée de l'impôt, la réserve de la garde.
+import { ROYAUMES_DE_LA_CARTE, siegeDe } from '../lieux';
 import { confier, suivre } from '../cerveau';
 import { type Pnj } from '../donnees';
 import { coffreDe, prendre } from '../depots';
@@ -68,7 +69,7 @@ export function batir(soc: Societe, eco: Economie, horloge: Horloge, r: string, 
 /** Le roi construit quand le trésor déborde (décidé : selon ce qui manque ; construire crée des places). Le joueur roi décide lui-même. */
 export function leRoiConstruit(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
   const CH = REGLAGES.chantiers;
-  for (const r of ['plaines', 'port', 'montagnes']) {
+  for (const r of ROYAUMES_DE_LA_CARTE) {
     if (soc.places.some((p) => p.titulaire === 'joueur' && p.role === 'noblesse' && p.grade === 'roi' && p.royaume === r)) continue;
     const enCours = soc.chantiers.liste.filter((c) => c.payeur === `roi:${r}`).length;
     const max = CH.chantiersDuRoiMax + Math.floor(Math.max(0, eco.tresors[r] - CH.tresorPourConstruire) / CH.chantierDePlusPar);
@@ -153,7 +154,7 @@ function marchandEtCommandes(soc: Societe, eco: Economie, h: Habitant, marche: B
 }
 
 export function commencerTournees(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
-  for (const r of ['plaines', 'port', 'montagnes']) {
+  for (const r of ROYAUMES_DE_LA_CARTE) {
     const v = vivants(habitants).filter((h) => h.p.royaume === r);
     const intendants = v.filter((h) => h.p.role === 'intendant' && librePourUneMission(h, horloge.t));
     const col = intendants.find((h) => h.p.grade === 'intendant') ?? intendants[0];
@@ -222,7 +223,7 @@ export function avancerTournees(soc: Societe, habitants: Habitant[], eco: Econom
 
 export function reserveDeLaGarde(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
   const G = REGLAGES.garde;
-  for (const r of ['plaines', 'port', 'montagnes']) {
+  for (const r of ROYAUMES_DE_LA_CARTE) {
     const reserve = soc.places.filter((p) => p.reserve && p.royaume === r);
     const cap = vivants(habitants).find((h) => h.p.role === 'garde' && h.p.grade === 'capitaine' && h.p.royaume === r);
     if (eco.tresors[r] >= G.tresorPourRecruter && reserve.length < G.reserveMax) {
@@ -250,8 +251,8 @@ export function quittentFauteDePaie(soc: Societe, habitants: Habitant[], eco: Ec
   }
 }
 
-/** Là où est le trésor de chaque royaume. */
-const TRESORS: Record<string, string> = { plaines: 'chateau_plaines', montagnes: 'donjon_montagnes', port: 'navire_port' };
+/** Là où est le trésor de chaque royaume : son siège (tiré de la carte). */
+const TRESORS: Record<string, string> = Object.fromEntries(ROYAUMES_DE_LA_CARTE.map((r) => [r, siegeDe(r) ?? '']));
 const GRADES_PAYEUR = ['capitaine', 'sergent', 'garde', 'recrue'];
 
 /** Le matin : le capitaine (sinon le plus gradé des gardes) commence la paie (décidé après les tests de la V1 : c'est son travail). */

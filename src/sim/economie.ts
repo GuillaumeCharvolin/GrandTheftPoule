@@ -1,5 +1,6 @@
 // L'économie (v0.5) : récolter, vendre, cuisiner, manger, la paie, l'impôt, la poule, les prix du jour.
 // S3 (ressources, recettes), S4 (paliers, sacs), S6 (faim, forme), S7 (l'œuf d'or, les prix par royaume, en trichant).
+import { caserneDe, ROYAUMES_DE_LA_CARTE, taverneDe } from './lieux';
 import { AU_TRAVAIL, RECOLTER, suivre, type Intention } from './cerveau';
 import { avoirFaim, effetFatigue, nouvelleFiche, souffrirDeLaFaim, type Fiche } from './fiche';
 import { COFFRES, LIEUX_DE_TRAVAIL, POULE } from './donnees';
@@ -17,8 +18,9 @@ import type { Terrain } from './terrain';
 import { cEst, lireHeure, type Horloge } from './temps';
 
 const E = REGLAGES.economie;
-export const ROYAUMES = ['plaines', 'port', 'montagnes', 'hors'] as const;
-export type Royaume = (typeof ROYAUMES)[number];
+/** Les royaumes (tirés de la carte : ceux qui ont un siège), et le comptoir de la guilde (« hors »). */
+export const ROYAUMES: readonly string[] = [...ROYAUMES_DE_LA_CARTE, 'hors'];
+export type Royaume = string;
 
 export interface Boutique {
   id: string; nom: string; royaume: Royaume;
@@ -184,16 +186,17 @@ export function creerEconomie(t: Terrain, habitants: Habitant[]): Economie {
 
 /** Le palier de chaque lieu de travail (pnj.json). */
 const PALIERS_LIEUX: Record<string, number> = Object.fromEntries(LIEUX_DE_TRAVAIL.map((l) => [l.id, l.palier]));
-/** La caserne de chaque royaume (son armurerie). */
-export const CASERNES: Record<string, string> = { plaines: 'caserne_plaines', montagnes: 'caserne_montagnes', port: 'capitainerie_port' };
+/** La caserne de chaque royaume (son armurerie) : tirée de la carte (`caserneDe`). */
+export const CASERNES: Record<string, string> = Object.fromEntries(ROYAUMES_DE_LA_CARTE.map((r) => [r, caserneDe(r) ?? '']));
 export const armurerieDe = (eco: Economie, r: string): Boutique | undefined => eco.boutiques.find((b) => b.armurerie && b.royaume === r);
 /** Les places où un marchand pose son étal. */
-const PLACES: Record<string, Royaume> = { 'place des plaines': 'plaines', 'place des montagnes': 'montagnes', quai: 'port' };
+/** Un marchand de place (pas un marchand libre, qui fait « les chemins ») a son étal sur la place du marché de son royaume. */
+const etalDansSonRoyaume = (travail: string | null, royaume: string): Royaume | undefined => (travail && travail !== 'les chemins' ? royaume : undefined);
 function rattacherA(eco: Economie, h: Habitant): void {
   for (const b of eco.boutiques) { const i = b.tenanciers.indexOf(h); if (i >= 0) b.tenanciers.splice(i, 1); }
   const w = h.p.travail ?? '';
   // Le marchand d'une place a son étal (il l'emporte s'il change de place) ; s'il n'est plus marchand de place, il le replie.
-  const etal = eco.boutiques.find((b) => b.proprio === h), r = h.p.role === 'marchand' && !h.fiche.mort ? PLACES[w] : undefined;
+  const etal = eco.boutiques.find((b) => b.proprio === h), r = h.p.role === 'marchand' && !h.fiche.mort ? etalDansSonRoyaume(w, h.p.royaume) : undefined;
   if (r && eco.placesDeMarche[r]) {
     if (etal) { etal.royaume = r; etal.point = pointDEtal(eco, r, etal); etal.nom = `L'étal de ${h.p.prenom}`; etal.tenanciers = [h]; }
     else ouvrirEtal(eco, h, r);
@@ -201,7 +204,7 @@ function rattacherA(eco: Economie, h: Habitant): void {
   // (Un mort ne tient plus rien : on recalcule d'après ce qu'il est, pas au cas par cas.)
   // Le capitaine tient l'armurerie de sa caserne.
   if (!h.fiche.mort && h.p.role === 'garde' && h.p.grade === 'capitaine') armurerieDe(eco, h.p.royaume)?.tenanciers.push(h);
-  if (!h.fiche.mort) for (const id of [w, w === 'auberge_relais' ? 'marche_hors' : undefined]) { const b = eco.boutiques.find((x) => x.id === id && !x.proprio); if (b) b.tenanciers.push(h); }
+  if (!h.fiche.mort) for (const id of [w, w === taverneDe('hors') ? 'marche_hors' : undefined]) { const b = eco.boutiques.find((x) => x.id === id && !x.proprio); if (b) b.tenanciers.push(h); }
   for (const b of eco.boutiques) if (b.heures && !b.tenanciers.includes(h)) delete b.heures[h.p.id];
 }
 /** Quelqu'un change de place (v0.6), ou meurt : il tient la boutique de sa (nouvelle) place, et plus les autres. */
@@ -760,8 +763,8 @@ export function userEpee(e: { sac: Sac; arme: number }): boolean {
 /** L'étal du joueur marchand (V2, décidé : comme les marchands, il a son étal) : il s'ouvre quand il a une place de marchand sur une place
  *  de marché, se replie sinon (sa marchandise revient dans son sac ; ce qui n'y tient pas reste… perdu, comme pour les PNJ). On le recalcule
  *  d'après son état (une règle, pas des cas). */
-export function etalDuJoueur(eco: Economie, j: { fiche: { bourse: number; sac: Sac }; place: { place: { role: string; travail: string | null } } | null }): void {
-  const r = j.place?.place.role === 'marchand' ? PLACES[j.place.place.travail ?? ''] : undefined;
+export function etalDuJoueur(eco: Economie, j: { fiche: { bourse: number; sac: Sac }; place: { place: { role: string; travail: string | null; royaume: string } } | null }): void {
+  const r = j.place?.place.role === 'marchand' ? etalDansSonRoyaume(j.place.place.travail, j.place.place.royaume) : undefined;
   const b = eco.boutiques.find((x) => x.etalDuJoueur);
   if (r && eco.placesDeMarche[r]) {
     if (b) { b.royaume = r; return; }

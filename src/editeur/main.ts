@@ -8,7 +8,6 @@ import { NIVEAUX, PROPRIETAIRES, SORTES_PARCELLE, SORTES_ZONE, type Carte } from
 import { AVEC_MURS, construireTerrain, Sol, vitesseSur, type Terrain } from '../sim/terrain';
 import { construireNavigation, pointPraticable, trouverChemin, type Navigation } from '../sim/chemins';
 import { regionsDe } from '../sim/regions';
-import { SIEGES } from '../sim/habitants';
 import { REGLAGES } from '../sim/reglages';
 import { dessinerCarte, dessinerMorceau, indexer, MORCEAU, PX, type Index } from '../game/rendu';
 
@@ -767,13 +766,14 @@ function controles(): { titre: string; vide: string; items: { nom: string; p?: P
   out.push({ titre: 'Portes en haut (cachées en 3/4)', vide: 'Aucune porte en haut.', items: terrain.batiments.filter((b) => b.cote === 'n').map((b) => ({ nom: b.nom, p: [b.x, b.y] as Pt })) });
   // Chaque royaume : sa place, son étal, sa taverne, sa caserne, son siège, un seul puits (la place du marché : les étals sont à côté).
   const manque: { nom: string; p?: Pt }[] = [];
-  for (const r of ['plaines', 'port', 'montagnes']) {
+  // (Les royaumes : ceux des habitants de contenu/pnj.json ; les lieux, par leur sorte, comme dans le jeu : src/sim/lieux.ts.)
+  for (const r of [...new Set((pnjJson as Json).pnj.map((p: Json) => p.royaume as string))].filter((x) => x !== 'hors')) {
     const dans = (b: Json) => a(b) === r;
     if (!(c.parcelles ?? []).some((p: Json) => p.sorte === 'place' && R.proprietaire(centreP(p.forme))?.appartient === r)) manque.push({ nom: `${r} : pas de place (parcelle « place »)` });
     if (!B.some((b) => b.type === 'etal' && dans(b))) manque.push({ nom: `${r} : pas d'étal` });
-    if (!B.some((b) => b.ref === `taverne_${r}`)) manque.push({ nom: `${r} : pas de taverne (lien taverne_${r})` });
-    if (!B.some((b) => b.ref === (r === 'port' ? 'capitainerie_port' : `caserne_${r}`))) manque.push({ nom: `${r} : pas de caserne` });
-    if (!B.some((b) => b.ref === SIEGES[r])) manque.push({ nom: `${r} : pas de siège du roi (lien ${SIEGES[r]})` });
+    if (!B.some((b) => (b.type === 'taverne' || b.type === 'auberge') && dans(b))) manque.push({ nom: `${r} : pas de taverne` });
+    if (!B.some((b) => (b.type === 'caserne' || b.type === 'capitainerie') && dans(b))) manque.push({ nom: `${r} : pas de caserne (ni de capitainerie)` });
+    if (!B.some((b) => (b.type === 'chateau' || b.type === 'palais' || b.type === 'trone') && dans(b))) manque.push({ nom: `${r} : pas de siège du roi (un château, un palais ou une salle du trône)` });
     const puits = B.filter((b) => b.type === 'puits' && dans(b));
     if (puits.length !== 1) manque.push({ nom: `${r} : ${puits.length} puits (il en faut un seul : la place du marché)`, p: puits[0] ? [puits[0].x, puits[0].y] : undefined });
   }

@@ -1,6 +1,7 @@
 // Ce que produit l'île : les recettes, qui récolte quoi, et ce que l'île consomme par jour (d'où la taille des boutiques et le stock
 // « normal » des marchés). Les rendements et les prix sont écrits À LA MAIN dans reglages.ts (décidé : un chiffre par métier, posé
 // une fois en raisonnant sur les besoins ; en jeu, récolte = rendement × outil × forme, sans lien avec ce qui se consomme).
+import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { PNJ } from './donnees';
 import { OBJETS, type IdObjet } from './objets';
 import { REGLAGES } from './reglages';
@@ -90,7 +91,7 @@ function demandeDuJour(): Partial<Record<IdObjet, number>> {
   // Décidé : chaque royaume peut se nourrir avec ce qu'il a. On compte donc, pour chacun, le meilleur repas qu'il sait faire
   // avec ses seules ressources (le commerce ne fait qu'améliorer l'ordinaire) ; les bandits mangent leur pêche ou leurs moutons
   // (ceux de la forêt vendent leurs herbes et achètent leur pain au comptoir).
-  for (const r of ['plaines', 'port', 'montagnes']) plus(repasDe(r), (popDe(r) * F) / nourrit(repasDe(r)));
+  for (const r of ROYAUMES_DE_LA_CARTE) plus(repasDe(r), (popDe(r) * F) / nourrit(repasDe(r)));
   plus('pain', ((popDe('hors') + banditsDe('camp_foret')) * F) / nourrit('pain'));
   for (const camp of ['camp_lac', 'camp_montagne']) for (const id of RECOLTE_BANDITS[camp]) if (OBJETS[id].nourrit) plus(id, (banditsDe(camp) * F) / nourrit(id));
   plus('biere', vivants.length * B.bieresParPersonne);
@@ -129,7 +130,7 @@ function calibrer() {
   }
   // Le stock « normal » de chaque chose dans un royaume (au-dessous, le prix monte ; au-dessus, il baisse) : … jours de ce qu'il en consomme.
   const normal: Record<string, Partial<Record<IdObjet, number>>> = {};
-  for (const r of ['plaines', 'port', 'montagnes', 'hors']) {
+  for (const r of [...ROYAUMES_DE_LA_CARTE, 'hors']) {
     const n: Partial<Record<IdObjet, number>> = {};
     for (const id of Object.keys(OBJETS) as IdObjet[]) {
       // (le repas du royaume, ce qu'il mange ; une matière, le tiers de ce que l'île en emploie ; une chose fabriquée, le tiers de ce qu'on en use)

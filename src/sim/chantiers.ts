@@ -3,6 +3,7 @@
 // V2 (décidé après les tests de la V1) : plus de constructeur. Le chantier embauche des journaliers à la louée, les paie à l'heure,
 // sur place, avec sa caisse ; on va plus vite avec un meilleur outil. Ses ouvriers vont acheter les matières au marché du
 // royaume avec l'argent de la caisse et les rapportent ; ce que personne ne vend dans le royaume s'écrit sur l'ardoise.
+import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { effetFatigue } from './fiche';
 import type { Boutique, Economie } from './economie';
 import { prixVente, venteDans } from './economie';
@@ -46,7 +47,7 @@ export function besoinDe(sorte: 'agrandir' | 'place' | 'ouvrage', stade = 1): { 
 
 /** Son budget : les matières au prix du royaume avec une marge, et les heures de travail payées aux ouvriers. */
 export function budgetDe(eco: Economie, royaume: string, b: { matieres: Partial<Record<IdObjet, number>>; heures: number }): number {
-  const r = (royaume in eco.prix ? royaume : 'plaines') as Boutique['royaume'];
+  const r = (royaume in eco.prix ? royaume : ROYAUMES_DE_LA_CARTE[0]) as Boutique['royaume'];
   const mat = Object.entries(b.matieres).reduce((s, [id, n]) => s + venteDans(eco, r, id as IdObjet) * n!, 0);
   // Les heures : comptées à la main (le plus lent), pour que la caisse suffise même sans outil.
   return Math.ceil(mat * C.marge + (b.heures / REGLAGES.economie.palier[0]) * C.paieHeure);

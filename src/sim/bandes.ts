@@ -7,7 +7,7 @@ import { librePourUneMission, nom, peutAgir, placer, type Habitant } from './hab
 import { assommer, crime, estKo, forceDe, noter } from './loi';
 import { engager, quandIlTombe } from './combat';
 import { AU_CONTACT, confier, reagir, suivre } from './cerveau';
-import { endroit } from './lieux';
+import { endroit, ROYAUMES_DE_LA_CARTE } from './lieux';
 import { trouverChemin } from './chemins';
 import type { Monde } from './monde';
 import { REGLAGES } from './reglages';
@@ -59,7 +59,7 @@ export function retours(m: Monde): void {
     // Celui que la misère a amené revient vite (de quoi tenir quelques nuits, ou après quelques semaines) ; le bandit de toujours, seulement riche.
     const venuParMisere = h.vie.bandeDepuis !== undefined;
     if (venuParMisere ? h.fiche.bourse < B.retour && jour - h.vie.bandeDepuis! < B.retourApres : h.fiche.bourse < B.retourRiche) continue;
-    const r = ['plaines', 'port', 'montagnes'].find((x) => !(h.fiche.etoiles[x] > 0) && annonces(soc, x, jour).some((an) => an.sorte === 'place' && !an.condition && !an.exige));
+    const r = ROYAUMES_DE_LA_CARTE.find((x) => !(h.fiche.etoiles[x] > 0) && annonces(soc, x, jour).some((an) => an.sorte === 'place' && !an.condition && !an.exige));
     if (!r) continue;
     const pl = soc.places.find((p) => p.titulaire === h.p.id);
     if (pl) { pl.titulaire = null; pl.libreDepuis = jour; }

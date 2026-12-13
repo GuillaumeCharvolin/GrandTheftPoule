@@ -8,10 +8,11 @@
 // « la paix, c'est quand le roi le veut ») : chaque royaume s'use à la guerre (les jours, les pertes, les pillages), comme on s'use à
 // garder la poule ; un roi usé veut la paix, celui qui tient la poule aussi (il n'a plus rien à gagner) ; quand les deux la veulent, c'est
 // la paix. Pas de rançon ni de tribut (décidé : « pour l'instant »).
+import { caserneDe, ROYAUMES_DE_LA_CARTE, siegeDe } from './lieux';
 import { confier, reagir } from './cerveau';
 import type { Monde } from './monde';
 import type { Pt } from './geo';
-import { librePourUneMission, nom, peutAgir, SIEGES, type Habitant } from './habitants';
+import { librePourUneMission, nom, peutAgir, type Habitant } from './habitants';
 import { REGLAGES } from './reglages';
 import { lireHeure } from './temps';
 import { forceDe, noter as noterLoi } from './loi';
@@ -23,7 +24,8 @@ import { endroit } from './lieux';
 import { pnjVoit } from './vue';
 
 const G = REGLAGES.guerre;
-export const ROYAUMES_EN_GUERRE = ['plaines', 'port', 'montagnes'] as const;
+/** Les royaumes qui se font la guerre : ceux de la carte (ceux qui ont un siège). */
+export const ROYAUMES_EN_GUERRE = ROYAUMES_DE_LA_CARTE;
 
 export type But = 'poule' | 'tresor' | 'casser' | 'roi' | 'camp';
 export interface Guerre {
@@ -87,19 +89,19 @@ function noter(m: Monde, texte: string, auJoueur = false): void {
 
 /** Le point d'arrivée d'un royaume : son trésor (là où siège le roi). */
 function tresorDe(m: Monde, r: string): Pt | null {
-  const b = m.terrain.batiments.find((x) => x.ref === SIEGES[r]);
+  const b = m.terrain.batiments.find((x) => x.ref === siegeDe(r));
   return b ? m.societe.placeur.praticable(b.porte, 2) : null;
 }
 function cachotDe(m: Monde, chez: string): Pt {
   if (chez.startsWith('camp_')) { const feu = m.terrain.decors.find((d) => d.type === 'feu' && d.carte === chez.replace('_', '-')); if (feu) return m.societe.placeur.praticable([feu.x, feu.y + 0.6], 3); }
-  const b = m.terrain.batiments.find((x) => x.ref === (chez === 'port' ? 'capitainerie_port' : `caserne_${chez}`));
+  const b = m.terrain.batiments.find((x) => x.ref === caserneDe(chez));
   return b ? m.societe.placeur.praticable([b.x, b.y], 2) : [m.joueur.x, m.joueur.y];
 }
 
 // ─── Les rois : ce qui les fâche (C1, C5), chaque jour ───
 export function humeurDesRois(m: Monde): void {
   const soc = m.societe, g = soc.guerre, rel = soc.relations;
-  const rois = ROYAUMES_EN_GUERRE.map((r) => ({ r, h: roiDe(m, r) })).filter((x): x is { r: (typeof ROYAUMES_EN_GUERRE)[number]; h: Habitant } => !!x.h);
+  const rois = ROYAUMES_EN_GUERRE.map((r) => ({ r, h: roiDe(m, r) })).filter((x): x is { r: string; h: Habitant } => !!x.h);
   // Les rois se connaissent.
   for (const x of rois) for (const y of rois) if (x !== y) connaitre(rel, personne(x.h), personne(y.h));
   // La poule prise par un autre royaume (C1) : le roi qui l'a perdue en veut au roi de celui qui la tient.

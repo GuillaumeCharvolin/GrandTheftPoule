@@ -23,7 +23,7 @@ import { marcher, placeLibre, type Corps } from './marcher';
 import { REGLAGES } from './reglages';
 import { versOu } from './vue';
 import { CARTE } from './donnees';
-import { avoirFaim, effetFatigue, fatiguer, nouvelleFiche, plafondDuLit, reposer, type Fiche } from './fiche';
+import { avoirFaim, effetFaim, effetFatigue, souffrirDeLaFaim, fatiguer, nouvelleFiche, plafondDuLit, reposer, type Fiche } from './fiche';
 import { construireTerrain, Sol, solA, type PointDeVue, type Terrain } from './terrain';
 
 /** Le naufragé arrive sur la plage d'arrivée, au sud des plaines (décidé). */
@@ -182,7 +182,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     m.joueur.recolte = null; m.joueur.auChantier = null; // on s'arrête de récolter (ou de travailler) en bougeant
     // Affamé, on avance moins vite.
     const F = REGLAGES.fatigue;
-    const faible = (m.joueur.fiche.faim <= 0 ? REGLAGES.economie.lenteurAffame : 1) * effetFatigue(m.joueur.fiche) * (m.joueur.ivresse >= F.ivre ? F.effetIvre : 1);
+    const faible = effetFaim(m.joueur.fiche) * effetFatigue(m.joueur.fiche) * (m.joueur.ivresse >= F.ivre ? F.effetIvre : 1);
     marcher(m.terrain, m.joueur, dx, dy, dt, (m.triche.actif ? m.triche.course : 1) * faible, m.triche.actif && m.triche.fantome, interditAuJoueur(m));
   }
 }
@@ -224,6 +224,7 @@ export function unPas(m: Monde, pas: number): void {
   if (m.enPrologue) return;
   // Le joueur a faim, comme tout le monde ; dormir le soigne. Il fatigue éveillé (plus en travaillant) ; l'ivresse se dissipe.
   avoirFaim(m.joueur.fiche, pas / REGLAGES.dureeJournee);
+  if (souffrirDeLaFaim(m.joueur.fiche, pas / REGLAGES.dureeJournee)) m.evenements.push('☠ Tu meurs de faim : voilà des jours que tu n\'as rien mangé.');
   const F = REGLAGES.fatigue, heures = pas / (REGLAGES.dureeJournee / 24);
   if (!m.joueur.dort) fatiguer(m.joueur.fiche, heures, !!m.joueur.travail);
   else reposer(m.joueur.fiche, heures); // en dormant, jusqu'au plafond du lit

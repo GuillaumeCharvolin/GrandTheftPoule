@@ -164,7 +164,7 @@ export function lits(soc: Societe, habitants: Habitant[], eco: Economie, nuit: n
     const tav = eco.boutiques.find((b) => b.id === h.p.maison);
     const auLit = Math.hypot(h.x - h.couchage[0], h.y - h.couchage[1]) < 1;
     if (tav && auLit && h.fiche.bourse >= V.prixLit) { h.fiche.bourse -= V.prixLit; tav.caisse += V.prixLit; h.vie.litLe = nuit; }
-    else if (derniereHeure) { h.eco.forme = Math.max(0.3, h.eco.forme - 0.1); soc.stats.parTerre++; h.vie.litLe = nuit; }
+    else if (derniereHeure) { h.fiche.forme = Math.max(0.3, h.fiche.forme - 0.1); soc.stats.parTerre++; h.vie.litLe = nuit; }
   }
 }
 

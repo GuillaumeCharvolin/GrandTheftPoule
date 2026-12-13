@@ -13,7 +13,7 @@ import { ajouterTrait, traitsDuDepart } from './traits';
 import { pvMaxDe } from './loi';
 import { recolteDuSol, vitesseSur, type BatimentPose, type Terrain } from './terrain';
 import { lireHeure, type Horloge } from './temps';
-import { effetFatigue, fatiguer, reposer, type Fiche, type Lit } from './fiche';
+import { effetFaim, effetFatigue, fatiguer, reposer, type Fiche, type Lit } from './fiche';
 import { AU_TRAVAIL, RECOLTER, type Intention, type Mission, type Reaction, type Sorte, type Suivi } from './cerveau';
 import { avancerLeLong, doitRecalculer, suivreDePres } from './marcher';
 import { aVue } from './vue';
@@ -559,7 +559,7 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
     else if (so !== 'assomme' && so !== 'prisonnier') fatiguer(h.fiche, heures, RECOLTER.has(so) || AU_TRAVAIL.has(so) || so === 'chantier');
     // Avancer le long du chemin (fatigué, moins vite) ; arrivé, une place à soi (personne ne se tient exactement sur quelqu'un).
     const x0 = h.x, y0 = h.y, enRoute = h.chemin.length > 0;
-    avancerLeLong(h, nv.t, REGLAGES.vitesseMarchePnj * dt * effetFatigue(h.fiche));
+    avancerLeLong(h, nv.t, REGLAGES.vitesseMarchePnj * dt * effetFatigue(h.fiche) * effetFaim(h.fiche));
     if (enRoute && !h.chemin.length && !h.intention.suit) placeLibre(h, habitants, nv);
     h.regard = versOu(h.regard, h.x - x0, h.y - y0);
     // À son poste : au comptoir, on fait face à la porte (aux clients) ; à l'établi, à son ouvrage (dos à la porte).

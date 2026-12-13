@@ -29,7 +29,7 @@ export function misere(m: Monde): void {
   for (const h of quiPeuventAgir(m.habitants, m.horloge.t)) {
     if (['bandit', 'noblesse', 'garde', 'intendant'].includes(h.p.role) || ageDe(h, m.horloge) < REGLAGES.vie.ageCouple || maisonA(soc, h.p.id) || h.fiche.conjoint) continue;
     const seuil = B.joursDeFaim * (a(h.fiche.traits, 'honnête') ? B.honnete : a(h.fiche.traits, 'sans scrupules') ? B.sansScrupules : 1);
-    if (h.eco.joursAffame < seuil || h.fiche.bourse >= B.sansLeSou) continue;
+    if (h.fiche.joursAffame < seuil || h.fiche.bourse >= B.sansLeSou) continue;
     // La bande la plus proche (ou celle d'un ami, plus tard).
     const camp = CAMPS.map((c) => ({ c, feu: m.terrain.decors.find((d) => d.type === 'feu' && d.carte === c.replace('_', '-')) }))
       .filter((x) => x.feu && m.habitants.filter((y) => !y.fiche.mort && y.p.role === 'bandit' && y.p.maison === x.c).length < B.couchages)
@@ -42,7 +42,7 @@ export function misere(m: Monde): void {
     if (!pl) { pl = { id: soc.places.length + 9000, royaume: 'hors', role: 'bandit', grade: 'bandit', travail: modele?.p.travail ?? null, logement: null, camp: camp.c, titulaire: null, libreDepuis: 0 }; soc.places.push(pl); }
     pl.titulaire = h.p.id;
     h.p.role = 'bandit'; h.p.grade = 'bandit'; h.p.royaume = 'hors'; h.p.maison = camp.c; h.p.travail = pl.travail;
-    h.eco.joursAffame = 0; h.vie.commande = null; h.vie.mission = null;
+    h.fiche.joursAffame = 0; h.vie.commande = null; h.vie.mission = null;
     // (L'ouvrier d'un chantier part avec l'argent qu'il portait pour lui.)
     if (h.vie.chantier) { h.fiche.bourse += h.vie.chantier.porte; h.vie.chantier = null; } h.vie.bandeDepuis = lireHeure(m.horloge).jour;
     placer(h, soc.placeur, m.habitants.filter((x) => x.p.maison === camp.c).length);

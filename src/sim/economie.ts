@@ -1,7 +1,7 @@
 // L'économie (v0.5) : récolter, vendre, cuisiner, manger, la paie, l'impôt, la poule, les prix du jour.
 // S3 (ressources, recettes), S4 (paliers, sacs), S6 (faim, forme), S7 (l'œuf d'or, les prix par royaume, en trichant).
 import { AU_TRAVAIL, RECOLTER, suivre, type Intention } from './cerveau';
-import { avoirFaim, effetFatigue, nouvelleFiche, type Fiche } from './fiche';
+import { avoirFaim, effetFatigue, nouvelleFiche, souffrirDeLaFaim, type Fiche } from './fiche';
 import { COFFRES, LIEUX_DE_TRAVAIL, POULE } from './donnees';
 import type { Pt } from './geo';
 import type { Habitant } from './habitants';
@@ -12,7 +12,7 @@ import { ajouter, compter, meilleurRepas, OUTILS, PALIER_OUTIL, nouveauSac, OBJE
 import { REGLAGES } from './reglages';
 import { MODELES, PRIX_BASE, RECOLTE, recolteDe, recolteParHeure, stockNormal, type Recette } from './production';
 export { RECETTES, RECOLTE } from './production';
-import { a as aLeTrait, ajouterTrait, facteurTravail, pratiquer } from './traits';
+import { a as aLeTrait, facteurTravail, pratiquer } from './traits';
 import type { Terrain } from './terrain';
 import { cEst, lireHeure, type Horloge } from './temps';
 
@@ -95,7 +95,7 @@ export interface Economie {
 
 /** Ce qu'un PNJ retient pour mener sa vie économique (sa fiche — sac, bourse, faim, épée — est dans `fiche.ts`). */
 export interface EtatEco {
-  forme: number; joursAffame: number;
+  /** (La forme et la faim sont dans la fiche.) */
   outil: { palier: number; usure: number };
   /** Ceux que le roi paie : depuis combien de matins le trésor n'a pas pu les payer. */
   impaye: number;
@@ -236,7 +236,7 @@ export function etatDeDepart(role: string, oeufs: number, outil: number, sansRie
   // Chacun commence avec quelques repas en poche (le temps que l'économie se mette en route).
   if (!sansRien) ajouter(sac, 'pain', E.depart.repasEnPoche);
   return { fiche: nouvelleFiche(sac, oeufs, E.dureeArme, traits), eco: {
-    forme: 1, joursAffame: 0, outil: { palier: outil, usure: E.dureeOutil[outil] ?? 0 }, impaye: 0, gagne: 0, revenu: E.journee,
+    outil: { palier: outil, usure: E.dureeOutil[outil] ?? 0 }, impaye: 0, gagne: 0, revenu: E.journee,
     course: null, venduLe: -1, venduChez: [], achatLe: -1, ravitailleLe: -1, livreLe: -1, livraisonPour: null, courseDepuis: 0, prixPaye: {}, enCours: 0, demandeLe: -1,
   } };
 }
@@ -573,11 +573,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     {
       avoirFaim(h.fiche, jourDt, h.p.role === 'bandit' ? E.plancherBandits : 0);
       if (h.fiche.faim < E.mangerSous) { const id = manger(h.fiche); if (id) compte(eco, `mangé ${id} ${h.p.royaume}`, 1); else mangerALaBoutique(eco, h); }
-      if (h.fiche.faim <= 0) {
-        e.joursAffame += jourDt; e.forme = Math.max(0.2, e.forme - 0.4 * jourDt);
-        if (e.joursAffame >= 1) ajouterTrait(h.fiche.traits, 'a connu la faim');
-        if (e.joursAffame >= E.joursAvantMort) { h.fiche.mort = true; e.course = null; eco.journal.push(`jour ${jour} : ${h.p.prenom} ${h.p.nom} est mort de faim (${h.p.role}, ${h.p.royaume})`); continue; }
-      } else { e.joursAffame = Math.max(0, e.joursAffame - jourDt); e.forme = Math.min(1, e.forme + 0.5 * jourDt); }
+      if (souffrirDeLaFaim(h.fiche, jourDt)) { e.course = null; eco.journal.push(`jour ${jour} : ${h.p.prenom} ${h.p.nom} est mort de faim (${h.p.role}, ${h.p.royaume})`); continue; }
     }
     // Récolter, au travail (son travail dehors, la cueillette, ramasser pour une commande ; pas au chantier ni à l'établi).
     const so = h.intention?.sorte;
@@ -588,7 +584,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
       const heures = dt / (REGLAGES.dureeJournee / 24);
       for (const id of recolte) {
         // La même règle que pour le joueur : le geste du métier × l'outil × les traits × la forme.
-        e.enCours += recolteParHeure(h.p.role === 'bandit' ? h.p.maison : so === 'cueille' ? 'herboriste' : h.p.role, id, pal, h.fiche.traits, h.p.role, e.forme * effetFatigue(h.fiche)) * heures;
+        e.enCours += recolteParHeure(h.p.role === 'bandit' ? h.p.maison : so === 'cueille' ? 'herboriste' : h.p.role, id, pal, h.fiche.traits, h.p.role, h.fiche.forme * effetFatigue(h.fiche)) * heures;
         const n = Math.floor(e.enCours);
         if (n > 0) { e.enCours -= n; compte(eco, `récolté ${id}`, ajouter(h.fiche.sac, id, Math.min(n, placeEnGardantUneCase(h.fiche.sac, id)))); }
       }

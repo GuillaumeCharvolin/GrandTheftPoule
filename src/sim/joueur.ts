@@ -321,7 +321,7 @@ const metierPour = (m: Monde, id: IdObjet): string => (m.joueur.place && RECOLTE
 /** Ce que le joueur récolte par heure ici (la règle commune : `recolteParHeure`). */
 function recolteDuJoueurParHeure(m: Monde, id: IdObjet): number {
   const place = aSaPlace(m);
-  return recolteParHeure(place ? m.joueur.place!.place.role : null, id, place ? meilleurOutil(m.joueur.fiche.sac) : 0, m.joueur.fiche.traits, metierPour(m, id), fatigue(m));
+  return recolteParHeure(place ? m.joueur.place!.place.role : null, id, place ? meilleurOutil(m.joueur.fiche.sac) : 0, m.joueur.fiche.traits, metierPour(m, id), fatigue(m) * m.joueur.fiche.forme);
 }
 /** Ce qu'on gagnera en travaillant d'ici à… heures (après les tests, déc. 2026 : on travaillait une heure pour rien) : des récoltes
  *  (ce qui tient dans le sac), ou les œufs du chantier (s'il est prêt et que sa caisse paie). */

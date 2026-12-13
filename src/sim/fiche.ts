@@ -3,7 +3,7 @@
 import type { Pt } from './geo';
 import { nouveauSac, type Sac } from './objets';
 import { REGLAGES } from './reglages';
-import { facteurFaim } from './traits';
+import { ajouterTrait, facteurFaim } from './traits';
 
 /** Où l'on dort : un lit (chez soi, à la taverne), un abri (grange, paillasse, tente), par terre. */
 export type Lit = 'maison' | 'taverne' | 'abri' | 'terre';
@@ -14,8 +14,9 @@ export interface Prison { chez: string; jusqua: number; ou: Pt; escorte?: string
 export interface Fiche {
   /** Ce qu'il porte, et ses œufs d'or. */
   sac: Sac; bourse: number;
-  /** La faim (100 : rassasié). */
-  faim: number;
+  /** La faim (100 : rassasié) ; la forme (1 : en pleine forme ; elle baisse quand on a faim, et la récolte avec) ; depuis combien de
+   *  jours on n'a plus rien dans le ventre. */
+  faim: number; forme: number; joursAffame: number;
   /** Son épée : encore… coups avant qu'elle casse. */
   arme: number;
   /** Ses points de vie ; assommé jusqu'à… (secondes de jeu). */
@@ -37,7 +38,7 @@ export interface Fiche {
 
 /** Une fiche neuve (les points de vie se fixent ensuite, selon les traits). */
 export function nouvelleFiche(sac: Sac = nouveauSac('poches'), bourse = 0, arme = 0, traits: string[] = []): Fiche {
-  return { sac, bourse, faim: 100, arme, pv: 0, pvMax: 0, koJusqua: null, traits, pratique: {}, etoiles: {}, fauteLe: {}, conjoint: null, hautsFaits: [], fatigue: 100, mort: false };
+  return { sac, bourse, faim: 100, forme: 1, joursAffame: 0, arme, pv: 0, pvMax: 0, koJusqua: null, traits, pratique: {}, etoiles: {}, fauteLe: {}, conjoint: null, hautsFaits: [], fatigue: 100, mort: false };
 }
 
 // ─── La fatigue (la même règle pour tous) ───
@@ -57,4 +58,17 @@ export function reposer(f: Fiche, heures: number): void { f.fatigue = Math.max(f
 /** Le temps passe : on a faim (un gourmand plus vite, un sobre moins) ; on ne descend pas sous `plancher` (les bandits, décidé). */
 export function avoirFaim(f: Fiche, jours: number, plancher = 0): void {
   f.faim = Math.max(plancher, f.faim - REGLAGES.economie.faimParJour * facteurFaim(f.traits) * jours);
+}
+
+/** Affamé (plus rien dans le ventre), on marche moins vite. */
+export const effetFaim = (f: Fiche): number => (f.faim <= 0 ? REGLAGES.economie.lenteurAffame : 1);
+/** Les suites de la faim (la même règle pour tous, décidé en déc. 2026) : le ventre vide, on perd sa forme ; au bout d'un jour, on garde
+ *  le souvenir de la faim ; au bout de… jours, on en meurt. Rassasié, on se remet. Rend vrai si l'on vient d'en mourir. */
+export function souffrirDeLaFaim(f: Fiche, jours: number): boolean {
+  if (f.faim <= 0) {
+    f.joursAffame += jours; f.forme = Math.max(0.2, f.forme - 0.4 * jours);
+    if (f.joursAffame >= 1) ajouterTrait(f.traits, 'a connu la faim');
+    if (f.joursAffame >= REGLAGES.economie.joursAvantMort && !f.mort) { f.mort = true; return true; }
+  } else { f.joursAffame = Math.max(0, f.joursAffame - jours); f.forme = Math.min(1, f.forme + 0.5 * jours); }
+  return false;
 }

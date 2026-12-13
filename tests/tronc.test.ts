@@ -6,7 +6,7 @@ import { pasCache, pnjVoit } from '../src/sim/vue';
 import { pnjProche } from '../src/sim/dialogue';
 import { oublierFautes } from '../src/sim/loi';
 import { estimerTravail, travailIci } from '../src/sim/joueur';
-import { reposer, fatiguer, plafondDuLit } from '../src/sim/fiche';
+import { effetFaim, reposer, fatiguer, plafondDuLit, souffrirDeLaFaim } from '../src/sim/fiche';
 import { recolteDuSol, solA, Sol } from '../src/sim/terrain';
 import { jusqua } from '../src/sim/scenarios';
 
@@ -72,4 +72,17 @@ it("travailler : on voit ce qu'on va gagner, et rien n'est proposé qui ne rappo
   expect(e.n).toBeGreaterThanOrEqual(1);
   expect(estimerTravail(m, 9.01)!.n).toBe(0);
   void unPas;
+});
+
+it('la famine, pour tous : le ventre vide, on marche moins vite, on perd sa forme, et au bout de quelques jours on en meurt', () => {
+  const m = creerMonde();
+  for (const f of [m.joueur.fiche, m.habitants[0].fiche]) {
+    f.faim = 0;
+    expect(effetFaim(f)).toBeLessThan(1);
+    expect(souffrirDeLaFaim(f, 1)).toBe(false);
+    expect(f.forme).toBeLessThan(1);
+    expect(f.traits).toContain('a connu la faim');
+    expect(souffrirDeLaFaim(f, REGLAGES.economie.joursAvantMort)).toBe(true);
+    expect(f.mort).toBe(true);
+  }
 });

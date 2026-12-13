@@ -164,7 +164,7 @@ export function quittentUnePlaceQuiNeNourritPas(soc: Societe, habitants: Habitan
   const jour = lireHeure(horloge).jour;
   for (const h of vivants(habitants)) {
     if (['journalier', 'bandit', 'noblesse', 'garde', 'intendant', 'marchand'].includes(h.p.role)) continue;
-    if (h.eco.joursAffame < V.joursAvantDeQuitter || h.fiche.bourse >= REGLAGES.economie.journee || jour - (h.vie.placeLe ?? -99) < V.joursPourEssayer) continue;
+    if (h.fiche.joursAffame < V.joursAvantDeQuitter || h.fiche.bourse >= REGLAGES.economie.journee || jour - (h.vie.placeLe ?? -99) < V.joursPourEssayer) continue;
     const metier = h.p.role;
     quitterSaPlace(soc, habitants, eco, horloge, h, `${nom(h)} quitte sa place (${metier}, ${h.p.royaume}) : elle ne ${il(h) === 'elle' ? "la" : 'le'} nourrit plus (Quand ${il(h)} a faim depuis des jours · Si ${il(h)} n'a plus le sou · Alors ${il(h)} redevient journali${il(h) === 'elle' ? 'ère' : 'er'})`);
   }

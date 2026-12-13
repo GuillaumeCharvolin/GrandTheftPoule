@@ -27,7 +27,7 @@ export const REGLAGES = {
   /** La vue : le pas pour savoir si un mur coupe la vue (unités) ; combien de temps l'œil rouge reste au-dessus d'un témoin (secondes réelles). */
   /** La vue : le pas du regard (unités) ; l'œil rouge ; dans un buisson épais, on n'est vu (on ne voit ce qu'il y a dedans) qu'à moins de…,
    *  le buisson couvrant… autour de son centre (une règle pour tous, déc. 2026 : les bandits embusqués, le joueur qui s'y cache). */
-  vue: { pas: 0.1, oeilRouge: 4, voirDansUnBuisson: 1.0, buisson: 0.25 },
+  vue: { pas: 0.1, oeilRouge: 4, voirDansUnBuisson: 0.45, buisson: 0.25 },
   /** Le crépuscule permanent de la forêt noire. */
   foretNoire: { noirceur: 0.55 },
   /** Les lumières (déc. 2026) : la portée de leur clarté la nuit (unités) — une lanterne ou une torche, un brasero, un feu de camp, le phare. */
@@ -362,7 +362,7 @@ export const REGLAGES = {
     poursuite: 0.25,
     /** Les buissons autour du lieu d'embuscade : combien, à quelles distances du lieu (la préférée au milieu), à au moins… les uns des
      *  autres, et à au moins… du bord du chemin. La bande surgit quand sa proie passe à moins de… du lieu (au milieu des buissons). */
-    buissons: 4, buissonsA: [0.7, 0.95, 1.2], ecartBuissons: 0.6, bordDuChemin: 0.4, surgir: 0.9,
+    buissons: 4, buissonsA: [0.45, 0.6, 0.8], ecartBuissons: 0.5, bordDuChemin: 0.15, surgir: 0.9,
   },
   /** La poule : sa valeur (en jours de ponte), ce qu'un roi en offre (une part de son trésor), quand on accepte, la récompense de qui la rend ;
    *  on la voit à moins de… unités ; l'usure par jour selon qui la tient (décidé : les rois la gardent le plus longtemps). */

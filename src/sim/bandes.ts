@@ -113,7 +113,9 @@ export function avancerEmbuscades(m: Monde): void {
     for (const h of la) {
       const cible = h.vie.reaction?.cible;
       if (!cible) continue;
-      for (const o of la) if (o !== h && !o.vie.reaction?.cible) {
+      // (On ne se joint pas à la poursuite d'un fuyard : celui qui l'a pris en chasse le lâche bientôt.)
+      const fuit = cible !== 'joueur' && m.habitants.find((q) => q.p.id === cible)?.vie.reaction?.sorte === 'fuite';
+      if (!fuit) for (const o of la) if (o !== h && !o.vie.reaction?.cible) {
         if (cible === 'joueur') { o.vie.reaction = { ...h.vie.reaction!, sorte: 'combat', activite: 'attaque le naufragé', vers: [[m.joueur.x, m.joueur.y]], dernierCoup: 0 }; m.joueur.agresseurs.add(o.p.id); }
         else { const y = m.habitants.find((q) => q.p.id === cible); if (y) engager(m, o, y, h.vie.reaction!.issue ?? 'voler', `Quand un des siens se bat · Alors ${pronom(o.p)} s'y met aussi`); }
       }

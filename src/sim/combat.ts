@@ -51,7 +51,12 @@ export function reagirALAttaque(m: Monde, y: Habitant, x: Habitant | 'joueur', r
   if (combattant(y)) {
     if (x === 'joueur') y.vie.reaction = reagir(t, 'combat', [ax.x, ax.y], { activite: 'se bat', bulle: '⚔', raison }, { cible: 'joueur' });
     else engager(m, y, x, 'battre', raison, raid);
-  } else y.vie.reaction = reagir(t, 'fuite', y.couchage, { activite: 'fuit', bulle: '😱', raison: `Quand on se jette sur ${il(y) === 'elle' ? 'elle' : 'lui'} · Alors ${il(y)} s'enfuit` });
+  } else {
+    y.vie.reaction = reagir(t, 'fuite', y.couchage, { activite: 'fuit', bulle: '😱', raison: `Quand on se jette sur ${il(y) === 'elle' ? 'elle' : 'lui'} · Alors ${il(y)} s'enfuit` });
+    // Une bande ne court après qui fuit qu'un moment (la même règle que pour le joueur qui fuit : `bandes.poursuite`).
+    const r = x !== 'joueur' && x.p.role === 'bandit' ? x.vie.reaction : null;
+    if (r?.cible === y.p.id) r.jusqua = Math.min(r.jusqua, t + (REGLAGES.bandes.poursuite * REGLAGES.dureeJournee) / 24);
+  }
 }
 export const seBatContre = (h: Habitant): string | null => (h.vie.reaction?.cible && h.vie.reaction.cible !== 'joueur' ? h.vie.reaction.cible : null);
 

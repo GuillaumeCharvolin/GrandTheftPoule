@@ -143,15 +143,17 @@ export function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: 
   // Acheter à manger : après le travail, si les réserves baissent (décidé : on achète sa nourriture chez le cuisinier).
   const urgence = h.fiche.faim < E.urgence && !meilleurRepas(h.fiche.sac) && dans(PL.acheterAManger, heure);
   // Le cuisinier ne court pas acheter à manger : il mange ce qu'il fabrique (et il reste à son fourneau)… tant qu'il en reste.
-  const cuisinier = eco.boutiques.some((b) => !b.marche && b.tenanciers.includes(h) && b.recettes.some((r) => OBJETS[r.sortie].nourrit && r.sortie !== 'biere' && (b.stock[r.sortie] ?? 0) > 0));
+  // (Celui qui tient une boutique où il y a à manger y mange sur le stock, s'il y est : il n'y « achète » pas ; règle générale, après les
+  // tests de déc. 2026 : un tavernier quittait son comptoir pour aller acheter à manger… dans sa taverne, qu'il fermait en partant.)
+  const cuisinier = eco.boutiques.some((b) => !b.marche && b.tenanciers.includes(h) && b.vend.some((id) => OBJETS[id].nourrit && id !== 'biere' && (b.stock[id] ?? 0) > 0));
   if (!cuisinier && (urgence || (dans(PL.provisionsDuSoir, heure) && e.achatLe !== jour && repasDansLeSac(h.fiche.sac) < E.reserveRepas + (aLeTrait(h.fiche.traits, 'a connu la faim') ? REGLAGES.traits.reserveFaim : 0)))) {
     e.achatLe = jour;
     // La boutique la plus proche qui a de quoi manger : dans son royaume, ou tout près (en voyage, on mange où l'on est).
     // (Une boutique où quelqu'un tient le stand : après les tests de la V2, on achetait à des étals que personne ne tenait.)
-    const vendeurs = eco.boutiques.filter((b) => ((p.role === 'bandit' ? b.royaume === COMPTOIR : b.royaume === roy || roy === COMPTOIR) || dist(h, b.point) < E.procheAilleurs)
+    const vendeurs = eco.boutiques.filter((b) => !b.tenanciers.includes(h) && ((p.role === 'bandit' ? b.royaume === COMPTOIR : b.royaume === roy || roy === COMPTOIR) || dist(h, b.point) < E.procheAilleurs)
       && ouverte(b) && b.vend.some((id) => OBJETS[id].nourrit && id !== 'biere' && (b.stock[id] ?? 0) > 0));
     // Sinon (plus rien à manger chez soi, et la faim presse) : la boutique la plus proche qui en a, où qu'elle soit.
-    if (!vendeurs.length && urgence) vendeurs.push(...eco.boutiques.filter((b) => (p.role === 'bandit' ? b.royaume === COMPTOIR : permis(eco, h, b)) && ouverte(b) && b.vend.some((id) => OBJETS[id].nourrit && id !== 'biere' && (b.stock[id] ?? 0) > 0)));
+    if (!vendeurs.length && urgence) vendeurs.push(...eco.boutiques.filter((b) => !b.tenanciers.includes(h) && (p.role === 'bandit' ? b.royaume === COMPTOIR : permis(eco, h, b)) && ouverte(b) && b.vend.some((id) => OBJETS[id].nourrit && id !== 'biere' && (b.stock[id] ?? 0) > 0)));
     vendeurs.sort((a, b) => dist(h, a.point) + (a.marche ? 2 : 0) - dist(h, b.point) - (b.marche ? 2 : 0));
     const b = vendeurs.find((b) => h.fiche.bourse >= Math.min(...b.vend.filter((id) => (b.stock[id] ?? 0) > 0 && OBJETS[id].nourrit).map((id) => prixVente(eco, b, id))));
     if (b) {

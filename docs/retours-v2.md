@@ -141,3 +141,15 @@
 | T26 | journaliers | ceux des montagnes vont couper du bois en traversant le camp des bandits ; les montagnes n'ont pas de bois | le journalier récolte **à la main ce que le sol offre, au plus près de chez lui à pied** (la même règle que le joueur) |
 | T27 | travail | plein de PNJ travaillent exactement au même point | **personne ne se tient exactement sur quelqu'un** : à l'arrivée, on prend une place libre autour (comme les postes des boutiques, mais partout) |
 | T28 | travail | on peut travailler une heure sans rien obtenir | **une estimation** de ce qu'on va récolter ; ne proposer que si l'on récolte au moins une ressource |
+
+## Tests après le tronc commun (déc. 2026) — retours de l'utilisateur
+| # | Sujet | Retour | Ce qui est décidé / fait |
+|---|---|---|---|
+| T29 | économie | je n'arrive pas à vendre mon blé au moulin (« peut-être un problème plus général ») | trouvé : **les moulins n'ont plus d'argent** (les fermiers leur vendent tout le matin ; dès le 2e jour, deux moulins sur trois ont une caisse vide) — de l'équilibrage (plus tard) ; **fait** : l'écran dit pourquoi (« plus d'argent », « en a assez », « en prend n ») |
+| T30 | louée | ce qu'on y demande est presque impossible au début ; on ne comprend pas bien comment ça marche (peu d'informations claires, interface austère) | à concevoir |
+| T31 | guerre | les raids ne sont pas lisibles : les soldats trop espacés (ils devraient y aller tous ensemble) ; les habitants devraient fuir (comme devant les monstres) et alerter les gardes ; tous les gardes et les nobles devraient converger pour défendre | à faire |
+| T32 | loi | les gardes qui surveillent devraient agir s'ils voient quelque chose (un monstre, un bandit qui attaque, un raid) | à faire (une règle générale) |
+| T33 | déplacement | encore des PNJ qui font des allers-retours sur place | trouvé et corrigé : **un tavernier allait « acheter » à manger dans sa propre taverne**, qu'il fermait en quittant le comptoir (140 demi-tours en 3 jours) ; règle générale : on n'achète pas dans la boutique qu'on tient, on y mange sur le stock. Mesuré : plus d'allers-retours rapides (au plus 7 petits écarts en 3 jours) |
+| T34 | rôles | avec un poste d'importance, voir sur la carte les endroits et les gens utiles (roi : le capitaine…) | à faire |
+| T35 | vol | le trésor, la boutique, l'armurerie… ne sont toujours pas des coffres avec lesquels on peut interagir (les voler) | à concevoir |
+| T36 | embuscade | toujours pas : un seul s'embusque, on le voit, les buissons sont trop loin de la route | trouvé : les trois bandits étaient bien cachés, mais on voyait dans un buisson jusqu'à 1 unité, et le plus proche de la route était souvent à moins de 1 unité de celui qui passe (on ne voyait que lui) ; **fait** : les buissons collés à la route (0,15 à 0,3), on ne voit dans un buisson qu'en le touchant presque (0,45) ; et **une bande ne court après un fuyard qu'un quart d'heure** (la règle du joueur, pour tous ; elle le poursuivait une heure). À voir à l'éditeur : l'« Embuscade du piémont » est à plus d'une unité de la route |

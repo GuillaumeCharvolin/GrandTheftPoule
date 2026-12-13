@@ -262,14 +262,21 @@ export const prixAchat = (eco: Economie, b: Boutique, id: IdObjet): number => ac
 export const prixVente = (eco: Economie, b: Boutique, id: IdObjet): number => venteDans(eco, b.royaume, id);
 
 /** Vendre à une boutique (elle paie avec sa caisse, tant qu'elle peut). Rend combien ont été vendus. */
-export function vendreA(eco: Economie, b: Boutique, sac: Sac, bourse: { bourse: number }, id: IdObjet, n: number, gains?: { gagne: number }): number {
-  if (b.etalDuJoueur && !eco.joueurIci?.(b.point)) return 0;
+/** Combien une boutique peut encore en acheter : selon son argent, et selon ce dont elle a besoin (la même règle pour le joueur et les PNJ ;
+ *  l'écran s'en sert pour dire pourquoi elle n'achète pas). */
+export function capaciteDAchat(eco: Economie, b: Boutique, id: IdObjet): { prix: number; argent: number; besoin: number } {
   const prix = prixAchat(eco, b, id);
   // Une boutique n'achète que ce dont elle a besoin (de quoi remplir ses recettes) ; le marché, tant qu'il a de la place.
   const plafond = b.marche ? E.stockMaxMarche : besoinDe(b, id);
   // Le marchand achète avec sa bourse, en gardant de quoi manger aujourd'hui.
   const dispo = b.proprio || b.etalDuJoueur ? Math.max(0, b.caisse - E.journee) : b.caisse;
-  const k = Math.min(n, compter(sac, id), prix > 0 ? Math.floor(dispo / prix + 1e-9) : 0, Math.max(0, plafond - (b.stock[id] ?? 0)));
+  return { prix, argent: prix > 0 ? Math.floor(dispo / prix + 1e-9) : 0, besoin: Math.max(0, plafond - (b.stock[id] ?? 0)) };
+}
+
+export function vendreA(eco: Economie, b: Boutique, sac: Sac, bourse: { bourse: number }, id: IdObjet, n: number, gains?: { gagne: number }): number {
+  if (b.etalDuJoueur && !eco.joueurIci?.(b.point)) return 0;
+  const { prix, argent, besoin } = capaciteDAchat(eco, b, id);
+  const k = Math.min(n, compter(sac, id), argent, besoin);
   if (k <= 0) return 0;
   retirer(sac, id, k); b.stock[id] = (b.stock[id] ?? 0) + k;
   b.caisse -= k * prix; bourse.bourse += k * prix;

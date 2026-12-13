@@ -12,7 +12,7 @@ import { rendrePoule, vendrePoule } from '../sim/poule';
 import type { Ordres } from '../sim/ordres';
 import { adouber, marier } from '../sim/cour';
 import type { Habitant } from '../sim/habitants';
-import { manger } from '../sim/economie';
+import { capaciteDAchat, manger } from '../sim/economie';
 import { capacite, OBJETS, type IdObjet } from '../sim/objets';
 
 const POLICE = 'DejaVu Sans, sans-serif';
@@ -59,9 +59,11 @@ export class PanneauEchange {
     if (!aVendre.length) this.c.add(s.add.text(x0 + W / 2 + 8, y, "Tu n'as rien que cette boutique achète.", { fontFamily: POLICE, fontSize: '13px', color: '#9a8f7c', wordWrap: { width: W / 2 - 24 } }));
     for (const id of aVendre.slice(0, 11)) {
       const p = prixPourVendre(m, b, id), o = OBJETS[id], n = m.joueur.fiche.sac.cases.reduce((a, c) => a + (c && c.id === id ? c.n : 0), 0);
-      ligne(x0 + W / 2 + 8, y, `${o.icone} ${o.nom} ×${n} · ${oeufs(p)}`, b.caisse >= p, (k) => {
+      // (Pourquoi elle n'achète pas, dit tout de suite : plus d'argent, ou elle en a assez ; après les tests, déc. 2026.)
+      const cap = capaciteDAchat(m.economie, b, id as IdObjet), pourquoi = cap.argent < 1 ? ' (plus d\'argent)' : cap.besoin < 1 ? ' (en a assez)' : ` (en prend ${Math.min(cap.argent, cap.besoin)})`;
+      ligne(x0 + W / 2 + 8, y, `${o.icone} ${o.nom} ×${n} · ${oeufs(p)}${pourquoi}`, cap.argent >= 1 && cap.besoin >= 1, (k) => {
         const v = vendreJoueur(m, b, id as IdObjet, k);
-        this.dire(v ? `Tu vends ${v} ${nomObjet(id as IdObjet).nom} (${oeufs(v * p)}).` : "La boutique n'a plus de quoi payer, ou n'en veut plus.");
+        this.dire(v ? `Tu vends ${v} ${nomObjet(id as IdObjet).nom} (${oeufs(v * p)}).` : cap.argent < 1 ? `${b.nom} n'a plus d'argent (caisse : ${oeufs(b.caisse)}).` : `${b.nom} en a assez pour l'instant.`);
       });
       y += 28;
     }

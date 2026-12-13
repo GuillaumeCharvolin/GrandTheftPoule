@@ -19,7 +19,7 @@ it("dans un buisson épais, on n'est vu que de tout près (le joueur comme un PN
   m.joueur.x = b.x; m.joueur.y = b.y;
   // De loin : caché ; de tout près : vu.
   expect(pasCache(m.terrain, { x: b.x + 3, y: b.y }, b.x, b.y)).toBe(false);
-  expect(pasCache(m.terrain, { x: b.x + 0.5, y: b.y }, b.x, b.y)).toBe(true);
+  expect(pasCache(m.terrain, { x: b.x + 0.3, y: b.y }, b.x, b.y)).toBe(true);
   // Un PNJ qui regarde droit sur le buisson, à deux unités, ne voit pas le joueur caché dedans.
   const h = m.habitants.find((x) => x.p.role === 'garde')!;
   h.x = b.x + 2; h.y = b.y; h.regard = [-1, 0];

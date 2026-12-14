@@ -1,5 +1,6 @@
 // Les traits (v0.7, S10) : un mot qui change une règle déjà écrite. On l'a ou on ne l'a pas ; il ne se perd pas.
 // Familles : le métier (habile, élevé chez des…), le caractère (des paires de contraires), le corps, l'histoire (au passé).
+import { pluriel } from './mots';
 import { hash } from './geo';
 import { REGLAGES } from './reglages';
 
@@ -12,8 +13,6 @@ const CORPS: [string, string][] = [['fort', 'frêle']];
 /** Les métiers où l'on devient habile par la pratique. */
 export const METIERS = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'herboriste', 'meunier', 'tisserand', 'outilleur', 'armurier', 'marchand', 'tavernier'];
 
-const PLURIEL: Record<string, string> = { 'pêcheur': 'pêcheurs', marchand: 'marchands' };
-const pluriel = (m: string) => PLURIEL[m] ?? `${m}s`;
 
 /** Le nom d'un trait, tel qu'on le lit (« habile pêcheur », « élevé chez des bergers »). */
 export function nomTrait(t: string, genre: 'H' | 'F' = 'H'): string {

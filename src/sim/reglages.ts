@@ -423,7 +423,7 @@ export const REGLAGES = {
     pourCouple: 25,
   },
   /** L'ardoise : une commande dure… jours ; échue, elle revient mieux payée (de…) ; elle demande au plus… objets. */
-  ardoise: { duree: 2, mieuxPayee: 0.2, quantite: 20 },
+  ardoise: { duree: 2, mieuxPayee: 0.2, quantite: 20, /** Une petite commande (ce qu'on récolte à la main, quand une boutique en manque) : … */ petite: 5 },
   /** La bulle d'un habitant : on lit ce qu'il fait quand on est à moins de… (unités). */
   bulle: { distance: 1.2 },
   /** Distance pour agir sur quelque chose (monter sur une tour…), en unités. */

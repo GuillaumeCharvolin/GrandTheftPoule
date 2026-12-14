@@ -223,7 +223,7 @@ export function travailDeJournalier(t: Terrain, nv: Navigation, pres: Pt): Trava
 
 /** Les endroits où l'on récolte à la main ce qui est à qui veut (où l'on peut se tenir), une fois pour toutes. */
 const A_LA_MAIN = new WeakMap<Navigation, { p: Pt; quoi: IdObjet }[]>();
-function endroitsALaMain(t: Terrain, nv: Navigation): { p: Pt; quoi: IdObjet }[] {
+export function endroitsALaMain(t: Terrain, nv: Navigation): { p: Pt; quoi: IdObjet }[] {
   let l = A_LA_MAIN.get(nv);
   if (l) return l;
   l = [];

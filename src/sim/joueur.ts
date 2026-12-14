@@ -1,6 +1,7 @@
 // Ce que le joueur fait : regarder, récolter, acheter et vendre, prendre une place ou une commande sur l'ardoise,
 // dormir chez soi, lire les panneaux, fabriquer.
 import { estCapitaine, payeParLeTresor, estRoi } from './capacites';
+import { pluriel } from './mots';
 import { effetFatigue, plafondDuLit, type Lit } from './fiche';
 import { CARTE } from './donnees';
 import { acheterA, ouverte, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
@@ -19,7 +20,7 @@ import type { Habitant } from './habitants';
 import { endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
 import { recolteParHeure } from './production';
-import { recolteDuSol, Sol, solA, type BatimentPose, type Panneau, type PointDeVue } from './terrain';
+import { NOMS_SOL, RECOLTE_DU_SOL, recolteDuSol, Sol, solA, type BatimentPose, type Panneau, type PointDeVue } from './terrain';
 import { annoncer, quand, type Monde } from './monde';
 
 /** Le point de vue le plus proche, s'il est à portée de main. */
@@ -180,6 +181,32 @@ export function lireArdoise(m: Monde, royaume: string): { commandes: Commande[];
 const METIERS_DU_JOUEUR = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'outilleur', 'armurier', 'garde'];
 
 /** Pourquoi on ne peut pas prendre quelque chose sur l'ardoise (ou rien si l'on peut). */
+/** Une ligne de l'ardoise expliquée (décidé après les tests de déc. 2026 : « pas clair comment ça marche ») : ce que c'est, ce qu'on y
+ *  gagne, ce qu'il faut, et pourquoi ce n'est pas possible maintenant. */
+export function expliquer(m: Monde, a: Annonce | Commande): { titre: string; gain: string; faut: string; pasMaintenant: string | null } {
+  if ('objet' in a) {
+    const o = OBJETS[a.objet], ou = RECOLTE_DU_SOL.filter((r) => r.objet === a.objet && r.sauvage).map((r) => NOMS_SOL[r.sol]?.toLowerCase()).filter(Boolean);
+    return {
+      titre: `${o.icone} ${a.n} ${pluriel(o.nom, a.n)} pour ${a.boutique.nom}`,
+      gain: `${oeufs(a.n * a.prixUnite)} à la livraison (${oeufs(a.prixUnite)} pièce)`,
+      faut: `${ou.length ? `les récolter à la main (E, ${ou.join(' ou ')})` : 'les trouver'}, puis les lui livrer (E : commercer) avant la fin du jour ${a.echeance}`,
+      pasMaintenant: a.preneur === 'joueur' ? null : empechement(m, a),
+    };
+  }
+  if (a.sorte === 'maison') return {
+    titre: `🏠 ${a.texte}`, gain: 'un lit à toi (on y dort reposé, gratuit) et un coffre pour tes affaires',
+    faut: `${oeufs(a.prix)}, payés à la louée`, pasMaintenant: empechement(m, a),
+  };
+  const pl = a.place!;
+  return {
+    titre: `⚒ ${a.texte}`,
+    gain: payeParLeTresor(pl) ? `une paie chaque jour (${oeufs(REGLAGES.economie.paie)}), portée par le capitaine` : RECOLTE[pl.role]?.length ? `ton lieu de travail : on y récolte mieux qu'à la main (${RECOLTE[pl.role].map((id) => OBJETS[id].nom).join(', ')}), à vendre` : 'un métier, une boutique à tenir',
+    faut: [a.prix ? oeufs(a.prix) : 'rien à payer', a.exige, a.condition].filter(Boolean).join(' · '),
+    pasMaintenant: empechement(m, a),
+  };
+}
+const oeufs = (n: number): string => `${n} œuf${n > 1 ? 's' : ''} d'or`;
+
 export function empechement(m: Monde, a: Annonce | Commande): string | null {
   if (!estLaLouee(m.horloge)) return 'on prend à la louée, de 7 h à 8 h';
   if ('objet' in a) return a.preneur ? 'déjà prise' : null;

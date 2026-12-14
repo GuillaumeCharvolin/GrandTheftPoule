@@ -2,6 +2,7 @@
 // Chaque scénario prépare le monde lui-même (l'heure, la place du joueur, l'état de l'île) au lieu de compter sur la chance,
 // dit ce qu'il faut observer, et promet un résultat que `tests/scenarios.test.ts` vérifie : un scénario ne peut pas vieillir
 // sans qu'on le sache. On les lance par F2 puis L (la liste), ou par l'adresse `?scenario=…`.
+import { taverneDe } from './lieux';
 import { estCapitaine } from './capacites';
 import { armurerieDe } from './economie';
 import { idDuRoi, declarer, partir, roiDe } from './guerre';
@@ -430,6 +431,21 @@ export const SCENARIOS: Scenario[] = [
       return b ?? null;
     },
     promet: { quoi: 'creuser rapporte l\'or du butin', heures: 1, vrai: (m, b) => { if (!b) return false; const d = depotIci(m); if (!d || d !== b) return false; const avant = m.joueur.fiche.bourse; utiliserDepot(m, d); return m.joueur.fiche.bourse > avant; } },
+  },
+  {
+    id: 'louee', titre: "La louée : l'ardoise expliquée, de petites commandes dès le premier jour", systeme: 'commandes-chantiers.md',
+    observer: [
+      "C'est le premier matin, à la taverne des plaines, pendant la louée (7 h-8 h). E : lire l'ardoise.",
+      "Chaque ligne dit ce que c'est, ce qu'on y gagne, ce qu'il faut (où récolter à la main), et en orange pourquoi ce n'est pas possible maintenant.",
+      "Il y a de petites commandes faisables sans rien (quelques bûches, de la pierre) : prends-en une, récolte (E en forêt ou à la carrière), puis livre-la à la boutique (E : commercer → livrer).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 7.1);
+      const tav = m.terrain.batiments.find((b) => b.ref === taverneDe('plaines'));
+      if (tav) { m.joueur.x = tav.porte[0]; m.joueur.y = tav.porte[1] - 0.3; m.joueur.enHaut = null; }
+      return null;
+    },
+    promet: { quoi: "l'ardoise des plaines a une petite commande faisable à la main", heures: 1, vrai: (m) => m.societe.ardoise.commandes.some((c) => c.royaume === 'plaines' && c.n <= REGLAGES.ardoise.petite) },
   },
   {
     id: 'decouverte', titre: 'La carte qui se découvre : un panneau, un camp caché', systeme: 'monde.md',

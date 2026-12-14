@@ -65,7 +65,7 @@ export interface Economie {
   /** Les compteurs du diagnostic : ce qui a été récolté, fabriqué, mangé (remis à zéro par qui les lit). */
   stats: Record<string, number>;
   /** Ce qui manque à une boutique et que personne ne vend dans le royaume (ça devient une commande de l'ardoise, v0.6). */
-  besoins: { boutique: Boutique; objet: IdObjet }[];
+  besoins: { boutique: Boutique; objet: IdObjet; petite?: boolean }[];
   /** Le marchand à une place de marché : il livre les commandes de l'ardoise et en prend (v0.8 ; branché par la société). Rend ce qu'il garde pour elles. */
   surCommerce?: (h: Habitant, marche: Boutique) => Set<IdObjet>;
   /** L'impôt est levé par la tournée de l'intendant : la société s'en charge. */

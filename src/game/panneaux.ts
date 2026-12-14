@@ -3,7 +3,7 @@ import { REGLAGES } from '../sim/reglages';
 import Phaser from 'phaser';
 import type { Boutique } from '../sim/economie';
 import { type Monde } from '../sim/monde';
-import { boire, acheterJoueur, commandesDuJoueur, empechement, fabriquer, recettesDuJoueur, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur } from '../sim/joueur';
+import { boire, acheterJoueur, commandesDuJoueur, expliquer, fabriquer, recettesDuJoueur, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur } from '../sim/joueur';
 import { compter, meilleurOutil } from '../sim/objets';
 import { estLaLouee, lireHeure } from '../sim/temps';
 import { apprendreAuLieu, demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
@@ -92,38 +92,41 @@ export class PanneauArdoise {
   dessiner(): void {
     const { s, m } = this;
     this.c.removeAll(true);
-    const W = 760, H = 470, x0 = (s.scale.width - W) / 2, y0 = (s.scale.height - H) / 2;
+    const W = 880, H = 560, x0 = (s.scale.width - W) / 2, y0 = (s.scale.height - H) / 2;
     const { commandes, annonces } = lireArdoise(m, this.royaume);
     const jour = lireHeure(m.horloge).jour;
-    this.c.add(s.add.rectangle(x0, y0, W, H, 0x23272a, 0.96).setOrigin(0).setStrokeStyle(3, 0x8a6a3e));
-    this.c.add(s.add.text(x0 + 16, y0 + 12, "L'ardoise de la taverne", { fontFamily: 'DejaVu Serif, serif', fontSize: '18px', color: '#f3ecd9', fontStyle: 'bold' }));
+    this.c.add(s.add.rectangle(x0, y0, W, H, 0x23272a, 0.97).setOrigin(0).setStrokeStyle(3, 0x8a6a3e));
+    this.c.add(s.add.text(x0 + 16, y0 + 12, "📋 L'ardoise de la taverne", { fontFamily: 'DejaVu Serif, serif', fontSize: '19px', color: '#f3ecd9', fontStyle: 'bold' }));
     this.c.add(s.add.text(x0 + W - 16, y0 + 14, `ta bourse : 🥚 ${oeufs(m.joueur.fiche.bourse)}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(1, 0));
-    this.c.add(s.add.text(x0 + 16, y0 + 40, m.poule.cherchee === this.royaume ? '🐔 Le roi cherche sa poule : qui la lui rendra fera un haut fait.' : `📋 On la lit toute la journée ; les commandes et les places se prennent à la louée, chaque matin de 7 h à 8 h ${estLaLouee(m.horloge) ? '(c\'est maintenant !)' : `(il est ${Math.floor(lireHeure(m.horloge).heure)} h : reviens demain matin, ou N pour attendre)`}.`, { fontFamily: POLICE, fontSize: '12px', color: m.poule.cherchee === this.royaume ? '#f6d28a' : estLaLouee(m.horloge) ? '#9fd48a' : '#e6c98a' }));
-    const ligne = (x: number, y: number, texte: string, raison: string | null, action: () => string, largeur: number) => {
-      const t = s.add.text(x, y, texte + (raison ? `\n   (${raison})` : ''), { fontFamily: POLICE, fontSize: '13px', color: raison ? '#8f887a' : '#ffffff', backgroundColor: raison ? undefined : '#3b3f42', padding: { x: 6, y: 3 }, wordWrap: { width: largeur } });
-      if (!raison) t.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.dire(action()); this.dessiner(); });
-      else t.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.dire(`Pas maintenant : ${raison}.`));
-      this.c.add(t);
-      return t.height + 6;
+    // Comment ça marche, en une ligne (après les tests de déc. 2026 : « pas clair comment c'est censé fonctionner »).
+    this.c.add(s.add.text(x0 + 16, y0 + 40, m.poule.cherchee === this.royaume ? '🐔 Le roi cherche sa poule : qui la lui rendra fera un haut fait.'
+      : `Comment ça marche : on prend une commande ou une place ${estLaLouee(m.horloge) ? 'maintenant (c\'est la louée)' : 'à la louée, chaque matin de 7 h à 8 h'}, en cliquant dessus. Une commande : on récolte, puis on livre à la boutique (E : commercer → livrer) ; on est payé à la livraison.`,
+      { fontFamily: POLICE, fontSize: '12px', color: '#d8d0bd', wordWrap: { width: W - 32 } }));
+    // Une carte par ligne : ce que c'est, ce qu'on y gagne, ce qu'il faut, et pourquoi ce n'est pas possible maintenant.
+    const carte = (x: number, y: number, a: Parameters<typeof expliquer>[1], action: () => string, largeur: number): number => {
+      const e = expliquer(m, a), dispo = !e.pasMaintenant, prise = 'objet' in a && a.preneur === 'joueur';
+      const t1 = s.add.text(x + 8, y + 5, e.titre + (prise ? '  ✔ prise par toi' : ''), { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', fontStyle: 'bold', wordWrap: { width: largeur - 16 } });
+      const t2 = s.add.text(x + 8, y + 7 + t1.height, `💰 ${e.gain}`, { fontFamily: POLICE, fontSize: '12px', color: '#a8d89a', wordWrap: { width: largeur - 16 } });
+      const t3 = s.add.text(x + 8, y + 8 + t1.height + t2.height, `🧭 ${e.faut}`, { fontFamily: POLICE, fontSize: '12px', color: '#e6dcc4', wordWrap: { width: largeur - 16 } });
+      const t4 = s.add.text(x + 8, y + 9 + t1.height + t2.height + t3.height, prise ? '' : dispo ? '👉 cliquer pour la prendre' : `⛔ pas maintenant : ${e.pasMaintenant}`, { fontFamily: POLICE, fontSize: '12px', color: dispo ? '#f6d28a' : '#e8955a', wordWrap: { width: largeur - 16 } });
+      const h = 14 + t1.height + t2.height + t3.height + (prise ? 0 : t4.height);
+      const fond = s.add.rectangle(x, y, largeur, h, dispo && !prise ? 0x3b3f42 : 0x2c3033, 1).setOrigin(0).setStrokeStyle(1, dispo && !prise ? 0xc9a45c : 0x55524c);
+      fond.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.dire(prise ? `À livrer à ${(a as { boutique: { nom: string } }).boutique.nom}.` : dispo ? action() : `Pas maintenant : ${e.pasMaintenant}.`); this.dessiner(); });
+      this.c.add([fond, t1, t2, t3, t4]);
+      return h + 6;
     };
+    const largeur = W / 2 - 24;
     // Les commandes.
-    let y = y0 + 66;
-    this.c.add(s.add.text(x0 + 16, y, 'Les commandes', { fontFamily: POLICE, fontSize: '14px', color: '#f6d28a' })); y += 24;
+    let y = y0 + 80;
+    this.c.add(s.add.text(x0 + 16, y, 'Les commandes (récolter, livrer)', { fontFamily: POLICE, fontSize: '14px', color: '#f6d28a' })); y += 22;
     if (!commandes.length) { this.c.add(s.add.text(x0 + 16, y, 'Aucune pour le moment.', { fontFamily: POLICE, fontSize: '13px', color: '#8f887a' })); y += 22; }
-    for (const c of commandes.slice(0, 7)) {
-      const o = OBJETS[c.objet], qui = c.preneur === 'joueur' ? ' · ✔ prise par toi' : c.preneur ? ' · prise' : '';
-      const texte = `${o.icone} ${c.n} ${o.nom} pour ${c.boutique.nom} · ${oeufs(c.prixUnite)} pièce · avant la fin du jour ${c.echeance}${c.retours ? ' (revenue, mieux payée)' : ''}${qui}`;
-      y += ligne(x0 + 16, y, texte, c.preneur === 'joueur' ? null : empechement(m, c), () => (c.preneur === 'joueur' ? `À livrer à ${c.boutique.nom} : ${c.n} ${o.nom}.` : prendreSurArdoise(m, c)), W / 2 - 30);
-    }
+    for (const c of commandes.slice(0, 5)) if (y < y0 + H - 110) y += carte(x0 + 16, y, c, () => prendreSurArdoise(m, c), largeur);
     // Les annonces.
-    y = y0 + 66;
+    y = y0 + 80;
     const x1 = x0 + W / 2 + 4;
-    this.c.add(s.add.text(x1, y, 'Les annonces (places, maisons)', { fontFamily: POLICE, fontSize: '14px', color: '#f6d28a' })); y += 24;
+    this.c.add(s.add.text(x1, y, 'Les annonces (places, maisons)', { fontFamily: POLICE, fontSize: '14px', color: '#f6d28a' })); y += 22;
     if (!annonces.length) { this.c.add(s.add.text(x1, y, 'Aucune place libre, aucune maison à vendre.', { fontFamily: POLICE, fontSize: '13px', color: '#8f887a' })); y += 22; }
-    for (const a of annonces.slice(0, 8)) {
-      const texte = `${a.sorte === 'maison' ? '🏠' : '⚒'} ${a.texte}${a.prix ? ` · ${oeufs(a.prix)}` : ' · gratuit'}${a.exige ? ` · il faut ${a.exige}` : ''}`;
-      y += ligne(x1, y, texte, empechement(m, a), () => prendreSurArdoise(m, a), W / 2 - 30);
-    }
+    for (const a of annonces.slice(0, 5)) if (y < y0 + H - 150) y += carte(x1, y, a, () => prendreSurArdoise(m, a), largeur);
     // Les chantiers du royaume : ils embauchent à la louée ; on peut aussi y aller travailler (E), payé à l'heure.
     for (const c of m.societe.chantiers.liste.filter((x) => x.royaume === this.royaume).slice(0, 3)) {
       const manque = Object.entries(c.matieres).filter(([, n]) => (n ?? 0) > 0).map(([k, n]) => `${n} ${OBJETS[k as keyof typeof OBJETS].nom}`);

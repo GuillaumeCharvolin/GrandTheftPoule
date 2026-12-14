@@ -229,7 +229,7 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
     // Les autres prennent une commande qu'ils savent remplir à la main (décidé : n'importe qui peut prendre une commande).
     for (const h of presents) {
       if (h.vie.commande || h.vie.chantier) continue;
-      const c = prendreCommandePnj(soc.ardoise, soc.placeur.t, h, (p) => { const q = pointPraticable(soc.placeur.nv, p[0], p[1], 2); return !!q && !!trouverChemin(soc.placeur.nv, [h.x, h.y], q); });
+      const c = prendreCommandePnj(soc.ardoise, soc.placeur.t, soc.placeur.nv, h, (p) => { const q = pointPraticable(soc.placeur.nv, p[0], p[1], 2); return !!q && !!trouverChemin(soc.placeur.nv, [h.x, h.y], q); });
       if (!c) break;
       noter(soc, horloge, `à la louée (${ref}), ${nom(h)} prend la commande de ${c.boutique.nom} (${c.n} ${c.objet}, ${c.prixUnite} œufs d'or pièce)`);
     }

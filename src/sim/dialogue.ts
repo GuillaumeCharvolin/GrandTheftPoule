@@ -22,7 +22,8 @@ import { ordresPour, type Ordres } from './ordres';
 /** Le PNJ à qui l'on peut parler (tout près). */
 /** Quelqu'un à qui parler, devant soi : éveillé et conscient (après les tests, déc. 2026 : un assommé discutait ; un endormi ou un
  *  assommé, on peut le voler ou le frapper, pas lui parler). */
-export const pnjProche = (m: Monde): Habitant | null => { const h = quiEstDevant(m, REGLAGES.porteeAction + 0.1); return h && peutVoir(m, h) ? h : null; };
+/** (L'audit, déc. 2026 : quelqu'un dans son dos passait avant le coffre qu'on regardait ; on ne parle qu'à qui est devant soi.) */
+export const pnjProche = (m: Monde): Habitant | null => { const h = quiEstDevant(m, REGLAGES.porteeAction + 0.1, true); return h && peutVoir(m, h) ? h : null; };
 
 interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'pardon' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' }
 export interface Dialogue {
@@ -143,7 +144,7 @@ export function apprendreAuLieu(m: Monde, h: Habitant, sorte: 'intendance' | 'ca
     c.savoirs.set(`caserne:${r}`, { titre: `${r} : la caserne`, appris, lignes: [
       `${gardes.length} gardes : capitaine ${par('capitaine')} · sergents ${par('sergent')} · recrues ${par('recrue')}`,
       `${m.societe.places.filter((p) => p.reserve && p.royaume === r).length} places de réserve · pour entrer : une arme, et que le capitaine t'apprécie`,
-      'les recherchés et les bannis : personne (bientôt : la loi)',
+      `les recherchés : ${gens.concat(m.habitants.filter((x) => !x.fiche.mort && x.p.royaume !== r)).filter((x) => (x.fiche.etoiles[r] ?? 0) > 0).map((x) => `${x.p.prenom} ${x.p.nom} (${'★'.repeat(x.fiche.etoiles[r])})`).join(', ') || 'personne'}${(m.joueur.fiche.etoiles[r] ?? 0) > 0 ? ` ; et toi (${'★'.repeat(m.joueur.fiche.etoiles[r])})` : ''}`,
     ] });
     return `${h.p.prenom} te parle de la garde : c'est dans ton carnet (« Les royaumes »).`;
   }

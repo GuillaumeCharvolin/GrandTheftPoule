@@ -174,15 +174,21 @@ export function frapper(m: Monde): string {
   // Se défendre, ou frapper un recherché, n'est pas un crime.
   // (En guerre, frapper un ennemi n'est pas un crime : V2.)
   const defense = j.agresseurs.has(h.p.id) || Object.values(h.fiche.etoiles).some((n) => n > 0) || crochetsGuerre.ennemiDuJoueur(m, h);
+  // Achever quelqu'un d'assommé est toujours un meurtre, sauf un ennemi en guerre (décidé, l'audit de déc. 2026 : avant, tuer un recherché
+  // ou celui qui vous avait attaqué n'était pas un crime ; le faire tomber, si).
   if (estKo(h, t)) {
     h.fiche.mort = true; h.vie.cause = 'violence';
-    if (!defense) crime(m, 'joueur', 'meurtre', [h.x, h.y], undefined);
-    return `Tu achèves ${h.p.prenom} ${h.p.nom}. ${defense ? '' : '(un meurtre)'}`;
+    const guerre = crochetsGuerre.ennemiDuJoueur(m, h);
+    if (!guerre) crime(m, 'joueur', 'meurtre', [h.x, h.y], undefined);
+    return `Tu achèves ${h.p.prenom} ${h.p.nom}.${guerre ? '' : ' (un meurtre)'}`;
   }
   // (Fatigué, on frappe moins fort : décidé après les tests de la V2.)
   h.fiche.pv -= coupDe(j.fiche);
   if (userEpee(j.fiche)) m.evenements.push('Ton épée se brise.');
   const premier = !h.vie.reaction || h.vie.reaction.cible !== 'joueur';
+  // Le joueur garde qui fait tomber un recherché de son royaume l'arrête (décidé : comme un garde PNJ).
+  const pl = j.place?.place;
+  if (h.fiche.pv <= 0 && pl?.role === 'garde' && (h.fiche.etoiles[pl.royaume] ?? 0) > 0) { arreter(m, 'joueur', h, pl.royaume); return `Tu arrêtes ${h.p.prenom} : une nuit au cachot.`; }
   if (h.fiche.pv <= 0) { assommer(h, t); if (h.p.role === 'bandit' && h.p.grade === 'chef') hautFait(m, 'a vaincu un chef de bande'); if (!defense && premier) crime(m, 'joueur', 'agression', [h.x, h.y], undefined); return `${h.p.prenom} tombe, assommé${accord(h.p)}.`; }
   // La riposte, la fuite, ou la surprise (la même règle que pour un coup de PNJ : `reagirALAttaque`).
   reagirALAttaque(m, h, 'joueur', false);
@@ -232,6 +238,14 @@ export function combatsDuJoueur(m: Monde): void {
     if (g.fiche.mort || estKo(g, t) || r?.sorte !== 'arrestation') continue;
     if (Math.hypot(g.x - j.x, g.y - j.y) <= L.contactSommation) { m.sommation = { garde: g.p.id, royaume: g.p.royaume }; r.activite = 'somme le naufragé de se rendre'; break; }
   }
+}
+
+/** Arrêter un recherché tombé (un garde PNJ ou le joueur garde) : une nuit au cachot (assommé jusqu'au matin), il n'est plus recherché. */
+export function arreter(m: Monde, garde: Habitant | 'joueur', y: Habitant, r: string): void {
+  assommer(y, m.horloge.t, 12);
+  if (y.fiche.etoiles[r]) { y.fiche.etoiles[r] = 0; m.societe.loi.stats.arrestations++; }
+  noter(m, `${garde === 'joueur' ? 'le naufragé' : `${garde.p.prenom} ${garde.p.nom}`} (garde, ${r}) arrête ${y.p.prenom} ${y.p.nom} : une nuit au cachot`);
+  for (const h of m.habitants) if (h.vie.reaction?.cible === y.p.id) h.vie.reaction = null;
 }
 
 /** Le joueur tombe : par un garde, le cachot ; par des bandits, ils le volent ; dans tous les cas, il revient à lui plus tard. */

@@ -14,6 +14,7 @@ import { adouber, marier } from '../sim/cour';
 import type { Habitant } from '../sim/habitants';
 import { capaciteDAchat, manger } from '../sim/economie';
 import { capacite, OBJETS, type IdObjet } from '../sim/objets';
+import { poserDans, prendreDans, type Contenant } from '../sim/contenants';
 
 const POLICE = 'DejaVu Sans, sans-serif';
 /** Un montant en œufs d'or (décidé : un œuf ne se coupe pas ; les grands nombres avec une espace : 12 500). */
@@ -76,6 +77,56 @@ export class PanneauEchange {
         this.dire(k ? `Tu livres ${k} ${o.nom} (${oeufs(k * c.prixUnite)}).${c.n > 0 ? ` Il en manque encore ${c.n}.` : ' Commande remplie !'}` : "La boutique n'a plus de quoi payer.");
       });
       yc -= 28;
+    }
+    this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, 'E ou Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
+  }
+}
+
+/** Un contenant (l'audit, déc. 2026) : un coffre, une réserve, son étal, une tombe. À gauche ton sac (clic : poser), à droite ce qu'il
+ *  garde (clic : prendre) ; clic : 1 (l'or : 10) ; Maj + clic : tout. Ce qui n'est pas à toi : on ne peut qu'y prendre (un vol). */
+export class PanneauContenant {
+  private c: Phaser.GameObjects.Container;
+  constructor(private s: Phaser.Scene, private m: Monde, readonly ct: Contenant, private dire: (t: string) => void) {
+    this.c = s.add.container(0, 0).setDepth(50);
+    this.dessiner();
+  }
+  fermer(): void { this.c.destroy(); }
+  dessiner(): void {
+    const { s, m, ct } = this;
+    this.c.removeAll(true);
+    const W = 660, H = 460, x0 = (s.scale.width - W) / 2, y0 = (s.scale.height - H) / 2;
+    this.c.add(s.add.rectangle(x0, y0, W, H, 0x2b2116, 0.94).setOrigin(0).setStrokeStyle(2, ct.aMoi ? 0xc9b98f : 0xd96b5a));
+    this.c.add(s.add.text(x0 + 16, y0 + 12, ct.nom[0].toUpperCase() + ct.nom.slice(1), { fontFamily: 'DejaVu Serif, serif', fontSize: '18px', color: '#f6d28a', fontStyle: 'bold' }));
+    this.c.add(s.add.text(x0 + W - 16, y0 + 14, `ta bourse : 🥚 ${oeufs(m.joueur.fiche.bourse)}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(1, 0));
+    this.c.add(s.add.text(x0 + 16, y0 + 40, ct.aMoi ? 'C\'est à toi : prends et pose ce que tu veux (clic : 1, l\'or par 10 · Maj + clic : tout).' : "⚠ Ce n'est pas à toi : y prendre est un vol (si on te voit, on le saura).", { fontFamily: POLICE, fontSize: '13px', color: ct.aMoi ? '#c9b98f' : '#ff9a8a' }));
+    const ligne = (x: number, y: number, texte: string, ok: boolean, action: (tout: boolean) => string) => {
+      const t = s.add.text(x, y, texte, { fontFamily: POLICE, fontSize: '14px', color: ok ? '#ffffff' : '#7d7466', backgroundColor: ok ? '#3d3022' : undefined, padding: { x: 6, y: 3 } });
+      if (ok) t.setInteractive({ useHandCursor: true }).on('pointerdown', (p: Phaser.Input.Pointer) => { this.dire(action(p.event.shiftKey)); this.dessiner(); });
+      this.c.add(t);
+    };
+    const titre = (x: number, texte: string) => this.c.add(s.add.text(x, y0 + 66, texte, { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
+    const gauche = x0 + 16, droite = x0 + W / 2 + 8;
+    titre(gauche, ct.poser || ct.poserOr ? 'Ton sac (clic : poser)' : 'Ton sac');
+    titre(droite, `${ct.nom} (clic : prendre)`);
+    // Ton sac.
+    let y = y0 + 90;
+    const j = m.joueur, tien = [...new Set(j.fiche.sac.cases.filter((x) => x).map((x) => x!.id))];
+    if (ct.poserOr && j.fiche.bourse > 0) { ligne(gauche, y, `🥚 tes œufs d'or (${oeufs(j.fiche.bourse)})`, true, (tout) => poserDans(m, ct, 'oeufs', tout ? j.fiche.bourse : 10)); y += 28; }
+    if (!tien.length) this.c.add(s.add.text(gauche, y, 'Ton sac est vide.', { fontFamily: POLICE, fontSize: '13px', color: '#9a8f7c' }));
+    for (const id of tien.slice(0, 10)) {
+      const o = OBJETS[id], n = compter(j.fiche.sac, id);
+      ligne(gauche, y, `${o.icone} ${o.nom} ×${n}`, ct.poser && id !== 'poule', (tout) => poserDans(m, ct, id, tout ? n : 1));
+      y += 28;
+    }
+    // Ce qu'il garde.
+    y = y0 + 90;
+    const or = ct.oeufs(), objets = ct.objets();
+    if (or > 0) { ligne(droite, y, `🥚 ${oeufs(or)}`, true, (tout) => prendreDans(m, ct, 'oeufs', tout ? or : 10)); y += 28; }
+    if (!or && !objets.length) this.c.add(s.add.text(droite, y, 'Vide.', { fontFamily: POLICE, fontSize: '13px', color: '#9a8f7c' }));
+    for (const [id, n] of objets.slice(0, 10)) {
+      const o = OBJETS[id];
+      ligne(droite, y, `${o.icone} ${o.nom} ×${n}`, true, (tout) => prendreDans(m, ct, id, tout ? n : 1));
+      y += 28;
     }
     this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, 'E ou Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
   }

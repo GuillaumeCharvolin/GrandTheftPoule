@@ -11,11 +11,12 @@ import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
 import { unPas, type Monde } from './monde';
 import { ajouter, compter, retirer } from './objets';
-import { depotIci, lirePanneau, porteFermee, recolteIci, utiliserDepot } from './joueur';
+import { depotIci, lirePanneau, porteFermee, recolteIci, travailIci, utiliserDepot } from './joueur';
+import { deReserve } from './contenants';
 import { devenir } from './ordres';
 import { depotDeLaPoule, donner } from './poule';
 import { REGLAGES } from './reglages';
-import { quitterSaPlace } from './societe';
+import { donnerPlaceAuJoueur, quitterSaPlace } from './societe';
 import { batir, commencerTournees, projetsDuRoi } from './societe/pouvoir';
 import { lireHeure } from './temps';
 import { pointPraticable, trouverChemin } from './chemins';
@@ -485,6 +486,37 @@ export const SCENARIOS: Scenario[] = [
       return `${g.p.id}|${x.id}`;
     },
     promet: { quoi: 'le garde du guet va combattre le monstre (ou l\'a déjà tué)', heures: 1, vrai: (m, ids) => { const [id, n] = String(ids).split('|'); return m.habitants.some((h) => h.p.id === id && h.vie.reaction?.monstre !== undefined && !h.vie.reaction.prevenir) || !monstresDe(m).some((q) => q.id === Number(n)); } },
+  },
+  {
+    id: 'roi-tresor', titre: 'Roi : ton trésor, ton château, les saisies', systeme: 'loi.md',
+    observer: [
+      "Tu es roi des plaines, au fond du château, devant le coffre du trésor. E : l'ouvrir — c'est à toi : tu prends et tu poses ce que tu veux (clic : 10 œufs, Maj + clic : tout), ce n'est pas un vol.",
+      "Même panneau pour ton coffre (chez toi, ou chez ton conjoint), ton étal, l'armurerie (au capitaine), le coffre des saisies de la caserne : on choisit ce qu'on prend et ce qu'on pose.",
+      "Le château est ton logement : la nuit, sa porte t'est ouverte, et tu peux y dormir (E près de la porte).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 10);
+      devenir(m, 'roi', 'plaines');
+      const t = reserves(m).find((x) => x.royaume === 'plaines')!;
+      m.joueur.x = t.point[0]; m.joueur.y = t.point[1] + 0.1; m.joueur.enHaut = null;
+      return null;
+    },
+    promet: { quoi: 'le trésor est à toi (y prendre n\'est pas un vol)', heures: 1, vrai: (m) => deReserve(m, reserves(m).find((x) => x.royaume === 'plaines')!).aMoi },
+  },
+  {
+    id: 'collegue', titre: 'Outilleur : tu travailles avec tes collègues', systeme: 'economie.md',
+    observer: [
+      "Tu as la place d'outilleur des plaines ; tu es à ton poste, dans l'atelier. E : travailler (jusqu'à une heure choisie).",
+      "Tes heures comptent comme celles de tes collègues : tu tiens la boutique (on t'achète), on fabrique ; en t'arrêtant, tu prends ta part de la caisse.",
+      "La caisse et le stock de l'atelier sont aussi à toi : au fond de l'atelier, E les ouvre sans que ce soit un vol.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 8.5);
+      donnerPlaceAuJoueur(m.societe, m.societe.places.find((p) => p.role === 'outilleur' && p.royaume === 'plaines')!);
+      m.joueur.x = m.joueur.place!.point[0]; m.joueur.y = m.joueur.place!.point[1]; m.joueur.enHaut = null;
+      return null;
+    },
+    promet: { quoi: 'on peut travailler à sa boutique', heures: 1, vrai: (m) => travailIci(m)?.sorte === 'boutique' },
   },
   {
     id: 'decouverte', titre: 'La carte qui se découvre : un panneau, un camp caché', systeme: 'monde.md',

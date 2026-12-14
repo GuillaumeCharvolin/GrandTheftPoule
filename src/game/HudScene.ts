@@ -12,7 +12,8 @@ import { abriIci, pourquoiLent, reperesDuRole, travailIci, commencerTravail, est
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
-import { oeufs, PanneauArdoise, PanneauChoix, PanneauListe, PanneauDialogue, PanneauEchange, PanneauFabriquer, PanneauSac } from './panneaux';
+import { oeufs, PanneauArdoise, PanneauChoix, PanneauListe, PanneauContenant, PanneauDialogue, PanneauEchange, PanneauFabriquer, PanneauSac } from './panneaux';
+import type { Contenant } from '../sim/contenants';
 import { fuir, seRendre } from '../sim/loi';
 import { repondreEmbuscade } from '../sim/bandes';
 import type { Habitant } from '../sim/habitants';
@@ -44,6 +45,7 @@ export class HudScene extends Phaser.Scene {
   private messages!: Phaser.GameObjects.Text;
   private journal: { t: string; jusqua: number }[] = [];
   echange?: PanneauEchange;
+  contenant?: PanneauContenant;
   sac?: PanneauSac;
   ardoise?: PanneauArdoise;
   dialogue?: PanneauDialogue;
@@ -300,6 +302,12 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
+  /** Ouvrir un contenant (un coffre, une réserve, son étal, une tombe) : prendre, poser. */
+  ouvrirContenant(c: Contenant): void {
+    this.fermerPanneaux();
+    this.contenant = new PanneauContenant(this, this.monde, c, (t) => this.dire(t));
+  }
+
   ouvrirEchange(b: Boutique): void {
     this.fermerPanneaux();
     this.echange = new PanneauEchange(this, this.monde, b, (t) => this.dire(t));
@@ -307,6 +315,7 @@ export class HudScene extends Phaser.Scene {
 
   fermerPanneaux(): void {
     this.echange?.fermer(); this.echange = undefined;
+    this.contenant?.fermer(); this.contenant = undefined;
     this.sac?.fermer(); this.sac = undefined;
     this.ardoise?.fermer(); this.ardoise = undefined;
     this.dialogue?.fermer(); this.dialogue = undefined;
@@ -331,10 +340,10 @@ export class HudScene extends Phaser.Scene {
     if (h < 22) durees.push(["jusqu'à la nuit (22 h)", 22]);
     const choix: { texte: string; faire: () => void }[] = [];
     for (const [texte, heure] of durees) { const e = estimerTravail(this.monde, heure); if (e && e.n >= 1) choix.push({ texte: `${texte} : ≈ ${e.n} ${e.quoi}`, faire: aller(heure) }); }
-    if (!choix.length) { const e = estimerTravail(this.monde, durees.at(-1)![1]); this.dire(w.sorte === 'chantier' ? `Le chantier ne te paierait rien aujourd'hui (${e && e.n === 0 ? 'il attend ses matières, ou sa caisse est vide' : 'il est trop tard'}).` : `Ici, tu ne récolterais rien d'ici ${durees.at(-1)![1]} h (${OBJETS[w.id].nom} : trop lent à la main, ou ton sac est plein).`); return; }
+    if (!choix.length) { const e = estimerTravail(this.monde, durees.at(-1)![1]); this.dire(w.sorte === 'boutique' ? 'Il est trop tard pour travailler aujourd\'hui.' : w.sorte === 'chantier' ? `Le chantier ne te paierait rien aujourd'hui (${e && e.n === 0 ? 'il attend ses matières, ou sa caisse est vide' : 'il est trop tard'}).` : `Ici, tu ne récolterais rien d'ici ${durees.at(-1)![1]} h (${OBJETS[w.id].nom} : trop lent à la main, ou ton sac est plein).`); return; }
     choix.push({ texte: 'Fermer', faire: () => this.fermerPanneaux() });
-    this.attente = new PanneauChoix(this, w.sorte === 'chantier' ? `🔨 Travailler au chantier (${w.c.nom})` : `⛏ Récolter ici (${OBJETS[w.id].nom})`,
-      `Le temps file pendant que tu travailles (≈ : ce que tu y gagneras).${w.sorte === 'chantier' ? ` ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure, payés sur place.` : ''} Fatigué, on travaille moins bien.`, choix);
+    this.attente = new PanneauChoix(this, w.sorte === 'boutique' ? `⚒ Travailler à ${w.b.nom}` : w.sorte === 'chantier' ? `🔨 Travailler au chantier (${w.c.nom})` : `⛏ Récolter ici (${OBJETS[w.id].nom})`,
+      `Le temps file pendant que tu travailles (≈ : ce que tu y gagneras).${w.sorte === 'chantier' ? ` ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure, payés sur place.` : w.sorte === 'boutique' ? ' Tu tiens la boutique avec tes collègues (on t’achète, on fabrique) ; en t\'arrêtant, tu prends ta part de la caisse selon tes heures.' : ''} Fatigué, on travaille moins bien.`, choix);
   }
   /** La taverne : un lit pour la nuit. */
   prendreUnLit(royaume: string): void { this.fermerPanneaux(); this.dire(dormirALaTaverne(this.monde, royaume)); }
@@ -361,7 +370,7 @@ export class HudScene extends Phaser.Scene {
     ]);
   }
 
-  get panneauOuvert(): boolean { return !!(this.echange || this.sac || this.ardoise || this.dialogue || this.carnet || this.fabrique || this.attente || this.scenarios || this.pause); }
+  get panneauOuvert(): boolean { return !!(this.echange || this.contenant || this.sac || this.ardoise || this.dialogue || this.carnet || this.fabrique || this.attente || this.scenarios || this.pause); }
   /** Le jeu est-il en pause ? (le monde s'arrête) */
   get enPause(): boolean { return !!this.pause; }
   private pause?: PanneauChoix;

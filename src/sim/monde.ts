@@ -51,7 +51,7 @@ export interface Monde {
     /** La fatigue (100 : reposé ; décidé après les tests de la V2), le lit de la nuit, l'ivresse (en bières). */
     ivresse: number;
     /** Un travail en cours (le temps file : récolter, ou travailler au chantier, jusqu'à une heure choisie). */
-    travail?: { sorte: 'recolte' | 'chantier'; id?: IdObjet; chantier?: number; progres: number; gain: number; arret?: string } | null;
+    travail?: { sorte: 'recolte' | 'chantier' | 'boutique'; id?: IdObjet; chantier?: number; boutique?: string; progres: number; gain: number; arret?: string } | null;
     /** Les portes de maisons qu'il a crochetées (jusqu'à quand elles restent ouvertes pour lui) ; ce qu'il est en train de faire (l'écran le dit). */
     crochetees?: Record<string, number>; occupation?: string | null;
     /** Le chantier où il travaille, tant qu'il tient E : l'heure en cours. */

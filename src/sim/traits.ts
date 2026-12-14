@@ -35,14 +35,14 @@ export function effetTrait(t: string): string {
   const E: Record<string, string> = {
     travailleur: 'produit plus', paresseux: 'produit moins',
     'économe': "ne boit pas sa paie ; achète une maison plus tôt", 'dépensier': 'boit sa paie ; met plus longtemps à acheter une maison',
-    courageux: 'se défend (bientôt : le combat)', peureux: 'fuit (bientôt : le combat)',
-    'honnête': 'résiste à la misère (bientôt : les bandits)', 'sans scrupules': 'cède plus vite à la misère (bientôt : les bandits)',
+    courageux: 'tient tête aux monstres et aux bandits, supporte mieux la peur de garder la poule', peureux: 'fuit plutôt que de se battre, et garde mal la poule',
+    'honnête': 'résiste longtemps à la misère avant de rejoindre les bandits', 'sans scrupules': 'rejoint plus vite les bandits quand la misère dure',
     sociable: "se lie plus vite, et apprécie un peu tout le monde", solitaire: 'se lie lentement',
     ambitieux: 'vise les meilleures places', casanier: 'ne quitte jamais son royaume',
     gourmand: 'mange plus', sobre: 'mange moins',
-    fort: 'se bat et porte mieux (bientôt : le combat)', 'frêle': 'se bat et porte moins bien (bientôt : le combat)',
+    fort: 'plus de vie, frappe plus fort, tient tête aux monstres', 'frêle': 'moins de vie',
     vieux: 'produit un peu moins',
-    'a connu la faim': 'garde toujours des réserves de nourriture', 'a été ruiné': 'négocie mieux (bientôt : le commerce)',
+    'a connu la faim': 'garde toujours des réserves de nourriture', 'a été ruiné': 'en garde le souvenir',
     'a été bandit': 'les gardes s’en méfient, les bandits l’apprécient', 'a perdu son conjoint': 'se remet difficilement en couple',
   };
   return E[t] ?? '';

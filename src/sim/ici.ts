@@ -3,7 +3,8 @@
 // et le texte pouvait annoncer une chose pendant que E en faisait une autre).
 import type { Boutique } from './economie';
 import type { Depot } from './depots';
-import { reserveIci, texteReserve, type Reserve } from './reserves';
+import { reserveIci } from './reserves';
+import { deDepot, deEtal, deReserve, type Contenant } from './contenants';
 import type { Habitant } from './habitants';
 import type { Monde } from './monde';
 import type { BatimentPose, Panneau, PointDeVue } from './terrain';
@@ -11,7 +12,7 @@ import type { Chantier } from './chantiers';
 import { pnjProche } from './dialogue';
 import {
   abriIci, aSaPlace, boutiqueFermeeProche, boutiqueProche, chantierIci, depotIci, heuresDe, maisonIci, panneauProche, pointDeVueProche,
-  porteFermeeIci, recolteIci, sonEtalIci, surLaCible, taverneIci, texteChantier, texteDepot,
+  porteFermeeIci, recolteIci, sonEtalIci, surLaCible, taverneIci, texteChantier, texteDepot, travailIci,
 } from './joueur';
 import { OBJETS } from './objets';
 import { estLaLouee, texteHeure } from './temps';
@@ -22,9 +23,8 @@ export type ActionE =
   | { sorte: 'monter'; pv: PointDeVue | null }
   | { sorte: 'panneau'; p: Panneau }
   | { sorte: 'ardoise'; royaume: string }
-  | { sorte: 'depot'; d: Depot }
-  | { sorte: 'reserve'; r: Reserve }
-  | { sorte: 'etal'; b: Boutique }
+  | { sorte: 'depot'; d: Depot } // un butin à creuser, la poule abandonnée
+  | { sorte: 'ouvrir'; c: Contenant } // un coffre, une réserve, son étal, une tombe : prendre, poser
   | { sorte: 'travailler' } // une récolte ou un chantier (le panneau du travail dit ce qu'on y gagnera)
   | { sorte: 'crocheter'; b: BatimentPose }
   | { sorte: 'dormir'; maison: string }
@@ -68,15 +68,14 @@ export function ici(m: Monde): Ici {
   if (pan) return avec({ sorte: 'panneau', p: pan }, `E : lire le panneau (${pan.nom})`);
   // Un coffre (un point précis) passe avant l'ardoise (toute la taverne).
   const d = depotIci(m);
-  if (d) return avec({ sorte: 'depot', d }, texteDepot(m, d), d.sorte === 'coffre' && d.proprietaire !== 'joueur');
-  const rs = reserveIci(m);
-  if (rs) return avec({ sorte: 'reserve', r: rs }, texteReserve(m, rs), true);
+  if (d && (d.sorte === 'butin' || m.economie.pouleChez === `depot:${d.n}`)) return avec({ sorte: 'depot', d }, texteDepot(d));
+  const rs = reserveIci(m), et = sonEtalIci(m);
+  const c = d ? deDepot(m, d) : rs ? deReserve(m, rs) : et ? deEtal(et) : null;
+  if (c) return avec({ sorte: 'ouvrir', c }, texteContenant(c), !c.aMoi);
   const tav = taverneIci(m);
   if (tav) return avec({ sorte: 'ardoise', royaume: tav }, `E : lire l'ardoise${estLaLouee(m.horloge) ? " (c'est la louée : on peut prendre)" : ''}`);
-  const etal = sonEtalIci(m);
-  if (etal) return avec({ sorte: 'etal', b: etal }, `E : ton étal (${Object.values(etal.stock).reduce((x, n) => x + (n ?? 0), 0)} objets) — poser ta marchandise, ou la reprendre ; on t'achète quand tu es là`);
-  const c: Chantier | null = chantierIci(m);
-  if (c) return avec({ sorte: 'travailler' }, texteChantier(m, c));
+  const ch: Chantier | null = chantierIci(m);
+  if (ch) return avec({ sorte: 'travailler' }, texteChantier(m, ch));
   const pf = porteFermeeIci(m);
   if (pf) return avec({ sorte: 'crocheter', b: pf }, `🔒 ${pf.nom} : fermée (personne dedans, ou la nuit) — E : crocheter la porte (bruyant, un moment)`, true);
   const maison = maisonIci(m);
@@ -85,6 +84,8 @@ export function ici(m: Monde): Ici {
   if (abri) return avec({ sorte: 'dormirAbri' }, `E : dormir ici, à l'abri (${abri.nom} : gratuit, mieux que par terre)`);
   const b = boutiqueProche(m);
   if (b) return avec({ sorte: 'commercer', b }, `E : commercer (${b.nom}) · ouvert ${heuresDe(b)}`);
+  const w = travailIci(m);
+  if (w?.sorte === 'boutique') return avec({ sorte: 'travailler' }, `E : travailler à ${w.b.nom} (avec tes collègues ; ta part de la caisse selon tes heures)`);
   const rc = recolteIci(m);
   if (rc) return avec({ sorte: 'travailler' }, `E : travailler ici (récolter ${OBJETS[rc].nom}, ${aSaPlace(m) ? j.place!.nom : 'à la main, lentement'})`);
   // Rien pour E : ce qu'on peut faire d'autre (voler, frapper), sinon où l'on est.
@@ -92,4 +93,11 @@ export function ici(m: Monde): Ici {
   const f = boutiqueFermeeProche(m);
   if (f) return { e: null, texte: `🔒 ${f.nom} : personne au comptoir pour l'instant (ouvert ${heuresDe(f)})`, risque: false };
   return { e: null, texte: batimentIci(m), risque: false };
+}
+
+/** Ce que dit l'écran devant un contenant : ce qu'il garde, et si y prendre est un vol. */
+export function texteContenant(c: Contenant): string {
+  const n = c.objets().reduce((a, [, k]) => a + k, 0), o = c.oeufs();
+  const quoi = [o > 0 ? `${o} œufs d'or` : '', n > 0 ? `${n} objets` : ''].filter(Boolean).join(', ') || 'vide';
+  return c.aMoi ? `E : ouvrir ${c.nom} (${quoi}) — prendre, poser` : `E : fouiller ${c.nom} (${quoi}) — ce n'est pas à toi : y prendre est un vol`;
 }

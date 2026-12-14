@@ -5,7 +5,7 @@
 import { accord, pronom } from './mots';
 import type { Pt } from './geo';
 import { librePourUneMission, nom, peutAgir, placer, type Habitant } from './habitants';
-import { assommer, crime, estKo, forceDe, noter } from './loi';
+import { arreter, crime, estKo, forceDe, noter } from './loi';
 import { engager, quandIlTombe } from './combat';
 import { AU_CONTACT, confier, reagir, suivre } from './cerveau';
 import { CAMPS_DE_LA_CARTE, endroit, ROYAUMES_DE_LA_CARTE } from './lieux';
@@ -248,18 +248,11 @@ export function repondreEmbuscade(m: Monde, choix: 'payer' | 'battre' | 'fuir'):
 
 // Quand quelqu'un tombe : la bande vole sa victime ; les gardes emmènent le recherché au cachot.
 quandIlTombe.push((m, x, y, issue) => {
-  const t = m.horloge.t;
   if (issue === 'voler' && x.p.role === 'bandit') {
     const k = Math.floor(y.fiche.bourse * B.butin); y.fiche.bourse -= k; x.fiche.bourse += k;
     noter(m, `embuscade : ${nom(y)} tombe, ${nom(x)} lui prend ${k} œufs d'or`);
     const cle = `${x.p.maison}|${y.p.royaume}`; m.societe.guerre.embuscades[cle] = (m.societe.guerre.embuscades[cle] ?? 0) + 1;
     for (const h of m.habitants) if (h.vie.reaction?.cible === y.p.id && h.vie.reaction.issue === 'voler') h.vie.reaction = null;
   }
-  if (issue === 'arreter' && x.p.role === 'garde') {
-    const r = x.p.royaume;
-    assommer(y, t, 12);
-    if (y.fiche.etoiles[r]) { y.fiche.etoiles[r] = 0; m.societe.loi.stats.arrestations++; }
-    noter(m, `${nom(x)} (garde, ${r}) arrête ${nom(y)} : une nuit au cachot`);
-    for (const h of m.habitants) if (h.vie.reaction?.cible === y.p.id) h.vie.reaction = null;
-  }
+  if (issue === 'arreter' && x.p.role === 'garde') arreter(m, x, y, x.p.royaume);
 });

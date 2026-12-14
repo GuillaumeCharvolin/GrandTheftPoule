@@ -21,6 +21,10 @@
 - **Restent connus** : les caisses des moulins vides (l'équilibrage, plus tard) ; « l'embuscade du piémont » est à plus d'une unité de la route (la carte : à déplacer avec l'éditeur) ; seul le joueur fouille les réserves.
 - **Suite** : l'utilisateur rejoue ; puis les nouveautés (ci-dessous).
 
+## L'audit du jeu côté joueur (14/12) : FAIT, en ligne (`docs/audit-gameplay.md`)
+- À qui c'est, un seul panneau pour les contenants, le foyer, le collègue en boutique, achever = meurtre, E devant soi, les saisies, les textes. **Restent** (notés dans l'audit) : le conjoint qui vient vivre avec soi, les places jamais pour le joueur, donner de la main à la main, agrandir sa maison.
+- **Les grands chantiers suivants** (dit par l'utilisateur, 14/12) : **le carnet et les informations**, puis peut-être **les graphismes et des retouches de la carte**, puis **l'économie** ; alors **la v1**.
+
 ## Ensuite (décidé par l'utilisateur, avant l'audit complet : l'ordre sera peut-être revu)
 1. **L'audit du carnet** (avec l'utilisateur : le carnet est revenu à l'ancien, la carte y est redevenue petite).
 2. **L'audit des journées des PNJ** (« la phase schedule » : les horaires des marchands, des gardes, etc.).

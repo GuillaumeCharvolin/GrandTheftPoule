@@ -4,7 +4,7 @@ import { estCapitaine, payeParLeTresor, estRoi } from './capacites';
 import { pluriel } from './mots';
 import { effetFatigue, plafondDuLit, type Lit } from './fiche';
 import { CARTE } from './donnees';
-import { acheterA, ouverte, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
+import { acheterA, ouverte, partDe, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
 import { livrer, prendreCommandeJoueur, type Commande } from './ardoise';
 import { annonces, donnerPlaceAuJoueur, maisonA, personne, TAVERNES, type Annonce } from './societe';
 import { ajouter, changerDeSac, compter, meilleurOutil, OBJETS, place, retirer, type IdObjet, type TailleSac } from './objets';
@@ -13,7 +13,7 @@ import { effetTrait, nomTrait, pratiquer } from './traits';
 import { noterJournal, voir, voirZone } from './carnet';
 import { acte } from './relations';
 import { cibleProche, crime, estBanni, estKo, temoins, volIci } from './loi';
-import { coffreDe, prendre as prendreAuDepot, ranger, type Depot } from './depots';
+import { coffreDe, prendre as prendreAuDepot, type Depot } from './depots';
 import { donner } from './poule';
 import { manque as manqueAuChantier, pret as pretChantier, travaillerUneHeure, type Chantier } from './chantiers';
 import type { Habitant } from './habitants';
@@ -21,6 +21,7 @@ import { caserneDe, endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
 import type { Pt } from './geo';
 import { gardeUneReserve, reserves } from './reserves';
+import { foyer, saBoutique, travailleDans } from './propriete';
 import { recolteParHeure } from './production';
 import { NOMS_SOL, RECOLTE_DU_SOL, recolteDuSol, Sol, solA, type BatimentPose, type Panneau, type PointDeVue } from './terrain';
 import { annoncer, quand, type Monde } from './monde';
@@ -255,13 +256,14 @@ export function livrerJoueur(m: Monde, c: Commande): number {
 }
 
 /** Sa maison, si l'on est devant (ou dedans). */
+/** Chez soi, si l'on est devant (ou dedans) : son foyer (sa maison, celle de son conjoint, le logement de sa place : `propriete.ts`). */
 export function maisonIci(m: Monde): string | null {
-  const ma = maisonA(m.societe, 'joueur');
-  if (!ma) return null;
-  const b = m.terrain.batiments.find((x) => x.ref === ma.id);
-  if (!b) return null;
   const { x, y } = m.joueur;
-  return (Math.abs(x - b.x) <= b.w / 2 + 0.1 && Math.abs(y - b.y) <= b.h / 2 + 0.1) || Math.hypot(x - b.porte[0], y - b.porte[1]) < 0.5 ? ma.nom : null;
+  for (const ref of foyer(m)) {
+    const b = m.terrain.batiments.find((z) => z.ref === ref);
+    if (b && ((Math.abs(x - b.x) <= b.w / 2 + 0.1 && Math.abs(y - b.y) <= b.h / 2 + 0.1) || Math.hypot(x - b.porte[0], y - b.porte[1]) < 0.5)) return m.societe.maisons.find((z) => z.id === ref)?.nom ?? b.nom;
+  }
+  return null;
 }
 
 /** Dormir chez soi jusqu'au matin (on se repose : la vie se soigne en dormant, décidé). */
@@ -311,9 +313,12 @@ export const fatigue = (m: Monde): number => effetFatigue(m.joueur.fiche);
 
 // ─── Travailler (décidé après les tests de la V2 : une seule règle pour récolter et fabriquer : le temps file) ───
 /** Ce qu'on peut faire ici en travaillant : récolter, ou travailler au chantier. */
-export function travailIci(m: Monde): { sorte: 'recolte'; id: IdObjet } | { sorte: 'chantier'; c: Chantier } | null {
+export function travailIci(m: Monde): { sorte: 'recolte'; id: IdObjet } | { sorte: 'chantier'; c: Chantier } | { sorte: 'boutique'; b: Boutique } | null {
   const c = chantierIci(m);
   if (c) return { sorte: 'chantier', c };
+  // À son poste dans sa boutique (décidé, l'audit de déc. 2026 : le joueur y est un collègue des PNJ) : on y travaille avec eux.
+  const b = saBoutique(m);
+  if (b && aSaPlace(m)) return { sorte: 'boutique', b };
   const id = recolteIci(m);
   return id ? { sorte: 'recolte', id } : null;
 }
@@ -324,8 +329,14 @@ export function commencerTravail(m: Monde, jusqua: number): string {
   const D = REGLAGES.dureeJournee, { jour } = lireHeure(m.horloge);
   const fin = (jour - 1) * D + (jusqua / 24) * D;
   if (fin <= m.horloge.t) return 'Il est déjà plus tard que ça.';
-  j.travail = w.sorte === 'chantier' ? { sorte: 'chantier', chantier: w.c.id, progres: 0, gain: 0 } : { sorte: 'recolte', id: w.id, progres: 0, gain: 0 };
   j.occupeJusqua = fin; j.attend = false;
+  if (w.sorte === 'boutique') {
+    j.travail = { sorte: 'boutique', boutique: w.b.id, progres: 0, gain: 0 };
+    w.b.joueurAuTravail = { traits: j.fiche.traits, role: j.place!.place.role };
+    j.occupation = `⚒ tu travailles à ${w.b.nom} jusqu'à ${jusqua} h…`;
+    return `Tu te mets au travail à ${w.b.nom}, jusqu'à ${jusqua} h : tes heures comptent comme celles de tes collègues.`;
+  }
+  j.travail = w.sorte === 'chantier' ? { sorte: 'chantier', chantier: w.c.id, progres: 0, gain: 0 } : { sorte: 'recolte', id: w.id, progres: 0, gain: 0 };
   j.occupation = w.sorte === 'chantier' ? `🔨 tu travailles au chantier (${w.c.nom}) jusqu'à ${jusqua} h…` : `⛏ tu récoltes (${OBJETS[w.id].nom}) jusqu'à ${jusqua} h…`;
   return w.sorte === 'chantier' ? `Tu te mets au travail sur le chantier, jusqu'à ${jusqua} h.` : `Tu te mets à récolter (${OBJETS[w.id].nom}), jusqu'à ${jusqua} h.`;
 }
@@ -339,6 +350,12 @@ export function avancerTravail(m: Monde, pas: number): void {
     const gagne = pratiquer(j.fiche.traits, j.fiche.pratique, role, heures);
     if (gagne) annoncer(m, `Tu deviens ${nomTrait(gagne)} : ${effetTrait(gagne)}.`);
     while (tr.progres >= 1) { tr.progres -= 1; if (!ajouter(j.fiche.sac, id, 1)) { arreter('ton sac est plein'); break; } tr.gain++; }
+  } else if (tr.sorte === 'boutique') {
+    // (L'économie compte ses heures, chaque heure, tant qu'il y est : `joueurAuTravail` ; il se paie en s'arrêtant.)
+    const b = m.economie.boutiques.find((x) => x.id === tr.boutique);
+    if (!b || saBoutique(m) !== b) { arreter('tu n\'y travailles plus'); return; }
+    b.joueurAuTravail = { traits: j.fiche.traits, role: j.place!.place.role };
+    tr.progres += heures;
   } else {
     const c = m.societe.chantiers.liste.find((x) => x.id === tr.chantier);
     if (!c) { arreter('le chantier est fini'); return; }
@@ -359,6 +376,7 @@ export function estimerTravail(m: Monde, jusqua: number): { n: number; quoi: str
   const w = travailIci(m);
   if (!w) return null;
   const heures = Math.max(0, jusqua - lireHeure(m.horloge).heure);
+  if (w.sorte === 'boutique') return { n: Math.floor(heures), quoi: 'heures, payées par la caisse comme celles de tes collègues' };
   if (w.sorte === 'chantier') {
     const n = pretChantier(w.c) ? Math.min(Math.floor(heures * fatigue(m)), Math.floor(w.c.boutique.caisse / REGLAGES.chantiers.paieHeure)) * REGLAGES.chantiers.paieHeure : 0;
     return { n, quoi: "œufs d'or" };
@@ -372,6 +390,16 @@ export function finirTravail(m: Monde): string {
   const tr = m.joueur.travail;
   m.joueur.travail = null;
   if (!tr) return '';
+  if (tr.sorte === 'boutique') {
+    // Il se paie sa part, selon ses heures (la règle de ses collègues : la boutique garde de quoi racheter).
+    const b = m.economie.boutiques.find((x) => x.id === tr.boutique);
+    if (!b) return 'Tu t\'arrêtes de travailler.';
+    b.joueurAuTravail = null;
+    const h = b.heures?.joueur ?? 0, k = partDe(b, 'joueur');
+    if (b.heures) b.heures.joueur = 0;
+    b.caisse -= k; m.joueur.fiche.bourse += k;
+    return `Tu t'arrêtes de travailler à ${b.nom} : ${h} heure${h > 1 ? 's' : ''}, ta part de la caisse : +${k} 🥚${k ? '' : ' (la caisse est vide : il faut vendre)'}${tr.arret ? ` (${tr.arret})` : ''}.`;
+  }
   const bilan = tr.sorte === 'recolte' ? `+${tr.gain} ${OBJETS[tr.id!].icone} ${OBJETS[tr.id!].nom}` : `+${tr.gain} 🥚 au chantier`;
   return `Tu t'arrêtes de travailler : ${bilan}${tr.arret ? ` (${tr.arret})` : ''}.`;
 }
@@ -492,10 +520,9 @@ const dansBat = (b: BatimentPose, x: number, y: number, marge = 0) => Math.abs(x
  *  ou quand personne de chez lui (qui y vit, qui y travaille) n'est dedans ; sauf si l'on a crocheté sa porte (pour un moment). Restent
  *  ouverts ceux où l'on loge (la taverne, l'auberge : `loi.onYLoge`), et ceux où le joueur vit ou travaille. */
 export function porteFermee(m: Monde, b: BatimentPose): boolean {
-  if (!b.ref || maisonA(m.societe, 'joueur')?.id === b.ref || REGLAGES.loi.onYLoge.includes(b.type)) return false;
+  if (!b.ref || foyer(m).includes(b.ref) || REGLAGES.loi.onYLoge.includes(b.type)) return false;
   if (b.type !== 'maison' && !gardeUneReserve(m, b)) return false;
-  const pl = m.joueur.place;
-  if (pl && dansBat(b, pl.point[0], pl.point[1])) return false;
+  if (travailleDans(m, b)) return false;
   if ((m.joueur.crochetees?.[b.ref] ?? -1) > m.horloge.t) return false;
   const h = lireHeure(m.horloge).heure;
   if (h >= 22 || h < 6) return true;
@@ -539,67 +566,33 @@ export function depotIci(m: Monde): Depot | null {
   const mb = b && m.societe.maisons.find((x) => x.id === b.ref);
   if (b && mb && !mb.fonction) return coffreDe(m.economie.depots, mb.id, mb.stade, [b.x, b.y], mb.proprietaire);
   let best: Depot | null = null, d = 0.5;
-  for (const x of m.economie.depots.liste) { if (x.sorte === 'coffre') continue; const dd = Math.hypot(x.point[0] - j.x, x.point[1] - j.y); if (dd < d) { d = dd; best = x; } }
+  // (Les coffres des maisons sont au milieu de la maison, plus haut ; les autres — les saisies de la caserne — sont là où ils sont posés.
+  // Avant l'audit, déc. 2026 : tous les coffres étaient sautés ici, et celui des saisies ne s'ouvrait jamais.)
+  for (const x of m.economie.depots.liste) { if (x.sorte === 'coffre' && x.maison?.startsWith('maison_')) continue; const dd = Math.hypot(x.point[0] - j.x, x.point[1] - j.y); if (dd < d) { d = dd; best = x; } }
   return best;
 }
-/** Ce que E ferait au dépôt (pour l'écran). */
-export function texteDepot(m: Monde, d: Depot): string {
-  if (d.sorte === 'butin') return 'E : creuser (la terre a été remuée ici : un butin enterré ?)';
-  if (d.sorte === 'coffre' && d.proprietaire !== 'joueur') return `E : fouiller ${d.nom}${d.bourse ? ` (${d.bourse} œufs d'or)` : ''} — ce n’est pas à toi : un vol (un dormeur à côté se réveille)`;
-  if (d.sorte === 'coffre') return m.joueur.fiche.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture') ? 'E : ranger dans ton coffre (tout sauf la nourriture)' : 'E : reprendre ce qu’il y a dans ton coffre';
-  const a = d.proprietaire === 'joueur' || d.proprietaire === null;
-  return `E : ${a ? 'prendre' : 'fouiller'} ${d.nom}${d.bourse ? ` (${d.bourse} œufs d'or)` : ''}${a ? '' : ' — ce n’est pas à toi : un vol'}`;
+/** Ce que E ferait au dépôt qui ne s'ouvre pas comme un contenant (pour l'écran) : un butin à creuser, la poule abandonnée. */
+export function texteDepot(d: Depot): string {
+  return d.sorte === 'butin' ? 'E : creuser (la terre a été remuée ici : un butin enterré ?)' : `E : ramasser la poule (${d.nom})`;
 }
-/** E au dépôt : ranger ou reprendre (son coffre) ; prendre (ce qui est à soi, ou à personne) ; sinon, c'est un vol, si on le voit. */
+/** E au butin (à qui le trouve) ou à la poule abandonnée (on la ramasse). Les autres dépôts s'ouvrent comme des contenants (`contenants.ts`). */
 export function utiliserDepot(m: Monde, d: Depot): string {
   const j = m.joueur;
-  // Un butin enterré (déc. 2026) : à qui le trouve.
   if (d.sorte === 'butin') {
     const { oeufs } = prendreAuDepot(m.economie.depots, d, j.fiche.sac, j.fiche, false);
     annoncer(m, `⛏ Tu creuses… un butin enterré : ${oeufs} œufs d'or !`);
     return '';
   }
-  if (d.sorte === 'coffre' && d.proprietaire !== 'joueur') {
-    const { oeufs, objets } = prendreAuDepot(m.economie.depots, d, j.fiche.sac, j.fiche, false);
-    const { vu } = crime(m, 'joueur', 'vol', [j.x, j.y], undefined, REGLAGES.loi.reveil);
-    return `Tu fouilles ${d.nom} : ${[oeufs ? `${oeufs} œufs d'or` : '', objets ? `${objets} objet${objets > 1 ? 's' : ''}` : ''].filter(Boolean).join(' et ') || 'rien'}.${vu ? " On t'a vu !" : ' Personne ne t\'a vu.'}`;
-  }
-  if (d.sorte === 'coffre') {
-    if (j.fiche.sac.cases.some((c) => c && OBJETS[c.id].sorte !== 'nourriture')) { const n = ranger(d, j.fiche.sac, (id) => OBJETS[id].sorte !== 'nourriture'); return n ? `Tu ranges ${n} objet${n > 1 ? 's' : ''} dans ton coffre.` : 'Ton coffre est plein.'; }
-    const { objets } = prendreAuDepot(m.economie.depots, d, j.fiche.sac, j.fiche, false);
-    return objets ? `Tu reprends ${objets} objet${objets > 1 ? 's' : ''} de ton coffre.` : 'Ton coffre est vide (ou ton sac est plein).';
-  }
-  const a = d.proprietaire === 'joueur' || d.proprietaire === null, nom = d.nom;
-  // La poule abandonnée : on la ramasse.
-  if (m.economie.pouleChez === `depot:${d.n}`) {
-    if (!j.fiche.sac.cases.some((c) => !c)) return 'Plus de place dans ton sac pour la poule.';
-    j.fiche.bourse += d.bourse; const oeufs = d.bourse; d.bourse = 0;
-    m.economie.depots.liste.splice(m.economie.depots.liste.indexOf(d), 1);
-    donner(m, 'joueur', 'ramassée par le naufragé, là où on l\'avait abandonnée');
-    return `Tu ramasses la poule${oeufs ? ` (et ${oeufs} œufs d'or pondus là)` : ''} !`;
-  }
-  const { oeufs, objets } = prendreAuDepot(m.economie.depots, d, j.fiche.sac, j.fiche, false);
-  const texte = `Tu prends ${[oeufs ? `${oeufs} œufs d'or` : '', objets ? `${objets} objet${objets > 1 ? 's' : ''}` : ''].filter(Boolean).join(' et ') || 'rien (ton sac est plein)'} (${nom}).`;
-  if (a) return texte;
-  const { vu } = crime(m, 'joueur', 'vol', [j.x, j.y]);
-  return `${texte}${vu ? " On t'a vu !" : " Personne ne t'a vu."}`;
+  if (m.economie.pouleChez !== `depot:${d.n}`) return '';
+  if (!j.fiche.sac.cases.some((c) => !c)) return 'Plus de place dans ton sac pour la poule.';
+  j.fiche.bourse += d.bourse; const oeufs = d.bourse; d.bourse = 0;
+  m.economie.depots.liste.splice(m.economie.depots.liste.indexOf(d), 1);
+  donner(m, 'joueur', 'ramassée par le naufragé, là où on l\'avait abandonnée');
+  return `Tu ramasses la poule${oeufs ? ` (et ${oeufs} œufs d'or pondus là)` : ''} !`;
 }
 
 // ─── Son étal (V2 : le joueur marchand) ───
 export const sonEtalIci = (m: Monde): Boutique | null => { const b = m.economie.boutiques.find((x) => x.etalDuJoueur); return b && Math.hypot(b.point[0] - m.joueur.x, b.point[1] - m.joueur.y) < 0.6 ? b : null; };
-/** E à son étal : poser ce qu'on porte (sauf la nourriture et son épée) ; s'il n'y a rien à poser, reprendre ce qui y est. */
-export function utiliserEtal(m: Monde, b: Boutique): string {
-  const j = m.joueur, aPoser = j.fiche.sac.cases.filter((c) => c && OBJETS[c.id].sorte !== 'nourriture' && c.id !== 'arme' && c.id !== 'poule');
-  if (aPoser.length) {
-    let n = 0;
-    for (const c of aPoser) { const k = retirer(j.fiche.sac, c!.id, c!.n); b.stock[c!.id] = (b.stock[c!.id] ?? 0) + k; n += k; }
-    return `Tu poses ${n} objet${n > 1 ? 's' : ''} sur ton étal : on te les achètera quand tu y es (au prix du jour).`;
-  }
-  let n = 0;
-  for (const [id, k] of Object.entries(b.stock) as [IdObjet, number][]) { const x = ajouter(j.fiche.sac, id, Math.min(k, place(j.fiche.sac, id))); b.stock[id] = k - x; n += x; }
-  return n ? `Tu reprends ${n} objet${n > 1 ? 's' : ''} de ton étal.` : 'Ton étal est vide.';
-}
-
 /** Entrer dans une sous-zone cachée la révèle sur la carte (déc. 2026 : l'information comme ressource). */
 export function decouvrirCachees(m: Monde): void {
   const c = m.joueur.carnet, j = m.joueur;

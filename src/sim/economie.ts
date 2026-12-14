@@ -45,6 +45,8 @@ export interface Boutique {
   armurerie?: boolean;
   /** L'étal du joueur marchand : sa caisse est sa bourse ; on n'y commerce que quand il est là. */
   etalDuJoueur?: boolean;
+  /** Le joueur y travaille en ce moment (décidé, l'audit de déc. 2026 : il est un collègue des PNJ) : ses traits et son métier. */
+  joueurAuTravail?: { traits: string[]; role: string } | null;
 }
 
 const TOUT: IdObjet[] = ['buche', 'pierre', 'minerai', 'ble', 'poisson', 'mouton', 'laine', 'lin', 'herbes', 'farine', 'pain', 'plat_poisson', 'plat_mouton', 'pain_poisson', 'pain_mouton', 'potion', 'outil', 'outil_pierre', 'outil_fer', 'arme', 'besace', 'sac'];
@@ -300,7 +302,14 @@ export function acheterA(eco: Economie, b: Boutique, sac: Sac, bourse: { bourse:
   return k;
 }
 
-export const ouverte = (b: Boutique): boolean => b.tenanciers.some((h) => !h.fiche.mort && !!h.intention && AU_TRAVAIL.has(h.intention.sorte) && !h.chemin.length);
+/** Les heures de tous ceux qui travaillent à une boutique sans patron (le joueur compris), pas encore payées. */
+export const partsDe = (b: Boutique): number => b.tenanciers.reduce((s, x) => s + (b.heures?.[x.p.id] ?? 0), 0) + (b.heures?.joueur ?? 0);
+/** La part de la caisse qui revient à quelqu'un pour ses heures (la boutique garde de quoi racheter). */
+export function partDe(b: Boutique, qui: string): number {
+  const total = partsDe(b), mes = b.heures?.[qui] ?? 0;
+  return total > 0 ? Math.floor((Math.max(0, b.caisse - REGLAGES.economie.reserveBoutique) * mes) / total) : 0;
+}
+export const ouverte = (b: Boutique): boolean => !!b.joueurAuTravail || b.tenanciers.some((h) => !h.fiche.mort && !!h.intention && AU_TRAVAIL.has(h.intention.sorte) && !h.chemin.length);
 export const dist = (h: Habitant, p: Pt) => Math.hypot(h.x - p[0], h.y - p[1]);
 /** Le marchand itinérant, à chaque place : il vend tout, et achète ce qui vaut plus cher ailleurs (omniscient, décidé). */
 export function commercer(eco: Economie, h: Habitant): void {
@@ -416,8 +425,11 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     const la = b.tenanciers.filter((h) => !h.fiche.mort && dist(h, b.point) < REGLAGES.portees.surPlace && !!h.intention && AU_TRAVAIL.has(h.intention.sorte));
     // Une boutique sans patron (décidé) : on compte les heures de chacun (à la boutique, ou à cueillir pour elle).
     if (b.heures) for (const h of b.tenanciers) if (la.includes(h) || (!h.fiche.mort && h.intention?.sorte === 'cueille' && !h.chemin.length)) b.heures[h.p.id] = (b.heures[h.p.id] ?? 0) + 1;
+    // Le joueur, s'il y travaille : ses heures comptent comme celles des autres (il se paie en s'arrêtant : `finirTravail`).
+    const jt = b.joueurAuTravail;
+    if (jt && b.heures) b.heures.joueur = (b.heures.joueur ?? 0) + 1;
     // Chacun transforme selon ses traits (habile, travailleur…), et y gagne de la pratique.
-    const presents = la.reduce((s, h) => s + facteurTravail(h.fiche.traits, h.p.role), 0);
+    const presents = la.reduce((s, h) => s + facteurTravail(h.fiche.traits, h.p.role), 0) + (jt ? facteurTravail(jt.traits, jt.role) : 0);
     for (const h of la) pratiquer(h.fiche.traits, h.fiche.pratique, h.p.role, 1);
     for (let k = 0; k < Math.round(presents * E.transformation * (b.palier ?? 1) / (b.palierDepart ?? 1)); k++) {
       const r = b.recettes.find((r) => (b.stock[r.sortie] ?? 0) < r.plafond && Object.entries(r.entrees).every(([id, n]) => (b.stock[id as IdObjet] ?? 0) >= n!));
@@ -431,8 +443,8 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     if (b.heures) for (const h of la) {
       const fin = (h.p.role === 'tavernier' ? 23 : REGLAGES.journee.finTravail) - 1;
       if ((h24 + decalageDe(h) + 24) % 24 < fin || !b.heures[h.p.id]) continue;
-      const total = b.tenanciers.reduce((s, x) => s + (b.heures![x.p.id] ?? 0), 0);
-      const part = Math.floor((Math.max(0, b.caisse - E.reserveBoutique) * b.heures[h.p.id]) / total);
+      const total = partsDe(b);
+      const part = Math.floor((Math.max(0, b.caisse - E.reserveBoutique) * b.heures[h.p.id]) / total); // (= partDe)
       b.heures[h.p.id] = 0;
       if (part > 0) { b.caisse -= part; h.fiche.bourse += part; h.eco.gagne += part; }
     }

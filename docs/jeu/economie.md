@@ -20,6 +20,7 @@
 - **Le marché** d'un royaume : **les étals des marchands** à côté du puits de la place (déc. 2026) (l'étal d'un marchand est à lui : sa caisse est sa bourse) ; au comptoir, l'étal de l'auberge.
 - **L'armurerie** de chaque caserne : elle ne vend rien ; le capitaine la tient et la garnit chaque matin (budget pris avec la paie).
 - Une boutique achète ce dont elle a besoin (ses recettes), le marché tant qu'il a de la place. Le matin, un tenancier va se ravitailler ; l'après-midi, il porte le surplus au marché.
+- **Le joueur, collègue dans sa boutique** (décidé, l'audit de déc. 2026) : à son poste, E : travailler ; ses heures comptent comme celles des tenanciers (la boutique est ouverte, elle fabrique avec lui) ; en s'arrêtant, il prend sa part de la caisse (`partDe` : la règle des PNJ). La caisse et le stock sont aussi à lui.
 - **On ne commerce qu'avec un stand tenu** (`ouverte` : quelqu'un au comptoir, ou le marchand à son étal), pour les PNJ comme pour le joueur ; arrivé devant un stand vide, on en cherche un autre. **Celui qui tient le comptoir reste jusqu'au soir** (`journee.finBoutique`) : c'est là qu'on fait ses courses. Un étal où l'on n'a rien pu vendre, on n'y retourne pas le même jour.
 
 ## Les prix du jour

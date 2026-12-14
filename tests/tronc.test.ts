@@ -88,7 +88,8 @@ it('la famine, pour tous : le ventre vide, on marche moins vite, on perd sa form
 });
 
 it("les réserves (le trésor, la caisse d'une boutique, l'armurerie) se fouillent comme un coffre : un vol, vu si quelqu'un est là ; fermées la nuit", async () => {
-  const { reserves, reserveIci, fouillerReserve } = await import('../src/sim/reserves');
+  const { reserves, reserveIci } = await import('../src/sim/reserves');
+  const { deReserve, prendreDans } = await import('../src/sim/contenants');
   const { porteFermee } = await import('../src/sim/joueur');
   const m = creerMonde();
   jusqua(m, 1, 11);
@@ -100,7 +101,9 @@ it("les réserves (le trésor, la caisse d'une boutique, l'armurerie) se fouille
   expect(reserveIci(m)?.nom).toBe(r.nom);
   const caisse = r.boutique!.caisse, bourse = m.joueur.fiche.bourse;
   expect(caisse).toBeGreaterThan(0);
-  const texte = fouillerReserve(m, r);
+  const c = deReserve(m, r);
+  expect(c.aMoi).toBe(false);
+  const texte = prendreDans(m, c, 'oeufs', caisse);
   expect(m.joueur.fiche.bourse).toBe(bourse + caisse);
   expect(r.boutique!.caisse).toBe(0);
   expect(texte).toContain("On t'a vu");
@@ -109,4 +112,94 @@ it("les réserves (le trésor, la caisse d'une boutique, l'armurerie) se fouille
   const t = reserves(m).find((x) => x.royaume === 'plaines')!;
   expect(porteFermee(m, t.batiment)).toBe(true);
   expect(porteFermee(m, m.terrain.batiments.find((b) => b.type === 'taverne')!)).toBe(false);
+});
+
+it("à qui c'est (l'audit) : le roi prend et pose dans son trésor sans voler ; le coffre de son conjoint est le sien ; les saisies s'ouvrent", async () => {
+  const { reserves } = await import('../src/sim/reserves');
+  const { deReserve, deDepot, prendreDans, poserDans } = await import('../src/sim/contenants');
+  const { devenir } = await import('../src/sim/ordres');
+  const { depotIci, porteFermee } = await import('../src/sim/joueur');
+  const { saisir } = await import('../src/sim/loi');
+  const { caserneDe } = await import('../src/sim/lieux');
+  const m = creerMonde();
+  jusqua(m, 1, 11);
+  devenir(m, 'roi', 'plaines');
+  const t = deReserve(m, reserves(m).find((x) => x.royaume === 'plaines')!);
+  expect(t.aMoi).toBe(true);
+  const crimes = m.societe.loi.stats.crimes, tresor = m.economie.tresors.plaines;
+  prendreDans(m, t, 'oeufs', 50);
+  expect(m.economie.tresors.plaines).toBe(tresor - 50);
+  poserDans(m, t, 'oeufs', 20);
+  expect(m.economie.tresors.plaines).toBe(tresor - 30);
+  expect(m.societe.loi.stats.crimes).toBe(crimes);
+  // Le château (son logement) lui est ouvert, même la nuit.
+  const chateau = reserves(m).find((x) => x.royaume === 'plaines')!.batiment;
+  // Les saisies : on les retrouve à la caserne, et elles sont au roi.
+  m.joueur.fiche.sac.cases[0] = { id: 'buche', n: 3 };
+  saisir(m, 'plaines');
+  const cas = m.terrain.batiments.find((b) => b.ref === caserneDe('plaines'))!;
+  m.joueur.x = cas.x; m.joueur.y = cas.y;
+  const d = depotIci(m)!;
+  expect(d?.nom).toContain('saisies');
+  const c = deDepot(m, d);
+  expect(c.aMoi).toBe(true);
+  prendreDans(m, c, 'buche', 3);
+  expect(m.joueur.fiche.sac.cases.some((x) => x?.id === 'buche' && x.n === 3)).toBe(true);
+  jusqua(m, 1, 23);
+  expect(porteFermee(m, chateau)).toBe(false);
+  // Le coffre de la maison de son conjoint est à son foyer.
+  const h = m.habitants.find((x) => !x.fiche.mort && x.p.maison.startsWith('maison_') && m.societe.maisons.some((y) => y.id === x.p.maison && y.proprietaire === x.p.id))!;
+  m.joueur.fiche.conjoint = h.p.id;
+  const mb = m.societe.maisons.find((y) => y.id === h.p.maison)!, b = m.terrain.batiments.find((x) => x.ref === mb.id)!;
+  expect(porteFermee(m, b)).toBe(false);
+  m.joueur.x = b.x; m.joueur.y = b.y;
+  expect(deDepot(m, depotIci(m)!).aMoi).toBe(true);
+});
+
+it("achever quelqu'un d'assommé est un meurtre, même un recherché (sauf en guerre) ; le joueur garde arrête un recherché", async () => {
+  const { frapper } = await import('../src/sim/loi');
+  const { donnerPlaceAuJoueur } = await import('../src/sim/societe');
+  const m = creerMonde();
+  jusqua(m, 1, 11);
+  const v = m.habitants.find((x) => !x.fiche.mort && x.p.role === 'fermier')!;
+  v.fiche.etoiles.plaines = 1;
+  // (Seuls, loin de tout le monde, pour que la cible soit bien celle-là.)
+  const place = (h: typeof v) => { h.x = 2; h.y = 2; m.joueur.x = 2; m.joueur.y = 1.85; m.joueur.regard = [0, 1]; };
+  // Un passant fait tomber le recherché (pas un crime), puis l'achève : un meurtre.
+  v.fiche.pv = 1; place(v); m.joueur.dernierCoup = -99;
+  frapper(m);
+  expect(v.fiche.koJusqua).not.toBeNull();
+  const crimes = m.societe.loi.stats.crimes;
+  place(v); m.joueur.dernierCoup = -99;
+  frapper(m);
+  expect(v.fiche.mort).toBe(true);
+  expect(m.societe.loi.stats.crimes).toBe(crimes + 1);
+  // Le joueur garde : il l'arrête (une nuit au cachot, plus recherché).
+  const w = m.habitants.find((x) => !x.fiche.mort && x.p.role === 'fermier' && x !== v)!;
+  w.fiche.etoiles.plaines = 1; w.fiche.pv = 1;
+  donnerPlaceAuJoueur(m.societe, m.societe.places.find((p) => p.role === 'garde' && p.royaume === 'plaines')!);
+  place(w); m.joueur.dernierCoup = -99;
+  expect(frapper(m)).toContain('arrêtes');
+  expect(w.fiche.etoiles.plaines).toBe(0);
+});
+
+it('le joueur est un collègue dans sa boutique : ses heures comptent, il se paie sa part de la caisse', async () => {
+  const { donnerPlaceAuJoueur } = await import('../src/sim/societe');
+  const { travailIci, commencerTravail } = await import('../src/sim/joueur');
+  const { saBoutique } = await import('../src/sim/propriete');
+  const m = creerMonde();
+  jusqua(m, 1, 9);
+  donnerPlaceAuJoueur(m.societe, m.societe.places.find((p) => p.role === 'outilleur' && p.royaume === 'plaines')!);
+  const b = saBoutique(m)!;
+  expect(b?.id).toBe('outillerie_plaines');
+  m.joueur.x = m.joueur.place!.point[0]; m.joueur.y = m.joueur.place!.point[1];
+  expect(travailIci(m)?.sorte).toBe('boutique');
+  b.caisse += 500;
+  const bourse = m.joueur.fiche.bourse;
+  commencerTravail(m, 13);
+  const { avancer } = await import('../src/sim/monde');
+  for (let i = 0; i < 2000 && m.joueur.occupeJusqua !== null; i++) avancer(m, 1, 0, 0);
+  expect(m.joueur.fiche.bourse).toBeGreaterThan(bourse);
+  expect(b.heures?.joueur ?? 0).toBe(0);
+  expect(b.joueurAuTravail).toBeFalsy();
 });

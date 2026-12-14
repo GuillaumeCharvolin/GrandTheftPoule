@@ -1,15 +1,11 @@
 // Les réserves (T35, décidé : « oui, tous ») : l'or et les objets qu'un lieu garde — le trésor d'un royaume (au siège), la caisse et la
-// réserve d'une boutique, l'armurerie de la caserne. Elles sont au fond du bâtiment ; on les fouille comme le coffre d'une maison
-// (rien à distance : il faut y être) : c'est un vol si on le voit, un dormeur tout près se réveille, et un lieu fermé se crochète.
+// réserve d'une boutique, l'armurerie de la caserne. Elles sont au fond du bâtiment ; elles s'ouvrent comme tout contenant (`contenants.ts` :
+// rien à distance, il faut y être) : à qui en a la charge, on y prend et on y pose ; sinon, y prendre est un vol, et un lieu fermé se crochète.
 import type { Boutique } from './economie';
 import type { Pt } from './geo';
 import type { Monde } from './monde';
 import type { BatimentPose } from './terrain';
-import { ajouter, place, type IdObjet } from './objets';
 import { caserneDe, siegeDe } from './lieux';
-import { crime } from './loi';
-import { REGLAGES } from './reglages';
-import { pluriel } from './mots';
 
 export interface Reserve {
   nom: string; point: Pt; batiment: BatimentPose;
@@ -52,33 +48,4 @@ export const gardeUneReserve = (m: Monde, b: BatimentPose): boolean => reserves(
 export function reserveIci(m: Monde): Reserve | null {
   const j = m.joueur;
   return reserves(m).find((r) => Math.hypot(r.point[0] - j.x, r.point[1] - j.y) < 0.4) ?? null;
-}
-
-const oeufsDe = (r: Reserve, m: Monde): number => (r.boutique ? r.boutique.caisse : m.economie.tresors[r.royaume!] ?? 0);
-
-/** Ce que E ferait à la réserve (pour l'écran). */
-export function texteReserve(m: Monde, r: Reserve): string {
-  const o = oeufsDe(r, m), objets = r.boutique ? Object.values(r.boutique.stock).reduce((a, n) => a + (n ?? 0), 0) : 0;
-  const quoi = [o > 0 ? `${o} œufs d'or` : '', objets > 0 ? `${objets} objets` : ''].filter(Boolean).join(', ') || 'vide';
-  return `E : fouiller ${r.nom} (${quoi}) — ce n’est pas à toi : un vol (un dormeur à côté se réveille)`;
-}
-
-/** E à la réserve : on prend l'or, puis ce qui tient dans son sac ; c'est un vol, si on le voit (comme le coffre d'une maison). */
-export function fouillerReserve(m: Monde, r: Reserve): string {
-  const j = m.joueur;
-  let oeufs = 0, objets = 0;
-  if (r.boutique) {
-    oeufs = r.boutique.caisse; r.boutique.caisse = 0;
-    for (const [id, n] of Object.entries(r.boutique.stock) as [IdObjet, number][]) {
-      const k = Math.min(n ?? 0, place(j.fiche.sac, id));
-      if (k <= 0) continue;
-      r.boutique.stock[id] = n - k; ajouter(j.fiche.sac, id, k); objets += k;
-    }
-  } else {
-    oeufs = m.economie.tresors[r.royaume!] ?? 0; m.economie.tresors[r.royaume!] = 0;
-  }
-  j.fiche.bourse += oeufs;
-  const { vu } = crime(m, 'joueur', 'vol', [j.x, j.y], undefined, REGLAGES.loi.reveil);
-  const pris = [oeufs ? `${oeufs} œufs d'or` : '', objets ? `${objets} ${pluriel('objet', objets)}` : ''].filter(Boolean).join(' et ');
-  return `Tu fouilles ${r.nom} : ${pris || (j.fiche.sac.cases.some((c) => !c) ? 'rien' : 'rien (ton sac est plein)')}.${vu ? " On t'a vu !" : " Personne ne t'a vu."}`;
 }

@@ -4,8 +4,8 @@ import type { Habitant } from '../sim/habitants';
 import { avancer, creerMonde, joueurPeutAgir, unPas, type Monde } from '../sim/monde';
 import { charger, sauver } from '../sim/sauvegarde';
 import { ecrireSauvegarde, lireSauvegarde } from './stockage';
-import { fouillerReserve, reserves } from '../sim/reserves';
-import { dormirParTerre, crocheter, chantierIci, travaillerAuChantier, utiliserEtal, utiliserDepot, dormir, lirePanneau, monterOuDescendre, recolterJoueur, surLaCible } from '../sim/joueur';
+import { reserves } from '../sim/reserves';
+import { dormirParTerre, crocheter, chantierIci, travaillerAuChantier, utiliserDepot, dormir, lirePanneau, monterOuDescendre, recolterJoueur, surLaCible } from '../sim/joueur';
 import { ageDe } from '../sim/societe';
 
 import { ici } from '../sim/ici';
@@ -232,8 +232,7 @@ export class IleScene extends Phaser.Scene {
       case 'panneau': this.hud.dire(lirePanneau(m, e.p)); return;
       case 'ardoise': this.hud.ouvrirArdoise(e.royaume); return;
       case 'depot': this.hud.dire(utiliserDepot(m, e.d)); return;
-      case 'reserve': this.hud.dire(fouillerReserve(m, e.r)); return;
-      case 'etal': this.hud.dire(utiliserEtal(m, e.b)); return;
+      case 'ouvrir': this.hud.ouvrirContenant(e.c); return;
       case 'travailler': this.hud.ouvrirTravail(); return;
       case 'crocheter': this.hud.dire(crocheter(m, e.b)); return;
       case 'dormir': this.hud.dire(dormir(m)); return;

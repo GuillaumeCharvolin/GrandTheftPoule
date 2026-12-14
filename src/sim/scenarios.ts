@@ -19,7 +19,7 @@ import { quitterSaPlace } from './societe';
 import { batir, commencerTournees, projetsDuRoi } from './societe/pouvoir';
 import { lireHeure } from './temps';
 import { pointPraticable, trouverChemin } from './chemins';
-import { sortirUnMonstre } from './monstres';
+import { monstresDe, sortirUnMonstre } from './monstres';
 import { porteeIci } from './vue';
 
 export interface Scenario {
@@ -71,7 +71,8 @@ export const SCENARIOS: Scenario[] = [
     id: 'guerre', titre: 'La guerre : un raid des plaines contre le port', systeme: 'guerre.md',
     observer: [
       "Les plaines viennent de déclarer la guerre au port ; une troupe part piller le trésor du port. Tu es à côté du capitaine.",
-      "Suis la troupe (bulle ⚔) ; en accéléré (+ en triche). Au port, les gardes se jettent sur elle, les habitants fuient (😱).",
+      "Suis la troupe (bulle ⚔) ; en accéléré (+ en triche). Elle marche groupée : le premier mène, les autres le suivent, il attend ceux qui traînent.",
+      "Au port, les habitants qui la voient courent prévenir un garde (❗) puis se mettent à l'abri (😱) ; le garde prévenu y court et crie « aux armes ! » : les gardes et les nobles armés qui l'entendent accourent à leur tour.",
       "La ligne « guerre » du mode triche donne l'usure de chaque camp ; le journal dit ce que fait le raid (pille, prisonniers, retour).",
     ],
     preparer: (m) => {
@@ -464,6 +465,26 @@ export const SCENARIOS: Scenario[] = [
       return b.ref;
     },
     promet: { quoi: 'le château est fermé, et son trésor a un coffre', heures: 1, vrai: (m, ref) => { const b = m.terrain.batiments.find((x) => x.ref === ref)!; return porteFermee(m, b) && reserves(m).some((r) => r.batiment === b && r.royaume === 'plaines'); } },
+  },
+  {
+    id: 'guet-monstre', titre: 'Le garde du guet voit un monstre et descend le combattre', systeme: 'loi.md',
+    observer: [
+      "Tu es au pied d'une tour de guet ; un garde y veille. Un monstre vient d'apparaître à quelques pas, dans son champ de vision.",
+      "Du haut de sa tour, il voit loin : il descend et va le combattre (⚔) — avant, il ne réagissait qu'à ce qui était tout près de lui.",
+      "C'est la même règle pour un bandit recherché qu'il voit (il va l'arrêter) et pour un raid ennemi (il y court et crie « aux armes ! »).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 10);
+      const g = vivant(m, (h) => h.p.role === 'garde' && !!h.travail?.nom.startsWith('le guet') && m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - h.x, p.y - h.y) < REGLAGES.portees.pointDeVue))!;
+      // Un monstre à 4-5 pas, devant lui (là où son regard porte).
+      let p: ReturnType<typeof pointPraticable> = null;
+      for (const k of [4.5, 4, 5, 3.5]) { p = pointPraticable(m.navigation, g.x + g.regard[0] * k, g.y + g.regard[1] * k, 0.8); if (p && Math.hypot(p[0] - g.x, p[1] - g.y) > 3) break; }
+      const x = sortirUnMonstre(m, { x: p![0], y: p![1], nom: 'au pied de la tour' })!;
+      x.cible = null; x.attente = 99;
+      aCote(m, { x: g.x + 1, y: g.y + 1 });
+      return `${g.p.id}|${x.id}`;
+    },
+    promet: { quoi: 'le garde du guet va combattre le monstre (ou l\'a déjà tué)', heures: 1, vrai: (m, ids) => { const [id, n] = String(ids).split('|'); return m.habitants.some((h) => h.p.id === id && h.vie.reaction?.monstre !== undefined && !h.vie.reaction.prevenir) || !monstresDe(m).some((q) => q.id === Number(n)); } },
   },
   {
     id: 'decouverte', titre: 'La carte qui se découvre : un panneau, un camp caché', systeme: 'monde.md',

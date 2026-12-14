@@ -89,6 +89,8 @@ graph LR
 | Joueur → Places | le joueur est un candidat comme les autres (monte en grade, une seule place) ; quand il choisit pour une place, personne ne la donne à sa place | `audit`, `ordres` |
 | Loi → Économie (l'arrestation) | arrêté, on perd tout ce qu'on porte : l'or au trésor (porté par le garde), les affaires au coffre des saisies de la caserne, la poule au roi | `audit` (arrêté, on perd tout) |
 | Joueur → Économie (les réserves) | fouiller le trésor, la caisse d'une boutique, l'armurerie : l'or et les objets passent dans sa bourse et son sac (sur place, au fond du lieu) ; un vol si on le voit ; le lieu ferme la nuit ou sans personne de chez lui (on crochète) | `tronc` (les réserves), scénario `tresor` |
+| Guerre → Habitants → Loi (l'alerte) | un habitant qui voit un raid court prévenir un garde (la règle commune) ; prévenu, le garde court au raid et crie « aux armes » ; ceux qui défendent le royaume et l'entendent accourent | scénario `guerre`, `tests/guerre` |
+| Vue → Loi, Monstres, Guerre (le garde voit) | un garde agit sur ce qu'il voit, à la portée de sa vue (loin, du haut d'une tour) : un recherché, un monstre, un ennemi | scénario `guet-monstre` |
 | Commandes → Chantiers (la louée) | embauché au chantier (payé à l'heure), un journalier lâche sa commande : elle revient libre sur l'ardoise | scénario `chantier` |
 | Loi → Monde (les maisons) | la maison d'un autre est fermée quand elle est vide ou la nuit : le joueur n'y entre pas ; crocheter s'entend | `audit` (maison fermée la nuit), scénario `maison` |
 | Guerre → Présence (l'escorte) | le prisonnier suit celui qui l'a pris jusqu'au cachot ; si l'escorte ne peut plus agir, il est libre | ⚠️ sans test direct (scénario `raid-bandits`) |

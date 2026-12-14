@@ -17,7 +17,7 @@ export type Sorte =
   | 'embuscade' | 'rassemblement' | 'raid' | 'cachot' | 'vendPoule' | 'rachetePoule' | 'escorte' | 'attendEscorte'
   | 'impot' | 'prendPaie' | 'portePaie' | 'tresor' | 'recupere'
   // Les réactions
-  | 'combat' | 'fuite' | 'prevenir' | 'arrestation' | 'racket' | 'surpris';
+  | 'combat' | 'fuite' | 'prevenir' | 'defendre' | 'arrestation' | 'racket' | 'surpris';
 
 /** Quelqu'un qu'on suit : un habitant (son id, ou « joueur ») ou un monstre ; on s'arrête à `pres` de lui. */
 export interface Suivi { qui?: string; monstre?: number; pres: number }
@@ -42,6 +42,8 @@ export type Issue = 'voler' | 'arreter' | 'capturer' | 'battre' | 'prendre';
 /** Une réaction : jusqu'à quand ; contre qui (un habitant, ou « joueur ») ou contre quel monstre ; ce qui arrive s'il tombe. */
 export type Reaction = Intention & {
   jusqua: number; cible?: string; dernierCoup?: number; issue?: Issue; raid?: boolean; monstre?: number; prevenir?: boolean;
+  /** Il court prévenir la garde d'un raid (son numéro). */
+  alerte?: number;
 };
 /** Une mission : pendant quelles heures ; loin de chez soi (un raid, un cachot) ; une escorte payée. */
 export type Mission = Intention & { heures: [number, number]; loin?: boolean; escorte?: boolean };

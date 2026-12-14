@@ -12,6 +12,7 @@ import { CAMPS_DE_LA_CARTE, endroit, ROYAUMES_DE_LA_CARTE } from './lieux';
 import { trouverChemin } from './chemins';
 import type { Monde } from './monde';
 import { REGLAGES } from './reglages';
+import { voitOuSent } from './vue';
 import { ageDe, annonces, maisonA, TAVERNES } from './societe';
 import { quiPeuventAgir } from './societe/commun';
 import { lireHeure } from './temps';
@@ -196,14 +197,16 @@ export function lacherAuxPortes(m: Monde): void {
   }
 }
 
-/** Les gardes arrêtent les bandits recherchés qu'ils voient (si le garde et ceux qui l'entourent sont plus forts). */
+/** Les gardes arrêtent les bandits recherchés qu'ils voient (T32 : à la portée de leur vue, loin du haut d'une tour ; avant : à moins de
+ *  2 unités, et le garde du guet regardait faire) — si les gardes qui le voient sont plus forts. */
 export function arrestations(m: Monde): void {
   const t = m.horloge.t;
   for (const b of quiPeuventAgir(m.habitants, t)) {
     if (b.p.role !== 'bandit') continue;
     const r = Object.keys(b.fiche.etoiles).find((x) => b.fiche.etoiles[x] > 0);
     if (!r) continue;
-    const gardes = m.habitants.filter((g) => g.p.role === 'garde' && g.p.royaume === r && peutAgir(g, t) && Math.hypot(g.x - b.x, g.y - b.y) < 2);
+    const gardes = m.habitants.filter((g) => g.p.role === 'garde' && g.p.royaume === r && peutAgir(g, t) && !g.vie.mission?.loin
+      && Math.hypot(g.x - b.x, g.y - b.y) < REGLAGES.portee.grande && voitOuSent(m, g, b.x, b.y));
     if (!gardes.length) continue;
     // (Après les tests de la V1 : un vrai combat.) Les gardes ne s'y jettent que s'ils sont les plus forts.
     if (gardes.some((g) => g.vie.reaction?.cible === b.p.id)) continue;

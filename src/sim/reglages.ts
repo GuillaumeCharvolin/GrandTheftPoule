@@ -62,8 +62,9 @@ export const REGLAGES = {
     misere: { heure: 21 }, couples: { heure: 21 }, naissances: { heure: 21 },
   } as Record<string, { heure: number; tousLes?: number; jour?: number }>,
   /** Les distances qui reviennent partout (unités) : se passer quelque chose ou prévenir quelqu'un « en main propre » (rien à distance) ;
-   *  être « sur place » (à une boutique, un chantier, l'armurerie) ; être sur un point de vue (une tour, un guet). */
-  portees: { mainPropre: 1.5, surPlace: 1.5, pointDeVue: 0.6 },
+   *  être « sur place » (à une boutique, un chantier, l'armurerie) ; être sur un point de vue (une tour, un guet) ; sentir quelqu'un
+   *  tout près, même dans son dos ; entendre crier « aux armes » (T31 : la défense se rassemble de proche en proche). */
+  portees: { mainPropre: 1.5, surPlace: 1.5, pointDeVue: 0.6, sentir: 1, cri: 8 },
   /** Les plages d'une journée ordinaire (de… h à… h) : quand on fait ses courses et ses petites affaires (le tronc commun, étape 6 ;
    *  avant : écrites dans chaque règle). `dans(plage, heure)` (temps.ts) dit si l'on y est. */
   plages: {
@@ -320,6 +321,8 @@ export const REGLAGES = {
     treve: 10,
     /** Un raid tous les… jours de guerre ; la troupe : une part de la garde (au moins…) ; elle bat en retraite sous… de son effectif, ou au bout de… heures. */
     raidTousLes: 2, partDeLaGarde: 0.5, troupeMin: 3, retraite: 0.5, dureeRaid: 14,
+    /** La troupe marche groupée (T31) : le chef attend ceux qui sont à plus de… unités de lui. */
+    groupe: 2,
     /** Le but : capturer le roi (une chance sur…), casser un lieu, sinon piller le trésor (au plus… œufs d'or). */
     chanceRoi: 0.2, chanceCasser: 0.35, pillage: 400,
     /** Un prisonnier reste au cachot… jours au plus (la paix le libère). */
@@ -348,7 +351,7 @@ export const REGLAGES = {
    *  choisit sa proie où qu'elle soit (parmi les trois plus proches de métiers différents) et la poursuit jusqu'à l'assommer. Plus lent
    *  qu'un PNJ (×…), … points de vie (un coup d'épée, quatre à mains nues), … de dégâts par coup ; il n'assomme que pour… heure ; sans proie (tout le monde dort), il erre à… de son antre. Celui
    *  qui en voit un, à moins de… unités, court prévenir un garde. */
-  monstres: { parHeureJour: 0.01, parHeureNuit: 0.05, nuitDe: 20, enerve: 3, vitesse: 0.6, pv: 4, degats: 1, koHeures: 1, voir: 3.5, errance: 3 },
+  monstres: { parHeureJour: 0.01, parHeureNuit: 0.05, nuitDe: 20, enerve: 3, vitesse: 0.6, pv: 4, degats: 1, koHeures: 1, errance: 3 },
   bandes: {
     joursDeFaim: 2, honnete: 1.5, sansScrupules: 0.5,
     /** On ne part chez les bandits que sans le sou (moins de… œufs) ; un camp a… couchages (décidé : un couchage par bandit). */

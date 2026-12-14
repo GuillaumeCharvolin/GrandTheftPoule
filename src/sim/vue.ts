@@ -58,6 +58,11 @@ export function pnjVoit(m: Monde, h: Habitant, x: number, y: number): boolean {
   return enHaut ? solA(m.terrain, x, y) !== Sol.SolBat || Math.hypot(x - h.x, y - h.y) < 1 : aVue(m.terrain, h.x, h.y, x, y);
 }
 
+/** Voir ou sentir (T32, une seule règle pour réagir à ce qui arrive) : ce qu'on voit (à la portée de sa vue : loin du haut d'une tour),
+ *  ou ce qui est tout près, même dans son dos. */
+export const voitOuSent = (m: Monde, h: Habitant, x: number, y: number): boolean =>
+  peutVoir(m, h) && (Math.hypot(x - h.x, y - h.y) < REGLAGES.portees.sentir || pnjVoit(m, h, x, y));
+
 /** Le PNJ est-il pris de dos (ou sans défense : endormi, assommé) ? Il ne voit pas le joueur. */
 export const sansLeVoir = (m: Monde, h: Habitant): boolean => !pnjVoit(m, h, m.joueur.x, m.joueur.y);
 

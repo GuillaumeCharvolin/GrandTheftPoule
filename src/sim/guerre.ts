@@ -9,21 +9,21 @@
 // garder la poule ; un roi usé veut la paix, celui qui tient la poule aussi (il n'a plus rien à gagner) ; quand les deux la veulent, c'est
 // la paix. Pas de rançon ni de tribut (décidé : « pour l'instant »).
 import { accord, pronom as il } from './mots';
-import { estCapitaine, soldat, estRoi } from './capacites';
+import { estCapitaine, porteUneEpee, soldat, estRoi } from './capacites';
 import { aUnRoi, CAMPS_DE_LA_CARTE, caserneDe, ROYAUMES_DE_LA_CARTE, siegeDe } from './lieux';
-import { confier, reagir } from './cerveau';
+import { confier, reagir, suivre } from './cerveau';
 import type { Monde } from './monde';
 import type { Pt } from './geo';
 import { librePourUneMission, nom, peutAgir, type Habitant } from './habitants';
 import { REGLAGES } from './reglages';
 import { lireHeure } from './temps';
-import { forceDe, noter as noterLoi } from './loi';
+import { courirPrevenir, forceDe, noter as noterLoi } from './loi';
 import { homeDArmes, crochetsGuerre, engager, quandIlTombe } from './combat';
 import { detenteur, donner, ouEstLaPoule } from './poule';
 import { acte, avisDe, connaitre } from './relations';
 import { personne, vivants } from './societe/commun';
 import { endroit } from './lieux';
-import { pnjVoit } from './vue';
+import { voitOuSent } from './vue';
 
 const G = REGLAGES.guerre;
 /** Les royaumes qui se font la guerre : ceux de la carte (ceux qui ont un siège). */
@@ -262,7 +262,23 @@ function pointDuBut(m: Monde, contre: string, but: But, ancien: Pt | null): Pt |
   return ancien;
 }
 const raidDe = (m: Monde, id: string): Raid | undefined => m.societe.guerre.raids.find((r) => r.troupe.includes(id));
-const estDefenseur = (r: Raid, h: Habitant) => (r.contre.startsWith('camp_') ? h.p.role === 'bandit' && h.p.maison === r.contre : h.p.royaume === r.contre && soldat(h.p));
+/** Qui défend son royaume contre un raid (T31 : « tous les gardes et les nobles ») : qui porte l'épée, sauf le roi (c'est lui qu'on vient prendre). */
+const defendLeRoyaume = (h: Habitant): boolean => porteUneEpee(h.p) && !estRoi(h.p);
+const estDefenseur = (r: Raid, h: Habitant) => (r.contre.startsWith('camp_') ? h.p.role === 'bandit' && h.p.maison === r.contre : h.p.royaume === r.contre && defendLeRoyaume(h));
+
+/** Aller défendre (T31) : on court là où est le raid ; arrivé, on se bat contre ceux qu'on voit (`gardesEnGuerre`). */
+function allerDefendre(m: Monde, d: Habitant, ou: Pt, raison: string): void {
+  d.vie.reaction = reagir(m.horloge.t, 'defendre', ou, { activite: 'court défendre (un raid)', bulle: '⚔', raison }, { jusqua: m.horloge.t + REGLAGES.dureeJournee / 12 });
+}
+/** Crier « aux armes » (T31 : rien à distance, mais un cri s'entend) : ceux qui défendent le royaume et l'entendent y courent ;
+ *  arrivés, ils voient l'ennemi et crient à leur tour : la défense se rassemble de proche en proche. */
+function crierAuxArmes(m: Monde, qui: Habitant, ou: Pt): void {
+  for (const d of m.habitants) {
+    if (d === qui || d.p.royaume !== qui.p.royaume || !defendLeRoyaume(d) || !libre(m, d) || d.vie.reaction || d.vie.mission?.loin) continue;
+    if (Math.hypot(d.x - qui.x, d.y - qui.y) > REGLAGES.portees.cri || d.intention?.sorte === 'dort') continue;
+    allerDefendre(m, d, ou, `Quand ${il(d)} entend crier « aux armes ! » (${qui.p.prenom}) · Alors ${il(d)} court défendre le royaume`);
+  }
+}
 
 /** À chaque pas : la troupe va au but ; arrivée, elle l'accomplit ; les défenseurs se jettent sur elle, les habitants fuient ; puis elle rentre. */
 export function avancerRaids(m: Monde): void {
@@ -290,27 +306,48 @@ export function avancerRaids(m: Monde): void {
       else r.point = p;
     }
     r.rentres ??= [];
-    for (const h of membres) {
-      if (r.rentres.includes(h.p.id)) continue; // déjà rentré : sa journée reprend
-      if (escorte(m, h)) continue; // il emmène un prisonnier
-      if (h.vie.reaction?.cible) continue; // il se bat
+    // La troupe marche groupée (T31 : « ils devraient y aller tous ensemble ») : le premier (le capitaine, sinon le plus fort) mène ;
+    // les autres le suivent ; il attend ceux qui traînent (sauf ceux qui sont loin : ils se battent ailleurs, ou sont perdus).
+    const enMarche = membres.filter((h) => !r.rentres!.includes(h.p.id) && !escorte(m, h) && !h.vie.reaction?.cible);
+    const chef = enMarche[0];
+    const traine = !!chef && enMarche.some((h) => { const d = Math.hypot(h.x - chef.x, h.y - chef.y); return d > G.groupe && d < 4 * G.groupe; });
+    for (const h of enMarche) {
       const vers = r.phase === 'aller' ? r.point : r.maison;
+      const texte = { activite: r.phase === 'aller' ? `raid contre ${r.contre}` : `raid : rentre (${r.de})`, bulle: '⚔',
+        raison: r.phase === 'aller' ? `Quand le capitaine l'envoie · Alors ${il(h)} part en raid (${r.contre} : ${r.but})` : `Quand le raid est fini · Alors ${il(h)} rentre` };
       const m0 = h.vie.mission;
-      if (!m0?.loin || Math.hypot(m0.vers[0][0] - vers[0], m0.vers[0][1] - vers[1]) > 0.8)
-        h.vie.mission = confier('raid', vers, [0, 24], { activite: r.phase === 'aller' ? `raid contre ${r.contre}` : `raid : rentre (${r.de})`, bulle: '⚔',
-          raison: r.phase === 'aller' ? `Quand le capitaine l'envoie · Alors ${il(h)} part en raid (${r.contre} : ${r.but})` : `Quand le raid est fini · Alors ${il(h)} rentre` }, { loin: true });
-      const la = Math.hypot(h.x - vers[0], h.y - vers[1]) < 1.3;
+      if (h === chef) {
+        const ou: Pt = traine ? [h.x, h.y] : vers;
+        if (!m0?.loin || m0.suit || Math.hypot(m0.vers[0][0] - ou[0], m0.vers[0][1] - ou[1]) > 0.8) h.vie.mission = confier('raid', ou, [0, 24], texte, { loin: true });
+      } else if (!m0?.loin || m0.suit?.qui !== chef.p.id) h.vie.mission = confier('raid', vers, [0, 24], { ...texte, raison: `${texte.raison} (avec la troupe, derrière ${chef.p.prenom})` }, { loin: true, suit: suivre(chef.p.id, G.groupe / 3) });
+      const la = Math.hypot(h.x - vers[0], h.y - vers[1]) < 1.3 || (h !== chef && Math.hypot(chef.x - vers[0], chef.y - vers[1]) < 1.3 && Math.hypot(h.x - chef.x, h.y - chef.y) < G.groupe);
+      // (Après les tests de déc. 2026 : celui qui accomplissait le but passait la troupe en « retour » et comptait aussitôt comme rentré,
+      // là-bas : l'or pillé arrivait au trésor de son royaume à distance.)
       if (r.phase === 'aller' && la) accomplir(m, r, h);
-      if (r.phase === 'retour' && la) rentrer(m, r, h);
+      else if (r.phase === 'retour' && la) rentrer(m, r, h);
     }
     if (r.phase === 'retour' && membres.every((h) => r.rentres!.includes(h.p.id) || !h.vie.mission?.loin)) finir(m, r, r.fait);
-    // Les habitants qui voient arriver la troupe fuient (les soldats, eux, se battent : soldatsAVue).
+    // Les habitants qui voient arriver la troupe fuient prévenir la garde (T31, la règle commune : courir prévenir un garde) ;
+    // ceux qui défendent le royaume, eux, se battent (gardesEnGuerre). Prévenu, le garde y court et crie « aux armes ».
     if (r.phase !== 'aller' || r.contre.startsWith('camp_')) continue;
     for (const d of m.habitants) {
-      if (!libre(m, d) || d.vie.reaction || d.p.royaume !== r.contre || homeDArmes(d) || r.troupe.includes(d.p.id)) continue;
-      const proche = membres.find((a) => Math.hypot(a.x - d.x, a.y - d.y) < 3);
-      if (proche && (Math.hypot(proche.x - d.x, proche.y - d.y) < 1 || pnjVoit(m, d, proche.x, proche.y)))
-        d.vie.reaction = reagir(t, 'fuite', d.couchage, { activite: 'fuit le raid', bulle: '😱', raison: `Quand des soldats ennemis arrivent · Alors ${il(d)} s'enfuit` });
+      if (!libre(m, d) || d.p.royaume !== r.contre || r.troupe.includes(d.p.id) || defendLeRoyaume(d)) continue;
+      const alerte = d.vie.reaction?.alerte === r.n;
+      if (!alerte) {
+        if (d.vie.reaction || homeDArmes(d)) continue;
+        const vu = membres.find((a) => Math.hypot(a.x - d.x, a.y - d.y) < REGLAGES.portee.grande && voitOuSent(m, d, a.x, a.y));
+        if (!vu) continue;
+      }
+      const plus = { alerte: r.n, jusqua: alerte ? d.vie.reaction!.jusqua : t + REGLAGES.dureeJournee / 12 };
+      const g = courirPrevenir(m, d, `des soldats ennemis (${r.de})`, plus);
+      if (g === undefined) continue;
+      d.vie.reaction = reagir(t, 'fuite', d.couchage, { activite: 'fuit le raid', bulle: '😱', raison: g ? `Quand ${il(d)} a prévenu la garde (${g.p.prenom}) · Alors ${il(d)} va se mettre à l'abri` : `Quand des soldats ennemis arrivent · Si aucun garde n'est là · Alors ${il(d)} s'enfuit` });
+      if (g && !g.vie.reaction?.cible) {
+        const ou = membres.reduce((p, a) => (Math.hypot(a.x - g.x, a.y - g.y) < Math.hypot(p.x - g.x, p.y - g.y) ? a : p));
+        allerDefendre(m, g, [ou.x, ou.y], `Quand ${d.p.prenom} vient lui dire qu'un raid arrive · Alors ${il(g)} y court`);
+        crierAuxArmes(m, g, [ou.x, ou.y]);
+        noter(m, `${nom(d)} prévient ${nom(g)} : un raid de ${r.de}`);
+      }
     }
   }
 }
@@ -365,8 +402,9 @@ export function gardesEnGuerre(m: Monde): void {
   const g = m.societe.guerre;
   if (!g.guerres.length && !g.raids.length) return;
   const t = m.horloge.t, j = m.joueur, rj = royaumeDuJoueur(m);
-  const PERCEVOIR = REGLAGES.portee.normale * 1.5, SENTIR = 1, ENTENDRE = 5;
-  const voit = (s: Habitant, x: number, y: number) => { const d = Math.hypot(x - s.x, y - s.y); return d < SENTIR || (d < PERCEVOIR && pnjVoit(m, s, x, y)); };
+  // (T32 : on réagit à ce qu'on voit, à la portée de sa vue — loin du haut d'une tour — ou à ce qu'on sent tout près.)
+  const PERCEVOIR: number = REGLAGES.portee.grande, ENTENDRE = REGLAGES.portees.cri;
+  const voit = (s: Habitant, x: number, y: number) => voitOuSent(m, s, x, y);
   // Les attaquants des raids en cours ; les gens des royaumes en guerre (et où ils sont : la zone d'un royaume).
   const raidDeQui = new Map<string, Raid>();
   for (const r of g.raids) for (const id of r.troupe) raidDeQui.set(id, r);
@@ -380,8 +418,9 @@ export function gardesEnGuerre(m: Monde): void {
     if (s.vie.reaction?.cible) continue;
     const monRaid = raidDeQui.get(s.p.id);
     const campAttaque = s.p.role === 'bandit' ? g.raids.find((r) => r.contre === s.p.maison) : undefined;
-    const ennemis = soldat(s.p) ? enGuerreAvec.get(s.p.royaume) ?? [] : [];
-    if (!monRaid && !campAttaque && !(soldat(s.p) && (ennemis.length || g.raids.some((r) => r.contre === s.p.royaume)))) continue;
+    const ennemis = soldat(s.p) || defendLeRoyaume(s) ? enGuerreAvec.get(s.p.royaume) ?? [] : [];
+    const attaque = g.raids.some((r) => r.contre === s.p.royaume);
+    if (!monRaid && !campAttaque && !(soldat(s.p) && ennemis.length) && !(attaque && defendLeRoyaume(s))) continue;
     let best: Habitant | null = null, bd = PERCEVOIR, raid = false;
     for (const e of vivantsLibres) {
       if (e === s) continue;
@@ -408,13 +447,15 @@ export function gardesEnGuerre(m: Monde): void {
     // Personne en vue : il entend un des siens se battre tout près, et vient l'aider (les gardes se jettent sur leurs adversaires).
     if (!best) {
       const camarade = vivantsLibres.find((x) => x !== s && x.vie.reaction?.cible && x.vie.reaction.cible !== 'joueur' && Math.hypot(x.x - s.x, x.y - s.y) < ENTENDRE
-        && (monRaid ? raidDeQui.get(x.p.id) === monRaid : campAttaque ? x.p.role === 'bandit' && x.p.maison === s.p.maison : soldat(x.p) && x.p.royaume === s.p.royaume && !raidDeQui.has(x.p.id)));
+        && (monRaid ? raidDeQui.get(x.p.id) === monRaid : campAttaque ? x.p.role === 'bandit' && x.p.maison === s.p.maison : defendLeRoyaume(x) && x.p.royaume === s.p.royaume && !raidDeQui.has(x.p.id)));
       const adversaire = camarade && vivantsLibres.find((y) => y.p.id === camarade.vie.reaction!.cible);
       if (adversaire && (raidDeQui.has(adversaire.p.id) || monRaid || campAttaque)) {
         engager(m, s, adversaire, 'capturer', `Quand ${il(s)} entend un des siens se battre · Alors ${il(s)} vient l'aider`, !!camarade.vie.reaction!.raid);
         continue;
       }
     }
+    // Qui défend son royaume et voit le raid crie « aux armes » (T31).
+    if (best && raid && !monRaid && !campAttaque) crierAuxArmes(m, s, [best.x, best.y]);
     if (best) engager(m, s, best, 'capturer', monRaid ? `Quand ${il(s)} voit un défenseur · Alors ${il(s)} se bat (même en route vers son but)` : campAttaque ? `Quand la bande est attaquée · Alors ${il(s)} se défend` : `Quand c'est la guerre · Si ${il(s)} voit un ennemi · Alors ${il(s)} l'attaque`, raid);
   }
 }

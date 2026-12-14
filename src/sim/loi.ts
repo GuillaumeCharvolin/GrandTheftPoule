@@ -77,20 +77,34 @@ export function crime(m: Monde, criminel: string, crime: Crime, ou: Pt, victime?
   return { vu: true, temoin: w };
 }
 
+/** Le garde à prévenir : le plus proche, à son poste, qui n'est pas parti loin (en raid : on ne prévient pas l'ennemi). */
+export function gardeAPrevenir(m: Monde, h: Habitant): Habitant | undefined {
+  let best: Habitant | undefined, d = Infinity;
+  for (const g of m.habitants) if (g.p.role === 'garde' && g !== h && present(g, m.horloge.t) && !g.vie.mission?.loin) { const dd = Math.hypot(g.x - h.x, g.y - h.y); if (dd < d) { d = dd; best = g; } }
+  return best;
+}
+/** Courir prévenir un garde (T31, une seule façon pour un crime, un monstre, un raid) : on suit le garde le plus proche (il peut changer) ;
+ *  on rend le garde quand on l'a rejoint (en main propre : rien à distance), `null` s'il n'y en a aucun, `undefined` en chemin. */
+export function courirPrevenir(m: Monde, w: Habitant, quoi: string, plus: Parameters<typeof reagir>[4] = {}): Habitant | null | undefined {
+  const g = gardeAPrevenir(m, w);
+  if (!g) return null;
+  if (Math.hypot(g.x - w.x, g.y - w.y) < REGLAGES.portees.mainPropre) return g;
+  if (w.vie.reaction?.sorte !== 'prevenir' || w.vie.reaction.suit?.qui !== g.p.id)
+    w.vie.reaction = reagir(m.horloge.t, 'prevenir', [g.x, g.y], { activite: `court prévenir un garde (${quoi})`, bulle: '❗',
+      raison: `Quand ${pronom(w.p)} a vu ${quoi} · Alors ${pronom(w.p)} court prévenir un garde (${g.p.prenom})` }, { ...plus, suit: suivre(g.p.id) });
+  return undefined;
+}
+
 /** À chaque pas : les témoins courent vers le garde le plus proche ; arrivés, ils le préviennent (on peut les rattraper : assommés, ils perdent le fil). */
 export function avancerLoi(m: Monde): void {
   const loi = m.societe.loi, t = m.horloge.t;
   for (const s of [...loi.signalements]) {
     const w = m.habitants.find((h) => h.p.id === s.temoin);
     if (!w || w.fiche.mort || estKo(w, t) || t - s.depuis > REGLAGES.dureeJournee) { loi.signalements.splice(loi.signalements.indexOf(s), 1); continue; }
-    const garde = m.habitants.filter((h) => h.p.role === 'garde' && present(h, t)).sort((x, y) => Math.hypot(x.x - w.x, x.y - w.y) - Math.hypot(y.x - w.x, y.y - w.y))[0];
-    if (!garde) continue;
     // (Pris dans une bagarre — surpris, en train de se battre ou de fuir — on préviendra après.)
     if (w.vie.reaction && w.vie.reaction.sorte !== 'prevenir') continue;
-    if (Math.hypot(garde.x - w.x, garde.y - w.y) < REGLAGES.portees.mainPropre) { loi.signalements.splice(loi.signalements.indexOf(s), 1); signaler(m, s, garde); continue; }
-    if (w.vie.reaction?.sorte !== 'prevenir' || w.vie.reaction.suit?.qui !== garde.p.id)
-      w.vie.reaction = reagir(t, 'prevenir', [garde.x, garde.y], { activite: `court prévenir un garde`, bulle: '❗',
-        raison: `Quand ${pronom(w.p)} a vu ${NOMS[s.crime]} · Alors ${pronom(w.p)} court prévenir un garde (${garde.p.prenom})` }, { suit: suivre(garde.p.id) });
+    const garde = courirPrevenir(m, w, `${NOMS[s.crime]} (${nomDe(m, s.criminel)})`);
+    if (garde) { loi.signalements.splice(loi.signalements.indexOf(s), 1); w.vie.reaction = null; signaler(m, s, garde); }
   }
 }
 

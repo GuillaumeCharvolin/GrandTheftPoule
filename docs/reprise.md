@@ -16,6 +16,11 @@
 - **Étape 1 (une seule fiche) : faite. Étape 2 (un seul cerveau, une seule façon de suivre) : faite** (le détail : `docs/journal.md`). L'utilisateur rejoue après les étapes 2 et 3.
 - **Étape 3 (des actions communes) : faite** (la touche E = une seule liste d'actions à portée, `src/sim/ici.ts` ; la faim et la réaction aux coups communes ; l'embuscade et les retours T20-T28). **Étape 4 (l'agenda) : faite** (`REGLAGES.agenda`). **Question à l'utilisateur, sans réponse** : les suites de la famine (un PNJ affamé perd sa forme et meurt de faim ; le joueur, seulement plus lent). **Étapes 5 et 6 : faites** (le détail : `docs/journal.md`). **Suite** : l'utilisateur rejoue ; puis **reprendre les nouveautés, sur le tronc commun** : tous les marchands choisissent où poser leur étal (décidé, pas encore fait), la guilde, l'audit du carnet, l'audit des journées des PNJ (voir « Ensuite » ci-dessous et `feuille-de-route.md`).
 
+## Les retours après le tronc commun (T29-T36, `retours-v2.md`) : FAITS (14/12, en ligne)
+- T29 (la boutique dit pourquoi elle n'achète pas), T30 (la louée : petites commandes d'une journée de récolte, l'ardoise expliquée), T31-T32 (raids groupés, l'alerte, « aux armes », le garde agit sur ce qu'il voit), T33 (le tavernier ne s'achète plus à manger), T34 (les repères du rôle sur la carte), T35 (le trésor, les caisses, l'armurerie : des coffres qu'on fouille), T36 (l'embuscade : buissons près de la route).
+- **Restent connus** : les caisses des moulins vides (l'équilibrage, plus tard) ; « l'embuscade du piémont » est à plus d'une unité de la route (la carte : à déplacer avec l'éditeur) ; seul le joueur fouille les réserves.
+- **Suite** : l'utilisateur rejoue ; puis les nouveautés (ci-dessous).
+
 ## Ensuite (décidé par l'utilisateur, avant l'audit complet : l'ordre sera peut-être revu)
 1. **L'audit du carnet** (avec l'utilisateur : le carnet est revenu à l'ancien, la carte y est redevenue petite).
 2. **L'audit des journées des PNJ** (« la phase schedule » : les horaires des marchands, des gardes, etc.).

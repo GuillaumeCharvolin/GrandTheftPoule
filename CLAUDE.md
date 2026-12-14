@@ -3,7 +3,7 @@
 Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le temps libre avec Claude Code. **Langue de travail : français.**
 
 ## Où on en est
-- **Reprise (13/12/2026) : lire d'abord `docs/reprise.md`** (où on en est, les questions posées à l'utilisateur et restées sans réponse).
+- **Reprise (14/12/2026) : lire d'abord `docs/reprise.md`** (où on en est, les questions posées à l'utilisateur et restées sans réponse).
 - **La V2 est en cours** sur la branche **`v0.3`** (en ligne : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/). Ce qui reste, dans l'ordre : **`docs/feuille-de-route.md`**. Les derniers retours de l'utilisateur et ses décisions : **`docs/retours-v2.md`**.
 - **Décidé** : les fonctionnalités d'abord (« qu'elles soient organiques et marchent bien »), **l'équilibrage de l'économie plus tard**.
 

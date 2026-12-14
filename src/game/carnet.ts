@@ -4,7 +4,7 @@ import { pronom } from '../sim/mots';
 import Phaser from 'phaser';
 import { COTE_VUE, ORIGINE_VUE, CASE_VUE } from '../sim/carnet';
 import { type Monde } from '../sim/monde';
-import { commandesDuJoueur } from '../sim/joueur';
+import { commandesDuJoueur, reperesDuRole } from '../sim/joueur';
 import { OBJETS } from '../sim/objets';
 import { REGLAGES } from '../sim/reglages';
 import { avisEnMots, lien } from '../sim/relations';
@@ -158,6 +158,17 @@ export class PanneauCarnet {
     }
     this.c.add(g);
     // Les lieux connus, et soi.
+    // Les repères de sa place (T34) : ses chefs (là où ils sont), les lieux de son service.
+    const poses: [number, number][] = [];
+    for (const r of reperesDuRole(m)) {
+      const px = ox + (r.x - t.x0) * pxu;
+      let py = oy + (r.y - t.y0) * pxu;
+      // (Deux repères au même endroit, le roi et le trésor au château : les étiquettes se rangent l'une sous l'autre.)
+      while (poses.some(([x, y]) => Math.abs(x - px) < 140 && Math.abs(y - py) < 14)) py += 14;
+      poses.push([px, py]);
+      this.c.add(r.lieu ? s.add.rectangle(px, py, 8, 8, 0x8b5a2b).setStrokeStyle(2, 0x2b2116) : s.add.circle(px, py, 5, 0x5b8bd9).setStrokeStyle(2, 0x2b2116));
+      this.c.add(s.add.text(px + 7, py - 7, r.qui, { fontFamily: POLICE, fontSize: '11px', color: '#2b2116', backgroundColor: '#efe3c6cc', padding: { x: 2, y: 1 } }));
+    }
     const moi = s.add.circle(ox + (m.joueur.x - t.x0) * pxu, oy + (m.joueur.y - t.y0) * pxu, 5, 0xf2c94c).setStrokeStyle(2, 0x2b2116);
     this.c.add(moi);
     this.c.add(s.add.text(z.x + z.w, z.y, `Les lieux connus :\n${[...c.lieux.values()].map((l) => `• ${l.nom}`).join('\n') || '(aucun)'}`, { fontFamily: POLICE, fontSize: '12px', color: '#2b2116', align: 'right' }).setOrigin(1, 0));

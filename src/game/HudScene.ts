@@ -189,7 +189,7 @@ export class HudScene extends Phaser.Scene {
       `❤ ${barre(m.joueur.fiche.pv / m.joueur.fiche.pvMax)}   🍲 ${f <= 0 && Math.floor(this.time.now / 400) % 2 ? '          ' : barre(f / 100)} ${f <= 35 ? faim : ''}`,
       `💤 ${barre(m.joueur.fiche.fatigue / 100)} ${m.joueur.fiche.fatigue < REGLAGES.fatigue.seuil ? 'fatigué (va dormir : chez toi, à la taverne, dans un abri, ou par terre : N)' : ''}${m.joueur.ivresse >= REGLAGES.fatigue.ivre ? ' · 🍺 ivre' : ''}`,
       (() => { const l = pourquoiLent(m); return l.length ? `🐢 tu avances moins vite : ${l.join(', ')}` : ''; })(),
-      ...reperesDuRole(m).map((r) => `🧭 ${r.qui} : ${r.dir}${r.dist >= 1 ? ` (${r.dist} pas)` : ''}`),
+      ...reperesDuRole(m).filter((r) => !r.lieu).map((r) => `🧭 ${r.qui} : ${r.dir}${r.dist >= 1 ? ` (${r.dist} pas)` : ''}`),
       (() => { const r = ouSuisJe(m).royaume ?? ''; const n = m.joueur.fiche.etoiles[r] ?? 0; return n ? `${'★'.repeat(n)} ${n >= 3 ? 'banni' : 'recherché'} ici${m.joueur.enFuite[r] ? ' (en fuite)' : ''}` : ''; })(),
       m.joueur.place || chezMoi ? `${m.joueur.place ? `⚒ ${m.joueur.place.nom}` : ''}${m.joueur.place && chezMoi ? ' · ' : ''}${chezMoi ? `🏠 ${chezMoi.nom}` : ''}` : '',
       miennes.length ? `📦 ${miennes.map((c) => `${c.n} ${OBJETS[c.objet].nom} → ${c.boutique.nom}`).join(' ; ')}` : '',

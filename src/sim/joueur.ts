@@ -17,9 +17,10 @@ import { coffreDe, prendre as prendreAuDepot, ranger, type Depot } from './depot
 import { donner } from './poule';
 import { manque as manqueAuChantier, pret as pretChantier, travaillerUneHeure, type Chantier } from './chantiers';
 import type { Habitant } from './habitants';
-import { endroit, type Endroit } from './lieux';
+import { caserneDe, endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
-import { gardeUneReserve } from './reserves';
+import type { Pt } from './geo';
+import { gardeUneReserve, reserves } from './reserves';
 import { recolteParHeure } from './production';
 import { NOMS_SOL, RECOLTE_DU_SOL, recolteDuSol, Sol, solA, type BatimentPose, type Panneau, type PointDeVue } from './terrain';
 import { annoncer, quand, type Monde } from './monde';
@@ -377,7 +378,7 @@ export function finirTravail(m: Monde): string {
 
 // ─── Les repères de son rôle (après les tests de la V2 : « le roi ne sait pas où est son capitaine ») ───
 /** Ceux qu'il faut savoir trouver quand on a un rôle : roi → son capitaine, son intendant ; capitaine → le roi ; garde, chevalier → le capitaine, le roi. */
-export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: number }[] {
+export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: number; x: number; y: number; lieu: boolean }[] {
   const pl = m.joueur.place?.place;
   if (!pl) return [];
   const r = pl.royaume, vivants = m.habitants.filter((h) => !h.fiche.mort && h.p.royaume === r);
@@ -386,15 +387,24 @@ export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: numbe
   // (Accordés : ta capitaine, ton intendante, la reine.)
   const F = (h: typeof cap) => h?.p.genre === 'F';
   const capi = F(cap) ? 'ta capitaine' : 'ton capitaine', inte = F(int) ? 'ton intendante' : 'ton intendant', rr = F(roi) ? 'la reine' : 'le roi';
-  const liste: [string, typeof cap][] = estRoi(pl) ? [[capi, cap], [inte, int]]
+  const gens: [string, typeof cap][] = estRoi(pl) ? [[capi, cap], [inte, int]]
     : estCapitaine(pl) ? [[rr, roi]]
     : payeParLeTresor(pl) ? [[capi, cap], [rr, roi]] : [];
-  return liste.filter(([, h]) => !!h).map(([qui, h]) => {
-    const dx = h!.x - m.joueur.x, dy = h!.y - m.joueur.y, d = Math.hypot(dx, dy);
+  // Les lieux de son service (T34) : son poste ; la caserne pour qui sert le royaume ; le trésor pour le roi.
+  const bat = (ref: string | undefined) => (ref ? m.terrain.batiments.find((b) => b.ref === ref) : undefined);
+  const lieux: [string, Pt | undefined][] = [['ton poste', m.joueur.place!.point]];
+  if (payeParLeTresor(pl) && !estRoi(pl)) { const c = bat(caserneDe(r)); lieux.push([estCapitaine(pl) ? "la caserne (l'armurerie)" : 'la caserne', c && [c.x, c.y]]); }
+  if (estRoi(pl)) { const t = reserves(m).find((x) => x.royaume === r); lieux.push(['le trésor', t?.point]); }
+  const vers = (qui: string, x: number, y: number, lieu: boolean) => {
+    const dx = x - m.joueur.x, dy = y - m.joueur.y, d = Math.hypot(dx, dy);
     const a = (Math.atan2(dy, dx) * 180) / Math.PI;
     const dir = d < 1 ? 'tout près' : ['à l\'est', 'au sud-est', 'au sud', 'au sud-ouest', 'à l\'ouest', 'au nord-ouest', 'au nord', 'au nord-est'][((Math.round(a / 45) % 8) + 8) % 8];
-    return { qui: `${qui} ${h!.p.prenom}`, dir, dist: Math.round(d) };
-  });
+    return { qui, dir, dist: Math.round(d), x, y, lieu };
+  };
+  return [
+    ...gens.filter(([, h]) => !!h).map(([qui, h]) => vers(`${qui} ${h!.p.prenom}`, h!.x, h!.y, false)),
+    ...lieux.filter(([, p]) => !!p).map(([qui, p]) => vers(qui, p![0], p![1], true)),
+  ];
 }
 
 // ─── Les panneaux : la carte du carnet se découvre en les lisant (décidé) ───

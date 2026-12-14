@@ -4,6 +4,7 @@ import type { Habitant } from '../sim/habitants';
 import { avancer, creerMonde, joueurPeutAgir, unPas, type Monde } from '../sim/monde';
 import { charger, sauver } from '../sim/sauvegarde';
 import { ecrireSauvegarde, lireSauvegarde } from './stockage';
+import { fouillerReserve, reserves } from '../sim/reserves';
 import { dormirParTerre, crocheter, chantierIci, travaillerAuChantier, utiliserEtal, utiliserDepot, dormir, lirePanneau, monterOuDescendre, recolterJoueur, surLaCible } from '../sim/joueur';
 import { ageDe } from '../sim/societe';
 
@@ -231,6 +232,7 @@ export class IleScene extends Phaser.Scene {
       case 'panneau': this.hud.dire(lirePanneau(m, e.p)); return;
       case 'ardoise': this.hud.ouvrirArdoise(e.royaume); return;
       case 'depot': this.hud.dire(utiliserDepot(m, e.d)); return;
+      case 'reserve': this.hud.dire(fouillerReserve(m, e.r)); return;
       case 'etal': this.hud.dire(utiliserEtal(m, e.b)); return;
       case 'travailler': this.hud.ouvrirTravail(); return;
       case 'crocheter': this.hud.dire(crocheter(m, e.b)); return;
@@ -286,6 +288,12 @@ export class IleScene extends Phaser.Scene {
       if (this.monde.economie.pouleChez === `depot:${d.n}`) { this.tombes.fillStyle(0xf6d28a).fillCircle(x, y, u * 1.6).lineStyle(1.5, 0x3a2a10).strokeCircle(x, y, u * 1.6); continue; }
       this.tombes.fillStyle(0x8a8a8a).fillRect(x - u, y - u * 1.4, u * 2, u * 2.6).lineStyle(1, 0x3a3a3a).strokeRect(x - u, y - u * 1.4, u * 2, u * 2.6);
       this.tombes.lineStyle(1.5, 0x3a3a3a).lineBetween(x, y - u, x, y + u * 0.6).lineBetween(x - u * 0.5, y - u * 0.4, x + u * 0.5, y - u * 0.4);
+    }
+    // Les réserves (T35) : un coffre au fond du lieu (le trésor, la caisse d'une boutique, l'armurerie), comme celui d'une maison.
+    for (const r of reserves(this.monde)) {
+      const x = r.point[0] * PXU, y = r.point[1] * PXU, u = 0.03 * PXU;
+      this.tombes.fillStyle(0x6b3f1a).fillRect(x - u * 3, y - u * 2, u * 6, u * 4).lineStyle(1, 0x3a2410).strokeRect(x - u * 3, y - u * 2, u * 6, u * 4);
+      this.tombes.fillStyle(0xd9b45a).fillRect(x - u * 0.7, y - u * 0.6, u * 1.4, u * 1.4);
     }
     // Les chantiers : un tas de planches et de pierres, là où l'on travaille.
     for (const c of this.monde.societe.chantiers.liste) {

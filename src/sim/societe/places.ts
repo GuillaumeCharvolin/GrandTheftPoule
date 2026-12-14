@@ -10,7 +10,7 @@ import { REGLAGES } from '../reglages';
 import { a as aLeTrait, nomTrait } from '../traits';
 import { avisDe } from '../relations';
 import { lireHeure, type Horloge } from '../temps';
-import { abandonner, portePourUnChantier, prendreCommandePnj } from '../ardoise';
+import { abandonner, lacherLaCommande, portePourUnChantier, prendreCommandePnj } from '../ardoise';
 import { pointPraticable, trouverChemin } from '../chemins';
 import { embaucher } from '../chantiers';
 import { V, type Place, type Annonce, type Societe, ECHELLES, TAVERNES, NOMS_ROLES, ageDe, vivants, il, maisonA, occupantsDe, noter, emmenager, quiPeuventAgir } from './commun';
@@ -222,7 +222,7 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
       noter(soc, horloge, `à la louée (${ref}), ${nom(h)} a eu ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${choix.raison}`);
     }
     // Les chantiers embauchent (V2 : plus de constructeur ; payé à l'heure, c'est mieux que le bois ramassé à la main).
-    for (const { h, c } of embaucher(soc.chantiers, eco, habitants, royaume, presents)) {
+    for (const { h, c } of embaucher(soc.chantiers, eco, habitants, royaume, presents, (h) => lacherLaCommande(soc.ardoise, h))) {
       presents.splice(presents.indexOf(h), 1);
       noter(soc, horloge, `à la louée (${ref}), ${nom(h)} est embauché${accord(h.p)} au chantier (${c.nom}) : ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure`);
     }

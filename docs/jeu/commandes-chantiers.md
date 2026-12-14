@@ -8,6 +8,9 @@
 - **On la prend à la louée (7 h-8 h)** ; on la lit toute la journée. Le journalier prend ce qu'il sait récolter à la main (bois, herbes) ; le marchand prend celles d'ailleurs quand l'objet est moins cher là où il est ; le joueur peut en prendre plusieurs.
 - **On est payé à la livraison**, par la caisse de la boutique. Échue (`ardoise.duree` jours), elle revient **mieux payée**, plafonnée au prix maximal. Une boutique qui ne peut plus payer la retire.
 - *Décidé (retours V2)* : on garde la louée 7 h-8 h, mais en cliquant sur une commande on lit clairement quand la prendre.
+- **Les petites commandes** (décidé, T30, déc. 2026 : « dès le premier jour, il faut pouvoir faire quelque chose ») : une boutique qui a **moins de la moitié de son besoin** d'une chose qui se récolte à la main (bûche, pierre, herbes…) en demande un peu, **même si le marché en vend** : ce qu'on en récolte à la main en une journée de travail (`ardoise.petite` jours ; 2 bûches, 2 pierres, 15 herbes). C'est le premier travail d'un journalier ou du joueur sans le sou.
+- **L'ardoise expliquée** (T30) : chaque ligne dit ce qu'on y gagne, ce qu'il faut faire (où récolter, à qui livrer, avant quand), et pourquoi on ne peut pas la prendre maintenant ; on clique pour la prendre.
+- **Une commande se lâche pour mieux** (comme une place) : embauché au chantier (payé à l'heure), on lâche sa commande ; elle revient libre sur l'ardoise, et ce qu'on a déjà récolté reste à soi.
 - *Provisoire* : le marchand livre depuis la place du marché (à distance).
 
 ## La louée (9 h : la décision ; on compte ceux venus à la taverne entre 7 h et 8 h)

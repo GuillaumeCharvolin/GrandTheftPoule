@@ -7,11 +7,15 @@ import type { Pt } from './geo';
 import type { Habitant } from './habitants';
 import { compter, OBJETS, retirer, type IdObjet, type Sac } from './objets';
 import { REGLAGES } from './reglages';
-import { PRIX_BASE } from './production';
+import { PRIX_BASE, rendementALaMain } from './production';
 import { besoinDe } from './economie';
 import { RECOLTE_DU_SOL, type Terrain } from './terrain';
 import type { Navigation } from './chemins';
 import { endroitsALaMain } from './placeur';
+
+/** Combien demande une petite commande : ce qu'on en récolte à la main en une journée de travail (au moins un). */
+export const petiteCommande = (id: IdObjet): number =>
+  Math.max(1, Math.floor(rendementALaMain(id) * REGLAGES.economie.palier[0] * REGLAGES.economie.besoins.heuresDeTravail * REGLAGES.ardoise.petite));
 
 const A = REGLAGES.ardoise;
 
@@ -46,7 +50,7 @@ export function ecrireCommandes(ar: Ardoise, eco: Economie, jour: number): void 
   }
   for (const b of eco.besoins.splice(0)) {
     if (ar.commandes.some((c) => c.boutique === b.boutique && c.objet === b.objet)) continue;
-    const n = Math.min(b.petite ? A.petite : A.quantite, Math.max(0, besoinDe(b.boutique, b.objet) - (b.boutique.stock[b.objet] ?? 0)));
+    const n = Math.min(b.petite ? petiteCommande(b.objet) : A.quantite, Math.max(0, besoinDe(b.boutique, b.objet) - (b.boutique.stock[b.objet] ?? 0)));
     const prixUnite = Math.max(1, Math.round(eco.prix[b.boutique.royaume]?.[b.objet] ?? PRIX_BASE[b.objet] ?? 1));
     if (n <= 0 || b.boutique.caisse < n * prixUnite) continue;
     ar.commandes.push({
@@ -80,10 +84,15 @@ export function echeances(ar: Ardoise, habitants: Habitant[], jour: number): voi
 /** On lâche sa commande (on a trouvé une place) : elle retourne sur l'ardoise ; et son chantier, sauf s'il y porte encore
  *  l'argent ou les matières : il les rapporte d'abord (le chantier le libère alors). */
 export function abandonner(ar: Ardoise, h: Habitant): void {
+  lacherLaCommande(ar, h);
+  if (!portePourUnChantier(h)) h.vie.chantier = null;
+}
+
+/** Lâcher sa commande (pour un travail qui rapporte plus) : elle revient sur l'ardoise, libre ; ce qu'on a déjà récolté reste à soi. */
+export function lacherLaCommande(ar: Ardoise, h: Habitant): void {
   const c = ar.commandes.find((x) => x.preneur === h.p.id);
   if (c) c.preneur = null;
   h.vie.commande = null;
-  if (!portePourUnChantier(h)) h.vie.chantier = null;
 }
 
 /** L'ouvrier porte l'argent ou les matières d'un chantier : il les rapporte avant de prendre une autre place. */

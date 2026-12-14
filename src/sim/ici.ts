@@ -3,6 +3,7 @@
 // et le texte pouvait annoncer une chose pendant que E en faisait une autre).
 import type { Boutique } from './economie';
 import type { Depot } from './depots';
+import { reserveIci, texteReserve, type Reserve } from './reserves';
 import type { Habitant } from './habitants';
 import type { Monde } from './monde';
 import type { BatimentPose, Panneau, PointDeVue } from './terrain';
@@ -22,6 +23,7 @@ export type ActionE =
   | { sorte: 'panneau'; p: Panneau }
   | { sorte: 'ardoise'; royaume: string }
   | { sorte: 'depot'; d: Depot }
+  | { sorte: 'reserve'; r: Reserve }
   | { sorte: 'etal'; b: Boutique }
   | { sorte: 'travailler' } // une récolte ou un chantier (le panneau du travail dit ce qu'on y gagnera)
   | { sorte: 'crocheter'; b: BatimentPose }
@@ -64,10 +66,13 @@ export function ici(m: Monde): Ici {
   if (pv) return avec({ sorte: 'monter', pv }, `E : monter (${pv.nom})`);
   const pan = panneauProche(m);
   if (pan) return avec({ sorte: 'panneau', p: pan }, `E : lire le panneau (${pan.nom})`);
+  // Un coffre (un point précis) passe avant l'ardoise (toute la taverne).
+  const d = depotIci(m);
+  if (d) return avec({ sorte: 'depot', d }, texteDepot(m, d), d.sorte === 'coffre' && d.proprietaire !== 'joueur');
+  const rs = reserveIci(m);
+  if (rs) return avec({ sorte: 'reserve', r: rs }, texteReserve(m, rs), true);
   const tav = taverneIci(m);
   if (tav) return avec({ sorte: 'ardoise', royaume: tav }, `E : lire l'ardoise${estLaLouee(m.horloge) ? " (c'est la louée : on peut prendre)" : ''}`);
-  const d = depotIci(m);
-  if (d) return avec({ sorte: 'depot', d }, texteDepot(m, d));
   const etal = sonEtalIci(m);
   if (etal) return avec({ sorte: 'etal', b: etal }, `E : ton étal (${Object.values(etal.stock).reduce((x, n) => x + (n ?? 0), 0)} objets) — poser ta marchandise, ou la reprendre ; on t'achète quand tu es là`);
   const c: Chantier | null = chantierIci(m);

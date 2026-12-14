@@ -251,7 +251,7 @@ it('le roi est au-dessus des lois dans son royaume (pas ailleurs)', async () => 
 it("arrêté, on perd tout ce qu'on porte ; une maison d'un autre est fermée la nuit, et le joueur n'y entre pas", async () => {
   const { cachot } = await import('../src/sim/loi');
   const { ajouter, compter } = await import('../src/sim/objets');
-  const { maisonFermee, interditAuJoueur } = await import('../src/sim/joueur');
+  const { porteFermee, interditAuJoueur } = await import('../src/sim/joueur');
   const m = creerMonde();
   while (m.horloge.t < D * 0.42) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   const g = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'plaines')!;
@@ -266,7 +266,7 @@ it("arrêté, on perd tout ce qu'on porte ; une maison d'un autre est fermée la
   // La nuit, la maison d'un autre est fermée : le joueur ne peut pas y entrer.
   while (m.horloge.t < D * 1 + D * (23 / 24)) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   const b = m.terrain.batiments.find((x) => x.type === 'maison' && x.ref && m.societe.maisons.some((y) => y.id === x.ref && y.proprietaire && y.proprietaire !== 'joueur'))!;
-  expect(maisonFermee(m, b)).toBe(true);
+  expect(porteFermee(m, b)).toBe(true);
   m.joueur.x = b.porte[0]; m.joueur.y = b.porte[1] + (b.cote === 's' ? 0.3 : -0.3);
   expect(interditAuJoueur(m)(b.x, b.y)).toBe(true);
   // Même depuis le seuil de la porte (après les tests de déc. 2026 : on entrait quand même).

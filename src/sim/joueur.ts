@@ -19,6 +19,7 @@ import { manque as manqueAuChantier, pret as pretChantier, travaillerUneHeure, t
 import type { Habitant } from './habitants';
 import { endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
+import { gardeUneReserve } from './reserves';
 import { recolteParHeure } from './production';
 import { NOMS_SOL, RECOLTE_DU_SOL, recolteDuSol, Sol, solA, type BatimentPose, type Panneau, type PointDeVue } from './terrain';
 import { annoncer, quand, type Monde } from './monde';
@@ -477,13 +478,19 @@ export function attendre(m: Monde, heure: number): string {
 
 // ─── Les maisons fermées (comme le MVP ; après les tests de la V2) ───
 const dansBat = (b: BatimentPose, x: number, y: number, marge = 0) => Math.abs(x - b.x) <= b.w / 2 + marge && Math.abs(y - b.y) <= b.h / 2 + marge;
-/** La maison d'un autre est fermée à clé quand il n'y a personne dedans, ou la nuit ; sauf si l'on a crocheté sa porte (pour un moment). */
-export function maisonFermee(m: Monde, b: BatimentPose): boolean {
-  if (b.type !== 'maison' || !b.ref || maisonA(m.societe, 'joueur')?.id === b.ref) return false;
+/** Une porte fermée à clé (la maison d'un autre ; et, T35, un lieu qui garde une réserve : une boutique, la caserne, le siège) : la nuit,
+ *  ou quand personne de chez lui (qui y vit, qui y travaille) n'est dedans ; sauf si l'on a crocheté sa porte (pour un moment). Restent
+ *  ouverts ceux où l'on loge (la taverne, l'auberge : `loi.onYLoge`), et ceux où le joueur vit ou travaille. */
+export function porteFermee(m: Monde, b: BatimentPose): boolean {
+  if (!b.ref || maisonA(m.societe, 'joueur')?.id === b.ref || REGLAGES.loi.onYLoge.includes(b.type)) return false;
+  if (b.type !== 'maison' && !gardeUneReserve(m, b)) return false;
+  const pl = m.joueur.place;
+  if (pl && dansBat(b, pl.point[0], pl.point[1])) return false;
   if ((m.joueur.crochetees?.[b.ref] ?? -1) > m.horloge.t) return false;
   const h = lireHeure(m.horloge).heure;
   if (h >= 22 || h < 6) return true;
-  return !m.habitants.some((o) => !o.fiche.mort && o.p.maison === b.ref && dansBat(b, o.x, o.y));
+  const deChezLui = (o: Habitant) => o.p.maison === b.ref || !!o.travail?.points.some((p) => dansBat(b, p[0], p[1]));
+  return !m.habitants.some((o) => !o.fiche.mort && deChezLui(o) && dansBat(b, o.x, o.y));
 }
 /** Pour la marche du joueur : on n'entre pas dans une maison fermée (on peut toujours sortir de celle où l'on est). */
 export function interditAuJoueur(m: Monde): (x: number, y: number) => boolean {
@@ -491,13 +498,13 @@ export function interditAuJoueur(m: Monde): (x: number, y: number) => boolean {
   // (Après les tests de déc. 2026 : depuis le seuil de la porte, on entrait quand même — le seuil comptait comme « dedans ». Dedans,
   // c'est au-delà de l'épaisseur du mur, pour les deux questions.)
   const DEDANS = -0.06;
-  const fermees = m.terrain.batiments.filter((b) => b.type === 'maison' && Math.abs(b.x - j.x) < 3 && Math.abs(b.y - j.y) < 3 && !dansBat(b, j.x, j.y, DEDANS) && maisonFermee(m, b));
+  const fermees = m.terrain.batiments.filter((b) => Math.abs(b.x - j.x) < 4 && Math.abs(b.y - j.y) < 4 && !dansBat(b, j.x, j.y, DEDANS) && porteFermee(m, b));
   return (x, y) => fermees.some((b) => dansBat(b, x, y, DEDANS));
 }
-/** La porte fermée d'une maison, devant soi. */
+/** Une porte fermée, devant soi. */
 export function porteFermeeIci(m: Monde): BatimentPose | null {
   const j = m.joueur;
-  return m.terrain.batiments.find((b) => b.type === 'maison' && Math.hypot(b.porte[0] - j.x, b.porte[1] - j.y) < 0.45 && !dansBat(b, j.x, j.y, -0.05) && maisonFermee(m, b)) ?? null;
+  return m.terrain.batiments.find((b) => Math.hypot(b.porte[0] - j.x, b.porte[1] - j.y) < 0.45 && !dansBat(b, j.x, j.y, -0.05) && porteFermee(m, b)) ?? null;
 }
 /** Crocheter une porte (ajout de Claude, pour que le coffre d'une maison vide se vole) : ça prend du temps, et ça s'entend. */
 export function crocheter(m: Monde, b: BatimentPose): string {
@@ -505,7 +512,7 @@ export function crocheter(m: Monde, b: BatimentPose): string {
   j.occupeJusqua = m.horloge.t + (C.minutes / 60) * h; j.attend = false; j.occupation = `🔓 tu crochètes la porte (${b.nom})…`;
   (j.crochetees ??= {})[b.ref!] = j.occupeJusqua + C.heures * h;
   const { vu } = crime(m, 'joueur', 'vol', [b.porte[0], b.porte[1]], undefined, C.bruit);
-  return `Tu crochètes la porte de ${b.nom}… ${vu ? "Quelqu'un t'a entendu !" : 'Personne ne semble avoir entendu.'}`;
+  return `Tu crochètes la porte (${b.nom})… ${vu ? "Quelqu'un t'a entendu !" : 'Personne ne semble avoir entendu.'}`;
 }
 
 // ─── Les dépôts : les tombes, son coffre ───

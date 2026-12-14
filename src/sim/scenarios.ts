@@ -2,14 +2,16 @@
 // Chaque scénario prépare le monde lui-même (l'heure, la place du joueur, l'état de l'île) au lieu de compter sur la chance,
 // dit ce qu'il faut observer, et promet un résultat que `tests/scenarios.test.ts` vérifie : un scénario ne peut pas vieillir
 // sans qu'on le sache. On les lance par F2 puis L (la liste), ou par l'adresse `?scenario=…`.
-import { taverneDe } from './lieux';
+import { siegeDe, taverneDe } from './lieux';
+import { reserves } from './reserves';
+import { petiteCommande } from './ardoise';
 import { estCapitaine } from './capacites';
 import { armurerieDe } from './economie';
 import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
 import { unPas, type Monde } from './monde';
 import { ajouter, compter, retirer } from './objets';
-import { depotIci, lirePanneau, maisonFermee, recolteIci, utiliserDepot } from './joueur';
+import { depotIci, lirePanneau, porteFermee, recolteIci, utiliserDepot } from './joueur';
 import { devenir } from './ordres';
 import { depotDeLaPoule, donner } from './poule';
 import { REGLAGES } from './reglages';
@@ -256,11 +258,11 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => {
       jusqua(m, 1, 10.5);
-      const b = m.terrain.batiments.find((x) => x.type === 'maison' && x.carte === 'plaines' && maisonFermee(m, x))!;
+      const b = m.terrain.batiments.find((x) => x.type === 'maison' && x.carte === 'plaines' && porteFermee(m, x))!;
       m.joueur.x = b.porte[0] + (b.cote === 'e' ? 0.3 : b.cote === 'o' ? -0.3 : 0); m.joueur.y = b.porte[1] + (b.cote === 's' ? 0.3 : b.cote === 'n' ? -0.3 : 0);
       return b.ref;
     },
-    promet: { quoi: 'la maison est fermée', heures: 1, vrai: (m, ref) => maisonFermee(m, m.terrain.batiments.find((x) => x.ref === ref)!) },
+    promet: { quoi: 'la maison est fermée', heures: 1, vrai: (m, ref) => porteFermee(m, m.terrain.batiments.find((x) => x.ref === ref)!) },
   },
   {
     id: 'travail', titre: 'Travailler, se fatiguer, boire, dormir', systeme: 'joueur.md',
@@ -445,7 +447,23 @@ export const SCENARIOS: Scenario[] = [
       if (tav) { m.joueur.x = tav.porte[0]; m.joueur.y = tav.porte[1] - 0.3; m.joueur.enHaut = null; }
       return null;
     },
-    promet: { quoi: "l'ardoise des plaines a une petite commande faisable à la main", heures: 1, vrai: (m) => m.societe.ardoise.commandes.some((c) => c.royaume === 'plaines' && c.n <= REGLAGES.ardoise.petite) },
+    promet: { quoi: "l'ardoise des plaines a une petite commande faisable à la main", heures: 1, vrai: (m) => m.societe.ardoise.commandes.some((c) => c.royaume === 'plaines' && c.n <= petiteCommande(c.objet)) },
+  },
+  {
+    id: 'tresor', titre: 'Le trésor du château, la nuit', systeme: 'loi.md',
+    observer: [
+      "Il est 23 h ; tu es devant la porte du château des plaines. La nuit, il est fermé (🔒), comme les boutiques et la caserne.",
+      "E : crocheter la porte (un moment, ça s'entend). Dedans, au fond : le coffre du trésor — E : le fouiller (tout l'or du royaume ; un vol, si on te voit).",
+      "Le jour, la caisse d'une boutique (au fond, derrière le comptoir) et l'armurerie de la caserne se fouillent pareil : sous les yeux du tenancier, on te voit.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 23);
+      const b = m.terrain.batiments.find((x) => x.ref === siegeDe('plaines'))!;
+      m.joueur.x = b.porte[0] + (b.cote === 'e' ? 0.3 : b.cote === 'o' ? -0.3 : 0); m.joueur.y = b.porte[1] + (b.cote === 's' ? 0.3 : b.cote === 'n' ? -0.3 : 0);
+      m.joueur.enHaut = null;
+      return b.ref;
+    },
+    promet: { quoi: 'le château est fermé, et son trésor a un coffre', heures: 1, vrai: (m, ref) => { const b = m.terrain.batiments.find((x) => x.ref === ref)!; return porteFermee(m, b) && reserves(m).some((r) => r.batiment === b && r.royaume === 'plaines'); } },
   },
   {
     id: 'decouverte', titre: 'La carte qui se découvre : un panneau, un camp caché', systeme: 'monde.md',

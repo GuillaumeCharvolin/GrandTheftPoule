@@ -84,14 +84,17 @@ export function bras(eco: Economie, c: Chantier): number {
 export const vitesse = (traits: string[], palier: number): number => facteurTravail(traits, 'journalier') * REGLAGES.economie.palier[palier];
 
 /** La louée : le chantier embauche parmi les journaliers présents (le plus outillé d'abord). Rend ceux qu'il a pris. */
-export function embaucher(ch: Chantiers, eco: Economie, habitants: Habitant[], royaume: string, presents: Habitant[]): { h: Habitant; c: Chantier }[] {
+/** Décidé (comme pour une place) : le chantier, payé à l'heure, rapporte plus qu'une commande à la main ; celui qui en a une la lâche
+ *  (`lacher` : elle revient libre sur l'ardoise). */
+export function embaucher(ch: Chantiers, eco: Economie, habitants: Habitant[], royaume: string, presents: Habitant[], lacher: (h: Habitant) => void): { h: Habitant; c: Chantier }[] {
   const pris: { h: Habitant; c: Chantier }[] = [];
   for (const c of ch.liste.filter((x) => x.royaume === royaume)) {
     let place = bras(eco, c) - ouvriersDe(c, habitants).length;
     if (place <= 0 || c.boutique.caisse < C.paieHeure) continue;
-    const libres = presents.filter((h) => !h.vie.commande && !h.vie.chantier).sort((a, b) => b.eco.outil.palier - a.eco.outil.palier);
+    const libres = presents.filter((h) => !h.vie.chantier).sort((a, b) => b.eco.outil.palier - a.eco.outil.palier);
     for (const h of libres) {
       if (place-- <= 0) break;
+      if (h.vie.commande) lacher(h);
       h.vie.chantier = { id: c.id, point: c.point, nom: c.nom, porte: 0, rapporte: {} };
       pris.push({ h, c });
     }

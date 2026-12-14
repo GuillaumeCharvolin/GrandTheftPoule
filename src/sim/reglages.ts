@@ -302,6 +302,8 @@ export const REGLAGES = {
     /** Les maisons fermées (après les tests de la V2) : crocheter une porte prend… minutes de jeu, s'entend à… unités ; la porte reste ouverte… heures ;
      *  fouiller un coffre réveille un dormeur à moins de… unités. */
     crochet: { minutes: 20, bruit: 2.5, heures: 1 }, reveil: 1.2,
+    /** Les lieux où l'on loge ne ferment pas (T35 : les autres lieux qui gardent une réserve ferment comme une maison). */
+    onYLoge: ['taverne', 'auberge'] as string[],
   },
   /** Les dépôts : une tombe tient… cases ; le coffre d'une maison… cases selon son stade (décidé, S4 : il grandit avec la maison). */
   depots: { tombe: 40, coffre: [4, 8, 16, 24] },
@@ -423,7 +425,8 @@ export const REGLAGES = {
     pourCouple: 25,
   },
   /** L'ardoise : une commande dure… jours ; échue, elle revient mieux payée (de…) ; elle demande au plus… objets. */
-  ardoise: { duree: 2, mieuxPayee: 0.2, quantite: 20, /** Une petite commande (ce qu'on récolte à la main, quand une boutique en manque) : … */ petite: 5 },
+  ardoise: { duree: 2, mieuxPayee: 0.2, quantite: 20, /** Une petite commande (ce qu'on récolte à la main, quand une boutique en manque) : ce qu'on en récolte à la main en… jours de travail
+   *  (bûche, pierre : 0,5 × 0,5 × 9 h → 2 ; herbes : 3,4 × 0,5 × 9 h → 15). Avant : 5 de tout, soit plus de deux jours pour 5 bûches. */ petite: 1 },
   /** La bulle d'un habitant : on lit ce qu'il fait quand on est à moins de… (unités). */
   bulle: { distance: 1.2 },
   /** Distance pour agir sur quelque chose (monter sur une tour…), en unités. */

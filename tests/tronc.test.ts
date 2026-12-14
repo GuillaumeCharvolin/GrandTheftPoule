@@ -86,3 +86,27 @@ it('la famine, pour tous : le ventre vide, on marche moins vite, on perd sa form
     expect(f.mort).toBe(true);
   }
 });
+
+it("les réserves (le trésor, la caisse d'une boutique, l'armurerie) se fouillent comme un coffre : un vol, vu si quelqu'un est là ; fermées la nuit", async () => {
+  const { reserves, reserveIci, fouillerReserve } = await import('../src/sim/reserves');
+  const { porteFermee } = await import('../src/sim/joueur');
+  const m = creerMonde();
+  jusqua(m, 1, 11);
+  // La caisse de l'outilleur, de jour, quand il est à l'atelier : ouverte, et on te voit.
+  const r = reserves(m).find((x) => x.boutique?.id === 'outillerie_plaines')!;
+  expect(m.habitants.some((h) => r.boutique!.tenanciers.includes(h) && Math.abs(h.x - r.batiment.x) <= r.batiment.w / 2 && Math.abs(h.y - r.batiment.y) <= r.batiment.h / 2)).toBe(true);
+  expect(porteFermee(m, r.batiment)).toBe(false);
+  m.joueur.x = r.point[0]; m.joueur.y = r.point[1];
+  expect(reserveIci(m)?.nom).toBe(r.nom);
+  const caisse = r.boutique!.caisse, bourse = m.joueur.fiche.bourse;
+  expect(caisse).toBeGreaterThan(0);
+  const texte = fouillerReserve(m, r);
+  expect(m.joueur.fiche.bourse).toBe(bourse + caisse);
+  expect(r.boutique!.caisse).toBe(0);
+  expect(texte).toContain("On t'a vu");
+  // La nuit, le château (le trésor) est fermé ; la taverne (on y loge) ne l'est pas.
+  jusqua(m, 1, 23);
+  const t = reserves(m).find((x) => x.royaume === 'plaines')!;
+  expect(porteFermee(m, t.batiment)).toBe(true);
+  expect(porteFermee(m, m.terrain.batiments.find((b) => b.type === 'taverne')!)).toBe(false);
+});

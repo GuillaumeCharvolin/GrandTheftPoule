@@ -57,8 +57,8 @@ it("la cour : un haut fait et l'appréciation du roi → chevalier ; sans hérit
   for (const n of nobles.filter((h) => ['roi', 'héritier', 'conjoint'].includes(h.p.grade ?? ''))) { n.fiche.mort = true; n.vie.cause = 'violence'; }
   jusqua(m, 2, 4);
   const trone = m.societe.places.find((p) => p.role === 'noblesse' && p.grade === 'roi' && p.royaume === 'plaines')!;
-  expect(trone.titulaire).toBeNull();
-  expect(succession(m, trone, trone.ancien ?? null)).toBe(true);
+  // (Selon l'heure, la couronne est déjà passée — la succession de 5 h, la chaise musicale de 6 h — ou on l'appelle.)
+  if (trone.titulaire === null) expect(succession(m, trone, trone.ancien ?? null)).toBe(true);
   expect(trone.titulaire).toBe('joueur');
   expect(m.joueur.fiche.hautsFaits).toContain('est devenu roi');
 }, 120_000);

@@ -39,7 +39,9 @@ it(`${JOURS} jours sans joueur : personne ne meurt de faim, l'or circule`, async
   const montants = [...m.habitants.map((h) => h.fiche.bourse), ...eco.boutiques.map((b) => b.caisse), ...Object.values(eco.tresors)];
   expect(montants.filter((n) => !Number.isInteger(n))).toEqual([]);
   // L'or ne se crée pas (seule la poule pond) et ne se perd pas.
-  expect(total()).toBe(depart + JOURS * REGLAGES.economie.ponte);
+  // (Les pontes : une par matin, plus celle du premier matin si on arrive avant ou à l'heure de la ponte.)
+  const pontes = JOURS + (REGLAGES.heureDepart <= REGLAGES.agenda.ponte.heure ? 1 : 0);
+  expect(total()).toBe(depart + pontes * REGLAGES.economie.ponte);
   // Sans la société (ni chantiers, ni louée, ni ardoise : personne ne quitte une place qui ne le nourrit plus), les artisans et les
   // récoltants de matières vendent mal : des morts de faim sont possibles. C'est le test « plusieurs vies » (tests/vies.test.ts),
   // avec la société, qui fait foi ; ici, on vérifie seulement que l'économie seule ne s'effondre pas.

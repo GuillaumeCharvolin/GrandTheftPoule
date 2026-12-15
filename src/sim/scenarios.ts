@@ -4,7 +4,8 @@
 // sans qu'on le sache. On les lance par F2 puis L (la liste), ou par l'adresse `?scenario=…`.
 import { siegeDe, taverneDe } from './lieux';
 import { reserves } from './reserves';
-import { petiteCommande } from './ardoise';
+import { petiteCommande, prendreCommandeJoueur } from './ardoise';
+import { livrerJoueur } from './joueur';
 import { estCapitaine } from './capacites';
 import { armurerieDe } from './economie';
 import { idDuRoi, declarer, partir, roiDe } from './guerre';
@@ -577,6 +578,30 @@ export const SCENARIOS: Scenario[] = [
       return h.p.id;
     },
     promet: { quoi: 'il te donne à manger', heures: 1, vrai: (m, id) => { const h = m.habitants.find((x) => x.p.id === id); return !!h && demanderAManger(m, h).includes('te donne'); } },
+  },
+  {
+    id: 'commande-payee', titre: "Une commande prise est toujours payée : l'or mis de côté", systeme: 'commandes-chantiers.md',
+    observer: [
+      "Tu as pris une commande et tu as ce qu'il faut dans ton sac ; tu es devant la boutique. Sa caisse est vide (elle a tout dépensé).",
+      "E : commercer → livrer. Tu es payé quand même : en écrivant la commande, la boutique a mis son or de côté (décidé : « l'or mis de côté »).",
+      "Trouvé par les joueurs automatiques : avant, une boutique pouvait écrire une commande puis ne plus pouvoir la payer à la livraison.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 8);
+      const c = m.societe.ardoise.commandes.find((x) => !x.preneur && x.reserve > 0);
+      if (!c) return null;
+      prendreCommandeJoueur(m.societe.ardoise, c);
+      ajouter(m.joueur.fiche.sac, c.objet, c.n);
+      c.boutique.caisse = 0;
+      m.joueur.x = c.boutique.point[0]; m.joueur.y = c.boutique.point[1]; m.joueur.enHaut = null;
+      return c.boutique.id;
+    },
+    promet: { quoi: 'la livraison est payée, la caisse vide', heures: 1, vrai: (m, id) => {
+      const c = m.societe.ardoise.commandes.find((x) => x.preneur === 'joueur' && x.boutique.id === id);
+      if (!c) return false;
+      const avant = m.joueur.fiche.bourse, n = livrerJoueur(m, c);
+      return n > 0 && m.joueur.fiche.bourse > avant;
+    } },
   },
   {
     id: 'decouverte', titre: 'La carte qui se découvre : un panneau, un camp caché', systeme: 'monde.md',

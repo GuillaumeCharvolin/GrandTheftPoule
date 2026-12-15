@@ -14,7 +14,7 @@
 
 ## La cour
 - **Les hauts faits** : retrouver la poule, vaincre un chef de bande.
-- **L'adoubement** : **un haut fait et l'appréciation du roi** (au moins « ami ») → chevalier (une place de chevalier libre, sinon une nouvelle). L'enfant adulte d'un noble reprend une place de chevalier vacante (provisoire). Le joueur roi adoube lui-même.
+- **L'adoubement** : **un haut fait et l'appréciation du roi** (au moins « ami ») → chevalier (une place de chevalier libre, sinon une nouvelle). L'enfant adulte d'un noble reprend une place de chevalier vacante (provisoire). Le joueur roi adoube lui-même. **Devenir roi, par n'importe quel chemin** (la succession, la chaise musicale), est un haut fait.
 - **Le mariage** : deux personnes seules qui s'aiment beaucoup (`pourMariage`), et une maison (la famille suit la maison). *Décidé : seulement un homme et une femme.*
 - **La succession** (5 h, quand le trône est vide) : **l'héritier ; sinon le conjoint ; sinon le chevalier que la cour apprécie le plus** (le favori). Seul monte qui peut agir (pas un prisonnier). Les chemins vers le trône : le favori, le mariage, la force (écarter ceux qui sont devant ; un meurtre vu, c'est le bannissement), **la capture du roi dans un raid** (il perd sa couronne).
 

@@ -56,7 +56,9 @@ it(`${JOURS} jours : la population tient, l'or ne se perd pas`, async () => {
   const n = (re: RegExp) => lignes.filter((l) => re.test(l)).length;
   console.log(`sur toute la simulation : ${n(/quitte la garde/)} gardes partis faute de paie, ${n(/sans paie aujourd'hui/)} jours de paie incomplète, ${n(/quitte \w+ pour/)} migrations, ${n(/ouvre un chantier/)} chantiers du roi`);
   console.log(`la guerre : ${JSON.stringify(soc.guerre.stats)}\n${soc.guerre.journal.filter((l) => /guerre :|paix|capturé|prend la poule/.test(l)).slice(-20).join('\n')}`);
-  expect(or()).toBe(depart + JOURS * REGLAGES.economie.ponte);
+  // (Les pontes : une par matin, plus celle du premier matin si on arrive avant ou à l'heure de la ponte.)
+  const pontes = JOURS + (REGLAGES.heureDepart <= REGLAGES.agenda.ponte.heure ? 1 : 0);
+  expect(or()).toBe(depart + pontes * REGLAGES.economie.ponte);
   // Les commandes ne s'envolent pas (une commande échue revient mieux payée, mais plafonnée).
   for (const c of soc.ardoise.commandes) expect(c.prixUnite).toBeLessThanOrEqual(Math.ceil((PRIX_BASE[c.objet] ?? 1) * REGLAGES.economie.prixMax));
   // 0,7 (et non plus 0,75) depuis la montagne retravaillée avec l'utilisateur (déc. 2026) : la ville des montagnes, sans route au sud,

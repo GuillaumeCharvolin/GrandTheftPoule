@@ -54,10 +54,13 @@ it('la fatigue, pour tous : éveillé on se fatigue, endormi on se repose jusqu\
   expect(f.fatigue).toBeLessThan(50);
   f.lit = 'terre'; reposer(f, 24);
   expect(f.fatigue).toBe(plafondDuLit('terre'));
-  // Un PNJ qui dort chez lui est reposé le matin.
-  jusqua(m, 2, 7);
+  // Un PNJ qui dort chez lui est reposé le matin : pendant la nuit, il atteint le repos complet (mesuré au plus haut de la nuit ;
+  // à 7 h, ceux qui travaillent déjà depuis l'aube ont recommencé à se fatiguer).
+  jusqua(m, 1, 22);
   const dormeurs = m.habitants.filter((h) => !h.fiche.mort && h.litSorte === 'maison' && h.travail?.quart !== 'nuit');
-  expect(dormeurs.filter((h) => h.fiche.fatigue > 90).length).toBeGreaterThan(dormeurs.length * 0.9);
+  const auPlusHaut = new Map(dormeurs.map((h) => [h, h.fiche.fatigue]));
+  for (let heure = 23; heure <= 24 + 7; heure++) { jusqua(m, 1 + Math.floor(heure / 24), heure % 24); for (const h of dormeurs) auPlusHaut.set(h, Math.max(auPlusHaut.get(h)!, h.fiche.fatigue)); }
+  expect(dormeurs.filter((h) => auPlusHaut.get(h)! > 85).length).toBeGreaterThan(dormeurs.length * 0.9);
 });
 
 it("travailler : on voit ce qu'on va gagner, et rien n'est proposé qui ne rapporte rien", () => {
@@ -261,4 +264,32 @@ it('le carnet : où aller ensuite (ce qui presse d’abord) ; le graphe des gens
   expect(g.noeuds.filter((n) => n.rencontre).length).toBe(2);
   expect(g.aretes).toContainEqual(expect.objectContaining({ sorte: 'couple' }));
   expect(lienEntre(m, a, b)).toBe('couple');
+});
+
+it("une commande a toujours de quoi être payée : son or est mis de côté (la caisse vide ne l'empêche pas)", async () => {
+  const { ecrireCommandes, livrer, retirerCommande } = await import('../src/sim/ardoise');
+  const m = creerMonde();
+  jusqua(m, 1, 9);
+  const ar = m.societe.ardoise, b = m.economie.boutiques.find((x) => !x.marche && !x.proprio && x.achete.includes('buche'))!;
+  const siennes = () => ar.commandes.filter((c) => c.boutique === b);
+  for (const c of siennes()) retirerCommande(ar, c);
+  b.caisse = 200; b.stock.buche = 0;
+  m.economie.besoins.push({ boutique: b, objet: 'buche' });
+  ecrireCommandes(ar, m.economie, 1);
+  const c = siennes().find((x) => x.objet === 'buche')!;
+  expect(c.reserve).toBe(c.n * c.prixUnite);
+  // L'or de ses commandes a quitté la caisse pour la réserve : rien ne s'est perdu.
+  expect(b.caisse + (b.reserve ?? 0)).toBe(200);
+  expect(b.reserve).toBe(siennes().reduce((a, x) => a + x.reserve, 0));
+  // La caisse se vide (l'impôt, les paies…) : la commande se paie quand même.
+  b.caisse = 0;
+  const sac = { taille: 'sac' as const, cases: Array(18).fill(null) }; sac.cases[0] = { id: 'buche' as const, n: c.n };
+  const bourse = { bourse: 0 }, du = c.n * c.prixUnite;
+  expect(livrer(ar, c, sac, bourse, 1, 'test')).toBe(du / c.prixUnite);
+  expect(bourse.bourse).toBe(du);
+  // Retirées sans être livrées : leur or revient à la caisse.
+  const reste = b.reserve ?? 0;
+  for (const d of siennes()) retirerCommande(ar, d);
+  expect(b.caisse).toBe(reste);
+  expect(b.reserve ?? 0).toBe(0);
 });

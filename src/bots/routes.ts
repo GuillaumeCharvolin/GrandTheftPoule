@@ -3,7 +3,7 @@
 import type { Bot } from './bot';
 import type { Pt } from '../sim/geo';
 import { capaciteDAchat, ouverte, prixVente, type Boutique } from '../sim/economie';
-import { commandesDuJoueur, commencerTravail, empechement, estimerTravail, lireArdoise, livrerJoueur, prendreSurArdoise, vendreJoueur, acheterJoueur, sonEtalIci, travailIci } from '../sim/joueur';
+import { commandesDuJoueur, commencerTravail, crocheter, empechement, estimerTravail, porteFermee, porteFermeeIci, lireArdoise, livrerJoueur, prendreSurArdoise, vendreJoueur, acheterJoueur, sonEtalIci, travailIci } from '../sim/joueur';
 import { compter, OBJETS, type IdObjet } from '../sim/objets';
 import { endroitsALaMain } from '../sim/placeur';
 import { recolteDuSol } from '../sim/terrain';
@@ -336,7 +336,18 @@ export const ROUTES: Record<string, () => Route> = {
       }
       const qui = m.habitants.find((x) => x.p.id === m.economie.pouleChez);
       if (!qui) { b.noter('gene', `la poule n'est pas portée par quelqu'un (${m.economie.pouleChez}) : je ne sais pas la voler`); b.attendreUnPeu(4); return; }
-      if (!approcher(b, qui, true, `voler la poule à ${qui.p.prenom}`)) return;
+      // (Décidé : la poule d'un roi se vole la nuit, pendant qu'il dort ; une porte fermée se crochète.)
+      if (estRoi(qui.p) || qui.intention?.sorte !== 'dort') {
+        if (qui.intention?.sorte !== 'dort') { b.attendreUnPeu(2); return; }
+      }
+      const pf = () => porteFermeeIci(m);
+      for (let k = 0; k < 3 && !approcher(b, qui, true, `voler la poule à ${qui.p.prenom}`); k++) {
+        const porte = m.terrain.batiments.filter((x) => porteFermee(m, x)).sort((x, y) => Math.hypot(x.porte[0] - qui.x, x.porte[1] - qui.y) - Math.hypot(y.porte[0] - qui.x, y.porte[1] - qui.y))[0];
+        if (!porte || !b.aller(porte.porte, 0.3, `la porte de ${porte.nom}`) || !pf()) return;
+        b.noter('geste', b.dit(crocheter(m, pf()!)));
+        b.laisserFiler();
+      }
+      if (Math.hypot(qui.x - m.joueur.x, qui.y - m.joueur.y) > 0.25) return;
       const v = volIci(m);
       if (!v || cibleProche(m) !== qui) { b.noter('gene', `dans le dos de ${qui.p.prenom}, mais je ne peux pas le voler`); return; }
       if (!v.possible) { b.noter('gene', `${qui.p.prenom} me voit venir`); b.attendreUnPeu(0.5); return; }

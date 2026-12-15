@@ -78,8 +78,7 @@ export function succession(m: Monde, pl: Place, ancien: string | null): boolean 
   const nobles = vivants(m).filter((h) => h.p.role === 'noblesse' && h.p.royaume === r && peutAgir(h, m.horloge.t));
   const prendre = (h: Habitant | 'joueur', comment: string) => {
     if (h === 'joueur') {
-      donnerPlaceAuJoueur(soc, pl, `le trône (${r})`);
-      hautFait(m, 'est devenu roi');
+      donnerPlaceAuJoueur(soc, pl, `le trône (${r})`); // (le haut fait « est devenu roi » : donnerPlaceAuJoueur)
       m.evenements.push(`👑 Tu deviens roi (${r}) — ${comment}. De naufragé à roi !`);
     } else {
       const avant = soc.places.find((p) => p.titulaire === h.p.id);

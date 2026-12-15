@@ -12,7 +12,7 @@ import { ajouter, compter, type IdObjet } from '../objets';
 import { REGLAGES } from '../reglages';
 import { lireHeure, type Horloge } from '../temps';
 import { besoinDe, budgetDe, noter as noterChantier, ouvrir, veutAgrandir, type Chantier } from '../chantiers';
-import { livrer } from '../ardoise';
+import { livrer, retirerCommande } from '../ardoise';
 import { V, type Paie, type Tournee, type Societe, TAVERNES, NOMS_ROLES, ageDe, vivants, il, noter, personne } from './commun';
 import { acte, avisDe } from '../relations';
 import { annonces, quitterSaPlace } from './places';
@@ -107,6 +107,8 @@ export function finirChantier(soc: Societe, habitants: Habitant[], eco: Economie
   } else if (c.sorte === 'place' && c.role) {
     soc.places.push({ id: soc.places.length + 1000 + c.id, royaume: c.royaume, role: c.role, grade: null, travail: c.travail ?? null, logement: null, camp: null, titulaire: null, libreDepuis: jour });
   }
+  // Ses commandes de l'ardoise s'effacent (l'or mis de côté revient d'abord à la caisse).
+  for (const x of soc.ardoise.commandes.filter((y) => y.boutique === c.boutique)) { const h = habitants.find((o) => o.p.id === x.preneur); if (h) h.vie.commande = null; if (x.preneur === 'joueur') soc.ardoise.ratesDuJoueur.push(`annulée : ${c.boutique.nom} est fini`); retirerCommande(soc.ardoise, x); }
   const reste = c.boutique.caisse; c.boutique.caisse = 0;
   const payeur = habitants.find((h) => h.p.id === c.payeur && !h.fiche.mort);
   // Le reste de la caisse : dans le coffre de la maison agrandie (V2 : rien ne passe à distance) ; sinon (provisoire) au payeur, au trésor.
@@ -117,9 +119,6 @@ export function finirChantier(soc: Societe, habitants: Habitant[], eco: Economie
     // (Les matières en trop aussi, s'il y a la place.)
     for (const [k, n] of Object.entries(c.boutique.stock) as [IdObjet, number][]) if (n > 0) ajouter(coffre.sac, k, n);
   } else if (payeur) payeur.fiche.bourse += reste; else eco.tresors[c.payeur.startsWith('roi:') ? c.payeur.slice(4) : c.royaume] += reste;
-  // Ses commandes de l'ardoise s'effacent.
-  for (const x of soc.ardoise.commandes.filter((y) => y.boutique === c.boutique)) { const h = habitants.find((o) => o.p.id === x.preneur); if (h) h.vie.commande = null; if (x.preneur === 'joueur') soc.ardoise.ratesDuJoueur.push(`annulée : ${c.boutique.nom} est fini`); }
-  soc.ardoise.commandes = soc.ardoise.commandes.filter((y) => y.boutique !== c.boutique);
   noterChantier(soc.chantiers, horloge, `chantier fini : ${c.nom} (${c.royaume})`);
   noter(soc, horloge, `chantier fini : ${c.nom} (${c.royaume})${c.sorte === 'place' ? ' : une place de plus, annoncée à la taverne' : ''}`);
 }

@@ -114,11 +114,12 @@ describe("l'île", () => {
     expect(endroit(tp.porte[0], tp.porte[1] + 0.3).nom).toBe('Royaume portuaire');
   });
 
-  it('le temps : on se réveille à 7 h, la nuit tombe le soir', () => {
+  it("le temps : on se réveille à l'aube, la nuit tombe le soir", () => {
     const h = nouvelleHorloge();
-    expect(lireHeure(h)).toEqual({ jour: 1, heure: 7 });
+    expect(lireHeure(h)).toEqual({ jour: 1, heure: REGLAGES.heureDepart });
+    h.t += ((12 - REGLAGES.heureDepart) / 24) * REGLAGES.dureeJournee; // midi
     expect(noirceurNuit(h)).toBe(0);
-    h.t += (16 / 24) * REGLAGES.dureeJournee; // 23 h
+    h.t += (11 / 24) * REGLAGES.dureeJournee; // 23 h
     expect(noirceurNuit(h)).toBeGreaterThan(0.5);
   });
 });

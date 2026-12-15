@@ -8,7 +8,7 @@ import { construireNavigation, type Navigation } from './chemins';
 import { creerEconomie, etalDuJoueur, vieEconomique, type Economie } from './economie';
 import type { Pt } from './geo';
 import { brancher, creerSociete, vieSociale, type Place, type Societe } from './societe';
-import { nouveauSac, type IdObjet } from './objets';
+import { ajouter as ajouterObjet, nouveauSac, type IdObjet } from './objets';
 import { cEst, lireHeure, texteHeure, nouvelleHorloge, type Horloge } from './temps';
 import { apprendreLien, noterJournal, nouveauCarnet, voir, type Carnet } from './carnet';
 import { creerHabitants, creerPlaceur, faireVivre, type Habitant, type OuEst } from './habitants';
@@ -137,6 +137,8 @@ export function creerMonde(graine?: number): Monde {
 function ficheDuNaufrage(): Fiche {
   const f = nouvelleFiche(nouveauSac('poches'), 0, REGLAGES.economie.dureeArme);
   f.faim = 80; f.pv = f.pvMax = REGLAGES.loi.pv;
+  // Ce qu'il a sauvé de l'épave (la règle des naufragés PNJ).
+  ajouterObjet(f.sac, 'pain', REGLAGES.vie.naufrages.vivres);
   return f;
 }
 

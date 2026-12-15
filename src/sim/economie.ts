@@ -45,6 +45,8 @@ export interface Boutique {
   armurerie?: boolean;
   /** L'étal du joueur marchand : sa caisse est sa bourse ; on n'y commerce que quand il est là. */
   etalDuJoueur?: boolean;
+  /** L'or mis de côté pour ses commandes de l'ardoise (il ne se dépense qu'à la livraison : `ardoise.ts`). */
+  reserve?: number;
   /** Le joueur y travaille en ce moment (décidé, l'audit de déc. 2026 : il est un collègue des PNJ) : ses traits et son métier. */
   joueurAuTravail?: { traits: string[]; role: string } | null;
 }
@@ -542,11 +544,11 @@ export function ouEstLOr(eco: Economie, habitants: Habitant[]): Record<string, n
   const r: Record<string, number> = {};
   for (const k of ROYAUMES) {
     r[`trésor ${k}`] = eco.tresors[k];
-    r[`boutiques ${k}`] = eco.boutiques.filter((b) => b.royaume === k && !b.proprio).reduce((a, b) => a + b.caisse, 0);
+    r[`boutiques ${k}`] = eco.boutiques.filter((b) => b.royaume === k && !b.proprio).reduce((a, b) => a + b.caisse + (b.reserve ?? 0), 0);
     r[`bourses ${k}`] = habitants.filter((h) => h.p.royaume === k && h.p.role !== 'bandit').reduce((a, h) => a + h.fiche.bourse, 0);
   }
   r['bandits'] = habitants.filter((h) => h.p.role === 'bandit').reduce((a, h) => a + h.fiche.bourse, 0);
-  r['chantiers'] = eco.annexes.reduce((a, b) => a + b.caisse, 0) + habitants.reduce((a, h) => a + (h.vie.chantier?.porte ?? 0), 0);
+  r['chantiers'] = eco.annexes.reduce((a, b) => a + b.caisse + (b.reserve ?? 0), 0) + habitants.reduce((a, h) => a + (h.vie.chantier?.porte ?? 0), 0);
   r['paie en route'] = Object.values(eco.paieEnPoche).reduce((a, b) => a + b, 0);
   r['dépôts'] = eco.depots.liste.reduce((a, d) => a + d.bourse, 0);
   return r;

@@ -158,7 +158,7 @@ export function affairesDeLaPoule(m: Monde): void {
   m.poule.affaire = null;
   if (a.vie.mission?.sorte === 'rachetePoule') a.vie.mission = null;
   if (v.vie.mission?.sorte === 'vendPoule') v.vie.mission = null;
-  donner(m, a.p.id, `${f.sorte === 'vente' ? 'vendue' : 'rachetée'} par ${nom(v)} à ${nom(a)} pour ${prix} œufs d'or`);
+  donner(m, a.p.id, f.sorte === 'vente' ? `vendue par ${nom(v)} à ${nom(a)} pour ${prix} œufs d'or` : `rachetée par ${nom(a)} à ${nom(v)} pour ${prix} œufs d'or`);
   if (f.sorte === 'rachat' && a.fiche.bourse > 0) a.eco.pourTresor = (a.eco.pourTresor ?? 0) + Math.max(0, f.prix - prix);
 }
 

@@ -16,8 +16,9 @@ export const REGLAGES = {
   vitesseChemins: { sentier: 1.2, chemin: 1.4, route: 1.6 } as const,
   /** Une journée de jeu, en secondes réelles (10 minutes). */
   dureeJournee: 600,
-  /** L'heure du réveil du naufragé, au premier jour. */
-  heureDepart: 7,
+  /** L'heure du réveil du naufragé, au premier jour (à l'aube : trouvé par les joueurs automatiques, déc. 2026 — à 7 h, la louée du
+   *  premier jour, de 7 h à 8 h, était hors d'atteinte : la taverne est à une heure de marche de la plage). */
+  heureDepart: 6,
   /** La nuit : du soir au matin (heures), et sa noirceur. */
   nuit: { debutSoir: 20, nuitNoire: 22, finNuit: 5, aube: 7, noirceur: 0.82 },
   /** Les portées de vue (décidé) : réduite (la nuit, la forêt noire), normale, grande (les points de vue). C'est le rayon de la vue
@@ -261,7 +262,8 @@ export const REGLAGES = {
      *  et le port se vidait ; à concevoir avec l'utilisateur). */
     changerDeMetier: false,
     /** Les naufragés (décidé : rares) : quand les places libres dépassent les journaliers d'au moins…, une barque tous les… jours au plus. */
-    naufrages: { ecart: 3, joursEntre: 5 },
+    /** … ; ce qu'un naufragé sauve de l'épave (le joueur aussi, décidé, déc. 2026) : … pains. */
+    naufrages: { ecart: 3, joursEntre: 5, vivres: 2 },
     /** Le joueur : on travaille à sa place à moins de… unités du lieu ; on peut se coucher à partir de… h ; en dormant, le temps va… fois plus vite. */
     porteePlace: 2.5, heureCoucher: 19, vitesseSommeil: 120,
     /** Fabriquer : … heures à son atelier (le spécialiste), … heures soi-même (lentement) ; absent… jours, le garde perd sa place. */

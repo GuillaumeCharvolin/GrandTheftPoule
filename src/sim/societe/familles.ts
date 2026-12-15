@@ -195,6 +195,7 @@ export function naufrages(soc: Societe, habitants: Habitant[], horloge: Horloge,
     const ou: Pt = [ici[0] + (hash(jour, k) - 0.5) * 0.6, ici[1]];
     const h = nouvelHabitant(p, soc.placeur, occupantsDe(habitants, p.maison).length, jourDe(horloge) - age * V.anneeEnJours, soc.placeur.praticable(ou, 3), true, traitsDeNaissance(soc.hasard));
     h.vie.sansPlaceDepuis = jour;
+    ajouter(h.fiche.sac, 'pain', V.naufrages.vivres); // (ce qu'il a sauvé de l'épave)
     habitants.push(h);
     venus.push(nom(h));
   }

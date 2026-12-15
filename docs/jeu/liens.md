@@ -50,7 +50,7 @@ graph LR
 | Habitants → Monde | on suit ses chemins (A* sur cellules de 2×2 cases) ; on ne marche ni dans un mur ni dans l'eau ; on ne traverse une rivière que par un pont | `habitants`, `ile` |
 | Économie ↔ Habitants | une course devient l'intention ; la faim fait chercher à manger ; on récolte au travail (rendement × outil × forme × traits) | `economie`, `joueur` |
 | Économie → Commandes | ce qui manque à une boutique et que **personne ne vend dans le royaume** devient une commande de l'ardoise | `joueur` (commande livrée) |
-| Commandes → Économie | une commande se paie à la livraison, avec la caisse de la boutique ; échue, elle revient mieux payée (plafonnée) | `vies` (prix plafonnés) |
+| Commandes → Économie | la boutique met de côté l'or d'une commande en l'écrivant ; la livraison est payée avec ; échue, elle revient mieux payée (plafonnée) si la caisse peut ajouter la différence | `vies` (prix plafonnés), `tronc` (l'or mis de côté) |
 | Commandes → Société | **la louée** (7 h-8 h) : les journaliers venus à la taverne prennent d'abord les places, puis les chantiers, puis les commandes | `chantiers` |
 | Chantiers → Économie | l'ouvrier prend l'argent dans la caisse, achète au marché du royaume, rapporte ; ce qu'il porte n'est ni vendu ni rangé | `chantiers` |
 | Chantiers → Société | un chantier fini : la maison grandit, une place s'ouvre, un lieu cassé retrouve son palier ; le reste d'une maison va dans son coffre | `chantiers`, `ordres` |

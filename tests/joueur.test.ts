@@ -68,7 +68,9 @@ it("à la louée : acheter une maison libre, puis y dormir jusqu'au matin", () =
 it("à la louée : prendre une commande, puis la livrer (payée à la livraison)", () => {
   const m = creerMonde(), j = m.joueur, ar = m.societe.ardoise;
   const moulin = m.economie.boutiques.find((b) => b.id === 'moulin_1')!;
-  ar.commandes.push({ id: 99, royaume: 'plaines', boutique: moulin, objet: 'ble', n: 5, prixUnite: 3, echeance: 3, preneur: null, retours: 0, raison: '' });
+  // (L'or de la commande est mis de côté, comme quand une boutique l'écrit.)
+  moulin.caisse -= 15; moulin.reserve = (moulin.reserve ?? 0) + 15;
+  ar.commandes.push({ id: 99, royaume: 'plaines', boutique: moulin, objet: 'ble', n: 5, prixUnite: 3, echeance: 3, preneur: null, retours: 0, raison: '', reserve: 15 });
   m.horloge.t = (7.5 / 24) * REGLAGES.dureeJournee;
   const c = lireArdoise(m, 'plaines').commandes.find((x) => x.id === 99)!;
   expect(prendreSurArdoise(m, c)).toContain('Tu prends la commande');

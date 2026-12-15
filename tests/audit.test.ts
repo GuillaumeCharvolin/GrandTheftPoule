@@ -29,7 +29,11 @@ function verifier(m: Monde, depart: number, jours: number): string[] {
   }
   for (const b of m.economie.boutiques) { if (!fini(b.caisse) || b.caisse < 0) pb.push(`caisse cassée : ${b.id} ${b.caisse}`); for (const [k, n] of Object.entries(b.stock)) if ((n ?? 0) < 0) pb.push(`stock négatif : ${b.id} ${k}`); }
   for (const [r, v] of Object.entries(m.economie.tresors)) if (!fini(v) || v < 0) pb.push(`trésor cassé : ${r} ${v}`);
-  const total = or(m), attendu = depart + jours * REGLAGES.economie.ponte;
+  // (Les pontes passées depuis l'arrivée : une chaque matin à l'heure de la ponte, celle de l'heure même du départ comprise.)
+  void jours;
+  const t0 = (REGLAGES.heureDepart / 24) * D, hp = (REGLAGES.agenda.ponte.heure / 24) * D;
+  let pontes = 0; for (let k = 0; k * D + hp <= t; k++) if (k * D + hp >= t0) pontes++;
+  const total = or(m), attendu = depart + pontes * REGLAGES.economie.ponte;
   if (total !== attendu) pb.push(`l'or : ${total} au lieu de ${attendu}`);
   const p = m.economie.pouleChez;
   if (p !== 'joueur' && !p.startsWith('royaume:')) { const h = m.habitants.find((x) => x.p.id === p); if (!h || h.fiche.mort) pb.push(`la poule chez un mort : ${p}`); }
@@ -213,10 +217,10 @@ it("la poule : le détenteur usé va la vendre à pied ; à bout, il l'abandonne
   const h = m.habitants.find((x) => !x.fiche.mort && x.p.role === 'fermier' && x.p.royaume === 'plaines')!;
   donner(m, h.p.id, 'test');
   m.poule.usure = 99;
-  // Le lendemain matin : usé, il part la vendre (une affaire, à pied).
+  // Le lendemain matin : usé, il part la vendre (une affaire, à pied) — à moins qu'un garde l'ait vue et que son roi soit venu la racheter avant.
   while (m.horloge.t < D * 1.32) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   console.log(m.poule.journal.slice(-4).join('\n'));
-  expect(m.poule.journal.some((l) => l.includes('part vendre la poule') || l.includes('vendue'))).toBe(true);
+  expect(m.poule.journal.some((l) => l.includes('part vendre la poule') || l.includes('vendue') || l.includes('rachetée'))).toBe(true);
   // À bout : il l'abandonne.
   const g = m.habitants.find((x) => !x.fiche.mort && x.p.role === 'pêcheur' && x.p.royaume === 'port')!;
   donner(m, g.p.id, 'test'); m.poule.usure = 249; m.poule.affaire = null;

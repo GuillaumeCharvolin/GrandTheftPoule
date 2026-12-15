@@ -32,7 +32,17 @@ export interface Commande {
   /** Combien de fois elle est revenue (échue). */
   retours: number;
   raison: string;
+  /** L'or mis de côté pour la payer (décidé, déc. 2026 : une boutique ne passe une commande qu'avec l'or pour la payer ; il quitte sa caisse
+   *  pour sa réserve, où rien d'autre ne le dépense ; on est payé à la livraison sur cet or ; la commande retirée, il revient à la caisse). */
+  reserve: number;
 }
+
+/** Mettre de côté de l'or de la caisse d'une boutique (sa réserve : il reste à elle, chez elle). */
+function mettreDeCote(b: Boutique, k: number): void { b.caisse -= k; b.reserve = (b.reserve ?? 0) + k; }
+/** Rendre à la caisse ce qui était mis de côté pour une commande. */
+export function liberer(c: Commande): void { c.boutique.caisse += c.reserve; c.boutique.reserve = (c.boutique.reserve ?? 0) - c.reserve; c.reserve = 0; }
+/** Retirer une commande de l'ardoise (son or revient à la caisse). */
+export function retirerCommande(ar: Ardoise, c: Commande): void { liberer(c); const i = ar.commandes.indexOf(c); if (i >= 0) ar.commandes.splice(i, 1); }
 export interface Ardoise { commandes: Commande[]; prochainId: number; journal: string[]; stats: { ecrites: number; livrees: number; echues: number }; ratesDuJoueur: string[] }
 
 export const nouvelleArdoise = (): Ardoise => ({ commandes: [], prochainId: 1, journal: [], stats: { ecrites: 0, livrees: 0, echues: 0 }, ratesDuJoueur: [] });
@@ -53,8 +63,9 @@ export function ecrireCommandes(ar: Ardoise, eco: Economie, jour: number): void 
     const n = Math.min(b.petite ? petiteCommande(b.objet) : A.quantite, Math.max(0, besoinDe(b.boutique, b.objet) - (b.boutique.stock[b.objet] ?? 0)));
     const prixUnite = Math.max(1, Math.round(eco.prix[b.boutique.royaume]?.[b.objet] ?? PRIX_BASE[b.objet] ?? 1));
     if (n <= 0 || b.boutique.caisse < n * prixUnite) continue;
+    mettreDeCote(b.boutique, n * prixUnite);
     ar.commandes.push({
-      id: ar.prochainId++, royaume: b.boutique.royaume, boutique: b.boutique, objet: b.objet, n, prixUnite, echeance: jour + A.duree, preneur: null, retours: 0,
+      id: ar.prochainId++, royaume: b.boutique.royaume, boutique: b.boutique, objet: b.objet, n, prixUnite, echeance: jour + A.duree, preneur: null, retours: 0, reserve: n * prixUnite,
       raison: b.petite ? `Quand ${b.boutique.nom} manque de ${OBJETS[b.objet].nom} · Si ça se récolte à la main · Alors elle en demande un peu sur l'ardoise`
         : `Quand ${b.boutique.nom} veut se ravitailler · Si personne n'a de ${OBJETS[b.objet].nom} à vendre dans le royaume · Alors elle l'écrit sur l'ardoise`,
     });
@@ -73,12 +84,14 @@ export function echeances(ar: Ardoise, habitants: Habitant[], jour: number): voi
     c.preneur = null; c.echeance = jour + A.duree; c.retours++;
     // Mieux payée, mais jamais au-delà de ce que le prix du jour peut atteindre (le plafond des prix).
     const plafond = Math.ceil((PRIX_BASE[c.objet] ?? c.prixUnite) * REGLAGES.economie.prixMax);
-    c.prixUnite = Math.max(c.prixUnite, Math.min(plafond, Math.ceil(c.prixUnite * (1 + A.mieuxPayee))));
+    // (Mieux payée seulement si la boutique peut mettre de côté la différence.)
+    const prix = Math.max(c.prixUnite, Math.min(plafond, Math.ceil(c.prixUnite * (1 + A.mieuxPayee)))), plus = c.n * prix - c.reserve;
+    if (plus <= c.boutique.caisse) { if (plus > 0) { mettreDeCote(c.boutique, plus); c.reserve += plus; } c.prixUnite = prix; }
     ar.stats.echues++;
     if (c.retours <= 3) noter(ar, jour, `la commande de ${c.boutique.nom} (${c.n} ${OBJETS[c.objet].nom}) revient sur l'ardoise : ${c.prixUnite} œufs d'or pièce`);
   }
-  // Une boutique qui n'a plus de quoi payer retire sa commande.
-  ar.commandes = ar.commandes.filter((c) => c.boutique.caisse >= c.prixUnite || c.preneur);
+  // (Une commande a toujours de quoi être payée : son or est mis de côté. Avant, une boutique à la caisse vide gardait ses commandes,
+  // et l'on récoltait pour rien : trouvé par les joueurs automatiques, déc. 2026.)
 }
 
 /** On lâche sa commande (on a trouvé une place) : elle retourne sur l'ardoise ; et son chantier, sauf s'il y porte encore
@@ -116,13 +129,13 @@ export function prendreCommandeJoueur(ar: Ardoise, c: Commande): boolean {
 
 /** Livrer (tout ou partie) : la boutique paie à la livraison, avec sa caisse. Rend combien ont été livrés. */
 export function livrer(ar: Ardoise, c: Commande, sac: Sac, bourse: { bourse: number }, jour: number, qui: string): number {
-  const n = Math.min(c.n, compter(sac, c.objet), Math.floor(c.boutique.caisse / c.prixUnite));
+  const n = Math.min(c.n, compter(sac, c.objet), Math.floor(c.reserve / c.prixUnite));
   if (n <= 0) return 0;
   retirer(sac, c.objet, n);
   c.boutique.stock[c.objet] = (c.boutique.stock[c.objet] ?? 0) + n;
-  c.boutique.caisse -= n * c.prixUnite; bourse.bourse += n * c.prixUnite;
+  c.reserve -= n * c.prixUnite; c.boutique.reserve = (c.boutique.reserve ?? 0) - n * c.prixUnite; bourse.bourse += n * c.prixUnite;
   c.n -= n;
-  if (c.n <= 0) { ar.commandes.splice(ar.commandes.indexOf(c), 1); ar.stats.livrees++; }
+  if (c.n <= 0) { retirerCommande(ar, c); ar.stats.livrees++; }
   noter(ar, jour, `${qui} livre ${n} ${OBJETS[c.objet].nom} à ${c.boutique.nom} (${n * c.prixUnite} œufs d'or)${c.n > 0 ? ` ; il en manque encore ${c.n}` : ' : commande remplie'}`);
   return n;
 }

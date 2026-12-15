@@ -105,6 +105,11 @@ export function donnerPlaceAuJoueur(soc: Societe, pl: Place, nomDeLaPlace?: stri
   if (!j) return;
   if (j.place && j.place.place !== pl && j.place.place.titulaire === 'joueur') { j.place.place.titulaire = null; j.place.place.libreDepuis = Math.floor(soc.heureVue / 24) + 1; }
   pl.titulaire = 'joueur';
+  // Devenir roi, par quelque chemin que ce soit (la succession, la chaise musicale, la triche), est un haut fait.
+  if (pl.role === 'noblesse' && pl.grade === 'roi' && !j.fiche.hautsFaits.includes('est devenu roi')) {
+    j.fiche.hautsFaits.push('est devenu roi');
+    soc.evenementsJoueur.push(`⭐ Un haut fait : tu es devenu roi (${pl.royaume}).`);
+  }
   const tr = soc.placeur.travail({ id: 'joueur', prenom: 'toi', nom: '', genre: 'H', age: 20, royaume: pl.royaume as Pnj['royaume'], lieu: '', role: pl.role, grade: pl.grade, maison: '', travail: pl.travail, richesse: 'pauvre', oeufs: 0, outil: 0 }, [j.x, j.y]);
   j.place = { place: pl, point: tr?.points[0] ?? [j.x, j.y], nom: nomDeLaPlace ?? tr?.nom ?? pl.travail ?? pl.role };
 }
@@ -122,11 +127,14 @@ export function prendrePlace(soc: Societe, eco: Economie, habitants: Habitant[],
 
 /** Quand une place à grade est vide · Alors, le lendemain à 6 h, celui du grade en dessous la prend ; c'est la place du bas qui s'annonce (décidé). */
 export function chaiseMusicale(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
+  // Une place qu'on vient de quitter en montant attend le lendemain (la règle : « le lendemain à 6 h ») :
+  // sans ça, un chevalier passerait héritier puis roi d'un coup, avant la succession (le conjoint, le favori).
+  const liberees = new Set<Place>();
   for (let tour = 0; tour < 50; tour++) {
     let bouge = false;
     for (const pl of soc.places) {
       const echelle = ECHELLES[pl.role];
-      if (pl.titulaire || !echelle || !pl.grade) continue;
+      if (pl.titulaire || !echelle || !pl.grade || liberees.has(pl)) continue;
       const i = echelle.indexOf(pl.grade);
       if (i < 0 || i === echelle.length - 1) continue;
       // Celui du grade juste en dessous, dans le même royaume (ou la même bande), que choisit le chef (traits et appréciation).
@@ -138,7 +146,7 @@ export function chaiseMusicale(soc: Societe, habitants: Habitant[], eco: Economi
       if (!choix) continue;
       const h = choix.h;
       const ancienne = soc.places.find((x) => x.titulaire === idDe(h))!;
-      ancienne.titulaire = null; ancienne.libreDepuis = lireHeure(horloge).jour;
+      ancienne.titulaire = null; ancienne.libreDepuis = lireHeure(horloge).jour; liberees.add(ancienne);
       if (h === 'joueur') { donnerPlaceAuJoueur(soc, pl); soc.evenementsJoueur.push(`Tu montes en grade : ${pl.grade} (${pl.role}, ${pl.royaume}) — ${choix.raison}.`); }
       else prendrePlace(soc, eco, habitants, h, pl);
       noter(soc, horloge, `${nomDe(h)} monte : ${pl.grade} (${pl.role}, ${pl.royaume}) : ${choix.raison}`);

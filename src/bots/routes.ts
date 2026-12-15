@@ -326,8 +326,11 @@ export const ROUTES: Record<string, () => Route> = {
       if (b.etapes.some((e) => e.nom === 'la poule volée') && b.m.economie.pouleChez !== 'joueur' && b.notes.some((n) => n.texte.startsWith('Tu vends la poule'))) { b.etape('la poule vendue'); b.fini = true; }
     },
     jouer(b) {
-      if (b.vivre()) return;
-      const m = b.m;
+      const m = b.m, nuit = b.heure >= REGLAGES.vie.heureCoucher || b.heure < 5, aLaPoule = m.economie.pouleChez === 'joueur';
+      // (La nuit, il veille pour voler ; avec la poule, il dort : on vend de jour, à un roi éveillé.)
+      if (b.vivre(nuit && !aLaPoule)) return;
+      // Le voleur fait la sieste l'après-midi (le soir, on dort jusqu'au matin), pour être éveillé quand le roi dort.
+      if (m.economie.pouleChez !== 'joueur' && b.heure >= 14 && b.heure < REGLAGES.vie.heureCoucher - 1 && m.joueur.fiche.fatigue < 55) { b.dormir(); return; }
       // (Le joueur automatique sait qui tient la poule : un joueur l'apprendrait en écoutant ; noté dans le rapport.)
       if (m.economie.pouleChez === 'joueur') {
         const roi = m.habitants.filter((x) => !x.fiche.mort && estRoi(x.p) && m.economie.tresors[x.p.royaume] > 0).sort((x, y) => m.economie.tresors[y.p.royaume] - m.economie.tresors[x.p.royaume])[0];
@@ -337,9 +340,8 @@ export const ROUTES: Record<string, () => Route> = {
       const qui = m.habitants.find((x) => x.p.id === m.economie.pouleChez);
       if (!qui) { b.noter('gene', `la poule n'est pas portée par quelqu'un (${m.economie.pouleChez}) : je ne sais pas la voler`); b.attendreUnPeu(4); return; }
       // (Décidé : la poule d'un roi se vole la nuit, pendant qu'il dort ; une porte fermée se crochète.)
-      if (estRoi(qui.p) || qui.intention?.sorte !== 'dort') {
-        if (qui.intention?.sorte !== 'dort') { b.attendreUnPeu(2); return; }
-      }
+      // Le jour, il gagne sa vie ; la nuit, il attend que le détenteur dorme.
+      if (qui.intention?.sorte !== 'dort') { if (nuit) b.attendreUnPeu(0.5); else gagnerSaVie(b); return; }
       const pf = () => porteFermeeIci(m);
       for (let k = 0; k < 3 && !approcher(b, qui, true, `voler la poule à ${qui.p.prenom}`); k++) {
         const porte = m.terrain.batiments.filter((x) => porteFermee(m, x)).sort((x, y) => Math.hypot(x.porte[0] - qui.x, x.porte[1] - qui.y) - Math.hypot(y.porte[0] - qui.x, y.porte[1] - qui.y))[0];

@@ -166,8 +166,8 @@ export class Bot {
   }
 
   // ─── Survivre (ce que tout joueur fait, quelle que soit sa route) ───
-  /** Manger, dormir. Rend vrai s'il a fallu s'en occuper. */
-  vivre(): boolean {
+  /** Manger, dormir. Rend vrai s'il a fallu s'en occuper. (veiller : il ne dort pas la nuit, seulement fatigué : le voleur.) */
+  vivre(veiller = false): boolean {
     const m = this.m, f = m.joueur.fiche, h = this.heure;
     if (this.interrompu()) return true;
     // Manger : ce qu'on porte, sinon en acheter.
@@ -178,7 +178,7 @@ export class Bot {
       if (f.faim < 15) this.noter('gene', `j'ai faim (${Math.round(f.faim)}) et je ne trouve rien à manger (${f.bourse} œufs d'or)`);
     } else this.dernierFaim = false;
     // Dormir : la nuit, ou fatigué.
-    if (h >= 21 || h < 5 || f.fatigue < REGLAGES.fatigue.seuil) { this.dormir(); return true; }
+    if (veiller ? f.fatigue < 10 : h >= 21 || h < 5 || f.fatigue < REGLAGES.fatigue.seuil) { this.dormir(); return true; }
     return false;
   }
   /** La boutique ouverte la plus proche qui vend à manger, et ce qu'on peut s'y payer. */

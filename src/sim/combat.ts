@@ -58,8 +58,6 @@ export function reagirALAttaque(m: Monde, y: Habitant, x: Habitant | 'joueur', r
     if (r?.cible === y.p.id) r.jusqua = Math.min(r.jusqua, t + (REGLAGES.bandes.poursuite * REGLAGES.dureeJournee) / 24);
   }
 }
-export const seBatContre = (h: Habitant): string | null => (h.vie.reaction?.cible && h.vie.reaction.cible !== 'joueur' ? h.vie.reaction.cible : null);
-
 /** Ce que la guerre dit au combat du joueur (branché par guerre.ts) : qui est un ennemi (le frapper n'est pas un crime) ; et le joueur
  *  qui tombe aux mains de l'ennemi (fait prisonnier : rend vrai si c'est réglé). */
 export const crochetsGuerre: { ennemiDuJoueur: (m: Monde, h: Habitant) => boolean; joueurPris: (m: Monde, par: Habitant, issue: Issue | undefined) => boolean } = {

@@ -1,4 +1,4 @@
-// La poule aux œufs d'or (V1, S18). Unique ; elle pond chaque matin ; elle appartient à qui la tient (on peut la porter, la voler,
+// La poule aux œufs d'or. Unique ; elle pond chaque matin ; elle appartient à qui la tient (on peut la porter, la voler,
 // la vendre). Elle circule par la convoitise et l'usure : l'usure monte avec le temps, bien plus vite selon qui l'on est (les rois
 // la gardent le plus longtemps) ; usé, on la vend au plus offrant (pas à la guilde, qui refuse). Le roi du royaume essaie de la
 // racheter, jusqu'à aller négocier lui-même. Le chef de bande la prend aux siens. On l'apprend par les yeux : celui qui la tient

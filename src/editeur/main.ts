@@ -1,5 +1,5 @@
 // L'éditeur de carte (décidé après la grosse session de test de la V2 : « les cartes, c'est moi qui m'en charge ; ensuite tu traduis »).
-// Refait sur la carte unique (déc. 2026, audit éditeur ↔ jeu : docs/audit-carte.md) : il montre tout ce que le jeu lit, et seulement ça.
+// Refait sur la carte unique (déc. 2026, audit éditeur ↔ jeu) : il montre tout ce que le jeu lit, et seulement ça.
 // Le fond est le terrain que le jeu construit à partir de la carte (recalculé à la demande). On télécharge un fichier ;
 // `node scripts/appliquer-cartes.mjs <fichier>` l'écrit dans docs/donnees/cartes/carte.json.
 import carteJson from '../../docs/donnees/cartes/carte.json';

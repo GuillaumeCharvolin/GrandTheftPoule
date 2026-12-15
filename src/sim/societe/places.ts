@@ -1,4 +1,4 @@
-// Les places (S9) : les annonces de la taverne, qui choisit pour une place, la chaise musicale, la louée, les migrations.
+// Les places : les annonces de la taverne, qui choisit pour une place, la chaise musicale, la louée, les migrations.
 // Chaque décision s'écrit « Quand · Si · Alors · Sinon » et se lit dans le journal (mode triche).
 import { accord } from '../mots';
 import { estCapitaine, estRoi } from '../capacites';
@@ -154,7 +154,7 @@ export function chaiseMusicale(soc: Societe, habitants: Habitant[], eco: Economi
     }
     if (!bouge) break;
   }
-  // En plus de l'adoubement (V1, provisoire) : l'enfant adulte d'un noble reprend une place de chevalier vacante.
+  // En plus de l'adoubement (provisoire) : l'enfant adulte d'un noble reprend une place de chevalier vacante.
   for (const pl of soc.places.filter((x) => x.role === 'noblesse' && x.grade === 'chevalier' && !x.titulaire && !choisitLeJoueur(soc, x))) {
     const nobles = new Set(habitants.filter((o) => o.p.role === 'noblesse' && o.p.royaume === pl.royaume).map((o) => o.p.id));
     const h = vivants(habitants).filter((o) => o.p.role !== 'noblesse' && o.p.royaume === pl.royaume && ageDe(o, horloge) >= V.ageAdulte && o.p.parents?.some((x) => nobles.has(x)))
@@ -211,7 +211,7 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
       && (h.vie.louee === jour || Math.hypot(h.x - tav.x, h.y - tav.y) < 4) && !portePourUnChantier(h));
     presents.sort((a, b) => a.vie.sansPlaceDepuis - b.vie.sansPlaceDepuis || a.vie.naissance - b.vie.naissance);
     for (const a of annonces(soc, royaume, lireHeure(horloge).jour).filter((x) => x.sorte === 'place' && !x.condition && !choisitLeJoueur(soc, x.place!))) {
-      // Décidé (S9) : tout le monde peut prendre une annonce qui rapporte nettement plus que sa place (un paysan devient garde).
+      // Décidé : tout le monde peut prendre une annonce qui rapporte nettement plus que sa place (un paysan devient garde).
       const attendu = revenuDe(habitants, a.place!.role, royaume), lui = a.place!.role;
       const envieux = vivants(habitants).filter((c) => c.p.royaume === royaume && c.p.role !== 'journalier' && c.p.role !== lui && METIERS_LIBRES.has(c.p.role)
         && ageDe(c, horloge) >= V.ageAdulte && c.eco.revenu * V.mieuxPaye <= attendu && soc.places.some((p) => p.titulaire === c.p.id));
@@ -230,7 +230,7 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
       abandonner(soc.ardoise, h);
       noter(soc, horloge, `à la louée (${ref}), ${nom(h)} a eu ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${choix.raison}`);
     }
-    // Les chantiers embauchent (V2 : plus de constructeur ; payé à l'heure, c'est mieux que le bois ramassé à la main).
+    // Les chantiers embauchent (plus de constructeur ; payé à l'heure, c'est mieux que le bois ramassé à la main).
     for (const { h, c } of embaucher(soc.chantiers, eco, habitants, royaume, presents, (h) => lacherLaCommande(soc.ardoise, h))) {
       presents.splice(presents.indexOf(h), 1);
       noter(soc, horloge, `à la louée (${ref}), ${nom(h)} est embauché${accord(h.p)} au chantier (${c.nom}) : ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure`);

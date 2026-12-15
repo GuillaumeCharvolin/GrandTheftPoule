@@ -34,7 +34,7 @@ export class IleScene extends Phaser.Scene {
   private flecheJoueur!: Phaser.GameObjects.Image;
   /** Le cercle jaune sous celui qui est devant soi (décidé : comme le MVP). */
   private cible!: Phaser.GameObjects.Graphics;
-  /** Les tombes (V2 : ce qu'un mort laisse, que son héritier viendra chercher). */
+  /** Les tombes (ce qu'un mort laisse, que son héritier viendra chercher). */
   private tombes!: Phaser.GameObjects.Graphics;
   /** Les monstres (déc. 2026). */
   private monstres!: Phaser.GameObjects.Graphics;

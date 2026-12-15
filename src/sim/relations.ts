@@ -1,4 +1,4 @@
-// Les relations (v0.7, S11) : un avis de chacun sur chacun, à la RimWorld (décidé).
+// Les relations : un avis de chacun sur chacun, à la RimWorld (décidé).
 // On ne connaît que ceux qu'on côtoie ; l'avis vient du temps passé ensemble (lentement) et des actes (d'un coup) ;
 // les souvenirs s'effacent ; les traits donnent l'avis de départ (ce qui se ressemble s'assemble, les contraires se repoussent).
 import { REGLAGES } from './reglages';

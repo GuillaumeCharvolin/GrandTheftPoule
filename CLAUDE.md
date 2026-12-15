@@ -3,15 +3,15 @@
 Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le temps libre avec Claude Code. **Langue de travail : français.**
 
 ## Où on en est
-- **Reprise (14/12/2026) : lire d'abord `docs/reprise.md`** (où on en est, les questions posées à l'utilisateur et restées sans réponse).
-- **La V2 est en cours** sur la branche **`v0.3`** (en ligne : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/). Ce qui reste, dans l'ordre : **`docs/feuille-de-route.md`**. Les derniers retours de l'utilisateur et ses décisions : **`docs/retours-v2.md`**.
+- **Lire d'abord `docs/feuille-de-route.md`** : le seul document « à faire » (où on en est, l'ordre décidé, les questions posées à l'utilisateur et restées sans réponse). Quand une chose est faite, l'en retirer.
+- **La V2 est en cours** sur la branche **`v0.3`** (en ligne : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/).
 - **Décidé** : les fonctionnalités d'abord (« qu'elles soient organiques et marchent bien »), **l'équilibrage de l'économie plus tard**.
 
 ## Comment on travaille
 - **Claude écrit le code** ; l'utilisateur joue et dit ce qui marche ou non (il ne veut pas entrer dans le code). Il juge le rythme, la lisibilité, le ton, la difficulté, le dessin ; **Claude fixe les chiffres** et les règle en simulant.
 - **Règles de conception** (`docs/jeu/vision.md`) : organique avant tout ; **pas de règle « triche »** qui force l'équilibre ; **rien à distance** (l'argent et les objets passent de main en main, sur place) ; **une règle logique générale plutôt que des cas particuliers** ; les œufs d'or ne se coupent pas. **En cas de doute sur un choix de design : s'arrêter et demander.**
-- **Pas de rustine** (décidé, 13/12/2026) : une fonctionnalité se construit sur ce qui existe (le tronc commun : `docs/audit-complet.md`), même si c'est plus long. **Si une rustine (un cas particulier, un code à part) semble nécessaire : s'arrêter et demander à l'utilisateur.**
-- **Le tronc commun est fait** (déc. 2026 : `docs/audit-complet.md` ; ses pièces : `docs/jeu/noyau.md` §1). **Une nouveauté se construit dessus** : la fiche (`fiche.ts`), le cerveau (`cerveau.ts` : codes, `reagir`, `confier`), la marche (`marcher.ts` : suivre, `arriveA`), la touche E (`ici.ts`), l'agenda (`REGLAGES.agenda`, `plages`, `portees`), les lieux (`lieux.ts`), les capacités (`capacites.ts`), les mots (`mots.ts`). **Vérifier qu'un ménage ne change rien** : comparer l'île simulée dix jours avant et après.
+- **Pas de rustine** (décidé, 13/12/2026) : une fonctionnalité se construit sur ce qui existe (le tronc commun : `docs/jeu/noyau.md` §1), même si c'est plus long. **Si une rustine (un cas particulier, un code à part) semble nécessaire : s'arrêter et demander à l'utilisateur.**
+- **Le tronc commun est fait** (déc. 2026 ; ses pièces : `docs/jeu/noyau.md` §1). **Une nouveauté se construit dessus** : la fiche (`fiche.ts`), le cerveau (`cerveau.ts` : codes, `reagir`, `confier`), la marche (`marcher.ts` : suivre, `arriveA`), la touche E (`ici.ts`), l'agenda (`REGLAGES.agenda`, `plages`, `portees`), les lieux (`lieux.ts`), les capacités (`capacites.ts`), les mots (`mots.ts`). **Vérifier qu'un ménage ne change rien** : comparer l'île simulée dix jours avant et après.
 - **Ne pas faire que simuler** : relire le code et anticiper les bugs, qui viennent surtout des interactions entre systèmes.
 - **Toute décision de design** s'écrit dans `docs/journal.md` (question, réponse, ce qui est fait) et, si elle change le jeu, dans la fiche du système (`docs/jeu/`).
 - **À chaque lot livré** : des **scénarios de test dans le jeu** (`src/sim/scenarios.ts` : F2 puis L, ou `?scenario=…`, vérifiés par `tests/scenarios.test.ts`), et leurs **liens complets** dans le compte rendu.
@@ -20,9 +20,9 @@ Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le 
 
 ## Les documents (lire seulement ce qu'il faut)
 - **`docs/jeu/` fait foi** : le jeu tel qu'il est, système par système (`LISEZMOI.md` dit comment s'en servir). **Toujours `noyau.md`** (les règles communes : présence, missions, courses, places, rien à distance, l'or, l'horloge de la journée), puis la fiche du système, puis **ses arêtes dans `liens.md`** (le graphe des systèmes : chaque lien, sa règle, son test). **Avant d'ajouter une mécanique : écrire ses arêtes dans `liens.md`.** Une fiche reste sous 10 Ko.
-- `docs/feuille-de-route.md` (ce qui reste), `docs/journal.md` (les décisions depuis la V1), `docs/retours-v2.md` (les derniers retours), `docs/idees-en-vrac.md`.
+- `docs/feuille-de-route.md` (ce qui reste, les questions ouvertes), `docs/journal.md` (les décisions depuis la V1, dans l'ordre), `docs/idees-en-vrac.md` (les idées de l'utilisateur, pas encore décidées).
 - **`docs/donnees/`** : les données que le code lit (une seule source) : `contenu/pnj.json` (tous les PNJ et maisons ; `node scripts/pnj-recap.mjs` → `pnj.md`), `cartes/carte.json` (une seule carte, retouchée par l'utilisateur avec l'éditeur ; `node scripts/appliquer-cartes.mjs <fichier>` met la sienne dans le jeu).
-- **`docs/archive/`** : l'historique (le MVP, la conception de la V1, l'ancien journal, les anciens scénarios). **Ne pas lire sauf besoin précis** : ce n'est plus à jour.
+- **Pas de nouveau document à part** (audit, reprise, retours, questions) : un audit ou des retours se rangent dans la feuille de route (ce qui reste) et le journal (ce qui est décidé et fait). L'ancien (le MVP, la conception de la V1, les audits) est dans l'historique git.
 
 ## Technique
 - TypeScript + Phaser 3, Vite, Vitest. `src/sim/` = logique pure (jamais d'import de Phaser), `src/game/` = affichage. **Tous les chiffres dans `src/sim/reglages.ts`** (avec leur calcul en commentaire). La carte des fichiers par système : `docs/jeu/LISEZMOI.md`.

@@ -1,5 +1,5 @@
 // Les habitants : les 153 PNJ de contenu/pnj.json, leur lit, leur travail, leur journée.
-// Le cerveau (S1) : une réaction passe avant une mission, qui passe avant la journée ; chaque décision
+// Le cerveau : une réaction passe avant une mission, qui passe avant la journée ; chaque décision
 // s'écrit « Quand · Si · Alors · Sinon » et garde sa raison (on la lit dans le mode triche).
 import { accord, pronom } from './mots';
 import { porteUneEpee } from './capacites';
@@ -21,7 +21,7 @@ import { AU_TRAVAIL, RECOLTER, type Intention, type Mission, type Reaction, type
 import { avancerLeLong, doitRecalculer, suivreDePres } from './marcher';
 import { aVue } from './vue';
 
-/** Les quatre façons de travailler (S1). */
+/** Les quatre façons de travailler. */
 type Facon = 'lieu' | 'boutique' | 'tournee' | 'sieger';
 export interface Travail {
   nom: string; facon: Facon; points: Pt[];
@@ -85,15 +85,15 @@ interface Vie {
   reaction?: Reaction | null;
   /** Une mission (la tournée de l'impôt, une escorte, un raid…) : pendant ses heures, elle passe avant la journée. */
   mission?: Mission | null;
-  /** Depuis quand il est dans une bande (v0.9 : au bout d'un moment, il revient s'il le peut). */
+  /** Depuis quand il est dans une bande (au bout d'un moment, il revient s'il le peut). */
   bandeDepuis?: number;
-  /** Le dernier jour où il est venu à la louée (v0.8 : on compte tous ceux qui sont passés entre 7 h et 8 h). */
+  /** Le dernier jour où il est venu à la louée (on compte tous ceux qui sont passés entre 7 h et 8 h). */
   louee?: number;
   /** De quoi il est mort (la faim, sinon la vieillesse). */
   cause?: 'vieillesse' | 'faim' | 'violence';
   /** La commande de l'ardoise qu'il a prise. */
   commande: { id: number; objet: IdObjet; n: number; vers: Pt; ou: Pt; nom: string } | null;
-  /** Le chantier où il est embauché (V2 : à la louée, jusqu'à ce qu'il soit fini) ; l'argent de la caisse qu'il porte, et ce qu'il en a acheté pour le chantier. */
+  /** Le chantier où il est embauché (à la louée, jusqu'à ce qu'il soit fini) ; l'argent de la caisse qu'il porte, et ce qu'il en a acheté pour le chantier. */
   chantier?: { id: number; point: Pt; nom: string; porte: number; rapporte: Partial<Record<IdObjet, number>> } | null;
 }
 
@@ -177,7 +177,7 @@ const VERBES: Record<Facon, [string, string, Sorte]> = {
   lieu: ['travaille', '⚒', 'travail'], boutique: ['tient boutique', '⚒', 'comptoir'], tournee: ['fait sa tournée', '🚶', 'tournee'], sieger: ['siège', '👑', 'siege'],
 };
 
-/** La journée commune (S1), règle par règle. */
+/** La journée commune, règle par règle. */
 function journee(h: Habitant, heure: number): Intention {
   const p = h.p, tr = h.travail, il = pronom(p);
   const ici = (sorte: Sorte, activite: string, bulle: string, raison: string, vers: Pt): Intention => ({ sorte, activite, bulle, raison, vers: [vers], tournee: false });

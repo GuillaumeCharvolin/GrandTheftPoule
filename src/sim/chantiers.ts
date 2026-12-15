@@ -1,4 +1,4 @@
-// Les chantiers (v0.8, S5, S14) : une quantité de travail et de matières (décidé). Qui paie : le propriétaire qui agrandit sa
+// Les chantiers : une quantité de travail et de matières (décidé). Qui paie : le propriétaire qui agrandit sa
 // maison avec son épargne, ou le roi, quand le trésor déborde (décidé : selon ce qui manque ; construire crée des places).
 // V2 (décidé après les tests de la V1) : plus de constructeur. Le chantier embauche des journaliers à la louée, les paie à l'heure,
 // sur place, avec sa caisse ; on va plus vite avec un meilleur outil. Ses ouvriers vont acheter les matières au marché du
@@ -24,7 +24,7 @@ export interface Chantier {
   nom: string;
   /** La maison à agrandir, ou la place à créer (son rôle et son lieu de travail). */
   maison?: string; role?: string; travail?: string | null;
-  /** Un lieu de travail à réparer (V2 : cassé par un raid). */
+  /** Un lieu de travail à réparer (cassé par un raid). */
   lieu?: string;
   /** Ce qu'il reste à fournir et à faire. */
   matieres: Partial<Record<IdObjet, number>>; heures: number;

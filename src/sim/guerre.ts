@@ -1,4 +1,4 @@
-// La guerre et les alliances (V2, S19 ; 13-roi-poule-conflits.md §E, §F, §3). Pas de bataille simulée : des personnages qui
+// La guerre et les alliances. Pas de bataille simulée : des personnages qui
 // appliquent leurs règles habituelles, en plus grand. Les rois s'apprécient ou non (le graphe) ; ce qui les fâche : la poule prise,
 // la jalousie envers le plus riche (C1, C5). Un roi qui en déteste un autre et a plus de gardes (avec ses alliés) déclare la guerre (C2).
 // L'état de guerre : les gardes attaquent à vue les gens de l'ennemi chez eux ; on ne va plus commercer chez l'ennemi (C3).

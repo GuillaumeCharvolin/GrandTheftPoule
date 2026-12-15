@@ -40,7 +40,7 @@ export const REGLAGES = {
   zoom: { min: 0.3, max: 3 },
   /** En montagne, la largeur des passages autour des chemins, des villes et des vallées (en cellules de 5 cases ≈ 0,25 unité). */
   margeMontagne: 2,
-  /** La journée commune des PNJ (S1). */
+  /** La journée commune des PNJ. */
   /** Les capacités (le tronc commun, étape 5 : `capacites.ts`) : qui porte une épée (décidé : la garde et la noblesse) ; qui le trésor paie (la garde, la noblesse, l'intendant). */
   capacites: { epee: ['garde', 'noblesse'] as string[], payes: ['garde', 'noblesse', 'intendant'] as string[] },
   /** L'agenda (le tronc commun, étape 4) : tous les rendez-vous de la journée, à un seul endroit. Chacun a son heure ; certains ne
@@ -222,7 +222,7 @@ export const REGLAGES = {
     /** Le joueur affamé avance moins vite (en attendant les options du joueur : sa mort, décidé, est une option). */
     lenteurAffame: 0.7,
   },
-  /** La vie : les âges, les couples, les naissances, les places, les maisons (S12, S13, S9). */
+  /** La vie : les âges, les couples, les naissances, les places, les maisons. */
   vie: {
     /** Une année = 10 jours (décidé : proposition, ~1 h 40). */
     anneeEnJours: 10,
@@ -234,7 +234,7 @@ export const REGLAGES = {
     ageMigration: 16,
     /** On entre dans la garde à partir de… ans, avec une arme (provisoire). */
     ageGarde: 18,
-    /** Chaque soir, la chance qu'un couple se forme entre deux personnes seules qui s'apprécient assez (v0.7 : selon le graphe des relations). */
+    /** Chaque soir, la chance qu'un couple se forme entre deux personnes seules qui s'apprécient assez (selon le graphe des relations). */
     coupleParJour: 0.2,
     /** Chaque jour, la chance d'une naissance pour un couple qui le peut ; et le temps minimum entre deux enfants (jours). */
     naissanceParJour: 0.1, entreDeuxEnfants: 15,
@@ -256,7 +256,7 @@ export const REGLAGES = {
     joursAvantMigration: 3,
     /** Un récoltant ou un artisan qui a faim depuis… jours, sans le sou, quitte sa place (elle ne le nourrit plus) ; pas avant d'y avoir passé… jours. */
     joursAvantDeQuitter: 1.5, joursPourEssayer: 5,
-    /** On prend une place qui rapporte au moins… fois ce qu'on gagne (décidé S9 : « nettement plus que sa place »). */
+    /** On prend une place qui rapporte au moins… fois ce qu'on gagne (décidé : « nettement plus que sa place »). */
     mieuxPaye: 2,
     /** Changer de métier pour une place qui rapporte plus : coupé pour l'instant (en simulation, les gens sautaient de place en place
      *  et le port se vidait ; à concevoir avec l'utilisateur). */
@@ -308,9 +308,9 @@ export const REGLAGES = {
     /** Les lieux où l'on loge ne ferment pas (T35 : les autres lieux qui gardent une réserve ferment comme une maison). */
     onYLoge: ['taverne', 'auberge'] as string[],
   },
-  /** Les dépôts : une tombe tient… cases ; le coffre d'une maison… cases selon son stade (décidé, S4 : il grandit avec la maison). */
+  /** Les dépôts : une tombe tient… cases ; le coffre d'une maison… cases selon son stade (décidé : il grandit avec la maison). */
   depots: { tombe: 40, coffre: [4, 8, 16, 24] },
-  /** La guerre (V2, S19) : dans un raid, qui tombe meurt une fois sur… (décidé : une fois sur dix). */
+  /** La guerre : dans un raid, qui tombe meurt une fois sur… (décidé : une fois sur dix). */
   guerre: {
     mortDansUnRaid: 0.1,
     /** Ce qui fâche les rois (l'avis, de -100 à 100, qui revient chaque jour de 3 % vers l'avis de départ) : la poule passée chez l'autre ;

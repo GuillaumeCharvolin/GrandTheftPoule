@@ -1,4 +1,4 @@
-// Les bandes (v0.9, S16). Trois camps, chacun avec un chef ; les autres récoltent et vendent ; ils ne souffrent pas de la faim.
+// Les bandes. Trois camps, chacun avec un chef ; les autres récoltent et vendent ; ils ne souffrent pas de la faim.
 // La souffrance mène aux bandes ; un bandit qui a de quoi s'installer revient (décidé). L'embuscade est une décision du chef :
 // il emmène ses meilleurs sur un chemin ; ça tombe sur qui passe ; nettement plus forts → attaque (assommer, voler) ;
 // à égalité → péage ; plus faibles → rester caché. Les gardes arrêtent les bandits recherchés qu'ils voient.

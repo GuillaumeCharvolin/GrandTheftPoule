@@ -1,7 +1,7 @@
 # Le monde : l'île, le terrain, les chemins, la vue, la nuit
 
 **Code** : `terrain.ts` (le terrain case par case), `regions.ts` (à qui appartient un point), `chemins.ts` (A*), `marcher.ts` (le joueur), `vue.ts` (qui voit quoi), `lieux.ts` (le nom de l'endroit), `donnees.ts` (lit la carte) ; affichage : `src/game/rendu.ts`.
-**Données** : **une seule carte**, `docs/donnees/cartes/carte.json` (décidé, déc. 2026 : `docs/audit-carte.md`), retouchée avec l'éditeur. Coordonnées 0 à 100.
+**Données** : **une seule carte**, `docs/donnees/cartes/carte.json` (décidé, déc. 2026), retouchée avec l'éditeur. Coordonnées 0 à 100.
 **Réglages** : `tuile`, `vitesseMarche`, `vitesseMarchePnj`, `ralentissement`, `vitesseChemins`, `nuit`, `portee`, `foretNoire`, `zoom`, `margeMontagne`.
 
 ## La carte (ce que le jeu lit, et rien d'autre)

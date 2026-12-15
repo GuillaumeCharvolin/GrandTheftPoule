@@ -1,7 +1,5 @@
 // Les courses d'un PNJ (sorti d'economie.ts au ménage, déc. 2026) : quand en créer une (vendre sa récolte, se ravitailler, livrer au
 // marché, chercher un héritage, un outil, une épée, vendre ce qui encombre, acheter à manger, demander à manger), puis la faire, sur place.
-// L'économie : récolter, vendre, cuisiner, manger, la paie, l'impôt, la poule, les prix du jour.
-// S3 (ressources, recettes), S4 (paliers, sacs), S6 (faim, forme), S7 (l'œuf d'or, les prix par royaume, en trichant).
 import { pronom } from './mots';
 import { porteUneEpee } from './capacites';
 import { aUnRoi, COMPTOIR } from './lieux';
@@ -112,13 +110,13 @@ export function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: 
       return;
     }
   }
-  // Le garde sans épée (la sienne a cassé) va en prendre une à l'armurerie de sa caserne (V2, décidé), s'il y en a.
+  // Le garde sans épée (la sienne a cassé) va en prendre une à l'armurerie de sa caserne (décidé), s'il y en a.
   const arm = porteUneEpee(p) && compter(h.fiche.sac, 'arme') === 0 ? armurerieDe(eco, roy) : undefined;
   if (arm && (arm.stock.arme ?? 0) > 0 && dans(PL.armurerie, heure)) {
     e.course = { but: 'armurerie', boutique: arm, quoi: ['arme'], activite: `va prendre une épée (${arm.nom})`, raison: `Quand son épée a cassé · Si l'armurerie en a · Alors ${il} va en prendre une` };
     return;
   }
-  // Une arme (v0.8, décidé : il faut une arme pour entrer dans la garde) : le journalier adulte qui voit le capitaine recruter va s'en acheter une.
+  // Une arme (décidé : il faut une arme pour entrer dans la garde) : le journalier adulte qui voit le capitaine recruter va s'en acheter une.
   if (p.role === 'journalier' && eco.gardeRecrute.has(roy) && compter(h.fiche.sac, 'arme') === 0 && dans(PL.acheterUnOutil, heure) && h.fiche.bourse >= (PRIX_BASE.arme ?? 0) * 2) {
     const v = eco.boutiques.filter((b) => aUnRoi(b.royaume) && (b.stock.arme ?? 0) > 0 && h.fiche.bourse >= prixVente(eco, b, 'arme') + E.journee * 2).sort((a, b) => dist(h, a.point) - dist(h, b.point));
     if (v[0]) {

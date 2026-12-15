@@ -1,5 +1,5 @@
 // Les données de conception, lues telles quelles (une seule source : docs/donnees/).
-// La carte (carte.json) : une seule carte simple, retouchée avec l'éditeur (décidé avec l'utilisateur, déc. 2026 : docs/audit-carte.md).
+// La carte (carte.json) : une seule carte simple, retouchée avec l'éditeur (décidé avec l'utilisateur, déc. 2026).
 import carteJson from '../../docs/donnees/cartes/carte.json';
 import pnjJson from '../../docs/donnees/contenu/pnj.json';
 import type { Pt } from './geo';

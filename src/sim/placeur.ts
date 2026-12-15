@@ -23,7 +23,7 @@ const centre = (f: Pt[]): Pt => { const b = boite(f); return [(b.x0 + b.x1) / 2,
 /** Les postes d'un garde, tels que pnj.json les écrit (« porte ou ronde », « quai ou ronde », « caserne »…) : une liste de mots. */
 const postesDe = (q: Pnj): Set<string> => new Set((q.travail ?? '').split(' ou ').map((x) => x.trim()).filter(Boolean));
 
-/** Ce qui sait placer quelqu'un dans le monde : son lit, son travail, sa soirée (v0.6 : on peut changer de maison, de place). */
+/** Ce qui sait placer quelqu'un dans le monde : son lit, son travail, sa soirée (on peut changer de maison, de place). */
 export interface Placeur {
   t: Terrain; nv: Navigation;
   lit(maisonRef: string, cle: string, rang: number): { couchage: Pt; chezSoi: string; sorte: Lit } | null;
@@ -109,7 +109,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
     lit(maisonRef, cle, rang) {
       const maison = bat(maisonRef);
       if (maison) return { couchage: maison.type === 'maison' ? litDans(maison, rang) : dedans(maison, cle), chezSoi: maison.nom, sorte: maison.type === 'taverne' || maison.type === 'auberge' ? 'taverne' : 'maison' };
-      // Un camp de bandits (v0.9 : les nouveaux venus dorment près du feu).
+      // Un camp de bandits (les nouveaux venus dorment près du feu).
       if (maisonRef.startsWith('camp_')) {
         const d0 = t.decors.find((d) => d.dort?.includes(cle));
         const feu = t.decors.find((d) => d.type === 'feu' && d.carte === maisonRef);

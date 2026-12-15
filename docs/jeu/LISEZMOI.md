@@ -2,7 +2,7 @@
 
 > Ce dossier décrit **ce que fait le code**, système par système. Les chiffres ne sont pas recopiés ici : ils vivent dans
 > `src/sim/reglages.ts` (chacun avec son calcul en commentaire) ; une fiche dit seulement **quel réglage** compte.
-> L'histoire des décisions (pourquoi, quand, qui) est dans `docs/journal.md` (V2) et `docs/archive/` (avant).
+> L'histoire des décisions (pourquoi, quand, qui) est dans `docs/journal.md` (avant la V2 : l'historique git).
 
 ## Comment s'en servir (Claude)
 Le jeu est un graphe : un système en touche d'autres. Pour travailler sur un système :
@@ -18,7 +18,7 @@ Le jeu est un graphe : un système en touche d'autres. Pour travailler sur un sy
 | `vision.md` | le jeu en une page : ce qu'on veut, ce qu'on ne fait pas | — |
 | `noyau.md` | **le tronc commun** (la fiche, le cerveau, la marche, la touche E, l'agenda, les lieux, les capacités), les règles communes | `fiche.ts`, `cerveau.ts`, `marcher.ts`, `ici.ts`, `lieux.ts`, `capacites.ts`, `mots.ts`, `presence.ts`, `monde.ts` (`unPas`), `temps.ts`, `reglages.ts` (`agenda`, `plages`, `portees`) |
 | `liens.md` | **le graphe** : chaque arête entre deux systèmes, sa règle, son test | — |
-| `monde.md` | l'île, le terrain, les chemins, la vue, la nuit, les panneaux | `terrain.ts`, `chemins.ts`, `marcher.ts`, `vue.ts`, `lieux.ts`, `donnees.ts` |
+| `monde.md` | l'île, le terrain, les chemins, la vue, la nuit, les panneaux | `terrain.ts`, `chemins.ts`, `marcher.ts`, `vue.ts`, `lumieres.ts`, `lieux.ts`, `regions.ts`, `geo.ts`, `donnees.ts` ; l'éditeur : `src/editeur/` |
 | `habitants.md` | les 153 PNJ, leur journée, le cerveau (réaction > mission > course > journée), le placeur | `habitants.ts`, `placeur.ts` |
 | `economie.md` | les objets, récolter, fabriquer, les boutiques, les prix, la faim, la paie, l'impôt, l'or | `objets.ts`, `production.ts`, `economie.ts`, `courses.ts`, `depots.ts` |
 | `commandes-chantiers.md` | l'ardoise des commandes, la louée, les chantiers | `ardoise.ts`, `chantiers.ts` |
@@ -29,3 +29,4 @@ Le jeu est un graphe : un système en touche d'autres. Pour travailler sur un sy
 | `poule-cour.md` | la poule aux œufs d'or, l'usure, la cour (adoubement, mariage, succession) | `poule.ts`, `cour.ts` |
 | `guerre.md` | les rois, la guerre, les raids, les prisonniers, la paix | `guerre.ts` |
 | `joueur.md` | ce que fait le joueur, ses rôles et ses ordres, l'interface, la triche, la sauvegarde, les scénarios | `joueur.ts`, `ordres.ts`, `sauvegarde.ts`, `scenarios.ts`, `src/game/` |
+| (`docs/bots/LISEZMOI.md`) | les joueurs automatiques : ils jouent les routes avec les gestes du joueur et écrivent leurs ressentis | `src/bots/` |

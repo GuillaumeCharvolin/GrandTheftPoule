@@ -1,4 +1,4 @@
-// La loi et le combat (v0.9, S15, S20b). Trois crimes : le vol (rendre + amende, on paie ce qu'on a), l'agression (le cachot
+// La loi et le combat. Trois crimes : le vol (rendre + amende, on paie ce qu'on a), l'agression (le cachot
 // jusqu'au matin), le meurtre (banni du royaume). Un crime n'existe que s'il est vu : le témoin crie et court prévenir un garde
 // (on peut le rattraper). Les étoiles, à la GTA, par royaume (1 vol, 2 agression, 3 banni) ; l'alerte retombe, sauf le meurtre.
 // Le combat : des points de vie, des coups, 0 = assommé ; achever = tuer. Hors des raids, on ne meurt pas en tombant (décidé).

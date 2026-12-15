@@ -35,9 +35,9 @@ export interface Place {
   titulaire: string | null;
   /** Depuis quand elle est libre (jour) : une place que personne ne prend voit son prix baisser. */
   libreDepuis: number;
-  /** Une place de la réserve de la garde (v0.8 : recrutée quand le trésor le permet, renvoyée d'abord). */
+  /** Une place de la réserve de la garde (recrutée quand le trésor le permet, renvoyée d'abord). */
   reserve?: boolean;
-  /** Son dernier titulaire (V1 : pour la succession, le conjoint du roi mort). */
+  /** Son dernier titulaire (pour la succession, le conjoint du roi mort). */
   ancien?: string;
 }
 

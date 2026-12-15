@@ -64,8 +64,6 @@ export const voitOuSent = (m: Monde, h: Habitant, x: number, y: number): boolean
   peutVoir(m, h) && (Math.hypot(x - h.x, y - h.y) < REGLAGES.portees.sentir || pnjVoit(m, h, x, y));
 
 /** Le PNJ est-il pris de dos (ou sans défense : endormi, assommé) ? Il ne voit pas le joueur. */
-export const sansLeVoir = (m: Monde, h: Habitant): boolean => !pnjVoit(m, h, m.joueur.x, m.joueur.y);
-
 /** Une direction (unité) à partir d'un déplacement ; garde l'ancienne si l'on ne bouge pas. */
 export function versOu(ancien: Pt, dx: number, dy: number): Pt {
   const d = Math.hypot(dx, dy);

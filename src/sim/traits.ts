@@ -1,4 +1,4 @@
-// Les traits (v0.7, S10) : un mot qui change une règle déjà écrite. On l'a ou on ne l'a pas ; il ne se perd pas.
+// Les traits : un mot qui change une règle déjà écrite. On l'a ou on ne l'a pas ; il ne se perd pas.
 // Familles : le métier (habile, élevé chez des…), le caractère (des paires de contraires), le corps, l'histoire (au passé).
 import { pluriel } from './mots';
 import { hash } from './geo';

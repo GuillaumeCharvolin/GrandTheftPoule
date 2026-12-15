@@ -1,4 +1,4 @@
-// Les familles (S12, S13) : la mort et l'héritage, les maisons à vendre, les enfants qui partent, les couples,
+// Les familles : la mort et l'héritage, les maisons à vendre, les enfants qui partent, les couples,
 // les naissances, les lits de la taverne, les naufragés.
 import { accord } from '../mots';
 import { estRoi } from '../capacites';

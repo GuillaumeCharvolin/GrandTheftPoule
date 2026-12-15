@@ -1,4 +1,4 @@
-// Le carnet du joueur (v0.7, S21) : une mémoire, pas un manuel (décidé). Il ne contient que ce que le joueur a vu ou appris,
+// Le carnet du joueur : une mémoire, pas un manuel (décidé). Il ne contient que ce que le joueur a vu ou appris,
 // avec où et quand ; une information peut être vieille. Les lieux de savoir (la taverne…) le mettent à jour.
 import type { Pt } from './geo';
 

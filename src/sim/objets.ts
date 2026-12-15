@@ -1,4 +1,4 @@
-// Les objets et le sac (S4, 17-objets.md) : des cases, des piles selon l'encombrement, pas de poids.
+// Les objets et le sac : des cases, des piles selon l'encombrement, pas de poids.
 // Les œufs d'or ne sont pas des objets : ils sont dans la bourse, sans limite.
 import { REGLAGES } from './reglages';
 
@@ -40,7 +40,7 @@ export const OBJETS: Record<IdObjet, DefObjet> = {
   outil_fer: { nom: 'outil de fer', icone: '🛠', pile: 1, sorte: 'fabrique' },
   arme: { nom: 'épée', icone: '🗡', pile: 1, sorte: 'fabrique' },
   besace: { nom: 'besace', icone: '👝', pile: 1, sorte: 'sac' },
-  // La poule aux œufs d'or (V1, décidé : elle prend une case).
+  // La poule aux œufs d'or (décidé : elle prend une case).
   poule: { nom: 'la poule aux œufs d’or', icone: '🐔', pile: 1, sorte: 'fabrique' },
   sac: { nom: 'sac', icone: '🎒', pile: 1, sorte: 'sac' },
   sac_marchand: { nom: 'sac de marchand', icone: '🧺', pile: 1, sorte: 'sac' },

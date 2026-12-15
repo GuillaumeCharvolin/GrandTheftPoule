@@ -1,4 +1,4 @@
-// Le joueur dans un rôle de chef (V2, décidé : « il le fait lui-même, dans le monde » ; « s'il ne fait rien, rien ne le fait à sa place »).
+// Le joueur dans un rôle de chef (décidé : « il le fait lui-même, dans le monde » ; « s'il ne fait rien, rien ne le fait à sa place »).
 // Ses décisions se prennent en allant voir quelqu'un : roi, il parle à son capitaine (la guerre, la paix, les raids), à son intendant
 // (l'impôt, les chantiers), à un banni (le pardon) ; capitaine, il parle à ses gardes (les raids).
 import { estCapitaine, estRoi } from './capacites';

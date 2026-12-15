@@ -59,7 +59,7 @@ export interface Monde {
     crochetees?: Record<string, number>; occupation?: string | null;
     /** Le chantier où il travaille, tant qu'il tient E : l'heure en cours. */
     auChantier?: { id: number; progres: number } | null;
-    /** Sa place (v0.6 : un champ, une coupe, un bateau…) et l'endroit où l'on y travaille. */
+    /** Sa place (un champ, une coupe, un bateau…) et l'endroit où l'on y travaille. */
     place: { place: Place; point: Pt; nom: string } | null;
     /** Il dort (dans sa maison) : le temps file jusqu'au matin. */
     dort: boolean;
@@ -77,7 +77,7 @@ export interface Monde {
     dernierCoup: number; agresseurs: Set<string>;
     /** La loi : s'il a refusé de se rendre, par royaume. */
     enFuite: Record<string, boolean>;
-    /** Ses hauts faits (V1 : retrouver la poule, vaincre un chef de bande…) ; son conjoint. */
+    /** Ses hauts faits (retrouver la poule, vaincre un chef de bande…) ; son conjoint. */
   };
   /** La poule : son usure, ce que les royaumes savent d'elle, qui la cherche. */
   poule: EtatPoule;

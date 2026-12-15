@@ -39,7 +39,7 @@ export function projetsDuRoi(soc: Societe, habitants: Habitant[], eco: Economie,
   const res: Omit<Projet, 'budget'>[] = [];
   const journaliers = vivants(habitants).filter((h) => h.p.role === 'journalier' && h.p.royaume === r && ageDe(h, horloge) >= V.ageCouple).length;
   const libres = annonces(soc, r).filter((a) => a.sorte === 'place' && !a.condition && !a.exige).length;
-  // Réparer ce qu'un raid a cassé (V2 : un lieu de travail qui a perdu un palier).
+  // Réparer ce qu'un raid a cassé (un lieu de travail qui a perdu un palier).
   const casse = eco.boutiques.find((b) => b.royaume === r && (b.palier ?? 1) < (b.palierDepart ?? 1) && !soc.chantiers.liste.some((y) => y.lieu === b.id));
   if (casse) res.push({ c: { royaume: r, sorte: 'ouvrage', nom: `réparer ${casse.nom}`, lieu: casse.id, payeur: `roi:${r}`, point: soc.placeur.praticable(casse.point, 2) }, pourquoi: "un raid l'a cassé" });
   // Des bras sans place : une place de plus, là où l'on nourrit le royaume (le métier le plus nombreux qui récolte de quoi manger).
@@ -111,7 +111,7 @@ export function finirChantier(soc: Societe, habitants: Habitant[], eco: Economie
   for (const x of soc.ardoise.commandes.filter((y) => y.boutique === c.boutique)) { const h = habitants.find((o) => o.p.id === x.preneur); if (h) h.vie.commande = null; if (x.preneur === 'joueur') soc.ardoise.ratesDuJoueur.push(`annulée : ${c.boutique.nom} est fini`); retirerCommande(soc.ardoise, x); }
   const reste = c.boutique.caisse; c.boutique.caisse = 0;
   const payeur = habitants.find((h) => h.p.id === c.payeur && !h.fiche.mort);
-  // Le reste de la caisse : dans le coffre de la maison agrandie (V2 : rien ne passe à distance) ; sinon (provisoire) au payeur, au trésor.
+  // Le reste de la caisse : dans le coffre de la maison agrandie (rien ne passe à distance) ; sinon (provisoire) au payeur, au trésor.
   const ma = c.maison ? soc.maisons.find((x) => x.id === c.maison) : undefined;
   if (ma) {
     const coffre = coffreDe(eco.depots, ma.id, ma.stade, payeur?.p.maison === ma.id ? payeur.couchage : c.point, ma.proprietaire);
@@ -298,7 +298,7 @@ export function avancerPaies(soc: Societe, habitants: Habitant[], eco: Economie,
       eco.tresors[p.royaume] += eco.paieEnPoche[p.royaume] ?? 0;
       const k = Math.min(eco.tresors[p.royaume], E.paie * restants.length + (joueurAttend ? j!.paieDue!.k : 0));
       eco.tresors[p.royaume] -= k; eco.paieEnPoche[p.royaume] = k; p.aPris = true; p.depuis = horloge.t;
-      // Et de quoi garnir l'armurerie (V2, décidé : le capitaine y garde des épées) : il le déposera en passant à la caserne.
+      // Et de quoi garnir l'armurerie (décidé : le capitaine y garde des épées) : il le déposera en passant à la caserne.
       const arm = armurerieDe(eco, p.royaume);
       if (arm) { const a = Math.max(0, Math.min(eco.tresors[p.royaume] - paieJusquALImpot(soc, habitants, p.royaume, horloge), REGLAGES.economie.armurerie.budget - arm.caisse)); eco.tresors[p.royaume] -= a; eco.paieEnPoche[p.royaume] += a; p.pourArmurerie = a; }
       if (restants.includes(payeur)) payer(eco, p, payeur);

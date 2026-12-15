@@ -1,5 +1,5 @@
 // La société : les âges, la mort et l'héritage, les maisons, les places et la chaise musicale, la louée,
-// les couples et les naissances, les lits de la taverne, les migrations, les naufragés (S9, S12, S13).
+// les couples et les naissances, les lits de la taverne, les migrations, les naufragés.
 // Ce fichier règle la vie sociale heure par heure ; le détail est dans commun, places, familles et pouvoir.
 import { ROYAUMES_DE_LA_CARTE } from '../lieux';
 import { avancerEscortes } from './escortes';

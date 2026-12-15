@@ -1,4 +1,4 @@
-// Parler à quelqu'un (v0.7, S21 ; `16-interface.md` §5) : son nom, son rôle, sa place, ses traits (décidé : visibles quand on lui parle),
+// Parler à quelqu'un : son nom, son rôle, sa place, ses traits (décidé : visibles quand on lui parle),
 // ce qu'il pense de toi (en mots), ce qu'il fait et ce qui lui manque ; les actions qui ont un sens ici, grisées avec leur raison sinon.
 // En discutant, il parle de ses proches (décidé : le graphe du carnet se remplit aussi en discutant).
 import { estRoi } from './capacites';

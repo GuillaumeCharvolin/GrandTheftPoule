@@ -1,9 +1,9 @@
 // Les dépôts (après les tests de la V2, décidé : « quelqu'un possède des objets et les organise lui-même ») : des objets et des œufs
 // posés en un lieu, qui appartiennent à quelqu'un. La tombe : à sa mort, tout ce qu'on portait reste là où l'on est tombé ; c'est à
-// l'héritier, qui vient le chercher. Le coffre de la maison (décidé, S4 : il grandit avec le stade) : on y range ce qui ne sert pas
+// l'héritier, qui vient le chercher. Le coffre de la maison (décidé : il grandit avec le stade) : on y range ce qui ne sert pas
 // quand on est chez soi, on y reprend de quoi vendre quand on manque d'argent.
 import type { Pt } from './geo';
-import { ajouter, OBJETS, PALIER_OUTIL, place, retirer, compter, type IdObjet, type Sac } from './objets';
+import { ajouter, OBJETS, place, retirer, type IdObjet, type Sac } from './objets';
 import { REGLAGES } from './reglages';
 
 export interface Depot {
@@ -73,9 +73,6 @@ export function ranger(d: Depot, sac: Sac, filtre: (id: IdObjet) => boolean): nu
   return n;
 }
 export const vide = (d: Depot): boolean => d.bourse <= 0 && !d.sac.cases.some(Boolean);
-export const contient = (d: Depot, id: IdObjet): number => compter(d.sac, id);
-/** Le palier d'un outil rangé comme objet (0 si ce n'en est pas un). */
-export const palierDeLObjet = (id: IdObjet): number => PALIER_OUTIL[id] ?? 0;
 
 /** Les butins enterrés (déc. 2026, décidé) : de l'or enfoui dès le départ (il compte dans l'or de l'île), à personne : à qui le trouve
  *  et le déterre. La somme de chacun change avec la graine de la partie. */

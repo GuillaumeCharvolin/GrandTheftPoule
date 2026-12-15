@@ -1,7 +1,7 @@
 # Le noyau : les règles communes à tous les systèmes
 
 > À lire avant tout travail sur le code. Presque tous les bugs venaient d'une règle commune oubliée par un système, ou écrite à part.
-> **Le tronc commun** (déc. 2026, `docs/audit-complet.md`) : une nouveauté se construit sur ces pièces ; si une rustine semble
+> **Le tronc commun** (déc. 2026) : une nouveauté se construit sur ces pièces ; si une rustine semble
 > nécessaire (un cas particulier, un code à part), **on s'arrête et on demande à l'utilisateur**.
 
 ## 1. Le tronc commun : une pièce par idée

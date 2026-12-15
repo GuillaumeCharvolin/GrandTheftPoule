@@ -110,7 +110,7 @@ export function recolterJoueur(m: Monde, dt: number): IdObjet | null {
   return null;
 }
 
-// ─── Les chantiers (V2 : n'importe qui peut y travailler, payé à l'heure sur place) ───
+// ─── Les chantiers (n'importe qui peut y travailler, payé à l'heure sur place) ───
 /** Le chantier tout près. */
 export function chantierIci(m: Monde): Chantier | null {
   return m.societe.chantiers.liste.find((c) => Math.hypot(c.point[0] - m.joueur.x, c.point[1] - m.joueur.y) < 1.2) ?? null;
@@ -602,7 +602,7 @@ export function utiliserDepot(m: Monde, d: Depot): string {
   return `Tu ramasses la poule${oeufs ? ` (et ${oeufs} œufs d'or pondus là)` : ''} !`;
 }
 
-// ─── Son étal (V2 : le joueur marchand) ───
+// ─── Son étal (le joueur marchand) ───
 export const sonEtalIci = (m: Monde): Boutique | null => { const b = m.economie.boutiques.find((x) => x.etalDuJoueur); return b && Math.hypot(b.point[0] - m.joueur.x, b.point[1] - m.joueur.y) < 0.6 ? b : null; };
 /** Entrer dans une sous-zone cachée la révèle sur la carte (déc. 2026 : l'information comme ressource). */
 export function decouvrirCachees(m: Monde): void {

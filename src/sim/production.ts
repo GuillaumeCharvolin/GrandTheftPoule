@@ -13,7 +13,7 @@ const E = REGLAGES.economie, B = E.besoins;
 export interface Recette { entrees: Partial<Record<IdObjet, number>>; sortie: IdObjet; plafond: number }
 export interface Modele { achete: IdObjet[]; vend: IdObjet[]; recettes: Recette[] }
 
-/** Ce que chaque sorte de lieu achète, vend et fabrique (S2, S3 ; décidé : un cuisinier par royaume, les outils dans les plaines). */
+/** Ce que chaque sorte de lieu achète, vend et fabrique (décidé : un cuisinier par royaume, les outils dans les plaines). */
 export const MODELES: Record<string, Modele> = {
   // Le meunier moud le blé (une gerbe, un sac de farine) et fait le pain (décidé : farine + farine).
   moulin: { achete: ['ble'], vend: ['pain', 'farine'], recettes: [{ entrees: { farine: 2 }, sortie: 'pain', plafond: 60 }, { entrees: { ble: 1 }, sortie: 'farine', plafond: 30 }] },
@@ -47,7 +47,7 @@ export const RECETTES: { metier: string; atelier: string; entrees: Partial<Recor
   ...MODELES.forge.recettes.map((r) => ({ metier: 'armurier', atelier: 'forge', ...r })),
 ].map(({ metier, atelier, entrees, sortie }) => ({ metier, atelier, entrees, sortie }));
 
-/** Ce que chacun récolte à son travail (S2). (La laine attend les vêtements, V2 : personne n'en a besoin.) */
+/** Ce que chacun récolte à son travail. (La laine attend les vêtements, V2 : personne n'en a besoin.) */
 export const RECOLTE: Record<string, IdObjet[]> = {
   fermier: ['ble'], 'bûcheron': ['buche'], carrier: ['pierre'], mineur: ['minerai'], berger: ['mouton'], 'pêcheur': ['poisson'],
   journalier: ['buche'],

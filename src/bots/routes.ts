@@ -358,5 +358,3 @@ export const ROUTES: Record<string, () => Route> = {
   }),
 };
 
-export type NomDeRoute = keyof typeof ROUTES;
-export const pointDe = (p: Pt) => `${p[0].toFixed(1)} ; ${p[1].toFixed(1)}`;

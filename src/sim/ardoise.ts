@@ -1,4 +1,4 @@
-// L'ardoise des commandes (v0.6, S8, étape 1 : les commandes simples).
+// L'ardoise des commandes (étape 1 : les commandes simples).
 // Une commande, c'est le « Sinon » d'une décision qui existe déjà : quand une boutique veut se ravitailler et que
 // personne ne vend ce qui lui manque dans le royaume, elle l'écrit sur l'ardoise de la taverne. N'importe qui peut la prendre
 // (un journalier, le joueur), à la louée (7 h-8 h) ; on la lit toute la journée. Échue, elle revient mieux payée.

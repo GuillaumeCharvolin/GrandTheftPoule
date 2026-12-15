@@ -1,5 +1,4 @@
 // L'économie : récolter, vendre, cuisiner, manger, la paie, l'impôt, la poule, les prix du jour.
-// S3 (ressources, recettes), S4 (paliers, sacs), S6 (faim, forme), S7 (l'œuf d'or, les prix par royaume, en trichant).
 
 import { estCapitaine, payeParLeTresor, porteUneEpee, estRoi } from './capacites';
 import { aUnRoi, caserneDe, COMPTOIR, regionDu, ROYAUMES_DE_LA_CARTE, taverneDe } from './lieux';
@@ -37,7 +36,7 @@ export interface Boutique {
   proprio?: Habitant;
   /** Une boutique sans patron (décidé : elle est à tous ceux qui y travaillent) : les heures de chacun, pas encore payées. */
   heures?: Record<string, number>;
-  /** Le palier du lieu (V2 : un raid peut le « casser », il perd un palier ; le roi le répare) et son palier de départ. Il règle la vitesse de fabrication. */
+  /** Le palier du lieu (un raid peut le « casser », il perd un palier ; le roi le répare) et son palier de départ. Il règle la vitesse de fabrication. */
   palier?: number; palierDepart?: number;
   /** Ce qu'elle veut garder de chaque chose, si ce n'est pas ce que demandent ses recettes (l'armurerie : quelques épées). */
   plafonds?: Partial<Record<IdObjet, number>>;
@@ -78,14 +77,14 @@ export interface Economie {
   annexes: Boutique[];
   /** Les royaumes où le capitaine recrute (une place de garde est annoncée) : les journaliers vont s'acheter une arme. */
   gardeRecrute: Set<string>;
-  /** Les œufs pondus pour le joueur (V1 : le monde les lui donne). */
+  /** Les œufs pondus pour le joueur (le monde les lui donne). */
   ponteJoueur: number;
-  /** Qui tient la poule (son id) : elle pond dans le trésor de son royaume (v0.6 : elle passe en héritage). */
+  /** Qui tient la poule (son id) : elle pond dans le trésor de son royaume (elle passe en héritage). */
   pouleChez: string;
   /** Ce que l'un pense de l'autre (la société le sait : v0.7) ; et ce qui se passe quand l'un donne à manger à l'autre. */
   avis?: (de: Habitant, sur: Habitant) => number;
   apresDon?: (qui: Habitant, a: Habitant) => void;
-  /** Les royaumes en guerre (« a|b ») : on ne va plus commercer chez l'ennemi (V2, décidé : C3). */
+  /** Les royaumes en guerre (« a|b ») : on ne va plus commercer chez l'ennemi (décidé : C3). */
   ennemis?: Set<string>;
   /** Les dépôts : les tombes, les coffres des maisons. */
   depots: Depots;
@@ -124,7 +123,7 @@ export interface EtatEco {
   enCours: number;
   /** La dernière heure où il a cherché quelqu'un à qui demander à manger. */
   demandeLe: number;
-  /** Ce qu'il porte pour le trésor de son royaume (V2 : l'or d'une tombe sans héritier, les œufs de la poule du roi) : il le dépose en y passant. */
+  /** Ce qu'il porte pour le trésor de son royaume (l'or d'une tombe sans héritier, les œufs de la poule du roi) : il le dépose en y passant. */
   pourTresor?: number;
 }
 
@@ -242,7 +241,7 @@ export function etatDeDepart(role: string, oeufs: number, outil: number, sansRie
   } };
 }
 
-// ─── Les prix du jour (S7 : le jeu connaît les quantités et fixe les prix) ───
+// ─── Les prix du jour (le jeu connaît les quantités et fixe les prix) ───
 function calculerPrix(eco: Economie): void {
   for (const r of ROYAUMES) {
     const p: Partial<Record<IdObjet, number>> = {};
@@ -451,7 +450,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
       if (part > 0) { b.caisse -= part; h.fiche.bourse += part; h.eco.gagne += part; }
     }
   }
-  // Chez soi : on range dans le coffre de la maison ce qui ne sert pas ; à court d'argent, on y reprend de quoi vendre (V2, décidé).
+  // Chez soi : on range dans le coffre de la maison ce qui ne sert pas ; à court d'argent, on y reprend de quoi vendre (décidé).
   for (const h of habitants) {
     if (h.fiche.mort || !h.p.maison.startsWith('maison_') || dist(h, h.couchage) > 1.2 || h.fiche.prisonnier) continue;
     const m = eco.maisonDe?.(h.p.maison);
@@ -493,7 +492,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     eco.tresors[h.p.royaume] -= k; h.fiche.bourse += k; h.eco.gagne += k;
     h.eco.impaye = k < E.paie ? h.eco.impaye + 1 : 0;
   }
-  // L'impôt, en fin de semaine (décidé : on donne ce qu'on a). Chez les gens, c'est la tournée de l'intendant (v0.8, dans la société) ;
+  // L'impôt, en fin de semaine (décidé : on donne ce qu'on a). Chez les gens, c'est la tournée de l'intendant (dans la société) ;
   // sans la société (le test de l'économie seule), il est prélevé ici d'un coup.
   if (ici(A.impotSansIntendant)) {
     const taux: Record<string, number> = {};
@@ -562,7 +561,7 @@ export function userEpee(e: { sac: Sac; arme: number }): boolean {
   return true;
 }
 
-/** L'étal du joueur marchand (V2, décidé : comme les marchands, il a son étal) : il s'ouvre quand il a une place de marchand sur une place
+/** L'étal du joueur marchand (décidé : comme les marchands, il a son étal) : il s'ouvre quand il a une place de marchand sur une place
  *  de marché, se replie sinon (sa marchandise revient dans son sac ; ce qui n'y tient pas reste… perdu, comme pour les PNJ). On le recalcule
  *  d'après son état (une règle, pas des cas). */
 export function etalDuJoueur(eco: Economie, j: { fiche: { bourse: number; sac: Sac }; place: { place: { role: string; travail: string | null; royaume: string } } | null }): void {

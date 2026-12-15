@@ -8,7 +8,8 @@ import { ouverte, prixVente, tauxImpot, venteDans, type Boutique } from './econo
 import type { Habitant } from './habitants';
 import { annoncer, quand, type Monde } from './monde';
 import { moi, taverneIci } from './joueur';
-import { OBJETS, type IdObjet } from './objets';
+import { ajouter, OBJETS, retirer, type IdObjet } from './objets';
+import { repasEnTrop } from './courses';
 import { REGLAGES } from './reglages';
 import { peutVoir, quiEstDevant } from './vue';
 import { acte, avisDe, avisEnMots, lien, palier } from './relations';
@@ -25,7 +26,7 @@ import { ordresPour, type Ordres } from './ordres';
 /** (L'audit, déc. 2026 : quelqu'un dans son dos passait avant le coffre qu'on regardait ; on ne parle qu'à qui est devant soi.) */
 export const pnjProche = (m: Monde): Habitant | null => { const h = quiEstDevant(m, REGLAGES.porteeAction + 0.1, true); return h && peutVoir(m, h) ? h : null; };
 
-interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'donner' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'pardon' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' }
+interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'donner' | 'demanderAManger' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'pardon' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' }
 export interface Dialogue {
   h: Habitant; titre: string; place: string; traits: string[]; avis: string; fait: string; dit: string[]; actions: ActionDialogue[];
   boutique: Boutique | null;
@@ -70,6 +71,10 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   const b = sienne && Math.hypot(sienne.point[0] - m.joueur.x, sienne.point[1] - m.joueur.y) < 2 ? sienne : null;
   if (sienne) actions.push({ texte: `Commercer (${sienne.nom})`, raison: !b ? 'pas ici : à sa boutique' : !ouverte(sienne) ? "la boutique n'est pas ouverte" : null, sorte: 'commercer' });
   if (taverneIci(m)) actions.push({ texte: "Lire l'ardoise", raison: null, sorte: 'ardoise' });
+  // Demander à manger (trouvé par les joueurs automatiques, déc. 2026 : un joueur sans le sou mourait de faim, les PNJ, eux, demandent) :
+  // la règle des PNJ — à quelqu'un qui t'apprécie, qui a un repas en plus du sien.
+  if (!m.joueur.fiche.sac.cases.some((c) => c && OBJETS[c.id].nourrit))
+    actions.push({ texte: `🙏 Demander à manger à ${h.p.prenom}`, raison: refusDeNourrir(m, h), sorte: 'demanderAManger' });
   // Donner de la main à la main (l'audit, déc. 2026) : à manger, de l'or, un objet.
   actions.push({ texte: `🎁 Donner quelque chose à ${h.p.prenom}`, raison: m.joueur.fiche.bourse <= 0 && !m.joueur.fiche.sac.cases.some((c) => c && c.id !== 'poule') ? "tu n'as rien à donner" : null, sorte: 'donner' });
   if (h.p.role === 'tavernier') {
@@ -155,4 +160,20 @@ export function apprendreAuLieu(m: Monde, h: Habitant, sorte: 'intendance' | 'ca
   for (const id of objets) lignes.push(`${OBJETS[id].icone} ${OBJETS[id].nom} : ${ROYAUMES_DE_LA_CARTE.map((x) => `${x} ${venteDans(m.economie, x as 'plaines', id)}`).join(' · ')}`);
   c.savoirs.set('comptoir', { titre: "le comptoir : les prix de l'île (à la vente)", appris, lignes });
   return `${h.p.prenom} te donne les prix de toute l'île : c'est dans ton carnet (« Les royaumes »).`;
+}
+
+/** Pourquoi il ne te donnerait pas à manger (ou rien) : la règle des PNJ (il t'apprécie, il a un repas en plus du sien). */
+export function refusDeNourrir(m: Monde, h: Habitant): string | null {
+  if ((lien(m.societe.relations, h.p.id, 'joueur')?.avis ?? 0) < REGLAGES.relations.paliers.ami) return `${h.p.prenom} ne t'apprécie pas assez`;
+  if (!repasEnTrop(h)) return `${h.p.prenom} n'a rien en plus de son repas`;
+  return null;
+}
+/** Demander à manger : il te donne un repas (et s'en souvient). */
+export function demanderAManger(m: Monde, h: Habitant): string {
+  const non = refusDeNourrir(m, h);
+  if (non) return `Impossible : ${non}.`;
+  const id = repasEnTrop(h)!;
+  retirer(h.fiche.sac, id, 1); ajouter(m.joueur.fiche.sac, id, 1);
+  acte(m.societe.relations, moi(m), personne(h), REGLAGES.relations.donner, `${h.p.prenom} t'a donné à manger`);
+  return `${h.p.prenom} te donne : ${OBJETS[id].nom}.`;
 }

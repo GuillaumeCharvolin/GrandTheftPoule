@@ -74,7 +74,8 @@ export function choisir<C extends Candidat>(soc: Societe, habitants: Habitant[],
 }
 
 /** L'armurerie de la caserne a-t-elle une épée pour une recrue ? */
-const armeALArmurerie = (eco: Economie, royaume: string): boolean => (armurerieDe(eco, royaume)?.stock.arme ?? 0) > 0;
+/** L'armurerie de la caserne a une épée à donner à une recrue (la même règle pour le joueur : `empechement`). */
+export const armeALArmurerie = (eco: Economie, royaume: string): boolean => (armurerieDe(eco, royaume)?.stock.arme ?? 0) > 0;
 
 /** Les places libres et les maisons à vendre, telles que l'ardoise de la taverne les affiche. */
 export function annonces(soc: Societe, royaume?: string, jour = 0): Annonce[] {

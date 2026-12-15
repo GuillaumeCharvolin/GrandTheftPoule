@@ -15,6 +15,7 @@ Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le 
 - **Ne pas faire que simuler** : relire le code et anticiper les bugs, qui viennent surtout des interactions entre systèmes.
 - **Toute décision de design** s'écrit dans `docs/journal.md` (question, réponse, ce qui est fait) et, si elle change le jeu, dans la fiche du système (`docs/jeu/`).
 - **À chaque lot livré** : des **scénarios de test dans le jeu** (`src/sim/scenarios.ts` : F2 puis L, ou `?scenario=…`, vérifiés par `tests/scenarios.test.ts`), et leurs **liens complets** dans le compte rendu.
+- **Les joueurs automatiques** (`npm run bots`, `docs/bots/LISEZMOI.md`) : ils jouent les routes avec les gestes du joueur et écrivent leurs ressentis et les bugs dans `docs/bots/rapport.md`. Les lancer après un lot qui touche au joueur.
 - Avant de pousser : `npm test` (la non-régression, ~1 min 30), `npm run typecheck`. Les longues simulations (l'économie sur 100 jours, la population sur 120) sont à part : `npm run test:longs` (`tests/longs/`), à lancer quand on touche à l'économie ou à la population. Les tests longs rendent la main (`await` dans les boucles ; `tests/respirer.ts`), sinon la CI de GitHub coupe (« Timeout calling onTaskUpdate »).
 
 ## Les documents (lire seulement ce qu'il faut)

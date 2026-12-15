@@ -1,0 +1,349 @@
+// Les routes des joueurs automatiques : un savoir-faire commun (la louée, les commandes, récolter à la main, vendre), puis, pour chaque
+// route, ses étapes et ce qu'on fait pour y arriver. Chaque route ne fait que ce qu'un joueur ferait, par les mêmes fonctions.
+import type { Bot } from './bot';
+import type { Pt } from '../sim/geo';
+import { capaciteDAchat, ouverte, prixVente, type Boutique } from '../sim/economie';
+import { commandesDuJoueur, commencerTravail, empechement, estimerTravail, lireArdoise, livrerJoueur, prendreSurArdoise, vendreJoueur, acheterJoueur, sonEtalIci, travailIci } from '../sim/joueur';
+import { compter, OBJETS, type IdObjet } from '../sim/objets';
+import { endroitsALaMain } from '../sim/placeur';
+import { recolteDuSol } from '../sim/terrain';
+import { endroit, taverneDe } from '../sim/lieux';
+import { maisonA } from '../sim/societe';
+import { saBoutique } from '../sim/propriete';
+import { deEtal, deReserve, poserDans, prendreDans } from '../sim/contenants';
+import { reserves } from '../sim/reserves';
+import type { Annonce } from '../sim/societe';
+import { REGLAGES } from '../sim/reglages';
+import { recolteParHeure } from '../sim/production';
+
+export interface Route {
+  nom: string;
+  /** Les étapes, dans l'ordre (pour le rapport). */
+  etapes: string[];
+  /** Regarder où l'on en est (les étapes atteintes ; la dernière : fini). */
+  verifier(b: Bot): void;
+  /** Une décision (elle fait passer le temps). */
+  jouer(b: Bot): void;
+}
+
+// ─── Le savoir-faire commun ───
+/** Le royaume où l'on est (sinon les plaines, où l'on débarque). */
+const royaumeIci = (b: Bot): string => endroit(b.m.joueur.x, b.m.joueur.y).royaume ?? 'plaines';
+const ALAMAIN = (b: Bot) => endroitsALaMain(b.m.terrain, b.m.navigation);
+
+/** À la louée (7 h-8 h, à la taverne) : prendre ce que `veut` accepte (une place, une maison), sinon une commande faisable à la main. */
+export function louee(b: Bot, veut: (a: Annonce) => boolean = () => false): void {
+  const m = b.m, r = royaumeIci(b), tav = m.terrain.batiments.find((x) => x.ref === taverneDe(r));
+  if (!tav || !b.aller(tav.porte, 0.4, `à la louée (${r})`)) return;
+  if (b.heure < 7) b.attendreJusqua(7.02);
+  const { commandes, annonces } = lireArdoise(m, r);
+  for (const a of annonces) if (veut(a) && !empechement(m, a)) { b.noter('geste', b.dit(prendreSurArdoise(m, a))); return; }
+  if (commandesDuJoueur(m).length) return;
+  const faisables = new Set(ALAMAIN(b).map((x) => x.quoi));
+  const c = commandes.filter((x) => faisables.has(x.objet) && !empechement(m, x)).sort((x, y) => x.n - y.n)[0];
+  if (c) b.noter('geste', b.dit(prendreSurArdoise(m, c)));
+  else b.noter('gene', `rien pour moi à la louée (${r}) : ${commandes.length} commandes, ${annonces.length} annonces`);
+}
+
+/** Récolter à la main (au plus près), quelques heures. */
+export function recolter(b: Bot, id: IdObjet, heures = 3): void {
+  const m = b.m, j = m.joueur;
+  // (Au cœur de la zone, pas sur son bord : un pas de travers, et l'on n'y est plus.)
+  const t = m.terrain, dedans = (x: number, y: number) => recolteDuSol(t, x, y, true) === id;
+  const spot = ALAMAIN(b).filter((x) => x.quoi === id && [[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].every(([dx, dy]) => dedans(x.p[0] + dx, x.p[1] + dy))).sort((x, y) => Math.hypot(x.p[0] - j.x, x.p[1] - j.y) - Math.hypot(y.p[0] - j.x, y.p[1] - j.y))[0];
+  if (!spot) { b.noter('bug', `nulle part où récolter ${OBJETS[id].nom} à la main`); b.attendreUnPeu(1); return; }
+  if (!b.aller(spot.p, 0.06, `récolter ${OBJETS[id].nom}`)) return;
+  const w = travailIci(m);
+  if (!w) { b.noter('bug', `arrivé où l'on récolte ${OBJETS[id].nom} (${spot.p.map((v) => v.toFixed(1)).join(' ; ')}), mais E ne propose pas d'y travailler`); b.attendreUnPeu(1); return; }
+  // (Comme le joueur : le panneau dit ce qu'on gagnera ; on prend la durée la plus courte qui rapporte au moins une chose.)
+  const avant = compter(j.fiche.sac, id), h0 = Math.floor(b.heure);
+  const fin = [h0 + heures, h0 + heures + 2, 18, 19].map((x) => Math.min(19, x)).find((x) => x > b.heure && (estimerTravail(m, x)?.n ?? 0) >= 1);
+  if (!fin) { b.noter('gene', `récolter ${OBJETS[id].nom} d'ici le soir ne rapporterait rien (le panneau dit ≈ 0)`); b.attendreUnPeu(1); return; }
+  b.dit(commencerTravail(m, fin));
+  b.laisserFiler();
+  if (compter(j.fiche.sac, id) === avant) b.noter('gene', `${heures} h à récolter ${OBJETS[id].nom} pour rien`);
+}
+
+/** Livrer une commande (la boutique doit être tenue). */
+export function livrer(b: Bot, c: ReturnType<typeof commandesDuJoueur>[number]): void {
+  const m = b.m;
+  if (!b.aller(c.boutique.point, 0.6, `livrer ${c.boutique.nom}`)) return;
+  if (!ouverte(c.boutique)) { b.noter('gene', `${c.boutique.nom} est fermée : je ne peux pas livrer`); b.attendreUnPeu(1); return; }
+  const n = livrerJoueur(m, c);
+  if (n) b.noter('geste', `je livre ${n} ${OBJETS[c.objet].nom} à ${c.boutique.nom} (+${n * c.prixUnite})`);
+  else b.dit(`Impossible : ${c.boutique.nom} ne prend pas ma livraison (caisse : ${c.boutique.caisse})`);
+}
+
+/** Vendre ce qu'on porte (ni à manger, ni son épée, ni ses outils) à qui en achète, dans la journée. */
+export function vendreTout(b: Bot): void {
+  const m = b.m, j = m.joueur;
+  const garder = (id: IdObjet) => OBJETS[id].nourrit !== undefined || id === 'arme' || id.startsWith('outil') || id === 'poule' || commandesDuJoueur(m).some((c) => c.objet === id);
+  for (const id of [...new Set(j.fiche.sac.cases.filter((c) => c && !garder(c.id)).map((c) => c!.id))]) {
+    const b2 = acheteurs(b, id)[0];
+    if (!b2) { b.noter('gene', `personne n'achète mes ${OBJETS[id].nom} en ce moment`); continue; }
+    if (!b.aller(b2.point, 0.6, `vendre ${OBJETS[id].nom} (${b2.nom})`) || !ouverte(b2)) continue;
+    const k = vendreJoueur(m, b2, id, compter(j.fiche.sac, id));
+    if (k) b.noter('geste', `je vends ${k} ${OBJETS[id].nom} à ${b2.nom} (${prixVente(m.economie, b2, id)} l'unité environ)`);
+    else b.dit(`Impossible : ${b2.nom} ne m'achète pas mes ${OBJETS[id].nom}`);
+  }
+}
+/** Les boutiques ouvertes qui achètent cette chose (et en ont les moyens), les plus proches d'abord. */
+function acheteurs(b: Bot, id: IdObjet): Boutique[] {
+  const m = b.m, j = m.joueur;
+  return m.economie.boutiques.filter((x) => ouverte(x) && !x.etalDuJoueur && x.achete.includes(id) && (() => { const c = capaciteDAchat(m.economie, x, id); return c.argent >= 1 && c.besoin >= 1; })())
+    .sort((x, y) => Math.hypot(x.point[0] - j.x, x.point[1] - j.y) - Math.hypot(y.point[0] - j.x, y.point[1] - j.y));
+}
+/** Ce qui vaut la peine d'être récolté à la main : ce qu'une boutique achète en ce moment (le mieux payé). */
+/** (Comme un joueur : ce que ça rapporte à l'heure, à la main — le prix fois ce qu'on en récolte —, pas seulement le prix.) */
+function quoiRecolter(b: Bot): IdObjet {
+  const ids = [...new Set(ALAMAIN(b).map((x) => x.quoi))], f = b.m.joueur.fiche;
+  const prix = (id: IdObjet) => Math.max(0, ...acheteurs(b, id).map((x) => capaciteDAchat(b.m.economie, x, id).prix));
+  const parHeure = (id: IdObjet) => prix(id) * recolteParHeure(null, id, 0, f.traits, 'journalier', 1);
+  return ids.sort((x, y) => parHeure(y) - parHeure(x))[0] ?? 'buche';
+}
+
+/** Gagner sa vie sans place : la louée, sa commande, récolter et vendre. */
+export function gagnerSaVie(b: Bot, veut: (a: Annonce) => boolean = () => false): void {
+  const m = b.m, h = b.heure, c = commandesDuJoueur(m)[0];
+  // (La louée, s'il n'a pas de commande, ou s'il cherche une place ou une maison qu'il peut payer.)
+  if (h >= 5 && h < 8 && b.jourLouee !== b.jour && (!c || lireArdoise(m, royaumeIci(b)).annonces.some((a) => veut(a) && !empechement(m, a, false)))) { b.jourLouee = b.jour; louee(b, veut); if (b.heure < 8 && !commandesDuJoueur(m).length) b.attendreJusqua(8); return; }
+  if (c && h < 18) {
+    const a = compter(m.joueur.fiche.sac, c.objet);
+    if (a < c.n) recolter(b, c.objet, Math.min(3, 18 - Math.floor(h))); else livrer(b, c);
+    return;
+  }
+  if (h >= 8 && h < 16) { recolter(b, quoiRecolter(b), 3); vendreTout(b); return; }
+  vendreTout(b);
+  b.attendreUnPeu(1);
+}
+
+/** Acheter une chose (là où on la vend, au moins cher). Rend vrai si c'est fait. */
+export function acheter(b: Bot, id: IdObjet): boolean {
+  const m = b.m, j = m.joueur;
+  const v = m.economie.boutiques.filter((x) => x.vend.includes(id) && (x.stock[id] ?? 0) > 0 && !x.etalDuJoueur).sort((x, y) => prixVente(m.economie, x, id) - prixVente(m.economie, y, id))[0];
+  if (!v) { b.noter('gene', `personne ne vend de ${OBJETS[id].nom}`); return false; }
+  if (prixVente(m.economie, v, id) > j.fiche.bourse) return false;
+  if (!b.aller(v.point, 0.6, `acheter ${OBJETS[id].nom} (${v.nom})`)) return false;
+  if (!ouverte(v)) { b.noter('gene', `${v.nom} est fermée`); b.attendreUnPeu(1); return false; }
+  const k = acheterJoueur(m, v, id, 1);
+  if (k) b.noter('geste', `j'achète ${OBJETS[id].nom} (${v.nom})`); else b.dit(`Impossible : acheter ${OBJETS[id].nom} à ${v.nom}`);
+  return k > 0;
+}
+/** Le prix le plus bas d'une chose sur l'île (pour savoir combien épargner). */
+export const prixLePlusBas = (b: Bot, id: IdObjet): number => Math.min(Infinity, ...b.m.economie.boutiques.filter((x) => x.vend.includes(id) && (x.stock[id] ?? 0) > 0 && !x.etalDuJoueur).map((x) => prixVente(b.m.economie, x, id)));
+
+/** Travailler à son poste (sa place) jusqu'à une heure. */
+function aSonPoste(b: Bot, jusqua: number): void {
+  const pl = b.m.joueur.place;
+  if (!pl || !b.aller(pl.point, 0.5, `à mon poste (${pl.nom})`)) return;
+  const w = travailIci(b.m);
+  if (w) { b.dit(commencerTravail(b.m, jusqua)); b.laisserFiler(); }
+  else b.attendreJusqua(jusqua);
+}
+
+
+// ─── Approcher quelqu'un (pour lui parler, le frapper, le voler) ───
+import type { Habitant } from '../sim/habitants';
+import { parler } from '../sim/dialogue';
+import { frapper, voler, volIci, cibleProche } from '../sim/loi';
+import { adouber, adoubementImpossible, marier, mariageImpossible } from '../sim/cour';
+import { dePersonne } from '../sim/contenants';
+import { vendrePoule } from '../sim/poule';
+import { estRoi } from '../sim/capacites';
+import { avisDe } from '../sim/relations';
+
+/** S'approcher de quelqu'un (il bouge : on recalcule) ; `deDos` : arriver dans son dos (pour voler). Rend vrai si l'on est à son contact. */
+export function approcher(b: Bot, h: Habitant, deDos = false, pourquoi = ''): boolean {
+  const j = b.m.joueur;
+  for (let k = 0; k < 8; k++) {
+    if (h.fiche.mort) return false;
+    const but: Pt = deDos ? [h.x - h.regard[0] * 0.18, h.y - h.regard[1] * 0.18] : [h.x, h.y];
+    if (!b.aller(but, deDos ? 0.08 : 0.2, pourquoi || `vers ${h.p.prenom}`)) return false;
+    const d = Math.hypot(h.x - j.x, h.y - j.y);
+    if (d < 0.22) { const n = d || 1; j.regard = [(h.x - j.x) / n, (h.y - j.y) / n]; return true; }
+  }
+  b.noter('gene', `${h.p.prenom} bouge tout le temps : je n'arrive pas à l'approcher`);
+  return false;
+}
+/** Se faire apprécier de quelqu'un : lui parler (une fois par jour), lui donner un peu d'or. */
+function seFaireApprecier(b: Bot, h: Habitant, don = 20): void {
+  if (!approcher(b, h, false, `parler à ${h.p.prenom}`)) return;
+  parler(b.m, h);
+  const f = b.m.joueur.fiche;
+  if (f.bourse > don * 2) b.noter('geste', poserDans(b.m, dePersonne(b.m, h), 'oeufs', don));
+  b.noter('geste', `je parle à ${h.p.prenom} (son avis sur moi : ${Math.round(avisDe(b.m.societe.relations, h.p.id, 'joueur'))})`);
+}
+
+// ─── Les routes ───
+const BOUTIQUES = ['meunier', 'herboriste', 'tisserand', 'outilleur', 'armurier', 'tavernier'];
+
+export const ROUTES: Record<string, () => Route> = {
+  maison: () => ({
+    nom: 'journalier → sa maison', etapes: ['20 œufs d’or', 'une commande livrée', '100 œufs d’or', 'une maison'],
+    verifier(b) {
+      const m = b.m;
+      if (m.joueur.fiche.bourse >= 20) b.etape('20 œufs d’or');
+      if (m.joueur.carnet.commandes.some((c) => c.texte.startsWith('réussie'))) b.etape('une commande livrée');
+      if (m.joueur.fiche.bourse >= 100) b.etape('100 œufs d’or');
+      if (maisonA(m.societe, 'joueur')) { b.etape('une maison'); b.fini = true; }
+    },
+    jouer(b) { if (!b.vivre()) gagnerSaVie(b, (a) => a.sorte === 'maison'); },
+  }),
+
+  garde: () => ({
+    nom: 'garde → capitaine', etapes: ['une épée', 'garde', 'sergent', 'capitaine'],
+    verifier(b) {
+      const j = b.m.joueur, pl = j.place?.place;
+      if (compter(j.fiche.sac, 'arme') > 0) b.etape('une épée');
+      if (pl?.role === 'garde') b.etape('garde');
+      if (pl?.role === 'garde' && (pl.grade === 'sergent' || pl.grade === 'capitaine')) b.etape('sergent');
+      if (pl?.role === 'garde' && pl.grade === 'capitaine') { b.etape('capitaine'); b.fini = true; }
+    },
+    jouer(b) {
+      if (b.vivre()) return;
+      const j = b.m.joueur, h = b.heure;
+      // Garde sans épée : la prendre à l'armurerie de la caserne (au fond).
+      if (j.place?.place.role === 'garde' && compter(j.fiche.sac, 'arme') === 0) {
+        const r = reserves(b.m).find((x) => x.boutique?.armurerie && x.boutique.royaume === j.place!.place.royaume);
+        if (r && b.aller(r.point, 0.2, 'prendre mon épée à l’armurerie')) b.noter('geste', b.dit(prendreDans(b.m, deReserve(b.m, r), 'arme', 1)));
+        else b.noter('gene', 'pas d’armurerie où prendre mon épée');
+        if (compter(j.fiche.sac, 'arme') === 0) b.attendreUnPeu(1);
+        return;
+      }
+      if (j.place?.place.role === 'garde') { if (h >= 7.5 && h < REGLAGES.journee.finTravail) aSonPoste(b, REGLAGES.journee.finTravail); else { vendreTout(b); b.attendreUnPeu(1); } return; }
+      if (compter(j.fiche.sac, 'arme') === 0 && j.fiche.bourse >= prixLePlusBas(b, 'arme') && h >= 8 && h < 17) { acheter(b, 'arme'); return; }
+      gagnerSaVie(b, (a) => a.sorte === 'place' && a.place?.role === 'garde');
+    },
+  }),
+
+  artisan: () => ({
+    nom: 'journalier → artisan en boutique → sa maison', etapes: ['une place en boutique', 'une part de la caisse', 'une maison'],
+    verifier(b) {
+      if (saBoutique(b.m)) b.etape('une place en boutique');
+      if (b.notes.some((n) => /ta part de la caisse : \+[1-9]/.test(n.texte))) b.etape('une part de la caisse');
+      if (maisonA(b.m.societe, 'joueur')) { b.etape('une maison'); b.fini = true; }
+    },
+    jouer(b) {
+      if (b.vivre()) return;
+      const h = b.heure, veut = (a: Annonce) => (a.sorte === 'place' && BOUTIQUES.includes(a.place?.role ?? '')) || a.sorte === 'maison';
+      if (saBoutique(b.m)) {
+        if (h >= 6 && h < 8 && !maisonA(b.m.societe, 'joueur')) { louee(b, (a) => a.sorte === 'maison'); return; }
+        if (h >= 8 && h < 18) { aSonPoste(b, 18); return; }
+        b.attendreUnPeu(1); return;
+      }
+      gagnerSaVie(b, veut);
+    },
+  }),
+
+  marchand: () => ({
+    nom: 'journalier → marchand (son étal)', etapes: ['une place de marchand', 'une vente à l’étal', '300 œufs d’or'],
+    verifier(b) {
+      const j = b.m.joueur;
+      if (j.place?.place.role === 'marchand') b.etape('une place de marchand');
+      if (b.notes.some((n) => n.texte.startsWith('vendu à l’étal'))) b.etape('une vente à l’étal');
+      if (j.place?.place.role === 'marchand' && j.fiche.bourse >= 300) { b.etape('300 œufs d’or'); b.fini = true; }
+    },
+    jouer(b) {
+      if (b.vivre()) return;
+      const m = b.m, j = m.joueur, h = b.heure;
+      if (j.place?.place.role !== 'marchand') { gagnerSaVie(b, (a) => a.sorte === 'place' && a.place?.role === 'marchand'); return; }
+      const etal = m.economie.boutiques.find((x) => x.etalDuJoueur);
+      if (!etal) { b.noter('bug', 'marchand, mais pas d’étal'); b.attendreUnPeu(1); return; }
+      // Le matin : acheter de quoi vendre (ce qui est le moins cher ici par rapport à ailleurs : le pain, la farine…) ; puis tenir l'étal.
+      if (h >= 8 && h < 10 && Object.values(etal.stock).every((n) => !n)) {
+        for (const id of ['farine', 'pain', 'outil'] as IdObjet[]) if (j.fiche.bourse > prixLePlusBas(b, id) * 3 && acheter(b, id)) { acheter(b, id); acheter(b, id); break; }
+        if (!b.aller(etal.point, 0.4, 'à mon étal')) return;
+        const c = deEtal(etal);
+        for (const cs of [...j.fiche.sac.cases]) if (cs && !OBJETS[cs.id].nourrit && cs.id !== 'arme' && !cs.id.startsWith('outil') || (cs && ['farine', 'pain'].includes(cs.id))) b.noter('geste', poserDans(m, c, cs!.id, cs!.n));
+        return;
+      }
+      if (h >= 8 && h < 18) {
+        if (!b.aller(etal.point, 0.4, 'à mon étal')) return;
+        if (!sonEtalIci(m)) b.noter('bug', 'devant mon étal, mais E ne le propose pas');
+        const avant = j.fiche.bourse;
+        b.attendreJusqua(Math.min(18, Math.floor(h) + 2));
+        if (j.fiche.bourse > avant) b.noter('geste', `vendu à l’étal : +${j.fiche.bourse - avant}`);
+        return;
+      }
+      b.attendreUnPeu(1);
+    },
+  }),
+
+  cour: () => ({
+    nom: 'la cour : chevalier, mariage, trône', etapes: ['une épée', 'un haut fait', 'le roi m’apprécie', 'chevalier', 'marié à la famille royale', 'roi'],
+    verifier(b) {
+      const m = b.m, j = m.joueur, pl = j.place?.place;
+      if (compter(j.fiche.sac, 'arme') > 0) b.etape('une épée');
+      if (j.fiche.hautsFaits.length) b.etape('un haut fait');
+      const roi = m.habitants.find((h) => !h.fiche.mort && estRoi(h.p) && h.p.royaume === 'plaines');
+      if (roi && avisDe(m.societe.relations, roi.p.id, 'joueur') >= REGLAGES.relations.paliers.ami) b.etape('le roi m’apprécie');
+      if (pl?.role === 'noblesse') b.etape('chevalier');
+      const cj = m.habitants.find((h) => h.p.id === j.fiche.conjoint);
+      if (cj && cj.p.role === 'noblesse' && ['roi', 'héritier', 'conjoint'].includes(cj.p.grade ?? '')) b.etape('marié à la famille royale');
+      if (pl && estRoi(pl)) { b.etape('roi'); b.fini = true; }
+    },
+    jouer(b) {
+      if (b.vivre()) return;
+      const m = b.m, j = m.joueur, h = b.heure, f = j.fiche;
+      // 1. Une épée.
+      if (compter(f.sac, 'arme') === 0) { if (f.bourse >= prixLePlusBas(b, 'arme') && h >= 8 && h < 17) acheter(b, 'arme'); else gagnerSaVie(b); return; }
+      // 2. Un haut fait : vaincre un chef de bande (le plus proche).
+      if (!f.hautsFaits.length) {
+        if (f.pv < f.pvMax * 0.8 || h < 8 || h > 17) { b.attendreUnPeu(2); return; }
+        const chef = m.habitants.filter((x) => !x.fiche.mort && x.p.role === 'bandit' && x.p.grade === 'chef').sort((x, y) => Math.hypot(x.x - j.x, x.y - j.y) - Math.hypot(y.x - j.x, y.y - j.y))[0];
+        if (!chef) { b.noter('gene', 'plus de chef de bande à vaincre'); gagnerSaVie(b); return; }
+        if (!approcher(b, chef, false, `affronter ${chef.p.prenom} (chef de bande)`)) return;
+        for (let k = 0; k < 40 && !chef.fiche.mort && chef.fiche.koJusqua === null && j.fiche.koJusqua === null; k++) {
+          if (Math.hypot(chef.x - j.x, chef.y - j.y) > 0.22 && !approcher(b, chef)) break;
+          b.dit(frapper(m)); b.pas(0, 0, 0.5);
+        }
+        b.noter('geste', chef.fiche.koJusqua !== null ? `j'ai vaincu ${chef.p.prenom}` : `je n'ai pas vaincu ${chef.p.prenom}`);
+        return;
+      }
+      // 3. Que le roi des plaines m'apprécie, puis l'adoubement.
+      const roi = m.habitants.find((x) => !x.fiche.mort && estRoi(x.p) && x.p.royaume === 'plaines');
+      if (!roi) { b.noter('gene', 'pas de roi dans les plaines'); b.attendreUnPeu(2); return; }
+      if (j.place?.place.role !== 'noblesse') {
+        if (!adoubementImpossible(m, roi)) { if (approcher(b, roi)) b.noter('geste', b.dit(adouber(m, roi))); return; }
+        if (h >= 9 && h < 18 && b.jourParle !== b.jour) { b.jourParle = b.jour; seFaireApprecier(b, roi); return; }
+        gagnerSaVie(b); return;
+      }
+      // 4. Épouser quelqu'un de la famille royale (l'héritier, sinon un noble), puis attendre la couronne.
+      if (!j.fiche.conjoint) {
+        const cible = m.habitants.filter((x) => !x.fiche.mort && x.p.role === 'noblesse' && x.p.royaume === 'plaines' && !x.fiche.conjoint && !estRoi(x.p)).sort((x, y) => (y.p.grade === 'héritier' ? 1 : 0) - (x.p.grade === 'héritier' ? 1 : 0))[0];
+        if (!cible) { b.noter('gene', 'personne à épouser dans la famille royale'); b.attendreUnPeu(3); return; }
+        if (!mariageImpossible(m, cible)) { if (approcher(b, cible)) b.noter('geste', b.dit(marier(m, cible))); return; }
+        if (h >= 9 && h < 18 && b.jourParle !== b.jour) { b.jourParle = b.jour; seFaireApprecier(b, cible, 30); b.noter('geste', `mariage : ${mariageImpossible(m, cible)}`); return; }
+      }
+      b.attendreUnPeu(3);
+    },
+  }),
+
+  poule: () => ({
+    nom: 'voleur de poule', etapes: ['la poule volée', 'la poule vendue'],
+    verifier(b) {
+      if (b.m.economie.pouleChez === 'joueur') b.etape('la poule volée');
+      if (b.etapes.some((e) => e.nom === 'la poule volée') && b.m.economie.pouleChez !== 'joueur' && b.notes.some((n) => n.texte.startsWith('Tu vends la poule'))) { b.etape('la poule vendue'); b.fini = true; }
+    },
+    jouer(b) {
+      if (b.vivre()) return;
+      const m = b.m;
+      // (Le joueur automatique sait qui tient la poule : un joueur l'apprendrait en écoutant ; noté dans le rapport.)
+      if (m.economie.pouleChez === 'joueur') {
+        const roi = m.habitants.filter((x) => !x.fiche.mort && estRoi(x.p) && m.economie.tresors[x.p.royaume] > 0).sort((x, y) => m.economie.tresors[y.p.royaume] - m.economie.tresors[x.p.royaume])[0];
+        if (roi && approcher(b, roi, false, `vendre la poule au roi ${roi.p.prenom}`)) b.noter('geste', b.dit(vendrePoule(m, roi)));
+        return;
+      }
+      const qui = m.habitants.find((x) => x.p.id === m.economie.pouleChez);
+      if (!qui) { b.noter('gene', `la poule n'est pas portée par quelqu'un (${m.economie.pouleChez}) : je ne sais pas la voler`); b.attendreUnPeu(4); return; }
+      if (!approcher(b, qui, true, `voler la poule à ${qui.p.prenom}`)) return;
+      const v = volIci(m);
+      if (!v || cibleProche(m) !== qui) { b.noter('gene', `dans le dos de ${qui.p.prenom}, mais je ne peux pas le voler`); return; }
+      if (!v.possible) { b.noter('gene', `${qui.p.prenom} me voit venir`); b.attendreUnPeu(0.5); return; }
+      b.noter('geste', b.dit(voler(m)));
+    },
+  }),
+};
+
+export type NomDeRoute = keyof typeof ROUTES;
+export const pointDe = (p: Pt) => `${p[0].toFixed(1)} ; ${p[1].toFixed(1)}`;

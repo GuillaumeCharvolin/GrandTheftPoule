@@ -7,6 +7,7 @@ import { CARTE } from './donnees';
 import { acheterA, ouverte, partDe, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
 import { livrer, prendreCommandeJoueur, type Commande } from './ardoise';
 import { annonces, donnerPlaceAuJoueur, maisonA, personne, TAVERNES, type Annonce } from './societe';
+import { armeALArmurerie } from './societe/places';
 import { ajouter, changerDeSac, compter, meilleurOutil, OBJETS, place, retirer, type IdObjet, type TailleSac } from './objets';
 import { estLaLouee, lireHeure } from './temps';
 import { effetTrait, nomTrait, pratiquer } from './traits';
@@ -94,13 +95,14 @@ export function recolteIci(m: Monde): IdObjet | null {
 export function recolterJoueur(m: Monde, dt: number): IdObjet | null {
   const j = m.joueur, id = recolteIci(m);
   if (!id || (j.recolte && j.recolte.id !== id)) { j.recolte = null; return null; }
-  j.recolte ??= { id, progres: 0 };
+  j.recolte ??= { id, progres: j.entame?.[id] ?? 0 };
   // À sa place, avec le meilleur outil du sac ; ailleurs, à la main (lentement, décidé) : la règle commune.
   const role = metierPour(m, id), heures = (dt * m.triche.vitesseTemps) / (REGLAGES.dureeJournee / 24);
   j.recolte.progres += heures * recolteDuJoueurParHeure(m, id);
   // La pratique : à force de travailler à sa place, on y devient habile.
   const gagne = pratiquer(j.fiche.traits, j.fiche.pratique, role, heures);
   if (gagne) annoncer(m, `Tu deviens ${nomTrait(gagne)} : ${effetTrait(gagne)}.`);
+  (j.entame ??= {})[id] = j.recolte.progres % 1;
   if (j.recolte.progres >= 1) {
     j.recolte.progres -= 1;
     return ajouter(j.fiche.sac, id, 1) ? id : null;
@@ -222,7 +224,8 @@ export function empechement(m: Monde, a: Annonce | Commande, maintenant = true):
   const capital = a.sorte === 'place' && a.place?.role === 'marchand' ? REGLAGES.vie.capitalMarchand : 0;
   if (m.joueur.fiche.bourse < a.prix + capital) return `il faut ${a.prix + capital} œufs d'or${capital ? ` (dont ${capital} pour ta première marchandise)` : ''}`;
   if (a.sorte === 'maison') return maisonA(m.societe, 'joueur') ? 'tu as déjà une maison' : null;
-  if (a.exige === 'une arme' && compter(m.joueur.fiche.sac, 'arme') === 0) return 'il faut une arme (une épée : la forge du port)';
+  // (La règle des PNJ, trouvée par les joueurs automatiques, déc. 2026 : sans épée, une recrue en prend une à l'armurerie de la caserne, s'il y en a.)
+  if (a.exige === 'une arme' && compter(m.joueur.fiche.sac, 'arme') === 0 && !armeALArmurerie(m.economie, a.royaume)) return "il faut une arme (une épée : la forge du port ; l'armurerie de la caserne n'en a plus)";
   if (!METIERS_DU_JOUEUR.includes(a.place!.role)) return a.place!.role === 'intendant' ? "l'intendance (lever l'impôt) n'est pas encore jouable" : 'pas une place pour toi';
   if (m.joueur.place) return 'tu as déjà une place';
   return null;
@@ -248,7 +251,8 @@ function prendre(m: Monde, a: Annonce | Commande): string {
     return `Tu achètes ${a.maison!.nom} pour ${a.prix} œufs d'or. C'est chez toi : E devant la porte pour y dormir.`;
   }
   donnerPlaceAuJoueur(m.societe, a.place!);
-  return `Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${m.joueur.place?.nom}. Tiens E sur place pour travailler.`;
+  const sansEpee = a.exige === 'une arme' && compter(m.joueur.fiche.sac, 'arme') === 0;
+  return `${sansEpee ? 'Va prendre ton épée à l’armurerie de la caserne (au fond). ' : ''}Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${m.joueur.place?.nom}. Tiens E sur place pour travailler.`;
 }
 
 /** Les commandes que le joueur a prises (et qu'il peut livrer à cette boutique). */
@@ -342,7 +346,7 @@ export function commencerTravail(m: Monde, jusqua: number): string {
     j.occupation = `⚒ tu travailles à ${w.b.nom} jusqu'à ${jusqua} h…`;
     return `Tu te mets au travail à ${w.b.nom}, jusqu'à ${jusqua} h : tes heures comptent comme celles de tes collègues.`;
   }
-  j.travail = w.sorte === 'chantier' ? { sorte: 'chantier', chantier: w.c.id, progres: 0, gain: 0 } : { sorte: 'recolte', id: w.id, progres: 0, gain: 0 };
+  j.travail = w.sorte === 'chantier' ? { sorte: 'chantier', chantier: w.c.id, progres: 0, gain: 0 } : { sorte: 'recolte', id: w.id, progres: j.entame?.[w.id] ?? 0, gain: 0 };
   j.occupation = w.sorte === 'chantier' ? `🔨 tu travailles au chantier (${w.c.nom}) jusqu'à ${jusqua} h…` : `⛏ tu récoltes (${OBJETS[w.id].nom}) jusqu'à ${jusqua} h…`;
   return w.sorte === 'chantier' ? `Tu te mets au travail sur le chantier, jusqu'à ${jusqua} h.` : `Tu te mets à récolter (${OBJETS[w.id].nom}), jusqu'à ${jusqua} h.`;
 }
@@ -356,6 +360,7 @@ export function avancerTravail(m: Monde, pas: number): void {
     const gagne = pratiquer(j.fiche.traits, j.fiche.pratique, role, heures);
     if (gagne) annoncer(m, `Tu deviens ${nomTrait(gagne)} : ${effetTrait(gagne)}.`);
     while (tr.progres >= 1) { tr.progres -= 1; if (!ajouter(j.fiche.sac, id, 1)) { arreter('ton sac est plein'); break; } tr.gain++; }
+    (j.entame ??= {})[id] = tr.progres % 1;
   } else if (tr.sorte === 'boutique') {
     // (L'économie compte ses heures, chaque heure, tant qu'il y est : `joueurAuTravail` ; il se paie en s'arrêtant.)
     const b = m.economie.boutiques.find((x) => x.id === tr.boutique);
@@ -387,7 +392,7 @@ export function estimerTravail(m: Monde, jusqua: number): { n: number; quoi: str
     const n = pretChantier(w.c) ? Math.min(Math.floor(heures * fatigue(m)), Math.floor(w.c.boutique.caisse / REGLAGES.chantiers.paieHeure)) * REGLAGES.chantiers.paieHeure : 0;
     return { n, quoi: "œufs d'or" };
   }
-  const n = Math.min(Math.floor(heures * recolteDuJoueurParHeure(m, w.id)), place(m.joueur.fiche.sac, w.id));
+  const n = Math.min(Math.floor((m.joueur.entame?.[w.id] ?? 0) + heures * recolteDuJoueurParHeure(m, w.id)), place(m.joueur.fiche.sac, w.id));
   return { n, quoi: OBJETS[w.id].nom };
 }
 

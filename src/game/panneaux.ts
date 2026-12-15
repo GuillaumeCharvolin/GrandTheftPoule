@@ -6,7 +6,7 @@ import { type Monde } from '../sim/monde';
 import { acheterJoueur, commandesDuJoueur, expliquer, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur } from '../sim/joueur';
 import { compter } from '../sim/objets';
 import { estLaLouee, lireHeure } from '../sim/temps';
-import { apprendreAuLieu, demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
+import { apprendreAuLieu, demanderAManger, demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
 import { demanderPardon } from '../sim/loi';
 import { rendrePoule, vendrePoule } from '../sim/poule';
 import type { Ordres } from '../sim/ordres';
@@ -215,7 +215,7 @@ export class PanneauDialogue {
   /** Un groupe d'ordres ouvert (le joueur roi ou capitaine, V2). */
   private sous: Ordres | null = null;
   constructor(private s: Phaser.Scene, private m: Monde, readonly h: Habitant, private dire: (t: string) => void,
-    private ouvrir: (sorte: 'commercer' | 'ardoise' | 'donner', d: Dialogue) => void) {
+    private ouvrir: (sorte: 'commercer' | 'ardoise' | 'donner' | 'demanderAManger', d: Dialogue) => void) {
     this.c = s.add.container(0, 0).setDepth(50);
     this.d = parler(m, h);
     this.dessiner();
@@ -256,6 +256,7 @@ export class PanneauDialogue {
         else if (a.sorte === 'rendrePoule') { this.dire(rendrePoule(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else if (a.sorte === 'adouber') { this.dire(adouber(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else if (a.sorte === 'marier') { this.dire(marier(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
+        else if (a.sorte === 'demanderAManger') { this.dire(demanderAManger(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else if (a.sorte === 'pardon') { this.dire(demanderPardon(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else this.ouvrir(a.sorte, d);
       });

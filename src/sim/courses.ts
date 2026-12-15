@@ -176,6 +176,12 @@ export function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: 
   }
 }
 
+/** Le repas qu'on peut donner à qui a faim (décidé : on ne donne que ce qu'on a en plus du sien) ; la même règle pour le joueur qui demande. */
+export function repasEnTrop(o: Habitant): IdObjet | null {
+  const id = meilleurRepas(o.fiche.sac);
+  return id && repasDansLeSac(o.fiche.sac) >= 2 ? id : null;
+}
+
 /** Faire la course, une fois arrivé. */
 export function faireCourse(eco: Economie, h: Habitant): void {
   const e = h.eco, c = e.course!, b = c.boutique;
@@ -188,8 +194,8 @@ export function faireCourse(eco: Economie, h: Habitant): void {
   }
   if (c.but === 'demander' && c.qui) {
     // Il donne un repas, s'il lui en reste plus que le sien (décidé : on ne donne que ce qu'on a en plus).
-    const o = c.qui.fiche, id = meilleurRepas(o.sac);
-    if (id && repasDansLeSac(o.sac) >= 2) { retirer(o.sac, id, 1); ajouter(h.fiche.sac, id, 1); compte(eco, 'repas donnés', 1); eco.apresDon?.(c.qui, h); }
+    const id = repasEnTrop(c.qui);
+    if (id) { retirer(c.qui.fiche.sac, id, 1); ajouter(h.fiche.sac, id, 1); compte(eco, 'repas donnés', 1); eco.apresDon?.(c.qui, h); }
   }
   else if (c.but === 'recuperer' && c.depot) {
     prendre(eco.depots, c.depot, h.fiche.sac, h.fiche);

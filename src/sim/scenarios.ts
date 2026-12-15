@@ -10,7 +10,10 @@ import { armurerieDe } from './economie';
 import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
 import { unPas, type Monde } from './monde';
-import { ajouter, compter, retirer } from './objets';
+import { ajouter, compter, OBJETS, retirer } from './objets';
+import { demanderAManger } from './dialogue';
+import { acte } from './relations';
+import { personne } from './societe';
 import { depotIci, lirePanneau, porteFermee, recolteIci, travailIci, utiliserDepot } from './joueur';
 import { dePersonne, deReserve, poserDans } from './contenants';
 import { devenir } from './ordres';
@@ -556,6 +559,24 @@ export const SCENARIOS: Scenario[] = [
       return null;
     },
     promet: { quoi: 'le carnet connaît des gens', heures: 1, vrai: (m) => m.joueur.carnet.gens.size >= 20 },
+  },
+  {
+    id: 'faim', titre: 'Sans le sou et affamé : demander à manger', systeme: 'economie.md',
+    observer: [
+      "Tu n'as plus rien à manger ni un œuf d'or ; quelqu'un qui t'apprécie est devant toi. E : lui parler, puis « 🙏 Demander à manger ».",
+      "La règle des PNJ : on demande à quelqu'un qui t'apprécie (au moins « ami »), et qui a un repas en plus du sien. Sinon, la raison est écrite (grisé).",
+      "Trouvé par les joueurs automatiques : sans cela, un joueur ruiné mourait de faim (la forme baisse, on ne récolte plus rien, on ne gagne plus rien).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 12);
+      const h = vivant(m, (x) => x.p.role !== 'bandit' && x.intention?.sorte !== 'dort' && x.fiche.sac.cases.filter((c) => c && OBJETS[c.id].nourrit).length > 0)!;
+      ajouter(h.fiche.sac, 'pain', 3);
+      acte(m.societe.relations, personne(h), { id: 'joueur', traits: m.joueur.fiche.traits }, 60, 'il te connaît (scénario)');
+      m.joueur.fiche.bourse = 0; m.joueur.fiche.faim = 15; m.joueur.fiche.sac.cases.fill(null);
+      m.joueur.x = h.x - h.regard[0] * 0.3; m.joueur.y = h.y - h.regard[1] * 0.3; m.joueur.regard = [h.regard[0], h.regard[1]]; m.joueur.enHaut = null;
+      return h.p.id;
+    },
+    promet: { quoi: 'il te donne à manger', heures: 1, vrai: (m, id) => { const h = m.habitants.find((x) => x.p.id === id); return !!h && demanderAManger(m, h).includes('te donne'); } },
   },
   {
     id: 'decouverte', titre: 'La carte qui se découvre : un panneau, un camp caché', systeme: 'monde.md',

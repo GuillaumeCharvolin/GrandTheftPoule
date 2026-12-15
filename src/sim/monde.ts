@@ -48,6 +48,9 @@ export interface Monde {
     regard: Pt;
     /** Une récolte à la main en cours (on tient E) : sa progression, de 0 à 1. */
     recolte: { id: IdObjet; progres: number } | null;
+    /** La récolte entamée, par chose (trouvé par les joueurs automatiques, déc. 2026 : à la main, chaque séance repartait de zéro et
+     *  la fraction récoltée se perdait — 3 h à 0,25 bûche l'heure ne donnaient rien) : on reprend où l'on s'était arrêté, comme un PNJ. */
+    entame?: Partial<Record<IdObjet, number>>;
     /** La fatigue (100 : reposé ; décidé après les tests de la V2), le lit de la nuit, l'ivresse (en bières). */
     ivresse: number;
     /** Un travail en cours (le temps file : récolter, ou travailler au chantier, jusqu'à une heure choisie). */

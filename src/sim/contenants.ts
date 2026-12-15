@@ -69,6 +69,12 @@ function deStock(b: Boutique, base: Omit<Contenant, 'objets' | 'oeufs' | 'sortir
 export function deReserve(m: Monde, r: Reserve): Contenant {
   const b = r.boutique;
   if (b) {
+    // Un garde sans épée en prend une à l'armurerie de sa caserne (la règle des PNJ) : une seule, et rien d'autre.
+    const pl = m.joueur.place?.place;
+    if (b.armurerie && !aLaCharge(m, b.royaume, 'armurerie') && pl?.role === 'garde' && pl.royaume === b.royaume && compter(m.joueur.fiche.sac, 'arme') === 0) {
+      const c = deStock(b, { cle: `reserve:${b.id}`, nom: r.nom, point: r.point, aMoi: true, poser: false, poserOr: false, bruit: 0 });
+      return { ...c, explication: 'Tu es de la garde, sans épée : prends-en une (une seule).', objets: () => ((b.stock.arme ?? 0) > 0 ? [['arme', 1]] : []), oeufs: () => 0 };
+    }
     const amoi = b.armurerie ? aLaCharge(m, b.royaume, 'armurerie') : saBoutique(m) === b;
     return deStock(b, { cle: `reserve:${b.id}`, nom: r.nom, point: r.point, aMoi: amoi, poser: amoi, poserOr: amoi, bruit: REGLAGES.loi.reveil });
   }

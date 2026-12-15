@@ -83,7 +83,7 @@ export class HudScene extends Phaser.Scene {
     this.action = this.add.text(0, 0, '', { ...boite, fontSize: '14px' }).setOrigin(0.5, 1);
     this.mort = this.add.text(0, 0, '☠ Tu es mort.\n\nN : recommencer la journée (depuis la sauvegarde de l\'aube)', { fontFamily: SERIF, fontSize: '28px', color: '#ffffff', backgroundColor: 'rgba(20,8,8,0.85)', align: 'center', padding: { x: 30, y: 20 } }).setOrigin(0.5).setDepth(50).setVisible(false);
     this.messages = this.add.text(12, 0, '', { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', backgroundColor: 'rgba(30,24,16,0.6)', padding: { x: 8, y: 4 } }).setOrigin(0, 1);
-    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir · V : voler (de dos) · Espace : frapper · R : manger · le carnet : Tab (moi) · I (sac) · F (fabriquer) · M (carte) · C (commandes) · G (les gens) · K (le savoir) · N : attendre · P : pause · F2 : triche',
+    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir · V : voler · Espace : frapper · R : manger · le carnet : Tab, I, F, M, C, G, K · N : attendre · P : pause · F2 : triche',
       { fontFamily: POLICE, fontSize: '12px', color: '#f3ecd9', backgroundColor: 'rgba(30,24,16,0.55)', padding: { x: 8, y: 4 } }).setOrigin(1, 1);
     this.triche = this.add.text(0, 12, '', { ...boite, fontSize: '13px', color: '#f6d28a' }).setOrigin(1, 0).setVisible(false);
     this.fiche = this.add.text(12, 0, '', { ...boite, fontSize: '13px', wordWrap: { width: 560 } }).setOrigin(0, 1).setVisible(false);
@@ -92,7 +92,11 @@ export class HudScene extends Phaser.Scene {
     this.encadre = this.add.text(12, 0, sc ? [`🧪 Scénario : ${sc.titre}`, ...sc.observer.map((l) => `• ${l}`), '(F2 puis L : les autres scénarios)'].join('\n') : '',
       { fontFamily: POLICE, fontSize: '13px', color: '#f3ecd9', backgroundColor: 'rgba(20,40,30,0.82)', padding: { x: 10, y: 8 }, wordWrap: { width: 520 } }).setVisible(!!sc).setDepth(5);
     const kb = this.input.keyboard!;
-    // Le carnet (déc. 2026, décidé : « tout dans le carnet ») : chaque touche l'ouvre à sa page ; la même touche le referme.
+    // Le carnet (déc. 2026, décidé : « tout dans le carnet ») : chaque touche l'ouvre à sa page ; Échap le ferme.
+    // Les flèches dans un panneau (décidé : une main sur ZQSD, l'autre sur les flèches ; les mêmes touches partout) : choisir ; E : valider.
+    // (Le carnet a les siennes.)
+    this.cadreFocus = this.add.graphics().setDepth(70);
+    for (const [k, d] of [['UP', [0, -1]], ['DOWN', [0, 1]], ['LEFT', [-1, 0]], ['RIGHT', [1, 0]]] as [string, [number, number]][]) kb.on(`keydown-${k}`, () => this.bougerFocus(d));
     kb.on('keydown-I', () => this.ouvrirCarnet('Sac'));
     kb.on('keydown-C', () => this.ouvrirCarnet('Commandes'));
     kb.on('keydown-G', () => this.ouvrirCarnet('Les gens'));
@@ -106,7 +110,7 @@ export class HudScene extends Phaser.Scene {
     kb.on('keydown', (ev: KeyboardEvent) => {
       if (!/^[0-9]$/.test(ev.key) || this.scenarios || (!this.panneauOuvert && !this.choix)) return;
       const choix = this.choixDuMenu()[(Number(ev.key) + 9) % 10];
-      if (choix) choix.emit('pointerdown');
+      if (choix) choix.emit('pointerdown', { event: { shiftKey: false } });
     });
     kb.on('keydown-F', () => this.ouvrirCarnet('Fabriquer'));
     kb.addCapture('TAB');
@@ -131,6 +135,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   update(): void {
+    this.dessinerFocus();
     const W = this.scale.width, H = this.scale.height, m = this.monde, cam = this.ile.cameras.main;
     this.mort.setPosition(W / 2, H / 2).setVisible(!!m.joueur.fiche.mort);
     // Un garde en hauteur te voit : l'œil (on le vérifie quelques fois par seconde).
@@ -296,9 +301,9 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
-  /** Ouvrir le carnet à une page ; si elle est déjà ouverte, le refermer. */
+  /** Ouvrir le carnet à une page (déjà ouvert : y aller ; seul Échap le ferme, décidé). */
   ouvrirCarnet(page: Page): void {
-    if (this.carnet) { if (this.carnet.pageOuverte === page) this.fermerPanneaux(); else this.carnet.allerA(page); return; }
+    if (this.carnet) { this.carnet.allerA(page); return; }
     this.fermerPanneaux(); this.texteCarte();
     this.carnet = new PanneauCarnet(this, this.monde, 'carte', PAS_CARTE, page, (t) => this.dire(t), () => this.fermerPanneaux());
   }
@@ -359,7 +364,7 @@ export class HudScene extends Phaser.Scene {
     this.fermerPanneaux();
     const h = Math.floor(lireHeure(this.monde.horloge).heure);
     const aller = (heure: number) => () => { this.fermerPanneaux(); this.dire(attendre(this.monde, heure)); };
-    this.attente = new PanneauChoix(this, '⏳ Attendre', `Le monde continue pendant ce temps (N ou Échap : fermer).${this.monde.graine !== undefined ? ` · Ta partie : graine ${this.monde.graine} (?graine=${this.monde.graine} pour la rejouer).` : ''}`, [
+    this.attente = new PanneauChoix(this, '⏳ Attendre', `Le monde continue pendant ce temps (← → ↑ ↓ : choisir · E : valider · Échap : fermer).${this.monde.graine !== undefined ? ` · Ta partie : graine ${this.monde.graine} (?graine=${this.monde.graine} pour la rejouer).` : ''}`, [
       { texte: 'une heure', faire: aller((h + 1) % 24) }, { texte: 'midi', faire: aller(12) }, { texte: 'le soir (19 h)', faire: aller(19) },
       { texte: 'demain matin (7 h)', faire: aller(7) },
       { texte: abriIci(this.monde) ? `Dormir ici, à l'abri (${abriIci(this.monde)!.nom} : gratuit, mieux que par terre)` : 'Dormir ici, par terre (on se repose mal)', faire: () => { this.fermerPanneaux(); this.dire(dormirParTerre(this.monde)); } },
@@ -382,6 +387,62 @@ export class HudScene extends Phaser.Scene {
       { texte: 'Nouvelle partie', faire: () => { void effacerSauvegarde().then(() => { window.location.search = '?nouvelle'; }); } },
     ]);
   }
+  // ─── Le choix au clavier dans les panneaux (décidé : les flèches choisissent, E valide, Échap ferme) ───
+  private focus = 0;
+  private dernierPanneau: Phaser.GameObjects.Container | null = null;
+  private cadreFocus!: Phaser.GameObjects.Graphics;
+  /** Le panneau qui reçoit le clavier (le plus « au-dessus » : une question, la pause, puis les autres) ; pas le carnet. */
+  private panneauActif(): Phaser.GameObjects.Container | null {
+    if (this.carnet) return null;
+    const p = (this.choix ?? this.pause ?? this.attente ?? this.scenarios ?? this.contenant ?? this.echange ?? this.dialogue ?? this.ardoise) as unknown as { c?: Phaser.GameObjects.Container } | undefined;
+    return p?.c?.active ? p.c : null;
+  }
+  /** Ce qu'on peut choisir dans ce panneau (ce qui se clique), dans l'ordre de lecture. */
+  private elementsDuPanneau(): Phaser.GameObjects.GameObject[] {
+    const c = this.panneauActif();
+    if (!c) return [];
+    if (c !== this.dernierPanneau) { this.dernierPanneau = c; this.focus = 0; }
+    const tous: (Phaser.GameObjects.GameObject & { getBounds: () => Phaser.Geom.Rectangle })[] = [];
+    const parcourir = (o: Phaser.GameObjects.GameObject) => {
+      if (o instanceof Phaser.GameObjects.Container) o.list.forEach(parcourir);
+      else if (o.input?.enabled && 'getBounds' in o) tous.push(o as never);
+    };
+    parcourir(c);
+    const b = (o: { getBounds: () => Phaser.Geom.Rectangle }) => o.getBounds();
+    return tous.sort((a, z) => (Math.abs(b(a).y - b(z).y) > 6 ? b(a).y - b(z).y : b(a).x - b(z).x));
+  }
+  /** Les flèches : passer à l'élément voisin dans cette direction (le plus proche, dans l'axe d'abord). */
+  private bougerFocus(d: [number, number]): void {
+    const els = this.elementsDuPanneau() as (Phaser.GameObjects.GameObject & { getBounds: () => Phaser.Geom.Rectangle })[];
+    if (!els.length) return;
+    this.focus = Math.min(this.focus, els.length - 1);
+    const de = els[this.focus].getBounds();
+    let best = this.focus, score = Infinity;
+    els.forEach((o, i) => {
+      if (i === this.focus) return;
+      const r = o.getBounds(), dx = r.centerX - de.centerX, dy = r.centerY - de.centerY, avant = dx * d[0] + dy * d[1], cote = Math.abs(dx * d[1] - dy * d[0]);
+      if (avant <= 2) return;
+      const sc = avant + 3 * cote;
+      if (sc < score) { score = sc; best = i; }
+    });
+    this.focus = best;
+  }
+  /** E : valider l'élément choisi (Maj + E : comme Maj + clic, « tout »). */
+  valider(maj = false): void {
+    const els = this.elementsDuPanneau();
+    const o = els[Math.min(this.focus, els.length - 1)];
+    if (o) o.emit('pointerdown', { event: { shiftKey: maj } });
+  }
+  /** Le cadre autour de l'élément choisi. */
+  private dessinerFocus(): void {
+    this.cadreFocus.clear();
+    const els = this.elementsDuPanneau() as (Phaser.GameObjects.GameObject & { getBounds: () => Phaser.Geom.Rectangle })[];
+    if (!els.length) return;
+    this.focus = Math.min(this.focus, els.length - 1);
+    const r = els[this.focus].getBounds();
+    this.cadreFocus.lineStyle(3, 0xf2c94c, 1).strokeRect(r.x - 3, r.y - 2, r.width + 6, r.height + 4);
+  }
+
   /** Les choix du menu ouvert (ce qu'on peut cliquer), dans l'ordre de lecture ; numérotés à l'écran (1 à 9, puis 0). */
   private choixDuMenu(): Phaser.GameObjects.Text[] {
     const p = (this.pause ?? this.attente ?? this.choix ?? this.dialogue ?? this.ardoise) as unknown as { c?: Phaser.GameObjects.Container } | undefined;

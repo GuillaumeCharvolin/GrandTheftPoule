@@ -35,7 +35,7 @@ export class PanneauEchange {
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x2b2116, 0.94).setOrigin(0).setStrokeStyle(2, 0xc9b98f));
     this.c.add(s.add.text(x0 + 16, y0 + 12, `${b.nom}`, { fontFamily: 'DejaVu Serif, serif', fontSize: '18px', color: '#f6d28a', fontStyle: 'bold' }));
     this.c.add(s.add.text(x0 + W - 16, y0 + 14, `ta bourse : 🥚 ${oeufs(m.joueur.fiche.bourse)}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(1, 0));
-    this.c.add(s.add.text(x0 + 16, y0 + 44, 'Acheter (clic : 1 · Maj + clic : 10)', { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
+    this.c.add(s.add.text(x0 + 16, y0 + 44, 'Acheter (E ou clic : 1 · Maj : 10)', { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
     this.c.add(s.add.text(x0 + W / 2 + 8, y0 + 44, 'Vendre (ce que la boutique achète)', { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
     const ligne = (x: number, y: number, texte: string, ok: boolean, action: (n: number) => void) => {
       const t = s.add.text(x, y, texte, { fontFamily: POLICE, fontSize: '14px', color: ok ? '#ffffff' : '#7d7466', backgroundColor: ok ? '#3d3022' : undefined, padding: { x: 6, y: 3 } });
@@ -78,7 +78,7 @@ export class PanneauEchange {
       });
       yc -= 28;
     }
-    this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, 'E ou Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
+    this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, '← → ↑ ↓ : choisir · E : valider (Maj + E : tout) · Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
   }
 }
 
@@ -99,7 +99,7 @@ export class PanneauContenant {
     this.c.add(s.add.text(x0 + 16, y0 + 12, ct.nom[0].toUpperCase() + ct.nom.slice(1), { fontFamily: 'DejaVu Serif, serif', fontSize: '18px', color: '#f6d28a', fontStyle: 'bold' }));
     this.c.add(s.add.text(x0 + W - 16, y0 + 14, `ta bourse : 🥚 ${oeufs(m.joueur.fiche.bourse)}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(1, 0));
     if (ct.explication) this.c.add(s.add.text(x0 + 16, y0 + 40, ct.explication, { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
-    else this.c.add(s.add.text(x0 + 16, y0 + 40, ct.aMoi ? 'C\'est à toi : prends et pose ce que tu veux (clic : 1, l\'or par 10 · Maj + clic : tout).' : "⚠ Ce n'est pas à toi : y prendre est un vol (si on te voit, on le saura).", { fontFamily: POLICE, fontSize: '13px', color: ct.aMoi ? '#c9b98f' : '#ff9a8a' }));
+    else this.c.add(s.add.text(x0 + 16, y0 + 40, ct.aMoi ? 'C\'est à toi : prends et pose ce que tu veux (E ou clic : 1, l\'or par 10 · Maj : tout).' : "⚠ Ce n'est pas à toi : y prendre est un vol (si on te voit, on le saura).", { fontFamily: POLICE, fontSize: '13px', color: ct.aMoi ? '#c9b98f' : '#ff9a8a' }));
     const ligne = (x: number, y: number, texte: string, ok: boolean, action: (tout: boolean) => string) => {
       const t = s.add.text(x, y, texte, { fontFamily: POLICE, fontSize: '14px', color: ok ? '#ffffff' : '#7d7466', backgroundColor: ok ? '#3d3022' : undefined, padding: { x: 6, y: 3 } });
       if (ok) t.setInteractive({ useHandCursor: true }).on('pointerdown', (p: Phaser.Input.Pointer) => { this.dire(action(p.event.shiftKey)); this.dessiner(); });
@@ -120,7 +120,7 @@ export class PanneauContenant {
       y += 28;
     }
     // Ce qu'il garde (rien à voir chez quelqu'un à qui l'on donne).
-    if (ct.ouvert === false) { this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, 'E ou Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5)); return; }
+    if (ct.ouvert === false) { this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, '← → ↑ ↓ : choisir · E : valider (Maj + E : tout) · Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5)); return; }
     y = y0 + 90;
     const or = ct.oeufs(), objets = ct.objets();
     if (or > 0) { ligne(droite, y, `🥚 ${oeufs(or)}`, true, (tout) => prendreDans(m, ct, 'oeufs', tout ? or : 10)); y += 28; }
@@ -130,7 +130,7 @@ export class PanneauContenant {
       ligne(droite, y, `${o.icone} ${o.nom} ×${n}`, true, (tout) => prendreDans(m, ct, id, tout ? n : 1));
       y += 28;
     }
-    this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, 'E ou Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
+    this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, '← → ↑ ↓ : choisir · E : valider (Maj + E : tout) · Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
   }
 }
 
@@ -204,7 +204,7 @@ export class PanneauArdoise {
         .setInteractive({ useHandCursor: true }).on('pointerdown', () => this.commercer!());
       this.c.add(b);
     }
-    this.c.add(s.add.text(x0 + W / 2, y0 + H - 18, 'E ou Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
+    this.c.add(s.add.text(x0 + W / 2, y0 + H - 18, '← → ↑ ↓ : choisir · E : valider (Maj + E : tout) · Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
   }
 }
 
@@ -262,7 +262,7 @@ export class PanneauDialogue {
       this.c.add(t);
       y += t.height + 6;
     }
-    this.c.add(s.add.text(x0 + W / 2, y0 + H - 16, 'E ou Échap : fermer · Tab : le carnet', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
+    this.c.add(s.add.text(x0 + W / 2, y0 + H - 16, '← → ↑ ↓ : choisir · E : valider · Échap : fermer · Tab : le carnet', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
   }
 }
 

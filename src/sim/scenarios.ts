@@ -538,7 +538,7 @@ export const SCENARIOS: Scenario[] = [
     id: 'carnet', titre: 'Le carnet : tout au même endroit', systeme: 'joueur.md',
     observer: [
       "Tu as déjà rencontré une trentaine de personnes. Le carnet regroupe tout ; chaque onglet a sa touche : Moi [Tab] · Sac [I] · Fabriquer [F] · Carte [M] · Commandes [C] · Les gens [G] · Le savoir [K].",
-      "Dans le carnet : Q / D changent de page ; les flèches choisissent (une case, une recette, un endroit de la carte, une personne) ; Z / S zooment ; E agit (manger, fabriquer).",
+      "Dans le carnet : A / Tab : page de gauche, de droite ; les flèches choisissent (une case, une recette, un lieu de la carte, une personne) ; Z / S zooment ; E agit (manger, fabriquer) ; Échap ferme. Les mêmes touches dans tous les menus : les flèches choisissent, E valide.",
       "Les gens [G] : ceux que tu as rencontrés, par royaume, et en gris les personnages importants que tu ne connais pas encore ; les liens sont vrais (amis, proches, couple, ennemis).",
     ],
     preparer: (m) => {
@@ -551,6 +551,8 @@ export const SCENARIOS: Scenario[] = [
         c.gens.set(h.p.id, { id: h.p.id, rencontre: 'jour 1 (scénario)', traits: [...h.fiche.traits], vueLe: 'jour 1' });
       }
       ajouter(m.joueur.fiche.sac, 'pain', 3); ajouter(m.joueur.fiche.sac, 'buche', 5); ajouter(m.joueur.fiche.sac, 'outil', 1);
+      // Les panneaux de l'île lus : la carte montre les lieux (et leurs maisons), à parcourir aux flèches.
+      for (const p of m.terrain.panneaux) lirePanneau(m, p);
       return null;
     },
     promet: { quoi: 'le carnet connaît des gens', heures: 1, vrai: (m) => m.joueur.carnet.gens.size >= 20 },

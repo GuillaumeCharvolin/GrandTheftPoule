@@ -135,7 +135,7 @@ export function poserDans(m: Monde, c: Contenant, id: IdObjet | 'oeufs', n: numb
 export function dePersonne(m: Monde, h: Habitant): Contenant {
   return {
     cle: `personne:${h.p.id}`, nom: h.p.prenom, point: [h.x, h.y], aMoi: false, poser: true, poserOr: true, bruit: 0, ouvert: false,
-    explication: `Donner à ${h.p.prenom} (clic : 1, l'or par 10 · Maj + clic : tout) : ${pronom(h.p)} s'en souviendra.`,
+    explication: `Donner à ${h.p.prenom} (E ou clic : 1, l'or par 10 · Maj : tout) : ${pronom(h.p)} s'en souviendra.`,
     objets: () => [], oeufs: () => 0,
     sortir: () => 0,
     entrer: (id, n) => { if (id === 'oeufs') { h.fiche.bourse += n; return n; } return ajouter(h.fiche.sac, id, Math.min(n, place(h.fiche.sac, id))); },

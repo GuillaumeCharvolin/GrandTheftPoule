@@ -1,8 +1,8 @@
 // Le carnet (déc. 2026, décidé : « que tout soit dans le carnet ») : une mémoire, pas un manuel. Sept pages, chacune avec sa touche
 // (entre crochets sur l'onglet : la touche ouvre le carnet directement à cette page) : Moi [Tab] · Sac [I] · Fabriquer [F] · Carte [M] ·
 // Commandes [C] · Les gens [G] · Le savoir [K]. On le joue des deux mains (décidé : une main sur ZQSD, l'autre sur les flèches) :
-// Q / D (ou Tab) changent de page ; les flèches choisissent (une case, une recette, un endroit, une personne) ou font défiler ;
-// Z / S zooment (la carte, les gens) ; E agit sur ce qui est choisi ; Échap ou la touche de la page ferment.
+// A / Tab : la page de gauche, de droite ; les flèches choisissent (une case, une recette, un lieu, une personne) ou font défiler ;
+// Z / S zooment (la carte, les gens) ; E agit sur ce qui est choisi ; Échap ferme (seulement Échap : décidé).
 import Phaser from 'phaser';
 import { COTE_VUE, ORIGINE_VUE, CASE_VUE } from '../sim/carnet';
 import { type Monde } from '../sim/monde';
@@ -36,14 +36,14 @@ export class PanneauCarnet {
   private c: Phaser.GameObjects.Container;
   private page: Page = 'Moi';
   private defile = 0;
-  /** Ce qui est choisi sur chaque page (une case du sac, une recette, une personne) ; le curseur et le zoom de la carte et du graphe. */
+  /** Ce qui est choisi sur chaque page (une case du sac, une recette, un lieu, une personne) ; le zoom de la carte et du graphe. */
   private choixSac = 0; private choixRecette = 0; private choixGens: string | null = null;
-  private curseur: [number, number]; private zoomCarte = 1; private zoomGens = 1;
+  private choixCarte: string | null = null; private zoomCarte = 1; private zoomGens = 1;
   private positions = new Map<string, [number, number]>();
+  private toi: [number, number] = [0.5, 0.5];
   private touches: Phaser.Input.Keyboard.KeyboardPlugin;
   constructor(private s: Phaser.Scene, private m: Monde, private texCarte: string, private pasCarte: number, page: Page, private dire: (t: string) => void, private fermerTout: () => void) {
     this.page = page;
-    this.curseur = [m.joueur.x, m.joueur.y];
     this.c = s.add.container(0, 0).setDepth(60);
     this.touches = s.input.keyboard!;
     this.touches.on('keydown', this.clavier, this);
@@ -66,11 +66,11 @@ export class PanneauCarnet {
     this.dessiner();
   }
 
-  /** Le clavier dans le carnet (les touches des pages, elles, sont au HUD). */
+  /** Le clavier dans le carnet (décidé : une main sur ZQSD, l'autre sur les flèches ; les mêmes touches partout) : A (et Tab, au HUD) :
+   *  page de gauche (de droite) ; les flèches : choisir ; Z / S : zoomer (la carte, les gens) ; E : agir ; Échap : fermer. */
   private clavier(ev: KeyboardEvent): void {
     const k = ev.key.toLowerCase();
-    if (k === 'q' || k === 'a') { this.ongletSuivant(-1); return; }
-    if (k === 'd') { this.ongletSuivant(1); return; }
+    if (k === 'a') { this.ongletSuivant(-1); return; }
     if (k === 'z' || k === 'w') { this.zoomer(1); return; }
     if (k === 's') { this.zoomer(-1); return; }
     const fl: Record<string, [number, number]> = { arrowup: [0, -1], arrowdown: [0, 1], arrowleft: [-1, 0], arrowright: [1, 0] };
@@ -80,7 +80,7 @@ export class PanneauCarnet {
     switch (this.page) {
       case 'Sac': { const n = this.m.joueur.fiche.sac.cases.length; this.choixSac = Phaser.Math.Clamp(this.choixSac + d[0] + d[1] * 6, 0, n - 1); break; }
       case 'Fabriquer': this.choixRecette = Phaser.Math.Clamp(this.choixRecette + d[1] + d[0], 0, recettesDuJoueur(this.m).length - 1); break;
-      case 'Carte': { const pas = 2.5 / this.zoomCarte; this.curseur = [this.curseur[0] + d[0] * pas, this.curseur[1] + d[1] * pas]; break; }
+      case 'Carte': { const pts = this.pointsDeCarte(), de = pts.find((x) => x.id === this.choixCarte) ?? pts.find((x) => x.id === 'toi')!; this.choixCarte = voisin(pts, [de.x, de.y], d, this.choixCarte) ?? this.choixCarte; break; }
       case 'Les gens': this.choixGens = this.voisinDans(d); break;
       default: this.defile = Math.max(0, this.defile + d[1] * 3);
     }
@@ -113,12 +113,12 @@ export class PanneauCarnet {
       Moi: '↑ ↓ : faire défiler',
       Sac: '← → ↑ ↓ : choisir une case · E (ou clic) : manger, boire',
       Fabriquer: '↑ ↓ : choisir une recette · E (ou clic) : fabriquer (le temps passe)',
-      Carte: '← → ↑ ↓ : déplacer la loupe · Z / S (ou molette) : zoomer',
+      Carte: '← → ↑ ↓ : passer d’un lieu à l’autre (ou clic) · Z / S (ou molette) : zoomer',
       Commandes: '↑ ↓ : faire défiler',
       'Les gens': '← → ↑ ↓ : passer d’une personne à l’autre (ou clic) · Z / S (ou molette) : zoomer',
       'Le savoir': '↑ ↓ : faire défiler',
     };
-    this.c.add(s.add.text(x0 + W / 2, y0 + H - 18, `${aide[this.page]} · Q / D (ou Tab) : page précédente, suivante · Échap : fermer`, { fontFamily: POLICE, fontSize: '12px', color: '#e0d2b0' }).setOrigin(0.5));
+    this.c.add(s.add.text(x0 + W / 2, y0 + H - 18, `${aide[this.page]} · A / Tab : page de gauche, de droite · Échap : fermer`, { fontFamily: POLICE, fontSize: '12px', color: '#e0d2b0' }).setOrigin(0.5));
     const z: Zone = { x: x0 + 26, y: y0 + 60, w: W - 52, h: H - 110 };
     switch (this.page) {
       case 'Moi': return this.pageMoi(z);
@@ -286,10 +286,28 @@ export class PanneauCarnet {
   /** Où dessiner chacun (de 0 à 1, dans la zone) : les royaumes et les camps autour, toi au milieu ; dans chaque groupe, les importants au centre. */
   private placer(noeuds: Noeud[], w = 800, h = 560): void {
     this.positions.clear();
-    const rang = (g: string) => (ROYAUMES_DE_LA_CARTE.includes(g) ? 0 : g === 'hors' ? 1 : 2);
-    const groupes = [...new Set(noeuds.map((n) => n.groupe))].sort((a, b) => rang(a) - rang(b) || a.localeCompare(b));
-    groupes.forEach((g, gi) => {
-      const ang = -Math.PI / 2 + (2 * Math.PI * gi) / groupes.length, cx = 0.5 + 0.36 * Math.cos(ang), cy = 0.5 + 0.37 * Math.sin(ang);
+    const m = this.m, t = m.terrain, L = t.n * t.tuile;
+    // Les groupes sur un anneau, bien espacés, dans l'ordre où ils sont sur la carte autour de la guilde (décidé : « pas la géographie
+    // parfaitement, la cohérence » — le Pays de Dun entre la plaine et la montagne) ; la guilde au milieu, un peu plus bas ; toi au-dessus.
+    const groupes = [...new Set(noeuds.map((n) => n.groupe))];
+    const geo = new Map<string, [number, number]>();
+    for (const g of groupes) {
+      const gens = m.habitants.filter((h) => !h.fiche.mort && (h.p.role === 'bandit' ? h.p.maison : h.p.royaume) === g);
+      const ps = (gens.length ? gens : noeuds.filter((n) => n.groupe === g).map((n) => n.h)).map((h) => h.couchage ?? [h.x, h.y]);
+      geo.set(g, [ps.reduce((a, p) => a + p[0], 0) / ps.length, ps.reduce((a, p) => a + p[1], 0) / ps.length]);
+    }
+    const autour = groupes.filter((g) => g !== 'hors');
+    const milieu = geo.get('hors') ?? [t.x0 + L / 2, t.y0 + L / 2];
+    const angle = (g: string) => Math.atan2(geo.get(g)![1] - milieu[1], geo.get(g)![0] - milieu[0]);
+    autour.sort((x, y) => angle(x) - angle(y));
+    // Le tour : des angles réguliers, tournés pour coller au mieux aux vrais angles (la moyenne des écarts).
+    const n = autour.length, pas = (2 * Math.PI) / Math.max(1, n);
+    const decal = Math.atan2(autour.reduce((a, g, i) => a + Math.sin(angle(g) - i * pas), 0), autour.reduce((a, g, i) => a + Math.cos(angle(g) - i * pas), 0));
+    const centres = new Map<string, [number, number]>();
+    autour.forEach((g, i) => { const a = decal + i * pas; centres.set(g, [0.5 + 0.36 * Math.cos(a), 0.5 + 0.37 * Math.sin(a)]); });
+    if (groupes.includes('hors')) centres.set('hors', [0.5, 0.6]);
+    this.toi = groupes.includes('hors') ? [0.5, 0.42] : [0.5, 0.5];
+    for (const [g, [cx, cy]] of centres) {
       const membres = noeuds.filter((n) => n.groupe === g).sort((a, b) => Number(b.important) - Number(a.important) || a.h.p.prenom.localeCompare(b.h.p.prenom));
       // Des anneaux, en pixels (chacun a la place d'écrire son nom) : les importants au centre.
       let k = 0, anneau = 0;
@@ -303,23 +321,15 @@ export class PanneauCarnet {
         }
         anneau++;
       }
-    });
+    }
   }
   /** Passer à la personne la plus proche dans une direction (les flèches). */
   private voisinDans(d: [number, number]): string | null {
     const { noeuds } = grapheDesGens(this.m);
     if (!this.positions.size) this.placer(noeuds, this.s.scale.width * 0.66, this.s.scale.height - 140);
-    const de = this.choixGens && this.positions.get(this.choixGens) ? this.positions.get(this.choixGens)! : [0.5, 0.5];
-    let best: string | null = this.choixGens, score = Infinity;
-    for (const n of noeuds) {
-      const p = this.positions.get(n.id);
-      if (!p || n.id === this.choixGens) continue;
-      const dx = p[0] - de[0], dy = p[1] - de[1], avant = dx * d[0] + dy * d[1], cote = Math.abs(dx * d[1] - dy * d[0]);
-      if (avant <= 0.001) continue;
-      const sc = avant + 2 * cote;
-      if (sc < score) { score = sc; best = n.id; }
-    }
-    return best;
+    const de = this.choixGens && this.positions.get(this.choixGens) ? this.positions.get(this.choixGens)! : this.toi;
+    const pts = noeuds.filter((n) => this.positions.has(n.id)).map((n) => ({ id: n.id, x: this.positions.get(n.id)![0], y: this.positions.get(n.id)![1] }));
+    return voisin(pts, de, d, this.choixGens) ?? this.choixGens;
   }
   private pageGens(z: Zone): void {
     const { s, m } = this, { noeuds, aretes } = grapheDesGens(m);
@@ -342,7 +352,7 @@ export class PanneauCarnet {
       const cx = ps.reduce((a, p) => a + p[0], 0) / ps.length, top = Math.min(...ps.map((p) => p[1]));
       const [ex, ey] = ecran([cx, top]);
       const coul = COULEUR_ROYAUME[n.groupe];
-      this.c.add(s.add.text(ex, ey - 30, n.nomGroupe.toUpperCase(), { fontFamily: SERIF, fontSize: '13px', color: coul !== undefined ? `#${coul.toString(16).padStart(6, '0')}` : '#5a5a5a', fontStyle: 'bold' }).setOrigin(0.5).setMask(clip));
+      this.c.add(s.add.text(ex, Math.max(zg.y + 10, ey - 30), n.nomGroupe.toUpperCase(), { fontFamily: SERIF, fontSize: '13px', color: coul !== undefined ? `#${coul.toString(16).padStart(6, '0')}` : '#5a5a5a', fontStyle: 'bold' }).setOrigin(0.5).setMask(clip));
     }
     // Les liens (la vérité) ; ceux de la personne choisie ressortent.
     const choisi = this.choixGens;
@@ -352,7 +362,7 @@ export class PanneauCarnet {
       g.lineStyle(sien ? ep + 1.5 : ep, COULEUR_LIEN[a.sorte], choisi ? (sien ? 1 : 0.12) : 0.55).lineBetween(pa[0], pa[1], pb[0], pb[1]);
     }
     // Toi, au milieu (sans zoom) ; et ce que chacun pense de toi (seulement pour la personne choisie, pour ne pas tout couvrir).
-    const toi = ecran([0.5, 0.5]);
+    const toi = ecran(this.toi);
     if (choisi) {
       const n = noeuds.find((x) => x.id === choisi);
       const P = REGLAGES.relations.paliers;
@@ -409,14 +419,30 @@ export class PanneauCarnet {
   }
 
   // ─── La carte ───
-  /** La carte : l'île, là où l'on a vu (soi-même, ou en lisant un panneau) ; le reste est blanc. Une loupe (les flèches) dit ce qu'il y a
-   *  là où elle est ; Z / S zooment autour d'elle. */
+  /** Ce qu'on peut choisir sur la carte : les lieux connus (les panneaux, les lieux découverts), les bâtiments qu'on a vus, et soi. */
+  private pointsDeCarte(): { id: string; x: number; y: number; nom: string; sorte: 'lieu' | 'batiment' | 'toi'; ref?: string; type?: string }[] {
+    const m = this.m, c = m.joueur.carnet, t = m.terrain, pts: ReturnType<PanneauCarnet['pointsDeCarte']> = [];
+    const vu = (x: number, y: number) => { const i = Math.floor((x - ORIGINE_VUE) / CASE_VUE), j = Math.floor((y - ORIGINE_VUE) / CASE_VUE); return i >= 0 && j >= 0 && i < COTE_VUE && j < COTE_VUE && !!c.vu[j * COTE_VUE + i]; };
+    pts.push({ id: 'toi', x: m.joueur.x, y: m.joueur.y, nom: 'toi', sorte: 'toi' });
+    for (const [cible, l] of c.lieux) {
+      const z = t.panneaux.find((p) => p.cible === cible)?.boite ?? t.cachees.find((q) => q.cible === cible)?.boite;
+      if (z) pts.push({ id: `lieu:${cible}`, x: (z.x0 + z.x1) / 2, y: (z.y0 + z.y1) / 2, nom: l.nom, sorte: 'lieu' });
+    }
+    t.batiments.forEach((b, i) => { if (b.nom && b.type !== 'feu' && vu(b.x, b.y)) pts.push({ id: `bat:${i}`, x: b.x, y: b.y, nom: b.nom, sorte: 'batiment', ref: b.ref ?? undefined, type: b.type }); });
+    return pts;
+  }
+
+  /** La carte : l'île, là où l'on a vu (soi-même, ou en lisant un panneau) ; le reste est blanc. Les flèches passent d'un lieu à l'autre
+   *  (comme sur le graphe des gens) ; Z / S zooment autour de celui qui est choisi. */
   private carte(z: Zone): void {
     const { s, m } = this, t = m.terrain, taille = Math.floor(t.n / this.pasCarte), c = m.joueur.carnet;
-    const zc: Zone = { x: z.x, y: z.y, w: Math.min(z.w * 0.72, z.h * 1.25), h: z.h };
+    const pts = this.pointsDeCarte();
+    if (!this.choixCarte || !pts.some((p) => p.id === this.choixCarte)) this.choixCarte = 'toi';
+    const choisi = pts.find((p) => p.id === this.choixCarte)!;
+    const zc: Zone = { x: z.x, y: z.y, w: Math.min(z.w * 0.68, z.h * 1.25), h: z.h };
     const ech0 = Math.min(zc.w, zc.h) / taille, ech = ech0 * this.zoomCarte, pxu = (taille * ech) / (t.n * t.tuile);
-    // Zoomé : la loupe au milieu ; sinon, toute l'île.
-    const [cx, cy] = this.zoomCarte > 1 ? this.curseur : [t.x0 + (t.n * t.tuile) / 2, t.y0 + (t.n * t.tuile) / 2];
+    // Zoomé : ce qui est choisi au milieu ; sinon, toute l'île.
+    const [cx, cy] = this.zoomCarte > 1 ? [choisi.x, choisi.y] : [t.x0 + (t.n * t.tuile) / 2, t.y0 + (t.n * t.tuile) / 2];
     const ox = zc.x + zc.w / 2 - (cx - t.x0) * pxu, oy = zc.y + zc.h / 2 - (cy - t.y0) * pxu;
     const X = (x: number) => ox + (x - t.x0) * pxu, Y = (y: number) => oy + (y - t.y0) * pxu;
     const clip = s.make.graphics({}, false).fillRect(zc.x, zc.y, zc.w, zc.h).createGeometryMask();
@@ -436,42 +462,47 @@ export class PanneauCarnet {
     }
     this.c.add(g);
     this.c.add(s.add.rectangle(zc.x, zc.y, zc.w, zc.h).setOrigin(0).setStrokeStyle(2, 0x8a6a3e));
-    // Les repères de sa place (T34) : ses chefs (là où ils sont), les lieux de son service.
-    const poses: [number, number][] = [];
-    for (const r of reperesDuRole(m)) {
-      const px = X(r.x);
-      let py = Y(r.y);
-      // (Deux repères au même endroit, le roi et le trésor au château : les étiquettes se rangent l'une sous l'autre.)
-      while (poses.some(([x, y]) => Math.abs(x - px) < 140 && Math.abs(y - py) < 14)) py += 14;
-      poses.push([px, py]);
-      this.c.add((r.lieu ? s.add.rectangle(px, py, 8, 8, 0x8b5a2b).setStrokeStyle(2, 0x2b2116) : s.add.circle(px, py, 5, 0x5b8bd9).setStrokeStyle(2, 0x2b2116)).setMask(clip));
-      this.c.add(s.add.text(px + 7, py - 7, r.qui, { fontFamily: POLICE, fontSize: '11px', color: ENCRE, backgroundColor: '#efe3c6cc', padding: { x: 2, y: 1 } }).setMask(clip));
+    // Les lieux et les bâtiments (cliquables) ; les repères de sa place ; toi.
+    const reperes = reperesDuRole(m);
+    for (const p of pts) {
+      const px = X(p.x), py = Y(p.y), est = p.id === this.choixCarte;
+      const o = p.sorte === 'lieu' ? s.add.circle(px, py, 5, 0x3c78a8, 0.9) : p.sorte === 'toi' ? s.add.circle(px, py, 6, 0xf2c94c) : s.add.rectangle(px, py, 6, 6, 0x8b5a2b);
+      o.setStrokeStyle(est ? 3 : 1, est ? 0xb02020 : 0x2b2116).setMask(clip).setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.choixCarte = p.id; this.dessiner(); });
+      this.c.add(o);
+      if (p.sorte === 'lieu' || est || this.zoomCarte >= 4) this.c.add(s.add.text(px + 8, py - 7, p.nom, { fontFamily: POLICE, fontSize: est ? '12px' : '11px', color: est ? '#8a1a1a' : ENCRE, fontStyle: est ? 'bold' : 'normal', backgroundColor: '#efe3c6cc', padding: { x: 2, y: 1 } }).setMask(clip));
     }
-    this.c.add(s.add.circle(X(m.joueur.x), Y(m.joueur.y), 5, 0xf2c94c).setStrokeStyle(2, 0x2b2116).setMask(clip));
-    // La loupe.
-    const [lx, ly] = this.curseur, lpx = X(lx), lpy = Y(ly);
-    const loupe = s.add.graphics().setMask(clip);
-    loupe.lineStyle(2, 0xb02020, 1).strokeCircle(lpx, lpy, 10).lineBetween(lpx - 16, lpy, lpx - 6, lpy).lineBetween(lpx + 6, lpy, lpx + 16, lpy).lineBetween(lpx, lpy - 16, lpx, lpy - 6).lineBetween(lpx, lpy + 6, lpx, lpy + 16);
-    this.c.add(loupe);
-    // Ce qu'il y a sous la loupe (seulement ce qu'on a vu).
+    for (const r of reperes) this.c.add((r.lieu ? s.add.rectangle(X(r.x), Y(r.y) - 9, 7, 7, 0x5b8bd9) : s.add.circle(X(r.x), Y(r.y), 5, 0x5b8bd9)).setStrokeStyle(1, 0x2b2116).setMask(clip));
+    // Ce qui est choisi.
     const xd = zc.x + zc.w + 24, w = z.x + z.w - xd;
-    let yd = this.titre(xd, z.y, 'Sous la loupe');
-    const ii = Math.floor((lx - ORIGINE_VUE) / CASE_VUE), jj = Math.floor((ly - ORIGINE_VUE) / CASE_VUE);
-    const vu = ii >= 0 && jj >= 0 && ii < COTE_VUE && jj < COTE_VUE && !!c.vu[jj * COTE_VUE + ii];
+    let yd = this.titre(xd, z.y, choisi.sorte === 'toi' ? 'Toi' : choisi.nom);
     const L: string[] = [];
-    if (!vu) L.push('Tu n’as pas encore vu cet endroit.');
-    else {
-      const e = endroit(lx, ly);
-      L.push(e.nom ? `${e.nom}${e.royaume ? ` (${e.royaume})` : ''}` : e.royaume ? `le royaume (${e.royaume})` : 'la campagne');
-      const pres = m.terrain.batiments.filter((b) => b.nom && Math.hypot(b.x - lx, b.y - ly) < 2.5 / Math.sqrt(this.zoomCarte)).sort((a, b) => Math.hypot(a.x - lx, a.y - ly) - Math.hypot(b.x - lx, b.y - ly)).slice(0, 4);
-      for (const b of pres) L.push(`• ${b.nom}`);
-      for (const r of reperesDuRole(m)) if (Math.hypot(r.x - lx, r.y - ly) < 2) L.push(`🧭 ${r.qui}`);
-      if (Math.hypot(m.joueur.x - lx, m.joueur.y - ly) < 1.5) L.push('🟡 toi');
+    const e = endroit(choisi.x, choisi.y);
+    L.push(e.nom ? `${e.nom}${e.royaume ? ` (${e.royaume})` : ''}` : e.royaume ? `le royaume (${e.royaume})` : 'la campagne');
+    if (choisi.sorte === 'batiment') {
+      const ma = m.societe.maisons.find((x) => x.id === choisi.ref);
+      const gens = m.habitants.filter((h) => !h.fiche.mort && h.p.maison === choisi.ref && c.gens.has(h.p.id));
+      const b = m.economie.boutiques.find((x) => x.id === choisi.ref);
+      if (ma) L.push(ma.proprietaire === 'joueur' ? 'ta maison' : ma.fonction ? 'un logement de fonction' : ma.proprietaire ? `une maison (stade ${ma.stade})` : 'une maison à vendre (l’ardoise)');
+      if (b) L.push(`${b.nom} : vend ${b.vend.slice(0, 6).map((id) => OBJETS[id].nom).join(', ') || 'rien'}${b.achete.length ? ` ; achète ${b.achete.slice(0, 5).map((id) => OBJETS[id].nom).join(', ')}` : ''}`);
+      if (gens.length) L.push(`Y vivent (ceux que tu connais) : ${gens.map((h) => `${h.p.prenom} ${h.p.nom}`).join(', ')}`);
     }
-    L.push('', `Zoom : ×${this.zoomCarte}`, '', 'LES LIEUX CONNUS');
-    L.push(...([...c.lieux.values()].map((l) => `• ${l.nom}`)));
-    if (!c.lieux.size) L.push('aucun : lis les panneaux (E)');
-    this.c.add(s.add.text(xd, yd, L.join('\n'), { fontFamily: POLICE, fontSize: '12px', color: ENCRE, lineSpacing: 3, wordWrap: { width: w } }));
+    for (const r of reperes) if (Math.hypot(r.x - choisi.x, r.y - choisi.y) < 2) L.push(`🧭 ${r.qui}`);
+    L.push('', `Zoom : ×${this.zoomCarte} · ${pts.length - 1} lieux sur ta carte`);
+    this.c.add(s.add.text(xd, yd, L.join('\n'), { fontFamily: POLICE, fontSize: '13px', color: ENCRE, lineSpacing: 4, wordWrap: { width: w } }));
     yd += 0;
   }
+}
+
+/** Passer au voisin dans une direction (les flèches, sur la carte comme sur le graphe des gens) : le plus proche devant soi, en préférant
+ *  celui qui est dans l'axe. */
+function voisin(pts: { id: string; x: number; y: number }[], de: [number, number], d: [number, number], sauf: string | null): string | null {
+  let best: string | null = null, score = Infinity;
+  for (const p of pts) {
+    if (p.id === sauf) continue;
+    const dx = p.x - de[0], dy = p.y - de[1], avant = dx * d[0] + dy * d[1], cote = Math.abs(dx * d[1] - dy * d[0]);
+    if (avant <= 1e-6) continue;
+    const sc = avant + 2 * cote;
+    if (sc < score) { score = sc; best = p.id; }
+  }
+  return best;
 }

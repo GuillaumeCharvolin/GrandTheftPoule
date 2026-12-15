@@ -99,7 +99,7 @@ export class IleScene extends Phaser.Scene {
       this.cameras.main.startFollow(this.joueur, true, 0.2, 0.2);
       const kb = this.input.keyboard!;
       this.touches = kb.addKeys('UP,DOWN,LEFT,RIGHT,Z,Q,S,D,W,A,SHIFT,E') as Record<string, Phaser.Input.Keyboard.Key>;
-      kb.on('keydown-E', () => this.agir());
+      kb.on('keydown-E', (ev: KeyboardEvent) => this.agir(ev.shiftKey));
       kb.addCapture('SPACE');
       kb.on('keydown-SPACE', () => { if (!this.hud?.panneauOuvert && joueurPeutAgir(this.monde)) { const mo = monstreDevant(this.monde); this.hud.dire(mo ? frapperMonstre(this.monde, mo) : frapper(this.monde)); } });
       // V : voler (décidé : comme le MVP, de dos ; sa bourse, ou la poule).
@@ -220,11 +220,12 @@ export class IleScene extends Phaser.Scene {
   private get hud(): HudScene { return this.scene.get('hud') as HudScene; }
 
   /** E : monter sur un point de vue, commercer avec une boutique, ou fermer un panneau. (Tenir E en forêt : récolter.) */
-  private agir(): void {
+  private agir(maj = false): void {
     const m = this.monde;
-    // (Dans le carnet, E agit sur ce qui est choisi : manger, fabriquer ; sinon, il ferme.)
-    if (this.hud.carnet?.agir()) return;
-    if (this.hud.panneauOuvert) { this.hud.fermerPanneaux(); return; }
+    // Un panneau ouvert (décidé : les mêmes touches partout) : E agit sur ce qui est choisi (manger, acheter, prendre, une réponse) ;
+    // il ne ferme pas (Échap ferme).
+    if (this.hud.carnet) { this.hud.carnet.agir(); return; }
+    if (this.hud.panneauOuvert || this.hud.choix) { this.hud.valider(maj); return; }
     if (!joueurPeutAgir(m)) return;
     // Ce que dit l'écran, c'est ce que fait E (une seule liste : src/sim/ici.ts).
     const e = ici(m).e;

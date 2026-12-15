@@ -203,3 +203,35 @@ it('le joueur est un collègue dans sa boutique : ses heures comptent, il se pai
   expect(b.heures?.joueur ?? 0).toBe(0);
   expect(b.joueurAuTravail).toBeFalsy();
 });
+
+it("l'audit, suite : donner de la main à la main ; le conjoint vient vivre chez soi ; le marchand et le tavernier sont des places pour le joueur", async () => {
+  const { dePersonne, poserDans, prendreDans } = await import('../src/sim/contenants');
+  const { marier } = await import('../src/sim/cour');
+  const { maisonA, ageDe } = await import('../src/sim/societe');
+  const { lireArdoise, empechement } = await import('../src/sim/joueur');
+  const { avisDe } = await import('../src/sim/relations');
+  const m = creerMonde();
+  jusqua(m, 1, 11);
+  // Donner : l'objet passe dans son sac, il s'en souvient ; on ne prend rien ainsi.
+  const h = m.habitants.find((x) => !x.fiche.mort && !['noblesse', 'bandit'].includes(x.p.role) && !x.fiche.conjoint && ageDe(x, m.horloge) >= REGLAGES.vie.ageCouple + 1 && m.societe.maisons.every((y) => y.proprietaire !== x.p.id) && !m.societe.maisons.find((y) => y.id === x.p.maison)?.fonction)!;
+  m.joueur.fiche.sac.cases[0] = { id: 'pain', n: 2 };
+  m.joueur.fiche.bourse = 100;
+  const avant = avisDe(m.societe.relations, h.p.id, 'joueur'), pains = h.fiche.sac.cases.reduce((a, c) => a + (c?.id === 'pain' ? c.n : 0), 0);
+  const c = dePersonne(m, h);
+  expect(poserDans(m, c, 'pain', 1)).toContain('Tu donnes');
+  poserDans(m, c, 'oeufs', 30);
+  expect(h.fiche.sac.cases.reduce((a, x) => a + (x?.id === 'pain' ? x.n : 0), 0)).toBe(pains + 1);
+  expect(m.joueur.fiche.bourse).toBe(70);
+  expect(avisDe(m.societe.relations, h.p.id, 'joueur')).toBeGreaterThan(avant);
+  expect(prendreDans(m, c, 'oeufs', 10)).toContain('rien');
+  // Le mariage : il vient vivre dans la maison du joueur.
+  const libre = m.societe.maisons.find((x) => !x.proprietaire && !x.fonction && x.royaume === h.p.royaume)!;
+  libre.proprietaire = 'joueur';
+  m.societe.relations.liens.get(h.p.id)!.set('joueur', { avis: 100, pourquoi: 'test' } as never);
+  expect(marier(m, h)).toContain('vient vivre chez toi');
+  expect(h.p.maison).toBe(maisonA(m.societe, 'joueur')!.id);
+  // Le marchand : une place pour le joueur, avec de quoi acheter sa première marchandise.
+  m.horloge.t = REGLAGES.dureeJournee + (7.5 / 24) * REGLAGES.dureeJournee;
+  const marchand = ['plaines', 'port', 'montagnes'].flatMap((r) => lireArdoise(m, r).annonces).find((a) => a.place?.role === 'marchand');
+  if (marchand) { m.joueur.fiche.bourse = marchand.prix; expect(empechement(m, marchand)).toContain('première marchandise'); }
+});

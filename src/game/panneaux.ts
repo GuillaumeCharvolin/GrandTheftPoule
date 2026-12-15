@@ -98,7 +98,8 @@ export class PanneauContenant {
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x2b2116, 0.94).setOrigin(0).setStrokeStyle(2, ct.aMoi ? 0xc9b98f : 0xd96b5a));
     this.c.add(s.add.text(x0 + 16, y0 + 12, ct.nom[0].toUpperCase() + ct.nom.slice(1), { fontFamily: 'DejaVu Serif, serif', fontSize: '18px', color: '#f6d28a', fontStyle: 'bold' }));
     this.c.add(s.add.text(x0 + W - 16, y0 + 14, `ta bourse : 🥚 ${oeufs(m.joueur.fiche.bourse)}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(1, 0));
-    this.c.add(s.add.text(x0 + 16, y0 + 40, ct.aMoi ? 'C\'est à toi : prends et pose ce que tu veux (clic : 1, l\'or par 10 · Maj + clic : tout).' : "⚠ Ce n'est pas à toi : y prendre est un vol (si on te voit, on le saura).", { fontFamily: POLICE, fontSize: '13px', color: ct.aMoi ? '#c9b98f' : '#ff9a8a' }));
+    if (ct.explication) this.c.add(s.add.text(x0 + 16, y0 + 40, ct.explication, { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
+    else this.c.add(s.add.text(x0 + 16, y0 + 40, ct.aMoi ? 'C\'est à toi : prends et pose ce que tu veux (clic : 1, l\'or par 10 · Maj + clic : tout).' : "⚠ Ce n'est pas à toi : y prendre est un vol (si on te voit, on le saura).", { fontFamily: POLICE, fontSize: '13px', color: ct.aMoi ? '#c9b98f' : '#ff9a8a' }));
     const ligne = (x: number, y: number, texte: string, ok: boolean, action: (tout: boolean) => string) => {
       const t = s.add.text(x, y, texte, { fontFamily: POLICE, fontSize: '14px', color: ok ? '#ffffff' : '#7d7466', backgroundColor: ok ? '#3d3022' : undefined, padding: { x: 6, y: 3 } });
       if (ok) t.setInteractive({ useHandCursor: true }).on('pointerdown', (p: Phaser.Input.Pointer) => { this.dire(action(p.event.shiftKey)); this.dessiner(); });
@@ -107,7 +108,7 @@ export class PanneauContenant {
     const titre = (x: number, texte: string) => this.c.add(s.add.text(x, y0 + 66, texte, { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
     const gauche = x0 + 16, droite = x0 + W / 2 + 8;
     titre(gauche, ct.poser || ct.poserOr ? 'Ton sac (clic : poser)' : 'Ton sac');
-    titre(droite, `${ct.nom} (clic : prendre)`);
+    if (ct.ouvert !== false) titre(droite, `${ct.nom} (clic : prendre)`);
     // Ton sac.
     let y = y0 + 90;
     const j = m.joueur, tien = [...new Set(j.fiche.sac.cases.filter((x) => x).map((x) => x!.id))];
@@ -118,7 +119,8 @@ export class PanneauContenant {
       ligne(gauche, y, `${o.icone} ${o.nom} ×${n}`, ct.poser && id !== 'poule', (tout) => poserDans(m, ct, id, tout ? n : 1));
       y += 28;
     }
-    // Ce qu'il garde.
+    // Ce qu'il garde (rien à voir chez quelqu'un à qui l'on donne).
+    if (ct.ouvert === false) { this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, 'E ou Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5)); return; }
     y = y0 + 90;
     const or = ct.oeufs(), objets = ct.objets();
     if (or > 0) { ligne(droite, y, `🥚 ${oeufs(or)}`, true, (tout) => prendreDans(m, ct, 'oeufs', tout ? or : 10)); y += 28; }
@@ -261,7 +263,7 @@ export class PanneauDialogue {
   /** Un groupe d'ordres ouvert (le joueur roi ou capitaine, V2). */
   private sous: Ordres | null = null;
   constructor(private s: Phaser.Scene, private m: Monde, readonly h: Habitant, private dire: (t: string) => void,
-    private ouvrir: (sorte: 'commercer' | 'ardoise', d: Dialogue) => void) {
+    private ouvrir: (sorte: 'commercer' | 'ardoise' | 'donner', d: Dialogue) => void) {
     this.c = s.add.container(0, 0).setDepth(50);
     this.d = parler(m, h);
     this.dessiner();
@@ -275,7 +277,8 @@ export class PanneauDialogue {
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x2b2116, 0.94).setOrigin(0).setStrokeStyle(2, 0xc9b98f));
     this.c.add(s.add.text(x0 + 14, y0 + 10, d.titre, { fontFamily: 'DejaVu Serif, serif', fontSize: '16px', color: '#f6d28a', fontStyle: 'bold' }));
     const lignes = [
-      `${d.place} · ${d.fait}`,
+      // (Sans répéter le lieu quand ce qu'il fait le dit déjà : « Le château · siège (Le château…) ».)
+      d.fait.includes(d.place) ? d.fait : `${d.place} · ${d.fait}`,
       `Traits : ${d.traits.length ? d.traits.join(', ') : 'rien de marquant'}`,
       d.avis,
       ...d.dit,

@@ -72,6 +72,9 @@ export function ici(m: Monde): Ici {
   const rs = reserveIci(m), et = sonEtalIci(m);
   const c = d ? deDepot(m, d) : rs ? deReserve(m, rs) : et ? deEtal(et) : null;
   if (c) return avec({ sorte: 'ouvrir', c }, texteContenant(c), !c.aMoi);
+  // Son poste dans sa boutique (un point précis) passe aussi avant l'ardoise (le tavernier à son comptoir).
+  const w = travailIci(m);
+  if (w?.sorte === 'boutique') return avec({ sorte: 'travailler' }, `E : travailler à ${w.b.nom} (avec tes collègues ; ta part de la caisse selon tes heures)`);
   const tav = taverneIci(m);
   if (tav) return avec({ sorte: 'ardoise', royaume: tav }, `E : lire l'ardoise${estLaLouee(m.horloge) ? " (c'est la louée : on peut prendre)" : ''}`);
   const ch: Chantier | null = chantierIci(m);
@@ -84,8 +87,6 @@ export function ici(m: Monde): Ici {
   if (abri) return avec({ sorte: 'dormirAbri' }, `E : dormir ici, à l'abri (${abri.nom} : gratuit, mieux que par terre)`);
   const b = boutiqueProche(m);
   if (b) return avec({ sorte: 'commercer', b }, `E : commercer (${b.nom}) · ouvert ${heuresDe(b)}`);
-  const w = travailIci(m);
-  if (w?.sorte === 'boutique') return avec({ sorte: 'travailler' }, `E : travailler à ${w.b.nom} (avec tes collègues ; ta part de la caisse selon tes heures)`);
   const rc = recolteIci(m);
   if (rc) return avec({ sorte: 'travailler' }, `E : travailler ici (récolter ${OBJETS[rc].nom}, ${aSaPlace(m) ? j.place!.nom : 'à la main, lentement'})`);
   // Rien pour E : ce qu'on peut faire d'autre (voler, frapper), sinon où l'on est.

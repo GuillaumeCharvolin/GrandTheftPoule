@@ -11,7 +11,12 @@ import { ajouter, compter, OBJETS, place, retirer, type IdObjet } from './objets
 import { crime } from './loi';
 import { aLaCharge, aMoi, saBoutique } from './propriete';
 import { REGLAGES } from './reglages';
-import { pluriel } from './mots';
+import { pluriel, pronom } from './mots';
+import type { Habitant } from './habitants';
+import { acte } from './relations';
+import { personne } from './societe';
+import { moi } from './joueur';
+import { PRIX_BASE } from './production';
 
 export interface Contenant {
   /** Ce qui l'identifie (une visite = un seul crime). */
@@ -24,6 +29,12 @@ export interface Contenant {
   poserOr: boolean;
   /** Un vol réveille un dormeur tout près (un coffre, une réserve). */
   bruit: number;
+  /** Ce qu'on y voit et qu'on peut y prendre (quelqu'un à qui l'on donne : rien ; le voler, c'est V, de dos). */
+  ouvert?: boolean;
+  /** Ce que dit le panneau, s'il le faut (donner à quelqu'un). */
+  explication?: string;
+  /** Après qu'on y a posé quelque chose (donner : il s'en souvient). */
+  apresPose?: (quoi: string, valeur: number) => void;
   objets(): [IdObjet, number][];
   oeufs(): number;
   sortir(id: IdObjet | 'oeufs', n: number): number;
@@ -82,6 +93,7 @@ const visites = new WeakMap<Monde, { cle: string; jusqua: number }>();
 /** Prendre dans un contenant : ce qui tient dans son sac (l'or : dans sa bourse). Rend un message. */
 export function prendreDans(m: Monde, c: Contenant, id: IdObjet | 'oeufs', n: number): string {
   const j = m.joueur;
+  if (c.ouvert === false) return 'On ne prend rien ici.';
   const k0 = id === 'oeufs' ? Math.min(n, c.oeufs()) : Math.min(n, place(j.fiche.sac, id), c.objets().find(([x]) => x === id)?.[1] ?? 0);
   if (k0 <= 0) return id === 'oeufs' ? 'Il n’y a pas d’or ici.' : 'Plus de place dans ton sac.';
   const k = c.sortir(id, k0);
@@ -103,13 +115,33 @@ export function poserDans(m: Monde, c: Contenant, id: IdObjet | 'oeufs', n: numb
     if (!c.poserOr) return 'On ne pose pas d’or ici.';
     const k = Math.min(n, j.fiche.bourse); if (k <= 0) return "Tu n'as pas d'or.";
     j.fiche.bourse -= k; c.entrer('oeufs', k);
-    return `Tu poses ${k} œufs d'or (${c.nom}).`;
+    c.apresPose?.(`${k} œufs d'or`, k);
+    return c.apresPose ? `Tu donnes ${k} œufs d'or à ${c.nom}.` : `Tu poses ${k} œufs d'or (${c.nom}).`;
   }
   if (!c.poser) return c.aMoi ? 'On ne pose rien ici.' : "Ce n'est pas à toi.";
   if (PAS_A_POSER.has(id)) return 'La poule reste avec toi.';
   const k0 = Math.min(n, compter(j.fiche.sac, id));
   const k = c.entrer(id, k0);
-  if (k <= 0) return 'C’est plein.';
+  if (k <= 0) return c.apresPose ? `${c.nom} n’a plus de place dans son sac.` : 'C’est plein.';
   retirer(j.fiche.sac, id, k);
-  return `Tu poses ${k} ${pluriel(OBJETS[id].nom, k)} (${c.nom}).`;
+  const quoi = `${k} ${pluriel(OBJETS[id].nom, k)}`;
+  c.apresPose?.(quoi, k * (PRIX_BASE[id] ?? 1));
+  return c.apresPose ? `Tu donnes ${quoi} à ${c.nom}.` : `Tu poses ${quoi} (${c.nom}).`;
+}
+
+/** Donner de la main à la main (l'audit, déc. 2026 : « rien à distance » le permet, rien ne le faisait) : quelqu'un devant soi reçoit ce
+ *  qu'on lui donne (à manger, de l'or, un outil) ; il s'en souvient (son avis monte selon ce que ça vaut, au plus le double d'un don de
+ *  nourriture). On ne prend rien chez lui ainsi (le voler : V, de dos). */
+export function dePersonne(m: Monde, h: Habitant): Contenant {
+  return {
+    cle: `personne:${h.p.id}`, nom: h.p.prenom, point: [h.x, h.y], aMoi: false, poser: true, poserOr: true, bruit: 0, ouvert: false,
+    explication: `Donner à ${h.p.prenom} (clic : 1, l'or par 10 · Maj + clic : tout) : ${pronom(h.p)} s'en souviendra.`,
+    objets: () => [], oeufs: () => 0,
+    sortir: () => 0,
+    entrer: (id, n) => { if (id === 'oeufs') { h.fiche.bourse += n; return n; } return ajouter(h.fiche.sac, id, Math.min(n, place(h.fiche.sac, id))); },
+    apresPose: (quoi, valeur) => {
+      const D = REGLAGES.relations.donner;
+      acte(m.societe.relations, personne(h), moi(m), Math.min(2 * D, Math.max(1, Math.round((D * valeur) / REGLAGES.economie.journee))), `tu lui as donné ${quoi}`);
+    },
+  };
 }

@@ -45,9 +45,11 @@ export function saBoutique(m: Monde): Boutique | null {
   return null;
 }
 
-/** Le foyer du joueur : sa maison, celle de son conjoint, et le logement de fonction de sa place (le château du roi, la caserne…).
+/** Le foyer du joueur : sa maison, là où vit son conjoint, et le logement de fonction de sa place (le château du roi, la caserne…).
  *  On y dort, la porte en est ouverte pour lui. */
 export function foyer(m: Monde): string[] {
-  const refs = [maisonA(m.societe, 'joueur')?.id, m.joueur.fiche.conjoint ? maisonA(m.societe, m.joueur.fiche.conjoint)?.id : undefined, m.joueur.place?.place.logement ?? undefined];
+  // (Là où vit son conjoint : sa maison, ou son logement de fonction, le château d'un noble.)
+  const cj = m.joueur.fiche.conjoint ? m.habitants.find((h) => h.p.id === m.joueur.fiche.conjoint && !h.fiche.mort) : undefined;
+  const refs = [maisonA(m.societe, 'joueur')?.id, cj ? maisonA(m.societe, cj.p.id)?.id ?? cj.p.maison : undefined, m.joueur.place?.place.logement ?? undefined];
   return refs.filter((x): x is string => !!x);
 }

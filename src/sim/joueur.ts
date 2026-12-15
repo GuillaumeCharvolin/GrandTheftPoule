@@ -181,7 +181,10 @@ export function lireArdoise(m: Monde, royaume: string): { commandes: Commande[];
 }
 
 /** Les métiers que le joueur peut prendre en v0.6 : ceux qui récoltent (il travaille en tenant E à sa place). */
-const METIERS_DU_JOUEUR = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'outilleur', 'armurier', 'garde'];
+/** Les places que le joueur peut prendre : celles qui récoltent, celles d'une boutique (il y est un collègue des PNJ : le tavernier compris),
+ *  le marchand (son étal), la garde. (L'audit, déc. 2026 : le marchand et le tavernier étaient « pas encore pour toi », alors que l'étal
+ *  du joueur et le travail en boutique existaient.) L'intendant, lui, lève l'impôt : pas encore jouable. */
+const METIERS_DU_JOUEUR = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'outilleur', 'armurier', 'tavernier', 'marchand', 'garde'];
 
 /** Pourquoi on ne peut pas prendre quelque chose sur l'ardoise (ou rien si l'on peut). */
 /** Une ligne de l'ardoise expliquée (décidé après les tests de déc. 2026 : « pas clair comment ça marche ») : ce que c'est, ce qu'on y
@@ -214,10 +217,12 @@ export function empechement(m: Monde, a: Annonce | Commande): string | null {
   if (!estLaLouee(m.horloge)) return 'on prend à la louée, de 7 h à 8 h';
   if ('objet' in a) return a.preneur ? 'déjà prise' : null;
   if (a.condition) return `il faut ${a.condition}`;
-  if (m.joueur.fiche.bourse < a.prix) return `il faut ${a.prix} œufs d'or`;
+  // Le marchand part avec de quoi acheter sa première marchandise (la règle des PNJ).
+  const capital = a.sorte === 'place' && a.place?.role === 'marchand' ? REGLAGES.vie.capitalMarchand : 0;
+  if (m.joueur.fiche.bourse < a.prix + capital) return `il faut ${a.prix + capital} œufs d'or${capital ? ` (dont ${capital} pour ta première marchandise)` : ''}`;
   if (a.sorte === 'maison') return maisonA(m.societe, 'joueur') ? 'tu as déjà une maison' : null;
   if (a.exige === 'une arme' && compter(m.joueur.fiche.sac, 'arme') === 0) return 'il faut une arme (une épée : la forge du port)';
-  if (!METIERS_DU_JOUEUR.includes(a.place!.role)) return 'pas encore pour toi (bientôt)';
+  if (!METIERS_DU_JOUEUR.includes(a.place!.role)) return a.place!.role === 'intendant' ? "l'intendance (lever l'impôt) n'est pas encore jouable" : 'pas une place pour toi';
   if (m.joueur.place) return 'tu as déjà une place';
   return null;
 }

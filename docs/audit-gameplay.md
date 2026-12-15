@@ -13,15 +13,16 @@
 | 6 | Achever un recherché ou celui qui vous avait attaqué n'était pas un crime. Le joueur garde qui faisait tomber un recherché ne l'arrêtait pas. | **Achever, c'est un meurtre**, sauf un ennemi en guerre (décidé). **Une seule façon d'arrêter** (`arreter`, loi.ts) : le garde PNJ et le joueur garde. |
 | 7 | E parlait à quelqu'un dans son dos plutôt que d'agir sur ce qu'on regardait (le coffre devant soi). | On ne parle qu'à quelqu'un **devant soi**. |
 | 8 | Des textes périmés : les traits « (bientôt : le combat) » alors qu'ils agissent déjà ; « a été ruiné : négocie mieux » (ce n'est pas codé) ; la caserne disait « les recherchés : personne (bientôt) » ; le carnet promettait « bientôt » l'adoubement (il existe). | Chaque texte dit ce qui est vrai ; la caserne donne la vraie liste des recherchés. |
+| 9 | Le joueur marchand (son étal) et le joueur tavernier existaient dans le code, mais l'ardoise disait « pas encore pour toi » : inaccessibles en jeu. | Ce sont des places pour le joueur (le marchand part avec de quoi acheter sa marchandise : la règle des PNJ ; le tavernier est un collègue, et la taverne est son logement). L'intendant dit pourquoi pas encore. |
+| 10 | Marié, ton conjoint ne venait jamais vivre chez toi. | **La famille suit la maison** (la règle des couples PNJ) : on vit dans la meilleure des deux ; un logement de fonction reste celui de son titulaire ; ton foyer est là où vit ton conjoint. |
+| 11 | Rien ne se donnait de la main à la main (à manger à qui a faim, de l'or). | **Donner** (dialogue : 🎁) : le même panneau, où l'on ne fait que poser ; il s'en souvient (selon ce que ça vaut). |
+| 12 | Dans la taverne, E ouvrait toujours l'ardoise (tout le bâtiment) : un tavernier à son comptoir ne pouvait pas travailler. Le dialogue répétait le lieu. | Un point précis (son poste, un coffre) passe avant ce qui couvre tout un bâtiment ; le lieu n'est plus répété. |
 
 ## Restent (notés, pas encore faits : à décider ou plus gros)
-- **Marié, le conjoint PNJ ne vient pas vivre avec toi** (« la famille suit la maison » vaut pour les PNJ, pas encore pour le joueur).
-- **L'ardoise montre des places que le joueur ne peut jamais prendre** (« pas encore pour toi » : marchand de place, tavernier, intendant…).
-- **On ne peut rien donner de la main à la main à un PNJ** (de la nourriture à qui a faim, de l'argent) : la règle « rien à distance » le permettrait.
+- **L'intendant** : pas encore jouable (il lève l'impôt, tient le trésor).
 - **On ne peut pas agrandir sa propre maison** (les chantiers sont aux rois).
 - **Le carnet ne suit pas la poule** (qui la tient : on ne le sait pas) — avec le grand chantier du carnet.
 - **Seul le joueur fouille les réserves et les coffres** (pas les PNJ voleurs).
-- Le dialogue répète parfois le lieu (« Le château · siège (Le château…) »).
 
 ## Tests
 `tests/tronc.test.ts` (à qui c'est ; achever et arrêter ; le collègue) ; scénarios `roi-tresor`, `collegue`, `maison`, `tresor`.

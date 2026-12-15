@@ -25,7 +25,7 @@ import { ordresPour, type Ordres } from './ordres';
 /** (L'audit, déc. 2026 : quelqu'un dans son dos passait avant le coffre qu'on regardait ; on ne parle qu'à qui est devant soi.) */
 export const pnjProche = (m: Monde): Habitant | null => { const h = quiEstDevant(m, REGLAGES.porteeAction + 0.1, true); return h && peutVoir(m, h) ? h : null; };
 
-interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'pardon' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' }
+interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'donner' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'pardon' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' }
 export interface Dialogue {
   h: Habitant; titre: string; place: string; traits: string[]; avis: string; fait: string; dit: string[]; actions: ActionDialogue[];
   boutique: Boutique | null;
@@ -70,6 +70,8 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   const b = sienne && Math.hypot(sienne.point[0] - m.joueur.x, sienne.point[1] - m.joueur.y) < 2 ? sienne : null;
   if (sienne) actions.push({ texte: `Commercer (${sienne.nom})`, raison: !b ? 'pas ici : à sa boutique' : !ouverte(sienne) ? "la boutique n'est pas ouverte" : null, sorte: 'commercer' });
   if (taverneIci(m)) actions.push({ texte: "Lire l'ardoise", raison: null, sorte: 'ardoise' });
+  // Donner de la main à la main (l'audit, déc. 2026) : à manger, de l'or, un objet.
+  actions.push({ texte: `🎁 Donner quelque chose à ${h.p.prenom}`, raison: m.joueur.fiche.bourse <= 0 && !m.joueur.fiche.sac.cases.some((c) => c && c.id !== 'poule') ? "tu n'as rien à donner" : null, sorte: 'donner' });
   if (h.p.role === 'tavernier') {
     const tav = m.economie.boutiques.find((x) => x.id === TAVERNES[h.p.royaume]);
     const prix = tav ? prixVente(m.economie, tav, 'biere') : 10;

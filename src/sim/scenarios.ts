@@ -12,7 +12,7 @@ import type { Habitant } from './habitants';
 import { unPas, type Monde } from './monde';
 import { ajouter, compter, retirer } from './objets';
 import { depotIci, lirePanneau, porteFermee, recolteIci, travailIci, utiliserDepot } from './joueur';
-import { deReserve } from './contenants';
+import { dePersonne, deReserve, poserDans } from './contenants';
 import { devenir } from './ordres';
 import { depotDeLaPoule, donner } from './poule';
 import { REGLAGES } from './reglages';
@@ -517,6 +517,22 @@ export const SCENARIOS: Scenario[] = [
       return null;
     },
     promet: { quoi: 'on peut travailler à sa boutique', heures: 1, vrai: (m) => travailIci(m)?.sorte === 'boutique' },
+  },
+  {
+    id: 'donner', titre: 'Donner de la main à la main', systeme: 'joueur.md',
+    observer: [
+      "Tu as trois pains et 50 œufs d'or ; quelqu'un est devant toi. E : lui parler, puis « 🎁 Donner quelque chose ».",
+      "Clic sur un pain (ou l'or, par 10) : il passe dans son sac ; il s'en souvient (son avis sur toi monte, selon ce que ça vaut). Un affamé mangera ton pain.",
+      "On ne prend rien ainsi : voler, c'est V, de dos.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 12);
+      const h = vivant(m, (x) => x.p.role === 'journalier' && x.intention?.sorte !== 'dort')!;
+      m.joueur.x = h.x - h.regard[0] * 0.3; m.joueur.y = h.y - h.regard[1] * 0.3; m.joueur.regard = [h.regard[0], h.regard[1]]; m.joueur.enHaut = null;
+      ajouter(m.joueur.fiche.sac, 'pain', 3); m.joueur.fiche.bourse += 50;
+      return h.p.id;
+    },
+    promet: { quoi: 'on peut lui donner quelque chose', heures: 1, vrai: (m, id) => { const h = m.habitants.find((x) => x.p.id === id); return !!h && poserDans(m, dePersonne(m, h), 'pain', 1).startsWith('Tu donnes'); } },
   },
   {
     id: 'decouverte', titre: 'La carte qui se découvre : un panneau, un camp caché', systeme: 'monde.md',

@@ -9,6 +9,7 @@ import type { Monde } from './monde';
 import { REGLAGES } from './reglages';
 import { acte, avisDe } from './relations';
 import { donnerPlaceAuJoueur, maisonA, personne, type Place } from './societe';
+import { emmenager } from './societe/commun';
 import { lireHeure } from './temps';
 
 const vivants = (m: Monde) => m.habitants.filter((h) => !h.fiche.mort);
@@ -50,10 +51,15 @@ export function marier(m: Monde, h: Habitant): string {
   const non = mariageImpossible(m, h);
   if (non) return `Impossible : ${non}.`;
   h.fiche.conjoint = 'joueur'; m.joueur.fiche.conjoint = h.p.id;
+  // La famille suit la maison (la règle des couples PNJ, `couples`) : on vit dans la meilleure des deux ; un logement de fonction (le
+  // château d'un noble) reste celui de son titulaire. (Avant l'audit, déc. 2026 : le conjoint du joueur ne venait jamais vivre chez lui.)
+  const mj = maisonA(m.societe, 'joueur'), mh = maisonA(m.societe, h.p.id), fonction = m.societe.maisons.find((x) => x.id === h.p.maison)?.fonction;
+  const chezToi = !!mj && !fonction && (!mh || mj.stade > mh.stade);
+  if (chezToi) emmenager(m.societe, m.habitants, h, mj!.id);
   acte(m.societe.relations, personne(h), { id: 'joueur', traits: m.joueur.fiche.traits }, 20, 'vous êtes mariés');
   const royal = h.p.role === 'noblesse' && (h.p.grade === 'roi' || h.p.grade === 'héritier');
   noter(m, `le naufragé épouse ${nom(h)}${royal ? ' : il entre dans la famille royale' : ''}`);
-  return `Tu épouses ${nom(h)}.${royal ? ` Tu entres dans la famille royale (${h.p.royaume}) : si ${pronom(h.p)} règne et meurt sans héritier, la couronne te revient.` : ''}`;
+  return `Tu épouses ${nom(h)}${chezToi ? ` : ${pronom(h.p)} vient vivre chez toi (${mj!.nom})` : ` : tu es chez toi chez ${pronom(h.p) === 'elle' ? 'elle' : 'lui'} aussi`}.${royal ? ` Tu entres dans la famille royale (${h.p.royaume}) : si ${pronom(h.p)} règne et meurt sans héritier, la couronne te revient.` : ''}`;
 }
 
 /** Vaincre un chef de bande (un haut fait). */

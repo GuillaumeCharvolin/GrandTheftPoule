@@ -13,7 +13,7 @@ import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
 import { oeufs, PanneauArdoise, PanneauChoix, PanneauListe, PanneauContenant, PanneauDialogue, PanneauEchange, PanneauFabriquer, PanneauSac } from './panneaux';
-import type { Contenant } from '../sim/contenants';
+import { dePersonne, type Contenant } from '../sim/contenants';
 import { fuir, seRendre } from '../sim/loi';
 import { repondreEmbuscade } from '../sim/bandes';
 import type { Habitant } from '../sim/habitants';
@@ -299,6 +299,7 @@ export class HudScene extends Phaser.Scene {
     this.dialogue = new PanneauDialogue(this, this.monde, h, (t) => this.dire(t), (sorte, d) => {
       if (sorte === 'commercer' && d.boutique) this.ouvrirEchange(d.boutique);
       if (sorte === 'ardoise') { const r = taverneIci(this.monde); if (r) this.ouvrirArdoise(r); }
+      if (sorte === 'donner') this.ouvrirContenant(dePersonne(this.monde, h));
     });
   }
 

@@ -22,7 +22,7 @@
 - **Suite** : l'utilisateur rejoue ; puis les nouveautés (ci-dessous).
 
 ## L'audit du jeu côté joueur (14/12) : FAIT, en ligne (`docs/audit-gameplay.md`)
-- À qui c'est, un seul panneau pour les contenants, le foyer, le collègue en boutique, achever = meurtre, E devant soi, les saisies, les textes. **Restent** (notés dans l'audit) : le conjoint qui vient vivre avec soi, les places jamais pour le joueur, donner de la main à la main, agrandir sa maison.
+- À qui c'est, un seul panneau pour les contenants, le foyer, le collègue en boutique, achever = meurtre, E devant soi, les saisies, les textes ; puis (15/12) le marchand et le tavernier jouables, le conjoint qui vient vivre chez soi, donner de la main à la main. **Restent** (notés dans l'audit) : l'intendant jouable, agrandir sa maison, les PNJ qui fouillent les coffres.
 - **Les grands chantiers suivants** (dit par l'utilisateur, 14/12) : **le carnet et les informations**, puis peut-être **les graphismes et des retouches de la carte**, puis **l'économie** ; alors **la v1**.
 
 ## Ensuite (décidé par l'utilisateur, avant l'audit complet : l'ordre sera peut-être revu)

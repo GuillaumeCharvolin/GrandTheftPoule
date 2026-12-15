@@ -1,0 +1,47 @@
+// Où aller ensuite (le carnet, page « Moi », déc. 2026 : « la page Moi n'est pas claire du tout ») : deux ou trois prochaines étapes
+// concrètes, tirées de l'état du joueur, chacune avec ce qu'il faut faire. Ce n'est pas un manuel : ce sont les règles du jeu,
+// appliquées à sa situation (ce qui presse d'abord : être recherché, la faim, la fatigue ; puis gagner sa vie, se loger, monter).
+import type { Monde } from './monde';
+import { annonces, maisonA } from './societe';
+import { commandesDuJoueur, empechement } from './joueur';
+import { compter, OBJETS } from './objets';
+import { pluriel } from './mots';
+import { REGLAGES } from './reglages';
+import { lireHeure } from './temps';
+import { ROYAUMES_DE_LA_CARTE } from './lieux';
+
+export interface Etape { titre: string; comment: string }
+
+export function prochainesEtapes(m: Monde, n = 3): Etape[] {
+  const j = m.joueur, f = j.fiche, E: Etape[] = [], jour = lireHeure(m.horloge).jour, L = REGLAGES.loi;
+  // Ce qui presse.
+  for (const [r, k] of Object.entries(f.etoiles)) {
+    if (k >= 3) E.push({ titre: `Tu es banni (${r})`, comment: 'les gardes te poursuivent à vue. Seul le roi peut te pardonner : va lui parler, s’il t’apprécie assez.' });
+    else if (k > 0) E.push({ titre: `Tu es recherché (${r}, ${'★'.repeat(k)})`, comment: `un garde te sommera de te rendre (on te prend ce que tu portes). Sinon, sans nouvelle faute, une étoile tombe tous les ${L.joursPourOublier} jours.` });
+  }
+  if (f.faim < 35) E.push({ titre: f.faim <= 0 ? 'Tu meurs de faim' : 'Tu as faim', comment: 'R : manger ce que tu portes. Sinon, achète à manger (la taverne, le marché, les marchands). Six jours le ventre vide, et l’on en meurt.' });
+  if (f.fatigue < REGLAGES.fatigue.seuil) E.push({ titre: 'Tu es fatigué', comment: `dors : chez toi (gratuit), à la taverne (${REGLAGES.vie.prixLit} œufs d'or), dans un abri, ou par terre (N). Fatigué, tu récoltes, marches et frappes moins bien.` });
+  // Ce qu'on a promis.
+  for (const c of commandesDuJoueur(m)) {
+    const a = compter(f.sac, c.objet), manque = Math.max(0, c.n - a);
+    E.push({ titre: `Livrer ${c.n} ${pluriel(OBJETS[c.objet].nom, c.n)} à ${c.boutique.nom}`, comment: `${manque ? `il t’en manque ${manque} (récolte-les à la main, ou achète-les)` : 'tu les as : va les livrer (E : commercer → livrer)'}, avant la fin du jour ${c.echeance}.` });
+  }
+  // Gagner sa vie.
+  const toutes = ROYAUMES_DE_LA_CARTE.flatMap((r) => annonces(m.societe, r, jour));
+  if (!j.place) {
+    const pl = toutes.filter((a) => a.sorte === 'place' && !empechement(m, a, false)).sort((a, b) => a.prix - b.prix)[0];
+    if (pl) E.push({ titre: `Prendre une place : ${pl.texte}`, comment: `${pl.prix ? `${pl.prix} œufs d'or, ` : ''}à la louée (7 h-8 h, l’ardoise de la taverne, ${pl.royaume === 'hors' ? 'au comptoir' : pl.royaume}). Une place, c’est un travail régulier.` });
+    else E.push({ titre: 'Gagner tes premiers œufs d’or', comment: 'à l’ardoise de la taverne (7 h-8 h), de petites commandes faisables à la main ; ou récolte à la main (E : du bois en forêt, des herbes) et vends à qui en achète. Une place demande souvent un peu d’or.' });
+  }
+  // Se loger.
+  if (!maisonA(m.societe, 'joueur')) {
+    const ma = toutes.filter((a) => a.sorte === 'maison').sort((a, b) => a.prix - b.prix)[0];
+    if (ma) E.push({ titre: 'Une maison à toi', comment: `${ma.texte} : ${ma.prix} œufs d'or${f.bourse < ma.prix ? ` (il t’en manque ${ma.prix - f.bourse})` : ' (tu les as : à la louée)'}. On y dort gratuitement, et un coffre garde tes affaires.` });
+  }
+  // Monter.
+  const pl = j.place?.place;
+  if (pl?.role === 'garde') E.push({ titre: 'Monter en grade', comment: 'le grade au-dessus du tien, quand il se libère : la garde monte d’une marche (le capitaine choisit).' });
+  if (pl?.role !== 'noblesse') E.push({ titre: 'Entrer à la cour', comment: f.hautsFaits.length ? 'tu as un haut fait : parle à un roi qui t’apprécie, et demande-lui de t’adouber.' : 'il faut un haut fait (rendre la poule à son roi, vaincre un chef de bande), puis qu’un roi t’apprécie assez pour t’adouber.' });
+  else if (pl.grade === 'chevalier') E.push({ titre: 'Le trône', comment: 'la couronne passe au roi, puis à l’héritier, au conjoint, enfin au chevalier que la cour préfère. Ou par le mariage, ou par la force (un meurtre vu, c’est le bannissement).' });
+  return E.slice(0, n);
+}

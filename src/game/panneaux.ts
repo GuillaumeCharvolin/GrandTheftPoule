@@ -3,8 +3,8 @@ import { REGLAGES } from '../sim/reglages';
 import Phaser from 'phaser';
 import type { Boutique } from '../sim/economie';
 import { type Monde } from '../sim/monde';
-import { boire, acheterJoueur, commandesDuJoueur, expliquer, fabriquer, recettesDuJoueur, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur } from '../sim/joueur';
-import { compter, meilleurOutil } from '../sim/objets';
+import { acheterJoueur, commandesDuJoueur, expliquer, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur } from '../sim/joueur';
+import { compter } from '../sim/objets';
 import { estLaLouee, lireHeure } from '../sim/temps';
 import { apprendreAuLieu, demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
 import { demanderPardon } from '../sim/loi';
@@ -12,8 +12,8 @@ import { rendrePoule, vendrePoule } from '../sim/poule';
 import type { Ordres } from '../sim/ordres';
 import { adouber, marier } from '../sim/cour';
 import type { Habitant } from '../sim/habitants';
-import { capaciteDAchat, manger } from '../sim/economie';
-import { capacite, OBJETS, type IdObjet } from '../sim/objets';
+import { capaciteDAchat } from '../sim/economie';
+import { OBJETS, type IdObjet } from '../sim/objets';
 import { poserDans, prendreDans, type Contenant } from '../sim/contenants';
 
 const POLICE = 'DejaVu Sans, sans-serif';
@@ -209,54 +209,6 @@ export class PanneauArdoise {
 }
 
 /** Le sac (touche I) : les cases et leurs piles ; clic sur un plat : le manger. */
-export class PanneauSac {
-  private c: Phaser.GameObjects.Container;
-  constructor(private s: Phaser.Scene, private m: Monde, private dire: (t: string) => void) {
-    this.c = s.add.container(0, 0).setDepth(50);
-    this.dessiner();
-  }
-  fermer(): void { this.c.destroy(); }
-  dessiner(): void {
-    const { s, m } = this, sac = m.joueur.fiche.sac;
-    this.c.removeAll(true);
-    const cols = 6, cote = 58, gap = 6, rangs = Math.ceil(capacite(sac.taille) / cols);
-    const W = cols * (cote + gap) + 40, H = rangs * (cote + gap) + 132;
-    const x0 = (s.scale.width - W) / 2, y0 = (s.scale.height - H) / 2;
-    const noms: Record<string, string> = { poches: 'tes poches', besace: 'ta besace', sac: 'ton sac', sac_marchand: 'ton sac de marchand' };
-    this.c.add(s.add.rectangle(x0, y0, W, H, 0x2b2116, 0.94).setOrigin(0).setStrokeStyle(2, 0xc9b98f));
-    this.c.add(s.add.text(x0 + 16, y0 + 12, `Le sac : ${noms[sac.taille]} (${capacite(sac.taille)} cases)`, { fontFamily: 'DejaVu Serif, serif', fontSize: '17px', color: '#f6d28a', fontStyle: 'bold' }));
-    this.c.add(s.add.text(x0 + 16, y0 + 40, `🥚 ${oeufs(m.joueur.fiche.bourse)} (la bourse : les œufs d'or ne prennent pas de place)`, { fontFamily: POLICE, fontSize: '13px', color: '#fff' }));
-    // Ce qu'on a en main (après les tests de la V2 : « comment équiper un outil ? ») : le meilleur outil du sac, et l'épée.
-    const pal = meilleurOutil(sac), outil = (['', 'outil', 'outil_pierre', 'outil_fer'] as const)[pal];
-    const epee = compter(sac, 'arme') > 0 ? `🗡 épée (encore ~${m.joueur.fiche.arme} coups)` : '🗡 pas d\'épée (à mains nues)';
-    this.c.add(s.add.text(x0 + 16, y0 + 60, `Équipé : ${outil ? `${OBJETS[outil].icone} ${OBJETS[outil].nom} (le meilleur de ton sac : tu t'en sers tout seul)` : '✋ pas d\'outil (à la main, lentement)'} · ${epee}`, { fontFamily: POLICE, fontSize: '12px', color: '#d8c9a8', wordWrap: { width: W - 32 } }));
-    sac.cases.forEach((c, i) => {
-      const x = x0 + 20 + (i % cols) * (cote + gap), y = y0 + 90 + Math.floor(i / cols) * (cote + gap);
-      const r = s.add.rectangle(x, y, cote, cote, 0x4a3d2c).setOrigin(0).setStrokeStyle(3, i < 6 ? 0xc9b98f : 0x6b5b3e);
-      this.c.add(r);
-      if (!c) return;
-      const o = OBJETS[c.id];
-      this.c.add(s.add.text(x + cote / 2, y + cote / 2 - 4, o.icone, { fontSize: '26px' }).setOrigin(0.5));
-      this.c.add(s.add.text(x + cote - 4, y + cote - 2, String(c.n), { fontFamily: POLICE, fontSize: '13px', color: '#fff', stroke: '#000', strokeThickness: 3 }).setOrigin(1, 1));
-      r.setInteractive({ useHandCursor: !!o.nourrit }).on('pointerdown', () => {
-        if (!o.nourrit) { this.dire(`${o.icone} ${o.nom} (${c.n} sur ${o.pile} par case)`); return; }
-        // La bière, on la boit (moins fatigué ; décidé après les tests de la V2).
-        if (c.id === 'biere') { this.dire(boire(m)); this.dessiner(); return; }
-        const avant = c.id;
-        // On mange d'abord ce sur quoi on a cliqué.
-        const autres = m.joueur.fiche.sac.cases.map((x) => x);
-        m.joueur.fiche.sac.cases = m.joueur.fiche.sac.cases.map((x) => (x && x.id === avant ? x : null));
-        const mange = manger(m.joueur.fiche);
-        m.joueur.fiche.sac.cases = autres.map((x) => (x && x.n > 0 ? x : null));
-        this.dire(mange ? `Tu manges : ${OBJETS[mange].nom}.` : '');
-        this.dessiner();
-      });
-    });
-    this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, 'I ou Échap : fermer · clic sur un plat : le manger · sur une bière : la boire', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
-  }
-}
-
-/** Parler à quelqu'un : en bas de l'écran, le PNJ reste visible dans le monde. */
 export class PanneauDialogue {
   private c: Phaser.GameObjects.Container;
   private d: Dialogue;
@@ -315,32 +267,6 @@ export class PanneauDialogue {
 }
 
 /** Fabriquer (touche F, v0.8) : une liste de recettes (décidé) ; tout le monde peut tout faire, lentement ; à son atelier, le spécialiste va plus vite. */
-export class PanneauFabriquer {
-  private c: Phaser.GameObjects.Container;
-  constructor(private s: Phaser.Scene, private m: Monde, private dire: (t: string) => void, private fermerTout: () => void) {
-    this.c = s.add.container(0, 0).setDepth(50);
-    this.dessiner();
-  }
-  fermer(): void { this.c.destroy(); }
-  dessiner(): void {
-    const { s, m } = this;
-    this.c.removeAll(true);
-    const liste = recettesDuJoueur(m);
-    const W = 720, H = 90 + liste.length * 30, x0 = (s.scale.width - W) / 2, y0 = Math.max(10, (s.scale.height - H) / 2);
-    this.c.add(s.add.rectangle(x0, y0, W, H, 0x2b2116, 0.95).setOrigin(0).setStrokeStyle(2, 0xc9b98f));
-    this.c.add(s.add.text(x0 + 16, y0 + 12, 'Fabriquer', { fontFamily: 'DejaVu Serif, serif', fontSize: '18px', color: '#f6d28a', fontStyle: 'bold' }));
-    this.c.add(s.add.text(x0 + 16, y0 + 38, "Tout le monde peut tout faire, lentement ; à ton atelier (ta place), tu vas plus vite.", { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }));
-    liste.forEach((x, i) => {
-      const o = OBJETS[x.r.sortie], ent = Object.entries(x.r.entrees).map(([id, n]) => `${n} ${OBJETS[id as IdObjet].icone}`).join(' + ');
-      const t = s.add.text(x0 + 16, y0 + 62 + i * 30, `${o.icone} ${o.nom} ← ${ent} · ${x.heures} h (${x.r.metier})${x.manque ? `   (${x.manque})` : ''}`, { fontFamily: POLICE, fontSize: '13px', color: x.manque ? '#7d7466' : '#fff', backgroundColor: x.manque ? undefined : '#3d3022', padding: { x: 6, y: 3 } });
-      if (!x.manque) t.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.dire(fabriquer(m, i)); this.fermerTout(); });
-      this.c.add(t);
-    });
-    this.c.add(s.add.text(x0 + W / 2, y0 + H - 16, 'F ou Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
-  }
-}
-
-/** Un choix pressant : un garde te somme de te rendre ; des bandits te barrent la route. */
 export class PanneauChoix {
   private c: Phaser.GameObjects.Container;
   constructor(s: Phaser.Scene, titre: string, texte: string, choix: { texte: string; faire: () => void }[]) {

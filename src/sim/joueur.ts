@@ -213,8 +213,9 @@ export function expliquer(m: Monde, a: Annonce | Commande): { titre: string; gai
 }
 const oeufs = (n: number): string => `${n} œuf${n > 1 ? 's' : ''} d'or`;
 
-export function empechement(m: Monde, a: Annonce | Commande): string | null {
-  if (!estLaLouee(m.horloge)) return 'on prend à la louée, de 7 h à 8 h';
+/** `maintenant` : faux pour savoir si c'est possible en soi (à la prochaine louée), sans regarder l'heure. */
+export function empechement(m: Monde, a: Annonce | Commande, maintenant = true): string | null {
+  if (maintenant && !estLaLouee(m.horloge)) return 'on prend à la louée, de 7 h à 8 h';
   if ('objet' in a) return a.preneur ? 'déjà prise' : null;
   if (a.condition) return `il faut ${a.condition}`;
   // Le marchand part avec de quoi acheter sa première marchandise (la règle des PNJ).

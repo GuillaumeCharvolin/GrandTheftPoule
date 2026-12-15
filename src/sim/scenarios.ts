@@ -535,6 +535,27 @@ export const SCENARIOS: Scenario[] = [
     promet: { quoi: 'on peut lui donner quelque chose', heures: 1, vrai: (m, id) => { const h = m.habitants.find((x) => x.p.id === id); return !!h && poserDans(m, dePersonne(m, h), 'pain', 1).startsWith('Tu donnes'); } },
   },
   {
+    id: 'carnet', titre: 'Le carnet : tout au même endroit', systeme: 'joueur.md',
+    observer: [
+      "Tu as déjà rencontré une trentaine de personnes. Le carnet regroupe tout ; chaque onglet a sa touche : Moi [Tab] · Sac [I] · Fabriquer [F] · Carte [M] · Commandes [C] · Les gens [G] · Le savoir [K].",
+      "Dans le carnet : Q / D changent de page ; les flèches choisissent (une case, une recette, un endroit de la carte, une personne) ; Z / S zooment ; E agit (manger, fabriquer).",
+      "Les gens [G] : ceux que tu as rencontrés, par royaume, et en gris les personnages importants que tu ne connais pas encore ; les liens sont vrais (amis, proches, couple, ennemis).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 10);
+      const c = m.joueur.carnet, par: Record<string, number> = {};
+      for (const h of m.habitants) {
+        const g = h.p.role === 'bandit' ? h.p.maison : h.p.royaume;
+        if (h.fiche.mort || (par[g] ?? 0) >= (h.p.role === 'bandit' ? 2 : 9)) continue;
+        par[g] = (par[g] ?? 0) + 1;
+        c.gens.set(h.p.id, { id: h.p.id, rencontre: 'jour 1 (scénario)', traits: [...h.fiche.traits], vueLe: 'jour 1' });
+      }
+      ajouter(m.joueur.fiche.sac, 'pain', 3); ajouter(m.joueur.fiche.sac, 'buche', 5); ajouter(m.joueur.fiche.sac, 'outil', 1);
+      return null;
+    },
+    promet: { quoi: 'le carnet connaît des gens', heures: 1, vrai: (m) => m.joueur.carnet.gens.size >= 20 },
+  },
+  {
     id: 'decouverte', titre: 'La carte qui se découvre : un panneau, un camp caché', systeme: 'monde.md',
     observer: [
       "Tu es devant un panneau. E pour le lire : sa grande zone s'inscrit sur ta carte (Tab, ou M), avec les routes qui y passent.",

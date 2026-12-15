@@ -12,12 +12,12 @@ import { abriIci, pourquoiLent, reperesDuRole, travailIci, commencerTravail, est
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
-import { oeufs, PanneauArdoise, PanneauChoix, PanneauListe, PanneauContenant, PanneauDialogue, PanneauEchange, PanneauFabriquer, PanneauSac } from './panneaux';
+import { oeufs, PanneauArdoise, PanneauChoix, PanneauListe, PanneauContenant, PanneauDialogue, PanneauEchange } from './panneaux';
 import { dePersonne, type Contenant } from '../sim/contenants';
 import { fuir, seRendre } from '../sim/loi';
 import { repondreEmbuscade } from '../sim/bandes';
 import type { Habitant } from '../sim/habitants';
-import { PanneauCarnet } from './carnet';
+import { PanneauCarnet, type Page } from './carnet';
 import { nomTrait } from '../sim/traits';
 import { REGLAGES } from '../sim/reglages';
 import { NOMS_SOL, solA } from '../sim/terrain';
@@ -46,11 +46,9 @@ export class HudScene extends Phaser.Scene {
   private journal: { t: string; jusqua: number }[] = [];
   echange?: PanneauEchange;
   contenant?: PanneauContenant;
-  sac?: PanneauSac;
   ardoise?: PanneauArdoise;
   dialogue?: PanneauDialogue;
   carnet?: PanneauCarnet;
-  fabrique?: PanneauFabriquer;
   choix?: PanneauChoix;
   /** N : attendre (comme le MVP). */
   attente?: PanneauChoix;
@@ -85,7 +83,7 @@ export class HudScene extends Phaser.Scene {
     this.action = this.add.text(0, 0, '', { ...boite, fontSize: '14px' }).setOrigin(0.5, 1);
     this.mort = this.add.text(0, 0, '☠ Tu es mort.\n\nN : recommencer la journée (depuis la sauvegarde de l\'aube)', { fontFamily: SERIF, fontSize: '28px', color: '#ffffff', backgroundColor: 'rgba(20,8,8,0.85)', align: 'center', padding: { x: 30, y: 20 } }).setOrigin(0.5).setDepth(50).setVisible(false);
     this.messages = this.add.text(12, 0, '', { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', backgroundColor: 'rgba(30,24,16,0.6)', padding: { x: 8, y: 4 } }).setOrigin(0, 1);
-    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir (travailler, récolter) · V : voler (de dos) · Espace : frapper · I : le sac · F : fabriquer · Tab : le carnet · M : la carte · N : attendre · P : pause · F2 : triche',
+    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir · V : voler (de dos) · Espace : frapper · R : manger · le carnet : Tab (moi) · I (sac) · F (fabriquer) · M (carte) · C (commandes) · G (les gens) · K (le savoir) · N : attendre · P : pause · F2 : triche',
       { fontFamily: POLICE, fontSize: '12px', color: '#f3ecd9', backgroundColor: 'rgba(30,24,16,0.55)', padding: { x: 8, y: 4 } }).setOrigin(1, 1);
     this.triche = this.add.text(0, 12, '', { ...boite, fontSize: '13px', color: '#f6d28a' }).setOrigin(1, 0).setVisible(false);
     this.fiche = this.add.text(12, 0, '', { ...boite, fontSize: '13px', wordWrap: { width: 560 } }).setOrigin(0, 1).setVisible(false);
@@ -94,30 +92,25 @@ export class HudScene extends Phaser.Scene {
     this.encadre = this.add.text(12, 0, sc ? [`🧪 Scénario : ${sc.titre}`, ...sc.observer.map((l) => `• ${l}`), '(F2 puis L : les autres scénarios)'].join('\n') : '',
       { fontFamily: POLICE, fontSize: '13px', color: '#f3ecd9', backgroundColor: 'rgba(20,40,30,0.82)', padding: { x: 10, y: 8 }, wordWrap: { width: 520 } }).setVisible(!!sc).setDepth(5);
     const kb = this.input.keyboard!;
-    kb.on('keydown-I', () => { if (this.sac) this.fermerPanneaux(); else { this.fermerPanneaux(); this.sac = new PanneauSac(this, this.monde, (t) => this.dire(t)); } });
+    // Le carnet (déc. 2026, décidé : « tout dans le carnet ») : chaque touche l'ouvre à sa page ; la même touche le referme.
+    kb.on('keydown-I', () => this.ouvrirCarnet('Sac'));
+    kb.on('keydown-C', () => this.ouvrirCarnet('Commandes'));
+    kb.on('keydown-G', () => this.ouvrirCarnet('Les gens'));
+    kb.on('keydown-K', () => this.ouvrirCarnet('Le savoir'));
     // Échap : fermer ce qui est ouvert ; sinon, la pause (P aussi).
     kb.on('keydown-ESC', () => { if (this.panneauOuvert && !this.pause) this.fermerPanneaux(); else this.basculerPause(); });
     kb.on('keydown-P', () => this.basculerPause());
     // M : la grande carte (ce qu'on a découvert) ; en triche, toute l'île (plus bas).
-    kb.on('keydown-M', () => {
-      if (this.monde.triche.actif) return;
-      if (this.carnet) { this.fermerPanneaux(); return; }
-      this.fermerPanneaux(); this.texteCarte();
-      this.carnet = new PanneauCarnet(this, this.monde, 'carte', PAS_CARTE, 'La carte', true);
-    });
+    kb.on('keydown-M', () => { if (!this.monde.triche.actif) this.ouvrirCarnet('Carte'); });
     // Les chiffres : choisir dans le menu ouvert, sans la souris (après les tests de la V2).
     kb.on('keydown', (ev: KeyboardEvent) => {
       if (!/^[0-9]$/.test(ev.key) || this.scenarios || (!this.panneauOuvert && !this.choix)) return;
       const choix = this.choixDuMenu()[(Number(ev.key) + 9) % 10];
       if (choix) choix.emit('pointerdown');
     });
-    kb.on('keydown-F', () => { if (this.fabrique) this.fermerPanneaux(); else { this.fermerPanneaux(); this.fabrique = new PanneauFabriquer(this, this.monde, (t) => this.dire(t), () => this.fermerPanneaux()); } });
+    kb.on('keydown-F', () => this.ouvrirCarnet('Fabriquer'));
     kb.addCapture('TAB');
-    kb.on('keydown-TAB', () => {
-      if (this.carnet) { this.carnet.ongletSuivant(); return; }
-      this.fermerPanneaux(); this.texteCarte();
-      this.carnet = new PanneauCarnet(this, this.monde, 'carte', PAS_CARTE);
-    });
+    kb.on('keydown-TAB', () => { if (this.carnet) this.carnet.ongletSuivant(); else this.ouvrirCarnet('Moi'); });
     kb.on('keydown-R', () => { const id = manger(this.monde.joueur.fiche); this.dire(id ? `Tu manges : ${OBJETS[id].nom}.` : "Tu n'as rien à manger dans ton sac."); });
     kb.on('keydown-N', () => { if (this.attente) this.fermerPanneaux(); else this.ouvrirAttente(); });
     kb.on('keydown-F2', () => { this.monde.triche.actif = !this.monde.triche.actif; if (!this.monde.triche.actif) this.fermerCarte(); });
@@ -127,11 +120,11 @@ export class HudScene extends Phaser.Scene {
       if (ev.key === 'l' || ev.key === 'L') { if (this.scenarios) this.fermerPanneaux(); else this.ouvrirScenarios(); return; }
       if (this.scenarios) return;
       if (ev.key === 'm' || ev.key === 'M') this.carte ? this.fermerCarte() : this.ouvrirCarte();
-      if (ev.key === 'g' || ev.key === 'G') tr.fantome = !tr.fantome;
+      if (ev.key === 'x' || ev.key === 'X') tr.fantome = !tr.fantome;
       if (ev.key === 'b' || ev.key === 'B') tr.vues = !tr.vues;
       if (ev.key === 'h' || ev.key === 'H') this.monde.horloge.t += REGLAGES.dureeJournee / 24;
       if (ev.key === 'o' || ev.key === 'O') { this.monde.joueur.fiche.bourse += 100; this.dire("Triche : +100 œufs d'or."); }
-      if (ev.key === 'k' || ev.key === 'K' || ev.key === 'j' || ev.key === 'J') { const r = ouSuisJe(this.monde).royaume; this.dire(r ? devenir(this.monde, ev.key.toLowerCase() === 'k' ? 'roi' : 'capitaine', r) : 'Triche : va dans un royaume.'); }
+      if (ev.key === 'y' || ev.key === 'Y' || ev.key === 'j' || ev.key === 'J') { const r = ouSuisJe(this.monde).royaume; this.dire(r ? devenir(this.monde, ev.key.toLowerCase() === 'y' ? 'roi' : 'capitaine', r) : 'Triche : va dans un royaume.'); }
       if (ev.key === '+' || ev.key === '=') tr.vitesseTemps = Math.min(240, tr.vitesseTemps * 4);
       if (ev.key === '-' || ev.key === '6') tr.vitesseTemps = Math.max(1, tr.vitesseTemps / 4);
     });
@@ -239,8 +232,8 @@ export class HudScene extends Phaser.Scene {
       this.triche.setText([
         'MODE TRICHE (F2)',
         `position : ${m.joueur.x.toFixed(1)} ; ${m.joueur.y.toFixed(1)} · ${NOMS_SOL[solA(m.terrain, m.joueur.x, m.joueur.y)]}`,
-        `temps : ×${tr.vitesseTemps} (+ / -) · H : une heure de plus · O : +100 œufs d'or · K : devenir roi ici · J : devenir capitaine ici`,
-        `Maj : courir ×8 · G : traverser les murs (${tr.fantome ? 'oui' : 'non'}) · B : la vue des PNJ (${tr.vues ? 'oui' : 'non'})`,
+        `temps : ×${tr.vitesseTemps} (+ / -) · H : une heure de plus · O : +100 œufs d'or · Y : devenir roi ici · J : devenir capitaine ici`,
+        `Maj : courir ×8 · X : traverser les murs (${tr.fantome ? 'oui' : 'non'}) · B : la vue des PNJ (${tr.vues ? 'oui' : 'non'})`,
         'M : la carte de l\'île, avec la poule 🐔 (clic : y aller) · L : les scénarios de test',
         'clic sur un habitant : le suivre · l\'éditeur de carte : …/v0.3/editeur.html',
         `trésors : plaines ${oeufs(m.economie.tresors.plaines)} · port ${oeufs(m.economie.tresors.port)} · montagnes ${oeufs(m.economie.tresors.montagnes)}`,
@@ -303,6 +296,13 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
+  /** Ouvrir le carnet à une page ; si elle est déjà ouverte, le refermer. */
+  ouvrirCarnet(page: Page): void {
+    if (this.carnet) { if (this.carnet.pageOuverte === page) this.fermerPanneaux(); else this.carnet.allerA(page); return; }
+    this.fermerPanneaux(); this.texteCarte();
+    this.carnet = new PanneauCarnet(this, this.monde, 'carte', PAS_CARTE, page, (t) => this.dire(t), () => this.fermerPanneaux());
+  }
+
   /** Ouvrir un contenant (un coffre, une réserve, son étal, une tombe) : prendre, poser. */
   ouvrirContenant(c: Contenant): void {
     this.fermerPanneaux();
@@ -317,11 +317,9 @@ export class HudScene extends Phaser.Scene {
   fermerPanneaux(): void {
     this.echange?.fermer(); this.echange = undefined;
     this.contenant?.fermer(); this.contenant = undefined;
-    this.sac?.fermer(); this.sac = undefined;
     this.ardoise?.fermer(); this.ardoise = undefined;
     this.dialogue?.fermer(); this.dialogue = undefined;
     this.carnet?.fermer(); this.carnet = undefined;
-    this.fabrique?.fermer(); this.fabrique = undefined;
     this.attente?.fermer(); this.attente = undefined;
     this.scenarios?.fermer(); this.scenarios = undefined;
     this.pause?.fermer(); this.pause = undefined;
@@ -371,7 +369,7 @@ export class HudScene extends Phaser.Scene {
     ]);
   }
 
-  get panneauOuvert(): boolean { return !!(this.echange || this.contenant || this.sac || this.ardoise || this.dialogue || this.carnet || this.fabrique || this.attente || this.scenarios || this.pause); }
+  get panneauOuvert(): boolean { return !!(this.echange || this.contenant || this.ardoise || this.dialogue || this.carnet || this.attente || this.scenarios || this.pause); }
   /** Le jeu est-il en pause ? (le monde s'arrête) */
   get enPause(): boolean { return !!this.pause; }
   private pause?: PanneauChoix;

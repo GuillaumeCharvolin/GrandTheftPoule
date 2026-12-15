@@ -105,6 +105,7 @@ export class IleScene extends Phaser.Scene {
       // V : voler (décidé : comme le MVP, de dos ; sa bourse, ou la poule).
       kb.on('keydown-V', () => { if (!this.hud?.panneauOuvert && joueurPeutAgir(this.monde)) this.hud.dire(voler(this.monde)); });
       this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => {
+        if (this.hud?.panneauOuvert) return;
         const Z = REGLAGES.zoom;
         this.zoomVoulu = Phaser.Math.Clamp(this.zoomVoulu * (dy > 0 ? 0.85 : 1.18), this.zoomMin(), Z.max);
       });
@@ -221,6 +222,8 @@ export class IleScene extends Phaser.Scene {
   /** E : monter sur un point de vue, commercer avec une boutique, ou fermer un panneau. (Tenir E en forêt : récolter.) */
   private agir(): void {
     const m = this.monde;
+    // (Dans le carnet, E agit sur ce qui est choisi : manger, fabriquer ; sinon, il ferme.)
+    if (this.hud.carnet?.agir()) return;
     if (this.hud.panneauOuvert) { this.hud.fermerPanneaux(); return; }
     if (!joueurPeutAgir(m)) return;
     // Ce que dit l'écran, c'est ce que fait E (une seule liste : src/sim/ici.ts).

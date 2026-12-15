@@ -1,176 +1,477 @@
-// Le carnet (touche Tab, v0.7) : six onglets (décidé, `16-interface.md` §4). Une mémoire, pas un manuel :
-// on n'y lit que ce qu'on a vu ou appris, avec où et quand.
-import { pronom } from '../sim/mots';
+// Le carnet (déc. 2026, décidé : « que tout soit dans le carnet ») : une mémoire, pas un manuel. Sept pages, chacune avec sa touche
+// (entre crochets sur l'onglet : la touche ouvre le carnet directement à cette page) : Moi [Tab] · Sac [I] · Fabriquer [F] · Carte [M] ·
+// Commandes [C] · Les gens [G] · Le savoir [K]. On le joue des deux mains (décidé : une main sur ZQSD, l'autre sur les flèches) :
+// Q / D (ou Tab) changent de page ; les flèches choisissent (une case, une recette, un endroit, une personne) ou font défiler ;
+// Z / S zooment (la carte, les gens) ; E agit sur ce qui est choisi ; Échap ou la touche de la page ferment.
 import Phaser from 'phaser';
 import { COTE_VUE, ORIGINE_VUE, CASE_VUE } from '../sim/carnet';
 import { type Monde } from '../sim/monde';
-import { commandesDuJoueur, reperesDuRole } from '../sim/joueur';
-import { OBJETS } from '../sim/objets';
+import { boire, commandesDuJoueur, fabriquer, recettesDuJoueur, reperesDuRole } from '../sim/joueur';
+import { capacite, compter, meilleurOutil, OBJETS, PALIER_OUTIL, type IdObjet } from '../sim/objets';
+import { manger } from '../sim/economie';
 import { REGLAGES } from '../sim/reglages';
-import { avisEnMots, lien } from '../sim/relations';
+import { avisEnMots } from '../sim/relations';
 import { ageDe, maisonA } from '../sim/societe';
 import { effetTrait, METIERS, nomTrait } from '../sim/traits';
+import { prochainesEtapes } from '../sim/etapes';
+import { grapheDesGens, lienEntre, type Noeud, type SorteDeLien } from '../sim/graphe';
+import { endroit, ROYAUMES_DE_LA_CARTE } from '../sim/lieux';
+import { pluriel, pronom } from '../sim/mots';
+import { COULEUR_ROYAUME } from './couleurs';
 import { oeufs } from './panneaux';
 
-const POLICE = 'DejaVu Sans, sans-serif', SERIF = 'DejaVu Serif, serif';
-const ONGLETS = ['Moi', 'Commandes', 'Les gens', 'Les royaumes', 'La carte', 'Le journal'] as const;
-export type Onglet = (typeof ONGLETS)[number];
+const POLICE = 'DejaVu Sans, sans-serif', SERIF = 'DejaVu Serif, serif', ENCRE = '#2b2116', PALE = '#7a6a50';
+export const PAGES = [
+  { nom: 'Moi', touche: 'Tab' }, { nom: 'Sac', touche: 'I' }, { nom: 'Fabriquer', touche: 'F' }, { nom: 'Carte', touche: 'M' },
+  { nom: 'Commandes', touche: 'C' }, { nom: 'Les gens', touche: 'G' }, { nom: 'Le savoir', touche: 'K' },
+] as const;
+export type Page = (typeof PAGES)[number]['nom'];
+
+/** Les couleurs des liens (le graphe des gens). */
+const COULEUR_LIEN: Record<SorteDeLien, number> = { couple: 0xd6337a, proches: 0x2e8b3d, amis: 0x7cbf6a, hostile: 0xe0846a, ennemis: 0xc0281c };
+const NOM_LIEN: Record<SorteDeLien, string> = { couple: 'en couple', proches: 'proches', amis: 'amis', hostile: 'hostile (l’un des deux)', ennemis: 'ennemis' };
+type Zone = { x: number; y: number; w: number; h: number };
 
 export class PanneauCarnet {
   private c: Phaser.GameObjects.Container;
-  private onglet: Onglet = 'Moi';
+  private page: Page = 'Moi';
   private defile = 0;
-  /** `plein` : la grande carte (M, décidé après les tests de la V2) : tout l'écran. */
-  constructor(private s: Phaser.Scene, private m: Monde, private texCarte: string, private pasCarte: number, onglet?: Onglet, private plein = false) {
-    if (onglet) this.onglet = onglet;
+  /** Ce qui est choisi sur chaque page (une case du sac, une recette, une personne) ; le curseur et le zoom de la carte et du graphe. */
+  private choixSac = 0; private choixRecette = 0; private choixGens: string | null = null;
+  private curseur: [number, number]; private zoomCarte = 1; private zoomGens = 1;
+  private positions = new Map<string, [number, number]>();
+  private touches: Phaser.Input.Keyboard.KeyboardPlugin;
+  constructor(private s: Phaser.Scene, private m: Monde, private texCarte: string, private pasCarte: number, page: Page, private dire: (t: string) => void, private fermerTout: () => void) {
+    this.page = page;
+    this.curseur = [m.joueur.x, m.joueur.y];
     this.c = s.add.container(0, 0).setDepth(60);
-    this.dessiner();
+    this.touches = s.input.keyboard!;
+    this.touches.on('keydown', this.clavier, this);
     s.input.on('wheel', this.molette, this);
+    this.dessiner();
   }
-  private molette = (_p: unknown, _o: unknown, _dx: number, dy: number) => { this.defile = Math.max(0, this.defile + (dy > 0 ? 3 : -3)); this.dessiner(); };
-  fermer(): void { this.s.input.off('wheel', this.molette, this); this.c.destroy(); }
-  ongletSuivant(): void { this.onglet = ONGLETS[(ONGLETS.indexOf(this.onglet) + 1) % ONGLETS.length]; this.defile = 0; this.dessiner(); }
+  get pageOuverte(): Page { return this.page; }
+  fermer(): void { this.touches.off('keydown', this.clavier, this); this.s.input.off('wheel', this.molette, this); this.c.destroy(); }
+  allerA(p: Page): void { this.page = p; this.defile = 0; this.dessiner(); }
+  ongletSuivant(sens = 1): void { const i = PAGES.findIndex((x) => x.nom === this.page); this.allerA(PAGES[(i + sens + PAGES.length) % PAGES.length].nom); }
+
+  private molette = (_p: unknown, _o: unknown, _dx: number, dy: number) => {
+    if (this.page === 'Carte') this.zoomer(dy < 0 ? 1 : -1);
+    else if (this.page === 'Les gens') this.zoomer(dy < 0 ? 1 : -1);
+    else { this.defile = Math.max(0, this.defile + (dy > 0 ? 3 : -3)); this.dessiner(); }
+  };
+  private zoomer(sens: number): void {
+    if (this.page === 'Carte') this.zoomCarte = Phaser.Math.Clamp(this.zoomCarte * (sens > 0 ? 2 : 0.5), 1, 8);
+    if (this.page === 'Les gens') this.zoomGens = Phaser.Math.Clamp(this.zoomGens * (sens > 0 ? 1.5 : 1 / 1.5), 1, 4);
+    this.dessiner();
+  }
+
+  /** Le clavier dans le carnet (les touches des pages, elles, sont au HUD). */
+  private clavier(ev: KeyboardEvent): void {
+    const k = ev.key.toLowerCase();
+    if (k === 'q' || k === 'a') { this.ongletSuivant(-1); return; }
+    if (k === 'd') { this.ongletSuivant(1); return; }
+    if (k === 'z' || k === 'w') { this.zoomer(1); return; }
+    if (k === 's') { this.zoomer(-1); return; }
+    const fl: Record<string, [number, number]> = { arrowup: [0, -1], arrowdown: [0, 1], arrowleft: [-1, 0], arrowright: [1, 0] };
+    const d = fl[k];
+    if (!d) return;
+    ev.preventDefault?.();
+    switch (this.page) {
+      case 'Sac': { const n = this.m.joueur.fiche.sac.cases.length; this.choixSac = Phaser.Math.Clamp(this.choixSac + d[0] + d[1] * 6, 0, n - 1); break; }
+      case 'Fabriquer': this.choixRecette = Phaser.Math.Clamp(this.choixRecette + d[1] + d[0], 0, recettesDuJoueur(this.m).length - 1); break;
+      case 'Carte': { const pas = 2.5 / this.zoomCarte; this.curseur = [this.curseur[0] + d[0] * pas, this.curseur[1] + d[1] * pas]; break; }
+      case 'Les gens': this.choixGens = this.voisinDans(d); break;
+      default: this.defile = Math.max(0, this.defile + d[1] * 3);
+    }
+    this.dessiner();
+  }
+
+  /** E dans le carnet : agir sur ce qui est choisi (manger, boire, fabriquer). Rend faux s'il n'y a rien à faire (alors E ferme). */
+  agir(): boolean {
+    if (this.page === 'Sac') { const c = this.m.joueur.fiche.sac.cases[this.choixSac]; if (c && OBJETS[c.id].nourrit) { this.utiliser(this.choixSac); return true; } }
+    if (this.page === 'Fabriquer') { const x = recettesDuJoueur(this.m)[this.choixRecette]; if (x && !x.manque) { this.dire(fabriquer(this.m, this.choixRecette)); this.fermerTout(); return true; } }
+    return false;
+  }
 
   dessiner(): void {
     const { s } = this;
     this.c.removeAll(true);
-    const grand = this.plein && this.onglet === 'La carte';
-    const W = grand ? s.scale.width - 20 : Math.min(980, s.scale.width - 30), H = grand ? s.scale.height - 20 : Math.min(620, s.scale.height - 30), x0 = (s.scale.width - W) / 2, y0 = (s.scale.height - H) / 2;
+    const W = s.scale.width - 24, H = s.scale.height - 24, x0 = 12, y0 = 12;
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x3a2a1a, 0.97).setOrigin(0).setStrokeStyle(3, 0x8a6a3e));
     this.c.add(s.add.rectangle(x0 + 10, y0 + 46, W - 20, H - 80, 0xefe3c6, 1).setOrigin(0));
-    // Les onglets.
+    // Les onglets, chacun avec sa touche.
     let x = x0 + 14;
-    for (const o of ONGLETS) {
-      const t = s.add.text(x, y0 + 12, o, { fontFamily: SERIF, fontSize: '15px', color: o === this.onglet ? '#2b2116' : '#f3ecd9', backgroundColor: o === this.onglet ? '#efe3c6' : '#5a4630', padding: { x: 10, y: 5 } })
-        .setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.onglet = o; this.defile = 0; this.dessiner(); });
+    for (const p of PAGES) {
+      const ici = p.nom === this.page;
+      const t = s.add.text(x, y0 + 12, `${p.nom} [${p.touche}]`, { fontFamily: SERIF, fontSize: '15px', color: ici ? ENCRE : '#f3ecd9', backgroundColor: ici ? '#efe3c6' : '#5a4630', padding: { x: 10, y: 5 } })
+        .setInteractive({ useHandCursor: true }).on('pointerdown', () => this.allerA(p.nom));
       this.c.add(t);
       x += t.width + 6;
     }
-    this.c.add(s.add.text(x0 + W / 2, y0 + H - 18, 'Tab : onglet suivant · molette : faire défiler · Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#e0d2b0' }).setOrigin(0.5));
-    const zone = { x: x0 + 26, y: y0 + 60, w: W - 52, h: H - 110 };
-    if (this.onglet === 'La carte') { this.carte(zone); return; }
-    const lignes = this.lignes();
-    const parPage = Math.floor(zone.h / 19);
-    this.defile = Math.min(this.defile, Math.max(0, lignes.length - parPage));
-    const vues = lignes.slice(this.defile, this.defile + parPage);
-    this.c.add(s.add.text(zone.x, zone.y, vues.join('\n'), { fontFamily: POLICE, fontSize: '13px', color: '#2b2116', lineSpacing: 4, wordWrap: { width: zone.w } }));
+    const aide: Record<Page, string> = {
+      Moi: '↑ ↓ : faire défiler',
+      Sac: '← → ↑ ↓ : choisir une case · E (ou clic) : manger, boire',
+      Fabriquer: '↑ ↓ : choisir une recette · E (ou clic) : fabriquer (le temps passe)',
+      Carte: '← → ↑ ↓ : déplacer la loupe · Z / S (ou molette) : zoomer',
+      Commandes: '↑ ↓ : faire défiler',
+      'Les gens': '← → ↑ ↓ : passer d’une personne à l’autre (ou clic) · Z / S (ou molette) : zoomer',
+      'Le savoir': '↑ ↓ : faire défiler',
+    };
+    this.c.add(s.add.text(x0 + W / 2, y0 + H - 18, `${aide[this.page]} · Q / D (ou Tab) : page précédente, suivante · Échap : fermer`, { fontFamily: POLICE, fontSize: '12px', color: '#e0d2b0' }).setOrigin(0.5));
+    const z: Zone = { x: x0 + 26, y: y0 + 60, w: W - 52, h: H - 110 };
+    switch (this.page) {
+      case 'Moi': return this.pageMoi(z);
+      case 'Sac': return this.pageSac(z);
+      case 'Fabriquer': return this.pageFabriquer(z);
+      case 'Carte': return this.carte(z);
+      case 'Les gens': return this.pageGens(z);
+      default: return this.texte(z, this.page === 'Commandes' ? this.lignesCommandes() : this.lignesSavoir());
+    }
   }
 
-  /** Le contenu de l'onglet, ligne par ligne. */
-  private lignes(): string[] {
-    const m = this.m, j = m.joueur, c = j.carnet, L: string[] = [];
-    const nomDe = (id: string) => { if (id === 'joueur') return 'toi'; const h = m.habitants.find((x) => x.p.id === id); return h ? `${h.p.prenom} ${h.p.nom}${h.fiche.mort ? ' (†)' : ''}` : id; };
-    switch (this.onglet) {
-      case 'Moi': {
-        const ma = maisonA(m.societe, 'joueur');
-        L.push('LE NAUFRAGÉ', '');
-        L.push(`🥚 ${oeufs(j.fiche.bourse)} · 🍲 ${j.fiche.faim > 70 ? 'rassasié' : j.fiche.faim > 35 ? 'a faim' : 'affamé'}`);
-        L.push(`Ta place : ${j.place ? j.place.nom : 'aucune (tu es journalier)'}`);
-        L.push(`Ta maison : ${ma ? `${ma.nom} (stade ${ma.stade})` : 'aucune'}`);
-        L.push('', 'TES TRAITS');
-        if (!j.fiche.traits.length) L.push("Aucun pour l'instant : tu en gagneras en jouant (à force de pratiquer un métier, par ce qui t'arrive).");
-        for (const t of j.fiche.traits) L.push(`• ${nomTrait(t)} : ${effetTrait(t)}`);
-        const pratique = Object.entries(j.fiche.pratique).filter(([r, h]) => METIERS.includes(r) && h > 0 && !j.fiche.traits.includes(`habile:${r}`));
-        if (pratique.length) {
-          L.push('', 'CE QUE TU APPRENDS');
-          for (const [r, h] of pratique) { const f = h / REGLAGES.traits.habileApres; L.push(`• ${r} : ${f < 0.25 ? 'tu débutes' : f < 0.6 ? 'tu commences à connaître le métier' : 'tu y es presque habile'}`); }
-        }
-        // Les échelles (décidé, S19b) : où il en est, la marche suivante et ce qu'elle demande (telle que l'annonce la donne, jamais une liste de conditions).
-        L.push('', 'LES ÉCHELLES');
-        const pl = j.place?.place, role = pl?.role;
-        const marche = (nomE: string, marches: string[], ici: number, suite: string) => L.push(`• ${nomE} : ${marches.map((x, i) => (i === ici ? `[${x}]` : x)).join(' → ')}${suite ? ` — ${suite}` : ''}`);
-        marche('Un métier', ['journalier', 'une place', 'habile'], role && role !== 'garde' ? (j.fiche.traits.includes(`habile:${role}`) ? 2 : 1) : 0,
-          role && role !== 'garde' ? (j.fiche.traits.includes(`habile:${role}`) ? '' : `à force de travailler à ta place, tu deviendras habile`) : "la prochaine marche : une place annoncée sur l'ardoise, choisie par le tavernier");
-        const grades = ['journalier', 'recrue', 'garde', 'sergent', 'capitaine'];
-        marche('La garde', grades, role === 'garde' ? Math.max(1, grades.indexOf(pl!.grade ?? 'recrue')) : 0, role === 'garde' ? 'la marche suivante : le grade au-dessus, quand il se libère (choisi par le capitaine)' : 'la prochaine marche : une place de recrue annoncée par le capitaine (il faut une arme)');
-        marche('La cour', ['chevalier', 'héritier', 'roi'], -1, 'un haut fait, et que le roi t’apprécie : demande-lui l’adoubement');
-        marche('La maison', ['aucune', 'bois', 'pierre', 'fer'], ma ? ma.stade : 0, ma ? (ma.stade < 3 ? 'agrandir sa propre maison : pas encore possible' : '') : 'les maisons à vendre sont sur l’ardoise');
-        break;
-      }
-      case 'Commandes': {
-        const miennes = commandesDuJoueur(m);
-        L.push('EN COURS');
-        if (!miennes.length) L.push("Aucune. (On les prend sur l'ardoise de la taverne, à la louée.)");
-        for (const x of miennes) L.push(`• ${x.n} ${OBJETS[x.objet].nom} pour ${x.boutique.nom} · ${oeufs(x.prixUnite)} pièce · avant la fin du jour ${x.echeance}`);
-        L.push('', 'TERMINÉES');
-        if (!c.commandes.length) L.push('Aucune.');
-        for (const x of [...c.commandes].reverse()) L.push(`• ${x.quand} : ${x.texte}`);
-        break;
-      }
-      case 'Les gens': {
-        const fiches = [...c.gens.values()].sort((a, b) => nomDe(a.id).localeCompare(nomDe(b.id)));
-        if (!fiches.length) L.push("Tu n'as encore parlé à personne. (E près de quelqu'un : lui parler.)");
-        for (const f of fiches) {
-          const h = m.habitants.find((x) => x.p.id === f.id);
-          if (!h) continue;
-          const role = h.p.grade && h.p.grade !== h.p.role ? `${h.p.grade} (${h.p.role})` : h.p.role;
-          L.push(`${h.p.prenom.toUpperCase()} ${h.p.nom.toUpperCase()}${h.fiche.mort ? ' (mort)' : ''} — ${role}, ${h.p.royaume === 'hors' ? 'le comptoir' : h.p.royaume}, ${Math.floor(ageDe(h, m.horloge))} ans · rencontré ${f.rencontre}`);
-          L.push(`   traits : ${f.traits.length ? f.traits.map((t) => nomTrait(t, h.p.genre)).join(', ') : 'rien de marquant'} (vu ${f.vueLe})`);
-          const l = lien(m.societe.relations, h.p.id, 'joueur');
-          L.push(`   ${pronom(h.p)} ${avisEnMots(l?.avis)}${l?.pourquoi && l.pourquoi !== 'ils se côtoient' ? ` (${l.pourquoi})` : ''}`);
-          const liens = [...c.liens.values()].filter((x) => x.a === h.p.id || x.b === h.p.id);
-          for (const x of liens) L.push(`   ${x.palier} avec ${nomDe(x.a === h.p.id ? x.b : x.a)} (${x.appris})`);
-        }
-        const autres = [...c.liens.values()].filter((x) => !c.gens.has(x.a) && !c.gens.has(x.b));
-        if (autres.length) {
-          L.push('', "CE QU'ON T'A DIT DES AUTRES (le graphe n'est pas forcément à jour)");
-          for (const x of autres) L.push(`• ${nomDe(x.a)} et ${nomDe(x.b)} : ${x.palier} (${x.appris})`);
-        }
-        break;
-      }
-      case 'Les royaumes': {
-        L.push('LES LIEUX QUE TU CONNAIS (en lisant les panneaux, et ce que tu as vu)');
-        if (!c.lieux.size) L.push("Aucun : lis les panneaux à l'entrée des villes et des forêts (E).");
-        for (const l of c.lieux.values()) L.push(`• ${l.nom} (${l.appris})`);
-        L.push('', 'LES ROYAUMES');
-        for (const r of ['plaines', 'port', 'montagnes']) {
-          const connus = [...c.gens.keys()].map((id) => m.habitants.find((h) => h.p.id === id)).filter((h) => h && h.p.royaume === r);
-          const chefs = connus.filter((h) => h!.p.grade === 'roi' || h!.p.grade === 'capitaine' || h!.p.grade === 'intendant').map((h) => `${h!.p.grade} : ${h!.p.prenom} ${h!.p.nom}`);
-          L.push(`• ${r} : ${connus.length} personne${connus.length > 1 ? 's' : ''} rencontrée${connus.length > 1 ? 's' : ''}${chefs.length ? ` · ${chefs.join(' · ')}` : ''}`);
-        }
-        L.push('', 'CE QUE TU AS APPRIS AUX LIEUX DE SAVOIR (parle à l’intendant, au capitaine ou à un sergent, à l’aubergiste du comptoir)');
-        if (!c.savoirs.size) L.push('Rien encore.');
-        for (const s of c.savoirs.values()) { L.push(`${s.titre.toUpperCase()} (${s.appris})`); for (const l of s.lignes) L.push(`   ${l}`); }
-        L.push('', 'Qui tient la poule : tu ne le sais pas (le carnet ne la suit pas encore).');
-        break;
-      }
-      case 'Le journal':
-        if (!c.journal.length) L.push('Rien encore.');
-        for (const x of [...c.journal].reverse()) L.push(`${x.quand} : ${x.texte}`);
-        break;
+  // ─── Les pages de texte ───
+  private texte(z: Zone, lignes: string[], largeur = z.w): void {
+    const parPage = Math.floor(z.h / 19);
+    this.defile = Math.min(this.defile, Math.max(0, lignes.length - parPage));
+    this.c.add(this.s.add.text(z.x, z.y, lignes.slice(this.defile, this.defile + parPage).join('\n'), { fontFamily: POLICE, fontSize: '13px', color: ENCRE, lineSpacing: 4, wordWrap: { width: largeur } }));
+  }
+  private titre(x: number, y: number, t: string): number { this.c.add(this.s.add.text(x, y, t, { fontFamily: SERIF, fontSize: '16px', color: '#5a3a12', fontStyle: 'bold' })); return y + 26; }
+
+  /** Moi : ton état, qui tu es, où aller ensuite. */
+  private pageMoi(z: Zone): void {
+    const { s, m } = this, j = m.joueur, f = j.fiche, gauche = z.w * 0.5;
+    const barre = (v: number) => '■'.repeat(Math.round(v / 10)) + '□'.repeat(10 - Math.round(v / 10));
+    let y = this.titre(z.x, z.y, 'Ton état');
+    const recherche = Object.entries(f.etoiles).filter(([, n]) => n > 0).map(([r, n]) => `${r} ${'★'.repeat(n)}${n >= 3 ? ' (banni)' : ''}`);
+    const etat = [
+      `❤ vie       ${barre((100 * f.pv) / Math.max(1, f.pvMax))}`,
+      `🍲 faim      ${barre(f.faim)} ${f.faim > 70 ? 'rassasié' : f.faim > 35 ? 'tu as faim' : f.faim > 0 ? 'affamé' : 'tu meurs de faim'}`,
+      `💤 fatigue   ${barre(f.fatigue)} ${f.fatigue < REGLAGES.fatigue.seuil ? 'fatigué' : 'reposé'}`,
+      `🥚 ${oeufs(f.bourse)}`,
+      `★ ${recherche.length ? `recherché : ${recherche.join(' · ')}` : 'recherché nulle part'}`,
+    ];
+    this.c.add(s.add.text(z.x, y, etat.join('\n'), { fontFamily: POLICE, fontSize: '13px', color: ENCRE, lineSpacing: 5 }));
+    y += etat.length * 21 + 12;
+    y = this.titre(z.x, y, 'Qui tu es');
+    const ma = maisonA(m.societe, 'joueur'), cj = f.conjoint ? m.habitants.find((h) => h.p.id === f.conjoint) : undefined;
+    const qui = [
+      `Ta place : ${j.place ? `${j.place.nom} (${j.place.place.grade ?? j.place.place.role}, ${j.place.place.royaume})` : 'aucune : tu es journalier'}`,
+      `Ta maison : ${ma ? `${ma.nom} (stade ${ma.stade})` : 'aucune'}${cj ? ` · marié${pronom(cj.p) === 'elle' ? '' : ''} à ${cj.p.prenom} ${cj.p.nom}${cj.fiche.mort ? ' (†)' : ''}` : ''}`,
+      `Hauts faits : ${f.hautsFaits.length ? f.hautsFaits.join(', ') : 'aucun'}`,
+      '', 'Tes traits :',
+      ...(f.traits.length ? f.traits.map((t) => `• ${nomTrait(t)} : ${effetTrait(t)}`) : ['• aucun pour l’instant : on en gagne en pratiquant un métier, et par ce qui nous arrive']),
+      ...Object.entries(f.pratique).filter(([r, h]) => METIERS.includes(r) && h > 0 && !f.traits.includes(`habile:${r}`))
+        .map(([r, h]) => { const k = h / REGLAGES.traits.habileApres; return `• tu apprends le métier de ${r} : ${k < 0.25 ? 'tu débutes' : k < 0.6 ? 'tu commences à le connaître' : 'tu y es presque habile'}`; }),
+    ];
+    this.c.add(s.add.text(z.x, y, qui.join('\n'), { fontFamily: POLICE, fontSize: '13px', color: ENCRE, lineSpacing: 4, wordWrap: { width: gauche - 30 } }));
+    // Où aller ensuite : des cartes.
+    const xd = z.x + gauche;
+    let yd = this.titre(xd, z.y, 'Où aller ensuite');
+    for (const e of prochainesEtapes(m)) {
+      const t = s.add.text(xd + 12, yd + 8, e.comment, { fontFamily: POLICE, fontSize: '13px', color: ENCRE, lineSpacing: 3, wordWrap: { width: z.w - gauche - 40 } });
+      const tt = s.add.text(xd + 12, yd + 8, e.titre, { fontFamily: SERIF, fontSize: '14px', color: '#5a3a12', fontStyle: 'bold' });
+      t.setY(yd + 8 + tt.height + 4);
+      const h = tt.height + t.height + 22;
+      this.c.add(s.add.rectangle(xd, yd, z.w - gauche - 10, h, 0xe4d4ad, 1).setOrigin(0).setStrokeStyle(1, 0xb59a6a));
+      this.c.add([tt, t]);
+      yd += h + 10;
     }
+  }
+
+  /** Le sac : les cases ; à droite, ce qui est choisi. */
+  private pageSac(z: Zone): void {
+    const { s, m } = this, sac = m.joueur.fiche.sac, cote = 62, gap = 8, cols = 6;
+    const noms: Record<string, string> = { poches: 'tes poches', besace: 'ta besace', sac: 'ton sac', sac_marchand: 'ton sac de marchand' };
+    let y = this.titre(z.x, z.y, `${noms[sac.taille][0].toUpperCase()}${noms[sac.taille].slice(1)} (${capacite(sac.taille)} cases) · 🥚 ${oeufs(m.joueur.fiche.bourse)}`);
+    const pal = meilleurOutil(sac), outil = (['', 'outil', 'outil_pierre', 'outil_fer'] as const)[pal];
+    const epee = compter(sac, 'arme') > 0 ? `🗡 épée (encore ~${m.joueur.fiche.arme} coups)` : '🗡 pas d’épée (à mains nues)';
+    this.c.add(s.add.text(z.x, y, `Équipé : ${outil ? `${OBJETS[outil].icone} ${OBJETS[outil].nom} (le meilleur de ton sac : tu t'en sers tout seul)` : '✋ pas d’outil (à la main, lentement)'} · ${epee}`, { fontFamily: POLICE, fontSize: '12px', color: PALE }));
+    y += 28;
+    this.choixSac = Math.min(this.choixSac, sac.cases.length - 1);
+    sac.cases.forEach((c, i) => {
+      const x = z.x + (i % cols) * (cote + gap), yy = y + Math.floor(i / cols) * (cote + gap), choisi = i === this.choixSac;
+      const r = s.add.rectangle(x, yy, cote, cote, 0x4a3d2c).setOrigin(0).setStrokeStyle(choisi ? 4 : 2, choisi ? 0xf2c94c : 0x8a7a5a);
+      r.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.choixSac = i; if (c && OBJETS[c.id].nourrit) this.utiliser(i); else this.dessiner(); });
+      this.c.add(r);
+      if (!c) return;
+      this.c.add(s.add.text(x + cote / 2, yy + cote / 2 - 4, OBJETS[c.id].icone, { fontSize: '28px' }).setOrigin(0.5));
+      this.c.add(s.add.text(x + cote - 4, yy + cote - 2, String(c.n), { fontFamily: POLICE, fontSize: '13px', color: '#fff', stroke: '#000', strokeThickness: 3 }).setOrigin(1, 1));
+    });
+    // Ce qui est choisi.
+    const xd = z.x + cols * (cote + gap) + 30, c = sac.cases[this.choixSac];
+    let yd = this.titre(xd, z.y + 54, c ? `${OBJETS[c.id].icone} ${OBJETS[c.id].nom}` : 'Une case vide');
+    if (c) {
+      const o = OBJETS[c.id], L = [`${c.n} ${pluriel(o.nom, c.n)} (${o.pile} au plus par case)`];
+      if (o.nourrit) L.push(`Ça nourrit (${o.nourrit}).`, c.id === 'biere' ? 'E : la boire (moins fatigué ; trop, et l’on est ivre).' : 'E : la manger.');
+      if (PALIER_OUTIL[c.id]) L.push(`Un outil (palier ${PALIER_OUTIL[c.id]}) : on récolte plus vite ; le meilleur du sac sert tout seul.`);
+      if (c.id === 'arme') L.push('Une épée : on frappe plus fort ; elle s’use en frappant.');
+      if (c.id === 'poule') L.push('La poule aux œufs d’or : elle pond chaque matin chez qui la tient. Tout le monde la veut.');
+      if (o.sorte === 'matiere') L.push('Une matière : elle se vend à qui en achète (les boutiques, les marchés), ou sert à fabriquer (F).');
+      this.c.add(s.add.text(xd, yd, L.join('\n'), { fontFamily: POLICE, fontSize: '13px', color: ENCRE, lineSpacing: 4, wordWrap: { width: z.x + z.w - xd } }));
+    }
+  }
+  /** Manger ou boire ce qui est dans cette case. */
+  private utiliser(i: number): void {
+    const m = this.m, c = m.joueur.fiche.sac.cases[i];
+    if (!c) return;
+    if (c.id === 'biere') { this.dire(boire(m)); this.dessiner(); return; }
+    // On mange d'abord ce qui est dans cette case.
+    const autres = m.joueur.fiche.sac.cases.map((x) => x);
+    m.joueur.fiche.sac.cases = m.joueur.fiche.sac.cases.map((x) => (x && x.id === c.id ? x : null));
+    const mange = manger(m.joueur.fiche);
+    m.joueur.fiche.sac.cases = autres.map((x) => (x && x.n > 0 ? x : null));
+    this.dire(mange ? `Tu manges : ${OBJETS[mange].nom}.` : '');
+    this.dessiner();
+  }
+
+  /** Fabriquer : les recettes ; à droite, celle qui est choisie. */
+  private pageFabriquer(z: Zone): void {
+    const { s, m } = this, liste = recettesDuJoueur(m);
+    let y = this.titre(z.x, z.y, 'Fabriquer');
+    this.c.add(s.add.text(z.x, y, 'Tout le monde peut tout faire, lentement ; à ton atelier (ta place), tu vas plus vite. Le temps passe pendant qu’on fabrique.', { fontFamily: POLICE, fontSize: '12px', color: PALE }));
+    y += 26;
+    this.choixRecette = Math.min(this.choixRecette, liste.length - 1);
+    liste.forEach((x, i) => {
+      const o = OBJETS[x.r.sortie], choisi = i === this.choixRecette;
+      const t = s.add.text(z.x, y + i * 28, `${o.icone} ${o.nom}`, { fontFamily: POLICE, fontSize: '14px', color: x.manque ? PALE : ENCRE, backgroundColor: choisi ? '#f2d98a' : undefined, padding: { x: 6, y: 3 } });
+      t.setInteractive({ useHandCursor: true }).on('pointerdown', () => { if (this.choixRecette === i) this.agir(); else { this.choixRecette = i; this.dessiner(); } });
+      this.c.add(t);
+    });
+    const x = liste[this.choixRecette];
+    if (!x) return;
+    const xd = z.x + z.w * 0.4, o = OBJETS[x.r.sortie];
+    let yd = this.titre(xd, z.y + 52, `${o.icone} ${o.nom}`);
+    const ent = Object.entries(x.r.entrees).map(([id, n]) => { const a = compter(m.joueur.fiche.sac, id as IdObjet); return `• ${n} ${pluriel(OBJETS[id as IdObjet].nom, n!)} ${OBJETS[id as IdObjet].icone} (tu en as ${a})${a >= n! ? ' ✓' : ''}`; });
+    const L = ['Il faut :', ...ent, '', `${x.heures} h de travail (${x.heures === REGLAGES.vie.heuresSpecialiste ? 'à ton atelier' : `lentement : c’est le métier de ${x.r.metier}`})`, '', x.manque ? `Pas encore : ${x.manque}.` : 'E (ou clic) : fabriquer.'];
+    this.c.add(s.add.text(xd, yd, L.join('\n'), { fontFamily: POLICE, fontSize: '13px', color: ENCRE, lineSpacing: 4 }));
+    yd += 0;
+  }
+
+  /** Les commandes : en cours (ce qui manque), terminées. */
+  private lignesCommandes(): string[] {
+    const m = this.m, L: string[] = ['EN COURS'];
+    const miennes = commandesDuJoueur(m);
+    if (!miennes.length) L.push('Aucune. On les prend sur l’ardoise de la taverne, à la louée (7 h-8 h).');
+    for (const x of miennes) {
+      const a = compter(m.joueur.fiche.sac, x.objet);
+      L.push(`• ${x.n} ${pluriel(OBJETS[x.objet].nom, x.n)} ${OBJETS[x.objet].icone} pour ${x.boutique.nom} · ${oeufs(x.prixUnite)} pièce (${oeufs(x.n * x.prixUnite)} en tout) · avant la fin du jour ${x.echeance}`);
+      L.push(`   tu en as ${a}${a >= x.n ? ' : va les livrer (E : commercer → livrer)' : ` : il en manque ${x.n - a}`}`);
+    }
+    L.push('', 'TERMINÉES');
+    const c = m.joueur.carnet;
+    if (!c.commandes.length) L.push('Aucune.');
+    for (const x of [...c.commandes].reverse()) L.push(`• ${x.quand} : ${x.texte}`);
     return L;
   }
 
-  /** La carte : l'île, là où l'on a vu (soi-même, ou en lisant un panneau) ; le reste est blanc. */
-  private carte(z: { x: number; y: number; w: number; h: number }): void {
-    const { s, m } = this, t = m.terrain, taille = Math.floor(t.n / this.pasCarte), ech = Math.min(z.w, z.h) / taille;
-    const ox = z.x + (z.w - taille * ech) / 2, oy = z.y;
-    this.c.add(s.add.image(ox, oy, this.texCarte).setOrigin(0).setScale(ech));
-    // Le blanc de ce qu'on n'a pas vu (1 unité = taille / (n × tuile) pixels de la carte).
-    const pxu = (taille * ech) / (t.n * t.tuile), g = s.add.graphics();
+  /** Le savoir : les lieux, les royaumes, ce qu'on a appris aux lieux de savoir. */
+  private lignesSavoir(): string[] {
+    const m = this.m, c = m.joueur.carnet, L: string[] = ['LES LIEUX QUE TU CONNAIS (les panneaux, ce que tu as découvert)'];
+    if (!c.lieux.size) L.push('Aucun : lis les panneaux à l’entrée des villes et des forêts (E).');
+    for (const l of c.lieux.values()) L.push(`• ${l.nom} (${l.appris})`);
+    L.push('', 'LES ROYAUMES (ceux que tu y as rencontrés)');
+    for (const r of ROYAUMES_DE_LA_CARTE) {
+      const connus = m.habitants.filter((h) => h.p.royaume === r && c.gens.has(h.p.id));
+      const chefs = connus.filter((h) => ['roi', 'capitaine', 'intendant'].includes(h.p.grade ?? '')).map((h) => `${h.p.grade} : ${h.p.prenom} ${h.p.nom}`);
+      L.push(`• ${r} : ${connus.length} ${pluriel('personne', connus.length)} ${connus.length > 1 ? 'rencontrées' : 'rencontrée'}${chefs.length ? ` · ${chefs.join(' · ')}` : ''}`);
+    }
+    L.push('', 'CE QUE TU AS APPRIS AUX LIEUX DE SAVOIR (parle à l’intendant, au capitaine ou à un sergent, à l’aubergiste du comptoir)');
+    if (!c.savoirs.size) L.push('Rien encore.');
+    for (const x of c.savoirs.values()) { L.push(`${x.titre.toUpperCase()} (${x.appris})`); for (const l of x.lignes) L.push(`   ${l}`); }
+    return L;
+  }
+
+  // ─── Les gens : le graphe ───
+  /** Où dessiner chacun (de 0 à 1, dans la zone) : les royaumes et les camps autour, toi au milieu ; dans chaque groupe, les importants au centre. */
+  private placer(noeuds: Noeud[], w = 800, h = 560): void {
+    this.positions.clear();
+    const rang = (g: string) => (ROYAUMES_DE_LA_CARTE.includes(g) ? 0 : g === 'hors' ? 1 : 2);
+    const groupes = [...new Set(noeuds.map((n) => n.groupe))].sort((a, b) => rang(a) - rang(b) || a.localeCompare(b));
+    groupes.forEach((g, gi) => {
+      const ang = -Math.PI / 2 + (2 * Math.PI * gi) / groupes.length, cx = 0.5 + 0.36 * Math.cos(ang), cy = 0.5 + 0.37 * Math.sin(ang);
+      const membres = noeuds.filter((n) => n.groupe === g).sort((a, b) => Number(b.important) - Number(a.important) || a.h.p.prenom.localeCompare(b.h.p.prenom));
+      // Des anneaux, en pixels (chacun a la place d'écrire son nom) : les importants au centre.
+      let k = 0, anneau = 0;
+      while (k < membres.length) {
+        const imp = membres.slice(k).filter((x) => x.important).length;
+        const r = anneau === 0 ? (imp <= 1 ? 0 : 26) : 26 + anneau * 34;
+        const place = anneau === 0 ? Math.max(1, imp) : Math.max(6, Math.floor((2 * Math.PI * r) / 46));
+        for (let i = 0; i < place && k < membres.length; i++, k++) {
+          const a = (2 * Math.PI * i) / place + anneau * 0.5;
+          this.positions.set(membres[k].id, [cx + (r * Math.cos(a)) / w, cy + (r * Math.sin(a)) / h]);
+        }
+        anneau++;
+      }
+    });
+  }
+  /** Passer à la personne la plus proche dans une direction (les flèches). */
+  private voisinDans(d: [number, number]): string | null {
+    const { noeuds } = grapheDesGens(this.m);
+    if (!this.positions.size) this.placer(noeuds, this.s.scale.width * 0.66, this.s.scale.height - 140);
+    const de = this.choixGens && this.positions.get(this.choixGens) ? this.positions.get(this.choixGens)! : [0.5, 0.5];
+    let best: string | null = this.choixGens, score = Infinity;
+    for (const n of noeuds) {
+      const p = this.positions.get(n.id);
+      if (!p || n.id === this.choixGens) continue;
+      const dx = p[0] - de[0], dy = p[1] - de[1], avant = dx * d[0] + dy * d[1], cote = Math.abs(dx * d[1] - dy * d[0]);
+      if (avant <= 0.001) continue;
+      const sc = avant + 2 * cote;
+      if (sc < score) { score = sc; best = n.id; }
+    }
+    return best;
+  }
+  private pageGens(z: Zone): void {
+    const { s, m } = this, { noeuds, aretes } = grapheDesGens(m);
+    const largeur = z.w * 0.68, zg: Zone = { x: z.x, y: z.y, w: largeur, h: z.h };
+    if (!noeuds.length) { this.texte(z, ['Tu n’as encore rencontré personne : E près de quelqu’un pour lui parler.']); return; }
+    this.placer(noeuds, zg.w, zg.h);
+    if (this.choixGens && !this.positions.has(this.choixGens)) this.choixGens = null;
+    // Le zoom : autour de la personne choisie (sinon, du centre).
+    const centre = (this.choixGens && this.positions.get(this.choixGens)) || [0.5, 0.5];
+    const ecran = (p: [number, number]): [number, number] => [zg.x + zg.w * (0.5 + (p[0] - (this.zoomGens > 1 ? centre[0] : 0.5)) * this.zoomGens), zg.y + zg.h * (0.5 + (p[1] - (this.zoomGens > 1 ? centre[1] : 0.5)) * this.zoomGens)];
+    const g = s.add.graphics();
+    const masque = s.make.graphics({}, false).fillRect(zg.x, zg.y, zg.w, zg.h);
+    const clip = masque.createGeometryMask();
+    // Les noms des groupes.
+    const vus = new Set<string>();
+    for (const n of noeuds) {
+      if (vus.has(n.groupe)) continue;
+      vus.add(n.groupe);
+      const ps = noeuds.filter((x) => x.groupe === n.groupe).map((x) => this.positions.get(x.id)!);
+      const cx = ps.reduce((a, p) => a + p[0], 0) / ps.length, top = Math.min(...ps.map((p) => p[1]));
+      const [ex, ey] = ecran([cx, top]);
+      const coul = COULEUR_ROYAUME[n.groupe];
+      this.c.add(s.add.text(ex, ey - 30, n.nomGroupe.toUpperCase(), { fontFamily: SERIF, fontSize: '13px', color: coul !== undefined ? `#${coul.toString(16).padStart(6, '0')}` : '#5a5a5a', fontStyle: 'bold' }).setOrigin(0.5).setMask(clip));
+    }
+    // Les liens (la vérité) ; ceux de la personne choisie ressortent.
+    const choisi = this.choixGens;
+    for (const a of aretes) {
+      const pa = ecran(this.positions.get(a.a)!), pb = ecran(this.positions.get(a.b)!), sien = !!choisi && (a.a === choisi || a.b === choisi);
+      const ep = a.sorte === 'proches' || a.sorte === 'couple' || a.sorte === 'ennemis' ? 3 : 1.5;
+      g.lineStyle(sien ? ep + 1.5 : ep, COULEUR_LIEN[a.sorte], choisi ? (sien ? 1 : 0.12) : 0.55).lineBetween(pa[0], pa[1], pb[0], pb[1]);
+    }
+    // Toi, au milieu (sans zoom) ; et ce que chacun pense de toi (seulement pour la personne choisie, pour ne pas tout couvrir).
+    const toi = ecran([0.5, 0.5]);
+    if (choisi) {
+      const n = noeuds.find((x) => x.id === choisi);
+      const P = REGLAGES.relations.paliers;
+      if (n?.avisSurToi !== null && n?.avisSurToi !== undefined && (n.avisSurToi >= P.ami || n.avisSurToi <= P.hostile)) {
+        const p = ecran(this.positions.get(choisi)!);
+        g.lineStyle(2, n.avisSurToi >= P.ami ? 0x7cbf6a : 0xe0846a, 0.9).lineBetween(toi[0], toi[1], p[0], p[1]);
+      }
+    }
+    g.fillStyle(0xf2c94c, 1).fillCircle(toi[0], toi[1], 11).lineStyle(2, 0x2b2116, 1).strokeCircle(toi[0], toi[1], 11);
+    g.setMask(clip);
+    this.c.add(g);
+    this.c.add(s.add.text(toi[0], toi[1] + 14, 'toi', { fontFamily: POLICE, fontSize: '11px', color: ENCRE, fontStyle: 'bold' }).setOrigin(0.5, 0).setMask(clip));
+    // Les gens.
+    for (const n of noeuds) {
+      const [px, py] = ecran(this.positions.get(n.id)!), r = n.important ? 9 : 6, est = n.id === choisi;
+      const coul = n.rencontre && !n.mort ? COULEUR_ROYAUME[n.h.p.royaume] ?? 0x5a5a5a : 0xb8b0a0;
+      const rond = s.add.circle(px, py, r, coul).setStrokeStyle(est ? 4 : 1.5, est ? 0xf2c94c : 0x2b2116).setMask(clip);
+      rond.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.choixGens = n.id; this.dessiner(); });
+      this.c.add(rond);
+      if (n.icone) this.c.add(s.add.text(px, py, n.icone, { fontSize: '10px' }).setOrigin(0.5).setMask(clip));
+      const taille = this.zoomGens >= 2 || n.important || est ? '11px' : '10px';
+      this.c.add(s.add.text(px, py + r + 1, n.rencontre ? n.h.p.prenom : '?', { fontFamily: POLICE, fontSize: taille, color: n.rencontre ? ENCRE : PALE }).setOrigin(0.5, 0).setMask(clip));
+    }
+    // La légende.
+    const xl = z.x + largeur + 20;
+    let yl = z.y + z.h - 120;
+    this.c.add(s.add.text(xl, yl - 22, 'Les liens (ce qui est vrai) :', { fontFamily: POLICE, fontSize: '12px', color: ENCRE, fontStyle: 'bold' }));
+    for (const k of Object.keys(COULEUR_LIEN) as SorteDeLien[]) {
+      const lg = s.add.graphics().lineStyle(3, COULEUR_LIEN[k], 1).lineBetween(xl, yl + 8, xl + 26, yl + 8);
+      this.c.add(lg);
+      this.c.add(s.add.text(xl + 32, yl, NOM_LIEN[k], { fontFamily: POLICE, fontSize: '12px', color: ENCRE }));
+      yl += 18;
+    }
+    this.c.add(s.add.text(xl, yl + 4, 'En gris : un personnage important (👑 🛡 📜 ⚔) que tu n’as pas encore rencontré.', { fontFamily: POLICE, fontSize: '11px', color: PALE, wordWrap: { width: z.x + z.w - xl } }));
+    // La fiche de la personne choisie.
+    this.ficheGens(xl, z.y, z.x + z.w - xl, choisi ? noeuds.find((x) => x.id === choisi) ?? null : null);
+  }
+  private ficheGens(x: number, y: number, w: number, n: Noeud | null): void {
+    const { s, m } = this;
+    if (!n) { this.c.add(s.add.text(x, y, 'Choisis quelqu’un (les flèches, ou un clic) : sa fiche s’affiche ici.\n\nToi, au milieu ; autour, les royaumes et les camps.', { fontFamily: POLICE, fontSize: '13px', color: PALE, wordWrap: { width: w } })); return; }
+    const h = n.h;
+    let yy = this.titre(x, y, `${n.icone ? `${n.icone} ` : ''}${n.rencontre ? `${h.p.prenom} ${h.p.nom}` : '? (pas encore rencontré)'}`);
+    const L: string[] = [`${n.role}, ${n.nomGroupe}${n.rencontre ? `, ${Math.floor(ageDe(h, m.horloge))} ans` : ''}${n.mort ? ' — mort' : ''}`];
+    if (!n.rencontre) L.push('', `Tu sais qu’il y a un ${n.role} ici. Va lui parler pour en savoir plus.`);
+    else {
+      L.push(`Traits : ${h.fiche.traits.length ? h.fiche.traits.map((t) => nomTrait(t, h.p.genre)).join(', ') : 'rien de marquant'}`);
+      L.push(`${pronom(h.p) === 'elle' ? 'Elle' : 'Il'} ${avisEnMots(n.avisSurToi ?? undefined)}.`);
+      L.push(`Fait : ${h.intention?.activite ?? '…'}`);
+      const liens = m.habitants.filter((o) => o !== h && !o.fiche.mort && m.joueur.carnet.gens.has(o.p.id)).map((o) => ({ o, l: lienEntre(m, h, o) })).filter((x) => x.l);
+      if (liens.length) { L.push('', 'Ses liens :'); for (const x of liens.slice(0, 12)) L.push(`• ${NOM_LIEN[x.l!]} : ${x.o.p.prenom} ${x.o.p.nom}`); }
+    }
+    this.c.add(s.add.text(x, yy, L.join('\n'), { fontFamily: POLICE, fontSize: '12px', color: ENCRE, lineSpacing: 3, wordWrap: { width: w } }));
+    yy += 0;
+  }
+
+  // ─── La carte ───
+  /** La carte : l'île, là où l'on a vu (soi-même, ou en lisant un panneau) ; le reste est blanc. Une loupe (les flèches) dit ce qu'il y a
+   *  là où elle est ; Z / S zooment autour d'elle. */
+  private carte(z: Zone): void {
+    const { s, m } = this, t = m.terrain, taille = Math.floor(t.n / this.pasCarte), c = m.joueur.carnet;
+    const zc: Zone = { x: z.x, y: z.y, w: Math.min(z.w * 0.72, z.h * 1.25), h: z.h };
+    const ech0 = Math.min(zc.w, zc.h) / taille, ech = ech0 * this.zoomCarte, pxu = (taille * ech) / (t.n * t.tuile);
+    // Zoomé : la loupe au milieu ; sinon, toute l'île.
+    const [cx, cy] = this.zoomCarte > 1 ? this.curseur : [t.x0 + (t.n * t.tuile) / 2, t.y0 + (t.n * t.tuile) / 2];
+    const ox = zc.x + zc.w / 2 - (cx - t.x0) * pxu, oy = zc.y + zc.h / 2 - (cy - t.y0) * pxu;
+    const X = (x: number) => ox + (x - t.x0) * pxu, Y = (y: number) => oy + (y - t.y0) * pxu;
+    const clip = s.make.graphics({}, false).fillRect(zc.x, zc.y, zc.w, zc.h).createGeometryMask();
+    this.c.add(s.add.image(ox, oy, this.texCarte).setOrigin(0).setScale(ech).setMask(clip));
+    // Le blanc de ce qu'on n'a pas vu (seulement ce qui est à l'écran).
+    const g = s.add.graphics().setMask(clip);
     g.fillStyle(0xefe3c6, 1);
-    const c = m.joueur.carnet;
-    for (let jj = 0; jj < COTE_VUE; jj++) for (let ii = 0; ii < COTE_VUE; ii++) {
-      if (c.vu[jj * COTE_VUE + ii]) continue;
-      const ux = ORIGINE_VUE + ii * CASE_VUE, uy = ORIGINE_VUE + jj * CASE_VUE;
-      g.fillRect(ox + (ux - t.x0) * pxu - 0.5, oy + (uy - t.y0) * pxu - 0.5, CASE_VUE * pxu + 1, CASE_VUE * pxu + 1);
+    for (let jj = 0; jj < COTE_VUE; jj++) {
+      const uy = ORIGINE_VUE + jj * CASE_VUE, py = Y(uy);
+      if (py > zc.y + zc.h || py + CASE_VUE * pxu < zc.y) continue;
+      for (let ii = 0; ii < COTE_VUE; ii++) {
+        if (c.vu[jj * COTE_VUE + ii]) continue;
+        const ux = ORIGINE_VUE + ii * CASE_VUE, px = X(ux);
+        if (px > zc.x + zc.w || px + CASE_VUE * pxu < zc.x) continue;
+        g.fillRect(px - 0.5, py - 0.5, CASE_VUE * pxu + 1, CASE_VUE * pxu + 1);
+      }
     }
     this.c.add(g);
-    // Les lieux connus, et soi.
+    this.c.add(s.add.rectangle(zc.x, zc.y, zc.w, zc.h).setOrigin(0).setStrokeStyle(2, 0x8a6a3e));
     // Les repères de sa place (T34) : ses chefs (là où ils sont), les lieux de son service.
     const poses: [number, number][] = [];
     for (const r of reperesDuRole(m)) {
-      const px = ox + (r.x - t.x0) * pxu;
-      let py = oy + (r.y - t.y0) * pxu;
+      const px = X(r.x);
+      let py = Y(r.y);
       // (Deux repères au même endroit, le roi et le trésor au château : les étiquettes se rangent l'une sous l'autre.)
       while (poses.some(([x, y]) => Math.abs(x - px) < 140 && Math.abs(y - py) < 14)) py += 14;
       poses.push([px, py]);
-      this.c.add(r.lieu ? s.add.rectangle(px, py, 8, 8, 0x8b5a2b).setStrokeStyle(2, 0x2b2116) : s.add.circle(px, py, 5, 0x5b8bd9).setStrokeStyle(2, 0x2b2116));
-      this.c.add(s.add.text(px + 7, py - 7, r.qui, { fontFamily: POLICE, fontSize: '11px', color: '#2b2116', backgroundColor: '#efe3c6cc', padding: { x: 2, y: 1 } }));
+      this.c.add((r.lieu ? s.add.rectangle(px, py, 8, 8, 0x8b5a2b).setStrokeStyle(2, 0x2b2116) : s.add.circle(px, py, 5, 0x5b8bd9).setStrokeStyle(2, 0x2b2116)).setMask(clip));
+      this.c.add(s.add.text(px + 7, py - 7, r.qui, { fontFamily: POLICE, fontSize: '11px', color: ENCRE, backgroundColor: '#efe3c6cc', padding: { x: 2, y: 1 } }).setMask(clip));
     }
-    const moi = s.add.circle(ox + (m.joueur.x - t.x0) * pxu, oy + (m.joueur.y - t.y0) * pxu, 5, 0xf2c94c).setStrokeStyle(2, 0x2b2116);
-    this.c.add(moi);
-    this.c.add(s.add.text(z.x + z.w, z.y, `Les lieux connus :\n${[...c.lieux.values()].map((l) => `• ${l.nom}`).join('\n') || '(aucun)'}`, { fontFamily: POLICE, fontSize: '12px', color: '#2b2116', align: 'right' }).setOrigin(1, 0));
+    this.c.add(s.add.circle(X(m.joueur.x), Y(m.joueur.y), 5, 0xf2c94c).setStrokeStyle(2, 0x2b2116).setMask(clip));
+    // La loupe.
+    const [lx, ly] = this.curseur, lpx = X(lx), lpy = Y(ly);
+    const loupe = s.add.graphics().setMask(clip);
+    loupe.lineStyle(2, 0xb02020, 1).strokeCircle(lpx, lpy, 10).lineBetween(lpx - 16, lpy, lpx - 6, lpy).lineBetween(lpx + 6, lpy, lpx + 16, lpy).lineBetween(lpx, lpy - 16, lpx, lpy - 6).lineBetween(lpx, lpy + 6, lpx, lpy + 16);
+    this.c.add(loupe);
+    // Ce qu'il y a sous la loupe (seulement ce qu'on a vu).
+    const xd = zc.x + zc.w + 24, w = z.x + z.w - xd;
+    let yd = this.titre(xd, z.y, 'Sous la loupe');
+    const ii = Math.floor((lx - ORIGINE_VUE) / CASE_VUE), jj = Math.floor((ly - ORIGINE_VUE) / CASE_VUE);
+    const vu = ii >= 0 && jj >= 0 && ii < COTE_VUE && jj < COTE_VUE && !!c.vu[jj * COTE_VUE + ii];
+    const L: string[] = [];
+    if (!vu) L.push('Tu n’as pas encore vu cet endroit.');
+    else {
+      const e = endroit(lx, ly);
+      L.push(e.nom ? `${e.nom}${e.royaume ? ` (${e.royaume})` : ''}` : e.royaume ? `le royaume (${e.royaume})` : 'la campagne');
+      const pres = m.terrain.batiments.filter((b) => b.nom && Math.hypot(b.x - lx, b.y - ly) < 2.5 / Math.sqrt(this.zoomCarte)).sort((a, b) => Math.hypot(a.x - lx, a.y - ly) - Math.hypot(b.x - lx, b.y - ly)).slice(0, 4);
+      for (const b of pres) L.push(`• ${b.nom}`);
+      for (const r of reperesDuRole(m)) if (Math.hypot(r.x - lx, r.y - ly) < 2) L.push(`🧭 ${r.qui}`);
+      if (Math.hypot(m.joueur.x - lx, m.joueur.y - ly) < 1.5) L.push('🟡 toi');
+    }
+    L.push('', `Zoom : ×${this.zoomCarte}`, '', 'LES LIEUX CONNUS');
+    L.push(...([...c.lieux.values()].map((l) => `• ${l.nom}`)));
+    if (!c.lieux.size) L.push('aucun : lis les panneaux (E)');
+    this.c.add(s.add.text(xd, yd, L.join('\n'), { fontFamily: POLICE, fontSize: '12px', color: ENCRE, lineSpacing: 3, wordWrap: { width: w } }));
+    yd += 0;
   }
 }

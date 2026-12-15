@@ -235,3 +235,30 @@ it("l'audit, suite : donner de la main à la main ; le conjoint vient vivre chez
   const marchand = ['plaines', 'port', 'montagnes'].flatMap((r) => lireArdoise(m, r).annonces).find((a) => a.place?.role === 'marchand');
   if (marchand) { m.joueur.fiche.bourse = marchand.prix; expect(empechement(m, marchand)).toContain('première marchandise'); }
 });
+
+it('le carnet : où aller ensuite (ce qui presse d’abord) ; le graphe des gens (rencontrés, importants en gris, les vrais liens)', async () => {
+  const { prochainesEtapes } = await import('../src/sim/etapes');
+  const { grapheDesGens, lienEntre } = await import('../src/sim/graphe');
+  const m = creerMonde();
+  jusqua(m, 1, 10);
+  // Un journalier sans le sou : gagner ses premiers œufs, une maison ; recherché et affamé, ça passe devant.
+  let e = prochainesEtapes(m);
+  expect(e.length).toBeGreaterThan(0);
+  expect(e.some((x) => /premiers œufs|place/.test(x.titre))).toBe(true);
+  m.joueur.fiche.etoiles.plaines = 1; m.joueur.fiche.faim = 10;
+  e = prochainesEtapes(m);
+  expect(e[0].titre).toContain('recherché');
+  expect(e[1].titre).toContain('faim');
+  // Le graphe : personne de rencontré, seulement les importants (en gris), aucun lien.
+  let g = grapheDesGens(m);
+  expect(g.noeuds.length).toBeGreaterThan(0);
+  expect(g.noeuds.every((n) => n.important && !n.rencontre)).toBe(true);
+  expect(g.aretes.length).toBe(0);
+  // On rencontre un couple : le lien est là (la vérité).
+  const a = m.habitants.find((h) => !h.fiche.mort && h.fiche.conjoint && h.p.role !== 'noblesse')!, b = m.habitants.find((h) => h.p.id === a.fiche.conjoint)!;
+  for (const h of [a, b]) m.joueur.carnet.gens.set(h.p.id, { id: h.p.id, rencontre: 'test', traits: [], vueLe: 'test' });
+  g = grapheDesGens(m);
+  expect(g.noeuds.filter((n) => n.rencontre).length).toBe(2);
+  expect(g.aretes).toContainEqual(expect.objectContaining({ sorte: 'couple' }));
+  expect(lienEntre(m, a, b)).toBe('couple');
+});

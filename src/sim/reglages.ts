@@ -42,7 +42,9 @@ export const REGLAGES = {
   margeMontagne: 2,
   /** La journée commune des PNJ. */
   /** Les capacités (le tronc commun, étape 5 : `capacites.ts`) : qui porte une épée (décidé : la garde et la noblesse) ; qui le trésor paie (la garde, la noblesse, l'intendant). */
-  capacites: { epee: ['garde', 'noblesse'] as string[], payes: ['garde', 'noblesse', 'intendant'] as string[] },
+  capacites: { epee: ['garde', 'noblesse'] as string[], payes: ['garde', 'noblesse', 'intendant'] as string[],
+    /** Les métiers qu'on quitte pour une place qui rapporte plus (pas la garde ni la cour : on y monte par les grades). */
+    metiersLibres: ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'tavernier', 'outilleur', 'armurier', 'marchand'] as string[] },
   /** L'agenda (le tronc commun, étape 4) : tous les rendez-vous de la journée, à un seul endroit. Chacun a son heure ; certains ne
    *  reviennent que tous les… jours (le jour où « jour % tousLes === jour »). Les systèmes demandent « est-ce l'heure ? » (`cEst`, temps.ts). */
   agenda: {
@@ -258,9 +260,9 @@ export const REGLAGES = {
     joursAvantDeQuitter: 1.5, joursPourEssayer: 5,
     /** On prend une place qui rapporte au moins… fois ce qu'on gagne (décidé : « nettement plus que sa place »). */
     mieuxPaye: 2,
-    /** Changer de métier pour une place qui rapporte plus : coupé pour l'instant (en simulation, les gens sautaient de place en place
-     *  et le port se vidait ; à concevoir avec l'utilisateur). */
-    changerDeMetier: false,
+    /** Changer de métier pour mieux (décidé, 21/12 : « tant pis si ça pose problème à moyen terme », l'économie plus tard) : qui gagne
+     *  moins de… œufs d'or par jour (une journée de journalier) va le matin lire l'ardoise de la louée, comme un journalier. */
+    chercherMieuxSous: 20,
     /** Les naufragés (décidé : rares) : quand les places libres dépassent les journaliers d'au moins…, une barque tous les… jours au plus. */
     /** … ; ce qu'un naufragé sauve de l'épave (le joueur aussi, décidé, déc. 2026) : … pains. */
     naufrages: { ecart: 3, joursEntre: 5, vivres: 2 },

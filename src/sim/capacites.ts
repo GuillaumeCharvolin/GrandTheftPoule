@@ -16,5 +16,7 @@ export const gardeDeBase = (q: MetierEtGrade): boolean => q.role === 'garde' && 
 export const payeParLeTresor = (q: MetierEtGrade): boolean => REGLAGES.capacites.payes.includes(q.role);
 /** Un soldat (il part en raid, défend le royaume en guerre) : un garde, ou un chevalier (la même règle pour le joueur). */
 export const soldat = (q: MetierEtGrade): boolean => q.role === 'garde' || (q.role === 'noblesse' && q.grade === 'chevalier');
+/** Un métier qu'on quitte pour une place qui rapporte plus (pas la garde ni la cour : on y monte par les grades). */
+export const metierLibre = (q: MetierEtGrade): boolean => REGLAGES.capacites.metiersLibres.includes(q.role);
 /** Le roi (ou la reine) d'un royaume. */
 export const estRoi = (q: MetierEtGrade): boolean => q.role === 'noblesse' && q.grade === 'roi';

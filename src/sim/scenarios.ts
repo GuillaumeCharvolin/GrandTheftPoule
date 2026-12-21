@@ -5,7 +5,8 @@
 import { siegeDe, taverneDe } from './lieux';
 import { reserves } from './reserves';
 import { petiteCommande, prendreCommandeJoueur } from './ardoise';
-import { livrerJoueur } from './joueur';
+import { livrerJoueur, prendreSurArdoise } from './joueur';
+import { annonces } from './societe';
 import { estCapitaine } from './capacites';
 import { armurerieDe } from './economie';
 import { idDuRoi, declarer, partir, roiDe } from './guerre';
@@ -601,6 +602,31 @@ export const SCENARIOS: Scenario[] = [
       if (!c) return false;
       const avant = m.joueur.fiche.bourse, n = livrerJoueur(m, c);
       return n > 0 && m.joueur.fiche.bourse > avant;
+    } },
+  },
+  {
+    id: 'changer-de-metier', titre: 'Changer de métier pour mieux : quitter sa place pour une annonce', systeme: 'societe.md',
+    observer: [
+      "Tu es fermier dans les plaines, et la louée commence (7 h-8 h). Une place de meunier vient de se libérer. E : lire l'ardoise, puis prends-la.",
+      "Ta place de fermier s'annonce à son tour. Les PNJ font pareil : celui dont la place rapporte peu (moins d'une journée de journalier) passe le matin lire l'ardoise, et prend une annonce qui rapporte nettement plus.",
+      "Décidé (21/12) : « changer de métier pour mieux », tant pis si l'économie en souffre pour l'instant (elle viendra plus tard).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 7.1);
+      donnerPlaceAuJoueur(m.societe, m.societe.places.find((p) => p.role === 'fermier' && p.royaume === 'plaines' && p.titulaire !== 'joueur')!);
+      const meunier = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'meunier' && h.p.royaume === 'plaines')!;
+      quitterSaPlace(m.societe, m.habitants, m.economie, m.horloge, meunier, 'le scénario');
+      m.joueur.fiche.bourse = Math.max(m.joueur.fiche.bourse, 60);
+      const tav = m.terrain.batiments.find((b) => b.ref === taverneDe('plaines'));
+      if (tav) { m.joueur.x = tav.porte[0]; m.joueur.y = tav.porte[1] - 0.3; m.joueur.enHaut = null; }
+      return null;
+    },
+    promet: { quoi: 'tu prends la place de meunier ; celle de fermier se libère', heures: 0.5, vrai: (m) => {
+      const a = annonces(m.societe, 'plaines', lireHeure(m.horloge).jour).find((x) => x.sorte === 'place' && x.place?.role === 'meunier');
+      const avant = m.joueur.place?.place;
+      if (!a || !avant) return false;
+      prendreSurArdoise(m, a);
+      return m.joueur.place?.place.role === 'meunier' && avant.titulaire === null;
     } },
   },
   {

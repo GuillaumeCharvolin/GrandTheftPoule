@@ -4,7 +4,7 @@
 import { ROYAUMES_DE_LA_CARTE } from '../lieux';
 import { avancerEscortes } from './escortes';
 import { type Economie } from '../economie';
-import { type Habitant } from '../habitants';
+import { chercheMieux, type Habitant } from '../habitants';
 import { REGLAGES } from '../reglages';
 import { ajouterTrait } from '../traits';
 import { oublier, type Personne } from '../relations';
@@ -21,7 +21,7 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   livraisonsPnj(soc.ardoise, habitants, jourCourant);
   // La louée : ceux qui passent à la taverne entre 7 h et 8 h sont candidats (même s'ils arrivent du hameau à la dernière minute).
   if (heureCourante >= 7 && heureCourante < 8.3) for (const h of habitants) {
-    if (h.fiche.mort || h.p.role !== 'journalier' || h.vie.louee === jourCourant) continue;
+    if (h.fiche.mort || (h.p.role !== 'journalier' && !chercheMieux(h)) || h.vie.louee === jourCourant) continue;
     if (Math.hypot(h.x - h.taverne[0], h.y - h.taverne[1]) < 2) h.vie.louee = jourCourant;
   }
   avancerTournees(soc, habitants, eco, horloge);

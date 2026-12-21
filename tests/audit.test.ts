@@ -211,7 +211,7 @@ it("la tombe : ce qu'un mort portait reste là ; son héritier vient le chercher
 }, 300_000);
 
 it("la poule : le détenteur usé va la vendre à pied ; à bout, il l'abandonne et le premier venu la ramasse", async () => {
-  const { donner, depotDeLaPoule } = await import('../src/sim/poule');
+  const { donner, depotDeLaPoule, userPoule } = await import('../src/sim/poule');
   const m = creerMonde();
   while (m.horloge.t < D * 0.3) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   const h = m.habitants.find((x) => !x.fiche.mort && x.p.role === 'fermier' && x.p.royaume === 'plaines')!;
@@ -223,7 +223,8 @@ it("la poule : le détenteur usé va la vendre à pied ; à bout, il l'abandonne
   expect(m.poule.journal.some((l) => l.includes('part vendre la poule') || l.includes('vendue') || l.includes('rachetée'))).toBe(true);
   // À bout : il l'abandonne.
   const g = m.habitants.find((x) => !x.fiche.mort && x.p.role === 'pêcheur' && x.p.royaume === 'port')!;
-  donner(m, g.p.id, 'test'); m.poule.usure = 249; m.poule.affaire = null;
+  donner(m, g.p.id, 'test'); m.poule.usure = REGLAGES.poule.usureAbandon - 0.5; m.poule.affaire = null;
+  userPoule(m); // (l'usure du matin, tout de suite : sinon un garde la voit, et son roi vient la racheter avant)
   while (m.horloge.t < D * 2.32) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); if (depotDeLaPoule(m)) break; }
   expect(m.poule.journal.some((l) => l.includes('abandonne la poule'))).toBe(true);
   for (let k = 0; k < 3000 && depotDeLaPoule(m); k++) unPas(m, 1);

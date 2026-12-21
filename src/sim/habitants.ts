@@ -2,7 +2,7 @@
 // Le cerveau : une réaction passe avant une mission, qui passe avant la journée ; chaque décision
 // s'écrit « Quand · Si · Alors · Sinon » et garde sa raison (on la lit dans le mode triche).
 import { accord, pronom } from './mots';
-import { porteUneEpee } from './capacites';
+import { metierLibre, porteUneEpee } from './capacites';
 
 import { commercer, etatDeDepart, intentionDeCourse, prochainMarche, type Economie, type EtatEco } from './economie';
 import { trouverChemin, pointPraticable, praticable as estPraticable, type Navigation } from './chemins';
@@ -177,6 +177,9 @@ const VERBES: Record<Facon, [string, string, Sorte]> = {
   lieu: ['travaille', '⚒', 'travail'], boutique: ['tient boutique', '⚒', 'comptoir'], tournee: ['fait sa tournée', '🚶', 'tournee'], sieger: ['siège', '👑', 'siege'],
 };
 
+/** Il cherche une meilleure place (décidé : changer de métier pour mieux) : un métier libre qui rapporte moins d'une journée de journalier. */
+export const chercheMieux = (h: Habitant): boolean => metierLibre(h.p) && h.eco.revenu < REGLAGES.vie.chercherMieuxSous;
+
 /** La journée commune, règle par règle. */
 function journee(h: Habitant, heure: number): Intention {
   const p = h.p, tr = h.travail, il = pronom(p);
@@ -186,8 +189,9 @@ function journee(h: Habitant, heure: number): Intention {
   if (heure >= finTravail || heure < 6) return ici('dort', 'dort', '💤', `Quand il est ${H(heure)} (la nuit) · Alors ${il} dort (${h.chezSoi})`, h.couchage);
   // Quand c'est le matin · Alors se lever et manger.
   if (heure < 7) return ici('leve', 'se lève', '🍞', `Quand il est ${H(heure)} (le réveil) · Alors ${il} se lève et mange chez soi`, h.couchage);
-  // Quand c'est la louée · Si journalier · Alors aller à la taverne (décidé : 7 h-8 h).
+  // Quand c'est la louée · Si journalier, ou mal payé dans un métier libre · Alors aller à la taverne (décidé : 7 h-8 h).
   if (heure < 8 && (!tr || p.role === 'journalier')) return ici('louee', 'à la louée', '📋', `Quand il est 7 h (la louée) · Si ${il} n'a pas de place · Alors ${il} va à la taverne`, h.taverne);
+  if (heure < 8 && chercheMieux(h)) return ici('louee', 'à la louée', '📋', `Quand il est 7 h (la louée) · Si sa place rapporte peu · Alors ${il} va lire l'ardoise`, h.taverne);
   // Quand c'est midi · Si sa maison est proche · Alors manger chez soi · Sinon manger sur place.
   if (dans(REGLAGES.plages.midi, heure) && tr) {
     const loin = Math.hypot(h.couchage[0] - tr.points[0][0], h.couchage[1] - tr.points[0][1]);

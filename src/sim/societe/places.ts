@@ -1,7 +1,7 @@
 // Les places : les annonces de la taverne, qui choisit pour une place, la chaise musicale, la louée, les migrations.
 // Chaque décision s'écrit « Quand · Si · Alors · Sinon » et se lit dans le journal (mode triche).
 import { accord } from '../mots';
-import { estCapitaine, estRoi } from '../capacites';
+import { estCapitaine, estRoi, metierLibre } from '../capacites';
 import { type Pnj } from '../donnees';
 import { armurerieDe, rattacher, type Economie } from '../economie';
 import { placer, nom, peutAgir, type Habitant } from '../habitants';
@@ -191,8 +191,6 @@ export function quitterSaPlace(soc: Societe, habitants: Habitant[], eco: Economi
   noter(soc, horloge, texte);
 }
 
-/** Les métiers qu'on quitte pour une place qui rapporte plus (pas la garde ni la cour : on y monte par les grades). */
-const METIERS_LIBRES = new Set(['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'tavernier', 'outilleur', 'armurier', 'marchand']);
 /** Ce que rapporte d'habitude une place de ce rôle dans le royaume (ce que gagnent ceux qui l'ont ; la garde : sa paie). */
 function revenuDe(habitants: Habitant[], role: string, royaume: string): number {
   if (role === 'garde' || role === 'intendant') return REGLAGES.economie.paie;
@@ -211,12 +209,13 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
       && (h.vie.louee === jour || Math.hypot(h.x - tav.x, h.y - tav.y) < 4) && !portePourUnChantier(h));
     presents.sort((a, b) => a.vie.sansPlaceDepuis - b.vie.sansPlaceDepuis || a.vie.naissance - b.vie.naissance);
     for (const a of annonces(soc, royaume, lireHeure(horloge).jour).filter((x) => x.sorte === 'place' && !x.condition && !choisitLeJoueur(soc, x.place!))) {
-      // Décidé : tout le monde peut prendre une annonce qui rapporte nettement plus que sa place (un paysan devient garde).
+      // Décidé : on peut prendre une annonce qui rapporte nettement plus que sa place (un paysan devient garde) ; seulement celui
+      // qui est venu lire l'ardoise ce matin (rien à distance : il gagne peu, il est passé à la louée).
       const attendu = revenuDe(habitants, a.place!.role, royaume), lui = a.place!.role;
-      const envieux = vivants(habitants).filter((c) => c.p.royaume === royaume && c.p.role !== 'journalier' && c.p.role !== lui && METIERS_LIBRES.has(c.p.role)
+      const envieux = vivants(habitants).filter((c) => c.p.royaume === royaume && c.vie.louee === jour && c.p.role !== 'journalier' && c.p.role !== lui && metierLibre(c.p)
         && ageDe(c, horloge) >= V.ageAdulte && c.eco.revenu * V.mieuxPaye <= attendu && soc.places.some((p) => p.titulaire === c.p.id));
       // Le choix entre candidats (décidé) : traits et appréciation de celui qui choisit, un peu de hasard quand ils se valent.
-      const choix = choisir(soc, habitants, a.place!, [...presents, ...(V.changerDeMetier ? envieux : [])].filter((c) => c.fiche.bourse >= a.prix + (a.place!.role === 'marchand' ? V.capitalMarchand : 0) && (a.place!.role !== 'garde' || (ageDe(c, horloge) >= V.ageGarde && (compter(c.fiche.sac, 'arme') > 0 || armeALArmurerie(eco, royaume))))));
+      const choix = choisir(soc, habitants, a.place!, [...presents, ...envieux].filter((c) => c.fiche.bourse >= a.prix + (a.place!.role === 'marchand' ? V.capitalMarchand : 0) && (a.place!.role !== 'garde' || (ageDe(c, horloge) >= V.ageGarde && (compter(c.fiche.sac, 'arme') > 0 || armeALArmurerie(eco, royaume))))));
       if (!choix) continue;
       const h = choix.h;
       // Sans épée, la recrue ira en prendre une à l'armurerie de la caserne (comme un garde dont l'épée a cassé).

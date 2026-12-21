@@ -227,7 +227,6 @@ export function empechement(m: Monde, a: Annonce | Commande, maintenant = true):
   // (La règle des PNJ, trouvée par les joueurs automatiques, déc. 2026 : sans épée, une recrue en prend une à l'armurerie de la caserne, s'il y en a.)
   if (a.exige === 'une arme' && compter(m.joueur.fiche.sac, 'arme') === 0 && !armeALArmurerie(m.economie, a.royaume)) return "il faut une arme (une épée : la forge du port ; l'armurerie de la caserne n'en a plus)";
   if (!METIERS_DU_JOUEUR.includes(a.place!.role)) return a.place!.role === 'intendant' ? "l'intendance (lever l'impôt) n'est pas encore jouable" : 'pas une place pour toi';
-  if (m.joueur.place) return 'tu as déjà une place';
   return null;
 }
 
@@ -250,9 +249,11 @@ function prendre(m: Monde, a: Annonce | Commande): string {
     a.maison!.proprietaire = 'joueur';
     return `Tu achètes ${a.maison!.nom} pour ${a.prix} œufs d'or. C'est chez toi : E devant la porte pour y dormir.`;
   }
+  // Changer de place (décidé : changer de métier pour mieux, la règle des PNJ) : on quitte l'ancienne, elle s'annonce.
+  const avant = m.joueur.place?.nom;
   donnerPlaceAuJoueur(m.societe, a.place!);
   const sansEpee = a.exige === 'une arme' && compter(m.joueur.fiche.sac, 'arme') === 0;
-  return `${sansEpee ? 'Va prendre ton épée à l’armurerie de la caserne (au fond). ' : ''}Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${m.joueur.place?.nom}. Tiens E sur place pour travailler.`;
+  return `${avant ? `Tu quittes ta place (${avant}). ` : ''}${sansEpee ? 'Va prendre ton épée à l’armurerie de la caserne (au fond). ' : ''}Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${m.joueur.place?.nom}. Tiens E sur place pour travailler.`;
 }
 
 /** Les commandes que le joueur a prises (et qu'il peut livrer à cette boutique). */

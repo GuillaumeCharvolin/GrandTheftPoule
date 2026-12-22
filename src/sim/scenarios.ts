@@ -11,13 +11,13 @@ import { estCapitaine } from './capacites';
 import { armurerieDe } from './economie';
 import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
-import { unPas, type Monde } from './monde';
+import { interrompre, unPas, type Monde } from './monde';
 import { ajouter, compter, OBJETS, retirer } from './objets';
 import { demanderAManger, ecouter } from './dialogue';
 import { acte, souvenirsDe } from './relations';
 import { subir } from './loi';
 import { personne } from './societe';
-import { depotIci, lirePanneau, porteFermee, recolteIci, travailIci, utiliserDepot } from './joueur';
+import { crocheter, depotIci, lirePanneau, porteFermee, recolteIci, travailIci, utiliserDepot } from './joueur';
 import { aVendre, dePersonne, deReserve, poserDans, prendreDans } from './contenants';
 import { devenir } from './ordres';
 import { depotDeLaPoule, donner } from './poule';
@@ -28,6 +28,8 @@ import { lireHeure } from './temps';
 import { pointPraticable, trouverChemin } from './chemins';
 import { monstresDe, sortirUnMonstre } from './monstres';
 import { porteeIci } from './vue';
+import { auMatin, cachotDe, enCellule } from './cachot';
+import { ici } from './ici';
 
 export interface Scenario {
   id: string; titre: string;
@@ -700,6 +702,84 @@ export const SCENARIOS: Scenario[] = [
       return null;
     },
     promet: { quoi: "quelqu'un se dispute avec toi", heures: 4, vrai: (m) => m.societe.interactions.some((x) => x.sorte === 'disputent' && (x.a === 'joueur' || x.b === 'joueur')) },
+  },
+  {
+    id: 'assomme-garde', titre: 'Assommé par un garde : porté au cachot, réveillé dans la cellule', systeme: 'loi.md',
+    observer: [
+      "Tu es banni des plaines (3 étoiles) et presque à bout de forces ; un garde te voit et vient se battre. Laisse-le faire.",
+      "Tu tombes : l'écran devient noir (« Tu es assommé… on te porte »). Le garde te porte à pied jusqu'à la caserne ; tu ne reviens pas à toi en route.",
+      "Tu te réveilles dans la cellule (⛓ cachot, au milieu de la caserne) : une ligne dit ce qu'on t'a pris en arrivant. Tu y bouges, tu n'en sors pas avant le matin (N : attendre ta sortie).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 10);
+      const g = vivant(m, (h) => h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde')!;
+      m.joueur.fiche.etoiles.plaines = 3; m.joueur.fiche.fauteLe.plaines = 1; m.joueur.fiche.bourse = 40; m.joueur.fiche.pv = 1;
+      m.joueur.x = g.x + 0.6; m.joueur.y = g.y; g.regard = [1, 0]; g.chemin = [];
+      return null;
+    },
+    promet: { quoi: 'le garde le porte au cachot ; il se réveille dans la cellule', heures: 8, vrai: (m) => enCellule(m) && (m.joueur.fiche.koJusqua === null || m.horloge.t >= m.joueur.fiche.koJusqua) },
+  },
+  {
+    id: 'cellule', titre: 'Au cachot : la cellule commune, parler aux prisonniers', systeme: 'loi.md',
+    observer: [
+      "Tu es au cachot des plaines jusqu'au matin, avec un voleur que les gardes viennent d'y mettre.",
+      "Tu bouges dans la cellule, sans en sortir. E : parler au prisonnier (ce qu'il pense de toi, ce qui lui manque…).",
+      "N : attendre ta sortie (le temps file à ×3, bouge pour t'arrêter), ou dormir par terre. Le matin (7 h), on te relâche.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 20);
+      const v = vivant(m, (h) => h.p.role === 'journalier' && h.p.royaume === 'plaines')!;
+      const c = cachotDe(m, 'plaines');
+      v.fiche.prisonnier = { chez: 'plaines', jusqua: auMatin(m.horloge.t), ou: c, escorte: null };
+      v.x = c[0] + 0.3; v.y = c[1]; v.chemin = [];
+      m.joueur.fiche.prisonnier = { chez: 'plaines', jusqua: auMatin(m.horloge.t), ou: c, escorte: null };
+      m.joueur.x = c[0] - 0.1; m.joueur.y = c[1]; m.joueur.enHaut = null;
+      return v.p.id;
+    },
+    promet: { quoi: 'on peut parler au prisonnier, dans la cellule', heures: 1, vrai: (m, id) => {
+      const v = m.habitants.find((h) => h.p.id === id)!;
+      m.joueur.x = v.x - 0.15; m.joueur.y = v.y; m.joueur.regard = [1, 0];
+      return enCellule(m) && ici(m).e?.sorte === 'parler';
+    } },
+  },
+  {
+    id: 'sommeil', titre: 'Dormir : très vite, puis on somnole (et l\'on se lève quand on veut)', systeme: 'joueur.md',
+    observer: [
+      "Tu es chez toi, épuisé, à 22 h. E : dormir. Le temps file très vite jusqu'à 90 % du repos que permet ton lit.",
+      "Puis « 😴 tu somnoles · bouge pour te lever » : le temps ralentit (×3, ≈ 7 s) ; bouge pour te lever à l'heure qui te va (avant la louée, 7 h), ou finis reposé.",
+      "On te frappe, un garde vient, des bandits : tu te réveilles en sursaut.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 22);
+      const ma = m.societe.maisons.find((x) => !x.proprietaire && !x.fonction && x.royaume === 'plaines')!;
+      ma.proprietaire = 'joueur';
+      const b = m.terrain.batiments.find((x) => x.ref === ma.id)!;
+      m.joueur.x = b.porte[0]; m.joueur.y = b.porte[1]; m.joueur.enHaut = null;
+      m.joueur.fiche.fatigue = 10;
+      return null;
+    },
+    promet: { quoi: 'il peut dormir chez lui (épuisé)', heures: 1, vrai: (m) => ici(m).e?.sorte === 'dormir' || m.joueur.dort },
+  },
+  {
+    id: 'crocheter', titre: 'Crocheter une porte à ×3 : c\'est à toi de t\'arrêter si quelqu\'un vient', systeme: 'loi.md',
+    observer: [
+      "Tu es devant une maison fermée des plaines. E : crocheter. Le temps file à ×3 (une heure ≈ 8 s) : rien ne t'arrête de lui-même.",
+      "Si quelqu'un approche, bouge (ou Échap) : tu t'arrêtes, et la porte reste fermée. La même chose pour travailler, fabriquer, attendre (N).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 10.5);
+      const b = m.terrain.batiments.find((x) => x.type === 'maison' && x.carte === 'plaines' && porteFermee(m, x))!;
+      m.joueur.x = b.porte[0] + (b.cote === 'e' ? 0.3 : b.cote === 'o' ? -0.3 : 0); m.joueur.y = b.porte[1] + (b.cote === 's' ? 0.3 : b.cote === 'n' ? -0.3 : 0);
+      return b.ref;
+    },
+    promet: { quoi: 'crocheter, puis bouger : la porte reste fermée', heures: 1, vrai: (m, ref) => {
+      const b = m.terrain.batiments.find((x) => x.ref === ref)!;
+      if (!porteFermee(m, b)) return false;
+      crocheter(m, b);
+      const occupe = m.joueur.occupeJusqua !== null;
+      interrompre(m);
+      return occupe && m.joueur.occupeJusqua === null && porteFermee(m, b);
+    } },
   },
   {
     id: 'decouverte', titre: 'La carte qui se découvre : un panneau, un camp caché', systeme: 'monde.md',

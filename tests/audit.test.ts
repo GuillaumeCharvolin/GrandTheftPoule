@@ -114,6 +114,8 @@ it('le joueur roi capturé dans un raid perd sa couronne ; frapper un ennemi en 
   m.joueur.dernierCoup = -99;
   frapper(m);
   expect(m.joueur.fiche.etoiles.plaines ?? 0).toBe(0);
+  // (Il ne rend pas le coup : sinon, assommé par ce garde, le joueur irait au cachot des montagnes avant que le raid le prenne.)
+  g.vie.reaction = null; g.x += 3;
   // Un raid pour capturer le roi (le joueur) : la troupe vient à lui et le prend.
   expect(partir(m, 'montagnes', 'plaines', 'roi')).toBeNull();
   for (let k = 0; k < 2400 && !m.joueur.fiche.prisonnier && !m.joueur.fiche.mort; k++) { avancer(m, 0.25, 0, 0); if (k % 200 === 0) await respirer(); }
@@ -262,7 +264,12 @@ it("arrêté, on perd tout ce qu'on porte ; une maison d'un autre est fermée la
   const g = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'plaines')!;
   m.joueur.fiche.bourse = 50; ajouter(m.joueur.fiche.sac, 'buche', 3);
   const avant = g.eco.pourTresor ?? 0;
-  console.log(cachot(m, 'plaines', false, g));
+  console.log(cachot(m, 'plaines', g));
+  // (Décidé, 22/12 : le garde t'emmène à pied ; la saisie se fait en arrivant au cachot.)
+  expect(m.joueur.fiche.bourse).toBe(50);
+  const { enCellule } = await import('../src/sim/cachot');
+  for (let k = 0; k < D / 2 && !enCellule(m); k++) { unPas(m, 1); if (k % 60 === 0) await respirer(); }
+  expect(enCellule(m)).toBe(true);
   expect(m.joueur.fiche.bourse).toBe(0);
   expect(m.joueur.fiche.sac.cases.every((c) => !c)).toBe(true);
   expect((g.eco.pourTresor ?? 0) - avant).toBe(50);
@@ -290,7 +297,7 @@ it('travailler en accéléré : le temps file, la récolte arrive ; la fatigue b
   expect(a).toBeTruthy();
   const f0 = m.joueur.fiche.fatigue;
   console.log(commencerTravail(m, 17));
-  for (let k = 0; k < 6000 && m.joueur.occupeJusqua !== null; k++) { avancer(m, 0.05, 0, 0); if (k % 100 === 0) await respirer(); }
+  for (let k = 0; k < 20000 && m.joueur.occupeJusqua !== null; k++) { avancer(m, 1, 0, 0); if (k % 100 === 0) await respirer(); }
   expect(m.joueur.occupeJusqua).toBeNull();
   expect(compter(m.joueur.fiche.sac, 'buche')).toBeGreaterThan(0);
   expect(m.joueur.fiche.fatigue).toBeLessThan(f0);

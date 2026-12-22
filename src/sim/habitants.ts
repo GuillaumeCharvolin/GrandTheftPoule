@@ -101,7 +101,7 @@ interface Vie {
 export const introuvables: string[] = [];
 /** Le prénom et le nom. */
 export const nom = (h: Habitant): string => `${h.p.prenom} ${h.p.nom}`;
-export { peutAgir, present, librePourUneMission, decalageDe } from './presence';
+export { peutAgir, peutParler, present, librePourUneMission, decalageDe } from './presence';
 import { creerPlaceur, travailDeJournalier, type Placeur } from './placeur';
 export { creerPlaceur, type Placeur } from './placeur';
 import { decalageDe } from './presence';
@@ -260,9 +260,10 @@ function decider(h: Habitant, horloge: Horloge): Intention {
   // Assommé : il ne bouge plus jusqu'à ce qu'il revienne à lui.
   if (h.fiche.koJusqua !== null && horloge.t < h.fiche.koJusqua) return { sorte: 'assomme', activite: 'assommé', bulle: '💫', raison: `Quand on l'a assommé · Alors ${pronom(h.p)} reste à terre`, vers: [], tournee: false };
   if (h.fiche.koJusqua !== null) { h.fiche.koJusqua = null; h.fiche.pv = Math.max(h.fiche.pv, Math.ceil(h.fiche.pvMax / 2)); }
-  // Prisonnier de guerre : il reste au cachot de ceux qui l'ont pris (il n'en sort qu'à la paix, ou au bout de quelques jours).
+  // Prisonnier (arrêté, ou pris dans un raid) : on l'emmène, puis il reste dans la cellule jusqu'à sa sortie (le matin ; la paix, ou au
+  // bout de quelques jours, pour un prisonnier de guerre).
   const pr = h.fiche.prisonnier;
-  if (pr && horloge.t < pr.jusqua) return { sorte: 'prisonnier', activite: `est prisonnier (${pr.chez})`, bulle: '⛓', raison: `Quand on l'a pris dans un raid · Alors ${pronom(h.p)} reste au cachot (${pr.chez})`, vers: [pr.ou], tournee: false };
+  if (pr && horloge.t < pr.jusqua) return { sorte: 'prisonnier', activite: pr.escorte ? `est emmené${accord(h.p)} au cachot (${pr.chez})` : `est au cachot (${pr.chez})`, bulle: '⛓', raison: `Quand on l'a pris · Alors ${pronom(h.p)} ${pr.escorte ? 'suit qui l’emmène' : 'reste dans la cellule'} (${pr.chez})`, vers: [pr.ou], tournee: false };
   if (pr) { h.fiche.prisonnier = null; h.fiche.saufConduit = horloge.t + REGLAGES.dureeJournee / 4; }
   // Une réaction passe avant tout (décidé : réaction > mission > journée).
   const r = h.vie.reaction;

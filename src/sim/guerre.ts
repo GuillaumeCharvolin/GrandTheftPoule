@@ -8,9 +8,9 @@
 // « la paix, c'est quand le roi le veut ») : chaque royaume s'use à la guerre (les jours, les pertes, les pillages), comme on s'use à
 // garder la poule ; un roi usé veut la paix, celui qui tient la poule aussi (il n'a plus rien à gagner) ; quand les deux la veulent, c'est
 // la paix. Pas de rançon ni de tribut (décidé : « pour l'instant »).
-import { accord, pronom as il } from './mots';
+import { pronom as il } from './mots';
 import { estCapitaine, porteUneEpee, soldat, estRoi } from './capacites';
-import { aUnRoi, CAMPS_DE_LA_CARTE, caserneDe, ROYAUMES_DE_LA_CARTE, siegeDe } from './lieux';
+import { aUnRoi, CAMPS_DE_LA_CARTE, ROYAUMES_DE_LA_CARTE, siegeDe } from './lieux';
 import { confier, reagir, suivre } from './cerveau';
 import type { Monde } from './monde';
 import type { Pt } from './geo';
@@ -24,6 +24,7 @@ import { acte, avisDe, connaitre } from './relations';
 import { personne, vivants } from './societe/commun';
 import { endroit } from './lieux';
 import { voitOuSent } from './vue';
+import { cachotDe, emmener } from './cachot';
 
 const G = REGLAGES.guerre;
 /** Les royaumes qui se font la guerre : ceux de la carte (ceux qui ont un siège). */
@@ -91,11 +92,6 @@ function noter(m: Monde, texte: string, auJoueur = false): void {
 function tresorDe(m: Monde, r: string): Pt | null {
   const b = m.terrain.batiments.find((x) => x.ref === siegeDe(r));
   return b ? m.societe.placeur.praticable(b.porte, 2) : null;
-}
-function cachotDe(m: Monde, chez: string): Pt {
-  if (chez.startsWith('camp_')) { const feu = m.terrain.decors.find((d) => d.type === 'feu' && d.carte === chez); if (feu) return m.societe.placeur.praticable([feu.x, feu.y + 0.6], 3); }
-  const b = m.terrain.batiments.find((x) => x.ref === caserneDe(chez));
-  return b ? m.societe.placeur.praticable([b.x, b.y], 2) : [m.joueur.x, m.joueur.y];
 }
 
 // ─── Les rois : ce qui les fâche (C1, C5), chaque jour ───
@@ -308,7 +304,7 @@ export function avancerRaids(m: Monde): void {
     r.rentres ??= [];
     // La troupe marche groupée (T31 : « ils devraient y aller tous ensemble ») : le premier (le capitaine, sinon le plus fort) mène ;
     // les autres le suivent ; il attend ceux qui traînent (sauf ceux qui sont loin : ils se battent ailleurs, ou sont perdus).
-    const enMarche = membres.filter((h) => !r.rentres!.includes(h.p.id) && !escorte(m, h) && !h.vie.reaction?.cible);
+    const enMarche = membres.filter((h) => !r.rentres!.includes(h.p.id) && h.vie.mission?.sorte !== 'cachot' && !h.vie.reaction?.cible);
     const chef = enMarche[0];
     const traine = !!chef && enMarche.some((h) => { const d = Math.hypot(h.x - chef.x, h.y - chef.y); return d > G.groupe && d < 4 * G.groupe; });
     for (const h of enMarche) {
@@ -460,28 +456,6 @@ export function gardesEnGuerre(m: Monde): void {
   }
 }
 
-// ─── L'escorte des prisonniers ───
-/** Le prisonnier que celui-ci emmène (ou rien). */
-const escorte = (m: Monde, h: Habitant): Habitant | undefined => m.habitants.find((y) => y.fiche.prisonnier?.escorte === h.p.id && !y.fiche.mort);
-/** À chaque pas : le prisonnier suit celui qui l'emmène ; arrivés au cachot, il y reste ; si l'escorte tombe en route, il est libre (on peut le délivrer). */
-export function escortes(m: Monde): void {
-  for (const y of m.habitants) {
-    const pr = y.fiche.prisonnier;
-    if (!pr?.escorte || y.fiche.mort) continue;
-    const x = m.habitants.find((h) => h.p.id === pr.escorte);
-    if (!x || !peutAgir(x, m.horloge.t)) {
-      y.fiche.prisonnier = null; y.fiche.saufConduit = m.horloge.t + REGLAGES.dureeJournee / 4;
-      noter(m, `${nom(y)} est délivré${accord(y.p)} en route (son escorte est tombée)`, false);
-      continue;
-    }
-    const cachot = cachotDe(m, pr.chez);
-    if (Math.hypot(x.x - cachot[0], x.y - cachot[1]) < 1.2) { pr.ou = cachot; pr.escorte = null; if (x.vie.mission?.sorte === 'cachot') x.vie.mission = null; continue; }
-    pr.ou = [x.x, x.y];
-  }
-  // Plus personne à emmener (le prisonnier est mort, libéré par la paix, ou sa peine est finie) : l'escorte lâche sa mission.
-  for (const x of m.habitants) if (x.vie.mission?.sorte === 'cachot' && !escorte(m, x)) x.vie.mission = null;
-}
-
 // ─── Qui tombe : prisonnier, roi détrôné, poule prise ───
 quandIlTombe.push((m, x, y, issue, raid) => {
   const g = m.societe.guerre;
@@ -498,11 +472,9 @@ quandIlTombe.push((m, x, y, issue, raid) => {
   // Celui qui portait la poule la perd : elle va à qui le capture.
   if (m.economie.pouleChez === y.p.id) { donner(m, x.p.id, `reprise à ${nom(y)}, fait prisonnier`); noter(m, `${nom(x)} (${x.p.royaume}) reprend la poule à ${nom(y)}`, true); }
   // L'escorte (après les tests de la V2 : le prisonnier allait seul au cachot) : celui qui l'a pris l'emmène ; le prisonnier le suit.
-  y.fiche.prisonnier = { chez, jusqua: m.horloge.t + G.joursPrison * REGLAGES.dureeJournee, ou: [x.x, x.y], escorte: x.p.id };
-  x.vie.mission = confier('cachot', cachotDe(m, chez), [0, 24], { activite: `emmène ${y.p.prenom} au cachot (${chez})`, bulle: '⛓',
-    raison: `Quand ${il(x)} a fait un prisonnier · Alors ${il(x)} l'emmène au cachot (${chez})` }, { loin: true });
-  y.vie.mission = null; y.eco.course = null; g.stats.prisonniers++;
-  for (const h of m.habitants) if (h.vie.reaction?.cible === y.p.id) h.vie.reaction = null;
+  // (Décidé, 22/12 : la même escorte que les arrestations ; inconscient, il est porté : `cachot.ts`.)
+  emmener(m, x, y, chez, m.horloge.t + G.joursPrison * REGLAGES.dureeJournee, false);
+  g.stats.prisonniers++;
   // Un roi capturé perd sa couronne (décidé : le 4ᵉ chemin vers le trône) ; la succession la donnera au suivant.
   if (estRoi(y.p)) {
     const pl = m.societe.places.find((p) => p.titulaire === y.p.id);
@@ -537,11 +509,10 @@ crochetsGuerre.joueurPris = (m, par, issue) => {
     pl.titulaire = null; pl.ancien = 'joueur'; pl.libreDepuis = jour; j.place = null; g.stats.roisCaptures++;
     noter(m, `le roi (le naufragé, ${pl.royaume}) est capturé par ${nom(par)} (${par.p.royaume}) : il perd sa couronne`, true);
   }
-  const ou = cachotDe(m, chez);
-  j.x = ou[0]; j.y = ou[1]; j.fiche.pv = Math.ceil(j.fiche.pvMax / 2); j.recolte = null;
-  const jusqua = t + G.joursPrison * REGLAGES.dureeJournee;
-  j.fiche.prisonnier = { chez, jusqua, ou }; j.occupeJusqua = jusqua; j.attend = true;
+  // (Décidé, 22/12 : tu tombes, inconscient ; il te porte jusqu'à son cachot ; tu te réveilles dans la cellule.)
+  j.fiche.pv = 0; j.fiche.koJusqua = t + (REGLAGES.loi.koHeures * REGLAGES.dureeJournee) / 24;
+  emmener(m, par, 'joueur', chez, t + G.joursPrison * REGLAGES.dureeJournee, false);
   g.stats.prisonniers++;
-  m.evenements.push(`⛓ Tu es fait prisonnier par ${par.p.prenom} (${chez}) : au cachot ${G.joursPrison} jours au plus (la paix te libérera).`);
+  m.evenements.push(`⛓ Tu tombes, fait prisonnier par ${par.p.prenom} (${chez}) : au cachot ${G.joursPrison} jours au plus (la paix te libérera).`);
   return true;
 };

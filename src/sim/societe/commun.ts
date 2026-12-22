@@ -3,7 +3,7 @@
 import { ROYAUMES_DE_LA_CARTE, taverneDe } from '../lieux';
 import type { Fiche } from '../fiche';
 import { type Pt } from '../geo';
-import { peutAgir, placer, type Habitant, type Placeur } from '../habitants';
+import { peutAgir, peutParler, placer, type Habitant, type Placeur } from '../habitants';
 import { REGLAGES } from '../reglages';
 import { acte, avisDe, connaitre, nouvellesRelations, passerUneHeure, pourquoiDe, seSouvenir, type Personne, type Relations } from '../relations';
 import { lireHeure, type Horloge } from '../temps';
@@ -67,7 +67,7 @@ export interface JoueurVu {
  *  ça se voit (une bulle au-dessus d'elles, une heure). */
 export type SorteInteraction = 'bavardent' | 'boivent' | 'disputent';
 export interface Interaction { n: number; a: string; b: string; sorte: SorteInteraction; jusqua: number; ou: Pt }
-/** Quelqu'un qui est là (un habitant, ou le joueur) : où, et s'il peut parler (ni endormi, ni assommé, ni prisonnier). */
+/** Quelqu'un qui est là (un habitant, ou le joueur) : où, et s'il peut parler (ni endormi, ni assommé ; un prisonnier parle). */
 export type Present = Personne & { x: number; y: number; parle: boolean };
 
 export interface Societe {
@@ -186,7 +186,7 @@ function premieresRelations(habitants: Habitant[]): Relations {
 
 /** Ceux qui sont là : les habitants vivants (et le joueur). */
 export function lesGens(habitants: Habitant[], t: number, joueur?: Present): Present[] {
-  const gens: Present[] = vivants(habitants).map((h) => ({ ...personne(h), x: h.x, y: h.y, parle: peutAgir(h, t) && h.intention?.sorte !== 'dort' }));
+  const gens: Present[] = vivants(habitants).map((h) => ({ ...personne(h), x: h.x, y: h.y, parle: peutParler(h, t) }));
   if (joueur) gens.push(joueur);
   return gens;
 }

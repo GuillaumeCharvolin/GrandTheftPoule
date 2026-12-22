@@ -158,8 +158,8 @@ function actesDesTenanciers(m: Monde, b: Boutique, delta: number, pourquoi: stri
 
 /** Le joueur, tel que les relations le voient (comme un habitant : `personne`). */
 export const moi = (m: Monde): Personne => leJoueur(m.joueur);
-/** Le joueur là où il est, et s'il peut parler (ni endormi, ni assommé, ni prisonnier). */
-export const joueurPresent = (m: Monde): Present => ({ ...moi(m), x: m.joueur.x, y: m.joueur.y, parle: !m.joueur.fiche.mort && m.joueur.fiche.koJusqua === null && !m.joueur.dort && !m.joueur.fiche.prisonnier });
+/** Le joueur là où il est, et s'il peut parler (ni endormi, ni assommé ; un prisonnier parle, décidé 22/12). */
+export const joueurPresent = (m: Monde): Present => ({ ...moi(m), x: m.joueur.x, y: m.joueur.y, parle: !m.joueur.fiche.mort && m.joueur.fiche.koJusqua === null && !m.joueur.dort });
 
 export const prixPourAcheter = (m: Monde, b: Boutique, id: IdObjet) => prixVente(m.economie, b, id);
 
@@ -280,13 +280,11 @@ export function maisonIci(m: Monde): string | null {
   return null;
 }
 
-/** Dormir chez soi jusqu'au matin (on se repose : la vie se soigne en dormant, décidé). */
 /** Dormir à toute heure (après les tests, déc. 2026 : « on ne devrait pas avoir à attendre la nuit ») : on dort jusqu'à être reposé
- *  autant que ce lit le permet (un lit : tout ; un abri : beaucoup ; par terre : à moitié) ; la nuit, jusqu'au matin. */
-const pasSommeil = (m: Monde, lit: Lit | null): string | null => {
-  const h = lireHeure(m.horloge).heure, nuit = h >= REGLAGES.vie.heureCoucher || h < 6;
-  return !nuit && m.joueur.fiche.fatigue >= plafondDuLit(lit) - 1 ? "Tu n'as pas sommeil (ici, tu ne te reposerais pas plus)." : null;
-};
+ *  autant que ce lit le permet (un lit : tout ; un abri : beaucoup ; par terre : à moitié), à toute heure (décidé, 22/12) : très vite, puis
+ *  on somnole (bouger, et l'on se lève). */
+const pasSommeil = (m: Monde, lit: Lit | null): string | null =>
+  m.joueur.fiche.fatigue >= plafondDuLit(lit) - 1 ? "Tu n'as pas sommeil (ici, tu ne te reposerais pas plus)." : null;
 export function dormir(m: Monde): string {
   const non = pasSommeil(m, 'maison'); if (non) return non;
   m.joueur.dort = true; m.joueur.fiche.lit = 'maison';
@@ -491,13 +489,14 @@ export function recettesDuJoueur(m: Monde): { r: (typeof RECETTES)[number]; heur
   });
 }
 
-/** Fabriquer : les matières partent du sac, le temps passe (on ne peut rien faire d'autre), l'objet arrive. */
+/** Fabriquer : les matières partent du sac, le temps file (×3 ; bouger arrête : on garde ses matières), l'objet arrive à la fin. */
 export function fabriquer(m: Monde, i: number): string {
   const x = recettesDuJoueur(m)[i];
   if (!x || x.manque) return x ? `Impossible : ${x.manque}.` : '';
   for (const [id, n] of Object.entries(x.r.entrees)) retirer(m.joueur.fiche.sac, id as IdObjet, n!);
-  ajouter(m.joueur.fiche.sac, x.r.sortie, 1);
-  m.joueur.occupeJusqua = m.horloge.t + (x.heures * REGLAGES.dureeJournee) / 24;
+  m.joueur.fabrique = { entrees: { ...x.r.entrees }, sortie: x.r.sortie };
+  m.joueur.occupeJusqua = m.horloge.t + (x.heures * REGLAGES.dureeJournee) / 24; m.joueur.attend = false;
+  m.joueur.occupation = `🔨 tu fabriques : ${OBJETS[x.r.sortie].nom}… (bouge pour t'arrêter)`;
   const texte = `Tu fabriques : ${OBJETS[x.r.sortie].nom} (${x.heures} h${x.heures === REGLAGES.vie.heuresSpecialiste ? ', à ton atelier' : ', lentement : ce n’est pas ton métier'}).`;
   noterJournal(m.joueur.carnet, quand(m), texte);
   return texte;
@@ -520,11 +519,12 @@ export function surLaCible(m: Monde): { h: Habitant; touches: string[]; temoins:
 }
 
 /** Attendre (N, comme le MVP) jusqu'à une heure : le monde continue, le temps file. Pas quand on te poursuit. */
-export function attendre(m: Monde, heure: number): string {
+export function attendre(m: Monde, heure: number | 'sortie'): string {
   if (m.habitants.some((h) => !h.fiche.mort && h.vie.reaction?.cible === 'joueur')) return 'Pas le moment : on te poursuit !';
   const D = REGLAGES.dureeJournee, maintenant = m.horloge.t;
-  let fin = Math.floor(maintenant / D) * D + (heure / 24) * D;
-  if (fin <= maintenant + D / 96) fin += D;
+  if (heure === 'sortie' && !m.joueur.fiche.prisonnier) return '';
+  let fin = heure === 'sortie' ? m.joueur.fiche.prisonnier!.jusqua : Math.floor(maintenant / D) * D + (heure / 24) * D;
+  if (heure !== 'sortie' && fin <= maintenant + D / 96) fin += D;
   m.joueur.occupeJusqua = fin; m.joueur.attend = true; m.joueur.recolte = null;
   return '';
 }
@@ -551,7 +551,9 @@ export function interditAuJoueur(m: Monde): (x: number, y: number) => boolean {
   // c'est au-delà de l'épaisseur du mur, pour les deux questions.)
   const DEDANS = -0.06;
   const fermees = m.terrain.batiments.filter((b) => Math.abs(b.x - j.x) < 4 && Math.abs(b.y - j.y) < 4 && !dansBat(b, j.x, j.y, DEDANS) && porteFermee(m, b));
-  return (x, y) => fermees.some((b) => dansBat(b, x, y, DEDANS));
+  // Dans la cellule (décidé, 22/12) : on y bouge, on n'en sort pas avant sa sortie.
+  const pr = j.fiche.prisonnier, cellule = pr && !pr.escorte ? pr.ou : null, R = REGLAGES.loi.cellule;
+  return (x, y) => (!!cellule && Math.hypot(x - cellule[0], y - cellule[1]) > R) || fermees.some((b) => dansBat(b, x, y, DEDANS));
 }
 /** Une porte fermée, devant soi. */
 export function porteFermeeIci(m: Monde): BatimentPose | null {
@@ -561,8 +563,8 @@ export function porteFermeeIci(m: Monde): BatimentPose | null {
 /** Crocheter une porte (ajout de Claude, pour que le coffre d'une maison vide se vole) : ça prend du temps, et ça s'entend. */
 export function crocheter(m: Monde, b: BatimentPose): string {
   const j = m.joueur, C = REGLAGES.loi.crochet, h = REGLAGES.dureeJournee / 24;
-  j.occupeJusqua = m.horloge.t + (C.minutes / 60) * h; j.attend = false; j.occupation = `🔓 tu crochètes la porte (${b.nom})…`;
-  (j.crochetees ??= {})[b.ref!] = j.occupeJusqua + C.heures * h;
+  j.occupeJusqua = m.horloge.t + (C.minutes / 60) * h; j.attend = false; j.occupation = `🔓 tu crochètes la porte (${b.nom})… (bouge pour t'arrêter)`;
+  (j.crochetees ??= {})[b.ref!] = j.occupeJusqua + C.heures * h; j.crochete = b.ref!;
   const { vu } = crime(m, 'joueur', 'vol', [b.porte[0], b.porte[1]], undefined, C.bruit);
   return `Tu crochètes la porte (${b.nom})… ${vu ? "Quelqu'un t'a entendu !" : 'Personne ne semble avoir entendu.'}`;
 }

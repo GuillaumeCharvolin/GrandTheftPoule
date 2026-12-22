@@ -56,13 +56,24 @@ it("à la louée : acheter une maison libre, puis y dormir jusqu'au matin", () =
   j.x = b.porte[0]; j.y = b.porte[1];
   expect(maisonIci(m)).toBe(ma.nom);
   m.horloge.t = (20 / 24) * REGLAGES.dureeJournee;
+  // (Décidé, 22/12 : on dort jusqu'à être reposé, à toute heure ; reposé, on n'a pas sommeil.)
+  j.fiche.fatigue = 100;
+  expect(dormir(m)).toContain("pas sommeil");
+  j.fiche.fatigue = 10;
   expect(dormir(m)).toBe('Tu dors chez toi…');
-  for (let k = 0; k < 200 && j.dort; k++) avancer(m, 0.1, 0, 0);
+  // Très vite jusqu'à 90 % ; puis on somnole (×3), et l'on se réveille reposé (10 → 100 : 7,2 h, vers 3 h du matin).
+  let somnole = false;
+  for (let k = 0; k < 2000 && j.dort; k++) { avancer(m, 0.1, 0, 0); if (j.dort && j.fiche.fatigue >= 90.5) somnole = true; }
+  expect(somnole).toBe(true);
   expect(j.dort).toBe(false);
+  expect(j.fiche.fatigue).toBeCloseTo(100);
   const { jour, heure } = lireHeure(m.horloge);
   expect(jour).toBe(2);
-  expect(heure).toBeGreaterThanOrEqual(6);
-  expect(heure).toBeLessThan(7);
+  expect(heure).toBeGreaterThanOrEqual(3);
+  expect(heure).toBeLessThan(4);
+  // Bouger réveille.
+  j.fiche.fatigue = 10; dormir(m); avancer(m, 0.1, 1, 0);
+  expect(j.dort).toBe(false);
 }, 60_000);
 
 it("à la louée : prendre une commande, puis la livrer (payée à la livraison)", () => {

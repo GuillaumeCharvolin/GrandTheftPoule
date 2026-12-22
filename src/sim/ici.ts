@@ -6,7 +6,8 @@ import type { Depot } from './depots';
 import { reserveIci } from './reserves';
 import { deDepot, deEtal, deReserve, type Contenant } from './contenants';
 import type { Habitant } from './habitants';
-import type { Monde } from './monde';
+import { somnole, type Monde } from './monde';
+import { REGLAGES } from './reglages';
 import type { BatimentPose, Panneau, PointDeVue } from './terrain';
 import type { Chantier } from './chantiers';
 import { pnjProche } from './dialogue';
@@ -54,13 +55,16 @@ export function batimentIci(m: Monde): string {
 export function ici(m: Monde): Ici {
   const j = m.joueur;
   // Assommé, endormi, occupé : rien à faire, l'écran dit pourquoi.
-  if (j.fiche.koJusqua !== null) return { e: null, texte: '💫 tu es assommé…', risque: false };
-  if (j.dort) return { e: null, texte: "💤 tu dors, jusqu'à être reposé (le matin, si c'est la nuit)…", risque: false };
-  if (j.occupeJusqua !== null) return { e: null, texte: j.attend ? `⏳ tu attends… (${texteHeure(m.horloge)})` : (j.occupation ?? '🔨 tu fabriques…'), risque: false };
+  if (j.fiche.koJusqua !== null) return { e: null, texte: j.fiche.prisonnier?.escorte ? '💫 tu es assommé… on te porte' : '💫 tu es assommé…', risque: false };
+  if (j.dort) return { e: null, texte: somnole(m) ? '😴 tu somnoles · bouge pour te lever' : "💤 tu dors, jusqu'à être reposé (bouge pour te lever)", risque: false };
+  if (j.occupeJusqua !== null) return { e: null, texte: `${j.attend ? `⏳ tu attends… (${texteHeure(m.horloge)})` : (j.occupation ?? '🔨 tu fabriques…')} · ⏩ ×${REGLAGES.vie.vitesseEveille} · bouge pour t'arrêter`, risque: false };
+  if (j.fiche.prisonnier?.escorte) return { e: null, texte: '⛓ on t’emmène au cachot…', risque: false };
   if (j.enHaut) return { e: { sorte: 'monter', pv: null }, texte: `👁 ${j.enHaut.nom} · tu vois loin (E ou bouger : redescendre)`, risque: false };
   const sc = surLaCible(m), autres = sc ? sc.touches.filter((t) => !t.startsWith('E parler')).join('  ·  ') : '', temoins = !!sc && sc.temoins.length > 0;
   const avec = (e: ActionE, texte: string, risque = false): Ici => ({ e, texte: autres ? `${texte}  ·  ${autres}` : texte, risque: risque || temoins });
   const h = pnjProche(m);
+  // Au cachot (décidé, 22/12) : on y parle aux autres prisonniers, on attend sa sortie (N), rien d'autre.
+  if (j.fiche.prisonnier) return h ? { e: { sorte: 'parler', h }, texte: `E : parler à ${h.p.prenom}  ·  N : attendre ta sortie`, risque: false } : { e: null, texte: `⛓ au cachot (${j.fiche.prisonnier.chez}), jusqu'à ${REGLAGES.loi.sortieCachot} h  ·  N : attendre ta sortie, dormir`, risque: false };
   if (h) return avec({ sorte: 'parler', h }, `E : parler à ${h.p.prenom}${sc ? '' : '  ·  (au contact : frapper, voler)'}`);
   const pv = pointDeVueProche(m);
   if (pv) return avec({ sorte: 'monter', pv }, `E : monter (${pv.nom})`);

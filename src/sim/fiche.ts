@@ -8,8 +8,8 @@ import { ajouterTrait, facteurFaim } from './traits';
 /** Où l'on dort : un lit (chez soi, à la taverne), un abri (grange, paillasse, tente), par terre. */
 export type Lit = 'maison' | 'taverne' | 'abri' | 'terre';
 
-/** Prisonnier de guerre : au cachot de… jusqu'à… (là ; et qui l'y emmène, pour un PNJ). */
-export interface Prison { chez: string; jusqua: number; ou: Pt; escorte?: string | null }
+/** Prisonnier (arrêté, ou pris dans un raid) : au cachot de… jusqu'à… (là ; qui l'y emmène, en route ; ce qu'on lui prendra en arrivant). */
+export interface Prison { chez: string; jusqua: number; ou: Pt; escorte?: string | null; saisie?: boolean }
 
 export interface Fiche {
   /** Ce qu'il porte, et ses œufs d'or. */

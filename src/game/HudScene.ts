@@ -7,7 +7,7 @@ import { ici } from '../sim/ici';
 import { couleurBandeau } from './couleurs';
 import { taverneDe } from '../sim/lieux';
 import { devenir } from '../sim/ordres';
-import { portee, type Monde } from '../sim/monde';
+import { interrompre, portee, type Monde } from '../sim/monde';
 import { abriIci, pourquoiLent, reperesDuRole, travailIci, commencerTravail, estimerTravail, dormirParTerre, dormirALaTaverne, attendre, commandesDuJoueur, ouSuisJe, taverneIci } from '../sim/joueur';
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
@@ -67,6 +67,8 @@ export class HudScene extends Phaser.Scene {
   /** L'œil : un garde en hauteur te voit (déc. 2026). */
   private guet!: Phaser.GameObjects.Text;
   private guetVu = -1;
+  private noir!: Phaser.GameObjects.Rectangle;
+  private noirTexte!: Phaser.GameObjects.Text;
   /** Celui à qui l'on parle (il écoute tant que dure la conversation : le dialogue, et ce qu'on ouvre depuis lui). */
   private interlocuteur?: Habitant;
   /** Les points de vie vus au dernier pas (on te frappe : les panneaux se ferment). */
@@ -86,6 +88,8 @@ export class HudScene extends Phaser.Scene {
     this.guet = this.add.text(0, 60, '', { ...boite, fontSize: '14px', color: '#fff1a8' }).setOrigin(0.5, 0).setVisible(false);
     this.bandeau = this.add.text(0, 14, '', { fontFamily: SERIF, fontSize: '24px', fontStyle: 'bold', color: '#ffffff', padding: { x: 18, y: 8 } }).setOrigin(0.5, 0).setAlpha(0);
     this.action = this.add.text(0, 0, '', { ...boite, fontSize: '14px' }).setOrigin(0.5, 1);
+    this.noir = this.add.rectangle(0, 0, 10, 10, 0x000000, 0.92).setOrigin(0).setDepth(45).setVisible(false);
+    this.noirTexte = this.add.text(0, 0, '', { fontFamily: SERIF, fontSize: '26px', color: '#d8d0c0', align: 'center' }).setOrigin(0.5).setDepth(46).setVisible(false);
     this.mort = this.add.text(0, 0, '☠ Tu es mort.\n\nN : recommencer la journée (depuis la sauvegarde de l\'aube)', { fontFamily: SERIF, fontSize: '28px', color: '#ffffff', backgroundColor: 'rgba(20,8,8,0.85)', align: 'center', padding: { x: 30, y: 20 } }).setOrigin(0.5).setDepth(50).setVisible(false);
     this.messages = this.add.text(12, 0, '', { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', backgroundColor: 'rgba(30,24,16,0.6)', padding: { x: 8, y: 4 } }).setOrigin(0, 1);
     this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir · V : voler · Espace : frapper · R : manger · le carnet : Tab, I, F, M, C, G, K · N : attendre · P : pause · F2 : triche',
@@ -107,7 +111,13 @@ export class HudScene extends Phaser.Scene {
     kb.on('keydown-G', () => this.ouvrirCarnet('Les gens'));
     kb.on('keydown-K', () => this.ouvrirCarnet('Le savoir'));
     // Échap : fermer ce qui est ouvert ; sinon, la pause (P aussi).
-    kb.on('keydown-ESC', () => { if (this.panneauOuvert && !this.pause) this.fermerPanneaux(); else this.basculerPause(); });
+    // Échap : fermer le panneau ; sinon, arrêter ce qui fait filer le temps (se lever, cesser de travailler…) ; sinon, la pause.
+    kb.on('keydown-ESC', () => {
+      const j = this.monde.joueur;
+      if (this.panneauOuvert && !this.pause) this.fermerPanneaux();
+      else if (!this.pause && (j.dort || j.occupeJusqua !== null) && j.fiche.koJusqua === null) this.dire(interrompre(this.monde));
+      else this.basculerPause();
+    });
     kb.on('keydown-P', () => this.basculerPause());
     // M : la grande carte (ce qu'on a découvert) ; en triche, toute l'île (plus bas).
     kb.on('keydown-M', () => { if (!this.monde.triche.actif) this.ouvrirCarnet('Carte'); });
@@ -148,6 +158,10 @@ export class HudScene extends Phaser.Scene {
     // La conversation (décidé, 21/12) : il écoute tant qu'elle dure ; elle cesse s'il a plus pressé, si tu t'éloignes, s'il doit y aller.
     if (this.interlocuteur) { const pourquoi = garderEcoute(m, this.interlocuteur); if (pourquoi) { this.fermerPanneaux(); this.dire(pourquoi); } }
     this.mort.setPosition(W / 2, H / 2).setVisible(!!m.joueur.fiche.mort);
+    // Assommé (décidé, 22/12) : l'écran noir ; on se réveille plus tard (au cachot, si un garde t'a pris).
+    const ko = m.joueur.fiche.koJusqua !== null && !m.joueur.fiche.mort;
+    this.noir.setSize(W, H).setVisible(ko);
+    this.noirTexte.setPosition(W / 2, H / 2).setVisible(ko).setText(m.joueur.fiche.prisonnier?.escorte ? 'Tu es assommé…\n\non te porte' : 'Tu es assommé…');
     // Un garde en hauteur te voit : l'œil (on le vérifie quelques fois par seconde).
     if (Math.floor(this.time.now / 250) !== this.guetVu) {
       this.guetVu = Math.floor(this.time.now / 250);
@@ -347,24 +361,16 @@ export class HudScene extends Phaser.Scene {
     this.pause?.fermer(); this.pause = undefined;
   }
 
-  /** E sur un lieu de récolte ou un chantier : travailler jusqu'à une heure (le temps file ; décidé après les tests de la V2). */
+  /** E sur un lieu de récolte, un chantier, à son poste : on travaille (décidé, 22/12 : sans choisir de durée) jusqu'au soir, ou jusqu'à ce
+   *  qu'on bouge ; le temps file à ×3. */
   ouvrirTravail(): void {
     const w = travailIci(this.monde);
     if (!w) return;
     this.fermerPanneaux();
-    const h = lireHeure(this.monde.horloge).heure;
-    const aller = (heure: number) => () => { this.fermerPanneaux(); this.dire(commencerTravail(this.monde, heure)); };
-    // Chaque durée dit ce qu'on y gagnera (à peu près) ; on ne propose que celles qui rapportent quelque chose (après les tests, déc. 2026).
-    const durees: [string, number][] = [['une heure', Math.min(23.9, Math.floor(h) + 1 + (h % 1))]];
-    if (h < 12) durees.push(["jusqu'à midi", 12]);
-    if (h < 18) durees.push(["jusqu'au soir (18 h)", 18]);
-    if (h < 22) durees.push(["jusqu'à la nuit (22 h)", 22]);
-    const choix: { texte: string; faire: () => void }[] = [];
-    for (const [texte, heure] of durees) { const e = estimerTravail(this.monde, heure); if (e && e.n >= 1) choix.push({ texte: `${texte} : ≈ ${e.n} ${e.quoi}`, faire: aller(heure) }); }
-    if (!choix.length) { const e = estimerTravail(this.monde, durees.at(-1)![1]); this.dire(w.sorte === 'boutique' ? 'Il est trop tard pour travailler aujourd\'hui.' : w.sorte === 'chantier' ? `Le chantier ne te paierait rien aujourd'hui (${e && e.n === 0 ? 'il attend ses matières, ou sa caisse est vide' : 'il est trop tard'}).` : `Ici, tu ne récolterais rien d'ici ${durees.at(-1)![1]} h (${OBJETS[w.id].nom} : trop lent à la main, ou ton sac est plein).`); return; }
-    choix.push({ texte: 'Fermer', faire: () => this.fermerPanneaux() });
-    this.attente = new PanneauChoix(this, w.sorte === 'boutique' ? `⚒ Travailler à ${w.b.nom}` : w.sorte === 'chantier' ? `🔨 Travailler au chantier (${w.c.nom})` : `⛏ Récolter ici (${OBJETS[w.id].nom})`,
-      `Le temps file pendant que tu travailles (≈ : ce que tu y gagneras).${w.sorte === 'chantier' ? ` ${REGLAGES.chantiers.paieHeure} œufs d'or l'heure, payés sur place.` : w.sorte === 'boutique' ? ' Tu tiens la boutique avec tes collègues (on t’achète, on fabrique) ; en t\'arrêtant, tu prends ta part de la caisse selon tes heures.' : ''} Fatigué, on travaille moins bien.`, choix);
+    const h = lireHeure(this.monde.horloge).heure, fin = h < REGLAGES.vie.heureCoucher - 0.5 ? REGLAGES.vie.heureCoucher : 22;
+    const e = estimerTravail(this.monde, fin);
+    if (h >= 21.5 || !e || e.n < 1) { this.dire(w.sorte === 'boutique' ? 'Il est trop tard pour travailler aujourd\'hui.' : w.sorte === 'chantier' ? `Le chantier ne te paierait rien aujourd'hui (${e && e.n === 0 ? 'il attend ses matières, ou sa caisse est vide' : 'il est trop tard'}).` : `Ici, tu ne récolterais rien d'ici ${fin} h (${OBJETS[w.id].nom} : trop lent à la main, ou ton sac est plein).`); return; }
+    this.dire(`${commencerTravail(this.monde, fin)} D'ici là : ≈ ${e.n} ${e.quoi}. Bouge pour t'arrêter.`);
   }
   /** La taverne : un lit pour la nuit. */
   prendreUnLit(royaume: string): void { this.fermerPanneaux(); this.dire(dormirALaTaverne(this.monde, royaume)); }
@@ -380,13 +386,14 @@ export class HudScene extends Phaser.Scene {
   private ouvrirAttente(): void {
     this.fermerPanneaux();
     const h = Math.floor(lireHeure(this.monde.horloge).heure);
-    const aller = (heure: number) => () => { this.fermerPanneaux(); this.dire(attendre(this.monde, heure)); };
-    this.attente = new PanneauChoix(this, '⏳ Attendre', `Le monde continue pendant ce temps (← → ↑ ↓ : choisir · E : valider · Échap : fermer).${this.monde.graine !== undefined ? ` · Ta partie : graine ${this.monde.graine} (?graine=${this.monde.graine} pour la rejouer).` : ''}`, [
+    const aller = (heure: number | 'sortie') => () => { this.fermerPanneaux(); this.dire(attendre(this.monde, heure)); };
+    const pr = this.monde.joueur.fiche.prisonnier;
+    // (Décidé, 22/12 : N, c'est attendre ou dormir ; recommencer la journée et la nouvelle partie sont dans la pause, Échap.)
+    this.attente = new PanneauChoix(this, '⏳ Attendre', `Le temps file à ×${REGLAGES.vie.vitesseEveille} : bouge pour t'arrêter (← → ↑ ↓ : choisir · E : valider · Échap : fermer).`, [
+      ...(pr && !pr.escorte ? [{ texte: `jusqu'à ta sortie du cachot (${texteHeure({ t: pr.jusqua })})`, faire: aller('sortie') }] : []),
       { texte: 'une heure', faire: aller((h + 1) % 24) }, { texte: 'midi', faire: aller(12) }, { texte: 'le soir (19 h)', faire: aller(19) },
       { texte: 'demain matin (7 h)', faire: aller(7) },
       { texte: abriIci(this.monde) ? `Dormir ici, à l'abri (${abriIci(this.monde)!.nom} : gratuit, mieux que par terre)` : 'Dormir ici, par terre (on se repose mal)', faire: () => { this.fermerPanneaux(); this.dire(dormirParTerre(this.monde)); } },
-      { texte: "Recommencer la journée (depuis la sauvegarde de l'aube)", faire: () => { if (window.location.search) window.location.search = ''; else window.location.reload(); } },
-      { texte: 'Nouvelle partie (efface la sauvegarde)', faire: () => { void effacerSauvegarde().then(() => { window.location.search = '?nouvelle'; }); } },
       { texte: 'Fermer', faire: () => this.fermerPanneaux() },
     ]);
   }

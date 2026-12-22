@@ -2,6 +2,8 @@
 import Phaser from 'phaser';
 import type { Habitant } from '../sim/habitants';
 import { avancer, creerMonde, joueurPeutAgir, unPas, type Monde } from '../sim/monde';
+import { cachotDe, enCellule } from '../sim/cachot';
+import { ROYAUMES_DE_LA_CARTE } from '../sim/lieux';
 import { charger, sauver } from '../sim/sauvegarde';
 import { ecrireSauvegarde, lireSauvegarde } from './stockage';
 import { reserves } from '../sim/reserves';
@@ -184,6 +186,15 @@ export class IleScene extends Phaser.Scene {
     }
     // Les étals des marchands, sur les places.
     for (const b of this.monde.economie.boutiques) if (b.marche && !b.etalDuJoueur) this.add.text(b.point[0] * PXU, (b.point[1] - 0.22) * PXU, '🛒', { fontSize: '14px', backgroundColor: 'rgba(250,240,215,0.85)', padding: { x: 2, y: 1 } }).setOrigin(0.5).setDepth(6);
+    // Les cellules (décidé, 22/12) : un sol de paille et des barreaux, au milieu de chaque caserne (là où l'on est enfermé).
+    const R = REGLAGES.loi.cellule * PXU;
+    for (const r of ROYAUMES_DE_LA_CARTE) {
+      const [cx, cy] = cachotDe(this.monde, r), g = this.add.graphics().setDepth(1.5);
+      g.fillStyle(0x6b5a3a, 0.35).fillCircle(cx * PXU, cy * PXU, R);
+      g.lineStyle(2, 0x2b2b2b, 0.8).strokeCircle(cx * PXU, cy * PXU, R);
+      for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; g.lineBetween(cx * PXU + Math.cos(a) * R * 0.88, cy * PXU + Math.sin(a) * R * 0.88, cx * PXU + Math.cos(a) * R, cy * PXU + Math.sin(a) * R); }
+      this.add.text(cx * PXU, (cy - REGLAGES.loi.cellule - 0.12) * PXU, '⛓ cachot', { fontSize: '11px', color: '#2b2b2b', backgroundColor: 'rgba(250,240,215,0.7)', padding: { x: 2, y: 0 } }).setOrigin(0.5).setDepth(6);
+    }
   }
 
   /** Les couleurs : celle du royaume (le corps), et un signe pour les gardes et les nobles. */
@@ -226,10 +237,9 @@ export class IleScene extends Phaser.Scene {
     // il ne ferme pas (Échap ferme).
     if (this.hud.carnet) { this.hud.carnet.agir(); return; }
     if (this.hud.panneauOuvert || this.hud.choix) { this.hud.valider(maj); return; }
-    if (!joueurPeutAgir(m)) return;
-    // Ce que dit l'écran, c'est ce que fait E (une seule liste : src/sim/ici.ts).
+    // Ce que dit l'écran, c'est ce que fait E (une seule liste : src/sim/ici.ts). (Au cachot, on peut seulement parler.)
     const e = ici(m).e;
-    if (!e) return;
+    if (!e || (!joueurPeutAgir(m) && !(e.sorte === 'parler' && enCellule(m)))) return;
     switch (e.sorte) {
       case 'parler': this.hud.ouvrirDialogue(e.h); return;
       case 'monter': monterOuDescendre(m); return;
@@ -369,7 +379,8 @@ export class IleScene extends Phaser.Scene {
     if (k.UP.isDown || k.Z.isDown || k.W.isDown) dy -= 1;
     if (k.DOWN.isDown || k.S.isDown) dy += 1;
     this.monde.triche.course = this.monde.triche.actif && k.SHIFT.isDown ? 8 : 1;
-    if (this.hud?.panneauOuvert || this.monde.joueur.dort || this.monde.joueur.occupeJusqua !== null || this.monde.joueur.fiche.koJusqua !== null) { dx = 0; dy = 0; }
+    // (Décidé, 22/12 : endormi ou occupé, bouger arrête — `avancer` s'en charge ; assommé ou conduit au cachot, on ne bouge pas.)
+    if (this.hud?.panneauOuvert || this.monde.joueur.fiche.koJusqua !== null || this.monde.joueur.fiche.prisonnier?.escorte) { dx = 0; dy = 0; }
     avancer(this.monde, dt, dx, dy);
     // L'aube (6 h) : la partie se sauve toute seule.
     const aube = Math.floor((this.monde.horloge.t - (6 / 24) * REGLAGES.dureeJournee) / REGLAGES.dureeJournee);

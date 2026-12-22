@@ -268,6 +268,10 @@ export const REGLAGES = {
     naufrages: { ecart: 3, joursEntre: 5, vivres: 2 },
     /** Le joueur : on travaille à sa place à moins de… unités du lieu ; on peut se coucher à partir de… h ; en dormant, le temps va… fois plus vite. */
     porteePlace: 2.5, heureCoucher: 19, vitesseSommeil: 120,
+    /** Le temps qui file (décidé, 22/12) : éveillé (travailler, crocheter, fabriquer, attendre), … fois plus vite (« c'est à nous de réagir si
+     *  quelqu'un arrive » : une heure de jeu ≈ 8 s) ; endormi, très vite (`vitesseSommeil`) jusqu'à … du repos que permet le lit, puis on
+     *  somnole à la vitesse éveillée (dans un lit, ≈ 50 min de jeu, ≈ 7 s : on se lève quand on veut). */
+    vitesseEveille: 3, sommeilVite: 0.9,
     /** Fabriquer : … heures à son atelier (le spécialiste), … heures soi-même (lentement) ; absent… jours, le garde perd sa place. */
     heuresSpecialiste: 1, heuresSoiMeme: 4, joursAbsentMax: 3,
   },
@@ -296,6 +300,8 @@ export const REGLAGES = {
     allonge: 0.16, allongeJoueur: 0.24,
     /** Assommé pendant… heures (décidé : hors des raids, on ne meurt pas en tombant). */
     koHeures: 3,
+    /** Le cachot (décidé, 22/12) : une cellule commune (rayon… autour du milieu de la caserne) ; arrêté, on y reste jusqu'au matin (… h). */
+    cellule: 0.7, sortieCachot: 7,
     /** L'amende (décidé : on paie ce qu'on a) : une part de la bourse ; l'alerte retombe d'une étoile tous les… jours sans faute. */
     amende: 0.5, joursPourOublier: 3,
     /** Voler une bourse : on en prend… (une part). */

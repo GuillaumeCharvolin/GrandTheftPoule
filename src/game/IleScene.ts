@@ -336,10 +336,13 @@ export class IleScene extends Phaser.Scene {
       const proche = Math.hypot(h.x - jx, h.y - jy) < REGLAGES.bulle.distance;
       const it = h.intention;
       // Deux amis qui boivent ensemble, deux ennemis qui se disputent : ça se voit.
-      const x = m.societe.interactions.find((i) => i.a === h.p.id);
+      // (Avec le joueur aussi, décidé 21/12 : la bulle est sur l'habitant, « avec toi ».)
+      const x = m.societe.interactions.find((i) => i.a === h.p.id || (i.b === h.p.id && i.a === 'joueur'));
       if (x && Math.hypot(h.x - jx, h.y - jy) < REGLAGES.relations.voirDeLoin) {
-        const o = m.habitants.find((q) => q.p.id === x.b);
-        bulle.setText(`${x.sorte === 'boivent' ? '🍻' : '💢'} ${h.p.prenom} ${x.sorte === 'boivent' ? 'trinque avec' : 'se dispute avec'} ${o?.p.prenom ?? '…'}`).setPosition(px, py - 0.05 * PXU).setVisible(true).setScale(1 / Math.max(0.6, this.cameras.main.zoom));
+        const autre = x.a === h.p.id ? x.b : x.a, o = m.habitants.find((q) => q.p.id === autre);
+        const avec = autre === 'joueur' ? 'toi' : o?.p.prenom ?? '…';
+        const [icone, verbe] = x.sorte === 'boivent' ? ['🍻', 'trinque avec'] : x.sorte === 'disputent' ? ['💢', 'se dispute avec'] : ['💬', 'bavarde avec'];
+        bulle.setText(`${icone} ${h.p.prenom} ${verbe} ${avec}`).setPosition(px, py - 0.05 * PXU).setVisible(true).setScale(1 / Math.max(0.6, this.cameras.main.zoom));
         continue;
       }
       // Un garde en hauteur (une tour, un guet) : un signe au-dessus de lui (après les tests, déc. 2026).

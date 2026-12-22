@@ -3,6 +3,7 @@
 // la gardent le plus longtemps) ; usé, on la vend au plus offrant (pas à la guilde, qui refuse). Le roi du royaume essaie de la
 // racheter, jusqu'à aller négocier lui-même. Le chef de bande la prend aux siens. On l'apprend par les yeux : celui qui la tient
 // l'emporte avec lui. Un roi qui l'a perdue écrit « retrouver la poule » sur l'ardoise : un haut fait.
+import { moi } from './joueur';
 import { accord, pronom } from './mots';
 import { estRoi } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
@@ -188,7 +189,7 @@ export function volerPoule(m: Monde, h: Habitant): string {
   if (m.economie.pouleChez !== h.p.id) return '';
   if (compter(m.joueur.fiche.sac, 'poule') === 0 && !m.joueur.fiche.sac.cases.some((c) => !c)) return 'Plus de place dans ton sac.';
   donner(m, 'joueur', `volée par le naufragé à ${nom(h)}`);
-  acte(m.societe.relations, personne(h), { id: 'joueur', traits: m.joueur.fiche.traits }, -60, 'tu lui as volé la poule');
+  acte(m.societe.relations, personne(h), moi(m), -60, 'tu lui as volé la poule');
   return 'Tu prends la poule ! Elle pondra pour toi chaque matin… mais on va la chercher.';
 }
 
@@ -208,7 +209,7 @@ export function rendrePoule(m: Monde, roi: Habitant): string {
   m.economie.tresors[roi.p.royaume] -= prix; m.joueur.fiche.bourse += prix;
   donner(m, roi.p.id, `rendue par le naufragé au roi ${roi.p.prenom}`);
   if (!m.joueur.fiche.hautsFaits.includes('a retrouvé la poule')) m.joueur.fiche.hautsFaits.push('a retrouvé la poule');
-  acte(m.societe.relations, personne(roi), { id: 'joueur', traits: m.joueur.fiche.traits }, 60, 'tu lui as rendu la poule');
+  acte(m.societe.relations, personne(roi), moi(m), 60, 'tu lui as rendu la poule');
   return `Tu rends la poule au roi ${roi.p.prenom}. Un haut fait ! Il te récompense : ${prix} œufs d'or, et il t'en sait gré.`;
 }
 

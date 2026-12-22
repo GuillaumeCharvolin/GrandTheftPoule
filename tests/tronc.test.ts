@@ -226,11 +226,11 @@ it("l'audit, suite : donner de la main à la main ; le conjoint vient vivre chez
   expect(h.fiche.sac.cases.reduce((a, x) => a + (x?.id === 'pain' ? x.n : 0), 0)).toBe(pains + 1);
   expect(m.joueur.fiche.bourse).toBe(70);
   expect(avisDe(m.societe.relations, h.p.id, 'joueur')).toBeGreaterThan(avant);
-  expect(prendreDans(m, c, 'oeufs', 10)).toContain('rien');
+  expect(prendreDans(m, c, 'oeufs', 10)).toContain('pas d’or'); expect(m.joueur.fiche.bourse).toBe(70); // (on ne lui prend pas son or : on lui achète, décidé 21/12)
   // Le mariage : il vient vivre dans la maison du joueur.
   const libre = m.societe.maisons.find((x) => !x.proprietaire && !x.fonction && x.royaume === h.p.royaume)!;
   libre.proprietaire = 'joueur';
-  m.societe.relations.liens.get(h.p.id)!.set('joueur', { avis: 100, pourquoi: 'test' } as never);
+  m.societe.relations.liens.get(h.p.id)!.set('joueur', { avis: 100, base: 100, raisonDeBase: 'test', souvenirs: [] });
   expect(marier(m, h)).toContain('vient vivre chez toi');
   expect(h.p.maison).toBe(maisonA(m.societe, 'joueur')!.id);
   // Le marchand : une place pour le joueur, avec de quoi acheter sa première marchandise.

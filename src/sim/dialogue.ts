@@ -5,15 +5,19 @@ import { estRoi } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { apprendreLien } from './carnet';
 import { ouverte, prixVente, tauxImpot, venteDans, type Boutique } from './economie';
-import type { Habitant } from './habitants';
+import { plan, type Habitant } from './habitants';
+import { reagir, suivre } from './cerveau';
+import { aVendre } from './contenants';
+import { pronom } from './mots';
 import { annoncer, quand, type Monde } from './monde';
-import { moi, taverneIci } from './joueur';
+import { joueurPresent, moi, taverneIci } from './joueur';
 import { ajouter, OBJETS, retirer, type IdObjet } from './objets';
 import { repasEnTrop } from './courses';
 import { REGLAGES } from './reglages';
 import { peutVoir, quiEstDevant } from './vue';
-import { acte, avisDe, avisEnMots, lien, palier } from './relations';
+import { acte, avisDe, avisEnMots, lien, palier, pourquoiDe } from './relations';
 import { ageDe, annonces, personne, TAVERNES } from './societe';
+import { aborder } from './societe/commun';
 import { lireHeure } from './temps';
 import { nomTrait } from './traits';
 import { prixPoule } from './poule';
@@ -26,7 +30,7 @@ import { ordresPour, type Ordres } from './ordres';
 /** (L'audit, déc. 2026 : quelqu'un dans son dos passait avant le coffre qu'on regardait ; on ne parle qu'à qui est devant soi.) */
 export const pnjProche = (m: Monde): Habitant | null => { const h = quiEstDevant(m, REGLAGES.porteeAction + 0.1, true); return h && peutVoir(m, h) ? h : null; };
 
-interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'donner' | 'demanderAManger' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'pardon' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' }
+interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'donner' | 'acheter' | 'demanderAManger' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'pardon' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' }
 export interface Dialogue {
   h: Habitant; titre: string; place: string; traits: string[]; avis: string; fait: string; dit: string[]; actions: ActionDialogue[];
   boutique: Boutique | null;
@@ -35,6 +39,39 @@ export interface Dialogue {
 }
 
 const ROLES_F: Record<string, string> = { fermier: 'fermière', 'bûcheron': 'bûcheronne', carrier: 'carrière', berger: 'bergère', 'pêcheur': 'pêcheuse', meunier: 'meunière', herboriste: 'herboriste', tisserand: 'tisserande', outilleur: 'outilleuse', armurier: 'armurière', marchand: 'marchande', tavernier: 'tavernière', journalier: 'journalière', intendant: 'intendante', bandit: 'bandit' };
+
+// ─── Écouter (décidé, 21/12 : le jeu ne se fige pas ; celui à qui l'on parle s'arrête, tant que dure la conversation) ───
+const minutes = (n: number) => (n / 1440) * REGLAGES.dureeJournee;
+/** On lui parle : il refuse (une phrase), ou il s'arrête et se tourne vers toi (une réaction : toute urgence passe avant). Il refuse s'il
+ *  fait déjà autre chose de pressé (une réaction), s'il a un devoir (une mission), ou s'il t'en veut. La même chose pour un habitant à
+ *  qui un autre parlerait. */
+export function ecouter(m: Monde, h: Habitant): string | null {
+  const t = m.horloge.t, r = h.vie.reaction, il = pronom(h.p);
+  if (r && r.sorte === 'ecoute') return null;
+  if (r && t < r.jusqua) return `🚫 ${h.p.prenom} ne t'écoute pas : ${il} ${r.activite}.`;
+  const p = plan(h, m.horloge);
+  if (p === h.vie.mission) return `🚫 ${h.p.prenom} : « Pas maintenant. » (${il} ${p.activite})`;
+  if (avisDe(m.societe.relations, h.p.id, 'joueur') <= REGLAGES.relations.paliers.hostile) return `🚫 ${h.p.prenom} : « Laisse-moi tranquille. » (${pourquoiDe(m.societe.relations, h.p.id, 'joueur')})`;
+  // Il te fait face (la marche le tourne vers qui il « suit ») sans te courir après : il ne bougerait qu'au-delà de la distance où la
+  // conversation cesse (tu t'éloignes : elle cesse).
+  h.vie.reaction = reagir(t, 'ecoute', [h.x, h.y], { activite: "t'écoute", bulle: '👂', raison: `Quand on lui parle · Alors ${il} s'arrête et écoute` },
+    { jusqua: t + minutes(REGLAGES.ecoute.minutes), suit: suivre('joueur', REGLAGES.porteeAction + REGLAGES.ecoute.marge), plan: p.sorte });
+  return null;
+}
+/** Pendant la conversation : il écoute encore (rend null), ou elle cesse (rend pourquoi) : une urgence passe avant, on s'éloigne, ou ce
+ *  qu'il allait faire change (l'heure de sa boutique, du soir : « il faut que j'y aille »). */
+export function garderEcoute(m: Monde, h: Habitant): string | null {
+  const r = h.vie.reaction, t = m.horloge.t;
+  if (h.fiche.mort) return `${h.p.prenom} est mort${h.p.genre === 'F' ? 'e' : ''}.`;
+  if (r?.sorte !== 'ecoute') return `${h.p.prenom} s'en va${h.intention ? ` : ${pronom(h.p)} ${h.intention.activite}` : ''}.`;
+  if (Math.hypot(h.x - m.joueur.x, h.y - m.joueur.y) > REGLAGES.porteeAction + REGLAGES.ecoute.marge) { h.vie.reaction = null; return `Tu t'éloignes de ${h.p.prenom}.`; }
+  const p = plan(h, m.horloge);
+  if (p.sorte !== r.plan) { h.vie.reaction = null; return `${h.p.prenom} : « Il faut que j'y aille. » (${pronom(h.p)} ${p.activite})`; }
+  r.jusqua = t + minutes(REGLAGES.ecoute.minutes);
+  return null;
+}
+/** La conversation est finie : il reprend ce qu'il faisait. */
+export function finEcoute(h: Habitant): void { if (h.vie.reaction?.sorte === 'ecoute') h.vie.reaction = null; }
 
 /** Parler à quelqu'un : ce qu'on voit et ce qu'on apprend (et ça s'écrit dans le carnet). */
 export function parler(m: Monde, h: Habitant): Dialogue {
@@ -47,8 +84,8 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   // Une fois par jour, parler rapproche un peu.
   if (m.parleLe.get(h.p.id) !== jour) {
     m.parleLe.set(h.p.id, jour);
-    acte(m.societe.relations, personne(h), moi(m), REGLAGES.relations.parler, 'vous avez parlé');
-    acte(m.societe.relations, moi(m), personne(h), REGLAGES.relations.parler, 'vous avez parlé');
+    // Parler, c'est bavarder (décidé, 21/12 : `aborder`, comme deux habitants entre eux ; ça se voit au-dessus de vous deux).
+    aborder(m.societe, m.horloge, joueurPresent(m), { ...personne(h), x: h.x, y: h.y, parle: true }, 'bavardent', false);
     if (!fiche) annoncer(m, `Tu fais la connaissance de ${h.p.prenom} ${h.p.nom}.`);
   }
   // En discutant, il parle de ses proches (et de ceux qu'il ne supporte pas).
@@ -76,6 +113,9 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   if (!m.joueur.fiche.sac.cases.some((c) => c && OBJETS[c.id].nourrit))
     actions.push({ texte: `🙏 Demander à manger à ${h.p.prenom}`, raison: refusDeNourrir(m, h), sorte: 'demanderAManger' });
   // Donner de la main à la main (l'audit, déc. 2026) : à manger, de l'or, un objet.
+  // Acheter ce qu'il porte (décidé, 21/12 : la même règle pour tous ; le marchand sur la route, le fermier avec son blé).
+  const vend = aVendre(h);
+  actions.push({ texte: `🛒 Acheter ce qu'${pronom(h.p)} porte${vend.length ? ` (${vend.slice(0, 3).map(([id]) => OBJETS[id].icone).join(' ')})` : ''}`, raison: vend.length ? null : `${pronom(h.p)} ne porte rien à vendre`, sorte: 'acheter' });
   actions.push({ texte: `🎁 Donner quelque chose à ${h.p.prenom}`, raison: m.joueur.fiche.bourse <= 0 && !m.joueur.fiche.sac.cases.some((c) => c && c.id !== 'poule') ? "tu n'as rien à donner" : null, sorte: 'donner' });
   if (h.p.role === 'tavernier') {
     const tav = m.economie.boutiques.find((x) => x.id === TAVERNES[h.p.royaume]);
@@ -101,7 +141,8 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   if (roi) actions.push({ texte: '⚔ Demander à être adoubé', raison: adoubementImpossible(m, h), sorte: 'adouber' });
   if (h.p.role !== 'bandit' && ageDe(h, m.horloge) >= REGLAGES.vie.ageCouple) actions.push({ texte: '💍 Demander en mariage', raison: mariageImpossible(m, h), sorte: 'marier' });
   const avis = lien(m.societe.relations, h.p.id, 'joueur');
-  const avisTexte = `${f ? 'Elle' : 'Il'} ${avisEnMots(avis?.avis)}${avis && avis.pourquoi && avis.pourquoi !== 'ils se côtoient' ? ` (${avis.pourquoi})` : ''}.`;
+  const pq = pourquoiDe(m.societe.relations, h.p.id, 'joueur');
+  const avisTexte = `${f ? 'Elle' : 'Il'} ${avisEnMots(avis?.avis)}${avis && pq && pq !== 'ils se côtoient' ? ` (${pq})` : ''}.`;
   return {
     h, titre, place: h.travail ? h.travail.nom : 'pas de place', traits: h.fiche.traits.map((t) => nomTrait(t, h.p.genre)), avis: avisTexte,
     fait: h.intention?.activite ?? '…', dit, actions, boutique: b, ordres: ordresPour(m, h),
@@ -124,7 +165,7 @@ export function demanderAuTavernier(m: Monde, h: Habitant): string {
     const p = ab >= P.proche && ba >= P.proche ? 'proches' : ab >= P.ami && ba >= P.ami ? 'amis' : ab <= P.hostile && ba <= P.hostile ? 'ennemis' : null;
     if (p) { apprendreLien(m.joueur.carnet, x.p.id, y.p.id, x.fiche.conjoint === y.p.id ? 'en couple' : p, appris); n++; }
   }
-  acte(r, personne(h), moi(m), REGLAGES.relations.commercer, 'tu lui as payé une bière');
+  acte(r, personne(h), moi(m), REGLAGES.relations.commercer, 'tu lui as payé une bière', 'commercer');
   annoncer(m, `${h.p.prenom} te raconte qui s'entend avec qui (${n} liens, dans ton carnet).`);
   return `Tu offres une bière (${prix} œufs d'or). ${h.p.prenom} parle : ${n} liens notés dans ton carnet (onglet « Les gens »).`;
 }
@@ -174,6 +215,6 @@ export function demanderAManger(m: Monde, h: Habitant): string {
   if (non) return `Impossible : ${non}.`;
   const id = repasEnTrop(h)!;
   retirer(h.fiche.sac, id, 1); ajouter(m.joueur.fiche.sac, id, 1);
-  acte(m.societe.relations, moi(m), personne(h), REGLAGES.relations.donner, `${h.p.prenom} t'a donné à manger`);
+  acte(m.societe.relations, moi(m), personne(h), REGLAGES.relations.donner, `${h.p.prenom} t'a donné à manger`, 'donner');
   return `${h.p.prenom} te donne : ${OBJETS[id].nom}.`;
 }

@@ -13,7 +13,7 @@ import { REGLAGES } from '../reglages';
 import { lireHeure, type Horloge } from '../temps';
 import { besoinDe, budgetDe, noter as noterChantier, ouvrir, veutAgrandir, type Chantier } from '../chantiers';
 import { livrer, retirerCommande } from '../ardoise';
-import { V, type Paie, type Tournee, type Societe, TAVERNES, NOMS_ROLES, ageDe, vivants, il, noter, personne } from './commun';
+import { V, type Paie, type Tournee, type Societe, TAVERNES, NOMS_ROLES, ageDe, vivants, il, noter, personne, leJoueur } from './commun';
 import { acte, avisDe } from '../relations';
 import { annonces, quitterSaPlace } from './places';
 
@@ -130,7 +130,7 @@ export function brancher(soc: Societe, eco: Economie): void { eco.surCommerce = 
   eco.avis = (de, sur) => avisDe(soc.relations, de.p.id, sur.p.id);
   eco.joueurIci = (p) => !!soc.joueur && Math.hypot(soc.joueur.x - p[0], soc.joueur.y - p[1]) < REGLAGES.portees.mainPropre;
   eco.maisonDe = (ref) => { const x = soc.maisons.find((y) => y.id === ref); return x ? { stade: x.stade, proprietaire: x.proprietaire } : null; };
-  eco.apresDon = (qui, a) => { acte(soc.relations, personne(a), personne(qui), REGLAGES.relations.donner, `${nom(qui)} lui a donné à manger`); };
+  eco.apresDon = (qui, a) => { acte(soc.relations, personne(a), personne(qui), REGLAGES.relations.donner, `${nom(qui)} lui a donné à manger`, 'donner'); };
 }
 
 function marchandEtCommandes(soc: Societe, eco: Economie, h: Habitant, marche: Boutique): Set<IdObjet> {
@@ -209,6 +209,7 @@ export function avancerTournees(soc: Societe, habitants: Habitant[], eco: Econom
     // trouve là (chez eux, à la taverne, à la boutique), une fois par semaine chacun ; qui n'est pas là ne paie pas cette semaine.
     for (const h of vivants(habitants).filter((x) => x.p.royaume === t.royaume && !t.payes.includes(x.p.id) && present(x, horloge.t) && Math.hypot(x.x - e.point[0], x.y - e.point[1]) < ICI)) {
       const k = impotSur(h.fiche.bourse, t.taux); h.fiche.bourse -= k; eco.tresors[t.royaume] += k; t.leve += k; t.payes.push(h.p.id);
+      if (k > 0) acte(soc.relations, personne(col!), personne(h), REGLAGES.relations.service, `${il(h.p)} paie l'impôt`, 'service');
     }
     // Une boutique paie sur ce qu'elle a en caisse au-delà de sa réserve (décidé : on donne ce qu'on a).
     const bt = e.boutique ? eco.boutiques.find((x) => x.id === e.boutique) : undefined;
@@ -217,6 +218,7 @@ export function avancerTournees(soc: Societe, habitants: Habitant[], eco: Econom
     if (j && !t.payes.includes('joueur') && Math.hypot(j.x - e.point[0], j.y - e.point[1]) < ICI && (soc.maisons.some((m) => m.proprietaire === 'joueur' && m.royaume === t.royaume) || soc.places.some((p) => p.titulaire === 'joueur' && p.royaume === t.royaume))) {
       const k = impotSur(j.fiche.bourse, t.taux); j.fiche.bourse -= k; eco.tresors[t.royaume] += k; t.leve += k; t.payes.push('joueur');
       soc.evenementsJoueur.push(`L'intendant passe (${e.nom}) : tu paies ${k} œufs d'or d'impôt (${Math.round(t.taux * 100)} %).`);
+      if (k > 0) acte(soc.relations, personne(col!), leJoueur(j), REGLAGES.relations.service, "tu paies l'impôt", 'service');
     }
     t.maisons++; t.i++; t.depuis = horloge.t;
   }
@@ -311,8 +313,10 @@ export function avancerPaies(soc: Societe, habitants: Habitant[], eco: Economie,
     // Le plus proche de ceux qui attendent leur paie (le joueur aussi, s'il y a droit).
     const qui: { x: number; y: number; p?: Habitant['p'] } = [...restants, ...(joueurAttend ? [j!] : [])].sort((a, b) => Math.hypot(a.x - payeur.x, a.y - payeur.y) - Math.hypot(b.x - payeur.x, b.y - payeur.y))[0];
     if (Math.hypot(qui.x - payeur.x, qui.y - payeur.y) < REGLAGES.portees.mainPropre) {
-      if (qui.p) payer(eco, p, qui as Habitant);
+      // Servir (décidé, 21/12) : celui qui porte la paie s'en souvient (il sait qui sert le royaume).
+      if (qui.p) { payer(eco, p, qui as Habitant); acte(soc.relations, personne(payeur), personne(qui as Habitant), REGLAGES.relations.service, `${pronom(qui.p)} sert le royaume`, 'service'); }
       else {
+        acte(soc.relations, personne(payeur), leJoueur(j!), REGLAGES.relations.service, 'tu sers le royaume', 'service');
         const k = Math.min(j!.paieDue!.k, eco.paieEnPoche[p.royaume] ?? 0);
         eco.paieEnPoche[p.royaume] -= k; j!.fiche.bourse += k; j!.paieDue = null; p.payes++;
         soc.evenementsJoueur.push(`${nom(payeur)} te remet ta paie : ${k} œufs d'or.`);

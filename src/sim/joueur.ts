@@ -7,12 +7,13 @@ import { CARTE } from './donnees';
 import { acheterA, ouverte, partDe, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
 import { livrer, prendreCommandeJoueur, type Commande } from './ardoise';
 import { annonces, donnerPlaceAuJoueur, maisonA, personne, TAVERNES, type Annonce } from './societe';
+import { leJoueur, type Present } from './societe/commun';
 import { armeALArmurerie } from './societe/places';
 import { ajouter, changerDeSac, compter, meilleurOutil, OBJETS, place, retirer, type IdObjet, type TailleSac } from './objets';
 import { estLaLouee, lireHeure } from './temps';
 import { effetTrait, nomTrait, pratiquer } from './traits';
 import { noterJournal, voir, voirZone } from './carnet';
-import { acte } from './relations';
+import { acte, type Personne } from './relations';
 import { cibleProche, crime, estBanni, estKo, temoins, volIci } from './loi';
 import { coffreDe, prendre as prendreAuDepot, type Depot } from './depots';
 import { donner } from './poule';
@@ -151,12 +152,14 @@ export function vendreJoueur(m: Monde, b: Boutique, id: IdObjet, n = 1): number 
 }
 
 /** Un acte du joueur envers ceux qui tiennent une boutique (ils s'en souviennent). */
-function actesDesTenanciers(m: Monde, b: Boutique, delta: number, pourquoi: string): void {
-  for (const h of b.tenanciers) if (!h.fiche.mort) acte(m.societe.relations, personne(h), moi(m), delta, pourquoi);
+function actesDesTenanciers(m: Monde, b: Boutique, delta: number, pourquoi: string, sorte: 'commercer' | 'livrer' = 'commercer'): void {
+  for (const h of b.tenanciers) if (!h.fiche.mort) acte(m.societe.relations, personne(h), moi(m), delta, pourquoi, sorte);
 }
 
-/** Le joueur, tel que les autres le jugent. */
-export const moi = (m: Monde) => ({ id: 'joueur', traits: m.joueur.fiche.traits, role: m.joueur.place?.place.role ?? 'journalier' });
+/** Le joueur, tel que les relations le voient (comme un habitant : `personne`). */
+export const moi = (m: Monde): Personne => leJoueur(m.joueur);
+/** Le joueur là où il est, et s'il peut parler (ni endormi, ni assommé, ni prisonnier). */
+export const joueurPresent = (m: Monde): Present => ({ ...moi(m), x: m.joueur.x, y: m.joueur.y, parle: !m.joueur.fiche.mort && m.joueur.fiche.koJusqua === null && !m.joueur.dort && !m.joueur.fiche.prisonnier });
 
 export const prixPourAcheter = (m: Monde, b: Boutique, id: IdObjet) => prixVente(m.economie, b, id);
 
@@ -261,7 +264,7 @@ export const commandesDuJoueur = (m: Monde, b?: Boutique): Commande[] => m.socie
 
 export function livrerJoueur(m: Monde, c: Commande): number {
   const n = livrer(m.societe.ardoise, c, m.joueur.fiche.sac, m.joueur.fiche, lireHeure(m.horloge).jour, 'Le naufragé');
-  if (n) actesDesTenanciers(m, c.boutique, REGLAGES.relations.livrer, 'tu as livré sa commande');
+  if (n) actesDesTenanciers(m, c.boutique, REGLAGES.relations.livrer, 'tu as livré sa commande', 'livrer');
   if (n && c.n <= 0) m.joueur.carnet.commandes.push({ quand: quand(m), texte: `réussie : ${OBJETS[c.objet].nom} pour ${c.boutique.nom}` });
   return n;
 }

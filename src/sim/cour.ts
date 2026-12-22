@@ -2,6 +2,7 @@
 // vers le trône dans la ligne de la noblesse (roi → héritier → conjoint → chevaliers) : le favori (sans héritier ni conjoint, la
 // couronne va au chevalier que la cour apprécie le plus), le mariage, la force (écarter ceux qui sont devant ; un meurtre vu, c'est
 // le bannissement). La capture (un roi capturé pendant un raid) est en V2, avec la guerre.
+import { moi } from './joueur';
 import { pronom } from './mots';
 import { nom, peutAgir, type Habitant } from './habitants';
 import { noter } from './loi';
@@ -28,11 +29,11 @@ export function adoubementImpossible(m: Monde, roi: Habitant): string | null {
 export function adouber(m: Monde, roi: Habitant): string {
   const non = adoubementImpossible(m, roi);
   if (non) return `Impossible : ${non}.`;
-  const r = roi.p.royaume, soc = m.societe, j = m.joueur;
+  const r = roi.p.royaume, soc = m.societe;
   let pl = soc.places.find((p) => p.role === 'noblesse' && p.grade === 'chevalier' && p.royaume === r && !p.titulaire);
   if (!pl) { pl = { id: soc.places.length + 7000, royaume: r, role: 'noblesse', grade: 'chevalier', travail: null, logement: null, camp: null, titulaire: null, libreDepuis: 0 }; soc.places.push(pl); }
   donnerPlaceAuJoueur(soc, pl, `la cour (${r}), chevalier`);
-  acte(soc.relations, personne(roi), { id: 'joueur', traits: j.fiche.traits }, 10, 'il t’a adoubé');
+  acte(soc.relations, personne(roi), moi(m), 10, 'il t’a adoubé');
   noter(m, `le roi ${roi.p.prenom} (${r}) adoube le naufragé : chevalier`);
   return `Le roi ${roi.p.prenom} t'adoube : tu es chevalier (${r}). La couronne est au bout de la ligne : roi, héritier, conjoint, chevaliers.`;
 }
@@ -56,7 +57,7 @@ export function marier(m: Monde, h: Habitant): string {
   const mj = maisonA(m.societe, 'joueur'), mh = maisonA(m.societe, h.p.id), fonction = m.societe.maisons.find((x) => x.id === h.p.maison)?.fonction;
   const chezToi = !!mj && !fonction && (!mh || mj.stade > mh.stade);
   if (chezToi) emmenager(m.societe, m.habitants, h, mj!.id);
-  acte(m.societe.relations, personne(h), { id: 'joueur', traits: m.joueur.fiche.traits }, 20, 'vous êtes mariés');
+  acte(m.societe.relations, personne(h), moi(m), 20, 'vous êtes mariés', 'couple');
   const royal = h.p.role === 'noblesse' && (h.p.grade === 'roi' || h.p.grade === 'héritier');
   noter(m, `le naufragé épouse ${nom(h)}${royal ? ' : il entre dans la famille royale' : ''}`);
   return `Tu épouses ${nom(h)}${chezToi ? ` : ${pronom(h.p)} vient vivre chez toi (${mj!.nom})` : ` : tu es chez toi chez ${pronom(h.p) === 'elle' ? 'elle' : 'lui'} aussi`}.${royal ? ` Tu entres dans la famille royale (${h.p.royaume}) : si ${pronom(h.p)} règne et meurt sans héritier, la couronne te revient.` : ''}`;

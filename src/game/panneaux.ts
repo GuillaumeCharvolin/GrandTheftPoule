@@ -108,7 +108,7 @@ export class PanneauContenant {
     const titre = (x: number, texte: string) => this.c.add(s.add.text(x, y0 + 66, texte, { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
     const gauche = x0 + 16, droite = x0 + W / 2 + 8;
     titre(gauche, ct.poser || ct.poserOr ? 'Ton sac (clic : poser)' : 'Ton sac');
-    if (ct.ouvert !== false) titre(droite, `${ct.nom} (clic : prendre)`);
+    if (ct.ouvert !== false) titre(droite, ct.prix ? `ce qu'${ct.nom} vend (clic : acheter)` : `${ct.nom} (clic : prendre)`);
     // Ton sac.
     let y = y0 + 90;
     const j = m.joueur, tien = [...new Set(j.fiche.sac.cases.filter((x) => x).map((x) => x!.id))];
@@ -127,7 +127,8 @@ export class PanneauContenant {
     if (!or && !objets.length) this.c.add(s.add.text(droite, y, 'Vide.', { fontFamily: POLICE, fontSize: '13px', color: '#9a8f7c' }));
     for (const [id, n] of objets.slice(0, 10)) {
       const o = OBJETS[id];
-      ligne(droite, y, `${o.icone} ${o.nom} ×${n}`, true, (tout) => prendreDans(m, ct, id, tout ? n : 1));
+      const p = ct.prix?.(id);
+      ligne(droite, y, `${o.icone} ${o.nom} ×${n}${p !== undefined ? ` · ${oeufs(p)}` : ''}`, p === undefined || m.joueur.fiche.bourse >= p, (tout) => prendreDans(m, ct, id, tout ? n : 1));
       y += 28;
     }
     this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, '← → ↑ ↓ : choisir · E : valider (Maj + E : tout) · Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5));
@@ -215,7 +216,7 @@ export class PanneauDialogue {
   /** Un groupe d'ordres ouvert (le joueur roi ou capitaine, V2). */
   private sous: Ordres | null = null;
   constructor(private s: Phaser.Scene, private m: Monde, readonly h: Habitant, private dire: (t: string) => void,
-    private ouvrir: (sorte: 'commercer' | 'ardoise' | 'donner' | 'demanderAManger', d: Dialogue) => void) {
+    private ouvrir: (sorte: 'commercer' | 'ardoise' | 'donner' | 'acheter' | 'demanderAManger', d: Dialogue) => void) {
     this.c = s.add.container(0, 0).setDepth(50);
     this.d = parler(m, h);
     this.dessiner();

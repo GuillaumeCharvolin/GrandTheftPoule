@@ -257,7 +257,6 @@ function intentionDeChantier(h: Habitant, heure: number): Intention | null {
 
 /** Le cerveau : une réaction > une mission > la journée. (Réactions et missions arrivent avec la loi et l'ardoise.) */
 function decider(h: Habitant, horloge: Horloge): Intention {
-  const heure = (lireHeure(horloge).heure + decalageDe(h) + 24) % 24;
   // Assommé : il ne bouge plus jusqu'à ce qu'il revienne à lui.
   if (h.fiche.koJusqua !== null && horloge.t < h.fiche.koJusqua) return { sorte: 'assomme', activite: 'assommé', bulle: '💫', raison: `Quand on l'a assommé · Alors ${pronom(h.p)} reste à terre`, vers: [], tournee: false };
   if (h.fiche.koJusqua !== null) { h.fiche.koJusqua = null; h.fiche.pv = Math.max(h.fiche.pv, Math.ceil(h.fiche.pvMax / 2)); }
@@ -269,6 +268,12 @@ function decider(h: Habitant, horloge: Horloge): Intention {
   const r = h.vie.reaction;
   if (r && horloge.t < r.jusqua) return r;
   if (r) h.vie.reaction = null;
+  return plan(h, horloge);
+}
+
+/** Ce qu'il ferait, sans réaction : son devoir (une mission), ses courses, son chantier, sa commande, sa journée. */
+export function plan(h: Habitant, horloge: Horloge): Intention {
+  const heure = (lireHeure(horloge).heure + decalageDe(h) + 24) % 24;
   const m = h.vie.mission, mission = m && heure >= m.heures[0] && heure < m.heures[1] ? m : null;
   // Le devoir (une mission) passe avant ses courses, sauf quand la faim presse (après les tests de la V2 : un soldat ne quittait plus son raid pour vendre sa récolte).
   const course = intentionDeCourse(h), faim = h.fiche.faim < REGLAGES.economie.urgence;

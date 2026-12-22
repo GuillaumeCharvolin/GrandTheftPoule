@@ -3,7 +3,7 @@
 import { estRoi } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { avancerTravail, decouvrirCachees, finirTravail } from './joueur';
-import { interditAuJoueur } from './joueur';
+import { interditAuJoueur, joueurPresent } from './joueur';
 import { construireNavigation, type Navigation } from './chemins';
 import { creerEconomie, etalDuJoueur, vieEconomique, type Economie } from './economie';
 import type { Pt } from './geo';
@@ -174,7 +174,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
   voir(m.joueur.carnet, [m.joueur.x, m.joueur.y], portee(m, 0).rayon);
   decouvrirCachees(m);
   for (const x of m.societe.interactions) {
-    if (x.n <= m.vuJusqua || Math.hypot(x.ou[0] - m.joueur.x, x.ou[1] - m.joueur.y) > REGLAGES.relations.voirDeLoin) continue;
+    if (x.n <= m.vuJusqua || x.sorte === 'bavardent' || x.a === 'joueur' || x.b === 'joueur' || Math.hypot(x.ou[0] - m.joueur.x, x.ou[1] - m.joueur.y) > REGLAGES.relations.voirDeLoin) continue;
     m.vuJusqua = x.n;
     apprendreLien(m.joueur.carnet, x.a, x.b, x.sorte === 'boivent' ? 'amis' : 'ennemis', `vus ${x.sorte === 'boivent' ? 'boire ensemble' : 'se disputer'}, ${quand(m)}`);
   }
@@ -197,7 +197,7 @@ export function unPas(m: Monde, pas: number): void {
   m.horloge.t += pas;
   faireVivre(m.habitants, m.navigation, m.horloge, pas, m.economie, ouEst(m));
   vieEconomique(m.economie, m.habitants, m.horloge, pas);
-  vieSociale(m.societe, m.habitants, m.economie, m.horloge, { id: 'joueur', traits: m.joueur.fiche.traits, x: m.joueur.x, y: m.joueur.y });
+  vieSociale(m.societe, m.habitants, m.economie, m.horloge, joueurPresent(m));
   // La loi et l'ombre.
   avancerLoi(m); avancerEmbuscades(m); lacherAuxPortes(m); arrestations(m); combatsEntrePnj(m);
   avancerMonstres(m, pas);

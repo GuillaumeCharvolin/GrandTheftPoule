@@ -84,7 +84,7 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
           const avant = soc.places.find((p) => p.titulaire === h.p.id);
           if (avant) { avant.titulaire = null; avant.libreDepuis = jour; }
           prendrePlace(soc, m.economie, m.habitants, h, pl);
-          acte(soc.relations, personne(h), moi(m), REGLAGES.relations.livrer, 'tu lui as donné une place');
+          acte(soc.relations, personne(h), moi(m), REGLAGES.relations.livrer, 'tu lui as donné une place', 'livrer');
           noterSociete(soc, m.horloge, `le naufragé (${pl.royaume}) donne à ${h.p.prenom} ${h.p.nom} la place : ${x.texte}${pl.grade ? ` (${pl.grade})` : ''}`);
           return `Tu donnes à ${h.p.prenom} la place : ${x.texte}.`;
         } };

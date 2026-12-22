@@ -7,16 +7,19 @@ import { type Economie } from '../economie';
 import { chercheMieux, type Habitant } from '../habitants';
 import { REGLAGES } from '../reglages';
 import { ajouterTrait } from '../traits';
-import { oublier, type Personne } from '../relations';
+import { colporter, effacer } from '../relations';
 import { cEst, lireHeure, type Horloge } from '../temps';
 import { avancerChantiers } from '../chantiers';
 import { echeances, ecrireCommandes, livraisonsPnj } from '../ardoise';
-import { V, type Societe, heureEnsemble, ageDe, vivants } from './commun';
+import { V, type Societe, type Present, heureEnsemble, ageDe, vivants, lesGens, jourDe } from './commun';
 import { annonces, chaiseMusicale, louee, migrations, quittentUnePlaceQuiNeNourritPas } from './places';
 import { enterrer, maisonsAVendre, enfantsQuiPartent, couples, naissances, lits, naufrages } from './familles';
 import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, commencerTournees, avancerTournees, quittentFauteDePaie, reserveDeLaGarde, commencerPaies, avancerPaies, deposerAuTresor, tombesDuRoyaume } from './pouvoir';
 
-export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, joueur?: Personne & { x: number; y: number }): void {
+export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, joueur?: Present): void {
+  // Les souvenirs s'effacent depuis leur jour ; ce qu'on a vu se dit à qui est en face (le cercle de la victime).
+  soc.relations.jour = jourDe(horloge);
+  if (soc.relations.nouvelles.length) colporter(soc.relations, lesGens(habitants, horloge.t, joueur));
   const { jour: jourCourant, heure: heureCourante } = lireHeure(horloge);
   livraisonsPnj(soc.ardoise, habitants, jourCourant);
   // La louée : ceux qui passent à la taverne entre 7 h et 8 h sont candidats (même s'ils arrivent du hameau à la dernière minute).
@@ -47,7 +50,7 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
 
   soc.interactions = soc.interactions.filter((x) => x.jusqua > horloge.t);
   heureEnsemble(soc, habitants, horloge, h24, joueur);
-  if (ici(A.oublierRelations)) oublier(soc.relations);
+  if (ici(A.oublierRelations)) effacer(soc.relations);
   ecrireCommandes(soc.ardoise, eco, jour);
   if (ici(A.echeances)) echeances(soc.ardoise, habitants, jour);
   avancerChantiers(soc.chantiers, eco, habitants, horloge, h24, (c) => finirChantier(soc, habitants, eco, horloge, c));

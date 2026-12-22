@@ -5,7 +5,7 @@ import type { Fiche } from '../fiche';
 import { type Pt } from '../geo';
 import { peutAgir, placer, type Habitant, type Placeur } from '../habitants';
 import { REGLAGES } from '../reglages';
-import { acte, avisDe, connaitre, nouvellesRelations, passerUneHeure, type Personne, type Relations } from '../relations';
+import { acte, avisDe, connaitre, nouvellesRelations, passerUneHeure, pourquoiDe, seSouvenir, type Personne, type Relations } from '../relations';
 import { lireHeure, type Horloge } from '../temps';
 import { nouvelleLoi, type Loi } from '../loi';
 import type { Embuscade } from '../bandes';
@@ -63,7 +63,12 @@ export interface JoueurVu {
   paieDue?: { royaume: string; k: number } | null;
 }
 
-export interface Interaction { n: number; a: string; b: string; sorte: 'boivent' | 'disputent'; jusqua: number; ou: Pt }
+/** Deux personnes qui s'abordent (décidé, 21/12 : la même chose pour tous, le joueur compris) : bavarder, boire ensemble, se disputer ;
+ *  ça se voit (une bulle au-dessus d'elles, une heure). */
+export type SorteInteraction = 'bavardent' | 'boivent' | 'disputent';
+export interface Interaction { n: number; a: string; b: string; sorte: SorteInteraction; jusqua: number; ou: Pt }
+/** Quelqu'un qui est là (un habitant, ou le joueur) : où, et s'il peut parler (ni endormi, ni assommé, ni prisonnier). */
+export type Present = Personne & { x: number; y: number; parle: boolean };
 
 export interface Societe {
   maisons: Maison[];
@@ -157,7 +162,9 @@ export function creerSociete(habitants: Habitant[], placeur: Placeur, plage: Pt,
 }
 
 /** Ce qu'il faut pour juger quelqu'un : ses traits, sa famille, son rôle. */
-export const personne = (h: Habitant): Personne => ({ id: h.p.id, traits: h.fiche.traits, famille: [...(h.p.parents ?? []), ...(h.fiche.conjoint ? [h.fiche.conjoint] : [])], role: h.p.role });
+/** Le joueur, tel que les relations le voient (comme un habitant : `personne`). */
+export const leJoueur = (j: { fiche: Fiche; place?: { place: { role: string } } | null }): Personne => ({ id: 'joueur', traits: j.fiche.traits, role: j.place?.place.role ?? 'journalier', conjoint: j.fiche.conjoint, nom: 'le naufragé' });
+export const personne = (h: Habitant): Personne => ({ id: h.p.id, traits: h.fiche.traits, famille: [...(h.p.parents ?? []), ...(h.fiche.conjoint ? [h.fiche.conjoint] : [])], role: h.p.role, conjoint: h.fiche.conjoint, nom: h.p.prenom, f: h.p.genre === 'F' });
 
 /** Au départ, on connaît ceux avec qui l'on vit, travaille ou passe ses soirées, et sa famille. */
 function premieresRelations(habitants: Habitant[]): Relations {
@@ -177,25 +184,44 @@ function premieresRelations(habitants: Habitant[]): Relations {
   return r;
 }
 
-/** Une heure passée : ceux qui sont ensemble (au même endroit) apprennent à se connaître (décidé : lentement). */
-export function heureEnsemble(soc: Societe, habitants: Habitant[], horloge: Horloge, h24: number, joueur?: Personne & { x: number; y: number }): void {
-  const d = REGLAGES.relations.distance, cases = new Map<string, (Personne & { x: number; y: number })[]>();
-  const gens: (Personne & { x: number; y: number })[] = vivants(habitants).map((h) => ({ ...personne(h), x: h.x, y: h.y }));
+/** Ceux qui sont là : les habitants vivants (et le joueur). */
+export function lesGens(habitants: Habitant[], t: number, joueur?: Present): Present[] {
+  const gens: Present[] = vivants(habitants).map((h) => ({ ...personne(h), x: h.x, y: h.y, parle: peutAgir(h, t) && h.intention?.sorte !== 'dort' }));
   if (joueur) gens.push(joueur);
+  return gens;
+}
+
+/** Deux personnes s'abordent (décidé, 21/12 : `aborder`, le même pour tous) : bavarder ou boire ensemble rapproche (un peu, jusqu'à un
+ *  plafond), se disputer éloigne ; ça se voit une heure. Quand un habitant aborde le joueur de lui-même, le joueur le lit en bas de l'écran. */
+export function aborder(soc: Societe, horloge: Horloge, a: Present, b: Present, sorte: SorteInteraction, deLuiMeme = true): void {
+  const R = REGLAGES.relations;
+  soc.interactions = soc.interactions.filter((x) => x.a !== a.id && x.b !== a.id && x.a !== b.id && x.b !== b.id);
+  soc.interactions.push({ n: soc.prochaineInteraction++, a: a.id, b: b.id, sorte, jusqua: horloge.t + REGLAGES.dureeJournee / 24, ou: [(a.x + b.x) / 2, (a.y + b.y) / 2] });
+  for (const [x, y] of [[a, b], [b, a]] as const) {
+    if (sorte === 'disputent') acte(soc.relations, x, y, -R.dispute, 'vous vous êtes disputés', 'dispute');
+    else seSouvenir(soc.relations, x, y, 'parler', R.parler, sorte === 'boivent' ? 'vous avez trinqué' : 'vous avez bavardé');
+  }
+  const autre = a.id === 'joueur' ? b : b.id === 'joueur' ? a : null;
+  if (autre && deLuiMeme) soc.evenementsJoueur.push(sorte === 'disputent'
+    ? `💢 ${autre.nom} se dispute avec toi (${pourquoiDe(soc.relations, autre.id, 'joueur')}).`
+    : sorte === 'boivent' ? `🍻 ${autre.nom} trinque avec toi.` : `💬 ${autre.nom} bavarde avec toi.`);
+}
+
+/** Une heure passée : ceux qui sont ensemble (au même endroit) apprennent à se connaître (décidé : lentement), le joueur comme les autres. */
+export function heureEnsemble(soc: Societe, habitants: Habitant[], horloge: Horloge, h24: number, joueur?: Present): void {
+  const d = REGLAGES.relations.distance, cases = new Map<string, Present[]>();
+  const gens = lesGens(habitants, horloge.t, joueur);
   for (const g of gens) { const k = `${Math.floor(g.x / d)},${Math.floor(g.y / d)}`; const c = cases.get(k) ?? []; c.push(g); cases.set(k, c); }
   for (const g of gens) {
     const cx = Math.floor(g.x / d), cy = Math.floor(g.y / d);
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of cases.get(`${cx + i},${cy + j}`) ?? []) {
       if (o.id <= g.id || Math.hypot(o.x - g.x, o.y - g.y) > d) continue;
       passerUneHeure(soc.relations, g, o);
-      // Le soir, ça se voit : deux amis boivent ensemble, deux ennemis se disputent (et ça n'arrange rien).
-      if (h24 >= 18 && h24 < 23 && g.id !== 'joueur' && o.id !== 'joueur' && soc.hasard() < REGLAGES.relations.chanceDeSeVoir) {
+      // Le soir, ça se voit : deux amis boivent ensemble, deux ennemis se disputent (et ça n'arrange rien). Le joueur aussi (décidé, 21/12).
+      if (h24 >= 18 && h24 < 23 && g.parle && o.parle && soc.hasard() < REGLAGES.relations.chanceDeSeVoir) {
         const P = REGLAGES.relations.paliers, ab = avisDe(soc.relations, g.id, o.id), ba = avisDe(soc.relations, o.id, g.id);
         const sorte = ab >= P.ami && ba >= P.ami ? 'boivent' : ab <= P.hostile || ba <= P.hostile ? 'disputent' : null;
-        if (sorte) {
-          soc.interactions.push({ n: soc.prochaineInteraction++, a: g.id, b: o.id, sorte, jusqua: horloge.t + REGLAGES.dureeJournee / 24, ou: [(g.x + o.x) / 2, (g.y + o.y) / 2] });
-          if (sorte === 'disputent') { acte(soc.relations, g, o, -REGLAGES.relations.dispute, 'une dispute'); acte(soc.relations, o, g, -REGLAGES.relations.dispute, 'une dispute'); }
-        }
+        if (sorte) aborder(soc, horloge, g, o, sorte);
       }
     }
   }

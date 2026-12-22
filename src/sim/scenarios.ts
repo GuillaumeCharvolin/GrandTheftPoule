@@ -5,7 +5,7 @@
 import { siegeDe, taverneDe } from './lieux';
 import { reserves } from './reserves';
 import { petiteCommande, prendreCommandeJoueur } from './ardoise';
-import { livrerJoueur, prendreSurArdoise } from './joueur';
+import { livrerJoueur, moi, prendreSurArdoise } from './joueur';
 import { annonces } from './societe';
 import { estCapitaine } from './capacites';
 import { armurerieDe } from './economie';
@@ -13,11 +13,12 @@ import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
 import { unPas, type Monde } from './monde';
 import { ajouter, compter, OBJETS, retirer } from './objets';
-import { demanderAManger } from './dialogue';
-import { acte } from './relations';
+import { demanderAManger, ecouter } from './dialogue';
+import { acte, souvenirsDe } from './relations';
+import { subir } from './loi';
 import { personne } from './societe';
 import { depotIci, lirePanneau, porteFermee, recolteIci, travailIci, utiliserDepot } from './joueur';
-import { dePersonne, deReserve, poserDans } from './contenants';
+import { aVendre, dePersonne, deReserve, poserDans, prendreDans } from './contenants';
 import { devenir } from './ordres';
 import { depotDeLaPoule, donner } from './poule';
 import { REGLAGES } from './reglages';
@@ -573,7 +574,7 @@ export const SCENARIOS: Scenario[] = [
       jusqua(m, 1, 12);
       const h = vivant(m, (x) => x.p.role !== 'bandit' && x.intention?.sorte !== 'dort' && x.fiche.sac.cases.filter((c) => c && OBJETS[c.id].nourrit).length > 0)!;
       ajouter(h.fiche.sac, 'pain', 3);
-      acte(m.societe.relations, personne(h), { id: 'joueur', traits: m.joueur.fiche.traits }, 60, 'il te connaît (scénario)');
+      acte(m.societe.relations, personne(h), moi(m), 60, 'il te connaît (scénario)');
       m.joueur.fiche.bourse = 0; m.joueur.fiche.faim = 15; m.joueur.fiche.sac.cases.fill(null);
       m.joueur.x = h.x - h.regard[0] * 0.3; m.joueur.y = h.y - h.regard[1] * 0.3; m.joueur.regard = [h.regard[0], h.regard[1]]; m.joueur.enHaut = null;
       return h.p.id;
@@ -628,6 +629,77 @@ export const SCENARIOS: Scenario[] = [
       prendreSurArdoise(m, a);
       return m.joueur.place?.place.role === 'meunier' && avant.titulaire === null;
     } },
+  },
+  {
+    id: 'cercle', titre: 'Les relations : tu frappes quelqu\'un, son conjoint l\'apprend', systeme: 'gens.md',
+    observer: [
+      "Tu viens de frapper quelqu'un de marié (le scénario l'a fait pour toi) : il t'en veut (un cœur brisé).",
+      "Son conjoint n'a rien vu : il l'apprendra de sa bouche, quand ils se retrouveront (le soir, à la maison). Alors tout son cercle (son conjoint, ses proches : ses liens roses et vert foncé du carnet) t'en voudra, un peu moins que lui.",
+      "Assommé, il ne dit rien… Carnet, « Les gens » (G) : choisis-le, puis son conjoint : ce qu'ils pensent de toi, et pourquoi. Sans personne de choisi : tes amis, tes ennemis.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 12);
+      const h = vivant(m, (x) => !!x.fiche.conjoint && x.p.role !== 'garde' && x.p.role !== 'bandit' && x.intention?.sorte !== 'dort'
+        && Math.hypot(x.x - (m.habitants.find((c) => c.p.id === x.fiche.conjoint)?.x ?? x.x), x.y - (m.habitants.find((c) => c.p.id === x.fiche.conjoint)?.y ?? x.y)) > 3)!;
+      aCote(m, h);
+      subir(m, 'frappe', 'joueur', h, true);
+      return { h: h.p.id, c: h.fiche.conjoint };
+    },
+    promet: { quoi: 'la victime t\'en veut ; son conjoint l\'apprend de sa bouche', heures: 16, vrai: (m, e) =>
+      souvenirsDe(m.societe.relations, e.h, 'joueur').some((s) => s.valeur < 0) && souvenirsDe(m.societe.relations, e.c, 'joueur').some((s) => s.valeur < 0 && s.texte.includes('tu as frappé')) },
+  },
+  {
+    id: 'ecouter', titre: "Parler à quelqu'un qui passe : il s'arrête et t'écoute", systeme: 'gens.md',
+    observer: [
+      "Quelqu'un passe devant toi. E : lui parler. Il s'arrête (👂) et se tourne vers toi tant que dure la conversation ; le jeu ne s'arrête pas.",
+      "La conversation cesse s'il a plus pressé (une alerte, une attaque), si tu t'éloignes, ou si l'heure de faire autre chose arrive (« Il faut que j'y aille »).",
+      "Il refuse s'il a un devoir (un garde qui porte la paie, une escorte) ou s'il t'en veut. Au-dessus de vous deux : « 💬 … bavarde avec toi ».",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 9);
+      const h = vivant(m, (x) => x.chemin.length > 3 && !x.vie.mission && !x.vie.reaction && x.p.role !== 'bandit' && x.p.role !== 'garde')!;
+      aCote(m, h);
+      return h.p.id;
+    },
+    promet: { quoi: "il accepte et s'arrête (une réaction « écouter »)", heures: 1, vrai: (m, id) => {
+      const h = m.habitants.find((x) => x.p.id === id)!;
+      return ecouter(m, h) === null && h.vie.reaction?.sorte === 'ecoute';
+    } },
+  },
+  {
+    id: 'acheter-porte', titre: 'Acheter ce que quelqu\'un porte sur lui (le marchand sur la route)', systeme: 'gens.md',
+    observer: [
+      "Un marchand passe, chargé. E : lui parler, puis « 🛒 Acheter ce qu'il porte » : à gauche ton sac (donner), à droite ce qu'il veut bien vendre, au prix d'une boutique de son royaume.",
+      "Il garde ses outils, son épée et deux repas pour lui. La même règle pour tout le monde : un fermier qui rentre avec son blé te le vend aussi.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 10);
+      const h = vivant(m, (x) => x.p.role === 'marchand' && x.intention?.sorte !== 'dort') ?? vivant(m, (x) => x.p.role === 'fermier')!;
+      ajouter(h.fiche.sac, 'laine', 6); ajouter(h.fiche.sac, 'pain', 4);
+      aCote(m, h); m.joueur.fiche.bourse += 80;
+      return h.p.id;
+    },
+    promet: { quoi: 'on lui achète de la laine ; il garde deux repas', heures: 1, vrai: (m, id) => {
+      const h = m.habitants.find((x) => x.p.id === id)!;
+      const pains = compter(h.fiche.sac, 'pain'), vend = aVendre(h).find(([x]) => x === 'pain')?.[1] ?? 0;
+      return prendreDans(m, dePersonne(m, h), 'laine', 1).startsWith('Tu achètes') && vend === Math.max(0, pains - REGLAGES.deLaMain.repasGardes);
+    } },
+  },
+  {
+    id: 'dispute', titre: 'Le soir, à la taverne : ceux qui t\'en veulent te le disent', systeme: 'gens.md',
+    observer: [
+      "C'est le soir, à la taverne des plaines ; ceux qui sont là t'en veulent (le scénario s'en est chargé).",
+      "La même règle qu'entre eux : deux amis trinquent, deux ennemis se disputent (une bulle au-dessus d'eux ; pour toi, une ligne en bas de l'écran, et pourquoi).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 19.2);
+      const tav = m.terrain.batiments.find((b) => b.ref === taverneDe('plaines'))!;
+      aCote(m, { x: tav.x, y: tav.y });
+      const la = m.habitants.filter((h) => !h.fiche.mort && Math.hypot(h.x - m.joueur.x, h.y - m.joueur.y) < 3);
+      for (const h of la) acte(m.societe.relations, personne(h), moi(m), -60, 'tu as renversé sa bière');
+      return null;
+    },
+    promet: { quoi: "quelqu'un se dispute avec toi", heures: 4, vrai: (m) => m.societe.interactions.some((x) => x.sorte === 'disputent' && (x.a === 'joueur' || x.b === 'joueur')) },
   },
   {
     id: 'decouverte', titre: 'La carte qui se découvre : un panneau, un camp caché', systeme: 'monde.md',

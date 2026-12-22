@@ -5,7 +5,7 @@ import { pronom as il } from './mots';
 import type { Monde } from './monde';
 import type { Habitant } from './habitants';
 import { REGLAGES } from './reglages';
-import { assommer, coupDe, estKo } from './loi';
+import { assommer, coupDe, defendu, estKo, subir } from './loi';
 import { a } from './traits';
 import { compter } from './objets';
 import { userEpee } from './economie';
@@ -25,9 +25,9 @@ export const nobleArme = (h: Habitant): boolean => h.p.role === 'noblesse' && co
 export const homeDArmes = (h: Habitant): boolean => h.p.role === 'garde' || h.p.role === 'bandit' || a(h.fiche.traits, 'courageux') || a(h.fiche.traits, 'fort');
 
 /** `x` se jette sur `y` (pour une heure au plus, ou jusqu'à ce que l'un tombe). */
-export function engager(m: Monde, x: Habitant, y: Habitant, issue: Issue, raison: string, raid = false): void {
+export function engager(m: Monde, x: Habitant, y: Habitant, issue: Issue, raison: string, raid = false, riposte = false): void {
   if (x.fiche.mort || estKo(x, m.horloge.t) || x === y) return;
-  x.vie.reaction = reagir(m.horloge.t, 'combat', [y.x, y.y], { activite: `se bat contre ${y.p.prenom}`, bulle: '⚔', raison }, { cible: y.p.id, issue, raid });
+  x.vie.reaction = reagir(m.horloge.t, 'combat', [y.x, y.y], { activite: `se bat contre ${y.p.prenom}`, bulle: '⚔', raison }, { cible: y.p.id, issue, raid, riposte });
   reagirALAttaque(m, y, x, raid);
 }
 
@@ -49,8 +49,8 @@ export function reagirALAttaque(m: Monde, y: Habitant, x: Habitant | 'joueur', r
   }
   const raison = `Quand on se jette sur ${il(y) === 'elle' ? 'elle' : 'lui'} · Si ${il(y)} sait se battre · Alors ${il(y)} se défend`;
   if (combattant(y)) {
-    if (x === 'joueur') y.vie.reaction = reagir(t, 'combat', [ax.x, ax.y], { activite: 'se bat', bulle: '⚔', raison }, { cible: 'joueur' });
-    else engager(m, y, x, 'battre', raison, raid);
+    if (x === 'joueur') y.vie.reaction = reagir(t, 'combat', [ax.x, ax.y], { activite: 'se bat', bulle: '⚔', raison }, { cible: 'joueur', riposte: true });
+    else engager(m, y, x, 'battre', raison, raid, true);
   } else {
     y.vie.reaction = reagir(t, 'fuite', y.couchage, { activite: 'fuit', bulle: '😱', raison: `Quand on se jette sur ${il(y) === 'elle' ? 'elle' : 'lui'} · Alors ${il(y)} s'enfuit` });
     // Une bande ne court après qui fuit qu'un moment (la même règle que pour le joueur qui fuit : `bandes.poursuite`).
@@ -77,11 +77,16 @@ export function combatsEntrePnj(m: Monde): void {
     if (!y || y.fiche.mort || estKo(y, t) || t > r.jusqua) { x.vie.reaction = null; continue; }
     if (Math.hypot(x.x - y.x, x.y - y.y) > L.allonge || t - (r.dernierCoup ?? 0) < cadence) continue;
     r.dernierCoup = t;
+    // Les souvenirs (décidé, 21/12 : la même règle que pour le joueur) : on en veut à qui nous frappe (sauf si l'on a attaqué le premier) ;
+    // qui frappe un agresseur défend sa victime.
+    const z = defendu(m, y);
+    if (z && z !== x) subir(m, 'defendu', x, z, true);
+    if (!r.riposte) subir(m, 'frappe', x, y, true);
     y.fiche.pv -= coupDe(x.fiche);
     userEpee(x.fiche); // l'épée s'use en frappant (décidé)
     if (y.fiche.pv <= 0) {
       // Dans un raid, qui tombe meurt une fois sur dix (décidé, la seule exception à « pas de hasard sur les conséquences »).
-      if (r.raid && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid) { y.fiche.mort = true; y.vie.cause = 'violence'; y.eco.course = null; y.vie.reaction = null; y.vie.mission = null; }
+      if (r.raid && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid) { y.fiche.mort = true; y.vie.cause = 'violence'; y.eco.course = null; y.vie.reaction = null; y.vie.mission = null; subir(m, 'meurtre', x, y, false); }
       else assommer(y, t);
       x.vie.reaction = null;
       for (const f of quandIlTombe) f(m, x, y, r.issue ?? 'battre', !!r.raid);

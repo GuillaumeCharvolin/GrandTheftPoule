@@ -10,7 +10,7 @@ import { boire, commandesDuJoueur, fabriquer, recettesDuJoueur, reperesDuRole } 
 import { capacite, compter, meilleurOutil, OBJETS, PALIER_OUTIL, type IdObjet } from '../sim/objets';
 import { manger } from '../sim/economie';
 import { REGLAGES } from '../sim/reglages';
-import { avisEnMots } from '../sim/relations';
+import { avisDe, avisEnMots, pourquoiDe, souvenirsDe } from '../sim/relations';
 import { ageDe, maisonA } from '../sim/societe';
 import { effetTrait, METIERS, nomTrait } from '../sim/traits';
 import { prochainesEtapes } from '../sim/etapes';
@@ -402,14 +402,29 @@ export class PanneauCarnet {
   }
   private ficheGens(x: number, y: number, w: number, n: Noeud | null): void {
     const { s, m } = this;
-    if (!n) { this.c.add(s.add.text(x, y, 'Choisis quelqu’un (les flèches, ou un clic) : sa fiche s’affiche ici.\n\nToi, au milieu ; autour, les royaumes et les camps.', { fontFamily: POLICE, fontSize: '13px', color: PALE, wordWrap: { width: w } })); return; }
+    if (!n) {
+      // Personne de choisi : tes amis et tes ennemis (décidé, 21/12), et pourquoi.
+      const yy = this.titre(x, y, 'Tes amis, tes ennemis');
+      const P = REGLAGES.relations.paliers, r = m.societe.relations;
+      const connus = m.habitants.filter((o) => !o.fiche.mort && m.joueur.carnet.gens.has(o.p.id)).map((o) => ({ o, a: avisDe(r, o.p.id, 'joueur') }));
+      const ligne = (x0: { o: (typeof connus)[number]['o']; a: number }) => `• ${x0.o.p.prenom} ${x0.o.p.nom} (${Math.round(x0.a)}) : ${pourquoiDe(r, x0.o.p.id, 'joueur')}`;
+      const amis = connus.filter((c) => c.a >= P.ami).sort((a, b) => b.a - a.a), ennemis = connus.filter((c) => c.a <= P.hostile).sort((a, b) => a.a - b.a);
+      const L = ['Ceux qui t’apprécient :', ...(amis.length ? amis.slice(0, 7).map(ligne) : ['  personne encore']), '', 'Ceux qui t’en veulent :', ...(ennemis.length ? ennemis.slice(0, 7).map(ligne) : ['  personne']),
+        '', 'Choisis quelqu’un (les flèches, ou un clic) : sa fiche, et ce qu’il pense de toi.'];
+      this.c.add(s.add.text(x, yy, L.join('\n'), { fontFamily: POLICE, fontSize: '12px', color: ENCRE, lineSpacing: 3, wordWrap: { width: w } }));
+      return;
+    }
     const h = n.h;
     let yy = this.titre(x, y, `${n.icone ? `${n.icone} ` : ''}${n.rencontre ? `${h.p.prenom} ${h.p.nom}` : '? (pas encore rencontré)'}`);
     const L: string[] = [`${n.role}, ${n.nomGroupe}${n.rencontre ? `, ${Math.floor(ageDe(h, m.horloge))} ans` : ''}${n.mort ? ' — mort' : ''}`];
     if (!n.rencontre) L.push('', `Tu sais qu’il y a un ${n.role} ici. Va lui parler pour en savoir plus.`);
     else {
       L.push(`Traits : ${h.fiche.traits.length ? h.fiche.traits.map((t) => nomTrait(t, h.p.genre)).join(', ') : 'rien de marquant'}`);
-      L.push(`${pronom(h.p) === 'elle' ? 'Elle' : 'Il'} ${avisEnMots(n.avisSurToi ?? undefined)}.`);
+      L.push(`${pronom(h.p) === 'elle' ? 'Elle' : 'Il'} ${avisEnMots(n.avisSurToi ?? undefined)}${n.avisSurToi !== null ? ` (${Math.round(n.avisSurToi)})` : ''}.`);
+      // Pourquoi (décidé, 21/12 : entre toi et chacun, le détail ; entre les autres, seulement la valeur).
+      const r = m.societe.relations, sv = souvenirsDe(r, h.p.id, 'joueur').slice(0, 5);
+      const quand = (d: number) => { const j = Math.floor(r.jour) - Math.floor(d); return j <= 0 ? 'aujourd’hui' : j === 1 ? 'hier' : `il y a ${j} jours`; };
+      for (const x of sv) L.push(`  ${x.valeur > 0 ? '+' : '−'}${Math.max(1, Math.round(Math.abs(x.valeur)))} ${x.texte} (${quand(x.depuis)})`);
       L.push(`Fait : ${h.intention?.activite ?? '…'}`);
       const liens = m.habitants.filter((o) => o !== h && !o.fiche.mort && m.joueur.carnet.gens.has(o.p.id)).map((o) => ({ o, l: lienEntre(m, h, o) })).filter((x) => x.l);
       if (liens.length) { L.push('', 'Ses liens :'); for (const x of liens.slice(0, 12)) L.push(`• ${NOM_LIEN[x.l!]} : ${x.o.p.prenom} ${x.o.p.nom}`); }

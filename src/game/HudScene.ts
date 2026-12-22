@@ -14,6 +14,7 @@ import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
 import { oeufs, PanneauArdoise, PanneauChoix, PanneauListe, PanneauContenant, PanneauDialogue, PanneauEchange } from './panneaux';
 import { dePersonne, type Contenant } from '../sim/contenants';
+import { ecouter, finEcoute, garderEcoute } from '../sim/dialogue';
 import { fuir, seRendre } from '../sim/loi';
 import { repondreEmbuscade } from '../sim/bandes';
 import type { Habitant } from '../sim/habitants';
@@ -66,6 +67,10 @@ export class HudScene extends Phaser.Scene {
   /** L'œil : un garde en hauteur te voit (déc. 2026). */
   private guet!: Phaser.GameObjects.Text;
   private guetVu = -1;
+  /** Celui à qui l'on parle (il écoute tant que dure la conversation : le dialogue, et ce qu'on ouvre depuis lui). */
+  private interlocuteur?: Habitant;
+  /** Les points de vie vus au dernier pas (on te frappe : les panneaux se ferment). */
+  private pvVu = 0;
   constructor() { super('hud'); }
 
   private get monde(): Monde { return this.ile.monde; }
@@ -137,6 +142,11 @@ export class HudScene extends Phaser.Scene {
   update(): void {
     this.dessinerFocus();
     const W = this.scale.width, H = this.scale.height, m = this.monde, cam = this.ile.cameras.main;
+    // On te frappe (décidé, 21/12) : tout panneau se ferme (sauf la pause).
+    if (m.joueur.fiche.pv < this.pvVu && this.panneauOuvert && !this.pause) { this.fermerPanneaux(); this.dire('On te frappe !'); }
+    this.pvVu = m.joueur.fiche.pv;
+    // La conversation (décidé, 21/12) : il écoute tant qu'elle dure ; elle cesse s'il a plus pressé, si tu t'éloignes, s'il doit y aller.
+    if (this.interlocuteur) { const pourquoi = garderEcoute(m, this.interlocuteur); if (pourquoi) { this.fermerPanneaux(); this.dire(pourquoi); } }
     this.mort.setPosition(W / 2, H / 2).setVisible(!!m.joueur.fiche.mort);
     // Un garde en hauteur te voit : l'œil (on le vérifie quelques fois par seconde).
     if (Math.floor(this.time.now / 250) !== this.guetVu) {
@@ -215,6 +225,8 @@ export class HudScene extends Phaser.Scene {
     const pour = m.sommation ? `s:${m.sommation.garde}` : m.embuscade ? 'e' : '';
     if (pour !== this.choixPour) {
       this.choix?.fermer(); this.choix = undefined; this.choixPour = pour;
+      // (Une sommation, une embuscade : ce qui était ouvert se ferme, décidé 21/12.)
+      if (pour) this.fermerPanneaux();
       if (m.sommation) {
         const g = m.habitants.find((h) => h.p.id === m.sommation!.garde);
         this.choix = new PanneauChoix(this, `✋ ${g ? g.p.prenom : 'Un garde'} te somme de te rendre`, `« Au nom du royaume, rends-toi ! » (${'★'.repeat(m.joueur.fiche.etoiles[m.sommation.royaume] ?? 1)}) — se rendre : on te prend tout ce que tu portes (et, si tu as frappé, le cachot jusqu'au matin). Fuir : les gardes te poursuivront.`,
@@ -294,10 +306,14 @@ export class HudScene extends Phaser.Scene {
 
   ouvrirDialogue(h: Habitant): void {
     this.fermerPanneaux();
+    // Il s'arrête pour t'écouter, ou il refuse (décidé, 21/12 : le jeu ne se fige pas).
+    const non = ecouter(this.monde, h);
+    if (non) { this.dire(non); return; }
+    this.interlocuteur = h;
     this.dialogue = new PanneauDialogue(this, this.monde, h, (t) => this.dire(t), (sorte, d) => {
-      if (sorte === 'commercer' && d.boutique) this.ouvrirEchange(d.boutique);
+      if (sorte === 'commercer' && d.boutique) this.ouvrirEchange(d.boutique, true);
       if (sorte === 'ardoise') { const r = taverneIci(this.monde); if (r) this.ouvrirArdoise(r); }
-      if (sorte === 'donner') this.ouvrirContenant(dePersonne(this.monde, h));
+      if (sorte === 'donner' || sorte === 'acheter') this.ouvrirContenant(dePersonne(this.monde, h), true);
     });
   }
 
@@ -309,17 +325,18 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** Ouvrir un contenant (un coffre, une réserve, son étal, une tombe) : prendre, poser. */
-  ouvrirContenant(c: Contenant): void {
-    this.fermerPanneaux();
+  ouvrirContenant(c: Contenant, garderLaConversation = false): void {
+    this.fermerPanneaux(garderLaConversation);
     this.contenant = new PanneauContenant(this, this.monde, c, (t) => this.dire(t));
   }
 
-  ouvrirEchange(b: Boutique): void {
-    this.fermerPanneaux();
+  ouvrirEchange(b: Boutique, garderLaConversation = false): void {
+    this.fermerPanneaux(garderLaConversation);
     this.echange = new PanneauEchange(this, this.monde, b, (t) => this.dire(t));
   }
 
-  fermerPanneaux(): void {
+  fermerPanneaux(garderLaConversation = false): void {
+    if (!garderLaConversation && this.interlocuteur) { finEcoute(this.interlocuteur); this.interlocuteur = undefined; }
     this.echange?.fermer(); this.echange = undefined;
     this.contenant?.fermer(); this.contenant = undefined;
     this.ardoise?.fermer(); this.ardoise = undefined;

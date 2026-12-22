@@ -20,6 +20,9 @@ import { donner, volerPoule } from './poule';
 import { crochetsGuerre, reagirALAttaque } from './combat';
 import { userEpee } from './economie';
 import type { Pt } from './geo';
+import { faireSavoir, nouvelActe, type Acte } from './relations';
+import { lesGens, personne } from './societe/commun';
+import { joueurPresent, moi } from './joueur';
 
 const L = REGLAGES.loi;
 type Crime = 'vol' | 'agression' | 'meurtre';
@@ -75,6 +78,23 @@ export function crime(m: Monde, criminel: string, crime: Crime, ou: Pt, victime?
   loi.signalements.push({ temoin: w.p.id, criminel, crime, depuis: m.horloge.t, ou });
   noter(m, `${w.p.prenom} ${w.p.nom} a vu ${NOMS[crime]} (${nomDe(m, criminel)}) et court prévenir un garde`);
   return { vu: true, temoin: w };
+}
+
+/** Un acte envers quelqu'un (décidé, 21/12 : frapper, voler, tuer, défendre ; la même règle pour tous, joueur compris) : la victime s'en
+ *  souvient (si elle l'a vu), les témoins aussi, et son cercle l'apprendra de leur bouche (relations.ts). Indépendant de la loi : se
+ *  faire frapper par un garde qui vous arrête laisse aussi un souvenir. Un même combat ne compte qu'une fois. */
+export function subir(m: Monde, acte: Acte, auteur: Habitant | 'joueur', victime: Habitant | 'joueur', victimeLeSait: boolean): void {
+  const r = m.societe.relations, pa = auteur === 'joueur' ? moi(m) : personne(auteur), pv = victime === 'joueur' ? moi(m) : personne(victime);
+  if (!nouvelActe(r, acte, pa.id, pv.id)) return;
+  const ou: Pt = victime === 'joueur' ? [m.joueur.x, m.joueur.y] : [victime.x, victime.y];
+  const vus = temoins(m, ou, new Set([pa.id, pv.id])).filter((h) => !h.fiche.mort && !estKo(h, m.horloge.t)).map(personne);
+  faireSavoir(r, acte, pa, pv, victimeLeSait, vus, lesGens(m.habitants, m.horloge.t, joueurPresent(m)));
+}
+/** Celui qu'on frappe en attaquait un autre (pas pour se défendre) : on défend cet autre. */
+export function defendu(m: Monde, h: Habitant): Habitant | 'joueur' | null {
+  const r = h.vie.reaction;
+  if (r?.sorte !== 'combat' || !r.cible || r.riposte) return null;
+  return r.cible === 'joueur' ? 'joueur' : m.habitants.find((x) => x.p.id === r.cible && !x.fiche.mort) ?? null;
 }
 
 /** Le garde à prévenir : le plus proche, à son poste, qui n'est pas parti loin (en raid : on ne prévient pas l'ennemi). */
@@ -178,10 +198,15 @@ export function frapper(m: Monde): string {
   // ou celui qui vous avait attaqué n'était pas un crime ; le faire tomber, si).
   if (estKo(h, t)) {
     h.fiche.mort = true; h.vie.cause = 'violence';
+    subir(m, 'meurtre', 'joueur', h, false);
     const guerre = crochetsGuerre.ennemiDuJoueur(m, h);
     if (!guerre) crime(m, 'joueur', 'meurtre', [h.x, h.y], undefined);
     return `Tu achèves ${h.p.prenom} ${h.p.nom}.${guerre ? '' : ' (un meurtre)'}`;
   }
+  // Les souvenirs (décidé, 21/12) : il t'en veut (sauf s'il t'avait attaqué le premier) ; s'il attaquait quelqu'un, tu l'as défendu.
+  const z = defendu(m, h);
+  if (z && z !== 'joueur') subir(m, 'defendu', 'joueur', z, true);
+  if (!j.agresseurs.has(h.p.id)) subir(m, 'frappe', 'joueur', h, true);
   // (Fatigué, on frappe moins fort : décidé après les tests de la V2.)
   h.fiche.pv -= coupDe(j.fiche);
   if (userEpee(j.fiche)) m.evenements.push('Ton épée se brise.');
@@ -208,6 +233,7 @@ export function combatsDuJoueur(m: Monde): void {
     if (h.fiche.mort || estKo(h, t) || !r || r.cible !== 'joueur') continue;
     if (Math.hypot(h.x - j.x, h.y - j.y) <= L.allonge && t - (r.dernierCoup ?? 0) >= cadence) {
       r.dernierCoup = t; j.agresseurs.add(h.p.id);
+      if (!r.riposte) subir(m, 'frappe', h, 'joueur', true);
       j.fiche.pv -= coupDe(h.fiche);
       userEpee(h.fiche);
       if (j.fiche.pv <= 0) {
@@ -337,6 +363,8 @@ export function voler(m: Monde): string {
     if (k <= 0) return `${h.p.prenom} n'a rien sur ${il === 'elle' ? 'elle' : 'lui'}.`;
     h.fiche.bourse -= k; m.joueur.fiche.bourse += k;
     texte = `Tu prends ${k} œufs d'or à ${h.p.prenom}.`;
+    // (De dos, il ne l'a pas vu : il l'apprendra de ceux qui l'ont vu, avec son cercle.)
+    subir(m, 'vol', 'joueur', h, false);
   }
   // Les témoins voient le voleur (la victime, prise de dos, ne voit rien).
   const { vu } = crime(m, 'joueur', 'vol', [m.joueur.x, m.joueur.y]);

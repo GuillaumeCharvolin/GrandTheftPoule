@@ -416,8 +416,28 @@ export const REGLAGES = {
     collegues: 10,
     /** Une heure ensemble (à moins de… unités) : l'avis bouge de… (×1,6 pour un sociable, ×0,5 pour un solitaire ; deux contraires s'éloignent ×0,6). */
     distance: 1.2, parHeure: 0.6, vitesseSociable: 1.6, vitesseSolitaire: 0.5, contrairesSEloignent: 0.6,
-    /** Chaque jour, l'avis revient vers l'avis de départ de… (les souvenirs s'effacent). */
-    oubli: 0.03,
+    /** Les souvenirs (décidé, 21/12 : à la RimWorld, l'avis = l'avis de départ + des souvenirs qui s'effacent ; avant : un seul chiffre
+     *  qui revenait de 3 % par jour vers l'avis de départ). Pour chaque sorte : au plus… (en valeur, quel que soit le nombre de fois),
+     *  et elle s'efface en… jours (en ligne droite, depuis la dernière fois). Côtoyer : 0,6 de l'heure, un collègue (9 h par jour) y est
+     *  en ~6 jours, et la famille (+40 au départ) passe « proche » (55) ; bavarder : 3 la fois, une fois par jour. */
+    souvenirs: {
+      cotoyer: { plafond: 30, jours: 30 }, parler: { plafond: 10, jours: 10 }, commercer: { plafond: 10, jours: 20 },
+      livrer: { plafond: 30, jours: 30 }, donner: { plafond: 30, jours: 30 }, service: { plafond: 20, jours: 30 },
+      dispute: { plafond: 15, jours: 10 }, frappe: { plafond: 40, jours: 20 }, vol: { plafond: 40, jours: 30 },
+      meurtre: { plafond: 80, jours: 200 }, defendu: { plafond: 40, jours: 60 }, couple: { plafond: 40, jours: 2000 },
+      /** Le reste (la poule, l'adoubement, la guerre, la paix…). */
+      acte: { plafond: 100, jours: 60 },
+    },
+    /** Ce qu'un acte laisse (décidé, 21/12) : à la victime, à son cercle (son conjoint et ses proches : ses liens roses et vert foncé du
+     *  carnet), à un témoin. Une victime qui ne l'a pas vu (un vol, de dos ; un mort) l'apprend avec son cercle. */
+    actes: {
+      frappe: { victime: -20, cercle: -10, temoin: -4 }, vol: { victime: -15, cercle: -8, temoin: -3 },
+      meurtre: { victime: 0, cercle: -60, temoin: -15 }, defendu: { victime: 25, cercle: 10, temoin: 3 },
+    },
+    /** On dit une nouvelle à qui est à moins de… unités ; celle qu'on n'a pas pu dire s'oublie en… jours. */
+    dire: 1.5, nouvelleJours: 7,
+    /** Servir (décidé, 21/12) : celui qui porte la paie, l'intendant qui lève l'impôt s'en souviennent (… chaque fois). */
+    service: 2,
     /** Les paliers en mots. */
     paliers: { ennemi: -50, hostile: -20, mefiant: -5, ami: 25, proche: 55 },
     /** Les actes : livrer une commande, acheter ou vendre, parler (une fois par jour), se mettre en couple, être choisi. */
@@ -438,4 +458,10 @@ export const REGLAGES = {
   bulle: { distance: 1.2 },
   /** Distance pour agir sur quelque chose (monter sur une tour…), en unités. */
   porteeAction: 0.35,
+  /** Écouter (décidé, 21/12) : celui à qui l'on parle s'arrête, tant que dure la conversation ; elle cesse si l'on s'éloigne à plus de…
+   *  unités au-delà de la portée ; la réaction est reprise toutes les… minutes de jeu (elle ne dure pas si le panneau se ferme). */
+  ecoute: { marge: 0.4, minutes: 10 },
+  /** Acheter ce que quelqu'un porte sur lui (décidé, 21/12 : le marchand sur la route, le fermier avec son blé ; au prix d'une boutique de
+   *  son royaume) : il garde… repas pour lui, ses outils, son épée (et la poule). */
+  deLaMain: { repasGardes: 2 },
 } as const;

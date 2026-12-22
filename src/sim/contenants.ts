@@ -3,11 +3,11 @@
 // prend et ce qu'on pose (avant : E rangeait tout sauf la nourriture, ou reprenait tout ; prendre dans le trésor, pour le roi, était un vol).
 // Ce qui n'est pas à soi (`propriete.ts`), on ne peut qu'y prendre : c'est un vol, si on le voit (un seul crime par visite).
 import type { Depot } from './depots';
-import type { Boutique } from './economie';
 import type { Pt } from './geo';
 import type { Monde } from './monde';
 import type { Reserve } from './reserves';
-import { ajouter, compter, OBJETS, place, retirer, type IdObjet } from './objets';
+import { ajouter, compter, OBJETS, PALIER_OUTIL, place, retirer, type IdObjet } from './objets';
+import { ROYAUME_DE, venteDans, type Boutique } from './economie';
 import { crime } from './loi';
 import { aLaCharge, aMoi, saBoutique } from './propriete';
 import { REGLAGES } from './reglages';
@@ -35,6 +35,10 @@ export interface Contenant {
   explication?: string;
   /** Après qu'on y a posé quelque chose (donner : il s'en souvient). */
   apresPose?: (quoi: string, valeur: number) => void;
+  /** Ce qu'il vend (quelqu'un, de la main à la main) : on y prend en payant ce prix, et ce n'est pas un vol. */
+  prix?: (id: IdObjet) => number;
+  /** Après un achat (il s'en souvient). */
+  apresAchat?: () => void;
   objets(): [IdObjet, number][];
   oeufs(): number;
   sortir(id: IdObjet | 'oeufs', n: number): number;
@@ -90,6 +94,18 @@ export function deReserve(m: Monde, r: Reserve): Contenant {
 /** Son étal (le joueur marchand) : on y pose ce qu'on veut vendre (la nourriture aussi), on le reprend. */
 export const deEtal = (b: Boutique): Contenant => deStock(b, { cle: `etal:${b.id}`, nom: 'ton étal', point: b.point, aMoi: true, poser: true, poserOr: false, bruit: 0 });
 
+/** Ce que quelqu'un veut bien vendre de ce qu'il porte (décidé, 21/12 : la même règle pour tous) : tout, sauf ses outils, son épée, la
+ *  poule, et les repas qu'il garde pour lui (les meilleurs). */
+export function aVendre(h: { fiche: { sac: { cases: ({ id: IdObjet; n: number } | null)[] } } }): [IdObjet, number][] {
+  const n = new Map<IdObjet, number>();
+  for (const c of h.fiche.sac.cases) if (c && c.id !== 'poule' && c.id !== 'arme' && PALIER_OUTIL[c.id] === undefined) n.set(c.id, (n.get(c.id) ?? 0) + c.n);
+  let garde = REGLAGES.deLaMain.repasGardes;
+  for (const id of [...n.keys()].filter((x) => OBJETS[x].sorte === 'nourriture').sort((a, b) => (OBJETS[b].nourrit ?? 0) - (OBJETS[a].nourrit ?? 0))) {
+    const k = Math.min(garde, n.get(id)!); n.set(id, n.get(id)! - k); garde -= k;
+  }
+  return [...n].filter(([, k]) => k > 0);
+}
+
 /** Ce qu'on ne pose nulle part : la poule (on sait toujours qui la tient). */
 const PAS_A_POSER: ReadonlySet<IdObjet> = new Set<IdObjet>(['poule']);
 
@@ -100,6 +116,14 @@ const visites = new WeakMap<Monde, { cle: string; jusqua: number }>();
 export function prendreDans(m: Monde, c: Contenant, id: IdObjet | 'oeufs', n: number): string {
   const j = m.joueur;
   if (c.ouvert === false) return 'On ne prend rien ici.';
+  // Acheter (décidé, 21/12) : on paie son prix, de la main à la main.
+  if (c.prix && id !== 'oeufs') {
+    const p = c.prix(id), k = Math.min(n, place(j.fiche.sac, id), c.objets().find(([x]) => x === id)?.[1] ?? 0, Math.floor(j.fiche.bourse / p));
+    if (k <= 0) return j.fiche.bourse < p ? `Il faut ${p} œufs d'or.` : 'Plus de place dans ton sac.';
+    c.sortir(id, k); ajouter(j.fiche.sac, id, k); j.fiche.bourse -= k * p; c.entrer('oeufs', k * p);
+    c.apresAchat?.();
+    return `Tu achètes ${k} ${pluriel(OBJETS[id].nom, k)} à ${c.nom} (${k * p} œufs d'or).`;
+  }
   const k0 = id === 'oeufs' ? Math.min(n, c.oeufs()) : Math.min(n, place(j.fiche.sac, id), c.objets().find(([x]) => x === id)?.[1] ?? 0);
   if (k0 <= 0) return id === 'oeufs' ? 'Il n’y a pas d’or ici.' : 'Plus de place dans ton sac.';
   const k = c.sortir(id, k0);
@@ -140,14 +164,16 @@ export function poserDans(m: Monde, c: Contenant, id: IdObjet | 'oeufs', n: numb
  *  nourriture). On ne prend rien chez lui ainsi (le voler : V, de dos). */
 export function dePersonne(m: Monde, h: Habitant): Contenant {
   return {
-    cle: `personne:${h.p.id}`, nom: h.p.prenom, point: [h.x, h.y], aMoi: false, poser: true, poserOr: true, bruit: 0, ouvert: false,
-    explication: `Donner à ${h.p.prenom} (E ou clic : 1, l'or par 10 · Maj : tout) : ${pronom(h.p)} s'en souviendra.`,
-    objets: () => [], oeufs: () => 0,
-    sortir: () => 0,
+    cle: `personne:${h.p.id}`, nom: h.p.prenom, point: [h.x, h.y], aMoi: false, poser: true, poserOr: true, bruit: 0,
+    explication: `À gauche, donner à ${h.p.prenom} (${pronom(h.p)} s'en souviendra) · à droite, acheter ce qu'${pronom(h.p)} veut bien vendre.`,
+    objets: () => aVendre(h), oeufs: () => 0,
+    prix: (id) => venteDans(m.economie, ROYAUME_DE(h), id),
+    apresAchat: () => acte(m.societe.relations, personne(h), moi(m), REGLAGES.relations.commercer, 'tu lui as acheté quelque chose', 'commercer'),
+    sortir: (id, n) => (id === 'oeufs' ? 0 : retirer(h.fiche.sac, id, Math.min(n, aVendre(h).find(([x]) => x === id)?.[1] ?? 0))),
     entrer: (id, n) => { if (id === 'oeufs') { h.fiche.bourse += n; return n; } return ajouter(h.fiche.sac, id, Math.min(n, place(h.fiche.sac, id))); },
     apresPose: (quoi, valeur) => {
       const D = REGLAGES.relations.donner;
-      acte(m.societe.relations, personne(h), moi(m), Math.min(2 * D, Math.max(1, Math.round((D * valeur) / REGLAGES.economie.journee))), `tu lui as donné ${quoi}`);
+      acte(m.societe.relations, personne(h), moi(m), Math.min(2 * D, Math.max(1, Math.round((D * valeur) / REGLAGES.economie.journee))), `tu lui as donné ${quoi}`, 'donner');
     },
   };
 }

@@ -69,6 +69,11 @@ graph LR
 | Monde (lumières) → Loi | la nuit, dans la lumière on voit et l'on est vu comme de jour : un vol sous une lanterne se voit de loin | scénario `nuit` |
 | Monde (hauteurs) → Loi | un garde de ronde sur quatre veille en haut d'une tour de son royaume (il voit loin, de jour) ; l'œil prévient le joueur | scénario `guet` |
 | Loi ↔ Gens | le courageux, le fort, le garde, le bandit rendent les coups ; les autres fuient ; les bandits ne dénoncent pas | `combat` |
+| Loi → Gens (les actes) | frapper, voler, tuer, défendre : un souvenir à la victime (si elle le sait), aux témoins, et à son cercle (conjoint, proches), qui l'apprend de leur bouche ; un témoin assommé ne dit rien ; rendre un coup n'est pas frapper | `relations`, scénario `cercle` |
+| Pouvoir → Gens (servir) | l'impôt payé, la paie reçue : un souvenir (« il paie l'impôt », « il sert le royaume ») | ⚠️ sans test direct |
+| Gens → Joueur (aborder) | le soir, le joueur est tiré comme les autres : on trinque, on bavarde, on se dispute avec lui (une ligne en bas, et pourquoi) ; parler, une fois par jour, c'est bavarder | scénario `dispute` |
+| Gens → Habitants (écouter) | parler à quelqu'un l'arrête (réaction « écouter ») ; une urgence, son plan qui change, ou le joueur qui s'éloigne y mettent fin ; un devoir ou une rancune le fait refuser | `relations`, scénario `ecouter` |
+| Gens → Économie (de la main à la main) | on achète ce que quelqu'un porte (sauf ses outils, son épée, la poule, deux repas), au prix d'une boutique de son royaume ; ce n'est pas un vol | `relations`, scénario `acheter-porte` |
 | Loi → Société | banni (3 étoiles) : poursuivi à vue, plus de commerce ni de place dans le royaume ; le roi peut pardonner | ⚠️ sans test direct |
 | Bandes → Société | la misère (des jours de faim, sans maison ni place) mène à la bande ; le bandit qui a de quoi s'installer revient | `vies` |
 | Bandes → Monde | les embuscades se tiennent sur les chemins (quatre lieux par camp, le chef tire au hasard) ; ça tombe sur qui passe | scénario `embuscade` |

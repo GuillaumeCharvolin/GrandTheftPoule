@@ -91,3 +91,19 @@ it('éveillé, le temps file à ×3 et bouger arrête : crocheter raté, fabriqu
   expect(interrompre(m)).toContain('la porte reste fermée');
   expect(m.joueur.crochetees.maison_x).toBeUndefined();
 });
+
+it('fuir une sommation : le garde poursuit, il ne somme plus en boucle (bug du 22/12)', async () => {
+  const { fuir } = await import('../src/sim/loi');
+  const m = creerMonde();
+  jusqua(m, 1, 10);
+  const g = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde')!;
+  m.joueur.fiche.etoiles.plaines = 1; m.joueur.fiche.fauteLe.plaines = 1;
+  m.joueur.x = g.x + 1.2; m.joueur.y = g.y; g.regard = [1, 0]; g.chemin = [];
+  for (let k = 0; k < 2000 && !m.sommation; k++) unPas(m, 1);
+  expect(m.sommation).toBeTruthy();
+  fuir(m);
+  expect(g.vie.reaction?.sorte).toBe('combat'); // il le poursuit
+  let encore = 0;
+  for (let k = 0; k < 300; k++) { unPas(m, 1); if (m.sommation) { encore++; break; } }
+  expect(encore).toBe(0); // (ensuite, il le rattrape et l'assomme, ou le perd de vue)
+});

@@ -263,6 +263,8 @@ export function combatsDuJoueur(m: Monde): void {
   if (!m.sommation) for (const g of m.habitants) {
     const r = g.vie.reaction;
     if (g.fiche.mort || estKo(g, t) || r?.sorte !== 'arrestation') continue;
+    // (Qui a refusé de se rendre, ou n'est plus recherché, on ne le somme plus : bug du 22/12, la sommation revenait en boucle après « fuir ».)
+    if (j.enFuite[g.p.royaume] || !(j.fiche.etoiles[g.p.royaume] ?? 0)) { g.vie.reaction = null; continue; }
     if (Math.hypot(g.x - j.x, g.y - j.y) <= L.contactSommation) { m.sommation = { garde: g.p.id, royaume: g.p.royaume }; r.activite = 'somme le naufragé de se rendre'; break; }
   }
 }
@@ -331,6 +333,10 @@ export function fuir(m: Monde): string {
   const s = m.sommation;
   if (!s) return '';
   m.sommation = null; m.joueur.enFuite[s.royaume] = true;
+  // Les gardes qui venaient l'arrêter le poursuivent (la même règle que pour un banni).
+  const t = m.horloge.t;
+  for (const g of m.habitants) if (g.p.role === 'garde' && g.p.royaume === s.royaume && g.vie.reaction?.sorte === 'arrestation')
+    g.vie.reaction = reagir(t, 'combat', [m.joueur.x, m.joueur.y], { activite: 'poursuit le naufragé', bulle: '⚔', raison: `Quand ${pronom(g.p)} voit un recherché qui fuit · Alors ${pronom(g.p)} le poursuit` }, { jusqua: t + REGLAGES.dureeJournee / 12, cible: 'joueur' });
   return 'Tu refuses de te rendre : les gardes vont te poursuivre.';
 }
 

@@ -1,5 +1,6 @@
 // Les relations à la RimWorld (décidé, 21/12) : des souvenirs qui s'effacent, un plafond par sorte ; les actes et le cercle ;
 // écouter ; acheter ce que quelqu'un porte. La même règle pour tous.
+import { estGarde } from '../src/sim/capacites';
 import { expect, it } from 'vitest';
 import { avisDe, colporter, effacer, faireSavoir, nouvellesRelations, seSouvenir, souvenirsDe, type Personne } from '../src/sim/relations';
 import { REGLAGES } from '../src/sim/reglages';
@@ -45,7 +46,7 @@ it('le cercle l’apprend de la bouche d’un témoin ; assommé, le témoin ne 
 it('se défendre ne laisse pas de rancune à l’agresseur ; la victime, elle, s’en souvient', async () => {
   const m = creerMonde();
   jusqua(m, 1, 10);
-  const [x, y] = m.habitants.filter((h) => !h.fiche.mort && (h.p.role === 'garde' || h.p.role === 'fermier')).slice(0, 2);
+  const [x, y] = m.habitants.filter((h) => !h.fiche.mort && (estGarde(h.p) || h.p.role === 'fermier')).slice(0, 2);
   y.x = x.x + 0.1; y.y = x.y;
   y.fiche.traits.push('courageux');
   engager(m, x, y, 'battre', 'le test');
@@ -57,7 +58,7 @@ it('se défendre ne laisse pas de rancune à l’agresseur ; la victime, elle, s
 it('écouter : il refuse s’il a un devoir ; il garde ses repas et ses outils quand il vend', () => {
   const m = creerMonde();
   jusqua(m, 1, 10);
-  const g = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde')!;
+  const g = m.habitants.find((h) => !h.fiche.mort && estGarde(h.p))!;
   g.vie.mission = confier('escorte', [g.x, g.y], [0, 24], { activite: 'escorte un marchand', bulle: '💰', raison: 'le test' });
   expect(ecouter(m, g)).toContain('Pas maintenant');
   const f = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'fermier')!;

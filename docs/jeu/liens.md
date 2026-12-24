@@ -59,7 +59,7 @@ graph LR
 | Société → Pouvoir (la louée) | une maison, une place se paient à l'intendant présent à la taverne ; sans lui, pas de vente ; il porte l'or au trésor | `intendant`, scénario `acheter-maison` |
 | Pouvoir → Loi | l'intendant porte l'impôt dans sa bourse : on peut le lui voler, il dépose ce qui reste | ⚠️ sans test direct (la bourse : `combat`) |
 | Gens → Société (être remplacé) | celui qui choisit remplace un garde, l'intendant, par un candidat qu'il préfère nettement ; le remplacé lui en veut | `intendant`, scénario `remplacer` |
-| Société → Carnet (le savoir du rôle) | devenir intendant, capitaine, sergent, tavernier, marchand du comptoir note dans le carnet ce que ce rôle sait ; à jour à son poste | `intendant` |
+| Société → Carnet (le savoir du rôle) | devenir intendant, capitaine, tavernier, marchand du comptoir note dans le carnet ce que ce rôle sait ; à jour à son poste | `intendant` |
 | Joueur → Pouvoir (l'intendant) | E devant une porte, le soir de l'impôt ; tenir la caisse à la louée ; remplir le trésor se remarque | scénario `intendant` |
 | Pouvoir → Économie (la paie) | le trésor est un coffre commun : gardes, nobles, intendants y comptent leurs heures et y prennent leur part le soir (plafonnée) ; l'absent garde ses heures | `audit` (le joueur garde et sa part) |
 | Pouvoir → Places | trésor vide → plus de paie → les gardes partent ; trésor plein → la réserve de la garde recrute | ⚠️ sans test direct |
@@ -95,13 +95,15 @@ graph LR
 | Poule → Dépôts | abandonnée (usure au bout), elle est un tas que le premier qui passe ramasse (pas celui qui l'a laissée) | `audit` (poule) |
 | Poule → Guerre | la poule prise fâche le roi qui l'a perdue ; le royaume trop riche rend les autres jaloux ; un raid peut viser la poule ; le roi qui la tient veut la paix | `guerre` |
 | Poule → Cour | rendre la poule à son roi est un haut fait | `poule` |
-| Guerre → Cour (succession) | un roi capturé perd sa couronne ; seul monte sur le trône qui peut agir (pas un prisonnier) | `audit` (joueur roi capturé) |
+| Guerre → Cour (vote) | un roi capturé perd sa couronne et redevient chevalier ; seul peut être choisi qui peut agir (pas un prisonnier) | `audit` (joueur roi capturé) |
 | Guerre → Présence | un prisonnier ne peut pas agir ; un soldat en raid n'est pas présent (`mission.loin`) | `audit` (invariants) |
 | Guerre ↔ Loi | frapper un ennemi en guerre n'est pas un crime ; qui tombe dans un raid meurt une fois sur dix, les autres sont faits prisonniers | `audit`, `guerre` |
 | Guerre → Économie | on ne commerce plus chez l'ennemi ; un raid pille le trésor, casse un lieu (il perd un palier) ; l'épée s'use en frappant, l'armurerie en redonne | `guerre`, `combat` |
 | Guerre → Chantiers | le roi répare d'abord ce qu'un raid a cassé | ⚠️ sans test direct |
-| Cour → Places | l'adoubement et la succession passent par les mêmes fonctions de place (`donnerPlaceAuJoueur`, `prendrePlace`) | `poule` (la cour), `audit` |
-| Joueur → Places | le joueur est un candidat comme les autres (monte en grade, une seule place) ; quand il choisit pour une place, personne ne la donne à sa place | `audit`, `ordres` |
+| Cour → Places | l'adoubement et le vote passent par les mêmes fonctions de place (`donnerPlaceAuJoueur`, `prendrePlace`) | `poule` (la cour), `audit` |
+| Relations, famille → Places (vote) | la cour et la bande votent : l'avis moyen des leurs, et un avantage à l'enfant et au conjoint de celui qui avait la place | `roles` |
+| Places → Guerre | sans capitaine, pas de raid ; le roi en nomme un parmi ses gardes à 5 h, et le remplace s'il en préfère nettement un autre | `roles` |
+| Joueur → Places | le joueur est un candidat comme les autres (choisi, voté, remplacé ; une seule place) ; quand il choisit pour une place, personne ne la donne à sa place | `audit`, `ordres` |
 | Loi → Habitants (le cachot) | arrêté ou pris dans un raid, on est emmené à pied (porté si l'on est assommé) par qui nous a pris ; l'escorte tombe : libre ; la saisie se fait en arrivant ; la cellule est commune (on s'y parle) ; la même règle pour le joueur et les PNJ | `cachot`, scénarios `assomme-garde`, `cellule` |
 | Joueur → Monde (le temps) | éveillé, le temps est toujours normal ; il ne file qu'endormi ou assommé ; on choisit ses heures de sommeil ; réveillé en sursaut si on le frappe, si un garde ou des bandits viennent | `cachot`, `joueur`, scénarios `sommeil`, `crocheter` |
 | Joueur ↔ Production (les gestes) | la durée d'une barre = ce que mettrait un PNJ (métier, outil, traits, fatigue) ÷ `gestes.joueur` : un seul chiffre ; l'effort suit le travail fait | `joueur`, `tronc` (travailler), scénario `travail` |

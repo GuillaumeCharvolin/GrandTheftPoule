@@ -1,6 +1,7 @@
 // Le placeur (sorti d'habitants.ts au ménage, déc. 2026) : où chacun dort, travaille, passe la soirée — son lit selon sa maison, son
 // travail selon son métier et ce que la carte offre (un poste dans une boutique, une porte, une tour de guet, un champ, ce que le sol offre).
 
+import { estGarde, estNoble, estBandit, estRoi } from './capacites';
 import { caserneDe, regionDu, ROYAUMES_DE_LA_CARTE, siegeDe, taverneDe } from './lieux';
 
 import { trouverChemin, pointPraticable, praticable as estPraticable, type Navigation } from './chemins';
@@ -127,9 +128,9 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
       let travail: Travail | null = null;
       const w = p.travail ?? '';
       const siege = bat(siegeDe(p.royaume));
-      if (p.role === 'noblesse' || w === 'intendance') {
-        if (siege) travail = { nom: siege.nom, facon: 'sieger', points: [p.grade === 'roi' ? praticable([siege.x, siege.y - siege.h * 0.2]) : dedans(siege, p.id + 'cour')] };
-      } else if (p.role === 'garde') {
+      if (estNoble(p) || w === 'intendance') {
+        if (siege) travail = { nom: siege.nom, facon: 'sieger', points: [estRoi(p) ? praticable([siege.x, siege.y - siege.h * 0.2]) : dedans(siege, p.id + 'cour')] };
+      } else if (estGarde(p)) {
         const portes = portesDe(carte), r = rangDe(`${p.royaume}:${w}`, p.id);
         const caserne = bat(caserneDe(p.royaume));
         const ronde = [places[carte], ...portes, tavernes[p.royaume]?.porte, siege?.porte].filter((q): q is Pt => !!q);
@@ -139,7 +140,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
         const tours: Pt[] = [...t.batiments.filter((b) => b.type === 'tour' && b.carte === carte).map((b): Pt => [b.x, b.y]),
           ...t.decors.filter((d) => d.type === 'guet' && d.carte === carte).map((d): Pt => [d.x, d.y])];
         const seul = (P: Set<string>, poste: string) => P.size === 1 && P.has(poste);
-        const estDeGarde = (q: Pnj) => { const P = postesDe(q); return q.role === 'garde' && q.grade !== 'capitaine' && !P.has('caserne') && !P.has('capitainerie') && !seul(P, 'quai'); };
+        const estDeGarde = (q: Pnj) => { const P = postesDe(q); return q.role === 'garde' && !P.has('caserne') && !P.has('capitainerie') && !seul(P, 'quai'); };
         const P = postesDe(p);
         const deGarde = estDeGarde(p);
         // Les gardes du départ, dans l'ordre : tour 1 de jour, tour 2 de jour…, puis tour 1 de nuit… ; un nouveau venu, au hasard.
@@ -189,10 +190,10 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
     soiree(p, couchage, chezSoi) {
       // Une préférence fixe, la même chaque soir (provisoire).
       const tav = tavernes[p.royaume];
-      if (p.role === 'bandit') {
+      if (estBandit(p)) {
         const feu = t.decors.find((d) => d.type === 'feu' && d.carte === p.maison);
         if (feu) return { point: praticable([feu.x, feu.y + 0.3]), nom: 'le feu du camp' };
-      } else if (tav && (p.role === 'tavernier' || (p.role === 'journalier' && p.maison === tav.ref) || (p.role !== 'noblesse' && hash(p.id.length * 1.7, p.prenom.length * 3.3 + p.id.charCodeAt(2)) < 0.45))) {
+      } else if (tav && (p.role === 'tavernier' || (p.role === 'journalier' && p.maison === tav.ref) || (!estNoble(p) && hash(p.id.length * 1.7, p.prenom.length * 3.3 + p.id.charCodeAt(2)) < 0.45))) {
         return { point: dedans(tav, p.id + 'soir'), nom: tav.nom };
       }
       return { point: couchage, nom: chezSoi };

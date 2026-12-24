@@ -1,5 +1,6 @@
 // Les traits : un mot qui change une règle déjà écrite. On l'a ou on ne l'a pas ; il ne se perd pas.
 // Familles : le métier (habile, élevé chez des…), le caractère (des paires de contraires), le corps, l'histoire (au passé).
+import { metierDe } from './capacites';
 import { pluriel } from './mots';
 import { hash } from './geo';
 import { REGLAGES } from './reglages';
@@ -65,7 +66,8 @@ export function ajouterTrait(traits: string[], t: string): boolean {
 
 /** On quitte un rôle qui marque : il reste ce qu'on a été (décidé : « a été bandit » ; 24/12 : « a été garde »). */
 export function quitterLeRole(traits: string[], role: string): void {
-  if (role === 'garde' || role === 'bandit') ajouterTrait(traits, `a été ${role}`);
+  const metier = metierDe(role);
+  if (metier === 'garde' || metier === 'bandit') ajouterTrait(traits, `a été ${metier}`);
 }
 /** Un vol de plus (décidé, 24/12 ; la même règle pour tous : une bourse, un coffre, un butin) : au bout de quelques-uns, on est connu comme
  *  voleur. Rend ce qu'on en dit au joueur (l'avertir la fois d'avant). */

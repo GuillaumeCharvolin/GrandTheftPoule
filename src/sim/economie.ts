@@ -1,6 +1,6 @@
 // L'économie : récolter, vendre, cuisiner, manger, la paie, l'impôt, la poule, les prix du jour.
 
-import { estCapitaine, payeParLeTresor, estRoi } from './capacites';
+import { estCapitaine, payeParLeTresor, estRoi, estBandit } from './capacites';
 import { aUnRoi, CAMPS_DE_LA_CARTE, caserneDe, COMPTOIR, nomDuCamp, regionDu, ROYAUMES_DE_LA_CARTE, siegeDe, taverneDe } from './lieux';
 import { enTropSur } from './garder';
 import { AU_TRAVAIL, DEVOIRS, RECOLTER } from './cerveau';
@@ -201,7 +201,7 @@ const PALIERS_LIEUX: Record<string, number> = Object.fromEntries(LIEUX_DE_TRAVAI
 export const CASERNES: Record<string, string> = Object.fromEntries(ROYAUMES_DE_LA_CARTE.map((r) => [r, caserneDe(r) ?? '']));
 /** Le coffre commun où quelqu'un prend sa part : le trésor de son royaume (s'il sert le roi), le coffre de sa bande. */
 export const idDuTresor = (r: string): string => `tresor_${r}`;
-const idDuCoffreDe = (p: { role: string; royaume: string; maison?: string; camp?: string | null }): string | undefined => (p.role === 'bandit' ? p.camp ?? p.maison : payeParLeTresor(p) && aUnRoi(p.royaume) ? idDuTresor(p.royaume) : undefined);
+const idDuCoffreDe = (p: { role: string; royaume: string; maison?: string; camp?: string | null }): string | undefined => (estBandit(p) ? p.camp ?? p.maison : payeParLeTresor(p) && aUnRoi(p.royaume) ? idDuTresor(p.royaume) : undefined);
 export const coffreCommunDe = (eco: Economie, p: { role: string; royaume: string; maison?: string; camp?: string | null }): Boutique | undefined => { const id = idDuCoffreDe(p); return id ? eco.coffres.find((b) => b.id === id) : undefined; };
 /** La caisse d'un trésor EST le trésor du royaume (`eco.tresors`). */
 export function brancherLesTresors(eco: Economie): void {
@@ -439,7 +439,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     if (h.fiche.mort) continue;
     // La faim. Les bandits ne souffrent pas de la faim (décidé) : ils mangent, mais ne descendent jamais sous un plancher.
     {
-      avoirFaim(h.fiche, jourDt, h.p.role === 'bandit' ? E.plancherBandits : 0);
+      avoirFaim(h.fiche, jourDt, estBandit(h.p) ? E.plancherBandits : 0);
       if (h.fiche.faim < E.mangerSous) { const id = manger(h.fiche); if (id) compte(eco, `mangé ${id} ${h.p.royaume}`, 1); else mangerALaBoutique(eco, h); }
       if (souffrirDeLaFaim(h.fiche, jourDt)) { e.course = null; eco.journal.push(`jour ${jour} : ${h.p.prenom} ${h.p.nom} est mort de faim (${h.p.role}, ${h.p.royaume})`); continue; }
     }
@@ -452,13 +452,13 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
       const heures = dt / (REGLAGES.dureeJournee / 24);
       for (const id of recolte) {
         // La même règle que pour le joueur : le geste du métier × l'outil × les traits × la forme.
-        e.enCours += recolteParHeure(h.p.role === 'bandit' ? h.p.maison : so === 'cueille' ? 'herboriste' : h.p.role, id, pal, h.fiche.traits, h.p.role, h.fiche.forme * effetFatigue(h.fiche)) * heures;
+        e.enCours += recolteParHeure(estBandit(h.p) ? h.p.maison : so === 'cueille' ? 'herboriste' : h.p.role, id, pal, h.fiche.traits, h.p.role, h.fiche.forme * effetFatigue(h.fiche)) * heures;
         const n = Math.floor(e.enCours);
         if (n > 0) { e.enCours -= n; compte(eco, `récolté ${id}`, ajouter(h.fiche.sac, id, Math.min(n, placeEnGardantUneCase(h.fiche.sac, id)))); }
       }
       if (pal > 0 && h.p.role !== 'journalier') { e.outil.usure -= heures; if (e.outil.usure <= 0) e.outil = { palier: 0, usure: 0 }; }
       // La pratique : à force de travailler, on devient habile.
-      if (h.p.role !== 'bandit' && so !== 'ramasse') pratiquer(h.fiche.traits, h.fiche.pratique, h.p.role, heures);
+      if (!estBandit(h.p) && so !== 'ramasse') pratiquer(h.fiche.traits, h.fiche.pratique, h.p.role, heures);
     }
     // L'herboriste revient de sa tournée : il dépose sa cueillette dans sa boutique.
     if (h.p.role === 'herboriste' && (so === 'comptoir' || so === 'etabli')) {
@@ -588,9 +588,9 @@ export function ouEstLOr(eco: Economie, habitants: Habitant[]): Record<string, n
   for (const k of ROYAUMES) {
     r[`trésor ${k}`] = eco.tresors[k];
     r[`boutiques ${k}`] = eco.boutiques.filter((b) => b.royaume === k && !b.proprio).reduce((a, b) => a + b.caisse + (b.reserve ?? 0), 0);
-    r[`bourses ${k}`] = habitants.filter((h) => h.p.royaume === k && h.p.role !== 'bandit').reduce((a, h) => a + h.fiche.bourse, 0);
+    r[`bourses ${k}`] = habitants.filter((h) => h.p.royaume === k && !estBandit(h.p)).reduce((a, h) => a + h.fiche.bourse, 0);
   }
-  r['bandits'] = habitants.filter((h) => h.p.role === 'bandit').reduce((a, h) => a + h.fiche.bourse, 0) + eco.coffres.filter((b) => b.camp).reduce((a, b) => a + b.caisse, 0);
+  r['bandits'] = habitants.filter((h) => estBandit(h.p)).reduce((a, h) => a + h.fiche.bourse, 0) + eco.coffres.filter((b) => b.camp).reduce((a, b) => a + b.caisse, 0);
   r['chantiers'] = eco.annexes.reduce((a, b) => a + b.caisse + (b.reserve ?? 0), 0) + habitants.reduce((a, h) => a + (h.vie.chantier?.porte ?? 0), 0);
   r['dépôts'] = eco.depots.liste.reduce((a, d) => a + d.bourse, 0);
   return r;

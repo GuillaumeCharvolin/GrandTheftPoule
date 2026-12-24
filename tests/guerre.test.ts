@@ -1,4 +1,5 @@
 // La guerre (V2) : deux rois qui se détestent, la déclaration (avec un allié), les raids, les prisonniers, la paix.
+import { estGarde } from '../src/sim/capacites';
 import { lent } from './lent';
 import { expect } from 'vitest';
 import { creerMonde, unPas } from '../src/sim/monde';
@@ -15,7 +16,7 @@ lent('la haine mène à la guerre ; les raids partent, se battent, prennent, ren
   const P = roiDe(m, 'plaines')!, M = roiDe(m, 'montagnes')!, O = roiDe(m, 'port')!;
   // Les plaines et le port détestent les montagnes, et s'apprécient.
   for (const [x, y, d] of [[P, M, -90], [O, M, -90], [P, O, 40], [O, P, 40]] as const) acte(soc.relations, personne(x), personne(y), d, 'test');
-  const gardes = (r: string) => m.habitants.filter((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === r).length;
+  const gardes = (r: string) => m.habitants.filter((h) => !h.fiche.mort && estGarde(h.p) && h.p.royaume === r).length;
   console.log(`gardes : plaines ${gardes('plaines')}, port ${gardes('port')}, montagnes ${gardes('montagnes')}`);
   for (let jour = 1; jour <= 12; jour++) {
     await respirer();

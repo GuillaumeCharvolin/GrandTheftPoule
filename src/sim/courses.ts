@@ -1,7 +1,7 @@
 // Les courses d'un PNJ (sorti d'economie.ts au ménage, déc. 2026) : quand en créer une (vendre sa récolte, se ravitailler, livrer au
 // marché, chercher un héritage, un outil, une épée, vendre ce qui encombre, acheter à manger, demander à manger), puis la faire, sur place.
 import { pronom } from './mots';
-import { estCapitaine, porteUneEpee } from './capacites';
+import { estCapitaine, porteUneEpee, estBandit } from './capacites';
 import { enTropDans, enTropSur, pourUnAutre, valeurDe } from './garder';
 import { aUnRoi, COMPTOIR } from './lieux';
 import { suivre, type Intention } from './cerveau';
@@ -157,10 +157,10 @@ export function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: 
     e.achatLe = jour;
     // La boutique la plus proche qui a de quoi manger : dans son royaume, ou tout près (en voyage, on mange où l'on est).
     // (Une boutique où quelqu'un tient le stand : après les tests de la V2, on achetait à des étals que personne ne tenait.)
-    const vendeurs = eco.boutiques.filter((b) => !b.tenanciers.includes(h) && ((p.role === 'bandit' ? b.royaume === COMPTOIR : b.royaume === roy || roy === COMPTOIR) || dist(h, b.point) < E.procheAilleurs)
+    const vendeurs = eco.boutiques.filter((b) => !b.tenanciers.includes(h) && ((estBandit(p) ? b.royaume === COMPTOIR : b.royaume === roy || roy === COMPTOIR) || dist(h, b.point) < E.procheAilleurs)
       && ouverte(b) && b.vend.some((id) => OBJETS[id].nourrit && id !== 'biere' && (b.stock[id] ?? 0) > 0));
     // Sinon (plus rien à manger chez soi, et la faim presse) : la boutique la plus proche qui en a, où qu'elle soit.
-    if (!vendeurs.length && urgence) vendeurs.push(...eco.boutiques.filter((b) => !b.tenanciers.includes(h) && (p.role === 'bandit' ? b.royaume === COMPTOIR : permis(eco, h, b)) && ouverte(b) && b.vend.some((id) => OBJETS[id].nourrit && id !== 'biere' && (b.stock[id] ?? 0) > 0)));
+    if (!vendeurs.length && urgence) vendeurs.push(...eco.boutiques.filter((b) => !b.tenanciers.includes(h) && (estBandit(p) ? b.royaume === COMPTOIR : permis(eco, h, b)) && ouverte(b) && b.vend.some((id) => OBJETS[id].nourrit && id !== 'biere' && (b.stock[id] ?? 0) > 0)));
     vendeurs.sort((a, b) => dist(h, a.point) + (a.marche ? 2 : 0) - dist(h, b.point) - (b.marche ? 2 : 0));
     const b = vendeurs.find((b) => h.fiche.bourse >= Math.min(...b.vend.filter((id) => (b.stock[id] ?? 0) > 0 && OBJETS[id].nourrit).map((id) => prixVente(eco, b, id))));
     if (b) {

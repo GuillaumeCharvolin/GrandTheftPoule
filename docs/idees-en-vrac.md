@@ -1,6 +1,6 @@
 # Idées en vrac
 
-Les idées de l'utilisateur (et quelques pistes de Claude) **pas encore décidées**. Ce qui est décidé va dans `docs/feuille-de-route.md` ; ce qui est fait, dans `docs/jeu/`. (Ménage du 15/12/2026 : retirées les idées du MVP devenues sans objet ou faites : le marché honnête, la lettre du roi, bousculer le roi, l'alerte et le bannissement après un meurtre, la chaise musicale.)
+Les idées de l'utilisateur (et quelques pistes de Claude) **pas encore décidées**. Ce qui est décidé va dans `docs/feuille-de-route.md` ; ce qui est fait, dans `docs/jeu/`. (Ménage du 15/12/2026 : retirées les idées du MVP devenues sans objet ou faites : le marché honnête, la lettre du roi, bousculer le roi, l'alerte et le bannissement après un meurtre, les nominations.)
 
 ## ⚠️ Importants
 - **Donner des raisons de faire le bien** : le jeu tourne trop autour de la mort et du vol ; il faut de vraies menaces pour les habitants, et un gameplay « bien » qui soit cool aussi. Déjà là : les monstres, les raids, les embuscades. Pistes restantes : la maladie (les remèdes de l'herboriste), la mauvaise récolte, l'incendie, les querelles à apaiser, un garde corrompu à démasquer.

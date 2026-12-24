@@ -1,4 +1,5 @@
 // Le joueur roi (V2) : il décide en allant voir quelqu'un. Au capitaine : la guerre, les raids ; à l'intendant : l'impôt, bâtir.
+import { estGarde, estCapitaine } from '../src/sim/capacites';
 import { lent } from './lent';
 import { expect } from 'vitest';
 import { creerMonde, unPas } from '../src/sim/monde';
@@ -9,7 +10,7 @@ lent('roi, le joueur déclare la guerre, lance un raid, fixe l\'impôt, ouvre un
   const m = creerMonde(), D = REGLAGES.dureeJournee;
   while (m.horloge.t < D * 0.4) unPas(m, 1);
   expect(devenir(m, 'roi', 'plaines')).toContain('roi');
-  const cap = m.habitants.find((h) => h.p.role === 'garde' && h.p.grade === 'capitaine' && h.p.royaume === 'plaines')!;
+  const cap = m.habitants.find((h) => estCapitaine(h.p) && h.p.royaume === 'plaines')!;
   const groupes = ordresPour(m, cap);
   const guerre = groupes.find((g) => g.texte.includes('guerre'))!;
   const declarer = guerre.choix.find((o) => o.texte.includes('port'))!;
@@ -37,11 +38,11 @@ lent('capitaine, le joueur donne lui-même les places de la garde (la louée ne 
   while (m.horloge.t < D * 0.3) unPas(m, 1);
   devenir(m, 'capitaine', 'plaines');
   // Une place de garde se libère.
-  const pl = soc.places.find((p) => p.role === 'garde' && p.royaume === 'plaines' && p.grade === 'recrue') ?? soc.places.find((p) => p.role === 'garde' && p.royaume === 'plaines' && p.grade === 'garde')!;
+  const pl = soc.places.find((p) => p.royaume === 'plaines' && p.role === 'garde') ?? soc.places.find((p) => p.royaume === 'plaines' && p.role === 'garde')!;
   const ancien = m.habitants.find((h) => h.p.id === pl.titulaire);
   if (ancien) { ancien.fiche.mort = true; }
   while (m.horloge.t < D * 1.5) unPas(m, 1);
-  const libre = annonces(soc, 'plaines', 2).find((a) => a.place?.role === 'garde');
+  const libre = annonces(soc, 'plaines', 2).find((a) => (a.place && estGarde(a.place)));
   expect(libre).toBeTruthy(); // personne ne l'a prise à la louée
   const { ageDe } = await import('../src/sim/societe');
   const { quitterSaPlace } = await import('../src/sim/societe');
@@ -52,7 +53,7 @@ lent('capitaine, le joueur donne lui-même les places de la garde (la louée ne 
   const c = o!.choix.find((x) => x.texte.includes('garde') && !x.raison);
   if (c) { console.log(c.faire()); expect(j!.p.role).toBe('garde'); }
   // Capitaine : combien de gardes peuvent escorter les marchands (décidé, déc. 2026).
-  const garde = m.habitants.find((h) => h.p.role === 'garde' && h.p.grade !== 'capitaine' && h.p.royaume === 'plaines' && !h.fiche.mort)!;
+  const garde = m.habitants.find((h) => h.p.role === 'garde' && h.p.royaume === 'plaines' && !h.fiche.mort)!;
   const esc = ordresPour(m, garde).find((g) => g.texte.includes('escortes'))!;
   console.log(esc.choix[0].faire());
   expect(soc.escortesDuCapitaine?.plaines).toBe(0);

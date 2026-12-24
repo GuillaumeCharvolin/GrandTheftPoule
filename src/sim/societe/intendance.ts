@@ -2,7 +2,6 @@
 // Rien à distance : l'or qu'on lui donne, il le porte sur lui, puis le dépose au trésor (`porterPour`, `deposerAuxCoffres`) ; on peut donc le
 // lui voler en chemin. Au joueur, personne ne tient de comptes : il le dépose, ou il le garde.
 import { accord, pronom } from '../mots';
-import { gardeDeBase } from '../capacites';
 import { aUnRoi, ROYAUMES_DE_LA_CARTE } from '../lieux';
 import { confier, finir, suivre } from '../cerveau';
 import { aSoi, idDuTresor, impotSur, porterPour, tauxImpot, type Economie } from '../economie';
@@ -88,7 +87,7 @@ export function commencerTournees(soc: Societe, habitants: Habitant[], eco: Econ
     const lui = col === 'joueur' ? soc.joueur! : col, ordre: Tournee['etapes'] = [];
     let p: Pt = [lui.x, lui.y];
     while (etapes.length) { etapes.sort((a, b) => Math.hypot(a.point[0] - p[0], a.point[1] - p[1]) - Math.hypot(b.point[0] - p[0], b.point[1] - p[1])); const e = etapes.shift()!; ordre.push(e); p = e.point; }
-    const escorte = v.filter((h) => gardeDeBase(h.p) && librePourUneMission(h, horloge.t)).sort((a, b) => Math.hypot(a.x - lui.x, a.y - lui.y) - Math.hypot(b.x - lui.x, b.y - lui.y))[0];
+    const escorte = v.filter((h) => h.p.role === 'garde' && librePourUneMission(h, horloge.t)).sort((a, b) => Math.hypot(a.x - lui.x, a.y - lui.y) - Math.hypot(b.x - lui.x, b.y - lui.y))[0];
     const t: Tournee = { royaume: r, collecteur: col === 'joueur' ? col : col.p.id, escorte: escorte?.p.id ?? null, etapes: ordre, i: 0, leve: 0, maisons: 0, payes: [], taux: tauxDuRoyaume(soc, habitants, r), depuis: horloge.t };
     soc.tournees.push(t);
     noter(soc, horloge, `${col === 'joueur' ? 'le naufragé' : nom(col)} commence la tournée de l'impôt (${r}, ${ordre.length} maisons, ${Math.round(t.taux * 100)} %)${escorte ? `, escorté${col === 'joueur' ? '' : accord(col.p)} par ${nom(escorte)}` : ''}`);

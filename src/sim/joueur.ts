@@ -1,7 +1,7 @@
 // Ce que le joueur fait : regarder, récolter, acheter et vendre, prendre une place ou une commande sur l'ardoise,
 // dormir chez soi, lire les panneaux, fabriquer.
-import { estCapitaine, payeParLeTresor, estRoi } from './capacites';
-import { pluriel, pronom } from './mots';
+import { estCapitaine, payeParLeTresor, estRoi, estGarde, estBandit, estChef } from './capacites';
+import { pluriel, pronom, roleEnMots } from './mots';
 import { effetFatigue, plafondDuLit, type Lit } from './fiche';
 import { CARTE } from './donnees';
 import { acheterA, coffreCommunDe, ouverte, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
@@ -205,12 +205,12 @@ export function empechement(m: Monde, a: Annonce | Commande, maintenant = true):
     if (qui === 'joueur') return "c'est toi qui encaisses : tu ne peux rien te vendre à toi-même";
   }
   if (a.sorte === 'maison') return null;
-  // (La règle des PNJ, trouvée par les joueurs automatiques, déc. 2026 : sans épée, une recrue en prend une à l'armurerie de la caserne, s'il y en a.)
+  // (La règle des PNJ, trouvée par les joueurs automatiques, déc. 2026 : sans épée, un nouveau garde en prend une à l'armurerie de la caserne, s'il y en a.)
   if (a.exige === 'une arme' && compter(m.joueur.fiche.sac, 'arme') === 0 && !armeALArmurerie(m.economie, a.royaume)) return "il faut une arme (une épée : la forge du port ; l'armurerie de la caserne n'en a plus)";
   if (!METIERS_DU_JOUEUR.includes(a.place!.role)) return 'pas une place pour toi';
   // Une place tenue : celui qui choisit doit te préférer nettement (la règle des PNJ : être remplacé).
   const x = a.tenue ? leMoinsBienVu(m.societe, m.habitants, a.place!.role, a.royaume, lireHeure(m.horloge).jour) : null;
-  if (a.tenue && !(x && prefereNettement(m.societe, x, 'joueur'))) { const c = quiChoisit(m.habitants, a.place!); return c ? `${c.p.prenom} (${estRoi(c.p) ? 'qui règne ici' : c.p.grade ?? c.p.role}) choisit, et préfère garder ${a.tenue} : fais-toi apprécier de ${pronom(c.p) === 'elle' ? 'elle' : 'lui'}` : "personne pour choisir en ce moment"; }
+  if (a.tenue && !(x && prefereNettement(m.societe, x, 'joueur'))) { const c = quiChoisit(m.habitants, a.place!); return c ? `${c.p.prenom} (${estRoi(c.p) ? 'qui règne ici' : roleEnMots(c.p)}) choisit, et préfère garder ${a.tenue} : fais-toi apprécier de ${pronom(c.p) === 'elle' ? 'elle' : 'lui'}` : "personne pour choisir en ce moment"; }
   return null;
 }
 
@@ -238,7 +238,7 @@ function prendre(m: Monde, a: Annonce | Commande): string {
   if (a.tenue) perdreSaPlace(m.societe, m.habitants, m.economie, m.horloge, a.place!, `${a.tenue} perd sa place (${a.place!.role}, ${a.royaume}) : on lui préfère le naufragé`);
   donnerPlaceAuJoueur(m.societe, a.place!);
   const sansEpee = a.exige === 'une arme' && compter(m.joueur.fiche.sac, 'arme') === 0;
-  return `${avant ? `Tu quittes ta place (${avant}). ` : ''}${sansEpee ? 'Va prendre ton épée à l’armurerie de la caserne (au fond). ' : ''}Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${m.joueur.place?.nom}. ${a.place!.role === 'intendant' ? "Tes heures à l'intendance comptent pour ta part du trésor. Quand il y a de quoi vendre, tiens la caisse à la louée ; tous les cinq jours, le soir, lève l'impôt de porte en porte. L'or, tu le portes au trésor." : a.place!.role === 'garde' ? 'Tes heures à ton poste comptent pour ta part du trésor.' : 'Tiens E sur place pour travailler.'}`;
+  return `${avant ? `Tu quittes ta place (${avant}). ` : ''}${sansEpee ? 'Va prendre ton épée à l’armurerie de la caserne (au fond). ' : ''}Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${m.joueur.place?.nom}. ${a.place!.role === 'intendant' ? "Tes heures à l'intendance comptent pour ta part du trésor. Quand il y a de quoi vendre, tiens la caisse à la louée ; tous les cinq jours, le soir, lève l'impôt de porte en porte. L'or, tu le portes au trésor." : estGarde(a.place!) ? 'Tes heures à ton poste comptent pour ta part du trésor.' : 'Tiens E sur place pour travailler.'}`;
 }
 
 /** Les commandes que le joueur a prises (et qu'il peut livrer à cette boutique). */
@@ -350,7 +350,7 @@ export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: numbe
   const gens: [string, typeof cap][] = estRoi(pl) ? [[capi, cap], [inte, int]]
     : estCapitaine(pl) ? [[rr, roi]]
     : payeParLeTresor(pl) ? [[capi, cap], [rr, roi]]
-    : pl.role === 'bandit' ? [['le chef', m.habitants.find((h) => !h.fiche.mort && h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === pl.camp)]] : [];
+    : estBandit(pl) ? [['le chef', m.habitants.find((h) => !h.fiche.mort && estChef(h.p) && h.p.maison === pl.camp)]] : [];
   // Les lieux de son service (T34) : son poste ; la caserne pour qui sert le royaume ; le trésor pour le roi.
   const bat = (ref: string | undefined) => (ref ? m.terrain.batiments.find((b) => b.ref === ref) : undefined);
   const lieux: [string, Pt | undefined][] = [['ton poste', m.joueur.place!.point]];
@@ -437,7 +437,7 @@ export function surLaCible(m: Monde): { h: Habitant; touches: string[]; temoins:
   else if (v) touches.push('(de face : pas de vol)');
   touches.push(ko ? 'Espace achever (meurtre)' : 'Espace frapper (agression)');
   // Ceux qui verraient (la victime prise de dos ne voit rien ; les bandits ne disent rien).
-  const t = temoins(m, [m.joueur.x, m.joueur.y], new Set([h.p.id])).filter((x) => x.p.role !== 'bandit');
+  const t = temoins(m, [m.joueur.x, m.joueur.y], new Set([h.p.id])).filter((x) => !estBandit(x.p));
   touches.push(t.length ? `${t.length} témoin${t.length > 1 ? 's' : ''} : ${t.slice(0, 3).map((x) => x.p.prenom).join(', ')}${t.length > 3 ? '…' : ''}` : 'personne ne te voit');
   return { h, touches, temoins: t };
 }

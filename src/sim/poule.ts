@@ -5,7 +5,7 @@
 // l'emporte avec lui. Un roi qui l'a perdue écrit « retrouver la poule » sur l'ardoise : un haut fait.
 import { moi } from './joueur';
 import { accord, pronom } from './mots';
-import { estRoi } from './capacites';
+import { estRoi, estGarde, estNoble, estBandit, estChef } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { confier, finir, suivre } from './cerveau';
 import { nom, peutAgir, type Habitant } from './habitants';
@@ -83,7 +83,7 @@ export function userPoule(m: Monde): void {
   const d = detenteur(m);
   if (d.joueur || !d.h) return;
   const h = d.h, U = P.usure;
-  const vitesse = estUnRoi(h) ? U.roi : h.p.role === 'noblesse' ? U.noble : h.p.role === 'bandit' ? U.bandit : h.p.role === 'marchand' ? U.marchand : h.p.role === 'garde' ? U.garde : U.autre;
+  const vitesse = estUnRoi(h) ? U.roi : estNoble(h.p) ? U.noble : estBandit(h.p) ? U.bandit : h.p.role === 'marchand' ? U.marchand : estGarde(h.p) ? U.garde : U.autre;
   m.poule.usure += vitesse * (a(h.fiche.traits, 'courageux') ? 0.7 : a(h.fiche.traits, 'peureux') ? 1.5 : 1);
   if (m.poule.usure >= P.usureAbandon && !estUnRoi(h)) { abandonner(m, h); return; }
   if (m.poule.usure < 100 || m.poule.affaire) return;
@@ -93,7 +93,7 @@ export function userPoule(m: Monde): void {
     .sort((x, y) => y.prix - x.prix);
   const marchand = m.habitants.filter((x) => peutAgir(x, m.horloge.t) && x.p.role === 'marchand' && x.p.royaume !== 'hors').sort((x, y) => y.fiche.bourse - x.fiche.bourse)[0];
   const o = offres[0];
-  if (o && (!marchand || o.prix >= marchand.fiche.bourse * 0.8 || h.p.role !== 'bandit')) m.poule.affaire = { sorte: 'vente', vendeur: h.p.id, acheteur: o.roi!.p.id, prix: o.prix, depuis: m.horloge.t };
+  if (o && (!marchand || o.prix >= marchand.fiche.bourse * 0.8 || !estBandit(h.p))) m.poule.affaire = { sorte: 'vente', vendeur: h.p.id, acheteur: o.roi!.p.id, prix: o.prix, depuis: m.horloge.t };
   else if (marchand) m.poule.affaire = { sorte: 'vente', vendeur: h.p.id, acheteur: marchand.p.id, prix: Math.floor(marchand.fiche.bourse * 0.8), depuis: m.horloge.t };
   if (m.poule.affaire) noterPoule(m, `${nom(h)}, usé${accord(h.p)}, part vendre la poule à ${nom(m.habitants.find((x) => x.p.id === m.poule.affaire!.acheteur)!)}`);
 }
@@ -111,8 +111,8 @@ export function convoitises(m: Monde): void {
   const d = detenteur(m);
   if (d.joueur || !d.h || m.poule.affaire) return;
   const h = d.h;
-  if (h.p.role === 'bandit' && h.p.grade !== 'chef') return; // (voir affaires : le chef la prend quand ils se retrouvent)
-  if (estUnRoi(h) || h.p.role === 'bandit') return;
+  if (h.p.role === 'bandit') return; // (voir affaires : le chef la prend quand ils se retrouvent)
+  if (estUnRoi(h) || estBandit(h.p)) return;
   const roi = roiDe(m, h.p.royaume);
   if (!roi || !m.poule.connue[h.p.royaume] || !peutAgir(roi, m.horloge.t) || !auTresor(m.societe, roi, roi.p.royaume)) return;
   const offre = Math.min(prixPoule(), Math.floor(m.economie.tresors[h.p.royaume] * P.partDuTresor));
@@ -127,8 +127,8 @@ export function affairesDeLaPoule(m: Monde): void {
   const t = m.horloge.t, f = m.poule.affaire;
   // Le chef de bande la prend aux siens quand ils se retrouvent (décidé : il ne négocie pas).
   const d0 = detenteur(m);
-  if (d0.h && d0.h.p.role === 'bandit' && d0.h.p.grade !== 'chef') {
-    const chef = m.habitants.find((x) => peutAgir(x, t) && x.p.role === 'bandit' && x.p.grade === 'chef' && x.p.maison === d0.h!.p.maison);
+  if (d0.h && d0.h.p.role === 'bandit') {
+    const chef = m.habitants.find((x) => peutAgir(x, t) && estChef(x.p) && x.p.maison === d0.h!.p.maison);
     if (chef && Math.hypot(chef.x - d0.h.x, chef.y - d0.h.y) < 2) donner(m, chef.p.id, `le chef ne négocie pas avec les siens : il la prend`);
   }
   // La poule abandonnée : le premier qui passe (et peut agir) la ramasse.
@@ -170,7 +170,7 @@ export function voirLaPoule(m: Monde): void {
   if (d.joueur || !d.h || estUnRoi(d.h)) { if (estUnRoi(d.h)) m.poule.connue[d.h!.p.royaume] = `chez le roi ${d.h!.p.prenom}`; return; }
   const h = d.h;
   for (const g of m.habitants) {
-    if (g.p.role !== 'garde' || !peutAgir(g, t) || !ROYAUMES_DE_LA_CARTE.includes(g.p.royaume)) continue;
+    if (!estGarde(g.p) || !peutAgir(g, t) || !ROYAUMES_DE_LA_CARTE.includes(g.p.royaume)) continue;
     if (Math.hypot(g.x - h.x, g.y - h.y) > P.voir) continue;
     if (!m.poule.connue[g.p.royaume]) noterPoule(m, `le garde ${g.p.prenom} (${g.p.royaume}) voit la poule chez ${nom(h)} et le dit à son roi`);
     m.poule.connue[g.p.royaume] = `chez ${nom(h)}, vue le jour ${lireHeure(m.horloge).jour}`;
@@ -178,7 +178,7 @@ export function voirLaPoule(m: Monde): void {
   if (Math.hypot(m.joueur.x - h.x, m.joueur.y - h.y) < P.voir) {
     const c = m.joueur.carnet;
     const deja = c.savoirs.get('poule')?.lignes[0];
-    const ligne = `Tu as vu la poule chez ${nom(h)} (${h.p.role}${h.p.role === 'bandit' ? `, ${h.p.maison.replace('camp_', 'bande du ')}` : `, ${h.p.royaume}`}).`;
+    const ligne = `Tu as vu la poule chez ${nom(h)} (${h.p.role}${estBandit(h.p) ? `, ${h.p.maison.replace('camp_', 'bande du ')}` : `, ${h.p.royaume}`}).`;
     if (deja !== ligne) { c.savoirs.set('poule', { titre: 'la poule', lignes: [ligne], appris: `de tes yeux, jour ${lireHeure(m.horloge).jour}` }); m.evenements.push(`🐔 ${ligne}`); }
   }
 }

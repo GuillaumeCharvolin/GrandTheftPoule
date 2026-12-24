@@ -19,7 +19,7 @@
 - **Pas de règle « triche »** qui force l'équilibre (un récoltant qui s'arrête, une nature qui repousse de ce qu'on mange…). En cas de doute sur un choix de design : **s'arrêter et demander**.
 - **Pas de transfert à distance** : l'argent et les objets passent de main en main, sur place.
 - **Une règle logique générale plutôt que des cas particuliers** (« garder la codebase logique »).
-- **Les grades** (dit par l'utilisateur, 24/12) : « 1 par grade, les grades sont des améliorations d'un rôle, sinon on devrait passer par des rôles ».
+- **Pas de grades, seulement des rôles** (décidé, 24/12) : pour chacun, qui choisit et parmi qui (`societe.md`). Un lien de famille n'est pas un rôle, c'est un atout dans un vote.
 - **Les œufs d'or ne se coupent pas** : tous les prix et échanges sont entiers ; ce sont de petits œufs qu'on porte sur soi.
 - **Les chiffres** : Claude les fixe et les règle en simulant (un seul fichier, `reglages.ts`) ; l'utilisateur juge le rythme, la lisibilité, le ton, la difficulté, le dessin.
 - **Maintenant : les fonctionnalités** (qu'elles soient organiques et marchent bien) ; **l'équilibrage de l'économie plus tard**.

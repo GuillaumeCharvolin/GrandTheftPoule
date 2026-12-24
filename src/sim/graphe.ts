@@ -1,9 +1,10 @@
 // Le graphe des gens (le carnet, page « Les gens », déc. 2026 ; décidé : « comme un pokédex, il donne la vérité » — ça donne envie
 // d'aller parler à tout le monde). Les gens qu'on a rencontrés ; les personnages importants qu'on n'a pas encore rencontrés, en gris
 // (pour savoir qu'ils existent) ; entre les rencontrés, les vrais liens (amis, proches, en couple, ennemis) ; et ce que chacun pense de toi.
+import { roleEnMots } from './mots';
 import type { Monde } from './monde';
 import type { Habitant } from './habitants';
-import { estCapitaine, estRoi } from './capacites';
+import { estCapitaine, estRoi, estBandit, estChef } from './capacites';
 import { avisDe } from './relations';
 import { nomDuCamp } from './lieux';
 import { REGLAGES } from './reglages';
@@ -25,8 +26,8 @@ export interface Arete { a: string; b: string; sorte: SorteDeLien }
 export function important(h: Habitant): '👑' | '🛡' | '📜' | '⚔' | null {
   if (estRoi(h.p)) return '👑';
   if (estCapitaine(h.p)) return '🛡';
-  if (h.p.role === 'intendant' && h.p.grade === 'intendant') return '📜';
-  if (h.p.role === 'bandit' && h.p.grade === 'chef') return '⚔';
+  if (h.p.role === 'intendant') return '📜';
+  if (estChef(h.p)) return '⚔';
   return null;
 }
 
@@ -41,23 +42,15 @@ export function lienEntre(m: Monde, a: Habitant, b: Habitant): SorteDeLien | nul
   return null;
 }
 
-/** Le rôle en mots (le grade s'il y en a un ; « conjoint » se dit « épouse du roi », « époux de la reine »). */
-export function roleDe(h: Habitant): string {
-  const f = h.p.genre === 'F';
-  if (h.p.grade === 'conjoint') return f ? 'épouse du roi' : 'époux de la reine';
-  if (h.p.grade === 'roi') return f ? 'reine' : 'roi';
-  return h.p.grade && h.p.grade !== h.p.role ? h.p.grade : h.p.role;
-}
-
 export function grapheDesGens(m: Monde): { noeuds: Noeud[]; aretes: Arete[] } {
   const c = m.joueur.carnet, noeuds: Noeud[] = [];
   for (const h of m.habitants) {
     const rencontre = c.gens.has(h.p.id), icone = important(h);
     if (!rencontre && (!icone || h.fiche.mort)) continue;
-    const bandit = h.p.role === 'bandit';
+    const bandit = estBandit(h.p);
     noeuds.push({
       id: h.p.id, h, groupe: bandit ? h.p.maison : h.p.royaume, nomGroupe: bandit ? nomDuCamp(h.p.maison) : h.p.royaume === 'hors' ? 'le comptoir' : h.p.royaume,
-      role: roleDe(h), icone: icone ?? '', important: !!icone, rencontre, mort: h.fiche.mort,
+      role: roleEnMots(h.p), icone: icone ?? '', important: !!icone, rencontre, mort: h.fiche.mort,
       avisSurToi: rencontre ? avisDe(m.societe.relations, h.p.id, 'joueur') : null,
     });
   }

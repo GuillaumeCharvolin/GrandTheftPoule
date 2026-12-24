@@ -1,6 +1,6 @@
 # La société : les âges, la mort et l'héritage, les maisons, les couples, les naissances, les places
 
-**Code** : `societe/index.ts` (la vie sociale heure par heure), `societe/commun.ts` (les données : maisons, places, annonces ; les outils), `societe/places.ts` (annonces, choisir, chaise musicale, louée, migrations, quitter sa place), `societe/familles.ts` (mort et héritage, maisons à vendre, couples, naissances, lits, naufragés).
+**Code** : `societe/index.ts` (la vie sociale heure par heure), `societe/commun.ts` (les données : maisons, places, annonces ; les outils), `societe/places.ts` (annonces, choisir, nominations, louée, migrations, quitter sa place), `societe/familles.ts` (mort et héritage, maisons à vendre, couples, naissances, lits, naufragés).
 **Réglages** : `vie` (âges, année, couples, naissances, places, maisons, migrations, naufragés…).
 
 ## Les âges et la mort
@@ -23,10 +23,24 @@ On naît à 10 ans et on travaille tout de suite (journalier) ; adulte à 20 ; v
 - **Un enfant** si la maison le permet (bois : un ; pierre : deux ; fer : trois) et si le couple peut le nourrir ; **le cadeau de naissance** : l'épargne gardée pour lui et un repas de chacun des parents.
 
 ## Les places
-- **Une place** = un rôle, un grade, un lieu de travail, parfois un logement de fonction, et qui la tient. Les règles d'entrée et de sortie sont dans `noyau.md` §3.
-- **Les annonces** (l'ardoise de la taverne) : les places libres et les maisons à vendre. **Les maisons et les places se paient à l'intendant, sur place** (24/12 : `pouvoir.md`) ; qui veut une maison va à la louée. Dans une échelle de grades (garde, noblesse, bande), **seule la place du bas s'annonce** : **la chaise musicale** (à 6 h, celui du grade du dessous monte, choisi par le chef ; la place qu'il quitte attend le lendemain : un chevalier ne passe pas héritier puis roi d'un coup, la succession du trône passe avant). Le prix d'une place de métier baisse tant que personne ne la prend (provisoire).
-- **Qui choisit** : le tavernier (les métiers), le capitaine (la garde), le roi (la noblesse, son intendant), le chef (la bande). **Choisir** = les traits qui comptent pour la place + l'avis de celui qui choisit + un peu de hasard quand ils se valent. Quand c'est le joueur qui choisit, c'est à lui d'aller trouver quelqu'un (voir `joueur.md`).
-- **Être remplacé** (décidé, 24/12 ; `vie.remplacer`) : pour la garde et l'intendance, celui qui choisit remplace, à la louée, celui qui tient la place par un candidat venu ce matin **qu'il préfère nettement** (traits + son avis : deux points d'écart, un trait en vaut un). Le moins bien vu du plus bas grade, jamais avant cinq jours à sa place, jamais le capitaine. Il redevient journalier et en veut à celui qui l'a décidé. **Le joueur aussi** : il voit sur l'ardoise la place tenue, et pourquoi on lui préfère l'autre ; on peut le remplacer ; roi ou capitaine, il « 🚪 reprend sa place » à quelqu'un, en face.
+- **Une place** = un rôle, un lieu de travail, parfois un logement de fonction, et qui la tient. Les règles d'entrée et de sortie sont dans `noyau.md` §3.
+- **Les annonces** (l'ardoise de la taverne) : les places libres et les maisons à vendre. **Les maisons et les places se paient à l'intendant, sur place** (24/12 : `pouvoir.md`) ; qui veut une maison va à la louée. Le prix d'une place de métier baisse tant que personne ne la prend (provisoire).
+- **Qui choisit, et parmi qui** (décidé, 24/12 : plus de grades, seulement des rôles ; `CHOIX`, `societe/commun.ts`) :
+
+  | Rôle | Qui choisit | Parmi qui |
+  |---|---|---|
+  | les métiers | le tavernier | tous |
+  | garde | le capitaine | tous |
+  | capitaine | le roi | les gardes |
+  | intendant | le roi | tous |
+  | chevalier | le roi | qui a un haut fait |
+  | roi | la cour, par un vote | les chevaliers et la famille du roi mort |
+  | bandit | le chef | qui se présente |
+  | chef de bande | la bande, par un vote (ou un duel) | les bandits et la famille du chef mort |
+
+  Un capitaine reste un garde, un roi un noble, un chef un bandit (`metierDe`, `capacites.ts`). Ce qu'on choisit parmi les siens ne s'annonce pas : **les nominations** (5 h, `nominations`) : le roi d'abord, puis son capitaine, puis les chefs. Sans roi, la place de capitaine attend.
+- **Choisir** = les traits qui comptent pour la place + l'avis de celui qui choisit (**pour un vote, l'avis moyen de ceux qui votent, et un avantage à la famille** : l'enfant 2 points, le conjoint 1 ; un atout, pas un droit) + un peu de hasard quand ils se valent. Quand c'est le joueur qui choisit, c'est à lui d'aller trouver quelqu'un (voir `joueur.md`).
+- **Être remplacé** (décidé, 24/12 ; `vie.remplacer`) : pour la garde et l'intendance, celui qui choisit remplace, à la louée, celui qui tient la place par un candidat venu ce matin **qu'il préfère nettement** (traits + son avis : deux points d'écart, un trait en vaut un). Le moins bien vu, jamais avant cinq jours à sa place. **Le roi remplace de même son capitaine**, par un de ses gardes (à 5 h). Il redevient journalier et en veut à celui qui l'a décidé. **Le joueur aussi** : il voit sur l'ardoise la place tenue, et pourquoi on lui préfère l'autre ; on peut le remplacer ; roi ou capitaine, il « 🚪 reprend sa place » à quelqu'un, en face.
 - **Changer de métier** (décidé, 21/12) : dans un métier libre (`capacites.metiersLibres` : pas la garde ni la cour), celui dont la place rapporte moins d'une journée de journalier (`vie.chercherMieuxSous`) passe le matin à la louée lire l'ardoise ; il prend une annonce qui rapporte nettement plus (`vie.mieuxPaye`), et sa place s'annonce à son tour. On quitte aussi une place qui ne nourrit pas.
 - **Les migrations** : le journalier sans place depuis plusieurs jours (pas casanier) part vers un royaume qui manque de bras.
 - **Les naufragés** (rares) : quand l'île a bien plus de places libres que de journaliers, une barque s'échoue **près du royaume qui manque le plus de bras** : sur la plage d'échouage la plus proche de sa taverne (une par royaume, posées à l'éditeur, décidé déc. 2026) ; ils deviennent journaliers de ce royaume, avec deux pains (comme le joueur, `vie.naufrages.vivres`).

@@ -31,7 +31,7 @@
 - **Chantier** puis **commande** : le travail du journalier embauché. **La journée** (`journee`) : dormir, manger, la louée, travailler, la soirée.
 
 ## 4. Les places (`societe/places.ts`) : une seule façon d'entrer et de sortir
-- **Prendre une place** : `prendrePlace` (PNJ) ou `donnerPlaceAuJoueur`. On en prend le rôle, le grade, le logement ; on lâche sa commande et son chantier ; on tient la boutique de sa place (`rattacher`).
+- **Prendre une place** : `prendrePlace` (PNJ) ou `donnerPlaceAuJoueur`. On en prend le rôle, le logement ; on lâche sa commande et son chantier ; on tient la boutique de sa place (`rattacher`).
 - **Quitter sa place** : `quitterSaPlace`. **Le joueur ne tient jamais deux places** ; quand c'est lui qui choisit (capitaine, roi…), personne ne choisit à sa place (`choisitLeJoueur`).
 
 ## 5. Rien à distance (décidé)

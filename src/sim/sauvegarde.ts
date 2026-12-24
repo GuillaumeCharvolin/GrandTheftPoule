@@ -11,7 +11,19 @@ import { brancherEtalDuJoueur, brancherLesTresors, type Boutique } from './econo
 export const CLES: (keyof Monde)[] = ['habitants', 'economie', 'societe', 'horloge', 'joueur', 'poule', 'sommation', 'embuscade', 'demande', 'duel', 'heureLoi', 'evenements', 'vuJusqua', 'parleLe', 'triche', 'graine'];
 /** Ce qui ne s'écrit pas, exprès : l'île elle-même (elle se reconstruit à l'identique). Un test vérifie que tout le reste est dans CLES. */
 export const NON_SAUVES: (keyof Monde)[] = ['terrain', 'navigation'];
-export const VERSION_SAUVEGARDE = 11;
+export const VERSION_SAUVEGARDE = 12;
+
+/** Une partie de la version 11 (décidé, 24/12 : plus de grades, seulement des rôles) : l'ancien couple rôle et grade devient un rôle. */
+function convertirLesGrades(objets: { t: string; v: unknown }[]): void {
+  for (const o of objets) {
+    const v = o.v as Record<string, Ecrit>;
+    if (o.t !== 'O' || !('grade' in v)) continue;
+    if (v.role === 'noblesse') v.role = v.grade === 'roi' ? 'roi' : 'chevalier';
+    else if (v.role === 'garde' && v.grade === 'capitaine') v.role = 'capitaine';
+    else if (v.role === 'bandit' && v.grade === 'chef') v.role = 'chef de bande';
+    delete v.grade;
+  }
+}
 
 /** Les objets du terrain et de la navigation, numérotés dans un ordre qui ne dépend que de leur construction. */
 function externes(m: Monde): Map<object, number> {
@@ -72,6 +84,7 @@ export function sauver(m: Monde): string {
 /** Un monde à partir d'une sauvegarde : on reconstruit l'île, puis on y remet tout ce qui vivait. */
 export function charger(texte: string): Monde {
   const d = JSON.parse(texte) as { version: number; racine: Record<string, Ecrit>; objets: { t: string; v: unknown }[] };
+  if (d.version === 11) { convertirLesGrades(d.objets); d.version = 12; }
   if (d.version !== VERSION_SAUVEGARDE) throw new Error(`sauvegarde d'une autre version (${d.version})`);
   const m = creerMonde();
   const parId = [...externes(m).keys()];

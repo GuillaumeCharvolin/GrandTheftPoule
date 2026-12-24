@@ -3,6 +3,7 @@
 // Commandes [C] · Les gens [G] · Le savoir [K]. On le joue des deux mains (décidé : une main sur ZQSD, l'autre sur les flèches) :
 // A / Tab : la page de gauche, de droite ; les flèches choisissent (une case, une recette, un lieu, une personne) ou font défiler ;
 // Z / S zooment (la carte, les gens) ; E agit sur ce qui est choisi ; Échap ferme (seulement Échap : décidé).
+import { estBandit } from '../sim/capacites';
 import Phaser from 'phaser';
 import { secondesDuGeste } from '../sim/geste';
 import { COTE_VUE, ORIGINE_VUE, CASE_VUE } from '../sim/carnet';
@@ -17,7 +18,7 @@ import { effetTrait, METIERS, nomTrait } from '../sim/traits';
 import { prochainesEtapes } from '../sim/etapes';
 import { grapheDesGens, lienEntre, type Noeud, type SorteDeLien } from '../sim/graphe';
 import { endroit, ROYAUMES_DE_LA_CARTE } from '../sim/lieux';
-import { pluriel, pronom } from '../sim/mots';
+import { pluriel, pronom, roleEnMots } from '../sim/mots';
 import { COULEUR_ROYAUME } from './couleurs';
 import { oeufs } from './panneaux';
 
@@ -157,7 +158,7 @@ export class PanneauCarnet {
     y = this.titre(z.x, y, 'Qui tu es');
     const ma = maisonA(m.societe, 'joueur'), cj = f.conjoint ? m.habitants.find((h) => h.p.id === f.conjoint) : undefined;
     const qui = [
-      `Ta place : ${j.place ? `${j.place.nom} (${j.place.place.grade ?? j.place.place.role}, ${j.place.place.royaume})` : 'aucune : tu es journalier'}`,
+      `Ta place : ${j.place ? `${j.place.nom} (${j.place.place.role}, ${j.place.place.royaume})` : 'aucune : tu es journalier'}`,
       `Ta maison : ${ma ? `${ma.nom} (stade ${ma.stade})` : 'aucune'}${cj ? ` · marié${pronom(cj.p) === 'elle' ? '' : ''} à ${cj.p.prenom} ${cj.p.nom}${cj.fiche.mort ? ' (†)' : ''}` : ''}`,
       `Hauts faits : ${f.hautsFaits.length ? f.hautsFaits.join(', ') : 'aucun'}`,
       '', 'Tes traits :',
@@ -274,10 +275,10 @@ export class PanneauCarnet {
     L.push('', 'LES ROYAUMES (ceux que tu y as rencontrés)');
     for (const r of ROYAUMES_DE_LA_CARTE) {
       const connus = m.habitants.filter((h) => h.p.royaume === r && c.gens.has(h.p.id));
-      const chefs = connus.filter((h) => ['roi', 'capitaine', 'intendant'].includes(h.p.grade ?? '')).map((h) => `${h.p.grade} : ${h.p.prenom} ${h.p.nom}`);
+      const chefs = connus.filter((h) => ['roi', 'capitaine', 'intendant'].includes(h.p.role)).map((h) => `${roleEnMots(h.p)} : ${h.p.prenom} ${h.p.nom}`);
       L.push(`• ${r} : ${connus.length} ${pluriel('personne', connus.length)} ${connus.length > 1 ? 'rencontrées' : 'rencontrée'}${chefs.length ? ` · ${chefs.join(' · ')}` : ''}`);
     }
-    L.push('', 'CE QUE TU AS APPRIS AUX LIEUX DE SAVOIR (parle à l’intendant, au capitaine ou à un sergent, à l’aubergiste du comptoir ; ou prends leur place)');
+    L.push('', 'CE QUE TU AS APPRIS AUX LIEUX DE SAVOIR (parle à l’intendant, au capitaine, à l’aubergiste du comptoir ; ou prends leur place)');
     if (!c.savoirs.size) L.push('Rien encore.');
     for (const x of c.savoirs.values()) { L.push(`${x.titre.toUpperCase()} (${x.appris})`); for (const l of x.lignes) L.push(`   ${l}`); }
     return L;
@@ -293,7 +294,7 @@ export class PanneauCarnet {
     const groupes = [...new Set(noeuds.map((n) => n.groupe))];
     const geo = new Map<string, [number, number]>();
     for (const g of groupes) {
-      const gens = m.habitants.filter((h) => !h.fiche.mort && (h.p.role === 'bandit' ? h.p.maison : h.p.royaume) === g);
+      const gens = m.habitants.filter((h) => !h.fiche.mort && (estBandit(h.p) ? h.p.maison : h.p.royaume) === g);
       const ps = (gens.length ? gens : noeuds.filter((n) => n.groupe === g).map((n) => n.h)).map((h) => h.couchage ?? [h.x, h.y]);
       geo.set(g, [ps.reduce((a, p) => a + p[0], 0) / ps.length, ps.reduce((a, p) => a + p[1], 0) / ps.length]);
     }

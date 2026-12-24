@@ -1,4 +1,5 @@
 // Le tronc commun (déc. 2026) : les règles communes au joueur et aux PNJ, une par une.
+import { estGarde, estNoble, estBandit } from '../src/sim/capacites';
 import { expect, it } from 'vitest';
 import { creerMonde, unPas } from '../src/sim/monde';
 import { REGLAGES } from '../src/sim/reglages';
@@ -25,7 +26,7 @@ it("dans un buisson épais, on n'est vu que de tout près (le joueur comme un PN
   expect(pasCache(m.terrain, { x: b.x + 3, y: b.y }, b.x, b.y)).toBe(false);
   expect(pasCache(m.terrain, { x: b.x + 0.3, y: b.y }, b.x, b.y)).toBe(true);
   // Un PNJ qui regarde droit sur le buisson, à deux unités, ne voit pas le joueur caché dedans.
-  const h = m.habitants.find((x) => x.p.role === 'garde')!;
+  const h = m.habitants.find((x) => estGarde(x.p))!;
   h.x = b.x + 2; h.y = b.y; h.regard = [-1, 0];
   expect(pnjVoit(m, h, m.joueur.x, m.joueur.y)).toBe(false);
 });
@@ -189,7 +190,7 @@ it("achever quelqu'un d'assommé est un meurtre, même un recherché (sauf en gu
   // Le joueur garde : il l'arrête (une nuit au cachot, plus recherché).
   const w = m.habitants.find((x) => !x.fiche.mort && x.p.role === 'fermier' && x !== v)!;
   w.fiche.etoiles.plaines = 1; w.fiche.pv = 1;
-  donnerPlaceAuJoueur(m.societe, m.societe.places.find((p) => p.role === 'garde' && p.royaume === 'plaines')!);
+  donnerPlaceAuJoueur(m.societe, m.societe.places.find((p) => estGarde(p) && p.royaume === 'plaines')!);
   place(w); m.joueur.dernierCoup = -99;
   expect(frapper(m)).toContain('arrêtes');
   expect(w.fiche.etoiles.plaines).toBe(0);
@@ -228,7 +229,7 @@ it("l'audit, suite : donner de la main à la main ; le conjoint vient vivre chez
   const m = creerMonde();
   jusqua(m, 1, 11);
   // Donner : l'objet passe dans son sac, il s'en souvient ; on ne prend rien ainsi.
-  const h = m.habitants.find((x) => !x.fiche.mort && !['noblesse', 'bandit'].includes(x.p.role) && !x.fiche.conjoint && ageDe(x, m.horloge) >= REGLAGES.vie.ageCouple + 1 && m.societe.maisons.every((y) => y.proprietaire !== x.p.id) && !m.societe.maisons.find((y) => y.id === x.p.maison)?.fonction)!;
+  const h = m.habitants.find((x) => !x.fiche.mort && !estNoble(x.p) && !estBandit(x.p) && !x.fiche.conjoint && ageDe(x, m.horloge) >= REGLAGES.vie.ageCouple + 1 && m.societe.maisons.every((y) => y.proprietaire !== x.p.id) && !m.societe.maisons.find((y) => y.id === x.p.maison)?.fonction)!;
   m.joueur.fiche.sac.cases[0] = { id: 'pain', n: 2 };
   m.joueur.fiche.bourse = 100;
   const avant = avisDe(m.societe.relations, h.p.id, 'joueur'), pains = h.fiche.sac.cases.reduce((a, c) => a + (c?.id === 'pain' ? c.n : 0), 0);
@@ -270,7 +271,7 @@ it('le carnet : où aller ensuite (ce qui presse d’abord) ; le graphe des gens
   expect(g.noeuds.every((n) => n.important && !n.rencontre)).toBe(true);
   expect(g.aretes.length).toBe(0);
   // On rencontre un couple : le lien est là (la vérité).
-  const a = m.habitants.find((h) => !h.fiche.mort && h.fiche.conjoint && h.p.role !== 'noblesse')!, b = m.habitants.find((h) => h.p.id === a.fiche.conjoint)!;
+  const a = m.habitants.find((h) => !h.fiche.mort && h.fiche.conjoint && !estNoble(h.p))!, b = m.habitants.find((h) => h.p.id === a.fiche.conjoint)!;
   for (const h of [a, b]) m.joueur.carnet.gens.set(h.p.id, { id: h.p.id, rencontre: 'test', traits: [], vueLe: 'test' });
   g = grapheDesGens(m);
   expect(g.noeuds.filter((n) => n.rencontre).length).toBe(2);

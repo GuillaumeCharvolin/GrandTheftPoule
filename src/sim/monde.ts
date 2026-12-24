@@ -1,7 +1,7 @@
 // Le monde : le terrain, le temps, les habitants, l'économie, la société, la loi, la poule ; le joueur qui y marche.
 // Un pas de l'île (`unPas`). Ce que le joueur fait (acheter, récolter, l'ardoise, dormir…) est dans joueur.ts.
 import { savoirDuRole } from './dialogue';
-import { estRoi } from './capacites';
+import { estRoi, estGarde } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { decouvrirCachees, interditAuJoueur, joueurPresent, tenirSaBoutique } from './joueur';
 import { construireNavigation, type Navigation } from './chemins';
@@ -23,7 +23,6 @@ import { escortes } from './cachot';
 import { arreterGeste, avancerGeste, type Geste } from './geste';
 import { avancerRaids, declarerOuFaireLaPaix, gardesEnGuerre, humeurDesRois, lancerRaids } from './guerre';
 import { affairesDeLaPoule, convoitises, nouvellePoule, userPoule, voirLaPoule, type EtatPoule } from './poule';
-import { succession } from './cour';
 import { marcher, placeLibre, type Corps } from './marcher';
 import { REGLAGES } from './reglages';
 import { versOu } from './vue';
@@ -80,7 +79,7 @@ export interface Monde {
   /** Un garde le somme de se rendre ; des bandits lui barrent la route. */
   sommation: { garde: string; royaume: string } | null;
   embuscade: { n: number; peage: number } | null;
-  /** Quelqu'un est venu le trouver et attend sa réponse : son chef, pour une embuscade ; un lieutenant, pour un duel. */
+  /** Quelqu'un est venu le trouver et attend sa réponse : son chef, pour une embuscade ; un de ses hommes, pour un duel. */
   demande: { sorte: 'embuscade' | 'defi'; qui: string; lieu?: string } | null;
   /** Le duel en cours, pour la place d'un chef de bande. */
   duel: Duel | null;
@@ -242,7 +241,6 @@ export function unPas(m: Monde, pas: number): void {
     if (ici(A.oublierFautes)) oublierFautes(m);
     etalDuJoueur(m.economie, m.joueur);
     if (ici(A.soins)) { for (const h of m.habitants) if (!h.fiche.mort && h.fiche.koJusqua === null) h.fiche.pv = h.fiche.pvMax; } // dormir soigne (décidé)
-    if (ici(A.succession)) for (const pl of m.societe.places) if (estRoi(pl) && !pl.titulaire) succession(m, pl, pl.ancien ?? null);
     if (ici(A.userPoule)) userPoule(m);
     if (ici(A.convoitises)) convoitises(m);
     if (ici(A.embuscades)) deciderEmbuscades(m);
@@ -323,7 +321,7 @@ function sonService(m: Monde, pas: number): void {
   if (avant < finie && heure >= finie && j.aSonPoste >= 1) annoncer(m, `Ta journée est finie : ta part t'attend (${commun.nom}, ${Math.round(commun.heures!.joueur ?? 0)} h).`);
   if (avant < 7 && heure >= 7) {
     // (Prisonnier de guerre : il n'est pas « absent ».)
-    if (j.aSonPoste >= 1 || j.fiche.prisonnier || pl.place.role !== 'garde') j.joursAbsent = 0;
+    if (j.aSonPoste >= 1 || j.fiche.prisonnier || !estGarde(pl.place)) j.joursAbsent = 0;
     else if (++j.joursAbsent >= REGLAGES.vie.joursAbsentMax) {
       j.joursAbsent = 0;
       perdreSaPlace(m.societe, m.habitants, m.economie, m.horloge, pl.place, `Le capitaine a donné ta place à un autre : tu n'étais pas à ton poste.`);

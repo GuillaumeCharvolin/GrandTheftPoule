@@ -1,5 +1,6 @@
 // L'audit (après les tests de la V2 : « vérifie que tout ce qui a été codé fonctionne bien ») : ce qui doit toujours être vrai,
 // sur une île qui vit avec une guerre ; et les liens entre les mécaniques autour du joueur.
+import { estGarde, estNoble, estRoi } from '../src/sim/capacites';
 import { lent } from './lent';
 import { expect, it } from 'vitest';
 import { creerMonde, interrompre, unPas, avancer, type Monde } from '../src/sim/monde';
@@ -38,7 +39,7 @@ function verifier(m: Monde, depart: number, jours: number): string[] {
   if (total !== attendu) pb.push(`l'or : ${total} au lieu de ${attendu}`);
   const p = m.economie.pouleChez;
   if (p !== 'joueur' && !p.startsWith('royaume:')) { const h = m.habitants.find((x) => x.p.id === p); if (!h || h.fiche.mort) pb.push(`la poule chez un mort : ${p}`); }
-  for (const pl of soc.places) if (pl.role === 'noblesse' && pl.grade === 'roi' && !pl.titulaire && t - pl.libreDepuis * D > D * 2) pb.push(`trône vide depuis plus d'un jour : ${pl.royaume}`);
+  for (const pl of soc.places) if (estRoi(pl) && !pl.titulaire && t - pl.libreDepuis * D > D * 2) pb.push(`trône vide depuis plus d'un jour : ${pl.royaume}`);
   // Les places : un titulaire vivant, du bon rôle ; personne ne tient deux places.
   const tenues = new Map<string, number>();
   for (const pl of soc.places) {
@@ -110,7 +111,7 @@ it('le joueur roi capturé dans un raid perd sa couronne ; frapper un ennemi en 
   declarer(m, 'montagnes', 'plaines', 'test');
   expect(enGuerre(m, 'plaines', 'montagnes')).toBe(true);
   // Un garde des montagnes devant le joueur : le frapper n'est pas un crime.
-  const g = m.habitants.find((h) => h.p.role === 'garde' && h.p.royaume === 'montagnes')!;
+  const g = m.habitants.find((h) => estGarde(h.p) && h.p.royaume === 'montagnes')!;
   const chezLui = [g.x, g.y];
   g.x = m.joueur.x + 0.1; g.y = m.joueur.y; g.chemin = []; m.joueur.regard = [1, 0];
   m.joueur.dernierCoup = -99;
@@ -120,7 +121,7 @@ it('le joueur roi capturé dans un raid perd sa couronne ; frapper un ennemi en 
   // (Et il retourne d'où il vient : posé à côté, il restait pris dans un mur, et la troupe attendait son chef.)
   g.vie.reaction = null; [g.x, g.y] = chezLui; g.chemin = [];
   // (La défense peut repousser la troupe — sa chance : ce n'est pas ce qu'on vérifie ici, on l'affaiblit.)
-  for (const h of m.habitants) if (['garde', 'noblesse'].includes(h.p.role) && h.p.royaume === 'plaines') h.fiche.pv = 1;
+  for (const h of m.habitants) if ((estGarde(h.p) || estNoble(h.p)) && h.p.royaume === 'plaines') h.fiche.pv = 1;
   // Un raid pour capturer le roi (le joueur) : la troupe vient à lui et le prend.
   expect(partir(m, 'montagnes', 'plaines', 'roi')).toBeNull();
   for (let k = 0; k < 2400 && !m.joueur.fiche.prisonnier && !m.joueur.fiche.mort; k++) { avancer(m, 0.25, 0, 0); if (k % 200 === 0) await respirer(); }
@@ -128,7 +129,7 @@ it('le joueur roi capturé dans un raid perd sa couronne ; frapper un ennemi en 
   expect(m.joueur.fiche.prisonnier || m.joueur.fiche.mort).toBeTruthy();
   if (m.joueur.fiche.prisonnier) {
     expect(m.joueur.place).toBeNull();
-    const pl = m.societe.places.find((p) => p.role === 'noblesse' && p.grade === 'roi' && p.royaume === 'plaines')!;
+    const pl = m.societe.places.find((p) => estRoi(p) && p.royaume === 'plaines')!;
     expect(pl.titulaire).not.toBe('joueur');
   }
 }, 300_000);
@@ -136,7 +137,7 @@ it('le joueur roi capturé dans un raid perd sa couronne ; frapper un ennemi en 
 it('un combat entre PNJ se fait au contact', async () => {
   const m = creerMonde();
   while (m.horloge.t < D * 0.45) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  const a = m.habitants.find((h) => h.p.role === 'garde' && h.p.royaume === 'port')!;
+  const a = m.habitants.find((h) => estGarde(h.p) && h.p.royaume === 'port')!;
   const b = m.habitants.find((h) => h.p.role === 'pêcheur')!;
   b.x = a.x + 0.8; b.y = a.y; b.chemin = [];
   engager(m, a, b, 'battre', 'test');
@@ -168,9 +169,9 @@ it('le joueur garde : ses heures à son poste comptent, il prend sa part au tré
   const { donnerPlaceAuJoueur } = await import('../src/sim/societe');
   const m = creerMonde(), soc = m.societe;
   while (m.horloge.t < D * 0.3) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  const pl = soc.places.find((p) => p.role === 'garde' && p.grade === 'garde' && p.royaume === 'plaines')!;
+  const pl = soc.places.find((p) => p.role === 'garde' && p.royaume === 'plaines')!;
   const avant = m.habitants.find((h) => h.p.id === pl.titulaire);
-  if (avant) { avant.p.role = 'journalier'; avant.p.grade = null; }
+  if (avant) { avant.p.role = 'journalier'; }
   donnerPlaceAuJoueur(soc, pl);
   [m.joueur.x, m.joueur.y] = m.joueur.place!.point;
   while (m.horloge.t < D * 0.8) { avancer(m, 0.5, 0, 0); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
@@ -185,34 +186,10 @@ it('le joueur garde : ses heures à son poste comptent, il prend sa part au tré
   expect(soc.loi.stats.crimes).toBe(crimes + 1);
 }, 300_000);
 
-lent('le joueur monte en grade comme les autres, et ne tient jamais deux places', async () => {
-  const { donnerPlaceAuJoueur } = await import('../src/sim/societe');
-  const m = creerMonde(), soc = m.societe;
-  while (m.horloge.t < D * 0.5) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  // Il prend une place de recrue, puis une autre : la première se libère.
-  const recrues = soc.places.filter((p) => p.role === 'garde' && p.royaume === 'plaines' && p.grade === 'recrue');
-  const p1 = soc.places.find((p) => p.role === 'fermier' && p.royaume === 'plaines')!;
-  donnerPlaceAuJoueur(soc, p1);
-  const p2 = recrues[0] ?? soc.places.find((p) => p.role === 'garde' && p.royaume === 'plaines' && p.grade === 'garde')!;
-  if (p2.titulaire) { const h = m.habitants.find((x) => x.p.id === p2.titulaire); if (h) { h.p.role = 'journalier'; h.p.grade = null; } }
-  donnerPlaceAuJoueur(soc, p2);
-  expect(soc.places.filter((p) => p.titulaire === 'joueur').length).toBe(1);
-  // La place au-dessus se libère : le lendemain à 6 h, la chaise musicale peut le choisir (le seul candidat de son grade).
-  const grades = ['capitaine', 'sergent', 'garde', 'recrue'], i = grades.indexOf(p2.grade!);
-  const audessus = soc.places.find((p) => p.role === 'garde' && p.royaume === 'plaines' && p.grade === grades[i - 1])!;
-  const h = m.habitants.find((x) => x.p.id === audessus.titulaire);
-  for (const p of soc.places) if (p !== p2 && p.role === 'garde' && p.royaume === 'plaines' && p.grade === p2.grade && p.titulaire && p.titulaire !== 'joueur') { const o = m.habitants.find((x) => x.p.id === p.titulaire); if (o) { o.p.role = 'journalier'; o.p.grade = null; } p.titulaire = null; }
-  if (h) { h.fiche.mort = true; }
-  while (m.horloge.t < D * 1.3) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  console.log(m.societe.journal.filter((l) => l.includes('naufragé')).join('\n'));
-  expect(m.joueur.place?.place.grade).toBe(grades[i - 1]);
-  expect(soc.places.filter((p) => p.titulaire === 'joueur').length).toBe(1);
-}, 300_000);
-
 it("la tombe : ce qu'un mort portait reste là ; son héritier vient le chercher", async () => {
   const m = creerMonde(), soc = m.societe;
   while (m.horloge.t < D * 0.45) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  const h = m.habitants.find((x) => !x.fiche.mort && x.fiche.conjoint && x.fiche.bourse > 20 && x.p.role !== 'noblesse')!;
+  const h = m.habitants.find((x) => !x.fiche.mort && x.fiche.conjoint && x.fiche.bourse > 20 && !estNoble(x.p))!;
   const conj = m.habitants.find((x) => x.p.id === h.fiche.conjoint)!;
   const b0 = h.fiche.bourse, c0 = conj.fiche.bourse;
   h.fiche.mort = true; h.vie.cause = 'violence';
@@ -254,14 +231,14 @@ it('le roi est au-dessus des lois dans son royaume (pas ailleurs)', async () => 
   m.joueur.x = roi.x + 0.2; m.joueur.y = roi.y;
   devenir(m, 'roi', 'plaines');
   // Un garde des plaines, juste à côté, qui regarde le joueur : il voit l'agression.
-  const g = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde' && h.intention?.sorte !== 'dort')!;
+  const g = m.habitants.find((h) => !h.fiche.mort && h.p.royaume === 'plaines' && h.p.role === 'garde' && h.intention?.sorte !== 'dort')!;
   g.x = m.joueur.x + 0.3; g.y = m.joueur.y; g.chemin = []; g.regard = [-1, 0];
   crime(m, 'joueur', 'agression', [m.joueur.x, m.joueur.y]);
   for (let k = 0; k < 30; k++) unPas(m, 0.5);
   expect(m.joueur.fiche.etoiles.plaines ?? 0).toBe(0);
   // Dans le port, il n'est pas roi : recherché comme tout le monde.
   // (Un garde éveillé : depuis déc. 2026, certains font le quart de nuit et dorment le jour.)
-  const gp = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'port' && h.p.grade === 'garde' && h.intention?.sorte !== 'dort')!;
+  const gp = m.habitants.find((h) => !h.fiche.mort && h.p.royaume === 'port' && h.p.role === 'garde' && h.intention?.sorte !== 'dort')!;
   m.joueur.x = gp.x - 0.3; m.joueur.y = gp.y; gp.chemin = []; gp.regard = [-1, 0];
   crime(m, 'joueur', 'agression', [m.joueur.x, m.joueur.y]);
   for (let k = 0; k < 30; k++) unPas(m, 0.5);
@@ -275,7 +252,7 @@ it("arrêté, on perd tout ce qu'on porte ; une maison d'un autre est fermée la
   const { porteFermee, interditAuJoueur } = await import('../src/sim/joueur');
   const m = creerMonde();
   while (m.horloge.t < D * 0.42) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  const g = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'plaines')!;
+  const g = m.habitants.find((h) => !h.fiche.mort && estGarde(h.p) && h.p.royaume === 'plaines')!;
   m.joueur.fiche.bourse = 50; ajouter(m.joueur.fiche.sac, 'buche', 3);
   const avant = g.eco.pour?.tresor_plaines ?? 0;
   console.log(cachot(m, 'plaines', g));

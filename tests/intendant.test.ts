@@ -98,11 +98,11 @@ it("le savoir du rôle : devenir intendant, capitaine ou tavernier remplit le ca
   expect(texte()).toMatch(/avec 100, on paie 28/);
   expect(texte()).toMatch(/l'intendant : toi/);
   expect(prochainesEtapes(m).some((e) => e.titre === 'Prochain impôt : jour 5, 19 h')).toBe(true);
-  const pl = (role: string, grade: string | null) => m.societe.places.find((p) => p.role === role && p.royaume === 'plaines' && (grade === null || p.grade === grade))!;
+  const pl = (role: string) => m.societe.places.find((p) => p.role === role && p.royaume === 'plaines')!;
   devenir(m, 'capitaine', 'plaines'); avancer(m, 1, 0, 0);
-  expect(c.savoirs.get('caserne:plaines')!.lignes[0]).toContain('capitaine toi');
+  expect(c.savoirs.get('caserne:plaines')!.lignes[0]).toContain('le capitaine : toi');
   expect(c.savoirs.has('intendance:plaines')).toBe(true);
   const liens = c.liens.size;
-  donnerPlaceAuJoueur(m.societe, pl('tavernier', null)); avancer(m, 1, 0, 0);
+  donnerPlaceAuJoueur(m.societe, pl('tavernier')); avancer(m, 1, 0, 0);
   expect(c.liens.size).toBeGreaterThan(liens);
 });

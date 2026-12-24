@@ -2,6 +2,7 @@
 // Le joueur voit autour de lui (l'écran, un peu agrandi) ; un PNJ voit un cercle DEVANT lui, dont il est le bord, et dont
 // le diamètre est la moitié de la vue du joueur : rien dans son dos. Les murs et la roche coupent la vue.
 // Trois portées (décidé) : réduite (la nuit, la forêt noire), normale, grande (les points de vue).
+import { estGarde } from './capacites';
 import type { Habitant } from './habitants';
 import type { Monde } from './monde';
 import { REGLAGES } from './reglages';
@@ -87,7 +88,7 @@ export function quiEstDevant(m: Monde, portee: number, devantSeulement = false):
 /** Un garde en hauteur (une tour, un guet, un point de vue) qui voit le joueur (déc. 2026 : l'œil du HUD). */
 export function gardeEnHauteurQuiVoit(m: Monde): Habitant | null {
   for (const h of m.habitants) {
-    if (h.p.role !== 'garde' || !m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - h.x, p.y - h.y) < REGLAGES.portees.pointDeVue)) continue;
+    if (!estGarde(h.p) || !m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - h.x, p.y - h.y) < REGLAGES.portees.pointDeVue)) continue;
     if (pnjVoit(m, h, m.joueur.x, m.joueur.y)) return h;
   }
   return null;

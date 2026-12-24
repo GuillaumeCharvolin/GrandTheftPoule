@@ -1,14 +1,14 @@
 // Le joueur dans un rôle de chef (décidé : « il le fait lui-même, dans le monde » ; « s'il ne fait rien, rien ne le fait à sa place »).
 // Ses décisions se prennent en allant voir quelqu'un : roi, il parle à son capitaine (la guerre, la paix, les raids), à son intendant
 // (l'impôt, les chantiers), à un banni (le pardon) ; capitaine, il parle à ses gardes (les raids).
-import { estCapitaine, estRoi } from './capacites';
+import { estCapitaine, estRoi, estGarde, estNoble, estBandit, estChef } from './capacites';
 import { CAMPS_DE_LA_CARTE, nomDuCamp } from './lieux';
 import type { Habitant } from './habitants';
 import type { Monde } from './monde';
 import { enGuerre, declarer, partir, troupePossible, proposerLaPaix, royaumeDeLaPoule, roiDe, treveJusqua, usureDe, gardesDe, ROYAUMES_EN_GUERRE, type But } from './guerre';
 import { batir, projetsDuRoi } from './societe/pouvoir';
 import { ageDe, annonces, choisitLeJoueur, donnerPlaceAuJoueur, perdreSaPlace, personne, prendrePlace } from './societe';
-import { noter as noterSociete } from './societe/commun';
+import { type Annonce, CHOIX, NOMS_ROLES, noter as noterSociete } from './societe/commun';
 import { acte } from './relations';
 import { armurerieDe } from './economie';
 import { compter } from './objets';
@@ -33,7 +33,7 @@ const CAMPS: Record<string, string> = Object.fromEntries(CAMPS_DE_LA_CARTE.map((
 /** Ce que le joueur peut ordonner à cette personne. */
 export function ordresPour(m: Monde, h: Habitant): Ordres[] {
   const pl = m.joueur.place?.place, res: Ordres[] = [];
-  if (pl?.role === 'bandit') return pl.grade === 'chef' && pl.camp ? ordresDuChefDeBande(m, h, pl.camp) : [];
+  if (pl && estBandit(pl)) return estChef(pl) && pl.camp ? ordresDuChefDeBande(m, h, pl.camp) : [];
   if (!pl || h.p.royaume !== pl.royaume) return res;
   const r = pl.royaume, roi = estRoi(pl), capitaine = estCapitaine(pl);
   const jour = lireHeure(m.horloge).jour, soc = m.societe;
@@ -45,7 +45,7 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
           faire: () => { declarer(m, r, x, `le roi (toi) l'a décidé`); return `C'est la guerre contre ${x}.`; } }) });
   }
   // Le roi au capitaine, ou le capitaine à un de ses gardes : les raids.
-  if ((roi && estCapitaine(h.p)) || (capitaine && h.p.role === 'garde')) {
+  if ((roi && estCapitaine(h.p)) || (capitaine && estGarde(h.p))) {
     const choix: Ordre[] = [];
     const deja = soc.guerre.raids.some((x) => x.de === r) ? 'une troupe est déjà partie' : null;
     // Combien partiraient (après les tests de la V2 : on ne le savait pas avant d'ordonner).
@@ -61,7 +61,7 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
     res.push({ texte: '⚔ Ordonner un raid', choix });
   }
   // Le capitaine à un de ses gardes : combien de gardes peuvent escorter les marchands à la fois (décidé, déc. 2026).
-  if (capitaine && h.p.role === 'garde') {
+  if (capitaine && estGarde(h.p)) {
     const n = gardesDe(m, r).length, actuel = soc.escortesDuCapitaine?.[r];
     const choix = (k: number | undefined, texte: string): Ordre => ({ texte: `${texte}${actuel === k ? ' ✓' : ''}`, raison: null,
       faire: () => { soc.escortesDuCapitaine ??= {}; if (k === undefined) delete soc.escortesDuCapitaine[r]; else soc.escortesDuCapitaine[r] = k; return k === 0 ? 'Plus aucun garde n\'escorte les marchands.' : `Les gardes escortent les marchands qui les paient${k === undefined ? '' : ` (${k} à la fois au plus)`}.`; } });
@@ -78,19 +78,22 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
       faire: () => { batir(soc, m.economie, m.horloge, r, p, 'le roi (toi)'); return `Le chantier s'ouvre : ${p.c.nom}. Il embauchera des journaliers à la louée.`; } })) });
   }
   // Celui qui choisit pour une place, c'est le joueur (capitaine, roi, tavernier…) : il va trouver quelqu'un et lui donne la place (décidé).
-  const aDonner = annonces(soc, r, jour).filter((x) => x.sorte === 'place' && x.place && choisitLeJoueur(soc, x.place));
+  // (Le capitaine se choisit parmi les gardes : sa place ne s'annonce pas.)
+  const aDonner = [...annonces(soc, r, jour), ...soc.places.filter((p) => !p.titulaire && p.royaume === r && CHOIX[p.role]?.parmi === h.p.role).map((p): Annonce => ({ sorte: 'place', royaume: r, prix: 0, place: p, texte: NOMS_ROLES[p.role] }))]
+    .filter((x) => x.sorte === 'place' && x.place && choisitLeJoueur(soc, x.place));
+  const peutLAvoir = (x: Annonce) => (CHOIX[x.place!.role]?.parmi ? true : x.place!.role === 'chevalier' ? !estNoble(h.p) && ageDe(h, m.horloge) >= REGLAGES.vie.ageAdulte : candidat);
   const candidat = h.p.role === 'journalier' && ageDe(h, m.horloge) >= REGLAGES.vie.ageAdulte && present(h, m.horloge.t);
-  if (aDonner.length && (candidat || aDonner.some((x) => x.place!.role === 'noblesse' && h.p.role !== 'noblesse' && ageDe(h, m.horloge) >= REGLAGES.vie.ageAdulte)))
-    res.push({ texte: '📋 Lui donner une place', choix: aDonner.filter((x) => candidat || x.place!.role === 'noblesse').map((x): Ordre => {
-      const pl = x.place!, garde = pl.role === 'garde';
+  if (aDonner.some(peutLAvoir))
+    res.push({ texte: '📋 Lui donner une place', choix: aDonner.filter(peutLAvoir).map((x): Ordre => {
+      const pl = x.place!, garde = estGarde(pl);
       const sansArme = garde && compter(h.fiche.sac, 'arme') === 0 && !((armurerieDe(m.economie, r)?.stock.arme ?? 0) > 0);
-      return { texte: `${x.texte}${pl.grade ? ` (${pl.grade})` : ''}`, raison: sansArme ? 'il lui faut une épée (l’armurerie est vide)' : garde && ageDe(h, m.horloge) < REGLAGES.vie.ageGarde ? 'trop jeune pour la garde' : null,
+      return { texte: `${x.texte}`, raison: sansArme ? 'il lui faut une épée (l’armurerie est vide)' : garde && ageDe(h, m.horloge) < REGLAGES.vie.ageGarde ? 'trop jeune pour la garde' : null,
         faire: () => {
           const avant = soc.places.find((p) => p.titulaire === h.p.id);
           if (avant) { avant.titulaire = null; avant.libreDepuis = jour; }
           prendrePlace(soc, m.economie, m.habitants, h, pl);
           acte(soc.relations, personne(h), moi(m), REGLAGES.relations.livrer, 'tu lui as donné une place', 'livrer');
-          noterSociete(soc, m.horloge, `le naufragé (${pl.royaume}) donne à ${h.p.prenom} ${h.p.nom} la place : ${x.texte}${pl.grade ? ` (${pl.grade})` : ''}`);
+          noterSociete(soc, m.horloge, `le naufragé (${pl.royaume}) donne à ${h.p.prenom} ${h.p.nom} la place : ${x.texte}`);
           return `Tu donnes à ${h.p.prenom} la place : ${x.texte}.`;
         } };
     }) });
@@ -108,7 +111,7 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
 /** Le chef de bande (décidé, 24/12) : il choisit le lieu et ceux qui viennent, en allant leur parler ; il recrute de la même façon. */
 function ordresDuChefDeBande(m: Monde, h: Habitant, camp: string): Ordres[] {
   const soc = m.societe, e = soc.embuscades.find((x) => x.camp === camp), { heure } = lireHeure(m.horloge), B = REGLAGES.bandes;
-  if (h.p.role === 'bandit' && h.p.maison === camp) {
+  if (estBandit(h.p) && h.p.maison === camp) {
     const non = heure < REGLAGES.agenda.embuscades.heure ? `trop tôt : à partir de ${REGLAGES.agenda.embuscades.heure} h` : heure >= B.fin ? "trop tard : plus personne ne passe aujourd'hui"
       : e?.membres.includes(h.p.id) ? `${pronom(h.p)} en est déjà (${e.nom})` : null;
     return [{ texte: '🗡 L’emmener en embuscade', choix: lieuxDEmbuscade(m, camp).map((l): Ordre => ({
@@ -135,7 +138,7 @@ export function devenir(m: Monde, role: 'roi' | 'capitaine', r: string): string 
   const pl = m.societe.places.find((p) => (role === 'roi' ? estRoi(p) : estCapitaine(p)) && p.royaume === r);
   if (!pl) return `Pas de ${role} ici.`;
   const avant = m.habitants.find((h) => h.p.id === pl.titulaire);
-  if (avant) avant.p.grade = role === 'roi' ? 'chevalier' : 'garde';
+  if (avant) avant.p.role = role === 'roi' ? 'chevalier' : 'garde';
   donnerPlaceAuJoueur(m.societe, pl, role === 'roi' ? `le trône (${r})` : undefined);
   return `Triche : tu es ${role} (${r}).`;
 }

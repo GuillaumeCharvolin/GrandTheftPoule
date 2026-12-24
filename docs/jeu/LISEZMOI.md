@@ -27,7 +27,7 @@ Le jeu est un graphe : un système en touche d'autres. Pour travailler sur un sy
 | `pouvoir.md` | le roi, l'intendant (l'impôt), la paie, le capitaine (l'armurerie, les escortes), les marchands | `societe/pouvoir.ts`, `societe/intendance.ts`, `societe/escortes.ts` |
 | `loi.md` | les crimes, les témoins, les étoiles, les gardes, le vol, le combat, les monstres, à qui c'est, les contenants | `loi.ts`, `combat.ts`, `monstres.ts`, `propriete.ts`, `contenants.ts`, `reserves.ts` |
 | `bandes.md` | les bandits : le camp et son coffre, entrer, l'embuscade, le butin, le chef et le duel | `bandes.ts`, `embuscades.ts`, `garder.ts` |
-| `poule-cour.md` | la poule aux œufs d'or, l'usure, la cour (adoubement, mariage, succession) | `poule.ts`, `cour.ts` |
+| `poule-cour.md` | la poule aux œufs d'or, l'usure, la cour (adoubement, mariage, vote) | `poule.ts`, `cour.ts` |
 | `guerre.md` | les rois, la guerre, les raids, les prisonniers, la paix | `guerre.ts` |
 | `joueur.md` | ce que fait le joueur, ses rôles et ses ordres, l'interface, la triche, la sauvegarde, les scénarios | `joueur.ts`, `ordres.ts`, `sauvegarde.ts`, `scenarios.ts`, `src/game/` |
 | (`docs/bots/LISEZMOI.md`) | les joueurs automatiques : ils jouent les routes avec les gestes du joueur et écrivent leurs ressentis | `src/bots/` |

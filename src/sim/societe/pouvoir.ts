@@ -1,6 +1,6 @@
 // Le pouvoir et le commerce : les chantiers, les marchands et l'ardoise, ce qu'on porte aux coffres, la réserve de la garde.
 import { accord, pronom } from '../mots';
-import { estCapitaine, payeParLeTresor, estRoi } from '../capacites';
+import { estCapitaine, payeParLeTresor, estRoi, estGarde, estNoble } from '../capacites';
 import { ROYAUMES_DE_LA_CARTE, siegeDe } from '../lieux';
 import { confier, finir } from '../cerveau';
 import { type Pnj } from '../donnees';
@@ -43,9 +43,9 @@ export function projetsDuRoi(soc: Societe, habitants: Habitant[], eco: Economie,
   if (casse) res.push({ c: { royaume: r, sorte: 'ouvrage', nom: `réparer ${casse.nom}`, lieu: casse.id, payeur: `roi:${r}`, point: soc.placeur.praticable(casse.point, 2) }, pourquoi: "un raid l'a cassé" });
   // Des bras sans place : une place de plus, là où l'on nourrit le royaume (le métier le plus nombreux qui récolte de quoi manger).
   const metiers = ['fermier', 'pêcheur', 'berger', 'meunier', 'herboriste', 'tisserand'];
-  const modele = metiers.map((role) => soc.places.find((p) => p.royaume === r && p.role === role && !p.grade)).find(Boolean);
+  const modele = metiers.map((role) => soc.places.find((p) => p.royaume === r && p.role === role)).find(Boolean);
   if (modele) {
-    const tr = soc.placeur.travail({ id: `chantier_${r}`, prenom: '', nom: '', genre: 'H', age: 30, royaume: r as Pnj['royaume'], lieu: '', role: modele.role, grade: null, maison: '', travail: modele.travail, richesse: '', oeufs: 0, outil: 0 }, soc.plage);
+    const tr = soc.placeur.travail({ id: `chantier_${r}`, prenom: '', nom: '', genre: 'H', age: 30, royaume: r as Pnj['royaume'], lieu: '', role: modele.role, maison: '', travail: modele.travail, richesse: '', oeufs: 0, outil: 0 }, soc.plage);
     res.push({ c: { royaume: r, sorte: 'place', nom: `${NOMS_ROLES[modele.role] ?? modele.role} de plus`, role: modele.role, travail: modele.travail, payeur: `roi:${r}`, point: tr?.points[0] ?? soc.plage }, pourquoi: journaliers > libres ? `${journaliers} journaliers pour ${libres} places` : 'des bras de plus' });
   }
   // Agrandir une maison du royaume (à vendre), pour les familles.
@@ -96,7 +96,7 @@ export function finirChantier(soc: Societe, habitants: Habitant[], eco: Economie
     const b = eco.boutiques.find((x) => x.id === c.lieu);
     if (b) b.palier = Math.min(b.palierDepart ?? 1, (b.palier ?? 1) + 1);
   } else if (c.sorte === 'place' && c.role) {
-    soc.places.push({ id: soc.places.length + 1000 + c.id, royaume: c.royaume, role: c.role, grade: null, travail: c.travail ?? null, logement: null, camp: null, titulaire: null, libreDepuis: jour });
+    soc.places.push({ id: soc.places.length + 1000 + c.id, royaume: c.royaume, role: c.role, travail: c.travail ?? null, logement: null, camp: null, titulaire: null, libreDepuis: jour });
   }
   // Ses commandes de l'ardoise s'effacent (l'or mis de côté revient d'abord à la caisse).
   for (const x of soc.ardoise.commandes.filter((y) => y.boutique === c.boutique)) { const h = habitants.find((o) => o.p.id === x.preneur); if (h) h.vie.commande = null; if (x.preneur === 'joueur') soc.ardoise.ratesDuJoueur.push(`annulée : ${c.boutique.nom} est fini`); retirerCommande(soc.ardoise, x); }
@@ -151,8 +151,8 @@ export function reserveDeLaGarde(soc: Societe, habitants: Habitant[], eco: Econo
     const reserve = soc.places.filter((p) => p.reserve && p.royaume === r);
     const cap = vivants(habitants).find((h) => estCapitaine(h.p) && h.p.royaume === r);
     if (eco.tresors[r] >= G.tresorPourRecruter && reserve.length < G.reserveMax) {
-      const caserne = soc.places.find((p) => p.role === 'garde' && p.royaume === r && p.logement)?.logement ?? null;
-      soc.places.push({ id: soc.places.length + 5000, royaume: r, role: 'garde', grade: 'recrue', travail: 'caserne', logement: caserne, camp: null, titulaire: null, libreDepuis: lireHeure(horloge).jour, reserve: true });
+      const caserne = soc.places.find((p) => estGarde(p) && p.royaume === r && p.logement)?.logement ?? null;
+      soc.places.push({ id: soc.places.length + 5000, royaume: r, role: 'garde', travail: 'caserne', logement: caserne, camp: null, titulaire: null, libreDepuis: lireHeure(horloge).jour, reserve: true });
       noter(soc, horloge, `${cap ? `le capitaine ${cap.p.prenom}` : 'le royaume'} (${r}) recrute un garde de réserve (le trésor le permet)`);
     } else if (eco.tresors[r] < G.tresorPourRenvoyer && reserve.length) {
       const p = reserve[reserve.length - 1];
@@ -167,10 +167,10 @@ export function reserveDeLaGarde(soc: Societe, habitants: Habitant[], eco: Econo
  *  jours quitte sa place (et redevient journalier) ; sa place reste, on la reprendra quand le trésor le permettra. */
 export function quittentFauteDePaie(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
   for (const h of vivants(habitants)) {
-    if (h.eco.impaye < REGLAGES.garde.joursSansPaie || h.p.role !== 'garde' || h.p.grade === 'capitaine') continue;
+    if (h.eco.impaye < REGLAGES.garde.joursSansPaie || !estGarde(h.p) || estCapitaine(h.p)) continue;
     const p = soc.places.find((x) => x.titulaire === h.p.id);
     if (!p) continue;
-    quitterSaPlace(soc, habitants, eco, horloge, h, `${nom(h)} quitte la garde (${h.p.royaume}) : le trésor ne ${il(h) === 'elle' ? "l'" : 'le '}paie plus depuis ${h.eco.impaye} jours`);
+    quitterSaPlace(soc, habitants, eco, horloge, h, `${nom(h)} quitte la garde (${h.p.royaume}) : le trésor ne ${il(h) === 'elle' ? 'la' : 'le'} paie plus depuis ${h.eco.impaye} jours`);
     h.eco.impaye = 0;
   }
 }
@@ -224,7 +224,7 @@ export function tombesDuRoyaume(soc: Societe, habitants: Habitant[], eco: Econom
   const porte = (h: Habitant) => h.eco.pour?.[idDuTresor(h.p.royaume)] ?? 0;
   for (const h of habitants) {
     // (Celui qui n'est plus intendant rend ce qu'il porte encore ; le roi, lui, y vit.)
-    if (h.p.role === 'noblesse' || !porte(h) || h.vie.mission || h.fiche.mort) continue;
+    if (estNoble(h.p) || !porte(h) || h.vie.mission || h.fiche.mort) continue;
     const b = soc.placeur.t.batiments.find((x) => x.ref === TRESORS[h.p.royaume]);
     if (b) h.vie.mission = confier('tresor', soc.placeur.praticable(b.porte, 2), [8, 22], { activite: 'porte de l\'or au trésor', bulle: '💰', raison: `Quand ${pronom(h.p)} porte de l'or pour le royaume · Alors ${pronom(h.p)} va le déposer au trésor` });
   }

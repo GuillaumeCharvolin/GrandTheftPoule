@@ -1,4 +1,5 @@
 // La bande (le gros lot, 24/12) : le coffre commun, ce qu'on garde, l'appel du chef, le butin, le duel, les traits.
+import { estChef } from '../src/sim/capacites';
 import { expect, it } from 'vitest';
 import { lent } from './lent';
 import { avancer, creerMonde, unPas, type Monde } from '../src/sim/monde';
@@ -18,7 +19,7 @@ import { unVolDePlus } from '../src/sim/traits';
 const D = REGLAGES.dureeJournee, respirer = () => new Promise((r) => setTimeout(r, 0));
 const jusqua = async (m: Monde, jour: number, heure: number) => { while (m.horloge.t < (jour - 1 + heure / 24) * D) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); } };
 const CAMP = 'camp_lac';
-const chefDe = (m: Monde, camp = CAMP) => m.habitants.find((h) => !h.fiche.mort && h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === camp)!;
+const chefDe = (m: Monde, camp = CAMP) => m.habitants.find((h) => !h.fiche.mort && estChef(h.p) && h.p.maison === camp)!;
 const coffre = (m: Monde, camp = CAMP) => m.economie.coffres.find((b) => b.id === camp)!;
 /** Le joueur entre dans la bande, et se tient près du coffre. */
 function entrer(m: Monde): void {
@@ -107,7 +108,7 @@ it('le duel : qui tombe perd sa place (ou la vie, une fois sur dix) ; ce n’est
   expect(defierLeChef(m, h)).toContain('relève'); expect(m.duel).toBeTruthy();
   h.fiche.pv = 1; m.joueur.dernierCoup = -99;
   expect(frapper(m)).toContain('Tu es le chef');
-  expect(m.duel).toBeNull(); expect(m.joueur.place?.place.grade).toBe('chef'); expect(m.societe.loi.stats.crimes).toBe(crimes);
+  expect(m.duel).toBeNull(); expect(m.joueur.place?.place.role).toBe('chef de bande'); expect(m.societe.loi.stats.crimes).toBe(crimes);
   expect(m.societe.places.filter((p) => p.titulaire === 'joueur').length).toBe(1);
-  if (!h.fiche.mort) { expect(h.p.grade).toBe('bandit'); expect(avisDe(m.societe.relations, h.p.id, 'joueur')).toBeLessThan(0); }
+  if (!h.fiche.mort) { expect(h.p.role).toBe('bandit'); expect(avisDe(m.societe.relations, h.p.id, 'joueur')).toBeLessThan(0); }
 }, 60_000);

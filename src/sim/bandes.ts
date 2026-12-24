@@ -2,6 +2,7 @@
 // souffrent pas de la faim. La souffrance mène aux bandes ; un bandit qui a de quoi s'installer revient (décidé). On n'y entre que si le
 // chef vous veut (le choix de toute place : `societe/places.ts`) ; on prend sa place en le battant en duel. Les gardes arrêtent les
 // bandits recherchés qu'ils voient. (Les embuscades : `embuscades.ts`.)
+import { payeParLeTresor, estGarde, estBandit, estChef } from './capacites';
 import { accord, pronom } from './mots';
 import { nom, peutAgir, type Habitant } from './habitants';
 import { arreter, estKo, forceDe, noter } from './loi';
@@ -25,22 +26,22 @@ const vivants = (m: Monde) => m.habitants.filter((h) => !h.fiche.mort);
 const parId = (m: Monde, id: string) => m.habitants.find((h) => h.p.id === id);
 
 /** Le chef d'une bande (sa place : lui, ou le joueur). */
-const placeDuChef = (m: Monde, camp: string): Place | undefined => m.societe.places.find((p) => p.role === 'bandit' && p.grade === 'chef' && p.camp === camp);
+const placeDuChef = (m: Monde, camp: string): Place | undefined => m.societe.places.find((p) => estChef(p) && p.camp === camp);
 
 /** Pourquoi le chef ne veut pas de quelqu'un dans sa bande (ou rien, s'il en veut) : ses traits, sa force, ce que le chef pense de lui
  *  (décidé, 24/12 : la même règle pour les PNJ affamés et pour le joueur). */
 export function refusDuChef(m: Monde, camp: string, c: Candidat): string | null {
-  if (vivants(m).filter((y) => y.p.role === 'bandit' && y.p.maison === camp).length + (campDuJoueur(m) === camp ? 1 : 0) >= B.couchages) return 'le camp est plein';
+  if (vivants(m).filter((y) => estBandit(y.p) && y.p.maison === camp).length + (campDuJoueur(m) === camp ? 1 : 0) >= B.couchages) return 'le camp est plein';
   const { note, contre } = noteDuChef(m.societe, camp, c);
   return note >= 0 ? null : `le chef ne veut pas ${c === 'joueur' ? 'de toi' : pronom(c.p) === 'elle' ? "d'elle" : 'de lui'} (${contre.join(', ') || 'rien ne plaide pour'})`;
 }
 
 /** Une place de bandit libre dans ce camp (on en ajoute une s'il le faut : un camp a plus de couchages que de bandits). */
 function placeAuCamp(m: Monde, camp: string): Place {
-  const soc = m.societe, libre = soc.places.find((p) => p.role === 'bandit' && p.camp === camp && p.grade === 'bandit' && !p.titulaire);
+  const soc = m.societe, libre = soc.places.find((p) => p.camp === camp && p.role === 'bandit' && !p.titulaire);
   if (libre) return libre;
-  const modele = m.habitants.find((x) => x.p.role === 'bandit' && x.p.maison === camp);
-  const pl: Place = { id: soc.places.length + 9000, royaume: 'hors', role: 'bandit', grade: 'bandit', travail: modele?.p.travail ?? soc.places.find((p) => p.camp === camp)?.travail ?? null, logement: null, camp, titulaire: null, libreDepuis: 0 };
+  const modele = m.habitants.find((x) => estBandit(x.p) && x.p.maison === camp);
+  const pl: Place = { id: soc.places.length + 9000, royaume: 'hors', role: 'bandit', travail: modele?.p.travail ?? soc.places.find((p) => p.camp === camp)?.travail ?? null, logement: null, camp, titulaire: null, libreDepuis: 0 };
   soc.places.push(pl);
   return pl;
 }
@@ -70,7 +71,7 @@ export function rejoindreLaBande(m: Monde, chef: Habitant): string {
 export function misere(m: Monde): void {
   const soc = m.societe;
   for (const h of quiPeuventAgir(m.habitants, m.horloge.t)) {
-    if (['bandit', 'noblesse', 'garde', 'intendant'].includes(h.p.role) || ageDe(h, m.horloge) < REGLAGES.vie.ageCouple || maisonA(soc, h.p.id) || h.fiche.conjoint) continue;
+    if (estBandit(h.p) || payeParLeTresor(h.p) || ageDe(h, m.horloge) < REGLAGES.vie.ageCouple || maisonA(soc, h.p.id) || h.fiche.conjoint) continue;
     const seuil = B.joursDeFaim * (a(h.fiche.traits, 'honnête') ? B.honnete : a(h.fiche.traits, 'sans scrupules') ? B.sansScrupules : 1);
     if (h.fiche.joursAffame < seuil || h.fiche.bourse >= B.sansLeSou) continue;
     const loin = (c: string) => { const b = m.economie.coffres.find((x) => x.id === c); return b ? Math.hypot(b.point[0] - h.x, b.point[1] - h.y) : Infinity; };
@@ -86,7 +87,7 @@ export function misere(m: Monde): void {
 export function retours(m: Monde): void {
   const soc = m.societe, jour = lireHeure(m.horloge).jour;
   for (const h of quiPeuventAgir(m.habitants, m.horloge.t)) {
-    if (h.p.role !== 'bandit' || h.p.grade === 'chef') continue;
+    if (!estBandit(h.p) || estChef(h.p)) continue;
     // Celui que la misère a amené revient vite (de quoi tenir quelques nuits, ou après quelques semaines) ; le bandit de toujours, seulement riche.
     const venuParMisere = h.vie.bandeDepuis !== undefined;
     if (venuParMisere ? h.fiche.bourse < B.retour && jour - h.vie.bandeDepuis! < B.retourApres : h.fiche.bourse < B.retourRiche) continue;
@@ -103,7 +104,7 @@ export function retours(m: Monde): void {
  *  sauf si le bandit y est déjà (on l'y attaque : il se défend). */
 export function lacherAuxPortes(m: Monde): void {
   for (const h of m.habitants) {
-    const qui = h.p.role === 'bandit' && !h.fiche.mort ? h.vie.reaction?.suit?.qui : undefined;
+    const qui = estBandit(h.p) && !h.fiche.mort ? h.vie.reaction?.suit?.qui : undefined;
     if (!qui) continue;
     const p = qui === 'joueur' ? m.joueur : m.habitants.find((x) => x.p.id === qui);
     if (p && endroit(p.x, p.y).royaume && !endroit(h.x, h.y).royaume) h.vie.reaction = null;
@@ -115,10 +116,10 @@ export function lacherAuxPortes(m: Monde): void {
 export function arrestations(m: Monde): void {
   const t = m.horloge.t;
   for (const b of quiPeuventAgir(m.habitants, t)) {
-    if (b.p.role !== 'bandit') continue;
+    if (!estBandit(b.p)) continue;
     const r = Object.keys(b.fiche.etoiles).find((x) => b.fiche.etoiles[x] > 0);
     if (!r) continue;
-    const gardes = m.habitants.filter((g) => g.p.role === 'garde' && g.p.royaume === r && peutAgir(g, t) && !g.vie.mission?.loin
+    const gardes = m.habitants.filter((g) => estGarde(g.p) && g.p.royaume === r && peutAgir(g, t) && !g.vie.mission?.loin
       && Math.hypot(g.x - b.x, g.y - b.y) < REGLAGES.portee.grande && voitOuSent(m, g, b.x, b.y));
     if (!gardes.length) continue;
     // (Après les tests de la V1 : un vrai combat.) Les gardes ne s'y jettent que s'ils sont les plus forts.
@@ -153,12 +154,12 @@ export function defierLeChef(m: Monde, chef: Habitant): string {
   duelAvecLeJoueur(m, chef, { camp: chef.p.maison, chef: chef.p.id, rival: 'joueur', jusqua: finDuDuel(m) });
   return `⚔ ${chef.p.prenom} relève le défi ! (Espace : frapper) Qui tombe a perdu.`;
 }
-/** Le lieutenant ambitieux qui n'aime guère son chef et se croit plus fort le défie (à l'agenda) ; le chef joueur, il vient le trouver. */
+/** Le bandit ambitieux qui n'aime guère son chef et se croit plus fort le défie (à l'agenda) ; le chef joueur, il vient le trouver. */
 export function defis(m: Monde): void {
   if (m.duel) return;
   const t = m.horloge.t;
   for (const h of quiPeuventAgir(m.habitants, t)) {
-    if (h.p.role !== 'bandit' || h.p.grade !== 'lieutenant' || !a(h.fiche.traits, 'ambitieux') || h.vie.mission || h.vie.reaction) continue;
+    if (h.p.role !== 'bandit' || !a(h.fiche.traits, 'ambitieux') || h.vie.mission || h.vie.reaction) continue;
     const id = placeDuChef(m, h.p.maison)?.titulaire, chef = id ? parId(m, id) : undefined;
     if (!id || avisDe(m.societe.relations, h.p.id, id) >= REGLAGES.relations.paliers.ami) continue;
     if (id === 'joueur') {
@@ -182,7 +183,7 @@ function repondreAuDefi(m: Monde, h: Habitant, seBat: boolean): string {
   changerDeChef(m, d, h.p.id, 'joueur');
   return `Tu laisses la place : ${h.p.prenom} est le chef.`;
 }
-/** Le joueur répond à qui est venu le trouver (le chef, pour une embuscade ; un lieutenant, pour un duel). */
+/** Le joueur répond à qui est venu le trouver (le chef, pour une embuscade ; un de ses hommes, pour un duel). */
 export function repondreDemande(m: Monde, oui: boolean): string {
   const d = m.demande, h = d && parId(m, d.qui);
   m.demande = null;
@@ -195,7 +196,7 @@ export function avancerDuel(m: Monde): void {
   const t = m.horloge.t, f = m.joueur.fiche;
   if (m.demande) { const h = parId(m, m.demande.qui); if (!h || !peutAgir(h, t) || h.vie.reaction?.cible || f.koJusqua !== null || f.prisonnier || f.mort) m.demande = null; }
   for (const h of m.habitants) if (h.vie.mission?.sorte === 'defi') {
-    if (!peutAgir(h, t) || f.koJusqua !== null || f.prisonnier || m.joueur.place?.place.grade !== 'chef') { finir(h, 'defi'); continue; }
+    if (!peutAgir(h, t) || f.koJusqua !== null || f.prisonnier || !(m.joueur.place?.place && estChef(m.joueur.place.place))) { finir(h, 'defi'); continue; }
     if (!m.demande && Math.hypot(h.x - m.joueur.x, h.y - m.joueur.y) < REGLAGES.portees.mainPropre) m.demande = { sorte: 'defi', qui: h.p.id };
   }
   const d = m.duel;
@@ -227,7 +228,7 @@ function changerDeChef(m: Monde, d: Duel, gagnant: string, perdant: string): voi
   const asseoir = (id: string, pl: Place) => {
     const h = parId(m, id);
     if (h?.fiche.mort) { pl.titulaire = null; pl.libreDepuis = lireHeure(m.horloge).jour; }
-    else if (h) { pl.titulaire = id; h.p.grade = pl.grade; }
+    else if (h) { pl.titulaire = id; h.p.role = pl.role; }
     else donnerPlaceAuJoueur(soc, pl, `le camp (${nomDuCamp(d.camp)})`);
   };
   haut.titulaire = null; bas.titulaire = null;
@@ -238,6 +239,6 @@ function changerDeChef(m: Monde, d: Duel, gagnant: string, perdant: string): voi
 // Quand quelqu'un tombe : le garde emmène le recherché au cachot ; dans un duel, le vainqueur est le chef.
 quandIlTombe.push((m, x, y, issue) => {
   if (m.duel && [m.duel.chef, m.duel.rival].includes(x.p.id) && [m.duel.chef, m.duel.rival].includes(y.p.id)) { reglerLeDuel(m, x.p.id, y.p.id); return; }
-  if (issue === 'arreter' && x.p.role === 'garde') arreter(m, x, y, x.p.royaume);
+  if (issue === 'arreter' && estGarde(x.p)) arreter(m, x, y, x.p.royaume);
 });
 quandLeJoueurFaitTomber.push((m, y) => (enDuelAvecLeJoueur(m, y) ? reglerLeDuel(m, 'joueur', y.p.id) : ''));

@@ -1,5 +1,6 @@
 // La société : ses données (les maisons, les places, les annonces, les tournées), sa création, les premières relations
 // et les petits outils partagés par les places, les familles et le pouvoir.
+import { estBandit } from '../capacites';
 import { ROYAUMES_DE_LA_CARTE, taverneDe } from '../lieux';
 import type { Fiche } from '../fiche';
 import { type Pt } from '../geo';
@@ -28,9 +29,9 @@ export interface Maison {
   aVendreDepuis: number;
 }
 
-/** Une place : un rôle, un grade, un lieu de travail, un logement de fonction ; et qui l'occupe. */
+/** Une place : un rôle, un lieu de travail, un logement de fonction ; et qui l'occupe. */
 export interface Place {
-  id: number; royaume: string; role: string; grade: string | null; travail: string | null;
+  id: number; royaume: string; role: string; travail: string | null;
   logement: string | null; camp: string | null;
   titulaire: string | null;
   /** Depuis quand elle est libre (jour) : une place que personne ne prend voit son prix baisser. */
@@ -39,7 +40,7 @@ export interface Place {
   reserve?: boolean;
   /** Depuis quand on la tient (jour) : on laisse à quelqu'un le temps de faire ses preuves avant de le remplacer. */
   prisLe?: number;
-  /** Son dernier titulaire (pour la succession, le conjoint du roi mort). */
+  /** Son dernier titulaire, et son conjoint (le vote : leur famille a un avantage). */ veuf?: string | null;
   ancien?: string;
 }
 
@@ -112,12 +113,12 @@ export interface Societe {
   stats: { naissances: number; vieillesse: number; faim: number; couples: number; migrations: number; naufrages: number; places: number; maisons: number; parTerre: number; violence: number; bandits: number; retours: number; remplaces?: number };
 }
 
-/** Les échelles de grades (décidé : la chaise musicale, dans la garde, la noblesse et les bandes). La règle de l'utilisateur (24/12) : « 1 par grade, les
- *  grades sont des améliorations d'un rôle » ; l'intendance n'en a donc pas (un intendant par royaume ; le clerc est supprimé). */
-export const ECHELLES: Record<string, string[]> = {
-  garde: ['capitaine', 'sergent', 'garde', 'recrue'],
-  noblesse: ['roi', 'héritier', 'chevalier'],
-  bandit: ['chef', 'lieutenant', 'bandit'],
+/** Qui choisit pour un rôle, et parmi qui (décidé, 24/12 : plus de grades, une seule règle pour tous les rôles). `par` : celui qui choisit ;
+ *  sinon, un `vote` de ceux `parmi` qui l'on choisit (la cour, la bande). Un rôle absent d'ici est un métier : le tavernier choisit, parmi tous.
+ *  (Dans l'ordre où l'on nomme : le roi d'abord, il choisit son capitaine.) */
+export const CHOIX: Record<string, { par?: string; vote?: string; parmi?: string }> = {
+  roi: { vote: 'la cour', parmi: 'chevalier' }, chevalier: { par: 'roi' }, intendant: { par: 'roi' }, capitaine: { par: 'roi', parmi: 'garde' }, garde: { par: 'capitaine' },
+  'chef de bande': { vote: 'la bande', parmi: 'bandit' }, bandit: { par: 'chef de bande' },
 };
 
 export const TAVERNES: Record<string, string> = Object.fromEntries([...ROYAUMES_DE_LA_CARTE, 'hors'].map((r) => [r, taverneDe(r) ?? '']));
@@ -126,7 +127,7 @@ export const NOMS_ROLES: Record<string, string> = {
   fermier: 'un champ (fermier)', 'bûcheron': 'une coupe (bûcheron)', carrier: 'la carrière (carrier)', mineur: 'une fosse (mineur)',
   berger: 'un troupeau (berger)', 'pêcheur': 'un bateau (pêcheur)', meunier: 'un moulin (meunier)', herboriste: "l'herboristerie",
   tisserand: 'le tissage', tavernier: 'la taverne', outilleur: "l'atelier de l'outilleur", armurier: 'la forge',
-  marchand: 'un étal (marchand)', garde: 'la garde (recrue)', intendant: "l'intendance", noblesse: 'la noblesse (chevalier)',
+  marchand: 'un étal (marchand)', garde: 'la garde', capitaine: 'la place de capitaine', intendant: "l'intendance", chevalier: 'la noblesse (chevalier)',
 };
 
 /** Les noms de famille des naufragés (ils arrivent sans rien, pas même un nom d'ici). */
@@ -149,7 +150,7 @@ export function creerSociete(habitants: Habitant[], placeur: Placeur, plage: Pt,
     const p = h.p;
     if (p.role === 'journalier') continue;
     const m = maisons.find((x) => x.id === p.maison);
-    places.push({ id: places.length, royaume: p.royaume, role: p.role, grade: p.grade, travail: p.travail, logement: m?.fonction ? m.id : null, camp: p.role === 'bandit' ? p.maison : null, titulaire: p.id, libreDepuis: 0 });
+    places.push({ id: places.length, royaume: p.royaume, role: p.role, travail: p.travail, logement: m?.fonction ? m.id : null, camp: estBandit(p) ? p.maison : null, titulaire: p.id, libreDepuis: 0 });
   }
   const etatHasard = { graine };
   const hasard = faireHasard(etatHasard);

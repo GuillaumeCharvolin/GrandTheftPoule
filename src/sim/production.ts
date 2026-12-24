@@ -1,6 +1,7 @@
 // Ce que produit l'île : les recettes, qui récolte quoi, et ce que l'île consomme par jour (d'où la taille des boutiques et le stock
 // « normal » des marchés). Les rendements et les prix sont écrits À LA MAIN dans reglages.ts (décidé : un chiffre par métier, posé
 // une fois en raisonnant sur les besoins ; en jeu, récolte = rendement × outil × forme, sans lien avec ce qui se consomme).
+import { estGarde, estBandit } from './capacites';
 import { CAMPS_DE_LA_CARTE, ROYAUMES_DE_LA_CARTE } from './lieux';
 import { PNJ } from './donnees';
 import { OBJETS, type IdObjet } from './objets';
@@ -59,15 +60,15 @@ export const CUEILLETTE: IdObjet[] = ['herbes', 'lin'];
 // ─── Les besoins de l'île (au départ, d'après pnj.json) ───
 const vivants = PNJ;
 const combien = (f: (p: (typeof PNJ)[number]) => boolean) => vivants.filter(f).length;
-const popDe = (r: string) => combien((p) => p.royaume === r && p.role !== 'bandit');
-const banditsDe = (camp: string) => combien((p) => p.role === 'bandit' && p.maison === camp);
+const popDe = (r: string) => combien((p) => p.royaume === r && !estBandit(p));
+const banditsDe = (camp: string) => combien((p) => estBandit(p) && p.maison === camp);
 const nourrit = (id: IdObjet) => OBJETS[id].nourrit ?? 1;
 const recetteDe = (id: IdObjet) => Object.values(MODELES).flatMap((m) => m.recettes).find((r) => r.sortie === id);
 
 /** Ce qu'un royaume récolte lui-même. */
 function recolteLocale(r: string): Set<IdObjet> {
   const ici = new Set<IdObjet>();
-  for (const p of vivants) if (p.royaume === r && p.role !== 'bandit') for (const id of p.role === 'herboriste' ? CUEILLETTE : RECOLTE[p.role] ?? []) ici.add(id);
+  for (const p of vivants) if (p.royaume === r && !estBandit(p)) for (const id of p.role === 'herboriste' ? CUEILLETTE : RECOLTE[p.role] ?? []) ici.add(id);
   return ici;
 }
 /** Le meilleur repas qu'un royaume sait faire seul : une recette de ses cuisiniers dont il récolte tout, sinon ce qu'il récolte de mangeable. */
@@ -100,9 +101,9 @@ function demandeDuJour(): Partial<Record<IdObjet, number>> {
   plus('potion', B.potionsParJour);
   plus('besace', B.besacesParJour);
   // Les outils s'usent (tous ceux qui récoltent en ont un) ; les épées de la garde aussi.
-  const outilles = combien((p) => !!RECOLTE[p.role] && p.role !== 'journalier') + combien((p) => p.role === 'herboriste' || p.role === 'bandit');
+  const outilles = combien((p) => !!RECOLTE[p.role] && p.role !== 'journalier') + combien((p) => p.role === 'herboriste' || estBandit(p));
   plus('outil', (outilles * B.heuresDeTravail) / E.dureeOutil[1]);
-  plus('arme', combien((p) => p.role === 'garde') / E.joursParEpee);
+  plus('arme', combien((p) => estGarde(p)) / E.joursParEpee);
   return d;
 }
 
@@ -165,7 +166,7 @@ export function rendementALaMain(id: IdObjet): number {
 /** Ce qu'un habitant récolte à son travail : ce que son travail offre (le journalier : ce que le sol offre là), sinon ce que récolte son
  *  métier ; le bandit, ce que son camp récolte ; l'herboriste, sa cueillette. Une seule source, pour récolter, vendre, ranger. */
 export function recolteDe(h: { p: { role: string; maison: string }; travail: { recolte?: IdObjet } | null }): IdObjet[] {
-  if (h.p.role === 'bandit') return RECOLTE_BANDITS[h.p.maison] ?? [];
+  if (estBandit(h.p)) return RECOLTE_BANDITS[h.p.maison] ?? [];
   if (h.p.role === 'herboriste') return CUEILLETTE;
   return h.travail?.recolte ? [h.travail.recolte] : RECOLTE[h.p.role] ?? [];
 }

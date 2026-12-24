@@ -1,6 +1,6 @@
 # La poule aux œufs d'or, la cour
 
-**Code** : `poule.ts` (la poule : ponte, usure, vente, rachat, abandon, vol, la voir), `cour.ts` (hauts faits, adoubement, mariage, succession) ; la ponte : `economie.ts`.
+**Code** : `poule.ts` (la poule : ponte, usure, vente, rachat, abandon, vol, la voir), `cour.ts` (hauts faits, adoubement, mariage ; le vote : `nominations`, `societe/places.ts`) ; la ponte : `economie.ts`.
 **Réglages** : `economie.ponte`, `poule` (valeur, offre d'un roi, acceptation, récompense, usure, abandon), `cour.pourMariage`, `relations.paliers`.
 
 ## La poule
@@ -14,9 +14,9 @@
 
 ## La cour
 - **Les hauts faits** : retrouver la poule, vaincre un chef de bande.
-- **L'adoubement** : **un haut fait et l'appréciation du roi** (au moins « ami ») → chevalier (une place de chevalier libre, sinon une nouvelle). L'enfant adulte d'un noble reprend une place de chevalier vacante (provisoire). Le joueur roi adoube lui-même. **Devenir roi, par n'importe quel chemin** (la succession, la chaise musicale), est un haut fait.
+- **L'adoubement** : **un haut fait et l'appréciation du roi** (au moins « ami ») → chevalier (une place de chevalier libre, sinon une nouvelle). L'enfant adulte d'un noble reprend une place de chevalier vacante (provisoire). Le joueur roi adoube lui-même. **Devenir roi, par n'importe quel chemin** (le vote, la triche), est un haut fait.
 - **Le mariage** : deux personnes seules qui s'aiment beaucoup (`pourMariage`), et une maison (la famille suit la maison). *Décidé : seulement un homme et une femme.*
-- **La succession** (5 h, quand le trône est vide) : **l'héritier ; sinon le conjoint ; sinon le chevalier que la cour apprécie le plus** (le favori). Seul monte qui peut agir (pas un prisonnier). Les chemins vers le trône : le favori, le mariage, la force (écarter ceux qui sont devant ; un meurtre vu, c'est le bannissement), **la capture du roi dans un raid** (il perd sa couronne).
+- **Le vote** (5 h, quand le trône est vide ; décidé, 24/12) : **la cour choisit parmi les chevaliers et la famille du roi mort** (traits, avis moyen des nobles, un peu de hasard) ; son enfant et son conjoint ont un avantage, pas un droit : un enfant détesté perd. Seul peut l'être qui peut agir (pas un prisonnier, ni le joueur banni). Être l'enfant ou le conjoint du roi n'est pas un rôle. Les chemins vers le trône : se faire apprécier de la cour, le mariage (candidat, avec un avantage), la force (un meurtre vu, c'est le bannissement), **la capture du roi dans un raid** (il perd sa couronne).
 
 ## Tests
 `tests/poule.test.ts` (chez le roi, elle pond au trésor ; volée, pour le joueur ; rendue, un haut fait ; l'usure du marchand et du bandit ; l'adoubement et le favori), `tests/audit.test.ts` (vendue à pied, abandonnée, ramassée ; le roi capturé perd sa couronne).

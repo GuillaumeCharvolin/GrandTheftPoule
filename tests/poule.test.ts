@@ -1,9 +1,11 @@
 // La V1 : la poule (elle pond chez qui la tient, s'use, se vend, se vole, se rend), la cour (l'adoubement, la succession).
+import { estNoble, estRoi } from '../src/sim/capacites';
 import { lent } from './lent';
 import { expect, it } from 'vitest';
 import { creerMonde, unPas } from '../src/sim/monde';
 import { detenteur, donner, rendrePoule, volerPoule } from '../src/sim/poule';
-import { adouber, succession } from '../src/sim/cour';
+import { adouber } from '../src/sim/cour';
+import { nominations } from '../src/sim/societe';
 import { acte } from '../src/sim/relations';
 import { personne } from '../src/sim/societe';
 import { compter } from '../src/sim/objets';
@@ -15,7 +17,7 @@ const jusqua = (m: ReturnType<typeof creerMonde>, jour: number, heure: number) =
 lent('la poule : chez le roi, elle pond au trésor ; volée, elle pond pour le joueur ; rendue, un haut fait', () => {
   const m = creerMonde();
   const roi = detenteur(m).h!;
-  expect(roi.p.grade).toBe('roi');
+  expect(roi.p.role).toBe('roi');
   const r = roi.p.royaume, avant = m.economie.tresors[r];
   jusqua(m, 2, 6.5);
   expect(m.economie.tresors[r]).toBeGreaterThanOrEqual(avant + REGLAGES.economie.ponte - 5000); // (la paie du matin vient après)
@@ -37,29 +39,29 @@ lent("l'usure : un marchand qui tient la poule la revend vite (à un roi) ; un b
   donner(m, marchand.p.id, 'test');
   m.poule.usure = 99;
   jusqua(m, 2, 8);
-  expect(detenteur(m).h?.p.grade).toBe('roi');
-  const bandit = m.habitants.find((h) => h.p.role === 'bandit' && h.p.grade === 'bandit')!;
+  expect(detenteur(m).h?.p.role).toBe('roi');
+  const bandit = m.habitants.find((h) => h.p.role === 'bandit')!;
   donner(m, bandit.p.id, 'test');
-  jusqua(m, 2, 11);
-  expect(detenteur(m).h?.p.grade).toBe('chef');
+  jusqua(m, 2, 21); // (le soir au plus tard, au camp : dans la journée, il peut travailler loin de son chef)
+  expect(detenteur(m).h?.p.role).toBe('chef de bande');
 }, 120_000);
 
-it("la cour : un haut fait et l'appréciation du roi → chevalier ; sans héritier ni conjoint, le favori de la cour devient roi", () => {
+it("la cour : un haut fait et l'appréciation du roi → chevalier ; à la mort du roi, la cour vote pour celui qu'elle apprécie", () => {
   const m = creerMonde();
-  const roi = m.habitants.find((h) => h.p.role === 'noblesse' && h.p.grade === 'roi' && h.p.royaume === 'plaines')!;
+  const roi = m.habitants.find((h) => estRoi(h.p) && h.p.royaume === 'plaines')!;
   expect(adouber(m, roi)).toContain('Impossible');
   m.joueur.fiche.hautsFaits.push('a vaincu un chef de bande');
   acte(m.societe.relations, personne(roi), { id: 'joueur', traits: [] }, 60, 'test');
   expect(adouber(m, roi)).toContain('chevalier');
-  expect(m.joueur.place?.place.grade).toBe('chevalier');
-  // La cour aime le joueur ; le roi, l'héritier et le conjoint disparaissent (la force, ou le temps).
-  const nobles = m.habitants.filter((h) => h.p.role === 'noblesse' && h.p.royaume === 'plaines');
+  expect(m.joueur.place?.place.role).toBe('chevalier');
+  // La cour aime le joueur ; le roi et sa famille disparaissent (la force, ou le temps).
+  const nobles = m.habitants.filter((h) => estNoble(h.p) && h.p.royaume === 'plaines');
   for (const n of nobles) acte(m.societe.relations, personne(n), { id: 'joueur', traits: [] }, 90, 'test');
-  for (const n of nobles.filter((h) => ['roi', 'héritier', 'conjoint'].includes(h.p.grade ?? ''))) { n.fiche.mort = true; n.vie.cause = 'violence'; }
+  for (const n of nobles.filter((h) => h.p.nom === roi.p.nom)) { n.fiche.mort = true; n.vie.cause = 'violence'; }
   jusqua(m, 2, 4);
-  const trone = m.societe.places.find((p) => p.role === 'noblesse' && p.grade === 'roi' && p.royaume === 'plaines')!;
-  // (Selon l'heure, la couronne est déjà passée — la succession de 5 h, la chaise musicale de 6 h — ou on l'appelle.)
-  if (trone.titulaire === null) expect(succession(m, trone, trone.ancien ?? null)).toBe(true);
+  const trone = m.societe.places.find((p) => estRoi(p) && p.royaume === 'plaines')!;
+  // (Selon l'heure, le vote de 5 h a déjà eu lieu, ou on l'appelle.)
+  if (trone.titulaire === null) nominations(m.societe, m.habitants, m.economie, m.horloge);
   expect(trone.titulaire).toBe('joueur');
   expect(m.joueur.fiche.hautsFaits).toContain('est devenu roi');
 }, 120_000);

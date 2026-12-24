@@ -1,6 +1,7 @@
-// La société : les âges, la mort et l'héritage, les maisons, les places et la chaise musicale, la louée,
+// La société : les âges, la mort et l'héritage, les maisons, les places et les nominations, la louée,
 // les couples et les naissances, les lits de la taverne, les migrations, les naufragés.
 // Ce fichier règle la vie sociale heure par heure ; le détail est dans commun, places, familles et pouvoir.
+import { estGarde, estBandit } from '../capacites';
 import { ROYAUMES_DE_LA_CARTE } from '../lieux';
 import { avancerEscortes } from './escortes';
 import { type Economie } from '../economie';
@@ -13,7 +14,7 @@ import { avancerChantiers } from '../chantiers';
 import { echeances, ecrireCommandes, livraisonsPnj } from '../ardoise';
 import { V, type Societe, type Present, heureEnsemble, personne, ageDe, vivants, lesGens, jourDe } from './commun';
 import { avancerTournees, commencerTournees, finDeLaLouee, tenirLaCaisse } from './intendance';
-import { annonces, chaiseMusicale, louee, migrations, quittentUnePlaceQuiNeNourritPas } from './places';
+import { annonces, nominations, louee, migrations, quittentUnePlaceQuiNeNourritPas } from './places';
 import { enterrer, allerAcheterUneMaison, maisonsAVendre, enfantsQuiPartent, couples, naissances, lits, naufrages } from './familles';
 import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, quittentFauteDePaie, reserveDeLaGarde, deposerAuxCoffres, tombesDuRoyaume } from './pouvoir';
 
@@ -60,10 +61,10 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   if (ici(A.impot)) commencerTournees(soc, habitants, eco, horloge);
   if (ici(A.reserveDeLaGarde)) reserveDeLaGarde(soc, habitants, eco, horloge);
   if (ici(A.quittentFauteDePaie)) quittentFauteDePaie(soc, habitants, eco, horloge);
-  if (ici(A.chaiseMusicale)) chaiseMusicale(soc, habitants, eco, horloge);
+  if (ici(A.nominations)) nominations(soc, habitants, eco, horloge);
   if (ici(A.naufrages)) naufrages(soc, habitants, horloge, jour);
   // Le capitaine recrute : les journaliers le savent (ils iront s'acheter une arme).
-  eco.gardeRecrute = new Set(annonces(soc).filter((a) => a.sorte === 'place' && a.place?.role === 'garde').map((a) => a.royaume));
+  eco.gardeRecrute = new Set(annonces(soc).filter((a) => a.sorte === 'place' && (a.place && estGarde(a.place))).map((a) => a.royaume));
   if (ici(A.quittentUnePlaceQuiNeNourritPas)) quittentUnePlaceQuiNeNourritPas(soc, habitants, eco, horloge);
   if (ici(A.preparerLouee)) {
     tenirLaCaisse(soc, habitants, horloge, (r) => annonces(soc, r, jour).some((a) => a.prix > 0 && !a.condition));
@@ -83,7 +84,7 @@ export function population(soc: Societe, habitants: Habitant[], horloge: Horloge
   const r: Record<string, { gens: number; enfants: number; journaliers: number; places: number; maisons: number }> = {};
   for (const k of [...ROYAUMES_DE_LA_CARTE, 'hors', 'bandits']) r[k] = { gens: 0, enfants: 0, journaliers: 0, places: 0, maisons: 0 };
   for (const h of vivants(habitants)) {
-    const k = h.p.role === 'bandit' ? 'bandits' : h.p.royaume;
+    const k = estBandit(h.p) ? 'bandits' : h.p.royaume;
     r[k].gens++;
     if (ageDe(h, horloge) < V.ageAdulte) r[k].enfants++;
     if (h.p.role === 'journalier') r[k].journaliers++;
@@ -94,5 +95,5 @@ export function population(soc: Societe, habitants: Habitant[], horloge: Horloge
 
 export { TAVERNES, NOMS_ROLES, ageDe, maisonA, personne, creerSociete, type Maison, type Place, type Annonce, type Tournee, type Interaction, type Societe } from './commun';
 export { intendantALaLouee, leverIci, payerALaLouee, porteAFairePayer, portesDuJoueur, tauxDuRoyaume } from './intendance';
-export { annonces, choisir, choisitLeJoueur, leMoinsBienVu, notePour, perdreSaPlace, placesTenues, prefereNettement, quiChoisit, prendrePlace, donnerPlaceAuJoueur, quitterSaPlace } from './places';
+export { annonces, nominations, placeDeChevalier, choisir, choisitLeJoueur, leMoinsBienVu, notePour, perdreSaPlace, placesTenues, prefereNettement, quiChoisit, prendrePlace, donnerPlaceAuJoueur, quitterSaPlace } from './places';
 export { brancher } from './pouvoir';

@@ -1,4 +1,5 @@
 // La scène du monde : l'île dessinée par morceaux, le joueur, la caméra.
+import { estGarde, estNoble, estBandit } from '../sim/capacites';
 import Phaser from 'phaser';
 import type { Habitant } from '../sim/habitants';
 import { annoncer, avancer, creerMonde, interrompre, joueurPeutAgir, unPas, type Monde } from '../sim/monde';
@@ -207,11 +208,11 @@ export class IleScene extends Phaser.Scene {
   private dessinerHabitant(g: Phaser.GameObjects.Graphics, h: Habitant): void {
     const r = 0.034 * PXU;
     g.clear();
-    const c = h.p.role === 'bandit' ? 0x5a2a2a : COULEUR_ROYAUME[h.p.royaume];
+    const c = estBandit(h.p) ? 0x5a2a2a : COULEUR_ROYAUME[h.p.royaume];
     g.fillStyle(0x000000, 0.22).fillEllipse(2, r * 0.9, r * 2, r);
     g.fillStyle(c).fillCircle(0, 0, r).lineStyle(2, 0x2b2116).strokeCircle(0, 0, r);
-    if (h.p.role === 'garde') g.lineStyle(3, 0x9aa1a8).strokeCircle(0, 0, r * 0.62);
-    if (h.p.role === 'noblesse') g.fillStyle(0xd4a72c).fillTriangle(-r * 0.5, -r * 0.2, r * 0.5, -r * 0.2, 0, -r * 0.85);
+    if (estGarde(h.p)) g.lineStyle(3, 0x9aa1a8).strokeCircle(0, 0, r * 0.62);
+    if (estNoble(h.p)) g.fillStyle(0xd4a72c).fillTriangle(-r * 0.5, -r * 0.2, r * 0.5, -r * 0.2, 0, -r * 0.85);
     g.setScale(ageDe(h, this.monde.horloge) < 18 ? 0.8 : 1);
   }
 
@@ -342,7 +343,7 @@ export class IleScene extends Phaser.Scene {
       const rouge = (this.oeilRouge.get(h.p.id) ?? 0) > this.time.now;
       oeil.setVisible(visible && (rouge || jaunes.has(h.p.id)));
       if (oeil.visible) oeil.setTexture(rouge ? 'oeil_rouge' : 'oeil').setPosition(h.x * PXU + 0.045 * PXU, h.y * PXU - 0.02 * PXU);
-      if (montrerVues && debout) { const d = porteeIci(m, h.x, h.y); this.vues.fillStyle(h.p.role === 'garde' ? 0xd9534f : 0xfff1a8, 0.13).fillCircle((h.x + (h.regard[0] * d) / 2) * PXU, (h.y + (h.regard[1] * d) / 2) * PXU, (d / 2) * PXU); }
+      if (montrerVues && debout) { const d = porteeIci(m, h.x, h.y); this.vues.fillStyle(estGarde(h.p) ? 0xd9534f : 0xfff1a8, 0.13).fillCircle((h.x + (h.regard[0] * d) / 2) * PXU, (h.y + (h.regard[1] * d) / 2) * PXU, (d / 2) * PXU); }
       if (!visible) { bulle.setVisible(false); continue; }
       const proche = Math.hypot(h.x - jx, h.y - jy) < REGLAGES.bulle.distance;
       const it = h.intention;
@@ -357,7 +358,7 @@ export class IleScene extends Phaser.Scene {
         continue;
       }
       // Un garde en hauteur (une tour, un guet) : un signe au-dessus de lui (après les tests, déc. 2026).
-      const enHaut = h.p.role === 'garde' && m.terrain.pointsDeVue.some((q) => Math.hypot(q.x - h.x, q.y - h.y) < 0.6) ? '🔭 ' : '';
+      const enHaut = estGarde(h.p) && m.terrain.pointsDeVue.some((q) => Math.hypot(q.x - h.x, q.y - h.y) < 0.6) ? '🔭 ' : '';
       if ((proche || triche || h === this.suivi) && it) {
         // Les prénoms sont toujours affichés (décidé : comme le MVP) ; le plus proche dit aussi ce qu'il fait.
         const poule = (triche && m.economie.pouleChez === h.p.id ? '🐔 ' : '') + enHaut;

@@ -7,8 +7,8 @@ import { REGLAGES } from '../src/sim/reglages';
 it('un garde se jette sur un bandit recherché, le bat et l\'emmène au cachot', () => {
   const m = creerMonde(), D = REGLAGES.dureeJournee;
   while (m.horloge.t < D * 0.45) unPas(m, 1);
-  const garde = m.habitants.find((h) => h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde')!;
-  const bandit = m.habitants.find((h) => h.p.role === 'bandit' && h.p.grade !== 'chef')!;
+  const garde = m.habitants.find((h) => h.p.royaume === 'plaines' && h.p.role === 'garde')!;
+  const bandit = m.habitants.find((h) => h.p.role === 'bandit')!;
   // Le bandit est amené près du garde.
   bandit.x = garde.x + 1; bandit.y = garde.y; bandit.chemin = [];
   bandit.fiche.pv = 4;
@@ -27,7 +27,7 @@ it("l'épée s'use en frappant ; cassée, le garde va en prendre une à l'armure
   const { compter } = await import('../src/sim/objets');
   const m = creerMonde(), D = REGLAGES.dureeJournee;
   while (m.horloge.t < D * 0.4) unPas(m, 1);
-  const garde = m.habitants.find((h) => h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde')!;
+  const garde = m.habitants.find((h) => h.p.royaume === 'plaines' && h.p.role === 'garde')!;
   const victime = m.habitants.find((h) => h.p.role === 'fermier' && h.p.royaume === 'plaines')!;
   const arm = armurerieDe(m.economie, 'plaines')!;
   const stock0 = arm.stock.arme ?? 0;

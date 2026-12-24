@@ -1,4 +1,5 @@
 // Le HUD (dans les coins, décidé) : l'heure, le bandeau du lieu, ce qu'on peut faire ; la nuit ; le mode triche.
+import { estBandit } from '../sim/capacites';
 import Phaser from 'phaser';
 import { lumieresDe } from '../sim/lumieres';
 import { gardeEnHauteurQuiVoit } from '../sim/vue';
@@ -283,8 +284,8 @@ export class HudScene extends Phaser.Scene {
             `gens : ${Object.entries(pop).map(([k, v]) => `${k} ${v.gens}`).join(' · ')}`,
             `places libres : ${Object.entries(pop).filter(([, v]) => v.places).map(([k, v]) => `${k} ${v.places}`).join(' · ') || 'aucune'} · maisons à vendre : ${Object.values(pop).reduce((a, v) => a + v.maisons, 0)}`,
             `naissances ${st.naissances} · morts : vieillesse ${st.vieillesse}, faim ${st.faim} · couples ${st.couples} · naufragés ${st.naufrages} · migrations ${st.migrations}`,
-            `poule : ${(() => { const id = m.economie.pouleChez; const h = m.habitants.find((x) => x.p.id === id); return id === 'joueur' ? 'chez toi' : h ? `${h.p.prenom} ${h.p.nom} (${h.p.role}${h.p.grade ? `, ${h.p.grade}` : ''}, ${h.p.royaume})` : id; })()} · usure ${Math.round(m.poule.usure)} · cherchée par ${m.poule.cherchee ?? 'personne'} · hauts faits : ${m.joueur.fiche.hautsFaits.join(', ') || 'aucun'}`,
-            `ardoise : ${m.societe.ardoise.commandes.length} commandes · ${m.societe.ardoise.stats.livrees} livrées · bandits ${m.habitants.filter((h) => !h.fiche.mort && h.p.role === 'bandit').length} · crimes ${m.societe.loi.stats.crimes} (vus ${m.societe.loi.stats.vus}) · embuscades en cours ${m.societe.embuscades.length}`,
+            `poule : ${(() => { const id = m.economie.pouleChez; const h = m.habitants.find((x) => x.p.id === id); return id === 'joueur' ? 'chez toi' : h ? `${h.p.prenom} ${h.p.nom} (${h.p.role}, ${h.p.royaume})` : id; })()} · usure ${Math.round(m.poule.usure)} · cherchée par ${m.poule.cherchee ?? 'personne'} · hauts faits : ${m.joueur.fiche.hautsFaits.join(', ') || 'aucun'}`,
+            `ardoise : ${m.societe.ardoise.commandes.length} commandes · ${m.societe.ardoise.stats.livrees} livrées · bandits ${m.habitants.filter((h) => !h.fiche.mort && estBandit(h.p)).length} · crimes ${m.societe.loi.stats.crimes} (vus ${m.societe.loi.stats.vus}) · embuscades en cours ${m.societe.embuscades.length}`,
             (() => { const g = m.societe.guerre; return `guerre : ${g.guerres.map((w) => `${w.a} ⚔ ${w.b} (usure ${Math.round(w.usure[w.a] ?? 0)}/${Math.round(w.usure[w.b] ?? 0)})`).join(', ') || 'la paix'}${g.raids.length ? ` · raids : ${g.raids.map((r) => `${r.de}→${r.contre} (${r.but}, ${r.phase})`).join(', ')}` : ''} · prisonniers ${m.habitants.filter((h) => h.fiche.prisonnier && !h.fiche.mort).length}${g.journal.length ? ` · › ${g.journal[g.journal.length - 1].slice(0, 80)}` : ''}`; })(),
             ...m.societe.journal.slice(-3).map((l) => `› ${l.length > 110 ? l.slice(0, 110) + '…' : l}`),
           ];
@@ -295,9 +296,9 @@ export class HudScene extends Phaser.Scene {
     const h = this.ile.suivi;
     this.fiche.setVisible(!!h && m.triche.actif).setPosition(12, H - 12);
     if (h && m.triche.actif) {
-      const p = h.p, grade = p.grade && p.grade !== p.role ? `, ${p.grade}` : '';
+      const p = h.p;
       this.fiche.setText([
-        `SUIVI : ${p.prenom} ${p.nom} — ${p.role}${grade} (${p.royaume}), ${Math.floor(ageDe(h, m.horloge))} ans${h.fiche.mort ? ' (mort)' : ''}`,
+        `SUIVI : ${p.prenom} ${p.nom} — ${p.role} (${p.royaume}), ${Math.floor(ageDe(h, m.horloge))} ans${h.fiche.mort ? ' (mort)' : ''}`,
         `Chez soi : ${h.chezSoi}${maisonA(m.societe, p.id) ? ' (à lui)' : ''} · Travail : ${h.travail ? h.travail.nom : 'aucun (journalier)'}`,
         `Famille : ${[h.fiche.conjoint ? `en couple avec ${this.nomDe(h.fiche.conjoint)}` : 'seul', p.parents?.length ? `enfant de ${p.parents.map((x) => this.nomDe(x)).join(' et ')}` : '', (() => { const e = m.habitants.filter((o) => !o.fiche.mort && o.p.parents?.includes(p.id)); return e.length ? `${e.length} enfant${e.length > 1 ? 's' : ''} (${e.map((o) => o.p.prenom).join(', ')})` : ''; })()].filter(Boolean).join(' · ')}${h.vie.commande ? ` · commande : ${h.vie.commande.n} ${OBJETS[h.vie.commande.objet].nom} → ${h.vie.commande.nom}` : ''}`,
         `Traits : ${h.fiche.traits.map((t) => nomTrait(t, p.genre)).join(', ') || 'aucun'}`,

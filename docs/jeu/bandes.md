@@ -29,8 +29,8 @@ Trois camps (le lac pêche, la forêt cueille des herbes, le massif garde des mo
 - La poule prise au joueur va au chef (elle ne se partage pas).
 
 ## Le chef
-- **Le duel** : le combat ordinaire, au plus deux heures ; qui tombe a perdu et **meurt une fois sur dix** (la règle des raids), le joueur aussi. Ce n'est pas un crime ; le perdant en veut au vainqueur, et la famille d'un mort aussi. Le vainqueur est le chef, le perdant prend sa place. Fuir : personne ne gagne, l'autre t'en veut.
-- **Un lieutenant ambitieux** qui n'aime guère son chef et se croit plus fort le défie. Si le chef est le joueur, il vient le trouver : se battre, ou lui laisser la place.
+- **Le duel** : le combat ordinaire, au plus deux heures ; qui tombe a perdu et **meurt une fois sur dix** (la règle des raids), le joueur aussi. Ce n'est pas un crime ; le perdant en veut au vainqueur, et la famille d'un mort aussi. Le chef mort, **la bande vote** (`societe.md`). Le vainqueur est le chef, le perdant prend sa place. Fuir : personne ne gagne, l'autre t'en veut.
+- **Un bandit ambitieux** qui n'aime guère son chef et se croit plus fort le défie. Si le chef est le joueur, il vient le trouver : se battre, ou lui laisser la place.
 - **Le joueur chef** parle à ses hommes : « 🗡 L'emmener en embuscade » (le lieu ; n'importe quel jour, de 8 h à 15 h), et à un journalier : « 🗡 Le prendre dans la bande » (refus : honnête et pas affamé, ou de quoi vivre sans être sans scrupules). Personne ne décide à sa place.
 - Un roi raide un camp quand ses gens y ont été trop souvent attaqués, ou s'il tient la poule (`guerre.md`).
 

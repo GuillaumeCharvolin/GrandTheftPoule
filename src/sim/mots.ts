@@ -14,3 +14,8 @@ export const pluriel = (nom: string, n = 2): string => {
   const i = nom.indexOf(' '), tete = i < 0 ? nom : nom.slice(0, i);
   return (/[sxz]$/.test(tete) ? tete : `${tete}s`) + (i < 0 ? '' : nom.slice(i));
 };
+
+/** Un rôle au féminin (les autres ne changent pas : garde, capitaine, herboriste). */
+const ROLES_F: Record<string, string> = { fermier: 'fermière', 'bûcheron': 'bûcheronne', carrier: 'carrière', berger: 'bergère', 'pêcheur': 'pêcheuse', meunier: 'meunière', tisserand: 'tisserande', outilleur: 'outilleuse', armurier: 'armurière', marchand: 'marchande', tavernier: 'tavernière', journalier: 'journalière', intendant: 'intendante', roi: 'reine', chevalier: 'chevalière', bandit: 'bandite', 'chef de bande': 'cheffe de bande' };
+/** Le rôle de quelqu'un, en mots (« reine », « fermière »). */
+export const roleEnMots = (p: { role: string; genre?: string }): string => (feminin(p) ? ROLES_F[p.role] ?? p.role : p.role);

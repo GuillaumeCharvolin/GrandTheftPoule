@@ -2,6 +2,7 @@
 // maison, une réserve (le trésor, la caisse d'une boutique, l'armurerie), son étal, le coffre des saisies, une tombe. On choisit ce qu'on
 // prend et ce qu'on pose (avant : E rangeait tout sauf la nourriture, ou reprenait tout ; prendre dans le trésor, pour le roi, était un vol).
 // Ce qui n'est pas à soi (`propriete.ts`), on ne peut qu'y prendre : c'est un vol, si on le voit (un seul crime par visite).
+import { estGarde } from './capacites';
 import type { Depot } from './depots';
 import type { Pt } from './geo';
 import type { Monde } from './monde';
@@ -115,7 +116,7 @@ export function deReserve(m: Monde, r: Reserve): Contenant {
   if (!r.royaume) {
     // Un garde sans épée en prend une à l'armurerie de sa caserne (la règle des PNJ) : une seule, et rien d'autre.
     const pl = m.joueur.place?.place;
-    if (b.armurerie && !aLaCharge(m, b.royaume, 'armurerie') && pl?.role === 'garde' && pl.royaume === b.royaume && compter(m.joueur.fiche.sac, 'arme') === 0) {
+    if (b.armurerie && !aLaCharge(m, b.royaume, 'armurerie') && (pl && estGarde(pl)) && pl.royaume === b.royaume && compter(m.joueur.fiche.sac, 'arme') === 0) {
       const c = deStock(b, { cle: `reserve:${b.id}`, nom: r.nom, point: r.point, aMoi: true, poser: false, poserOr: false, bruit: 0 });
       return { ...c, explication: 'Tu es de la garde, sans épée : prends-en une (une seule).', objets: () => ((b.stock.arme ?? 0) > 0 ? [['arme', 1]] : []), oeufs: () => 0 };
     }

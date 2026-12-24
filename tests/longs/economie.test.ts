@@ -1,5 +1,6 @@
 // L'économie (v0.5) : le test de la feuille de route. Des centaines de jours sans joueur :
 // personne ne meurt de faim sans raison, et l'on voit où va l'or.
+import { estBandit } from '../../src/sim/capacites';
 import { expect, it } from 'vitest';
 import { creerMonde } from '../../src/sim/monde';
 import { faireVivre } from '../../src/sim/habitants';
@@ -16,7 +17,7 @@ it(`${JOURS} jours sans joueur : personne ne meurt de faim, l'or circule`, async
   const m = creerMonde(), D = REGLAGES.dureeJournee, eco = m.economie;
   // L'économie seule (sans la société) : pas de tournée de l'intendant, l'impôt se lève d'un coup.
   eco.tourneeImpot = false;
-  const total = () => Object.values(ouEstLOr(eco, m.habitants)).reduce((a, b) => a + b, 0) + m.habitants.reduce((a, h) => a + (h.p.role === 'bandit' ? 0 : 0), 0);
+  const total = () => Object.values(ouEstLOr(eco, m.habitants)).reduce((a, b) => a + b, 0) + m.habitants.reduce((a, h) => a + (estBandit(h.p) ? 0 : 0), 0);
   const depart = total();
   // Ce que l'île consomme par jour (production.ts) : à comparer à ce qui se récolte (les rendements de reglages.ts).
   const f = (o: Record<string, number | undefined>) => Object.entries(o).map(([k, v]) => `${k} ${(v ?? 0).toFixed(1)}`).join(' · ');
@@ -28,7 +29,7 @@ it(`${JOURS} jours sans joueur : personne ne meurt de faim, l'or circule`, async
     while (m.horloge.t < fin) { m.horloge.t += 1; faireVivre(m.habitants, m.navigation, m.horloge, 1, eco); vieEconomique(eco, m.habitants, m.horloge, 1); }
     if (jour % 10 === 0 || jour === 1) {
       const or = ouEstLOr(eco, m.habitants);
-      const faim = m.habitants.filter((h) => !h.fiche.mort && h.p.role !== 'bandit');
+      const faim = m.habitants.filter((h) => !h.fiche.mort && !estBandit(h.p));
       const affames = faim.filter((h) => h.fiche.faim <= 0).length;
       console.log(`jour ${jour} : ${Object.entries(or).map(([k, v]) => `${k} ${v}`).join(' · ')} | affamés ${affames} | pain plaines ${venteDans(eco, 'plaines', 'pain')} · plat port ${venteDans(eco, 'port', 'plat_poisson')} · mouton montagnes ${venteDans(eco, 'montagnes', 'mouton')}`);
     }

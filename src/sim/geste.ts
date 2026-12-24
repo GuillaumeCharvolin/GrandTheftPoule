@@ -3,6 +3,7 @@
 // qu'il faudrait à un PNJ (la formule commune : le métier, l'outil, les traits, la fatigue), divisé par `REGLAGES.gestes.joueur`. Changer
 // le rendement d'un métier, ou un outil, change donc les deux. Crocheter n'est pas un travail
 // (aucun PNJ ne le fait) : c'est un mini-jeu, la serrure.
+import { estBandit } from './capacites';
 import type { IdObjet } from './objets';
 import { ajouter, meilleurOutil, OBJETS, place } from './objets';
 import { annoncer, type Monde } from './monde';
@@ -102,7 +103,7 @@ export const auCran = (s: Serrure): boolean => { const c = curseur(s); return c 
 /** Vu (ou, si ça claque, entendu à `bruit` unités) en train de crocheter : un crime, une seule fois par serrure. */
 function surpris(m: Monde, s: Serrure, bruit: number): boolean {
   const j = m.joueur;
-  if (s.vu || (!bruit && !temoins(m, [j.x, j.y], new Set(['joueur'])).some((h) => h.p.role !== 'bandit'))) return false;
+  if (s.vu || (!bruit && !temoins(m, [j.x, j.y], new Set(['joueur'])).some((h) => !estBandit(h.p)))) return false;
   const c = crime(m, 'joueur', 'vol', [j.x, j.y], undefined, bruit);
   if (c.vu) { s.vu = true; annoncer(m, `👁 ${c.temoin?.p.prenom ?? "Quelqu'un"} t'a ${bruit ? 'entendu' : 'vu'} crocheter la porte !`); }
   return c.vu;

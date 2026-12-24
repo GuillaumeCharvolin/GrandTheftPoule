@@ -2,12 +2,12 @@
 // Chaque scénario prépare le monde lui-même (l'heure, la place du joueur, l'état de l'île) au lieu de compter sur la chance,
 // dit ce qu'il faut observer, et promet un résultat que `tests/scenarios.ts` vérifie : un scénario ne peut pas vieillir
 // sans qu'on le sache. On les lance par F2 puis L (la liste), ou par l'adresse `?scenario=…`.
-import { siegeDe, taverneDe } from './lieux';
+import { CAMPS_DE_LA_CARTE, siegeDe, taverneDe } from './lieux';
 import { reserves } from './reserves';
 import { petiteCommande, prendreCommandeJoueur } from './ardoise';
 import { lireArdoise, livrerJoueur, moi, prendreSurArdoise, reperesDuRole } from './joueur';
 import { annonces } from './societe';
-import { estCapitaine } from './capacites';
+import { estBandit, estCapitaine, estChef, estGarde, estRoi } from './capacites';
 import { armurerieDe, idDuTresor } from './economie';
 import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
@@ -19,14 +19,14 @@ import { acte, souvenirsDe } from './relations';
 import { subir } from './loi';
 import { personne } from './societe';
 import { defierLeChef, rejoindreLaBande } from './bandes';
-import { campDuJoueur } from './embuscades';
+import { campDuJoueur, lieuxDEmbuscade } from './embuscades';
 import { crocheter, depotIci, lirePanneau, porteFermee, recolteIci, travailIci, utiliserDepot } from './joueur';
 import { enTropSur } from './garder';
 import { dePersonne, deReserve, poserDans, prendreDans } from './contenants';
 import { devenir, ordresPour } from './ordres';
 import { depotDeLaPoule, donner } from './poule';
 import { REGLAGES } from './reglages';
-import { donnerPlaceAuJoueur, quitterSaPlace } from './societe';
+import { donnerPlaceAuJoueur, placeDeChevalier, quitterSaPlace } from './societe';
 import { batir, projetsDuRoi } from './societe/pouvoir';
 import { commencerTournees, leverIci, portesDuJoueur } from './societe/intendance';
 import { lireHeure } from './temps';
@@ -68,7 +68,7 @@ export function devenirIntendant(m: Monde, r: string): void {
 // La bande du lac (le gros lot, 24/12).
 const LAC = 'camp_lac';
 const coffreDuLac = (m: Monde) => m.economie.coffres.find((b) => b.id === LAC)!;
-const chefDuLac = (m: Monde): Habitant => vivant(m, (h) => h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === LAC)!;
+const chefDuLac = (m: Monde): Habitant => vivant(m, (h) => estChef(h.p) && h.p.maison === LAC)!;
 /** Le joueur entre dans la bande du lac (il plaît au chef), et se tient près du coffre. */
 function dansLaBande(m: Monde): void {
   if (!m.joueur.fiche.traits.includes('sans scrupules')) m.joueur.fiche.traits.push('sans scrupules');
@@ -208,7 +208,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => {
       jusqua(m, 1, 9);
-      const g = vivant(m, (h) => h.p.role === 'garde' && h.p.grade === 'garde' && h.p.royaume === 'plaines' && compter(h.fiche.sac, 'arme') > 0)!;
+      const g = vivant(m, (h) => h.p.role === 'garde' && h.p.royaume === 'plaines' && compter(h.fiche.sac, 'arme') > 0)!;
       retirer(g.fiche.sac, 'arme', compter(g.fiche.sac, 'arme')); g.fiche.arme = 0;
       aCote(m, g);
       return g.p.id;
@@ -306,8 +306,8 @@ export const SCENARIOS: Scenario[] = [
       const cap = vivant(m, (h) => estCapitaine(h.p) && h.p.royaume === 'plaines')!;
       aCote(m, cap);
       devenir(m, 'capitaine', 'plaines');
-      const pl = m.societe.places.find((p) => p.role === 'garde' && p.royaume === 'plaines' && p.grade === 'recrue' && p.titulaire && p.titulaire !== 'joueur')
-        ?? m.societe.places.find((p) => p.role === 'garde' && p.royaume === 'plaines' && p.grade === 'garde' && p.titulaire && p.titulaire !== 'joueur')!;
+      const pl = m.societe.places.find((p) => p.royaume === 'plaines' && p.role === 'garde' && p.titulaire && p.titulaire !== 'joueur')
+        ?? m.societe.places.find((p) => p.royaume === 'plaines' && p.role === 'garde' && p.titulaire && p.titulaire !== 'joueur')!;
       const ancien = m.habitants.find((h) => h.p.id === pl.titulaire)!;
       quitterSaPlace(m.societe, m.habitants, m.economie, m.horloge, ancien, 'le scénario');
       jusqua(m, 2, 6.75);
@@ -316,6 +316,46 @@ export const SCENARIOS: Scenario[] = [
       return pl;
     },
     promet: { quoi: 'après la louée, la place de garde est toujours libre', heures: 4, vrai: (m, pl) => lireHeure(m.horloge).heure >= 9.5 && pl.titulaire === null },
+  },
+  {
+    id: 'capitaine-nomme', titre: 'Garde : le roi choisit son capitaine parmi ses gardes', systeme: 'societe.md',
+    observer: [
+      "Tu es garde des plaines, en pleine nuit : le capitaine est mort, et le roi t'apprécie beaucoup.",
+      "Attends 5 h (N) : le roi nomme un de ses gardes. Tu as de bonnes chances d'être choisi (ses traits préférés, son avis, un peu de hasard).",
+      "Ensuite, méfie-toi : s'il en vient à préférer nettement un autre garde, il te remplacera de la même façon.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 23);
+      const roi = vivant(m, (h) => estRoi(h.p) && h.p.royaume === 'plaines')!, cap = vivant(m, (h) => estCapitaine(h.p) && h.p.royaume === 'plaines')!;
+      const pl = m.societe.places.find((p) => p.titulaire === cap.p.id)!, mienne = m.societe.places.find((p) => p.role === 'garde' && p.royaume === 'plaines' && p.titulaire)!;
+      quitterSaPlace(m.societe, m.habitants, m.economie, m.horloge, m.habitants.find((h) => h.p.id === mienne.titulaire)!, 'le scénario');
+      donnerPlaceAuJoueur(m.societe, mienne); armer(m);
+      for (let k = 0; k < 3; k++) acte(m.societe.relations, personne(roi), moi(m), 60, 'le scénario');
+      cap.fiche.mort = true; cap.vie.cause = 'violence';
+      const tav = m.societe.placeur.taverne('plaines')!;
+      aCote(m, { x: tav.porte[0], y: tav.porte[1] });
+      return pl;
+    },
+    promet: { quoi: 'à 5 h, le roi a nommé un capitaine parmi ses gardes', heures: 8, vrai: (_m, pl) => pl.titulaire !== null },
+  },
+  {
+    id: 'vote-roi', titre: 'À la mort du roi, la cour vote', systeme: 'poule-cour.md',
+    observer: [
+      "Tu es chevalier des plaines, en pleine nuit : le roi vient de mourir, et la cour t'apprécie beaucoup.",
+      "Attends 5 h (N) : la cour vote. Chacun compte par ses traits, ce que les nobles pensent de lui, et un peu de hasard ; la fille du roi, Isaure, et sa femme, Béatrix, ont un avantage, pas un droit.",
+      "Le lendemain, parle à l'intendant : dans ton carnet (K), « Le savoir » dit qui règne.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 23);
+      const roi = vivant(m, (h) => estRoi(h.p) && h.p.royaume === 'plaines')!, pl = m.societe.places.find((p) => p.titulaire === roi.p.id)!;
+      donnerPlaceAuJoueur(m.societe, placeDeChevalier(m.societe, 'plaines'), 'la cour (plaines), chevalier');
+      for (const h of m.habitants) if (h.p.role === 'chevalier' && h.p.royaume === 'plaines') for (let k = 0; k < 3; k++) acte(m.societe.relations, personne(h), moi(m), 60, 'le scénario');
+      roi.fiche.mort = true; roi.vie.cause = 'violence';
+      const tav = m.societe.placeur.taverne('plaines')!;
+      aCote(m, { x: tav.porte[0], y: tav.porte[1] });
+      return pl;
+    },
+    promet: { quoi: 'à 5 h, la cour a choisi un roi', heures: 8, vrai: (_m, pl) => pl.titulaire !== null },
   },
   {
     id: 'roi-loi', titre: 'Le roi est au-dessus des lois', systeme: 'loi.md',
@@ -343,7 +383,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => {
       jusqua(m, 1, 10);
-      const g = vivant(m, (h) => h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde')!;
+      const g = vivant(m, (h) => h.p.royaume === 'plaines' && h.p.role === 'garde')!;
       m.joueur.fiche.etoiles.plaines = 1; m.joueur.fiche.fauteLe.plaines = 1; m.joueur.fiche.bourse = 40; ajouter(m.joueur.fiche.sac, 'buche', 4);
       m.joueur.x = g.x + 1.2; m.joueur.y = g.y; g.regard = [1, 0]; g.chemin = [];
       return null;
@@ -463,6 +503,8 @@ export const SCENARIOS: Scenario[] = [
       quoi: 'chaque bande arrive sur le lieu choisi par son chef', heures: 4,
       vrai: (m, arrivees: Set<string>) => {
         for (const e of m.societe.embuscades) { if (e.membres.some((id) => { const h = m.habitants.find((x) => x.p.id === id); return !!h && e.cachettes.some((c) => Math.hypot(h.x - c[0], h.y - c[1]) < 0.6); })) arrivees.add(e.camp); }
+        // (Une proie passe avant que chacun soit dans son buisson : la bande l'attaque à son lieu, puis rentre.)
+        for (const camp of CAMPS_DE_LA_CARTE) if (lieuxDEmbuscade(m, camp).some((l) => m.societe.loi.journal.some((x) => x.includes(`embuscade (${l.nom}) : la bande attaque`)))) arrivees.add(camp);
         return arrivees.size >= 3;
       },
     },
@@ -511,10 +553,10 @@ export const SCENARIOS: Scenario[] = [
       "Tu es de la bande du lac, une épée au côté, devant le chef. Parle-lui : « ⚔ Défier … en duel », puis bats-toi (Espace).",
       "Qui tombe a perdu, et meurt une fois sur dix (la règle des raids) : toi aussi. Ce n'est pas un crime, mais le perdant t'en veut, et sa famille aussi s'il en meurt.",
       "Vainqueur, tu es le chef et il prend ta place de simple bandit. Vaincu, tu restes dans la bande. Fuir le duel le fâche.",
-      "Un lieutenant ambitieux qui n'aime pas son chef peut faire pareil, contre un PNJ ou contre toi.",
+      "Un bandit ambitieux qui n'aime pas son chef et se croit plus fort peut faire pareil, contre un PNJ ou contre toi.",
     ],
     preparer: (m) => { jusqua(m, 1, 9); dansLaBande(m); armer(m); aCote(m, chefDuLac(m)); return null; },
-    promet: { quoi: 'le chef relève le défi, et le duel a un vainqueur ou s’arrête', heures: 3, vrai: (m, _e) => { if (!m.duel && m.joueur.place?.place.grade !== 'chef' && !m.societe.loi.journal.some((l) => l.includes('duel ('))) defierLeChef(m, chefDuLac(m)); return m.societe.loi.journal.some((l) => l.includes('duel (')); } },
+    promet: { quoi: 'le chef relève le défi, et le duel a un vainqueur ou s’arrête', heures: 3, vrai: (m, _e) => { if (!m.duel && !(m.joueur.place?.place && estChef(m.joueur.place.place)) && !m.societe.loi.journal.some((l) => l.includes('duel ('))) defierLeChef(m, chefDuLac(m)); return m.societe.loi.journal.some((l) => l.includes('duel (')); } },
   },
   {
     id: 'chef-de-bande', titre: 'Chef de bande : emmener tes hommes en embuscade', systeme: 'bandes.md',
@@ -526,13 +568,13 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => {
       jusqua(m, 1, 8.5);
-      const chef = chefDuLac(m), haut = m.societe.places.find((p) => p.titulaire === chef.p.id)!, bas = m.societe.places.find((p) => p.role === 'bandit' && p.camp === LAC && p.grade === 'bandit')!;
+      const chef = chefDuLac(m), haut = m.societe.places.find((p) => p.titulaire === chef.p.id)!, bas = m.societe.places.find((p) => p.camp === LAC && p.role === 'bandit')!;
       const autre = m.habitants.find((h) => h.p.id === bas.titulaire);
       // (Un de ses hommes s'en va, l'ancien chef prend sa place.)
       if (autre) quitterSaPlace(m.societe, m.habitants, m.economie, m.horloge, autre, `${autre.p.prenom} quitte la bande (le scénario)`);
-      bas.titulaire = chef.p.id; chef.p.grade = 'bandit'; haut.titulaire = null;
+      bas.titulaire = chef.p.id; chef.p.role = 'bandit'; haut.titulaire = null;
       donnerPlaceAuJoueur(m.societe, haut, 'le camp (Le camp du lac)'); armer(m);
-      const h = vivant(m, (x) => x.p.role === 'bandit' && x.p.maison === LAC)!; aCote(m, h);
+      const h = vivant(m, (x) => estBandit(x.p) && x.p.maison === LAC)!; aCote(m, h);
       return h.p.id;
     },
     promet: { quoi: 'l’homme à qui tu le dis part au lieu choisi', heures: 3, vrai: (m, id) => {
@@ -553,7 +595,7 @@ export const SCENARIOS: Scenario[] = [
       const a = m.terrain.decors.filter((d) => d.type === 'antre').sort((p, q) => Math.hypot(p.x - 66, p.y - 36.3) - Math.hypot(q.x - 66, q.y - 36.3))[0];
       const x = sortirUnMonstre(m, a)!;
       // Il s'approche de celui qui travaille le plus près (et le joueur regarde de plus loin).
-      const w = m.habitants.filter((h) => !h.fiche.mort && h.p.role !== 'garde' && h.intention?.sorte === 'travail').sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
+      const w = m.habitants.filter((h) => !h.fiche.mort && !estGarde(h.p) && h.intention?.sorte === 'travail').sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
       if (w && Math.hypot(w.x - a.x, w.y - a.y) < 7) {
         const d = Math.hypot(w.x - a.x, w.y - a.y), k = Math.max(0, (d - 2) / d);
         const p = pointPraticable(m.navigation, a.x + (w.x - a.x) * k, a.y + (w.y - a.y) * k, 1);
@@ -578,7 +620,7 @@ export const SCENARIOS: Scenario[] = [
       m.joueur.x = t.porte[0] + 0.6; m.joueur.y = t.porte[1] + 0.4; m.joueur.enHaut = null;
       return [t.x, t.y];
     },
-    promet: { quoi: 'un garde veille en haut de la tour', heures: 4, vrai: (m, p: [number, number]) => m.habitants.some((h) => !h.fiche.mort && h.p.role === 'garde' && Math.hypot(h.x - p[0], h.y - p[1]) < 0.6) },
+    promet: { quoi: 'un garde veille en haut de la tour', heures: 4, vrai: (m, p: [number, number]) => m.habitants.some((h) => !h.fiche.mort && estGarde(h.p) && Math.hypot(h.x - p[0], h.y - p[1]) < 0.6) },
   },
   {
     id: 'nuit', titre: 'La nuit : les lanternes et le brasero de la place', systeme: 'monde.md',
@@ -650,7 +692,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => {
       jusqua(m, 1, 10);
-      const g = vivant(m, (h) => h.p.role === 'garde' && !!h.travail?.nom.startsWith('le guet') && m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - h.x, p.y - h.y) < REGLAGES.portees.pointDeVue))!;
+      const g = vivant(m, (h) => estGarde(h.p) && !!h.travail?.nom.startsWith('le guet') && m.terrain.pointsDeVue.some((p) => Math.hypot(p.x - h.x, p.y - h.y) < REGLAGES.portees.pointDeVue))!;
       // Un monstre à 4-5 pas, devant lui (là où son regard porte).
       let p: ReturnType<typeof pointPraticable> = null;
       for (const k of [4.5, 4, 5, 3.5]) { p = pointPraticable(m.navigation, g.x + g.regard[0] * k, g.y + g.regard[1] * k, 0.8); if (p && Math.hypot(p[0] - g.x, p[1] - g.y) > 3) break; }
@@ -719,8 +761,8 @@ export const SCENARIOS: Scenario[] = [
       jusqua(m, 1, 10);
       const c = m.joueur.carnet, par: Record<string, number> = {};
       for (const h of m.habitants) {
-        const g = h.p.role === 'bandit' ? h.p.maison : h.p.royaume;
-        if (h.fiche.mort || (par[g] ?? 0) >= (h.p.role === 'bandit' ? 2 : 9)) continue;
+        const g = estBandit(h.p) ? h.p.maison : h.p.royaume;
+        if (h.fiche.mort || (par[g] ?? 0) >= (estBandit(h.p) ? 2 : 9)) continue;
         par[g] = (par[g] ?? 0) + 1;
         c.gens.set(h.p.id, { id: h.p.id, rencontre: 'jour 1 (scénario)', traits: [...h.fiche.traits], vueLe: 'jour 1' });
       }
@@ -740,7 +782,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => {
       jusqua(m, 1, 12);
-      const h = vivant(m, (x) => x.p.role !== 'bandit' && x.intention?.sorte !== 'dort' && x.fiche.sac.cases.filter((c) => c && OBJETS[c.id].nourrit).length > 0)!;
+      const h = vivant(m, (x) => !estBandit(x.p) && x.intention?.sorte !== 'dort' && x.fiche.sac.cases.filter((c) => c && OBJETS[c.id].nourrit).length > 0)!;
       ajouter(h.fiche.sac, 'pain', 3);
       acte(m.societe.relations, personne(h), moi(m), 60, 'il te connaît (scénario)');
       m.joueur.fiche.bourse = 0; m.joueur.fiche.faim = 15; m.joueur.fiche.sac.cases.fill(null);
@@ -807,7 +849,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => {
       jusqua(m, 1, 12);
-      const h = vivant(m, (x) => !!x.fiche.conjoint && x.p.role !== 'garde' && x.p.role !== 'bandit' && x.intention?.sorte !== 'dort'
+      const h = vivant(m, (x) => !!x.fiche.conjoint && !estGarde(x.p) && !estBandit(x.p) && x.intention?.sorte !== 'dort'
         && Math.hypot(x.x - (m.habitants.find((c) => c.p.id === x.fiche.conjoint)?.x ?? x.x), x.y - (m.habitants.find((c) => c.p.id === x.fiche.conjoint)?.y ?? x.y)) > 3)!;
       aCote(m, h);
       subir(m, 'frappe', 'joueur', h, true);
@@ -825,7 +867,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => {
       jusqua(m, 1, 9);
-      const h = vivant(m, (x) => x.chemin.length > 3 && !x.vie.mission && !x.vie.reaction && x.p.role !== 'bandit' && x.p.role !== 'garde')!;
+      const h = vivant(m, (x) => x.chemin.length > 3 && !x.vie.mission && !x.vie.reaction && !estBandit(x.p) && !estGarde(x.p))!;
       aCote(m, h);
       return h.p.id;
     },
@@ -878,7 +920,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => {
       jusqua(m, 1, 10);
-      const g = vivant(m, (h) => h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde')!;
+      const g = vivant(m, (h) => h.p.royaume === 'plaines' && h.p.role === 'garde')!;
       m.joueur.fiche.etoiles.plaines = 3; m.joueur.fiche.fauteLe.plaines = 1; m.joueur.fiche.bourse = 40; m.joueur.fiche.pv = 1;
       m.joueur.x = g.x + 0.6; m.joueur.y = g.y; g.regard = [1, 0]; g.chemin = [];
       return null;

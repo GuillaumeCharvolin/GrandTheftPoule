@@ -154,7 +154,7 @@ import { frapper, voler, volIci, cibleProche } from '../sim/loi';
 import { adouber, adoubementImpossible, marier, mariageImpossible } from '../sim/cour';
 import { dePersonne } from '../sim/contenants';
 import { vendrePoule } from '../sim/poule';
-import { estRoi } from '../sim/capacites';
+import { estRoi, estGarde, estNoble, estBandit, estChef, estCapitaine } from '../sim/capacites';
 import { avisDe } from '../sim/relations';
 
 /** S'approcher de quelqu'un (il bouge : on recalcule) ; `deDos` : arriver dans son dos (pour voler). Rend vrai si l'on est à son contact. */
@@ -196,26 +196,25 @@ export const ROUTES: Record<string, () => Route> = {
   }),
 
   garde: () => ({
-    nom: 'garde → capitaine', etapes: ['une épée', 'garde', 'sergent', 'capitaine'],
+    nom: 'garde → capitaine', etapes: ['une épée', 'garde', 'capitaine'],
     verifier(b) {
       const j = b.m.joueur, pl = j.place?.place;
       if (compter(j.fiche.sac, 'arme') > 0) b.etape('une épée');
-      if (pl?.role === 'garde') b.etape('garde');
-      if (pl?.role === 'garde' && (pl.grade === 'sergent' || pl.grade === 'capitaine')) b.etape('sergent');
-      if (pl?.role === 'garde' && pl.grade === 'capitaine') { b.etape('capitaine'); b.fini = true; }
+      if (pl && estGarde(pl)) b.etape('garde');
+      if (pl && estCapitaine(pl)) { b.etape('capitaine'); b.fini = true; }
     },
     jouer(b) {
       if (b.vivre()) return;
       const j = b.m.joueur, h = b.heure;
       // Garde sans épée : la prendre à l'armurerie de la caserne (au fond).
-      if (j.place?.place.role === 'garde' && compter(j.fiche.sac, 'arme') === 0) {
+      if ((j.place?.place && estGarde(j.place.place)) && compter(j.fiche.sac, 'arme') === 0) {
         const r = reserves(b.m).find((x) => x.boutique?.armurerie && x.boutique.royaume === j.place!.place.royaume);
         if (r && b.aller(r.point, 0.2, 'prendre mon épée à l’armurerie')) b.noter('geste', b.dit(prendreDans(b.m, deReserve(b.m, r), 'arme', 1)));
         else b.noter('gene', 'pas d’armurerie où prendre mon épée');
         if (compter(j.fiche.sac, 'arme') === 0) b.attendreUnPeu(1);
         return;
       }
-      if (j.place?.place.role === 'garde') { if (h >= 7.5 && h < REGLAGES.journee.finTravail) aSonPoste(b, REGLAGES.journee.finTravail); else { vendreTout(b); b.attendreUnPeu(1); } return; }
+      if (j.place?.place && estGarde(j.place.place)) { if (h >= 7.5 && h < REGLAGES.journee.finTravail) aSonPoste(b, REGLAGES.journee.finTravail); else { vendreTout(b); b.attendreUnPeu(1); } return; }
       if (compter(j.fiche.sac, 'arme') === 0 && j.fiche.bourse >= prixLePlusBas(b, 'arme') && h >= 8 && h < 17) { acheter(b, 'arme'); return; }
       gagnerSaVie(b, (a) => a.sorte === 'place' && a.place?.role === 'garde');
     },
@@ -309,9 +308,9 @@ export const ROUTES: Record<string, () => Route> = {
       if (j.fiche.hautsFaits.length) b.etape('un haut fait');
       const roi = m.habitants.find((h) => !h.fiche.mort && estRoi(h.p) && h.p.royaume === 'plaines');
       if (roi && avisDe(m.societe.relations, roi.p.id, 'joueur') >= REGLAGES.relations.paliers.ami) b.etape('le roi m’apprécie');
-      if (pl?.role === 'noblesse') b.etape('chevalier');
+      if (pl && estNoble(pl)) b.etape('chevalier');
       const cj = m.habitants.find((h) => h.p.id === j.fiche.conjoint);
-      if (cj && cj.p.role === 'noblesse' && ['roi', 'héritier', 'conjoint'].includes(cj.p.grade ?? '')) b.etape('marié à la famille royale');
+      if (cj && (estRoi(cj.p) || m.habitants.some((x) => estRoi(x.p) && cj.p.parents?.includes(x.p.id)))) b.etape('marié à la famille royale');
       if (pl && estRoi(pl)) { b.etape('roi'); b.fini = true; }
     },
     jouer(b) {
@@ -322,7 +321,7 @@ export const ROUTES: Record<string, () => Route> = {
       // 2. Un haut fait : vaincre un chef de bande (le plus proche).
       if (!f.hautsFaits.length) {
         if (f.pv < f.pvMax * 0.8 || h < 8 || h > 17) { b.attendreUnPeu(2); return; }
-        const chef = m.habitants.filter((x) => !x.fiche.mort && x.p.role === 'bandit' && x.p.grade === 'chef').sort((x, y) => Math.hypot(x.x - j.x, x.y - j.y) - Math.hypot(y.x - j.x, y.y - j.y))[0];
+        const chef = m.habitants.filter((x) => !x.fiche.mort && estChef(x.p)).sort((x, y) => Math.hypot(x.x - j.x, x.y - j.y) - Math.hypot(y.x - j.x, y.y - j.y))[0];
         if (!chef) { b.noter('gene', 'plus de chef de bande à vaincre'); gagnerSaVie(b); return; }
         if (!approcher(b, chef, false, `affronter ${chef.p.prenom} (chef de bande)`)) return;
         for (let k = 0; k < 40 && !chef.fiche.mort && chef.fiche.koJusqua === null && j.fiche.koJusqua === null; k++) {
@@ -335,14 +334,14 @@ export const ROUTES: Record<string, () => Route> = {
       // 3. Que le roi des plaines m'apprécie, puis l'adoubement.
       const roi = m.habitants.find((x) => !x.fiche.mort && estRoi(x.p) && x.p.royaume === 'plaines');
       if (!roi) { b.noter('gene', 'pas de roi dans les plaines'); b.attendreUnPeu(2); return; }
-      if (j.place?.place.role !== 'noblesse') {
+      if (!(j.place?.place && estNoble(j.place.place))) {
         if (!adoubementImpossible(m, roi)) { if (approcher(b, roi)) b.noter('geste', b.dit(adouber(m, roi))); return; }
         if (h >= 9 && h < 18 && b.jourParle !== b.jour) { b.jourParle = b.jour; seFaireApprecier(b, roi); return; }
         gagnerSaVie(b); return;
       }
-      // 4. Épouser quelqu'un de la famille royale (l'héritier, sinon un noble), puis attendre la couronne.
+      // 4. Épouser quelqu'un de la famille royale (l'enfant du roi, sinon un noble), puis attendre la couronne.
       if (!j.fiche.conjoint) {
-        const cible = m.habitants.filter((x) => !x.fiche.mort && x.p.role === 'noblesse' && x.p.royaume === 'plaines' && !x.fiche.conjoint && !estRoi(x.p)).sort((x, y) => (y.p.grade === 'héritier' ? 1 : 0) - (x.p.grade === 'héritier' ? 1 : 0))[0];
+        const cible = m.habitants.filter((x) => !x.fiche.mort && estNoble(x.p) && x.p.royaume === 'plaines' && !x.fiche.conjoint && !estRoi(x.p)).sort((x, y) => Number(!!y.p.parents?.includes(roi.p.id)) - Number(!!x.p.parents?.includes(roi.p.id)))[0];
         if (!cible) { b.noter('gene', 'personne à épouser dans la famille royale'); b.attendreUnPeu(3); return; }
         if (!mariageImpossible(m, cible)) { if (approcher(b, cible)) b.noter('geste', b.dit(marier(m, cible))); return; }
         if (h >= 9 && h < 18 && b.jourParle !== b.jour) { b.jourParle = b.jour; seFaireApprecier(b, cible, 30); b.noter('geste', `mariage : ${mariageImpossible(m, cible)}`); return; }
@@ -355,9 +354,9 @@ export const ROUTES: Record<string, () => Route> = {
     nom: 'bandit → chef de bande', etapes: ['bandit', 'sa part au coffre', 'une embuscade', 'chef de bande'],
     verifier(b) {
       const pl = b.m.joueur.place?.place;
-      if (pl?.role === 'bandit') b.etape('bandit');
+      if (pl && estBandit(pl)) b.etape('bandit');
       if (embuscadeDuJoueur(b.m)?.phase === 'guet' && enEmbuscade(b.m)) b.etape('une embuscade');
-      if (pl?.role === 'bandit' && pl.grade === 'chef') { b.etape('chef de bande'); if (b.etapes.length >= 4) b.fini = true; }
+      if (pl && estChef(pl)) { b.etape('chef de bande'); if (b.etapes.length >= 4) b.fini = true; }
     },
     jouer(b) {
       const m = b.m, j = m.joueur, camp = campDuJoueur(m), e = embuscadeDuJoueur(m);
@@ -368,7 +367,7 @@ export const ROUTES: Record<string, () => Route> = {
       if (!camp) {
         // D'abord une épée (elle compte pour le chef, et pour le duel), puis demander au chef le plus proche qui veut de moi.
         if (compter(j.fiche.sac, 'arme') === 0) { if (j.fiche.bourse >= prixLePlusBas(b, 'arme')) acheter(b, 'arme'); else gagnerSaVie(b); return; }
-        const chef = m.habitants.filter((x) => !x.fiche.mort && x.p.role === 'bandit' && x.p.grade === 'chef' && !refusDuChef(m, x.p.maison, 'joueur')).sort((x, y) => Math.hypot(x.x - j.x, x.y - j.y) - Math.hypot(y.x - j.x, y.y - j.y))[0];
+        const chef = m.habitants.filter((x) => !x.fiche.mort && estChef(x.p) && !refusDuChef(m, x.p.maison, 'joueur')).sort((x, y) => Math.hypot(x.x - j.x, x.y - j.y) - Math.hypot(y.x - j.x, y.y - j.y))[0];
         if (!chef) { b.noter('gene', 'aucun chef ne veut de moi'); gagnerSaVie(b); return; }
         if (approcher(b, chef, false, `demander à ${chef.p.prenom} à rejoindre sa bande`)) b.noter('geste', b.dit(rejoindreLaBande(m, chef)));
         return;
@@ -389,12 +388,12 @@ export const ROUTES: Record<string, () => Route> = {
       }
       // Le matin, rester près du coffre (le chef vient y chercher les siens) ; une fois l'embuscade faite, le défier.
       if (h >= 7 && h < 10) { if (b.aller(r.point, 0.5, 'attendre le chef au camp')) b.attendreUnPeu(0.25); return; }
-      const chef = m.habitants.find((x) => !x.fiche.mort && x.p.role === 'bandit' && x.p.grade === 'chef' && x.p.maison === camp);
+      const chef = m.habitants.find((x) => !x.fiche.mort && estChef(x.p) && x.p.maison === camp);
       if (chef && !m.duel && b.etapes.some((x) => x.nom === 'une embuscade') && !duelImpossible(m, chef)) {
         if (!approcher(b, chef, false, `défier ${chef.p.prenom}`)) return;
         b.noter('geste', b.dit(defierLeChef(m, chef)));
         for (let k = 0; k < 60 && m.duel; k++) { if (Math.hypot(chef.x - j.x, chef.y - j.y) > 0.22 && !approcher(b, chef)) break; b.dit(frapper(m)); b.pas(0, 0, 0.5); }
-        b.noter('geste', j.place?.place.grade === 'chef' ? `j'ai battu ${chef.p.prenom} : je suis le chef` : `${chef.p.prenom} a gagné le duel`);
+        b.noter('geste', (j.place?.place && estChef(j.place.place)) ? `j'ai battu ${chef.p.prenom} : je suis le chef` : `${chef.p.prenom} a gagné le duel`);
         return;
       }
       aSonPoste(b, 18);

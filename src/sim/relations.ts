@@ -4,6 +4,7 @@
 // fois). Les actes (frapper, voler, tuer, défendre) laissent un souvenir à la victime, aux témoins, et à son cercle (son conjoint et ses
 // proches) quand il l'apprend : de la bouche de la victime ou d'un témoin (assommés, ils ne disent rien). La même règle pour tous,
 // joueur compris.
+import { metierDe } from './capacites';
 import { REGLAGES } from './reglages';
 import { a, CARACTERES } from './traits';
 
@@ -55,10 +56,10 @@ export function affinite(x: Personne, y: Personne): { base: number; pourquoi: st
   if (metier) { base += R.memeMetier; raisons.push(`deux ${metier.replace(':', ' ')}s`); }
   if (a(x.traits, 'sociable')) base += R.sociable;
   // Ce qu'on a été, ce qu'on fait (décidé, 24/12) : la garde aime les siens et se méfie des bandits et des voleurs ; les bandits, l'inverse.
-  const garde = x.role === 'garde', bandit = x.role === 'bandit';
+  const roleDeX = metierDe(x.role ?? ''), garde = roleDeX === 'garde', bandit = roleDeX === 'bandit';
   if (a(y.traits, 'a été garde') && (garde || bandit)) { base += garde ? R.ancienBandit : -R.ancienBandit; raisons.push('un ancien garde'); }
   if (a(y.traits, 'voleur')) { if (bandit) base += R.ancienBandit; else if (garde || a(x.traits, 'honnête')) { base -= R.ancienBandit; raisons.push('un voleur'); } }
-  if (a(y.traits, 'a été bandit')) { if (x.role === 'garde') { base -= R.ancienBandit; raisons.push('un ancien bandit'); } if (x.role === 'bandit') base += R.ancienBandit; }
+  if (a(y.traits, 'a été bandit')) { if (garde) { base -= R.ancienBandit; raisons.push('un ancien bandit'); } if (bandit) base += R.ancienBandit; }
   if (x.famille?.includes(y.id) || y.famille?.includes(x.id)) { base += R.famille; raisons.push('la famille'); }
   return { base, pourquoi: raisons[0] ?? 'ils se côtoient' };
 }

@@ -2,6 +2,7 @@
 // marche de celui qui suit quelqu'un), parmi ceux qui sont près du camp, le joueur compris ; ils le suivent, et chacun prend son buisson.
 // Ça tombe sur qui passe : nettement plus forts → attaque (assommer, prendre le butin) ; à égalité → péage ; plus faibles → rester caché.
 // Après un coup réussi, la bande rentre ; le butin va au coffre du camp (`economie.ts`), où chacun prend sa part selon ses heures.
+import { estGarde, estBandit, estChef } from './capacites';
 import { accord, pronom } from './mots';
 import type { Pt } from './geo';
 import { librePourUneMission, nom, peutAgir, type Habitant } from './habitants';
@@ -40,7 +41,7 @@ const parId = (m: Monde, id: string) => m.habitants.find((h) => h.p.id === id);
 /** À telle heure, aujourd'hui (en secondes de jeu). */
 const aujourdhui = (m: Monde, heure: number): number => (Math.floor(m.horloge.t / REGLAGES.dureeJournee) + heure / 24) * REGLAGES.dureeJournee;
 /** Le camp du joueur bandit, s'il l'est. */
-export const campDuJoueur = (m: Monde): string | null => { const pl = m.joueur.place?.place; return pl?.role === 'bandit' ? pl.camp ?? null : null; };
+export const campDuJoueur = (m: Monde): string | null => { const pl = m.joueur.place?.place; return (pl && estBandit(pl)) ? pl.camp ?? null : null; };
 /** La force du joueur (la mesure des PNJ : ses points de vie et ses coups). */
 export const forceDuJoueur = (m: Monde): number => (m.joueur.fiche.koJusqua !== null ? 0 : m.joueur.fiche.pv + coupDe(m.joueur.fiche) * 3);
 const joueurDisponible = (m: Monde): boolean => { const f = m.joueur.fiche; return !f.mort && !f.prisonnier && f.koJusqua === null && !m.joueur.dort; };
@@ -80,14 +81,14 @@ export function deciderEmbuscades(m: Monde): void {
   for (const camp of CAMPS_DE_LA_CARTE) {
     if (m.societe.embuscades.some((e) => e.camp === camp)) continue;
     const coffre = m.economie.coffres.find((b) => b.id === camp);
-    const bande = vivants(m).filter((h) => h.p.role === 'bandit' && h.p.maison === camp && librePourUneMission(h, t));
-    const chef = bande.find((h) => h.p.grade === 'chef');
+    const bande = vivants(m).filter((h) => estBandit(h.p) && h.p.maison === camp && librePourUneMission(h, t));
+    const chef = bande.find((h) => estChef(h.p));
     if (!chef || !coffre) continue;
     const lieux = lieuxDEmbuscade(m, camp);
     // Le chef tire son lieu au hasard parmi les siens (décidé : deux chemins par trajet, deux lieux sur chacun) : la moitié du temps, il guette le chemin que personne ne prend.
     const lieu = lieux[Math.floor(m.societe.hasard() * lieux.length)];
     if (!lieu) continue;
-    if (m.habitants.some((g) => !g.fiche.mort && g.p.role === 'garde' && loinDe(g, [lieu.x, lieu.y]) < B.gardeProche)) continue;
+    if (m.habitants.some((g) => !g.fiche.mort && estGarde(g.p) && loinDe(g, [lieu.x, lieu.y]) < B.gardeProche)) continue;
     const candidats: (Habitant | 'joueur')[] = bande.filter((h) => h !== chef && loinDe(h, coffre.point) < B.appel);
     if (campDuJoueur(m) === camp && joueurDisponible(m) && loinDe(m.joueur, coffre.point) < B.appel) candidats.push('joueur');
     if (!candidats.length) continue;
@@ -198,9 +199,9 @@ export function avancerEmbuscades(m: Monde): void {
     }
     // Les PNJ qui passent au milieu des buissons (pas les bandits).
     if (!e.reussi) for (const v of vivants(m)) {
-      if (v.p.role === 'bandit' || e.vus.has(v.p.id) || estKo(v, t) || loinDe(v, e.point) > B.surgir) continue;
+      if (estBandit(v.p) || e.vus.has(v.p.id) || estKo(v, t) || loinDe(v, e.point) > B.surgir) continue;
       e.vus.add(v.p.id);
-      const escorte = m.habitants.filter((g) => !g.fiche.mort && g.p.role === 'garde' && g !== v && Math.hypot(g.x - v.x, g.y - v.y) < 3);
+      const escorte = m.habitants.filter((g) => !g.fiche.mort && estGarde(g.p) && g !== v && Math.hypot(g.x - v.x, g.y - v.y) < 3);
       const eux = forceDe(v) + escorte.reduce((s, g) => s + forceDe(g), 0);
       if (force >= eux * B.attaque) {
         // L'attaque (après les tests de la V1 : un vrai combat, comme le joueur) : la bande se jette sur la victime, l'escorte se défend.
@@ -233,7 +234,7 @@ export function avancerEmbuscades(m: Monde): void {
 }
 
 /** L'or d'un coup : celui qui le prend le porte au coffre de sa bande. */
-function pourLaBande(h: Habitant, k: number): void { h.fiche.bourse += k; if (h.p.role === 'bandit') porterPour(h, h.p.maison, k); }
+function pourLaBande(h: Habitant, k: number): void { h.fiche.bourse += k; if (estBandit(h.p)) porterPour(h, h.p.maison, k); }
 
 /** Prendre le butin de quelqu'un qui est tombé (décidé, 24/12 ; la même règle pour tous) : une part de sa bourse, et ce qui tient dans son
  *  propre sac, le plus cher d'abord, sauf ses outils (et la poule, qui a ses règles). */
@@ -292,14 +293,14 @@ export function joueurVole(m: Monde, par: Habitant): string {
 
 // Quand quelqu'un tombe dans une embuscade : celui qui l'a fait tomber prend le butin (un bandit PNJ le rapporte toujours au camp).
 quandIlTombe.push((m, x, y, issue) => {
-  if (issue !== 'voler' || x.p.role !== 'bandit' || y.fiche.mort) return;
+  if (issue !== 'voler' || !estBandit(x.p) || y.fiche.mort) return;
   const b = prendreLeButin(y.fiche, x.fiche); pourLaBande(x, b.oeufs); unVolDePlus(x.fiche);
   noter(m, `embuscade : ${nom(y)} tombe, ${nom(x)} lui prend ${direLeButin(b)}`);
   coupReussi(m, x.p.id, x.p.maison, y);
 });
 quandLeJoueurFaitTomber.push((m, y) => {
   const e = embuscadeDuJoueur(m);
-  if (!e || y.p.role === 'bandit' || !enEmbuscade(m)) return '';
+  if (!e || estBandit(y.p) || !enEmbuscade(m)) return '';
   const b = prendreLeButin(y.fiche, m.joueur.fiche); m.joueur.fiche.bourse += b.oeufs;
   subir(m, 'vol', 'joueur', y, true);
   const dit = unVolDePlus(m.joueur.fiche);

@@ -1,5 +1,6 @@
 // Le temps qui file et le cachot (décidé, 22/12) : assommé par un garde, porté au cachot ; la saisie en arrivant ; le réveil dans la
 // cellule, qu'on ne quitte pas avant le matin ; les PNJ arrêtés y sont aussi, et l'on s'y parle ; l'escorte qui tombe libère.
+import { estGarde, estBandit } from '../src/sim/capacites';
 import { lent } from './lent';
 import { expect, it } from 'vitest';
 import { avancer, creerMonde, interrompre, unPas } from '../src/sim/monde';
@@ -21,7 +22,7 @@ const D = REGLAGES.dureeJournee;
 lent('arrêté par un garde : emmené à pied, la saisie au cachot, la cellule jusqu’au matin, un PNJ arrêté y est aussi', async () => {
   const m = creerMonde();
   jusqua(m, 1, 12);
-  const gardes = m.habitants.filter((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'plaines');
+  const gardes = m.habitants.filter((h) => !h.fiche.mort && estGarde(h.p) && h.p.royaume === 'plaines');
   const [g, g2] = gardes;
   m.joueur.x = g.x + 0.2; m.joueur.y = g.y;
   m.joueur.fiche.bourse = 40; ajouter(m.joueur.fiche.sac, 'pain', 2);
@@ -58,7 +59,7 @@ lent('arrêté par un garde : emmené à pied, la saisie au cachot, la cellule j
 it('assommé par un garde : porté (inconscient jusqu’au cachot), réveillé dans la cellule ; l’escorte qui tombe libère', async () => {
   const m = creerMonde();
   jusqua(m, 1, 12);
-  const g = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'plaines')!;
+  const g = m.habitants.find((h) => !h.fiche.mort && estGarde(h.p) && h.p.royaume === 'plaines')!;
   m.joueur.x = g.x + 0.2; m.joueur.y = g.y;
   m.joueur.fiche.pv = 0; m.joueur.fiche.koJusqua = m.horloge.t + 1; // il tombe (une seconde : le portage le garde inconscient)
   cachot(m, 'plaines', g);
@@ -72,7 +73,7 @@ it('assommé par un garde : porté (inconscient jusqu’au cachot), réveillé d
   // Une autre fois, l'escorte tombe en route : libre, et l'on garde ce qu'on porte.
   const m2 = creerMonde();
   jusqua(m2, 1, 12);
-  const g2 = m2.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'plaines')!;
+  const g2 = m2.habitants.find((h) => !h.fiche.mort && estGarde(h.p) && h.p.royaume === 'plaines')!;
   m2.joueur.fiche.bourse = 30;
   cachot(m2, 'plaines', g2);
   g2.fiche.mort = true;
@@ -103,7 +104,7 @@ it('éveillé, le temps est normal ; un geste avance, lâcher ou bouger l’arr�
   expect(j.crochetees!.maison_x).toBeGreaterThan(m.horloge.t);
   // Quelqu'un qui arrive pendant ce temps le voit, et le dénonce.
   commencerSerrure(m, 'maison_x');
-  const h = m.habitants.find((x) => { j.x = x.x + 0.3; j.y = x.y; return x.p.role !== 'bandit' && temoins(m, [j.x, j.y], new Set(['joueur'])).includes(x); });
+  const h = m.habitants.find((x) => { j.x = x.x + 0.3; j.y = x.y; return !estBandit(x.p) && temoins(m, [j.x, j.y], new Set(['joueur'])).includes(x); });
   expect(h).toBeDefined();
   const crimes = m.societe.loi.stats.vus;
   avancer(m, 1, 0, 0);
@@ -140,7 +141,7 @@ it('fuir une sommation : le garde poursuit, il ne somme plus en boucle (bug du 2
   const { fuir } = await import('../src/sim/loi');
   const m = creerMonde();
   jusqua(m, 1, 10);
-  const g = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'plaines' && h.p.grade === 'garde')!;
+  const g = m.habitants.find((h) => !h.fiche.mort && h.p.royaume === 'plaines' && h.p.role === 'garde')!;
   m.joueur.fiche.etoiles.plaines = 1; m.joueur.fiche.fauteLe.plaines = 1;
   m.joueur.x = g.x + 1.2; m.joueur.y = g.y; g.regard = [1, 0]; g.chemin = [];
   for (let k = 0; k < 2000 && !m.sommation; k++) unPas(m, 1);

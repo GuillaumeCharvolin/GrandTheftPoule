@@ -5,7 +5,7 @@
 **Réglages** : `journee` (maison proche, fin du travail, comptoir, pause de tournée, décalage, chemins par pas), `vitesseMarchePnj`.
 
 ## Qui
-153 PNJ et 62 maisons au départ. Chacun a un **rôle** (fermier, bûcheron, carrier, mineur, berger, pêcheur, herboriste, meunier, tisserand, outilleur, armurier, tavernier, marchand, garde, intendant, noblesse, bandit, journalier), un grade s'il est dans une échelle (garde, noblesse, intendance, bande), une maison, un lieu de travail. Les constructeurs n'existent plus (V2 : les chantiers embauchent des journaliers).
+153 PNJ et 62 maisons au départ. Chacun a un **rôle** (fermier, bûcheron, carrier, mineur, berger, pêcheur, herboriste, meunier, tisserand, outilleur, armurier, tavernier, marchand, garde, capitaine, intendant, chevalier, roi, bandit, chef de bande, journalier), une maison, un lieu de travail. Les constructeurs n'existent plus (V2 : les chantiers embauchent des journaliers).
 
 ## Le placement (`creerPlaceur`, `placer`)
 - Le lit (selon la maison et son rang parmi ceux qui y dorment), le travail, la soirée. Tout se recalcule quand on change de maison ou de place.

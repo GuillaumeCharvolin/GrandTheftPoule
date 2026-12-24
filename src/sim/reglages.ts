@@ -42,8 +42,8 @@ export const REGLAGES = {
   margeMontagne: 2,
   /** La journée commune des PNJ. */
   /** Les capacités (le tronc commun, étape 5 : `capacites.ts`) : qui porte une épée (décidé : la garde et la noblesse, au départ ; le bandit, s'il y en a une au coffre de sa bande) ; qui le trésor paie (la garde, la noblesse, l'intendant). */
-  capacites: { epee: ['garde', 'noblesse', 'bandit'] as string[], epeeAuDepart: ['garde', 'noblesse'] as string[], payes: ['garde', 'noblesse', 'intendant'] as string[],
-    /** Les métiers qu'on quitte pour une place qui rapporte plus (pas la garde ni la cour : on y monte par les grades). */
+  capacites: { epee: ['garde', 'chevalier', 'bandit'] as string[], epeeAuDepart: ['garde', 'chevalier'] as string[], payes: ['garde', 'chevalier', 'intendant'] as string[],
+    /** Les métiers qu'on quitte pour une place qui rapporte plus (pas la garde ni la cour). */
     metiersLibres: ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'tavernier', 'outilleur', 'armurier', 'marchand'] as string[] },
   /** L'agenda (le tronc commun, étape 4) : tous les rendez-vous de la journée, à un seul endroit. Chacun a son heure ; certains ne
    *  reviennent que tous les… jours (le jour où « jour % tousLes === jour »). Les systèmes demandent « est-ce l'heure ? » (`cEst`, temps.ts). */
@@ -51,13 +51,13 @@ export const REGLAGES = {
     // Minuit
     oublierFautes: { heure: 0 }, oublierRelations: { heure: 0 }, echeances: { heure: 0 }, revenus: { heure: 0 },
     // L'aube
-    succession: { heure: 5 }, soins: { heure: 6 }, monstresRentrent: { heure: 6 }, ponte: { heure: 6 }, chaiseMusicale: { heure: 6 }, naufrages: { heure: 6 }, reserveDeLaGarde: { heure: 6, tousLes: 5, jour: 1 },
+    /** La cour et la bande votent, le roi nomme son capitaine. */ nominations: { heure: 5 }, soins: { heure: 6 }, monstresRentrent: { heure: 6 }, ponte: { heure: 6 }, naufrages: { heure: 6 }, reserveDeLaGarde: { heure: 6, tousLes: 5, jour: 1 },
     // La louée se prépare : l'intendant va tenir la caisse à la taverne s'il y a de quoi vendre, ceux qui veulent une maison y vont aussi.
     preparerLouee: { heure: 6 },
     // Le matin
     userPoule: { heure: 7 },
     // (Le chef de bande décide d'une embuscade tous les deux jours.)
-    embuscades: { heure: 8, tousLes: 2, jour: 0 }, /** Le lieutenant ambitieux défie son chef. */ defis: { heure: 17, tousLes: 5, jour: 4 }, raids: { heure: 8 }, quittentFauteDePaie: { heure: 8 }, quittentUnePlaceQuiNeNourritPas: { heure: 8 },
+    embuscades: { heure: 8, tousLes: 2, jour: 0 }, /** Le bandit ambitieux défie son chef. */ defis: { heure: 17, tousLes: 5, jour: 4 }, raids: { heure: 8 }, quittentFauteDePaie: { heure: 8 }, quittentUnePlaceQuiNeNourritPas: { heure: 8 },
     retours: { heure: 9 }, louee: { heure: 9 }, maisonsAVendre: { heure: 9 }, enfantsQuiPartent: { heure: 9 }, migrations: { heure: 9 },
     convoitises: { heure: 10 }, agrandir: { heure: 10 }, leRoiConstruit: { heure: 10, tousLes: 5, jour: 2 },
     humeurDesRois: { heure: 11 }, guerreOuPaix: { heure: 12 },
@@ -264,7 +264,10 @@ export const REGLAGES = {
     capitalMarchand: 100,
     /** Être remplacé (décidé, 24/12) : celui qui choisit pour ces rôles remplace quelqu'un par un candidat qu'il préfère d'au moins… (un trait
      *  qui compte vaut 1, être apprécié d'un ami 1 : `valeurPourPlace`), et pas avant… jours à sa place. */
-    remplacer: { roles: ['garde', 'intendant'] as string[], ecart: 2, essai: 5 },
+    remplacer: { roles: ['garde', 'intendant', 'capitaine'] as string[], ecart: 2, essai: 5 },
+    /** Un vote (décidé, 24/12 : le roi, le chef de bande) : la famille de celui qui avait la place a un avantage (la v0.2 : +20 pour l'enfant, +10 pour
+     *  le conjoint ; ici un trait qui compte vaut 1, être apprécié de tous 1). Un enfant détesté peut donc perdre. */
+    vote: { enfant: 2, conjoint: 1 },
     /** Un lit à la taverne, la nuit (décidé : la taverne gagne sur les chambres). */
     prixLit: 2,
     /** Le journalier sans place part vers un royaume qui en annonce, après… jours (décidé : « plusieurs jours »). */

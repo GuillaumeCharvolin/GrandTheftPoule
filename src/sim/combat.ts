@@ -1,6 +1,7 @@
 // Le combat entre PNJ (après les tests de la V1, décidé : « le système simple du MVP, qui marchait très bien » : on s'approche,
 // on frappe, les points de vie baissent ; à 0, assommé ; les gardes se jettent sur leurs adversaires).
 // Le joueur se bat avec les mêmes coups (loi.ts). Hors des raids et des duels, on ne meurt pas en tombant ; là, une fois sur dix (décidé).
+import { estGarde, estNoble, estBandit } from './capacites';
 import { pronom as il } from './mots';
 import type { Monde } from './monde';
 import type { Habitant } from './habitants';
@@ -23,9 +24,9 @@ export const enDuelAvecLeJoueur = (m: Monde, h: Habitant): boolean => enDuel(m, 
  *  ont plus de la moitié de leurs forces, puis s'enfuient. */
 export const combattant = (h: Habitant): boolean => homeDArmes(h) || nobleArme(h) || (!a(h.fiche.traits, 'peureux') && h.fiche.pv > h.fiche.pvMax / 2);
 /** Le noble armé (décidé, déc. 2026) : il se bat en dernier recours, quand on l'attaque (il ne part pas de lui-même au-devant d'une troupe). */
-export const nobleArme = (h: Habitant): boolean => h.p.role === 'noblesse' && compter(h.fiche.sac, 'arme') > 0;
+export const nobleArme = (h: Habitant): boolean => estNoble(h.p) && compter(h.fiche.sac, 'arme') > 0;
 /** Celui qui tient tête à une troupe (un raid) : les gens d'armes, les courageux, les forts ; les autres fuient. */
-export const homeDArmes = (h: Habitant): boolean => h.p.role === 'garde' || h.p.role === 'bandit' || a(h.fiche.traits, 'courageux') || a(h.fiche.traits, 'fort');
+export const homeDArmes = (h: Habitant): boolean => estGarde(h.p) || estBandit(h.p) || a(h.fiche.traits, 'courageux') || a(h.fiche.traits, 'fort');
 
 /** `x` se jette sur `y` (pour une heure au plus, ou jusqu'à ce que l'un tombe). */
 export function engager(m: Monde, x: Habitant, y: Habitant, issue: Issue, raison: string, raid = false, riposte = false): void {
@@ -57,7 +58,7 @@ export function reagirALAttaque(m: Monde, y: Habitant, x: Habitant | 'joueur', r
   } else {
     y.vie.reaction = reagir(t, 'fuite', y.couchage, { activite: 'fuit', bulle: '😱', raison: `Quand on se jette sur ${il(y) === 'elle' ? 'elle' : 'lui'} · Alors ${il(y)} s'enfuit` });
     // Une bande ne court après qui fuit qu'un moment (la même règle que pour le joueur qui fuit : `bandes.poursuite`).
-    const r = x !== 'joueur' && x.p.role === 'bandit' ? x.vie.reaction : null;
+    const r = x !== 'joueur' && estBandit(x.p) ? x.vie.reaction : null;
     if (r?.cible === y.p.id) r.jusqua = Math.min(r.jusqua, t + (REGLAGES.bandes.poursuite * REGLAGES.dureeJournee) / 24);
   }
 }

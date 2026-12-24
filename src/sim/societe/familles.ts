@@ -1,7 +1,7 @@
 // Les familles : la mort et l'héritage, les maisons à vendre, les enfants qui partent, les couples,
 // les naissances, les lits de la taverne, les naufragés.
 import { accord } from '../mots';
-import { estRoi } from '../capacites';
+import { estRoi, estBandit, estChef } from '../capacites';
 import { ROYAUMES_DE_LA_CARTE } from '../lieux';
 import { PNJ, type Pnj } from '../donnees';
 import { rattacher, type Economie } from '../economie';
@@ -34,7 +34,7 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
   if (h.vie.chantier) { h.fiche.bourse += h.vie.chantier.porte; h.vie.chantier = null; }
   // Sa bourse, son sac, son outil restent là où il est tombé : une tombe (après les tests de la V2, décidé : rien ne passe à distance ;
   // l'héritier vient la chercher). Elle est à l'héritier (le conjoint, sinon l'aîné) ; un bandit, à son chef ; sinon, au royaume.
-  const chef = h.p.role === 'bandit' ? habitants.find((o) => !o.fiche.mort && o.p.role === 'bandit' && o.p.grade === 'chef' && o.p.maison === h.p.maison && o !== h) : undefined;
+  const chef = estBandit(h.p) ? habitants.find((o) => !o.fiche.mort && estChef(o.p) && o.p.maison === h.p.maison && o !== h) : undefined;
   const a = heritiers[0]?.p.id ?? chef?.p.id ?? `royaume:${h.p.royaume}`;
   if (h.fiche.bourse > 0 || h.fiche.sac.cases.some(Boolean) || h.eco.outil.palier > 0) tombe(eco.depots, [h.x, h.y], nom(h), a, h.fiche, h.eco.outil);
   // Les maisons (décidé après les tests de la V1) : au conjoint ; sinon, chaque maison va à un enfant qui n'en a pas (celui qui y vit
@@ -48,14 +48,14 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
   // La poule passe à l'héritier ; sinon, à qui prend la place (le nouveau roi), sinon au roi du royaume.
   if (eco.pouleChez === h.p.id) {
     const roi = habitants.find((o) => !o.fiche.mort && estRoi(o.p) && o.p.royaume === h.p.royaume && o !== h);
-    const qui = heritiers[0] ?? habitants.find((o) => !o.fiche.mort && o.p.role === 'noblesse' && o.p.grade === 'héritier' && o.p.royaume === h.p.royaume) ?? roi;
+    const qui = heritiers[0] ?? roi;
     if (qui) { eco.pouleChez = qui.p.id; noter(soc, horloge, `la poule passe à ${nom(qui)}`); }
     else { eco.pouleChez = `royaume:${h.p.royaume}`; noter(soc, horloge, `la poule reste au trésor (${h.p.royaume}) : personne pour la prendre`); }
   }
   if (conjoint) { conjoint.fiche.conjoint = null; ajouterTrait(conjoint.fiche.traits, 'a perdu son conjoint'); }
-  // Sa place se libère (le conjoint du roi n'est pas une place qu'on annonce : elle disparaît).
+  // Sa place se libère (on retient qui l'avait, et son conjoint : pour un vote, leur famille a un avantage).
   const pl = soc.places.find((x) => x.titulaire === h.p.id);
-  if (pl) { pl.ancien = h.p.id; pl.titulaire = null; pl.libreDepuis = lireHeure(horloge).jour; if (pl.role === 'noblesse' && pl.grade === 'conjoint') soc.places.splice(soc.places.indexOf(pl), 1); }
+  if (pl) { pl.ancien = h.p.id; pl.veuf = conjoint?.p.id; pl.titulaire = null; pl.libreDepuis = lireHeure(horloge).jour; }
   noter(soc, horloge, `${nom(h)} est mort${accord(h.p)} (${cause === 'vieillesse' ? 'de vieillesse' : cause === 'violence' ? 'de mort violente' : 'de faim'}, ${h.p.role}, ${Math.floor(ageDe(h, horloge))} ans)${heritiers.length ? ` ; ${heritiers.map(nom).join(', ')} hérite${heritiers.length > 1 ? 'nt' : ''}` : ''}`);
 }
 
@@ -63,7 +63,7 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
 function acheteursDe(soc: Societe, habitants: Habitant[], horloge: Horloge, a: Annonce): Habitant[] {
     // L'économe se contente d'une petite réserve, le dépensier en veut une grosse.
     const reserve = (h: Habitant) => REGLAGES.economie.paie * 5 * (aLeTrait(h.fiche.traits, 'économe') ? 0.5 : aLeTrait(h.fiche.traits, 'dépensier') ? 2 : 1);
-    const acheteurs = vivants(habitants).filter((h) => h.p.royaume === a.royaume && h.p.role !== 'bandit' && !h.fiche.conjoint && !maisonA(soc, h.p.id)
+    const acheteurs = vivants(habitants).filter((h) => h.p.royaume === a.royaume && !estBandit(h.p) && !h.fiche.conjoint && !maisonA(soc, h.p.id)
       && ageDe(h, horloge) >= V.ageCouple && h.fiche.bourse >= a.prix + reserve(h));
     return acheteurs.sort((x, y) => y.fiche.bourse - x.fiche.bourse);
 }
@@ -104,7 +104,7 @@ export function enfantsQuiPartent(soc: Societe, habitants: Habitant[], horloge: 
 
 /** Le soir : deux personnes seules qui se côtoient, dont l'une a une maison, se mettent en couple (un peu de hasard ; décidé : la famille suit la maison). */
 export function couples(soc: Societe, habitants: Habitant[], horloge: Horloge): void {
-  const seuls = quiPeuventAgir(habitants, horloge.t).filter((h) => !h.fiche.conjoint && h.p.role !== 'bandit' && ageDe(h, horloge) >= V.ageCouple && ageDe(h, horloge) < V.ageMort - 5);
+  const seuls = quiPeuventAgir(habitants, horloge.t).filter((h) => !h.fiche.conjoint && !estBandit(h.p) && ageDe(h, horloge) >= V.ageCouple && ageDe(h, horloge) < V.ageMort - 5);
   const pris = new Set<Habitant>();
   for (const a of seuls) {
     const ma = maisonA(soc, a.p.id);
@@ -154,7 +154,7 @@ export function naissances(soc: Societe, habitants: Habitant[], horloge: Horloge
     const prenoms = PNJ.filter((p) => p.genre === genre).map((p) => p.prenom);
     const p: Pnj = {
       id: `ne_${jour}_${a.p.id}`, prenom: prenoms[Math.floor(soc.hasard() * prenoms.length)], nom: a.p.nom, genre, age: V.ageNaissance,
-      royaume: a.p.royaume, lieu: a.p.lieu, role: 'journalier', grade: null, maison: m.id, travail: null, parents: [a.p.id, b.p.id],
+      royaume: a.p.royaume, lieu: a.p.lieu, role: 'journalier', maison: m.id, travail: null, parents: [a.p.id, b.p.id],
       richesse: a.p.richesse, oeufs: 0, outil: 0,
     };
     const rang = occupantsDe(habitants, m.id).length;
@@ -204,7 +204,7 @@ export function naufrages(soc: Societe, habitants: Habitant[], horloge: Horloge,
     const age = 18 + Math.floor(soc.hasard() * 12);
     const p: Pnj = {
       id: `naufrage_${jour}_${k}`, prenom: prenoms[Math.floor(soc.hasard() * prenoms.length)], nom: NOMS_NAUFRAGES[Math.floor(soc.hasard() * NOMS_NAUFRAGES.length)],
-      genre, age, royaume: r, lieu: 'ville', role: 'journalier', grade: null, maison: TAVERNES[r], travail: null, richesse: 'pauvre', oeufs: 0, outil: 0,
+      genre, age, royaume: r, lieu: 'ville', role: 'journalier', maison: TAVERNES[r], travail: null, richesse: 'pauvre', oeufs: 0, outil: 0,
     };
     const ou: Pt = [ici[0] + (hash(jour, k) - 0.5) * 0.6, ici[1]];
     const h = nouvelHabitant(p, soc.placeur, occupantsDe(habitants, p.maison).length, jourDe(horloge) - age * V.anneeEnJours, soc.placeur.praticable(ou, 3), true, traitsDeNaissance(soc.hasard));

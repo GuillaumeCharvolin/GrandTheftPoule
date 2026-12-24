@@ -1,14 +1,14 @@
 // Parler à quelqu'un : son nom, son rôle, sa place, ses traits (décidé : visibles quand on lui parle),
 // ce qu'il pense de toi (en mots), ce qu'il fait et ce qui lui manque ; les actions qui ont un sens ici, grisées avec leur raison sinon.
 // En discutant, il parle de ses proches (décidé : le graphe du carnet se remplit aussi en discutant).
-import { estRoi, savoirsDe, type Savoir } from './capacites';
+import { estRoi, savoirsDe, type Savoir, estGarde, estBandit, estChef, estCapitaine } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { apprendreLien } from './carnet';
 import { impotSur, ouverte, prixVente, venteDans, type Boutique } from './economie';
 import { plan, type Habitant } from './habitants';
 import { reagir, suivre } from './cerveau';
 import { enTropSur } from './garder';
-import { pronom } from './mots';
+import { pronom, roleEnMots } from './mots';
 import { annoncer, quand, type Monde } from './monde';
 import { joueurPresent, moi, taverneIci } from './joueur';
 import { ajouter, OBJETS, retirer, type IdObjet } from './objets';
@@ -40,7 +40,6 @@ export interface Dialogue {
   ordres: Ordres[];
 }
 
-const ROLES_F: Record<string, string> = { fermier: 'fermière', 'bûcheron': 'bûcheronne', carrier: 'carrière', berger: 'bergère', 'pêcheur': 'pêcheuse', meunier: 'meunière', herboriste: 'herboriste', tisserand: 'tisserande', outilleur: 'outilleuse', armurier: 'armurière', marchand: 'marchande', tavernier: 'tavernière', journalier: 'journalière', intendant: 'intendante', bandit: 'bandit' };
 
 // ─── Écouter (décidé, 21/12 : le jeu ne se fige pas ; celui à qui l'on parle s'arrête, tant que dure la conversation) ───
 const minutes = (n: number) => (n / 1440) * REGLAGES.dureeJournee;
@@ -78,8 +77,7 @@ export function finEcoute(h: Habitant): void { if (h.vie.reaction?.sorte === 'ec
 /** Parler à quelqu'un : ce qu'on voit et ce qu'on apprend (et ça s'écrit dans le carnet). */
 export function parler(m: Monde, h: Habitant): Dialogue {
   const c = m.joueur.carnet, jour = lireHeure(m.horloge).jour, f = h.p.genre === 'F';
-  const role = h.p.grade && h.p.grade !== h.p.role ? `${h.p.grade} (${h.p.role})` : f ? ROLES_F[h.p.role] ?? h.p.role : h.p.role;
-  const titre = `${h.p.prenom} ${h.p.nom} — ${role}, ${Math.floor(ageDe(h, m.horloge))} ans (${h.p.royaume === 'hors' ? 'le comptoir' : h.p.royaume})`;
+  const titre = `${h.p.prenom} ${h.p.nom} — ${roleEnMots(h.p)}, ${Math.floor(ageDe(h, m.horloge))} ans (${h.p.royaume === 'hors' ? 'le comptoir' : h.p.royaume})`;
   // Ce qu'on apprend : ses traits (décidé : visibles quand on lui parle).
   const fiche = c.gens.get(h.p.id);
   c.gens.set(h.p.id, { id: h.p.id, rencontre: fiche?.rencontre ?? quand(m), traits: [...h.fiche.traits], vueLe: quand(m) });
@@ -141,14 +139,14 @@ export function parler(m: Monde, h: Habitant): Dialogue {
     if (m.poule.cherchee === h.p.royaume) actions.push({ texte: '🐔 Rendre la poule à son roi (un haut fait)', raison: null, sorte: 'rendrePoule' });
   }
   // La bande (décidé, 24/12) : demander au chef d'y entrer ; une fois dedans, le défier pour prendre sa place.
-  if (h.p.role === 'bandit' && h.p.grade === 'chef') {
+  if (estChef(h.p)) {
     const camp = campDuJoueur(m);
     if (!camp) actions.push({ texte: '🗡 Demander à rejoindre la bande', raison: refusDuChef(m, h.p.maison, 'joueur'), sorte: 'bande' });
     else if (camp === h.p.maison) actions.push({ texte: `⚔ Défier ${h.p.prenom} en duel, pour être le chef (qui tombe peut y rester)`, raison: duelImpossible(m, h), sorte: 'duel' });
   }
   // La cour : l'adoubement (un haut fait et l'appréciation du roi), le mariage.
   if (roi) actions.push({ texte: '⚔ Demander à être adoubé', raison: adoubementImpossible(m, h), sorte: 'adouber' });
-  if (h.p.role !== 'bandit' && ageDe(h, m.horloge) >= REGLAGES.vie.ageCouple) actions.push({ texte: '💍 Demander en mariage', raison: mariageImpossible(m, h), sorte: 'marier' });
+  if (!estBandit(h.p) && ageDe(h, m.horloge) >= REGLAGES.vie.ageCouple) actions.push({ texte: '💍 Demander en mariage', raison: mariageImpossible(m, h), sorte: 'marier' });
   const avis = lien(m.societe.relations, h.p.id, 'joueur');
   const pq = pourquoiDe(m.societe.relations, h.p.id, 'joueur');
   const avisTexte = `${f ? 'Elle' : 'Il'} ${avisEnMots(avis?.avis)}${avis && pq && pq !== 'ils se côtoient' ? ` (${pq})` : ''}.`;
@@ -194,7 +192,7 @@ export function apprendreAuLieu(m: Monde, h: Habitant, sorte: Exclude<Savoir, 't
 /** Ce que sait ton rôle (décidé, 24/12) : noté dans le carnet dès que tu prends la place, puis tenu à jour chaque heure où tu es à ton poste.
  *  Quand tu la quittes, il te reste ce que tu savais, daté. */
 export function savoirDuRole(m: Monde, aSonPoste: boolean, heureSonne: boolean): void {
-  const j = m.joueur, pl = j.place?.place, qui = pl ? `${pl.id}:${pl.role}:${pl.grade ?? ''}` : undefined, nouveau = qui !== j.savoirDe;
+  const j = m.joueur, pl = j.place?.place, qui = pl ? `${pl.id}:${pl.role}` : undefined, nouveau = qui !== j.savoirDe;
   j.savoirDe = qui;
   if (!pl || !(nouveau || (aSonPoste && heureSonne))) return;
   const sait = savoirsDe(pl);
@@ -221,22 +219,22 @@ function noterSavoir(m: Monde, sorte: Savoir, r: string, appris: string): void {
   if (sorte === 'intendance') {
     const places = annonces(m.societe, r, lireHeure(m.horloge).jour).filter((a) => a.sorte === 'place').length;
     const chantiers = m.societe.chantiers.liste.filter((x) => x.royaume === r);
-    const roi = gens.find((x) => estRoi(x.p)), cap = gens.find((x) => x.p.grade === 'capitaine'), int = gens.find((x) => x.p.role === 'intendant'), moiAussi = (role: string, grade: string) => { const p = m.joueur.place?.place; return p?.royaume === r && p.role === role && p.grade === grade; };
+    const roi = gens.find((x) => estRoi(x.p)), cap = gens.find((x) => estCapitaine(x.p)), int = gens.find((x) => x.p.role === 'intendant'), moiAussi = (role: string) => { const p = m.joueur.place?.place; return p?.royaume === r && p.role === role; };
     c.savoirs.set(`intendance:${r}`, { titre: `${r} : l'intendance`, appris, lignes: [
       `${gens.length} habitants (${gens.filter((x) => ageDe(x, m.horloge) < 20).length} jeunes, ${gens.filter((x) => x.p.role === 'journalier').length} journaliers)`,
       `le trésor : ${m.economie.tresors[r].toLocaleString('fr-FR')} œufs d'or`,
       ...lignesDeLImpot(m, r),
       `${places} places à prendre · ${chantiers.length} chantier${chantiers.length > 1 ? 's' : ''} en cours${chantiers.length ? ` (${chantiers.map((x) => x.nom).join(', ')})` : ''}`,
-      `le roi : ${roi ? `${roi.p.prenom} ${roi.p.nom}` : moiAussi('noblesse', 'roi') ? 'toi' : 'personne'} · le capitaine : ${cap ? `${cap.p.prenom} ${cap.p.nom}` : moiAussi('garde', 'capitaine') ? 'toi' : 'personne'} · l'intendant : ${int ? `${int.p.prenom} ${int.p.nom}` : moiAussi('intendant', 'intendant') ? 'toi' : 'personne'}`,
+      `le roi : ${roi ? `${roi.p.prenom} ${roi.p.nom}` : moiAussi('roi') ? 'toi' : 'personne'} · le capitaine : ${cap ? `${cap.p.prenom} ${cap.p.nom}` : moiAussi('capitaine') ? 'toi' : 'personne'} · l'intendant : ${int ? `${int.p.prenom} ${int.p.nom}` : moiAussi('intendant') ? 'toi' : 'personne'}`,
     ] });
     return;
   }
   if (sorte === 'caserne') {
-    const gardes = gens.filter((x) => x.p.role === 'garde');
-    const pl = m.joueur.place?.place, sien = pl?.role === 'garde' && pl.royaume === r ? pl.grade : null;
-    const par = (g: string) => [...gardes.filter((x) => x.p.grade === g).map((x) => x.p.prenom), ...(sien === g ? ['toi'] : [])].join(', ') || 'personne';
+    const gardes = gens.filter((x) => estGarde(x.p));
+    const pl = m.joueur.place?.place, sien = pl && estGarde(pl) && pl.royaume === r ? pl.role : null;
+    const par = (g: string) => [...gardes.filter((x) => x.p.role === g).map((x) => x.p.prenom), ...(sien === g ? ['toi'] : [])].join(', ') || 'personne';
     c.savoirs.set(`caserne:${r}`, { titre: `${r} : la caserne`, appris, lignes: [
-      `${gardes.length + (sien ? 1 : 0)} gardes : capitaine ${par('capitaine')} · sergents ${par('sergent')} · recrues ${par('recrue')}`,
+      `${gardes.length + (sien ? 1 : 0)} gardes · le capitaine : ${par('capitaine')} · les gardes : ${par('garde')}`,
       `${m.societe.places.filter((p) => p.reserve && p.royaume === r).length} places de réserve · pour entrer : une arme, et que le capitaine t'apprécie`,
       `les recherchés : ${gens.concat(m.habitants.filter((x) => !x.fiche.mort && x.p.royaume !== r)).filter((x) => (x.fiche.etoiles[r] ?? 0) > 0).map((x) => `${x.p.prenom} ${x.p.nom} (${'★'.repeat(x.fiche.etoiles[r])})`).join(', ') || 'personne'}${(m.joueur.fiche.etoiles[r] ?? 0) > 0 ? ` ; et toi (${'★'.repeat(m.joueur.fiche.etoiles[r])})` : ''}`,
     ] });

@@ -10,18 +10,18 @@ Dans le bâtiment où siège le roi (le château, le navire, le donjon). Il reç
 ## Le roi
 - **Bâtit avec ce qui déborde** (après le chantier, il lui reste la paie de tous jusqu'au lendemain de la prochaine tournée de l'impôt) : réparer, une place de plus, agrandir une maison, un ouvrage (voir `commandes-chantiers.md`).
 - **Choisit la noblesse** (adoube) ; les nobles et le roi ont une épée (déc. 2026), qu'ils reprennent à l'armurerie quand elle casse, et se battent en dernier recours ; **peut pardonner un banni** ; **ne lève pas l'impôt** quand le trésor déborde.
-- La guerre et la paix : voir `guerre.md`. La succession : voir `poule-cour.md`.
+- La guerre et la paix : voir `guerre.md`. Le vote de la cour : voir `poule-cour.md`.
 - *Retours V2* : les nobles ne bougent pas de la journée ; **leur trouver une vraie utilité** (à concevoir) ; aujourd'hui, les chevaliers sont des soldats (ils défendent et partent en raid).
 
 ## L'intendant (refait le 24/12)
-**Un par royaume, choisi par le roi** (le clerc est supprimé : « 1 par grade, les grades sont des améliorations d'un rôle »). **Tout l'or qu'on lui remet, il le porte sur lui, puis le dépose au trésor** (l'or porté pour un coffre : `noyau.md`) : on peut le lui voler en chemin.
+**Un par royaume, choisi par le roi** (le clerc est supprimé). **Tout l'or qu'on lui remet, il le porte sur lui, puis le dépose au trésor** (l'or porté pour un coffre : `noyau.md`) : on peut le lui voler en chemin.
 - **L'impôt** : tous les `agenda.impot.tousLes` jours, **le soir (19 h-minuit)**, escorté d'un garde, il passe par les maisons du royaume, la taverne, les boutiques, dans l'ordre du chemin. **Il fait payer ceux qu'il trouve là** (une fois par semaine chacun ; le joueur aussi) ; **où il n'est pas passé, on ne paie pas**. Une boutique paie sur ce qu'elle a au-delà de sa réserve. On donne ce qu'on a au-delà d'une franchise ; le taux suit la richesse du royaume, ou ce que fixe le joueur roi. Affamé, il mange d'abord.
 - **La caisse de la louée** : quand une maison ou une place payante est à vendre, il est à la taverne de 7 h à 9 h ; **sans lui, pas de vente ce jour-là**. L'acheteur vient aussi.
 - **Les tombes sans héritier** : il va en chercher l'or.
 - **Le joueur intendant** : il prend la place à la louée (libre, ou en étant préféré à celui qui la tient : `societe.md`). Le soir de l'impôt, les portes sont sur sa carte, un garde l'escorte, **E devant une porte fait payer ceux qui sont là** (ou la raye s'il n'y a personne). À la louée, on le paie s'il est à la taverne. **Personne ne tient de comptes** : il dépose l'or au trésor (ceux qui le voient l'apprécient), ou il le garde (un trésor vide fait partir les gardes). Au trésor, il ne prend que sa part, comme les gardes et les nobles : **seul le roi peut tout prendre** (décidé, 24/12). Il ne peut rien se vendre à lui-même.
 
 ## Le capitaine : l'armurerie, la garde
-- **L'armurerie** de sa caserne : il va chercher au trésor, avec sa part, de quoi racheter des épées ; les gardes y prennent une épée quand la leur casse ; une recrue sans épée aussi. **Elle est privée** : on n'y commerce pas (on la pille ou on la vole).
+- **L'armurerie** de sa caserne : il va chercher au trésor, avec sa part, de quoi racheter des épées ; les gardes y prennent une épée quand la leur casse ; un nouveau garde sans épée aussi. **Elle est privée** : on n'y commerce pas (on la pille ou on la vole).
 - **La garde** : trésor plein → une réserve est recrutée ; trésor vide → plus de paie → après quelques jours, les gardes partent (`quittentFauteDePaie`).
 - Quand le joueur est capitaine (ou roi), **il donne lui-même les places** de sa garde (ou de la noblesse) : personne ne le fait à sa place.
 - **Les escortes** (déc. 2026, `societe/escortes.ts`, réglages `escorte`) : les gardes restent en ville ; un marchand libre qui quitte une place chargé engage un garde libre tout près, l'attend, **le paie en main propre**, et le garde le suit jusqu'au marché suivant (ou 23 h). Au plus un garde sur quatre à la fois, ou **ce que décide le joueur capitaine** (« 🛡 Les escortes des marchands », à un de ses gardes).

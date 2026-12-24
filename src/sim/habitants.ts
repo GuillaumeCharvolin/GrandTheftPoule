@@ -2,7 +2,7 @@
 // Le cerveau : une réaction passe avant une mission, qui passe avant la journée ; chaque décision
 // s'écrit « Quand · Si · Alors · Sinon » et garde sa raison (on la lit dans le mode triche).
 import { accord, pronom } from './mots';
-import { armeParLeRoi, metierLibre } from './capacites';
+import { armeParLeRoi, metierLibre, estNoble } from './capacites';
 
 import { commercer, etatDeDepart, intentionDeCourse, prochainMarche, type Economie, type EtatEco } from './economie';
 import { trouverChemin, pointPraticable, praticable as estPraticable, type Navigation } from './chemins';
@@ -152,7 +152,7 @@ export function creerHabitants(t: Terrain, nv: Navigation, pl = creerPlaceur(t, 
     const parents = (p.parents ?? []).map((id) => PNJ.find((x) => x.id === id)?.role ?? '');
     const h = nouvelHabitant(p, pl, r, naissance, undefined, false, traitsDuDepart(p.id, p.age, p.role, parents));
     if (p.travail && !h.travail) introuvables.push(`${p.prenom} ${p.nom} : travail introuvable (${p.travail})`);
-    if (p.role === 'noblesse' && !h.travail) introuvables.push(`${p.prenom} ${p.nom} : pas de siège`);
+    if (estNoble(p) && !h.travail) introuvables.push(`${p.prenom} ${p.nom} : pas de siège`);
     habitants.push(h);
   }
   return habitants;

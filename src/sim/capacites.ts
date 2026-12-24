@@ -1,36 +1,49 @@
-// Les capacités (le tronc commun, étape 5) : ce que quelqu'un peut faire, selon son métier et son grade, défini à un seul endroit
+// Les capacités (le tronc commun, étape 5) : ce que quelqu'un peut faire, selon son rôle, défini à un seul endroit
 // (avant : « si c'est un garde et que son grade est capitaine » réécrit partout, chaque fois un peu autrement).
+// Décidé (24/12) : il n'y a plus de grades, seulement des rôles. Un capitaine reste un garde, un roi un noble, un chef un bandit (`metierDe`) ;
+// qui choisit pour chaque rôle, et parmi qui : `CHOIX` (societe/commun.ts).
 import { REGLAGES } from './reglages';
 
-/** Quelqu'un, par son métier et son grade (un PNJ, ou la place du joueur). */
-export interface MetierEtGrade { role: string; grade?: string | null }
+/** Quelqu'un, par son rôle (un PNJ, une place, la place du joueur). */
+export interface AvecUnRole { role: string }
+
+/** Le rôle dont un autre fait partie : le capitaine est un garde, le roi un noble (comme les chevaliers), le chef de bande un bandit. */
+const FAIT_PARTIE: Record<string, string> = { capitaine: 'garde', roi: 'chevalier', 'chef de bande': 'bandit' };
+export const metierDe = (role: string): string => FAIT_PARTIE[role] ?? role;
+
+/** De la garde (un garde, ou le capitaine). */
+export const estGarde = (q: AvecUnRole): boolean => metierDe(q.role) === 'garde';
+/** De la noblesse (un chevalier, ou le roi). */
+export const estNoble = (q: AvecUnRole): boolean => metierDe(q.role) === 'chevalier';
+/** D'une bande (un bandit, ou son chef). */
+export const estBandit = (q: AvecUnRole): boolean => metierDe(q.role) === 'bandit';
+/** Le capitaine de la garde d'un royaume (il choisit ses gardes, tient l'armurerie, envoie les troupes). */
+export const estCapitaine = (q: AvecUnRole): boolean => q.role === 'capitaine';
+/** Le roi (ou la reine) d'un royaume. */
+export const estRoi = (q: AvecUnRole): boolean => q.role === 'roi';
+/** Le chef d'une bande. */
+export const estChef = (q: AvecUnRole): boolean => q.role === 'chef de bande';
 
 /** Porte une épée : en a une au départ, va la reprendre à l'armurerie quand elle casse, la garde dans son sac (décidé : la garde et
  *  la noblesse ; les nobles se battent en dernier recours). */
-export const porteUneEpee = (q: MetierEtGrade): boolean => REGLAGES.capacites.epee.includes(q.role);
+export const porteUneEpee = (q: AvecUnRole): boolean => REGLAGES.capacites.epee.includes(metierDe(q.role));
 /** Armé par le roi : la garde et la noblesse (une épée au départ ; elles défendent le royaume). */
-export const armeParLeRoi = (q: MetierEtGrade): boolean => REGLAGES.capacites.epeeAuDepart.includes(q.role);
-/** Le capitaine de la garde d'un royaume (il paie la garde, la commande, lève les troupes). */
-export const estCapitaine = (q: MetierEtGrade): boolean => q.role === 'garde' && q.grade === 'capitaine';
-/** Un garde de base (une recrue, un garde ; pas un gradé) : il tient un poste, escorte, monte la garde. */
-export const gardeDeBase = (q: MetierEtGrade): boolean => q.role === 'garde' && (q.grade === 'garde' || q.grade === 'recrue');
+export const armeParLeRoi = (q: AvecUnRole): boolean => REGLAGES.capacites.epeeAuDepart.includes(metierDe(q.role));
 /** Au service du roi : le trésor le paie (la garde, la noblesse, l'intendant) ; il doit savoir où trouver le roi et le capitaine. */
-export const payeParLeTresor = (q: MetierEtGrade): boolean => REGLAGES.capacites.payes.includes(q.role);
-/** Un soldat (il part en raid, défend le royaume en guerre) : un garde, ou un chevalier (la même règle pour le joueur). */
-export const soldat = (q: MetierEtGrade): boolean => q.role === 'garde' || (q.role === 'noblesse' && q.grade === 'chevalier');
-/** Un métier qu'on quitte pour une place qui rapporte plus (pas la garde ni la cour : on y monte par les grades). */
-export const metierLibre = (q: MetierEtGrade): boolean => REGLAGES.capacites.metiersLibres.includes(q.role);
-/** Le roi (ou la reine) d'un royaume. */
-export const estRoi = (q: MetierEtGrade): boolean => q.role === 'noblesse' && q.grade === 'roi';
+export const payeParLeTresor = (q: AvecUnRole): boolean => REGLAGES.capacites.payes.includes(metierDe(q.role));
+/** Un soldat (il part en raid, défend le royaume en guerre) : la garde et les chevaliers, pas le roi (la même règle pour le joueur). */
+export const soldat = (q: AvecUnRole): boolean => armeParLeRoi(q) && !estRoi(q);
+/** Un métier qu'on quitte pour une place qui rapporte plus (pas la garde ni la cour). */
+export const metierLibre = (q: AvecUnRole): boolean => REGLAGES.capacites.metiersLibres.includes(q.role);
 
 /** Les lieux de savoir (décidé), et qui en sait ce qu'on y apprend : une seule règle pour les PNJ (on le leur demande) et pour le joueur
  *  (décidé, 24/12 : « devenir ce rôle les débloque automatiquement dans le carnet »). */
 export type Savoir = 'taverne' | 'intendance' | 'caserne' | 'comptoir';
-export function savoirsDe(p: { role: string; grade?: string | null; royaume: string }): Savoir[] {
+export function savoirsDe(p: { role: string; royaume: string }): Savoir[] {
   const s: Savoir[] = [];
   if (p.role === 'tavernier') s.push('taverne');
   if (p.role === 'intendant') s.push('intendance');
-  if (p.role === 'garde' && (p.grade === 'capitaine' || p.grade === 'sergent')) s.push('caserne');
+  if (estCapitaine(p)) s.push('caserne');
   if (p.royaume === 'hors' && (p.role === 'tavernier' || p.role === 'marchand')) s.push('comptoir');
   return s;
 }

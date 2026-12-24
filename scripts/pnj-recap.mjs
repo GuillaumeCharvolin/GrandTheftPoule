@@ -10,12 +10,11 @@ const byId = new Map(pnj.map((p) => [p.id, p]));
 const house = new Map(maisons.map((h) => [h.id, h]));
 const name = (id) => { const p = byId.get(id); return p ? `${p.prenom} ${p.nom}` : id; };
 
-// Ordre des grades dans une équipe (le premier est le chef ; la relève est le suivant).
-const GRADES = ['roi', 'héritier', 'conjoint', 'chevalier', 'intendant', 'capitaine', 'sergent', 'garde', 'recrue',
-  'bailli', 'chef', 'lieutenant', 'bandit', 'maître', 'patron', 'compagnon', 'ouvrier', 'apprenti'];
+// Ordre des rôles dans une équipe (celui qui la mène d'abord).
+const ORDRE = ['roi', 'chevalier', 'intendant', 'capitaine', 'garde', 'chef de bande', 'bandit'];
 // Âge en années : on naît à 10 ans ; jeune jusqu'à 20, adulte jusqu'à 40, vieux jusqu'à 50 (mort à 50).
 const tranche = (a) => (a < 20 ? 'jeune' : a < 40 ? 'adulte' : 'vieux');
-const rank = (p) => GRADES.indexOf(p.grade) * 100 - p.age;
+const rank = (p) => ORDRE.indexOf(p.role) * 100 - p.age;
 
 // ─── Vérifications ─────────────────────────────────────────────────────────
 const issues = [];
@@ -41,7 +40,7 @@ for (const p of pnj) {
     if (q.maison === p.maison && h && !h.fonction && h.stade < 2) issues.push(`${name(p.id)} : vit chez ses parents dans une maison de stade ${h.stade} (avoir un enfant demande le stade 2)`);
   }
   if (p.travail && !works.some((w) => w.id === p.travail) && /_/.test(p.travail)) issues.push(`${name(p.id)} : lieu de travail inconnu (${p.travail})`);
-  if (p.equipe && !GRADES.includes(p.grade)) issues.push(`${name(p.id)} : grade inconnu (${p.grade})`);
+  if (p.equipe && !ORDRE.includes(p.role)) issues.push(`${name(p.id)} : rôle inconnu dans une équipe (${p.role})`);
 }
 for (const h of maisons) {
   if (h.proprietaire !== 'royaume' && !h.proprietaire.startsWith('bande_') && !byId.has(h.proprietaire))
@@ -51,7 +50,7 @@ const teams = new Map();
 for (const p of pnj) if (p.equipe) (teams.get(p.equipe) ?? teams.set(p.equipe, []).get(p.equipe)).push(p);
 for (const [t, ms] of teams) {
   ms.sort((a, b) => rank(a) - rank(b));
-  if (ms.length > 1 && ms[0].grade === ms[1].grade) issues.push(`équipe ${t} : deux chefs (${name(ms[0].id)}, ${name(ms[1].id)})`);
+  if (ms.length > 1 && ms[0].role === ms[1].role) issues.push(`équipe ${t} : deux chefs (${name(ms[0].id)}, ${name(ms[1].id)})`);
 }
 
 // ─── Récapitulatif ─────────────────────────────────────────────────────────
@@ -98,19 +97,19 @@ for (const [k, label] of KINGDOMS) {
   const lieux = [...new Set(pnj.filter((p) => p.royaume === k).map((p) => p.lieu))];
   for (const lieu of lieux) {
     L.push(`### ${lieu[0].toUpperCase() + lieu.slice(1)}`, '');
-    L.push('| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |', '|---|---|---|---|---|---|---|---|---|---|');
+    L.push('| Nom | Âge | Rôle | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |', '|---|---|---|---|---|---|---|---|---|');
     const ps = pnj.filter((p) => p.royaume === k && p.lieu === lieu);
     for (const p of ps) {
       const h = house.get(p.maison);
       const fam = [p.conjoint && `époux·se de ${name(p.conjoint)}`, p.parents && `enfant de ${p.parents.map(name).join(' et ')}`].filter(Boolean).join(' ; ');
-      L.push(`| **${p.prenom} ${p.nom}** ${p.genre === 'F' ? '♀' : '♂'} | ${p.age} ans (${tranche(p.age)}) | ${p.role} | ${p.grade ?? '—'} | ${p.equipe ?? '—'} | ${p.maison}${h ? ` (${h.fonction ? 'logement' : h.stade})` : ''} | ${fam || '—'} | ${p.outil} | ${p.richesse} | ${p.oeufs ?? 0} |`);
+      L.push(`| **${p.prenom} ${p.nom}** ${p.genre === 'F' ? '♀' : '♂'} | ${p.age} ans (${tranche(p.age)}) | ${p.role} | ${p.equipe ?? '—'} | ${p.maison}${h ? ` (${h.fonction ? 'logement' : h.stade})` : ''} | ${fam || '—'} | ${p.outil} | ${p.richesse} | ${p.oeufs ?? 0} |`);
     }
     L.push('');
   }
 }
 
 L.push('## Les équipes : le chef, puis la relève dans l\'ordre', '');
-for (const [t, ms] of [...teams].sort()) if (ms.length > 1) L.push(`- **${t}** : ${ms.map((p) => `${p.prenom} ${p.nom} (${p.grade})`).join(' → ')}`);
+for (const [t, ms] of [...teams].sort()) if (ms.length > 1) L.push(`- **${t}** : ${ms.map((p) => `${p.prenom} ${p.nom} (${p.role})`).join(' → ')}`);
 L.push('');
 L.push('## Les lieux de travail améliorables (palier 1 à 3)', '');
 for (const w of works) L.push(`- ${w.royaume}, ${w.lieu} : **${w.nom}**, palier ${w.palier} `);

@@ -87,7 +87,7 @@ export function ici(m: Monde): Ici {
   const ch: Chantier | null = chantierIci(m);
   if (ch) return avec({ sorte: 'travailler' }, texteChantier(ch));
   const pf = porteFermeeIci(m);
-  if (pf) return avec({ sorte: 'crocheter', b: pf }, `🔒 ${pf.nom} : fermée (personne dedans, ou la nuit) — E (tenir) : crocheter la porte (bruyant, ≈ ${duree(secondesDuGeste(m, { sorte: 'crochete' }))})`, true);
+  if (pf) return avec({ sorte: 'crocheter', b: pf }, `🔒 ${pf.nom} : fermée (personne dedans, ou la nuit) — E : crocheter la serrure (si on te voit, c'est un vol)`, true);
   const lit = couchageIci(m);
   if (lit.lit !== 'terre') return avec({ sorte: 'dormir', c: lit }, `E : dormir (${lit.nom})`);
   const b = boutiqueProche(m);

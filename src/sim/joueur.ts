@@ -13,7 +13,8 @@ import { changerDeSac, compter, meilleurOutil, OBJETS, place, retirer, type IdOb
 import { estLaLouee, lireHeure } from './temps';
 import { noterJournal, voir, voirZone } from './carnet';
 import { acte, type Personne } from './relations';
-import { cibleProche, crime, estBanni, estKo, temoins, volIci } from './loi';
+import { commencerSerrure } from './geste';
+import { cibleProche, estBanni, estKo, temoins, volIci } from './loi';
 import { coffreDe, prendre as prendreAuDepot, type Depot } from './depots';
 import { donner } from './poule';
 import { manque as manqueAuChantier, pret as pretChantier, type Chantier } from './chantiers';
@@ -457,12 +458,10 @@ export function porteFermeeIci(m: Monde): BatimentPose | null {
   const j = m.joueur;
   return m.terrain.batiments.find((b) => Math.hypot(b.porte[0] - j.x, b.porte[1] - j.y) < 0.45 && !dansBat(b, j.x, j.y, -0.05) && porteFermee(m, b)) ?? null;
 }
-/** Crocheter une porte (ajout de Claude, pour que le coffre d'une maison vide se vole) : ça prend du temps, et ça s'entend. */
+/** Crocheter une porte (ajout de Claude, pour que le coffre d'une maison vide se vole) : un mini-jeu (`geste.ts`, la serrure). */
 export function crocheter(m: Monde, b: BatimentPose): string {
-  const C = REGLAGES.loi.crochet;
-  m.joueur.geste = { sorte: 'crochete', fait: 0, tenu: true, gain: 0, dit: '', porte: b.ref! };
-  const { vu } = crime(m, 'joueur', 'vol', [b.porte[0], b.porte[1]], undefined, C.bruit);
-  return `Tu crochètes la porte (${b.nom})… ${vu ? "Quelqu'un t'a entendu !" : 'Personne ne semble avoir entendu.'}`;
+  commencerSerrure(m, b.ref!);
+  return "Tu crochètes. Surveille autour de toi !";
 }
 
 // ─── Les dépôts : les tombes, son coffre ───

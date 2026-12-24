@@ -11,7 +11,7 @@ import { estCapitaine } from './capacites';
 import { armurerieDe } from './economie';
 import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
-import { avancerGeste } from './geste';
+import { auCran, avancerGeste, pousserGoupille, type Geste } from './geste';
 import { interrompre, unPas, type Monde } from './monde';
 import { ajouter, compter, OBJETS, retirer } from './objets';
 import { demanderAManger, ecouter } from './dialogue';
@@ -282,7 +282,7 @@ export const SCENARIOS: Scenario[] = [
     id: 'maison', titre: 'Une maison fermée, et son coffre', systeme: 'loi.md',
     observer: [
       "Tu es devant une maison des plaines ; ses habitants sont au travail : elle est fermée (🔒).",
-      "E : crocheter la porte (un moment ; les voisins tout près l'entendent). Dedans, au milieu : le coffre — E : le fouiller (un vol, si on te voit).",
+      "E : crocheter la serrure (trois goupilles ; ratée, elle claque, et les voisins tout près l'entendent). Dedans, au milieu : le coffre — E : le fouiller (un vol, si on te voit).",
       "La nuit, toutes les maisons des autres sont fermées.",
     ],
     preparer: (m) => {
@@ -557,7 +557,7 @@ export const SCENARIOS: Scenario[] = [
     id: 'tresor', titre: 'Le trésor du château, la nuit', systeme: 'loi.md',
     observer: [
       "Il est 23 h ; tu es devant la porte du château des plaines. La nuit, il est fermé (🔒), comme les boutiques et la caserne.",
-      "E : crocheter la porte (un moment, ça s'entend). Dedans, au fond : le coffre du trésor — E : le fouiller (tout l'or du royaume ; un vol, si on te voit).",
+      "E : crocheter la serrure (ratée, ça s'entend). Dedans, au fond : le coffre du trésor — E : le fouiller (tout l'or du royaume ; un vol, si on te voit).",
       "Le jour, la caisse d'une boutique (au fond, derrière le comptoir) et l'armurerie de la caserne se fouillent pareil : sous les yeux du tenancier, on te voit.",
     ],
     preparer: (m) => {
@@ -856,10 +856,11 @@ export const SCENARIOS: Scenario[] = [
     promet: { quoi: 'il peut dormir chez lui (épuisé)', heures: 1, vrai: (m) => ici(m).e?.sorte === 'dormir' || m.joueur.dort },
   },
   {
-    id: 'crocheter', titre: 'Crocheter une porte : c\'est à toi de t\'arrêter si quelqu\'un vient', systeme: 'loi.md',
+    id: 'crocheter', titre: 'Crocheter une serrure : trois goupilles, et un œil sur la rue', systeme: 'loi.md',
     observer: [
-      "Tu es devant une maison fermée des plaines. Tiens E (≈ 8 s, à la vitesse normale ; un mini-jeu viendra) : rien ne t'arrête de lui-même.",
-      "Si quelqu'un approche, lâche E (ou bouge) : tu t'arrêtes, et la porte reste fermée. La barre pleine, elle s'ouvre.",
+      "Tu es devant une maison fermée des plaines. E : une serrure apparaît au-dessus de toi. Appuie sur E quand le curseur est dans le vert : trois goupilles, et la porte s'ouvre. Le curseur accélère à chaque goupille.",
+      "À côté du vert, ça claque : la dernière goupille retombe, et les gens tout près l'entendent, même endormis.",
+      "Le monde continue autour de toi : si quelqu'un te voit faire, il court prévenir un garde (👁). Bouge (ou Échap) pour t'arrêter ; la porte reste fermée.",
     ],
     preparer: (m) => {
       jusqua(m, 1, 10.5);
@@ -867,7 +868,7 @@ export const SCENARIOS: Scenario[] = [
       m.joueur.x = b.porte[0] + (b.cote === 'e' ? 0.3 : b.cote === 'o' ? -0.3 : 0); m.joueur.y = b.porte[1] + (b.cote === 's' ? 0.3 : b.cote === 'n' ? -0.3 : 0);
       return b.ref;
     },
-    promet: { quoi: 'crocheter, puis lâcher : la porte reste fermée ; jusqu\'au bout, elle s\'ouvre', heures: 1, vrai: (m, ref) => {
+    promet: { quoi: 'crocheter, puis s\'arrêter : la porte reste fermée ; trois goupilles poussées, elle s\'ouvre', heures: 1, vrai: (m, ref) => {
       const b = m.terrain.batiments.find((x) => x.ref === ref)!;
       if (!porteFermee(m, b)) return false;
       crocheter(m, b);
@@ -875,7 +876,8 @@ export const SCENARIOS: Scenario[] = [
       interrompre(m);
       if (!occupe || m.joueur.geste || !porteFermee(m, b)) return false;
       crocheter(m, b);
-      for (let k = 0; k < 60 && m.joueur.geste; k++) avancerGeste(m, 1);
+      const serrure = () => (m.joueur as { geste: Geste | null }).geste?.serrure;
+      for (let k = 0; k < 400; k++) { const s = serrure(); if (!s) break; if (auCran(s)) pousserGoupille(m); else avancerGeste(m, 0.05); }
       return !porteFermee(m, b);
     } },
   },

@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import type { Habitant } from '../sim/habitants';
 import { annoncer, avancer, creerMonde, interrompre, joueurPeutAgir, unPas, type Monde } from '../sim/monde';
-import { commencerTravail, type Geste } from '../sim/geste';
+import { commencerTravail, curseur, pousserGoupille, type Geste } from '../sim/geste';
 import { celluleDe, enCellule } from '../sim/cachot';
 import { ROYAUMES_DE_LA_CARTE } from '../sim/lieux';
 import { charger, sauver } from '../sim/sauvegarde';
@@ -103,7 +103,7 @@ export class IleScene extends Phaser.Scene {
       this.cameras.main.startFollow(this.joueur, true, 0.2, 0.2);
       const kb = this.input.keyboard!;
       this.touches = kb.addKeys('UP,DOWN,LEFT,RIGHT,Z,Q,S,D,W,A,SHIFT,E') as Record<string, Phaser.Input.Keyboard.Key>;
-      kb.on('keydown-E', (ev: KeyboardEvent) => this.agir(ev.shiftKey));
+      kb.on('keydown-E', (ev: KeyboardEvent) => this.agir(ev.shiftKey, ev.repeat));
       kb.addCapture('SPACE');
       kb.on('keydown-SPACE', () => { if (!this.hud?.panneauOuvert && joueurPeutAgir(this.monde)) { const mo = monstreDevant(this.monde); this.hud.dire(mo ? frapperMonstre(this.monde, mo) : frapper(this.monde)); } });
       // V : voler (décidé : comme le MVP, de dos ; sa bourse, ou la poule).
@@ -229,13 +229,15 @@ export class IleScene extends Phaser.Scene {
 
   private get hud(): HudScene { return this.scene.get('hud') as HudScene; }
 
-  /** E : monter sur un point de vue, commercer avec une boutique, ou fermer un panneau ; tenir E : travailler, récolter, crocheter (`geste.ts`). */
-  private agir(maj = false): void {
+  /** E : monter sur un point de vue, commercer avec une boutique, ou fermer un panneau ; tenir E : travailler, récolter (`geste.ts`). */
+  private agir(maj = false, repete = false): void {
     const m = this.monde;
     // Un panneau ouvert (décidé : les mêmes touches partout) : E agit sur ce qui est choisi (manger, acheter, prendre, une réponse) ;
     // il ne ferme pas (Échap ferme).
     if (this.hud.carnet) { this.hud.carnet.agir(); return; }
     if (this.hud.panneauOuvert || this.hud.choix) { this.hud.valider(maj); return; }
+    // La serrure : chaque appui pousse une goupille (tenir la touche ne compte pas).
+    if (m.joueur.geste?.serrure) { if (!repete) this.hud.dire(pousserGoupille(m)); return; }
     // Ce que dit l'écran, c'est ce que fait E (une seule liste : src/sim/ici.ts). (Au cachot, on peut seulement parler.)
     const e = ici(m).e;
     if (!e || (!joueurPeutAgir(m) && !(e.sorte === 'parler' && enCellule(m)))) return;
@@ -406,9 +408,16 @@ export class IleScene extends Phaser.Scene {
     if (j.geste !== vu) { this.gesteVu = j.geste; this.gainVu = 0; if (j.geste) montrer(j.geste); }
     this.barre.clear();
     if (!j.geste) return;
-    const z = Math.max(0.6, this.cameras.main.zoom), w = 56 / z, h = 8 / z, x = j.x * PXU - w / 2, y = (j.y - 0.09) * PXU - h, b = 1.5 / z;
-    this.barre.fillStyle(0x1e1810, 0.9).fillRect(x - b, y - b, w + 2 * b, h + 2 * b).fillStyle(0x5a4c36).fillRect(x, y, w, h)
-      .fillStyle(j.geste.sorte === 'crochete' ? 0xd9764a : 0x9ccc5a).fillRect(x, y, w * Math.min(1, j.geste.fait), h);
+    const g = j.geste, sr = g.serrure, z = Math.max(0.6, this.cameras.main.zoom), w = (sr ? 150 : 56) / z, h = (sr ? 14 : 8) / z, x = j.x * PXU - w / 2, y = (j.y - 0.09) * PXU - h, b = 1.5 / z;
+    this.barre.fillStyle(0x1e1810, 0.9).fillRect(x - b, y - b, w + 2 * b, h + 2 * b).fillStyle(0x5a4c36).fillRect(x, y, w, h);
+    if (!sr) { this.barre.fillStyle(0x9ccc5a).fillRect(x, y, w * Math.min(1, g.fait), h); return; }
+    // La serrure : le bon cran en vert, le curseur, et au-dessus les goupilles (pleines : poussées).
+    const S = REGLAGES.loi.serrure, r = 5 / z, n = S.goupilles.length;
+    this.barre.fillStyle(0x9ccc5a).fillRect(x + w * sr.cran, y, w * S.cran, h).fillStyle(0xfff4d0).fillRect(x + w * curseur(sr) - 1.5 / z, y - 3 / z, 3 / z, h + 6 / z);
+    for (let i = 0; i < n; i++) {
+      const cx = x + w / 2 + (i - (n - 1) / 2) * r * 3.2, cy = y - r * 2.2;
+      this.barre.fillStyle(0x1e1810, 0.9).fillCircle(cx, cy, r + b).fillStyle(i < sr.poussees ? 0xe8b84a : 0x5a4c36).fillCircle(cx, cy, r);
+    }
   }
 
   /** Dessine les morceaux visibles (quelques-uns par image, pour ne pas saccader) et oublie les plus anciens. */

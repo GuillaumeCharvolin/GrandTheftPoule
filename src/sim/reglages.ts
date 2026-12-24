@@ -314,9 +314,13 @@ export const REGLAGES = {
     contactSommation: 0.5,
     /** Surpris (attaqué par quelqu'un qu'on ne voyait pas : un bandit qui surgit de son buisson), on reste interdit… heure. */
     surprise: 0.1,
-    /** Les maisons fermées (après les tests de la V2) : crocheter une porte prend… minutes de jeu, s'entend à… unités ; la porte reste ouverte… heures ;
+    /** Les maisons fermées (après les tests de la V2) : crocheter une porte est un mini-jeu (`serrure`) ; une goupille ratée claque,
+     *  et s'entend à… unités ; la porte reste ouverte… heures ;
      *  fouiller un coffre réveille un dormeur à moins de… unités. */
-    crochet: { minutes: 20, bruit: 2.5, heures: 1 }, reveil: 1.2,
+    crochet: { bruit: 2.5, heures: 1 }, reveil: 1.2,
+    /** La serrure (le mini-jeu, 24/12) : une goupille par nombre ; le nombre est le temps (secondes) que met le curseur pour aller d'un bout à
+     *  l'autre. `cran` : la largeur du bon endroit (part de la barre). On a donc 1,5 × 0,2 = 0,3 s, puis 0,26 s, puis 0,22 s pour appuyer. */
+    serrure: { goupilles: [1.5, 1.3, 1.1], cran: 0.2 },
     /** Les lieux où l'on loge ne ferment pas (T35 : les autres lieux qui gardent une réserve ferment comme une maison). */
     onYLoge: ['taverne', 'auberge'] as string[],
   },

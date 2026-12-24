@@ -4,13 +4,13 @@ import { lent } from './lent';
 import { expect, it } from 'vitest';
 import { avancer, creerMonde, interrompre, unPas } from '../src/sim/monde';
 import { REGLAGES } from '../src/sim/reglages';
-import { arreter, cachot } from '../src/sim/loi';
+import { arreter, cachot, temoins } from '../src/sim/loi';
 import { celluleDe, enCellule } from '../src/sim/cachot';
 import { ici } from '../src/sim/ici';
 import { interditAuJoueur, couchageIci, dormir, heuresProposees, prevoirSommeil } from '../src/sim/joueur';
 import { joueurPresent } from '../src/sim/joueur';
 import { ajouter, compter, retirer } from '../src/sim/objets';
-import { secondesDuGeste } from '../src/sim/geste';
+import { auCran, commencerSerrure, pousserGoupille } from '../src/sim/geste';
 import { dansRect } from '../src/sim/caserne';
 import { jusqua } from '../src/sim/scenarios';
 import { lireHeure } from '../src/sim/temps';
@@ -87,17 +87,29 @@ it('éveillé, le temps est normal ; un geste avance, lâcher ou bouger l’arr�
   const t0 = m.horloge.t;
   avancer(m, 1, 0, 0);
   expect(m.horloge.t - t0).toBeCloseTo(1, 3);
-  // Crocheter : au bout, la porte s'ouvre ; interrompu, elle reste fermée.
-  const g = { sorte: 'crochete' as const, fait: 0, tenu: true, gain: 0, dit: '', porte: 'maison_x' };
-  j.geste = { ...g }; avancer(m, 2, 0, 0);
-  expect(j.geste!.fait).toBeGreaterThan(0.1);
+  // La serrure : trois goupilles, et la porte s'ouvre ; à côté, la dernière retombe ; interrompue, elle reste fermée.
+  const auBonMoment = (vrai: boolean) => { for (let k = 0; k < 200 && auCran(j.geste!.serrure!) !== vrai; k++) avancer(m, 0.05, 0, 0); };
+  commencerSerrure(m, 'maison_x');
+  auBonMoment(true); pousserGoupille(m);
+  expect(j.geste!.serrure!.poussees).toBe(1);
+  auBonMoment(false);
+  expect(pousserGoupille(m)).toContain('Clac');
+  expect(j.geste!.serrure!.poussees).toBe(0);
   expect(interrompre(m)).toContain('la porte reste fermée');
   expect(j.crochetees?.maison_x).toBeUndefined();
-  j.geste = { ...g };
-  const n = Math.ceil(secondesDuGeste(m, g));
-  for (let k = 0; k <= n; k++) avancer(m, 1, 0, 0);
+  commencerSerrure(m, 'maison_x');
+  for (let k = 0; k < 3; k++) { auBonMoment(true); pousserGoupille(m); }
   expect(j.geste).toBeNull();
   expect(j.crochetees!.maison_x).toBeGreaterThan(m.horloge.t);
+  // Quelqu'un qui arrive pendant ce temps le voit, et le dénonce.
+  commencerSerrure(m, 'maison_x');
+  const h = m.habitants.find((x) => { j.x = x.x + 0.3; j.y = x.y; return x.p.role !== 'bandit' && temoins(m, [j.x, j.y], new Set(['joueur'])).includes(x); });
+  expect(h).toBeDefined();
+  const crimes = m.societe.loi.stats.vus;
+  avancer(m, 1, 0, 0);
+  expect(j.geste!.serrure!.vu).toBe(true);
+  expect(m.societe.loi.stats.vus).toBeGreaterThan(crimes);
+  j.geste = null;
   // Fabriquer : bouger rend les matières.
   ajouter(j.fiche.sac, 'buche', 1); const avant = compter(j.fiche.sac, 'buche'); retirer(j.fiche.sac, 'buche', 1);
   j.geste = { sorte: 'fabrique', fait: 0.5, tenu: false, gain: 0, dit: '', id: 'pain', entrees: { buche: 1 }, heures: 4 };

@@ -106,7 +106,7 @@ graph LR
 | Guerre → Habitants → Loi (l'alerte) | un habitant qui voit un raid court prévenir un garde (la règle commune) ; prévenu, le garde court au raid et crie « aux armes » ; ceux qui défendent le royaume et l'entendent accourent | scénario `guerre`, `tests/guerre` |
 | Vue → Loi, Monstres, Guerre (le garde voit) | un garde agit sur ce qu'il voit, à la portée de sa vue (loin, du haut d'une tour) : un recherché, un monstre, un ennemi | scénario `guet-monstre` |
 | Commandes → Chantiers (la louée) | embauché au chantier (payé à l'heure), un journalier lâche sa commande : elle revient libre sur l'ardoise | scénario `chantier` |
-| Loi → Monde (les maisons) | la maison d'un autre est fermée quand elle est vide ou la nuit : le joueur n'y entre pas ; crocheter s'entend | `audit` (maison fermée la nuit), scénario `maison` |
+| Loi → Monde (les maisons) | la maison d'un autre est fermée quand elle est vide ou la nuit : le joueur n'y entre pas ; crocheter (le mini-jeu) : une goupille ratée s'entend, et qui voit faire dénonce | `audit` (maison fermée la nuit), `cachot` (la serrure), scénarios `maison`, `crocheter` |
 | Guerre → Présence (l'escorte) | le prisonnier suit celui qui l'a pris jusqu'au cachot ; si l'escorte ne peut plus agir, il est libre | ⚠️ sans test direct (scénario `raid-bandits`) |
 | Joueur → Économie (la fatigue) | dormir dans un lit repose tout ; le lit de la taverne se paie sur place à la taverne ; fatigué, on récolte moins | `audit` (travailler en accéléré) |
 | Joueur → Pouvoir | le joueur roi décide en allant voir son capitaine (guerre, paix, raids) ou son intendant (impôt, bâtir) | `ordres` |

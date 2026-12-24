@@ -4,6 +4,7 @@
 // Il tient un journal (ce qu'il fait, ce qui le gêne, les bugs) et des mesures, d'où l'on tire ses « ressentis ».
 // Il ne triche pas : rien de ce que le joueur ne pourrait pas faire. Seule exception, notée : il sait où sont les lieux de la carte
 // (comme un joueur qui a lu les panneaux).
+import { auCran, pousserGoupille } from '../sim/geste';
 import { enCellule } from '../sim/cachot';
 import { avancer, creerMonde, quand, type Monde } from '../sim/monde';
 import { REGLAGES } from '../sim/reglages';
@@ -82,7 +83,11 @@ export class Bot {
   /** Laisser passer le temps tant qu'on est occupé (un geste, le sommeil, assommé). */
   laisserFiler(max = 30 * H): void {
     const fin = this.m.horloge.t + max, t0 = this.m.horloge.t, quoi = this.m.joueur.dort ? 'dormi' : this.m.joueur.fiche.koJusqua !== null ? 'assommé' : 'occupé';
-    while ((this.m.joueur.geste || this.m.joueur.dort || this.m.joueur.fiche.koJusqua !== null) && this.m.horloge.t < fin && !this.m.joueur.fiche.mort) this.pas(0, 0, 0.5);
+    while ((this.m.joueur.geste || this.m.joueur.dort || this.m.joueur.fiche.koJusqua !== null) && this.m.horloge.t < fin && !this.m.joueur.fiche.mort) {
+      const s = this.m.joueur.geste?.serrure; // (la serrure : il regarde le curseur et appuie dans le vert)
+      if (s && auCran(s)) { const t = pousserGoupille(this.m); if (t) this.noter('geste', t); }
+      else this.pas(0, 0, s ? 0.1 : 0.5);
+    }
     const h = (this.m.horloge.t - t0) / H;
     if (h > 10) this.noter('gene', `${quoi} ${h.toFixed(1)} h d'affilée (jusqu'à ${Math.floor(this.heure)} h)`);
   }

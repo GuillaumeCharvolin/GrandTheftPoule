@@ -148,7 +148,7 @@ export class PanneauArdoise {
   dessiner(): void {
     const { s, m } = this;
     this.c.removeAll(true);
-    const W = 880, H = 560, x0 = (s.scale.width - W) / 2, y0 = (s.scale.height - H) / 2;
+    const W = 880, H = Math.min(690, s.scale.height - 20), x0 = (s.scale.width - W) / 2, y0 = (s.scale.height - H) / 2;
     const { commandes, annonces } = lireArdoise(m, this.royaume);
     const jour = lireHeure(m.horloge).jour;
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x23272a, 0.97).setOrigin(0).setStrokeStyle(3, 0x8a6a3e));
@@ -182,7 +182,9 @@ export class PanneauArdoise {
     const x1 = x0 + W / 2 + 4;
     this.c.add(s.add.text(x1, y, 'Les annonces (places, maisons)', { fontFamily: POLICE, fontSize: '14px', color: '#f6d28a' })); y += 22;
     if (!annonces.length) { this.c.add(s.add.text(x1, y, 'Aucune place libre, aucune maison à vendre.', { fontFamily: POLICE, fontSize: '13px', color: '#8f887a' })); y += 22; }
-    for (const a of annonces.slice(0, 5)) if (y < y0 + H - 150) y += carte(x1, y, a, () => prendreSurArdoise(m, a), largeur);
+    let vues = 0;
+    for (const a of annonces) { if (y > y0 + H - 185) break; y += carte(x1, y, a, () => prendreSurArdoise(m, a), largeur); vues++; }
+    if (vues < annonces.length) { this.c.add(s.add.text(x1, y, `… et ${annonces.length - vues} de plus (${annonces.slice(vues).map((a) => a.texte).join(', ')})`, { fontFamily: POLICE, fontSize: '12px', color: '#8f887a', wordWrap: { width: W / 2 - 24 }, maxLines: 1 })); y += 18; }
     // Les chantiers du royaume : ils embauchent à la louée ; on peut aussi y aller travailler (E), payé à l'heure.
     for (const c of m.societe.chantiers.liste.filter((x) => x.royaume === this.royaume).slice(0, 3)) {
       const manque = Object.entries(c.matieres).filter(([, n]) => (n ?? 0) > 0).map(([k, n]) => `${n} ${OBJETS[k as keyof typeof OBJETS].nom}`);

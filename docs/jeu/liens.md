@@ -55,7 +55,11 @@ graph LR
 | Chantiers → Économie | l'ouvrier prend l'argent dans la caisse, achète au marché du royaume, rapporte ; ce qu'il porte n'est ni vendu ni rangé | `chantiers` |
 | Chantiers → Société | un chantier fini : la maison grandit, une place s'ouvre, un lieu cassé retrouve son palier ; le reste d'une maison va dans son coffre | `chantiers`, `ordres` |
 | Pouvoir → Chantiers | le roi bâtit avec ce qui déborde du trésor (il garde la paie jusqu'à l'impôt suivant) ; le propriétaire agrandit avec son épargne | `ordres` ⚠️ (le roi PNJ sans test direct) |
-| Pouvoir → Économie (l'impôt) | l'intendant passe le soir et fait payer **ceux qu'il trouve là** (maisons, boutiques, taverne), une fois par semaine chacun | ⚠️ sans test direct (l'or : `audit`) |
+| Pouvoir → Économie (l'impôt) | l'intendant passe le soir et fait payer **ceux qu'il trouve là** (maisons, boutiques, taverne), une fois par semaine chacun ; il porte l'or sur lui, puis le dépose au trésor | `intendant`, scénario `impot` |
+| Société → Pouvoir (la louée) | une maison, une place se paient à l'intendant présent à la taverne ; sans lui, pas de vente ; il porte l'or au trésor | `intendant`, scénario `acheter-maison` |
+| Pouvoir → Loi | l'intendant porte l'impôt dans sa bourse : on peut le lui voler, il dépose ce qui reste | ⚠️ sans test direct (la bourse : `combat`) |
+| Gens → Société (être remplacé) | celui qui choisit remplace un garde, l'intendant, par un candidat qu'il préfère nettement ; le remplacé lui en veut | `intendant`, scénario `remplacer` |
+| Joueur → Pouvoir (l'intendant) | E devant une porte, le soir de l'impôt ; tenir la caisse à la louée ; remplir le trésor se remarque | scénario `intendant` |
 | Pouvoir → Économie (la paie) | le trésor est un coffre commun : gardes, nobles, intendants y comptent leurs heures et y prennent leur part le soir (plafonnée) ; l'absent garde ses heures | `audit` (le joueur garde et sa part) |
 | Pouvoir → Places | trésor vide → plus de paie → les gardes partent ; trésor plein → la réserve de la garde recrute | ⚠️ sans test direct |
 | Société → Économie | un mort : tombe (ses affaires, là où il est tombé) ; ses boutiques et son étal se détachent ; son argent de chantier tombe avec lui | `audit` (tombe) |

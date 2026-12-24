@@ -11,7 +11,7 @@ const house = new Map(maisons.map((h) => [h.id, h]));
 const name = (id) => { const p = byId.get(id); return p ? `${p.prenom} ${p.nom}` : id; };
 
 // Ordre des grades dans une équipe (le premier est le chef ; la relève est le suivant).
-const GRADES = ['roi', 'héritier', 'conjoint', 'chevalier', 'intendant', 'clerc', 'capitaine', 'sergent', 'garde', 'recrue',
+const GRADES = ['roi', 'héritier', 'conjoint', 'chevalier', 'intendant', 'capitaine', 'sergent', 'garde', 'recrue',
   'bailli', 'chef', 'lieutenant', 'bandit', 'maître', 'patron', 'compagnon', 'ouvrier', 'apprenti'];
 // Âge en années : on naît à 10 ans ; jeune jusqu'à 20, adulte jusqu'à 40, vieux jusqu'à 50 (mort à 50).
 const tranche = (a) => (a < 20 ? 'jeune' : a < 40 ? 'adulte' : 'vieux');

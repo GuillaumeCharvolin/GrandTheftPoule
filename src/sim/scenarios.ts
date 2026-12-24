@@ -5,10 +5,10 @@
 import { siegeDe, taverneDe } from './lieux';
 import { reserves } from './reserves';
 import { petiteCommande, prendreCommandeJoueur } from './ardoise';
-import { livrerJoueur, moi, prendreSurArdoise } from './joueur';
+import { lireArdoise, livrerJoueur, moi, prendreSurArdoise, reperesDuRole } from './joueur';
 import { annonces } from './societe';
 import { estCapitaine } from './capacites';
-import { armurerieDe } from './economie';
+import { armurerieDe, idDuTresor } from './economie';
 import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
 import { auCran, avancerGeste, pousserGoupille, type Geste } from './geste';
@@ -27,7 +27,8 @@ import { devenir, ordresPour } from './ordres';
 import { depotDeLaPoule, donner } from './poule';
 import { REGLAGES } from './reglages';
 import { donnerPlaceAuJoueur, quitterSaPlace } from './societe';
-import { batir, commencerTournees, projetsDuRoi } from './societe/pouvoir';
+import { batir, projetsDuRoi } from './societe/pouvoir';
+import { commencerTournees, leverIci, portesDuJoueur } from './societe/intendance';
 import { lireHeure } from './temps';
 import { pointPraticable, trouverChemin } from './chemins';
 import { monstresDe, sortirUnMonstre } from './monstres';
@@ -56,6 +57,13 @@ export function jusqua(m: Monde, jour: number, heure: number): void {
 const vivant = (m: Monde, f: (h: Habitant) => boolean): Habitant | undefined => m.habitants.find((h) => !h.fiche.mort && f(h));
 /** Poser le joueur à côté de quelqu'un (ou d'un point). */
 function aCote(m: Monde, p: { x: number; y: number }): void { m.joueur.x = p.x + 0.15; m.joueur.y = p.y + 0.15; m.joueur.enHaut = null; }
+
+/** Le joueur devient l'intendant (l'ancien rend sa place). */
+export function devenirIntendant(m: Monde, r: string): void {
+  const pl = m.societe.places.find((p) => p.role === 'intendant' && p.royaume === r)!, h = m.habitants.find((x) => x.p.id === pl.titulaire);
+  if (h) quitterSaPlace(m.societe, m.habitants, m.economie, m.horloge, h, 'le scénario');
+  donnerPlaceAuJoueur(m.societe, pl);
+}
 
 // La bande du lac (le gros lot, 24/12).
 const LAC = 'camp_lac';
@@ -212,6 +220,7 @@ export const SCENARIOS: Scenario[] = [
     observer: [
       "C'est le soir de l'impôt dans les plaines : l'intendant part en tournée (escorté), de maison en maison, puis les boutiques et la taverne.",
       "Il fait payer ceux qu'il trouve là ; qui n'est pas là ne paie pas cette semaine. Toi aussi, s'il te trouve.",
+      "L'or ne va plus tout seul au trésor : il le porte sur lui, et va l'y déposer après sa tournée (💰, souvent le lendemain matin). On peut donc le lui voler en chemin.",
     ],
     preparer: (m) => {
       jusqua(m, 1, 19);
@@ -221,7 +230,70 @@ export const SCENARIOS: Scenario[] = [
       if (col) aCote(m, col);
       return null;
     },
-    promet: { quoi: "l'intendant lève l'impôt", heures: 5, vrai: (m) => m.societe.tournees.some((t) => t.royaume === 'plaines' && t.leve > 0) || m.societe.journal.some((l) => /fin de la tournée de l'impôt \(plaines\) : [1-9]/.test(l)) },
+    promet: { quoi: "l'intendant porte l'impôt sur lui", heures: 5, vrai: (m) => vivant(m, (h) => h.p.role === 'intendant' && h.p.royaume === 'plaines' && (h.eco.pour?.[idDuTresor('plaines')] ?? 0) > 0 && h.fiche.bourse >= h.eco.pour![idDuTresor('plaines')]) !== undefined },
+  },
+  {
+    id: 'intendant', titre: "Tu es l'intendant : ta tournée de l'impôt", systeme: 'pouvoir.md',
+    observer: [
+      "Tu es l'intendant des plaines, devant la taverne, et c'est le soir de l'impôt : les portes où passer sont marquées sur ta carte (Tab), la plus proche est écrite à gauche (🧭). Un garde t'escorte.",
+      "Devant une porte où il y a quelqu'un, E : ceux qui sont là te paient. S'il n'y a personne, E raye la maison de ta tournée. Tu as jusqu'à minuit ; où tu ne passes pas, on ne paie pas.",
+      "L'or est dans ta bourse : va le déposer au trésor (E devant le coffre, « poser »). Ceux qui te voient le remplir t'apprécient. Personne ne tient de comptes si tu le gardes… mais un trésor vide fait partir les gardes.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 18.9);
+      const e = devenirIntendant(m, 'plaines');
+      commencerTournees(m.societe, m.habitants, m.economie, m.horloge);
+      const p = portesDuJoueur(m.societe).find((x) => x.maison === taverneDe('plaines'));
+      if (p) aCote(m, { x: p.point[0], y: p.point[1] });
+      return e;
+    },
+    // (Le joueur passe de porte en porte, comme le ferait celui qui joue, jusqu'à ce qu'on l'ait payé.)
+    promet: { quoi: 'une porte marquée, ceux qui sont là te paient', heures: 4, vrai: (m) => {
+      const avant = m.joueur.fiche.bourse, vues = reperesDuRole(m).filter((x) => x.qui.startsWith("l'impôt")).length;
+      for (const p of portesDuJoueur(m.societe).slice(0, 6)) { aCote(m, { x: p.point[0], y: p.point[1] }); if (ici(m).e?.sorte === 'impot') leverIci(m.societe, m.habitants, m.economie, m.horloge.t); }
+      return vues > 0 && m.joueur.fiche.bourse > avant;
+    } },
+  },
+  {
+    id: 'acheter-maison', titre: "Acheter une maison à la louée : l'intendant encaisse", systeme: 'societe.md',
+    observer: [
+      "Une maison est à vendre dans les plaines, et tu as de quoi la payer. Il est 7 h, tu es à la taverne : l'intendant y est (📜 « tient la caisse de la louée »).",
+      "E : lire l'ardoise, prends la maison : l'or passe dans la bourse de l'intendant, qui le portera au trésor après la louée.",
+      "S'il n'est pas là (assommé, en prison…), pas de vente ce jour-là, pour personne.",
+    ],
+    preparer: (m) => {
+      const x = m.societe.maisons.find((k) => k.royaume === 'plaines' && !k.fonction && !k.proprietaire)!;
+      jusqua(m, 2, 7.1);
+      const tav = m.societe.placeur.taverne('plaines')!;
+      aCote(m, { x: tav.porte[0], y: tav.porte[1] });
+      m.joueur.fiche.bourse = 500;
+      return x;
+    },
+    promet: { quoi: "l'intendant est là, tu achètes, il porte l'or", heures: 1, vrai: (m) => {
+      const a = annonces(m.societe, 'plaines', lireHeure(m.horloge).jour).find((y) => y.sorte === 'maison');
+      if (!a || !prendreSurArdoise(m, a).startsWith('Tu achètes')) return false;
+      return !!vivant(m, (h) => h.p.role === 'intendant' && h.p.royaume === 'plaines' && (h.eco.pour?.[idDuTresor('plaines')] ?? 0) >= a.prix);
+    } },
+  },
+  {
+    id: 'remplacer', titre: "Prendre la place de l'intendant : le roi te préfère", systeme: 'societe.md',
+    observer: [
+      "Le roi des plaines t'apprécie beaucoup. C'est la louée, tu es à la taverne.",
+      "E : l'ardoise montre aussi les places tenues : « l'intendance, tenue par … ». Le roi te préfère nettement : tu peux la prendre ; l'ancien la perd, et en veut au roi.",
+      "Si le roi ne t'appréciait pas assez, l'ardoise te le dirait. La même règle vaut pour la garde (le capitaine choisit), et contre toi : on peut te remplacer aussi.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 2, 7.1);
+      const roi = roiDe(m, 'plaines')!, tav = m.societe.placeur.taverne('plaines')!;
+      for (const sorte of ['livrer', 'donner', 'service'] as const) acte(m.societe.relations, personne(roi), moi(m), 60, 'tu lui as rendu de grands services', sorte);
+      aCote(m, { x: tav.porte[0], y: tav.porte[1] });
+      return vivant(m, (h) => h.p.role === 'intendant' && h.p.royaume === 'plaines')!.p.id;
+    },
+    promet: { quoi: "tu deviens l'intendant, l'ancien redevient journalier", heures: 1, vrai: (m, id) => {
+      const a = lireArdoise(m, 'plaines').annonces.find((y) => y.tenue && y.place!.role === 'intendant');
+      if (a) prendreSurArdoise(m, a);
+      return m.joueur.place?.place.role === 'intendant' && m.habitants.find((h) => h.p.id === id)!.p.role === 'journalier';
+    } },
   },
   {
     id: 'capitaine', titre: 'Le joueur capitaine donne lui-même les places de sa garde', systeme: 'joueur.md',

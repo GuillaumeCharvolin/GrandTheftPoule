@@ -365,6 +365,8 @@ const enService = (h: Habitant): boolean => {
 };
 /** L'or qu'on porte pour un coffre : on le note ; on l'y dépose en y passant (`deposerLOr`). */
 export function porterPour(h: Habitant, coffre: string, n: number): void { if (n > 0) (h.eco.pour ??= {})[coffre] = (h.eco.pour[coffre] ?? 0) + n; }
+/** Ce qui est à soi dans sa bourse, sans l'or qu'on porte pour un coffre (l'intendant ne paie pas l'impôt sur l'impôt). */
+export const aSoi = (h: Habitant): number => Math.max(0, h.fiche.bourse - Object.values(h.eco.pour ?? {}).reduce((a, n) => a + n, 0));
 /** Déposer au coffre commun ce qu'on a en trop (la bande : sa récolte, son butin ; décidé, 24/12). */
 export function deposerEnTrop(b: Boutique, h: Habitant): void {
   if (b.camp) for (const [id, n] of enTropSur(h)) b.stock[id] = (b.stock[id] ?? 0) + retirer(h.fiche.sac, id, n);

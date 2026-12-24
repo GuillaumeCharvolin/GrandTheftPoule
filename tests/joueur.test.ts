@@ -49,10 +49,13 @@ import { ajouter as ajouterObjet } from '../src/sim/objets';
 import { lireHeure } from '../src/sim/temps';
 import { maisonA } from '../src/sim/societe';
 
+/** L'intendant des plaines est à la taverne (24/12 : c'est lui qui encaisse à la louée). */
+const intendantALaTaverne = (m: ReturnType<typeof creerMonde>) => { const h = m.habitants.find((x) => x.p.role === 'intendant' && x.p.royaume === 'plaines')!, t = m.societe.placeur.taverne('plaines')!; h.x = t.x; h.y = t.y; };
+
 it("à la louée : acheter une maison libre, puis y dormir jusqu'au matin", () => {
   const m = creerMonde(), j = m.joueur;
   m.horloge.t = (7.5 / 24) * REGLAGES.dureeJournee;
-  j.fiche.bourse = 20000;
+  j.fiche.bourse = 20000; intendantALaTaverne(m);
   const a = lireArdoise(m, 'plaines').annonces.find((x) => x.sorte === 'maison')!;
   expect(a).toBeTruthy();
   expect(prendreSurArdoise(m, a)).toContain('Tu achètes');
@@ -102,7 +105,7 @@ it("à la louée : prendre un champ libre, puis y récolter du blé", () => {
   const pl = m.societe.places.find((p) => p.role === 'fermier')!;
   pl.titulaire = null; pl.libreDepuis = 1;
   m.horloge.t = (7.5 / 24) * REGLAGES.dureeJournee;
-  j.fiche.bourse = 1000;
+  j.fiche.bourse = 1000; intendantALaTaverne(m);
   const a = lireArdoise(m, 'plaines').annonces.find((x) => x.place === pl)!;
   expect(prendreSurArdoise(m, a)).toContain('Tu prends');
   expect(j.fiche.bourse).toBe(1000 - REGLAGES.vie.prixPlace);

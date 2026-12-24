@@ -7,7 +7,7 @@ import type { Habitant } from './habitants';
 import type { Monde } from './monde';
 import { enGuerre, declarer, partir, troupePossible, proposerLaPaix, royaumeDeLaPoule, roiDe, treveJusqua, usureDe, gardesDe, ROYAUMES_EN_GUERRE, type But } from './guerre';
 import { batir, projetsDuRoi } from './societe/pouvoir';
-import { ageDe, annonces, choisitLeJoueur, donnerPlaceAuJoueur, personne, prendrePlace } from './societe';
+import { ageDe, annonces, choisitLeJoueur, donnerPlaceAuJoueur, perdreSaPlace, personne, prendrePlace } from './societe';
 import { noter as noterSociete } from './societe/commun';
 import { acte } from './relations';
 import { armurerieDe } from './economie';
@@ -94,6 +94,12 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
           return `Tu donnes à ${h.p.prenom} la place : ${x.texte}.`;
         } };
     }) });
+  // Le renvoyer (décidé, 24/12 : être remplacé) : le joueur qui choisit pour cette place la reprend, puis la donne à qui il veut.
+  const sienne = soc.places.find((p) => p.titulaire === h.p.id);
+  if (sienne && REGLAGES.vie.remplacer.roles.includes(h.p.role) && choisitLeJoueur(soc, sienne)) res.push({ texte: '🚪 Reprendre sa place', choix: [{ texte: `Renvoyer ${h.p.prenom} (${pronom(h.p)} t'en voudra)`, raison: null, faire: () => {
+    perdreSaPlace(soc, m.habitants, m.economie, m.horloge, sienne, `le naufragé reprend sa place à ${h.p.prenom} ${h.p.nom} (${sienne.role}, ${r})`);
+    return `${h.p.prenom} n'a plus sa place. Pour la donner à quelqu'un d'autre, va le trouver.`;
+  } }] });
   // Le roi à un banni (décidé : il peut pardonner).
   if (roi && (h.fiche.etoiles[r] ?? 0) >= 3) res.push({ texte: '🕊 Pardonner', choix: [{ texte: `Pardonner ${h.p.prenom} (il n'est plus banni de ${r})`, raison: null, faire: () => { h.fiche.etoiles[r] = 0; return `Tu pardonnes ${h.p.prenom}.`; } }] });
   return res;

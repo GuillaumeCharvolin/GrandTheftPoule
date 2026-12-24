@@ -21,8 +21,8 @@
 | fermier | 13 |  |  |  | 13 |
 | garde | 11 | 16 | 7 |  | 34 |
 | herboriste |  |  | 3 |  | 3 |
-| intendant | 2 | 2 | 2 |  | 6 |
-| journalier | 2 | 6 | 1 |  | 9 |
+| intendant | 1 | 1 | 1 |  | 3 |
+| journalier | 3 | 7 | 2 |  | 12 |
 | marchand | 1 | 1 | 1 | 3 | 6 |
 | meunier | 7 |  |  |  | 7 |
 | mineur |  |  | 6 |  | 6 |
@@ -83,12 +83,12 @@
 | **Godefroy de Briseserpolet** ♂ | 33 ans (adulte) | noblesse | chevalier | plaines_cour | chateau_plaines (logement) | — | 3 | aisé | 75 |
 | **Yolande de Fierlance** ♀ | 29 ans (adulte) | noblesse | chevalier | plaines_cour | chateau_plaines (logement) | — | 3 | aisé | 75 |
 | **Ermengarde Comptebien** ♀ | 36 ans (adulte) | intendant | intendant | plaines_intendance | chateau_plaines (logement) | — | 0 | aisé | 75 |
-| **Barnabé Plumet** ♂ | 17 ans (jeune) | intendant | clerc | plaines_intendance | chateau_plaines (logement) | — | 0 | modeste | 50 |
 
 ### Ville
 
 | Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
 |---|---|---|---|---|---|---|---|---|---|
+| **Barnabé Plumet** ♂ | 17 ans (jeune) | journalier | — | — | taverne_plaines (logement) | — | 0 | modeste | 50 |
 | **Aymeric de Hautepierre** ♂ | 35 ans (adulte) | garde | capitaine | plaines_garde | maison_hautepierre (2) | époux·se de Clémence de Hautepierre | 3 | aisé | 75 |
 | **Hugo Ferrand** ♂ | 32 ans (adulte) | garde | sergent | plaines_garde | caserne_plaines (logement) | — | 2 | modeste | 50 |
 | **Agnès Rudebrise** ♀ | 28 ans (adulte) | garde | sergent | plaines_garde | caserne_plaines (logement) | — | 2 | modeste | 50 |
@@ -153,12 +153,12 @@
 | **Amaury Fortpaulx** ♂ | 26 ans (adulte) | noblesse | chevalier | montagnes_cour | donjon_montagnes (logement) | — | 3 | aisé | 75 |
 | **Galeran de Crêtenoire** ♂ | 39 ans (adulte) | noblesse | chevalier | montagnes_cour | donjon_montagnes (logement) | — | 3 | aisé | 75 |
 | **Gontran Sacdor** ♂ | 46 ans (vieux) | intendant | intendant | montagnes_intendance | donjon_montagnes (logement) | — | 0 | aisé | 75 |
-| **Eudes Grattepapier** ♂ | 18 ans (jeune) | intendant | clerc | montagnes_intendance | donjon_montagnes (logement) | — | 0 | modeste | 25 |
 
 ### Ville
 
 | Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
 |---|---|---|---|---|---|---|---|---|---|
+| **Eudes Grattepapier** ♂ | 18 ans (jeune) | journalier | — | — | taverne_montagnes (logement) | — | 0 | modeste | 25 |
 | **Brunehaut Poingdacier** ♀ | 37 ans (adulte) | garde | capitaine | montagnes_garde | caserne_montagnes (logement) | — | 3 | aisé | 75 |
 | **Odo Tranchemont** ♂ | 35 ans (adulte) | garde | sergent | montagnes_garde | caserne_montagnes (logement) | — | 3 | modeste | 25 |
 | **Raimbaut Gardebois** ♂ | 31 ans (adulte) | garde | sergent | montagnes_garde | caserne_montagnes (logement) | — | 3 | modeste | 25 |
@@ -217,7 +217,12 @@
 | **Nolwenn Brisevague** ♀ | 16 ans (jeune) | noblesse | héritier | port_cour | navire_port (logement) | enfant de Morgane Brisevague et Loïc Brisevague | 0 | riche | 175 |
 | **Armel Lamebleue** ♂ | 31 ans (adulte) | noblesse | chevalier | port_cour | navire_port (logement) | — | 3 | aisé | 75 |
 | **Salomon Écu** ♂ | 37 ans (adulte) | intendant | intendant | port_intendance | navire_port (logement) | — | 0 | aisé | 75 |
-| **Corentin Plume** ♂ | 19 ans (jeune) | intendant | clerc | port_intendance | navire_port (logement) | — | 0 | modeste | 25 |
+
+### Ville
+
+| Nom | Âge | Rôle | Grade | Équipe | Maison (stade) | Famille | Outil | Richesse | Œufs |
+|---|---|---|---|---|---|---|---|---|---|
+| **Corentin Plume** ♂ | 19 ans (jeune) | journalier | — | — | taverne_port (logement) | — | 0 | modeste | 25 |
 
 ### Ville de la crique
 
@@ -309,13 +314,10 @@
 - **bande_montagne** : Gondebaud Péage (chef) → Frida Rocaille (lieutenant) → Hagen Corniche (bandit) → Wala Crevasse (bandit) → Sigebert Éboulis (bandit)
 - **montagnes_cour** : Bohémond de Rochefière (roi) → Tancrède de Rochefière (héritier) → Adélaïde de Rochefière (conjoint) → Galeran de Crêtenoire (chevalier) → Hildegarde de Roquebrune (chevalier) → Bertrand Durécu (chevalier) → Amaury Fortpaulx (chevalier)
 - **montagnes_garde** : Brunehaut Poingdacier (capitaine) → Odo Tranchemont (sergent) → Raimbaut Gardebois (sergent) → Ida Roide (sergent) → Foulque Mâchefer (garde) → Anseau Brisetête (garde) → Lothaire Rempart (garde) → Herbert Meurtrière (garde) → Manfred Chemin-de-Ronde (garde) → Clotilde Hallebarde (garde) → Jordane Herse (garde) → Garnier Créneau (garde) → Isarn Pont-Dormant (garde) → Néhémie Bastion (garde) → Ogier Petitcasque (recrue) → Pétronille Lancebois (recrue)
-- **montagnes_intendance** : Gontran Sacdor (intendant) → Eudes Grattepapier (clerc)
 - **plaines_cour** : Aldric de Plainval (roi) → Isaure de Plainval (héritier) → Béatrix de Plainval (conjoint) → Godefroy de Briseserpolet (chevalier) → Yolande de Fierlance (chevalier)
 - **plaines_garde** : Aymeric de Hautepierre (capitaine) → Hugo Ferrand (sergent) → Agnès Rudebrise (sergent) → Roland Grosbras (garde) → Gautier Roussel (garde) → Hélène Lafronde (garde) → Thibaut Lagrille (garde) → Martin Courtepaille (garde) → Josselin Piedferme (garde) → Gaucher Petitpas (recrue) → Mahaut Tournevent (recrue)
-- **plaines_intendance** : Ermengarde Comptebien (intendant) → Barnabé Plumet (clerc)
 - **port_cour** : Morgane Brisevague (roi) → Nolwenn Brisevague (héritier) → Loïc Brisevague (conjoint) → Armel Lamebleue (chevalier)
 - **port_garde** : Erwan Tempête (capitaine) → Soazig Rivage (sergent) → Riwal Cordage (garde) → Gwenaël Ancre (garde) → Maëla Hune (garde) → Tanguy Récif (garde) → Malo Mousse (recrue)
-- **port_intendance** : Salomon Écu (intendant) → Corentin Plume (clerc)
 
 ## Les lieux de travail améliorables (palier 1 à 3)
 

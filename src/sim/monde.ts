@@ -6,14 +6,13 @@ import { decouvrirCachees, interditAuJoueur, joueurPresent, tenirSaBoutique } fr
 import { construireNavigation, type Navigation } from './chemins';
 import { coffreCommunDe, creerEconomie, etalDuJoueur, heureDeService, vieEconomique, type Economie } from './economie';
 import type { Pt } from './geo';
-import { brancher, creerSociete, vieSociale, type Place, type Societe } from './societe';
+import { brancher, creerSociete, perdreSaPlace, vieSociale, type Place, type Societe } from './societe';
 import { ajouter as ajouterObjet, nouveauSac, type IdObjet } from './objets';
 import { cEst, lireHeure, texteHeure, nouvelleHorloge, type Horloge } from './temps';
 import { apprendreLien, noterJournal, nouveauCarnet, voir, type Carnet } from './carnet';
 import { creerHabitants, creerPlaceur, faireVivre, type Habitant, type OuEst } from './habitants';
 import { avancerLoi, combatsDuJoueur, oublierFautes } from './loi';
 import { arrestations, avancerDuel, defis, lacherAuxPortes, misere, retours, type Duel } from './bandes';
-import { quitterLeRole } from './traits';
 import { avancerEmbuscades, deciderEmbuscades, enEmbuscade } from './embuscades';
 import { avancerMonstres, monstresDe, sortieDesMonstres } from './monstres';
 import { eclaire } from './lumieres';
@@ -324,9 +323,8 @@ function sonService(m: Monde, pas: number): void {
     // (Prisonnier de guerre : il n'est pas « absent ».)
     if (j.aSonPoste >= 1 || j.fiche.prisonnier || pl.place.role !== 'garde') j.joursAbsent = 0;
     else if (++j.joursAbsent >= REGLAGES.vie.joursAbsentMax) {
-      quitterLeRole(j.fiche.traits, pl.place.role);
-      pl.place.titulaire = null; pl.place.libreDepuis = lireHeure(m.horloge).jour; j.place = null; j.joursAbsent = 0;
-      annoncer(m, `Le capitaine a donné ta place à un autre : tu n'étais pas à ton poste.`);
+      j.joursAbsent = 0;
+      perdreSaPlace(m.societe, m.habitants, m.economie, m.horloge, pl.place, `Le capitaine a donné ta place à un autre : tu n'étais pas à ton poste.`);
     } else annoncer(m, `Tu n'étais pas à ton poste hier : le capitaine finira par donner ta place à un autre.`);
     j.aSonPoste = 0;
   }

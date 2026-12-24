@@ -4,7 +4,7 @@
 
 **Ce que c'est** : un joueur qui joue une route avec **les mêmes gestes que toi** : il marche aux touches (pas de téléportation), il agit par les fonctions des menus (l'ardoise, acheter, vendre, livrer, travailler, dormir…), il mange, il dort, il se rend quand un garde le somme, il paie ou fuit une embuscade. Il ne triche pas. Seule exception, notée : il sait où sont les lieux, et (voleur de poule) qui tient la poule.
 
-**Les routes** (`src/bots/routes.ts`) : `maison` (journalier → sa maison), `garde` (→ capitaine), `artisan` (une place en boutique → sa maison), `marchand` (son étal), `cour` (une épée, un haut fait, l'adoubement, un mariage royal, le trône), `poule` (la voler, la vendre). *À venir* : bandit (quand la route existera).
+**Les routes** (`src/bots/routes.ts`) : `maison` (journalier → sa maison), `garde` (→ capitaine), `artisan` (une place en boutique → sa maison), `marchand` (son étal), `intendant` (la place donnée au départ : la tournée, l'or au trésor), `cour` (une épée, un haut fait, l'adoubement, un mariage royal, le trône), `poule` (la voler, la vendre). *À venir* : bandit (quand la route existera).
 
 **Ce qu'il écrit** (`docs/bots/rapport.md`, réécrit à chaque lancement) : pour chaque route et chaque île, les étapes atteintes (le jour, le temps de jeu réel qu'un joueur y aurait mis), ses **ressentis** (ce qui a été long, la faim, les nuits par terre, la marche, ce qui l'a agacé), les **bugs** (coincé en marchant, se retrouver dans un mur, un geste qui ne propose rien, un plantage), et son journal.
 

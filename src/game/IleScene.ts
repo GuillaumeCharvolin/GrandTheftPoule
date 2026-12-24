@@ -9,7 +9,7 @@ import { charger, sauver } from '../sim/sauvegarde';
 import { ecrireSauvegarde, lireSauvegarde } from './stockage';
 import { reserves } from '../sim/reserves';
 import { crocheter, utiliserDepot, lirePanneau, monterOuDescendre, surLaCible } from '../sim/joueur';
-import { ageDe } from '../sim/societe';
+import { ageDe, leverIci } from '../sim/societe';
 
 import { ici } from '../sim/ici';
 import { COULEUR_ROYAUME } from './couleurs';
@@ -244,6 +244,7 @@ export class IleScene extends Phaser.Scene {
     switch (e.sorte) {
       case 'parler': this.hud.ouvrirDialogue(e.h); return;
       case 'monter': monterOuDescendre(m); return;
+      case 'impot': this.hud.dire(leverIci(m.societe, m.habitants, m.economie, m.horloge.t)); return;
       case 'panneau': this.hud.dire(lirePanneau(m, e.p)); return;
       case 'ardoise': this.hud.ouvrirArdoise(e.royaume); return;
       case 'depot': this.hud.dire(utiliserDepot(m, e.d)); return;

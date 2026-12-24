@@ -7,14 +7,16 @@ import { PNJ, type Pnj } from '../donnees';
 import { rattacher, type Economie } from '../economie';
 import { tombe } from '../depots';
 import { hash, type Pt } from '../geo';
-import { nouvelHabitant, nom, type Habitant } from '../habitants';
+import { librePourUneMission, nouvelHabitant, nom, type Habitant } from '../habitants';
 import { ajouter, meilleurRepas, repasDansLeSac, retirer } from '../objets';
 import { REGLAGES } from '../reglages';
 import { a as aLeTrait, ajouterTrait, traitsDeNaissance } from '../traits';
 import { avisDe, connaitre, palier } from '../relations';
 import { lireHeure, type Horloge } from '../temps';
-import { V, type Societe, TAVERNES, NOMS_NAUFRAGES, jourDe, ageDe, vivants, il, maisonA, occupantsDe, estTaverne, noter, emmenager, personne, quiPeuventAgir } from './commun';
+import { V, type Annonce, type Societe, TAVERNES, NOMS_NAUFRAGES, jourDe, ageDe, vivants, il, maisonA, occupantsDe, estTaverne, noter, emmenager, personne, quiPeuventAgir } from './commun';
 import { annonces } from './places';
+import { payerALaLouee } from './intendance';
+import { confier } from '../cerveau';
 
 /** Quand quelqu'un meurt · Alors ses œufs, ses affaires et sa maison vont au conjoint, sinon aux enfants, sinon au roi (décidé) ; sa place se libère. */
 export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, h: Habitant): void {
@@ -57,17 +59,29 @@ export function enterrer(soc: Societe, habitants: Habitant[], eco: Economie, hor
   noter(soc, horloge, `${nom(h)} est mort${accord(h.p)} (${cause === 'vieillesse' ? 'de vieillesse' : cause === 'violence' ? 'de mort violente' : 'de faim'}, ${h.p.role}, ${Math.floor(ageDe(h, horloge))} ans)${heritiers.length ? ` ; ${heritiers.map(nom).join(', ')} hérite${heritiers.length > 1 ? 'nt' : ''}` : ''}`);
 }
 
-/** Quand une maison est à vendre · Si quelqu'un du royaume n'a pas de maison à soi et en a les moyens · Alors il l'achète (au trésor). */
-export function maisonsAVendre(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
-  for (const a of annonces(soc, undefined, lireHeure(horloge).jour).filter((x) => x.sorte === 'maison')) {
+/** Ceux qui veulent cette maison (du royaume, pas de maison à soi, les moyens), le plus riche d'abord. */
+function acheteursDe(soc: Societe, habitants: Habitant[], horloge: Horloge, a: Annonce): Habitant[] {
     // L'économe se contente d'une petite réserve, le dépensier en veut une grosse.
     const reserve = (h: Habitant) => REGLAGES.economie.paie * 5 * (aLeTrait(h.fiche.traits, 'économe') ? 0.5 : aLeTrait(h.fiche.traits, 'dépensier') ? 2 : 1);
     const acheteurs = vivants(habitants).filter((h) => h.p.royaume === a.royaume && h.p.role !== 'bandit' && !h.fiche.conjoint && !maisonA(soc, h.p.id)
       && ageDe(h, horloge) >= V.ageCouple && h.fiche.bourse >= a.prix + reserve(h));
-    acheteurs.sort((x, y) => y.fiche.bourse - x.fiche.bourse);
-    const h = acheteurs[0];
+    return acheteurs.sort((x, y) => y.fiche.bourse - x.fiche.bourse);
+}
+const lesMaisons = (soc: Societe, horloge: Horloge): Annonce[] => annonces(soc, undefined, lireHeure(horloge).jour).filter((x) => x.sorte === 'maison');
+/** Le matin · Si une maison est à vendre et que quelqu'un la veut · Alors il va à la louée l'acheter (rien à distance, décidé 24/12). */
+export function allerAcheterUneMaison(soc: Societe, habitants: Habitant[], horloge: Horloge): void {
+  for (const a of lesMaisons(soc, horloge)) {
+    const h = acheteursDe(soc, habitants, horloge, a).find((x) => librePourUneMission(x, horloge.t)), tav = soc.placeur.taverne(a.royaume);
+    if (h && tav) h.vie.mission = confier('acheteMaison', soc.placeur.praticable([tav.x, tav.y], 2), [6, 10], { activite: `va acheter une maison (${a.maison!.nom})`, bulle: '🏠', raison: `Quand une maison est à vendre · Si ${il(h)} en a les moyens · Alors ${il(h)} va à la louée la payer à l'intendant` });
+  }
+}
+/** Quand une maison est à vendre · Si quelqu'un est venu l'acheter à la louée · Alors il paie l'intendant, et elle est à lui. */
+export function maisonsAVendre(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
+  for (const a of lesMaisons(soc, horloge)) {
+    const tav = soc.placeur.taverne(a.royaume);
+    const h = tav && acheteursDe(soc, habitants, horloge, a).find((x) => Math.hypot(x.x - tav.x, x.y - tav.y) < V.aLaTaverne);
     if (!h) continue;
-    h.fiche.bourse -= a.prix; eco.tresors[a.royaume] += a.prix;
+    if (!payerALaLouee(soc, habitants, eco, horloge, a.royaume, a.prix, h, a.texte)) { noter(soc, horloge, `${nom(h)} voulait acheter ${a.maison!.nom} : l'intendant n'est pas là pour encaisser`); continue; }
     a.maison!.proprietaire = h.p.id;
     emmenager(soc, habitants, h, a.maison!.id);
     soc.stats.maisons++;

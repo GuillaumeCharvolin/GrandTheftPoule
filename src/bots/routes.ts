@@ -10,7 +10,8 @@ import { compter, OBJETS, type IdObjet } from '../sim/objets';
 import { endroitsALaMain } from '../sim/placeur';
 import { recolteDuSol } from '../sim/terrain';
 import { endroit, taverneDe } from '../sim/lieux';
-import { maisonA } from '../sim/societe';
+import { leverIci, maisonA, porteAFairePayer, portesDuJoueur } from '../sim/societe';
+import { devenirIntendant } from '../sim/scenarios';
 import { defierLeChef, duelImpossible, refusDuChef, rejoindreLaBande } from '../sim/bandes';
 import { campDuJoueur, embuscadeDuJoueur, enEmbuscade } from '../sim/embuscades';
 import { saBoutique } from '../sim/propriete';
@@ -217,6 +218,33 @@ export const ROUTES: Record<string, () => Route> = {
       if (j.place?.place.role === 'garde') { if (h >= 7.5 && h < REGLAGES.journee.finTravail) aSonPoste(b, REGLAGES.journee.finTravail); else { vendreTout(b); b.attendreUnPeu(1); } return; }
       if (compter(j.fiche.sac, 'arme') === 0 && j.fiche.bourse >= prixLePlusBas(b, 'arme') && h >= 8 && h < 17) { acheter(b, 'arme'); return; }
       gagnerSaVie(b, (a) => a.sorte === 'place' && a.place?.role === 'garde');
+    },
+  }),
+
+  // (La place lui est donnée au départ : le roi ne préfère un inconnu à personne ; on éprouve ici le métier.)
+  intendant: () => ({
+    nom: 'intendant (place donnée au départ)', etapes: ['intendant', 'une porte a payé', "l'or au trésor", 'sa part du trésor'],
+    verifier(b) { if (b.m.joueur.place?.place.role === 'intendant') b.etape('intendant'); },
+    jouer(b) {
+      const m = b.m, j = m.joueur, h = b.heure;
+      if (!j.place && !b.etapes.length) { devenirIntendant(m, 'plaines'); return; }
+      if (j.place?.place.role !== 'intendant') { b.noter('gene', "je ne suis plus l'intendant"); b.fini = true; return; }
+      const porte = portesDuJoueur(m.societe)[0];
+      if (porte ? b.interrompu() : b.vivre()) return;
+      if (porte) {
+        if (!b.aller(porte.point, 0.6, `lever l'impôt (${porte.nom})`)) return;
+        const p = porteAFairePayer(m.societe, m.habitants, m.horloge.t);
+        if (p) { b.noter(p.payer ? 'geste' : 'gene', b.dit(leverIci(m.societe, m.habitants, m.economie, m.horloge.t))); if (p.payer) b.etape('une porte a payé'); }
+        return;
+      }
+      const r = reserves(m).find((x) => x.royaume === 'plaines')!, leve = b.etapes.some((x) => x.nom === 'une porte a payé');
+      if (leve && !b.etapes.some((x) => x.nom === "l'or au trésor") && h >= 7) {
+        if (!b.aller(r.point, 0.3, "porter l'impôt au trésor")) return;
+        const k = Math.floor(j.fiche.bourse * 0.8);
+        b.noter('geste', b.dit(poserDans(m, deReserve(m, r), 'oeufs', k))); b.etape("l'or au trésor"); return;
+      }
+      if (h >= 18 && h < 19) { if (b.aller(r.point, 0.3, 'prendre ma part')) { const p = deReserve(m, r).part; if (p?.oeufs()) { b.noter('geste', b.dit(p.prendre())); b.etape('sa part du trésor'); } b.attendreUnPeu(1); } if (b.etapes.length >= 4) b.fini = true; return; }
+      if (h >= 8 && h < 18) aSonPoste(b, 18); else b.attendreUnPeu(0.5);
     },
   }),
 

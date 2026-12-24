@@ -12,9 +12,10 @@ import { cEst, lireHeure, type Horloge } from '../temps';
 import { avancerChantiers } from '../chantiers';
 import { echeances, ecrireCommandes, livraisonsPnj } from '../ardoise';
 import { V, type Societe, type Present, heureEnsemble, personne, ageDe, vivants, lesGens, jourDe } from './commun';
+import { avancerTournees, commencerTournees, finDeLaLouee, tenirLaCaisse } from './intendance';
 import { annonces, chaiseMusicale, louee, migrations, quittentUnePlaceQuiNeNourritPas } from './places';
-import { enterrer, maisonsAVendre, enfantsQuiPartent, couples, naissances, lits, naufrages } from './familles';
-import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, commencerTournees, avancerTournees, quittentFauteDePaie, reserveDeLaGarde, deposerAuxCoffres, tombesDuRoyaume } from './pouvoir';
+import { enterrer, allerAcheterUneMaison, maisonsAVendre, enfantsQuiPartent, couples, naissances, lits, naufrages } from './familles';
+import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, quittentFauteDePaie, reserveDeLaGarde, deposerAuxCoffres, tombesDuRoyaume } from './pouvoir';
 
 export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, joueur?: Present): void {
   // Les souvenirs s'effacent depuis leur jour ; ce qu'on a vu se dit à qui est en face (le cercle de la victime).
@@ -64,8 +65,12 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   // Le capitaine recrute : les journaliers le savent (ils iront s'acheter une arme).
   eco.gardeRecrute = new Set(annonces(soc).filter((a) => a.sorte === 'place' && a.place?.role === 'garde').map((a) => a.royaume));
   if (ici(A.quittentUnePlaceQuiNeNourritPas)) quittentUnePlaceQuiNeNourritPas(soc, habitants, eco, horloge);
+  if (ici(A.preparerLouee)) {
+    tenirLaCaisse(soc, habitants, horloge, (r) => annonces(soc, r, jour).some((a) => a.prix > 0 && !a.condition));
+    allerAcheterUneMaison(soc, habitants, horloge);
+  }
   if (ici(A.louee)) louee(soc, habitants, eco, horloge);
-  if (ici(A.maisonsAVendre)) maisonsAVendre(soc, habitants, eco, horloge);
+  if (ici(A.maisonsAVendre)) { maisonsAVendre(soc, habitants, eco, horloge); finDeLaLouee(habitants); }
   if (ici(A.enfantsQuiPartent)) enfantsQuiPartent(soc, habitants, horloge);
   if (ici(A.migrations)) migrations(soc, habitants, horloge, jour);
   if (ici(A.couples)) couples(soc, habitants, horloge);
@@ -88,5 +93,6 @@ export function population(soc: Societe, habitants: Habitant[], horloge: Horloge
 }
 
 export { TAVERNES, NOMS_ROLES, ageDe, maisonA, personne, creerSociete, type Maison, type Place, type Annonce, type Tournee, type Interaction, type Societe } from './commun';
-export { annonces, choisir, choisitLeJoueur, prendrePlace, donnerPlaceAuJoueur, quitterSaPlace } from './places';
+export { intendantALaLouee, leverIci, payerALaLouee, porteAFairePayer, portesDuJoueur } from './intendance';
+export { annonces, choisir, choisitLeJoueur, leMoinsBienVu, notePour, perdreSaPlace, placesTenues, prefereNettement, quiChoisit, prendrePlace, donnerPlaceAuJoueur, quitterSaPlace } from './places';
 export { brancher } from './pouvoir';

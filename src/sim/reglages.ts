@@ -52,6 +52,8 @@ export const REGLAGES = {
     oublierFautes: { heure: 0 }, oublierRelations: { heure: 0 }, echeances: { heure: 0 }, revenus: { heure: 0 },
     // L'aube
     succession: { heure: 5 }, soins: { heure: 6 }, monstresRentrent: { heure: 6 }, ponte: { heure: 6 }, chaiseMusicale: { heure: 6 }, naufrages: { heure: 6 }, reserveDeLaGarde: { heure: 6, tousLes: 5, jour: 1 },
+    // La louée se prépare : l'intendant va tenir la caisse à la taverne s'il y a de quoi vendre, ceux qui veulent une maison y vont aussi.
+    preparerLouee: { heure: 6 },
     // Le matin
     userPoule: { heure: 7 },
     // (Le chef de bande décide d'une embuscade tous les deux jours.)
@@ -256,8 +258,13 @@ export const REGLAGES = {
     baissePlace: 1,
     /** Une maison que personne n'achète voit son prix baisser de moitié tous les… jours, jusqu'à… œufs (provisoire). */
     baisseMaison: 10, prixMaisonMin: 30,
+    /** Être « à la taverne » (dedans ou devant) : à moins de… unités de son milieu (la louée). */
+    aLaTaverne: 4,
     /** Pour se faire marchand, il faut en plus un capital (de quoi acheter sa première marchandise ; provisoire). */
     capitalMarchand: 100,
+    /** Être remplacé (décidé, 24/12) : celui qui choisit pour ces rôles remplace quelqu'un par un candidat qu'il préfère d'au moins… (un trait
+     *  qui compte vaut 1, être apprécié d'un ami 1 : `valeurPourPlace`), et pas avant… jours à sa place. */
+    remplacer: { roles: ['garde', 'intendant'] as string[], ecart: 2, essai: 5 },
     /** Un lit à la taverne, la nuit (décidé : la taverne gagne sur les chambres). */
     prixLit: 2,
     /** Le journalier sans place part vers un royaume qui en annonce, après… jours (décidé : « plusieurs jours »). */

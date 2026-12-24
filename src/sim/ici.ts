@@ -1,6 +1,7 @@
 // Ce qu'on peut faire ici (le tronc commun, étape 3) : une seule liste, dans un seul ordre. La première action est celle de la touche E ;
 // le texte en bas de l'écran l'annonce (avant : le texte et la touche étaient décidés à deux endroits, dans deux ordres différents,
 // et le texte pouvait annoncer une chose pendant que E en faisait une autre).
+import { porteAFairePayer } from './societe';
 import type { Boutique } from './economie';
 import type { Depot } from './depots';
 import { reserveIci } from './reserves';
@@ -24,6 +25,7 @@ export type ActionE =
   | { sorte: 'parler'; h: Habitant }
   | { sorte: 'monter'; pv: PointDeVue | null }
   | { sorte: 'panneau'; p: Panneau }
+  | { sorte: 'impot' }
   | { sorte: 'ardoise'; royaume: string }
   | { sorte: 'depot'; d: Depot } // un butin à creuser, la poule abandonnée
   | { sorte: 'ouvrir'; c: Contenant } // un coffre, une réserve, son étal, une tombe : prendre, poser
@@ -68,7 +70,11 @@ export function ici(m: Monde): Ici {
   const h = pnjProche(m);
   // Au cachot (décidé, 22/12) : on y parle aux autres prisonniers, on attend sa sortie (N), rien d'autre.
   if (j.fiche.prisonnier) return h ? { e: { sorte: 'parler', h }, texte: `E : parler à ${h.p.prenom}  ·  N : dormir`, risque: false } : { e: null, texte: `⛓ au cachot (${j.fiche.prisonnier.chez}), jusqu'à ${REGLAGES.loi.sortieCachot} h  ·  N : dormir (jusqu'à ta sortie)`, risque: false };
+  // Le soir de l'impôt, l'intendant fait payer ceux qui sont là (avant de parler : il y a du monde devant les portes).
+  const po = porteAFairePayer(m.societe, m.habitants, m.horloge.t);
+  if (po?.payer) return avec({ sorte: 'impot' }, `E : lever l'impôt (${po.e.nom} : ${po.n ? `${po.n} personne${po.n > 1 ? 's' : ''}` : 'la caisse'})`);
   if (h) return avec({ sorte: 'parler', h }, `E : parler à ${h.p.prenom}${sc ? '' : '  ·  (au contact : frapper, voler)'}`);
+  if (po) return avec({ sorte: 'impot' }, `E : personne ici (${po.e.nom}) — la rayer de ta tournée`);
   const pv = pointDeVueProche(m);
   if (pv) return avec({ sorte: 'monter', pv }, `E : monter (${pv.nom})`);
   const pan = panneauProche(m);

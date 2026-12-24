@@ -1,12 +1,12 @@
 // Ce que le joueur fait : regarder, récolter, acheter et vendre, prendre une place ou une commande sur l'ardoise,
 // dormir chez soi, lire les panneaux, fabriquer.
 import { estCapitaine, payeParLeTresor, estRoi } from './capacites';
-import { pluriel } from './mots';
+import { pluriel, pronom } from './mots';
 import { effetFatigue, plafondDuLit, type Lit } from './fiche';
 import { CARTE } from './donnees';
 import { acheterA, coffreCommunDe, ouverte, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
 import { livrer, prendreCommandeJoueur, type Commande } from './ardoise';
-import { annonces, donnerPlaceAuJoueur, maisonA, personne, TAVERNES, type Annonce } from './societe';
+import { annonces, donnerPlaceAuJoueur, intendantALaLouee, leMoinsBienVu, maisonA, payerALaLouee, perdreSaPlace, personne, placesTenues, portesDuJoueur, prefereNettement, quiChoisit, TAVERNES, type Annonce } from './societe';
 import { leJoueur, type Present } from './societe/commun';
 import { armeALArmurerie } from './societe/places';
 import { changerDeSac, compter, meilleurOutil, OBJETS, place, retirer, type IdObjet, type TailleSac } from './objets';
@@ -19,7 +19,7 @@ import { coffreDe, prendre as prendreAuDepot, type Depot } from './depots';
 import { donner } from './poule';
 import { manque as manqueAuChantier, pret as pretChantier, type Chantier } from './chantiers';
 import type { Habitant } from './habitants';
-import { caserneDe, endroit, type Endroit } from './lieux';
+import { aUnRoi, caserneDe, endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
 import type { Pt } from './geo';
 import { gardeUneReserve } from './reserves';
@@ -149,16 +149,18 @@ export function taverneIci(m: Monde): string | null {
   return null;
 }
 
-/** L'ardoise d'une taverne : les commandes du royaume, et les annonces (places, maisons). */
+/** L'ardoise d'une taverne : les commandes du royaume, et les annonces (les places libres, celles où l'on peut se proposer, les maisons). */
 export function lireArdoise(m: Monde, royaume: string): { commandes: Commande[]; annonces: Annonce[] } {
-  return { commandes: m.societe.ardoise.commandes.filter((c) => c.royaume === royaume), annonces: annonces(m.societe, royaume, lireHeure(m.horloge).jour) };
+  const jour = lireHeure(m.horloge).jour, a = annonces(m.societe, royaume, jour);
+  return { commandes: m.societe.ardoise.commandes.filter((c) => c.royaume === royaume), annonces: [...a.filter((x) => x.sorte === 'place'), ...placesTenues(m.societe, m.habitants, royaume, jour), ...a.filter((x) => x.sorte === 'maison')] };
 }
 
 /** Les métiers que le joueur peut prendre en v0.6 : ceux qui récoltent (il travaille en tenant E à sa place). */
 /** Les places que le joueur peut prendre : celles qui récoltent, celles d'une boutique (il y est un collègue des PNJ : le tavernier compris),
  *  le marchand (son étal), la garde. (L'audit, déc. 2026 : le marchand et le tavernier étaient « pas encore pour toi », alors que l'étal
- *  du joueur et le travail en boutique existaient.) L'intendant, lui, lève l'impôt : pas encore jouable. */
-const METIERS_DU_JOUEUR = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'outilleur', 'armurier', 'tavernier', 'marchand', 'garde'];
+ *  du joueur et le travail en boutique existaient.) L'intendant (24/12) tient la caisse de la louée
+ *  et lève l'impôt. */
+const METIERS_DU_JOUEUR = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'outilleur', 'armurier', 'tavernier', 'marchand', 'garde', 'intendant'];
 
 /** Pourquoi on ne peut pas prendre quelque chose sur l'ardoise (ou rien si l'on peut). */
 /** Une ligne de l'ardoise expliquée (décidé après les tests de déc. 2026 : « pas clair comment ça marche ») : ce que c'est, ce qu'on y
@@ -195,10 +197,20 @@ export function empechement(m: Monde, a: Annonce | Commande, maintenant = true):
   // Le marchand part avec de quoi acheter sa première marchandise (la règle des PNJ).
   const capital = a.sorte === 'place' && a.place?.role === 'marchand' ? REGLAGES.vie.capitalMarchand : 0;
   if (m.joueur.fiche.bourse < a.prix + capital) return `il faut ${a.prix + capital} œufs d'or${capital ? ` (dont ${capital} pour ta première marchandise)` : ''}`;
-  if (a.sorte === 'maison') return maisonA(m.societe, 'joueur') ? 'tu as déjà une maison' : null;
+  if (a.sorte === 'maison' && maisonA(m.societe, 'joueur')) return 'tu as déjà une maison';
+  // Une maison, une place se paient à l'intendant, à la louée (rien à distance, décidé 24/12).
+  if (maintenant && a.prix > 0 && aUnRoi(a.royaume)) {
+    const qui = intendantALaLouee(m.societe, m.habitants, a.royaume, m.horloge.t);
+    if (!qui) return "l'intendant n'est pas là pour encaisser (il vient à la louée quand il y a de quoi vendre)";
+    if (qui === 'joueur') return "c'est toi qui encaisses : tu ne peux rien te vendre à toi-même";
+  }
+  if (a.sorte === 'maison') return null;
   // (La règle des PNJ, trouvée par les joueurs automatiques, déc. 2026 : sans épée, une recrue en prend une à l'armurerie de la caserne, s'il y en a.)
   if (a.exige === 'une arme' && compter(m.joueur.fiche.sac, 'arme') === 0 && !armeALArmurerie(m.economie, a.royaume)) return "il faut une arme (une épée : la forge du port ; l'armurerie de la caserne n'en a plus)";
-  if (!METIERS_DU_JOUEUR.includes(a.place!.role)) return a.place!.role === 'intendant' ? "l'intendance (lever l'impôt) n'est pas encore jouable" : 'pas une place pour toi';
+  if (!METIERS_DU_JOUEUR.includes(a.place!.role)) return 'pas une place pour toi';
+  // Une place tenue : celui qui choisit doit te préférer nettement (la règle des PNJ : être remplacé).
+  const x = a.tenue ? leMoinsBienVu(m.societe, m.habitants, a.place!.role, a.royaume, lireHeure(m.horloge).jour) : null;
+  if (a.tenue && !(x && prefereNettement(m.societe, x, 'joueur'))) { const c = quiChoisit(m.habitants, a.place!); return c ? `${c.p.prenom} (${estRoi(c.p) ? 'qui règne ici' : c.p.grade ?? c.p.role}) choisit, et préfère garder ${a.tenue} : fais-toi apprécier de ${pronom(c.p) === 'elle' ? 'elle' : 'lui'}` : "personne pour choisir en ce moment"; }
   return null;
 }
 
@@ -216,16 +228,17 @@ function prendre(m: Monde, a: Annonce | Commande): string {
     prendreCommandeJoueur(m.societe.ardoise, a);
     return `Tu prends la commande : ${a.n} ${OBJETS[a.objet].nom} à livrer à ${a.boutique.nom} avant la fin du jour ${a.echeance} (${a.prixUnite} œufs d'or pièce).`;
   }
-  m.joueur.fiche.bourse -= a.prix; m.economie.tresors[a.royaume] += a.prix;
+  if (!payerALaLouee(m.societe, m.habitants, m.economie, m.horloge, a.royaume, a.prix, 'joueur', a.texte)) return "Impossible : l'intendant n'est pas là pour encaisser.";
   if (a.sorte === 'maison') {
     a.maison!.proprietaire = 'joueur';
     return `Tu achètes ${a.maison!.nom} pour ${a.prix} œufs d'or. C'est chez toi : E devant la porte pour y dormir.`;
   }
   // Changer de place (décidé : changer de métier pour mieux, la règle des PNJ) : on quitte l'ancienne, elle s'annonce.
   const avant = m.joueur.place?.nom;
+  if (a.tenue) perdreSaPlace(m.societe, m.habitants, m.economie, m.horloge, a.place!, `${a.tenue} perd sa place (${a.place!.role}, ${a.royaume}) : on lui préfère le naufragé`);
   donnerPlaceAuJoueur(m.societe, a.place!);
   const sansEpee = a.exige === 'une arme' && compter(m.joueur.fiche.sac, 'arme') === 0;
-  return `${avant ? `Tu quittes ta place (${avant}). ` : ''}${sansEpee ? 'Va prendre ton épée à l’armurerie de la caserne (au fond). ' : ''}Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${m.joueur.place?.nom}. Tiens E sur place pour travailler.`;
+  return `${avant ? `Tu quittes ta place (${avant}). ` : ''}${sansEpee ? 'Va prendre ton épée à l’armurerie de la caserne (au fond). ' : ''}Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${m.joueur.place?.nom}. ${a.place!.role === 'intendant' ? "Tes heures à l'intendance comptent pour ta part du trésor. Quand il y a de quoi vendre, tiens la caisse à la louée ; tous les cinq jours, le soir, lève l'impôt de porte en porte. L'or, tu le portes au trésor." : a.place!.role === 'garde' ? 'Tes heures à ton poste comptent pour ta part du trésor.' : 'Tiens E sur place pour travailler.'}`;
 }
 
 /** Les commandes que le joueur a prises (et qu'il peut livrer à cette boutique). */
@@ -330,7 +343,7 @@ export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: numbe
   if (!pl) return [];
   const r = pl.royaume, vivants = m.habitants.filter((h) => !h.fiche.mort && h.p.royaume === r);
   const cap = vivants.find((h) => estCapitaine(h.p)), roi = vivants.find((h) => estRoi(h.p));
-  const int = vivants.find((h) => h.p.role === 'intendant' && h.p.grade === 'intendant') ?? vivants.find((h) => h.p.role === 'intendant');
+  const int = vivants.find((h) => h.p.role === 'intendant');
   // (Accordés : ta capitaine, ton intendante, la reine.)
   const F = (h: typeof cap) => h?.p.genre === 'F';
   const capi = F(cap) ? 'ta capitaine' : 'ton capitaine', inte = F(int) ? 'ton intendante' : 'ton intendant', rr = F(roi) ? 'la reine' : 'le roi';
@@ -347,6 +360,8 @@ export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: numbe
   const e = m.societe.embuscades.find((x) => x.buissons.joueur);
   if (e) lieux.push([`ton buisson (${e.nom})`, e.buissons.joueur]);
   if (commun) lieux.push([commun.camp ? 'le coffre de la bande' : estRoi(pl) ? 'le trésor' : 'le trésor (ta part)', commun.point]);
+  // Le soir de l'impôt : les portes où il lui reste à passer (la plus proche se voit aussi à l'écran).
+  const portes = portesDuJoueur(m.societe);
   const vers = (qui: string, x: number, y: number, lieu: boolean) => {
     const dx = x - m.joueur.x, dy = y - m.joueur.y, d = Math.hypot(dx, dy);
     const a = (Math.atan2(dy, dx) * 180) / Math.PI;
@@ -355,6 +370,7 @@ export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: numbe
   };
   return [
     ...gens.filter(([, h]) => !!h).map(([qui, h]) => vers(`${qui} ${h!.p.prenom}`, h!.x, h!.y, false)),
+    ...portes.map((e, i) => vers(`l'impôt : ${e.nom}`, e.point[0], e.point[1], i > 0)),
     ...lieux.filter(([, p]) => !!p).map(([qui, p]) => vers(qui, p![0], p![1], true)),
   ];
 }

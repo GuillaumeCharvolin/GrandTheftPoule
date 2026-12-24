@@ -37,6 +37,8 @@ export interface Place {
   libreDepuis: number;
   /** Une place de la réserve de la garde (recrutée quand le trésor le permet, renvoyée d'abord). */
   reserve?: boolean;
+  /** Depuis quand on la tient (jour) : on laisse à quelqu'un le temps de faire ses preuves avant de le remplacer. */
+  prisLe?: number;
   /** Son dernier titulaire (pour la succession, le conjoint du roi mort). */
   ancien?: string;
 }
@@ -48,6 +50,8 @@ export interface Annonce {
   condition?: string;
   /** Ce qu'il faut avoir (décidé : une arme pour la garde). */
   exige?: string;
+  /** Une place tenue par quelqu'un (son nom) : on peut se proposer pour le remplacer. */
+  tenue?: string;
   texte: string;
 }
 
@@ -105,14 +109,14 @@ export interface Societe {
   prochaineInteraction: number;
   hasard: () => number; etatHasard: { graine: number };
   journal: string[];
-  stats: { naissances: number; vieillesse: number; faim: number; couples: number; migrations: number; naufrages: number; places: number; maisons: number; parTerre: number; violence: number; bandits: number; retours: number };
+  stats: { naissances: number; vieillesse: number; faim: number; couples: number; migrations: number; naufrages: number; places: number; maisons: number; parTerre: number; violence: number; bandits: number; retours: number; remplaces?: number };
 }
 
-/** Les échelles de grades (décidé : la chaise musicale, dans la garde, la noblesse, l'intendance et les bandes). */
+/** Les échelles de grades (décidé : la chaise musicale, dans la garde, la noblesse et les bandes). La règle de l'utilisateur (24/12) : « 1 par grade, les
+ *  grades sont des améliorations d'un rôle » ; l'intendance n'en a donc pas (un intendant par royaume ; le clerc est supprimé). */
 export const ECHELLES: Record<string, string[]> = {
   garde: ['capitaine', 'sergent', 'garde', 'recrue'],
   noblesse: ['roi', 'héritier', 'chevalier'],
-  intendant: ['intendant', 'clerc'],
   bandit: ['chef', 'lieutenant', 'bandit'],
 };
 
@@ -122,7 +126,7 @@ export const NOMS_ROLES: Record<string, string> = {
   fermier: 'un champ (fermier)', 'bûcheron': 'une coupe (bûcheron)', carrier: 'la carrière (carrier)', mineur: 'une fosse (mineur)',
   berger: 'un troupeau (berger)', 'pêcheur': 'un bateau (pêcheur)', meunier: 'un moulin (meunier)', herboriste: "l'herboristerie",
   tisserand: 'le tissage', tavernier: 'la taverne', outilleur: "l'atelier de l'outilleur", armurier: 'la forge',
-  marchand: 'un étal (marchand)', garde: 'la garde (recrue)', intendant: "l'intendance (clerc)", noblesse: 'la noblesse (chevalier)',
+  marchand: 'un étal (marchand)', garde: 'la garde (recrue)', intendant: "l'intendance", noblesse: 'la noblesse (chevalier)',
 };
 
 /** Les noms de famille des naufragés (ils arrivent sans rien, pas même un nom d'ici). */

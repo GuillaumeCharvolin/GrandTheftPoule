@@ -6,107 +6,85 @@
 
 | Route | Île | Étapes atteintes | Temps de jeu | Bugs |
 |---|---|---|---|---|
-| journalier → sa maison | 1 | 4/4 ✅ | ~49 min (8 j) | 9 |
-| journalier → sa maison | 2 | 4/4 ✅ | ~49 min (8 j) | 8 |
-| garde → capitaine | 1 | 1/4 | ~75 min (12 j) | 20 |
-| garde → capitaine | 2 | 2/4 | ~73 min (12 j) | 13 |
-| journalier → artisan en boutique → sa maison | 1 | 1/3 ✅ | ~49 min (8 j) | 9 |
-| journalier → artisan en boutique → sa maison | 2 | 1/3 ✅ | ~49 min (8 j) | 8 |
-| journalier → marchand (son étal) | 1 | 0/3 | ~69 min (12 j) | 11 |
-| journalier → marchand (son étal) | 2 | 0/3 | ~72 min (12 j) | 9 |
-| la cour : chevalier, mariage, trône | 1 | 2/6 | ~78 min (12 j) | 77 |
-| la cour : chevalier, mariage, trône | 2 | 2/6 | ~70 min (12 j) | 42 |
-| voleur de poule | 1 | 2/2 ✅ | ~16 min (2 j) | 13 |
-| voleur de poule | 2 | 2/2 ✅ | ~66 min (10 j) | 29 |
+| journalier → sa maison | 1 | 4/4 ✅ | ~29 min (5 j) | 7 |
+| journalier → sa maison | 2 | 3/4 | ~65 min (12 j) | 13 |
+| garde → capitaine | 1 | 2/4 | ~66 min (12 j) | 7 |
+| garde → capitaine | 2 | 1/4 | ~65 min (12 j) | 11 |
+| journalier → artisan en boutique → sa maison | 1 | 1/3 ✅ | ~29 min (5 j) | 7 |
+| journalier → artisan en boutique → sa maison | 2 | 0/3 | ~65 min (12 j) | 13 |
+| journalier → marchand (son étal) | 1 | 0/3 | ~71 min (12 j) | 13 |
+| journalier → marchand (son étal) | 2 | 0/3 | ~65 min (12 j) | 13 |
+| la cour : chevalier, mariage, trône | 1 | 2/6 | ~71 min (12 j) | 7 |
+| la cour : chevalier, mariage, trône | 2 | 2/6 | ~67 min (12 j) | 4 |
+| bandit → chef de bande | 1 | 3/4 | ~75 min (12 j) | 7 |
+| bandit → chef de bande | 2 | 2/4 | ~62 min (12 j) | 5 |
+| voleur de poule | 1 | 2/2 ✅ | ~7 min (1 j) | 1 |
+| voleur de poule | 2 | 1/2 ✅ | ~60 min (9 j) | 36 |
 
 ## journalier → sa maison (île 1)
 
 **Ressentis**
 
 - « une commande livrée » au jour 1, 9 h, après ~2 min de jeu.
-- « 20 œufs d’or » au jour 3, 7 h, après ~11 min de jeu.
-- « 100 œufs d’or » au jour 4, 11 h, après ~20 min de jeu.
-- « une maison » au jour 9, 8 h, après ~49 min de jeu — bien moins que les ~120 min visées.
-- Pendant 5 jours d'affilée, rien n'a avancé.
-- J'ai souvent eu faim (12 fois en 8 jours).
-- Je suis resté coincé 9 fois en marchant.
-- J'ai passé 56 % de mon temps à marcher.
-- Ce qui m'a le plus agacé : « Impossible : Atelier de tissage ne m'achète pas mes herbes » (1 fois) ; « Impossible : L'étal de Alan ne m'achète pas mes herbes » (1 fois).
+- « 20 œufs d’or » au jour 2, 17 h, après ~10 min de jeu.
+- « 100 œufs d’or » au jour 5, 16 h, après ~27 min de jeu.
+- « une maison » au jour 6, 8 h, après ~29 min de jeu — bien moins que les ~120 min visées.
+- J'ai souvent eu faim (5 fois en 5 jours).
+- Je suis resté coincé 7 fois en marchant.
+- J'ai passé 81 % de mon temps à marcher.
 
 **Bugs**
 
-- je n'arrive pas à atteindre récolter pierre (à 0.1 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
-- je n'arrive pas à atteindre récolter pierre (à 0.7 de lui depuis une heure) — vers (54.85 ; 12.02) : la carrière
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.19 ; 32.75) : la forêt de collines
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.17 ; 32.75) : la rivière (infranchissable)
-- je n'arrive pas à atteindre récolter pierre (à 23.2 de lui depuis une heure) — vers (33.13 ; 24.18) : la montagne
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 20.6 de lui depuis une heure) — vers (45.24 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre vendre herbes (Herboristerie) (à 2.7 de lui depuis une heure) — vers (32.77 ; 70.11) : la mer (infranchissable)
-- je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.58 ; 68.37) : la rivière (infranchissable)
-- je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.57 ; 68.37) : la rivière (infranchissable)
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — sans raison visible
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre livrer Atelier de tissage (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
 
 <details><summary>Le journal (les 60 dernières lignes)</summary>
 
-- jour 2 · 10 h · 😕 2.0 h de marche pour récolter pierre
-- jour 2 · 13 h · 😕 3.4 h de marche pour récolter herbes
-- jour 2 · 14 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.19 ; 32.75) : la forêt de collines
-- jour 2 · 17 h · 😕 Impossible : Atelier de tissage ne m'achète pas mes herbes
-- jour 2 · 17 h · je vends 1 herbes à L'étal de Mahiet (4 l'unité environ)
-- jour 3 · 0 h · — matin du jour 3 : 1 œufs d'or, faim 48, fatigue 100, sac : 1 pain, 16 herbes
-- jour 3 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 4 (4 œufs d'or pièce).
-- jour 3 · 7 h · je livre 15 herbes à Atelier de tissage (+60)
-- jour 3 · 7 h · ⭐ 20 œufs d’or
-- jour 3 · 7 h · je vends 1 herbes à Atelier de tissage (4 l'unité environ)
-- jour 3 · 11 h · 😕 2.4 h de marche pour récolter herbes
-- jour 3 · 12 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.17 ; 32.75) : la rivière (infranchissable)
-- jour 3 · 13 h · 🐞 je n'arrive pas à atteindre récolter pierre (à 23.2 de lui depuis une heure) — vers (33.13 ; 24.18) : la montagne
-- jour 3 · 14 h · je vends 9 herbes à Atelier de tissage (4 l'unité environ)
-- jour 3 · 17 h · 😕 2.9 h de marche pour récolter herbes
-- jour 3 · 18 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 20.6 de lui depuis une heure) — vers (45.24 ; 31.60) : la forêt de collines
-- jour 3 · 20 h · 🗺 Tu découvres Le camp du lac : un lieu qu'aucun panneau n'indique (sur ta carte).
-- jour 4 · 0 h · 😕 5.8 h de marche pour dormir à la taverne
-- jour 4 · 8 h · — matin du jour 4 : 89 œufs d'or, faim 36, fatigue 100, sac : 8 herbes
-- jour 4 · 8 h · j'achète 3 poisson (L'étal de Perrine)
-- jour 4 · 11 h · je vends 17 herbes à L'étal de Perrine (5 l'unité environ)
-- jour 4 · 11 h · ⭐ 100 œufs d’or
-- jour 4 · 13 h · 😕 des bandits m'arrêtent (péage 59) : Tu paies 59 œufs d'or. Les bandits te laissent passer.
-- jour 4 · 15 h · 😕 Impossible : L'étal de Alan ne m'achète pas mes herbes
-- jour 4 · 19 h · 🐞 je n'arrive pas à atteindre vendre herbes (Herboristerie) (à 2.7 de lui depuis une heure) — vers (32.77 ; 70.11) : la mer (infranchissable)
-- jour 4 · 19 h · 😕 2.1 h de marche pour vendre herbes (Herboristerie)
-- jour 5 · 2 h · — matin du jour 5 : 58 œufs d'or, faim 35, fatigue 100, sac : 20 herbes, 1 poisson, 5 herbes
-- jour 5 · 7 h · Tu prends la commande : 15 herbes à livrer à Herboristerie avant la fin du jour 7 (1 œufs d'or pièce).
-- jour 5 · 8 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 5 · 9 h · j'achète 3 poisson (L'étal de Alan)
-- jour 5 · 10 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 5 · 13 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 5 · 14 h · je livre 15 herbes à Herboristerie (+15)
-- jour 5 · 16 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.58 ; 68.37) : la rivière (infranchissable)
-- jour 5 · 16 h · 😕 2.0 h de marche pour récolter herbes
-- jour 5 · 17 h · je vends 1 herbes à Herboristerie (2 l'unité environ)
-- jour 6 · 5 h · — matin du jour 6 : 57 œufs d'or, faim 35, fatigue 100, sac : 9 herbes, 1 poisson
-- jour 6 · 7 h · Tu prends la commande : 15 herbes à livrer à Herboristerie avant la fin du jour 7 (1 œufs d'or pièce).
-- jour 6 · 9 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 6 · 12 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 6 · 13 h · j'achète 3 poisson aux herbes (L'étal de Alan)
-- jour 6 · 14 h · je livre 15 herbes à Herboristerie (+15)
-- jour 6 · 16 h · je vends 11 herbes à Herboristerie (4 l'unité environ)
-- jour 7 · 3 h · — matin du jour 7 : 85 œufs d'or, faim 45, fatigue 100, sac : 2 plat_poisson
-- jour 7 · 7 h · Tu prends la commande : 1 herbes à livrer à Herboristerie avant la fin du jour 8 (4 œufs d'or pièce).
-- jour 7 · 9 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 7 · 12 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 7 · 14 h · je livre 1 herbes à Herboristerie (+4)
-- jour 7 · 16 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.57 ; 68.37) : la rivière (infranchissable)
-- jour 7 · 16 h · 😕 2.0 h de marche pour récolter herbes
-- jour 7 · 17 h · je vends 8 herbes à Herboristerie (2 l'unité environ)
-- jour 8 · 3 h · — matin du jour 8 : 91 œufs d'or, faim 34, fatigue 100, sac : 1 plat_poisson
-- jour 8 · 7 h · Tu prends la commande : 15 herbes à livrer à Herboristerie avant la fin du jour 9 (1 œufs d'or pièce).
-- jour 8 · 9 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 8 · 12 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 8 · 14 h · je livre 15 herbes à Herboristerie (+15)
-- jour 8 · 16 h · je vends 10 herbes à Herboristerie (5 l'unité environ)
-- jour 9 · 1 h · — matin du jour 9 : 130 œufs d'or, faim 28, fatigue 100, sac : vide
-- jour 9 · 7 h · Tu achètes la maison libre (port) pour 120 œufs d'or. C'est chez toi : E devant la porte pour y dormir.
-- jour 9 · 8 h · ⭐ une maison
+- jour 1 · 7 h · Tu prends la commande : 2 bûche à livrer à Atelier de l'outilleur avant la fin du jour 3 (2 œufs d'or pièce).
+- jour 1 · 7 h · — matin du jour 1 : 0 œufs d'or, faim 78, fatigue 95, sac : 2 pain
+- jour 1 · 9 h · je livre 2 bûche à Atelier de l'outilleur (+4)
+- jour 1 · 9 h · ⭐ une commande livrée
+- jour 1 · 15 h · 😕 2.9 h de marche pour récolter pierre
+- jour 1 · 16 h · je vends 8 herbes à L'étal de Mahiet (2 l'unité environ)
+- jour 1 · 16 h · je vends 1 pierre à L'étal de Mahiet (6 l'unité environ)
+- jour 2 · 0 h · — matin du jour 2 : 13 œufs d'or, faim 49, fatigue 100, sac : 2 pain
+- jour 2 · 7 h · 😕 rien pour moi à la louée (montagnes) : 1 commandes, 1 annonces
+- jour 2 · 9 h · je vends 1 pierre à L'étal de Mahiet (3 l'unité environ)
+- jour 2 · 10 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — sans raison visible
+- jour 2 · 13 h · je vends 9 herbes à L'étal de Mahiet (2 l'unité environ)
+- jour 2 · 14 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- jour 2 · 17 h · je vends 8 herbes à Atelier de tissage (2 l'unité environ)
+- jour 2 · 17 h · ⭐ 20 œufs d’or
+- jour 3 · 1 h · — matin du jour 3 : 20 œufs d'or, faim 47, fatigue 100, sac : 1 pain
+- jour 3 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 4 (2 œufs d'or pièce).
+- jour 3 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- jour 3 · 11 h · je livre 15 herbes à Atelier de tissage (+30)
+- jour 3 · 15 h · 🐞 je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- jour 3 · 17 h · je vends 18 herbes à Atelier de tissage (3 l'unité environ)
+- jour 4 · 1 h · — matin du jour 4 : 76 œufs d'or, faim 48, fatigue 100, sac : vide
+- jour 4 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 5 (1 œufs d'or pièce).
+- jour 4 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- jour 4 · 8 h · j'achète 3 mouton aux herbes (Atelier de tissage)
+- jour 4 · 12 h · 🐞 je n'arrive pas à atteindre livrer Atelier de tissage (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- jour 4 · 13 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 4 · 17 h · 🐞 je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- jour 4 · 18 h · 🗺 Tu découvres Le camp du lac : un lieu qu'aucun panneau n'indique (sur ta carte).
+- jour 4 · 22 h · 😕 5.7 h de marche pour dormir à la taverne
+- jour 5 · 6 h · — matin du jour 5 : 69 œufs d'or, faim 34, fatigue 100, sac : 2 plat_mouton, 11 herbes
+- jour 5 · 7 h · Tu prends la commande : 2 bûche à livrer à Atelier de l'outilleur avant la fin du jour 6 (2 œufs d'or pièce).
+- jour 5 · 9 h · je livre 2 bûche à Atelier de l'outilleur (+4)
+- jour 5 · 13 h · je vends 19 herbes à L'étal de Alan (5 l'unité environ)
+- jour 5 · 16 h · 😕 2.6 h de marche pour vendre bûche (Atelier de l'outilleur)
+- jour 5 · 16 h · je vends 1 bûche à Atelier de l'outilleur (3 l'unité environ)
+- jour 5 · 16 h · ⭐ 100 œufs d’or
+- jour 6 · 0 h · — matin du jour 6 : 130 œufs d'or, faim 39, fatigue 100, sac : 1 plat_mouton
+- jour 6 · 7 h · Tu achètes la maison libre (plaines) pour 120 œufs d'or. C'est chez toi : E devant la porte pour y dormir.
+- jour 6 · 8 h · ⭐ une maison
 
 </details>
 
@@ -115,88 +93,93 @@
 **Ressentis**
 
 - « une commande livrée » au jour 1, 9 h, après ~2 min de jeu.
-- « 20 œufs d’or » au jour 2, 16 h, après ~10 min de jeu.
-- « 100 œufs d’or » au jour 7, 14 h, après ~38 min de jeu.
-- « une maison » au jour 9, 8 h, après ~49 min de jeu — bien moins que les ~120 min visées.
-- Pendant 5 jours d'affilée, rien n'a avancé.
-- J'ai souvent eu faim (13 fois en 8 jours).
-- Je suis resté coincé 8 fois en marchant.
-- J'ai passé 72 % de mon temps à marcher.
-- Ce qui m'a le plus agacé : « Impossible : L'étal de Perrine ne m'achète pas mes herbes » (1 fois) ; « Impossible : Le marché du comptoir ne m'achète pas mes herbes » (1 fois) ; « Impossible : acheter poisson à Le marché du comptoir » (1 fois).
+- « 20 œufs d’or » au jour 5, 17 h, après ~20 min de jeu.
+- « 100 œufs d’or » au jour 5, 17 h, après ~20 min de jeu.
+- Je n'ai pas atteint : « une maison » (en 12 jours, ~65 min de jeu).
+- Pendant 8 jours d'affilée, rien n'a avancé.
+- J'ai souvent eu faim (11 fois en 12 jours).
+- Je suis resté coincé 13 fois en marchant.
+- J'ai passé 71 % de mon temps à marcher.
+- Ce qui m'a le plus agacé : « Impossible : acheter poisson à Le marché du comptoir » (1 fois).
 
 **Bugs**
 
-- je n'arrive pas à atteindre récolter pierre (à 0.1 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
-- je n'arrive pas à atteindre récolter pierre (à 0.7 de lui depuis une heure) — vers (54.85 ; 12.02) : la carrière
-- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (45.25 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre récolter herbes (à 15.7 de lui depuis une heure) — vers (45.25 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 18.9 de lui depuis une heure) — vers (42.18 ; 32.75) : la rivière (infranchissable)
-- je n'arrive pas à atteindre dormir à la taverne (à 3.2 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- je n'arrive pas à atteindre récolter minerai de fer (à 41.5 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- je n'arrive pas à atteindre vendre herbes (L'étal de Alan) (à 21.3 de lui depuis une heure) — vers (60.65 ; 68.87) : la rivière (infranchissable)
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — sans raison visible
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre acheter à manger (Herboristerie) (à 5.8 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre acheter à manger (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.13 ; 24.19) : la montagne
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.13 ; 24.19) : la montagne
+- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.18 ; 24.18) : la montagne
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
 
 <details><summary>Le journal (les 60 dernières lignes)</summary>
 
-- jour 3 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 4 (1 œufs d'or pièce).
-- jour 3 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.7 de lui depuis une heure) — vers (45.25 ; 31.60) : la forêt de collines
-- jour 3 · 12 h · 😕 Atelier de tissage est fermée : je ne peux pas livrer
-- jour 3 · 13 h · je livre 15 herbes à Atelier de tissage (+15)
-- jour 3 · 16 h · 😕 2.9 h de marche pour récolter herbes
-- jour 3 · 18 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 18.9 de lui depuis une heure) — vers (42.18 ; 32.75) : la rivière (infranchissable)
-- jour 3 · 18 h · 🗺 Tu découvres Le camp du lac : un lieu qu'aucun panneau n'indique (sur ta carte).
-- jour 3 · 23 h · 😕 5.0 h de marche pour dormir à la taverne
-- jour 4 · 7 h · — matin du jour 4 : 35 œufs d'or, faim 38, fatigue 100, sac : 11 herbes
-- jour 4 · 7 h · Tu prends la commande : 2 bûche à livrer à Atelier de l'outilleur avant la fin du jour 6 (5 œufs d'or pièce).
-- jour 4 · 9 h · j'achète 3 poisson (L'étal de Perrine)
-- jour 4 · 11 h · je livre 2 bûche à Atelier de l'outilleur (+10)
-- jour 4 · 14 h · je vends 10 herbes à L'étal de Perrine (5 l'unité environ)
-- jour 4 · 14 h · je vends 1 bûche à Atelier de l'outilleur (3 l'unité environ)
-- jour 4 · 18 h · 😕 2.6 h de marche pour vendre herbes (L'étal de Alan)
-- jour 4 · 18 h · je vends 7 herbes à L'étal de Alan (4 l'unité environ)
-- jour 4 · 21 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.2 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- jour 4 · 21 h · 😕 2.2 h de marche pour dormir à la taverne
-- jour 5 · 2 h · — matin du jour 5 : 80 œufs d'or, faim 37, fatigue 60, sac : 11 herbes, 1 poisson
-- jour 5 · 7 h · Tu prends la commande : 5 minerai de fer à livrer à La forge du quai avant la fin du jour 6 (20 œufs d'or pièce).
-- jour 5 · 7 h · 😕 récolter minerai de fer pour rien
-- jour 5 · 9 h · j'achète 3 poisson (L'étal de Alan)
-- jour 5 · 11 h · 😕 récolter minerai de fer pour rien
-- jour 5 · 23 h · 😕 3.3 h de marche pour vendre herbes (L'étal de Mahiet)
-- jour 6 · 0 h · — matin du jour 6 : 67 œufs d'or, faim 45, fatigue 80, sac : 11 herbes, 1 poisson, 1 minerai
-- jour 6 · 6 h · 🐞 je n'arrive pas à atteindre récolter minerai de fer (à 41.5 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- jour 6 · 8 h · 😕 2.5 h de marche pour récolter minerai de fer
-- jour 6 · 9 h · 😕 récolter minerai de fer pour rien
-- jour 6 · 12 h · 😕 récolter minerai de fer pour rien
-- jour 6 · 23 h · 😕 2.7 h de marche pour acheter à manger (Le marché du comptoir)
-- jour 6 · 23 h · 😕 Le marché du comptoir a fermé quand je suis arrivé
-- jour 6 · 23 h · 😕 personne n'achète mes herbes en ce moment
-- jour 7 · 0 h · Commande ratée : 5 minerai de fer pour La forge du quai (pas livrée avant la fin du jour 6).
-- jour 7 · 0 h · — matin du jour 7 : 57 œufs d'or, faim 20, fatigue 83, sac : 11 herbes, 2 minerai
-- jour 7 · 2 h · 😕 2.3 h de marche pour dormir à la taverne
-- jour 7 · 5 h · 😕 j'ai faim (11) et je ne trouve rien à manger (55 œufs d'or)
-- jour 7 · 7 h · Tu prends la commande : 3 minerai de fer à livrer à Atelier de l'outilleur avant la fin du jour 9 (20 œufs d'or pièce).
-- jour 7 · 7 h · 😕 j'ai faim (8) et je ne trouve rien à manger (55 œufs d'or)
-- jour 7 · 10 h · 😕 3.2 h de marche pour récolter minerai de fer
-- jour 7 · 11 h · j'achète 3 poisson (L'étal de Alan)
-- jour 7 · 14 h · 😕 2.7 h de marche pour livrer Atelier de l'outilleur
-- jour 7 · 14 h · je livre 3 minerai de fer à Atelier de l'outilleur (+60)
-- jour 7 · 14 h · ⭐ 100 œufs d’or
-- jour 7 · 16 h · 😕 Impossible : L'étal de Perrine ne m'achète pas mes herbes
-- jour 7 · 16 h · j'achète 3 poisson (L'étal de Perrine)
-- jour 7 · 16 h · je vends 3 herbes à L'étal de Perrine (4 l'unité environ)
-- jour 7 · 20 h · 😕 2.8 h de marche pour vendre herbes (Le marché du comptoir)
-- jour 7 · 20 h · 😕 Impossible : Le marché du comptoir ne m'achète pas mes herbes
-- jour 8 · 0 h · 😕 3.3 h de marche pour dormir à la taverne
-- jour 8 · 8 h · — matin du jour 8 : 104 œufs d'or, faim 25, fatigue 100, sac : 16 herbes, 2 poisson
-- jour 8 · 11 h · je vends 25 herbes à L'étal de Perrine (3 l'unité environ)
-- jour 8 · 14 h · je vends 2 herbes à L'étal de Perrine (2 l'unité environ)
-- jour 8 · 16 h · je vends 1 herbes à Le marché du comptoir (5 l'unité environ)
-- jour 8 · 17 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Alan) (à 21.3 de lui depuis une heure) — vers (60.65 ; 68.87) : la rivière (infranchissable)
-- jour 8 · 20 h · 😕 Impossible : acheter poisson à Le marché du comptoir
-- jour 8 · 23 h · 😕 3.2 h de marche pour dormir à la taverne
-- jour 9 · 6 h · — matin du jour 9 : 157 œufs d'or, faim 19, fatigue 100, sac : 14 herbes
-- jour 9 · 7 h · Tu achètes la maison libre (plaines) pour 120 œufs d'or. C'est chez toi : E devant la porte pour y dormir.
-- jour 9 · 8 h · ⚔ Un raid part de plaines contre le camp montagne : 6 soldats (gardes et chevaliers), pour chasser la bande.
-- jour 9 · 8 h · ⭐ une maison
+- jour 6 · 5 h · — matin du jour 6 : 98 œufs d'or, faim 0, fatigue 100, sac : vide
+- jour 6 · 5 h · 😕 j'ai faim (0) et je ne trouve rien à manger (98 œufs d'or)
+- jour 6 · 7 h · Tu prends la commande : 2 bûche à livrer à La forge du quai avant la fin du jour 7 (4 œufs d'or pièce).
+- jour 6 · 7 h · 😕 j'ai faim (0) et je ne trouve rien à manger (98 œufs d'or)
+- jour 6 · 9 h · 😕 2.8 h de marche pour récolter bûche
+- jour 6 · 11 h · j'achète 3 poisson (Le marché du comptoir)
+- jour 6 · 12 h · 😕 récolter bûche pour rien
+- jour 6 · 15 h · 😕 2.4 h de marche pour livrer La forge du quai
+- jour 6 · 15 h · je livre 2 bûche à La forge du quai (+8)
+- jour 6 · 16 h · j'achète 3 poisson aux herbes (Herboristerie)
+- jour 7 · 0 h · — matin du jour 7 : 62 œufs d'or, faim 53, fatigue 100, sac : 2 plat_poisson
+- jour 7 · 7 h · 😕 rien pour moi à la louée (port) : 1 commandes, 1 annonces
+- jour 7 · 9 h · je vends 6 herbes à L'étal de Alan (5 l'unité environ)
+- jour 7 · 14 h · 😕 3.4 h de marche pour vendre herbes (L'étal de Mahiet)
+- jour 7 · 14 h · je vends 10 herbes à L'étal de Mahiet (3 l'unité environ)
+- jour 7 · 15 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- jour 7 · 18 h · je vends 8 herbes à Atelier de tissage (2 l'unité environ)
+- jour 8 · 2 h · — matin du jour 8 : 96 œufs d'or, faim 40, fatigue 100, sac : 1 plat_poisson
+- jour 8 · 7 h · 😕 rien pour moi à la louée (montagnes) : 3 commandes, 1 annonces
+- jour 8 · 9 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.36) : l'herbe
+- jour 8 · 13 h · je vends 9 herbes à L'étal de Mahiet (2 l'unité environ)
+- jour 8 · 13 h · je vends 2 pierre à L'étal de Mahiet (3 l'unité environ)
+- jour 8 · 14 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- jour 8 · 18 h · 😕 2.4 h de marche pour vendre herbes (L'étal de Mahiet)
+- jour 9 · 1 h · — matin du jour 9 : 101 œufs d'or, faim 31, fatigue 100, sac : 8 herbes
+- jour 9 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 10 (1 œufs d'or pièce).
+- jour 9 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- jour 9 · 9 h · 🗺 Tu découvres Le camp du lac : un lieu qu'aucun panneau n'indique (sur ta carte).
+- jour 9 · 11 h · 😕 3.3 h de marche pour acheter à manger (Le marché du comptoir)
+- jour 9 · 11 h · 😕 Impossible : acheter poisson à Le marché du comptoir
+- jour 9 · 11 h · 😕 j'ai faim (15) et je ne trouve rien à manger (93 œufs d'or)
+- jour 9 · 13 h · 😕 2.0 h de marche pour récolter herbes
+- jour 9 · 15 h · 🐞 je n'arrive pas à atteindre acheter à manger (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.13 ; 24.19) : la montagne
+- jour 9 · 15 h · 😕 2.1 h de marche pour acheter à manger (L'étal de Mahiet)
+- jour 9 · 15 h · 😕 j'ai faim (7) et je ne trouve rien à manger (93 œufs d'or)
+- jour 9 · 16 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 9 · 16 h · j'achète 3 mouton aux herbes (Atelier de tissage)
+- jour 9 · 16 h · je vends 2 herbes à Atelier de tissage (2 l'unité environ)
+- jour 10 · 2 h · — matin du jour 10 : 93 œufs d'or, faim 59, fatigue 100, sac : 1 plat_mouton
+- jour 10 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 11 (1 œufs d'or pièce).
+- jour 10 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.13 ; 24.19) : la montagne
+- jour 10 · 11 h · 😕 Atelier de tissage est fermée : je ne peux pas livrer
+- jour 10 · 12 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 10 · 16 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.18 ; 24.18) : la montagne
+- jour 10 · 18 h · je vends 3 herbes à Atelier de tissage (2 l'unité environ)
+- jour 11 · 2 h · — matin du jour 11 : 103 œufs d'or, faim 54, fatigue 100, sac : 7 herbes
+- jour 11 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 12 (1 œufs d'or pièce).
+- jour 11 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- jour 11 · 11 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 11 · 14 h · 🐞 je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- jour 11 · 15 h · j'achète 3 mouton aux herbes (Atelier de tissage)
+- jour 11 · 19 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- jour 12 · 0 h · 😕 5.5 h de marche pour dormir à la taverne
+- jour 12 · 8 h · — matin du jour 12 : 98 œufs d'or, faim 39, fatigue 100, sac : 16 herbes, 2 plat_mouton
+- jour 12 · 11 h · je vends 6 herbes à L'étal de Perrine (5 l'unité environ)
+- jour 12 · 16 h · 😕 4.0 h de marche pour vendre herbes (Atelier de tissage)
+- jour 12 · 16 h · je vends 1 herbes à Atelier de tissage (2 l'unité environ)
+- jour 12 · 17 h · je vends 3 herbes à L'étal de Mahiet (2 l'unité environ)
+- jour 12 · 18 h · je vends 23 herbes à Atelier de tissage (2 l'unité environ)
+- jour 13 · 5 h · — matin du jour 13 : 141 œufs d'or, faim 39, fatigue 100, sac : 1 plat_mouton
 
 </details>
 
@@ -204,95 +187,87 @@
 
 **Ressentis**
 
-- « une épée » au jour 4, 14 h, après ~21 min de jeu.
-- Je n'ai pas atteint : « garde », « sergent », « capitaine » (en 12 jours, ~75 min de jeu).
-- Pendant 8 jours d'affilée, rien n'a avancé.
-- J'ai souvent eu faim (16 fois en 12 jours).
-- Je suis resté coincé 20 fois en marchant.
-- J'ai passé 62 % de mon temps à marcher.
-- Ce qui m'a le plus agacé : « Impossible : Herboristerie ne m'achète pas mes herbes » (2 fois) ; « Impossible : Atelier de tissage ne m'achète pas mes herbes » (1 fois) ; « Impossible : Le marché du comptoir ne m'achète pas mes herbes » (1 fois).
+- « une épée » au jour 6, 9 h, après ~30 min de jeu.
+- « garde » au jour 11, 8 h, après ~54 min de jeu.
+- Je n'ai pas atteint : « sergent », « capitaine » (en 12 jours, ~66 min de jeu).
+- Pendant 5 jours d'affilée, rien n'a avancé.
+- J'ai souvent eu faim (15 fois en 12 jours).
+- Je suis resté coincé 7 fois en marchant.
+- J'ai passé 66 % de mon temps à marcher.
+- Ce qui m'a le plus agacé : « Impossible : Herboristerie ne m'achète pas mes herbes » (1 fois) ; « Impossible : acheter mouton aux herbes à Atelier de tissage » (1 fois).
 
 **Bugs**
 
-- je n'arrive pas à atteindre récolter pierre (à 0.1 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
-- je n'arrive pas à atteindre récolter pierre (à 0.7 de lui depuis une heure) — vers (54.85 ; 12.02) : la carrière
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.19 ; 32.75) : la forêt de collines
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.17 ; 32.75) : la rivière (infranchissable)
-- je n'arrive pas à atteindre récolter pierre (à 23.2 de lui depuis une heure) — vers (33.13 ; 24.18) : la montagne
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 20.6 de lui depuis une heure) — vers (45.24 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre récolter herbes (à 12.7 de lui depuis une heure) — vers (26.82 ; 63.83) : le quai (2 fois)
-- je n'arrive pas à atteindre récolter herbes (à 12.6 de lui depuis une heure) — vers (26.82 ; 63.98) : la mer (infranchissable) (2 fois)
-- je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.57 ; 68.37) : la rivière (infranchissable) (3 fois)
-- je n'arrive pas à atteindre dormir à la taverne (à 3.2 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- je n'arrive pas à atteindre récolter herbes (à 12.7 de lui depuis une heure) — vers (26.82 ; 63.84) : le quai
-- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.5 de lui depuis une heure) — vers (33.34 ; 24.33) : la roche (infranchissable)
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (45.24 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.5 de lui depuis une heure) — vers (45.24 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre récolter herbes (à 13.4 de lui depuis une heure) — vers (81.07 ; 60.37) : la rivière (infranchissable)
-- je n'arrive pas à atteindre récolter herbes (à 6.2 de lui depuis une heure) — vers (42.42 ; 42.22) : la rivière (infranchissable)
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — sans raison visible
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre livrer Atelier de tissage (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
 
 <details><summary>Le journal (les 60 dernières lignes)</summary>
 
-- jour 6 · 12 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 6 · 14 h · j'achète 3 poisson aux herbes (L'étal de Alan)
-- jour 6 · 15 h · je livre 15 herbes à Herboristerie (+15)
-- jour 6 · 17 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.57 ; 68.37) : la rivière (infranchissable)
-- jour 6 · 17 h · 😕 2.0 h de marche pour récolter herbes
+- jour 4 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 5 (1 œufs d'or pièce).
+- jour 4 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- jour 4 · 8 h · j'achète 3 mouton aux herbes (Atelier de tissage)
+- jour 4 · 12 h · 🐞 je n'arrive pas à atteindre livrer Atelier de tissage (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- jour 4 · 13 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 4 · 17 h · 🐞 je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- jour 4 · 18 h · 🗺 Tu découvres Le camp du lac : un lieu qu'aucun panneau n'indique (sur ta carte).
+- jour 4 · 22 h · 😕 5.7 h de marche pour dormir à la taverne
+- jour 5 · 6 h · — matin du jour 5 : 69 œufs d'or, faim 34, fatigue 100, sac : 2 plat_mouton, 11 herbes
+- jour 5 · 7 h · Tu prends la commande : 2 bûche à livrer à Atelier de l'outilleur avant la fin du jour 6 (2 œufs d'or pièce).
+- jour 5 · 9 h · je livre 2 bûche à Atelier de l'outilleur (+4)
+- jour 5 · 13 h · je vends 19 herbes à L'étal de Alan (5 l'unité environ)
+- jour 5 · 16 h · 😕 2.6 h de marche pour vendre bûche (Atelier de l'outilleur)
+- jour 5 · 16 h · je vends 1 bûche à Atelier de l'outilleur (3 l'unité environ)
+- jour 5 · 20 h · 😕 4.3 h de marche pour acheter épée (La forge du quai)
+- jour 5 · 20 h · 😕 La forge du quai est fermée
+- jour 6 · 6 h · — matin du jour 6 : 130 œufs d'or, faim 30, fatigue 100, sac : 1 plat_mouton
+- jour 6 · 7 h · Tu prends la commande : 15 herbes à livrer à Herboristerie avant la fin du jour 7 (1 œufs d'or pièce).
+- jour 6 · 9 h · j'achète épée (La forge du quai)
+- jour 6 · 9 h · ⭐ une épée
+- jour 6 · 11 h · 😕 Herboristerie est fermée : je ne peux pas livrer
+- jour 6 · 13 h · je livre 15 herbes à Herboristerie (+15)
+- jour 6 · 15 h · je vends 11 herbes à Herboristerie (3 l'unité environ)
 - jour 6 · 18 h · 😕 Impossible : Herboristerie ne m'achète pas mes herbes
-- jour 6 · 19 h · je vends 3 herbes à L'étal de Alan (3 l'unité environ)
-- jour 7 · 3 h · — matin du jour 7 : 38 œufs d'or, faim 44, fatigue 100, sac : 1 arme, 2 plat_poisson
-- jour 7 · 7 h · Tu prends la commande : 2 bûche à livrer à La forge du quai avant la fin du jour 8 (5 œufs d'or pièce).
-- jour 7 · 12 h · 😕 2.5 h de marche pour livrer La forge du quai
-- jour 7 · 12 h · 😕 La forge du quai est fermée : je ne peux pas livrer
-- jour 7 · 13 h · je livre 2 bûche à La forge du quai (+10)
-- jour 7 · 14 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 12.7 de lui depuis une heure) — vers (26.82 ; 63.84) : le quai
-- jour 7 · 14 h · je vends 1 bûche à La forge du quai (5 l'unité environ)
-- jour 7 · 15 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 12.7 de lui depuis une heure) — vers (26.82 ; 63.83) : le quai
-- jour 7 · 16 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 12.6 de lui depuis une heure) — vers (26.82 ; 63.98) : la mer (infranchissable)
-- jour 8 · 1 h · — matin du jour 8 : 46 œufs d'or, faim 38, fatigue 100, sac : 1 arme, 1 plat_poisson
-- jour 8 · 7 h · 😕 rien pour moi à la louée (port) : 2 commandes, 1 annonces
-- jour 8 · 9 h · je vends 8 herbes à L'étal de Alan (4 l'unité environ)
-- jour 8 · 11 h · je vends 6 herbes à L'étal de Alan (4 l'unité environ)
-- jour 8 · 12 h · 😕 personne n'achète mes herbes en ce moment
-- jour 8 · 14 h · 😕 des bandits m'arrêtent (péage 40) : Tu paies 40 œufs d'or. Les bandits te laissent passer.
-- jour 8 · 15 h · je vends 11 herbes à Atelier de tissage (4 l'unité environ)
-- jour 8 · 18 h · 😕 2.9 h de marche pour récolter herbes
-- jour 8 · 19 h · 🐞 je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.5 de lui depuis une heure) — vers (33.34 ; 24.33) : la roche (infranchissable)
-- jour 8 · 21 h · 😕 2.2 h de marche pour acheter à manger (Atelier de tissage)
-- jour 8 · 21 h · 😕 Atelier de tissage a fermé quand je suis arrivé
-- jour 9 · 6 h · — matin du jour 9 : 71 œufs d'or, faim 19, fatigue 100, sac : 1 arme, 6 herbes
-- jour 9 · 7 h · 😕 rien pour moi à la louée (montagnes) : 3 commandes, 1 annonces
-- jour 9 · 8 h · j'achète 3 viande de mouton (Atelier de tissage)
-- jour 9 · 11 h · 😕 2.9 h de marche pour récolter herbes
-- jour 9 · 12 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (45.24 ; 31.60) : la forêt de collines
-- jour 9 · 15 h · je vends 13 herbes à Atelier de tissage (4 l'unité environ)
-- jour 9 · 17 h · 😕 2.9 h de marche pour récolter herbes
-- jour 9 · 19 h · 🐞 je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.5 de lui depuis une heure) — vers (45.24 ; 31.60) : la forêt de collines
-- jour 10 · 0 h · 😕 5.5 h de marche pour dormir à la taverne
-- jour 10 · 8 h · — matin du jour 10 : 99 œufs d'or, faim 35, fatigue 100, sac : 1 arme, 18 herbes
-- jour 10 · 9 h · j'achète 3 pain (Le moulin 3)
-- jour 10 · 11 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 13.4 de lui depuis une heure) — vers (81.07 ; 60.37) : la rivière (infranchissable)
-- jour 10 · 11 h · 😕 2.0 h de marche pour récolter herbes
-- jour 10 · 13 h · 😕 Impossible : Le marché du comptoir ne m'achète pas mes herbes
-- jour 10 · 15 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 6.2 de lui depuis une heure) — vers (42.42 ; 42.22) : la rivière (infranchissable)
-- jour 10 · 15 h · 😕 2.1 h de marche pour récolter herbes
-- jour 10 · 17 h · je vends 8 herbes à L'étal de Alan (3 l'unité environ)
-- jour 10 · 18 h · je vends 10 herbes à Herboristerie (2 l'unité environ)
-- jour 11 · 3 h · — matin du jour 11 : 111 œufs d'or, faim 45, fatigue 100, sac : 1 arme, 2 pain
-- jour 11 · 7 h · Tu prends la commande : 15 herbes à livrer à Herboristerie avant la fin du jour 12 (2 œufs d'or pièce).
-- jour 11 · 9 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 11 · 12 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 11 · 14 h · je livre 15 herbes à Herboristerie (+30)
-- jour 11 · 16 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.57 ; 68.37) : la rivière (infranchissable)
-- jour 11 · 16 h · 😕 2.0 h de marche pour récolter herbes
-- jour 11 · 18 h · 😕 Impossible : Herboristerie ne m'achète pas mes herbes
-- jour 12 · 2 h · — matin du jour 12 : 135 œufs d'or, faim 46, fatigue 100, sac : 1 arme, 2 herbes, 1 pain
-- jour 12 · 7 h · Tu prends la commande : 15 herbes à livrer à Herboristerie avant la fin du jour 13 (2 œufs d'or pièce).
-- jour 12 · 9 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 12 · 12 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 12 · 14 h · je livre 15 herbes à Herboristerie (+30)
-- jour 12 · 17 h · je vends 5 herbes à Herboristerie (3 l'unité environ)
-- jour 13 · 1 h · — matin du jour 13 : 167 œufs d'or, faim 47, fatigue 100, sac : 1 arme, 7 herbes
+- jour 7 · 3 h · — matin du jour 7 : 82 œufs d'or, faim 29, fatigue 100, sac : 6 herbes, 1 arme
+- jour 7 · 7 h · Tu prends la commande : 5 minerai de fer à livrer à La forge du quai avant la fin du jour 9 (24 œufs d'or pièce).
+- jour 7 · 8 h · 😕 récolter minerai de fer pour rien
+- jour 7 · 8 h · j'achète 3 poisson (L'étal de Alan)
+- jour 7 · 9 h · 😕 récolter minerai de fer pour rien
+- jour 8 · 0 h · — matin du jour 8 : 63 œufs d'or, faim 40, fatigue 100, sac : 6 herbes, 1 arme, 1 minerai
+- jour 8 · 6 h · 😕 récolter minerai de fer pour rien
+- jour 8 · 10 h · 😕 2.8 h de marche pour acheter à manger (Atelier de tissage)
+- jour 8 · 10 h · j'achète 3 viande de mouton (Atelier de tissage)
+- jour 8 · 13 h · 😕 2.9 h de marche pour récolter minerai de fer
+- jour 8 · 13 h · 😕 récolter minerai de fer pour rien
+- jour 9 · 0 h · — matin du jour 9 : 36 œufs d'or, faim 38, fatigue 100, sac : 6 herbes, 1 arme, 1 mouton, 2 minerai
+- jour 9 · 6 h · 😕 récolter minerai de fer pour rien
+- jour 9 · 9 h · 😕 récolter minerai de fer pour rien
+- jour 9 · 18 h · j'achète 3 poisson aux herbes (Herboristerie)
+- jour 9 · 18 h · je vends 6 herbes à Herboristerie (3 l'unité environ)
+- jour 10 · 0 h · Commande ratée : 5 minerai de fer pour La forge du quai (pas livrée avant la fin du jour 9).
+- jour 10 · 0 h · — matin du jour 10 : 16 œufs d'or, faim 49, fatigue 100, sac : 1 arme, 2 plat_poisson, 3 minerai
+- jour 10 · 7 h · Tu prends la commande : 5 minerai de fer à livrer à La forge du quai avant la fin du jour 12 (24 œufs d'or pièce).
+- jour 10 · 8 h · 😕 récolter minerai de fer pour rien
+- jour 10 · 11 h · je livre 5 minerai de fer à La forge du quai (+120)
+- jour 10 · 18 h · 😕 5.1 h de marche pour vendre herbes (L'étal de Mahiet)
+- jour 11 · 2 h · — matin du jour 11 : 124 œufs d'or, faim 36, fatigue 100, sac : 6 herbes, 1 arme, 1 plat_poisson
+- jour 11 · 7 h · Tu prends la garde (recrue) : une porte. Tiens E sur place pour travailler.
+- jour 11 · 8 h · ⭐ garde
+- jour 11 · 18 h · Ta journée est finie : ta part t'attend (le trésor (La salle du trône), 8 h).
+- jour 11 · 18 h · 😕 Impossible : acheter mouton aux herbes à Atelier de tissage
+- jour 11 · 18 h · je vends 6 herbes à Atelier de tissage (3 l'unité environ)
+- jour 11 · 21 h · 😕 2.6 h de marche pour acheter à manger (Le moulin 1)
+- jour 11 · 21 h · 😕 Le moulin 1 a fermé quand je suis arrivé
+- jour 12 · 0 h · 😕 2.5 h de marche pour dormir chez moi
+- jour 12 · 7 h · Tu montes en grade : garde (garde, montagnes) — le seul candidat.
+- jour 12 · 7 h · — matin du jour 12 : 130 œufs d'or, faim 18, fatigue 100, sac : 1 arme
+- jour 12 · 8 h · j'achète 3 viande de mouton (L'étal de Mahiet)
+- jour 12 · 18 h · Ta journée est finie : ta part t'attend (le trésor (La salle du trône), 17 h).
+- jour 13 · 2 h · — matin du jour 13 : 115 œufs d'or, faim 47, fatigue 100, sac : 1 arme
 
 </details>
 
@@ -300,91 +275,90 @@
 
 **Ressentis**
 
-- « une épée » au jour 7, 17 h, après ~39 min de jeu.
-- « garde » au jour 12, 8 h, après ~68 min de jeu.
-- Je n'ai pas atteint : « sergent », « capitaine » (en 12 jours, ~73 min de jeu).
-- Pendant 7 jours d'affilée, rien n'a avancé.
-- J'ai souvent eu faim (18 fois en 12 jours).
-- Je suis resté coincé 13 fois en marchant.
-- J'ai passé 65 % de mon temps à marcher.
-- Ce qui m'a le plus agacé : « Impossible : L'étal de Alan ne m'achète pas mes herbes » (1 fois).
+- « une épée » au jour 7, 10 h, après ~30 min de jeu.
+- Je n'ai pas atteint : « garde », « sergent », « capitaine » (en 12 jours, ~65 min de jeu).
+- Pendant 6 jours d'affilée, rien n'a avancé.
+- J'ai souvent eu faim (13 fois en 12 jours).
+- Je suis resté coincé 11 fois en marchant.
+- J'ai passé 70 % de mon temps à marcher.
+- Ce qui m'a le plus agacé : « Impossible : Atelier de tissage ne m'achète pas mes herbes » (1 fois) ; « Impossible : acheter poisson à Le marché du comptoir » (1 fois).
 
 **Bugs**
 
-- je n'arrive pas à atteindre récolter pierre (à 0.1 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière (2 fois)
-- je n'arrive pas à atteindre récolter pierre (à 0.7 de lui depuis une heure) — vers (54.85 ; 12.02) : la carrière
-- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (45.25 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre récolter herbes (à 15.7 de lui depuis une heure) — vers (45.25 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 18.9 de lui depuis une heure) — vers (42.18 ; 32.75) : la rivière (infranchissable) (2 fois)
-- je n'arrive pas à atteindre dormir à la taverne (à 3.2 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- je n'arrive pas à atteindre récolter minerai de fer (à 41.5 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- je n'arrive pas à atteindre acheter à manger (Herboristerie) (à 6.5 de lui depuis une heure) — vers (60.65 ; 68.87) : la rivière (infranchissable)
-- je n'arrive pas à atteindre récolter herbes (à 15.3 de lui depuis une heure) — vers (59.73 ; 16.61) : une muraille (infranchissable)
-- je n'arrive pas à atteindre livrer Atelier de tissage (à 17.9 de lui depuis une heure) — vers (45.37 ; 31.26) : la forêt de collines
-- je n'arrive pas à atteindre récolter herbes (à 15.4 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — sans raison visible
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre acheter à manger (Herboristerie) (à 5.8 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — vers (33.18 ; 24.18) : la montagne
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre acheter à manger (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.13 ; 24.18) : la montagne
+- je n'arrive pas à atteindre récolter herbes (à 16.2 de lui depuis une heure) — vers (33.13 ; 24.18) : la montagne
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — vers (33.17 ; 24.19) : la montagne
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.6 de lui depuis une heure) — vers (33.24 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — vers (33.24 ; 24.36) : l'herbe
 
 <details><summary>Le journal (les 60 dernières lignes)</summary>
 
-- jour 6 · 8 h · 😕 2.5 h de marche pour récolter minerai de fer
-- jour 6 · 9 h · 😕 récolter minerai de fer pour rien
-- jour 6 · 12 h · 😕 récolter minerai de fer pour rien
-- jour 6 · 23 h · 😕 2.7 h de marche pour acheter à manger (Le marché du comptoir)
-- jour 6 · 23 h · 😕 Le marché du comptoir a fermé quand je suis arrivé
-- jour 6 · 23 h · 😕 personne n'achète mes herbes en ce moment
-- jour 7 · 0 h · Commande ratée : 5 minerai de fer pour La forge du quai (pas livrée avant la fin du jour 6).
-- jour 7 · 0 h · — matin du jour 7 : 57 œufs d'or, faim 20, fatigue 83, sac : 11 herbes, 2 minerai
-- jour 7 · 2 h · 😕 2.3 h de marche pour dormir à la taverne
-- jour 7 · 5 h · 😕 j'ai faim (11) et je ne trouve rien à manger (55 œufs d'or)
-- jour 7 · 7 h · Tu prends la commande : 3 minerai de fer à livrer à Atelier de l'outilleur avant la fin du jour 9 (20 œufs d'or pièce).
-- jour 7 · 7 h · 😕 j'ai faim (8) et je ne trouve rien à manger (55 œufs d'or)
-- jour 7 · 10 h · 😕 3.2 h de marche pour récolter minerai de fer
-- jour 7 · 11 h · j'achète 3 poisson (L'étal de Alan)
-- jour 7 · 14 h · 😕 2.7 h de marche pour livrer Atelier de l'outilleur
-- jour 7 · 14 h · je livre 3 minerai de fer à Atelier de l'outilleur (+60)
-- jour 7 · 17 h · 😕 3.6 h de marche pour acheter épée (La forge du quai)
-- jour 7 · 17 h · j'achète épée (La forge du quai)
-- jour 7 · 17 h · ⭐ une épée
-- jour 7 · 18 h · 🐞 je n'arrive pas à atteindre acheter à manger (Herboristerie) (à 6.5 de lui depuis une heure) — vers (60.65 ; 68.87) : la rivière (infranchissable)
-- jour 7 · 19 h · je vends 11 herbes à Herboristerie (3 l'unité environ)
-- jour 8 · 1 h · 😕 4.8 h de marche pour acheter à manger (Le marché du comptoir)
-- jour 8 · 1 h · 😕 Le marché du comptoir a fermé quand je suis arrivé
-- jour 8 · 4 h · 😕 3.3 h de marche pour dormir à la taverne
-- jour 8 · 12 h · — matin du jour 8 : 31 œufs d'or, faim 4, fatigue 100, sac : 1 arme
-- jour 8 · 12 h · 😕 j'ai faim (4) et je ne trouve rien à manger (31 œufs d'or)
-- jour 8 · 14 h · 😕 des bandits m'arrêtent (péage 10) : Tu paies 10 œufs d'or. Les bandits te laissent passer.
-- jour 8 · 14 h · 😕 2.0 h de marche pour récolter pierre
-- jour 8 · 16 h · j'achète 3 viande de mouton (L'étal de Mahiet)
-- jour 9 · 1 h · — matin du jour 9 : 10 œufs d'or, faim 45, fatigue 100, sac : 1 arme
-- jour 9 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 11 (4 œufs d'or pièce).
-- jour 9 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.3 de lui depuis une heure) — vers (59.73 ; 16.61) : une muraille (infranchissable)
-- jour 9 · 10 h · ⚔ Godefroy de Briseserpolet (plaines) prend le chef de bande Gondebaud Péage.
-- jour 9 · 10 h · 😕 2.4 h de marche pour récolter herbes
-- jour 9 · 12 h · 🐞 je n'arrive pas à atteindre livrer Atelier de tissage (à 17.9 de lui depuis une heure) — vers (45.37 ; 31.26) : la forêt de collines
-- jour 9 · 13 h · je livre 15 herbes à Atelier de tissage (+60)
-- jour 9 · 13 h · j'achète 3 viande de mouton (Atelier de tissage)
-- jour 9 · 16 h · 😕 2.9 h de marche pour récolter herbes
-- jour 9 · 18 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 18.9 de lui depuis une heure) — vers (42.18 ; 32.75) : la rivière (infranchissable)
-- jour 9 · 23 h · 😕 5.0 h de marche pour dormir à la taverne
-- jour 10 · 7 h · — matin du jour 10 : 48 œufs d'or, faim 35, fatigue 100, sac : 9 herbes, 1 arme, 1 mouton
-- jour 10 · 7 h · Tu prends la commande : 2 bûche à livrer à Atelier de l'outilleur avant la fin du jour 11 (2 œufs d'or pièce).
-- jour 10 · 10 h · je livre 2 bûche à Atelier de l'outilleur (+4)
-- jour 10 · 16 h · 🐞 je n'arrive pas à atteindre récolter pierre (à 0.1 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
-- jour 10 · 16 h · 😕 4.0 h de marche pour récolter pierre
-- jour 10 · 17 h · je vends 17 herbes à L'étal de Mahiet (3 l'unité environ)
-- jour 10 · 17 h · j'achète 3 viande de mouton (L'étal de Mahiet)
-- jour 11 · 0 h · — matin du jour 11 : 69 œufs d'or, faim 46, fatigue 100, sac : 2 mouton, 1 arme
-- jour 11 · 7 h · 😕 rien pour moi à la louée (montagnes) : 2 commandes, 0 annonces
-- jour 11 · 9 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.4 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
-- jour 11 · 13 h · 😕 2.1 h de marche pour vendre herbes (Atelier de tissage)
-- jour 11 · 13 h · je vends 9 herbes à Atelier de tissage (5 l'unité environ)
-- jour 11 · 15 h · 😕 2.4 h de marche pour récolter herbes
-- jour 11 · 17 h · 😕 Impossible : L'étal de Alan ne m'achète pas mes herbes
-- jour 11 · 19 h · je vends 8 herbes à Herboristerie (3 l'unité environ)
-- jour 12 · 4 h · — matin du jour 12 : 100 œufs d'or, faim 40, fatigue 100, sac : 1 arme
-- jour 12 · 7 h · Tu prends la garde (recrue) : le quai. Tiens E sur place pour travailler.
-- jour 12 · 8 h · ⭐ garde
-- jour 12 · 18 h · j'achète 3 poisson aux herbes (L'étal de Alan)
-- jour 13 · 3 h · — matin du jour 13 : 80 œufs d'or, faim 31, fatigue 100, sac : 2 plat_poisson, 1 arme
+- jour 6 · 9 h · 😕 2.8 h de marche pour récolter bûche
+- jour 6 · 11 h · j'achète 3 poisson (Le marché du comptoir)
+- jour 6 · 12 h · 😕 récolter bûche pour rien
+- jour 6 · 15 h · 😕 2.4 h de marche pour livrer La forge du quai
+- jour 6 · 15 h · je livre 2 bûche à La forge du quai (+8)
+- jour 6 · 16 h · j'achète 3 poisson aux herbes (Herboristerie)
+- jour 7 · 0 h · — matin du jour 7 : 62 œufs d'or, faim 53, fatigue 100, sac : 2 plat_poisson
+- jour 7 · 7 h · 😕 rien pour moi à la louée (port) : 1 commandes, 1 annonces
+- jour 7 · 9 h · je vends 6 herbes à L'étal de Alan (5 l'unité environ)
+- jour 7 · 10 h · j'achète épée (La forge du quai)
+- jour 7 · 10 h · ⭐ une épée
+- jour 7 · 12 h · 😕 personne n'achète mes herbes en ce moment
+- jour 7 · 15 h · 😕 3.4 h de marche pour récolter pierre
+- jour 7 · 16 h · je vends 10 herbes à L'étal de Mahiet (3 l'unité environ)
+- jour 7 · 16 h · je vends 2 pierre à L'étal de Mahiet (6 l'unité environ)
+- jour 8 · 0 h · — matin du jour 8 : 29 œufs d'or, faim 43, fatigue 100, sac : 1 plat_poisson, 1 arme
+- jour 8 · 7 h · 😕 rien pour moi à la louée (montagnes) : 3 commandes, 1 annonces
+- jour 8 · 9 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- jour 8 · 13 h · je vends 9 herbes à L'étal de Mahiet (2 l'unité environ)
+- jour 8 · 13 h · je vends 1 pierre à L'étal de Mahiet (3 l'unité environ)
+- jour 8 · 14 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — vers (33.18 ; 24.18) : la montagne
+- jour 8 · 18 h · 😕 Impossible : Atelier de tissage ne m'achète pas mes herbes
+- jour 9 · 1 h · — matin du jour 9 : 28 œufs d'or, faim 31, fatigue 100, sac : 8 herbes, 1 arme
+- jour 9 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 10 (1 œufs d'or pièce).
+- jour 9 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.36) : l'herbe
+- jour 9 · 9 h · 🗺 Tu découvres Le camp du lac : un lieu qu'aucun panneau n'indique (sur ta carte).
+- jour 9 · 11 h · 😕 3.3 h de marche pour acheter à manger (Le marché du comptoir)
+- jour 9 · 11 h · 😕 Impossible : acheter poisson à Le marché du comptoir
+- jour 9 · 13 h · 😕 2.0 h de marche pour récolter herbes
+- jour 9 · 15 h · 🐞 je n'arrive pas à atteindre acheter à manger (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.13 ; 24.18) : la montagne
+- jour 9 · 15 h · 😕 2.1 h de marche pour acheter à manger (L'étal de Mahiet)
+- jour 9 · 15 h · 😕 j'ai faim (7) et je ne trouve rien à manger (20 œufs d'or)
+- jour 9 · 16 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 9 · 16 h · j'achète 3 viande de mouton (Atelier de tissage)
+- jour 9 · 16 h · je vends 2 herbes à Atelier de tissage (2 l'unité environ)
+- jour 10 · 2 h · — matin du jour 10 : 20 œufs d'or, faim 29, fatigue 100, sac : 1 mouton, 1 arme
+- jour 10 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 11 (1 œufs d'or pièce).
+- jour 10 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.2 de lui depuis une heure) — vers (33.13 ; 24.18) : la montagne
+- jour 10 · 11 h · 😕 2.2 h de marche pour acheter à manger (L'étal de Mahiet)
+- jour 10 · 11 h · j'achète 2 viande de mouton (L'étal de Mahiet)
+- jour 10 · 12 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — vers (33.17 ; 24.19) : la montagne
+- jour 10 · 15 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 10 · 19 h · 🐞 je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.6 de lui depuis une heure) — vers (33.24 ; 24.36) : l'herbe
+- jour 11 · 0 h · 😕 5.5 h de marche pour dormir à la taverne
+- jour 11 · 8 h · — matin du jour 11 : 17 œufs d'or, faim 19, fatigue 100, sac : 8 herbes, 1 mouton, 1 arme
+- jour 11 · 14 h · 😕 3.7 h de marche pour vendre herbes (L'étal de Mahiet)
+- jour 11 · 14 h · je vends 3 herbes à L'étal de Mahiet (2 l'unité environ)
+- jour 11 · 14 h · j'achète 3 viande de mouton (L'étal de Mahiet)
+- jour 11 · 15 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — vers (33.24 ; 24.36) : l'herbe
+- jour 11 · 15 h · je vends 3 herbes à Atelier de tissage (2 l'unité environ)
+- jour 11 · 20 h · je vends 8 herbes à L'étal de Alan (3 l'unité environ)
+- jour 11 · 20 h · 😕 personne n'achète mes herbes en ce moment
+- jour 12 · 3 h · — matin du jour 12 : 22 œufs d'or, faim 48, fatigue 100, sac : 11 herbes, 1 mouton, 1 arme
+- jour 12 · 7 h · Tu prends la commande : 15 herbes à livrer à Herboristerie avant la fin du jour 13 (3 œufs d'or pièce).
+- jour 12 · 9 h · 😕 Herboristerie est fermée : je ne peux pas livrer
+- jour 12 · 12 h · 😕 Herboristerie est fermée : je ne peux pas livrer
+- jour 12 · 14 h · je livre 15 herbes à Herboristerie (+45)
+- jour 12 · 16 h · je vends 8 herbes à Herboristerie (5 l'unité environ)
+- jour 12 · 20 h · 😕 4.5 h de marche pour vendre herbes (L'étal de Mahiet)
+- jour 13 · 4 h · — matin du jour 13 : 85 œufs d'or, faim 26, fatigue 100, sac : 5 herbes, 1 arme
 
 </details>
 
@@ -392,88 +366,62 @@
 
 **Ressentis**
 
-- « une maison » au jour 9, 8 h, après ~49 min de jeu — bien moins que les ~120 min visées.
-- Je n'ai pas atteint : « une place en boutique », « une part de la caisse » (en 8 jours, ~49 min de jeu).
-- Pendant 8 jours d'affilée, rien n'a avancé.
-- J'ai souvent eu faim (12 fois en 8 jours).
-- Je suis resté coincé 9 fois en marchant.
-- J'ai passé 56 % de mon temps à marcher.
-- Ce qui m'a le plus agacé : « Impossible : Atelier de tissage ne m'achète pas mes herbes » (1 fois) ; « Impossible : L'étal de Alan ne m'achète pas mes herbes » (1 fois).
+- « une maison » au jour 6, 8 h, après ~29 min de jeu — bien moins que les ~120 min visées.
+- Je n'ai pas atteint : « une place en boutique », « une part de la caisse » (en 5 jours, ~29 min de jeu).
+- Pendant 5 jours d'affilée, rien n'a avancé.
+- J'ai souvent eu faim (5 fois en 5 jours).
+- Je suis resté coincé 7 fois en marchant.
+- J'ai passé 81 % de mon temps à marcher.
 
 **Bugs**
 
-- je n'arrive pas à atteindre récolter pierre (à 0.1 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
-- je n'arrive pas à atteindre récolter pierre (à 0.7 de lui depuis une heure) — vers (54.85 ; 12.02) : la carrière
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.19 ; 32.75) : la forêt de collines
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.17 ; 32.75) : la rivière (infranchissable)
-- je n'arrive pas à atteindre récolter pierre (à 23.2 de lui depuis une heure) — vers (33.13 ; 24.18) : la montagne
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 20.6 de lui depuis une heure) — vers (45.24 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre vendre herbes (Herboristerie) (à 2.7 de lui depuis une heure) — vers (32.77 ; 70.11) : la mer (infranchissable)
-- je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.58 ; 68.37) : la rivière (infranchissable)
-- je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.57 ; 68.37) : la rivière (infranchissable)
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — sans raison visible
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre livrer Atelier de tissage (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
 
 <details><summary>Le journal (les 60 dernières lignes)</summary>
 
+- jour 1 · 7 h · Tu prends la commande : 2 bûche à livrer à Atelier de l'outilleur avant la fin du jour 3 (2 œufs d'or pièce).
+- jour 1 · 7 h · — matin du jour 1 : 0 œufs d'or, faim 78, fatigue 95, sac : 2 pain
+- jour 1 · 9 h · je livre 2 bûche à Atelier de l'outilleur (+4)
+- jour 1 · 15 h · 😕 2.9 h de marche pour récolter pierre
+- jour 1 · 16 h · je vends 8 herbes à L'étal de Mahiet (2 l'unité environ)
+- jour 1 · 16 h · je vends 1 pierre à L'étal de Mahiet (6 l'unité environ)
+- jour 2 · 0 h · — matin du jour 2 : 13 œufs d'or, faim 49, fatigue 100, sac : 2 pain
 - jour 2 · 7 h · 😕 rien pour moi à la louée (montagnes) : 1 commandes, 1 annonces
-- jour 2 · 10 h · 🐞 je n'arrive pas à atteindre récolter pierre (à 0.7 de lui depuis une heure) — vers (54.85 ; 12.02) : la carrière
-- jour 2 · 10 h · 😕 2.0 h de marche pour récolter pierre
-- jour 2 · 13 h · 😕 3.4 h de marche pour récolter herbes
-- jour 2 · 14 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.19 ; 32.75) : la forêt de collines
-- jour 2 · 17 h · 😕 Impossible : Atelier de tissage ne m'achète pas mes herbes
-- jour 2 · 17 h · je vends 1 herbes à L'étal de Mahiet (4 l'unité environ)
-- jour 3 · 0 h · — matin du jour 3 : 1 œufs d'or, faim 48, fatigue 100, sac : 1 pain, 16 herbes
-- jour 3 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 4 (4 œufs d'or pièce).
-- jour 3 · 7 h · je livre 15 herbes à Atelier de tissage (+60)
-- jour 3 · 7 h · je vends 1 herbes à Atelier de tissage (4 l'unité environ)
-- jour 3 · 11 h · 😕 2.4 h de marche pour récolter herbes
-- jour 3 · 12 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.17 ; 32.75) : la rivière (infranchissable)
-- jour 3 · 13 h · 🐞 je n'arrive pas à atteindre récolter pierre (à 23.2 de lui depuis une heure) — vers (33.13 ; 24.18) : la montagne
-- jour 3 · 14 h · je vends 9 herbes à Atelier de tissage (4 l'unité environ)
-- jour 3 · 17 h · 😕 2.9 h de marche pour récolter herbes
-- jour 3 · 18 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 20.6 de lui depuis une heure) — vers (45.24 ; 31.60) : la forêt de collines
-- jour 3 · 20 h · 🗺 Tu découvres Le camp du lac : un lieu qu'aucun panneau n'indique (sur ta carte).
-- jour 4 · 0 h · 😕 5.8 h de marche pour dormir à la taverne
-- jour 4 · 8 h · — matin du jour 4 : 89 œufs d'or, faim 36, fatigue 100, sac : 8 herbes
-- jour 4 · 8 h · j'achète 3 poisson (L'étal de Perrine)
-- jour 4 · 11 h · je vends 17 herbes à L'étal de Perrine (5 l'unité environ)
-- jour 4 · 13 h · 😕 des bandits m'arrêtent (péage 59) : Tu paies 59 œufs d'or. Les bandits te laissent passer.
-- jour 4 · 15 h · 😕 Impossible : L'étal de Alan ne m'achète pas mes herbes
-- jour 4 · 19 h · 🐞 je n'arrive pas à atteindre vendre herbes (Herboristerie) (à 2.7 de lui depuis une heure) — vers (32.77 ; 70.11) : la mer (infranchissable)
-- jour 4 · 19 h · 😕 2.1 h de marche pour vendre herbes (Herboristerie)
-- jour 5 · 2 h · — matin du jour 5 : 58 œufs d'or, faim 35, fatigue 100, sac : 20 herbes, 1 poisson, 5 herbes
-- jour 5 · 7 h · Tu prends la commande : 15 herbes à livrer à Herboristerie avant la fin du jour 7 (1 œufs d'or pièce).
-- jour 5 · 8 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 5 · 9 h · j'achète 3 poisson (L'étal de Alan)
-- jour 5 · 10 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 5 · 13 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 5 · 14 h · je livre 15 herbes à Herboristerie (+15)
-- jour 5 · 16 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.58 ; 68.37) : la rivière (infranchissable)
-- jour 5 · 16 h · 😕 2.0 h de marche pour récolter herbes
-- jour 5 · 17 h · je vends 1 herbes à Herboristerie (2 l'unité environ)
-- jour 6 · 5 h · — matin du jour 6 : 57 œufs d'or, faim 35, fatigue 100, sac : 9 herbes, 1 poisson
-- jour 6 · 7 h · Tu prends la commande : 15 herbes à livrer à Herboristerie avant la fin du jour 7 (1 œufs d'or pièce).
-- jour 6 · 9 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 6 · 12 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 6 · 13 h · j'achète 3 poisson aux herbes (L'étal de Alan)
-- jour 6 · 14 h · je livre 15 herbes à Herboristerie (+15)
-- jour 6 · 16 h · je vends 11 herbes à Herboristerie (4 l'unité environ)
-- jour 7 · 3 h · — matin du jour 7 : 85 œufs d'or, faim 45, fatigue 100, sac : 2 plat_poisson
-- jour 7 · 7 h · Tu prends la commande : 1 herbes à livrer à Herboristerie avant la fin du jour 8 (4 œufs d'or pièce).
-- jour 7 · 9 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 7 · 12 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 7 · 14 h · je livre 1 herbes à Herboristerie (+4)
-- jour 7 · 16 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.57 ; 68.37) : la rivière (infranchissable)
-- jour 7 · 16 h · 😕 2.0 h de marche pour récolter herbes
-- jour 7 · 17 h · je vends 8 herbes à Herboristerie (2 l'unité environ)
-- jour 8 · 3 h · — matin du jour 8 : 91 œufs d'or, faim 34, fatigue 100, sac : 1 plat_poisson
-- jour 8 · 7 h · Tu prends la commande : 15 herbes à livrer à Herboristerie avant la fin du jour 9 (1 œufs d'or pièce).
-- jour 8 · 9 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 8 · 12 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 8 · 14 h · je livre 15 herbes à Herboristerie (+15)
-- jour 8 · 16 h · je vends 10 herbes à Herboristerie (5 l'unité environ)
-- jour 9 · 1 h · — matin du jour 9 : 130 œufs d'or, faim 28, fatigue 100, sac : vide
-- jour 9 · 7 h · Tu achètes la maison libre (port) pour 120 œufs d'or. C'est chez toi : E devant la porte pour y dormir.
-- jour 9 · 8 h · ⭐ une maison
+- jour 2 · 9 h · je vends 1 pierre à L'étal de Mahiet (3 l'unité environ)
+- jour 2 · 10 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — sans raison visible
+- jour 2 · 13 h · je vends 9 herbes à L'étal de Mahiet (2 l'unité environ)
+- jour 2 · 14 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- jour 2 · 17 h · je vends 8 herbes à Atelier de tissage (2 l'unité environ)
+- jour 3 · 1 h · — matin du jour 3 : 20 œufs d'or, faim 47, fatigue 100, sac : 1 pain
+- jour 3 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 4 (2 œufs d'or pièce).
+- jour 3 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- jour 3 · 11 h · je livre 15 herbes à Atelier de tissage (+30)
+- jour 3 · 15 h · 🐞 je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- jour 3 · 17 h · je vends 18 herbes à Atelier de tissage (3 l'unité environ)
+- jour 4 · 1 h · — matin du jour 4 : 76 œufs d'or, faim 48, fatigue 100, sac : vide
+- jour 4 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 5 (1 œufs d'or pièce).
+- jour 4 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- jour 4 · 8 h · j'achète 3 mouton aux herbes (Atelier de tissage)
+- jour 4 · 12 h · 🐞 je n'arrive pas à atteindre livrer Atelier de tissage (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- jour 4 · 13 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 4 · 17 h · 🐞 je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- jour 4 · 18 h · 🗺 Tu découvres Le camp du lac : un lieu qu'aucun panneau n'indique (sur ta carte).
+- jour 4 · 22 h · 😕 5.7 h de marche pour dormir à la taverne
+- jour 5 · 6 h · — matin du jour 5 : 69 œufs d'or, faim 34, fatigue 100, sac : 2 plat_mouton, 11 herbes
+- jour 5 · 7 h · Tu prends la commande : 2 bûche à livrer à Atelier de l'outilleur avant la fin du jour 6 (2 œufs d'or pièce).
+- jour 5 · 9 h · je livre 2 bûche à Atelier de l'outilleur (+4)
+- jour 5 · 13 h · je vends 19 herbes à L'étal de Alan (5 l'unité environ)
+- jour 5 · 16 h · 😕 2.6 h de marche pour vendre bûche (Atelier de l'outilleur)
+- jour 5 · 16 h · je vends 1 bûche à Atelier de l'outilleur (3 l'unité environ)
+- jour 6 · 0 h · — matin du jour 6 : 130 œufs d'or, faim 39, fatigue 100, sac : 1 plat_mouton
+- jour 6 · 7 h · Tu achètes la maison libre (plaines) pour 120 œufs d'or. C'est chez toi : E devant la porte pour y dormir.
+- jour 6 · 8 h · ⭐ une maison
 
 </details>
 
@@ -481,87 +429,91 @@
 
 **Ressentis**
 
-- « une maison » au jour 9, 8 h, après ~49 min de jeu — bien moins que les ~120 min visées.
-- Je n'ai pas atteint : « une place en boutique », « une part de la caisse » (en 8 jours, ~49 min de jeu).
-- Pendant 8 jours d'affilée, rien n'a avancé.
-- J'ai souvent eu faim (13 fois en 8 jours).
-- Je suis resté coincé 8 fois en marchant.
-- J'ai passé 72 % de mon temps à marcher.
-- Ce qui m'a le plus agacé : « Impossible : L'étal de Perrine ne m'achète pas mes herbes » (1 fois) ; « Impossible : Le marché du comptoir ne m'achète pas mes herbes » (1 fois) ; « Impossible : acheter poisson à Le marché du comptoir » (1 fois).
+- Je n'ai pas atteint : « une place en boutique », « une part de la caisse », « une maison » (en 12 jours, ~65 min de jeu).
+- Pendant 12 jours d'affilée, rien n'a avancé.
+- J'ai souvent eu faim (11 fois en 12 jours).
+- Je suis resté coincé 13 fois en marchant.
+- J'ai passé 71 % de mon temps à marcher.
+- Ce qui m'a le plus agacé : « Impossible : acheter poisson à Le marché du comptoir » (1 fois).
 
 **Bugs**
 
-- je n'arrive pas à atteindre récolter pierre (à 0.1 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
-- je n'arrive pas à atteindre récolter pierre (à 0.7 de lui depuis une heure) — vers (54.85 ; 12.02) : la carrière
-- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (45.25 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre récolter herbes (à 15.7 de lui depuis une heure) — vers (45.25 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 18.9 de lui depuis une heure) — vers (42.18 ; 32.75) : la rivière (infranchissable)
-- je n'arrive pas à atteindre dormir à la taverne (à 3.2 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- je n'arrive pas à atteindre récolter minerai de fer (à 41.5 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- je n'arrive pas à atteindre vendre herbes (L'étal de Alan) (à 21.3 de lui depuis une heure) — vers (60.65 ; 68.87) : la rivière (infranchissable)
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — sans raison visible
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre acheter à manger (Herboristerie) (à 5.8 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre acheter à manger (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.13 ; 24.19) : la montagne
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.13 ; 24.19) : la montagne
+- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.18 ; 24.18) : la montagne
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
 
 <details><summary>Le journal (les 60 dernières lignes)</summary>
 
-- jour 3 · 0 h · — matin du jour 3 : 32 œufs d'or, faim 48, fatigue 100, sac : 1 pain
-- jour 3 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 4 (1 œufs d'or pièce).
-- jour 3 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.7 de lui depuis une heure) — vers (45.25 ; 31.60) : la forêt de collines
-- jour 3 · 12 h · 😕 Atelier de tissage est fermée : je ne peux pas livrer
-- jour 3 · 13 h · je livre 15 herbes à Atelier de tissage (+15)
-- jour 3 · 16 h · 😕 2.9 h de marche pour récolter herbes
-- jour 3 · 18 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 18.9 de lui depuis une heure) — vers (42.18 ; 32.75) : la rivière (infranchissable)
-- jour 3 · 18 h · 🗺 Tu découvres Le camp du lac : un lieu qu'aucun panneau n'indique (sur ta carte).
-- jour 3 · 23 h · 😕 5.0 h de marche pour dormir à la taverne
-- jour 4 · 7 h · — matin du jour 4 : 35 œufs d'or, faim 38, fatigue 100, sac : 11 herbes
-- jour 4 · 7 h · Tu prends la commande : 2 bûche à livrer à Atelier de l'outilleur avant la fin du jour 6 (5 œufs d'or pièce).
-- jour 4 · 9 h · j'achète 3 poisson (L'étal de Perrine)
-- jour 4 · 11 h · je livre 2 bûche à Atelier de l'outilleur (+10)
-- jour 4 · 14 h · je vends 10 herbes à L'étal de Perrine (5 l'unité environ)
-- jour 4 · 14 h · je vends 1 bûche à Atelier de l'outilleur (3 l'unité environ)
-- jour 4 · 18 h · 😕 2.6 h de marche pour vendre herbes (L'étal de Alan)
-- jour 4 · 18 h · je vends 7 herbes à L'étal de Alan (4 l'unité environ)
-- jour 4 · 21 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.2 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- jour 4 · 21 h · 😕 2.2 h de marche pour dormir à la taverne
-- jour 5 · 2 h · — matin du jour 5 : 80 œufs d'or, faim 37, fatigue 60, sac : 11 herbes, 1 poisson
-- jour 5 · 7 h · Tu prends la commande : 5 minerai de fer à livrer à La forge du quai avant la fin du jour 6 (20 œufs d'or pièce).
-- jour 5 · 7 h · 😕 récolter minerai de fer pour rien
-- jour 5 · 9 h · j'achète 3 poisson (L'étal de Alan)
-- jour 5 · 11 h · 😕 récolter minerai de fer pour rien
-- jour 5 · 23 h · 😕 3.3 h de marche pour vendre herbes (L'étal de Mahiet)
-- jour 6 · 0 h · — matin du jour 6 : 67 œufs d'or, faim 45, fatigue 80, sac : 11 herbes, 1 poisson, 1 minerai
-- jour 6 · 6 h · 🐞 je n'arrive pas à atteindre récolter minerai de fer (à 41.5 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- jour 6 · 8 h · 😕 2.5 h de marche pour récolter minerai de fer
-- jour 6 · 9 h · 😕 récolter minerai de fer pour rien
-- jour 6 · 12 h · 😕 récolter minerai de fer pour rien
-- jour 6 · 23 h · 😕 2.7 h de marche pour acheter à manger (Le marché du comptoir)
-- jour 6 · 23 h · 😕 Le marché du comptoir a fermé quand je suis arrivé
-- jour 6 · 23 h · 😕 personne n'achète mes herbes en ce moment
-- jour 7 · 0 h · Commande ratée : 5 minerai de fer pour La forge du quai (pas livrée avant la fin du jour 6).
-- jour 7 · 0 h · — matin du jour 7 : 57 œufs d'or, faim 20, fatigue 83, sac : 11 herbes, 2 minerai
-- jour 7 · 2 h · 😕 2.3 h de marche pour dormir à la taverne
-- jour 7 · 5 h · 😕 j'ai faim (11) et je ne trouve rien à manger (55 œufs d'or)
-- jour 7 · 7 h · Tu prends la commande : 3 minerai de fer à livrer à Atelier de l'outilleur avant la fin du jour 9 (20 œufs d'or pièce).
-- jour 7 · 7 h · 😕 j'ai faim (8) et je ne trouve rien à manger (55 œufs d'or)
-- jour 7 · 10 h · 😕 3.2 h de marche pour récolter minerai de fer
-- jour 7 · 11 h · j'achète 3 poisson (L'étal de Alan)
-- jour 7 · 14 h · 😕 2.7 h de marche pour livrer Atelier de l'outilleur
-- jour 7 · 14 h · je livre 3 minerai de fer à Atelier de l'outilleur (+60)
-- jour 7 · 16 h · 😕 Impossible : L'étal de Perrine ne m'achète pas mes herbes
-- jour 7 · 16 h · j'achète 3 poisson (L'étal de Perrine)
-- jour 7 · 16 h · je vends 3 herbes à L'étal de Perrine (4 l'unité environ)
-- jour 7 · 20 h · 😕 2.8 h de marche pour vendre herbes (Le marché du comptoir)
-- jour 7 · 20 h · 😕 Impossible : Le marché du comptoir ne m'achète pas mes herbes
-- jour 8 · 0 h · 😕 3.3 h de marche pour dormir à la taverne
-- jour 8 · 8 h · — matin du jour 8 : 104 œufs d'or, faim 25, fatigue 100, sac : 16 herbes, 2 poisson
-- jour 8 · 11 h · je vends 25 herbes à L'étal de Perrine (3 l'unité environ)
-- jour 8 · 14 h · je vends 2 herbes à L'étal de Perrine (2 l'unité environ)
-- jour 8 · 16 h · je vends 1 herbes à Le marché du comptoir (5 l'unité environ)
-- jour 8 · 17 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Alan) (à 21.3 de lui depuis une heure) — vers (60.65 ; 68.87) : la rivière (infranchissable)
-- jour 8 · 20 h · 😕 Impossible : acheter poisson à Le marché du comptoir
-- jour 8 · 23 h · 😕 3.2 h de marche pour dormir à la taverne
-- jour 9 · 6 h · — matin du jour 9 : 157 œufs d'or, faim 19, fatigue 100, sac : 14 herbes
-- jour 9 · 7 h · Tu achètes la maison libre (plaines) pour 120 œufs d'or. C'est chez toi : E devant la porte pour y dormir.
-- jour 9 · 8 h · ⚔ Un raid part de plaines contre le camp montagne : 6 soldats (gardes et chevaliers), pour chasser la bande.
-- jour 9 · 8 h · ⭐ une maison
+- jour 6 · 5 h · — matin du jour 6 : 98 œufs d'or, faim 0, fatigue 100, sac : vide
+- jour 6 · 5 h · 😕 j'ai faim (0) et je ne trouve rien à manger (98 œufs d'or)
+- jour 6 · 7 h · Tu prends la commande : 2 bûche à livrer à La forge du quai avant la fin du jour 7 (4 œufs d'or pièce).
+- jour 6 · 7 h · 😕 j'ai faim (0) et je ne trouve rien à manger (98 œufs d'or)
+- jour 6 · 9 h · 😕 2.8 h de marche pour récolter bûche
+- jour 6 · 11 h · j'achète 3 poisson (Le marché du comptoir)
+- jour 6 · 12 h · 😕 récolter bûche pour rien
+- jour 6 · 15 h · 😕 2.4 h de marche pour livrer La forge du quai
+- jour 6 · 15 h · je livre 2 bûche à La forge du quai (+8)
+- jour 6 · 16 h · j'achète 3 poisson aux herbes (Herboristerie)
+- jour 7 · 0 h · — matin du jour 7 : 62 œufs d'or, faim 53, fatigue 100, sac : 2 plat_poisson
+- jour 7 · 7 h · 😕 rien pour moi à la louée (port) : 1 commandes, 1 annonces
+- jour 7 · 9 h · je vends 6 herbes à L'étal de Alan (5 l'unité environ)
+- jour 7 · 14 h · 😕 3.4 h de marche pour vendre herbes (L'étal de Mahiet)
+- jour 7 · 14 h · je vends 10 herbes à L'étal de Mahiet (3 l'unité environ)
+- jour 7 · 15 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- jour 7 · 18 h · je vends 8 herbes à Atelier de tissage (2 l'unité environ)
+- jour 8 · 2 h · — matin du jour 8 : 96 œufs d'or, faim 40, fatigue 100, sac : 1 plat_poisson
+- jour 8 · 7 h · 😕 rien pour moi à la louée (montagnes) : 3 commandes, 1 annonces
+- jour 8 · 9 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.36) : l'herbe
+- jour 8 · 13 h · je vends 9 herbes à L'étal de Mahiet (2 l'unité environ)
+- jour 8 · 13 h · je vends 2 pierre à L'étal de Mahiet (3 l'unité environ)
+- jour 8 · 14 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- jour 8 · 18 h · 😕 2.4 h de marche pour vendre herbes (L'étal de Mahiet)
+- jour 9 · 1 h · — matin du jour 9 : 101 œufs d'or, faim 31, fatigue 100, sac : 8 herbes
+- jour 9 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 10 (1 œufs d'or pièce).
+- jour 9 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- jour 9 · 9 h · 🗺 Tu découvres Le camp du lac : un lieu qu'aucun panneau n'indique (sur ta carte).
+- jour 9 · 11 h · 😕 3.3 h de marche pour acheter à manger (Le marché du comptoir)
+- jour 9 · 11 h · 😕 Impossible : acheter poisson à Le marché du comptoir
+- jour 9 · 11 h · 😕 j'ai faim (15) et je ne trouve rien à manger (93 œufs d'or)
+- jour 9 · 13 h · 😕 2.0 h de marche pour récolter herbes
+- jour 9 · 15 h · 🐞 je n'arrive pas à atteindre acheter à manger (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.13 ; 24.19) : la montagne
+- jour 9 · 15 h · 😕 2.1 h de marche pour acheter à manger (L'étal de Mahiet)
+- jour 9 · 15 h · 😕 j'ai faim (7) et je ne trouve rien à manger (93 œufs d'or)
+- jour 9 · 16 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 9 · 16 h · j'achète 3 mouton aux herbes (Atelier de tissage)
+- jour 9 · 16 h · je vends 2 herbes à Atelier de tissage (2 l'unité environ)
+- jour 10 · 2 h · — matin du jour 10 : 93 œufs d'or, faim 59, fatigue 100, sac : 1 plat_mouton
+- jour 10 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 11 (1 œufs d'or pièce).
+- jour 10 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.13 ; 24.19) : la montagne
+- jour 10 · 11 h · 😕 Atelier de tissage est fermée : je ne peux pas livrer
+- jour 10 · 12 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 10 · 16 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.18 ; 24.18) : la montagne
+- jour 10 · 18 h · je vends 3 herbes à Atelier de tissage (2 l'unité environ)
+- jour 11 · 2 h · — matin du jour 11 : 103 œufs d'or, faim 54, fatigue 100, sac : 7 herbes
+- jour 11 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 12 (1 œufs d'or pièce).
+- jour 11 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- jour 11 · 11 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 11 · 14 h · 🐞 je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- jour 11 · 15 h · j'achète 3 mouton aux herbes (Atelier de tissage)
+- jour 11 · 19 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- jour 12 · 0 h · 😕 5.5 h de marche pour dormir à la taverne
+- jour 12 · 8 h · — matin du jour 12 : 98 œufs d'or, faim 39, fatigue 100, sac : 16 herbes, 2 plat_mouton
+- jour 12 · 11 h · je vends 6 herbes à L'étal de Perrine (5 l'unité environ)
+- jour 12 · 16 h · 😕 4.0 h de marche pour vendre herbes (Atelier de tissage)
+- jour 12 · 16 h · je vends 1 herbes à Atelier de tissage (2 l'unité environ)
+- jour 12 · 17 h · je vends 3 herbes à L'étal de Mahiet (2 l'unité environ)
+- jour 12 · 18 h · je vends 23 herbes à Atelier de tissage (2 l'unité environ)
+- jour 13 · 5 h · — matin du jour 13 : 141 œufs d'or, faim 39, fatigue 100, sac : 1 plat_mouton
 
 </details>
 
@@ -569,89 +521,91 @@
 
 **Ressentis**
 
-- Je n'ai pas atteint : « une place de marchand », « une vente à l’étal », « 300 œufs d’or » (en 12 jours, ~69 min de jeu).
+- Je n'ai pas atteint : « une place de marchand », « une vente à l’étal », « 300 œufs d’or » (en 12 jours, ~71 min de jeu).
 - Pendant 12 jours d'affilée, rien n'a avancé.
-- J'ai souvent eu faim (20 fois en 12 jours).
-- Je suis resté coincé 11 fois en marchant.
-- J'ai été assommé 1 fois.
-- J'ai passé 57 % de mon temps à marcher.
-- Ce qui m'a le plus agacé : « Impossible : Atelier de tissage ne m'achète pas mes herbes » (2 fois) ; « Impossible : L'étal de Alan ne m'achète pas mes herbes » (1 fois).
+- J'ai souvent eu faim (13 fois en 12 jours).
+- Je suis resté coincé 13 fois en marchant.
+- J'ai passé 86 % de mon temps à marcher.
+- Ce qui m'a le plus agacé : « Impossible : L'étal de Mahiet ne m'achète pas mes pierre » (1 fois) ; « Impossible : Le marché du comptoir ne m'achète pas mes pierre » (1 fois).
 
 **Bugs**
 
-- je n'arrive pas à atteindre récolter pierre (à 0.1 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
-- je n'arrive pas à atteindre récolter pierre (à 0.7 de lui depuis une heure) — vers (54.85 ; 12.02) : la carrière
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.19 ; 32.75) : la forêt de collines (2 fois)
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.17 ; 32.75) : la rivière (infranchissable)
-- je n'arrive pas à atteindre récolter pierre (à 23.2 de lui depuis une heure) — vers (33.13 ; 24.18) : la montagne
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 20.6 de lui depuis une heure) — vers (45.24 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre vendre herbes (Herboristerie) (à 2.7 de lui depuis une heure) — vers (32.77 ; 70.11) : la mer (infranchissable)
-- je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.58 ; 68.37) : la rivière (infranchissable)
-- je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.57 ; 68.37) : la rivière (infranchissable)
-- je n'arrive pas à atteindre vendre herbes (Herboristerie) (à 2.6 de lui depuis une heure) — vers (32.77 ; 70.22) : le quai
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — sans raison visible
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre livrer Atelier de tissage (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- je n'arrive pas à atteindre récolter herbes (à 16.2 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.18 ; 24.18) : la montagne
+- je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- je n'arrive pas à atteindre livrer Atelier de tissage (à 17.9 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 21.0 de lui depuis une heure) — vers (33.13 ; 24.19) : la montagne
+- je n'arrive pas à atteindre dormir à la taverne (à 75.3 de lui depuis une heure) — vers (33.14 ; 24.18) : la montagne
 
 <details><summary>Le journal (les 60 dernières lignes)</summary>
 
-- jour 5 · 13 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 5 · 14 h · je livre 15 herbes à Herboristerie (+15)
-- jour 5 · 16 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.58 ; 68.37) : la rivière (infranchissable)
-- jour 5 · 16 h · 😕 2.0 h de marche pour récolter herbes
-- jour 5 · 17 h · je vends 1 herbes à Herboristerie (2 l'unité environ)
-- jour 6 · 5 h · — matin du jour 6 : 57 œufs d'or, faim 35, fatigue 100, sac : 9 herbes, 1 poisson
-- jour 6 · 7 h · Tu prends la commande : 15 herbes à livrer à Herboristerie avant la fin du jour 7 (1 œufs d'or pièce).
-- jour 6 · 9 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 6 · 12 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 6 · 13 h · j'achète 3 poisson aux herbes (L'étal de Alan)
-- jour 6 · 14 h · je livre 15 herbes à Herboristerie (+15)
-- jour 6 · 16 h · je vends 11 herbes à Herboristerie (4 l'unité environ)
-- jour 7 · 3 h · — matin du jour 7 : 85 œufs d'or, faim 45, fatigue 100, sac : 2 plat_poisson
-- jour 7 · 7 h · Tu prends la commande : 1 herbes à livrer à Herboristerie avant la fin du jour 8 (4 œufs d'or pièce).
-- jour 7 · 9 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 7 · 12 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 7 · 14 h · je livre 1 herbes à Herboristerie (+4)
-- jour 7 · 16 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 4.4 de lui depuis une heure) — vers (36.57 ; 68.37) : la rivière (infranchissable)
-- jour 7 · 16 h · 😕 2.0 h de marche pour récolter herbes
-- jour 7 · 17 h · je vends 8 herbes à Herboristerie (2 l'unité environ)
-- jour 8 · 3 h · — matin du jour 8 : 91 œufs d'or, faim 34, fatigue 100, sac : 1 plat_poisson
-- jour 8 · 7 h · Tu prends la commande : 15 herbes à livrer à Herboristerie avant la fin du jour 9 (1 œufs d'or pièce).
-- jour 8 · 9 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 8 · 12 h · 😕 Herboristerie est fermée : je ne peux pas livrer
-- jour 8 · 14 h · je livre 15 herbes à Herboristerie (+15)
-- jour 8 · 16 h · je vends 10 herbes à Herboristerie (5 l'unité environ)
-- jour 9 · 1 h · — matin du jour 9 : 130 œufs d'or, faim 28, fatigue 100, sac : vide
-- jour 9 · 7 h · 😕 rien pour moi à la louée (port) : 2 commandes, 1 annonces
-- jour 9 · 10 h · 😕 2.9 h de marche pour acheter à manger (Atelier de tissage)
-- jour 9 · 10 h · j'achète 3 viande de mouton (Atelier de tissage)
-- jour 9 · 13 h · 😕 2.9 h de marche pour récolter herbes
-- jour 9 · 15 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.19 ; 32.75) : la forêt de collines
-- jour 9 · 17 h · 😕 Impossible : Atelier de tissage ne m'achète pas mes herbes
-- jour 9 · 21 h · 😕 3.5 h de marche pour vendre herbes (L'étal de Alan)
-- jour 10 · 6 h · — matin du jour 10 : 111 œufs d'or, faim 39, fatigue 100, sac : 17 herbes
-- jour 10 · 7 h · Tu prends la commande : 5 minerai de fer à livrer à La forge du quai avant la fin du jour 12 (24 œufs d'or pièce).
-- jour 10 · 8 h · 😕 récolter minerai de fer pour rien
-- jour 10 · 10 h · 😕 2.8 h de marche pour acheter à manger (Atelier de tissage)
-- jour 10 · 10 h · j'achète 3 viande de mouton (Atelier de tissage)
-- jour 10 · 13 h · 😕 2.9 h de marche pour récolter minerai de fer
-- jour 10 · 14 h · 😕 récolter minerai de fer pour rien
-- jour 11 · 0 h · — matin du jour 11 : 97 œufs d'or, faim 30, fatigue 100, sac : 2 mouton, 17 herbes
-- jour 11 · 6 h · 😕 récolter minerai de fer pour rien
-- jour 11 · 9 h · 😕 récolter minerai de fer pour rien
-- jour 11 · 18 h · 😕 récolter minerai de fer pour rien
-- jour 11 · 18 h · j'achète 3 poisson (L'étal de Alan)
-- jour 11 · 18 h · je vends 4 herbes à L'étal de Alan (4 l'unité environ)
-- jour 11 · 19 h · je vends 5 herbes à L'étal de Alan (4 l'unité environ)
+- jour 5 · 6 h · — matin du jour 5 : 69 œufs d'or, faim 34, fatigue 100, sac : 2 plat_mouton, 11 herbes
+- jour 5 · 7 h · Tu prends la commande : 2 bûche à livrer à Atelier de l'outilleur avant la fin du jour 6 (2 œufs d'or pièce).
+- jour 5 · 9 h · je livre 2 bûche à Atelier de l'outilleur (+4)
+- jour 5 · 13 h · je vends 19 herbes à L'étal de Alan (5 l'unité environ)
+- jour 5 · 16 h · 😕 2.6 h de marche pour vendre bûche (Atelier de l'outilleur)
+- jour 5 · 16 h · je vends 1 bûche à Atelier de l'outilleur (3 l'unité environ)
+- jour 6 · 0 h · — matin du jour 6 : 130 œufs d'or, faim 39, fatigue 100, sac : 1 plat_mouton
+- jour 6 · 7 h · Tu prends la commande : 1 bûche à livrer à Atelier de l'outilleur avant la fin du jour 7 (2 œufs d'or pièce).
+- jour 6 · 9 h · je livre 1 bûche à Atelier de l'outilleur (+2)
+- jour 6 · 12 h · je vends 9 herbes à L'étal de Perrine (5 l'unité environ)
+- jour 6 · 14 h · je vends 8 herbes à L'étal de Perrine (5 l'unité environ)
+- jour 6 · 17 h · je vends 8 herbes à L'étal de Perrine (3 l'unité environ)
+- jour 7 · 0 h · — matin du jour 7 : 187 œufs d'or, faim 34, fatigue 100, sac : vide
+- jour 7 · 7 h · Tu prends la commande : 2 bûche à livrer à Atelier de l'outilleur avant la fin du jour 8 (2 œufs d'or pièce).
+- jour 7 · 10 h · j'achète 1 poisson (Le marché du comptoir)
+- jour 7 · 11 h · j'achète 3 pain (Le moulin 3)
+- jour 7 · 13 h · je livre 2 bûche à Atelier de l'outilleur (+4)
+- jour 7 · 15 h · je vends 1 herbes à L'étal de Perrine (2 l'unité environ)
+- jour 8 · 2 h · — matin du jour 8 : 159 œufs d'or, faim 46, fatigue 100, sac : 13 herbes, 2 pain
+- jour 8 · 7 h · Tu prends la commande : 2 pierre à livrer à Atelier de l'outilleur avant la fin du jour 9 (6 œufs d'or pièce).
+- jour 8 · 9 h · 😕 des bandits m'arrêtent (péage 76) : Tu paies 76 œufs d'or. Les bandits te laissent passer.
+- jour 8 · 9 h · 😕 2.0 h de marche pour récolter pierre
+- jour 8 · 13 h · 😕 2.8 h de marche pour livrer Atelier de l'outilleur
+- jour 8 · 13 h · je livre 2 pierre à Atelier de l'outilleur (+12)
+- jour 8 · 16 h · je vends 1 herbes à L'étal de Perrine (2 l'unité environ)
+- jour 8 · 19 h · 😕 3.5 h de marche pour vendre herbes (L'étal de Mahiet)
+- jour 8 · 19 h · je vends 21 herbes à L'étal de Mahiet (3 l'unité environ)
+- jour 9 · 3 h · — matin du jour 9 : 130 œufs d'or, faim 44, fatigue 100, sac : 1 pain
+- jour 9 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 10 (3 œufs d'or pièce).
+- jour 9 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.2 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- jour 9 · 11 h · 😕 Atelier de tissage est fermée : je ne peux pas livrer
+- jour 9 · 12 h · je livre 15 herbes à Atelier de tissage (+45)
+- jour 9 · 16 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.18 ; 24.18) : la montagne
+- jour 9 · 18 h · je vends 10 herbes à Atelier de tissage (2 l'unité environ)
+- jour 10 · 2 h · — matin du jour 10 : 179 œufs d'or, faim 45, fatigue 100, sac : vide
+- jour 10 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 11 (1 œufs d'or pièce).
+- jour 10 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- jour 10 · 8 h · j'achète 3 viande de mouton (Atelier de tissage)
+- jour 10 · 12 h · 🐞 je n'arrive pas à atteindre livrer Atelier de tissage (à 17.9 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- jour 10 · 13 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 10 · 17 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 21.0 de lui depuis une heure) — vers (33.13 ; 24.19) : la montagne
+- jour 10 · 18 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 75.3 de lui depuis une heure) — vers (33.14 ; 24.18) : la montagne
+- jour 10 · 23 h · 😕 5.6 h de marche pour dormir près de la taverne
+- jour 11 · 4 h · — matin du jour 11 : 176 œufs d'or, faim 22, fatigue 60, sac : 2 mouton, 11 herbes
+- jour 11 · 11 h · je vends 11 herbes à L'étal de Perrine (2 l'unité environ)
+- jour 11 · 12 h · 😕 personne n'achète mes herbes en ce moment
+- jour 11 · 16 h · 😕 3.6 h de marche pour récolter pierre
+- jour 11 · 17 h · 😕 Impossible : L'étal de Mahiet ne m'achète pas mes pierre
+- jour 11 · 17 h · je vends 5 herbes à L'étal de Mahiet (2 l'unité environ)
+- jour 11 · 20 h · 😕 3.3 h de marche pour vendre pierre (Le marché du comptoir)
+- jour 11 · 20 h · 😕 Impossible : Le marché du comptoir ne m'achète pas mes pierre
 - jour 11 · 20 h · 😕 personne n'achète mes herbes en ce moment
-- jour 11 · 23 h · Un monstre t'assomme. Tu reviens à toi un peu plus tard.
-- jour 11 · 23 h · 😕 assommé
-- jour 12 · 0 h · 😕 2.7 h de marche pour dormir à la taverne
-- jour 12 · 1 h · — matin du jour 12 : 100 œufs d'or, faim 43, fatigue 62, sac : 2 poisson, 8 herbes, 2 minerai
-- jour 12 · 6 h · 😕 récolter minerai de fer pour rien
-- jour 12 · 10 h · 😕 récolter minerai de fer pour rien
-- jour 12 · 18 h · 😕 récolter minerai de fer pour rien
-- jour 12 · 20 h · 🐞 je n'arrive pas à atteindre vendre herbes (Herboristerie) (à 2.6 de lui depuis une heure) — vers (32.77 ; 70.22) : le quai
-- jour 12 · 20 h · 😕 2.1 h de marche pour vendre herbes (Herboristerie)
-- jour 13 · 0 h · Commande ratée : 5 minerai de fer pour La forge du quai (pas livrée avant la fin du jour 12).
-- jour 13 · 1 h · — matin du jour 13 : 94 œufs d'or, faim 32, fatigue 100, sac : 8 herbes, 4 minerai
+- jour 12 · 0 h · 😕 3.2 h de marche pour dormir à la taverne
+- jour 12 · 8 h · — matin du jour 12 : 188 œufs d'or, faim 15, fatigue 100, sac : 1 pierre, 12 herbes
+- jour 12 · 9 h · j'achète 3 pain (Le moulin 2)
+- jour 12 · 13 h · je vends 1 pierre à Atelier de l'outilleur (6 l'unité environ)
+- jour 12 · 13 h · je vends 2 herbes à L'étal de Perrine (2 l'unité environ)
+- jour 12 · 17 h · 😕 2.2 h de marche pour vendre herbes (Herboristerie)
+- jour 12 · 17 h · je vends 27 herbes à Herboristerie (5 l'unité environ)
+- jour 13 · 4 h · — matin du jour 13 : 262 œufs d'or, faim 63, fatigue 100, sac : 1 pain
 
 </details>
 
@@ -659,86 +613,91 @@
 
 **Ressentis**
 
-- Je n'ai pas atteint : « une place de marchand », « une vente à l’étal », « 300 œufs d’or » (en 12 jours, ~72 min de jeu).
+- Je n'ai pas atteint : « une place de marchand », « une vente à l’étal », « 300 œufs d’or » (en 12 jours, ~65 min de jeu).
 - Pendant 12 jours d'affilée, rien n'a avancé.
-- J'ai souvent eu faim (18 fois en 12 jours).
-- Je suis resté coincé 9 fois en marchant.
-- J'ai passé 74 % de mon temps à marcher.
-- Ce qui m'a le plus agacé : « Impossible : L'étal de Perrine ne m'achète pas mes herbes » (1 fois) ; « Impossible : Le marché du comptoir ne m'achète pas mes herbes » (1 fois) ; « Impossible : acheter poisson à Le marché du comptoir » (1 fois).
+- J'ai souvent eu faim (11 fois en 12 jours).
+- Je suis resté coincé 13 fois en marchant.
+- J'ai passé 71 % de mon temps à marcher.
+- Ce qui m'a le plus agacé : « Impossible : acheter poisson à Le marché du comptoir » (1 fois).
 
 **Bugs**
 
-- je n'arrive pas à atteindre récolter pierre (à 0.1 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
-- je n'arrive pas à atteindre récolter pierre (à 0.7 de lui depuis une heure) — vers (54.85 ; 12.02) : la carrière
-- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (45.25 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre récolter herbes (à 15.7 de lui depuis une heure) — vers (45.25 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 18.9 de lui depuis une heure) — vers (42.18 ; 32.75) : la rivière (infranchissable)
-- je n'arrive pas à atteindre dormir à la taverne (à 3.2 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable) (2 fois)
-- je n'arrive pas à atteindre récolter minerai de fer (à 41.5 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- je n'arrive pas à atteindre vendre herbes (L'étal de Alan) (à 21.3 de lui depuis une heure) — vers (60.65 ; 68.87) : la rivière (infranchissable)
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — sans raison visible
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre acheter à manger (Herboristerie) (à 5.8 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre acheter à manger (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.13 ; 24.19) : la montagne
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.13 ; 24.19) : la montagne
+- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.18 ; 24.18) : la montagne
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
 
 <details><summary>Le journal (les 60 dernières lignes)</summary>
 
-- jour 6 · 12 h · 😕 récolter minerai de fer pour rien
-- jour 6 · 23 h · 😕 2.7 h de marche pour acheter à manger (Le marché du comptoir)
-- jour 6 · 23 h · 😕 Le marché du comptoir a fermé quand je suis arrivé
-- jour 6 · 23 h · 😕 personne n'achète mes herbes en ce moment
-- jour 7 · 0 h · Commande ratée : 5 minerai de fer pour La forge du quai (pas livrée avant la fin du jour 6).
-- jour 7 · 0 h · — matin du jour 7 : 57 œufs d'or, faim 20, fatigue 83, sac : 11 herbes, 2 minerai
-- jour 7 · 2 h · 😕 2.3 h de marche pour dormir à la taverne
-- jour 7 · 5 h · 😕 j'ai faim (11) et je ne trouve rien à manger (55 œufs d'or)
-- jour 7 · 7 h · Tu prends la commande : 3 minerai de fer à livrer à Atelier de l'outilleur avant la fin du jour 9 (20 œufs d'or pièce).
-- jour 7 · 7 h · 😕 j'ai faim (8) et je ne trouve rien à manger (55 œufs d'or)
-- jour 7 · 10 h · 😕 3.2 h de marche pour récolter minerai de fer
-- jour 7 · 11 h · j'achète 3 poisson (L'étal de Alan)
-- jour 7 · 14 h · 😕 2.7 h de marche pour livrer Atelier de l'outilleur
-- jour 7 · 14 h · je livre 3 minerai de fer à Atelier de l'outilleur (+60)
-- jour 7 · 16 h · 😕 Impossible : L'étal de Perrine ne m'achète pas mes herbes
-- jour 7 · 16 h · j'achète 3 poisson (L'étal de Perrine)
-- jour 7 · 16 h · je vends 3 herbes à L'étal de Perrine (4 l'unité environ)
-- jour 7 · 20 h · 😕 2.8 h de marche pour vendre herbes (Le marché du comptoir)
-- jour 7 · 20 h · 😕 Impossible : Le marché du comptoir ne m'achète pas mes herbes
-- jour 8 · 0 h · 😕 3.3 h de marche pour dormir à la taverne
-- jour 8 · 8 h · — matin du jour 8 : 104 œufs d'or, faim 25, fatigue 100, sac : 16 herbes, 2 poisson
-- jour 8 · 11 h · je vends 25 herbes à L'étal de Perrine (3 l'unité environ)
-- jour 8 · 14 h · je vends 2 herbes à L'étal de Perrine (2 l'unité environ)
-- jour 8 · 16 h · je vends 1 herbes à Le marché du comptoir (5 l'unité environ)
-- jour 8 · 17 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Alan) (à 21.3 de lui depuis une heure) — vers (60.65 ; 68.87) : la rivière (infranchissable)
-- jour 8 · 20 h · 😕 Impossible : acheter poisson à Le marché du comptoir
-- jour 8 · 23 h · 😕 3.2 h de marche pour dormir à la taverne
-- jour 9 · 6 h · — matin du jour 9 : 157 œufs d'or, faim 19, fatigue 100, sac : 14 herbes
-- jour 9 · 7 h · 😕 rien pour moi à la louée (plaines) : 5 commandes, 1 annonces
-- jour 9 · 10 h · je vends 2 herbes à L'étal de Perrine (2 l'unité environ)
-- jour 9 · 10 h · j'achète 3 poisson (L'étal de Perrine)
-- jour 9 · 12 h · 😕 personne n'achète mes herbes en ce moment
-- jour 9 · 15 h · 😕 3.6 h de marche pour récolter pierre
-- jour 9 · 16 h · je vends 17 herbes à L'étal de Mahiet (3 l'unité environ)
-- jour 9 · 20 h · 😕 3.9 h de marche pour vendre pierre (Le marché du comptoir)
-- jour 9 · 20 h · je vends 1 pierre à Le marché du comptoir (6 l'unité environ)
-- jour 9 · 23 h · 😕 3.2 h de marche pour dormir à la taverne
-- jour 10 · 7 h · — matin du jour 10 : 169 œufs d'or, faim 22, fatigue 100, sac : 12 herbes
-- jour 10 · 7 h · Tu prends la commande : 2 bûche à livrer à Atelier de l'outilleur avant la fin du jour 11 (2 œufs d'or pièce).
-- jour 10 · 9 h · j'achète 3 pain (Le moulin 3)
-- jour 10 · 11 h · je livre 2 bûche à Atelier de l'outilleur (+4)
-- jour 10 · 16 h · 😕 4.1 h de marche pour vendre herbes (Atelier de tissage)
-- jour 10 · 16 h · je vends 1 herbes à Atelier de tissage (2 l'unité environ)
-- jour 10 · 19 h · 😕 2.8 h de marche pour vendre herbes (L'étal de Alan)
-- jour 10 · 19 h · je vends 19 herbes à L'étal de Alan (5 l'unité environ)
-- jour 10 · 23 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.2 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- jour 10 · 23 h · 😕 2.2 h de marche pour dormir à la taverne
-- jour 11 · 3 h · — matin du jour 11 : 213 œufs d'or, faim 30, fatigue 60, sac : 2 pain
-- jour 11 · 7 h · 😕 rien pour moi à la louée (port) : 4 commandes, 3 annonces
-- jour 11 · 12 h · 😕 3.1 h de marche pour vendre herbes (Atelier de tissage)
-- jour 11 · 13 h · je vends 9 herbes à Atelier de tissage (2 l'unité environ)
-- jour 11 · 15 h · ⚔ Hugo Ferrand (plaines) prend le chef de bande Frida Rocaille.
-- jour 11 · 17 h · 😕 3.3 h de marche pour vendre pierre (Le marché du comptoir)
-- jour 11 · 19 h · 😕 2.0 h de marche pour vendre pierre (Atelier de l'outilleur)
-- jour 11 · 19 h · je vends 1 pierre à Atelier de l'outilleur (6 l'unité environ)
-- jour 12 · 2 h · — matin du jour 12 : 222 œufs d'or, faim 30, fatigue 100, sac : 1 pain
-- jour 12 · 7 h · Tu prends la commande : 2 minerai de fer à livrer à Atelier de l'outilleur avant la fin du jour 14 (22 œufs d'or pièce).
-- jour 12 · 10 h · 😕 3.2 h de marche pour récolter minerai de fer
-- jour 12 · 10 h · 😕 récolter minerai de fer pour rien
-- jour 13 · 0 h · — matin du jour 13 : 208 œufs d'or, faim 34, fatigue 100, sac : 1 minerai
+- jour 6 · 5 h · — matin du jour 6 : 98 œufs d'or, faim 0, fatigue 100, sac : vide
+- jour 6 · 5 h · 😕 j'ai faim (0) et je ne trouve rien à manger (98 œufs d'or)
+- jour 6 · 7 h · Tu prends la commande : 2 bûche à livrer à La forge du quai avant la fin du jour 7 (4 œufs d'or pièce).
+- jour 6 · 7 h · 😕 j'ai faim (0) et je ne trouve rien à manger (98 œufs d'or)
+- jour 6 · 9 h · 😕 2.8 h de marche pour récolter bûche
+- jour 6 · 11 h · j'achète 3 poisson (Le marché du comptoir)
+- jour 6 · 12 h · 😕 récolter bûche pour rien
+- jour 6 · 15 h · 😕 2.4 h de marche pour livrer La forge du quai
+- jour 6 · 15 h · je livre 2 bûche à La forge du quai (+8)
+- jour 6 · 16 h · j'achète 3 poisson aux herbes (Herboristerie)
+- jour 7 · 0 h · — matin du jour 7 : 62 œufs d'or, faim 53, fatigue 100, sac : 2 plat_poisson
+- jour 7 · 7 h · 😕 rien pour moi à la louée (port) : 1 commandes, 1 annonces
+- jour 7 · 9 h · je vends 6 herbes à L'étal de Alan (5 l'unité environ)
+- jour 7 · 14 h · 😕 3.4 h de marche pour vendre herbes (L'étal de Mahiet)
+- jour 7 · 14 h · je vends 10 herbes à L'étal de Mahiet (3 l'unité environ)
+- jour 7 · 15 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- jour 7 · 18 h · je vends 8 herbes à Atelier de tissage (2 l'unité environ)
+- jour 8 · 2 h · — matin du jour 8 : 96 œufs d'or, faim 40, fatigue 100, sac : 1 plat_poisson
+- jour 8 · 7 h · 😕 rien pour moi à la louée (montagnes) : 3 commandes, 1 annonces
+- jour 8 · 9 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.36) : l'herbe
+- jour 8 · 13 h · je vends 9 herbes à L'étal de Mahiet (2 l'unité environ)
+- jour 8 · 13 h · je vends 2 pierre à L'étal de Mahiet (3 l'unité environ)
+- jour 8 · 14 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- jour 8 · 18 h · 😕 2.4 h de marche pour vendre herbes (L'étal de Mahiet)
+- jour 9 · 1 h · — matin du jour 9 : 101 œufs d'or, faim 31, fatigue 100, sac : 8 herbes
+- jour 9 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 10 (1 œufs d'or pièce).
+- jour 9 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- jour 9 · 9 h · 🗺 Tu découvres Le camp du lac : un lieu qu'aucun panneau n'indique (sur ta carte).
+- jour 9 · 11 h · 😕 3.3 h de marche pour acheter à manger (Le marché du comptoir)
+- jour 9 · 11 h · 😕 Impossible : acheter poisson à Le marché du comptoir
+- jour 9 · 11 h · 😕 j'ai faim (15) et je ne trouve rien à manger (93 œufs d'or)
+- jour 9 · 13 h · 😕 2.0 h de marche pour récolter herbes
+- jour 9 · 15 h · 🐞 je n'arrive pas à atteindre acheter à manger (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.13 ; 24.19) : la montagne
+- jour 9 · 15 h · 😕 2.1 h de marche pour acheter à manger (L'étal de Mahiet)
+- jour 9 · 15 h · 😕 j'ai faim (7) et je ne trouve rien à manger (93 œufs d'or)
+- jour 9 · 16 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 9 · 16 h · j'achète 3 mouton aux herbes (Atelier de tissage)
+- jour 9 · 16 h · je vends 2 herbes à Atelier de tissage (2 l'unité environ)
+- jour 10 · 2 h · — matin du jour 10 : 93 œufs d'or, faim 59, fatigue 100, sac : 1 plat_mouton
+- jour 10 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 11 (1 œufs d'or pièce).
+- jour 10 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.13 ; 24.19) : la montagne
+- jour 10 · 11 h · 😕 Atelier de tissage est fermée : je ne peux pas livrer
+- jour 10 · 12 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 10 · 16 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 21.1 de lui depuis une heure) — vers (33.18 ; 24.18) : la montagne
+- jour 10 · 18 h · je vends 3 herbes à Atelier de tissage (2 l'unité environ)
+- jour 11 · 2 h · — matin du jour 11 : 103 œufs d'or, faim 54, fatigue 100, sac : 7 herbes
+- jour 11 · 7 h · Tu prends la commande : 15 herbes à livrer à Atelier de tissage avant la fin du jour 12 (1 œufs d'or pièce).
+- jour 11 · 8 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- jour 11 · 11 h · je livre 15 herbes à Atelier de tissage (+15)
+- jour 11 · 14 h · 🐞 je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- jour 11 · 15 h · j'achète 3 mouton aux herbes (Atelier de tissage)
+- jour 11 · 19 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+- jour 12 · 0 h · 😕 5.5 h de marche pour dormir à la taverne
+- jour 12 · 8 h · — matin du jour 12 : 98 œufs d'or, faim 39, fatigue 100, sac : 16 herbes, 2 plat_mouton
+- jour 12 · 11 h · je vends 6 herbes à L'étal de Perrine (5 l'unité environ)
+- jour 12 · 16 h · 😕 4.0 h de marche pour vendre herbes (Atelier de tissage)
+- jour 12 · 16 h · je vends 1 herbes à Atelier de tissage (2 l'unité environ)
+- jour 12 · 17 h · je vends 3 herbes à L'étal de Mahiet (2 l'unité environ)
+- jour 12 · 18 h · je vends 23 herbes à Atelier de tissage (2 l'unité environ)
+- jour 13 · 5 h · — matin du jour 13 : 141 œufs d'or, faim 39, fatigue 100, sac : 1 plat_mouton
 
 </details>
 
@@ -746,114 +705,87 @@
 
 **Ressentis**
 
-- « une épée » au jour 4, 14 h, après ~21 min de jeu.
-- « un haut fait » au jour 4, 19 h, après ~23 min de jeu.
-- Je n'ai pas atteint : « le roi m’apprécie », « chevalier », « marié à la famille royale », « roi » (en 12 jours, ~78 min de jeu).
-- Pendant 8 jours d'affilée, rien n'a avancé.
-- J'ai souvent eu faim (9 fois en 12 jours).
-- J'ai dormi par terre 35 nuits sur 44.
-- Je suis resté coincé 81 fois en marchant.
-- J'ai passé 65 % de mon temps à marcher.
-- Ce qui m'a le plus agacé : « Impossible : Atelier de tissage ne m'achète pas mes herbes » (1 fois).
+- « une épée » au jour 6, 9 h, après ~30 min de jeu.
+- « un haut fait » au jour 6, 13 h, après ~32 min de jeu.
+- Je n'ai pas atteint : « le roi m’apprécie », « chevalier », « marié à la famille royale », « roi » (en 12 jours, ~71 min de jeu).
+- Pendant 6 jours d'affilée, rien n'a avancé.
+- J'ai souvent eu faim (12 fois en 12 jours).
+- Je suis resté coincé 7 fois en marchant.
+- J'ai passé 88 % de mon temps à marcher.
+- Ce qui m'a le plus agacé : « Impossible : acheter poisson à Le marché du comptoir » (1 fois) ; « Impossible : acheter mouton aux herbes à Atelier de tissage » (1 fois).
 
 **Bugs**
 
-- je n'arrive pas à atteindre récolter pierre (à 0.1 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
-- je n'arrive pas à atteindre récolter pierre (à 0.7 de lui depuis une heure) — vers (54.85 ; 12.02) : la carrière
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.19 ; 32.75) : la forêt de collines
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.17 ; 32.75) : la rivière (infranchissable)
-- je n'arrive pas à atteindre récolter pierre (à 23.2 de lui depuis une heure) — vers (33.13 ; 24.18) : la montagne
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 20.6 de lui depuis une heure) — vers (45.24 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre affronter Renaud (chef de bande) (à 30.5 de lui depuis une heure) — vers (26.82 ; 63.84) : le quai
-- je n'arrive pas à atteindre affronter Renaud (chef de bande) (à 22.6 de lui depuis une heure) — vers (26.83 ; 63.98) : la mer (infranchissable)
-- je n'arrive pas à atteindre récolter pierre (à 66.5 de lui depuis une heure) — vers (102.02 ; 60.95) : l'herbe
-- je n'arrive pas à atteindre récolter herbes (à 31.0 de lui depuis une heure) — vers (102.02 ; 61.52) : l'herbe (4 fois)
-- je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.52) : l'herbe (7 fois)
-- je n'arrive pas à atteindre à la louée (plaines) (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.52) : l'herbe (3 fois)
-- je n'arrive pas à atteindre récolter herbes (à 31.1 de lui depuis une heure) — vers (102.02 ; 61.52) : l'herbe (2 fois)
-- je n'arrive pas à atteindre récolter herbes (à 30.9 de lui depuis une heure) — vers (102.02 ; 61.54) : l'herbe (2 fois)
-- je n'arrive pas à atteindre récolter herbes (à 31.0 de lui depuis une heure) — vers (102.02 ; 61.51) : l'herbe (2 fois)
-- je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe (14 fois)
-- je n'arrive pas à atteindre acheter à manger (Le moulin 3) (à 20.4 de lui depuis une heure) — vers (102.02 ; 61.52) : l'herbe
-- je n'arrive pas à atteindre acheter à manger (L'étal de Perrine) (à 7.8 de lui depuis une heure) — vers (102.02 ; 60.95) : l'herbe (5 fois)
-- je n'arrive pas à atteindre acheter à manger (L'étal de Perrine) (à 7.8 de lui depuis une heure) — vers (102.02 ; 61.52) : l'herbe
-- je n'arrive pas à atteindre acheter à manger (Le moulin 2) (à 19.6 de lui depuis une heure) — vers (102.02 ; 61.52) : l'herbe
-- je n'arrive pas à atteindre à la louée (plaines) (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe (4 fois)
-- je n'arrive pas à atteindre récolter pierre (à 66.6 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- je n'arrive pas à atteindre acheter à manger (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe (8 fois)
-- je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.40) : l'herbe
-- je n'arrive pas à atteindre acheter à manger (Le marché du comptoir) (à 48.6 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe (2 fois)
-- je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.29) : l'herbe
-- je n'arrive pas à atteindre récolter pierre (à 66.4 de lui depuis une heure) — vers (102.02 ; 61.40) : l'herbe
-- je n'arrive pas à atteindre acheter à manger (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.34) : l'herbe
-- je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.35) : l'herbe
-- je n'arrive pas à atteindre récolter herbes (à 30.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe (2 fois)
-- je n'arrive pas à atteindre acheter à manger (Le moulin 2) (à 19.7 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.34) : l'herbe (2 fois)
-- je n'arrive pas à atteindre acheter à manger (Le moulin 3) (à 20.4 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — sans raison visible
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre livrer Atelier de tissage (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
 
 <details><summary>Le journal (les 60 dernières lignes)</summary>
 
-- jour 10 · 7 h · 🐞 je n'arrive pas à atteindre à la louée (plaines) (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 10 · 9 h · 🐞 je n'arrive pas à atteindre acheter à manger (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 10 · 9 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 10 · 10 h · je parle à Aldric (son avis sur moi : 10)
-- jour 10 · 12 h · 🐞 je n'arrive pas à atteindre acheter à manger (L'étal de Perrine) (à 7.8 de lui depuis une heure) — vers (102.02 ; 60.95) : l'herbe
-- jour 10 · 12 h · 😕 2.0 h de marche pour acheter à manger (L'étal de Perrine)
-- jour 10 · 12 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 10 · 13 h · 🐞 je n'arrive pas à atteindre récolter pierre (à 66.4 de lui depuis une heure) — vers (102.02 ; 61.40) : l'herbe
-- jour 10 · 14 h · 🐞 je n'arrive pas à atteindre acheter à manger (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.34) : l'herbe
-- jour 10 · 14 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 10 · 15 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.35) : l'herbe
-- jour 10 · 20 h · 🐞 je n'arrive pas à atteindre acheter à manger (Le marché du comptoir) (à 48.6 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 10 · 20 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 10 · 21 h · 🍻 Béatrix trinque avec toi.
-- jour 10 · 21 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 10 · 22 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 11 · 0 h · — matin du jour 11 : 17 œufs d'or, faim 0, fatigue 60, sac : 1 arme
-- jour 11 · 0 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 11 · 1 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 11 · 2 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 11 · 4 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 11 · 5 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 11 · 6 h · 🐞 je n'arrive pas à atteindre à la louée (plaines) (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 11 · 8 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 11 · 9 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 30.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 11 · 10 h · 🐞 je n'arrive pas à atteindre acheter à manger (Le moulin 2) (à 19.7 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 11 · 10 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 11 · 10 h · je parle à Aldric (son avis sur moi : 10)
-- jour 11 · 12 h · 🐞 je n'arrive pas à atteindre acheter à manger (L'étal de Perrine) (à 7.8 de lui depuis une heure) — vers (102.02 ; 60.95) : l'herbe
-- jour 11 · 12 h · 😕 2.1 h de marche pour acheter à manger (L'étal de Perrine)
-- jour 11 · 12 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 11 · 13 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.34) : l'herbe
-- jour 11 · 18 h · 🐞 je n'arrive pas à atteindre acheter à manger (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 11 · 18 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 11 · 20 h · 🐞 je n'arrive pas à atteindre acheter à manger (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 11 · 20 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 11 · 22 h · 🍻 Béatrix trinque avec toi.
-- jour 11 · 23 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 12 · 1 h · — matin du jour 12 : 17 œufs d'or, faim 0, fatigue 60, sac : 1 arme
-- jour 12 · 1 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 12 · 2 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 12 · 3 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 12 · 4 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 12 · 5 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 12 · 6 h · 🐞 je n'arrive pas à atteindre à la louée (plaines) (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 12 · 8 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 12 · 9 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 30.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 12 · 10 h · 🐞 je n'arrive pas à atteindre acheter à manger (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 12 · 10 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 12 · 10 h · je parle à Aldric (son avis sur moi : 10)
-- jour 12 · 12 h · 🐞 je n'arrive pas à atteindre acheter à manger (L'étal de Perrine) (à 7.8 de lui depuis une heure) — vers (102.02 ; 60.95) : l'herbe
-- jour 12 · 12 h · 😕 2.1 h de marche pour acheter à manger (L'étal de Perrine)
-- jour 12 · 12 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 12 · 13 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.34) : l'herbe
-- jour 12 · 18 h · 🐞 je n'arrive pas à atteindre acheter à manger (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 12 · 18 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 12 · 20 h · 🐞 je n'arrive pas à atteindre acheter à manger (Le moulin 3) (à 20.4 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 12 · 20 h · 😕 j'ai faim (0) et je ne trouve rien à manger (17 œufs d'or)
-- jour 12 · 23 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 13 · 1 h · — matin du jour 13 : 17 œufs d'or, faim 0, fatigue 60, sac : 1 arme
+- jour 6 · 11 h · 😕 2.5 h de marche pour affronter Renaud (chef de bande)
+- jour 6 · 13 h · ⭐ Un haut fait : tu as vaincu un chef de bande.
+- jour 6 · 13 h · j'ai vaincu Renaud
+- jour 6 · 13 h · ⭐ un haut fait
+- jour 6 · 16 h · 😕 3.6 h de marche pour parler à Aldric
+- jour 6 · 16 h · Tu donnes 20 œufs d'or à Aldric.
+- jour 6 · 16 h · je parle à Aldric (son avis sur moi : 13)
+- jour 6 · 16 h · Tu fais la connaissance de Aldric de Plainval.
+- jour 6 · 18 h · 😕 2.0 h de marche pour récolter herbes
+- jour 7 · 4 h · — matin du jour 7 : 25 œufs d'or, faim 28, fatigue 100, sac : 16 herbes, 1 arme
+- jour 7 · 8 h · 😕 3.1 h de marche pour livrer Herboristerie
+- jour 7 · 8 h · 😕 Herboristerie est fermée : je ne peux pas livrer
+- jour 7 · 11 h · 😕 2.2 h de marche pour acheter à manger (Le marché du comptoir)
+- jour 7 · 11 h · 😕 Impossible : acheter poisson à Le marché du comptoir
+- jour 7 · 14 h · 😕 3.0 h de marche pour parler à Aldric
+- jour 7 · 14 h · je parle à Aldric (son avis sur moi : 15)
+- jour 7 · 15 h · j'achète 2 poisson (L'étal de Perrine)
+- jour 7 · 16 h · j'achète 1 pain (Le moulin 2)
+- jour 7 · 19 h · 😕 3.2 h de marche pour livrer Herboristerie
+- jour 7 · 19 h · je livre 15 herbes à Herboristerie (+15)
+- jour 7 · 19 h · je vends 1 herbes à Herboristerie (3 l'unité environ)
+- jour 8 · 5 h · — matin du jour 8 : 17 œufs d'or, faim 55, fatigue 100, sac : 1 arme
+- jour 8 · 7 h · Tu prends la commande : 15 herbes à livrer à Herboristerie avant la fin du jour 9 (2 œufs d'or pièce).
+- jour 8 · 9 h · 😕 Herboristerie est fermée : je ne peux pas livrer
+- jour 8 · 14 h · 😕 3.8 h de marche pour parler à Aldric
+- jour 8 · 14 h · je parle à Aldric (son avis sur moi : 18)
+- jour 8 · 18 h · 😕 3.9 h de marche pour livrer Herboristerie
+- jour 8 · 18 h · je livre 15 herbes à Herboristerie (+30)
+- jour 8 · 18 h · j'achète 3 poisson aux herbes (Herboristerie)
+- jour 9 · 2 h · — matin du jour 9 : 18 œufs d'or, faim 51, fatigue 100, sac : 2 herbes, 1 arme, 2 plat_poisson
+- jour 9 · 7 h · Tu prends la commande : 15 herbes à livrer à Herboristerie avant la fin du jour 10 (2 œufs d'or pièce).
+- jour 9 · 9 h · 😕 Herboristerie est fermée : je ne peux pas livrer
+- jour 9 · 14 h · 😕 3.8 h de marche pour parler à Aldric
+- jour 9 · 14 h · je parle à Aldric (son avis sur moi : 19)
+- jour 9 · 18 h · 😕 4.0 h de marche pour livrer Herboristerie
+- jour 9 · 18 h · je livre 15 herbes à Herboristerie (+30)
+- jour 10 · 2 h · — matin du jour 10 : 40 œufs d'or, faim 41, fatigue 100, sac : 4 herbes, 1 arme, 1 plat_poisson
+- jour 10 · 7 h · Tu prends la commande : 5 minerai de fer à livrer à La forge du quai avant la fin du jour 12 (24 œufs d'or pièce).
+- jour 10 · 7 h · 😕 récolter minerai de fer pour rien
+- jour 10 · 13 h · 😕 3.7 h de marche pour parler à Aldric
+- jour 10 · 13 h · je parle à Aldric (son avis sur moi : 19)
+- jour 10 · 18 h · 😕 4.9 h de marche pour récolter minerai de fer
+- jour 10 · 18 h · 😕 récolter minerai de fer pour rien
+- jour 11 · 3 h · — matin du jour 11 : 32 œufs d'or, faim 28, fatigue 100, sac : 4 herbes, 1 arme
+- jour 11 · 7 h · 😕 récolter minerai de fer pour rien
+- jour 11 · 10 h · 😕 2.8 h de marche pour acheter à manger (Atelier de tissage)
+- jour 11 · 10 h · 😕 Impossible : acheter mouton aux herbes à Atelier de tissage
+- jour 11 · 14 h · 😕 4.1 h de marche pour parler à Aldric
+- jour 11 · 14 h · je parle à Aldric (son avis sur moi : 18)
+- jour 11 · 15 h · j'achète 3 poisson (L'étal de Perrine)
+- jour 11 · 18 h · 😕 3.0 h de marche pour récolter minerai de fer
+- jour 11 · 18 h · 😕 récolter minerai de fer pour rien
+- jour 12 · 3 h · — matin du jour 12 : 8 œufs d'or, faim 35, fatigue 100, sac : 4 herbes, 1 arme, 1 minerai
+- jour 12 · 6 h · 😕 récolter minerai de fer pour rien
+- jour 12 · 8 h · j'achète 1 poisson (L'étal de Alan)
+- jour 12 · 9 h · 😕 récolter minerai de fer pour rien
+- jour 12 · 14 h · 😕 5.3 h de marche pour parler à Aldric
+- jour 12 · 14 h · je parle à Aldric (son avis sur moi : 18)
+- jour 13 · 0 h · Commande ratée : 5 minerai de fer pour La forge du quai (pas livrée avant la fin du jour 12).
+- jour 13 · 0 h · — matin du jour 13 : 1 œufs d'or, faim 13, fatigue 60, sac : 4 herbes, 1 arme, 2 minerai
 
 </details>
 
@@ -861,96 +793,257 @@
 
 **Ressentis**
 
-- « une épée » au jour 7, 17 h, après ~39 min de jeu.
-- « un haut fait » au jour 8, 13 h, après ~44 min de jeu.
-- Je n'ai pas atteint : « le roi m’apprécie », « chevalier », « marié à la famille royale », « roi » (en 12 jours, ~70 min de jeu).
-- Pendant 7 jours d'affilée, rien n'a avancé.
-- J'ai souvent eu faim (10 fois en 12 jours).
-- J'ai dormi par terre 33 nuits sur 55.
-- Je suis resté coincé 42 fois en marchant.
-- J'ai passé 70 % de mon temps à marcher.
+- « une épée » au jour 7, 10 h, après ~30 min de jeu.
+- « un haut fait » au jour 7, 12 h, après ~31 min de jeu.
+- Je n'ai pas atteint : « le roi m’apprécie », « chevalier », « marié à la famille royale », « roi » (en 12 jours, ~67 min de jeu).
+- Pendant 6 jours d'affilée, rien n'a avancé.
+- J'ai souvent eu faim (9 fois en 12 jours).
+- Je suis resté coincé 4 fois en marchant.
+- J'ai passé 74 % de mon temps à marcher.
+- Ce qui m'a le plus agacé : « Impossible : acheter poisson à Le marché du comptoir » (1 fois) ; « Impossible : Le marché du comptoir ne m'achète pas mes pierre » (1 fois) ; « Impossible : L'étal de Alan ne m'achète pas mes pierre » (1 fois).
 
 **Bugs**
 
-- je n'arrive pas à atteindre récolter pierre (à 0.1 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
-- je n'arrive pas à atteindre récolter pierre (à 0.7 de lui depuis une heure) — vers (54.85 ; 12.02) : la carrière
-- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (45.25 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre récolter herbes (à 15.7 de lui depuis une heure) — vers (45.25 ; 31.60) : la forêt de collines
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 18.9 de lui depuis une heure) — vers (42.18 ; 32.75) : la rivière (infranchissable)
-- je n'arrive pas à atteindre dormir à la taverne (à 3.2 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- je n'arrive pas à atteindre récolter minerai de fer (à 41.5 de lui depuis une heure) — vers (31.74 ; 62.14) : la mer (infranchissable)
-- je n'arrive pas à atteindre acheter à manger (Herboristerie) (à 6.5 de lui depuis une heure) — vers (60.65 ; 68.87) : la rivière (infranchissable)
-- je n'arrive pas à atteindre vendre herbes (Le marché du comptoir) (à 48.6 de lui depuis une heure) — vers (102.02 ; 60.95) : l'herbe
-- je n'arrive pas à atteindre vendre herbes (L'étal de Perrine) (à 7.8 de lui depuis une heure) — vers (102.02 ; 61.52) : l'herbe
-- je n'arrive pas à atteindre à la louée (plaines) (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe (4 fois)
-- je n'arrive pas à atteindre récolter herbes (à 30.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe (4 fois)
-- je n'arrive pas à atteindre vendre herbes (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe (13 fois)
-- je n'arrive pas à atteindre récolter herbes (à 31.1 de lui depuis une heure) — vers (102.02 ; 60.95) : l'herbe (4 fois)
-- je n'arrive pas à atteindre récolter herbes (à 31.0 de lui depuis une heure) — vers (102.02 ; 61.40) : l'herbe (4 fois)
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 65.5 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe (3 fois)
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — sans raison visible
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre acheter à manger (Herboristerie) (à 5.8 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 15.8 de lui depuis une heure) — vers (103.15 ; 65.87) : un bâtiment, dans Le château (la cour, l'intendance, le trésor)
 
 <details><summary>Le journal (les 60 dernières lignes)</summary>
 
-- jour 10 · 10 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 10 · 10 h · je parle à Aldric (son avis sur moi : 8)
-- jour 10 · 10 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 10 · 12 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 31.1 de lui depuis une heure) — vers (102.02 ; 60.95) : l'herbe
-- jour 10 · 12 h · 😕 2.0 h de marche pour récolter herbes
-- jour 10 · 12 h · 😕 personne n'achète mes herbes en ce moment
-- jour 10 · 12 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 10 · 15 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 10 · 16 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 31.0 de lui depuis une heure) — vers (102.02 ; 61.40) : l'herbe
-- jour 10 · 17 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 10 · 17 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 10 · 18 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 10 · 19 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 10 · 20 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 10 · 21 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 11 · 0 h · — matin du jour 11 : 1 œufs d'or, faim 0, fatigue 60, sac : 11 herbes, 1 arme
-- jour 11 · 0 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 11 · 3 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 11 · 6 h · 🐞 je n'arrive pas à atteindre à la louée (plaines) (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 11 · 8 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 11 · 9 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 30.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 11 · 10 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 11 · 10 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 11 · 10 h · je parle à Aldric (son avis sur moi : 10)
-- jour 11 · 10 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 11 · 12 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 31.1 de lui depuis une heure) — vers (102.02 ; 60.95) : l'herbe
-- jour 11 · 12 h · 😕 2.0 h de marche pour récolter herbes
-- jour 11 · 12 h · 😕 personne n'achète mes herbes en ce moment
-- jour 11 · 12 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 11 · 15 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 11 · 16 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 31.0 de lui depuis une heure) — vers (102.02 ; 61.40) : l'herbe
-- jour 11 · 17 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 11 · 17 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 11 · 18 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 11 · 19 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 11 · 20 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 11 · 21 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 12 · 0 h · — matin du jour 12 : 1 œufs d'or, faim 0, fatigue 60, sac : 11 herbes, 1 arme
-- jour 12 · 0 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 12 · 3 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 12 · 6 h · 🐞 je n'arrive pas à atteindre à la louée (plaines) (à 3.0 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
+- jour 6 · 15 h · je livre 2 bûche à La forge du quai (+8)
+- jour 6 · 16 h · j'achète 3 poisson aux herbes (Herboristerie)
+- jour 7 · 0 h · — matin du jour 7 : 62 œufs d'or, faim 53, fatigue 100, sac : 2 plat_poisson
+- jour 7 · 7 h · 😕 rien pour moi à la louée (port) : 1 commandes, 1 annonces
+- jour 7 · 9 h · je vends 6 herbes à L'étal de Alan (5 l'unité environ)
+- jour 7 · 10 h · j'achète épée (La forge du quai)
+- jour 7 · 10 h · ⭐ une épée
+- jour 7 · 12 h · ⭐ Un haut fait : tu as vaincu un chef de bande.
+- jour 7 · 12 h · j'ai vaincu Renaud
+- jour 7 · 12 h · ⭐ un haut fait
+- jour 7 · 16 h · 😕 3.9 h de marche pour parler à Aldric
+- jour 7 · 16 h · je parle à Aldric (son avis sur moi : 3)
+- jour 7 · 16 h · Tu fais la connaissance de Aldric de Plainval.
+- jour 7 · 20 h · 😕 4.0 h de marche pour vendre herbes (L'étal de Mahiet)
+- jour 8 · 4 h · — matin du jour 8 : 1 œufs d'or, faim 36, fatigue 100, sac : 1 plat_poisson, 2 herbes, 1 arme
+- jour 8 · 7 h · 😕 rien pour moi à la louée (montagnes) : 3 commandes, 1 annonces
+- jour 8 · 9 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 15.8 de lui depuis une heure) — vers (103.15 ; 65.87) : un bâtiment, dans Le château (la cour, l'intendance, le trésor)
+- jour 8 · 9 h · je vends 2 herbes à Atelier de tissage (2 l'unité environ)
+- jour 8 · 13 h · 😕 4.1 h de marche pour parler à Aldric
+- jour 8 · 13 h · je parle à Aldric (son avis sur moi : 6)
+- jour 8 · 15 h · 😕 2.0 h de marche pour récolter herbes
+- jour 8 · 18 h · je vends 8 herbes à L'étal de Alan (3 l'unité environ)
+- jour 9 · 2 h · — matin du jour 9 : 17 œufs d'or, faim 30, fatigue 100, sac : 1 arme
+- jour 9 · 7 h · Tu prends la commande : 2 bûche à livrer à La forge du quai avant la fin du jour 10 (3 œufs d'or pièce).
+- jour 9 · 10 h · 😕 Impossible : acheter poisson à Le marché du comptoir
+- jour 9 · 13 h · 😕 3.0 h de marche pour parler à Aldric
+- jour 9 · 13 h · je parle à Aldric (son avis sur moi : 8)
+- jour 9 · 14 h · j'achète 2 pain (Le moulin 2)
+- jour 9 · 19 h · 😕 3.6 h de marche pour livrer La forge du quai
+- jour 9 · 19 h · je livre 2 bûche à La forge du quai (+6)
+- jour 10 · 3 h · — matin du jour 10 : 7 œufs d'or, faim 29, fatigue 100, sac : 1 pain, 1 arme
+- jour 10 · 7 h · 😕 rien pour moi à la louée (port) : 2 commandes, 1 annonces
+- jour 10 · 11 h · 😕 3.2 h de marche pour récolter pierre
+- jour 10 · 14 h · 😕 3.1 h de marche pour vendre pierre (Le marché du comptoir)
+- jour 10 · 14 h · 😕 Impossible : Le marché du comptoir ne m'achète pas mes pierre
+- jour 10 · 17 h · 😕 3.0 h de marche pour parler à Aldric
+- jour 10 · 17 h · je parle à Aldric (son avis sur moi : 10)
+- jour 10 · 19 h · je vends 2 pierre à Atelier de l'outilleur (4 l'unité environ)
+- jour 11 · 3 h · — matin du jour 11 : 7 œufs d'or, faim 28, fatigue 100, sac : 1 arme
+- jour 11 · 7 h · 😕 rien pour moi à la louée (plaines) : 2 commandes, 0 annonces
+- jour 11 · 10 h · 😕 2.9 h de marche pour récolter pierre
+- jour 11 · 14 h · 😕 3.1 h de marche pour vendre pierre (L'étal de Alan)
+- jour 11 · 14 h · 😕 Impossible : L'étal de Alan ne m'achète pas mes pierre
+- jour 11 · 14 h · j'achète 1 poisson (L'étal de Alan)
+- jour 11 · 18 h · 😕 3.7 h de marche pour parler à Aldric
+- jour 11 · 19 h · 😕 Aldric bouge tout le temps : je n'arrive pas à l'approcher
+- jour 11 · 19 h · je vends 1 pierre à Atelier de l'outilleur (4 l'unité environ)
+- jour 11 · 20 h · 😕 j'ai faim (14) et je ne trouve rien à manger (3 œufs d'or)
+- jour 12 · 4 h · — matin du jour 12 : 1 œufs d'or, faim 2, fatigue 100, sac : 1 arme
+- jour 12 · 4 h · 😕 j'ai faim (2) et je ne trouve rien à manger (1 œufs d'or)
+- jour 12 · 5 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
+- jour 12 · 7 h · 😕 rien pour moi à la louée (plaines) : 2 commandes, 2 annonces
 - jour 12 · 8 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 12 · 9 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 30.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 12 · 10 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 65.5 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 12 · 10 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 12 · 10 h · je parle à Aldric (son avis sur moi : 10)
-- jour 12 · 10 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 12 · 12 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 31.1 de lui depuis une heure) — vers (102.02 ; 60.95) : l'herbe
-- jour 12 · 12 h · 😕 2.0 h de marche pour récolter herbes
-- jour 12 · 12 h · 😕 personne n'achète mes herbes en ce moment
+- jour 12 · 12 h · 😕 4.1 h de marche pour récolter pierre
+- jour 12 · 12 h · 😕 personne n'achète mes pierre en ce moment
 - jour 12 · 12 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 12 · 15 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 12 · 16 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 31.0 de lui depuis une heure) — vers (102.02 ; 61.40) : l'herbe
-- jour 12 · 17 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 12 · 17 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 12 · 18 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 12 · 19 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 12 · 20 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Perrine) (à 7.9 de lui depuis une heure) — vers (102.02 ; 61.39) : l'herbe
-- jour 12 · 21 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
-- jour 13 · 0 h · — matin du jour 13 : 1 œufs d'or, faim 0, fatigue 60, sac : 11 herbes, 1 arme
+- jour 12 · 18 h · 😕 6.1 h de marche pour parler à Aldric
+- jour 12 · 18 h · je parle à Aldric (son avis sur moi : 11)
+- jour 12 · 18 h · 😕 j'ai faim (0) et je ne trouve rien à manger (1 œufs d'or)
+- jour 13 · 1 h · — matin du jour 13 : 1 œufs d'or, faim 0, fatigue 60, sac : 1 pierre, 1 arme
+
+</details>
+
+## bandit → chef de bande (île 1)
+
+**Ressentis**
+
+- « bandit » au jour 6, 12 h, après ~32 min de jeu.
+- « une embuscade » au jour 8, 13 h, après ~46 min de jeu.
+- « chef de bande » au jour 8, 21 h, après ~49 min de jeu.
+- Je n'ai pas atteint : « sa part au coffre » (en 12 jours, ~75 min de jeu).
+- Pendant 6 jours d'affilée, rien n'a avancé.
+- J'ai souvent eu faim (8 fois en 12 jours).
+- Je suis resté coincé 7 fois en marchant.
+- J'ai passé 65 % de mon temps à marcher.
+
+**Bugs**
+
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — sans raison visible
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.0 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre livrer Atelier de tissage (à 17.9 de lui depuis une heure) — vers (33.20 ; 24.36) : l'herbe
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.6 de lui depuis une heure) — vers (33.13 ; 24.17) : la montagne
+
+<details><summary>Le journal (les 60 dernières lignes)</summary>
+
+- jour 5 · 20 h · 😕 La forge du quai est fermée
+- jour 6 · 6 h · — matin du jour 6 : 130 œufs d'or, faim 30, fatigue 100, sac : 1 plat_mouton
+- jour 6 · 6 h · 😕 La forge du quai est fermée
+- jour 6 · 8 h · j'achète épée (La forge du quai)
+- jour 6 · 12 h · 🗺 Tu découvres Le camp de la forêt : un lieu qu'aucun panneau n'indique (sur ta carte).
+- jour 6 · 12 h · Renaud : « Tu es des nôtres. » Ce que tu récoltes ou prends, tu le gardes, ou tu le mets au coffre (près du feu) ; le soir, chacun y prend sa part selon ses heures. Les jours d'embuscade, vers 8 h, reste près du camp. Pour dormir : une tente, une cabane ou une grotte du camp (N).
+- jour 6 · 12 h · ⭐ bandit
+- jour 6 · 18 h · Ta journée est finie : ta part t'attend (le coffre de la bande (Le camp de la forêt), 4 h).
+- jour 7 · 2 h · — matin du jour 7 : 47 œufs d'or, faim 31, fatigue 85, sac : 1 arme
+- jour 7 · 18 h · Ta journée est finie : ta part t'attend (le coffre de la bande (Le camp de la forêt), 13 h).
+- jour 7 · 20 h · 😕 2.1 h de marche pour acheter à manger (Herboristerie)
+- jour 7 · 20 h · 😕 Herboristerie a fermé quand je suis arrivé
+- jour 7 · 20 h · 😕 j'ai faim (1) et je ne trouve rien à manger (47 œufs d'or)
+- jour 7 · 23 h · 😕 3.2 h de marche pour dormir dans ma tente
+- jour 8 · 6 h · — matin du jour 8 : 47 œufs d'or, faim 0, fatigue 85, sac : 1 arme
+- jour 8 · 6 h · 😕 j'ai faim (0) et je ne trouve rien à manger (47 œufs d'or)
+- jour 8 · 8 h · ⭐ on vient me trouver (embuscade) : Tu es de la partie : suis Renaud (Embuscade des ronces).
+- jour 8 · 10 h · 🗡 La bande part : suis Renaud, et cache-toi dans ton buisson (Embuscade des ronces, marqué sur ta carte).
+- jour 8 · 11 h · 😕 Renaud bouge tout le temps : je n'arrive pas à l'approcher
+- jour 8 · 13 h · ⭐ une embuscade
+- jour 8 · 15 h · 🗡 Personne n'est venu : la bande rentre au camp.
+- jour 8 · 17 h · 😕 2.4 h de marche pour acheter à manger (Le marché du comptoir)
+- jour 8 · 17 h · j'achète 3 poisson (Le marché du comptoir)
+- jour 8 · 18 h · Ta journée est finie : ta part t'attend (le coffre de la bande (Le camp de la forêt), 16 h).
+- jour 8 · 19 h · 😕 2.2 h de marche pour défier Renaud
+- jour 8 · 21 h · ⚔ Renaud relève le défi ! (Espace : frapper) Qui tombe a perdu.
+- jour 8 · 21 h · ⭐ Un haut fait : tu as vaincu un chef de bande.
+- jour 8 · 21 h · j'ai battu Renaud : je suis le chef
+- jour 8 · 21 h · ⭐ chef de bande
+- jour 8 · 23 h · 😕 Le marché du comptoir a fermé quand je suis arrivé
+- jour 9 · 7 h · — matin du jour 9 : 20 œufs d'or, faim 21, fatigue 85, sac : 1 arme
+- jour 9 · 9 h · 😕 Le marché du comptoir a fermé quand je suis arrivé
+- jour 9 · 12 h · 😕 Le moulin 3 a fermé quand je suis arrivé
+- jour 9 · 12 h · 😕 j'ai faim (14) et je ne trouve rien à manger (20 œufs d'or)
+- jour 9 · 15 h · 😕 2.8 h de marche pour à mon poste (le camp (Le camp de la forêt))
+- jour 9 · 18 h · Ta journée est finie : ta part t'attend (le coffre de la bande (Le camp de la forêt), 19 h).
+- jour 9 · 19 h · j'achète 2 poisson aux herbes (Herboristerie)
+- jour 9 · 21 h · 😕 2.2 h de marche pour au coffre de la bande
+- jour 10 · 4 h · — matin du jour 10 : 2 œufs d'or, faim 46, fatigue 85, sac : 1 arme
+- jour 10 · 18 h · Ta journée est finie : ta part t'attend (le coffre de la bande (Le camp de la forêt), 28 h).
+- jour 11 · 0 h · — matin du jour 11 : 2 œufs d'or, faim 14, fatigue 85, sac : 1 arme
+- jour 11 · 0 h · 😕 j'ai faim (14) et je ne trouve rien à manger (2 œufs d'or)
+- jour 11 · 1 h · 😕 j'ai faim (12) et je ne trouve rien à manger (2 œufs d'or)
+- jour 11 · 2 h · 😕 j'ai faim (10) et je ne trouve rien à manger (2 œufs d'or)
+- jour 11 · 3 h · 😕 j'ai faim (9) et je ne trouve rien à manger (2 œufs d'or)
+- jour 11 · 4 h · 😕 j'ai faim (7) et je ne trouve rien à manger (2 œufs d'or)
+- jour 11 · 5 h · 😕 j'ai faim (5) et je ne trouve rien à manger (2 œufs d'or)
+- jour 11 · 18 h · Ta journée est finie : ta part t'attend (le coffre de la bande (Le camp de la forêt), 37 h).
+- jour 11 · 18 h · 🍻 Bertrade trinque avec toi.
+- jour 11 · 18 h · 😕 j'ai faim (0) et je ne trouve rien à manger (2 œufs d'or)
+- jour 12 · 1 h · — matin du jour 12 : 2 œufs d'or, faim 0, fatigue 85, sac : 1 arme
+- jour 12 · 1 h · 😕 j'ai faim (0) et je ne trouve rien à manger (2 œufs d'or)
+- jour 12 · 4 h · 😕 j'ai faim (0) et je ne trouve rien à manger (2 œufs d'or)
+- jour 12 · 18 h · Ta journée est finie : ta part t'attend (le coffre de la bande (Le camp de la forêt), 46 h).
+- jour 12 · 18 h · 🍻 Bertrade trinque avec toi.
+- jour 12 · 18 h · 😕 j'ai faim (0) et je ne trouve rien à manger (2 œufs d'or)
+- jour 12 · 19 h · 🍻 Bertrade trinque avec toi.
+- jour 12 · 20 h · 😕 2.2 h de marche pour au coffre de la bande
+- jour 12 · 21 h · 😕 j'ai faim (0) et je ne trouve rien à manger (2 œufs d'or)
+- jour 13 · 3 h · — matin du jour 13 : 2 œufs d'or, faim 0, fatigue 85, sac : 1 arme
+
+</details>
+
+## bandit → chef de bande (île 2)
+
+**Ressentis**
+
+- « bandit » au jour 6, 16 h, après ~26 min de jeu.
+- « sa part au coffre » au jour 6, 19 h, après ~28 min de jeu.
+- Je n'ai pas atteint : « une embuscade », « chef de bande » (en 12 jours, ~62 min de jeu).
+- Pendant 6 jours d'affilée, rien n'a avancé.
+- J'ai souvent eu faim (16 fois en 12 jours).
+- J'ai dormi par terre 20 nuits sur 37.
+- Je suis resté coincé 5 fois en marchant.
+
+**Bugs**
+
+- je n'arrive pas à atteindre récolter herbes (à 15.6 de lui depuis une heure) — sans raison visible
+- je n'arrive pas à atteindre récolter herbes (à 15.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre acheter à manger (Herboristerie) (à 5.8 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre acheter à manger (Herboristerie) (à 6.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- je n'arrive pas à atteindre demander à Gondebaud à rejoindre sa bande (à 4.2 de lui depuis une heure) — vers (63.38 ; 26.63) : la roche (infranchissable)
+
+<details><summary>Le journal (les 60 dernières lignes)</summary>
+
+- jour 5 · 5 h · 😕 récolter minerai de fer pour rien
+- jour 5 · 5 h · 😕 j'ai faim (1) et je ne trouve rien à manger (0 œufs d'or)
+- jour 5 · 6 h · 😕 récolter minerai de fer pour rien
+- jour 5 · 6 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 5 · 6 h · 😕 récolter minerai de fer pour rien
+- jour 5 · 6 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 5 · 10 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 5 · 10 h · 😕 récolter minerai de fer pour rien
+- jour 5 · 10 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 5 · 11 h · 😕 récolter minerai de fer pour rien
+- jour 5 · 11 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 5 · 11 h · 😕 récolter minerai de fer pour rien
+- jour 5 · 11 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 5 · 12 h · 😕 récolter minerai de fer pour rien
+- jour 5 · 12 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 5 · 15 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 5 · 15 h · 😕 récolter minerai de fer pour rien
+- jour 5 · 15 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 5 · 17 h · je livre 5 minerai de fer à La forge du quai (+100)
+- jour 5 · 18 h · 🐞 je n'arrive pas à atteindre acheter à manger (Herboristerie) (à 5.8 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- jour 5 · 18 h · 😕 j'ai faim (0) et je ne trouve rien à manger (100 œufs d'or)
+- jour 5 · 19 h · j'achète épée (La forge du quai)
+- jour 5 · 20 h · 🐞 je n'arrive pas à atteindre acheter à manger (Herboristerie) (à 6.5 de lui depuis une heure) — vers (33.24 ; 24.37) : l'herbe
+- jour 5 · 20 h · 😕 j'ai faim (0) et je ne trouve rien à manger (26 œufs d'or)
+- jour 6 · 3 h · — matin du jour 6 : 24 œufs d'or, faim 0, fatigue 100, sac : 1 arme
+- jour 6 · 3 h · 😕 j'ai faim (0) et je ne trouve rien à manger (24 œufs d'or)
+- jour 6 · 4 h · 😕 j'ai faim (0) et je ne trouve rien à manger (22 œufs d'or)
+- jour 6 · 5 h · 😕 j'ai faim (0) et je ne trouve rien à manger (20 œufs d'or)
+- jour 6 · 7 h · 🗺 Tu découvres Le camp du lac : un lieu qu'aucun panneau n'indique (sur ta carte).
+- jour 6 · 8 h · 😕 2.5 h de marche pour demander à Ursule à rejoindre sa bande
+- jour 6 · 11 h · 😕 des bandits m'arrêtent (péage 10) : Tu paies 10 œufs d'or. Les bandits te laissent passer.
+- jour 6 · 13 h · j'achète 3 viande de mouton (Atelier de tissage)
+- jour 6 · 14 h · 🗺 Tu découvres le Pays de Dun : un lieu qu'aucun panneau n'indique (sur ta carte).
+- jour 6 · 16 h · 🐞 je n'arrive pas à atteindre demander à Gondebaud à rejoindre sa bande (à 4.2 de lui depuis une heure) — vers (63.38 ; 26.63) : la roche (infranchissable)
+- jour 6 · 16 h · 😕 3.0 h de marche pour demander à Gondebaud à rejoindre sa bande
+- jour 6 · 16 h · Gondebaud : « Tu es des nôtres. » Ce que tu récoltes ou prends, tu le gardes, ou tu le mets au coffre (près du feu) ; le soir, chacun y prend sa part selon ses heures. Les jours d'embuscade, vers 8 h, reste près du camp. Pour dormir : une tente, une cabane ou une grotte du camp (N).
+- jour 6 · 16 h · ⭐ bandit
+- jour 6 · 18 h · Ta journée est finie : ta part t'attend (le coffre de la bande (le Pays de Dun), 1 h).
+- jour 6 · 19 h · Tu prends 2 viandes de mouton (le coffre de la bande (le Pays de Dun)).
+- jour 6 · 19 h · Tu prends ta part : 2 œufs d'or, pour 1 heure (le coffre de la bande (le Pays de Dun)).
+- jour 6 · 19 h · ⭐ sa part au coffre
+- jour 7 · 2 h · — matin du jour 7 : 3 œufs d'or, faim 38, fatigue 85, sac : 1 arme, 2 mouton
+- jour 7 · 18 h · Ta journée est finie : ta part t'attend (le coffre de la bande (le Pays de Dun), 9 h).
+- jour 7 · 23 h · Tu prends 2 viandes de mouton (le coffre de la bande (le Pays de Dun)).
+- jour 8 · 0 h · — matin du jour 8 : 3 œufs d'or, faim 41, fatigue 85, sac : 1 arme, 2 mouton
+- jour 8 · 18 h · Ta journée est finie : ta part t'attend (le coffre de la bande (le Pays de Dun), 18 h).
+- jour 8 · 23 h · Tu prends 2 viandes de mouton (le coffre de la bande (le Pays de Dun)).
+- jour 9 · 0 h · — matin du jour 9 : 3 œufs d'or, faim 41, fatigue 85, sac : 1 arme, 2 mouton
+- jour 9 · 18 h · Ta journée est finie : ta part t'attend (le coffre de la bande (le Pays de Dun), 27 h).
+- jour 9 · 23 h · Tu prends 2 viandes de mouton (le coffre de la bande (le Pays de Dun)).
+- jour 10 · 0 h · — matin du jour 10 : 3 œufs d'or, faim 41, fatigue 85, sac : 1 arme, 2 mouton
+- jour 10 · 18 h · Ta journée est finie : ta part t'attend (le coffre de la bande (le Pays de Dun), 36 h).
+- jour 10 · 23 h · Tu prends 2 viandes de mouton (le coffre de la bande (le Pays de Dun)).
+- jour 11 · 0 h · — matin du jour 11 : 3 œufs d'or, faim 41, fatigue 85, sac : 1 arme, 2 mouton
+- jour 11 · 18 h · Ta journée est finie : ta part t'attend (le coffre de la bande (le Pays de Dun), 45 h).
+- jour 11 · 23 h · Tu prends 2 viandes de mouton (le coffre de la bande (le Pays de Dun)).
+- jour 12 · 0 h · — matin du jour 12 : 3 œufs d'or, faim 41, fatigue 85, sac : 1 arme, 2 mouton
+- jour 12 · 18 h · Ta journée est finie : ta part t'attend (le coffre de la bande (le Pays de Dun), 54 h).
+- jour 12 · 23 h · Tu prends 2 viandes de mouton (le coffre de la bande (le Pays de Dun)).
+- jour 13 · 0 h · — matin du jour 13 : 3 œufs d'or, faim 41, fatigue 85, sac : 1 arme, 2 mouton
 
 </details>
 
@@ -958,59 +1051,31 @@
 
 **Ressentis**
 
-- « la poule volée » au jour 2, 6 h, après ~8 min de jeu.
-- « la poule vendue » au jour 3, 9 h, après ~16 min de jeu.
-- J'ai souvent eu faim (2 fois en 2 jours).
-- J'ai dormi par terre 3 nuits sur 4.
-- Je suis resté coincé 15 fois en marchant.
-- J'ai passé 78 % de mon temps à marcher.
+- « la poule volée » au jour 2, 6 h, après ~7 min de jeu.
+- « la poule vendue » au jour 2, 6 h, après ~7 min de jeu.
+- J'ai souvent eu faim (1 fois en 1 jours).
+- Je suis resté coincé 1 fois en marchant.
+- J'ai passé 100 % de mon temps à marcher.
 
 **Bugs**
 
-- je n'arrive pas à atteindre récolter pierre (à 0.1 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
-- je n'arrive pas à atteindre voler la poule à Morgane (à 0.5 de lui depuis une heure) — vers (19.75 ; 63.37) : un bâtiment (porte fermée pour moi), dans Le palais flottant (la reine, la cour, l'intendance, le trésor)
-- je n'arrive pas à atteindre vendre la poule au roi Aldric (à 77.6 de lui depuis une heure) — vers (25.58 ; 63.26) : la mer (infranchissable)
-- je n'arrive pas à atteindre vendre la poule au roi Aldric (à 78.2 de lui depuis une heure) — vers (25.58 ; 63.53) : la mer (infranchissable)
-- je n'arrive pas à atteindre vendre la poule au roi Aldric (à 78.2 de lui depuis une heure) — vers (25.56 ; 63.53) : la mer (infranchissable) (3 fois)
-- je n'arrive pas à atteindre vendre la poule au roi Aldric (à 78.2 de lui depuis une heure) — vers (25.57 ; 63.53) : la mer (infranchissable)
-- je n'arrive pas à atteindre vendre la poule au roi Aldric (à 77.6 de lui depuis une heure) — vers (25.56 ; 63.53) : la mer (infranchissable)
-- je n'arrive pas à atteindre dormir à la taverne (à 3.7 de lui depuis une heure) — vers (25.58 ; 63.54) : la mer (infranchissable)
-- je n'arrive pas à atteindre vendre la poule au roi Aldric (à 63.3 de lui depuis une heure) — vers (25.58 ; 63.53) : la mer (infranchissable)
-- bloqué en allant dormir à la taverne : coincé à (x ; y), Royaume portuaire — vers (25.58 ; 63.53) : la mer (infranchissable)
-- je n'arrive pas à atteindre dormir à la taverne (à 3.7 de lui depuis une heure) — vers (25.58 ; 63.53) : la mer (infranchissable)
+- je n'arrive pas à atteindre voler la poule à Morgane (à 0.6 de lui depuis une heure) — vers (19.75 ; 63.38) : un bâtiment (porte fermée pour moi), dans Le palais flottant (la reine, la cour, l'intendance, le trésor)
 
 <details><summary>Le journal (les 60 dernières lignes)</summary>
 
 - jour 1 · 7 h · Tu prends la commande : 2 bûche à livrer à Atelier de l'outilleur avant la fin du jour 3 (2 œufs d'or pièce).
 - jour 1 · 7 h · — matin du jour 1 : 0 œufs d'or, faim 78, fatigue 95, sac : 2 pain
 - jour 1 · 9 h · je livre 2 bûche à Atelier de l'outilleur (+4)
-- jour 1 · 16 h · 🐞 je n'arrive pas à atteindre récolter pierre (à 0.1 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
-- jour 1 · 16 h · 😕 4.0 h de marche pour récolter pierre
-- jour 1 · 17 h · je vends 8 herbes à L'étal de Mahiet (2 l'unité environ)
-- jour 2 · 5 h · 🐞 je n'arrive pas à atteindre voler la poule à Morgane (à 0.5 de lui depuis une heure) — vers (19.75 ; 63.37) : un bâtiment (porte fermée pour moi), dans Le palais flottant (la reine, la cour, l'intendance, le trésor)
-- jour 2 · 5 h · 😕 6.1 h de marche pour voler la poule à Morgane
-- jour 2 · 5 h · — matin du jour 2 : 10 œufs d'or, faim 41, fatigue 72, sac : 2 pain
+- jour 1 · 15 h · 😕 2.9 h de marche pour récolter pierre
+- jour 1 · 16 h · je vends 8 herbes à L'étal de Mahiet (2 l'unité environ)
+- jour 1 · 16 h · je vends 1 pierre à L'étal de Mahiet (6 l'unité environ)
+- jour 2 · 4 h · 🐞 je n'arrive pas à atteindre voler la poule à Morgane (à 0.6 de lui depuis une heure) — vers (19.75 ; 63.38) : un bâtiment (porte fermée pour moi), dans Le palais flottant (la reine, la cour, l'intendance, le trésor)
+- jour 2 · 4 h · 😕 5.1 h de marche pour voler la poule à Morgane
+- jour 2 · 5 h · — matin du jour 2 : 15 œufs d'or, faim 42, fatigue 77, sac : 2 pain
 - jour 2 · 6 h · Tu prends la poule ! Elle pondra pour toi chaque matin… mais on va la chercher. Personne ne t'a vu.
 - jour 2 · 6 h · ⭐ la poule volée
-- jour 2 · 8 h · 🐞 je n'arrive pas à atteindre vendre la poule au roi Aldric (à 77.6 de lui depuis une heure) — vers (25.58 ; 63.26) : la mer (infranchissable)
-- jour 2 · 8 h · 😕 2.0 h de marche pour vendre la poule au roi Aldric
-- jour 2 · 9 h · 🐞 je n'arrive pas à atteindre vendre la poule au roi Aldric (à 78.2 de lui depuis une heure) — vers (25.58 ; 63.53) : la mer (infranchissable)
-- jour 2 · 10 h · 🐞 je n'arrive pas à atteindre vendre la poule au roi Aldric (à 78.2 de lui depuis une heure) — vers (25.56 ; 63.53) : la mer (infranchissable)
-- jour 2 · 11 h · 🐞 je n'arrive pas à atteindre vendre la poule au roi Aldric (à 78.2 de lui depuis une heure) — vers (25.57 ; 63.53) : la mer (infranchissable)
-- jour 2 · 13 h · 🐞 je n'arrive pas à atteindre vendre la poule au roi Aldric (à 77.6 de lui depuis une heure) — vers (25.56 ; 63.53) : la mer (infranchissable)
-- jour 2 · 14 h · 🐞 je n'arrive pas à atteindre vendre la poule au roi Aldric (à 78.2 de lui depuis une heure) — vers (25.56 ; 63.53) : la mer (infranchissable)
-- jour 2 · 16 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.7 de lui depuis une heure) — vers (25.58 ; 63.54) : la mer (infranchissable)
-- jour 2 · 21 h · 🐞 je n'arrive pas à atteindre vendre la poule au roi Aldric (à 63.3 de lui depuis une heure) — vers (25.58 ; 63.53) : la mer (infranchissable)
-- jour 2 · 21 h · 😕 2.4 h de marche pour vendre la poule au roi Aldric
-- jour 3 · 1 h · 🐞 bloqué en allant dormir à la taverne : coincé à (25.4 ; 63.5), Royaume portuaire — vers (25.58 ; 63.53) : la mer (infranchissable)
-- jour 3 · 1 h · 😕 3.4 h de marche pour dormir à la taverne
-- jour 3 · 4 h · — matin du jour 3 : 10 œufs d'or, faim 43, fatigue 60, sac : 1 pain, 1 poule
-- jour 3 · 6 h · 🐔 La poule a pondu : +60 œufs d'or.
-- jour 3 · 6 h · 🐞 je n'arrive pas à atteindre dormir à la taverne (à 3.7 de lui depuis une heure) — vers (25.58 ; 63.53) : la mer (infranchissable)
-- jour 3 · 6 h · 😕 2.5 h de marche pour dormir à la taverne
-- jour 3 · 8 h · 🐞 je n'arrive pas à atteindre vendre la poule au roi Aldric (à 78.2 de lui depuis une heure) — vers (25.56 ; 63.53) : la mer (infranchissable)
-- jour 3 · 9 h · Tu vends la poule au roi Morgane : 273 œufs d'or.
-- jour 3 · 9 h · ⭐ la poule vendue
+- jour 2 · 6 h · Tu vends la poule au roi Morgane : 478 œufs d'or.
+- jour 2 · 6 h · ⭐ la poule vendue
 
 </details>
 
@@ -1018,95 +1083,96 @@
 
 **Ressentis**
 
-- « la poule volée » au jour 10, 9 h, après ~66 min de jeu.
-- « la poule vendue » au jour 10, 12 h, après ~66 min de jeu.
-- Pendant 9 jours d'affilée, rien n'a avancé.
-- J'ai dormi par terre 14 nuits sur 15.
-- Je suis resté coincé 29 fois en marchant.
-- Un garde m'a arrêté 12 fois.
+- « la poule volée » au jour 5, 2 h, après ~29 min de jeu.
+- Je n'ai pas atteint : « la poule vendue » (en 9 jours, ~60 min de jeu).
+- Pendant 5 jours d'affilée, rien n'a avancé.
+- J'ai dormi par terre 12 nuits sur 14.
+- Je suis resté coincé 36 fois en marchant.
+- Un garde m'a arrêté 9 fois.
 - J'ai été assommé 1 fois.
-- J'ai passé 75 % de mon temps à marcher.
+- J'ai passé 111 % de mon temps à marcher.
+- Je suis mort.
 
 **Bugs**
 
-- je n'arrive pas à atteindre récolter pierre (à 0.1 de lui depuis une heure) — vers (58.05 ; 11.75) : la carrière
-- je n'arrive pas à atteindre voler la poule à Bohémond (à 1.1 de lui depuis une heure) — vers (50.15 ; 10.23) : un bâtiment (porte fermée pour moi), dans La salle du trône (2 fois)
-- je n'arrive pas à atteindre voler la poule à Bohémond (à 1.1 de lui depuis une heure) — vers (50.15 ; 10.23) : un bâtiment, dans La salle du trône (8 fois)
-- je n'arrive pas à atteindre voler la poule à Bohémond (à 0.8 de lui depuis une heure) — vers (50.10 ; 10.09) : un bâtiment (porte fermée pour moi), dans La salle du trône
-- je n'arrive pas à atteindre voler la poule à Bohémond (à 0.8 de lui depuis une heure) — vers (50.15 ; 10.22) : un bâtiment, dans La salle du trône (2 fois)
-- je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (50.15 ; 10.22) : un bâtiment, dans La salle du trône
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 18.9 de lui depuis une heure) — vers (42.18 ; 32.75) : la rivière (infranchissable)
-- je n'arrive pas à atteindre voler la poule à Bohémond (à 1.1 de lui depuis une heure) — vers (50.18 ; 10.23) : un bâtiment (porte fermée pour moi), dans La salle du trône
-- je n'arrive pas à atteindre voler la poule à Bohémond (à 1.1 de lui depuis une heure) — vers (50.18 ; 10.23) : un bâtiment, dans La salle du trône (4 fois)
-- je n'arrive pas à atteindre voler la poule à Bohémond (à 1.1 de lui depuis une heure) — vers (50.18 ; 10.22) : un bâtiment, dans La salle du trône
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 18.9 de lui depuis une heure) — vers (42.19 ; 32.75) : la rivière (infranchissable)
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 18.9 de lui depuis une heure) — vers (42.17 ; 32.75) : la forêt de collines
-- je n'arrive pas à atteindre voler la poule à Bohémond (à 0.8 de lui depuis une heure) — vers (50.25 ; 10.22) : un bâtiment (porte fermée pour moi), dans La salle du trône
-- je n'arrive pas à atteindre voler la poule à Bohémond (à 0.7 de lui depuis une heure) — vers (50.15 ; 10.22) : un bâtiment, dans La salle du trône (2 fois)
-- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.19 ; 32.75) : la forêt de collines
-- je n'arrive pas à atteindre voler la poule à Bohémond (à 1.1 de lui depuis une heure) — vers (50.15 ; 10.22) : un bâtiment, dans La salle du trône
+- je n'arrive pas à atteindre voler la poule à Bohémond (à 1.1 de lui depuis une heure) — vers (50.15 ; 10.23) : un bâtiment (porte fermée pour moi), dans La salle du trône
+- je n'arrive pas à atteindre voler la poule à Bohémond (à 1.1 de lui depuis une heure) — vers (50.15 ; 10.23) : un bâtiment, dans La salle du trône (3 fois)
+- je n'arrive pas à atteindre récolter herbes (à 15.9 de lui depuis une heure) — vers (50.15 ; 10.23) : un bâtiment, dans La salle du trône
+- je n'arrive pas à atteindre voler la poule à Bohémond (à 0.7 de lui depuis une heure) — vers (50.15 ; 10.22) : un bâtiment (porte fermée pour moi), dans La salle du trône
+- je n'arrive pas à atteindre voler la poule à Bohémond (à 0.7 de lui depuis une heure) — vers (50.15 ; 10.22) : un bâtiment, dans La salle du trône
+- je n'arrive pas à atteindre voler la poule à Bohémond (à 0.8 de lui depuis une heure) — vers (50.15 ; 10.23) : un bâtiment, dans La salle du trône
+- je n'arrive pas à atteindre vendre herbes (Atelier de tissage) (à 17.9 de lui depuis une heure) — vers (50.15 ; 10.23) : un bâtiment, dans La salle du trône
+- je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.6 de lui depuis une heure) — vers (48.77 ; 14.17) : un pont
+- je n'arrive pas à atteindre voler la poule à Bohémond (à 22.6 de lui depuis une heure) — vers (33.13 ; 24.18) : la montagne
+- je n'arrive pas à atteindre récolter herbes (à 15.8 de lui depuis une heure) — vers (33.13 ; 24.18) : la montagne
+- je n'arrive pas à atteindre voler la poule à Bohémond (à 0.8 de lui depuis une heure) — vers (50.25 ; 10.23) : un bâtiment, dans La salle du trône
+- je n'arrive pas à atteindre récolter herbes (à 16.3 de lui depuis une heure) — vers (50.25 ; 10.23) : un bâtiment, dans La salle du trône
+- je n'arrive pas à atteindre voler la poule à Bohémond (à 7.7 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue » (4 fois)
+- je n'arrive pas à atteindre la porte de La salle du trône (à 6.8 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue » (6 fois)
+- je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue » (9 fois)
+- je n'arrive pas à atteindre voler la poule à Bohémond (à 7.5 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue » (3 fois)
 
 <details><summary>Le journal (les 60 dernières lignes)</summary>
 
-- jour 7 · 6 h · ★ Le garde Foulque sait ce que tu as fait (un vol) : tu es recherché dans le royaume (montagnes).
-- jour 7 · 7 h · 🔓 La porte cède : elle est ouverte pour un moment.
-- jour 7 · 7 h · 😕 un garde me somme de me rendre : Tu te rends. On te prend tout ce que tu portais : tes affaires (au coffre des saisies de la caserne). Tu n'es plus recherché ici.
-- jour 7 · 8 h · Tu crochètes la porte (Maison Fuseau)… Quelqu'un t'a entendu !
-- jour 7 · 8 h · ★ Le garde Clotilde sait ce que tu as fait (un vol) : tu es recherché dans le royaume (montagnes).
-- jour 7 · 8 h · 🔓 La porte cède : elle est ouverte pour un moment.
-- jour 7 · 8 h · 😕 un garde me somme de me rendre : Tu te rends. On te prend tout ce que tu portais. Tu n'es plus recherché ici.
-- jour 7 · 8 h · Tu crochètes la porte (Maison Martelot)… Quelqu'un t'a entendu !
-- jour 7 · 8 h · ★ Le garde Manfred sait ce que tu as fait (un vol) : tu es recherché dans le royaume (montagnes).
-- jour 7 · 9 h · 🔓 La porte cède : elle est ouverte pour un moment.
-- jour 7 · 9 h · 😕 un garde me somme de me rendre : Tu te rends. On te prend tout ce que tu portais. Tu n'es plus recherché ici.
-- jour 7 · 9 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
-- jour 7 · 13 h · ⚔ Hugo Ferrand (plaines) prend le chef de bande Renaud Brisebois.
-- jour 7 · 13 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
-- jour 7 · 16 h · 😕 3.4 h de marche pour récolter herbes
-- jour 7 · 17 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 18.9 de lui depuis une heure) — vers (42.17 ; 32.75) : la forêt de collines
+- jour 7 · 7 h · 😕 Bohémond bouge tout le temps : je n'arrive pas à l'approcher
+- jour 7 · 7 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 7 · 8 h · 😕 rien pour moi à la louée (montagnes) : 3 commandes, 1 annonces
+- jour 7 · 8 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 7 · 9 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.3 de lui depuis une heure) — vers (50.25 ; 10.23) : un bâtiment, dans La salle du trône
+- jour 7 · 9 h · je vends 1 herbes à Atelier de tissage (3 l'unité environ)
+- jour 7 · 9 h · 😕 j'ai faim (0) et je ne trouve rien à manger (2 œufs d'or)
 - jour 7 · 17 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
-- jour 8 · 0 h · 😕 7.0 h de marche pour dormir près de la taverne
-- jour 8 · 5 h · — matin du jour 8 : 0 œufs d'or, faim 0, fatigue 60, sac : 2 herbes
-- jour 8 · 5 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
-- jour 8 · 7 h · 😕 rien pour moi à la louée (plaines) : 5 commandes, 1 annonces
+- jour 7 · 20 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 7 · 23 h · 🐞 je n'arrive pas à atteindre voler la poule à Bohémond (à 7.7 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 8 · 0 h · 🐞 je n'arrive pas à atteindre la porte de La salle du trône (à 6.8 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 8 · 0 h · — matin du jour 8 : 0 œufs d'or, faim 0, fatigue 71, sac : vide
+- jour 8 · 0 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 8 · 1 h · 🐞 je n'arrive pas à atteindre voler la poule à Bohémond (à 7.7 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 8 · 2 h · 🐞 je n'arrive pas à atteindre la porte de La salle du trône (à 6.8 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 8 · 2 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 8 · 3 h · 🐞 je n'arrive pas à atteindre voler la poule à Bohémond (à 7.7 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 8 · 3 h · Un monstre t'assomme. Tu reviens à toi un peu plus tard.
+- jour 8 · 3 h · 😕 assommé
+- jour 8 · 4 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 8 · 5 h · 🐞 je n'arrive pas à atteindre voler la poule à Bohémond (à 7.7 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 8 · 6 h · 🐞 je n'arrive pas à atteindre la porte de La salle du trône (à 6.8 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 8 · 6 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 8 · 7 h · 😕 rien pour moi à la louée (montagnes) : 3 commandes, 1 annonces
 - jour 8 · 8 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
-- jour 8 · 12 h · je vends 4 herbes à L'étal de Perrine (5 l'unité environ)
-- jour 8 · 13 h · j'achète 3 pain (Le moulin 3)
-- jour 9 · 3 h · 🐞 je n'arrive pas à atteindre voler la poule à Bohémond (à 0.8 de lui depuis une heure) — vers (50.25 ; 10.22) : un bâtiment (porte fermée pour moi), dans La salle du trône
-- jour 9 · 3 h · 😕 5.1 h de marche pour voler la poule à Bohémond
-- jour 9 · 3 h · Tu crochètes la porte (La salle du trône)… Quelqu'un t'a entendu !
-- jour 9 · 3 h · 🔓 La porte cède : elle est ouverte pour un moment.
-- jour 9 · 3 h · ★ Le garde Pétronille sait ce que tu as fait (un vol) : tu es recherché dans le royaume (montagnes).
-- jour 9 · 4 h · 🐞 je n'arrive pas à atteindre voler la poule à Bohémond (à 0.7 de lui depuis une heure) — vers (50.15 ; 10.22) : un bâtiment, dans La salle du trône
-- jour 9 · 4 h · Tu crochètes la porte (La salle du trône)… Quelqu'un t'a entendu !
-- jour 9 · 4 h · ★ Le garde Ida sait ce que tu as fait (un vol) : tu es recherché dans le royaume (montagnes).
-- jour 9 · 4 h · 🔓 La porte cède : elle est ouverte pour un moment.
-- jour 9 · 5 h · 🐞 je n'arrive pas à atteindre voler la poule à Bohémond (à 0.7 de lui depuis une heure) — vers (50.15 ; 10.22) : un bâtiment, dans La salle du trône
-- jour 9 · 5 h · Tu crochètes la porte (La salle du trône)… Quelqu'un t'a entendu !
-- jour 9 · 6 h · 🔓 La porte cède : elle est ouverte pour un moment.
-- jour 9 · 6 h · — matin du jour 9 : 0 œufs d'or, faim 51, fatigue 1, sac : 1 pain
-- jour 9 · 7 h · ★ Le garde Jordane sait ce que tu as fait (un vol) : tu es recherché dans le royaume (montagnes).
-- jour 9 · 7 h · Tu te réveilles en sursaut !
-- jour 9 · 7 h · 😕 un garde me somme de me rendre : Tu te rends. On te prend tout ce que tu portais : tes affaires (au coffre des saisies de la caserne). Tu n'es plus recherché ici.
-- jour 9 · 15 h · 😕 3.1 h de marche pour récolter herbes
-- jour 9 · 16 h · 🐞 je n'arrive pas à atteindre vendre herbes (L'étal de Mahiet) (à 19.2 de lui depuis une heure) — vers (42.19 ; 32.75) : la forêt de collines
-- jour 9 · 21 h · 😕 5.1 h de marche pour dormir près de la taverne
-- jour 10 · 2 h · — matin du jour 10 : 0 œufs d'or, faim 18, fatigue 60, sac : 6 herbes
-- jour 10 · 7 h · 🐞 je n'arrive pas à atteindre voler la poule à Bohémond (à 1.1 de lui depuis une heure) — vers (50.15 ; 10.22) : un bâtiment, dans La salle du trône
-- jour 10 · 7 h · 😕 5.0 h de marche pour voler la poule à Bohémond
-- jour 10 · 8 h · Tu crochètes la porte (Maison Martelot)… Quelqu'un t'a entendu !
-- jour 10 · 8 h · ★ Le garde Clotilde sait ce que tu as fait (un vol) : tu es recherché dans le royaume (montagnes).
-- jour 10 · 8 h · 🔓 La porte cède : elle est ouverte pour un moment.
-- jour 10 · 8 h · 😕 un garde me somme de me rendre : Tu te rends. On te prend tout ce que tu portais : tes affaires (au coffre des saisies de la caserne). Tu n'es plus recherché ici.
-- jour 10 · 8 h · Tu crochètes la porte (Maison Fuseau)… Quelqu'un t'a entendu !
-- jour 10 · 8 h · ★ Le garde Clotilde sait ce que tu as fait (un vol) : tu es recherché dans le royaume (montagnes).
-- jour 10 · 8 h · 🔓 La porte cède : elle est ouverte pour un moment.
-- jour 10 · 9 h · Tu prends la poule ! Elle pondra pour toi chaque matin… mais on va la chercher. On t'a vu !
-- jour 10 · 9 h · ⭐ la poule volée
-- jour 10 · 9 h · 😕 j'ai faim (6) et je ne trouve rien à manger (0 œufs d'or)
-- jour 10 · 12 h · ★ Le garde Jordane sait ce que tu as fait (un vol) : tu es recherché dans le royaume (montagnes).
-- jour 10 · 12 h · 😕 j'ai faim (1) et je ne trouve rien à manger (0 œufs d'or)
-- jour 10 · 12 h · Tu vends la poule au roi Bohémond : 60 œufs d'or.
-- jour 10 · 12 h · ⭐ la poule vendue
+- jour 8 · 9 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 8 · 9 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 8 · 10 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 8 · 10 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 8 · 13 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 8 · 14 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 8 · 14 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 8 · 15 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 8 · 15 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 8 · 18 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 8 · 21 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 8 · 23 h · 🐞 je n'arrive pas à atteindre voler la poule à Bohémond (à 7.5 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 9 · 0 h · 🐞 je n'arrive pas à atteindre la porte de La salle du trône (à 6.8 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 9 · 0 h · — matin du jour 9 : 0 œufs d'or, faim 0, fatigue 24, sac : vide
+- jour 9 · 0 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 9 · 1 h · 🐞 je n'arrive pas à atteindre voler la poule à Bohémond (à 7.5 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 9 · 2 h · 🐞 je n'arrive pas à atteindre la porte de La salle du trône (à 6.8 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 9 · 2 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 9 · 3 h · 🐞 je n'arrive pas à atteindre voler la poule à Bohémond (à 7.5 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 9 · 4 h · 🐞 je n'arrive pas à atteindre la porte de La salle du trône (à 6.8 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 9 · 4 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 9 · 9 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 9 · 10 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 9 · 10 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 9 · 11 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 9 · 11 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 9 · 12 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 9 · 12 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 9 · 13 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 9 · 13 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 9 · 14 h · 🐞 je n'arrive pas à atteindre récolter herbes (à 16.1 de lui depuis une heure) — vers (52.15 ; 16.62) : un bâtiment, dans Taverne « La Chope fendue »
+- jour 9 · 14 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 9 · 17 h · 😕 j'ai faim (0) et je ne trouve rien à manger (0 œufs d'or)
+- jour 9 · 17 h · ☠ Tu meurs de faim : voilà des jours que tu n'as rien mangé.
+- jour 9 · 17 h · 😕 je suis mort
 
 </details>

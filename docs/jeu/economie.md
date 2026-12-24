@@ -1,6 +1,6 @@
 # L'économie : objets, récolter, fabriquer, boutiques, prix, faim, paie, impôt, l'or
 
-**Code** : `objets.ts` (le sac, les piles), `production.ts` (les recettes, qui récolte quoi, ce que l'île consomme), `economie.ts` (boutiques, prix du jour, courses, faim, paie, impôt, ponte), `depots.ts` (tombes, coffres).
+**Code** : `objets.ts` (le sac, les piles), `production.ts` (les recettes, qui récolte quoi, ce que l'île consomme), `economie.ts` (boutiques, prix du jour, courses, faim, paie, impôt, ponte), `garder.ts` (ce qu'on garde), `depots.ts` (tombes, coffres).
 **Réglages** : `economie` (cases des sacs, journée, **rendements par métier**, **prix de base**, besoins, stocks, marges, paliers d'outil, usure, épée, armurerie, faim, paie, impôt, ponte…), `depots`. *Chaque chiffre y a son calcul en commentaire.*
 **Ce qui fait foi sur l'équilibre** : rien n'est encore équilibré (décidé : les fonctionnalités d'abord). Le diagnostic : `LONGS=1 JOURS=300 npx vitest run tests/longs/economie` (où est l'or).
 
@@ -16,9 +16,10 @@
 - **Fabriquer** (`RECETTES`) : tout le monde peut tout faire soi-même, lentement ; le spécialiste, à son atelier, plus vite (selon le palier du lieu). Le meunier moud et fait le pain ; l'outilleur fait les outils (plaines seulement) ; l'armurier les épées (port seulement) ; le tisserand les besaces.
 
 ## Les boutiques
-- **Une boutique est à ceux qui y travaillent** (pas de patron, décidé) : chacun y compte ses heures ; le soir, ceux qui sont là se paient dans la caisse au-delà d'une réserve.
+- **Une boutique est à ceux qui y travaillent** (pas de patron, décidé) : chacun y compte ses heures ; le soir, ceux qui sont là se paient dans la caisse au-delà d'une réserve. **Le trésor et le camp d'une bande marchent pareil** (24/12, `eco.coffres`).
+- **Ce qu'on garde** (24/12, `garder.ts`, une seule règle pour les gens et les coffres) : ce dont on a besoin ; le reste est en trop, et peut se vendre. Une boutique garde une part de ce qu'elle fabrique pour ses clients.
 - **Le marché** d'un royaume : **les étals des marchands** à côté du puits de la place (déc. 2026) (l'étal d'un marchand est à lui : sa caisse est sa bourse) ; au comptoir, l'étal de l'auberge.
-- **L'armurerie** de chaque caserne : elle ne vend rien ; le capitaine la tient et la garnit chaque matin (budget pris avec la paie).
+- **L'armurerie** de chaque caserne : elle ne vend rien ; le capitaine la tient et la garnit chaque matin (budget pris au trésor).
 - Une boutique achète ce dont elle a besoin (ses recettes), le marché tant qu'il a de la place. Le matin, un tenancier va se ravitailler ; l'après-midi, il porte le surplus au marché.
 - **Le joueur, collègue dans sa boutique** (décidé, l'audit de déc. 2026) : à son poste, la boutique est ouverte ; E tenu : chaque barre pleine est une heure de travail de tenancier (elle fabrique, elle compte) ; en s'arrêtant, il prend sa part de la caisse (`partDe` : la règle des PNJ). La caisse et le stock sont aussi à lui.
 - **On ne commerce qu'avec un stand tenu** (`ouverte` : quelqu'un au comptoir, ou le marchand à son étal), pour les PNJ comme pour le joueur ; arrivé devant un stand vide, on en cherche un autre. **Celui qui tient le comptoir reste jusqu'au soir** (`journee.finBoutique`) : c'est là qu'on fait ses courses. Un étal où l'on n'a rien pu vendre, on n'y retourne pas le même jour.
@@ -35,7 +36,7 @@ Vendre sa récolte (le soir, ou sac plein), se ravitailler, livrer le surplus, a
 
 ## L'or : la poule, la paie, l'impôt
 - **La poule pond chaque matin chez qui la tient** (seule source d'or, `ponte`). Voir `poule-cour.md`.
-- **La paie** : le trésor ne paie que ceux qui le servent (garde, noblesse, intendance) ; **c'est le capitaine qui la porte** (voir `pouvoir.md`).
+- **La paie** : le trésor ne paie que ceux qui le servent (garde, noblesse, intendance) ; **chacun y prend sa part le soir, selon ses heures** (voir `pouvoir.md`).
 - **L'impôt** : on donne ce qu'on a au-delà d'une franchise, à un taux qui suit la richesse du royaume ; **levé par la tournée de l'intendant**, là où il passe (voir `pouvoir.md`). Au comptoir, rien (la cotisation de la guilde viendra avec la guilde).
 - **Le coffre de la maison** : chez soi, on y range ce qui ne sert pas ; à court d'argent, on y reprend (or compris) de quoi vivre. **La tombe** : voir `societe.md`.
 

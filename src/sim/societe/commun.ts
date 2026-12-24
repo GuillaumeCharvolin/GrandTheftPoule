@@ -8,7 +8,7 @@ import { REGLAGES } from '../reglages';
 import { acte, avisDe, connaitre, nouvellesRelations, passerUneHeure, pourquoiDe, seSouvenir, type Personne, type Relations } from '../relations';
 import { lireHeure, type Horloge } from '../temps';
 import { nouvelleLoi, type Loi } from '../loi';
-import type { Embuscade } from '../bandes';
+import type { Embuscade } from '../embuscades';
 import type { Escorte } from './escortes';
 import type { Monstre } from '../monstres';
 import { nouvelEtatDeGuerre, type EtatGuerre } from '../guerre';

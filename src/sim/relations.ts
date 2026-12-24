@@ -54,6 +54,10 @@ export function affinite(x: Personne, y: Personne): { base: number; pourquoi: st
   const metier = x.traits.find((t) => t.startsWith('habile:') && y.traits.includes(t));
   if (metier) { base += R.memeMetier; raisons.push(`deux ${metier.replace(':', ' ')}s`); }
   if (a(x.traits, 'sociable')) base += R.sociable;
+  // Ce qu'on a été, ce qu'on fait (décidé, 24/12) : la garde aime les siens et se méfie des bandits et des voleurs ; les bandits, l'inverse.
+  const garde = x.role === 'garde', bandit = x.role === 'bandit';
+  if (a(y.traits, 'a été garde') && (garde || bandit)) { base += garde ? R.ancienBandit : -R.ancienBandit; raisons.push('un ancien garde'); }
+  if (a(y.traits, 'voleur')) { if (bandit) base += R.ancienBandit; else if (garde || a(x.traits, 'honnête')) { base -= R.ancienBandit; raisons.push('un voleur'); } }
   if (a(y.traits, 'a été bandit')) { if (x.role === 'garde') { base -= R.ancienBandit; raisons.push('un ancien bandit'); } if (x.role === 'bandit') base += R.ancienBandit; }
   if (x.famille?.includes(y.id) || y.famille?.includes(x.id)) { base += R.famille; raisons.push('la famille'); }
   return { base, pourquoi: raisons[0] ?? 'ils se côtoient' };
@@ -110,8 +114,13 @@ export function passerUneHeure(r: Relations, x: Personne, y: Personne): void {
   }
 }
 
-/** Chaque jour, les souvenirs s'effacent un peu (l'avis revient vers l'avis de départ). */
-export function effacer(r: Relations): void {
+/** Chaque jour, les souvenirs s'effacent un peu (l'avis revient vers l'avis de départ), et l'avis de départ se refait sur ce que l'on est
+ *  devenu (un nouveau trait, un nouveau métier : 24/12). */
+export function effacer(r: Relations, gens: Map<string, Personne>): void {
+  for (const [de, m] of r.liens) for (const [sur, l] of m) {
+    const x = gens.get(de), y = gens.get(sur);
+    if (x && y) { const af = affinite(x, y); l.base = af.base; l.raisonDeBase = af.pourquoi; }
+  }
   for (const m of r.liens.values()) for (const l of m.values()) recalculer(l, r.jour);
   for (const [k, j] of Object.entries(r.derniers)) if (r.jour - j > 1) delete r.derniers[k];
 }

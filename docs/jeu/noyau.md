@@ -26,7 +26,7 @@
 ## 3. L'ordre du cerveau (`decider`, `habitants.ts`)
 **réaction > mission (le devoir) > course > chantier > commande > journée.** Assommé ou prisonnier : il reste où il est (avant tout).
 - **Réaction** : fuir, se battre, poursuivre, prévenir un garde, surpris, barrer la route (une bande). **Un témoin pris dans une bagarre prévient après.**
-- **Mission** (avec ses heures) : un raid, l'impôt, la paie, une escorte, une embuscade. **Le devoir passe avant ses courses, sauf quand la faim presse.**
+- **Mission** (avec ses heures) : un raid, l'impôt, une escorte, une embuscade. **Le devoir passe avant ses courses, sauf quand la faim presse.**
 - **Course** (`courses.ts`, toujours vers un stand tenu) : vendre, acheter à manger, se ravitailler, un outil, une épée, un héritage, demander à manger, les matières d'un chantier. Posée avec son heure (`eco.courseDepuis`), abandonnée la nuit ou au bout de quelques heures.
 - **Chantier** puis **commande** : le travail du journalier embauché. **La journée** (`journee`) : dormir, manger, la louée, travailler, la soirée.
 
@@ -35,18 +35,18 @@
 - **Quitter sa place** : `quitterSaPlace`. **Le joueur ne tient jamais deux places** ; quand c'est lui qui choisit (capitaine, roi…), personne ne choisit à sa place (`choisitLeJoueur`).
 
 ## 5. Rien à distance (décidé)
-- **L'argent et les objets passent de main en main, sur place** (`REGLAGES.portees.mainPropre`) : la paie, le péage d'une bande, une escorte payée, prévenir un garde.
+- **L'argent et les objets passent de main en main, sur place** (`REGLAGES.portees.mainPropre`) : le péage d'une bande, une escorte payée, prévenir un garde.
 - **Ce qu'on porte pour un autre ne se vend ni ne se range** (`pourUnAutre`) ; **ce qu'on porte pour le trésor** (`eco.pourTresor`) se dépose en passant au trésor.
 - **Les dépôts** (`depots.ts`) : la tombe (l'héritier vient la chercher) et le coffre de la maison.
 - *Encore à distance (provisoire)* : le reste de la caisse d'un chantier du roi retourne au trésor ; le marchand livre les commandes depuis la place du marché ; acheter une maison ou une place (l'or va au trésor).
 
 ## 6. L'or ne se crée ni ne se perd
-Tout l'or est quelque part : trésors, caisses, bourses, chantiers, paie en route, dépôts (`ouEstLOr`). **Seule la poule en crée.** Les tests vérifient le total : une fuite d'or est toujours un bug.
+Tout l'or est quelque part : trésors, caisses, bourses, chantiers, coffres des camps, ce qu'on porte pour un coffre, dépôts (`ouEstLOr`). **Seule la poule en crée.** Les tests vérifient le total : une fuite d'or est toujours un bug.
 
 ## 7. Le temps
 - Une journée = 10 minutes (`dureeJournee`) ; une année = `vie.anneeEnJours` jours. On naît à 10 ans, adulte à 20, vieux à 40, mort à 50.
 - **Un pas** (`unPas`, `monde.ts`) : les habitants, l'économie, la société, la loi, les embuscades, les combats, les monstres, les raids, la poule, le joueur.
-- **Les rendez-vous de la journée** : `REGLAGES.agenda` (la louée à 9 h, la paie à 7 h, l'impôt à 19 h tous les cinq jours, les embuscades tous les deux jours…) ; les plages d'une journée ordinaire : `REGLAGES.plages`.
+- **Les rendez-vous de la journée** : `REGLAGES.agenda` (la louée à 9 h, l'impôt à 19 h tous les cinq jours, les embuscades tous les deux jours…) ; les plages d'une journée ordinaire : `REGLAGES.plages`.
 
 ## 8. Le hasard et la sauvegarde
 - **La graine** (`creerMonde(graine)`) : le départ change d'une partie à l'autre (la poule chez l'un des rois, les fortunes, le hasard). Sans graine, l'île des tests.

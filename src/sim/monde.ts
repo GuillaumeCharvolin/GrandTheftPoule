@@ -12,7 +12,9 @@ import { cEst, lireHeure, texteHeure, nouvelleHorloge, type Horloge } from './te
 import { apprendreLien, noterJournal, nouveauCarnet, voir, type Carnet } from './carnet';
 import { creerHabitants, creerPlaceur, faireVivre, type Habitant, type OuEst } from './habitants';
 import { avancerLoi, combatsDuJoueur, oublierFautes } from './loi';
-import { arrestations, avancerEmbuscades, deciderEmbuscades, enEmbuscade, lacherAuxPortes, misere, retours } from './bandes';
+import { arrestations, avancerDuel, defis, lacherAuxPortes, misere, retours, type Duel } from './bandes';
+import { quitterLeRole } from './traits';
+import { avancerEmbuscades, deciderEmbuscades, enEmbuscade } from './embuscades';
 import { avancerMonstres, monstresDe, sortieDesMonstres } from './monstres';
 import { eclaire } from './lumieres';
 import { enterrerLesButins } from './depots';
@@ -78,6 +80,10 @@ export interface Monde {
   /** Un garde le somme de se rendre ; des bandits lui barrent la route. */
   sommation: { garde: string; royaume: string } | null;
   embuscade: { n: number; peage: number } | null;
+  /** Quelqu'un est venu le trouver et attend sa réponse : son chef, pour une embuscade ; un lieutenant, pour un duel. */
+  demande: { sorte: 'embuscade' | 'defi'; qui: string; lieu?: string } | null;
+  /** Le duel en cours, pour la place d'un chef de bande. */
+  duel: Duel | null;
   /** La dernière heure où la loi et les bandes ont fait leurs choses du jour. */
   heureLoi: number;
   /** Ce qui arrive au joueur et qu'il faut lui dire (le HUD les affiche, puis vide la liste). */
@@ -117,7 +123,7 @@ export function creerMonde(graine?: number): Monde {
     // Le naufragé : rien dans les poches, pas un œuf (décidé : on débarque sans rien).
     joueur: { ...p, fiche: ficheDuNaufrage(), regard: [0, -1] as Pt, enHaut: null, ivresse: 0, geste: null, place: null, dort: false, reveil: 0, aSonPoste: 0, joursAbsent: 0, carnet: nouveauCarnet(), dernierCoup: 0, agresseurs: new Set(), enFuite: {} },
     poule: nouvellePoule(),
-    sommation: null, embuscade: null, heureLoi: -1,
+    sommation: null, embuscade: null, demande: null, duel: null, heureLoi: -1,
     triche: { actif: false, vitesseTemps: 1, fantome: false, course: 1, vues: false },
     evenements: [], vuJusqua: 0, parleLe: new Map(),
   };
@@ -213,7 +219,7 @@ export function unPas(m: Monde, pas: number): void {
   vieEconomique(m.economie, m.habitants, m.horloge, pas);
   vieSociale(m.societe, m.habitants, m.economie, m.horloge, joueurPresent(m));
   // La loi et l'ombre.
-  avancerLoi(m); avancerEmbuscades(m); lacherAuxPortes(m); arrestations(m); combatsEntrePnj(m);
+  avancerLoi(m); avancerEmbuscades(m); avancerDuel(m); lacherAuxPortes(m); arrestations(m); combatsEntrePnj(m);
   avancerMonstres(m, pas);
   // La guerre.
   avancerRaids(m); escortes(m); gardesEnGuerre(m);
@@ -239,6 +245,7 @@ export function unPas(m: Monde, pas: number): void {
     m.economie.ennemis = new Set(m.societe.guerre.guerres.flatMap((w) => [`${w.a}|${w.b}`, `${w.b}|${w.a}`]));
     if (ici(A.retours)) retours(m);
     if (ici(A.misere)) misere(m);
+    if (ici(A.defis)) defis(m);
   }
   // Le joueur a faim, comme tout le monde ; dormir le soigne. Il fatigue éveillé (plus en travaillant) ; l'ivresse se dissipe.
   avoirFaim(m.joueur.fiche, pas / REGLAGES.dureeJournee);
@@ -310,6 +317,7 @@ function sonService(m: Monde, pas: number): void {
     // (Prisonnier de guerre : il n'est pas « absent ».)
     if (j.aSonPoste >= 1 || j.fiche.prisonnier || pl.place.role !== 'garde') j.joursAbsent = 0;
     else if (++j.joursAbsent >= REGLAGES.vie.joursAbsentMax) {
+      quitterLeRole(j.fiche.traits, pl.place.role);
       pl.place.titulaire = null; pl.place.libreDepuis = lireHeure(m.horloge).jour; j.place = null; j.joursAbsent = 0;
       annoncer(m, `Le capitaine a donné ta place à un autre : tu n'étais pas à ton poste.`);
     } else annoncer(m, `Tu n'étais pas à ton poste hier : le capitaine finira par donner ta place à un autre.`);

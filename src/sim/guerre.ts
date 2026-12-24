@@ -254,7 +254,7 @@ export function partir(m: Monde, x: string, contre: string, but: But): string | 
 function pointDuBut(m: Monde, contre: string, but: But, ancien: Pt | null): Pt | null {
   if (but === 'poule') { const p = ouEstLaPoule(m); return p ?? ancien; }
   if (but === 'roi') { if (idDuRoi(m, contre) === 'joueur') return [m.joueur.x, m.joueur.y]; const r = roiDe(m, contre); return r ? [r.x, r.y] : ancien; }
-  if (but === 'camp') { const chef = vivants(m.habitants).find((h) => h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === contre && !h.fiche.prisonnier); return chef ? [chef.x, chef.y] : ancien; }
+  if (but === 'camp') { const chef = vivants(m.habitants).find((h) => h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === contre && !h.fiche.prisonnier); return chef ? [chef.x, chef.y] : m.economie.coffres.find((b) => b.id === contre)?.point ?? ancien; }
   return ancien;
 }
 const raidDe = (m: Monde, id: string): Raid | undefined => m.societe.guerre.raids.find((r) => r.troupe.includes(id));
@@ -373,7 +373,11 @@ function accomplir(m: Monde, r: Raid, h: Habitant): void {
   } else if (r.but === 'camp') {
     const chef = vivants(m.habitants).find((x) => x.p.role === 'bandit' && x.p.grade === 'chef' && x.p.maison === r.contre && libre(m, x));
     if (chef && !chef.vie.reaction?.cible) engager(m, h, chef, 'capturer', `Quand ${il(h)} trouve le chef de bande · Alors ${il(h)} l'arrête`, true);
-    if (!chef) { r.fait ||= 'la bande est chassée'; r.phase = 'retour'; }
+    if (chef) return;
+    // (Décidé, 24/12 : comme un trésor, le coffre de la bande se pille ; la troupe y passe une fois le chef pris.)
+    const b = eco.coffres.find((x) => x.id === r.contre), k = Math.min(b?.caisse ?? 0, G.pillage);
+    if (k) { b!.caisse -= k; h.fiche.bourse += k; r.porte[h.p.id] = (r.porte[h.p.id] ?? 0) + k; noter(m, `le raid de ${r.de} pille le coffre de la bande : ${k} œufs d'or`); }
+    r.fait ||= 'la bande est chassée'; r.phase = 'retour';
   }
 }
 /** Rentré : il dépose au trésor ce qu'il a pris ; la poule va au roi. */
@@ -462,7 +466,7 @@ quandIlTombe.push((m, x, y, issue, raid) => {
   // Une perte, dans une guerre entre leurs deux royaumes : le camp qui la subit s'use (bien plus si c'est son roi).
   const w = guerreEntre(m, x.p.royaume, y.p.royaume);
   if (w && (issue === 'capturer' || y.fiche.mort)) user(w, y.p.royaume, estRoi(y.p) ? G.usureRoi : G.usurePerte);
-  if (y.fiche.mort) { if (raid) { g.stats.morts++; noter(m, `${nom(y)} meurt dans le raid`, false); } return; }
+  if (y.fiche.mort) { if (raid && issue !== 'duel' && !(x.p.role === 'bandit' && y.p.role === 'bandit')) { g.stats.morts++; noter(m, `${nom(y)} meurt dans le raid`, false); } return; }
   if (issue === 'prendre') {
     if (m.economie.pouleChez === y.p.id) { donner(m, x.p.id, `prise de force par ${nom(x)}, dans un raid`); const r = raidDe(m, x.p.id); if (r) { r.fait = 'la poule est prise'; r.phase = 'retour'; } noter(m, `${nom(x)} (${x.p.royaume}) prend la poule à ${nom(y)}`, true); }
     return;

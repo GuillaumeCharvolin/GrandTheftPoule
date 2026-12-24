@@ -22,6 +22,8 @@ import { lireHeure } from './temps';
 import { nomTrait } from './traits';
 import { prixPoule } from './poule';
 import { adoubementImpossible, mariageImpossible } from './cour';
+import { duelImpossible, refusDuChef } from './bandes';
+import { campDuJoueur } from './embuscades';
 import { ordresPour, type Ordres } from './ordres';
 
 /** Le PNJ à qui l'on peut parler (tout près). */
@@ -30,7 +32,7 @@ import { ordresPour, type Ordres } from './ordres';
 /** (L'audit, déc. 2026 : quelqu'un dans son dos passait avant le coffre qu'on regardait ; on ne parle qu'à qui est devant soi.) */
 export const pnjProche = (m: Monde): Habitant | null => { const h = quiEstDevant(m, REGLAGES.porteeAction + 0.1, true); return h && peutVoir(m, h) ? h : null; };
 
-interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'donner' | 'acheter' | 'demanderAManger' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'pardon' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' }
+interface ActionDialogue { texte: string; raison: string | null; sorte: 'commercer' | 'ardoise' | 'donner' | 'acheter' | 'demanderAManger' | 'taverne' | 'intendance' | 'caserne' | 'comptoir' | 'pardon' | 'vendrePoule' | 'rendrePoule' | 'adouber' | 'marier' | 'bande' | 'duel' }
 export interface Dialogue {
   h: Habitant; titre: string; place: string; traits: string[]; avis: string; fait: string; dit: string[]; actions: ActionDialogue[];
   boutique: Boutique | null;
@@ -136,6 +138,12 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   if (roi && m.economie.pouleChez === 'joueur') {
     actions.push({ texte: `🐔 Vendre la poule (${Math.min(prixPoule(), Math.floor(m.economie.tresors[h.p.royaume] * REGLAGES.poule.partDuTresor))} œufs d'or)`, raison: null, sorte: 'vendrePoule' });
     if (m.poule.cherchee === h.p.royaume) actions.push({ texte: '🐔 Rendre la poule à son roi (un haut fait)', raison: null, sorte: 'rendrePoule' });
+  }
+  // La bande (décidé, 24/12) : demander au chef d'y entrer ; une fois dedans, le défier pour prendre sa place.
+  if (h.p.role === 'bandit' && h.p.grade === 'chef') {
+    const camp = campDuJoueur(m);
+    if (!camp) actions.push({ texte: '🗡 Demander à rejoindre la bande', raison: refusDuChef(m, h.p.maison, 'joueur'), sorte: 'bande' });
+    else if (camp === h.p.maison) actions.push({ texte: `⚔ Défier ${h.p.prenom} en duel, pour être le chef (qui tombe peut y rester)`, raison: duelImpossible(m, h), sorte: 'duel' });
   }
   // La cour : l'adoubement (un haut fait et l'appréciation du roi), le mariage.
   if (roi) actions.push({ texte: '⚔ Demander à être adoubé', raison: adoubementImpossible(m, h), sorte: 'adouber' });

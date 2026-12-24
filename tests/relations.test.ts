@@ -18,9 +18,9 @@ it('un souvenir ne dépasse pas son plafond, et s’efface en ses jours', () => 
   const r = nouvellesRelations(), a = p('a'), b = p('b');
   for (let i = 0; i < 10; i++) seSouvenir(r, a, b, 'parler', R.parler, 'vous avez bavardé');
   expect(avisDe(r, 'a', 'b')).toBeCloseTo(R.souvenirs.parler.plafond);
-  r.jour = R.souvenirs.parler.jours / 2; effacer(r);
+  r.jour = R.souvenirs.parler.jours / 2; effacer(r, new Map());
   expect(avisDe(r, 'a', 'b')).toBeCloseTo(R.souvenirs.parler.plafond / 2);
-  r.jour = R.souvenirs.parler.jours + 1; effacer(r);
+  r.jour = R.souvenirs.parler.jours + 1; effacer(r, new Map());
   expect(avisDe(r, 'a', 'b')).toBe(0);
   expect(souvenirsDe(r, 'a', 'b')).toEqual([]);
 });

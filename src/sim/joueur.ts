@@ -249,10 +249,10 @@ export function maisonIci(m: Monde): string | null {
 }
 
 // ─── Dormir (décidé, 24/12 : on choisit ses heures, à toute heure ; c'est la façon de faire passer le temps) ───
-/** Un abri tout proche (une grange, un abri, une paillasse : déc. 2026) : on y dort gratuitement, mieux que par terre. */
+/** Un abri tout proche (une grange, un abri, une paillasse, ou la tente, la cabane, la grotte d'un camp, où dorment les bandits : déc. 2026) : on y dort gratuitement, mieux que par terre. */
 export function abriIci(m: Monde): { nom: string } | null {
   const j = m.joueur;
-  return m.terrain.decors.find((d) => ['grange', 'abri', 'paillasse'].includes(d.type) && Math.abs(j.x - d.x) <= d.w / 2 + 0.3 && Math.abs(j.y - d.y) <= d.h / 2 + 0.3) ?? null;
+  return m.terrain.decors.find((d) => (['grange', 'abri', 'paillasse'].includes(d.type) || d.dort?.length) && Math.abs(j.x - d.x) <= d.w / 2 + 0.3 && Math.abs(j.y - d.y) <= d.h / 2 + 0.3) ?? null;
 }
 /** Où l'on peut se coucher là où l'on est : chez soi, un abri, sinon par terre ; à la taverne, un lit payé. */
 export interface Couchage { lit: Lit; nom: string; prix: number; royaume?: string }
@@ -335,12 +335,16 @@ export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: numbe
   const capi = F(cap) ? 'ta capitaine' : 'ton capitaine', inte = F(int) ? 'ton intendante' : 'ton intendant', rr = F(roi) ? 'la reine' : 'le roi';
   const gens: [string, typeof cap][] = estRoi(pl) ? [[capi, cap], [inte, int]]
     : estCapitaine(pl) ? [[rr, roi]]
-    : payeParLeTresor(pl) ? [[capi, cap], [rr, roi]] : [];
+    : payeParLeTresor(pl) ? [[capi, cap], [rr, roi]]
+    : pl.role === 'bandit' ? [['le chef', m.habitants.find((h) => !h.fiche.mort && h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === pl.camp)]] : [];
   // Les lieux de son service (T34) : son poste ; la caserne pour qui sert le royaume ; le trésor pour le roi.
   const bat = (ref: string | undefined) => (ref ? m.terrain.batiments.find((b) => b.ref === ref) : undefined);
   const lieux: [string, Pt | undefined][] = [['ton poste', m.joueur.place!.point]];
   if (payeParLeTresor(pl) && !estRoi(pl)) { const c = bat(caserneDe(r)); lieux.push([estCapitaine(pl) ? "la caserne (l'armurerie)" : 'la caserne', c && [c.x, c.y]]); }
   const commun = coffreCommunDe(m.economie, pl);
+  // Son buisson, quand il est en embuscade.
+  const e = m.societe.embuscades.find((x) => x.buissons.joueur);
+  if (e) lieux.push([`ton buisson (${e.nom})`, e.buissons.joueur]);
   if (commun) lieux.push([commun.camp ? 'le coffre de la bande' : estRoi(pl) ? 'le trésor' : 'le trésor (ta part)', commun.point]);
   const vers = (qui: string, x: number, y: number, lieu: boolean) => {
     const dx = x - m.joueur.x, dy = y - m.joueur.y, d = Math.hypot(dx, dy);

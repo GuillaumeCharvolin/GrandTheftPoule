@@ -55,7 +55,7 @@ export const REGLAGES = {
     // Le matin
     userPoule: { heure: 7 },
     // (Le chef de bande décide d'une embuscade tous les deux jours.)
-    embuscades: { heure: 8, tousLes: 2, jour: 0 }, raids: { heure: 8 }, quittentFauteDePaie: { heure: 8 }, quittentUnePlaceQuiNeNourritPas: { heure: 8 },
+    embuscades: { heure: 8, tousLes: 2, jour: 0 }, /** Le lieutenant ambitieux défie son chef. */ defis: { heure: 17, tousLes: 5, jour: 4 }, raids: { heure: 8 }, quittentFauteDePaie: { heure: 8 }, quittentUnePlaceQuiNeNourritPas: { heure: 8 },
     retours: { heure: 9 }, louee: { heure: 9 }, maisonsAVendre: { heure: 9 }, enfantsQuiPartent: { heure: 9 }, migrations: { heure: 9 },
     convoitises: { heure: 10 }, agrandir: { heure: 10 }, leRoiConstruit: { heure: 10, tousLes: 5, jour: 2 },
     humeurDesRois: { heure: 11 }, guerreOuPaix: { heure: 12 },
@@ -204,8 +204,6 @@ export const REGLAGES = {
      *  Depuis le 24/12, chacun va prendre sa part au trésor, selon ses heures : au plus… par jour, pour une journée de… heures ; il y va
      *  quand il lui en est dû au moins… */
     paie: 14, heuresDeService: 9, heuresAvantLaPart: 4,
-    /** Le coffre d'un camp : à… du feu. */
-    coffreDuCamp: [0.55, 0.1] as [number, number],
     /** Ce qu'une boutique garde pour ses clients de ce qu'elle fabrique (en part de ce qu'elle peut en garder) ; le reste est en trop. */
     gardeDeCeQuElleFait: 0.4,
     /** L'impôt, en fin de semaine, levé par la tournée de l'intendant ; décidé : on donne ce qu'on a. Il ne touche que ce qu'on a
@@ -287,6 +285,7 @@ export const REGLAGES = {
     gourmand: 1.2, sobre: 0.85,
     /** À la naissance : la chance de prendre un trait de caractère d'un parent ; d'avoir un trait de corps ;
      *  au départ, la chance qu'un adulte de plus de 25 ans soit habile à son métier. */
+    /** On est connu comme voleur au bout de… vols (24/12). */ voleurApres: 4,
     heritage: 0.5, corps: 0.3, habilesAuDepart: 0.6,
     /** On devient habile après… heures de travail dans un métier (moins si l'on y a été élevé : ×…). */
     habileApres: 300, eleveRaccourcit: 0.6,
@@ -374,7 +373,13 @@ export const REGLAGES = {
     /** Un bandit revient s'il a au moins… œufs (de quoi s'installer) et qu'un royaume annonce une place. */
     retour: 60, retourApres: 15, retourRiche: 600,
     /** L'embuscade (le jour : `agenda.embuscades`) : de… h à… h ; on attaque si l'on est… fois plus fort, péage si l'on se vaut (au moins…), sinon on reste caché. */
-    debut: 9, fin: 16, attaque: 1.4, peage: 0.8, partPeage: 0.1, butin: 0.5,
+    debut: 9, fin: 15, attaque: 1.4, peage: 0.8, partPeage: 0.1, butin: 0.5,
+    /** (Mesuré le 24/12 : sur les lieux d'embuscade, on passe surtout de 9 h à 12 h et de 13 h à 15 h, deux à cinq fois moins après.)
+     *  L'appel (24/12) : le chef va chercher ceux qui sont à moins de… unités du coffre du camp, … au plus avec lui, jusqu'à… h ; refuser le
+     *  déçoit (avis −…) ; venir puis disparaître (ou fuir un duel) le fâche (−…). */
+    appel: 17, compagnons: 2, finAppel: 10.5, refus: 3, disparaitre: 12,
+    /** Le duel pour la place du chef : au plus… heures ; le perdant en veut au vainqueur (−…). */
+    dureeDuel: 2, rancuneDuDuel: 20,
     /** Un garde à moins de… unités du lieu, et le chef renonce. */
     gardeProche: 8,
     /** Celui qui fuit, la bande lui court après pendant… heure (moins longtemps après les tests, déc. 2026) ; elle lâche dès qu'il entre

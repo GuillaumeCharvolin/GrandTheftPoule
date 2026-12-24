@@ -1,4 +1,5 @@
 // Les panneaux du joueur : l'échange avec une boutique, et le sac (à la Minecraft, décidé).
+import { defierLeChef, rejoindreLaBande } from '../sim/bandes';
 import { REGLAGES } from '../sim/reglages';
 import Phaser from 'phaser';
 import type { Boutique } from '../sim/economie';
@@ -108,7 +109,7 @@ export class PanneauContenant {
     const titre = (x: number, texte: string) => this.c.add(s.add.text(x, y0 + 66, texte, { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
     const gauche = x0 + 16, droite = x0 + W / 2 + 8;
     titre(gauche, ct.poser || ct.poserOr ? 'Ton sac (clic : poser)' : 'Ton sac');
-    if (ct.ouvert !== false) titre(droite, ct.prix ? `ce qu'${ct.nom} vend (clic : acheter)` : `${ct.nom} (clic : prendre)`);
+    if (ct.ouvert !== false) titre(droite, ct.prix ? `ce qu'${ct.nom} vend (clic : acheter)` : ct.nom.length > 30 ? "Dedans (clic : prendre)" : `${ct.nom} (clic : prendre)`);
     // Ton sac.
     let y = y0 + 90;
     const j = m.joueur, tien = [...new Set(j.fiche.sac.cases.filter((x) => x).map((x) => x!.id))];
@@ -237,7 +238,7 @@ export class PanneauDialogue {
       d.avis,
       ...d.dit,
     ];
-    this.c.add(s.add.text(x0 + 14, y0 + 36, lignes.join('\n'), { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', lineSpacing: 3, wordWrap: { width: W - 260 } }));
+    this.c.add(s.add.text(x0 + 14, y0 + 36, lignes.join('\n'), { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', lineSpacing: 3, wordWrap: { width: W - 340 } }));
     let y = y0 + 36;
     // Les ordres : un bouton par groupe ; ouvert, ses choix (grisés avec leur raison), et « retour ».
     const bouton = (texte: string, raison: string | null, clic: () => void) => {
@@ -250,7 +251,7 @@ export class PanneauDialogue {
       bouton('← Retour', null, () => { this.sous = null; this.dessiner(); });
     } else for (const g of d.ordres) bouton(g.texte, null, () => { this.sous = g; this.dessiner(); });
     if (!this.sous) for (const a of d.actions) {
-      const t = s.add.text(x0 + W - 14, y, a.texte + (a.raison ? `\n(${a.raison})` : ''), { fontFamily: POLICE, fontSize: '13px', color: a.raison ? '#8f887a' : '#fff', backgroundColor: a.raison ? undefined : '#5a4630', padding: { x: 6, y: 3 }, align: 'right', wordWrap: { width: 230 } }).setOrigin(1, 0);
+      const t = s.add.text(x0 + W - 14, y, a.texte + (a.raison ? `\n(${a.raison})` : ''), { fontFamily: POLICE, fontSize: '13px', color: a.raison ? '#8f887a' : '#fff', backgroundColor: a.raison ? undefined : '#5a4630', padding: { x: 6, y: 3 }, align: 'right', wordWrap: { width: 300 } }).setOrigin(1, 0);
       if (!a.raison) t.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
         if (a.sorte === 'taverne') { this.dire(demanderAuTavernier(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else if (a.sorte === 'intendance' || a.sorte === 'caserne' || a.sorte === 'comptoir') this.dire(apprendreAuLieu(this.m, this.h, a.sorte));
@@ -259,6 +260,8 @@ export class PanneauDialogue {
         else if (a.sorte === 'adouber') { this.dire(adouber(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else if (a.sorte === 'marier') { this.dire(marier(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else if (a.sorte === 'demanderAManger') { this.dire(demanderAManger(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
+        else if (a.sorte === 'bande') { this.dire(rejoindreLaBande(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
+        else if (a.sorte === 'duel') { this.dire(defierLeChef(this.m, this.h)); }
         else if (a.sorte === 'pardon') { this.dire(demanderPardon(this.m, this.h)); this.d = parler(this.m, this.h); this.dessiner(); }
         else this.ouvrir(a.sorte, d);
       });

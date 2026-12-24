@@ -110,12 +110,14 @@ it('le joueur roi capturé dans un raid perd sa couronne ; frapper un ennemi en 
   expect(enGuerre(m, 'plaines', 'montagnes')).toBe(true);
   // Un garde des montagnes devant le joueur : le frapper n'est pas un crime.
   const g = m.habitants.find((h) => h.p.role === 'garde' && h.p.royaume === 'montagnes')!;
+  const chezLui = [g.x, g.y];
   g.x = m.joueur.x + 0.1; g.y = m.joueur.y; g.chemin = []; m.joueur.regard = [1, 0];
   m.joueur.dernierCoup = -99;
   frapper(m);
   expect(m.joueur.fiche.etoiles.plaines ?? 0).toBe(0);
   // (Il ne rend pas le coup : sinon, assommé par ce garde, le joueur irait au cachot des montagnes avant que le raid le prenne.)
-  g.vie.reaction = null; g.x += 3;
+  // (Et il retourne d'où il vient : posé à côté, il restait pris dans un mur, et la troupe attendait son chef.)
+  g.vie.reaction = null; [g.x, g.y] = chezLui; g.chemin = [];
   // (La défense peut repousser la troupe — sa chance : ce n'est pas ce qu'on vérifie ici, on l'affaiblit.)
   for (const h of m.habitants) if (['garde', 'noblesse'].includes(h.p.role) && h.p.royaume === 'plaines') h.fiche.pv = 1;
   // Un raid pour capturer le roi (le joueur) : la troupe vient à lui et le prend.

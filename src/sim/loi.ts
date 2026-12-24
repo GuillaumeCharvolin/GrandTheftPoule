@@ -15,10 +15,12 @@ import { REGLAGES } from './reglages';
 import { lireHeure } from './temps';
 import { pnjVoit, quiEstDevant } from './vue';
 import { present, type Habitant } from './habitants';
-import { a } from './traits';
+import { a, quitterLeRole, unVolDePlus } from './traits';
 import { hautFait } from './cour';
 import { donner, volerPoule } from './poule';
-import { crochetsGuerre, reagirALAttaque } from './combat';
+import { crochetsGuerre, enDuelAvecLeJoueur, quandLeJoueurFaitTomber, reagirALAttaque } from './combat';
+import { joueurVole } from './embuscades';
+import { reglerLeDuel } from './bandes';
 import { idDuTresor, porterPour, userEpee } from './economie';
 import type { Pt } from './geo';
 import { faireSavoir, nouvelActe, type Acte } from './relations';
@@ -159,7 +161,7 @@ function recherche(f: Fiche, r: string, n: number, jour: number): void {
 
 /** Banni (décidé : poursuivi à vue, plus de commerce dans le royaume, plus de place ; libre dans les deux autres ; le roi peut pardonner). */
 function bannir(m: Monde, r: string): void {
-  if (m.joueur.place && m.joueur.place.place.royaume === r) { m.joueur.place.place.titulaire = null; m.joueur.place = null; }
+  if (m.joueur.place && m.joueur.place.place.royaume === r && m.joueur.place.place.role !== 'bandit') { quitterLeRole(m.joueur.fiche.traits, m.joueur.place.place.role); m.joueur.place.place.titulaire = null; m.joueur.place = null; }
   m.evenements.push(`★★★ Tu es banni${r === 'hors' ? ' du comptoir' : ` du royaume (${r})`} : les gardes te poursuivront à vue. Seul le roi peut te pardonner.`);
 }
 export const estBanni = (m: Monde, r: string): boolean => (m.joueur.fiche.etoiles[r] ?? 0) >= 3;
@@ -195,7 +197,8 @@ export function frapper(m: Monde): string {
   j.dernierCoup = t;
   // Se défendre, ou frapper un recherché, n'est pas un crime.
   // (En guerre, frapper un ennemi n'est pas un crime : V2.)
-  const defense = j.agresseurs.has(h.p.id) || Object.values(h.fiche.etoiles).some((n) => n > 0) || crochetsGuerre.ennemiDuJoueur(m, h);
+  const duel = enDuelAvecLeJoueur(m, h);
+  const defense = duel || j.agresseurs.has(h.p.id) || Object.values(h.fiche.etoiles).some((n) => n > 0) || crochetsGuerre.ennemiDuJoueur(m, h);
   // Achever quelqu'un d'assommé est toujours un meurtre, sauf un ennemi en guerre (décidé, l'audit de déc. 2026 : avant, tuer un recherché
   // ou celui qui vous avait attaqué n'était pas un crime ; le faire tomber, si).
   if (estKo(h, t)) {
@@ -208,7 +211,7 @@ export function frapper(m: Monde): string {
   // Les souvenirs (décidé, 21/12) : il t'en veut (sauf s'il t'avait attaqué le premier) ; s'il attaquait quelqu'un, tu l'as défendu.
   const z = defendu(m, h);
   if (z && z !== 'joueur') subir(m, 'defendu', 'joueur', z, true);
-  if (!j.agresseurs.has(h.p.id)) subir(m, 'frappe', 'joueur', h, true);
+  if (!duel && !j.agresseurs.has(h.p.id)) subir(m, 'frappe', 'joueur', h, true);
   // (Fatigué, on frappe moins fort : décidé après les tests de la V2.)
   h.fiche.pv -= coupDe(j.fiche);
   if (userEpee(j.fiche)) m.evenements.push('Ton épée se brise.');
@@ -216,7 +219,14 @@ export function frapper(m: Monde): string {
   // Le joueur garde qui fait tomber un recherché de son royaume l'arrête (décidé : comme un garde PNJ).
   const pl = j.place?.place;
   if (h.fiche.pv <= 0 && pl?.role === 'garde' && (h.fiche.etoiles[pl.royaume] ?? 0) > 0) { arreter(m, 'joueur', h, pl.royaume); return `Tu arrêtes ${h.p.prenom} : tu le portes ; emmène-${pronom(h.p) === 'elle' ? 'la' : 'le'} au cachot de la caserne (jusqu'au matin).`; }
-  if (h.fiche.pv <= 0) { assommer(h, t); if (h.p.role === 'bandit' && h.p.grade === 'chef') hautFait(m, 'a vaincu un chef de bande'); if (!defense && premier) crime(m, 'joueur', 'agression', [h.x, h.y], undefined); return `${h.p.prenom} tombe, assommé${accord(h.p)}.`; }
+  if (h.fiche.pv <= 0) {
+    // (Dans un duel, qui tombe meurt une fois sur dix, comme dans un raid.)
+    const meurt = duel && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid;
+    if (meurt) { h.fiche.mort = true; h.fiche.pv = 0; h.vie.cause = 'violence'; h.vie.reaction = null; h.vie.mission = null; subir(m, 'meurtre', 'joueur', h, false); }
+    else assommer(h, t);
+    if (h.p.role === 'bandit' && h.p.grade === 'chef') hautFait(m, 'a vaincu un chef de bande'); if (!defense && premier) crime(m, 'joueur', 'agression', [h.x, h.y], undefined);
+    return `${h.p.prenom} tombe, ${meurt ? `et ne se relève pas` : `assommé${accord(h.p)}`}.${quandLeJoueurFaitTomber.map((f) => f(m, h)).join('')}`;
+  }
   // La riposte, la fuite, ou la surprise (la même règle que pour un coup de PNJ : `reagirALAttaque`).
   reagirALAttaque(m, h, 'joueur', false);
   const riposte = h.vie.reaction?.sorte === 'combat', surpris = h.vie.reaction?.sorte === 'surpris';
@@ -240,7 +250,7 @@ export function combatsDuJoueur(m: Monde): void {
       userEpee(h.fiche);
       if (j.fiche.pv <= 0) {
         // Dans un raid, qui tombe meurt une fois sur dix (décidé) ; le joueur aussi.
-        if (r.raid && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid) { j.fiche.mort = true; j.fiche.pv = 0; m.evenements.push(`☠ Tu tombes sous les coups de ${h.p.prenom}, dans un raid, et tu ne te relèves pas.`); return; }
+        if (r.raid && m.societe.hasard() < REGLAGES.guerre.mortDansUnRaid) { j.fiche.mort = true; j.fiche.pv = 0; m.evenements.push(`☠ Tu tombes sous les coups de ${h.p.prenom}, dans un ${r.issue === 'duel' ? 'duel' : 'raid'}, et tu ne te relèves pas.`); return; }
         if (r.issue === 'prendre' && m.economie.pouleChez === 'joueur') { donner(m, h.p.id, `prise au naufragé dans un raid`); m.evenements.push(`On t'a pris la poule.`); }
         // Pris par l'ennemi (la guerre) : prisonnier ; sinon, assommé.
         if (crochetsGuerre.joueurPris(m, h, r.issue)) { for (const x of m.habitants) if (x.vie.reaction?.cible === 'joueur') x.vie.reaction = null; return; }
@@ -286,12 +296,13 @@ function joueurAssomme(m: Monde, par: Habitant): void {
   j.fiche.pv = 0; j.fiche.koJusqua = t + (L.koHeures * REGLAGES.dureeJournee) / 24;
   for (const h of m.habitants) if (h.vie.reaction?.cible === 'joueur') h.vie.reaction = null;
   if (par.p.role === 'garde') { m.evenements.push(`Tu tombes, assommé par ${par.p.prenom} (garde) : ${pronom(par.p)} te porte au cachot.`); cachot(m, par.p.royaume, par); return; }
-  if (par.p.role === 'bandit') {
-    const k = Math.floor(j.fiche.bourse * REGLAGES.bandes.butin); j.fiche.bourse -= k;
+  if (enDuelAvecLeJoueur(m, par)) { reglerLeDuel(m, par.p.id, 'joueur'); m.evenements.push(`⚔ Tu tombes : ${par.p.prenom} a gagné le duel.`); return; }
+  if (par.p.role === 'bandit' && par.p.maison !== j.place?.place.camp) {
+    // (Décidé, 24/12 : le butin est le même pour tous : une part de la bourse, et ce qui tient dans leur sac, sauf les outils.)
+    const pris = joueurVole(m, par);
     const chef = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === par.p.maison) ?? par;
-    chef.fiche.bourse += k;
     if (m.economie.pouleChez === 'joueur') donner(m, chef.p.id, 'prise au naufragé par les bandits');
-    m.evenements.push(`Tu tombes. Quand tu reviens à toi, ta bourse est plus légère de ${k} œufs d'or.`);
+    m.evenements.push(`Tu tombes. Quand tu reviens à toi, on t'a pris : ${pris}.`);
     return;
   }
   m.evenements.push(`Tu tombes, assommé par ${par.p.prenom}.`);
@@ -373,7 +384,7 @@ export function voler(m: Monde): string {
     const k = Math.floor(h.fiche.bourse * L.larcin);
     if (k <= 0) return `${h.p.prenom} n'a rien sur ${il === 'elle' ? 'elle' : 'lui'}.`;
     h.fiche.bourse -= k; m.joueur.fiche.bourse += k;
-    texte = `Tu prends ${k} œufs d'or à ${h.p.prenom}.`;
+    texte = `Tu prends ${k} œufs d'or à ${h.p.prenom}.${unVolDePlus(m.joueur.fiche)}`;
     // (De dos, il ne l'a pas vu : il l'apprendra de ceux qui l'ont vu, avec son cercle.)
     subir(m, 'vol', 'joueur', h, false);
   }

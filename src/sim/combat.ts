@@ -1,6 +1,6 @@
 // Le combat entre PNJ (après les tests de la V1, décidé : « le système simple du MVP, qui marchait très bien » : on s'approche,
 // on frappe, les points de vie baissent ; à 0, assommé ; les gardes se jettent sur leurs adversaires).
-// Le joueur se bat avec les mêmes coups (loi.ts). Hors des raids, on ne meurt pas en tombant ; dans un raid, une fois sur dix (décidé).
+// Le joueur se bat avec les mêmes coups (loi.ts). Hors des raids et des duels, on ne meurt pas en tombant ; là, une fois sur dix (décidé).
 import { pronom as il } from './mots';
 import type { Monde } from './monde';
 import type { Habitant } from './habitants';
@@ -14,6 +14,9 @@ import { dansUnBuisson, pnjVoit } from './vue';
 
 const L = REGLAGES.loi;
 export type { Issue } from './cerveau';
+/** Ces deux-là se battent-ils en duel (pour la place du chef d'une bande : `bandes.ts`) ? Ce n'est ni un crime, ni une agression. */
+export const enDuel = (m: Monde, x: string, y: string): boolean => !!m.duel && [m.duel.chef, m.duel.rival].includes(x) && [m.duel.chef, m.duel.rival].includes(y);
+export const enDuelAvecLeJoueur = (m: Monde, h: Habitant): boolean => enDuel(m, 'joueur', h.p.id);
 
 /** Celui qui rend les coups (les autres s'enfuient). Après les tests de la V2 (« tout le monde fuit quand on le bouscule ») : le garde,
  *  le bandit, le courageux, le fort se battent jusqu'au bout ; le peureux fuit tout de suite ; les autres rendent les coups tant qu'ils
@@ -67,6 +70,9 @@ export const crochetsGuerre: { ennemiDuJoueur: (m: Monde, h: Habitant) => boolea
 /** Ce qui se passe quand quelqu'un tombe (le butin, l'arrestation, la capture) : chaque module qui lance des combats s'y inscrit. */
 export const quandIlTombe: ((m: Monde, vainqueur: Habitant, vaincu: Habitant, issue: Issue, raid: boolean) => void)[] = [];
 
+/** La même chose quand c'est le joueur qui fait tomber quelqu'un (rend ce qu'on lui en dit). */
+export const quandLeJoueurFaitTomber: ((m: Monde, vaincu: Habitant) => string)[] = [];
+
 /** À chaque pas : chacun qui se bat contre un PNJ frappe dès qu'il est à portée (sa marche le suit) ; le frappé rend les coups ou s'enfuit. */
 export function combatsEntrePnj(m: Monde): void {
   const t = m.horloge.t, cadence = L.cadence * (REGLAGES.dureeJournee / 600);
@@ -81,7 +87,7 @@ export function combatsEntrePnj(m: Monde): void {
     // qui frappe un agresseur défend sa victime.
     const z = defendu(m, y);
     if (z && z !== x) subir(m, 'defendu', x, z, true);
-    if (!r.riposte) subir(m, 'frappe', x, y, true);
+    if (!r.riposte && !enDuel(m, x.p.id, y.p.id)) subir(m, 'frappe', x, y, true);
     y.fiche.pv -= coupDe(x.fiche);
     userEpee(x.fiche); // l'épée s'use en frappant (décidé)
     if (y.fiche.pv <= 0) {

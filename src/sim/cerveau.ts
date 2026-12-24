@@ -14,7 +14,7 @@ export type Sorte =
   // Ce qu'on a pris à la louée, ses courses
   | 'course' | 'ramasse' | 'livre' | 'chantier'
   // Les missions (des devoirs)
-  | 'embuscade' | 'rassemblement' | 'raid' | 'cachot' | 'vendPoule' | 'rachetePoule' | 'escorte' | 'attendEscorte'
+  | 'embuscade' | 'defi' | 'rassemblement' | 'raid' | 'cachot' | 'vendPoule' | 'rachetePoule' | 'escorte' | 'attendEscorte'
   | 'impot' | 'tresor' | 'recupere'
   // Les réactions
   | 'combat' | 'fuite' | 'prevenir' | 'defendre' | 'arrestation' | 'racket' | 'surpris'
@@ -38,8 +38,8 @@ export const suivre = (qui: string, pres: number = REGLAGES.suivre.pres): Suivi 
 /** La portée d'un coup : on s'arrête un peu en deçà. */
 export const AU_CONTACT = REGLAGES.loi.allonge * 0.6;
 
-/** Ce qui arrive quand l'adversaire tombe : le voler (une embuscade), l'arrêter (un recherché), le capturer (un raid). */
-export type Issue = 'voler' | 'arreter' | 'capturer' | 'battre' | 'prendre';
+/** Ce qui arrive quand l'adversaire tombe : le voler (une embuscade), l'arrêter (un recherché), le capturer (un raid), prendre sa place (un duel). */
+export type Issue = 'voler' | 'arreter' | 'capturer' | 'battre' | 'prendre' | 'duel';
 
 /** Une réaction : jusqu'à quand ; contre qui (un habitant, ou « joueur ») ou contre quel monstre ; ce qui arrive s'il tombe. */
 export type Reaction = Intention & {

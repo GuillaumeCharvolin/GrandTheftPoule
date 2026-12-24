@@ -18,10 +18,12 @@ import { demanderAManger, ecouter } from './dialogue';
 import { acte, souvenirsDe } from './relations';
 import { subir } from './loi';
 import { personne } from './societe';
+import { defierLeChef, rejoindreLaBande } from './bandes';
+import { campDuJoueur } from './embuscades';
 import { crocheter, depotIci, lirePanneau, porteFermee, recolteIci, travailIci, utiliserDepot } from './joueur';
 import { enTropSur } from './garder';
 import { dePersonne, deReserve, poserDans, prendreDans } from './contenants';
-import { devenir } from './ordres';
+import { devenir, ordresPour } from './ordres';
 import { depotDeLaPoule, donner } from './poule';
 import { REGLAGES } from './reglages';
 import { donnerPlaceAuJoueur, quitterSaPlace } from './societe';
@@ -54,6 +56,20 @@ export function jusqua(m: Monde, jour: number, heure: number): void {
 const vivant = (m: Monde, f: (h: Habitant) => boolean): Habitant | undefined => m.habitants.find((h) => !h.fiche.mort && f(h));
 /** Poser le joueur à côté de quelqu'un (ou d'un point). */
 function aCote(m: Monde, p: { x: number; y: number }): void { m.joueur.x = p.x + 0.15; m.joueur.y = p.y + 0.15; m.joueur.enHaut = null; }
+
+// La bande du lac (le gros lot, 24/12).
+const LAC = 'camp_lac';
+const coffreDuLac = (m: Monde) => m.economie.coffres.find((b) => b.id === LAC)!;
+const chefDuLac = (m: Monde): Habitant => vivant(m, (h) => h.p.role === 'bandit' && h.p.grade === 'chef' && h.p.maison === LAC)!;
+/** Le joueur entre dans la bande du lac (il plaît au chef), et se tient près du coffre. */
+function dansLaBande(m: Monde): void {
+  if (!m.joueur.fiche.traits.includes('sans scrupules')) m.joueur.fiche.traits.push('sans scrupules');
+  rejoindreLaBande(m, chefDuLac(m));
+  const [x, y] = coffreDuLac(m).point; aCote(m, { x, y });
+  // (Il a dormi et mangé : l'île a vécu sans qu'on s'occupe de lui.)
+  m.joueur.fiche.fatigue = 100; m.joueur.fiche.faim = 90;
+}
+const armer = (m: Monde): void => { ajouter(m.joueur.fiche.sac, 'arme', 1); m.joueur.fiche.arme = REGLAGES.economie.dureeArme; };
 
 export const SCENARIOS: Scenario[] = [
   {
@@ -359,7 +375,7 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'embuscade', titre: 'Les bandes : le chef choisit où il s\'embusque', systeme: 'loi.md',
     observer: [
-      "C'est le matin d'un jour d'embuscade (tous les deux jours, de 9 h à 16 h). Chaque camp a quatre lieux d'embuscade, deux sur chacun des chemins qui passent près de lui ; le chef en tire un au hasard (la moitié du temps, il guette le chemin que personne ne prend).",
+      "C'est le matin d'un jour d'embuscade (tous les deux jours, de 9 h à 15 h, quand on passe). Chaque camp a quatre lieux d'embuscade, deux sur chacun des chemins qui passent près de lui ; le chef en tire un au hasard (la moitié du temps, il guette le chemin que personne ne prend).",
       "La bande attend cachée dans des buissons épais tout autour du chemin (chacun le sien) : on ne la voit que tout près. Quand quelqu'un passe au milieu, elle surgit ; c'est à son contact qu'elle te barre la route (la bourse ou la vie). Si tu fuis, elle te court après ; si l'un des siens se bat, les autres s'y mettent.",
       "F2 : le journal de la loi dit où chaque chef emmène sa bande. Tu es près du camp de la forêt noire : va voir où ils sont (en triche, on les voit même cachés).",
       "Recommence le scénario un autre jour : le lieu change. Les marchands passent toujours au plus court : ce sont eux qui risquent, ou paient une escorte.",
@@ -377,6 +393,80 @@ export const SCENARIOS: Scenario[] = [
         return arrivees.size >= 3;
       },
     },
+  },
+  {
+    id: 'coffre-de-bande', titre: 'Le camp des bandits : un coffre commun, où chacun prend sa part', systeme: 'bandes.md',
+    observer: [
+      "Tu es de la bande du lac, en fin de journée, près du coffre du camp (à côté du feu). Tu as récolté : ouvre-le (E).",
+      "Mets-y ce que tu as : ceux qui te voient t'apprécient (clic sur eux, ou le carnet). Reprendre ce que tu viens de poser l'annule.",
+      "La ligne « 💰 ta part » : tes heures d'embuscade et de récolte, à côté de celles des autres. La prendre est ton droit ; prendre l'or au-delà, c'est voler les tiens : ceux qui te voient t'en veulent.",
+      "Vers 18 h, les autres posent leur récolte (ils gardent deux repas, leur outil, leur épée) et prennent leur part. Le jour, l'un d'eux porte au marché ce qui est en trop, et rapporte l'or.",
+      "C'est la même chose au trésor pour les gardes, les nobles et les intendants : plus de tournée de la paie.",
+    ],
+    preparer: (m) => { jusqua(m, 1, 17); dansLaBande(m); ajouter(m.joueur.fiche.sac, 'poisson', 4); const b = coffreDuLac(m); b.caisse = 40; b.heures = { ...b.heures, joueur: 6 }; return null; },
+    promet: { quoi: 'le soir, la récolte de la bande est au coffre', heures: 5, vrai: (m) => (coffreDuLac(m).stock.poisson ?? 0) >= 8 },
+  },
+  {
+    id: 'rejoindre-bande', titre: 'Demander au chef à entrer dans la bande', systeme: 'bandes.md',
+    observer: [
+      "Tu es à côté du chef de la bande du lac. Parle-lui (E) : « 🗡 Demander à rejoindre la bande ».",
+      "Il regarde tes traits (sans scrupules, courageux, fort : pour ; honnête, peureux, frêle : contre), ta force (une épée compte) et ce qu'il pense de toi. S'il refuse, la ligne dit pourquoi.",
+      "Voleur (au bout de quatre vols) ou ancien bandit : il t'apprécie d'avance. Ancien garde : il se méfie. Les affamés de l'île passent par la même porte.",
+      "Une fois entré, ton camp, son coffre et ton chef sont marqués sur ta carte (touche M).",
+    ],
+    preparer: (m) => { jusqua(m, 1, 9); aCote(m, chefDuLac(m)); return null; },
+    promet: { quoi: 'demander au chef : on entre dans la bande', heures: 1, vrai: (m) => { if (!campDuJoueur(m)) rejoindreLaBande(m, chefDuLac(m)); return campDuJoueur(m) === LAC; } },
+  },
+  {
+    id: 'appel-du-chef', titre: 'Le chef vient te chercher pour une embuscade', systeme: 'bandes.md',
+    observer: [
+      "Tu es de la bande du lac, un matin d'embuscade, près du camp. À 8 h, le chef choisit un lieu et va trouver ceux qu'il veut, un par un : reste là, il vient à toi.",
+      "« On va s'embusquer. Tu viens ? » Dis oui et suis-le : ton buisson est marqué sur ta carte. Refuser le déçoit un peu ; dire oui et disparaître, bien plus.",
+      "Quelqu'un passe : la bande surgit. S'il tombe sous tes coups (Espace), tu lui prends la moitié de sa bourse et ce qui tient dans ton sac, sauf ses outils. C'est à toi : garde-le, ou mets-le au coffre et la bande t'appréciera.",
+      "Attention : tous ceux qu'on voit attaquer sont recherchés, toi compris si tu frappes. Le coup fait (ou à 15 h), la bande rentre.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 2, 7.8); dansLaBande(m);
+      // (Le chef l'apprécie : il vient le voir parmi les premiers.)
+      acte(m.societe.relations, personne(chefDuLac(m)), moi(m), 90, 'le scénario'); return null;
+    },
+    promet: { quoi: 'le chef vient te demander de venir', heures: 3, vrai: (m) => m.demande?.sorte === 'embuscade' },
+  },
+  {
+    id: 'duel', titre: 'Défier le chef de la bande en duel', systeme: 'bandes.md',
+    observer: [
+      "Tu es de la bande du lac, une épée au côté, devant le chef. Parle-lui : « ⚔ Défier … en duel », puis bats-toi (Espace).",
+      "Qui tombe a perdu, et meurt une fois sur dix (la règle des raids) : toi aussi. Ce n'est pas un crime, mais le perdant t'en veut, et sa famille aussi s'il en meurt.",
+      "Vainqueur, tu es le chef et il prend ta place de simple bandit. Vaincu, tu restes dans la bande. Fuir le duel le fâche.",
+      "Un lieutenant ambitieux qui n'aime pas son chef peut faire pareil, contre un PNJ ou contre toi.",
+    ],
+    preparer: (m) => { jusqua(m, 1, 9); dansLaBande(m); armer(m); aCote(m, chefDuLac(m)); return null; },
+    promet: { quoi: 'le chef relève le défi, et le duel a un vainqueur ou s’arrête', heures: 3, vrai: (m, _e) => { if (!m.duel && m.joueur.place?.place.grade !== 'chef' && !m.societe.loi.journal.some((l) => l.includes('duel ('))) defierLeChef(m, chefDuLac(m)); return m.societe.loi.journal.some((l) => l.includes('duel (')); } },
+  },
+  {
+    id: 'chef-de-bande', titre: 'Chef de bande : emmener tes hommes en embuscade', systeme: 'bandes.md',
+    observer: [
+      "Tu es le chef de la bande du lac, le matin. Personne ne décide à ta place : parle à un de tes hommes, « 🗡 L'emmener en embuscade », et choisis le lieu.",
+      "Parle à d'autres pour les emmener aussi. Ton buisson est marqué sur ta carte : ta force compte si tu y es.",
+      "Pour recruter, va parler à un journalier : « 🗡 Le prendre dans la bande ». Il refuse s'il est honnête (sauf affamé) ou s'il a de quoi vivre (sauf sans scrupules).",
+      "Pas de part de chef : comme les autres, tu prends au coffre selon tes heures.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 8.5);
+      const chef = chefDuLac(m), haut = m.societe.places.find((p) => p.titulaire === chef.p.id)!, bas = m.societe.places.find((p) => p.role === 'bandit' && p.camp === LAC && p.grade === 'bandit')!;
+      const autre = m.habitants.find((h) => h.p.id === bas.titulaire);
+      // (Un de ses hommes s'en va, l'ancien chef prend sa place.)
+      if (autre) quitterSaPlace(m.societe, m.habitants, m.economie, m.horloge, autre, `${autre.p.prenom} quitte la bande (le scénario)`);
+      bas.titulaire = chef.p.id; chef.p.grade = 'bandit'; haut.titulaire = null;
+      donnerPlaceAuJoueur(m.societe, haut, 'le camp (Le camp du lac)'); armer(m);
+      const h = vivant(m, (x) => x.p.role === 'bandit' && x.p.maison === LAC)!; aCote(m, h);
+      return h.p.id;
+    },
+    promet: { quoi: 'l’homme à qui tu le dis part au lieu choisi', heures: 3, vrai: (m, id) => {
+      const h = m.habitants.find((x) => x.p.id === id)!, e = m.societe.embuscades.find((x) => x.camp === LAC);
+      if (!e) { ordresPour(m, h).find((o) => o.texte.includes('embuscade'))?.choix.find((c) => !c.raison)?.faire(); return false; }
+      return Math.hypot(h.x - e.buissons[id][0], h.y - e.buissons[id][1]) < 0.6;
+    } },
   },
   {
     id: 'monstre', titre: 'Un monstre sort de son antre, près des bûcherons', systeme: 'loi.md',

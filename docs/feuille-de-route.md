@@ -10,10 +10,10 @@
 ## ② En cours
 - ✅ **Changer de métier pour mieux** (fait 21/12 ; les places : 144 pour 153 habitants, il ne s'en libérait presque pas de métier). **Conséquence connue, acceptée** (« l'économie plus tard ») : sur 120 jours, la population passe juste sous le seuil du test long (96 au lieu de 96,6).
 - ✅ **Les relations, façon RimWorld** (fait 21/12 : `docs/jeu/gens.md`, le détail dans `journal.md`). **À voir en jouant** : les bulles 💬 💢 🍻, le PNJ qui s'arrête pour t'écouter (👂) et ses refus (🚫), « 🛒 acheter ce qu'il porte », le carnet (« tes amis, tes ennemis », le pourquoi sur la fiche). **Pas fait (rien ne les y pousse encore)** : un PNJ qui achète ce qu'un autre porte, qui en provoque un autre ; voler dans un coffre ne laisse pas encore de souvenir (seulement la bourse).
+- ✅ **Le gros lot : la paie, ce qu'on garde, le bandit et le chef** (fait 24/12 : `docs/jeu/bandes.md`). **À voir en jouant** : l'appel du chef le matin, le butin, le duel, la part au coffre. **Reste** : **un bandit gagne très peu** (le comptoir n'a pas l'or pour acheter la récolte des camps ; leurs herbes s'entassent : avec l'équilibrage) ; acheter dans le coffre de son groupe ; trois bandits du lac ont un bateau et dorment pourtant près du feu.
 - ✅ **Le temps et les gestes** (refait 24/12 : `docs/jeu/joueur.md` ; une barre par objet à la vitesse normale, dormir pour passer le temps, la cellule dans un coin). **À voir en jouant** : le rythme des barres (un seul chiffre, `gestes.joueur`), le panneau du sommeil. **Reste** : **le crochetage en mini-jeu** (décidé : un classique, à toi de surveiller pendant), peut-être le travail aussi ; un PNJ arrêté n'est saisi de rien (deux règles, à unifier avec le volet économie).
 
 ## ③ Devenir n'importe qui (avec une route de joueur automatique pour chacun)
-- **Bandit** : rejoindre une bande, la vie de camp, les embuscades. **Chef de bande** : le défi, décider l'embuscade et le butin.
 - **Intendant, clerc** : la tournée de l'impôt, vendre les maisons.
 - **La guilde** (Ysengrin Bonmarché) : l'échelle (droit d'entrée, exclusion ; la cotisation est retirée, décidé), un impôt bien plus bas (peu de gardes à payer), sa loi au comptoir, son coffre, le roi qui la taxe ou l'interdit.
 - **Tous les marchands choisissent où poser leur étal** (décidé, pas fait).

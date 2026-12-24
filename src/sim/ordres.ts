@@ -15,6 +15,10 @@ import { compter } from './objets';
 import { present } from './presence';
 import { moi } from './joueur';
 import { REGLAGES } from './reglages';
+import { pronom } from './mots';
+import { a } from './traits';
+import { entrerDansLaBande, refusDuChef } from './bandes';
+import { allerGuetter, lieuxDEmbuscade, preparer } from './embuscades';
 import { tauxImpot } from './economie';
 import { lireHeure } from './temps';
 
@@ -29,6 +33,7 @@ const CAMPS: Record<string, string> = Object.fromEntries(CAMPS_DE_LA_CARTE.map((
 /** Ce que le joueur peut ordonner à cette personne. */
 export function ordresPour(m: Monde, h: Habitant): Ordres[] {
   const pl = m.joueur.place?.place, res: Ordres[] = [];
+  if (pl?.role === 'bandit') return pl.grade === 'chef' && pl.camp ? ordresDuChefDeBande(m, h, pl.camp) : [];
   if (!pl || h.p.royaume !== pl.royaume) return res;
   const r = pl.royaume, roi = estRoi(pl), capitaine = estCapitaine(pl);
   const jour = lireHeure(m.horloge).jour, soc = m.societe;
@@ -92,6 +97,31 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
   // Le roi à un banni (décidé : il peut pardonner).
   if (roi && (h.fiche.etoiles[r] ?? 0) >= 3) res.push({ texte: '🕊 Pardonner', choix: [{ texte: `Pardonner ${h.p.prenom} (il n'est plus banni de ${r})`, raison: null, faire: () => { h.fiche.etoiles[r] = 0; return `Tu pardonnes ${h.p.prenom}.`; } }] });
   return res;
+}
+
+/** Le chef de bande (décidé, 24/12) : il choisit le lieu et ceux qui viennent, en allant leur parler ; il recrute de la même façon. */
+function ordresDuChefDeBande(m: Monde, h: Habitant, camp: string): Ordres[] {
+  const soc = m.societe, e = soc.embuscades.find((x) => x.camp === camp), { heure } = lireHeure(m.horloge), B = REGLAGES.bandes;
+  if (h.p.role === 'bandit' && h.p.maison === camp) {
+    const non = heure < REGLAGES.agenda.embuscades.heure ? `trop tôt : à partir de ${REGLAGES.agenda.embuscades.heure} h` : heure >= B.fin ? "trop tard : plus personne ne passe aujourd'hui"
+      : e?.membres.includes(h.p.id) ? `${pronom(h.p)} en est déjà (${e.nom})` : null;
+    return [{ texte: '🗡 L’emmener en embuscade', choix: lieuxDEmbuscade(m, camp).map((l): Ordre => ({
+      texte: `${l.nom}${e?.nom === l.nom ? ` (vous y êtes ${e.membres.length})` : ''}`, raison: non ?? (e && e.nom !== l.nom ? `vous guettez déjà ailleurs (${e.nom})` : null),
+      faire: () => {
+        const x = e ?? preparer(m, camp, l, 'guet', ['joueur']);
+        x.membres.push(h.p.id); allerGuetter(m, x, 'joueur'); allerGuetter(m, x, h.p.id);
+        return `${h.p.prenom} part pour l'embuscade (${l.nom}). Ton buisson est marqué sur ta carte ; parle à d'autres pour les emmener aussi.`;
+      } })) }];
+  }
+  if (h.p.role !== 'journalier' || ageDe(h, m.horloge) < REGLAGES.vie.ageAdulte || !present(h, m.horloge.t)) return [];
+  const faim = h.fiche.joursAffame > 0, il = pronom(h.p);
+  const raison = refusDuChef(m, camp, h) === 'le camp est plein' ? 'le camp est plein' : a(h.fiche.traits, 'honnête') && !faim ? `${il} est honnête` : h.fiche.bourse >= B.sansLeSou && !a(h.fiche.traits, 'sans scrupules') ? `${il} a de quoi vivre` : null;
+  return [{ texte: '🗡 Le prendre dans la bande', choix: [{ texte: `Tu manges avec nous, tu prends ta part (${h.p.prenom})`, raison, faire: () => {
+    entrerDansLaBande(m, h, camp);
+    acte(soc.relations, personne(h), moi(m), REGLAGES.relations.livrer, 'tu lui as donné une place', 'livrer');
+    noterSociete(soc, m.horloge, `le naufragé prend ${h.p.prenom} ${h.p.nom} dans sa bande (${nomDuCamp(camp)})`);
+    return `${h.p.prenom} est des vôtres : ${il} part pour le camp.`;
+  } }] }];
 }
 
 /** Triche (F2, pour tester) : prendre la place du roi, ou du capitaine, du royaume où l'on est. */

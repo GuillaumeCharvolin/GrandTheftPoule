@@ -11,6 +11,8 @@ import { endroitsALaMain } from '../sim/placeur';
 import { recolteDuSol } from '../sim/terrain';
 import { endroit, taverneDe } from '../sim/lieux';
 import { maisonA } from '../sim/societe';
+import { defierLeChef, duelImpossible, refusDuChef, rejoindreLaBande } from '../sim/bandes';
+import { campDuJoueur, embuscadeDuJoueur, enEmbuscade } from '../sim/embuscades';
 import { saBoutique } from '../sim/propriete';
 import { deEtal, deReserve, poserDans, prendreDans } from '../sim/contenants';
 import { reserves } from '../sim/reserves';
@@ -318,6 +320,56 @@ export const ROUTES: Record<string, () => Route> = {
         if (h >= 9 && h < 18 && b.jourParle !== b.jour) { b.jourParle = b.jour; seFaireApprecier(b, cible, 30); b.noter('geste', `mariage : ${mariageImpossible(m, cible)}`); return; }
       }
       b.attendreUnPeu(3);
+    },
+  }),
+
+  bande: () => ({
+    nom: 'bandit → chef de bande', etapes: ['bandit', 'sa part au coffre', 'une embuscade', 'chef de bande'],
+    verifier(b) {
+      const pl = b.m.joueur.place?.place;
+      if (pl?.role === 'bandit') b.etape('bandit');
+      if (embuscadeDuJoueur(b.m)?.phase === 'guet' && enEmbuscade(b.m)) b.etape('une embuscade');
+      if (pl?.role === 'bandit' && pl.grade === 'chef') { b.etape('chef de bande'); if (b.etapes.length >= 4) b.fini = true; }
+    },
+    jouer(b) {
+      const m = b.m, j = m.joueur, camp = campDuJoueur(m), e = embuscadeDuJoueur(m);
+      // (Un bandit mange au coffre de sa bande.)
+      const coffre = reserves(m).find((x) => x.boutique?.id === camp), repas = coffre?.boutique && (Object.keys(coffre.boutique.stock) as IdObjet[]).find((id) => OBJETS[id].nourrit && (coffre.boutique!.stock[id] ?? 0) > 0);
+      if (coffre && repas && !e && j.fiche.faim < 50 && !j.fiche.sac.cases.some((c) => c && OBJETS[c.id].nourrit)) { if (b.interrompu()) return; if (b.aller(coffre.point, 0.3, 'manger au coffre de la bande')) b.noter('geste', b.dit(prendreDans(m, deReserve(m, coffre), repas, 2))); }
+      if (e ? b.interrompu() : b.vivre()) return;
+      if (!camp) {
+        // D'abord une épée (elle compte pour le chef, et pour le duel), puis demander au chef le plus proche qui veut de moi.
+        if (compter(j.fiche.sac, 'arme') === 0) { if (j.fiche.bourse >= prixLePlusBas(b, 'arme')) acheter(b, 'arme'); else gagnerSaVie(b); return; }
+        const chef = m.habitants.filter((x) => !x.fiche.mort && x.p.role === 'bandit' && x.p.grade === 'chef' && !refusDuChef(m, x.p.maison, 'joueur')).sort((x, y) => Math.hypot(x.x - j.x, x.y - j.y) - Math.hypot(y.x - j.x, y.y - j.y))[0];
+        if (!chef) { b.noter('gene', 'aucun chef ne veut de moi'); gagnerSaVie(b); return; }
+        if (approcher(b, chef, false, `demander à ${chef.p.prenom} à rejoindre sa bande`)) b.noter('geste', b.dit(rejoindreLaBande(m, chef)));
+        return;
+      }
+      // En embuscade : suivre le chef, puis attendre dans son buisson.
+      if (e) {
+        if (e.buissons.joueur) { if (b.aller(e.buissons.joueur, 0.3, 'mon buisson')) b.attendreUnPeu(0.25); return; }
+        const chef = m.habitants.find((x) => x.p.id === e.membres[0]); if (chef) approcher(b, chef, false, 'suivre le chef'); b.attendreUnPeu(0.1); return;
+      }
+      const r = coffre!, h = b.heure;
+      const poser = [...new Set(j.fiche.sac.cases.filter((c) => c && c.id !== 'arme' && !c.id.startsWith('outil') && !(OBJETS[c.id].nourrit && compter(j.fiche.sac, c.id) <= 2)).map((c) => c!.id))];
+      if (h >= 18) {
+        if (!b.aller(r.point, 0.3, 'au coffre de la bande')) return;
+        for (const id of poser) b.noter('geste', b.dit(poserDans(m, deReserve(m, r), id, compter(j.fiche.sac, id))));
+        const part = deReserve(m, r).part;
+        if (part?.oeufs()) { b.noter('geste', b.dit(part.prendre())); b.etape('sa part au coffre'); }
+        b.attendreUnPeu(1); return;
+      }
+      // Le matin, rester près du coffre (le chef vient y chercher les siens) ; une fois l'embuscade faite, le défier.
+      if (h >= 7 && h < 10) { if (b.aller(r.point, 0.5, 'attendre le chef au camp')) b.attendreUnPeu(0.25); return; }
+      const chef = m.habitants.find((x) => !x.fiche.mort && x.p.role === 'bandit' && x.p.grade === 'chef' && x.p.maison === camp);
+      if (chef && !m.duel && b.etapes.some((x) => x.nom === 'une embuscade') && !duelImpossible(m, chef)) {
+        if (!approcher(b, chef, false, `défier ${chef.p.prenom}`)) return;
+        b.noter('geste', b.dit(defierLeChef(m, chef)));
+        for (let k = 0; k < 60 && m.duel; k++) { if (Math.hypot(chef.x - j.x, chef.y - j.y) > 0.22 && !approcher(b, chef)) break; b.dit(frapper(m)); b.pas(0, 0, 0.5); }
+        b.noter('geste', j.place?.place.grade === 'chef' ? `j'ai battu ${chef.p.prenom} : je suis le chef` : `${chef.p.prenom} a gagné le duel`);
+        return;
+      }
+      aSonPoste(b, 18);
     },
   }),
 

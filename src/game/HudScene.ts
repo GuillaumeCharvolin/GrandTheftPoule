@@ -16,7 +16,8 @@ import { oeufs, PanneauArdoise, PanneauChoix, PanneauListe, PanneauContenant, Pa
 import { dePersonne, type Contenant } from '../sim/contenants';
 import { ecouter, finEcoute, garderEcoute } from '../sim/dialogue';
 import { fuir, seRendre } from '../sim/loi';
-import { repondreEmbuscade } from '../sim/bandes';
+import { repondreDemande } from '../sim/bandes';
+import { repondreEmbuscade } from '../sim/embuscades';
 import type { Habitant } from '../sim/habitants';
 import { PanneauCarnet, type Page } from './carnet';
 import { nomTrait } from '../sim/traits';
@@ -239,7 +240,7 @@ export class HudScene extends Phaser.Scene {
     this.action.setText(texte).setVisible(!!texte).setPosition(W / 2, H - 42).setColor(risque ? '#ffb0a0' : '#ffffff');
     this.aide.setPosition(W - 10, H - 10);
     // Les choix pressants : la sommation d'un garde, une embuscade.
-    const pour = m.sommation ? `s:${m.sommation.garde}` : m.embuscade ? 'e' : '';
+    const pour = m.sommation ? `s:${m.sommation.garde}` : m.embuscade ? 'e' : m.demande ? `d:${m.demande.qui}` : '';
     if (pour !== this.choixPour) {
       this.choix?.fermer(); this.choix = undefined; this.choixPour = pour;
       // (Une sommation, une embuscade : ce qui était ouvert se ferme, décidé 21/12.)
@@ -248,6 +249,11 @@ export class HudScene extends Phaser.Scene {
         const g = m.habitants.find((h) => h.p.id === m.sommation!.garde);
         this.choix = new PanneauChoix(this, `✋ ${g ? g.p.prenom : 'Un garde'} te somme de te rendre`, `« Au nom du royaume, rends-toi ! » (${'★'.repeat(m.joueur.fiche.etoiles[m.sommation.royaume] ?? 1)}) — se rendre : on te prend tout ce que tu portes (et, si tu as frappé, le cachot jusqu'au matin). Fuir : les gardes te poursuivront.`,
           [{ texte: 'Se rendre', faire: () => this.dire(seRendre(this.monde)) }, { texte: 'Fuir', faire: () => this.dire(fuir(this.monde)) }]);
+      } else if (m.demande && !m.embuscade) {
+        const d = m.demande, qui = m.habitants.find((h) => h.p.id === d.qui)?.p.prenom ?? '', rep = (oui: boolean) => () => this.dire(repondreDemande(this.monde, oui));
+        this.choix = d.sorte === 'embuscade'
+          ? new PanneauChoix(this, `🗡 ${qui} vient te chercher`, `« On va s'embusquer (${d.lieu}). Tu viens ? » Venir : tu le suis, tes heures comptent, et ce que tu prends est à toi. Refuser le déçoit un peu ; dire oui et disparaître, bien plus.`, [{ texte: 'Je viens', faire: rep(true) }, { texte: "Pas aujourd'hui", faire: rep(false) }])
+          : new PanneauChoix(this, `⚔ ${qui} te défie`, '« Tu n\'es plus bon à mener cette bande. » Un duel : qui tombe a perdu, et peut y rester. Sinon, tu lui laisses la place.', [{ texte: 'Se battre', faire: rep(true) }, { texte: 'Lui laisser la place', faire: rep(false) }]);
       } else if (m.embuscade) {
         const e = m.embuscade;
         this.choix = new PanneauChoix(this, `🗡 Des bandits te barrent la route (${e.n})`, `« Ton or ou la vie ! » Ils demandent ${oeufs(e.peage)}.`,

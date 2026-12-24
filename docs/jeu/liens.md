@@ -56,7 +56,7 @@ graph LR
 | Chantiers → Société | un chantier fini : la maison grandit, une place s'ouvre, un lieu cassé retrouve son palier ; le reste d'une maison va dans son coffre | `chantiers`, `ordres` |
 | Pouvoir → Chantiers | le roi bâtit avec ce qui déborde du trésor (il garde la paie jusqu'à l'impôt suivant) ; le propriétaire agrandit avec son épargne | `ordres` ⚠️ (le roi PNJ sans test direct) |
 | Pouvoir → Économie (l'impôt) | l'intendant passe le soir et fait payer **ceux qu'il trouve là** (maisons, boutiques, taverne), une fois par semaine chacun | ⚠️ sans test direct (l'or : `audit`) |
-| Pouvoir → Économie (la paie) | le capitaine prend la paie au trésor et **va voir chacun** ; l'absent (raid, prisonnier) n'est pas compté comme impayé | `audit` (joueur garde payé) |
+| Pouvoir → Économie (la paie) | le trésor est un coffre commun : gardes, nobles, intendants y comptent leurs heures et y prennent leur part le soir (plafonnée) ; l'absent garde ses heures | `audit` (le joueur garde et sa part) |
 | Pouvoir → Places | trésor vide → plus de paie → les gardes partent ; trésor plein → la réserve de la garde recrute | ⚠️ sans test direct |
 | Société → Économie | un mort : tombe (ses affaires, là où il est tombé) ; ses boutiques et son étal se détachent ; son argent de chantier tombe avec lui | `audit` (tombe) |
 | Société → Économie (naissance, lits) | le cadeau de naissance passe des parents à l'enfant ; le lit de la taverne se paie en y arrivant | ⚠️ sans test direct |
@@ -64,18 +64,23 @@ graph LR
 | Gens → Économie | sans rien à manger ni argent, on va demander à quelqu'un qui nous apprécie ; le don rapproche | ⚠️ sans test direct |
 | Loi → Monde (la vue) | un crime n'existe que s'il est vu : les témoins voient devant eux, pas à travers les murs ; on vole de dos | `vue` |
 | Monde (butins) → Économie | l'or des butins enterrés compte dans l'or de départ ; il passe à qui le déterre (sur place) | scénario `butin`, `audit` (l'or) |
-| Monde (abris) → Joueur | dormir dans une grange, un abri, une paillasse : gratuit, mieux que par terre | scénario `butin` |
+| Monde (abris) → Joueur | dormir dans une grange, un abri, une paillasse, la tente ou la cabane d'un camp : gratuit, mieux que par terre | scénario `butin` |
 | Monde (carte) → Carnet | un panneau inscrit sa grande zone, sauf les lieux cachés (les camps) ; on découvre un lieu caché en y entrant ; d'en haut, on voit les alentours | `decouverte`, scénario `decouverte` |
 | Monde (lumières) → Loi | la nuit, dans la lumière on voit et l'on est vu comme de jour : un vol sous une lanterne se voit de loin | scénario `nuit` |
 | Monde (hauteurs) → Loi | un garde de ronde sur quatre veille en haut d'une tour de son royaume (il voit loin, de jour) ; l'œil prévient le joueur | scénario `guet` |
 | Loi ↔ Gens | le courageux, le fort, le garde, le bandit rendent les coups ; les autres fuient ; les bandits ne dénoncent pas | `combat` |
 | Loi → Gens (les actes) | frapper, voler, tuer, défendre : un souvenir à la victime (si elle le sait), aux témoins, et à son cercle (conjoint, proches), qui l'apprend de leur bouche ; un témoin assommé ne dit rien ; rendre un coup n'est pas frapper | `relations`, scénario `cercle` |
-| Pouvoir → Gens (servir) | l'impôt payé, la paie reçue : un souvenir (« il paie l'impôt », « il sert le royaume ») | ⚠️ sans test direct |
+| Pouvoir → Gens (servir) | l'impôt payé, le service : un souvenir (« il paie l'impôt », « il sert le royaume ») | ⚠️ sans test direct |
 | Gens → Joueur (aborder) | le soir, le joueur est tiré comme les autres : on trinque, on bavarde, on se dispute avec lui (une ligne en bas, et pourquoi) ; parler, une fois par jour, c'est bavarder | scénario `dispute` |
 | Gens → Habitants (écouter) | parler à quelqu'un l'arrête (réaction « écouter ») ; une urgence, son plan qui change, ou le joueur qui s'éloigne y mettent fin ; un devoir ou une rancune le fait refuser | `relations`, scénario `ecouter` |
 | Gens → Économie (de la main à la main) | on achète ce que quelqu'un porte (sauf ses outils, son épée, la poule, deux repas), au prix d'une boutique de son royaume ; ce n'est pas un vol | `relations`, scénario `acheter-porte` |
 | Loi → Société | banni (3 étoiles) : poursuivi à vue, plus de commerce ni de place dans le royaume ; le roi peut pardonner | ⚠️ sans test direct |
-| Bandes → Société | la misère (des jours de faim, sans maison ni place) mène à la bande ; le bandit qui a de quoi s'installer revient | `vies` |
+| Bandes → Société | la misère (des jours de faim, sans maison ni place) mène à la bande la plus proche dont le chef veut ; le bandit qui a de quoi s'installer revient | `vies`, scénario `rejoindre-bande` |
+| Bandes → Économie | le camp est une boutique : récolte et butin au coffre, part selon les heures, le surplus porté au marché ; un raid le pille | `bandits`, scénario `coffre-de-bande` |
+| Bandes → Places | le chef choisit (traits, force, avis) ; le duel échange la place du chef et celle du vainqueur | `bandits`, scénarios `duel`, `chef-de-bande` |
+| Bandes → Gens | remplir le coffre, refuser le chef, disparaître, voler les siens, battre en duel : des souvenirs ; « voleur », « a été garde », « a été bandit » changent l'avis de départ | `bandits`, `relations` |
+| Bandes → Loi | tous ceux qu'on voit attaquer sont recherchés ; un duel n'est pas un crime ; voler le coffre d'une bande ne regarde qu'elle | `bandits` |
+| Bandes → Joueur | le chef vient le chercher en personne ; il garde son butin ou le partage ; victime, il perd aussi des objets | `bandits`, scénario `appel-du-chef` |
 | Bandes → Monde | les embuscades se tiennent sur les chemins (quatre lieux par camp, le chef tire au hasard) ; ça tombe sur qui passe | scénario `embuscade` |
 | Monstres → Loi | un monstre assomme (ne tue pas) qui passe près de son antre ; qui le voit court prévenir un garde, une fois, puis se remet au travail ; le garde vient le tuer ; les gens d'armes et les nobles armés l'attaquent eux-mêmes ; à l'aube, ils rentrent | scénario `monstre` |
 | Monstres → Économie | frapper un monstre use l'épée ; l'armurerie en redonne (aux gardes et aux nobles) | scénario `monstre` |

@@ -22,7 +22,7 @@ export function nomTrait(t: string, genre: 'H' | 'F' = 'H'): string {
   if (!f) return t;
   const FEM: Record<string, string> = {
     travailleur: 'travailleuse', paresseux: 'paresseuse', 'économe': 'économe', 'dépensier': 'dépensière', courageux: 'courageuse', peureux: 'peureuse',
-    'honnête': 'honnête', sociable: 'sociable', solitaire: 'solitaire', ambitieux: 'ambitieuse', casanier: 'casanière', gourmand: 'gourmande',
+    voleur: 'voleuse', 'honnête': 'honnête', sociable: 'sociable', solitaire: 'solitaire', ambitieux: 'ambitieuse', casanier: 'casanière', gourmand: 'gourmande',
     sobre: 'sobre', fort: 'forte', 'frêle': 'frêle', vieux: 'vieille', 'a été ruiné': 'a été ruinée',
   };
   return FEM[t] ?? t;
@@ -43,7 +43,8 @@ export function effetTrait(t: string): string {
     fort: 'plus de vie, frappe plus fort, tient tête aux monstres', 'frêle': 'moins de vie',
     vieux: 'produit un peu moins',
     'a connu la faim': 'garde toujours des réserves de nourriture', 'a été ruiné': 'en garde le souvenir',
-    'a été bandit': 'les gardes s’en méfient, les bandits l’apprécient', 'a perdu son conjoint': 'se remet difficilement en couple',
+    'a été bandit': 'les gardes s’en méfient, les bandits l’apprécient', 'a été garde': 'les gardes l’apprécient, les bandits s’en méfient',
+    voleur: 'les bandits l’apprécient ; les gardes et les gens honnêtes s’en méfient', 'a perdu son conjoint': 'se remet difficilement en couple',
   };
   return E[t] ?? '';
 }
@@ -60,6 +61,19 @@ export function ajouterTrait(traits: string[], t: string): boolean {
   if (c && traits.includes(c)) return false; // on ne peut pas être les deux
   traits.push(t);
   return true;
+}
+
+/** On quitte un rôle qui marque : il reste ce qu'on a été (décidé : « a été bandit » ; 24/12 : « a été garde »). */
+export function quitterLeRole(traits: string[], role: string): void {
+  if (role === 'garde' || role === 'bandit') ajouterTrait(traits, `a été ${role}`);
+}
+/** Un vol de plus (décidé, 24/12 ; la même règle pour tous : une bourse, un coffre, un butin) : au bout de quelques-uns, on est connu comme
+ *  voleur. Rend ce qu'on en dit au joueur (l'avertir la fois d'avant). */
+export function unVolDePlus(f: { traits: string[]; vols?: number }): string {
+  if (f.traits.includes('voleur')) return '';
+  f.vols = (f.vols ?? 0) + 1;
+  if (f.vols >= REGLAGES.traits.voleurApres) { ajouterTrait(f.traits, 'voleur'); return ' Ta réputation est faite : tu es un voleur (les bandits aiment ça ; les gardes et les gens honnêtes, non).'; }
+  return f.vols === REGLAGES.traits.voleurApres - 1 ? ' ⚠ Encore un vol, et l\'on te connaîtra comme voleur.' : '';
 }
 
 /** Les traits de naissance (décidé : un ou deux traits de caractère, un trait de corps parfois, au hasard, souvent ceux d'un parent ;

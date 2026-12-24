@@ -170,8 +170,8 @@ export function creerEconomie(t: Terrain, habitants: Habitant[]): Economie {
     if (b) eco.coffres.push({ id: idDuTresor(royaume), nom: `le trésor (${b.nom.replace(/ \(.*\)$/, '')})`, royaume, point: fondDe(b), stock: {}, caisse: 0, achete: [], vend: [], recettes: [], marche: false, tenanciers: [], heures: {}, garde: 0, parHeure: E.paie / E.heuresDeService });
   }
   for (const camp of CAMPS_DE_LA_CARTE) {
-    const f = t.decors.find((d) => d.type === 'feu' && d.carte === camp);
-    if (f) eco.coffres.push({ id: camp, nom: `le coffre de la bande (${nomDuCamp(camp)})`, royaume: COMPTOIR, point: [f.x + E.coffreDuCamp[0], f.y + E.coffreDuCamp[1]], stock: {}, caisse: 0, achete: [], vend: [], recettes: [], marche: false, tenanciers: [], heures: {}, garde: 0, camp: true });
+    const f = t.decors.find((d) => d.type === 'coffre' && d.carte === camp) ?? t.decors.find((d) => d.type === 'feu' && d.carte === camp);
+    if (f) eco.coffres.push({ id: camp, nom: `le coffre de la bande (${nomDuCamp(camp)})`, royaume: COMPTOIR, point: [f.x, f.y], stock: {}, caisse: 0, achete: [], vend: [], recettes: [], marche: false, tenanciers: [], heures: {}, garde: 0, camp: true });
   }
   brancherLesTresors(eco);
   // Qui tient quoi (et chaque marchand de place, son étal).

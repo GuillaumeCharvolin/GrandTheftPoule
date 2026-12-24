@@ -14,7 +14,9 @@ import { crime } from './loi';
 import { aLaCharge, aMoi, saBoutique } from './propriete';
 import { REGLAGES } from './reglages';
 import { pluriel, pronom } from './mots';
-import type { Habitant } from './habitants';
+import { peutAgir, type Habitant } from './habitants';
+import { reagir } from './cerveau';
+import { unVolDePlus } from './traits';
 import { acte } from './relations';
 import { personne } from './societe';
 import { moi } from './joueur';
@@ -43,6 +45,8 @@ export interface Contenant {
   apresPose?: (quoi: string, valeur: number) => void;
   /** Ce qu'il vend (quelqu'un, de la main à la main) : on y prend en payant ce prix, et ce n'est pas un vol. */
   prix?: (id: IdObjet) => number;
+  /** Un vol qui ne regarde pas la garde (le coffre d'une bande) : ce que font ceux qui l'ont vu ; rend si on l'a vu. */
+  volVu?: () => boolean;
   /** Après y avoir pris quelque chose (sa valeur). */
   apresPrise?: (valeur: number) => void;
   /** Le don va à quelqu'un (pas à un coffre). */
@@ -90,6 +94,16 @@ function remplir(m: Monde, b: Boutique): (quoi: string, valeur: number) => void 
   };
 }
 
+/** Voler le coffre d'une bande : elle n'appelle pas la garde. Ceux qui le voient en veulent au voleur, et se jettent sur lui s'il n'est pas des leurs. */
+function volerLaBande(m: Monde, b: Boutique, desLeurs: boolean): boolean {
+  const j = m.joueur, vus = b.tenanciers.filter((h) => peutAgir(h, m.horloge.t) && pnjVoit(m, h, j.x, j.y));
+  for (const h of vus) {
+    acte(m.societe.relations, personne(h), moi(m), REGLAGES.relations.actes.vol.victime, 'tu as volé le coffre de la bande', 'vol');
+    if (!desLeurs) { h.vie.reaction = reagir(m.horloge.t, 'combat', [j.x, j.y], { activite: 'se jette sur le voleur (le naufragé)', bulle: '⚔', raison: `Quand on vole le coffre de la bande · Alors ${pronom(h.p)} se jette sur le voleur` }, { cible: 'joueur', issue: 'voler' }); j.agresseurs.add(h.p.id); }
+  }
+  return vus.length > 0;
+}
+
 /** Une réserve : la caisse d'une boutique (à ceux qui y travaillent), l'armurerie (au capitaine, au roi), le coffre d'un camp (à la bande),
  *  le trésor (au roi, à l'intendant). Là où l'on compte tes heures, tu prends ta part. */
 export function deReserve(m: Monde, r: Reserve): Contenant {
@@ -106,9 +120,9 @@ export function deReserve(m: Monde, r: Reserve): Contenant {
       return { ...c, explication: 'Tu es de la garde, sans épée : prends-en une (une seule).', objets: () => ((b.stock.arme ?? 0) > 0 ? [['arme', 1]] : []), oeufs: () => 0 };
     }
     const amoi = b.armurerie ? aLaCharge(m, b.royaume, 'armurerie') : sien;
-    return deStock(b, { cle: `reserve:${b.id}`, nom: r.nom, point: r.point, aMoi: amoi, poser: amoi, poserOr: amoi, bruit: b.camp ? 0 : REGLAGES.loi.reveil, part, orDesAutres: sien,
+    return deStock(b, { cle: `reserve:${b.id}`, nom: r.nom, point: r.point, aMoi: amoi, poser: amoi, poserOr: amoi, bruit: b.camp ? 0 : REGLAGES.loi.reveil, part, orDesAutres: sien, volVu: b.camp ? () => volerLaBande(m, b, sien) : undefined,
       apresPose: amoi ? remplir(m, b) : undefined, apresPrise: (valeur) => { const p = (j.prisAuCoffre ??= {}); p[b.id] = (p[b.id] ?? 0) + valeur; },
-      explication: sien ? `Vous partagez ce coffre : le stock est à tous, l'or se partage selon les heures (${part!.heures()} h pour toi). Au-delà de ta part, c'est un vol.` : undefined });
+      explication: sien ? "Coffre commun : l'or se partage selon les heures ; au-delà de ta part, c'est un vol." : undefined });
   }
   const roy = r.royaume!, eco = m.economie, amoi = aLaCharge(m, roy, 'tresor');
   return {
@@ -151,8 +165,8 @@ export function prendreDans(m: Monde, c: Contenant, id: IdObjet | 'oeufs', n: nu
   const v = visites.get(m), t = m.horloge.t;
   if (v && v.cle === c.cle && v.jusqua > t) return `Tu prends ${quoi} (${c.nom}).`;
   visites.set(m, { cle: c.cle, jusqua: t + REGLAGES.dureeJournee / 24 });
-  const { vu } = crime(m, 'joueur', 'vol', [j.x, j.y], undefined, c.bruit);
-  return `Tu prends ${quoi} (${c.nom}) — ce n'est pas à toi.${vu ? " On t'a vu !" : ' Personne ne t\'a vu.'}`;
+  const vu = c.volVu ? c.volVu() : crime(m, 'joueur', 'vol', [j.x, j.y], undefined, c.bruit).vu;
+  return `Tu prends ${quoi} (${c.nom}) — ce n'est pas à toi.${vu ? " On t'a vu !" : ' Personne ne t\'a vu.'}${unVolDePlus(j.fiche)}`;
 }
 
 /** Poser dans un contenant (seulement ce qui est à soi). Rend un message. */

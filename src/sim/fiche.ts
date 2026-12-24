@@ -23,6 +23,8 @@ export interface Fiche {
   pv: number; pvMax: number; koJusqua: number | null;
   /** Ses traits (des mots : « travailleur », « habile:pêcheur »…) et ses heures de pratique par métier. */
   traits: string[]; pratique: Record<string, number>;
+  /** Combien de fois il a volé (au bout de quelques-unes, on le connaît comme voleur). */
+  vols?: number;
   /** Recherché : ses étoiles dans chaque royaume (1 vol, 2 agression, 3 banni). */
   etoiles: Record<string, number>;
   /** Prisonnier de guerre ; relâché, les gardes ennemis le laissent rentrer jusqu'à… */

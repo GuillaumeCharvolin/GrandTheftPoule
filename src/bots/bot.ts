@@ -14,7 +14,8 @@ import { manger, ouverte, prixVente, type Boutique } from '../sim/economie';
 import { acheterJoueur, dormir, litDeTaverne, couchageIci, heuresProposees, type Couchage, interditAuJoueur, maisonIci } from '../sim/joueur';
 import { seRendre } from '../sim/loi';
 import { OBJETS, place } from '../sim/objets';
-import { repondreEmbuscade } from '../sim/bandes';
+import { repondreDemande } from '../sim/bandes';
+import { campDuJoueur, repondreEmbuscade } from '../sim/embuscades';
 import { bloque, NOMS_SOL, solA } from '../sim/terrain';
 import { foyer } from '../sim/propriete';
 import { taverneDe, endroit } from '../sim/lieux';
@@ -117,8 +118,9 @@ export class Bot {
       while (i < chemin.length) {
         if (this.interrompu()) return false;
         const p = chemin[i], dx = p[0] - j.x, dy = p[1] - j.y, d = Math.hypot(dx, dy);
-        if (d < (i === chemin.length - 1 ? pres : 0.3)) { i++; continue; }
-        this.pas(dx / d, dy / d);
+        if (d < (i === chemin.length - 1 ? pres : 0.12)) { i++; continue; }
+        // (Près d'un tournant, un petit pas : sur un ponton, couper l'angle, c'est buter contre l'eau.)
+        this.pas(dx / d, dy / d, d < 0.3 ? 0.08 : 0.25);
         this.mesures.marche += 0.25;
         if (this.m.horloge.t - depuis > 6) {
           if (Math.hypot(j.x - dernier[0], j.y - dernier[1]) < 0.3) {
@@ -162,6 +164,7 @@ export class Bot {
     if (m.sommation) { this.mesures.arrestations++; this.noter('gene', `un garde me somme de me rendre : ${this.dit(seRendre(m))}`); return true; }
     if (j.fiche.koJusqua !== null) { this.mesures.assomme++; this.noter('gene', 'assommé'); this.laisserFiler(); return true; }
     if (j.fiche.prisonnier) { while (j.fiche.prisonnier && !j.fiche.mort) { if (enCellule(m) && !j.dort) this.coucher(couchageIci(m)); this.pas(0, 0, 0.5); } return true; }
+    if (m.demande) { this.noter('etape', `on vient me trouver (${m.demande.sorte}) : ${this.dit(repondreDemande(m, true))}`); return true; }
     if (m.embuscade) { const paie = j.fiche.bourse >= m.embuscade.peage; this.noter('gene', `des bandits m'arrêtent (péage ${m.embuscade.peage}) : ${this.dit(repondreEmbuscade(m, paie ? 'payer' : 'fuir'))}`); return true; }
     return false;
   }
@@ -205,6 +208,9 @@ export class Bot {
       const b = m.terrain.batiments.find((x) => x.ref === ref);
       if (b && this.aller(b.porte, 0.3, 'dormir chez moi') && maisonIci(m)) { const t = this.coucher(couchageIci(m)); if (j.dort) { this.mesures.nuitsChezSoi++; this.laisserFiler(); return; } this.noter('gene', t); }
     }
+    // Bandit : une tente de son camp.
+    const camp = campDuJoueur(m), tente = camp ? m.terrain.decors.filter((d) => d.dort?.length && d.carte === camp).sort((x, y) => Math.hypot(x.x - j.x, x.y - j.y) - Math.hypot(y.x - j.x, y.y - j.y))[0] : undefined;
+    if (tente && this.aller([tente.x, tente.y + tente.h / 2 + 0.1], 0.15, 'dormir dans ma tente')) { this.coucher(couchageIci(m)); if (j.dort) { this.laisserFiler(); return; } }
     const r = endroit(j.x, j.y).royaume ?? 'plaines', tav = m.terrain.batiments.find((x) => x.ref === taverneDe(r));
     if (tav && j.fiche.bourse >= REGLAGES.vie.prixLit && this.aller(tav.porte, 0.4, 'dormir à la taverne')) {
       this.coucher(litDeTaverne(r));

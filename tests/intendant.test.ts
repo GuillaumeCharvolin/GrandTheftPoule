@@ -6,6 +6,8 @@ import { avancerTournees, commencerTournees } from '../src/sim/societe/intendanc
 import { idDuTresor } from '../src/sim/economie';
 import { devenirIntendant, jusqua } from '../src/sim/scenarios';
 import { empechement } from '../src/sim/joueur';
+import { deReserve } from '../src/sim/contenants';
+import { reserves } from '../src/sim/reserves';
 import { ordresPour } from '../src/sim/ordres';
 import { devenir } from '../src/sim/ordres';
 
@@ -72,4 +74,14 @@ it("être remplacé : le joueur perd sa place (plus de rôle, plus de poste) ; l
   for (let i = 0; i < 24 * 25; i++) unPas(m, 1);
   expect(soc.places.find((p) => p.role === 'intendant' && p.royaume === 'montagnes')!.titulaire).toBeNull();
   donnerPlaceAuJoueur(soc, pl);
+});
+
+it("le trésor : l'intendant y dépose et prend sa part, le reste est un vol ; seul le roi peut tout prendre", () => {
+  const m = creerMonde();
+  jusqua(m, 1, 11);
+  const tresor = () => deReserve(m, reserves(m).find((x) => x.royaume === 'plaines')!);
+  devenirIntendant(m, 'plaines');
+  expect([tresor().aMoi, tresor().poserOr, !!tresor().part]).toEqual([false, true, true]);
+  devenir(m, 'roi', 'plaines');
+  expect(tresor().aMoi).toBe(true);
 });

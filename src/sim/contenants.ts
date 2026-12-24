@@ -105,7 +105,7 @@ function volerLaBande(m: Monde, b: Boutique, desLeurs: boolean): boolean {
 }
 
 /** Une réserve : la caisse d'une boutique (à ceux qui y travaillent), l'armurerie (au capitaine, au roi), le coffre d'un camp (à la bande),
- *  le trésor (au roi, à l'intendant). Là où l'on compte tes heures, tu prends ta part. */
+ *  le trésor (au roi seul). Là où l'on compte tes heures, tu prends ta part. */
 export function deReserve(m: Monde, r: Reserve): Contenant {
   const b = r.boutique, j = m.joueur, commun = j.place ? coffreCommunDe(m.economie, j.place.place) : undefined, sien = b === commun || saBoutique(m) === b;
   const part: Contenant['part'] = sien ? {

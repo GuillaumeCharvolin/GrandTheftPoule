@@ -1,6 +1,6 @@
 // À qui c'est (l'audit du jeu, déc. 2026 : « quand on est roi, prendre le trésor est un vol ») : une seule règle pour savoir si le joueur
 // peut prendre ou poser quelque chose sans voler. Ce qui est à soi, à son conjoint (le foyer), à personne (qui le trouve le prend) ;
-// ce qui est au royaume, à ceux qui en ont la charge (le roi : tout ; le capitaine : l'armurerie et les saisies ; l'intendant : le trésor) ;
+// ce qui est au royaume, à ceux qui en ont la charge (le roi : tout ; le capitaine : l'armurerie et les saisies ; le trésor : le roi seul, l'intendant n'y a que sa part, décidé 24/12) ;
 // la caisse et le stock d'une boutique, à ceux qui y travaillent (décidé : le joueur y est un collègue des PNJ).
 import type { Monde } from './monde';
 import type { BatimentPose } from './terrain';
@@ -16,8 +16,7 @@ export function aLaCharge(m: Monde, royaume: string, bien: BienDuRoyaume): boole
   const pl = m.joueur.place?.place;
   if (!pl || pl.royaume !== royaume) return false;
   if (estRoi(pl)) return true;
-  if (estCapitaine(pl)) return bien === 'armurerie' || bien === 'saisies';
-  return pl.role === 'intendant' && bien === 'tresor';
+  return estCapitaine(pl) && (bien === 'armurerie' || bien === 'saisies');
 }
 
 /** Est-ce au joueur (ou à son foyer) ? `proprietaire` : un habitant, « joueur », « royaume:… », ou personne. */

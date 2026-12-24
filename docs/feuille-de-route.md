@@ -37,6 +37,12 @@
 - **À dessiner, les lieux** : trois maisons (bois, pierre, fer), moulin, forge, métier à tisser, tente, grange, enclos, barque et grand bateau, phare, lanterne, brasero, trône ; les chantiers par étapes ; les couleurs de chaque royaume.
 - **L'aperçu du 24/12** (pack + dessins de Claude : habits, moulin, blé, poule, moutons, barque) montre que c'est faisable.
 
+**Choisi (24/12) : le Zelda-like** (« le plus joli »), avec « plein de détail partout, de la neige au nord, des cailloux, de jolis chemins ». **L'inventaire** (planches lues une par une) :
+- **Dans le pack** : herbe, sable, terre, trois pavages, falaises, cascades, eau et vagues, ponts, rochers, fleurs, haies, buissons, souche qui repousse (animée) ; une maison de bois, toit de tuiles en morceaux, tours, porte de château, étal, fontaine, bannières, clôtures, tonneaux, caisses, tombes ; lits, tables, étagères, cheminée ; grotte ; bulles, cœurs, pièces ; le héros (marcher, ramasser, porter, frapper).
+- **Tiré du pack par recoloration** (essayé) : neige, automne, marécage ; bannières et chemises par royaume ; cheveux.
+- **À dessiner, dans l'ordre** : les tenues et chapeaux (une vingtaine de rôles, 4 directions), les outils en main, les femmes et les enfants, couché et assis ; mouton, poule, monstres ; sapin et grand arbre ; blé (pousse, mûr, coupé), minerai, herbes ; moulin, forge, métier à tisser, puits, tente, barque, grand bateau, phare, barreaux ; les icônes des objets ; des murs de maison en morceaux.
+- **À compléter ailleurs, si besoin** : des packs 16 px libres existent (neige, animaux, outils) ; chacun à raccorder aux couleurs du pack.
+
 **Les royaumes, trois pièces** :
 1. **La parcelle à bâtir** (nouvelle mécanique) : une zone dessinée dans l'éditeur (ville, champs, quai), découpée en terrains le long de la rue. Un bâtiment y naît par un chantier (j'utilise la mécanique des chantiers) : piquets, charpente, toit.
 2. **Le catalogue de bâtiments** (nouvelle mécanique, qui unifie `batiments`, `lieux_de_travail` et les places) : un type = sa taille, son dessin, ses places, ses recettes, ses matières. Bâtir une forge crée les places du forgeron.

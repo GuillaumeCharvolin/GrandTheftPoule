@@ -38,6 +38,17 @@
 | Un pack payant (itch.io) | un style plus uni, 5 à 10 $ le pack | pas trouvé de pack avec tous nos métiers ; licences à lire une par une |
 | Une IA de pixel art | sur mesure | animations irrégulières, à reprendre ; prix et droits non vérifiés |
 
+**L'utilisateur cherche un autre style que le LPC** (24/12). Montrés en planche, tous consultés sur OpenGameArt :
+| Style | Licence | Les gens | Ce qui manque |
+|---|---|---|---|
+| **Zelda-like** (conseillé) | CC0 | un héros et un corps nu : marcher, ramasser, porter, frapper (4 directions) | les tenues par métier, les enfants, les outils |
+| **Tiny Town** (Kenney) | CC0 | une seule image par personne | toutes les animations |
+| **Puny Characters** | CC0 | 8 directions, épée, arc, bâton ; surtout des soldats | tout le décor, les villageois |
+| **DawnLike** | CC-BY 4.0 | aperçu animé, vu de face | les vraies marches |
+| **Roguelike** (Kenney) | CC0 | non vérifié | non vérifié |
+
+Tous sont en 16 px, affichés ×2 : une tuile garde 2 cases. Pas vus d'ici (à regarder par l'utilisateur) : Tiny Swords, Ninja Adventure.
+
 **Les royaumes, trois pièces** :
 1. **La parcelle à bâtir** (nouvelle mécanique) : une zone dessinée dans l'éditeur (ville, champs, quai), découpée en terrains le long de la rue. Un bâtiment y naît par un chantier (j'utilise la mécanique des chantiers) : piquets, charpente, toit.
 2. **Le catalogue de bâtiments** (nouvelle mécanique, qui unifie `batiments`, `lieux_de_travail` et les places) : un type = sa taille, son dessin, ses places, ses recettes, ses matières. Bâtir une forge crée les places du forgeron.
@@ -73,6 +84,6 @@
 Vêtements et armures ; bateaux à paliers ; les maîtres qui enseignent (« a été ruiné » sans effet) ; les options du joueur (sa mort, son âge, ses traits) ; les zones vides de la carte (lieux de monstres ou de butin).
 
 ## Questions ouvertes à l'utilisateur
-- **La v0.4** : le style LPC te plaît-il ? Les maisons : aussi grandes qu'aujourd'hui, ou plus petites ? Qui bâtit : le roi seul, ou aussi un particulier sur un terrain acheté ?
+- **La v0.4** : quel style (la planche du 24/12) ? Les maisons : aussi grandes qu'aujourd'hui, ou plus petites ? Qui bâtit : le roi seul, ou aussi un particulier sur un terrain acheté ?
 - **Le vol** (redit le 24/12 : « ultra cheaté ») : de dos il réussit toujours, 30 % de la bourse, à volonté. Proposé : un mini-jeu comme la serrure (la préférence de Claude), ou la victime s'en aperçoit après coup et se méfie.
 - **« Les chemins n'ont aucun sens »** (24/12) : c'est bien leur tracé (aucune porte n'est reliée) ; traité dans la v0.4.

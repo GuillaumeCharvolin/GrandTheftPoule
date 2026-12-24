@@ -179,3 +179,4 @@
   - **La sauvegarde** passe en version 12 : une partie de la version 11 se convertit toute seule.
   - **Mesuré** (trois îles, douze jours) : mêmes effectifs, mêmes trésors jusqu'au 9ᵉ jour ; ensuite plus de places de garde qui tournent (feuille de route).
   - **Trouvé en chemin** : le scénario des embuscades échouait si une proie passait avant que la bande soit cachée (sa promesse le prévoit).
+- **Les chevaliers et la guilde (24/12)**. **Q (Claude)** : l'utilité des chevaliers, ou la guilde ? **R (utilisateur)** : les chevaliers « c'est juste des gardes et nobles à la fois » : éligibles pour devenir roi ou intendant, ils se battent et accompagnent les raids ; « on verra plus tard ». La guilde : « avoir moins d'impôt c'est fine, pas besoin de plus pour l'instant ». **Vérifié** : le code fait déjà les deux (`soldat`, `CHOIX` ; pas d'impôt au comptoir). Les deux questions sortent de la feuille de route.

@@ -11,7 +11,7 @@ Dans le bâtiment où siège le roi (le château, le navire, le donjon). Il reç
 - **Bâtit avec ce qui déborde** (après le chantier, il lui reste la paie de tous jusqu'au lendemain de la prochaine tournée de l'impôt) : réparer, une place de plus, agrandir une maison, un ouvrage (voir `commandes-chantiers.md`).
 - **Choisit la noblesse** (adoube) ; les nobles et le roi ont une épée (déc. 2026), qu'ils reprennent à l'armurerie quand elle casse, et se battent en dernier recours ; **peut pardonner un banni** ; **ne lève pas l'impôt** quand le trésor déborde.
 - La guerre et la paix : voir `guerre.md`. Le vote de la cour : voir `poule-cour.md`.
-- *Retours V2* : les nobles ne bougent pas de la journée ; **leur trouver une vraie utilité** (à concevoir) ; aujourd'hui, les chevaliers sont des soldats (ils défendent et partent en raid).
+- **Les chevaliers** (décidé, 24/12) : à la fois gardes et nobles. Ils se battent, défendent le royaume et partent en raid ; ils peuvent devenir roi ou intendant. Le reste (leur journée : ils ne bougent guère du château), plus tard.
 
 ## L'intendant (refait le 24/12)
 **Un par royaume, choisi par le roi** (le clerc est supprimé). **Tout l'or qu'on lui remet, il le porte sur lui, puis le dépose au trésor** (l'or porté pour un coffre : `noyau.md`) : on peut le lui voler en chemin.

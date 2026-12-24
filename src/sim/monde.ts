@@ -1,5 +1,6 @@
 // Le monde : le terrain, le temps, les habitants, l'économie, la société, la loi, la poule ; le joueur qui y marche.
 // Un pas de l'île (`unPas`). Ce que le joueur fait (acheter, récolter, l'ardoise, dormir…) est dans joueur.ts.
+import { savoirDuRole } from './dialogue';
 import { estRoi } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { decouvrirCachees, interditAuJoueur, joueurPresent, tenirSaBoutique } from './joueur';
@@ -62,7 +63,7 @@ export interface Monde {
     /** Il dort (le temps file), jusqu'à son réveil (l'heure qu'il a choisie). */
     dort: boolean; reveil: number;
     /** Les heures passées à son poste aujourd'hui (le garde est payé s'il y est allé, décidé : ce qui se fait avec les mains demande sa présence). */
-    aSonPoste: number; joursAbsent: number;
+    aSonPoste: number; joursAbsent: number; /** La place dont il a déjà appris ce qu'on y sait (`savoirDuRole`). */ savoirDe?: string;
     /** Sa paie du jour, que le capitaine doit lui apporter (après les tests de la V1 : plus de paie à distance). */
     /** Ce qu'on a pris dans un coffre commun, en valeur (le rendre n'est pas un don). */
     prisAuCoffre?: Record<string, number>;
@@ -196,6 +197,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     } else if (j.fiche.koJusqua !== null && vitesse !== REGLAGES.vie.vitesseSommeil) break; // il vient de tomber
     avancerGeste(m, pas);
     sonService(m, pas);
+    savoirDuRole(m, sertLesSiens(m), Math.floor(lireHeure(m.horloge).heure) !== Math.floor(lireHeure({ t: m.horloge.t - pas }).heure));
   }
   // Ce qu'on voit s'inscrit sur la carte du carnet ; ce qu'on voit entre les gens aussi.
   voir(m.joueur.carnet, [m.joueur.x, m.joueur.y], portee(m, 0).rayon);

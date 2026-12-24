@@ -2,12 +2,12 @@
 // concrètes, tirées de l'état du joueur, chacune avec ce qu'il faut faire. Ce n'est pas un manuel : ce sont les règles du jeu,
 // appliquées à sa situation (ce qui presse d'abord : être recherché, la faim, la fatigue ; puis gagner sa vie, se loger, monter).
 import type { Monde } from './monde';
-import { annonces, maisonA } from './societe';
+import { annonces, maisonA, portesDuJoueur } from './societe';
 import { commandesDuJoueur, empechement } from './joueur';
 import { compter, OBJETS } from './objets';
 import { pluriel } from './mots';
 import { REGLAGES } from './reglages';
-import { lireHeure } from './temps';
+import { lireHeure, prochain } from './temps';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 
 export interface Etape { titre: string; comment: string }
@@ -25,6 +25,12 @@ export function prochainesEtapes(m: Monde, n = 3): Etape[] {
   for (const c of commandesDuJoueur(m)) {
     const a = compter(f.sac, c.objet), manque = Math.max(0, c.n - a);
     E.push({ titre: `Livrer ${c.n} ${pluriel(OBJETS[c.objet].nom, c.n)} à ${c.boutique.nom}`, comment: `${manque ? `il t’en manque ${manque} (récolte-les à la main, ou achète-les)` : 'tu les as : va les livrer (E : commercer → livrer)'}, avant la fin du jour ${c.echeance}.` });
+  }
+  // Son service : l'intendant et l'impôt.
+  if (j.place?.place.role === 'intendant') {
+    const portes = portesDuJoueur(m.societe).length, J = prochain(REGLAGES.agenda.impot, m.horloge);
+    E.push(portes ? { titre: `L'impôt, ce soir : encore ${portes} ${pluriel('porte', portes)}`, comment: 'avant minuit, marquées sur ta carte (E devant la porte) ; puis porte l’or au trésor.' }
+      : { titre: `Prochain impôt : ${J === jour ? 'ce soir' : `jour ${J}`}, ${REGLAGES.agenda.impot.heure} h`, comment: 'l’or qu’on te remet (l’impôt, la louée) se porte au trésor. Comment marche l’impôt : K, « Le savoir ».' });
   }
   // Gagner sa vie.
   const toutes = ROYAUMES_DE_LA_CARTE.flatMap((r) => annonces(m.societe, r, jour));

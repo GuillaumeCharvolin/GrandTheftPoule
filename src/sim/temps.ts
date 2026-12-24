@@ -39,5 +39,13 @@ export const estLaLouee = (h: Horloge): boolean => { const { heure } = lireHeure
 export const cEst = (rdv: { heure: number; tousLes?: number; jour?: number }, h24: number, jour: number): boolean =>
   h24 === rdv.heure && (!rdv.tousLes || jour % rdv.tousLes === (rdv.jour ?? 0));
 
+/** Le jour du prochain rendez-vous (aujourd'hui, s'il n'a pas encore sonné). */
+export function prochain(rdv: { heure: number; tousLes?: number; jour?: number }, h: Horloge): number {
+  const { jour, heure } = lireHeure(h);
+  let j = heure < rdv.heure ? jour : jour + 1;
+  while (!cEst(rdv, rdv.heure, j)) j++;
+  return j;
+}
+
 /** Est-on dans cette plage de la journée (`REGLAGES.plages`) ? */
 export const dans = (plage: [number, number], heure: number): boolean => heure >= plage[0] && heure < plage[1];

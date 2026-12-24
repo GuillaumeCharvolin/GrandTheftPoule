@@ -277,7 +277,7 @@ export class PanneauCarnet {
       const chefs = connus.filter((h) => ['roi', 'capitaine', 'intendant'].includes(h.p.grade ?? '')).map((h) => `${h.p.grade} : ${h.p.prenom} ${h.p.nom}`);
       L.push(`• ${r} : ${connus.length} ${pluriel('personne', connus.length)} ${connus.length > 1 ? 'rencontrées' : 'rencontrée'}${chefs.length ? ` · ${chefs.join(' · ')}` : ''}`);
     }
-    L.push('', 'CE QUE TU AS APPRIS AUX LIEUX DE SAVOIR (parle à l’intendant, au capitaine ou à un sergent, à l’aubergiste du comptoir)');
+    L.push('', 'CE QUE TU AS APPRIS AUX LIEUX DE SAVOIR (parle à l’intendant, au capitaine ou à un sergent, à l’aubergiste du comptoir ; ou prends leur place)');
     if (!c.savoirs.size) L.push('Rien encore.');
     for (const x of c.savoirs.values()) { L.push(`${x.titre.toUpperCase()} (${x.appris})`); for (const l of x.lignes) L.push(`   ${l}`); }
     return L;

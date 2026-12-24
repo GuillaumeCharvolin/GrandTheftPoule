@@ -1,10 +1,11 @@
 // L'intendant (24/12) : l'or de l'impôt et des maisons passe de main en main ; un par royaume ; on peut être remplacé.
 import { expect, it } from 'vitest';
-import { creerMonde, unPas } from '../src/sim/monde';
+import { avancer, creerMonde, unPas } from '../src/sim/monde';
 import { annonces, donnerPlaceAuJoueur, payerALaLouee, perdreSaPlace, placesTenues } from '../src/sim/societe';
 import { avancerTournees, commencerTournees } from '../src/sim/societe/intendance';
 import { idDuTresor } from '../src/sim/economie';
 import { devenirIntendant, jusqua } from '../src/sim/scenarios';
+import { prochainesEtapes } from '../src/sim/etapes';
 import { empechement } from '../src/sim/joueur';
 import { deReserve } from '../src/sim/contenants';
 import { reserves } from '../src/sim/reserves';
@@ -84,4 +85,24 @@ it("le trésor : l'intendant y dépose et prend sa part, le reste est un vol ; s
   expect([tresor().aMoi, tresor().poserOr, !!tresor().part]).toEqual([false, true, true]);
   devenir(m, 'roi', 'plaines');
   expect(tresor().aMoi).toBe(true);
+});
+
+it("le savoir du rôle : devenir intendant, capitaine ou tavernier remplit le carnet ; le taux fixé par le roi s'y lit ; il reste après", () => {
+  const m = creerMonde(), c = m.joueur.carnet;
+  jusqua(m, 1, 10);
+  expect(c.savoirs.has('intendance:plaines')).toBe(false);
+  m.societe.impotDuRoi = { plaines: 0.4 };
+  devenirIntendant(m, 'plaines'); avancer(m, 1, 0, 0);
+  const texte = () => c.savoirs.get('intendance:plaines')!.lignes.join('\n');
+  expect(texte()).toMatch(/40 % \(fixé par le roi\).*prochaine tournée : jour 5/);
+  expect(texte()).toMatch(/avec 100, on paie 28/);
+  expect(texte()).toMatch(/l'intendant : toi/);
+  expect(prochainesEtapes(m).some((e) => e.titre === 'Prochain impôt : jour 5, 19 h')).toBe(true);
+  const pl = (role: string, grade: string | null) => m.societe.places.find((p) => p.role === role && p.royaume === 'plaines' && (grade === null || p.grade === grade))!;
+  devenir(m, 'capitaine', 'plaines'); avancer(m, 1, 0, 0);
+  expect(c.savoirs.get('caserne:plaines')!.lignes[0]).toContain('capitaine toi');
+  expect(c.savoirs.has('intendance:plaines')).toBe(true);
+  const liens = c.liens.size;
+  donnerPlaceAuJoueur(m.societe, pl('tavernier', null)); avancer(m, 1, 0, 0);
+  expect(c.liens.size).toBeGreaterThan(liens);
 });

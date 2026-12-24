@@ -22,3 +22,15 @@ export const soldat = (q: MetierEtGrade): boolean => q.role === 'garde' || (q.ro
 export const metierLibre = (q: MetierEtGrade): boolean => REGLAGES.capacites.metiersLibres.includes(q.role);
 /** Le roi (ou la reine) d'un royaume. */
 export const estRoi = (q: MetierEtGrade): boolean => q.role === 'noblesse' && q.grade === 'roi';
+
+/** Les lieux de savoir (décidé), et qui en sait ce qu'on y apprend : une seule règle pour les PNJ (on le leur demande) et pour le joueur
+ *  (décidé, 24/12 : « devenir ce rôle les débloque automatiquement dans le carnet »). */
+export type Savoir = 'taverne' | 'intendance' | 'caserne' | 'comptoir';
+export function savoirsDe(p: { role: string; grade?: string | null; royaume: string }): Savoir[] {
+  const s: Savoir[] = [];
+  if (p.role === 'tavernier') s.push('taverne');
+  if (p.role === 'intendant') s.push('intendance');
+  if (p.role === 'garde' && (p.grade === 'capitaine' || p.grade === 'sergent')) s.push('caserne');
+  if (p.royaume === 'hors' && (p.role === 'tavernier' || p.role === 'marchand')) s.push('comptoir');
+  return s;
+}

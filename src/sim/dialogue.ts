@@ -1,10 +1,10 @@
 // Parler à quelqu'un : son nom, son rôle, sa place, ses traits (décidé : visibles quand on lui parle),
 // ce qu'il pense de toi (en mots), ce qu'il fait et ce qui lui manque ; les actions qui ont un sens ici, grisées avec leur raison sinon.
 // En discutant, il parle de ses proches (décidé : le graphe du carnet se remplit aussi en discutant).
-import { estRoi } from './capacites';
+import { estRoi, savoirsDe, type Savoir } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { apprendreLien } from './carnet';
-import { ouverte, prixVente, tauxImpot, venteDans, type Boutique } from './economie';
+import { impotSur, ouverte, prixVente, venteDans, type Boutique } from './economie';
 import { plan, type Habitant } from './habitants';
 import { reagir, suivre } from './cerveau';
 import { enTropSur } from './garder';
@@ -16,9 +16,9 @@ import { repasEnTrop } from './courses';
 import { REGLAGES } from './reglages';
 import { peutVoir, quiEstDevant } from './vue';
 import { acte, avisDe, avisEnMots, lien, palier, pourquoiDe } from './relations';
-import { ageDe, annonces, personne, TAVERNES } from './societe';
+import { ageDe, annonces, personne, tauxDuRoyaume, TAVERNES } from './societe';
 import { aborder } from './societe/commun';
-import { lireHeure } from './temps';
+import { lireHeure, prochain } from './temps';
 import { nomTrait } from './traits';
 import { prixPoule } from './poule';
 import { adoubementImpossible, mariageImpossible } from './cour';
@@ -119,15 +119,16 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   const vend = enTropSur(h);
   actions.push({ texte: `🛒 Acheter ce qu'${pronom(h.p)} porte${vend.length ? ` (${vend.slice(0, 3).map(([id]) => OBJETS[id].icone).join(' ')})` : ''}`, raison: vend.length ? null : `${pronom(h.p)} ne porte rien à vendre`, sorte: 'acheter' });
   actions.push({ texte: `🎁 Donner quelque chose à ${h.p.prenom}`, raison: m.joueur.fiche.bourse <= 0 && !m.joueur.fiche.sac.cases.some((c) => c && c.id !== 'poule') ? "tu n'as rien à donner" : null, sorte: 'donner' });
-  if (h.p.role === 'tavernier') {
+  const sait = savoirsDe(h.p);
+  if (sait.includes('taverne')) {
     const tav = m.economie.boutiques.find((x) => x.id === TAVERNES[h.p.royaume]);
     const prix = tav ? prixVente(m.economie, tav, 'biere') : 10;
     actions.push({ texte: `Qui s'entend avec qui ? (offrir une bière : ${prix} œufs d'or)`, raison: m.joueur.fiche.bourse < prix ? `il faut ${prix} œufs d'or` : null, sorte: 'taverne' });
   }
   // Les lieux de savoir (décidé) : l'intendance, la caserne, le comptoir.
-  if (h.p.role === 'intendant') actions.push({ texte: 'Le royaume en chiffres (l’intendance)', raison: null, sorte: 'intendance' });
-  if (h.p.role === 'garde' && (h.p.grade === 'capitaine' || h.p.grade === 'sergent')) actions.push({ texte: 'La garde (la caserne)', raison: null, sorte: 'caserne' });
-  if (h.p.royaume === 'hors' && (h.p.role === 'tavernier' || h.p.role === 'marchand')) actions.push({ texte: "Les prix de l'île (le comptoir)", raison: null, sorte: 'comptoir' });
+  if (sait.includes('intendance')) actions.push({ texte: 'Le royaume en chiffres (l’intendance)', raison: null, sorte: 'intendance' });
+  if (sait.includes('caserne')) actions.push({ texte: 'La garde (la caserne)', raison: null, sorte: 'caserne' });
+  if (sait.includes('comptoir')) actions.push({ texte: "Les prix de l'île (le comptoir)", raison: null, sorte: 'comptoir' });
   // Demander pardon au roi (décidé : le roi peut pardonner un banni). (Voler se fait dans le monde, de dos : touche V.)
   if (estRoi(h.p) && (m.joueur.fiche.etoiles[h.p.royaume] ?? 0) >= 3) {
     const l = lien(m.societe.relations, h.p.id, 'joueur');
@@ -157,15 +158,10 @@ export function parler(m: Monde, h: Habitant): Dialogue {
   };
 }
 
-/** La taverne, lieu de savoir (décidé) : contre une bière, le tavernier dit qui s'entend avec qui dans le royaume (et c'est daté). */
-export function demanderAuTavernier(m: Monde, h: Habitant): string {
-  const tav = m.economie.boutiques.find((x) => x.id === TAVERNES[h.p.royaume]);
-  const prix = tav ? prixVente(m.economie, tav, 'biere') : 10;
-  if (m.joueur.fiche.bourse < prix) return `Il faut ${prix} œufs d'or.`;
-  m.joueur.fiche.bourse -= prix; if (tav) tav.caisse += prix;
-  const P = REGLAGES.relations.paliers, r = m.societe.relations, gens = m.habitants.filter((x) => !x.fiche.mort && x.p.royaume === h.p.royaume);
+/** Ce qu'on sait à la taverne : qui s'entend avec qui dans le royaume (noté dans le carnet ; rend le nombre de liens). */
+function quiSentend(m: Monde, royaume: string, appris: string): number {
+  const P = REGLAGES.relations.paliers, r = m.societe.relations, gens = m.habitants.filter((x) => !x.fiche.mort && x.p.royaume === royaume);
   let n = 0;
-  const appris = `le tavernier (${h.p.prenom}), ${quand(m)}`;
   for (const x of gens) for (const y of gens) {
     if (x.p.id >= y.p.id) continue;
     const ab = avisDe(r, x.p.id, y.p.id), ba = avisDe(r, y.p.id, x.p.id);
@@ -173,42 +169,83 @@ export function demanderAuTavernier(m: Monde, h: Habitant): string {
     const p = ab >= P.proche && ba >= P.proche ? 'proches' : ab >= P.ami && ba >= P.ami ? 'amis' : ab <= P.hostile && ba <= P.hostile ? 'ennemis' : null;
     if (p) { apprendreLien(m.joueur.carnet, x.p.id, y.p.id, x.fiche.conjoint === y.p.id ? 'en couple' : p, appris); n++; }
   }
-  acte(r, personne(h), moi(m), REGLAGES.relations.commercer, 'tu lui as payé une bière', 'commercer');
+  return n;
+}
+
+/** La taverne, lieu de savoir (décidé) : contre une bière, le tavernier dit qui s'entend avec qui dans le royaume (et c'est daté). */
+export function demanderAuTavernier(m: Monde, h: Habitant): string {
+  const tav = m.economie.boutiques.find((x) => x.id === TAVERNES[h.p.royaume]);
+  const prix = tav ? prixVente(m.economie, tav, 'biere') : 10;
+  if (m.joueur.fiche.bourse < prix) return `Il faut ${prix} œufs d'or.`;
+  m.joueur.fiche.bourse -= prix; if (tav) tav.caisse += prix;
+  const n = quiSentend(m, h.p.royaume, `le tavernier (${h.p.prenom}), ${quand(m)}`);
+  acte(m.societe.relations, personne(h), moi(m), REGLAGES.relations.commercer, 'tu lui as payé une bière', 'commercer');
   annoncer(m, `${h.p.prenom} te raconte qui s'entend avec qui (${n} liens, dans ton carnet).`);
   return `Tu offres une bière (${prix} œufs d'or). ${h.p.prenom} parle : ${n} liens notés dans ton carnet (onglet « Les gens »).`;
 }
 
 /** Un lieu de savoir (décidé) : on y apprend, d'un coup et daté, ce que le lieu sait. */
-export function apprendreAuLieu(m: Monde, h: Habitant, sorte: 'intendance' | 'caserne' | 'comptoir'): string {
-  const c = m.joueur.carnet, r = h.p.royaume, appris = `${h.p.prenom} ${h.p.nom}, ${quand(m)}`;
+export function apprendreAuLieu(m: Monde, h: Habitant, sorte: Exclude<Savoir, 'taverne'>): string {
+  noterSavoir(m, sorte, h.p.royaume, `${h.p.prenom} ${h.p.nom}, ${quand(m)}`);
+  const quoi = { intendance: "t'ouvre les registres de l'intendance", caserne: 'te parle de la garde', comptoir: "te donne les prix de toute l'île" }[sorte];
+  return `${h.p.prenom} ${quoi} : c'est dans ton carnet (K, « Le savoir »).`;
+}
+
+/** Ce que sait ton rôle (décidé, 24/12) : noté dans le carnet dès que tu prends la place, puis tenu à jour chaque heure où tu es à ton poste.
+ *  Quand tu la quittes, il te reste ce que tu savais, daté. */
+export function savoirDuRole(m: Monde, aSonPoste: boolean, heureSonne: boolean): void {
+  const j = m.joueur, pl = j.place?.place, qui = pl ? `${pl.id}:${pl.role}:${pl.grade ?? ''}` : undefined, nouveau = qui !== j.savoirDe;
+  j.savoirDe = qui;
+  if (!pl || !(nouveau || (aSonPoste && heureSonne))) return;
+  const sait = savoirsDe(pl);
+  for (const x of sait) noterSavoir(m, x, pl.royaume, `ton rôle, ${quand(m)}`);
+  if (nouveau && sait.length) annoncer(m, `📖 Ton rôle t'apprend : ${sait.map((x) => ({ taverne: "qui s'entend avec qui (G, « Les gens »)", intendance: "le royaume en chiffres et l'impôt (K, « Le savoir »)", caserne: 'la garde et les recherchés (K, « Le savoir »)', comptoir: "les prix de l'île (K, « Le savoir »)" })[x]).join(', ')}.`);
+}
+
+/** L'impôt expliqué : quand, combien et pourquoi, qui paie, un exemple. */
+function lignesDeLImpot(m: Monde, r: string): string[] {
+  const E = REGLAGES.economie, A = REGLAGES.agenda.impot, taux = tauxDuRoyaume(m.societe, m.habitants, r), pc = `${Math.round(taux * 100)} %`;
+  const gens = m.habitants.filter((x) => !x.fiche.mort && x.p.royaume === r), moyenne = Math.round(gens.reduce((a, x) => a + x.fiche.bourse, 0) / Math.max(1, gens.length));
+  return [
+    `l'impôt : ${pc} (${m.societe.impotDuRoi?.[r] !== undefined ? 'fixé par le roi' : `les gens ont ${moyenne} œufs d'or en moyenne : plus ils sont riches, plus il monte`}) · prochaine tournée : jour ${prochain(A, m.horloge)}, de ${A.heure} h à minuit, puis tous les ${A.tousLes} jours${m.economie.tresors[r] >= E.tresorSansImpot ? ' (le trésor déborde : pas d\'impôt tant que ça dure)' : ''}`,
+    `qui paie : ceux que l'intendant trouve là où il passe, une fois chacun (qui n'est pas là ne paie pas)`,
+    `combien : chacun garde ${E.franchise} œufs d'or, l'impôt se prend sur le reste (avec 100, on paie ${impotSur(100, taux)}) ; une boutique en garde ${E.reserveBoutique} dans sa caisse`,
+  ];
+}
+
+/** Écrire dans le carnet ce que sait un lieu (daté, et de qui on le tient). */
+function noterSavoir(m: Monde, sorte: Savoir, r: string, appris: string): void {
+  if (sorte === 'taverne') { quiSentend(m, r, appris); return; }
+  const c = m.joueur.carnet;
   const gens = m.habitants.filter((x) => !x.fiche.mort && x.p.royaume === r);
   if (sorte === 'intendance') {
     const places = annonces(m.societe, r, lireHeure(m.horloge).jour).filter((a) => a.sorte === 'place').length;
     const chantiers = m.societe.chantiers.liste.filter((x) => x.royaume === r);
-    const roi = gens.find((x) => estRoi(x.p)), cap = gens.find((x) => x.p.grade === 'capitaine'), int = gens.find((x) => x.p.grade === 'intendant');
+    const roi = gens.find((x) => estRoi(x.p)), cap = gens.find((x) => x.p.grade === 'capitaine'), int = gens.find((x) => x.p.role === 'intendant'), moiAussi = (role: string, grade: string) => { const p = m.joueur.place?.place; return p?.royaume === r && p.role === role && p.grade === grade; };
     c.savoirs.set(`intendance:${r}`, { titre: `${r} : l'intendance`, appris, lignes: [
       `${gens.length} habitants (${gens.filter((x) => ageDe(x, m.horloge) < 20).length} jeunes, ${gens.filter((x) => x.p.role === 'journalier').length} journaliers)`,
-      `le trésor : ${m.economie.tresors[r].toLocaleString('fr-FR')} œufs d'or · l'impôt de la semaine : ${Math.round(tauxImpot(m.habitants, r) * 100)} %`,
+      `le trésor : ${m.economie.tresors[r].toLocaleString('fr-FR')} œufs d'or`,
+      ...lignesDeLImpot(m, r),
       `${places} places à prendre · ${chantiers.length} chantier${chantiers.length > 1 ? 's' : ''} en cours${chantiers.length ? ` (${chantiers.map((x) => x.nom).join(', ')})` : ''}`,
-      `le roi : ${roi ? `${roi.p.prenom} ${roi.p.nom}` : 'personne'} · le capitaine : ${cap ? `${cap.p.prenom} ${cap.p.nom}` : 'personne'} · l'intendant : ${int ? `${int.p.prenom} ${int.p.nom}` : 'personne'}`,
+      `le roi : ${roi ? `${roi.p.prenom} ${roi.p.nom}` : moiAussi('noblesse', 'roi') ? 'toi' : 'personne'} · le capitaine : ${cap ? `${cap.p.prenom} ${cap.p.nom}` : moiAussi('garde', 'capitaine') ? 'toi' : 'personne'} · l'intendant : ${int ? `${int.p.prenom} ${int.p.nom}` : moiAussi('intendant', 'intendant') ? 'toi' : 'personne'}`,
     ] });
-    return `${h.p.prenom} t'ouvre les registres de l'intendance : c'est dans ton carnet (« Les royaumes »).`;
+    return;
   }
   if (sorte === 'caserne') {
     const gardes = gens.filter((x) => x.p.role === 'garde');
-    const par = (g: string) => gardes.filter((x) => x.p.grade === g).map((x) => x.p.prenom).join(', ') || 'personne';
+    const pl = m.joueur.place?.place, sien = pl?.role === 'garde' && pl.royaume === r ? pl.grade : null;
+    const par = (g: string) => [...gardes.filter((x) => x.p.grade === g).map((x) => x.p.prenom), ...(sien === g ? ['toi'] : [])].join(', ') || 'personne';
     c.savoirs.set(`caserne:${r}`, { titre: `${r} : la caserne`, appris, lignes: [
-      `${gardes.length} gardes : capitaine ${par('capitaine')} · sergents ${par('sergent')} · recrues ${par('recrue')}`,
+      `${gardes.length + (sien ? 1 : 0)} gardes : capitaine ${par('capitaine')} · sergents ${par('sergent')} · recrues ${par('recrue')}`,
       `${m.societe.places.filter((p) => p.reserve && p.royaume === r).length} places de réserve · pour entrer : une arme, et que le capitaine t'apprécie`,
       `les recherchés : ${gens.concat(m.habitants.filter((x) => !x.fiche.mort && x.p.royaume !== r)).filter((x) => (x.fiche.etoiles[r] ?? 0) > 0).map((x) => `${x.p.prenom} ${x.p.nom} (${'★'.repeat(x.fiche.etoiles[r])})`).join(', ') || 'personne'}${(m.joueur.fiche.etoiles[r] ?? 0) > 0 ? ` ; et toi (${'★'.repeat(m.joueur.fiche.etoiles[r])})` : ''}`,
     ] });
-    return `${h.p.prenom} te parle de la garde : c'est dans ton carnet (« Les royaumes »).`;
+    return;
   }
   const lignes: string[] = [];
   const objets: IdObjet[] = ['pain', 'plat_poisson', 'plat_mouton', 'ble', 'poisson', 'mouton', 'buche', 'pierre', 'minerai', 'herbes', 'outil', 'outil_pierre', 'outil_fer', 'arme', 'besace'];
   for (const id of objets) lignes.push(`${OBJETS[id].icone} ${OBJETS[id].nom} : ${ROYAUMES_DE_LA_CARTE.map((x) => `${x} ${venteDans(m.economie, x as 'plaines', id)}`).join(' · ')}`);
   c.savoirs.set('comptoir', { titre: "le comptoir : les prix de l'île (à la vente)", appris, lignes });
-  return `${h.p.prenom} te donne les prix de toute l'île : c'est dans ton carnet (« Les royaumes »).`;
 }
 
 /** Pourquoi il ne te donnerait pas à manger (ou rien) : la règle des PNJ (il t'apprécie, il a un repas en plus du sien). */

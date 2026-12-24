@@ -200,8 +200,8 @@ export const REGLAGES = {
     transformation: 15,
     /** La faim : 100 = rassasié ; on en perd… par jour (un pain par jour, refonte de la V1). On mange quand on descend sous… */
     faimParJour: 40, mangerSous: 55,
-    /** Sans rien dans le ventre : malade après 3 jours, mort après 6 (décidé : faim → malade → mort). */
-    joursAvantMalade: 3, joursAvantMort: 6,
+    /** Sans rien dans le ventre : mort après 6 jours (décidé). */
+    joursAvantMort: 6,
     /** Le soir, on rachète à manger si on a moins de… repas dans le sac (et on en prend jusqu'à…). */
     reserveRepas: 2, achatRepas: 4,
     /** Sous cette faim, sans rien à manger, on va acheter tout de suite (pas seulement le soir). */
@@ -230,9 +230,8 @@ export const REGLAGES = {
     marchandRuine: 5,
     /** Le marchand libre doit être rentré chez lui avant… h (il peut rentrer tard ; décidé, déc. 2026). */
     marchandRentre: 22,
-    /** Ce que le trésor avance à son marché (l'étal du marchand d'État) chaque matin, s'il garde… jours de paie pour les siens ;
-     *  au-delà du double, le marché lui rend ce qu'il a gagné. */
-    fondsDuMarche: 400, joursDePaieGardes: 3,
+    /** Ce que le trésor garde : … jours de paie pour les siens. */
+    joursDePaieGardes: 3,
     /** Les réserves du départ (le monde ne démarre pas à vide). */
     depart: { repasEnPoche: 2 },
     /** Le joueur affamé avance moins vite (en attendant les options du joueur : sa mort, décidé, est une option). */
@@ -324,8 +323,8 @@ export const REGLAGES = {
     /** Le cachot (décidé, 22/12) : une cellule commune (dans un coin de la caserne : `caserne.ts` ; dans un camp, un enclos de… de demi-côté) ;
      *  arrêté, on y reste jusqu'au matin (… h). */
     enclos: 0.5, sortieCachot: 7,
-    /** L'amende (décidé : on paie ce qu'on a) : une part de la bourse ; l'alerte retombe d'une étoile tous les… jours sans faute. */
-    amende: 0.5, joursPourOublier: 3,
+    /** L'alerte retombe d'une étoile tous les… jours sans faute. */
+    joursPourOublier: 3,
     /** Voler une bourse : on en prend… (une part). */
     larcin: 0.3,
     /** Le garde somme le joueur de se rendre à son contact (à moins de… unités ; après les tests de la V2). */

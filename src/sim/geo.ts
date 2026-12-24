@@ -17,16 +17,6 @@ export function distSeg([px, py]: Pt, [ax, ay]: Pt, [bx, by]: Pt): number {
   return Math.hypot(px - ax - t * dx, py - ay - t * dy);
 }
 
-export function distLine(p: Pt, pts: Poly): number {
-  let d = Infinity;
-  for (let i = 1; i < pts.length; i++) d = Math.min(d, distSeg(p, pts[i - 1], pts[i]));
-  return d;
-}
-
-interface Ellipse { cx: number; cy: number; rx: number; ry: number }
-export const inEllipse = ([x, y]: Pt, e: Ellipse, pad = 0): boolean =>
-  ((x - e.cx) / (e.rx + pad)) ** 2 + ((y - e.cy) / (e.ry + pad)) ** 2 <= 1;
-
 interface Boite { x0: number; y0: number; x1: number; y1: number }
 export function boite(pts: Poly, marge = 0): Boite {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -39,9 +29,6 @@ export function hash(i: number, j: number): number {
   const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
   return s - Math.floor(s);
 }
-
-export const rad = (a: number): number => (a * Math.PI) / 180;
-export const angDist = (a: number, b: number): number => Math.abs(((a - b + 540) % 360) - 180);
 
 /** Courbe lisse (Catmull-Rom) échantillonnée : les mêmes courbes que les cartes dessinées. */
 export function lisser(pts: Poly, ferme = false, pas = 6): Pt[] {

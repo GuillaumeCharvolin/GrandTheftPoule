@@ -4,8 +4,8 @@ Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le 
 
 ## Où on en est
 - **Lire d'abord `docs/feuille-de-route.md`** : le seul document « à faire » (où on en est, l'ordre décidé, les questions posées à l'utilisateur et restées sans réponse). Quand une chose est faite, l'en retirer.
-- **La v0.3 est finie** (24/12/2026, elle attend les retours de l'utilisateur), sur la branche **`v0.3`** (en ligne : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/).
-- **Décidé** : les fonctionnalités d'abord (« qu'elles soient organiques et marchent bien »). **La v0.3 : le joueur peut devenir n'importe qui** ; **la v0.4 (la suite) refait la carte et les graphismes** (pixel art) ; **l'équilibrage de l'économie vient après**.
+- **La v0.3 est close** (24/12/2026), sur la branche **`v0.3`** (en ligne : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/).
+- **Décidé** : les fonctionnalités d'abord (« qu'elles soient organiques et marchent bien »). **La v0.3 : le joueur peut devenir n'importe qui** ; **la v0.4 (la suite ; proposition et audit du code dans la feuille de route, ⓪) refait la carte et les graphismes** (pixel art) ; **l'équilibrage de l'économie vient après**.
 
 ## Comment on travaille
 - **Claude écrit le code** ; l'utilisateur joue et dit ce qui marche ou non (il ne veut pas entrer dans le code). Il juge le rythme, la lisibilité, le ton, la difficulté, le dessin ; **Claude fixe les chiffres** et les règle en simulant.
@@ -33,6 +33,7 @@ Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le 
 
 ## Les versions en ligne
 - `.github/workflows/pages.yml` reconstruit le site à chaque push sur `main` ou `v0.2` (et à la main) ; **le fichier doit être le même sur `v0.2` et `v0.3`** (sinon un push sur l'une efface l'autre du site).
+- **Le README de chaque branche présente toutes les versions** (le même tableau : le changer partout, avec `[skip ci]` sur `main`, dont l'ancien fichier de mise en ligne effacerait la v0.3 du site).
 - `main` = la v0.1 (ne plus y toucher) → …/GrandTheftPoule/ ; `v0.2` = le MVP terminé (figé) → …/v0.2/ ; **`v0.3` = tout le nouveau travail** → …/v0.3/.
 - ⚠️ **GitHub n'autorise la mise en ligne que depuis `main` et `v0.2`** : après un push sur `v0.3`, lancer `gh workflow run pages.yml --repo GuillaumeCharvolin/GrandTheftPoule --ref v0.2` (qui construit aussi la v0.3) et attendre qu'elle réussisse (5 minutes environ). **La mise en ligne ne lance plus les tests** (décidé) : les lancer ici avant de pousser.
 

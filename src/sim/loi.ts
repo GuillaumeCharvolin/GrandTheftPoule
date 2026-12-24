@@ -309,7 +309,7 @@ function joueurAssomme(m: Monde, par: Habitant): void {
   m.evenements.push(`Tu tombes, assommé par ${par.p.prenom}.`);
 }
 
-/** Se rendre (décidé : le vol, rendre et payer l'amende, on paie ce qu'on a ; l'agression, le cachot jusqu'au matin). */
+/** Se rendre (décidé : le vol, la saisie ; l'agression, le cachot jusqu'au matin). */
 export function seRendre(m: Monde): string {
   const s = m.sommation;
   if (!s) return '';

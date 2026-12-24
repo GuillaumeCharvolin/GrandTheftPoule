@@ -1,11 +1,11 @@
 # La loi, le combat, les monstres
 
 **Code** : `loi.ts` (crimes, témoins, étoiles, gardes, frapper, voler, se rendre), `cachot.ts` (l'escorte, la cellule), `caserne.ts` (son plan), `vue.ts` (qui voit quoi), `combat.ts` (le combat entre PNJ). Les bandes : `bandes.md`.
-**Réglages** : `loi` (PV, coups, allonge, assommé, sortie du cachot, amende, oubli, larcin), `vue`.
+**Réglages** : `loi` (PV, coups, allonge, assommé, sortie du cachot, oubli, larcin), `vue`.
 
 ## Les crimes (un crime n'existe que s'il est vu)
 - **La vue des PNJ** (déc. 2026) : **la nuit, on ne voit que ce qui est éclairé** (ou tout contre soi) ; **en hauteur**, on voit loin et par-dessus les murs, mais pas dans les maisons.
-- **Trois crimes** : le **vol** (rendre et payer l'amende : on paie ce qu'on a), l'**agression** (le cachot jusqu'au matin), le **meurtre** (banni du royaume).
+- **Trois crimes** : le **vol** (se rendre, c'est être saisi : l'or et les affaires, pas l'essentiel), l'**agression** (le cachot jusqu'au matin), le **meurtre** (banni du royaume).
 - **Les témoins** : ceux qui voient la scène (éveillés, qui regardent par là, sans mur entre eux : `vue.ts`). Le témoin le plus proche **crie et court prévenir un garde** (on peut le rattraper ; assommé, il perd le fil) ; un garde qui voit sait tout de suite. Les bandits ne dénoncent pas. **Au quatrième vol, on est connu comme « voleur »** (un trait : `bandes.md`).
 - **Les étoiles**, à la GTA, par royaume : 1 vol, 2 agression, 3 meurtre = **banni** (poursuivi à vue, plus de commerce ni de place dans le royaume, libre ailleurs ; **le roi peut pardonner** s'il apprécie). L'alerte retombe d'une étoile `joursPourOublier` jours après la dernière faute, puis encore une à chaque fois, sauf le bannissement (**la même règle pour les PNJ et le joueur**, déc. 2026). Un crime hors d'un royaume relève du royaume dont un garde l'apprend.
 - **Les gardes** somment le recherché de se rendre (se rendre / fuir / se battre) ; le banni, ils le poursuivent. Ils arrêtent les bandits recherchés qu'ils voient, s'ils sont les plus forts.

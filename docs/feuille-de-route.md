@@ -5,7 +5,7 @@
 ## Où on en est
 - Branche **`v0.3`**, en ligne : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/ (après un push : `gh workflow run pages.yml --repo GuillaumeCharvolin/GrandTheftPoule --ref v0.2`).
 - Fait : la V1 entière, la V2 (sauvegarde, guerre, monstres, vue et lumière, carte qui se découvre, loi, temps du joueur…), **le tronc commun** (`docs/jeu/noyau.md` §1), le carnet refait, **les joueurs automatiques** (`docs/bots/`).
-- **La v0.3 est finie** (24/12) : le joueur peut **prendre n'importe quel poste et devenir n'importe qui** ; elle attend les retours de l'utilisateur (« à voir en jouant », ②, ③). **La suite, la v0.4** : la grande refonte de **la carte et des graphismes** (« passer d'un jeu bizarre à un vrai jeu pixel art »), **avant l'équilibrage** ; puis l'économie ; alors la **v1**.
+- **La v0.3 est close** (24/12 ; l'utilisateur : « la boucle de base, récolter, dormir et vendre, fonctionne » ; pas réussi à prendre une place) : le joueur peut **prendre n'importe quel poste et devenir n'importe qui** ; « à voir en jouant » (②, ③) reste ouvert. **La suite, la v0.4** : la grande refonte de **la carte et des graphismes** (« passer d'un jeu bizarre à un vrai jeu pixel art »), **avant l'équilibrage** ; puis l'économie ; alors la **v1**.
 
 ## ② En cours
 - ✅ **Changer de métier pour mieux** (fait 21/12 ; les places : 144 pour 153 habitants, il ne s'en libérait presque pas de métier). **Conséquence connue, acceptée** (« l'économie plus tard ») : sur 120 jours, la population passe juste sous le seuil du test long (96 au lieu de 96,6).
@@ -22,6 +22,45 @@
 - ✅ **Le trône** : la famille du roi a un avantage plus petit (24/12). **À voir en jouant** : neuf jours de gentillesse ne suffisent pas encore tout à fait contre une fille du roi aimée de la cour.
 - **Les trous entre PNJ et joueur** : les PNJ n'accomplissent pas de hauts faits ; personne n'écrit sur l'ardoise (les chefs : chasser une bande, recruter) ; le carnet ne dit pas qui tient la poule. (Les PNJ ne volent pas : très bien pour l'instant, décidé 24/12.)
 
+## ⓪ La v0.4 : la proposition (24/12, rien n'est décidé)
+**Le but** (l'utilisateur) : un pixel art joli et animé, des chemins logiques, tout plus visuel, des royaumes modulaires avec des zones à bâtir au lieu de maisons fixées.
+
+**Mesuré sur la v0.3** :
+- **0 maison sur 50** a un chemin à sa porte (à moins de 6 cases) ; 32 sont à plus de 20 cases. 10 bouts de chemin sur 84 finissent dans le vide.
+- **62 maisons, 4 libres** ; 141 places. Rien ne peut se bâtir de neuf : un chantier agrandit une maison, ajoute une place **sans bâtiment**, ou fait un « ouvrage » qui ne change rien à l'écran (`finirChantier`).
+- Une maison fait 24 × 18 cases (environ 13 m sur 10) ; un adulte fait 3 cases, soit **48 px, l'échelle des personnages LPC**. Donc 1 tuile de 32 px = 2 cases, la maille de la navigation : la simulation garde son échelle.
+- Bien partis : les royaumes se lisent déjà sur la carte (une région qui a un siège, `lieux.ts`), et la simulation ne connaît pas l'affichage.
+
+**Le dessin, trois voies** :
+| Voie | Pour | Contre |
+|---|---|---|
+| **LPC** (libre et gratuit ; conseillé) | habits superposables (un métier = une tenue), enfants, marche, assise, coups, hache, pioche, marteau ; chaumières, tentes, étals, cultures | style « RPG classique » ; créditer les auteurs ; dessins modifiés à repartager (CC-BY-SA) ; flou pour Steam selon ses auteurs |
+| Un pack payant (itch.io) | un style plus uni, 5 à 10 $ le pack | pas trouvé de pack avec tous nos métiers ; licences à lire une par une |
+| Une IA de pixel art | sur mesure | animations irrégulières, à reprendre ; prix et droits non vérifiés |
+
+**Les royaumes, trois pièces** :
+1. **La parcelle à bâtir** (nouvelle mécanique) : une zone dessinée dans l'éditeur (ville, champs, quai), découpée en terrains le long de la rue. Un bâtiment y naît par un chantier (j'utilise la mécanique des chantiers) : piquets, charpente, toit.
+2. **Le catalogue de bâtiments** (nouvelle mécanique, qui unifie `batiments`, `lieux_de_travail` et les places) : un type = sa taille, son dessin, ses places, ses recettes, ses matières. Bâtir une forge crée les places du forgeron.
+3. **La rue** (j'utilise la recherche de chemin) : toute porte est reliée à la route la plus proche. En option, l'herbe foulée devient sentier (nouvelle mécanique).
+
+**Attention** : la navigation se calcule une fois au départ, il faudra la refaire autour d'un nouveau bâtiment ; les bâtiments nés en jeu entrent dans la sauvegarde ; plus de places sans plus de gens ne sert à rien (audit des métiers, ci-dessous).
+
+**L'ordre proposé**, chaque étape jouable :
+1. **Un coin de l'île** (la taverne des plaines et sa place) en pixel art, pour juger le style avant de s'engager.
+2. Toute l'île : sols, bâtiments, toits qui s'effacent quand on entre, arbres, eau.
+3. Les gens : une tenue par métier, une animation par geste, la fatigue, la nuit.
+4. Les royaumes : catalogue, parcelles, rues ; la carte refaite avec l'éditeur.
+5. Les métiers : assez de places, et une raison d'en changer.
+6. Les menus et le carnet habillés.
+
+## Ce qui n'est pas terrible dans le code (audit du 24/12)
+**15 900 lignes** : les règles 10 700, les scénarios de test 1 200, l'affichage 2 300, l'éditeur 850, les robots 850. **Le volume se justifie** : aucun bloc recopié, 7 restes inutilisés (enlevés). Pour l'alléger vraiment, il faudrait retirer des fonctionnalités. Ce qui pèse, dans l'ordre :
+1. **Tout se connaît** : 99 boucles d'imports. À défaire système par système, quand on y touche.
+2. **Des métiers écrits en dur** : 133 comparaisons à un rôle (`role === 'marchand'`). Le catalogue de la v0.4 en retire une bonne part : c'est la même chose que rendre les royaumes modulaires.
+3. **Du code tassé** : 460 lignes de plus de 200 caractères. Le nombre de lignes flatte.
+4. **Des fonctions géantes** : `construireTerrain` (340 lignes), `prevoirCourses`, `creerPlaceur`, l'`update` de l'écran. La première et la troisième se découpent avec la carte (étape 4).
+5. **L'affichage au pinceau** (`rendu.ts`, une partie d'`IleScene.ts`) : remplacé par la v0.4, ne pas le nettoyer avant.
+
 ## ④ La v0.4 (la carte, les graphismes), puis l'économie
 - **Avec la carte : les métiers** (décidé, 24/12 : « il y a un nombre de places très grand pour tout, et un mécanisme logique qui fait que les gens ne changent pas trop »), avec « une plus grande modularité du royaume ». **D'abord un audit** : que les lois (qui gagne quoi, l'effet du nombre au même endroit, le savoir-faire) soient cohérentes et **visibles**, même pas équilibrées. Mesuré le 24/12 (3 îles, 20 jours) : 106 départs « pour une place qui rapporte plus », jusqu'à 3 métiers le même matin ; un métier que personne n'exerce promet 20 œufs d'or ; un tavernier vote pour lui-même quand il change de métier ; joueur seul tavernier, les métiers ne se reprennent que s'il les donne ; un marchand du comptoir perd sa place le premier jour. Idées : comparer avec ce qu'on gagnerait soi-même (débutant ailleurs, habile chez soi), l'essai de 5 jours avant de partir. Les places étant ouvertes, être remplacé et le choix des taverniers n'auraient plus lieu d'être pour les métiers.
 - **Les graphismes** : un vrai jeu en pixel art (3/4, 32 px, assets gratuits ou générés) ; avec la carte, le gros chantier de la v0.4.
@@ -34,5 +73,6 @@
 Vêtements et armures ; bateaux à paliers ; les maîtres qui enseignent (« a été ruiné » sans effet) ; les options du joueur (sa mort, son âge, ses traits) ; les zones vides de la carte (lieux de monstres ou de butin).
 
 ## Questions ouvertes à l'utilisateur
+- **La v0.4** : le style LPC te plaît-il ? Les maisons : aussi grandes qu'aujourd'hui, ou plus petites ? Qui bâtit : le roi seul, ou aussi un particulier sur un terrain acheté ?
 - **Le vol** (redit le 24/12 : « ultra cheaté ») : de dos il réussit toujours, 30 % de la bourse, à volonté. Proposé : un mini-jeu comme la serrure (la préférence de Claude), ou la victime s'en aperçoit après coup et se méfie.
-- **« Les chemins n'ont aucun sens »** (24/12) : leur tracé sur la carte, ou les trajets des PNJ ?
+- **« Les chemins n'ont aucun sens »** (24/12) : c'est bien leur tracé (aucune porte n'est reliée) ; traité dans la v0.4.

@@ -7,6 +7,17 @@
 - Fait : la V1 entière, la V2 (sauvegarde, guerre, monstres, vue et lumière, carte qui se découvre, loi, temps du joueur…), **le tronc commun** (`docs/jeu/noyau.md` §1), le carnet refait, **les joueurs automatiques** (`docs/bots/`).
 - **La fin de la v0.3** (décidé, 24/12) : quand le joueur peut **prendre n'importe quel poste et devenir n'importe qui** (②, ③). **La v0.4** : la grande refonte de **la carte et des graphismes** (« passer d'un jeu bizarre à un vrai jeu pixel art »), **avant l'équilibrage** ; puis l'économie ; alors la **v1**.
 
+## Audit : les groupes qui meurent et la chaise musicale (24/12/2026, proposé, pas encore validé)
+Mesuré : 19 groupes tués exprès (8 jours, île 1), 3 îles suivies 20 jours. **Tiennent bien** : gardes (10/10 en 4 jours), capitaine, roi seul, intendant, taverniers, fermiers, meuniers, chef de bande ; une bande morte peut renaître (un affamé).
+1. **La cour éteinte** : le roi et ses chevaliers morts sans enfant adulte · le trône, les chevaliers et le capitaine restent vides (12 jours vérifiés ; rien dans le code ne les remplit). Proposé : le village vote, comme pour les taverniers.
+2. **Aucun PNJ ne devient chevalier**, sauf l'enfant d'un noble. Proposé : le roi prend parmi ses gardes, comme pour le capitaine (à trancher : et le joueur, qui doit avoir un haut fait ?).
+3. **Le garde impayé** démissionne à 8 h et reprend une place à 9 h, toujours sans paie (60 départs, 29 retours dans les 2 jours, dont 17 le jour même). Proposé : pas d'annonce de place payée par un trésor qui ne peut pas payer.
+4. **« Ça rapporte plus »** : 106 départs en 20 jours sur 3 îles ; jusqu'à 3 métiers le même matin ; une place que personne n'a promet 20 œufs d'or (27 départs affichaient cette somme). Proposé : l'essai de 5 jours vaut aussi ici ; on ne quitte pas sa place pour un métier dont personne ne sait ce qu'il rapporte.
+5. **Un tavernier se choisit lui-même** pour un autre métier (9 fois). Bug : son collègue seul doit décider.
+6. **Le joueur seul tavernier** : s'il ne donne pas les places, aucun métier n'est repris dans le royaume. Proposé : la louée les donne à 9 h.
+7. **Le comptoir** : un de ses trois marchands perd sa place dès le premier jour, jamais reprise (cause à chercher).
+À laisser : un royaume entièrement mort se repeuple lentement (6 habitants après 8 jours) ; les trésors qui se vident (l'économie, plus tard).
+
 ## ② En cours
 - ✅ **Changer de métier pour mieux** (fait 21/12 ; les places : 144 pour 153 habitants, il ne s'en libérait presque pas de métier). **Conséquence connue, acceptée** (« l'économie plus tard ») : sur 120 jours, la population passe juste sous le seuil du test long (96 au lieu de 96,6).
 - ✅ **Les relations, façon RimWorld** (fait 21/12 : `docs/jeu/gens.md`, le détail dans `journal.md`). **À voir en jouant** : les bulles 💬 💢 🍻, le PNJ qui s'arrête pour t'écouter (👂) et ses refus (🚫), « 🛒 acheter ce qu'il porte », le carnet (« tes amis, tes ennemis », le pourquoi sur la fiche). **Pas fait (rien ne les y pousse encore)** : un PNJ qui achète ce qu'un autre porte, qui en provoque un autre ; voler dans un coffre ne laisse pas encore de souvenir (seulement la bourse).

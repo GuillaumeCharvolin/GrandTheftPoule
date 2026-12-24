@@ -1,5 +1,6 @@
 // Les chantiers sans constructeur (V2, décidé) : le chantier embauche des journaliers à la louée, les paie à l'heure sur place,
 // et ses ouvriers vont acheter les matières au marché du royaume avec l'argent de la caisse.
+import { lent } from './lent';
 import { expect, it } from 'vitest';
 import { creerMonde, unPas } from '../src/sim/monde';
 import { REGLAGES } from '../src/sim/reglages';
@@ -11,7 +12,7 @@ import { avancerGeste, commencerTravail } from '../src/sim/geste';
 const respirer = () => new Promise((r) => setTimeout(r, 0));
 const total = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
 
-it('un chantier du roi : embauche à la louée, matières rapportées à pied, paie à l\'heure, fini', async () => {
+lent('un chantier du roi : embauche à la louée, matières rapportées à pied, paie à l\'heure, fini', async () => {
   // (Mesuré le 21/12, avant et après le lot des relations : sur trois graines, une seule finit son chantier en six jours ; les autres
   // manquent de pierre — l'économie, remise à plus tard (feuille de route). Ce test vérifie la mécanique, sur une graine où elle va au bout.
   // Mesuré le 24/12 sur les graines 1 à 6 : 5 finissaient avant les nouvelles casernes, 4 après (2 et 3 attendent la pierre) ; la 4, vite.)

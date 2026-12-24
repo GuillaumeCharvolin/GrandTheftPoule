@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:tout": "TOUT=1 vitest run",
     "test:longs": "LONGS=1 vitest run tests/longs",
     "bots": "BOTS=1 vitest run tests/bots",
     "typecheck": "tsc --noEmit"

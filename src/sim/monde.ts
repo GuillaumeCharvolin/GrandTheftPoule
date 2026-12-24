@@ -99,12 +99,19 @@ export interface Monde {
   triche: { actif: boolean; vitesseTemps: number; fantome: boolean; course: number; vues: boolean };
 }
 
+/** L'île elle-même (le sol, les murs, la grille des chemins) ne change pas en jouant : une seule fois par programme, pour toutes les parties
+ *  (une nouvelle partie va plus vite, et les tests, qui en créent des dizaines, aussi). */
+let ile: { terrain: Terrain; navigation: Navigation } | null = null;
+function lIle(): { terrain: Terrain; navigation: Navigation } {
+  if (!ile) { const terrain = construireTerrain(); ile = { terrain, navigation: construireNavigation(terrain) }; }
+  return ile;
+}
+
 /** Créer l'île. Avec une graine (décidé après les tests de la V2, à la place du prologue) : le départ change d'une partie à l'autre
  *  (qui tient la poule, la fortune de chacun, le hasard des choix des PNJ) ; sans graine (les tests), toujours la même île. */
 export function creerMonde(graine?: number): Monde {
-  const terrain = construireTerrain();
+  const { terrain, navigation } = lIle();
   const p = placeLibre(terrain, DEPART.x, DEPART.y);
-  const navigation = construireNavigation(terrain);
   const placeur = creerPlaceur(terrain, navigation);
   const habitants = creerHabitants(terrain, navigation, placeur);
   if (graine !== undefined) varierLeDepart(habitants, graine);

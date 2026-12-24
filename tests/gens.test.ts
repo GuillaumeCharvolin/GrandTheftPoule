@@ -1,5 +1,6 @@
 // Les gens (v0.7) : les traits, les relations, et les choix qui mélangent les deux (le test de la feuille de route :
 // « les couples se forment, les places vont aux bons candidats »).
+import { lent } from './lent';
 import { expect, it } from 'vitest';
 import { creerMonde, unPas } from '../src/sim/monde';
 import { lirePanneau } from '../src/sim/joueur';
@@ -43,7 +44,7 @@ it('les places vont aux bons candidats : l’habile l’emporte, et la raison se
   expect(habile).toBe(20);
 }, 60_000);
 
-it('10 jours : les couples se forment entre gens qui s’apprécient ; parler et lire un panneau remplissent le carnet', async () => {
+lent('10 jours : les couples se forment entre gens qui s’apprécient ; parler et lire un panneau remplissent le carnet', async () => {
   const m = creerMonde(), D = REGLAGES.dureeJournee, soc = m.societe;
   for (let jour = 1; jour <= 10; jour++) {
     await respirer();

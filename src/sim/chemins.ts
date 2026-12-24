@@ -14,6 +14,8 @@ export interface Navigation {
   g: Float32Array; venu: Int32Array; vu: Uint32Array; ferme: Uint32Array; tour: number;
   tas: Int32Array; f: Float32Array;
   cache: Map<string, Pt[] | null>;
+  /** Les repères de la recherche (`reperesDe`) : la distance de chacun à toutes les cellules (0 : hors d'atteinte), rangée par cellule. Calculés à la première recherche. */
+  reperes: { d: Float32Array | null };
 }
 
 /** Le plus petit coût d'une case (sur une route) : l'heuristique de l'A* ne doit jamais le dépasser. */
@@ -32,7 +34,7 @@ export function construireNavigation(t: Terrain): Navigation {
   const N = m * m;
   return {
     t, m, c, cout, g: new Float32Array(N), venu: new Int32Array(N), vu: new Uint32Array(N), ferme: new Uint32Array(N), tour: 0,
-    tas: new Int32Array(N), f: new Float32Array(N), cache: new Map(),
+    tas: new Int32Array(N), f: new Float32Array(N), cache: new Map(), reperes: { d: null },
   };
 }
 
@@ -104,11 +106,58 @@ export function trouverChemin(nv: Navigation, a: Pt, b: Pt): Pt[] | null {
 /** Les huit voisins d'une cellule (dans cet ordre : il départage les chemins de même coût). */
 const VX = [1, -1, 0, 0, 1, 1, -1, -1], VY = [0, 0, 1, -1, 1, -1, 1, -1], VD = [1, 1, 1, 1, 1.414, 1.414, 1.414, 1.414];
 
+/** Les repères : quelques cellules éloignées les unes des autres, et leur distance à toutes les autres. Si un repère est à 100 du but et à 80
+ *  d'ici, il reste au moins 20 : une bien meilleure estimation que le vol d'oiseau (les détours, les ponts), et le chemin reste le plus court. */
+const REPERES = 6, SEAUX = 512;
+function reperesDe(nv: Navigation, depart: number): Float32Array {
+  if (nv.reperes.d) return nv.reperes.d;
+  const N = nv.cout.length, d = nv.reperes.d = new Float32Array(N * REPERES), proche = new Float32Array(N).fill(Infinity);
+  let k0 = depart;
+  for (let r = 0; r <= REPERES; r++) {
+    const dist = distancesDepuis(nv, k0);
+    // (Le premier tour ne sert qu'à trouver un bout de l'île.)
+    if (r) for (let k = 0; k < N; k++) d[k * REPERES + r - 1] = dist[k];
+    let loin = -1;
+    k0 = depart;
+    for (let k = 0; k < N; k++) if (dist[k] > 0) { if (r) proche[k] = Math.min(proche[k], dist[k]); const v = r ? proche[k] : dist[k]; if (v > loin) { loin = v; k0 = k; } }
+  }
+  return d;
+}
+/** La distance d'une cellule à toutes les autres (Dijkstra, rangé par seaux d'une unité : aucun pas ne coûte moins). */
+function distancesDepuis(nv: Navigation, k0: number): Float32Array {
+  const { m, cout } = nv, dist = new Float32Array(cout.length), seaux: number[][] = Array.from({ length: SEAUX }, () => []);
+  dist[k0] = 1e-6; seaux[0].push(k0);
+  for (let b = 0, reste = 1; reste > 0; b++) {
+    const seau = seaux[b % SEAUX];
+    for (const k of seau) {
+      reste--;
+      if (Math.floor(dist[k]) !== b) continue;
+      const x = k % m, y = (k - x) / m;
+      for (let v = 0; v < 8; v++) {
+        const xx = x + VX[v], yy = y + VY[v], kk = yy * m + xx;
+        if (xx < 0 || yy < 0 || xx >= m || yy >= m || !cout[kk]) continue;
+        if (VX[v] && VY[v] && (!cout[y * m + xx] || !cout[yy * m + x])) continue;
+        const nd = Math.fround(dist[k] + VD[v] * cout[kk]);
+        if (dist[kk] && nd >= dist[kk]) continue;
+        dist[kk] = nd; seaux[Math.floor(nd) % SEAUX].push(kk); reste++;
+      }
+    }
+    seaux[b % SEAUX] = [];
+  }
+  return dist;
+}
+
 function aEtoile(nv: Navigation, s: number, cible: number): Pt[] | null {
   const { m, cout, g, venu, vu, ferme, tas, f } = nv;
   const tour = ++nv.tour;
   const tx = cible % m, ty = (cible - tx) / m;
-  const h = (k: number) => { const x = k % m, y = (k - x) / m, dx = Math.abs(x - tx), dy = Math.abs(y - ty); return H_MIN * (Math.max(dx, dy) + 0.414 * Math.min(dx, dy)); };
+  const rep = reperesDe(nv, s), but = rep.slice(cible * REPERES, (cible + 1) * REPERES);
+  const h = (k: number) => {
+    const x = k % m, y = (k - x) / m, dx = Math.abs(x - tx), dy = Math.abs(y - ty);
+    let e = H_MIN * (Math.max(dx, dy) + 0.414 * Math.min(dx, dy));
+    for (let i = 0, a = k * REPERES; i < REPERES; i++, a++) if (but[i] && rep[a]) { const v = but[i] - rep[a]; if (v > e) e = v; }
+    return e;
+  };
   let n = 0;
   const pousser = (k: number) => { // tas binaire sur f
     let i = n++; tas[i] = k;

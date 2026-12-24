@@ -17,8 +17,8 @@ export const VERSION_SAUVEGARDE = 10;
 function externes(m: Monde): Map<object, number> {
   const ids = new Map<object, number>();
   const pile: unknown[] = [m.terrain, m.navigation];
-  // (Le cache des chemins grandit en jouant : il n'est pas de l'île, il se recalcule.)
-  const sauf = new Set<unknown>([m.navigation.cache]);
+  // (Les chemins gardés et leurs repères se calculent en jouant : ils ne sont pas de l'île.)
+  const sauf = new Set<unknown>([m.navigation.cache, m.navigation.reperes]);
   while (pile.length) {
     const o = pile.pop();
     if (o === null || typeof o !== 'object' || ids.has(o) || sauf.has(o)) continue;

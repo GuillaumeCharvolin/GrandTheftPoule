@@ -1,4 +1,5 @@
 // La V1 : la poule (elle pond chez qui la tient, s'use, se vend, se vole, se rend), la cour (l'adoubement, la succession).
+import { lent } from './lent';
 import { expect, it } from 'vitest';
 import { creerMonde, unPas } from '../src/sim/monde';
 import { detenteur, donner, rendrePoule, volerPoule } from '../src/sim/poule';
@@ -11,7 +12,7 @@ import { REGLAGES } from '../src/sim/reglages';
 const D = REGLAGES.dureeJournee;
 const jusqua = (m: ReturnType<typeof creerMonde>, jour: number, heure: number) => { const fin = (jour - 1) * D + (heure / 24) * D; while (m.horloge.t < fin) unPas(m, 1); };
 
-it('la poule : chez le roi, elle pond au trésor ; volée, elle pond pour le joueur ; rendue, un haut fait', () => {
+lent('la poule : chez le roi, elle pond au trésor ; volée, elle pond pour le joueur ; rendue, un haut fait', () => {
   const m = creerMonde();
   const roi = detenteur(m).h!;
   expect(roi.p.grade).toBe('roi');
@@ -30,7 +31,7 @@ it('la poule : chez le roi, elle pond au trésor ; volée, elle pond pour le jou
   expect(m.poule.cherchee).toBeNull();
 }, 120_000);
 
-it("l'usure : un marchand qui tient la poule la revend vite (à un roi) ; un bandit la donne à son chef", () => {
+lent("l'usure : un marchand qui tient la poule la revend vite (à un roi) ; un bandit la donne à son chef", () => {
   const m = creerMonde();
   const marchand = m.habitants.find((h) => h.p.role === 'marchand' && h.p.royaume !== 'hors')!;
   donner(m, marchand.p.id, 'test');

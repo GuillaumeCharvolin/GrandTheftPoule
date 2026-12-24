@@ -1,5 +1,6 @@
 // La bande (le gros lot, 24/12) : le coffre commun, ce qu'on garde, l'appel du chef, le butin, le duel, les traits.
 import { expect, it } from 'vitest';
+import { lent } from './lent';
 import { avancer, creerMonde, unPas, type Monde } from '../src/sim/monde';
 import { REGLAGES } from '../src/sim/reglages';
 import { reserves } from '../src/sim/reserves';
@@ -71,7 +72,7 @@ it('le coffre de la bande : le remplir plaît à qui le voit ; sa part suit ses 
   expect(avisDe(m.societe.relations, h.p.id, 'joueur')).toBeLessThan(apres);
 }, 60_000);
 
-it('la bande vit de son coffre : la récolte y va, un porteur vend ce qui est en trop, l’argent revient', async () => {
+lent('la bande vit de son coffre : la récolte y va, un porteur vend ce qui est en trop, l’argent revient', async () => {
   const m = creerMonde(2); let vendu = 0;
   await jusqua(m, 1, 22);
   expect(m.economie.coffres.filter((b) => b.camp).every((b) => Object.values(b.stock).some((n) => n! > 0))).toBe(true);
@@ -79,7 +80,7 @@ it('la bande vit de son coffre : la récolte y va, un porteur vend ce qui est en
   expect(vendu).toBeGreaterThan(0);
 }, 120_000);
 
-it('le chef vient chercher le joueur ; il le suit, la bande guette, le butin est à lui ou au coffre', async () => {
+lent('le chef vient chercher le joueur ; il le suit, la bande guette, le butin est à lui ou au coffre', async () => {
   const m = creerMonde(1); await jusqua(m, 2, 7.8); entrer(m);
   const h0 = chefDe(m);
   // (Le chef l'apprécie : il est parmi les premiers qu'il va voir.)

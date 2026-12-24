@@ -1,6 +1,6 @@
 // Les scénarios de test (décidé après la grosse session de test de la V2 : « c'est dur de tester une fonctionnalité précise »).
 // Chaque scénario prépare le monde lui-même (l'heure, la place du joueur, l'état de l'île) au lieu de compter sur la chance,
-// dit ce qu'il faut observer, et promet un résultat que `tests/scenarios.test.ts` vérifie : un scénario ne peut pas vieillir
+// dit ce qu'il faut observer, et promet un résultat que `tests/scenarios.ts` vérifie : un scénario ne peut pas vieillir
 // sans qu'on le sache. On les lance par F2 puis L (la liste), ou par l'adresse `?scenario=…`.
 import { siegeDe, taverneDe } from './lieux';
 import { reserves } from './reserves';
@@ -66,8 +66,9 @@ function dansLaBande(m: Monde): void {
   if (!m.joueur.fiche.traits.includes('sans scrupules')) m.joueur.fiche.traits.push('sans scrupules');
   rejoindreLaBande(m, chefDuLac(m));
   const [x, y] = coffreDuLac(m).point; aCote(m, { x, y });
-  // (Il a dormi et mangé : l'île a vécu sans qu'on s'occupe de lui.)
-  m.joueur.fiche.fatigue = 100; m.joueur.fiche.faim = 90;
+  // (Il a dormi, mangé, et il est debout : l'île a vécu sans qu'on s'occupe de lui, un voleur a pu l'assommer.)
+  const f = m.joueur.fiche;
+  f.fatigue = 100; f.faim = 90; f.pv = f.pvMax; f.koJusqua = null;
 }
 const armer = (m: Monde): void => { ajouter(m.joueur.fiche.sac, 'arme', 1); m.joueur.fiche.arme = REGLAGES.economie.dureeArme; };
 

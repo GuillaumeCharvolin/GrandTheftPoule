@@ -1,10 +1,11 @@
 // Le joueur roi (V2) : il décide en allant voir quelqu'un. Au capitaine : la guerre, les raids ; à l'intendant : l'impôt, bâtir.
-import { expect, it } from 'vitest';
+import { lent } from './lent';
+import { expect } from 'vitest';
 import { creerMonde, unPas } from '../src/sim/monde';
 import { REGLAGES } from '../src/sim/reglages';
 import { devenir, ordresPour } from '../src/sim/ordres';
 
-it('roi, le joueur déclare la guerre, lance un raid, fixe l\'impôt, ouvre un chantier', () => {
+lent('roi, le joueur déclare la guerre, lance un raid, fixe l\'impôt, ouvre un chantier', () => {
   const m = creerMonde(), D = REGLAGES.dureeJournee;
   while (m.horloge.t < D * 0.4) unPas(m, 1);
   expect(devenir(m, 'roi', 'plaines')).toContain('roi');
@@ -30,7 +31,7 @@ it('roi, le joueur déclare la guerre, lance un raid, fixe l\'impôt, ouvre un c
   console.log(m.societe.guerre.journal.join('\n'));
 }, 120_000);
 
-it('capitaine, le joueur donne lui-même les places de la garde (la louée ne le fait plus à sa place) ; marchand, il a son étal', async () => {
+lent('capitaine, le joueur donne lui-même les places de la garde (la louée ne le fait plus à sa place) ; marchand, il a son étal', async () => {
   const { annonces, donnerPlaceAuJoueur } = await import('../src/sim/societe');
   const m = creerMonde(), D = REGLAGES.dureeJournee, soc = m.societe;
   while (m.horloge.t < D * 0.3) unPas(m, 1);

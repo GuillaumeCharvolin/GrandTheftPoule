@@ -1,5 +1,6 @@
 // L'audit (après les tests de la V2 : « vérifie que tout ce qui a été codé fonctionne bien ») : ce qui doit toujours être vrai,
 // sur une île qui vit avec une guerre ; et les liens entre les mécaniques autour du joueur.
+import { lent } from './lent';
 import { expect, it } from 'vitest';
 import { creerMonde, interrompre, unPas, avancer, type Monde } from '../src/sim/monde';
 import { REGLAGES } from '../src/sim/reglages';
@@ -71,7 +72,7 @@ function verifier(m: Monde, depart: number, jours: number): string[] {
 
 const JOURS = Number((globalThis as unknown as { process?: { env: Record<string, string> } }).process?.env.AUDIT_JOURS ?? 10);
 
-it(`${JOURS} jours avec une guerre : rien ne se casse`, async () => {
+lent(`${JOURS} jours avec une guerre : rien ne se casse`, async () => {
   const m = creerMonde(), soc = m.societe;
   const depart = or(m);
   while (m.horloge.t < D * 0.4) unPas(m, 1);
@@ -146,7 +147,7 @@ it('un combat entre PNJ se fait au contact', async () => {
   expect(premier).toBeLessThanOrEqual(REGLAGES.loi.allonge + 1e-6);
 }, 120_000);
 
-it('en pleine guerre, une sauvegarde rechargée vit exactement comme l\'original', async () => {
+lent('en pleine guerre, une sauvegarde rechargée vit exactement comme l\'original', async () => {
   const { sauver, charger } = await import('../src/sim/sauvegarde');
   const m = creerMonde();
   while (m.horloge.t < D * 0.33) unPas(m, 1);
@@ -184,7 +185,7 @@ it('le joueur garde : ses heures à son poste comptent, il prend sa part au tré
   expect(soc.loi.stats.crimes).toBe(crimes + 1);
 }, 300_000);
 
-it('le joueur monte en grade comme les autres, et ne tient jamais deux places', async () => {
+lent('le joueur monte en grade comme les autres, et ne tient jamais deux places', async () => {
   const { donnerPlaceAuJoueur } = await import('../src/sim/societe');
   const m = creerMonde(), soc = m.societe;
   while (m.horloge.t < D * 0.5) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
@@ -225,7 +226,7 @@ it("la tombe : ce qu'un mort portait reste là ; son héritier vient le chercher
   expect(soc).toBeTruthy();
 }, 300_000);
 
-it("la poule : le détenteur usé va la vendre à pied ; à bout, il l'abandonne et le premier venu la ramasse", async () => {
+lent("la poule : le détenteur usé va la vendre à pied ; à bout, il l'abandonne et le premier venu la ramasse", async () => {
   const { donner, depotDeLaPoule, userPoule } = await import('../src/sim/poule');
   const m = creerMonde();
   while (m.horloge.t < D * 0.3) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
@@ -339,13 +340,14 @@ it('travailler : la barre avance, la récolte arrive ; la fatigue baisse, un lit
 
 // Les mêmes invariants sur d'autres îles (d'autres graines : un autre hasard, d'autres fortunes, la poule chez un autre roi), quelques
 // jours : un bug qui n'apparaît qu'avec un autre tirage se voit ici, sans attendre qu'un changement de règle le fasse ressortir.
-for (const graine of [3, 11]) {
-  it(`la graine ${graine} : quatre jours, rien ne se casse`, async () => {
+// Avec `npm test` : deux jours d'une seule île ; les autres avec `npm run test:tout`.
+for (const [graine, jours] of [[3, 2], [3, 4], [11, 4]]) {
+  (jours === 2 ? it : lent)(`la graine ${graine} : ${jours} jours, rien ne se casse`, async () => {
     const m = creerMonde(graine);
     const depart = or(m);
     while (m.horloge.t < D * 0.4) unPas(m, 1);
     const problemes = new Set<string>();
-    for (let jour = 1; jour <= 4; jour++) {
+    for (let jour = 1; jour <= jours; jour++) {
       await respirer();
       while (m.horloge.t < (jour + 0.4) * D) unPas(m, 1);
       for (const x of verifier(m, depart, jour)) problemes.add(x.replace(/\d+(\.\d+)?/g, 'N'));

@@ -7,7 +7,8 @@ import { SCENARIOS } from '../src/sim/scenarios';
 const respirer = () => new Promise((r) => setTimeout(r, 0));
 const H = REGLAGES.dureeJournee / 24;
 
-for (const s of SCENARIOS) {
+/** Un scénario sur quatre (Vitest ne répartit que des fichiers sur les cœurs : `scenarios-1` à `scenarios-4`). */
+export const lancer = (part: number): void => { for (const s of SCENARIOS.filter((_, i) => i % 4 === part)) {
   it(`scénario « ${s.titre} » : ${s.promet.quoi}`, async () => {
     const m = creerMonde();
     const etat = s.preparer(m);
@@ -22,4 +23,4 @@ for (const s of SCENARIOS) {
     if (!tenu) console.log(`${s.id} : rien en ${s.promet.heures} h\n${m.societe.journal.slice(-8).join('\n')}`);
     expect(tenu).toBe(true);
   }, 180_000);
-}
+} };

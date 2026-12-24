@@ -1,5 +1,6 @@
 // Le temps qui file et le cachot (décidé, 22/12) : assommé par un garde, porté au cachot ; la saisie en arrivant ; le réveil dans la
 // cellule, qu'on ne quitte pas avant le matin ; les PNJ arrêtés y sont aussi, et l'on s'y parle ; l'escorte qui tombe libère.
+import { lent } from './lent';
 import { expect, it } from 'vitest';
 import { avancer, creerMonde, interrompre, unPas } from '../src/sim/monde';
 import { REGLAGES } from '../src/sim/reglages';
@@ -17,7 +18,7 @@ import { lireHeure } from '../src/sim/temps';
 const respirer = () => new Promise((r) => setTimeout(r, 0));
 const D = REGLAGES.dureeJournee;
 
-it('arrêté par un garde : emmené à pied, la saisie au cachot, la cellule jusqu’au matin, un PNJ arrêté y est aussi', async () => {
+lent('arrêté par un garde : emmené à pied, la saisie au cachot, la cellule jusqu’au matin, un PNJ arrêté y est aussi', async () => {
   const m = creerMonde();
   jusqua(m, 1, 12);
   const gardes = m.habitants.filter((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'plaines');

@@ -30,7 +30,7 @@ M : la carte de l'île (clic : y aller ; la poule) · G : traverser les murs · 
 Automatique **à l'aube** (6 h, dans le navigateur : IndexedDB) ; au lancement, on reprend sa partie ; la pause (Échap) : « recommencer la journée » (retour à l'aube), « nouvelle partie ». Une adresse de test (`?x=…`, `?scenario=…`) ne charge ni ne sauve rien. Une sauvegarde d'une ancienne version du jeu qui ne vit plus est écartée avec un message (« nouvelle partie »), au lieu de bloquer ; lire la sauvegarde ne bloque jamais plus de quelques secondes.
 
 ## Les scénarios de test (F2 puis L, ou `?scenario=…`)
-Chaque scénario est une fiche dans `src/sim/scenarios.ts` : un titre, le système testé, **ce qu'il prépare** (où l'on est, l'heure, son rôle, l'état du monde) et **ce qu'il faut observer**. Un test (`tests/scenarios.test.ts`) lance chacun et vérifie qu'il arrive bien ce qu'il promet. **À chaque lot, on ajoute ou met à jour les scénarios des systèmes touchés** (plus de long document à tenir à jour).
+Chaque scénario est une fiche dans `src/sim/scenarios.ts` : un titre, le système testé, **ce qu'il prépare** (où l'on est, l'heure, son rôle, l'état du monde) et **ce qu'il faut observer**. Un test (`tests/scenarios.ts`) lance chacun et vérifie qu'il arrive bien ce qu'il promet. **À chaque lot, on ajoute ou met à jour les scénarios des systèmes touchés** (plus de long document à tenir à jour).
 
 ## Tests
-`tests/joueur.test.ts` (le naufragé, la besace, une maison, une commande, un champ), `tests/ordres.test.ts`, `tests/audit.test.ts` (garde payé, monter en grade), `tests/sauvegarde.test.ts`, `tests/scenarios.test.ts`.
+`tests/joueur.test.ts` (le naufragé, la besace, une maison, une commande, un champ), `tests/ordres.test.ts`, `tests/audit.test.ts` (garde payé, monter en grade), `tests/sauvegarde.test.ts`, `tests/scenarios.ts`.

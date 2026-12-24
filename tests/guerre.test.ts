@@ -1,5 +1,6 @@
 // La guerre (V2) : deux rois qui se détestent, la déclaration (avec un allié), les raids, les prisonniers, la paix.
-import { expect, it } from 'vitest';
+import { lent } from './lent';
+import { expect } from 'vitest';
 import { creerMonde, unPas } from '../src/sim/monde';
 import { REGLAGES } from '../src/sim/reglages';
 import { roiDe } from '../src/sim/guerre';
@@ -8,7 +9,7 @@ import { personne } from '../src/sim/societe/commun';
 
 const respirer = () => new Promise((r) => setTimeout(r, 0));
 
-it('la haine mène à la guerre ; les raids partent, se battent, prennent, rentrent', async () => {
+lent('la haine mène à la guerre ; les raids partent, se battent, prennent, rentrent', async () => {
   const m = creerMonde(), D = REGLAGES.dureeJournee, soc = m.societe, g = soc.guerre;
   while (m.horloge.t < D * 0.4) unPas(m, 1);
   const P = roiDe(m, 'plaines')!, M = roiDe(m, 'montagnes')!, O = roiDe(m, 'port')!;

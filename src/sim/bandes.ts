@@ -180,6 +180,9 @@ export function avancerEmbuscades(m: Monde): void {
   }
 }
 
+/** Le joueur est-il en embuscade avec sa bande, là où elle guette ? */
+export const enEmbuscade = (m: Monde): boolean => m.societe.embuscades.some((e) => e.membres.includes('joueur') && Math.hypot(e.point[0] - m.joueur.x, e.point[1] - m.joueur.y) < B.surgir + 2);
+
 /** La bande surgit de ses buissons et va barrer la route à quelqu'un (le temps d'une poursuite). */
 function surgir(m: Monde, h: Habitant, qui: string, sonNom: string) {
   return reagir(m.horloge.t, 'racket', [h.x, h.y], { activite: `surgit devant ${sonNom}`, bulle: '🗡', raison: `Quand quelqu'un passe au milieu des buissons · Si la bande est assez forte · Alors elle surgit et lui barre la route` },

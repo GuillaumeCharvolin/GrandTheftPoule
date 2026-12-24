@@ -7,7 +7,7 @@ import { creerMonde, unPas } from '../src/sim/monde';
 import { engager } from '../src/sim/combat';
 import { confier } from '../src/sim/cerveau';
 import { ecouter } from '../src/sim/dialogue';
-import { aVendre } from '../src/sim/contenants';
+import { enTropSur } from '../src/sim/garder';
 import { ajouter } from '../src/sim/objets';
 import { jusqua } from '../src/sim/scenarios';
 
@@ -58,10 +58,10 @@ it('écouter : il refuse s’il a un devoir ; il garde ses repas et ses outils q
   const m = creerMonde();
   jusqua(m, 1, 10);
   const g = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde')!;
-  g.vie.mission = confier('portePaie', [g.x, g.y], [0, 24], { activite: 'porte la paie', bulle: '💰', raison: 'le test' });
+  g.vie.mission = confier('escorte', [g.x, g.y], [0, 24], { activite: 'escorte un marchand', bulle: '💰', raison: 'le test' });
   expect(ecouter(m, g)).toContain('Pas maintenant');
   const f = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'fermier')!;
   f.fiche.sac.cases.fill(null);
   ajouter(f.fiche.sac, 'pain', 3); ajouter(f.fiche.sac, 'outil', 1); ajouter(f.fiche.sac, 'ble', 5);
-  expect(aVendre(f)).toEqual([['pain', 1], ['ble', 5]]);
+  expect(enTropSur(f)).toEqual([['pain', 1], ['ble', 5]]);
 });

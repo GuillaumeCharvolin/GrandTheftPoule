@@ -9,9 +9,10 @@ import { caserneDe, siegeDe } from './lieux';
 import { planDeCaserne } from './caserne';
 
 export interface Reserve {
-  nom: string; point: Pt; batiment: BatimentPose;
-  /** Ce qu'elle garde : la caisse et le stock d'une boutique (l'armurerie en est une), ou le trésor d'un royaume. */
-  boutique?: Boutique; royaume?: string;
+  /** (Le coffre d'un camp est dehors, près du feu : pas de bâtiment.) */
+  nom: string; point: Pt; batiment?: BatimentPose;
+  /** Ce qu'elle garde : la caisse et le stock d'une boutique (l'armurerie en est une), d'un camp ; ou le trésor d'un royaume (`royaume`). */
+  boutique: Boutique; royaume?: string;
 }
 
 /** Le fond d'un bâtiment : du milieu, à l'opposé de la porte, d'un quart de sa profondeur (le coffre d'une maison, lui, est au milieu). */
@@ -35,9 +36,9 @@ export function reserves(m: Monde): Reserve[] {
     const bat = batimentDe(m, b);
     if (bat) r.push({ nom: b.armurerie ? b.nom.replace(/^L'armurerie/, "l'armurerie") : `la caisse et la réserve (${b.nom})`, point: b.armurerie ? planDeCaserne(bat).armurerie : fondDe(bat), batiment: bat, boutique: b });
   }
-  for (const royaume of Object.keys(m.economie.tresors)) {
-    const ref = siegeDe(royaume), bat = ref ? m.terrain.batiments.find((x) => x.ref === ref) : undefined;
-    if (bat) r.push({ nom: `le trésor (${bat.nom.replace(/ \(.*\)$/, '')})`, point: fondDe(bat), batiment: bat, royaume });
+  for (const b of m.economie.coffres) {
+    const bat = b.camp ? undefined : m.terrain.batiments.find((x) => x.ref === siegeDe(b.royaume));
+    r.push({ nom: b.nom, point: b.point, batiment: bat, boutique: b, ...(b.camp ? {} : { royaume: b.royaume }) });
   }
   return r;
 }

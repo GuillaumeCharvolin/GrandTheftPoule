@@ -2,7 +2,7 @@
 // Le cerveau : une réaction passe avant une mission, qui passe avant la journée ; chaque décision
 // s'écrit « Quand · Si · Alors · Sinon » et garde sa raison (on la lit dans le mode triche).
 import { accord, pronom } from './mots';
-import { metierLibre, porteUneEpee } from './capacites';
+import { armeParLeRoi, metierLibre } from './capacites';
 
 import { commercer, etatDeDepart, intentionDeCourse, prochainMarche, type Economie, type EtatEco } from './economie';
 import { trouverChemin, pointPraticable, praticable as estPraticable, type Navigation } from './chemins';
@@ -134,7 +134,7 @@ export function nouvelHabitant(p: Pnj, pl: Placeur, rang: number, naissance: num
     const usage = 0.15 + 0.85 * hash(p.id.length * 5.1 + p.prenom.length, p.id.charCodeAt(0) * 1.9 + p.nom.length);
     h.eco.outil.usure = Math.ceil(h.eco.outil.usure * usage);
     // Les gardes, et les nobles (décidé, déc. 2026 : ils se battent en dernier recours), ont une épée.
-    if (porteUneEpee(p)) { ajouter(h.fiche.sac, 'arme', 1); h.fiche.arme = Math.ceil(REGLAGES.economie.dureeArme * usage); }
+    if (armeParLeRoi(p)) { ajouter(h.fiche.sac, 'arme', 1); h.fiche.arme = Math.ceil(REGLAGES.economie.dureeArme * usage); }
   }
   [h.x, h.y] = ou ?? h.couchage;
   return h;

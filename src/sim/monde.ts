@@ -4,7 +4,7 @@ import { estRoi } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { decouvrirCachees, interditAuJoueur, joueurPresent, tenirSaBoutique } from './joueur';
 import { construireNavigation, type Navigation } from './chemins';
-import { creerEconomie, etalDuJoueur, vieEconomique, type Economie } from './economie';
+import { coffreCommunDe, creerEconomie, etalDuJoueur, heureDeService, vieEconomique, type Economie } from './economie';
 import type { Pt } from './geo';
 import { brancher, creerSociete, vieSociale, type Place, type Societe } from './societe';
 import { ajouter as ajouterObjet, nouveauSac, type IdObjet } from './objets';
@@ -12,7 +12,7 @@ import { cEst, lireHeure, texteHeure, nouvelleHorloge, type Horloge } from './te
 import { apprendreLien, noterJournal, nouveauCarnet, voir, type Carnet } from './carnet';
 import { creerHabitants, creerPlaceur, faireVivre, type Habitant, type OuEst } from './habitants';
 import { avancerLoi, combatsDuJoueur, oublierFautes } from './loi';
-import { arrestations, avancerEmbuscades, deciderEmbuscades, lacherAuxPortes, misere, retours } from './bandes';
+import { arrestations, avancerEmbuscades, deciderEmbuscades, enEmbuscade, lacherAuxPortes, misere, retours } from './bandes';
 import { avancerMonstres, monstresDe, sortieDesMonstres } from './monstres';
 import { eclaire } from './lumieres';
 import { enterrerLesButins } from './depots';
@@ -63,7 +63,8 @@ export interface Monde {
     /** Les heures passées à son poste aujourd'hui (le garde est payé s'il y est allé, décidé : ce qui se fait avec les mains demande sa présence). */
     aSonPoste: number; joursAbsent: number;
     /** Sa paie du jour, que le capitaine doit lui apporter (après les tests de la V1 : plus de paie à distance). */
-    paieDue?: { royaume: string; k: number } | null;
+    /** Ce qu'on a pris dans un coffre commun, en valeur (le rendre n'est pas un don). */
+    prisAuCoffre?: Record<string, number>;
     /** Son carnet : ce qu'il a vu et appris, avec où et quand. */
     carnet: Carnet;
     /** Son dernier coup ; ceux qui l'ont attaqué (se défendre n'est pas un crime). */
@@ -182,7 +183,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
       if (m.horloge.t >= j.reveil) { j.fiche.pv = j.fiche.pvMax; seReveiller(m); break; }
     } else if (j.fiche.koJusqua !== null && vitesse !== REGLAGES.vie.vitesseSommeil) break; // il vient de tomber
     avancerGeste(m, pas);
-    sonPoste(m, pas);
+    sonService(m, pas);
   }
   // Ce qu'on voit s'inscrit sur la carte du carnet ; ce qu'on voit entre les gens aussi.
   voir(m.joueur.carnet, [m.joueur.x, m.joueur.y], portee(m, 0).rayon);
@@ -288,25 +289,30 @@ export function annoncer(m: Monde, texte: string): void {
   noterJournal(m.joueur.carnet, quand(m), texte);
 }
 
-/** Le garde est payé chaque matin s'il est allé à son poste la veille ; absent plusieurs jours, le capitaine donne sa place à un autre (décidé). */
-function sonPoste(m: Monde, pas: number): void {
+/** Le joueur sert-il son coffre commun en ce moment (la règle des PNJ : `economie.ts`) ? À son poste, ou en embuscade avec sa bande. */
+function sertLesSiens(m: Monde): boolean {
   const j = m.joueur, pl = j.place;
-  // La noblesse : payée chaque matin (elle siège à la cour quand elle le veut).
-  if (pl && pl.place.role === 'noblesse') { const { heure } = lireHeure(m.horloge), avant = lireHeure({ t: m.horloge.t - pas }).heure; if (avant < 7 && heure >= 7) j.paieDue = { royaume: pl.place.royaume, k: REGLAGES.economie.paie * (pl.place.grade === 'roi' ? 3 : 1) }; return; }
-  if (!pl || pl.place.role !== 'garde') return;
-  // Prisonnier de guerre : il n'est pas « absent ».
-  if (j.fiche.prisonnier) { j.aSonPoste = Math.max(j.aSonPoste, 1); return; }
+  if (!pl || j.dort || j.fiche.koJusqua !== null || j.fiche.prisonnier || !heureDeService(lireHeure(m.horloge).heure)) return false;
+  return Math.hypot(pl.point[0] - j.x, pl.point[1] - j.y) < REGLAGES.vie.porteePlace || enEmbuscade(m);
+}
+
+/** Ses heures de service (décidé, 24/12 : elles comptent pour sa part du coffre commun, le trésor ou celui de sa bande, qu'il va prendre
+ *  lui-même) ; le garde absent plusieurs jours, le capitaine donne sa place à un autre (décidé). */
+function sonService(m: Monde, pas: number): void {
+  const j = m.joueur, pl = j.place, commun = pl ? coffreCommunDe(m.economie, pl.place) : undefined;
+  for (const b of m.economie.coffres) if (b !== commun && b.heures) delete b.heures.joueur;
+  if (!pl || !commun) return;
   const { heure } = lireHeure(m.horloge), avant = lireHeure({ t: m.horloge.t - pas }).heure;
-  if (!j.dort && heure >= 8 && heure < REGLAGES.journee.finTravail && Math.hypot(pl.point[0] - j.x, pl.point[1] - j.y) < REGLAGES.vie.porteePlace) j.aSonPoste += pas / (REGLAGES.dureeJournee / 24);
+  if (sertLesSiens(m)) { const h = pas / (REGLAGES.dureeJournee / 24); j.aSonPoste += h; commun.heures!.joueur = (commun.heures!.joueur ?? 0) + h; }
+  const finie = REGLAGES.plages.service[1];
+  if (avant < finie && heure >= finie && j.aSonPoste >= 1) annoncer(m, `Ta journée est finie : ta part t'attend (${commun.nom}, ${Math.round(commun.heures!.joueur ?? 0)} h).`);
   if (avant < 7 && heure >= 7) {
-    const r = pl.place.royaume;
-    if (j.aSonPoste >= 1) {
-      j.paieDue = { royaume: r, k: REGLAGES.economie.paie }; j.joursAbsent = 0;
-      annoncer(m, `Tu étais à ton poste hier : le capitaine t'apportera ta paie aujourd'hui.`);
-    } else if (++j.joursAbsent >= REGLAGES.vie.joursAbsentMax) {
+    // (Prisonnier de guerre : il n'est pas « absent ».)
+    if (j.aSonPoste >= 1 || j.fiche.prisonnier || pl.place.role !== 'garde') j.joursAbsent = 0;
+    else if (++j.joursAbsent >= REGLAGES.vie.joursAbsentMax) {
       pl.place.titulaire = null; pl.place.libreDepuis = lireHeure(m.horloge).jour; j.place = null; j.joursAbsent = 0;
       annoncer(m, `Le capitaine a donné ta place à un autre : tu n'étais pas à ton poste.`);
-    } else annoncer(m, `Pas de paie : tu n'étais pas à ton poste hier.`);
+    } else annoncer(m, `Tu n'étais pas à ton poste hier : le capitaine finira par donner ta place à un autre.`);
     j.aSonPoste = 0;
   }
 }

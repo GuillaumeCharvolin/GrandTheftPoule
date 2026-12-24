@@ -19,7 +19,7 @@ import { a } from './traits';
 import { hautFait } from './cour';
 import { donner, volerPoule } from './poule';
 import { crochetsGuerre, reagirALAttaque } from './combat';
-import { userEpee } from './economie';
+import { idDuTresor, porterPour, userEpee } from './economie';
 import type { Pt } from './geo';
 import { faireSavoir, nouvelActe, type Acte } from './relations';
 import { lesGens, personne } from './societe/commun';
@@ -316,7 +316,7 @@ export function seRendre(m: Monde): string {
 export function saisir(m: Monde, r: string, garde?: Habitant): string {
   const j = m.joueur, k = j.fiche.bourse;
   j.fiche.bourse = 0;
-  if (garde && !garde.fiche.mort) { garde.fiche.bourse += k; garde.eco.pourTresor = (garde.eco.pourTresor ?? 0) + k; }
+  if (garde && !garde.fiche.mort) { garde.fiche.bourse += k; porterPour(garde, idDuTresor(r), k); }
   else m.economie.tresors[r] = (m.economie.tresors[r] ?? 0) + k;
   if (m.economie.pouleChez === 'joueur') {
     const roi = m.habitants.find((h) => !h.fiche.mort && estRoi(h.p) && h.p.royaume === r);

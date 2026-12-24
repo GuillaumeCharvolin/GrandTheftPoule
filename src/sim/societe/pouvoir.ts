@@ -5,15 +5,15 @@ import { ROYAUMES_DE_LA_CARTE, siegeDe } from '../lieux';
 import { confier, finir, suivre } from '../cerveau';
 import { type Pnj } from '../donnees';
 import { coffreDe, prendre } from '../depots';
-import { acheterA, armurerieDe, estPaye, impotSur, prixVente, tauxImpot, type Boutique, type Economie } from '../economie';
+import { acheterA, idDuTresor, impotSur, paieJusquALImpot, porterPour, prixVente, tauxImpot, type Boutique, type Economie } from '../economie';
 import { type Pt } from '../geo';
 import { arriveA, nom, present, librePourUneMission, type Habitant } from '../habitants';
-import { ajouter, compter, type IdObjet } from '../objets';
+import { ajouter, compter, retirer, type IdObjet } from '../objets';
 import { REGLAGES } from '../reglages';
 import { lireHeure, type Horloge } from '../temps';
 import { besoinDe, budgetDe, noter as noterChantier, ouvrir, veutAgrandir, type Chantier } from '../chantiers';
 import { livrer, retirerCommande } from '../ardoise';
-import { V, type Paie, type Tournee, type Societe, TAVERNES, NOMS_ROLES, ageDe, vivants, il, noter, personne, leJoueur } from './commun';
+import { V, type Tournee, type Societe, TAVERNES, NOMS_ROLES, ageDe, vivants, il, noter, personne, leJoueur } from './commun';
 import { acte, avisDe } from '../relations';
 import { annonces, quitterSaPlace } from './places';
 
@@ -82,17 +82,9 @@ export function leRoiConstruit(soc: Societe, habitants: Habitant[], eco: Economi
     // Le roi ne construit qu'avec ce qui déborde (décidé : il garde de quoi payer sa garde) : après le chantier, il lui reste de quoi
     // payer tous ceux qu'il paie jusqu'au lendemain de la prochaine tournée de l'impôt (corrigé après les tests de la V1 : il bâtissait
     // juste après l'impôt, le trésor se vidait avant le suivant, et les gardes partaient faute de paie).
-    if (eco.tresors[r] - p.budget < Math.max(CH.tresorPourConstruire / 2, paieJusquALImpot(soc, habitants, r, horloge))) continue;
+    if (eco.tresors[r] - p.budget < Math.max(CH.tresorPourConstruire / 2, paieJusquALImpot(eco, r, lireHeure(horloge).jour, soc.places.some((p) => p.titulaire === 'joueur' && p.royaume === r && payeParLeTresor(p)) ? 1 : 0))) continue;
     batir(soc, eco, horloge, r, p, roi ? `le roi ${roi.p.prenom}` : 'le royaume');
   }
-}
-
-/** Ce que coûte la paie du roi (ceux qu'il paie, le joueur compris) jusqu'au lendemain de la prochaine tournée de l'impôt. */
-export function paieJusquALImpot(soc: Societe, habitants: Habitant[], r: string, horloge: Horloge, plus = 0): number {
-  const E = REGLAGES.economie, jour = lireHeure(horloge).jour;
-  const N = REGLAGES.agenda.impot.tousLes!, jours = (N - (jour % N)) % N + 1 + plus;
-  const payes = vivants(habitants).filter((h) => h.p.royaume === r && estPaye(h)).length + (soc.places.some((p) => p.titulaire === 'joueur' && p.royaume === r && payeParLeTresor(p)) ? 1 : 0);
-  return payes * E.paie * jours;
 }
 
 /** Un chantier fini : la maison grandit, ou une place s'ouvre ; ce qui reste de la caisse retourne au payeur. */
@@ -125,7 +117,7 @@ export function finirChantier(soc: Societe, habitants: Habitant[], eco: Economie
 
 /** À une place de marché : livrer les commandes de ce royaume qu'on peut remplir ; prendre celles d'ailleurs qui rapportent, en achetant ici. */
 /** Brancher la société sur l'économie (les marchands et l'ardoise). */
-export function brancher(soc: Societe, eco: Economie): void { eco.surCommerce = (h, b) => marchandEtCommandes(soc, eco, h, b); eco.tourneeImpot = true; eco.paieParCapitaine = true;
+export function brancher(soc: Societe, eco: Economie): void { eco.surCommerce = (h, b) => marchandEtCommandes(soc, eco, h, b); eco.tourneeImpot = true;
   // Demander à manger (décidé après les tests de la V1) : on va voir quelqu'un qui nous apprécie ; il s'en souvient, et nous aussi.
   eco.avis = (de, sur) => avisDe(soc.relations, de.p.id, sur.p.id);
   eco.joueurIci = (p) => !!soc.joueur && Math.hypot(soc.joueur.x - p[0], soc.joueur.y - p[1]) < REGLAGES.portees.mainPropre;
@@ -255,98 +247,28 @@ export function quittentFauteDePaie(soc: Societe, habitants: Habitant[], eco: Ec
 
 /** Là où est le trésor de chaque royaume : son siège (tiré de la carte). */
 const TRESORS: Record<string, string> = Object.fromEntries(ROYAUMES_DE_LA_CARTE.map((r) => [r, siegeDe(r) ?? '']));
-const GRADES_PAYEUR = ['capitaine', 'sergent', 'garde', 'recrue'];
-
-/** Le matin : le capitaine (sinon le plus gradé des gardes) commence la paie (décidé après les tests de la V1 : c'est son travail). */
-export function commencerPaies(soc: Societe, habitants: Habitant[], horloge: Horloge): void {
-  for (const r of Object.keys(TRESORS)) {
-    if (soc.paies.some((p) => p.royaume === r)) continue;
-    const v = vivants(habitants).filter((h) => h.p.royaume === r);
-    // (Celui qui n'est pas là, prisonnier ou parti en raid, n'attend pas sa paie aujourd'hui : on ne la lui compte pas comme manquée.)
-    const payeur = v.filter((h) => h.p.role === 'garde' && present(h, horloge.t)).sort((a, b) => GRADES_PAYEUR.indexOf(a.p.grade ?? 'recrue') - GRADES_PAYEUR.indexOf(b.p.grade ?? 'recrue'))[0];
-    const aPayer = v.filter((h) => estPaye(h) && present(h, horloge.t)).map((h) => h.p.id);
-    // Personne pour porter la paie : personne n'est payé aujourd'hui.
-    if (!payeur) { for (const h of v.filter((x) => estPaye(x))) h.eco.impaye++; continue; }
-    soc.paies.push({ royaume: r, payeur: payeur.p.id, aPayer, aPris: false, payes: 0, depuis: horloge.t });
-  }
-}
-
-/** À chaque pas : le payeur va au trésor, prend la paie de tous, puis va voir chacun, le plus proche d'abord. */
-export function avancerPaies(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
-  const heure = lireHeure(horloge).heure, E = REGLAGES.economie;
-  for (const p of [...soc.paies]) {
-    const payeur = habitants.find((h) => h.p.id === p.payeur);
-    const restants = p.aPayer.map((id) => habitants.find((h) => h.p.id === id)).filter((h): h is Habitant => !!h && present(h, horloge.t));
-    const j = soc.joueur, joueurAttend = !!j?.paieDue && j.paieDue.royaume === p.royaume;
-    if (!payeur || !present(payeur, horloge.t) || heure >= 20 || (p.aPris && !restants.length && !joueurAttend)) {
-      if (joueurAttend) { j!.paieDue = null; soc.evenementsJoueur.push(`Le capitaine ne t'a pas trouvé aujourd'hui : pas de paie.`); }
-      // Ceux qu'il n'a pas vus ne sont pas payés aujourd'hui ; ce qu'il porte encore, il le rendra au trésor demain (s'il meurt, on le retrouve sur lui).
-      for (const h of restants) h.eco.impaye++;
-      finir(payeur, 'prendPaie', 'portePaie');
-      if (!payeur || payeur.fiche.mort) { eco.tresors[p.royaume] += eco.paieEnPoche[p.royaume] ?? 0; eco.paieEnPoche[p.royaume] = 0; }
-      soc.paies.splice(soc.paies.indexOf(p), 1);
-      noter(soc, horloge, `paie (${p.royaume}) : ${p.payes} payés${restants.length ? `, ${restants.length} sans paie aujourd'hui` : ''}`);
-      continue;
-    }
-    const il = pronom(payeur.p);
-    if (!p.aPris) {
-      const b = soc.placeur.t.batiments.find((x) => x.ref === TRESORS[p.royaume]);
-      const point = b ? soc.placeur.praticable(b.porte, 2) : ([payeur.x, payeur.y] as Pt);
-      payeur.vie.mission = confier('prendPaie', point, [7, 20], { activite: `va prendre la paie au trésor (${p.royaume})`, bulle: '💰', raison: `Quand c'est le matin · Si ${il} commande la garde · Alors ${il} va prendre la paie au trésor` });
-      const arrive = arriveA(payeur, point, 1.2);
-      if (!arrive) continue;
-      // Il rend ce qu'il portait encore d'hier, prend de quoi payer tout le monde (s'il y en a), et se paie.
-      eco.tresors[p.royaume] += eco.paieEnPoche[p.royaume] ?? 0;
-      const k = Math.min(eco.tresors[p.royaume], E.paie * restants.length + (joueurAttend ? j!.paieDue!.k : 0));
-      eco.tresors[p.royaume] -= k; eco.paieEnPoche[p.royaume] = k; p.aPris = true; p.depuis = horloge.t;
-      // Et de quoi garnir l'armurerie (décidé : le capitaine y garde des épées) : il le déposera en passant à la caserne.
-      const arm = armurerieDe(eco, p.royaume);
-      if (arm) { const a = Math.max(0, Math.min(eco.tresors[p.royaume] - paieJusquALImpot(soc, habitants, p.royaume, horloge), REGLAGES.economie.armurerie.budget - arm.caisse)); eco.tresors[p.royaume] -= a; eco.paieEnPoche[p.royaume] += a; p.pourArmurerie = a; }
-      if (restants.includes(payeur)) payer(eco, p, payeur);
-      continue;
-    }
-    const arm = armurerieDe(eco, p.royaume);
-    if (arm && p.pourArmurerie && Math.hypot(payeur.x - arm.point[0], payeur.y - arm.point[1]) < REGLAGES.portees.surPlace) {
-      const a = Math.min(p.pourArmurerie, eco.paieEnPoche[p.royaume] ?? 0); eco.paieEnPoche[p.royaume] -= a; arm.caisse += a; p.pourArmurerie = 0;
-    }
-    // Le plus proche de ceux qui attendent leur paie (le joueur aussi, s'il y a droit).
-    const qui: { x: number; y: number; p?: Habitant['p'] } = [...restants, ...(joueurAttend ? [j!] : [])].sort((a, b) => Math.hypot(a.x - payeur.x, a.y - payeur.y) - Math.hypot(b.x - payeur.x, b.y - payeur.y))[0];
-    if (Math.hypot(qui.x - payeur.x, qui.y - payeur.y) < REGLAGES.portees.mainPropre) {
-      // Servir (décidé, 21/12) : celui qui porte la paie s'en souvient (il sait qui sert le royaume).
-      if (qui.p) { payer(eco, p, qui as Habitant); acte(soc.relations, personne(payeur), personne(qui as Habitant), REGLAGES.relations.service, `${pronom(qui.p)} sert le royaume`, 'service'); }
-      else {
-        acte(soc.relations, personne(payeur), leJoueur(j!), REGLAGES.relations.service, 'tu sers le royaume', 'service');
-        const k = Math.min(j!.paieDue!.k, eco.paieEnPoche[p.royaume] ?? 0);
-        eco.paieEnPoche[p.royaume] -= k; j!.fiche.bourse += k; j!.paieDue = null; p.payes++;
-        soc.evenementsJoueur.push(`${nom(payeur)} te remet ta paie : ${k} œufs d'or.`);
-      }
-      continue;
-    }
-    const prenom = qui.p?.prenom ?? 'toi';
-    const m = payeur.vie.mission, quiId = qui.p?.id ?? 'joueur';
-    if (!m || m.sorte !== 'portePaie' || m.suit?.qui !== quiId)
-      payeur.vie.mission = confier('portePaie', soc.placeur.praticable([qui.x, qui.y], 2), [7, 20], { activite: `porte la paie (${prenom})`, bulle: '💰', raison: `Quand ${il} a pris la paie · Alors ${il} la porte à chacun (${prenom}, le plus proche)` }, { suit: suivre(quiId) });
-  }
-}
-function payer(eco: Economie, p: Paie, h: Habitant): void {
-  const E = REGLAGES.economie, k = Math.min(E.paie, eco.paieEnPoche[p.royaume] ?? 0);
-  eco.paieEnPoche[p.royaume] = (eco.paieEnPoche[p.royaume] ?? 0) - k; h.fiche.bourse += k; h.eco.gagne += k;
-  h.eco.impaye = k < E.paie ? h.eco.impaye + 1 : 0;
-  p.aPayer = p.aPayer.filter((id) => id !== h.p.id); p.payes++;
-}
-
-// ─── Ce qu'on porte pour le trésor ───
+// ─── Ce qu'on porte pour un coffre ───
 /** Est-il au trésor de son royaume (dans le bâtiment où siège le roi) ? */
 export function auTresor(soc: Societe, h: { x: number; y: number }, r: string): boolean {
   const b = soc.placeur.t.batiments.find((x) => x.ref === TRESORS[r]);
   return !!b && Math.abs(h.x - b.x) <= b.w / 2 + 0.5 && Math.abs(h.y - b.y) <= b.h / 2 + 0.5;
 }
-/** Chaque pas : ce qu'on porte pour le trésor, on le dépose quand on y est (une règle pour tous : le roi et les œufs, l'intendant et une tombe). */
-export function deposerAuTresor(soc: Societe, habitants: Habitant[], eco: Economie): void {
+/** Chaque pas : l'or qu'on porte pour un coffre, on le dépose quand on y est (une règle pour tous : le roi et les œufs, l'intendant et une
+ *  tombe, le capitaine et l'armurerie, le tenancier et ses ventes, le bandit et son butin) ; ce qu'on n'a pas vendu au marché, aussi. */
+export function deposerAuxCoffres(soc: Societe, habitants: Habitant[], eco: Economie): void {
   for (const h of habitants) {
-    const k = Math.min(h.eco.pourTresor ?? 0, h.fiche.bourse);
-    if (k <= 0 || h.fiche.mort || !auTresor(soc, h, h.p.royaume)) continue;
-    h.fiche.bourse -= k; eco.tresors[h.p.royaume] += k; h.eco.pourTresor = 0;
+    const { pour, livre } = h.eco;
+    if (h.fiche.mort || (!pour && !livre)) continue;
+    const ici = (id: string) => { const b = [...eco.boutiques, ...eco.coffres].find((x) => x.id === id); return b && ((!b.camp && b.id === idDuTresor(b.royaume) && auTresor(soc, h, b.royaume)) || Math.hypot(h.x - b.point[0], h.y - b.point[1]) < REGLAGES.portees.surPlace) ? b : null; };
+    for (const id of Object.keys(pour ?? {})) {
+      const b = ici(id);
+      if (!b) continue;
+      const k = Math.min(pour![id], h.fiche.bourse);
+      h.fiche.bourse -= k; b.caisse += k; delete pour![id];
+    }
+    if (pour && !Object.keys(pour).length) h.eco.pour = undefined;
+    const b = livre && h.eco.course?.but !== 'livrer' ? ici(livre.pour) : null;
+    if (b) { for (const id of Object.keys(livre!.objets) as IdObjet[]) { const n = retirer(h.fiche.sac, id, livre!.objets[id]!); if (n) b.stock[id] = (b.stock[id] ?? 0) + n; } h.eco.livre = undefined; }
   }
 }
 /** Une tombe sans héritier revient au royaume : un intendant va en chercher l'or et le rapporte au trésor ; ce qui reste est à qui le trouve. */
@@ -360,7 +282,7 @@ export function tombesDuRoyaume(soc: Societe, habitants: Habitant[], eco: Econom
     if (!col) continue;
     if (Math.hypot(col.x - d.point[0], col.y - d.point[1]) < 1) {
       const { oeufs } = prendre(eco.depots, d, col.fiche.sac, col.fiche, true, () => false);
-      col.eco.pourTresor = (col.eco.pourTresor ?? 0) + oeufs;
+      porterPour(col, idDuTresor(r), oeufs);
       d.proprietaire = null; d.vaChercher = undefined; finir(col, 'recupere');
       if (eco.depots.liste.includes(d) && d.bourse <= 0 && !d.sac.cases.some(Boolean)) eco.depots.liste.splice(eco.depots.liste.indexOf(d), 1);
       noter(soc, horloge, `${nom(col)} rapporte au trésor (${r}) ce que laisse ${d.nom} : ${oeufs} œufs d'or`);
@@ -369,10 +291,11 @@ export function tombesDuRoyaume(soc: Societe, habitants: Habitant[], eco: Econom
     col.vie.mission = confier('recupere', d.point, [8, 20], { activite: `va chercher ce qui revient au royaume (${d.nom})`, bulle: '📜', raison: `Quand quelqu'un meurt sans héritier · Alors ce qu'il laisse revient au royaume : ${pronom(col.p)} va le chercher` });
   }
   // Puis il le porte au trésor.
+  const porte = (h: Habitant) => h.eco.pour?.[idDuTresor(h.p.royaume)] ?? 0;
   for (const h of habitants) {
-    if (h.p.role !== 'intendant' || !(h.eco.pourTresor ?? 0) || h.vie.mission) continue;
+    if (h.p.role !== 'intendant' || !porte(h) || h.vie.mission) continue;
     const b = soc.placeur.t.batiments.find((x) => x.ref === TRESORS[h.p.royaume]);
     if (b) h.vie.mission = confier('tresor', soc.placeur.praticable(b.porte, 2), [8, 22], { activite: 'porte de l\'or au trésor', bulle: '💰', raison: `Quand ${pronom(h.p)} porte de l'or pour le royaume · Alors ${pronom(h.p)} va le déposer au trésor` });
   }
-  for (const h of habitants) if (h.vie.mission?.sorte === 'tresor' && !(h.eco.pourTresor ?? 0)) h.vie.mission = null;
+  for (const h of habitants) if (h.vie.mission?.sorte === 'tresor' && !porte(h)) h.vie.mission = null;
 }

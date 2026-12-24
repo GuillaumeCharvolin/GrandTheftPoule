@@ -7,7 +7,7 @@ import { ajouter, meilleurOutil, OBJETS, place } from './objets';
 import { annoncer, type Monde } from './monde';
 import { peiner } from './fiche';
 import { heuresDeRecolte, metierPour, travailIci } from './joueur';
-import { partDe, transformer } from './economie';
+import { prendreSaPart, transformer } from './economie';
 import { pret, travaillerUneHeure } from './chantiers';
 import { effetTrait, facteurTravail, nomTrait, pratiquer } from './traits';
 import { REGLAGES } from './reglages';
@@ -120,9 +120,7 @@ export function arreterGeste(m: Monde): string {
   if (g.sorte === 'boutique' && g.gain) {
     const b = m.economie.boutiques.find((x) => x.id === g.boutique);
     if (!b) return '';
-    const h = b.heures?.joueur ?? 0, k = partDe(b, 'joueur');
-    if (b.heures) b.heures.joueur = 0;
-    b.caisse -= k; j.fiche.bourse += k;
+    const h = b.heures?.joueur ?? 0, k = prendreSaPart(b, 'joueur', j.fiche);
     return `${h} heure${h > 1 ? 's' : ''} de travail à ${b.nom} : ta part de la caisse, +${k} 🥚${k ? '' : ' (la caisse est vide : il faut vendre)'}.`;
   }
   return '';

@@ -7,7 +7,7 @@ import { apprendreLien } from './carnet';
 import { ouverte, prixVente, tauxImpot, venteDans, type Boutique } from './economie';
 import { plan, type Habitant } from './habitants';
 import { reagir, suivre } from './cerveau';
-import { aVendre } from './contenants';
+import { enTropSur } from './garder';
 import { pronom } from './mots';
 import { annoncer, quand, type Monde } from './monde';
 import { joueurPresent, moi, taverneIci } from './joueur';
@@ -114,7 +114,7 @@ export function parler(m: Monde, h: Habitant): Dialogue {
     actions.push({ texte: `🙏 Demander à manger à ${h.p.prenom}`, raison: refusDeNourrir(m, h), sorte: 'demanderAManger' });
   // Donner de la main à la main (l'audit, déc. 2026) : à manger, de l'or, un objet.
   // Acheter ce qu'il porte (décidé, 21/12 : la même règle pour tous ; le marchand sur la route, le fermier avec son blé).
-  const vend = aVendre(h);
+  const vend = enTropSur(h);
   actions.push({ texte: `🛒 Acheter ce qu'${pronom(h.p)} porte${vend.length ? ` (${vend.slice(0, 3).map(([id]) => OBJETS[id].icone).join(' ')})` : ''}`, raison: vend.length ? null : `${pronom(h.p)} ne porte rien à vendre`, sorte: 'acheter' });
   actions.push({ texte: `🎁 Donner quelque chose à ${h.p.prenom}`, raison: m.joueur.fiche.bourse <= 0 && !m.joueur.fiche.sac.cases.some((c) => c && c.id !== 'poule') ? "tu n'as rien à donner" : null, sorte: 'donner' });
   if (h.p.role === 'tavernier') {

@@ -9,7 +9,7 @@
 // garder la poule ; un roi usé veut la paix, celui qui tient la poule aussi (il n'a plus rien à gagner) ; quand les deux la veulent, c'est
 // la paix. Pas de rançon ni de tribut (décidé : « pour l'instant »).
 import { pronom as il } from './mots';
-import { estCapitaine, porteUneEpee, soldat, estRoi } from './capacites';
+import { armeParLeRoi, estCapitaine, soldat, estRoi } from './capacites';
 import { aUnRoi, CAMPS_DE_LA_CARTE, ROYAUMES_DE_LA_CARTE, siegeDe } from './lieux';
 import { confier, reagir, suivre } from './cerveau';
 import type { Monde } from './monde';
@@ -259,7 +259,7 @@ function pointDuBut(m: Monde, contre: string, but: But, ancien: Pt | null): Pt |
 }
 const raidDe = (m: Monde, id: string): Raid | undefined => m.societe.guerre.raids.find((r) => r.troupe.includes(id));
 /** Qui défend son royaume contre un raid (T31 : « tous les gardes et les nobles ») : qui porte l'épée, sauf le roi (c'est lui qu'on vient prendre). */
-const defendLeRoyaume = (h: Habitant): boolean => porteUneEpee(h.p) && !estRoi(h.p);
+const defendLeRoyaume = (h: Habitant): boolean => armeParLeRoi(h.p) && !estRoi(h.p);
 const estDefenseur = (r: Raid, h: Habitant) => (r.contre.startsWith('camp_') ? h.p.role === 'bandit' && h.p.maison === r.contre : h.p.royaume === r.contre && defendLeRoyaume(h));
 
 /** Aller défendre (T31) : on court là où est le raid ; arrivé, on se bat contre ceux qu'on voit (`gardesEnGuerre`). */

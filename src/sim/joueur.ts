@@ -4,7 +4,7 @@ import { estCapitaine, payeParLeTresor, estRoi } from './capacites';
 import { pluriel } from './mots';
 import { effetFatigue, plafondDuLit, type Lit } from './fiche';
 import { CARTE } from './donnees';
-import { acheterA, ouverte, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
+import { acheterA, coffreCommunDe, ouverte, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
 import { livrer, prendreCommandeJoueur, type Commande } from './ardoise';
 import { annonces, donnerPlaceAuJoueur, maisonA, personne, TAVERNES, type Annonce } from './societe';
 import { leJoueur, type Present } from './societe/commun';
@@ -21,7 +21,7 @@ import type { Habitant } from './habitants';
 import { caserneDe, endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
 import type { Pt } from './geo';
-import { gardeUneReserve, reserves } from './reserves';
+import { gardeUneReserve } from './reserves';
 import { foyer, saBoutique, travailleDans } from './propriete';
 import { recolteParHeure } from './production';
 import { NOMS_SOL, RECOLTE_DU_SOL, recolteDuSol, Sol, solA, type BatimentPose, type Panneau, type PointDeVue } from './terrain';
@@ -179,7 +179,7 @@ export function expliquer(m: Monde, a: Annonce | Commande): { titre: string; gai
   const pl = a.place!;
   return {
     titre: `⚒ ${a.texte}`,
-    gain: payeParLeTresor(pl) ? `une paie chaque jour (${oeufs(REGLAGES.economie.paie)}), portée par le capitaine` : RECOLTE[pl.role]?.length ? `ton lieu de travail : on y récolte mieux qu'à la main (${RECOLTE[pl.role].map((id) => OBJETS[id].nom).join(', ')}), à vendre` : 'un métier, une boutique à tenir',
+    gain: payeParLeTresor(pl) ? `jusqu'à ${oeufs(REGLAGES.economie.paie)} par jour, selon tes heures, à prendre au trésor` : RECOLTE[pl.role]?.length ? `ton lieu de travail : on y récolte mieux qu'à la main (${RECOLTE[pl.role].map((id) => OBJETS[id].nom).join(', ')}), à vendre` : 'un métier, une boutique à tenir',
     faut: [a.prix ? oeufs(a.prix) : 'rien à payer', a.exige, a.condition].filter(Boolean).join(' · '),
     pasMaintenant: empechement(m, a),
   };
@@ -340,7 +340,8 @@ export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: numbe
   const bat = (ref: string | undefined) => (ref ? m.terrain.batiments.find((b) => b.ref === ref) : undefined);
   const lieux: [string, Pt | undefined][] = [['ton poste', m.joueur.place!.point]];
   if (payeParLeTresor(pl) && !estRoi(pl)) { const c = bat(caserneDe(r)); lieux.push([estCapitaine(pl) ? "la caserne (l'armurerie)" : 'la caserne', c && [c.x, c.y]]); }
-  if (estRoi(pl)) { const t = reserves(m).find((x) => x.royaume === r); lieux.push(['le trésor', t?.point]); }
+  const commun = coffreCommunDe(m.economie, pl);
+  if (commun) lieux.push([commun.camp ? 'le coffre de la bande' : estRoi(pl) ? 'le trésor' : 'le trésor (ta part)', commun.point]);
   const vers = (qui: string, x: number, y: number, lieu: boolean) => {
     const dx = x - m.joueur.x, dy = y - m.joueur.y, d = Math.hypot(dx, dy);
     const a = (Math.atan2(dy, dx) * 180) / Math.PI;

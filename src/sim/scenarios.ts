@@ -19,7 +19,8 @@ import { acte, souvenirsDe } from './relations';
 import { subir } from './loi';
 import { personne } from './societe';
 import { crocheter, depotIci, lirePanneau, porteFermee, recolteIci, travailIci, utiliserDepot } from './joueur';
-import { aVendre, dePersonne, deReserve, poserDans, prendreDans } from './contenants';
+import { enTropSur } from './garder';
+import { dePersonne, deReserve, poserDans, prendreDans } from './contenants';
 import { devenir } from './ordres';
 import { depotDeLaPoule, donner } from './poule';
 import { REGLAGES } from './reglages';
@@ -685,7 +686,7 @@ export const SCENARIOS: Scenario[] = [
     },
     promet: { quoi: 'on lui achète de la laine ; il garde deux repas', heures: 1, vrai: (m, id) => {
       const h = m.habitants.find((x) => x.p.id === id)!;
-      const pains = compter(h.fiche.sac, 'pain'), vend = aVendre(h).find(([x]) => x === 'pain')?.[1] ?? 0;
+      const pains = compter(h.fiche.sac, 'pain'), vend = enTropSur(h).find(([x]) => x === 'pain')?.[1] ?? 0;
       return prendreDans(m, dePersonne(m, h), 'laine', 1).startsWith('Tu achètes') && vend === Math.max(0, pains - REGLAGES.deLaMain.repasGardes);
     } },
   },

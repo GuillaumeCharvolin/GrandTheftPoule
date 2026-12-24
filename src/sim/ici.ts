@@ -78,7 +78,7 @@ export function ici(m: Monde): Ici {
   if (d && (d.sorte === 'butin' || m.economie.pouleChez === `depot:${d.n}`)) return avec({ sorte: 'depot', d }, texteDepot(d));
   const rs = reserveIci(m), et = sonEtalIci(m);
   const c = d ? deDepot(m, d) : rs ? deReserve(m, rs) : et ? deEtal(et) : null;
-  if (c) return avec({ sorte: 'ouvrir', c }, texteContenant(c), !c.aMoi);
+  if (c) return avec({ sorte: 'ouvrir', c }, texteContenant(c), !c.aMoi && !c.part);
   // Son poste dans sa boutique (un point précis) passe aussi avant l'ardoise (le tavernier à son comptoir).
   const w = travailIci(m);
   if (w?.sorte === 'boutique') return avec({ sorte: 'travailler' }, `E (tenir) : travailler à ${w.b.nom} (avec tes collègues ; ta part de la caisse selon tes heures)`);
@@ -105,5 +105,7 @@ export function ici(m: Monde): Ici {
 export function texteContenant(c: Contenant): string {
   const n = c.objets().reduce((a, [, k]) => a + k, 0), o = c.oeufs();
   const quoi = [o > 0 ? `${o} œufs d'or` : '', n > 0 ? `${n} objets` : ''].filter(Boolean).join(', ') || 'vide';
-  return c.aMoi ? `E : ouvrir ${c.nom} (${quoi}) — prendre, poser` : `E : fouiller ${c.nom} (${quoi}) — ce n'est pas à toi : y prendre est un vol`;
+  const part = c.part?.oeufs() ?? 0;
+  if (c.part && !c.aMoi) return `E : ouvrir ${c.nom} — ta part : ${part} œufs d'or (${c.part.heures()} h)`;
+  return c.aMoi ? `E : ouvrir ${c.nom} (${quoi}) — prendre, poser${part ? ` · ta part : ${part} œufs d'or` : ''}` : `E : fouiller ${c.nom} (${quoi}) — ce n'est pas à toi : y prendre est un vol`;
 }

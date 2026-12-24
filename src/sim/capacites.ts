@@ -8,6 +8,8 @@ export interface MetierEtGrade { role: string; grade?: string | null }
 /** Porte une épée : en a une au départ, va la reprendre à l'armurerie quand elle casse, la garde dans son sac (décidé : la garde et
  *  la noblesse ; les nobles se battent en dernier recours). */
 export const porteUneEpee = (q: MetierEtGrade): boolean => REGLAGES.capacites.epee.includes(q.role);
+/** Armé par le roi : la garde et la noblesse (une épée au départ ; elles défendent le royaume). */
+export const armeParLeRoi = (q: MetierEtGrade): boolean => REGLAGES.capacites.epeeAuDepart.includes(q.role);
 /** Le capitaine de la garde d'un royaume (il paie la garde, la commande, lève les troupes). */
 export const estCapitaine = (q: MetierEtGrade): boolean => q.role === 'garde' && q.grade === 'capitaine';
 /** Un garde de base (une recrue, un garde ; pas un gradé) : il tient un poste, escorte, monte la garde. */

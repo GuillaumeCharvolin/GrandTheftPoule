@@ -5,13 +5,13 @@
 import { creerMonde, type Monde } from './monde';
 import { brancher } from './societe';
 import { faireHasard } from './societe/commun';
-import { brancherEtalDuJoueur, type Boutique } from './economie';
+import { brancherEtalDuJoueur, brancherLesTresors, type Boutique } from './economie';
 
 /** Ce qui est sauvé du monde (tout, sauf le terrain, la navigation et les fonctions). */
 export const CLES: (keyof Monde)[] = ['habitants', 'economie', 'societe', 'horloge', 'joueur', 'poule', 'sommation', 'embuscade', 'heureLoi', 'evenements', 'vuJusqua', 'parleLe', 'triche', 'graine'];
 /** Ce qui ne s'écrit pas, exprès : l'île elle-même (elle se reconstruit à l'identique). Un test vérifie que tout le reste est dans CLES. */
 export const NON_SAUVES: (keyof Monde)[] = ['terrain', 'navigation'];
-export const VERSION_SAUVEGARDE = 9;
+export const VERSION_SAUVEGARDE = 10;
 
 /** Les objets du terrain et de la navigation, numérotés dans un ordre qui ne dépend que de leur construction. */
 function externes(m: Monde): Map<object, number> {
@@ -104,5 +104,6 @@ export function charger(texte: string): Monde {
   // L'étal d'un marchand : sa caisse est sa bourse.
   for (const b of m.economie.boutiques as Boutique[]) if (b.etalDuJoueur) brancherEtalDuJoueur(b, m.joueur);
   for (const b of m.economie.boutiques as Boutique[]) if (b.proprio) { const h = b.proprio; Object.defineProperty(b, 'caisse', { get: () => h.fiche.bourse, set: (v: number) => { h.fiche.bourse = v; }, enumerable: true }); }
+  brancherLesTresors(m.economie);
   return m;
 }

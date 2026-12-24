@@ -107,8 +107,8 @@ it("les réserves (le trésor, la caisse d'une boutique, l'armurerie) se fouille
   jusqua(m, 1, 11);
   // La caisse de l'outilleur, de jour, quand il est à l'atelier : ouverte, et on te voit.
   const r = reserves(m).find((x) => x.boutique?.id === 'outillerie_plaines')!;
-  expect(m.habitants.some((h) => r.boutique!.tenanciers.includes(h) && Math.abs(h.x - r.batiment.x) <= r.batiment.w / 2 && Math.abs(h.y - r.batiment.y) <= r.batiment.h / 2)).toBe(true);
-  expect(porteFermee(m, r.batiment)).toBe(false);
+  expect(m.habitants.some((h) => r.boutique!.tenanciers.includes(h) && Math.abs(h.x - r.batiment!.x) <= r.batiment!.w / 2 && Math.abs(h.y - r.batiment!.y) <= r.batiment!.h / 2)).toBe(true);
+  expect(porteFermee(m, r.batiment!)).toBe(false);
   m.joueur.x = r.point[0]; m.joueur.y = r.point[1];
   expect(reserveIci(m)?.nom).toBe(r.nom);
   const caisse = r.boutique!.caisse, bourse = m.joueur.fiche.bourse;
@@ -122,7 +122,7 @@ it("les réserves (le trésor, la caisse d'une boutique, l'armurerie) se fouille
   // La nuit, le château (le trésor) est fermé ; la taverne (on y loge) ne l'est pas.
   jusqua(m, 1, 23);
   const t = reserves(m).find((x) => x.royaume === 'plaines')!;
-  expect(porteFermee(m, t.batiment)).toBe(true);
+  expect(porteFermee(m, t.batiment!)).toBe(true);
   expect(porteFermee(m, m.terrain.batiments.find((b) => b.type === 'taverne')!)).toBe(false);
 });
 
@@ -145,7 +145,7 @@ it("à qui c'est (l'audit) : le roi prend et pose dans son trésor sans voler ; 
   expect(m.economie.tresors.plaines).toBe(tresor - 30);
   expect(m.societe.loi.stats.crimes).toBe(crimes);
   // Le château (son logement) lui est ouvert, même la nuit.
-  const chateau = reserves(m).find((x) => x.royaume === 'plaines')!.batiment;
+  const chateau = reserves(m).find((x) => x.royaume === 'plaines')!.batiment!;
   // Les saisies : on les retrouve à la caserne, et elles sont au roi.
   m.joueur.fiche.sac.cases[0] = { id: 'buche', n: 3 };
   saisir(m, 'plaines');

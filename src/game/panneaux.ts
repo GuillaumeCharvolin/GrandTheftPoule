@@ -122,8 +122,9 @@ export class PanneauContenant {
     // Ce qu'il garde (rien à voir chez quelqu'un à qui l'on donne).
     if (ct.ouvert === false) { this.c.add(s.add.text(x0 + W / 2, y0 + H - 22, '← → ↑ ↓ : choisir · E : valider (Maj + E : tout) · Échap : fermer', { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f' }).setOrigin(0.5)); return; }
     y = y0 + 90;
-    const or = ct.oeufs(), objets = ct.objets();
-    if (or > 0) { ligne(droite, y, `🥚 ${oeufs(or)}`, true, (tout) => prendreDans(m, ct, 'oeufs', tout ? or : 10)); y += 28; }
+    const part = ct.part, or = ct.oeufs() - (ct.aMoi && !ct.orDesAutres ? 0 : part?.oeufs() ?? 0), objets = ct.objets();
+    if (part) { const k = part.oeufs(); ligne(droite, y, k ? `💰 ta part : ${oeufs(k)} (${part.heures()} h)` : `💰 ta part : rien pour l'instant (${part.heures()} h)`, k > 0, () => part.prendre()); y += 28; }
+    if (or > 0) { ligne(droite, y, `🥚 ${oeufs(or)}${part && (ct.orDesAutres || !ct.aMoi) ? ' (aux autres : un vol)' : ''}`, true, (tout) => prendreDans(m, ct, 'oeufs', tout ? or : 10)); y += 28; }
     if (!or && !objets.length) this.c.add(s.add.text(droite, y, 'Vide.', { fontFamily: POLICE, fontSize: '13px', color: '#9a8f7c' }));
     for (const [id, n] of objets.slice(0, 10)) {
       const o = OBJETS[id];

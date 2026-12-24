@@ -53,14 +53,10 @@ export interface Annonce {
 
 export interface Tournee { royaume: string; collecteur: string; escorte: string | null; etapes: { maison: string; nom: string; point: Pt; boutique?: string }[]; i: number; leve: number; maisons: number; taux: number; depuis: number; payes: string[] }
 
-/** La paie du roi (décidé après les tests de la V1 : c'est le travail du capitaine) : il va prendre l'argent au trésor, puis le porte à chacun. */
-export interface Paie { royaume: string; payeur: string; aPayer: string[]; aPris: boolean; payes: number; depuis: number; pourArmurerie?: number }
-
 /** Le joueur, tel que la société le voit (le même objet que celui du monde) : sa bourse, où il est, sa place, ses traits. */
 export interface JoueurVu {
   fiche: Fiche; x: number; y: number;
   place: { place: Place; point: Pt; nom: string } | null;
-  paieDue?: { royaume: string; k: number } | null;
 }
 
 /** Deux personnes qui s'abordent (décidé, 21/12 : la même chose pour tous, le joueur compris) : bavarder, boire ensemble, se disputer ;
@@ -83,8 +79,6 @@ export interface Societe {
   embuscades: Embuscade[];
   /** Les tournées de l'impôt en cours. */
   tournees: Tournee[];
-  /** Les tournées de la paie en cours. */
-  paies: Paie[];
   /** Les escortes payées par les marchands (déc. 2026 ; `??=` : les anciennes sauvegardes n'en ont pas). */
   escortes?: Escorte[];
   /** Les monstres dehors (déc. 2026 ; `??=`), et le numéro du prochain. */
@@ -156,7 +150,7 @@ export function creerSociete(habitants: Habitant[], placeur: Placeur, plage: Pt,
   const etatHasard = { graine };
   const hasard = faireHasard(etatHasard);
   return {
-    maisons, places, ardoise: nouvelleArdoise(), relations: premieresRelations(habitants), interactions: [], chantiers: nouveauxChantiers(), loi: nouvelleLoi(), embuscades: [], tournees: [], paies: [], escortes: [], guerre: nouvelEtatDeGuerre(), evenementsJoueur: [], placeur, plage, heureVue: -1, dernierNaufrage: -999, prochaineInteraction: 1, hasard, etatHasard, journal: [],
+    maisons, places, ardoise: nouvelleArdoise(), relations: premieresRelations(habitants), interactions: [], chantiers: nouveauxChantiers(), loi: nouvelleLoi(), embuscades: [], tournees: [], escortes: [], guerre: nouvelEtatDeGuerre(), evenementsJoueur: [], placeur, plage, heureVue: -1, dernierNaufrage: -999, prochaineInteraction: 1, hasard, etatHasard, journal: [],
     stats: { naissances: 0, vieillesse: 0, faim: 0, couples: 0, migrations: 0, naufrages: 0, places: 0, maisons: 0, parTerre: 0, violence: 0, bandits: 0, retours: 0 },
   };
 }

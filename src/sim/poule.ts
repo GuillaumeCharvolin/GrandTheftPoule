@@ -17,6 +17,7 @@ import type { Pt } from './geo';
 import { acte } from './relations';
 import { personne } from './societe';
 import { auTresor } from './societe/pouvoir';
+import { idDuTresor, porterPour } from './economie';
 import { lireHeure } from './temps';
 import { a } from './traits';
 
@@ -139,7 +140,7 @@ export function affairesDeLaPoule(m: Monde): void {
   if (!f) return;
   const v = m.habitants.find((x) => x.p.id === f.vendeur), a = m.habitants.find((x) => x.p.id === f.acheteur);
   const fin = (texte?: string) => {
-    if (f.sorte === 'rachat' && a && !a.fiche.mort) { a.eco.pourTresor = (a.eco.pourTresor ?? 0) + Math.min(f.prix, a.fiche.bourse); finir(a, 'rachetePoule'); }
+    if (f.sorte === 'rachat' && a && !a.fiche.mort) { porterPour(a, idDuTresor(a.p.royaume), Math.min(f.prix, a.fiche.bourse)); finir(a, 'rachetePoule'); }
     if (v?.vie.mission?.sorte === 'vendPoule') v.vie.mission = null;
     m.poule.affaire = null;
     if (texte) noterPoule(m, texte);
@@ -160,7 +161,7 @@ export function affairesDeLaPoule(m: Monde): void {
   if (a.vie.mission?.sorte === 'rachetePoule') a.vie.mission = null;
   if (v.vie.mission?.sorte === 'vendPoule') v.vie.mission = null;
   donner(m, a.p.id, f.sorte === 'vente' ? `vendue par ${nom(v)} à ${nom(a)} pour ${prix} œufs d'or` : `rachetée par ${nom(a)} à ${nom(v)} pour ${prix} œufs d'or`);
-  if (f.sorte === 'rachat' && a.fiche.bourse > 0) a.eco.pourTresor = (a.eco.pourTresor ?? 0) + Math.max(0, f.prix - prix);
+  if (f.sorte === 'rachat' && a.fiche.bourse > 0) porterPour(a, idDuTresor(a.p.royaume), f.prix - prix);
 }
 
 /** À chaque pas : on la voit chez qui la tient (un roi la garde au château ; les autres l'emportent avec eux) ; un garde qui la voit le dit à son roi. */

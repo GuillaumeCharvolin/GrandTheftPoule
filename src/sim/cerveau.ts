@@ -15,7 +15,7 @@ export type Sorte =
   | 'course' | 'ramasse' | 'livre' | 'chantier'
   // Les missions (des devoirs)
   | 'embuscade' | 'rassemblement' | 'raid' | 'cachot' | 'vendPoule' | 'rachetePoule' | 'escorte' | 'attendEscorte'
-  | 'impot' | 'prendPaie' | 'portePaie' | 'tresor' | 'recupere'
+  | 'impot' | 'tresor' | 'recupere'
   // Les réactions
   | 'combat' | 'fuite' | 'prevenir' | 'defendre' | 'arrestation' | 'racket' | 'surpris'
   // On lui parle : il s'arrête et écoute (décidé, 21/12)
@@ -72,6 +72,9 @@ export const RECOLTER: ReadonlySet<Sorte> = new Set<Sorte>(['travail', 'cueille'
 
 /** Les façons d'être à son travail (pour qu'une boutique soit « ouverte », qu'on y compte ses heures). */
 export const AU_TRAVAIL: ReadonlySet<Sorte> = new Set<Sorte>(['comptoir', 'etabli', 'travail']);
+
+/** Les missions qui servent son coffre commun (le roi, la bande) : leurs heures comptent (décidé, 24/12). */
+export const DEVOIRS: ReadonlySet<Sorte> = new Set<Sorte>(['embuscade', 'rassemblement', 'raid', 'cachot', 'escorte', 'attendEscorte', 'impot', 'tresor', 'recupere']);
 
 /** Finir une mission : on ne lâche que la sienne (trouvé le 24/12 : la paie finie effaçait « emmener au cachot », et le garde gardait son
  *  prisonnier toute la journée). */

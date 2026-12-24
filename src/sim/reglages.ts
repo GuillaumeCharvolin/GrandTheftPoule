@@ -41,8 +41,8 @@ export const REGLAGES = {
   /** En montagne, la largeur des passages autour des chemins, des villes et des vallées (en cellules de 5 cases ≈ 0,25 unité). */
   margeMontagne: 2,
   /** La journée commune des PNJ. */
-  /** Les capacités (le tronc commun, étape 5 : `capacites.ts`) : qui porte une épée (décidé : la garde et la noblesse) ; qui le trésor paie (la garde, la noblesse, l'intendant). */
-  capacites: { epee: ['garde', 'noblesse'] as string[], payes: ['garde', 'noblesse', 'intendant'] as string[],
+  /** Les capacités (le tronc commun, étape 5 : `capacites.ts`) : qui porte une épée (décidé : la garde et la noblesse, au départ ; le bandit, s'il y en a une au coffre de sa bande) ; qui le trésor paie (la garde, la noblesse, l'intendant). */
+  capacites: { epee: ['garde', 'noblesse', 'bandit'] as string[], epeeAuDepart: ['garde', 'noblesse'] as string[], payes: ['garde', 'noblesse', 'intendant'] as string[],
     /** Les métiers qu'on quitte pour une place qui rapporte plus (pas la garde ni la cour : on y monte par les grades). */
     metiersLibres: ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'tavernier', 'outilleur', 'armurier', 'marchand'] as string[] },
   /** L'agenda (le tronc commun, étape 4) : tous les rendez-vous de la journée, à un seul endroit. Chacun a son heure ; certains ne
@@ -53,7 +53,7 @@ export const REGLAGES = {
     // L'aube
     succession: { heure: 5 }, soins: { heure: 6 }, monstresRentrent: { heure: 6 }, ponte: { heure: 6 }, chaiseMusicale: { heure: 6 }, naufrages: { heure: 6 }, reserveDeLaGarde: { heure: 6, tousLes: 5, jour: 1 },
     // Le matin
-    userPoule: { heure: 7 }, paies: { heure: 7 }, paieDuMatin: { heure: 7 },
+    userPoule: { heure: 7 },
     // (Le chef de bande décide d'une embuscade tous les deux jours.)
     embuscades: { heure: 8, tousLes: 2, jour: 0 }, raids: { heure: 8 }, quittentFauteDePaie: { heure: 8 }, quittentUnePlaceQuiNeNourritPas: { heure: 8 },
     retours: { heure: 9 }, louee: { heure: 9 }, maisonsAVendre: { heure: 9 }, enfantsQuiPartent: { heure: 9 }, migrations: { heure: 9 },
@@ -80,6 +80,8 @@ export const REGLAGES = {
     /** Vendre ce qui encombre son sac. */ vendreLEncombrant: [8, 19],
     /** Acheter à manger quand la faim presse ; ou, le soir, s'il n'en reste presque plus. */ acheterAManger: [7, 20], provisionsDuSoir: [18, 21],
     /** Le repas de midi. */ midi: [12, 13],
+    /** Les heures qui comptent pour sa part du coffre commun (le trésor, le camp), hors du repas de midi. */ service: [8, 18],
+    /** Prendre sa part au coffre commun (et y déposer sa récolte, son butin). */ prendreSaPart: [18, 21],
   } as Record<string, [number, number]>,
   /** Suivre quelqu'un (le tronc commun : une seule façon, pour le combat, l'escorte, la paie, prévenir un garde…). */
   suivre: {
@@ -198,8 +200,14 @@ export const REGLAGES = {
     urgence: 40,
     /** Les courses s'arrêtent le soir (heure), et on abandonne une course qui dure plus de… heures. */
     finDesCourses: 21, dureeMaxCourse: 5, dureeMaxCourseFaim: 12,
-    /** La paie du matin (décidé : le roi paie ceux qui le servent, la garde, la cour, l'intendance ; ils sont logés : un peu moins qu'une journée). */
-    paie: 14,
+    /** La paie (décidé : le roi paie ceux qui le servent, la garde, la cour, l'intendance ; ils sont logés : un peu moins qu'une journée).
+     *  Depuis le 24/12, chacun va prendre sa part au trésor, selon ses heures : au plus… par jour, pour une journée de… heures ; il y va
+     *  quand il lui en est dû au moins… */
+    paie: 14, heuresDeService: 9, heuresAvantLaPart: 4,
+    /** Le coffre d'un camp : à… du feu. */
+    coffreDuCamp: [0.55, 0.1] as [number, number],
+    /** Ce qu'une boutique garde pour ses clients de ce qu'elle fabrique (en part de ce qu'elle peut en garder) ; le reste est en trop. */
+    gardeDeCeQuElleFait: 0.4,
     /** L'impôt, en fin de semaine, levé par la tournée de l'intendant ; décidé : on donne ce qu'on a. Il ne touche que ce qu'on a
      *  au-delà de… œufs d'or (le pauvre ne paie rien) ; le taux suit la richesse du royaume (au plus…). */
     impot: 0.25, franchise: 30, impotMax: 0.5,

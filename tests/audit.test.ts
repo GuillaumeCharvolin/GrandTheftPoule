@@ -116,6 +116,8 @@ it('le joueur roi capturé dans un raid perd sa couronne ; frapper un ennemi en 
   expect(m.joueur.fiche.etoiles.plaines ?? 0).toBe(0);
   // (Il ne rend pas le coup : sinon, assommé par ce garde, le joueur irait au cachot des montagnes avant que le raid le prenne.)
   g.vie.reaction = null; g.x += 3;
+  // (La défense peut repousser la troupe — sa chance : ce n'est pas ce qu'on vérifie ici, on l'affaiblit.)
+  for (const h of m.habitants) if (['garde', 'noblesse'].includes(h.p.role) && h.p.royaume === 'plaines') h.fiche.pv = 1;
   // Un raid pour capturer le roi (le joueur) : la troupe vient à lui et le prend.
   expect(partir(m, 'montagnes', 'plaines', 'roi')).toBeNull();
   for (let k = 0; k < 2400 && !m.joueur.fiche.prisonnier && !m.joueur.fiche.mort; k++) { avancer(m, 0.25, 0, 0); if (k % 200 === 0) await respirer(); }
@@ -157,18 +159,27 @@ it('en pleine guerre, une sauvegarde rechargée vit exactement comme l\'original
   expect(a === b).toBe(true);
 }, 300_000);
 
-it('le joueur garde est payé par le capitaine, qui vient le trouver', async () => {
+it('le joueur garde : ses heures à son poste comptent, il prend sa part au trésor (pas plus) ; au-delà, c\'est un vol', async () => {
+  const { reserves } = await import('../src/sim/reserves');
+  const { deReserve, prendreDans } = await import('../src/sim/contenants');
+  const { donnerPlaceAuJoueur } = await import('../src/sim/societe');
   const m = creerMonde(), soc = m.societe;
-  while (m.horloge.t < D * 0.5) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
+  while (m.horloge.t < D * 0.3) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   const pl = soc.places.find((p) => p.role === 'garde' && p.grade === 'garde' && p.royaume === 'plaines')!;
   const avant = m.habitants.find((h) => h.p.id === pl.titulaire);
   if (avant) { avant.p.role = 'journalier'; avant.p.grade = null; }
-  pl.titulaire = 'joueur'; m.joueur.place = { place: pl, point: [m.joueur.x, m.joueur.y], nom: 'la garde' };
-  m.joueur.aSonPoste = 2;
-  const b0 = m.joueur.fiche.bourse;
-  while (m.horloge.t < D * 1.6) { avancer(m, 0.5, 0, 0); m.joueur.aSonPoste = Math.max(m.joueur.aSonPoste, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  console.log(m.evenements.filter((e) => /paie|capitaine/.test(e)).join('\n'));
-  expect(m.joueur.fiche.bourse).toBeGreaterThan(b0);
+  donnerPlaceAuJoueur(soc, pl);
+  [m.joueur.x, m.joueur.y] = m.joueur.place!.point;
+  while (m.horloge.t < D * 0.8) { avancer(m, 0.5, 0, 0); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
+  const c = deReserve(m, reserves(m).find((x) => x.royaume === 'plaines')!), b0 = m.joueur.fiche.bourse, part = c.part!.oeufs();
+  console.log(`${c.part!.heures()} h : ${part} œufs d'or ; trésor ${m.economie.tresors.plaines}`);
+  expect(c.part!.heures()).toBeGreaterThan(6);
+  expect(part).toBeGreaterThan(0); expect(part).toBeLessThanOrEqual(REGLAGES.economie.paie);
+  c.part!.prendre();
+  expect(m.joueur.fiche.bourse).toBe(b0 + part); expect(c.part!.oeufs()).toBe(0);
+  const crimes = soc.loi.stats.crimes;
+  prendreDans(m, c, 'oeufs', 10);
+  expect(soc.loi.stats.crimes).toBe(crimes + 1);
 }, 300_000);
 
 it('le joueur monte en grade comme les autres, et ne tient jamais deux places', async () => {
@@ -263,7 +274,7 @@ it("arrêté, on perd tout ce qu'on porte ; une maison d'un autre est fermée la
   while (m.horloge.t < D * 0.42) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   const g = m.habitants.find((h) => !h.fiche.mort && h.p.role === 'garde' && h.p.royaume === 'plaines')!;
   m.joueur.fiche.bourse = 50; ajouter(m.joueur.fiche.sac, 'buche', 3);
-  const avant = g.eco.pourTresor ?? 0;
+  const avant = g.eco.pour?.tresor_plaines ?? 0;
   console.log(cachot(m, 'plaines', g));
   // (Décidé, 22/12 : le garde t'emmène à pied ; la saisie se fait en arrivant au cachot.)
   expect(m.joueur.fiche.bourse).toBe(50);
@@ -272,7 +283,7 @@ it("arrêté, on perd tout ce qu'on porte ; une maison d'un autre est fermée la
   expect(enCellule(m)).toBe(true);
   expect(m.joueur.fiche.bourse).toBe(0);
   expect(m.joueur.fiche.sac.cases.every((c) => !c)).toBe(true);
-  expect((g.eco.pourTresor ?? 0) - avant).toBe(50);
+  expect((g.eco.pour?.tresor_plaines ?? 0) - avant).toBe(50);
   const saisies = m.economie.depots.liste.find((d) => d.maison === 'saisies_plaines')!;
   expect(compter(saisies.sac, 'buche')).toBe(3);
   // La nuit, la maison d'un autre est fermée : le joueur ne peut pas y entrer.

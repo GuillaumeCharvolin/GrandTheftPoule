@@ -14,7 +14,7 @@ import { echeances, ecrireCommandes, livraisonsPnj } from '../ardoise';
 import { V, type Societe, type Present, heureEnsemble, ageDe, vivants, lesGens, jourDe } from './commun';
 import { annonces, chaiseMusicale, louee, migrations, quittentUnePlaceQuiNeNourritPas } from './places';
 import { enterrer, maisonsAVendre, enfantsQuiPartent, couples, naissances, lits, naufrages } from './familles';
-import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, commencerTournees, avancerTournees, quittentFauteDePaie, reserveDeLaGarde, commencerPaies, avancerPaies, deposerAuTresor, tombesDuRoyaume } from './pouvoir';
+import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, commencerTournees, avancerTournees, quittentFauteDePaie, reserveDeLaGarde, deposerAuxCoffres, tombesDuRoyaume } from './pouvoir';
 
 export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, joueur?: Present): void {
   // Les souvenirs s'effacent depuis leur jour ; ce qu'on a vu se dit à qui est en face (le cercle de la victime).
@@ -29,8 +29,7 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   }
   avancerTournees(soc, habitants, eco, horloge);
   avancerEscortes(soc, habitants, eco, horloge);
-  avancerPaies(soc, habitants, eco, horloge);
-  deposerAuTresor(soc, habitants, eco);
+  deposerAuxCoffres(soc, habitants, eco);
   tombesDuRoyaume(soc, habitants, eco, horloge);
   const heureAbs = Math.floor(horloge.t / (REGLAGES.dureeJournee / 24));
   if (heureAbs === soc.heureVue) return;
@@ -59,7 +58,6 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   // L'impôt (après les tests de la V2) : la tournée passe le soir, quand les gens sont chez eux ou à la taverne.
   if (ici(A.impot)) commencerTournees(soc, habitants, eco, horloge);
   if (ici(A.reserveDeLaGarde)) reserveDeLaGarde(soc, habitants, eco, horloge);
-  if (ici(A.paies)) commencerPaies(soc, habitants, horloge);
   if (ici(A.quittentFauteDePaie)) quittentFauteDePaie(soc, habitants, eco, horloge);
   if (ici(A.chaiseMusicale)) chaiseMusicale(soc, habitants, eco, horloge);
   if (ici(A.naufrages)) naufrages(soc, habitants, horloge, jour);

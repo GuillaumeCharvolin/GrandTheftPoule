@@ -43,6 +43,19 @@
 - **À dessiner, dans l'ordre** : les tenues et chapeaux (une vingtaine de rôles, 4 directions), les outils en main, les femmes et les enfants, couché et assis ; mouton, poule, monstres ; sapin et grand arbre ; blé (pousse, mûr, coupé), minerai, herbes ; moulin, forge, métier à tisser, puits, tente, barque, grand bateau, phare, barreaux ; les icônes des objets ; des murs de maison en morceaux.
 - **À compléter ailleurs, si besoin** : des packs 16 px libres existent (neige, animaux, outils) ; chacun à raccorder aux couleurs du pack.
 
+**Combiner des packs : oui, sous conditions** (essayé le 24/12 ; environ 95 packs d'OpenGameArt regardés). On **compose** les bâtiments (un mur + un toit + un signe distinctif) au lieu de les collectionner ; même taille de pixel, même vue de face, couleurs ramenées à la palette du Zelda-like. Retenus : « 16x16 RPG tileset » (murs en cinq matières, chaume, blé, barreaux, puits, planches ; CC-BY-SA / GPL), « Pokemon inspired » (arbre rond ; CC-BY-SA), « Small boat shop » (CC0), en réserve « RPG town » d'ansimuz (auberge, cyprès ; CC0) et « OGA World » (meubles, enclume, minerais ; CC-BY-SA). Écartés : le style LPC (32 px), la 3D, les vues de côté.
+
+**Les identités proposées** (pas décidées) :
+| | Murs | Toits | Signe | À dessiner |
+|---|---|---|---|---|
+| **Plaines** | plâtre et colombages | chaume | blé, meules, moulins | ailes du moulin, château (60 × 102 cases) |
+| **Port** | planches sur pilotis | tuiles bleues et rouges | pontons, bateaux, phare | palais flottant (149 × 51 cases), grands bateaux, barques, filets |
+| **Montagnes** | pierre | ardoise enneigée | falaises, mine, sapins | salle du trône dans la roche, tissage, enclos |
+| **Comptoir** | mélange des trois | tuiles vertes | halle, étals | la halle, l'auberge |
+| **Camps** | toile, rondins | — | feu, palissade | tentes, cabanes, grotte |
+
+**Limite du port** : aucun pack libre au bon style ; le plus gros du dessin est là. **Droits** : avec les packs CC-BY-SA, citer les auteurs et repartager les dessins modifiés ; la même réserve que le LPC pour Steam. **La taille** : les maisons de l'essai font 10 à 15 cases de large, celles du jeu 24.
+
 **Les royaumes, trois pièces** :
 1. **La parcelle à bâtir** (nouvelle mécanique) : une zone dessinée dans l'éditeur (ville, champs, quai), découpée en terrains le long de la rue. Un bâtiment y naît par un chantier (j'utilise la mécanique des chantiers) : piquets, charpente, toit.
 2. **Le catalogue de bâtiments** (nouvelle mécanique, qui unifie `batiments`, `lieux_de_travail` et les places) : un type = sa taille, son dessin, ses places, ses recettes, ses matières. Bâtir une forge crée les places du forgeron.

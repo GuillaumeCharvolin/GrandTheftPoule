@@ -42,6 +42,9 @@ function heuresDunPnj(m: Monde, g: Forme): number {
 /** La durée d'une barre, en secondes (à la vitesse normale). */
 export const secondesDuGeste = (m: Monde, g: Forme): number => (heuresDunPnj(m, g) * HEURE()) / REGLAGES.gestes.joueur;
 
+/** Ce qu'une barre coûte de repos : l'effort (celui d'un PNJ qui ferait ce travail), et le temps qui passe. */
+export const fatigueDuGeste = (m: Monde, g: Forme): number => { const F = REGLAGES.fatigue; return F.parHeure * ((F.enTravaillant - 1) * heuresDunPnj(m, g) + secondesDuGeste(m, g) / HEURE()); };
+
 /** Ce qui empêche de travailler ici (le sac plein, le chantier qui attend ses matières) : null si rien. */
 function empeche(m: Monde, g: Geste): string | null {
   if (g.sorte === 'recolte' && place(m.joueur.fiche.sac, g.id!) <= 0) return 'ton sac est plein';
@@ -134,7 +137,7 @@ export function pousserGoupille(m: Monde): string {
 }
 
 function finirUneBarre(m: Monde, g: Geste): void {
-  const j = m.joueur;
+  const j = m.joueur, fatigue = `  −${Math.max(1, Math.round(fatigueDuGeste(m, g)))} 💤`;
   const cesser = (pourquoi: string) => { const t = arreterGeste(m); annoncer(m, [t, pourquoi].filter(Boolean).join(' ')); };
   if (g.sorte === 'recolte') {
     ajouter(j.fiche.sac, g.id!, 1); g.gain++; g.dit = `+1 ${OBJETS[g.id!].icone}`;
@@ -142,7 +145,7 @@ function finirUneBarre(m: Monde, g: Geste): void {
     const c = m.societe.chantiers.liste.find((x) => x.id === g.chantier);
     const refus = c ? travaillerUneHeure(c, j.fiche.traits, meilleurOutil(j.fiche.sac), j.fiche) : 'le chantier est fini';
     if (refus) { cesser(`Tu t'arrêtes : ${refus}.`); return; }
-    g.gain++;
+    g.gain++; g.dit = '+1 h 🔨';
   } else if (g.sorte === 'boutique') {
     // Une heure de travail, comme celle d'un collègue : on transforme, et elle compte dans sa part de la caisse.
     const b = m.economie.boutiques.find((x) => x.id === g.boutique);
@@ -151,10 +154,11 @@ function finirUneBarre(m: Monde, g: Geste): void {
     transformer(m.economie, b, facteurTravail(j.fiche.traits, j.place?.place.role ?? ''));
     g.gain++; g.dit = '+1 h ⚒';
   } else if (g.sorte === 'fabrique') {
-    ajouter(j.fiche.sac, g.id!, 1); g.gain++; g.dit = `+1 ${OBJETS[g.id!].icone}`; j.geste = null;
+    ajouter(j.fiche.sac, g.id!, 1); g.gain++; g.dit = `+1 ${OBJETS[g.id!].icone}${fatigue}`; j.geste = null;
     annoncer(m, `Tu as fabriqué : ${OBJETS[g.id!].nom}.`);
     return;
   }
+  g.dit += fatigue;
   const non = empeche(m, g);
   if (non) cesser(`Tu t'arrêtes : ${non}.`);
 }

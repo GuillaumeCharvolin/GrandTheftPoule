@@ -8,13 +8,13 @@ import { reserveIci } from './reserves';
 import { deDepot, deEtal, deReserve, type Contenant } from './contenants';
 import type { Habitant } from './habitants';
 import type { Monde } from './monde';
-import { secondesDuGeste, texteGeste } from './geste';
+import { fatigueDuGeste, secondesDuGeste, texteGeste } from './geste';
 import { REGLAGES } from './reglages';
 import type { BatimentPose, Panneau, PointDeVue } from './terrain';
 import type { Chantier } from './chantiers';
 import { pnjProche } from './dialogue';
 import {
-  couchageIci, type Couchage, aSaPlace, boutiqueFermeeProche, boutiqueProche, chantierIci, depotIci, heuresDe, panneauProche, pointDeVueProche,
+  ardoiseOuverte, couchageIci, type Couchage, aSaPlace, boutiqueFermeeProche, boutiqueProche, chantierIci, depotIci, heuresDe, panneauProche, pointDeVueProche,
   porteFermeeIci, recolteIci, sonEtalIci, ouPoserSonEtal, surLaCible, taverneIci, texteChantier, texteDepot, travailIci,
 } from './joueur';
 import { OBJETS } from './objets';
@@ -90,7 +90,7 @@ export function ici(m: Monde): Ici {
   const w = travailIci(m);
   if (w?.sorte === 'boutique') return avec({ sorte: 'travailler' }, `E (tenir) : travailler à ${w.b.nom} (avec tes collègues ; ta part de la caisse selon tes heures)`);
   const tav = taverneIci(m);
-  if (tav) return avec({ sorte: 'ardoise', royaume: tav }, `E : lire l'ardoise${estLaLouee(m.horloge) ? " (c'est la louée : on peut prendre)" : ''}`);
+  if (tav) return avec({ sorte: 'ardoise', royaume: tav }, `E : lire l'ardoise${estLaLouee(m.horloge) ? " (c'est la louée : commandes, places, maisons)" : ardoiseOuverte(m) ? ' (prendre une commande)' : ''}`);
   const ch: Chantier | null = chantierIci(m);
   if (ch) return avec({ sorte: 'travailler' }, texteChantier(ch));
   const pf = porteFermeeIci(m);
@@ -101,7 +101,7 @@ export function ici(m: Monde): Ici {
   if (b) return avec({ sorte: 'commercer', b }, `E : commercer (${b.nom}) · ouvert ${heuresDe(b)}`);
   if (ouPoserSonEtal(m)) return avec({ sorte: 'poserEtal' }, 'E : poser ton étal ici');
   const rc = recolteIci(m);
-  if (rc) return avec({ sorte: 'travailler' }, `E (tenir) : récolter ${OBJETS[rc].icone} ${OBJETS[rc].nom} (≈ ${duree(secondesDuGeste(m, { sorte: 'recolte', id: rc }))} pièce${aSaPlace(m) ? `, ${j.place!.nom}` : ''})`);
+  if (rc) return avec({ sorte: 'travailler' }, `E (tenir) : récolter ${OBJETS[rc].icone} ${OBJETS[rc].nom} (≈ ${duree(secondesDuGeste(m, { sorte: 'recolte', id: rc }))} pièce, −${Math.max(1, Math.round(fatigueDuGeste(m, { sorte: 'recolte', id: rc })))} 💤${aSaPlace(m) ? `, ${j.place!.nom}` : ''})`);
   // Rien pour E : ce qu'on peut faire d'autre (voler, frapper), sinon où l'on est.
   if (sc) return { e: null, texte: sc.touches.join('  ·  '), risque: temoins };
   const f = boutiqueFermeeProche(m);

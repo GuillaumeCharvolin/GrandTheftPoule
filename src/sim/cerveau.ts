@@ -8,7 +8,7 @@ import { REGLAGES } from './reglages';
 /** Ce qu'on fait, en un mot (le code). */
 export type Sorte =
   // La journée
-  | 'dort' | 'leve' | 'louee' | 'mange' | 'comptoir' | 'etabli' | 'travail' | 'tournee' | 'siege' | 'cueille' | 'cherche' | 'soir'
+  | 'coucher' | 'dort' | 'leve' | 'louee' | 'mange' | 'comptoir' | 'etabli' | 'travail' | 'tournee' | 'siege' | 'cueille' | 'cherche' | 'soir'
   // Les états
   | 'assomme' | 'prisonnier'
   // Ce qu'on a pris à la louée, ses courses
@@ -72,6 +72,14 @@ export const RECOLTER: ReadonlySet<Sorte> = new Set<Sorte>(['travail', 'cueille'
 
 /** Les façons d'être à son travail (pour qu'une boutique soit « ouverte », qu'on y compte ses heures). */
 export const AU_TRAVAIL: ReadonlySet<Sorte> = new Set<Sorte>(['comptoir', 'etabli', 'travail']);
+
+/** Ce que dit sa bulle : ce qu'on le voit faire (« coupe du bois »), sans le lieu (on y est) ; en chemin, qu'il y va. */
+export function ceQuOnVoit(h: { intention: Intention | null; chemin: unknown[] }): { bulle: string; texte: string } {
+  const it = h.intention;
+  if (!it) return { bulle: '', texte: '…' };
+  if (!AU_TRAVAIL.has(it.sorte)) return { bulle: it.bulle, texte: it.activite };
+  return h.chemin.length ? { bulle: '🚶', texte: 'va travailler' } : { bulle: it.bulle, texte: it.activite.replace(/ \(.*$/, '') };
+}
 
 /** Ce qu'il est en train de faire : écouter quelqu'un n'interrompt rien (décidé, 24/12 : le vendeur à qui l'on parle garde son comptoir, sa boutique
  *  reste ouverte, ses heures comptent) — c'est encore ce qu'il faisait quand on lui a parlé. */

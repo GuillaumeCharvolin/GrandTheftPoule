@@ -31,6 +31,10 @@ export function aVue(t: Terrain, ax: number, ay: number, bx: number, by: number)
   return true;
 }
 
+/** À portée de main du joueur : assez près, et sans mur entre les deux (24/12 : une seule règle pour tout ce qu'on touche). */
+export const aPortee = (m: Monde, p: Pt, d: number): boolean =>
+  Math.hypot(p[0] - m.joueur.x, p[1] - m.joueur.y) < d && aVue(m.terrain, m.joueur.x, m.joueur.y, p[0], p[1]);
+
 /** Le point est-il dans le cercle de vue devant `o` (diamètre `d`, `o` sur son bord) ? */
 export function dansLeChamp(o: { x: number; y: number; regard: Pt }, d: number, x: number, y: number): boolean {
   const cx = o.x + (o.regard[0] * d) / 2, cy = o.y + (o.regard[1] * d) / 2;
@@ -80,7 +84,7 @@ export function quiEstDevant(m: Monde, portee: number, devantSeulement = false):
     const dx = h.x - j.x, dy = h.y - j.y, d = Math.hypot(dx, dy);
     if (d >= portee || (devantSeulement && d > 0.05 && dx * j.regard[0] + dy * j.regard[1] < 0)) continue;
     const s = d + (dx * j.regard[0] + dy * j.regard[1] < 0 ? portee : 0);
-    if (s < score) { score = s; best = h; }
+    if (s < score && aVue(m.terrain, j.x, j.y, h.x, h.y)) { score = s; best = h; }
   }
   return best;
 }

@@ -7,6 +7,14 @@ const feminin = (q: AvecGenre): boolean => ('p' in q ? q.p.genre : q.genre) === 
 export const pronom = (q: AvecGenre): string => (feminin(q) ? 'elle' : 'il');
 /** L'accord au féminin : « e » ou rien (« embauché·e »). */
 export const accord = (q: AvecGenre): string => (feminin(q) ? 'e' : '');
+/** Le geste d'un travail, comme on le voit (24/12 : « bidule coupe du bois », pas « travaille à la coupe ») : ce qu'on récolte, ou son atelier. */
+const GESTES: Record<string, [string, string]> = {
+  buche: ['coupe du bois', '🪓'], ble: ['moissonne', '🌾'], pierre: ['taille la pierre', '⛏'], minerai: ['pioche le minerai', '⛏'], mouton: ['garde ses moutons', '🐑'], poisson: ['pêche', '🎣'], herbes: ['cueille des herbes', '🌿'],
+  garde: ['monte la garde', '🛡'], capitaine: ['monte la garde', '🛡'],
+  meunier: ['moud le blé', '🌾'], outilleur: ['fabrique des outils', '🔨'], armurier: ['forge', '🔨'], tisserand: ['tisse', '🧵'], herboriste: ['prépare ses herbes', '🌿'], tavernier: ['est aux fourneaux', '🍲'],
+};
+/** `quoi` : ce qu'il récolte (sinon son rôle). */
+export const gesteDuTravail = (role: string, quoi?: string): [string, string] => (quoi && GESTES[quoi]) || GESTES[role] || ['travaille', '⚒'];
 /** Un nom au pluriel s'il le faut : le premier mot prend un « s » (« 5 bûches », « 3 sacs de farine », « des bergers »),
  *  sauf s'il finit déjà par s, x ou z (« 5 herbes »). */
 export const pluriel = (nom: string, n = 2): string => {

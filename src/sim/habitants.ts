@@ -1,7 +1,8 @@
 // Les habitants : les 153 PNJ de contenu/pnj.json, leur lit, leur travail, leur journée.
 // Le cerveau : une réaction passe avant une mission, qui passe avant la journée ; chaque décision
 // s'écrit « Quand · Si · Alors · Sinon » et garde sa raison (on la lit dans le mode triche).
-import { accord, pronom } from './mots';
+import { accord, gesteDuTravail, pronom } from './mots';
+import { recolteDe } from './production';
 import { armeParLeRoi, metierLibre, estDeLaCour } from './capacites';
 
 import { etatDeDepart, intentionDeCourse, type Economie, type EtatEco } from './economie';
@@ -54,6 +55,8 @@ export interface Habitant {
   soiree: { point: Pt; nom: string };
   intention: Intention | null;
   chemin: Pt[]; etape: number; pause: number;
+  /** La tournée qu'il a laissée (on lui a parlé, il a mangé, fui…) : il la reprend où il en était. */
+  laissee?: { it: Intention; etape: number } | null;
   /** Celui qu'on suit : le point où on l'a vu quand on a calculé le chemin (on recalcule s'il s'en est éloigné). */
   vise?: Pt | null;
   /** Planté sans chemin, loin de son but, depuis… (on recalcule au bout d'un moment). */
@@ -173,7 +176,13 @@ function journee(h: Habitant, heure: number): Intention {
   const ici = (sorte: Sorte, activite: string, bulle: string, raison: string, vers: Pt): Intention => ({ sorte, activite, bulle, raison, vers: [vers], tournee: false });
   const finTravail = p.role === 'tavernier' ? 23 : 22;
   // Quand il fait nuit · Alors dormir chez soi.
-  if (heure >= finTravail || heure < 6) return ici('dort', 'dort', '💤', `Quand il est ${H(heure)} (la nuit) · Alors ${il} dort (${h.chezSoi})`, h.couchage);
+  // (En chemin, il est éveillé : il voit, on lui parle ; 24/12, « un pnj bouge alors qu'il dort ».)
+  if (heure >= finTravail || heure < 6) {
+    const so = h.intention?.sorte, pres = Math.hypot(h.x - h.couchage[0], h.y - h.couchage[1]) < REGLAGES.journee.loinDuBut;
+    if (pres && (so === 'dort' || (so === 'coucher' && !h.chemin.length && !h.aCalculer)))
+      return { sorte: 'dort', activite: 'dort', bulle: '💤', raison: `Quand il est ${H(heure)} (la nuit) · Alors ${il} dort (${h.chezSoi})`, vers: [], tournee: false };
+    return ici('coucher', 'va se coucher', '🌙', `Quand il est ${H(heure)} (la nuit) · Alors ${il} va se coucher (${h.chezSoi})`, h.couchage);
+  }
   // Quand c'est le matin · Alors se lever et manger.
   if (heure < 7) return ici('leve', 'se lève', '🍞', `Quand il est ${H(heure)} (le réveil) · Alors ${il} se lève et mange chez soi`, h.couchage);
   // Quand c'est la louée · Si journalier, ou mal payé dans un métier libre · Alors aller à la taverne (décidé : 7 h-8 h).
@@ -196,9 +205,9 @@ function journee(h: Habitant, heure: number): Intention {
         const i = prendrePoste(h, tr.lieu);
         return i === 0
           ? { sorte: 'comptoir', activite: `tient boutique (${tr.nom})`, bulle: '⚒', raison: `Quand il est ${H(heure)} (le travail) · Si le comptoir est libre (${tr.nom}) · Alors ${il} tient boutique (${il} vend)`, vers: [tr.lieu.postes[0]], tournee: false }
-          : { sorte: 'etabli', activite: `travaille à l'établi (${tr.nom})`, bulle: '🔨', raison: `Quand il est ${H(heure)} (le travail) · Si quelqu'un tient déjà le comptoir · Alors ${il} travaille à l'établi`, vers: [tr.lieu.postes[i]], tournee: false };
+          : { sorte: 'etabli', activite: `${gesteDuTravail(p.role)[0]} (${tr.nom})`, bulle: gesteDuTravail(p.role)[1], raison: `Quand il est ${H(heure)} (le travail) · Si quelqu'un tient déjà le comptoir · Alors ${il} travaille à l'établi`, vers: [tr.lieu.postes[i]], tournee: false };
       }
-      const [verbe, icone, sorte] = VERBES[tr.facon];
+      const [v0, i0, sorte] = VERBES[tr.facon], [verbe, icone] = tr.facon === 'lieu' ? gesteDuTravail(p.role, recolteDe(h)[0]) : [v0, i0];
       return { sorte, activite: `${verbe} (${tr.nom})`, bulle: icone, raison: `Quand il est ${H(heure)} (le travail) · Si ${il} a une place (${tr.nom}) · Alors ${il} ${verbe}`, vers: tr.points, tournee: tr.facon === 'tournee' };
     }
     return ici('cherche', 'cherche du travail', '❔', `Quand il est ${H(heure)} (le travail) · Si ${il} n'a pas de place · Alors ${il} attend à la taverne`, h.taverne);
@@ -321,7 +330,9 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
     }
     const it = decider(h, horloge);
     if (!h.intention || !memeIntention(h.intention, it)) {
-      h.intention = it; h.etape = 0; h.pause = 0; h.chemin = []; h.aCalculer = it.vers.length > 0; h.vise = it.suit ? it.vers[0] ?? null : null;
+      if (h.intention?.tournee) h.laissee = { it: h.intention, etape: h.etape };
+      h.etape = it.tournee && h.laissee && memeIntention(h.laissee.it, it) ? h.laissee.etape : 0;
+      h.intention = it; h.pause = 0; h.chemin = []; h.aCalculer = it.vers.length > 0; h.vise = it.suit ? it.vers[0] ?? null : null;
     }
     h.intention.raison = it.raison;
     // Quelqu'un qu'on suit : la marche le suit (personne d'autre ne touche au chemin).

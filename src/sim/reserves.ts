@@ -7,6 +7,7 @@ import type { Monde } from './monde';
 import type { BatimentPose } from './terrain';
 import { caserneDe, siegeDe } from './lieux';
 import { planDeCaserne } from './caserne';
+import { aPortee } from './vue';
 
 export interface Reserve {
   /** (Le coffre d'un camp est dehors, près du feu : pas de bâtiment.) */
@@ -48,6 +49,5 @@ export const gardeUneReserve = (m: Monde, b: BatimentPose): boolean => reserves(
 
 /** La réserve devant soi. */
 export function reserveIci(m: Monde): Reserve | null {
-  const j = m.joueur;
-  return reserves(m).find((r) => Math.hypot(r.point[0] - j.x, r.point[1] - j.y) < 0.4) ?? null;
+  return reserves(m).find((r) => aPortee(m, r.point, 0.4)) ?? null;
 }

@@ -194,3 +194,9 @@
   - **Bug corrigé** : l'étal du joueur n'était jamais « ouvert » pour les PNJ ; personne n'y venait. Et entre deux étals côte à côte, tout le monde allait au premier de la liste : maintenant, au marchand qui a le plus d'or.
   - **Le trône** : être l'enfant du roi valait 2 points (deux fois l'amitié de toute la cour) : un joueur adoré de tous perdait toujours (2,4 contre 3,7). Ramené à 0,5 (le conjoint 0,25) : « un atout, pas un droit ». Vérifié : élu, le joueur a le trésor, ses ordres, et règne.
   - **Rejoué** (joueurs automatiques) : bandit → chef de bande, sa part comprise ; chevalier → roi (la place donnée, un coup de pouce le soir du vote) ; marchand.
+- **Les retours sur la v0.3 (24/12)**. **R (utilisateur)** : vingt notes en jouant ; puis « Lancer les corrections » (l'ardoise ouverte toute la journée comprise). **Fait** :
+  - **Bouger, toucher** : les sols bâtis valent une route (on perdait 40 % en entrant) ; **rien à travers un mur**, une seule règle (`aPortee`) : parler, frapper et voler ne vérifiaient pas les murs non plus.
+  - **Les gens** : la bulle dit le geste ; dorée quand on s'occupe de toi, avec l'effet. **Bug trouvé** : après une discussion, un PNJ recommençait sa tournée au début ; il la reprend. **Bug trouvé** : qui rentrait se coucher comptait déjà comme endormi (💤 en marchant, aveugle et sourd) ; il « va se coucher », éveillé.
+  - **Les menus** : le cadre reste sur l'objet qu'on vend ou qu'on pose (épuisé, E ne fait plus rien : on ne vend pas le suivant par erreur) ; « bas » va à la ligne du dessous ; copier la graine (pause) ; un cadenas sur les portes fermées ; « −3 💤 » à chaque objet.
+  - **L'ardoise** : les commandes toute la journée (7 h-23 h) ; les places et les maisons à la louée.
+  - **Mesuré** (12 jours, deux îles, avant et après) : pas de mort de faim, les étals et l'or comme avant, aux variations habituelles près.

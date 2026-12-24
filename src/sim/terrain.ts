@@ -468,7 +468,8 @@ export function vitesseSur(t: Terrain, x: number, y: number): number {
     case Sol.Sentier: return REGLAGES.vitesseChemins.sentier;
     case Sol.Chemin: return REGLAGES.vitesseChemins.chemin;
     // Le pont et la place du marché comptent comme une route (après les tests, déc. 2026).
-    case Sol.Route: case Sol.Pont: case Sol.Place: return REGLAGES.vitesseChemins.route;
+    // Les sols bâtis aussi (24/12 : « on est lent dans les maisons ») : le plancher, les portes, le quai.
+    case Sol.Route: case Sol.Pont: case Sol.Place: case Sol.SolBat: case Sol.PorteBat: case Sol.PorteMur: case Sol.Quai: return REGLAGES.vitesseChemins.route;
     default: return 1;
   }
 }

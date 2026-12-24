@@ -23,6 +23,9 @@ const POLICE = 'DejaVu Sans, sans-serif';
 /** Un montant en œufs d'or (décidé : un œuf ne se coupe pas ; les grands nombres avec une espace : 12 500). */
 export const oeufs = (n: number): string => `${Math.floor(n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} œuf${n >= 2 ? 's' : ''} d'or`;
 
+/** Ce qu'est une ligne, sans ses nombres (sa colonne, son nom) : le panneau redessiné, le cadre reste sur elle. */
+const cleDe = (x: number, texte: string): string => `${x}|${texte.split(/ [×·(]/)[0].replace(/[\d\s]/g, '')}`;
+
 /** Le panneau d'échange : à gauche ce que la boutique vend, à droite ce qu'on peut lui vendre. Clic : 1 ; Maj + clic : 10. */
 export class PanneauEchange {
   private c: Phaser.GameObjects.Container;
@@ -40,9 +43,9 @@ export class PanneauEchange {
     this.c.add(s.add.text(x0 + W - 16, y0 + 14, `ta bourse : 🥚 ${oeufs(m.joueur.fiche.bourse)}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(1, 0));
     this.c.add(s.add.text(x0 + 16, y0 + 44, 'Acheter (E ou clic : 1 · Maj : 10)', { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
     this.c.add(s.add.text(x0 + W / 2 + 8, y0 + 44, 'Vendre (ce que la boutique achète)', { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
-    const ligne = (x: number, y: number, texte: string, ok: boolean, action: (n: number) => void) => {
+    const ligne = (x: number, y: number, texte: string, ok: boolean, action: (n: number) => void) => { // (Grisée, elle se choisit encore : elle dit pourquoi.)
       const t = s.add.text(x, y, texte, { fontFamily: POLICE, fontSize: '14px', color: ok ? '#ffffff' : '#7d7466', backgroundColor: ok ? '#3d3022' : undefined, padding: { x: 6, y: 3 } });
-      if (ok) t.setInteractive({ useHandCursor: true }).on('pointerdown', (p: Phaser.Input.Pointer) => { action(p.event.shiftKey ? 10 : 1); this.dessiner(); });
+      t.setData('cle', cleDe(x, texte)).setInteractive({ useHandCursor: true }).on('pointerdown', (p: Phaser.Input.Pointer) => { action(p.event.shiftKey ? 10 : 1); this.dessiner(); });
       this.c.add(t);
     };
     // Ce que la boutique vend.
@@ -105,7 +108,7 @@ export class PanneauContenant {
     else this.c.add(s.add.text(x0 + 16, y0 + 40, ct.aMoi ? 'C\'est à toi : prends et pose ce que tu veux (E ou clic : 1, l\'or par 10 · Maj : tout).' : "⚠ Ce n'est pas à toi : y prendre est un vol (si on te voit, on le saura).", { fontFamily: POLICE, fontSize: '13px', color: ct.aMoi ? '#c9b98f' : '#ff9a8a' }));
     const ligne = (x: number, y: number, texte: string, ok: boolean, action: (tout: boolean) => string) => {
       const t = s.add.text(x, y, texte, { fontFamily: POLICE, fontSize: '14px', color: ok ? '#ffffff' : '#7d7466', backgroundColor: ok ? '#3d3022' : undefined, padding: { x: 6, y: 3 } });
-      if (ok) t.setInteractive({ useHandCursor: true }).on('pointerdown', (p: Phaser.Input.Pointer) => { this.dire(action(p.event.shiftKey)); this.dessiner(); });
+      if (ok) t.setData('cle', cleDe(x, texte)).setInteractive({ useHandCursor: true }).on('pointerdown', (p: Phaser.Input.Pointer) => { this.dire(action(p.event.shiftKey)); this.dessiner(); });
       this.c.add(t);
     };
     const ag = ct.agrandir?.();
@@ -147,7 +150,8 @@ export class PanneauContenant {
   }
 }
 
-/** L'ardoise de la taverne : les commandes, les places, les maisons. On la lit toute la journée ; on prend à la louée (7 h-8 h). */
+/** L'ardoise de la taverne : les commandes, les places, les maisons. On la lit toute la journée ; les commandes se prennent tant que la taverne
+ *  est ouverte, les places et les maisons à la louée (7 h-8 h). */
 export class PanneauArdoise {
   private c: Phaser.GameObjects.Container;
   constructor(private s: Phaser.Scene, private m: Monde, readonly royaume: string, private dire: (t: string) => void, private commercer: (() => void) | null, private lit: (() => void) | null = null) {
@@ -170,7 +174,7 @@ export class PanneauArdoise {
     this.c.add(s.add.text(x0 + W - 16, y0 + 14, `ta bourse : 🥚 ${oeufs(m.joueur.fiche.bourse)}`, { fontFamily: POLICE, fontSize: '14px', color: '#fff' }).setOrigin(1, 0));
     // Comment ça marche, en une ligne (après les tests de déc. 2026 : « pas clair comment c'est censé fonctionner »).
     this.c.add(s.add.text(x0 + 16, y0 + 40, m.poule.cherchee === this.royaume ? '🐔 Le roi cherche sa poule : qui la lui rendra fera un haut fait.'
-      : `Comment ça marche : on prend une commande ou une place ${estLaLouee(m.horloge) ? 'maintenant (c\'est la louée)' : 'à la louée, chaque matin de 7 h à 8 h'}, en cliquant dessus. Une commande : on récolte, puis on livre à la boutique (E : commercer → livrer) ; on est payé à la livraison.`,
+      : `Une commande se prend toute la journée ; une place, une maison, ${estLaLouee(m.horloge) ? 'maintenant (c\'est la louée)' : 'à la louée, de 7 h à 8 h'}. Une commande : on récolte, puis on livre à la boutique (E : commercer → livrer) ; on est payé à la livraison.`,
       { fontFamily: POLICE, fontSize: '12px', color: '#d8d0bd', wordWrap: { width: W - 32 } }));
     // Une carte par ligne : ce que c'est, ce qu'on y gagne, ce qu'il faut, et pourquoi ce n'est pas possible maintenant.
     const carte = (x: number, y: number, a: Parameters<typeof expliquer>[1], action: () => string, largeur: number): number => {

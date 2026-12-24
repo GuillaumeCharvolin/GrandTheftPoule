@@ -4,7 +4,7 @@
 // sans qu'on le sache. On les lance par F2 puis L (la liste), ou par l'adresse `?scenario=…`.
 import { CAMPS_DE_LA_CARTE, siegeDe, taverneDe } from './lieux';
 import { reserves } from './reserves';
-import { petiteCommande, prendreCommandeJoueur } from './ardoise';
+import { lacherLaCommande, petiteCommande, prendreCommandeJoueur } from './ardoise';
 import { quiChoisit } from './societe/places';
 import { empechement, lireArdoise, livrerJoueur, moi, poserSonEtal, prendreSurArdoise, reperesDuRole, sonEtal } from './joueur';
 import { annonces } from './societe';
@@ -15,7 +15,7 @@ import type { Habitant } from './habitants';
 import { auCran, avancerGeste, pousserGoupille, type Geste } from './geste';
 import { interrompre, unPas, type Monde } from './monde';
 import { ajouter, compter, nouveauSac, OBJETS, retirer } from './objets';
-import { demanderAManger, ecouter } from './dialogue';
+import { demanderAManger, ecouter, finEcoute } from './dialogue';
 import { acte, souvenirsDe } from './relations';
 import { subir } from './loi';
 import { personne } from './societe';
@@ -27,13 +27,13 @@ import { dePersonne, deReserve, poserDans, prendreDans } from './contenants';
 import { devenir, ordresPour } from './ordres';
 import { depotDeLaPoule, donner } from './poule';
 import { REGLAGES } from './reglages';
-import { donnerPlaceAuJoueur, placeDeChevalier, quitterSaPlace } from './societe';
+import { donnerPlaceAuJoueur, placeDeChevalier, quitterSaPlace, TAVERNES } from './societe';
 import { batir, projetsDuRoi } from './societe/pouvoir';
 import { commencerTournees, leverIci, portesDuJoueur } from './societe/intendance';
 import { lireHeure } from './temps';
 import { pointPraticable, trouverChemin } from './chemins';
 import { monstresDe, sortirUnMonstre } from './monstres';
-import { porteeIci } from './vue';
+import { porteeIci, versOu } from './vue';
 import { auMatin, cachotDe, enCellule } from './cachot';
 import { ici } from './ici';
 
@@ -545,6 +545,52 @@ export const SCENARIOS: Scenario[] = [
     ],
     preparer: (m) => { jusqua(m, 1, 10); m.joueur.x = 50; m.joueur.y = 11.2; m.joueur.enHaut = null; return null; },
     promet: { quoi: "on va à pied de la ville jusqu'à l'entrée", heures: 1, vrai: (m) => !!trouverChemin(m.navigation, [52, 17.6], [50, 10.6]) },
+  },
+  {
+    id: 'ardoise-midi', titre: "L'ardoise toute la journée, et les maisons", systeme: 'commandes-chantiers.md',
+    observer: [
+      "Il est 14 h, tu es à la taverne des plaines. E : l'ardoise. Une commande se prend maintenant (avant : seulement de 7 h à 8 h) ; une place, une maison, attendent la louée.",
+      "Dedans, tu marches aussi vite que sur la place. Derrière le mur, l'ardoise et les gens ne répondent plus : il faut entrer.",
+      "Autour, un cadenas 🔒 dit quelles portes sont fermées à clé. Au-dessus des gens : « coupe du bois », « moud le blé »…",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 14);
+      const b = m.terrain.batiments.find((x) => x.ref === TAVERNES.plaines)!;
+      m.joueur.x = b.x; m.joueur.y = b.y; m.joueur.enHaut = null;
+      const libres = m.societe.ardoise.commandes.filter((c) => c.royaume === 'plaines');
+      // (S'il n'en reste pas une de libre, celui qui l'avait prise la rend.)
+      if (libres.length && libres.every((c) => c.preneur)) { const h = m.habitants.find((x) => x.p.id === libres[0].preneur); if (h) lacherLaCommande(m.societe.ardoise, h); }
+      return null;
+    },
+    promet: { quoi: "une commande se prend l'après-midi", heures: 2, vrai: (m) => {
+      const c = lireArdoise(m, 'plaines').commandes.find((x) => !x.preneur);
+      if (c) prendreSurArdoise(m, c);
+      return m.societe.ardoise.commandes.some((x) => x.preneur === 'joueur');
+    } },
+  },
+  {
+    id: 'garde-ronde', titre: 'Parler à un garde en ronde : il reprend sa ronde où il en était', systeme: 'gens.md',
+    observer: [
+      "Un garde fait sa ronde, à côté de toi. Parle-lui (E) : sa bulle devient dorée, et dit ce que ça change (« il t'apprécie un peu plus »).",
+      "Ferme la discussion : il repart vers la suite de sa ronde (avant : il la recommençait depuis le début).",
+      "Reste jusqu'à la nuit : il « va se coucher » 🌙 (éveillé : il voit, on lui parle), et ne dort 💤 qu'une fois dans son lit.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 9);
+      const enRonde = () => vivant(m, (x) => estGarde(x.p) && x.intention?.sorte === 'tournee' && x.etape >= 2 && x.chemin.length > 0);
+      while (!enRonde() && m.horloge.t < D * 0.7) unPas(m, 1);
+      const h = enRonde()!;
+      // Un peu plus loin sur son chemin : il vient vers toi.
+      const la = h.chemin.find((p) => Math.hypot(p[0] - h.x, p[1] - h.y) > 1) ?? h.chemin.at(-1)!;
+      aCote(m, { x: la[0], y: la[1] }); m.joueur.regard = versOu(m.joueur.regard, h.x - m.joueur.x, h.y - m.joueur.y);
+      return { h, etape: h.etape };
+    },
+    promet: { quoi: 'après la discussion, il reprend sa ronde au même point', heures: 1, vrai: (m, { h, etape }) => {
+      const point = h.etape; aCote(m, h);
+      if (point < etape || ecouter(m, h)) return false;
+      unPas(m, 1); finEcoute(h); unPas(m, 1);
+      return h.intention?.sorte === 'tournee' && h.etape === point;
+    } },
   },
   {
     id: 'etal-joueur', titre: "Ton étal : le poser où tu veux, des clients viennent, le replier", systeme: 'economie.md',

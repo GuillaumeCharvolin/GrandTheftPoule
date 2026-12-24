@@ -81,6 +81,7 @@ export const REGLAGES = {
     /** Le garde sans épée va en reprendre une à l'armurerie. */ armurerie: [6, 21],
     /** Vendre ce qui encombre son sac. */ vendreLEncombrant: [8, 19],
     /** Acheter à manger quand la faim presse ; ou, le soir, s'il n'en reste presque plus. */ acheterAManger: [7, 20], provisionsDuSoir: [18, 21],
+    /** Prendre une commande sur l'ardoise (la taverne est ouverte). */ ardoise: [7, 23],
     /** Le repas de midi. */ midi: [12, 13],
     /** Les heures qui comptent pour sa part du coffre commun (le trésor, le camp), hors du repas de midi. */ service: [8, 18],
     /** Prendre sa part au coffre commun (et y déposer sa récolte, son butin). */ prendreSaPart: [18, 21],

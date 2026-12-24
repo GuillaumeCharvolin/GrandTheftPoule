@@ -91,6 +91,7 @@ graph LR
 | Monstres → Loi | un monstre assomme (ne tue pas) qui passe près de son antre ; qui le voit court prévenir un garde, une fois, puis se remet au travail ; le garde vient le tuer ; les gens d'armes et les nobles armés l'attaquent eux-mêmes ; à l'aube, ils rentrent | scénario `monstre` |
 | Monstres → Économie | frapper un monstre use l'épée ; l'armurerie en redonne (aux gardes et aux nobles) | scénario `monstre` |
 | Économie → Monde (les marchands) | tout marchand choisit sa place de marché : ce qu'elle rapporte, les prix, le temps de marche, le danger de la route ; il emporte toute sa marchandise ; il rentre le soir ; jamais chez l'ennemi | `lot-v03`, scénarios `marchand-choisit`, `marchand-libre` |
+| Monde → Joueur (les murs) | rien ne se touche à travers un mur : gens (parler, frapper, voler), boutiques, coffres, réserves, ardoise (`vue.aPortee`) | `retours` |
 | Joueur → Économie (son étal) | posé où il veut, ouvert quand il s'y tient ; les clients vont au marchand le plus riche de la place | `lot-v03`, scénario `etal-joueur`, route `etal` |
 | Économie → Chantiers (l'étal qui part) | un marchand qui part emporte les matières que la ville attendait : c'est le danger de la route qui retient un marchand bien fourni | `chantiers` |
 | Économie → Pouvoir (escorte) | le marchand chargé paie un garde en main propre ; le garde le suit jusqu'au marché ; le capitaine fixe combien de gardes escortent ; un garde près de l'embuscade fait renoncer le chef, sinon il se bat | scénario `marchand-libre`, `ordres` |

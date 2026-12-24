@@ -393,17 +393,26 @@ export class HudScene extends Phaser.Scene {
   /** Le jeu est-il en pause ? (le monde s'arrête) */
   get enPause(): boolean { return !!this.pause; }
   private pause?: PanneauChoix;
+  private copierLaGraine(): void {
+    const g = `${this.monde.graine}`, non = () => this.dire(`Le navigateur refuse de copier : la graine est ${g}.`);
+    if (!navigator.clipboard) { non(); return; }
+    navigator.clipboard.writeText(g).then(() => this.dire(`Graine ${g} copiée.`), non);
+  }
   private basculerPause(): void {
     if (this.pause) { this.pause.fermer(); this.pause = undefined; return; }
     this.fermerPanneaux();
-    this.pause = new PanneauChoix(this, '⏸ Pause', `Le monde est arrêté. P ou Échap : reprendre.${this.monde.graine !== undefined ? ` · Ta partie : graine ${this.monde.graine}.` : ''}`, [
+    this.pause = new PanneauChoix(this, '⏸ Pause', `Le monde est arrêté. P ou Échap : reprendre.${this.monde.graine !== undefined ? `\nTa partie : graine ${this.monde.graine} (la rejouer : ajoute ?nouvelle&graine=${this.monde.graine} à l'adresse du jeu ; ça remplace ta partie).` : ''}`, [
       { texte: 'Reprendre', faire: () => this.basculerPause() },
+      ...(this.monde.graine === undefined ? [] : [{ texte: `Copier la graine (${this.monde.graine})`, faire: () => this.copierLaGraine() }]),
       { texte: "Recommencer la journée (depuis l'aube)", faire: () => { if (window.location.search) window.location.search = ''; else window.location.reload(); } },
       { texte: 'Nouvelle partie', faire: () => { void effacerSauvegarde().then(() => { window.location.search = '?nouvelle'; }); } },
     ]);
   }
   // ─── Le choix au clavier dans les panneaux (décidé : les flèches choisissent, E valide, Échap ferme) ───
   private focus = 0;
+  /** L'élément choisi, ce qu'il est (`cle`) et où il était : le panneau redessiné, on le retrouve. `perdu` : il n'y est plus (tout vendu), E ne fait
+   *  rien tant qu'on n'a pas choisi autre chose. */
+  private choisi: { o: Phaser.GameObjects.GameObject; cle?: string; x: number; y: number; perdu?: boolean } | null = null;
   private dernierPanneau: Phaser.GameObjects.Container | null = null;
   private cadreFocus!: Phaser.GameObjects.Graphics;
   /** Le panneau qui reçoit le clavier (le plus « au-dessus » : une question, la pause, puis les autres) ; pas le carnet. */
@@ -416,7 +425,7 @@ export class HudScene extends Phaser.Scene {
   private elementsDuPanneau(): Phaser.GameObjects.GameObject[] {
     const c = this.panneauActif();
     if (!c) return [];
-    if (c !== this.dernierPanneau) { this.dernierPanneau = c; this.focus = 0; }
+    if (c !== this.dernierPanneau) { this.dernierPanneau = c; this.focus = 0; this.choisi = null; }
     const tous: (Phaser.GameObjects.GameObject & { getBounds: () => Phaser.Geom.Rectangle })[] = [];
     const parcourir = (o: Phaser.GameObjects.GameObject) => {
       if (o instanceof Phaser.GameObjects.Container) o.list.forEach(parcourir);
@@ -424,38 +433,64 @@ export class HudScene extends Phaser.Scene {
     };
     parcourir(c);
     const b = (o: { getBounds: () => Phaser.Geom.Rectangle }) => o.getBounds();
-    return tous.sort((a, z) => (Math.abs(b(a).y - b(z).y) > 6 ? b(a).y - b(z).y : b(a).x - b(z).x));
+    tous.sort((a, z) => (Math.abs(b(a).y - b(z).y) > 6 ? b(a).y - b(z).y : b(a).x - b(z).x));
+    this.retrouver(tous);
+    return tous;
+  }
+  /** Garder le choix sur la même chose quand le panneau se redessine (24/12 : « la sélection part dans tous les sens »). */
+  private retrouver(els: (Phaser.GameObjects.GameObject & { getBounds: () => Phaser.Geom.Rectangle })[]): void {
+    const ch = this.choisi;
+    if (!els.length) return;
+    if (ch && els[this.focus] !== ch.o) {
+      let i = els.indexOf(ch.o as never);
+      if (i < 0 && ch.cle) i = els.findIndex((o) => o.getData('cle') === ch.cle);
+      if (i >= 0) ch.perdu = false;
+      else {
+        ch.perdu = !!ch.cle;
+        const loin = (o: (typeof els)[number]) => { const r = o.getBounds(); return Math.hypot(r.x - ch.x, r.y - ch.y); };
+        i = els.reduce((k, o, n) => (loin(o) < loin(els[k]) ? n : k), 0);
+      }
+      this.focus = i;
+      if (ch.perdu) return;
+    }
+    this.focus = Math.min(this.focus, els.length - 1);
+    this.retenir(els[this.focus]);
+  }
+  private retenir(o: Phaser.GameObjects.GameObject & { getBounds: () => Phaser.Geom.Rectangle }): void {
+    const r = o.getBounds();
+    this.choisi = { o, cle: o.getData('cle') as string | undefined, x: r.x, y: r.y };
   }
   /** Les flèches : passer à l'élément voisin dans cette direction (le plus proche, dans l'axe d'abord). */
   private bougerFocus(d: [number, number]): void {
     if (this.sommeil && !this.choix && !this.pause) { if (d[0]) this.sommeil.changer(d[0]); return; }
     const els = this.elementsDuPanneau() as (Phaser.GameObjects.GameObject & { getBounds: () => Phaser.Geom.Rectangle })[];
     if (!els.length) return;
-    this.focus = Math.min(this.focus, els.length - 1);
+    if (this.choisi?.perdu) { this.retenir(els[this.focus]); return; }
     const de = els[this.focus].getBounds();
     let best = this.focus, score = Infinity;
     els.forEach((o, i) => {
       if (i === this.focus) return;
-      const r = o.getBounds(), dx = r.centerX - de.centerX, dy = r.centerY - de.centerY, avant = dx * d[0] + dy * d[1], cote = Math.abs(dx * d[1] - dy * d[0]);
+      const r = o.getBounds(), avant = (r.centerX - de.centerX) * d[0] + (r.centerY - de.centerY) * d[1];
+      // De côté : l'écart entre les deux cadres, pas entre leurs milieux (24/12 : une ligne plus longue paraissait « à côté », et bas la sautait).
+      const cote = d[0] ? Math.max(0, r.top - de.bottom, de.top - r.bottom) : Math.max(0, r.left - de.right, de.left - r.right);
       if (avant <= 2) return;
       const sc = avant + 3 * cote;
       if (sc < score) { score = sc; best = i; }
     });
-    this.focus = best;
+    this.focus = best; this.retenir(els[best]);
   }
   /** E : valider l'élément choisi (Maj + E : comme Maj + clic, « tout »). */
   valider(maj = false): void {
     if (this.sommeil && !this.choix && !this.pause) { this.sommeil.valider(); return; }
     const els = this.elementsDuPanneau();
     const o = els[Math.min(this.focus, els.length - 1)];
-    if (o) o.emit('pointerdown', { event: { shiftKey: maj } });
+    if (o && !this.choisi?.perdu) o.emit('pointerdown', { event: { shiftKey: maj } });
   }
   /** Le cadre autour de l'élément choisi. */
   private dessinerFocus(): void {
     this.cadreFocus.clear();
     const els = this.elementsDuPanneau() as (Phaser.GameObjects.GameObject & { getBounds: () => Phaser.Geom.Rectangle })[];
-    if (!els.length) return;
-    this.focus = Math.min(this.focus, els.length - 1);
+    if (!els.length || this.choisi?.perdu) return;
     const r = els[this.focus].getBounds();
     this.cadreFocus.lineStyle(3, 0xf2c94c, 1).strokeRect(r.x - 3, r.y - 2, r.width + 6, r.height + 4);
   }

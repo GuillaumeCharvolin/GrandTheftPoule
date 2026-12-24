@@ -9,7 +9,9 @@ import { ROYAUMES_DE_LA_CARTE } from '../sim/lieux';
 import { charger, sauver } from '../sim/sauvegarde';
 import { ecrireSauvegarde, lireSauvegarde } from './stockage';
 import { reserves } from '../sim/reserves';
-import { crocheter, utiliserDepot, lirePanneau, monterOuDescendre, poserSonEtal, surLaCible } from '../sim/joueur';
+import { crocheter, utiliserDepot, lirePanneau, monterOuDescendre, porteFermee, poserSonEtal, surLaCible } from '../sim/joueur';
+import { ceQuOnVoit } from '../sim/cerveau';
+import { pronom } from '../sim/mots';
 import { ageDe, leverIci } from '../sim/societe';
 
 import { ici } from '../sim/ici';
@@ -155,6 +157,26 @@ export class IleScene extends Phaser.Scene {
     this.avant = { bourse: this.monde.joueur.fiche.bourse, pv: this.monde.joueur.fiche.pv };
   }
 
+  /** La bulle de qui s'occupe de toi est dorée, les autres blanches (on ne change la couleur que quand il le faut : le texte se redessine). */
+  private teinter(b: Phaser.GameObjects.Text, avecToi: boolean): void {
+    if ((b.getData('avecToi') ?? false) === avecToi) return;
+    b.setData('avecToi', avecToi).setBackgroundColor(avecToi ? '#f2c94c' : '#ffffffee');
+  }
+  /** Un cadenas sur les portes fermées à clé, près de toi (relu une fois par seconde). */
+  private cadenas = new Map<string, Phaser.GameObjects.Text>();
+  private cadenasLu = -Infinity;
+  private majCadenas(): void {
+    if (this.time.now - this.cadenasLu < 1000) return;
+    this.cadenasLu = this.time.now;
+    const m = this.monde, d = REGLAGES.portee.grande;
+    for (const b of m.terrain.batiments) {
+      if (!b.ref) continue;
+      const ferme = Math.hypot(b.porte[0] - m.joueur.x, b.porte[1] - m.joueur.y) < d && porteFermee(m, b);
+      let t = this.cadenas.get(b.ref);
+      if (ferme && !t) { t = this.add.text(b.porte[0] * PXU, b.porte[1] * PXU, '🔒', { fontSize: '13px' }).setOrigin(0.5).setDepth(6); this.cadenas.set(b.ref, t); }
+      t?.setVisible(ferme);
+    }
+  }
   /** Un texte qui monte et s'efface (décidé : comme le MVP, « +6 or, −2 PV », les cœurs). */
   private flotter(x: number, y: number, texte: string, couleur = '#ffffff'): void {
     const t = this.add.text(x * PXU, y * PXU - 0.05 * PXU, texte, { fontFamily: 'DejaVu Sans, sans-serif', fontSize: '15px', fontStyle: 'bold', color: couleur, stroke: '#2b2116', strokeThickness: 3 })
@@ -296,6 +318,7 @@ export class IleScene extends Phaser.Scene {
     this.vues.clear();
     const montrerVues = triche && m.triche.vues;
     this.tombes.clear();
+    this.majCadenas();
     // Les étals des marchands (le tien aussi), là où ils sont posés en ce moment.
     const poses = this.monde.economie.boutiques.filter((b) => b.marche);
     for (const [id, t] of this.etals) if (!poses.some((b) => b.id === id)) { t.destroy(); this.etals.delete(id); }
@@ -363,15 +386,20 @@ export class IleScene extends Phaser.Scene {
         const autre = x.a === h.p.id ? x.b : x.a, o = m.habitants.find((q) => q.p.id === autre);
         const avec = autre === 'joueur' ? 'toi' : o?.p.prenom ?? '…';
         const [icone, verbe] = x.sorte === 'boivent' ? ['🍻', 'trinque avec'] : x.sorte === 'disputent' ? ['💢', 'se dispute avec'] : ['💬', 'bavarde avec'];
-        bulle.setText(`${icone} ${h.p.prenom} ${verbe} ${avec}`).setPosition(px, py - 0.05 * PXU).setVisible(true).setScale(1 / Math.max(0.6, this.cameras.main.zoom));
+        // (Avec toi : une bulle dorée, et ce que ça change ; 24/12.)
+        const effet = autre !== 'joueur' || !x.effet ? '' : x.effet > 0 ? `\n❤ ${pronom(h.p)} t'apprécie un peu plus` : `\n💔 ${pronom(h.p)} t'apprécie moins`;
+        this.teinter(bulle, autre === 'joueur');
+        bulle.setText(`${icone} ${h.p.prenom} ${verbe} ${avec}${effet}`).setPosition(px, py - 0.05 * PXU).setVisible(true).setScale(1 / Math.max(0.6, this.cameras.main.zoom));
         continue;
       }
       // Un garde en hauteur (une tour, un guet) : un signe au-dessus de lui (après les tests, déc. 2026).
       const enHaut = estGarde(h.p) && m.terrain.pointsDeVue.some((q) => Math.hypot(q.x - h.x, q.y - h.y) < 0.6) ? '🔭 ' : '';
+      this.teinter(bulle, it?.sorte === 'ecoute');
       if ((proche || triche || h === this.suivi) && it) {
+        const vu = ceQuOnVoit(h);
         // Les prénoms sont toujours affichés (décidé : comme le MVP) ; le plus proche dit aussi ce qu'il fait.
         const poule = (triche && m.economie.pouleChez === h.p.id ? '🐔 ' : '') + enHaut;
-        const texte = poule + (h === lePlusProche || h === this.suivi ? `${it.bulle} ${h.p.prenom} · ${it.activite}` : `${it.bulle} ${h.p.prenom}`);
+        const texte = poule + (h === lePlusProche || h === this.suivi ? `${vu.bulle} ${h.p.prenom} · ${vu.texte}` : `${vu.bulle} ${h.p.prenom}`);
         bulle.setText(texte).setPosition(px, py - 0.05 * PXU).setVisible(true).setScale(1 / Math.max(0.6, this.cameras.main.zoom));
       } else if (enHaut) bulle.setText('🔭').setPosition(px, py - 0.05 * PXU).setVisible(true).setScale(1 / Math.max(0.6, this.cameras.main.zoom));
       else bulle.setVisible(false);

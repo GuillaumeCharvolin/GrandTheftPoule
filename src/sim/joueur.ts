@@ -11,7 +11,7 @@ import { leJoueur, type Present } from './societe/commun';
 import { armeALArmurerie } from './societe/places';
 import { placeIci, toutTient } from './marchands';
 import { ajouter, changerDeSac, compter, meilleurOutil, OBJETS, place, retirer, type IdObjet, type TailleSac } from './objets';
-import { estLaLouee, lireHeure } from './temps';
+import { dans, estLaLouee, lireHeure } from './temps';
 import { noterJournal, voir, voirZone } from './carnet';
 import { acte, type Personne } from './relations';
 import { commencerSerrure } from './geste';
@@ -22,6 +22,7 @@ import { manque as manqueAuChantier, pret as pretChantier, type Chantier } from 
 import type { Habitant } from './habitants';
 import { aUnRoi, caserneDe, endroit, type Endroit } from './lieux';
 import { REGLAGES } from './reglages';
+import { aPortee } from './vue';
 import type { Pt } from './geo';
 import { gardeUneReserve } from './reserves';
 import { foyer, saBoutique, travailleDans } from './propriete';
@@ -59,7 +60,7 @@ export function boutiqueProche(m: Monde): Boutique | null {
     const dd = Math.hypot(b.point[0] - m.joueur.x, b.point[1] - m.joueur.y);
     // Un banni ne commerce plus dans le royaume (décidé).
     // (L'armurerie de la caserne est au capitaine : on n'y commerce pas, décidé après les tests de la V2.)
-    if (dd < d && ouverte(b) && !b.armurerie && !estBanni(m, b.royaume)) { d = dd; best = b; }
+    if (dd < d && ouverte(b) && !b.armurerie && !estBanni(m, b.royaume) && aPortee(m, b.point, d)) { d = dd; best = b; }
   }
   return best;
 }
@@ -69,7 +70,7 @@ export function boutiqueFermeeProche(m: Monde): Boutique | null {
   let best: Boutique | null = null, d = REGLAGES.porteeAction + 0.3;
   for (const b of m.economie.boutiques) {
     const dd = Math.hypot(b.point[0] - m.joueur.x, b.point[1] - m.joueur.y);
-    if (dd < d && !ouverte(b) && !b.armurerie && !b.etalDuJoueur) { d = dd; best = b; }
+    if (dd < d && !ouverte(b) && !b.armurerie && !b.etalDuJoueur && aPortee(m, b.point, d)) { d = dd; best = b; }
   }
   return best;
 }
@@ -90,7 +91,7 @@ export function recolteIci(m: Monde): IdObjet | null {
   for (const h of m.habitants) {
     const id = RECOLTE[h.p.role]?.[0];
     if (!id || h.fiche.mort || h.p.role === 'journalier' || !h.travail || h.travail.facon !== 'lieu') continue;
-    if (Math.hypot(h.travail.points[0][0] - j.x, h.travail.points[0][1] - j.y) < REGLAGES.economie.recolteAutour) return id;
+    if (aPortee(m, h.travail.points[0], REGLAGES.economie.recolteAutour)) return id;
   }
   return null;
 }
@@ -139,13 +140,15 @@ export const nomObjet = (id: IdObjet) => OBJETS[id];
 
 // ─── La taverne, l'ardoise, la louée ───
 
+/** Dans ce bâtiment, ou devant sa porte (pas derrière son mur). */
+const dansOuDevant = (m: Monde, b: BatimentPose): boolean => dansBat(b, m.joueur.x, m.joueur.y) || aPortee(m, b.porte, 0.5);
+
 /** La taverne où l'on est (dedans, ou devant la porte) : son royaume. */
 export function taverneIci(m: Monde): string | null {
   for (const [royaume, ref] of Object.entries(TAVERNES)) {
     const b = m.terrain.batiments.find((x) => x.ref === ref);
     if (!b) continue;
-    const { x, y } = m.joueur;
-    if ((Math.abs(x - b.x) <= b.w / 2 + 0.1 && Math.abs(y - b.y) <= b.h / 2 + 0.1) || Math.hypot(x - b.porte[0], y - b.porte[1]) < 0.5) return royaume;
+    if (dansOuDevant(m, b)) return royaume;
   }
   return null;
 }
@@ -196,10 +199,14 @@ export function expliquer(m: Monde, a: Annonce | Commande): { titre: string; gai
 }
 const oeufs = (n: number): string => `${n} œuf${n > 1 ? 's' : ''} d'or`;
 
+/** La taverne est-elle ouverte (on y prend une commande sur l'ardoise) ? */
+export const ardoiseOuverte = (m: Monde): boolean => dans(REGLAGES.plages.ardoise, lireHeure(m.horloge).heure);
+
 /** `maintenant` : faux pour savoir si c'est possible en soi (à la prochaine louée), sans regarder l'heure. */
 export function empechement(m: Monde, a: Annonce | Commande, maintenant = true): string | null {
+  // (Une commande se prend tant que la taverne est ouverte ; une place, une maison, à la louée : décidé, 24/12, « le timing est trop serré ».)
+  if ('objet' in a) return a.preneur ? 'déjà prise' : maintenant && !ardoiseOuverte(m) ? `la taverne est fermée (de ${REGLAGES.plages.ardoise[0]} h à ${REGLAGES.plages.ardoise[1]} h)` : null;
   if (maintenant && !estLaLouee(m.horloge)) return 'on prend à la louée, de 7 h à 8 h';
-  if ('objet' in a) return a.preneur ? 'déjà prise' : null;
   // Le marchand part avec de quoi acheter sa première marchandise (la règle des PNJ).
   const capital = a.sorte === 'place' && a.place?.role === 'marchand' ? REGLAGES.vie.capitalMarchand : 0;
   if (m.joueur.fiche.bourse < a.prix + capital) return `il faut ${a.prix + capital} œufs d'or${capital ? ` (dont ${capital} pour ta première marchandise)` : ''}`;
@@ -263,10 +270,9 @@ export function livrerJoueur(m: Monde, c: Commande): number {
 /** Sa maison, si l'on est devant (ou dedans). */
 /** Chez soi, si l'on est devant (ou dedans) : son foyer (sa maison, celle de son conjoint, le logement de sa place : `propriete.ts`). */
 export function maisonIci(m: Monde): string | null {
-  const { x, y } = m.joueur;
   for (const ref of foyer(m)) {
     const b = m.terrain.batiments.find((z) => z.ref === ref);
-    if (b && ((Math.abs(x - b.x) <= b.w / 2 + 0.1 && Math.abs(y - b.y) <= b.h / 2 + 0.1) || Math.hypot(x - b.porte[0], y - b.porte[1]) < 0.5)) return m.societe.maisons.find((z) => z.id === ref)?.nom ?? b.nom;
+    if (b && dansOuDevant(m, b)) return m.societe.maisons.find((z) => z.id === ref)?.nom ?? b.nom;
   }
   return null;
 }
@@ -327,7 +333,7 @@ export function travailIci(m: Monde): { sorte: 'recolte'; id: IdObjet } | { sort
   if (c) return { sorte: 'chantier', c };
   // À son poste dans sa boutique (décidé, l'audit de déc. 2026 : le joueur y est un collègue des PNJ) : on y travaille avec eux.
   const b = saBoutique(m);
-  if (b && aSaPlace(m)) return { sorte: 'boutique', b };
+  if (b && aSaPlace(m) && aPortee(m, m.joueur.place!.point, REGLAGES.vie.porteePlace)) return { sorte: 'boutique', b };
   const id = recolteIci(m);
   return id ? { sorte: 'recolte', id } : null;
 }
@@ -392,7 +398,7 @@ export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: numbe
 
 export function panneauProche(m: Monde): Panneau | null {
   let best: Panneau | null = null, d = REGLAGES.porteeAction + 0.25;
-  for (const p of m.terrain.panneaux) { const dd = Math.hypot(p.x - m.joueur.x, p.y - m.joueur.y); if (dd < d) { d = dd; best = p; } }
+  for (const p of m.terrain.panneaux) { const dd = Math.hypot(p.x - m.joueur.x, p.y - m.joueur.y); if (dd < d && aPortee(m, [p.x, p.y], d)) { d = dd; best = p; } }
   return best;
 }
 
@@ -500,16 +506,16 @@ export function depotIci(m: Monde): Depot | null {
   // Son coffre : au milieu de sa maison.
   if (ma) {
     const b = m.terrain.batiments.find((x) => x.ref === ma.id);
-    if (b && Math.hypot(j.x - b.x, j.y - b.y) < 0.4) return coffreDe(m.economie.depots, ma.id, ma.stade, [b.x, b.y], 'joueur');
+    if (b && aPortee(m, [b.x, b.y], 0.4)) return coffreDe(m.economie.depots, ma.id, ma.stade, [b.x, b.y], 'joueur');
   }
   // Le coffre d'une autre maison (on y est entré) : au milieu de la maison.
-  const b = m.terrain.batiments.find((x) => x.type === 'maison' && x.ref && x.ref !== ma?.id && Math.hypot(j.x - x.x, j.y - x.y) < 0.4);
+  const b = m.terrain.batiments.find((x) => x.type === 'maison' && x.ref && x.ref !== ma?.id && aPortee(m, [x.x, x.y], 0.4));
   const mb = b && m.societe.maisons.find((x) => x.id === b.ref);
   if (b && mb && !mb.fonction) return coffreDe(m.economie.depots, mb.id, mb.stade, [b.x, b.y], mb.proprietaire);
   let best: Depot | null = null, d = 0.5;
   // (Les coffres des maisons sont au milieu de la maison, plus haut ; les autres — les saisies de la caserne — sont là où ils sont posés.
   // Avant l'audit, déc. 2026 : tous les coffres étaient sautés ici, et celui des saisies ne s'ouvrait jamais.)
-  for (const x of m.economie.depots.liste) { if (x.sorte === 'coffre' && x.maison?.startsWith('maison_')) continue; const dd = Math.hypot(x.point[0] - j.x, x.point[1] - j.y); if (dd < d) { d = dd; best = x; } }
+  for (const x of m.economie.depots.liste) { if (x.sorte === 'coffre' && x.maison?.startsWith('maison_')) continue; const dd = Math.hypot(x.point[0] - j.x, x.point[1] - j.y); if (dd < d && aPortee(m, x.point, d)) { d = dd; best = x; } }
   return best;
 }
 /** Ce que E ferait au dépôt qui ne s'ouvre pas comme un contenant (pour l'écran) : un butin à creuser, la poule abandonnée. */
@@ -556,7 +562,7 @@ export function replierSonEtal(m: Monde): string {
   m.economie.boutiques.splice(m.economie.boutiques.indexOf(b), 1);
   return 'Tu replies ton étal : tu peux le poser sur une autre place de marché.';
 }
-export const sonEtalIci = (m: Monde): Boutique | null => { const b = m.economie.boutiques.find((x) => x.etalDuJoueur); return b && Math.hypot(b.point[0] - m.joueur.x, b.point[1] - m.joueur.y) < 0.6 ? b : null; };
+export const sonEtalIci = (m: Monde): Boutique | null => { const b = m.economie.boutiques.find((x) => x.etalDuJoueur); return b && aPortee(m, b.point, 0.6) ? b : null; };
 /** Entrer dans une sous-zone cachée la révèle sur la carte (déc. 2026 : l'information comme ressource). */
 export function decouvrirCachees(m: Monde): void {
   const c = m.joueur.carnet, j = m.joueur;

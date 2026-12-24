@@ -66,7 +66,7 @@ export interface JoueurVu {
 /** Deux personnes qui s'abordent (décidé, 21/12 : la même chose pour tous, le joueur compris) : bavarder, boire ensemble, se disputer ;
  *  ça se voit (une bulle au-dessus d'elles, une heure). */
 export type SorteInteraction = 'bavardent' | 'boivent' | 'disputent';
-export interface Interaction { n: number; a: string; b: string; sorte: SorteInteraction; jusqua: number; ou: Pt }
+export interface Interaction { n: number; a: string; b: string; sorte: SorteInteraction; jusqua: number; ou: Pt; /** Avec le joueur : ce que l'autre pense de lui a changé de… */ effet?: number }
 /** Quelqu'un qui est là (un habitant, ou le joueur) : où, et s'il peut parler (ni endormi, ni assommé ; un prisonnier parle). */
 export type Present = Personne & { x: number; y: number; parle: boolean };
 
@@ -194,13 +194,14 @@ export function lesGens(habitants: Habitant[], t: number, joueur?: Present): Pre
  *  plafond), se disputer éloigne ; ça se voit une heure. Quand un habitant aborde le joueur de lui-même, le joueur le lit en bas de l'écran. */
 export function aborder(soc: Societe, horloge: Horloge, a: Present, b: Present, sorte: SorteInteraction, deLuiMeme = true): void {
   const R = REGLAGES.relations;
+  const autre = a.id === 'joueur' ? b : b.id === 'joueur' ? a : null, avant = autre ? avisDe(soc.relations, autre.id, 'joueur') : 0;
   soc.interactions = soc.interactions.filter((x) => x.a !== a.id && x.b !== a.id && x.a !== b.id && x.b !== b.id);
   soc.interactions.push({ n: soc.prochaineInteraction++, a: a.id, b: b.id, sorte, jusqua: horloge.t + REGLAGES.dureeJournee / 24, ou: [(a.x + b.x) / 2, (a.y + b.y) / 2] });
   for (const [x, y] of [[a, b], [b, a]] as const) {
     if (sorte === 'disputent') acte(soc.relations, x, y, -R.dispute, 'vous vous êtes disputés', 'dispute');
     else seSouvenir(soc.relations, x, y, 'parler', R.parler, sorte === 'boivent' ? 'vous avez trinqué' : 'vous avez bavardé');
   }
-  const autre = a.id === 'joueur' ? b : b.id === 'joueur' ? a : null;
+  if (autre) soc.interactions.at(-1)!.effet = avisDe(soc.relations, autre.id, 'joueur') - avant;
   if (autre && deLuiMeme) soc.evenementsJoueur.push(sorte === 'disputent'
     ? `💢 ${autre.nom} se dispute avec toi (${pourquoiDe(soc.relations, autre.id, 'joueur')}).`
     : sorte === 'boivent' ? `🍻 ${autre.nom} trinque avec toi.` : `💬 ${autre.nom} bavarde avec toi.`);

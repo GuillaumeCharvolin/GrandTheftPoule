@@ -157,7 +157,7 @@ export class PanneauArdoise {
     // Les places tenues où l'on nous préfère encore l'autre : une ligne en tout (une carte par métier déborderait), par celui qui choisit.
     const tenues = lue.annonces.filter((a) => !onMePrefere(m, a)), annonces = lue.annonces.filter((a) => !tenues.includes(a));
     const parQui = new Map<string, string[]>();
-    for (const a of tenues) { const c = quiChoisit(m.societe, m.habitants, a.place!); if (c) { const k = `${c.p.prenom} (${roleEnMots(c.p)})`; parQui.set(k, [...(parQui.get(k) ?? []), a.place!.role]); } }
+    for (const a of tenues) { const eux = quiChoisit(m.societe, m.habitants, a.place!); if (eux.length) { const k = eux.map((c) => `${c.p.prenom} (${roleEnMots(c.p)})`).join(' et '); parQui.set(k, [...(parQui.get(k) ?? []), a.place!.role]); } }
     const jour = lireHeure(m.horloge).jour;
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x23272a, 0.97).setOrigin(0).setStrokeStyle(3, 0x8a6a3e));
     this.c.add(s.add.text(x0 + 16, y0 + 12, "📋 L'ardoise de la taverne", { fontFamily: 'DejaVu Serif, serif', fontSize: '19px', color: '#f3ecd9', fontStyle: 'bold' }));

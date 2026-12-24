@@ -114,7 +114,7 @@ export interface Societe {
 }
 
 /** Qui choisit pour un rôle, et parmi qui (décidé, 24/12 : plus de grades, une seule règle pour tous les rôles). `par` : celui qui choisit ;
- *  sinon, un `vote` de ceux `parmi` qui l'on choisit (la cour, la bande). Un rôle absent d'ici est un métier : le tavernier choisit, parmi tous.
+ *  sinon, un `vote` de ceux `parmi` qui l'on choisit (la cour, la bande). Un rôle absent d'ici est un métier : les taverniers choisissent, parmi tous (sans tavernier, le village vote).
  *  (Dans l'ordre où l'on nomme : le roi d'abord, il choisit son capitaine.) */
 export const CHOIX: Record<string, { par?: string; vote?: string; parmi?: string }> = {
   roi: { vote: 'la cour', parmi: 'chevalier' }, chevalier: { par: 'roi' }, intendant: { par: 'roi' }, capitaine: { par: 'roi', parmi: 'garde' }, garde: { par: 'capitaine' },

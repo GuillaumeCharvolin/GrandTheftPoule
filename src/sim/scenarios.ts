@@ -297,16 +297,16 @@ export const SCENARIOS: Scenario[] = [
     } },
   },
   {
-    id: 'remplacer-metier', titre: 'Prendre un métier déjà pris : le tavernier te préfère', systeme: 'societe.md',
+    id: 'remplacer-metier', titre: 'Prendre un métier déjà pris : les taverniers te préfèrent', systeme: 'societe.md',
     observer: [
-      "Le tavernier des plaines t'apprécie beaucoup. C'est la louée, tu es à la taverne. E : l'ardoise propose des places tenues (« un champ (fermier), tenue par … »).",
-      "Prends-en une : l'ancien la perd, redevient journalier, et en veut au tavernier (le carnet, « Les gens »). Les places où l'on préfère encore l'autre sont en bas, avec qui choisit.",
-      "Les PNJ font pareil à 9 h, et toi aussi tu peux être remplacé, au bout de cinq jours, si le tavernier préfère nettement quelqu'un d'autre.",
+      "Les deux taverniers des plaines (ils choisissent ensemble) t'apprécient beaucoup. C'est la louée, tu es à la taverne. E : l'ardoise propose des places tenues (« un champ (fermier), tenue par … »).",
+      "Prends-en une : l'ancien la perd, redevient journalier, et en veut aux taverniers (le carnet, « Les gens »). Les places où l'on préfère encore l'autre sont en bas, avec qui choisit.",
+      "Les PNJ font pareil à 9 h, et toi aussi tu peux être remplacé, au bout de cinq jours, s'ils préfèrent nettement quelqu'un d'autre.",
     ],
     preparer: (m) => {
       jusqua(m, 2, 7.1);
-      const t = quiChoisit(m.societe, m.habitants, m.societe.places.find((p) => p.role === 'fermier' && p.royaume === 'plaines')!)!, tav = m.societe.placeur.taverne('plaines')!;
-      for (const sorte of ['livrer', 'donner', 'cotoyer'] as const) acte(m.societe.relations, personne(t), moi(m), 60, 'tu lui as rendu de grands services', sorte);
+      const eux = quiChoisit(m.societe, m.habitants, m.societe.places.find((p) => p.role === 'fermier' && p.royaume === 'plaines')!), tav = m.societe.placeur.taverne('plaines')!;
+      for (const t of eux) for (const sorte of ['livrer', 'donner', 'cotoyer'] as const) acte(m.societe.relations, personne(t), moi(m), 60, 'tu lui as rendu de grands services', sorte);
       aCote(m, { x: tav.porte[0], y: tav.porte[1] });
       return null;
     },

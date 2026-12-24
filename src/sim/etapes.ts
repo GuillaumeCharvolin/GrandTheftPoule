@@ -39,7 +39,7 @@ export function prochainesEtapes(m: Monde, n = 3): Etape[] {
   if (!j.place) {
     const pl = toutes.filter((a) => a.sorte === 'place' && !empechement(m, a, false)).sort((a, b) => a.prix - b.prix)[0];
     if (pl) E.push({ titre: `Prendre une place : ${pl.texte}`, comment: `${pl.prix ? `${pl.prix} œufs d'or, ` : ''}à la louée (7 h-8 h, l’ardoise de la taverne, ${pl.royaume === 'hors' ? 'au comptoir' : pl.royaume}). Une place, c’est un travail régulier.` });
-    else E.push({ titre: 'Gagner tes premiers œufs d’or', comment: 'à l’ardoise de la taverne (7 h-8 h), de petites commandes faisables à la main ; ou récolte à la main (E : du bois en forêt, des herbes) et vends à qui en achète. Une place demande souvent un peu d’or ; un métier déjà pris s’obtient en se faisant nettement préférer du tavernier, qui choisit.' });
+    else E.push({ titre: 'Gagner tes premiers œufs d’or', comment: 'à l’ardoise de la taverne (7 h-8 h), de petites commandes faisables à la main ; ou récolte à la main (E : du bois en forêt, des herbes) et vends à qui en achète. Une place demande souvent un peu d’or ; un métier déjà pris s’obtient en se faisant nettement préférer des taverniers, qui choisissent.' });
   }
   // Se loger.
   const mienne = maisonA(m.societe, 'joueur');

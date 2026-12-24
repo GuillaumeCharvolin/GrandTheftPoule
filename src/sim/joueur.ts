@@ -215,7 +215,11 @@ export function empechement(m: Monde, a: Annonce | Commande, maintenant = true):
   if (a.exige === 'une arme' && compter(m.joueur.fiche.sac, 'arme') === 0 && !armeALArmurerie(m.economie, a.royaume)) return "il faut une arme (une épée : la forge du port ; l'armurerie de la caserne n'en a plus)";
   if (!METIERS_DU_JOUEUR.includes(a.place!.role)) return 'pas une place pour toi';
   // Une place tenue : celui qui choisit doit te préférer nettement (la règle des PNJ : être remplacé).
-  if (!onMePrefere(m, a)) { const c = quiChoisit(m.societe, m.habitants, a.place!); return c ? `${c.p.prenom} (${estRoi(c.p) ? 'qui règne ici' : roleEnMots(c.p)}) choisit, et préfère garder ${a.tenue} : fais-toi apprécier de ${pronom(c.p) === 'elle' ? 'elle' : 'lui'}` : "personne pour choisir en ce moment"; }
+  if (!onMePrefere(m, a)) {
+    const eux = quiChoisit(m.societe, m.habitants, a.place!), n = eux.length > 1, c = eux[0];
+    if (!c) return 'personne pour choisir en ce moment';
+    return `${eux.map((x) => x.p.prenom).join(' et ')} (${estRoi(c.p) ? 'qui règne ici' : `${roleEnMots(c.p)}${n ? 's' : ''}`}) choisi${n ? 'ssent' : 't'}, et préfère${n ? 'nt' : ''} garder ${a.tenue} : fais-toi apprécier ${n ? "d'eux" : pronom(c.p) === 'elle' ? "d'elle" : 'de lui'}`;
+  }
   return null;
 }
 

@@ -5,7 +5,7 @@ import { REGLAGES } from '../src/sim/reglages';
 import { ecouter, finEcoute, garderEcoute, parler } from '../src/sim/dialogue';
 import { ouverte, partDe } from '../src/sim/economie';
 import { saBoutique } from '../src/sim/propriete';
-import { donnerPlaceAuJoueur, leMoinsBienVu, perdreSaPlace, quiChoisit, quitterSaPlace } from '../src/sim/societe/places';
+import { choisitLeJoueur, choisitSeul, donnerPlaceAuJoueur, louee, notePour, perdreSaPlace, quiChoisit, quitterSaPlace } from '../src/sim/societe/places';
 import { empechement, lireArdoise, prendreSurArdoise } from '../src/sim/joueur';
 import { dePersonne, poserDans } from '../src/sim/contenants';
 import { ici } from '../src/sim/ici';
@@ -13,6 +13,9 @@ import { ajouter, compter } from '../src/sim/objets';
 import { arreter, saisir } from '../src/sim/loi';
 import { estCapitaine, estGarde } from '../src/sim/capacites';
 import { SCENARIOS } from '../src/sim/scenarios';
+import { acte, avisDe } from '../src/sim/relations';
+import { personne } from '../src/sim/societe';
+import { moi } from '../src/sim/joueur';
 import { tombesDuRoyaume } from '../src/sim/societe/pouvoir';
 
 const D = REGLAGES.dureeJournee, jusqua = (m: Monde, jour: number, h: number) => { while (m.horloge.t < (jour - 1 + h / 24) * D) unPas(m, 1); };
@@ -98,7 +101,7 @@ it('être remplacé, pour tous les métiers : le tavernier choisit ; il ne se re
   jusqua(m, 2, 7.1);
   const roles = lireArdoise(m, 'plaines').annonces.filter((a) => a.tenue).map((a) => a.place!.role);
   expect(roles).toContain('fermier'); expect(roles).toContain('garde');
-  for (const pl of m.societe.places.filter((p) => p.titulaire && !p.camp)) { const c = quiChoisit(m.societe, m.habitants, pl), x = leMoinsBienVu(m.societe, m.habitants, pl.role, pl.royaume, 2); if (c && x && x.pl.id === pl.id) expect(c.p.id).not.toBe(pl.titulaire); }
+  for (const pl of m.societe.places.filter((p) => p.titulaire && !p.camp)) expect(quiChoisit(m.societe, m.habitants, pl).some((h) => h.p.id === pl.titulaire)).toBe(false);
   // Une place tenue de marchand : le joueur la prend, puis on le remplace : plus d'étal à lui.
   const pl = m.societe.places.find((p) => p.role === 'marchand' && p.royaume === 'plaines')!, h = m.habitants.find((x) => x.p.id === pl.titulaire);
   if (h) quitterSaPlace(m.societe, m.habitants, m.economie, m.horloge, h, 'test');
@@ -106,4 +109,32 @@ it('être remplacé, pour tous les métiers : le tavernier choisit ; il ne se re
   expect(m.economie.boutiques.some((b) => b.etalDuJoueur)).toBe(true);
   perdreSaPlace(m.societe, m.habitants, m.economie, m.horloge, pl, 'remplacé'); for (let k = 0; k < 60; k++) unPas(m, 1);
   expect(m.joueur.place).toBeNull(); expect(m.economie.boutiques.some((b) => b.etalDuJoueur)).toBe(false);
+});
+
+it('deux taverniers choisissent ensemble (l’avis moyen) ; le joueur tavernier aussi ; sans tavernier, le village vote', () => {
+  const m = creerMonde(), soc = m.societe, R = soc.relations;
+  jusqua(m, 1, 8.5);
+  const champ = soc.places.find((p) => p.role === 'fermier' && p.royaume === 'plaines')!, eux = quiChoisit(soc, m.habitants, champ);
+  expect(eux.length).toBe(2);
+  m.joueur.fiche.traits.length = 0;
+  acte(R, personne(eux[0]), moi(m), 30, 'test'); const un = notePour(soc, champ, 'joueur');
+  acte(R, personne(eux[1]), moi(m), 30, 'test'); const deux = notePour(soc, champ, 'joueur');
+  expect(deux).toBeGreaterThan(un + 0.5);
+  expect(deux).toBeCloseTo((avisDe(R, eux[0].p.id, 'joueur') + avisDe(R, eux[1].p.id, 'joueur')) / 2 / REGLAGES.relations.paliers.ami);
+  // L'un choisit pour la place de l'autre.
+  const saPlace = soc.places.find((p) => p.titulaire === eux[0].p.id)!;
+  expect(quiChoisit(soc, m.habitants, saPlace).map((h) => h.p.id)).toEqual([eux[1].p.id]);
+  // Le joueur à la place d'un tavernier : il choisit, avec son collègue.
+  quitterSaPlace(soc, m.habitants, m.economie, m.horloge, eux[0], 'test'); donnerPlaceAuJoueur(soc, saPlace);
+  expect(choisitLeJoueur(soc, champ)).toBe(true); expect(choisitSeul(soc, champ)).toBe(false);
+  // Plus aucun tavernier : le village vote, et le plus apprécié prend la taverne à la louée.
+  perdreSaPlace(soc, m.habitants, m.economie, m.horloge, saPlace, 'test'); quitterSaPlace(soc, m.habitants, m.economie, m.horloge, eux[1], 'test');
+  const j = m.habitants.filter((h) => !h.fiche.mort && h.p.role === 'journalier' && h.p.royaume === 'plaines'), aime = j.find((h) => !eux.includes(h))!;
+  for (const h of m.habitants) if (!h.fiche.mort && h.p.royaume === 'plaines' && h !== aime) acte(R, personne(h), personne(aime), 100, 'test');
+  const jour = Math.floor(m.horloge.t / D) + 1, int = m.habitants.find((h) => h.p.role === 'intendant' && h.p.royaume === 'plaines')!, tav = soc.placeur.taverne('plaines')!;
+  for (const h of j) { h.vie.louee = jour; h.fiche.bourse = 200; } int.x = tav.x; int.y = tav.y; int.vie.mission = null; int.vie.reaction = null;
+  for (const p of soc.places) if (!p.titulaire && p.role !== 'tavernier') p.titulaire = 'personne';
+  louee(soc, m.habitants, m.economie, m.horloge);
+  expect(aime.p.role).toBe('tavernier');
+  expect(soc.loi.journal.concat(soc.journal ?? []).some((x) => x.includes('le village'))).toBe(true);
 });

@@ -288,7 +288,7 @@ export const ROUTES: Record<string, () => Route> = {
         b.attendreUnPeu(1); return;
       }
       // (Le tavernier choisit pour les métiers tenus : se faire préférer de lui.)
-      const pl = b.m.societe.places.find((p) => p.role === 'outilleur' && p.royaume === 'plaines'), lui = pl && quiChoisit(b.m.societe, b.m.habitants, pl);
+      const pl = b.m.societe.places.find((p) => p.role === 'outilleur' && p.royaume === 'plaines'), eux = pl ? quiChoisit(b.m.societe, b.m.habitants, pl) : [], lui = eux.length ? eux[b.jour % eux.length] : undefined;
       if (lui && h >= 9 && h < 18 && b.jourParle !== b.jour && b.m.joueur.fiche.bourse > 45) { b.jourParle = b.jour; seFaireApprecier(b, lui); tenirCompagnie(b, lui, 4); return; }
       gagnerSaVie(b, veut, 'plaines');
     },

@@ -95,5 +95,5 @@ export function population(soc: Societe, habitants: Habitant[], horloge: Horloge
 
 export { TAVERNES, NOMS_ROLES, ageDe, maisonA, personne, creerSociete, type Maison, type Place, type Annonce, type Tournee, type Interaction, type Societe } from './commun';
 export { intendantALaLouee, leverIci, payerALaLouee, porteAFairePayer, portesDuJoueur, tauxDuRoyaume } from './intendance';
-export { annonces, nominations, placeDeChevalier, choisir, choisitLeJoueur, leMoinsBienVu, notePour, perdreSaPlace, placesTenues, prefereNettement, quiChoisit, prendrePlace, donnerPlaceAuJoueur, quitterSaPlace } from './places';
+export { annonces, nominations, placeDeChevalier, choisir, choisitLeJoueur, choisitSeul, leMoinsBienVu, notePour, perdreSaPlace, placesTenues, prefereNettement, quiChoisit, prendrePlace, donnerPlaceAuJoueur, quitterSaPlace } from './places';
 export { brancher } from './pouvoir';

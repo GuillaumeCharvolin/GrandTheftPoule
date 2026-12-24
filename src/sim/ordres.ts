@@ -7,10 +7,10 @@ import type { Habitant } from './habitants';
 import type { Monde } from './monde';
 import { enGuerre, declarer, partir, troupePossible, proposerLaPaix, royaumeDeLaPoule, roiDe, treveJusqua, usureDe, gardesDe, ROYAUMES_EN_GUERRE, type But } from './guerre';
 import { batir, projetsDuRoi } from './societe/pouvoir';
-import { seRemplace } from './societe/places';
-import { ageDe, annonces, choisitLeJoueur, donnerPlaceAuJoueur, perdreSaPlace, personne, prendrePlace } from './societe';
+import { quiChoisit, seRemplace } from './societe/places';
+import { ageDe, annonces, choisitLeJoueur, choisitSeul, donnerPlaceAuJoueur, perdreSaPlace, personne, prendrePlace } from './societe';
 import { type Annonce, CHOIX, NOMS_ROLES, noter as noterSociete } from './societe/commun';
-import { acte } from './relations';
+import { acte, avisDe } from './relations';
 import { armurerieDe } from './economie';
 import { compter } from './objets';
 import { present } from './presence';
@@ -99,9 +99,11 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
         } };
     }) });
   // Le renvoyer (décidé, 24/12 : être remplacé) : le joueur qui choisit pour cette place la reprend, puis la donne à qui il veut.
+  // (À plusieurs à choisir : pas contre l'avis d'un collègue qui l'apprécie.)
+  const pasDAccord = (pl: typeof soc.places[number]): string | null => { const ami = choisitSeul(soc, pl) ? undefined : quiChoisit(soc, m.habitants, pl).find((c) => avisDe(soc.relations, c.p.id, h.p.id) >= REGLAGES.relations.paliers.ami); return ami ? `${ami.p.prenom} choisit avec toi, et l'apprécie` : null; };
   const sienne = soc.places.find((p) => p.titulaire === h.p.id);
-  if (sienne && seRemplace(h.p.role) && choisitLeJoueur(soc, sienne)) res.push({ texte: '🚪 Reprendre sa place', choix: [{ texte: `Renvoyer ${h.p.prenom} (${pronom(h.p)} t'en voudra)`, raison: null, faire: () => {
-    perdreSaPlace(soc, m.habitants, m.economie, m.horloge, sienne, `le naufragé reprend sa place à ${h.p.prenom} ${h.p.nom} (${sienne.role}, ${r})`);
+  if (sienne && seRemplace(h.p.role) && choisitLeJoueur(soc, sienne)) res.push({ texte: '🚪 Reprendre sa place', choix: [{ texte: `Renvoyer ${h.p.prenom} (${pronom(h.p)} t'en voudra)`, raison: pasDAccord(sienne), faire: () => {
+    perdreSaPlace(soc, m.habitants, m.economie, m.horloge, sienne, `le naufragé reprend sa place à ${h.p.prenom} ${h.p.nom} (${sienne.role}, ${r})`, true);
     return `${h.p.prenom} n'a plus sa place. Pour la donner à quelqu'un d'autre, va le trouver.`;
   } }] });
   // Le roi à un banni (décidé : il peut pardonner).

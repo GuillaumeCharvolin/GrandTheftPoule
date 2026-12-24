@@ -58,7 +58,7 @@ graph LR
 | Pouvoir → Économie (l'impôt) | l'intendant passe le soir et fait payer **ceux qu'il trouve là** (maisons, boutiques, taverne), une fois par semaine chacun ; il porte l'or sur lui, puis le dépose au trésor | `intendant`, scénario `impot` |
 | Société → Pouvoir (la louée) | une maison, une place se paient à l'intendant présent à la taverne ; sans lui, pas de vente ; il porte l'or au trésor | `intendant`, scénario `acheter-maison` |
 | Pouvoir → Loi | l'intendant porte l'impôt dans sa bourse : on peut le lui voler, il dépose ce qui reste | ⚠️ sans test direct (la bourse : `combat`) |
-| Gens → Société (être remplacé) | celui qui choisit remplace un garde, l'intendant, ou quelqu'un d'un métier (le tavernier choisit), par un candidat qu'il préfère nettement ; le remplacé lui en veut | `intendant`, `lot-v03`, scénarios `remplacer`, `remplacer-metier` |
+| Gens → Société (être remplacé) | celui qui choisit remplace un garde, l'intendant, ou quelqu'un d'un métier (les taverniers choisissent ensemble ; sans eux, le village vote pour les places libres), par un candidat qu'il préfère nettement ; le remplacé lui en veut | `intendant`, `lot-v03`, scénarios `remplacer`, `remplacer-metier` |
 | Société → Carnet (le savoir du rôle) | devenir intendant, capitaine, tavernier, marchand du comptoir note dans le carnet ce que ce rôle sait ; à jour à son poste | `intendant` |
 | Joueur → Pouvoir (l'intendant) | E devant une porte, le soir de l'impôt ; tenir la caisse à la louée ; remplir le trésor se remarque | scénario `intendant` |
 | Pouvoir → Économie (la paie) | le trésor est un coffre commun : gardes, nobles, intendants y comptent leurs heures et y prennent leur part le soir (plafonnée) ; l'absent garde ses heures | `audit` (le joueur garde et sa part) |

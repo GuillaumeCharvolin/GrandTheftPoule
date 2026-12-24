@@ -51,6 +51,8 @@ export const estFatigue = (f: Fiche): boolean => f.fatigue < F.seuil;
 export const effetFatigue = (f: Fiche): number => (estFatigue(f) ? F.effet : 1);
 /** Éveillé, on se fatigue (plus en travaillant). */
 export function fatiguer(f: Fiche, heures: number, auTravail: boolean): void { f.fatigue = Math.max(0, f.fatigue - F.parHeure * heures * (auTravail ? F.enTravaillant : 1)); }
+/** L'effort de… heures de travail, en plus du temps qui passe (les gestes du joueur : il y met moins de temps qu'un PNJ, mais autant d'effort). */
+export function peiner(f: Fiche, heures: number): void { f.fatigue = Math.max(0, f.fatigue - F.parHeure * (F.enTravaillant - 1) * heures); }
 /** En dormant, on se repose, jusqu'au plafond de son lit (on ne perd rien en dormant mal). */
 export function reposer(f: Fiche, heures: number): void { f.fatigue = Math.max(f.fatigue, Math.min(plafondDuLit(f.lit), f.fatigue + F.repos * heures)); }
 

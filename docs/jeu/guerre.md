@@ -22,7 +22,7 @@ Les rois s'apprécient ou non (le graphe des relations). **La poule prise** par 
 
 ## Qui tombe
 - Dans un raid : **mort une fois sur dix** ; sinon **prisonnier** : **celui qui l'a pris l'emmène au cachot** (le prisonnier le suit ; si l'escorte tombe en route, il est délivré : `escortes`), au cachot de ceux qui l'ont pris (au plus `joursPrison` jours ; la paix le libère ; relâché, un sauf-conduit pour rentrer). Celui qui portait la poule la perd. **Un roi capturé perd sa couronne** (la succession la donne au suivant) ; le joueur aussi.
-- Le joueur pris : il tombe, son preneur le porte jusqu'à son cachot (`cachot.ts`), il se réveille dans la cellule et y attend (×3, N) ; mort dans un raid : « recommencer la journée ».
+- Le joueur pris : il tombe, son preneur le porte jusqu'à son cachot (`cachot.ts`), il se réveille dans la cellule et y dort jusqu'à sa sortie (N) ; mort dans un raid : « recommencer la journée ».
 
 ## Retours V2 (décidé, à faire)
 - *Connu* : les guerres viennent tous les ~80 jours (visé : 20 à 30) ; qui tient la poule entasse l'or (à reprendre avec l'économie).

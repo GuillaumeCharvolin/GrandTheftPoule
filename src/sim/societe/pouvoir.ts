@@ -2,7 +2,7 @@
 import { accord, pronom } from '../mots';
 import { estCapitaine, gardeDeBase, payeParLeTresor, estRoi } from '../capacites';
 import { ROYAUMES_DE_LA_CARTE, siegeDe } from '../lieux';
-import { confier, suivre } from '../cerveau';
+import { confier, finir, suivre } from '../cerveau';
 import { type Pnj } from '../donnees';
 import { coffreDe, prendre } from '../depots';
 import { acheterA, armurerieDe, estPaye, impotSur, prixVente, tauxImpot, type Boutique, type Economie } from '../economie';
@@ -191,8 +191,7 @@ export function avancerTournees(soc: Societe, habitants: Habitant[], eco: Econom
     const col = habitants.find((h) => h.p.id === t.collecteur), esc = habitants.find((h) => h.p.id === t.escorte);
     const fin = !col || !present(col, horloge.t) || t.i >= t.etapes.length || heure >= 23.9 || heure < 12;
     if (fin) {
-      if (col) col.vie.mission = null;
-      if (esc) esc.vie.mission = null;
+      finir(col, 'impot'); finir(esc, 'escorte');
       soc.tournees.splice(soc.tournees.indexOf(t), 1);
       // Là où l'intendant n'est pas passé, on ne paie pas cette semaine (décidé après les tests de la V1 : pas d'impôt à distance).
       noter(soc, horloge, `fin de la tournée de l'impôt (${t.royaume}) : ${t.leve} œufs d'or levés dans ${t.maisons} maisons et boutiques${t.i < t.etapes.length ? ` (${t.etapes.length - t.i} pas visitées : elles ne paient pas)` : ''}`);
@@ -283,7 +282,7 @@ export function avancerPaies(soc: Societe, habitants: Habitant[], eco: Economie,
       if (joueurAttend) { j!.paieDue = null; soc.evenementsJoueur.push(`Le capitaine ne t'a pas trouvé aujourd'hui : pas de paie.`); }
       // Ceux qu'il n'a pas vus ne sont pas payés aujourd'hui ; ce qu'il porte encore, il le rendra au trésor demain (s'il meurt, on le retrouve sur lui).
       for (const h of restants) h.eco.impaye++;
-      if (payeur) payeur.vie.mission = null;
+      finir(payeur, 'prendPaie', 'portePaie');
       if (!payeur || payeur.fiche.mort) { eco.tresors[p.royaume] += eco.paieEnPoche[p.royaume] ?? 0; eco.paieEnPoche[p.royaume] = 0; }
       soc.paies.splice(soc.paies.indexOf(p), 1);
       noter(soc, horloge, `paie (${p.royaume}) : ${p.payes} payés${restants.length ? `, ${restants.length} sans paie aujourd'hui` : ''}`);
@@ -362,7 +361,7 @@ export function tombesDuRoyaume(soc: Societe, habitants: Habitant[], eco: Econom
     if (Math.hypot(col.x - d.point[0], col.y - d.point[1]) < 1) {
       const { oeufs } = prendre(eco.depots, d, col.fiche.sac, col.fiche, true, () => false);
       col.eco.pourTresor = (col.eco.pourTresor ?? 0) + oeufs;
-      d.proprietaire = null; d.vaChercher = undefined; col.vie.mission = null;
+      d.proprietaire = null; d.vaChercher = undefined; finir(col, 'recupere');
       if (eco.depots.liste.includes(d) && d.bourse <= 0 && !d.sac.cases.some(Boolean)) eco.depots.liste.splice(eco.depots.liste.indexOf(d), 1);
       noter(soc, horloge, `${nom(col)} rapporte au trésor (${r}) ce que laisse ${d.nom} : ${oeufs} œufs d'or`);
       continue;

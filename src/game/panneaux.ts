@@ -3,9 +3,9 @@ import { REGLAGES } from '../sim/reglages';
 import Phaser from 'phaser';
 import type { Boutique } from '../sim/economie';
 import { type Monde } from '../sim/monde';
-import { acheterJoueur, commandesDuJoueur, expliquer, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur } from '../sim/joueur';
+import { acheterJoueur, commandesDuJoueur, dormir, expliquer, heuresProposees, prevoirSommeil, type Couchage, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur } from '../sim/joueur';
 import { compter } from '../sim/objets';
-import { estLaLouee, lireHeure } from '../sim/temps';
+import { estLaLouee, lireHeure, texteHeure } from '../sim/temps';
 import { apprendreAuLieu, demanderAManger, demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
 import { demanderPardon } from '../sim/loi';
 import { rendrePoule, vendrePoule } from '../sim/poule';
@@ -289,6 +289,47 @@ export class PanneauChoix {
       this.c.add(t); x += t.width + 12;
     }
     fond.setSize(W, y - y0 + 46);
+  }
+  fermer(): void { this.c.destroy(); }
+}
+
+/** Dormir (décidé, 24/12) : on choisit ses heures (◀ ▶, ← →) ; le panneau dit quand on se réveillera, et le repos qu'on aura — jamais plus
+ *  que ce que permet l'endroit (le trait sur la barre), et au-delà de combien d'heures on n'y gagne plus rien. */
+export class PanneauSommeil {
+  private c: Phaser.GameObjects.Container;
+  private heures: number;
+  private barre: Phaser.GameObjects.Graphics;
+  private t: Record<'heures' | 'reveil' | 'repos' | 'note', Phaser.GameObjects.Text>;
+  private x0: number; private y0: number; private readonly W = 520;
+  constructor(s: Phaser.Scene, private m: Monde, private couchage: Couchage, private fini: (message: string) => void) {
+    this.heures = heuresProposees(m, couchage);
+    this.c = s.add.container(0, 0).setDepth(55);
+    const W = this.W, H = 262, x0 = this.x0 = (s.scale.width - W) / 2, y0 = this.y0 = (s.scale.height - H) / 2;
+    const texte = (x: number, y: number, t: string, taille: number, couleur = '#ffffff', ox = 0) => { const o = s.add.text(x, y, t, { fontFamily: POLICE, fontSize: `${taille}px`, color: couleur }).setOrigin(ox, 0); this.c.add(o); return o; };
+    const bouton = (x: number, y: number, t: string, faire: () => void, ox = 0.5) => { const o = texte(x, y, t, 16, '#ffffff', ox).setBackgroundColor('#4a5a7a').setPadding(12, 6, 12, 6).setInteractive({ useHandCursor: true }); o.on('pointerdown', faire); return o; };
+    this.c.add(s.add.rectangle(x0, y0, W, H, 0x18203a, 0.97).setOrigin(0).setStrokeStyle(3, 0x9fb4e0));
+    texte(x0 + 20, y0 + 14, `💤 Dormir : ${couchage.nom}${couchage.prix ? ` (${couchage.prix} 🥚)` : ''}`, 17, '#dfe8ff').setFontStyle('bold');
+    bouton(x0 + W / 2 - 110, y0 + 52, '◀', () => this.changer(-1)); bouton(x0 + W / 2 + 110, y0 + 52, '▶', () => this.changer(1));
+    this.barre = s.add.graphics(); this.c.add(this.barre);
+    this.t = { heures: texte(x0 + W / 2, y0 + 52, '', 26, '#ffffff', 0.5), reveil: texte(x0 + W / 2, y0 + 88, '', 14, '#c9d6f5', 0.5), repos: texte(x0 + 20, y0 + 116, '', 14), note: texte(x0 + 20, y0 + 170, '', 13, '#f6d28a') };
+    bouton(x0 + W / 2 - 90, y0 + 212, 'E : dormir', () => this.valider()); bouton(x0 + W / 2 + 90, y0 + 212, 'Échap : annuler', () => this.fini(''));
+    this.maj();
+  }
+  changer(d: number): void { this.heures = Math.max(1, Math.min(REGLAGES.sommeil.heuresMax, this.heures + d)); this.maj(); }
+  valider(): void { this.fini(dormir(this.m, this.couchage, this.heures)); }
+  /** (À chaque image : le monde continue pendant qu'on choisit.) */
+  maj(): void {
+    const { m, heures: h, x0, y0, W } = this, p = prevoirSommeil(m, this.couchage, h), pr = m.joueur.fiche.prisonnier, n = (v: number) => Math.round(v);
+    const sortie = pr && p.reveil >= pr.jusqua;
+    this.t.heures.setText(`${h} heure${h > 1 ? 's' : ''}`);
+    this.t.reveil.setText(sortie ? `réveil : ${texteHeure({ t: pr.jusqua })} (on te relâche)` : `réveil : ${texteHeure({ t: p.reveil })}`);
+    this.t.repos.setText(`Repos : ${n(p.avant)} % → ${n(p.apres)} %${p.plafond < 100 ? `      (ici, jamais plus de ${p.plafond} %)` : ''}`);
+    const bx = x0 + 20, by = y0 + 142, bw = W - 40, bh = 16;
+    this.barre.clear().fillStyle(0x0d1224).fillRect(bx, by, bw, bh)
+      .fillStyle(0x7f95c9).fillRect(bx, by, (bw * p.avant) / 100, bh).fillStyle(0xa9d86e).fillRect(bx + (bw * p.avant) / 100, by, (bw * (p.apres - p.avant)) / 100, bh);
+    if (p.plafond < 100) this.barre.fillStyle(0x5a2f2a, 0.8).fillRect(bx + (bw * Math.max(p.plafond, p.avant)) / 100, by, (bw * (100 - Math.max(p.plafond, p.avant))) / 100, bh).fillStyle(0xf6d28a).fillRect(bx + (bw * p.plafond) / 100 - 1, by - 4, 3, bh + 8);
+    this.barre.lineStyle(1, 0x9fb4e0).strokeRect(bx, by, bw, bh);
+    this.t.note.setText(p.utiles === 0 ? 'Tu ne seras pas plus reposé ici : dormir ne fera que passer le temps.' : h > p.utiles ? `Au-delà de ${p.utiles} h, tu ne te reposes pas plus : le temps passe.` : `${p.utiles} h suffisent pour être reposé autant qu'on peut l'être ici.`);
   }
   fermer(): void { this.c.destroy(); }
 }

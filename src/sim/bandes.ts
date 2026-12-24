@@ -7,7 +7,7 @@ import type { Pt } from './geo';
 import { librePourUneMission, nom, peutAgir, placer, type Habitant } from './habitants';
 import { arreter, crime, estKo, forceDe, noter } from './loi';
 import { engager, quandIlTombe } from './combat';
-import { AU_CONTACT, confier, reagir, suivre } from './cerveau';
+import { AU_CONTACT, confier, finir, reagir, suivre } from './cerveau';
 import { CAMPS_DE_LA_CARTE, endroit, ROYAUMES_DE_LA_CARTE } from './lieux';
 import { trouverChemin } from './chemins';
 import type { Monde } from './monde';
@@ -103,7 +103,7 @@ export function avancerEmbuscades(m: Monde): void {
   for (const e of [...m.societe.embuscades]) {
     const membres = e.membres.map((id) => m.habitants.find((h) => h.p.id === id)).filter((h): h is Habitant => !!h && !h.fiche.mort && !estKo(h, t));
     if (t > e.jusqua || !membres.length) {
-      for (const h of membres) h.vie.mission = null;
+      for (const h of membres) finir(h, 'embuscade');
       m.societe.embuscades.splice(m.societe.embuscades.indexOf(e), 1);
       continue;
     }

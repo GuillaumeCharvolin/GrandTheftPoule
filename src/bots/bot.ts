@@ -4,13 +4,14 @@
 // Il tient un journal (ce qu'il fait, ce qui le gêne, les bugs) et des mesures, d'où l'on tire ses « ressentis ».
 // Il ne triche pas : rien de ce que le joueur ne pourrait pas faire. Seule exception, notée : il sait où sont les lieux de la carte
 // (comme un joueur qui a lu les panneaux).
+import { enCellule } from '../sim/cachot';
 import { avancer, creerMonde, quand, type Monde } from '../sim/monde';
 import { REGLAGES } from '../sim/reglages';
 import { lireHeure } from '../sim/temps';
 import { trouverChemin } from '../sim/chemins';
 import type { Pt } from '../sim/geo';
 import { manger, ouverte, prixVente, type Boutique } from '../sim/economie';
-import { acheterJoueur, attendre, dormir, dormirALaTaverne, dormirParTerre, interditAuJoueur, maisonIci } from '../sim/joueur';
+import { acheterJoueur, dormir, litDeTaverne, couchageIci, heuresProposees, type Couchage, interditAuJoueur, maisonIci } from '../sim/joueur';
 import { seRendre } from '../sim/loi';
 import { OBJETS, place } from '../sim/objets';
 import { repondreEmbuscade } from '../sim/bandes';
@@ -69,31 +70,30 @@ export class Bot {
   get jour(): number { return lireHeure(this.m.horloge).jour; }
   /** Un petit pas de temps (le joueur ne fait rien, ou marche). */
   pas(dx = 0, dy = 0, dt = 0.25): void {
-    const accel = this.m.joueur.dort || this.m.joueur.occupeJusqua !== null || this.m.joueur.fiche.koJusqua !== null;
-    void accel;
     const j = this.m.joueur, avant: [number, number] = [j.x, j.y], dedansAvant = bloque(this.m.terrain, j.x, j.y);
     avancer(this.m, dt, dx, dy);
     // (Un joueur ne devrait jamais se retrouver dans une case qu'on ne traverse pas : un mur, l'eau, la roche.)
-    if (!dedansAvant && bloque(this.m.terrain, j.x, j.y)) this.noter('bug', `je me retrouve dans ${NOMS_SOL[solA(this.m.terrain, j.x, j.y)] ?? 'un obstacle'} en (${j.x.toFixed(2)} ; ${j.y.toFixed(2)}), venant de (${avant[0].toFixed(2)} ; ${avant[1].toFixed(2)})${j.dort ? ', en dormant' : ''}${j.fiche.koJusqua !== null ? ', assommé' : ''}${j.occupeJusqua !== null ? ', occupé' : ''}${dx || dy ? ', en marchant' : ''}`);
+    if (!dedansAvant && bloque(this.m.terrain, j.x, j.y)) this.noter('bug', `je me retrouve dans ${NOMS_SOL[solA(this.m.terrain, j.x, j.y)] ?? 'un obstacle'} en (${j.x.toFixed(2)} ; ${j.y.toFixed(2)}), venant de (${avant[0].toFixed(2)} ; ${avant[1].toFixed(2)})${j.dort ? ', en dormant' : ''}${j.fiche.koJusqua !== null ? ', assommé' : ''}${j.geste ? ', occupé' : ''}${dx || dy ? ', en marchant' : ''}`);
     // Ce que le jeu dit au joueur (en bas de l'écran) : dans le journal.
     for (const e of this.m.evenements.splice(0)) this.noter('geste', e);
     this.reel += dt; // (quand le temps file, une seconde réelle en vaut 120)
   }
-  /** Laisser passer le temps tant qu'on est occupé (travail, attente, sommeil, assommé). */
+  /** Laisser passer le temps tant qu'on est occupé (un geste, le sommeil, assommé). */
   laisserFiler(max = 30 * H): void {
     const fin = this.m.horloge.t + max, t0 = this.m.horloge.t, quoi = this.m.joueur.dort ? 'dormi' : this.m.joueur.fiche.koJusqua !== null ? 'assommé' : 'occupé';
-    while ((this.m.joueur.occupeJusqua !== null || this.m.joueur.dort || this.m.joueur.fiche.koJusqua !== null) && this.m.horloge.t < fin && !this.m.joueur.fiche.mort) this.pas(0, 0, 0.5);
+    while ((this.m.joueur.geste || this.m.joueur.dort || this.m.joueur.fiche.koJusqua !== null) && this.m.horloge.t < fin && !this.m.joueur.fiche.mort) this.pas(0, 0, 0.5);
     const h = (this.m.horloge.t - t0) / H;
     if (h > 10) this.noter('gene', `${quoi} ${h.toFixed(1)} h d'affilée (jusqu'à ${Math.floor(this.heure)} h)`);
   }
-  /** Attendre jusqu'à une heure (N : attendre) ; une heure déjà passée (ou presque) : attendre une heure de plus, pas jusqu'au lendemain. */
+  /** Attendre jusqu'à une heure, à la vitesse normale ; une heure déjà passée (ou presque) : une heure de plus, pas jusqu'au lendemain. */
   attendreJusqua(heure: number): void {
-    const h = this.heure, cible = heure > h + 0.1 ? heure : (h + 1) % 24;
-    this.dit(attendre(this.m, cible));
-    this.laisserFiler();
+    const h = this.heure, fin = this.m.horloge.t + (heure > h + 0.1 ? heure - h : 1) * H;
+    while (this.m.horloge.t < fin) { if (this.interrompu()) return; this.pas(0, 0, 0.5); }
   }
+  /** Se coucher, autant qu'il faut pour être reposé (au cachot : jusqu'à la sortie), et dormir. */
+  private coucher(c: Couchage): string { return this.dit(dormir(this.m, c, heuresProposees(this.m, c))); }
   /** Attendre un moment (quelques heures). */
-  attendreUnPeu(heures = 1): void { this.attendreJusqua((this.heure + heures) % 24); }
+  attendreUnPeu(heures = 1): void { this.attendreJusqua(this.heure + heures); }
 
   // ─── Marcher ───
   /** Aller jusqu'à un point en marchant (le chemin le plus court ; comme un joueur qui sait où il va). Rend faux si bloqué. */
@@ -161,6 +161,7 @@ export class Bot {
     if (j.fiche.mort) { this.noter('gene', 'je suis mort'); this.fini = true; return true; }
     if (m.sommation) { this.mesures.arrestations++; this.noter('gene', `un garde me somme de me rendre : ${this.dit(seRendre(m))}`); return true; }
     if (j.fiche.koJusqua !== null) { this.mesures.assomme++; this.noter('gene', 'assommé'); this.laisserFiler(); return true; }
+    if (j.fiche.prisonnier) { while (j.fiche.prisonnier && !j.fiche.mort) { if (enCellule(m) && !j.dort) this.coucher(couchageIci(m)); this.pas(0, 0, 0.5); } return true; }
     if (m.embuscade) { const paie = j.fiche.bourse >= m.embuscade.peage; this.noter('gene', `des bandits m'arrêtent (péage ${m.embuscade.peage}) : ${this.dit(repondreEmbuscade(m, paie ? 'payer' : 'fuir'))}`); return true; }
     return false;
   }
@@ -202,16 +203,16 @@ export class Bot {
     const m = this.m, j = m.joueur;
     for (const ref of foyer(m)) {
       const b = m.terrain.batiments.find((x) => x.ref === ref);
-      if (b && this.aller(b.porte, 0.3, 'dormir chez moi') && maisonIci(m)) { const t = this.dit(dormir(m)); if (j.dort) { this.mesures.nuitsChezSoi++; this.laisserFiler(); return; } this.noter('gene', t); }
+      if (b && this.aller(b.porte, 0.3, 'dormir chez moi') && maisonIci(m)) { const t = this.coucher(couchageIci(m)); if (j.dort) { this.mesures.nuitsChezSoi++; this.laisserFiler(); return; } this.noter('gene', t); }
     }
     const r = endroit(j.x, j.y).royaume ?? 'plaines', tav = m.terrain.batiments.find((x) => x.ref === taverneDe(r));
     if (tav && j.fiche.bourse >= REGLAGES.vie.prixLit && this.aller(tav.porte, 0.4, 'dormir à la taverne')) {
-      this.dit(dormirALaTaverne(m, r));
+      this.coucher(litDeTaverne(r));
       if (j.dort) { this.mesures.nuitsTaverne++; this.laisserFiler(); return; }
     }
     // Sans le sou : par terre, mais près de la taverne (pour être à l'heure à la louée), sinon là où l'on est.
     if (tav && endroit(j.x, j.y).royaume !== r) this.aller(tav.porte, 1.5, 'dormir près de la taverne');
-    this.dit(dormirParTerre(m));
+    this.coucher(couchageIci(m));
     if (j.dort) { this.mesures.nuitsParTerre++; this.laisserFiler(); return; }
     // Pas sommeil (« tu n'as pas sommeil ») : on attend une heure.
     this.attendreUnPeu(1);

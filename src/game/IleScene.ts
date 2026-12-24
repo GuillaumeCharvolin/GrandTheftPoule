@@ -1,13 +1,14 @@
 // La scène du monde : l'île dessinée par morceaux, le joueur, la caméra.
 import Phaser from 'phaser';
 import type { Habitant } from '../sim/habitants';
-import { avancer, creerMonde, joueurPeutAgir, unPas, type Monde } from '../sim/monde';
-import { cachotDe, enCellule } from '../sim/cachot';
+import { annoncer, avancer, creerMonde, interrompre, joueurPeutAgir, unPas, type Monde } from '../sim/monde';
+import { commencerTravail, type Geste } from '../sim/geste';
+import { celluleDe, enCellule } from '../sim/cachot';
 import { ROYAUMES_DE_LA_CARTE } from '../sim/lieux';
 import { charger, sauver } from '../sim/sauvegarde';
 import { ecrireSauvegarde, lireSauvegarde } from './stockage';
 import { reserves } from '../sim/reserves';
-import { dormirParTerre, crocheter, chantierIci, travaillerAuChantier, utiliserDepot, dormir, lirePanneau, monterOuDescendre, recolterJoueur, surLaCible } from '../sim/joueur';
+import { crocheter, utiliserDepot, lirePanneau, monterOuDescendre, surLaCible } from '../sim/joueur';
 import { ageDe } from '../sim/societe';
 
 import { ici } from '../sim/ici';
@@ -15,7 +16,6 @@ import { COULEUR_ROYAUME } from './couleurs';
 import { estKo, frapper, voler } from '../sim/loi';
 import { frapperMonstre, monstreDevant, monstresDe } from '../sim/monstres';
 import { pasCache, porteeIci } from '../sim/vue';
-import { OBJETS } from '../sim/objets';
 import type { HudScene } from './HudScene';
 import { scenario } from '../sim/scenarios';
 import { REGLAGES } from '../sim/reglages';
@@ -38,6 +38,8 @@ export class IleScene extends Phaser.Scene {
   private cible!: Phaser.GameObjects.Graphics;
   /** Les tombes (ce qu'un mort laisse, que son héritier viendra chercher). */
   private tombes!: Phaser.GameObjects.Graphics;
+  /** La barre du geste en cours. */
+  private barre!: Phaser.GameObjects.Graphics;
   /** Les monstres (déc. 2026). */
   private monstres!: Phaser.GameObjects.Graphics;
   /** L'œil rouge : ceux qui viennent de te voir commettre un crime (jusqu'à…, en ms). */
@@ -143,6 +145,7 @@ export class IleScene extends Phaser.Scene {
     this.joueur = this.add.container(this.monde.joueur.x * PXU, this.monde.joueur.y * PXU, [g]).setDepth(10);
     this.flecheJoueur = this.add.image(0, 0, 'regard').setDepth(8.5);
     this.cible = this.add.graphics().setDepth(8.4);
+    this.barre = this.add.graphics().setDepth(11);
     this.tombes = this.add.graphics().setDepth(3);
     this.monstres = this.add.graphics().setDepth(9.2);
     this.vues = this.add.graphics().setDepth(8.3);
@@ -186,14 +189,10 @@ export class IleScene extends Phaser.Scene {
     }
     // Les étals des marchands, sur les places.
     for (const b of this.monde.economie.boutiques) if (b.marche && !b.etalDuJoueur) this.add.text(b.point[0] * PXU, (b.point[1] - 0.22) * PXU, '🛒', { fontSize: '14px', backgroundColor: 'rgba(250,240,215,0.85)', padding: { x: 2, y: 1 } }).setOrigin(0.5).setDepth(6);
-    // Les cellules (décidé, 22/12) : un sol de paille et des barreaux, au milieu de chaque caserne (là où l'on est enfermé).
-    const R = REGLAGES.loi.cellule * PXU;
+    // Le nom de chaque cellule (elle est dessinée avec sa caserne : rendu.ts).
     for (const r of ROYAUMES_DE_LA_CARTE) {
-      const [cx, cy] = cachotDe(this.monde, r), g = this.add.graphics().setDepth(1.5);
-      g.fillStyle(0x6b5a3a, 0.35).fillCircle(cx * PXU, cy * PXU, R);
-      g.lineStyle(2, 0x2b2b2b, 0.8).strokeCircle(cx * PXU, cy * PXU, R);
-      for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; g.lineBetween(cx * PXU + Math.cos(a) * R * 0.88, cy * PXU + Math.sin(a) * R * 0.88, cx * PXU + Math.cos(a) * R, cy * PXU + Math.sin(a) * R); }
-      this.add.text(cx * PXU, (cy - REGLAGES.loi.cellule - 0.12) * PXU, '⛓ cachot', { fontSize: '11px', color: '#2b2b2b', backgroundColor: 'rgba(250,240,215,0.7)', padding: { x: 2, y: 0 } }).setOrigin(0.5).setDepth(6);
+      const c = celluleDe(this.monde, r);
+      this.add.text(((c.x0 + c.x1) / 2) * PXU, c.y0 * PXU + 2, '⛓ cachot', { fontSize: '10px', color: '#f3ecd9', backgroundColor: 'rgba(30,24,16,0.65)', padding: { x: 3, y: 1 } }).setOrigin(0.5, 0).setDepth(6);
     }
   }
 
@@ -230,7 +229,7 @@ export class IleScene extends Phaser.Scene {
 
   private get hud(): HudScene { return this.scene.get('hud') as HudScene; }
 
-  /** E : monter sur un point de vue, commercer avec une boutique, ou fermer un panneau. (Tenir E en forêt : récolter.) */
+  /** E : monter sur un point de vue, commercer avec une boutique, ou fermer un panneau ; tenir E : travailler, récolter, crocheter (`geste.ts`). */
   private agir(maj = false): void {
     const m = this.monde;
     // Un panneau ouvert (décidé : les mêmes touches partout) : E agit sur ce qui est choisi (manger, acheter, prendre, une réponse) ;
@@ -247,10 +246,9 @@ export class IleScene extends Phaser.Scene {
       case 'ardoise': this.hud.ouvrirArdoise(e.royaume); return;
       case 'depot': this.hud.dire(utiliserDepot(m, e.d)); return;
       case 'ouvrir': this.hud.ouvrirContenant(e.c); return;
-      case 'travailler': this.hud.ouvrirTravail(); return;
+      case 'travailler': this.hud.dire(commencerTravail(m)); return;
       case 'crocheter': this.hud.dire(crocheter(m, e.b)); return;
-      case 'dormir': this.hud.dire(dormir(m)); return;
-      case 'dormirAbri': this.hud.dire(dormirParTerre(m)); return;
+      case 'dormir': this.hud.ouvrirSommeil(e.c); return;
       case 'commercer': this.hud.ouvrirEchange(e.b); return;
     }
   }
@@ -381,19 +379,13 @@ export class IleScene extends Phaser.Scene {
     this.monde.triche.course = this.monde.triche.actif && k.SHIFT.isDown ? 8 : 1;
     // (Décidé, 22/12 : endormi ou occupé, bouger arrête — `avancer` s'en charge ; assommé ou conduit au cachot, on ne bouge pas.)
     if (this.hud?.panneauOuvert || this.monde.joueur.fiche.koJusqua !== null || this.monde.joueur.fiche.prisonnier?.escorte) { dx = 0; dy = 0; }
+    // Lâcher E arrête ce qu'on tenait.
+    if (this.monde.joueur.geste?.tenu && !k.E.isDown) { const t = interrompre(this.monde); if (t) annoncer(this.monde, t); }
     avancer(this.monde, dt, dx, dy);
     // L'aube (6 h) : la partie se sauve toute seule.
     const aube = Math.floor((this.monde.horloge.t - (6 / 24) * REGLAGES.dureeJournee) / REGLAGES.dureeJournee);
     if (aube !== this.derniereAube) { this.derniereAube = aube; { const qa = new URLSearchParams(window.location.search); if (!qa.has('x') && !qa.has('scenario') && !qa.has('jour') && !qa.has('heure')) { this.sauverMaintenant(); this.hud?.dire("💾 L'aube : la partie est sauvée."); } } }
-    // Tenir E en forêt : récolter à la main.
-    if (k.E.isDown && !dx && !dy && !this.hud?.panneauOuvert) {
-      // Sur un chantier : y travailler, payé à l'heure ; ailleurs : récolter.
-      if (chantierIci(this.monde)) { const msg = travaillerAuChantier(this.monde, dt); if (msg) this.hud.dire(msg); }
-      else {
-        const id = recolterJoueur(this.monde, dt);
-        if (id) this.hud.dire(`+1 ${OBJETS[id].icone} ${OBJETS[id].nom}`);
-      }
-    } else { this.monde.joueur.recolte = null; this.monde.joueur.auChantier = null; }
+    this.majGeste();
     this.joueur.setPosition(this.monde.joueur.x * PXU, this.monde.joueur.y * PXU);
     this.majHabitants();
     // La caméra : on recule sur un point de vue.
@@ -402,6 +394,21 @@ export class IleScene extends Phaser.Scene {
     const cible = this.monde.joueur.enHaut ? Math.min(voulu, this.zoomPour(REGLAGES.portee.grande)) : voulu;
     cam.setZoom(cam.zoom + (cible - cam.zoom) * Math.min(1, dt * 4));
     this.gererMorceaux();
+  }
+
+  /** Le geste en cours : une barre au-dessus de sa tête, et ce qu'elle donne (« +1 🪵 ») quand elle est pleine. */
+  private gesteVu: Geste | null = null;
+  private gainVu = 0;
+  private majGeste(): void {
+    const j = this.monde.joueur, vu = this.gesteVu;
+    const montrer = (g: Geste) => { if (g.gain > this.gainVu && g.dit) this.flotter(j.x, j.y - 0.06, g.gain - this.gainVu > 1 ? g.dit.replace('+1', `+${g.gain - this.gainVu}`) : g.dit, '#d8f0a8'); this.gainVu = g.gain; };
+    if (vu) montrer(vu);
+    if (j.geste !== vu) { this.gesteVu = j.geste; this.gainVu = 0; if (j.geste) montrer(j.geste); }
+    this.barre.clear();
+    if (!j.geste) return;
+    const z = Math.max(0.6, this.cameras.main.zoom), w = 56 / z, h = 8 / z, x = j.x * PXU - w / 2, y = (j.y - 0.09) * PXU - h, b = 1.5 / z;
+    this.barre.fillStyle(0x1e1810, 0.9).fillRect(x - b, y - b, w + 2 * b, h + 2 * b).fillStyle(0x5a4c36).fillRect(x, y, w, h)
+      .fillStyle(j.geste.sorte === 'crochete' ? 0xd9764a : 0x9ccc5a).fillRect(x, y, w * Math.min(1, j.geste.fait), h);
   }
 
   /** Dessine les morceaux visibles (quelques-uns par image, pour ne pas saccader) et oublie les plus anciens. */

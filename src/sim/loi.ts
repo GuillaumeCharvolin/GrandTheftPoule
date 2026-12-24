@@ -2,6 +2,7 @@
 // jusqu'au matin), le meurtre (banni du royaume). Un crime n'existe que s'il est vu : le témoin crie et court prévenir un garde
 // (on peut le rattraper). Les étoiles, à la GTA, par royaume (1 vol, 2 agression, 3 banni) ; l'alerte retombe, sauf le meurtre.
 // Le combat : des points de vie, des coups, 0 = assommé ; achever = tuer. Hors des raids, on ne meurt pas en tombant (décidé).
+import { planDeCaserne } from './caserne';
 import { accord, pronom } from './mots';
 import { estRoi } from './capacites';
 import { caserneDe } from './lieux';
@@ -322,7 +323,8 @@ export function saisir(m: Monde, r: string, garde?: Habitant): string {
     donner(m, roi?.p.id ?? garde?.p.id ?? `royaume:${r}`, 'saisie par la garde');
   }
   const b = m.terrain.batiments.find((x) => x.ref === caserneDe(r));
-  const coffre = coffreDe(m.economie.depots, `saisies_${r}`, 3, b ? [b.x, b.y] : [j.x, j.y], `royaume:${r}`);
+  const coffre = coffreDe(m.economie.depots, `saisies_${r}`, 3, b ? planDeCaserne(b).saisies : [j.x, j.y], `royaume:${r}`);
+  if (b) coffre.point = planDeCaserne(b).saisies;
   coffre.nom = `les affaires saisies (${b?.nom ?? 'la caserne'})`;
   let n = 0;
   for (const c of j.fiche.sac.cases) if (c) { n += ajouter(coffre.sac, c.id, c.n); }

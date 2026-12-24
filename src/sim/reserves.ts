@@ -6,6 +6,7 @@ import type { Pt } from './geo';
 import type { Monde } from './monde';
 import type { BatimentPose } from './terrain';
 import { caserneDe, siegeDe } from './lieux';
+import { planDeCaserne } from './caserne';
 
 export interface Reserve {
   nom: string; point: Pt; batiment: BatimentPose;
@@ -32,7 +33,7 @@ export function reserves(m: Monde): Reserve[] {
   const r: Reserve[] = [];
   for (const b of m.economie.boutiques) {
     const bat = batimentDe(m, b);
-    if (bat) r.push({ nom: b.armurerie ? b.nom.replace(/^L'armurerie/, "l'armurerie") : `la caisse et la réserve (${b.nom})`, point: fondDe(bat), batiment: bat, boutique: b });
+    if (bat) r.push({ nom: b.armurerie ? b.nom.replace(/^L'armurerie/, "l'armurerie") : `la caisse et la réserve (${b.nom})`, point: b.armurerie ? planDeCaserne(bat).armurerie : fondDe(bat), batiment: bat, boutique: b });
   }
   for (const royaume of Object.keys(m.economie.tresors)) {
     const ref = siegeDe(royaume), bat = ref ? m.terrain.batiments.find((x) => x.ref === ref) : undefined;

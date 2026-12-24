@@ -1,6 +1,8 @@
 // Le dessin du terrain, par morceaux (des formes simples, dans l'esprit des cartes de conception).
 // Un morceau = MORCEAU × MORCEAU cases, dessiné sur un petit canevas (PX pixels par case), affiché agrandi.
 import { hash } from '../sim/geo';
+import { planDeCaserne, type Rect } from '../sim/caserne';
+import type { Pt } from '../sim/geo';
 import { Sol, type Arbre, type BatimentPose, type Decor, type Pic, type Terrain } from '../sim/terrain';
 
 export const MORCEAU = 32;
@@ -112,7 +114,8 @@ function dessinerBatiment(ctx: CanvasRenderingContext2D, t: Terrain, b: Batiment
     // Le plancher, en lattes.
     ctx.fillStyle = 'rgba(0,0,0,0.06)';
     for (let yy = y + e + 3; yy < y + h - e; yy += 6) ctx.fillRect(x + e, yy, w - 2 * e, 1);
-    meubler(ctx, b, x + e, y + e, w - 2 * e, h - 2 * e);
+    if (b.type === 'caserne' || b.type === 'capitainerie') meublerCaserne(ctx, b, X, Y, U);
+    else meubler(ctx, b, x + e, y + e, w - 2 * e, h - 2 * e);
     if (b.type === 'maison' && b.stade === 3) { ctx.fillStyle = '#3a4048'; ctx.fillRect(x, y, w, e * 0.4); }
   }
   // La porte.
@@ -122,6 +125,43 @@ function dessinerBatiment(ctx: CanvasRenderingContext2D, t: Terrain, b: Batiment
   else ctx.fillRect(px - (b.cote === 'e' ? e : 0), py - dl, e, 2 * dl);
   // Le toit du royaume, en liseré (l'identité visuelle : chaume, bois goudronné, lauze).
   if (b.toit && !b.rond) { ctx.fillStyle = b.toit; ctx.fillRect(x, y, w, Math.max(2, e * 0.5)); }
+}
+
+/** Une caserne (`caserne.ts` : le plan) : la cellule dans un coin (des dalles, de la paille, des barreaux, un portillon), les lits, une table,
+ *  le râtelier de l'armurerie et le coffre des saisies contre les murs. */
+function meublerCaserne(ctx: CanvasRenderingContext2D, b: BatimentPose, X: (x: number) => number, Y: (y: number) => number, U: number): void {
+  const p = planDeCaserne(b);
+  const rect = (r: Rect, c: string) => { ctx.fillStyle = c; ctx.fillRect(X(r.x0), Y(r.y0), (r.x1 - r.x0) * U, (r.y1 - r.y0) * U); };
+  const meuble = ([cx, cy]: Pt, w: number, h: number, c: string) => rect({ x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 }, c);
+  // Les lits : le drap, l'oreiller du côté du mur du fond, la couverture.
+  for (const l of p.lits) {
+    const vertical = b.cote === 's' || b.cote === 'n', fondHaut = b.cote === 's' || b.cote === 'e', L = vertical ? l.y1 - l.y0 : l.x1 - l.x0;
+    rect({ x0: l.x0 - 0.02, y0: l.y0 - 0.02, x1: l.x1 + 0.02, y1: l.y1 + 0.02 }, '#6b4522'); rect(l, '#e9e2d0');
+    const part = (de: number, a: number): Rect => vertical ? { ...l, y0: fondHaut ? l.y0 + de * L : l.y1 - a * L, y1: fondHaut ? l.y0 + a * L : l.y1 - de * L } : { ...l, x0: fondHaut ? l.x0 + de * L : l.x1 - a * L, x1: fondHaut ? l.x0 + a * L : l.x1 - de * L };
+    rect(part(0.32, 1), '#6f7f8c'); rect(part(0.06, 0.24), '#ffffff');
+  }
+  rect(p.table, '#8b5a2b');
+  // Le râtelier (l'armurerie) et le coffre des saisies.
+  const h = b.cote === 's' || b.cote === 'n';
+  meuble(p.armurerie, h ? 0.2 : 0.5, h ? 0.5 : 0.2, '#5a3d1e');
+  for (let k = -2; k <= 2; k++) meuble([p.armurerie[0] + (h ? 0 : k * 0.09), p.armurerie[1] + (h ? k * 0.09 : 0)], h ? 0.16 : 0.025, h ? 0.025 : 0.16, '#c3c9ce');
+  meuble(p.saisies, 0.26, 0.18, '#3a2410'); meuble(p.saisies, 0.23, 0.15, '#7a4a22'); meuble(p.saisies, 0.05, 0.06, '#d9b45a');
+  // La cellule : des dalles, un peu de paille, un banc.
+  const c = p.cellule;
+  rect(c, '#8f897d'); ctx.fillStyle = 'rgba(0,0,0,0.13)';
+  for (let x = c.x0 + 0.2; x < c.x1; x += 0.2) ctx.fillRect(X(x), Y(c.y0), 1, (c.y1 - c.y0) * U);
+  for (let y = c.y0 + 0.2; y < c.y1; y += 0.2) ctx.fillRect(X(c.x0), Y(y), (c.x1 - c.x0) * U, 1);
+  ctx.fillStyle = 'rgba(214,184,98,0.75)';
+  for (let k = 0; k < 26; k++) { const u = hash(k, 3), v = hash(k, 7); ctx.fillRect(X(c.x0 + (0.08 + 0.8 * u) * (c.x1 - c.x0)), Y(c.y0 + (0.1 + 0.8 * v) * (c.y1 - c.y0)), k % 2 ? 8 : 2, k % 2 ? 2 : 8); }
+  rect(p.banc, '#5f4a30');
+  // Les barreaux : une lisse et des barres ; le portillon, plus clair, sur le côté de l'entrée.
+  const barre = ([a, z]: [Pt, Pt], couleur: string, ep: number) => {
+    const n = Math.round(Math.hypot(z[0] - a[0], z[1] - a[1]) / 0.09);
+    ctx.strokeStyle = couleur; ctx.lineWidth = ep * 0.5; ctx.beginPath(); ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(z[0]), Y(z[1])); ctx.stroke();
+    ctx.fillStyle = couleur; for (let k = 0; k <= n; k++) ctx.fillRect(X(a[0] + ((z[0] - a[0]) * k) / n) - ep / 2, Y(a[1] + ((z[1] - a[1]) * k) / n) - ep / 2, ep, ep);
+  };
+  for (const s of p.barreaux) barre(s, '#26282b', 0.045 * U);
+  barre(p.portillon, '#8a6f3a', 0.055 * U);
 }
 
 /** Quelques meubles, pour qu'on lise ce qu'est un lieu (un lit, une table, un comptoir, une enclume…). */
@@ -135,7 +175,6 @@ function meubler(ctx: CanvasRenderingContext2D, b: BatimentPose, x: number, y: n
       for (const fx of [0.15, 0.45, 0.75]) r(fx, 0.45, 0.14, 0.18, '#8b5a2b');
       break;
     case 'forge': r(0.15, 0.2, 0.18, 0.12, '#3d3a36'); r(0.6, 0.15, 0.25, 0.3, '#b5523b'); break;
-    case 'caserne': case 'capitainerie': for (const fx of [0.08, 0.3, 0.52]) r(fx, 0.08, 0.15, 0.3, '#e9e2d0'); r(0.75, 0.55, 0.18, 0.35, '#3d3a36'); break;
     case 'chateau': case 'trone': case 'palais': r(0.4, 0.08, 0.2, 0.2, '#d4a72c'); r(0.47, 0.3, 0.06, 0.6, '#9b3b2a'); break;
     case 'halle': r(0.4, 0.4, 0.2, 0.2, '#8b5a2b'); r(0.46, 0.46, 0.08, 0.08, '#d4a72c'); break;
     case 'moulin': ctx.fillStyle = '#c9a679'; ctx.beginPath(); ctx.arc(x + w * 0.5, y + h * 0.5, Math.min(w, h) * 0.3, 0, Math.PI * 2); ctx.fill(); break;

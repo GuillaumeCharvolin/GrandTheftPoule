@@ -7,7 +7,7 @@ import { moi } from './joueur';
 import { accord, pronom } from './mots';
 import { estRoi } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
-import { confier, suivre } from './cerveau';
+import { confier, finir, suivre } from './cerveau';
 import { nom, peutAgir, type Habitant } from './habitants';
 import { noter } from './loi';
 import type { Monde } from './monde';
@@ -139,7 +139,7 @@ export function affairesDeLaPoule(m: Monde): void {
   if (!f) return;
   const v = m.habitants.find((x) => x.p.id === f.vendeur), a = m.habitants.find((x) => x.p.id === f.acheteur);
   const fin = (texte?: string) => {
-    if (f.sorte === 'rachat' && a && !a.fiche.mort) { a.eco.pourTresor = (a.eco.pourTresor ?? 0) + Math.min(f.prix, a.fiche.bourse); a.vie.mission = null; }
+    if (f.sorte === 'rachat' && a && !a.fiche.mort) { a.eco.pourTresor = (a.eco.pourTresor ?? 0) + Math.min(f.prix, a.fiche.bourse); finir(a, 'rachetePoule'); }
     if (v?.vie.mission?.sorte === 'vendPoule') v.vie.mission = null;
     m.poule.affaire = null;
     if (texte) noterPoule(m, texte);

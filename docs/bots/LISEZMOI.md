@@ -2,7 +2,7 @@
 
 > Décidé (déc. 2026) : « des joueurs IA qui écrivent des ressentis, car beaucoup de bugs surviennent très vite ».
 
-**Ce que c'est** : un joueur qui joue une route avec **les mêmes gestes que toi** : il marche aux touches (pas de téléportation), il agit par les fonctions des menus (l'ardoise, acheter, vendre, livrer, travailler, dormir, attendre…), il mange, il dort, il se rend quand un garde le somme, il paie ou fuit une embuscade. Il ne triche pas. Seule exception, notée : il sait où sont les lieux, et (voleur de poule) qui tient la poule.
+**Ce que c'est** : un joueur qui joue une route avec **les mêmes gestes que toi** : il marche aux touches (pas de téléportation), il agit par les fonctions des menus (l'ardoise, acheter, vendre, livrer, travailler, dormir…), il mange, il dort, il se rend quand un garde le somme, il paie ou fuit une embuscade. Il ne triche pas. Seule exception, notée : il sait où sont les lieux, et (voleur de poule) qui tient la poule.
 
 **Les routes** (`src/bots/routes.ts`) : `maison` (journalier → sa maison), `garde` (→ capitaine), `artisan` (une place en boutique → sa maison), `marchand` (son étal), `cour` (une épée, un haut fait, l'adoubement, un mariage royal, le trône), `poule` (la voler, la vendre). *À venir* : bandit (quand la route existera).
 

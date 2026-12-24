@@ -8,11 +8,11 @@ import { couleurBandeau } from './couleurs';
 import { taverneDe } from '../sim/lieux';
 import { devenir } from '../sim/ordres';
 import { interrompre, portee, type Monde } from '../sim/monde';
-import { abriIci, pourquoiLent, reperesDuRole, travailIci, commencerTravail, estimerTravail, dormirParTerre, dormirALaTaverne, attendre, commandesDuJoueur, ouSuisJe, taverneIci } from '../sim/joueur';
+import { couchageIci, litDeTaverne, pourquoiLent, reperesDuRole, type Couchage, commandesDuJoueur, ouSuisJe, taverneIci } from '../sim/joueur';
 import { ageDe, maisonA, population } from '../sim/societe';
 import { manger, type Boutique } from '../sim/economie';
 import { OBJETS } from '../sim/objets';
-import { oeufs, PanneauArdoise, PanneauChoix, PanneauListe, PanneauContenant, PanneauDialogue, PanneauEchange } from './panneaux';
+import { oeufs, PanneauArdoise, PanneauChoix, PanneauListe, PanneauContenant, PanneauDialogue, PanneauEchange, PanneauSommeil } from './panneaux';
 import { dePersonne, type Contenant } from '../sim/contenants';
 import { ecouter, finEcoute, garderEcoute } from '../sim/dialogue';
 import { fuir, seRendre } from '../sim/loi';
@@ -22,7 +22,7 @@ import { PanneauCarnet, type Page } from './carnet';
 import { nomTrait } from '../sim/traits';
 import { REGLAGES } from '../sim/reglages';
 import { NOMS_SOL, solA } from '../sim/terrain';
-import { estLaLouee, lireHeure, noirceurNuit, texteHeure } from '../sim/temps';
+import { estLaLouee, noirceurNuit, texteHeure } from '../sim/temps';
 import { ouEstLaPoule } from '../sim/poule';
 import { IleScene, PXU } from './IleScene';
 import { dessinerCarte } from './rendu';
@@ -51,8 +51,8 @@ export class HudScene extends Phaser.Scene {
   dialogue?: PanneauDialogue;
   carnet?: PanneauCarnet;
   choix?: PanneauChoix;
-  /** N : attendre (comme le MVP). */
-  attente?: PanneauChoix;
+  /** Dormir : N (là où l'on est), E chez soi ou dans un abri, un lit à la taverne. */
+  sommeil?: PanneauSommeil;
   /** La liste des scénarios de test (triche : L). */
   scenarios?: PanneauListe;
   /** Le scénario en cours (?scenario=…) : ce qu'il faut observer. */
@@ -92,7 +92,7 @@ export class HudScene extends Phaser.Scene {
     this.noirTexte = this.add.text(0, 0, '', { fontFamily: SERIF, fontSize: '26px', color: '#d8d0c0', align: 'center' }).setOrigin(0.5).setDepth(46).setVisible(false);
     this.mort = this.add.text(0, 0, '☠ Tu es mort.\n\nN : recommencer la journée (depuis la sauvegarde de l\'aube)', { fontFamily: SERIF, fontSize: '28px', color: '#ffffff', backgroundColor: 'rgba(20,8,8,0.85)', align: 'center', padding: { x: 30, y: 20 } }).setOrigin(0.5).setDepth(50).setVisible(false);
     this.messages = this.add.text(12, 0, '', { fontFamily: POLICE, fontSize: '13px', color: '#ffffff', backgroundColor: 'rgba(30,24,16,0.6)', padding: { x: 8, y: 4 } }).setOrigin(0, 1);
-    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir · V : voler · Espace : frapper · R : manger · le carnet : Tab, I, F, M, C, G, K · N : attendre · P : pause · F2 : triche',
+    this.aide = this.add.text(0, 0, 'ZQSD : marcher · E : agir · V : voler · Espace : frapper · R : manger · le carnet : Tab, I, F, M, C, G, K · N : dormir · P : pause · F2 : triche',
       { fontFamily: POLICE, fontSize: '12px', color: '#f3ecd9', backgroundColor: 'rgba(30,24,16,0.55)', padding: { x: 8, y: 4 } }).setOrigin(1, 1);
     this.triche = this.add.text(0, 12, '', { ...boite, fontSize: '13px', color: '#f6d28a' }).setOrigin(1, 0).setVisible(false);
     this.fiche = this.add.text(12, 0, '', { ...boite, fontSize: '13px', wordWrap: { width: 560 } }).setOrigin(0, 1).setVisible(false);
@@ -111,11 +111,11 @@ export class HudScene extends Phaser.Scene {
     kb.on('keydown-G', () => this.ouvrirCarnet('Les gens'));
     kb.on('keydown-K', () => this.ouvrirCarnet('Le savoir'));
     // Échap : fermer ce qui est ouvert ; sinon, la pause (P aussi).
-    // Échap : fermer le panneau ; sinon, arrêter ce qui fait filer le temps (se lever, cesser de travailler…) ; sinon, la pause.
+    // Échap : fermer le panneau ; sinon, se lever, ou cesser ce qu'on fait ; sinon, la pause.
     kb.on('keydown-ESC', () => {
       const j = this.monde.joueur;
       if (this.panneauOuvert && !this.pause) this.fermerPanneaux();
-      else if (!this.pause && (j.dort || j.occupeJusqua !== null) && j.fiche.koJusqua === null) this.dire(interrompre(this.monde));
+      else if (!this.pause && (j.dort || j.geste) && j.fiche.koJusqua === null) this.dire(interrompre(this.monde));
       else this.basculerPause();
     });
     kb.on('keydown-P', () => this.basculerPause());
@@ -131,7 +131,7 @@ export class HudScene extends Phaser.Scene {
     kb.addCapture('TAB');
     kb.on('keydown-TAB', () => { if (this.carnet) this.carnet.ongletSuivant(); else this.ouvrirCarnet('Moi'); });
     kb.on('keydown-R', () => { const id = manger(this.monde.joueur.fiche); this.dire(id ? `Tu manges : ${OBJETS[id].nom}.` : "Tu n'as rien à manger dans ton sac."); });
-    kb.on('keydown-N', () => { if (this.attente) this.fermerPanneaux(); else this.ouvrirAttente(); });
+    kb.on('keydown-N', () => { if (this.monde.joueur.fiche.mort) window.location.reload(); else if (this.sommeil) this.fermerPanneaux(); else this.ouvrirSommeil(couchageIci(this.monde)); });
     kb.on('keydown-F2', () => { this.monde.triche.actif = !this.monde.triche.actif; if (!this.monde.triche.actif) this.fermerCarte(); });
     kb.on('keydown', (ev: KeyboardEvent) => {
       const tr = this.monde.triche;
@@ -160,8 +160,11 @@ export class HudScene extends Phaser.Scene {
     this.mort.setPosition(W / 2, H / 2).setVisible(!!m.joueur.fiche.mort);
     // Assommé (décidé, 22/12) : l'écran noir ; on se réveille plus tard (au cachot, si un garde t'a pris).
     const ko = m.joueur.fiche.koJusqua !== null && !m.joueur.fiche.mort;
-    this.noir.setSize(W, H).setVisible(ko);
-    this.noirTexte.setPosition(W / 2, H / 2).setVisible(ko).setText(m.joueur.fiche.prisonnier?.escorte ? 'Tu es assommé…\n\non te porte' : 'Tu es assommé…');
+    // Endormi : l'écran s'assombrit ; l'heure défile, et l'on sait quand on se réveillera.
+    const dort = m.joueur.dort && !ko, porte = !!m.joueur.fiche.prisonnier?.escorte, reveil = Math.min(m.joueur.reveil, m.joueur.fiche.prisonnier?.jusqua ?? Infinity);
+    this.noir.setSize(W, H).setVisible(ko || dort).setFillStyle(0x000000, dort ? 0.6 : 0.92);
+    this.noirTexte.setPosition(W / 2, H / 2).setVisible(ko || dort).setText(ko ? (porte ? 'Tu es assommé…\n\non te porte' : 'Tu es assommé…') : dort ? `💤 ${texteHeure(m.horloge)}\n\nréveil : ${texteHeure({ t: reveil })}  ·  Échap : se lever` : '');
+    this.sommeil?.maj();
     // Un garde en hauteur te voit : l'œil (on le vérifie quelques fois par seconde).
     if (Math.floor(this.time.now / 250) !== this.guetVu) {
       this.guetVu = Math.floor(this.time.now / 250);
@@ -207,7 +210,7 @@ export class HudScene extends Phaser.Scene {
     const f = m.joueur.fiche.faim, faim = f > 70 ? 'rassasié' : f > 35 ? 'a faim' : f > 0 ? 'affamé' : 'affamé (tu faiblis)';
     const chezMoi = maisonA(m.societe, 'joueur'), miennes = commandesDuJoueur(m);
     this.heure.setText([
-      `${texteHeure(m.horloge)}${estLaLouee(m.horloge) ? '  · la louée' : ''}${m.joueur.dort ? '  · 💤 tu dors' : ''}`,
+      `${texteHeure(m.horloge)}${estLaLouee(m.horloge) ? '  · la louée' : ''}`,
       `${m.economie.pouleChez === 'joueur' ? '🐔 ' : ''}🥚 ${oeufs(m.joueur.fiche.bourse)}`,
       // Les barres, toujours visibles (après les tests de la V2 : « une barre plutôt qu'une phrase » ; affamé, elle clignote).
       `❤ ${barre(m.joueur.fiche.pv / m.joueur.fiche.pvMax)}   🍲 ${f <= 0 && Math.floor(this.time.now / 400) % 2 ? '          ' : barre(f / 100)} ${f <= 35 ? faim : ''}`,
@@ -356,24 +359,13 @@ export class HudScene extends Phaser.Scene {
     this.ardoise?.fermer(); this.ardoise = undefined;
     this.dialogue?.fermer(); this.dialogue = undefined;
     this.carnet?.fermer(); this.carnet = undefined;
-    this.attente?.fermer(); this.attente = undefined;
+    this.sommeil?.fermer(); this.sommeil = undefined;
     this.scenarios?.fermer(); this.scenarios = undefined;
     this.pause?.fermer(); this.pause = undefined;
   }
 
-  /** E sur un lieu de récolte, un chantier, à son poste : on travaille (décidé, 22/12 : sans choisir de durée) jusqu'au soir, ou jusqu'à ce
-   *  qu'on bouge ; le temps file à ×3. */
-  ouvrirTravail(): void {
-    const w = travailIci(this.monde);
-    if (!w) return;
-    this.fermerPanneaux();
-    const h = lireHeure(this.monde.horloge).heure, fin = h < REGLAGES.vie.heureCoucher - 0.5 ? REGLAGES.vie.heureCoucher : 22;
-    const e = estimerTravail(this.monde, fin);
-    if (h >= 21.5 || !e || e.n < 1) { this.dire(w.sorte === 'boutique' ? 'Il est trop tard pour travailler aujourd\'hui.' : w.sorte === 'chantier' ? `Le chantier ne te paierait rien aujourd'hui (${e && e.n === 0 ? 'il attend ses matières, ou sa caisse est vide' : 'il est trop tard'}).` : `Ici, tu ne récolterais rien d'ici ${fin} h (${OBJETS[w.id].nom} : trop lent à la main, ou ton sac est plein).`); return; }
-    this.dire(`${commencerTravail(this.monde, fin)} D'ici là : ≈ ${e.n} ${e.quoi}. Bouge pour t'arrêter.`);
-  }
   /** La taverne : un lit pour la nuit. */
-  prendreUnLit(royaume: string): void { this.fermerPanneaux(); this.dire(dormirALaTaverne(this.monde, royaume)); }
+  prendreUnLit(royaume: string): void { this.ouvrirSommeil(litDeTaverne(royaume)); }
 
   /** Triche, L : les scénarios de test (chacun prépare l'île et dit ce qu'il faut observer). */
   private ouvrirScenarios(): void {
@@ -382,23 +374,15 @@ export class HudScene extends Phaser.Scene {
       SCENARIOS.map((s) => ({ texte: s.titre, detail: s.systeme.replace('.md', ''), faire: () => { window.location.search = `?scenario=${s.id}`; } })));
   }
 
-  /** N : attendre jusqu'à… (comme le MVP) ; le monde continue pendant ce temps. */
-  private ouvrirAttente(): void {
-    this.fermerPanneaux();
-    const h = Math.floor(lireHeure(this.monde.horloge).heure);
-    const aller = (heure: number | 'sortie') => () => { this.fermerPanneaux(); this.dire(attendre(this.monde, heure)); };
-    const pr = this.monde.joueur.fiche.prisonnier;
-    // (Décidé, 22/12 : N, c'est attendre ou dormir ; recommencer la journée et la nouvelle partie sont dans la pause, Échap.)
-    this.attente = new PanneauChoix(this, '⏳ Attendre', `Le temps file à ×${REGLAGES.vie.vitesseEveille} : bouge pour t'arrêter (← → ↑ ↓ : choisir · E : valider · Échap : fermer).`, [
-      ...(pr && !pr.escorte ? [{ texte: `jusqu'à ta sortie du cachot (${texteHeure({ t: pr.jusqua })})`, faire: aller('sortie') }] : []),
-      { texte: 'une heure', faire: aller((h + 1) % 24) }, { texte: 'midi', faire: aller(12) }, { texte: 'le soir (19 h)', faire: aller(19) },
-      { texte: 'demain matin (7 h)', faire: aller(7) },
-      { texte: abriIci(this.monde) ? `Dormir ici, à l'abri (${abriIci(this.monde)!.nom} : gratuit, mieux que par terre)` : 'Dormir ici, par terre (on se repose mal)', faire: () => { this.fermerPanneaux(); this.dire(dormirParTerre(this.monde)); } },
-      { texte: 'Fermer', faire: () => this.fermerPanneaux() },
-    ]);
+  /** Le panneau du sommeil : combien d'heures, et ce qu'on y gagne (c'est la façon de faire passer le temps). */
+  ouvrirSommeil(c: Couchage): void {
+    const j = this.monde.joueur;
+    if (this.choix || this.pause || j.dort || j.fiche.mort || j.fiche.koJusqua !== null || j.fiche.prisonnier?.escorte) return;
+    this.dire(interrompre(this.monde)); this.fermerPanneaux();
+    this.sommeil = new PanneauSommeil(this, this.monde, c, (t) => { this.fermerPanneaux(); this.dire(t); });
   }
 
-  get panneauOuvert(): boolean { return !!(this.echange || this.contenant || this.ardoise || this.dialogue || this.carnet || this.attente || this.scenarios || this.pause); }
+  get panneauOuvert(): boolean { return !!(this.echange || this.contenant || this.ardoise || this.dialogue || this.carnet || this.sommeil || this.scenarios || this.pause); }
   /** Le jeu est-il en pause ? (le monde s'arrête) */
   get enPause(): boolean { return !!this.pause; }
   private pause?: PanneauChoix;
@@ -418,7 +402,7 @@ export class HudScene extends Phaser.Scene {
   /** Le panneau qui reçoit le clavier (le plus « au-dessus » : une question, la pause, puis les autres) ; pas le carnet. */
   private panneauActif(): Phaser.GameObjects.Container | null {
     if (this.carnet) return null;
-    const p = (this.choix ?? this.pause ?? this.attente ?? this.scenarios ?? this.contenant ?? this.echange ?? this.dialogue ?? this.ardoise) as unknown as { c?: Phaser.GameObjects.Container } | undefined;
+    const p = (this.choix ?? this.pause ?? this.scenarios ?? this.contenant ?? this.echange ?? this.dialogue ?? this.ardoise) as unknown as { c?: Phaser.GameObjects.Container } | undefined;
     return p?.c?.active ? p.c : null;
   }
   /** Ce qu'on peut choisir dans ce panneau (ce qui se clique), dans l'ordre de lecture. */
@@ -437,6 +421,7 @@ export class HudScene extends Phaser.Scene {
   }
   /** Les flèches : passer à l'élément voisin dans cette direction (le plus proche, dans l'axe d'abord). */
   private bougerFocus(d: [number, number]): void {
+    if (this.sommeil && !this.choix && !this.pause) { if (d[0]) this.sommeil.changer(d[0]); return; }
     const els = this.elementsDuPanneau() as (Phaser.GameObjects.GameObject & { getBounds: () => Phaser.Geom.Rectangle })[];
     if (!els.length) return;
     this.focus = Math.min(this.focus, els.length - 1);
@@ -453,6 +438,7 @@ export class HudScene extends Phaser.Scene {
   }
   /** E : valider l'élément choisi (Maj + E : comme Maj + clic, « tout »). */
   valider(maj = false): void {
+    if (this.sommeil && !this.choix && !this.pause) { this.sommeil.valider(); return; }
     const els = this.elementsDuPanneau();
     const o = els[Math.min(this.focus, els.length - 1)];
     if (o) o.emit('pointerdown', { event: { shiftKey: maj } });
@@ -469,7 +455,7 @@ export class HudScene extends Phaser.Scene {
 
   /** Les choix du menu ouvert (ce qu'on peut cliquer), dans l'ordre de lecture ; numérotés à l'écran (1 à 9, puis 0). */
   private choixDuMenu(): Phaser.GameObjects.Text[] {
-    const p = (this.pause ?? this.attente ?? this.choix ?? this.dialogue ?? this.ardoise) as unknown as { c?: Phaser.GameObjects.Container } | undefined;
+    const p = (this.pause ?? this.choix ?? this.dialogue ?? this.ardoise) as unknown as { c?: Phaser.GameObjects.Container } | undefined;
     if (!p?.c?.active) return [];
     const tous: Phaser.GameObjects.Text[] = [];
     const parcourir = (o: Phaser.GameObjects.GameObject) => {

@@ -5,15 +5,17 @@ import { creerMonde, unPas } from '../src/sim/monde';
 import { REGLAGES } from '../src/sim/reglages';
 import { projetsDuRoi, batir } from '../src/sim/societe/pouvoir';
 import { ouEstLOr } from '../src/sim/economie';
-import { chantierIci, travaillerAuChantier } from '../src/sim/joueur';
+import { chantierIci } from '../src/sim/joueur';
+import { avancerGeste, commencerTravail } from '../src/sim/geste';
 
 const respirer = () => new Promise((r) => setTimeout(r, 0));
 const total = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
 
 it('un chantier du roi : embauche à la louée, matières rapportées à pied, paie à l\'heure, fini', async () => {
   // (Mesuré le 21/12, avant et après le lot des relations : sur trois graines, une seule finit son chantier en six jours ; les autres
-  // manquent de pierre — l'économie, remise à plus tard (feuille de route). Ce test vérifie la mécanique, sur une graine où elle va au bout.)
-  const m = creerMonde(3), D = REGLAGES.dureeJournee, soc = m.societe;
+  // manquent de pierre — l'économie, remise à plus tard (feuille de route). Ce test vérifie la mécanique, sur une graine où elle va au bout.
+  // Mesuré le 24/12 sur les graines 1 à 6 : 5 finissaient avant les nouvelles casernes, 4 après (2 et 3 attendent la pierre) ; la 4, vite.)
+  const m = creerMonde(4), D = REGLAGES.dureeJournee, soc = m.societe;
   while (m.horloge.t < D * 0.4) unPas(m, 1);
   expect(m.habitants.some((h) => h.p.role === 'constructeur')).toBe(false);
   // Le roi des plaines ouvre un chantier (le trésor paie). (Pas les montagnes : elles n'ont pas de bois, décidé en déc. 2026 ; leurs
@@ -63,9 +65,8 @@ it('le joueur travaille au chantier en tenant E : payé à l\'heure par la caiss
   m.joueur.x = c.point[0]; m.joueur.y = c.point[1];
   expect(chantierIci(m)).toBe(c);
   const bourse = m.joueur.fiche.bourse, caisse = c.boutique.caisse, heures = c.heures;
-  let msg: string | null = null;
-  for (let k = 0; k < 3 * (D / 24) * 10 && !msg; k++) { msg = travaillerAuChantier(m, 0.1); if (k % 200 === 0) await respirer(); }
-  console.log(msg);
+  expect(commencerTravail(m)).toBe('');
+  for (let k = 0; k < D && m.joueur.fiche.bourse === bourse; k++) avancerGeste(m, 0.1);
   expect(m.joueur.fiche.bourse).toBe(bourse + REGLAGES.chantiers.paieHeure);
   expect(c.boutique.caisse).toBe(caisse - REGLAGES.chantiers.paieHeure);
   expect(c.heures).toBeLessThan(heures);

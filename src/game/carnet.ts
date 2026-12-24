@@ -4,6 +4,7 @@
 // A / Tab : la page de gauche, de droite ; les flèches choisissent (une case, une recette, un lieu, une personne) ou font défiler ;
 // Z / S zooment (la carte, les gens) ; E agit sur ce qui est choisi ; Échap ferme (seulement Échap : décidé).
 import Phaser from 'phaser';
+import { secondesDuGeste } from '../sim/geste';
 import { COTE_VUE, ORIGINE_VUE, CASE_VUE } from '../sim/carnet';
 import { type Monde } from '../sim/monde';
 import { boire, commandesDuJoueur, fabriquer, recettesDuJoueur, reperesDuRole } from '../sim/joueur';
@@ -112,7 +113,7 @@ export class PanneauCarnet {
     const aide: Record<Page, string> = {
       Moi: '↑ ↓ : faire défiler',
       Sac: '← → ↑ ↓ : choisir une case · E (ou clic) : manger, boire',
-      Fabriquer: '↑ ↓ : choisir une recette · E (ou clic) : fabriquer (le temps passe)',
+      Fabriquer: '↑ ↓ : choisir une recette · E (ou clic) : fabriquer (une barre ; bouger arrête)',
       Carte: '← → ↑ ↓ : passer d’un lieu à l’autre (ou clic) · Z / S (ou molette) : zoomer',
       Commandes: '↑ ↓ : faire défiler',
       'Les gens': '← → ↑ ↓ : passer d’une personne à l’autre (ou clic) · Z / S (ou molette) : zoomer',
@@ -243,7 +244,7 @@ export class PanneauCarnet {
     const xd = z.x + z.w * 0.4, o = OBJETS[x.r.sortie];
     let yd = this.titre(xd, z.y + 52, `${o.icone} ${o.nom}`);
     const ent = Object.entries(x.r.entrees).map(([id, n]) => { const a = compter(m.joueur.fiche.sac, id as IdObjet); return `• ${n} ${pluriel(OBJETS[id as IdObjet].nom, n!)} ${OBJETS[id as IdObjet].icone} (tu en as ${a})${a >= n! ? ' ✓' : ''}`; });
-    const L = ['Il faut :', ...ent, '', `${x.heures} h de travail (${x.heures === REGLAGES.vie.heuresSpecialiste ? 'à ton atelier' : `lentement : c’est le métier de ${x.r.metier}`})`, '', x.manque ? `Pas encore : ${x.manque}.` : 'E (ou clic) : fabriquer.'];
+    const L = ['Il faut :', ...ent, '', `≈ ${Math.round(secondesDuGeste(m, { sorte: 'fabrique', id: x.r.sortie, heures: x.heures }))} s (${x.heures === REGLAGES.vie.heuresSpecialiste ? 'à ton atelier' : `lentement : c’est le métier de ${x.r.metier}`})`, '', x.manque ? `Pas encore : ${x.manque}.` : 'E (ou clic) : fabriquer.'];
     this.c.add(s.add.text(xd, yd, L.join('\n'), { fontFamily: POLICE, fontSize: '13px', color: ENCRE, lineSpacing: 4 }));
     yd += 0;
   }

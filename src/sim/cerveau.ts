@@ -72,3 +72,9 @@ export const RECOLTER: ReadonlySet<Sorte> = new Set<Sorte>(['travail', 'cueille'
 
 /** Les façons d'être à son travail (pour qu'une boutique soit « ouverte », qu'on y compte ses heures). */
 export const AU_TRAVAIL: ReadonlySet<Sorte> = new Set<Sorte>(['comptoir', 'etabli', 'travail']);
+
+/** Finir une mission : on ne lâche que la sienne (trouvé le 24/12 : la paie finie effaçait « emmener au cachot », et le garde gardait son
+ *  prisonnier toute la journée). */
+export function finir(h: { vie: { mission?: Mission | null } } | null | undefined, ...sortes: Mission['sorte'][]): void {
+  if (h?.vie.mission && sortes.includes(h.vie.mission.sorte)) h.vie.mission = null;
+}

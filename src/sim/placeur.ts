@@ -7,6 +7,7 @@ import { trouverChemin, pointPraticable, praticable as estPraticable, type Navig
 import { PNJ, type Pnj } from './donnees';
 import { boite, hash, inPoly, type Pt } from './geo';
 import { OBJETS, type IdObjet } from './objets';
+import { couchette, estUneCaserne, horsDeLaCellule } from './caserne';
 import { REGLAGES } from './reglages';
 
 import { recolteDuSol, type BatimentPose, type Terrain } from './terrain';
@@ -41,7 +42,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
   /** Un endroit dans un bâtiment (différent pour chacun, mais toujours le même pour une personne). */
   const dedans = (b: BatimentPose, cle: string): Pt => {
     const h1 = hash(cle.length * 7.3, cle.charCodeAt(0) + cle.charCodeAt(cle.length - 1) * 3.1), h2 = hash(h1 * 91.7, cle.length);
-    return praticable([b.x + (h1 - 0.5) * (b.w - 0.25), b.y + (h2 - 0.5) * (b.h - 0.25)]);
+    return praticable(horsDeLaCellule(b, [b.x + (h1 - 0.5) * (b.w - 0.25), b.y + (h2 - 0.5) * (b.h - 0.25)]));
   };
   const dansForme = (f: Pt[], cle: string): Pt => {
     const b = boite(f);
@@ -79,7 +80,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
     const profond = b.cote === 'n' || b.cote === 's' ? b.h / 2 : b.w / 2, large = b.cote === 'n' || b.cote === 's' ? b.w / 2 : b.h / 2;
     const marge = REGLAGES.journee.comptoir;
     const postes: Pt[] = [praticable([b.porte[0] + ux * marge, b.porte[1] + uy * marge])];
-    for (const k of [-0.5, 0.5, -0.15, 0.15, -0.8, 0.8]) postes.push(praticable([b.x + ux * profond * 0.45 - uy * large * k, b.y + uy * profond * 0.45 + ux * large * k]));
+    for (const k of [-0.5, 0.5, -0.15, 0.15, -0.8, 0.8]) postes.push(praticable(horsDeLaCellule(b, [b.x + ux * profond * 0.45 - uy * large * k, b.y + uy * profond * 0.45 + ux * large * k])));
     const l = { nom: b.nom, postes, tenus: postes.map(() => null), porte: b.porte };
     lieux.set(b.nom, l);
     return l;
@@ -108,7 +109,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
     taverne: (r) => tavernes[r],
     lit(maisonRef, cle, rang) {
       const maison = bat(maisonRef);
-      if (maison) return { couchage: maison.type === 'maison' ? litDans(maison, rang) : dedans(maison, cle), chezSoi: maison.nom, sorte: maison.type === 'taverne' || maison.type === 'auberge' ? 'taverne' : 'maison' };
+      if (maison) return { couchage: maison.type === 'maison' ? litDans(maison, rang) : estUneCaserne(maison) ? praticable(couchette(maison, rang)) : dedans(maison, cle), chezSoi: maison.nom, sorte: maison.type === 'taverne' || maison.type === 'auberge' ? 'taverne' : 'maison' };
       // Un camp de bandits (les nouveaux venus dorment près du feu).
       if (maisonRef.startsWith('camp_')) {
         const d0 = t.decors.find((d) => d.dort?.includes(cle));

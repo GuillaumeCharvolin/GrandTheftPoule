@@ -1,7 +1,7 @@
 // L'audit (après les tests de la V2 : « vérifie que tout ce qui a été codé fonctionne bien ») : ce qui doit toujours être vrai,
 // sur une île qui vit avec une guerre ; et les liens entre les mécaniques autour du joueur.
 import { expect, it } from 'vitest';
-import { creerMonde, unPas, avancer, type Monde } from '../src/sim/monde';
+import { creerMonde, interrompre, unPas, avancer, type Monde } from '../src/sim/monde';
 import { REGLAGES } from '../src/sim/reglages';
 import { ouEstLOr } from '../src/sim/economie';
 import { roiDe, declarer, partir, enGuerre } from '../src/sim/guerre';
@@ -286,8 +286,9 @@ it("arrêté, on perd tout ce qu'on porte ; une maison d'un autre est fermée la
   expect(interditAuJoueur(m)(b.x, b.y)).toBe(true);
 }, 120_000);
 
-it('travailler en accéléré : le temps file, la récolte arrive ; la fatigue baisse, un lit la rend, la bière aide', async () => {
-  const { commencerTravail, recolteIci, boire, dormirALaTaverne } = await import('../src/sim/joueur');
+it('travailler : la barre avance, la récolte arrive ; la fatigue baisse, un lit la rend, la bière aide', async () => {
+  const { recolteIci, boire, dormir, litDeTaverne, couchageIci, heuresProposees } = await import('../src/sim/joueur');
+  const { commencerTravail } = await import('../src/sim/geste');
   const { ajouter, compter } = await import('../src/sim/objets');
   const { lireHeure } = await import('../src/sim/temps');
   const m = creerMonde();
@@ -296,9 +297,9 @@ it('travailler en accéléré : le temps file, la récolte arrive ; la fatigue b
   const a = m.terrain.arbres.find((x) => x.sorte === 0 && (() => { m.joueur.x = x.x + x.r + 0.12; m.joueur.y = x.y; return recolteIci(m) === 'buche'; })())!;
   expect(a).toBeTruthy();
   const f0 = m.joueur.fiche.fatigue;
-  console.log(commencerTravail(m, 17));
-  for (let k = 0; k < 20000 && m.joueur.occupeJusqua !== null; k++) { avancer(m, 1, 0, 0); if (k % 100 === 0) await respirer(); }
-  expect(m.joueur.occupeJusqua).toBeNull();
+  expect(commencerTravail(m)).toBe('');
+  for (let k = 0; k < 60 && m.joueur.geste; k++) { avancer(m, 1, 0, 0); if (k % 100 === 0) await respirer(); }
+  if (m.joueur.geste) interrompre(m);
   expect(compter(m.joueur.fiche.sac, 'buche')).toBeGreaterThan(0);
   expect(m.joueur.fiche.fatigue).toBeLessThan(f0);
   console.log(`bûches : ${compter(m.joueur.fiche.sac, 'buche')} · fatigue ${f0} → ${Math.round(m.joueur.fiche.fatigue)}`);
@@ -308,15 +309,14 @@ it('travailler en accéléré : le temps file, la récolte arrive ; la fatigue b
   // Le soir, un lit à la taverne : au réveil, reposé.
   while (lireHeure(m.horloge).heure < 21) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   m.joueur.fiche.bourse = 10; m.joueur.fiche.fatigue = 20;
-  console.log(dormirALaTaverne(m, 'plaines'));
+  console.log(dormir(m, litDeTaverne('plaines'), 8));
   for (let k = 0; k < 4000 && m.joueur.dort; k++) { avancer(m, 0.05, 0, 0); if (k % 200 === 0) await respirer(); }
   expect(m.joueur.dort).toBe(false);
   expect(m.joueur.fiche.fatigue).toBe(100);
   // Le jour, on peut dormir aussi (déc. 2026) : par terre, on se réveille reposé à moitié.
-  const { dormirParTerre } = await import('../src/sim/joueur');
   while (lireHeure(m.horloge).heure < 10) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
   m.joueur.fiche.fatigue = 30;
-  console.log(dormirParTerre(m));
+  console.log(dormir(m, couchageIci(m), heuresProposees(m, couchageIci(m))));
   expect(m.joueur.dort).toBe(true);
   for (let k = 0; k < 4000 && m.joueur.dort; k++) { avancer(m, 0.05, 0, 0); if (k % 200 === 0) await respirer(); }
   expect(m.joueur.dort).toBe(false);

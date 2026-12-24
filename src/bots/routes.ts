@@ -1,9 +1,11 @@
 // Les routes des joueurs automatiques : un savoir-faire commun (la louée, les commandes, récolter à la main, vendre), puis, pour chaque
 // route, ses étapes et ce qu'on fait pour y arriver. Chaque route ne fait que ce qu'un joueur ferait, par les mêmes fonctions.
+import { interrompre } from '../sim/monde';
+import { commencerTravail } from '../sim/geste';
 import type { Bot } from './bot';
 import type { Pt } from '../sim/geo';
 import { capaciteDAchat, ouverte, prixVente, type Boutique } from '../sim/economie';
-import { commandesDuJoueur, commencerTravail, crocheter, empechement, estimerTravail, porteFermee, porteFermeeIci, lireArdoise, livrerJoueur, prendreSurArdoise, vendreJoueur, acheterJoueur, sonEtalIci, travailIci } from '../sim/joueur';
+import { commandesDuJoueur, crocheter, empechement, porteFermee, porteFermeeIci, lireArdoise, livrerJoueur, prendreSurArdoise, vendreJoueur, acheterJoueur, sonEtalIci, travailIci } from '../sim/joueur';
 import { compter, OBJETS, type IdObjet } from '../sim/objets';
 import { endroitsALaMain } from '../sim/placeur';
 import { recolteDuSol } from '../sim/terrain';
@@ -45,8 +47,12 @@ export function louee(b: Bot, veut: (a: Annonce) => boolean = () => false): void
   else b.noter('gene', `rien pour moi à la louée (${r}) : ${commandes.length} commandes, ${annonces.length} annonces`);
 }
 
-/** Récolter à la main (au plus près), quelques heures. */
-export function recolter(b: Bot, id: IdObjet, heures = 3): void {
+/** Tenir E pendant… heures de jeu (ou jusqu'à ce que quelque chose arrête), puis lâcher. */
+function travailler(b: Bot, heures: number): void {
+  b.dit(commencerTravail(b.m)); b.laisserFiler((heures * REGLAGES.dureeJournee) / 24); interrompre(b.m);
+}
+/** Récolter à la main (au plus près) : une demi-heure de jeu, c'est ~12 s en tenant E. */
+export function recolter(b: Bot, id: IdObjet, heures = 0.5): void {
   const m = b.m, j = m.joueur;
   // (Au cœur de la zone, pas sur son bord : un pas de travers, et l'on n'y est plus.)
   const t = m.terrain, dedans = (x: number, y: number) => recolteDuSol(t, x, y, true) === id;
@@ -55,13 +61,9 @@ export function recolter(b: Bot, id: IdObjet, heures = 3): void {
   if (!b.aller(spot.p, 0.06, `récolter ${OBJETS[id].nom}`)) return;
   const w = travailIci(m);
   if (!w) { b.noter('bug', `arrivé où l'on récolte ${OBJETS[id].nom} (${spot.p.map((v) => v.toFixed(1)).join(' ; ')}), mais E ne propose pas d'y travailler`); b.attendreUnPeu(1); return; }
-  // (Comme le joueur : le panneau dit ce qu'on gagnera ; on prend la durée la plus courte qui rapporte au moins une chose.)
-  const avant = compter(j.fiche.sac, id), h0 = Math.floor(b.heure);
-  const fin = [h0 + heures, h0 + heures + 2, 18, 19].map((x) => Math.min(19, x)).find((x) => x > b.heure && (estimerTravail(m, x)?.n ?? 0) >= 1);
-  if (!fin) { b.noter('gene', `récolter ${OBJETS[id].nom} d'ici le soir ne rapporterait rien (le panneau dit ≈ 0)`); b.attendreUnPeu(1); return; }
-  b.dit(commencerTravail(m, fin));
-  b.laisserFiler();
-  if (compter(j.fiche.sac, id) === avant) b.noter('gene', `${heures} h à récolter ${OBJETS[id].nom} pour rien`);
+  const avant = compter(j.fiche.sac, id);
+  travailler(b, heures);
+  if (compter(j.fiche.sac, id) === avant) b.noter('gene', `récolter ${OBJETS[id].nom} pour rien`);
 }
 
 /** Livrer une commande (la boutique doit être tenue). */
@@ -109,10 +111,10 @@ export function gagnerSaVie(b: Bot, veut: (a: Annonce) => boolean = () => false)
   if (h >= 5 && h < 8 && b.jourLouee !== b.jour && (!c || lireArdoise(m, royaumeIci(b)).annonces.some((a) => veut(a) && !empechement(m, a, false)))) { b.jourLouee = b.jour; louee(b, veut); if (b.heure < 8 && !commandesDuJoueur(m).length) b.attendreJusqua(8); return; }
   if (c && h < 18) {
     const a = compter(m.joueur.fiche.sac, c.objet);
-    if (a < c.n) recolter(b, c.objet, Math.min(3, 18 - Math.floor(h))); else livrer(b, c);
+    if (a < c.n) recolter(b, c.objet); else livrer(b, c);
     return;
   }
-  if (h >= 8 && h < 16) { recolter(b, quoiRecolter(b), 3); vendreTout(b); return; }
+  if (h >= 8 && h < 16) { recolter(b, quoiRecolter(b)); vendreTout(b); return; }
   vendreTout(b);
   b.attendreUnPeu(1);
 }
@@ -137,7 +139,7 @@ function aSonPoste(b: Bot, jusqua: number): void {
   const pl = b.m.joueur.place;
   if (!pl || !b.aller(pl.point, 0.5, `à mon poste (${pl.nom})`)) return;
   const w = travailIci(b.m);
-  if (w) { b.dit(commencerTravail(b.m, jusqua)); b.laisserFiler(); }
+  if (w) { travailler(b, jusqua - b.heure); if (b.heure < jusqua - 0.1) b.attendreUnPeu(0.5); }
   else b.attendreJusqua(jusqua);
 }
 

@@ -1,7 +1,9 @@
 // Le joueur (v0.5) : le naufragé sans rien ramasse du bois à la main, le vend au marché, s'achète du pain et le mange.
 import { expect, it } from 'vitest';
-import { creerMonde } from '../src/sim/monde';
-import { acheterJoueur, recolterJoueur, recolteIci, vendreJoueur } from '../src/sim/joueur';
+import { creerMonde, interrompre } from '../src/sim/monde';
+import { acheterJoueur, recolteIci, vendreJoueur } from '../src/sim/joueur';
+import { avancerGeste, commencerTravail, secondesDuGeste } from '../src/sim/geste';
+import { heuresDeRecolte } from '../src/sim/joueur';
 import { compter } from '../src/sim/objets';
 import { manger } from '../src/sim/economie';
 import { REGLAGES } from '../src/sim/reglages';
@@ -14,7 +16,11 @@ it('le naufragé : du bois à la main, vendu au marché, un pain acheté et mang
   const arbre = m.terrain.arbres.filter((a) => a.sorte === 0).sort((a, b) => Math.hypot(a.x - 70, a.y - 60) - Math.hypot(b.x - 70, b.y - 60))[0];
   j.x = arbre.x + arbre.r; j.y = arbre.y;
   expect(recolteIci(m)).toBe('buche');
-  for (let k = 0; k < 8000 && compter(j.fiche.sac, 'buche') < 5; k++) recolterJoueur(m, 0.1);
+  expect(commencerTravail(m)).toBe('');
+  // À la main : ce que mettrait un PNJ, dix fois plus vite (un seul chiffre).
+  expect(secondesDuGeste(m, j.geste!)).toBeCloseTo((heuresDeRecolte(m, 'buche') * REGLAGES.dureeJournee) / 24 / REGLAGES.gestes.joueur, 3);
+  for (let k = 0; k < 8000 && compter(j.fiche.sac, 'buche') < 5; k++) avancerGeste(m, 0.1);
+  interrompre(m);
   expect(compter(j.fiche.sac, 'buche')).toBe(5);
   // Au marché des plaines, on vend le bois, puis on achète un pain.
   const marche = m.economie.boutiques.find((b) => b.marche && b.royaume === 'plaines')!;
@@ -38,7 +44,7 @@ it("une besace achetée se met sur le dos : 12 cases", () => {
 
 // ─── v0.6 : l'ardoise, la maison, la place ───
 import { avancer } from '../src/sim/monde';
-import { dormir, lireArdoise, livrerJoueur, maisonIci, prendreSurArdoise, recolteIci as recolteAvecPlace } from '../src/sim/joueur';
+import { couchageIci, dormir, heuresProposees, lireArdoise, livrerJoueur, maisonIci, prendreSurArdoise, recolteIci as recolteAvecPlace } from '../src/sim/joueur';
 import { ajouter as ajouterObjet } from '../src/sim/objets';
 import { lireHeure } from '../src/sim/temps';
 import { maisonA } from '../src/sim/societe';
@@ -56,23 +62,21 @@ it("à la louée : acheter une maison libre, puis y dormir jusqu'au matin", () =
   j.x = b.porte[0]; j.y = b.porte[1];
   expect(maisonIci(m)).toBe(ma.nom);
   m.horloge.t = (20 / 24) * REGLAGES.dureeJournee;
-  // (Décidé, 22/12 : on dort jusqu'à être reposé, à toute heure ; reposé, on n'a pas sommeil.)
-  j.fiche.fatigue = 100;
-  expect(dormir(m)).toContain("pas sommeil");
+  // (Décidé, 24/12 : on choisit ses heures ; le panneau propose de quoi être reposé : de 10 à 100, 8 h, donc 4 h du matin.)
   j.fiche.fatigue = 10;
-  expect(dormir(m)).toBe('Tu dors chez toi…');
-  // Très vite jusqu'à 90 % ; puis on somnole (×3), et l'on se réveille reposé (10 → 100 : 7,2 h, vers 3 h du matin).
-  let somnole = false;
-  for (let k = 0; k < 2000 && j.dort; k++) { avancer(m, 0.1, 0, 0); if (j.dort && j.fiche.fatigue >= 90.5) somnole = true; }
-  expect(somnole).toBe(true);
+  expect(couchageIci(m).lit).toBe('maison');
+  expect(heuresProposees(m, couchageIci(m))).toBe(8);
+  expect(dormir(m, couchageIci(m), 8)).toBe('');
+  for (let k = 0; k < 2000 && j.dort; k++) avancer(m, 0.1, 0, 0);
   expect(j.dort).toBe(false);
-  expect(j.fiche.fatigue).toBeCloseTo(100);
+  expect(j.fiche.fatigue).toBeCloseTo(100, 0);
   const { jour, heure } = lireHeure(m.horloge);
   expect(jour).toBe(2);
-  expect(heure).toBeGreaterThanOrEqual(3);
-  expect(heure).toBeLessThan(4);
-  // Bouger réveille.
-  j.fiche.fatigue = 10; dormir(m); avancer(m, 0.1, 1, 0);
+  expect(heure).toBeCloseTo(4, 0);
+  // Se lever avant l'heure (Échap).
+  dormir(m, couchageIci(m), 5); avancer(m, 0.1, 1, 0);
+  expect(j.dort).toBe(true); // bouger ne réveille pas
+  interrompre(m);
   expect(j.dort).toBe(false);
 }, 60_000);
 

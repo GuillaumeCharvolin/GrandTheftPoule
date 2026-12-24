@@ -4,11 +4,13 @@ import { expect, it } from 'vitest';
 import { avancer, creerMonde, interrompre, unPas } from '../src/sim/monde';
 import { REGLAGES } from '../src/sim/reglages';
 import { arreter, cachot } from '../src/sim/loi';
-import { cachotDe, enCellule } from '../src/sim/cachot';
+import { celluleDe, enCellule } from '../src/sim/cachot';
 import { ici } from '../src/sim/ici';
-import { interditAuJoueur, attendre } from '../src/sim/joueur';
+import { interditAuJoueur, couchageIci, dormir, heuresProposees, prevoirSommeil } from '../src/sim/joueur';
 import { joueurPresent } from '../src/sim/joueur';
-import { ajouter } from '../src/sim/objets';
+import { ajouter, compter, retirer } from '../src/sim/objets';
+import { secondesDuGeste } from '../src/sim/geste';
+import { dansRect } from '../src/sim/caserne';
 import { jusqua } from '../src/sim/scenarios';
 import { lireHeure } from '../src/sim/temps';
 
@@ -35,18 +37,20 @@ it('arrêté par un garde : emmené à pied, la saisie au cachot, la cellule jus
   expect(v.fiche.prisonnier && !v.fiche.prisonnier.escorte).toBe(true);
   expect(m.joueur.fiche.bourse).toBe(0);
   // Dans la cellule : on n'en sort pas ; on peut parler au voleur (un prisonnier parle).
-  const c = cachotDe(m, 'plaines');
-  expect(interditAuJoueur(m)(c[0] + REGLAGES.loi.cellule + 0.3, c[1])).toBe(true);
+  const c = celluleDe(m, 'plaines');
+  expect(dansRect(c, m.joueur.x, m.joueur.y)).toBe(true);
+  expect(interditAuJoueur(m)(c.x0 - 0.2, (c.y0 + c.y1) / 2)).toBe(true);
   expect(joueurPresent(m).parle).toBe(true);
   // (Le voleur, une fois revenu à lui, dans la cellule.)
   for (let k = 0; k < D / 4 && v.fiche.koJusqua !== null && m.horloge.t < v.fiche.koJusqua; k++) unPas(m, 1);
   for (let k = 0; k < 200; k++) unPas(m, 1);
   m.joueur.x = v.x + 0.15; m.joueur.y = v.y; m.joueur.regard = [-1, 0];
   expect(ici(m).e?.sorte).toBe('parler');
-  // Attendre sa sortie : le matin, libre.
-  attendre(m, 'sortie');
+  // Dormir jusqu'à sa sortie (ce que le panneau propose) : le matin, libre, réveillé.
+  dormir(m, couchageIci(m), heuresProposees(m, couchageIci(m)));
   for (let k = 0; k < 40000 && m.joueur.fiche.prisonnier; k++) { avancer(m, 1, 0, 0); if (k % 500 === 0) await respirer(); }
   expect(m.joueur.fiche.prisonnier).toBeFalsy();
+  expect(m.joueur.dort).toBe(false);
   expect(Math.floor(lireHeure(m.horloge).heure)).toBe(REGLAGES.loi.sortieCachot);
 }, 120_000);
 
@@ -76,21 +80,48 @@ it('assommé par un garde : porté (inconscient jusqu’au cachot), réveillé d
   expect(m2.joueur.fiche.bourse).toBe(30);
 }, 120_000);
 
-it('éveillé, le temps file à ×3 et bouger arrête : crocheter raté, fabriquer rendu', () => {
-  const m = creerMonde();
+it('éveillé, le temps est normal ; un geste avance, lâcher ou bouger l’arrête : crocheter raté, fabriquer rendu', () => {
+  const m = creerMonde(), j = m.joueur;
   jusqua(m, 1, 10);
-  attendre(m, 19);
-  expect(m.joueur.occupeJusqua).not.toBeNull();
   const t0 = m.horloge.t;
   avancer(m, 1, 0, 0);
-  expect(m.horloge.t - t0).toBeCloseTo(REGLAGES.vie.vitesseEveille, 0);
-  avancer(m, 0.1, 1, 0);
-  expect(m.joueur.occupeJusqua).toBeNull();
-  // Crocheter, interrompu : la porte reste fermée.
-  m.joueur.occupeJusqua = m.horloge.t + 50; m.joueur.crochete = 'maison_x'; (m.joueur.crochetees ??= {}).maison_x = m.horloge.t + 999;
+  expect(m.horloge.t - t0).toBeCloseTo(1, 3);
+  // Crocheter : au bout, la porte s'ouvre ; interrompu, elle reste fermée.
+  const g = { sorte: 'crochete' as const, fait: 0, tenu: true, gain: 0, dit: '', porte: 'maison_x' };
+  j.geste = { ...g }; avancer(m, 2, 0, 0);
+  expect(j.geste!.fait).toBeGreaterThan(0.1);
   expect(interrompre(m)).toContain('la porte reste fermée');
-  expect(m.joueur.crochetees.maison_x).toBeUndefined();
+  expect(j.crochetees?.maison_x).toBeUndefined();
+  j.geste = { ...g };
+  const n = Math.ceil(secondesDuGeste(m, g));
+  for (let k = 0; k <= n; k++) avancer(m, 1, 0, 0);
+  expect(j.geste).toBeNull();
+  expect(j.crochetees!.maison_x).toBeGreaterThan(m.horloge.t);
+  // Fabriquer : bouger rend les matières.
+  ajouter(j.fiche.sac, 'buche', 1); const avant = compter(j.fiche.sac, 'buche'); retirer(j.fiche.sac, 'buche', 1);
+  j.geste = { sorte: 'fabrique', fait: 0.5, tenu: false, gain: 0, dit: '', id: 'pain', entrees: { buche: 1 }, heures: 4 };
+  avancer(m, 0.1, 1, 0);
+  expect(j.geste).toBeNull();
+  expect(compter(j.fiche.sac, 'buche')).toBe(avant);
 });
+
+it('dormir : les heures choisies, le repos annoncé est celui qu’on a, jamais plus que l’endroit ne permet', () => {
+  const m = creerMonde(), j = m.joueur;
+  jusqua(m, 1, 12);
+  j.fiche.fatigue = 20;
+  const c = couchageIci(m), n = heuresProposees(m, c);
+  expect(c.lit).toBe('terre');
+  const p = prevoirSommeil(m, c, n), long = prevoirSommeil(m, c, n + 5);
+  expect(p.apres).toBe(REGLAGES.fatigue.parTerre);
+  expect(long.apres).toBe(p.apres);
+  expect(prevoirSommeil(m, c, n - 1).apres).toBeLessThan(p.apres);
+  // On dort plus longtemps qu'il ne faut : le temps passe, on se réveille à l'heure dite.
+  expect(dormir(m, c, n + 5)).toBe('');
+  for (let k = 0; k < 5000 && j.dort; k++) avancer(m, 0.05, 0, 0);
+  expect(j.dort).toBe(false);
+  expect(Math.abs(m.horloge.t - long.reveil)).toBeLessThan(2);
+  expect(j.fiche.fatigue).toBeCloseTo(p.apres, 0);
+}, 60_000);
 
 it('fuir une sommation : le garde poursuit, il ne somme plus en boucle (bug du 22/12)', async () => {
   const { fuir } = await import('../src/sim/loi');

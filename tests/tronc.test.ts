@@ -5,7 +5,11 @@ import { REGLAGES } from '../src/sim/reglages';
 import { pasCache, pnjVoit } from '../src/sim/vue';
 import { pnjProche } from '../src/sim/dialogue';
 import { oublierFautes } from '../src/sim/loi';
-import { estimerTravail, travailIci } from '../src/sim/joueur';
+import { travailIci } from '../src/sim/joueur';
+import { secondesDuGeste } from '../src/sim/geste';
+import { planDeCaserne } from '../src/sim/caserne';
+import { ajouter } from '../src/sim/objets';
+import { donnerPlaceAuJoueur } from '../src/sim/societe';
 import { effetFaim, reposer, fatiguer, plafondDuLit, souffrirDeLaFaim } from '../src/sim/fiche';
 import { recolteDuSol, solA, Sol } from '../src/sim/terrain';
 import { jusqua } from '../src/sim/scenarios';
@@ -63,7 +67,7 @@ it('la fatigue, pour tous : éveillé on se fatigue, endormi on se repose jusqu\
   expect(dormeurs.filter((h) => auPlusHaut.get(h)! > 85).length).toBeGreaterThan(dormeurs.length * 0.9);
 });
 
-it("travailler : on voit ce qu'on va gagner, et rien n'est proposé qui ne rapporte rien", () => {
+it("travailler : la durée d'un geste suit celle d'un PNJ, et un meilleur outil la raccourcit", () => {
   const m = creerMonde();
   jusqua(m, 1, 9);
   // Un endroit où l'on récolte à la main (une forêt) : une estimation d'au moins une bûche d'ici le soir.
@@ -71,9 +75,14 @@ it("travailler : on voit ce qu'on va gagner, et rien n'est proposé qui ne rappo
   for (let y = 10; y < 90 && !p; y += 0.5) for (let x = 10; x < 90 && !p; x += 0.5) if (solA(m.terrain, x, y) === Sol.Foret && recolteDuSol(m.terrain, x, y) === 'buche') p = [x, y];
   m.joueur.x = p![0]; m.joueur.y = p![1];
   expect(travailIci(m)).toBeTruthy();
-  const e = estimerTravail(m, 18)!;
-  expect(e.n).toBeGreaterThanOrEqual(1);
-  expect(estimerTravail(m, 9.01)!.n).toBe(0);
+  const g = { sorte: 'recolte', id: 'buche' } as const, main = secondesDuGeste(m, g);
+  expect(main).toBeGreaterThan(1);
+  // (À sa place, les mains vides : comme n'importe qui.) Avec des outils de mieux en mieux : de plus en plus court (la formule des PNJ).
+  donnerPlaceAuJoueur(m.societe, m.societe.places.find((x) => x.role === 'bûcheron' && x.royaume === 'plaines')!);
+  m.joueur.x = m.joueur.place!.point[0]; m.joueur.y = m.joueur.place!.point[1];
+  const s0 = secondesDuGeste(m, g); ajouter(m.joueur.fiche.sac, 'outil_fer', 1);
+  const s1 = secondesDuGeste(m, g);
+  expect(s0).toBeLessThanOrEqual(main); expect(s1).toBeLessThan(s0);
   void unPas;
 });
 
@@ -141,7 +150,7 @@ it("à qui c'est (l'audit) : le roi prend et pose dans son trésor sans voler ; 
   m.joueur.fiche.sac.cases[0] = { id: 'buche', n: 3 };
   saisir(m, 'plaines');
   const cas = m.terrain.batiments.find((b) => b.ref === caserneDe('plaines'))!;
-  m.joueur.x = cas.x; m.joueur.y = cas.y;
+  [m.joueur.x, m.joueur.y] = planDeCaserne(cas).saisies;
   const d = depotIci(m)!;
   expect(d?.nom).toContain('saisies');
   const c = deDepot(m, d);
@@ -188,7 +197,7 @@ it("achever quelqu'un d'assommé est un meurtre, même un recherché (sauf en gu
 
 it('le joueur est un collègue dans sa boutique : ses heures comptent, il se paie sa part de la caisse', async () => {
   const { donnerPlaceAuJoueur } = await import('../src/sim/societe');
-  const { travailIci, commencerTravail } = await import('../src/sim/joueur');
+  const { commencerTravail } = await import('../src/sim/geste');
   const { saBoutique } = await import('../src/sim/propriete');
   const m = creerMonde();
   jusqua(m, 1, 9);
@@ -199,9 +208,12 @@ it('le joueur est un collègue dans sa boutique : ses heures comptent, il se pai
   expect(travailIci(m)?.sorte).toBe('boutique');
   b.caisse += 500;
   const bourse = m.joueur.fiche.bourse;
-  commencerTravail(m, 13);
-  const { avancer } = await import('../src/sim/monde');
-  for (let i = 0; i < 2000 && m.joueur.occupeJusqua !== null; i++) avancer(m, 1, 0, 0);
+  expect(commencerTravail(m)).toBe('');
+  const { avancer, interrompre } = await import('../src/sim/monde');
+  for (let i = 0; i < 20; i++) avancer(m, 1, 0, 0);
+  expect(b.heures?.joueur ?? 0).toBeGreaterThan(2);
+  interrompre(m);
+  m.joueur.x += 4; avancer(m, 1, 0, 0);
   expect(m.joueur.fiche.bourse).toBeGreaterThan(bourse);
   expect(b.heures?.joueur ?? 0).toBe(0);
   expect(b.joueurAuTravail).toBeFalsy();

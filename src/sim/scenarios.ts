@@ -11,6 +11,7 @@ import { estCapitaine } from './capacites';
 import { armurerieDe } from './economie';
 import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
+import { avancerGeste } from './geste';
 import { interrompre, unPas, type Monde } from './monde';
 import { ajouter, compter, OBJETS, retirer } from './objets';
 import { demanderAManger, ecouter } from './dialogue';
@@ -278,8 +279,9 @@ export const SCENARIOS: Scenario[] = [
     id: 'travail', titre: 'Travailler, se fatiguer, boire, dormir', systeme: 'joueur.md',
     observer: [
       "Tu es dans un bois, au matin, avec deux bières et quelques œufs d'or. Regarde la barre 💤 (la fatigue).",
-      "E : « ⛏ Récolter ici » → une heure, jusqu'à midi, jusqu'au soir : le temps file, puis tu vois ce que tu as récolté (à la main, c'est lent).",
-      "I, clic sur une bière : moins fatigué (trois de suite : ivre, la vue baisse). Le soir : un lit à la taverne (E sur la taverne), ou N → dormir par terre (on se repose mal).",
+      "Tiens E : une barre se remplit au-dessus de toi ; pleine, « +1 🪵 », et elle repart. Le temps reste normal : tu vois qui passe. Lâche E, ou bouge, pour t'arrêter ; la bûche entamée le reste.",
+      "La durée d'une barre est celle d'un PNJ, dix fois plus courte (un seul chiffre) : à ta place, avec un outil, elle est plus courte qu'à la main.",
+      "I, clic sur une bière : moins fatigué (trois de suite : ivre, la vue baisse). Le soir : un lit à la taverne (E sur la taverne), ou N : dormir par terre (on se repose mal).",
     ],
     preparer: (m) => {
       jusqua(m, 1, 8.5);
@@ -514,8 +516,8 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'collegue', titre: 'Outilleur : tu travailles avec tes collègues', systeme: 'economie.md',
     observer: [
-      "Tu as la place d'outilleur des plaines ; tu es à ton poste, dans l'atelier. E : travailler (jusqu'à une heure choisie).",
-      "Tes heures comptent comme celles de tes collègues : tu tiens la boutique (on t'achète), on fabrique ; en t'arrêtant, tu prends ta part de la caisse.",
+      "Tu as la place d'outilleur des plaines ; tu es à ton poste, dans l'atelier. Tiens E : chaque barre pleine vaut une heure de travail d'un collègue (on fabrique une fournée).",
+      "Tant que tu es à ton poste, la boutique est ouverte (on t'achète) ; en lâchant E, tu prends ta part de la caisse, selon tes heures.",
       "La caisse et le stock de l'atelier sont aussi à toi : au fond de l'atelier, E les ouvre sans que ce soit un vol.",
     ],
     preparer: (m) => {
@@ -708,7 +710,7 @@ export const SCENARIOS: Scenario[] = [
     observer: [
       "Tu es banni des plaines (3 étoiles) et presque à bout de forces ; un garde te voit et vient se battre. Laisse-le faire.",
       "Tu tombes : l'écran devient noir (« Tu es assommé… on te porte »). Le garde te porte à pied jusqu'à la caserne ; tu ne reviens pas à toi en route.",
-      "Tu te réveilles dans la cellule (⛓ cachot, au milieu de la caserne) : une ligne dit ce qu'on t'a pris en arrivant. Tu y bouges, tu n'en sors pas avant le matin (N : attendre ta sortie).",
+      "Tu te réveilles dans la cellule (⛓ cachot, dans un coin de la caserne) : une ligne dit ce qu'on t'a pris en arrivant. Tu y bouges, tu n'en sors pas avant le matin (N : dormir jusqu'à ta sortie).",
     ],
     preparer: (m) => {
       jusqua(m, 1, 10);
@@ -724,16 +726,17 @@ export const SCENARIOS: Scenario[] = [
     observer: [
       "Tu es au cachot des plaines jusqu'au matin, avec un voleur que les gardes viennent d'y mettre.",
       "Tu bouges dans la cellule, sans en sortir. E : parler au prisonnier (ce qu'il pense de toi, ce qui lui manque…).",
-      "N : attendre ta sortie (le temps file à ×3, bouge pour t'arrêter), ou dormir par terre. Le matin (7 h), on te relâche.",
+      "Regarde la caserne : la cellule à barreaux au fond, dans un coin ; les lits, le râtelier de l'armurerie, le coffre des saisies.",
+      "N : dormir (le panneau propose de quoi atteindre ta sortie). Le matin (7 h), on te relâche.",
     ],
     preparer: (m) => {
       jusqua(m, 1, 20);
       const v = vivant(m, (h) => h.p.role === 'journalier' && h.p.royaume === 'plaines')!;
       const c = cachotDe(m, 'plaines');
       v.fiche.prisonnier = { chez: 'plaines', jusqua: auMatin(m.horloge.t), ou: c, escorte: null };
-      v.x = c[0] + 0.3; v.y = c[1]; v.chemin = [];
+      v.x = c[0] + 0.15; v.y = c[1]; v.chemin = [];
       m.joueur.fiche.prisonnier = { chez: 'plaines', jusqua: auMatin(m.horloge.t), ou: c, escorte: null };
-      m.joueur.x = c[0] - 0.1; m.joueur.y = c[1]; m.joueur.enHaut = null;
+      m.joueur.x = c[0] - 0.15; m.joueur.y = c[1]; m.joueur.enHaut = null;
       return v.p.id;
     },
     promet: { quoi: 'on peut parler au prisonnier, dans la cellule', heures: 1, vrai: (m, id) => {
@@ -743,11 +746,11 @@ export const SCENARIOS: Scenario[] = [
     } },
   },
   {
-    id: 'sommeil', titre: 'Dormir : très vite, puis on somnole (et l\'on se lève quand on veut)', systeme: 'joueur.md',
+    id: 'sommeil', titre: 'Dormir : on choisit ses heures (et ce qu\'on y gagne)', systeme: 'joueur.md',
     observer: [
-      "Tu es chez toi, épuisé, à 22 h. E : dormir. Le temps file très vite jusqu'à 90 % du repos que permet ton lit.",
-      "Puis « 😴 tu somnoles · bouge pour te lever » : le temps ralentit (×3, ≈ 7 s) ; bouge pour te lever à l'heure qui te va (avant la louée, 7 h), ou finis reposé.",
-      "On te frappe, un garde vient, des bandits : tu te réveilles en sursaut.",
+      "Tu es chez toi, épuisé, à 22 h. E : le panneau du sommeil. ← → : une heure de moins, de plus ; il dit quand tu te réveilleras, et ton repos (avant → après). E : dormir.",
+      "Sors et appuie sur N : par terre, la barre s'arrête à 60 % (le trait jaune) ; au-delà, dormir ne fait que passer le temps — autant d'heures que tu veux.",
+      "Échap : te lever avant l'heure. On te frappe, un garde vient, des bandits : tu te réveilles en sursaut.",
     ],
     preparer: (m) => {
       jusqua(m, 1, 22);
@@ -761,10 +764,10 @@ export const SCENARIOS: Scenario[] = [
     promet: { quoi: 'il peut dormir chez lui (épuisé)', heures: 1, vrai: (m) => ici(m).e?.sorte === 'dormir' || m.joueur.dort },
   },
   {
-    id: 'crocheter', titre: 'Crocheter une porte à ×3 : c\'est à toi de t\'arrêter si quelqu\'un vient', systeme: 'loi.md',
+    id: 'crocheter', titre: 'Crocheter une porte : c\'est à toi de t\'arrêter si quelqu\'un vient', systeme: 'loi.md',
     observer: [
-      "Tu es devant une maison fermée des plaines. E : crocheter. Le temps file à ×3 (une heure ≈ 8 s) : rien ne t'arrête de lui-même.",
-      "Si quelqu'un approche, bouge (ou Échap) : tu t'arrêtes, et la porte reste fermée. La même chose pour travailler, fabriquer, attendre (N).",
+      "Tu es devant une maison fermée des plaines. Tiens E (≈ 8 s, à la vitesse normale ; un mini-jeu viendra) : rien ne t'arrête de lui-même.",
+      "Si quelqu'un approche, lâche E (ou bouge) : tu t'arrêtes, et la porte reste fermée. La barre pleine, elle s'ouvre.",
     ],
     preparer: (m) => {
       jusqua(m, 1, 10.5);
@@ -772,13 +775,16 @@ export const SCENARIOS: Scenario[] = [
       m.joueur.x = b.porte[0] + (b.cote === 'e' ? 0.3 : b.cote === 'o' ? -0.3 : 0); m.joueur.y = b.porte[1] + (b.cote === 's' ? 0.3 : b.cote === 'n' ? -0.3 : 0);
       return b.ref;
     },
-    promet: { quoi: 'crocheter, puis bouger : la porte reste fermée', heures: 1, vrai: (m, ref) => {
+    promet: { quoi: 'crocheter, puis lâcher : la porte reste fermée ; jusqu\'au bout, elle s\'ouvre', heures: 1, vrai: (m, ref) => {
       const b = m.terrain.batiments.find((x) => x.ref === ref)!;
       if (!porteFermee(m, b)) return false;
       crocheter(m, b);
-      const occupe = m.joueur.occupeJusqua !== null;
+      const occupe = !!m.joueur.geste;
       interrompre(m);
-      return occupe && m.joueur.occupeJusqua === null && porteFermee(m, b);
+      if (!occupe || m.joueur.geste || !porteFermee(m, b)) return false;
+      crocheter(m, b);
+      for (let k = 0; k < 60 && m.joueur.geste; k++) avancerGeste(m, 1);
+      return !porteFermee(m, b);
     } },
   },
   {

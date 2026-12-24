@@ -184,7 +184,7 @@ export function paix(m: Monde, w: Guerre, pourquoi: string): void {
   // Les prisonniers rentrent chez eux ; les troupes en route reviennent ; les rois se calment un peu.
   for (const h of m.habitants) if (h.fiche.prisonnier && ((h.p.royaume === w.a && h.fiche.prisonnier.chez === w.b) || (h.p.royaume === w.b && h.fiche.prisonnier.chez === w.a))) h.fiche.prisonnier = null;
   const jp = m.joueur.fiche.prisonnier, rj = royaumeDuJoueur(m);
-  if (jp && ((jp.chez === w.a && rj === w.b) || (jp.chez === w.b && rj === w.a) || !rj)) m.joueur.occupeJusqua = m.horloge.t;
+  if (jp && ((jp.chez === w.a && rj === w.b) || (jp.chez === w.b && rj === w.a) || !rj)) jp.jusqua = m.horloge.t;
   for (const r of g.raids) if ((r.de === w.a && r.contre === w.b) || (r.de === w.b && r.contre === w.a)) r.phase = 'retour';
   const x = roiDe(m, w.a), y = roiDe(m, w.b);
   if (x && y) { acte(m.societe.relations, personne(x), personne(y), G.apaisement, 'la paix'); acte(m.societe.relations, personne(y), personne(x), G.apaisement, 'la paix'); }

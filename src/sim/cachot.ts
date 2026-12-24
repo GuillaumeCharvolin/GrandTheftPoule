@@ -11,13 +11,25 @@ import type { Fiche, Prison } from './fiche';
 import { REGLAGES } from './reglages';
 import { pronom } from './mots';
 import { noter, saisir } from './loi';
+import { planDeCaserne, type Rect } from './caserne';
+import { arreterGeste } from './geste';
 
 const D = () => REGLAGES.dureeJournee;
-/** Le point de la cellule : le milieu de la caserne du royaume ; dans un camp, près du feu. */
-export function cachotDe(m: Monde, chez: string): Pt {
-  if (chez.startsWith('camp_')) { const feu = m.terrain.decors.find((d) => d.type === 'feu' && d.carte === chez); if (feu) return m.societe.placeur.praticable([feu.x, feu.y + 0.6], 3); }
+/** La cellule : dans un coin de la caserne du royaume (`caserne.ts`) ; dans un camp, un enclos près du feu. */
+export function celluleDe(m: Monde, chez: string): Rect {
   const b = m.terrain.batiments.find((x) => x.ref === caserneDe(chez));
-  return b ? m.societe.placeur.praticable([b.x, b.y], 2) : [m.joueur.x, m.joueur.y];
+  if (b) return planDeCaserne(b).cellule;
+  const feu = m.terrain.decors.find((d) => d.type === 'feu' && d.carte === chez), R = REGLAGES.loi.enclos;
+  const [x, y] = feu ? m.societe.placeur.praticable([feu.x, feu.y + R + 0.3], 3) : [m.joueur.x, m.joueur.y];
+  return { x0: x - R, y0: y - R, x1: x + R, y1: y + R };
+}
+/** Le milieu de la cellule : là où l'on emmène les prisonniers. */
+export function cachotDe(m: Monde, chez: string): Pt { const c = celluleDe(m, chez); return [(c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2]; }
+/** Une place dans la cellule (chacun la sienne, autour du milieu). */
+function placeEnCellule(m: Monde, chez: string): Pt {
+  const c = celluleDe(m, chez), n = m.habitants.filter((h) => h.fiche.prisonnier?.chez === chez && !h.fiche.prisonnier.escorte).length + (enCellule(m) && m.joueur.fiche.prisonnier!.chez === chez ? 1 : 0);
+  const k = n % 6, fx = [0.25, 0.75, 0.5][k % 3], fy = k < 3 ? 0.4 : 0.7;
+  return [c.x0 + fx * (c.x1 - c.x0), c.y0 + fy * (c.y1 - c.y0)];
 }
 /** Le prochain matin (l'heure de sortie du cachot). */
 export function auMatin(t: number): number {
@@ -40,7 +52,7 @@ export function emmener(m: Monde, par: Qui, qui: Qui, chez: string, jusqua: numb
     raison: `Quand ${pronom(par.p)} a pris quelqu'un · Alors ${pronom(par.p)} l'emmène au cachot (${chez})` }, { loin: true });
   const idQui = qui === 'joueur' ? 'joueur' : qui.p.id;
   if (qui !== 'joueur') { qui.vie.mission = null; qui.eco.course = null; qui.vie.reaction = null; }
-  else { m.joueur.recolte = null; m.joueur.dort = false; m.joueur.occupeJusqua = null; m.joueur.attend = false; m.joueur.occupation = null; }
+  else { m.joueur.dort = false; arreterGeste(m); }
   for (const h of m.habitants) if (h.vie.reaction?.cible === idQui) h.vie.reaction = null;
 }
 
@@ -48,7 +60,7 @@ export function emmener(m: Monde, par: Qui, qui: Qui, chez: string, jusqua: numb
 export function mettreEnCellule(m: Monde, qui: Qui, garde?: Habitant): void {
   const pr = ficheDe(m, qui).prisonnier;
   if (!pr) return;
-  const c = cachotDe(m, pr.chez), pos = posDe(m, qui);
+  const c = placeEnCellule(m, pr.chez), pos = posDe(m, qui);
   pr.ou = c; pr.escorte = null; pos.x = c[0]; pos.y = c[1];
   if (qui !== 'joueur') { qui.chemin = []; return; }
   m.joueur.enHaut = null;

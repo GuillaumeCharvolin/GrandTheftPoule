@@ -46,8 +46,8 @@ export interface Boutique {
   etalDuJoueur?: boolean;
   /** L'or mis de côté pour ses commandes de l'ardoise (il ne se dépense qu'à la livraison : `ardoise.ts`). */
   reserve?: number;
-  /** Le joueur y travaille en ce moment (décidé, l'audit de déc. 2026 : il est un collègue des PNJ) : ses traits et son métier. */
-  joueurAuTravail?: { traits: string[]; role: string } | null;
+  /** Le joueur y est à son poste (décidé, l'audit de déc. 2026 : il est un collègue des PNJ) : elle est ouverte. Ses heures : `geste.ts`. */
+  joueurAuTravail?: boolean;
 }
 
 const TOUT: IdObjet[] = ['buche', 'pierre', 'minerai', 'ble', 'poisson', 'mouton', 'laine', 'lin', 'herbes', 'farine', 'pain', 'plat_poisson', 'plat_mouton', 'pain_poisson', 'pain_mouton', 'potion', 'outil', 'outil_pierre', 'outil_fer', 'arme', 'besace', 'sac'];
@@ -303,6 +303,16 @@ export function acheterA(eco: Economie, b: Boutique, sac: Sac, bourse: { bourse:
   return k;
 }
 
+/** Une heure de travail à une boutique (`presents` : la somme de ce que vaut chacun ; la même règle pour les PNJ et le joueur). */
+export function transformer(eco: Economie, b: Boutique, presents: number): void {
+  for (let k = 0; k < Math.round(presents * REGLAGES.economie.transformation * (b.palier ?? 1) / (b.palierDepart ?? 1)); k++) {
+    const r = b.recettes.find((r) => (b.stock[r.sortie] ?? 0) < r.plafond && Object.entries(r.entrees).every(([id, n]) => (b.stock[id as IdObjet] ?? 0) >= n!));
+    if (!r) break;
+    for (const [id, n] of Object.entries(r.entrees)) b.stock[id as IdObjet]! -= n!;
+    b.stock[r.sortie] = (b.stock[r.sortie] ?? 0) + 1;
+    compte(eco, `fabriqué ${r.sortie} ${b.royaume}`, 1);
+  }
+}
 /** Les heures de tous ceux qui travaillent à une boutique sans patron (le joueur compris), pas encore payées. */
 export const partsDe = (b: Boutique): number => b.tenanciers.reduce((s, x) => s + (b.heures?.[x.p.id] ?? 0), 0) + (b.heures?.joueur ?? 0);
 /** La part de la caisse qui revient à quelqu'un pour ses heures (la boutique garde de quoi racheter). */
@@ -426,19 +436,10 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
     const la = b.tenanciers.filter((h) => !h.fiche.mort && dist(h, b.point) < REGLAGES.portees.surPlace && !!h.intention && AU_TRAVAIL.has(h.intention.sorte));
     // Une boutique sans patron (décidé) : on compte les heures de chacun (à la boutique, ou à cueillir pour elle).
     if (b.heures) for (const h of b.tenanciers) if (la.includes(h) || (!h.fiche.mort && h.intention?.sorte === 'cueille' && !h.chemin.length)) b.heures[h.p.id] = (b.heures[h.p.id] ?? 0) + 1;
-    // Le joueur, s'il y travaille : ses heures comptent comme celles des autres (il se paie en s'arrêtant : `finirTravail`).
-    const jt = b.joueurAuTravail;
-    if (jt && b.heures) b.heures.joueur = (b.heures.joueur ?? 0) + 1;
     // Chacun transforme selon ses traits (habile, travailleur…), et y gagne de la pratique.
-    const presents = la.reduce((s, h) => s + facteurTravail(h.fiche.traits, h.p.role), 0) + (jt ? facteurTravail(jt.traits, jt.role) : 0);
+    const presents = la.reduce((s, h) => s + facteurTravail(h.fiche.traits, h.p.role), 0);
     for (const h of la) pratiquer(h.fiche.traits, h.fiche.pratique, h.p.role, 1);
-    for (let k = 0; k < Math.round(presents * E.transformation * (b.palier ?? 1) / (b.palierDepart ?? 1)); k++) {
-      const r = b.recettes.find((r) => (b.stock[r.sortie] ?? 0) < r.plafond && Object.entries(r.entrees).every(([id, n]) => (b.stock[id as IdObjet] ?? 0) >= n!));
-      if (!r) break;
-      for (const [id, n] of Object.entries(r.entrees)) b.stock[id as IdObjet]! -= n!;
-      b.stock[r.sortie] = (b.stock[r.sortie] ?? 0) + 1;
-      compte(eco, `fabriqué ${r.sortie} ${b.royaume}`, 1);
-    }
+    transformer(eco, b, presents);
     // En fin de journée, chacun de ceux qui sont là se paie dans la caisse, selon ses heures (décidé : la boutique garde de quoi racheter ;
     // celui qui n'est pas là sera payé quand il y repassera : ses heures l'attendent).
     if (b.heures) for (const h of la) {

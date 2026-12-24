@@ -17,7 +17,7 @@
 Dans l'ordre : **les places** annoncées (les journaliers présents, et ceux d'un métier libre que la place paierait nettement mieux ; choisis par celui qui choisit pour la place), puis **les chantiers** qui embauchent, puis **les commandes**.
 
 ## Les chantiers (V2 : plus de constructeur)
-- **Qui en ouvre** : le propriétaire qui a de l'épargne agrandit sa maison (bois → pierre → fer) ; **le roi** quand le trésor déborde (il garde la paie jusqu'à l'impôt suivant), dans l'ordre : réparer ce qu'un raid a cassé, une place de plus là où l'on nourrit le royaume, agrandir une maison à vendre, un ouvrage (muraille, pont, route). Le joueur roi décide lui-même (son intendant).
+- **Qui en ouvre** : le propriétaire qui a de l'épargne agrandit sa maison (bois → pierre → fer ; **le joueur de même, chez lui, à son coffre**) ; **le roi** quand le trésor déborde (il garde la paie jusqu'à l'impôt suivant), dans l'ordre : réparer ce qu'un raid a cassé, une place de plus là où l'on nourrit le royaume, agrandir une maison à vendre, un ouvrage (muraille, pont, route). Le joueur roi décide lui-même (son intendant).
 - **Un chantier** = des matières et des heures de travail. Le payeur met le budget dans **sa caisse, posée sur place** (matières × marge + heures payées).
 - **Il embauche à la louée** des journaliers (le mieux outillé d'abord) : jusqu'à `chantiers.ouvriers` quand les matières sont là, **un seul** pour aller les chercher sinon. L'embauché le reste jusqu'à la fin du chantier (ou jusqu'à ce qu'il trouve une place).
 - **Les matières** : un ouvrier **prend l'argent dans la caisse, va acheter au marché du royaume, rapporte** les matières et le reste de l'argent. Si personne n'en vend dans le royaume : **une commande sur l'ardoise**.

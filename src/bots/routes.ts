@@ -258,7 +258,7 @@ export const ROUTES: Record<string, () => Route> = {
       if (b.vivre()) return;
       const h = b.heure, veut = (a: Annonce) => (a.sorte === 'place' && BOUTIQUES.includes(a.place?.role ?? '')) || a.sorte === 'maison';
       if (saBoutique(b.m)) {
-        if (h >= 6 && h < 8 && !maisonA(b.m.societe, 'joueur')) { louee(b, (a) => a.sorte === 'maison'); return; }
+        if (h >= 6 && h < 8 && !maisonA(b.m.societe, 'joueur')) { louee(b, (a) => a.sorte === 'maison'); b.attendreUnPeu(0.5); return; }
         if (h >= 8 && h < 18) { aSonPoste(b, 18); return; }
         b.attendreUnPeu(1); return;
       }

@@ -4,6 +4,7 @@
 import { estNoble } from './capacites';
 import type { Monde } from './monde';
 import { annonces, maisonA, portesDuJoueur } from './societe';
+import { coutDAgrandir, peutGrandir } from './societe/pouvoir';
 import { commandesDuJoueur, empechement } from './joueur';
 import { compter, OBJETS } from './objets';
 import { pluriel } from './mots';
@@ -41,7 +42,9 @@ export function prochainesEtapes(m: Monde, n = 3): Etape[] {
     else E.push({ titre: 'Gagner tes premiers œufs d’or', comment: 'à l’ardoise de la taverne (7 h-8 h), de petites commandes faisables à la main ; ou récolte à la main (E : du bois en forêt, des herbes) et vends à qui en achète. Une place demande souvent un peu d’or.' });
   }
   // Se loger.
-  if (!maisonA(m.societe, 'joueur')) {
+  const mienne = maisonA(m.societe, 'joueur');
+  if (mienne && !mienne.fonction && peutGrandir(m.societe, mienne)) E.push({ titre: 'Agrandir ta maison', comment: `chez toi, au coffre : ${coutDAgrandir(m.economie, mienne)} œufs d'or, puis des ouvriers s’en chargent (tu peux y travailler). Un plus grand coffre.` });
+  if (!mienne) {
     const ma = toutes.filter((a) => a.sorte === 'maison').sort((a, b) => a.prix - b.prix)[0];
     if (ma) E.push({ titre: 'Une maison à toi', comment: `${ma.texte} : ${ma.prix} œufs d'or${f.bourse < ma.prix ? ` (il t’en manque ${ma.prix - f.bourse})` : ' (tu les as : à la louée)'}. On y dort gratuitement, et un coffre garde tes affaires.` });
   }

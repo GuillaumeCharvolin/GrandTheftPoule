@@ -53,8 +53,7 @@ export interface Monde {
     /** La récolte entamée, par chose (trouvé par les joueurs automatiques, déc. 2026 : à la main, chaque séance repartait de zéro et
      *  la fraction récoltée se perdait — 3 h à 0,25 bûche l'heure ne donnaient rien) : on reprend où l'on s'était arrêté, comme un PNJ. */
     entame?: Partial<Record<IdObjet, number>>;
-    /** La fatigue (100 : reposé ; décidé après les tests de la V2), le lit de la nuit, l'ivresse (en bières). */
-    ivresse: number;
+    /** La fatigue (100 : reposé ; décidé après les tests de la V2), le lit de la nuit. */
     /** Les portes de maisons qu'il a crochetées (jusqu'à quand elles restent ouvertes pour lui). */
     crochetees?: Record<string, number>;
     /** Sa place (un champ, une coupe, un bateau…) et l'endroit où l'on y travaille. */
@@ -127,7 +126,7 @@ export function creerMonde(graine?: number): Monde {
     graine,
     terrain, navigation, habitants, economie, societe, horloge: nouvelleHorloge(),
     // Le naufragé : rien dans les poches, pas un œuf (décidé : on débarque sans rien).
-    joueur: { ...p, fiche: ficheDuNaufrage(), regard: [0, -1] as Pt, enHaut: null, ivresse: 0, geste: null, place: null, dort: false, reveil: 0, aSonPoste: 0, joursAbsent: 0, carnet: nouveauCarnet(), dernierCoup: 0, agresseurs: new Set(), enFuite: {} },
+    joueur: { ...p, fiche: ficheDuNaufrage(), regard: [0, -1] as Pt, enHaut: null, geste: null, place: null, dort: false, reveil: 0, aSonPoste: 0, joursAbsent: 0, carnet: nouveauCarnet(), dernierCoup: 0, agresseurs: new Set(), enFuite: {} },
     poule: nouvellePoule(),
     sommation: null, embuscade: null, demande: null, duel: null, heureLoi: -1,
     triche: { actif: false, vitesseTemps: 1, fantome: false, course: 1, vues: false },
@@ -213,8 +212,7 @@ export function avancer(m: Monde, dt: number, dx: number, dy: number): void {
     m.joueur.regard = versOu(m.joueur.regard, dx, dy);
     if (m.joueur.enHaut) m.joueur.enHaut = null; // on redescend en bougeant
     // Affamé, on avance moins vite.
-    const F = REGLAGES.fatigue;
-    const faible = effetFaim(m.joueur.fiche) * effetFatigue(m.joueur.fiche) * (m.joueur.ivresse >= F.ivre ? F.effetIvre : 1);
+    const faible = effetFaim(m.joueur.fiche) * effetFatigue(m.joueur.fiche);
     marcher(m.terrain, m.joueur, dx, dy, dt, (m.triche.actif ? m.triche.course : 1) * faible, m.triche.actif && m.triche.fantome, interditAuJoueur(m));
   }
 }
@@ -253,13 +251,12 @@ export function unPas(m: Monde, pas: number): void {
     if (ici(A.misere)) misere(m);
     if (ici(A.defis)) defis(m);
   }
-  // Le joueur a faim, comme tout le monde ; dormir le soigne. Il fatigue éveillé (plus en travaillant) ; l'ivresse se dissipe.
+  // Le joueur a faim, comme tout le monde ; dormir le soigne. Il fatigue éveillé (plus en travaillant).
   avoirFaim(m.joueur.fiche, pas / REGLAGES.dureeJournee);
   if (souffrirDeLaFaim(m.joueur.fiche, pas / REGLAGES.dureeJournee)) m.evenements.push('☠ Tu meurs de faim : voilà des jours que tu n\'as rien mangé.');
-  const F = REGLAGES.fatigue, heures = pas / (REGLAGES.dureeJournee / 24);
+  const heures = pas / (REGLAGES.dureeJournee / 24);
   if (!m.joueur.dort) fatiguer(m.joueur.fiche, heures, false); // (l'effort du travail : `geste.ts`)
   else reposer(m.joueur.fiche, heures); // en dormant, jusqu'au plafond du lit
-  if (m.joueur.ivresse > 0) m.joueur.ivresse = Math.max(0, m.joueur.ivresse - heures / F.degrise);
   tenirSaBoutique(m);
 }
 
@@ -284,8 +281,6 @@ export function portee(m: Monde, nuit: number): { rayon: number; noirceur: numbe
   // D'un point de vue, on voit loin… de jour. La nuit, on ne voit pas plus loin autour de soi (après les tests de la V2) ; mais les
   // endroits éclairés se voient de loin (le HUD creuse la nuit autour de chaque lumière).
   if (m.joueur.enHaut && nuit <= 0.3) return { rayon: P.grande, noirceur: nuit * 0.8, sorte: 'grande' };
-  // Ivre, on voit moins loin (décidé après les tests de la V2 : trop boire).
-  if (m.joueur.ivresse >= REGLAGES.fatigue.ivre) { const p = portee({ ...m, joueur: { ...m.joueur, ivresse: 0 } }, nuit); return { ...p, rayon: p.rayon * REGLAGES.fatigue.effetIvre }; }
   const foret = solA(m.terrain, m.joueur.x, m.joueur.y) === Sol.ForetDense;
   const noirceur = Math.max(nuit, foret ? REGLAGES.foretNoire.noirceur : 0);
   // Dans la lumière (déc. 2026), on voit comme de jour.

@@ -17,7 +17,7 @@ import { seRendre } from '../sim/loi';
 import { OBJETS, place } from '../sim/objets';
 import { repondreDemande } from '../sim/bandes';
 import { campDuJoueur, repondreEmbuscade } from '../sim/embuscades';
-import { bloque, NOMS_SOL, solA } from '../sim/terrain';
+import { bloque, NOMS_SOL, solA, vitesseSur } from '../sim/terrain';
 import { foyer } from '../sim/propriete';
 import { taverneDe, endroit } from '../sim/lieux';
 import { estBanni } from '../sim/loi';
@@ -118,15 +118,20 @@ export class Bot {
       if (!chemin) { this.noter('bug', `pas de chemin vers ${pourquoi || `(${but[0].toFixed(1)} ; ${but[1].toFixed(1)})`} depuis (${j.x.toFixed(1)} ; ${j.y.toFixed(1)})`); return false; }
       chemin.push(but);
       let i = 0, dernier = [j.x, j.y], depuis = this.m.horloge.t;
-      this.repere = { t: this.m.horloge.t, d: Math.hypot(j.x - but[0], j.y - but[1]) };
+      // Ce qu'il reste à marcher, le long du chemin (à vol d'oiseau, un détour en montagne passait pour un blocage : trouvé le 24/12).
+      const reste = (k: number) => chemin.slice(k).reduce((s, p, n) => s + Math.hypot(p[0] - (n ? chemin[k + n - 1][0] : j.x), p[1] - (n ? chemin[k + n - 1][1] : j.y)), 0);
+      this.repere = { t: this.m.horloge.t, d: reste(0) };
+      this.raisonBloque = '';
       const debut = this.m.horloge.t;
       while (i < chemin.length) {
         if (this.interrompu()) return false;
         const p = chemin[i], dx = p[0] - j.x, dy = p[1] - j.y, d = Math.hypot(dx, dy);
-        if (d < (i === chemin.length - 1 ? pres : 0.12)) { i++; continue; }
-        // (Près d'un tournant, un petit pas : sur un ponton, couper l'angle, c'est buter contre l'eau.)
-        this.pas(dx / d, dy / d, d < 0.3 ? 0.08 : 0.25);
-        this.mesures.marche += 0.25;
+        // (Un tournant se prend à son point : passé trop tôt, on bute dans l'angle du mur ; une case du chemin fait 0,1.)
+        if (d < (i === chemin.length - 1 ? pres : 0.03)) { i++; continue; }
+        // (Le pas qui mène juste au tournant, pas au-delà.)
+        const pas = Math.max(0.01, Math.min(0.25, d / (REGLAGES.vitesseMarche * vitesseSur(this.m.terrain, j.x, j.y))));
+        this.pas(dx / d, dy / d, pas);
+        this.mesures.marche += pas;
         if (this.m.horloge.t - depuis > 6) {
           if (Math.hypot(j.x - dernier[0], j.y - dernier[1]) < 0.3) {
             // Bloqué : pourquoi ? (la case vers laquelle on va : un mur, une porte fermée, un bâtiment)
@@ -149,8 +154,8 @@ export class Bot {
         if (this.m.horloge.t - debut > 12 * H) { this.noter('gene', `trop long d'aller ${pourquoi}`); return false; }
         // Une heure sans se rapprocher du but : on abandonne (une porte fermée, un détour impossible).
         if (this.m.horloge.t - this.repere.t > H) {
-          const dBut = Math.hypot(j.x - but[0], j.y - but[1]);
-          if (dBut > this.repere.d - 1) { this.mesures.blocages++; this.noter('bug', `je n'arrive pas à atteindre ${pourquoi || 'mon but'} (à ${dBut.toFixed(1)} de lui depuis une heure) — ${this.raisonBloque || 'sans raison visible'}`); return false; }
+          const dBut = reste(i);
+          if (dBut > this.repere.d - 1) { this.mesures.blocages++; this.noter('bug', `je n'arrive pas à atteindre ${pourquoi || 'mon but'} (il reste ${dBut.toFixed(1)} à marcher depuis une heure) — ${this.raisonBloque || 'sans raison visible'}`); return false; }
           this.repere = { t: this.m.horloge.t, d: dBut };
         }
       }

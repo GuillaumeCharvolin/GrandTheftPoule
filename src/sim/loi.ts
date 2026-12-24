@@ -9,7 +9,8 @@ import { caserneDe } from './lieux';
 import { estFatigue, type Fiche } from './fiche';
 import { AU_CONTACT, reagir, suivre } from './cerveau';
 import type { Monde } from './monde';
-import { ajouter, compter, type Sac } from './objets';
+import { ajouter, compter, retirer, type Sac } from './objets';
+import { enTropDe, enTropSur } from './garder';
 import { coffreDe } from './depots';
 import { REGLAGES } from './reglages';
 import { lireHeure } from './temps';
@@ -284,7 +285,7 @@ export function combatsDuJoueur(m: Monde): void {
 export function arreter(m: Monde, garde: Habitant | 'joueur', y: Habitant, r: string): void {
   // (Décidé, 22/12 : le garde le porte au cachot, où il reste jusqu'au matin ; la même règle que pour le joueur.)
   assommer(y, m.horloge.t);
-  emmener(m, garde, y, r, auMatin(m.horloge.t), false);
+  emmener(m, garde, y, r, auMatin(m.horloge.t), true);
   if (y.fiche.etoiles[r]) { y.fiche.etoiles[r] = 0; m.societe.loi.stats.arrestations++; }
   noter(m, `${garde === 'joueur' ? 'le naufragé' : `${garde.p.prenom} ${garde.p.nom}`} (garde, ${r}) arrête ${y.p.prenom} ${y.p.nom} : une nuit au cachot`);
   for (const h of m.habitants) if (h.vie.reaction?.cible === y.p.id) h.vie.reaction = null;
@@ -322,25 +323,28 @@ export function seRendre(m: Monde): string {
   return `Tu te rends. ${pris} Tu n'es plus recherché ici.`;
 }
 
-/** Arrêté (décidé après les tests de la V2 : on perd tout ce qu'on porte) : le garde prend les œufs d'or pour le trésor ; tes affaires vont
- *  au coffre des saisies de la caserne (on peut aller les y reprendre… c'est un vol) ; la poule va au roi. */
-export function saisir(m: Monde, r: string, garde?: Habitant): string {
-  const j = m.joueur, k = j.fiche.bourse;
-  j.fiche.bourse = 0;
-  if (garde && !garde.fiche.mort) { garde.fiche.bourse += k; porterPour(garde, idDuTresor(r), k); }
-  else m.economie.tresors[r] = (m.economie.tresors[r] ?? 0) + k;
-  if (m.economie.pouleChez === 'joueur') {
+/** La saisie (décidé, 24/12 : une seule règle, le joueur comme un PNJ) : on prend l'or et les affaires de qui est arrêté, **pas l'essentiel** (ce qu'on
+ *  garde : `garder.ts` — des repas, ses outils, une épée, ce qu'il porte pour un autre). Le garde prend l'or pour le trésor ; les affaires vont au
+ *  coffre des saisies de la caserne (l'or aussi, s'il n'y a pas de garde PNJ : l'intendant viendra le chercher) ; la poule va au roi. */
+export function saisir(m: Monde, r: string, garde?: Habitant, qui: Habitant | 'joueur' = 'joueur'): string {
+  const f = qui === 'joueur' ? m.joueur.fiche : qui.fiche, id = qui === 'joueur' ? 'joueur' : qui.p.id, k = f.bourse;
+  const b = m.terrain.batiments.find((x) => x.ref === caserneDe(r));
+  const coffre = coffreDe(m.economie.depots, `saisies_${r}`, 3, b ? planDeCaserne(b).saisies : [m.joueur.x, m.joueur.y], `royaume:${r}`);
+  if (b) coffre.point = planDeCaserne(b).saisies;
+  coffre.nom = `les affaires saisies (${b?.nom ?? 'la caserne'})`;
+  f.bourse = 0;
+  if (qui !== 'joueur') qui.eco.pour = undefined; // (l'or qu'il portait pour un coffre est pris avec le reste)
+  if (garde && !garde.fiche.mort) { garde.fiche.bourse += k; porterPour(garde, idDuTresor(r), k); } else coffre.bourse += k;
+  if (m.economie.pouleChez === id) {
     const roi = m.habitants.find((h) => !h.fiche.mort && estRoi(h.p) && h.p.royaume === r);
     donner(m, roi?.p.id ?? garde?.p.id ?? `royaume:${r}`, 'saisie par la garde');
   }
-  const b = m.terrain.batiments.find((x) => x.ref === caserneDe(r));
-  const coffre = coffreDe(m.economie.depots, `saisies_${r}`, 3, b ? planDeCaserne(b).saisies : [j.x, j.y], `royaume:${r}`);
-  if (b) coffre.point = planDeCaserne(b).saisies;
-  coffre.nom = `les affaires saisies (${b?.nom ?? 'la caserne'})`;
+  const commandes = m.societe.ardoise.commandes.filter((c) => c.preneur === id);
   let n = 0;
-  for (const c of j.fiche.sac.cases) if (c) { n += ajouter(coffre.sac, c.id, c.n); }
-  j.fiche.sac.cases.fill(null);
-  return `On te prend tout ce que tu portais${k ? ` : ${k} œufs d'or` : ''}${n ? `${k ? ' et' : ' :'} tes affaires (au coffre des saisies de la caserne)` : ''}.`;
+  for (const [o, combien] of qui === 'joueur' ? enTropDe(f, (x) => commandes.some((c) => c.objet === x)) : enTropSur(qui)) { const mis = ajouter(coffre.sac, o, combien); retirer(f.sac, o, mis); n += mis; }
+  if (qui !== 'joueur') { if (k || n) noter(m, `${qui.p.prenom} ${qui.p.nom} est saisi${accord(qui.p)} (${r}) : ${k} œufs d'or, ${n} objet${n > 1 ? 's' : ''}`); return ''; }
+  if (!k && !n) return "Tu n'avais rien à saisir.";
+  return `On te prend ${[k ? `${k} œufs d'or` : '', n ? `${n} objet${n > 1 ? 's' : ''} (au coffre des saisies de la caserne)` : ''].filter(Boolean).join(' et ')}, et on te laisse l'essentiel (à manger, tes outils, une épée, ce qu'on t'a commandé).`;
 }
 export function fuir(m: Monde): string {
   const s = m.sommation;
@@ -353,7 +357,7 @@ export function fuir(m: Monde): string {
   return 'Tu refuses de te rendre : les gardes vont te poursuivre.';
 }
 
-/** Le cachot jusqu'au matin (décidé) : le garde t'y emmène (te porte, si tu es assommé : `cachot.ts`) ; tout ce qu'on porte est saisi
+/** Le cachot jusqu'au matin (décidé) : le garde t'y emmène (te porte, si tu es assommé : `cachot.ts`) ; la saisie se fait
  *  en arrivant ; l'alerte est levée (pas le bannissement). Sans garde (il est tombé), tout droit dans la cellule. */
 export function cachot(m: Monde, r: string, garde?: Habitant): string {
   const j = m.joueur, t = m.horloge.t;

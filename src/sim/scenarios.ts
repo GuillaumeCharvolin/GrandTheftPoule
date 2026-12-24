@@ -358,6 +358,21 @@ export const SCENARIOS: Scenario[] = [
     promet: { quoi: 'à 5 h, la cour a choisi un roi', heures: 8, vrai: (_m, pl) => pl.titulaire !== null },
   },
   {
+    id: 'agrandir-maison', titre: 'Agrandir ta maison : un chantier, comme un PNJ', systeme: 'joueur.md',
+    observer: [
+      "Tu es chez toi, dans les plaines, devant ton coffre, avec de quoi payer. E : ouvre-le, puis « 🔨 Agrandir la maison ».",
+      "Le chantier s'ouvre à ta porte, ton or est dans sa caisse. Le lendemain à la louée (7 h), il embauche des journaliers ; ils achètent les matières, puis travaillent. Tu peux y travailler aussi (E devant la porte), ou lui apporter ce qui manque avec une commande de l'ardoise.",
+      "Fini : la maison change, ton coffre a plus de cases, et l'or qui reste est dedans.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 12);
+      const ma = m.societe.maisons.find((k) => k.royaume === 'plaines' && !k.fonction && !k.proprietaire && k.stade < 3)!, b = m.terrain.batiments.find((x) => x.ref === ma.id)!;
+      ma.proprietaire = 'joueur'; m.joueur.fiche.bourse = 1500; m.joueur.x = b.x; m.joueur.y = b.y; m.joueur.enHaut = null;
+      return ma.id;
+    },
+    promet: { quoi: 'ton coffre propose de faire agrandir la maison', heures: 1, vrai: (m, id) => { const e = ici(m).e; return e?.sorte === 'ouvrir' && e.c.agrandir?.()?.raison === null && m.societe.maisons.some((x) => x.id === id); } },
+  },
+  {
     id: 'roi-loi', titre: 'Le roi est au-dessus des lois', systeme: 'loi.md',
     observer: [
       "Tu es roi des plaines, sur la place, devant des témoins.",
@@ -375,11 +390,11 @@ export const SCENARIOS: Scenario[] = [
     promet: { quoi: 'le joueur est roi (le reste se joue à la main)', heures: 1, vrai: (m) => idDuRoi(m, 'plaines') === 'joueur' },
   },
   {
-    id: 'arrestation', titre: 'Recherché : le garde vient, se rendre coûte tout ce qu\'on porte', systeme: 'loi.md',
+    id: 'arrestation', titre: 'Recherché : le garde vient, se rendre coûte ce qu\'on porte', systeme: 'loi.md',
     observer: [
       "Tu es recherché dans les plaines (un vol), avec 40 œufs d'or et quelques bûches. Un garde te voit.",
       "Il vient jusqu'à toi : c'est à son contact qu'il te somme de te rendre, et le jeu attend ta réponse.",
-      "Se rendre : on te prend tout ce que tu portes (l'or pour le trésor, tes affaires au coffre des saisies de la caserne). Fuir : il te poursuit.",
+      "Se rendre : on te prend ton or (pour le trésor) et tes affaires (au coffre des saisies de la caserne), sauf l'essentiel : à manger, ton outil, une épée, ce qu'on t'a commandé. Fuir : il te poursuit.",
     ],
     preparer: (m) => {
       jusqua(m, 1, 10);
@@ -411,7 +426,7 @@ export const SCENARIOS: Scenario[] = [
       "Tu es dans un bois, au matin, avec deux bières et quelques œufs d'or. Regarde la barre 💤 (la fatigue).",
       "Tiens E : une barre se remplit au-dessus de toi ; pleine, « +1 🪵 », et elle repart. Le temps reste normal : tu vois qui passe. Lâche E, ou bouge, pour t'arrêter ; la bûche entamée le reste.",
       "La durée d'une barre est celle d'un PNJ, dix fois plus courte (un seul chiffre) : à ta place, avec un outil, elle est plus courte qu'à la main.",
-      "I, clic sur une bière : moins fatigué (trois de suite : ivre, la vue baisse). Le soir : un lit à la taverne (E sur la taverne), ou N : dormir par terre (on se repose mal).",
+      "I, clic sur une bière : moins fatigué. Le soir : un lit à la taverne (E sur la taverne), ou N : dormir par terre (on se repose mal).",
     ],
     preparer: (m) => {
       jusqua(m, 1, 8.5);

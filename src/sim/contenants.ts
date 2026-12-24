@@ -19,7 +19,8 @@ import { peutAgir, type Habitant } from './habitants';
 import { reagir } from './cerveau';
 import { unVolDePlus } from './traits';
 import { acte } from './relations';
-import { personne } from './societe';
+import { maisonA, personne } from './societe';
+import { coutDAgrandir, faireAgrandir, peutGrandir } from './societe/pouvoir';
 import { moi } from './joueur';
 import { PRIX_BASE } from './production';
 
@@ -58,12 +59,26 @@ export interface Contenant {
   oeufs(): number;
   sortir(id: IdObjet | 'oeufs', n: number): number;
   entrer(id: IdObjet | 'oeufs', n: number): number;
+  /** Le coffre de sa maison : la faire agrandir (null : elle ne peut plus grandir). */
+  agrandir?: () => { prix: number; raison: string | null; faire: () => string } | null;
 }
 
+/** Agrandir sa maison, chez soi, au coffre (décidé, 24/12 : « exactement comme un PNJ ») : son prix, et ce qui l'empêche. */
+function agrandirChezSoi(m: Monde, d: Depot): Contenant['agrandir'] {
+  const ma = maisonA(m.societe, 'joueur');
+  if (d.sorte !== 'coffre' || !ma || ma.fonction || d.maison !== ma.id) return undefined;
+  return () => {
+    if (ma.stade >= 3) return null;
+    const prix = coutDAgrandir(m.economie, ma);
+    const raison = !peutGrandir(m.societe, ma) ? 'le chantier est en cours, devant ta porte' : m.joueur.fiche.bourse < prix ? `il te manque ${prix - m.joueur.fiche.bourse} œufs d'or` : null;
+    return { prix, raison, faire: () => { if (raison) return `Impossible : ${raison}.`; faireAgrandir(m.societe, m.economie, m.horloge, ma, 'joueur', m.joueur.fiche); return `🔨 Le chantier s'ouvre devant ta porte (${prix} œufs d'or dans sa caisse) : il embauchera à la louée.`; } };
+  };
+}
 /** Un dépôt (un coffre de maison, les saisies, une tombe). */
 export function deDepot(m: Monde, d: Depot): Contenant {
   const amoi = aMoi(m, d.proprietaire, 'saisies');
   return {
+    agrandir: agrandirChezSoi(m, d),
     cle: `depot:${d.n}`, nom: d.proprietaire === 'joueur' && d.sorte === 'coffre' ? 'ton coffre' : d.nom, point: d.point,
     aMoi: amoi, poser: amoi && d.sorte === 'coffre', poserOr: amoi && d.sorte === 'coffre', bruit: d.sorte === 'coffre' ? REGLAGES.loi.reveil : 0,
     objets: () => d.sac.cases.filter((c): c is NonNullable<typeof c> => !!c).map((c) => [c.id, c.n] as [IdObjet, number]),

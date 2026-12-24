@@ -301,12 +301,12 @@ export function dormir(m: Monde, c: Couchage, heures: number): string {
   j.dort = true; j.fiche.lit = c.lit; j.reveil = prevoirSommeil(m, c, Math.min(heures, REGLAGES.sommeil.heuresMax)).reveil;
   return '';
 }
-/** Boire une bière (décidé après les tests de la V2) : moins fatigué, un peu nourri ; trop, et l'on est ivre. */
+/** Boire une bière (décidé après les tests de la V2) : moins fatigué, un peu nourri. */
 export function boire(m: Monde): string {
   const j = m.joueur, F = REGLAGES.fatigue;
   if (!retirer(j.fiche.sac, 'biere', 1)) return "Tu n'as pas de bière.";
-  j.fiche.fatigue = Math.min(100, j.fiche.fatigue + F.biere); j.fiche.faim = Math.min(100, j.fiche.faim + (OBJETS.biere.nourrit ?? 0)); j.ivresse += 1;
-  return j.ivresse >= F.ivre ? 'Tu bois une bière… tu es ivre : tu vois flou, tu titubes.' : 'Tu bois une bière : ça requinque.';
+  j.fiche.fatigue = Math.min(100, j.fiche.fatigue + F.biere); j.fiche.faim = Math.min(100, j.fiche.faim + (OBJETS.biere.nourrit ?? 0));
+  return 'Tu bois une bière : ça requinque.';
 }
 /** Fatigué : moins bon dans ce qu'on fait (récolter, frapper, marcher). */
 export const fatigue = (m: Monde): number => effetFatigue(m.joueur.fiche);
@@ -537,7 +537,6 @@ export function pourquoiLent(m: Monde): string[] {
   const j = m.joueur, F = REGLAGES.fatigue, r: string[] = [];
   if (j.fiche.faim <= 0) r.push('affamé');
   if (j.fiche.fatigue < F.seuil) r.push('fatigué');
-  if (j.ivresse >= F.ivre) r.push('ivre');
   const s = solA(m.terrain, j.x, j.y);
   const SOLS: Partial<Record<number, string>> = { [Sol.ForetDense]: 'la forêt dense', [Sol.Marais]: 'le marais', [Sol.Fosse]: 'la fosse', [Sol.Sable]: 'le sable' };
   if (SOLS[s]) r.push(SOLS[s]!);

@@ -12,21 +12,29 @@ import { REGLAGES } from '../reglages';
 import { lireHeure, type Horloge } from '../temps';
 import { besoinDe, budgetDe, noter as noterChantier, ouvrir, veutAgrandir, type Chantier } from '../chantiers';
 import { livrer, retirerCommande } from '../ardoise';
-import { V, type Societe, NOMS_ROLES, ageDe, vivants, il, noter, personne } from './commun';
+import { V, type Maison, type Societe, NOMS_ROLES, ageDe, vivants, il, noter, personne } from './commun';
 import { acte, avisDe } from '../relations';
 import { annonces, quitterSaPlace } from './places';
+
+/** Agrandir une maison (une seule façon, pour un PNJ comme pour le joueur ; décidé, 24/12) : ce que ça coûte, si elle le peut encore, et
+ *  ouvrir le chantier : le propriétaire met le budget dans sa caisse, devant sa porte. */
+export const coutDAgrandir = (eco: Economie, m: Maison): number => budgetDe(eco, m.royaume, besoinDe('agrandir', m.stade));
+export const peutGrandir = (soc: Societe, m: Maison): boolean => m.stade < 3 && !soc.chantiers.liste.some((c) => c.maison === m.id);
+export function faireAgrandir(soc: Societe, eco: Economie, horloge: Horloge, m: Maison, payeur: string, bourse: { bourse: number }): void {
+  const budget = coutDAgrandir(eco, m), b = soc.placeur.t.batiments.find((x) => x.ref === m.id);
+  bourse.bourse -= budget;
+  ouvrir(soc.chantiers, eco, horloge, { royaume: m.royaume, sorte: 'agrandir', nom: `agrandir ${m.nom}`, maison: m.id, payeur, point: b ? b.porte : soc.plage, stade: m.stade }, budget);
+}
 
 /** Le propriétaire qui a de l'épargne agrandit sa maison (décidé : épargner, améliorer sa maison ; bois → pierre → fer). */
 export function proprietairesQuiAgrandissent(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
   for (const m of soc.maisons) {
-    if (m.fonction || !m.proprietaire || m.stade >= 3 || soc.chantiers.liste.some((c) => c.maison === m.id)) continue;
+    if (m.fonction || !m.proprietaire || !peutGrandir(soc, m)) continue;
     const h = habitants.find((x) => x.p.id === m.proprietaire && !x.fiche.mort);
     if (!h) continue;
-    const budget = budgetDe(eco, m.royaume, besoinDe('agrandir', m.stade));
+    const budget = coutDAgrandir(eco, m);
     if (!veutAgrandir(h, budget)) continue;
-    h.fiche.bourse -= budget;
-    const b = soc.placeur.t.batiments.find((x) => x.ref === m.id);
-    ouvrir(soc.chantiers, eco, horloge, { royaume: m.royaume, sorte: 'agrandir', nom: `agrandir ${m.nom}`, maison: m.id, payeur: h.p.id, point: b ? b.porte : soc.plage, stade: m.stade }, budget);
+    faireAgrandir(soc, eco, horloge, m, h.p.id, h.fiche);
     noter(soc, horloge, `${nom(h)} fait agrandir ${m.nom} (stade ${m.stade} → ${m.stade + 1}) : ${budget} œufs d'or (Quand ${il(h)} a de l'épargne · Si sa maison peut grandir · Alors ${il(h)} ouvre un chantier)`);
   }
 }
@@ -110,6 +118,7 @@ export function finirChantier(soc: Societe, habitants: Habitant[], eco: Economie
     // (Les matières en trop aussi, s'il y a la place.)
     for (const [k, n] of Object.entries(c.boutique.stock) as [IdObjet, number][]) if (n > 0) ajouter(coffre.sac, k, n);
   } else if (payeur) payeur.fiche.bourse += reste; else eco.tresors[c.payeur.startsWith('roi:') ? c.payeur.slice(4) : c.royaume] += reste;
+  if (c.payeur === 'joueur') soc.evenementsJoueur.push(`🔨 Le chantier est fini : ${ma?.nom ?? 'ta maison'} a grandi (l'or qui reste est dans ton coffre : ${reste}).`);
   noterChantier(soc.chantiers, horloge, `chantier fini : ${c.nom} (${c.royaume})`);
   noter(soc, horloge, `chantier fini : ${c.nom} (${c.royaume})${c.sorte === 'place' ? ' : une place de plus, annoncée à la taverne' : ''}`);
 }
@@ -201,11 +210,12 @@ export function deposerAuxCoffres(soc: Societe, habitants: Habitant[], eco: Econ
     if (b) { for (const id of Object.keys(livre!.objets) as IdObjet[]) { const n = retirer(h.fiche.sac, id, livre!.objets[id]!); if (n) b.stock[id] = (b.stock[id] ?? 0) + n; } h.eco.livre = undefined; }
   }
 }
-/** Une tombe sans héritier revient au royaume : un intendant va en chercher l'or et le rapporte au trésor ; ce qui reste est à qui le trouve. */
+/** Une tombe sans héritier revient au royaume, comme l'or du coffre des saisies : un intendant va le chercher et le rapporte au trésor ; ce qui reste
+ *  (dans une tombe) est à qui le trouve. */
 export function tombesDuRoyaume(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
   const t = horloge.t;
   for (const d of [...eco.depots.liste]) {
-    if (d.sorte !== 'tombe' || !d.proprietaire?.startsWith('royaume:')) continue;
+    if (!d.proprietaire?.startsWith('royaume:') || (d.sorte !== 'tombe' && !d.bourse)) continue;
     const r = d.proprietaire.slice(8);
     let col = habitants.find((h) => h.p.id === d.vaChercher);
     if (!col || !present(col, t)) { col = vivants(habitants).find((h) => h.p.role === 'intendant' && h.p.royaume === r && librePourUneMission(h, t)); d.vaChercher = col?.p.id; }
@@ -213,12 +223,13 @@ export function tombesDuRoyaume(soc: Societe, habitants: Habitant[], eco: Econom
     if (Math.hypot(col.x - d.point[0], col.y - d.point[1]) < 1) {
       const { oeufs } = prendre(eco.depots, d, col.fiche.sac, col.fiche, true, () => false);
       porterPour(col, idDuTresor(r), oeufs);
-      d.proprietaire = null; d.vaChercher = undefined; finir(col, 'recupere');
-      if (eco.depots.liste.includes(d) && d.bourse <= 0 && !d.sac.cases.some(Boolean)) eco.depots.liste.splice(eco.depots.liste.indexOf(d), 1);
-      noter(soc, horloge, `${nom(col)} rapporte au trésor (${r}) ce que laisse ${d.nom} : ${oeufs} œufs d'or`);
+      if (d.sorte === 'tombe') d.proprietaire = null;
+      d.vaChercher = undefined; finir(col, 'recupere');
+      if (d.sorte === 'tombe' && eco.depots.liste.includes(d) && d.bourse <= 0 && !d.sac.cases.some(Boolean)) eco.depots.liste.splice(eco.depots.liste.indexOf(d), 1);
+      noter(soc, horloge, `${nom(col)} rapporte au trésor (${r}) ce qui lui revient (${d.nom}) : ${oeufs} œufs d'or`);
       continue;
     }
-    col.vie.mission = confier('recupere', d.point, [8, 20], { activite: `va chercher ce qui revient au royaume (${d.nom})`, bulle: '📜', raison: `Quand quelqu'un meurt sans héritier · Alors ce qu'il laisse revient au royaume : ${pronom(col.p)} va le chercher` });
+    col.vie.mission = confier('recupere', d.point, [8, 20], { activite: `va chercher ce qui revient au royaume (${d.nom})`, bulle: '📜', raison: `Quand ${d.sorte === 'tombe' ? "quelqu'un meurt sans héritier · Alors ce qu'il laisse revient" : "on a saisi de l'or · Alors il revient"} au royaume : ${pronom(col.p)} va le chercher` });
   }
   // Puis il le porte au trésor.
   const porte = (h: Habitant) => h.eco.pour?.[idDuTresor(h.p.royaume)] ?? 0;

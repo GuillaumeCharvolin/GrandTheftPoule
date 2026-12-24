@@ -17,7 +17,7 @@ import { pvMaxDe } from './loi';
 import { vitesseSur, type Terrain } from './terrain';
 import { dans, lireHeure, type Horloge } from './temps';
 import { effetFaim, effetFatigue, fatiguer, reposer, type Fiche, type Lit } from './fiche';
-import { AU_TRAVAIL, RECOLTER, type Intention, type Mission, type Reaction, type Sorte, type Suivi } from './cerveau';
+import { AU_TRAVAIL, enCours, RECOLTER, type Intention, type Mission, type Reaction, type Sorte, type Suivi } from './cerveau';
 import { avancerLeLong, doitRecalculer, suivreDePres } from './marcher';
 import { aVue } from './vue';
 
@@ -340,7 +340,8 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
     // Quelqu'un qu'on suit : la marche le suit (personne d'autre ne touche au chemin).
     const suivi = h.intention.suit, ou = suivi && ouEst ? ouEst(suivi) : null;
     if (suivi && ou) suivreQuelquun(h, nv, suivi, ou);
-    if (h.poste && it.sorte !== 'comptoir' && it.sorte !== 'etabli') libererPoste(h);
+    const fait = enCours(h);
+    if (h.poste && fait !== 'comptoir' && fait !== 'etabli') libererPoste(h);
     if (h.aCalculer && budget > 0) {
       budget--; h.aCalculer = false;
       h.chemin = trouverChemin(nv, [h.x, h.y], h.intention.vers[h.etape]) ?? [];

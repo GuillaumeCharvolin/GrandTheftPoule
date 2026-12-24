@@ -106,6 +106,8 @@ export class PanneauContenant {
       if (ok) t.setInteractive({ useHandCursor: true }).on('pointerdown', (p: Phaser.Input.Pointer) => { this.dire(action(p.event.shiftKey)); this.dessiner(); });
       this.c.add(t);
     };
+    const ag = ct.agrandir?.();
+    if (ag) ligne(x0 + 16, y0 + H - 60, `🔨 Agrandir la maison : ${oeufs(ag.prix)}${ag.raison ? ` (${ag.raison})` : ''}`, !ag.raison, () => ag.faire());
     const titre = (x: number, texte: string) => this.c.add(s.add.text(x, y0 + 66, texte, { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
     const gauche = x0 + 16, droite = x0 + W / 2 + 8;
     titre(gauche, ct.poser || ct.poserOr ? 'Ton sac (clic : poser)' : 'Ton sac');

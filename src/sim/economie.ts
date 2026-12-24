@@ -3,7 +3,7 @@
 import { estCapitaine, payeParLeTresor, estRoi, estBandit } from './capacites';
 import { aUnRoi, CAMPS_DE_LA_CARTE, caserneDe, COMPTOIR, nomDuCamp, regionDu, ROYAUMES_DE_LA_CARTE, siegeDe, taverneDe } from './lieux';
 import { enTropSur } from './garder';
-import { AU_TRAVAIL, DEVOIRS, RECOLTER } from './cerveau';
+import { AU_TRAVAIL, DEVOIRS, enCours, RECOLTER } from './cerveau';
 import { avoirFaim, effetFatigue, nouvelleFiche, souffrirDeLaFaim, type Fiche } from './fiche';
 import { COFFRES, LIEUX_DE_TRAVAIL, POULE } from './donnees';
 import type { Pt } from './geo';
@@ -360,7 +360,7 @@ export function prendreSaPart(b: Boutique, qui: string, f: { bourse: number }): 
  *  une embuscade compte comme la cueillette de l'herboriste), pendant la journée de travail, hors du repas de midi. */
 export const heureDeService = (heure: number): boolean => dans(REGLAGES.plages.service, heure) && !dans(REGLAGES.plages.midi, heure);
 const enService = (h: Habitant): boolean => {
-  const s = h.fiche.mort ? undefined : h.intention?.sorte;
+  const s = h.fiche.mort ? undefined : enCours(h);
   return !!s && (DEVOIRS.has(s) || s === 'tournee' || ((AU_TRAVAIL.has(s) || s === 'siege') && !h.chemin.length));
 };
 /** L'or qu'on porte pour un coffre : on le note ; on l'y dépose en y passant (`deposerLOr`). */
@@ -371,7 +371,7 @@ export const aSoi = (h: Habitant): number => Math.max(0, h.fiche.bourse - Object
 export function deposerEnTrop(b: Boutique, h: Habitant): void {
   if (b.camp) for (const [id, n] of enTropSur(h)) b.stock[id] = (b.stock[id] ?? 0) + retirer(h.fiche.sac, id, n);
 }
-export const ouverte = (b: Boutique): boolean => !!b.joueurAuTravail || b.tenanciers.some((h) => !h.fiche.mort && !!h.intention && AU_TRAVAIL.has(h.intention.sorte) && !h.chemin.length);
+export const ouverte = (b: Boutique): boolean => !!b.joueurAuTravail || b.tenanciers.some((h) => !h.fiche.mort && AU_TRAVAIL.has(enCours(h)!) && !h.chemin.length);
 export const dist = (h: Habitant, p: Pt) => Math.hypot(h.x - p[0], h.y - p[1]);
 /** Le marchand itinérant, à chaque place : il vend tout, et achète ce qui vaut plus cher ailleurs (omniscient, décidé). */
 export function commercer(eco: Economie, h: Habitant): void {
@@ -484,7 +484,7 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
   // Les rendez-vous du jour (l'agenda : REGLAGES.agenda).
   const h24 = heureAbs % 24, jourAbs = Math.floor(heureAbs / 24) + 1, A = REGLAGES.agenda, ici = (r: { heure: number }) => cEst(r, h24, jourAbs);
   for (const b of eco.boutiques) {
-    const la = b.tenanciers.filter((h) => !h.fiche.mort && dist(h, b.point) < REGLAGES.portees.surPlace && !!h.intention && AU_TRAVAIL.has(h.intention.sorte));
+    const la = b.tenanciers.filter((h) => !h.fiche.mort && dist(h, b.point) < REGLAGES.portees.surPlace && AU_TRAVAIL.has(enCours(h)!));
     // Une boutique sans patron (décidé) : on compte les heures de chacun (à la boutique, ou à cueillir pour elle).
     if (b.heures) for (const h of b.tenanciers) if (la.includes(h) || (!h.fiche.mort && h.intention?.sorte === 'cueille' && !h.chemin.length)) b.heures[h.p.id] = (b.heures[h.p.id] ?? 0) + 1;
     // Chacun transforme selon ses traits (habile, travailleur…), et y gagne de la pratique.

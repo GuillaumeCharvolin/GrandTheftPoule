@@ -415,8 +415,8 @@ export const REGLAGES = {
    *  on en perd… par heure éveillé (×… en travaillant) ; sous…, on est fatigué : la récolte, les coups et la marche baissent (×…) ;
    *  en dormant (à toute heure, déc. 2026), on regagne… par heure, jusqu'au plafond du lit : un lit (chez soi, à la taverne) tout, par terre…,
    *  un abri (grange, abri, paillasse)… ; une bière rend… (décidé : on boit pour être moins fatigué,
-   *  et elle nourrit un peu) ; à… bières, on est ivre (la vue et la marche baissent : ×…) ; une bière se dissipe en… heures. */
-  fatigue: { parHeure: 4.5, enTravaillant: 1.3, seuil: 30, effet: 0.7, repos: 12.5, parTerre: 60, abri: 85, biere: 25, ivre: 3, effetIvre: 0.8, degrise: 2 },
+   *  et elle nourrit un peu ; l'ivresse est retirée, 24/12). */
+  fatigue: { parHeure: 4.5, enTravaillant: 1.3, seuil: 30, effet: 0.7, repos: 12.5, parTerre: 60, abri: 85, biere: 25 },
   /** Les gestes du joueur (décidé, 24/12 : « le joueur a une vitesse de récolte exagérée par rapport aux PNJ », mais corrélée à la leur) :
    *  il fait… fois plus vite ce qu'un PNJ fait (une bûche de bûcheron : 2 h de jeu = 50 s, donc 5 s). Le seul chiffre à régler. */
   gestes: { joueur: 10 },

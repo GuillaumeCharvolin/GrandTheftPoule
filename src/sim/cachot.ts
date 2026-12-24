@@ -43,7 +43,7 @@ const ficheDe = (m: Monde, q: Qui): Fiche => (q === 'joueur' ? m.joueur.fiche : 
 const posDe = (m: Monde, q: Qui): { x: number; y: number } => (q === 'joueur' ? m.joueur : q);
 const nomDe = (q: Qui): string => (q === 'joueur' ? 'le naufragé' : q.p.prenom);
 
-/** Emmener quelqu'un au cachot de `chez` jusqu'à `jusqua` (`saisie` : on lui prendra ce qu'il porte en arrivant). */
+/** Emmener quelqu'un au cachot de `chez` jusqu'à `jusqua` (`saisie` : on lui prendra ce qu'il porte en arrivant, sauf l'essentiel). */
 export function emmener(m: Monde, par: Qui, qui: Qui, chez: string, jusqua: number, saisie: boolean): void {
   const p = posDe(m, par), idPar = par === 'joueur' ? 'joueur' : par.p.id;
   const pr: Prison = { chez, jusqua, ou: [p.x, p.y], escorte: idPar, saisie };
@@ -62,12 +62,13 @@ export function mettreEnCellule(m: Monde, qui: Qui, garde?: Habitant): void {
   if (!pr) return;
   const c = placeEnCellule(m, pr.chez), pos = posDe(m, qui);
   pr.ou = c; pr.escorte = null; pos.x = c[0]; pos.y = c[1];
-  if (qui !== 'joueur') { qui.chemin = []; return; }
+  const saisie = pr.saisie;
+  pr.saisie = false;
+  if (qui !== 'joueur') { qui.chemin = []; if (saisie) saisir(m, pr.chez, garde, qui); return; }
   m.joueur.enHaut = null;
   const texte = `⛓ Te voici au cachot (${pr.chez}), jusqu'à ${REGLAGES.loi.sortieCachot} h${pr.jusqua - m.horloge.t > D() ? ` (dans ${Math.ceil((pr.jusqua - m.horloge.t) / D())} jours au plus)` : ''}.`;
-  const pris = pr.saisie ? ` ${saisir(m, pr.chez, garde)}` : '';
+  const pris = saisie ? ` ${saisir(m, pr.chez, garde)}` : '';
   m.evenements.push(texte + pris);
-  pr.saisie = false;
 }
 
 /** À chaque pas : le prisonnier suit qui l'emmène (porté s'il est inconscient : il le reste) ; arrivés, la cellule ; l'escorte tombe : libre. */

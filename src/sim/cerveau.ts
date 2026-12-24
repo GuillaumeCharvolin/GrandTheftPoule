@@ -73,6 +73,12 @@ export const RECOLTER: ReadonlySet<Sorte> = new Set<Sorte>(['travail', 'cueille'
 /** Les façons d'être à son travail (pour qu'une boutique soit « ouverte », qu'on y compte ses heures). */
 export const AU_TRAVAIL: ReadonlySet<Sorte> = new Set<Sorte>(['comptoir', 'etabli', 'travail']);
 
+/** Ce qu'il est en train de faire : écouter quelqu'un n'interrompt rien (décidé, 24/12 : le vendeur à qui l'on parle garde son comptoir, sa boutique
+ *  reste ouverte, ses heures comptent) — c'est encore ce qu'il faisait quand on lui a parlé. */
+export function enCours(h: { intention: Intention | null; vie: { reaction?: Reaction | null } }): Sorte | undefined {
+  return h.intention?.sorte === 'ecoute' && h.vie.reaction?.sorte === 'ecoute' ? h.vie.reaction.plan ?? 'ecoute' : h.intention?.sorte;
+}
+
 /** Les missions qui servent son coffre commun (le roi, la bande) : leurs heures comptent (décidé, 24/12). */
 export const DEVOIRS: ReadonlySet<Sorte> = new Set<Sorte>(['embuscade', 'rassemblement', 'raid', 'cachot', 'escorte', 'attendEscorte', 'impot', 'tresor', 'recupere', 'encaisse']);
 

@@ -246,7 +246,7 @@ it('le roi est au-dessus des lois dans son royaume (pas ailleurs)', async () => 
   expect(m.joueur.fiche.etoiles.port ?? 0).toBeGreaterThan(0);
 }, 120_000);
 
-it("arrêté, on perd tout ce qu'on porte ; une maison d'un autre est fermée la nuit, et le joueur n'y entre pas", async () => {
+it("arrêté, on perd son or et ses affaires, pas l'essentiel ; une maison d'un autre est fermée la nuit, et le joueur n'y entre pas", async () => {
   const { cachot } = await import('../src/sim/loi');
   const { ajouter, compter } = await import('../src/sim/objets');
   const { porteFermee, interditAuJoueur } = await import('../src/sim/joueur');
@@ -262,7 +262,8 @@ it("arrêté, on perd tout ce qu'on porte ; une maison d'un autre est fermée la
   for (let k = 0; k < D / 2 && !enCellule(m); k++) { unPas(m, 1); if (k % 60 === 0) await respirer(); }
   expect(enCellule(m)).toBe(true);
   expect(m.joueur.fiche.bourse).toBe(0);
-  expect(m.joueur.fiche.sac.cases.every((c) => !c)).toBe(true);
+  expect(compter(m.joueur.fiche.sac, 'buche')).toBe(0); // (l'essentiel reste, décidé 24/12 : à manger, ses outils, une épée)
+  expect(m.joueur.fiche.sac.cases.every((c) => !c || c.id === 'pain')).toBe(true);
   expect((g.eco.pour?.tresor_plaines ?? 0) - avant).toBe(50);
   const saisies = m.economie.depots.liste.find((d) => d.maison === 'saisies_plaines')!;
   expect(compter(saisies.sac, 'buche')).toBe(3);

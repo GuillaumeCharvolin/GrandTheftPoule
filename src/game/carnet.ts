@@ -205,7 +205,7 @@ export class PanneauCarnet {
     let yd = this.titre(xd, z.y + 54, c ? `${OBJETS[c.id].icone} ${OBJETS[c.id].nom}` : 'Une case vide');
     if (c) {
       const o = OBJETS[c.id], L = [`${c.n} ${pluriel(o.nom, c.n)} (${o.pile} au plus par case)`];
-      if (o.nourrit) L.push(`Ça nourrit (${o.nourrit}).`, c.id === 'biere' ? 'E : la boire (moins fatigué ; trop, et l’on est ivre).' : 'E : la manger.');
+      if (o.nourrit) L.push(`Ça nourrit (${o.nourrit}).`, c.id === 'biere' ? 'E : la boire (moins fatigué).' : 'E : la manger.');
       if (PALIER_OUTIL[c.id]) L.push(`Un outil (palier ${PALIER_OUTIL[c.id]}) : on récolte plus vite ; le meilleur du sac sert tout seul.`);
       if (c.id === 'arme') L.push('Une épée : on frappe plus fort ; elle s’use en frappant.');
       if (c.id === 'poule') L.push('La poule aux œufs d’or : elle pond chaque matin chez qui la tient. Tout le monde la veut.');

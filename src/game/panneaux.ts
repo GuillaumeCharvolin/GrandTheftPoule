@@ -89,7 +89,7 @@ export class PanneauEchange {
  *  garde (clic : prendre) ; clic : 1 (l'or : 10) ; Maj + clic : tout. Ce qui n'est pas à toi : on ne peut qu'y prendre (un vol). */
 export class PanneauContenant {
   private c: Phaser.GameObjects.Container;
-  constructor(private s: Phaser.Scene, private m: Monde, readonly ct: Contenant, private dire: (t: string) => void) {
+  constructor(private s: Phaser.Scene, private m: Monde, readonly ct: Contenant, private dire: (t: string) => void, private fermerTout: () => void) {
     this.c = s.add.container(0, 0).setDepth(50);
     this.dessiner();
   }
@@ -110,6 +110,12 @@ export class PanneauContenant {
     };
     const ag = ct.agrandir?.();
     if (ag) ligne(x0 + 16, y0 + H - 60, `🔨 Agrandir la maison : ${oeufs(ag.prix)}${ag.raison ? ` (${ag.raison})` : ''}`, !ag.raison, () => ag.faire());
+    // Replier son étal (le panneau se ferme : il n'est plus là).
+    if (ct.replier) {
+      const t = s.add.text(x0 + 16, y0 + H - 60, "🛒 Replier l'étal (tout dans ton sac), pour le poser ailleurs", { fontFamily: POLICE, fontSize: '14px', color: '#ffffff', backgroundColor: '#3d3022', padding: { x: 6, y: 3 } });
+      t.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.dire(ct.replier!()); if (!m.economie.boutiques.some((b) => b.etalDuJoueur)) this.fermerTout(); });
+      this.c.add(t);
+    }
     const titre = (x: number, texte: string) => this.c.add(s.add.text(x, y0 + 66, texte, { fontFamily: POLICE, fontSize: '13px', color: '#c9b98f' }));
     const gauche = x0 + 16, droite = x0 + W / 2 + 8;
     titre(gauche, ct.poser || ct.poserOr ? 'Ton sac (clic : poser)' : 'Ton sac');

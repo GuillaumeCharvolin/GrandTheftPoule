@@ -9,13 +9,14 @@ import { choisitLeJoueur, choisitSeul, donnerPlaceAuJoueur, louee, notePour, per
 import { empechement, lireArdoise, prendreSurArdoise } from '../src/sim/joueur';
 import { dePersonne, poserDans } from '../src/sim/contenants';
 import { ici } from '../src/sim/ici';
-import { ajouter, compter } from '../src/sim/objets';
+import { ajouter, compter, nouveauSac } from '../src/sim/objets';
 import { arreter, saisir } from '../src/sim/loi';
 import { estCapitaine, estGarde } from '../src/sim/capacites';
 import { SCENARIOS } from '../src/sim/scenarios';
 import { acte, avisDe } from '../src/sim/relations';
 import { personne } from '../src/sim/societe';
-import { moi } from '../src/sim/joueur';
+import { moi, ouPoserSonEtal, poserSonEtal, replierSonEtal, sonEtal } from '../src/sim/joueur';
+import { peserSonEtal } from '../src/sim/marchands';
 import { tombesDuRoyaume } from '../src/sim/societe/pouvoir';
 
 const D = REGLAGES.dureeJournee, jusqua = (m: Monde, jour: number, h: number) => { while (m.horloge.t < (jour - 1 + h / 24) * D) unPas(m, 1); };
@@ -105,7 +106,7 @@ it('être remplacé, pour tous les métiers : le tavernier choisit ; il ne se re
   // Une place tenue de marchand : le joueur la prend, puis on le remplace : plus d'étal à lui.
   const pl = m.societe.places.find((p) => p.role === 'marchand' && p.royaume === 'plaines')!, h = m.habitants.find((x) => x.p.id === pl.titulaire);
   if (h) quitterSaPlace(m.societe, m.habitants, m.economie, m.horloge, h, 'test');
-  donnerPlaceAuJoueur(m.societe, pl); for (let k = 0; k < 60; k++) unPas(m, 1);
+  donnerPlaceAuJoueur(m.societe, pl); { const q = m.economie.placesDeMarche.plaines!; m.joueur.x = q[0] + 0.4; m.joueur.y = q[1] + 1.3; } poserSonEtal(m); for (let k = 0; k < 60; k++) unPas(m, 1);
   expect(m.economie.boutiques.some((b) => b.etalDuJoueur)).toBe(true);
   perdreSaPlace(m.societe, m.habitants, m.economie, m.horloge, pl, 'remplacé'); for (let k = 0; k < 60; k++) unPas(m, 1);
   expect(m.joueur.place).toBeNull(); expect(m.economie.boutiques.some((b) => b.etalDuJoueur)).toBe(false);
@@ -137,4 +138,46 @@ it('deux taverniers choisissent ensemble (l’avis moyen) ; le joueur tavernier 
   louee(soc, m.habitants, m.economie, m.horloge);
   expect(aime.p.role).toBe('tavernier');
   expect(soc.loi.journal.concat(soc.journal ?? []).some((x) => x.includes('le village'))).toBe(true);
+});
+
+it('l’étal du joueur : posé où il veut, ouvert quand il s’y tient ; il se replie si tout tient dans le sac', () => {
+  const m = creerMonde(), s = SCENARIOS.find((x) => x.id === 'etal-joueur')!;
+  s.preparer(m);
+  expect(ouPoserSonEtal(m)).toBe('plaines');
+  poserSonEtal(m);
+  const b = sonEtal(m)!;
+  avancer(m, 0.5, 0, 0);
+  expect(ouverte(b)).toBe(true);
+  expect(ici(m).e).toMatchObject({ sorte: 'ouvrir' });
+  // Trop de marchandise : il ne se replie pas (rien ne se perd).
+  b.stock.pierre = 400;
+  replierSonEtal(m);
+  expect(sonEtal(m)).toBe(b);
+  b.stock.pierre = 0; b.stock.pain = 3;
+  const avant = compter(m.joueur.fiche.sac, 'pain');
+  replierSonEtal(m);
+  expect(sonEtal(m)).toBeUndefined();
+  expect(compter(m.joueur.fiche.sac, 'pain')).toBe(avant + 3);
+  // Ailleurs : la place d'un autre royaume lui va aussi ; loin d'un marché, non.
+  { const q = m.economie.placesDeMarche.montagnes!; m.joueur.x = q[0] + 0.4; m.joueur.y = q[1] + 1.3; }
+  poserSonEtal(m);
+  expect(sonEtal(m)?.royaume).toBe('montagnes');
+  m.joueur.x += 5; avancer(m, 0.5, 0, 0);
+  expect(ouverte(sonEtal(m)!)).toBe(false);
+});
+
+it('un marchand à son étal part s’il gagnerait plus ailleurs, avec toute sa marchandise ; sinon il reste', () => {
+  const m = creerMonde();
+  jusqua(m, 1, 10);
+  const h = m.habitants.find((x) => x.p.id === 'perrine_troquet')!, eco = m.economie, b = eco.boutiques.find((x) => x.proprio === h)!;
+  eco.affaires = { plaines: { jour: 0, heures: 0, parHeure: 1000 } };
+  peserSonEtal(eco, m.habitants, h, m.navigation, 50, 9);
+  expect(eco.boutiques).toContain(b);
+  eco.affaires = { plaines: { jour: 0, heures: 0, parHeure: 0 }, montagnes: { jour: 0, heures: 0, parHeure: 1000 } };
+  h.fiche.sac = nouveauSac('sac_marchand');
+  b.stock = { buche: 12, farine: 7 };
+  peserSonEtal(eco, m.habitants, h, m.navigation, 51, 9);
+  expect(eco.boutiques).not.toContain(b);
+  expect(h.eco.vers).toBe('montagnes');
+  expect([compter(h.fiche.sac, 'buche'), compter(h.fiche.sac, 'farine')]).toEqual([12, 7]);
 });

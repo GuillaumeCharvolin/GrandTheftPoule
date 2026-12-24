@@ -59,6 +59,7 @@ it('le roi est voté par la cour : la famille a un avantage, mais un enfant dét
     // À avis égaux (et sans leurs traits), c'est le lien qui compte.
     for (const x of cour) { x.fiche.traits.splice(0, 99, 'noble'); for (const y of cour) if (x !== y) { const l = m.societe.relations.liens.get(x.p.id)?.get(y.p.id); if (l) { l.avis = 0; l.base = 0; l.souvenirs = []; } } }
     if (deteste) for (const x of cour) if (x !== isaure) for (let k = 0; k < 3; k++) aime(m, x.p.id, personne(isaure), -100);
+    m.societe.hasard = () => 0;
     meurt(m, pl.titulaire); matin(m);
     expect(qui(m, pl.titulaire).p.role).toBe('roi'); expect(cour.length).toBe(5);
     return pl.titulaire === isaure.p.id;

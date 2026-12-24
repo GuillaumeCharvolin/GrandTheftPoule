@@ -71,7 +71,7 @@ export const manque = (c: Chantier): [IdObjet, number][] =>
 export const pret = (c: Chantier): boolean => Object.values(c.matieres).every((n) => (n ?? 0) <= 0);
 /** Où acheter une matière dans le royaume (le marché, ou une boutique qui en vend). */
 const sourceDe = (eco: Economie, c: Chantier, k: IdObjet): Boutique | undefined =>
-  eco.boutiques.filter((b) => b.royaume === c.royaume && (b.marche || b.vend.includes(k)) && (b.stock[k] ?? 0) > 0 && !b.etalDuJoueur)
+  eco.boutiques.filter((b) => b.royaume === c.royaume && (b.marche || b.vend.includes(k)) && (b.stock[k] ?? 0) > 0 && (!b.etalDuJoueur || b.joueurAuTravail))
     .sort((a, b) => Math.hypot(a.point[0] - c.point[0], a.point[1] - c.point[1]) - Math.hypot(b.point[0] - c.point[0], b.point[1] - c.point[1]))[0];
 /** Ses ouvriers (embauchés à la louée, jusqu'à ce qu'il soit fini). */
 export const ouvriersDe = (c: Chantier, habitants: Habitant[]): Habitant[] => habitants.filter((h) => h.vie.chantier?.id === c.id && !h.fiche.mort);

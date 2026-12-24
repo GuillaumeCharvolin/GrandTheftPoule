@@ -27,8 +27,8 @@ Dans le bâtiment où siège le roi (le château, le navire, le donjon). Il reç
 - **Les escortes** (déc. 2026, `societe/escortes.ts`, réglages `escorte`) : les gardes restent en ville ; un marchand libre qui quitte une place chargé engage un garde libre tout près, l'attend, **le paie en main propre**, et le garde le suit jusqu'au marché suivant (ou 23 h). Au plus un garde sur quatre à la fois, ou **ce que décide le joueur capitaine** (« 🛡 Les escortes des marchands », à un de ses gardes).
 
 ## Les marchands
-- Le marchand de place a **son étal** sur la place du marché (sa caisse est sa bourse) ; le marchand libre (sans tournée écrite : voir `economie.md`) va de place en place, vend tout, achète ce qui vaut plus cher ailleurs, **remplit les commandes** de l'ardoise (il les prend là où l'objet est moins cher). Le marchand ruiné devient journalier.
-- Le joueur marchand a son étal : on lui achète quand il est là.
+- Un marchand a **son étal** sur la place du marché **de son choix** (sa caisse est sa bourse), ou il est sur la route : il vend, achète ce qui vaut plus cher ailleurs, **remplit les commandes** de l'ardoise. La règle : `economie.md`. Ruiné, sur la route, il devient journalier.
+- Le joueur marchand **pose son étal où il veut** (E, sur la place d'un marché), le replie dans son panneau ; on lui achète et on lui vend quand il s'y tient (avec sa bourse).
 - *À venir : la guilde (Ysengrin Bonmarché).*
 
 ## Tests

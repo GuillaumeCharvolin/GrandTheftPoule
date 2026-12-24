@@ -31,7 +31,7 @@ export const quiChoisit = (soc: Societe, habitants: Habitant[], pl: Place): Habi
 const nomsDe = (l: Habitant[]): string => l.map((h) => h.p.prenom).join(' et ');
 /** Qui vote pour une place : la bande pour son chef ; pour le roi, la cour (décidé, 24/12 : les nobles, les chevaliers et l'intendant) ; sans cour,
  *  comme pour un métier sans tavernier, le village : les gens de métier du royaume. */
-function votants(soc: Societe, habitants: Habitant[], pl: Place): { qui: string; eux: string[] } {
+export function votants(soc: Societe, habitants: Habitant[], pl: Place): { qui: string; eux: string[] } {
   const c = CHOIX[pl.role];
   if (c && !c.vote) return { qui: '', eux: [] };
   const tenues = soc.places.filter((p) => p !== pl && p.titulaire && memeEndroit(p, pl));

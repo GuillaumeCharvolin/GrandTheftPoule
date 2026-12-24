@@ -53,7 +53,7 @@ export function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: 
     const ici = (b: Boutique) => b.royaume === roy || roy === COMPTOIR;
     const acheteurs = eco.boutiques.filter((b) => ici(b) && permis(eco, h, b) && ouverte(b) && b.caisse >= 1 && !e.venduChez.includes(b.id)
       && aVendre.some((id) => b.achete.includes(id) && (b.marche || (b.stock[id] ?? 0) < besoinDe(b, id))));
-    acheteurs.sort((a, b) => (a.marche ? 1 : 0) - (b.marche ? 1 : 0) || dist(h, a.point) - dist(h, b.point));
+    acheteurs.sort((a, b) => (a.marche ? 1 : 0) - (b.marche ? 1 : 0) || versQui(eco, h)(a, b));
     const b = acheteurs[0];
     if (b) {
       const quoi = aVendre.map((id) => OBJETS[id].nom).join(', ');
@@ -82,7 +82,7 @@ export function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: 
   const fabrique = [...eco.boutiques, ...eco.coffres].find((b) => !b.marche && (b.recettes.length || b.camp) && porteurDe(b) === h);
   if (fabrique && !e.livre && dans(PL.livrerAuMarche, heure) && e.livreLe !== jour) {
     e.livreLe = jour;
-    const marche = eco.boutiques.find((b) => b.marche && b.royaume === fabrique.royaume);
+    const marche = eco.boutiques.filter((b) => b.marche && b.royaume === fabrique.royaume && ouverte(b)).sort(versQui(eco, h))[0];
     const trop = enTropDans(fabrique);
     if (marche && valeurDe(trop) >= E.journee && marche.caisse >= E.journee / 2) {
       const quoi: IdObjet[] = [];
@@ -139,7 +139,7 @@ export function prevoirCourses(eco: Economie, h: Habitant, heure: number, jour: 
   if ((libres <= 1 || h.fiche.bourse < E.journee) && encombre.length && dans(PL.vendreLEncombrant, heure)) {
     // (Pas un étal où l'on est déjà allé aujourd'hui : après les tests de la V2, un marchand qui n'achetait rien voyait revenir
     // les mêmes centaines de fois par jour.)
-    const marche = eco.boutiques.filter((b) => b.marche && (b.royaume === roy || roy === COMPTOIR) && b.caisse > 0 && !e.venduChez.includes(b.id)).sort((a, b) => dist(h, a.point) - dist(h, b.point))[0];
+    const marche = eco.boutiques.filter((b) => b.marche && (b.royaume === roy || roy === COMPTOIR) && b.caisse > 0 && !e.venduChez.includes(b.id)).sort(versQui(eco, h))[0];
     if (marche) {
       e.venduLe = jour; e.venduChez.push(marche.id);
       e.course = { but: 'vendre', boutique: marche, quoi: encombre, activite: `va vendre ce qui l'encombre (${marche.nom})`, raison: `Quand son sac est plein · Si ${il} porte des choses qui ne lui servent pas · Alors ${il} va les vendre (${marche.nom})` };
@@ -189,6 +189,11 @@ export function repasEnTrop(o: Habitant): IdObjet | null {
   return id && repasDansLeSac(o.fiche.sac) >= 2 ? id : null;
 }
 
+/** À qui vendre : le plus proche ; entre les étals d'une même place, le marchand qui a le plus d'or (il en achètera plus). */
+const versQui = (eco: Economie, h: Habitant) => (a: Boutique, b: Boutique): number => {
+  const ou = (x: Boutique) => dist(h, (x.marche && eco.placesDeMarche[x.royaume]) || x.point);
+  return ou(a) - ou(b) || b.caisse - a.caisse;
+};
 /** Celui qui porte au marché ce qu'une boutique (un camp) a en trop : le dernier venu de ceux qui sont là, sans autre devoir. */
 const porteurDe = (b: Boutique): Habitant | undefined => [...b.tenanciers].reverse().find((h) => !h.fiche.mort && !h.fiche.prisonnier && h.fiche.koJusqua === null && !h.vie.mission);
 

@@ -15,7 +15,7 @@ import type { Chantier } from './chantiers';
 import { pnjProche } from './dialogue';
 import {
   couchageIci, type Couchage, aSaPlace, boutiqueFermeeProche, boutiqueProche, chantierIci, depotIci, heuresDe, panneauProche, pointDeVueProche,
-  porteFermeeIci, recolteIci, sonEtalIci, surLaCible, taverneIci, texteChantier, texteDepot, travailIci,
+  porteFermeeIci, recolteIci, sonEtalIci, ouPoserSonEtal, surLaCible, taverneIci, texteChantier, texteDepot, travailIci,
 } from './joueur';
 import { OBJETS } from './objets';
 import { estLaLouee } from './temps';
@@ -32,7 +32,8 @@ export type ActionE =
   | { sorte: 'travailler' } // une récolte ou un chantier (on tient E : `geste.ts`)
   | { sorte: 'crocheter'; b: BatimentPose }
   | { sorte: 'dormir'; c: Couchage }
-  | { sorte: 'commercer'; b: Boutique };
+  | { sorte: 'commercer'; b: Boutique }
+  | { sorte: 'poserEtal' }; // le joueur marchand, sur la place d'un marché
 
 export interface Ici {
   /** Ce que fait E (rien : null). */
@@ -83,7 +84,7 @@ export function ici(m: Monde): Ici {
   const d = depotIci(m);
   if (d && (d.sorte === 'butin' || m.economie.pouleChez === `depot:${d.n}`)) return avec({ sorte: 'depot', d }, texteDepot(d));
   const rs = reserveIci(m), et = sonEtalIci(m);
-  const c = d ? deDepot(m, d) : rs ? deReserve(m, rs) : et ? deEtal(et) : null;
+  const c = d ? deDepot(m, d) : rs ? deReserve(m, rs) : et ? deEtal(m, et) : null;
   if (c) return avec({ sorte: 'ouvrir', c }, texteContenant(c), !c.aMoi && !c.part);
   // Son poste dans sa boutique (un point précis) passe aussi avant l'ardoise (le tavernier à son comptoir).
   const w = travailIci(m);
@@ -98,6 +99,7 @@ export function ici(m: Monde): Ici {
   if (lit.lit !== 'terre') return avec({ sorte: 'dormir', c: lit }, `E : dormir (${lit.nom})`);
   const b = boutiqueProche(m);
   if (b) return avec({ sorte: 'commercer', b }, `E : commercer (${b.nom}) · ouvert ${heuresDe(b)}`);
+  if (ouPoserSonEtal(m)) return avec({ sorte: 'poserEtal' }, 'E : poser ton étal ici');
   const rc = recolteIci(m);
   if (rc) return avec({ sorte: 'travailler' }, `E (tenir) : récolter ${OBJETS[rc].icone} ${OBJETS[rc].nom} (≈ ${duree(secondesDuGeste(m, { sorte: 'recolte', id: rc }))} pièce${aSaPlace(m) ? `, ${j.place!.nom}` : ''})`);
   // Rien pour E : ce qu'on peut faire d'autre (voler, frapper), sinon où l'on est.

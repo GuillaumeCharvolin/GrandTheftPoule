@@ -4,8 +4,8 @@
 import { accord, pronom } from './mots';
 import { armeParLeRoi, metierLibre, estDeLaCour } from './capacites';
 
-import { commercer, etatDeDepart, intentionDeCourse, prochainMarche, type Economie, type EtatEco } from './economie';
-import { trouverChemin, pointPraticable, praticable as estPraticable, type Navigation } from './chemins';
+import { etatDeDepart, intentionDeCourse, type Economie, type EtatEco } from './economie';
+import { trouverChemin, praticable as estPraticable, type Navigation } from './chemins';
 import { PNJ, type Pnj } from './donnees';
 export type { Pnj };
 import { hash, type Pt } from './geo';
@@ -14,10 +14,11 @@ import { REGLAGES } from './reglages';
 import { versOu } from './vue';
 import { ajouterTrait, traitsDuDepart } from './traits';
 import { pvMaxDe } from './loi';
-import { vitesseSur, type Terrain } from './terrain';
+import { type Terrain } from './terrain';
 import { dans, lireHeure, type Horloge } from './temps';
 import { effetFaim, effetFatigue, fatiguer, reposer, type Fiche, type Lit } from './fiche';
 import { AU_TRAVAIL, enCours, RECOLTER, type Intention, type Mission, type Reaction, type Sorte, type Suivi } from './cerveau';
+import { arriverSurUnePlace, peserSonEtal } from './marchands';
 import { avancerLeLong, doitRecalculer, suivreDePres } from './marcher';
 import { aVue } from './vue';
 
@@ -156,20 +157,6 @@ export function creerHabitants(t: Terrain, nv: Navigation, pl = creerPlaceur(t, 
     habitants.push(h);
   }
   return habitants;
-}
-
-/** La durée d'un trajet à pied, en heures de jeu (le chemin le plus court, gardé en mémoire). */
-const DUREES = new WeakMap<Navigation, Map<string, number>>();
-function dureeEntre(nv: Navigation, a: Pt, b: Pt): number {
-  let memo = DUREES.get(nv); if (!memo) { memo = new Map(); DUREES.set(nv, memo); }
-  const cle = `${a[0].toFixed(1)},${a[1].toFixed(1)}|${b[0].toFixed(1)},${b[1].toFixed(1)}`;
-  const deja = memo.get(cle); if (deja !== undefined) return deja;
-  const ch = trouverChemin(nv, a, b);
-  let s = Infinity;
-  if (ch) { s = 0; for (let i = 1; i < ch.length; i++) s += Math.hypot(ch[i][0] - ch[i - 1][0], ch[i][1] - ch[i - 1][1]) / vitesseSur(nv.t, ch[i][0], ch[i][1]); }
-  const h = s / REGLAGES.vitesseMarchePnj / (REGLAGES.dureeJournee / 24);
-  memo.set(cle, h);
-  return h;
 }
 
 const H = (h: number) => `${Math.floor(h)} h`;
@@ -363,19 +350,12 @@ export function faireVivre(habitants: Habitant[], nv: Navigation, horloge: Horlo
     const plante = !h.chemin.length && !h.aCalculer && !!but && !h.intention.suit && Math.hypot(but[0] - h.x, but[1] - h.y) > REGLAGES.journee.loinDuBut;
     if (plante) { h.planteDepuis ??= horloge.t; if (horloge.t - h.planteDepuis > REGLAGES.journee.relance) { h.planteDepuis = undefined; h.aCalculer = true; } }
     else h.planteDepuis = undefined;
+    // Le matin, à son étal, un marchand se demande s'il gagnerait plus ailleurs.
+    if (eco && h.p.role === 'marchand' && !plante && !h.chemin.length && !h.aCalculer && enCours(h) === 'comptoir') { const { jour, heure } = lireHeure(horloge); peserSonEtal(eco, habitants, h, nv, jour, heure); }
     // Une tournée : arrivé à un point, on s'y arrête un moment, puis on va au suivant.
     if (!plante && !h.chemin.length && !h.aCalculer && h.intention.tournee && h.intention.vers.length > 1) {
-      // Le marchand itinérant, arrivé sur une place, commerce avec le marché.
-      if (h.pause === 0 && eco && h.p.role === 'marchand') {
-        commercer(eco, h);
-        // Le marchand libre (décidé, déc. 2026) : il choisit son prochain marché par les prix (et rentre chez lui le soir).
-        if (h.p.travail === 'les chemins' && h.travail) {
-          const prochain = prochainMarche(eco, h, (a, b) => dureeEntre(nv, a, b), lireHeure(horloge).heure);
-          // (Deux fois le même point : arrivé, il commerce et choisit de nouveau ; le matin, il repart de là où il voulait aller.)
-          const vers: Pt = prochain ? pointPraticable(nv, prochain.point[0], prochain.point[1], 1) ?? prochain.point : [h.x, h.y];
-          h.travail.points = [vers, vers];
-        }
-      }
+      // Un marchand arrivé sur une place : il commerce, puis repart là où l'on gagne plus, ou pose son étal (`marchands.ts`).
+      if (h.pause === 0 && eco && h.p.role === 'marchand') { const { jour, heure } = lireHeure(horloge); arriverSurUnePlace(eco, habitants, h, nv, jour, heure); }
       h.pause += dt;
       if (h.pause >= REGLAGES.journee.pauseTournee) {
         h.pause = 0; h.etape = (h.etape + 1) % h.intention.vers.length; h.aCalculer = true;

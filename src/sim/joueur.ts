@@ -4,12 +4,13 @@ import { estCapitaine, payeParLeTresor, estRoi, estGarde, estBandit, estChef } f
 import { pluriel, pronom, roleEnMots } from './mots';
 import { effetFatigue, plafondDuLit, type Lit } from './fiche';
 import { CARTE } from './donnees';
-import { acheterA, coffreCommunDe, ouverte, prixAchat, prixVente, RECETTES, RECOLTE, vendreA, type Boutique } from './economie';
+import { acheterA, coffreCommunDe, ouverte, prixAchat, prixVente, RECETTES, RECOLTE, ROYAUMES, ouvrirEtalDuJoueur, tropPres, vendreA, type Boutique } from './economie';
 import { livrer, prendreCommandeJoueur, type Commande } from './ardoise';
 import { annonces, donnerPlaceAuJoueur, intendantALaLouee, leMoinsBienVu, maisonA, payerALaLouee, perdreSaPlace, personne, placesTenues, portesDuJoueur, prefereNettement, quiChoisit, TAVERNES, type Annonce } from './societe';
 import { leJoueur, type Present } from './societe/commun';
 import { armeALArmurerie } from './societe/places';
-import { changerDeSac, compter, meilleurOutil, OBJETS, place, retirer, type IdObjet, type TailleSac } from './objets';
+import { placeIci, toutTient } from './marchands';
+import { ajouter, changerDeSac, compter, meilleurOutil, OBJETS, place, retirer, type IdObjet, type TailleSac } from './objets';
 import { estLaLouee, lireHeure } from './temps';
 import { noterJournal, voir, voirZone } from './carnet';
 import { acte, type Personne } from './relations';
@@ -246,7 +247,7 @@ function prendre(m: Monde, a: Annonce | Commande): string {
   if (a.tenue) perdreSaPlace(m.societe, m.habitants, m.economie, m.horloge, a.place!, `${a.tenue} perd sa place (${a.place!.role}, ${a.royaume}) : on lui préfère le naufragé`);
   donnerPlaceAuJoueur(m.societe, a.place!);
   const sansEpee = a.exige === 'une arme' && compter(m.joueur.fiche.sac, 'arme') === 0;
-  return `${avant ? `Tu quittes ta place (${avant}). ` : ''}${sansEpee ? 'Va prendre ton épée à l’armurerie de la caserne (au fond). ' : ''}Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${m.joueur.place?.nom}. ${a.place!.role === 'intendant' ? "Tes heures à l'intendance comptent pour ta part du trésor. Quand il y a de quoi vendre, tiens la caisse à la louée ; tous les cinq jours, le soir, lève l'impôt de porte en porte. L'or, tu le portes au trésor." : estGarde(a.place!) ? 'Tes heures à ton poste comptent pour ta part du trésor.' : 'Tiens E sur place pour travailler.'}`;
+  return `${avant ? `Tu quittes ta place (${avant}). ` : ''}${sansEpee ? 'Va prendre ton épée à l’armurerie de la caserne (au fond). ' : ''}Tu prends ${a.texte}${a.prix ? ` pour ${a.prix} œufs d'or` : ''} : ${m.joueur.place?.nom}. ${a.place!.role === 'intendant' ? "Tes heures à l'intendance comptent pour ta part du trésor. Quand il y a de quoi vendre, tiens la caisse à la louée ; tous les cinq jours, le soir, lève l'impôt de porte en porte. L'or, tu le portes au trésor." : estGarde(a.place!) ? 'Tes heures à ton poste comptent pour ta part du trésor.' : a.place!.role === 'marchand' ? 'Va poser ton étal sur la place du marché de ton choix (E, près du puits) : tu y achètes et tu y vends quand tu t’y tiens.' : 'Tiens E sur place pour travailler.'}`;
 }
 
 /** Les commandes que le joueur a prises (et qu'il peut livrer à cette boutique). */
@@ -342,6 +343,9 @@ export function tenirSaBoutique(m: Monde): void {
   const j = m.joueur, b = j.place && !j.dort && j.fiche.koJusqua === null && !j.fiche.prisonnier && aSaPlace(m) ? saBoutique(m) : null;
   for (const x of m.economie.boutiques) if (x.joueurAuTravail && x !== b) x.joueurAuTravail = false;
   if (b) b.joueurAuTravail = true;
+  // Son étal : ouvert quand il s'y tient (la même règle que pour un marchand : on ne commerce qu'avec un stand tenu).
+  const e = joueurPeutAgir(m) ? sonEtalIci(m) : null;
+  if (e) e.joueurAuTravail = true;
 }
 
 // ─── Les repères de son rôle (après les tests de la V2 : « le roi ne sait pas où est son capitaine ») ───
@@ -361,7 +365,8 @@ export function reperesDuRole(m: Monde): { qui: string; dir: string; dist: numbe
     : estBandit(pl) ? [['le chef', m.habitants.find((h) => !h.fiche.mort && estChef(h.p) && h.p.maison === pl.camp)]] : [];
   // Les lieux de son service (T34) : son poste ; la caserne pour qui sert le royaume ; le trésor pour le roi.
   const bat = (ref: string | undefined) => (ref ? m.terrain.batiments.find((b) => b.ref === ref) : undefined);
-  const lieux: [string, Pt | undefined][] = [['ton poste', m.joueur.place!.point]];
+  const lieux: [string, Pt | undefined][] = pl.role !== 'marchand' ? [['ton poste', m.joueur.place!.point]]
+    : sonEtal(m) ? [['ton étal', sonEtal(m)!.point]] : ROYAUMES.map((x) => [x === 'hors' ? 'le marché du comptoir' : `le marché (${x})`, m.economie.placesDeMarche[x]]);
   if (payeParLeTresor(pl) && !estRoi(pl)) { const c = bat(caserneDe(r)); lieux.push([estCapitaine(pl) ? "la caserne (l'armurerie)" : 'la caserne', c && [c.x, c.y]]); }
   const commun = coffreCommunDe(m.economie, pl);
   // Son buisson, quand il est en embuscade.
@@ -528,6 +533,29 @@ export function utiliserDepot(m: Monde, d: Depot): string {
 }
 
 // ─── Son étal (le joueur marchand) ───
+export const sonEtal = (m: Monde): Boutique | undefined => m.economie.boutiques.find((x) => x.etalDuJoueur);
+/** La place de marché où le joueur marchand peut poser son étal, là, maintenant (n'importe laquelle : comme les marchands, il choisit). */
+export function ouPoserSonEtal(m: Monde): string | null {
+  if (m.joueur.place?.place.role !== 'marchand' || sonEtal(m)) return null;
+  const r = placeIci(m.economie, m.joueur.x, m.joueur.y);
+  return r && !estBanni(m, r) && !tropPres(m.economie, r, [m.joueur.x, m.joueur.y]) ? r : null;
+}
+export function poserSonEtal(m: Monde): string {
+  const r = ouPoserSonEtal(m);
+  if (!r) return "Il faut être marchand, sur la place d'un marché, à côté des autres étals.";
+  ouvrirEtalDuJoueur(m.economie, m.joueur, r, [m.joueur.x, m.joueur.y]);
+  return 'Tu poses ton étal. E : y mettre ce que tu vends. Reste là : on vient t’acheter, et te vendre (avec ta bourse).';
+}
+/** Le replier : toute la marchandise dans son sac (sinon, on ne le replie pas). */
+export function replierSonEtal(m: Monde): string {
+  const b = sonEtalIci(m), sac = m.joueur.fiche.sac;
+  if (!b) return "Tu n'es pas à ton étal.";
+  const lot = (Object.entries(b.stock) as [IdObjet, number][]).filter(([, n]) => n > 0);
+  if (!toutTient(sac, lot)) return "Tout ne tient pas dans ton sac : vends-en, ou range-en, avant de replier ton étal.";
+  for (const [id, n] of lot) ajouter(sac, id, n);
+  m.economie.boutiques.splice(m.economie.boutiques.indexOf(b), 1);
+  return 'Tu replies ton étal : tu peux le poser sur une autre place de marché.';
+}
 export const sonEtalIci = (m: Monde): Boutique | null => { const b = m.economie.boutiques.find((x) => x.etalDuJoueur); return b && Math.hypot(b.point[0] - m.joueur.x, b.point[1] - m.joueur.y) < 0.6 ? b : null; };
 /** Entrer dans une sous-zone cachée la révèle sur la carte (déc. 2026 : l'information comme ressource). */
 export function decouvrirCachees(m: Monde): void {

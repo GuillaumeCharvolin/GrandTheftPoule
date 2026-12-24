@@ -120,8 +120,9 @@ it('le joueur roi capturé dans un raid perd sa couronne ; frapper un ennemi en 
   // (Il ne rend pas le coup : sinon, assommé par ce garde, le joueur irait au cachot des montagnes avant que le raid le prenne.)
   // (Et il retourne d'où il vient : posé à côté, il restait pris dans un mur, et la troupe attendait son chef.)
   g.vie.reaction = null; [g.x, g.y] = chezLui; g.chemin = [];
-  // (La défense peut repousser la troupe — sa chance : ce n'est pas ce qu'on vérifie ici, on l'affaiblit.)
+  // (La défense peut repousser la troupe — sa chance : ce n'est pas ce qu'on vérifie ici, on l'affaiblit, et l'on endurcit la troupe.)
   for (const h of m.habitants) if ((estGarde(h.p) || estDeLaCour(h.p)) && h.p.royaume === 'plaines') h.fiche.pv = 1;
+  for (const h of m.habitants) if ((estGarde(h.p) || estDeLaCour(h.p)) && h.p.royaume === 'montagnes') h.fiche.pv = h.fiche.pvMax = 1000;
   // Un raid pour capturer le roi (le joueur) : la troupe vient à lui et le prend.
   expect(partir(m, 'montagnes', 'plaines', 'roi')).toBeNull();
   for (let k = 0; k < 2400 && !m.joueur.fiche.prisonnier && !m.joueur.fiche.mort; k++) { avancer(m, 0.25, 0, 0); if (k % 200 === 0) await respirer(); }

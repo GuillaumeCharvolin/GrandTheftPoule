@@ -69,7 +69,7 @@ export const REGLAGES = {
   /** Les distances qui reviennent partout (unités) : se passer quelque chose ou prévenir quelqu'un « en main propre » (rien à distance) ;
    *  être « sur place » (à une boutique, un chantier, l'armurerie) ; être sur un point de vue (une tour, un guet) ; sentir quelqu'un
    *  tout près, même dans son dos ; entendre crier « aux armes » (T31 : la défense se rassemble de proche en proche). */
-  portees: { mainPropre: 1.5, surPlace: 1.5, pointDeVue: 0.6, sentir: 1, cri: 8 },
+  portees: { mainPropre: 1.5, marche: 3, surPlace: 1.5, pointDeVue: 0.6, sentir: 1, cri: 8 },
   /** Les plages d'une journée ordinaire (de… h à… h) : quand on fait ses courses et ses petites affaires (le tronc commun, étape 6 ;
    *  avant : écrites dans chaque règle). `dans(plage, heure)` (temps.ts) dit si l'on y est. */
   plages: {
@@ -179,6 +179,11 @@ export const REGLAGES = {
     margeAchat: 0.85, margeVente: 1.15,
     /** Le marchand itinérant n'achète que ce qui rapporte au moins… (en part du prix). */
     margeMarchand: 0.15,
+    /** Le danger de la route, tel que les marchands le comptent : partir coûte cette part de ce qu'on porte (sa bourse et sa marchandise ; une
+     *  bande prend presque tout, une fois sur dix environ). Un marchand bien installé y regarde à deux fois ; qui n'a rien n'a rien à perdre. */
+    risqueDeLaRoute: 0.1,
+    /** Ce qu'une place de marché rapporte par heure : combien d'heures d'étal on garde en mémoire (12 = une journée d'étal, de 8 h à 20 h). */
+    memoireDesPlaces: 12,
     /** L'effet du palier de l'outil (0 = à la main, décidé : toujours possible, plus lent). */
     palier: [0.5, 1, 1.5, 2],
     /** L'usure d'un outil : combien d'heures de travail il tient, selon son palier ; une épée de la garde : … jours de service. */
@@ -266,9 +271,10 @@ export const REGLAGES = {
      *  qui compte vaut 1, être apprécié d'un ami 1 : `valeurPourPlace`), et pas avant… jours à sa place. S'y ajoutent tous les métiers
      *  (`capacites.metiersLibres` ; `seRemplace`, 24/12) : le tavernier choisit. */
     remplacer: { roles: ['garde', 'intendant', 'capitaine'] as string[], ecart: 2, essai: 5 },
-    /** Un vote (décidé, 24/12 : le roi, le chef de bande) : la famille de celui qui avait la place a un avantage (la v0.2 : +20 pour l'enfant, +10 pour
-     *  le conjoint ; ici un trait qui compte vaut 1, être apprécié de tous 1). Un enfant détesté peut donc perdre. */
-    vote: { enfant: 2, conjoint: 1 },
+    /** Un vote (décidé, 24/12 : le roi, le chef de bande) : la famille de celui qui avait la place a un avantage, « un atout, pas un droit ». Il vaut
+     *  un petit trait (un trait qui compte vaut 1, être apprécié de tous 1). Mesuré : la cour pense 31 d'Isaure (1,2) et elle est courageuse (0,5) ;
+     *  un noble ordinaire a 1. À 2 (avant), un joueur adoré de tous (55 : 2,2) ne pouvait jamais gagner ; à 0,5, c'est serré, et l'enfant bat les autres. */
+    vote: { enfant: 0.5, conjoint: 0.25 },
     /** Un lit à la taverne, la nuit (décidé : la taverne gagne sur les chambres). */
     prixLit: 2,
     /** Le journalier sans place part vers un royaume qui en annonce, après… jours (décidé : « plusieurs jours »). */

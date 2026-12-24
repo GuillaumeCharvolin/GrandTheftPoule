@@ -54,10 +54,10 @@ export function avancerEscortes(soc: Societe, habitants: Habitant[], eco: Econom
       if (m!.vie.mission?.escorte) m!.vie.mission = null; // il reprend la route
     }
   }
-  // 2. Au marché, avant de repartir chargé, le marchand libre cherche un garde (avant le soir).
+  // 2. Au marché, avant de repartir chargé, un marchand cherche un garde (avant le soir).
   if (heure >= E.finDuJour - 2) return;
   for (const m of vivants(habitants)) {
-    if (m.p.role !== 'marchand' || m.p.travail !== 'les chemins' || !m.intention?.tournee || !librePourUneMission(m, t) || soc.escortes.some((x) => x.marchand === m.p.id)) continue;
+    if (m.p.role !== 'marchand' || !m.intention?.tournee || !librePourUneMission(m, t) || soc.escortes.some((x) => x.marchand === m.p.id)) continue;
     // Il vient de choisir son prochain marché et s'en va : il est encore sur la place.
     if (!eco.boutiques.some((b) => b.marche && Math.hypot(b.point[0] - m.x, b.point[1] - m.y) < E.auMarche)) continue;
     const vers = m.intention.vers[m.etape];

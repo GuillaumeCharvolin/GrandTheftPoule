@@ -5,18 +5,20 @@ import { commencerTravail } from '../sim/geste';
 import type { Bot } from './bot';
 import type { Pt } from '../sim/geo';
 import { capaciteDAchat, ouverte, prixVente, type Boutique } from '../sim/economie';
-import { commandesDuJoueur, crocheter, empechement, porteFermee, porteFermeeIci, lireArdoise, livrerJoueur, prendreSurArdoise, vendreJoueur, acheterJoueur, sonEtalIci, travailIci } from '../sim/joueur';
+import { commandesDuJoueur, crocheter, empechement, porteFermee, porteFermeeIci, lireArdoise, livrerJoueur, prendreSurArdoise, vendreJoueur, acheterJoueur, sonEtalIci, ouPoserSonEtal, poserSonEtal, travailIci } from '../sim/joueur';
 import { compter, OBJETS, type IdObjet } from '../sim/objets';
 import { endroitsALaMain } from '../sim/placeur';
 import { recolteDuSol } from '../sim/terrain';
 import { endroit, taverneDe } from '../sim/lieux';
-import { leverIci, maisonA, quiChoisit, porteAFairePayer, portesDuJoueur } from '../sim/societe';
-import { devenirIntendant } from '../sim/scenarios';
+import { votants } from '../sim/societe/places';
+import { donnerPlaceAuJoueur, placeDeChevalier, leverIci, maisonA, quiChoisit, porteAFairePayer, portesDuJoueur } from '../sim/societe';
+import { devenirIntendant, devenirMarchand } from '../sim/scenarios';
 import { defierLeChef, duelImpossible, refusDuChef, rejoindreLaBande } from '../sim/bandes';
 import { campDuJoueur, embuscadeDuJoueur, enEmbuscade } from '../sim/embuscades';
 import { saBoutique } from '../sim/propriete';
 import { deEtal, deReserve, poserDans, prendreDans } from '../sim/contenants';
 import { reserves } from '../sim/reserves';
+import { ordresPour } from '../sim/ordres';
 import type { Annonce } from '../sim/societe';
 import { REGLAGES } from '../sim/reglages';
 import { recolteParHeure } from '../sim/production';
@@ -155,7 +157,9 @@ import { adouber, adoubementImpossible, marier, mariageImpossible } from '../sim
 import { dePersonne } from '../sim/contenants';
 import { vendrePoule } from '../sim/poule';
 import { estRoi, estGarde, estDeLaCour, estBandit, estChef, estCapitaine } from '../sim/capacites';
-import { avisDe } from '../sim/relations';
+import { acte, avisDe } from '../sim/relations';
+import { personne } from '../sim/societe';
+import { moi } from '../sim/joueur';
 
 /** S'approcher de quelqu'un (il bouge : on recalcule) ; `deDos` : arriver dans son dos (pour voler). Rend vrai si l'on est à son contact. */
 export function approcher(b: Bot, h: Habitant, deDos = false, pourquoi = ''): boolean {
@@ -284,6 +288,45 @@ export const ROUTES: Record<string, () => Route> = {
     },
   }),
 
+  trone: () => ({
+    nom: 'chevalier (donné au départ) → roi, à la mort du roi (jour 9, aidé)', etapes: ['la cour m’apprécie', 'élu roi', 'le trésor est à moi', 'des ordres à donner', 'roi trois jours'],
+    verifier(b) {
+      const m = b.m, pl = m.joueur.place?.place;
+      if (!pl || !estRoi(pl)) return;
+      b.etape('élu roi');
+      const elu = b.etapes.find((x) => x.nom === 'élu roi')!.t;
+      const t = reserves(m).find((x) => x.royaume === 'plaines');
+      if (t && deReserve(m, t).aMoi) b.etape('le trésor est à moi');
+      if (m.habitants.some((h) => !h.fiche.mort && h.p.royaume === 'plaines' && ordresPour(m, h).length)) b.etape('des ordres à donner');
+      if (m.horloge.t >= elu + 3 * REGLAGES.dureeJournee) { b.etape('roi trois jours'); b.fini = true; }
+    },
+    jouer(b) {
+      const m = b.m, j = m.joueur, soc = m.societe, h = b.heure;
+      if (!j.place && !b.etapes.length) { donnerPlaceAuJoueur(soc, placeDeChevalier(soc, 'plaines'), 'la cour (plaines), chevalier'); j.fiche.bourse += 600; return; }
+      if (b.vivre()) return;
+      if (j.place && estRoi(j.place.place)) { b.attendreUnPeu(1); return; }
+      const trone = soc.places.find((p) => estRoi(p) && p.royaume === 'plaines')!, roi = m.habitants.find((x) => x.p.id === trone.titulaire);
+      if (b.jour === 9 && h >= 20 && roi && !roi.fiche.mort) { roi.fiche.mort = true; roi.vie.cause = 'violence';
+        // (Un coup de pouce : ce qu'on vérifie ici, c'est l'élection et le règne ; se faire aimer autant que la fille du roi prend plus de neuf jours.)
+        const voix = votants(soc, m.habitants, trone).eux;
+        for (const x of m.habitants) if (voix.includes(x.p.id)) acte(soc.relations, personne(x), moi(m), 30, 'tu lui as rendu de grands services', 'livrer');
+        b.noter('geste', `le roi (${roi.p.prenom}) meurt : à 5 h, la cour vote`); return; }
+      const voix = votants(soc, m.habitants, trone).eux, eux = m.habitants.filter((x) => voix.includes(x.p.id) && x !== roi), avis = eux.reduce((s, x) => s + avisDe(soc.relations, x.p.id, 'joueur'), 0) / Math.max(1, eux.length);
+      if (avis >= REGLAGES.relations.paliers.ami) b.etape('la cour m’apprécie');
+      const lui = eux.sort((x, y) => avisDe(soc.relations, x.p.id, 'joueur') - avisDe(soc.relations, y.p.id, 'joueur'))[0];
+      if (lui && h >= 8 && h < 18) { seFaireApprecier(b, lui, j.fiche.bourse > 45 ? 20 : 0); tenirCompagnie(b, lui, 2); }
+      b.attendreUnPeu(0.5);
+    },
+  }),
+
+  etal: () => {
+    const r = ROUTES.marchand(), jouer = r.jouer;
+    return { ...r, nom: 'marchand (place donnée au départ) : son étal', jouer(b) {
+      if (!b.m.joueur.place && !b.etapes.length) { devenirMarchand(b.m, 'plaines'); b.m.joueur.fiche.bourse += REGLAGES.vie.capitalMarchand; return; }
+      jouer.call(r, b);
+    } };
+  },
+
   marchand: () => ({
     nom: 'journalier → marchand (son étal)', etapes: ['une place de marchand', 'une vente à l’étal', '300 œufs d’or'],
     verifier(b) {
@@ -297,12 +340,15 @@ export const ROUTES: Record<string, () => Route> = {
       const m = b.m, j = m.joueur, h = b.heure;
       if (j.place?.place.role !== 'marchand') { gagnerSaVie(b, (a) => a.sorte === 'place' && a.place?.role === 'marchand'); return; }
       const etal = m.economie.boutiques.find((x) => x.etalDuJoueur);
-      if (!etal) { b.noter('bug', 'marchand, mais pas d’étal'); b.attendreUnPeu(1); return; }
+      // (Ruiné : il travaille de ses mains, comme tout le monde.)
+      if (j.fiche.bourse < REGLAGES.economie.journee * 2 && (!etal || Object.values(etal.stock).every((n) => !n))) { gagnerSaVie(b); return; }
+      // Son étal, là où il y a le plus de monde chez soi : la place du marché de son royaume (il pourrait en choisir une autre).
+      if (!etal) { const q = m.economie.placesDeMarche[j.place!.place.royaume]!; if (b.aller([q[0] + 0.4, q[1] + 1.3], 0.3, 'poser mon étal')) { if (!ouPoserSonEtal(m)) b.noter('bug', 'sur la place du marché, mais je ne peux pas poser mon étal'); b.noter('geste', b.dit(poserSonEtal(m))); b.attendreUnPeu(0.25); } return; }
       // Le matin : acheter de quoi vendre (ce qui est le moins cher ici par rapport à ailleurs : le pain, la farine…) ; puis tenir l'étal.
       if (h >= 8 && h < 10 && Object.values(etal.stock).every((n) => !n)) {
         for (const id of ['farine', 'pain', 'outil'] as IdObjet[]) if (j.fiche.bourse > prixLePlusBas(b, id) * 3 && acheter(b, id)) { acheter(b, id); acheter(b, id); break; }
         if (!b.aller(etal.point, 0.4, 'à mon étal')) return;
-        const c = deEtal(etal);
+        const c = deEtal(m, etal);
         for (const cs of [...j.fiche.sac.cases]) if (cs && !OBJETS[cs.id].nourrit && cs.id !== 'arme' && !cs.id.startsWith('outil') || (cs && ['farine', 'pain'].includes(cs.id))) b.noter('geste', poserDans(m, c, cs!.id, cs!.n));
         return;
       }

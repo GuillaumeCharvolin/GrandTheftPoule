@@ -6,7 +6,7 @@ import { CAMPS_DE_LA_CARTE, siegeDe, taverneDe } from './lieux';
 import { reserves } from './reserves';
 import { petiteCommande, prendreCommandeJoueur } from './ardoise';
 import { quiChoisit } from './societe/places';
-import { empechement, lireArdoise, livrerJoueur, moi, prendreSurArdoise, reperesDuRole } from './joueur';
+import { empechement, lireArdoise, livrerJoueur, moi, poserSonEtal, prendreSurArdoise, reperesDuRole, sonEtal } from './joueur';
 import { annonces } from './societe';
 import { estBandit, estCapitaine, estChef, estGarde, estNoble, estRoi, metierLibre } from './capacites';
 import { armurerieDe, idDuTresor } from './economie';
@@ -14,7 +14,7 @@ import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
 import { auCran, avancerGeste, pousserGoupille, type Geste } from './geste';
 import { interrompre, unPas, type Monde } from './monde';
-import { ajouter, compter, OBJETS, retirer } from './objets';
+import { ajouter, compter, nouveauSac, OBJETS, retirer } from './objets';
 import { demanderAManger, ecouter } from './dialogue';
 import { acte, souvenirsDe } from './relations';
 import { subir } from './loi';
@@ -60,6 +60,11 @@ const vivant = (m: Monde, f: (h: Habitant) => boolean): Habitant | undefined => 
 function aCote(m: Monde, p: { x: number; y: number }): void { m.joueur.x = p.x + 0.15; m.joueur.y = p.y + 0.15; m.joueur.enHaut = null; }
 
 /** Le joueur devient l'intendant (l'ancien rend sa place). */
+/** Le joueur marchand : une place de plus (celles des autres restent à eux). */
+export function devenirMarchand(m: Monde, r: string): void {
+  const places = m.societe.places, pl = { ...places.find((p) => p.role === 'marchand' && p.royaume === r)!, id: Math.max(...places.map((p) => p.id)) + 1, titulaire: null };
+  places.push(pl); donnerPlaceAuJoueur(m.societe, pl);
+}
 export function devenirIntendant(m: Monde, r: string): void {
   const pl = m.societe.places.find((p) => p.role === 'intendant' && p.royaume === r)!, h = m.habitants.find((x) => x.p.id === pl.titulaire);
   if (h) quitterSaPlace(m.societe, m.habitants, m.economie, m.horloge, h, 'le scénario');
@@ -542,10 +547,45 @@ export const SCENARIOS: Scenario[] = [
     promet: { quoi: "on va à pied de la ville jusqu'à l'entrée", heures: 1, vrai: (m) => !!trouverChemin(m.navigation, [52, 17.6], [50, 10.6]) },
   },
   {
-    id: 'marchand-libre', titre: "Le marchand libre : il choisit son marché, et paie une escorte", systeme: 'economie.md',
+    id: 'etal-joueur', titre: "Ton étal : le poser où tu veux, des clients viennent, le replier", systeme: 'economie.md',
+    observer: [
+      "Tu es marchand, sur la place du marché des plaines, avec du pain, des plats de mouton et de la bière dans ton sac. E : « poser ton étal ici ».",
+      "E encore, à ton étal : pose ce que tu vends. Reste là : les gens viennent t'acheter, et te vendre leur récolte (c'est ta bourse qui paie) ; un message dit chaque vente. Si tu t'éloignes, plus personne ne vient.",
+      "Dans le panneau de l'étal : « 🛒 Replier l'étal » met tout dans ton sac ; tu peux le poser sur n'importe quelle autre place de marché (les plaines, les montagnes, le port, le comptoir : sur ta carte).",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 16.5);
+      devenirMarchand(m, 'plaines');
+      m.joueur.fiche.bourse = 200; m.joueur.fiche.sac = nouveauSac('sac');
+      for (const [id, n] of [['pain', 10], ['plat_mouton', 5], ['biere', 5]] as const) ajouter(m.joueur.fiche.sac, id, n);
+      const p = m.economie.placesDeMarche.plaines!;
+      m.joueur.x = p[0] + 0.45; m.joueur.y = p[1] + 1.2; m.joueur.enHaut = null;
+      return null;
+    },
+    promet: { quoi: "l'étal posé, quelqu'un vient t'y acheter ou t'y vendre quelque chose avant le soir", heures: 6, vrai: (m) => {
+      if (!sonEtal(m)) {
+        poserSonEtal(m);
+        const b = sonEtal(m)!, s = m.joueur.fiche.sac;
+        for (const id of ['pain', 'plat_mouton', 'biere'] as const) b.stock[id] = retirer(s, id, compter(s, id));
+      }
+      return m.joueur.fiche.bourse !== 200;
+    } },
+  },
+  {
+    id: 'marchand-choisit', titre: "Les marchands choisissent où poser leur étal", systeme: 'economie.md',
+    observer: [
+      "C'est le matin du deuxième jour, sur la place des plaines. Perrine arrive à son étal vers 8 h et se demande si elle gagnerait plus ailleurs : ce que la place rapporte d'ordinaire (partagé entre ses étals), ou ce qu'on lui paierait dans une autre ville, trajet compris.",
+      "Suis les marchands (F2, puis clic : leur raison). Celui qui part replie son étal (🛒 disparaît), prend toute sa marchandise et la route, avec une escorte s'il est chargé. Arrivé, il pose son étal, ou repart.",
+      "Quelques jours plus tard : plusieurs étals côte à côte là où l'on gagne bien, et des places vides certains jours.",
+    ],
+    preparer: (m) => { jusqua(m, 2, 7.8); const p = m.economie.placesDeMarche.plaines!; m.joueur.x = p[0] + 0.6; m.joueur.y = p[1] + 0.6; m.joueur.enHaut = null; return null; },
+    promet: { quoi: "un marchand tient son étal ailleurs que chez lui", heures: 48, vrai: (m) => m.economie.boutiques.some((b) => b.proprio && b.proprio.p.royaume !== b.royaume && b.proprio.intention?.sorte === 'comptoir' && !b.proprio.chemin.length) },
+  },
+  {
+    id: 'marchand-libre', titre: "Le marchand sur la route : il choisit son marché, et paie une escorte", systeme: 'economie.md',
     observer: [
       "Tu es à côté d'Ysengrin Bonmarché, au comptoir, au matin. Il n'a plus de tournée écrite : il va là où ce qu'il porte se vend le mieux, ou là où il trouvera de quoi revendre ailleurs, en comptant le trajet ; il doit pouvoir rentrer le soir (avant 22 h).",
-      "Suis-le (clic, en triche : sa raison). Quand il quitte une place chargé (bourse et marchandise : au moins 150 œufs d'or), il engage un garde du royaume (10 œufs d'or), l'attend (⏳), le paie en main propre, puis part, le garde sur ses talons (🛡).",
+      "Suis-le (clic, en triche : sa raison). Là où il ne gagnerait pas plus ailleurs, il pose son étal (🛒) et y reste. Quand il quitte une place chargé (bourse et marchandise : au moins 150 œufs d'or), il engage un garde du royaume (10 œufs d'or), l'attend (⏳), le paie en main propre, puis part, le garde sur ses talons (🛡).",
       "Le garde le quitte au marché suivant, ou le soir. Une bande ne s'embusque pas là où un garde rôde ; si elle attaque quand même, le garde se bat.",
       "Capitaine (F2 : devenir capitaine), parle à un de tes gardes : « 🛡 Les escortes des marchands » : combien de gardes peuvent escorter à la fois (aucun : la garde reste en ville).",
     ],

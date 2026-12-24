@@ -8,7 +8,8 @@ import { construireNavigation, type Navigation } from './chemins';
 import { coffreCommunDe, creerEconomie, etalDuJoueur, heureDeService, vieEconomique, type Economie } from './economie';
 import type { Pt } from './geo';
 import { brancher, creerSociete, perdreSaPlace, vieSociale, type Place, type Societe } from './societe';
-import { ajouter as ajouterObjet, nouveauSac, type IdObjet } from './objets';
+import { pluriel } from './mots';
+import { ajouter as ajouterObjet, nouveauSac, OBJETS, type IdObjet } from './objets';
 import { cEst, lireHeure, texteHeure, nouvelleHorloge, type Horloge } from './temps';
 import { apprendreLien, noterJournal, nouveauCarnet, voir, type Carnet } from './carnet';
 import { creerHabitants, creerPlaceur, faireVivre, type Habitant, type OuEst } from './habitants';
@@ -258,6 +259,8 @@ export function unPas(m: Monde, pas: number): void {
   if (!m.joueur.dort) fatiguer(m.joueur.fiche, heures, false); // (l'effort du travail : `geste.ts`)
   else reposer(m.joueur.fiche, heures); // en dormant, jusqu'au plafond du lit
   tenirSaBoutique(m);
+  // Des clients à son étal : ce qu'ils achètent, ce qu'ils lui vendent.
+  for (const v of m.economie.auJoueur?.splice(0) ?? []) m.evenements.push(`🛒 ${v.or >= 0 ? `On t'achète ${v.n} ${pluriel(OBJETS[v.id].nom, v.n)} : +${v.or}` : `On te vend ${v.n} ${pluriel(OBJETS[v.id].nom, v.n)} : ${v.or}`} œufs d'or.`);
 }
 
 /** Où est quelqu'un qu'on suit : le joueur, un habitant (vivant), un monstre. */

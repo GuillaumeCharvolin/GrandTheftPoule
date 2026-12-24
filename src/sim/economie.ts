@@ -11,7 +11,7 @@ import type { Habitant } from './habitants';
 import { decalageDe } from './presence';
 
 import { coffreDe, nouveauxDepots, prendre, ranger, type Depots } from './depots';
-import { ajouter, compter, meilleurRepas, nouveauSac, OBJETS, place, placeEnGardantUneCase, repasDansLeSac, retirer, type IdObjet, type Sac } from './objets';
+import { ajouter, compter, meilleurRepas, nouveauSac, OBJETS, place, placeEnGardantUneCase, retirer, type IdObjet, type Sac } from './objets';
 import { REGLAGES } from './reglages';
 import { MODELES, PRIX_BASE, RECOLTE, recolteDe, recolteParHeure, stockNormal, type Recette } from './production';
 export { RECETTES, RECOLTE } from './production';
@@ -56,9 +56,12 @@ export interface Boutique {
   camp?: boolean;
 }
 
-const TOUT: IdObjet[] = ['buche', 'pierre', 'minerai', 'ble', 'poisson', 'mouton', 'laine', 'lin', 'herbes', 'farine', 'pain', 'plat_poisson', 'plat_mouton', 'pain_poisson', 'pain_mouton', 'potion', 'outil', 'outil_pierre', 'outil_fer', 'arme', 'besace', 'sac'];
+export const TOUT: IdObjet[] = ['buche', 'pierre', 'minerai', 'ble', 'poisson', 'mouton', 'laine', 'lin', 'herbes', 'farine', 'pain', 'plat_poisson', 'plat_mouton', 'pain_poisson', 'pain_mouton', 'potion', 'outil', 'outil_pierre', 'outil_fer', 'arme', 'besace', 'sac'];
 
 export interface Economie {
+  /** Ce que rapporte chaque place de marché (`affairesDe`) ; ce que des clients viennent de faire à l'étal du joueur (à lui dire). */
+  affaires?: Record<string, Affaires>;
+  auJoueur?: { id: IdObjet; n: number; or: number }[];
   boutiques: Boutique[];
   /** Les coffres communs qui ne sont pas des boutiques (décidé, 24/12 : la paie marche comme dans une boutique — on compte ses heures, puis
    *  on prend sa part au coffre) : le trésor de chaque royaume (la garde, la cour, l'intendance) et le coffre de chaque camp (la bande). */
@@ -125,6 +128,10 @@ export interface EtatEco {
   prixPaye: Partial<Record<IdObjet, number>>;
   /** Ce qui reste d'une récolte commencée (fractions). */
   enCours: number;
+  /** Le jour où ce marchand, à son étal, a pesé s'il restait. */
+  peseLe?: number;
+  /** La place de marché vers laquelle ce marchand est en route. */
+  vers?: string;
   /** La dernière heure où il a cherché quelqu'un à qui demander à manger. */
   demandeLe: number;
   /** L'or qu'il porte pour un coffre (par coffre : le trésor, sa boutique, l'armurerie, son camp) : il l'y dépose en y passant. */
@@ -213,19 +220,15 @@ export function paieJusquALImpot(eco: Economie, r: string, jour: number, plus = 
   return ((eco.coffres.find((b) => b.id === idDuTresor(r))?.tenanciers.filter((h) => !h.fiche.mort).length ?? 0) + plus) * E.paie * jours;
 }
 export const armurerieDe = (eco: Economie, r: string): Boutique | undefined => eco.boutiques.find((b) => b.armurerie && b.royaume === r);
-/** Les places où un marchand pose son étal. */
-/** Un marchand de place (pas un marchand libre, qui fait « les chemins ») a son étal sur la place du marché de son royaume. */
-const etalDansSonRoyaume = (travail: string | null, royaume: string): Royaume | undefined => (travail && travail !== 'les chemins' ? royaume : undefined);
 function rattacherA(eco: Economie, h: Habitant): void {
   for (const b of [...eco.boutiques, ...eco.coffres]) { const i = b.tenanciers.indexOf(h); if (i >= 0) b.tenanciers.splice(i, 1); }
   if (!h.fiche.mort) coffreCommunDe(eco, h.p)?.tenanciers.push(h);
   const w = h.p.travail ?? '';
-  // Le marchand d'une place a son étal (il l'emporte s'il change de place) ; s'il n'est plus marchand de place, il le replie.
-  const etal = eco.boutiques.find((b) => b.proprio === h), r = h.p.role === 'marchand' && !h.fiche.mort ? etalDansSonRoyaume(w, h.p.royaume) : undefined;
-  if (r && eco.placesDeMarche[r]) {
-    if (etal) { etal.royaume = r; etal.point = pointDEtal(eco, r, etal); etal.nom = `L'étal de ${h.p.prenom}`; etal.tenanciers = [h]; }
-    else ouvrirEtal(eco, h, r);
-  } else if (etal) replierEtal(eco, etal);
+  // Un marchand de place commence avec un étal chez lui (ceux du comptoir, sur les chemins) ; ensuite il va où il veut (`marchands.ts`).
+  // S'il n'est plus marchand, il le replie.
+  const etal = etalDe(eco, h), marchand = h.p.role === 'marchand' && !h.fiche.mort;
+  if (etal && !marchand) replierEtal(eco, etal);
+  else if (!etal && marchand && w && w !== 'les chemins' && h.travail?.facon !== 'tournee' && eco.placesDeMarche[h.p.royaume]) ouvrirEtal(eco, h, h.p.royaume);
   // (Un mort ne tient plus rien : on recalcule d'après ce qu'il est, pas au cas par cas.)
   // Le capitaine tient l'armurerie de sa caserne.
   if (!h.fiche.mort && estCapitaine(h.p)) armurerieDe(eco, h.p.royaume)?.tenanciers.push(h);
@@ -236,18 +239,23 @@ function rattacherA(eco: Economie, h: Habitant): void {
 export const rattacher = (eco: Economie, h: Habitant): void => rattacherA(eco, h);
 
 /** L'étal d'un marchand : sa caisse EST sa bourse (il paie et encaisse avec ses œufs d'or). */
-function ouvrirEtal(eco: Economie, h: Habitant, r: Royaume): Boutique {
-  const b: Boutique = { id: `etal_${h.p.id}`, nom: `L'étal de ${h.p.prenom}`, royaume: r, point: [0, 0], stock: {}, caisse: 0, achete: TOUT, vend: TOUT, recettes: [], marche: true, tenanciers: [h], proprio: h };
+export function ouvrirEtal(eco: Economie, h: Habitant, r: Royaume, libre: (p: Pt) => boolean = () => true): Boutique {
+  const b: Boutique = { id: `etal_${h.p.id}`, nom: `L'étal de ${h.p.prenom}`, royaume: r, point: [0, 0], stock: {}, caisse: 0, achete: [...TOUT], vend: [...TOUT], recettes: [], marche: true, tenanciers: [h], proprio: h };
   Object.defineProperty(b, 'caisse', { get: () => h.fiche.bourse, set: (v: number) => { h.fiche.bourse = v; }, enumerable: true });
-  b.point = pointDEtal(eco, r, b);
+  b.point = pointDEtal(eco, r, b, libre);
   eco.boutiques.push(b);
   return b;
 }
-/** Plusieurs marchands sur une place : leurs étals côte à côte. */
-function pointDEtal(eco: Economie, r: Royaume, b: Boutique): Pt {
-  const p = eco.placesDeMarche[r]!, voisins = eco.boutiques.filter((x) => x.proprio && x !== b && x.royaume === r).length;
-  return [p[0] + voisins * 0.9 * (voisins % 2 ? 1 : -1), p[1]];
+/** Plusieurs marchands sur une place : leurs étals côte à côte (le premier emplacement libre, de part et d'autre du puits, puis derrière ;
+ *  `libre` : là où l'on peut se tenir, pas dans la rivière). */
+function pointDEtal(eco: Economie, r: Royaume, b: Boutique, libre: (p: Pt) => boolean): Pt {
+  const p = eco.placesDeMarche[r]!, lieux = [0, 0.9].flatMap((y) => [0, 0.9, -0.9, 1.8, -1.8].map((x): Pt => [p[0] + x, p[1] + y]));
+  return lieux.find((q) => !tropPres(eco, r, q, b) && libre(q)) ?? [p[0], p[1]];
 }
+/** Un autre étal est-il déjà posé là ? */
+export const tropPres = (eco: Economie, r: Royaume, q: Pt, sauf?: Boutique): boolean => etalsDe(eco, r).some((x) => x !== sauf && Math.hypot(x.point[0] - q[0], x.point[1] - q[1]) < 0.6);
+/** Les étals posés sur la place du marché d'un royaume. */
+export const etalsDe = (eco: Economie, r: Royaume): Boutique[] => eco.boutiques.filter((b) => b.marche && b.royaume === r);
 /** Le marchand replie son étal (il quitte la place, ou meurt) : sa marchandise va dans son sac (ce qui n'y tient pas est perdu). */
 export function replierEtal(eco: Economie, b: Boutique): void {
   const i = eco.boutiques.indexOf(b);
@@ -286,7 +294,7 @@ function calculerPrix(eco: Economie): void {
 /** La valeur du jour (pas encore arrondie) ; les prix, eux, sont toujours des œufs entiers (décidé : un œuf ne se coupe pas). */
 const prixDe = (eco: Economie, r: Royaume, id: IdObjet): number => eco.prix[r]?.[id] ?? PRIX_BASE[id] ?? 0;
 /** Ce que paie une boutique du royaume (au moins un œuf). */
-const achatDans = (eco: Economie, r: Royaume, id: IdObjet): number => Math.max(1, Math.round(prixDe(eco, r, id) * E.margeAchat));
+export const achatDans = (eco: Economie, r: Royaume, id: IdObjet): number => Math.max(1, Math.round(prixDe(eco, r, id) * E.margeAchat));
 /** Ce que demande une boutique du royaume (toujours plus que ce qu'elle paie). */
 export const venteDans = (eco: Economie, r: Royaume, id: IdObjet): number => Math.max(achatDans(eco, r, id) + 1, Math.round(prixDe(eco, r, id) * E.margeVente));
 export const prixAchat = (eco: Economie, b: Boutique, id: IdObjet): number => achatDans(eco, b.royaume, id);
@@ -311,6 +319,7 @@ export function vendreA(eco: Economie, b: Boutique, sac: Sac, bourse: { bourse: 
   if (k <= 0) return 0;
   retirer(sac, id, k); b.stock[id] = (b.stock[id] ?? 0) + k;
   b.caisse -= k * prix; bourse.bourse += k * prix;
+  if (b.etalDuJoueur) (eco.auJoueur ??= []).push({ id, n: k, or: -k * prix });
   if (gains) gains.gagne += k * prix;
   return k;
 }
@@ -328,7 +337,19 @@ export function acheterA(eco: Economie, b: Boutique, sac: Sac, bourse: { bourse:
   if (k <= 0) return 0;
   b.stock[id]! -= k; ajouter(sac, id, k);
   bourse.bourse -= k * prix; b.caisse += k * prix;
+  // Ce qu'une place de marché rapporte à ses étals (leur bénéfice : ce qu'on y vend, moins ce qu'on l'y paie).
+  if (b.marche) affairesDe(eco, b.royaume).jour += k * Math.max(0, prix - prixAchat(eco, b, id));
+  if (b.etalDuJoueur) (eco.auJoueur ??= []).push({ id, n: k, or: k * prix });
   return k;
+}
+
+/** Les affaires d'une place de marché : le bénéfice et les heures où un étal y était tenu aujourd'hui ; ce qu'une heure y rapporte d'ordinaire
+ *  (moyenne qui se souvient d'environ une journée d'étal ; une place sans étal garde sa réputation, et fait revenir un marchand). */
+export interface Affaires { jour: number; heures: number; parHeure?: number }
+export const affairesDe = (eco: Economie, r: string): Affaires => ((eco.affaires ??= {})[r] ??= { jour: 0, heures: 0 });
+function bilanDesPlaces(eco: Economie): void {
+  const M = E.memoireDesPlaces;
+  for (const a of Object.values(eco.affaires ?? {})) { if (a.heures) a.parHeure = a.parHeure === undefined ? a.jour / a.heures : (a.parHeure * M + a.jour) / (M + a.heures); a.jour = a.heures = 0; }
 }
 
 /** Une heure de travail à une boutique (`presents` : la somme de ce que vaut chacun ; la même règle pour les PNJ et le joueur). */
@@ -374,63 +395,6 @@ export function deposerEnTrop(b: Boutique, h: Habitant): void {
 }
 export const ouverte = (b: Boutique): boolean => !!b.joueurAuTravail || b.tenanciers.some((h) => !h.fiche.mort && AU_TRAVAIL.has(enCours(h)!) && !h.chemin.length);
 export const dist = (h: Habitant, p: Pt) => Math.hypot(h.x - p[0], h.y - p[1]);
-/** Le marchand itinérant, à chaque place : il vend tout, et achète ce qui vaut plus cher ailleurs (omniscient, décidé). */
-export function commercer(eco: Economie, h: Habitant): void {
-  const e = h.eco, r = (h.travail?.points ?? []).length ? quelMarche(eco, h) : null;
-  if (!r) return;
-  // Les commandes de l'ardoise d'abord (décidé : les marchands remplissent les commandes et relient les ardoises).
-  const garde = eco.surCommerce?.(h, r) ?? new Set<IdObjet>();
-  for (const c of [...h.fiche.sac.cases]) {
-    if (!c || c.id === 'pain' || garde.has(c.id)) continue;
-    const paye = e.prixPaye[c.id] ?? 0;
-    // Il ne revend qu'avec un bénéfice… sauf s'il n'a plus de quoi manger (alors il vend à perte).
-    const besoin = h.fiche.bourse < E.journee && repasDansLeSac(h.fiche.sac) < E.reserveRepas + (aLeTrait(h.fiche.traits, 'a connu la faim') ? REGLAGES.traits.reserveFaim : 0);
-    if (besoin || prixAchat(eco, r, c.id) >= paye * (1 + E.margeMarchand / 2)) vendreA(eco, r, h.fiche.sac, h.fiche, c.id, c.n, e);
-  }
-  const budget = { bourse: Math.floor(Math.max(0, h.fiche.bourse - E.journee * 3) * 0.5) };
-  h.fiche.bourse -= budget.bourse;
-  const gains = TOUT.filter((id) => (r.stock[id] ?? 0) > 0).map((id) => {
-    const ailleurs = Math.max(...ROYAUMES.filter((x) => x !== r.royaume).map((x) => achatDans(eco, x, id)));
-    return { id, gain: ailleurs - prixVente(eco, r, id) };
-  }).filter((g) => g.gain > E.margeMarchand * prixVente(eco, r, g.id)).sort((a, b) => b.gain / prixVente(eco, r, b.id) - a.gain / prixVente(eco, r, a.id));
-  for (const g of gains.slice(0, 3)) if (acheterA(eco, r, h.fiche.sac, budget, g.id, Math.min(60, placeEnGardantUneCase(h.fiche.sac, g.id)))) e.prixPaye[g.id] = prixVente(eco, r, g.id);
-  h.fiche.bourse += budget.bourse;
-  // Et de quoi manger pour la route.
-  for (const id of ['pain', 'plat_poisson', 'plat_mouton', 'mouton', 'poisson'] as IdObjet[]) if (repasDansLeSac(h.fiche.sac) < E.achatRepas) acheterA(eco, r, h.fiche.sac, h.fiche, id, E.achatRepas);
-}
-/** Le marchand libre (décidé, déc. 2026 : pas de tournée écrite) choisit son prochain marché par les prix : là où ce qu'il porte se vend le mieux,
- *  ou là où il trouvera de quoi revendre plus cher ailleurs, rapporté au temps de trajet ; il doit pouvoir rentrer chez lui le soir
- *  (`duree` : en heures de jeu ; `heure` : l'heure qu'il est). Rien de mieux : son marché à lui (ou rester). */
-export function prochainMarche(eco: Economie, h: Habitant, duree: (a: Pt, b: Pt) => number, heure: number): Boutique | null {
-  const marches = eco.boutiques.filter((b) => b.marche), ici = quelMarche(eco, h);
-  const chezLui = marches.find((b) => b.royaume === h.p.royaume) ?? null;
-  if (!ici || !chezLui) return chezLui;
-  const enGuerre = (r: string) => !!eco.ennemis?.has(`${h.p.royaume}|${r}`) || !!eco.ennemis?.has(`${r}|${h.p.royaume}`);
-  let best: Boutique | null = null, bs = 0;
-  for (const M of marches) {
-    // (Plusieurs étals sur une place : c'est le même marché ; on va dans un autre royaume.)
-    if (M.royaume === ici.royaume || enGuerre(M.royaume)) continue;
-    const t1 = duree(ici.point, M.point), t2 = duree(M.point, chezLui.point);
-    if (heure + t1 + 1 + t2 > REGLAGES.economie.marchandRentre) continue;
-    let vente = 0;
-    for (const c of h.fiche.sac.cases) if (c && OBJETS[c.id].sorte !== 'nourriture') vente += prixAchat(eco, M, c.id) * c.n;
-    let achat = 0;
-    for (const id of TOUT) {
-      const stock = M.stock[id] ?? 0; if (!stock) continue;
-      const ailleurs = Math.max(...marches.filter((x) => x.royaume !== M.royaume).map((x) => prixAchat(eco, x, id)));
-      achat = Math.max(achat, (ailleurs - prixVente(eco, M, id)) * Math.min(stock, 20));
-    }
-    const score = (vente + achat) / (t1 + 0.5);
-    if (score > bs) { bs = score; best = M; }
-  }
-  return best ?? (ici.royaume !== chezLui.royaume ? chezLui : null);
-}
-function quelMarche(eco: Economie, h: Habitant): Boutique | null {
-  let best: Boutique | null = null, d = 1.2;
-  for (const b of eco.boutiques) if (b.marche) { const dd = dist(h, b.point); if (dd < d) { d = dd; best = b; } }
-  return best;
-}
-
 /** La vie économique de chacun, à chaque pas (manger, récolter, faire ses courses) ; et chaque heure, la vie des boutiques. */
 export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Horloge, dt: number): void {
   const { jour, heure } = lireHeure(horloge);
@@ -482,6 +446,8 @@ export function vieEconomique(eco: Economie, habitants: Habitant[], horloge: Hor
   const heureAbs = Math.floor(horloge.t / (REGLAGES.dureeJournee / 24));
   if (heureAbs === eco.heureVue) return;
   eco.heureVue = heureAbs;
+  if (heureAbs % 24 === 0) bilanDesPlaces(eco);
+  for (const r of ROYAUMES) if (etalsDe(eco, r).some(ouverte)) affairesDe(eco, r).heures++;
   // Les rendez-vous du jour (l'agenda : REGLAGES.agenda).
   const h24 = heureAbs % 24, jourAbs = Math.floor(heureAbs / 24) + 1, A = REGLAGES.agenda, ici = (r: { heure: number }) => cEst(r, h24, jourAbs);
   for (const b of eco.boutiques) {
@@ -605,22 +571,19 @@ export function userEpee(e: { sac: Sac; arme: number }): boolean {
   return true;
 }
 
-/** L'étal du joueur marchand (décidé : comme les marchands, il a son étal) : il s'ouvre quand il a une place de marchand sur une place
- *  de marché, se replie sinon (sa marchandise revient dans son sac ; ce qui n'y tient pas reste… perdu, comme pour les PNJ). On le recalcule
- *  d'après son état (une règle, pas des cas). */
-export function etalDuJoueur(eco: Economie, j: { fiche: { bourse: number; sac: Sac }; place: { place: { role: string; travail: string | null; royaume: string } } | null }): void {
-  const r = j.place?.place.role === 'marchand' ? etalDansSonRoyaume(j.place.place.travail, j.place.place.royaume) : undefined;
+/** L'étal du joueur marchand (décidé : comme les marchands, il a son étal, là où il choisit de le poser). */
+export function ouvrirEtalDuJoueur(eco: Economie, j: { fiche: { bourse: number } }, r: Royaume, point: Pt): Boutique {
+  const e: Boutique = { id: 'etal_joueur', nom: 'Ton étal', royaume: r, point, stock: {}, caisse: 0, achete: [...TOUT], vend: [...TOUT], recettes: [], marche: true, tenanciers: [], etalDuJoueur: true };
+  brancherEtalDuJoueur(e, j);
+  eco.boutiques.push(e);
+  return e;
+}
+/** Il n'est plus marchand : son étal se replie (sa marchandise revient dans son sac ; ce qui n'y tient pas est perdu, comme pour les PNJ). */
+export function etalDuJoueur(eco: Economie, j: { fiche: { sac: Sac }; place: { place: { role: string } } | null }): void {
   const b = eco.boutiques.find((x) => x.etalDuJoueur);
-  if (r && eco.placesDeMarche[r]) {
-    if (b) { b.royaume = r; return; }
-    const e: Boutique = { id: 'etal_joueur', nom: 'Ton étal', royaume: r, point: [0, 0], stock: {}, caisse: 0, achete: TOUT, vend: TOUT, recettes: [], marche: true, tenanciers: [], etalDuJoueur: true };
-    brancherEtalDuJoueur(e, j);
-    e.point = pointDEtal(eco, r, e);
-    eco.boutiques.push(e);
-  } else if (b) {
-    eco.boutiques.splice(eco.boutiques.indexOf(b), 1);
-    for (const [id, n] of Object.entries(b.stock) as [IdObjet, number][]) if (n > 0) ajouter(j.fiche.sac, id, Math.min(n, place(j.fiche.sac, id)));
-  }
+  if (!b || j.place?.place.role === 'marchand') return;
+  eco.boutiques.splice(eco.boutiques.indexOf(b), 1);
+  for (const [id, n] of Object.entries(b.stock) as [IdObjet, number][]) if (n > 0) ajouter(j.fiche.sac, id, Math.min(n, place(j.fiche.sac, id)));
 }
 /** Sa caisse est la bourse du joueur. */
 export function brancherEtalDuJoueur(b: Boutique, j: { fiche: { bourse: number } }): void {

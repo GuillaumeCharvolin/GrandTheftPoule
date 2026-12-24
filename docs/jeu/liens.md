@@ -90,7 +90,9 @@ graph LR
 | Bandes → Monde | les embuscades se tiennent sur les chemins (quatre lieux par camp, le chef tire au hasard) ; ça tombe sur qui passe | scénario `embuscade` |
 | Monstres → Loi | un monstre assomme (ne tue pas) qui passe près de son antre ; qui le voit court prévenir un garde, une fois, puis se remet au travail ; le garde vient le tuer ; les gens d'armes et les nobles armés l'attaquent eux-mêmes ; à l'aube, ils rentrent | scénario `monstre` |
 | Monstres → Économie | frapper un monstre use l'épée ; l'armurerie en redonne (aux gardes et aux nobles) | scénario `monstre` |
-| Économie → Monde (marchand libre) | le marchand choisit son prochain marché par les prix et le temps de marche ; il rentre le soir ; jamais chez l'ennemi | scénario `marchand-libre` |
+| Économie → Monde (les marchands) | tout marchand choisit sa place de marché : ce qu'elle rapporte, les prix, le temps de marche, le danger de la route ; il emporte toute sa marchandise ; il rentre le soir ; jamais chez l'ennemi | `lot-v03`, scénarios `marchand-choisit`, `marchand-libre` |
+| Joueur → Économie (son étal) | posé où il veut, ouvert quand il s'y tient ; les clients vont au marchand le plus riche de la place | `lot-v03`, scénario `etal-joueur`, route `etal` |
+| Économie → Chantiers (l'étal qui part) | un marchand qui part emporte les matières que la ville attendait : c'est le danger de la route qui retient un marchand bien fourni | `chantiers` |
 | Économie → Pouvoir (escorte) | le marchand chargé paie un garde en main propre ; le garde le suit jusqu'au marché ; le capitaine fixe combien de gardes escortent ; un garde près de l'embuscade fait renoncer le chef, sinon il se bat | scénario `marchand-libre`, `ordres` |
 | Poule → Économie | la poule pond chaque matin **chez qui la tient** (le roi la porte au trésor) : la seule source d'or | `poule`, `audit` (l'or) |
 | Poule → Dépôts | abandonnée (usure au bout), elle est un tas que le premier qui passe ramasse (pas celui qui l'a laissée) | `audit` (poule) |

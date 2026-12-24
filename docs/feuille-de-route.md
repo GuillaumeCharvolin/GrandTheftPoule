@@ -5,7 +5,7 @@
 ## Où on en est
 - Branche **`v0.3`**, en ligne : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/ (après un push : `gh workflow run pages.yml --repo GuillaumeCharvolin/GrandTheftPoule --ref v0.2`).
 - Fait : la V1 entière, la V2 (sauvegarde, guerre, monstres, vue et lumière, carte qui se découvre, loi, temps du joueur…), **le tronc commun** (`docs/jeu/noyau.md` §1), le carnet refait, **les joueurs automatiques** (`docs/bots/`).
-- **La fin de la v0.3** (décidé, 24/12) : quand le joueur peut **prendre n'importe quel poste et devenir n'importe qui** (②, ③). **La v0.4** : la grande refonte de **la carte et des graphismes** (« passer d'un jeu bizarre à un vrai jeu pixel art »), **avant l'équilibrage** ; puis l'économie ; alors la **v1**.
+- **La v0.3 est finie** (24/12) : le joueur peut **prendre n'importe quel poste et devenir n'importe qui** ; elle attend les retours de l'utilisateur (« à voir en jouant », ②, ③). **La suite, la v0.4** : la grande refonte de **la carte et des graphismes** (« passer d'un jeu bizarre à un vrai jeu pixel art »), **avant l'équilibrage** ; puis l'économie ; alors la **v1**.
 
 ## ② En cours
 - ✅ **Changer de métier pour mieux** (fait 21/12 ; les places : 144 pour 153 habitants, il ne s'en libérait presque pas de métier). **Conséquence connue, acceptée** (« l'économie plus tard ») : sur 120 jours, la population passe juste sous le seuil du test long (96 au lieu de 96,6).
@@ -16,9 +16,10 @@
 - ✅ **Plus de grades, seulement des rôles** (fait 24/12 : `docs/jeu/societe.md`). **À voir en jouant** : le vote de la cour, être nommé puis remplacé comme capitaine. **Mesuré** : une place de garde libre se reprend le jour même (avant, elle attendait qu'on monte) : au premier creux des trésors (jours 9 à 11), environ deux fois plus de places changent de mains ; à régler avec l'équilibrage.
 
 ## ③ Devenir n'importe qui (avec une route de joueur automatique pour chacun)
-- **Les postes vérifiés un par un** (24/12) : le travail de chacun marche pour le joueur. **Garde, intendant, capitaine, mariage à la cour** : 3 à 4 jours pour qui parle, offre 20 œufs d'or et tient compagnie 4 h par jour à celui qui choisit (plaines, 2 îles). Les métiers tenus se prennent aussi : les taverniers choisissent, ensemble. **Reste** : la place d'un tavernier seul (montagnes, comptoir : attendre qu'elle se libère) ; rejouer la route bandit et le trône de bout en bout. **À voir en jouant** : combien de temps pour plaire à un tavernier, et si l'on te prend ta place trop souvent.
+- **Les postes vérifiés un par un** (24/12) : le travail de chacun marche pour le joueur. **Garde, intendant, capitaine, mariage à la cour** : 3 à 4 jours pour qui parle, offre 20 œufs d'or et tient compagnie 4 h par jour à celui qui choisit (plaines, 2 îles). Les métiers tenus se prennent aussi : les taverniers choisissent, ensemble. **Bandit → chef, et le trône, rejoués de bout en bout** (24/12). **Reste** : la place d'un tavernier seul (montagnes, comptoir : attendre qu'elle se libère). **À voir en jouant** : combien de temps pour plaire à un tavernier, et si l'on te prend ta place trop souvent.
 - **La guilde** : rien à ajouter pour l'instant (décidé, 24/12) : y payer moins d'impôt suffit (aujourd'hui, au comptoir, on n'en paie aucun).
-- **Tous les marchands choisissent où poser leur étal** (décidé, pas fait).
+- ✅ **Tous les marchands choisissent où poser leur étal** (fait 24/12). **À voir en jouant** : ta bourse qui se vide quand on te vend des bûches, les villes certains jours sans étal (les montagnes surtout : 29 à 62 % des heures sur trois îles). **Avec l'équilibrage** : tenir un étal rapporte très peu au joueur automatique (il revend du pain et de la farine que personne ne lui demande) ; un seul marchand gagne vraiment sa vie par ville.
+- ✅ **Le trône** : la famille du roi a un avantage plus petit (24/12). **À voir en jouant** : neuf jours de gentillesse ne suffisent pas encore tout à fait contre une fille du roi aimée de la cour.
 - **Les trous entre PNJ et joueur** : les PNJ n'accomplissent pas de hauts faits ; personne n'écrit sur l'ardoise (les chefs : chasser une bande, recruter) ; le carnet ne dit pas qui tient la poule. (Les PNJ ne volent pas : très bien pour l'instant, décidé 24/12.)
 
 ## ④ La v0.4 (la carte, les graphismes), puis l'économie

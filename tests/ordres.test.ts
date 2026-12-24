@@ -5,6 +5,7 @@ import { expect } from 'vitest';
 import { creerMonde, unPas } from '../src/sim/monde';
 import { REGLAGES } from '../src/sim/reglages';
 import { devenir, ordresPour } from '../src/sim/ordres';
+import { poserSonEtal } from '../src/sim/joueur';
 
 lent('roi, le joueur déclare la guerre, lance un raid, fixe l\'impôt, ouvre un chantier', () => {
   const m = creerMonde(), D = REGLAGES.dureeJournee;
@@ -60,6 +61,7 @@ lent('capitaine, le joueur donne lui-même les places de la garde (la louée ne 
   // Marchand : son étal.
   const marche = soc.places.find((p) => p.role === 'marchand' && p.travail === 'place des plaines')!;
   donnerPlaceAuJoueur(soc, marche);
+  { const q = m.economie.placesDeMarche.plaines!; m.joueur.x = q[0] + 0.4; m.joueur.y = q[1] + 1.3; } poserSonEtal(m);
   while (m.horloge.t < D * 1.6) unPas(m, 1);
   expect(m.economie.boutiques.some((b) => b.etalDuJoueur)).toBe(true);
 }, 300_000);

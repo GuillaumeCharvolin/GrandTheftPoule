@@ -21,7 +21,7 @@ import { unVolDePlus } from './traits';
 import { acte } from './relations';
 import { maisonA, personne } from './societe';
 import { coutDAgrandir, faireAgrandir, peutGrandir } from './societe/pouvoir';
-import { moi } from './joueur';
+import { moi, replierSonEtal } from './joueur';
 import { PRIX_BASE } from './production';
 
 export interface Contenant {
@@ -59,6 +59,8 @@ export interface Contenant {
   oeufs(): number;
   sortir(id: IdObjet | 'oeufs', n: number): number;
   entrer(id: IdObjet | 'oeufs', n: number): number;
+  /** Son étal : le replier (tout dans son sac), pour le poser ailleurs. */
+  replier?: () => string;
   /** Le coffre de sa maison : la faire agrandir (null : elle ne peut plus grandir). */
   agrandir?: () => { prix: number; raison: string | null; faire: () => string } | null;
 }
@@ -151,7 +153,7 @@ export function deReserve(m: Monde, r: Reserve): Contenant {
 }
 
 /** Son étal (le joueur marchand) : on y pose ce qu'on veut vendre (la nourriture aussi), on le reprend. */
-export const deEtal = (b: Boutique): Contenant => deStock(b, { cle: `etal:${b.id}`, nom: 'ton étal', point: b.point, aMoi: true, poser: true, poserOr: false, bruit: 0 });
+export const deEtal = (m: Monde, b: Boutique): Contenant => ({ replier: () => replierSonEtal(m), ...deStock(b, { cle: `etal:${b.id}`, nom: 'ton étal', point: b.point, aMoi: true, poser: true, poserOr: false, bruit: 0 }) });
 
 /** Ce qu'on ne pose nulle part : la poule (on sait toujours qui la tient). */
 const PAS_A_POSER: ReadonlySet<IdObjet> = new Set<IdObjet>(['poule']);

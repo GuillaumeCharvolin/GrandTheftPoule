@@ -20,7 +20,7 @@ Le jeu est un graphe : un système en touche d'autres. Pour travailler sur un sy
 | `liens.md` | **le graphe** : chaque arête entre deux systèmes, sa règle, son test | — |
 | `monde.md` | l'île, le terrain, les chemins, la vue, la nuit, les panneaux | `terrain.ts`, `chemins.ts`, `marcher.ts`, `vue.ts`, `lumieres.ts`, `lieux.ts`, `regions.ts`, `geo.ts`, `donnees.ts` ; l'éditeur : `src/editeur/` |
 | `habitants.md` | les 153 PNJ, leur journée, le cerveau (réaction > mission > course > journée), le placeur | `habitants.ts`, `placeur.ts` |
-| `economie.md` | les objets, récolter, fabriquer, les boutiques, les prix, la faim, la paie, l'impôt, l'or | `objets.ts`, `production.ts`, `economie.ts`, `courses.ts`, `garder.ts`, `depots.ts` |
+| `economie.md` | les objets, récolter, fabriquer, les boutiques, les prix, la faim, la paie, l'impôt, l'or | `objets.ts`, `production.ts`, `economie.ts`, `marchands.ts`, `courses.ts`, `garder.ts`, `depots.ts` |
 | `commandes-chantiers.md` | l'ardoise des commandes, la louée, les chantiers | `ardoise.ts`, `chantiers.ts` |
 | `societe.md` | les âges, la mort et l'héritage, les maisons, les couples, les naissances, les places | `societe/` |
 | `gens.md` | les traits, les relations, parler, le carnet | `traits.ts`, `relations.ts`, `dialogue.ts`, `carnet.ts`, `graphe.ts`, `etapes.ts` |

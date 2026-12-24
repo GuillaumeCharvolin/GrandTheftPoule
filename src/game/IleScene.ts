@@ -9,7 +9,7 @@ import { ROYAUMES_DE_LA_CARTE } from '../sim/lieux';
 import { charger, sauver } from '../sim/sauvegarde';
 import { ecrireSauvegarde, lireSauvegarde } from './stockage';
 import { reserves } from '../sim/reserves';
-import { crocheter, utiliserDepot, lirePanneau, monterOuDescendre, surLaCible } from '../sim/joueur';
+import { crocheter, utiliserDepot, lirePanneau, monterOuDescendre, poserSonEtal, surLaCible } from '../sim/joueur';
 import { ageDe, leverIci } from '../sim/societe';
 
 import { ici } from '../sim/ici';
@@ -39,6 +39,8 @@ export class IleScene extends Phaser.Scene {
   private cible!: Phaser.GameObjects.Graphics;
   /** Les tombes (ce qu'un mort laisse, que son héritier viendra chercher). */
   private tombes!: Phaser.GameObjects.Graphics;
+  /** Les étals posés (ils changent de place) : leur enseigne. */
+  private etals = new Map<string, Phaser.GameObjects.Text>();
   /** La barre du geste en cours. */
   private barre!: Phaser.GameObjects.Graphics;
   /** Les monstres (déc. 2026). */
@@ -188,8 +190,6 @@ export class IleScene extends Phaser.Scene {
       if (!ic) continue;
       this.add.text(b.porte[0] * PXU, (b.porte[1] - 0.22) * PXU, ic, { fontSize: '15px', backgroundColor: 'rgba(250,240,215,0.85)', padding: { x: 2, y: 1 } }).setOrigin(0.5).setDepth(6);
     }
-    // Les étals des marchands, sur les places.
-    for (const b of this.monde.economie.boutiques) if (b.marche && !b.etalDuJoueur) this.add.text(b.point[0] * PXU, (b.point[1] - 0.22) * PXU, '🛒', { fontSize: '14px', backgroundColor: 'rgba(250,240,215,0.85)', padding: { x: 2, y: 1 } }).setOrigin(0.5).setDepth(6);
     // Le nom de chaque cellule (elle est dessinée avec sa caserne : rendu.ts).
     for (const r of ROYAUMES_DE_LA_CARTE) {
       const c = celluleDe(this.monde, r);
@@ -254,6 +254,7 @@ export class IleScene extends Phaser.Scene {
       case 'crocheter': this.hud.dire(crocheter(m, e.b)); return;
       case 'dormir': this.hud.ouvrirSommeil(e.c); return;
       case 'commercer': this.hud.ouvrirEchange(e.b); return;
+      case 'poserEtal': this.hud.dire(poserSonEtal(m)); return;
     }
   }
 
@@ -295,6 +296,14 @@ export class IleScene extends Phaser.Scene {
     this.vues.clear();
     const montrerVues = triche && m.triche.vues;
     this.tombes.clear();
+    // Les étals des marchands (le tien aussi), là où ils sont posés en ce moment.
+    const poses = this.monde.economie.boutiques.filter((b) => b.marche);
+    for (const [id, t] of this.etals) if (!poses.some((b) => b.id === id)) { t.destroy(); this.etals.delete(id); }
+    for (const b of poses) {
+      let t = this.etals.get(b.id);
+      if (!t) { t = this.add.text(0, 0, '🛒', { fontSize: '14px', backgroundColor: 'rgba(250,240,215,0.85)', padding: { x: 2, y: 1 } }).setOrigin(0.5).setDepth(6); this.etals.set(b.id, t); }
+      t.setPosition(b.point[0] * PXU, (b.point[1] - 0.22) * PXU);
+    }
     for (const d of this.monde.economie.depots.liste) {
       // Un butin enterré : de la terre remuée, discrète (à qui la remarque).
       if (d.sorte === 'butin') { const x = d.point[0] * PXU, y = d.point[1] * PXU, u = 0.03 * PXU; this.tombes.fillStyle(0x7a5a3a, 0.55).fillEllipse(x, y, u * 3.2, u * 1.8).fillStyle(0x5a3f26, 0.6).fillEllipse(x - u * 0.6, y - u * 0.2, u * 1.2, u * 0.6).fillEllipse(x + u * 0.7, y + u * 0.3, u * 0.9, u * 0.5); continue; }

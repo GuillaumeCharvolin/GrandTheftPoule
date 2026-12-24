@@ -351,7 +351,7 @@ export class HudScene extends Phaser.Scene {
   /** Ouvrir un contenant (un coffre, une réserve, son étal, une tombe) : prendre, poser. */
   ouvrirContenant(c: Contenant, garderLaConversation = false): void {
     this.fermerPanneaux(garderLaConversation);
-    this.contenant = new PanneauContenant(this, this.monde, c, (t) => this.dire(t));
+    this.contenant = new PanneauContenant(this, this.monde, c, (t) => this.dire(t), () => this.fermerPanneaux());
   }
 
   ouvrirEchange(b: Boutique, garderLaConversation = false): void {

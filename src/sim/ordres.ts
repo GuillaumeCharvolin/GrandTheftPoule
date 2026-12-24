@@ -7,6 +7,7 @@ import type { Habitant } from './habitants';
 import type { Monde } from './monde';
 import { enGuerre, declarer, partir, troupePossible, proposerLaPaix, royaumeDeLaPoule, roiDe, treveJusqua, usureDe, gardesDe, ROYAUMES_EN_GUERRE, type But } from './guerre';
 import { batir, projetsDuRoi } from './societe/pouvoir';
+import { seRemplace } from './societe/places';
 import { ageDe, annonces, choisitLeJoueur, donnerPlaceAuJoueur, perdreSaPlace, personne, prendrePlace } from './societe';
 import { type Annonce, CHOIX, NOMS_ROLES, noter as noterSociete } from './societe/commun';
 import { acte } from './relations';
@@ -99,7 +100,7 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
     }) });
   // Le renvoyer (décidé, 24/12 : être remplacé) : le joueur qui choisit pour cette place la reprend, puis la donne à qui il veut.
   const sienne = soc.places.find((p) => p.titulaire === h.p.id);
-  if (sienne && REGLAGES.vie.remplacer.roles.includes(h.p.role) && choisitLeJoueur(soc, sienne)) res.push({ texte: '🚪 Reprendre sa place', choix: [{ texte: `Renvoyer ${h.p.prenom} (${pronom(h.p)} t'en voudra)`, raison: null, faire: () => {
+  if (sienne && seRemplace(h.p.role) && choisitLeJoueur(soc, sienne)) res.push({ texte: '🚪 Reprendre sa place', choix: [{ texte: `Renvoyer ${h.p.prenom} (${pronom(h.p)} t'en voudra)`, raison: null, faire: () => {
     perdreSaPlace(soc, m.habitants, m.economie, m.horloge, sienne, `le naufragé reprend sa place à ${h.p.prenom} ${h.p.nom} (${sienne.role}, ${r})`);
     return `${h.p.prenom} n'a plus sa place. Pour la donner à quelqu'un d'autre, va le trouver.`;
   } }] });

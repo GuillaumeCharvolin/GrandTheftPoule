@@ -162,6 +162,12 @@ export function lireArdoise(m: Monde, royaume: string): { commandes: Commande[];
  *  et lève l'impôt. */
 const METIERS_DU_JOUEUR = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'outilleur', 'armurier', 'tavernier', 'marchand', 'garde', 'intendant'];
 
+/** Une place tenue : celui qui choisit préfère-t-il nettement le joueur ? (Une place libre : oui.) */
+export function onMePrefere(m: Monde, a: Annonce): boolean {
+  const x = a.tenue ? leMoinsBienVu(m.societe, m.habitants, a.place!.role, a.royaume, lireHeure(m.horloge).jour) : null;
+  return !a.tenue || (!!x && prefereNettement(m.societe, x, 'joueur'));
+}
+
 /** Pourquoi on ne peut pas prendre quelque chose sur l'ardoise (ou rien si l'on peut). */
 /** Une ligne de l'ardoise expliquée (décidé après les tests de déc. 2026 : « pas clair comment ça marche ») : ce que c'est, ce qu'on y
  *  gagne, ce qu'il faut, et pourquoi ce n'est pas possible maintenant. */
@@ -209,8 +215,7 @@ export function empechement(m: Monde, a: Annonce | Commande, maintenant = true):
   if (a.exige === 'une arme' && compter(m.joueur.fiche.sac, 'arme') === 0 && !armeALArmurerie(m.economie, a.royaume)) return "il faut une arme (une épée : la forge du port ; l'armurerie de la caserne n'en a plus)";
   if (!METIERS_DU_JOUEUR.includes(a.place!.role)) return 'pas une place pour toi';
   // Une place tenue : celui qui choisit doit te préférer nettement (la règle des PNJ : être remplacé).
-  const x = a.tenue ? leMoinsBienVu(m.societe, m.habitants, a.place!.role, a.royaume, lireHeure(m.horloge).jour) : null;
-  if (a.tenue && !(x && prefereNettement(m.societe, x, 'joueur'))) { const c = quiChoisit(m.habitants, a.place!); return c ? `${c.p.prenom} (${estRoi(c.p) ? 'qui règne ici' : roleEnMots(c.p)}) choisit, et préfère garder ${a.tenue} : fais-toi apprécier de ${pronom(c.p) === 'elle' ? 'elle' : 'lui'}` : "personne pour choisir en ce moment"; }
+  if (!onMePrefere(m, a)) { const c = quiChoisit(m.societe, m.habitants, a.place!); return c ? `${c.p.prenom} (${estRoi(c.p) ? 'qui règne ici' : roleEnMots(c.p)}) choisit, et préfère garder ${a.tenue} : fais-toi apprécier de ${pronom(c.p) === 'elle' ? 'elle' : 'lui'}` : "personne pour choisir en ce moment"; }
   return null;
 }
 

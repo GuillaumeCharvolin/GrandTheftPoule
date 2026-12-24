@@ -263,7 +263,8 @@ export const REGLAGES = {
     /** Pour se faire marchand, il faut en plus un capital (de quoi acheter sa première marchandise ; provisoire). */
     capitalMarchand: 100,
     /** Être remplacé (décidé, 24/12) : celui qui choisit pour ces rôles remplace quelqu'un par un candidat qu'il préfère d'au moins… (un trait
-     *  qui compte vaut 1, être apprécié d'un ami 1 : `valeurPourPlace`), et pas avant… jours à sa place. */
+     *  qui compte vaut 1, être apprécié d'un ami 1 : `valeurPourPlace`), et pas avant… jours à sa place. S'y ajoutent tous les métiers
+     *  (`capacites.metiersLibres` ; `seRemplace`, 24/12) : le tavernier choisit. */
     remplacer: { roles: ['garde', 'intendant', 'capitaine'] as string[], ecart: 2, essai: 5 },
     /** Un vote (décidé, 24/12 : le roi, le chef de bande) : la famille de celui qui avait la place a un avantage (la v0.2 : +20 pour l'enfant, +10 pour
      *  le conjoint ; ici un trait qui compte vaut 1, être apprécié de tous 1). Un enfant détesté peut donc perdre. */

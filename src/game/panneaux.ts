@@ -4,7 +4,9 @@ import { REGLAGES } from '../sim/reglages';
 import Phaser from 'phaser';
 import type { Boutique } from '../sim/economie';
 import { type Monde } from '../sim/monde';
-import { acheterJoueur, commandesDuJoueur, dormir, expliquer, heuresProposees, prevoirSommeil, type Couchage, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur } from '../sim/joueur';
+import { quiChoisit } from '../sim/societe/places';
+import { roleEnMots } from '../sim/mots';
+import { acheterJoueur, commandesDuJoueur, dormir, empechement, onMePrefere, expliquer, heuresProposees, prevoirSommeil, type Couchage, lireArdoise, livrerJoueur, nomObjet, prendreSurArdoise, prixPourAcheter, prixPourVendre, vendreJoueur } from '../sim/joueur';
 import { compter } from '../sim/objets';
 import { estLaLouee, lireHeure, texteHeure } from '../sim/temps';
 import { apprendreAuLieu, demanderAManger, demanderAuTavernier, parler, type Dialogue } from '../sim/dialogue';
@@ -151,7 +153,11 @@ export class PanneauArdoise {
     const { s, m } = this;
     this.c.removeAll(true);
     const W = 880, H = Math.min(690, s.scale.height - 20), x0 = (s.scale.width - W) / 2, y0 = (s.scale.height - H) / 2;
-    const { commandes, annonces } = lireArdoise(m, this.royaume);
+    const lue = lireArdoise(m, this.royaume), { commandes } = lue;
+    // Les places tenues où l'on nous préfère encore l'autre : une ligne en tout (une carte par métier déborderait), par celui qui choisit.
+    const tenues = lue.annonces.filter((a) => !onMePrefere(m, a)), annonces = lue.annonces.filter((a) => !tenues.includes(a));
+    const parQui = new Map<string, string[]>();
+    for (const a of tenues) { const c = quiChoisit(m.societe, m.habitants, a.place!); if (c) { const k = `${c.p.prenom} (${roleEnMots(c.p)})`; parQui.set(k, [...(parQui.get(k) ?? []), a.place!.role]); } }
     const jour = lireHeure(m.horloge).jour;
     this.c.add(s.add.rectangle(x0, y0, W, H, 0x23272a, 0.97).setOrigin(0).setStrokeStyle(3, 0x8a6a3e));
     this.c.add(s.add.text(x0 + 16, y0 + 12, "📋 L'ardoise de la taverne", { fontFamily: 'DejaVu Serif, serif', fontSize: '19px', color: '#f3ecd9', fontStyle: 'bold' }));
@@ -174,6 +180,14 @@ export class PanneauArdoise {
       return h + 6;
     };
     const largeur = W / 2 - 24;
+    // Une place tenue qu'on peut avoir : une ligne (il peut y en avoir une par métier).
+    const ligneTenue = (x: number, y: number, a: (typeof annonces)[number]): number => {
+      const non = empechement(m, a), t = s.add.text(x + 8, y + 4, `${non ? '⛔' : '👉'} ${a.texte}${non ? ` : ${non}` : ''}`, { fontFamily: POLICE, fontSize: '13px', color: non ? '#e08a5a' : '#ffffff', wordWrap: { width: largeur - 16 } });
+      const fond = s.add.rectangle(x, y, largeur, t.height + 8, non ? 0x2c3033 : 0x3b3f42, 1).setOrigin(0).setStrokeStyle(1, non ? 0x55524c : 0xc9a45c);
+      fond.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.dire(non ? `Pas maintenant : ${non}.` : prendreSurArdoise(m, a)); this.dessiner(); });
+      this.c.add([fond, t]);
+      return t.height + 12;
+    };
     // Les commandes.
     let y = y0 + 80;
     this.c.add(s.add.text(x0 + 16, y, 'Les commandes (récolter, livrer)', { fontFamily: POLICE, fontSize: '14px', color: '#f6d28a' })); y += 22;
@@ -185,8 +199,12 @@ export class PanneauArdoise {
     this.c.add(s.add.text(x1, y, 'Les annonces (places, maisons)', { fontFamily: POLICE, fontSize: '14px', color: '#f6d28a' })); y += 22;
     if (!annonces.length) { this.c.add(s.add.text(x1, y, 'Aucune place libre, aucune maison à vendre.', { fontFamily: POLICE, fontSize: '13px', color: '#8f887a' })); y += 22; }
     let vues = 0;
-    for (const a of annonces) { if (y > y0 + H - 185) break; y += carte(x1, y, a, () => prendreSurArdoise(m, a), largeur); vues++; }
+    for (const a of annonces) { if (y > y0 + H - 185 - (parQui.size ? 40 + 30 * parQui.size : 0)) break; y += a.tenue ? ligneTenue(x1, y, a) : carte(x1, y, a, () => prendreSurArdoise(m, a), largeur); vues++; }
     if (vues < annonces.length) { this.c.add(s.add.text(x1, y, `… et ${annonces.length - vues} de plus (${annonces.slice(vues).map((a) => a.texte).join(', ')})`, { fontFamily: POLICE, fontSize: '12px', color: '#8f887a', wordWrap: { width: W / 2 - 24 }, maxLines: 1 })); y += 18; }
+    if (parQui.size) {
+      const t = s.add.text(x1, y, `🔒 Places tenues (qui choisit doit te préférer nettement : parle-lui, donne-lui, côtoie-le) :\n${[...parQui].map(([q, l]) => `· ${q} : ${l.join(', ')}`).join('\n')}`, { fontFamily: POLICE, fontSize: '12px', color: '#c9b98f', wordWrap: { width: W / 2 - 24 } });
+      this.c.add(t); y += t.height + 6;
+    }
     // Les chantiers du royaume : ils embauchent à la louée ; on peut aussi y aller travailler (E), payé à l'heure.
     for (const c of m.societe.chantiers.liste.filter((x) => x.royaume === this.royaume).slice(0, 3)) {
       const manque = Object.entries(c.matieres).filter(([, n]) => (n ?? 0) > 0).map(([k, n]) => `${n} ${OBJETS[k as keyof typeof OBJETS].nom}`);

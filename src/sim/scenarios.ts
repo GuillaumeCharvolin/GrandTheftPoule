@@ -5,9 +5,10 @@
 import { CAMPS_DE_LA_CARTE, siegeDe, taverneDe } from './lieux';
 import { reserves } from './reserves';
 import { petiteCommande, prendreCommandeJoueur } from './ardoise';
-import { lireArdoise, livrerJoueur, moi, prendreSurArdoise, reperesDuRole } from './joueur';
+import { quiChoisit } from './societe/places';
+import { empechement, lireArdoise, livrerJoueur, moi, prendreSurArdoise, reperesDuRole } from './joueur';
 import { annonces } from './societe';
-import { estBandit, estCapitaine, estChef, estGarde, estRoi } from './capacites';
+import { estBandit, estCapitaine, estChef, estGarde, estRoi, metierLibre } from './capacites';
 import { armurerieDe, idDuTresor } from './economie';
 import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
@@ -280,7 +281,7 @@ export const SCENARIOS: Scenario[] = [
     observer: [
       "Le roi des plaines t'apprécie beaucoup. C'est la louée, tu es à la taverne.",
       "E : l'ardoise montre aussi les places tenues : « l'intendance, tenue par … ». Le roi te préfère nettement : tu peux la prendre ; l'ancien la perd, et en veut au roi.",
-      "Si le roi ne t'appréciait pas assez, l'ardoise te le dirait. La même règle vaut pour la garde (le capitaine choisit), et contre toi : on peut te remplacer aussi.",
+      "Si le roi ne t'appréciait pas assez, l'ardoise te le dirait. La même règle vaut pour la garde (le capitaine choisit) et tous les métiers (le tavernier choisit), et contre toi : on peut te remplacer aussi.",
     ],
     preparer: (m) => {
       jusqua(m, 2, 7.1);
@@ -293,6 +294,27 @@ export const SCENARIOS: Scenario[] = [
       const a = lireArdoise(m, 'plaines').annonces.find((y) => y.tenue && y.place!.role === 'intendant');
       if (a) prendreSurArdoise(m, a);
       return m.joueur.place?.place.role === 'intendant' && m.habitants.find((h) => h.p.id === id)!.p.role === 'journalier';
+    } },
+  },
+  {
+    id: 'remplacer-metier', titre: 'Prendre un métier déjà pris : le tavernier te préfère', systeme: 'societe.md',
+    observer: [
+      "Le tavernier des plaines t'apprécie beaucoup. C'est la louée, tu es à la taverne. E : l'ardoise propose des places tenues (« un champ (fermier), tenue par … »).",
+      "Prends-en une : l'ancien la perd, redevient journalier, et en veut au tavernier (le carnet, « Les gens »). Les places où l'on préfère encore l'autre sont en bas, avec qui choisit.",
+      "Les PNJ font pareil à 9 h, et toi aussi tu peux être remplacé, au bout de cinq jours, si le tavernier préfère nettement quelqu'un d'autre.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 2, 7.1);
+      const t = quiChoisit(m.societe, m.habitants, m.societe.places.find((p) => p.role === 'fermier' && p.royaume === 'plaines')!)!, tav = m.societe.placeur.taverne('plaines')!;
+      for (const sorte of ['livrer', 'donner', 'cotoyer'] as const) acte(m.societe.relations, personne(t), moi(m), 60, 'tu lui as rendu de grands services', sorte);
+      aCote(m, { x: tav.porte[0], y: tav.porte[1] });
+      return null;
+    },
+    promet: { quoi: "tu prends un métier tenu, l'ancien redevient journalier", heures: 1, vrai: (m) => {
+      const a = lireArdoise(m, 'plaines').annonces.find((y) => y.tenue && metierLibre(y.place!) && !empechement(m, y)), avant = a?.place!.titulaire;
+      if (!a) return false;
+      prendreSurArdoise(m, a);
+      return m.joueur.place?.place === a.place && m.habitants.find((h) => h.p.id === avant)!.p.role === 'journalier';
     } },
   },
   {

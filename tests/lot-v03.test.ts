@@ -5,7 +5,7 @@ import { REGLAGES } from '../src/sim/reglages';
 import { ecouter, finEcoute, garderEcoute, parler } from '../src/sim/dialogue';
 import { ouverte, partDe } from '../src/sim/economie';
 import { saBoutique } from '../src/sim/propriete';
-import { donnerPlaceAuJoueur } from '../src/sim/societe/places';
+import { donnerPlaceAuJoueur, leMoinsBienVu, perdreSaPlace, quiChoisit, quitterSaPlace } from '../src/sim/societe/places';
 import { empechement, lireArdoise, prendreSurArdoise } from '../src/sim/joueur';
 import { dePersonne, poserDans } from '../src/sim/contenants';
 import { ici } from '../src/sim/ici';
@@ -91,4 +91,19 @@ it('devenir garde des plaines : le capitaine te préfère nettement (parler, don
   }
   jusqua(m, 4, 7.1); expect(empechement(m, offre())).toBeNull();
   prendreSurArdoise(m, offre()); expect(j.place?.place.role).toBe('garde');
+});
+
+it('être remplacé, pour tous les métiers : le tavernier choisit ; il ne se remplace pas lui-même ; qui perd sa place d’étal n’a plus d’étal', () => {
+  const m = creerMonde();
+  jusqua(m, 2, 7.1);
+  const roles = lireArdoise(m, 'plaines').annonces.filter((a) => a.tenue).map((a) => a.place!.role);
+  expect(roles).toContain('fermier'); expect(roles).toContain('garde');
+  for (const pl of m.societe.places.filter((p) => p.titulaire && !p.camp)) { const c = quiChoisit(m.societe, m.habitants, pl), x = leMoinsBienVu(m.societe, m.habitants, pl.role, pl.royaume, 2); if (c && x && x.pl.id === pl.id) expect(c.p.id).not.toBe(pl.titulaire); }
+  // Une place tenue de marchand : le joueur la prend, puis on le remplace : plus d'étal à lui.
+  const pl = m.societe.places.find((p) => p.role === 'marchand' && p.royaume === 'plaines')!, h = m.habitants.find((x) => x.p.id === pl.titulaire);
+  if (h) quitterSaPlace(m.societe, m.habitants, m.economie, m.horloge, h, 'test');
+  donnerPlaceAuJoueur(m.societe, pl); for (let k = 0; k < 60; k++) unPas(m, 1);
+  expect(m.economie.boutiques.some((b) => b.etalDuJoueur)).toBe(true);
+  perdreSaPlace(m.societe, m.habitants, m.economie, m.horloge, pl, 'remplacé'); for (let k = 0; k < 60; k++) unPas(m, 1);
+  expect(m.joueur.place).toBeNull(); expect(m.economie.boutiques.some((b) => b.etalDuJoueur)).toBe(false);
 });

@@ -10,7 +10,7 @@ import { compter, OBJETS, type IdObjet } from '../sim/objets';
 import { endroitsALaMain } from '../sim/placeur';
 import { recolteDuSol } from '../sim/terrain';
 import { endroit, taverneDe } from '../sim/lieux';
-import { leverIci, maisonA, porteAFairePayer, portesDuJoueur } from '../sim/societe';
+import { leverIci, maisonA, quiChoisit, porteAFairePayer, portesDuJoueur } from '../sim/societe';
 import { devenirIntendant } from '../sim/scenarios';
 import { defierLeChef, duelImpossible, refusDuChef, rejoindreLaBande } from '../sim/bandes';
 import { campDuJoueur, embuscadeDuJoueur, enEmbuscade } from '../sim/embuscades';
@@ -287,7 +287,10 @@ export const ROUTES: Record<string, () => Route> = {
         if (h >= 8 && h < 18) { aSonPoste(b, 18); return; }
         b.attendreUnPeu(1); return;
       }
-      gagnerSaVie(b, veut);
+      // (Le tavernier choisit pour les métiers tenus : se faire préférer de lui.)
+      const pl = b.m.societe.places.find((p) => p.role === 'outilleur' && p.royaume === 'plaines'), lui = pl && quiChoisit(b.m.societe, b.m.habitants, pl);
+      if (lui && h >= 9 && h < 18 && b.jourParle !== b.jour && b.m.joueur.fiche.bourse > 45) { b.jourParle = b.jour; seFaireApprecier(b, lui); tenirCompagnie(b, lui, 4); return; }
+      gagnerSaVie(b, veut, 'plaines');
     },
   }),
 

@@ -154,7 +154,7 @@ import { frapper, voler, volIci, cibleProche } from '../sim/loi';
 import { adouber, adoubementImpossible, marier, mariageImpossible } from '../sim/cour';
 import { dePersonne } from '../sim/contenants';
 import { vendrePoule } from '../sim/poule';
-import { estRoi, estGarde, estNoble, estBandit, estChef, estCapitaine } from '../sim/capacites';
+import { estRoi, estGarde, estDeLaCour, estBandit, estChef, estCapitaine } from '../sim/capacites';
 import { avisDe } from '../sim/relations';
 
 /** S'approcher de quelqu'un (il bouge : on recalcule) ; `deDos` : arriver dans son dos (pour voler). Rend vrai si l'on est à son contact. */
@@ -183,7 +183,7 @@ function seFaireApprecier(b: Bot, h: Habitant, don = 20): void {
 function tenirCompagnie(b: Bot, h: Habitant, heures: number): void {
   for (let k = 0; k < heures * 2 && b.heure < 18 && b.heure >= 8; k++) { if (b.interrompu() || !approcher(b, h, false, `tenir compagnie à ${h.p.prenom}`)) return; b.attendreUnPeu(0.5); }
 }
-/** Obtenir une place que quelqu'un donne (la garde : le capitaine ; l'intendance : le roi) : gagner de quoi lui faire un cadeau, aller le voir une
+/** Obtenir une place que quelqu'un donne (la garde : le capitaine) : gagner de quoi lui faire un cadeau, aller le voir une
  *  fois par jour, et se présenter chaque matin à la louée des plaines (une place libre, ou celle de quelqu'un qu'il aime moins). */
 function sePresenter(b: Bot, role: string, estLui: (p: Habitant['p']) => boolean): void {
   const h = b.heure, lui = b.m.habitants.find((x) => !x.fiche.mort && estLui(x.p) && x.p.royaume === 'plaines');
@@ -262,16 +262,6 @@ export const ROUTES: Record<string, () => Route> = {
     },
   }),
 
-  intendance: () => ({
-    nom: 'journalier → intendant (se faire choisir)', etapes: ['le roi m’apprécie', 'intendant'],
-    verifier(b) {
-      const roi = b.m.habitants.find((x) => !x.fiche.mort && estRoi(x.p) && x.p.royaume === 'plaines');
-      if (roi && avisDe(b.m.societe.relations, roi.p.id, 'joueur') >= REGLAGES.relations.paliers.ami) b.etape('le roi m’apprécie');
-      if (b.m.joueur.place?.place.role === 'intendant') { b.etape('intendant'); b.fini = true; }
-    },
-    jouer(b) { if (!b.vivre()) sePresenter(b, 'intendant', estRoi); },
-  }),
-
   artisan: () => ({
     nom: 'journalier → artisan en boutique → sa maison', etapes: ['une place en boutique', 'une part de la caisse', 'une maison'],
     verifier(b) {
@@ -336,7 +326,7 @@ export const ROUTES: Record<string, () => Route> = {
       if (j.fiche.hautsFaits.length) b.etape('un haut fait');
       const roi = m.habitants.find((h) => !h.fiche.mort && estRoi(h.p) && h.p.royaume === 'plaines');
       if (roi && avisDe(m.societe.relations, roi.p.id, 'joueur') >= REGLAGES.relations.paliers.ami) b.etape('le roi m’apprécie');
-      if (pl && estNoble(pl)) b.etape('chevalier');
+      if (pl && estDeLaCour(pl)) b.etape('chevalier');
       const cj = m.habitants.find((h) => h.p.id === j.fiche.conjoint);
       if (cj && (estRoi(cj.p) || m.habitants.some((x) => estRoi(x.p) && cj.p.parents?.includes(x.p.id)))) b.etape('marié à la famille royale');
       if (pl && estRoi(pl)) { b.etape('roi'); b.fini = true; }
@@ -362,14 +352,14 @@ export const ROUTES: Record<string, () => Route> = {
       // 3. Que le roi des plaines m'apprécie, puis l'adoubement.
       const roi = m.habitants.find((x) => !x.fiche.mort && estRoi(x.p) && x.p.royaume === 'plaines');
       if (!roi) { b.noter('gene', 'pas de roi dans les plaines'); b.attendreUnPeu(2); return; }
-      if (!(j.place?.place && estNoble(j.place.place))) {
+      if (!(j.place?.place && estDeLaCour(j.place.place))) {
         if (!adoubementImpossible(m, roi)) { if (approcher(b, roi)) b.noter('geste', b.dit(adouber(m, roi))); return; }
         if (h >= 9 && h < 18 && b.jourParle !== b.jour && f.bourse > 45) { b.jourParle = b.jour; seFaireApprecier(b, roi); return; }
         gagnerSaVie(b); return;
       }
       // 4. Épouser quelqu'un de la famille royale (l'enfant du roi, sinon un noble), puis attendre la couronne.
       if (!j.fiche.conjoint) {
-        const cible = m.habitants.filter((x) => !x.fiche.mort && estNoble(x.p) && x.p.royaume === 'plaines' && !x.fiche.conjoint && !estRoi(x.p)).sort((x, y) => Number(!!y.p.parents?.includes(roi.p.id)) - Number(!!x.p.parents?.includes(roi.p.id)))[0];
+        const cible = m.habitants.filter((x) => !x.fiche.mort && estDeLaCour(x.p) && x.p.royaume === 'plaines' && !x.fiche.conjoint && !estRoi(x.p)).sort((x, y) => Number(!!y.p.parents?.includes(roi.p.id)) - Number(!!x.p.parents?.includes(roi.p.id)))[0];
         if (!cible) { b.noter('gene', 'personne à épouser dans la famille royale'); b.attendreUnPeu(3); return; }
         if (!mariageImpossible(m, cible)) { if (approcher(b, cible)) b.noter('geste', b.dit(marier(m, cible))); return; }
         if (h >= 9 && h < 18 && b.jourParle !== b.jour) { b.jourParle = b.jour; seFaireApprecier(b, cible, 30); b.noter('geste', `mariage : ${mariageImpossible(m, cible)}`); tenirCompagnie(b, cible, 4); return; }

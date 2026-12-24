@@ -235,7 +235,7 @@ function noterSavoir(m: Monde, sorte: Savoir, r: string, appris: string): void {
     const par = (g: string) => [...gardes.filter((x) => x.p.role === g).map((x) => x.p.prenom), ...(sien === g ? ['toi'] : [])].join(', ') || 'personne';
     c.savoirs.set(`caserne:${r}`, { titre: `${r} : la caserne`, appris, lignes: [
       `${gardes.length + (sien ? 1 : 0)} gardes · le capitaine : ${par('capitaine')} · les gardes : ${par('garde')}`,
-      `${m.societe.places.filter((p) => p.reserve && p.royaume === r).length} places de réserve · pour entrer : une arme, et que le capitaine t'apprécie`,
+      `${m.societe.places.filter((p) => p.role === 'garde' && p.fermee && p.royaume === r).length} places fermées par le roi (il en décide selon son trésor) · pour entrer : une arme, et que le capitaine t'apprécie`,
       `les recherchés : ${gens.concat(m.habitants.filter((x) => !x.fiche.mort && x.p.royaume !== r)).filter((x) => (x.fiche.etoiles[r] ?? 0) > 0).map((x) => `${x.p.prenom} ${x.p.nom} (${'★'.repeat(x.fiche.etoiles[r])})`).join(', ') || 'personne'}${(m.joueur.fiche.etoiles[r] ?? 0) > 0 ? ` ; et toi (${'★'.repeat(m.joueur.fiche.etoiles[r])})` : ''}`,
     ] });
     return;

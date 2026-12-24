@@ -160,12 +160,12 @@ export function lireArdoise(m: Monde, royaume: string): { commandes: Commande[];
  *  le marchand (son étal), la garde. (L'audit, déc. 2026 : le marchand et le tavernier étaient « pas encore pour toi », alors que l'étal
  *  du joueur et le travail en boutique existaient.) L'intendant (24/12) tient la caisse de la louée
  *  et lève l'impôt. */
-const METIERS_DU_JOUEUR = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'outilleur', 'armurier', 'tavernier', 'marchand', 'garde', 'intendant'];
+const METIERS_DU_JOUEUR = ['fermier', 'bûcheron', 'carrier', 'mineur', 'berger', 'pêcheur', 'meunier', 'herboriste', 'tisserand', 'outilleur', 'armurier', 'tavernier', 'marchand', 'garde'];
 
 /** Une place tenue : celui qui choisit préfère-t-il nettement le joueur ? (Une place libre : oui.) */
 export function onMePrefere(m: Monde, a: Annonce): boolean {
   const x = a.tenue ? leMoinsBienVu(m.societe, m.habitants, a.place!.role, a.royaume, lireHeure(m.horloge).jour) : null;
-  return !a.tenue || (!!x && prefereNettement(m.societe, x, 'joueur'));
+  return !a.tenue || (!!x && prefereNettement(m.societe, m.habitants, x, 'joueur'));
 }
 
 /** Pourquoi on ne peut pas prendre quelque chose sur l'ardoise (ou rien si l'on peut). */
@@ -189,7 +189,7 @@ export function expliquer(m: Monde, a: Annonce | Commande): { titre: string; gai
   return {
     titre: `⚒ ${a.texte}`,
     gain: payeParLeTresor(pl) ? `jusqu'à ${oeufs(REGLAGES.economie.paie)} par jour, selon tes heures, à prendre au trésor` : RECOLTE[pl.role]?.length ? `ton lieu de travail : on y récolte mieux qu'à la main (${RECOLTE[pl.role].map((id) => OBJETS[id].nom).join(', ')}), à vendre` : 'un métier, une boutique à tenir',
-    faut: [a.prix ? oeufs(a.prix) : 'rien à payer', a.exige, a.condition].filter(Boolean).join(' · '),
+    faut: [a.prix ? oeufs(a.prix) : 'rien à payer', a.exige].filter(Boolean).join(' · '),
     pasMaintenant: empechement(m, a),
   };
 }
@@ -199,7 +199,6 @@ const oeufs = (n: number): string => `${n} œuf${n > 1 ? 's' : ''} d'or`;
 export function empechement(m: Monde, a: Annonce | Commande, maintenant = true): string | null {
   if (maintenant && !estLaLouee(m.horloge)) return 'on prend à la louée, de 7 h à 8 h';
   if ('objet' in a) return a.preneur ? 'déjà prise' : null;
-  if (a.condition) return `il faut ${a.condition}`;
   // Le marchand part avec de quoi acheter sa première marchandise (la règle des PNJ).
   const capital = a.sorte === 'place' && a.place?.role === 'marchand' ? REGLAGES.vie.capitalMarchand : 0;
   if (m.joueur.fiche.bourse < a.prix + capital) return `il faut ${a.prix + capital} œufs d'or${capital ? ` (dont ${capital} pour ta première marchandise)` : ''}`;

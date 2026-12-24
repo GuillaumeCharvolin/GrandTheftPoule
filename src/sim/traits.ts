@@ -45,6 +45,7 @@ export function effetTrait(t: string): string {
     vieux: 'produit un peu moins',
     'a connu la faim': 'garde toujours des réserves de nourriture', 'a été ruiné': 'en garde le souvenir',
     'a été bandit': 'les gardes s’en méfient, les bandits l’apprécient', 'a été garde': 'les gardes l’apprécient, les bandits s’en méfient',
+    noble: 'peut être nommé chevalier ou intendant, vote à la mort du roi et peut être élu ; ses enfants le seront aussi si c’est leur père',
     voleur: 'les bandits l’apprécient ; les gardes et les gens honnêtes s’en méfient', 'a perdu son conjoint': 'se remet difficilement en couple',
   };
   return E[t] ?? '';
@@ -102,6 +103,8 @@ export function traitsDuDepart(id: string, age: number, role: string, rolesDesPa
   // Un adulte qui fait son métier depuis longtemps y est souvent habile.
   if (METIERS.includes(role) && age >= 25 && tirage() < REGLAGES.traits.habilesAuDepart) ajouterTrait(t, `habile:${role}`);
   if (age >= REGLAGES.vie.ageVieux) ajouterTrait(t, 'vieux');
+  // (La cour du départ est noble, l'intendant aussi.)
+  if (['roi', 'chevalier', 'intendant'].includes(role)) ajouterTrait(t, 'noble');
   return t;
 }
 

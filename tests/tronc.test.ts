@@ -1,5 +1,5 @@
 // Le tronc commun (déc. 2026) : les règles communes au joueur et aux PNJ, une par une.
-import { estGarde, estNoble, estBandit } from '../src/sim/capacites';
+import { estGarde, estDeLaCour, estBandit } from '../src/sim/capacites';
 import { expect, it } from 'vitest';
 import { creerMonde, unPas } from '../src/sim/monde';
 import { REGLAGES } from '../src/sim/reglages';
@@ -229,7 +229,7 @@ it("l'audit, suite : donner de la main à la main ; le conjoint vient vivre chez
   const m = creerMonde();
   jusqua(m, 1, 11);
   // Donner : l'objet passe dans son sac, il s'en souvient ; on ne prend rien ainsi.
-  const h = m.habitants.find((x) => !x.fiche.mort && !estNoble(x.p) && !estBandit(x.p) && !x.fiche.conjoint && ageDe(x, m.horloge) >= REGLAGES.vie.ageCouple + 1 && m.societe.maisons.every((y) => y.proprietaire !== x.p.id) && !m.societe.maisons.find((y) => y.id === x.p.maison)?.fonction)!;
+  const h = m.habitants.find((x) => !x.fiche.mort && !estDeLaCour(x.p) && !estBandit(x.p) && !x.fiche.conjoint && ageDe(x, m.horloge) >= REGLAGES.vie.ageCouple + 1 && m.societe.maisons.every((y) => y.proprietaire !== x.p.id) && !m.societe.maisons.find((y) => y.id === x.p.maison)?.fonction)!;
   m.joueur.fiche.sac.cases[0] = { id: 'pain', n: 2 };
   m.joueur.fiche.bourse = 100;
   const avant = avisDe(m.societe.relations, h.p.id, 'joueur'), pains = h.fiche.sac.cases.reduce((a, c) => a + (c?.id === 'pain' ? c.n : 0), 0);
@@ -271,7 +271,7 @@ it('le carnet : où aller ensuite (ce qui presse d’abord) ; le graphe des gens
   expect(g.noeuds.every((n) => n.important && !n.rencontre)).toBe(true);
   expect(g.aretes.length).toBe(0);
   // On rencontre un couple : le lien est là (la vérité).
-  const a = m.habitants.find((h) => !h.fiche.mort && h.fiche.conjoint && !estNoble(h.p))!, b = m.habitants.find((h) => h.p.id === a.fiche.conjoint)!;
+  const a = m.habitants.find((h) => !h.fiche.mort && h.fiche.conjoint && !estDeLaCour(h.p))!, b = m.habitants.find((h) => h.p.id === a.fiche.conjoint)!;
   for (const h of [a, b]) m.joueur.carnet.gens.set(h.p.id, { id: h.p.id, rencontre: 'test', traits: [], vueLe: 'test' });
   g = grapheDesGens(m);
   expect(g.noeuds.filter((n) => n.rencontre).length).toBe(2);

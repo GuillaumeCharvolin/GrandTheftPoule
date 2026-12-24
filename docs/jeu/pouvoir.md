@@ -1,7 +1,7 @@
 # Le pouvoir : le roi, l'intendant (l'impôt), le capitaine (l'armurerie, la garde), les marchands
 
-**Code** : `societe/pouvoir.ts` (chantiers du roi, armurerie, réserve de la garde, dépôts au trésor, tombes du royaume, marchands et ardoise), `societe/intendance.ts` (l'intendant : l'impôt, la caisse de la louée), `ordres.ts` (le joueur chef), `economie.ts` (taux de l'impôt, armurerie).
-**Réglages** : `economie` (paie et son plafond, franchise, taux, armurerie), `agenda.impot` (tous les… jours), `garde` (réserve, `joursSansPaie`), `chantiers` (le roi qui bâtit).
+**Code** : `societe/pouvoir.ts` (chantiers du roi, armurerie, nombre de gardes et de chevaliers, dépôts au trésor, tombes du royaume, marchands et ardoise), `societe/intendance.ts` (l'intendant : l'impôt, la caisse de la louée), `ordres.ts` (le joueur chef), `economie.ts` (taux de l'impôt, armurerie).
+**Réglages** : `economie` (paie et son plafond, franchise, taux, armurerie), `agenda.impot` (tous les… jours), `garde` (`joursPourFermer`, `joursPourOuvrir`, `joursSansPaie`), `chantiers` (le roi qui bâtit).
 
 ## Le trésor
 Dans le bâtiment où siège le roi (le château, le navire, le donjon). Il reçoit la poule (quand le roi la tient), l'impôt, le prix des places et des maisons ; il paie la garde, la noblesse, l'intendance, l'armurerie, les chantiers du roi. **On y dépose ce qu'on porte pour lui en y passant** (`deposerAuxCoffres`).
@@ -9,7 +9,7 @@ Dans le bâtiment où siège le roi (le château, le navire, le donjon). Il reç
 
 ## Le roi
 - **Bâtit avec ce qui déborde** (après le chantier, il lui reste la paie de tous jusqu'au lendemain de la prochaine tournée de l'impôt) : réparer, une place de plus, agrandir une maison, un ouvrage (voir `commandes-chantiers.md`).
-- **Choisit la noblesse** (adoube) ; les nobles et le roi ont une épée (déc. 2026), qu'ils reprennent à l'armurerie quand elle casse, et se battent en dernier recours ; **peut pardonner un banni** ; **ne lève pas l'impôt** quand le trésor déborde.
+- **Choisit ses chevaliers et son intendant** parmi les nobles, son capitaine parmi les gardes ; les nobles et le roi ont une épée (déc. 2026), qu'ils reprennent à l'armurerie quand elle casse, et se battent en dernier recours ; **peut pardonner un banni** ; **ne lève pas l'impôt** quand le trésor déborde.
 - La guerre et la paix : voir `guerre.md`. Le vote de la cour : voir `poule-cour.md`.
 - **Les chevaliers** (décidé, 24/12) : à la fois gardes et nobles. Ils se battent, défendent le royaume et partent en raid ; ils peuvent devenir roi ou intendant. Le reste (leur journée : ils ne bougent guère du château), plus tard.
 
@@ -22,7 +22,7 @@ Dans le bâtiment où siège le roi (le château, le navire, le donjon). Il reç
 
 ## Le capitaine : l'armurerie, la garde
 - **L'armurerie** de sa caserne : il va chercher au trésor, avec sa part, de quoi racheter des épées ; les gardes y prennent une épée quand la leur casse ; un nouveau garde sans épée aussi. **Elle est privée** : on n'y commerce pas (on la pille ou on la vole).
-- **La garde** : trésor plein → une réserve est recrutée ; trésor vide → plus de paie → après quelques jours, les gardes partent (`quittentFauteDePaie`).
+- **Le roi décide du nombre de gardes et de chevaliers** (décidé, 24/12 ; 8 h, `leRoiDecideDuNombre`). Quelqu'un d'impayé depuis deux jours, ou pas un jour de paie au trésor : il ferme les places vides, sinon une tenue (de ceux dont il a le plus ; le moins bien vu s'en va). Trois jours de paie d'avance : il en ouvre une (de chevalier si un noble attend, sinon de garde). Un garde impayé trois jours s'en va (`quittentFauteDePaie`) : sa place ferme, personne ne reprend une place impayée. **Le joueur roi** le fait lui-même, avec son intendant (« 👥 Les gardes et les chevaliers »).
 - Quand le joueur est capitaine (ou roi), **il donne lui-même les places** de sa garde (ou de la noblesse) : personne ne le fait à sa place.
 - **Les escortes** (déc. 2026, `societe/escortes.ts`, réglages `escorte`) : les gardes restent en ville ; un marchand libre qui quitte une place chargé engage un garde libre tout près, l'attend, **le paie en main propre**, et le garde le suit jusqu'au marché suivant (ou 23 h). Au plus un garde sur quatre à la fois, ou **ce que décide le joueur capitaine** (« 🛡 Les escortes des marchands », à un de ses gardes).
 
@@ -32,4 +32,4 @@ Dans le bâtiment où siège le roi (le château, le navire, le donjon). Il reç
 - *À venir : la guilde (Ysengrin Bonmarché).*
 
 ## Tests
-`tests/audit.test.ts` (le joueur garde prend sa part au trésor, et pas plus), `tests/ordres.test.ts` (le roi : impôt, chantier ; le capitaine donne les places ; l'étal), `tests/combat.test.ts` (l'armurerie). `tests/intendant.test.ts` (l'or de l'impôt, la louée, être remplacé), scénarios `impot`, `intendant`, `acheter-maison`. ⚠️ La réserve de la garde n'a pas de test direct.
+`tests/audit.test.ts` (le joueur garde prend sa part au trésor, et pas plus), `tests/ordres.test.ts` (le roi : impôt, chantier ; le capitaine donne les places ; l'étal), `tests/combat.test.ts` (l'armurerie). `tests/intendant.test.ts` (l'or de l'impôt, la louée, être remplacé), scénarios `impot`, `intendant`, `acheter-maison`. `tests/roles.test.ts` (le nombre de gardes), scénario `roi-nombre`.

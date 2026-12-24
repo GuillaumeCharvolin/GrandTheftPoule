@@ -25,3 +25,4 @@ Nuit → dormir chez soi. Matin → se lever, manger. **7 h-8 h, la louée** →
 
 ## Tests
 `tests/habitants.test.ts` (un lit pour chacun, chaque chemin trouvé, chacun au travail à 10 h, la nuit chez soi, chaque décision a sa raison, personne dans un mur), `tests/dix-jours.test.ts` (dix nuits : tout le monde rentre dormir).
+- **Noble** : un trait (son père l'était, ou le roi l'a anobli) : voir `societe.md`.

@@ -61,7 +61,8 @@ it("la louée : sans intendant sur place, rien ne se vend ; avec lui, c'est lui 
 it("être remplacé : le joueur perd sa place (plus de rôle, plus de poste) ; le roi joueur renvoie son intendant et l'ardoise ne la donne pas à sa place", () => {
   const m = creerMonde(), soc = m.societe;
   jusqua(m, 1, 10);
-  expect(placesTenues(soc, m.habitants, 'plaines', 10).some((a) => a.place!.role === 'intendant' && a.tenue)).toBe(true);
+  // (Le roi le choisit parmi les nobles : sa place n'est pas sur l'ardoise.)
+  expect(placesTenues(soc, m.habitants, 'plaines', 10).some((a) => a.place!.role === 'intendant')).toBe(false);
   devenirIntendant(m, 'plaines');
   const pl = m.joueur.place!.place;
   perdreSaPlace(soc, m.habitants, m.economie, m.horloge, pl, 'remplacé');

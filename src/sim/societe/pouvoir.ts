@@ -1,6 +1,6 @@
 // Le pouvoir et le commerce : les chantiers, les marchands et l'ardoise, ce qu'on porte aux coffres, la réserve de la garde.
-import { accord, pronom } from '../mots';
-import { estCapitaine, payeParLeTresor, estRoi, estGarde, estNoble } from '../capacites';
+import { pronom } from '../mots';
+import { estCapitaine, payeParLeTresor, estRoi, estGarde, estDeLaCour } from '../capacites';
 import { ROYAUMES_DE_LA_CARTE, siegeDe } from '../lieux';
 import { confier, finir } from '../cerveau';
 import { type Pnj } from '../donnees';
@@ -12,9 +12,9 @@ import { REGLAGES } from '../reglages';
 import { lireHeure, type Horloge } from '../temps';
 import { besoinDe, budgetDe, noter as noterChantier, ouvrir, veutAgrandir, type Chantier } from '../chantiers';
 import { livrer, retirerCommande } from '../ardoise';
-import { V, type Maison, type Societe, NOMS_ROLES, ageDe, vivants, il, noter, personne } from './commun';
+import { V, type Maison, type Place, type Societe, NOMS_ROLES, ageDe, vivants, il, noter, personne } from './commun';
 import { acte, avisDe } from '../relations';
-import { annonces, quitterSaPlace } from './places';
+import { annonces, candidatsPour, leMoinsBienVu, perdreSaPlace, quitterSaPlace } from './places';
 
 /** Agrandir une maison (une seule façon, pour un PNJ comme pour le joueur ; décidé, 24/12) : ce que ça coûte, si elle le peut encore, et
  *  ouvrir le chantier : le propriétaire met le budget dans sa caisse, devant sa porte. */
@@ -45,7 +45,7 @@ type Projet = { c: Parameters<typeof ouvrir>[3]; pourquoi: string; budget: numbe
 export function projetsDuRoi(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, r: string): Projet[] {
   const res: Omit<Projet, 'budget'>[] = [];
   const journaliers = vivants(habitants).filter((h) => h.p.role === 'journalier' && h.p.royaume === r && ageDe(h, horloge) >= V.ageCouple).length;
-  const libres = annonces(soc, r).filter((a) => a.sorte === 'place' && !a.condition && !a.exige).length;
+  const libres = annonces(soc, r).filter((a) => a.sorte === 'place' && !a.exige).length;
   // Réparer ce qu'un raid a cassé (un lieu de travail qui a perdu un palier).
   const casse = eco.boutiques.find((b) => b.royaume === r && (b.palier ?? 1) < (b.palierDepart ?? 1) && !soc.chantiers.liste.some((y) => y.lieu === b.id));
   if (casse) res.push({ c: { royaume: r, sorte: 'ouvrage', nom: `réparer ${casse.nom}`, lieu: casse.id, payeur: `roi:${r}`, point: soc.placeur.praticable(casse.point, 2) }, pourquoi: "un raid l'a cassé" });
@@ -154,20 +154,49 @@ function marchandEtCommandes(soc: Societe, eco: Economie, h: Habitant, marche: B
   return garde;
 }
 
-export function reserveDeLaGarde(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
-  const G = REGLAGES.garde;
+/** Pour combien de jours de paie le trésor a de quoi (tous ceux qu'il paie, `enPlus` compris). */
+export function joursDePaie(soc: Societe, eco: Economie, r: string, enPlus = 0): number {
+  const n = soc.places.filter((p) => p.royaume === r && p.titulaire && payeParLeTresor(p)).length + enPlus;
+  return n ? eco.tresors[r] / (n * REGLAGES.economie.paie) : Infinity;
+}
+/** Ouvrir une place de garde ou de chevalier : une place fermée, sinon une nouvelle. */
+export function ouvrirUnePlace(soc: Societe, horloge: Horloge, r: string, role: 'garde' | 'chevalier', qui: string): void {
+  let pl = soc.places.find((p) => p.role === role && p.royaume === r && p.fermee);
+  if (!pl) {
+    const caserne = soc.places.find((p) => estGarde(p) && p.royaume === r && p.logement)?.logement ?? null, garde = role === 'garde';
+    pl = { id: soc.places.length + 5000, royaume: r, role, travail: garde ? 'caserne' : null, logement: garde ? caserne : null, camp: null, titulaire: null, libreDepuis: 0 };
+    soc.places.push(pl);
+  }
+  pl.fermee = false; pl.libreDepuis = lireHeure(horloge).jour;
+  noter(soc, horloge, `${qui} (${r}) ouvre une place de ${role}`);
+}
+/** Fermer une place de garde ou de chevalier : une vide d'abord, sinon celle du moins bien vu, qui s'en va. Rend ce qui s'est passé (ou rien). */
+export function fermerUnePlace(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, r: string, role: 'garde' | 'chevalier', qui: string): string | null {
+  const pl = soc.places.find((p) => p.role === role && p.royaume === r && !p.titulaire && !p.fermee) ?? leMoinsBienVu(soc, habitants, role, r, lireHeure(horloge).jour)?.pl;
+  if (!pl) return null;
+  const h = habitants.find((x) => x.p.id === pl.titulaire), texte = `${qui} (${r}) ferme une place de ${role}${h ? ` : ${nom(h)} s'en va` : pl.titulaire ? ' : la tienne' : ''}`;
+  if (h) { quitterSaPlace(soc, habitants, eco, horloge, h, texte); h.eco.impaye = 0; } else if (pl.titulaire) perdreSaPlace(soc, habitants, eco, horloge, pl, texte); else noter(soc, horloge, texte);
+  pl.fermee = true;
+  return texte;
+}
+/** Chaque matin, le roi décide combien de gardes et de chevaliers il a (décidé, 24/12), selon ce que son trésor peut payer : quand des
+ *  gens à lui ne sont plus payés (ou qu'il n'a pas un jour de paie), il ferme les places vides, sinon une tenue (de ceux dont il a le plus,
+ *  gardes ou chevaliers) ; quand il a de quoi payer plusieurs jours, il en ouvre une : de chevalier si un noble attend, sinon de garde. (Le joueur roi le fait lui-même, avec son intendant.) */
+export function leRoiDecideDuNombre(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
+  const G = REGLAGES.garde, roles = ['garde', 'chevalier'] as const;
   for (const r of ROYAUMES_DE_LA_CARTE) {
-    const reserve = soc.places.filter((p) => p.reserve && p.royaume === r);
-    const cap = vivants(habitants).find((h) => estCapitaine(h.p) && h.p.royaume === r);
-    if (eco.tresors[r] >= G.tresorPourRecruter && reserve.length < G.reserveMax) {
-      const caserne = soc.places.find((p) => estGarde(p) && p.royaume === r && p.logement)?.logement ?? null;
-      soc.places.push({ id: soc.places.length + 5000, royaume: r, role: 'garde', travail: 'caserne', logement: caserne, camp: null, titulaire: null, libreDepuis: lireHeure(horloge).jour, reserve: true });
-      noter(soc, horloge, `${cap ? `le capitaine ${cap.p.prenom}` : 'le royaume'} (${r}) recrute un garde de réserve (le trésor le permet)`);
-    } else if (eco.tresors[r] < G.tresorPourRenvoyer && reserve.length) {
-      const p = reserve[reserve.length - 1];
-      const h = habitants.find((x) => x.p.id === p.titulaire);
-      if (h && !h.fiche.mort) quitterSaPlace(soc, habitants, eco, horloge, h, `${nom(h)}, garde de réserve, est renvoyé${accord(h.p)} (${r} : le trésor est bas)`);
-      soc.places.splice(soc.places.indexOf(p), 1);
+    const roi = vivants(habitants).find((h) => estRoi(h.p) && h.p.royaume === r);
+    if (!roi) continue;
+    const qui = `${roi.p.genre === 'F' ? 'la reine' : 'le roi'} ${roi.p.prenom}`, vides = (role: string) => soc.places.filter((p) => p.role === role && p.royaume === r && !p.titulaire && !p.fermee);
+    const impayes = vivants(habitants).some((h) => h.p.royaume === r && payeParLeTresor(h.p) && h.eco.impaye >= G.joursPourFermer);
+    if (impayes || joursDePaie(soc, eco, r, 1) < 1) {
+      const n = vides('garde').length + vides('chevalier').length, tenues = (x: string) => soc.places.filter((p) => p.role === x && p.royaume === r && p.titulaire).length;
+      for (const role of roles) while (vides(role).length) fermerUnePlace(soc, habitants, eco, horloge, r, role, qui);
+      if (impayes && !n) fermerUnePlace(soc, habitants, eco, horloge, r, tenues('chevalier') > tenues('garde') ? 'chevalier' : 'garde', qui);
+    } else if (joursDePaie(soc, eco, r, 1) >= G.joursPourOuvrir) {
+      const essai: Place = { id: -1, royaume: r, role: 'chevalier', travail: null, logement: null, camp: null, titulaire: null, libreDepuis: 0 };
+      const role = !vides('chevalier').length && candidatsPour(soc, habitants, horloge, essai).some((c) => c !== 'joueur') ? 'chevalier' : 'garde';
+      if (!vides(role).length) ouvrirUnePlace(soc, horloge, r, role, qui);
     }
   }
 }
@@ -235,7 +264,7 @@ export function tombesDuRoyaume(soc: Societe, habitants: Habitant[], eco: Econom
   const porte = (h: Habitant) => h.eco.pour?.[idDuTresor(h.p.royaume)] ?? 0;
   for (const h of habitants) {
     // (Celui qui n'est plus intendant rend ce qu'il porte encore ; le roi, lui, y vit.)
-    if (estNoble(h.p) || !porte(h) || h.vie.mission || h.fiche.mort) continue;
+    if (estDeLaCour(h.p) || !porte(h) || h.vie.mission || h.fiche.mort) continue;
     const b = soc.placeur.t.batiments.find((x) => x.ref === TRESORS[h.p.royaume]);
     if (b) h.vie.mission = confier('tresor', soc.placeur.praticable(b.porte, 2), [8, 22], { activite: 'porte de l\'or au trésor', bulle: '💰', raison: `Quand ${pronom(h.p)} porte de l'or pour le royaume · Alors ${pronom(h.p)} va le déposer au trésor` });
   }

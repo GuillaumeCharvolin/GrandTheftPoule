@@ -117,8 +117,8 @@ it('deux taverniers choisissent ensemble (l’avis moyen) ; le joueur tavernier 
   const champ = soc.places.find((p) => p.role === 'fermier' && p.royaume === 'plaines')!, eux = quiChoisit(soc, m.habitants, champ);
   expect(eux.length).toBe(2);
   m.joueur.fiche.traits.length = 0;
-  acte(R, personne(eux[0]), moi(m), 30, 'test'); const un = notePour(soc, champ, 'joueur');
-  acte(R, personne(eux[1]), moi(m), 30, 'test'); const deux = notePour(soc, champ, 'joueur');
+  acte(R, personne(eux[0]), moi(m), 30, 'test'); const un = notePour(soc, m.habitants, champ, 'joueur');
+  acte(R, personne(eux[1]), moi(m), 30, 'test'); const deux = notePour(soc, m.habitants, champ, 'joueur');
   expect(deux).toBeGreaterThan(un + 0.5);
   expect(deux).toBeCloseTo((avisDe(R, eux[0].p.id, 'joueur') + avisDe(R, eux[1].p.id, 'joueur')) / 2 / REGLAGES.relations.paliers.ami);
   // L'un choisit pour la place de l'autre.

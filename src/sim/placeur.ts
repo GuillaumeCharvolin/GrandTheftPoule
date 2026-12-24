@@ -1,7 +1,7 @@
 // Le placeur (sorti d'habitants.ts au ménage, déc. 2026) : où chacun dort, travaille, passe la soirée — son lit selon sa maison, son
 // travail selon son métier et ce que la carte offre (un poste dans une boutique, une porte, une tour de guet, un champ, ce que le sol offre).
 
-import { estGarde, estNoble, estBandit, estRoi } from './capacites';
+import { estGarde, estDeLaCour, estBandit, estRoi } from './capacites';
 import { caserneDe, regionDu, ROYAUMES_DE_LA_CARTE, siegeDe, taverneDe } from './lieux';
 
 import { trouverChemin, pointPraticable, praticable as estPraticable, type Navigation } from './chemins';
@@ -128,7 +128,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
       let travail: Travail | null = null;
       const w = p.travail ?? '';
       const siege = bat(siegeDe(p.royaume));
-      if (estNoble(p) || w === 'intendance') {
+      if (estDeLaCour(p) || w === 'intendance') {
         if (siege) travail = { nom: siege.nom, facon: 'sieger', points: [estRoi(p) ? praticable([siege.x, siege.y - siege.h * 0.2]) : dedans(siege, p.id + 'cour')] };
       } else if (estGarde(p)) {
         const portes = portesDe(carte), r = rangDe(`${p.royaume}:${w}`, p.id);
@@ -193,7 +193,7 @@ export function creerPlaceur(t: Terrain, nv: Navigation): Placeur {
       if (estBandit(p)) {
         const feu = t.decors.find((d) => d.type === 'feu' && d.carte === p.maison);
         if (feu) return { point: praticable([feu.x, feu.y + 0.3]), nom: 'le feu du camp' };
-      } else if (tav && (p.role === 'tavernier' || (p.role === 'journalier' && p.maison === tav.ref) || (!estNoble(p) && hash(p.id.length * 1.7, p.prenom.length * 3.3 + p.id.charCodeAt(2)) < 0.45))) {
+      } else if (tav && (p.role === 'tavernier' || (p.role === 'journalier' && p.maison === tav.ref) || (!estDeLaCour(p) && hash(p.id.length * 1.7, p.prenom.length * 3.3 + p.id.charCodeAt(2)) < 0.45))) {
         return { point: dedans(tav, p.id + 'soir'), nom: tav.nom };
       }
       return { point: couchage, nom: chezSoi };

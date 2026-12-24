@@ -62,7 +62,8 @@ graph LR
 | Société → Carnet (le savoir du rôle) | devenir intendant, capitaine, tavernier, marchand du comptoir note dans le carnet ce que ce rôle sait ; à jour à son poste | `intendant` |
 | Joueur → Pouvoir (l'intendant) | E devant une porte, le soir de l'impôt ; tenir la caisse à la louée ; remplir le trésor se remarque | scénario `intendant` |
 | Pouvoir → Économie (la paie) | le trésor est un coffre commun : gardes, nobles, intendants y comptent leurs heures et y prennent leur part le soir (plafonnée) ; l'absent garde ses heures | `audit` (le joueur garde et sa part) |
-| Pouvoir → Places | trésor vide → plus de paie → les gardes partent ; trésor plein → la réserve de la garde recrute | ⚠️ sans test direct |
+| Pouvoir → Places | des gens impayés → le roi ferme des places de garde ou de chevalier ; de quoi payer d'avance → il en ouvre ; une place fermée ne s'annonce pas | `roles`, scénario `roi-nombre` |
+| Famille → Cour | noble par son père ; seuls les nobles deviennent chevalier, intendant, roi (plus un noble : le village vote) | `roles`, scénario `cour-eteinte` |
 | Société → Économie | un mort : tombe (ses affaires, là où il est tombé) ; ses boutiques et son étal se détachent ; son argent de chantier tombe avec lui | `audit` (tombe) |
 | Société → Économie (naissance, lits) | le cadeau de naissance passe des parents à l'enfant ; le lit de la taverne se paie en y arrivant | ⚠️ sans test direct |
 | Société ↔ Gens | les couples se font entre gens qui s'apprécient ; celui qui choisit pour une place juge les traits et son avis | `gens` |
@@ -101,7 +102,7 @@ graph LR
 | Guerre → Économie | on ne commerce plus chez l'ennemi ; un raid pille le trésor, casse un lieu (il perd un palier) ; l'épée s'use en frappant, l'armurerie en redonne | `guerre`, `combat` |
 | Guerre → Chantiers | le roi répare d'abord ce qu'un raid a cassé | ⚠️ sans test direct |
 | Cour → Places | l'adoubement et le vote passent par les mêmes fonctions de place (`donnerPlaceAuJoueur`, `prendrePlace`) | `poule` (la cour), `audit` |
-| Relations, famille → Places (vote) | la cour et la bande votent : l'avis moyen des leurs, et un avantage à l'enfant et au conjoint de celui qui avait la place | `roles` |
+| Relations, famille → Places (vote) | la cour (nobles, chevaliers, intendant) et la bande votent : l'avis moyen des leurs, et un avantage à l'enfant et au conjoint de celui qui avait la place | `roles` |
 | Places → Guerre | sans capitaine, pas de raid ; le roi en nomme un parmi ses gardes à 5 h, et le remplace s'il en préfère nettement un autre | `roles` |
 | Joueur → Places | le joueur est un candidat comme les autres (choisi, voté, remplacé ; une seule place) ; quand il choisit pour une place, personne ne la donne à sa place | `audit`, `ordres` |
 | Loi → Habitants (le cachot) | arrêté ou pris dans un raid, on est emmené à pied (porté si l'on est assommé) par qui nous a pris ; l'escorte tombe : libre ; la saisie se fait en arrivant ; la cellule est commune (on s'y parle) ; la même règle pour le joueur et les PNJ | `cachot`, scénarios `assomme-garde`, `cellule` |

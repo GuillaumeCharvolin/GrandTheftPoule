@@ -51,7 +51,7 @@ export const REGLAGES = {
     // Minuit
     oublierFautes: { heure: 0 }, oublierRelations: { heure: 0 }, echeances: { heure: 0 }, revenus: { heure: 0 },
     // L'aube
-    /** La cour et la bande votent, le roi nomme son capitaine. */ nominations: { heure: 5 }, soins: { heure: 6 }, monstresRentrent: { heure: 6 }, ponte: { heure: 6 }, naufrages: { heure: 6 }, reserveDeLaGarde: { heure: 6, tousLes: 5, jour: 1 },
+    /** La cour et la bande votent, le roi nomme son capitaine. */ nominations: { heure: 5 }, soins: { heure: 6 }, monstresRentrent: { heure: 6 }, ponte: { heure: 6 }, naufrages: { heure: 6 }, leRoiDecideDuNombre: { heure: 8 },
     // La louée se prépare : l'intendant va tenir la caisse à la taverne s'il y a de quoi vendre, ceux qui veulent une maison y vont aussi.
     preparerLouee: { heure: 6 },
     // Le matin
@@ -425,8 +425,10 @@ export const REGLAGES = {
   sommeil: { heuresMax: 24 },
   /** La cour : se marier demande que chacun aime beaucoup l'autre (au moins…). */
   cour: { pourMariage: 55 },
-  /** La garde : la réserve, recrutée quand le trésor dépasse…, renvoyée quand il passe sous… ; au plus… gardes de réserve par royaume. */
-  garde: { tresorPourRecruter: 2500, tresorPourRenvoyer: 800, reserveMax: 3, joursSansPaie: 3 },
+  /** La garde et les chevaliers : le roi en décide le nombre (24/12). Quelqu'un d'impayé depuis… jours : il ferme une place par jour (et toutes les
+   *  vides, s'il n'a pas un jour de paie) ; de quoi payer tout le monde… jours, un de plus compris : il en ouvre une. (Le trésor tourne d'habitude
+   *  autour de 300, 1 à 2 jours de paie : le stock seul ne dit pas qu'on manque.) Un garde impayé depuis… jours s'en va. */
+  garde: { joursPourFermer: 2, joursPourOuvrir: 3, joursSansPaie: 3 },
   /** Les chantiers (v0.8 ; V2 : plus de constructeur) : ce qu'ils demandent, la marge du budget, la paie de l'heure, combien d'ouvriers au plus. */
   chantiers: {
     /** Agrandir une maison : du bois au stade 2 (+ pierre), du stade 2 au stade 3 (+ fer) (décidé : bois < + pierre < + fer). */

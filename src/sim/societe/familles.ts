@@ -1,7 +1,7 @@
 // Les familles : la mort et l'héritage, les maisons à vendre, les enfants qui partent, les couples,
 // les naissances, les lits de la taverne, les naufragés.
 import { accord } from '../mots';
-import { estRoi, estBandit, estChef } from '../capacites';
+import { estNoble, estRoi, estBandit, estChef } from '../capacites';
 import { ROYAUMES_DE_LA_CARTE } from '../lieux';
 import { PNJ, type Pnj } from '../donnees';
 import { rattacher, type Economie } from '../economie';
@@ -159,6 +159,8 @@ export function naissances(soc: Societe, habitants: Habitant[], horloge: Horloge
     };
     const rang = occupantsDe(habitants, m.id).length;
     const h = nouvelHabitant(p, soc.placeur, rang, jourDe(horloge) - V.ageNaissance * V.anneeEnJours, undefined, true, traitsDeNaissance(soc.hasard, [a, b].map((x) => ({ traits: x.fiche.traits, role: x.p.role }))));
+    // Noble par son père (décidé, 24/12).
+    if ([a, b].some((x) => x.p.genre === 'H' && estNoble(x.fiche))) ajouterTrait(h.fiche.traits, 'noble');
     h.vie.sansPlaceDepuis = jourDe(horloge);
     habitants.push(h);
     // Le cadeau de naissance (décidé après les tests de la V1) : les parents lui donnent l'épargne gardée pour lui, et un repas chacun ;
@@ -187,14 +189,14 @@ export function lits(soc: Societe, habitants: Habitant[], eco: Economie, nuit: n
 
 /** Les naufragés (décidé : rares) : quand l'île a bien plus de places libres que de journaliers, une barque s'échoue sur la plage. */
 export function naufrages(soc: Societe, habitants: Habitant[], horloge: Horloge, jour: number): void {
-  const libres = annonces(soc).filter((a) => a.sorte === 'place' && !a.condition && !a.exige).length;
+  const libres = annonces(soc).filter((a) => a.sorte === 'place' && !a.exige).length;
   const journaliers = vivants(habitants).filter((h) => h.p.role === 'journalier' && ageDe(h, horloge) >= V.ageCouple).length;
   if (libres - journaliers < V.naufrages.ecart || jour - soc.dernierNaufrage < V.naufrages.joursEntre) return;
   soc.dernierNaufrage = jour;
   const n = soc.hasard() < 0.5 ? 1 : 2, venus: string[] = [];
   // Ils s'échouent près du royaume qui manque le plus de bras (le plus de places libres), sur la plage d'échouage la plus proche
   // de sa taverne (décidé, déc. 2026 : une par royaume) ; sans plage d'échouage, sur la plage d'arrivée.
-  const r = ROYAUMES_DE_LA_CARTE.map((x) => ({ x, n: annonces(soc, x).filter((a) => a.sorte === 'place' && !a.condition && !a.exige).length })).reduce((a, b) => (b.n > a.n ? b : a)).x;
+  const r = ROYAUMES_DE_LA_CARTE.map((x) => ({ x, n: annonces(soc, x).filter((a) => a.sorte === 'place' && !a.exige).length })).reduce((a, b) => (b.n > a.n ? b : a)).x;
   const tav = soc.placeur.taverne(r), plages = soc.placeur.t.decors.filter((d) => d.type === 'epave');
   const plage = tav && plages.length ? plages.reduce((a, b) => (Math.hypot(b.x - tav.x, b.y - tav.y) < Math.hypot(a.x - tav.x, a.y - tav.y) ? b : a)) : null;
   const ici: Pt = plage ? [plage.x, plage.y] : soc.plage;

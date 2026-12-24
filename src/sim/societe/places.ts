@@ -1,14 +1,14 @@
 // Les places : les annonces de la taverne, qui choisit pour une place, les nominations, la louée, les migrations.
 // Chaque décision s'écrit « Quand · Si · Alors · Sinon » et se lit dans le journal (mode triche).
 import { accord } from '../mots';
-import { estRoi, metierDe, metierLibre, payeParLeTresor, estNoble, estChef } from '../capacites';
+import { estNoble, rangDe, estRoi, metierDe, metierLibre, payeParLeTresor, estDeLaCour, estChef } from '../capacites';
 import { type Pnj } from '../donnees';
 import { armurerieDe, rattacher, type Economie } from '../economie';
 import { nomDuCamp } from '../lieux';
 import { placer, nom, type Habitant } from '../habitants';
 import { compter } from '../objets';
 import { REGLAGES } from '../reglages';
-import { a as aLeTrait, nomTrait, quitterLeRole } from '../traits';
+import { a as aLeTrait, ajouterTrait, nomTrait, quitterLeRole } from '../traits';
 import { degatsDe } from '../loi';
 import { acte, avisDe } from '../relations';
 import { lireHeure, type Horloge } from '../temps';
@@ -29,13 +29,18 @@ export function ceuxQuiChoisissent(soc: Societe, pl: Place): string[] {
 export const quiChoisit = (soc: Societe, habitants: Habitant[], pl: Place): Habitant[] => { const eux = ceuxQuiChoisissent(soc, pl); return vivants(habitants).filter((h) => eux.includes(h.p.id)); };
 /** Leurs noms : « Mathilde et Jeannot ». */
 const nomsDe = (l: Habitant[]): string => l.map((h) => h.p.prenom).join(' et ');
-/** Qui vote pour une place : la cour, la bande ; pour un métier sans personne pour choisir (plus de tavernier : décidé, 24/12), les gens de
- *  métier du royaume. */
-function ceuxQuiVotent(soc: Societe, pl: Place): string[] {
+/** Qui vote pour une place : la bande pour son chef ; pour le roi, la cour (décidé, 24/12 : les nobles, les chevaliers et l'intendant) ; sans cour,
+ *  comme pour un métier sans tavernier, le village : les gens de métier du royaume. */
+function votants(soc: Societe, habitants: Habitant[], pl: Place): { qui: string; eux: string[] } {
   const c = CHOIX[pl.role];
-  if (c && !c.vote) return [];
-  return soc.places.filter((p) => p !== pl && p.titulaire && (c ? memeEndroit(p, pl) && p.role === c.parmi : p.royaume === pl.royaume && metierLibre(p))).map((p) => p.titulaire!);
+  if (c && !c.vote) return { qui: '', eux: [] };
+  const tenues = soc.places.filter((p) => p !== pl && p.titulaire && memeEndroit(p, pl));
+  if (pl.camp) return { qui: c!.vote!, eux: tenues.filter((p) => p.role === c!.parmi).map((p) => p.titulaire!) };
+  const cour = c ? vivants(habitants).filter((h) => h.p.royaume === pl.royaume && (rangDe(h.p) === 1 || h.p.role === 'intendant' || (estNoble(h.fiche) && ageEnAnnees(soc, h) >= V.ageAdulte))).map((h) => h.p.id) : [];
+  return cour.length ? { qui: c!.vote!, eux: cour } : { qui: 'le village', eux: tenues.filter(metierLibre).map((p) => p.titulaire!) };
 }
+/** L'âge, à l'heure où la société en est. */
+const ageEnAnnees = (soc: Societe, h: Habitant): number => (soc.heureVue / 24 - h.vie.naissance) / V.anneeEnJours;
 
 /** Un candidat à une place : un habitant, ou le joueur (après les tests de la V2 : il est choisi comme les autres). */
 export type Candidat = Habitant | 'joueur';
@@ -64,8 +69,8 @@ function valeurPourPlace(soc: Societe, c: Candidat, leRole: string): { valeur: n
   return { valeur, raisons, contre };
 }
 /** Ce que pensent de lui ceux qui choisissent, ou qui votent : leur avis moyen (1 : ils l'apprécient). */
-function avisDeQuiChoisit(soc: Societe, pl: Place, c: Candidat): number {
-  const eux = ceuxQuiChoisissent(soc, pl), ceux = (eux.length ? eux : ceuxQuiVotent(soc, pl)).filter((x) => x !== 'joueur' && x !== idDe(c));
+function avisDeQuiChoisit(soc: Societe, habitants: Habitant[], pl: Place, c: Candidat): number {
+  const eux = ceuxQuiChoisissent(soc, pl), ceux = (eux.length ? eux : votants(soc, habitants, pl).eux).filter((x) => x !== 'joueur' && x !== idDe(c));
   return ceux.length ? ceux.reduce((s, x) => s + avisDe(soc.relations, x, idDe(c)), 0) / ceux.length / REGLAGES.relations.paliers.ami : 0;
 }
 /** Dans un vote, l'avantage d'être de la famille de celui qui avait la place (décidé, 24/12 : un atout, pas un droit). */
@@ -75,9 +80,9 @@ function lienAvecLAncien(soc: Societe, pl: Place, c: Candidat): 'enfant' | 'conj
   return c.p.parents?.includes(pl.ancien) ? 'enfant' : pl.veuf === c.p.id ? 'conjoint' : null;
 }
 /** Ce que vaut quelqu'un pour une place (une seule formule, pour tous les rôles) : ses traits, ce que pense de lui celui qui choisit (ou ceux qui votent), et la famille pour un vote. */
-export function notePour(soc: Societe, pl: Place, c: Candidat): number {
+export function notePour(soc: Societe, habitants: Habitant[], pl: Place, c: Candidat): number {
   const l = lienAvecLAncien(soc, pl, c);
-  return valeurPourPlace(soc, c, pl.role).valeur + avisDeQuiChoisit(soc, pl, c) + (l ? V.vote[l] : 0);
+  return valeurPourPlace(soc, c, pl.role).valeur + avisDeQuiChoisit(soc, habitants, pl, c) + (l ? V.vote[l] : 0);
 }
 /** Ce que vaut quelqu'un pour le chef d'une bande (décidé, 24/12 : entrer dans la bande, partir en embuscade) : ses traits, sa force (à côté
  *  d'un homme ordinaire à mains nues) et ce que le chef pense de lui ; `contre` : ce qui joue contre lui. */
@@ -89,21 +94,21 @@ export function noteDuChef(soc: Societe, camp: string, c: Candidat): { note: num
 }
 
 /** Le choix entre candidats (décidé) : ce qu'ils savent faire et ce que pense d'eux celui qui choisit, avec un peu de hasard quand ils se valent. */
-export function choisir<C extends Candidat>(soc: Societe, habitants: Habitant[], pl: Place, candidats: C[]): { h: C; raison: string } | null {
+export function choisir<C extends Candidat>(soc: Societe, habitants: Habitant[], pl: Place, candidats: C[]): { h: C; raison: string; vote?: string } | null {
   if (!candidats.length) return null;
-  const chefs = quiChoisit(soc, habitants, pl), chef = chefs[0], vote = CHOIX[pl.role]?.vote ?? (chef || CHOIX[pl.role] ? undefined : 'le village');
+  const chefs = quiChoisit(soc, habitants, pl), chef = chefs[0], vote = chef ? undefined : votants(soc, habitants, pl).qui || undefined;
   let best: { h: C; score: number } | null = null;
   for (const c of candidats) {
-    const score = notePour(soc, pl, c) + soc.hasard() * 0.6;
+    const score = notePour(soc, habitants, pl, c) + soc.hasard() * 0.6;
     if (!best || score > best.score) best = { h: c, score };
   }
   const h = best!.h, f = h !== 'joueur' && h.p.genre === 'F', raisons = valeurPourPlace(soc, h, pl.role).raisons, l = lienAvecLAncien(soc, pl, h);
-  const qui = vote ?? (chefs.length > 1 ? `les ${chef.p.role}s (${nomsDe(chefs)})` : chef ? `${chef.p.genre === 'F' && estRoi(chef.p) ? 'la reine' : `le ${chef.p.role}`} (${chef.p.prenom})` : ''), avis = avisDeQuiChoisit(soc, pl, h);
+  const qui = vote ?? (chefs.length > 1 ? `les ${chef.p.role}s (${nomsDe(chefs)})` : chef ? `${chef.p.genre === 'F' && estRoi(chef.p) ? 'la reine' : `le ${chef.p.role}`} (${chef.p.prenom})` : ''), avis = avisDeQuiChoisit(soc, habitants, pl, h);
   const plusieurs = chefs.length > 1;
   const avisTexte = !qui ? '' : avis >= 1 ? `${qui} l'apprécie${plusieurs ? 'nt' : ''}` : avis <= REGLAGES.relations.paliers.mefiant / REGLAGES.relations.paliers.ami ? `${qui} se méfie${plusieurs ? 'nt' : ''} ${f ? "d'elle" : 'de lui'}, mais personne de mieux` : '';
   const famille = l === 'enfant' ? `c'est l'enfant de celui qui avait la place` : l ? `c'était ${f ? 'la femme' : 'le mari'} de celui qui avait la place` : '';
   const morceaux = [raisons.length ? `${f ? 'elle' : 'il'} est ${raisons.join(', ')}` : '', famille, avisTexte].filter(Boolean);
-  return { h, raison: morceaux.length ? morceaux.join(' et ') : candidats.length > 1 ? 'les candidats se valaient : le hasard a tranché' : 'le seul candidat' };
+  return { h, vote, raison: morceaux.length ? morceaux.join(' et ') : candidats.length > 1 ? 'les candidats se valaient : le hasard a tranché' : 'le seul candidat' };
 }
 
 /** L'armurerie de la caserne a une épée à donner à un nouveau garde (la même règle pour le joueur : `empechement`). */
@@ -113,13 +118,12 @@ export const armeALArmurerie = (eco: Economie, royaume: string): boolean => (arm
 export function annonces(soc: Societe, royaume?: string, jour = 0): Annonce[] {
   const r: Annonce[] = [];
   for (const pl of soc.places) {
-    if (pl.titulaire || (royaume && pl.royaume !== royaume)) continue;
+    if (pl.titulaire || pl.fermee || (royaume && pl.royaume !== royaume)) continue;
     // Ce qu'on choisit parmi les siens (le capitaine, le roi, le chef) ne s'annonce pas ; un camp n'est sur aucune ardoise (décidé).
     if (CHOIX[pl.role]?.parmi || pl.camp) continue;
-    const condition = pl.role === 'chevalier' ? 'un haut fait, et que le roi vous apprécie' : undefined;
     // Le prix d'une place de métier baisse de moitié tous les… jours tant que personne ne la prend (provisoire).
     const prix = payeParLeTresor(pl) ? 0 : Math.floor(V.prixPlace * 0.5 ** Math.floor(Math.max(0, jour - pl.libreDepuis) / V.baissePlace));
-    r.push({ sorte: 'place', royaume: pl.royaume, prix, place: pl, condition, exige: pl.role === 'garde' ? 'une arme' : undefined, texte: NOMS_ROLES[pl.role] ?? pl.role });
+    r.push({ sorte: 'place', royaume: pl.royaume, prix, place: pl, exige: pl.role === 'garde' ? 'une arme' : undefined, texte: NOMS_ROLES[pl.role] ?? pl.role });
   }
   for (const m of soc.maisons) {
     if (m.proprietaire || m.fonction || (royaume && m.royaume !== royaume)) continue;
@@ -136,6 +140,7 @@ export function donnerPlaceAuJoueur(soc: Societe, pl: Place, nomDeLaPlace?: stri
   if (j.place && j.place.place !== pl && j.place.place.titulaire === 'joueur') { j.place.place.titulaire = null; j.place.place.libreDepuis = Math.floor(soc.heureVue / 24) + 1; }
   if (j.place && metierDe(j.place.place.role) !== metierDe(pl.role)) quitterLeRole(j.fiche.traits, j.place.place.role);
   pl.titulaire = 'joueur'; pl.prisLe = Math.floor(soc.heureVue / 24) + 1;
+  if (estDeLaCour(pl)) ajouterTrait(j.fiche.traits, 'noble');
   // Devenir roi, par quelque chemin que ce soit (le vote, la triche), est un haut fait.
   if (estRoi(pl) && !j.fiche.hautsFaits.includes('est devenu roi')) {
     j.fiche.hautsFaits.push('est devenu roi');
@@ -148,6 +153,7 @@ export function donnerPlaceAuJoueur(soc: Societe, pl: Place, nomDeLaPlace?: stri
 /** Prendre une place (PNJ ou joueur) : on en prend le rôle, le lieu de travail et, s'il y en a un, le logement. */
 export function prendrePlace(soc: Societe, eco: Economie, habitants: Habitant[], h: Habitant, pl: Place): void {
   pl.titulaire = h.p.id; pl.prisLe = Math.floor(soc.heureVue / 24) + 1;
+  if (estDeLaCour(pl)) ajouterTrait(h.fiche.traits, 'noble'); // (entrer à la cour anoblit : la même règle pour le joueur)
   // Une place, c'est fini des commandes et des chantiers (une seule façon : la louée, une nomination, le joueur capitaine…).
   abandonner(soc.ardoise, h);
   h.p.role = pl.role; h.p.travail = pl.travail; h.vie.placeLe = soc.heureVue / 24;
@@ -159,20 +165,26 @@ export function prendrePlace(soc: Societe, eco: Economie, habitants: Habitant[],
 /** Une place de chevalier libre dans ce royaume (sinon, une nouvelle) : l'adoubement, le roi qui perd sa couronne. */
 export function placeDeChevalier(soc: Societe, r: string): Place {
   const libre = soc.places.find((p) => p.role === 'chevalier' && p.royaume === r && !p.titulaire);
-  if (libre) return libre;
+  if (libre) { libre.fermee = false; return libre; }
   const pl: Place = { id: soc.places.length + 7000, royaume: r, role: 'chevalier', travail: null, logement: null, camp: null, titulaire: null, libreDepuis: 0 };
   soc.places.push(pl);
   return pl;
 }
 
-/** Ceux parmi qui l'on choisit pour cette place (`CHOIX`) : les siens (les gardes, les chevaliers, les bandits) ; pour un vote, aussi la famille de
- *  celui qui l'avait. Seuls ceux qui peuvent agir (pas depuis un cachot) ; le joueur comme les autres, sauf banni. */
-function candidatsPour(soc: Societe, habitants: Habitant[], horloge: Horloge, pl: Place): Candidat[] {
-  const c = CHOIX[pl.role], j = soc.joueur, r: Candidat[] = quiPeuventAgir(habitants, horloge.t).filter((h) => (pl.camp ? h.p.maison === pl.camp : h.p.royaume === pl.royaume)
-    && (h.p.role === c.parmi || (!!lienAvecLAncien(soc, pl, h) && ageDe(h, horloge) >= V.ageAdulte)));
-  const sien = j?.place?.place;
-  if (j && !j.fiche.mort && !j.fiche.prisonnier && !((j.fiche.etoiles[pl.royaume] ?? 0) >= 3) && ((sien && memeEndroit(sien, pl) && sien.role === c.parmi) || lienAvecLAncien(soc, pl, 'joueur'))) r.push('joueur');
-  return r;
+/** Ceux parmi qui l'on choisit pour cette place (`CHOIX`) : les siens (les gardes, les bandits), ou les nobles du royaume (décidé, 24/12) ; pour le
+ *  chef de bande, aussi la famille de celui qui l'était. S'il n'y a pas un noble pour le trône ou l'intendance (une seule place, qui ne peut pas
+ *  rester vide), tous les adultes du royaume. Seuls ceux qui peuvent agir (pas depuis un cachot) ; le joueur comme les autres, sauf banni. */
+export function candidatsPour(soc: Societe, habitants: Habitant[], horloge: Horloge, pl: Place): Candidat[] {
+  const c = CHOIX[pl.role], j = soc.joueur, sien = j?.place?.place;
+  const ici = quiPeuventAgir(habitants, horloge.t).filter((h) => (pl.camp ? h.p.maison === pl.camp : h.p.royaume === pl.royaume) && h.p.id !== pl.titulaire && rangDe(h.p) < (rangDe(pl) || 1) && (ageDe(h, horloge) >= V.ageAdulte || h.p.role === c.parmi || rangDe(h.p) > 0)); // (adulte, ou déjà en place)
+  // (Le joueur : il a sa place ici ; noble sans place, seul le trône vient le chercher.)
+  const jIci = !!j && !j.fiche.mort && !j.fiche.prisonnier && !((j.fiche.etoiles[pl.royaume] ?? 0) >= 3) && pl.titulaire !== 'joueur' && (!sien || rangDe(sien) < (rangDe(pl) || 1));
+  const chezLui = !!sien && memeEndroit(sien, pl);
+  if (c.parmi !== 'noble') return [...ici.filter((h) => h.p.role === c.parmi || lienAvecLAncien(soc, pl, h)), ...(jIci && ((chezLui && sien.role === c.parmi) || lienAvecLAncien(soc, pl, 'joueur')) ? ['joueur' as const] : [])];
+  // (On ne le nomme pas chevalier sans lui : il va le demander au roi, `adouber`.)
+  const jNoble = jIci && estNoble(j!.fiche) && (estRoi(pl) ? !sien || chezLui : pl.role !== 'chevalier' && chezLui);
+  const nobles: Candidat[] = [...ici.filter((h) => estNoble(h.fiche)), ...(jNoble ? ['joueur' as const] : [])];
+  return nobles.length || pl.role === 'chevalier' ? nobles : [...ici, ...(jIci && chezLui ? ['joueur' as const] : [])];
 }
 /** Il quitte sa place et prend celle-ci (un PNJ, ou le joueur). */
 function nommer(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, pl: Place, h: Candidat, raison: string): void {
@@ -191,25 +203,18 @@ function nommer(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Hor
  *  qui votent) prend parmi les siens celui qu'il préfère. Le roi remplace aussi son capitaine par un garde qu'il préfère nettement (comme l'intendant). */
 export function nominations(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge): void {
   const jour = lireHeure(horloge).jour;
-  for (const role of Object.keys(CHOIX).filter((x) => CHOIX[x].parmi)) for (const pl of soc.places.filter((p) => p.role === role)) {
+  for (const role of Object.keys(CHOIX).filter((x) => CHOIX[x].parmi)) for (const pl of soc.places.filter((p) => p.role === role && !p.fermee)) {
     if (choisitSeul(soc, pl)) {
-      if (!pl.titulaire) soc.evenementsJoueur.push(`📋 Tu n'as plus de ${role} (${pl.royaume}) : va trouver un de tes gardes et donne-lui la place.`);
+      if (!pl.titulaire && role !== 'chevalier') soc.evenementsJoueur.push(`📋 Tu n'as plus de ${role} (${pl.royaume}) : va trouver ${role === 'capitaine' ? 'un de tes gardes' : 'un noble'} et donne-lui la place.`);
       continue;
     }
     // (Sans personne pour choisir, la place attend.)
     if (!CHOIX[role].vote && !quiChoisit(soc, habitants, pl).length) continue;
     const candidats = candidatsPour(soc, habitants, horloge, pl);
-    if (!pl.titulaire) { const choix = choisir(soc, habitants, pl, candidats); if (choix) nommer(soc, habitants, eco, horloge, pl, choix.h, choix.raison); continue; }
+    if (!pl.titulaire) { const choix = choisir(soc, habitants, pl, candidats); if (choix) nommer(soc, habitants, eco, horloge, pl, choix.h, `${choix.vote ? `${choix.vote} a voté ; ` : ''}${choix.raison}`); continue; }
     if (!V.remplacer.roles.includes(role)) continue;
-    const x = leMoinsBienVu(soc, habitants, role, pl.royaume, jour), mieux = x && candidats.filter((c) => prefereNettement(soc, x, c)).sort((c, d) => notePour(soc, pl, d) - notePour(soc, pl, c))[0];
+    const x = leMoinsBienVu(soc, habitants, role, pl.royaume, jour), mieux = x && candidats.filter((c) => prefereNettement(soc, habitants, x, c)).sort((c, d) => notePour(soc, habitants, pl, d) - notePour(soc, habitants, pl, c))[0];
     if (x && mieux) remplacer(soc, habitants, eco, horloge, x.pl, mieux);
-  }
-  // En plus de l'adoubement (provisoire) : l'enfant adulte d'un noble reprend une place de chevalier vacante.
-  for (const pl of soc.places.filter((x) => x.role === 'chevalier' && !x.titulaire && !choisitSeul(soc, x))) {
-    const nobles = new Set(habitants.filter((o) => estNoble(o.p) && o.p.royaume === pl.royaume).map((o) => o.p.id));
-    const h = vivants(habitants).filter((o) => !estNoble(o.p) && o.p.royaume === pl.royaume && ageDe(o, horloge) >= V.ageAdulte && o.p.parents?.some((x) => nobles.has(x)))
-      .sort((a, b) => a.vie.naissance - b.vie.naissance)[0];
-    if (h) nommer(soc, habitants, eco, horloge, pl, h, 'enfant de la noblesse (provisoire, en attendant les hauts faits)');
   }
 }
 /** Celui qui choisit remplace quelqu'un (décidé, 24/12) : l'un perd sa place, l'autre la prend. */
@@ -257,11 +262,11 @@ export function leMoinsBienVu(soc: Societe, habitants: Habitant[], role: string,
   const tenues = soc.places.filter((p) => p.role === role && p.royaume === royaume && p.titulaire && ceuxQuiChoisissent(soc, p).length); // (un tavernier seul : personne ne choisit pour lui)
   return tenues.filter((p) => jour - (p.prisLe ?? -99) >= V.remplacer.essai).flatMap((pl) => {
     const c: Candidat | undefined = pl.titulaire === 'joueur' ? 'joueur' : habitants.find((h) => h.p.id === pl.titulaire);
-    return c ? [{ pl, note: notePour(soc, pl, c) }] : [];
+    return c ? [{ pl, note: notePour(soc, habitants, pl, c) }] : [];
   }).sort((a, b) => a.note - b.note)[0] ?? null;
 }
 /** Celui qui choisit le préfère-t-il nettement à celui qui tient la place ? (Personne pour choisir : personne ne change.) */
-export const prefereNettement = (soc: Societe, x: { pl: Place; note: number }, c: Candidat): boolean => ceuxQuiChoisissent(soc, x.pl).some((q) => q !== 'joueur') && notePour(soc, x.pl, c) >= x.note + V.remplacer.ecart;
+export const prefereNettement = (soc: Societe, habitants: Habitant[], x: { pl: Place; note: number }, c: Candidat): boolean => ceuxQuiChoisissent(soc, x.pl).some((q) => q !== 'joueur') && notePour(soc, habitants, x.pl, c) >= x.note + V.remplacer.ecart;
 /** Les rôles où l'on peut être remplacé : ceux qui servent (`vie.remplacer`) et tous les métiers (décidé, 24/12 : le tavernier y choisit). */
 export const seRemplace = (role: string): boolean => V.remplacer.roles.includes(role) || metierLibre({ role });
 /** Ceux où ça se fait à la louée (le capitaine, lui, se choisit parmi les gardes : `nominations`). */
@@ -305,7 +310,7 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
       return vivants(habitants).filter((c) => c.p.royaume === royaume && c.vie.louee === jour && c.p.role !== 'journalier' && c.p.role !== role && metierLibre(c.p)
         && ageDe(c, horloge) >= V.ageAdulte && c.eco.revenu * V.mieuxPaye <= attendu && soc.places.some((p) => p.titulaire === c.p.id)); };
     const peut = (c: Habitant, role: string) => (role !== 'marchand' || c.fiche.bourse >= V.capitalMarchand) && (role !== 'garde' || (ageDe(c, horloge) >= V.ageGarde && (compter(c.fiche.sac, 'arme') > 0 || armeALArmurerie(eco, royaume))));
-    for (const a of annonces(soc, royaume, lireHeure(horloge).jour).filter((x) => x.sorte === 'place' && !x.condition && !choisitSeul(soc, x.place!))) {
+    for (const a of annonces(soc, royaume, lireHeure(horloge).jour).filter((x) => x.sorte === 'place' && !choisitSeul(soc, x.place!))) {
       // Décidé : on peut prendre une annonce qui rapporte nettement plus que sa place (un paysan devient garde) ; seulement celui
       // qui est venu lire l'ardoise ce matin (rien à distance : il gagne peu, il est passé à la louée).
       const attendu = revenuDe(habitants, a.place!.role, royaume), envieux = envieuxPour(a.place!.role);
@@ -329,7 +334,7 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
     for (const role of aLaLouee()) {
       const x = leMoinsBienVu(soc, habitants, role, royaume, jour);
       if (!x || !quiChoisit(soc, habitants, x.pl).length) continue;
-      const h = [...presents, ...envieuxPour(role)].filter((c) => peut(c, role) && prefereNettement(soc, x, c)).sort((c, d) => notePour(soc, x.pl, d) - notePour(soc, x.pl, c))[0];
+      const h = [...presents, ...envieuxPour(role)].filter((c) => peut(c, role) && prefereNettement(soc, habitants, x, c)).sort((c, d) => notePour(soc, habitants, x.pl, d) - notePour(soc, habitants, x.pl, c))[0];
       if (!h) continue;
       if (presents.includes(h)) presents.splice(presents.indexOf(h), 1);
       remplacer(soc, habitants, eco, horloge, x.pl, h);
@@ -352,7 +357,7 @@ export function louee(soc: Societe, habitants: Habitant[], eco: Economie, horlog
 /** Le journalier sans place depuis plusieurs jours part vers un royaume qui en annonce (décidé). */
 export function migrations(soc: Societe, habitants: Habitant[], horloge: Horloge, jour: number): void {
   // Le manque de bras d'un royaume : ses places libres, moins ses journaliers adultes qui en cherchent.
-  const libres = (r: string) => annonces(soc, r).filter((a) => a.sorte === 'place' && !a.condition && !a.exige).length;
+  const libres = (r: string) => annonces(soc, r).filter((a) => a.sorte === 'place' && !a.exige).length;
   const cherchent = (r: string) => vivants(habitants).filter((h) => h.p.role === 'journalier' && h.p.royaume === r && ageDe(h, horloge) >= V.ageMigration).length;
   const manque: Record<string, number> = {};
   for (const r of Object.keys(TAVERNES)) manque[r] = libres(r) - cherchent(r);

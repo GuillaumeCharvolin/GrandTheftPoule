@@ -26,6 +26,7 @@ it("l'épée s'use en frappant ; cassée, le garde va en prendre une à l'armure
   const { armurerieDe } = await import('../src/sim/economie');
   const { compter } = await import('../src/sim/objets');
   const m = creerMonde(), D = REGLAGES.dureeJournee;
+  m.economie.tresors.plaines = 400; // (pas de quoi ouvrir une place de garde : une recrue prendrait aussi une épée)
   while (m.horloge.t < D * 0.4) unPas(m, 1);
   const garde = m.habitants.find((h) => h.p.royaume === 'plaines' && h.p.role === 'garde')!;
   const victime = m.habitants.find((h) => h.p.role === 'fermier' && h.p.royaume === 'plaines')!;

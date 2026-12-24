@@ -5,7 +5,7 @@
 // l'emporte avec lui. Un roi qui l'a perdue écrit « retrouver la poule » sur l'ardoise : un haut fait.
 import { moi } from './joueur';
 import { accord, pronom } from './mots';
-import { estRoi, estGarde, estNoble, estBandit, estChef } from './capacites';
+import { estRoi, estGarde, estDeLaCour, estBandit, estChef } from './capacites';
 import { ROYAUMES_DE_LA_CARTE } from './lieux';
 import { confier, finir, suivre } from './cerveau';
 import { nom, peutAgir, type Habitant } from './habitants';
@@ -83,7 +83,7 @@ export function userPoule(m: Monde): void {
   const d = detenteur(m);
   if (d.joueur || !d.h) return;
   const h = d.h, U = P.usure;
-  const vitesse = estUnRoi(h) ? U.roi : estNoble(h.p) ? U.noble : estBandit(h.p) ? U.bandit : h.p.role === 'marchand' ? U.marchand : estGarde(h.p) ? U.garde : U.autre;
+  const vitesse = estUnRoi(h) ? U.roi : estDeLaCour(h.p) ? U.noble : estBandit(h.p) ? U.bandit : h.p.role === 'marchand' ? U.marchand : estGarde(h.p) ? U.garde : U.autre;
   m.poule.usure += vitesse * (a(h.fiche.traits, 'courageux') ? 0.7 : a(h.fiche.traits, 'peureux') ? 1.5 : 1);
   if (m.poule.usure >= P.usureAbandon && !estUnRoi(h)) { abandonner(m, h); return; }
   if (m.poule.usure < 100 || m.poule.affaire) return;

@@ -16,7 +16,7 @@ import { V, type Societe, type Present, heureEnsemble, personne, ageDe, vivants,
 import { avancerTournees, commencerTournees, finDeLaLouee, tenirLaCaisse } from './intendance';
 import { annonces, nominations, louee, migrations, quittentUnePlaceQuiNeNourritPas } from './places';
 import { enterrer, allerAcheterUneMaison, maisonsAVendre, enfantsQuiPartent, couples, naissances, lits, naufrages } from './familles';
-import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, quittentFauteDePaie, reserveDeLaGarde, deposerAuxCoffres, tombesDuRoyaume } from './pouvoir';
+import { proprietairesQuiAgrandissent, leRoiConstruit, finirChantier, quittentFauteDePaie, leRoiDecideDuNombre, deposerAuxCoffres, tombesDuRoyaume } from './pouvoir';
 
 export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, horloge: Horloge, joueur?: Present): void {
   // Les souvenirs s'effacent depuis leur jour ; ce qu'on a vu se dit à qui est en face (le cercle de la victime).
@@ -59,15 +59,15 @@ export function vieSociale(soc: Societe, habitants: Habitant[], eco: Economie, h
   if (ici(A.leRoiConstruit)) leRoiConstruit(soc, habitants, eco, horloge);
   // L'impôt (après les tests de la V2) : la tournée passe le soir, quand les gens sont chez eux ou à la taverne.
   if (ici(A.impot)) commencerTournees(soc, habitants, eco, horloge);
-  if (ici(A.reserveDeLaGarde)) reserveDeLaGarde(soc, habitants, eco, horloge);
   if (ici(A.quittentFauteDePaie)) quittentFauteDePaie(soc, habitants, eco, horloge);
+  if (ici(A.leRoiDecideDuNombre)) leRoiDecideDuNombre(soc, habitants, eco, horloge);
   if (ici(A.nominations)) nominations(soc, habitants, eco, horloge);
   if (ici(A.naufrages)) naufrages(soc, habitants, horloge, jour);
   // Le capitaine recrute : les journaliers le savent (ils iront s'acheter une arme).
   eco.gardeRecrute = new Set(annonces(soc).filter((a) => a.sorte === 'place' && (a.place && estGarde(a.place))).map((a) => a.royaume));
   if (ici(A.quittentUnePlaceQuiNeNourritPas)) quittentUnePlaceQuiNeNourritPas(soc, habitants, eco, horloge);
   if (ici(A.preparerLouee)) {
-    tenirLaCaisse(soc, habitants, horloge, (r) => annonces(soc, r, jour).some((a) => a.prix > 0 && !a.condition));
+    tenirLaCaisse(soc, habitants, horloge, (r) => annonces(soc, r, jour).some((a) => a.prix > 0));
     allerAcheterUneMaison(soc, habitants, horloge);
   }
   if (ici(A.louee)) louee(soc, habitants, eco, horloge);
@@ -89,7 +89,7 @@ export function population(soc: Societe, habitants: Habitant[], horloge: Horloge
     if (ageDe(h, horloge) < V.ageAdulte) r[k].enfants++;
     if (h.p.role === 'journalier') r[k].journaliers++;
   }
-  for (const a of annonces(soc)) { if (a.sorte === 'place' && !a.condition) r[a.royaume].places++; if (a.sorte === 'maison') r[a.royaume].maisons++; }
+  for (const a of annonces(soc)) { if (a.sorte === 'place') r[a.royaume].places++; if (a.sorte === 'maison') r[a.royaume].maisons++; }
   return r;
 }
 

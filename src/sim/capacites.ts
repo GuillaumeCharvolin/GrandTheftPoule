@@ -13,8 +13,12 @@ export const metierDe = (role: string): string => FAIT_PARTIE[role] ?? role;
 
 /** De la garde (un garde, ou le capitaine). */
 export const estGarde = (q: AvecUnRole): boolean => metierDe(q.role) === 'garde';
-/** De la noblesse (un chevalier, ou le roi). */
-export const estNoble = (q: AvecUnRole): boolean => metierDe(q.role) === 'chevalier';
+/** De la cour : un chevalier, ou le roi (un rôle ; être noble, c'est autre chose : un trait, `estNoble`). */
+export const estDeLaCour = (q: AvecUnRole): boolean => metierDe(q.role) === 'chevalier';
+/** Noble (décidé, 24/12 : un trait, pas un rôle) : par son père, à la naissance, ou anobli par le roi ; jamais par le mariage. */
+export const estNoble = (q: { traits: string[] }): boolean => q.traits.includes('noble');
+/** Le rang, au service du roi : on ne vous nomme qu'à plus haut que ce que vous avez. */
+export const rangDe = (q: AvecUnRole): number => ({ chevalier: 1, capitaine: 2, intendant: 2, roi: 3 })[q.role] ?? 0;
 /** D'une bande (un bandit, ou son chef). */
 export const estBandit = (q: AvecUnRole): boolean => metierDe(q.role) === 'bandit';
 /** Le capitaine de la garde d'un royaume (il choisit ses gardes, tient l'armurerie, envoie les troupes). */

@@ -1,5 +1,5 @@
 // La V1 : la poule (elle pond chez qui la tient, s'use, se vend, se vole, se rend), la cour (l'adoubement, la succession).
-import { estNoble, estRoi } from '../src/sim/capacites';
+import { estDeLaCour, estRoi } from '../src/sim/capacites';
 import { lent } from './lent';
 import { expect, it } from 'vitest';
 import { creerMonde, unPas } from '../src/sim/monde';
@@ -55,7 +55,7 @@ it("la cour : un haut fait et l'appréciation du roi → chevalier ; à la mort 
   expect(adouber(m, roi)).toContain('chevalier');
   expect(m.joueur.place?.place.role).toBe('chevalier');
   // La cour aime le joueur ; le roi et sa famille disparaissent (la force, ou le temps).
-  const nobles = m.habitants.filter((h) => estNoble(h.p) && h.p.royaume === 'plaines');
+  const nobles = m.habitants.filter((h) => estDeLaCour(h.p) && h.p.royaume === 'plaines');
   for (const n of nobles) acte(m.societe.relations, personne(n), { id: 'joueur', traits: [] }, 90, 'test');
   for (const n of nobles.filter((h) => h.p.nom === roi.p.nom)) { n.fiche.mort = true; n.vie.cause = 'violence'; }
   jusqua(m, 2, 4);

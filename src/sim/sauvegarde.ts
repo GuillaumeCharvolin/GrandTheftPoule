@@ -4,6 +4,8 @@
 // reconstruit, puis on retrouve leurs objets dans le même ordre). Les fonctions (les branchements entre modules) se refont au chargement.
 import { creerMonde, type Monde } from './monde';
 import { brancher } from './societe';
+import { estDeLaCour } from './capacites';
+import { ajouterTrait } from './traits';
 import { faireHasard } from './societe/commun';
 import { brancherEtalDuJoueur, brancherLesTresors, type Boutique } from './economie';
 
@@ -11,7 +13,7 @@ import { brancherEtalDuJoueur, brancherLesTresors, type Boutique } from './econo
 export const CLES: (keyof Monde)[] = ['habitants', 'economie', 'societe', 'horloge', 'joueur', 'poule', 'sommation', 'embuscade', 'demande', 'duel', 'heureLoi', 'evenements', 'vuJusqua', 'parleLe', 'triche', 'graine'];
 /** Ce qui ne s'écrit pas, exprès : l'île elle-même (elle se reconstruit à l'identique). Un test vérifie que tout le reste est dans CLES. */
 export const NON_SAUVES: (keyof Monde)[] = ['terrain', 'navigation'];
-export const VERSION_SAUVEGARDE = 12;
+export const VERSION_SAUVEGARDE = 13;
 
 /** Une partie de la version 11 (décidé, 24/12 : plus de grades, seulement des rôles) : l'ancien couple rôle et grade devient un rôle. */
 function convertirLesGrades(objets: { t: string; v: unknown }[]): void {
@@ -85,6 +87,9 @@ export function sauver(m: Monde): string {
 export function charger(texte: string): Monde {
   const d = JSON.parse(texte) as { version: number; racine: Record<string, Ecrit>; objets: { t: string; v: unknown }[] };
   if (d.version === 11) { convertirLesGrades(d.objets); d.version = 12; }
+  // (La version 12, avant les nobles, 24/12 : la cour d'alors le devient, comme au départ.)
+  const sansNobles = d.version === 12;
+  if (sansNobles) d.version = 13;
   if (d.version !== VERSION_SAUVEGARDE) throw new Error(`sauvegarde d'une autre version (${d.version})`);
   const m = creerMonde();
   const parId = [...externes(m).keys()];
@@ -118,5 +123,6 @@ export function charger(texte: string): Monde {
   for (const b of m.economie.boutiques as Boutique[]) if (b.etalDuJoueur) brancherEtalDuJoueur(b, m.joueur);
   for (const b of m.economie.boutiques as Boutique[]) if (b.proprio) { const h = b.proprio; Object.defineProperty(b, 'caisse', { get: () => h.fiche.bourse, set: (v: number) => { h.fiche.bourse = v; }, enumerable: true }); }
   brancherLesTresors(m.economie);
+  if (sansNobles) for (const f of [...m.habitants.filter((h) => estDeLaCour(h.p) || h.p.role === 'intendant').map((h) => h.fiche), ...(m.joueur.place && estDeLaCour(m.joueur.place.place) ? [m.joueur.fiche] : [])]) ajouterTrait(f.traits, 'noble');
   return m;
 }

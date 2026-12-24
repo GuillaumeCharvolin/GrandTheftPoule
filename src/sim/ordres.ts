@@ -1,15 +1,15 @@
 // Le joueur dans un rôle de chef (décidé : « il le fait lui-même, dans le monde » ; « s'il ne fait rien, rien ne le fait à sa place »).
 // Ses décisions se prennent en allant voir quelqu'un : roi, il parle à son capitaine (la guerre, la paix, les raids), à son intendant
 // (l'impôt, les chantiers), à un banni (le pardon) ; capitaine, il parle à ses gardes (les raids).
-import { estCapitaine, estRoi, estGarde, estNoble, estBandit, estChef } from './capacites';
+import { estCapitaine, estRoi, estGarde, estBandit, estChef } from './capacites';
 import { CAMPS_DE_LA_CARTE, nomDuCamp } from './lieux';
 import type { Habitant } from './habitants';
 import type { Monde } from './monde';
 import { enGuerre, declarer, partir, troupePossible, proposerLaPaix, royaumeDeLaPoule, roiDe, treveJusqua, usureDe, gardesDe, ROYAUMES_EN_GUERRE, type But } from './guerre';
-import { batir, projetsDuRoi } from './societe/pouvoir';
-import { quiChoisit, seRemplace } from './societe/places';
+import { batir, fermerUnePlace, joursDePaie, ouvrirUnePlace, projetsDuRoi } from './societe/pouvoir';
+import { candidatsPour, quiChoisit, seRemplace } from './societe/places';
 import { ageDe, annonces, choisitLeJoueur, choisitSeul, donnerPlaceAuJoueur, perdreSaPlace, personne, prendrePlace } from './societe';
-import { type Annonce, CHOIX, NOMS_ROLES, noter as noterSociete } from './societe/commun';
+import { type Annonce, CHOIX, NOMS_ROLES, noter as noterSociete, type Place } from './societe/commun';
 import { acte, avisDe } from './relations';
 import { armurerieDe } from './economie';
 import { compter } from './objets';
@@ -74,15 +74,23 @@ export function ordresPour(m: Monde, h: Habitant): Ordres[] {
     const taux = (t: number | undefined, nom: string): Ordre => ({ texte: `${nom}${t !== undefined ? ` : ${Math.round(t * 100)} %` : ` (aujourd'hui ${Math.round(auto * 100)} %)`}${actuel === t ? ' ✓' : ''}`, raison: null,
       faire: () => { soc.impotDuRoi ??= {}; if (t === undefined) delete soc.impotDuRoi[r]; else soc.impotDuRoi[r] = t; return `L'impôt de la semaine : ${t === undefined ? 'selon la richesse du royaume' : `${Math.round(t * 100)} %`}.`; } });
     res.push({ texte: "📜 L'impôt", choix: [taux(0, 'Pas d\'impôt'), taux(0.15, 'Bas'), taux(undefined, 'Selon la richesse du peuple'), taux(0.4, 'Haut')] });
+    // Le nombre de gardes et de chevaliers (décidé, 24/12 : le roi en décide).
+    const J = joursDePaie(soc, m.economie, r), n = (x: string) => soc.places.filter((p) => p.role === x && p.royaume === r && !p.fermee);
+    res.push({ texte: '👥 Les gardes et les chevaliers', choix: (['garde', 'chevalier'] as const).flatMap((role): Ordre[] => {
+      const l = n(role), vides = l.filter((p) => !p.titulaire).length, combien = `${l.length} ${l.length > 1 ? 'places' : 'place'}${vides ? `, dont ${vides} à prendre` : ''}`;
+      return [{ texte: `Ouvrir une place de ${role} (${combien} · le trésor a ${Math.floor(J)} jours de paie)`, raison: null, faire: () => { ouvrirUnePlace(soc, m.horloge, r, role, 'le roi (toi)'); return role === 'garde' ? 'Une place de garde de plus : ton capitaine la donnera à la louée.' : 'Une place de chevalier de plus : va trouver un noble et donne-la-lui.'; } },
+        { texte: `Fermer une place de ${role}${vides ? ' (une vide)' : ' (celle du moins bien vu)'}`, raison: l.length ? null : 'il n’y en a plus', faire: () => fermerUnePlace(soc, m.habitants, m.economie, m.horloge, r, role, 'le roi (toi)') ?? 'Ils viennent d’arriver : laisse-leur quelques jours.' }];
+    }) });
     res.push({ texte: '🏗 Bâtir', choix: projetsDuRoi(soc, m.habitants, m.economie, m.horloge, r).map((p): Ordre => ({
       texte: `${p.c.nom[0].toUpperCase()}${p.c.nom.slice(1)} (${p.budget} œufs d'or : ${p.pourquoi})`, raison: m.economie.tresors[r] < p.budget ? `le trésor n'a que ${m.economie.tresors[r]} œufs d'or` : null,
       faire: () => { batir(soc, m.economie, m.horloge, r, p, 'le roi (toi)'); return `Le chantier s'ouvre : ${p.c.nom}. Il embauchera des journaliers à la louée.`; } })) });
   }
   // Celui qui choisit pour une place, c'est le joueur (capitaine, roi, tavernier…) : il va trouver quelqu'un et lui donne la place (décidé).
-  // (Le capitaine se choisit parmi les gardes : sa place ne s'annonce pas.)
-  const aDonner = [...annonces(soc, r, jour), ...soc.places.filter((p) => !p.titulaire && p.royaume === r && CHOIX[p.role]?.parmi === h.p.role).map((p): Annonce => ({ sorte: 'place', royaume: r, prix: 0, place: p, texte: NOMS_ROLES[p.role] }))]
+  // (Ce qui se choisit parmi les siens, gardes ou nobles, ne s'annonce pas : la même règle que les nominations.)
+  const nommable = (p: Place) => !p.titulaire && !p.fermee && p.royaume === r && !!CHOIX[p.role]?.parmi && !CHOIX[p.role].vote && choisitLeJoueur(soc, p) && candidatsPour(soc, m.habitants, m.horloge, p).includes(h);
+  const aDonner = [...annonces(soc, r, jour), ...soc.places.filter(nommable).map((p): Annonce => ({ sorte: 'place', royaume: r, prix: 0, place: p, texte: NOMS_ROLES[p.role] }))]
     .filter((x) => x.sorte === 'place' && x.place && choisitLeJoueur(soc, x.place));
-  const peutLAvoir = (x: Annonce) => (CHOIX[x.place!.role]?.parmi ? true : x.place!.role === 'chevalier' ? !estNoble(h.p) && ageDe(h, m.horloge) >= REGLAGES.vie.ageAdulte : candidat);
+  const peutLAvoir = (x: Annonce) => (CHOIX[x.place!.role]?.parmi ? true : candidat);
   const candidat = h.p.role === 'journalier' && ageDe(h, m.horloge) >= REGLAGES.vie.ageAdulte && present(h, m.horloge.t);
   if (aDonner.some(peutLAvoir))
     res.push({ texte: '📋 Lui donner une place', choix: aDonner.filter(peutLAvoir).map((x): Ordre => {

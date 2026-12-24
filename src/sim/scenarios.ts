@@ -8,7 +8,7 @@ import { petiteCommande, prendreCommandeJoueur } from './ardoise';
 import { quiChoisit } from './societe/places';
 import { empechement, lireArdoise, livrerJoueur, moi, prendreSurArdoise, reperesDuRole } from './joueur';
 import { annonces } from './societe';
-import { estBandit, estCapitaine, estChef, estGarde, estRoi, metierLibre } from './capacites';
+import { estBandit, estCapitaine, estChef, estGarde, estNoble, estRoi, metierLibre } from './capacites';
 import { armurerieDe, idDuTresor } from './economie';
 import { idDuRoi, declarer, partir, roiDe } from './guerre';
 import type { Habitant } from './habitants';
@@ -277,24 +277,59 @@ export const SCENARIOS: Scenario[] = [
     } },
   },
   {
-    id: 'remplacer', titre: "Prendre la place de l'intendant : le roi te préfère", systeme: 'societe.md',
+    id: 'remplacer', titre: "Devenir intendant : le roi te préfère, parmi les nobles", systeme: 'societe.md',
     observer: [
-      "Le roi des plaines t'apprécie beaucoup. C'est la louée, tu es à la taverne.",
-      "E : l'ardoise montre aussi les places tenues : « l'intendance, tenue par … ». Le roi te préfère nettement : tu peux la prendre ; l'ancien la perd, et en veut au roi.",
-      "Si le roi ne t'appréciait pas assez, l'ardoise te le dirait. La même règle vaut pour la garde (le capitaine choisit) et tous les métiers (le tavernier choisit), et contre toi : on peut te remplacer aussi.",
+      "Tu es chevalier des plaines (donc noble), en pleine nuit, et le roi t'apprécie bien plus que son intendante.",
+      "Attends 5 h (N) : le roi choisit son intendant parmi les nobles, et peut le remplacer par un autre qu'il préfère nettement. L'ancienne redevient journalière, et lui en veut (le carnet, « Les gens »).",
+      "Elle reste noble : le roi peut la reprendre comme chevalière, dans la place que tu laisses.",
     ],
     preparer: (m) => {
-      jusqua(m, 2, 7.1);
+      jusqua(m, 6, 23);
       const roi = roiDe(m, 'plaines')!, tav = m.societe.placeur.taverne('plaines')!;
+      donnerPlaceAuJoueur(m.societe, placeDeChevalier(m.societe, 'plaines'), 'la cour (plaines), chevalier');
       for (const sorte of ['livrer', 'donner', 'service'] as const) acte(m.societe.relations, personne(roi), moi(m), 60, 'tu lui as rendu de grands services', sorte);
+      const int = vivant(m, (h) => h.p.role === 'intendant' && h.p.royaume === 'plaines')!;
+      acte(m.societe.relations, personne(roi), personne(int), -60, 'le scénario');
       aCote(m, { x: tav.porte[0], y: tav.porte[1] });
-      return vivant(m, (h) => h.p.role === 'intendant' && h.p.royaume === 'plaines')!.p.id;
+      return int.p.id;
     },
-    promet: { quoi: "tu deviens l'intendant, l'ancien redevient journalier", heures: 1, vrai: (m, id) => {
-      const a = lireArdoise(m, 'plaines').annonces.find((y) => y.tenue && y.place!.role === 'intendant');
-      if (a) prendreSurArdoise(m, a);
-      return m.joueur.place?.place.role === 'intendant' && m.habitants.find((h) => h.p.id === id)!.p.role === 'journalier';
-    } },
+    promet: { quoi: "à 5 h, tu deviens l'intendant, l'ancienne perd sa place", heures: 8, vrai: (m, id) => m.joueur.place?.place.role === 'intendant' && m.habitants.find((h) => h.p.id === id)!.p.role !== 'intendant' },
+  },
+  {
+    id: 'cour-eteinte', titre: "Plus un noble : le village élit le roi", systeme: 'poule-cour.md',
+    observer: [
+      "En pleine nuit, dans les plaines : le roi, les chevaliers, l'intendante et le capitaine sont morts. Tu es fermier, et les gens de métier t'apprécient.",
+      "Attends 5 h (N) : sans cour, c'est le village qui vote (les gens de métier). L'élu est anobli, puis il se choisit un intendant et un capitaine.",
+      "Tu as de bonnes chances d'être élu. Si c'est toi : va trouver quelqu'un pour l'intendance, et un garde pour être capitaine.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 23);
+      const ici = m.habitants.filter((h) => !h.fiche.mort && h.p.royaume === 'plaines'), pl = m.societe.places.find((p) => p.role === 'roi' && p.royaume === 'plaines')!;
+      for (const h of ici) if (estNoble(h.fiche) || estCapitaine(h.p)) { h.fiche.mort = true; h.vie.cause = 'violence'; }
+      const champ = m.societe.places.find((p) => p.role === 'fermier' && p.royaume === 'plaines' && p.titulaire)!;
+      quitterSaPlace(m.societe, m.habitants, m.economie, m.horloge, m.habitants.find((h) => h.p.id === champ.titulaire)!, 'le scénario');
+      donnerPlaceAuJoueur(m.societe, champ);
+      for (const h of ici) if (!h.fiche.mort) for (let k = 0; k < 3; k++) acte(m.societe.relations, personne(h), moi(m), 60, 'le scénario');
+      const tav = m.societe.placeur.taverne('plaines')!;
+      aCote(m, { x: tav.porte[0], y: tav.porte[1] });
+      return pl;
+    },
+    promet: { quoi: 'à 5 h, le village a élu un roi', heures: 8, vrai: (_m, pl) => pl.titulaire !== null },
+  },
+  {
+    id: 'roi-nombre', titre: 'Roi : combien de gardes et de chevaliers ?', systeme: 'pouvoir.md',
+    observer: [
+      "Tu es roi des plaines, à côté de ton intendante. E : parle-lui, « 👥 Les gardes et les chevaliers ».",
+      "Tu vois pour combien de jours de paie ton trésor a de quoi. Ouvre une place de garde (ton capitaine la donnera à la louée), ou de chevalier (va trouver un noble) ; ou fermes-en une : une vide, sinon celle du moins bien vu.",
+      "Les autres rois le font chaque matin, à 8 h, selon leur trésor : si leurs gens ne sont plus payés, ils ferment ; avec 3 jours de paie d'avance, ils ouvrent.",
+    ],
+    preparer: (m) => {
+      jusqua(m, 1, 11);
+      devenir(m, 'roi', 'plaines');
+      const int = vivant(m, (h) => h.p.role === 'intendant' && h.p.royaume === 'plaines')!;
+      aCote(m, int);
+    },
+    promet: { quoi: "l'intendante propose d'ouvrir et de fermer des places", heures: 1, vrai: (m) => { const int = vivant(m, (h) => h.p.role === 'intendant' && h.p.royaume === 'plaines')!; return ordresPour(m, int).some((o) => o.texte.includes('Les gardes et les chevaliers')); } },
   },
   {
     id: 'remplacer-metier', titre: 'Prendre un métier déjà pris : les taverniers te préfèrent', systeme: 'societe.md',
@@ -364,7 +399,7 @@ export const SCENARIOS: Scenario[] = [
     id: 'vote-roi', titre: 'À la mort du roi, la cour vote', systeme: 'poule-cour.md',
     observer: [
       "Tu es chevalier des plaines, en pleine nuit : le roi vient de mourir, et la cour t'apprécie beaucoup.",
-      "Attends 5 h (N) : la cour vote. Chacun compte par ses traits, ce que les nobles pensent de lui, et un peu de hasard ; la fille du roi, Isaure, et sa femme, Béatrix, ont un avantage, pas un droit.",
+      "Attends 5 h (N) : la cour vote. Votent les nobles, les chevaliers et l'intendant. Chacun compte par ses traits, ce qu'ils pensent de lui, et un peu de hasard ; seuls les nobles peuvent être élus ; la fille du roi, Isaure, et sa femme, Béatrix (nobles aussi), ont un avantage, pas un droit.",
       "Le lendemain, parle à l'intendant : dans ton carnet (K), « Le savoir » dit qui règne.",
     ],
     preparer: (m) => {

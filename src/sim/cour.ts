@@ -1,8 +1,8 @@
-// La cour : les hauts faits, l'adoubement (décidé : un haut fait et l'appréciation du roi), le mariage, et les chemins
-// vers le trône : à la mort du roi, la cour vote (décidé, 24/12 : `nominations`, societe/places.ts) parmi les chevaliers et la famille du roi
-// mort, qui a un avantage. On y vient donc par l'adoubement, le mariage, ou la force (un meurtre vu, c'est le bannissement) ; un roi capturé
+// La cour : les hauts faits, l'adoubement (décidé : un haut fait et l'appréciation du roi ; il anoblit), le mariage, et les chemins
+// vers le trône : à la mort du roi, la cour vote (décidé, 24/12 : `nominations`, societe/places.ts) parmi les nobles ; la famille du roi
+// mort a un avantage. On y vient donc par l'adoubement, ou la force (un meurtre vu, c'est le bannissement) ; un roi capturé
 // pendant un raid perd sa couronne (`guerre.ts`).
-import { estNoble, estRoi } from './capacites';
+import { estDeLaCour, estNoble, estRoi } from './capacites';
 import { moi } from './joueur';
 import { pronom } from './mots';
 import { nom, type Habitant } from './habitants';
@@ -16,14 +16,14 @@ import { emmenager } from './societe/commun';
 /** Ce qui manque pour être adoubé par ce roi (ou rien). */
 export function adoubementImpossible(m: Monde, roi: Habitant): string | null {
   const j = m.joueur;
-  if (j.place?.place && estNoble(j.place.place)) return 'tu es déjà de la noblesse';
-  if (!j.fiche.hautsFaits.length) return 'il faut un haut fait (retrouver la poule, vaincre un chef de bande)';
+  if (j.place?.place && estDeLaCour(j.place.place)) return 'tu es déjà de la cour';
+  if (!j.fiche.hautsFaits.length && !estNoble(j.fiche)) return 'il faut un haut fait (retrouver la poule, vaincre un chef de bande)';
   if (avisDe(m.societe.relations, roi.p.id, 'joueur') < REGLAGES.relations.paliers.ami) return 'le roi ne t’apprécie pas assez';
   if ((j.fiche.etoiles[roi.p.royaume] ?? 0) > 0) return 'tu es recherché dans ce royaume';
   return null;
 }
 
-/** L'adoubement : le roi fait du joueur un chevalier (une place de chevalier libre, sinon une nouvelle). */
+/** L'adoubement : le roi anoblit le joueur et en fait un chevalier (une place de chevalier libre, sinon une nouvelle). */
 export function adouber(m: Monde, roi: Habitant): string {
   const non = adoubementImpossible(m, roi);
   if (non) return `Impossible : ${non}.`;
@@ -32,7 +32,7 @@ export function adouber(m: Monde, roi: Habitant): string {
   donnerPlaceAuJoueur(soc, pl, `la cour (${r}), chevalier`);
   acte(soc.relations, personne(roi), moi(m), 10, 'il t’a adoubé');
   noter(m, `le roi ${roi.p.prenom} (${r}) adoube le naufragé : chevalier`);
-  return `Le roi ${roi.p.prenom} t'adoube : tu es chevalier (${r}). Quand le roi mourra, la cour votera : fais-toi apprécier d'elle.`;
+  return `Le roi ${roi.p.prenom} t'adoube : tu es noble, et chevalier (${r}). Quand le roi mourra, la cour votera : fais-toi apprécier d'elle.`;
 }
 
 /** Ce qui empêche le mariage (ou rien) : deux personnes seules qui s'aiment beaucoup, et une maison (décidé : la famille suit la maison). */
@@ -42,7 +42,7 @@ export function mariageImpossible(m: Monde, h: Habitant): string | null {
   if (h.fiche.conjoint) return 'cette personne est déjà en couple';
   if ((m.horloge.t / REGLAGES.dureeJournee - h.vie.naissance) / REGLAGES.vie.anneeEnJours < REGLAGES.vie.ageCouple) return 'trop jeune';
   if (avisDe(m.societe.relations, h.p.id, 'joueur') < S) return `${h.p.prenom} ne t'aime pas assez`;
-  if (!maisonA(m.societe, 'joueur') && !maisonA(m.societe, h.p.id) && !(estNoble(h.p))) return 'il faut une maison (à l’un des deux)';
+  if (!maisonA(m.societe, 'joueur') && !maisonA(m.societe, h.p.id) && !(estDeLaCour(h.p))) return 'il faut une maison (à l’un des deux)';
   return null;
 }
 export function marier(m: Monde, h: Habitant): string {
@@ -57,7 +57,7 @@ export function marier(m: Monde, h: Habitant): string {
   acte(m.societe.relations, personne(h), moi(m), 20, 'vous êtes mariés', 'couple');
   const royal = estRoi(h.p) || m.habitants.some((x) => estRoi(x.p) && h.p.parents?.includes(x.p.id));
   noter(m, `le naufragé épouse ${nom(h)}${royal ? ' : il entre dans la famille royale' : ''}`);
-  return `Tu épouses ${nom(h)}${chezToi ? ` : ${pronom(h.p)} vient vivre chez toi (${mj!.nom})` : ` : tu es chez toi chez ${pronom(h.p) === 'elle' ? 'elle' : 'lui'} aussi`}.${royal ? ` Tu entres dans la famille royale (${h.p.royaume}) : si ${pronom(h.p)} règne et meurt, tu auras un avantage quand la cour votera.` : ''}`;
+  return `Tu épouses ${nom(h)}${chezToi ? ` : ${pronom(h.p)} vient vivre chez toi (${mj!.nom})` : ` : tu es chez toi chez ${pronom(h.p) === 'elle' ? 'elle' : 'lui'} aussi`}.${royal ? ` Tu entres dans la famille royale (${h.p.royaume}) : si ${pronom(h.p)} règne et meurt, tu auras un avantage quand la cour votera${estNoble(m.joueur.fiche) ? '' : ', si tu es noble (le mariage n’anoblit pas)'}.` : ''}`;
 }
 
 /** Vaincre un chef de bande (un haut fait). */

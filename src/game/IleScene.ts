@@ -1,5 +1,5 @@
 // La scène du monde : l'île dessinée par morceaux, le joueur, la caméra.
-import { estGarde, estNoble, estBandit } from '../sim/capacites';
+import { estGarde, estDeLaCour, estBandit } from '../sim/capacites';
 import Phaser from 'phaser';
 import type { Habitant } from '../sim/habitants';
 import { annoncer, avancer, creerMonde, interrompre, joueurPeutAgir, unPas, type Monde } from '../sim/monde';
@@ -212,7 +212,7 @@ export class IleScene extends Phaser.Scene {
     g.fillStyle(0x000000, 0.22).fillEllipse(2, r * 0.9, r * 2, r);
     g.fillStyle(c).fillCircle(0, 0, r).lineStyle(2, 0x2b2116).strokeCircle(0, 0, r);
     if (estGarde(h.p)) g.lineStyle(3, 0x9aa1a8).strokeCircle(0, 0, r * 0.62);
-    if (estNoble(h.p)) g.fillStyle(0xd4a72c).fillTriangle(-r * 0.5, -r * 0.2, r * 0.5, -r * 0.2, 0, -r * 0.85);
+    if (estDeLaCour(h.p)) g.fillStyle(0xd4a72c).fillTriangle(-r * 0.5, -r * 0.2, r * 0.5, -r * 0.2, 0, -r * 0.85);
     g.setScale(ageDe(h, this.monde.horloge) < 18 ? 0.8 : 1);
   }
 

@@ -91,7 +91,7 @@ export function retours(m: Monde): void {
     // Celui que la misère a amené revient vite (de quoi tenir quelques nuits, ou après quelques semaines) ; le bandit de toujours, seulement riche.
     const venuParMisere = h.vie.bandeDepuis !== undefined;
     if (venuParMisere ? h.fiche.bourse < B.retour && jour - h.vie.bandeDepuis! < B.retourApres : h.fiche.bourse < B.retourRiche) continue;
-    const r = ROYAUMES_DE_LA_CARTE.find((x) => !(h.fiche.etoiles[x] > 0) && annonces(soc, x, jour).some((an) => an.sorte === 'place' && !an.condition && !an.exige));
+    const r = ROYAUMES_DE_LA_CARTE.find((x) => !(h.fiche.etoiles[x] > 0) && annonces(soc, x, jour).some((an) => an.sorte === 'place' && !an.exige));
     if (!r) continue;
     h.p.royaume = r as Habitant['p']['royaume']; h.p.maison = TAVERNES[r];
     soc.stats.retours++;

@@ -1,6 +1,6 @@
 // L'audit (après les tests de la V2 : « vérifie que tout ce qui a été codé fonctionne bien ») : ce qui doit toujours être vrai,
 // sur une île qui vit avec une guerre ; et les liens entre les mécaniques autour du joueur.
-import { estGarde, estNoble, estRoi } from '../src/sim/capacites';
+import { estGarde, estDeLaCour, estRoi } from '../src/sim/capacites';
 import { lent } from './lent';
 import { expect, it } from 'vitest';
 import { creerMonde, interrompre, unPas, avancer, type Monde } from '../src/sim/monde';
@@ -121,7 +121,7 @@ it('le joueur roi capturé dans un raid perd sa couronne ; frapper un ennemi en 
   // (Et il retourne d'où il vient : posé à côté, il restait pris dans un mur, et la troupe attendait son chef.)
   g.vie.reaction = null; [g.x, g.y] = chezLui; g.chemin = [];
   // (La défense peut repousser la troupe — sa chance : ce n'est pas ce qu'on vérifie ici, on l'affaiblit.)
-  for (const h of m.habitants) if ((estGarde(h.p) || estNoble(h.p)) && h.p.royaume === 'plaines') h.fiche.pv = 1;
+  for (const h of m.habitants) if ((estGarde(h.p) || estDeLaCour(h.p)) && h.p.royaume === 'plaines') h.fiche.pv = 1;
   // Un raid pour capturer le roi (le joueur) : la troupe vient à lui et le prend.
   expect(partir(m, 'montagnes', 'plaines', 'roi')).toBeNull();
   for (let k = 0; k < 2400 && !m.joueur.fiche.prisonnier && !m.joueur.fiche.mort; k++) { avancer(m, 0.25, 0, 0); if (k % 200 === 0) await respirer(); }
@@ -189,7 +189,7 @@ it('le joueur garde : ses heures à son poste comptent, il prend sa part au tré
 it("la tombe : ce qu'un mort portait reste là ; son héritier vient le chercher", async () => {
   const m = creerMonde(), soc = m.societe;
   while (m.horloge.t < D * 0.45) { unPas(m, 1); if (Math.floor(m.horloge.t) % 60 === 0) await respirer(); }
-  const h = m.habitants.find((x) => !x.fiche.mort && x.fiche.conjoint && x.fiche.bourse > 20 && !estNoble(x.p))!;
+  const h = m.habitants.find((x) => !x.fiche.mort && x.fiche.conjoint && x.fiche.bourse > 20 && !estDeLaCour(x.p))!;
   const conj = m.habitants.find((x) => x.p.id === h.fiche.conjoint)!;
   const b0 = h.fiche.bourse, c0 = conj.fiche.bourse;
   h.fiche.mort = true; h.vie.cause = 'violence';

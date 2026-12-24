@@ -1,7 +1,7 @@
 // Où aller ensuite (le carnet, page « Moi », déc. 2026 : « la page Moi n'est pas claire du tout ») : deux ou trois prochaines étapes
 // concrètes, tirées de l'état du joueur, chacune avec ce qu'il faut faire. Ce n'est pas un manuel : ce sont les règles du jeu,
 // appliquées à sa situation (ce qui presse d'abord : être recherché, la faim, la fatigue ; puis gagner sa vie, se loger, monter).
-import { estNoble } from './capacites';
+import { estNoble, estDeLaCour } from './capacites';
 import type { Monde } from './monde';
 import { annonces, maisonA, portesDuJoueur } from './societe';
 import { coutDAgrandir, peutGrandir } from './societe/pouvoir';
@@ -51,7 +51,7 @@ export function prochainesEtapes(m: Monde, n = 3): Etape[] {
   // Monter.
   const pl = j.place?.place;
   if (pl?.role === 'garde') E.push({ titre: 'Devenir capitaine', comment: 'le roi le choisit parmi ses gardes, quand la place est libre ou s’il en préfère nettement un autre : fais-toi apprécier de lui.' });
-  if (!(pl && estNoble(pl))) E.push({ titre: 'Entrer à la cour', comment: f.hautsFaits.length ? 'tu as un haut fait : parle à un roi qui t’apprécie, et demande-lui de t’adouber.' : 'il faut un haut fait (rendre la poule à son roi, vaincre un chef de bande), puis qu’un roi t’apprécie assez pour t’adouber.' });
-  else if (pl?.role === 'chevalier') E.push({ titre: 'Le trône', comment: 'à la mort du roi, la cour vote parmi ses chevaliers et sa famille : fais-toi apprécier des nobles. Avoir épousé le roi ou la reine est un avantage. (Un meurtre vu, c’est le bannissement.)' });
+  if (!(pl && estDeLaCour(pl))) E.push({ titre: 'Entrer à la cour', comment: f.hautsFaits.length || estNoble(f) ? 'tu peux y entrer : parle à un roi qui t’apprécie, et demande-lui de t’adouber.' : 'il faut un haut fait (rendre la poule à son roi, vaincre un chef de bande), puis qu’un roi t’apprécie assez pour t’adouber.' });
+  else if (pl?.role === 'chevalier') E.push({ titre: 'Le trône', comment: 'à la mort du roi, les nobles, les chevaliers et l’intendant votent, et choisissent un noble (tu l’es) : fais-toi apprécier d’eux. Avoir épousé le roi ou la reine est un avantage. En attendant, le roi peut te prendre comme intendant s’il te préfère nettement. (Un meurtre vu, c’est le bannissement.)' });
   return E.slice(0, n);
 }

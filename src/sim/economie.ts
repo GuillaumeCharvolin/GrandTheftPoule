@@ -346,6 +346,7 @@ export const partsDe = (b: Boutique): number => b.tenanciers.reduce((s, x) => s 
 /** La part de la caisse qui revient à quelqu'un pour ses heures (la boutique garde de quoi racheter). */
 export function partDe(b: Boutique, qui: string): number {
   const total = partsDe(b), mes = b.heures?.[qui] ?? 0;
+  if (!mes) return 0; // (sans plafond à l'heure, « infini × 0 » rendait NaN : trouvé le 24/12)
   const part = total > 0 ? (Math.max(0, b.caisse - (b.garde ?? E.reserveBoutique)) * mes) / total : 0;
   return Math.floor(Math.min(part, (b.parHeure ?? Infinity) * mes) + 1e-6);
 }

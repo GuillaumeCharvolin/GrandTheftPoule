@@ -37,8 +37,8 @@ const royaumeIci = (b: Bot): string => endroit(b.m.joueur.x, b.m.joueur.y).royau
 const ALAMAIN = (b: Bot) => endroitsALaMain(b.m.terrain, b.m.navigation);
 
 /** À la louée (7 h-8 h, à la taverne) : prendre ce que `veut` accepte (une place, une maison), sinon une commande faisable à la main. */
-export function louee(b: Bot, veut: (a: Annonce) => boolean = () => false): void {
-  const m = b.m, r = royaumeIci(b), tav = m.terrain.batiments.find((x) => x.ref === taverneDe(r));
+export function louee(b: Bot, veut: (a: Annonce) => boolean = () => false, r = royaumeIci(b)): void {
+  const m = b.m, tav = m.terrain.batiments.find((x) => x.ref === taverneDe(r));
   if (!tav || !b.aller(tav.porte, 0.4, `à la louée (${r})`)) return;
   if (b.heure < 7) b.attendreJusqua(7.02);
   const { commandes, annonces } = lireArdoise(m, r);
@@ -108,10 +108,10 @@ function quoiRecolter(b: Bot): IdObjet {
 }
 
 /** Gagner sa vie sans place : la louée, sa commande, récolter et vendre. */
-export function gagnerSaVie(b: Bot, veut: (a: Annonce) => boolean = () => false): void {
+export function gagnerSaVie(b: Bot, veut: (a: Annonce) => boolean = () => false, r = royaumeIci(b)): void {
   const m = b.m, h = b.heure, c = commandesDuJoueur(m)[0];
   // (La louée, s'il n'a pas de commande, ou s'il cherche une place ou une maison qu'il peut payer.)
-  if (h >= 5 && h < 8 && b.jourLouee !== b.jour && (!c || lireArdoise(m, royaumeIci(b)).annonces.some((a) => veut(a) && !empechement(m, a, false)))) { b.jourLouee = b.jour; louee(b, veut); if (b.heure < 8 && !commandesDuJoueur(m).length) b.attendreJusqua(8); return; }
+  if (h >= 5 && h < 8 && b.jourLouee !== b.jour && (!c || lireArdoise(m, r).annonces.some((a) => veut(a) && !empechement(m, a, false)))) { b.jourLouee = b.jour; louee(b, veut, r); if (b.heure < 8 && !commandesDuJoueur(m).length) b.attendreJusqua(8); return; }
   if (c && h < 18) {
     const a = compter(m.joueur.fiche.sac, c.objet);
     if (a < c.n) recolter(b, c.objet); else livrer(b, c);
@@ -179,6 +179,18 @@ function seFaireApprecier(b: Bot, h: Habitant, don = 20): void {
   b.noter('geste', `je parle à ${h.p.prenom} (son avis sur moi : ${Math.round(avisDe(b.m.societe.relations, h.p.id, 'joueur'))})`);
 }
 
+/** Lui tenir compagnie (rester à côté de lui : on apprend à se connaître, heure après heure). */
+function tenirCompagnie(b: Bot, h: Habitant, heures: number): void {
+  for (let k = 0; k < heures * 2 && b.heure < 18 && b.heure >= 8; k++) { if (b.interrompu() || !approcher(b, h, false, `tenir compagnie à ${h.p.prenom}`)) return; b.attendreUnPeu(0.5); }
+}
+/** Obtenir une place que quelqu'un donne (la garde : le capitaine ; l'intendance : le roi) : gagner de quoi lui faire un cadeau, aller le voir une
+ *  fois par jour, et se présenter chaque matin à la louée des plaines (une place libre, ou celle de quelqu'un qu'il aime moins). */
+function sePresenter(b: Bot, role: string, estLui: (p: Habitant['p']) => boolean): void {
+  const h = b.heure, lui = b.m.habitants.find((x) => !x.fiche.mort && estLui(x.p) && x.p.royaume === 'plaines');
+  if (lui && h >= 9 && h < 18 && b.jourParle !== b.jour && b.m.joueur.fiche.bourse > 45) { b.jourParle = b.jour; seFaireApprecier(b, lui); tenirCompagnie(b, lui, 4); return; }
+  gagnerSaVie(b, (a) => a.sorte === 'place' && a.place?.role === role, 'plaines');
+}
+
 // ─── Les routes ───
 const BOUTIQUES = ['meunier', 'herboriste', 'tisserand', 'outilleur', 'armurier', 'tavernier'];
 
@@ -214,9 +226,12 @@ export const ROUTES: Record<string, () => Route> = {
         if (compter(j.fiche.sac, 'arme') === 0) b.attendreUnPeu(1);
         return;
       }
-      if (j.place?.place && estGarde(j.place.place)) { if (h >= 7.5 && h < REGLAGES.journee.finTravail) aSonPoste(b, REGLAGES.journee.finTravail); else { vendreTout(b); b.attendreUnPeu(1); } return; }
+      if (j.place?.place && estGarde(j.place.place)) { if (h >= 7.5 && h < REGLAGES.journee.finTravail) aSonPoste(b, REGLAGES.journee.finTravail); else if (h >= 18 && h < 21 && b.jourParle !== b.jour && j.fiche.bourse > 45) {
+        // (Le roi choisit son capitaine parmi ses gardes : se faire apprécier de lui.)
+        b.jourParle = b.jour; const roi = b.m.habitants.find((x) => !x.fiche.mort && estRoi(x.p) && x.p.royaume === j.place!.place.royaume); if (roi) { seFaireApprecier(b, roi); if (roi && approcher(b, roi)) b.attendreUnPeu(1); }
+      } else { vendreTout(b); b.attendreUnPeu(1); } return; }
       if (compter(j.fiche.sac, 'arme') === 0 && j.fiche.bourse >= prixLePlusBas(b, 'arme') && h >= 8 && h < 17) { acheter(b, 'arme'); return; }
-      gagnerSaVie(b, (a) => a.sorte === 'place' && a.place?.role === 'garde');
+      sePresenter(b, 'garde', estCapitaine);
     },
   }),
 
@@ -245,6 +260,16 @@ export const ROUTES: Record<string, () => Route> = {
       if (h >= 18 && h < 19) { if (b.aller(r.point, 0.3, 'prendre ma part')) { const p = deReserve(m, r).part; if (p?.oeufs()) { b.noter('geste', b.dit(p.prendre())); b.etape('sa part du trésor'); } b.attendreUnPeu(1); } if (b.etapes.length >= 4) b.fini = true; return; }
       if (h >= 8 && h < 18) aSonPoste(b, 18); else b.attendreUnPeu(0.5);
     },
+  }),
+
+  intendance: () => ({
+    nom: 'journalier → intendant (se faire choisir)', etapes: ['le roi m’apprécie', 'intendant'],
+    verifier(b) {
+      const roi = b.m.habitants.find((x) => !x.fiche.mort && estRoi(x.p) && x.p.royaume === 'plaines');
+      if (roi && avisDe(b.m.societe.relations, roi.p.id, 'joueur') >= REGLAGES.relations.paliers.ami) b.etape('le roi m’apprécie');
+      if (b.m.joueur.place?.place.role === 'intendant') { b.etape('intendant'); b.fini = true; }
+    },
+    jouer(b) { if (!b.vivre()) sePresenter(b, 'intendant', estRoi); },
   }),
 
   artisan: () => ({
@@ -336,7 +361,7 @@ export const ROUTES: Record<string, () => Route> = {
       if (!roi) { b.noter('gene', 'pas de roi dans les plaines'); b.attendreUnPeu(2); return; }
       if (!(j.place?.place && estNoble(j.place.place))) {
         if (!adoubementImpossible(m, roi)) { if (approcher(b, roi)) b.noter('geste', b.dit(adouber(m, roi))); return; }
-        if (h >= 9 && h < 18 && b.jourParle !== b.jour) { b.jourParle = b.jour; seFaireApprecier(b, roi); return; }
+        if (h >= 9 && h < 18 && b.jourParle !== b.jour && f.bourse > 45) { b.jourParle = b.jour; seFaireApprecier(b, roi); return; }
         gagnerSaVie(b); return;
       }
       // 4. Épouser quelqu'un de la famille royale (l'enfant du roi, sinon un noble), puis attendre la couronne.
@@ -344,9 +369,10 @@ export const ROUTES: Record<string, () => Route> = {
         const cible = m.habitants.filter((x) => !x.fiche.mort && estNoble(x.p) && x.p.royaume === 'plaines' && !x.fiche.conjoint && !estRoi(x.p)).sort((x, y) => Number(!!y.p.parents?.includes(roi.p.id)) - Number(!!x.p.parents?.includes(roi.p.id)))[0];
         if (!cible) { b.noter('gene', 'personne à épouser dans la famille royale'); b.attendreUnPeu(3); return; }
         if (!mariageImpossible(m, cible)) { if (approcher(b, cible)) b.noter('geste', b.dit(marier(m, cible))); return; }
-        if (h >= 9 && h < 18 && b.jourParle !== b.jour) { b.jourParle = b.jour; seFaireApprecier(b, cible, 30); b.noter('geste', `mariage : ${mariageImpossible(m, cible)}`); return; }
+        if (h >= 9 && h < 18 && b.jourParle !== b.jour) { b.jourParle = b.jour; seFaireApprecier(b, cible, 30); b.noter('geste', `mariage : ${mariageImpossible(m, cible)}`); tenirCompagnie(b, cible, 4); return; }
       }
-      b.attendreUnPeu(3);
+      // (Chevalier : siéger à la cour.)
+      if (h >= 8 && h < 18) aSonPoste(b, 18); else b.attendreUnPeu(2);
     },
   }),
 

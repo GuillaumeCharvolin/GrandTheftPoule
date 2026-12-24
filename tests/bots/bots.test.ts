@@ -19,6 +19,6 @@ it.skipIf(!env.BOTS)('les joueurs automatiques jouent leurs routes', async () =>
     const p = await jouer(r, g, jours, respirer, Number(env.BOTS_MINUTES ?? 6));
     parties.push(p);
     console.log(`${r} (île ${g}) : ${p.bot.etapes.map((e) => e.nom).join(' → ') || 'rien'}${p.erreur ? ' — PLANTÉ' : ''}`);
-    fs.writeFileSync('docs/bots/rapport.md', rapport(parties, jours));
+    fs.writeFileSync(env.BOTS_SORTIE ?? 'docs/bots/rapport.md', rapport(parties, jours));
   }
 }, 3_600_000);

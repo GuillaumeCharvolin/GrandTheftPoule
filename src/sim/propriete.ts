@@ -5,7 +5,7 @@
 import type { Monde } from './monde';
 import type { BatimentPose } from './terrain';
 import type { Boutique } from './economie';
-import { estCapitaine, estRoi } from './capacites';
+import { estCapitaine, estRoi, metierLibre } from './capacites';
 import { maisonA } from './societe';
 
 /** Ce que garde le royaume, et qui en a la charge. */
@@ -35,7 +35,8 @@ export const travailleDans = (m: Monde, b: BatimentPose): boolean => { const pl 
 /** La boutique où le joueur travaille (son poste est dans son bâtiment) ; un étal en plein air n'en est pas une. */
 export function saBoutique(m: Monde): Boutique | null {
   const pl = m.joueur.place;
-  if (!pl) return null;
+  // (Un garde posté dans une taverne n'en est pas le collègue : trouvé le 24/12.)
+  if (!pl || !metierLibre(pl.place)) return null;
   for (const b of m.economie.boutiques) {
     if (b.marche || b.proprio || b.etalDuJoueur || b.armurerie) continue;
     const bat = m.terrain.batiments.find((x) => x.ref === b.id);

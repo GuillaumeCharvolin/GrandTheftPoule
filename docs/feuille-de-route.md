@@ -16,6 +16,7 @@
 - ✅ **Plus de grades, seulement des rôles** (fait 24/12 : `docs/jeu/societe.md`). **À voir en jouant** : le vote de la cour, être nommé puis remplacé comme capitaine. **Mesuré** : une place de garde libre se reprend le jour même (avant, elle attendait qu'on monte) : au premier creux des trésors (jours 9 à 11), environ deux fois plus de places changent de mains ; à régler avec l'équilibrage.
 
 ## ③ Devenir n'importe qui (avec une route de joueur automatique pour chacun)
+- **Les postes vérifiés un par un** (24/12) : le travail de chacun marche pour le joueur. **Garde, intendant, capitaine, mariage à la cour** : 3 à 4 jours pour qui parle, offre 20 œufs d'or et tient compagnie 4 h par jour à celui qui choisit (plaines, 2 îles). **Reste : les métiers tenus** ne se libèrent presque pas (12 jours, 3 îles : jamais bûcheron, pêcheur, mineur, tisserand, armurier). Question posée : étendre « être remplacé » à tous les métiers (le tavernier choisit) ? Mesuré : 8 remplacements en 12 jours au lieu de 3, l'île ne change pas autrement.
 - **La guilde** : rien à ajouter pour l'instant (décidé, 24/12) : y payer moins d'impôt suffit (aujourd'hui, au comptoir, on n'en paie aucun).
 - **Tous les marchands choisissent où poser leur étal** (décidé, pas fait).
 - **Les trous entre PNJ et joueur** : les PNJ n'accomplissent pas de hauts faits ; personne n'écrit sur l'ardoise (les chefs : chasser une bande, recruter) ; le carnet ne dit pas qui tient la poule. (Les PNJ ne volent pas : très bien pour l'instant, décidé 24/12.)

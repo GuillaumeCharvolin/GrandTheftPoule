@@ -2,12 +2,16 @@
 import { expect, it } from 'vitest';
 import { avancer, creerMonde, unPas, type Monde } from '../src/sim/monde';
 import { REGLAGES } from '../src/sim/reglages';
-import { ecouter, finEcoute, garderEcoute } from '../src/sim/dialogue';
-import { ouverte } from '../src/sim/economie';
+import { ecouter, finEcoute, garderEcoute, parler } from '../src/sim/dialogue';
+import { ouverte, partDe } from '../src/sim/economie';
+import { saBoutique } from '../src/sim/propriete';
+import { donnerPlaceAuJoueur } from '../src/sim/societe/places';
+import { empechement, lireArdoise, prendreSurArdoise } from '../src/sim/joueur';
+import { dePersonne, poserDans } from '../src/sim/contenants';
 import { ici } from '../src/sim/ici';
 import { ajouter, compter } from '../src/sim/objets';
 import { arreter, saisir } from '../src/sim/loi';
-import { estGarde } from '../src/sim/capacites';
+import { estCapitaine, estGarde } from '../src/sim/capacites';
 import { SCENARIOS } from '../src/sim/scenarios';
 import { tombesDuRoyaume } from '../src/sim/societe/pouvoir';
 
@@ -67,4 +71,24 @@ it('la saisie : l’or et ce qui est en trop, jamais l’essentiel ; la même r�
   int.vie.mission = null; int.vie.reaction = null; int.x = coffre.point[0]; int.y = coffre.point[1]; coffre.vaChercher = int.p.id;
   tombesDuRoyaume(m.societe, m.habitants, m.economie, m.horloge);
   expect(coffre.bourse).toBe(0); expect(int.eco.pour?.tresor_plaines ?? 0).toBeGreaterThanOrEqual(60); expect(coffre.proprietaire).toBe('royaume:plaines');
+});
+
+it('sans une heure travaillée, la part de la caisse est de 0 (pas NaN) ; un garde n’est le collègue d’aucune boutique', () => {
+  const m = creerMonde(), b = m.economie.boutiques.find((x) => x.heures && !x.armurerie)!;
+  b.heures = { [b.tenanciers[0].p.id]: 3 }; b.caisse = 200;
+  expect(partDe(b, 'joueur')).toBe(0);
+  for (const pl of m.societe.places.filter((p) => p.role === 'garde')) { donnerPlaceAuJoueur(m.societe, pl); expect(saBoutique(m)).toBeNull(); }
+});
+
+it('devenir garde des plaines : le capitaine te préfère nettement (parler, donner, lui tenir compagnie), et la louée te donne la place', () => {
+  const m = creerMonde(), j = m.joueur, cap = m.habitants.find((h) => estCapitaine(h.p) && h.p.royaume === 'plaines')!;
+  ajouter(j.fiche.sac, 'arme', 1);
+  const offre = () => lireArdoise(m, 'plaines').annonces.find((a) => a.place?.role === 'garde')!;
+  jusqua(m, 1, 7.1); expect(empechement(m, offre())).toContain('préfère garder');
+  for (let jour = 1; jour <= 3; jour++) {
+    jusqua(m, jour, 10); parler(m, cap); j.fiche.bourse = 20; poserDans(m, dePersonne(m, cap), 'oeufs', 20);
+    for (let k = 0; k < 200; k++) { j.fiche.faim = 90; j.x = cap.x + 0.15; j.y = cap.y; avancer(m, 0.5, 0, 0); }
+  }
+  jusqua(m, 4, 7.1); expect(empechement(m, offre())).toBeNull();
+  prendreSurArdoise(m, offre()); expect(j.place?.place.role).toBe('garde');
 });

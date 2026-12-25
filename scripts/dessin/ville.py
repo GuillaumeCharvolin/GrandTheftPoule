@@ -139,7 +139,8 @@ def sol_ville(W, H, chemin, champ):
 
 # où chacun regarde (0 et 7 de face, 3 et 4 de dos)
 REGARD = {('mineur', 160): 4, ('marchand', 182): 7, ('paysanne', 260): 1, ('capitaine', 214): 6, ('garde', 420): 1, ('garde', 26): 6, ('garde du port', 216): 6, ('bandit', 200): 4, ('paysan', 350): 3, ('garde de la montagne', 236): 6}
-def ville():
+def scene(gens=True):
+    """le sol, puis les objets : (pied, image, position), à poser du fond vers l'avant"""
     W, H = 448, 344; chemin = {(x, y) for x in range(28) for y in (8, 9)} | {(x, y) for x in range(9, 20) for y in range(10, 15)} | {(x, y) for x in (13, 14, 15) for y in range(15, 22)} | {(x, y) for x in range(28) for y in (19, 20)}
     im = sol_ville(W, H, chemin, (318, 208, 400, 262)); objets = []
     def met(piece, x, y): i, ax, sol = piece; objets.append((y, i, (x-ax, y-sol)))
@@ -151,10 +152,12 @@ def ville():
     for k, (x, y) in enumerate(((36, 198), (130, 200), (336, 296), (386, 300), (54, 186))): met(buisson(k), x, y)
     for x, y in ((418, 132), (402, 136), (412, 142), (150, 130), (24, 130)): met(caisse(), x, y)
     met(barriere(7), 316, 206); met(barriere(7), 316, 272)
-    g = lambda n, x, y: met((humain(n, n in ('garde', 'garde du port', 'garde de la montagne', 'forgeron', 'roi', 'mineur') or (n == 'paysan' and y < 200), REGARD.get((n, x), 0)), AXE, PIED), x, y)
+    g = lambda n, x, y: gens and met((humain(n, n in ('garde', 'garde du port', 'garde de la montagne', 'forgeron', 'roi', 'mineur') or (n == 'paysan' and y < 200), REGARD.get((n, x), 0)), AXE, PIED), x, y)
     for a in (('garde', 26, 160), ('garde', 420, 158), ('tavernier', 112, 144), ('forgeron', 372, 146), ('capitaine', 214, 152), ('marchand', 182, 238), ('paysanne', 260, 150), ('mineur', 160, 238), ('roi', 234, 232), ('garde du port', 216, 250), ('paysan', 326, 158), ('bandit', 200, 274), ('paysanne', 96, 322), ('garde de la montagne', 236, 322), ('paysan', 350, 324)): g(*a)
     for x, y, c in ((272, 246, 0), (284, 238, 0), (126, 318, 0), (274, 326, 0), (242, 262, 1)): met(poule(('ffce00', 'e89a00') if c else ('ffffff', 'c8c8c8')), x, y)
-    for y, i, p in sorted(objets, key=lambda o: o[0]):
-        c = Image.new('RGBA', (W, H)); c.paste(i, p); im.alpha_composite(c)
+    return im, sorted(objets, key=lambda o: o[0])
+def ville():
+    im, objets = scene()
+    for y, i, p in objets: c = Image.new('RGBA', im.size); c.paste(i, p); im.alpha_composite(c)
     return im
 if __name__ == '__main__': i = ville(); i.save(os.path.join(ICI, 'essai-ville.png')); print(i.size)

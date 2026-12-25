@@ -5,7 +5,7 @@ description: Dessiner, corriger ou assembler le pixel art de Grand Theft Poule (
 
 # Le pixel art de Grand Theft Poule
 
-**La référence est le style de l'utilisateur**, celui de son jeu HatHome (dépôt public `GuillaumeCharvolin/HatHome`, `HatHome/Image/`, fait avec Alexis Comsis). Aucun pack extérieur. Les pièces : `scripts/dessin/pieces.py` ; les planches : `art/`.
+**La référence est le style de l'utilisateur**, celui de son jeu HatHome (dépôt public `GuillaumeCharvolin/HatHome`, `HatHome/Image/`, fait avec Alexis Comsis). Aucun pack extérieur. Les outils : `scripts/dessin/pieces.py` (l'aplat, les couleurs) et `batir.py` (maisons, château, objets) ; les planches : `art/`.
 
 ## Le style
 - **Contour noir pur**, fermé, autour de chaque pièce.
@@ -14,13 +14,21 @@ description: Dessiner, corriger ou assembler le pixel art de Grand Theft Poule (
 - **Pas de texture** : un mur est un aplat. Le détail vient des pièces posées dessus (fenêtre, poutre, enseigne).
 - Couleurs vives et profondes, prises dans HatHome (table `T` de `pieces.py`).
 - Ombre au sol : un aplat noir transparent, simple.
-- L'échelle : un personnage fait 96 px de haut, une porte 100.
+- **L'échelle : un personnage fait 15 à 19 px de large et 24 de haut** (28 à 32 avec son ombre), une porte 33. C'est la vraie taille de presque tous ses dessins ; affiché x2, il fait 48 px, la taille d'un adulte du jeu. Contour de 1 px. (HatHome était dessiné 4 fois plus grand : la planche 1 ne sert plus que de modèle de style.)
+- **Un bloc** (caisse, étal, puits) = un dessus clair, une face avant sombre, une bande d'ombre droite dessous.
+- **La pierre** = des dalles de largeurs variées, un reflet en L en haut à gauche, des joints sombres mais **pas noirs** ; le noir reste pour le contour.
+- **Petit reflet blanc** sur ce qui est rond ou en verre. De dos, un personnage est plus sombre.
+- Un emblème va sur un mur, jamais sur les tuiles. Une lucarne a son bois autour, sinon elle se noie dans le toit.
+- Une rangée de créneaux se centre entre deux tours : aucun n'est coupé.
 
 ## La boucle de travail
 1. Claude dessine une planche (PNG en taille réelle, fond transparent) ; l'utilisateur la corrige et la renvoie à la même taille.
 2. **Le rose vif `#FF00FF` veut dire** : « c'est faux ici, corrige ».
 3. Au retour, comparer pixel par pixel avec la planche d'origine, dire ce qui a changé, reporter la correction dans **la pièce** (donc partout où elle sert) et écrire la règle ici. La version corrigée devient la source.
 4. Bâtir plus grand avec les pièces corrigées : les lieux uniques naissent de la disposition, pas d'un dessin géant.
+
+## Réduire un dessin agrandi
+Chercher la taille dont l'agrandissement au plus proche voisin redonne le mieux l'image (le facteur n'est pas toujours entier), puis lire la couleur au centre de chaque gros pixel. Jamais de réduction lissée.
 
 ## La perspective : elle se calcule
 - Chaque pièce a un **pied au sol (Y)** et une **hauteur (Z)** ; à l'écran, `y = Y - Z`. Au même endroit de l'écran, le point le plus haut cache l'autre.

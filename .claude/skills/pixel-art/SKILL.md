@@ -46,7 +46,7 @@ Dessiné par l'utilisateur le 25/12 (trois vues : face, face-droite, profil). Il
 - Des épaulettes dorées, un petit insigne sur la poitrine à droite ; une tunique large et droite, sans éclats blancs, trois tons de rouge.
 - Des jambes d'acier avec un genou et un pied plus clair, qui se terminent à plat ; plus de pointes.
 - Le profil est un vrai profil : étroit, un nez, un seul œil, une seule main, une jambe devant l'autre.
-- Pour décliner : les couleurs de l'habit, la peau, les yeux ; le casque se recolore en coupe au bol ; `dore=False` pour les civils. Les vues de dos sont de Claude, à valider.
+- Pour décliner : les couleurs de l'habit, la peau, les yeux ; tête nue = **son visage** (`rendus/visage.png`, 13 × 11, plus petit que le casque : frange, yeux en blocs noirs 3 × 2, ni bouche ni menton, posé sur le col), cheveux et peau recolorés ; `dore=False` pour les civils. Les vues de dos sont de Claude, à valider.
 
 ## Les humains (`scripts/dessin/humains.py`, planche 6)
 Décidé : **les graphismes d'Archibald, pour tout le jeu, mais en médiéval** (Archibald et HatHome sont plutôt futuristes ; les deux sont à l'utilisateur, on peut les reprendre).

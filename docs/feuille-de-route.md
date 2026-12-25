@@ -49,7 +49,7 @@
 
 **La méthode** (25/12 ; « largement mieux » pour la taverne) : on ne dessine plus de zéro, on **agrandit et assemble de vraies pièces**. Deux sources : le pack Tiny Farm (bois, tuiles) et **Retro Diffusion**, où l'utilisateur génère de **petites** pièces (96 × 96, fond transparent). Claude les répare (contours, pixels perdus, lumière à gauche, mêmes rouges de toit), en tire des bandes qui se répètent et des tours qui s'empilent, puis assemble. Trois images (tour, porte, ponton et barque) ont donné un château complet et un port. Code de l'essai : `scripts/essais-v0.4/` (sans les images). Pièces suivantes : moulin, phare, bateau à voile, maison de montagne, maison sur pilotis. **À vérifier** : les droits sur les images de Retro Diffusion.
 
-**Les règles de dessin** (retours du 25/12 sur le château) : chaque pièce a son contour ; tout est centré sur son axe, sans élément coupé ni collé au voisin ; un grand bâtiment montre sa profondeur (toits qui fuient, chemins de ronde, cour) ; le soleil vient de la gauche (pan gauche clair, pan droit sombre, ombres portées à droite) ; peu de tons, aucun détail au hasard.
+**Les règles de dessin** (tous les retours) sont dans le skill du projet : `.claude/skills/pixel-art/SKILL.md`. La plus importante : qui passe devant se calcule (pied au sol et hauteur), au pixel près (`scripts/essais-v0.4/scene.py`).
 
 **Les identités proposées** (pas décidées) :
 | | Murs | Toits | Signe | À dessiner |

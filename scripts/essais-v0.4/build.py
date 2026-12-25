@@ -1,5 +1,5 @@
 # Essai v0.4 (hors du jeu) : découpe, répare et assemble les trois images de Retro Diffusion en château et port.
-# Attend ../rd/2.png (ponton), 3.png (porte), 4.png (tour), fournies par l'utilisateur ; lancer après kitlib.py.
+# Attend ../rd/2.png (ponton), 3.png (porte), 4.png (tour), fournies par l’utilisateur. La scène à jour est dans scene.py, qui lit ce fichier (sa partie 4 est l’ancien rangement à la main).
 import runpy,random
 from PIL import Image,ImageDraw
 k=runpy.run_path('kitlib.py'); maison,pose_,M,HOp=k['maison'],k['pose'],k['M'],k['HO']; o,bb=k['o'],k['bb']

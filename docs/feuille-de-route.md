@@ -45,6 +45,8 @@
 
 **Combiner des packs : oui, sous conditions** (essayé le 24/12 ; environ 95 packs d'OpenGameArt regardés). On **compose** les bâtiments (un mur + un toit + un signe distinctif) au lieu de les collectionner ; même taille de pixel, même vue de face, couleurs ramenées à la palette du Zelda-like. Retenus : « 16x16 RPG tileset » (murs en cinq matières, chaume, blé, barreaux, puits, planches ; CC-BY-SA / GPL), « Pokemon inspired » (arbre rond ; CC-BY-SA), « Small boat shop » (CC0), en réserve « RPG town » d'ansimuz (auberge, cyprès ; CC0) et « OGA World » (meubles, enclume, minerais ; CC-BY-SA). Écartés : le style LPC (32 px), la 3D, les vues de côté.
 
+**Le niveau visé** (retour du 25/12) : l'essai par assemblage est jugé trop « simple », surtout pour les gros bâtiments. Pack cité en exemple par l'utilisateur : **« Tiny Farm RPG » d'Emanuelle** (itch.io, 16x16 ; version gratuite : une maison, un intérieur, un arbre, des cultures, un personnage, vache et poules ; aucune licence dans l'archive : **à lire sur la page avant tout usage, ne pas déposer le pack dans le dépôt public**). Méthode proposée, pas décidée : ce pack comme style de référence ; les gros bâtiments dessinés à la main dans ce style (essai : un château des plaines) ; la version complète si le style est gardé ; un générateur (PixelLab) seulement en renfort.
+
 **Les identités proposées** (pas décidées) :
 | | Murs | Toits | Signe | À dessiner |
 |---|---|---|---|---|

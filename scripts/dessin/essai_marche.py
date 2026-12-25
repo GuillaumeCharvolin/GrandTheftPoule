@@ -1,4 +1,4 @@
-# Une page de test, hors du jeu : le personnage lambda (version 2, choisie  ; les huit rendus, avec la démarche « corrigée ») marche dans le bout de ville, au clavier (8 directions).
+# Deux pages de test, hors du jeu : le personnage lambda (version 2, choisie) avec les huit variantes de marche, ou avec les huit rendus (art/patrons/essai-rendus.html), marche dans le bout de ville, au clavier (8 directions).
 # python3 scripts/dessin/essai_marche.py -> art/patrons/essai-marche.html (celle du capitaine est dans art/archives) (un seul fichier, à ouvrir dans un navigateur)
 import sys; sys.dont_write_bytecode = True
 import base64, io, json, os
@@ -15,7 +15,7 @@ canvas{display:block;image-rendering:pixelated;margin:auto}
 #aide{position:fixed;left:12px;top:10px;background:#000b;padding:8px 12px;border-radius:6px;line-height:1.6}kbd{background:#444a;border:1px solid #888;border-radius:3px;padding:0 5px}
 #pad{position:fixed;left:14px;bottom:18px;width:150px;height:150px;border-radius:50%;background:#0007;border:2px solid #fff5;display:none}
 @media (pointer:coarse){#pad{display:block}#aide{display:none}}#choix{position:fixed;right:12px;top:10px;display:flex;flex-direction:column;gap:6px}button{font:inherit;color:inherit;background:#000b;border:2px solid #fff4;border-radius:8px;padding:7px 12px;text-align:left}button.oui{border-color:#ffd84a;color:#ffd84a}</style></head><body><canvas id="c"></canvas>
-<div id="aide"><kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&rarr;</kbd> <kbd>&darr;</kbd> ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> : marcher (deux touches : en diagonale)<br><kbd>1</kbd> à <kbd>8</kbd> : changer de dessin (A à H)</div><div id="choix"></div>
+<div id="aide"><kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&rarr;</kbd> <kbd>&darr;</kbd> ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> : marcher (deux touches : en diagonale)<br><kbd>1</kbd> à <kbd>8</kbd> : changer de variante (A à H)</div><div id="choix"></div>
 <div id="pad"></div><script>
 const D=__D__,FW=__W__,FH=__H__,AX=__C__,PI=__P__;
 const img=s=>{const i=new Image();i.src=s;return i},sol=img(D.sol),pl=img(D.pl);D.o.forEach(o=>o.i=img(o.s));
@@ -42,7 +42,8 @@ function tour(t){const dt=Math.min(.05,(t-av)/1000);av=t;let x=T.has('d')-T.has(
  for(const o of D.o){if(!fait&&o.p>h.y)moi();g.drawImage(o.i,o.x,o.y)}if(!fait)moi();window.heros=h;requestAnimationFrame(tour)}
 requestAnimationFrame(tour)</script></body></html>'''
 if __name__ == '__main__':
-    pl, ou = z.planche_rendus()
-    d = {'m': ou, 'sol': uri(sol), 'pl': uri(pl), 'o': O, 'w': sol.width, 'h': sol.height}
-    for a, b in (('__D__', json.dumps(d)), ('__W__', str(z.W)), ('__H__', str(z.H)), ('__C__', str(z.CX)), ('__P__', str(z.SOL))): PAGE = PAGE.replace(a, b)
-    p = os.path.join(z.D, 'essai-marche.html'); open(p, 'w').write(PAGE); print(len(PAGE)//1024, 'Ko')
+    for nom, planche in (('essai-marche', z.planche_demarches), ('essai-rendus', z.planche_rendus)):
+        pl, ou = planche(); page = PAGE
+        d = {'m': ou, 'sol': uri(sol), 'pl': uri(pl), 'o': O, 'w': sol.width, 'h': sol.height}
+        for a, b in (('__D__', json.dumps(d)), ('__W__', str(z.W)), ('__H__', str(z.H)), ('__C__', str(z.CX)), ('__P__', str(z.SOL))): page = page.replace(a, b)
+        p = os.path.join(z.D, nom+'.html'); open(p, 'w').write(page); print(nom, len(page)//1024, 'Ko')

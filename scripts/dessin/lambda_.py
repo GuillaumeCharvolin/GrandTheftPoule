@@ -99,7 +99,20 @@ MARCHES = {
  '5': dict(nom='souple', n=8, ms=80, pas=4, leve=2, bond=1, bras=3, roulis=0, penche=0, v=56, fin=1, retard=1),
  '6': dict(nom='calme', n=8, ms=80, pas=4, leve=2, bond=0, bras=1, roulis=0, penche=0, v=56, fin=1),
 }
-TOUTES = {**AUTRES, **MARCHES}
+# les variantes du corps qui marche, sur la « corrigée » : corps = ce qui change dans le dessin (jh jambes, b torse, j sorte de jambes, ecart des jambes,
+# court : bras plus courts, dehors : bras écartés du corps, coude : avant-bras vers l'avant, second : de profil, on voit aussi l'autre bras)
+CORR = MARCHES['1']
+DEMARCHES = {
+ 'A': dict(CORR, nom='corrigée'),
+ 'B': dict(CORR, nom='jambes longues', pas=5, corps=dict(jh=8, b=7)),
+ 'C': dict(CORR, nom='jambes courtes', pas=3, ms=60, corps=dict(jh=5)),
+ 'D': dict(CORR, nom='jambes fines', corps=dict(jh=7, b=7, j='mince')),
+ 'E': dict(CORR, nom='jambes écartées', corps=dict(ecart=1)),
+ 'F': dict(CORR, nom='bras pliés', bras=3, corps=dict(court=1, coude=2, second=1)),
+ 'G': dict(CORR, nom='bras écartés', bras=2, corps=dict(dehors=1, second=1)),
+ 'H': dict(CORR, nom='mon mélange', pas=5, bras=3, corps=dict(jh=7, b=7, coude=1, second=1)),
+}
+TOUTES = {**AUTRES, **MARCHES, **DEMARCHES}
 def pose(m, i):
     """la pose i : chaque pied se pose devant, recule au sol, puis revient levé ; les deux jambes sont décalées d'un demi-tour"""
     q = TOUTES[m]; u = i/q['n']
@@ -136,15 +149,16 @@ class Dessin:
                     if m == 'main': k = 0 if u > 0 > v else 3 if u < 0 < v else 2
                 s.p[x, y] = TONS[m][min(len(TONS[m])-1, k+nuance)]
 
-def perso(nom, dir, pas=0, marche=None):
+def perso(nom, dir, pas=0, marche=None, corps=None):
     """marche : une démarche de MARCHES, dont pas est alors le numéro de la pose"""
     po = pose(marche, pas) if marche else None; pas = 0 if marche else pas
-    v = VERS.get(dir, dir); q = {**VERSIONS, **FINAL}[nom]; q = {**q, **q.get('vues', {}).get(v, {})}; d = Dessin(dir in VERS)
+    v = VERS.get(dir, dir); q = {**VERSIONS, **FINAL}[nom]; q = {**q, **q.get('vues', {}).get(v, {})}; q = {**q, **(TOUTES[marche].get('corps', {}) if marche else corps or {})}; d = Dessin(dir in VERS)
     h, n, f, t, b, a = (q[k] for k in 'hnftba'); jh = q['jh']
     ybas = SOL-1; yj = ybas-jh+1; yt = yj-1-b; ytete = yt-1-n; r = po['r'] if po else 1 if pas else 0      # au pas, le corps monte d'un pixel
     g = 1 if pas == 1 else -1 if pas == 2 else 0
     prof = v == 'E'; dos = v in ('N', 'NE'); biais = v in ('SE', 'NE')
     for i, (cuisse, tibia, pied, semelle, recul) in enumerate(JAMBES[q['j']]['S' if v == 'N' else v]):
+        if q.get('ecart') and not prof: cuisse, tibia, pied, semelle = ((x0+(1 if i == (v != 'SE') else -1)*q['ecart'], x1+(1 if i == (v != 'SE') else -1)*q['ecart']) for x0, x1 in (cuisse, tibia, pied, semelle))
         s = g if i else -g                               # s > 0 : cette jambe avance, s < 0 : elle reste derrière, talon levé
         dx = s*(3 if prof else 1 if biais else 0); leve = (s < 0)*(1 if prof else 2)
         if biais and v == 'NE': leve = (s < 0)
@@ -164,7 +178,9 @@ def perso(nom, dir, pas=0, marche=None):
     if po and po['fin'] and v == 'S': av = -av           # le bras qui part en arrière est plus haut ; de dos, c'est celui qui part en avant
     def bras(x, balance=0, ombre=0, monte=0, cote=0):
         # la main : 2 x 2, donc 4 x 4 avec son contour, comme sur son garde ; du côté extérieur du bras
-        L = b-3-monte; o = [round(balance*y/(L+2)) for y in range(L+3)]
+        L = max(2, b-3-monte-q.get('court', 0)); o = [round(balance*y/(L+2))+(round(q.get('coude', 0)*max(0, y-L//2)/(L+2-L//2)) if v not in 'NS' else 0) for y in range(L+3)]
+        if q.get('coude') and biais: o = [max(-2, min(1, e)) for e in o]                # de biais, un bras plié ne s'étire pas
+        x += q.get('dehors', 0)*(-1 if x < -1 else 1 if x > 0 else 0)
         xm = x+o[-1]+(a-2 if cote > 0 else 0); d.forme([(xm, xm+1)]*2, yt+L+1, 0, base='main')
         fin = lambda y: a > 2 and y == L-1                                # la manche se resserre au poignet
         d.forme([(x+o[y]+((y == 0 and cote < 0) or (fin(y) and cote > 0)), x+o[y]+a-1-((y == 0 and cote > 0) or (fin(y) and cote <= 0))) for y in range(L)], yt, ombre, (lambda X, Y: 'col' if Y == L-1 else 'habit') if tenue else None, trait=TONS['habit'][-1] if v == 'E' and (po['fin'] if po else nom == '2') else NOIR)
@@ -178,7 +194,9 @@ def perso(nom, dir, pas=0, marche=None):
         for x, z in ((-T-a-1+(a > 2), 1), (T+2-(a > 2), -1)): bras(x, 0, omb(x), (levee if av*z > .4 else -1 if av*z < -.9 and po['fin'] and abs(s) > 1 else 0) if po else 1 if g*z > 0 else 0, -z)
     elif v == 'SE': bras(T+2-(a > 2), round(s/2) if po else g, omb(1), 1, 1); d.forme(torse, yt, 0, ztorse); bras(-T-a+1, -s if po else -g*2, omb(-1), 0, -1)
     elif v == 'NE': bras(-T-a-1+(a > 2), round(s/2) if po else -g, omb(-1), 1, -1); d.forme(torse, yt, 0, ztorse); bras(T, -s if po else g*2, omb(1), 0, 1)
-    else: d.forme(torse, yt, 0, ztorse); bras(-1, -round(s*1.5) if po else -g*3, 0, 0)
+    else:
+        if q.get('second'): bras(0, round(s*1.5) if po else 0, 1, 1)                  # l'autre bras, derrière le corps
+        d.forme(torse, yt, 0, ztorse); bras(-1, -round(s*1.5) if po else -g*3, 0, 0)
     # l'ombre du menton sur l'habit
     for x in range(-h+1, h):
         if d.p.get((x, yt)) in TONS['habit']: d.p[x, yt] = TONS['habit'][-1]
@@ -233,13 +251,21 @@ def planche(nom, sol=False):
     for k, v in enumerate(DIRS):
         for p in range(3): im.alpha_composite((ombre if sol else lambda i: i)(perso(nom, v, p)), (W*k, H*p))
     return im
-def planche_marches():
+def planche_marches(choix=None):
     """toutes les démarches, l'une sous l'autre (ligne 0 : debout) ; pour chacune : (première ligne, poses, ms par pose, vitesse, nom)"""
     l, ou = [(0, None)], {}
-    for m, q in MARCHES.items(): ou[m] = (len(l), q['n'], q['ms'], q['v'], q['nom']); l += [(i, m) for i in range(q['n'])]
+    for m, q in (choix or MARCHES).items(): ou[m] = (len(l), q['n'], q['ms'], q['v'], q['nom']); l += [(i, m) for i in range(q['n'])]
     im = Image.new('RGBA', (W*8, H*len(l)))
     for y, (i, m) in enumerate(l):
         for k, v in enumerate(DIRS): im.alpha_composite(ombre(perso('2', v, i, m)), (W*k, H*y))
+    return im, ou
+def planche_demarches():
+    """les variantes du corps : pour chacune, debout puis les poses ; comme planche_rendus"""
+    im = Image.new('RGBA', (W*8, H*9*len(DEMARCHES))); ou = {}
+    for j, (k, q) in enumerate(DEMARCHES.items()):
+        ou[k] = (j*9+1, q['n'], q['ms'], q['v'], q['nom'])
+        for a, d in enumerate(DIRS):
+            for i in range(9): im.alpha_composite(ombre(perso('2', d, i-1, k) if i else perso('2', d, corps=q.get('corps'))), (W*a, H*(j*9+i)))
     return im, ou
 def planche_rendus(m='1'):
     """les rendus avec une démarche : pour chacun, debout puis les poses ; clef -> (première pose, poses, ms, vitesse, nom)"""

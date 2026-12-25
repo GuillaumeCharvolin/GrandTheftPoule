@@ -21,6 +21,13 @@ VERSIONS = {
  'E': dict(h=5, n=11, f=6, t=3, b=8, a=3, jh=6, j='serree', yeux='grand'),   # jambes serrées, elles se chevauchent
  'F': dict(h=5, n=11, f=6, t=4, b=10, a=3, jh=3, j='pleine', yeux='grand'),  # longue tunique, on ne voit que le bas des jambes
 }
+# ses choix (C1 B2 E3 B4 C5 B6 E7 B8), mis à la même taille : même tête, mêmes yeux, même hauteur de corps et de jambes dans toutes les vues
+BIAIS, PROFIL = dict(t=4, a=3, j='pleine'), dict(a=3, j='serree')
+CHOIX = dict(zip(('S', 'SE', 'E', 'NE', 'N', 'NO', 'O', 'SO'), 'CBEBCBEB'))
+FINAL = {
+ '1': dict(h=5, n=10, f=6, t=3, b=8, a=2, jh=6, j='mince', yeux='petit', vues={'SE': BIAIS, 'NE': BIAIS, 'E': PROFIL}),    # tels qu'il les a choisis
+ '2': dict(h=5, n=10, f=6, t=3, b=8, a=3, jh=6, j='serree', yeux='petit', vues={'SE': BIAIS, 'NE': BIAIS, 'E': PROFIL}),   # de face et de dos aussi, bras et jambes de 3 px
+}
 # les jambes : par vue, (jambe du fond, jambe de devant), chacune (cuisse, tibia, pied, semelle) en (x0, x1), puis de combien elle est plus haut
 # de trois quarts, la jambe proche est plus bas et passe devant ; le pied va dans le sens de la marche ; de dos on voit le talon
 JAMBES = {
@@ -59,7 +66,7 @@ class Dessin:
                 s.p[x, y] = TONS[m][min(2, k+nuance)]
 
 def perso(nom, dir, pas=0):
-    q = VERSIONS[nom]; v = VERS.get(dir, dir); d = Dessin(dir in VERS)
+    v = VERS.get(dir, dir); q = {**VERSIONS, **FINAL}[nom]; q = {**q, **q.get('vues', {}).get(v, {})}; d = Dessin(dir in VERS)
     h, n, f, t, b, a = (q[k] for k in 'hnftba'); jh = q['jh']
     ybas = SOL-1; yj = ybas-jh+1; yt = yj-1-b; ytete = yt-1-n; r = 1 if pas else 0      # au pas, le corps monte d'un pixel
     g = 1 if pas == 1 else -1 if pas == 2 else 0
@@ -128,3 +135,6 @@ if __name__ == '__main__':
     im = Image.new('RGBA', (W*8, H*3*len(VERSIONS)))
     for j, v in enumerate(VERSIONS): im.alpha_composite(planche(v), (0, H*3*j))
     im.save(os.path.join(D, 'lambda.png')); print(im.size)
+    im = Image.new('RGBA', (W*8, H*3*len(FINAL)))
+    for j, v in enumerate(FINAL): im.alpha_composite(planche(v), (0, H*3*j))
+    im.save(os.path.join(D, 'lambda-final.png')); print(im.size)

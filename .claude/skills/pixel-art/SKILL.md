@@ -40,7 +40,8 @@ Une salle se dessine de la même façon : la face du mur du fond se voit, les au
 Décidé : **les graphismes d'Archibald, pour tout le jeu**. Le personnage préféré de l'utilisateur est **le garde humain** (casque vert, arme en travers), pas les robots.
 - La coiffe enveloppe le visage, qui forme un T : large aux yeux, étroit au menton. La lumière glisse d'un seul côté. Un insigne doré au front.
 - L'objet est gros, tenu **en travers du torse**, les deux mains collées dessus. Jamais de bras tendu.
-- Épaulières rondes avec un point blanc, jambes très courtes et pointues. Pas de bouche.
+- **Le corps est celui du soldat au béret** (demandé : « utilise l'image du garde sans son arme ») : les bras s'enroulent autour d'un torse bombé, une ligne noire entre eux, un éclat blanc sur une épaule, deux petites jambes pointues. **Bras et torse de la même couleur**, sinon le torse ressemble à un bouclier. Pas de bouche. Sans objet par défaut.
+- **La ville** (`scripts/dessin/ville.py`) : herbe sombre, pavé bordé de noir, façades claires sous de grandes plaques de toit, enseignes en lettres cyan sur plaque rouge, arbres ombrés comme un casque. Tout se pose du fond vers l'avant ; personne d'important derrière un toit ou un arbre.
 - 19 px de large, 26 à 29 de haut, contour noir épais partout.
 
 ## Les personnages, premiers essais (`scripts/dessin/gens.py`, remplacés par la planche 6)

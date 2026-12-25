@@ -39,6 +39,15 @@ Une salle se dessine de la même façon : la face du mur du fond se voit, les au
 ## Les patrons (`scripts/dessin/patrons.py`, `art/patrons/`)
 **L'utilisateur dessine, Claude décline.** Ses planches rendues vont dans `art/patrons/rendus/` (`1-gens.png`...) ; le script découpe les cases, garde le brouillon là où c'est vide et remonte la scène. Ne jamais écraser un rendu. Regarder d'abord ses pixels (palette, contour, ombre), en tirer la règle ici, puis décliner. Une nouvelle scène : ajouter ses cases dans `PLANCHES`, sans déplacer celles des planches déjà rendues.
 
+## Son garde : LA référence des personnages (`art/patrons/rendus/1-gens.png`, `scripts/dessin/siens.py`)
+Dessiné par l'utilisateur le 25/12 (trois vues : face, face-droite, profil). Il prime sur tout ce qui suit. Ce qu'il a changé par rapport à mon brouillon :
+- Le casque est plus carré et plus plat (17 px de large sur 13 de haut), sans plumet, l'insigne tout en haut.
+- **De vrais yeux** : iris de couleur, un trait noir au-dessus, **un pixel blanc**. Le visage descend jusqu'au col, sans menton.
+- Des épaulettes dorées, un petit insigne sur la poitrine à droite ; une tunique large et droite, sans éclats blancs, trois tons de rouge.
+- Des jambes d'acier avec un genou et un pied plus clair, qui se terminent à plat ; plus de pointes.
+- Le profil est un vrai profil : étroit, un nez, un seul œil, une seule main, une jambe devant l'autre.
+- Pour décliner : les couleurs de l'habit, la peau, les yeux ; le casque se recolore en coupe au bol ; `dore=False` pour les civils. Les vues de dos sont de Claude, à valider.
+
 ## Les humains (`scripts/dessin/humains.py`, planche 6)
 Décidé : **les graphismes d'Archibald, pour tout le jeu, mais en médiéval** (Archibald et HatHome sont plutôt futuristes ; les deux sont à l'utilisateur, on peut les reprendre).
 - **Le modèle choisi (25/12), à suivre pour tous** (`scripts/dessin/capitaines.py`, `art/archives/essai-capitaine-choix.png`) : le corps du marchand rouge d'Archibald (épaules rondes à éclats blancs, un pli noir de travers, petites jambes en pointe), en habit d'une seule couleur avec un accent d'or. La tête se change : le visage large du héros de HatHome avec des cheveux, ou le casque du garde. L'arme est une pièce à part, grosse, avec **une seule main collée sur la poignée** ; l'autre main reste au corps. **À éviter** (« quelque chose me dérange ») : la jupe évasée en poire, cinq ou six couleurs ternes sur un même personnage.

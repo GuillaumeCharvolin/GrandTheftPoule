@@ -8,6 +8,8 @@ import os, random
 from PIL import Image, ImageDraw, ImageFont
 from pieces import hx, N, coupe
 import archi, batir, ville, heros8, humains, capitaines
+try: import siens                       # déclinés de son garde, une fois sa planche rendue
+except FileNotFoundError: siens = None
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'patrons')
 G, G2 = hx('4fb8ff'), hx('ffb000')      # les repères : cadre et sol, trait du cou
 
@@ -26,11 +28,12 @@ def teinte(im, m):
     return im
 VERT = {'e02010': '58a030', 'b80c04': '3a7a20', '7c0402': '235010', '480000': '143208'}
 def garde(v):
+    if siens and v in siens.DOS: return siens.perso(v)                         # ses trois vues, complétées de dos
     im = heros8.vue(v, casque=True); p = im.load()                             # le casque du garde, sans le plumet du capitaine
     for y in range(heros8.PIED-13-len(capitaines.BARBUTE)):
         for x in range(im.width): p[x, y] = (0, 0, 0, 0)
     return cale(im, heros8.C, heros8.PIED, 32, 40, 36)
-def homme(v): return cale(teinte(heros8.vue(v), VERT), heros8.C, heros8.PIED, 32, 40, 36)
+def homme(v): return siens.perso(v, **siens.GENS['paysan']) if siens else cale(teinte(heros8.vue(v), VERT), heros8.C, heros8.PIED, 32, 40, 36)
 def femme(v): return cale(humains.humain('paysanne', sens={'S': 0, 'SE': 6, 'E': 6, 'NE': 5, 'N': 4}[v], ombre=False), humains.C, humains.PIED, 32, 40, 36)
 
 def tour(): im = Image.new('RGBA', (56, 120)); archi.tour(im, 28, 110); return net(im)
@@ -120,16 +123,16 @@ def guide(nom, k=5):
 
 def lire():
     """les dessins de la scène : la case rendue si elle est remplie, sinon le brouillon ; et la liste de ce qui vient de lui"""
-    s, siens = {}, []
+    s, faits = {}, []
     for nom in PLANCHES:
         p = os.path.join(D, 'rendus', nom+'.png'); r = Image.open(p).convert('RGBA') if os.path.exists(p) else None; c, taille = cases(nom)
         if r and r.size != taille:
             q = r.width/taille[0]; assert q == int(q) and r.height == taille[1]*q, f'{nom} : {r.size} au lieu de {taille}'; r = r.resize(taille, 0)
         for _, (clef, _, w, h, _, f, _, _), x, y in c:
             b = f(); a = r.crop((x, y, x+w, y+h)) if r else None
-            if a and a.getchannel('A').getbbox(): s[clef] = a; siens += [clef] if a.tobytes() != b.tobytes() else []
+            if a and a.getchannel('A').getbbox(): s[clef] = a; faits += [clef] if a.tobytes() != b.tobytes() else []
             else: s[clef] = b
-    return s, siens
+    return s, faits
 SOLS = {c[0]: c[4] for p in PLANCHES.values() for l in p for c in l}
 
 def scene(s):
@@ -164,7 +167,7 @@ def scene(s):
     ombre(g, dr, av+1, 6); murs(av)
     for x in (cx-86, cx+86): im.alpha_composite(s['banniere'], (x-10, av-38))
     for x in (g, dr): bati('tour', x, av+2)
-    bati('porte', cx, av+3)
+    bati('porte', cx, av+3); pose('garde-E', cx-110, av+38); pose('garde-SE', cx+116, av+36)
     for x in (cx-52, cx+52): soldat(x, av+24)
     for x in (cx-32, cx+36): pose('lanterne', x, av+48, 5)
     for c, x, y, l in (('arbre', 26, 366, 14), ('buisson', 74, 362, 9), ('rocher', 340, 374, 9), ('arbre', 388, 380, 14), ('buisson', 110, 396, 9), ('femme-NE', cx-10, av+70, 8)): pose(c, x, y, l)
@@ -175,4 +178,4 @@ if __name__ == '__main__':
     for n in PLANCHES:
         for suffixe, i in (('vide', planche(n, False)), ('brouillon', planche(n, True)), ('guide', guide(n))): i.save(os.path.join(D, f'{n}-{suffixe}.png'))
         print(n, i.size, cases(n)[1])
-    s, siens = lire(); scene(s).save(os.path.join(D, 'scene.png')); print('cases dessinées par lui :', siens or 'aucune')
+    s, faits = lire(); scene(s).save(os.path.join(D, 'scene.png')); print('cases dessinées par lui :', faits or 'aucune')

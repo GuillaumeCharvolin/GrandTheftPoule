@@ -233,3 +233,4 @@
 - **Le lambda, deuxième passe (25/12)**. **R (utilisateur)** : des mains de 4 × 4, les deux yeux toujours de la même taille sur un sprite, une grille lettre + numéro pour choisir par orientation. **Fait** : huit versions, la grille.
 - **Le lambda, troisième passe (25/12)**. **R (utilisateur)** : pas convaincu, surtout par les jambes en diagonale. **Fait** : cinq sortes de jambes, dont celles de son garde ; de trois quarts, une jambe devant l'autre et les pieds dans la direction ; six versions.
 - **Le lambda, ses choix (25/12)**. **R (utilisateur)** : C1, B2, E3, B4, C5, B6, E7, B8, à mettre à la même taille. **Fait** : même hauteur (28 px), même tête et mêmes yeux partout ; deux versions (membres fins de face, ou de la même épaisseur partout).
+- **Le corps de base est choisi (25/12)**. **R (utilisateur)** : la version 2, et voir sa marche. **Fait** : deux animations et une page où il marche au clavier dans le bout de ville.

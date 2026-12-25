@@ -126,10 +126,16 @@ def perso(nom, dir, pas=0):
     im = Image.new('RGBA', (W, H))
     for (x, y), c in d.p.items(): im.putpixel((CX+x, y), c)
     return im
-def planche(nom):
+OMBRE = [(35, -6, 5), (36, -7, 5), (37, -7, 5), (38, -5, 3)]                          # au sol, un peu à gauche : la lumière vient de droite
+def ombre(im):
+    f = Image.new('RGBA', im.size)
+    for y, a, b in OMBRE:
+        for x in range(a, b+1): f.putpixel((CX+x, y), (0, 0, 0, 110))
+    f.alpha_composite(im); return f
+def planche(nom, sol=False):
     im = Image.new('RGBA', (W*8, H*3))
     for k, v in enumerate(DIRS):
-        for p in range(3): im.alpha_composite(perso(nom, v, p), (W*k, H*p))
+        for p in range(3): im.alpha_composite((ombre if sol else lambda i: i)(perso(nom, v, p)), (W*k, H*p))
     return im
 if __name__ == '__main__':
     im = Image.new('RGBA', (W*8, H*3*len(VERSIONS)))

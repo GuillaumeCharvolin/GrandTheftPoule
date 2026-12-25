@@ -9,19 +9,31 @@ from pieces import hx
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'patrons')
 W, H, CX, SOL = 32, 40, 16, 36
 NOIR = hx('000000')
-TONS = {k: [hx(c) for c in v.split()] for k, v in {'poil': '7a4420 54290f 321607', 'peau': 'ffb888 ffb888 e89a6c', 'main': 'ffb888 e89a6c a86440', 'habit': '4a86d8 2c5cac 1a3878', 'braies': '8a6440 644426 422a14', 'botte': '4a3424 33221a 20140e'}.items()}
+TONS = {k: [hx(c) for c in v.split()] for k, v in {'poil': '7a4420 54290f 321607', 'peau': 'ffb888 ffb888 e89a6c', 'main': 'ffb888 e89a6c a86440', 'habit': '4a86d8 2c5cac 1a3878', 'braies': 'b8a888 8e7e62 5e5040', 'botte': '7a4a24 54300f 341c08'}.items()}
 DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NO', 'O', 'SO']
 VERS = {'NO': 'NE', 'O': 'E', 'SO': 'SE'}
-#        demi-tête, haut. tête, début du visage, demi-torse, haut. torse, larg. bras, jambes (haut., larg., écart), taille serrée, yeux
+#        demi-tête, haut. tête, début du visage, demi-torse, haut. torse, larg. bras, haut. jambes, sorte de jambes, yeux
 VERSIONS = {
- 'A': dict(h=5, n=10, f=6, t=4, b=8, a=3, j=(4, 3, 2), v=0, yeux='large'),   # les proportions de son garde
- 'B': dict(h=5, n=10, f=6, t=4, b=8, a=3, j=(4, 3, 2), v=1, yeux='petit'),   # le même, taille serrée, yeux plus petits
- 'C': dict(h=5, n=10, f=6, t=3, b=8, a=2, j=(6, 2, 1), v=0, yeux='petit'),   # mince, haut sur jambes
- 'D': dict(h=6, n=12, f=7, t=4, b=7, a=2, j=(3, 3, 1), v=0, yeux='grand'),   # grosse tête, petit corps
- 'E': dict(h=4, n=9, f=5, t=4, b=9, a=2, j=(6, 3, 1), v=1, yeux='point'),    # petite tête, adulte
- 'F': dict(h=5, n=10, f=5, t=3, b=7, a=2, j=(4, 2, 1), v=0, yeux='point'),   # le plus simple
- 'G': dict(h=5, n=11, f=6, t=3, b=8, a=3, j=(5, 3, 1), v=0, yeux='grand'),   # visage plus haut, grands yeux
- 'H': dict(h=5, n=10, f=6, t=4, b=8, a=3, j=(4, 3, 2), v=1, yeux='carre'),   # yeux noirs carrés
+ 'A': dict(h=5, n=10, f=6, t=4, b=8, a=3, jh=5, j='garde', yeux='petit'),    # les jambes de son garde : tibia fin, pied large
+ 'B': dict(h=5, n=10, f=6, t=4, b=8, a=3, jh=5, j='pleine', yeux='petit'),   # jambes pleines, l'une devant l'autre
+ 'C': dict(h=5, n=10, f=6, t=3, b=8, a=2, jh=6, j='mince', yeux='petit'),    # mince
+ 'D': dict(h=5, n=11, f=6, t=4, b=8, a=3, jh=5, j='botte', yeux='grand'),    # grosses bottes
+ 'E': dict(h=5, n=11, f=6, t=3, b=8, a=3, jh=6, j='serree', yeux='grand'),   # jambes serrées, elles se chevauchent
+ 'F': dict(h=5, n=11, f=6, t=4, b=10, a=3, jh=3, j='pleine', yeux='grand'),  # longue tunique, on ne voit que le bas des jambes
+}
+# les jambes : par vue, (jambe du fond, jambe de devant), chacune (cuisse, tibia, pied, semelle) en (x0, x1), puis de combien elle est plus haut
+# de trois quarts, la jambe proche est plus bas et passe devant ; le pied va dans le sens de la marche ; de dos on voit le talon
+JAMBES = {
+ 'garde': {'S': [((-4, -3), (-3, -3), (-4, -3), (-4, -3), 0), ((3, 4), (3, 3), (3, 4), (3, 4), 0)], 'SE': [((2, 3), (3, 3), (3, 4), (3, 4), 1), ((-2, -1), (-2, -2), (-2, -1), (-2, -1), 0)],
+           'E': [((1, 2), (1, 1), (1, 3), (1, 3), 1), ((-1, 0), (-1, -1), (-1, 1), (-1, 1), 0)], 'NE': [((-3, -2), (-3, -3), (-3, -2), (-3, -2), 1), ((1, 2), (2, 2), (2, 3), (2, 3), 0)]},
+ 'pleine': {'S': [((-4, -2), (-4, -2), (-4, -2), (-4, -2), 0), ((2, 4), (2, 4), (2, 4), (2, 4), 0)], 'SE': [((1, 3), (1, 3), (1, 4), (2, 4), 1), ((-3, -1), (-3, -1), (-3, 0), (-2, 0), 0)],
+           'E': [((0, 2), (0, 2), (0, 3), (0, 3), 1), ((-2, 0), (-2, 0), (-2, 1), (-2, 1), 0)], 'NE': [((-3, -1), (-3, -1), (-3, 0), (-3, -1), 1), ((1, 3), (1, 3), (1, 4), (1, 3), 0)]},
+ 'mince': {'S': [((-3, -2), (-3, -2), (-3, -2), (-3, -2), 0), ((2, 3), (2, 3), (2, 3), (2, 3), 0)], 'SE': [((1, 2), (1, 2), (1, 3), (2, 3), 1), ((-2, -1), (-2, -1), (-2, 0), (-1, 0), 0)],
+           'E': [((1, 2), (1, 2), (1, 3), (1, 3), 1), ((-1, 0), (-1, 0), (-1, 1), (-1, 1), 0)], 'NE': [((-2, -1), (-2, -1), (-2, 0), (-2, -1), 1), ((1, 2), (1, 2), (1, 3), (1, 2), 0)]},
+ 'botte': {'S': [((-3, -2), (-4, -2), (-4, -2), (-4, -2), 0), ((2, 3), (2, 4), (2, 4), (2, 4), 0)], 'SE': [((2, 3), (2, 3), (2, 4), (2, 4), 1), ((-3, -2), (-3, -1), (-3, 0), (-2, 0), 0)],
+           'E': [((1, 2), (0, 2), (0, 4), (0, 4), 1), ((-2, -1), (-2, 0), (-2, 2), (-2, 2), 0)], 'NE': [((-3, -2), (-3, -1), (-3, 0), (-3, -1), 1), ((1, 2), (1, 3), (1, 4), (1, 3), 0)]},
+ 'serree': {'S': [((-3, -1), (-3, -1), (-3, -1), (-3, -1), 0), ((1, 3), (1, 3), (1, 3), (1, 3), 0)], 'SE': [((0, 2), (0, 2), (0, 3), (1, 3), 1), ((-2, 0), (-2, 0), (-2, 1), (-1, 1), 0)],
+           'E': [((0, 1), (0, 1), (0, 2), (0, 2), 1), ((-1, 1), (-1, 1), (-1, 2), (-1, 2), 0)], 'NE': [((-2, 0), (-2, 0), (-2, 1), (-2, 0), 1), ((0, 2), (0, 2), (0, 3), (0, 2), 0)]},
 }
 OEIL = {'large': ['##w', 'bbb'], 'petit': ['#w', 'bb'], 'grand': ['##', 'bw', 'bb'], 'point': ['#', '#'], 'carre': ['##', '##']}   # le même pour les deux yeux, dans toutes les vues
 
@@ -48,29 +60,29 @@ class Dessin:
 
 def perso(nom, dir, pas=0):
     q = VERSIONS[nom]; v = VERS.get(dir, dir); d = Dessin(dir in VERS)
-    h, n, f, t, b, a = (q[k] for k in 'hnftba'); jh, jl, je = q['j']
+    h, n, f, t, b, a = (q[k] for k in 'hnftba'); jh = q['jh']
     ybas = SOL-1; yj = ybas-jh+1; yt = yj-1-b; ytete = yt-1-n; r = 1 if pas else 0      # au pas, le corps monte d'un pixel
     g = 1 if pas == 1 else -1 if pas == 2 else 0
-    prof = v == 'E'; dos = v in ('N', 'NE')
-    # jambes : (bord gauche, levée, avancée)
-    if prof: jambes = [(-jl//2-g*3, 1 if g else 0, 1), (-jl//2+1+g*3, 0, 0)] if g else [(-jl//2+2, 0, 1), (-jl//2, 0, 0)]
-    else:
-        e = je if v in 'NS' else max(0, je-1); dec = 1 if v == 'SE' else 0
-        jambes = [(-e-jl+dec, 2 if g > 0 else 0, 0), (e+1+dec, 2 if g < 0 else 0, 0)]
-        if v in ('N', 'S'): jambes[1] = (e, jambes[1][1], 0); jambes[0] = (-e-jl+1, jambes[0][1], 0)
-    for x, leve, ombre in jambes:
-        haut = yj-1-r; bas = ybas-leve; bout = 1 if v in ('SE', 'E', 'NE') else 0
-        rg = [(x, x+jl-1)]*(bas-haut); rg.append((x, x+jl-1+bout)); k = len(rg)
-        cote = 1 if (d.x(x+jl/2) < 0 and not prof) else 0
-        d.forme(rg, haut, max(ombre, cote), lambda X, Y, k=k: 'botte' if Y >= k-2 else 'braies')
+    prof = v == 'E'; dos = v in ('N', 'NE'); biais = v in ('SE', 'NE')
+    for i, (cuisse, tibia, pied, semelle, recul) in enumerate(JAMBES[q['j']]['S' if v == 'N' else v]):
+        s = g if i else -g                               # s > 0 : cette jambe avance, s < 0 : elle reste derrière, talon levé
+        dx = s*(3 if prof else 1 if biais else 0); leve = (s < 0)*(1 if prof else 2)
+        if biais and v == 'NE': leve = (s < 0)
+        haut = yj-1-r; bas = ybas-recul-leve; k = bas-haut+1
+        rg = [cuisse]*max(1, (k-1)//2) if k > 3 else [cuisse]*(k-2)
+        rg = rg+[tibia]*(k-2-len(rg))+[pied, semelle]; rg = [(x0+dx, x1+dx) for x0, x1 in rg]
+        cote = 1 if (d.x(cuisse[0]+cuisse[1]) < 0 and not prof) else 0
+        nb = 3 if q['j'] == 'botte' else 2
+        d.forme(rg, haut, 1 if recul else cote, lambda X, Y, k=k: 'botte' if Y >= k-nb else 'braies')
     yt -= r; ytete -= r
     def bras(x, balance=0, ombre=0, monte=0, cote=0):
         # la main : 2 x 2, donc 4 x 4 avec son contour, comme sur son garde ; du côté extérieur du bras
         L = b-3-monte; o = [round(balance*y/(L+2)) for y in range(L+3)]
         xm = x+o[-1]+(a-2 if cote > 0 else 0); d.forme([(xm, xm+1)]*2, yt+L+1, 0, base='main')
-        d.forme([(x+o[y]+(y == 0 and cote < 0), x+o[y]+a-1-(y == 0 and cote > 0)) for y in range(L)], yt, ombre)
+        fin = lambda y: a > 2 and y == L-1                                # la manche se resserre au poignet
+        d.forme([(x+o[y]+((y == 0 and cote < 0) or (fin(y) and cote > 0)), x+o[y]+a-1-((y == 0 and cote > 0) or (fin(y) and cote <= 0))) for y in range(L)], yt, ombre)
     T = {'S': t, 'N': t, 'SE': t-1, 'NE': t-1, 'E': 3}[v]
-    torse = [(-T, T)]*(b-3)+[(-T+q['v'], T-q['v'])]*3 if not prof else [(-T, T)]*b
+    torse = [(-T, T)]*(b-1)+[(-T+1, T-1) if not biais else (-T, T-2) if v == 'SE' else (-T+2, T)]      # de biais, l'ourlet descend du côté proche
     def omb(x): return 1 if d.x(x) < 0 else 0
     if v in ('S', 'N'):
         d.forme(torse, yt)

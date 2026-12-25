@@ -264,7 +264,14 @@ def planche_marches(choix=None):
     for y, (i, m) in enumerate(l):
         for k, v in enumerate(DIRS): im.alpha_composite(ombre(perso('2', v, i, m)), (W*k, H*y))
     return im, ou
-def planche_validee(): return planche_demarches(VALIDEE, 'V')
+HABITS = ['4a86d8 2c5cac 1a3878', 'd84a3c a82c24 681814', '5cb048 3c8030 1e4c1c', 'e0a840 b07c24 6c4a10', '9c60c8 703c9c 44206a']      # le joueur, puis les habitants
+def planche_validee():
+    """la marche validée, une fois par couleur d'habit (9 lignes chacune : debout, puis les 8 poses)"""
+    l = []
+    for c in HABITS: TONS['habit'] = [hx(x) for x in c.split()]; l.append(planche_demarches({'1': VALIDEE['1']}, 'V'))
+    rendu('A'); im = Image.new('RGBA', (W*8, H*9*len(l)))
+    for j, (p, _) in enumerate(l): im.paste(p, (0, H*9*j))
+    return im, l[0][1]
 def planche_demarches(choix=DEMARCHES, prefixe=''):
     """les variantes du corps : pour chacune, debout puis les poses ; comme planche_rendus"""
     im = Image.new('RGBA', (W*8, H*9*len(choix))); ou = {}

@@ -37,8 +37,12 @@ def maison(n=0,prof=0,etages=1):
             e=COUPE[(xx-4)//6] if not 35<=xx<=44 else 18
             for _ in range(prof):
                 if yy<e: yy+=12
+            if yy>=64 and 10<=xx<70:          # la planche de rive continue sous le raccord d'élargissement
+                if k==n and not n or yy>=76: continue
+                if k==0: continue
+                xx+=12 if xx<40 else -12; yy-=12
+                if not(10<=xx<70): continue
             if not 0<=yy<67: continue
-            if yy>=64 and 10<=xx<70: continue
             if 41<=yy<64 and 76-yy<=xx<=yy+3: continue
             c=P[xx,yy]
             if c[3]: q[x+M,y+M]=c

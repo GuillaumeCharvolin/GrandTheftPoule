@@ -12,6 +12,12 @@ Chaque règle vient d'un refus de l'utilisateur. Code de l'essai : `scripts/essa
 2. **Agrandir en répétant** : chercher la période du motif (la plus petite différence entre une ligne et la même décalée), jamais étirer.
 3. Ne jamais mettre un pack sous licence dans le dépôt, qui est public.
 
+## Les planches corrigées par l'utilisateur
+1. Claude fabrique une planche de pièces (PNG en taille réelle, fond transparent) ; l'utilisateur la corrige et la renvoie à la même taille.
+2. **Le rose vif `#FF00FF` veut dire** : « c'est faux ici, corrige » (l'utilisateur ne sait pas ou ne veut pas le faire).
+3. Au retour, comparer pixel par pixel avec la planche d'origine, dire ce qui a changé, reporter la correction dans **la pièce** (donc partout où elle sert, dans tous les royaumes) et écrire la règle ici.
+4. La version corrigée devient la source ; ne jamais repartir de l'ancienne.
+
 ## La perspective : elle se calcule, elle ne se décide pas à l'œil
 - Chaque pièce a un **pied au sol (Y)** et une **hauteur (Z)** ; à l'écran, `y = Y - Z`.
 - Au même endroit de l'écran, **le point le plus haut cache l'autre**. Façade : `Z = Y du pied - y`. Dessus : `Z = hauteur`.

@@ -23,7 +23,7 @@ def corps(st):
         pose(im,PORTE,40,y-23); pose(im,MARCHE,40,y-1)
     if st>=2:
         im,y=maison(1,1,2); pose(im,RON,40,50); chem(im,11,8)
-        for x in(16,64): pose(im,FEN,x,y-43); pose(im,FFL,x,y-21)
+        for x in(16,64): pose(im,FEN,x,y-45); pose(im,FFL,x,y-21)
         pose(im,PORTE,40,y-23); pose(im,MARCHE,40,y-1)
     return im,y
 SW,LH=560,176; s=Image.new('RGBA',(SW,LH*3),(121,191,86,255)); wk=o('Character/Walk.png'); per=bb(wk.crop((32,0,64,32))); arb=bb(o('Objects/Maple Tree.png').crop((94,0,130,48)))

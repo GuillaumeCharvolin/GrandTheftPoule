@@ -51,6 +51,8 @@
 
 **La piste proposée** (25/12, pas décidée) : le château assemblé et le château généré d'un bloc sont refusés ; les kits 3D de Kenney aussi. **Plus de dessin géant : les lieux uniques naissent de la disposition des mêmes pièces.** Une maison qui grandit (maison, agrandie, étage, aile) et trois royaumes par la seule palette : essayé avec les pixels du pack (`scripts/essais-v0.4/evolue.py`). Le palais flottant = des maisons du port sur des pontons et des barges ; le château = un quartier entouré de murs ; la salle du trône = une porte dans la falaise et un intérieur. Reste à trouver : murs de pierre, falaise, ponton, du même artiste.
 
+**La boucle de travail** (décidée le 25/12 : « largement le mieux ») : Claude fabrique une planche de pièces, l'utilisateur la corrige, Claude s'en sert pour bâtir plus grand. En cours : la planche 1, les maisons (`planche.py`). Ensuite : ponton et pilotis, murs de pierre, falaise. **Droits** : des pixels de Tiny Farm corrigés restent soumis à la licence du pack (pas dans le dépôt public) ; seules des pièces dessinées sans lui, ou un pack CC0, sont vraiment libres. Où ranger les images : à régler avant de les mettre dans le jeu.
+
 **Les règles de dessin** (tous les retours) sont dans le skill du projet : `.claude/skills/pixel-art/SKILL.md`. La plus importante : qui passe devant se calcule (pied au sol et hauteur), au pixel près (`scripts/essais-v0.4/scene.py`).
 
 **Les identités proposées** (pas décidées) :

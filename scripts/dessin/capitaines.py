@@ -83,9 +83,43 @@ def dresse(*morceaux):
 BLANC = [t.translate(str.maketrans('Rrd', 'wAB')) for t in PLUME]
 ESSAIS = [dresse((PLUME, 0), (BARBUTE, 0), (GARDE, 0)), dresse((BLANC, 0), (ROND, 0), (CAPE, 0)), dresse((PLUME, 0), (BOITE, 0), (CUIR, 0)), dresse((BLANC, 0), (VERT, 0)),
           dresse((CHAPEAU, 0), (LONG, 0)), dresse((CHAPEAU, 0), (GARDE, 0)), dresse((PLUME, 0), (BARBUTE, 0), (APPUI, 0))]
+
+# ---- le choix de l'utilisateur : le corps du 2, le visage du 6 avec des cheveux ou le casque du 1, l'épée avec UNE main collée dessus
+P.update(zip('HhgLl', '7a4420 54290f 321607 a85a20 6e3410'.split()))
+COURT = r('''.....#######..... ...##HHHhhhh##... ..#HHHHhhhhhhh#.. ..#HHHhhhhhhgg#.. ..#HHhhHhhhhgg#.. ..#HhzHhzhhzhg#.. ..#H###SSS###g#.. ..#H###SSS###g#.. ..#SSSSSSSSSSs#.. ..#sSSSSSSSSss#.. ...#sSSSSSSss#... ....#########....''')
+LONGS = r('''......#######...... ....##HHHhhhh##.... ..##HHHHhhhhhhg##.. ..#HHHHhhhhhhhgg#.. .#HHHhhHhhhhhhhgg#. .#HHhzzhzzzhzzhgg#. .#HHh###SSS###hgg#. .#HHh###SSS###hgg#. .#HHhSSSSSSSsshgg#. .#Hh#sSSSSSSSs#hg#. .#Hh##sSSSSSs##hg#. ..##.#########.##..''')
+BARBU = COURT[:8]+r('''..#HSSSSSSSSsg#.. ..#HhhhhhhhhGg#.. ..#HhhhSSShhgg#.. ...#hhhhhhhgg#... ....#hhhhhgg#.... .....#######.....'''.replace('G', 'g'))
+EPEE = r('''......###............... ......#y#############... #######y#wwwwwwwwwwww##. #oLlLl#y#AAAAAAAAAAAAAA# #######o#BBBBBBBBBBBB##. ......#o#############... ......###...............''')
+MAIN = r('.##. #Ss# #sz# .##.')
+def sans(d, gauche=True, droite=True):
+    """le corps sans une main ou les deux : la manche reste fermée"""
+    d = [list(t) for t in d]
+    for j, xs in ((7, (0, 1, 2)), (8, (0, 1, 2, 3)), (9, (1, 2))):
+        for x in xs:
+            if gauche: d[j][x] = '.'
+            if droite: d[j][18-x] = '.'
+    return [''.join(t) for t in d]
+def debout(g): return [''.join(t[x] for t in g) for x in range(len(g[0])-1, -1, -1)]
+
+def capitaine(tete, arme=None):
+    """tete : une liste de morceaux ; arme : None, 'travers' (devant le torse, comme l'arme du garde) ou 'haut' (dressée)"""
+    im = dresse(*tete, (sans(CAPE, droite=False) if arme else CAPE, 0)); px = im.load(); yc = PIED-len(CAPE)+1; C = W//2
+    def pose(d, x, y):
+        for j, t in enumerate(d):
+            for i, l in enumerate(t):
+                if l != '.' and 0 <= C+x+i < W and 0 <= y+j < H: px[C+x+i, y+j] = hx(P[l])
+    if arme == 'travers': pose(EPEE, -9, yc+1); pose(MAIN, -7, yc+3)
+    if arme == 'haut': d = debout(EPEE); pose(d, -14, yc+11-len(d)); pose(MAIN, -12, yc+5)
+    return im
+CASQUE, NU, MI, BA = [(PLUME, 0), (BARBUTE, 0)], [(COURT, 0)], [(LONGS, 0)], [(BARBU, 0)]
+CHOIX = [capitaine(NU), capitaine(NU, 'travers'), capitaine(NU, 'haut'), capitaine(CASQUE), capitaine(CASQUE, 'travers'), capitaine(CASQUE, 'haut'), capitaine(MI, 'travers'), capitaine(BA, 'travers')]
+
 if __name__ == '__main__':
-    for n, d in (('garde', GARDE), ('barbute', BARBUTE), ('plume', PLUME), ('rond', ROND), ('cape', CAPE), ('boite', BOITE), ('cuir', CUIR), ('vert', VERT), ('chapeau', CHAPEAU), ('long', LONG), ('appui', APPUI)):
+    for n, d in (('garde', GARDE), ('barbute', BARBUTE), ('plume', PLUME), ('rond', ROND), ('cape', CAPE), ('boite', BOITE), ('cuir', CUIR), ('vert', VERT), ('chapeau', CHAPEAU), ('long', LONG), ('appui', APPUI), ('court', COURT), ('longs', LONGS), ('barbu', BARBU), ('epee', EPEE)):
         l = len(d[0]); assert all(len(t) == l for t in d), (n, [(i, len(t)) for i, t in enumerate(d) if len(t) != l])
     im = Image.new('RGBA', (W*len(ESSAIS), H))
     for k, e in enumerate(ESSAIS): im.alpha_composite(e, (W*k, 0))
     im.save(os.path.join(ICI, 'essai-capitaines.png')); print(im.size)
+    im = Image.new('RGBA', (W*len(CHOIX), H))
+    for k, e in enumerate(CHOIX): im.alpha_composite(e, (W*k, 0))
+    im.save(os.path.join(ICI, 'essai-capitaine-choix.png'))

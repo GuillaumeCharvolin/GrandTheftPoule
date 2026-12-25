@@ -36,7 +36,14 @@ Archibald est son deuxième jeu (les petits dessins et la salle de pierre). On y
 - une fenêtre allumée : cœur crème, bord orange, cadre noir.
 Une salle se dessine de la même façon : la face du mur du fond se voit, les autres murs ne montrent que leur dessus.
 
-## Les personnages (`scripts/dessin/gens.py`)
+## Les humains : le modèle à suivre (`scripts/dessin/humains.py`, planche 6)
+Décidé : **les graphismes d'Archibald, pour tout le jeu**. Le personnage préféré de l'utilisateur est **le garde humain** (casque vert, arme en travers), pas les robots.
+- La coiffe enveloppe le visage, qui forme un T : large aux yeux, étroit au menton. La lumière glisse d'un seul côté. Un insigne doré au front.
+- L'objet est gros, tenu **en travers du torse**, les deux mains collées dessus. Jamais de bras tendu.
+- Épaulières rondes avec un point blanc, jambes très courtes et pointues. Pas de bouche.
+- 19 px de large, 26 à 29 de haut, contour noir épais partout.
+
+## Les personnages, premiers essais (`scripts/dessin/gens.py`, remplacés par la planche 6)
 - **Un mélange de ses deux styles** (demandé) :
   - de **HatHome**, la silhouette : torse long et étroit (7 px sur 10), bras détachés qui pendent, chapeau au bord très large, ombre franche sous la coiffe, pas de bouche ;
   - de **ses petits dessins**, la taille (28 px sans la coiffe), les gros yeux noirs, un détail net sur le torse, le reflet blanc.

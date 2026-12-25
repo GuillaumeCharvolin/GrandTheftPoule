@@ -25,6 +25,7 @@ OBJET = {
  'epee': (-10, r('''......##............... ..#####o#############... .#pqqp#y#wAAAAAAAAAAA##. .#pqqp#o#BBBBBBBBBBBE##. ..#####o#############... ......##...............''')),
  'fourche': (-11, r('''................#######. ................#AAAAB#. #################A#####. #pppppqppppppqpp#AAAAB#. #################A#####. ................#AAAAB#. ................#######.'''.replace('#pppppqppppppqpp#', '#pppppqppppppqppB'))),
  'marteau': (-11, r('''...............#######. ...............#wAAAB#. ################AABBE#. #pppppqppppppqp#AABBE#. ################ABBBE#. ...............#BBEEE#. ...............#######.''')),
+ 'pioche': (-11, r('''...............##.... ..............#AA#... ...............#AB#.. .###############AB#.. #pppppqppppppqpppBB#. .###############BE#.. ...............#BE#.. ..............#EE#... ...............##....''')),
  'dague': (-6, r('''....##........ .####o######.. #pqq#y#wAAAA#. #pqq#o#BBBBE#. .####o######.. ....##........''')),
  'lance': (-13, r('''......................####... ########################AAA##. #ppppppqppppppppqpppp#wAAAAA## ########################BBE##. ......................####...''')),
  'sceptre': (-9, r('''..............#####. ##############yVVo#. #yyyoyyyyyoyyyyVwVUo# ##############yUUo#. ..............#####.''')),
@@ -44,7 +45,7 @@ GENS = {
  'paysanne': (ENVELOPPE, ROBE, None, 'rouge', 'nuit', 'nuit', 'claire', {'sans_or': True, 'insigne': False}),
  'forgeron': (CHAUVE+BARBE, CORPS, 'marteau', 'cuir', 'cuir', 'peau', 'claire', {'sans_or': True, 'jambes': 'noir', 'coul': {'h': '2c2c2c', 'i': '191919'}, 'bandeau': 'rouge'}),
  'roi': (COURONNE+BARBE, ROBE, 'sceptre', 'paille', 'rouge', 'rouge', 'rose', {'coul': {'h': 'ffffff', 'i': 'c0c0c0'}}),
- 'mineur': (ENVELOPPE, CORPS, 'marteau', 'cuir', 'brun', 'brun', 'claire', {'sans_or': True, 'jambes': 'noir'}),
+ 'mineur': (ENVELOPPE, CORPS, 'pioche', 'cuir', 'brun', 'brun', 'claire', {'sans_or': True, 'jambes': 'noir'}),
 }
 
 def humain(nom, bouge=(0, 0), ombre=True):
@@ -63,7 +64,7 @@ def humain(nom, bouge=(0, 0), ombre=True):
             for i in range(l): px[C-l//2+i, YC+7+j] = (0, 0, 0, 161)
     pose(corps[:8], YC, None, hc); pose(corps[8:], YC+8, None, {**hc, **dict(zip('abc', T3[plus['jambes']].split()))} if 'jambes' in plus else hc)
     if corps is CORPS and plus.get('sans_or'): px[C, YC+5] = hx(COUL['y'])
-    n = len(tete)-(8 if tete[-1] == '#####' else 0) if False else len(tete); bas = 3 if tete[-1] == '#####' else 1      # une barbe tombe sur le torse
+    n = len(tete); bas = 3 if tete[-1] == '#####' else 1      # une barbe tombe sur le torse
     pose(tete, YC-n+bas, None, base)
     if objet:
         x, g = OBJET[objet]; dx, dy = bouge; y = YC+6-len(g)//2+dy-1; pose(g, y, x+dx, base); m = {'epee': (-9, 3), 'dague': (-6, None)}.get(objet, (-9, 3))

@@ -112,7 +112,9 @@ DEMARCHES = {
  'G': dict(CORR, nom='bras écartés', bras=2, corps=dict(dehors=1, second=1)),
  'H': dict(CORR, nom='mon mélange', pas=5, bras=3, corps=dict(jh=7, b=7, coude=1, second=1)),
 }
-TOUTES = {**AUTRES, **MARCHES, **DEMARCHES}
+# LA marche validée : la « naturelle » d'origine sur le corps 2, avec une seule retouche : de profil, la deuxième jambe est aussi longue et aussi épaisse que la première
+VALIDEE = {'1': dict(AUTRES['naturelle'], nom='validée, jambe corrigée', corps=dict(egale=1)), '2': dict(AUTRES['naturelle'], nom='avant la retouche')}
+TOUTES = {**AUTRES, **MARCHES, **DEMARCHES, 'V1': VALIDEE['1'], 'V2': VALIDEE['2']}
 def pose(m, i):
     """la pose i : chaque pied se pose devant, recule au sol, puis revient levé ; les deux jambes sont décalées d'un demi-tour"""
     q = TOUTES[m]; u = i/q['n']
@@ -157,7 +159,10 @@ def perso(nom, dir, pas=0, marche=None, corps=None):
     ybas = SOL-1; yj = ybas-jh+1; yt = yj-1-b; ytete = yt-1-n; r = po['r'] if po else 1 if pas else 0      # au pas, le corps monte d'un pixel
     g = 1 if pas == 1 else -1 if pas == 2 else 0
     prof = v == 'E'; dos = v in ('N', 'NE'); biais = v in ('SE', 'NE')
-    for i, (cuisse, tibia, pied, semelle, recul) in enumerate(JAMBES[q['j']]['S' if v == 'N' else v]):
+    jambes = JAMBES[q['j']]['S' if v == 'N' else v]
+    if prof and q.get('egale'): jambes = [jambes[1], jambes[1]]
+    for i, (cuisse, tibia, pied, semelle, recul) in enumerate(jambes):
+        fond = recul or (prof and i == 0)                # la jambe du fond reste à l'ombre
         if q.get('ecart') and not prof: cuisse, tibia, pied, semelle = ((x0+(1 if i == (v != 'SE') else -1)*q['ecart'], x1+(1 if i == (v != 'SE') else -1)*q['ecart']) for x0, x1 in (cuisse, tibia, pied, semelle))
         s = g if i else -g                               # s > 0 : cette jambe avance, s < 0 : elle reste derrière, talon levé
         dx = s*(3 if prof else 1 if biais else 0); leve = (s < 0)*(1 if prof else 2)
@@ -172,7 +177,7 @@ def perso(nom, dir, pas=0, marche=None, corps=None):
         if po and bout and v not in 'NS': x0, x1 = rg[-1]; rg[-1] = (x0, x1-1) if bout == 'talon' else (x0+1, x1)
         cote = 1 if (d.x(cuisse[0]+cuisse[1]) < 0 and not prof) else 0
         nb = 3 if q['j'] == 'botte' else 2
-        d.forme(rg, haut, 1 if recul else cote, lambda X, Y, k=k: 'botte' if Y >= k-nb else 'cuir' if RENDU.get('tenue') and Y == k-nb-1 else 'braies')
+        d.forme(rg, haut, 1 if fond else cote, lambda X, Y, k=k: 'botte' if Y >= k-nb else 'cuir' if RENDU.get('tenue') and Y == k-nb-1 else 'braies')
     yt -= r; ytete -= po['tete'] if po else r; bas_ = d; d = Dessin(d.m)            # le haut du corps, à part : il peut rouler ou se pencher
     s = round(po['bras']) if po else 0; av = po['sens'] if po else 0; levee = 2 if po and TOUTES[marche]['bras'] > 3 else 1
     if po and po['fin'] and v == 'S': av = -av           # le bras qui part en arrière est plus haut ; de dos, c'est celui qui part en avant
@@ -259,13 +264,14 @@ def planche_marches(choix=None):
     for y, (i, m) in enumerate(l):
         for k, v in enumerate(DIRS): im.alpha_composite(ombre(perso('2', v, i, m)), (W*k, H*y))
     return im, ou
-def planche_demarches():
+def planche_validee(): return planche_demarches(VALIDEE, 'V')
+def planche_demarches(choix=DEMARCHES, prefixe=''):
     """les variantes du corps : pour chacune, debout puis les poses ; comme planche_rendus"""
-    im = Image.new('RGBA', (W*8, H*9*len(DEMARCHES))); ou = {}
-    for j, (k, q) in enumerate(DEMARCHES.items()):
+    im = Image.new('RGBA', (W*8, H*9*len(choix))); ou = {}
+    for j, (k, q) in enumerate(choix.items()):
         ou[k] = (j*9+1, q['n'], q['ms'], q['v'], q['nom'])
         for a, d in enumerate(DIRS):
-            for i in range(9): im.alpha_composite(ombre(perso('2', d, i-1, k) if i else perso('2', d, corps=q.get('corps'))), (W*a, H*(j*9+i)))
+            for i in range(9): im.alpha_composite(ombre(perso('2', d, i-1, prefixe+k) if i else perso('2', d, corps=q.get('corps'))), (W*a, H*(j*9+i)))
     return im, ou
 def planche_rendus(m='1'):
     """les rendus avec une démarche : pour chacun, debout puis les poses ; clef -> (première pose, poses, ms, vitesse, nom)"""

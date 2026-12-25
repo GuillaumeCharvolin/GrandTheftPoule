@@ -58,25 +58,28 @@ CORPS = {
  'gala': corps('sJJxJJt sAJJJBt AAAJABB AAAAABC AAAABBC AAAABBC JJJxJJJ AAAABBC AAAABBC AAAABBC', r('#AAAAABBBC# #AAAAAABBBBC# #AAAAAAABBBBCC# #JJJJJJJJJJJJJ# #############')),
  'jupe': corps('DD#s#EF DDDDDEF DDDDEEF DDDDEEF DDDDEEF DDDEEFF JJJJJJJ AGGGHBC AGGGHBC AGGGHBC', r('#AAGGGHHBC# #AAGGGGHHBCC# #AAGGGGHHBCC# ############# .##...##.'), 'DD', 'EF'),
 }
-# --- les outils : (décalage depuis l'axe, rangée depuis le début du corps, dessin) ; p q : le manche, m n o : le métal, g f : l'or ---
-# un long manche passe derrière la tête et le corps, puis le poing se referme dessus
-manche = lambda n: ['#p#']*n
-OUTIL = {
- 'fourche': (-11, -7, r('.#.#.#. #m#m#m# #m#m#m# #m#m#n# #mmnnn# .#####.')+['..#p#..']*15+['...#...']),
- 'lance': (-10, -19, ['..#..', '.#m#.', '#mmn#', '#mmn#', '#mnn#', '.#n#.']+['.#p#.']*25+['..#..']),
- 'marteau': (4, 1, r('######### #mmmmnno# #mmmmnno# #mnnnnoo# ###pq####')+['..#pq#...']*5),
- 'bourse': (5, 7, r('..#.#.. .#ppq#. ..###.. .#ppq#. #ppgqq# #pppqq# .#####.')),
- 'chope': (6, 5, r('.#####... #wwwww#.. ##www#### #ggwgf##f #gggff##f #gggff### .#####...')),
- 'sceptre': (-10, -2, r('..#.. .#7#. #777# .#7#. #ggf#')+['.#g#.']*12+['..#..']),
- 'dague': (6, 1, r('..#.. .#m#. .#m#. .#m#. .#n#. ##### #ggf# #####')),
- 'epee': (-10, -7, r('..#.. .#m#. .#w#. .#m#. .#m#. .#m#. .#m#. .#m#. .#m#. .#n#. .#n#. ##### #gff# ##### .#p#.')),
- 'livre': (4, 5, r('######### #78#7778# #78#7g78# #78#7778# #78#7788# #wwwwwww# #########')),
- 'poisson': (5, 2, r('...#... ..#m#.. .#wmn#. .#mmn#. .#mmn#. .#mnn#. ..#n#.. .#mnn#. .#n#n#. ..#.#..')),
- 'pioche': (-13, -7, r('..#######.. .#mmmmnnn#. #mm##p##nn# #m#.#p#.#n# .#..#p#..#.')+['....#p#....']*13+['.....#.....']),
- 'panier': (4, 5, r('...###... ..#...#.. .#.....#. ######### #7g7gg77# ######### #pppppqq# #pqpqpqq# .#######.')),
+# --- les objets : la main est collée à l'objet (comme les armes de HatHome), et le corps perd le bras de ce côté ---
+# (axe de la main, décalage du dessin, rangée depuis le début du corps, dessin) ; p q : le bois, m n o : le métal, g f : l'or
+OBJET = {
+ 'fourche': (-10, -13, -9, r('.#.#.#. #m#m#m# #m#m#m# #m#m#n# #mmnnn# .#####.')+['..#p#..']*16+['...#...']),
+ 'lance': (-9, -11, -19, ['..#..', '.#m#.', '#mmn#', '#mmn#', '#mnn#', '.#n#.']+['.#p#.']*26+['..#..']),
+ 'pioche': (-10, -15, -8, r('..######. .#mmmmnn# #mm##p##. #m#.#p#.. .#..#p#..')+['....#p#..']*13+['.....#...']),
+ 'epee': (-9, -11, -10, r('..#.. .#m#. .#w#. .#m#. .#m#. .#m#. .#m#. .#m#. .#m#. .#n#. .#n#. ##### #gff# ##### .#p#. .#p#. .#p#. .#g#. ..#..')),
+ 'sceptre': (-9, -11, -5, r('..#.. .#7#. #777# .#7#. #ggf#')+['.#g#.']*13+['..#..']),
+ 'marteau': (9, 5, -3, r('######### #mmmmnno# #mmmmnno# #mnnnnoo# ####p####')+['...#p#...']*7+['....#....']),
+ 'dague': (8, 6, -5, r('..#.. .#m#. .#w#. .#m#. .#m#. .#n#. ##### #ggf# ##### .#p#. .#p#. .#p#. .#g#. ..#..')),
+ 'bourse': (9, 6, 6, r('..#p#.. ..###.. .#ppq#. #ppgqq# #pppqq# .#####.')),
+ 'poisson': (9, 6, 6, r('.#n#n#. ..#n#.. .#mnn#. .#mmn#. .#mmn#. .#wmn#. ..#m#.. ...#...')),
+ 'panier': (9, 5, 4, r('...###... ..#...#.. .#.....#. .#.....#. ######### #7g7gg77# ######### #pppppqq# #pqpqpqq# .#######.')),
+ 'chope': (9, 9, 0, r('.#####. #wwwww# ##www## #ggwgf# #gggff# #gggff# #gggff# .#####.')),
+ 'livre': (9, 9, 0, r('######### #78#7778# #78#7778# #78#7g78# #78#7778# #78#7788# #wwwwwww# #########')),
 }
-LONG = ('fourche', 'lance', 'pioche', 'epee', 'sceptre')
-POING_D = ('marteau', 'dague')
+def main(c, corps):
+    """le poing et un bout de manche, sans trait entre les deux, comme sur ses armes ; pas de bras : la main flotte près du corps"""
+    a, b = {'plates': ('H', 'I'), 'tabard': ('H', 'I'), 'forge': ('t', 'u'), 'jupe': ('E', 'F')}.get(corps, ('B', 'C'))
+    g = ('GGH', 'GHI') if corps == 'plates' else ('sst', 'stu'); f = lambda x: x if c < 0 else x[::-1]
+    return c-2 if c < 0 else c-4, ['.#####.', f(f'#{g[0]}{a}{b}#') if c < 0 else f'#{b}{a}{g[0]}#', f(f'#{g[1]}{b}{b}#') if c < 0 else f'#{b}{b}{g[1]}#', '.#####.']
+
 PEAU = {'claire': ('ffa066', 'db8757', 'bf764c'), 'rose': ('ffc175', 'e6ae69', 'cf9c5e'), 'brune': ('a5653a', '844a26', '6d3a1c'), 'noire': ('5a2a0c', '431d06', '351400')}
 P3 = {'rouge': ('c60007', '910005', '560003'), 'vert': ('009954', '007f46', '00562f'), 'nuit': ('1f0c93', '150866', '0b042b'), 'bleu': ('0b6cff', '0737ef', '052ec1'),
       'violet': ('9611a9', '710d7e', '4a0852'), 'or': ('ffce00', 'e6a800', 'b87800'), 'acier': ('c4c4c4', '8c8c8c', '606060'), 'fer': ('6a6a6a', '4a4a4a', '333333'),
@@ -100,8 +103,9 @@ GENS = {
  'reine': ('reine', 'gala', None, None, 'claire', {'hij': 'or', 'ABC': 'nuit'}),
 }
 
-def perso(nom, ombre=True):
-    tete, corps, outil, cape, peau, coul = GENS[nom]
+def perso(nom, ombre=True, partie='tout', bouge=(0, 0)):
+    """partie : 'tout', 'corps' (sans le bras qui tient) ou 'objet' (l'objet et sa main) ; bouge : décale l'objet"""
+    tete, corps, objet, cape, peau, coul = GENS[nom]
     pal = {'#': '000000', 'w': 'ffffff', 'x': '08acff', 'J': 'ffce00', 'K': '3c1400', '4': 'ffce00', '5': 'e6a800', '6': 'b87800', '7': 'c60007', '8': '910005', '9': '560003',
            'p': '963c00', 'q': '6e2800', 'm': 'c4c4c4', 'n': '8c8c8c', 'o': '606060', 'g': 'ffce00', 'f': 'e6a800', **dict(zip('stu', PEAU[peau]))}
     for k, v in coul.items(): pal.update(zip(k, P3[v]))
@@ -111,26 +115,29 @@ def perso(nom, ombre=True):
             assert x is not None or len(t) % 2, (nom, t)
             a = C-len(t)//2 if x is None else C+x
             for i, l in enumerate(t):
-                if l != '.': px[a+i, y+j] = pal[l]
-    if ombre:                                        # l'ombre de ses personnages, au pixel près
-        for j, l in enumerate((11, 13, 15, 15, 15, 13, 9)):
-            for i in range(l): px[C-l//2+i, YC+12+j] = (0, 0, 0, 161)
-    if cape:
-        a, b, c = P3[cape]; pal.update({'!': hx(a), '?': hx(b), ';': hx(c)}); l = (13, 15, 17, 19, 19, 19, 19, 19, 19, 19, 19, 19)
-        pose(['#'+'!'*(n//2-1)+'?'*(n//2-3)+';;'+'?'*(n-2-(n//2-1)-(n//2-3)-2)+'#' for n in l]+['#################'], YC)
-    if outil and outil in LONG: x, y, g = OUTIL[outil]; pose(g, YC+y, x)      # un long manche passe derrière la tête
-    pose(CORPS[corps], YC); t = TETE[tete]; pose(t, YC-len(t))
-    if 'bc' in coul and tete in ('crane', 'couronne'): pose(r('#bbbbbcc# #bbbbbcc# #bbbcc# #####'), YC-1)      # la longue barbe tombe sur le torse
-    if tete == 'reine': pose(['#hh#.......#ij#']*3+['###.........###'], YC)
-    if outil and outil not in LONG: x, y, g = OUTIL[outil]; pose(g, YC+y, x)
-    if outil in LONG or outil in POING_D:
-        a, b, x = ('GH', 'GH', -9) if corps == 'plates' else ('ss', 'st', -9) if outil in LONG else ('tt', 'tu', 6)
-        pose(['####', f'#{a}#', f'#{b}#', '####'], YC+6, x)
+                if l != '.' and 0 <= a+i < W and 0 <= y+j < H: px[a+i, y+j] = pal[l]
+    if partie != 'objet':
+        if ombre:                                    # l'ombre de ses personnages, au pixel près
+            for j, l in enumerate((11, 13, 15, 15, 15, 13, 9)):
+                for i in range(l): px[C-l//2+i, YC+12+j] = (0, 0, 0, 161)
+        if cape:
+            a, b, c = P3[cape]; pal.update({'!': hx(a), '?': hx(b), ';': hx(c)}); l = (13, 15, 17)+(19,)*9
+            pose(['#'+'!'*(n//2-1)+'?'*(n//2-3)+';;'+'?'*(n-2-(n//2-1)-(n//2-3)-2)+'#' for n in l]+['#################'], YC)
+        b = list(CORPS[corps])
+        if objet:
+            for k in range(1, 9): b[k] = '...'+b[k][3:] if OBJET[objet][0] < 0 else b[k][:-3]+'...'
+        pose(b, YC); t = TETE[tete]; pose(t, YC-len(t))
+        if 'bc' in coul and tete in ('crane', 'couronne'): pose(r('#bbbbbcc# #bbbbbcc# #bbbcc# #####'), YC-1)      # la longue barbe tombe sur le torse
+        if tete == 'reine': pose(['#hh#.......#ij#']*3+['###.........###'], YC)
+    if objet and partie != 'corps':
+        c, x, y, g = OBJET[objet]; dx, dy = bouge; pose(g, YC+y+dy, x+dx); mx, m = main(c, corps); pose(m, YC+4+dy, mx+dx)
     return im
 
 def planche(n=7):
-    noms = list(GENS); im = Image.new('RGBA', (W*n, H*(-(-len(noms)//n))))
-    for k, v in enumerate(noms): im.alpha_composite(perso(v), (W*(k % n), H*(k//n)))
+    """deux rangées de personnages complets, puis les mêmes en pièces : les corps, et les objets avec leur main"""
+    noms = list(GENS); im = Image.new('RGBA', (W*n, H*6))
+    for bloc, partie in enumerate(('tout', 'corps', 'objet')):
+        for k, v in enumerate(noms): im.alpha_composite(perso(v, partie=partie), (W*(k % n), H*(k//n+2*bloc)))
     return im
 
 if __name__ == '__main__': i = planche(); i.save(os.path.join(ICI, 'planche-3-gens.png')); print(i.size)

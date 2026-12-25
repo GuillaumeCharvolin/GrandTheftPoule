@@ -34,7 +34,8 @@ description: Dessiner, corriger ou assembler le pixel art de Grand Theft Poule (
 - Modèles : ses persos au bandana, au béret, au casque, ses robots, le héros et le marchand de HatHome. **Pas son perso torse nu** : c'est un de ceux qu'il aime le moins.
 - Une tête, un corps, des jambes, un outil : des pièces séparées, dessinées pixel par pixel, que l'on mélange et recolore.
 - Le métier se lit à **la coiffe** (elle dépasse de la tête) puis à **l'outil**. Le torse a un ou deux détails nets.
-- L'outil ne cache jamais les yeux ; un long manche passe derrière la tête et le poing se referme dessus. Jamais un habit de la couleur de la peau, ni une barbe sombre sur une peau sombre.
+- **La main est collée à l'objet** (sa règle, comme les armes de HatHome) : le dessin de l'objet contient le poing et un bout de manche, et le corps perd le bras de ce côté. Pas de bras tendu : la main flotte près du corps. Pour un geste, seul l'objet bouge.
+- L'outil ne cache jamais les yeux. Jamais un habit de la couleur de la peau, ni une barbe sombre sur une peau sombre.
 
 ## Réduire un dessin agrandi
 Chercher la taille dont l'agrandissement au plus proche voisin redonne le mieux l'image (le facteur n'est pas toujours entier), puis lire la couleur au centre de chaque gros pixel. Jamais de réduction lissée.

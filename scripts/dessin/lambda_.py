@@ -3,7 +3,7 @@
 # elle vient toujours d'en haut à droite, dans les 8 directions. python3 scripts/dessin/lambda_.py -> art/patrons/lambda.png
 import sys; sys.dont_write_bytecode = True
 import os
-from math import sqrt, sin, pi
+from math import sqrt, sin, cos, pi
 from PIL import Image
 from pieces import hx
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'patrons')
@@ -45,23 +45,36 @@ JAMBES = {
 OEIL = {'large': ['##w', 'bbb'], 'petit': ['#w', 'bb'], 'grand': ['##', 'bw', 'bb'], 'point': ['#', '#'], 'carre': ['##', '##']}   # le même pour les deux yeux, dans toutes les vues
 
 # les démarches : poses par tour (deux pas), durée d'une pose (ms), longueur du pas, hauteur du pied levé, rebond du corps, balancement des bras, roulis, penché en avant, vitesse dans la page d'essai (px/s)
-MARCHES = {
- '1': dict(nom='naturelle', n=8, ms=80, pas=4, leve=2, bond=1, bras=2, roulis=0, penche=0, v=56),
- '2': dict(nom='tranquille', n=6, ms=120, pas=2, leve=1, bond=0, bras=1, roulis=0, penche=0, v=36),
- '3': dict(nom='pressée', n=6, ms=80, pas=5, leve=3, bond=1, bras=4, roulis=0, penche=1, v=80),
- '4': dict(nom='rebondie', n=4, ms=120, pas=3, leve=3, bond=2, bras=2, roulis=0, penche=0, v=56),
- '5': dict(nom='simple', n=4, ms=120, pas=3, leve=2, bond=0, bras=0, roulis=0, penche=0, v=56),
- '6': dict(nom='dandinante', n=4, ms=160, pas=2, leve=2, bond=1, bras=1, roulis=1, penche=0, v=42),
+AUTRES = {
+ 'naturelle': dict(nom='naturelle', n=8, ms=80, pas=4, leve=2, bond=1, bras=2, roulis=0, penche=0, v=56),
+ 'tranquille': dict(nom='tranquille', n=6, ms=120, pas=2, leve=1, bond=0, bras=1, roulis=0, penche=0, v=36),
+ 'pressee': dict(nom='pressée', n=6, ms=80, pas=5, leve=3, bond=1, bras=4, roulis=0, penche=1, v=80),
+ 'rebondie': dict(nom='rebondie', n=4, ms=120, pas=3, leve=3, bond=2, bras=2, roulis=0, penche=0, v=56),
+ 'simple': dict(nom='simple', n=4, ms=120, pas=3, leve=2, bond=0, bras=0, roulis=0, penche=0, v=56),
+ 'dandinante': dict(nom='dandinante', n=4, ms=160, pas=2, leve=2, bond=1, bras=1, roulis=1, penche=0, v=42),
 }
+# les variantes de la « naturelle », sa préférée. fin=1 : le pied se pose par le talon et pousse sur la pointe, il avance vraiment vers nous
+# (de face, de dos et en diagonale), et le bras qui passe devant l'habit a un contour bleu nuit au lieu de noir ; retard : la tête suit le corps avec un temps de retard
+MARCHES = {
+ '0': dict(AUTRES['naturelle'], nom='avant'),
+ '1': dict(nom='corrigée', n=8, ms=80, pas=4, leve=2, bond=1, bras=2, roulis=0, penche=0, v=56, fin=1),
+ '2': dict(nom='petits pas', n=8, ms=60, pas=3, leve=2, bond=1, bras=1, roulis=0, penche=0, v=56, fin=1),
+ '3': dict(nom='grands pas', n=8, ms=80, pas=5, leve=3, bond=1, bras=3, roulis=0, penche=0, v=64, fin=1),
+ '4': dict(nom='posée', n=8, ms=120, pas=4, leve=1, bond=-1, bras=2, roulis=0, penche=0, v=40, fin=1),
+ '5': dict(nom='souple', n=8, ms=80, pas=4, leve=2, bond=1, bras=3, roulis=0, penche=0, v=56, fin=1, retard=1),
+ '6': dict(nom='calme', n=8, ms=80, pas=4, leve=2, bond=0, bras=1, roulis=0, penche=0, v=56, fin=1),
+}
+TOUTES = {**AUTRES, **MARCHES}
 def pose(m, i):
     """la pose i : chaque pied se pose devant, recule au sol, puis revient levé ; les deux jambes sont décalées d'un demi-tour"""
-    q = MARCHES[m]; u = i/q['n']
+    q = TOUTES[m]; u = i/q['n']
     def pied(u):
-        u %= 1
-        if u < .5: return q['pas']*(1-4*u), 0
-        w = (u-.5)*2; return q['pas']*(2*w-1), q['leve']*sin(pi*w)
-    pres = pied(u)
-    return dict(j=(pied(u+.5), pres), bras=q['bras']*pres[0]/q['pas'], r=round(q['bond']*sin(2*pi*u)**2), roulis=round(q['roulis']*sin(2*pi*u)), penche=q['penche'])
+        u %= 1; bout = '' if not q.get('fin') else 'talon' if u < .07 else 'pointe' if .45 < u < .57 else ''
+        if u < .5: return q['pas']*(1-4*u), 0, bout
+        w = (u-.5)*2; return q['pas']*(2*w-1), q['leve']*sin(pi*w), bout
+    def haut(u): return round(q['bond']*sin(2*pi*u)**2) if q['bond'] >= 0 else round(q['bond']*cos(2*pi*u)**2)   # bond < 0 : le corps s'enfonce quand le pied se pose
+    pres = pied(u); bal = cos(2*pi*(u-.06*q.get('retard', 0))) if q.get('fin') else pres[0]/q['pas']
+    return dict(j=(pied(u+.5), pres), bras=q['bras']*bal, sens=bal, r=haut(u), tete=haut(u-1/q['n']) if q.get('retard') else haut(u), fin=q.get('fin'), roulis=round(q['roulis']*sin(2*pi*u)), penche=q['penche'])
 
 class Dessin:
     def __init__(s, miroir): s.p, s.m = {}, miroir
@@ -98,28 +111,30 @@ def perso(nom, dir, pas=0, marche=None):
         if biais and v == 'NE': leve = (s < 0)
         genou = 0
         if po:                                           # le pied part de la hanche : la jambe s'incline, elle ne glisse pas d'un bloc
-            av, lv = po['j'][i]; vers = -1 if v in ('N', 'NE') else 1
-            dx = round(av*(1 if prof else .6 if biais else 0)); leve = round(lv)-vers*round(av*(0 if prof else .3)); genou = 1 if lv > 1.5 and v not in 'NS' else 0
+            av, lv, bout = po['j'][i]; ax, ay = (.25, .45) if po['fin'] else (.6, .3); vers = -1 if v in ('N', 'NE') else 1
+            dx = round(av*(1 if prof else ax if biais else 0)); leve = round(lv)-vers*round(av*(0 if prof else ay)); genou = 1 if lv > 1.5 and v not in 'NS' else 0
         haut = yj-1-r; bas = ybas-recul-leve; k = bas-haut+1
         rg = [cuisse]*max(1, (k-1)//2) if k > 3 else [cuisse]*(k-2)
         rg = rg+[tibia]*(k-2-len(rg))+[pied, semelle]; o = [round(dx*y/(k-1)+genou*sin(pi*y/(k-1))) if po else dx for y in range(k)]; o[-1] = o[-2]; rg = [(x0+o[y], x1+o[y]) for y, (x0, x1) in enumerate(rg)]
+        if po and bout and v not in 'NS': x0, x1 = rg[-1]; rg[-1] = (x0, x1-1) if bout == 'talon' else (x0+1, x1)
         cote = 1 if (d.x(cuisse[0]+cuisse[1]) < 0 and not prof) else 0
         nb = 3 if q['j'] == 'botte' else 2
         d.forme(rg, haut, 1 if recul else cote, lambda X, Y, k=k: 'botte' if Y >= k-nb else 'braies')
-    yt -= r; ytete -= r; bas_ = d; d = Dessin(d.m)            # le haut du corps, à part : il peut rouler ou se pencher
-    s = round(po['bras']) if po else 0; av = po['j'][1][0]/MARCHES[marche]['pas'] if po else 0; levee = 2 if po and MARCHES[marche]['bras'] > 3 else 1
+    yt -= r; ytete -= po['tete'] if po else r; bas_ = d; d = Dessin(d.m)            # le haut du corps, à part : il peut rouler ou se pencher
+    s = round(po['bras']) if po else 0; av = po['sens'] if po else 0; levee = 2 if po and TOUTES[marche]['bras'] > 3 else 1
+    if po and po['fin'] and v == 'S': av = -av           # le bras qui part en arrière est plus haut ; de dos, c'est celui qui part en avant
     def bras(x, balance=0, ombre=0, monte=0, cote=0):
         # la main : 2 x 2, donc 4 x 4 avec son contour, comme sur son garde ; du côté extérieur du bras
         L = b-3-monte; o = [round(balance*y/(L+2)) for y in range(L+3)]
         xm = x+o[-1]+(a-2 if cote > 0 else 0); d.forme([(xm, xm+1)]*2, yt+L+1, 0, base='main')
         fin = lambda y: a > 2 and y == L-1                                # la manche se resserre au poignet
-        d.forme([(x+o[y]+((y == 0 and cote < 0) or (fin(y) and cote > 0)), x+o[y]+a-1-((y == 0 and cote > 0) or (fin(y) and cote <= 0))) for y in range(L)], yt, ombre)
+        d.forme([(x+o[y]+((y == 0 and cote < 0) or (fin(y) and cote > 0)), x+o[y]+a-1-((y == 0 and cote > 0) or (fin(y) and cote <= 0))) for y in range(L)], yt, ombre, trait=TONS['habit'][2] if v == 'E' and (po['fin'] if po else nom == '2') else NOIR)
     T = {'S': t, 'N': t, 'SE': t-1, 'NE': t-1, 'E': 3}[v]
     torse = [(-T, T)]*(b-1)+[(-T+1, T-1) if not biais else (-T, T-2) if v == 'SE' else (-T+2, T)]      # de biais, l'ourlet descend du côté proche
     def omb(x): return 1 if d.x(x) < 0 else 0
     if v in ('S', 'N'):
         d.forme(torse, yt)
-        for x, z in ((-T-a-1+(a > 2), 1), (T+2-(a > 2), -1)): bras(x, 0, omb(x), (levee if av*z > .4 and s else 0) if po else 1 if g*z > 0 else 0, -z)
+        for x, z in ((-T-a-1+(a > 2), 1), (T+2-(a > 2), -1)): bras(x, 0, omb(x), (levee if av*z > .4 else -1 if av*z < -.9 and po['fin'] and abs(s) > 1 else 0) if po else 1 if g*z > 0 else 0, -z)
     elif v == 'SE': bras(T+2-(a > 2), round(s/2) if po else g, omb(1), 1, 1); d.forme(torse, yt); bras(-T-a+1, -s if po else -g*2, omb(-1), 0, -1)
     elif v == 'NE': bras(-T-a-1+(a > 2), round(s/2) if po else -g, omb(-1), 1, -1); d.forme(torse, yt); bras(T, -s if po else g*2, omb(1), 0, 1)
     else: d.forme(torse, yt); bras(-1, -round(s*1.5) if po else -g*3, 0, 0)

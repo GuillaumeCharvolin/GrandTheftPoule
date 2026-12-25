@@ -133,7 +133,7 @@ def ville():
     for k, (x, y) in enumerate(((36, 198), (130, 200), (336, 296), (386, 300), (54, 186))): met(buisson(k), x, y)
     for x, y in ((418, 132), (402, 136), (412, 142), (150, 130), (24, 130)): met(caisse(), x, y)
     met(barriere(7), 316, 206); met(barriere(7), 316, 272)
-    g = lambda n, x, y: met((humain(n), AXE, YC+len(GENS[n][1])-1), x, y)
+    g = lambda n, x, y: met((humain(n, n in ('garde', 'garde du port', 'garde de la montagne', 'forgeron', 'roi', 'mineur') or (n == 'paysan' and y < 200)), AXE, YC+len(GENS[n][1])-1), x, y)
     for a in (('garde', 26, 160), ('garde', 420, 158), ('tavernier', 112, 144), ('forgeron', 372, 146), ('capitaine', 214, 152), ('marchand', 182, 238), ('paysanne', 260, 150), ('mineur', 160, 238), ('roi', 234, 232), ('garde du port', 216, 250), ('paysan', 326, 158), ('bandit', 200, 274), ('paysanne', 96, 322), ('garde de la montagne', 236, 322), ('paysan', 350, 324)): g(*a)
     for x, y, c in ((272, 246, 0), (284, 238, 0), (126, 318, 0), (274, 326, 0), (242, 262, 1)): met(poule(('ffce00', 'e89a00') if c else ('ffffff', 'c8c8c8')), x, y)
     for y, i, p in sorted(objets, key=lambda o: o[0]):

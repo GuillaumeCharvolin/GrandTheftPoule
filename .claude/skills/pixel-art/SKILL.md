@@ -27,6 +27,15 @@ description: Dessiner, corriger ou assembler le pixel art de Grand Theft Poule (
 3. Au retour, comparer pixel par pixel avec la planche d'origine, dire ce qui a changé, reporter la correction dans **la pièce** (donc partout où elle sert) et écrire la règle ici. La version corrigée devient la source.
 4. Bâtir plus grand avec les pièces corrigées : les lieux uniques naissent de la disposition, pas d'un dessin géant.
 
+## Les bâtiments façon Archibald (`scripts/dessin/archi.py`, planche 4)
+Archibald est son deuxième jeu (les petits dessins et la salle de pierre). On y voit **d'en haut** :
+- le dessus domine : de grandes plaques vives fendues de traits noirs (en X pour la roche), une bande sombre en bas à droite ;
+- la façade est courte et sombre : des briques en rangs inégaux, un filet clair en haut de chacune, plus noires sous le toit ;
+- un mur épais montre son dessus : des blocs vert-de-gris bordés de clair ;
+- un sol est un quadrillage de 16 où des dalles se groupent ou se coupent, avec un reflet en L ;
+- une fenêtre allumée : cœur crème, bord orange, cadre noir.
+Une salle se dessine de la même façon : la face du mur du fond se voit, les autres murs ne montrent que leur dessus.
+
 ## Les personnages (`scripts/dessin/gens.py`)
 - **Un mélange de ses deux styles** (demandé) :
   - de **HatHome**, la silhouette : torse long et étroit (7 px sur 10), bras détachés qui pendent, chapeau au bord très large, ombre franche sous la coiffe, pas de bouche ;

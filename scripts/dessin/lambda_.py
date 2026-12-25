@@ -10,6 +10,41 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 
 W, H, CX, SOL = 32, 40, 16, 36
 NOIR = hx('000000')
 TONS = {k: [hx(c) for c in v.split()] for k, v in {'poil': '7a4420 54290f 321607', 'peau': 'ffb888 ffb888 e89a6c', 'main': 'ffb888 e89a6c a86440', 'habit': '4a86d8 2c5cac 1a3878', 'braies': 'b8a888 8e7e62 5e5040', 'botte': '7a4a24 54300f 341c08'}.items()}
+# les rendus : le même corps, dessiné autrement. dedans : les traits intérieurs prennent la couleur sombre de la matière ; dehors : le contour aussi
+# tenue : col, ceinture, poignets, revers des bottes ; coiffe : mèches, oreille, bouche et joues ; tons : une autre gamme (2, 3 ou 5 tons)
+BASE = dict(TONS)
+def gamme(**k): return {**BASE, **{a: [hx(c) for c in b.split()] for a, b in k.items()}}
+DETAIL = dict(col='f4ead0 d8c8a0 a89468', cuir='a8622c 7a4018 4c240a', or_='ffd84a ffa800 b06a00')
+CINQ = dict(poil='a8683c 85492a 64331f 47221c 2c1418', peau='ffd0a4 ffb888 f0a078 d8805f b86050', main='ffd0a4 ffb888 f0a078 d8805f b86050', habit='78b4f0 4f8ee0 3a6cc4 2f4c9c 2a3272', braies='d0c09c b0a084 8e7e6c 6c5c58 4a3c48', botte='9a6434 7a4a24 5c3420 42221c 2a1418',
+            col='fff6e0 f4ead0 dccca8 b8a48c 8c7874', cuir='c07838 a05c28 7c4220 58281c 381618', or_='fff0a0 ffd84a ffa800 d07800 904c10')
+RENDUS = {
+ 'A': dict(nom='actuel'),
+ 'B': dict(nom='traits doux', dedans=1),
+ 'C': dict(nom='sans noir', dedans=1, dehors=1),
+ 'D': dict(nom='aplats vifs', dedans=1, tons=gamme(poil='8c4c20 8c4c20 5c2c10', peau='ffc090 ffc090 f09868', main='ffc090 ffc090 e08c5c', habit='2c8cf8 2c8cf8 1454b8', braies='d0b888 d0b888 987c50', botte='804818 804818 4c2408')),
+ 'E': dict(nom='modelé', dedans=1, tons=gamme(**CINQ)),
+ 'F': dict(nom='tenue détaillée', dedans=1, tenue=1, tons=gamme(**DETAIL)),
+ 'G': dict(nom='visage et mèches', dedans=1, coiffe=1),
+ 'H': dict(nom='tout ensemble', dedans=1, tenue=1, coiffe=1, tons=gamme(**CINQ)),
+}
+RENDU = RENDUS['A']
+def rendu(k):
+    global RENDU; RENDU = RENDUS[k]; TONS.clear(); TONS.update(RENDU.get('tons', BASE))
+def traits(im, yeux):
+    """les traits noirs prennent la couleur sombre de la matière voisine : ceux du dedans, et le contour si dehors"""
+    if not RENDU.get('dedans'): return im
+    p, q = im.load(), im.copy().load(); de = {}
+    for m, l in TONS.items():
+        for c in l: de.setdefault(c, l[-1])
+    for y in range(1, H-1):
+        for x in range(1, W-1):
+            if q[x, y] != NOIR or (x, y) in yeux: continue
+            v = [q[x+a, y+b] for a, b in ((0, -1), (-1, 0), (1, 0), (0, 1), (-1, -1), (1, -1), (-1, 1), (1, 1))]
+            bord = any(c[3] == 0 for c in v[:4]) or sum(c[3] == 0 for c in v) > 1
+            if bord and not RENDU.get('dehors'): continue
+            s = [de[c] for c in v if c in de]
+            if s: c = min(s, key=lambda c: sum(c[:3])); f = .5 if bord else .8; p[x, y] = tuple(int(a*f) for a in c[:3])+(255,)
+    return im
 DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NO', 'O', 'SO']
 VERS = {'NO': 'NE', 'O': 'E', 'SO': 'SE'}
 #        demi-tête, haut. tête, début du visage, demi-torse, haut. torse, larg. bras, haut. jambes, sorte de jambes, yeux
@@ -95,7 +130,11 @@ class Dessin:
                 k = 0 if d > .56 else 1 if d > -.02 else 2
                 if m == 'peau': k = 2 if u < -.72 or (u < -.3 and v > .75) else 0
                 if m == 'main': k = 0 if u > 0 > v else 2 if u < 0 < v else 1
-                s.p[x, y] = TONS[m][min(2, k+nuance)]
+                if len(TONS[m]) == 5:                    # cinq tons : la même lumière, en plus fin
+                    k = 0 if d > .86 else 1 if d > .56 else 2 if d > .22 else 3 if d > -.12 else 4
+                    if m == 'peau': k = 3 if u < -.72 or (u < -.3 and v > .75) else 0 if d > .7 else 1
+                    if m == 'main': k = 0 if u > 0 > v else 3 if u < 0 < v else 2
+                s.p[x, y] = TONS[m][min(len(TONS[m])-1, k+nuance)]
 
 def perso(nom, dir, pas=0, marche=None):
     """marche : une démarche de MARCHES, dont pas est alors le numéro de la pose"""
@@ -119,7 +158,7 @@ def perso(nom, dir, pas=0, marche=None):
         if po and bout and v not in 'NS': x0, x1 = rg[-1]; rg[-1] = (x0, x1-1) if bout == 'talon' else (x0+1, x1)
         cote = 1 if (d.x(cuisse[0]+cuisse[1]) < 0 and not prof) else 0
         nb = 3 if q['j'] == 'botte' else 2
-        d.forme(rg, haut, 1 if recul else cote, lambda X, Y, k=k: 'botte' if Y >= k-nb else 'braies')
+        d.forme(rg, haut, 1 if recul else cote, lambda X, Y, k=k: 'botte' if Y >= k-nb else 'cuir' if RENDU.get('tenue') and Y == k-nb-1 else 'braies')
     yt -= r; ytete -= po['tete'] if po else r; bas_ = d; d = Dessin(d.m)            # le haut du corps, à part : il peut rouler ou se pencher
     s = round(po['bras']) if po else 0; av = po['sens'] if po else 0; levee = 2 if po and TOUTES[marche]['bras'] > 3 else 1
     if po and po['fin'] and v == 'S': av = -av           # le bras qui part en arrière est plus haut ; de dos, c'est celui qui part en avant
@@ -128,23 +167,29 @@ def perso(nom, dir, pas=0, marche=None):
         L = b-3-monte; o = [round(balance*y/(L+2)) for y in range(L+3)]
         xm = x+o[-1]+(a-2 if cote > 0 else 0); d.forme([(xm, xm+1)]*2, yt+L+1, 0, base='main')
         fin = lambda y: a > 2 and y == L-1                                # la manche se resserre au poignet
-        d.forme([(x+o[y]+((y == 0 and cote < 0) or (fin(y) and cote > 0)), x+o[y]+a-1-((y == 0 and cote > 0) or (fin(y) and cote <= 0))) for y in range(L)], yt, ombre, trait=TONS['habit'][2] if v == 'E' and (po['fin'] if po else nom == '2') else NOIR)
+        d.forme([(x+o[y]+((y == 0 and cote < 0) or (fin(y) and cote > 0)), x+o[y]+a-1-((y == 0 and cote > 0) or (fin(y) and cote <= 0))) for y in range(L)], yt, ombre, (lambda X, Y: 'col' if Y == L-1 else 'habit') if tenue else None, trait=TONS['habit'][-1] if v == 'E' and (po['fin'] if po else nom == '2') else NOIR)
     T = {'S': t, 'N': t, 'SE': t-1, 'NE': t-1, 'E': 3}[v]
     torse = [(-T, T)]*(b-1)+[(-T+1, T-1) if not biais else (-T, T-2) if v == 'SE' else (-T+2, T)]      # de biais, l'ourlet descend du côté proche
+    tenue = RENDU.get('tenue')
+    def ztorse(x, y): return 'habit' if not tenue else 'or_' if y == b-3 and v in ('S', 'SE') and x == (0 if v == 'S' else 1) else 'cuir' if y == b-3 else 'col' if y < 2 and not dos and abs(x-(v == 'SE')) <= 1-y and not prof else 'habit'
     def omb(x): return 1 if d.x(x) < 0 else 0
     if v in ('S', 'N'):
-        d.forme(torse, yt)
+        d.forme(torse, yt, 0, ztorse)
         for x, z in ((-T-a-1+(a > 2), 1), (T+2-(a > 2), -1)): bras(x, 0, omb(x), (levee if av*z > .4 else -1 if av*z < -.9 and po['fin'] and abs(s) > 1 else 0) if po else 1 if g*z > 0 else 0, -z)
-    elif v == 'SE': bras(T+2-(a > 2), round(s/2) if po else g, omb(1), 1, 1); d.forme(torse, yt); bras(-T-a+1, -s if po else -g*2, omb(-1), 0, -1)
-    elif v == 'NE': bras(-T-a-1+(a > 2), round(s/2) if po else -g, omb(-1), 1, -1); d.forme(torse, yt); bras(T, -s if po else g*2, omb(1), 0, 1)
-    else: d.forme(torse, yt); bras(-1, -round(s*1.5) if po else -g*3, 0, 0)
+    elif v == 'SE': bras(T+2-(a > 2), round(s/2) if po else g, omb(1), 1, 1); d.forme(torse, yt, 0, ztorse); bras(-T-a+1, -s if po else -g*2, omb(-1), 0, -1)
+    elif v == 'NE': bras(-T-a-1+(a > 2), round(s/2) if po else -g, omb(-1), 1, -1); d.forme(torse, yt, 0, ztorse); bras(T, -s if po else g*2, omb(1), 0, 1)
+    else: d.forme(torse, yt, 0, ztorse); bras(-1, -round(s*1.5) if po else -g*3, 0, 0)
     # l'ombre du menton sur l'habit
     for x in range(-h+1, h):
-        if d.p.get((x, yt)) in TONS['habit']: d.p[x, yt] = TONS['habit'][2]
+        if d.p.get((x, yt)) in TONS['habit']: d.p[x, yt] = TONS['habit'][-1]
     # la tête
     tr = [(-h+2, h-2)]+([(-h+1, h-1)] if h > 5 else [])+[(-h, h)]*(n-2-(h > 5))+[(-h+1, h-1)]
     if prof: tr[f+1] = tr[f+2] = (-h, h+1)
+    meche = RENDU.get('coiffe')
+    if meche: tr[0] = (-h+2, h-3); tr[1] = (-h+1, h) if len(tr) > 1 else tr[1]             # une coupe moins carrée
     def zone(x, y):
+        if meche and v in ('S', 'SE', 'E') and y == f and x in {'S': (-1, 0), 'SE': (1,), 'E': (0,)}[v]: return 'poil'                     # une mèche entre les yeux
+        if meche and y in (f+1, f+2) and x == {'S': 99, 'SE': -h+1, 'E': -2, 'NE': h-3, 'N': 99}[v]: return 'peau'            # l'oreille
         if v == 'S': vis = y >= f and (abs(x) < h or y > f+1)
         elif v == 'SE': vis = y >= f and x >= -h+2+(y < f+2)
         elif prof: vis = y >= f and x >= (0 if y < f+2 else -1)
@@ -152,24 +197,31 @@ def perso(nom, dir, pas=0, marche=None):
         else: vis = y == n-1 and abs(x) <= h-3
         return 'peau' if vis else 'poil'
     d.forme(tr, ytete, 0, zone)
+    if meche:                                            # les mèches : des traits sombres dans les cheveux, du côté de l'ombre
+        for x, y in {'S': ((-2, 2), (-2, 3), (-3, 4), (2, 3), (3, 4)), 'SE': ((-1, 2), (-1, 3), (-2, 4), (3, 3), (4, 4)), 'E': ((0, 2), (0, 3), (-1, 4), (-3, 4), (-3, 5)), 'NE': ((-1, 3), (-1, 4), (-2, 5), (2, 3), (2, 4)), 'N': ((-2, 3), (-2, 4), (-3, 5), (2, 3), (2, 4), (1, 6), (1, 7))}[v]:
+            c = d.p.get((d.x(x), ytete+y)); l = TONS['poil']
+            if c in l: d.p[d.x(x), ytete+y] = l[min(len(l)-1, l.index(c)+1)]
     if v == 'N':
         for x in range(-h+3, h-2): d.p[x, ytete+n-1] = TONS['main'][1]
+    yeux = set()
     if not dos:
         o = OEIL[q['yeux']]; l = len(o[0])
         pos = {'S': {1: (-2, 2), 2: (2-h, h-3), 3: (1-h, h-3)}, 'SE': {1: (h-5, h-2), 2: (h-6, h-2), 3: (h-8, h-3)}, 'E': {1: (h-2,), 2: (h-3,), 3: (h-4,)}}[v][l]
         for x in pos:
             x0 = -x-l+1 if d.m else x                    # l'éclat blanc reste du côté de la lumière
             for y, z in enumerate(o):
-                for k, c in enumerate(z): d.p[x0+k, ytete+f+y] = {'#': NOIR, 'w': hx('ffffff'), 'b': hx('2a6cf0')}[c]
+                for k, c in enumerate(z): yeux.add((x0+k, ytete+f+y)); d.p[x0+k, ytete+f+y] = {'#': NOIR, 'w': hx('ffffff'), 'b': hx('2a6cf0')}[c]
         # l'ombre de la frange entre les yeux
         for x in range(-h, h+1):
-            if d.p.get((x, ytete+f)) == TONS['peau'][0]: d.p[x, ytete+f] = TONS['peau'][2]
+            if d.p.get((x, ytete+f)) in TONS['peau'][:2]: d.p[x, ytete+f] = TONS['peau'][-1 if len(TONS['peau']) == 3 else 3]
+        if meche:                                        # une petite bouche
+            for x in {'S': (0, 1), 'SE': (2, 3), 'E': (4,)}[v]: d.p[d.x(x), ytete+n-1] = hx('c4683c')
     if po: k = (0 if v in 'NS' else d.x(po['penche']))+(d.x(po['roulis'])*(-1 if v == 'SE' else 1) if v != 'E' else 0)
     else: k = 0
     d.p = {**bas_.p, **{(x+k, y): c for (x, y), c in d.p.items()}}
     im = Image.new('RGBA', (W, H))
     for (x, y), c in d.p.items(): im.putpixel((CX+x, y), c)
-    return im
+    return traits(im, {(CX+x+k, y) for x, y in yeux})
 OMBRE = [(35, -6, 5), (36, -7, 5), (37, -7, 5), (38, -5, 3)]                          # au sol, un peu à gauche : la lumière vient de droite
 def ombre(im):
     f = Image.new('RGBA', im.size)
@@ -189,6 +241,14 @@ def planche_marches():
     for y, (i, m) in enumerate(l):
         for k, v in enumerate(DIRS): im.alpha_composite(ombre(perso('2', v, i, m)), (W*k, H*y))
     return im, ou
+def planche_rendus(m='1'):
+    """les rendus avec une démarche : pour chacun, debout puis les poses ; clef -> (première pose, poses, ms, vitesse, nom)"""
+    q = MARCHES[m]; n = q['n']+1; im = Image.new('RGBA', (W*8, H*n*len(RENDUS))); ou = {}
+    for j, k in enumerate(RENDUS):
+        rendu(k); ou[k] = (j*n+1, q['n'], q['ms'], q['v'], RENDUS[k]['nom'])
+        for a, d in enumerate(DIRS):
+            for i in range(n): im.alpha_composite(ombre(perso('2', d, i-1, m) if i else perso('2', d)), (W*a, H*(j*n+i)))
+    rendu('A'); return im, ou
 if __name__ == '__main__':
     im = Image.new('RGBA', (W*8, H*3*len(VERSIONS)))
     for j, v in enumerate(VERSIONS): im.alpha_composite(planche(v), (0, H*3*j))

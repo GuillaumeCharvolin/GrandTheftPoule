@@ -4,7 +4,7 @@
 
 ## Où on en est
 - **La v0.4 est commencée** (25/12) : les dessins d'abord, hors du jeu ; **aucun code du jeu n'a encore changé**. Lire ⓪.
-- Branche **`v0.3`**, en ligne : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/ (après un push : `gh workflow run pages.yml --repo GuillaumeCharvolin/GrandTheftPoule --ref v0.2`).
+- **Branche `v0.4`** (créée le 25/12 ; pas encore en ligne). La `v0.3`, figée, est en ligne : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/ (après un push : `gh workflow run pages.yml --repo GuillaumeCharvolin/GrandTheftPoule --ref v0.2`).
 - Fait : la V1 entière, la V2 (sauvegarde, guerre, monstres, vue et lumière, carte qui se découvre, loi, temps du joueur…), **le tronc commun** (`docs/jeu/noyau.md` §1), le carnet refait, **les joueurs automatiques** (`docs/bots/`).
 - **La v0.3 est close** (24/12 ; l'utilisateur : « la boucle de base, récolter, dormir et vendre, fonctionne » ; pas réussi à prendre une place) : le joueur peut **prendre n'importe quel poste et devenir n'importe qui** ; « à voir en jouant » (②, ③) reste ouvert. **La v0.4** : la grande refonte de **la carte et des graphismes** (« passer d'un jeu bizarre à un vrai jeu pixel art »), **avant l'équilibrage** ; puis l'économie ; alors la **v1**.
 

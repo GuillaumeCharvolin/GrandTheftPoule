@@ -49,6 +49,8 @@
 
 **La méthode** (25/12 ; « largement mieux » pour la taverne) : on ne dessine plus de zéro, on **agrandit et assemble de vraies pièces**. Deux sources : le pack Tiny Farm (bois, tuiles) et **Retro Diffusion**, où l'utilisateur génère de **petites** pièces (96 × 96, fond transparent). Claude les répare (contours, pixels perdus, lumière à gauche, mêmes rouges de toit), en tire des bandes qui se répètent et des tours qui s'empilent, puis assemble. Trois images (tour, porte, ponton et barque) ont donné un château complet et un port. Code de l'essai : `scripts/essais-v0.4/` (sans les images). Pièces suivantes : moulin, phare, bateau à voile, maison de montagne, maison sur pilotis. **À vérifier** : les droits sur les images de Retro Diffusion.
 
+**La piste proposée** (25/12, pas décidée) : le château assemblé et le château généré d'un bloc sont refusés ; les kits 3D de Kenney aussi. **Plus de dessin géant : les lieux uniques naissent de la disposition des mêmes pièces.** Une maison qui grandit (maison, agrandie, étage, aile) et trois royaumes par la seule palette : essayé avec les pixels du pack (`scripts/essais-v0.4/evolue.py`). Le palais flottant = des maisons du port sur des pontons et des barges ; le château = un quartier entouré de murs ; la salle du trône = une porte dans la falaise et un intérieur. Reste à trouver : murs de pierre, falaise, ponton, du même artiste.
+
 **Les règles de dessin** (tous les retours) sont dans le skill du projet : `.claude/skills/pixel-art/SKILL.md`. La plus importante : qui passe devant se calcule (pied au sol et hauteur), au pixel près (`scripts/essais-v0.4/scene.py`).
 
 **Les identités proposées** (pas décidées) :

@@ -4,6 +4,7 @@ Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le 
 
 ## Où on en est
 - **Lire d'abord `docs/feuille-de-route.md`** : le seul document « à faire » (où on en est, l'ordre décidé, les questions posées à l'utilisateur et restées sans réponse). Quand une chose est faite, l'en retirer.
+- ⚠️ **Cette branche (`v0.3`) est figée : tout le travail continue sur `v0.4`** (`git checkout v0.4` ; créée le 25/12/2026).
 - **La v0.3 est close** (24/12/2026), sur la branche **`v0.3`** (en ligne : https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/).
 - **On travaille sur la v0.4** (commencée le 25/12/2026) : la carte et les graphismes. **Les dessins d'abord, hors du jeu** (`art/`, `scripts/dessin/`, le skill `pixel-art`) ; ne pas toucher au code du jeu avant que l'utilisateur le dise. Où on en est : la feuille de route, ⓪.
 - **Décidé** : les fonctionnalités d'abord (« qu'elles soient organiques et marchent bien »). **La v0.3 : le joueur peut devenir n'importe qui** ; **la v0.4 refait la carte et les graphismes** (pixel art, dans le style de l'utilisateur) ; **l'équilibrage de l'économie vient après**.

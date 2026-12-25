@@ -1,4 +1,4 @@
-# Une page de test, hors du jeu : le personnage lambda (version 2, choisie) marche dans le bout de ville, au clavier (8 directions).
+# Une page de test, hors du jeu : le personnage lambda (version 2, choisie ; six démarches) marche dans le bout de ville, au clavier (8 directions).
 # python3 scripts/dessin/essai_marche.py -> art/patrons/essai-marche.html (celle du capitaine est dans art/archives) (un seul fichier, à ouvrir dans un navigateur)
 import sys; sys.dont_write_bytecode = True
 import base64, io, json, os
@@ -14,16 +14,17 @@ html,body{margin:0;height:100%;background:#16181c;overflow:hidden;font:15px syst
 canvas{display:block;image-rendering:pixelated;margin:auto}
 #aide{position:fixed;left:12px;top:10px;background:#000b;padding:8px 12px;border-radius:6px;line-height:1.6}kbd{background:#444a;border:1px solid #888;border-radius:3px;padding:0 5px}
 #pad{position:fixed;left:14px;bottom:18px;width:150px;height:150px;border-radius:50%;background:#0007;border:2px solid #fff5;display:none}
-@media (pointer:coarse){#pad{display:block}#aide{display:none}}</style></head><body><canvas id="c"></canvas>
-<div id="aide"><kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&rarr;</kbd> <kbd>&darr;</kbd> ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> : marcher (deux touches : en diagonale)</div>
+@media (pointer:coarse){#pad{display:block}#aide{display:none}}#choix{position:fixed;right:12px;top:10px;display:flex;flex-direction:column;gap:6px}button{font:inherit;color:inherit;background:#000b;border:2px solid #fff4;border-radius:8px;padding:7px 12px;text-align:left}button.oui{border-color:#ffd84a;color:#ffd84a}</style></head><body><canvas id="c"></canvas>
+<div id="aide"><kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&rarr;</kbd> <kbd>&darr;</kbd> ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> : marcher (deux touches : en diagonale)<br><kbd>1</kbd> à <kbd>6</kbd> : changer de démarche</div><div id="choix"></div>
 <div id="pad"></div><script>
 const D=__D__,FW=__W__,FH=__H__,AX=__C__,PI=__P__;
 const img=s=>{const i=new Image();i.src=s;return i},sol=img(D.sol),pl=img(D.pl);D.o.forEach(o=>o.i=img(o.s));
 const c=document.getElementById('c'),g=c.getContext('2d');let k=3,VW,VH;
 function taille(){k=Math.max(2,Math.round(Math.min(innerWidth/300,innerHeight/200)));VW=Math.min(D.w,Math.ceil(innerWidth/k));VH=Math.min(D.h,Math.ceil(innerHeight/k));c.width=VW;c.height=VH;c.style.width=VW*k+'px';c.style.height=VH*k+'px'}addEventListener('resize',taille);taille();
-const h={x:232,y:262,d:0,t:0},T=new Set(),pad={x:0,y:0};
+const h={x:232,y:262,d:0,t:0,m:'1'},T=new Set(),pad={x:0,y:0};
+const boite=document.getElementById('choix'),change=m=>{h.m=m;h.t=0;for(const b of boite.children)b.className=b.dataset.m==m?'oui':''};for(const m in D.m){const b=document.createElement('button');b.dataset.m=m;b.textContent=m+'  '+D.m[m][4];b.onclick=()=>{change(m);b.blur()};boite.append(b)}change('1');
 const K={ArrowUp:'h',KeyW:'h',ArrowDown:'b',KeyS:'b',ArrowLeft:'g',KeyA:'g',ArrowRight:'d',KeyD:'d'};
-addEventListener('keydown',e=>{if(K[e.code]){T.add(K[e.code]);e.preventDefault()}});
+addEventListener('keydown',e=>{if(K[e.code]){T.add(K[e.code]);e.preventDefault()}else{const m=/^(Digit|Numpad)([1-6])$/.exec(e.code);if(m)change(m[2])}});
 addEventListener('keyup',e=>T.delete(K[e.code]));addEventListener('blur',()=>T.clear());
 const P=document.getElementById('pad'),vise=e=>{const r=P.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;if(Math.hypot(x,y)<.2){pad.x=pad.y=0;return}const a=Math.round(Math.atan2(y,x)/(Math.PI/4))*Math.PI/4;pad.x=Math.round(Math.cos(a));pad.y=Math.round(Math.sin(a))};
 P.onpointerdown=e=>{P.setPointerCapture(e.pointerId);vise(e)};P.onpointermove=e=>{if(e.buttons)vise(e)};P.onpointerup=P.onpointercancel=()=>pad.x=pad.y=0;
@@ -35,12 +36,13 @@ function tour(t){const dt=Math.min(.05,(t-av)/1000);av=t;let x=T.has('d')-T.has(
  const bouge=x||y;if(bouge){const s=SENS[x+','+y];
   // en lâchant une diagonale, les deux touches ne remontent jamais ensemble : on garde la diagonale un court instant
   if(s%2||h.d%2==0||s==h.d)h.d=s,mem=null;else if(mem===null)mem=t;else if(t-mem>70)h.d=s,mem=null;
-  const v=72*dt/Math.hypot(x,y);if(libre(h.x+x*v,h.y))h.x+=x*v;if(libre(h.x,h.y+y*v))h.y+=y*v;h.t+=dt}else h.t=0,mem=null;
- const pas=bouge?[1,0,2,0][Math.floor(h.t/.11)%4]:0,cx=Math.round(Math.max(0,Math.min(D.w-VW,h.x-VW/2))),cy=Math.round(Math.max(0,Math.min(D.h-VH,h.y-VH/2-10)));
+  const v=D.m[h.m][3]*dt/Math.hypot(x,y);if(libre(h.x+x*v,h.y))h.x+=x*v;if(libre(h.x,h.y+y*v))h.y+=y*v;h.t+=dt}else h.t=0,mem=null;
+ const pas=bouge?D.m[h.m][0]+Math.floor(h.t*1000/D.m[h.m][2])%D.m[h.m][1]:0,cx=Math.round(Math.max(0,Math.min(D.w-VW,h.x-VW/2))),cy=Math.round(Math.max(0,Math.min(D.h-VH,h.y-VH/2-10)));
  g.setTransform(1,0,0,1,-cx,-cy);g.drawImage(sol,0,0);let fait=0;const moi=()=>{fait=1;g.drawImage(pl,h.d*FW,pas*FH,FW,FH,Math.round(h.x)-AX,Math.round(h.y)-PI,FW,FH)};
  for(const o of D.o){if(!fait&&o.p>h.y)moi();g.drawImage(o.i,o.x,o.y)}if(!fait)moi();window.heros=h;requestAnimationFrame(tour)}
 requestAnimationFrame(tour)</script></body></html>'''
 if __name__ == '__main__':
-    d = {'sol': uri(sol), 'pl': uri(z.planche('2', True)), 'o': O, 'w': sol.width, 'h': sol.height}
+    pl, ou = z.planche_marches()
+    d = {'m': ou, 'sol': uri(sol), 'pl': uri(pl), 'o': O, 'w': sol.width, 'h': sol.height}
     for a, b in (('__D__', json.dumps(d)), ('__W__', str(z.W)), ('__H__', str(z.H)), ('__C__', str(z.CX)), ('__P__', str(z.SOL))): PAGE = PAGE.replace(a, b)
     p = os.path.join(z.D, 'essai-marche.html'); open(p, 'w').write(PAGE); print(len(PAGE)//1024, 'Ko')

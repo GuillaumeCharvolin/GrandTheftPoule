@@ -28,10 +28,13 @@ description: Dessiner, corriger ou assembler le pixel art de Grand Theft Poule (
 4. Bâtir plus grand avec les pièces corrigées : les lieux uniques naissent de la disposition, pas d'un dessin géant.
 
 ## Les personnages (`scripts/dessin/gens.py`)
-- Modèles : ses persos au bandana, au béret, au casque, et ses robots. **Pas son perso torse nu** : c'est un de ceux qu'il aime le moins.
+- **Un mélange de ses deux styles** (demandé) :
+  - de **HatHome**, la silhouette : torse long et étroit (7 px sur 10), bras détachés qui pendent, chapeau au bord très large, ombre franche sous la coiffe, pas de bouche ;
+  - de **ses petits dessins**, la taille (28 px sans la coiffe), les gros yeux noirs, un détail net sur le torse, le reflet blanc.
+- Modèles : ses persos au bandana, au béret, au casque, ses robots, le héros et le marchand de HatHome. **Pas son perso torse nu** : c'est un de ceux qu'il aime le moins.
 - Une tête, un corps, des jambes, un outil : des pièces séparées, dessinées pixel par pixel, que l'on mélange et recolore.
 - Le métier se lit à **la coiffe** (elle dépasse de la tête) puis à **l'outil**. Le torse a un ou deux détails nets.
-- L'outil ne cache jamais les yeux ; un long manche passe derrière la tête. Jamais un habit de la couleur de la peau, ni une barbe sombre sur une peau sombre.
+- L'outil ne cache jamais les yeux ; un long manche passe derrière la tête et le poing se referme dessus. Jamais un habit de la couleur de la peau, ni une barbe sombre sur une peau sombre.
 
 ## Réduire un dessin agrandi
 Chercher la taille dont l'agrandissement au plus proche voisin redonne le mieux l'image (le facteur n'est pas toujours entier), puis lire la couleur au centre de chaque gros pixel. Jamais de réduction lissée.

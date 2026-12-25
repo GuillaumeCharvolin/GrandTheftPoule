@@ -1,27 +1,29 @@
-# Les personnages, dessinés pixel par pixel dans le style de l'utilisateur (ses persos au bandana, au béret, au casque) :
-# une coiffe forte qui dépasse de la tête, un torse avec un ou deux détails nets, un petit reflet blanc.
+# Les personnages, dessinés pixel par pixel : un mélange des deux styles de l'utilisateur.
+# De HatHome : le torse long et étroit, les bras détachés qui pendent, le chapeau très large, l'ombre sous la coiffe, pas de bouche.
+# De ses petits persos (bandana, béret, casque) : la taille, les gros yeux noirs, le détail net sur le torse, le reflet blanc.
 # Un personnage = une tête + un corps + des jambes + un outil : tout se mélange. Une rangée de texte = une rangée de pixels, centrée.
 # python3 scripts/dessin/gens.py -> art/planche-3-gens.png (taille réelle, à corriger)
 import sys; sys.dont_write_bytecode = True
 import os
 from PIL import Image
 from pieces import ICI, hx
-W, H, C, YC = 35, 46, 17, 28              # la case, son axe, la rangée où commence le corps
+W, H, C, YC = 37, 52, 18, 32              # la case, son axe, la rangée où commence le corps
 r = lambda t: t.split()
 
 # --- les visages (s, t, u : la peau ; b, c : la barbe) ---
-YEUX = ['#s###ss###su#']*2
-VISAGE = ['#ttttttttttu#']+YEUX+r('#ssssssssstu# #ssssssssstu# #ssss###sstu# #ssssssttu# #########')
-BARBE = ['#bttttttttuc#']+YEUX+r('#bsssssssstc# #bbssssssscc# #bbbb###bbcc# #bbbbbbbcc# #bbbbbcc#')
-MOUSTACHE = ['#ttttttttttu#']+YEUX+r('#ssssssssstu# #sbbbb#bbbcu# #sbb###bbccu# #ssssssttu# #########')
+YEUX = ['#t###tt###tu#', '#s###ss###tu#']
+VISAGE = ['#uuuuuuuuuuu#']+YEUX+r('#sssssssstuu# #sssssssttuu# #sssssttuu# #########')
+BARBE = ['#uuuuuuuuuuu#']+YEUX+r('#bbsssssstcc# #bbbbbbbbccc# #bbbbbbbcc# #bbbbbcc#')
+MOUSTACHE = ['#uuuuuuuuuuu#']+YEUX+r('#sbbbbsbbbcu# #bbbbbbbbbcc# #sssssttuu# #########')
+BORD = ['###################', '#1111111111222222233#', '###################']      # le large bord de HatHome
 
 # --- les têtes, coiffe comprise (1 2 3 : la coiffe ; 4 5 6 : son bord ; 7 8 9 : le plumet, les gemmes ; h i j : les cheveux) ---
 HEAUME = r('##1112223## #11w11122223# #1w11112222233# #1111112222233#')
 TETE = {
- 'paille': r('######### #111111223# #11111122233# #44444445556# ################### #11111111122222233# ###################')+VISAGE,
+ 'paille': r('######### #111111223# #11111122233# #44444445556#')+BORD+VISAGE,
  'casque': ['#######']+HEAUME+r('#4444444455556# #11#########33# #11s###2###u33# #11s###2###u33# #11ssss2sstt33# #11ssssssstt33# #11sss###stt33# ##1ssssstt3## #########'),
  'crane': r('######### #sssssssst# #sswssssssst# #11111112223#')+BARBE,
- 'turban': r('########### ##111111122## #11w111#122223# #1112##4##2233# #222##454##333# ###############')+MOUSTACHE,
+ 'haut': r('########### #11w11112233# #11w11112233# #11111122233# #11111122233# #44444445556#')+BORD+MOUSTACHE,
  'toque': r('########### #w1111111223# #w111111112233# #1111111112223# #22222222333# #############')+MOUSTACHE,
  'couronne': r('###.###.### #4#.#4#.#5# #44###4###55# #44444445556# #47744x44775# #############')+BARBE,
  'capuche': r('####### ##1112233## #11111122233# #1111112222333# #111#######333# #11ttttttttu33# #11s###s###u33# #11s###s###u33# #1144444455633# #1144444455633# #14444445563# #########'),
@@ -29,46 +31,52 @@ TETE = {
  'lunettes': r('######### #hhhhhhiij# #hhhhhhiiijj# #hhhhhhiiijj# #h####s####j# ##wx###wx#su# ##xx###xx#su# #s####s####u# #ssssssssstu# #ssss###sstu# #ssssssttu# #########'),
  'suroit': r('######### #11w111223# #11111122233# #1111112222333# ################# #111111111222233# #################')+BARBE,
  'lampe': r('##### ##4w5## ##1#455#3## #111##5##223# #11111122233# ###############')+BARBE,
- 'reine': r('#4#4#4# #4447445# ##hhhhhhhii## #hhhhhhhhiiiij# #hhttttttttuij# #hhs###s###uij# #hhs###s###uij# #hhsssssssstij# #hhsssssssttij# #hhsss777sttij# #hh#ssssstt#ij# #hh#########ij#'),
+ 'reine': r('#4#4#4# #4447445# ##hhhhhhhii## #hhhhhhhhiiiij# #hhttttttttuij# #hhs###s###uij# #hhs###s###uij# #hhsssssssstij# #hhsss777sttij# #hh#ssssstt#ij# #hh#########ij#'),
  'fichu': r('######### #111111223# #11w11122233# #1111112222333# #11hhhhhhiij33# #11s###s###u33# #11s###s###u33# #11ssssssstt33# #11ssssssstt33# #11sss777stt33# #11ssssstt33# #####1#####'),
 }
 TETE['plumet'] = r('##### #77788# #7777889# #7777889#')+TETE['casque'][1:]
 
-# --- les corps (A B C : l'habit ; D E F : le tablier, la fourrure ; G H I : le métal ; J : l'or) : 7 rangées puis 6 de jambes ---
-JAMBES = r('#LLLLLMM# #LLL#LMM# #L##.##M# #L#...#M# #K#...#K# #.....#')
-ROBE = r('#AAAJBBC# #AAAJBBC# #AAAJBBC# #AAAJBBC# ######### ##...##')
-FIN = ['###############']
+# --- les corps (A B C : l'habit ; D E F : le tablier, la fourrure ; G H I : le métal ; J : l'or) : un torse de 7 de large, dix rangées, puis les jambes ---
+def corps(torse, bas, g='AA', d='BC', mg='ss', md='tt'):
+    t = r(torse); assert len(t) == 10 and all(len(x) == 7 for x in t), t
+    bras = lambda x, a, b: f'#{a}#{x}#{b}#'; bout = lambda x: f'.###{x}###.'
+    return [f'#{t[0]}#', bout(t[1])]+[bras(x, g, d) for x in t[2:7]]+[bras(t[7], mg, md), bout(t[8]), f'#{t[9]}#']+bas
+JAMBES = r('#LLL#MMM# #LL#.#MM# #LL#.#MM# #KK#.#KK# .##...##.')
+ROBE = r('#AAAJBBC# #AAAJBCC# ######### #KK#.#KK# .##...##.')
 CORPS = {
- 'chemise': r('#AAA#s#BBC# #AAAAA#ABBBC# #AAAAAAABBBC# #AA#AAAAB#BC# #ss#AAAABBB#tt# #ss#DDDJDEE#tt#')+FIN+JAMBES,
- 'bretelles': r('#AAA###BBC# #ADA#AAA#BEC# #ADDAAAAAEEC# #AA#DDDEE#BC# #ss#DDDDEEE#tt# #ss#DDDDEEE#tt#')+FIN+JAMBES,
- 'tabard': r('#HHH###HHI# #GwH#AAA#HHI# #GHH#AAB#HHI# #GH#AAJAB#HI# #GH#AAJJJBC#HI# #ss#AAAJABC#tt#')+FIN+['#AAA#BBC#']+JAMBES[1:],
- 'forge': r('#sss###sst# #sws#AAA#stt# #ss#AAAAB#tt# #ss#AAABB#tt# #ss#AAAABBC#tt# #ss#CCCCCCC#tt#')+FIN+r('#AAAABBC# #AAAABBC#')+JAMBES[2:],
- 'panse': r('#AAA#J#BBC# #AAAA#J#ABBC# #AAA#####BBC# #AA#DwDDE#BC# #AA#DDDDEEF#BC# #ss#JJJJJJJ#tt#')+FIN+ROBE,
- 'tablier': r('#AAA###BBC# #AAA#D#D#BBC# #AA#DDDDE#BC# #AA#DDDDE#BC# #ss#DDDDDEE#tt# #ss#DDDDEEF#tt#')+FIN+r('#DDDDEEF# #DDDDEEF#')+JAMBES[2:],
- 'hermine': r('#DDDDDDDEE# #DD#DJD#DEEE# #AADDDDDEEBC# #AA#AAJAB#BC# #AA#AAAJABB#BC# #ss#JJJJJJJ#tt#')+FIN+r('#AAAJBBC# #AAAJBBC# #AAAJBBC# #DDDDDEE# ######### ##...##'),
- 'sangle': r('#AAA###BBC# #AAD#AAABBBC# #AAAD#ABBBBC# #AA#AD#AB#BC# #AA#AAAD#BB#BC# #ss#EEEJEEF#tt#')+FIN+JAMBES,
- 'plates': r('#GGG###HHI# #GwG#GGH#HHI# #GGH#GwH#HII# #GH#AAAAB#HI# #GH#AAJJJBB#HI# #GG#HHHHHII#HI#')+FIN+JAMBES,
- 'robe': r('#AAA#D#BBC# #AAAAA#ABBBC# #AAAAAAABBBC# #AA#AAAAB#BC# #AA#AAAABBB#BC# #ss#JJJJJJJ#tt#')+FIN+ROBE,
- 'cire': r('#AAA#D#BBC# #AAAAA#ABBBC# #AAAJA#AJBBC# #AA#AAAAB#BC# #AA#AJA#AJB#BC# #ss#AAA#ABB#tt#')+FIN+['#AAA#BBC#']+JAMBES[1:],
- 'gala': r('#ss#J#J#tt# #AAAAAJABBBC# #AAAAAAABBBC# #ss#AAAAB#tt# #ss#AAAABBB#tt# #ss#JJJJJJJ#tt#')+FIN+r('#AAAAABBBC# #AAAAAABBBBC# #AAAAAABBBBC# #AAAAAAAABBBBC# #JJJJJJJJJJJJJ# #############'),
- 'jupe': r('#DDD#s#EEF# #DDDDD#DEEEF# #DDDDDDDEEEF# #DD#DDDDE#EF# #ss#DDDDEEE#tt# #ss#JJJJJJJ#tt#')+FIN+r('#AAGGGGHBC# #AAAGGGGHHBC# #AAAGGGGHHBC# #AAAGGGGHHBC# ############# ##...##'),
+ 'chemise': corps('AA#s#BC AAA#ABB AAAAABB AAAAABC AAAABBC AAAABBC DDDJDEE AAAABBC AAABBCC AAABBCC', JAMBES),
+ 'bretelles': corps('AA###BC ADAAAEB ADAAAEB ADAAAEB DDDDDEE DJDDDJE DDDDEEE DDDDEEF DDDEEEF DDDEEFF', JAMBES),
+ 'tabard': corps('HH###HI AAAAABB AAAJABB AAJJJBC AAAJABC AAAABBC DDDJDEE AAAABBC AAA#BBC AAA#BCC', JAMBES, 'GH', 'HI'),
+ 'forge': corps('ss###st sAAAABt AAAAABB AAAAABC AAAABBC AAAABBC CCCCCCC AAAABBC AAABBCC AAABBCC', JAMBES, 'ss', 'tt'),
+ 'panse': corps('AAAJBBC AA###BC A#DDE#C #DwDDE# #DDDDE# #DDDEF# JJJJJJJ AAAJBBC AAAJBBC AAAJBCC', ROBE),
+ 'tablier': corps('AA###BC ADA#AEC ADDDDEC DDDDDEE DDDDDEE DDDDEEF FFFFFFF DDDDEEF DDDDEEF DDDEEFF', JAMBES),
+ 'hermine': corps('DDDDDEE DD#D#DE DDDJDEE ADDDDEC AADDEBC AAAJBBC JJJJJJJ AAAJBBC AAAJBBC AAAJBBC', r('#AAAJBCC# #DDDDDEE# ######### #KK#.#KK# .##...##.')),
+ 'sangle': corps('AA###BC DAAABBC ADAABBC AADABBC AAADBBC AAAADBC EEEJEEF AAABBCC AABBBCC AABBCCC', JAMBES),
+ 'plates': corps('GG###HI GwGGHHI GGG#HHI GGH#HII ####### AAAJABB AAJJJBC AAAJABC AAAABBC AAABBCC', JAMBES, 'GH', 'HI', 'GH', 'HI'),
+ 'costume': corps('ADDDDDC AADDDBC AAADBBC AAADBBC AAADBBC AAAABBC AAAABBC AAAABBC AAABBCC AAABBCC', r('#AAABBCC# #AAABBCC# ######### #KK#.#KK# .##...##.')),
+ 'cire': corps('AA#D#BC AAA#ABB AAJAJBC AAAAABC AAJAJBC AAAABBC CCCCCCC AAJAJBC AAAABBC AAABBCC', JAMBES),
+ 'gala': corps('sJJxJJt sAJJJBt AAAJABB AAAAABC AAAABBC AAAABBC JJJxJJJ AAAABBC AAAABBC AAAABBC', r('#AAAAABBBC# #AAAAAABBBBC# #AAAAAAABBBBCC# #JJJJJJJJJJJJJ# #############')),
+ 'jupe': corps('DD#s#EF DDDDDEF DDDDEEF DDDDEEF DDDDEEF DDDEEFF JJJJJJJ AGGGHBC AGGGHBC AGGGHBC', r('#AAGGGHHBC# #AAGGGGHHBCC# #AAGGGGHHBCC# ############# .##...##.'), 'DD', 'EF'),
 }
 # --- les outils : (décalage depuis l'axe, rangée depuis le début du corps, dessin) ; p q : le manche, m n o : le métal, g f : l'or ---
+# un long manche passe derrière la tête et le corps, puis le poing se referme dessus
 manche = lambda n: ['#p#']*n
 OUTIL = {
- 'fourche': (-12, -9, r('.#.#.#. #m#m#m# #m#m#m# #m#m#n# #mmnnn# .#####.')+['..#p#..']*15+['...#...']),
- 'lance': (-9, -21, ['..#..', '.#m#.', '#mmn#', '#mmn#', '#mnn#', '.#n#.']+['.#p#.']*25+['..#..']),
- 'marteau': (4, -3, r('######### #mmmmnno# #mmmmnno# #mnnnnoo# ###pq####')+['..#pq#...']*5),
- 'bourse': (5, 4, r('..#.#.. .#ppq#. ..###.. .#ppq#. #ppgqq# #pppqq# .#####.')),
- 'chope': (5, 0, r('.#####... #wwwww#.. ##www#### #ggwgf##f #gggff##f #gggff### .#####...')),
- 'sceptre': (-10, -4, r('..#.. .#7#. #777# .#7#. #ggf#')+['.#g#.']*12+['..#..']),
- 'dague': (5, 0, r('..#.. .#m#. .#m#. .#m#. .#n#. ##### #ggf# #####')),
- 'epee': (-10, -9, r('..#.. .#m#. .#w#. .#m#. .#m#. .#m#. .#m#. .#m#. .#m#. .#n#. .#n#. ##### #gff# ##### .#p#.')),
- 'livre': (3, 0, r('######### #78#7778# #78#7g78# #78#7778# #78#7788# #wwwwwww# #########')),
- 'poisson': (5, -1, r('...#... ..#m#.. .#wmn#. .#mmn#. .#mmn#. .#mnn#. ..#n#.. .#mnn#. .#n#n#. ..#.#..')),
- 'pioche': (-14, -8, r('..#######.. .#mmmmnnn#. #mm##p##nn# #m#.#p#.#n# .#..#p#..#.')+['....#p#....']*13+['.....#.....']),
- 'panier': (4, 2, r('...###... ..#...#.. .#.....#. ######### #7g7gg77# ######### #pppppqq# #pqpqpqq# .#######.')),
+ 'fourche': (-11, -7, r('.#.#.#. #m#m#m# #m#m#m# #m#m#n# #mmnnn# .#####.')+['..#p#..']*15+['...#...']),
+ 'lance': (-10, -19, ['..#..', '.#m#.', '#mmn#', '#mmn#', '#mnn#', '.#n#.']+['.#p#.']*25+['..#..']),
+ 'marteau': (4, 1, r('######### #mmmmnno# #mmmmnno# #mnnnnoo# ###pq####')+['..#pq#...']*5),
+ 'bourse': (5, 7, r('..#.#.. .#ppq#. ..###.. .#ppq#. #ppgqq# #pppqq# .#####.')),
+ 'chope': (6, 5, r('.#####... #wwwww#.. ##www#### #ggwgf##f #gggff##f #gggff### .#####...')),
+ 'sceptre': (-10, -2, r('..#.. .#7#. #777# .#7#. #ggf#')+['.#g#.']*12+['..#..']),
+ 'dague': (6, 1, r('..#.. .#m#. .#m#. .#m#. .#n#. ##### #ggf# #####')),
+ 'epee': (-10, -7, r('..#.. .#m#. .#w#. .#m#. .#m#. .#m#. .#m#. .#m#. .#m#. .#n#. .#n#. ##### #gff# ##### .#p#.')),
+ 'livre': (4, 5, r('######### #78#7778# #78#7g78# #78#7778# #78#7788# #wwwwwww# #########')),
+ 'poisson': (5, 2, r('...#... ..#m#.. .#wmn#. .#mmn#. .#mmn#. .#mnn#. ..#n#.. .#mnn#. .#n#n#. ..#.#..')),
+ 'pioche': (-13, -7, r('..#######.. .#mmmmnnn#. #mm##p##nn# #m#.#p#.#n# .#..#p#..#.')+['....#p#....']*13+['.....#.....']),
+ 'panier': (4, 5, r('...###... ..#...#.. .#.....#. ######### #7g7gg77# ######### #pppppqq# #pqpqpqq# .#######.')),
 }
+LONG = ('fourche', 'lance', 'pioche', 'epee', 'sceptre')
+POING_D = ('marteau', 'dague')
 PEAU = {'claire': ('ffa066', 'db8757', 'bf764c'), 'rose': ('ffc175', 'e6ae69', 'cf9c5e'), 'brune': ('a5653a', '844a26', '6d3a1c'), 'noire': ('5a2a0c', '431d06', '351400')}
 P3 = {'rouge': ('c60007', '910005', '560003'), 'vert': ('009954', '007f46', '00562f'), 'nuit': ('1f0c93', '150866', '0b042b'), 'bleu': ('0b6cff', '0737ef', '052ec1'),
       'violet': ('9611a9', '710d7e', '4a0852'), 'or': ('ffce00', 'e6a800', 'b87800'), 'acier': ('c4c4c4', '8c8c8c', '606060'), 'fer': ('6a6a6a', '4a4a4a', '333333'),
@@ -81,11 +89,11 @@ GENS = {
  'pecheur': ('suroit', 'cire', 'poisson', None, 'brune', {'123': 'turquoise', 'bc': 'blanc', 'ABC': 'turquoise', 'DEF': 'blanc', 'LM': 'nuit'}),
  'mineur': ('lampe', 'bretelles', 'pioche', None, 'claire', {'123': 'fer', 'bc': 'orange', 'ABC': 'rouge', 'DEF': 'fer', 'LM': 'fer'}),
  'forgeron': ('crane', 'forge', 'marteau', None, 'claire', {'123': 'rouge', 'bc': 'noir', 'ABC': 'cuir', 'LM': 'noir'}),
- 'marchand': ('turban', 'panse', 'bourse', None, 'claire', {'123': 'violet', 'bc': 'noir', 'ABC': 'violet', 'DEF': 'blanc'}),
+ 'marchand': ('haut', 'panse', 'bourse', None, 'claire', {'123': 'violet', 'bc': 'blanc', 'ABC': 'violet', 'DEF': 'blanc'}),
  'tavernier': ('toque', 'tablier', 'chope', None, 'brune', {'123': 'blanc', 'bc': 'blanc', 'ABC': 'bleu', 'DEF': 'blanc', 'LM': 'cuir'}),
- 'clerc': ('lunettes', 'robe', 'livre', None, 'rose', {'hij': 'cuir', 'ABC': 'nuit', 'DEF': 'blanc', '789': 'rouge'}),
- 'garde': ('casque', 'tabard', 'lance', None, 'claire', {'123': 'acier', 'ABC': 'rouge', 'GHI': 'acier', 'LM': 'fer'}),
- 'capitaine': ('plumet', 'tabard', 'epee', 'rouge', 'brune', {'123': 'acier', 'ABC': 'rouge', 'GHI': 'acier', 'LM': 'fer'}),
+ 'clerc': ('lunettes', 'costume', 'livre', None, 'rose', {'hij': 'cuir', 'ABC': 'nuit', 'DEF': 'blanc', '789': 'rouge'}),
+ 'garde': ('casque', 'tabard', 'lance', None, 'claire', {'123': 'acier', 'ABC': 'rouge', 'GHI': 'acier', 'DEF': 'cuir', 'LM': 'fer'}),
+ 'capitaine': ('plumet', 'tabard', 'epee', 'rouge', 'brune', {'123': 'acier', 'ABC': 'rouge', 'GHI': 'acier', 'DEF': 'cuir', 'LM': 'fer'}),
  'chevalier': ('armet', 'plates', 'epee', 'nuit', 'claire', {'123': 'acier', 'ABC': 'nuit', 'GHI': 'acier', 'LM': 'acier'}),
  'bandit': ('capuche', 'sangle', 'dague', None, 'claire', {'123': 'noir', '456': 'rouge', 'ABC': 'noir', 'DEF': 'cuir', 'LM': 'noir'}),
  'roi': ('couronne', 'hermine', 'sceptre', 'rouge', 'rose', {'bc': 'blanc', 'ABC': 'rouge', 'DEF': 'blanc'}),
@@ -106,15 +114,18 @@ def perso(nom, ombre=True):
                 if l != '.': px[a+i, y+j] = pal[l]
     if ombre:                                        # l'ombre de ses personnages, au pixel près
         for j, l in enumerate((11, 13, 15, 15, 15, 13, 9)):
-            for i in range(l): px[C-l//2+i, YC+10+j] = (0, 0, 0, 161)
+            for i in range(l): px[C-l//2+i, YC+12+j] = (0, 0, 0, 161)
     if cape:
-        a, b, c = P3[cape]; pal.update({'!': hx(a), '?': hx(b), ';': hx(c)}); l = (13, 15, 17, 19, 19, 19, 19, 19, 19, 19)
+        a, b, c = P3[cape]; pal.update({'!': hx(a), '?': hx(b), ';': hx(c)}); l = (13, 15, 17, 19, 19, 19, 19, 19, 19, 19, 19, 19)
         pose(['#'+'!'*(n//2-1)+'?'*(n//2-3)+';;'+'?'*(n-2-(n//2-1)-(n//2-3)-2)+'#' for n in l]+['#################'], YC)
-    if outil and OUTIL[outil][1] < -5: x, y, g = OUTIL[outil]; pose(g, YC+y, x)      # un long manche passe derrière la tête
+    if outil and outil in LONG: x, y, g = OUTIL[outil]; pose(g, YC+y, x)      # un long manche passe derrière la tête
     pose(CORPS[corps], YC); t = TETE[tete]; pose(t, YC-len(t))
-    if 'bc' in coul and tete in ('crane', 'couronne'): pose(r('#bbbbbcc# #bbbcc# #####'), YC-1)      # la longue barbe tombe sur le torse
+    if 'bc' in coul and tete in ('crane', 'couronne'): pose(r('#bbbbbcc# #bbbbbcc# #bbbcc# #####'), YC-1)      # la longue barbe tombe sur le torse
     if tete == 'reine': pose(['#hh#.......#ij#']*3+['###.........###'], YC)
-    if outil and OUTIL[outil][1] >= -5: x, y, g = OUTIL[outil]; pose(g, YC+y, x)
+    if outil and outil not in LONG: x, y, g = OUTIL[outil]; pose(g, YC+y, x)
+    if outil in LONG or outil in POING_D:
+        a, b, x = ('GH', 'GH', -9) if corps == 'plates' else ('ss', 'st', -9) if outil in LONG else ('tt', 'tu', 6)
+        pose(['####', f'#{a}#', f'#{b}#', '####'], YC+6, x)
     return im
 
 def planche(n=7):

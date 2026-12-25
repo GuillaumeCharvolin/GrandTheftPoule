@@ -46,6 +46,14 @@ Une salle se dessine de la même façon : la face du mur du fond se voit, les au
 - **La main est collée à l'objet** (sa règle, comme les armes de HatHome) : le dessin de l'objet contient le poing et un bout de manche, et le corps perd le bras de ce côté. Pas de bras tendu : la main flotte près du corps. Pour un geste, seul l'objet bouge.
 - L'outil ne cache jamais les yeux. Jamais un habit de la couleur de la peau, ni une barbe sombre sur une peau sombre.
 
+## Les personnages sculptés (`scripts/dessin/heros.py`, planche 5)
+Ses deux préférés d'Archibald sont **le garde** et **le marchand rouge**. Ce qui les rend réussis :
+- une grosse tête sculptée comme un masque, 19 à 21 px de large, plus large que le torse ;
+- des yeux en grandes lentilles brillantes, chacun avec son éclat ;
+- des épaules rondes détachées du torse, la taille fine, de petites jambes pointues ;
+- le noir sépare aussi les pièces à l'intérieur ; quatre tons par matière ;
+- une silhouette reconnaissable de loin (oreilles, sac, lance).
+
 ## Réduire un dessin agrandi
 Chercher la taille dont l'agrandissement au plus proche voisin redonne le mieux l'image (le facteur n'est pas toujours entier), puis lire la couleur au centre de chaque gros pixel. Jamais de réduction lissée.
 

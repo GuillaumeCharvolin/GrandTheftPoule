@@ -1,7 +1,7 @@
 # Les bâtiments façon Archibald (le deuxième jeu de l'utilisateur) : on les voit d'en haut.
 # Un bâtiment = un grand toit en plaques fendues de traits noirs, une façade courte en briques sombres, une bande d'ombre.
 # Le dessus d'un mur épais = des blocs vert-de-gris sur un lit sombre. Le sol = des dalles de tailles mêlées, un reflet en L.
-# python3 scripts/dessin/archi.py -> art/planche-4-*.png (taille réelle, à corriger)
+# python3 scripts/dessin/archi.py -> art/archives/planche-4-*.png (taille réelle, à corriger)
 import sys; sys.dont_write_bytecode = True
 import os, random
 from PIL import Image, ImageDraw

@@ -2,7 +2,7 @@
 import sys; sys.dont_write_bytecode = True
 # Mêmes règles que pieces.py ; en plus, tirées de ses autres dessins : un bloc = dessus clair + face sombre
 # + une bande d'ombre dessous ; la pierre = de grandes dalles au reflet en L, joints sombres (pas noirs).
-# python3 scripts/dessin/batir.py -> art/planche-2-*.png (taille réelle, à corriger)
+# python3 scripts/dessin/batir.py -> art/archives/planche-2-*.png (taille réelle, à corriger)
 import os
 from PIL import Image, ImageDraw
 from pieces import piece, coupe, T, N, ICI, hx

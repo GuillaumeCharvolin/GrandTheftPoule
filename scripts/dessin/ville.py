@@ -1,5 +1,5 @@
 # Un bout de ville façon Archibald : un prototype pour juger l'ambiance. Tout est posé du fond vers l'avant, selon son pied au sol.
-# python3 scripts/dessin/ville.py -> art/essai-ville.png
+# python3 scripts/dessin/ville.py -> art/archives/essai-ville.png
 import sys; sys.dont_write_bytecode = True
 import math, os, random
 from PIL import Image, ImageDraw

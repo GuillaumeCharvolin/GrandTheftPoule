@@ -1,5 +1,5 @@
 # Une page de test, hors du jeu : le capitaine marche dans le bout de ville, au clavier (8 directions).
-# python3 scripts/dessin/essai_marche.py -> art/essai-marche.html (un seul fichier, à ouvrir dans un navigateur)
+# python3 scripts/dessin/essai_marche.py -> art/archives/essai-marche.html (un seul fichier, à ouvrir dans un navigateur)
 import sys; sys.dont_write_bytecode = True
 import base64, io, json, os
 from pieces import ICI

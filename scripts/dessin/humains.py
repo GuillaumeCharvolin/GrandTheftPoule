@@ -2,7 +2,7 @@
 # On dessine la face tournée à peine vers la gauche ; le reste s'en déduit (comme chez lui) : plus tourné, les yeux et les détails glissent
 # et l'ombre gagne ; le dos est un ton plus sombre, la coiffe y couvre le visage ; les 4 autres directions sont le reflet des 4 premières.
 # Les mains sont des pièces à part : au bout des manches, ou collées à l'objet (une ou les deux).
-# python3 scripts/dessin/humains.py -> art/planche-6-humains.png (une ligne par habitant, une colonne par direction)
+# python3 scripts/dessin/humains.py -> art/archives/planche-6-humains.png (une ligne par habitant, une colonne par direction)
 import sys; sys.dont_write_bytecode = True
 import os
 from PIL import Image

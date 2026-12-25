@@ -1,9 +1,9 @@
 # Les pièces de la v0.4, dans le style de HatHome (le jeu de l'utilisateur) :
 # contour noir, coins coupés à 45°, aplats vifs, bandes nettes le long des bords, pas de texture.
-# python3 scripts/dessin/pieces.py  ->  art/planche-1.png (taille réelle, à corriger)
+# python3 scripts/dessin/pieces.py  ->  art/archives/planche-1.png (taille réelle, à corriger)
 import os
 from PIL import Image, ImageDraw
-ICI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art')
+ICI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'archives')
 hx = lambda s: tuple(int(s[i:i+2], 16) for i in (0, 2, 4)) + (255,)
 N = (0, 0, 0, 255)
 # du plus sombre au plus clair : ombre, base, lumière

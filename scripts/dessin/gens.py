@@ -2,7 +2,7 @@
 # De HatHome : le torse long et étroit, les bras détachés qui pendent, le chapeau très large, l'ombre sous la coiffe, pas de bouche.
 # De ses petits persos (bandana, béret, casque) : la taille, les gros yeux noirs, le détail net sur le torse, le reflet blanc.
 # Un personnage = une tête + un corps + des jambes + un outil : tout se mélange. Une rangée de texte = une rangée de pixels, centrée.
-# python3 scripts/dessin/gens.py -> art/planche-3-gens.png (taille réelle, à corriger)
+# python3 scripts/dessin/gens.py -> art/archives/planche-3-gens.png (taille réelle, à corriger)
 import sys; sys.dont_write_bytecode = True
 import os
 from PIL import Image

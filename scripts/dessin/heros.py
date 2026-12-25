@@ -1,7 +1,7 @@
 # Les personnages sculptés, sur le modèle des deux préférés de l'utilisateur dans Archibald : le garde et le marchand rouge.
 # Une grosse tête-masque, des yeux en lentilles, des épaules rondes détachées du torse, la taille fine, de petites jambes pointues.
 # On dessine la moitié gauche (la dernière lettre est l'axe) ; la droite est son reflet, un ton plus sombre.
-# python3 scripts/dessin/heros.py -> art/planche-5-heros.png (taille réelle, à corriger)
+# python3 scripts/dessin/heros.py -> art/archives/planche-5-heros.png (taille réelle, à corriger)
 import sys; sys.dont_write_bytecode = True
 import os, re
 from PIL import Image

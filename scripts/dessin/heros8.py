@@ -1,7 +1,7 @@
 # Le capitaine dans les 8 directions du clavier, à la façon de HatHome : 8 orientations, 2 pas,
 # et l'arme en pièce à part qui contient déjà la main ; elle tourne avec la direction et se retourne vers la gauche.
 # On dessine 5 vues (bas, bas-droite, droite, haut-droite, haut) ; les 3 de gauche sont leur reflet.
-# python3 scripts/dessin/heros8.py -> art/planche-7-capitaine.png : une colonne par direction (S SE E NE N NO O SO),
+# python3 scripts/dessin/heros8.py -> art/archives/planche-7-capitaine.png : une colonne par direction (S SE E NE N NO O SO),
 # trois lignes (arrêt, pas 1, pas 2) pour chacun : cheveux, cheveux et épée, casque, casque et épée
 import sys; sys.dont_write_bytecode = True
 import os

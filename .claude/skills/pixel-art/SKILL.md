@@ -5,7 +5,7 @@ description: Dessiner, corriger ou assembler le pixel art de Grand Theft Poule (
 
 # Le pixel art de Grand Theft Poule
 
-**La référence est le style de l'utilisateur**, celui de son jeu HatHome (dépôt public `GuillaumeCharvolin/HatHome`, `HatHome/Image/`, fait avec Alexis Comsis). Aucun pack extérieur. Les outils : `scripts/dessin/pieces.py` (l'aplat, les couleurs) et `batir.py` (maisons, château, objets) ; les planches : `art/`.
+**La référence est le style de l'utilisateur**, celui de son jeu HatHome (dépôt public `GuillaumeCharvolin/HatHome`, `HatHome/Image/`, fait avec Alexis Comsis). Aucun pack extérieur. Les outils : `scripts/dessin/pieces.py` (l'aplat, les couleurs) et `batir.py` (maisons, château, objets), `gens.py` (les personnages) ; les planches : `art/`.
 
 ## Le style
 - **Contour noir pur**, fermé, autour de chaque pièce.
@@ -26,6 +26,12 @@ description: Dessiner, corriger ou assembler le pixel art de Grand Theft Poule (
 2. **Le rose vif `#FF00FF` veut dire** : « c'est faux ici, corrige ».
 3. Au retour, comparer pixel par pixel avec la planche d'origine, dire ce qui a changé, reporter la correction dans **la pièce** (donc partout où elle sert) et écrire la règle ici. La version corrigée devient la source.
 4. Bâtir plus grand avec les pièces corrigées : les lieux uniques naissent de la disposition, pas d'un dessin géant.
+
+## Les personnages (`scripts/dessin/gens.py`)
+- Modèles : ses persos au bandana, au béret, au casque, et ses robots. **Pas son perso torse nu** : c'est un de ceux qu'il aime le moins.
+- Une tête, un corps, des jambes, un outil : des pièces séparées, dessinées pixel par pixel, que l'on mélange et recolore.
+- Le métier se lit à **la coiffe** (elle dépasse de la tête) puis à **l'outil**. Le torse a un ou deux détails nets.
+- L'outil ne cache jamais les yeux ; un long manche passe derrière la tête. Jamais un habit de la couleur de la peau, ni une barbe sombre sur une peau sombre.
 
 ## Réduire un dessin agrandi
 Chercher la taille dont l'agrandissement au plus proche voisin redonne le mieux l'image (le facteur n'est pas toujours entier), puis lire la couleur au centre de chaque gros pixel. Jamais de réduction lissée.

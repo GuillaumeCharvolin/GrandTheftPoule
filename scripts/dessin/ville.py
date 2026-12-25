@@ -6,23 +6,38 @@ from PIL import Image, ImageDraw
 from pieces import ICI, N, hx, coupe
 import archi
 from archi import briques, socle, ombre, toit, lumiere, porte, cheminee, plaques, PL, BR, BLOC, BORD, LIT
-from humains import humain, C as AXE, YC, GENS
+from humains import humain, C as AXE, PIED
 h = archi.h
 PL.update({'tuile': h('8a3200', 'c85000', 'f07818'), 'brun': h('4a2410', '7a4420', 'a0602f')})
 BR.update({'creme': h('4a2e18', 'c09060', 'e6bd8a'), 'ocre': h('3c1c0c', 'a05a30', 'c87c48')})
 PIX = {'T': '777 .7. .7. .7. .7.', 'A': '.7. 7.7 777 7.7 7.7', 'V': '7.7 7.7 7.7 7.7 .7.', 'E': '777 7.. 77. 7.. 777', 'R': '77. 7.7 77. 7.7 7.7', 'N': '77. 7.7 7.7 7.7 7.7', 'F': '777 7.. 77. 7.. 7..', 'O': '777 7.7 7.7 7.7 777', 'G': '777 7.. 7.7 7.7 777'}
 
 def enseigne(im, cx, y, mot):
-    """l'enseigne de sa boutique : des lettres cyan sur des plaques rouges"""
-    l = len(mot)*4+7; x = cx-l//2; plaques(im, x, y, x+l, y+12, 'rouge', 'plaques', 5, 1); d = ImageDraw.Draw(im); d.rectangle((x+2, y+2, x+l-2, y+10), fill=hx('5e0000'))
+    """une planche de bois pendue à deux chaînes, les lettres dorées"""
+    l = len(mot)*4+7; x = cx-l//2; d = ImageDraw.Draw(im); y += 3
+    for a in (x+3, x+l-3): d.line((a, y-5, a, y), fill=hx('8c9298'))
+    d.polygon(coupe(x, y, x+l, y+12, 2), fill=PL['brun'][0], outline=N); d.line((x+2, y+1, x+l-2, y+1), fill=PL['brun'][2]); d.line((x+2, y+11, x+l-2, y+11), fill=hx('2c1408'))
     for k, c in enumerate(mot):
         for j, t in enumerate(PIX[c].split()):
             for i, q in enumerate(t):
-                if q != '.': d.point((x+4+k*4+i, y+4+j), fill=hx('00d8d8' if j < 3 else '00a0a8'))
+                if q != '.': d.point((x+4+k*4+i, y+4+j), fill=hx('ffce00' if j < 3 else 'e08c00'))
+
+def colombage(im, x0, y0, x1, y1, br):
+    """des pans de bois sur du torchis, pour les maisons claires"""
+    if br == 'gris': return
+    d = ImageDraw.Draw(im); m, c = h('d8b888', 'f0d8a8') if br == 'creme' else h('c08850', 'd8a468'); d.rectangle((x0, y0, x1, y1), fill=m, outline=N); d.line((x0+1, y0+2, x1-1, y0+2), fill=hx('8a6238')); r = random.Random(x1)
+    for _ in range((x1-x0)//5): x, y = r.randint(x0+3, x1-6), r.randint(y0+4, y1-3); d.line((x, y, x+3, y), fill=c)
+    def poutre(a, b, u, v): d.line((a, b, u, v), fill=N, width=5); d.line((a, b, u, v), fill=PL['brun'][1], width=3); d.line((a+1, b, u+1, v), fill=PL['brun'][2])
+    n = max(2, round((x1-x0)/24)); pas = (x1-x0)/n
+    for k in range(n):
+        a, b = int(x0+k*pas), int(x0+(k+1)*pas)
+        if k in (0, n-1): poutre(a if k else b, y0+3, b if k else a, y1-2)
+    for k in range(n+1): x = int(x0+k*pas); poutre(x, y0+1, x, y1-1)
+    for y in (y0+1, y1-1): d.rectangle((x0, y-1, x1, y+2), fill=PL['brun'][1], outline=N)
 
 def maison(L, br, tons, p=48, motif='plaques', etage=False, mot=None, fleurs=False):
     W, H = L+30, 150+(30 if etage else 0); im = Image.new('RGBA', (W, H)); cx = W//2; sol = H-8; x0, x1 = cx-L//2, cx+L//2; haut = sol-36
-    ombre(im, x0, x1, sol+1); briques(im, x0, haut, x1, sol, br); socle(im, x0, sol-6, x1, sol); d = ImageDraw.Draw(im)
+    ombre(im, x0, x1, sol+1); briques(im, x0, haut, x1, sol, br); socle(im, x0, sol-6, x1, sol); colombage(im, x0, haut, x1, sol-6, br); d = ImageDraw.Draw(im)
     for x in (x0, x1-5): d.rectangle((x, haut, x+5, sol-6), fill=PL['brun'][1], outline=N); d.line((x+1, haut+1, x+1, sol-7), fill=PL['brun'][2])
     fen = [cx-30, cx+30] if L > 80 else []
     for x in fen:
@@ -32,7 +47,7 @@ def maison(L, br, tons, p=48, motif='plaques', etage=False, mot=None, fleurs=Fal
             for q in range(-7, 8, 3): d.point((x+q, haut+24+(q % 2)), fill=hx('ff5a3c' if q % 2 else 'ffce00'))
     porte(im, cx, sol); toit(im, x0-4, haut-p, x1+4, haut+1, tons, motif); y = haut-p
     if etage:
-        a, b = cx-L//2+20, cx+L//2-20; ombre(im, a, b, y+29, 5); briques(im, a, y+4, b, y+28, br, 5); toit(im, a-4, y-28, b+4, y+6, tons, motif)
+        a, b = cx-L//2+20, cx+L//2-20; ombre(im, a, b, y+29, 5); briques(im, a, y+4, b, y+28, br, 5); colombage(im, a, y+4, b, y+28, br); toit(im, a-4, y-28, b+4, y+6, tons, motif)
         for x in (cx-20, cx, cx+20): lumiere(im, x, y+12, 11, 11)
     cheminee(im, x0+5, y-7)
     if mot: enseigne(im, cx, haut-9, mot)
@@ -81,7 +96,8 @@ def etal(tons, biens):
 
 def lampe():
     im = Image.new('RGBA', (44, 60)); d = ImageDraw.Draw(im); cx, sol = 22, 52; o = Image.new('RGBA', im.size); ImageDraw.Draw(o).polygon(coupe(cx-18, sol-8, cx+18, sol+7, 6), fill=(255, 190, 90, 60)); ImageDraw.Draw(o).polygon(coupe(cx-11, sol-5, cx+11, sol+4, 4), fill=(255, 220, 140, 80)); im.alpha_composite(o); d = ImageDraw.Draw(im)
-    d.rectangle((cx-1, sol-32, cx+1, sol), fill=hx('4a4a4a'), outline=N); d.rectangle((cx-3, sol-3, cx+3, sol), fill=hx('363a40'), outline=N); d.polygon(coupe(cx-5, sol-44, cx+5, sol-32, 2), fill=hx('ff8a3c'), outline=N); d.rectangle((cx-3, sol-42, cx+3, sol-34), fill=hx('ffc070')); d.rectangle((cx-1, sol-41, cx+1, sol-35), fill=hx('f8e8b8')); d.rectangle((cx-6, sol-47, cx+6, sol-44), fill=hx('363a40'), outline=N); return im, cx, sol
+    d.rectangle((cx-7, sol-44, cx-4, sol), fill=PL['brun'][1], outline=N); d.line((cx-5, sol-43, cx-5, sol-1), fill=PL['brun'][2]); d.rectangle((cx-9, sol-43, cx+5, sol-40), fill=PL['brun'][1], outline=N); d.line((cx+2, sol-39, cx+2, sol-36), fill=N)
+    d.polygon([(cx-3, sol-33), (cx+2, sol-37), (cx+7, sol-33)], fill=hx('323238'), outline=N); d.rectangle((cx-2, sol-33, cx+6, sol-24), fill=hx('ff8a3c'), outline=N); d.rectangle((cx, sol-31, cx+4, sol-26), fill=hx('ffc070')); d.rectangle((cx+1, sol-30, cx+3, sol-26), fill=hx('f8e8b8')); d.line((cx+2, sol-33, cx+2, sol-24), fill=hx('323238')); return im, cx, sol
 
 def caisse(t='brun'): im = Image.new('RGBA', (24, 28)); ombre(im, 3, 19, 24, 3); plaques(im, 3, 5, 19, 15, t, 'lames', 1, 0); socle(im, 3, 15, 19, 23); return im, 11, 23
 def barriere(n):
@@ -121,6 +137,8 @@ def sol_ville(W, H, chemin, champ):
         for x in range(x0+4, x1-3, 5): d.line((x, y-2, x, y+4), fill=hx('dc9c00')); d.line((x+1, y-3, x+1, y+1), fill=hx('ffce00')); d.point((x-1, y), fill=hx('a06a00'))
     return im
 
+# où chacun regarde (0 et 7 de face, 3 et 4 de dos)
+REGARD = {('mineur', 160): 4, ('marchand', 182): 7, ('paysanne', 260): 1, ('capitaine', 214): 6, ('garde', 420): 1, ('garde', 26): 6, ('garde du port', 216): 6, ('bandit', 200): 4, ('paysan', 350): 3, ('garde de la montagne', 236): 6}
 def ville():
     W, H = 448, 344; chemin = {(x, y) for x in range(28) for y in (8, 9)} | {(x, y) for x in range(9, 20) for y in range(10, 15)} | {(x, y) for x in (13, 14, 15) for y in range(15, 22)} | {(x, y) for x in range(28) for y in (19, 20)}
     im = sol_ville(W, H, chemin, (318, 208, 400, 262)); objets = []
@@ -133,7 +151,7 @@ def ville():
     for k, (x, y) in enumerate(((36, 198), (130, 200), (336, 296), (386, 300), (54, 186))): met(buisson(k), x, y)
     for x, y in ((418, 132), (402, 136), (412, 142), (150, 130), (24, 130)): met(caisse(), x, y)
     met(barriere(7), 316, 206); met(barriere(7), 316, 272)
-    g = lambda n, x, y: met((humain(n, n in ('garde', 'garde du port', 'garde de la montagne', 'forgeron', 'roi', 'mineur') or (n == 'paysan' and y < 200)), AXE, YC+len(GENS[n][1])-1), x, y)
+    g = lambda n, x, y: met((humain(n, n in ('garde', 'garde du port', 'garde de la montagne', 'forgeron', 'roi', 'mineur') or (n == 'paysan' and y < 200), REGARD.get((n, x), 0)), AXE, PIED), x, y)
     for a in (('garde', 26, 160), ('garde', 420, 158), ('tavernier', 112, 144), ('forgeron', 372, 146), ('capitaine', 214, 152), ('marchand', 182, 238), ('paysanne', 260, 150), ('mineur', 160, 238), ('roi', 234, 232), ('garde du port', 216, 250), ('paysan', 326, 158), ('bandit', 200, 274), ('paysanne', 96, 322), ('garde de la montagne', 236, 322), ('paysan', 350, 324)): g(*a)
     for x, y, c in ((272, 246, 0), (284, 238, 0), (126, 318, 0), (274, 326, 0), (242, 262, 1)): met(poule(('ffce00', 'e89a00') if c else ('ffffff', 'c8c8c8')), x, y)
     for y, i, p in sorted(objets, key=lambda o: o[0]):

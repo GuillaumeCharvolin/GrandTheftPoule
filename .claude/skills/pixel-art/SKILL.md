@@ -36,13 +36,13 @@ Archibald est son deuxième jeu (les petits dessins et la salle de pierre). On y
 - une fenêtre allumée : cœur crème, bord orange, cadre noir.
 Une salle se dessine de la même façon : la face du mur du fond se voit, les autres murs ne montrent que leur dessus.
 
-## Les humains : le modèle à suivre (`scripts/dessin/humains.py`, planche 6)
-Décidé : **les graphismes d'Archibald, pour tout le jeu**. Le personnage préféré de l'utilisateur est **le garde humain** (casque vert, arme en travers), pas les robots.
-- La coiffe enveloppe le visage, qui forme un T : large aux yeux, étroit au menton. La lumière glisse d'un seul côté. Un insigne doré au front.
-- **Le corps est celui du garde sans son arme** (image envoyée par l'utilisateur, 19 × 29, reprise au pixel près) : manches rondes, torse taillé en pointe, deux petites jambes pointues, un éclat clair sur l'épaule et la poitrine. Pas de bouche. Manches, torse et jambes se recolorent séparément.
-- **Les mains sont des pièces à part** (règle de l'utilisateur) : sans objet, au bout des manches ; avec un objet, on les **enlève du corps et on les colle à l'objet**, une ou les deux. À une main : l'objet debout à côté du corps, l'autre main reste en place. À deux mains : l'objet en travers du torse.
-- **La ville** (`scripts/dessin/ville.py`) : herbe sombre, pavé bordé de noir, façades claires sous de grandes plaques de toit, enseignes en lettres cyan sur plaque rouge, arbres ombrés comme un casque. Tout se pose du fond vers l'avant ; personne d'important derrière un toit ou un arbre.
-- 19 px de large, 26 à 29 de haut, contour noir épais partout.
+## Les humains (`scripts/dessin/humains.py`, planche 6)
+Décidé : **les graphismes d'Archibald, pour tout le jeu, mais en médiéval** (Archibald et HatHome sont plutôt futuristes ; les deux sont à l'utilisateur, on peut les reprendre).
+- On garde sa façon de dessiner : contour noir, 19 px de large sur 26 à 30 de haut, trois tons par matière, yeux noirs, mains en boules, pas de bouche. On change **ce qu'ils portent** : chapel de fer, heaume, cotte de mailles, tabard, tunique ceinturée, tablier, béguin, chaperon, tonsure, hennin. Jamais de casque de moto, de visière, de lunettes, de couleur fluo.
+- Le métier se lit à la coiffe et à la silhouette avant la couleur. Une armure seulement pour les gens d'armes.
+- **Huit directions**, comme son soldat au béret : quatre dessinées, quatre en reflet. De face, puis plus tourné : les yeux et les détails glissent d'un pixel, l'œil du fond rétrécit, l'ombre gagne du côté opposé au regard. De dos : un ton plus sombre, la coiffe ou les cheveux à la place du visage, une nuque droite (la barbe ne se voit pas).
+- **Les mains sont des pièces à part** (règle de l'utilisateur) : sans objet, au bout des manches ; avec, on les **enlève du corps et on les colle à l'objet**, une ou les deux. À deux mains et de dos, l'objet passe derrière le corps. Tout le monde est droitier.
+- **La ville** (`scripts/dessin/ville.py`) : herbe sombre, pavé bordé de noir, torchis et pans de bois sous de grandes plaques de toit, enseignes en bois aux lettres dorées, lanternes pendues à une potence, arbres ombrés comme un casque. Tout se pose du fond vers l'avant ; personne d'important derrière un toit ou un arbre.
 
 ## Les personnages, premiers essais (`scripts/dessin/gens.py`, remplacés par la planche 6)
 - **Un mélange de ses deux styles** (demandé) :

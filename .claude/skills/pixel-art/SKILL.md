@@ -50,7 +50,8 @@ Dessiné par l'utilisateur le 25/12 (trois vues : face, face-droite, profil). Il
 
 ## Le personnage lambda (`scripts/dessin/lambda_.py`, `art/patrons/lambda.png`)
 - **Jamais de simple miroir** (utilisateur, 25/12) : la lumière vient toujours d'en haut à droite. On retourne la forme, puis on calcule la lumière (et l'éclat des yeux reste à droite). `siens.py` retourne encore l'image entière : à ne pas reprendre.
-- Peu d'éléments : une tête, un haut, un pantalon, des chaussures. Six versions (A à F, proportions et yeux), 8 directions, 3 poses ; il choisit, puis on décline.
+- Peu d'éléments : une tête, un haut, un pantalon, des chaussures. Huit versions (A à H), 8 directions, 3 poses ; il choisit **par orientation** sur la grille (`lambda-grille.png` : lettre = version, chiffre = orientation, de 1 face à 8 face gauche).
+- **Les deux yeux sont identiques** sur un même sprite (taille et motif), de face comme de trois quarts. **Les mains font 4 × 4** avec leur contour (2 × 2 de peau), toujours détachées de la manche.
 
 ## Les humains (`scripts/dessin/humains.py`, planche 6)
 Décidé : **les graphismes d'Archibald, pour tout le jeu, mais en médiéval** (Archibald et HatHome sont plutôt futuristes ; les deux sont à l'utilisateur, on peut les reprendre).

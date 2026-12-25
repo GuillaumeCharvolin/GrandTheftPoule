@@ -12,16 +12,18 @@ NOIR = hx('000000')
 TONS = {k: [hx(c) for c in v.split()] for k, v in {'poil': '7a4420 54290f 321607', 'peau': 'ffb888 ffb888 e89a6c', 'main': 'ffb888 e89a6c a86440', 'habit': '4a86d8 2c5cac 1a3878', 'braies': '8a6440 644426 422a14', 'botte': '4a3424 33221a 20140e'}.items()}
 DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NO', 'O', 'SO']
 VERS = {'NO': 'NE', 'O': 'E', 'SO': 'SE'}
-#        demi-tête, haut. tête, début du visage, demi-torse, haut. torse, larg. bras, jambes (haut., larg., écart), yeux
+#        demi-tête, haut. tête, début du visage, demi-torse, haut. torse, larg. bras, jambes (haut., larg., écart), taille serrée, yeux
 VERSIONS = {
- 'A': dict(h=5, n=10, f=6, t=4, b=8, a=3, j=(4, 3, 2), yeux='noir'),          # les proportions de son garde, son visage
- 'B': dict(h=5, n=10, f=6, t=4, b=8, a=3, j=(4, 3, 2), yeux='couleur'),       # le même, les yeux de son garde
- 'C': dict(h=5, n=10, f=6, t=3, b=8, a=2, j=(6, 2, 1), yeux='petit'),         # plus mince, plus haut sur jambes
- 'D': dict(h=6, n=12, f=7, t=4, b=6, a=2, j=(3, 3, 1), yeux='grand'),         # grosse tête, petit corps
- 'E': dict(h=4, n=9, f=5, t=4, b=9, a=2, j=(6, 3, 1), yeux='point'),          # petite tête, plus adulte
- 'F': dict(h=5, n=10, f=5, t=3, b=7, a=2, j=(4, 2, 1), yeux='point'),         # le plus simple et le plus petit
+ 'A': dict(h=5, n=10, f=6, t=4, b=8, a=3, j=(4, 3, 2), v=0, yeux='large'),   # les proportions de son garde
+ 'B': dict(h=5, n=10, f=6, t=4, b=8, a=3, j=(4, 3, 2), v=1, yeux='petit'),   # le même, taille serrée, yeux plus petits
+ 'C': dict(h=5, n=10, f=6, t=3, b=8, a=2, j=(6, 2, 1), v=0, yeux='petit'),   # mince, haut sur jambes
+ 'D': dict(h=6, n=12, f=7, t=4, b=7, a=2, j=(3, 3, 1), v=0, yeux='grand'),   # grosse tête, petit corps
+ 'E': dict(h=4, n=9, f=5, t=4, b=9, a=2, j=(6, 3, 1), v=1, yeux='point'),    # petite tête, adulte
+ 'F': dict(h=5, n=10, f=5, t=3, b=7, a=2, j=(4, 2, 1), v=0, yeux='point'),   # le plus simple
+ 'G': dict(h=5, n=11, f=6, t=3, b=8, a=3, j=(5, 3, 1), v=0, yeux='grand'),   # visage plus haut, grands yeux
+ 'H': dict(h=5, n=10, f=6, t=4, b=8, a=3, j=(4, 3, 2), v=1, yeux='carre'),   # yeux noirs carrés
 }
-OEIL = {'noir': ['###', '###'], 'couleur': ['##w', 'bbb'], 'petit': ['#w', 'bb'], 'grand': ['##', 'bw', 'bb'], 'point': ['#', '#']}
+OEIL = {'large': ['##w', 'bbb'], 'petit': ['#w', 'bb'], 'grand': ['##', 'bw', 'bb'], 'point': ['#', '#'], 'carre': ['##', '##']}   # le même pour les deux yeux, dans toutes les vues
 
 class Dessin:
     def __init__(s, miroir): s.p, s.m = {}, miroir
@@ -41,6 +43,7 @@ class Dessin:
                 u, v = (x-cx)/rx, (y-cy)/ry; d = .55*u-.62*v+.55*sqrt(max(0, 1-u*u-v*v))
                 k = 0 if d > .56 else 1 if d > -.02 else 2
                 if m == 'peau': k = 2 if u < -.72 or (u < -.3 and v > .75) else 0
+                if m == 'main': k = 0 if u > 0 > v else 2 if u < 0 < v else 1
                 s.p[x, y] = TONS[m][min(2, k+nuance)]
 
 def perso(nom, dir, pas=0):
@@ -61,20 +64,20 @@ def perso(nom, dir, pas=0):
         cote = 1 if (d.x(x+jl/2) < 0 and not prof) else 0
         d.forme(rg, haut, max(ombre, cote), lambda X, Y, k=k: 'botte' if Y >= k-2 else 'braies')
     yt -= r; ytete -= r
-    def bras(x, balance=0, ombre=0, monte=0):
-        L = b-monte; rg = []
-        for y in range(L):
-            o = round(balance*y/(L-1)); rg.append((x+o+(y == 0 and x < 0 and not prof), x+o+a-1-(y == 0 and x > 0 and not prof)))
-        d.forme(rg, yt, ombre, lambda X, Y: 'main' if Y >= L-2 else 'habit')
-    T = {'S': t, 'N': t, 'SE': t-1, 'NE': t-1, 'E': 2 if t < 4 else 3}[v]
-    torse = [(-T, T)]*b
+    def bras(x, balance=0, ombre=0, monte=0, cote=0):
+        # la main : 2 x 2, donc 4 x 4 avec son contour, comme sur son garde ; du côté extérieur du bras
+        L = b-3-monte; o = [round(balance*y/(L+2)) for y in range(L+3)]
+        xm = x+o[-1]+(a-2 if cote > 0 else 0); d.forme([(xm, xm+1)]*2, yt+L+1, 0, base='main')
+        d.forme([(x+o[y]+(y == 0 and cote < 0), x+o[y]+a-1-(y == 0 and cote > 0)) for y in range(L)], yt, ombre)
+    T = {'S': t, 'N': t, 'SE': t-1, 'NE': t-1, 'E': 3}[v]
+    torse = [(-T, T)]*(b-3)+[(-T+q['v'], T-q['v'])]*3 if not prof else [(-T, T)]*b
     def omb(x): return 1 if d.x(x) < 0 else 0
     if v in ('S', 'N'):
         d.forme(torse, yt)
-        for x, s in ((-T-a-1+(a > 2), 1), (T+2-(a > 2), -1)): bras(x, 0, omb(x), 1 if g*s > 0 else 0)
-    elif v == 'SE': bras(T+2-(a > 2), g, omb(1), 1); d.forme(torse, yt); bras(-T-a+1, -g*2, omb(-1))
-    elif v == 'NE': bras(-T-a-1+(a > 2), -g, omb(-1), 1); d.forme(torse, yt); bras(T, g*2, omb(1))
-    else: d.forme(torse, yt); bras(-(a//2), -g*3, 0, 1)
+        for x, s in ((-T-a-1+(a > 2), 1), (T+2-(a > 2), -1)): bras(x, 0, omb(x), 1 if g*s > 0 else 0, -s)
+    elif v == 'SE': bras(T+2-(a > 2), g, omb(1), 1, 1); d.forme(torse, yt); bras(-T-a+1, -g*2, omb(-1), 0, -1)
+    elif v == 'NE': bras(-T-a-1+(a > 2), -g, omb(-1), 1, -1); d.forme(torse, yt); bras(T, g*2, omb(1), 0, 1)
+    else: d.forme(torse, yt); bras(-1, -g*3, 0, 0)
     # l'ombre du menton sur l'habit
     for x in range(-h+1, h):
         if d.p.get((x, yt)) in TONS['habit']: d.p[x, yt] = TONS['habit'][2]
@@ -92,16 +95,11 @@ def perso(nom, dir, pas=0):
     if v == 'N':
         for x in range(-h+3, h-2): d.p[x, ytete+n-1] = TONS['main'][1]
     if not dos:
-        o = OEIL[q['yeux']]; l = len(o[0]); ec = h-1
-        pos = {'S': [-ec, ec-l+1], 'SE': [-ec+2, ec-l+1], 'E': [ec-min(l, 2)]}[v]
-        if l == 1: pos = {'S': [-2, 2], 'SE': [0, 3], 'E': [h-2]}[v]
-        if l == 2: pos = {'S': [2-h, h-3], 'SE': [-1, h-2], 'E': [h-3]}[v]
-        for i, x in enumerate(pos):
-            motif = o
-            if prof and l == 3: motif = [z[1:] for z in o]
-            if v == 'SE' and i == 1 and l == 3: motif, x = [z[1:] for z in o], x+1
-            w = len(motif[0]); x0 = -x-w+1 if d.m else x                    # l'éclat blanc reste du côté de la lumière
-            for y, z in enumerate(motif):
+        o = OEIL[q['yeux']]; l = len(o[0])
+        pos = {'S': {1: (-2, 2), 2: (2-h, h-3), 3: (1-h, h-3)}, 'SE': {1: (h-5, h-2), 2: (h-6, h-2), 3: (h-8, h-3)}, 'E': {1: (h-2,), 2: (h-3,), 3: (h-4,)}}[v][l]
+        for x in pos:
+            x0 = -x-l+1 if d.m else x                    # l'éclat blanc reste du côté de la lumière
+            for y, z in enumerate(o):
                 for k, c in enumerate(z): d.p[x0+k, ytete+f+y] = {'#': NOIR, 'w': hx('ffffff'), 'b': hx('2a6cf0')}[c]
         # l'ombre de la frange entre les yeux
         for x in range(-h, h+1):

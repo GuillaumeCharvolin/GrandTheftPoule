@@ -48,6 +48,10 @@ Dessiné par l'utilisateur le 25/12 (trois vues : face, face-droite, profil). Il
 - Le profil est un vrai profil : étroit, un nez, un seul œil, une seule main, une jambe devant l'autre.
 - Pour décliner : les couleurs de l'habit, la peau, les yeux ; tête nue = **son visage** (`rendus/visage.png`, 13 × 11, plus petit que le casque : frange, yeux en blocs noirs 3 × 2, ni bouche ni menton, posé sur le col), cheveux et peau recolorés ; `dore=False` pour les civils. Les vues de dos sont de Claude, à valider.
 
+## Le personnage lambda (`scripts/dessin/lambda_.py`, `art/patrons/lambda.png`)
+- **Jamais de simple miroir** (utilisateur, 25/12) : la lumière vient toujours d'en haut à droite. On retourne la forme, puis on calcule la lumière (et l'éclat des yeux reste à droite). `siens.py` retourne encore l'image entière : à ne pas reprendre.
+- Peu d'éléments : une tête, un haut, un pantalon, des chaussures. Six versions (A à F, proportions et yeux), 8 directions, 3 poses ; il choisit, puis on décline.
+
 ## Les humains (`scripts/dessin/humains.py`, planche 6)
 Décidé : **les graphismes d'Archibald, pour tout le jeu, mais en médiéval** (Archibald et HatHome sont plutôt futuristes ; les deux sont à l'utilisateur, on peut les reprendre).
 - **Le modèle choisi (25/12), à suivre pour tous** (`scripts/dessin/capitaines.py`, `art/archives/essai-capitaine-choix.png`) : le corps du marchand rouge d'Archibald (épaules rondes à éclats blancs, un pli noir de travers, petites jambes en pointe), en habit d'une seule couleur avec un accent d'or. La tête se change : le visage large du héros de HatHome avec des cheveux, ou le casque du garde. L'arme est une pièce à part, grosse, avec **une seule main collée sur la poignée** ; l'autre main reste au corps. **À éviter** (« quelque chose me dérange ») : la jupe évasée en poire, cinq ou six couleurs ternes sur un même personnage.

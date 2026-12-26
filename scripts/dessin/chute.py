@@ -65,7 +65,7 @@ def image(code, sens=1, angle=0., retard=0., pose=0., reste=99, entaille=0, seco
         def touffes(l): return A.bas([(x+secoue*(h/70), h)+tuple(q) for (x, h, *q) in ((*tourne(t, code, sens, angle, retard*1.7, pose), *t[2:]) for t in l)], X0)
         fond, dev = touffes(e['fond']), touffes(e['devant'])
         if reste > 0 and fond: A.garnit(im, A.feuillage(im, fond, [VERT[0], VERT[0], VERT[1], VERT[1]], 'ronde', 3), VERT)
-        bois_ = pts(e['tronc'] if not angle else scie(e['tronc'])[1], 1); t = A.bois(im, [A.bas(c, X0) for c in bois_], ECORCE, e.get('fentes', 9) if not angle else 0, 5)
+        bois_ = pts(e['tronc'] if not angle else scie(e['tronc'])[1], 1); t = A.bois(im, [A.bas(c, X0) for c in bois_], ECORCE, e.get('fentes', 9) if not angle else 0, 5); A.ecorce_nue(im, code, (lambda q: tourne(q, code, sens, angle, retard, pose)) if angle else None)
         if angle:      # la coupe claire au bout du tronc
             px = im.load(); mx, mw = milieu(code); a = math.radians(angle)
             for j in range(-round(mw), round(mw)+1): x, h = tourne((mx+j, COUPE+.4), code, sens, angle, 0, pose); q = (round(X0+x), round(SOL-h)); px[q] = COEUR[2] if abs(j) < mw-1 else COEUR[1]

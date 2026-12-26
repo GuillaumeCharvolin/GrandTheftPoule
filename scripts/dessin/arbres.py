@@ -2,7 +2,7 @@
 Un arbre = un tronc et ses branches (`bois`), puis des touffes posées du fond vers l'avant (`touffe`) ; une touffe est faite de feuilles, et c'est
 la feuille entière qui est claire ou sombre : le bord d'un ton suit donc les feuilles. `python3 scripts/dessin/arbres.py` → art/patrons/arbres-1.png à -5 (les variantes) et arbres-zones.png"""
 import sys; sys.dont_write_bytecode = True
-import math, os, random
+import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'patrons')
@@ -278,18 +278,18 @@ def pose(tronc, devant=(), fond=(), tons=VERT, ecorce=ECORCE, feuille='ronde', o
     return im
 def pied(l, w, h=6, r=None): r = r or l; return [[(-w*.5, h, w*.56), (-l*.6, 1, w*.38), (-l, -1, .8)], [(w*.4, h, w*.56), (r*.6, 1, w*.38), (r, -2, .8)]]
 
-def resineux(etages, tronc=26, large=4.4, tons=SAPIN, fleche=4, g=4, ombre=(20, 6, 0), manque=(), ecorce=ECORCE, seches=(), racines=True):
-    """des branches une à une, étage par étage, du bas vers le haut ; `tronc` : la hauteur dégagée, pour la hache. Un étage : (haut, demi-largeur, hauteur)"""
+def resineux(etages, tronc=26, large=4.4, tons=SAPIN, fleche=4, g=4, ombre=(20, 6, 0), manque=(), ecorce=ECORCE, seches=(), pied_=None, rides=7):
+    """des branches une à une, étage par étage, du bas vers le haut. Un étage : (haut, demi-largeur, hauteur, épaisseur des branches)"""
     im = neuve(*ombre); x, y = CX, SOL; r = random.Random(g); haut_ = max(e[0] for e in etages)
-    t = bois(im, [[(x, y-1, large), (x, y-9, large*.84), (x, y-haut_+6, large*.4)], *([[(x-1, y-5, large*.6), (x-7, y, 1.5), (x-10, y+1, .7)], [(x+1, y-5, large*.6), (x+7, y+1, 1.5), (x+10, y+2, .7)]] if racines else [])]+[[(x+q[0], y-q[1], q[2]) for q in c] for c in seches], ecorce, 7, 2)
+    t = bois(im, [[(x+q[0], y-q[1], q[2]) for q in c] for c in pied_] if pied_ else [[(x, y-1, large), (x, y-9, large*.84), (x, y-haut_+6, large*.4)], [(x-1, y-5, large*.6), (x-7, y, 1.5), (x-10, y+1, .7)], [(x+1, y-5, large*.6), (x+7, y+1, 1.5), (x+10, y+2, .7)]]+[[(x+q[0], y-q[1], q[2]) for q in c] for c in seches], ecorce, rides, 2)
     T = {}
-    for e, (haut, l, h) in enumerate(etages):
+    for e, (haut, l, h, *gros) in enumerate(etages):
         haut = y-haut; neuf = {}; n = 7 if l > 13 else 5 if l > 8 else 3
         for k in sorted(range(n), key=lambda k: -abs(k-(n-1)/2)):      # les branches de côté d'abord, celles de devant par-dessus
             if (e, k) in manque: continue
             a = (k-(n-1)/2)/((n-1)/2); bx, by = x+a*l+r.uniform(-1, 1), haut+h*(1-.3*a*a)+r.uniform(-1, 1); m = 26
             for i in range(m+1):
-                s = i/m; px_, py = x+(bx-x)*s, haut+(by-haut)*(s**(.8 if abs(a) > .3 else 1)); w = (1.6+3.6*math.sin(min(1, s*1.2)*math.pi*.6))*(1 if s < .7 else (1-s)/.3)*min(1.05, .75+l*.012)
+                s = i/m; px_, py = x+(bx-x)*s, haut+(by-haut)*(s**(.8 if abs(a) > .3 else 1)); w = (1.6+3.6*math.sin(min(1, s*1.2)*math.pi*.6))*(1 if s < .7 else (1-s)/.3)*(gros[0] if gros else min(1.05, .75+l*.012))
                 for j in range(-6, 7):
                     if abs(j) <= w+.2:
                         q = (round(px_+j), round(py)); lum = a*.42+j/6*.5-abs(s-.42)*1.5+.42-(.5 if s > .72 else 0)
@@ -356,9 +356,13 @@ def bouleau2(troncs, touffes, vol, ombre=(17, 5, 0), taches=9, tons=BOULEAU, fon
                  lambda T, X: rameaux(pointes(T, bas(touffes, X), V(X), g, chute), pend(pendent, X), V(X), g), fentes=0, taches=taches, g=3, fond_tons=sombre or gam('0c2c10 0c2c10 1c4410 1c4410'))
 B_T = [courbe((-1, 1, 3.4), (-1, 9, 2.7), (1, 30, 2.4), (0, 54, 2), (1, 76, 1.2)), courbe((1, 32, 1.7), (6, 44, 1.3), (11, 58, .8)), courbe((0, 40, 1.6), (-6, 50, 1.2), (-10, 62, .7)), [(-2, 3, 1.8), (-6, 0, 1)], [(0, 3, 1.8), (5, -1, 1)]]
 B_F = [(1, 92, 7, 7), (-7, 82, 8, 7), (8, 81, 8, 7), (0, 75, 9, 7), (-12, 70, 7, 7), (13, 69, 8, 7), (1, 64, 9, 6), (-10, 59, 7, 6), (11, 57, 7, 6)]
-def sapin_neige(bas_=()):
+PREMIER = [(35, 26, 22, 1.05), (47, 22.5, 21, 1.), (59, 19, 20, .95), (70, 15, 18, .9), (81, 11, 17, .85), (91, 7, 14, .8)]
+def sapin(etages=PREMIER, large=1., **k):
+    """le tout premier sapin (e205642), que l'utilisateur a préféré : les branches descendent bas, il reste un petit bout de tronc"""
+    return resineux(etages, pied_=[[(0, 1, 4*large), (0, 8, 3.4*large), (0, 40, 2.6*large)], [(-1, 4, 2.4*large), (-6, 0, 1.4*large), (-8, -1, .7)], [(1, 4, 2.4*large), (6, -1, 1.4*large), (8, -2, .7)]], rides=4, **k)
+def sapin_neige():
     """la neige est posée SUR chaque branche, d'un bout à l'autre : blanche à droite, bleutée à gauche, un bord irrégulier dessous"""
-    im = resineux([*bas_, (48, 25, 22), (59, 21.5, 20), (70, 18, 19), (81, 14, 17), (91, 10, 15), (99, 6.5, 12)], g=3, ombre=(34, 8, 0) if bas_ else (20, 6, 0), racines=not bas_); px = im.load(); r = random.Random(2); vert = {c: i for i, c in enumerate(SAPIN)}
+    im = sapin(g=3); px = im.load(); r = random.Random(2); vert = {c: i for i, c in enumerate(SAPIN)}
     for x in range(W):
         y = 0; e = 0
         while y < H-1:
@@ -396,7 +400,7 @@ def gros_chene(tons, ecorce, creux, branches=False):
 SOLS = {'herbe': '2e6a22 3c822c 245718', 'noire': '16301c 1e4024 10241a', 'marais': '34502a 446434 263e20', 'mont': '55643c 66764a 46542f', 'dune': 'b89c60 cdb478 a08448'}
 # ce qui pousserait dans chaque zone de la carte (docs/donnees/cartes/carte.json) : le sol, les arbres (à droite, en bas), une mare, quelqu'un
 ZONES = [
- ('Le bois et le bois des plaines', 'herbe', [('1A', 40, 118), ('4A', 92, 112), ('1D', 140, 120), ('1C', 186, 112), ('4C', 226, 116), ('1E', 70, 166), ('1C', 150, 160), ('1A', 216, 168)], [], ('bûcheron', 'plaines', 'hache', 'E', 184, 170)),
+ ('Le bois et le bois des plaines', 'herbe', [('1A', 40, 118), ('4A', 92, 112), ('1D', 140, 120), ('1C', 186, 112), ('4C', 226, 116), ('1E', 70, 166), ('1C', 110, 170), ('1A', 216, 168)], [], ('bûcheron', 'plaines', 'hache', 'E', 184, 170)),
  ('Les champs et les hameaux', 'herbe', [('6A', 20, 116), ('6A', 44, 116), ('6A', 68, 116), ('6A', 92, 116), ('1B', 160, 126), ('6C', 232, 118), ('6C', 52, 168), ('6C', 110, 166)], [], ('fermier', 'plaines', 'faux', 'S', 206, 160)),
  ('La forêt du nord', 'herbe', [('2A', 30, 112), ('4C', 62, 118), ('2B', 96, 112), ('2A', 136, 120), ('4B', 178, 114), ('2C', 230, 122), ('2E', 66, 164), ('2B', 20, 168), ('2A', 164, 170), ('4E', 200, 166)], [], ('bandit', None, None, 'S', 112, 164)),
  ("Les Monts Brumeux et l'alpage", 'mont', [('2F', 32, 114), ('2D', 76, 112), ('2F', 122, 118), ('2E', 158, 112), ('2F', 204, 114), ('2D', 238, 122), ('2C', 50, 168), ('3F', 196, 168)], [], ('berger', 'montagnes', 'houlette', 'S', 130, 166)),
@@ -496,6 +500,27 @@ B_HAUT = [courbe((0, 1, 3), (0, 9, 2.4), (-1, 44, 2), (1, 90, 1)), courbe((-1, 4
 B_JEUNE = [courbe((0, 1, 2.2), (0, 8, 1.8), (1, 32, 1.4), (0, 52, .9)), courbe((0, 25, 1.1), (4, 32, .9), (6, 40, .6)), [(-1, 2, 1.2), (-4, 0, .8)], [(1, 2, 1.2), (4, -1, .8)]]
 # les seuls qu'on coupe (l'utilisateur, 26/12) ; `chute.py` en tire la souche et la chute
 def dit(tronc, devant=(), fond=(), **k): return dict(tronc=tronc, devant=devant, fond=fond, **k)
+NU = dict(zip(ECORCE, gam('9c6428 cc9450 ecc484 fce4b4')))      # le bois sous l'écorce, ton pour ton
+@functools.lru_cache(None)
+def ecorcee(code):
+    """la partie du tronc sans écorce : {(à droite, en haut) depuis le pied: est-ce le bord du haut}, déchirée en haut et en bas"""
+    c = COUPES[code]['tronc'][0]; px = pose(**COUPES[code]).load(); R = {}
+    for h in range(11, 27):
+        (x0, h0, _), (x1, h1, _) = next((p, q) for p, q in zip(c, c[1:]) if p[1] <= h <= q[1]); y = SOL-h; a = b = round(CX+x0+(x1-x0)*(h-h0)/(h1-h0))
+        while px[a-1, y] in NU: a -= 1
+        while px[b+1, y] in NU: b += 1
+        for x in range(a, b+1):
+            d = (0, 1, 2, 1, 0, 1, 1, 2, 0, 1, 2, 0, 1, 0, 1, 2)[(x-a) % 16]
+            if 12+d % 2 <= h <= 25-d: R[x-CX, h] = h == 25-d
+    return R
+def ecorce_nue(im, code, ou=None):
+    """le signe « ça se coupe » (choisi par l'utilisateur, 26/12) : le bas du tronc est écorcé, le bois clair se voit de loin ; `ou` : (à droite, en haut) → le même point quand l'arbre penche"""
+    px = im.load(); faits = {}
+    for (x, h), bord in ecorcee(code).items():
+        for q in [(x, h)] if not ou else [ou((x+i/3, h+j/3)) for i in (-1, 0, 1) for j in (-1, 0, 1)]: faits[round(CX+q[0]), round(SOL-q[1])] = bord
+    for q, bord in faits.items():
+        if px[q] in NU: px[q] = ECORCE[0] if bord else NU[px[q]]
+    return im
 COUPES = {
  '1A': dit(P1, F1, D1),
  '1D': dit([[(0, 1, 5.4), (-1, 9, 4.4), (1, 30, 4), (-1, 52, 3.2), (1, 76, 2)], [(0, 36, 2.6), (11, 44, 2), (20, 50, 1.2)], [(0, 42, 2.6), (-10, 50, 2), (-18, 56, 1.2)]]+pied(13, 4.6), [(0, 99, 13, 8), (-12, 90, 12, 8), (13, 89, 12, 8), (1, 83, 14, 8), (-20, 62, 12, 7), (22, 57, 12, 7), (-12, 54, 9, 5), (14, 50, 9, 5)], [(0, 76, 12, 7)], ombre=(22, 6, 0)),
@@ -503,19 +528,19 @@ COUPES = {
 }
 ESPECES = [
  ('Le chêne', [
-  ('comme avant', lambda: chene()),
+  ('à couper', lambda: ecorce_nue(chene(), '1A')),
   ('vieux, énorme', lambda: gros_chene(VERT, ECORCE, (-4, 24, 5, 9))),
   ('jeune', lambda: pose([[(0, 1, 3.6), (0, 8, 2.8), (0, 24, 2.4), (1, 40, 1.8)], [(0, 24, 1.6), (-6, 33, 1.2), (-9, 38, .8)], [(0, 22, 1.6), (7, 32, 1.2), (10, 38, .8)]]+pied(8, 3.2, 4), [(-2, 62, 11, 7), (9, 55, 10, 7), (-11, 52, 10, 7), (1, 48, 12, 7), (-7, 41, 8, 4), (9, 42, 8, 5)], [(0, 39, 12, 5)], ombre=(16, 5, 0), fentes=4)),
-  ('haut, deux étages', lambda: pose(**COUPES['1D'])),
-  ('ajouré', lambda: pose(**COUPES['1E'])),
+  ('à couper, haut', lambda: ecorce_nue(pose(**COUPES['1D']), '1D')),
+  ('à couper, ajouré', lambda: ecorce_nue(pose(**COUPES['1E']), '1E')),
   ('automne', lambda: chene(tons=ROUILLE)),
  ]),
  ('Le sapin', [
-  ('le même, dégagé en bas', lambda: resineux([(48, 25, 22), (59, 21.5, 20), (70, 18, 19), (81, 14, 17), (91, 10, 15), (99, 6.5, 12)])),
-  ('élancé', lambda: resineux([(46, 16, 18), (56, 15, 17), (66, 13.5, 17), (76, 11.5, 16), (86, 9, 15), (95, 7, 13), (103, 5, 11)], large=3.6, ombre=(15, 5, 0), g=7)),
-  ('large', lambda: resineux([(50, 33, 24), (63, 27, 23), (76, 20, 21), (88, 12, 17)], large=5.4, ombre=(28, 7, 0), g=9)),
-  ('vieux, il lui manque des branches', lambda: resineux([(44, 21, 15), (57, 24, 16), (70, 17, 16), (80, 14, 15), (91, 9, 15), (98, 6, 11)], large=4.8, manque=((0, 1), (0, 2), (0, 3), (0, 5), (1, 0), (1, 5), (2, 6)), tons=BLEUTE, g=12, ombre=(20, 6, 0), ecorce=GRIS)),
-  ('jeune', lambda: resineux([(36, 16, 15), (45, 13, 14), (54, 9.5, 13), (62, 6, 11)], large=3, ombre=(13, 4, 0), g=5)),
+  ('normal', sapin),
+  ('élancé', lambda: sapin([(34, 18.5, 20), (45, 17, 18), (56, 15, 17), (66, 13.5, 17), (76, 11.5, 16), (86, 9, 15), (95, 7, 13), (103, 5, 11)], .9, ombre=(16, 5, 0), g=7)),
+  ('large', lambda: sapin([(38, 35, 24), (51, 30, 24), (64, 24, 22), (76, 17.5, 20), (87, 10.5, 16)], 1.25, ombre=(28, 7, 0), g=9)),
+  ('vieux', lambda: sapin([(33, 23, 20), (45, 25, 18), (58, 21, 17), (70, 17, 16), (80, 13, 15), (90, 9, 15), (97, 6, 11)], 1.1, manque=((0, 1), (0, 5), (1, 0), (2, 6)), tons=BLEUTE, g=12, ecorce=GRIS)),
+  ('jeune', lambda: sapin([(25, 17, 16), (34, 14.5, 15), (43, 11.5, 14), (52, 8, 12), (59, 5, 10)], .75, ombre=(14, 4, 0), g=5)),
   ('sous la neige', sapin_neige),
  ]),
  ('Le pin', [
@@ -569,23 +594,14 @@ ESPECES = [
  ('Le saule', [
   ('en mèches', fontaine), ('en boule', retombant), ('têtard', tetard),
   ('en mèches, au marais', lambda: fontaine(MARAIS, VASE)), ('en boule, au marais', lambda: retombant(MARAIS, VASE)), ('têtard, au marais', lambda: tetard(MARAIS, VASE)),
- ]),
- ('Le sapin qui cache son tronc', [
-  ('normal', lambda: resineux([(26, 32, 25), (37, 28.5, 24), (48, 25, 22), (59, 21.5, 20), (70, 18, 19), (81, 14, 17), (91, 10, 15), (99, 6.5, 12)], ombre=(34, 8, 0), racines=False)),
-  ('élancé', lambda: resineux([(24, 21, 23), (35, 18.5, 20), (46, 16, 18), (56, 15, 17), (66, 13.5, 17), (76, 11.5, 16), (86, 9, 15), (95, 7, 13), (103, 5, 11)], large=3.6, ombre=(23, 7, 0), g=7, racines=False)),
-  ('large', lambda: resineux([(26, 41, 25), (38, 37, 25), (50, 33, 24), (63, 27, 23), (76, 20, 21), (88, 12, 17)], large=5.4, ombre=(43, 9, 0), g=9, racines=False)),
-  ('vieux', lambda: resineux([(22, 30, 21), (33, 25, 20), (45, 25, 19), (57, 24, 16), (70, 17, 16), (80, 14, 15), (91, 9, 15), (98, 6, 11)], large=4.8, manque=((2, 0), (3, 5), (4, 6)), tons=BLEUTE, g=12, ombre=(31, 7, 0), ecorce=GRIS, racines=False)),
-  ('jeune', lambda: resineux([(18, 21, 17), (27, 18.5, 16), (36, 16, 15), (45, 13, 14), (54, 9.5, 13), (62, 6, 11)], large=3, ombre=(22, 6, 0), g=5, racines=False)),
-  ('sous la neige', lambda: sapin_neige([(26, 32, 25), (37, 28.5, 24)])),
- ]),
-]
+ ]),]
 
 def planches():
     """pour chaque espèce, six arbres ; le chiffre dit l'espèce, la lettre dit lequel"""
     import outils
     K = 3; pas = 104; h = 162; lui = outils.tient('bûcheron', 'plaines', 'hache', 'S')
-    for p in range(len(ESPECES)//2):
-        L_, H_ = pas*6, h*2; im = herbe(L_, H_); textes = []
+    for p in range((len(ESPECES)+1)//2):
+        L_, H_ = pas*6, h*len(ESPECES[p*2:p*2+2]); im = herbe(L_, H_); textes = []
         for r, (nom, liste) in enumerate(ESPECES[p*2:p*2+2]):
             y = r*h+136; textes.append((L_//2, r*h+3, f'{p*2+r+1}. {nom}', 26))
             for i, (n, f) in enumerate(liste):

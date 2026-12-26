@@ -237,7 +237,7 @@ def etape(im, x, y, s, t, n, qui, marche=True):
     if k < 0: im.alpha_composite(A.ombre(), (f-9, y-2)); lui(im, f, y, s, t, n, *qui, creux)
     if e < 0: im.alpha_composite(motte(round(a, 1), s, round(-HAUT*math.cos(math.radians(a)) if a > 90 else 0., 1), TOUT), coin)
     else:
-        p = max(0, min(1, (k-6)/(len(trajet(0, 0, 1))-6))); p = round(p*16)/16
+        L = len(trajet(0, 0, 1)); p = 0. if k < L*.3 else .5 if k < L*.75 else 1.      # trois images, comme l'arbre et la pierre : nue, à moitié, prête
         if k >= len(T) > 0: im.alpha_composite(A.ombre(), (2*x-f-9, y-2)); lui(im, 2*x-f, y, -s, 0, n, *qui, ())      # arrivé de l'autre côté
         im.alpha_composite(motte(180, s, (HAUT, 1, 2)[e] if e < 3 else 3, -1) if p < .1 else motte(0, -s, 0., TOUT if p >= 1 else 0, p), coin)
     for d, k_ in chocs: gicle(im, x-s*(LONG+1), y+3, d, 5, TOURBE, k_, 6, 4)

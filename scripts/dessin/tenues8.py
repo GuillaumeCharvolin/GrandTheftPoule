@@ -97,7 +97,7 @@ VARIANTES.update({
   ('c', 'carré tissé', dict(N='hhhhhhh haaaaah haYaYah haaaaah hhhhhhh ccccccc hhhhhhh hhhhhhh', E='hhhhhhh hhhhhhh hhhhhhh hhhtttt hhhtttt ccccccc hhhaaaa hhhaaaa', O='hhhhaaa hhhhaaa hhhhaaa hhhhhhh hhhhhhh ccccccc hhhhhhh hhhhhhh'))],
 })
 RETENUES = {'fermier': 2, 'berger': 0, 'meunier': 0, 'journalier': 6, 'mineur': 0, 'carrier': 0, 'bûcheron': 2, 'pêcheur': 0,
-            'tavernier': 1, 'marchand': 1, 'outilleur': 0, 'armurier': 2, 'tisserand': 0}      # lot 3 : proposés par Claude, à confirmer       # ses choix de dos (26/12)
+            'tavernier': 0, 'marchand': 1, 'outilleur': 0, 'armurier': 1, 'tisserand': 0, 'herboriste': 1}       # ses choix de dos (26/12)
 def droite(v, m): return 0 if v == 'S' else 1 if v == 'N' or not m else 0      # quelle jambe est la droite du personnage
 def gauche(v, m, cote): return {'S': cote == 1, 'N': cote == 0, 'SE': (cote == 1) != m, 'E': m, 'NE': (cote == 0) != m}[v]      # est-ce son bras gauche ?
 def membre(metier, z, v, m, rang=0):

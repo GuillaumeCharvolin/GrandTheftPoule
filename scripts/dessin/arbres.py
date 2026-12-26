@@ -24,19 +24,25 @@ def trait(im, plein, dedans=None):
         for q in voisins(p):
             if q not in plein and 0 <= q[0] < W and 0 <= q[1] < H: px[q] = N
 
-def bois(im, chemins, tons, rides=0, g=0, taches=0):
+def bois(im, chemins, tons, rides=0, g=0, taches=0, sur=None):
     """un tronc, ses branches et ses racines : des lignes brisées (x, y, demi-épaisseur) ; la lumière tourne autour du bois"""
-    r = random.Random(g); plein = {}
+    r = random.Random(g); plein = {}; part = {}
     for ch in chemins:
-        for (x0, y0, a), (x1, y1, b) in zip(ch, ch[1:]):
+        for i_, ((x0, y0, a), (x1, y1, b)) in enumerate(zip(ch, ch[1:])):
             n = int(max(abs(x1-x0), abs(y1-y0))*3)+1; L = math.hypot(x1-x0, y1-y0) or 1; nx, ny = -(y1-y0)/L, (x1-x0)/L
             if nx*1-ny*.6 < 0: nx, ny = -nx, -ny
             for k in range(n+1):
                 t = k/n; w = a+(b-a)*t; m = int(w*4)+1
                 for j in range(-m, m+1):
                     s = j/m; x, y = x0+(x1-x0)*t+nx*w*s, y0+(y1-y0)*t+ny*w*s
-                    plein[(round(x), round(y))] = (s, w)
-    trait(im, plein); px = im.load()
+                    plein[(round(x), round(y))] = (s, w); part[(round(x), round(y))] = i_/max(1, len(ch)-1)
+    if sur:
+        px = im.load(); plein = {p: v for p, v in plein.items() if p not in sur or part[p] > .5}
+        for p in plein:
+            for q in voisins(p):
+                if q not in plein and 0 <= q[0] < W and 0 <= q[1] < H and not (q in sur and q[0] == p[0]): px[q] = tons[0] if q in sur else N
+    else: trait(im, plein)
+    px = im.load()
     for (x, y), (s, w) in plein.items():
         c = 0 if s < -.55 else 1 if s < .05 else 2 if s < .62 or w < 1.6 else 3
         if (x, y) not in plein or not (0 <= x < W and 0 <= y < H): continue
@@ -53,6 +59,117 @@ def bois(im, chemins, tons, rides=0, g=0, taches=0):
         for x in xs: px[x, y] = hx('282830')
         if l > 2: px[xs[0 if k % 2 else -1], y+1] = hx('282830')
     return plein
+
+def courbe(*pts, n=6):
+    """une ligne qui passe par tous les points sans angle (x, h, demi-épaisseur)"""
+    P = [pts[0]]+list(pts)+[pts[-1]]; out = []
+    for a, b, c, d in zip(P, P[1:], P[2:], P[3:]):
+        for k in range(n):
+            t = k/n; out.append(tuple(.5*(2*b[i]+(c[i]-a[i])*t+(2*a[i]-5*b[i]+4*c[i]-d[i])*t*t+(3*b[i]-a[i]-3*c[i]+d[i])*t**3) for i in range(3)))
+    return [(x, y, max(.6, w)) for x, y, w in out]+[pts[-1]]
+
+def bouche(T, c=0):
+    """un trou enfermé dans le feuillage se remplit de feuilles sombres"""
+    if not T: return
+    x0, x1, y0, y1 = min(q[0] for q in T)-1, max(q[0] for q in T)+1, min(q[1] for q in T)-1, max(q[1] for q in T)+1; dehors, pile = {(x0, y0)}, [(x0, y0)]
+    while pile:
+        for q in voisins(pile.pop()):
+            if q not in T and q not in dehors and x0 <= q[0] <= x1 and y0 <= q[1] <= y1: dehors.add(q); pile.append(q)
+    for x in range(x0, x1+1):
+        for y in range(y0, y1+1):
+            if (x, y) not in T and (x, y) not in dehors: T[(x, y)] = c
+
+def eclats(T, mini):
+    """un petit éclat perdu d'un ton prend celui de ses voisins"""
+    for _ in range(3):
+        vus = set()
+        for p in sorted(T):
+            if p in vus: continue
+            tas, pile, bord = {p}, [p], []
+            while pile:
+                for q in voisins(pile.pop()):
+                    if q not in T or q in tas: continue
+                    if T[q] == T[p]: tas.add(q); pile.append(q)
+                    else: bord.append(T[q])
+            vus |= tas
+            if len(tas) < mini and bord:
+                c = max(sorted(set(bord)), key=bord.count)
+                for q in tas: T[q] = c
+
+def lance(x, y, dx, dy, l, w):
+    """une feuille en pointe : les pixels d'une amande, de (x, y) vers (dx, dy)"""
+    n = math.hypot(dx, dy) or 1; dx, dy = dx/n, dy/n; out = set()
+    for k in range(int(l*3)+1):
+        t = k/(l*3); e = w*math.sin(math.pi*min(1, .22+t*.78))**.8
+        for j in range(-3, 4):
+            if abs(j/2) <= e: out.add((round(x+dx*l*t-dy*j/2), round(y+dy*l*t+dx*j/2)))
+    return out
+
+def pointes(T, touffes, volume=None, g=0, chute=.55, l=5.5, w=1.25, pas=3.1, base=0., ombre=2):
+    """des touffes de feuilles en pointe : le CONTOUR a les mêmes pics que l'intérieur (demande de l'utilisateur, sur le bouleau).
+    volume : (x, y, rx, ry) de toute la couronne ; ce qui est à gauche et en bas de l'arbre est plus sombre, c'est ce qui donne la profondeur"""
+    r = random.Random(g)
+    for cx, cy, rx, ry in touffes:
+        neuf = {}; fs = []; y = -ry
+        while y <= ry:
+            x = -rx+r.random()*pas
+            while x <= rx:
+                u, v = (x+r.uniform(-.7, .7))/rx, (y+r.uniform(-.7, .7))/ry
+                if u*u+v*v <= 1: fs.append((v+abs(u)*.15, u, v))
+                x += pas
+            y += pas*.8
+        for _, u, v in sorted(fs, reverse=True):
+            x, y = cx+u*rx, cy+v*ry; lum = u*.5-v*.95+base+r.uniform(-.1, .1)
+            if volume: lum = lum*.72+.62*((x-volume[0])/volume[2]*.55-(y-volume[1])/volume[3]*.8)
+            c = 3 if lum > .72 else 2 if lum > .1 else 1 if lum > -.5 else 0
+            for q in lance(x, y, u*.9+r.uniform(-.25, .25), v*.8+chute, l*r.uniform(.85, 1.15), w): neuf[q] = c
+        for q in list(T):
+            if q not in neuf and any((q[0]+d, q[1]-e) in neuf for d, e in ((0, 1), (0, ombre), (1, 1), (1, ombre))): T[q] = max(0, T[q]-1)
+        T.update(neuf)
+    return T
+
+def rameaux(T, liste, volume=None, g=0, w=2.1):
+    """des rameaux qui pendent, un par un : (x, y du haut, y du bas, penche) ; clair en haut à droite, sombre en bas, une pointe au bout"""
+    r = random.Random(g)
+    for x0, y0, y1, d in liste:
+        neuf = {}; n = max(1, round(y1-y0)); f = r.randint(0, 3)
+        for k in range(n+1):
+            t = k/n; x = x0+d*t*t+math.sin(t*2.2+f)*.5; e = w*(1 if t < .75 else max(.35, (1-t)/.25))
+            lum = .55-t*1.25
+            if volume: lum = lum*.8+.6*((x-volume[0])/volume[2]*.7)
+            for j in range(-4, 5):
+                if abs(j) <= e+.2+(.9 if .06 < t < .8 and (k+f+(3 if j < 0 else 0)) % 6 < 2 else 0):
+                    v = lum+j*.2; neuf[(round(x+j), round(y0+k))] = 3 if v > .62 else 2 if v > .08 else 1 if v > -.5 else 0
+        for q in list(T):      # chaque rameau se détache du voisin par une ombre à sa gauche
+            if q not in neuf and ((q[0]+1, q[1]) in neuf or (q[0], q[1]-1) in neuf): T[q] = max(0, T[q]-1)
+        T.update(neuf)
+    return T
+
+def peint(im, T, tons, sur=None, mini=4):
+    """pose un feuillage fini : trous bouchés, éclats fondus, le bois dessous à l'ombre, un contour d'un pixel"""
+    for (x, y) in list(T):
+        if (x+1, y) not in T and (x+2, y) in T: T[(x+1, y)] = 0
+    for _ in range(2):
+        for (x, y) in [q for q in T if not any(all((q[0]+a+i, q[1]+b+j) in T for i in (0, 1) for j in (0, 1)) for a in (-1, 0) for b in (-1, 0))]: del T[(x, y)]
+    bouche(T); eclats(T, mini); px = im.load()
+    for (x, y) in sur or ():
+        if (x, y) not in T and any((x, y-k) in T for k in (1, 2, 3, 4)) and 0 <= x < W and 0 <= y < H and px[x, y][:3] != (0, 0, 0): px[x, y] = tuple(int(c*.62) for c in px[x, y][:3])+(255,)
+    trait(im, T); px = im.load()
+    for (x, y), c in T.items():
+        if 0 <= x < W and 0 <= y < H: px[x, y] = tons[c]
+    return T
+
+def allege(im):
+    """les noirs qui s'accumulent : un noir enfermé dans un bloc de 2 × 2, et dont l'arbre peut se passer, prend le ton le plus sombre d'à côté"""
+    px = im.load(); noir = lambda x, y: px[x, y] == N; vide = lambda x, y: px[x, y][3] < 255
+    for y in range(1, H-2):
+        for x in range(1, W-2):
+            if not all(noir(x+i, y+j) for i in (0, 1) for j in (0, 1)): continue
+            for a, b in ((x, y), (x+1, y), (x, y+1), (x+1, y+1)):
+                v = [q for q in voisins((a, b))]; bord = [q for q in v if vide(*q)]; tons = [px[q] for q in v if not vide(*q) and not noir(*q)]
+                if not bord and tons: px[a, b] = min(tons, key=lambda c: sum(c[:3])); break
+                if bord and not tons: px[a, b] = px[bord[0]]; break
+    return im
 
 def propre(T, mini=6):
     """les feuilles d'un même ton se tiennent : ni trou, ni entaille d'un pixel, ni petit éclat perdu"""
@@ -144,10 +261,10 @@ def pose(tronc, devant=(), fond=(), tons=VERT, ecorce=ECORCE, feuille='ronde', o
     return im
 def pied(l, w, h=6, r=None): r = r or l; return [[(-w*.5, h, w*.56), (-l*.6, 1, w*.38), (-l, -1, .8)], [(w*.4, h, w*.56), (r*.6, 1, w*.38), (r, -2, .8)]]
 
-def resineux(etages, tronc=26, large=4.4, tons=SAPIN, fleche=4, g=4, ombre=(20, 6, 0), manque=(), ecorce=ECORCE):
+def resineux(etages, tronc=26, large=4.4, tons=SAPIN, fleche=4, g=4, ombre=(20, 6, 0), manque=(), ecorce=ECORCE, seches=()):
     """des branches une à une, étage par étage, du bas vers le haut ; `tronc` : la hauteur dégagée, pour la hache. Un étage : (haut, demi-largeur, hauteur)"""
     im = neuve(*ombre); x, y = CX, SOL; r = random.Random(g); haut_ = max(e[0] for e in etages)
-    t = bois(im, [[(x, y-1, large), (x, y-9, large*.84), (x, y-haut_+6, large*.4)], [(x-1, y-5, large*.6), (x-7, y, 1.5), (x-10, y+1, .7)], [(x+1, y-5, large*.6), (x+7, y+1, 1.5), (x+10, y+2, .7)]], ecorce, 7, 2)
+    t = bois(im, [[(x, y-1, large), (x, y-9, large*.84), (x, y-haut_+6, large*.4)], [(x-1, y-5, large*.6), (x-7, y, 1.5), (x-10, y+1, .7)], [(x+1, y-5, large*.6), (x+7, y+1, 1.5), (x+10, y+2, .7)]]+[[(x+q[0], y-q[1], q[2]) for q in c] for c in seches], ecorce, 7, 2)
     T = {}
     for e, (haut, l, h) in enumerate(etages):
         haut = y-haut; neuf = {}; n = 7 if l > 13 else 5 if l > 8 else 3
@@ -176,7 +293,6 @@ def resineux(etages, tronc=26, large=4.4, tons=SAPIN, fleche=4, g=4, ombre=(20, 
 ROUILLE = gam('4c1400 8c2c00 c85408 f08c20'); OR = gam('5c3400 a06400 d89808 ffd438'); ROUGE = gam('48040c 80101c b8242c e8584c'); NEIGE = gam('00241c 0c4a3c 94b8d4 f4fcff'); BLEUTE = gam('08262c 144448 2c6c6c 60a098')
 NUIT = gam('06141c 0c2430 163a44 2c5c60'); MARAIS = gam('18220e 2e3e1a 50622a 86964a'); VASE = gam('20180c 3c3018 5c4c2c 847048')
 SOMBRE = gam('081c14 10301c 1c4c28 3c7440'); MAUVE = gam('240c30 40184c 682c70 9c549c'); OLIVE = gam('283818 48582c 748450 a8b880'); SAULE = gam('1c3c0c 34601c 5c9028 98c044'); PEUPLIER = gam('103c14 1c6420 3c9428 7cc83c'); GRIS = gam('302c28 58504a 847a70 b4a89c')
-def tronc_chene(h, w, l=15): return [[(-1, 1, w), (-1, 9, w*.85), (0, h*.65, w*.78), (-1, h, w*.78), (0, h+12, w*.55)]]+pied(l, w)+[[(0, 4, w*.5), (1, -3, 1.6)]]
 P5 = [[(2, 1, 6.4), (1, 9, 5), (-4, 20, 4.4), (-3, 31, 4), (4, 42, 3.4), (5, 54, 2.4), (0, 66, 1.4), (2, 74, .7)], [(-4, 27, 2.8), (-14, 36, 2.2), (-20, 47, 1.6), (-27, 50, .8)], [(-19, 45, 1.3), (-19, 57, .7)], [(3, 41, 2.4), (15, 45, 2), (21, 55, 1.4), (28, 58, .7)], [(19, 51, 1.2), (17, 63, .7)],
       [(5, 54, 1.4), (12, 66, .8)], [(0, 62, 1.2), (-8, 70, .7)], [(0, 6, 3.4), (-8, 2, 2.4), (-17, -1, 1)], [(4, 6, 3.4), (12, 1, 2.2), (19, 1, .9)], [(2, 4, 3), (4, -4, 1.4)]]
 F5 = [(-21, 62, 10, 7), (-29, 55, 10, 6), (-16, 55, 9, 5), (18, 70, 11, 7), (29, 62, 10, 6), (19, 62, 8, 4), (2, 84, 13, 7), (-10, 77, 11, 6), (8, 77, 9, 5)]
@@ -192,75 +308,86 @@ P4 = [[(-1, 1, 3.4), (-1, 8, 2.7), (1, 30, 2.4), (0, 52, 2), (1, 70, 1.2)], [(1,
 F4 = [(2, 90, 8, 9), (-6, 80, 9, 9), (10, 78, 9, 10), (-12, 68, 8, 11), (3, 70, 9, 9), (15, 63, 7, 11), (-15, 55, 6, 9), (-3, 60, 7, 8)]; D4 = [(-10, 52, 9, 12), (11, 54, 10, 13), (0, 56, 9, 9)]
 bouleau = lambda **k: pose(**{**dict(tronc=P4, devant=F4, fond=D4, tons=BOULEAU, ecorce=BLANC, feuille='pendante', ombre=(17, 5, 0), fentes=0, taches=9, plat=.95, derriere=gam('0c2c10 0c2c10 1c4410 1c4410'), g=(5, 3, 9)), **k})
 
-def pleut(l, h, haut, n, r=2):
-    """des rameaux qui tombent (saule, bouleau pleureur) : des touffes étroites et longues, de plus en plus courtes vers le milieu"""
-    q = random.Random(r); return [(round(-l+2*l*k/(n-1)), haut-h*.5-q.randint(0, 5)-(0 if k in (0, n-1) else 5), 4.6, h*.5+q.randint(-2, 3)) for k in sorted(range(n), key=lambda k: (k % 2, k))]
 
-ESPECES = [
- ('Le chêne', [
-  ('comme avant', lambda: chene()),
-  ('vieux, énorme', lambda: pose(tronc_chene(24, 9.4, 22)+[[(-3, 22, 4.6), (-15, 33, 3.4), (-26, 41, 2)], [(3, 20, 4.6), (15, 32, 3.4), (27, 42, 2)]], [(-6, 78, 18, 10), (14, 76, 17, 10), (-30, 64, 15, 10), (32, 65, 15, 10), (-12, 65, 17, 10), (13, 63, 18, 10), (-37, 50, 12, 8), (38, 51, 12, 8), (-20, 49, 14, 7), (20, 48, 14, 7), (0, 51, 13, 7)], [(-24, 44, 15, 8), (24, 45, 15, 8), (0, 45, 18, 8)], ombre=(36, 8, 0), fentes=18, creux=(-5, 19, 5, 8))),
-  ('jeune', lambda: pose([[(0, 1, 3.6), (0, 8, 2.8), (0, 24, 2.4), (1, 40, 1.8)], [(0, 24, 1.6), (-6, 33, 1.2), (-9, 38, .8)], [(0, 22, 1.6), (7, 32, 1.2), (10, 38, .8)]]+pied(8, 3.2, 4), [(-2, 62, 11, 7), (9, 55, 10, 7), (-11, 52, 10, 7), (1, 48, 12, 7), (-7, 41, 8, 4), (9, 42, 8, 5)], [(0, 39, 12, 5)], ombre=(16, 5, 0), fentes=4)),
-  ('haut, deux étages', lambda: pose([[(0, 1, 5.4), (-1, 9, 4.4), (1, 30, 4), (-1, 52, 3.2), (1, 76, 2)], [(0, 36, 2.6), (11, 44, 2), (20, 50, 1.2)], [(0, 42, 2.6), (-10, 50, 2), (-18, 56, 1.2)]]+pied(13, 4.6), [(0, 99, 13, 8), (-12, 90, 12, 8), (13, 89, 12, 8), (1, 83, 14, 8), (-20, 62, 12, 7), (22, 57, 12, 7), (-12, 54, 9, 5), (14, 50, 9, 5)], [(0, 76, 12, 7)], ombre=(22, 6, 0))),
-  ('ajouré', lambda: pose([[(0, 1, 6), (0, 9, 5), (-2, 22, 4.6), (2, 38, 3.6), (0, 56, 2.6), (3, 74, 1.4)], [(-2, 24, 3.2), (-14, 36, 2.4), (-26, 46, 1.4)], [(2, 34, 3), (14, 42, 2.2), (26, 54, 1.4)], [(1, 54, 2), (-9, 64, 1.4), (-14, 72, 1)]]+pied(15, 5.4)+[[(0, 4, 3), (2, -3, 1.6)]], [(-28, 54, 13, 8), (-20, 47, 9, 5), (28, 62, 13, 8), (20, 55, 9, 5), (6, 85, 14, 8), (-14, 78, 12, 8), (3, 76, 10, 5)])),
-  ('automne', lambda: chene(tons=ROUILLE)),
- ]),
- ('Le sapin', [
-  ('le même, dégagé en bas', lambda: resineux([(48, 25, 22), (59, 21.5, 20), (70, 18, 19), (81, 14, 17), (91, 10, 15), (99, 6.5, 12)])),
-  ('élancé', lambda: resineux([(46, 16, 18), (56, 15, 17), (66, 13.5, 17), (76, 11.5, 16), (86, 9, 15), (95, 7, 13), (103, 5, 11)], large=3.6, ombre=(15, 5, 0), g=7)),
-  ('large', lambda: resineux([(50, 33, 24), (63, 27, 23), (76, 20, 21), (88, 12, 17)], large=5.4, ombre=(28, 7, 0), g=9)),
-  ('vieux, il lui manque des branches', lambda: resineux([(44, 21, 15), (57, 24, 16), (70, 17, 16), (80, 14, 15), (91, 9, 15), (98, 6, 11)], large=4.8, manque=((0, 1), (0, 2), (0, 3), (0, 5), (1, 0), (1, 5), (2, 6)), tons=BLEUTE, g=12, ombre=(20, 6, 0), ecorce=GRIS)),
-  ('jeune', lambda: resineux([(36, 16, 15), (45, 13, 14), (54, 9.5, 13), (62, 6, 11)], large=3, ombre=(13, 4, 0), g=5)),
-  ('sous la neige', lambda: resineux([(48, 25, 22), (59, 21.5, 20), (70, 18, 19), (81, 14, 17), (91, 10, 15), (99, 6.5, 12)], tons=NEIGE, g=3)),
- ]),
- ('Le pin', [
-  ('comme avant', lambda: pin()),
-  ('parasol', lambda: pin(fond=(), tronc=[[(0, 1, 4.6), (0, 10, 3.8), (-2, 34, 3.2), (0, 60, 2.8)], [(0, 54, 2.2), (-13, 66, 1.6), (-22, 72, 1)], [(0, 52, 2.2), (13, 65, 1.6), (22, 72, 1)], [(0, 58, 2), (2, 72, 1.4)]]+pied(10, 4), devant=[(-10, 88, 17, 6), (12, 88, 17, 6), (-26, 79, 15, 6), (27, 79, 15, 6), (0, 80, 20, 7), (-13, 73, 12, 4), (14, 73, 12, 4)], dx=0, ombre=(22, 6, 0))),
-  ('couché par le vent', lambda: pin(fond=(), tronc=[[(0, 1, 4.6), (1, 10, 3.8), (8, 26, 3.2), (20, 40, 2.8), (30, 52, 2), (38, 60, 1.2)], [(10, 28, 2), (12, 42, 1.6), (18, 54, 1)], [(20, 40, 1.8), (32, 42, 1.4), (42, 46, .8)]]+pied(10, 4), devant=[(19, 59, 15, 6), (28, 53, 9, 4), (40, 66, 14, 6), (32, 61, 10, 4), (46, 50, 11, 5)], dx=-20, ombre=(20, 5, -14))),
-  ('grand et droit', lambda: pin(fond=(), tronc=[[(0, 1, 4.8), (0, 10, 4), (0, 50, 3), (1, 84, 1.6)], [(0, 50, 1.8), (-11, 56, 1.2), (-15, 58, .8)], [(0, 58, 1.8), (12, 64, 1.2), (16, 66, .8)], [(0, 68, 1.6), (-10, 74, 1), (-13, 76, .7)]]+pied(11, 4.2), devant=[(-16, 60, 12, 5), (17, 68, 12, 5), (-12, 79, 12, 5), (10, 86, 11, 5), (-2, 97, 11, 6), (2, 90, 11, 4)], dx=0, ombre=(18, 5, 0))),
-  ('deux troncs', lambda: pin(fond=(), tronc=[[(2, 1, 3.8), (4, 12, 3.2), (10, 36, 2.8), (18, 60, 2), (20, 72, 1.2)], [(-2, 1, 4), (-4, 12, 3.4), (-9, 34, 2.8), (-8, 56, 2.2), (-12, 78, 1.2)], [(-9, 44, 1.6), (-20, 54, 1), (-24, 56, .7)], [(-4, 5, 2.4), (-11, 0, 1.4)], [(3, 5, 2.4), (10, -1, 1.4)]], devant=[(-25, 60, 11, 5), (-14, 87, 14, 6), (-6, 80, 12, 5), (-20, 79, 10, 5), (21, 80, 13, 6), (28, 73, 11, 5), (15, 72, 11, 5)], dx=0, ombre=(20, 6, 0))),
-  ('petit, noueux', lambda: pin(fond=(), tronc=[[(0, 1, 5), (-1, 8, 4.2), (-7, 18, 3.8), (-3, 28, 3.2), (6, 36, 2.6), (6, 46, 1.6)], [(-6, 20, 2.2), (-16, 28, 1.6), (-22, 32, 1)], [(4, 34, 2), (15, 37, 1.4), (20, 40, .8)]]+pied(12, 4.6), devant=[(-23, 38, 12, 5), (21, 45, 12, 5), (0, 57, 13, 6), (11, 53, 11, 5), (3, 50, 9, 4)], dx=2, ombre=(22, 6, 2))),
- ]),
- ('Le bouleau', [
-  ('comme avant', lambda: bouleau()),
-  ('trois troncs', lambda: bouleau(tronc=[[(0, 2, 2.6), (0, 30, 2.1), (1, 60, 1.4)], [(-2, 3, 2.6), (-7, 20, 2.1), (-14, 52, 1.3)], [(2, 3, 2.6), (8, 22, 2.1), (16, 52, 1.3)], [(-3, 4, 2), (-10, 0, 1)], [(3, 4, 2), (10, -1, 1)], [(0, 3, 2), (1, -3, 1.2)]], devant=[(1, 88, 10, 9), (-11, 78, 10, 10), (13, 77, 10, 10), (1, 72, 11, 10), (-19, 65, 9, 11), (21, 64, 9, 11), (-8, 60, 8, 8), (9, 59, 8, 8)], fond=[(-14, 54, 10, 9), (15, 54, 10, 9), (0, 56, 12, 9)], ombre=(21, 6, 0), taches=8)),
-  ('fin et haut', lambda: bouleau(tronc=[[(0, 1, 3), (0, 8, 2.4), (-1, 44, 2), (1, 84, 1)], [(-1, 48, 1.3), (6, 58, 1), (8, 64, .7)], [(-1, 56, 1.3), (-7, 66, .9)], [(-1, 3, 1.6), (-5, 0, 1)], [(1, 3, 1.6), (5, -1, 1)]], devant=[(1, 100, 6, 8), (-5, 90, 7, 8), (7, 87, 7, 9), (-7, 77, 7, 9), (3, 77, 7, 8), (9, 69, 6, 9), (-3, 67, 6, 7)], fond=[(-6, 66, 7, 9), (7, 64, 7, 9)], ombre=(14, 4, 0), taches=11)),
-  ('pleureur', lambda: bouleau(devant=[(0, 92, 10, 8), (-11, 86, 10, 8), (12, 86, 10, 8)]+pleut(21, 40, 86, 9), fond=[(-9, 56, 12, 14), (10, 56, 12, 14)], ombre=(21, 6, 0))),
-  ('jeune', lambda: bouleau(tronc=[[(0, 1, 2.2), (0, 8, 1.8), (1, 34, 1.4), (0, 50, .9)], [(0, 26, 1), (6, 36, .7)], [(-1, 2, 1.2), (-4, 0, .8)], [(1, 2, 1.2), (4, -1, .8)]], devant=[(0, 62, 6, 7), (-5, 53, 7, 7), (6, 51, 7, 8), (-7, 43, 6, 7), (1, 44, 6, 6), (8, 41, 5, 7)], fond=[(0, 40, 9, 7)], ombre=(12, 4, 0), taches=6)),
-  ('automne', lambda: bouleau(tons=OR, derriere=gam('5c3400 5c3400 8a5204 8a5204'))),
- ]),
- ("L'arbre tordu", [
-  ('comme avant', lambda: tordu()),
-  ('mort, sans feuilles', lambda: tordu(devant=[], ecorce=GRIS, tronc=P5+[[(-27, 50, .9), (-33, 58, .6)], [(28, 58, .9), (35, 66, .6)], [(17, 62, .8), (12, 72, .6)], [(2, 73, .9), (7, 84, .6)], [(-8, 70, .8), (-13, 80, .6)], [(-19, 56, .8), (-24, 66, .6)]])),
-  ('vert très sombre', lambda: tordu(tons=SOMBRE)),
-  ('penché, avec de la mousse', lambda: tordu(tronc=[[(0, 1, 6.4), (2, 9, 5.2), (9, 20, 4.4), (7, 33, 3.8), (-4, 44, 3.2), (-14, 54, 2.2), (-22, 66, 1.2)], [(6, 34, 2.6), (17, 44, 2), (22, 56, 1.4), (30, 62, .8)], [(-6, 46, 2), (0, 60, 1.4), (4, 70, .8)]]+pied(18, 6), devant=[(-24, 74, 13, 7), (-33, 66, 9, 6), (-14, 68, 10, 6), (5, 78, 13, 7), (12, 71, 9, 5), (30, 68, 12, 7), (21, 62, 9, 5), (-34, 57, 3, 9), (-25, 60, 2.6, 8), (11, 63, 2.6, 8), (34, 56, 3, 9), (25, 55, 2.6, 7)], tons=SOMBRE, creux=(4, 21, 4, 7), dx=2, ombre=(24, 6, 2))),
-  ('trapu, grand creux', lambda: tordu(tronc=[[(0, 1, 10), (0, 12, 8.6), (1, 26, 8), (0, 34, 6.4)], [(-4, 30, 4.4), (-15, 40, 3), (-21, 52, 2), (-29, 56, 1)], [(3, 30, 4.4), (14, 42, 3), (16, 54, 2), (25, 62, 1)], [(0, 32, 3.4), (-3, 48, 2.2), (2, 62, 1.2)]]+pied(24, 9)+[[(1, 5, 4), (4, -4, 1.8)]], devant=[(-28, 63, 12, 7), (-18, 58, 9, 5), (1, 73, 14, 8), (-9, 66, 9, 5), (26, 69, 13, 7), (15, 62, 10, 5)], creux=(-5, 24, 8, 12), ombre=(32, 8, 0), fentes=20)),
-  ('feuilles violettes', lambda: tordu(tons=MAUVE)),
- ]),
- ('De nouvelles espèces', [
-  ('peuplier', lambda: pose([[(0, 1, 4), (0, 9, 3.2), (0, 50, 2.4), (0, 80, 1.2)]]+pied(9, 3.6, 5), [(0, 102, 5, 8), (-3, 92, 7, 9), (5, 86, 7, 10), (-5, 77, 8, 10), (5, 71, 8, 10), (-6, 61, 8, 10), (5, 55, 8, 10), (-3, 45, 8, 9), (5, 41, 6, 7)], tons=PEUPLIER, feuille='petite', ombre=(16, 5, 0), fentes=6)),
-  ('saule pleureur', lambda: pose([[(0, 1, 6), (-1, 9, 5), (1, 24, 4.4), (0, 40, 3.6), (0, 58, 2.4)], [(-1, 34, 3), (-13, 48, 2), (-20, 58, 1.2)], [(1, 32, 3), (13, 46, 2), (20, 57, 1.2)]]+pied(15, 5.2), [(-5, 82, 17, 9), (13, 78, 16, 9), (2, 66, 16, 10), (-20, 71, 14, 9), (25, 69, 14, 9)]+pleut(35, 42, 70, 13, 4), [(-20, 42, 14, 15), (20, 42, 14, 15), (0, 50, 16, 12)], tons=SAULE, feuille='pendante', ombre=(34, 8, 0))),
-  ('pommier', lambda: pose([[(0, 1, 4.6), (0, 8, 3.8), (-1, 20, 3.6), (0, 30, 3), (0, 42, 2.4)], [(-1, 22, 2.6), (-10, 32, 2), (-16, 38, 1.2)], [(0, 20, 2.6), (10, 31, 2), (16, 38, 1.2)]]+pied(11, 4), [(-4, 67, 14, 8), (12, 61, 13, 8), (-18, 55, 12, 8), (22, 50, 11, 8), (1, 53, 14, 8), (-13, 44, 12, 7), (11, 42, 13, 7)], [(0, 39, 15, 6)], tons=PEUPLIER, ombre=(24, 6, 0), fruits=[(-17, 57), (-8, 47), (3, 60), (14, 51), (24, 53), (6, 43), (-20, 45), (-6, 70), (16, 65)])),
-  ('cyprès', lambda: pose([[(0, 1, 3.6), (0, 9, 3), (0, 50, 2)]]+pied(8, 3.2, 4), [(0, 100, 2, 6), (0, 96, 3.4, 7), (0, 90, 5, 9), (2, 82, 6.5, 11), (-2, 72, 7.5, 11), (3, 60, 8, 11), (-3, 50, 8.5, 11), (3, 40, 8.5, 9), (-3, 34, 7, 6)], tons=SOMBRE, feuille='pendante', ombre=(14, 5, 0), fentes=4)),
-  ('érable rouge', lambda: pose([[(0, 1, 5), (0, 9, 4), (-1, 28, 3.6), (0, 46, 2.8), (1, 64, 1.6)], [(-1, 32, 2.4), (-10, 43, 1.8), (-18, 52, 1)], [(0, 30, 2.4), (11, 42, 1.8), (18, 51, 1)]]+pied(13, 4.4), [(0, 96, 9, 8), (-9, 86, 12, 9), (11, 84, 12, 9), (-20, 71, 12, 9), (21, 69, 13, 9), (1, 74, 14, 9), (-14, 58, 13, 8), (14, 57, 13, 8), (0, 55, 9, 6)], [(-10, 50, 12, 7), (11, 50, 12, 7)], tons=ROUGE, ecorce=GRIS, ombre=(23, 6, 0))),
-  ('olivier', lambda: pose([[(-2, 1, 6), (-3, 9, 5), (-8, 20, 4), (-6, 32, 3), (-10, 44, 1.8)], [(3, 1, 5.4), (4, 10, 4.4), (10, 22, 3.2), (9, 34, 2.4), (14, 46, 1.4)], [(-8, 24, 2), (-19, 33, 1.4), (-24, 40, .8)]]+pied(16, 5.4), [(-9, 66, 13, 7), (9, 65, 13, 7), (-23, 54, 12, 7), (23, 55, 12, 7), (0, 56, 13, 7), (-26, 46, 9, 5), (-13, 47, 11, 5), (14, 47, 11, 5)], [(0, 47, 13, 6)], tons=OLIVE, ecorce=GRIS, feuille='petite', ombre=(26, 7, 0), fentes=16)),
- ]), ('Le marécage', [
-  ('tordu, la mousse pend', lambda: tordu(tons=MARAIS, ecorce=VASE, devant=F5+[(-33, 47, 2.6, 8), (-26, 46, 2.6, 9), (-14, 48, 2.4, 6), (33, 53, 2.6, 9), (26, 54, 2.6, 7), (13, 64, 2.4, 7), (-14, 68, 2.4, 7)])),
-  ('sur ses racines', lambda: pose([[(0, 22, 4.6), (1, 34, 4), (-2, 50, 3), (0, 66, 1.8)], [(0, 26, 3.4), (-9, 16, 2.4), (-13, 0, 1.4)], [(0, 26, 3.4), (9, 17, 2.4), (14, 1, 1.4)], [(-1, 28, 3), (-18, 16, 2), (-25, 1, 1.2)], [(1, 28, 3), (19, 17, 2), (26, 0, 1.2)], [(0, 24, 3), (-3, 12, 2), (-2, -3, 1.4)], [(1, 24, 2.6), (5, 12, 1.8), (6, -2, 1.2)], [(-1, 46, 2.2), (-13, 56, 1.5), (-18, 62, 1)], [(0, 42, 2.2), (13, 54, 1.5), (19, 61, 1)]], [(-20, 66, 13, 6), (21, 66, 13, 6), (0, 82, 15, 7), (-11, 75, 11, 6), (12, 75, 11, 6), (0, 71, 11, 5)], tons=MARAIS, ecorce=VASE, ombre=(32, 7, 0), fentes=6)),
-  ('le pied enflé', lambda: pose([[(0, 0, 11), (0, 6, 9), (0, 16, 5.6), (1, 30, 4), (0, 60, 3), (0, 88, 1.6)], [(0, 54, 2), (-12, 60, 1.4), (-19, 60, .8)], [(0, 60, 2), (13, 68, 1.4), (20, 68, .8)], [(0, 74, 1.6), (-10, 80, 1)], [(-5, 8, 4), (-15, 0, 1.6)], [(5, 8, 4), (15, -1, 1.6)], [(0, 6, 4), (0, -4, 1.8)]], [(-18, 62, 11, 5), (-24, 53, 2.6, 8), (-16, 53, 2.6, 9), (-10, 55, 2.4, 6), (19, 70, 11, 5), (25, 61, 2.6, 8), (17, 60, 2.6, 9), (11, 62, 2.4, 6), (-10, 84, 11, 5), (-15, 76, 2.4, 7), (4, 97, 10, 7), (9, 88, 8, 5)], tons=SOMBRE, ecorce=VASE, ombre=(28, 7, 0), fentes=16)),
-  ('mort, des champignons', lambda: tordu(devant=[(-24, 53, 8, 4), (-29, 45, 2.4, 6), (-21, 46, 2.4, 7), (19, 64, 7, 4), (23, 57, 2.4, 6)], tons=MARAIS, ecorce=VASE, champi=[(-3, 18), (-7, 11), (-1, 38)], creux=None, tronc=P5+[[(28, 58, .9), (35, 66, .6)], [(2, 73, .9), (7, 84, .6)], [(-8, 70, .8), (-13, 80, .6)]])),
-  ('cassé', lambda: pose([[(0, 1, 8), (0, 9, 6.6), (-1, 26, 6), (0, 40, 5.4)], [(-4, 38, 1.8), (-5, 52, .7)], [(0, 38, 2), (1, 47, .7)], [(4, 38, 1.8), (5, 57, .7)], [(4, 26, 2.6), (15, 34, 1.8), (22, 45, 1)], [(-5, 20, 2), (-13, 25, 1.2), (-16, 31, .7)]]+pied(20, 7)+[[(0, 5, 3.6), (3, -4, 1.6)]], [(22, 50, 9, 5), (17, 45, 6, 3), (26, 42, 2.4, 6)], tons=MARAIS, ecorce=VASE, champi=[(-6, 14), (0, 25)], ombre=(27, 7, 0), fentes=16)),
-  ('saule du marais', lambda: pose([[(0, 1, 6), (-3, 9, 5), (-6, 24, 4.2), (-1, 40, 3.4), (4, 60, 2.2)], [(-4, 34, 2.8), (-16, 46, 2), (-22, 58, 1.2)], [(0, 40, 2.6), (13, 50, 1.8), (22, 60, 1.2)]]+pied(17, 5.6), [(4, 80, 15, 8), (-16, 72, 13, 8), (22, 70, 12, 8), (3, 68, 14, 8)]+pleut(33, 38, 70, 8, 6), [(3, 56, 16, 9)], tons=MARAIS, ecorce=VASE, feuille='pendante', ombre=(32, 8, 0))),
- ]),
- ('La forêt noire', [
-  ('sapin noir', lambda: resineux([(50, 22, 20), (60, 19.5, 19), (70, 17, 18), (80, 14, 17), (89, 10.5, 15), (97, 7.5, 13), (104, 5, 10)], tons=NUIT, ecorce=MORT, large=4, g=8, fleche=3)),
-  ('très haut', lambda: pose([[(0, 1, 6), (0, 9, 4.8), (1, 40, 4), (-1, 70, 3)], [(0, 58, 2.4), (-10, 70, 1.8), (-17, 78, 1)], [(0, 54, 2.4), (11, 67, 1.8), (18, 77, 1)], [(0, 40, 1.4), (8, 44, .8)], [(1, 30, 1.4), (-7, 35, .8)]]+pied(15, 5.4), [(-3, 101, 14, 8), (12, 97, 13, 8), (-18, 90, 13, 8), (22, 88, 13, 8), (2, 87, 16, 8), (-11, 79, 11, 6), (12, 78, 11, 6)], [(0, 76, 14, 7)], tons=NUIT, ecorce=MORT, ombre=(26, 7, 0), fentes=14)),
-  ('chêne noir, énorme', lambda: pose(tronc_chene(24, 9.4, 22)+[[(-3, 22, 4.6), (-15, 33, 3.4), (-26, 41, 2)], [(3, 20, 4.6), (15, 32, 3.4), (27, 42, 2)]], [(-6, 78, 18, 10), (14, 76, 17, 10), (-30, 64, 15, 10), (32, 65, 15, 10), (-12, 65, 17, 10), (13, 63, 18, 10), (-37, 50, 12, 8), (38, 51, 12, 8), (-20, 49, 14, 7), (20, 48, 14, 7), (0, 51, 13, 7)], [(-24, 44, 15, 8), (24, 45, 15, 8), (0, 45, 18, 8)], tons=NUIT, ecorce=MORT, ombre=(36, 8, 0), fentes=18, creux=(-5, 20, 6, 10))),
-  ('griffu', lambda: tordu(devant=[], creux=(-4, 27, 4, 7), tronc=[[(1, 1, 7), (0, 9, 5.6), (-4, 22, 4.8), (1, 36, 4), (7, 50, 3), (4, 64, 2), (-4, 74, 1.2), (-12, 74, .7)], [(-3, 24, 3), (-15, 34, 2.4), (-25, 34, 1.6), (-31, 25, .7)], [(-18, 34, 1.6), (-26, 44, 1.2), (-34, 42, .6)], [(4, 42, 3), (17, 50, 2.2), (28, 47, 1.5), (34, 37, .7)], [(18, 50, 1.6), (27, 60, 1.2), (36, 58, .6)], [(5, 58, 2), (13, 71, 1.4), (23, 72, .7)], [(3, 66, 1.4), (5, 80, 1), (-1, 87, .6)]]+pied(21, 6.6)+[[(1, 4, 3.4), (4, -4, 1.4)]])),
-  ('sapin mort', lambda: pose([[(0, 1, 4.6), (0, 9, 3.6), (0, 50, 2.6), (0, 100, .8)]]+[[(0, h+2, 1.5), (d*l*.6, h+3, 1.1), (d*l, h-3, .6)] for h, d, l in ((34, 1, 20), (40, -1, 23), (50, 1, 17), (57, -1, 14), (65, 1, 14), (73, -1, 12), (82, 1, 8), (88, -1, 7))]+pied(12, 4), [(-19, 37, 6, 3), (-20, 30, 2.4, 6), (13, 51, 5, 3), (14, 45, 2.2, 5)], tons=NUIT, ecorce=MORT, ombre=(18, 5, 0), fentes=8)),
-  ("en arche", lambda: tordu(tons=NUIT, creux=None, dx=-22, ombre=(22, 6, -20), tronc=[[(0, 1, 6.4), (-1, 9, 5.2), (-3, 26, 4.6), (2, 44, 4), (14, 58, 3.2), (30, 62, 2.6), (44, 52, 2), (51, 38, 1.2), (52, 28, .7)], [(1, 42, 2.4), (-5, 56, 1.6), (-6, 66, 1)], [(20, 60, 2), (24, 74, 1.2)], [(38, 58, 1.6), (50, 64, 1)]]+pied(18, 6), devant=[(-5, 72, 12, 6), (22, 79, 14, 7), (10, 71, 11, 5), (47, 66, 11, 6), (36, 71, 10, 5), (51, 40, 5, 4), (49, 31, 2.4, 7), (54, 32, 2.2, 6), (31, 53, 2.4, 7), (24, 54, 2.2, 6)])),
- ]),
-]
+# --- la deuxième tournée (26/12) : les dix-huit refusés, refaits ---
+def bas(l, X=CX): return [(X+q[0], SOL-q[1])+tuple(q[2:]) for q in l]
+def pend(l, X=CX): return [(X+x, SOL-h0, SOL-h1, d) for x, h0, h1, d in l]
+def arbre(ombre, tronc, tons, ecorce, derriere=None, devant=None, rac_fond=(), rac_devant=(), fentes=8, taches=0, creux=None, champi=(), g=1, dx=0, fond_tons=None):
+    """derriere et devant : des fonctions qui remplissent un feuillage ; rac_fond, rac_devant : les racines derrière et devant le tronc"""
+    im = neuve(*ombre); X = CX+dx
+    if derriere: T = derriere({}, X); bouche(T); peint(im, T, fond_tons or [tons[0], tons[0], tons[1], tons[1]])
+    if rac_fond: bois(im, [bas(c, X) for c in rac_fond], [ecorce[0], ecorce[0], ecorce[1], ecorce[1]], 0, g)
+    t = bois(im, [bas(c, X) for c in tronc], ecorce, fentes, g, taches)
+    for c in rac_devant: t = {**t, **bois(im, [bas(c, X)], ecorce, 0, g, 0, t)}
+    if devant: T = devant({}, X); bouche(T); peint(im, T, tons, t)
+    allege(im)
+    if creux: trou(im, *creux, ecorce, X)
+    return champignons(im, champi, X)
+def trou(im, x, h, l, m, ecorce, X=CX): d = ImageDraw.Draw(im); x += X; y = SOL-h; d.ellipse((x, y, x+l, y+m), fill=N); d.line((x+l, y+1, x+l+1, y+m-1), fill=ecorce[3]); return im
+def champignons(im, champi, X):
+    px = im.load()
+    for x, y in bas(champi, X):
+        for j, l in enumerate(('.###.', '#crr#', 'crrrs', '#bbb#', '.###.')):
+            for i, c in enumerate(('#' if j == 2 else '')+l+('#' if j == 2 else '')):
+                if c != '.': px[x+i-(j == 2), y+j] = {'#': N, 'c': hx('ffd890'), 'r': hx('e0782c'), 's': hx('a84414'), 'b': hx('7c3010')}[c]
+    return im
+def racine(l, h=13, w=3.4, bas_=-1): s = 1 if l > 0 else -1; return courbe((s*1.5, h, w), (l*.32, h*.42, w*.85), (l*.66, 1.4, w*.55), (l, bas_, .7))      # elle descend le long du tronc avant de s'écarter
+
+def bouleau2(troncs, touffes, vol, ombre=(17, 5, 0), taches=9, tons=BOULEAU, fond=(), pendent=(), chute=.55, g=9, sombre=None):
+    V = lambda X: (X+vol[0], SOL-vol[1])+tuple(vol[2:])
+    return arbre(ombre, troncs, tons, BLANC, (lambda T, X: pointes(T, bas(fond, X), None, 5, .8)) if fond else None,
+                 lambda T, X: rameaux(pointes(T, bas(touffes, X), V(X), g, chute), pend(pendent, X), V(X), g), fentes=0, taches=taches, g=3, fond_tons=sombre or gam('0c2c10 0c2c10 1c4410 1c4410'))
+B_T = [courbe((-1, 1, 3.4), (-1, 9, 2.7), (1, 30, 2.4), (0, 54, 2), (1, 76, 1.2)), courbe((1, 32, 1.7), (6, 44, 1.3), (11, 58, .8)), courbe((0, 40, 1.6), (-6, 50, 1.2), (-10, 62, .7)), [(-2, 3, 1.8), (-6, 0, 1)], [(0, 3, 1.8), (5, -1, 1)]]
+B_F = [(1, 92, 7, 7), (-7, 82, 8, 7), (8, 81, 8, 7), (0, 75, 9, 7), (-12, 70, 7, 7), (13, 69, 8, 7), (1, 64, 9, 6), (-10, 59, 7, 6), (11, 57, 7, 6)]
+def sapin_neige():
+    """la neige est posée SUR chaque branche, d'un bout à l'autre : blanche à droite, bleutée à gauche, un bord irrégulier dessous"""
+    im = resineux([(48, 25, 22), (59, 21.5, 20), (70, 18, 19), (81, 14, 17), (91, 10, 15), (99, 6.5, 12)], g=3); px = im.load(); r = random.Random(2); vert = {c: i for i, c in enumerate(SAPIN)}
+    for x in range(W):
+        y = 0; e = 0
+        while y < H-1:
+            if px[x, y] in vert and px[x, y-1] in (N, SAPIN[0], SAPIN[1]) and px[x, y-1] != px[x, y] and vert[px[x, y]] >= 1 or (px[x, y] in vert and px[x, y-1] == N):
+                l = 2+(x*7+y*3) % 3+(1 if abs(x-CX) < 14 else 0); cache = [k for k in range(l) if px[x, y+k] in vert]
+                for k in cache: px[x, y+k] = hx('ffffff') if x > CX-2 and k < l-1 else hx('d4e6f4') if (x > CX-12 and k < l-1) else hx('9cc0dc')
+                y += l+4
+            else: y += 1
+    return im
+def peuplier():
+    V = lambda X: (X, SOL-66, 12, 40); t = [(0, 97, 3.2, 5), (-3, 90, 4.6, 5), (4, 84, 5, 6), (-5, 77, 6, 6), (5, 70, 6.6, 7), (-6, 64, 7, 6), (6, 56, 7.4, 7), (-6, 50, 7.6, 6), (5, 43, 7, 6), (-4, 38, 6, 4)]
+    return arbre((16, 5, 0), [courbe((0, 1, 4), (0, 10, 3.2), (0, 40, 2.6), (0, 80, 1.2)), courbe((0, 22, 1.6), (-5, 33, 1.1), (-8, 44, .7)), courbe((0, 20, 1.6), (5, 30, 1.1), (8, 40, .7)), racine(-9, 9, 2.4), racine(9, 9, 2.4, -2)], PEUPLIER, ECORCE,
+                 lambda T, X: pointes(T, bas([(-7, 40, 5, 6), (8, 40, 5, 6), (-9, 56, 4, 8), (10, 60, 4, 8)], X), None, 2, -.7), lambda T, X: pointes(T, bas(t, X), V(X), 6, -.75, 5, 1.3, 3, .05, 5), fentes=6, g=2)
+def saule(tons=SAULE, ecorce=ECORCE, g=4):
+    r = random.Random(g); q = lambda n, l, h, creux: [(round(-l+2*l*k/(n-1)), h-13*(abs(2*k/(n-1)-1))**2.4, 25+r.choice((0, 3, 6, 10, 13))+(creux if .28 < k/(n-1) < .72 else 0), 2.5*(2*k/(n-1)-1)) for k in sorted(range(n), key=lambda k: (-abs(k-(n-1)/2)*0+(k % 3), k))]
+    dome = [(-14, 82, 13, 7), (12, 83, 14, 7), (-1, 89, 14, 7), (-25, 74, 9, 7), (25, 74, 10, 7), (0, 79, 15, 6)]; V = lambda X: (X, SOL-66, 36, 34)
+    return arbre((34, 8, 0), [courbe((0, 1, 6.4), (-1, 10, 5.2), (1, 26, 4.6), (0, 44, 3.8), (0, 84, 2.4)), courbe((-1, 32, 3.2), (-9, 46, 2.4), (-22, 72, 1.4)), courbe((1, 30, 3.2), (10, 44, 2.4), (23, 72, 1.4)), racine(-16, 14, 4), racine(15, 14, 4, -2), [(0, 6, 3), (1, -3, 1.6)]], tons, ecorce,
+                 lambda T, X: rameaux(T, pend([(x, 72, h, 0) for x, h in zip(range(-30, 31, 4), (36, 33, 38, 34, 40, 42, 45, 46, 44, 46, 42, 38, 40, 34, 37, 33))], X), None, 3, 2.6),
+                 lambda T, X: pointes(rameaux(T, pend([(x, h0, h1, d) for x, h0, h1, d in q(17, 35, 80, 24) if abs(x) > 7], X), V(X), 8, 2.2), bas(dome, X), V(X), 5, .7, 6, 1.2, 3.2, .1), fentes=12)
+def saule_marais():
+    """un vieux saule penché ; trois branches, et de chacune pendent des rameaux séparés : on voit à travers"""
+    br = [courbe((2, 30, 3.4), (-8, 46, 2.8), (-20, 58, 2), (-33, 60, 1)), courbe((6, 40, 3), (10, 56, 2.4), (6, 74, 1.6), (-4, 84, .9)), courbe((6, 38, 3), (18, 52, 2.2), (30, 60, 1.6), (41, 58, .8))]
+    p = [(-36, 61, 32, -1), (-31, 62, 26, -1), (-25, 62, 34, 0), (-19, 61, 40, 0), (-13, 58, 44, 0), (-9, 86, 62, -1), (-4, 88, 58, -1), (1, 87, 66, 0), (12, 78, 60, 1), (19, 58, 40, 0), (25, 61, 33, 0), (31, 63, 27, 1), (37, 62, 31, 1), (42, 59, 36, 1)]
+    V = lambda X: (X, SOL-60, 42, 30)
+    return arbre((31, 8, 0), [courbe((0, 1, 7), (-2, 10, 5.8), (-1, 24, 5), (6, 40, 4), (9, 54, 2.8))]+br+[racine(-18, 15, 4.4), racine(17, 14, 4.4, -2), [(0, 6, 3.4), (2, -4, 1.6)]], MARAIS, VASE, None,
+                 lambda T, X: pointes(rameaux(T, pend(p, X), V(X), 3, 1.9), bas([(-28, 63, 9, 4), (-16, 61, 8, 4), (-3, 87, 10, 5), (8, 80, 8, 5), (26, 63, 9, 4), (37, 62, 7, 4)], X), V(X), 7, .6, 5, 1.2, 3, .25), fentes=14)
+def paletuvier():
+    """les racines partent du bas du tronc, une à une : celles du fond d'abord, plus sombres, puis le tronc, puis celles de devant"""
+    r = lambda x, h, w=2.4, y=0: courbe((x*.02, h+6, w*1.3), (x*.14, h-3, w*1.2), (x*.5, h*.7, w), (x*.82, h*.34, w*.75), (x, y, w*.45))
+    return arbre((30, 7, 0), [courbe((0, 14, 3.6), (0, 24, 4.8), (1, 34, 4.2), (0, 48, 3.4), (0, 60, 2.6), (0, 78, 1.6)), courbe((0, 44, 2.6), (-8, 55, 2), (-19, 66, 1)), courbe((1, 46, 2.6), (10, 56, 2), (20, 65, 1))], MARAIS, VASE, None,
+                 lambda T, X: T, rac_fond=[r(-17, 22, 2, 6), r(18, 22, 2, 6), r(-6, 20, 1.8, 6), r(8, 20, 1.8, 6)], rac_devant=[r(-26, 25), r(26, 25, 2.4, -1), r(-12, 21, 2.4, -3), r(14, 21, 2.4, -3), courbe((0, 26, 3.6), (0, 16, 3), (0, 6, 2.2), (-1, -4, 1.2))], fentes=6)
+def olivier():
+    """un seul pied, trapu et tordu, qui s'ouvre en deux"""
+    im = arbre((25, 7, 0), [courbe((0, 0, 8), (-1, 7, 7), (0, 15, 6.4), (1, 21, 5.4)), courbe((-1, 13, 4.6), (-6, 24, 3.6), (-9, 36, 2.8), (-14, 50, 1.4)), courbe((2, 14, 4.4), (9, 24, 3.4), (10, 36, 2.6), (15, 50, 1.4)), courbe((-7, 26, 2), (-16, 34, 1.5), (-23, 45, .8)), courbe((10, 32, 1.8), (19, 39, 1.3), (24, 47, .8))], OLIVE, GRIS,
+               rac_devant=[racine(-17, 13, 4.6), racine(17, 12, 4.4, -2), courbe((1, 11, 3.6), (2, 4, 2.6), (4, -4, 1.2))], fentes=18)
+    return couronne(im, [(-9, 68, 13, 7), (9, 67, 13, 7), (-23, 56, 11, 7), (23, 56, 11, 7), (0, 58, 13, 7), (-13, 50, 11, 5), (14, 49, 11, 5)], OLIVE)
+def couronne(im, touffes, tons, feuille='ronde', g=11, X=CX): feuillage(im, bas(touffes, X), tons, feuille, g); return allege(im)
+def gros_chene(tons, ecorce, creux, branches=False):
+    """le tronc du milieu monte jusque DANS la couronne"""
+    F = [(-6, 80, 18, 10), (14, 78, 17, 10), (-30, 66, 14, 9), (32, 67, 14, 9), (-12, 66, 17, 9), (13, 64, 18, 9), (-37, 53, 11, 7), (38, 53, 11, 7), (-23, 51, 13, 6), (24, 50, 13, 6), (0, 54, 13, 7)]
+    im = neuve(36, 8, 0); feuillage(im, bas([(-24, 48, 14, 7), (24, 48, 14, 7), (0, 49, 18, 7)]), [tons[0], tons[0], tons[0], tons[1]], 'ronde', 3)
+    t = bois(im, [bas(c) for c in [courbe((0, 0, 10), (-1, 9, 8.4), (0, 20, 7.6), (0, 34, 6.4), (-1, 48, 5), (0, 62, 3)), courbe((-3, 20, 4.8), (-13, 32, 3.8), (-25, 42, 2.6), (-32, 52, 1.4)), courbe((3, 18, 4.8), (14, 30, 3.8), (26, 42, 2.6), (33, 53, 1.4)), courbe((-1, 32, 3), (-8, 42, 2.2), (-13, 54, 1.2)), courbe((1, 32, 3), (9, 43, 2.2), (13, 54, 1.2))]], ecorce, 20, 5)
+    for c in (racine(-24, 15, 5.4), racine(23, 15, 5.4, -2), courbe((1, 10, 4), (2, 3, 3), (3, -5, 1.4))): t.update(bois(im, [bas(c)], ecorce, 0, 5, 0, t))
+    feuillage(im, bas(F), tons, 'ronde', 11, sur=t); return trou(allege(im), *creux, ecorce)
+
+
 
 SOLS = {'herbe': '2e6a22 3c822c 245718', 'noire': '16301c 1e4024 10241a', 'marais': '34502a 446434 263e20', 'mont': '55643c 66764a 46542f', 'dune': 'b89c60 cdb478 a08448'}
 # ce qui pousserait dans chaque zone de la carte (docs/donnees/cartes/carte.json) : le sol, les arbres (à droite, en bas), une mare, quelqu'un
@@ -282,6 +409,125 @@ def quel(code, memo={}):
     if code not in memo: memo[code] = ESPECES[int(code[0])-1][1]['ABCDEF'.index(code[1])][1]()
     return memo[code]
 
+def barbe(x, h, l): return [(x-4, h-1, h-l*.45, 0), (x+4, h-1, h-l*.6, 0), (x-2, h, h-l*.8, 0), (x+2, h, h-l, .5)]
+def mousse(im, l, tons, X=CX, w=1.6, g=3): peint(im, rameaux({}, pend([r for b in l for r in barbe(*b)], X), None, g, w), tons); return im
+P7 = [courbe((2, 1, 6.4), (1, 9, 5), (-4, 20, 4.4), (-3, 31, 4), (4, 42, 3.4), (5, 54, 2.4), (0, 66, 1.4), (3, 78, .7)), courbe((-4, 26, 3), (-13, 35, 2.4), (-20, 46, 1.7), (-29, 52, .8)), courbe((-19, 45, 1.4), (-19, 55, 1), (-23, 64, .6)), courbe((3, 40, 2.6), (14, 45, 2), (21, 54, 1.4), (31, 60, .7)), courbe((5, 54, 1.4), (12, 66, 1), (13, 75, .6)), courbe((1, 62, 1.2), (-7, 69, .9), (-10, 79, .6)), racine(-17, 13, 4), racine(18, 12, 4, 0)]
+def fondre(im, tons):
+    """deux feuillages de la même couleur qui se touchent : pas de trait noir entre eux, une ombre"""
+    px = im.load(); a = []
+    for x in range(1, W-1):
+        for y in range(1, H-1):
+            v = [px[q] for q in voisins((x, y))]
+            if px[x, y] == N and all(c == N or c in tons for c in v) and sum(c in tons for c in v) >= 2: a.append((x, y))
+    for q in a: px[q] = tons[0]
+    return im
+def moussu(im, ecorce, tons, taches, X=CX):
+    """la mousse posée sur l'écorce : le même dessin, en vert, par plaques (x, h, rx, ry)"""
+    px = im.load(); r = random.Random(4); vert = dict(zip(ecorce, tons))
+    for x0, h, rx, ry in taches:
+        for x in range(X+x0-rx, X+x0+rx+1):
+            for y in range(SOL-h-ry, SOL-h+ry+1):
+                if ((x-X-x0)/rx)**2+((y-SOL+h)/ry)**2 <= r.uniform(.75, 1.05) and 0 <= x < W and px[x, y] in vert: px[x, y] = vert[px[x, y]]
+    return im
+def tordu_mousse():
+    """5D : les paquets de feuilles sont ronds, la mousse est faite de fils séparés"""
+    im = arbre((24, 6, 2), [courbe((0, 1, 6.4), (2, 9, 5.4), (8, 20, 4.4), (7, 33, 3.8), (-3, 44, 3.2), (-13, 55, 2.2), (-22, 66, 1.2)), courbe((7, 33, 2.8), (16, 44, 2), (22, 55, 1.4), (30, 63, .8)), courbe((-4, 45, 2.2), (1, 58, 1.5), (4, 72, .8)), racine(-17, 9, 3.6), racine(18, 11, 4, -1), [(1, 5, 3), (3, -4, 1.4)]], SOMBRE, MORT, dx=2, fentes=12, g=7)
+    mousse(im, [(-32, 66, 20), (-20, 66, 14), (13, 70, 15), (25, 64, 14), (35, 66, 22)], SOMBRE, CX+2)
+    return fondre(couronne(im, [(-24, 74, 12, 7), (-32, 67, 9, 5), (-15, 68, 10, 5), (4, 80, 12, 7), (12, 73, 9, 5), (30, 69, 11, 6), (21, 63, 9, 4)], SOMBRE, X=CX+2), SOMBRE)
+def mort_champignons():
+    im = arbre((24, 6, 0), P7+[[(2, 4, 3), (4, -4, 1.4)]], MARAIS, VASE, fentes=12, g=7)
+    return champignons(moussu(im, VASE, gam('1c3010 38561c 5a7e2a 86a840'), [(-3, 32, 5, 7), (-15, 38, 6, 4), (3, 50, 5, 6), (17, 48, 7, 3), (-8, 5, 7, 4), (9, 7, 5, 4)]), [(-3, 18), (-7, 11), (0, 39)], CX)
+def tres_haut():
+    im = neuve(26, 7, 0); feuillage(im, bas([(0, 78, 14, 7)]), [NUIT[0]]*4, 'ronde', 3)
+    t = bois(im, [bas(c) for c in [courbe((0, 1, 6), (0, 10, 4.8), (1, 40, 4), (0, 70, 3.2), (0, 92, 2)), courbe((0, 56, 2.6), (-9, 69, 1.9), (-18, 82, 1)), courbe((0, 52, 2.6), (10, 66, 1.9), (20, 82, 1)), courbe((0, 40, 1.6), (6, 44, 1.1), (10, 50, .7)), courbe((1, 28, 1.6), (-6, 33, 1.1), (-9, 39, .7)), racine(-15, 14, 4), racine(15, 13, 4, -2), [(0, 5, 3), (2, -4, 1.4)]]], MORT, 14, 5)
+    feuillage(im, bas([(-3, 101, 14, 8), (12, 97, 13, 8), (-18, 90, 13, 8), (22, 88, 13, 8), (2, 87, 16, 8), (-11, 79, 11, 6), (12, 78, 11, 6)]), NUIT, 'ronde', 11, sur=t); return allege(im)
+def chene_noir():
+    """un tronc vrillé, des branches qu'on voit, et des paquets de feuilles séparés : la lumière accroche le haut droit de chacun"""
+    im = neuve(33, 8, 0)
+    t = bois(im, [bas(c) for c in [courbe((0, 0, 10), (-2, 9, 8.6), (2, 20, 7.6), (0, 30, 6.6), (3, 42, 4.6), (0, 56, 3.4), (3, 72, 1.6)), courbe((-2, 24, 5), (-14, 31, 3.8), (-22, 42, 2.8), (-34, 48, 1.4)), courbe((-15, 32, 2.4), (-14, 46, 1.8), (-21, 60, 1)), courbe((3, 26, 5), (16, 32, 3.8), (24, 44, 2.8), (35, 48, 1.4)), courbe((20, 38, 2.4), (19, 52, 1.8), (25, 64, 1)), courbe((-3, 30, 1.8), (-8, 36, 1.2), (-9, 43, .7))]], MORT, 22, 5)
+    for c in (racine(-25, 15, 5.4), racine(24, 15, 5.4, -2), courbe((1, 10, 4), (2, 3, 3), (3, -5, 1.4))): t.update(bois(im, [bas(c)], MORT, 0, 5, 0, t))
+    feuillage(im, bas([(-29, 73, 10, 6), (-20, 69, 10, 7), (-35, 56, 12, 7), (-26, 51, 9, 5), (26, 73, 13, 7), (17, 68, 9, 5), (37, 56, 12, 7), (28, 51, 9, 5), (-6, 86, 13, 8), (9, 84, 13, 7), (2, 77, 12, 6)]), NUIT, 'ronde', 9, (3, 2), 1.05, 3, t); return trou(allege(im), -4, 24, 6, 10, MORT)
+def sapin_mourant():
+    """le haut vit encore ; dessous, des branches sèches qui tombent"""
+    im = resineux([(70, 19, 17), (80, 14.5, 17), (89, 11, 15), (97, 7.5, 13), (104, 5, 10)], tons=NUIT, ecorce=MORT, large=4.4, g=8, fleche=3, manque=((0, 0), (0, 2), (0, 5), (1, 6)),
+                  seches=[courbe((0, 54, 1.8), (12, 55, 1.3), (22, 47, .7)), courbe((0, 47, 1.9), (-13, 49, 1.4), (-24, 40, .7)), courbe((-12, 48, 1), (-17, 51, .6)), courbe((0, 38, 1.8), (10, 39, 1.3), (17, 33, .7)), courbe((0, 32, 1.6), (-7, 34, 1.1), (-11, 31, .7))])
+    return allege(im)
+def bouleau_pleureur():
+    r = random.Random(2); V = lambda X: (X, SOL-70, 24, 32); p = [(x, 84-(abs(x)/21)**2.5*9, 37+r.choice((0, 4, 7, 11, 14))+(5 if abs(x) < 9 else 0), x*.08) for x in (-20, -12, -4, 4, 12, 20, -16, -8, 0, 8, 16)]
+    return arbre((20, 6, 0), B_T, BOULEAU, BLANC, lambda T, X: rameaux(T, pend([(x, 74, h, 0) for x, h in zip(range(-17, 18, 4), (46, 44, 48, 50, 49, 50, 47, 44, 46))], X), None, 3, 2.4),
+                 lambda T, X: pointes(rameaux(T, pend(p, X), V(X), 8, 2.1), bas([(-13, 82, 8, 6), (14, 82, 8, 6), (-6, 89, 9, 6), (7, 89, 9, 6), (0, 95, 6, 5), (0, 83, 9, 5)], X), V(X), 5, .7, 5.5, 1.2, 3.1, .1), fentes=0, taches=9, g=3, fond_tons=gam('0c2c10 0c2c10 1c4410 1c4410'))
+def bouleaux3():
+    T3 = [courbe((0, 2, 2.6), (0, 30, 2.1), (1, 70, 1.3)), courbe((-1, 5, 2.6), (-6, 20, 2.1), (-10, 36, 1.8), (-17, 60, 1.1)), courbe((1, 5, 2.6), (7, 20, 2.1), (12, 38, 1.8), (18, 60, 1.1)), racine(-10, 8, 2), racine(10, 8, 2, -2), [(0, 4, 2), (1, -3, 1.2)]]
+    return bouleau2(T3, [(1, 91, 8, 7), (-9, 83, 9, 7), (10, 82, 9, 7), (0, 76, 10, 7), (-18, 71, 8, 7), (19, 70, 8, 7), (-9, 66, 9, 6), (10, 65, 9, 6), (-20, 60, 7, 5), (21, 59, 7, 5), (0, 62, 8, 5)], (1, 74, 26, 24), (21, 6, 0), 8, fond=[(-13, 56, 9, 6), (14, 56, 9, 6), (0, 58, 9, 6)])
+B_HAUT = [courbe((0, 1, 3), (0, 9, 2.4), (-1, 44, 2), (1, 90, 1)), courbe((-1, 46, 1.4), (4, 56, 1.1), (8, 68, .7)), courbe((-1, 54, 1.4), (-5, 64, 1), (-8, 74, .7)), [(-1, 3, 1.6), (-5, 0, 1)], [(1, 3, 1.6), (5, -1, 1)]]
+B_JEUNE = [courbe((0, 1, 2.2), (0, 8, 1.8), (1, 32, 1.4), (0, 52, .9)), courbe((0, 25, 1.1), (4, 32, .9), (6, 40, .6)), [(-1, 2, 1.2), (-4, 0, .8)], [(1, 2, 1.2), (4, -1, .8)]]
+ESPECES = [
+ ('Le chêne', [
+  ('comme avant', lambda: chene()),
+  ('vieux, énorme', lambda: gros_chene(VERT, ECORCE, (-4, 24, 5, 9))),
+  ('jeune', lambda: pose([[(0, 1, 3.6), (0, 8, 2.8), (0, 24, 2.4), (1, 40, 1.8)], [(0, 24, 1.6), (-6, 33, 1.2), (-9, 38, .8)], [(0, 22, 1.6), (7, 32, 1.2), (10, 38, .8)]]+pied(8, 3.2, 4), [(-2, 62, 11, 7), (9, 55, 10, 7), (-11, 52, 10, 7), (1, 48, 12, 7), (-7, 41, 8, 4), (9, 42, 8, 5)], [(0, 39, 12, 5)], ombre=(16, 5, 0), fentes=4)),
+  ('haut, deux étages', lambda: pose([[(0, 1, 5.4), (-1, 9, 4.4), (1, 30, 4), (-1, 52, 3.2), (1, 76, 2)], [(0, 36, 2.6), (11, 44, 2), (20, 50, 1.2)], [(0, 42, 2.6), (-10, 50, 2), (-18, 56, 1.2)]]+pied(13, 4.6), [(0, 99, 13, 8), (-12, 90, 12, 8), (13, 89, 12, 8), (1, 83, 14, 8), (-20, 62, 12, 7), (22, 57, 12, 7), (-12, 54, 9, 5), (14, 50, 9, 5)], [(0, 76, 12, 7)], ombre=(22, 6, 0))),
+  ('ajouré', lambda: pose([[(0, 1, 6), (0, 9, 5), (-2, 22, 4.6), (2, 38, 3.6), (0, 56, 2.6), (3, 74, 1.4)], [(-2, 24, 3.2), (-14, 36, 2.4), (-26, 46, 1.4)], [(2, 34, 3), (14, 42, 2.2), (26, 54, 1.4)], [(1, 54, 2), (-9, 64, 1.4), (-14, 72, 1)]]+pied(15, 5.4)+[[(0, 4, 3), (2, -3, 1.6)]], [(-28, 54, 13, 8), (-20, 47, 9, 5), (28, 62, 13, 8), (20, 55, 9, 5), (6, 85, 14, 8), (-14, 78, 12, 8), (3, 76, 10, 5)])),
+  ('automne', lambda: chene(tons=ROUILLE)),
+ ]),
+ ('Le sapin', [
+  ('le même, dégagé en bas', lambda: resineux([(48, 25, 22), (59, 21.5, 20), (70, 18, 19), (81, 14, 17), (91, 10, 15), (99, 6.5, 12)])),
+  ('élancé', lambda: resineux([(46, 16, 18), (56, 15, 17), (66, 13.5, 17), (76, 11.5, 16), (86, 9, 15), (95, 7, 13), (103, 5, 11)], large=3.6, ombre=(15, 5, 0), g=7)),
+  ('large', lambda: resineux([(50, 33, 24), (63, 27, 23), (76, 20, 21), (88, 12, 17)], large=5.4, ombre=(28, 7, 0), g=9)),
+  ('vieux, il lui manque des branches', lambda: resineux([(44, 21, 15), (57, 24, 16), (70, 17, 16), (80, 14, 15), (91, 9, 15), (98, 6, 11)], large=4.8, manque=((0, 1), (0, 2), (0, 3), (0, 5), (1, 0), (1, 5), (2, 6)), tons=BLEUTE, g=12, ombre=(20, 6, 0), ecorce=GRIS)),
+  ('jeune', lambda: resineux([(36, 16, 15), (45, 13, 14), (54, 9.5, 13), (62, 6, 11)], large=3, ombre=(13, 4, 0), g=5)),
+  ('sous la neige', sapin_neige),
+ ]),
+ ('Le pin', [
+  ('comme avant', lambda: pin()),
+  ('parasol', lambda: pin(fond=(), tronc=[[(0, 1, 4.6), (0, 10, 3.8), (-2, 34, 3.2), (0, 60, 2.8)], [(0, 54, 2.2), (-13, 66, 1.6), (-22, 72, 1)], [(0, 52, 2.2), (13, 65, 1.6), (22, 72, 1)], [(0, 58, 2), (2, 72, 1.4)]]+pied(10, 4), devant=[(-10, 88, 17, 6), (12, 88, 17, 6), (-26, 79, 15, 6), (27, 79, 15, 6), (0, 80, 20, 7), (-13, 73, 12, 4), (14, 73, 12, 4)], dx=0, ombre=(22, 6, 0))),
+  ('couché par le vent', lambda: pin(fond=(), tronc=[[(0, 1, 4.6), (1, 10, 3.8), (8, 26, 3.2), (20, 40, 2.8), (30, 52, 2), (38, 60, 1.2)], [(10, 28, 2), (12, 42, 1.6), (18, 54, 1)], [(20, 40, 1.8), (32, 42, 1.4), (42, 46, .8)]]+pied(10, 4), devant=[(19, 59, 15, 6), (28, 53, 9, 4), (40, 66, 14, 6), (32, 61, 10, 4), (46, 50, 11, 5)], dx=-20, ombre=(20, 5, -14))),
+  ('grand et droit', lambda: pin(fond=(), tronc=[[(0, 1, 4.8), (0, 10, 4), (0, 50, 3), (1, 84, 1.6)], [(0, 50, 1.8), (-11, 56, 1.2), (-15, 58, .8)], [(0, 58, 1.8), (12, 64, 1.2), (16, 66, .8)], [(0, 68, 1.6), (-10, 74, 1), (-13, 76, .7)]]+pied(11, 4.2), devant=[(-16, 60, 12, 5), (17, 68, 12, 5), (-12, 79, 12, 5), (10, 86, 11, 5), (-2, 97, 11, 6), (2, 90, 11, 4)], dx=0, ombre=(18, 5, 0))),
+  ('deux troncs', lambda: pin(fond=(), tronc=[[(2, 1, 3.8), (4, 12, 3.2), (10, 36, 2.8), (18, 60, 2), (20, 72, 1.2)], [(-2, 1, 4), (-4, 12, 3.4), (-9, 34, 2.8), (-8, 56, 2.2), (-12, 78, 1.2)], [(-9, 44, 1.6), (-20, 54, 1), (-24, 56, .7)], [(-4, 5, 2.4), (-11, 0, 1.4)], [(3, 5, 2.4), (10, -1, 1.4)]], devant=[(-25, 60, 11, 5), (-14, 87, 14, 6), (-6, 80, 12, 5), (-20, 79, 10, 5), (21, 80, 13, 6), (28, 73, 11, 5), (15, 72, 11, 5)], dx=0, ombre=(20, 6, 0))),
+  ('petit, noueux', lambda: pin(fond=(), tronc=[[(0, 1, 5), (-1, 8, 4.2), (-7, 18, 3.8), (-3, 28, 3.2), (6, 36, 2.6), (6, 46, 1.6)], [(-6, 20, 2.2), (-16, 28, 1.6), (-22, 32, 1)], [(4, 34, 2), (15, 37, 1.4), (20, 40, .8)]]+pied(12, 4.6), devant=[(-23, 38, 12, 5), (21, 45, 12, 5), (0, 57, 13, 6), (11, 53, 11, 5), (3, 50, 9, 4)], dx=2, ombre=(22, 6, 2))),
+ ]),
+ ('Le bouleau', [
+  ('normal', lambda: bouleau2(B_T, B_F, (1, 74, 20, 26), fond=[(-9, 55, 7, 6), (10, 55, 8, 7), (0, 60, 9, 6)])),
+  ('trois troncs', bouleaux3),
+  ('fin et haut', lambda: bouleau2(B_HAUT, [(1, 102, 5, 5), (-4, 94, 6, 6), (6, 91, 6, 6), (-6, 84, 6.5, 6), (4, 81, 7, 6), (-5, 74, 6.5, 6), (8, 71, 6, 6), (0, 68, 6, 5)], (1, 84, 14, 24), (14, 4, 0), 11, fond=[(-5, 67, 5, 5), (7, 66, 5, 5)])),
+  ('pleureur', bouleau_pleureur),
+  ('jeune', lambda: bouleau2(B_JEUNE, [(0, 63, 4.5, 5), (-4, 56, 5, 5), (5, 54, 5, 5), (-5, 48, 5, 5), (6, 46, 5, 5), (0, 44, 5, 4)], (0, 52, 12, 14), (12, 4, 0), 6, fond=[(0, 40, 6, 4)])),
+  ('automne', lambda: bouleau2(B_T, B_F, (1, 74, 20, 26), tons=OR, fond=[(-9, 55, 7, 6), (10, 55, 8, 7), (0, 60, 9, 6)], sombre=gam('5c3400 5c3400 8a5204 8a5204'))),
+ ]),
+ ("L'arbre tordu", [
+  ('comme avant', lambda: tordu()),
+  ('mort, sans feuilles', lambda: tordu(devant=[], ecorce=GRIS, tronc=P5+[[(-27, 50, .9), (-33, 58, .6)], [(28, 58, .9), (35, 66, .6)], [(17, 62, .8), (12, 72, .6)], [(2, 73, .9), (7, 84, .6)], [(-8, 70, .8), (-13, 80, .6)], [(-19, 56, .8), (-24, 66, .6)]])),
+  ('vert très sombre', lambda: tordu(tons=SOMBRE)),
+  ('penché, avec de la mousse', tordu_mousse),
+  ('trapu, grand creux', lambda: tordu(tronc=[[(0, 1, 10), (0, 12, 8.6), (1, 26, 8), (0, 34, 6.4)], [(-4, 30, 4.4), (-15, 40, 3), (-21, 52, 2), (-29, 56, 1)], [(3, 30, 4.4), (14, 42, 3), (16, 54, 2), (25, 62, 1)], [(0, 32, 3.4), (-3, 48, 2.2), (2, 62, 1.2)]]+pied(24, 9)+[[(1, 5, 4), (4, -4, 1.8)]], devant=[(-28, 63, 12, 7), (-18, 58, 9, 5), (1, 73, 14, 8), (-9, 66, 9, 5), (26, 69, 13, 7), (15, 62, 10, 5)], creux=(-5, 24, 8, 12), ombre=(32, 8, 0), fentes=20)),
+  ('feuilles violettes', lambda: tordu(tons=MAUVE)),
+ ]),
+ ('De nouvelles espèces', [
+  ('peuplier', peuplier),
+  ('saule pleureur', saule),
+  ('pommier', lambda: pose([[(0, 1, 4.6), (0, 8, 3.8), (-1, 20, 3.6), (0, 30, 3), (0, 42, 2.4)], [(-1, 22, 2.6), (-10, 32, 2), (-16, 38, 1.2)], [(0, 20, 2.6), (10, 31, 2), (16, 38, 1.2)]]+pied(11, 4), [(-4, 67, 14, 8), (12, 61, 13, 8), (-18, 55, 12, 8), (22, 50, 11, 8), (1, 53, 14, 8), (-13, 44, 12, 7), (11, 42, 13, 7)], [(0, 39, 15, 6)], tons=PEUPLIER, ombre=(24, 6, 0), fruits=[(-17, 57), (-8, 47), (3, 60), (14, 51), (24, 53), (6, 43), (-20, 45), (-6, 70), (16, 65)])),
+  ('cyprès', lambda: pose([[(0, 1, 3.6), (0, 9, 3), (0, 50, 2)]]+pied(8, 3.2, 4), [(0, 100, 2, 6), (0, 96, 3.4, 7), (0, 90, 5, 9), (2, 82, 6.5, 11), (-2, 72, 7.5, 11), (3, 60, 8, 11), (-3, 50, 8.5, 11), (3, 40, 8.5, 9), (-3, 34, 7, 6)], tons=SOMBRE, feuille='pendante', ombre=(14, 5, 0), fentes=4)),
+  ('érable rouge', lambda: pose([[(0, 1, 5), (0, 9, 4), (-1, 28, 3.6), (0, 46, 2.8), (1, 64, 1.6)], [(-1, 32, 2.4), (-10, 43, 1.8), (-18, 52, 1)], [(0, 30, 2.4), (11, 42, 1.8), (18, 51, 1)]]+pied(13, 4.4), [(0, 96, 9, 8), (-9, 86, 12, 9), (11, 84, 12, 9), (-20, 71, 12, 9), (21, 69, 13, 9), (1, 74, 14, 9), (-14, 58, 13, 8), (14, 57, 13, 8), (0, 55, 9, 6)], [(-10, 50, 12, 7), (11, 50, 12, 7)], tons=ROUGE, ecorce=GRIS, ombre=(23, 6, 0))),
+  ('olivier', olivier),
+ ]),
+ ('Le marécage', [
+  ('tordu, la mousse pend', lambda: tordu(tons=MARAIS, ecorce=VASE, devant=F5+[(-33, 47, 2.6, 8), (-26, 46, 2.6, 9), (-14, 48, 2.4, 6), (33, 53, 2.6, 9), (26, 54, 2.6, 7), (13, 64, 2.4, 7), (-14, 68, 2.4, 7)])),
+  ('sur ses racines', lambda: couronne(paletuvier(), [(-20, 68, 13, 6), (21, 67, 13, 6), (0, 84, 15, 7), (-11, 77, 11, 6), (12, 76, 11, 6), (0, 73, 11, 5)], MARAIS)),
+  ('le pied enflé', lambda: pose([[(0, 0, 11), (0, 6, 9), (0, 16, 5.6), (1, 30, 4), (0, 60, 3), (0, 88, 1.6)], [(0, 54, 2), (-12, 60, 1.4), (-19, 60, .8)], [(0, 60, 2), (13, 68, 1.4), (20, 68, .8)], [(0, 74, 1.6), (-10, 80, 1)], [(-5, 8, 4), (-15, 0, 1.6)], [(5, 8, 4), (15, -1, 1.6)], [(0, 6, 4), (0, -4, 1.8)]], [(-18, 62, 11, 5), (-24, 53, 2.6, 8), (-16, 53, 2.6, 9), (-10, 55, 2.4, 6), (19, 70, 11, 5), (25, 61, 2.6, 8), (17, 60, 2.6, 9), (11, 62, 2.4, 6), (-10, 84, 11, 5), (-15, 76, 2.4, 7), (4, 97, 10, 7), (9, 88, 8, 5)], tons=SOMBRE, ecorce=VASE, ombre=(28, 7, 0), fentes=16)),
+  ('mort, des champignons', mort_champignons),
+  ('cassé', lambda: pose([[(0, 1, 8), (0, 9, 6.6), (-1, 26, 6), (0, 40, 5.4)], [(-4, 38, 1.8), (-5, 52, .7)], [(0, 38, 2), (1, 47, .7)], [(4, 38, 1.8), (5, 57, .7)], [(4, 26, 2.6), (15, 34, 1.8), (22, 45, 1)], [(-5, 20, 2), (-13, 25, 1.2), (-16, 31, .7)]]+pied(20, 7)+[[(0, 5, 3.6), (3, -4, 1.6)]], [(22, 50, 9, 5), (17, 45, 6, 3), (26, 42, 2.4, 6)], tons=MARAIS, ecorce=VASE, champi=[(-6, 14), (0, 25)], ombre=(27, 7, 0), fentes=16)),
+  ('saule du marais', saule_marais),
+ ]),
+ ('La forêt noire', [
+  ('sapin noir', lambda: resineux([(50, 22, 20), (60, 19.5, 19), (70, 17, 18), (80, 14, 17), (89, 10.5, 15), (97, 7.5, 13), (104, 5, 10)], tons=NUIT, ecorce=MORT, large=4, g=8, fleche=3)),
+  ('très haut', tres_haut),
+  ('chêne noir, vrillé', chene_noir),
+  ('griffu', lambda: tordu(devant=[], creux=(-4, 27, 4, 7), tronc=[[(1, 1, 7), (0, 9, 5.6), (-4, 22, 4.8), (1, 36, 4), (7, 50, 3), (4, 64, 2), (-4, 74, 1.2), (-12, 74, .7)], [(-3, 24, 3), (-15, 34, 2.4), (-25, 34, 1.6), (-31, 25, .7)], [(-18, 34, 1.6), (-26, 44, 1.2), (-34, 42, .6)], [(4, 42, 3), (17, 50, 2.2), (28, 47, 1.5), (34, 37, .7)], [(18, 50, 1.6), (27, 60, 1.2), (36, 58, .6)], [(5, 58, 2), (13, 71, 1.4), (23, 72, .7)], [(3, 66, 1.4), (5, 80, 1), (-1, 87, .6)]]+pied(21, 6.6)+[[(1, 4, 3.4), (4, -4, 1.4)]])),
+  ('sapin mourant', sapin_mourant),
+  ("en arche", lambda: tordu(tons=NUIT, creux=None, dx=-22, ombre=(22, 6, -20), tronc=[[(0, 1, 6.4), (-1, 9, 5.2), (-3, 26, 4.6), (2, 44, 4), (14, 58, 3.2), (30, 62, 2.6), (44, 52, 2), (51, 38, 1.2), (52, 28, .7)], [(1, 42, 2.4), (-5, 56, 1.6), (-6, 66, 1)], [(20, 60, 2), (24, 74, 1.2)], [(38, 58, 1.6), (50, 64, 1)]]+pied(18, 6), devant=[(-5, 72, 12, 6), (22, 79, 14, 7), (10, 71, 11, 5), (47, 66, 11, 6), (36, 71, 10, 5), (51, 40, 5, 4), (49, 31, 2.4, 7), (54, 32, 2.2, 6), (31, 53, 2.4, 7), (24, 54, 2.2, 6)])),
+ ]),
+]
+
 def planches():
     """pour chaque espèce, six arbres ; le chiffre dit l'espèce, la lettre dit lequel"""
     import outils
@@ -294,6 +540,16 @@ def planches():
                 x = i*pas+50; c = f'{p*2+r+1}{"ABCDEF"[i]}'; coller(im, quel(c), x, y); k = n.rfind(' ', 0, 20); textes.append((x+2, y+9, f'{c}. {n}' if len(n) < 21 else f'{c}. {n[:k]}\n{n[k+1:]}', 17))
         im.alpha_composite(ombre(), (L_-20, 132)); im.alpha_composite(lui, (L_-53, 82))
         im = im.resize((L_*K, H_*K), 0); ecrit(im, textes, K); im.convert('RGB').save(os.path.join(D, f'arbres-{p+1}.png'))
+
+TOURNEE = ['4A', '4B', '4C', '4D', '4E', '4F', '1B', '2F', '5D', '6A', '6B', '6F', '7B', '7D', '7F', '8B', '8C', '8E']
+def tournee():
+    """les refusés, refaits, sur une seule image"""
+    import outils
+    K = 3; pas = 104; h = 150; im = herbe(pas*6, h*3+4); textes = []; lui = outils.tient('bûcheron', 'plaines', 'hache', 'S')
+    for i, c in enumerate(TOURNEE):
+        x, y = i % 6*pas+52, i//6*h+122; coller(im, quel(c), x, y); textes.append((x, y+9, f'{c}. {ESPECES[int(c[0])-1][1]["ABCDEF".index(c[1])][0].split(",")[0]}', 17))
+    im.alpha_composite(ombre(), (pas*5-9, 118)); im.alpha_composite(lui, (pas*5-42, 68))
+    im = im.resize((im.width*K, im.height*K), 0); ecrit(im, textes, K); im.convert('RGB').save(os.path.join(D, 'arbres-tournee-2.png'))
 
 def zones():
     """huit coins de l'île, avec les arbres qu'on y verrait"""
@@ -317,4 +573,4 @@ def herbe(w, h, t=('2e6a22', '3c822c', '245718'), g=5):
     r = random.Random(g); im = Image.new('RGBA', (w, h), hx(t[0])); d = ImageDraw.Draw(im)
     for _ in range(w*h//330): x, y = r.randrange(w), r.randrange(h); c = hx(r.choice((t[1], t[1], t[2]))); d.line((x, y, x, y+2), fill=c); d.line((x+2, y+1, x+2, y+2), fill=c)
     return im
-if __name__ == '__main__': planches(); zones()
+if __name__ == '__main__': planches(); tournee(); zones()

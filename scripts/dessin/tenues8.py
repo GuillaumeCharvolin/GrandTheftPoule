@@ -215,7 +215,7 @@ COURTES = ('H1', 'H2', 'H3', 'H4', 'H9', 'H11', 'H5a', 'H7', 'N1')
 def choisit():
     gens, tt = I.gens(), json.load(open(I.FIC)); rang = lambda x: COURTES.index(c) if (c := tt[x['id']]['coupe']) in COURTES else 99
     for me in CHOIX: QUI[me] = min((x for x in gens if x['role'] == me), key=lambda x: (x['royaume'] == 'hors', rang(x), x['id']))['id']
-choisit()
+choisit(); QUI['marchand'] = 'mahiet_bourse'       # les autres marchands des royaumes ont une queue de cheval, qui cache le dos
 if __name__ == '__main__':                                # python3 tenues8.py [lot] : les propositions du lot, ou la marche s'il est choisi
     lot = int(sys.argv[1]) if len(sys.argv) > 1 else max(n for n, l in T.LOTS.items() if l[0] in CHOIX); metiers = [me for me in T.LOTS[lot] if me in CHOIX]; gens, tt = I.gens(), json.load(open(I.FIC))
     for me in metiers:                                    # la face doit rester la tenue validée

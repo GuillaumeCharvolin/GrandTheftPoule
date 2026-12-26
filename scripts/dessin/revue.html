@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Revue des têtes</title>
+<meta name="claude:search" content="Page de validation des têtes en pixel art d'un jeu médiéval vu de dessus, en quatre étapes : textures des cheveux, couleurs des cicatrices et accessoires, accessoires qui vont avec chaque coiffure, et tous les habitants de l'île. On touche une tête pour la voir dans huit directions et la signaler, puis on copie son avis. Fond vert d'herbe, têtes qui tournent.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--herbe:#5a8a3c;--nuit:#16240f;--mousse:#2c4a1f;--or:#ffd84a;--non:#ff8a70;--clair:#f6f3e4;--d:0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--herbe);color:var(--clair);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:210px}
+header,nav,main>section>div,#bas>div{padding-inline:max(16px,calc((100vw - 1180px)/2))}
+header{background:var(--nuit);padding-block:22px 14px}
+h1,h2,h3{font-family:"Pixelify Sans",system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,6vw,46px)}h2{font-size:28px}h3{font-size:21px}
+p{margin:6px 0 0;max-width:66ch}
+nav{position:sticky;top:0;z-index:3;background:var(--nuit);display:flex;gap:6px;padding-block:8px}
+button{font:inherit;font-weight:700;color:var(--clair);background:var(--mousse);border:2px solid #000;min-height:44px;padding:6px 14px;cursor:pointer}
+button:focus-visible,.t:focus-visible{outline:3px solid #fff;outline-offset:1px}
+nav button{flex:1;padding:4px;line-height:1.15}
+nav button[aria-current=true]{background:var(--or);color:#1c1600}
+nav button.vu::after{content:" ✓"}
+.tete{background:var(--mousse);padding-block:16px}
+.groupe{padding-block:18px 6px}
+.fait{background:var(--or);color:#1c1600}
+.grille{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.t{position:relative;background:#00000022;border:2px solid transparent;padding:0;min-height:0;font-weight:400;font-size:14px;line-height:1.2;text-align:center;color:#fff}
+.t .nom{display:block;padding:2px 2px 5px;text-shadow:0 1px 0 #000,0 0 3px #000}
+.t small{display:block;font-size:13px;color:#e2eccf}
+.t.non{border-color:var(--non);background:#4a1a1077}
+.t.non>i{opacity:.75}
+.t.non::after{content:"×";position:absolute;top:0;right:4px;color:var(--non);font:700 24px/1 system-ui;text-shadow:0 0 3px #000,0 0 3px #000}
+.t.pris{border-color:var(--or);background:#0005}
+.t.vue{outline:3px solid #fff}
+i.s{display:block;margin:auto;width:calc(24px*var(--z));height:calc(30px*var(--z));image-rendering:pixelated;background-repeat:no-repeat}
+.ligne{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:10px}
+.choix{display:flex;gap:4px;flex-wrap:wrap}.choix b{flex-basis:100%;font-size:15px}
+.nouveau{color:var(--or)}
+.ecartes{margin-top:12px;font-weight:700;color:#ffe0d6;text-shadow:0 1px 2px #0008}
+#bas{position:fixed;inset:auto 0 0;z-index:4;background:var(--nuit);border-top:3px solid #000}
+#bas>div{padding-block:10px;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+#huit{display:flex;background:var(--herbe)}
+#quoi{flex:1 1 200px;line-height:1.3}#quoi span{display:block;font-size:15px;color:#cfe0b8}
+.boutons{display:flex;gap:8px;flex-wrap:wrap}
+textarea{width:100%;font:inherit;font-size:16px;background:var(--nuit);color:var(--clair);border:2px solid #000;padding:10px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+[hidden]{display:none!important}
+@media(max-width:560px){#huit{width:100%;justify-content:center}nav button{font-size:14px}.boutons{flex-wrap:nowrap}.boutons button{font-size:14px;padding:4px 9px}body{padding-bottom:260px}}
+</style></head><body>
+<header><h1>Revue des têtes</h1><p><b>Tout est réglé d'avance : tu ne touches que ce qui te gêne.</b> Touche une tête, elle s'affiche en bas dans les huit directions, et le bouton la signale. À la fin, « Copier mon avis » et tu me le colles.</p></header>
+<nav id="nav"></nav>
+<main>
+<section id="e0"><div class="tete"><h2>Les textures</h2><p>Les nuances de couleur qui donnent la forme. Tu as déjà validé tout ça une fois ; les six premières ont la nouvelle texture.</p></div><div class="groupe" id="tex"></div></section>
+<section id="e1" hidden><div class="tete"><h2>Les couleurs</h2><p>Celle qui est entourée de jaune est celle que je propose. Touche une autre image pour la prendre à la place.</p></div><div class="groupe" id="cou"></div></section>
+<section id="e2" hidden><div class="tete"><h2>Les accords</h2><p>Chaque accessoire sur les 38 coiffures. Je sépare celles qui vont et celles que j'écarte ; dis-moi si l'une est du mauvais côté.</p></div><div class="groupe" id="acc"></div></section>
+<section id="e3" hidden><div class="tete"><h2>Toute l'île</h2><p id="compte"></p></div><div class="groupe" id="ile"></div></section>
+<section><div class="groupe"><button class="fait" id="suite"></button>
+<div id="fin" hidden><label for="note">Autre chose à me dire ?</label><textarea id="note" rows="3"></textarea><label for="texte">Ton avis, prêt à coller</label><textarea id="texte" rows="7" readonly></textarea></div></div></section>
+</main>
+<div id="bas"><div><div id="huit"></div><div id="quoi"></div><div class="boutons"><button id="signale"></button><button id="tourne"></button><button id="copie">Copier mon avis</button></div></div></div>
+<script type="application/json" id="donnees">__DONNEES__</script>
+<script>{
+const D=JSON.parse(document.getElementById('donnees').textContent),$=i=>document.getElementById(i),NOMS=['Textures','Couleurs','Accords','Île'];
+let E={av:{},ch:{},vu:[],note:'',e:0},sel=null,tourne=!matchMedia('(prefers-reduced-motion:reduce)').matches,dir=0;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+// une classe par feuille ; la direction vient de --d, la même pour tout le monde
+const st=el('style');st.textContent=D.feuilles.map((f,n)=>`.f${n}{background-image:url(${f.u});background-size:calc(${f.w}px*var(--z)) calc(${f.h}px*var(--z));background-position:calc((var(--x) + var(--d))*-24px*var(--z)) calc(var(--y)*-30px*var(--z))}`).join('');document.head.append(st);
+const sprite=(f,i,z,d)=>{const s=el('i','s f'+f),c=D.feuilles[f].c;s.style.setProperty('--z',z);s.style.setProperty('--x',i%c*8);s.style.setProperty('--y',Math.floor(i/c));if(d!=null)s.style.setProperty('--d',d);return s};
+const tuiles=[];
+const tuile=(f,x,z,etape,nom,petit)=>{const b=el('button','t');b.append(sprite(f,x.i,z));if(nom){const n=el('span','nom',nom);if(petit)n.append(el('small','',petit));b.append(n)}else b.setAttribute('aria-label',x.n);const t={b,x,f,etape,cle:etape+'|'+x.k};b.onclick=()=>montre(t);tuiles.push(t);return b};
+const bloc=(p,titre)=>{const d=el('div');d.style.marginBottom='26px';d.append(el('h3','',titre));p.append(d);return d};
+const grille=(p,l)=>{const g=el('div','grille');g.append(...l);p.append(g)};
+{const n=D.textures.filter(x=>x.neuf),h=D.textures.filter(x=>!x.neuf&&!/^[BL]/.test(x.k)),b=D.textures.filter(x=>!x.neuf&&/^[BL]/.test(x.k));
+for(const [t,l] of [['La nouvelle texture',n],['Les autres coiffures',h],['Les autres barbes',b]])grille(bloc($('tex'),t),l.map(x=>tuile(0,x,3,0,x.k,x.n.slice(x.k.length+1))))}
+const choix=[];
+{let g='',p;for(const x of D.choix){if(x.g!==g){g=x.g;const d=bloc($('cou'),g);p=el('div','ligne');d.append(p)}
+const c=el('div','choix');c.append(el('b','',x.n));for(const o of x.o){const b=el('button','t');b.append(sprite(1,o.i,2),el('span','nom',o.v));b.onclick=()=>{E.ch[x.k]=o.v;if(o.v===x.v)delete E.ch[x.k];montre({x:{n:x.g+', '+x.n.toLowerCase()+' : '+o.v,i:o.i},f:1,choix:1,b})};choix.push({b,x,o});c.append(b)}p.append(c)}
+const d=bloc($('cou'),'Cheveux et peau');d.append(el('p','','Les mélanges barrés ne serviront pas sur l\'île.'));for(const q of ['claire','rose','mate','foncée'])grille(d,D.peaux.filter(x=>x.g===q).map(x=>tuile(1,x,2,1,x.n.split(',')[0])))}
+for(const a of D.accords){const d=bloc($('acc'),a.n),o=a.l.filter(x=>!x.non),n=a.l.filter(x=>x.non);grille(d,o.map(x=>tuile(2,x,2,2)));if(n.length){d.append(el('div','ecartes','Je les écarte'));grille(d,n.map(x=>tuile(2,x,2,2)))}}
+let nb=0;for(const l of D.ile){nb+=l.l.length;grille(bloc($('ile'),l.n),l.l.map(x=>tuile(3,x,3,3,x.p,x.r)))}
+$('compte').textContent='Les '+nb+' habitants ont chacun leur tête, et nos variantes suffisent. Les habits viendront après, alors tout le monde porte le même. Signale une tête qui ne va pas à quelqu\'un, ou deux qui se ressemblent trop.';
+const mauvais=t=>!!t.x.non!==!!E.av[t.cle];
+const garde=()=>{try{localStorage.setItem('revue-tetes-1',JSON.stringify(E))}catch{}window.claude?.hot?.snapshot?.(()=>E)};
+function montre(t){if(sel)sel.b.classList.remove('vue');sel=t;t.b.classList.add('vue');$('huit').replaceChildren(...[0,1,2,3,4,5,6,7].map(d=>sprite(t.f,t.x.i,innerWidth<700?5/3:3,d)));maj()}
+function avis(){const l=[],p=(n,q)=>{if(q.length)l.push(n+' : '+q.join(' ; '))},s=e=>tuiles.filter(t=>t.etape===e&&E.av[t.cle]);
+p('Textures à revoir',s(0).map(t=>t.x.n));p('Couleurs changées',Object.entries(E.ch).map(([k,v])=>k+' = '+v));p('Cheveux et peau',s(1).map(t=>t.x.k+(t.x.non?' : ça va':' : ne va pas')));p('Accords',s(2).map(t=>t.x.k+(t.x.non?' : ça va':' : ne va pas')));p('Têtes de l\'île à changer',s(3).map(t=>t.x.n));
+const v=NOMS.filter((_,i)=>E.vu.includes(i));l.push('Étapes validées : '+(v.join(', ')||'aucune pour l\'instant'));if(E.note.trim())l.push('Note : '+E.note.trim());return 'Revue des têtes\n'+l.join('\n')}
+function maj(){NOMS.forEach((n,i)=>{const b=$('nav').children[i];b.setAttribute('aria-current',i===E.e);b.classList.toggle('vu',E.vu.includes(i));$('e'+i).hidden=i!==E.e});
+for(const t of tuiles)t.b.classList.toggle('non',mauvais(t));for(const c of choix)c.b.classList.toggle('pris',(E.ch[c.x.k]??c.x.v)===c.o.v);
+const n=Object.keys(E.av).length+Object.keys(E.ch).length;$('copie').textContent='Copier mon avis'+(n?' ('+n+')':'');
+$('suite').textContent=E.e<3?'C\'est vu, étape suivante':'C\'est vu, j\'ai fini';$('fin').hidden=E.vu.length<4&&E.e<3;
+const q=$('quoi');q.replaceChildren();$('signale').hidden=!sel||!!sel.choix;$('huit').hidden=!sel;
+if(!sel)q.append('Touche une tête pour la voir de près.');else{q.append(el('b','',sel.x.n+(sel.x.r?', '+sel.x.r:'')));if(sel.x.d)q.append(el('span','',sel.x.d));if(sel.x.non)q.append(el('span','','Écarté : '+sel.x.non));if(!sel.choix)$('signale').textContent=mauvais(sel)?'Finalement ça va':sel.etape===0||sel.etape===3?'À revoir':'Ne va pas'}
+$('tourne').textContent=tourne?'Arrêter':'Tourner';$('texte').value=avis();garde()}
+NOMS.forEach((n,i)=>{const b=el('button','',n);b.onclick=()=>va(i);$('nav').append(b)});
+function va(i){E.e=i;if(sel){sel.b.classList.remove('vue');sel=null}maj();scrollTo(0,0)}
+$('suite').onclick=()=>{if(!E.vu.includes(E.e))E.vu.push(E.e);if(E.e<3)va(E.e+1);else{maj();$('note').focus()}};
+$('signale').onclick=()=>{if(E.av[sel.cle])delete E.av[sel.cle];else E.av[sel.cle]=1;maj()};
+$('tourne').onclick=()=>{tourne=!tourne;if(!tourne){dir=0;document.documentElement.style.setProperty('--d',0)}maj()};
+$('note').oninput=e=>{E.note=e.target.value;$('texte').value=avis();garde()};
+$('copie').onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText(avis())}catch{ok=0;$('fin').hidden=false;$('texte').focus();$('texte').select()}$('copie').textContent=ok?'Copié, colle-le moi':'Sélectionné : copie-le'};
+setInterval(()=>{if(tourne&&!document.hidden){dir=(dir+1)%8;document.documentElement.style.setProperty('--d',dir)}},650);
+const pars=d=>{if(d&&d.av)E={...E,...d};$('note').value=E.note;maj()};
+let vieux;try{vieux=JSON.parse(localStorage.getItem('revue-tetes-1'))}catch{}
+pars(vieux);window.claude?.hot?.ready?.(d=>d&&pars(d));
+}</script></body></html>

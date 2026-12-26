@@ -128,6 +128,7 @@ def vue(F, v, coupe):
     if v == 'NE' and not (cheveu(3, 18) or cheveu(4, 18) and cheveu(4, 17)):
         for c, y in ((13, 16), (12, 17), (13, 17), (12, 18), (13, 18), (12, 19)): G[c, y] = 'p'
     return G
+MARQUES = {'cicatrice', 'rousseur', 'A9a', 'A9b', 'A9c'}
 DOUX = {'F1b', 'F1c', 'N7c', 'B6a', 'B6b', 'B6c'}
 CREUX = {(6, 13), (6, 14), (6, 15), (5, 16), (5, 17), (5, 18), (9, 14), (9, 15), (9, 16), (8, 17), (8, 18), (8, 19), (8, 20), (12, 15), (12, 16), (12, 17), (11, 18), (11, 19)}      # le creux entre deux mèches
 ECLAT = {(8, 11), (9, 11), (10, 11), (9, 12), (10, 12), (11, 12), (12, 12), (11, 13), (10, 15), (10, 16), (12, 14), (13, 15), (13, 16)}                                          # un arc au sommet, puis le bord éclairé de deux mèches
@@ -150,11 +151,12 @@ def douce(im, h, ras, place):
         for c in range(3, 14):
             if lu(c, y) in ras: p[8+c+place[0], y+place[1]] = ras[1 if c < 5 or lu(c, y-1) in h else 0]
     return im
-def _peindre(im, dir, coupe, poil='brun', peau='claire', barbe=None, objets=(), accent=T.ROUGE, yeux='bleu', place=(0, 0), **_):
+def _peindre(im, dir, coupe, poil='brun', peau='claire', barbe=None, objets=(), accent=T.ROUGE, yeux='bleu', place=(0, 0), couleurs=None, **_):
     """pose la tête sur un corps nu (perso(..., nu=True)), à l'endroit que dit lambda_.DERNIER['tete']"""
     m = dir in L.VERS; v = L.VERS.get(dir, dir); p = im.load(); a, h = ([hx(c) for c in (t[n] if n in t else n).split()] for t, n in ((PEAU, peau), (POIL, poil))); mix = lambda a, b, f: tuple(round(a[i]*(1-f)+b[i]*f) for i in range(3))+(255,)
     ac = [hx(c) for c in accent.split()]; chauve = coupe in ('H6a', 'couronne', 'crete')
     COUL = {'K': hx('1a161e'), 'G': hx('ffdc30'), 'g': hx('c88410'), 'F': hx('ff7aa8'), 'r': hx('c4583c'), 'W': hx('ffffff'), 'L': hx('ffd050'), 'e': hx('8a5408'), 'k': hx('463f54'), 'b': mix(ac[1], N, .32), 'y': mix(a[0], h[2], .26), 'z': mix(a[0], h[2], .4)}; reflet, demi, ras = mix(a[0], hx('ffe0b8'), .22 if peau in ('foncée', 'mate') else .5), mix(a[0], a[2], .5), (mix(a[0], h[2], .4), mix(a[0], h[2], .6))
+    COUL.update({k: hx(c) for k, c in (couleurs or {}).items()})                                 # une autre couleur de cicatrice (r), de métal (G g L e), de cuir (K k)
     def met(c, y, k):
         x, y = 8+c+place[0], y+place[1]
         if 0 <= x < L.W and 0 <= y < L.H: p[x, y] = k
@@ -167,12 +169,13 @@ def _peindre(im, dir, coupe, poil='brun', peau='claire', barbe=None, objets=(), 
                 met(c, y, mix(ac[0], (255, 255, 255), .22) if c in (10, 11) and y < 13 else COUL['b'] if c < 4 else ac[1] if c < 7 or c % 3 == 0 and len(S) > 6 or len(S) < 6 and y == 12 else ac[0])
                 x_, y_ = (c, y+1) if len(S) > 6 else (c-1, y); z = p[8+x_+place[0], y_+place[1]]
                 if z in h[:2]: met(x_, y_, h[h.index(z)+1])
+    peau_ = lambda c, y: coupe in ('H6a', 'H6b', 'couronne', 'crete') or p[8+c+place[0], y+place[1]] not in h                                 # une marque est sur la peau : elle passe sous les cheveux
     if v == 'S':
         lettres = {'#': N, 'K': COUL['K'], 'H': h[0], 'M': h[1], 'D': h[2], 'p': a[0], 's': a[2], 'W': COUL['W'], 'x': hx('c8c4bc'), 'B': hx(T.YEUX[yeux]), 'A': ac[0], 'a': ac[1], 'G': COUL['G'], 'g': COUL['g'], 'F': COUL['F'], 'r': COUL['r'], 'P': reflet, 'q': demi, 'h': ras[0], 'i': ras[1], **{q: COUL[q] for q in 'Lebyz'}}
-        for g in (T.VISAGE, T.COUPES[coupe], T.BARBES.get(barbe, {}), *(T.OBJETS[o] for o in objets)):
+        for g, sous in ((T.VISAGE, 0), (T.COUPES[coupe], 0), (T.BARBES.get(barbe, {}), 0), *((T.OBJETS[o], o in MARQUES) for o in objets)):
             for y, r in g.items():
                 for i, k in enumerate(r):
-                    if k != '.': met(i+8-len(r)//2, y, lettres[k])
+                    if k != '.' and (not sous or peau_(i+8-len(r)//2, y)): met(i+8-len(r)//2, y, lettres[k])
         for o in objets: matiere(o, {q for q in grille(T.OBJETS[o], {})})
         return im
     net = COUPE_NET.get(coupe, lambda c, y: False); F = {(c, y): 'p' for y in range(10, 20) for c in range(3, 14) if dedans('N', c, y)}
@@ -275,7 +278,7 @@ def _peindre(im, dir, coupe, poil='brun', peau='claire', barbe=None, objets=(), 
             for y in range(12, 21):
                 for c in range(3, 15):
                     k = O.get((COL[v](c, y) if y < 20 else c, y))
-                    if k and dedans(v, c, y) and not (v == 'E' and c == 8): met(e(c), y, COUL[k] if k == 'r' else ton(e(c), y, k))      # r : la peau rougie (une cicatrice, des taches), pas des cheveux rasés
+                    if k and dedans(v, c, y) and not (v == 'E' and c == 8) and peau_(e(c), y): met(e(c), y, COUL[k] if k == 'r' else ton(e(c), y, k))      # r : la peau rougie (une cicatrice, des taches), pas des cheveux rasés
     return im
 def peindre(im, dir, coupe, poil='brun', peau='claire', barbe=None, place=(0, 0), **k):
     """la tête, dessinée à part puis posée sur le corps ; ses cheveux refaits par mèches si elle est dans DOUX"""

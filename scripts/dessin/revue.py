@@ -1,0 +1,46 @@
+"""La page de validation des têtes (art/patrons/revue-tetes.html) : textures, couleurs, accords, toute l'île. python3 revue.py"""
+import sys; sys.dont_write_bytecode = True
+import json, os, io, base64
+import rotations as R, tetes as T, accords as A, ile_tetes as I
+from PIL import Image
+CW, CH = 24, 30; TOUR = R.L.DIRS
+class Feuille:
+    """une image de têtes : une ligne de 8 directions par tête, sur plusieurs colonnes"""
+    def __init__(s, n, col=4): s.col, s.n = col, 0; s.im = Image.new('RGBA', (CW*8*col, CH*-(-n//col)), (0, 0, 0, 0))
+    def met(s, **k):
+        x, y = s.n % s.col*CW*8, s.n//s.col*CH
+        for i, d in enumerate(TOUR): s.im.alpha_composite(R.habille(d, **k).crop((4, 2, 4+CW, 2+CH)), (x+CW*i, y))
+        s.n += 1; return s.n-1
+    def url(s): b = io.BytesIO(); s.im.quantize(255, method=2, dither=0).save(b, 'PNG', optimize=True); return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
+HAB = dict(habit='6a5a4c 4a3c32 2a201a'); G = dict(R.GENS); C = I.CODES
+G_ = {n.split()[0]: k for n, k in R.GENS}
+def page():
+    D = {}; NOUV = {'F1b', 'F1c', 'N7c', 'B6a', 'B6b', 'B6c'}
+    barbes = [(n, k) for n, k in R.OBJETS if n[0] in 'BL']; l = R.GENS+barbes; f = Feuille(len(l)); D['textures'] = [dict(k=n.split()[0], n=n, i=f.met(**k), neuf=n.split()[0] in NOUV) for n, k in l]; F = [f]
+    # les couleurs : des choix entre deux ou quatre images, et le tableau peau x cheveux
+    f = Feuille(400); F.append(f); ch = D['choix'] = []
+    for o in ('cicatrice', 'rousseur'):
+        for p in A.PEAUX: ch.append(dict(g=A.ACCESSOIRES[o], k=f'{o} sur peau {p}', n=f'Peau {p}', v=A.CHOIX[o][p], o=[dict(v=m, i=f.met(coupe='court', poil='noir', peau=p, yeux='marron', objets=[o], couleurs={'r': c(p)}, **HAB)) for m, c in A.MARQUES.items()]))
+    for m in ('lunettes', "boucles d'oreilles"):
+        for h, c in A.POILS.items(): ch.append(dict(g=A.ACCESSOIRES[m], k=f'{m} sur cheveux {h}', n=h.capitalize(), v=A.metal(h), o=[dict(v=a, i=f.met(coupe='court', poil=c, peau='rose', objets=[m], couleurs=b, **HAB)) for a, b in A.METAL.items()]))
+    for r, (a, b) in A.ROYAUME.items():
+        for h, c in A.POILS.items(): ch.append(dict(g={'plaines': 'Tissus des plaines', 'port': 'Tissus du port', 'montagnes': 'Tissus des montagnes', 'hors': 'Tissus hors des royaumes'}[r], k=f'tissu {r} sur cheveux {h}', n=h.capitalize(), v=A.tissu(r, h), o=[dict(v=x, i=f.met(coupe='bol', poil=c, peau='rose', objets=['foulard'], accent=A.TISSUS[x], **HAB)) for x in (a, b)]))
+    D['peaux'] = [dict(k=f'cheveux {h} sur peau {p}', n=f'{h}, peau {p}', g=p, i=f.met(coupe='H5b' if h != 'gris' else 'court', poil=c, peau=p, yeux='marron' if p in ('mate', 'foncée') else 'bleu', barbe='courte', **HAB), non='' if h in I.poils(p, 'H5b', 'courte')+['gris'] else 'se confond avec la peau' if A.ecart(A.PEAUX[p], A.TON[h]) < 60 else 'pas utilisé pour l\'instant') for p in A.PEAUX for h, c in A.POILS.items()]
+    # chaque accessoire sur chaque coiffure
+    f = Feuille(len(C)*len(A.ACCESSOIRES), 6); F.append(f); D['accords'] = []
+    for o, nom in A.ACCESSOIRES.items():
+        L = []
+        for c, (coupe, n) in C.items():
+            k = {**G_[c], **HAB}; h = next((q for q, v in A.POILS.items() if v == k.get('poil', 'brun')), 'brun'); r = 'plaines' if h in ('blond', 'roux', 'noir') else 'montagnes'
+            k.update(objets=[o], accent=A.TISSUS[A.tissu(r, h)], couleurs=A.couleurs(o, k.get('peau', 'claire'), h)); L.append(dict(k=f'{o} + {c}', n=f'{nom}, {c} {n}', i=f.met(**k), non=A.refus(o, coupe)))
+        D['accords'].append(dict(n=nom, l=L))
+    # l'île
+    gens, t = I.donner(); f = Feuille(len(gens), 4); F.append(f); lieux = {}
+    for x in gens:
+        q = t[x['id']]; de = ', '.join([C[q['coupe']][1], 'cheveux '+q['poil']+('' if q['poil'] in ('roux', 'gris') else 's') if q['coupe'] != 'H6a' else 'crâne nu']+([I.BARBES[q['barbe']]] if 'barbe' in q else [])+([A.ACCESSOIRES[q['objet']].lower()] if 'objet' in q else []))
+        lieux.setdefault((x['royaume'], x['lieu']), []).append(dict(k=x['id'], n=x['prenom']+' '+x['nom'], p=x['prenom'], r=x['role'], d=de, i=f.met(**I.dessin(x, q), **HAB)))
+    ordre = ['plaines', 'port', 'montagnes', 'hors']; NR = {'plaines': 'Les plaines', 'port': 'Le port', 'montagnes': 'Les montagnes', 'hors': 'Hors des royaumes'}
+    D['ile'] = [dict(n=f'{NR[r]} : {l}', l=v) for (r, l), v in sorted(lieux.items(), key=lambda z: ordre.index(z[0][0]))]
+    D['feuilles'] = [dict(u=f.url(), c=f.col, w=f.im.width, h=f.im.height) for f in F]
+    h = open(os.path.join(I.ICI, 'revue.html')).read().replace('__DONNEES__', json.dumps(D, ensure_ascii=False).replace('</', '<\\/')); p = os.path.join(R.L.D, 'revue-tetes.html'); open(p, 'w').write(h); print(p, len(h)//1024, 'Ko', [f.n for f in F])
+if __name__ == '__main__': page()

@@ -273,7 +273,7 @@ def _peindre(im, dir, coupe, poil='brun', peau='claire', barbe=None, objets=(), 
             for y in range(12, 21):
                 for c in range(3, 15):
                     k = O.get((COL[v](c, y) if y < 20 else c, y))
-                    if k and dedans(v, c, y) and not (v == 'E' and c == 8) and peau_(e(c), y): met(e(c), y, COUL[k] if k == 'r' else ton(e(c), y, k))      # r : la peau rougie (une cicatrice, des taches), pas des cheveux rasés
+                    if k and dedans(v, c, y) and not (v == 'E' and c == 8) and not (o == 'A9a' and c < {'E': 9, 'SE': 5}[v]) and peau_(e(c), y): met(e(c), y, COUL[k] if k == 'r' else ton(e(c), y, k))      # r : la peau rougie (une cicatrice, des taches), pas des cheveux rasés ; la bande peinte s'arrête à la tempe
     return im
 # les lunettes de corne : une monture autour de chaque œil, le pont sur le nez, les branches jusqu'aux oreilles
 MONTURE = {15: '.oO.', 16: 'o..O', 17: 'o..O', 18: '.oo.'}; CORNE = {'o': '3c2414', 'O': '6a4424'}

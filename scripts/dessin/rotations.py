@@ -4,7 +4,7 @@
 # python3 scripts/dessin/rotations.py -> art/patrons/tetes-rotations.png, tetes-objets-rotations.png
 import sys; sys.dont_write_bytecode = True
 import os
-from math import sqrt
+from math import cos, radians, sin, sqrt
 from PIL import Image, ImageDraw, ImageFont
 from pieces import hx
 import lambda_ as L, tetes as T
@@ -22,6 +22,7 @@ def retourne(g): return {(16-c, y): k for (c, y), k in g.items()}
 # ce qu'on ajoute : (d derrière la tête, f devant avec son trait, l devant sans trait dans la tête ; haut ; gauche ; rangées) ; une clef 'E*' : seulement dans la vue en reflet, 'E!' : seulement dans l'autre
 R = lambda s, n: ' '.join([s]*n)
 COUCHES = {
+ 'chignon_h': {'SE': [('f', 5, 5, 'cccc cccc cccc .aa.')], 'E': [('f', 6, 3, 'cccc cccc cccc .aa.')], 'NE': [('f', 7, 4, 'cccc cccc cccc .aa.')], 'N': [('f', 7, 6, '.ccc. ccccc ccccc .aaa.')]},      # une boule, à l'arrière du crâne
  'queue': {'SE': [('d', 9, 0, '.ccc cccc ccc. ccc. ccc. cc.. cc.. .c..')], 'E': [('d', 9, -1, '..ccc ccccc cccc. ccc.. ccc.. ccc.. .cc.. .cc.. .c...')], 'NE': [('f', 9, 3, '.ccc. ccccc ccccc ccccc .ccc. .ccc. .ccc. .ccc. .ccc. ..c..')], 'N': [('f', 9, 6, '.ccc. ccccc ccccc ccccc .ccc. .ccc. .ccc. .ccc. .ccc. ..c..')]},
  'N2': {'SE': [('d', 17, 1, 'cc cc aa cc .c')], 'E': [('d', 17, 1, 'cc cc aa cc cc .c')], 'NE': [('f', 18, 5, 'ccc ccc aaa ccc .c.')], 'N': [('f', 18, 7, 'ccc ccc aaa ccc .c.')]},
  'N6': {'SE': [('d', 7, 11, 'ccc ccc .c.'), ('f', 6, 3, '.cc. cccc cccc .cc.')], 'E': [('f', 6, 5, '.ccc. ccccc ccccc .ccc.')], 'NE': [('d', 7, 3, 'ccc ccc .c.'), ('f', 6, 10, '.cc. cccc cccc .cc.')], 'N': [('f', 6, 2, 'ccc cccc .ccc'), ('f', 6, 11, '.ccc cccc ccc.')]},
@@ -33,8 +34,30 @@ COUCHES = {
            'NE': [('l', 6, 5, 'cccc. '+R('ccccc', 11)+' .ccc.')], 'N': [('l', 6, 6, 'ccccc '+R('ccccc', 11)+' .ccc.')]},
 }
 NOEUD = {'SE': [('d', 13, 1, 'aa aa')], 'E': [('d', 13, 0, '.aa aaa .a.')], 'NE': [('l', 14, 5, 'aaa a.a a.a')], 'N': [('l', 14, 7, 'aaa a.a a.a')]}
-COUPE_NET = {'queue': lambda c, y: c > 13 or y < 10, 'N2': lambda c, y: y > 17, 'N6': lambda c, y: y < 10, 'couettes': lambda c, y: not 3 <= c <= 13, 'F4a': lambda c, y: y > 17, 'tresse': lambda c, y: c > 13 or y > 17, 'F1b': lambda c, y: c > 13 or y > 17, 'crete': lambda c, y: True}
-CHIGNON = {'chignon_h', 'chignon', 'chignon_v'}
+COUPE_NET = {'chignon_h': lambda c, y: y < 10, 'pics': lambda c, y: y < 10 or not 3 <= c <= 13, 'epi': lambda c, y: y < 10, 'queue': lambda c, y: c > 13 or y < 10, 'N2': lambda c, y: y > 17, 'N6': lambda c, y: y < 10, 'couettes': lambda c, y: not 3 <= c <= 13, 'F4a': lambda c, y: y > 17, 'tresse': lambda c, y: c > 13 or y > 17, 'F1b': lambda c, y: c > 13 or y > 17, 'crete': lambda c, y: True}
+CHIGNON = {'chignon', 'chignon_v'}
+# les épis : chaque pic a sa place sur le crâne et tourne avec la tête ; ceux des tempes ont leur hauteur selon où ils poussent
+ANGLE = {'S': 0, 'SE': 45, 'E': 90, 'NE': 135, 'N': 180, 'NO': 225, 'O': 270, 'SO': 315}
+PICS = {'SE': '5b 9 12', 'E': '4 7b 11', 'NE': '4 7 10b', 'N': '5 9 12b', 'NO': '4b 7 11', 'O': '4 7 10b', 'SO': '5 9 12b', 'S': '4b 7 11'}      # les colonnes des pics (b : bas) : à chaque huitième de tour ils glissent un peu, l'un sort d'un côté, un autre arrive
+TEMPES = {0: 0, 45: 10, 90: 11, 135: 13, 180: 12, 225: 10, 270: 11, 315: 13}
+def ecran(x, z, dir): t = radians(ANGLE[dir]); return 8+x*cos(t)+z*sin(t)
+def epis(coupe, dir):
+    """les pics tels qu'on les voit de cette direction, colonnes à l'écran"""
+    G = {}
+    if coupe == 'epi':                                   # un seul épi : sa racine et sa pointe tournent, il penche donc autrement selon la vue
+        a, b = ecran(1, -2, dir), ecran(3, -4, dir); b = max(a-2, min(a+2, b))
+        for i, y in enumerate((9, 8, 7, 6)):
+            c = round(a+(b-a)*i/3); G[c, y] = 'c'
+            if i < 2: G[c-(1 if b >= a else -1), y] = 'c'
+        return G
+    for c in range(4, 13): G[c, 9] = 'c'
+    for pic in PICS[dir].split():
+        c = int(pic.rstrip('b')); G[c, 8] = 'c'
+        if 'b' not in pic: G[c, 7] = G[c+(1 if c < 9 else -1), 8] = 'c'
+    for bord, angle in ((13, 90-ANGLE[dir]), (3, 270-ANGLE[dir])):
+        y = TEMPES[angle % 360]; s = 1 if bord == 13 else -1
+        if y: G[bord+s, y] = 'c'
+    return G
 GRAIN = {**dict.fromkeys(('boucles', 'frise', 'N1'), lambda c, y: (c*c*3+y*7+c*y) % 5 == 0), 'N5': lambda c, y: c % 3 == 0 and y > 9, 'N8': lambda c, y: c % 2 == 0, 'F4b': lambda c, y: y == 11 or y < 11 and c % 3 == 0}
 MECHES = {(6, 13), (6, 14), (6, 15), (5, 16), (5, 17), (10, 14), (10, 15), (11, 16), (11, 17), (11, 18), (8, 17), (8, 18)}      # quelques mèches plus sombres, au dos et de profil
 def vue(F, v, coupe):
@@ -108,6 +131,7 @@ def peindre(im, dir, coupe, poil='brun', peau='claire', barbe=None, objets=(), a
     G = vue(F, v, coupe if 'fichu' not in objets else ''); C = COUCHES.get(coupe, {}) if 'fichu' not in objets else {}; couches = [*C.get(v, []), *C.get(v+('*' if m else '!'), [])]
     if 'bandeau' in objets or 'foulard' in objets: couches += NOEUD[v]
     if 'bandeau' in objets: G.update({(c, y): 'a' for y in (13, 14) for c in range(3, 14) if (c, y) in G})
+    if coupe in ('pics', 'epi') and 'fichu' not in objets: G.update({(16-c if m else c, y): k for (c, y), k in epis(coupe, dir).items()})
     if 'fichu' in objets and v in ('N', 'NE'): G = {q: 'a' if k in 'cn' else k for q, k in G.items()}
     if 'fichu' in objets: couches += [('l', 20, 6, 'aaaaa .aaa. ..a..')] if v == 'N' else [('l', 20, 4, 'aaaaa .aaa. ..a..')] if v == 'NE' else [('l', 20, 9 if v == 'SE' else 8, 'aaa .a.')]
     grain = GRAIN.get(coupe)

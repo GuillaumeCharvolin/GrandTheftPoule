@@ -12,7 +12,8 @@ RANG = {'montagnes': 0, 'port': 1, 'plaines': 2}; HAUT = ((0, 31, 61), (2, 33, 6
 def sien(royaume, fer=False):
     """Son garde dans une case de 32 x 40, centré en x=16, la tête en haut à y=9."""
     y, x = HAUT[fer][RANG[royaume]], 32 if fer else 0
-    im = Image.new('RGBA', (32, 40)); im.paste(SIEN.crop((x, y, x+17, y+28)), (8, 9)); return im
+    im = Image.new('RGBA', (32, 40)); im.paste(SIEN.crop((x, y, x+17, y+28)), (8, 9))
+    return recolore(im, '2eea83 25bc69', ACCENT['port']) if royaume == 'port' else im      # son vert menthe devient un vrai cyan (choisi le 26/12)
 M = {k: hx(v) for k, v in {'#': '000000', 'V': 'dcae68', 'v': 'b0803c', 'w': '744c1c', 'L': '9a5c2c', 'l': '6c3c18', 'e': '40220c',
      'X': 'aca698', 'x': '7e786c', 'y': '4c483e', 'F': 'fff6e4', 'f': 'dccdb0', 'u': 'a4927a'}.items()}
 ARMURES = {'bois': '''
@@ -68,13 +69,12 @@ def recolore(im, de, vers):
 if __name__ == '__main__':
     N = {'plaines': 'Plaines', 'port': 'Port', 'montagnes': 'Montagnes'}
     lignes = [(N[r], [sien(r), pose(sien(r), 'bois', ACCENT[r]), pose(sien(r), 'pierre', ACCENT[r]), sien(r, True)]) for r in N]
-    lignes[1][1].append(recolore(sien('port', True), ACCENT['port'], '4af0ff 18b4d8'))
     lignes.append(('Habitant', [paysan(), pose(paysan(), 'bois', None), pose(paysan(), 'pierre', None), fer_nu(paysan())]))
-    Z, CW, CH, TI, G = 7, 34, 34, 8, 26; W, H = G+CW*5, CH*4+TI; im = Image.new('RGBA', (W, H), hx('5a8a3c')); g = ImageDraw.Draw(im)
+    Z, CW, CH, TI, G = 7, 34, 34, 8, 26; W, H = G+CW*4, CH*4+TI; im = Image.new('RGBA', (W, H), hx('5a8a3c')); g = ImageDraw.Draw(im)
     g.rectangle((0, 0, W, TI-1), fill=hx('16240f')); g.rectangle((0, 0, G-1, H), fill=hx('16240f'))
     for j, (_, l) in enumerate(lignes):
         for i, q in enumerate(l): im.alpha_composite(L.ombre(q), (G+i*CW+1, TI+j*CH-5))
     im = im.convert('RGB').resize((W*Z, H*Z), 0); g = ImageDraw.Draw(im); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 23)
-    for i, n in enumerate(['sans (toi)', 'bois, cuir', 'pierre, laine', 'fer (toi)', 'port, vrai cyan']): g.text(((G+i*CW+17)*Z, TI*Z//2), n, font=f, fill='#ffd84a', anchor='mm')
+    for i, n in enumerate(['sans (toi)', 'bois, cuir', 'pierre, laine', 'fer (toi)']): g.text(((G+i*CW+17)*Z, TI*Z//2), n, font=f, fill='#ffd84a', anchor='mm')
     for j, (n, _) in enumerate(lignes): g.text((G*Z//2, (TI+j*CH+18)*Z), n, font=f, fill='#ffd84a', anchor='mm')
     im.save(os.path.join(L.D, 'armures.png')); print(im.size)

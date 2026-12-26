@@ -5,16 +5,18 @@ import os
 import lambda_ as L, protections as P, bandes as B, tenues8 as U, ile_tetes as I
 from PIL import Image, ImageDraw
 hx = P.hx; ROYAUMES = ('plaines', 'port', 'montagnes'); BANDES = tuple(B.NOMS); NIV = ('sans', '1', '2', '3')
-def bandit(me, bande, dir, niv, pas=0, marche=None):
+def bandit(me, bande, dir, niv, pas=0, marche=None, qui=None, sac=0):
     """les mêmes protections que les autres ; mais ce qui couvre l'épaule reste à la bande : on la reconnaît toujours"""
-    i = next(i for b, m, i in B.lignes() if b == bande and m == me); une, deux = B.peint(me, bande), P.pose(niv, 0, 'hors', dir, pas, marche)
+    i = qui or next(i for b, m, i in B.lignes() if b == bande and m == me); une, deux = B.peint(me, bande), P.pose(niv, sac, 'hors', dir, pas, marche)
     def sur(im, *a):
         une(im, *a); deux(im, *a)
         if niv:
             p = im.load()
             for (x, y), z in L.DERNIER['q'].items():
                 if z[0][0] == 'epaule' and p[x, y] != P.N: p[x, y] = B.PIECE[bande](z[1]+5, z[2])[z[4]]
-    return U.habille(me, U.RETENUES[me], 'hors', dir, pas, marche, tete=I.dessin(P.gens[i], P.tt[i]), sur=sur)
+    im = U.habille(me, U.RETENUES[me], 'hors', dir, pas, marche, tete=I.dessin(P.gens[i], P.tt[i]), sur=sur)
+    if sac: import sacs; L.rendu('A'); L.perso('2', dir, pas, marche, nu=True); D = L.DERNIER; sacs.pose(im, sac, dict(D['q']), D['v'], D['m'], D['yt'], True)
+    return im
 LIGNES = [('roi', ROYAUMES), ('capitaine', ROYAUMES), ('chevalier', ROYAUMES), ('garde', ROYAUMES), ('chef de bande', BANDES), ('bandit', BANDES)]
 def un(me, ou, dir, niv, pas=0, marche=None): return bandit(me, ou, dir, niv, pas, marche) if ou in B.NOMS else P.porte(me, ou, dir, niv, 0, pas, marche)
 def planche():

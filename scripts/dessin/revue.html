@@ -49,7 +49,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 <header><h1>Revue des têtes</h1><p><b>Tout est réglé d'avance : tu ne touches que ce qui te gêne.</b> Touche une tête, elle s'affiche en bas dans les huit directions, et le bouton la signale. À la fin, « Copier mon avis » et tu me le colles.</p></header>
 <nav id="nav"></nav>
 <main>
-<section id="e0"><div class="tete"><h2>Les textures</h2><p>Les nuances de couleur qui donnent la forme. Tu as déjà validé tout le reste ; seule la première a changé.</p></div><div class="groupe" id="tex"></div></section>
+<section id="e0"><div class="tete"><h2>Les textures</h2><p>Les nuances de couleur qui donnent la forme. Tu as déjà validé tout le reste ; les premières sont celles que je viens de changer.</p></div><div class="groupe" id="tex"></div></section>
 <section id="e1" hidden><div class="tete"><h2>Les couleurs</h2><p>Tout est gardé, sauf ce qui est barré parce qu'on ne le voit presque pas. Signale ce qu'il faut éliminer en plus, ou ce qu'il faut garder.</p></div><div class="groupe" id="cou"></div></section>
 <section id="e2" hidden><div class="tete"><h2>Les accords</h2><p>Chaque accessoire sur chaque coiffure. Je sépare celles qui vont et celles que j'écarte ; dis-moi si l'une est du mauvais côté.</p></div><div class="groupe" id="acc"></div></section>
 <section id="e3" hidden><div class="tete"><h2>Toute l'île</h2><p id="compte"></p></div><div class="groupe" id="ile"></div></section>
@@ -70,14 +70,14 @@ const tuile=(f,x,z,etape,nom,petit)=>{const b=el('button','t');b.append(sprite(f
 const bloc=(p,titre)=>{const d=el('div');d.style.marginBottom='26px';d.append(el('h3','',titre));p.append(d);return d};
 const grille=(p,l)=>{const g=el('div','grille');g.append(...l);p.append(g)};
 {const n=D.textures.filter(x=>x.neuf),h=D.textures.filter(x=>!x.neuf&&!/^[BL]/.test(x.k)),b=D.textures.filter(x=>!x.neuf&&/^[BL]/.test(x.k));
-for(const [t,l] of [['La nouvelle texture',n],['Les autres coiffures',h],['Les autres barbes',b]])grille(bloc($('tex'),t),l.map(x=>tuile(0,x,3,0,x.k,x.n.slice(x.k.length+1))))}
+for(const [t,l] of [['Les nouvelles',n],['Les autres coiffures',h],['Les autres barbes',b]])grille(bloc($('tex'),t),l.map(x=>tuile(0,x,3,0,x.k,x.n.slice(x.k.length+1))))}
 for(const g of D.couleurs)grille(bloc($('cou'),g.n),g.l.map(x=>tuile(1,x,2,1,x.p,x.r)));
 {const d=bloc($('cou'),'Cheveux et peau');d.append(el('p','','Les mélanges barrés ne serviront pas sur l\'île.'));for(const q of ['claire','rose','mate','foncée'])grille(d,D.peaux.filter(x=>x.g===q).map(x=>tuile(1,x,2,1,x.n.split(',')[0])))}
 for(const a of D.accords){const d=bloc($('acc'),a.n),o=a.l.filter(x=>!x.non),n=a.l.filter(x=>x.non);grille(d,o.map(x=>tuile(2,x,2,2)));if(n.length){d.append(el('div','ecartes','Je les écarte'));grille(d,n.map(x=>tuile(2,x,2,2)))}}
 let nb=0;for(const l of D.ile){nb+=l.l.length;grille(bloc($('ile'),l.n),l.l.map(x=>tuile(3,x,3,3,x.p,x.r)))}
 $('compte').textContent='Les '+nb+' habitants ont chacun leur tête, et nos variantes suffisent. Les habits viendront après, alors tout le monde porte le même. Signale une tête qui ne va pas à quelqu\'un, ou deux qui se ressemblent trop.';
 const mauvais=t=>!!t.x.non!==!!E.av[t.cle];
-const garde=()=>{try{localStorage.setItem('revue-tetes-2',JSON.stringify(E))}catch{}window.claude?.hot?.snapshot?.(()=>E)};
+const garde=()=>{try{localStorage.setItem('revue-tetes-3',JSON.stringify(E))}catch{}window.claude?.hot?.snapshot?.(()=>E)};
 function montre(t){if(sel)sel.b.classList.remove('vue');sel=t;t.b.classList.add('vue');$('huit').replaceChildren(...[0,1,2,3,4,5,6,7].map(d=>sprite(t.f,t.x.i,innerWidth<700?5/3:3,d)));maj()}
 function avis(){const l=[],p=(n,q)=>{if(q.length)l.push(n+' : '+q.join(' ; '))},s=e=>tuiles.filter(t=>t.etape===e&&E.av[t.cle]);
 p('Textures à revoir',s(0).map(t=>t.x.n));p('Couleurs',s(1).map(t=>t.x.k+(t.x.non?' : ça va':' : ne va pas')));p('Accords',s(2).map(t=>t.x.k+(t.x.non?' : ça va':' : ne va pas')));p('Têtes de l\'île à changer',s(3).map(t=>t.x.n));
@@ -98,6 +98,6 @@ $('note').oninput=e=>{E.note=e.target.value;$('texte').value=avis();garde()};
 $('copie').onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText(avis())}catch{ok=0;$('fin').hidden=false;$('texte').focus();$('texte').select()}$('copie').textContent=ok?'Copié, colle-le moi':'Sélectionné : copie-le'};
 setInterval(()=>{if(tourne&&!document.hidden){dir=(dir+1)%8;document.documentElement.style.setProperty('--d',dir)}},650);
 const pars=d=>{if(d&&d.av)E={...E,...d};$('note').value=E.note;maj()};
-let vieux;try{vieux=JSON.parse(localStorage.getItem('revue-tetes-2'))}catch{}
+let vieux;try{vieux=JSON.parse(localStorage.getItem('revue-tetes-3'))}catch{}
 pars(vieux);window.claude?.hot?.ready?.(d=>d&&pars(d));
 }</script></body></html>

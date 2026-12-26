@@ -17,7 +17,7 @@ def poils(peau, code, barbe):
 def distance(a, b):
     d = 3.2*(a['coupe'] != b['coupe'])+2.2*(a['poil'] != b['poil'])+1.4*(a['peau'] != b['peau'])+1.8*(a.get('barbe') != b.get('barbe'))+1.8*(a.get('objet') != b.get('objet'))+.3*(a['yeux'] != b['yeux'])
     return d
-LIENS = {'chignon_h', 'queue', 'couettes', 'F3', 'F3b', 'F4a', 'F8', 'N2'}      # ces coiffures ont un lien de tissu
+LIENS = {'chignon_h', 'queue', 'F9a', 'F9b', 'F3', 'F3b', 'F4a', 'F8', 'N2'}      # ces coiffures ont un lien de tissu
 def tire(x, parents, peau, r):
     royaume = x['royaume']; fille = x['genre'] == 'F'; jeune = x['age'] < 16
     permis = {q['poil'] for q in parents if q['peau'] == peau} or None

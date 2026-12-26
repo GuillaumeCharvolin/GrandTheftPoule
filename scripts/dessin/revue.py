@@ -15,7 +15,7 @@ class Feuille:
 HAB = dict(habit='6a5a4c 4a3c32 2a201a'); G = dict(R.GENS); C = I.CODES
 G_ = {n.split()[0]: k for n, k in R.GENS}
 def page():
-    D = {}; NOUV = {'F4b'}
+    D = {}; NOUV = {'F4a', 'F9a', 'F9b', 'F10'}
     barbes = [(n, k) for n, k in R.OBJETS if n[0] in 'BL']; l = [g for g in R.GENS if g[0].split()[0] not in A.COUPES_ATTENTE]+barbes; f = Feuille(len(l)); D['textures'] = [dict(k=n.split()[0], n=n, i=f.met(**k), neuf=n.split()[0] in NOUV) for n, k in l]; F = [f]
     # les couleurs : des choix entre deux ou quatre images, et le tableau peau x cheveux
     f = Feuille(400); F.append(f); ch = D['couleurs'] = []

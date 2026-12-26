@@ -10,7 +10,7 @@ POILS = {'brun': 'brun', 'châtain': T.CHATAIN, 'roux': 'roux', 'blond': 'blond'
 TON = {n: hx((R.POIL.get(c) or c).split()[0]) for n, c in POILS.items()}
 TISSUS = {'vert': '009e12 007f0e', 'or': T.OR_, 'violet': '9611a9 560a5f', 'cyan': T.CYAN, 'rouge': T.ROUGE, 'bleu': '2f62d8 1c3c94', 'écru': 'e8dcc0 b4a284', 'brun': '6a3c1c 4a2810'}
 ROYAUME = {'plaines': ('vert', 'or'), 'port': ('violet', 'cyan'), 'montagnes': ('rouge', 'bleu'), 'hors': ('écru', 'brun')}
-METAL = {'or': {}, 'argent': {'G': 'eef2f8', 'g': '8c96a8', 'L': 'eef2f8', 'e': '5a6272'}}
+METAL = {'or': {}, 'argent': {'G': 'eef2f8', 'g': '8c96a8'}}
 # la couleur d'une marque sur la peau, quatre façons
 MARQUES = {'rouge': lambda p: 'c4583c', 'rosée': lambda p: mix(PEAUX[p], (190, 30, 40), .45), 'sombre': lambda p: mix(PEAUX[p], (70, 10, 10), .38), 'pâle': lambda p: mix(PEAUX[p], (255, 240, 232), .55)}
 ACCESSOIRES = {'bandeau': 'Bandeau', 'foulard': 'Foulard', 'fichu': 'Fichu', 'serre-tête': 'Serre-tête', 'ruban': 'Ruban', 'fleur': 'Fleur', "boucles d'oreilles": 'Boucles d\'oreilles', 'lunettes': 'Lunettes', 'cache-œil': 'Cache-œil',
@@ -20,7 +20,7 @@ def ecart(a, b):
     """la distance entre deux couleurs, comme l'œil la voit à peu près"""
     r = (a[0]+b[0])/2; return ((2+r/256)*(a[0]-b[0])**2+4*(a[1]-b[1])**2+(2+(255-r)/256)*(a[2]-b[2])**2)**.5/3*1.7
 # par élimination : tout est permis, sauf ce qui se confond avec le fond. RETIRES : ce qu'on ne met plus à personne (en attente ou refusé)
-RETIRES = {'lunettes', 'foulard', 'fichu'}; COUPES_ATTENTE = {'F9'}
+RETIRES = {'foulard', 'fichu'}; COUPES_ATTENTE = set()
 def marques(o, peau): return [m for m, c in MARQUES.items() if ecart(hx(c(peau)), PEAUX[peau]) >= 58]
 def tissus(royaume, poil): return [c for c in ROYAUME[royaume] if ecart(hx(TISSUS[c].split()[0]), TON[poil]) >= 60]
 def metaux(poil): return {'blond': ['argent'], 'gris': ['or']}.get(poil, ['or', 'argent'])
@@ -55,4 +55,5 @@ def refus(o, coupe):
     if o == "boucles d'oreilles": return 'les cheveux couvrent les oreilles' if face[0] >= 2 or h > .5*t else ''
     if o == 'cache-œil': return 'l\'autre œil est déjà caché' if coupe in ('F1c',) else ''
     if o in R.MARQUES: return 'les cheveux la cachent' if t < .62*sum(_pose(o, 'N7b', d)[2] for d in ('S', 'SE', 'SO', 'E', 'O')) or face[2] < .62*_pose(o, 'N7b', 'S')[2] else ''
+    if coupe in ('H6a', 'H6b', 'couronne', 'arriere', 'crete'): return ''                     # rien que des sourcils sous la monture
     return 'une mèche passe derrière' if face[0]/max(1, face[2]) > .3 else ''

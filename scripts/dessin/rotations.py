@@ -28,7 +28,6 @@ COUCHES = {
  'queue': {'SE': [('d', 9, 0, '.ccc cccc ccc. ccc. ccc. cc.. cc.. .c..')], 'E': [('d', 9, -1, '..ccc ccccc cccc. ccc.. ccc.. ccc.. .cc.. .cc.. .c...')], 'NE': [('f', 9, 3, '.ccc. ccccc ccccc ccccc cccc. cccc. cccc. cccc. ccc.. .cc..')], 'N': [('f', 9, 6, '.ccc. ccccc ccccc ccccc .ccc. .ccc. .ccc. .ccc. .ccc. ..c..')]},
  'N2': {'SE': [('d', 17, 1, 'cc cc aa cc .c')], 'E': [('d', 17, 1, 'cc cc aa cc cc .c')], 'NE': [('f', 18, 5, 'ccc ccc aaa ccc .c.')], 'N': [('f', 18, 7, 'ccc ccc aaa ccc .c.')]},
  'N6': {'SE': [('d', 7, 11, 'ccc ccc .c.'), ('f', 6, 3, '.cc. cccc cccc .cc.')], 'E': [('f', 6, 5, '.ccc. ccccc ccccc .ccc.')], 'NE': [('d', 7, 3, 'ccc ccc .c.'), ('f', 6, 10, '.cc. cccc cccc .cc.')], 'N': [('f', 6, 2, 'ccc cccc .ccc'), ('f', 6, 11, '.ccc cccc ccc.')]},
- 'couettes': {'SE': [('d', 11, 0, '.cca ccca ccc. ccc. .cc.'), ('d', 12, 14, 'cc cc cc c.')], 'E': [('f', 11, 4, '.aa. cccc cccc cccc .cc. .cc.')], 'NE': [('d', 11, 13, 'acc. accc .ccc .ccc .cc.'), ('d', 12, 1, 'cc cc cc .c')], 'N': [('d', 11, 0, '.cca ccca ccc. ccc. .cc.'), ('d', 11, 13, 'acc. accc .ccc .ccc .cc.')]},
  'F4a': {'SE': [('f', 17, 3, 'cc cc cc aa cc'), ('d', 18, 14, 'c c a c')], 'E': [('f', 16, 5, 'cc cc cc cc aa cc')], 'NE': [('d', 18, 13, 'cc cc aa cc'), ('d', 18, 2, 'cc cc aa')], 'N': [('d', 18, 1, 'cc cc aa cc'), ('d', 18, 14, 'cc cc aa cc')]},
  'crete': {'SE': [('l', 6, 7, 'cccc ccccc ccccc ccccc ccccc ccccc ccccc .cccc .ccc.')], 'E': [('l', 6, 3, '...ccccccc. .cccccccccc ccccccccccc ccccccccccc ccccccccccc cccc....... ccc........ ccc........ cc......... cc......... cc.........')],
            'NE': [('l', 6, 5, 'cccc. '+R('ccccc', 11)+' .ccc.')], 'N': [('l', 6, 6, 'ccccc '+R('ccccc', 11)+' .ccc.')]},
@@ -58,7 +57,7 @@ JOUES = {
  'trois jours': {'SE': T.T(17, '...zz........y...  ...zzyy.yyy.yy...  ....zyyypnpyy....'), 'E': T.T(16, '......zz.........  .....zzy.........  .....zzyyy.yyy...  .....zyyyyyn.....')},
 }
 PLIS = {'SE': {(4, 13), (4, 14), (5, 15), (5, 16), (5, 17), (6, 18)}, 'E': {(5, 12), (6, 13), (6, 14), (7, 15), (7, 16), (7, 17), (4, 16), (5, 17), (5, 18)}, 'NE': {(5, 13), (5, 14), (6, 15), (6, 16), (6, 17), (9, 14), (9, 15), (8, 16), (8, 17), (7, 18)}, 'N': {(5, 13), (5, 14), (6, 15), (6, 16), (7, 17), (7, 18), (11, 13), (11, 14), (10, 15), (10, 16), (9, 17), (9, 18)}}      # les plis du fichu descendent vers le nœud
-COUPE_NET = {**dict.fromkeys(('F3', 'F3b'), lambda c, y: y < 10), **dict.fromkeys(('F1b', 'N7c'), lambda c, y: c > 13 or y > 17), 'chignon_h': lambda c, y: y < 10, 'pics': lambda c, y: y < 10 or not 3 <= c <= 13, 'epi': lambda c, y: y < 10, 'queue': lambda c, y: c > 13 or y < 10, 'N2': lambda c, y: y > 17, 'N6': lambda c, y: y < 10, 'couettes': lambda c, y: not 3 <= c <= 13, 'F4a': lambda c, y: y > 17, 'crete': lambda c, y: True}
+COUPE_NET = {**dict.fromkeys(('F3', 'F3b'), lambda c, y: y < 10), **dict.fromkeys(('F1b', 'N7c'), lambda c, y: c > 13 or y > 17), 'chignon_h': lambda c, y: y < 10, 'pics': lambda c, y: y < 10 or not 3 <= c <= 13, 'epi': lambda c, y: y < 10, 'queue': lambda c, y: c > 13 or y < 10, 'N2': lambda c, y: y > 17, 'N6': lambda c, y: y < 10, 'F4a': lambda c, y: y > 17, 'crete': lambda c, y: True}
 # les épis : chaque pic a sa place sur le crâne et tourne avec la tête ; ceux des tempes ont leur hauteur selon où ils poussent
 ANGLE = {'S': 0, 'SE': 45, 'E': 90, 'NE': 135, 'N': 180, 'NO': 225, 'O': 270, 'SO': 315}
 PICS = {'SE': '5b 9 12', 'E': '4 7b 11', 'NE': '4 7 10b', 'N': '5 9 12b', 'NO': '4b 7 11', 'O': '4 7 10b', 'SO': '5 9 12b', 'S': '4b 7 11'}      # les colonnes des pics (b : bas) : à chaque huitième de tour ils glissent un peu, l'un sort d'un côté, un autre arrive
@@ -259,15 +258,11 @@ def _peindre(im, dir, coupe, poil='brun', peau='claire', barbe=None, objets=(), 
         for (c, y), k in haut_.items():
             if not (y < 18 and any(c in (x, x+1) for x in YEUX[v])): met(e(c), y, h[0 if e(c) > 9 else 1 if e(c) > 6 else 2] if k == 'c' else ton(e(c), y, k))
     for o in objets:
-        if o in ('fichu', 'foulard', 'bandeau'): continue
+        if o in ('fichu', 'foulard', 'bandeau', 'lunettes'): continue
         O = grille(T.OBJETS[o], {'A': 'a'}); O = retourne(O) if m else O
         if o == 'boucles d\'oreilles':
             for c in {'SE': (4,), 'E': (7,), 'NE': (12,), 'N': (2, 14)}[v]: met(e(c), 17, COUL['G']); met(e(c), 18, COUL['g'])
         elif o == 'serre-tête': matiere(o, {(e(c), y) for c, y in {'SE': [(c, 11) for c in range(3, 14)], 'E': [(8, y) for y in range(10, 15)], 'NE': [(12, 11), (13, 12), (13, 13)], 'N': []}[v]})
-        elif o == 'lunettes':
-            if v not in YEUX: continue
-            S = {(e(x+i), y) for x in YEUX[v] for i, y in ((0, 15), (1, 15), (-1, 16), (2, 16), (-1, 17), (2, 17), (0, 18), (1, 18))}; [met(c, y, COUL['L' if y == 15 and (c+1, y) not in S or y == 16 and (c+1, y) not in S else 'e' if y > 16 and (c-1, y) not in S else 'g']) for c, y in S]
-            [met(e(c), 16, COUL['e' if e(c) < 5 else 'g']) for c in (range(5, 9) if v == 'E' else (5,))]
         elif o in ('fleur', 'ruban'):                                                           # à la gauche de la personne : loin dans une vue, près dans son reflet
             cx = {'SE': (13, 4), 'E': (None, 6), 'N': (4, 4), 'NE': (4, 12)}[v][m] if o == 'fleur' else {'SE': (11, 5), 'E': (9, 6), 'N': (5, 5), 'NE': (5, 11)}[v][m]
             if cx is None: continue
@@ -280,28 +275,105 @@ def _peindre(im, dir, coupe, poil='brun', peau='claire', barbe=None, objets=(), 
                     k = O.get((COL[v](c, y) if y < 20 else c, y))
                     if k and dedans(v, c, y) and not (v == 'E' and c == 8) and peau_(e(c), y): met(e(c), y, COUL[k] if k == 'r' else ton(e(c), y, k))      # r : la peau rougie (une cicatrice, des taches), pas des cheveux rasés
     return im
+# les lunettes de corne : une monture autour de chaque œil, le pont sur le nez, les branches jusqu'aux oreilles
+MONTURE = {15: '.oO.', 16: 'o..O', 17: 'o..O', 18: '.oo.'}; CORNE = {'o': '3c2414', 'O': '6a4424'}
+BRANCHES = {'S': (3, 8, 13), 'SE': (3, 4, 5), 'E': (6, 7, 8, 13), 'NE': (12, 13), 'N': ()}
+def lunettes(im, dir, place, peau):
+    m = dir in L.VERS; v = L.VERS.get(dir, dir); p = im.load(); a = [hx(c) for c in PEAU.get(peau, peau).split()]; o = lambda c, y: (8+(16-c if m else c)+place[0], y+place[1])
+    for c in BRANCHES[v]:
+        if v != 'NE' or p[o(c, 16)] in a: p[o(c, 16)] = hx(CORNE['o'])
+    for x in {'S': (5, 10), **YEUX}.get(v, ()):
+        for y, r in MONTURE.items():
+            for i, k in enumerate(r):
+                if k != '.': p[o(x-1+(3-i if m else i), y)] = hx(CORNE[k])
 def peindre(im, dir, coupe, poil='brun', peau='claire', barbe=None, place=(0, 0), **k):
     """la tête, dessinée à part puis posée sur le corps ; ses cheveux refaits par mèches si elle est dans DOUX"""
     t = _peindre(Image.new('RGBA', im.size), dir, coupe, poil=poil, peau=peau, barbe=barbe, place=place, **k)
     if coupe in DOUX or barbe in DOUX:
         a, h = ([hx(c) for c in (d[n] if n in d else n).split()] for d, n in ((PEAU, peau), (POIL, poil))); mix = lambda f: tuple(round(a[0][i]*(1-f)+h[2][i]*f) for i in range(3))+(255,)
         douce(t, h, [mix(.4), mix(.6)], place)
+    if 'lunettes' in k.get('objets', ()): lunettes(t, dir, place, peau)
     im.alpha_composite(t); return im
 def habille(dir, pas=0, marche=None, habit='6a5a4c 4a3c32 2a201a', **k):
     """un habitant : le corps en habit uni, et sa tête"""
     L.rendu('A'); L.TONS['main'] = T.MAINS[k.get('peau', 'claire')]; L.TONS['habit'] = [hx(c) for c in habit.split()]
     im = L.perso('2', dir, pas, marche, nu=True); return peindre(im, dir, place=L.DERNIER['tete'], **k)
+# les coiffures attachées, dessinées en partant du dos
+def attachees():
+    MIR = lambda s: ' '.join(r[::-1] for r in s.split())
+    SOMBRE = str.maketrans('HM', 'MD')
+    def natte(c, y, k='j'):
+        """une natte couchée, trois rangs de haut : des brins en biais, séparés d'un trait sombre ; plus sombre à gauche"""
+        t = ('HMj', 'HHj', 'jHM')[y % 3][(c+y//3) % 3]
+        if c < 6: t = {'H': 'M', 'M': 'j'}.get(t, t)
+        return k if t == 'j' else t
+    def rang(y, a=3, b=13, k='j'): return ''.join(natte(c, y, k) if a <= c <= b else '.' for c in range(17))
+    def face(base, *couches):
+        """la vue de face : la tête, et des pièces derrière elle (d) ou devant (f), cernées de noir"""
+        g = {(i+8-len(r)//2, y): k for y, r in base.items() for i, k in enumerate(r) if k != '.'}
+        for s, y0, x0, r in couches:
+            P = {(x0+i, y0+j): k for j, l in enumerate(r.split()) for i, k in enumerate(l) if k != '.'}
+            if s == 'd': P = {q: k for q, k in P.items() if q not in g}
+            for (c, y) in list(P):
+                for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    q = (c+i, y+j)
+                    if q not in P and (s == 'f' or q not in g): g[q] = '#'
+            g.update(P)
+        ys = [y for _, y in g]; return {y: ''.join(g.get((c, y), '.') for c in range(-4, 21)) for y in range(min(ys), max(ys)+1)}
+    def coupe(nom, base, avant=(), couches=None, retouche=None, net=None, doux=False):
+        T.COUPES[nom] = face(base, *avant); COUCHES[nom] = couches or {}; RETOUCHE[nom] = retouche or {}
+        if net: COUPE_NET[nom] = net
+        if doux: DOUX.add(nom)
+    G = lambda y, s: {y+i: r for i, r in enumerate(s.split())}
+    hors = lambda c, y: not 3 <= c <= 13 or y < 10
+    # --- F10 : des nattes roulées sur les oreilles
+    B3 = G(9, '.....#######..... ...##MHHDHHH##... ..#DMMHHDHHHHH#.. ..#DMMHDsDHHHH#.. ..#DMMDsppDHHH#.. ..#DMDsppppsHH#.. ..#DDsppppppsM#.. ...D.........M...')
+    ROND = '.HHH. HMjjH HjHMj HMjjM .MMM.'; RONDg = '.MMM. MjjjM MjMjj jMjjj .jjj.'
+    D_ = lambda s: s.replace('j', 'D')
+    coupe('F10', B3, [('d', 13, -1, D_(RONDg)), ('d', 13, 13, D_(ROND))], {'SE': [('f', 13, 1, RONDg), ('d', 13, 13, '.HH. HjjH HjHM MjjM .MM.')], 'E': [('f', 13, 4, ROND)], 'NE': [('f', 13, 11, ROND), ('d', 13, 0, '.MM. MjjM MjMj jjMj .jj.')], 'N': [('d', 13, -1, RONDg), ('d', 13, 13, ROND)]}, net=hors)
+    # --- F9 : les couettes. De dos : une raie, chaque moitié tirée vers son élastique, la nuque dégagée
+    F = G(9, '.....#######..... ...##MMHDHHH##... ..#DMMHHDHHHHH#.. ..#DMHHMDHHHHH#.. ..#DMMMDsHHHHM#.. ..#DMMDsppHHMM#.. ..#DMsppppppMM#.. ...D.........M...')
+    def eclaire(rangs, raie):
+        """la même vue en reflet : la lumière reste à droite de l'écran, les deux moitiés échangent leurs tons"""
+        a, b = str.maketrans('MjH', 'HMH'), str.maketrans('HM', 'Mj'); return {y: r[:raie].translate(a)+r[raie]+r[raie+1:].translate(b) for y, r in rangs.items()}
+    HN = G(10, '.....MMMjHHH..... ...MMMMMjHHHHH... ...jMMMMjHHHHM... ...MjMMMjHHHMH... ...MMjMMjHHMHH... ...jMMjMjHMHHM... ...MjMMjjMHHMM... ...njMMnpnHMMn... ...nnnpppppppn... ....npppppppp....')
+    HNE = G(10, '.....MjHHHHH..... ...MMMjHHHHHHH... ...jMMjHHHHHHM... ...MjMjHHHHHMH... ...MMjjHHHHMHH... ...jMMjHHHMHHM... ...MjMjHHMHHMp... ...njMnnMHHMnp... ...nnnppppppp.... ....nppppppp.....')
+    HE = G(11, '.......jcc....... ......j..jc...... ...j.jc...jc..... ....jc.j...jc.... ...jc...j........ ....jccc......... ...nnjcc......... ...nnnn..........')
+    HAUT = {'N': HN, 'NE!': HNE, 'NE*': eclaire(HNE, 6), 'E': HE}
+    def queue(l, sens=1):
+        """une couette qui jaillit de l'élastique, s'arrondit et tombe en pointe ; ses mèches suivent la courbe"""
+        r = {'d': '.HHM aHHHM aHMHH .HMHM ..HMM ..MHM ..HM. ..Mj. ...j.', 'g': '.MMj aMMMj ajMMM .jMMj ..jMj ..jMj ..jj. ..jj. ...j.'}[l]; r = ' '.join(x.ljust(5, '.') for x in r.split()); return r if sens > 0 else MIR(r)
+    DV = lambda s: s.replace('j', 'D')
+    coupe('F9a', F, [('d', 9, -2, DV(queue('g', -1))), ('d', 9, 14, DV(queue('d')))], {
+     'SE': [('d', 9, -1, MIR('.ccc. acccc acccc .cccc ..ccc ..ccc ..cc. ...c.')), ('d', 10, 14, 'acc .cc .cc .c.')],
+     'E': [('f', 9, 1, '...cc.. .cccca. ccccca. cccc... cccc... .ccc... .ccc... ..cc... ..c....')],
+     'NE': [('d', 10, 0, '.cca ccca ccc. .cc. .c..'), ('f', 10, 11, 'aa.... cccc. acccc .cccc ..ccc ..ccc ..cc. ...c.')],
+     'N': [('d', 9, -2, queue('g', -1)), ('d', 9, 14, queue('d'))]}, HAUT, net=hors)
+    BN = G(10, '.....MMMjHHH..... ...MMMMMjHHHHH... ...MMMMjjHHHHH... ...MMMjMjHMHHH... ...MMjMMjHHMHH... ...jMjMMjHHMHM... ...jjMMjnMHHMM... ...jjMjnpnHHMM... ...njjnpppnMMn... ....nnppppppn....')
+    BNE = G(10, '.....MjHHHHH..... ...MMMjHHHHHHH... ...MMjjHHHHHHH... ...MjMjHMHHHHH... ...jMMjHHMHHHH... ...jMMjHHHMHHM... ...jMjjMHHHMHp... ...jjnnnMHHMMp... ...njnppnMMMn.... ....nppppnnn.....')
+    coupe('F9b', F, [('f', 17, 0, '.aa. .MM. MMMD DMMD DMD. .DD. ..D.'), ('f', 17, 13, '.AA. .HH. MHHH MHHM .HHM .HM. .M..')], {
+     'SE': [('f', 17, 2, '.aa. .cc. cccc cccc ccc. .cc. ..c.'), ('d', 17, 13, 'aa. .cc ccc .cc .c.')],
+     'E': [('f', 17, 4, '.aa. .cc. cccc cccc cccc .cc. .c..')],
+     'NE': [('f', 17, 10, '.aa. .cc. cccc cccc .ccc .cc. .c..'), ('d', 17, 1, '.aa .cc ccc cc. .c.')],
+     'N': [('f', 17, 1, '.aa. .cc. cccc cccc ccc. .cc. ..c.'), ('f', 17, 12, '.aa. .cc. cccc cccc .ccc .cc. .c..')]},
+     {'N': BN, 'NE!': BNE, 'NE*': eclaire(BNE, 6)}, net=lambda c, y: not 3 <= c <= 13 or y > 19)
+    # --- F4a, les tresses : le même dos ; la tresse proche passe devant, celle du fond derrière la tête
+    TG, TD = 'Mj jM Mj jM aa .j', 'HM MH HM MH aa H.'
+    COUCHES['F4a'].pop('NE'); COUCHES['F4a'].update({'NE!': [('f', 17, 12, TD), ('d', 17, 1, 'MM jM Mj jM')], 'NE*': [('f', 17, 12, 'jM Mj jM Mj aa j.'), ('d', 17, 1, 'HH HM MH HM')], 'N': [('f', 17, 2, TG), ('f', 17, 13, TD)]})
+    RETOUCHE['F4a'] = {'N': BN, 'NE!': BNE, 'NE*': eclaire(BNE, 6)}
+attachees()
 C_ = T.CHATAIN; t = T
 GENS = [('H1 bol', dict(coupe='bol')), ('H2 court', dict(coupe='court', poil='noir', peau='mate', yeux='marron', habit=t.bleu)), ('H3 mèche', dict(coupe='meche', poil='blond', habit=t.mousse)), ('H4 en pics', dict(coupe='pics', poil='roux', habit=t.brun)), ('H5a dans le cou', dict(coupe='H5a', poil='noir', habit=t.prune)), ('H5b derrière', dict(coupe='H5b', poil=C_, habit=t.bleu)),
  ('H6a chauve', dict(coupe='H6a', poil='noir', peau='foncée', yeux='marron', habit=t.ocre)), ('H6b rasé', dict(coupe='H6b', poil='noir', habit=t.gris)), ('H7 crête', dict(coupe='crete', poil='roux', peau='rose', habit=t.gris)), ('H8 chignon', dict(coupe='chignon_h', poil=C_, peau='mate', habit=t.bleu)), ('H9 dégarni', dict(coupe='couronne', habit=t.mousse)), ('H10 en arrière', dict(coupe='arriere', poil='noir', habit=t.prune)),
  ('H11 frisé', dict(coupe='frise', poil='noir', peau='foncée', yeux='marron', habit=t.ocre)), ('H12 épi', dict(coupe='epi', poil='roux', habit=t.bleu)), ('N1 bouclé', dict(coupe='N1', peau='mate', yeux='marron', habit=t.mousse)), ('N2 catogan', dict(coupe='N2', poil='noir', yeux='gris', habit=t.bleu)), ('N3 raie', dict(coupe='N3', poil='blond', habit=t.brun)), ('N4 banane', dict(coupe='N4', poil='noir', peau='rose', habit=t.ocre)),
  ('F1a épaules', dict(coupe='F1a', poil='roux', habit=t.mousse)), ('F1b carré penché', dict(coupe='F1b', yeux='marron', habit=t.ocre)), ('F1c mèche sur l\'œil', dict(coupe='F1c', yeux='marron', habit=t.ocre)), ('F2 queue', dict(coupe='queue', poil='blond', habit=t.bleu)), ('F3a chignon', dict(coupe='F3', habit=t.prune)), ('F3b et lâchés', dict(coupe='F3b', habit=t.prune)), ('F4a tresses', dict(coupe='F4a', poil='noir', peau='mate', yeux='marron', habit=t.ocre)), ('F4b couronne', dict(coupe='F4b', poil='blond', habit=t.prune)),
- ('F5a plongeant', dict(coupe='F5a', poil='noir', habit=t.gris)), ('F5b ondulé', dict(coupe='F5b', poil='roux', yeux='vert', habit=t.mousse)), ('F6 boucles', dict(coupe='boucles', peau='foncée', yeux='marron', habit=t.ocre)), ('F7 garçonne', dict(coupe='garconne', poil=C_, peau='rose', habit=t.brun)), ('F8 tresse', dict(coupe='F8', poil='blond', accent=t.CYAN, habit=t.prune)), ('F9 couettes', dict(coupe='couettes', habit=t.gris)),
+ ('F5a plongeant', dict(coupe='F5a', poil='noir', habit=t.gris)), ('F5b ondulé', dict(coupe='F5b', poil='roux', yeux='vert', habit=t.mousse)), ('F6 boucles', dict(coupe='boucles', peau='foncée', yeux='marron', habit=t.ocre)), ('F7 garçonne', dict(coupe='garconne', poil=C_, peau='rose', habit=t.brun)), ('F8 tresse', dict(coupe='F8', poil='blond', accent=t.CYAN, habit=t.prune)), ('F9a couettes hautes', dict(coupe='F9a', habit=t.gris)), ('F9b couettes basses', dict(coupe='F9b', poil='roux', habit=t.gris)), ('F10 nattes roulées', dict(coupe='F10', poil='blond', habit=t.mousse)),
  ('N5 dreads', dict(coupe='N5', peau='foncée', yeux='marron', habit=t.gris)), ('N6 macarons', dict(coupe='N6', poil='roux', yeux='vert', habit=t.bleu)), ('N7a un côté rasé', dict(coupe='N7', poil='blond', habit=t.prune)), ('N7b côtés rasés', dict(coupe='N7b', poil='blond', habit=t.prune)), ('N7c rasé et long', dict(coupe='N7c', poil='blond', habit=t.prune)), ('N8 nattes', dict(coupe='N8', poil='noir', peau='foncée', yeux='marron', habit=t.mousse))]
 OBJETS = [('B1 courte', dict(coupe='court', barbe='courte')), ('B2 pleine', dict(coupe='court', poil='roux', barbe='pleine', habit=t.mousse)), ('B4a moustache', dict(coupe='meche', poil=C_, barbe='B4a', yeux='vert', habit=t.prune)), ('B4b tombante', dict(coupe='court', poil='roux', barbe='B4b', yeux='vert', habit=t.mousse)),
  ('B5a bouc', dict(coupe='court', barbe='B5a', habit=t.gris)), ('B5c collier', dict(coupe='court', barbe='B5c', habit=t.gris)), ('B5b pointu', dict(coupe='N3', barbe='B5b', habit=t.bleu)), ('B6a pattes', dict(coupe='arriere', barbe='B6a', habit=t.ocre)), ('B6b côtelettes', dict(coupe='arriere', barbe='B6b', habit=t.ocre)), ('B6c et moustache', dict(coupe='arriere', barbe='B6c', habit=t.ocre)), ('B7 trois jours', dict(coupe='pics', poil='noir', barbe='trois jours', yeux='gris', habit=t.brun)), ('A1 bandeau', dict(coupe='bol', poil='noir', peau='mate', objets=['bandeau'], habit=t.brun)), ('A2 cache-œil', dict(coupe='H5a', objets=['cache-œil'], habit=t.gris)),
  ('A3 boucles', dict(coupe='garconne', poil='noir', peau='foncée', yeux='marron', objets=['boucles d\'oreilles'], habit=t.prune)), ('A4 lunettes', dict(coupe='meche', poil='gris', objets=['lunettes'], habit=t.bleu)), ('A5 cicatrice', dict(coupe='court', poil='blond', peau='rose', objets=['cicatrice'], habit=t.brun)), ('A6 fleur', dict(coupe='F1a', objets=['fleur'], habit=t.mousse)), ('A7 fichu', dict(coupe='bol', peau='rose', objets=['fichu'], habit=t.ocre)), ('A9a bande', dict(coupe='crete', poil='noir', objets=['A9a'], habit=t.gris)),
  ('A9b griffes', dict(coupe='pics', objets=['A9b'], yeux='gris', habit=t.brun)), ('A9c trait', dict(coupe='H6a', poil='noir', peau='rose', objets=['A9c'], habit=t.gris)), ('A10 rousseur', dict(coupe='garconne', poil='roux', objets=['rousseur'], yeux='vert', habit=t.mousse)), ('A11 ruban', dict(coupe='queue', poil='roux', objets=['ruban'], accent=t.CYAN, habit=t.bleu)), ('A14 foulard', dict(coupe='F1b', poil='noir', peau='mate', objets=['foulard'], habit=t.ocre)), ('A15 serre-tête', dict(coupe='F1a', poil='blond', objets=['serre-tête'], habit=t.gris))]
+OBJETS = [g for g in OBJETS if g[0].split()[0] not in ('A7', 'A14')]      # fichu et foulard retirés : ils cachent les cheveux, donc la personne
 def planche(nom, gens, colonnes=3, Z=4):
     CW, CH, G, TI = 24, 36, 30, 6; n = -(-len(gens)//colonnes); W, H = (G+CW*8)*colonnes, TI+CH*n; o = Image.new('RGBA', (W, H), hx('5a8a3c')); g = ImageDraw.Draw(o); g.rectangle((0, 0, W, TI-1), fill=hx('16240f'))
     for i, (_, k) in enumerate(gens):

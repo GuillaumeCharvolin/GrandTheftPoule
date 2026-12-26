@@ -29,7 +29,7 @@ COUPES = {
  'couronne': T(13, '..#M.........H#..  .#MM.........HH#.  .#DM.HH...HH.HH#.  .#DM.........HH#.  .#DM.........HM#.  ..#D.........M#..'),
  'arriere': T(9, HAUT+'..#DMsssssssHH#..  ..#Ms.......sH#..  ..#M.........H#..  ..#D.MM...HH.H#..  ...D.........M...'),
  'frise': T(8, '.....##.##.##....  ....#MM#HH#HH#...  ...#MMHMHHHMHH#..  ..#DMDMMHHMHHH#..  .#DMMMDMHHHHMHH#.  .#DDMsMssHssHHH#.  .#DMDs.....sMHH#.  .#DDs.......sHM#.  ..#D.........M#..  ..#D.........M#..'),
- 'couettes': T(9, '......#######......  ....##MHHHHHH##....  .###DMMHHHHHHHH###.  #MMaDMMMHHHHHHHAHH#  #DM#DMMMMHHHHHH#HH#  #DM#DDMMMMHHHHH#HH#  #DD#DDDMMMMMMMM#MH#  .##.Ds..sss..sM.##.  ....D.........D....'),
+
 }
 COUPES.update({
  'F1b': T(9, '.....#######.....  ...##MHHHHHH##...  ..#DMMHHHHHHHH#..  ..#DMMHHHHHHHH#..  ..#DMMHHHMMHHH#..  ..#DMMHMMssHHH#..  ..#DDMMsppppHH#..  ..#D........HHH#.  ...D........HHH#.  ...D........HHH#.  ............MHH#.  ............MHH#.  ...........#MHH#.  ............#M#..  .............#...'),
@@ -68,7 +68,7 @@ BARBES = {
 OBJETS = {
  'bandeau': T(13, '..#aaaaAAAAAAA##.  ..#aaaaaaaaaaaAA#  ..............#aA#  ...............#.'.replace('..............#aA#', '..............#A#').replace('  ...............#.', '  ...............#.')),
  'cache-œil': T(15, '...KKKKKKKKKKK...  ....KKKK.........  ....KKKK.........  .....KK..........'), 'boucles d\'oreilles': T(17, '..G...........G..  ..g...........g..'),
- 'lunettes': T(15, '.....gL...gL.....  ....g..gLg..L....  ....e..g.e..g....  .....eg...eg.....'), 'cicatrice': T(14, '............r....  ...........r.....  .................  .................  ..........r......  .........r.......'),
+ 'lunettes': {}, 'cicatrice': T(14, '............r....  ...........r.....  .................  .................  ..........r......  .........r.......'),
  'fleur': T(9, '............F....  ...........FGF...  ............F....'), 'fichu': FICHU,
  'peinture': T(18, '....aaa...AAA....  .....a.....A.....'), 'ruban': T(8, '.........##.##...  ........#AA#AA#..  ........#aAaAA#..  .........##.##...'),
  'rousseur': T(18, '.....r.r..r.r....'),

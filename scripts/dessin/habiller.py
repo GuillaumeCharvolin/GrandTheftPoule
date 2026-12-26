@@ -6,7 +6,8 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 from pieces import hx
 import lambda_ as L, siens
-ROYAUME = {'plaines': 'd42a1c a01410 5c0808', 'port': '20b4a8 107c78 084a4c', 'montagnes': '6a5cc8 463c94 261e58', 'hors': '6a5a4c 4a3c32 2a201a'}
+ROYAUME = {'plaines': '009e12 007f0e 005409', 'port': '6a5cc8 463c94 261e58', 'montagnes': 'd42a1c a01410 5c0808', 'hors': '6a5a4c 4a3c32 2a201a'}   # les couleurs de l'utilisateur (26/12)
+ACCENT = {'plaines': 'ffdc30 f0a008', 'port': '2eea83 25bc69', 'montagnes': '0046b7 002f7c'}
 POIL = {'brun': '7a4420 54290f 321607', 'roux': 'e87424 b04c10 6c2806', 'blond': 'f0c858 c49434 80581c', 'noir': '4c4650 322c38 1a161e', 'gris': 'dcdce0 acacb4 74747e'}
 PEAU = {'claire': 'ffcaa4 ffcaa4 eca680', 'rose': 'ffb888 ffb888 e89a6c', 'mate': 'c88858 c88858 a06438', 'foncée': '7c4a28 7c4a28 5a3218'}
 C = {k: hx(v) for k, v in {'#': '000000', 'P': 'f0d068', 'p': 'c89c38', 'q': '8c6820', 'T': 'f0e8d4', 't': 'cfc2a4', 'u': '9c8e72', 'G': 'ffd800', 'g': 'ffa800', 'M': 'dfe3e8', 'm': 'a4aab2', 'n': '6c727c', 'W': '9a6434', 'w': '6a4020', 'R': 'e02010', 'r': 'b80c04', 'd': '7c0402', 'V': '4c9428', 'v': '2f6a1a', 'e': '1a4410', 'K': '5a4a40', 'k': '3a2e28', 'Y': 'f8d840', 'O': 'c89018', 'N': '3c78c8', 'o': '244c8c', 'X': '8a5a30', 'x': '643e1e'}.items()}

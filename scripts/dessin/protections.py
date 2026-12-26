@@ -1,11 +1,11 @@
 """La place « équipement » (décidé, 26/12), à côté de la place « outils / armes » (ce qu'on tient en main) : ou bien des protections, ou bien un sac.
 Les protections : pas une armure complète, des pièces par-dessus la tenue (épaules, bras, gants, jambes et pieds), en trois niveaux dits par la matière ;
-au niveau 3, la deuxième couleur du royaume. Le torse n'est jamais touché : il dit le rôle. Les sacs : les trois du jeu (besace à rabat, sac, coffre de marchand).
+au niveau 3, la deuxième couleur du royaume. Le torse n'est jamais touché : il dit le rôle. Les sacs, trois niveaux : le sac, le coffre ferré, le grand coffre à tiroirs (sacs.py).
 python3 protections.py -> art/patrons/equipement-2.png et equipement-2-marche.gif ; vérifie le torse et les traits"""
 import sys; sys.dont_write_bytecode = True
 import json, os
 from PIL import Image, ImageDraw, ImageFont
-import lambda_ as L, tenues8 as U, equipement as Q, ile_tetes as I, rotations as R
+import lambda_ as L, tenues8 as U, ile_tetes as I, rotations as R
 from habiller import ACCENT
 hx = R.hx; N = (0, 0, 0, 255); F = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 gam = lambda s: [hx(c) for c in s.split()]
@@ -54,8 +54,7 @@ gens, tt = {x['id']: x for x in I.gens()}, json.load(open(I.FIC))
 def porte(me, royaume, dir, niv, sac=0, pas=0, marche=None, qui=None):
     qui = qui or next(i for i, x in sorted(gens.items(), key=lambda c: U.COURTES.index(tt[c[0]]['coupe']) if tt[c[0]]['coupe'] in U.COURTES else 99) if x['role'] == me and x['royaume'] == royaume)
     t = I.dessin(gens[qui], tt[qui]); sur = pose(niv, sac, royaume, dir, pas, marche)
-    if me != 'garde': im = U.habille(me, U.RETENUES.get(me, 0), royaume, dir, pas, marche, tete=t, sur=sur)
-    else: im = Q.garde(royaume, 0, dir, pas, marche, peau=t.get('peau', 'claire')); D = L.DERNIER; place = D['tete']; sur(im, dict(D['q']), D['v'], D['m'], D['yt']); im = R.peindre(im, dir, place=place, **t)
+    im = U.habille(me, U.RETENUES.get(me, 0), royaume, dir, pas, marche, tete=t, sur=sur)
     if sac: import sacs; L.rendu('A'); L.perso('2', dir, pas, marche, nu=True); D = L.DERNIER; sacs.pose(im, sac, dict(D['q']), D['v'], D['m'], D['yt'], True)
     return im
 def ecrit(im, txt, Z):
@@ -63,7 +62,7 @@ def ecrit(im, txt, Z):
     for x, y, s, c, f in txt: g.multiline_text((x*Z, y*Z), s, font=ImageFont.truetype(F, c), fill=f, anchor='mm', align='center')
     return im
 def planche():
-    CW, CH, GA, TI = 23, 36, 32, 9; col = [('rien', 0, 0), ('protections 1', 1, 0), ('protections 2', 2, 0), ('protections 3', 3, 0), ('besace', 0, 1), ('sac', 0, 2), ('coffre de marchand', 0, 3)]; qui = [('garde', 'plaines'), ('capitaine', 'port'), ('chevalier', 'montagnes'), ('fermier', 'plaines'), ('marchand', 'montagnes')]
+    CW, CH, GA, TI = 23, 36, 32, 9; col = [('rien', 0, 0), ('protections 1', 1, 0), ('protections 2', 2, 0), ('protections 3', 3, 0), ('sac', 0, 1), ('coffre ferré', 0, 2), ('grand coffre', 0, 3)]; qui = [('garde', 'plaines'), ('capitaine', 'port'), ('chevalier', 'montagnes'), ('fermier', 'plaines'), ('marchand', 'montagnes')]
     im = Image.new('RGBA', (GA+CW*7, TI+CH*5), hx('4f7c34')); g = ImageDraw.Draw(im); g.rectangle((0, 0, im.width, TI-1), fill=hx('16240f')); g.rectangle((0, 0, GA-1, im.height), fill=hx('16240f')); txt = [(GA+CW*(k+.5), TI/2, c[0], 14, '#ffd84a') for k, c in enumerate(col)]
     for j, (me, r) in enumerate(qui):
         txt.append((GA/2, TI+CH*(j+.5), me, 22, '#ffffff'))

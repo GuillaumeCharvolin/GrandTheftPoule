@@ -10,7 +10,7 @@ from tetes import MAINS
 from habiller import ROYAUME, ACCENT
 hx = R.hx; N = (0, 0, 0, 255)
 CHOIX = {'fermier': 2, 'journalier': 2, 'berger': 0, 'meunier': 0, 'mineur': 1, 'carrier': 1, 'bûcheron': 0, 'pêcheur': 0, 'marchand': 1, 'outilleur': 0, 'armurier': 0, 'tisserand': 0, 'tavernier': 5, 'herboriste': 15,
-         'roi': 1, 'intendant': 1, 'capitaine': 1, 'chevalier': 2, 'bandit': 2, 'chef de bande': 1}      # ses choix de face
+         'garde': 0, 'roi': 1, 'intendant': 1, 'capitaine': 1, 'chevalier': 2, 'bandit': 2, 'chef de bande': 1}      # ses choix de face
 # plus : des pixels posés par-dessus, {vue: (X, Y, lettres)} ; Y compte depuis le haut du torse, . laisse passer
 PAN = {'SE': [(1, 7, 'h'), (1, 8, 'hh'), (1, 9, 'qh')], 'SO': [(-2, 7, 'hh'), (-2, 8, 'hh'), (-2, 9, 'qh')], 'O': [(1, 7, 'hh#'), (0, 8, 'hh#'), (0, 9, 'qh#')], 'NO': [(2, 7, 'h#'), (1, 8, 'hh#'), (1, 9, 'qh#')]}      # le pan de la ceinture, sur la hanche gauche
 VARIANTES = {
@@ -80,6 +80,7 @@ VARIANTES.update({
   ('a', 'couture simple', dict(N='fffffff hhhhhhh hhhqhhh hhhqhhh hhhqhhh hhhqhhh hhhqhhh qhhqhhq', E='hhhhhff hhhhhhf hhhhhhy hhhhhhh hhhhhhY hhhhhhY hhhhhhY qhhhhhq')),
   ('b', 'broderie\nen or', dict(N='fffffff hyhhhyh hhyhyhh hhhyhhh hhhhhhh yyyyyyy hhhhhhh qhhqhhq', E='hhhhhff hhhhhhf hhhhhhy hhhhhhh hhhhhhY hhhhhhY hhhhhhY qhhhhhq')),
   ('c', 'dos de\nsoie foncée', dict(N='fffffff hqqqqqh hqqqqqh hqqqqqh hqqqqqh hhhyhhh hqqqqqh hqqqqqh', E='hhhhhff hhhhhhf hhhhhhy hhhhhhh hhhhhhY hhhhhhY hhhhhhY qhhhhhq'))],
+ 'garde': [('c', 'jupe de mailles', {'N': 'GgGgGgG ghhhhhg hhhhhhh hhhhhhh hhhhhhh ddddddd GgGgGgG gGgGgGg', 'E': 'GgGgGgG hhhhhhh hhhhhhh hhhhhhh hhhhhhh ddddddY GgGgGgG gGgGgGg'})],
  'capitaine': [
   ('a', 'grand col\nde couleur', dict(N='aaaaaaa hhhhhhh chhhhhc cccdccc cccdccc ddddddd cccdccc cccdccc', E='aaaaaah cccccch cccccch cccccch ccccccY ddddddY cccccch cccccch')),
   ('b', 'large bande\nde couleur', dict(N='aaaaaaa cchhhcc cchhhcc cchhhcc cchhhcc ddddddd cchhhcc cchhhcc', E='aaaaaah cccccch cccccch cccccch ccccccY ddddddY cccccch cccccch')),
@@ -123,10 +124,10 @@ VARIANTES.update({
 })
 RETENUES = {'fermier': 2, 'berger': 0, 'meunier': 0, 'journalier': 6, 'mineur': 0, 'carrier': 0, 'bûcheron': 2, 'pêcheur': 0,
             'tavernier': 0, 'marchand': 1, 'outilleur': 0, 'armurier': 1, 'tisserand': 0, 'herboriste': 1,
-            'roi': 2, 'intendant': 1, 'capitaine': 2, 'chevalier': 0, 'bandit': 1, 'chef de bande': 1}       # ses choix de dos (26/12)
+            'garde': 0, 'roi': 2, 'intendant': 1, 'capitaine': 2, 'chevalier': 0, 'bandit': 1, 'chef de bande': 1}       # ses choix de dos (26/12)
 def droite(v, m): return 0 if v == 'S' else 1 if v == 'N' or not m else 0      # quelle jambe est la droite du personnage
 def gauche(v, m, cote): return {'S': cote == 1, 'N': cote == 0, 'SE': (cote == 1) != m, 'E': m, 'NE': (cote == 0) != m}[v]      # est-ce son bras gauche ?
-MEMBRES = {}                                              # un métier dont les membres se lisent de haut en bas : (bras droit, bras gauche, jambe) (gardes.py)
+MEMBRES = {'garde': ('MMMMc', 'MMMMc', 'nnnkkkk')}       # un métier dont les membres se lisent de haut en bas : (bras droit, bras gauche, jambe)
 def membre(metier, z, v, m, rang=0):
     """les bras et les jambes, dans les vues autres que la face"""
     (nom, cote), X, Y, n, k = z; b = n-1-Y; vu = v not in ('N', 'NE')

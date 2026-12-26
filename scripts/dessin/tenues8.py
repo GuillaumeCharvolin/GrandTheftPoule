@@ -9,7 +9,7 @@ import lambda_ as L, rotations as R, ile_tetes as I, tenues as T
 from tetes import MAINS
 from habiller import ROYAUME, ACCENT
 hx = R.hx; N = (0, 0, 0, 255)
-CHOIX = {'fermier': 2, 'journalier': 2, 'berger': 0, 'meunier': 0, 'mineur': 1, 'carrier': 1, 'bûcheron': 0, 'pêcheur': 0, 'marchand': 1, 'outilleur': 0, 'armurier': 0, 'tisserand': 0}      # ses choix de face
+CHOIX = {'fermier': 2, 'journalier': 2, 'berger': 0, 'meunier': 0, 'mineur': 1, 'carrier': 1, 'bûcheron': 0, 'pêcheur': 0, 'marchand': 1, 'outilleur': 0, 'armurier': 0, 'tisserand': 0, 'tavernier': 5}      # ses choix de face
 # plus : des pixels posés par-dessus, {vue: (X, Y, lettres)} ; Y compte depuis le haut du torse, . laisse passer
 PAN = {'SE': [(1, 7, 'h'), (1, 8, 'hh'), (1, 9, 'qh')], 'SO': [(-2, 7, 'hh'), (-2, 8, 'hh'), (-2, 9, 'qh')], 'O': [(1, 7, 'hh#'), (0, 8, 'hh#'), (0, 9, 'qh#')], 'NO': [(2, 7, 'h#'), (1, 8, 'hh#'), (1, 9, 'qh#')]}      # le pan de la ceinture, sur la hanche gauche
 VARIANTES = {
@@ -65,12 +65,16 @@ VARIANTES.update({
   ('c', 'pièce de jute', dict(N='lllllll hhhhhhh lllllll hhhjjxh llljxjl hhhjjjh lllllll nnnnnnn', E='lllllll hhhhhhh lllllll hhhhhhh lllllll hhhhhhh lllllll nnnnnnn'))],
 })
 # lot 3 (26/12). JUPES : jusqu'où descend le vêtement sur les jambes (dernière rangée, comptée du haut du torse) ; de face et de biais : la grille ; 'jupe' : de dos et de profil
-JUPES = {'outilleur': 9, 'armurier': 10}
+JUPES = {'tavernier': 9, 'outilleur': 9, 'armurier': 10}
 DISSYM = {'tisserand'}                                    # deux moitiés différentes : elles restent du même côté du personnage quand il se tourne
 def lien(c): return {v: [(x, y, s.replace('h', c).replace('q', T.FONCE[c])) for x, y, s in l] for v, l in NOEUD.items()}
 OUT = 'hhhhhcc hhhhhcc hhhhccc hhhhccc hhhhccc ccccccc hhhcccc hhhcccc'; ARM = 'hhhhhnn hhhhhnn hhhhnnn hhhhnnn hhhhnnn ggggggg hhhnnnn hhhnnnn'
-TIS = dict(E='hhhhhhh hhhhhhh hhhhhhh ttttttt ttttttt ccccccc aaaaaaa aaaaaaa', O='aaaaaaa aaaaaaa aaaaaaa hhhhhhh hhhhhhh ccccccc hhhhhhh hhhhhhh')
+TAV = 'fhhhhhf hhhhhhY hhhhhhh hhhhhhY hhhhhhh hhhhhhY '; TIS = dict(E='hhhhhhh hhhhhhh hhhhhhh ttttttt ttttttt ccccccc aaaaaaa aaaaaaa', O='aaaaaaa aaaaaaa aaaaaaa hhhhhhh hhhhhhh ccccccc hhhhhhh hhhhhhh')
 VARIANTES.update({
+ 'tavernier': [
+  ('a', 'tablier tout\nautour', dict(N='fffffff hhhhhhh hhhqhhh hhhqhhh hhhqhhh hhyqyhh wwwwwww wwvwvww', E=TAV+'wwwwwww wwwwwww', jupe=dict(N='wwwwwww vvvvvvv', E='wwwwwww vvvvvvv'))),
+  ('b', 'tablier noué\ndans le dos', dict(N='fffffff hhhhhhh hhhqhhh hhhqhhh hhwhwhh wwwvwww hhwhwhh hwhhhwh', E=TAV+'hhhwwww hhhwwww', plus=lien('w'), jupe=dict(N='nnn#nnn nnn#nnn', E='nnnwwww nnnvvvv'))),
+  ('c', 'pans de veste', dict(N='fffffff hhhhhhh hyhhhyh hhhhhhh hyhhhyh aaaaaaa hhhqhhh hhhqhhh', E=TAV+'hhhwwww hhhwwww', jupe=dict(N='hhh#hhh qqq#qqq', E='hhhwwww qqqvvvv')))],
  'marchand': [
   ('a', 'couture simple', dict(N='fffffff hhhhhhh hhhqhhh hhhqhhh hhhqhhh ccccccc hahahah hahahah', E='ffffffh hhhhhhf hhhhhhY hhhhhhh hhhhhhY ccccccc hahahah hahahah')),
   ('b', 'rayures dans\nle dos', dict(N='fffffff hahahah hahahah hahahah hahahah ccccccc hahahah hahahah', E='ffffffh hhhhhhf ahhhhhY hhhhhhh ahhhhhY ccccccc hahahah hahahah')),
@@ -99,6 +103,7 @@ def membre(metier, z, v, m, rang=0):
         if metier == 'berger': return ('wvw'[(X+Y) % 3] if Y < 3 else 'h')
         if metier == 'meunier': return 'h' if b == 0 else 'f'
         if metier == 'mineur': return 'c' if b == 0 else 'h'
+        if metier == 'tavernier': return 'a' if b == 0 else 'h'
         if metier == 'marchand': return 'f' if b == 0 else 'h' if b == 1 else 'ah'[(rang+(Y == 0)) % 2]
         if metier == 'armurier': return 'c' if b == 0 else 'm'
         if metier == 'tisserand': return 'l' if b < 2 else 'a' if gauche(v, m, cote) else 'h'
@@ -106,7 +111,7 @@ def membre(metier, z, v, m, rang=0):
         if metier == 'bûcheron': return 'hq'[(rang+Y) % 2]
         if metier == 'pêcheur': return 'm' if b == 0 else 'lh'[Y % 2]
         return 'm' if b == 0 else 'u' if b == 1 else 'l'
-    if metier == 'marchand': return 'k' if b < 2 else 'n'
+    if metier in ('marchand', 'tavernier'): return 'k' if b < 2 else 'n'
     if metier == 'outilleur': return 'k' if b < 2 else 'b'
     if metier == 'armurier': return 'g' if b == 0 and rang == 2*cote else 'k' if b < 2 else 'b'
     if metier == 'tisserand': return 'k' if b < 2 else ('a' if cote == droite(v, m) else 't') if Y == 0 else 'b'

@@ -1,6 +1,6 @@
 """La place « équipement » (décidé, 26/12), à côté de la place « outils / armes » (ce qu'on tient en main) : ou bien des protections, ou bien un sac.
 Les protections : pas une armure complète, des pièces par-dessus la tenue (épaules, bras, gants, jambes et pieds), en trois niveaux dits par la matière ;
-au niveau 3, la deuxième couleur du royaume. Le torse n'est jamais touché : il dit le rôle. Les sacs : les trois du jeu (besace, sac, sac de marchand).
+au niveau 3, la deuxième couleur du royaume. Le torse n'est jamais touché : il dit le rôle. Les sacs : les trois du jeu (besace à rabat, sac, coffre de marchand).
 python3 protections.py -> art/patrons/equipement-2.png et equipement-2-marche.gif ; vérifie le torse et les traits"""
 import sys; sys.dont_write_bytecode = True
 import json, os
@@ -19,21 +19,25 @@ def met(p, mis, libre=False):
         for w in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)):
             if c != '#' and p[w][3] == 0: p[w] = N
 SANGLE = [hx('4a2a12'), hx('6a3e1c')]
+FACE = ('######', '#tlll#', '#tlll#', '#dyyd#', '#dttl#', '######'); PLAT = FACE[:3]+('#dddd#',)+FACE[4:]; MOYEN = ('#####', '#tll#', '#tll#', '#ddd#', '#dtl#', '#####'); BORD = ('####', '#tl#', '#tl#', '#dd#', '#dt#', '####')
+BESACE = {('S', False): (18, FACE), ('SE', True): (16, FACE), ('E', True): (13, FACE), ('NE', True): (10, PLAT), ('N', False): (9, MOYEN), ('NE', False): (11, BORD), ('SE', False): (18, BORD)}      # la boucle est devant : on ne la voit que de face, de face gauche et de gauche ; à droite, le corps cache tout
+LETTRES.update({k: hx(c) for k, c in dict(b='9c6c3c', c='74481f', e='c08c50', g='8c94a0', h='c4ccd6').items()})
 def besace(p, q, v, m, yt):
-    """une seule sacoche, devant, sur la hanche gauche : de dos et du côté droit, on ne la voit pas"""
-    x0, l = {('S', False): (1, ('dtl', 'dtl', 'dyl', 'ddt')), ('SE', False): (2, ('tl', 'tl', 'yl', 'dt')), ('SE', True): (-1, ('dtl', 'dtl', 'dyl', 'ddt')), ('E', True): (-3, ('dtl', 'dtl', 'dyl', 'ddt'))}.get((v, m), (0, ()))
-    devant = lambda x, y: q.get((x, y), (('', 0),))[0][0] in ('main', 'bras')
+    """un sac à rabat sur la hanche gauche : la même hauteur dans toutes les vues, plus ou moins large selon comme il se tourne ; la bandoulière va de l'épaule droite au sac"""
+    torse = {w for w, z in q.items() if z[0][0] == 'torse'}
+    if v != 'E':
+        g = -1 if v in ('N', 'NE') else 1; c = 16+{'S': 0, 'SE': 1, 'N': 0, 'NE': -1}[v]*(-1 if m else 1)
+        for j in range(6):
+            for w in ((c+g*(j-3), yt+j), (c+g*(j-3)+(g if j < 5 else 0), yt+j)):
+                if w in torse: p[w] = SANGLE[w[0] > 16]
+    x0, l = BESACE.get((v, m), (0, ()))
     for j, r in enumerate(l):
-        for i, c in enumerate('#'+r+'#'):
-            x, y = 16+x0+i-1, yt+5+j
-            if not devant(x, y) and (c != '#' or p[x, y][3]): p[x, y] = LETTRES[c]
-    for i in range(len(l[0]) if l else 0):
-        if not devant(16+x0+i, yt+9): p[16+x0+i, yt+9] = N
-    for j in range(len(l)):                               # le trait au dehors, s'il dépasse du corps
-        for x in (16+x0-1, 16+x0+len(l[0])):
-            if p[x, yt+5+j][3] == 0: p[x, yt+5+j] = N
-DOS = {2: (0, ('#dtttl#', '#dtttl#', '#ddddd#', '#dtytl#', '#dtttl#', '#######')), 3: (0, ('#dttttll#', '#dttttll#', '#ddddddd#', '#dttyttl#', '#dttttll#', '#########', '#urrrrrw#', '#uruururu'[:8]+'#', '#########'))}
-COTE = {2: ('tl', 'tl', 'dd', 'tl', 'tl'), 3: ('dtl', 'dtl', 'ddd', 'dtl', 'dtl', 'dtl', 'rrw', 'uur')}
+        for i, c in enumerate(r):
+            w = (x0+i, yt+5+j)
+            if w not in torse or len(r) == 6: p[w] = LETTRES[c]
+DOS = {2: (0, ('#dtttl#', '#dtttl#', '#ddddd#', '#dtytl#', '#dtttl#', '#######')),      # le sac ; le coffre en bois ferré du marchand (choisi, 26/12)
+       3: (-1, ('#########', '#hbbbeeh#', '#gcbbbbh#', '#########', '#gcbybbh#', '#gcbbbbh#', '#gccbbbh#', '#########'))}
+COTE = {2: (0, ('tl', 'tl', 'dd', 'tl', 'tl')), 3: (0, ('bbee', 'gbbh', '####', 'gbbh', 'gcbh', 'gcbh'))}
 def dos(p, q, v, m, yt, n):
     """un sac à dos : devant, on ne voit que les bretelles, au bord du torse ; de profil, un bloc derrière le trait du dos ; de dos, le sac entier"""
     y0, l = DOS[n]; a, b = {'S': (14, 18), 'SE': (13, 17) if m else (15, 19)}.get(v, (13, 19)); bras = {w for w, z in q.items() if z[0][0] in ('main', 'bras')}      # les bords du torse, fixes : en marche, un bras peut les cacher
@@ -41,7 +45,7 @@ def dos(p, q, v, m, yt, n):
         c = 16+(0 if v == 'N' or n == 3 else 1 if m else -1); w = len(l[0])//2
         met(p, {(c-w+i, yt+y0+j): k for j, r in enumerate(l) for i, k in enumerate(r) if q.get((c-w+i, yt+y0+j), (('', 0),))[0][0] != 'main'})
     elif v == 'E':
-        g = COTE[n]; k = len(g[0]); x0 = b+2 if m else a-1-k
+        y0, g = COTE[n]; k = len(g[0]); x0 = b+2 if m else a-1-k
         for j in range(len(g)):
             if (b+1 if m else a-1, yt+j) not in bras: p[b+1 if m else a-1, yt+j] = N
         met(p, {(x0+i, yt+y0+j): c for j, r in enumerate(g) for i, c in enumerate(r) if (x0+i, yt+y0+j) not in bras})
@@ -84,14 +88,17 @@ gens, tt = {x['id']: x for x in I.gens()}, json.load(open(I.FIC))
 def porte(me, royaume, dir, niv, sac=0, pas=0, marche=None, qui=None):
     qui = qui or next(i for i, x in sorted(gens.items(), key=lambda c: U.COURTES.index(tt[c[0]]['coupe']) if tt[c[0]]['coupe'] in U.COURTES else 99) if x['role'] == me and x['royaume'] == royaume)
     t = I.dessin(gens[qui], tt[qui]); sur = pose(niv, sac, royaume, dir, pas, marche)
-    if me != 'garde': return U.habille(me, U.RETENUES.get(me, 0), royaume, dir, pas, marche, tete=t, sur=sur)
-    im = Q.garde(royaume, 0, dir, pas, marche, peau=t.get('peau', 'claire')); D = L.DERNIER; place = D['tete']; sur(im, dict(D['q']), D['v'], D['m'], D['yt']); return R.peindre(im, dir, place=place, **t)
+    if me != 'garde': im = U.habille(me, U.RETENUES.get(me, 0), royaume, dir, pas, marche, tete=t, sur=sur)
+    else: im = Q.garde(royaume, 0, dir, pas, marche, peau=t.get('peau', 'claire')); D = L.DERNIER; place = D['tete']; sur(im, dict(D['q']), D['v'], D['m'], D['yt']); im = R.peindre(im, dir, place=place, **t)
+    if sac == 3 and L.VERS.get(dir, dir) in ('N', 'NE'):  # le coffre passe par-dessus le bas des cheveux
+        L.rendu('A'); L.perso('2', dir, pas, marche, nu=True); D = L.DERNIER; dos(im.load(), dict(D['q']), D['v'], D['m'], D['yt'], 3)
+    return im
 def ecrit(im, txt, Z):
     im = im.convert('RGB').resize((im.width*Z, im.height*Z), 0); g = ImageDraw.Draw(im)
     for x, y, s, c, f in txt: g.multiline_text((x*Z, y*Z), s, font=ImageFont.truetype(F, c), fill=f, anchor='mm', align='center')
     return im
 def planche():
-    CW, CH, GA, TI = 23, 36, 32, 9; col = [('rien', 0, 0), ('protections 1', 1, 0), ('protections 2', 2, 0), ('protections 3', 3, 0), ('besace', 0, 1), ('sac', 0, 2), ('sac de marchand', 0, 3)]; qui = [('garde', 'plaines'), ('capitaine', 'port'), ('chevalier', 'montagnes'), ('fermier', 'plaines'), ('marchand', 'montagnes')]
+    CW, CH, GA, TI = 23, 36, 32, 9; col = [('rien', 0, 0), ('protections 1', 1, 0), ('protections 2', 2, 0), ('protections 3', 3, 0), ('besace', 0, 1), ('sac', 0, 2), ('coffre de marchand', 0, 3)]; qui = [('garde', 'plaines'), ('capitaine', 'port'), ('chevalier', 'montagnes'), ('fermier', 'plaines'), ('marchand', 'montagnes')]
     im = Image.new('RGBA', (GA+CW*7, TI+CH*5), hx('4f7c34')); g = ImageDraw.Draw(im); g.rectangle((0, 0, im.width, TI-1), fill=hx('16240f')); g.rectangle((0, 0, GA-1, im.height), fill=hx('16240f')); txt = [(GA+CW*(k+.5), TI/2, c[0], 14, '#ffd84a') for k, c in enumerate(col)]
     for j, (me, r) in enumerate(qui):
         txt.append((GA/2, TI+CH*(j+.5), me, 22, '#ffffff'))

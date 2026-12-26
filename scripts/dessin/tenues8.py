@@ -126,10 +126,13 @@ RETENUES = {'fermier': 2, 'berger': 0, 'meunier': 0, 'journalier': 6, 'mineur': 
             'roi': 2, 'intendant': 1, 'capitaine': 2, 'chevalier': 0, 'bandit': 1, 'chef de bande': 1}       # ses choix de dos (26/12)
 def droite(v, m): return 0 if v == 'S' else 1 if v == 'N' or not m else 0      # quelle jambe est la droite du personnage
 def gauche(v, m, cote): return {'S': cote == 1, 'N': cote == 0, 'SE': (cote == 1) != m, 'E': m, 'NE': (cote == 0) != m}[v]      # est-ce son bras gauche ?
+MEMBRES = {}                                              # un métier dont les membres se lisent de haut en bas : (bras droit, bras gauche, jambe) (gardes.py)
 def membre(metier, z, v, m, rang=0):
     """les bras et les jambes, dans les vues autres que la face"""
     (nom, cote), X, Y, n, k = z; b = n-1-Y; vu = v not in ('N', 'NE')
     if nom == 'main': return 'm'
+    if metier in MEMBRES:
+        r = MEMBRES[metier]; l = r[2] if nom == 'jambe' else r[gauche(v, m, cote)]; return l[max(0, len(l)-1-b)]
     if nom == 'bras':
         if metier == 'berger': return ('wvw'[(X+Y) % 3] if Y < 3 else 'h')
         if metier == 'meunier': return 'h' if b == 0 else 'f'

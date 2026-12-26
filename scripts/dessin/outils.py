@@ -1,7 +1,7 @@
 """Ce qu'on tient en main (la place « outils / armes ») : une COUCHE à part, que le corps ignore (26/12).
 La main lévite : elle est dessinée avec l'objet, jamais avec le corps. Le corps, lui, perd une main et marche comme d'habitude.
 Un geste est donc une liste de (dx, dy, angle) pour l'objet seul : la même pour tous les habits, toutes les protections, tous les sacs.
-python3 outils.py -> art/patrons/outils-coupes.gif (les façons de couper le bras), outils-gestes.gif (le même geste sur des gens très différents)"""
+python3 outils.py -> art/patrons/outils-marche.gif (la main à cheval sur le manche, l'objet balancé par les pas)"""
 import sys; sys.dont_write_bytecode = True
 import os
 from math import cos, sin, radians
@@ -71,8 +71,9 @@ def main_de(me, ou, niv, qui, memo={}):
         L.COUPE.clear(); im = corps(me, ou, 'S', niv, 0, 0, None, qui); L.rendu('A'); L.perso('2', 'S', nu=True); memo[me, ou, niv, qui] = [im.getpixel(w) for _, w in sorted((w[::-1], w) for w, z in L.DERNIER['q'].items() if z[0] == ('main', 0))]
     return memo[me, ou, niv, qui]
 ECART = {'S': (-1, .5), 'SE': (-1, .5), 'E': (1, 0), 'NE': (1, .5), 'N': (1, .5), 'NO': (1, .5), 'O': (-1, 0), 'SO': (-1, .5)}      # de quel côté la main s'éloigne de la manche
-def tient(me, ou, objet, dir, palier=3, niv=0, sac=0, pas=0, marche=None, qui=None, geste=None, ecart=1, place=3):
-    """le corps n'a jamais de mains : ce sont deux pièces à part. ecart : de la manche à la main ; place : de la main au manche de l'objet (0 : dessus, 3 : à côté, contre ; 5 : sans se toucher)"""
+def tient(me, ou, objet, dir, palier=3, niv=0, sac=0, pas=0, marche=None, qui=None, geste=None, ecart=1, place=1, elan=0):
+    """le corps n'a jamais de mains : ce sont deux pièces à part. ecart : de la manche à la main ; place : de la main au manche de l'objet (0 : dessus ; 1 : à moitié dessus, à moitié dehors, du côté du corps).
+    elan : l'objet se balance avec les pas, comme le bras qu'il remplace (0 : non ; 1 léger, 2 naturel, 3 marqué)"""
     _, _, cote, angle, devant, serre, bras = VUES[dir]; m = dessin_main(main_de(me, ou, niv, qui)); U.face(me); L.COUPE.update({0: 5, 1: 5})
     try:
         c = corps(me, ou, dir, niv, sac, pas, marche, qui); L.rendu('A'); L.perso('2', dir, nu=True); repos = dict(L.DERNIER['mains']); L.perso('2', dir, pas, marche, nu=True); mains, v = dict(L.DERNIER['mains']), L.DERNIER['v']
@@ -82,12 +83,18 @@ def tient(me, ou, objet, dir, palier=3, niv=0, sac=0, pas=0, marche=None, qui=No
         if objet and q == bras: continue
         s = ex if q == bras and v != 'E' else 0 if v == 'E' else (1 if x > 15 else -1); (avant if (v, q) in (('SE', 1), ('NE', 0)) else apres).append((m, x+s*ecart, y+round(.5*ecart)))
     if objet:
-        x, y = {'E': (19, 26), 'O': (11, 26)}.get(dir) or repos[bras]; x += round(ex*ecart); y += round(ey*ecart)-r; dx = place*cote
+        x, y = {'E': (19, 26), 'O': (11, 26)}.get(dir) or repos[bras]; x += round(ex*ecart); y += round(ey*ecart)-r; 
+        if marche and elan:
+            u = cos(2*np.pi*pas/L.TOUTES[marche]['n']); av = u if bras == 0 else -u      # le bras part à l'opposé de sa jambe
+            if dir in 'EO': x += cote*round(av*elan*1.2)
+            else: y += round(av*elan*.6); x += cote*round(av*elan*.5) if dir in ('NE', 'SO') else 0
+            angle += av*elan*(7 if dir in 'EO' else 5)
+        dx, dy = round(place*cote*cos(radians(angle))), round(place*sin(radians(angle)))
         if geste:
             leve, part = GESTES[geste][pas]; fx, fy, fc, fa = PORTEE[dir]
             if leve == 1: angle, cote = 5, fc
-            y -= 6*leve; x, y, angle = round(x+(fx-x)*part), round(y+(fy-y)*part), angle+(fa-angle)*part; dx = round(dx*(1-part))
-        (apres if devant else avant).extend([(dessin(objet, palier, cote, angle, serre), x+dx, y), (m, x, y)])
+            y -= 6*leve; x, y, angle = round(x+(fx-x)*part), round(y+(fy-y)*part), angle+(fa-angle)*part; dx, dy = round(place*cote*cos(radians(angle))), round(place*sin(radians(angle)))
+        (apres if devant else avant).append((dessin(objet, palier, cote, angle, serre), x+dx, y+dy)); (apres if devant or dir == 'N' else avant).append((m, x, y))
     def pose(o, x, y): p = im.load(); [p.__setitem__((DX+x+i, DY+y+j), k) for (i, j), k in o.items() if 0 <= DX+x+i < W and 0 <= DY+y+j < H]
     for l in avant: pose(*l)
     im.alpha_composite(c, (DX, DY))
@@ -96,13 +103,11 @@ def tient(me, ou, objet, dir, palier=3, niv=0, sac=0, pas=0, marche=None, qui=No
 def dessin_main(m): return {(x, y): m[y*2+x] if x in (0, 1) and y in (0, 1) else N for x in range(-1, 3) for y in range(-1, 3) if x in (0, 1) or y in (0, 1)}
 def fond(w, h, ga, ti): im = Image.new('RGBA', (w, h), hx('4f7c34')); g = ImageDraw.Draw(im); g.rectangle((0, 0, w, ti-1), fill=hx('16240f')); g.rectangle((0, 0, ga-1, h), fill=hx('16240f')); return im
 def gif(nom, f, ms): f = [x.convert('RGB') for x in f]; pal = f[0].quantize(255, dither=0); g = [x.quantize(palette=pal, dither=0) for x in f]; g[0].save(os.path.join(L.D, nom), save_all=True, append_images=g[1:], duration=ms, loop=0)
-PLACES = [('mains vides', None, 0), ('A\nmain sur\nle manche', 'hache', 0), ('B\nmain contre\nle manche', 'hache', 3), ('C\nla main et\nl\'objet ne se\ntouchent pas', 'hache', 5)]; ECARTS = (0, 1, 2, 4)
-def ecarts(i=0, marche=None):
-    CW, CH, GA, TI = 46, 40, 34, 9; im = fond(GA+CW*8, TI+CH*4, GA, TI); g = ImageDraw.Draw(im); txt = [(GA+CW*(2*k+1), TI/2, f'écart {e}', 17, '#ffd84a') for k, e in enumerate(ECARTS)]
-    for j, (n, o, pl) in enumerate(PLACES):
-        txt.append((GA/2, TI+CH*(j+.5), n, 15, '#ffffff'))
-        for k, e in enumerate(ECARTS):
-            for a, d in enumerate(('S', 'E')): im.alpha_composite(tient('bûcheron', 'plaines', o, d, pas=i, marche=marche, ecart=e, place=pl).crop((14, 17, 60, 57) if d == 'S' else (24, 17, 70, 57)), (GA+CW*(2*k+a), TI+CH*j))
-    for k in (1, 2, 3): g.rectangle((GA+CW*2*k-1, 0, GA+CW*2*k, im.height), fill=hx('16240f'))
+ELANS = [('balancé\nléger\nécart 1', 1, 1), ('balancé\nnaturel\nécart 1', 2, 1), ('balancé\nmarqué\nécart 1', 3, 1), ('balancé\nnaturel\nécart 3', 2, 3)]
+def elans(i=0, marche='V1'):
+    CW, CH, GA, TI = 50, 42, 32, 9; im = fond(GA+CW*8, TI+CH*4, GA, TI); txt = [(GA+CW*(k+.5), TI/2, d, 16, '#ffd84a') for k, d in enumerate(U.NOMS)]
+    for j, (n, el, ec) in enumerate(ELANS):
+        txt.append((GA/2, TI+CH*(j+.5), n, 17, '#ffffff'))
+        for k, d in enumerate(L.DIRS): im.alpha_composite(tient('bûcheron', 'plaines', 'hache', d, pas=i, marche=marche, ecart=ec, elan=el).crop((17, 16, 67, 58)), (GA+CW*k, TI+CH*j))
     return P.ecrit(im, txt, 4)
-if __name__ == '__main__': gif('outils-ecarts.gif', [ecarts(i, 'V1') for i in range(8)], 80); ecarts().save(os.path.join(L.D, 'outils-ecarts.png'))
+if __name__ == '__main__': gif('outils-marche.gif', [elans(i) for i in range(8)], 80)

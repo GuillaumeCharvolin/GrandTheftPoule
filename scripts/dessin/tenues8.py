@@ -64,7 +64,7 @@ VARIANTES.update({
   ('b', 'grand col', dict(N='hhhhhhh hhhhhhh hhhhhhh aaaaaaa lllllll hhhhhhh lllllll nnnnnnn', E='hhlllll hhhhhhh hhlllll aahhhhh lllllll hhhhhhh lllllll nnnnnnn')),
   ('c', 'pièce de jute', dict(N='lllllll hhhhhhh lllllll hhhjjxh llljxjl hhhjjjh lllllll nnnnnnn', E='lllllll hhhhhhh lllllll hhhhhhh lllllll hhhhhhh lllllll nnnnnnn'))],
 })
-RETENUES = {'fermier': 2, 'berger': 0, 'meunier': 0, 'journalier': 6}       # ses choix de dos (26/12)
+RETENUES = {'fermier': 2, 'berger': 0, 'meunier': 0, 'journalier': 6, 'mineur': 0, 'carrier': 0, 'bûcheron': 2, 'pêcheur': 0}       # ses choix de dos (26/12)
 def droite(v, m): return 0 if v == 'S' else 1 if v == 'N' or not m else 0      # quelle jambe est la droite du personnage
 def membre(metier, z, v, m, rang=0):
     """les bras et les jambes, dans les vues autres que la face"""
@@ -177,7 +177,7 @@ def choisit():
     for me in CHOIX: QUI[me] = min((x for x in gens if x['role'] == me), key=lambda x: (rang(x), x['id']))['id']
 choisit()
 if __name__ == '__main__':                                # python3 tenues8.py [lot] : les propositions du lot, ou la marche s'il est choisi
-    lot = int(sys.argv[1]) if len(sys.argv) > 1 else max(T.LOTS); metiers = T.LOTS[lot]; gens, tt = I.gens(), json.load(open(I.FIC))
+    lot = int(sys.argv[1]) if len(sys.argv) > 1 else max(n for n, l in T.LOTS.items() if l[0] in CHOIX); metiers = T.LOTS[lot]; gens, tt = I.gens(), json.load(open(I.FIC))
     for me in metiers:                                    # la face doit rester la tenue validée
         x = next(x for x in gens if x['id'] == QUI[me]); k = I.dessin(x, tt[x['id']]); a, b = T.tenue(me, CHOIX[me], x['royaume'], k), habille(me, 0, x['royaume'], 'S', tete=k)
         print(me, tt[x['id']]['coupe'], 'pixels différents de face :', sum(c != d for c, d in zip(*(z.get_flattened_data() for z in (a, b)))))

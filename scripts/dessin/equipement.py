@@ -52,8 +52,10 @@ def matiere(z, v, m, niveau, bords, mil):
             return 'accent', (Y+1) % 2*2
         if Y == 6: return ('laine' if niveau == 2 else 'gilet'), None
         if Y == 5: return 'noirci', 0
-        if niveau == 2 and (gauche or droite): return 'laine', 2 if gauche else 0
-        return ('gilet', 2) if u == 0 and v in ('N', 'NE') else ('gilet', None)
+        dos = {'N': 0, 'NE': -1}.get(v); f = {'SE': (-1, 3), 'NE': (-3, 1)}.get(v)
+        if niveau == 2 and f and Y == 1 and (X <= f[0] or X >= f[1]): return 'laine', 1 if (X <= f[0]) != m else 0      # la laine : au col et à l'ourlet, le cuir entre les deux
+        if f and X in f and v == 'SE' and Y > 1: return 'gilet', 1 if (X == f[0]) != m else 0
+        return ('gilet', 2) if X == dos else ('gilet', None)
     if Y == 7 or Y < 2 and (gauche or droite) or Y == 6 and abs(X-(2 if v == 'E' else c)) > 1: return 'habit', None
     if Y == 5 and (gauche or droite): return 'cuir', None
     if devant and (u == 0 and 1 <= Y <= 3 or abs(u) == 1 and Y == 2): return 'accent', 2 if e < 0 or Y == 3 else 0
@@ -68,6 +70,8 @@ def garde(royaume, niveau, dir, pas=0, marche=None):
         for xy, z in q.items():
             if z[0][0] == 'tete': continue
             a, X, Y = cle(z)
+            if a[0] == 'torse' and (a, X, Y) not in t:    # un bras qui s'écarte découvre le torse : la couleur du plus proche, sur la même rangée
+                X = min((c[1] for c in t if c[0] == a and c[2] == Y), key=lambda c: abs(c-X), default=X)
             while (a, X, Y) not in t and Y != 'fin' and Y > 0: Y -= 1
             if (a, X, Y) in t: p[xy] = t[a, X, Y]
         for (x, y), c in extra.items():

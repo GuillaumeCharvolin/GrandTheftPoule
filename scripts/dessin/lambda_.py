@@ -191,7 +191,8 @@ def perso(nom, dir, pas=0, marche=None, corps=None, epaules=False):
         d.qui = ('bras', qui); fin = lambda y: a > 2 and y == L-1                                # la manche se resserre au poignet
         d.forme([(x+o[y]+((y == 0 and cote < 0) or (fin(y) and cote > 0)), x+o[y]+a-1-((y == 0 and cote > 0) or (fin(y) and cote <= 0))) for y in range(L)], yt, ombre, (lambda X, Y: 'col' if Y == L-1 else 'habit') if tenue else None, trait=TONS['habit'][-1] if v == 'E' and po and po['fin'] else NOIR)
         if epaules:                                       # une épaulière de 3 x 2 par-dessus la manche, un pixel vers le dehors
-            e = {'S': (-1, 1), 'N': (-1, 1), 'SE': (-1, 0), 'NE': (0, 1), 'E': (0, 0)}[v][qui]; d.qui = ('epaule', qui); d.forme([(x+e, x+e+2)]*2, yt)
+            e = {'S': (-1, 1), 'N': (-1, 1), 'SE': (-1, 0), 'NE': (0, 1), 'E': (0, 0)}[v][qui]; d.qui = ('epaule', qui); manche = [(c, d.p[c], z) for c, z in d.q.items() if z[0] == ('bras', qui) and c[1] >= yt+2]; d.forme([(x+e, x+e+2)]*2, yt)
+            for c, u, z in manche: d.p[c], d.q[c] = u, z      # pas de trait entre l'épaulière et la manche
         d.qui = ('torse', 0)
     T = {'S': t, 'N': t, 'SE': t-1, 'NE': t-1, 'E': 3}[v]
     torse = [(-T, T)]*(b-1)+[(-T+1, T-1) if not biais else (-T, T-2) if v == 'SE' else (-T+2, T)]      # de biais, l'ourlet descend du côté proche

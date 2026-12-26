@@ -236,4 +236,4 @@ if __name__ == '__main__':                                # python3 tenues8.py [
     if all(me in RETENUES for me in metiers): marche(os.path.join(L.D, f'tenues-{lot}-marche.gif'), [(me, RETENUES[me]) for me in metiers])
     else:
         planche(os.path.join(L.D, f'tenues-{lot}-rotations.png'), metiers); reste = [me for me in metiers if me not in RETENUES]
-        planche(os.path.join(L.D, f'tenues-{lot}-{"-".join(reste)}-dos.png'), reste, 7); marche(os.path.join(L.D, f'tenues-{lot}-marche.gif'), [(me, RETENUES.get(me, 0)) for me in metiers])
+        planche(os.path.join(L.D, f'tenues-{lot}-{"-".join(reste)}-dos.png'), reste, 7); marche(os.path.join(L.D, f'tenues-{lot}-marche.gif'), [(me, RETENUES.get(me, 1)) for me in metiers])

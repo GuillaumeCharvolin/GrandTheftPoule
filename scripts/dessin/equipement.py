@@ -17,7 +17,8 @@ def cle(z):
     if qui[0] == 'jambe': return qui, X, n-1-Y
     if qui[0] == 'bras' and Y == n-1: return qui, X, 'fin'
     return qui, X, Y
-def tete(): L.rendu('A')
+CHEVEUX = 'brun'                                         # en attendant les vraies têtes : seule la couleur change
+def tete(): L.rendu('A'); L.TONS['poil'] = [hx(c) for c in POIL[CHEVEUX].split()]
 def textures(royaume, niveau):
     tete(); L.perso('2', 'S', epaules=niveau > 1); q, yt = L.DERNIER['q'], L.DERNIER['yt']; r = reference(royaume, niveau).load()
     t = {cle(z): r[p] for p, z in q.items() if z[0][0] != 'tete'}

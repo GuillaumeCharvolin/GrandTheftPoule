@@ -15,12 +15,12 @@ def bilan(im):
     return r
 if __name__ == '__main__':
     tt = json.load(open(I.FIC)); g = I.gens(); mal = 0
-    for me, n in T8.RETENUES.items():
-        x = next(k for k in g if k['role'] == me and tt[k['id']]['coupe'] in ('H1', 'H2', 'H3', 'H4', 'H9', 'H11')); k = I.dessin(x, tt[x['id']])
+    for me, n in [(me, n) for me in T8.CHOIX for n in ([T8.RETENUES[me]] if me in T8.RETENUES else range(len(T8.VARIANTES[me])))]:      # toutes les propositions, tant que rien n'est choisi
+        x = next(k for k in g if k['id'] == T8.QUI[me]); k = I.dessin(x, tt[x['id']])
         for d in L.DIRS:
             for i in range(9):
                 po = (0, None) if i == 0 else (i-1, 'V1'); L.rendu('A'); nu = bilan(L.perso('2', d, *po, nu=True)); b = bilan(T8.habille(me, n, x['royaume'], d, *po, tete=k))
                 for c, l in b.items():
                     l = l if c == 'trou' else l-nu[c]
-                    if l: mal += 1; print(me, d, i, c, sorted(l))
+                    if l: mal += 1; print(me, n, d, i, c, sorted(l))
     print('défauts :', mal)

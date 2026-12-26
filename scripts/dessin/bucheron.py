@@ -21,24 +21,25 @@ def corps(me, ou, dir, pas, niv=0, sac=0):
     try: return O.corps(me, ou, dir, niv, sac, pas or 0, None if pas is None else 'V1', None)
     finally: L.COUPE.clear()
 @functools.lru_cache(None)
-def portee():
+def portee(objet='hache'):
     """du pied planté au bout du tranchant, quand il touche"""
-    _, d, x, h, a = POSES['touche']; return d+x+max(q[0] for q in O.dessin('hache', 3, 1, a))+round(math.cos(math.radians(a)))
-def trainee(im, nom, sens):
+    _, d, x, h, a = POSES['touche']; a = angle(a, objet); return d+x+max(q[0] for q in O.dessin(objet, 3, 1, a))+round(math.cos(math.radians(a)))
+def angle(a, objet): return min(a, 22.5 if objet == 'pioche' else 45)      # la pioche s'arrête un cran plus tôt : c'est sa pointe qui entre, pas son flanc
+def trainee(im, nom, sens, objet='hache'):
     """le trait clair que laisse le tranchant pendant les deux images du coup : fin au départ, large à l'arrivée"""
     de = {'descend': 'haut', 'frappe': 'descend'}.get(nom)
     if not de: return
-    (_, d0, x0, h0, a0), (_, d1, x1, h1, a1) = POSES[de], POSES[nom]; dehors, dedans, n = [], [], 14
+    (_, d0, x0, h0, a0), (_, d1, x1, h1, a1) = POSES[de], POSES[nom]; a1 = angle(a1, objet); dehors, dedans, n = [], [], 14
     for k in range(n+1):
         t = .25+.75*k/n; x, h, a = d0+x0+(d1+x1-d0-x0)*t, h0+(h1-h0)*t, math.radians(a0+(a1-a0)*t); l = 7*(k/n)**.8
         for L_, u in ((dehors, 15), (dedans, 15-l)): L_.append((X0+sens*(x+u*math.sin(a)+5*math.cos(a)), SOL-(h+u*math.cos(a)-5*math.sin(a))))
     d = ImageDraw.Draw(im); d.polygon(dehors+dedans[::-1], fill=ECLAT[0]); d.line(dehors[n//3:], fill=ECLAT[1], width=2)
-def copeaux(im, x, y, sens, t, graine):
+def copeaux(im, x, y, sens, t, graine, tons=COEUR):
     """t images après le coup : quelques éclats de bois clair sautent du côté du bûcheron, retombent, restent un peu"""
     if not 0 <= t < 20: return
     r = random.Random(graine); px = im.load()
     for k in range(5):
-        loin, saut, sol = 3+k*3+r.uniform(0, 4), r.uniform(5, 13), y+12+r.randint(0, 9); pose_ = 6+saut/5; u = min(t+1, pose_)/pose_; X, Y = round(x-sens*loin*u**.8), round(y+(sol-y)*u*u-saut*4*u*(1-u)); c = COEUR[3], COEUR[1+k % 2]
+        loin, saut, sol = 3+k*3+r.uniform(0, 4), r.uniform(5, 13), y+12+r.randint(0, 9); pose_ = 6+saut/5; u = min(t+1, pose_)/pose_; X, Y = round(x-sens*loin*u**.8), round(y+(sol-y)*u*u-saut*4*u*(1-u)); c = tons[3], tons[1+k % 2]
         for j, l in enumerate(('.##.', '#ab#', '.##.') if k % 2 else ('.#.', '#a#', '#b#', '.#.')):
             for i, q in enumerate(l):
                 if q != '.' and 0 <= X+i < im.width and 0 <= Y+j < im.height: px[X+i, Y+j] = N if q == '#' else c['ab'.index(q)]
@@ -48,9 +49,9 @@ def place(code, sens):
 @functools.lru_cache(None)
 def pose(nom, sens=1, me='bûcheron', ou='plaines', objet='hache', palier=3, niv=0, sac=0, plante=3):
     """une image : lui et sa hache ; plantée, le bout du tranchant est caché dans le bois"""
-    pas, d, x, h, a = POSES[nom]; im = Image.new('RGBA', (LARGE, HAUT)); im.alpha_composite(corps(me, ou, 'E' if sens > 0 else 'O', pas, niv, sac), (X0+sens*d-(16 if sens > 0 else 15), SOL-36)); px = im.load()
-    mx = X0+x+d-1 if sens > 0 else X0-x-d-1; my = SOL-h; dx, dy = round(sens*math.cos(math.radians(a))), round(math.sin(math.radians(a))); fond = X0+sens*(portee()-plante)
-    trainee(im, nom, sens)
+    pas, d, x, h, a = POSES[nom]; a = angle(a, objet); im = Image.new('RGBA', (LARGE, HAUT)); im.alpha_composite(corps(me, ou, 'E' if sens > 0 else 'O', pas, niv, sac), (X0+sens*d-(16 if sens > 0 else 15), SOL-36)); px = im.load()
+    mx = X0+x+d-1 if sens > 0 else X0-x-d-1; my = SOL-h; dx, dy = round(sens*math.cos(math.radians(a))), round(math.sin(math.radians(a))); fond = X0+sens*(portee(objet)-plante)
+    trainee(im, nom, sens, objet)
     for (i, j), c in O.dessin(objet, palier, sens, a).items():
         q = mx+dx+i, my+dy+j
         if not (nom in PLANTEE and (q[0]-fond)*sens > 0): px[q] = c

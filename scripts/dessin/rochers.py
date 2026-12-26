@@ -1,9 +1,9 @@
 """Les rochers de l'île et de la carrière, à la taille du PNJ de base (28 px). La lumière vient d'en haut à droite.
 Un rocher = quelques blocs taillés par des plans, en volume (x à droite, y vers nous, z en haut ; à l'écran, y - z). Chaque face a un seul ton, décidé par
 la lumière ; on n'ajoute que des arêtes, des fissures et des éclats. On mine un `morceau` qui dépasse d'un côté : cassé, on redessine le rocher sans lui, jamais une image retouchée.
-`python3 scripts/dessin/rochers.py` → art/patrons/rochers.png (les formes), rochers-morceaux.png et rochers-en-jeu.png (ce qu'on mine), carriere.png (l'ensemble)"""
+`python3 scripts/dessin/rochers.py` → art/patrons/rochers.png (les formes), carriere.png (l'ensemble). Le morceau qu'on casse : `carrier.py`"""
 import sys; sys.dont_write_bytecode = True
-import math, os, random
+import functools, math, os, random
 import numpy as np
 from PIL import Image, ImageDraw
 import arbres as A
@@ -70,7 +70,7 @@ def rocher(blocs, g=0, fissures=(), mousse=0, neige=0, tons=ROC, taille=(W, H, C
     trou = bruit(g+7, w, h, 4); arete = np.zeros((h, w), bool); id_ = I*1000+F
     for dx, dy in ((0, 1), (-1, 0)):
         v, l2 = dec(id_, dx, dy, -1), dec(NO @ LUM, dx, dy, 9.); arete |= plein & (dec(I, dx, dy, -1) == I) & (v != id_) & (NO @ LUM > l2+.12)
-    T = np.where(arete & (trou > -.35), np.minimum(T+1, 4), T); r = random.Random(g)
+    T = np.where(groupes(arete & (trou > -.35)), np.minimum(T+1, 4), T); r = random.Random(g)
     # les éclats : une petite marche, un trait clair et son ombre
     ys, xs = np.nonzero(plein); calme = bruit(g+8, w, h, 15)-.12
     for _ in range(int(len(xs)/110*eclats)):
@@ -132,54 +132,70 @@ ROCHERS = {
  '4D': lambda **k: rocher([bloc(-30, -16, 22, 14, 34, 132, .12), bloc(-14, -19, 22, 16, 56, 133, .08), bloc(4, -21, 24, 18, 74, 134, .08), bloc(22, -19, 22, 16, 50, 135, .1), bloc(37, -15, 18, 12, 28, 136, .14)], 28, **k),
  '4E': lambda **k: rocher([bloc(-24, -19, 26, 20, 62, 137, .1, tourne=6), bloc(24, -19, 28, 20, 58, 138, .1), bloc(2, -20, 74, 18, 15, 139, .06, .9, 56)], 24, **k),
 }
-# ─── les excroissances : un morceau d'une autre roche, qui dépasse du côté d'un rocher ; on le frappe de profil, comme un chêne ───
-# de la pierre, pas un minerai (l'utilisateur) : ni couleur vive ni motif serré ; ce qui le convainc le plus est l'éclaircissement, la pierre fraîche sous la croûte
-CLAIR = gam('5a5450 8c8578 b6ae9e d6cebc f2ecdc'); FROID = gam('40475a 6a7284 969eaa c0c6cc e6eaec'); MI = gam('34384a 5a6074 868d9c b2b8c0 dde0e0')
-def _facettes(t, p, g, w, h, seuil=.62):
-    """de grandes cassures aux bords droits, comme sur le premier essai"""
-    c = cellules(g, w, h, 13)+cellules(g+1, w, h, 7)*.5; return np.clip(np.where(c > seuil, t+1, np.where(c < -seuil, t-1, t)), 0, 3)
-def ligne(f): return (f > 0) != (np.roll(f, -1, 1) > 0)
-def _fentes(p, g, w, h):
-    """trois fissures qui se rejoignent : elles dessinent les morceaux"""
-    x, z = p[..., 0], p[..., 2]; b = bruit(g+3, w, h, 6)*3+bruit(g+4, w, h, 3)*.8; haut = z > 14; return (x < 13) & ((haut & ligne(x-1-(z-14)*.2+b)) | (~haut & (x > 1) & (ligne((z-14)+(x-1)*.45+b) | ((z-14+(x-1)*.45+b > 0) != (np.roll(z-14+(x-1)*.45+b, -1, 0) > 0)))) | (~haut & (x <= 1) & ((z-14-(x-1)*.7+b > 0) != (np.roll(z-14-(x-1)*.7+b, -1, 0) > 0))))
-def fraiche(tons, tex, ou=None):
-    """la roche ordinaire, puis la pierre fraîche là où `ou` le dit (par défaut : partout sauf contre le rocher et un reste de croûte en haut)"""
-    def f(p, t, g, b):
-        h, w = t.shape; q = p.copy(); q[..., 0] *= b['s']; t = np.clip(t, 0, 3); n = cellules(g+5, w, h, 8, .8)*4+bruit(g+6, w, h, 4)*2
-        if b.get('partout') and tex is _debut: tex_ = _facettes
-        else: tex_ = tex
-        m = np.ones((h, w), bool) if b.get('partout') else (ou or (lambda q, n: q[..., 0]+9+n > 0))(q, n); r_ = tex_(t, q, g, w, h); return np.where(m, r_+5, np.where(np.roll(m, -1, 0), 0, t))     # la tranche de la croûte, sombre
-    return ROC+tons, f
-def _debut(t, p, g, w, h): return np.where(_fentes(p, g, w, h), -5, _facettes(t, p, g, w, h))
-def _degrade(t, p, g, w, h):
-    """trois paliers, du gris au presque blanc, vers le bout qu'on frappe"""
-    n = cellules(g+7, w, h, 9, .8)*7; k = np.where(p[..., 0]+n > 4, 1, 0); return _facettes(t, p, g, w, h, .9)+np.where(k, 5, 0)
-def _pic(t, p, g, w, h):
-    """des traces de pic : des coups en biais, en rangs, comme sur les vrais fronts de taille"""
-    u = p[..., 0]*.8+p[..., 2]; v = p[..., 2]-p[..., 0]*.8; rang = np.floor(v/8); f = (u+rang*2.5) % 5; plein = (v % 8) < 6; return np.clip(np.where(plein & (f < 1.1), t-1, np.where(plein & (f < 2.2), t+1, t)), 0, 4)
-def _veines(t, p, g, w, h):
-    """la même roche grise, traversée de veines blanches"""
-    x, z = p[..., 0], p[..., 2]; b = bruit(g+3, w, h, 9)*5+bruit(g+4, w, h, 4)*1.2; v = (abs(z-13-x*.55+b) < 1.7) | ((abs(z-24+x*.7+b*.8) < .9)) | ((abs(x-6+(z-10)*.35+b*.7) < .8) & (z < 16)); return np.where(v, np.where(t > 1, 4, 3), t-5)
-def _blocs(t, p, g, w, h):
-    """la même roche, en gros morceaux descellés : des fentes larges, un liseré clair"""
-    c = cellules(g+2, w, h, 12, .9); d = (c != np.roll(c, -1, 0)) | (c != np.roll(c, -1, 1)); l = np.roll(d, 1, 0) & ~d; return np.where(d, -5, np.where(l, 3, np.clip(t+(c > .4), 1, 3)))
-def _silex(t, p, g, w, h):
-    """de grands éclats lisses, presque blancs au cœur, une croûte grise autour"""
-    c = cellules(g+2, w, h, 9, 1.2); d = (c != np.roll(c, 1, 0)) | (c != np.roll(c, 1, 1)); return np.where(d, 3, np.where(c > .3, 2, np.where(c > -.4, 1, 0)))
-ecorce_ = lambda q, n: (q[..., 0]+8+n*.6 > 0) & (q[..., 2]-q[..., 1]*.35 < 19+n*.5)
+# ─── les excroissances : un morceau de la même roche, traversé de veines blanches, qui dépasse du côté d'un rocher ; on le frappe de profil, comme un chêne ───
+# les veines blanches : choisies par l'utilisateur. Elles partent de l'ENTAILLE, se rejoignent au NOEUD et repartent : la pierre casse le long d'elles
+VEINE = gam('5a5450 8c8578 b6ae9e d6cebc f2ecdc'); ENTAILLE, NOEUD = (15, 14), (0, 17)      # x : vers celui qui frappe ; z : la hauteur
+def vers(a, b): return math.degrees(math.atan2(b[1]-a[1], b[0]-a[0]))
+GRANDES = (vers(NOEUD, ENTAILLE), 106, 204, 284)      # leurs directions, dans le sens des angles : elles séparent les quatre morceaux
+BRANCHES = [(*NOEUD, GRANDES[0], 40, 3.4), (*NOEUD, GRANDES[1], 40, 2.4), (*NOEUD, GRANDES[2], 13, 3), (*NOEUD, GRANDES[3], 40, 2.2),
+            (7, 15.5, 62, 9, 1.3), (-12, 11.6, 168, 14, 2), (-12, 11.6, 238, 16, 1.6), (4, 5, 335, 7, 1.2)]      # (d'où, l'angle, la longueur, l'épaisseur) ; les quatre dernières ne sont que des brins
+def groupes(m):
+    """sans les pixels tout seuls"""
+    q = np.pad(m, 1); return m & (sum(np.roll(q, (a, b), (0, 1)) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b)[1:-1, 1:-1] > 0)
+def veines(p, g, fendu=0, hors=False):
+    """où passent les veines, et où elles sont ouvertes : 0 nulle part, 1 de l'entaille au nœud, 2 partout ; hors : sur le rocher d'à côté, celles qui y entrent seulement"""
+    x, y, z = p[..., 0], p[..., 1], p[..., 2]; m = np.zeros(x.shape, bool); f = m.copy()
+    for k, (a, b, deg, l, e) in enumerate(BRANCHES):
+        if hors and k not in (2, 5, 6): continue
+        c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg)); u, v = (x-a)*c+(z-b)*s, (z-b)*c-(x-a)*s; r = random.Random(g*31+k)
+        v = v+np.interp(u-y*max(0, s), range(0, 60, 5), [0, *(r.uniform(-1.7, 1.7) for _ in range(2)), 0 if not k else r.uniform(-1.7, 1.7), *(r.uniform(-3, 3) for _ in range(8))]); ici = (u > -1) & (u < l); m |= ici & (abs(v) < e/2*(1-.3*np.clip(u/l, 0, 1)))
+        if fendu and k < (1 if fendu == 1 else 4): f |= ici & (abs(v) < e/2+.6) & ((v > 0) != (np.roll(v, -1, 0 if abs(c) > abs(s) else 1) > 0))
+    return groupes(m), f
+def veinee(p, t, g, b):
+    """la texture : la roche ordinaire et ses veines ; une face où ça a cassé (`coupes`) montre l'intérieur de la veine"""
+    h, w = t.shape; q = p.copy(); q[..., 0] *= b['s']
+    if 'tour' in b: M, c0, c1 = b['tour']; q = (q-c1) @ M+c0
+    m, f = veines(q, b.get('g', g), b.get('fendu', 0), b.get('partout')); t = np.clip(t, 0, 4); t = np.where(m, np.where(t > 1, 9, 8), t)
+    for pl in b.get('coupes', ()): t = np.where(abs(q @ pl[:3]-pl[3]) < .7, np.where(cellules(g+9, w, h, 7, .8) > .95, 8, np.clip(t+1, 1, 3)), t)
+    return np.where(f, 10, t)
+ROCHE = ROC+VEINE+[N], veinee
 def cote(plans, s, x, y): p = np.array(plans, float); p[:, 0] *= s; p[:, 3] += p[:, 0]*x+p[:, 1]*y; return p
-def morceau(p, roche, x, y, s, z=0): return dict(p=p, z=z, roche=roche, ici=(x, y, 0), s=s)
-def bosse(x, y, s, e, roche, g=0):
-    """le morceau : une grosse bosse et une petite à son pied ; cassé, il ne reste que l'affleurement et un talon"""
-    if e: return [morceau(cote(bloc(-3, 0, 13, 13, 8, g+2, .3, .8)['p'], s, x, y), roche, x, y, s)]
-    return [morceau(cote(bloc(1, 0, 30, 18, 29, g, .1, .8, irr=.8)['p'], s, x, y), roche, x, y, s), morceau(cote(bloc(15, 6, 14, 10, 11, g+1, .2, .8)['p'], s, x, y), roche, x, y, s)]
-ROCHES = {'A': ("L'éclaircissement du début", fraiche(CLAIR, _debut)), 'B': ('Le même, en gris clair', fraiche(FROID, _debut)), 'C': ('Dessous clair, croûte dessus', fraiche(CLAIR, _facettes, ecorce_)), 'D': ('De plus en plus clair', fraiche(MI+CLAIR, _degrade)),
-          'E': ('Les traces de pic', fraiche(CLAIR, _pic)), 'F': ('Les veines blanches', fraiche(CLAIR, _veines)), 'G': ('Les gros morceaux fendus', fraiche(MI, _blocs)), 'H': ('Les éclats de silex', fraiche(FROID, _silex, ecorce_))}
+def morceau(p, x, y, s, z=0, **k): return dict(p=p, z=z, roche=ROCHE, ici=(x, y, 0), s=s, **k)
+def bloc_a_casser(g): return bloc(1, 0, 30, 18, 29, g, .1, .8, irr=.8)['p']
+def coupes(k):
+    """les deux plans de veine qui bornent le morceau k (0 en haut du côté frappé, 1 en haut contre le rocher, 2 en bas contre le rocher, 3 en bas du côté frappé)"""
+    L = []
+    for deg, sens in ((GRANDES[k], 1), (GRANDES[(k+1) % 4], -1)): c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg)); n = np.array((s*sens, 0, -c*sens)); L.append((*n, n[0]*NOEUD[0]+n[2]*NOEUD[1]))
+    return np.array(L)
+def bosse(x, y, s, etat, g=0):
+    """le morceau, selon l'état : 0 prêt, 1 et 2 de plus en plus fendu, 3 cassé (il reste le talon), 4 qui revient (petit et gris : pas de veines, pas d'entaille, on ne le casse pas encore)"""
+    if etat == 3: c = coupes(2); return [morceau(cote(np.vstack((bloc_a_casser(g), c)), s, x, y), x, y, s, g=g, coupes=c)]
+    if etat == 4: return [dict(p=cote(bloc(-3, 0, 21, 16, 17, g+2, .1, .8, irr=.8)['p'], s, x, y), z=0)]
+    return [morceau(cote(bloc_a_casser(g), s, x, y), x, y, s, g=g, fendu=etat)]
 def bord(b, s, y, z): return min((d-ny*y-nz*z)/(nx*s) for nx, ny, nz, d in b['p'] if nx*s > .3)*s
-def miner(b, code, s, e=0, g=0, y=None):
+def miner(b, s, etat=0, g=0, y=None, tremble=0):
     """le rocher b avec, sur son côté s (1 : droite, -1 : gauche), un morceau à casser. Rend les blocs et l'endroit du morceau"""
-    y = max(v for v in range(-200, 60) if all(ny*v <= d-nx*bord(b, s, v, 8)*.96-nz*8+.5 for nx, ny, nz, d in b['p']))-9 if y is None else y; ro = ROCHES[code][1]; x0 = bord(b, s, y, 10); x = x0+s*6
-    return [dict(b, affleure=[*b.get('affleure', ()), (x0+s*2, 12, 21, 18, ro, (x, y, 0), s)])]+bosse(x, y, s, e, ro, g), (x, y)
+    y = max(v for v in range(-200, 60) if all(ny*v <= d-nx*bord(b, s, v, 8)*.96-nz*8+.5 for nx, ny, nz, d in b['p']))-9 if y is None else y; x0 = bord(b, s, y, 10); x = round(x0+s*6)
+    return [dict(b, affleure=[*b.get('affleure', ()), (x0+s*2, 12, 21, 18, ROCHE, (x, y, 0), s)])]+bosse(x+tremble, y, s, etat, g), (x, y)
+@functools.lru_cache(None)
+def fente(g, s):
+    """l'endroit où frapper, compté depuis le pied du morceau : là où la grande veine atteint le bord"""
+    im = rocher(bosse(0, 0, s, 0, g), g, taille=(80, 80, 40, 56)); px = im.load(); L = []
+    for Y in range(56-ENTAILLE[1]-8, 56-1):
+        X = next((i for i in (range(79, 0, -1) if s > 0 else range(80)) if px[i, Y][3] and px[i, Y] != N), None)
+        if X is not None and any(px[X-s*i, Y] in VEINE[3:] for i in range(3)): L.append((abs(Y-56+ENTAILLE[1]-3), X-40, Y-56))
+    X, Y = min(L)[1:] if L else (s*ENTAILLE[0], -ENTAILLE[1])
+    V = [(math.hypot(i-40-X, j-56-Y), i-40, j-56) for i in range(80) for j in range(56+Y, 56+Y+14) if px[i, j] in VEINE[3:] and s*(X-i+40) > 5]; return X, Y, *(min(V)[1:] if V else (X-s*5, Y+1))
+def entaille(im, x, y, g, s, l=4):
+    """où frapper : une fente noire au bout de la grande veine, comme sur les chênes. (x, y) : le pied du morceau dans l'image"""
+    px = im.load(); X, Y, u, v = fente(g, s); x, y = round(x), round(y); X += x; Y += y; d = ImageDraw.Draw(im); a, b = (X-s*(l-1), Y+1), (x+u, y+v)
+    d.line((*a, *b), fill=VEINE[4], width=3)      # la veine monte jusqu'à elle ; une fois ouverte, la fente aussi
+    if l > 4: d.line((*a, *b), fill=N)
+    for i in range(l+2):
+        for d in (-1, 0, 1, 2):
+            q = X-s*i, Y+d+(i > 2)
+            if px[q][3] and (px[q] != N or 0 < i): px[q] = N if i < l and (d == 0 or d == 1 and i < l-2) else VEINE[4 if d < 1 else 3]
+    return im
 
 # ─── les planches ───
 FAMILLES = {1: 'Les gros blocs cassés', 2: 'Les couches', 3: 'Les ronds, usés', 4: 'Les hauts'}
@@ -196,26 +212,27 @@ def marcheur(im, x, y):
     """un carrier qui repart, son sac sur le dos"""
     import outils
     a = outils.tient('carrier', 'montagnes', 'pioche', 'S', sac=1); im.alpha_composite(A.ombre(), (x-9, y-2)); im.alpha_composite(a, (x-42, y-54))
+def terre(w, h, g, e=None):
+    """le sol de la carrière : de la poussière tassée, des cailloux ; e > 0 : là où il n'y en a pas (l'herbe reste)"""
+    im = A.herbe(w, h, A.SOLS['mont'].split(), 8); r = random.Random(g); e = np.full((h, w), -9.) if e is None else e; C = cellules(g+53, w, h, 16, .5)+cellules(g+54, w, h, 7, .5)*.5; S = gam('6e6a5c 7e7a6a 928e7c a8a490')
+    px = np.array(im); sol = np.select([e > 0, e > -3, C > .85, C < -1.05], [-1, 0, 2, 0], 1); m = sol >= 0; px[m] = np.array(S)[sol[m]]; im = Image.fromarray(px).copy(); q = im.load()
+    for _ in range(w*h//600):
+        x, y = r.randrange(4, w-4), r.randrange(4, h-4)
+        if e[y, x] < -6: c = r.choice((S[3], ROC[3], S[2], VEINE[3])); q[x, y] = q[x+1, y] = c; q[x, y+1] = q[x+1, y+1] = S[0]
+    return im
 def planches():
     K = 3; l, h = 128, 142; im = A.herbe(l*5+36, h*4, A.SOLS['mont'].split()); T = []
     for k, c in enumerate(ROCHERS):
         i, j = k % 5, k//5; poser(im, ROCHERS[c](), i*l+66, j*h+119); T.append((i*l+66, j*h+130, c, 19))
         if not i: T.append((l*5//2, j*h+3, f'{j+1}. {FAMILLES[j+1]}', 26)); quelqu_un(im, 'prêt', -1, l*5+18, j*h+122)
     im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(D, 'rochers.png'))
-def place_mineur(x, y, s): return round(x+s*37), round(y+10)
-def morceaux():
-    """ce qu'on mine : la même bosse, huit façons de dire « ça se casse » ; prête, puis cassée"""
-    K = 3; l, h = 212, 122; im = A.herbe(l*4, h*2, A.SOLS['mont'].split()); T = []
-    for k, (c, (nom, ro)) in enumerate(ROCHES.items()):
-        i, j = k % 4*l, k//4*h; T.append((i+l//2, j+4, f'{c}. {nom}', 22))
-        for e in (0, 1):
-            b, (a, q) = miner(bloc(-12, -20, 50, 26, 40, 303, .1, .88, irr=.6), c, 1, e, 5); x, y = i+e*104+43, j+100; poser(im, rocher(b, 33), x, y)
-            if not e: quelqu_un(im, 'touche', -1, *place_mineur(x+a+2, y+q, 1))
-            else: d = bloc(0, -6, 19, 10, 13, 171+k, .05, .92, irr=.6); poser(im, rocher([dict(d, roche=ro, ici=(0, -6, 0), s=1, partout=1)], 9+k), round(x+a+22), y+q+16)
-    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(D, 'rochers-morceaux.png'))
-def carriere(code, nom=None, zone=None):
+def place_mineur(x, y, g, s):
+    """où il pose le pied pour que sa pioche tombe pile dans l'entaille"""
+    import bucheron as B
+    X, Y = fente(g, s)[:2]; return round(x)+X+s*(B.portee('pioche')-3), round(y)+Y+15
+def carriere():
     """la grande carrière : un mur au fond, deux bords, des couloirs entre des murs de rochers, des rochers au milieu ; on mine partout, toujours sur un côté"""
-    K = 2; w, h = 840, 640; r = random.Random(4); im = A.herbe(w, h, A.SOLS['mont'].split(), 8); L = []     # un rocher : x, y du pied, large, profond, haut, graine, côtés à miner
+    K = 2; w, h = 840, 640; r = random.Random(4); L = []     # un rocher : x, y du pied, large, profond, haut, graine, côtés à miner
     for k in range(13): L.append((36+k*64, 128+(k % 3)*9-(k % 2)*6, 74, 34, r.randint(76, 108), 400+k, ()))
     for k in range(9): L += [(44+(k % 2)*8-(k > 6)*10, 172+k*50, 84+r.randint(-6, 14), 40, 66-k*3+r.randint(-14, 14), 420+k, (1,) if k % 2 == 0 and k < 8 else ()), (796-(k % 2)*8+(k > 6)*10, 172+k*50, 84+r.randint(-6, 14), 40, 66-k*3+r.randint(-14, 14), 430+k, (-1,) if k % 2 == 1 or k == 0 else ())]
     for m, (x, y, n, c) in enumerate(((222, 206, 5, ((1,), (-1,), (), (1,), (-1,))), (418, 262, 5, ((-1,), (1,), (), (-1,), (1,))), (614, 200, 5, ((-1,), (1,), (), (1,), (-1,))))):
@@ -223,18 +240,14 @@ def carriere(code, nom=None, zone=None):
     L += [(330, 250, 46, 24, 32, 471, (-1,)), (520, 214, 48, 24, 36, 472, (-1,)), (176, 508, 58, 28, 44, 473, (1,)), (318, 528, 66, 30, 50, 474, (-1, 1)), (520, 556, 60, 28, 46, 475, (1,)), (664, 498, 58, 28, 44, 476, (-1, 1)), (418, 188, 40, 22, 26, 477, ())]
     casses = {(446, -1), (451, -1), (472, -1), (424, 1), (476, 1)}; au_travail = {(420, 1), (450, -1), (464, -1), (461, 1), (474, 1), (475, 1), (433, -1), (473, 1), (454, 1), (437, -1)}; F = []; gens = []; sites = 0; metiers = [('carrier', 'montagnes'), ('carrier', 'montagnes'), ('journalier', 'plaines'), ('carrier', 'montagnes'), ('journalier', 'port')]
     for x, y, l, p, q, g, cotes in L:
-        if zone and not (zone[0]-90 < x < zone[2]+90 and zone[1]-20 < y < zone[3]+110): continue
-        b = [bloc(0, -p*.62, l, p, q, g, .09, .87, irr=.75)]
+        b = [bloc(0, -p*.62, l, p, q, g, .09, .87, irr=.75)]; W_, H_ = l+110, q+p+50; fentes = []
         for s in cotes:
-            e = (g, s) in casses; n, (a, v) = miner(b[0], code, s, e, g+s); b = [n[0]]+b[1:]+n[1:]; sites += 1
-            if (g, s) in au_travail: X, Y = place_mineur(x+a, y+v, s); gens.append((Y, X, -s, ('touche', 'haut', 'touche', 'prêt', 'élan')[len(gens) % 5], metiers[len(gens) % 5]))
-        W_, H_ = l+110, q+p+50; F.append((y, x, rocher(b, g, taille=(W_, H_, W_//2, H_-18)), W_//2, H_-18))
+            la = (g, s) in au_travail; e = 3 if (g, s) in casses else len(gens) % 3 if la else 0; n, (a, v) = miner(b[0], s, e, g+s); b = [n[0]]+b[1:]+n[1:]; sites += 1
+            if e < 3: fentes.append((W_//2+a, H_-18+v, g+s, s, 3+e))
+            if la: X, Y = place_mineur(x+a, y+v, g+s, s); gens.append((max(Y, y+v+1), X, -s, ('touche', 'haut', 'touche', 'prêt', 'élan')[len(gens) % 5], metiers[len(gens) % 5]))
+        i = rocher(b, g, taille=(W_, H_, W_//2, H_-18)); [entaille(i, *f) for f in fentes]; F.append((y, x, i, W_//2, H_-18))
     # le sol : la poussière, et une seule ombre pour tout le monde
-    Xs, Ys = np.meshgrid(np.arange(w), np.arange(h)); b1 = bruit(51, w, h, 24)*16+bruit(52, w, h, 7)*7; e = np.maximum(abs(Xs-420)-372, np.maximum(100-Ys, Ys-566))+b1; e = np.minimum(e, np.maximum(abs(Xs-420)-52, 560-Ys)+b1*.7); C = cellules(53, w, h, 16, .5)+cellules(54, w, h, 7, .5)*.5; S = gam('6e6a5c 7e7a6a 928e7c a8a490')
-    px = np.array(im); sol = np.select([e > 0, e > -3, C > .85, C < -1.05], [-1, 0, 2, 0], 1); m = sol >= 0; px[m] = np.array(S)[sol[m]]; im = Image.fromarray(px).copy(); q = im.load()
-    for _ in range(900):
-        x, y = r.randrange(4, w-4), r.randrange(100, h-4)
-        if e[y, x] < -6: c = r.choice((S[3], ROC[3], S[2], ROCHES[code][1][0][8])); q[x, y] = q[x+1, y] = c; q[x, y+1] = q[x+1, y+1] = S[0]
+    Xs, Ys = np.meshgrid(np.arange(w), np.arange(h)); b1 = bruit(51, w, h, 24)*16+bruit(52, w, h, 7)*7; e = np.maximum(abs(Xs-420)-372, np.maximum(100-Ys, Ys-566))+b1; e = np.minimum(e, np.maximum(abs(Xs-420)-52, 560-Ys)+b1*.7); im = terre(w, h, 0, e)
     o = np.zeros((h+80, w+260), bool)
     for y, x, a, cx, by in F:
         z = np.array(a)[..., 3] > 0; z = z[-52:]; H0 = y-by+a.height-52
@@ -243,15 +256,8 @@ def carriere(code, nom=None, zone=None):
     def colle(a, x, y): im.alpha_composite(a, (max(0, x), max(0, y)), (max(0, -x), max(0, -y), min(a.width, w-x), min(a.height, h-y)))
     for y, x, a, cx, by in F: D_.append((y, lambda a=a, x=x-cx, y=y-by: colle(a, x, y)))
     for y, x, s, n, (me, ou) in gens: D_.append((y, lambda x=x, y=y, s=s, n=n, me=me, ou=ou: quelqu_un(im, n, s, x, y, me, ou)))
-    ro = ROCHES[code][1]
-    for i, (x, y) in enumerate(((392, 586), (412, 588), (402, 579), (134, 560), (152, 563), (556, 330), (300, 372), (700, 556))): d = dict(bloc(0, -6, 18, 10, 12, 180+i, .05, .93, irr=.5), roche=ro, ici=(0, -6, 0), s=1, partout=1); D_.append((y, lambda d=d, x=x, y=y, i=i: poser(im, rocher([d], 90+i), x, y)))
+    for i, (x, y) in enumerate(((392, 586), (412, 588), (402, 579), (134, 560), (152, 563), (556, 330), (300, 372), (700, 556))): d = dict(bloc(0, -6, 18, 10, 12, 180+i, .05, .93, irr=.5), roche=ROCHE, ici=((-9, 6)[i % 2], -6, -7), s=1, g=180+i); D_.append((y, lambda d=d, x=x, y=y, i=i: poser(im, rocher([d], 90+i), x, y)))
     D_.append((604, lambda: marcheur(im, 452, 604))); D_.append((440, lambda: marcheur(im, 322, 440)))
     for _, d in sorted(D_, key=lambda t: t[0]): d()
-    if zone: return im.crop(zone)
-    im.resize((w*K, h*K), 0).convert('RGB').save(os.path.join(D, nom)); print(nom, sites, 'endroits où piocher')
-def situation():
-    """les mêmes, vues de loin, comme en jeu"""
-    K = 2; z = (262, 402, 518, 600); l, h = z[2]-z[0]+2, z[3]-z[1]+2; im = Image.new('RGBA', (l*4-2, h*2-2), N); T = []
-    for k, c in enumerate(ROCHES): im.paste(carriere(c, zone=z), (k % 4*l, k//4*h)); T.append((k % 4*l+14, k//4*h+4, c, 30))
-    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(D, 'rochers-en-jeu.png'))
-if __name__ == '__main__': planches(); morceaux(); situation(); carriere('C', 'carriere.png')
+    im.resize((w*K, h*K), 0).convert('RGB').save(os.path.join(D, 'carriere.png')); print(sites, 'endroits où piocher')
+if __name__ == '__main__': planches(); carriere()

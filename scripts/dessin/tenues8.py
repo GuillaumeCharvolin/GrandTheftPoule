@@ -9,7 +9,8 @@ import lambda_ as L, rotations as R, ile_tetes as I, tenues as T
 from tetes import MAINS
 from habiller import ROYAUME, ACCENT
 hx = R.hx; N = (0, 0, 0, 255)
-CHOIX = {'fermier': 2, 'journalier': 2, 'berger': 0, 'meunier': 0, 'mineur': 1, 'carrier': 1, 'bûcheron': 0, 'pêcheur': 0, 'marchand': 1, 'outilleur': 0, 'armurier': 0, 'tisserand': 0, 'tavernier': 5, 'herboriste': 15}      # ses choix de face
+CHOIX = {'fermier': 2, 'journalier': 2, 'berger': 0, 'meunier': 0, 'mineur': 1, 'carrier': 1, 'bûcheron': 0, 'pêcheur': 0, 'marchand': 1, 'outilleur': 0, 'armurier': 0, 'tisserand': 0, 'tavernier': 5, 'herboriste': 15,
+         'roi': 1, 'intendant': 1, 'capitaine': 1, 'chevalier': 2, 'bandit': 2, 'chef de bande': 1}      # ses choix de face
 # plus : des pixels posés par-dessus, {vue: (X, Y, lettres)} ; Y compte depuis le haut du torse, . laisse passer
 PAN = {'SE': [(1, 7, 'h'), (1, 8, 'hh'), (1, 9, 'qh')], 'SO': [(-2, 7, 'hh'), (-2, 8, 'hh'), (-2, 9, 'qh')], 'O': [(1, 7, 'hh#'), (0, 8, 'hh#'), (0, 9, 'qh#')], 'NO': [(2, 7, 'h#'), (1, 8, 'hh#'), (1, 9, 'qh#')]}      # le pan de la ceinture, sur la hanche gauche
 VARIANTES = {
@@ -65,12 +66,36 @@ VARIANTES.update({
   ('c', 'pièce de jute', dict(N='lllllll hhhhhhh lllllll hhhjjxh llljxjl hhhjjjh lllllll nnnnnnn', E='lllllll hhhhhhh lllllll hhhhhhh lllllll hhhhhhh lllllll nnnnnnn'))],
 })
 # lot 3 (26/12). JUPES : jusqu'où descend le vêtement sur les jambes (dernière rangée, comptée du haut du torse) ; de face et de biais : la grille ; 'jupe' : de dos et de profil
-JUPES = {'tavernier': 9, 'outilleur': 9, 'armurier': 10}
+JUPES = {'roi': 8, 'tavernier': 9, 'outilleur': 9, 'armurier': 10}
 DISSYM = {'tisserand'}                                    # deux moitiés différentes : elles restent du même côté du personnage quand il se tourne
 def lien(c): return {v: [(x, y, s.replace('h', c).replace('q', T.FONCE[c])) for x, y, s in l] for v, l in NOEUD.items()}
 OUT = 'hhhhhcc hhhhhcc hhhhccc hhhhccc hhhhccc ccccccc hhhcccc hhhcccc'; ARM = 'hhhhhnn hhhhhnn hhhhnnn hhhhnnn hhhhnnn ggggggg hhhnnnn hhhnnnn'
 TAV = 'fhhhhhf hhhhhhY hhhhhhh hhhhhhY hhhhhhh hhhhhhY '; TIS = dict(E='hhhhhhh hhhhhhh hhhhhhh ttttttt ttttttt ccccccc aaaaaaa aaaaaaa', O='aaaaaaa aaaaaaa aaaaaaa hhhhhhh hhhhhhh ccccccc hhhhhhh hhhhhhh')
 VARIANTES.update({
+ 'roi': [
+  ('a', 'grand col\nde fourrure', dict(N='fffffff fffffff hfffffh hhhhhhh hhhqhhh hhhqhhh hhhqhhh hhhqhhh', E='fffffff hhhhhfy hhhhhfY hhhhhfy hhhhhfy hhhhhfY hhhhhfy hhhhhfy', jupe=dict(N='fffffff', E='hhhhfff'))),
+  ('b', 'couronne\nbrodée d\'or', dict(N='fffffff hhhhhhh hyhyhyh hyyyyyh hyyyyyh hhhhhhh hhhqhhh hhhqhhh', E='fffffff hhhhhfy hhhhhfY hhhhhfy hhhhhfy hhhhhfY hhhhhfy hhhhhfy', jupe=dict(N='fffffff', E='hhhhfff'))),
+  ('c', 'galons d\'or', dict(N='fffffff hyhhhyh hyhhhyh hyhhhyh hyhhhyh hyhhhyh hyhhhyh hyhhhyh', E='fffffff hhhhhfy hhhhhfY hhhhhfy hhhhhfy hhhhhfY hhhhhfy hhhhhfy', jupe=dict(N='fffffff', E='hhhhfff')))],
+ 'intendant': [
+  ('a', 'couture simple', dict(N='fffffff hhhhhhh hhhqhhh hhhqhhh hhhqhhh hhhqhhh hhhqhhh qhhqhhq', E='hhhhhff hhhhhhf hhhhhhy hhhhhhh hhhhyhh hhhhhhY hhhhyhh qhhhqhh')),
+  ('b', 'broderie\nen or', dict(N='fffffff hyhhhyh hhyhyhh hhhyhhh hhhhhhh yyyyyyy hhhhhhh qhhqhhq', E='hhhhhff hhhhhhf hhhhhhy hhhhhhh hhhhyhh hhhhhhY hhhhyhh qhhhqhh')),
+  ('c', 'dos de\nsoie foncée', dict(N='fffffff hqqqqqh hqqqqqh hqqqqqh hqqqqqh hhhyhhh hqqqqqh hqqqqqh', E='hhhhhff hhhhhhf hhhhhhy hhhhhhh hhhhyhh hhhhhhY hhhhyhh qhhhqhh'))],
+ 'capitaine': [
+  ('a', 'grand col\nde couleur', dict(N='aaaaaaa hhhhhhh chhhhhc cccdccc cccdccc ddddddd cccdccc cccdccc', E='aaaaaah cccccch cccccch cccccch ccccccY dddddYd cccccch cccccch')),
+  ('b', 'large bande\nde couleur', dict(N='aaaaaaa cchhhcc cchhhcc cchhhcc cchhhcc ddddddd cchhhcc cchhhcc', E='aaaaaah cccccch cccccch cccccch ccccccY dddddYd cccccch cccccch')),
+  ('c', 'losange', dict(N='aaaaaaa ccccccc ccchccc cchahcc ccchccc ddddddd cccdccc cccdccc', E='aaaaaah cccccch cccccch cccccch ccccccY dddddYd cccccch cccccch'))],
+ 'chevalier': [
+  ('a', 'la croix\naussi', dict(N='fffhfff fffhfff hhhhhhh fffhfff fffhfff ccccccc fffhfff fffhfff', E='ffffffh ffffffh hhhhhhh ffffffh ffffffh ccccccY ffffffh ffffffh')),
+  ('b', 'petit blason', dict(N='hhhhhhh fffffff ffhhhff ffhahff fffhfff ccccccc fffffff fffffff', E='ffffffh ffffffh hhhhhhh ffffffh ffffffh ccccccY ffffffh ffffffh')),
+  ('c', 'dos blanc,\nbords de couleur', dict(N='hhhhhhh fffffff fffzfff fffzfff fffzfff ccccccc fffffff hhhhhhh', E='ffffffh ffffffh hhhhhhh ffffffh ffffffh ccccccY ffffffh ffffffh'))],
+ 'bandit': [
+  ('a', 'peau entière', dict(N='pPpPpPp PpPppPp pPppPpp pppPppp npppppn ccpppcc nnpppnn nnnpnnn', E='pPpPpPp PpPpppP pppnpnn ppnnnnn ppnnnnn pcccccc pnnnnnn nnnnnnn')),
+  ('b', 'col de\nfourrure', dict(N='pPpPpPp PpppPpP npnpnpn nnnnnnn nnnnnnn cccgccc nnnnnnn nnnnnnn', E='pPpPpPp PpPpppP npnpnpn nnnnnnn nnnnnnn ccccccg nnnnnnn nnnnnnn')),
+  ('c', 'deux pans', dict(N='pPpPpPp PpppppP ppnnnpp pPnnnPp npnnnpn ccccccc nnnnnnn nnnnnnn', E='pPpPpPp PpPpppP pppnpnn pPnnnnn pnnnnnn ccccccg nnnnnnn nnnnnnn'))],
+ 'chef de bande': [
+  ('a', 'peau entière', dict(N='EeEeEeE eEeeeEe EeeEeeE eeeeeee ieeeeei cceeecc hheeehh iiheiii', E='eEeEeey EeEeEye eeeeYei eeeieie ehhhhhh ecccccY ehhhhhh iieieie')),
+  ('b', 'le collier\nfait le tour', dict(N='yyyyyyy eEeEeEe ieieiei eieieie hhhhhhh ccccccc hhhhhhh ieieiei', E='yyyyyyy EeEeEye ieieYei eieieie hhhhhhh ccccccY hhhhhhh ieieiei')),
+  ('c', 'raie sombre\nau milieu', dict(N='EeEiEeE eEeieEe EeeieeE eeeieee hhhihhh ccccccc hhhhhhh ieieiei', E='iEeEeey ieEeEye ieeeYei ieeieie ihhhhhh ccccccY hhhhhhh ieieiei'))],
  'herboriste': [
   ('a', 'capuche en\npointe', dict(N='hhhhhhh hhqqqhh fhhqhhf ffhhhff fffhfff jjjjjjj fffffff éfÉféfÉ', E='hhhhhhq hhhhffh hhfffff ffffffh fffffff jjjjjjj fffffff féfÉféf', plus={'E': [(-5, 0, '#h'), (-5, 1, '#h')]})),
   ('b', 'large capuche\nronde', dict(N='hhhhhhh hqqqqqh hhqqqhh hhhhhhh fqqqqqf jjjjjjj fffffff éfÉféfÉ', E='hhhhhhq hhhhffh qhfffff hfffffh qffffff jjjjjjj fffffff féfÉféf', plus={'E': [(-5, 0, '#h'), (-6, 1, '#hh'), (-5, 2, '#q')]})),
@@ -108,6 +133,9 @@ def membre(metier, z, v, m, rang=0):
         if metier == 'berger': return ('wvw'[(X+Y) % 3] if Y < 3 else 'h')
         if metier == 'meunier': return 'h' if b == 0 else 'f'
         if metier == 'mineur': return 'c' if b == 0 else 'h'
+        if metier in ('roi', 'intendant', 'capitaine', 'chevalier'): return {'roi': 'fh', 'intendant': 'yf', 'capitaine': 'ac', 'chevalier': 'ch'}[metier][b > 0]
+        if metier == 'bandit': return 'c' if b == 0 else 'n' if b == 1 else 'pP'[(rang+Y) % 2] if Y < 2 else 'p'
+        if metier == 'chef de bande': return 'c' if b == 0 else ('eE' if Y < 2 else 'ei')[(rang+Y) % 2]
         if metier == 'herboriste': return 'j' if b == 0 else 'h' if Y == 0 or Y == 1 and rang else 'f'
         if metier == 'tavernier': return 'a' if b == 0 else 'h'
         if metier == 'marchand': return 'f' if b == 0 else 'h' if b == 1 else 'ah'[(rang+(Y == 0)) % 2]
@@ -117,6 +145,8 @@ def membre(metier, z, v, m, rang=0):
         if metier == 'bûcheron': return 'hq'[(rang+Y) % 2]
         if metier == 'pêcheur': return 'm' if b == 0 else 'lh'[Y % 2]
         return 'm' if b == 0 else 'u' if b == 1 else 'l'
+    if metier in ('roi', 'intendant', 'capitaine', 'chevalier', 'chef de bande'): return 'k' if b < 4 else 'b' if metier == 'chef de bande' else 'n'
+    if metier == 'bandit': return 'k' if b < 2 else 'px'[(rang+b) % 2] if b < 4 else 'b'
     if metier == 'herboriste': return 'k' if b < 2 else 'c' if b == 2 else 'q'
     if metier in ('marchand', 'tavernier'): return 'k' if b < 2 else 'n'
     if metier == 'outilleur': return 'k' if b < 2 else 'b'
@@ -226,7 +256,7 @@ QUI = {}                                                   # qui porte la tenue 
 COURTES = ('H1', 'H2', 'H3', 'H4', 'H9', 'H11', 'H5a', 'H7', 'N1')
 def choisit():
     gens, tt = I.gens(), json.load(open(I.FIC)); rang = lambda x: COURTES.index(c) if (c := tt[x['id']]['coupe']) in COURTES else 99
-    for me in CHOIX: QUI[me] = min((x for x in gens if x['role'] == me), key=lambda x: (x['royaume'] == 'hors', rang(x), x['id']))['id']
+    for me in CHOIX: QUI[me] = min((x for x in gens if x['role'] == ('bandit' if me == 'chef de bande' else me)), key=lambda x: (x['royaume'] == 'hors', rang(x), x['id']))['id']
 choisit(); QUI['marchand'] = 'mahiet_bourse'       # les autres marchands des royaumes ont une queue de cheval, qui cache le dos
 if __name__ == '__main__':                                # python3 tenues8.py [lot] : les propositions du lot, ou la marche s'il est choisi
     lot = int(sys.argv[1]) if len(sys.argv) > 1 else max(n for n, l in T.LOTS.items() if l[0] in CHOIX); metiers = [me for me in T.LOTS[lot] if me in CHOIX]; gens, tt = I.gens(), json.load(open(I.FIC))
@@ -235,5 +265,5 @@ if __name__ == '__main__':                                # python3 tenues8.py [
         print(me, tt[x['id']]['coupe'], 'pixels différents de face :', sum(c != d for c, d in zip(*(z.get_flattened_data() for z in (a, b)))))
     if all(me in RETENUES for me in metiers): marche(os.path.join(L.D, f'tenues-{lot}-marche.gif'), [(me, RETENUES[me]) for me in metiers])
     else:
-        planche(os.path.join(L.D, f'tenues-{lot}-rotations.png'), metiers); reste = [me for me in metiers if me not in RETENUES]
-        planche(os.path.join(L.D, f'tenues-{lot}-{"-".join(reste)}-dos.png'), reste, 7); marche(os.path.join(L.D, f'tenues-{lot}-marche.gif'), [(me, RETENUES.get(me, 1)) for me in metiers])
+        planche(os.path.join(L.D, f'tenues-{lot}-rotations.png'), metiers)
+        marche(os.path.join(L.D, f'tenues-{lot}-marche.gif'), [(me, RETENUES.get(me, 1)) for me in metiers])

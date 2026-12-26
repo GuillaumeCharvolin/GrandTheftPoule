@@ -32,8 +32,8 @@ PIERRE = {'hache': [('b', barre(-6, 13)), ('m', [(8, -3), (11, -3), (12, 1), (14
           'pioche': [('b', barre(-6, 13)), ('m', [(14, -3), (15, 1), (13, 5), (9, 8), (9, 6), (10, 3), (10, -3), (11, -5), (13, -5)])]+CORDE(10, 12), 'marteau': [('b', barre(-5, 10)), ('m', [(8, -3), (13, -4), (14, 0), (13, 5), (9, 6), (7, 3), (7, -2)])]+CORDE(8, 11)}
 METIERS = {'bûcheron': 'hache', 'carrier': 'pioche', 'mineur': 'pioche', 'outilleur': 'marteau', 'armurier': 'marteau', 'fermier': 'faux', 'herboriste': 'serpe', 'pêcheur': 'canne', 'berger': 'houlette', 'meunier': 'pelle', 'tavernier': 'louche', 'tisserand': 'aiguille',
            **{x: 'épée' for x in ('roi', 'capitaine', 'chevalier', 'garde', 'chef de bande', 'bandit')}}
-def dessin(objet, palier, cote, angle, main, serre=1):
-    """l'objet et sa main : {(x, y): couleur}, (0, 0) = le coin haut gauche de la main ; cote : le tranchant à gauche (-1) ou à droite (1) ; la lumière vient toujours d'en haut à droite"""
+def dessin(objet, palier, cote, angle, serre=1):
+    """l'objet : {(x, y): couleur}, (0, 0) = le coin haut gauche de la main qui le tiendrait ; cote : le tranchant à gauche (-1) ou à droite (1) ; la lumière vient toujours d'en haut à droite"""
     a = radians(angle); Z, R = 8, 26; l = {}; pts = np.zeros((R*2*Z, R*2*Z), 'uint8'); F = PIERRE.get(objet) if palier == 2 else None; F = F or OBJETS[objet]
     for k, (_, poly) in enumerate(F, 1):
         im = Image.new('L', (R*2*Z, R*2*Z)); p = [(u, w*serre if abs(w) > 1 else w) for u, w in poly]
@@ -53,10 +53,6 @@ def dessin(objet, palier, cote, angle, main, serre=1):
             o[x, y] = MATIERE[palier][t]
         elif k in 'bcf': o[x, y] = FIXE[k][0 if (cote*(x-.5)*cos(a)+(y-.5)*sin(a))*(1 if cote*cos(a)-sin(a) > .01 else -1) > 0 else 1]      # une moitié claire, l'autre plus sombre, sur toute la longueur
         else: clair, sombre = g((x+1, y)) != k or g((x, y-1)) != k, g((x-1, y)) != k or g((x, y+1)) != k; o[x, y] = FIXE[k][0 if clair and not sombre else 2 if sombre and not clair else 1]
-    for x in range(-1, 3):
-        for y in range(-1, 3):
-            if x in (0, 1) and y in (0, 1): o[x, y] = main[y*2+x]
-            elif x in (0, 1) or y in (0, 1): o[x, y] = N
     for x, y in list(o):
         for w in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)):
             if w not in o and (x, y) in l: o[w] = N
@@ -74,39 +70,39 @@ def main_de(me, ou, niv, qui, memo={}):
     if (me, ou, niv, qui) not in memo:
         L.COUPE.clear(); im = corps(me, ou, 'S', niv, 0, 0, None, qui); L.rendu('A'); L.perso('2', 'S', nu=True); memo[me, ou, niv, qui] = [im.getpixel(w) for _, w in sorted((w[::-1], w) for w, z in L.DERNIER['q'].items() if z[0] == ('main', 0))]
     return memo[me, ou, niv, qui]
-def tient(me, ou, objet, dir, palier=3, niv=0, sac=0, pas=0, marche=None, qui=None, geste=None, manche=3):
-    """manche : ce qui reste du bras (0 : rien ; 'deux' : aucun des deux bras, l'autre main lévite aussi)"""
-    x, y, cote, angle, devant, serre, bras = VUES[dir]; m = main_de(me, ou, niv, qui); U.face(me); L.COUPE.update({0: 0, 1: 0} if manche == 'deux' else {bras: manche})
-    try: c = corps(me, ou, dir, niv, sac, pas, marche, qui)
+ECART = {'S': (-1, .5), 'SE': (-1, .5), 'E': (1, 0), 'NE': (1, .5), 'N': (1, .5), 'NO': (1, .5), 'O': (-1, 0), 'SO': (-1, .5)}      # de quel côté la main s'éloigne de la manche
+def tient(me, ou, objet, dir, palier=3, niv=0, sac=0, pas=0, marche=None, qui=None, geste=None, ecart=1, place=3):
+    """le corps n'a jamais de mains : ce sont deux pièces à part. ecart : de la manche à la main ; place : de la main au manche de l'objet (0 : dessus, 3 : à côté, contre ; 5 : sans se toucher)"""
+    _, _, cote, angle, devant, serre, bras = VUES[dir]; m = dessin_main(main_de(me, ou, niv, qui)); U.face(me); L.COUPE.update({0: 5, 1: 5})
+    try:
+        c = corps(me, ou, dir, niv, sac, pas, marche, qui); L.rendu('A'); L.perso('2', dir, nu=True); repos = dict(L.DERNIER['mains']); L.perso('2', dir, pas, marche, nu=True); mains, v = dict(L.DERNIER['mains']), L.DERNIER['v']
     finally: L.COUPE.clear()
-    if marche: y -= L.pose(marche, pas)['r']
-    if geste:
-        leve, part = GESTES[geste][pas]; fx, fy, fc, fa = PORTEE[dir]
-        if leve == 1: angle, cote = 5, fc
-        y -= 6*leve; x, y, angle = round(x+(fx-x)*part), round(y+(fy-y)*part), angle+(fa-angle)*part
-    im = Image.new('RGBA', (W, H)); o = dessin(objet, palier, cote, angle, m, serre)
+    r = L.pose(marche, pas)['r'] if marche else 0; ex, ey = ECART[dir]; im = Image.new('RGBA', (W, H)); avant, apres = [], []
+    for q, (x, y) in mains.items():
+        if objet and q == bras: continue
+        s = ex if q == bras and v != 'E' else 0 if v == 'E' else (1 if x > 15 else -1); (avant if (v, q) in (('SE', 1), ('NE', 0)) else apres).append((m, x+s*ecart, y+round(.5*ecart)))
+    if objet:
+        x, y = {'E': (19, 26), 'O': (11, 26)}.get(dir) or repos[bras]; x += round(ex*ecart); y += round(ey*ecart)-r; dx = place*cote
+        if geste:
+            leve, part = GESTES[geste][pas]; fx, fy, fc, fa = PORTEE[dir]
+            if leve == 1: angle, cote = 5, fc
+            y -= 6*leve; x, y, angle = round(x+(fx-x)*part), round(y+(fy-y)*part), angle+(fa-angle)*part; dx = round(dx*(1-part))
+        (apres if devant else avant).extend([(dessin(objet, palier, cote, angle, serre), x+dx, y), (m, x, y)])
     def pose(o, x, y): p = im.load(); [p.__setitem__((DX+x+i, DY+y+j), k) for (i, j), k in o.items() if 0 <= DX+x+i < W and 0 <= DY+y+j < H]
-    if not devant: pose(o, x, y)
+    for l in avant: pose(*l)
     im.alpha_composite(c, (DX, DY))
-    if devant: pose(o, x, y)
-    if manche == 'deux' and dir not in 'EO': pose(dessin_main(m), 22 if VUES[dir][0] < 16 else 8, VUES[dir][1]-(L.pose(marche, pas)['r'] if marche else 0))
+    for l in apres: pose(*l)
     return im
 def dessin_main(m): return {(x, y): m[y*2+x] if x in (0, 1) and y in (0, 1) else N for x in range(-1, 3) for y in range(-1, 3) if x in (0, 1) or y in (0, 1)}
 def fond(w, h, ga, ti): im = Image.new('RGBA', (w, h), hx('4f7c34')); g = ImageDraw.Draw(im); g.rectangle((0, 0, w, ti-1), fill=hx('16240f')); g.rectangle((0, 0, ga-1, h), fill=hx('16240f')); return im
 def gif(nom, f, ms): f = [x.convert('RGB') for x in f]; pal = f[0].quantize(255, dither=0); g = [x.quantize(palette=pal, dither=0) for x in f]; g[0].save(os.path.join(L.D, nom), save_all=True, append_images=g[1:], duration=ms, loop=0)
-CW, CH, GA, TI, BO = 60, 60, 44, 9, (12, 14, 72, 74)
-COUPES = [('1\nmanche longue\ntrait droit', 5), ('2\nmanche courte\ntrait droit', 3), ('3\nplus de bras\nde ce côté', 0), ('4\nplus de bras\ndeux mains\nqui lévitent', 'deux')]
-def coupes(i, marche='V1'):
-    im = fond(GA+CW*8, TI+CH*4, GA, TI); txt = [(GA+CW*(k+.5), TI/2, d, 16, '#ffd84a') for k, d in enumerate(U.NOMS)]
-    for j, (n, c) in enumerate(COUPES):
-        txt.append((GA/2, TI+CH*(j+.5), n, 16, '#ffffff'))
-        for k, d in enumerate(L.DIRS): im.alpha_composite(tient('bûcheron', 'plaines', 'hache', d, pas=i, marche=marche, manche=c).crop(BO), (GA+CW*k, TI+CH*j))
-    return P.ecrit(im, txt, 3)
-GENS = [('bûcheron', 'plaines', 'hache', 0, 0, 5), ('mineur', 'port', 'pioche', 0, 1, 3), ('chevalier', 'montagnes', 'épée', 3, 0, 5), ('bandit', 'bande_foret', 'épée', 1, 0, 0), ('fermier', 'plaines', 'faux', 0, 0, 'deux')]
-def gestes(i):
-    im = fond(GA+CW*8, TI+CH*len(GENS), GA, TI); txt = [(GA+CW*(k+.5), TI/2, d, 16, '#ffd84a') for k, d in enumerate(U.NOMS)]
-    for j, (me, ou, o, n, s, manche) in enumerate(GENS):
-        txt.append((GA/2, TI+CH*(j+.5), f"{me}\n(bras {[5, 3, 0, 'deux'].index(manche)+1})", 16, '#ffffff'))
-        for k, d in enumerate(L.DIRS): im.alpha_composite(tient(me, ou, o, d, 3, n, s, i, None, geste='frapper', manche=manche).crop(BO), (GA+CW*k, TI+CH*j))
-    return P.ecrit(im, txt, 3)
-if __name__ == '__main__': gif('outils-coupes.gif', [coupes(i) for i in range(8)], 80); gif('outils-gestes.gif', [gestes(i) for i in range(8)], MS)
+PLACES = [('mains vides', None, 0), ('A\nmain sur\nle manche', 'hache', 0), ('B\nmain contre\nle manche', 'hache', 3), ('C\nla main et\nl\'objet ne se\ntouchent pas', 'hache', 5)]; ECARTS = (0, 1, 2, 4)
+def ecarts(i=0, marche=None):
+    CW, CH, GA, TI = 46, 40, 34, 9; im = fond(GA+CW*8, TI+CH*4, GA, TI); g = ImageDraw.Draw(im); txt = [(GA+CW*(2*k+1), TI/2, f'écart {e}', 17, '#ffd84a') for k, e in enumerate(ECARTS)]
+    for j, (n, o, pl) in enumerate(PLACES):
+        txt.append((GA/2, TI+CH*(j+.5), n, 15, '#ffffff'))
+        for k, e in enumerate(ECARTS):
+            for a, d in enumerate(('S', 'E')): im.alpha_composite(tient('bûcheron', 'plaines', o, d, pas=i, marche=marche, ecart=e, place=pl).crop((14, 17, 60, 57) if d == 'S' else (24, 17, 70, 57)), (GA+CW*(2*k+a), TI+CH*j))
+    for k in (1, 2, 3): g.rectangle((GA+CW*2*k-1, 0, GA+CW*2*k, im.height), fill=hx('16240f'))
+    return P.ecrit(im, txt, 4)
+if __name__ == '__main__': gif('outils-ecarts.gif', [ecarts(i, 'V1') for i in range(8)], 80); ecarts().save(os.path.join(L.D, 'outils-ecarts.png'))

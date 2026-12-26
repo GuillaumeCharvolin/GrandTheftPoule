@@ -70,10 +70,10 @@ Dessiné par l'utilisateur le 25/12 (trois vues : face, face-droite, profil). **
 - **Les deux yeux sont identiques** sur un même sprite (taille et motif), de face comme de trois quarts. **Les mains font 4 × 4** avec leur contour (2 × 2 de peau), toujours détachées de la manche.
 - **Les jambes de trois quarts** (il a refusé deux blocs côte à côte sur la même ligne) : la jambe proche passe devant et descend 1 px plus bas, celle du fond est 1 px plus haut et à l'ombre ; la pointe du pied va dans le sens de la marche ; de dos on voit le talon ; l'ourlet descend du côté proche. Pantalon clair et bottes foncées, sinon les jambes disparaissent dans le trait.
 
-## Les arbres (`scripts/dessin/arbres.py`, `art/patrons/arbres-1.png` à `-4`, `arbres-zones.png` ; 44 validés, à ne plus toucher ; une case vide = refusé)
+## Les arbres (`scripts/dessin/arbres.py`, `art/patrons/arbres-1.png` à `-5`, `arbres-zones.png` ; 50 validés, à ne plus toucher ; une case vide = refusé)
 - Deux à trois fois la hauteur d'un personnage, le tronc dégagé en bas (on doit pouvoir y taper), des racines, une fourche.
 - Le feuillage : des touffes posées du fond vers l'avant, chacune fait de l'ombre sur celle de derrière ; **c'est la feuille entière qui change de ton**, donc le bord d'une ombre suit les feuilles. Pas de pixel isolé (`propre`). Quatre tons, le noir seulement autour.
-- **Le feuillage ne descend jamais près du sol** (l'utilisateur, 26/12, sur le sapin) : au moins 20 à 24 pixels de tronc nu, presque la hauteur d'un personnage.
+- **Le feuillage ne descend jamais près du sol** (l'utilisateur, 26/12 ; exception à l'étude : les sapins qui ne se coupent pas) : au moins 20 à 24 pixels de tronc nu, presque la hauteur d'un personnage.
 - Un arbre est une donnée (`ESPECES`) : le tronc et les branches en lignes, les touffes en ovales, tout compté depuis le pied. Une nouvelle variante change la **forme**, pas seulement la couleur. **Partir des zones de la carte** (`ZONES`) : chaque zone a ses arbres et son sol.
 - **Ce qu'il a refusé (26/12)**, à vérifier sur chaque arbre avant de le montrer :
   - un tronc ou une branche qui s'arrête sous le feuillage : il monte jusque **dedans** ;
@@ -85,6 +85,8 @@ Dessiné par l'utilisateur le 25/12 (trois vues : face, face-droite, profil). **
 - **Un arbre qui pleure est d'une seule matière**, du sommet aux pointes (`coule` : toutes les feuilles suivent le même courant). Un dôme puis un rideau : le raccord se voit (refusé quatre fois).
 - **Le feuillage du fond n'est jamais un aplat** : quatre tons sombres et de vraies feuilles (`interne`, `garnit`), et **un trait noir** le sépare du feuillage de devant (il y tient).
 - **Faire bouger un arbre** (`chute.py`) : tourner ses points, puis le redessiner ; jamais tourner une image. La lumière reste juste, à gauche comme à droite. Un coup le secoue, il craque lentement, accélère, rebondit ; les feuilles traînent derrière le tronc.
+- **Une feuille qui tombe a une forme** (cernée de noir, quatre dessins selon son inclinaison), elle se balance, se pose, s'efface ; des points verts font « bof ». Un feuillage disparaît touffe par touffe, de la cime au tronc, jamais d'un coup.
+- **Ce que le joueur peut faire se voit sur le dessin** (demandé, 26/12) : un signe sur les arbres qui se coupent (`signes.py`), un tronc caché sur ceux qui ne se coupent pas.
 - Une espèce = une silhouette et une couleur d'écorce ; ne pas décliner la même boule. Le bois sous les feuilles est à l'ombre.
 
 ## Les humains (`scripts/dessin/humains.py`, planche 6 : des essais, dépassés par le PNJ de base ; plus de casque ni de coiffe de métier)

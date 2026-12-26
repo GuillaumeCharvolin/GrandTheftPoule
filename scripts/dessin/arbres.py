@@ -1,6 +1,6 @@
 """Les arbres de l'île, dessinés à la taille du PNJ de base (28 px). La lumière vient d'en haut à droite.
 Un arbre = un tronc et ses branches (`bois`), puis des touffes posées du fond vers l'avant (`touffe`) ; une touffe est faite de feuilles, et c'est
-la feuille entière qui est claire ou sombre : le bord d'un ton suit donc les feuilles. `python3 scripts/dessin/arbres.py` → art/patrons/arbres-1.png à -4 (les variantes) et arbres-zones.png"""
+la feuille entière qui est claire ou sombre : le bord d'un ton suit donc les feuilles. `python3 scripts/dessin/arbres.py` → art/patrons/arbres-1.png à -5 (les variantes) et arbres-zones.png"""
 import sys; sys.dont_write_bytecode = True
 import math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -199,10 +199,10 @@ def propre(T, mini=6):
                 c = max(sorted(set(bord)), key=bord.count)
                 for q in tas: T[q] = c
 
-def feuillage(im, touffes, tons, feuille='ronde', g=0, pas=(3, 2), plat=1., ombre=3, sur=None):
+def feuillage(im, touffes, tons, feuille='ronde', g=0, pas=(3, 2), plat=1., ombre=3, sur=None, sans=()):
     """des touffes (x, y, rayon x, rayon y), du fond vers l'avant ; chacune fait de l'ombre sur celles de derrière"""
     r = random.Random(g); T = {}; F = FEUILLES[feuille]
-    for cx, cy, rx, ry in touffes:
+    for rang, (cx, cy, rx, ry) in enumerate(touffes):
         neuf = {}; fs = []
         y = -ry
         while y <= ry:
@@ -215,6 +215,7 @@ def feuillage(im, touffes, tons, feuille='ronde', g=0, pas=(3, 2), plat=1., ombr
         for v, u, x, y in sorted(fs, reverse=True):      # les feuilles du haut recouvrent celles du bas
             l = u*.5-v*plat+r.uniform(-.13, .13); c = 3 if l > .74 else 2 if l > .12 else 1 if l > -.5 else 0
             for i, j in F: neuf[(round(x)+i-1, round(y)+j-1)] = c
+        if rang in sans: continue      # une touffe tombée : les autres gardent leurs feuilles
         for (x, y) in list(T):      # l'ombre de la touffe sur ce qu'elle cache à moitié
             if (x, y) not in neuf and any((x+d, y-e) in neuf for d, e in ((0, 1), (0, ombre), (1, 1), (1, ombre))): T[(x, y)] = max(0, T[(x, y)]-1)
         T.update(neuf)
@@ -277,10 +278,10 @@ def pose(tronc, devant=(), fond=(), tons=VERT, ecorce=ECORCE, feuille='ronde', o
     return im
 def pied(l, w, h=6, r=None): r = r or l; return [[(-w*.5, h, w*.56), (-l*.6, 1, w*.38), (-l, -1, .8)], [(w*.4, h, w*.56), (r*.6, 1, w*.38), (r, -2, .8)]]
 
-def resineux(etages, tronc=26, large=4.4, tons=SAPIN, fleche=4, g=4, ombre=(20, 6, 0), manque=(), ecorce=ECORCE, seches=()):
+def resineux(etages, tronc=26, large=4.4, tons=SAPIN, fleche=4, g=4, ombre=(20, 6, 0), manque=(), ecorce=ECORCE, seches=(), racines=True):
     """des branches une à une, étage par étage, du bas vers le haut ; `tronc` : la hauteur dégagée, pour la hache. Un étage : (haut, demi-largeur, hauteur)"""
     im = neuve(*ombre); x, y = CX, SOL; r = random.Random(g); haut_ = max(e[0] for e in etages)
-    t = bois(im, [[(x, y-1, large), (x, y-9, large*.84), (x, y-haut_+6, large*.4)], [(x-1, y-5, large*.6), (x-7, y, 1.5), (x-10, y+1, .7)], [(x+1, y-5, large*.6), (x+7, y+1, 1.5), (x+10, y+2, .7)]]+[[(x+q[0], y-q[1], q[2]) for q in c] for c in seches], ecorce, 7, 2)
+    t = bois(im, [[(x, y-1, large), (x, y-9, large*.84), (x, y-haut_+6, large*.4)], *([[(x-1, y-5, large*.6), (x-7, y, 1.5), (x-10, y+1, .7)], [(x+1, y-5, large*.6), (x+7, y+1, 1.5), (x+10, y+2, .7)]] if racines else [])]+[[(x+q[0], y-q[1], q[2]) for q in c] for c in seches], ecorce, 7, 2)
     T = {}
     for e, (haut, l, h) in enumerate(etages):
         haut = y-haut; neuf = {}; n = 7 if l > 13 else 5 if l > 8 else 3
@@ -355,9 +356,9 @@ def bouleau2(troncs, touffes, vol, ombre=(17, 5, 0), taches=9, tons=BOULEAU, fon
                  lambda T, X: rameaux(pointes(T, bas(touffes, X), V(X), g, chute), pend(pendent, X), V(X), g), fentes=0, taches=taches, g=3, fond_tons=sombre or gam('0c2c10 0c2c10 1c4410 1c4410'))
 B_T = [courbe((-1, 1, 3.4), (-1, 9, 2.7), (1, 30, 2.4), (0, 54, 2), (1, 76, 1.2)), courbe((1, 32, 1.7), (6, 44, 1.3), (11, 58, .8)), courbe((0, 40, 1.6), (-6, 50, 1.2), (-10, 62, .7)), [(-2, 3, 1.8), (-6, 0, 1)], [(0, 3, 1.8), (5, -1, 1)]]
 B_F = [(1, 92, 7, 7), (-7, 82, 8, 7), (8, 81, 8, 7), (0, 75, 9, 7), (-12, 70, 7, 7), (13, 69, 8, 7), (1, 64, 9, 6), (-10, 59, 7, 6), (11, 57, 7, 6)]
-def sapin_neige():
+def sapin_neige(bas_=()):
     """la neige est posée SUR chaque branche, d'un bout à l'autre : blanche à droite, bleutée à gauche, un bord irrégulier dessous"""
-    im = resineux([(48, 25, 22), (59, 21.5, 20), (70, 18, 19), (81, 14, 17), (91, 10, 15), (99, 6.5, 12)], g=3); px = im.load(); r = random.Random(2); vert = {c: i for i, c in enumerate(SAPIN)}
+    im = resineux([*bas_, (48, 25, 22), (59, 21.5, 20), (70, 18, 19), (81, 14, 17), (91, 10, 15), (99, 6.5, 12)], g=3, ombre=(34, 8, 0) if bas_ else (20, 6, 0), racines=not bas_); px = im.load(); r = random.Random(2); vert = {c: i for i, c in enumerate(SAPIN)}
     for x in range(W):
         y = 0; e = 0
         while y < H-1:
@@ -399,7 +400,7 @@ ZONES = [
  ('Les champs et les hameaux', 'herbe', [('6A', 20, 116), ('6A', 44, 116), ('6A', 68, 116), ('6A', 92, 116), ('1B', 160, 126), ('6C', 232, 118), ('6C', 52, 168), ('6C', 110, 166)], [], ('fermier', 'plaines', 'faux', 'S', 206, 160)),
  ('La forêt du nord', 'herbe', [('2A', 30, 112), ('4C', 62, 118), ('2B', 96, 112), ('2A', 136, 120), ('4B', 178, 114), ('2C', 230, 122), ('2E', 66, 164), ('2B', 20, 168), ('2A', 164, 170), ('4E', 200, 166)], [], ('bandit', None, None, 'S', 112, 164)),
  ("Les Monts Brumeux et l'alpage", 'mont', [('2F', 32, 114), ('2D', 76, 112), ('2F', 122, 118), ('2E', 158, 112), ('2F', 204, 114), ('2D', 238, 122), ('2C', 50, 168), ('3F', 196, 168)], [], ('berger', 'montagnes', 'houlette', 'S', 130, 166)),
- ('Le marécage', 'marais', [('7C', 30, 114), ('7A', 90, 112), ('7D', 156, 112), ('7F', 224, 118), ('7E', 40, 170), ('7B', 124, 168), ('7E', 206, 172)], [(66, 128, 26, 7), (178, 136, 34, 9), (82, 164, 18, 6), (168, 162, 14, 5), (250, 148, 18, 6)], None),
+ ('Le marécage', 'marais', [('7C', 30, 114), ('7A', 90, 112), ('7D', 156, 112), ('9D', 224, 118), ('7E', 40, 170), ('7B', 124, 168), ('7E', 206, 172)], [(66, 128, 26, 7), (178, 136, 34, 9), (82, 164, 18, 6), (168, 162, 14, 5), (250, 148, 18, 6)], None),
  ('La forêt noire', 'noire', [('8A', 24, 112), ('8B', 74, 110), ('8F', 146, 114), ('8A', 196, 112), ('8E', 228, 110), ('8B', 254, 116), ('8D', 46, 170), ('8C', 202, 174)], [], None),
  ('Les plages et les falaises', 'dune', [('3B', 48, 116), ('3C', 104, 112), ('3E', 168, 118), ('6F', 230, 114), ('3F', 36, 166), ('3C', 196, 168)], [], ('pêcheur', 'port', 'canne', 'S', 120, 164)),
  ('Le jardin du roi', 'herbe', [('6D', 22, 112), ('6E', 66, 116), ('6D', 108, 112), ('6D', 152, 112), ('5F', 204, 118), ('6D', 246, 112), ('6C', 44, 168), ('4F', 178, 170)], [], ('roi', 'montagnes', None, 'S', 120, 160))]
@@ -409,7 +410,7 @@ def ecrit(im, textes, K):
     for x, y, t, c in textes: d.multiline_text((x*K, y*K), t, font=pol(c), fill=(255, 255, 255, 255), anchor='ma', align='center', stroke_width=3, stroke_fill=N)
 def coller(im, a, x, y): im.alpha_composite(a, (max(0, x-CX), max(0, y-SOL)), (max(0, CX-x), max(0, SOL-y), W, H))
 def quel(code, memo={}):
-    if code not in memo: memo[code] = ESPECES[int(code[0])-1][1]['ABCDEF'.index(code[1])][1]()
+    if code not in memo: memo[code] = ESPECES[int(code[:-1])-1][1]['ABCDEF'.index(code[-1])][1]()
     return memo[code]
 
 def barbe(x, h, l): return [(x-4, h-1, h-l*.45, 0), (x+4, h-1, h-l*.6, 0), (x-2, h, h-l*.8, 0), (x+2, h, h-l, .5)]
@@ -543,7 +544,7 @@ ESPECES = [
  ]),
  ('De nouvelles espèces', [
   ('peuplier', peuplier),
-  ('saule pleureur', fontaine),
+  ('saule pleureur', None),
   ('pommier', lambda: pose([[(0, 1, 4.6), (0, 8, 3.8), (-1, 20, 3.6), (0, 30, 3), (0, 42, 2.4)], [(-1, 22, 2.6), (-10, 32, 2), (-16, 38, 1.2)], [(0, 20, 2.6), (10, 31, 2), (16, 38, 1.2)]]+pied(11, 4), [(-4, 67, 14, 8), (12, 61, 13, 8), (-18, 55, 12, 8), (22, 50, 11, 8), (1, 53, 14, 8), (-13, 44, 12, 7), (11, 42, 13, 7)], [(0, 39, 15, 6)], tons=PEUPLIER, ombre=(24, 6, 0), fruits=[(-17, 57), (-8, 47), (3, 60), (14, 51), (24, 53), (6, 43), (-20, 45), (-6, 70), (16, 65)])),
   ('cyprès', lambda: pose([[(0, 1, 3.6), (0, 9, 3), (0, 50, 2)]]+pied(8, 3.2, 4), [(0, 100, 2, 6), (0, 96, 3.4, 7), (0, 90, 5, 9), (2, 82, 6.5, 11), (-2, 72, 7.5, 11), (3, 60, 8, 11), (-3, 50, 8.5, 11), (3, 40, 8.5, 9), (-3, 34, 7, 6)], tons=SOMBRE, feuille='pendante', ombre=(14, 5, 0), fentes=4)),
   ('érable rouge', lambda: pose([[(0, 1, 5), (0, 9, 4), (-1, 28, 3.6), (0, 46, 2.8), (1, 64, 1.6)], [(-1, 32, 2.4), (-10, 43, 1.8), (-18, 52, 1)], [(0, 30, 2.4), (11, 42, 1.8), (18, 51, 1)]]+pied(13, 4.4), [(0, 96, 9, 8), (-9, 86, 12, 9), (11, 84, 12, 9), (-20, 71, 12, 9), (21, 69, 13, 9), (1, 74, 14, 9), (-14, 58, 13, 8), (14, 57, 13, 8), (0, 55, 9, 6)], [(-10, 50, 12, 7), (11, 50, 12, 7)], tons=ROUGE, ecorce=GRIS, ombre=(23, 6, 0))),
@@ -555,7 +556,7 @@ ESPECES = [
   ('le pied enflé', lambda: pose([[(0, 0, 11), (0, 6, 9), (0, 16, 5.6), (1, 30, 4), (0, 60, 3), (0, 88, 1.6)], [(0, 54, 2), (-12, 60, 1.4), (-19, 60, .8)], [(0, 60, 2), (13, 68, 1.4), (20, 68, .8)], [(0, 74, 1.6), (-10, 80, 1)], [(-5, 8, 4), (-15, 0, 1.6)], [(5, 8, 4), (15, -1, 1.6)], [(0, 6, 4), (0, -4, 1.8)]], [(-18, 62, 11, 5), (-24, 53, 2.6, 8), (-16, 53, 2.6, 9), (-10, 55, 2.4, 6), (19, 70, 11, 5), (25, 61, 2.6, 8), (17, 60, 2.6, 9), (11, 62, 2.4, 6), (-10, 84, 11, 5), (-15, 76, 2.4, 7), (4, 97, 10, 7), (9, 88, 8, 5)], tons=SOMBRE, ecorce=VASE, ombre=(28, 7, 0), fentes=16)),
   ('mort, des champignons', mort_champignons),
   ('cassé', lambda: pose([[(0, 1, 8), (0, 9, 6.6), (-1, 26, 6), (0, 40, 5.4)], [(-4, 38, 1.8), (-5, 52, .7)], [(0, 38, 2), (1, 47, .7)], [(4, 38, 1.8), (5, 57, .7)], [(4, 26, 2.6), (15, 34, 1.8), (22, 45, 1)], [(-5, 20, 2), (-13, 25, 1.2), (-16, 31, .7)]]+pied(20, 7)+[[(0, 5, 3.6), (3, -4, 1.6)]], [(22, 50, 9, 5), (17, 45, 6, 3), (26, 42, 2.4, 6)], tons=MARAIS, ecorce=VASE, champi=[(-6, 14), (0, 25)], ombre=(27, 7, 0), fentes=16)),
-  ('saule du marais', lambda: fontaine(MARAIS, VASE)),
+  ('saule du marais', None),
  ]),
  ('La forêt noire', [
   ('sapin noir', lambda: resineux([(50, 22, 20), (60, 19.5, 19), (70, 17, 18), (80, 14, 17), (89, 10.5, 15), (97, 7.5, 13), (104, 5, 10)], tons=NUIT, ecorce=MORT, large=4, g=8, fleche=3)),
@@ -564,6 +565,18 @@ ESPECES = [
   ('griffu', lambda: tordu(devant=[], creux=(-4, 27, 4, 7), tronc=[[(1, 1, 7), (0, 9, 5.6), (-4, 22, 4.8), (1, 36, 4), (7, 50, 3), (4, 64, 2), (-4, 74, 1.2), (-12, 74, .7)], [(-3, 24, 3), (-15, 34, 2.4), (-25, 34, 1.6), (-31, 25, .7)], [(-18, 34, 1.6), (-26, 44, 1.2), (-34, 42, .6)], [(4, 42, 3), (17, 50, 2.2), (28, 47, 1.5), (34, 37, .7)], [(18, 50, 1.6), (27, 60, 1.2), (36, 58, .6)], [(5, 58, 2), (13, 71, 1.4), (23, 72, .7)], [(3, 66, 1.4), (5, 80, 1), (-1, 87, .6)]]+pied(21, 6.6)+[[(1, 4, 3.4), (4, -4, 1.4)]])),
   ('sapin mourant', sapin_mourant),
   ("en arche", lambda: tordu(tons=NUIT, creux=None, dx=-22, ombre=(22, 6, -20), tronc=[[(0, 1, 6.4), (-1, 9, 5.2), (-3, 26, 4.6), (2, 44, 4), (14, 58, 3.2), (30, 62, 2.6), (44, 52, 2), (51, 38, 1.2), (52, 28, .7)], [(1, 42, 2.4), (-5, 56, 1.6), (-6, 66, 1)], [(20, 60, 2), (24, 74, 1.2)], [(38, 58, 1.6), (50, 64, 1)]]+pied(18, 6), devant=[(-5, 72, 12, 6), (22, 79, 14, 7), (10, 71, 11, 5), (47, 66, 11, 6), (36, 71, 10, 5), (51, 40, 5, 4), (49, 31, 2.4, 7), (54, 32, 2.2, 6), (31, 53, 2.4, 7), (24, 54, 2.2, 6)])),
+ ]),
+ ('Le saule', [
+  ('en mèches', fontaine), ('en boule', retombant), ('têtard', tetard),
+  ('en mèches, au marais', lambda: fontaine(MARAIS, VASE)), ('en boule, au marais', lambda: retombant(MARAIS, VASE)), ('têtard, au marais', lambda: tetard(MARAIS, VASE)),
+ ]),
+ ('Le sapin qui cache son tronc', [
+  ('normal', lambda: resineux([(26, 32, 25), (37, 28.5, 24), (48, 25, 22), (59, 21.5, 20), (70, 18, 19), (81, 14, 17), (91, 10, 15), (99, 6.5, 12)], ombre=(34, 8, 0), racines=False)),
+  ('élancé', lambda: resineux([(24, 21, 23), (35, 18.5, 20), (46, 16, 18), (56, 15, 17), (66, 13.5, 17), (76, 11.5, 16), (86, 9, 15), (95, 7, 13), (103, 5, 11)], large=3.6, ombre=(23, 7, 0), g=7, racines=False)),
+  ('large', lambda: resineux([(26, 41, 25), (38, 37, 25), (50, 33, 24), (63, 27, 23), (76, 20, 21), (88, 12, 17)], large=5.4, ombre=(43, 9, 0), g=9, racines=False)),
+  ('vieux', lambda: resineux([(22, 30, 21), (33, 25, 20), (45, 25, 19), (57, 24, 16), (70, 17, 16), (80, 14, 15), (91, 9, 15), (98, 6, 11)], large=4.8, manque=((2, 0), (3, 5), (4, 6)), tons=BLEUTE, g=12, ombre=(31, 7, 0), ecorce=GRIS, racines=False)),
+  ('jeune', lambda: resineux([(18, 21, 17), (27, 18.5, 16), (36, 16, 15), (45, 13, 14), (54, 9.5, 13), (62, 6, 11)], large=3, ombre=(22, 6, 0), g=5, racines=False)),
+  ('sous la neige', lambda: sapin_neige([(26, 32, 25), (37, 28.5, 24)])),
  ]),
 ]
 
@@ -580,16 +593,6 @@ def planches():
                 x = i*pas+50; c = f'{p*2+r+1}{"ABCDEF"[i]}'; coller(im, quel(c), x, y); k = n.rfind(' ', 0, 20); textes.append((x+2, y+9, f'{c}. {n}' if len(n) < 21 else f'{c}. {n[:k]}\n{n[k+1:]}', 17))
         im.alpha_composite(ombre(), (L_-20, 132)); im.alpha_composite(lui, (L_-53, 82))
         im = im.resize((L_*K, H_*K), 0); ecrit(im, textes, K); im.convert('RGB').save(os.path.join(D, f'arbres-{p+1}.png'))
-
-def saules():
-    """trois saules à choisir, dans les plaines et dans le marais"""
-    import outils
-    K = 4; pas = 112; h = 144; im = Image.new('RGBA', (pas*3, h*2)); textes = []; lui = outils.tient('bûcheron', 'plaines', None, 'S')
-    for j, (sol, t) in enumerate((('herbe', ()), ('marais', (MARAIS, VASE)))):
-        im.alpha_composite(herbe(pas*3, h, SOLS[sol].split(), 3+j), (0, j*h))
-        for i, (n, f) in enumerate((('A. en mèches', fontaine), ('B. en boule', retombant), ('C. têtard', tetard))): x, y = i*pas+56, j*h+124; coller(im, f(*t), x, y); textes.append((x, y+6, n if not j else n+', au marais', 20))
-        im.alpha_composite(ombre(), (pas-9, j*h+120)); im.alpha_composite(lui, (pas-42, j*h+70))
-    im = im.resize((im.width*K, im.height*K), 0); ecrit(im, textes, K); im.convert('RGB').save(os.path.join(D, 'arbres-saules.png'))
 
 def zones():
     """huit coins de l'île, avec les arbres qu'on y verrait"""
@@ -613,4 +616,4 @@ def herbe(w, h, t=('2e6a22', '3c822c', '245718'), g=5):
     r = random.Random(g); im = Image.new('RGBA', (w, h), hx(t[0])); d = ImageDraw.Draw(im)
     for _ in range(w*h//330): x, y = r.randrange(w), r.randrange(h); c = hx(r.choice((t[1], t[1], t[2]))); d.line((x, y, x, y+2), fill=c); d.line((x+2, y+1, x+2, y+2), fill=c)
     return im
-if __name__ == '__main__': planches(); saules(); zones()
+if __name__ == '__main__': planches(); zones()

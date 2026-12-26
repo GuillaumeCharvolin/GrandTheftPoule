@@ -132,7 +132,7 @@ def membre(metier, z, v, m, rang=0):
     (nom, cote), X, Y, n, k = z; b = n-1-Y; vu = v not in ('N', 'NE')
     if nom == 'main': return 'm'
     if metier in MEMBRES:
-        r = MEMBRES[metier]; l = r[2] if nom == 'jambe' else r[gauche(v, m, cote)]; return l[max(0, len(l)-1-b)]
+        r = MEMBRES[metier]; l = r[2] if nom == 'jambe' else r[gauche(v, m, cote)]; c = l[max(0, len(l)-1-b)]; return 'Gg'[(rang+Y) % 2] if c == 'M' else c      # M : des mailles
     if nom == 'bras':
         if metier == 'berger': return ('wvw'[(X+Y) % 3] if Y < 3 else 'h')
         if metier == 'meunier': return 'h' if b == 0 else 'f'

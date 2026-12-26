@@ -21,16 +21,16 @@ def met(p, mis, libre=False):
 def besace(p, q, v, m, yt):
     """une sacoche à la hanche gauche : devant à droite de l'image, de dos à gauche ; de profil, on ne la voit que de son côté"""
     if v == 'E' and not m: return
-    x0 = {'S': 1, 'SE': 1, 'E': -1}.get(v, -3)
-    met(p, {(16+x0+i, yt+6+j): c for j, r in enumerate(('dtl', 'dyl', 'ddt')) for i, c in enumerate(r) if q.get((16+x0+i, yt+6+j), (('', 0),))[0][0] != 'main'})
-    for j in range(3):                                    # un trait entre la sacoche et la tenue
+    x0 = {'S': 1, 'SE': 1, 'E': 0}.get(v, -3)
+    met(p, {(16+x0+i, yt+5+j): c for j, r in enumerate(('dtl', 'dtl', 'dyl', 'ddt')) for i, c in enumerate(r) if q.get((16+x0+i, yt+5+j), (('', 0),))[0][0] not in ('main', 'bras')})
+    for j in range(4):                                    # un trait entre la sacoche et la tenue
         for x in (16+x0-1, 16+x0+3):
-            if q.get((x, yt+6+j), (('', 0),))[0][0] not in ('main', 'bras'): p[x, yt+6+j] = N
+            if q.get((x, yt+5+j), (('', 0),))[0][0] not in ('main', 'bras'): p[x, yt+5+j] = N
     for i in range(3): p[16+x0+i, yt+9] = N
 DOS = {2: (0, ('#dtttl#', '#dtttl#', '#ddddd#', '#dtytl#', '#dtttl#', '#######')), 3: (0, ('#dttttll#', '#dttttll#', '#ddddddd#', '#dttyttl#', '#dttttll#', '#########', '#urrrrrw#', '#uruururu'[:8]+'#', '#########'))}
-COTE = {2: ('dtl', 'dtl', 'ddd', 'dtl', 'dtl'), 3: ('dttl', 'dttl', 'dddd', 'dttl', 'dttl', '####', 'urrw', 'uuur')}
+COTE = {2: ('tl', 'tl', 'dd', 'tl', 'tl'), 3: ('dtl', 'dtl', 'ddd', 'dtl', 'dtl', 'dtl', 'rrw', 'uur')}
 def dos(p, q, v, m, yt, n):
-    """un sac à dos : des bretelles au bord du torse devant, le sac entier de dos, derrière lui de profil"""
+    """un sac à dos : devant, on ne voit que les bretelles ; de profil, un bloc derrière lui ; de dos, le sac entier"""
     y0, l = DOS[n]; T = sorted({x for (x, y), z in q.items() if z[0][0] == 'torse' and z[2] == 3}); a, b = T[0], T[-1]
     if v in ('N', 'NE'):
         c = 16+(0 if v == 'N' else 1 if m else -1); w = len(l[0])//2; met(p, {(c-w+i, yt+y0+j): k for j, r in enumerate(l) for i, k in enumerate(r) if q.get((c-w+i, yt+y0+j), (('', 0),))[0][0] not in ('main',)}); return
@@ -40,16 +40,6 @@ def dos(p, q, v, m, yt, n):
             w = (b+1 if m else a-1, yt+y0+j)              # le trait entre le dos et le sac
             p[w] = N
         return
-    if n == 3 or v == 'SE':                               # ce qui dépasse derrière les bras, collé au corps
-        for c in ((-1, 1) if v == 'S' else (1,) if m else (-1,)):
-            for k in range(0, 8 if n == 3 else 5):
-                y = yt+k; bord = lambda y: next(x for x in (range(4, 28) if c < 0 else range(27, 3, -1)) if p[x, y][3])
-                if k == 0: loin = min(bord(yt+w) for w in range(1, 5)) if c < 0 else max(bord(yt+w) for w in range(1, 5))
-                if k == 0: col = {}
-                for x in (range(loin-1, 16) if c < 0 else range(loin+1, 16, -1)):
-                    if p[x, y][3]: break
-                    col[x, y] = 'r' if k > 5 else '#' if k == 5 and n == 3 else 'd' if k == 2 else 't' if c < 0 else 'l'
-            met(p, col, True)
     met(p, {(x, yt+j): 't' if j < 4 else 'd' for j in range(0, 5) for x in ((14, 18) if v == 'S' else (a+1, b-1))})
 def pose(niv, sac, royaume, dir, pas, marche):
     """ce qu'il faut faire à l'image habillée, avant de poser la tête (tenues8.habille, sur=)"""

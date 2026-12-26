@@ -77,17 +77,17 @@ VARIANTES.update({
   ('b', 'couronne\nbrodée d\'or', dict(N='fffffff hhhhhhh hyhyhyh hyyyyyh hyyyyyh hhhhhhh hhhqhhh hhhqhhh', E='fffffff hhhhhfy hhhhhfY hhhhhfy hhhhhfy hhhhhfY hhhhhfy hhhhhfy', jupe=dict(N='fffffff', E='hhhhfff'))),
   ('c', 'galons d\'or', dict(N='fffffff hyhhhyh hyhhhyh hyhhhyh hyhhhyh hyhhhyh hyhhhyh hyhhhyh', E='fffffff hhhhhfy hhhhhfY hhhhhfy hhhhhfy hhhhhfY hhhhhfy hhhhhfy', jupe=dict(N='fffffff', E='hhhhfff')))],
  'intendant': [
-  ('a', 'couture simple', dict(N='fffffff hhhhhhh hhhqhhh hhhqhhh hhhqhhh hhhqhhh hhhqhhh qhhqhhq', E='hhhhhff hhhhhhf hhhhhhy hhhhhhh hhhhyhh hhhhhhY hhhhyhh qhhhqhh')),
-  ('b', 'broderie\nen or', dict(N='fffffff hyhhhyh hhyhyhh hhhyhhh hhhhhhh yyyyyyy hhhhhhh qhhqhhq', E='hhhhhff hhhhhhf hhhhhhy hhhhhhh hhhhyhh hhhhhhY hhhhyhh qhhhqhh')),
-  ('c', 'dos de\nsoie foncée', dict(N='fffffff hqqqqqh hqqqqqh hqqqqqh hqqqqqh hhhyhhh hqqqqqh hqqqqqh', E='hhhhhff hhhhhhf hhhhhhy hhhhhhh hhhhyhh hhhhhhY hhhhyhh qhhhqhh'))],
+  ('a', 'couture simple', dict(N='fffffff hhhhhhh hhhqhhh hhhqhhh hhhqhhh hhhqhhh hhhqhhh qhhqhhq', E='hhhhhff hhhhhhf hhhhhhy hhhhhhh hhhhhhY hhhhhhY hhhhhhY qhhhhhq')),
+  ('b', 'broderie\nen or', dict(N='fffffff hyhhhyh hhyhyhh hhhyhhh hhhhhhh yyyyyyy hhhhhhh qhhqhhq', E='hhhhhff hhhhhhf hhhhhhy hhhhhhh hhhhhhY hhhhhhY hhhhhhY qhhhhhq')),
+  ('c', 'dos de\nsoie foncée', dict(N='fffffff hqqqqqh hqqqqqh hqqqqqh hqqqqqh hhhyhhh hqqqqqh hqqqqqh', E='hhhhhff hhhhhhf hhhhhhy hhhhhhh hhhhhhY hhhhhhY hhhhhhY qhhhhhq'))],
  'capitaine': [
-  ('a', 'grand col\nde couleur', dict(N='aaaaaaa hhhhhhh chhhhhc cccdccc cccdccc ddddddd cccdccc cccdccc', E='aaaaaah cccccch cccccch cccccch ccccccY dddddYd cccccch cccccch')),
-  ('b', 'large bande\nde couleur', dict(N='aaaaaaa cchhhcc cchhhcc cchhhcc cchhhcc ddddddd cchhhcc cchhhcc', E='aaaaaah cccccch cccccch cccccch ccccccY dddddYd cccccch cccccch')),
-  ('c', 'losange', dict(N='aaaaaaa ccccccc ccchccc cchahcc ccchccc ddddddd cccdccc cccdccc', E='aaaaaah cccccch cccccch cccccch ccccccY dddddYd cccccch cccccch'))],
+  ('a', 'grand col\nde couleur', dict(N='aaaaaaa hhhhhhh chhhhhc cccdccc cccdccc ddddddd cccdccc cccdccc', E='aaaaaah cccccch cccccch cccccch ccccccY ddddddY cccccch cccccch')),
+  ('b', 'large bande\nde couleur', dict(N='aaaaaaa cchhhcc cchhhcc cchhhcc cchhhcc ddddddd cchhhcc cchhhcc', E='aaaaaah cccccch cccccch cccccch ccccccY ddddddY cccccch cccccch')),
+  ('c', 'losange', dict(N='aaaaaaa ccccccc ccchccc cchahcc ccchccc ddddddd cccdccc cccdccc', E='aaaaaah cccccch cccccch cccccch ccccccY ddddddY cccccch cccccch'))],
  'chevalier': [
-  ('a', 'la croix\naussi', dict(N='fffhfff fffhfff hhhhhhh fffhfff fffhfff ccccccc fffhfff fffhfff', E='ffffffh ffffffh hhhhhhh ffffffh ffffffh ccccccY ffffffh ffffffh')),
-  ('b', 'petit blason', dict(N='hhhhhhh fffffff ffhhhff ffhahff fffhfff ccccccc fffffff fffffff', E='ffffffh ffffffh hhhhhhh ffffffh ffffffh ccccccY ffffffh ffffffh')),
-  ('c', 'dos blanc,\nbords de couleur', dict(N='hhhhhhh fffffff fffzfff fffzfff fffzfff ccccccc fffffff hhhhhhh', E='ffffffh ffffffh hhhhhhh ffffffh ffffffh ccccccY ffffffh ffffffh'))],
+  ('a', 'la croix\naussi', dict(N='fffhfff fffhfff hhhhhhh fffhfff fffhfff ccccccc fffhfff fffhfff', E='fffffff fffffff hhhhhhh fffffff fffffff ccccccY fffffff fffffff')),
+  ('b', 'petit blason', dict(N='hhhhhhh fffffff ffhhhff ffhahff fffhfff ccccccc fffffff fffffff', E='fffffff fffffff hhhhhhh fffffff fffffff ccccccY fffffff fffffff')),
+  ('c', 'dos blanc,\nbords de couleur', dict(N='hhhhhhh fffffff fffzfff fffzfff fffzfff ccccccc fffffff hhhhhhh', E='fffffff fffffff hhhhhhh fffffff fffffff ccccccY fffffff fffffff'))],
  'bandit': [
   ('a', 'peau entière', dict(N='pPpPpPp PpPppPp pPppPpp pppPppp npppppn ccpppcc nnpppnn nnnpnnn', E='pPpPpPp PpPpppP pppnpnn ppnnnnn ppnnnnn pcccccc pnnnnnn nnnnnnn')),
   ('b', 'col de\nfourrure', dict(N='pPpPpPp PpppPpP npnpnpn nnnnnnn nnnnnnn cccgccc nnnnnnn nnnnnnn', E='pPpPpPp PpPpppP npnpnpn nnnnnnn nnnnnnn ccccccg nnnnnnn nnnnnnn')),

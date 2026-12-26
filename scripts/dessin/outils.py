@@ -1,7 +1,7 @@
 """Ce qu'on tient en main (la place « outils / armes ») : une COUCHE à part, que le corps ignore (26/12).
 Le corps n'a jamais de mains : elles sont deux pièces à part, comme l'objet. En marche, elles suivent la manche.
-Un geste est donc une liste de (lever, frapper) pour l'objet seul : la même pour tous les habits, toutes les protections, tous les sacs.
-python3 outils.py -> art/patrons/outils-marche.gif (et -lente), outils-couper.gif (le premier geste : couper du bois)"""
+Un seul mouvement sert à tous les outils, tous les métiers et tous les habits (`mouvement`), à une main ; l'utilisateur en choisit un.
+python3 outils.py -> art/patrons/gestes-1.gif et gestes-2.gif (les six essais), outils-marche.gif (et -lente)"""
 import sys; sys.dont_write_bytecode = True
 import os
 from math import cos, sin, radians
@@ -64,8 +64,25 @@ VUES = {'S': (5, 27, -1, 0, True, 1, 0), 'SE': (5, 27, -1, 0, True, .8, 0), 'E':
 LEVE = {'S': (5, 18, -6), 'SE': (6, 18, -6), 'E': (22, 16, -20), 'NE': (25, 17, -8), 'N': (24, 15, 6), 'NO': (24, 16, 6), 'O': (8, 16, 20), 'SO': (6, 18, 6)}
 PORTEE = {'S': (12, 27, -175), 'SE': (22, 25, 122), 'E': (24, 20, 98), 'NE': (25, 17, 62), 'N': (23, 8, -14), 'NO': (6, 17, -62), 'O': (6, 20, -98), 'SO': (8, 25, -122)}
 FACE = {'S': (0, 1), 'SE': (1, 1), 'E': (1, 0), 'NE': (1, -1), 'N': (0, -1), 'NO': (-1, -1), 'O': (-1, 0), 'SO': (-1, 1)}
-# (où en est l'objet de 0 à 3, le corps qui part en avant, les éclats, la durée en ms) ; deux : l'autre main vient aussi sur le manche
-GESTES = {'couper': dict(deux=1, t=[(0, 0, 0, 140), (.35, 0, 0, 70), (.75, 0, 0, 70), (1, -1, 0, 90), (1.03, -1, 0, 170), (1.45, 0, 0, 40), (2, 1, 1, 60), (1.96, 1, 2, 70), (2, 1, 3, 90), (2, 1, 0, 110), (2.4, 0, 0, 80), (2.75, 0, 0, 80)])}
+# le même temps pour tous les mouvements : -1 l'élan, 1 l'impact ; les éclats ; la durée de chaque image en ms
+TEMPS = [(0, 0, 160), (-.4, 0, 60), (-.8, 0, 60), (-1, 0, 90), (-1, 0, 130), (.2, 0, 40), (1, 1, 60), (.95, 2, 70), (1, 3, 90), (.9, 0, 110), (.5, 0, 70), (.2, 0, 70)]
+VERS_ = {d: a for d, a in zip(('S', 'SE', 'E', 'NE', 'N', 'NO', 'O', 'SO'), (-180, 135, 90, 45, 0, -45, -90, -135))}      # l'angle à l'écran vers ce qu'on regarde
+def mouvement(nom, dir, i, x, y, ecran, cote, devant):
+    """un seul mouvement pour tous les outils et tous les métiers : où vont l'objet et le corps à l'image i ; (x, y), ecran, cote : l'objet au repos"""
+    s = TEMPS[i][0]; l, f = max(0, -s), max(0, s); vx, vy = FACE[dir]; sg = 1 if dir in ('E', 'NE', 'SE', 'N') else -1; r = dict(x=x, y=y, ecran=ecran, cote=cote, devant=devant, corps=(0, 0), main=True, trace=None)
+    if nom == 'grand coup': a, k = (LEVE[dir], l) if l else (PORTEE[dir], f); r.update(x=x+(a[0]-x)*k, y=y+(a[1]-y)*k, ecran=ecran+(a[2]-ecran)*k, corps=(vx*round(f), 0)); r['cote'] = sg if f > .3 else cote
+    elif nom != 'outil volant':                            # la main tourne autour du corps et l'objet vise la cible, comme les armes de HatHome : aucune position écrite par direction
+        e = TEMPS[i][1]; recul, avance, saut = 0, 0, 0
+        if nom == 'coup court': a = -45*l+20*f
+        elif nom == 'poussée': a, avance = 0, 6*f-4*l
+        elif nom == 'saut': a, saut = -60*l+10*f, round(5*l)
+        elif nom == 'fauchage': a = {1: 0, 2: 45, 3: 70}.get(e, -95*l if l else 70*f)
+        q = radians(VERS_[dir]); a = VERS_[dir]+sg*a; w = radians(a) if nom == 'fauchage' else q; R = 9+avance
+        r.update(x=15+R*sin(w), y=24-R*cos(w)-saut, ecran=a, cote=sg, devant=cos(w) < .3, corps=(vx*round(f), -saut))
+        if nom == 'fauchage' and e in (1, 2): r['trace'] = (a-sg*(80 if e == 1 else 45), a, e)
+    elif nom == 'outil volant': cx, cy = cible(dir); r.update(x=cx-sg*9, y=cy-16, ecran=sg*(-35*l+70*f), cote=sg, devant=True, main=False, corps=(0, -round(l)))
+    return r
+def cible(dir): vx, vy = FACE[dir]; n = vx and vy; return 16+vx*(19 if n else 24), 36+(vy*(12 if n else 20) if vy > 0 else vy*(9 if n else 29))      # le pied de ce qu'on travaille
 def corps(me, ou, dir, niv, sac, pas, marche, qui): return CO.bandit(me, ou, dir, niv, pas, marche, qui, sac) if ou in CO.BANDES else P.porte(me, ou, dir, niv, sac, pas, marche, qui)
 def main_de(me, ou, niv, qui, memo={}):
     """les quatre pixels de sa main : sa peau ou son gant"""
@@ -82,23 +99,28 @@ def tient(me, ou, objet, dir, palier=3, niv=0, sac=0, pas=0, marche=None, qui=No
     finally: L.COUPE.clear()
     r = L.pose(marche, pas)['r'] if marche else 0; ex, ey = ECART[dir]; im = Image.new('RGBA', (W, H)); avant, apres = [], []
     for q, (x, y) in mains.items():
-        if objet and q == bras or geste and GESTES[geste].get('deux'): continue
+        if objet and q == bras: continue
         s = ex if q == bras and v != 'E' else 0 if v == 'E' else (1 if x > 15 else -1); (avant if (v, q) in (('SE', 1), ('NE', 0)) else apres).append((m, x+s*ecart, y+round(.5*ecart)))
     if objet:
         x, y = {'E': (19, 26), 'O': (11, 26)}.get(dir) or repos[bras]; x += round(ex*ecart); y += round(ey*ecart)-r; 
         if marche:                                        # la main et l'objet suivent la manche, au pixel près ; vers la gauche, la manche qu'on voit
             k = bras if bras in repos else 0; mx, my = mains[k][0]-repos[k][0], mains[k][1]-repos[k][1]; x += mx; y += my+r
             angle += PENCHE*cote*mx if dir not in 'SN' else -PENCHE*(my+r)
-        if geste:
-            t_ = k = GESTES[geste]['t'][pas][0]; pret, h, f = (x, y-3, cote*angle), LEVE[dir], PORTEE[dir]; a, b, k = ((pret, h, k), (h, f, k-1), (f, pret, k-2))[min(2, int(k))]
-            x, y, ecran = (p+(q-p)*k for p, q in zip(a, b)); x, y = round(x), round(y); cote = cote if t_ <= 1.1 or t_ > 2.5 else 1 if f[2] > 0 or dir == 'N' else -1; angle = ecran*cote      # le tranchant se retourne au départ du coup
+        g = mouvement(geste, dir, pas, x, y, cote*angle, cote, devant) if geste else dict(main=True)
+        if geste: x, y, cote, devant = round(g['x']), round(g['y']), g['cote'], g['devant']; angle = g['ecran']*cote
         dx, dy = round(place*cote*cos(radians(angle))), round(place*sin(radians(angle)))
-        (apres if devant else avant).append((dessin(objet, palier, cote, angle, serre), x+dx, y+dy)); (apres if devant or dir == 'N' and not geste else avant).append((m, x, y))
-        if geste and GESTES[geste].get('deux'): (apres if devant else avant).append((m, round(x-cote*sin(radians(angle))*4.4), round(y+cos(radians(angle))*4.4)))
+        (apres if devant else avant).append((dessin(objet, palier, cote, angle, serre), x+dx, y+dy)); (apres if devant or dir == 'N' and not geste else avant).append((m, x, y) if g['main'] else (m, repos.get(bras, (15, 26))[0], repos.get(bras, (15, 26))[1]))
     def pose(o, x, y): p = im.load(); [p.__setitem__((DX+x+i, DY+y+j), k) for (i, j), k in o.items() if 0 <= DX+x+i < W and 0 <= DY+y+j < H]
     for l in avant: pose(*l)
-    av = GESTES[geste]['t'][pas][1] if geste else 0; im.alpha_composite(c, (DX+FACE[dir][0]*av, DY+(FACE[dir][1]*av if dir in 'SN' else 0)))
+    b = g['corps'] if objet and geste else (0, 0); im.alpha_composite(c, (DX+b[0], DY+b[1]))
     for l in apres: pose(*l)
+    if objet and geste and g['trace']:                    # la traînée du tranchant
+        a, b, pas_ = g['trace']; p = im.load()
+        for k in range(0, 101, 2):
+            q = radians(a+(b-a)*k/100)
+            for ry in range(20, 20+max(1, k*4//100)+1):
+                w = (round(DX+16+ry*sin(q)), round(DY+24-ry*cos(q)))
+                if 0 <= w[0] < W and 0 <= w[1] < H and p[w][3] == 0 and (pas_ == 1 or sum(w) % 2): p[w] = (255, 255, 255, 255)
     return im
 def dessin_main(m): return {(x, y): m[y*2+x] if x in (0, 1) and y in (0, 1) else N for x in range(-1, 3) for y in range(-1, 3) if x in (0, 1) or y in (0, 1)}
 def fond(w, h, ga, ti): im = Image.new('RGBA', (w, h), hx('4f7c34')); g = ImageDraw.Draw(im); g.rectangle((0, 0, w, ti-1), fill=hx('16240f')); g.rectangle((0, 0, ga-1, h), fill=hx('16240f')); return im
@@ -112,10 +134,9 @@ def marche_(i=0):
     return P.ecrit(im, txt, 4)
 RONDIN = ['..#######..', '.#eeeeeee#.', '#eabbbbbae#', '#ebaaaabbe#', '#caeeeeeac#', '#lccccccdd#', '#lcclccdcd#', '#lcccccdcd#', '#llcccccdd#', '#lcclccdcd#', '#lccccccdd#', '#lcccccdcd#', '#lcclcccdd#', '.#lcccddd#.', '..#######..']
 BOIS_ = {'#': N, **{k: hx(c) for k, c in dict(e='f0c880', a='cc9654', b='e0b068', l='5a3416', c='6e4420', d='8a5a2c').items()}}
-def scene(me, ou, objet, dir, i, palier=3, niv=0, sac=0, geste='couper'):
+def scene(me, ou, objet, dir, i, geste, palier=3, niv=0, sac=0):
     """le geste devant un rondin : il tremble à l'impact, des éclats partent"""
-    C = (100, 100); im = Image.new('RGBA', C); p = im.load(); _, _, e, _ = GESTES[geste]['t'][i]; ox, oy = 8, 14; vx, vy = FACE[dir]; n = 1 if vx and vy else 0
-    bx, by = ox+DX+16+vx*(19 if n else 24), oy+DY+36+(vy*(12 if n else 20) if vy > 0 else vy*(9 if n else 29)); tremble = {1: 1, 2: -1}.get(e, 0)
+    im = Image.new('RGBA', (100, 100)); p = im.load(); e = TEMPS[i][1]; ox, oy = 8, 14; cx, cy = cible(dir); vy = FACE[dir][1]; bx, by = ox+DX+cx, oy+DY+cy; tremble = {1: 1, 2: -1}.get(e, 0)
     def rondin():
         for y, r in enumerate(RONDIN):
             for x, c in enumerate(r):
@@ -133,11 +154,15 @@ def scene(me, ou, objet, dir, i, palier=3, niv=0, sac=0, geste='couper'):
                     if u in (0, 1) and w in (0, 1): p[x+u, y+w] = BOIS_['eb'[(u+w+k) % 2]]
                     elif (u in (0, 1) or w in (0, 1)): p[x+u, y+w] = N
     return im
-COUPEURS = [('bûcheron', 'plaines', 3, 0, 0), ('journalier', 'port', 2, 0, 1), ('garde', 'montagnes', 1, 3, 0)]
-def coupe_(i):
-    CW, CH, GA, TI = 72, 78, 30, 9; im = fond(GA+CW*8, TI+CH*3, GA, TI); txt = [(GA+CW*(k+.5), TI/2, d, 16, '#ffd84a') for k, d in enumerate(U.NOMS)]
-    for j, (me, ou, pal, n, sa) in enumerate(COUPEURS):
-        txt.append((GA/2, TI+CH*(j+.5), f"{me}\n({('bois', 'pierre', 'fer')[pal-1]})", 14, '#ffffff'))
-        for k, d in enumerate(L.DIRS): im.alpha_composite(scene(me, ou, 'hache', d, i, pal, n, sa).crop((14, 14, 86, 92)), (GA+CW*k, TI+CH*j))
+MOUVEMENTS = ['grand coup', 'coup court', 'poussée', 'fauchage', 'saut', 'outil volant']
+COLONNES = [('hache, face', 'bûcheron', 'plaines', 'hache', 'S'), ('hache, droite', 'bûcheron', 'plaines', 'hache', 'E'), ('hache, dos', 'bûcheron', 'plaines', 'hache', 'N'), ('pioche', 'mineur', 'port', 'pioche', 'E'), ('marteau', 'armurier', 'port', 'marteau', 'O'), ('faux', 'fermier', 'plaines', 'faux', 'SE'), ('louche', 'tavernier', 'montagnes', 'louche', 'SO'), ('épée', 'garde', 'montagnes', 'épée', 'E')]
+def essais(i, noms=MOUVEMENTS):
+    CW, CH, GA, TI = 72, 78, 30, 9; im = fond(GA+CW*8, TI+CH*len(noms), GA, TI); txt = [(GA+CW*(k+.5), TI/2, c[0], 15, '#ffd84a') for k, c in enumerate(COLONNES)]
+    for j, n in enumerate(noms):
+        txt.append((GA/2, TI+CH*(j+.5), f"{MOUVEMENTS.index(n)+1}\n"+n.replace(' ', '\n'), 15, '#ffffff'))
+        for k, (_, me, ou, o, d) in enumerate(COLONNES): im.alpha_composite(scene(me, ou, o, d, i, n).crop((14, 14, 86, 92)), (GA+CW*k, TI+CH*j))
     return P.ecrit(im, txt, 3)
-if __name__ == '__main__': gif('outils-marche.gif', f := [marche_(i) for i in range(8)], 80); gif('outils-marche-lente.gif', f, 320); T = GESTES['couper']['t']; gif('outils-couper.gif', [coupe_(i) for i in range(len(T))], [x[3] for x in T])
+if __name__ == '__main__':
+    ms = [x[2] for x in TEMPS]
+    for n in (0, 3): gif(f'gestes-{n//3+1}.gif', [essais(i, MOUVEMENTS[n:n+3]) for i in range(len(TEMPS))], ms)
+    gif('outils-marche.gif', f := [marche_(i) for i in range(8)], 80); gif('outils-marche-lente.gif', f, 320)

@@ -59,8 +59,8 @@ def tranche(b, sx, sy, lo, hi, ok):
     pris = lambda a: np.take_along_axis(a, j[None], 0)[0]; avant = np.take_along_axis(ids, np.maximum(j-1, 0)[None], 0)[0]; n = np.zeros((*j.shape, 3))
     for a in np.unique(avant[la & (j > 0)]): n[(avant == a) & (j > 0)] = np.array(sens(c, a))*(b['s'], 1, 1)
     z, f, k, no = hi.copy(), np.full(hi.shape, -1), np.zeros(hi.shape, bool), np.zeros((*hi.shape, 3)); z[v] = pris(K); f[v] = np.where(j > 0, 100+avant, -1); k[v] = la; no[v] = n; return z, f, k, no
-def rocher(blocs, g=0, fissures=(), mousse=0, neige=0, tons=ROC, taille=(W, H, CX, SOL), usure=1, eclats=1):
-    """l'image d'un tas de blocs. fissures : (plan, [plans qui la bornent], force). Un bloc peut être d'une autre `roche`, ou en laisser voir (`affleure`)"""
+def rocher(blocs, g=0, fissures=(), mousse=0, neige=0, tons=ROC, taille=(W, H, CX, SOL), usure=1, eclats=1, ancre=None):
+    """l'image d'un tas de blocs. fissures : (plan, [plans qui la bornent], force). Un bloc peut être d'une autre `roche`, ou en laisser voir (`affleure`). ancre : pour un bloc qui bouge, où est chaque point sur son image au repos (sa texture le suit)"""
     w, h, cx, sol = taille; X, Y = np.meshgrid(np.arange(w), np.arange(h)); sx, sy = X-cx+0., Y-sol+0.; Z = np.full((h, w), -1e9); I = np.full((h, w), -1); F = np.full((h, w), -1); NO = np.zeros((h, w, 3)); M = np.zeros((h, w), int)
     grain = bruit(g+1, w, h, 8)*1.1*usure+bruit(g+2, w, h, 4)*.5*usure
     for k, b in enumerate(blocs):
@@ -69,13 +69,13 @@ def rocher(blocs, g=0, fissures=(), mousse=0, neige=0, tons=ROC, taille=(W, H, C
         q = ok & (hi > Z); Z[q] = hi[q]; I[q] = k; F[q] = f[q]; NO[q] = n[q]
     plein = I >= 0; P = np.stack((sx, sy+Z, Z), -1)
     dec = lambda a, dx, dy, v: np.roll(a, (-dy, -dx), (0, 1)) if v is None else np.pad(a, 1, constant_values=v)[1+dy:1+dy+h, 1+dx:1+dx+w]
-    base = NO @ LUM; T0 = np.digitize(base, SEUILS); C = cellules(g+3, w, h, 13)+cellules(g+4, w, h, 7)*.5; T = np.where(C > 1, T0+1, np.where(C < -1, T0-1, T0)); T = np.clip(T, 0, 3)
+    base = NO @ LUM; T0 = np.digitize(base, SEUILS); C = cellules(g+3, w, h, 13)+cellules(g+4, w, h, 7)*.5; suit = tuple(np.clip(np.round(q).astype(int), 0, m-1) for q, m in zip(ancre(P, I), (h, w))) if ancre else (Y, X); C = C[suit]; T = np.where(C > 1, T0+1, np.where(C < -1, T0-1, T0)); T = np.clip(T, 0, 3)
     # la mousse et la neige : sur ce qui regarde le ciel
     ciel = NO[..., 2]+bruit(g+5, w, h, 7)*.5+bruit(g+6, w, h, 2)*.2
     if mousse: M[plein & (M == 0) & (ciel > 1.35-mousse)] = 1
     if neige: M[plein & (ciel > 1.25-neige)] = 2
     # les arêtes : la face la plus claire prend un filet encore plus clair, interrompu
-    trou = bruit(g+7, w, h, 4); arete = np.zeros((h, w), bool); id_ = I*1000+F
+    trou = bruit(g+7, w, h, 4)[suit]; arete = np.zeros((h, w), bool); id_ = I*1000+F
     for dx, dy in ((0, 1), (-1, 0)):
         v, l2 = dec(id_, dx, dy, -1), dec(NO @ LUM, dx, dy, 9.); arete |= plein & (dec(I, dx, dy, -1) == I) & (v != id_) & (NO @ LUM > l2+.12)
     T = np.where(groupes(arete & (trou > -.35)), np.minimum(T+1, 4), T); r = random.Random(g)

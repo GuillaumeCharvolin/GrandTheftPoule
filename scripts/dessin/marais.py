@@ -1,5 +1,6 @@
 """Le fer du marais : on ne casse rien, on retourne une motte (l'utilisateur, 26/12 : ne pas gâcher cette originalité avec l'animation de la pierre).
 Des petits coups de bêche tous pareils : la motte bouge à peine, le marais la ravale ; et d'un coup, boum, elle se retourne et le fer saute hors de la tourbe (le rythme demandé par l'utilisateur).
+Rien ne disparaît : la motte et sa mare échangent leurs places. Elle tombe dans la mare d'à côté, en laisse une à la sienne, l'herbe repousse dessus, et on la retourne dans l'autre sens.
 Comme pour la hache : le corps est une image qui existe déjà, déplacée de quelques pixels. La motte est un volume : une seule description, tournée autour de son bord du fond.
 python3 marais.py -> fer-du-marais.gif ; `cycle` -> fer-du-marais.png"""
 import sys; sys.dont_write_bytecode = True
@@ -8,23 +9,24 @@ import numpy as np
 from PIL import Image, ImageDraw
 import arbres as A, bucheron as B, outils as O
 from arbres import N, gam, hx
-HERBE = gam('223a16 3c6020 5c882c 8ab444'); TOURBE = gam('1a100e 2e1c16 46301f 654630'); FER = gam('5a1c10 a03c18 d4682a f4a85c'); EAU = gam('44201a 74351e 9c5426 d09058'); IRISE = gam('5cb8a8 c87c9c')
+HERBE = gam('223a16 3c6020 5c882c 8ab444'); TOURBE = gam('1a100e 2e1c16 46301f 654630'); FER = gam('3c4c68 6c84a4 a8bed4 ffffff')      # argenté comme les outils (l'utilisateur), un ton plus sombre : il est brut
+EAU = gam('44201a 74351e 9c5426 d09058'); IRISE = gam('5cb8a8 c87c9c')
 JONC = gam('34501c 6c8e34 a4bc54')
-LONG, FOND, HAUT, BAS = 34, 26, 9, 6      # la motte : sa longueur, sa profondeur, ce qui dépasse du sol, ce qui est pris dedans
+LONG, FOND, HAUT, BAS = 27, 21, 7, 5      # la motte : sa longueur, sa profondeur, ce qui dépasse du sol, ce qui est pris dedans
 TAILLE = (150, 110, 84, 78)               # l'image d'une motte, et où tombe la charnière (au ras du sol, au milieu de la profondeur)
 u_ = lambda *n: tuple(q/math.sqrt(sum(k*k for k in n)) for q in n)
 def plan(n, p): n = u_(*n); return (*n, sum(a*b for a, b in zip(n, p)))
 F2 = FOND/2
 PLANS = [plan((0, 0, 1), (0, 0, HAUT)), plan((0, 0, -1), (0, 0, -BAS)), plan((-1, 0, .12), (-LONG, 0, 0)), plan((1, 0, .12), (0, 0, 0)), plan((0, 1, .12), (0, F2, 0)), plan((0, -1, .12), (0, -F2, 0)),
-         plan((-1, 1.15, .1), (-LONG+15, F2, 0)), plan((1, 1.2, .1), (-6, F2, 0)), plan((-1, -1.4, .1), (-LONG+7, -F2, 0)), plan((1, -.8, .1), (-9, -F2, 0)),      # les coins coupés ; celui de devant, côté bêche, est la coupe fraîche
+         plan((-1, 1.15, .1), (-LONG+12, F2, 0)), plan((1, 1.2, .1), (-5, F2, 0)), plan((-1, -1.4, .1), (-LONG+6, -F2, 0)), plan((1, -.8, .1), (-7, -F2, 0)),      # les coins coupés ; celui de devant, côté bêche, est la coupe fraîche
          plan((0, .8, 1), (0, F2-3, HAUT)), plan((-.8, 0, 1), (-LONG+3, 0, HAUT)), plan((.8, 0, 1), (-3, 0, HAUT)), plan((0, -.8, 1), (0, -F2+3, HAUT))]      # le bord arrondi de l'herbe
 COUPE, DESSUS, DESSOUS = 6, 0, 1
 # le fer : quelques vrais morceaux, un gros au milieu ; (x, y, lequel) sous la motte
 FERS = {'gros': ('..aaad..', '.baaaada', 'bbbaaaaa', 'cbbbbaab', 'ccbbbbb.', '.cccc...'), 'long': ('.aad..', 'bbaaad', 'cbbbbb', '.ccc..'), 'moyen': ('.aad.', 'bbaaa', 'cbbbb', '.ccc.'), 'petit': ('.ad', 'bba', 'cb.'), 'grain': ('ad', 'cb')}
-DEDANS = [(-19, 0, 'gros'), (-27, -4, 'moyen'), (-9, -5, 'long'), (-10, 6, 'moyen'), (-21, 9, 'petit'), (-17, -9, 'petit')]
-DEVANT = [(-11, F2, 2, 'petit')]; TAILLADE = [(-LONG+5, F2-9, 4, 'petit'), (-LONG+11, F2-3.6, 2.5, 'moyen')]      # ce qui s'en voit avant, dans la tranche et dans la coupe fraîche
-RACINES = [[(-31, 3), (-27, 5), (-24, 3), (-20, 6)], [(-13, -8), (-15, -4), (-13, 0), (-14, 4)], [(-5, 2), (-8, 1), (-9, 9)], [(-25, -9), (-22, -6), (-23, -2)]]
-TOUFFES = [(-25, -7, 10), (-9, -8, 14), (-15, 0, 8), (-5, 3, 9)]
+DEDANS = [(-15, 0, 'gros'), (-21, -4, 'moyen'), (-7, -4, 'long'), (-7, 5, 'moyen'), (-16, 7, 'petit'), (-14, -7, 'petit')]
+DEVANT = [(-9, F2, 1.5, 'petit')]; TAILLADE = [(-LONG+4, F2-7.5, 3, 'petit'), (-LONG+9, F2-2.8, 1.5, 'moyen')]      # ce qui s'en voit avant, dans la tranche et dans la coupe fraîche
+RACINES = [[(-25, 2), (-21, 4), (-18, 2), (-15, 5)], [(-10, -7), (-12, -3), (-10, 0), (-11, 3)], [(-4, 1), (-6, 0), (-7, 7)], [(-19, -7), (-17, -5), (-18, -1)]]
+TOUFFES = [(-20, -5, 8), (-7, -6, 11), (-12, 0, 6), (-4, 2, 7)]; GERMES = [(x, y) for x, y, _ in TOUFFES]+[(-19, 4), (-10, 7), (-23, 0), (-2, -4), (-15, -8)]
 def tourne(p, a, s, dz=0.):
     x, y, z = p; c, q = math.cos(a), math.sin(a); return s*(x*c+z*q), y, -x*q+z*c+dz
 def trace(px, w, h, S, tons):
@@ -46,24 +48,26 @@ def ouverture(s):
     """le trou au ras du sol : {(x, y)}"""
     w, h, cx, cy = TAILLE; return frozenset((x, y) for x in range(w) for y in range(h) if all(n[0]*s*(x-cx+.5*0)+n[1]*(y-cy) <= n[3]+.01 for n in PLANS))
 @functools.lru_cache(None)
-def trou(s, rides=0, plein=True):
+def trou(s):
     """ce que la motte laisse : une paroi de tourbe au fond, l'eau rousse"""
     w, h, _, _ = TAILLE; im = Image.new('RGBA', (w, h)); px = im.load(); T = ouverture(s); bas = max(y for _, y in T)
     for x, y in T: px[x, y] = EAU[1] if (x, y-5) in T else TOURBE[2] if (x, y-2) not in T else TOURBE[1]
     for x, y in T:
         if (x, y-5) in T and (x, y-6) not in T: px[x, y] = EAU[0]
     r = random.Random(3)
-    for k, (x0, y0, l) in enumerate(((-27, 0, 7), (-14, 5, 9), (-11, -3, 5), (-19, 9, 5))):
+    for k, (x0, y0, l) in enumerate(((-21, 0, 6), (-11, 5, 7), (-9, -2, 4), (-15, 8, 4))):
         for i in range(l):
-            p = TAILLE[2]+s*(x0+i)+(rides+k) % 3-1, TAILLE[3]+y0
-            if p in T and (p[0], p[1]-6) in T: px[p] = EAU[2+(k % 2 and rides % 2 == 0)]
+            p = TAILLE[2]+s*(x0+i)+k % 3-1, TAILLE[3]+y0
+            if p in T and (p[0], p[1]-6) in T: px[p] = EAU[2+k % 2]
+    for x0, y0, l, c in ((-17, 3, 4, 0), (-14, 4, 3, 1)):
+        for i in range(l): px[TAILLE[2]+s*(x0+i), TAILLE[3]+y0] = IRISE[c]
     for p in T:
         for v in A.voisins(p):
             if v not in T: px[v] = N
     return im
 @functools.lru_cache(None)
-def motte(angle, s=1, dz=0., fer=9, brin=1., sol=True):
-    """la motte levée de `angle` degrés. fer : combien de morceaux il reste dessous ; brin : la hauteur de l'herbe ; sol : ce qui est sous terre ne se voit que par le trou"""
+def motte(angle, s=1, dz=0., fer=9, pousse=1., sol=True):
+    """la motte levée de `angle` degrés. fer : combien de morceaux il reste dessous ; pousse : l'herbe, de 0 (de la tourbe nue) à 1 ; sol : ce qui est sous terre ne se voit que par le trou"""
     w, h, cx, cy = TAILLE; a = math.radians(angle); c, q = math.cos(a), math.sin(a); ys, xs = np.mgrid[0:h, 0:w]; X, Y0 = xs-cx, ys-cy; hi, lo = np.full((h, w), 1e9), np.full((h, w), -1e9); face = np.zeros((h, w), int); ton = []
     for i, (nx, ny, nz, d) in enumerate(PLANS):
         mx, mz = nx*c+nz*q, -nx*q+nz*c; e = d+mz*dz; k = ny+mz; v = e-mx*s*X-ny*Y0; ton.append(.5*mx*s+.3*ny+.8*mz)
@@ -75,7 +79,7 @@ def motte(angle, s=1, dz=0., fer=9, brin=1., sol=True):
         if sol and Z[y, x] < 0 and (angle > 90 or (x, y) not in T): continue
         i = face[y, x]; f = ton[i]; le_long = ly[y, x] if i in (2, 3) else lx[y, x]; frange = 0 if i == COUPE else 2.6*abs(((le_long*.21) % 1)*2-1)+1.2*(math.sin(le_long*1.7) > .3)
         if i == DESSOUS: g = TOURBE[1 if f > .3 else 0]
-        elif lz[y, x] > HAUT-3.2-frange: g = HERBE[3 if f > .9 and i != DESSUS else 2 if f > .5 else 1 if f > .1 else 0]
+        elif lz[y, x] > HAUT-1.6-1.4*pousse-frange*pousse and (pousse >= 1 or min(math.hypot(lx[y, x]-a_, (ly[y, x]-b_)*1.1) for a_, b_ in GERMES)+1.2*math.sin(x*1.3+y*2.1) < 12*pousse**1.3): g = HERBE[3 if f > .9 and i != DESSUS else 2 if f > .5 else 1 if f > .1 else 0]
         else: g = TOURBE[3 if i == COUPE and angle < 60 else 2 if f > .3 else 1 if f > -.1 else 0]
         S[int(x), int(y)] = g
     k = -c      # le dessous : des racines, et les creux que laisse le fer
@@ -105,7 +109,7 @@ def motte(angle, s=1, dz=0., fer=9, brin=1., sol=True):
                         if v in S and v not in P: S[v] = N
                 for p, b in P.items(): S[p] = FER[3-b]
     grains(DEVANT[:max(0, fer-8)], 4); grains(TAILLADE[:max(0, fer-6)], COUPE); grains([(x, y, -BAS, r) for x, y, r in DEDANS[:max(0, fer)]], DESSOUS)
-    J = {}; long = brin*(1 if angle < 120 else .55)
+    J = {}; long = pousse*(1 if angle < 120 else .55)
     if long > .1:
         for k, (x0, y0, l) in enumerate(sorted(TOUFFES, key=lambda t: t[1])):
             wx, wy, wz = tourne((x0, y0, HAUT), a, s, dz); D = []
@@ -144,33 +148,21 @@ def bulle(im, x, y, t, tons=EAU):
 def filets(im, x, y, angle, s):
     """la boue qui retient la motte : des filets entre elle et le trou ; ils s'amincissent et lâchent"""
     a = math.radians(angle); d = ImageDraw.Draw(im)
-    for k, v in enumerate((-3, 3, 8)):
-        wx, wy, wz = tourne((-LONG+4+k*2, v, -BAS), a, s); bas = (x+s*(-LONG+7+k*3), y+v+5); haut = (x+wx, y+wy-wz); l = haut[1]-bas[1]; lache = 34+k*7
-        if angle < 7: continue
+    for k, v in enumerate((-4, 1, 5)):
+        wx, wy, wz = tourne((-LONG+4+k*2, v, -BAS), a, s); bas = (x+s*(-LONG+7+k*3), y+v+3); haut = (x+wx, y+wy-wz); l = haut[1]-bas[1]; lache = 34+k*7
+        if angle < 14: continue
         for i in range(int(abs(l))+1):
             t = i/max(1, abs(l)); q = abs(t-.5)*2
             if angle > lache and q < (angle-lache)/16: continue
             e = 1+round(2*q*q) if angle < 26 else round(2.4*q*q); X, Y = bas[0]+(haut[0]-bas[0])*t, bas[1]+l*t; d.line((X-e//2-1, Y, X+(e+1)//2+1, Y), fill=N); d.line((X-e//2, Y, X+(e+1)//2, Y), fill=TOURBE[2 if k % 2 else 1])
-def boue(im, x, y, s, t):
-    """là où elle retombe, l'herbe s'enfonce dans la boue"""
-    if t < 0: return
-    k = min(1, .8+.07*t)-.5*max(0, min(1, (t-REPOS-RAMASSE*TOUT-AVALE*.7)/14)); m = lambda e: [(x+s*(LONG/2+1+a*(LONG/2+5-e)*k), y+1+b*(F2+5-e)*k) for a, b in ((-1, -.45), (-.55, -1), (.5, -1), (1, -.4), (1, .5), (.6, 1), (-.5, 1), (-1, .45))]; d = ImageDraw.Draw(im); d.polygon(m(0), fill=TOURBE[0]); d.polygon(m(1), fill=TOURBE[1])
-    for a, b, l in ((-.75, -.72, 9), (.35, .8, 8), (-.45, .88, 6), (.8, -.1, 4)): X, Y = x+s*(LONG/2+1+a*(LONG/2+5)*k), y+1+b*(F2+5)*k; d.line((X, Y, X+s*l*k, Y), fill=TOURBE[2])
-def flaque(im, x, y, s, plus=0):
-    """le signe : l'eau rousse qui suinte de la coupe, avec son film irisé"""
-    d = ImageDraw.Draw(im); P = lambda e: [(x+s*(a+(e if a < -LONG+2 else -e)), y+b+(e if b < 9 else -e)) for a, b in ((-LONG-10, 9), (-LONG-6, 5), (-LONG+2, 5), (-LONG+12, 14), (-LONG+8, 17), (-LONG-4, 17), (-LONG-10, 13))]
-    d.polygon(P(-plus), fill=EAU[0]); d.polygon(P(1-plus), fill=EAU[1])
-    for a, b, l, c in ((-LONG-6, 11, 6, EAU[2]), (-LONG+1, 14, 6, EAU[2]), (-LONG-2, 9, 4, IRISE[0]), (-LONG+2, 10, 3, IRISE[1])): d.line((x+s*a, y+b, x+s*(a+l), y+b), fill=c)
-
 # ─── le geste ───
-PAS, L_ = 20, 17      # de son pied au bord de la motte ; de la main au bout de la bêche
-TOUT = len(DEDANS)+len(TAILLADE)+len(DEVANT); RAMASSE = 4      # les morceaux de fer ; un toutes les quatre images
+PAS, L_ = 21, 17      # de son pied au bord de la motte ; de la main au bout de la bêche
+TOUT = len(DEDANS)+len(TAILLADE)+len(DEVANT)      # les morceaux de fer
 MONTE = [(None, 0, 9, 12, 135), (None, 0, 10, 19, 157.5), (0, -2, 11, 24, 157.5), (0, -2, 11, 25, 157.5), (4, 3, 11, 13, 157.5), (4, 3, 11, 11, 157.5)]; PLANTE = 4
 LEVE, TIENT, RAVALE = (.6, 1.), 4, (.3, 0, 0, 0); COUP = len(MONTE)+len(LEVE)+TIENT+len(RAVALE)      # un petit coup : 16 images, la motte se lève de quelques degrés
-BASCULE = [9, 24, 48, 70, 84, 92, 104, 130, 162, 180]; TOMBE = len(BASCULE)-1; REPOS, AVALE = 46, 26      # le dernier : une demi-seconde
+BASCULE = [9, 24, 48, 70, 84, 92, 104, 130, 162, 180]; TOMBE = len(BASCULE)-1      # le dernier : une demi-seconde
 def debut(n): return 6+COUP*(n-1)
 def chute(n): return debut(n)+len(MONTE)+TOMBE      # l'image où la motte retombe sur le dos
-def duree(n): return chute(n)+REPOS+RAMASSE*TOUT+AVALE+26
 def angle(t, n):
     """de combien la motte est levée : presque rien, jusqu'au dernier coup"""
     t -= 6
@@ -197,19 +189,19 @@ def pose(t, n):
     return (4 if d > 0 else 0, d, round(x-d), round(h), v)
 def lui(im, x, y, s, t, n, me, ou, creux):
     """lui et sa bêche, le pied en (x, y) ; ce qui est sous la terre ne se voit pas"""
-    pas, d, a, h, v = pose(t, n); im.alpha_composite(B.corps(me, ou, 'E' if s > 0 else 'O', pas), (x+s*d-(16 if s > 0 else 15), y-36)); px = im.load(); mx = x+a+d-1 if s > 0 else x-a-d-1; my = y-h; r = math.radians(v); dx, dy = round(s*math.cos(r)), round(math.sin(r))
+    pas, d, a, h, v = pose(t, n); im.alpha_composite(B.corps(me, ou, 'E' if s > 0 else 'O', pas), (x+s*d-(16 if s > 0 else 15), y-36)); px = im.load(); mx = x+a+d-1 if s > 0 else x-a-d-1; my = y-h; r = math.radians(v); dx, dy = -round(s*math.cos(r)), -round(math.sin(r))      # la tête de la bêche est en bas : la main reste du côté du corps, sous le manche
     for (i, j), c in O.dessin('bêche', 3, s, v).items():
         q = mx+dx+i, my+dy+j
         if q[1] <= y+(3 if q in creux else 0) and 0 <= q[0] < im.width and 0 <= q[1] < im.height: px[q] = c
     for (i, j), c in O.dessin_main(O.main_de(me, ou, 0, None)).items(): px[mx+i, my+j] = c
-# où retombe chaque morceau, compté depuis la charnière : devant la motte, du côté sec ; dans l'ordre de DEDANS, TAILLADE, DEVANT
-TOMBEES = [(16, 22), (30, 19), (5, 20), (10, 27), (24, 26), (38, 12), (33, 25), (19, 29), (42, 19)]; VOL = 13
-def morceaux(im, x, y, s, e, reste):
+# où retombe chaque morceau, compté depuis la charnière : devant la motte ; dans l'ordre de DEDANS, TAILLADE, DEVANT
+TOMBEES = [(13, 18), (24, 15), (4, 16), (8, 22), (20, 21), (30, 13), (27, 20), (15, 24), (33, 17)]; VOL = 13
+def morceaux(im, x, y, s, e, la=None):
     """boum : au choc, le fer saute hors de la tourbe, retombe devant et rebondit une fois"""
     px = im.load(); L = [(a, b, -BAS, q) for a, b, q in DEDANS]+TAILLADE+DEVANT
     for k, ((a, b, c, q), (u, v)) in sorted(enumerate(zip(L, TOMBEES)), key=lambda z: z[1][1][1]):
         t = e-k % 3
-        if k >= reste: continue
+        if la is not None and u <= la: continue      # ramassé en passant
         wx, wy, wz = tourne((a, b, c), math.pi, s, HAUT); t = max(0, t); p = min(1, t/VOL); X, Y = x+wx+(s*u-wx)*p, y+wy+(v-wy)*p; Z = wz*(1-p)+(24+k*5 % 13)*4*p*(1-p) if t <= VOL else 5*4*(t-VOL)/6*(1-(t-VOL)/6) if t < VOL+6 else 0
         G = FERS[q]; X0, Y0 = round(X)-len(G[0])//2, round(Y-Z)-len(G); P = {(X0+i, Y0+j): FER[3-'dabc'.index(l)] for j, r in enumerate(G) for i, l in enumerate(r) if l != '.'}
         if t >= VOL: o = Image.new('RGBA', im.size); n = len(G[0]); ImageDraw.Draw(o).ellipse((X0-1, round(Y)-2, X0+n+1, round(Y)+1), fill=(0, 0, 0, 110)); im.alpha_composite(o); px = im.load()
@@ -220,55 +212,62 @@ def morceaux(im, x, y, s, e, reste):
 def ombre_motte(im, x, y, s, a):
     l = -LONG*math.cos(math.radians(a)); o = Image.new('RGBA', im.size); d = ImageDraw.Draw(o); u = max(6, l+4) if a > 60 else 0
     if u: d.polygon([(x+s*p, y+q) for p, q in ((0, -F2+4), (u-4, -F2+4), (u+2, -F2+9), (u+2, F2-4), (u-4, F2+3), (0, F2+3))], fill=(0, 0, 0, 90)); im.alpha_composite(o)
-def etape(im, x, y, s, t, n, qui):
-    """la motte dont la charnière est en (x, y), à l'instant t ; s = 1 : il est à sa gauche"""
-    a = angle(t, n); w, h, cx, cy = TAILLE; coin = (x-cx, y-cy); c = chute(n); e = t-c; f = x-s*(LONG+PAS); creux = {(p+x-cx, q+y-cy) for p, q in ouverture(s)} if a > 3 else (); im_ = im
-    chocs = [(t-(6+COUP*k+PLANTE), k) for k in range(n)]; schlops = [(t-(6+COUP*k+len(MONTE)+len(LEVE)+TIENT+1), k) for k in range(n-1)]
-    flaque(im, x, y, s, max((2 if d < 5 else 1 for d, _ in schlops if 0 <= d < 9), default=0)); boue(im, x, y, s, e)
-    if a > 0: im.alpha_composite(trou(s, max(0, t)//5 % 3), coin)
+def paire(im, x, y, s, pousse=1.):
+    """une motte et sa mare, la charnière en (x, y) ; s = 1 : la motte à gauche. pousse < 1 : l'herbe revient, pas encore de fer"""
+    coin = (x-TAILLE[2], y-TAILLE[3]); im.alpha_composite(trou(-s), coin); im.alpha_composite(motte(0, s, 0., TOUT if pousse >= 1 else 0, pousse), coin)
+CHEMIN = 1.5; ATTEND, SOUFFLE = 20, 12      # sa marche, en pixels par image ; ce qu'il regarde avant de ramasser, puis avant de recommencer
+def trajet(x, y, s):
+    """il ramasse en passant devant, et finit de l'autre côté"""
+    P = [(x-s*(LONG+PAS), y), (x-s*(LONG+8), y+18), (x-s*3, y+19), (x+s*(LONG+8), y+19), (x+s*(LONG+PAS), y)]; L = []; reste = 0.
+    for (a, b), (c, d) in zip(P, P[1:]):
+        l = math.hypot(c-a, d-b); u, v = c-a, d-b; o = ('E' if u > 0 else 'O') if abs(v) < .55*abs(u) else ('S' if v > 0 else 'N')+('' if abs(u) < .4*abs(v) else 'E' if u > 0 else 'O')
+        while reste < l: L.append((a+u*reste/l, b+v*reste/l, o)); reste += CHEMIN
+        reste -= l
+    return L
+def duree(n): return chute(n)+ATTEND+len(trajet(0, 0, 1))+SOUFFLE
+def etape(im, x, y, s, t, n, qui, marche=True):
+    """un aller : la motte passe du côté s à l'autre ; à la fin, tout est prêt pour le retour"""
+    a = angle(t, n); w, h, cx, cy = TAILLE; coin = (x-cx, y-cy); c = chute(n); e = t-c; f = x-s*(LONG+PAS); creux = {(p+x-cx, q+y-cy) for p, q in ouverture(s)} if a > 3 else (); T = trajet(x, y, s) if marche else []; k = e-ATTEND
+    chocs = [(t-(6+COUP*k_+PLANTE), k_) for k_ in range(n)]; schlops = [(t-(6+COUP*k_+len(MONTE)+len(LEVE)+TIENT+1), k_) for k_ in range(n-1)]
+    im.alpha_composite(trou(-s), coin)
+    if a > 0: im.alpha_composite(trou(s), coin)
     if 0 < a < 75: filets(im, x, y, a, s)
-    if a > 20:
-        for k in range(3): bulle(im, x+s*(-LONG+9+k*8), y+(3, 8, 1)[k], (t-c+20+k*9) % 40 if e < 60 else -1)
-    if a > 0 and e < 0: ombre_motte(im, x, y, s, a)
-    im.alpha_composite(A.ombre(), (f-9, y-2)); lui(im, f, y, s, t, n, *qui, creux)
-    dz = -HAUT*math.cos(math.radians(a)) if a > 90 else 0.; reste = TOUT
-    if e >= 0:
-        dz = HAUT-(0, 5, 3)[e] if e < 3 else HAUT-4; g = e-REPOS; reste = max(0, TOUT-max(0, g//RAMASSE+1 if g >= 0 else 0)); g -= RAMASSE*TOUT+4
-        if g > 0: dz -= g*(HAUT+BAS+6)/AVALE; [bulle(im, x+s*(7+k*10), y+(5, -4, 7)[k], g-AVALE*.62-k*4, TOURBE) for k in range(3)]
-    if e < 0 or g <= AVALE: im.alpha_composite(motte(round(a, 1), s, round(dz, 1), TOUT if e < 0 else -1), coin)
-    if e >= 0: morceaux(im, x, y, s, e, reste)
-    for d, k in chocs: gicle(im, x-s*(LONG+1), y+3, d, 5, TOURBE, k, 6, 4)
-    for d, k in schlops: gicle(im, x-s*(LONG-3), y+6, d, 6, TOURBE, k+9, 11, 5)
-    gicle(im, x+s*LONG/2, y+F2-4, e, 12, TOURBE, 4, 34, 10, .5)      # au choc, la boue part des deux côtés, jamais devant le fer
+    if 0 <= e < 60: [bulle(im, x+s*(-LONG+8+k_*7), y+(3, 7, 1)[k_], (e-4-k_*9) % 60) for k_ in range(3)]
+    if 0 < a < 180: ombre_motte(im, x, y, s, a)
+    if k < 0: im.alpha_composite(A.ombre(), (f-9, y-2)); lui(im, f, y, s, t, n, *qui, creux)
+    if e < 0: im.alpha_composite(motte(round(a, 1), s, round(-HAUT*math.cos(math.radians(a)) if a > 90 else 0., 1), TOUT), coin)
+    else:
+        p = max(0, min(1, (k-6)/(len(trajet(0, 0, 1))-6))); p = round(p*16)/16
+        if k >= len(T) > 0: im.alpha_composite(A.ombre(), (2*x-f-9, y-2)); lui(im, 2*x-f, y, -s, 0, n, *qui, ())      # arrivé de l'autre côté
+        im.alpha_composite(motte(180, s, (HAUT, 1, 2)[e] if e < 3 else 3, -1) if p < .1 else motte(0, -s, 0., TOUT if p >= 1 else 0, p), coin)
+    for d, k_ in chocs: gicle(im, x-s*(LONG+1), y+3, d, 5, TOURBE, k_, 6, 4)
+    for d, k_ in schlops: gicle(im, x-s*(LONG-3), y+5, d, 6, TOURBE, k_+9, 10, 5)
+    gicle(im, x+s*LONG/2, y+F2-4, e, 12, TOURBE, 4, 28, 10, .5)      # au choc, la boue part des deux côtés, jamais devant le fer
+    if e >= 0: morceaux(im, x, y, s, e, None if k < 0 else s*(T[min(k, len(T)-1)][0]-x)+3 if T else None)
+    if 0 <= k < len(T): X, Y, o = T[k]; X, Y = round(X), round(Y); im.alpha_composite(A.ombre(), (X-9, Y-2)); im.alpha_composite(O.tient(*qui, 'bêche', o, 3, pas=k//2 % 8, marche='V1'), (X-42, Y-54))
 
 # ─── la scène ───
 def mare(d, x, y, a, b, tons=('101c14', '1c4440', '28605a', '58a094')):
     for m, t in ((0, tons[0]), (1, tons[1]), (3, tons[2])): d.polygon([(x-a+b+m, y-b+m), (x+a-b-m, y-b+m), (x+a-m, y), (x+a-b-m, y+b-m), (x-a+b+m, y+b-m), (x-a+m, y)], fill=hx(t))
     for k in (-1, 1): d.line((x+k*a//3-3, y+k*b//3, x+k*a//3+4, y+k*b//3), fill=hx(tons[3]))
-def prete(im, x, y, s, etat=1.):
-    """une motte à prendre ; etat < 1 : elle revient, basse et sans coupe"""
-    w, h, cx, cy = TAILLE
-    if etat == 1: flaque(im, x, y, s)
-    im.alpha_composite(motte(0, s, 0. if etat == 1 else -5., TOUT if etat == 1 else 0, 1. if etat == 1 else .8), (x-cx, y-cy))
-def film(a=0, b=None, Z=3):
-    """la fosse, ce sont les trous qu'on laisse : deux personnes au travail, une vieille mare rousse, une motte qui attend, une qui revient"""
-    w, h = 330, 196; f = A.herbe(w, h, A.SOLS['marais'].split(), 7); d = ImageDraw.Draw(f); F = []; o = Image.new('RGBA', (w+300, h+300)); mare(d, 292, 92, 30, 8); mare(d, 18, 176, 26, 7); mare(d, 166, 188, 22, 5)
-    for c, x, y in (('7D', 26, 84), ('9D', 100, 80), ('7A', 300, 76)): f.alpha_composite(quoi := A.quel(c), (max(0, x-A.CX), max(0, y-A.SOL)), (max(0, A.CX-x), max(0, A.SOL-y), 112, 128))
-    o.alpha_composite(f, (150, 150)); o.alpha_composite(trou(1), (150+206-TAILLE[2], 150+66-TAILLE[3])); prete(o, 150+206, 150+66, 1, .5); G = [(142, 112, 1, 4, 0, ('mineur', 'port')), (236, 146, -1, 5, 9, ('journalier', 'port'))]; fin = max(duree(n)+r_ for _, _, _, n, r_, _ in G)
-    for i in range(a, b or fin):
-        im = o.copy()
-        for x, y, s, n, r_, qui in G: etape(im, 150+x, 150+y, s, max(0, min(duree(n)-1, i-r_)), n, qui)
-        im = im.crop((150, 150, 150+w, 150+h)); F.append(im.resize((w*Z, h*Z), 0))
+def film(Z=3):
+    """un aller, un retour : la boucle se referme toute seule. Autour, d'autres mottes et leurs mares, à d'autres moments"""
+    w, h = 300, 184; f = A.herbe(w, h, A.SOLS['marais'].split(), 7); d = ImageDraw.Draw(f); o = Image.new('RGBA', (w+300, h+300)); mare(d, 16, 160, 26, 7); mare(d, 262, 172, 24, 6); F = []
+    for c, x, y in (('7D', 22, 84), ('9D', 92, 78), ('7A', 284, 76)): f.alpha_composite(A.quel(c), (max(0, x-A.CX), max(0, y-A.SOL)), (max(0, A.CX-x), max(0, A.SOL-y), 112, 128))
+    o.alpha_composite(f, (150, 150)); paire(o, 150+186, 150+52, 1, .5); paire(o, 150+250, 150+98, -1)
+    for s, n in ((1, 4), (-1, 3)):
+        for t in range(duree(n)): im = o.copy(); etape(im, 150+138, 150+124, s, t, n, ('mineur', 'port')); F.append(im.crop((150, 150, 150+w, 150+h)).resize((w*Z, h*Z), 0))
     return F
 if __name__ == '__main__' and len(sys.argv) == 1: O.gif('fer-du-marais.gif', film(), 50, 18)
 def cycle():
-    """la motte, du premier coup au retour"""
-    K = 4; l, h = 122, 96; n = 4; c = chute(n); noms = ('prête', 'des petits coups', 'boum', 'le fer saute', 'à ramasser', 'le marais se referme', 'elle revient', 'prête'); im = A.herbe(l*4, h*2, A.SOLS['marais'].split(), 7); T = []; x, y = 152, 152
+    """la motte et sa mare, du premier coup jusqu'à la fois suivante"""
+    K = 4; l, h = 122, 96; n = 4; c = chute(n); D = duree(n); noms = ('prête', 'des petits coups', 'boum', 'le fer saute', 'à ramasser', "l'herbe repousse", "prête, de l'autre côté", 'et on la retourne'); im = A.herbe(l*4, h*2, A.SOLS['marais'].split(), 7); T = []; x, y = 152, 152
     for k, nom in enumerate(noms):
         o = Image.new('RGBA', (320, 300))
-        if k == 6: prete(o, x, y, 1, .5)
-        else: etape(o, x, y, 1, (0, 6+len(MONTE)+3, c-3, c+7, c+34, c+REPOS+RAMASSE*TOUT+AVALE+2, 0, 0)[k], n, ('mineur', 'port'))
-        im.alpha_composite(o.crop((x-66, y-58, x-66+l, y-58+h)), (k % 4*l, k//4*h)); T.append((k % 4*l+l//2, k//4*h+2, nom, 24))
+        if k == 5: paire(o, x, y, -1, .5)
+        elif k == 7: etape(o, x, y, -1, c-3, n, ('mineur', 'port'))
+        else: etape(o, x, y, 1, (0, 6+len(MONTE)+3, c-3, c+7, c+ATTEND-1, 0, D-1)[k], n, ('mineur', 'port'))
+        im.alpha_composite(o.crop((x-61, y-58, x-61+l, y-58+h)), (k % 4*l, k//4*h)); T.append((k % 4*l+l//2, k//4*h+2, nom, 24))
     im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, 'fer-du-marais.png'))
 if __name__ == '__main__' and 'cycle' in sys.argv: cycle()
 if __name__ == '__main__' and 'geste' in sys.argv:

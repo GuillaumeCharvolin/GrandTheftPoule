@@ -28,7 +28,7 @@ VARIANTES = {
   ('b', 'dos de cuir,\nbords de laine', dict(N='wwWwWww cccwccc cccdccc cccdccc cccdccc cccdccc wWwwwWw vwvwvwv', E='wwwwwww ccccccw ccccccv ccccccw ccccccW ccccccw wWwwWww vwvwvwv')),
   ('c', 'losange\ndu royaume', dict(N='wwWwWww wvwhwvw wwhhhww wwhYhww vwhhhwv wwwhwWw wvwwwvw vwvwvwv', E='wwwwwww vwwwwww hwwwwwv hwwwwwW wwvwwvw Wwwwwww vwwwhvW wvwvhvw'))],
  'meunier': [
-  ('a', 'boutons\ndans le dos', dict(N='hhhhhhh fffhfff fffzfff fffhfff fffzfff hhhhHhh fffzfff fffhfff', E='hhhhhhh fffffff fffffff fffffff fffffff hhhhhhh fffffff fffffff')),
+  ('a', 'boutons\ndans le dos', dict(N='hhhhhhh fffhfff fffzfff fffhfff fffzfff hhhhHhh fffzfff fffHfff', E='hhhhhhh fffffff fffffff fffffff fffffff hhhhhhh fffffff fffffff')),
   ('b', 'ceinture nouée\ndans le dos', dict(N='hhhhhhh fffffff fffffff fffffff ffhfhff hhqHqhh ffhqhff ffhfhff', E='hhhhhhh fffffff fffffff fffffff fffffff hhhhhhh fffffff fffffff',
      plus={'N': [(-1, 8, 'h.h'), (-2, 9, 'hq.qh')], 'NE': [(-2, 8, 'h.h'), (-3, 9, 'hq.q')], 'E': [(-5, 3, '#'), (-5, 4, '#h'), (-6, 5, '#hh'), (-5, 6, '#h'), (-6, 7, '#hh'), (-6, 8, '#hq#'), (-5, 9, '##')]})),
   ('c', 'grand col', dict(N='hhhhhhh hhhhhhh hhhhhhh qqhhhqq fffqfff hhhhHhh fffffff fffffff', E='hhhhhhh hhhhhhh hhfffff qffffff fffffff hhhhhhh fffffff fffffff'))],
@@ -42,10 +42,10 @@ VARIANTES['journalier'] += [
   ('2', 'nouée devant,\nsans pan', dict(S=FACE+'lllulll hhhHhhh qqhhhqq lluhqll', SE=FACE+'llllull hhhhHhh qqqhhhq llluhql', N=HAUT+'lllulll hhhhhhh qqqqqqq lllulll', E=FLANC+'lllllll hhhhhhh qqqqqhh llllllh', plus=QUEUE)),
   ('3', 'large, rayée de\nla 2e couleur', dict(S=FACE+'hhhhhhh aaaaaaa hhhhhhh lllulll', SE=FACE+'hhhhhhh aaaaaaa hhhhhhh llllull', N=HAUT+'hhhhhhh aaaaaaa hhhhhhh lllulll', E=FLANC+'hhhhhhh aaaaaaa hhhhhhh lllllll', plus=QUEUE)),
   ('4', 'drapée\nsur la hanche', dict(S=FACE+'lllulll hhhhHhh qhhhhhh llqhhhh', SE=FACE+'llllull hhhhhhh qhhhhhh lllqhhh', SO=FACE+'llllull hhhhhhh hhhhhhq hhhhqll', N=HAUT+'lllulll hhhhhhh hhhhhhq hhhqlll', NO=HAUT+'lllulll hhhhhhh qhhhhhh llqhhhh', NE=HAUT+'lllulll hhhhhhh hhhhhhq hqlulll', E=FLANC+'lllllll hhhhhhh qqqqqqq lllllll', O=FLANC+'lllllll hhhhhhh hhhhhhh hhhhhhh',
-     plus={'S': [(1, 8, 'qhh'), (2, 9, 'qh'), (3, 10, 'q')], 'SE': [(1, 8, 'hh'), (2, 9, 'q')], 'SO': [(-3, 8, 'hhhq'), (-3, 9, 'hhq'), (-2, 10, 'q')], 'O': [(-1, 8, 'hhh'), (-1, 9, 'hhq'), (0, 10, 'q')], 'N': [(-3, 8, 'hhqlll'), (-3, 9, 'hq'), (-3, 10, 'q'), (-1, 9, 'uu')], 'NE': QUEUE['NE'], 'NO': [(-1, 8, 'lqhh'), (1, 9, 'qh'), (2, 10, 'q')]}))]
-RETENUES = {'fermier': 2, 'berger': 0, 'meunier': 0}       # ses choix de dos (26/12)
+     plus={'S': [(1, 8, 'qhh'), (2, 9, 'qh'), (3, 10, 'q')], 'SE': [(2, 7, 'h'), (1, 8, 'hh'), (2, 9, 'q')], 'SO': [(-3, 8, 'hhhq'), (-3, 9, 'hhq'), (-2, 10, 'q')], 'O': [(-1, 8, 'hhh'), (-1, 9, 'hhq'), (0, 10, 'q')], 'N': [(-3, 8, 'hhqlll'), (-3, 9, 'hq'), (-3, 10, 'q'), (-1, 9, 'uu')], 'NE': QUEUE['NE'], 'NO': [(-1, 8, 'lqhh'), (1, 9, 'qh'), (2, 10, 'q')]}))]
+RETENUES = {'fermier': 2, 'berger': 0, 'meunier': 0, 'journalier': 6}       # ses choix de dos (26/12)
 def droite(v, m): return 0 if v == 'S' else 1 if v == 'N' or not m else 0      # quelle jambe est la droite du personnage
-def membre(metier, z, v, m):
+def membre(metier, z, v, m, rang=0):
     """les bras et les jambes, dans les vues autres que la face"""
     (nom, cote), X, Y, n, k = z; b = n-1-Y; vu = v not in ('N', 'NE')
     if nom == 'main': return 'm'
@@ -56,7 +56,7 @@ def membre(metier, z, v, m):
     if metier == 'fermier': return 'k' if b < 2 else 'q' if b == 2 else 'j' if b == 3 and vu and cote == droite(v, m) and X < (2 if v == 'E' else 0) else 'h'
     if metier == 'journalier': return 'k' if b < 2 else 'm' if b == 2 else 'j' if b == 3 else 'b'
     if metier == 'berger': return 'k' if b < 2 else 'c' if b < 4 else 'b'
-    return ('f' if (X+cote) % 3 == 1 else 'k') if b == 1 else 'k' if b == 0 else 'f' if b == 2 and X % 3 == cote else 'b'
+    return ('f' if rang == 1+cote else 'k') if b == 1 else 'k' if b == 0 else 'f' if b == 2 and rang == 2*cote else 'b'
 FACES = {}
 def face(metier):
     """la grille validée, rangée par pièce du corps ; et ce qui déborde du corps"""
@@ -89,24 +89,19 @@ def habille(metier, variante, royaume, dir, pas=0, marche=None, tete=None):
             c = deface(*cle(z)) or membre(metier, z, v, m)
             if 'S' in V and a[0] == 'jambe' and c in 'hq': c = membre(metier, z, v, m)
         elif a[0] == 'torse': c = torse(X, Y)
-        else: c = membre(metier, z, v, m)
+        else: c = membre(metier, z, v, m, X-min(w[1] for w in q.values() if w[0] == a and w[2] == Y))
         met(x, y, c, k)
     if v == 'S':
         for (x, y), c in extra.items():
             if 'S' in V and y > 7 and c in 'hq': c = 'b'
             if (x, yt+y) not in q and (c not in '#.' or marche is None and not pas): p[x, yt+y] = (0, 0, 0, 0)
             if (x, yt+y) not in q and (c not in '#.' or c == '#' and marche is None and not pas): met(x, yt+y, c)
-    if metier == 'meunier':                               # pas de trait entre la blouse et les cuisses
-        for y in (yt+7, yt+8, yt+9):
-            for x in range(8, 25):
-                if (x, y) in q or p[x, y] != N: continue
-                haut = q.get((x, y-1), q.get((x, y-2), ((0,),)))[0][0] == 'torse'; bas = any(q.get((x, y+i), ((0,),))[0][0] == 'jambe' for i in (1, 2)); X = (16-x if m else x-16)
-                entre = all(q.get((x+i, y), ((0,),))[0][0] in ('jambe', 'torse') for i in (-1, 1))
-                if haut and bas or entre or y < yt+10 and all(p[x+i, y+j] != N and p[x+i, y+j][3] and q.get((x+i, y+j), (('jambe',),))[0][0] in ('jambe', 'torse') for i, j in ((-1, 0), (1, 0))): met(x, y, jupe(X, y-yt))
-        for y in (yt+8, yt+9):
-            l = [x for x in range(8, 25) if q.get((x, y), ((0,),))[0][0] in ('torse', 'jambe')]
-            for x in range(min(l), max(l)) if l else ():
-                if p[x, y] == N and q.get((x, y-1), ((0,),))[0][0] != 'main': met(x, y, jupe(16-x if m else x-16, y-yt))
+    autour = lambda x, y: ((x+1, y), (x-1, y), (x, y+1), (x, y-1)); vide = lambda c: not p[c][3]
+    def large(y):
+        l = [x for (x, w), z in q.items() if abs(w-y) < 2 and z[0][0] in ('torse', 'jambe')]; return range(min(l), max(l)+1)
+    if metier == 'meunier':                               # la blouse est d'un seul morceau : elle couvre les traits du dedans, jamais le bord ni le trait d'une main
+        for x, y in [(x, y) for y in (yt+7, yt+8, yt+9) for x in large(y) if (x, y) not in q and p[x, y] == N and not any(vide(c) or c in q and q[c][0][0] in ('main', 'bras') for c in autour(x, y))]:
+            met(x, y, jupe(16-x if m else x-16, y-yt))
     if metier == 'berger' and v != 'S':                   # la laine couvre l'épaule : pas de trait entre elle et le gilet
         for y in (yt+1, yt+2):
             for x in range(8, 25):
@@ -118,8 +113,13 @@ def habille(metier, variante, royaume, dir, pas=0, marche=None, tete=None):
                 x = 16-(X+i) if m else 16+X+i; z = q.get((x, yt+y))
                 if c == '.' or z and z[0][0] in ('main', 'bras') or c == '#' and p[x, yt+y][3]: continue
                 met(x, yt+y, c, 1 if c != 'l' else 2)
+                if c != '#':
+                    for w in autour(x, yt+y):
+                        if vide(w): p[w] = N             # ce qui pend garde son trait noir
+    for x, y in [(x, y) for y in range(yt, yt+10) for x in range(6, 27) if vide((x, y)) and not any(vide(c) for c in autour(x, y))]: p[x, y] = N      # pas de trou d'un pixel entre la main et la hanche
+    for x, y in [(x, y) for y in range(yt+7, yt+12) for x in range(6, 27) if p[x, y] == N and all(p[c][3] and p[c] != N for c in autour(x, y))]: p[x, y] = p[x, y-1]      # un point noir seul au milieu du tissu
     return R.peindre(im, dir, place=place, **tete)
-def marche(nom, lignes, Z=4):
+def marche(nom, lignes, Z=6):
     """les tenues qui marchent, dans les 8 directions (une image animée)"""
     gens, tt = I.gens(), json.load(open(I.FIC)); CW, CH = 26, 37; f = []
     for i in range(8):
@@ -157,4 +157,4 @@ if __name__ == '__main__':
         l = [x for x in gens if x['role'] == me]; x = l[0]; k = I.dessin(x, tt[x['id']]); a, b = T.tenue(me, i, x['royaume'], k), habille(me, 0, x['royaume'], 'S', tete=k)
         print(me, 'pixels différents de face :', sum(c != d for c, d in zip(*(z.get_flattened_data() for z in (a, b))))); QUI[me] = min(l, key=lambda x: (not tt[x['id']]['coupe'] in COURTES, x['id']))['id']; print(QUI[me], tt[QUI[me]]['coupe'])
     planche(os.path.join(L.D, 'tenues-1-rotations.png')); ceintures(os.path.join(L.D, 'tenues-1-ceinture.png'))
-    marche(os.path.join(L.D, 'tenues-1-marche.gif'), [*RETENUES.items(), *(('journalier', n) for n in range(3, 7))])
+    marche(os.path.join(L.D, 'tenues-1-marche.gif'), list(RETENUES.items()))

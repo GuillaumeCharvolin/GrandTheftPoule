@@ -129,8 +129,12 @@ ROCHERS = {
 }
 # ─── les excroissances : cinq vraies pierres soudées par des veines blanches, sur le côté d'un rocher ; on les frappe de profil, comme un chêne ───
 # Quatre tomberont, le TALON reste contre le rocher : ce qui tombe est exactement ce qu'on voyait. Tout se compte depuis le pied de la bosse : vers celui qui frappe, vers nous, vers le haut.
-VEINE = gam('5a5450 8c8578 b6ae9e d6cebc f2ecdc'); ROCHE = ROC+VEINE+[N]; BOSSE = (124, 124, 62, 68); TALON, BAS, HAUT, COEUR, CIME = range(5)      # les couleurs ; l'image d'une bosse, son pied
+VEINE = gam('5a5450 8c8578 b6ae9e d6cebc f2ecdc'); BRUN = gam('2a2222 4c3e3a 766256 a28c76 d0bea2'); BOSSE = (124, 124, 62, 68); TALON, BAS, HAUT, COEUR, CIME = range(5)      # les couleurs ; l'image d'une bosse, son pied
 MILIEUX = ((-10, -1, 3), (7, 1, 5.5), (10, -.5, 18), (-4, 1, 12), (-5, -1, 22.5)); FORMES = (41, 0), (48, 4), (63, 4), (57, 4)      # le milieu de chaque pierre ; chaque forme de bosse : sa coque, et de combien les milieux bougent
+# ce qu'on mine : (la roche, la veine, le dedans des cassures). La pierre est grise dedans aussi ; un minerai se voit dans ses cassures
+MATIERES = {'pierre': (ROC, VEINE, ROC)}
+for k, (roc, veine, dedans) in {'A': (ROC, 'a04a20 d4722c', '3c1a1c 74301e a84c22 d06c2c f0a058'), 'B': (ROC, '8c2430 d04840', '341020 64182c 94283a c04444 f08a70'), 'C': (BRUN, 'a04a20 dc7a2e', '3c1a1c 74301e a84c22 d06c2c f0a058'),
+                               'D': (ROC, '2e6c98 5cacd0', '16243e 24507a 3a7ca4 64b0d0 c0e8f4'), 'E': (BRUN, '14161e 14161e', '101018 20222c 383c4a 747c8c dce4ec')}.items(): MATIERES[k] = (roc, gam('000000 000000 000000 '+veine), gam(dedans))
 def groupes(m):
     """sans les pixels tout seuls"""
     q = np.pad(m, 1); return m & (sum(np.roll(q, (a, b), (0, 1)) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b)[1:-1, 1:-1] > 0)
@@ -182,7 +186,7 @@ def gravure(f, i):
     return tuple(chef), sorted([(x, y, chef[a], chef[b], int((chef[a] < m) != (chef[b] < m))) for x, y, a, b in E if chef[a] != chef[b] and ((chef[a] < m) != (chef[b] < m) or np.linalg.norm(x-y) > 4.5)], key=lambda e: e[4])
 JOINTS = sorted(((a, c) for a in range(5) for c in range(a+1, 5)), key=lambda k: np.linalg.norm((np.array(MILIEUX[k[0]])+MILIEUX[k[1]])/2-(16, 0, 11)))      # du plus près de l'entaille au plus loin
 @functools.lru_cache(4096)
-def tas(f, s, L, taille=BOSSE, soude=False, ouverts=(), qui=False):
+def tas(f, s, L, taille=BOSSE, soude=False, ouverts=(), qui=False, mat='pierre'):
     """des pierres, chacune (laquelle, basculée de, tournée de, où est son milieu), dessinées ensemble : celle de devant cache les autres. Une face = un aplat, une veine = un trait d'un pixel accroché à la pierre : rien ne se calcule
     pixel par pixel, sinon ça grouille quand elle roule. soude : elles tiennent encore ensemble, sauf aux joints `ouverts`. qui : rend seulement à quelle pierre est chaque pixel"""
     w, h, cx, sol = taille; X, Y = np.meshgrid(np.arange(w), np.arange(h)); sx, sy = X-cx+0., Y-sol+0.; Z = np.full((h, w), -1e9); I = np.full((h, w), -1); T = np.zeros((h, w), int); TOUT = []
@@ -190,7 +194,7 @@ def tas(f, s, L, taille=BOSSE, soude=False, ouverts=(), qui=False):
         R_ = tourne(a, z)*np.array((s, 1, 1))[:, None]; o = centre(f, i); v = np.array(vers)*(s, 1, 1); p = taillee(f, i); n = p[:, :3] @ R_.T; chef, traits = gravure(f, i)
         _, hi, _, fh, ok = coupe(np.column_stack((n, p[:, 3]-p[:, :3] @ o+n @ v)), sx, sy, -60)
         for _ in range(2): ok &= sum(np.roll(ok, (b, c), (0, 1)) for b in (-1, 0, 1) for c in (-1, 0, 1) if b or c) > 3      # pas de pixel qui dépasse tout seul
-        ton = np.array([max(int(q >= len(coque(f))), np.digitize(n[q] @ LUM, SEUILS)) for q in chef]); m = ok & (hi > Z); Z[m] = hi[m]; I[m] = k; T[m] = ton[fh[m]]; TOUT.append((ok, n, ton, a == 0 and tuple(vers) == tuple(o), [((R_ @ (a_-o)+v), (R_ @ (b_-o)+v), fa, fb, c) for a_, b_, fa, fb, c in traits]))
+        ton = np.array([max(int(q >= len(coque(f))), np.digitize(n[q] @ LUM, SEUILS)) for q in chef]); ton += 11*np.array([q >= len(coque(f)) or i == CIME and q == affleure(f) for q in chef]); m = ok & (hi > Z); Z[m] = hi[m]; I[m] = k; T[m] = ton[fh[m]]; TOUT.append((ok, n, ton, a == 0 and tuple(vers) == tuple(o), [((R_ @ (a_-o)+v), (R_ @ (b_-o)+v), fa, fb, c) for a_, b_, fa, fb, c in traits]))
     if qui: return np.array([i for i, *_ in L]+[-1])[I]
     dec = lambda a, dx, dy, v: np.pad(a, 1, constant_values=v)[1+dy:1+dy+h, 1+dx:1+dx+w]; B_ = T.copy()
     for k, (ok, n, ton, tient, traits) in enumerate(TOUT):
@@ -209,7 +213,7 @@ def tas(f, s, L, taille=BOSSE, soude=False, ouverts=(), qui=False):
                     if min(g-d0, d1-g) < 3+(d1-d0)*.22:
                         for (x_, y_), v_ in zip(c1, V_):
                             if v_ == k: B_[y_, x_] = 9
-                B_[x[1], x[0]] = 9 if c else min(4, max(ton[fa], ton[fb])+1)
+                B_[x[1], x[0]] = 9 if c else ton[fa]//11*11+min(4, max(ton[fa] % 11, ton[fb] % 11)+1)
     noir = np.zeros((h, w), bool); fente_ = noir.copy(); N_ = np.array([i for i, *_ in L]+[-1]); sorte = N_[I]; fixe = np.array([q[3] for q in TOUT]+[False]); J_ = [max(q)*9+min(q) for q in ouverts] if soude else [a*9+b for a in range(5) for b in range(a)]
     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         zi, ii = dec(Z, dx, dy, -1e9), dec(I, dx, dy, -1); la = (I >= 0) & (ii >= 0) & (ii != I); j = N_[ii]; joint = la & fixe[I] & fixe[ii]; fente_ |= joint & (sorte > j) & np.isin(sorte*9+j, J_); noir |= la & ~joint & (zi > Z)
@@ -217,25 +221,29 @@ def tas(f, s, L, taille=BOSSE, soude=False, ouverts=(), qui=False):
     for a in (-1, 0, 1):
         for b in (-1, 0, 1): autre |= dec(fente_, a, b, False) & (dec(sorte, a, b, -1) > sorte) & (I >= 0)
     B_ = np.where(pres & (B_ == 9), T, B_); B_[autre & fixe[I]] = 9; noir |= fente_
-    im = Image.new('RGBA', (w, h)); px = im.load(); C = ROCHE; S = {(int(x), int(y)) for y, x in zip(*np.nonzero(I >= 0))}
+    im = Image.new('RGBA', (w, h)); px = im.load(); C = [*MATIERES[mat][0], *MATIERES[mat][1], N, *MATIERES[mat][2]]; S = {(int(x), int(y)) for y, x in zip(*np.nonzero(I >= 0))}
     for x, y in S: px[x, y] = N if noir[y, x] else C[B_[y, x]]
     for q in S:
         for v in A.voisins(q):
             if v not in S and 0 <= v[0] < w and 0 <= v[1] < h: px[v] = N
     return im
-def soudee(f, s, ouverts=()): return tas(f, s, tuple(debout(f, i) for i in range(5)), soude=True, ouverts=tuple(ouverts)).copy()
+def soudee(f, s, ouverts=(), mat='pierre'): return tas(f, s, tuple(debout(f, i) for i in range(5)), soude=True, ouverts=tuple(ouverts), mat=mat).copy()
+@functools.lru_cache(None)
+def affleure(f):
+    """la face du dessus de la pierre du sommet : un minerai s'y voit déjà, avant de casser"""
+    p = taillee(f, CIME)[:len(coque(f))]; return int(np.argmax([aire(v)*max(0, n[2]) for v, n in zip(polyedre(taillee(f, CIME)), p)]))
 def debout(f, i): return i, 0., 0., tuple(centre(f, i))
 @functools.lru_cache(None)
-def bosse(f, s, etat=0.):
+def bosse(f, s, etat=0., mat='pierre'):
     """la bosse : de 0 (intacte) à 1 (fendue partout) ; 'talon' : cassée, il ne reste que la pierre du fond ; 'revient' : petite et grise, pas de veines, pas d'entaille, on ne la casse pas encore"""
-    if etat == 'talon': return tas(f, s, (debout(f, TALON),))
-    if etat == 'revient': p = coque(f).copy(); p[:, 3] *= .62; return rocher([dict(p=cote(p, s, -5*s), z=-60)], 33, taille=BOSSE, usure=0, eclats=.6)
-    im = soudee(f, s, JOINTS[:math.ceil(etat*len(JOINTS))])
+    if etat == 'talon': return tas(f, s, (debout(f, TALON),), mat=mat)
+    if etat == 'revient': p = coque(f).copy(); p[:, 3] *= .62; return rocher([dict(p=cote(p, s, -5*s), z=-60)], 33, taille=BOSSE, usure=0, eclats=.6, tons=MATIERES[mat][0])
+    im = soudee(f, s, JOINTS[:math.ceil(etat*len(JOINTS))], mat); V = MATIERES[mat][1]
     px = im.load(); X, Y = fente(f, s); X += BOSSE[2]; Y += BOSSE[3]; l = 5 if etat else 4      # l'entaille : une fente noire au bout de la grande veine, comme sur les chênes
     for i in range(l+2):
         for d in (-1, 0, 1, 2):
             q = X-s*i, Y+d+(i > 2)
-            if px[q][3] and (px[q] != N or 0 < i): px[q] = N if i < l and (d == 0 or d == 1 and i < l-2) else VEINE[4 if d < 1 else 3]
+            if px[q][3] and (px[q] != N or 0 < i): px[q] = N if i < l and (d == 0 or d == 1 and i < l-2) else V[4 if d < 1 else 3]
     return im
 @functools.lru_cache(None)
 def fente(f, s):
@@ -250,7 +258,7 @@ def place_mineur(x, y, g, s):
     """où il pose le pied pour que sa pioche tombe pile dans l'entaille"""
     import bucheron as B
     X, Y = fente(forme(g), s); return round(x)+X+s*(B.portee('pioche')-3), round(y)+Y+15
-def poser_bosse(im, x, y, g, s, etat=0.): im.alpha_composite(bosse(forme(g), s, etat), (round(x)-BOSSE[2], round(y)-BOSSE[3]))
+def poser_bosse(im, x, y, g, s, etat=0., mat='pierre'): im.alpha_composite(bosse(forme(g), s, etat, mat), (round(x)-BOSSE[2], round(y)-BOSSE[3]))
 
 # ─── les planches ───
 FAMILLES = {1: 'Les gros blocs cassés', 2: 'Les couches', 3: 'Les ronds, usés', 4: 'Les hauts'}

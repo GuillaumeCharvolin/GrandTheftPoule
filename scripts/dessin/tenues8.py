@@ -9,7 +9,7 @@ import lambda_ as L, rotations as R, ile_tetes as I, tenues as T
 from tetes import MAINS
 from habiller import ROYAUME, ACCENT
 hx = R.hx; N = (0, 0, 0, 255)
-CHOIX = {'fermier': 2, 'journalier': 2, 'berger': 0, 'meunier': 0, 'mineur': 1, 'carrier': 1, 'bûcheron': 0, 'pêcheur': 0, 'marchand': 1, 'outilleur': 0, 'armurier': 0, 'tisserand': 0, 'tavernier': 5}      # ses choix de face
+CHOIX = {'fermier': 2, 'journalier': 2, 'berger': 0, 'meunier': 0, 'mineur': 1, 'carrier': 1, 'bûcheron': 0, 'pêcheur': 0, 'marchand': 1, 'outilleur': 0, 'armurier': 0, 'tisserand': 0, 'tavernier': 5, 'herboriste': 15}      # ses choix de face
 # plus : des pixels posés par-dessus, {vue: (X, Y, lettres)} ; Y compte depuis le haut du torse, . laisse passer
 PAN = {'SE': [(1, 7, 'h'), (1, 8, 'hh'), (1, 9, 'qh')], 'SO': [(-2, 7, 'hh'), (-2, 8, 'hh'), (-2, 9, 'qh')], 'O': [(1, 7, 'hh#'), (0, 8, 'hh#'), (0, 9, 'qh#')], 'NO': [(2, 7, 'h#'), (1, 8, 'hh#'), (1, 9, 'qh#')]}      # le pan de la ceinture, sur la hanche gauche
 VARIANTES = {
@@ -71,6 +71,10 @@ def lien(c): return {v: [(x, y, s.replace('h', c).replace('q', T.FONCE[c])) for 
 OUT = 'hhhhhcc hhhhhcc hhhhccc hhhhccc hhhhccc ccccccc hhhcccc hhhcccc'; ARM = 'hhhhhnn hhhhhnn hhhhnnn hhhhnnn hhhhnnn ggggggg hhhnnnn hhhnnnn'
 TAV = 'fhhhhhf hhhhhhY hhhhhhh hhhhhhY hhhhhhh hhhhhhY '; TIS = dict(E='hhhhhhh hhhhhhh hhhhhhh ttttttt ttttttt ccccccc aaaaaaa aaaaaaa', O='aaaaaaa aaaaaaa aaaaaaa hhhhhhh hhhhhhh ccccccc hhhhhhh hhhhhhh')
 VARIANTES.update({
+ 'herboriste': [
+  ('a', 'capuche en\npointe', dict(N='hhhhhhh hhqqqhh fhhqhhf ffhhhff fffhfff jjjjjjj fffffff éfÉféfÉ', E='hhhhhhq hhhhffh hhfffff ffffffh fffffff jjjjjjj fffffff féfÉféf', plus={'E': [(-5, 0, '#h'), (-5, 1, '#h')]})),
+  ('b', 'large capuche\nronde', dict(N='hhhhhhh hqqqqqh hhqqqhh hhhhhhh fqqqqqf jjjjjjj fffffff éfÉféfÉ', E='hhhhhhq hhhhffh qhfffff hfffffh qffffff jjjjjjj fffffff féfÉféf', plus={'E': [(-5, 0, '#h'), (-6, 1, '#hh'), (-5, 2, '#q')]})),
+  ('c', 'capuche et\npan qui tombe', dict(N='hhhhhhh hhqqqhh fhhqhhf ffhhhff ffhhhff jjhhhjj ffhhhff éfahafé', E='hhhhhhq hhhhffh hhfffff hfffffh hffffff hjjjjjj hffffff aéfÉféf', plus={'E': [(-5, 0, '#h'), (-5, 1, '#h')]}))],
  'tavernier': [
   ('a', 'tablier tout\nautour', dict(N='fffffff hhhhhhh hhhqhhh hhhqhhh hhhqhhh hhyqyhh wwwwwww wwvwvww', E=TAV+'wwwwwww wwwwwww', jupe=dict(N='wwwwwww vvvvvvv', E='wwwwwww vvvvvvv'))),
   ('b', 'tablier noué\ndans le dos', dict(N='fffffff hhhhhhh hhhqhhh hhhqhhh hhwhwhh wwwvwww hhwhwhh hwhhhwh', E=TAV+'hhhwwww hhhwwww', plus=lien('w'), jupe=dict(N='nnn#nnn nnn#nnn', E='nnnwwww nnnvvvv'))),
@@ -92,7 +96,8 @@ VARIANTES.update({
   ('b', 'larges bandes', dict(N='hhhhhhh hhhhhhh ttttttt aaaaaaa aaaaaaa ccccccc hhhhhhh hhhhhhh', E='hhhhhhh hhhhhhh ttthhhh aaatttt aaatttt ccccccc hhhaaaa hhhaaaa', O='hhhhaaa hhhhaaa tttaaaa aaahhhh aaahhhh ccccccc hhhhhhh hhhhhhh')),
   ('c', 'carré tissé', dict(N='hhhhhhh haaaaah haYaYah haaaaah hhhhhhh ccccccc hhhhhhh hhhhhhh', E='hhhhhhh hhhhhhh hhhhhhh hhhtttt hhhtttt ccccccc hhhaaaa hhhaaaa', O='hhhhaaa hhhhaaa hhhhaaa hhhhhhh hhhhhhh ccccccc hhhhhhh hhhhhhh'))],
 })
-RETENUES = {'fermier': 2, 'berger': 0, 'meunier': 0, 'journalier': 6, 'mineur': 0, 'carrier': 0, 'bûcheron': 2, 'pêcheur': 0}       # ses choix de dos (26/12)
+RETENUES = {'fermier': 2, 'berger': 0, 'meunier': 0, 'journalier': 6, 'mineur': 0, 'carrier': 0, 'bûcheron': 2, 'pêcheur': 0,
+            'tavernier': 1, 'marchand': 1, 'outilleur': 0, 'armurier': 2, 'tisserand': 0}      # lot 3 : proposés par Claude, à confirmer       # ses choix de dos (26/12)
 def droite(v, m): return 0 if v == 'S' else 1 if v == 'N' or not m else 0      # quelle jambe est la droite du personnage
 def gauche(v, m, cote): return {'S': cote == 1, 'N': cote == 0, 'SE': (cote == 1) != m, 'E': m, 'NE': (cote == 0) != m}[v]      # est-ce son bras gauche ?
 def membre(metier, z, v, m, rang=0):
@@ -103,6 +108,7 @@ def membre(metier, z, v, m, rang=0):
         if metier == 'berger': return ('wvw'[(X+Y) % 3] if Y < 3 else 'h')
         if metier == 'meunier': return 'h' if b == 0 else 'f'
         if metier == 'mineur': return 'c' if b == 0 else 'h'
+        if metier == 'herboriste': return 'j' if b == 0 else 'h' if Y == 0 or Y == 1 and rang else 'f'
         if metier == 'tavernier': return 'a' if b == 0 else 'h'
         if metier == 'marchand': return 'f' if b == 0 else 'h' if b == 1 else 'ah'[(rang+(Y == 0)) % 2]
         if metier == 'armurier': return 'c' if b == 0 else 'm'
@@ -111,6 +117,7 @@ def membre(metier, z, v, m, rang=0):
         if metier == 'bûcheron': return 'hq'[(rang+Y) % 2]
         if metier == 'pêcheur': return 'm' if b == 0 else 'lh'[Y % 2]
         return 'm' if b == 0 else 'u' if b == 1 else 'l'
+    if metier == 'herboriste': return 'k' if b < 2 else 'c' if b == 2 else 'q'
     if metier in ('marchand', 'tavernier'): return 'k' if b < 2 else 'n'
     if metier == 'outilleur': return 'k' if b < 2 else 'b'
     if metier == 'armurier': return 'g' if b == 0 and rang == 2*cote else 'k' if b < 2 else 'b'
@@ -205,13 +212,13 @@ def marche(nom, lignes, Z=6):
     pal = f[0].quantize(255, dither=0); f = [x.quantize(palette=pal, dither=0) for x in f]; f[0].save(nom, save_all=True, append_images=f[1:], duration=80, loop=0); print(nom, f[0].size)
 NOMS = ['face', 'face droite', 'droite', 'dos droite', 'dos', 'dos gauche', 'gauche', 'face gauche']
 def planche(nom, metiers, Z=6, marche=None):
-    gens, tt = I.gens(), json.load(open(I.FIC)); CW, CH, GA, TI = 25, 34, 40, 8; H = TI+(CH*3+4)*len(metiers); im = Image.new('RGBA', (GA+CW*8, H), hx('5a8a3c')); g = ImageDraw.Draw(im); g.rectangle((0, 0, GA-1, H), fill=hx('16240f')); g.rectangle((0, 0, im.width, TI-1), fill=hx('16240f')); txt = []
+    gens, tt = I.gens(), json.load(open(I.FIC)); CW, CH, GA, TI = 25, 38, 40, 8; H = TI+(CH*3+4)*len(metiers); im = Image.new('RGBA', (GA+CW*8, H), hx('5a8a3c')); g = ImageDraw.Draw(im); g.rectangle((0, 0, GA-1, H), fill=hx('16240f')); g.rectangle((0, 0, im.width, TI-1), fill=hx('16240f')); txt = []
     for k, d in enumerate(NOMS): txt.append((GA+CW*(k+.5), TI/2, d, 17, '#ffd84a'))
     for j, me in enumerate(metiers):
         i = CHOIX[me]; x = next(g_ for g_ in gens if g_['id'] == QUI[me]); tete = I.dessin(x, tt[x['id']])
         for n, (lettre, nomv, _) in enumerate(VARIANTES[me][:3]):
             y0 = TI+(CH*3+4)*j+CH*n; g.rectangle((GA, y0, im.width, y0+CH-2), fill=hx('4f7c34')); txt.append((GA/2, y0+CH/2, f'{T.SIGLE.get(me, me[0].upper())}{i+1}{lettre}\n{nomv}', 19, '#ffffff'))
-            for k, d in enumerate(L.DIRS): im.alpha_composite(habille(me, n, x['royaume'], d, *((0, None) if marche is None else (marche, 'V1')), tete=tete).crop((4, 5, 28, 38)), (GA+CW*k, y0))
+            for k, d in enumerate(L.DIRS): im.alpha_composite(habille(me, n, x['royaume'], d, *((0, None) if marche is None else (marche, 'V1')), tete=tete).crop((4, 1, 28, 38)), (GA+CW*k, y0))
     im = im.convert('RGB').resize((im.width*Z, im.height*Z), 0); g = ImageDraw.Draw(im)
     for x, y, s, c, f in txt: g.multiline_text((x*Z, y*Z), s, font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', c), fill=f, anchor='mm', align='center')
     im.save(nom); print(nom, im.size)
@@ -227,4 +234,6 @@ if __name__ == '__main__':                                # python3 tenues8.py [
         x = next(x for x in gens if x['id'] == QUI[me]); k = I.dessin(x, tt[x['id']]); a, b = T.tenue(me, CHOIX[me], x['royaume'], k), habille(me, 0, x['royaume'], 'S', tete=k)
         print(me, tt[x['id']]['coupe'], 'pixels différents de face :', sum(c != d for c, d in zip(*(z.get_flattened_data() for z in (a, b)))))
     if all(me in RETENUES for me in metiers): marche(os.path.join(L.D, f'tenues-{lot}-marche.gif'), [(me, RETENUES[me]) for me in metiers])
-    else: planche(os.path.join(L.D, f'tenues-{lot}-rotations.png'), metiers)
+    else:
+        planche(os.path.join(L.D, f'tenues-{lot}-rotations.png'), metiers); reste = [me for me in metiers if me not in RETENUES]
+        planche(os.path.join(L.D, f'tenues-{lot}-{"-".join(reste)}-dos.png'), reste, 7); marche(os.path.join(L.D, f'tenues-{lot}-marche.gif'), [(me, RETENUES.get(me, 0)) for me in metiers])

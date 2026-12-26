@@ -70,6 +70,11 @@ Dessiné par l'utilisateur le 25/12 (trois vues : face, face-droite, profil). **
 - **Les deux yeux sont identiques** sur un même sprite (taille et motif), de face comme de trois quarts. **Les mains font 4 × 4** avec leur contour (2 × 2 de peau), toujours détachées de la manche.
 - **Les jambes de trois quarts** (il a refusé deux blocs côte à côte sur la même ligne) : la jambe proche passe devant et descend 1 px plus bas, celle du fond est 1 px plus haut et à l'ombre ; la pointe du pied va dans le sens de la marche ; de dos on voit le talon ; l'ourlet descend du côté proche. Pantalon clair et bottes foncées, sinon les jambes disparaissent dans le trait.
 
+## Les arbres (`scripts/dessin/arbres.py`, `art/patrons/arbres.png` ; à valider)
+- Deux à trois fois la hauteur d'un personnage, le tronc dégagé en bas (on doit pouvoir y taper), des racines, une fourche.
+- Le feuillage : des touffes posées du fond vers l'avant, chacune fait de l'ombre sur celle de derrière ; **c'est la feuille entière qui change de ton**, donc le bord d'une ombre suit les feuilles. Pas de pixel isolé (`propre`). Quatre tons, le noir seulement autour.
+- Une espèce = une silhouette et une couleur d'écorce ; ne pas décliner la même boule. Le bois sous les feuilles est à l'ombre.
+
 ## Les humains (`scripts/dessin/humains.py`, planche 6 : des essais, dépassés par le PNJ de base ; plus de casque ni de coiffe de métier)
 Décidé : **les graphismes d'Archibald, pour tout le jeu, mais en médiéval** (Archibald et HatHome sont plutôt futuristes ; les deux sont à l'utilisateur, on peut les reprendre).
 - **Dépassé par le PNJ de base** ; gardé pour mémoire (`scripts/dessin/capitaines.py`, `art/archives/essai-capitaine-choix.png`) : le corps du marchand rouge d'Archibald (épaules rondes à éclats blancs, un pli noir de travers, petites jambes en pointe), en habit d'une seule couleur avec un accent d'or. La tête se change : le visage large du héros de HatHome avec des cheveux, ou le casque du garde. L'arme est une pièce à part, grosse, avec **une seule main collée sur la poignée** ; l'autre main reste au corps. **À éviter** (« quelque chose me dérange ») : la jupe évasée en poire, cinq ou six couleurs ternes sur un même personnage.

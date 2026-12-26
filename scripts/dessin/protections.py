@@ -19,40 +19,6 @@ def met(p, mis, libre=False):
         for w in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)):
             if c != '#' and p[w][3] == 0: p[w] = N
 SANGLE = [hx('4a2a12'), hx('6a3e1c')]
-FACE = ('######', '#tlll#', '#tlll#', '#dyyd#', '#dttl#', '######'); PLAT = FACE[:3]+('#dddd#',)+FACE[4:]; MOYEN = ('#####', '#tll#', '#tll#', '#ddd#', '#dtl#', '#####'); BORD = ('####', '#tl#', '#tl#', '#dd#', '#dt#', '####')
-BESACE = {('S', False): (18, FACE), ('SE', True): (16, FACE), ('E', True): (13, FACE), ('NE', True): (10, PLAT), ('N', False): (9, MOYEN), ('NE', False): (11, BORD), ('SE', False): (18, BORD)}      # la boucle est devant : on ne la voit que de face, de face gauche et de gauche ; à droite, le corps cache tout
-LETTRES.update({k: hx(c) for k, c in dict(b='9c6c3c', c='74481f', e='c08c50', g='8c94a0', h='c4ccd6').items()})
-def besace(p, q, v, m, yt):
-    """un sac à rabat sur la hanche gauche : la même hauteur dans toutes les vues, plus ou moins large selon comme il se tourne ; la bandoulière va de l'épaule droite au sac"""
-    torse = {w for w, z in q.items() if z[0][0] == 'torse'}
-    if v != 'E':
-        g = -1 if v in ('N', 'NE') else 1; c = 16+{'S': 0, 'SE': 1, 'N': 0, 'NE': -1}[v]*(-1 if m else 1)
-        for j in range(6):
-            for w in ((c+g*(j-3), yt+j), (c+g*(j-3)+(g if j < 5 else 0), yt+j)):
-                if w in torse: p[w] = SANGLE[w[0] > 16]
-    x0, l = BESACE.get((v, m), (0, ()))
-    for j, r in enumerate(l):
-        for i, c in enumerate(r):
-            w = (x0+i, yt+5+j)
-            if w not in torse or len(r) == 6: p[w] = LETTRES[c]
-DOS = {2: (0, ('#dtttl#', '#dtttl#', '#ddddd#', '#dtytl#', '#dtttl#', '#######')),      # le sac ; le coffre en bois ferré du marchand (choisi, 26/12)
-       3: (-1, ('#########', '#hbbbeeh#', '#gcbbbbh#', '#########', '#gcbybbh#', '#gcbbbbh#', '#gccbbbh#', '#########'))}
-COTE = {2: (0, ('tl', 'tl', 'dd', 'tl', 'tl')), 3: (0, ('bbee', 'gbbh', '####', 'gbbh', 'gcbh', 'gcbh'))}
-def dos(p, q, v, m, yt, n):
-    """un sac à dos : devant, on ne voit que les bretelles, au bord du torse ; de profil, un bloc derrière le trait du dos ; de dos, le sac entier"""
-    y0, l = DOS[n]; a, b = {'S': (14, 18), 'SE': (13, 17) if m else (15, 19)}.get(v, (13, 19)); bras = {w for w, z in q.items() if z[0][0] in ('main', 'bras')}      # les bords du torse, fixes : en marche, un bras peut les cacher
-    if v in ('N', 'NE'):
-        c = 16+(0 if v == 'N' or n == 3 else 1 if m else -1); w = len(l[0])//2
-        met(p, {(c-w+i, yt+y0+j): k for j, r in enumerate(l) for i, k in enumerate(r) if q.get((c-w+i, yt+y0+j), (('', 0),))[0][0] != 'main'})
-    elif v == 'E':
-        y0, g = COTE[n]; k = len(g[0]); x0 = b+2 if m else a-1-k
-        for j in range(len(g)):
-            if (b+1 if m else a-1, yt+j) not in bras: p[b+1 if m else a-1, yt+j] = N
-        met(p, {(x0+i, yt+y0+j): c for j, r in enumerate(g) for i, c in enumerate(r) if (x0+i, yt+y0+j) not in bras})
-    else:
-        for x in (a, b):
-            for j in range(5):
-                if q.get((x, yt+j), (('', 0),))[0][0] == 'torse': p[x, yt+j] = SANGLE[x > 16]
 def pose(niv, sac, royaume, dir, pas, marche):
     """ce qu'il faut faire à l'image habillée, avant de poser la tête (tenues8.habille, sur=)"""
     acc = gam(ACCENT[royaume]+' '+ACCENT[royaume].split()[1]); a, b = {1: (CUIR, NOIR), 2: (NOIR, CLOU), 3: (ACIER, acc)}.get(niv, (None, None))
@@ -82,7 +48,7 @@ def pose(niv, sac, royaume, dir, pas, marche):
             mil = {c: sorted(w[0] for w, z in e.items() if z[0][1] == c and z[2] == 0) for c in (0, 1)}
             for xy, z in e.items():
                 l = mil[z[0][1]]; clou = niv == 2 and z[2] == 0 and l and xy[0] == l[len(l)//2]; p[xy] = (b if clou or z[2] and niv != 2 else a)[z[4]]
-        if sac: besace(p, q, v, m, yt) if sac == 1 else dos(p, q, v, m, yt, sac)
+        if sac: import sacs; sacs.pose(im, sac, q, v, m, yt, False)
     return sur
 gens, tt = {x['id']: x for x in I.gens()}, json.load(open(I.FIC))
 def porte(me, royaume, dir, niv, sac=0, pas=0, marche=None, qui=None):
@@ -90,8 +56,7 @@ def porte(me, royaume, dir, niv, sac=0, pas=0, marche=None, qui=None):
     t = I.dessin(gens[qui], tt[qui]); sur = pose(niv, sac, royaume, dir, pas, marche)
     if me != 'garde': im = U.habille(me, U.RETENUES.get(me, 0), royaume, dir, pas, marche, tete=t, sur=sur)
     else: im = Q.garde(royaume, 0, dir, pas, marche, peau=t.get('peau', 'claire')); D = L.DERNIER; place = D['tete']; sur(im, dict(D['q']), D['v'], D['m'], D['yt']); im = R.peindre(im, dir, place=place, **t)
-    if sac == 3 and L.VERS.get(dir, dir) in ('N', 'NE'):  # le coffre passe par-dessus le bas des cheveux
-        L.rendu('A'); L.perso('2', dir, pas, marche, nu=True); D = L.DERNIER; dos(im.load(), dict(D['q']), D['v'], D['m'], D['yt'], 3)
+    if sac: import sacs; L.rendu('A'); L.perso('2', dir, pas, marche, nu=True); D = L.DERNIER; sacs.pose(im, sac, dict(D['q']), D['v'], D['m'], D['yt'], True)
     return im
 def ecrit(im, txt, Z):
     im = im.convert('RGB').resize((im.width*Z, im.height*Z), 0); g = ImageDraw.Draw(im)
@@ -124,13 +89,5 @@ def verifie():
                 bord = lambda p: {(x, y) for x in range(1, 31) for y in range(20, 39) if p[x, y][3] and p[x, y] != N and any(p[w][3] == 0 for w in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)))}
                 trait += len(bord(b)-bord(a))
                 if bord(b)-bord(a): print(me, d, pas, bord(b)-bord(a))
-    bouge = 0                                             # un sac reste à sa place sur le corps, à tous les pas
-    for n in (1, 2, 3):
-        for d in L.DIRS:
-            lieux = set()
-            for i in range(8):
-                a, b = porte('mineur', 'port', d, 0, 0, i, 'V1').load(), porte('mineur', 'port', d, 0, n, i, 'V1').load(); L.rendu('A'); L.perso('2', d, i, 'V1', nu=True); yt = L.DERNIER['yt']
-                l = [(x, y-yt) for x in range(32) for y in range(40) if a[x, y] != b[x, y] and b[x, y] != N]; lieux.add((min(x for x, _ in l), max(x for x, _ in l), min(y for _, y in l), max(y for _, y in l)) if l else 0)
-            x = [w for w in lieux if w]; bouge += bool(x) and (max(w[0] for w in x)-min(w[0] for w in x) > 1 or max(w[1] for w in x)-min(w[1] for w in x) > 1); lieux and len(lieux) > 1 and print('  sac', n, d, sorted(lieux, key=str))
-    print('sacs qui bougent :', bouge); print('torse changé :', torse, '; traits manquants en plus :', trait)
+    print('torse changé :', torse, '; traits manquants en plus :', trait)
 if __name__ == '__main__': planche(); anime(); verifie()

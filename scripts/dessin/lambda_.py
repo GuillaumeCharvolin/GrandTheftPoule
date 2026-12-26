@@ -127,7 +127,7 @@ def pose(m, i):
     return dict(j=(pied(u+.5), pres), bras=q['bras']*bal, sens=bal, r=haut(u), tete=haut(u-1/q['n']) if q.get('retard') else haut(u), fin=q.get('fin'), roulis=round(q['roulis']*sin(2*pi*u)), penche=q['penche'])
 
 class Dessin:
-    def __init__(s, miroir): s.p, s.m = {}, miroir
+    def __init__(s, miroir): s.p, s.m, s.q, s.qui = {}, miroir, {}, None      # q : de quelle pièce est chaque pixel (pour l'habiller, equipement.py)
     def x(s, x): return -x if s.m else x
     def forme(s, rangs, y0, nuance=0, zones=None, base='habit', trait=NOIR):
         """rangs : [(x0, x1)...] de haut en bas ; zones(x, y relatifs) -> matière ; nuance > 0 : à l'ombre d'une autre partie"""
@@ -136,7 +136,7 @@ class Dessin:
         f2 = {(s.x(x), y): mat[x, y] for x, y in f}
         for x, y in f2:
             for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                if (x+a, y+b) not in f2: s.p[x+a, y+b] = trait
+                if (x+a, y+b) not in f2: s.p[x+a, y+b] = trait; s.q.pop((x+a, y+b), None)
         for m in set(f2.values()):
             z = [q for q in f2 if f2[q] == m]; xs, ys = [q[0] for q in z], [q[1] for q in z]
             cx, cy = (min(xs)+max(xs))/2, (min(ys)+max(ys))/2; rx, ry = (max(xs)-min(xs))/2+.8, (max(ys)-min(ys))/2+.8
@@ -149,9 +149,10 @@ class Dessin:
                     k = 0 if d > .86 else 1 if d > .56 else 2 if d > .22 else 3 if d > -.12 else 4
                     if m == 'peau': k = 3 if u < -.72 or (u < -.3 and v > .75) else 0 if d > .7 else 1
                     if m == 'main': k = 0 if u > 0 > v else 3 if u < 0 < v else 2
-                s.p[x, y] = TONS[m][min(len(TONS[m])-1, k+nuance)]
+                s.p[x, y] = TONS[m][min(len(TONS[m])-1, k+nuance)]; s.q[x, y] = (s.qui, s.x(x), y-y0, len(rangs), min(2, k+nuance))
 
-def perso(nom, dir, pas=0, marche=None, corps=None):
+DERNIER = {}
+def perso(nom, dir, pas=0, marche=None, corps=None, epaules=False):
     """marche : une démarche de MARCHES, dont pas est alors le numéro de la pose"""
     po = pose(marche, pas) if marche else None; pas = 0 if marche else pas
     v = VERS.get(dir, dir); q = {**VERSIONS, **FINAL}[nom]; q = {**q, **q.get('vues', {}).get(v, {})}; q = {**q, **(TOUTES[marche].get('corps', {}) if marche else corps or {})}; d = Dessin(dir in VERS)
@@ -176,7 +177,7 @@ def perso(nom, dir, pas=0, marche=None, corps=None):
         rg = rg+[tibia]*(k-2-len(rg))+[pied, semelle]; o = [round(dx*y/(k-1)+genou*sin(pi*y/(k-1))) if po else dx for y in range(k)]; o[-1] = o[-2]; rg = [(x0+o[y], x1+o[y]) for y, (x0, x1) in enumerate(rg)]
         if po and bout and v not in 'NS': x0, x1 = rg[-1]; rg[-1] = (x0, x1-1) if bout == 'talon' else (x0+1, x1)
         cote = 1 if (d.x(cuisse[0]+cuisse[1]) < 0 and not prof) else 0
-        nb = 3 if q['j'] == 'botte' else 2
+        nb = 3 if q['j'] == 'botte' else 2; d.qui = ('jambe', i)
         d.forme(rg, haut, 1 if fond else cote, lambda X, Y, k=k: 'botte' if Y >= k-nb else 'cuir' if RENDU.get('tenue') and Y == k-nb-1 else 'braies')
     yt -= r; ytete -= po['tete'] if po else r; bas_ = d; d = Dessin(d.m)            # le haut du corps, à part : il peut rouler ou se pencher
     s = round(po['bras']) if po else 0; av = po['sens'] if po else 0; levee = 2 if po and TOUTES[marche]['bras'] > 3 else 1
@@ -186,14 +187,18 @@ def perso(nom, dir, pas=0, marche=None, corps=None):
         L = max(2, b-3-monte-q.get('court', 0)); o = [round(balance*y/(L+2))+(round(q.get('coude', 0)*max(0, y-L//2)/(L+2-L//2)) if v not in 'NS' else 0) for y in range(L+3)]
         if q.get('coude') and biais: o = [max(-2, min(1, e)) for e in o]                # de biais, un bras plié ne s'étire pas
         x += q.get('dehors', 0)*(-1 if x < -1 else 1 if x > 0 else 0)
-        xm = x+o[-1]+(a-2 if cote > 0 else 0); d.forme([(xm, xm+1)]*2, yt+L+1, 0, base='main')
-        fin = lambda y: a > 2 and y == L-1                                # la manche se resserre au poignet
+        qui = 1 if x > 0 else 0; d.qui = ('main', qui); xm = x+o[-1]+(a-2 if cote > 0 else 0); d.forme([(xm, xm+1)]*2, yt+L+1, 0, base='main')
+        d.qui = ('bras', qui); fin = lambda y: a > 2 and y == L-1                                # la manche se resserre au poignet
         d.forme([(x+o[y]+((y == 0 and cote < 0) or (fin(y) and cote > 0)), x+o[y]+a-1-((y == 0 and cote > 0) or (fin(y) and cote <= 0))) for y in range(L)], yt, ombre, (lambda X, Y: 'col' if Y == L-1 else 'habit') if tenue else None, trait=TONS['habit'][-1] if v == 'E' and po and po['fin'] else NOIR)
+        if epaules:                                       # une épaulière de 3 x 2 par-dessus la manche, un pixel vers le dehors
+            e = {'S': (-1, 1), 'N': (-1, 1), 'SE': (-1, 0), 'NE': (0, 1), 'E': (0, 0)}[v][qui]; d.qui = ('epaule', qui); d.forme([(x+e, x+e+2)]*2, yt)
+        d.qui = ('torse', 0)
     T = {'S': t, 'N': t, 'SE': t-1, 'NE': t-1, 'E': 3}[v]
     torse = [(-T, T)]*(b-1)+[(-T+1, T-1) if not biais else (-T, T-2) if v == 'SE' else (-T+2, T)]      # de biais, l'ourlet descend du côté proche
     tenue = RENDU.get('tenue')
     def ztorse(x, y): return 'habit' if not tenue else 'or_' if y == b-3 and v in ('S', 'SE') and x == (0 if v == 'S' else 1) else 'cuir' if y == b-3 else 'col' if y < 2 and not dos and abs(x-(v == 'SE')) <= 1-y and not prof else 'habit'
     def omb(x): return 1 if d.x(x) < 0 else 0
+    d.qui = ('torse', 0)
     if v in ('S', 'N'):
         d.forme(torse, yt, 0, ztorse)
         for x, z in ((-T-a-1+(a > 2), 1), (T+2-(a > 2), -1)): bras(x, 0, omb(x), (levee if av*z > .4 else -1 if av*z < -.9 and po['fin'] and abs(s) > 1 else 0) if po else 1 if g*z > 0 else 0, -z)
@@ -219,7 +224,7 @@ def perso(nom, dir, pas=0, marche=None, corps=None):
         elif v == 'NE': vis = y >= f and x >= h-1+(y == f)
         else: vis = y == n-1 and abs(x) <= h-3
         return 'peau' if vis else 'poil'
-    d.forme(tr, ytete, 0, zone)
+    d.qui = ('tete', 0); d.forme(tr, ytete, 0, zone)
     if meche:                                            # les mèches : des traits sombres dans les cheveux, du côté de l'ombre
         for x, y in {'S': ((-2, 2), (-2, 3), (-3, 4), (2, 3), (3, 4)), 'SE': ((-1, 2), (-1, 3), (-2, 4), (3, 3), (4, 4)), 'E': ((0, 2), (0, 3), (-1, 4), (-3, 4), (-3, 5)), 'NE': ((-1, 3), (-1, 4), (-2, 5), (2, 3), (2, 4)), 'N': ((-2, 3), (-2, 4), (-3, 5), (2, 3), (2, 4), (1, 6), (1, 7))}[v]:
             c = d.p.get((d.x(x), ytete+y)); l = TONS['poil']
@@ -241,7 +246,8 @@ def perso(nom, dir, pas=0, marche=None, corps=None):
             for x in {'S': (0, 1), 'SE': (2, 3), 'E': (4,)}[v]: d.p[d.x(x), ytete+n-1] = hx('c4683c')
     if po: k = (0 if v in 'NS' else d.x(po['penche']))+(d.x(po['roulis'])*(-1 if v == 'SE' else 1) if v != 'E' else 0)
     else: k = 0
-    d.p = {**bas_.p, **{(x+k, y): c for (x, y), c in d.p.items()}}
+    haut_ = {(x+k, y): c for (x, y), c in d.p.items()}; d.p = {**bas_.p, **haut_}
+    DERNIER.clear(); DERNIER.update(v=v, m=d.m, yt=yt, q={**{(x+CX, y): z for (x, y), z in bas_.q.items() if (x, y) not in haut_}, **{(x+k+CX, y): z for (x, y), z in d.q.items()}})
     im = Image.new('RGBA', (W, H))
     for (x, y), c in d.p.items(): im.putpixel((CX+x, y), c)
     return traits(im, {(CX+x+k, y) for x, y in yeux})

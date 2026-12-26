@@ -46,6 +46,9 @@ CHOIX.update({
  'F7': ('cuir sombre', T('.#ellelllllLllL#.', '.#SST#lMlMl#STT#.', '.....#elSlL#.....', '....#eMlSlML#....', '.....SSSTTTT.....', '....#ell#llL#....', '....#eee#lll#....')),
  'F8': ('plaque de fer', T('.#lLHlLLLLLHLLH#.', '.#eel#nmMMH#eel#.', '.....#nmTMH#.....', '....#lMnmMMH#....', '.....eeeTeee.....', '....#lLl#LLH#....', '....#lLl#LLH#....')),
 })
+# les deux choisies (26/12) : niveau 1, le gilet (E1) ; niveau 2, le doublé laine (E2) avec les épaules de F5
+CHOIX['N1'] = CHOIX['E1']
+CHOIX['N2'] = ('niveau 2', T('.###.........###.', '#LMH#.......#LMH#', '#eee#ulL.LHF#eee#', '.....#uLTHF#.....', '.....#uLSHF#.....', '....#ulLTLHF#....', '.....eeeSeee.....', '....#uff#FFF#....', y=20))
 M.update({'m': hx('98a0ac'), 'n': hx('5c6270')})
 def choix(nom, royaume='port'):
     im = A.sien(royaume); p = im.load(); m = {**M, **dict(zip('TS', (hx(c) for c in ACCENT[royaume].split()))), 'I': hx(ROYAUME[royaume].split()[1])}; d = CHOIX[nom][1].split()

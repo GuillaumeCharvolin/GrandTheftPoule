@@ -48,11 +48,11 @@ def tenue(metier, i, royaume, tete):
 def planche(metiers, nom, Z=7):
     gens, t = I.gens(), json.load(open(I.FIC)); CW, CH, TI, GA = 22, 34, 12, 26; W = GA+3*(3*CW+6); im = Image.new('RGBA', (W, (CH+TI)*len(metiers)), hx('5a8a3c')); g = ImageDraw.Draw(im); g.rectangle((0, 0, GA-1, im.height), fill=hx('16240f')); txt = []
     for j, m in enumerate(metiers):
-        qui = [x for x in gens if x['role'] == m] or gens; y0 = j*(CH+TI); txt.append((GA/2, y0+TI+CH/2, m, 30)); n = 0
+        qui = [x for x in gens if x['role'] == m]; ou = [r for r in ('plaines', 'port', 'montagnes', 'hors') if any(x['royaume'] == r for x in qui)]; y0 = j*(CH+TI); txt.append((GA/2, y0+TI+CH/2, m, 30)); n = 0
         for i, (num, d, _) in enumerate(TENUES[m]):
             x0 = GA+3+i*(3*CW+6); g.rectangle((x0-1, y0+1, x0+3*CW, y0+TI+CH-2), fill=hx('4f7c34')); txt.append((x0+1.5*CW, y0+6.5, f'{m[0].upper()}{num}  '+d.replace('\n', ' '), 21))
-            for a, r in enumerate(('plaines', 'port', 'montagnes')):
-                l = [x for x in qui if x['royaume'] == r] or qui; x = l[(i+a) % len(l)]; k = I.dessin({**x, 'royaume': r}, t[x['id']]); im.alpha_composite(tenue(m, i, r, k).crop((5, 4, 27, 38)), (x0+CW*a, y0+TI))
+            for a in range(3):                                 # seulement les royaumes où ce métier existe ; s'il n'y en a qu'un, trois habitants différents
+                r = ou[a % len(ou)]; l = [x for x in qui if x['royaume'] == r]; x = l[(i*3+a) % len(l)]; k = I.dessin({**x, 'royaume': r}, t[x['id']]); im.alpha_composite(tenue(m, i, r, k).crop((5, 4, 27, 38)), (x0+CW*a, y0+TI))
     im = im.convert('RGB').resize((im.width*Z, im.height*Z), 0); g = ImageDraw.Draw(im)
     for x, y, s, c in txt: g.multiline_text((x*Z, y*Z), s, font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', c), fill='#ffd84a' if c > 25 else '#ffffff', anchor='mm', align='center')
     im.save(os.path.join(L.D, nom)); print(nom, im.size)

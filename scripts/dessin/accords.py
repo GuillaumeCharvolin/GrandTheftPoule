@@ -13,22 +13,22 @@ ROYAUME = {'plaines': ('vert', 'or'), 'port': ('violet', 'cyan'), 'montagnes': (
 METAL = {'or': {}, 'argent': {'G': 'eef2f8', 'g': '8c96a8', 'L': 'eef2f8', 'e': '5a6272'}}
 # la couleur d'une marque sur la peau, quatre façons
 MARQUES = {'rouge': lambda p: 'c4583c', 'rosée': lambda p: mix(PEAUX[p], (190, 30, 40), .45), 'sombre': lambda p: mix(PEAUX[p], (70, 10, 10), .38), 'pâle': lambda p: mix(PEAUX[p], (255, 240, 232), .55)}
-CHOIX = {'cicatrice': {'claire': 'rouge', 'rose': 'rouge', 'mate': 'pâle', 'foncée': 'pâle'}, 'rousseur': {'claire': 'rouge', 'rose': 'rouge', 'mate': 'sombre', 'foncée': 'rouge'}}
 ACCESSOIRES = {'bandeau': 'Bandeau', 'foulard': 'Foulard', 'fichu': 'Fichu', 'serre-tête': 'Serre-tête', 'ruban': 'Ruban', 'fleur': 'Fleur', "boucles d'oreilles": 'Boucles d\'oreilles', 'lunettes': 'Lunettes', 'cache-œil': 'Cache-œil',
                'cicatrice': 'Cicatrice', 'rousseur': 'Taches de rousseur', 'A9a': 'Peinture, bande', 'A9b': 'Peinture, griffes', 'A9c': 'Peinture, trait'}
 TISSU = ('bandeau', 'foulard', 'fichu', 'serre-tête', 'ruban', 'A9a', 'A9b', 'A9c')
-SEUIL = 95
 def ecart(a, b):
     """la distance entre deux couleurs, comme l'œil la voit à peu près"""
     r = (a[0]+b[0])/2; return ((2+r/256)*(a[0]-b[0])**2+4*(a[1]-b[1])**2+(2+(255-r)/256)*(a[2]-b[2])**2)**.5/3*1.7
-def tissu(royaume, poil):
-    """des deux couleurs du royaume, celle qui se détache le mieux des cheveux"""
-    return max(ROYAUME[royaume], key=lambda c: ecart(hx(TISSUS[c].split()[0]), TON[poil]))
-def metal(poil): return 'argent' if poil == 'blond' else 'or'
-def couleurs(objet, peau, poil):
-    c = dict(METAL[metal(poil)]) if objet in ("boucles d'oreilles", 'lunettes') else {}
-    if objet in CHOIX: c['r'] = MARQUES[CHOIX[objet][peau]](peau)
-    return c
+# par élimination : tout est permis, sauf ce qui se confond avec le fond. RETIRES : ce qu'on ne met plus à personne (en attente ou refusé)
+RETIRES = {'lunettes', 'foulard', 'fichu'}; COUPES_ATTENTE = {'F9'}
+def marques(o, peau): return [m for m, c in MARQUES.items() if ecart(hx(c(peau)), PEAUX[peau]) >= 58]
+def tissus(royaume, poil): return [c for c in ROYAUME[royaume] if ecart(hx(TISSUS[c].split()[0]), TON[poil]) >= 60]
+def metaux(poil): return {'blond': ['argent'], 'gris': ['or']}.get(poil, ['or', 'argent'])
+def teintes(o, royaume, peau, poil):
+    """les couleurs possibles de cet accessoire sur cette personne"""
+    return marques(o, peau) if o in ('cicatrice', 'rousseur') else metaux(poil) if o == "boucles d'oreilles" else tissus(royaume, poil) if o in TISSU else []
+def couleurs(objet, peau, teinte):
+    return {'r': MARQUES[teinte](peau)} if objet in ('cicatrice', 'rousseur') else dict(METAL[teinte]) if teinte in METAL else {}
 MAGENTA = 'ff00ff ee00ee dd00dd'
 @lru_cache(None)
 def _nu(coupe, d): return R.habille(d, coupe=coupe, poil=MAGENTA).load()
@@ -48,7 +48,7 @@ def refus(o, coupe):
         if o == 'foulard' and haut < 9 and not chignon: return 'trop de volume dessous'
         return ''
     if o in ('ruban', 'fleur', 'serre-tête'):
-        if coupe in ('H6a', 'H6b', 'couronne', 'crete'): return 'pas de cheveux pour le tenir'
+        if coupe in ('couronne', 'crete') or coupe in ('H6a', 'H6b') and o != 'serre-tête': return 'pas de cheveux pour le tenir'
         return ''
     if o == 'bandeau': return ''
     n = [_pose(o, coupe, d) for d in ('S', 'SE', 'SO', 'E', 'O')]; h, vide, t = (sum(x) for x in zip(*n)); face = n[0]

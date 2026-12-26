@@ -81,7 +81,7 @@ def epis(coupe, dir):
         y = TEMPES[angle % 360]; s = 1 if bord == 13 else -1
         if y: G[bord+s, y] = 'c'
     return G
-GRAIN = {**dict.fromkeys(('boucles', 'frise', 'N1'), lambda c, y: (c*c*3+y*7+c*y) % 5 == 0), 'N5': lambda c, y: c % 3 == 0 and y > 9, 'N8': lambda c, y: c % 2 == 0, 'F4b': lambda c, y: y == 11 or y < 11 and c % 3 == 0}
+GRAIN = {**dict.fromkeys(('boucles', 'frise', 'N1'), lambda c, y: (c*c*3+y*7+c*y) % 5 == 0), 'N5': lambda c, y: c % 3 == 0 and y > 9, 'N8': lambda c, y: c % 2 == 0}
 MECHES = {(6, 13), (6, 14), (6, 15), (5, 16), (5, 17), (10, 14), (10, 15), (11, 16), (11, 17), (11, 18), (8, 17), (8, 18)}      # quelques mèches plus sombres, au dos et de profil
 def vue(F, v, coupe):
     """les pixels pleins de la tête vue de v (jamais en reflet ici), depuis la face F"""
@@ -129,7 +129,7 @@ def vue(F, v, coupe):
         for c, y in ((13, 16), (12, 17), (13, 17), (12, 18), (13, 18), (12, 19)): G[c, y] = 'p'
     return G
 MARQUES = {'cicatrice', 'rousseur', 'A9a', 'A9b', 'A9c'}
-DOUX = {'F1b', 'F1c', 'N7c', 'B6a', 'B6b', 'B6c'}
+DOUX = {'F4b', 'F1b', 'F1c', 'N7c', 'B6a', 'B6b', 'B6c'}
 CREUX = {(6, 13), (6, 14), (6, 15), (5, 16), (5, 17), (5, 18), (9, 14), (9, 15), (9, 16), (8, 17), (8, 18), (8, 19), (8, 20), (12, 15), (12, 16), (12, 17), (11, 18), (11, 19)}      # le creux entre deux mèches
 ECLAT = {(8, 11), (9, 11), (10, 11), (9, 12), (10, 12), (11, 12), (12, 12), (11, 13), (10, 15), (10, 16), (12, 14), (13, 15), (13, 16)}                                          # un arc au sommet, puis le bord éclairé de deux mèches
 def douce(im, h, ras, place):

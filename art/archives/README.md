@@ -19,5 +19,6 @@ Tout ce qui a été dessiné par Claude pour chercher le style de la v0.4. Rien 
 | Planche 2 : les maisons | ![](planche-2-maisons.png) |
 | Planche 2 : les objets | ![](planche-2-objets.png) |
 | Planche 1 : la première maison | ![](planche-1.png) |
+| Le blé noué en gerbe (26/12, gardé en mémoire ; le code : commit 7eb9edd) | ![](moisson-gerbe.gif) |
 
 `essai-marche.html` : une page pour faire marcher le capitaine au clavier. La télécharger, puis l'ouvrir dans un navigateur.

@@ -8,8 +8,8 @@ import lambda_ as L, rotations as R, ile_tetes as I
 from tetes import MAINS
 from habiller import ROYAUME, ACCENT
 hx = R.hx
-M = dict(l='f4ecd8 d0c4a4 a09070', c='9a5c2c 6c3c18 40220c', t='e0c890 b89c64 80683c', w='fffaf0 e4d8c0 b0a084', f='ffffff e6e6ea b4b4c0', j='c8a468 98763c 64481c', b='8a7a64 665846 443a30', n='5a5450 3e3a38 262424', k='7a4a24 54300f 341c08', s='e0b060 b07c38 74481c', g='8c94a0 666e7a 444a54', y='ffe070 d8a030 98681c', p='d0ccc4 a4a098 74706c', e='94623a 6c4424 422814')      # p : poussière de pierre ; e : fourrure brune
-SOMBRE = dict(i='e', d='c', u='l', v='w', z='f', q='h', x='j', r='t', o='a')
+M = dict(l='f4ecd8 d0c4a4 a09070', c='9a5c2c 6c3c18 40220c', t='e0c890 b89c64 80683c', w='fffaf0 e4d8c0 b0a084', f='ffffff e6e6ea b4b4c0', j='c8a468 98763c 64481c', b='8a7a64 665846 443a30', n='5a5450 3e3a38 262424', k='7a4a24 54300f 341c08', s='e0b060 b07c38 74481c', g='8c94a0 666e7a 444a54', y='ffe070 d8a030 98681c', p='d0ccc4 a4a098 74706c', e='94623a 6c4424 422814', é='a4bc50 74902f 48601c')      # p : poussière de pierre ; e : fourrure brune ; é : herbes sèches
+SOMBRE = dict(è='é', i='e', d='c', u='l', v='w', z='f', q='h', x='j', r='t', o='a')
 TENUES = {
  'fermier': [
   ('1', 'tunique, manches\nretroussées', '''.....###########..... ....#ll#hlllh#ll#.... ...#lll#hhlhh#lll#... ...#lll#hhhhh#lll#... ...#uuu#hhhhh#uuu#... ...#mm#hhhhhhh#mm#... ....###yxyYyxy###.... ...#mm#hhhYhhh#mm#... ...#mm#hhhxhhh#mm#... ....###qhhqhhq###.... ......#bbb#bbb#...... ......#bbb#bbb#...... ......#jbb#bbj#...... ......#bbb#bbb#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......'''),
@@ -46,7 +46,10 @@ TENUES = {
  'tavernier': [
   ('1', 'tablier blanc\nà la taille', '''.....###########..... ....#ll#hhlhh#ll#.... ...#lll#hhlhh#lll#... ...#lll#hhYhh#lll#... ...#uuu#hhhhh#uuu#... ...#mm#hhhYhhh#mm#... ....###ccccccc###.... ...#mm#wwwwwww#mm#... ...#mm#wwwwwww#mm#... ....###wwwwwww###.... ......#wvwwwvw#...... ......#wwwwwww#...... ......#vvv#vvv#...... ......#bbb#bbb#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......'''),
   ('2', 'gilet boutonné,\nfoulard au cou', '''.....###########..... ....#ll#aaaaa#ll#.... ...#lll#haaah#lll#... ...#lll#hhahh#lll#... ...#lll#hhYhh#lll#... ...#uu#hhhhhhh#uu#... ....###hhhYhhh###.... ...#mm#qhhhhhq#mm#... ...#mm#hhlllhh#mm#... ....###nnn#nnn###.... ......#nnn#nnn#...... ......#nnn#nnn#...... ......#nnn#nnn#...... ......#nnn#nnn#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......'''),
-  ('3', 'long tablier\nde couleur', '''.....###########..... ....#ll#hlllh#ll#.... ...#lll#hlllh#lll#... ...#lll#hhhhh#lll#... ...#uuu#hhhhh#uuu#... ...#mm#lhhhhhl#mm#... ....###yhhhhhy###.... ...#mm#hhqqqhh#mm#... ...#mm#hhhhhhh#mm#... ....###hhhhhhh###.... ......#hhhhhhh#...... ......#hhhhhhh#...... ......#qqqqqqq#...... ......#bbb#bbb#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......''')],
+  ('3', 'long tablier\nde couleur', '''.....###########..... ....#ll#hlllh#ll#.... ...#lll#hlllh#lll#... ...#lll#hhhhh#lll#... ...#uuu#hhhhh#uuu#... ...#mm#lhhhhhl#mm#... ....###yhhhhhy###.... ...#mm#hhqqqhh#mm#... ...#mm#hhhhhhh#mm#... ....###hhhhhhh###.... ......#hhhhhhh#...... ......#hhhhhhh#...... ......#qqqqqqq#...... ......#bbb#bbb#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......'''),
+  ('4', 'tablier à rayures', '''.....###########..... ....#ll#whlhw#ll#.... ...#lll#whlhw#lll#... ...#lll#whwhw#lll#... ...#uuu#whwhw#uuu#... ...#mm#hwhwhwh#mm#... ....###hwhwhwh###.... ...#mm#hwhwhwh#mm#... ...#mm#hwhwhwh#mm#... ....###hwhwhwh###.... ......#hwhwhwh#...... ......#hwhwhwh#...... ......#vvvvvvv#...... ......#bbb#bbb#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......'''),
+  ('5', 'gilet de cuir,\ntorchon à l\'épaule', '''.....###########..... ....#hh#chhww#ww#.... ...#hhh#clhww#www#... ...#hhh#chhww#hhh#... ...#qqq#cchvv#qqq#... ...#mm#ccchccc#mm#... ....###dddyddd###.... ...#mm#hhhhhhh#mm#... ...#mm#qhhhhhq#mm#... ....###nnn#nnn###.... ......#nnn#nnn#...... ......#nnn#nnn#...... ......#nnn#nnn#...... ......#nnn#nnn#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......'''),
+  ('6', 'veste à deux rangs\nde boutons', '''.....###########..... ....#hh#fhhhf#hh#.... ...#hhh#hyhyh#hhh#... ...#hhh#hhhhh#hhh#... ...#hhh#hyhyh#hhh#... ...#aa#hhhhhhh#aa#... ....###hhyhyhh###.... ...#mm#wwwwwww#mm#... ...#mm#wvwwwvw#mm#... ....###wwwwwww###.... ......#vvvvvvv#...... ......#nnn#nnn#...... ......#nnn#nnn#...... ......#nnn#nnn#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......''')],
  'marchand': [
   ('1', 'longue robe\nbordée d\'or', '''.....###########..... ....#hh#hylyh#hh#.... ...#hhh#hylyh#hhh#... ...#hhh#hylyh#hhh#... ...#hhh#hyhyh#hhh#... ...#yy#hhyhyhh#yy#... ....###ccccccc###.... ...#mm#hhyhyhh#mm#... ...#mm#hhyhyhh#mm#... ....###hhyhyhh###.... ......#hhyhyhh#...... ......#hhyhyhh#...... ......#hhyhyhh#...... ......#yyy#yyy#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......'''),
   ('2', 'pourpoint,\nmanches bouffantes', '''.....###########..... ....#ha#fffff#ha#.... ...#aha#hfffh#aha#... ...#aha#hhYhh#aha#... ...#hhh#hhhhh#hhh#... ...#ff#hhhYhhh#ff#... ....###ccccccc###.... ...#mm#hahahah#mm#... ...#mm#hahahah#mm#... ....###nnn#nnn###.... ......#nnn#nnn#...... ......#nnn#nnn#...... ......#nnn#nnn#...... ......#nnn#nnn#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......'''),
@@ -66,10 +69,14 @@ TENUES = {
  'herboriste': [
   ('1', 'robe à capuche\nbaissée, corde', '''.....###########..... ....#hh#qhhhq#hh#.... ...#qhh#hqqqh#qhh#... ...#hhh#hhqhh#hhh#... ...#hhh#hhhhh#hhh#... ...#jj#hhhhhhh#jj#... ....###jjjJjjj###.... ...#mm#hhhjhhh#mm#... ...#mm#hhhjhhh#mm#... ....###hhhjhhh###.... ......#hhhhhhh#...... ......#hhhhhhh#...... ......#qhhqhhq#...... ......#qqq#qqq#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......'''),
   ('2', 'tablier de toile,\nfleurs séchées', '''.....###########..... ....#hh#thhht#hh#.... ...#hhh#thhht#hhh#... ...#hhh#ttttt#hhh#... ...#qqq#tatyt#qqq#... ...#mm#htttath#mm#... ....###rrrrrrr###.... ...#mm#httttth#mm#... ...#mm#hrrtrrh#mm#... ....###httttth###.... ......#htttttH#...... ......#bbb#bbb#...... ......#bbb#bbb#...... ......#bbb#bbb#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......'''),
-  ('3', 'courte cape,\ntunique sombre', '''.....###########..... ....#hh#hhYhh#hh#.... ...#hhh#hhhhh#hhh#... ...#hhh#hhhhh#hhh#... ...#qqq#qhhhq#qqq#... ...#nn#aqqqqqa#nn#... ....###nnnnnnn###.... ...#mm#cccYccc#mm#... ...#mm#nnnnnnn#mm#... ....###nnnnnnn###.... ......#nnnnnnn#...... ......#bbb#bbb#...... ......#bbb#bbb#...... ......#ccc#ccc#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......''')],
+  ('3', 'courte cape,\ntunique sombre', '''.....###########..... ....#hh#hhYhh#hh#.... ...#hhh#hhhhh#hhh#... ...#hhh#hhhhh#hhh#... ...#qqq#qhhhq#qqq#... ...#nn#aqqqqqa#nn#... ....###nnnnnnn###.... ...#mm#cccYccc#mm#... ...#mm#nnnnnnn#mm#... ....###nnnnnnn###.... ......#nnnnnnn#...... ......#bbb#bbb#...... ......#bbb#bbb#...... ......#ccc#ccc#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......'''),
+  ('4', 'collier de\nfeuilles', '''.....###########..... ....#éÉ#éÉéÉé#éÉ#.... ...#ééh#èéhéè#ééh#... ...#hhh#hÉhéh#hhh#... ...#hhh#hhhhh#hhh#... ...#jj#hhhhhhh#jj#... ....###jjjJjjj###.... ...#mm#hhhhhhh#mm#... ...#mm#hhhhhhh#mm#... ....###hhhhhhh###.... ......#hhhhhhh#...... ......#qhhhhhq#...... ......#éhéhéhé#...... ......#bbb#bbb#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......'''),
+  ('5', 'blouse claire\ntachée d\'herbes', '''.....###########..... ....#ll#hhlhh#ll#.... ...#lll#lhhhl#lll#... ...#lll#lllll#lll#... ...#lél#lélll#lél#... ...#éè#lllllél#éè#... ....###hhhhhhh###.... ...#mm#lllllll#mm#... ...#mm#lléllll#mm#... ....###lllllll###.... ......#luuuluu#...... ......#bbb#bbb#...... ......#bbb#bbb#...... ......#bbb#bbb#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......'''),
+  ('6', 'écharpe brodée,\nrobe claire', '''.....###########..... ....#ll#hhlll#ll#.... ...#lll#hahll#lll#... ...#lll#lhhhl#lll#... ...#lll#llhah#lll#... ...#hh#lllhhhh#hh#... ....###cccchhc###.... ...#mm#lllllhh#mm#... ...#mm#llllhah#mm#... ....###lllllqh###.... ......#lllllll#...... ......#aylalya#...... ......#hhhhhhh#...... ......#bbb#bbb#...... ......#kkk#kkk#...... ......#kkk#kkk#...... .......###.###.......''')],
 }
 LOTS = {1: ('fermier', 'journalier', 'berger', 'meunier'), 2: ('mineur', 'carrier', 'bûcheron', 'pêcheur'), 3: ('tavernier', 'marchand', 'outilleur', 'armurier', 'tisserand', 'herboriste')}; NOMS = {1: 'terre', 2: 'matiere', 3: 'boutiques'}
 SIGLE = {'tavernier': 'Ta', 'marchand': 'Ma', 'tisserand': 'Ti', 'mineur': 'Mi', 'bûcheron': 'Bû'}
+FONCE = {v: k for k, v in SOMBRE.items()}
 def verifie():
     for m, l in TENUES.items():
         for n, _, g in l:
@@ -87,15 +94,15 @@ def tenue(metier, i, royaume, tete):
             if k == '.': continue
             p[x, 20+y] = (0, 0, 0, 255) if k == '#' else G[SOMBRE[k]][2] if k in SOMBRE else G[k.lower()][0] if k.isupper() else G[k][t]
     return R.peindre(im, 'S', place=place, **tete)
-def planche(metiers, nom, Z=7):
+def planche(metiers, nom, Z=7, debut=0):
     gens, t = I.gens(), json.load(open(I.FIC)); CW, CH, TI, GA = 22, 34, 12, 26; W = GA+3*(3*CW+6); im = Image.new('RGBA', (W, (CH+TI)*len(metiers)), hx('5a8a3c')); g = ImageDraw.Draw(im); g.rectangle((0, 0, GA-1, im.height), fill=hx('16240f')); txt = []
     for j, m in enumerate(metiers):
         qui = [x for x in gens if x['role'] == m]; ou = [r for r in ('plaines', 'port', 'montagnes', 'hors') if any(x['royaume'] == r for x in qui)]; y0 = j*(CH+TI); txt.append((GA/2, y0+TI+CH/2, m, 30)); n = 0
-        for i, (num, d, _) in enumerate(TENUES[m]):
-            x0 = GA+3+i*(3*CW+6); g.rectangle((x0-1, y0+1, x0+3*CW, y0+TI+CH-2), fill=hx('4f7c34')); txt.append((x0+1.5*CW, y0+6.5, f'{SIGLE.get(m, m[0].upper())}{num}  '+d.replace('\n', ' '), 21))
+        for i, (num, d, _) in list(enumerate(TENUES[m]))[debut:debut+3]:
+            x0 = GA+3+(i-debut)*(3*CW+6); g.rectangle((x0-1, y0+1, x0+3*CW, y0+TI+CH-2), fill=hx('4f7c34')); txt.append((x0+1.5*CW, y0+6.5, f'{SIGLE.get(m, m[0].upper())}{num}  '+d.replace('\n', ' '), 21))
             for a in range(3):                                 # seulement les royaumes où ce métier existe ; s'il n'y en a qu'un, trois habitants différents
                 r = ou[a % len(ou)]; l = [x for x in qui if x['royaume'] == r]; x = l[(i*3+a) % len(l)]; k = I.dessin({**x, 'royaume': r}, t[x['id']]); im.alpha_composite(tenue(m, i, r, k).crop((5, 4, 27, 38)), (x0+CW*a, y0+TI))
     im = im.convert('RGB').resize((im.width*Z, im.height*Z), 0); g = ImageDraw.Draw(im)
     for x, y, s, c in txt: g.multiline_text((x*Z, y*Z), s, font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', c), fill='#ffd84a' if c > 25 else '#ffffff', anchor='mm', align='center')
     im.save(os.path.join(L.D, nom)); print(nom, im.size)
-if __name__ == '__main__': verifie(); [planche(m, f'tenues-{n}-{NOMS[n]}.png') for n, m in LOTS.items()]
+if __name__ == '__main__': verifie(); [planche(m, f'tenues-{n}-{NOMS[n]}.png') for n, m in LOTS.items()]; planche(('tavernier', 'herboriste'), 'tenues-3-boutiques-2.png', debut=3)

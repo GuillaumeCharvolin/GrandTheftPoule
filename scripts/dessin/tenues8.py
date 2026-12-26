@@ -9,7 +9,7 @@ import lambda_ as L, rotations as R, ile_tetes as I, tenues as T
 from tetes import MAINS
 from habiller import ROYAUME, ACCENT
 hx = R.hx; N = (0, 0, 0, 255)
-CHOIX = {'fermier': 2, 'journalier': 2, 'berger': 0, 'meunier': 0, 'mineur': 1, 'carrier': 1, 'bûcheron': 0, 'pêcheur': 0}      # ses choix de face
+CHOIX = {'fermier': 2, 'journalier': 2, 'berger': 0, 'meunier': 0, 'mineur': 1, 'carrier': 1, 'bûcheron': 0, 'pêcheur': 0, 'marchand': 1, 'outilleur': 0, 'armurier': 0, 'tisserand': 0}      # ses choix de face
 # plus : des pixels posés par-dessus, {vue: (X, Y, lettres)} ; Y compte depuis le haut du torse, . laisse passer
 PAN = {'SE': [(1, 7, 'h'), (1, 8, 'hh'), (1, 9, 'qh')], 'SO': [(-2, 7, 'hh'), (-2, 8, 'hh'), (-2, 9, 'qh')], 'O': [(1, 7, 'hh#'), (0, 8, 'hh#'), (0, 9, 'qh#')], 'NO': [(2, 7, 'h#'), (1, 8, 'hh#'), (1, 9, 'qh#')]}      # le pan de la ceinture, sur la hanche gauche
 VARIANTES = {
@@ -64,8 +64,33 @@ VARIANTES.update({
   ('b', 'grand col', dict(N='hhhhhhh hhhhhhh hhhhhhh aaaaaaa lllllll hhhhhhh lllllll nnnnnnn', E='hhlllll hhhhhhh hhlllll aahhhhh lllllll hhhhhhh lllllll nnnnnnn')),
   ('c', 'pièce de jute', dict(N='lllllll hhhhhhh lllllll hhhjjxh llljxjl hhhjjjh lllllll nnnnnnn', E='lllllll hhhhhhh lllllll hhhhhhh lllllll hhhhhhh lllllll nnnnnnn'))],
 })
+# lot 3 (26/12). JUPES : jusqu'où descend le vêtement sur les jambes (dernière rangée, comptée du haut du torse) ; de face et de biais : la grille ; 'jupe' : de dos et de profil
+JUPES = {'outilleur': 9, 'armurier': 10}
+DISSYM = {'tisserand'}                                    # deux moitiés différentes : elles restent du même côté du personnage quand il se tourne
+def lien(c): return {v: [(x, y, s.replace('h', c).replace('q', T.FONCE[c])) for x, y, s in l] for v, l in NOEUD.items()}
+OUT = 'hhhhhcc hhhhhcc hhhhccc hhhhccc hhhhccc ccccccc hhhcccc hhhcccc'; ARM = 'hhhhhnn hhhhhnn hhhhnnn hhhhnnn hhhhnnn ggggggg hhhnnnn hhhnnnn'
+TIS = dict(E='hhhhhhh hhhhhhh hhhhhhh ttttttt ttttttt ccccccc aaaaaaa aaaaaaa', O='aaaaaaa aaaaaaa aaaaaaa hhhhhhh hhhhhhh ccccccc hhhhhhh hhhhhhh')
+VARIANTES.update({
+ 'marchand': [
+  ('a', 'couture simple', dict(N='fffffff hhhhhhh hhhqhhh hhhqhhh hhhqhhh ccccccc hahahah hahahah', E='ffffffh hhhhhhf hhhhhhY hhhhhhh hhhhhhY ccccccc hahahah hahahah')),
+  ('b', 'rayures dans\nle dos', dict(N='fffffff hahahah hahahah hahahah hahahah ccccccc hahahah hahahah', E='ffffffh hhhhhhf ahhhhhY hhhhhhh ahhhhhY ccccccc hahahah hahahah')),
+  ('c', 'grand col blanc,\nlaçage doré', dict(N='fffffff zfffffz hhyhyhh hhhyhhh hhyhyhh ccccccc hahahah hahahah', E='ffffffh ffhhhhf hhhhhhY hhhhhhh hhhhhhY ccccccc hahahah hahahah'))],
+ 'outilleur': [
+  ('a', 'sangles\ncroisées', dict(N='hchhhch hhchchh hhhchhh hhchchh hchhhch cccdccc hhhhhhh hhhhhhh', E=OUT, jupe=dict(N='hhhhhhh qqqqqqq', E='hhhcccc qqqcccc'))),
+  ('b', 'noué dans\nle dos', dict(N='hccccch hhhhhhh hhhhhhh hhhhhhh hhchchh cccdccc hhchchh hchhhch', E=OUT, plus=lien('c'), jupe=dict(N='hhhhhhh qqqqqqq', E='hhhcccc qqqcccc'))),
+  ('c', 'cuir tout\nautour', dict(N='hchhhch hchhhch ccccccc cccdccc cccdccc ddddddd ccccccc cdddccc', E='chhhhcc chhhhcc ccccccc ccccccc ccccccc ddddddd ccccccc ccccccc', jupe=dict(N='cdddccc ccccccc', E='ccccccc ccccccc')))],
+ 'armurier': [
+  ('a', 'sangles noires\ncroisées', dict(N='hnhhhnh hhnhnhh hhhnhhh hhnhnhh hnhhhnh ggggggg hhhhhhh hhhhhhh', E=ARM, jupe=dict(N='hhhhhhh hhhhhhh qqqqqqq', E='hhhnnnn hhhnnnn qqqnnnn'))),
+  ('b', 'sangles droites\nà boucles', dict(N='hnhhhnh hnhhhnh hgnnngh hnhhhnh hnhhhnh ggggggg hhhqhhh hhhqhhh', E=ARM, jupe=dict(N='hhhqhhh hhhqhhh qqqqqqq', E='hhhnnnn hhhnnnn qqqnnnn'))),
+  ('c', 'tablier noir\ntout autour', dict(N='hnhhhnh hnhhhnh nnnnnnn nnnnnnn nnnnnnn gggYggg nnnnnnn nnnnnnn', E='nhhhhnn nhhhhnn nnnnnnn nnnnnnn nnnnnnn ggggggg nnnnnnn nnnnnnn', jupe=dict(N='nnnnnnn nnnnnnn nnnnnnn', E='nnnnnnn nnnnnnn nnnnnnn')))],
+ 'tisserand': [
+  ('a', 'mêmes morceaux', dict(N='aaahhhh aaahhhh aaahhhh hhhhttt hhhhttt ccccccc hhhhaaa hhhhaaa', **TIS)),
+  ('b', 'larges bandes', dict(N='hhhhhhh hhhhhhh ttttttt aaaaaaa aaaaaaa ccccccc hhhhhhh hhhhhhh', E='hhhhhhh hhhhhhh ttthhhh aaatttt aaatttt ccccccc hhhaaaa hhhaaaa', O='hhhhaaa hhhhaaa tttaaaa aaahhhh aaahhhh ccccccc hhhhhhh hhhhhhh')),
+  ('c', 'carré tissé', dict(N='hhhhhhh haaaaah haYaYah haaaaah hhhhhhh ccccccc hhhhhhh hhhhhhh', E='hhhhhhh hhhhhhh hhhhhhh hhhtttt hhhtttt ccccccc hhhaaaa hhhaaaa', O='hhhhaaa hhhhaaa hhhhaaa hhhhhhh hhhhhhh ccccccc hhhhhhh hhhhhhh'))],
+})
 RETENUES = {'fermier': 2, 'berger': 0, 'meunier': 0, 'journalier': 6, 'mineur': 0, 'carrier': 0, 'bûcheron': 2, 'pêcheur': 0}       # ses choix de dos (26/12)
 def droite(v, m): return 0 if v == 'S' else 1 if v == 'N' or not m else 0      # quelle jambe est la droite du personnage
+def gauche(v, m, cote): return {'S': cote == 1, 'N': cote == 0, 'SE': (cote == 1) != m, 'E': m, 'NE': (cote == 0) != m}[v]      # est-ce son bras gauche ?
 def membre(metier, z, v, m, rang=0):
     """les bras et les jambes, dans les vues autres que la face"""
     (nom, cote), X, Y, n, k = z; b = n-1-Y; vu = v not in ('N', 'NE')
@@ -74,10 +99,17 @@ def membre(metier, z, v, m, rang=0):
         if metier == 'berger': return ('wvw'[(X+Y) % 3] if Y < 3 else 'h')
         if metier == 'meunier': return 'h' if b == 0 else 'f'
         if metier == 'mineur': return 'c' if b == 0 else 'h'
+        if metier == 'marchand': return 'f' if b == 0 else 'h' if b == 1 else 'ah'[(rang+(Y == 0)) % 2]
+        if metier == 'armurier': return 'c' if b == 0 else 'm'
+        if metier == 'tisserand': return 'l' if b < 2 else 'a' if gauche(v, m, cote) else 'h'
         if metier == 'carrier': return 'u' if b == 0 else 'l' if b == 1 else 'm'
         if metier == 'bûcheron': return 'hq'[(rang+Y) % 2]
         if metier == 'pêcheur': return 'm' if b == 0 else 'lh'[Y % 2]
         return 'm' if b == 0 else 'u' if b == 1 else 'l'
+    if metier == 'marchand': return 'k' if b < 2 else 'n'
+    if metier == 'outilleur': return 'k' if b < 2 else 'b'
+    if metier == 'armurier': return 'g' if b == 0 and rang == 2*cote else 'k' if b < 2 else 'b'
+    if metier == 'tisserand': return 'k' if b < 2 else ('a' if cote == droite(v, m) else 't') if Y == 0 else 'b'
     if metier == 'mineur': return 'k' if b < 2 else 'c' if b < 4 else 'h'
     if metier == 'carrier': return 'k' if b == 0 or b == 1 and rang == 1 else 'u' if b == 1 else 'l' if b == 2 else 'j'
     if metier == 'bûcheron': return 'k' if b < 3 else 'b'
@@ -107,12 +139,20 @@ def habille(metier, variante, royaume, dir, pas=0, marche=None, tete=None):
         Y = min(7, max(0, Y)); c = lambda X: max(0, min(6, X+3))
         if dir in V: return V[dir].split()[Y][c(X)]
         if v == 'SE' and v in V: return V[v].split()[Y][c(X)]
-        if v == 'SE': return deface(('torse', 0), X-1, Y)
-        return V['E' if v == 'E' else 'N'].split()[Y][c(X+(v == 'NE'))]
-    jupe = lambda X, y: 'z' if y == 10 or X in (-2, 1) else 'f'
+        r = -1 if m and metier in DISSYM else 1
+        if v == 'SE': return deface(('torse', 0), r*(X-1), Y)
+        return V['E' if v == 'E' else 'N'].split()[Y][c(X if v == 'E' else r*(X+(v == 'NE')))]
+    bas = 10 if metier == 'meunier' else JUPES.get(metier); plein = 9 if metier == 'meunier' else bas
+    grille = T.TENUES[metier][CHOIX[metier]][2].split()
+    def jupe(X, y):
+        if metier == 'meunier': return 'z' if y == 10 or X in (-2, 1) else 'f'
+        c = lambda X: max(-3, min(3, X))
+        if y < 8: return deface(('torse', 0), c(X), y) if v == 'S' else torse(X, y)
+        if v in ('S', 'SE'): return grille[y+1][10+c(X-(v == 'SE'))]
+        return V['jupe']['E' if v == 'E' else 'N'].split()[y-8][3+c(X+(v == 'NE'))]
     for (x, y), z in q.items():
         a, X, Y, n, k = z
-        if metier == 'meunier' and a[0] == 'jambe' and y-yt <= 10: c = jupe(X, y-yt)      # la blouse descend sur les cuisses
+        if bas and a[0] == 'jambe' and y-yt <= bas: c = jupe(X, max(8, y-yt))      # la blouse, le tablier descend sur les cuisses
         elif v == 'S' and 'S' in V and a[0] == 'torse': c = torse(X, Y)
         elif v == 'S':
             c = deface(*cle(z)) or membre(metier, z, v, m)
@@ -128,8 +168,8 @@ def habille(metier, variante, royaume, dir, pas=0, marche=None, tete=None):
     autour = lambda x, y: ((x+1, y), (x-1, y), (x, y+1), (x, y-1)); vide = lambda c: not p[c][3]
     def large(y):
         l = [x for (x, w), z in q.items() if abs(w-y) < 2 and z[0][0] in ('torse', 'jambe')]; return range(min(l), max(l)+1)
-    if metier == 'meunier':                               # la blouse est d'un seul morceau : elle couvre les traits du dedans, jamais le bord ni le trait d'une main
-        for x, y in [(x, y) for y in (yt+7, yt+8, yt+9) for x in large(y) if (x, y) not in q and p[x, y] == N and not any(vide(c) or c in q and q[c][0][0] in ('main', 'bras') for c in autour(x, y))]:
+    if bas:                                               # la blouse est d'un seul morceau : elle couvre les traits du dedans, jamais le bord ni le trait d'une main
+        for x, y in [(x, y) for y in range(yt+7, yt+plein+1) for x in large(y) if (x, y) not in q and p[x, y] == N and not any(vide(c) or c in q and q[c][0][0] in ('main', 'bras') for c in autour(x, y))]:
             met(x, y, jupe(16-x if m else x-16, y-yt))
     if metier == 'berger' and v != 'S':                   # la laine couvre l'épaule : pas de trait entre elle et le gilet
         for y in (yt+1, yt+2):
@@ -174,10 +214,10 @@ QUI = {}                                                   # qui porte la tenue 
 COURTES = ('H1', 'H2', 'H3', 'H4', 'H9', 'H11', 'H5a', 'H7', 'N1')
 def choisit():
     gens, tt = I.gens(), json.load(open(I.FIC)); rang = lambda x: COURTES.index(c) if (c := tt[x['id']]['coupe']) in COURTES else 99
-    for me in CHOIX: QUI[me] = min((x for x in gens if x['role'] == me), key=lambda x: (rang(x), x['id']))['id']
+    for me in CHOIX: QUI[me] = min((x for x in gens if x['role'] == me), key=lambda x: (x['royaume'] == 'hors', rang(x), x['id']))['id']
 choisit()
 if __name__ == '__main__':                                # python3 tenues8.py [lot] : les propositions du lot, ou la marche s'il est choisi
-    lot = int(sys.argv[1]) if len(sys.argv) > 1 else max(n for n, l in T.LOTS.items() if l[0] in CHOIX); metiers = T.LOTS[lot]; gens, tt = I.gens(), json.load(open(I.FIC))
+    lot = int(sys.argv[1]) if len(sys.argv) > 1 else max(n for n, l in T.LOTS.items() if l[0] in CHOIX); metiers = [me for me in T.LOTS[lot] if me in CHOIX]; gens, tt = I.gens(), json.load(open(I.FIC))
     for me in metiers:                                    # la face doit rester la tenue validée
         x = next(x for x in gens if x['id'] == QUI[me]); k = I.dessin(x, tt[x['id']]); a, b = T.tenue(me, CHOIX[me], x['royaume'], k), habille(me, 0, x['royaume'], 'S', tete=k)
         print(me, tt[x['id']]['coupe'], 'pixels différents de face :', sum(c != d for c, d in zip(*(z.get_flattened_data() for z in (a, b)))))

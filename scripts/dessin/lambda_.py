@@ -211,6 +211,7 @@ def perso(nom, dir, pas=0, marche=None, corps=None, epaules=False, nu=False):
     elif v == 'NE': bras(-T-a-1+(a > 2), round(s/2) if po else -g, omb(-1), 1, -1); d.forme(torse, yt, 0, ztorse); bras(T, -s if po else g*2, omb(1), 0, 1)
     else:
         if q.get('second'): bras(0, round(s*1.5) if po else 0, 1, 1)                  # l'autre bras, derrière le corps
+        if 1 in TIENT: bras(1, 0, 1)                                                  # de profil, le bras loin qui tient un objet dépasse devant
         d.forme(torse, yt, 0, ztorse); bras(-1, -round(s*1.5) if po else -g*3, 0, 0)
     # l'ombre du menton sur l'habit
     for x in range(-h+1, h):

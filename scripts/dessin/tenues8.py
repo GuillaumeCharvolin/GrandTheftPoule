@@ -210,8 +210,8 @@ def habille(metier, variante, royaume, dir, pas=0, marche=None, tete=None, sur=N
     if v == 'S':
         for (x, y), c in extra.items():
             if 'S' in V and y > 7 and c in 'hq': c = 'b'
-            if (x, yt+y) not in q and (c not in '#.' or marche is None and not pas): p[x, yt+y] = (0, 0, 0, 0)
-            if (x, yt+y) not in q and (c not in '#.' or c == '#' and marche is None and not pas): met(x, yt+y, c)
+            if (x, yt+y) not in q and (c not in '#.' or marche is None and not pas and not L.TIENT): p[x, yt+y] = (0, 0, 0, 0)
+            if (x, yt+y) not in q and (c not in '#.' or c == '#' and marche is None and not pas and not L.TIENT): met(x, yt+y, c)
     autour = lambda x, y: ((x+1, y), (x-1, y), (x, y+1), (x, y-1)); vide = lambda c: not p[c][3]
     def large(y):
         l = [x for (x, w), z in q.items() if abs(w-y) < 2 and z[0][0] in ('torse', 'jambe')]; return range(min(l), max(l)+1)

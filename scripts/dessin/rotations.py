@@ -1,7 +1,7 @@
 # Les têtes dans les 8 directions et en marche. La face est dessinée à la main (tetes.py) ; les autres vues en sont déduites : chaque colonne de la vue
 # lit une colonne de la face (le côté proche s'élargit, le côté du fond se serre), puis on ajoute à la main ce qui ne se voit pas de face (COUCHES).
 # Pour une vue en reflet, c'est la face qu'on retourne d'abord : une mèche ou une cicatrice reste du bon côté ; les tons se calculent à la fin (lumière en haut à droite).
-# python3 scripts/dessin/rotations.py -> art/patrons/tetes-rotations.png, tetes-objets-rotations.png
+# python3 scripts/dessin/rotations.py -> art/patrons/tetes-a-juger/ (hommes, femmes, barbes, accessoires)
 import sys; sys.dont_write_bytecode = True
 import os
 from math import cos, radians, sin, sqrt
@@ -222,18 +222,23 @@ GENS = [('H1 bol', dict(coupe='bol')), ('H2 court', dict(coupe='court', poil='no
  ('F1a épaules', dict(coupe='F1a', poil='roux', habit=t.mousse)), ('F1b d\'un côté', dict(coupe='F1b', yeux='marron', habit=t.ocre)), ('F2 queue', dict(coupe='queue', poil='blond', habit=t.bleu)), ('F3 chignon', dict(coupe='chignon', habit=t.prune)), ('F4a tresses', dict(coupe='F4a', poil='noir', peau='mate', yeux='marron', habit=t.ocre)), ('F4b couronne', dict(coupe='F4b', poil='blond', habit=t.prune)),
  ('F5a plongeant', dict(coupe='F5a', poil='noir', habit=t.gris)), ('F5b ondulé', dict(coupe='F5b', poil='roux', yeux='vert', habit=t.mousse)), ('F6 boucles', dict(coupe='boucles', peau='foncée', yeux='marron', habit=t.ocre)), ('F7 garçonne', dict(coupe='garconne', poil=C_, peau='rose', habit=t.brun)), ('F8 tresse', dict(coupe='tresse', poil='blond', accent=t.CYAN, habit=t.prune)), ('F9 couettes', dict(coupe='couettes', habit=t.gris)),
  ('F10 tiré', dict(coupe='chignon_v', poil='blond', habit=t.brun)), ('N5 dreads', dict(coupe='N5', peau='foncée', yeux='marron', habit=t.gris)), ('N6 macarons', dict(coupe='N6', poil='roux', yeux='vert', habit=t.bleu)), ('N7 côté rasé', dict(coupe='N7', poil='blond', habit=t.prune)), ('N8 nattes', dict(coupe='N8', poil='noir', peau='foncée', yeux='marron', habit=t.mousse))]
-OBJETS = [('B1 courte', dict(coupe='court', barbe='courte')), ('B2 pleine', dict(coupe='bol', poil='roux', barbe='pleine', habit=t.mousse)), ('B3 tressée', dict(coupe='arriere', poil='roux', barbe='tressee', accent=t.OR_, habit=t.brun)), ('Longue', dict(coupe='H5b', poil=t.BLANC, barbe='longue', habit=t.bleu)), ('B4a moustache', dict(coupe='meche', poil=C_, barbe='B4a', yeux='vert', habit=t.prune)), ('B4b tombante', dict(coupe='court', poil='roux', barbe='B4b', yeux='vert', habit=t.mousse)),
+OBJETS = [('B1 courte', dict(coupe='court', barbe='courte')), ('B2 pleine', dict(coupe='bol', poil='roux', barbe='pleine', habit=t.mousse)), ('B3 tressée', dict(coupe='arriere', poil='roux', barbe='tressee', accent=t.OR_, habit=t.brun)), ('B8 longue', dict(coupe='H5b', poil=t.BLANC, barbe='longue', habit=t.bleu)), ('B4a moustache', dict(coupe='meche', poil=C_, barbe='B4a', yeux='vert', habit=t.prune)), ('B4b tombante', dict(coupe='court', poil='roux', barbe='B4b', yeux='vert', habit=t.mousse)),
  ('B5a bouc', dict(coupe='court', barbe='B5a', habit=t.gris)), ('B5b pointu', dict(coupe='N3', barbe='B5b', habit=t.bleu)), ('B6 favoris', dict(coupe='arriere', barbe='favoris', habit=t.ocre)), ('B7 trois jours', dict(coupe='pics', poil='noir', barbe='trois jours', yeux='gris', habit=t.brun)), ('A1 bandeau', dict(coupe='bol', poil='noir', peau='mate', objets=['bandeau'], habit=t.brun)), ('A2 cache-œil', dict(coupe='H5a', objets=['cache-œil'], habit=t.gris)),
  ('A3 boucles', dict(coupe='garconne', poil='noir', peau='foncée', yeux='marron', objets=['boucles d\'oreilles'], habit=t.prune)), ('A4 lunettes', dict(coupe='meche', poil='gris', objets=['lunettes'], habit=t.bleu)), ('A5 cicatrice', dict(coupe='court', poil='blond', peau='rose', objets=['cicatrice'], habit=t.brun)), ('A6 fleur', dict(coupe='F1a', objets=['fleur'], habit=t.mousse)), ('A7 fichu', dict(coupe='bol', peau='rose', objets=['fichu'], habit=t.ocre)), ('A9a bande', dict(coupe='crete', poil='noir', objets=['A9a'], habit=t.gris)),
  ('A9b griffes', dict(coupe='pics', objets=['A9b'], yeux='gris', habit=t.brun)), ('A9c trait', dict(coupe='H6a', poil='noir', peau='rose', objets=['A9c'], habit=t.gris)), ('A10 rousseur', dict(coupe='garconne', poil='roux', objets=['rousseur'], yeux='vert', habit=t.mousse)), ('A11 ruban', dict(coupe='queue', poil='roux', objets=['ruban'], accent=t.CYAN, habit=t.bleu)), ('A14 foulard', dict(coupe='F1b', poil='noir', peau='mate', objets=['foulard'], habit=t.ocre)), ('A15 serre-tête', dict(coupe='F1a', poil='blond', objets=['serre-tête'], habit=t.gris))]
 def planche(nom, gens, colonnes=3, Z=4):
-    CW, CH, G, TI = 24, 33, 30, 6; n = -(-len(gens)//colonnes); W, H = (G+CW*8)*colonnes, TI+CH*n; o = Image.new('RGBA', (W, H), hx('5a8a3c')); g = ImageDraw.Draw(o); g.rectangle((0, 0, W, TI-1), fill=hx('16240f'))
+    CW, CH, G, TI = 24, 36, 30, 6; n = -(-len(gens)//colonnes); W, H = (G+CW*8)*colonnes, TI+CH*n; o = Image.new('RGBA', (W, H), hx('5a8a3c')); g = ImageDraw.Draw(o); g.rectangle((0, 0, W, TI-1), fill=hx('16240f'))
     for i, (_, k) in enumerate(gens):
         x0, y0 = (i//n)*(G+CW*8), TI+(i % n)*CH; g.rectangle((x0, y0, x0+G-1, y0+CH), fill=hx('16240f'))
-        for j, d in enumerate(L.DIRS): o.alpha_composite(habille(d, **k).crop((4, 3, 28, 36)), (x0+G+CW*j, y0))
-    o = o.convert('RGB').resize((W*Z, H*Z), 0); g = ImageDraw.Draw(o); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 13)
+        for j, d in enumerate(L.DIRS): o.alpha_composite(habille(d, **k).crop((4, 2, 28, 38)), (x0+G+CW*j, y0))
+    o = o.convert('RGB').resize((W*Z, H*Z), 0); g = ImageDraw.Draw(o); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 13 if Z < 6 else 19)
     for i, (t, _) in enumerate(gens): a, *b = t.split(' ', 1); g.multiline_text((((i//n)*(G+CW*8)+G/2)*Z, (TI+(i % n)*CH+CH/2)*Z), '\n'.join([a, *b]), font=f, fill='#ffd84a', anchor='mm', align='center')
     for c in range(colonnes):
         for j, t in enumerate(('face', 'face dr.', 'droite', 'dos dr.', 'dos', 'dos g.', 'gauche', 'face g.')): g.text(((c*(G+CW*8)+G+CW*j+CW/2)*Z, TI*Z/2), t, font=f, fill='#ffffff', anchor='mm')
     o.save(os.path.join(L.D, nom)); print(nom, o.size)
-if __name__ == '__main__': planche('tetes-rotations.png', GENS); planche('tetes-objets-rotations.png', OBJETS)
+def a_juger():
+    """tout ce que l'utilisateur doit juger, en planches courtes et dans l'ordre"""
+    femme = lambda n: n[0] == 'F' or n[:2] in ('N6', 'N7', 'N8'); h, f = [g for g in GENS if not femme(g[0])], [g for g in GENS if femme(g[0])]; b, a = [g for g in OBJETS if g[0][0] in 'BL'], [g for g in OBJETS if g[0][0] == 'A']
+    os.makedirs(os.path.join(L.D, 'tetes-a-juger'), exist_ok=True)
+    for i, (nom, g) in enumerate((('hommes', h[:9]), ('hommes', h[9:]), ('femmes', f[:7]), ('femmes', f[7:]), ('barbes', b), ('accessoires', a[:7]), ('accessoires', a[7:]))): planche(f'tetes-a-juger/{i+1}-{nom}.png', g, 1, 6); print('   ', ', '.join(n for n, _ in g))
+if __name__ == '__main__': a_juger()

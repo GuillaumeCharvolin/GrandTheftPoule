@@ -13,7 +13,7 @@ NUES = {'H6a', 'H6b'}
 VOLUME = {'H4', 'H7', 'H11', 'N1', 'N5', 'F6', 'N8', 'F5b'}
 def poils(peau, code, barbe):
     """les cheveux qu'on voit bien sur cette peau (jamais une tête d'un seul brun)"""
-    l = {'claire': 'brun châtain roux blond noir', 'rose': 'brun châtain roux blond noir', 'mate': 'brun châtain roux blond noir', 'foncée': 'noir noir noir roux blond'+' brun brun'*(code in VOLUME and not barbe)}[peau].split(); return l
+    l = {'claire': 'brun châtain roux blond noir', 'rose': 'brun châtain roux blond noir', 'mate': 'brun roux blond noir', 'foncée': 'noir noir noir roux blond'+' brun brun'*(code in VOLUME and not barbe)}[peau].split(); return l
 def distance(a, b):
     d = 3.2*(a['coupe'] != b['coupe'])+2.2*(a['poil'] != b['poil'])+1.4*(a['peau'] != b['peau'])+1.8*(a.get('barbe') != b.get('barbe'))+1.8*(a.get('objet') != b.get('objet'))+.3*(a['yeux'] != b['yeux'])
     return d

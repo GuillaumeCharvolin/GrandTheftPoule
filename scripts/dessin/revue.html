@@ -77,7 +77,7 @@ for(const a of D.accords){const d=bloc($('acc'),a.n),o=a.l.filter(x=>!x.non),n=a
 let nb=0;for(const l of D.ile){nb+=l.l.length;grille(bloc($('ile'),l.n),l.l.map(x=>tuile(3,x,3,3,x.p,x.r)))}
 $('compte').textContent='Les '+nb+' habitants ont chacun leur tête, et nos variantes suffisent. Les habits viendront après, alors tout le monde porte le même. Signale une tête qui ne va pas à quelqu\'un, ou deux qui se ressemblent trop.';
 const mauvais=t=>!!t.x.non!==!!E.av[t.cle];
-const garde=()=>{try{localStorage.setItem('revue-tetes-3',JSON.stringify(E))}catch{}window.claude?.hot?.snapshot?.(()=>E)};
+const garde=()=>{try{localStorage.setItem('revue-tetes-4',JSON.stringify(E))}catch{}window.claude?.hot?.snapshot?.(()=>E)};
 function montre(t){if(sel)sel.b.classList.remove('vue');sel=t;t.b.classList.add('vue');$('huit').replaceChildren(...[0,1,2,3,4,5,6,7].map(d=>sprite(t.f,t.x.i,innerWidth<700?5/3:3,d)));maj()}
 function avis(){const l=[],p=(n,q)=>{if(q.length)l.push(n+' : '+q.join(' ; '))},s=e=>tuiles.filter(t=>t.etape===e&&E.av[t.cle]);
 p('Textures à revoir',s(0).map(t=>t.x.n));p('Couleurs',s(1).map(t=>t.x.k+(t.x.non?' : ça va':' : ne va pas')));p('Accords',s(2).map(t=>t.x.k+(t.x.non?' : ça va':' : ne va pas')));p('Têtes de l\'île à changer',s(3).map(t=>t.x.n));
@@ -98,6 +98,6 @@ $('note').oninput=e=>{E.note=e.target.value;$('texte').value=avis();garde()};
 $('copie').onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText(avis())}catch{ok=0;$('fin').hidden=false;$('texte').focus();$('texte').select()}$('copie').textContent=ok?'Copié, colle-le moi':'Sélectionné : copie-le'};
 setInterval(()=>{if(tourne&&!document.hidden){dir=(dir+1)%8;document.documentElement.style.setProperty('--d',dir)}},650);
 const pars=d=>{if(d&&d.av)E={...E,...d};$('note').value=E.note;maj()};
-let vieux;try{vieux=JSON.parse(localStorage.getItem('revue-tetes-3'))}catch{}
+let vieux;try{vieux=JSON.parse(localStorage.getItem('revue-tetes-4'))}catch{}
 pars(vieux);window.claude?.hot?.ready?.(d=>d&&pars(d));
 }</script></body></html>

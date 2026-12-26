@@ -21,9 +21,13 @@ def ecart(a, b):
     r = (a[0]+b[0])/2; return ((2+r/256)*(a[0]-b[0])**2+4*(a[1]-b[1])**2+(2+(255-r)/256)*(a[2]-b[2])**2)**.5/3*1.7
 # par élimination : tout est permis, sauf ce qui se confond avec le fond. RETIRES : ce qu'on ne met plus à personne (en attente ou refusé)
 RETIRES = {'foulard', 'fichu'}; COUPES_ATTENTE = set()
+# ce que l'utilisateur a gardé contre l'avis du calcul (26/12) : son œil décide
+PERMIS = {"boucles d'oreilles": 'H5a H5b H9 N3 F1a F1b F1c F3b F4a F5a F5b F6 N7c', 'lunettes': 'H1 H5a F1a F1b F3b F7 F8', 'cicatrice': 'H1 H4 F1a F3b F7',
+          'A9a': 'H5a H5b H11 N3 F7 F8 N5', 'A9c': 'H3 H4 F2 F9a F9b N6'}
+PERMIS = {(o, k['coupe']) for n, k in R.GENS for o, l in PERMIS.items() if n.split()[0] in l.split()}
 def marques(o, peau): return [m for m, c in MARQUES.items() if ecart(hx(c(peau)), PEAUX[peau]) >= 58]
-def tissus(royaume, poil): return [c for c in ROYAUME[royaume] if ecart(hx(TISSUS[c].split()[0]), TON[poil]) >= 60]
-def metaux(poil): return {'blond': ['argent'], 'gris': ['or']}.get(poil, ['or', 'argent'])
+def tissus(royaume, poil): return [c for c in ROYAUME[royaume] if (c, poil) != ('brun', 'brun')]
+def metaux(poil): return ['or', 'argent']
 def teintes(o, royaume, peau, poil):
     """les couleurs possibles de cet accessoire sur cette personne"""
     return marques(o, peau) if o in ('cicatrice', 'rousseur') else metaux(poil) if o == "boucles d'oreilles" else tissus(royaume, poil) if o in TISSU else []
@@ -39,6 +43,7 @@ def _pose(o, coupe, d):
 @lru_cache(None)
 def refus(o, coupe):
     """pourquoi cet accessoire ne va pas sur cette coiffure ('' : il va)"""
+    if (o, coupe) in PERMIS: return ''
     a = _nu(coupe, 'S'); haut = min(y for y in range(30) if any(a[x, y][3] for x in range(32))); chignon = coupe in ('chignon_h', 'F3', 'F3b', 'N6')
     cote = sum(1 for y in range(10, 20) for x in range(32) if a[x, y][3] and not 10 <= x <= 22)
     if o in ('foulard', 'fichu'):

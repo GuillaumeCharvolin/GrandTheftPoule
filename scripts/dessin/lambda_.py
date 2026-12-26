@@ -192,7 +192,7 @@ def perso(nom, dir, pas=0, marche=None, corps=None, epaules=False, nu=False):
         if coupe == 0: return
         if coupe: L = min(L, coupe)
         x += q.get('dehors', 0)*(-1 if x < -1 else 1 if x > 0 else 0)
-        d.qui = ('main', qui); xm = x+o[-1]+(a-2 if cote > 0 else 0)
+        d.qui = ('main', qui); xm = x+(o[L-1] if coupe else o[-1])+(a-2 if cote > 0 else 0)      # une main à part bouge exactement comme le bout de la manche
         mains[qui] = (CX+min(d.x(xm), d.x(xm+1)), yt+L+1)
         if not coupe: d.forme([(xm, xm+1)]*2, yt+L+1, 0, base='main')
         d.qui = ('bras', qui); fin = lambda y: a > 2 and y == L-1 and not coupe                                # la manche se resserre au poignet

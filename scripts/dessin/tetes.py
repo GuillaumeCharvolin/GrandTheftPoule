@@ -80,8 +80,7 @@ BARBES.update({
 })
 OBJETS.update({
  'A9a': T(16, '...aa..aaA..AA...  ...aa..aaA..AA...'), 'A9b': T(18, '....a.a...A.A....  ....a.a...A.A....'), 'A9c': T(13, '.....aA..........  .....aA..........  .....aA..........  .................  .................  .....aA..........  .....aA..........'),
- 'plume': T(3, '.............##..  ............#WA#.  ............#WA#.  ...........#WWA#.  ...........#WA#..  ...........#xa#..  ............#x#..  ............x....'),
- 'monocle': T(15, '.........GGGG....  .........G..G....  .........G..G....  .........gGGG....  ............g....  ............g....'), 'foulard': T(9, '.....#######.....  ...##aAAAAAA##...  ..#aaAAAAAAAAA#..  ..#aaaAAAAAAA###.  ..#aaaaaaaaaa#AA#  ..............#A#  ...............#.'), 'serre-tête': T(11, '..#aaAAAAAAAAA#..'),
+ 'foulard': T(9, '.....#######.....  ...##aAAAAAA##...  ..#aaAAAAAAAAA#..  ..#aaaAAAAAAA###.  ..#aaaaaaaaaa#AA#  ..............#A#  ...............#.'), 'serre-tête': T(11, '..#aaAAAAAAAAA#..'),
 })
 MAINS = {k: [hx(c) for c in v.split()] for k, v in {'claire': 'ffcaa4 eca680 a86440', 'rose': 'ffb888 e89a6c a86440', 'mate': 'c88858 a06438 6c3e20', 'foncée': '7c4a28 5a3218 3a1e0c'}.items()}
 YEUX = {'bleu': '2a6cf0', 'marron': 'c07428', 'vert': '2ea043', 'gris': '7c8a9c'}
@@ -113,7 +112,7 @@ CASES = [
  ('Nouvelles coiffures', [('N1', 'N1', dict(poil='brun', peau='mate', habit=mousse, yeux='marron'), 'bouclé'), ('N2', 'N2', dict(poil='noir', habit=bleu, yeux='gris'), 'catogan'), ('N3', 'N3', dict(poil='blond', habit=brun), 'raie milieu'), ('N4', 'N4', dict(poil='noir', peau='rose', habit=ocre), 'banane'),
    ('N5', 'N5', dict(poil='brun', peau='foncée', habit=gris, yeux='marron'), 'dreads'), ('N6', 'N6', dict(poil='roux', habit=bleu, yeux='vert'), 'macarons'), ('N7', 'N7', dict(poil='blond', habit=prune), 'côté rasé'), ('N8', 'N8', dict(poil='noir', peau='foncée', habit=mousse, yeux='marron'), 'nattes')]),
  ('Nouvelles barbes, nouveaux accessoires', [('B6', 'arriere', dict(poil='brun', barbe='favoris', habit=ocre), 'favoris'), ('B7', 'pics', dict(poil='noir', barbe='trois jours', habit=brun, yeux='gris'), 'trois jours'), ('A9c', 'H6a', dict(poil='noir', peau='rose', objets=['A9c'], habit=gris), 'trait'), ('A10', 'garconne', dict(poil='roux', objets=['rousseur'], habit=mousse, yeux='vert'), 'rousseur'),
-   ('A12', 'bol', dict(poil='brun', objets=['plume'], habit=prune), 'plume'), ('A13', 'court', dict(poil='gris', objets=['monocle'], habit=bleu), 'monocle'), ('A14', 'F1b', dict(poil='noir', peau='mate', objets=['foulard'], habit=ocre), 'foulard'), ('A15', 'F1a', dict(poil='blond', objets=['serre-tête'], habit=gris), 'serre-tête')]),
+   ('A14', 'F1b', dict(poil='noir', peau='mate', objets=['foulard'], habit=ocre), 'foulard'), ('A15', 'F1a', dict(poil='blond', objets=['serre-tête'], habit=gris), 'serre-tête')]),
  ('Sauvées des vieux et des jeunes, et la couleur des yeux', [('H9', 'couronne', dict(poil='brun', habit=mousse), 'dégarni'), ('H10', 'arriere', dict(poil='noir', habit=prune), 'en arrière'), ('H11', 'frise', dict(poil='noir', peau='foncée', habit=ocre, yeux='marron'), 'frisé'), ('H12', 'epi', dict(poil='roux', habit=bleu), 'épi'),
    ('F9', 'couettes', dict(poil='brun', accent=ROUGE, habit=gris), 'couettes'), ('F10', 'chignon_v', dict(poil='blond', habit=brun), 'chignon tiré'), ('Y1', 'bol', dict(poil='brun', yeux='marron'), 'marron'), ('Y2', 'bol', dict(poil='brun', yeux='vert'), 'vert')])]
 def planche():

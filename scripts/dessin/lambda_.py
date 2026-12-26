@@ -152,8 +152,8 @@ class Dessin:
                 s.p[x, y] = TONS[m][min(len(TONS[m])-1, k+nuance)]; s.q[x, y] = (s.qui, s.x(x), y-y0, len(rangs), min(2, k+nuance))
 
 DERNIER = {}
-def perso(nom, dir, pas=0, marche=None, corps=None, epaules=False):
-    """marche : une démarche de MARCHES, dont pas est alors le numéro de la pose"""
+def perso(nom, dir, pas=0, marche=None, corps=None, epaules=False, nu=False):
+    """marche : une démarche de MARCHES, dont pas est alors le numéro de la pose ; nu : sans la tête (rotations.py pose la sienne)"""
     po = pose(marche, pas) if marche else None; pas = 0 if marche else pas
     v = VERS.get(dir, dir); q = {**VERSIONS, **FINAL}[nom]; q = {**q, **q.get('vues', {}).get(v, {})}; q = {**q, **(TOUTES[marche].get('corps', {}) if marche else corps or {})}; d = Dessin(dir in VERS)
     h, n, f, t, b, a = (q[k] for k in 'hnftba'); jh = q['jh']
@@ -225,15 +225,16 @@ def perso(nom, dir, pas=0, marche=None, corps=None, epaules=False):
         elif v == 'NE': vis = y >= f and x >= h-1+(y == f)
         else: vis = y == n-1 and abs(x) <= h-3
         return 'peau' if vis else 'poil'
-    d.qui = ('tete', 0); d.forme(tr, ytete, 0, zone)
+    d.qui = ('tete', 0)
+    if not nu: d.forme(tr, ytete, 0, zone)
     if meche:                                            # les mèches : des traits sombres dans les cheveux, du côté de l'ombre
         for x, y in {'S': ((-2, 2), (-2, 3), (-3, 4), (2, 3), (3, 4)), 'SE': ((-1, 2), (-1, 3), (-2, 4), (3, 3), (4, 4)), 'E': ((0, 2), (0, 3), (-1, 4), (-3, 4), (-3, 5)), 'NE': ((-1, 3), (-1, 4), (-2, 5), (2, 3), (2, 4)), 'N': ((-2, 3), (-2, 4), (-3, 5), (2, 3), (2, 4), (1, 6), (1, 7))}[v]:
             c = d.p.get((d.x(x), ytete+y)); l = TONS['poil']
             if c in l: d.p[d.x(x), ytete+y] = l[min(len(l)-1, l.index(c)+1)]
-    if v == 'N':
+    if v == 'N' and not nu:
         for x in range(-h+3, h-2): d.p[x, ytete+n-1] = TONS['main'][1]
     yeux = set()
-    if not dos:
+    if not dos and not nu:
         o = OEIL[q['yeux']]; l = len(o[0])
         pos = {'S': {1: (-2, 2), 2: (2-h, h-3), 3: (1-h, h-3)}, 'SE': {1: (h-5, h-2), 2: (h-6, h-2), 3: (h-8, h-3)}, 'E': {1: (h-2,), 2: (h-3,), 3: (h-4,)}}[v][l]
         for x in pos:
@@ -248,7 +249,7 @@ def perso(nom, dir, pas=0, marche=None, corps=None, epaules=False):
     if po: k = (0 if v in 'NS' else d.x(po['penche']))+(d.x(po['roulis'])*(-1 if v == 'SE' else 1) if v != 'E' else 0)
     else: k = 0
     haut_ = {(x+k, y): c for (x, y), c in d.p.items()}; d.p = {**bas_.p, **haut_}
-    DERNIER.clear(); DERNIER.update(v=v, m=d.m, yt=yt, q={**{(x+CX, y): z for (x, y), z in bas_.q.items() if (x, y) not in haut_}, **{(x+k+CX, y): z for (x, y), z in d.q.items()}})
+    DERNIER.clear(); DERNIER.update(v=v, m=d.m, yt=yt, tete=(k, ytete-10), q={**{(x+CX, y): z for (x, y), z in bas_.q.items() if (x, y) not in haut_}, **{(x+k+CX, y): z for (x, y), z in d.q.items()}})
     im = Image.new('RGBA', (W, H))
     for (x, y), c in d.p.items(): im.putpixel((CX+x, y), c)
     return traits(im, {(CX+x+k, y) for x, y in yeux})

@@ -4,7 +4,7 @@ import sys; sys.dont_write_bytecode = True
 import json, os
 from PIL import Image, ImageDraw
 from pieces import hx, coupe
-import lambda_ as L, equipement as Q, archi, batir, pieces, ville, essai_marche as E
+import lambda_ as L, equipement as Q, rotations as RO, archi, batir, pieces, ville, essai_marche as E
 N = (0, 0, 0, 255); W, H, CX, G, DR, FOND, AV = 576, 592, 288, 80, 496, 128, 408
 pieces.T['plaines'] = archi.PL['plaines'] = [hx(c) for c in '005409 007f0e 009e12'.split()]      # le vert du royaume, pour les toits et les bannières
 O = []                                                   # les objets : image, coin, profondeur (le pied), et les cases où l'on ne passe pas
@@ -57,12 +57,17 @@ def gens():
     for k, (n, c) in enumerate(((3, 'roux'), (2, 'noir'), (1, 'brun'))): r((M, n, c), route, 300+k*20, 0, 40)
     for k, (n, c) in enumerate(((3, 'blond'), (1, 'noir'))): r((B, n, c), route, 860+k*20, 0, 40)
     for q, x, y in (((P, 0, 'brun'), 350, 300), ((P, 1, 'noir'), 330, 460), ((P, 0, 'blond'), 400, 470), ((P, 2, 'gris'), 260, 540), ((P, 0, 'roux'), 200, 310), ((M, 0, 'gris'), 380, 300)): libre(q, x, y)
-def bloc(q, cheveux):
-    Q.CHEVEUX = cheveux; Q.TEX.clear(); im = Image.new('RGBA', (L.W*8, L.H*9))
+PEAUX = list(Q.PEAU); TETES = RO.GENS+RO.OBJETS; K = 11          # K : blocs par colonne de la planche ; un bloc = 9 rangées (debout, puis la marche) de 8 directions
+def bloc(f):
+    im = Image.new('RGBA', (L.W*8, L.H*9))
     for i in range(9):
-        for k, d in enumerate(L.DIRS): im.alpha_composite(L.ombre(Q.garde(*q, d, *((0, None) if i == 0 else (i-1, 'V1')))), (L.W*k, L.H*i))
+        for k, d in enumerate(L.DIRS): im.alpha_composite(f(d, *((0, None) if i == 0 else (i-1, 'V1'))), (L.W*k, L.H*i))
     return im
-JS = '''const gens=D.g.map(([b,q])=>{const p={b,...q,t:Math.random(),d:0,va:false,reste:Math.random()*2};if(q.f)[p.x,p.y,p.d]=q.f;if(q.l)[p.x,p.y]=q.l;if(q.r){p.l=q.r.map((a,i)=>{const n=q.r[(i+1)%q.r.length];return Math.hypot(n[0]-a[0],n[1]-a[1])});p.tot=p.l.reduce((a,c)=>a+c);p.s=(p.tot-q.s)%p.tot;pas_(p,0)}return p});
+def corps(r, n, peau): return bloc(lambda *a: L.ombre(Q.garde(r, n, *a, peau=peau)))
+def tete(k):
+    def f(*a): Q.tete(); L.perso('2', *a, nu=True); return RO.peindre(Image.new('RGBA', (L.W, L.H)), a[0], place=L.DERNIER['tete'], **k)
+    return bloc(f)
+JS = '''const gens=D.g.map(([b,tt,q])=>{const p={b,tt,...q,t:Math.random(),d:0,va:false,reste:Math.random()*2};if(q.f)[p.x,p.y,p.d]=q.f;if(q.l)[p.x,p.y]=q.l;if(q.r){p.l=q.r.map((a,i)=>{const n=q.r[(i+1)%q.r.length];return Math.hypot(n[0]-a[0],n[1]-a[1])});p.tot=p.l.reduce((a,c)=>a+c);p.s=(p.tot-q.s)%p.tot;pas_(p,0)}return p});
 function pas_(p,ds){p.s=(p.s+ds)%p.tot;let s=p.s,i=0;while(s>p.l[i]&&i<p.l.length-1)s-=p.l[i++];const a=p.r[i],n=p.r[(i+1)%p.r.length],k=s/p.l[i],dx=n[0]-a[0],dy=n[1]-a[1];p.x=a[0]+dx*k;p.y=a[1]+dy*k;p.d=SENS[Math.sign(Math.round(dx/p.l[i]*1.3))+','+Math.sign(Math.round(dy/p.l[i]*1.3))]}
 const vers=(p,o)=>(10-Math.round(Math.atan2(o.y-p.y,o.x-p.x)/(Math.PI/4)))%8;
 // une ronde s'arrête si tu lui barres la route ; ceux qui la suivent s'arrêtent avec elle
@@ -75,19 +80,24 @@ function vie(dt){const stop=new Set(gens.filter(p=>p.r&&barre(p)).map(p=>p.r+'')
 '''
 if __name__ == '__main__':
     sol = fond_(); batis(); gens(); O.sort(key=lambda o: o['p'])
-    blocs = [((r, n), 'brun') for r in Q.ROYAUMES for n in range(4)]+sorted({(q[:2], q[2]) for q, _ in GENS if q[2] != 'brun'}); pl = Image.new('RGBA', (L.W*8*((len(blocs)+11)//12), L.H*108))
-    for b, (q, c) in enumerate(blocs): pl.paste(bloc(q, c), (L.W*8*(b//12), L.H*9*(b % 12)))
-    Q.CHEVEUX = 'brun'; q = L.TOUTES['V1']; vide = Image.new('RGBA', (1, 1))
-    d = {'m': {str(n+1): (n*9+1, q['n'], q['ms'], q['v'], t) for n, t in enumerate(['sans armure', 'le gilet', 'doublé, épaules', 'le fer'])}, 'g': [(blocs.index((a[:2], a[2])), z) for a, z in GENS], 'x': CX+12, 'y': 470,
+    nc = len(Q.ROYAUMES)*4*len(PEAUX); n = nc+len(TETES); pl = Image.new('RGBA', (L.W*8*((n+K-1)//K), L.H*9*K)); met_ = lambda b, im: pl.paste(im, (L.W*8*(b//K), L.H*9*(b % K)))
+    for a, r in enumerate(Q.ROYAUMES):
+        for b in range(4):
+            for c, p in enumerate(PEAUX): met_((a*4+b)*len(PEAUX)+c, corps(r, b, p))
+    for i, (_, k) in enumerate(TETES): met_(nc+i, tete(k))
+    peau = lambda i: PEAUX.index(TETES[i][1].get('peau', 'claire')); choix = [(i*23+5) % len(TETES) for i in range(len(GENS))]; assert len(set(choix)) == len(GENS)      # chaque garde a sa tête
+    q = L.TOUTES['V1']; vide = Image.new('RGBA', (1, 1))
+    d = {'m': {str(n+1): (n*9+1, q['n'], q['ms'], q['v'], t) for n, t in enumerate(['sans armure', 'le gilet', 'doublé, épaules', 'le fer'])}, 'x': CX+12, 'y': 470, 'k': K, 'nc': nc, 'np': len(PEAUX), 't': [(n, peau(i)) for i, (n, _) in enumerate(TETES)],
+         'g': [((Q.ROYAUMES.index(a[0])*4+a[1])*len(PEAUX)+peau(i), i, z) for (a, z), i in zip(GENS, choix)],
          'sol': E.uri(sol), 'pl': E.uri(pl), 'o': [{'s': E.uri(o['i'] or vide), 'x': o.get('x', 0), 'y': o.get('y', 0), 'p': o['p'], 'c': o['c']} for o in O], 'w': W, 'h': H}
     t = E.PAGE
     def R(a, b):
         global t
         assert t.count(a) == 1, (t.count(a), a); t = t.replace(a, b)
     R('Essai de marche', 'Les gardes du château'); R('h={x:232,y:262,', 'h={x:D.x,y:D.y,')
-    R("if(boite.children.length<2)", "const roy=document.createElement('button');roy.id='roy';h.r=0;const nomme=()=>roy.textContent='R  royaume : '+['plaines','port','montagnes'][h.r];nomme();const suivant=()=>{h.r=(h.r+1)%3;nomme()};roy.onclick=()=>{suivant();roy.blur()};boite.append(roy);addEventListener('keydown',e=>{if(e.code=='KeyR'&&!e.repeat)suivant()});if(boite.children.length<2)")
+    R("if(boite.children.length<2)", "const roy=document.createElement('button');roy.id='roy';h.r=0;const nomme=()=>roy.textContent='R  royaume : '+['plaines','port','montagnes'][h.r];nomme();const suivant=()=>{h.r=(h.r+1)%3;nomme()};roy.onclick=()=>{suivant();roy.blur()};boite.append(roy);const tet=document.createElement('button');tet.id='tet';h.tt=0;const nt=()=>tet.textContent='T  tête : '+D.t[h.tt][0];nt();const autre=()=>{h.tt=(h.tt+1)%D.t.length;nt()};tet.onclick=()=>{autre();tet.blur()};boite.append(tet);addEventListener('keydown',e=>{if(e.code=='KeyR'&&!e.repeat)suivant();if(e.code=='KeyT')autre()});if(boite.children.length<2)")
     R(',gens=[];', ';'); a = t.index('for(let j=1;j<=(D.v||0)'); t = t[:a]+JS+t[t.index('function flane'):]
-    R('gens.forEach(p=>flane(p,dt))', 'vie(dt)'); R('[p,p.j*9+pose(p,p.va)]', '[p,p.b%12*9+1+(p.va?Math.floor(p.t*1000/q[2])%q[1]:-1),Math.floor(p.b/12)*8]'); R('[h,pas]]', '[h,h.r*36+pas,0]]')
-    R('a[0].y-b[0].y', '(a[0].z||a[0].y)-(b[0].z||b[0].y)'); R('un=([p,l])=>g.drawImage(pl,p.d*FW', 'un=([p,l,c])=>g.drawImage(pl,(c+p.d)*FW'); R('o.p>file[i][0].y', 'o.p>(file[i][0].z||file[i][0].y)')
-    for a, b in (('__AIDE__', '<br><kbd>1</kbd> à <kbd>4</kbd> : changer d\'armure &nbsp; <kbd>R</kbd> : changer de royaume'), ('__D__', json.dumps(d)), ('__W__', str(L.W)), ('__H__', str(L.H)), ('__C__', str(L.CX)), ('__P__', str(L.SOL))): t = t.replace(a, b)
-    f = os.path.join(L.D, 'scene-gardes.html'); open(f, 'w').write(t); print('scene-gardes', len(t)//1024, 'Ko,', len(GENS), 'gardes,', len(blocs), 'blocs')
+    R('gens.forEach(p=>flane(p,dt))', 'vie(dt)'); R('[p,p.j*9+pose(p,p.va)]', '[p,1+(p.va?Math.floor(p.t*1000/q[2])%q[1]:-1),p.b]'); R('[h,pas]]', '[h,pas%9,(h.r*4+Math.floor(pas/9))*D.np+D.t[h.tt][1]]]')
+    R('a[0].y-b[0].y', '(a[0].z||a[0].y)-(b[0].z||b[0].y)'); R('un=([p,l])=>g.drawImage(pl,p.d*FW,l*FH,FW,FH,Math.round(p.x)-AX,Math.round(p.y)-PI,FW,FH);', 'un=([p,l,b])=>{for(const c of [b,D.nc+p.tt])g.drawImage(pl,(Math.floor(c/D.k)*8+p.d)*FW,(c%D.k*9+l)*FH,FW,FH,Math.round(p.x)-AX,Math.round(p.y)-PI,FW,FH)};'); R('o.p>file[i][0].y', 'o.p>(file[i][0].z||file[i][0].y)')
+    for a, b in (('__AIDE__', '<br><kbd>1</kbd> à <kbd>4</kbd> : changer d\'armure &nbsp; <kbd>R</kbd> : changer de royaume &nbsp; <kbd>T</kbd> : changer de tête'), ('__D__', json.dumps(d)), ('__W__', str(L.W)), ('__H__', str(L.H)), ('__C__', str(L.CX)), ('__P__', str(L.SOL))): t = t.replace(a, b)
+    f = os.path.join(L.D, 'scene-gardes.html'); open(f, 'w').write(t); print('scene-gardes', len(t)//1024, 'Ko,', len(GENS), 'gardes,', len(TETES), 'têtes', pl.size)

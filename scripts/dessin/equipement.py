@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 from pieces import hx
 import lambda_ as L, armures as A, armures_choix as C
 from habiller import ROYAUME, ACCENT, POIL, PEAU
+from tetes import MAINS
 N = hx('000000'); NIVEAUX = ['sans armure', '1. gilet', '2. doublé, épaules', '3. fer']; ROYAUMES = ['plaines', 'port', 'montagnes']
 G = {k: [hx(c) for c in v.split()] for k, v in dict(chemise='f4ecd8 d0c4a4 a09070', cuir='9a5c2c 6c3c18 40220c', gilet='c07c40 9a5c2c 6c3c18', noirci='40220c 40220c 40220c', laine='fff6e4 dccdb0 a4927a', braies='56505c 56505c 3a3440',
      botte='7a4a24 54300f 341c08', acier='d4dae2 98a0ac 5c6270', clou='d4dae2 d4dae2 98a0ac', blanc='ffffff ffffff d4dae2').items()}
@@ -61,11 +62,12 @@ def matiere(z, v, m, niveau, bords, mil):
     if devant and (u == 0 and 1 <= Y <= 3 or abs(u) == 1 and Y == 2): return 'accent', 2 if e < 0 or Y == 3 else 0
     if Y == 0 and ex == d-1: return 'blanc', 0
     return 'acier', None
-def garde(royaume, niveau, dir, pas=0, marche=None):
-    tete(); im = L.perso('2', dir, pas, marche, epaules=niveau > 1); q, v, m, yt = dict(L.DERNIER['q']), L.DERNIER['v'], L.DERNIER['m'], L.DERNIER['yt']; p = im.load()
+def garde(royaume, niveau, dir, pas=0, marche=None, peau=None):
+    """peau : sans la tête (rotations.peindre pose la sienne), les mains de cette couleur"""
+    tete(); im = L.perso('2', dir, pas, marche, epaules=niveau > 1, nu=bool(peau)); q, v, m, yt = dict(L.DERNIER['q']), L.DERNIER['v'], L.DERNIER['m'], L.DERNIER['yt']; p = im.load()
     g = {**G, 'habit': [hx(c) for c in ROYAUME[royaume].split()], 'accent': [hx(ACCENT[royaume].split()[i]) for i in (0, 0, 1)], 'main': L.TONS['main'], 'trait': [N]*3}
     if v == 'S':
-        if (royaume, niveau) not in TEX: TEX[royaume, niveau] = textures(royaume, niveau); return garde(royaume, niveau, dir, pas, marche)
+        if (royaume, niveau) not in TEX: TEX[royaume, niveau] = textures(royaume, niveau); return garde(royaume, niveau, dir, pas, marche, peau)
         t, extra = TEX[royaume, niveau]
         for xy, z in q.items():
             if z[0][0] == 'tete': continue
@@ -76,9 +78,13 @@ def garde(royaume, niveau, dir, pas=0, marche=None):
             if (a, X, Y) in t: p[xy] = t[a, X, Y]
         for (x, y), c in extra.items():
             if (x, yt+y) not in q: p[x, yt+y] = c
+        if peau:
+            for xy, z in q.items():
+                if z[0][0] == 'main' and p[xy] in L.TONS['main']: p[xy] = MAINS[peau][L.TONS['main'].index(p[xy])]
         return im
     T = [-z[1] if m else z[1] for z in q.values() if z[0][0] == 'torse']; bords = (min(T), max(T))
     mil = {c: sorted(l)[len(l)//2] for c in (0, 1) if (l := [z[1] for z in q.values() if z[0] == ('epaule', c)])}      # le milieu de chaque épaulière
+    if peau: g['main'] = MAINS[peau]
     def ton(z):
         a, k = matiere(z, v, m, niveau, bords, mil); return g[a][z[4] if k is None else k]
     for xy, z in q.items():

@@ -5,7 +5,7 @@ import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw
-import arbres as A, outils
+import arbres as A, bucheron as B, outils
 from arbres import N, hx, gam, VERT, ECORCE, COUPES
 LARGE, HAUT, X0, SOL, COUPE = 268, 158, 134, 122, 11      # l'image, le pied, la hauteur de l'entaille (à la hauteur du genou)
 COEUR = gam('8a5a24 c08c48 e4bc74 f8dca4')
@@ -70,8 +70,9 @@ def image(code, sens=1, angle=0., retard=0., pose=0., reste=99, entaille=0, seco
         else:      # la coupe claire : les derniers pixels du tronc, collés au trait noir
             A.ecorce_nue(b, code, ou=lambda q: tourne(q, code, sens, angle, retard, pose), dans=set(t)); tr = set(t); mx, mw = milieu(code)
             (x0, h0), (x1, h1) = (tourne((mx, COUPE+d), code, sens, angle, 0, pose) for d in (0, 6)); L = math.hypot(x1-x0, h1-h0); ux, uy = (x0-x1)/L, (h1-h0)/L
-            for q in tr:
-                if (q[0]-X0-x0)*ux+(q[1]-SOL+h0)*uy > -1.8 and px[q] != N and (round(q[0]+ux), round(q[1]+uy)) not in tr: px[q] = COEUR[3]
+            bout = {q for q in tr if (q[0]-X0-x0)*ux+(q[1]-SOL+h0)*uy > -1.8 and px[q] != N and (round(q[0]+ux), round(q[1]+uy)) not in tr}
+            for q in bout:
+                if any(v in bout for v in A.voisins(q)) or angle < 80: px[q] = COEUR[3]
         im.alpha_composite(b)
         if reste > 0: A.feuillage(im, dev, VERT, 'ronde', 11, sur=t, sans=defaites(code)[:max(0, len(dev)-reste)])
     for i in range(buches): buche(im, X0+sens*(26+(i % 3 if i < 3 else i-2.5)*13), SOL+4-(7 if i > 2 else 0))
@@ -82,7 +83,7 @@ def buche(im, x, y):
     d.ellipse((x+2, y-4, x+8, y+3), fill=N); d.ellipse((x+3, y-3, x+7, y+2), fill=COEUR[2]); d.point((x+5, y), fill=COEUR[0]); d.point((x+6, y-2), fill=COEUR[3])
 
 # l'horloge de la chute, 50 ms par image : trois coups, un craquement, la chute qui accélère, un rebond, puis la couronne se défait touffe par touffe ; restent les bûches et la souche
-COUPS = {8: 4, 18: 6, 28: 8}; TOMBE = [.8, 1.4, 1.2, 2, 3, 4.4, 6.4, 9, 12.6, 17.4, 24, 32, 42, 55, 70, 86, 82, 81, 83, 86]; DEBUT = 34; SOL_ = DEBUT+15; NU = DEBUT+34; BUCHES = NU+22; FIN = BUCHES+22; TOTAL = FIN+12
+COUPS = {5+B.IMPACT+len(B.COUP)*k: v for k, v in enumerate((4, 6, 8))}; TOMBE = [.8, 1.4, 1.2, 2, 3, 4.4, 6.4, 9, 12.6, 17.4, 24, 32, 42, 55, 70, 86, 82, 81, 83, 86]; DEBUT = max(COUPS)+6; SOL_ = DEBUT+15; NU = DEBUT+34; BUCHES = NU+22; FIN = BUCHES+22; TOTAL = FIN+12
 def etape(code, sens, i):
     if i < DEBUT:
         n = max([v for k, v in COUPS.items() if i >= k], default=0); k = next((i-c for c in COUPS if 0 <= i-c < 5), None); im = image(code, sens, entaille=n, secoue=0 if k is None else sens*(2, -1.4, 1, -.6, 0)[k])
@@ -129,13 +130,18 @@ def volent(im, code, sens, i):
     return im
 
 PLAN = (('1D', -1, 134, 0), ('1A', 1, 232, 12), ('1E', 1, 396, 24))      # (l'arbre, le côté où il tombe, son pied, son retard)
+def lui(i):
+    """ce que fait le bûcheron à l'instant i : trois coups, puis il dégage sa hache et regarde l'arbre tomber"""
+    if i < 5: return 'prêt'
+    k = i-5; return B.COUP[k % len(B.COUP)] if k < 3*len(B.COUP) else 'sort' if k < 3*len(B.COUP)+3 else 'prêt'
 def film():
-    """le bûcheron ne bouge pas encore : son geste vient après"""
-    l = 520; fond = A.herbe(l, HAUT); lui = {s: outils.tient('bûcheron', 'plaines', 'hache', 'E' if s > 0 else 'O') for s in (1, -1)}; F = []
+    """le coup de hache, puis la chute"""
+    l = 520; fond = A.herbe(l, HAUT); F = []
     for i in range(TOTAL+24):
         im = fond.copy()
         for c, s, x, dec in PLAN:
-            a = etape(c, s, max(0, min(TOTAL-1, i-dec))); im.alpha_composite(a, (max(0, x-X0), 0), (max(0, X0-x), 0, min(LARGE, l-x+X0), HAUT)); ux = x-s*22; im.alpha_composite(A.ombre(), (ux-9, SOL-2)); im.alpha_composite(lui[s], (ux-42, SOL-52))
+            t = max(0, min(TOTAL-1, i-dec)); a = etape(c, s, t); im.alpha_composite(a, (max(0, x-X0), 0), (max(0, X0-x), 0, min(LARGE, l-x+X0), HAUT)); ux = x+B.place(c, s); im.alpha_composite(A.ombre(), (ux-9, SOL-1)); im.alpha_composite(B.pose(lui(t), s), (ux-B.X0, SOL+1-B.SOL))
+            for k in COUPS: B.copeaux(im, ux+s*(B.portee()-4), SOL-14, s, t-k, k)
         F.append(im.resize((l*2, HAUT*2), 0))
     return F
 def cycle():
@@ -147,4 +153,4 @@ def cycle():
         textes.append((cols[1]+55, y+SOL+9, 'tombé', 18)); A.coller(im, A.quel('1C'), cols[3], y+SOL); textes.append((cols[3], y+SOL+9, 'le jeune (1C)', 18))
     im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, textes, K); im.convert('RGB').save(os.path.join(A.D, 'arbres-chenes.png'))
 if __name__ == '__main__':
-    F = film(); outils.gif('chute.gif', F, 50); outils.gif('chute-lente.gif', F[DEBUT-8:BUCHES+30], 150); cycle()
+    F = film(); outils.gif('chute.gif', F, 50); outils.gif('chute-lente.gif', F[5+len(B.COUP)*2:BUCHES+30], 150); cycle()

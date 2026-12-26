@@ -504,15 +504,17 @@ NU = dict(zip(ECORCE, gam('9c6428 cc9450 ecc484 fce4b4')))      # le bois sous l
 @functools.lru_cache(None)
 def ecorcee(code):
     """la partie du tronc sans écorce : {(à droite, en haut) depuis le pied: est-ce le bord du haut}, déchirée en haut et en bas"""
-    c = COUPES[code]['tronc'][0]; px = pose(**COUPES[code]).load(); R = {}
-    for h in range(11, 27):
+    c = COUPES[code]['tronc'][0]; px = pose(**COUPES[code]).load(); R = {}; a0 = None
+    for h in range(26, 10, -1):
         (x0, h0, _), (x1, h1, _) = next((p, q) for p, q in zip(c, c[1:]) if p[1] <= h <= q[1]); y = SOL-h; a = b = round(CX+x0+(x1-x0)*(h-h0)/(h1-h0))
         while px[a-1, y] in NU: a -= 1
         while px[b+1, y] in NU: b += 1
+        a0 = a0 or a
         for x in range(a, b+1):
-            d = (0, 1, 2, 1, 0, 1, 1, 2, 0, 1, 2, 0, 1, 0, 1, 2)[(x-a) % 16]
+            d = (0, 1, 2, 1, 0, 1, 1, 2, 0, 1, 2, 0, 1, 0, 1, 2)[(x-a0) % 16]      # la même dent sur toute la hauteur, même là où le tronc s'élargit
             if 12+d % 2 <= h <= 25-d: R[x-CX, h] = h == 25-d
-    return R
+    nu = lambda q: R.get(q) is False
+    return {(x, h): haut for (x, h), haut in R.items() if (nu((x, h-1)) if haut else nu((x, h-1)) or nu((x, h+1)))}      # aucun pixel clair tout seul là où le bord du tronc fait une marche
 def ecorce_nue(im, code, cote=0, fente=3, ou=None, dans=()):
     """le signe « ça se coupe » (choisi par l'utilisateur, 26/12) : le bas du tronc est écorcé, le bois clair se voit de loin.
     cote (-1 : à gauche, 1 : à droite) : une fente de hache, fine, là où l'on se place pour frapper ; `fente` : sa longueur, elle s'allonge à chaque coup.
@@ -524,8 +526,9 @@ def ecorce_nue(im, code, cote=0, fente=3, ou=None, dans=()):
             for j in range(27, 97):
                 x, h = i/3, j/3; X, Y = ou((x, h)); X += CX; Y = SOL-Y; q = round(X), round(Y); d = (X-q[0])**2+(Y-q[1])**2
                 if q in dans and (q not in pres or d < pres[q][0]): pres[q] = d, False if h < 14 else R.get((round(x), round(h)))
+    clair = {q for q, (_, haut) in pres.items() if haut is False}
     for q, (_, haut) in pres.items():
-        if haut is not None and px[q] in NU: px[q] = ECORCE[0] if haut else NU[px[q]]
+        if haut is not None and px[q] in NU and not (ou and haut is False and sum(v in clair for v in voisins(q)) < 2): px[q] = ECORCE[0] if haut else NU[px[q]]
     if cote:
         bord = CX+cote*max(cote*x for x, h in R if h == 14); y = SOL-14; px[bord, y-1] = N
         for k in range(fente+1):

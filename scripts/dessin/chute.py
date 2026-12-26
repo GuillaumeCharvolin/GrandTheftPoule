@@ -65,14 +65,14 @@ def image(code, sens=1, angle=0., retard=0., pose=0., reste=99, entaille=0, seco
         def touffes(l): return A.bas([(x+secoue*(h/70), h)+tuple(q) for (x, h, *q) in ((*tourne(t, code, sens, angle, retard*1.7, pose), *t[2:]) for t in l)], X0)
         fond, dev = touffes(e['fond']), touffes(e['devant'])
         if reste > 0 and fond: A.garnit(im, A.feuillage(im, fond, [VERT[0], VERT[0], VERT[1], VERT[1]], 'ronde', 3), VERT)
-        bois_ = pts(e['tronc'] if not angle else scie(e['tronc'])[1], 1); t = A.bois(im, [A.bas(c, X0) for c in bois_], ECORCE, e.get('fentes', 9) if not angle else 0, 5); A.ecorce_nue(im, code, (lambda q: tourne(q, code, sens, angle, retard, pose)) if angle else None)
-        if angle:      # la coupe claire au bout du tronc
-            px = im.load(); mx, mw = milieu(code); a = math.radians(angle)
-            for j in range(-round(mw), round(mw)+1): x, h = tourne((mx+j, COUPE+.4), code, sens, angle, 0, pose); q = (round(X0+x), round(SOL-h)); px[q] = COEUR[2] if abs(j) < mw-1 else COEUR[1]
-        if entaille:
-            px = im.load(); mx, mw = milieu(code); b = round(X0+mx-sens*mw)
-            for k in range(entaille):
-                for j in range(-(entaille-k)//2, (entaille-k)//2+1): px[b+sens*k, SOL-COUPE+j] = COEUR[2] if j > -(entaille-k)//2 else COEUR[0]
+        bois_ = pts(e['tronc'] if not angle else scie(e['tronc'])[1], 1); b = Image.new('RGBA', im.size); t = A.bois(b, [A.bas(c, X0) for c in bois_], ECORCE, e.get('fentes', 9) if not angle else 0, 5); px = b.load()
+        if not angle: A.ecorce_nue(b, code, -sens, max(3, entaille))
+        else:      # la coupe claire : les derniers pixels du tronc, collés au trait noir
+            A.ecorce_nue(b, code, ou=lambda q: tourne(q, code, sens, angle, retard, pose), dans=set(t)); tr = set(t); mx, mw = milieu(code)
+            (x0, h0), (x1, h1) = (tourne((mx, COUPE+d), code, sens, angle, 0, pose) for d in (0, 6)); L = math.hypot(x1-x0, h1-h0); ux, uy = (x0-x1)/L, (h1-h0)/L
+            for q in tr:
+                if (q[0]-X0-x0)*ux+(q[1]-SOL+h0)*uy > -1.8 and px[q] != N and (round(q[0]+ux), round(q[1]+uy)) not in tr: px[q] = COEUR[3]
+        im.alpha_composite(b)
         if reste > 0: A.feuillage(im, dev, VERT, 'ronde', 11, sur=t, sans=defaites(code)[:max(0, len(dev)-reste)])
     for i in range(buches): buche(im, X0+sens*(26+(i % 3 if i < 3 else i-2.5)*13), SOL+4-(7 if i > 2 else 0))
     return im
@@ -82,7 +82,7 @@ def buche(im, x, y):
     d.ellipse((x+2, y-4, x+8, y+3), fill=N); d.ellipse((x+3, y-3, x+7, y+2), fill=COEUR[2]); d.point((x+5, y), fill=COEUR[0]); d.point((x+6, y-2), fill=COEUR[3])
 
 # l'horloge de la chute, 50 ms par image : trois coups, un craquement, la chute qui accélère, un rebond, puis la couronne se défait touffe par touffe ; restent les bûches et la souche
-COUPS = {8: 3, 18: 5, 28: 7}; TOMBE = [.8, 1.4, 1.2, 2, 3, 4.4, 6.4, 9, 12.6, 17.4, 24, 32, 42, 55, 70, 86, 82, 81, 83, 86]; DEBUT = 34; SOL_ = DEBUT+15; NU = DEBUT+34; BUCHES = NU+22; FIN = BUCHES+22; TOTAL = FIN+12
+COUPS = {8: 4, 18: 6, 28: 8}; TOMBE = [.8, 1.4, 1.2, 2, 3, 4.4, 6.4, 9, 12.6, 17.4, 24, 32, 42, 55, 70, 86, 82, 81, 83, 86]; DEBUT = 34; SOL_ = DEBUT+15; NU = DEBUT+34; BUCHES = NU+22; FIN = BUCHES+22; TOTAL = FIN+12
 def etape(code, sens, i):
     if i < DEBUT:
         n = max([v for k, v in COUPS.items() if i >= k], default=0); k = next((i-c for c in COUPS if 0 <= i-c < 5), None); im = image(code, sens, entaille=n, secoue=0 if k is None else sens*(2, -1.4, 1, -.6, 0)[k])

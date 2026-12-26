@@ -513,13 +513,24 @@ def ecorcee(code):
             d = (0, 1, 2, 1, 0, 1, 1, 2, 0, 1, 2, 0, 1, 0, 1, 2)[(x-a) % 16]
             if 12+d % 2 <= h <= 25-d: R[x-CX, h] = h == 25-d
     return R
-def ecorce_nue(im, code, ou=None):
-    """le signe « ça se coupe » (choisi par l'utilisateur, 26/12) : le bas du tronc est écorcé, le bois clair se voit de loin ; `ou` : (à droite, en haut) → le même point quand l'arbre penche"""
-    px = im.load(); faits = {}
-    for (x, h), bord in ecorcee(code).items():
-        for q in [(x, h)] if not ou else [ou((x+i/3, h+j/3)) for i in (-1, 0, 1) for j in (-1, 0, 1)]: faits[round(CX+q[0]), round(SOL-q[1])] = bord
-    for q, bord in faits.items():
-        if px[q] in NU: px[q] = ECORCE[0] if bord else NU[px[q]]
+def ecorce_nue(im, code, cote=0, fente=3, ou=None, dans=()):
+    """le signe « ça se coupe » (choisi par l'utilisateur, 26/12) : le bas du tronc est écorcé, le bois clair se voit de loin.
+    cote (-1 : à gauche, 1 : à droite) : une fente de hache, fine, là où l'on se place pour frapper ; `fente` : sa longueur, elle s'allonge à chaque coup.
+    Pour un arbre qui penche, `ou` : (à droite, en haut) → le même point, `dans` : les pixels de son tronc"""
+    px = im.load(); R = ecorcee(code); pres = {}
+    if not ou: pres = {(CX+x, SOL-h): (0, haut) for (x, h), haut in R.items()}
+    else:
+        for i in range(-36, 37):      # chaque pixel du tronc penché prend la matière du point qui tombe le plus près de son centre ; sous l'écorce enlevée, le bois est nu jusqu'à la coupe
+            for j in range(27, 97):
+                x, h = i/3, j/3; X, Y = ou((x, h)); X += CX; Y = SOL-Y; q = round(X), round(Y); d = (X-q[0])**2+(Y-q[1])**2
+                if q in dans and (q not in pres or d < pres[q][0]): pres[q] = d, False if h < 14 else R.get((round(x), round(h)))
+    for q, (_, haut) in pres.items():
+        if haut is not None and px[q] in NU: px[q] = ECORCE[0] if haut else NU[px[q]]
+    if cote:
+        bord = CX+cote*max(cote*x for x, h in R if h == 14); y = SOL-14; px[bord, y-1] = N
+        for k in range(fente+1):
+            px[bord-cote*k, y] = N if k < fente else ECORCE[1]
+            if k < fente and px[bord-cote*k, y+1] != N: px[bord-cote*k, y+1] = NU[ECORCE[3]]      # la lèvre du bas prend la lumière
     return im
 COUPES = {
  '1A': dit(P1, F1, D1),
@@ -528,11 +539,11 @@ COUPES = {
 }
 ESPECES = [
  ('Le chêne', [
-  ('à couper', lambda: ecorce_nue(chene(), '1A')),
+  ('à couper', lambda: ecorce_nue(chene(), '1A', cote=-1)),
   ('vieux, énorme', lambda: gros_chene(VERT, ECORCE, (-4, 24, 5, 9))),
   ('jeune', lambda: pose([[(0, 1, 3.6), (0, 8, 2.8), (0, 24, 2.4), (1, 40, 1.8)], [(0, 24, 1.6), (-6, 33, 1.2), (-9, 38, .8)], [(0, 22, 1.6), (7, 32, 1.2), (10, 38, .8)]]+pied(8, 3.2, 4), [(-2, 62, 11, 7), (9, 55, 10, 7), (-11, 52, 10, 7), (1, 48, 12, 7), (-7, 41, 8, 4), (9, 42, 8, 5)], [(0, 39, 12, 5)], ombre=(16, 5, 0), fentes=4)),
-  ('à couper, haut', lambda: ecorce_nue(pose(**COUPES['1D']), '1D')),
-  ('à couper, ajouré', lambda: ecorce_nue(pose(**COUPES['1E']), '1E')),
+  ('à couper, haut', lambda: ecorce_nue(pose(**COUPES['1D']), '1D', cote=1)),
+  ('à couper, ajouré', lambda: ecorce_nue(pose(**COUPES['1E']), '1E', cote=-1)),
   ('automne', lambda: chene(tons=ROUILLE)),
  ]),
  ('Le sapin', [

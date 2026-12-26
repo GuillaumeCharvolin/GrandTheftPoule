@@ -86,7 +86,7 @@ Dessiné par l'utilisateur le 25/12 (trois vues : face, face-droite, profil). **
 - **Le feuillage du fond n'est jamais un aplat** : quatre tons sombres et de vraies feuilles (`interne`, `garnit`), et **un trait noir** le sépare du feuillage de devant (il y tient).
 - **Faire bouger un arbre** (`chute.py`) : tourner ses points, puis le redessiner ; jamais tourner une image. La lumière reste juste, à gauche comme à droite. Un coup le secoue, il craque lentement, accélère, rebondit ; les feuilles traînent derrière le tronc.
 - **Une feuille qui tombe a une forme** (cernée de noir, quatre dessins selon son inclinaison), elle se balance, se pose, s'efface ; des points verts font « bof ». Un feuillage disparaît touffe par touffe, de la cime au tronc, jamais d'un coup.
-- **Ce que le joueur peut faire se voit sur le dessin** (demandé, 26/12) : le bas du tronc écorcé, bois clair, sur les trois arbres qui se coupent (`ecorce_nue`), et sur aucun autre.
+- **Ce que le joueur peut faire se voit sur le dessin** (demandé, 26/12) : le bas du tronc écorcé, bois clair, sur les trois arbres qui se coupent (`ecorce_nue`), et sur aucun autre. L'endroit où frapper : une fente fine, jamais une morsure dans la silhouette (« trop grosse »). Un reflet au bord d'une pièce se calcule sur ses derniers pixels, collé au trait noir, jamais à partir d'une position.
 - Une espèce = une silhouette et une couleur d'écorce ; ne pas décliner la même boule. Le bois sous les feuilles est à l'ombre.
 
 ## Les humains (`scripts/dessin/humains.py`, planche 6 : des essais, dépassés par le PNJ de base ; plus de casque ni de coiffe de métier)

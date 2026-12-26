@@ -29,10 +29,10 @@ def trainee(im, nom, sens, objet='hache'):
     """le trait clair que laisse le tranchant pendant les deux images du coup : fin au départ, large à l'arrivée"""
     de = {'descend': 'haut', 'frappe': 'descend'}.get(nom)
     if not de: return
-    (_, d0, x0, h0, a0), (_, d1, x1, h1, a1) = POSES[de], POSES[nom]; a1 = angle(a1, objet); dehors, dedans, n = [], [], 14
+    (_, d0, x0, h0, a0), (_, d1, x1, h1, a1) = POSES[de], POSES[nom]; a1 = angle(a1, objet); dehors, dedans, n = [], [], 14; bout, devant = (13, 9) if objet == 'pioche' else (15, 5)
     for k in range(n+1):
         t = .25+.75*k/n; x, h, a = d0+x0+(d1+x1-d0-x0)*t, h0+(h1-h0)*t, math.radians(a0+(a1-a0)*t); l = 7*(k/n)**.8
-        for L_, u in ((dehors, 15), (dedans, 15-l)): L_.append((X0+sens*(x+u*math.sin(a)+5*math.cos(a)), SOL-(h+u*math.cos(a)-5*math.sin(a))))
+        for L_, u in ((dehors, bout), (dedans, bout-l)): L_.append((X0+sens*(x+u*math.sin(a)+devant*math.cos(a)), SOL-(h+u*math.cos(a)-devant*math.sin(a))))
     d = ImageDraw.Draw(im); d.polygon(dehors+dedans[::-1], fill=ECLAT[0]); d.line(dehors[n//3:], fill=ECLAT[1], width=2)
 def copeaux(im, x, y, sens, t, graine, tons=COEUR):
     """t images après le coup : quelques éclats de bois clair sautent du côté du bûcheron, retombent, restent un peu"""

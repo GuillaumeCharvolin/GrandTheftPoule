@@ -146,7 +146,7 @@ def tient(me, ou, objet, dir, palier=3, niv=0, sac=0, pas=0, marche=None, qui=No
     return im
 def dessin_main(m): return {(x, y): m[y*2+x] if x in (0, 1) and y in (0, 1) else N for x in range(-1, 3) for y in range(-1, 3) if x in (0, 1) or y in (0, 1)}
 def fond(w, h, ga, ti): im = Image.new('RGBA', (w, h), hx('4f7c34')); g = ImageDraw.Draw(im); g.rectangle((0, 0, w, ti-1), fill=hx('16240f')); g.rectangle((0, 0, ga-1, h), fill=hx('16240f')); return im
-def gif(nom, f, ms): f = [x.convert('RGB') for x in f]; m = Image.new('RGB', (f[0].width, f[0].height*4)); [m.paste(f[k*(len(f)-1)//3], (0, k*f[0].height)) for k in range(4)]; pal = m.quantize(255, dither=0); g = [x.quantize(palette=pal, dither=0) for x in f]; g[0].save(os.path.join(L.D, nom), save_all=True, append_images=g[1:], duration=ms, loop=0)
+def gif(nom, f, ms, n=4): f = [x.convert('RGB') for x in f]; m = Image.new('RGB', (f[0].width, f[0].height*n)); [m.paste(f[k*(len(f)-1)//(n-1)], (0, k*f[0].height)) for k in range(n)]; pal = m.quantize(255, dither=0); g = [x.quantize(palette=pal, dither=0) for x in f]; g[0].save(os.path.join(L.D, nom), save_all=True, append_images=g[1:], duration=ms, loop=0)
 ESSAIS = [('bûcheron', 'plaines', 'hache', 0), ('mineur', 'port', 'pioche', 0), ('garde', 'montagnes', 'épée', 2)]
 def marche_(i=0):
     CW, CH, GA, TI = 50, 43, 26, 9; im = fond(GA+CW*8, TI+CH*3, GA, TI); txt = [(GA+CW*(k+.5), TI/2, d, 16, '#ffd84a') for k, d in enumerate(U.NOMS)]

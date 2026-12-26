@@ -21,16 +21,16 @@ COUPES = {
  'crete': T(6, '......#####......  .....#MHHHH#.....  .....#MHHHH#.....  ....##MHHHH##....  .....sMHHHH......  .....sMHHHH......  .....sMHHHH......  .....sDMHHM......  ......sDMMs......  .....DD...DD.....'),
  'chignon_h': T(4, '......#####......  .....#MHHHH#.....  .....#MMHHH#.....  .....#DMMHH#.....  ......#aAA#......  ....##DMMMM##....  ...#MMMHHHHHH#...  ..#DMMMHHHHHHH#..  ..#DMMMMHHHHHH#..  ..#DDsssssssHM#..  ..#Ds.......sM#..  ...D.........M...'),
  'long': T(9, HAUT+'.#DDMMMHHHHHHHH#.  .#DDMMMMHHHHHHH#.  .#DDDMMMMHHHHHH#.  .#DDDDMMMMMMMHH#.  .#DDs..sss..sHH#.  .#DD.........HH#.  .#DDM.......MHH#.  .#DDM.......MHH#.  .#DDM#######MHH#.  .#DDM#.....#MHH#.  .#DDM#.....#MHH#.  .#DDM#.....#MHH#.  ..#DD#.....#HH#..  ...##.......##...'),
- 'queue': T(8, '............####...  ......#######HHH#..  ....##MHHHHHH##HHH#  ...#DMMHHHHHHHH#HH#  ...#DMMMHHHHHHH#HH#  ...#DMMMMHHHHHH#HH#  ...#DDMMMssHHHH#MH#  ...#DDMsspppsHM#MH#  ....D.........M#MH#  ...............#M#.  ................#..'),
- 'chignon': T(4, '......#####......  .....#MMHHH#.....  ....#MMHHHHH#....  ....#DMMHHHH#....  .....#DDMMM#.....  ....###DDD###....  ...#MMHHHHHHH#...  ..#DMMHHHHHHHH#..  ..#DMMMHHHHHHH#..  ..#DMMMsssHHHH#..  ..#DDMspppsHHM#..  ..#DDspppppsHM#..  ...D.........M...'),
+ 'queue': T(8, '............####...  ......#######HHH##.  ....##MHHHHHH##HHH#  ...#DMMHHHHHHHH#HH#  ...#DMMMHHHHHHH#HH#  ...#DMMMMHHHHHH#HH#  ...#DDMMMssHHHH#MH#  ...#DDMsspppsHM#MH#  ....D.........M#MH#  ...............#M#.  ................#..'),
+ 'chignon': T(4, '......#####......  .....#MHHHH#.....  ....#MMHHHHH#....  ....#DMMHHHH#....  .....#DMMHM#.....  .....##DDD##.....  ...##MHHHHHH##...  ..#DMMHHHHHHHH#..  ..#DMMMHHHHHHH#..  ..#DMMMsssHHHH#..  ..#DDMspppsHHM#..  ..#DDspppppsHM#..  ...D.........M...'),
  'tresses': T(9, '.....#######.....  ...##MMMDHHH##...  ..#DMMMMDHHHHH#..  ..#DMMMDsDHHHH#..  ..#DMMDspsDHHH#..  ..#DMDspppsDHH#..  ..#DDspppppsHM#..  .##D.........M##.  .#MD.........HH#.  .#DM.........MH#.  .#MD#.......#HH#.  .#DM#########MH#.  .#MD#.......#HH#.  .#DM#.......#MH#.  .#aa#.......#AA#.  .#MD#.......#HH#.  ..##.........##..'),
  'carre': T(9, HAUT+'.#DMMHHHHHHHHHH#.  .#DMMMHHHsMHHHH#.  .#DDMMHsppsMHHH#.  .#DDMMsppppsHHH#.  .#DDs........HH#.  .#DDD.......MHH#.  .#DDM.......MHH#.  .#DDM.......MHM#.  ..##D#######M##..'),
  'boucles': T(7, '.......###..##.....  .....##MHH##HH##...  ....#MMHHHMHHHHH#..  ...#MMDMHHHHMHHHH#.  ..#DMMMMDHHHHHMHH#.  ..#DDMDMMHHDHHHHHH#  .#DMMDMMDHHMHDHHHH#  .#DDMMsDspHssHMHHH#  ..#DDMsppppppsHHMH#  .#DDDM........HHMH#  .#DMDD........HHHH#  ..#DDDM......MHHH#.  ..#DMDD......HMHH#.  ...#DD#######HHH#..  ....##.......###...'),
  'garconne': T(9, HAUT+'..#DMMMHHHHHHH#..  ..#DMMHHHMHHHH#..  ..#DMMMHMsMHHH#..  ..#DMMMsspsMHM#..  ...DM.......HM...  ...D.........M...'),
- 'tresse': T(9, HAUT+'..#DMMHHHHHHHH#..  ..#DMMHHHHMsHH#..  ..#DMMHHMsppsH#..  ..#DDMMsppppsM#..  ...D.........MH#.  ...D.........HH#.  ............#MH#.  ............MHH#.  ............#HHM.  ...........#HMM#.  ...........#MHH#.  ...........#HHM#.  ...........#aAA#.  ...........#MH#..  ............##...'),
+ 'tresse': T(9, HAUT+'..#DMMHHHHHHHH#..  ..#DMMHHHHMsHH#..  ..#DMMHHMsppsH#..  ..#DDMMsppppsM#..  ...D.........HH#.  ...D........MHH#.  ...........#HHD#.  ...........#DHH#.  ...........#HHD#.  ...........#DHH#.  ...........#aAA#.  ...........#MHH#.  ............##...'),
  'couronne': T(13, '..#M.........H#..  .#MM.........HH#.  .#DM.HH...HH.HH#.  .#DM.........HH#.  .#DM.........HM#.  ..#D.........M#..'),
  'arriere': T(9, HAUT+'..#DMsssssssHH#..  ..#Ms.......sH#..  ..#M.........H#..  ..#D.MM...HH.H#..  ...D.........M...'),
- 'chignon_v': T(6, '......#####......  .....#DMMHH#.....  .....#DDMMM#.....  .....#######.....  ...##MMMDHHH##...  ..#DMMMMDHHHHH#..  ..#DMMMDsDHHHH#..  ..#DMMsspssHHH#..  ..#DMspppppsHH#..  ..#DD.......HM#..  ...D.........M...'),
+ 'chignon_v': T(9, '......#######......  ....##MMMDHHH##....  ...#DMMMMDHHHHH#...  ...#DMMMDsDHHHH#...  ...#DMMsspssHHH##..  ...#DMspppppsHH#H#.  ...#DDspppppsHM#HH#  ....D.........M#HH#  ...............#MH#  ...............#M#.  ................#..'),
  'frise': T(8, '.....##.##.##....  ....#MM#HH#HH#...  ...#MMHMHHHMHH#..  ..#DMDMMHHMHHH#..  .#DMMMDMHHHHMHH#.  .#DDMsMssHssHHH#.  .#DMDs.....sMHH#.  .#DDs.......sHM#.  ..#D.........M#..  ..#D.........M#..'),
  'couettes': T(9, '......#######......  ....##MHHHHHH##....  .###DMMHHHHHHHH###.  #MMaDMMMHHHHHHHAHH#  #DM#DMMMMHHHHHH#HH#  #DM#DDMMMMHHHHH#HH#  #DD#DDDMMMMMMMM#MH#  .##.Ds..sss..sM.##.  ....D.........D....'),
 }
@@ -38,9 +38,9 @@ COUPES.update({
  'H5a': T(9, HAUT+'..#DMMMHHMHHHH#..  ..#DMMHHMssHHH#..  ..#DMMHMspppHH#..  ..#DMMsppppsHH#..  ..#DM.......HH#..  ..#DM.......HH#..  .#DMM.......HHM#.  .#DM.........HM#.  ..#D#########M#..  ...#.........#...'),
  'H5b': T(9, HAUT+'..#DMMMMHHHHHH#..  ..#DMMssssMHHH#..  ..#DMspppppsHH#..  ..#DsppppppsHM#..  ..#D.........M#..  ..#D.........M#..  .#DD.........MM#.  .#DM#.......#HM#.  .#DM#########HM#.  .#DM#.......#HM#.  ..##.........##..'),
  'F5a': T(9, HAUT+'..#DMMHHHHHHHH#..  ..#DMMMHHHMsHH#..  ..#DMMHHMsppsH#..  .#DMMHMspppppHH#.  .#DMM........HH#.  .#DM.........HH#.  .#DMM.......MHM#.  ..#DM.......MM#..'),
- 'F5b': T(8, '.......####......  .....##HHHH#.....  ...##MMHHHHH##...  ..#DMMHHHHHHHH#..  .#DMMHHHMHHHHH#..  .#DDMMHMssHHHHH#.  ..#DMHMspppsHH#..  .#DMMsppppppsHH#.  .#DDM........HHM#  ..#DM.......HH#..  .#DMM.......MHH#.  .#DD.........HM#.  ..##.........##..'),
+ 'F5b': T(8, '.......####......  .....##HHHH#.....  ...##MMHHHHH##...  ..#DMMHHHHHHHH#..  .#DMMHHHMHHHHH#..  .#DDMMHMssHHHHH#.  ..#DMHMspppsHH#..  .#DMMsppppppsHH#.  .#DDM........HHM#  ..#DM.......HH##.  .#DMM.......MHH#.  .#DD.........HM#.  ..##.........##..'),
  'F1a': T(9, HAUT+'..#DMMMHHHHHHH#..  ..#DMMMMHHHHHH#..  ..#DDMMMMHHHHH#..  ..#DDMMMMMMMHH#..  .#DDs..sss..sHH#.  .#DM.........HH#.  .#DM.........HH#.  .#DM.........HH#.  .#DM#########HH#.  ..#D#.......#H#..  ...#.........#...'),
- 'F1b': T(9, HAUT+'..#DMMHHHHHHHH#..  ..#DMMHHHMsHHH#..  ..#DMMHMspppHH#..  ..#DDMspppppHH#..  ...D.........HH#.  ...D.........HH#.  ............MHH#.  ............MHH#.  ............MHH#.  ...........#MHH#.  ...........#MHH#.  ...........#MH#..  ............##...'),
+ 'F1b': T(9, HAUT+'..#DMMHHHHHHHH#..  ..#DMMHHHMMsHH#..  ..#DMMHMMspppH#..  ..#DDMMspppppM#..  ..#D.........HH#.  ...D........MHH#.  ............MHHH#  ...........#MHHH#  ...........#DMHH#  ...........#DMHH#  ...........#DMH#.  ............#M#..  .............#...'),
  'F4a': T(9, '.....#######.....  ...##MMMDHHH##...  ..#DMMMMDHHHHH#..  ..#DMMMDsDHHHH#..  ..#DMMDspsDHHH#..  ..#DMDspppsDHH#..  ..#DDspppppsHM#..  ..#D.........M#..  ..#D.........M#..  .#MD.........HH#.  .#DM.........MH#.  .#aa#########AA#.  .#MD#.......#HH#.  ..##.........##..'),
  'F4b': T(8, '....##.###.##....  ...#MH#MHH#HH#...  ..#DMMHDMHHDHH#..  ..#DDDDDDDDDMM#..  ..#DMMMDHHHHHH#..  ..#DMMDsDHHHHH#..  ..#DMDspppsDHH#..  ..#DDspppppsHM#..  ...D.........M...'),
  'H6a': T(10, '...##sqppppp##...  ..#sqpppppPPpp#..  ..#sqqppppPPPp#..  ..#ssqpppppPpp#..  ..#ssqqppppppp#..  ..#ssDDqqqDDpp#..  .#ss.........pp#.  .#ss.........pp#.  ...ssqqqpppppp...  ....sssqqqppp....'),
@@ -49,26 +49,24 @@ COUPES.update({
  'N2': T(9, HAUT+'..#DMMMHHHHHHH#..  ..#DsssssssssM#..  ...D.........M...  ...D.........M...  .................  .................  ..............##.  .............#HM#  .............#HM#  .............#AA#  .............#HM#  ..............##.'),
  'N3': T(9, '.....#######.....  ...##MMMDHHH##...  ..#DMMMMDHHHHH#..  ..#DMMMDDDHHHH#..  ..#DMMMsssHHHH#..  ..#DMMspppsHHH#..  ..#DMspppppsHM#..  ...DM.......HM...  ...D.........M...'),
  'N4': T(6, '.......######....  .....##MHHHHH#...  ....#MMHHHHHHH#..  ...#DMMHHHHHHH#..  ..##DMMMHHHHHM#..  ..#DDDMMMMMMMM#..  ..#DsssssssssM#..  ...D.........M...  ...D.........M...  ...D.........M...'),
- 'N5': T(8, '.....#######.....  ...##MHMHHMHH#...  ..#DMDHHDHHDHH#..  .#DMDMHDHHDHHDH#.  .#DMDMHDsDHDHDH#.  .#DMDMDspsDMDHH#.  .#DMDDspppsDDHH#.  .#DMDspppppsDHH#.  .#DM.........HH#.  .#DM.........HH#.  .#DM.........HH#.  .#D#.........#H#.  ..#...........#..'),
+ 'N5': T(8, '.....########....  ...##MHMHHMHH#...  ..#DMDHHDHHDHH#..  .#DMDMHDHHDHHDH#.  .#DMDMHDsDHDHDH#.  .#DMDMDspsDMDHH#.  .#DMDDspppsDDHH#.  .#DMDspppppsDHH#.  .#DM.........HH#.  .#DM.........HH#.  .#DM.........HH#.  .#D#.........#H#.  ..#...........#..'),
  'N6': T(6, '...###.......###...  ..#MMH#.....#HHH#..  ..#DMM#.....#HHH#..  ..#DDM#######HHM#..  ...###MHHHHHH###...  ...#DMMHHHHHHHH#...  ...#DMMMHHHHHHH#...  ...#DMMMMHHHHHH#...  ...#DDMMsssMHHH#...  ...#DMspppppsHM#...  ....D.........M....'),
- 'N7': T(9, '.....#######.....  ...##MHHHHHH##...  ..#iiMHHHHHHHH#..  ..#iiiMHHHHHHHH#.  ..#iiisMMHHHHHH#.  ..#iisppssMHHHH#.  ..#ispppppsMHHH#.  ...i.........HH#.  ...i.........HH#.  ............MHH#.  ............MHM#.  .............##..'),
+ 'N7': T(9, '.....#######.....  ...##MHHHHHH##...  ..#DMMHHHHHHHH#..  ..#iiDMHHHHHHHH#.  ..#iiisDMHHHHHH#.  ..#hispppDMHHHH#.  ..#hhspppppsMHH#.  ...h.........HH#.  ...h.........HH#.  ............MHH#.  ............MHM#.  .............##..'),
  'N8': T(9, '.....#######.....  ...##DMDHDHD##...  ..#DMDMDHDHDHD#..  ..#DMDMDHDHDHD#..  ..#DMDMDHDHDHD#..  ..#DsssssssssM#..  ...D.........M...  .................  .................  ..#D.........M#..  ..#M.........H#..  ..#D#########M#..  ...#.........#...'),
 })
 COUPES['epi'] = {**COUPES['court'], **T(6, '...........#.....  ..........#H#....  .........#HH#....  .....####HH##....')}
 COUPES['carre_frange'] = {**COUPES['carre'], **T(13, '.#DMMMMHHHHHHHH#.  .#DDMMMMHHHHHHH#.  .#DDDMMMMMMMHHH#.  .#DDs..sss..sHH#.')}
-FICHU = T(9, '.....#######.....  ...##aAAAAAA##...  ..#aaAAAAAAAAA#..  ..#aaaAAAAAAAA#..  ..#aaaaAAAAAAA#..  ..#aaMMMMHHHAA#..  ..#aMssssssHHA#..  ..#a.........A#..  ..#a.........A#..  ..#a.........A#..  ..#aa.......AA#..  ...#aa#####AA#...  .....#aaaAA#.....  ......#aA#.......  .......##........')
+FICHU = T(9, '.....#######.....  ...##aAAAAAA##...  ..#aaAAAAAAAAA#..  ..#baaAAAAAAAA#..  ..#baaaAAAAAaA#..  ..#baMMMMHHHaA#..  ..#aMssssssHHA#..  ..#b.........A#..  ..#b.........A#..  ..#a.........A#..  ..#ba.......aA#..  ...#ba#####aA#...  .....#abbaA#.....  ......#aA#.......  .......##........')
 BARBES = {
  'courte': T(17, '...D.........M...  ...DMMMpppHHHM...  ....DMMMMHHHH....'),
- 'pleine': T(17, '...DM.......HM...  ...DMMMMMHHHHM...  ...#DMMMMHHHH#...  ...##DMMMHHH##...  .....#######.....'),
- 'tressee': T(17, '...DM.......HM...  ...DMMMMMHHHHM...  ...#DMMMMHHHH#...  ...##DMMMHHH##...  .....#DMMHH#.....  .....#DDMHH#.....  ......#aAA#......  ......#DMH#......  .......###.......'),
+ 'pleine': T(16, '...D.........M...  ...DM.......HM...  ...DMMDMMMMHHM...  ....DMMsssHHH....  ....#DMMMHHH#....  .....#DMMHM#.....  ......#####......'),
  'moustache': T(18, '....DMMMsHHHM....'),
  'bouc': T(18, '.......DMH.......  .......DMH.......  ....###DMH###....  .......###.......'),
- 'longue': T(17, '...DM.......HM...  ...DMMMMMHHHHM...  ...#DMMMMHHHH#...  ...#DMMMMHHHH#...  ....#DMMHHHH#....  ....#DMMMHHH#....  .....#DMMHH#.....  .....#DDMHH#.....  ......#DMH#......  .......###.......'),
 }
 OBJETS = {
  'bandeau': T(13, '..#aaaaAAAAAAA##.  ..#aaaaaaaaaaaAA#  ..............#aA#  ...............#.'.replace('..............#aA#', '..............#A#').replace('  ...............#.', '  ...............#.')),
  'cache-œil': T(15, '...KKKKKKKKKKK...  ....KKKK.........  ....KKKK.........  .....KK..........'), 'boucles d\'oreilles': T(17, '..G...........G..  ..g...........g..'),
- 'lunettes': T(15, '....gggg.gggg....  ....g..ggg..g....  ....g..g.g..g....  ....gggg.gggg....'), 'cicatrice': T(14, '............r....  ...........r.....  .................  .................  ..........r......  .........r.......'),
+ 'lunettes': T(15, '.....gL...gL.....  ....g..gLg..L....  ....e..g.e..g....  .....eg...eg.....'), 'cicatrice': T(14, '............r....  ...........r.....  .................  .................  ..........r......  .........r.......'),
  'fleur': T(9, '............F....  ...........FGF...  ............F....'), 'fichu': FICHU,
  'peinture': T(18, '....aaa...AAA....  .....a.....A.....'), 'ruban': T(8, '.........##.##...  ........#AA#AA#..  ........#aAaAA#..  .........##.##...'),
  'rousseur': T(18, '.....r.r..r.r....'),
@@ -76,7 +74,7 @@ OBJETS = {
 BARBES.update({
  'B4a': T(18, '.......MHH.......  .....DMMDHHH.....'), 'B4b': T(18, '......DMHHM......  ....DMM...HHM....  ....DM#####HM....  ....#D#...#M#....'),
  'B5a': T(19, '......DMMHH......  ......#DMH#......  .......###.......'), 'B5b': T(18, '......DMHHM......  .......DMH.......  ......#DMH#......  .......#M#.......  ........#........'),
- 'favoris': T(16, '...DM.......HM...  ...DM.......HM...  ...DMM.....HHM...  ....DM.....HM....'), 'trois jours': T(17, '...i.........h...  ...iiihssshhhh...  ....iiihhhhhh....'),
+ 'favoris': T(16, '...DM.......HM...  ...DM.......HM...  ...DMi.....hHM...  ....Di.....hM....'), 'trois jours': T(17, '...z.........y...  ...zzy.yyy.yyy...  ....zyypspyyy....'),
 })
 OBJETS.update({
  'A9a': T(16, '...aa..aaA..AA...  ...aa..aaA..AA...'), 'A9b': T(18, '....a.a...A.A....  ....a.a...A.A....'), 'A9c': T(13, '.....aA..........  .....aA..........  .....aA..........  .................  .................  .....aA..........  .....aA..........'),
@@ -93,6 +91,7 @@ def tete(coupe, poil='brun', peau='claire', barbe=None, objets=(), accent=ROUGE,
     m = {'#': (0, 0, 0, 255), 'K': hx('1a161e'), 'H': h[0], 'M': h[1], 'D': h[2], 'p': a[0], 's': a[2], 'W': hx('ffffff'), 'x': hx('c8c4bc'), 'B': hx(YEUX[yeux]), 'A': hx(accent.split()[0]), 'a': hx(accent.split()[1]),
          'G': hx('ffdc30'), 'g': hx('c88410'), 'F': hx('ff7aa8'), 'r': hx('c4583c')}
     mix = lambda a, b, f: tuple(round(a[i]*(1-f)+b[i]*f) for i in range(3))+(255,)
+    m.update({'g': hx('c88410'), 'L': hx('ffd050'), 'e': hx('8a5408'), 'b': mix(m['a'], (0, 0, 0), .32), 'y': mix(a[0], h[2], .26), 'z': mix(a[0], h[2], .4)})
     m['P'], m['q'], m['h'], m['i'] = mix(a[0], hx('ffe0b8'), .22 if peau in ('foncée', 'mate') else .5), mix(a[0], a[2], .5), mix(a[0], h[2], .4), mix(a[0], h[2], .6)      # P reflet, q demi-ombre, h i cheveux rasés
     for y in range(21):
         for x in range(32):

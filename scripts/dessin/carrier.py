@@ -1,6 +1,6 @@
 """Le coup de pioche : on tape X fois (le jeu dira combien), les veines s'ouvrent de l'entaille au plus loin, et au dernier coup la bosse dégringole, chaque pierre à son tour.
 Le carrier fait le coup de hache tel quel (`bucheron.py`), rien n'est dessiné pour lui. La bosse est un assemblage de vraies pierres (`rochers.py`) : ce qui tombe est ce qu'on voyait. Une pierre glisse,
-bascule, tombe et s'arrête à plat, redessinée en volume à chaque image ; la poussière sort de dessous, derrière les pierres, et ne cache jamais rien.
+bascule, tombe et s'arrête à plat, redessinée en volume à chaque image, en aplats et en traits nets (rien ne grouille) ; la poussière sort de dessous, derrière les pierres, et ne cache jamais rien.
 `python3 scripts/dessin/carrier.py` → art/patrons/coup-de-pioche.gif ; `… carrier.py lent` → coup-de-pioche-lent.gif ; `… carrier.py cycle` → rochers-morceaux.png ; `… carrier.py verifie` : aucune pierre n'entre dans une autre"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
@@ -77,7 +77,7 @@ SCENE = ((lambda: bloc(0, -20, 60, 28, 46, 303, .1, .88, irr=.6), 1, 0, ('carrie
 @functools.lru_cache(None)
 def hote(n):
     """le rocher sans sa bosse, et l'endroit de celle-ci"""
-    f, s, g, _, _ = SCENE[n]; b, ici = R.miner(f(), s, g); return R.rocher([b], 33+n, taille=TAILLE), ici
+    f, s, g, _, _ = SCENE[n]; b = f(); return R.rocher([b], 33+n, taille=TAILLE), R.miner(b, s)
 def duree(n): return coups(SCENE[n][4])[-1]+REPOS+34
 def etape(im, n, x, y, t, qui=True):
     """le rocher n de la scène, le pied en (x, y), à l'instant t, et celui qui le frappe"""

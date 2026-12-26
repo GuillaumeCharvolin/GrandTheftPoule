@@ -122,7 +122,8 @@ VARIANTES.update({
   ('c', 'carré tissé', dict(N='hhhhhhh haaaaah haYaYah haaaaah hhhhhhh ccccccc hhhhhhh hhhhhhh', E='hhhhhhh hhhhhhh hhhhhhh hhhtttt hhhtttt ccccccc hhhaaaa hhhaaaa', O='hhhhaaa hhhhaaa hhhhaaa hhhhhhh hhhhhhh ccccccc hhhhhhh hhhhhhh'))],
 })
 RETENUES = {'fermier': 2, 'berger': 0, 'meunier': 0, 'journalier': 6, 'mineur': 0, 'carrier': 0, 'bûcheron': 2, 'pêcheur': 0,
-            'tavernier': 0, 'marchand': 1, 'outilleur': 0, 'armurier': 1, 'tisserand': 0, 'herboriste': 1}       # ses choix de dos (26/12)
+            'tavernier': 0, 'marchand': 1, 'outilleur': 0, 'armurier': 1, 'tisserand': 0, 'herboriste': 1,
+            'roi': 2, 'intendant': 1, 'capitaine': 2, 'chevalier': 0, 'bandit': 1, 'chef de bande': 1}       # ses choix de dos (26/12)
 def droite(v, m): return 0 if v == 'S' else 1 if v == 'N' or not m else 0      # quelle jambe est la droite du personnage
 def gauche(v, m, cote): return {'S': cote == 1, 'N': cote == 0, 'SE': (cote == 1) != m, 'E': m, 'NE': (cote == 0) != m}[v]      # est-ce son bras gauche ?
 def membre(metier, z, v, m, rang=0):
@@ -168,7 +169,7 @@ def face(metier):
         import equipement as Q
         FACES[metier] = {Q.cle(z): g[p] for p, z in q.items()}, {(x, y-L.DERNIER['yt']): c for (x, y), c in g.items() if (x, y) not in q}, Q.cle
     return FACES[metier]
-def habille(metier, variante, royaume, dir, pas=0, marche=None, tete=None):
+def habille(metier, variante, royaume, dir, pas=0, marche=None, tete=None, sur=None):      # sur : ce qu'on pose sur la tenue avant la tête (protections.py)
     tete = tete or {'coupe': 'H1'}; L.rendu('A'); im = L.perso('2', dir, pas, marche, nu=True); p = im.load(); D = L.DERNIER; q, v, m, yt, place = dict(D['q']), D['v'], D['m'], D['yt'], D['tete']; t, extra, cle = face(metier)
     L.rendu('A'); V = VARIANTES[metier][variante][2]
     G = {k: [hx(c) for c in s.split()] for k, s in {**T.M, 'h': ROYAUME[royaume], 'a': ACCENT[royaume]+' '+ACCENT[royaume].split()[1]}.items()}; G['m'] = MAINS[tete.get('peau', 'claire')]
@@ -229,6 +230,7 @@ def habille(metier, variante, royaume, dir, pas=0, marche=None, tete=None):
                         if vide(w): p[w] = N             # ce qui pend garde son trait noir
     for x, y in [(x, y) for y in range(yt, yt+10) for x in range(6, 27) if vide((x, y)) and not any(vide(c) for c in autour(x, y))]: p[x, y] = N      # pas de trou d'un pixel entre la main et la hanche
     for x, y in [(x, y) for y in range(yt+7, yt+12) for x in range(6, 27) if p[x, y] == N and all(p[c][3] and p[c] != N for c in autour(x, y))]: p[x, y] = p[x, y-1]      # un point noir seul au milieu du tissu
+    if sur: sur(im, q, v, m, yt)
     return R.peindre(im, dir, place=place, **tete)
 def marche(nom, lignes, Z=6):
     """les tenues qui marchent, dans les 8 directions (une image animée)"""

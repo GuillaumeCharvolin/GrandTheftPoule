@@ -138,11 +138,52 @@ def barque(t):
         colle(im, hx_, hy_, main(q)); colle(im, haut[0], haut[1], main(q))
         bout = (round(hx_+math.sin(math.radians(-an))*24), y-1); 5 <= c < 15 and PE.rond(im, *bout, 3+(c % 4)); PE.gouttes(im, bout[0], y-3, c-5, 7, 1.5, t//COUPS); PE.gouttes(im, bout[0]-2, y-3, c-14, 6, 1.7, 4+t//COUPS)
     return im.crop((m, m, m+w, m+h))
+# ─── la veillée ───
+RONDIN = gam('2c1a10 5a3418 7e4c24 a46c38 cc9858'); FX, FY, CX = 136, 116, 80
+@functools.lru_cache(None)
+def camp():
+    s = Lieu(17, 13, 'noire'); s.zone('herbe', [(1.5, 1), (15.5, .6), (17, 5), (16, 11.6), (9, 12.6), (1.6, 11.8), (.4, 6)]); s.arbres(('8A', 14, 58), ('8F', 258, 54), ('8E', 8, 128), ('8B', 266, 142)); s.bat('tente', 56, 66); s.bat('tente', 216, 62)
+    bois = lambda x0, x1, y: (lambda I: I.alpha_composite(M.rends([M.rondin(x0, x1, y-4, 4, 4.4, RONDIN, 'bois', g=1)], (I.width, I.height, 0, 0)), (0, 0)))
+    for x, y in ((CX-5, FY+2), (189, FY+2)): s.fais(y-3, lambda I, x, y: I.alpha_composite(M.rends(M.souche(x, y+1, 8, 8), (I.width, I.height, 0, 0)), (0, 0)), x, y)
+    s.mets(FY-25, bois(100, 172, FY-25)); s.mets(FY+38, bois(108, 164, FY+38)); s.mets(FY, lambda I: M.feu(I, FX, FY)); return s
+BROCHE = {k: M.grille(('.kkk..kkk..kkk.......', 'kaaakkaaakkaaak.....k' if k else 'kbbbkkbbbkkbbbk.....k', 'kbbbwkbbbwkbbbwwwwwww' if k else 'kaaawkaaawkaaawwwwwww', 'kccckkccckkccck.....k', '.kkk..kkk..kkk.......'), dict(a=gam('f0a860')[0], b=gam('b8683c')[0], c=gam('7c3c24')[0], w=gam('d8b070')[0])) for k in (0, 1)}
+def chope(im, x, y, qui, s, pose, d=0, e=0):
+    a, z, vide = {'genou': (10, 5, 0), 'boit': (10, 9, 0), 'haut': (10, 20, 0), 'sec': (12, 14, 1), 'vide': (10, 5, 2)}[pose]; o = (M.CHOPE, M.CHOPE_PENCHEE, M.CHOPE_VIDE)[vide]; X, Y = x+s*(a+e), y-z+d; r = -s if e else s      # e : de profil ; l'anse est de son côté, et sa main avec
+    colle(im, X, Y, {(r*p, q): c for (p, q), c in o.items()}); m, n = (0, -4) if vide == 1 else (3, -4); colle(im, X+(m if r > 0 else -m-1), Y+n, main(qui))
+TRINQUE = 196
+def veillee(t):
+    """le soir au camp : le chef raconte (la poule aux œufs d'or), on boit à petites gorgées, un autre tourne sa brochette ; boum, on trinque tous ensemble, cul sec"""
+    s = camp(); im = SO.terrain(np.array(s.carte)).copy(); L = list(s.L); chef, a, b, c, d = Q('renaud_brisebois'), Q('mordrec_sombrelame'), Q('bertrade_houx'), Q('fulk_ronce'), Q('odilon_fourre'); u = t-TRINQUE
+    def boit(k):      # deux fois trois petites gorgées, puis tous ensemble
+        v = (t-k) % 88
+        if u < -12+k//9: return ('boit', (v//5) % 2) if 14 <= v < 44 and t < TRINQUE-30 else ('genou', 0)
+        return ('haut', 5) if u < -2 else ('haut', -3) if u < 6 else ('haut', 0) if u < 12 else ('sec', (u//5) % 2) if u < 40 else ('vide', 1 if u < 42 else 0)
+    def assis(x, y, qui, vue, sens, k): 
+        def f(I):
+            h = 1 if -2 <= u < 4 else 0; p, j = boit(k); G.assis(I, x, y, qui, 'N', 6+h) if vue == 'N' else (ombre(I, x, y), G.siege(I, x, y-h, qui, vue, b=5)); chope(I, x, y-(5 if vue == 'N' else 0), qui, sens, p, j)      # de dos, le rondin est sous lui
+        return f
+    L += [(FY-21, 90, assis(114, FY-21, a, 'S', -1, 6)), (FY-21, 91, assis(160, FY-21, b, 'S', 1, 30)), (FY+39, 90, assis(FX-4, FY+38, d, 'N', 1, 18))]
+    def raconte(I):      # sa main libre ponctue ce qu'il dit, à petits coups ; l'autre tient sa chope
+        ombre(I, CX, FY+2); G.siege(I, CX, FY+2-(1 if -2 <= u < 4 else 0), chef, 'E', b=5); p, j = boit(0) if u >= -12 else ('genou', 0); chope(I, CX, FY+2, chef, 1, p, j, 2)
+        if 10 <= t < TRINQUE-24: colle(I, CX+13, FY-17-(0, 2, 0, 0, 3, 0, 0, 0)[(t//5) % 8], main(chef))
+    def grille_(I):      # il tourne sa brochette au-dessus du feu ; il la goûte, trois petits coups de dent
+        x, y = 184, FY+2; ombre(I, x, y); G.siege(I, x, y-(1 if -2 <= u < 4 else 0), c, 'O', b=5); g = va(t, 118, 126)-va(t, 158, 166)
+        if u >= -12: p, j = boit(12); chope(I, x, y, c, -1, p, j, 2); return
+        X, Y = round(x-32+g*12), round(y-14+g*2); colle(I, X, Y+(1 if 130 <= t < 156 and (t//4) % 2 else 0), BROCHE[(t//18) % 2]); colle(I, X+10, Y, main(c))
+        for e in (131, 139, 147): G.eclats(I, x-13, y-12, y, t-e, 4, .6, e, gam('f0a860 b8683c d8b070'))
+    L += [(FY+2, 90, raconte), (FY+2, 91, grille_)]; [f(im) for _, _, f in sorted(L, key=lambda q: q[:2])]
+    for x, y, k in ((114-10, FY-21, 0), (160+10, FY-21, 1), (CX+12, FY+2, 2), (184-12, FY+2, 3), (FX+6, FY+34, 4)): G.eclats(im, x, y-28, y, u+2, 9, .9, k, (M.MOUSSE[3], M.MOUSSE[2], M.MOUSSE[4]))
+    import nuit as NU, ecran as EC
+    im = NU.nuit(im, [(FX, FY-10, 118)], .95, lueur=False).convert('RGBA')
+    if 14 <= t < TRINQUE-26: EC.bulle(im, CX, FY-27, '', poule_())
+    return im.crop((0, 14, 272, 182))
+@functools.lru_cache(None)
+def poule_(): p = M.POULE['nid']; x0, y0 = min(a for a, _ in p), min(b for _, b in p); i = Image.new('RGBA', (max(a for a, _ in p)-x0+1, max(b for _, b in p)-y0+1)); [i.putpixel((a-x0, b-y0), tuple(q)) for (a, b), q in p.items()]; return i
 @functools.lru_cache(None)
 def eau_(w, h): return PE.eau(w, h, 4)
 @functools.lru_cache(None)
 def coque_(): return FL.barque(1, var=0)
-SCENES = {'embuscade': (embuscade, 306), 'part': (part, 196), 'mariage': (mariage, 200), 'barque': (barque, 0)}
+SCENES = {'embuscade': (embuscade, 306), 'part': (part, 196), 'mariage': (mariage, 200), 'barque': (barque, 0), 'veillee': (veillee, 270)}
 def duree(nom): return SCENES[nom][1] or COUPS*3+12+PE.duree(3)
 def tout(noms, K=3):
     for nom in noms: f = SCENES[nom][0]; O.gif(nom+'.gif', [(lambda a: a.resize((a.width*K, a.height*K), 0))(f(t)) for t in range(duree(nom))], 50)

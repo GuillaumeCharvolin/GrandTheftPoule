@@ -1,0 +1,139 @@
+"""Des meubles et des pièces en volume, comme les rochers (`rochers.py`) : on décrit des formes (pavés, rondins, tonneaux, blocs taillés), la lumière, les ombres portées, le fil du bois et les traits noirs se calculent.
+À l'écran : x = X, y = Y - Z. La lumière vient d'en haut à droite ; l'ombre part à gauche et vers nous. Cinq tons par matière, des aplats, aucun dégradé.
+Une forme = un dictionnaire : sa géométrie, sa matière `m` (cinq tons), son grain `t`, son groupe `g` (deux groupes sont séparés par un trait noir, un même groupe par un simple creux)."""
+import sys; sys.dont_write_bytecode = True
+import functools, itertools, math, os, random
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+from PIL import Image
+import rochers as R_
+from arbres import N, gam
+CHENE = gam('452811 754620 a46a32 c8904c e6ba76'); FONCE = gam('1e130c 382214 54351f 70492c 8e6440'); SOL = gam('4a3020 654429 7c5636 8f6743 a87c52'); PIERRE = gam('2c2a2c 4a4648 6c6664 8e867e b2a898'); BRIQUE = gam('3c1610 662a1a 8c4428 ae6238 cc8650')
+CREPI = gam('8a6a40 ac8a58 c8a870 dabe88 ead4a4'); FER = gam('222c3e 40526e 7088a4 b0c4d8 f4fafc'); NOIR = gam('101218 20242e 363c4a 545c6c 808898'); OR = gam('6a3a00 a86200 f0a010 ffd850 fff6c0'); CUIR = gam('2a1408 4a2412 6e381c 985830 bc7e4c'); TOILE = gam('5e4c30 82704a a69268 c6b48a e2d4ae'); VERT = gam('0a2c12 125024 1c7434 3a9a4c 74c474'); CENDRE = gam('141216 221e22 363034 4e464a 6a6064'); EAU = gam('123a5c 1f5682 3a7ca8 78b4d4 d4f0f8')
+LUM = np.array((.5, .3, .81)); OMB_HAUT = np.array((.5, -.36, .79)); OMB_FACE = np.array((.3, .55, .78)); SEUILS = (.05, .36, .63, .835)
+# ─── les formes ───
+def pave(x0, x1, y0, y1, z0, z1, m, t='bois', g=0, **k): return dict(f='pave', x0=x0, x1=x1, y0=y0, y1=y1, z0=z0, z1=z1, m=m, t=t, g=g, **k)
+def rondin(x0, x1, y, z, r, m, t='bois', g=0, ry=None, bas=-99, **k): return dict(f='rondin', x0=x0, x1=x1, y=y, z=z, r=r, ry=ry or r, bas=bas, m=m, t=t, g=g, **k)      # couché de gauche à droite
+def buche(x, z, r, y0, y1, m, g=0, **k): return dict(f='buche', x=x, z=z, r=r, y0=y0, y1=y1, m=m, t='cernes', g=g, **k)      # couchée vers nous : on voit le bout
+def tour(x, y, z0, z1, profil, m, t='douves', g=0, k_=.62, **k): return dict(f='tour', x=x, y=y, z0=z0, z1=z1, p=profil, k=k_, m=m, t=t, g=g, **k)      # un tonneau, un seau, un pot : le rayon selon la hauteur
+def taille(plans, m, t='pierre', g=0, axe=(1, 0, 0), **k): return dict(f='taille', p=plans, m=m, t=t, g=g, axe=np.array(axe, float), **k)      # n'importe quel bloc convexe
+def penche(c, dims, rx=0, ry=0, rz=0, **k):
+    """un pavé tourné : son centre, ses dimensions, ses angles"""
+    a, b, c_ = map(math.radians, (rx, ry, rz)); X = np.array(((1, 0, 0), (0, math.cos(a), -math.sin(a)), (0, math.sin(a), math.cos(a)))); Y = np.array(((math.cos(b), 0, math.sin(b)), (0, 1, 0), (-math.sin(b), 0, math.cos(b)))); Z = np.array(((math.cos(c_), -math.sin(c_), 0), (math.sin(c_), math.cos(c_), 0), (0, 0, 1))); M = Z @ Y @ X; c = np.array(c, float)
+    return taille([(*(s*M[:, i]), float(s*M[:, i] @ c+dims[i]/2)) for i in range(3) for s in (1, -1)], axe=M[:, int(np.argmax(dims))], **k)
+def roc(x, y, w, p, h, g, z=0, m=PIERRE, t='pierre', gr=0, **k): return taille([*map(tuple, R_.bloc(x, y, w, p, h, g, z=z)['p']), (0, 0, -1, -z)], m, t, gr, **k)      # un caillou de `rochers.py`, posé à la hauteur z
+def boite(q):
+    """la boîte qui contient la forme (x0, x1, y0, y1, z0, z1) : on ne calcule que là"""
+    if 'bb' in q: return q['bb']
+    f = q['f']
+    if f == 'pave': b = tuple(q[k] for k in ('x0', 'x1', 'y0', 'y1', 'z0', 'z1'))
+    elif f == 'rondin': b = q['x0'], q['x1'], q['y']-q['ry'], q['y']+q['ry'], q['z']-q['r'], q['z']+q['r']
+    elif f == 'buche': b = q['x']-q['r'], q['x']+q['r'], q['y0'], q['y1'], q['z']-q['r'], q['z']+q['r']
+    elif f == 'tour': r = max(e for _, e in q['p']); b = q['x']-r, q['x']+r, q['y']-r*q['k'], q['y']+r*q['k'], q['z0'], q['z1']
+    else:
+        P = np.array(q['p'], float); T = np.array(list(itertools.combinations(range(len(P)), 3))); M = P[T][..., :3]; ok = np.abs(np.linalg.det(M)) > 1e-6; V = np.linalg.solve(M[ok], P[T[ok]][..., 3:])[..., 0]; V = V[(V @ P[:, :3].T <= P[:, 3]+1e-6).all(1)]; b = tuple(v for a, c in zip(V.min(0), V.max(0)) for v in (a, c))
+    q['bb'] = b; return b
+def dedans(q, X, Y, Z):
+    f = q['f']
+    if f == 'pave': return (X >= q['x0']) & (X < q['x1']) & (Y >= q['y0']) & (Y < q['y1']) & (Z >= q['z0']) & (Z < q['z1'])
+    if f == 'rondin': return (X >= q['x0']) & (X < q['x1']) & (((Y-q['y'])/q['ry'])**2+((Z-q['z'])/q['r'])**2 < 1) & (Z > q['bas'])
+    if f == 'buche': return (Y >= q['y0']) & (Y < q['y1']) & ((X-q['x'])**2+(Z-q['z'])**2 < q['r']**2)
+    if f == 'tour': r = np.interp(Z, *zip(*q['p'])); return (Z >= q['z0']) & (Z < q['z1']) & ((X-q['x'])**2+((Y-q['y'])/q['k'])**2 < r*r)
+    return np.all([a*X+b*Y+c*Z <= d for a, b, c, d in q['p']], 0)
+def surface(q, sx, sy):
+    """là où le regard touche la forme : la hauteur (-1e9 : à côté) et la normale"""
+    f = q['f']; n = np.zeros(sx.shape+(3,)); V = -1e9
+    if f == 'pave':
+        z = np.minimum(q['z1'], q['y1']-sy); ok = (sx >= q['x0']) & (sx < q['x1']) & (z >= np.maximum(q['z0'], q['y0']-sy)); n[..., 2] = q['z1'] <= q['y1']-sy; n[..., 1] = 1-n[..., 2]; return np.where(ok, z, V), n
+    if f == 'buche':
+        h = np.sqrt(np.maximum(0, q['r']**2-(sx-q['x'])**2)); dans = np.abs(sx-q['x']) < q['r']; z = np.minimum(q['z']+h, q['y1']-sy); bout = q['y1']-sy < q['z']+h; ok = dans & (z >= np.maximum(q['z']-h, q['y0']-sy)); n[..., 0] = np.where(bout, 0, (sx-q['x'])/q['r']); n[..., 2] = np.where(bout, 0, h/q['r']); n[..., 1] = bout; return np.where(ok, z, V), n
+    if f == 'taille':
+        lo, hi, _, fa, ok = R_.coupe(q['p'], sx, sy); n = np.array(q['p'])[fa][..., :3]; return np.where(ok, hi, V), n
+    haut = q['z']+q['r'] if f == 'rondin' else q['z1']; bas = max(q['bas'], q['z']-q['r']) if f == 'rondin' else q['z0']; z = np.full(sx.shape, V)
+    for h in np.arange(haut-.01, bas, -.25): m = (z == V) & dedans(q, sx, sy+h, h); z[m] = h
+    Y = sy+z
+    if f == 'rondin': n[..., 1], n[..., 2] = (Y-q['y'])/q['ry']**2, (z-q['z'])/q['r']**2
+    else:
+        r = np.interp(z, *zip(*q['p'])); d = (np.interp(z+.6, *zip(*q['p']))-np.interp(z-.6, *zip(*q['p'])))/1.2; n[..., 0], n[..., 1], n[..., 2] = (sx-q['x']), (Y-q['y'])/q['k'], -d*r; dessus = z > q['z1']-.3; n[dessus] = (0, 0, 1)
+    l = np.linalg.norm(n, axis=-1, keepdims=True); return z, n/np.where(l == 0, 1, l)
+# ─── les grains : combien de tons en plus ou en moins ───
+@functools.lru_cache(None)
+def fil(g):
+    """le fil du bois : des traits courts, plus sombres, quelques-uns plus clairs"""
+    r = random.Random(g); a = np.zeros((128, 512), int)
+    for v in range(128):
+        u = r.randrange(18)
+        while u < 512:
+            l = r.randint(4, 14)
+            if r.random() < .5 and not (v and (a[v-1, u:u+l] != 0).any()): a[v, u:u+l] = -1 if r.random() < .7 else 1
+            u += l+r.randint(6, 26)
+    return a
+@functools.lru_cache(None)
+def hasard(g): return np.random.RandomState(g).rand(97, 97)
+def bois(u, v, g, lame=0, long=0, joint=None):
+    """u : le long du fil ; lame : la largeur d'une planche ; long : leur longueur (0 : d'un seul morceau)"""
+    d = fil(g % 9)[np.floor(v).astype(int) % 128, np.floor(u+g*37).astype(int) % 512]; creux = np.zeros(u.shape, bool)
+    if lame:
+        k = np.floor(v/lame).astype(int); creux |= np.floor(v).astype(int) % lame == 0; q = np.zeros(u.shape, int)
+        if long: dec = (hasard(g)[k % 97, 3]*long).astype(int); q = np.floor((u+dec)/long).astype(int); creux |= np.floor(u+dec).astype(int) % long == 0
+        if long: h = hasard(g+5)[k % 97, q % 97]; d = np.where(hasard(g+6)[(np.floor(v).astype(int)) % 97, q % 97] < .3, d, 0)+np.where(h < .17, -1, np.where(h > .8, 1, 0)); f = np.floor(u+dec).astype(int) % long; w = np.floor(v).astype(int) % lame; d = np.where((w == 1) & (d < 1) & (h > .17), d+1, d); creux |= ((f == 3) | (f == long-3)) & (w == lame//2)
+    return d, creux
+def maconnerie(u, v, g, h=9, l=17):
+    """des pierres inégales, en rangs ; un joint, un filet clair en haut à droite de chacune, des taches"""
+    k = np.floor(v/h).astype(int); H = hasard(g); dec = (H[k % 97, 1]*l).astype(int); L = l; a = u+dec+(k % 2)*l//2; q = np.floor(a/L).astype(int); coupe_ = (H[k % 97, q % 97] < .3); fu = np.floor(a).astype(int) % L; fv = np.floor(v).astype(int) % h
+    creux = (fu == 0) | (fv == 0) | (coupe_ & (fu == L//2)); t = H[(k+11) % 97, (q*2+(coupe_ & (fu > L//2))) % 97]; d = np.where(t < .3, -1, np.where(t > .85, 1, 0)).astype(int); d += ((fv == h-1) & (fu > 2)) | (((fu == L-1) | (coupe_ & (fu == L//2-1))) & (fv > 2)); return d, creux
+def grain(q, X, Y, Z, n, g):
+    t = q['t']; haut = n[..., 2] > .5; face = ~haut; k = dict(lame=q.get('lame', 0), long=q.get('long', 0)); zero = np.zeros(X.shape, int), np.zeros(X.shape, bool)
+    if q['f'] == 'taille' and t == 'bois': a = q['axe']; u = X*a[0]+Y*a[1]+Z*a[2]; w = np.where(abs(a[0]) > .8, np.where(haut, Y, Z), X); return bois(u, w, g, **k)
+    if t == 'bois':
+        axe = q.get('axe', 'x')
+        if axe == 'x': return bois(X, np.where(haut, Y-(q.get('y0', 0)), Z-(q.get('z0', 0)))+.01 if q['f'] == 'pave' else np.arctan2(Z-q['z'], Y-q['y'])*q['r'], g, **k)
+        return bois(np.where(haut, Y, Z), X-q.get('x0', 0)+.01, g, **k)
+    if t == 'douves':
+        a = np.degrees(np.arctan2((Y-q['y'])/q['k'], X-q['x'])); s = np.floor((a+360)/q.get('pas', 24)).astype(int); d, _ = bois(Z, a*.5+90, g); creux = np.zeros(X.shape, bool); dr = np.zeros(X.shape, bool); dr[:, 1:] = s[:, 1:] != s[:, :-1]; creux |= dr & face
+        if q.get('fond'): R = np.sqrt((X-q['x'])**2+((Y-q['y'])/q['k'])**2); d = np.where(haut, 0, d)
+        else: d2, c2 = bois(X, Y-q['y']+50, g, 4); d = np.where(haut, d2, d); creux |= haut & c2
+        return d, creux
+    if t == 'cernes':
+        R = np.hypot(X-q['x'], Z-q['z']); bout = n[..., 1] > .5; a = np.arctan2(Z-q['z'], X-q['x']); e = R+np.sin(a*3+g)*.35; d, _ = bois(Y, (X-q['x'])*1.3+30, g); r = q['r']; anneau = (np.abs(e-r*.42) < .55) | (np.abs(e-r*.08) < .5)
+        return np.where(bout, np.where(R > r-1.4, -1, np.where(anneau, 1, np.where(a > .2, 3, 2))), d), np.zeros(X.shape, bool)
+    if t == 'pierre': C = R_.cellules(g+3, X.shape[1], X.shape[0], 9)+R_.cellules(g+4, X.shape[1], X.shape[0], 5)*.5; return np.where(C > .95, 1, np.where(C < -.95, -1, 0)), zero[1]
+    if t == 'maconne': d, c = maconnerie(X-q.get('x0', 0), np.where(haut, Y, Z), g, q.get('h', 9), q.get('l', 17)); C = R_.cellules(g+3, X.shape[1], X.shape[0], 8); return d+np.where(C > 1.05, 1, np.where(C < -1.05, -1, 0)), c
+    if t == 'crepi': C = R_.cellules(g+3, X.shape[1], X.shape[0], 16, .5)+R_.cellules(g+4, X.shape[1], X.shape[0], 7, .5)*.5; return np.where(C > 1.05, 1, np.where(C < -1.05, -1, 0)), zero[1]
+    if t == 'vitre': C = np.floor(X*.8+Z+g*3).astype(int) % 26; return np.where(C < 5, 2, np.where((C > 7) & (C < 10), 2, 0)), zero[1]      # deux reflets en biais
+    if t == 'fer': C = np.floor((X+Y*2+Z+g*7)).astype(int) % 23; return np.where(C == 0, 1, 0)*haut, zero[1]
+    return zero
+# ─── le dessin ───
+def solide(formes, taille_=(64, 64, 32, 48), ombres=True, plat=(), graine=1, carte=False):
+    """l'image des formes (carte : et quelle forme est à chaque pixel) ; plat : les groupes sur lesquels on marche, ou un mur (les autres y posent leur trait noir et leur ombre, eux n'en ont pas) ; seuls, les objets rendent aussi leur contour"""
+    w, h, cx, sol = taille_; Xs, Ys = np.meshgrid(np.arange(w), np.arange(h)); sx, sy = Xs-cx+.5, Ys-sol+.5; Z = np.full((h, w), -1e8); I = np.full((h, w), -1); NO = np.zeros((h, w, 3))
+    for k, q in enumerate(formes):
+        x0, x1, y0, y1, z0, z1 = boite(q); c = (slice(max(0, int(y0-z1+sol)-1), max(0, int(y1-z0+sol)+2)), slice(max(0, int(x0+cx)-1), max(0, int(x1+cx)+2)))
+        if not sx[c].size: continue
+        z, n = surface(q, sx[c], sy[c]); m = z > Z[c]+1e-3; Z[c][m] = z[m]; I[c][m] = k; NO[c][m] = n[m]
+    plein = I >= 0; P = np.stack((sx, sy+Z, Z), -1); G = np.array([q['g'] if isinstance(q['g'], int) else 0 for q in formes]+[-1])[I]; lum = NO @ LUM; T = np.digitize(lum, SEUILS); creux = np.zeros((h, w), bool); dt = np.array([0 if callable(q.get('dt', 0)) else q.get('dt', 0) for q in formes]+[0])[I]; T = T+dt
+    dec = lambda a, dx, dy, v: np.pad(a, 1, constant_values=v)[1+dy:1+dy+h, 1+dx:1+dx+w]
+    for k, q in enumerate(formes):
+        m = I == k
+        if not m.any(): continue
+        ys, xs = np.nonzero(m); a, b, c, e = ys.min(), ys.max()+1, xs.min(), xs.max()+1; d, cr = grain(q, P[a:b, c:e, 0], P[a:b, c:e, 1], P[a:b, c:e, 2], NO[a:b, c:e], q.get('graine', graine+k)); mm = m[a:b, c:e]; d = d+q['dt'](P[a:b, c:e, 0], P[a:b, c:e, 1]) if callable(q.get('dt')) else d; T[a:b, c:e] += (np.asarray(d)*mm).astype(int); creux[a:b, c:e] |= cr & mm
+    T = np.clip(T, 0, 4)
+    if ombres:      # l'ombre portée : un ton de moins là où une forme cache la lumière
+        noirci = np.zeros((h, w), bool); face = NO[..., 1] > .6; portent = [q for q in formes if not q.get('sans_ombre')]
+        for t in (1.2, 2.2, 3.4, 5, 7, 9.5, 12, 15, 19, 24):
+            L = np.where(face[..., None], OMB_FACE, OMB_HAUT)*t; Q = P+L
+            for q in portent:
+                if q['g'] in plat and not q.get('ombre'): continue
+                x0, x1, y0, y1, z0, z1 = boite(q)      # le point éclairé est à L*t de là : la fenêtre se décale d'autant, vers le bas pour le sol, vers la gauche
+                c = (slice(max(0, int(y0-z1+sol+t*(.79-.55))-2), max(0, int(y1-z0+sol+t*(.79+.36))+3)), slice(max(0, int(x0+cx-.5*t)-2), max(0, int(x1+cx-.3*t)+3)))
+                if sx[c].size: noirci[c] |= plein[c] & dedans(q, Q[c][..., 0], Q[c][..., 1], Q[c][..., 2])
+        T = np.where(noirci & plein, np.maximum(T-1, 0), T)
+    # le filet clair au bord d'un dessus, interrompu ; le trait noir entre deux groupes, le creux entre deux pièces
+    id_ = np.where(plein, I*10+(NO[..., 2] > .5), -1); trou = R_.bruit(graine+7, w, h, 5); filet = plein & (NO[..., 2] > .7) & (dec(I, 0, 1, -1) == I) & (dec(NO[..., 2], 0, 1, 1.) < .5) & (trou > -.5); T = np.where(filet, np.minimum(T+1, 4), T)
+    noir = np.zeros((h, w), bool); joint = np.zeros((h, w), bool); est_plat = np.isin(G, plat) if len(plat) else np.zeros((h, w), bool)
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        g2, z2, i2, p2 = dec(G, dx, dy, -1), dec(Z, dx, dy, -1e8), dec(I, dx, dy, -1), dec(est_plat, dx, dy, False)
+        noir |= plein & (i2 >= 0) & (g2 != G) & np.where(est_plat, ~p2, ~p2 & (z2 > Z)); noir |= plein & (i2 >= 0) & (g2 == G) & (i2 != I) & (z2 > Z+2.2) & ~est_plat; joint |= plein & (i2 >= 0) & (i2 != I) & (g2 == G) & (z2 > Z+.4) & ~est_plat
+    T = np.where(joint | creux, np.where(est_plat, np.maximum(T-2, 0), np.maximum(T-2, 0)), T); C = np.array([q['m'] for q in formes]+[[N]*5], np.uint8); a = C[I, T]; a[noir] = N; a[~plein] = 0
+    if not len(plat): bord = ~plein & (dec(plein, 1, 0, False) | dec(plein, -1, 0, False) | dec(plein, 0, 1, False) | dec(plein, 0, -1, False)); a[bord] = N
+    im = Image.fromarray(a.astype(np.uint8), 'RGBA').copy(); return (im, I) if carte else im

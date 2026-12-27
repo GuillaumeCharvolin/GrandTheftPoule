@@ -84,16 +84,16 @@ class Ile:
                 if q in (ROCHER, CARRIERE) and r.random() < (.55 if q == ROCHER else .2): im, ox, oy = roc_(r.choice((36, 48, 60)), r.choice((24, 36, 48) if q == ROCHER else (16, 24, 32)), r.randint(0, 2), 0); L.image(im, x, y, ox, oy)
         for r, xx, yy in grille_(i0, j0, w, h, 34, 30, 3):
                 if (q := g[max(0, int((yy-14)/pc)):int((yy+6)/pc)+1, max(0, int((xx-16)/pc)):int((xx+16)/pc)+1]).size and (q == CHAMP).all() and not any(abs(xx-a) < 40 and abs(yy-c) < 24 for a, c in (P(*z) for z in s.sauf)): xx > 20 and yy > 40 and L.ble([xx], [yy])
+        facades, coques, tours = [], [], []
         for b in d['portes']:      # deux tours de part et d'autre de la porte, au bout des murs
             if dans(b['x'], b['y'], 2):
                 x, y = P(b['x'], b['y']); k = 26; i, j = int(x/pc), int(y/pc); v = np.argwhere(g[max(0, j-k):j+k, max(0, i-k):i+k] == MUR)+(max(0, j-k), max(0, i-k)); pays = b['carte'] if b['carte'] in ('plaines', 'montagnes', 'port') else 'hors'
                 if not len(v): continue
                 w0 = v-(j, i); axe = np.linalg.svd(w0-0., full_matrices=False)[2][0]; c = w0@axe
                 for q in (v[c < 0], v[c >= 0]):
-                    if len(q): m = q[np.argmin(np.hypot(*(q-(j, i)).T))]; bas = abs(axe[0]) > .7 and m[0] > j; L.bat('tourelle', round(m[1]*pc), round(m[0]*pc+(66 if bas else 16)), 2, pays, int(bas))      # un mur du nord au sud : sa tour du bas est plus courte et recule, sinon elle cache le passage
+                    if len(q): m = q[np.argmin(np.hypot(*(q-(j, i)).T))]; bas = abs(axe[0]) > .7 and m[0] > j; X_, Y_ = round(m[1]*pc), round(m[0]*pc+(66 if bas else 16)); tours.append((X_-36, Y_-110, X_+24, Y_+30)); L.bat('tourelle', round(m[1]*pc), round(m[0]*pc+(66 if bas else 16)), 2, pays, int(bas))      # un mur du nord au sud : sa tour du bas est plus courte et recule, sinon elle cache le passage
         # la muraille : une colonne de pierre par case, son dessus, ses créneaux
         s.murs(L, g, pc)
-        facades, coques = [], []
         for b in d['batiments']:
             if not dans(b['x'], b['y'], 3): continue
             n = NOMS_B.get(b['type'], b['type']); pays = b['carte'] if b['carte'] in ('plaines', 'montagnes', 'port') else 'hors'; x, y = P(b['x'], b['y']+b['h']/2)
@@ -109,7 +109,7 @@ class Ile:
             t = b['type']; x, y = P(b['x'], b['y']); pays = b['carte'] if b['carte'] in ('plaines', 'montagnes', 'port') else 'hors'; v = int(b['x']*100) % 3
             if t in ('etal', 'puits', 'brasero', 'tente', 'feu', 'grotte', 'cabane', 'epave', 'antre', 'butin', 'guet', 'phare', 'grange'): L.bat(t, x, y, STADE.get(t, 1), pays, v if t in ('butin',) else 0); im, ox, oy = VI.BATIMENTS[t](STADE.get(t, 1), pays); facades.append((x-ox+20, y-oy+30, x-ox+im.width-20, y+6))
             elif t == 'lanterne':      # à côté d'une façade, jamais devant
-                for a, c, e, f in facades:
+                for a, c, e, f in facades+tours:
                     if a < x < e and c < y < f+14: x = a-9 if x-a < e-x else e+9
                 for a, c in coques:      # à quai : au bout de la passerelle, pour ne pas cacher la coque
                     if abs(x-a) < 70 and -30 < y-c < 26: x, y = a+(26 if x > a else -50), c+30

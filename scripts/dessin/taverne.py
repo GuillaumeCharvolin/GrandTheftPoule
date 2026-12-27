@@ -44,7 +44,7 @@ def piece(stade=1, pays='plaines', cote=None):
     # les tables et leurs bancs ; l'escalier des chambres, au bout du mur du fond
     for u, v in D['tables']: S.tablee(u, v, stade)
     S.pose(FOND+33+4*mer, M.escalier(D['escalier'], FOND+(4 if mer else 2 if pays == 'montagnes' and stade < 3 else 0), stade))
-    if mer: S.pose(228, M.ancre(W-68, 228)); S.pose(262, M.glene(W-62, 262)); S.pose(206, M.tonneau(W-92, 206))
+    if mer: S.pose(228, M.ancre(W-60, 228)); S.pose(262, M.glene(W-58, 262))
     S.tapis(); return S
 # ─── l'étage : les chambres ───
 def plan_haut(stade, pays):

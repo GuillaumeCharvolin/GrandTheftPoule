@@ -110,6 +110,26 @@ def butin(stade=1, pays='hors', var=0):
     """le coffre caché : à moitié sous les feuilles"""
     def f(im, ox, oy): i = Image.new('RGBA', im.size); A.feuillage(i, [(ox-17, oy-8, 9, 6), (ox-10, oy-1, 9, 5), (ox+17, oy-1, 8, 5)], A.SOMBRE, 'petite', 6); im.alpha_composite(i)
     return rends(M.coffre(0, 0), 80, 60, bas=16, peint=[f])
+def pancarte(stade=1, pays='plaines', var=0):
+    """à l'entrée d'un pays : un poteau, deux planches en flèche, le nom gravé"""
+    L = [bois_(-2.4, 2.4, -4, 0, 0, 44, CHENE, 'z'), tour(0, -1, 0, 4, ((0, 7), (4, 5)), PIERRE, 'uni', g=groupe(), dt=0)]
+    for s, z, a, b in ((1, 30, -9, 22), (-1, 17, -9, 20)):
+        q = groupe(); x0, x1 = (a, b) if s > 0 else (-b, -a); L.append(pave(x0, x1, 0, 2, z, z+11, CHENE, 'bois', lame=5, g=q, dt=1, graine=z)); p = x1 if s > 0 else x0
+        L += [pave(*sorted((p+s*k, p+s*(k+1.4))), 0, 2, z+k, z+11-k, CHENE, 'uni', g=q, dt=1) for k in (1, 2.4, 3.8, 5)]
+    def grave(im, ox, oy):
+        px = im.load(); c = tuple(FONCE[1])
+        for (s, z), l in (((1, 30), (3, 2, 4, 2, 3)), ((-1, 17), (2, 4, 3, 2))):
+            x = ox+(-3 if s > 0 else -15)
+            for n in l:
+                for i in range(n): px[x+i, oy-z-7] = px[x+i, oy-z-4] = c
+                x += n+1
+    return rends(L, 90, 90, bas=30, peint=[grave])
+def grand_arbre(stade=1, pays='plaines', var=0):
+    """l'arbre où l'on monte pour voir loin : le vieux chêne, une échelle contre le tronc, un plancher dans les branches"""
+    t = A.quel('1B'); im = t.copy(); z = 52; m = CHENE
+    L = [pave(-24, 24, -12, 6, z, z+4, m, 'bois', lame=6, g=groupe(), dt=1, graine=3)]+[pave(x-1.6, x+1.6, 3, 6, z+4, z+17, FONCE, axe='z', g=groupe(), dt=1) for x in (-23, -8, 8, 23)]+[rondin(a, b, 4.6, z+y, 1.4, m, 'uni', g=groupe(), dt=1) for y in (10, 16) for a, b in ((-24, -8), (8, 24))]
+    L += [pave(x-1.6, x+1.6, 6, 8, 0, z+9, m, axe='z', g=groupe(), dt=1) for x in (-6.5, 6.5)]+[pave(-6, 6, 6, 7.4, h, h+2, m, 'uni', g=groupe(), dt=1) for h in range(6, z, 7)]
+    a, ox, oy = rends(L, 80, 110, bas=20); a = np.array(a); a[a[..., 3] < 255] = 0; b = Image.fromarray(a); im.alpha_composite(b, (A.CX-ox, A.SOL-oy)); return im, A.CX, A.SOL
 def panneau(stade=1, pays='plaines', var=0):
     """l'ardoise devant la taverne : les commandes s'y écrivent à la craie, sous un petit toit"""
     L = [bois_(x-2, x+2, -4, 0, 0, 40, CHENE, 'z') for x in (-22, 22)]+[pave(-20, 20, -3, -1, 9, 35, FONCE, 'uni', g=(q := groupe()), dt=1), pave(-18, 18, -2.4, -.4, 11, 33, NOIR, 'uni', g=groupe(), dt=0)]+toit(-22, 22, 6, 39, pays, y=2, p=.7, e=3, dx=4)
@@ -124,7 +144,7 @@ def abri(stade=1, pays='hors', var=0):
     L = [penche((s*13, -16, 14), (2.6, 34, 30), ry=s*42, m=MOUSSES if s < 0 else CHAUME, t='chaume', g=groupe(), dt=0) for s in ()]+[bois_(x-1.8, x+1.8, -30, -27, 0, 30, CHENE, 'z') for x in (-19, 19)]+[rondin(-23, 23, -28, 30, 1.8, CHENE, 'uni', g=groupe(), dt=1)]
     L += [penche((-22+i*5.6, -15, 15.4), (5.2, 36, 2), rx=-45, m=(FONCE, CHENE)[i % 2], t='uni', g=groupe(), dt=1) for i in range(0)]
     T = toit(-22, 22, 26, 18, 'hors', y=-6, p=.55, e=3, dx=4); return rends(M.paillasse(0, 0, 24, 30)+[bois_(x-1.8, x+1.8, -8, -5, 0, 19, CHENE, 'z') for x in (-19, 19)]+T, 90, 80, bas=16)
-DEHORS = dict(pont=pont, enclos=enclos, epave=epave, antre=antre, chantier=chantier, buisson=buisson, tombe=tombe, butin=butin, panneau=panneau, abri=abri)
+DEHORS = dict(pont=pont, enclos=enclos, epave=epave, antre=antre, chantier=chantier, buisson=buisson, tombe=tombe, butin=butin, panneau=panneau, pancarte=pancarte, grand_arbre=grand_arbre, abri=abri)
 VI.BATIMENTS.update(DEHORS)
 TOUT = ['pont:1:plaines', 'pont:2:plaines', 'pont:3:plaines', 'pont:1:plaines:1', 'pont:2:plaines:1', 'enclos:1:montagnes', 'epave:1', 'antre:1:hors', 'antre:1:hors:1', 'chantier:2', 'chantier:3', 'buisson:1:hors', 'buisson:1:hors:1', 'buisson:1:hors:2', 'tombe:1:plaines', 'tombe:1:plaines:1', 'butin:1:hors', 'panneau:1:plaines', 'panneau:1:montagnes', 'abri:1:hors']
 if __name__ == '__main__': v = sys.argv[1:]; a = VI.planche(v[1:] or TOUT); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(v[0] if v else os.path.join(A.D, 'decor-dehors.png'))

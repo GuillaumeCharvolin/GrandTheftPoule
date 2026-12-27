@@ -27,7 +27,7 @@ class Lieu:
     def fleurs(s, x, y, n, g=0, T=('coquelicot', 'bleuet')):
         r = random.Random(g); [s.mets(yy, lambda I, xx=xx, yy=yy, k=k: MO.fleur(I, xx, yy, T[k % len(T)], k)) for k in range(n) for xx, yy in ((x+r.randint(-22, 22), y+r.randint(-12, 12)),)]; return s
     def rend(s):
-        im = SO.terrain(np.array(s.carte)); [f(im) for _, _, f in sorted(s.L, key=lambda q: q[:2])]; return im
+        im = SO.terrain(np.array(s.carte)).copy(); [f(im) for _, _, f in sorted(s.L, key=lambda q: q[:2])]; return im
 def ombre_roc(I, x, y, l): MO.ombre(I, x-3, y-3, round(l*.55), 7)
 def bete(s, x, y, vue, pas=None, geste=None, robe='gris'):
     import betes as BT

@@ -20,16 +20,17 @@ def maison(stade=1, pays='plaines', var=0):
     else:
         d = s*(w-19); f = [-s*(w-24)] if stade == 1 else [-s*(w-33)] if stade == 2 else [-s*2, -s*(w-18)]; L = murs(-w, w, h, D, pays, stade, sauf=[(d, 9)])+toit(-w, w, D, h, pays, stade=stade)+porte(d, stade=stade)+cheminee(-s*(w-13), -27, h, h+49, pays, stade); L += sum((F(x, volets=stade > 1, w=(13, 24, 15)[stade-1]) for x in f), [])
     if pays == 'plaines': L += sum((jardiniere(x, 18) for x in f), []); pe += [lambda im, ox, oy, x=x: fleurs(im, round(ox+x), oy-5, 18, g=int(x)) for x in f]
-    if pays == 'montagnes': x = dx-s*(w+6+5*(var in (3, 4))); L += [buche(x+(a-1)*8+4*(r % 2)*1, 4+7*r, 4, -6, 6, CHENE, g=groupe(), graine=a+r) for r in range(3) for a in range(3-r)]
+    if pays == 'montagnes': x = dx-s*(w+6+(10 if var in (3, 4) else 0)+(2 if stade > 1 and var < 2 else 0)); L += [buche(x+(a-1)*8+4*(r % 2)*1, 4+7*r, 4, -6, 6, CHENE, g=groupe(), graine=a+r) for r in range(3) for a in range(3-r)]
     L += lanterne_(s*(w-19)+14*(-s) if var < 2 else 14, 26, stade) if stade == 3 and var < 3 else []
     return rends(L, 2*w+60+50*(var > 2), 230, peint=pe)
 def lanterne_(x, z, stade=1): return M.lanterne(x, 2, z)
 def entree(x, s, pays, stade=1, y0=-36, y1=-6, l=30):
     """une porte dans le mur de côté (s : 1 à droite, -1 à gauche) : de face on ne la voit pas, alors on voit son porche, ses deux marches, sa lanterne ; le chemin y arrive"""
     P = PAYS[pays]; a, b = sorted((x, x+s*l)); m = CHENE if stade < 3 else FONCE; z = 37; q = groupe(); p = 11/l; K = lambda u: s*p*u      # le toit descend en s'éloignant du mur
-    m0, d0 = (PIERRE, 1) if stade > 1 else (CHENE, -1); mat = groupe(); T, A_ = P['tissu'], P['accent']; k0 = dict(h=12, l=15, calme=1, graine=3) if stade > 1 else dict(lame=6, axe='x'); c, e = sorted((x+s*5, x+s*17)); ym = (y0+y1)/2-1
+    m0, d0 = (PIERRE, 1) if stade > 1 else (CHENE, -1); mat = groupe(); T, A_ = P['tissu'], P['accent']; k0 = dict(h=12, l=15, calme=1, graine=3) if stade > 1 else dict(lame=6, axe='x'); u = lambda i, j: sorted((x+s*i, x+s*j)); ym = (y0+y1)/2+1
     L = [pave(a, b, y0, y1, 0, 3, m0, 'maconne' if stade > 1 else 'bois', g=groupe(), dt=d0, **k0), pave(*sorted((x+s*l, x+s*(l+7))), y0+4, y1-4, 0, 1.6, PIERRE, 'uni', g=groupe(), dt=1)]
-    L += [pave(c+i, e-i, ym-9+i, ym+9-i, 3.4, 3.8+i*.1, m_, 'uni', g=mat, dt=0) for i, m_ in ((0, T), (2, A_), (4, T))]      # le même tapis que derrière la porte
+    L += [pave(*u(0, 19-i), ym-7+i, ym+7-i, 3.4, 3.8+i*.1, m_, 'uni', g=mat, dt=0) for i, m_ in ((0, T), (2, A_), (3.4, T))]+[pave(*u(19, 21), ym-7+j, ym-6+j, 3.3, 3.6, TOILE, 'uni', g=mat, dt=0) for j in range(1, 14, 3)]      # le tapis de l'entrée dépasse de la porte, ses franges dehors
+    L += [pave(a, b, y0, y0+7, 3.2, 3.3, FONCE if stade == 1 else NOIR, 'uni', g=groupe(), dt=1 if stade == 1 else 2)]      # l'ombre du toit, au fond
     L += [poteau(x+s*(l-4)+2*(s < 0), y, 3, z-1, m) for y in (y0+4, y1-1)]+[pave(a, b, y1-3, y1-1, z-1, z+2, FONCE, g=groupe(), dt=1)]+[pave(*sorted((x, x+s*3)), y, y+3, 3, z+3, FONCE if stade == 1 else PIERRE, axe='z', g=q, dt=1) for y in (y0+2, y1-4)]
     haut = z+10+K(x); L.append(taille([(s*p, 0, 1, haut+3), (-s*p, 0, -1, -haut), (0, 1, 0, y1+2), (0, -1, 0, -y0+3), (-s, 0, 0, -s*x), (s, 0, 0, s*x+l+4)], P['toit'], P['t'], groupe(), xc=x, dt=-1, graine=3))
     if stade == 3: L.append(pave(*sorted((x+s*(l+2), x+s*(l+5))), y0-3, y1+4, z-1, z+2, FER, 'fer', axe='y', g=groupe(), dt=0))
@@ -77,7 +78,7 @@ def halle(stade=2, pays='hors', var=0):
     """la halle de la guilde : on y entre par les côtés ; trois arcades, une bannière par royaume, la balance au fronton"""
     w, D, h = 86, 56, 50; L = murs(-w, w, h, D, pays, stade)+toit(-w, w, D, h, pays, stade=stade)+murs(-30, 30, h+6, 30, pays, stade, y=10)+pignon(-30, 30, 30, h+6, pays, y=10, stade=stade)
     for x, y, (T, A_) in ((-60, 0, (VIOLET, CYAN)), (0, 10, (ROUGE, BLEU)), (60, 0, (VERT, OR))): L += banniere(x, 44 if y == 0 else 46, y+1, T, A_, w=20, h=34)
-    L += sum((fenetre(s*x, 14, w=11, h=22, stade=stade, volets=False) for s in (-1, 1) for x in (40, 79)), [])+[pave(-w-9, -w, -30, -4, 0, 2, PIERRE, 'maconne', g=groupe(), dt=1), pave(w, w+9, -30, -4, 0, 2, PIERRE, 'maconne', g=groupe(), dt=1)]; return rends(L, 280, 190, peint=[lambda im, ox, oy: icone(im, ox, oy+10-h-14, 'balance')])
+    L += sum((fenetre(s*x, 14, w=11, h=22, stade=stade, volets=False) for s in (-1, 1) for x in (40, 79)), [])+entree(-w, -1, pays, stade)+entree(w, 1, pays, stade); return rends(L, 300, 190, peint=[lambda im, ox, oy: icone(im, ox, oy+10-h-14, 'balance')])
 def grange(stade=1, pays='plaines', var=0):
     w, D, h = 48, 60, 46; L = murs(-w, w, h, D, pays, stade, sauf=[(0, 17)])+pignon(-w, w, D, h, pays, stade=stade)+porte(0, w=34, h=38, stade=stade, double=True)+[pave(-8, 8, 0, 1.4, h+8, h+24, NOIR, 'uni', g=(g := groupe()), dt=-1), pave(-10, 10, 0, 3, h+5, h+8, FONCE, g=g, dt=1)]; return rends(L, 190, 200, peint=[lambda im, ox, oy: paille(im, ox, oy-h-8, 8)])
 def paille(im, x, y, l): d = im.load(); r = random.Random(4); [d.__setitem__((x+i, y-j), M.BLE[r.choice((1, 2, 2, 3))]) for i in range(-l+1, l-1) for j in range(r.randint(3, 7))]
@@ -169,8 +170,8 @@ def muraille(stade=2, pays='plaines', var=0):
     for x in (-34, 34): L += tour_(x-15, x+15, -26, 7, 68, stade=stade)+banniere(x, 60, 8, P['tissu'], P['accent'], w=13, h=32)
     return rends(L+herse(0, 0, 28, 36), 270, 140)
 def tourelle(stade=2, pays='plaines', var=0):
-    """une tour de la muraille, à ses portes et à ses angles"""
-    P = PAYS[pays]; return rends(tour_(-20, 20, -34, 0, 72, stade=stade)+banniere(0, 62, 1, P['tissu'], P['accent'], w=15, h=32)+meurtriere(0, 0, 8), 90, 150)
+    """une tour de la muraille, à ses portes ; var 1 : plus basse"""
+    P = PAYS[pays]; h = 72-24*var; return rends(tour_(-20, 20, -34, 0, h, stade=stade)+banniere(0, h-6, 1, P['tissu'], P['accent'], w=15, h=28 if var else 34)+(meurtriere(0, 0, 8) if not var else []), 90, 150)
 BATIMENTS = dict(tourelle=tourelle, maison=maison, outilleur=outilleur, moulin=moulin, tissage=tissage, taverne=taverne, auberge=auberge, caserne=caserne, halle=halle, grange=grange, guet=guet, chateau=chateau, donjon=donjon, etal=etal, puits=puits, reverbere=reverbere, brasero=brasero, feu=feu, cabane=cabane, tente=tente, grotte=grotte, poste=poste, phare=phare, muraille=muraille)
 def planche(noms, large=1100, marge=14, fond='herbe'):
     """les bâtiments posés côte à côte, le pied sur la même ligne"""
@@ -185,6 +186,7 @@ def planche(noms, large=1100, marge=14, fond='herbe'):
     return out
 PLANCHES = {f'facades-{p}': [f'maison:1:{p}', f'maison:2:{p}:1', f'maison:3:{p}', f'maison:1:{p}:2', f'maison:2:{p}:2', f'maison:3:{p}:2', *{'plaines': ['outilleur:1', 'outilleur:2', 'outilleur:3', 'moulin:1', 'moulin:2', 'moulin:3', 'taverne:1', 'taverne:2', 'taverne:3', 'caserne:1', 'caserne:2', 'caserne:3', 'grange:1', 'guet:2', 'etal:1', 'puits:2'], 'montagnes': [f'{n}:{k}:montagnes' for n in ('tissage', 'taverne', 'caserne') for k in (1, 2, 3)]+['guet:2:montagnes', 'etal:1:montagnes', 'puits:2:montagnes'], 'port': ['guet:2:port', 'phare:2', 'etal:1:port', 'puits:2:port']}[p]] for p in ('plaines', 'montagnes', 'port')}
 PLANCHES['facades-lieux'] = ['chateau:3', 'donjon:3:montagnes', 'halle:2:hors', 'auberge:2:hors', 'muraille:2:plaines', 'muraille:3:montagnes']; PLANCHES['facades-camps'] = ['cabane:1', 'grotte:1:hors:0', 'grotte:1:hors:1', 'grotte:1:hors:2', 'tente:1', 'poste:1', 'feu:1:hors', 'brasero:1', 'reverbere:1', 'reverbere:3']
+PLANCHES['facades-de-cote'] = ['maison:1:plaines:3', 'maison:2:montagnes:4', 'maison:3:port:3', 'maison:1:montagnes:5', 'maison:2:plaines:6', 'maison:3:port:5', 'taverne:1:plaines:1', 'taverne:2:port:2', 'taverne:3:montagnes:1', 'tissage:1:montagnes:1', 'tissage:3:montagnes:1', 'tourelle:2:plaines', 'tourelle:2:port:1', 'tourelle:3:montagnes']
 if __name__ == '__main__':
     v = sys.argv[1:]
     for n, l in ({v[0]: v[1:]} if len(v) > 1 else {k: PLANCHES[k] for k in v or PLANCHES}).items(): a = planche(l); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(n if '/' in n else os.path.join(A.D, n+'.png'))

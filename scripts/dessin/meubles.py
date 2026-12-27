@@ -81,9 +81,33 @@ def poutres(x0, x1, y, h, X, g=None):
         L.append(pave(x-3.5, x+3.5, y, y+2.8, 19, h-9, FONCE, axe='z', g=g, dt=1))
         for s in (-1, 1): L.append(penche((x+s*9, y+1.1, h-15), (22, 2.2, 4.4), ry=-s*48, m=FONCE, t='bois', g=g, dt=1)) if x0+16 < x+s*14 < x1-16 else None
     return L
-def fenetre(x, y, z, w=26, h=24):
+def ferrure(L, x0, x1, y1, z0, z1, g, n=2):
+    """une bande de fer clouée à plat sur un meuble ou une poutre (y1 : devant quoi)"""
+    q = pave(x0, x1, y1-1, y1+.7, z0, z1, FER, 'uni', g=g, dt=0); w, h = x1-x0, z1-z0
+    return L+clous([q], *([(x0+w*(k+.5)/n-.5, y1, (z0+z1)/2+.5) for k in range(n)] if w >= h else [((x0+x1)/2-.5, y1, z0+h*(k+.5)/n+.5) for k in range(n)]), m=FER)
+def renforce(L, stade):
+    """le même meuble à un autre stade (une règle pour tous) : au 2, les pieds sont en pierre ; au 3, le plateau a des coins de fer"""
+    if stade == 1: return L
+    pied = lambda q: q['f'] == 'pave' and q['z0'] == 0 and q['z1'] > 5 and q['x1']-q['x0'] < 8 and q['y1']-q['y0'] < 8 and q['m'] in (CHENE, FONCE)
+    R = [dict(q, x0=q['x0']-1, x1=q['x1']+1, y1=q['y1']+.6, m=PIERRE, t='maconne', h=6, l=40, dt=1) if pied(q) else q for q in L]
+    if stade == 3:
+        for q in [q for q in L if q['f'] == 'pave' and q['z1']-q['z0'] < 5 and q['x1']-q['x0'] > 24 and q['y1']-q['y0'] > 12]:
+            for a in (q['x0'], q['x1']-4): R.append(pave(a, a+4, q['y0'], q['y1']+.6, q['z0']-.4, q['z1']+.5, FER, 'uni', g=q['g'], dt=-1)); clous(R[-1:], (a+1.5, q['y1'], q['z1']-1.4), (a+1.5, q['y0']+4, q['z1']), m=FER)
+    return R
+def poteaux_ferres(X, y, h):
+    """au stade 3 : les poteaux et la sablière tenus par du fer"""
+    L = []
+    for x in X:
+        g = groupe()
+        for z in (h-26, 24): L = ferrure(L, x-5, x+5, y+4, z, z+4, g)
+        L = ferrure(L, x-5, x+5, y+4.4, h-9, h, g, 2)
+    return L
+def fenetre(x, y, z, w=26, h=24, stade=1):
     """une fenêtre à petits carreaux, son appui de pierre, le ciel derrière"""
     g, q = groupe(), groupe(); L = [pave(x-w/2-3, x+w/2+3, y, y+2, z-3, z+h+3, CHENE, axe='z', g=g, dt=-1), pave(x-w/2, x+w/2, y, y+2.2, z, z+h, CIEL, 'vitre', g=g), pave(x-1, x+1, y, y+3, z, z+h, CHENE, axe='z', g=g, dt=-1), pave(x-w/2, x+w/2, y, y+3, z+h/2-1, z+h/2+1, CHENE, g=g, dt=-1), pave(x-w/2-5, x+w/2+5, y, y+6, z-6, z-3, PIERRE, 'uni', g=q, dt=1)]
+    if stade > 1:      # un encadrement de pierres de taille ; au 3, un croisillon de fer
+        e = groupe(); L[0] = pave(x-w/2-1.5, x+w/2+1.5, y, y+2, z-3, z+h+1.5, CHENE, axe='z', g=g, dt=-1); L += [pave(a, a+5.5, y, y+3, z-3+k*9, z-3+k*9+9, PIERRE, 'uni', g=e, dt=1+(k+j) % 2) for j, a in enumerate((x-w/2-7, x+w/2+1.5)) for k in range(3)]+[pave(x-w/2-8, x+w/2+8, y, y+3.4, z+h+1.5, z+h+7, PIERRE, 'maconne', g=e, h=9, l=14, dt=1, graine=int(x) % 9)]
+    if stade > 2: L = [q for q in L if not (q['m'] is CHENE and q['y1'] == y+3)]+[pave(a-.8, a+.8, y, y+3, z, z+h, FORGE, 'uni', g=g, dt=1) for a in (x-w/6, x+w/6)]+[pave(x-w/2, x+w/2, y, y+3, z+h*k-.8, z+h*k+.8, FORGE, 'uni', g=g, dt=1) for k in (.33, .67)]
     return L
 CIEL = gam('4a8cc0 78b8e0 a4d8f4 d0f0ff ffffff')
 def souche(x, y, r=8, h=9, g=None): g = g or groupe(); return [tour(x, y-r*.62, 0, h, ((0, r*1.08), (h, r)), FONCE, 'douves', g=g, pas=31, dt=1, fond=1), tour(x, y-r*.62, h-.4, h+.2, ((h-1, r*.82), (h+1, r*.82)), CHENE, 'uni', g=g), tour(x, y-r*.62, h, h+.3, ((h-1, r*.45), (h+1, r*.45)), CHENE, 'uni', g=g, dt=-1)]
@@ -222,10 +246,58 @@ def poste_tisserand(x, y):
     """le poste du tisserand (x, y : ses pieds) : à gauche son métier, à droite l'établi où il coud, derrière lui une tablette qui relie les deux"""
     g = groupe(); H = 13
     return metier(x-33, y)+[pave(x-14, x+52, y-32, y-17, H-3, H, CHENE, lame=5, g=g), pave(x+15, x+52, y-17, y+3, H-3, H, CHENE, lame=5, g=g), pave(x+18, x+49, y-1, y+1, H-6, H-3, FONCE, g=g, dt=1)]+[pave(a, a+4, e, e+4, 0, H-3, CHENE, axe='z', g=g) for a, e in ((x+16, y-2), (x+47, y-2), (x-13, y-22), (x+10, y-22))]
-def cheminee(x, y):
+def cheminee(x, y, hotte=PIERRE):
     """une cheminée de montagne : tout en pierre, une poutre pour linteau, la hotte jusqu'au plafond ; les bûches et les braises dedans (`braises`)"""
     g = groupe(); c = y-24; b = groupe(); return [pave(x-34, x+34, c, y+2, 0, 4, PIERRE, 'maconne', g=g, h=30, l=17, graine=5), pave(x-30, x+30, c, c+1, 4, 34, CENDRE, 'maconne', g=g, h=7, l=13)]+[pave(x+a, x+a+13, c, y-4, 4, 34, PIERRE, 'maconne', g=g, h=7, l=12, graine=3+a % 5) for a in (-31, 18)]+[pave(x-35, x+35, c, y-2, 34, 40, FONCE, g=groupe(), dt=1),
-        taille([(1, 0, .6, x+31+40*.6), (-1, 0, .6, -x+31+40*.6), (0, 1, .3, y-5+40*.3), (0, -1, 0, -c), (0, 0, 1, 70), (0, 0, -1, -40)], PIERRE, 'maconne', g, h=7, l=14, graine=6)]+[rondin(x-13, x+12, y-10, 7, 2.8, FONCE, g=b), rondin(x-10, x+14, y-15, 8, 2.8, FONCE, g=b)]
+        taille([(1, 0, .6, x+31+40*.6), (-1, 0, .6, -x+31+40*.6), (0, 1, .3, y-5+40*.3), (0, -1, 0, -c), (0, 0, 1, 70), (0, 0, -1, -40)], hotte, 'maconne', g, **(dict(h=7, l=14) if hotte is PIERRE else dict(h=5, l=11)), graine=6)]+[rondin(x-13, x+12, y-10, 7, 2.8, FONCE, g=b), rondin(x-10, x+14, y-15, 8, 2.8, FONCE, g=b)]
+# ─── la taverne ───
+MOUSSE = gam('b8a07c dccaa4 f4ead0 fffaf0 ffffff'); BIERE = gam('6a3808 a86410 d89020 f4bc3c ffe48c')
+def foudre(x, y, r=15, p=20, z=5):
+    """un gros tonneau couché contre le mur, le bout vers nous : le fond en planches, deux cercles de fer, sa cannelle de bois ; sur son chantier"""
+    g, e = groupe(), groupe(); Z = z+r; L = [pave(x-r+2, x+r-2, y-p, y-1, 0, z+3, FONCE, axe='x', g=e, dt=1), pave(x-r+1, x-r+6, y-p, y, 0, z+6, FONCE, axe='z', g=e, dt=1), pave(x+r-6, x+r-1, y-p, y, 0, z+6, FONCE, axe='z', g=e, dt=1)]
+    L += [dict(f='buche', x=x, z=Z, r=r-.8*k, y0=a, y1=b, m=m, t='uni' if m is FER else 'bout', g=g, dt=d) for k, a, b, m, d in ((0, y-p, y-3, CHENE, 0), (-.8, y-6, y-3.4, FER, 0), (-.8, y-p+5, y-p+8, FER, 0), (2.4, y-3, y-2.4, CHENE, 1))]
+    return L+[pave(x-1.6, x+1.6, y-3, y+3, z+5, z+8, OR, 'uni', g=(q := groupe()), dt=-1), pave(x-.8, x+.8, y+1, y+2.6, z+8, z+11, OR, 'uni', g=q, dt=0)]
+def tonneau_couche(x0, x1, y, z, r=9, g=None):
+    """un tonneau couché en travers, ventru, quatre cercles de fer"""
+    g = g or groupe(); l = x1-x0; L = [rondin(x0+l*a, x0+l*b, y, z, r-e, CHENE, 'bois', g=g, lame=4) for a, b, e in ((0, .12, 1.6), (.12, .3, .7), (.3, .7, 0), (.7, .88, .7), (.88, 1, 1.6))]
+    return L+[rondin(x0+l*a-1.2, x0+l*a+1.2, y, z, r-e+.7, FER, 'uni', g=g, dt=-1) for a, e in ((.06, 1.5), (.24, .7), (.76, .7), (.94, 1.5))]
+def poste_tavernier(x, y):
+    """le poste du tavernier (x, y : ses pieds) : un tonneau couché sur son chantier, à hauteur de main, et devant sa bonde une tablette où attend la chope"""
+    g = groupe(); L = [pave(x+14, x+62, y-15, y-1, 7, 10, CHENE, lame=5, g=g), pave(x+18, x+59, y-3, y-1.4, 3, 7, FONCE, g=g, dt=1)]+[pave(a, a+4, e, e+4, 0, 7, CHENE, axe='z', g=g) for a in (x+15, x+57) for e in (y-14, y-5)]
+    e = groupe(); L += [pave(a, a+4, y-14, y-2, 10, 14, FONCE, axe='y', g=e, dt=1) for a in (x+34, x+52)]
+    return L+tonneau_couche(x+30, x+61, y-8, 21)
+def banc(x0, x1, y, p=8, h=6):
+    g = groupe(); return [pave(x0, x1, y-p, y, h-2.4, h, CHENE, lame=4, g=g)]+[pave(a, a+3, y-p+1, y-1, 0, h-2.4, FONCE, axe='z', g=g, dt=1) for a in (x0+3, x1-6)]
+def lit(x, y, T, w=26, l=46):
+    """un lit (x : son milieu, y : son pied, vers nous) : un cadre de bois, un matelas de toile, l'oreiller, une couverture de laine rabattue"""
+    g, m, c = groupe(), groupe(), groupe(); a, b = x-w/2, x+w/2; e = y-l; L = [pave(a, b, e, e+3, 0, 19, CHENE, axe='z', g=g, lame=5), pave(a-1, b+1, e-.6, e+3.6, 19, 21.4, CHENE, g=g), pave(a, b, y-3, y, 0, 11, CHENE, g=g, lame=5), pave(a, b, e+3, y-3, 1.5, 6, CHENE, g=g)]+[pave(q, q+3.4, y-3.4, y+.6, 0, 13, FONCE, axe='z', g=g, dt=1) for q in (a-.6, b-2.8)]
+    return L+[pave(a+1, b-1, e+3, y-3, 6, 9, TOILE, 'uni', g=m, dt=1), taille([(1, 0, .3, x+w/2-4+9*.3), (-1, 0, .3, -x+w/2-4+9*.3), (0, 1, .4, e+13+9*.4), (0, -1, .4, -e-4.4+9*.4), (0, 0, 1, 12), (0, 0, -1, -8)], MOUSSE, 'uni', groupe(), dt=0)]+[pave(a, b, e+19, y-2.6, 6, 10.6, T, 'laine', g=c), pave(a-.4, b+.4, e+16, e+20.5, 6, 11.6, MOUSSE, 'uni', g=c, dt=-1)]
+def ardoise(x, y, z, w=40, h=26):
+    """l'ardoise de la taverne, au mur : le cadre, la pierre noire (la craie se peint par-dessus : `craie`)"""
+    g = groupe(); return [pave(x-w/2-2.4, x+w/2+2.4, y, y+2.4, z-2.4, z+h+2.4, CHENE, g=g, dt=0), pave(x-w/2, x+w/2, y, y+2.8, z, z+h, ARDOISE, 'uni', g=g, dt=0), pave(x-w/2-1, x+w/2+1, y, y+5, z-4, z-2, CHENE, g=g, dt=1)]
+ARDOISE = gam('14181c 262e32 38444a 4c5a60 74868c')
+def craie(im, x, y, w=40, h=26):
+    """les petites commandes à la craie : un signe, un trait, des bâtonnets ; x, y : le coin en haut à gauche"""
+    px = im.load(); r = random.Random(x); C = [gam('e8ece4')[0], gam('a8b0ac')[0], gam('f0c860')[0]]
+    for k in range((h-4)//6):
+        v = y+4+k*6; u = x+4
+        for j, l in enumerate((('.#.', '###', '#.#'), ('#.#', '.#.', '#.#'), ('##.', '#.#', '##.'), ('.##', '##.', '.##'))[k % 4]):
+            for i, c in enumerate(l): c == '#' and px.__setitem__((u+i, v+j), C[2])
+        u += 6; n = r.randint(9, 14); [px.__setitem__((u+i, v+1+(i % 5 == 3)), C[i % 6 == 5]) for i in range(n) if i % 7 != 6]; [px.__setitem__((x+w-5-i*2, v+j), C[0]) for i in range(r.randint(1, 4)) for j in range(3)]
+def poele(x, y, tuyau=60):
+    """le poêle d'un navire : un foyer de briques sur sa dalle, une plaque de fer, une porte ouverte sur les braises (`braises(im, x-9, x+8, y-14, y-8)`), un tuyau qui monte au plafond"""
+    g = groupe(); f = groupe(); L = [pave(x-26, x+26, y-26, y+4, 0, 2.4, PIERRE, 'maconne', h=8, l=17, g=(d := groupe()), dt=1), pave(x-20, x+20, y-23, y, 2.4, 26, BRIQUE, 'maconne', h=4, l=9, g=g), pave(x-22, x+22, y-25, y+1.6, 26, 29, FER, 'fer', g=f, dt=-1)]
+    L += [pave(x-12, x+12, y, y+1, 5, 19, FER, 'fer', g=(q := groupe()), dt=-1), pave(x-9.4, x+9.4, y, y+1.6, 7, 16.6, NOIR, 'uni', g=q, dt=-1), pave(x+12, x+14, y-1, y+11, 5, 19, FER, 'fer', g=groupe(), dt=0)]
+    return L+[tour(x, y-15, 29, 29+tuyau, ((0, 5), (99, 5)), FER, 'uni', g=(t := groupe()), k_=.6, dt=-1), *(tour(x, y-15, z, z+2.4, ((0, 6), (9, 6)), FER, 'uni', g=t, k_=.6, dt=0) for z in (29, 48, 67))]
+def ancre(x, y):
+    """une ancre appuyée debout, deux pattes et un anneau"""
+    g = groupe(); L = [pave(x-1.8, x+1.8, y-3, y, 3, 34, FER, 'fer', g=g), pave(x-9, x+9, y-3.4, y+.4, 26, 29.4, FONCE, axe='x', g=groupe(), dt=1)]
+    P = lambda c, d, r: penche(np.array(c), d, ry=r, m=FER, t='fer', g=g)
+    return L+[P((x+s*a, y-1.5, z), (l, 3.4, 4), s*r) for s in (-1, 1) for a, z, l, r in ((5, 4.2, 11, -22), (12, 9.4, 9, -55))]+[P((x+s*13.6, y-1.5, 14), (6, 3.4, 5), 0) for s in (-1, 1)]+[P((x+4*math.cos(a), y-1.5, 37+4*math.sin(a)), (3.4, 2.4, 1.8), 90-math.degrees(a)) for a in np.arange(0, 6.2, math.pi/4)]
+CORDE = gam('5a4420 8a6c38 b89858 d8bc80 f0dcac')
+def glene(x, y, r=11, n=3):
+    """un gros cordage lové, posé par terre"""
+    g = groupe(); return [tour(x, y-r*.62, 3.4*k, 3.4*k+3.4, ((0, r-.8*(k == n-1)), (9, r-.8*(k == n-1))), CORDE, 'uni', g=g, k_=.62, creux=(k == n-1)*.45, dt=lambda X, Y: np.where(np.floor(X*1.1+Y*1.3).astype(int) % 4 == 0, -1, 0)) for k in range(n)]
 def rouet(x, y):
     """le rouet (x, y : le milieu de sa roue, au sol) : la grande roue et ses rayons, le banc en pente sur trois pieds, la quenouille qui porte la laine (la laine et le fil se peignent par-dessus)"""
     g, b, q = groupe(), groupe(), groupe(); R, Z = 14.5, 25; L = []
@@ -283,6 +355,9 @@ def mannequin(T):
         dict(zip('abcde', T), f=CUIR[2], g=CUIR[1], h=CUIR[0], y=OR[3], p=TOILE[2], q=TOILE[3], r=TOILE[4], u=CHENE[1], v=CHENE[2], w=CHENE[3], x=CHENE[4]))
 SAC_A_DOS = grille(('......kkkkk......', '.....kcdddek.....', '.....kckkkek.....', '...kkkkkkkkkkk...', '..kbccddddddeek..', '.kbbcccddddddeek.', '.kbbccccddddddek.', '.kabbccccddddddk.', '.kaabbbkyykccddk.', '.kkaabbkyzkbcckk.', '.kqkkkkkyzkkkktk.', 'kkqrrrrkyzkssstkk', 'kqkrrrrskksssktuk', 'kqkqrrrrssssskttk', 'kpkqqrrrrssssktsk', 'kpkppqqrrrrsskssk', '.kkkkkkkkkkkkkkk.'), dict(zip('abcde', CUIR), p=TOILE[0], q=TOILE[1], r=TOILE[2], s=TOILE[3], t=TOILE[3], u=TOILE[4], y=OR[3], z=OR[2]))      # un sac de toile, son rabat, sa boucle, ses deux poches
 ROULEAU = grille(('...kkkkkkk...', '..kqrrrrssk..', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqkkkkksuk.', '.kkkssuuukkk.', '.ksskkkkksuk.', 'kssksssuukuuk', 'krskskkkukuuk', 'krskskvvkuksk', 'krskskkkkuksk', 'krsksssssuksk', 'kqrskkkkkkssk', '.kqrrrsssssk.', '..kkqrrrskk..', '....kkkkk....'), dict(q=TOILE[1], r=TOILE[2], s=TOILE[3], u=TOILE[4], v=CHENE[2]))      # un rouleau de toile, vu par le bout
+CHOPE = grille(('.kkkkkk...', 'keeeffek..', 'kefeeeekkk', 'kbcccddk.k', 'kxyyyzzk.k', 'kbcccddk.k', 'kbcccddkkk', 'kxyyyzzk..', '.kkkkkk...'), dict(b=CHENE[1], c=CHENE[2], d=CHENE[3], e=MOUSSE[3], f=MOUSSE[2], x=FER[1], y=FER[2], z=FER[3]))      # une chope de bois cerclée, pleine
+CHOPE_VIDE = grille(('.kkkkkk...', 'kuuuuuuk..', 'kvuuuuukkk', 'kbcccddk.k', 'kxyyyzzk.k', 'kbcccddk.k', 'kbcccddkkk', 'kxyyyzzk..', '.kkkkkk...'), dict(b=CHENE[1], c=CHENE[2], d=CHENE[3], u=FONCE[0], v=FONCE[2], x=FER[1], y=FER[2], z=FER[3]))
+CHOPE_PENCHEE = {(-(b+4), a-1): c for (a, b), c in CHOPE_VIDE.items()}; CHOPE_PENCHEE = {(-a, -b): c for (a, b), c in CHOPE_PENCHEE.items()}      # vidée d'un trait : le bord vers la gauche, l'anse en haut
 def bobine(T): return grille(('.kkkkkk.', 'kvwwwwxk', 'kkkkkkkk', '.kbdddk.', '.kccdek.', '.kbdddk.', '.kccdek.', 'kkkkkkkk', 'kuvvvwwk', '.kkkkkk.'), dict(zip('bcde', T[1:]), u=CHENE[1], v=CHENE[2], w=CHENE[3], x=CHENE[4]))      # une bobine de fil
 TOILE_PLIEE = grille(('..kkkkkkkkkkkkkk..', '.kddddddeeeeeeeek.', '.kcdddddddeeeeeek.', 'kccdddddddddeeeedk', 'kccccddddddddddddk', 'kbbbbbbbccccccccck', 'kddddddddddeeeeeek', 'kbbbbbbbccccccccck', 'kcdddddddddddeeedk', '.kkkkkkkkkkkkkkkk.'), dict(zip('bcde', TOILE[1:])))      # une pièce de toile pliée en deux
 def toile(w=22, h=9, points=0, cuir=1):

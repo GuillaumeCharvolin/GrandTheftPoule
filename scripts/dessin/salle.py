@@ -9,14 +9,24 @@ import arbres as A, bucheron as B, moisson as MO, outils as O, rochers as R_, me
 from arbres import N, gam
 from volumes import solide, pave, taille, CHENE, CUIR, FONCE, SOL, PIERRE, CREPI, FER, OR, VERT, CENDRE
 FOND, HAUT, MUR = 74, 64, 8      # le pied du mur du fond ; sa hauteur ; l'épaisseur des autres murs, dont on ne voit que le dessus
-hx = lambda s: gam(s)[0]
+hx = lambda s: gam(s)[0]; DALLE = gam('3a3230 5c5048 7e7062 a08e7a c4b49c'); MOELLON = gam('3a3432 5c524c 80746a a4968a c8bcac')      # la pierre du sol et des murs, un peu plus chaude que celle des soubassements
 # ─── la pièce ───
+def clou_(q):
+    x, y = (q['x0']+q['x1'])/2-.5, (q['y0']+q['y1'])/2; l = q['x1']-q['x0'] > q['y1']-q['y0']; return M.clous([q], *([(q['x0']+2, y, q['z1']), (q['x1']-3, y, q['z1'])] if l else [(x, q['y0']+3, q['z1']), (x, q['y1']-2, q['z1'])]), m=FER)[0]
 class Salle:
     """W, H : sa taille ; porte : ses deux bords, en bas ; fenetres, poteaux : où, sur le mur du fond ; comptoir (x0, x1, y), coffre (x, y) ; feux : (x, y, portée) de ce qui éclaire le sol ; tissu, accent : les couleurs du royaume"""
-    def __init__(s, W, H, porte, fenetres, poteaux, feux=(), tissu=VERT, accent=OR):
-        s.W, s.H, s.porte, s.fenetres, s.feux, s.tissu, s.accent, s.mains = W, H, porte, fenetres, feux, tissu, accent, []; s.L = [pave(0, W, FOND, H+90, -5, 0, SOL, lame=8, long=66, g=1, dt=s.sol, graine=4), pave(0, W, FOND-9, FOND, 0, HAUT, CREPI, 'crepi', g=2, graine=7, dt=1), pave(0, W, FOND-9, FOND+2, 0, 15, PIERRE, 'maconne', g=2, h=8, l=19, graine=11, ombre=1), pave(0, W, FOND-30, FOND, HAUT, HAUT+3, FONCE, g=5, lame=9, sans_ombre=1)]
-        s.pose(0, M.poutres(0, W, FOND, HAUT, poteaux)); [s.pose(0, M.fenetre(x, FOND, 24)) for x in fenetres]
-        for a, b, c, e in ((0, MUR, FOND-8, H+90), (W-MUR, W, FOND-8, H+90), (0, porte[0], H+HAUT-9, H+90), (porte[1], W, H+HAUT-9, H+90)): s.L.append(pave(a, b, c, e, HAUT-1, HAUT, FONCE, lame=5, g=5, pied=999, sans_ombre=1, axe='y' if b-a == MUR else 'x', dt=-1))      # les murs coupés : leur dessus
+    def __init__(s, W, H, porte, fenetres, poteaux, feux=(), tissu=VERT, accent=OR, stade=1):
+        """stade 1 : du bois, un peu de pierre ; 2 : des murs de pierre, une bordure de dalles ; 3 : tout en dalles, le bois ferré (décidé, 27/12)"""
+        s.W, s.H, s.porte, s.fenetres, s.feux, s.tissu, s.accent, s.stade, s.mains = W, H, porte, fenetres, feux, tissu, accent, stade, []
+        s.L = [pave(0, W, FOND, H+90, -5, 0, *((SOL, 'bois') if stade < 3 else (DALLE, 'maconne')), **(dict(lame=8, long=66) if stade < 3 else dict(h=15, l=31, calme=1)), g=1, dt=s.sol, graine=4)]
+        s.L += [pave(0, W, FOND-9, FOND, 0, HAUT, CREPI, 'crepi', g=2, graine=7, dt=1) if stade == 1 else pave(0, W, FOND-9, FOND, 0, HAUT, MOELLON, 'maconne', g=2, h=9, l=21, graine=7, dt=1), pave(0, W, FOND-9, FOND+2, 0, 15, PIERRE, 'maconne', g=2, h=8, l=19, graine=11, ombre=1), pave(0, W, FOND-30, FOND, HAUT, HAUT+3, FONCE, g=5, lame=9, sans_ombre=1)]
+        s.pose(0, M.poutres(0, W, FOND, HAUT, poteaux)); [s.pose(0, M.fenetre(x, FOND, 24, stade=stade)) for x in fenetres]
+        if stade == 2: s.bordure()
+        if stade == 3: s.pose(0, M.poteaux_ferres(poteaux, FOND, HAUT))
+        for a, b, c, e in ((0, MUR, FOND-8, H+90), (W-MUR, W, FOND-8, H+90), (0, porte[0], H+HAUT-9, H+90), (porte[1], W, H+HAUT-9, H+90)):      # les murs coupés : leur dessus
+            v = b-a == MUR; s.L.append(pave(a, b, c, e, HAUT-1, HAUT, *((FONCE, 'bois') if stade == 1 else (PIERRE, 'maconne')), **(dict(lame=5, axe='y' if v else 'x', dt=-1) if stade == 1 else dict(h=15 if v else 9, l=60 if v else 19, dt=-1, graine=int(a) % 9+3)), g=5, pied=999, sans_ombre=1))
+            if stade == 3:      # les agrafes de fer, une par travée
+                for u in [c+60, (c+H+HAUT)/2+20] if v else [q for q in range(66, W-40, 116) if a+12 < q < b-24]: s.L.append(clou_(pave(*((a+2, b-2, u, u+11) if v else (u, u+13, H+HAUT-6, H+HAUT-2)), HAUT-1, HAUT+.5, FER, 'uni', g=6, pied=999, sans_ombre=1, dt=-2)))
     def sol(s, X, Y):
         """le soleil des fenêtres au plancher (il vient d'en haut à droite), et des taches"""
         d = np.zeros(X.shape, int); h, w = X.shape; C = R_.cellules(8, w, h, 21, .4)+R_.cellules(9, w, h, 9, .4)*.5; d += np.where(C > 1.15, 1, np.where(C < -1.1, -1, 0))
@@ -40,6 +50,13 @@ class Salle:
         P(x0-b-1, x1+b+1, Y+(0 if haut else l-1), y1+b+1, .3, PIERRE, dt=-4)      # le joint, la bordure, les dalles
         P(x0-b, x1+b, y1, y1+b, .4, PIERRE, 'maconne', 1, h=60, l=27, graine=graine+3); [P(a, a+b, Y+(0 if haut else l), y1+b, .45, PIERRE, 'maconne', 1, h=19, l=60, graine=graine+c) for c, a in ((5, x0-b), (6, x1))]
         P(x0, x1, y0, y1, .5, PIERRE, 'maconne', 0, h=11, l=21, graine=graine); P(x0, x1, y1-1, y1, .55, PIERRE, dt=-3); [P(a, a+1, Y, y1, .55, PIERRE, dt=-3) for a in (x0, x1-1)]
+    def bordure(s, l=13):
+        """au stade 2 : un rang de dalles le long des murs, une lisse de bois, et le plancher au milieu"""
+        P = lambda a, b, c, e, z, m, t='uni', dt=0, **k: s.L.append(pave(a, b, c, e, 0, z, m, t, g=1, dt=dt, pied=0, **k)); X0, X1, Y0, Y1 = MUR, s.W-MUR, FOND, s.H-9
+        for a, b, c, e, k in ((X0, X1, Y0, Y0+l, 3), (X0, X0+l, Y0, Y1+9, 4), (X1-l, X1, Y0, Y1+9, 5), (X0, X1, Y1-l+4, Y1+60, 6)): v = b-a == l; P(a, b, c, e, .3+k*.01, DALLE, 'maconne', 0, h=17 if v else l, l=70 if v else 29, graine=k+8)
+        q = [(X0+l, X1-l, Y0+l), (X0+l, X1-l, Y1-l)]
+        for a, b, c in q: P(a-1, b+1, c-1, c+5, .4, FONCE, dt=-3); P(a, b, c, c+4, .5, FONCE, 'bois', -1, graine=5); P(a, b, c+3, c+4, .52, FONCE, dt=1)
+        for a in (X0+l, X1-l-4): P(a-1, a+5, Y0+l, Y1-l+4, .45, FONCE, dt=-3); P(a, a+4, Y0+l, Y1-l+4, .55, FONCE, 'bois', -1, axe='y', graine=6); P(a, a+1, Y0+l+4, Y1-l, .57, FONCE, dt=0)
     def tapis(s):
         a, b = s.porte; c = s.H-11; q = M.groupe(); s.L += [pave(a-6, b+6, c-15, c, 0, .6, s.tissu, 'uni', g=q, pied=1), pave(a-3, b+3, c-13, c-2, .6, .8, s.accent, 'uni', g=q, pied=1, dt=-1), pave(a-1, b+1, c-11, c-4, .8, 1, s.tissu, 'uni', g=q, pied=1)]
     @functools.cached_property
@@ -139,3 +156,14 @@ def planche(nom, rangs, mots, w=100, h=84, K=3):
     for j, (image, a, b) in enumerate(rangs):
         for i, (mot, t) in enumerate(mots[j] if isinstance(mots[0], list) else mots): im.alpha_composite(image(t).crop((a, b, a+w, b+h)), (i*w, j*h)); (j == 0 or isinstance(mots[0], list)) and T.append((i*w+w//2, j*h+2, mot, 24))
     im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, nom))
+def lance(nom, image, cycle, cadre=None, autres={}):
+    """la ligne de commande d'un bâtiment : rien -> le film de chaque stade (nom.gif, nom-2.gif, nom-3.gif) ; `cycle` -> la planche du geste ; `vue <png> <t> <stade>` ; `geste <png> <k> <t,...>` : le geste du poste k, image par image ; `autres` : les films des autres royaumes, {nom: (stade, royaume)}, faits avec les stades, ou seuls par `autres`"""
+    v = sys.argv[1:]; grand = lambda a, k: a.resize((a.width*k, a.height*k), 0)
+    if 'vue' in v: grand(image(int(v[2]), int((v+[1])[3])), 3).convert('RGB').save(v[1])
+    elif 'geste' in v:
+        T = [int(q) for q in v[3].split(',')]; f, a, b = cadre(int(v[2])); w, h = 104, 92; W = Image.new('RGBA', (w*5, h*((len(T)+4)//5))); [W.alpha_composite(f(t).crop((a, b-4, a+w, b-4+h)), (j % 5*w, j//5*h)) for j, t in enumerate(T)]; grand(W, 3).convert('RGB').save(v[1])
+    elif 'cycle' in v: cycle()
+    else:
+        F = {nom+('' if e == 1 else f'-{e}'): (e,) for e in (1, 2, 3)}; F = {n: a for n, a in F.items() if not v or v[0] == str(a[0])}
+        if not v or 'autres' in v: F.update(autres)
+        for n, a in F.items(): O.gif(n+'.gif', [grand(image(t, *a), 2) for t in range(L_)], 50, 18)

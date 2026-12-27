@@ -10,6 +10,7 @@ import rochers as R_
 from arbres import N, gam
 CHENE = gam('452811 754620 a46a32 c8904c e6ba76'); FONCE = gam('1e130c 382214 54351f 70492c 8e6440'); SOL = gam('4a3020 654429 7c5636 8f6743 a87c52'); PIERRE = gam('2c2a2c 4a4648 6c6664 8e867e b2a898'); BRIQUE = gam('3c1610 662a1a 8c4428 ae6238 cc8650')
 CREPI = gam('8a6a40 ac8a58 c8a870 dabe88 ead4a4'); FER = gam('222c3e 40526e 7088a4 b0c4d8 f4fafc'); NOIR = gam('101218 20242e 363c4a 545c6c 808898'); OR = gam('6a3a00 a86200 f0a010 ffd850 fff6c0'); CUIR = gam('2a1408 4a2412 6e381c 985830 bc7e4c'); TOILE = gam('5e4c30 82704a a69268 c6b48a e2d4ae'); VERT = gam('0a2c12 125024 1c7434 3a9a4c 74c474'); CENDRE = gam('141216 221e22 363034 4e464a 6a6064'); EAU = gam('123a5c 1f5682 3a7ca8 78b4d4 d4f0f8')
+VIOLET = gam('140e38 261e58 463c94 6a5cc8 a498f0'); CYAN = gam('062c48 0c6c94 18b4d8 4af0ff c0fcff')      # le port
 ROUGE = gam('3c0406 6a0a0c a01410 d42a1c f4644a'); BLEU = gam('00143c 002664 0046b7 2c74dc 7cb4f4')      # les montagnes
 LUM = np.array((.5, .3, .81)); OMB_HAUT = np.array((.5, -.36, .79)); OMB_FACE = np.array((.3, .55, .78)); SEUILS = (.05, .36, .63, .835)
 # ─── les formes ───
@@ -85,10 +86,10 @@ def bois(u, v, g, lame=0, long=0, joint=None):
         if long: dec = (hasard(g)[k % 97, 3]*long).astype(int); q = np.floor((u+dec)/long).astype(int); creux |= np.floor(u+dec).astype(int) % long == 0
         if long: h = hasard(g+5)[k % 97, q % 97]; d = np.where(hasard(g+6)[(np.floor(v).astype(int)) % 97, q % 97] < .3, d, 0)+np.where(h < .17, -1, np.where(h > .8, 1, 0)); f = np.floor(u+dec).astype(int) % long; w = np.floor(v).astype(int) % lame; d = np.where((w == 1) & (d < 1) & (h > .17), d+1, d); creux |= ((f == 3) | (f == long-3)) & (w == lame//2)
     return d, creux
-def maconnerie(u, v, g, h=9, l=17):
+def maconnerie(u, v, g, h=9, l=17, calme=0):
     """des pierres inégales, en rangs ; un joint, un filet clair en haut à droite de chacune, des taches"""
     k = np.floor(v/h).astype(int); H = hasard(g); dec = (H[k % 97, 1]*l).astype(int); L = l; a = u+dec+(k % 2)*l//2; q = np.floor(a/L).astype(int); coupe_ = (H[k % 97, q % 97] < .3); fu = np.floor(a).astype(int) % L; fv = np.floor(v).astype(int) % h
-    creux = (fu == 0) | (fv == 0) | (coupe_ & (fu == L//2)); t = H[(k+11) % 97, (q*2+(coupe_ & (fu > L//2))) % 97]; d = np.where(t < .3, -1, np.where(t > .85, 1, 0)).astype(int); d += ((fv == h-1) & (fu > 2)) | (((fu == L-1) | (coupe_ & (fu == L//2-1))) & (fv > 2)); return d, creux
+    creux = (fu == 0) | (fv == 0) | (coupe_ & (fu == L//2)); t = H[(k+11) % 97, (q*2+(coupe_ & (fu > L//2))) % 97]; d = np.where(t < (.12 if calme else .3), -1, np.where(t > (.93 if calme else .85), 1, 0)).astype(int); d += ((fv == h-1) & (fu > 2)) | (((fu == L-1) | (coupe_ & (fu == L//2-1))) & (fv > 2)); return d, creux
 def grain(q, X, Y, Z, n, g):
     t = q['t']; haut = n[..., 2] > .5; face = ~haut; k = dict(lame=q.get('lame', 0), long=q.get('long', 0)); zero = np.zeros(X.shape, int), np.zeros(X.shape, bool)
     if q['f'] == 'taille' and t == 'bois': a = q['axe']; u = X*a[0]+Y*a[1]+Z*a[2]; w = np.where(abs(a[0]) > .8, np.where(haut, Y, Z), X); return bois(u, w, g, **k)
@@ -103,6 +104,10 @@ def grain(q, X, Y, Z, n, g):
         return d, creux
     if t == 'osier':      # des brins tressés : un dessus, un dessous
         a = np.floor((np.degrees(np.arctan2((Y-q['y'])/q['k'], X-q['x']))+360)/14).astype(int); v = np.floor(Z/2).astype(int); return np.where((a+v) % 2 == 0, 1, -1), zero[1]
+    if t == 'bout':      # le fond d'un tonneau : des planches debout, une traverse ; sur le dessus, les douves
+        bout = n[..., 1] > .5; d, _ = bois(np.where(bout, Z, Y), (X-q['x'])*1.0+60, g); u = np.floor(X-q['x']+60).astype(int) % 6; return np.where(bout, d*(hasard(g)[np.floor((X-q['x']+60)/6).astype(int) % 97, 5] < .6), d), np.where(bout, u == 0, np.floor(np.degrees(np.arcsin(np.clip((X-q['x'])/q['r'], -1, 1)))/18).astype(int) != np.floor(np.degrees(np.arcsin(np.clip((X-1-q['x'])/q['r'], -1, 1)))/18).astype(int))
+    if t == 'laine':      # une couverture : des côtes, deux raies
+        v = np.where(haut, Y-q.get('y0', 0), 30-Z); return np.where(np.floor(v).astype(int) % 11 < 2, 1, 0)-np.where((np.floor(X).astype(int)+np.floor(v).astype(int)) % 4 == 0, 1, 0)*(np.floor(v).astype(int) % 11 > 3), zero[1]
     if t == 'cernes':
         R = np.hypot(X-q['x'], Z-q['z']); bout = n[..., 1] > .5; a = np.arctan2(Z-q['z'], X-q['x']); e = R+np.sin(a*3+g)*.35; d, _ = bois(Y, (X-q['x'])*1.3+30, g); r = q['r']; anneau = (np.abs(e-r*.42) < .55) | (np.abs(e-r*.08) < .5)
         return np.where(bout, np.where(R > r-1.4, -1, np.where(anneau, 1, np.where(a > .2, 3, 2))), d), np.zeros(X.shape, bool)
@@ -110,7 +115,7 @@ def grain(q, X, Y, Z, n, g):
         dx, dz = X-q['x'], Z-q['z']; R = np.hypot(dx, dz); bout = n[..., 1] > .5; a = (np.degrees(np.arctan2(dz, dx))+g*70) % 360/360; sp = np.floor(R-a*2.6+9) % 3 == 0; r = q['r']
         return np.where(bout, np.where(R < 1.3, -3, np.where(R > r-1.1, np.where(dx+dz > 0, 1, -1), np.where(sp, -2, np.where(dx+dz > r*.4, 1, 0)))), np.where(np.floor(dx+40+np.floor((Y+g*3)/9) % 2).astype(int) % 5 == 0, -1, 0)), zero[1]
     if t == 'pierre': C = R_.cellules(g+3, X.shape[1], X.shape[0], 9)+R_.cellules(g+4, X.shape[1], X.shape[0], 5)*.5; return np.where(C > .95, 1, np.where(C < -.95, -1, 0)), zero[1]
-    if t == 'maconne': d, c = maconnerie(X-q.get('x0', 0), np.where(haut, Y, Z), g, q.get('h', 9), q.get('l', 17)); C = R_.cellules(g+3, X.shape[1], X.shape[0], 8); return d+np.where(C > 1.05, 1, np.where(C < -1.05, -1, 0)), c
+    if t == 'maconne': d, c = maconnerie(X-(0 if 'y00' in q else q.get('x0', 0)), np.where(haut, Y-q.get('y00', 0), Z), g, q.get('h', 9), q.get('l', 17), q.get('calme', 0)); C = R_.cellules(g+3, X.shape[1], X.shape[0], 8); e = 1.6 if q.get('calme') else 1.05; return d+np.where(C > e, 1, np.where(C < -e, -1, 0)), c
     if t == 'briques':      # des rangs de briques qui tournent autour d'un four
         a = np.arctan2((Y-q['y'])/q['k'], X-q['x']); return maconnerie(a*q.get('r', 20)+200, Z, g, q.get('h', 4), q.get('l', 8))
     if t == 'sillons':      # le dessus d'une meule : des rayons taillés

@@ -1,7 +1,7 @@
 """Le moulin à eau, sur le modèle de l'atelier de l'outilleur (`atelier.py`) : la pièce et le rythme sont les mêmes (`salle.py`).
 L'eau de la rivière arrive dans un bassin, le long du mur de gauche, derrière sa vanne (la roue est dehors, de ce côté, on ne la voit pas). Elle est immobile pour l'instant ; la version où elle coule, pour « rendre le monde vivant » : commit 5a026b7.
 Un seul poste pour tout, en U autour du meunier : la meule d'un côté, le plan de travail de l'autre. Il se tourne vers ce qu'il fait. Un seul outil, sa pelle, et un seul geste : des petits coups, il la lève au-dessus de sa tête, boum, l'objet saute dans sa main. Deux travaux à l'écran, moudre et cuisiner : cuisiner montre toujours la même miche, quoi qu'il prépare ; c'est l'inventaire qui dit ce que c'est (l'utilisateur, 27/12).
-python3 moulin.py -> meunier.gif ; `cycle` -> meunier.png ; `vue <png> <t>` ; `geste <png> <1 cuisiner, 2 moudre> <t,...>`"""
+python3 moulin.py -> meunier.gif, -2, -3 (les trois stades) ; `cycle` -> meunier.png (les autres commandes : `salle.lance`)"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -10,10 +10,15 @@ from meubles import PATE, FARINE, VIANDE, BLE, CUIR
 from peche import EAU, eau
 import moisson as MO
 BLE_COUPE = [botte(g) for g in range(4)]
-W_, H_ = 480, 360; PORTE = (262, 302); FOURS = (326, 440); PETRIN = (436, 154); TABLE = (434, 469, 238, 58); BASSIN = (8, 46, 252); CUISINE, MOUD = 1, 2      # ce qu'il fait
-_o = lambda x, y, id_, p, n, t: ((x, y), ('meunier', 'plaines', id_), p, n, t)      # ses pieds (x, y), qui, ce qu'il fait, le niveau de sa pelle, son décalage
-POSTES = (_o(107, 150, 'ysabeau_meule', MOUD, 3, 0), _o(228, 150, 'odon_farinier', CUISINE, 2, 78), _o(107, 212, 'fulbert_petrin', CUISINE, 1, 104), _o(228, 212, 'marguerite_blutoir', MOUD, 2, 130), _o(107, 274, 'pierrot_petrin', MOUD, 1, 26), _o(228, 274, 'aude_petrin', CUISINE, 3, 52))
-VENDEUR = ('meunier', 'plaines', 'jacquemin_meule'); COMPTOIR = (348, 472, 322); COFFRE = (450, 291)
+H_ = 360; BASSIN = (8, 46, 252); CUISINE, MOUD = 1, 2; VENDEUR = ('meunier', 'plaines', 'jacquemin_meule')      # ce qu'il fait
+QUI = (('ysabeau_meule', MOUD, 3, 0), ('odon_farinier', CUISINE, 2, 78), ('fulbert_petrin', CUISINE, 1, 104), ('marguerite_blutoir', MOUD, 2, 130), ('pierrot_petrin', MOUD, 1, 26), ('aude_petrin', CUISINE, 3, 52), ('josse_sillon', CUISINE, 2, 91), ('tiphaine_javelle', MOUD, 3, 13), ('colin_labeche', MOUD, 2, 117), ('alix_javelle', CUISINE, 3, 65))      # qui, ce qu'il fait, le niveau de sa pelle, son décalage
+@functools.lru_cache(None)
+def plan(stade):
+    """la pièce au stade 1, 2 ou 3 : chaque stade ajoute une travée et deux postes (la place devant la porte reste vide) ; au 3, un four de plus"""
+    e = 121*(stade-1); W = 480+e; P = [(107+121*i, 150+62*j) for j in range(3) for i in range(1+stade) if not (j == 2 and i > 1)]
+    return dict(W=W, porte=(262+e, 302+e), fours=[326+e, 440+e] if stade < 3 else [496, 589, 682], petrin=(436+e, 154), table=(434+e, 469+e, 238, 58), postes=[(xy, ('meunier', 'plaines', QUI[k][0]), *QUI[k][1:]) for k, xy in enumerate(P)], comptoir=(348+e, 472+e, 322), coffre=(450+e, 291),
+        fenetres=((107, 228), (107, 228, 349), (107, 228, 349))[stade-1], poteaux=((168, 288, 383, 469), (168, 288, 409, 504, 590), (168, 288, 409, 542, 635, 711))[stade-1])
+POSTES = plan(1)['postes']
 # ─── la pièce ───
 def poudre(px, x, y, rx, ry, g, ici):
     """de la farine répandue : une tache pâle au bord irrégulier, plus blanche au milieu"""
@@ -23,28 +28,29 @@ def poudre(px, x, y, rx, ry, g, ici):
             e = math.hypot(u/rx, v/ry)+.32*b[v+ry+3, u+rx+3]; q = (x+u, y+v)
             if e < .95 and ici(*q): f = .58 if e < .55 else .3; px[q] = tuple(round(c+(d-c)*f) for c, d in zip(px[q], FARINE[3]))[:3]+(255,)
 @functools.lru_cache(None)
-def piece():
-    S = Salle(W_, H_, PORTE, (107, 228), (168, 288, 383, 469), [(x, 104, 56) for x in FOURS])
+def piece(stade=1):
+    D = plan(stade); FOURS, PETRIN, TABLE = D['fours'], D['petrin'], D['table']; S = Salle(D['W'], H_, D['porte'], D['fenetres'], D['poteaux'], [(x, 104, 56) for x in FOURS], stade=stade); R = lambda L: M.renforce(L, stade)
     # à gauche, du côté de la roue (dehors) : le bassin et sa vanne, et tous les postes, la meule tournée vers l'eau ; dans le coin, le blé livré et un sac de farine
     x0, x1, y1 = BASSIN; S.pose(1, M.vanne(x0+7, x1-7, FOND)); S.peint(lambda im, _: M.crans(im, (x0+x1)//2, FOND)); S.pose(2, M.bassin(x0, x1, FOND, y1)); S.peint(lambda im, _: M.eau_calme(im, eau(x1-x0, y1-FOND, 5), EAU, x0, FOND))
     S.peint(lambda im, _: (im.alpha_composite(Image.new('RGBA', (47, 5), (0, 0, 0, 80)), (16, 341)), tas(im, 38, 344, BLE_COUPE)), 344); S.peint(lambda im, _: pose_ombre(im, 82, 344, M.SAC, 20), 344)
     # au fond, les fours et leur bois ; contre le mur de droite, le pétrin et la table où les pâtons attendent ; le comptoir et le coffre. Le milieu reste vide : on y passe
     for x in FOURS: S.pose(102, M.four(x, 102)); S.peint(lambda im, _, x=x: M.bouche(im, x, 91))
-    S.pose(PETRIN[1], M.petrin(*PETRIN, 66)); S.peint(lambda im, _: colle(im, PETRIN[0], PETRIN[1]-20, M.pate(52, 12, 4))); S.pose(98, M.buches(sum(FOURS)//2, 98, 3)); [S.pose(0, M.lanterne(a, FOND+3, 30)) for a in (168, 288)]
-    a, b, y, p = TABLE; S.pose(y, M.table(a, b, y, p)); [S.peint(lambda im, _, u=(a+b)//2+u, v=y-13-v, g=g: colle(im, u, v, M.pate(10, 7, g))) for g, (u, v) in enumerate((u, v) for v in (41, 25, 9) for u in (-8, 8))]
+    S.pose(PETRIN[1], M.petrin(*PETRIN, 66)); S.peint(lambda im, _: colle(im, PETRIN[0], PETRIN[1]-20, M.pate(52, 12, 4))); [S.pose(98, M.buches((u+v)//2, 98, 3)) for u, v in zip(FOURS, FOURS[1:])]; [S.pose(0, M.lanterne(a, FOND+3+2*(stade == 3), 30+(stade == 3))) for a in D['poteaux'][:1+stade]]
+    a, b, y, p = TABLE; S.pose(y, R(M.table(a, b, y, p))); [S.peint(lambda im, _, u=(a+b)//2+u, v=y-13-v, g=g: colle(im, u, v, M.pate(10, 7, g))) for g, (u, v) in enumerate((u, v) for v in (41, 25, 9) for u in (-8, 8))]
     # les postes, tous les mêmes : le blé à portée de la meule, la pâte et la farine à portée du plan de travail
-    for (x, y), *_ in POSTES:
-        S.pose(y-1, M.poste_meunier(x, y)); S.pose(y-1, M.bol(x+45, y-23, 13))
+    for (x, y), *_ in D['postes']:
+        S.pose(y-1, R(M.poste_meunier(x, y))); S.pose(y-1, M.bol(x+45, y-23, 13))
         for i, j, o in ((-37, -35, M.EPIS), (-23, -35, M.EPIS), (28, -35, M.pate(10, 7, 1))): S.peint(lambda im, _, a=x+i, b=y+j, o=o: colle(im, a, b, o))
-    a, b, c = COMPTOIR; S.pose(c, M.comptoir(a, b, c)); S.pose(COFFRE[1], M.coffre(*COFFRE)); S.tapis()
+    a, b, c = D['comptoir']; S.pose(c, R(M.comptoir(a, b, c))); S.pose(D['coffre'][1], M.coffre(*D['coffre'])); S.tapis()
     def dessus(im, sol):      # la farine sur les plans de travail, la mousse sur la margelle
         r = random.Random(5); px = im.load()
-        for (x, y), *_ in POSTES: poudre(px, x+32, y-20, 13, 6, 1, lambda a, b: True)
+        for (x, y), *_ in D['postes']: poudre(px, x+32, y-20, 13, 6, 1, lambda a, b: True)
         for k, y in enumerate((102, 131, 168, 199, 207, 238)):
             for j, l in enumerate((('.bc..', 'abcb.', 'babcb', '.aba.', '..a..'), ('bc.', 'abc', 'ab.'), ('.bcb.', 'babcb', 'aabab', 'a.a..'))[k % 3]):
                 for i, c in enumerate(l): c != '.' and px[BASSIN[1]+1+i, y+j][:3] != (0, 0, 0) and px.__setitem__((BASSIN[1]+1+i, y+j), MO.VERTS['abc'.index(c)])
     S.peint(dessus); return S
-def image(t, tous=None): return piece().image([(y, lambda im, a=((x, y), qui, p, n, dec), g=g: etape(im, *a[0], a[1], tous or a[2], a[3], (t+a[4]) % L_, g)) for g, ((x, y), qui, p, n, dec) in enumerate(POSTES)]+[(COMPTOIR[2]-21, lambda im: debout(im, 400, COMPTOIR[2]-21, VENDEUR))])
+def image(t, stade=1, tous=None):
+    D = plan(stade); return piece(stade).image([(y, lambda im, a=((x, y), qui, p, n, dec), g=g: etape(im, *a[0], a[1], tous or a[2], a[3], (t+a[4]) % L_, g)) for g, ((x, y), qui, p, n, dec) in enumerate(D['postes'])]+[(301, lambda im: debout(im, D['W']-80, 301, VENDEUR))])
 # ─── ce qu'il fait ───
 CROUTE = dict(zip('abcdef', gam('8a4414 b8661c d88c30 f0b454 ffdc90 fff4d0')), **dict(zip('uvwx', VIANDE[1:])), g=PATE[4]); CROUTE['f'] = PATE[2]
 MICHE = M.grille(('.....kkkkkk.....', '...kkcdfddddkk..', '..kbcdfddcfddek.', '.kbccfddcfdddeek', '.kbccddcfddcfddk', 'kabbccdfddcfdddk', 'kabbbccccdfddcck', 'kaabbbbccccccbbk', '.kaaabbbbbbbbak.', '..kkaaaaaaaakk..', '....kkkkkkkk....'), CROUTE)
@@ -94,12 +100,8 @@ def etape(im, X, Y, qui, sorte, niveau, t, g=0):
     if 0 <= c < 3: eclair(im, B_, T-5, c)
     if PART <= t < ATTRAPE: montre(im, *arc((B_, T-6), (X+s*15, Y-24), (t-PART+1)/VOL, 26), sorte)
     if 0 <= t-ATTRAPE < 4: brille(im, round(x+s*m2[0])+4, Y-m2[1]-10, t-ATTRAPE)
-def cadre(p, k=0): (x, y), _, _, _, dec = POSTES[k]; return lambda t: image((t-dec) % L_, p), x-(58 if p == MOUD else 42), y-74      # ce qu'on découpe pour montrer un geste
+def cadre(p, k=0): (x, y), _, _, _, dec = POSTES[k]; return lambda t: image((t-dec) % L_, 1, p), x-(58 if p == MOUD else 42), y-74      # ce qu'on découpe pour montrer un geste
 def cycle():
     q = ARRIVE+len(TOC); mots = lambda a, b, c, d: [(a, 6), (b, 12), (c, q+3), ('il prend son élan', FORT_+7), ('boum', FORT_+CHOC), ('ça saute', PART+6), (d, ATTRAPE+5)]
     planche('meunier.png', [cadre(p) for p in (MOUD, CUISINE)], [mots('le blé', 'dans la meule', 'il pousse le grain', 'la farine'), mots('la pâte', 'la farine', 'il aplatit', 'c\'est prêt')])
-if __name__ == '__main__' and 'geste' in sys.argv:
-    T = [int(q) for q in sys.argv[4].split(',')]; f, a, b = cadre(int(sys.argv[3])); w, h = 100, 92; W = Image.new('RGBA', (w*5, h*((len(T)+4)//5))); [W.alpha_composite(f(t).crop((a, b-4, a+w, b-4+h)), (j % 5*w, j//5*h)) for j, t in enumerate(T)]; W.resize((W.width*3, W.height*3), 0).convert('RGB').save(sys.argv[2])
-elif __name__ == '__main__' and 'vue' in sys.argv: image(int(sys.argv[3])).resize((W_*4, H_*4), 0).convert('RGB').save(sys.argv[2])
-elif __name__ == '__main__' and 'cycle' in sys.argv: cycle()
-elif __name__ == '__main__': O.gif('meunier.gif', [image(t).resize((W_*2, H_*2), 0) for t in range(L_)], 50, 18)
+if __name__ == '__main__': lance('meunier', image, cycle, cadre)

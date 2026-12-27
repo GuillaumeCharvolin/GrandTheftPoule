@@ -213,11 +213,31 @@ def petrin(x, y, l=62):
 def bol(x, y, z):
     """un bol de farine"""
     g = groupe(); return [tour(x, y, z, z+5, ((z, 2.6), (z+2, 4.6), (z+5, 5.4)), TERRE, 'uni', g=g, dt=1), tour(x, y, z+5, z+6, ((z+5, 4), (z+6, 2.6)), FARINE, 'uni', g=g)]
-def metier(x, y):
-    """le métier à tisser, debout : deux montants sur leurs pieds, une ensouple en haut d'où descendent les fils, une en bas où l'étoffe commence (les fils et l'étoffe : `tissage.py`)"""
-    g = groupe(); h = groupe(); L = []
-    for s in (-1, 1): L += [pave(x+s*18-3, x+s*18+3, y-9, y+4, 0, 4, FONCE, axe='y', g=g, dt=1), pave(x+s*18-2, x+s*18+2, y-5, y-1, 4, 45, CHENE, axe='z', g=g)]
-    return L+[rondin(x-22, x+22, y-3, 41, 3, CHENE, g=h, dt=-1), rondin(x-16, x+16, y-3, 7, 3, CHENE, g=h, dt=-1)]+[rondin(x+s*20.5-1.5, x+s*20.5+1.5, y-3, 41, 3.8, FONCE, g=h, dt=1) for s in (-1, 1)]
+def metier(x, y, l=15, h=37):
+    """le métier à tisser, debout : deux montants sur leurs pieds, une ensouple en haut d'où descendent les fils, une en bas où la toile commence (les fils et la toile : `tissage.py`)"""
+    g = groupe(); e = groupe(); L = []
+    for s in (-1, 1): L += [pave(x+s*l-3, x+s*l+3, y-9, y+4, 0, 4, FONCE, axe='y', g=g, dt=1), pave(x+s*l-2, x+s*l+2, y-5, y-1, 4, h+4, CHENE, axe='z', g=g)]
+    return L+[rondin(x-l-3, x+l+3, y-3, h, 3, CHENE, g=e, dt=-1), rondin(x-l+2, x+l-2, y-3, 7, 3, CHENE, g=e, dt=-1)]+[rondin(x+s*(l+2.5)-1.5, x+s*(l+2.5)+1.5, y-3, h, 3.8, FONCE, g=e, dt=1) for s in (-1, 1)]
+def poste_tisserand(x, y):
+    """le poste du tisserand (x, y : ses pieds) : à gauche son métier, à droite l'établi où il coud, derrière lui une tablette qui relie les deux"""
+    g = groupe(); H = 13
+    return metier(x-33, y)+[pave(x-14, x+52, y-32, y-17, H-3, H, CHENE, lame=5, g=g), pave(x+15, x+52, y-17, y+3, H-3, H, CHENE, lame=5, g=g), pave(x+18, x+49, y-1, y+1, H-6, H-3, FONCE, g=g, dt=1)]+[pave(a, a+4, e, e+4, 0, H-3, CHENE, axe='z', g=g) for a, e in ((x+16, y-2), (x+47, y-2), (x-13, y-22), (x+10, y-22))]
+def cheminee(x, y):
+    """une cheminée de montagne : tout en pierre, une poutre pour linteau, la hotte jusqu'au plafond ; les bûches et les braises dedans (`braises`)"""
+    g = groupe(); c = y-24; b = groupe(); return [pave(x-34, x+34, c, y+2, 0, 4, PIERRE, 'maconne', g=g, h=30, l=17, graine=5), pave(x-30, x+30, c, c+1, 4, 34, CENDRE, 'maconne', g=g, h=7, l=13)]+[pave(x+a, x+a+13, c, y-4, 4, 34, PIERRE, 'maconne', g=g, h=7, l=12, graine=3+a % 5) for a in (-31, 18)]+[pave(x-35, x+35, c, y-2, 34, 40, FONCE, g=groupe(), dt=1),
+        taille([(1, 0, .6, x+31+40*.6), (-1, 0, .6, -x+31+40*.6), (0, 1, .3, y-5+40*.3), (0, -1, 0, -c), (0, 0, 1, 70), (0, 0, -1, -40)], PIERRE, 'maconne', g, h=7, l=14, graine=6)]+[rondin(x-13, x+12, y-10, 7, 2.8, FONCE, g=b), rondin(x-10, x+14, y-15, 8, 2.8, FONCE, g=b)]
+def pilier(x, y, h=32):
+    """le pied de pierre d'un poteau, contre le mur"""
+    g = groupe(); return [pave(x-6, x+6, y, y+5, 0, h, PIERRE, 'maconne', g=g, h=8, l=13, graine=int(x) % 7+2), pave(x-7.5, x+7.5, y, y+6, h, h+3, PIERRE, 'pierre', g=g, dt=1)]
+def liquide(im, x0, x1, y0, y1, T, g=0):
+    """donne sa matière à un liquide posé à plat (les pixels aux couleurs T dans ce cadre) : des plaques, l'ombre du bord au fond et à droite, un filet clair devant, quelques reflets. Jamais un aplat (l'utilisateur, 27/12)"""
+    a = np.array(im)[y0:y1, x0:x1, :3]; m = np.zeros(a.shape[:2], bool); h, w = m.shape; px = im.load(); r = random.Random(g)
+    for c in T: m |= (a == np.array(c[:3])).all(-1)
+    P = np.pad(m, 3); vu = lambda i, j: P[3+j:3+j+h, 3+i:3+i+w]; C = R_.cellules(g+3, w, h, 8, .4)+R_.cellules(g+4, w, h, 4, .4)*.5; k = 2+(C > .55).astype(int)-(C < -.6); k -= (~vu(0, -2) | ~vu(2, 0) | ~vu(1, -1)).astype(int); k = np.where(~vu(0, 1) & (np.arange(w) % 7 < 5), 3, k)
+    for _ in range(max(2, int(m.sum())//60)):
+        u, v = r.randrange(w), r.randrange(h)
+        if m[v, u:u+4].sum() == 4 and vu(0, -3)[v, u] and vu(0, 1)[v, u]: k[v, u:u+3] = 3; k[v, u+1] = 4
+    for v, u in np.argwhere(m): px[int(x0+u), int(y0+v)] = T[int(np.clip(k[v, u], 0, 4))]
 def cuve(x, y, T, r=14, h=14):
     """une cuve de teinture cerclée de fer, le bain T dedans, le bâton qui le remue"""
     g = groupe(); c = y-r*.62; return [tour(x, c, 0, h, ((0, r*.9), (h, r)), CHENE, 'douves', g=g, pas=20), tour(x, c, h, h+.4, ((h, r-2), (h+.4, r-2)), T, 'uni', g=groupe(), dt=-1)]+[tour(x, c, a, a+2.4, ((a, r*(.915+.1*a/h)), (a+2.4, r*(.935+.1*a/h))), FORGE, 'uni', g=g, dt=1) for a in (2, 9)]+[penche((x+5, c-1, h+8), (2.4, 2.4, 20), ry=18, m=FONCE, t='bois', g=groupe(), dt=2)]
@@ -232,27 +252,35 @@ def grille(rangs, T):
     return {(i-len(rangs[0])//2, j-len(rangs)+1): N if c == 'k' else T[c] for j, l in enumerate(rangs) for i, c in enumerate(l) if c != '.'}
 EPIS = grille(('..kk.kk.kk..', '.kgfkhgkhgk.', '.khgfghfhhk.', 'kgfhgfghfghk', 'kfghfghgfhgk', '.kfgfghfgfk.', '..kkegfefk..', '...kqrrsk...', '..kefgefgk..', '.kdefgefgfk.', '.kkkkkkkkkk.'), dict(zip('defgh', BLE), q=CUIR[1], r=CUIR[2], s=CUIR[4]))      # une petite gerbe, sur la table
 SAC = grille(('.....kkkkkkkkkk.....', '...kkgggggggggfkk...', '..kefggggggggggfek..', '.kdeeffgggggffeeedk.', '.kcddeeeffffeeeeddk.', '.kbccdddeeeeeddddck.', '..kkbccccddddddckk..', '...kbkkkkkkkkkkck...', '..kbbccdccddcddcck..', '..kbbcdccddeccddck..', '.kbbccdccdeecddcdck.', '.kbbcddccdeecddecdk.', '.kabccdccddeccdecdk.', 'kabbccdbccdecbcddcdk', 'kabbcccbccddcbcdddck', 'kabbbccbbcddcbccddck', 'kaabbbccbccccbbcccbk', 'kaaabbbbbbccccbbccbk', '.kaaabbbbbbbcccbbbk.', '..kkaaaaabbbbbbbkk..', '....kkkkkkkkkkkk....'), dict(zip('abcde', TOILE), f=FARINE[2], g=FARINE[4]))      # un sac de farine ouvert, le bord retroussé
-def drap(T, h, g=0):
+def drap(T, h, g=0, n=17):
     """une étoffe teinte qui sèche, passée sur une barre : ses plis tombent droit, l'ourlet ondule"""
-    S = {}; plis = (1, 2, 3, 3, 2, 1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 4, 3); r = random.Random(g); n = len(plis)
+    S = {}; plis = (1, 2, 3, 3, 2, 1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 4, 3)[-n:]
     for i, k in enumerate(plis):
         for j in range(h+(k > 2)): S[i-n//2, j] = T[min(4, k+1) if j == 1 else max(0, k-1) if j == 0 or j == 6 and k < 4 and i % 5 != g % 5 else k]
     for q in list(S):
         for v in ((1, 0), (-1, 0), (0, 1), (0, -1)): w = (q[0]+v[0], q[1]+v[1]); w in S or S.__setitem__(w, N)
     return S
-def pelote(T): return grille(('...kkkk...', '..kddeek..', '.kcdceedk.', 'kbdcdcdeek', 'kbcdcdcddk', 'kabcbcdcdk', 'kaabcbcbck', '.kaabbbbk.', '..kaaaak..', '...kkkk...'), dict(zip('abcde', T)))
-def etoffe(T, U):
-    """un rouleau d'étoffe T, rayée de U : couché, le bout enroulé à droite"""
-    S = {}
-    for i in range(-10, 6):
-        for j in range(-9, 0):
-            n = (1, 3, 4, 3, 3, 2, 2, 1, 1)[j+9]; S[i, j] = (U if i in (-6, -5, 0, 1) else T)[n] if i not in (-7, -4, -1, 2) else TOILE[max(0, min(4, n+0))]
-    for i in range(3, 10):      # le bout : les tours de l'étoffe
-        for j in range(-9, 0):
-            d = math.hypot((i-6)/3.4, (j+5)/4.6)
-            if d < 1: S[i, j] = T[1] if d > .84 else T[4] if d > .52 else T[1] if d > .26 else T[3]
+ACIER_ = gam('5c6474 7c8494 a4acb8 ccd4dc f4f8fa')
+def mannequin(T):
+    """le mannequin où il essaie les protections : des épaules (cuir ou acier), une ceinture ; à la taille d'une personne"""
+    return grille(('.......kkkk.......', '......kvwwxk......', '..kkkkkkvwkkkkkk..', '.kcdddkqqrrkddeek.', 'kbccddkqqrrkcddeek', 'kbbcccdkqrkccdddek', 'kabbccckqrkbcccddk', '.kkbbbkqqrrkbcckk.', '...kkkpqqrrrkkk...', '....kppqqrrrrk....', '....kppqqrrrrk....', '....kfffyygghk....', '....kkkkkkkkkk....', '...kbbccddddddk...', '...kbbccddddddk...', '...kabbkkkkccdk...', '...kkkkkvwkkkkk...', '.......kvwk.......', '.......kvwk.......', '.......kvwk.......', '....kkkkvwkkkk....', '...kuvvvvvwwwxk...', '...kkkkkkkkkkkk...'),
+        dict(zip('abcde', T), f=CUIR[2], g=CUIR[1], h=CUIR[0], y=OR[3], p=TOILE[2], q=TOILE[3], r=TOILE[4], u=CHENE[1], v=CHENE[2], w=CHENE[3], x=CHENE[4]))
+SAC_A_DOS = grille(('......kkkkk......', '.....kcdddek.....', '.....kckkkek.....', '...kkkkkkkkkkk...', '..kbccddddddeek..', '.kbbcccddddddeek.', '.kbbccccddddddek.', '.kabbccccddddddk.', '.kaabbbkyykccddk.', '.kkaabbkyzkbcckk.', '.kqkkkkkyzkkkktk.', 'kkqrrrrkyzkssstkk', 'kqkrrrrskksssktuk', 'kqkqrrrrssssskttk', 'kpkqqrrrrssssktsk', 'kpkppqqrrrrsskssk', '.kkkkkkkkkkkkkkk.'), dict(zip('abcde', CUIR), p=TOILE[0], q=TOILE[1], r=TOILE[2], s=TOILE[3], t=TOILE[3], u=TOILE[4], y=OR[3], z=OR[2]))      # un sac de toile, son rabat, sa boucle, ses deux poches
+ROULEAU = grille(('...kkkkkkk...', '..kqrrrrssk..', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqkkkkksuk.', '.kkkssuuukkk.', '.ksskkkkksuk.', 'kssksssuukuuk', 'krskskkkukuuk', 'krskskvvkuksk', 'krskskkkkuksk', 'krsksssssuksk', 'kqrskkkkkkssk', '.kqrrrsssssk.', '..kkqrrrskk..', '....kkkkk....'), dict(q=TOILE[1], r=TOILE[2], s=TOILE[3], u=TOILE[4], v=CHENE[2]))      # un rouleau de toile, vu par le bout
+def bobine(T): return grille(('.kkkkkk.', 'kvwwwwxk', 'kkkkkkkk', '.kbdddk.', '.kccdek.', '.kbdddk.', '.kccdek.', 'kkkkkkkk', 'kuvvvwwk', '.kkkkkk.'), dict(zip('bcde', T[1:]), u=CHENE[1], v=CHENE[2], w=CHENE[3], x=CHENE[4]))      # une bobine de fil
+TOILE_PLIEE = grille(('..kkkkkkkkkkkkkk..', '.kddddddeeeeeeeek.', '.kcdddddddeeeeeek.', 'kccdddddddddeeeedk', 'kccccddddddddddddk', 'kbbbbbbbccccccccck', 'kddddddddddeeeeeek', 'kbbbbbbbccccccccck', 'kcdddddddddddeeedk', '.kkkkkkkkkkkkkkkk.'), dict(zip('bcde', TOILE[1:])))      # une pièce de toile pliée en deux
+def toile(w=22, h=9, points=0, cuir=1):
+    """la toile à coudre, étalée sur l'établi : ses bords ondulent un peu, un pli au milieu ; une bande de cuir en haut, une couture au fil rouge qui avance"""
+    S = {}; a, b = -w//2, w//2
+    for i in range(a, b):
+        haut = -h+(i % 9 > 6); bas = -(i % 8 in (3, 4))
+        for j in range(haut, bas+1):
+            if i in (a, b-1) and j in (haut, bas): continue
+            S[i, j] = CUIR[4 if j == haut else 3 if i > 0 else 2] if cuir and j < -h+3 else TOILE[1] if j == bas else TOILE[2] if i in (a//3, -a//3+1) and j > -h//2-1 else TOILE[4 if i > w*.12 and j < bas-1 else 3]
+    if cuir:
+        for q in range(points): S[a+2+q*3, -h+4] = S[a+3+q*3, -h+4] = ROUGE[3]
     for q in list(S):
-        for v in ((1, 0), (-1, 0), (0, 1), (0, -1)): w = (q[0]+v[0], q[1]+v[1]); w in S or S.__setitem__(w, N)
+        for v in ((1, 0), (-1, 0), (0, 1), (0, -1)): u = (q[0]+v[0], q[1]+v[1]); u in S or S.__setitem__(u, N)
     return S
 def pate(w, h, g=0, T=None, moulu=0):
     """un pâton posé, compté depuis le milieu de son pied : {(x, y): couleur} ; lisse et rond, ou étalé si w grandit ; g : ses bosses ; T : d'une autre matière (un tas de grain, dont une part `moulu` est déjà en farine)"""
@@ -284,8 +312,8 @@ if __name__ == '__main__':
     K = 4; e = lambda s, p: etabli(-26*s, 0, s, p)+sum(etau(-26*s, 0, s), []); C = (('le coffre', coffre(0, 0)), ('ouvert', coffre(0, 0, 1)), ('le comptoir', comptoir(-37, 37, 0)), ("l'établi : le bois", e(1, 1)), ('la pierre', e(1, 2)), ('le fer', e(-1, 3)),
         ('la forge', forge(0, 2)), ("l'enclume", enclume(0, 0)), ('le soufflet', ombre_soufflet(23, 0)+[pave(0, 1, -2, -1, 0, 1, FONCE)]), ('la meule', meule(0, 0)), ('le chevalet', chevalet(0, 0)), ('les outils au mur', panneau(-20, 20, -8, 8, 30)), ('le tonneau', tonneau(0, 0)), ('le bac de trempe', bac(0, 0)), ('les manches', tonneau(0, 0, 'manches')), ('la pierre', caisse(0, 0, 'pierre')), ('le fer', caisse(0, 0, 'fer')),
         ('le bois', buches(0, 0)), ('les planches', planches(-13, 0)), ("l'étagère", etagere(-18, 18, -8, 14)), ('la lanterne', lanterne(0, 0, 8)), ('le tabouret', tabouret(0, 0)), ('la fenêtre', fenetre(0, 0, 8)),
-        ('le four à pain', four(0, 0)), ('le pétrin', petrin(0, 0, 66)), ('la vanne', vanne(-15, 15, 0)), ('la table', table(-30, 30, 0)), ('le métier à tisser', metier(0, 0)), ('la cuve de teinture', cuve(0, 0, ROUGE)), ('le panier', panier(0, 0)))
+        ('le four à pain', four(0, 0)), ('le pétrin', petrin(0, 0, 66)), ('la vanne', vanne(-15, 15, 0)), ('la table', table(-30, 30, 0)), ('le métier à tisser', metier(0, 0)), ('la cuve de teinture', cuve(0, 0, ROUGE)), ('le panier', panier(0, 0)), ('la cheminée', cheminee(0, 0)))
     def main(im, x, y, o): [im.putpixel((x+i, y+j), c) for (i, j), c in o.items()]
     l, h = 84, 106; W = Image.new('RGBA', (l*6, h*-(-len(C)//6)), gam('8f6743')[0])
-    for k, (mot, L) in enumerate(C): im = rends(L, (l, h, l//2, 90)); mot == 'le soufflet' and soufflet(im, l//2+23, 90); mot == 'la forge' and braises(im, l//2-20, l//2+19, 90+2-26+8-14, 90+2-4-15); mot == 'le four à pain' and bouche(im, l//2, 79); mot == 'le pétrin' and main(im, l//2, 70, pate(52, 12, 4)); W.alpha_composite(im, (k % 6*l, k//6*h))
+    for k, (mot, L) in enumerate(C): im = rends(L, (l, h, l//2, 90)); mot == 'le soufflet' and soufflet(im, l//2+23, 90); mot == 'la forge' and braises(im, l//2-20, l//2+19, 90+2-26+8-14, 90+2-4-15); mot == 'le four à pain' and bouche(im, l//2, 79); mot == 'le bac de trempe' and liquide(im, 0, l, 60, 85, ONDE, 2); mot == 'la cuve de teinture' and liquide(im, 0, l, 60, 90, ROUGE, 3); mot == 'le pétrin' and main(im, l//2, 70, pate(52, 12, 4)); W.alpha_composite(im, (k % 6*l, k//6*h))
     W = W.resize((W.width*K, W.height*K), 0); ecrit(W, [(k % 6*l+l//2, k//6*h+95, mot, 24) for k, (mot, _) in enumerate(C)], K); W.convert('RGB').save(sys.argv[1] if len(sys.argv) > 1 else os.path.join(R_.A.D, 'meubles.png'))

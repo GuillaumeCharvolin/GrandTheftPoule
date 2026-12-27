@@ -26,7 +26,7 @@ def piece():
     def poussiere(im, sol):      # les copeaux et la poussière, sous chaque étau
         r = random.Random(8)
         for (x, y), s, _, p, _ in OUTILLEURS: [miettes(im, sol, round(x+s*3+r.gauss(0, 15)), y+r.randint(0, 13), k, COPEAUX[p], 4 if p == 1 else 2) for k in range((26, 14, 10)[p-1])]
-    S.peint(poussiere); S.peint(lambda im, _: M.soufflet(im, FEU[0]-33, FEU[1]-2), FEU[1]-2); S.peint(lambda im, _: M.braises(im, FEU[0]-20, FEU[0]+19, FEU[1]-32, FEU[1]-19)); return S
+    S.peint(poussiere); S.peint(lambda im, _: M.liquide(im, FEU[0]+40, FEU[0]+69, FEU[1]-32, FEU[1]-15, M.ONDE, 2)); S.peint(lambda im, _: M.soufflet(im, FEU[0]-33, FEU[1]-2), FEU[1]-2); S.peint(lambda im, _: M.braises(im, FEU[0]-20, FEU[0]+19, FEU[1]-32, FEU[1]-19)); return S
 def image(t): return piece().image([(y, lambda im, a=((x, y), s, qui, p, dec), g=g: etape(im, *a[0], a[1], a[2], a[3], (t+a[4]) % L_, g)) for g, ((x, y), s, qui, p, dec) in enumerate(OUTILLEURS)]+[(279, lambda im: debout(im, 352, 279, VENDEUR))])
 # ─── l'outil dans l'étau ───
 PIED, HAUTEUR = 14, 23      # de la main au sol, le bas du manche est pris dans l'étau, plus haut que le sol ; le dessus de la tête, une fois enfoncée (la pointe en sort : elle est au bout du manche)

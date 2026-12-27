@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from facades import *
 from volumes import NOIR, hasard
 import rochers as R_
+from PIL import ImageDraw
 from meubles import BRAISE
 
 def maison(stade=1, pays='plaines', var=0):
@@ -115,6 +116,9 @@ def chateau(stade=3, pays='plaines', var=0):
 def paroi(im, X, neige=0):
     """des pans de roche, ceux de la carrière (`rochers.py`), posés du fond vers l'avant ; X : (x, y du pied, large, profond, haut, graine)"""
     for x, y, l, p, h, g in sorted(X, key=lambda q: q[1]): W_, H_ = l+60, h+p+50; i = R_.rocher([R_.bloc(0, -p*.62, l, p, h, g, .09, .87, irr=.75)], g, neige=neige, taille=(W_, H_, W_//2, H_-18)); x0, y0 = x-W_//2, y-H_+18; im.alpha_composite(i, (max(0, x0), max(0, y0)), (max(0, -x0), max(0, -y0), min(W_, im.width-x0), min(H_, im.height-y0)))
+    o = Image.new('L', im.size); d = ImageDraw.Draw(o)      # leur ombre au sol, un seul aplat, là où il n'y a rien
+    for x, y, l, p, h, g in X: d.polygon([(x-l//2-2, y-12), (x+l//2, y-12), (x+l//2+4, y-3), (x+l//2-2, y+3), (x-l//2-3, y+3), (x-l//2-10, y-4)], fill=255)
+    m = (np.array(o) > 0) & (np.array(im)[..., 3] == 0); im.paste((0, 0, 0, 88), (0, 0), Image.fromarray(m.astype(np.uint8)*255))
 def derriere(X, neige=0):
     """la même paroi, mais sous ce qui est déjà dessiné"""
     def f(im, ox, oy): b = Image.new('RGBA', im.size); paroi(b, [(x+ox, y+oy, *q) for x, y, *q in X], neige); b.alpha_composite(im); im.paste(b, (0, 0))
@@ -169,7 +173,7 @@ def muraille(stade=2, pays='plaines', var=0):
     """un pan de muraille et sa porte, entre deux tours"""
     P = PAYS[pays]; L = tour_(-120, 120, -16, 0, 46, stade=stade)
     for x in (-34, 34): L += tour_(x-15, x+15, -26, 7, 68, stade=stade)+banniere(x, 60, 8, P['tissu'], P['accent'], w=13, h=32)
-    return rends(L+herse(0, 0, 28, 36), 270, 140)
+    return rends(L+herse(0, 0, 28, 36), 270, 160)
 def tourelle(stade=2, pays='plaines', var=0):
     """une tour de la muraille, à ses portes ; var 1 : plus basse"""
     P = PAYS[pays]; h = 72-24*var; return rends(tour_(-20, 20, -34, 0, h, stade=stade)+banniere(0, h-6, 1, P['tissu'], P['accent'], w=15, h=28 if var else 34)+(meurtriere(0, 0, 8) if not var else []), 90, 150)

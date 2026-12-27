@@ -9,7 +9,12 @@ from volumes import *
 ACAJOU = gam('260e08 4a1e10 78381c a85c2e d49454'); FORGE = gam('141822 2a3242 48566a 7488a0 b4c6d6'); BRAISE = gam('5a0e08 a81c0c e84a10 ff9a20 ffe880'); LIVRE = gam('3a0c10 6a161c 9c2a2a c44a40 e88a70'); PAPIER = gam('8a7450 b8a078 dcc8a0 f0e2c0 fffaf0'); TERRE = gam('4a2010 7c3a1e ac5c34 cc8052 e8ac80')
 _n = itertools.count(100)
 def groupe(): return next(_n)
+def colle_(im, x, y, o):
+    px = im.load(); [px.__setitem__((x+i, y+j), c) for (i, j), c in o.items()]
 def clous(L, *P, m=OR): L[0].setdefault('clous', []).extend((x, y, z, m) for x, y, z in P); return L
+def grille(rangs, T):
+    """un petit objet dessiné à la main, en rangées de lettres (k : le contour), compté depuis le milieu de son pied"""
+    return {(i-len(rangs[0])//2, j-len(rangs)+1): N if c == 'k' else T[c] for j, l in enumerate(rangs) for i, c in enumerate(l) if c != '.'}
 def coffre(x, y, ouvert=0, g=None):
     """le coffre, à la taille des gens (28 px de large) : un couvercle bombé de planches, des coins ferrés et rivetés, une bande de fer à la jointure, une serrure dorée ; ouvert : le couvercle relevé derrière, le fond sombre"""
     g = g or groupe(); c = y-8; f = lambda a, b, d, e, z0, z1, m=FORGE, t='uni', q=g, **k: pave(x+a, x+b, c+d, c+e, z0, z1, m, t, g=q, **k); C = ((-14, -11), (11, 14))
@@ -391,6 +396,107 @@ def armoiries(x, y, z, T, A_, c=1.):
     for s in (-1, 1): L += [penche(np.array((x, y+1, z)), (2.6, 1.4, 40), ry=s*48, m=ACIER_, t='uni', g=(e := groupe())), penche(np.array((x-s*13.4, y+1.6, z-12)), (9, 2, 2.4), ry=s*48, m=OR, t='uni', g=e), penche(np.array((x-s*17.4, y+1.6, z-15.6)), (2.4, 2, 7), ry=s*48, m=CUIR, t='uni', g=e)]
     E = lambda r, a, b: [(0, 1, 0, y+b), (0, -1, 0, -y-a), (0, 0, 1, z+11+r), (1, 0, 0, x+9+r), (-1, 0, 0, -x+9+r), (.8, 0, -.6, x*.8-z*.6+8.4+r), (-.8, 0, -.6, -x*.8-z*.6+8.4+r)]
     return L+[taille(E(1.6, 2, 3.6), OR, 'uni', g, dt=1), taille(E(0, 2, 4), T, 'uni', q, dt=1), taille(E(0, 2, 4.2)+[(1, 0, 0, x+2.4), (-1, 0, 0, -x+2.4)], A_, 'uni', q, dt=1), taille(E(0, 2, 4.2)+[(0, 0, 1, z+5), (0, 0, -1, -z)], A_, 'uni', q, dt=1)]
+# ─── l'étage ───
+def escalier(x, y, stade=1, w=34, n=8):
+    """l'escalier, contre le mur du fond : il monte vers le fond, jusqu'à un passage dans le mur (y : le pied du mur) ; l'étage s'arrange avec `Salle.descente`"""
+    m, t = (CHENE, 'bois') if stade < 3 else (PIERRE, 'maconne'); a, b = x-w/2, x+w/2; L = [pave(a-1, b+1, y-1, y+.8, 34, 63, NOIR, 'uni', g=groupe(), dt=-2, sans_ombre=1)]; g = groupe()
+    for k in range(n): u = y+(n-1-k)*4; L += [pave(a+2, b-2, u, u+4, 0, 4.6*(k+1)-1.4, m, 'uni', g=g, dt=-1, pied=0), pave(a+2, b-2, u, u+4.4, 4.6*(k+1)-1.4, 4.6*(k+1), m, 'uni', g=g, dt=2)]      # la contremarche dans l'ombre, la marche à la lumière
+    q = groupe()
+    for c in (a-2, b-2):      # les limons et la rampe
+        L += [taille([(1, 0, 0, c+4), (-1, 0, 0, -c), (0, 1, 0, y+n*4+1), (0, -1, 0, -y+.5), (0, 1.15, 1, (y+n*4)*1.15+7), (0, 0, -1, 0)], FONCE, 'uni', q, axe=(0, 1, 0), dt=1), pave(c, c+4, y+n*4-3, y+n*4+1, 0, 21, FONCE, axe='z', g=groupe(), dt=1), tour(c+2, y+n*4-1, 21, 25, ((21, 1.4), (23, 2.8), (25, 1.2)), OR if stade == 3 else CHENE, 'uni', g=groupe(), k_=.8, dt=1)]
+    p = groupe(); return L+[pave(a-4, a, y, y+3, 32, 64, FONCE, axe='z', g=p, dt=1), pave(b, b+4, y, y+3, 32, 64, FONCE, axe='z', g=p, dt=1)]
+def cloison(x, y0, y1, h=26):
+    """une cloison basse, du fond vers nous, entre deux poteaux"""
+    g = groupe(); return [pave(x-2, x+2, y0, y1, 0, h, CHENE, axe='y', g=g), pave(x-3, x+3, y1-5, y1+1, 0, h+4, FONCE, axe='z', g=g, dt=1), pave(x-3, x+3, y0-1, y0+4, 0, h+4, FONCE, axe='z', g=g, dt=1)]
+def cloison_face(x0, x1, y, h=26):
+    """la même, en travers"""
+    g = groupe(); return [pave(x0, x1, y-4, y, 0, h, CHENE, axe='z', lame=7, g=g), pave(x0-1, x1+1, y-5, y+1, h-1, h+2, FONCE, g=g, dt=1)]+[pave(a, a+5, y-5, y+1, 0, h+4, FONCE, axe='z', g=groupe(), dt=1) for a in (x0-2, x1-3)]
+def chevet(x, y):
+    """une petite table, une bougie dans son bougeoir"""
+    g, q = groupe(), groupe(); return [pave(x-7, x+7, y-12, y, 9, 11.6, CHENE, g=g, dt=1), pave(x-6, x+6, y-11, y-1.4, 0, 9, FONCE, axe='z', g=g, dt=1), tour(x, y-6, 11.6, 13, ((0, 3.4), (20, 3.4)), OR, 'uni', g=q, k_=.7), tour(x, y-6, 13, 18, ((0, 1.6), (20, 1.4)), gam('b8a888 d8ccb0 f0e8d4 fffaf0 ffffff'), 'uni', g=q, k_=.7, dt=1), tour(x, y-6, 18.4, 22, ((18.4, 1.2), (19.6, 1.8), (22, .4)), BRAISE, 'uni', g=q, k_=.7, dt=2, sans_ombre=1)]
+# ─── les camps ───
+def feu(im, x, y, sol=None, t=0):
+    """un feu de camp par terre : un rond de pierres, trois bûches croisées, des flammes (y : le bas du rond)"""
+    px = im.load(); r = random.Random(3); T = gam('2c1a10 5a3418 8a5a28 c08848 e8bc7c'); P = PIERRE
+    for i in range(-13, 14):
+        for j in range(-8, 9):
+            if (i/13.5)**2+(j/8.5)**2 < 1: px[x+i, y-9+j] = gam('1c1614 30241e 48382c')[(i*7+j*13) % 11 < 3]
+    im.alpha_composite(rends([rondin(-9, 9, 0, 2.6, 2.4, T, 'bois', g=groupe()), penche((0, -3, 4), (19, 4.6, 4.6), rz=34, m=T, t='bois', g=groupe()), penche((0, -3, 6), (19, 4.6, 4.6), rz=-34, m=T, t='bois', g=groupe(), dt=1)], (40, 40, 20, 26)), (x-20, y-6-26))
+    F = ('.......r........', '......rr....r...', '.......ro...r...', '..r...roo..rr...', '..rr..royr.ror..', '...ro.royoroor..', '..rooroyyoroyr..', '..royooywyoyyor.', '.rroyyoywwyywyor', '.royywyywwwywyor', '.royywwwwwwwyyor', '..rroyywwwwyyor.', '....rrooooorr...'); C = dict(r=gam('c83410')[0], o=gam('f08020')[0], y=gam('ffc83c')[0], w=gam('fff4c0')[0])
+    for j, l in enumerate(F):
+        for i, c in enumerate(l):
+            if c != '.': px[x-8+i, y-24+j] = (*C[c][:3], 255)
+    for k in sorted(range(14), key=lambda k: math.sin(k/14*math.tau)):
+        a = k/14*math.tau; g = groupe(); im.alpha_composite(rends([tour(0, 0, 0, 5, ((0, 3.4), (2.4, 3.6), (4.2, 2.4), (5, 1)), P, 'uni', g=g, k_=.75, dt=(1, 0, 1, -1, 0)[k % 5])], (14, 14, 7, 9)), (round(x+math.cos(a)*13.5)-7, round(y-9+math.sin(a)*8.6)-7)) if math.sin(a) > -.3 or not -9 < math.cos(a)*13.5 < 9 else None
+def cible(x, y, z, r=11):
+    """une cible de paille au mur (les couteaux lancés se peignent par-dessus : `COUTEAU_PLANTE`)"""
+    return [buche(x, z, r, y, y+3, BLE, g=groupe())]
+def peinture_cible(im, x, y, r=11):
+    px = im.load(); R, B, J = gam('8c1c14 b83020 d85038'), gam('b8a888 e8dcc4 fffaf0'), gam('b87c1c dca02c f6cc50')
+    for i in range(-r, r+1):
+        for j in range(-r, r+1):
+            d = math.hypot(i, j); w = (i-j > 4)+0
+            if d < r-1.6: px[x+i, y+j] = (*(R if d < 3 else B if d < 6 else R if d < 8.4 else J)[1+(w and (i+j) % 3 == 0)-(j-i > 6)][:3], 255)
+COUTEAU_PLANTE = grille(('..kkk', '.kddk', 'kdek.', 'kck..', '.k...'), dict(zip('bcde', gam('5c6c84 9cb0c8 5a3418 a06c34'))))
+def bois_de_cerf(im, x, y):
+    """un trophée au mur : une plaque de bois, deux ramures (y : le haut de la plaque)"""
+    T = gam('5a4028 8a6844 c0a070 e8d4a8'); G = ('kk.....kk.......', 'kck...kck.......', 'kck.kkkck...kk..', '.kckkckck..kck..', '.kccccbk..kck...', '..kkkcckkkcck...', '.....kccccck....', '......kbbckkk...', '.......kbckbak..', '........kbbak...', '.........kkk....')
+    o = grille(G, dict(zip('abcd', T))); im.alpha_composite(rends([taille([(0, 1, 0, 3), (0, -1, 0, 0), (1, 0, .35, 8), (-1, 0, .35, 8), (.5, 0, -1, 3), (-.5, 0, -1, 3), (0, 0, 1, 13)], FONCE, 'bois', groupe(), axe=(0, 0, 1), dt=1)], (24, 26, 12, 18)), (x-12, y-4))
+    for (i, j), c in o.items(): im.putpixel((x-6+i, y+j+5), c); im.putpixel((x+5-i, y+j+5), c)
+CARTE = grille(('kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', 'kcddddddddddddddddddddddddddddbk', 'kdddddddddddrrrrrrrddddddddddddk', 'kddddddddrrrrwrrrrrrrddddddddddk', 'kddddddvvvrrwwwrrwrrggddddeeddck', 'kdddddvvvvvrrrrrwwwggggdddeedddk', 'kdddddvvvvvvddddrrggggggdddddddk', 'kddddvvvvvvddkkddgggggggdddddddk', 'kdddddvvvvvddkkddggggggddddddddk', 'kddeeddvvvvvddddgggggggddddddddk', 'kddeeddddvvvvgggggggggdddddddddk', 'kdddddddddddggggggggddddddddddck', 'kbccccccccccccccccccccccccccccbk', 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'), dict(zip('bcdvgrwe', (gam(x)[0] for x in ('b89c68', 'd8c08c', 'f0e0b4', '7a68c8', '5a9c48', 'c0503c', 'f4ecdc', 'c8a468')))))
+def grande_carte(im, x, y, w=86, h=50):
+    """la grande carte de l'île, peinte sur une toile tendue au mur : la mer, les trois royaumes, le comptoir au centre, les routes (x : son milieu, y : son haut) ; elle se pose sur `ardoise`"""
+    px = im.load(); X, Y = np.meshgrid(np.arange(w)-w/2+.5, np.arange(h)-h/2+.5); B = R_.bruit(3, w, h, 8)*2.4+R_.bruit(4, w, h, 3)*.8; d = np.hypot(X/1.62, Y)+B; an = np.degrees(np.arctan2(-Y, X))+B*4; ile = d < h*.41
+    P = [gam(c) for c in ('c8ae74 dcc48c e8d4a0', '4c3c9c 6a58c4 8a7ae0', '2c7a2c 48a040 70c45c', '6c6672 9a949c c8c4c8')]; r = np.where((an > 38) & (an < 146), 3, np.where((an >= 146) | (an < -112), 1, 2)); q = np.where(B > .9, 2, np.where(B < -.9, 0, 1))
+    mer = np.where((np.arange(h)[:, None] % 7 == 3) & (np.sin(X*.9+np.arange(h)[:, None]) > .55), 0, 1)
+    for j in range(h):
+        for i in range(w):
+            c = P[r[j, i]][q[j, i]] if ile[j, i] else P[0][mer[j, i]]; a = ile[max(0, j-1):j+2, max(0, i-1):i+2]; c = hx_('5a4024') if ile[j, i] != a.all() and a.any() and not ile[j, i] else c
+            if ile[j, i] and (abs(Y[j, i]) < .6 and int(X[j, i]) % 3 or abs(X[j, i]+Y[j, i]*.35) < .6 and j % 3 and Y[j, i] < 0): c = hx_('f0e0b4')
+            if abs(X[j, i]) < 2 and abs(Y[j, i]) < 2: c = hx_('c02818') if abs(X[j, i]) < 1 and abs(Y[j, i]) < 1 else hx_('fff4d8')
+            px[x-w//2+i, y+j] = c
+hx_ = lambda s: gam(s)[0]
+def romaine(x, y):
+    """la grande balance de la halle, à hauteur d'homme : un pied, un fléau, deux plateaux pendus à leurs chaînes"""
+    g, q = groupe(), groupe(); L = [pave(x-9, x+9, y-9, y, 0, 3, FONCE, g=g, dt=1), pave(x-1.6, x+1.6, y-6, y-3, 3, 38, OR, 'uni', g=q, dt=0), tour(x, y-4.5, 37, 43, ((37, 1.4), (39, 3), (41, 3), (43, .8)), OR, 'uni', g=q, k_=.8, dt=1), pave(x-20, x+20, y-5.6, y-3.6, 33, 35.6, OR, 'uni', g=groupe(), dt=1)]
+    for s in (-1, 1): L += [pave(x+s*18+a-.5, x+s*18+a+.5, y-5, y-4, 14, 33, FER, 'uni', g=(k := groupe()), dt=0) for a in (-5, 5)]+[tour(x+s*18, y-4.5, 10, 14.4, ((10, 3), (12, 7), (14.4, 8.4)), OR, 'uni', g=k, k_=.6, dt=0, creux=.8)]
+    return L
+PIECES_OR = grille(('....kk......', '...keek.kk..', '..kkddkkeek.', '.keekkkkddk.', 'kkddkeekkkk.', 'keekkddkeek.', 'kddk.kk.ddk.', '.kk.....kk..'), dict(zip('de', gam('c88810 ffdc58'))))
+# ─── les sièges du pouvoir ───
+def estrade(x0, x1, y0, y1, h=8, bois=False):
+    """une estrade, deux marches devant : de pierre, ou de bois (un navire)"""
+    f = dict(m=CHENE, t='bois', lame=7) if bois else dict(m=PIERRE, t='maconne', h=14, l=29); return [pave(x0-10+5*k, x1+10-5*k, y0, y1+8-4*k, h*k/3, h*(k+1)/3, graine=5+k, g=groupe(), dt=1, pied=1, **f) for k in range(3)]
+def trone(x, y, T, A_, z=8):
+    """le trône (y : le pied de ses bras, posé à la hauteur z) : un haut dossier de bois doré tendu d'étoffe, deux boules d'or, des bras pleins"""
+    g, q, e = groupe(), groupe(), groupe(); y0 = y-15; L = [pave(x-13, x+13, y0-4, y0, z, z+44, FONCE, axe='z', lame=6, g=g, dt=1), taille([(0, 1, 0, y0), (0, -1, 0, -y0+4), (0, 0, -1, -z-44), (.62, 0, 1, x*.62+z+52), (-.62, 0, 1, -x*.62+z+52)], FONCE, 'bois', g, dt=1)]
+    L += [pave(a, a+2.6, y0-1, y0+1.2, z, z+45, OR, 'uni', g=q, dt=0) for a in (x-13.4, x+10.8)]+[taille([(0, 1, 0, y0+1), (0, -1, 0, -y0), (0, 0, -1, -z-13), (1, 0, 0, x+8.6), (-1, 0, 0, -x+8.6), (.62, 0, 1, x*.62+z+44), (-.62, 0, 1, -x*.62+z+44)], T, 'uni', e, dt=lambda A, B: np.where((np.floor(A-x).astype(int) % 6 == 0) & (np.floor(B).astype(int) % 6 == 0), 2, 1))]
+    L += [tour(a, y0-2, z+45, z+51, ((z+45, 1.4), (z+46.6, 3), (z+49, 3), (z+51, 1)), OR, 'uni', g=groupe(), k_=.8, dt=1) for a in (x-12, x+12)]+[tour(x, y0-2, z+51, z+58, ((z+51, 1.6), (z+53, 3.6), (z+56, 3.6), (z+58, 1)), OR, 'uni', g=groupe(), k_=.8, dt=1)]
+    L += [pave(x-10, x+10, y0, y-2, z, z+11, FONCE, g=groupe(), dt=1), pave(x-9.4, x+9.4, y0+1, y-1, z+11, z+13.4, T, 'uni', g=groupe(), dt=1)]
+    for s in (-1, 1): c = x+s*11.6; b = groupe(); L += [pave(c-2.4, c+2.4, y0, y, z, z+17, FONCE, axe='z', g=b, dt=1), pave(c-3, c+3, y0, y+1, z+17, z+20, OR, 'uni', g=b, dt=0)]
+    return L
+def colonne(x, y, r=8, h=64, stade=3):
+    """une colonne de pierre : sa base, son fût à tambours, son chapiteau coupé comme les murs"""
+    g, k = groupe(), .62; c = y-r*k; return [pave(x-r-3, x+r+3, c-r*k-3, y+3, 0, 5, PIERRE, 'maconne', h=30, l=60, g=groupe(), dt=1), tour(x, c, 5, 9, ((0, r+2), (4, r+1)), PIERRE, 'uni', g=groupe(), k_=k, dt=1), tour(x, c, 9, h-8, ((9, r), (h, r)), PIERRE, 'uni', g=g, k_=k, dt=lambda A, B: np.where(np.floor(B).astype(int) % 13 == 0, -1, 0)), tour(x, c, h-8, h-4, ((0, r+.4), (4, r+3)), PIERRE, 'uni', g=(q := groupe()), k_=k, dt=1), pave(x-r-4, x+r+4, c-r*k-3, y+3, h-4, h, PIERRE, 'maconne', h=30, l=60, g=q, dt=1)]+([tour(x, c, 32, 36, ((0, r+.9), (4, r+.9)), OR, 'uni', g=groupe(), k_=k, dt=0)] if stade == 3 else [])
+def banniere(x, y, z, T, A_, w=20, h=46):
+    """une longue bannière du royaume, à sa barre dorée ; la queue en pointe ; z : sa barre"""
+    g, q = groupe(), groupe(); P = [(0, 1, 0, y+1.6), (0, -1, 0, -y), (1, 0, 0, x+w/2), (-1, 0, 0, -x+w/2), (0, 0, 1, z), (.75, 0, -1, x*.75-z+h), (-.75, 0, -1, -x*.75-z+h)]; f = lambda c, d: [c(P[0], .4*d), P[1], *(c(p, -d*1.0) for p in P[2:])]; dans = lambda p, d: (*p[:3], p[3]+d)
+    L = [taille([dans(p, 0) for p in P], A_, 'uni', g, dt=0), taille([(0, 1, 0, y+1.8), P[1], *(dans(p, -2.4*(1.25 if i > 2 else 1)) for i, p in enumerate(P[2:]))], T, 'uni', q, dt=lambda A, B: 1-(np.floor(A-x+w/2).astype(int) % 7 == 0)*1)]
+    c = z-19; L += [taille([(0, 1, 0, y+2), P[1], (1, 0, 1, x+c+6), (-1, 0, 1, -x+c+6), (1, 0, -1, x-c+6), (-1, 0, -1, -x-c+6)], A_, 'uni', q, dt=1), taille([(0, 1, 0, y+2.1), P[1], (1, 0, 1, x+c+3), (-1, 0, 1, -x+c+3), (1, 0, -1, x-c+3), (-1, 0, -1, -x-c+3)], T, 'uni', q, dt=1)]
+    return L+[rondin(x-w/2-3, x+w/2+3, y+1.4, z+1, 1.4, OR, 'uni', g=groupe(), dt=1)]
+def brasero(x, y):
+    """une vasque de fer sur trois pieds (les braises : `braises(im, x-7, x+6, y-31, y-25)`)"""
+    g = groupe(); c = y-6; return [pave(x+a-1, x+a+1, c+b-1, c+b+1, 0, 17, FER, 'uni', g=g, dt=-1) for a, b in ((-7, 3), (7, 3), (0, 6))]+[tour(x, c, 13, 21, ((13, 4), (16, 8), (21, 10)), FER, 'fer', g=(q := groupe()), dt=0), tour(x, c, 20, 22, ((0, 11), (9, 11)), FER, 'uni', g=q, dt=1), tour(x, c, 22, 22.2, ((0, 9), (9, 9)), NOIR, 'uni', g=groupe(), dt=-2)]
+def nid(x, y, T, z=0):
+    """le nid de la poule : un socle de pierre, un coussin aux couleurs du royaume, un rond de paille"""
+    c = y-8; k = .62; return [pave(x-9, x+9, y-15, y-1, z, z+16, PIERRE, 'maconne', h=8, l=30, g=(g := groupe()), dt=1), pave(x-11, x+11, y-17, y, z+16, z+19, PIERRE, 'maconne', h=30, l=60, g=g, dt=1), taille([(1, 0, .5, x+9+22*.5+z*.5), (-1, 0, .5, -x+9+22*.5+z*.5), (0, 1, .5, y-2+22*.5+z*.5), (0, -1, .5, -y+15+22*.5+z*.5), (0, 0, 1, z+22), (0, 0, -1, -z-19)], T, 'uni', groupe(), dt=1), tour(x, c-1, z+22, z+26, ((0, 7), (2, 8.6), (4, 7.6)), BLE, 'osier', g=groupe(), k_=k, creux=.55)]
+POULE_ = gam('7a4a08 b87c10 e8b020 ffd84c fff2a8')
+def _poule(rangs): return grille(rangs, dict(zip('defgh', POULE_), r=gam('8c1010')[0], R=gam('e03824')[0], o=gam('e06a10')[0], O=gam('ff9a30')[0], w=gam('ffffff')[0]))
+# la poule d'or : debout, elle marche (deux images), elle picore, couchée sur son nid
+POULE = {'debout': _poule(('.........kkk...', '........kRRrk..', '........kghhk..', '.kk.....kghkhk.', 'khgk...kkghhhOk', 'kghgkkkkfghhRk.', 'kfghgggffghhk..', '.kfghhhggfghk..', '.kegffhhhggfk..', '..keegfffggk...', '...kkeeeeek....', '....kkokkok....', '.....kO.kO.....', '....kOOkOOk....')),
+         'pas': _poule(('.........kkk...', '........kRRrk..', '........kghhk..', '.kk.....kghkhk.', 'khgk...kkghhhOk', 'kghgkkkkfghhRk.', 'kfghgggffghhk..', '.kfghhhggfghk..', '.kegffhhhggfk..', '..keegfffggk...', '...kkeeeeek....', '...kokkkokk....', '..kOk...kOk....', '..kOOk...kOOk..')),
+         'picore': _poule(('..kk...........', '.kghk.kkkkk....', '.kfghkgggggk...', '..kfghhhgfggk..', '..kfgffhhhgfgk.', '...keegffghggk.', '....kkeeefghhk.', '.....kokkkghkhk', '.....kO.kORghhk', '....kOOkkRRkhOk', '.........kkkkk.')),
+         'nid': _poule(('.........kkk...', '........kRRrk..', '........kghhk..', '.kk.....kghkhk.', 'khgk...kkghhhOk', 'kghgkkkkfghhRk.', 'kfghgggffghhk..', '.kfghhhggfghk..', '.kegffhhhggfk..', '..keegfffggk...'))}
+OEUF = grille(('.kkk.', 'kghhk', 'kfghk', 'kefgk', '.kkk.'), dict(zip('defgh', POULE_)))
 def rouet(x, y):
     """le rouet (x, y : le milieu de sa roue, au sol) : la grande roue et ses rayons, le banc en pente sur trois pieds, la quenouille qui porte la laine (la laine et le fil se peignent par-dessus)"""
     g, b, q = groupe(), groupe(), groupe(); R, Z = 14.5, 25; L = []
@@ -428,9 +534,6 @@ def barre_au_mur(x0, x1, y, z):
 def panier(x, y, r=11, h=9):
     """un panier d'osier"""
     g = groupe(); c = y-r*.62; return [tour(x, c, 0, h, ((0, r*.78), (h, r*.96)), CUIR, 'osier', g=g, dt=1), tour(x, c, h-1.6, h+.6, ((h-1.6, r), (h+.6, r)), CUIR, 'uni', g=g, dt=1), tour(x, c, h+.6, h+.8, ((h, r-2), (h+1, r-2)), CUIR, 'uni', g=g, dt=-3)]
-def grille(rangs, T):
-    """un petit objet dessiné à la main, en rangées de lettres (k : le contour), compté depuis le milieu de son pied"""
-    return {(i-len(rangs[0])//2, j-len(rangs)+1): N if c == 'k' else T[c] for j, l in enumerate(rangs) for i, c in enumerate(l) if c != '.'}
 EPIS = grille(('..kk.kk.kk..', '.kgfkhgkhgk.', '.khgfghfhhk.', 'kgfhgfghfghk', 'kfghfghgfhgk', '.kfgfghfgfk.', '..kkegfefk..', '...kqrrsk...', '..kefgefgk..', '.kdefgefgfk.', '.kkkkkkkkkk.'), dict(zip('defgh', BLE), q=CUIR[1], r=CUIR[2], s=CUIR[4]))      # une petite gerbe, sur la table
 SAC = grille(('.....kkkkkkkkkk.....', '...kkgggggggggfkk...', '..kefggggggggggfek..', '.kdeeffgggggffeeedk.', '.kcddeeeffffeeeeddk.', '.kbccdddeeeeeddddck.', '..kkbccccddddddckk..', '...kbkkkkkkkkkkck...', '..kbbccdccddcddcck..', '..kbbcdccddeccddck..', '.kbbccdccdeecddcdck.', '.kbbcddccdeecddecdk.', '.kabccdccddeccdecdk.', 'kabbccdbccdecbcddcdk', 'kabbcccbccddcbcdddck', 'kabbbccbbcddcbccddck', 'kaabbbccbccccbbcccbk', 'kaaabbbbbbccccbbccbk', '.kaaabbbbbbbcccbbbk.', '..kkaaaaabbbbbbbkk..', '....kkkkkkkkkkkk....'), dict(zip('abcde', TOILE), f=FARINE[2], g=FARINE[4]))      # un sac de farine ouvert, le bord retroussé
 def drap(T, h, g=0, n=17):

@@ -106,6 +106,15 @@ def grain(q, X, Y, Z, n, g):
         a = np.floor((np.degrees(np.arctan2((Y-q['y'])/q['k'], X-q['x']))+360)/14).astype(int); v = np.floor(Z/2).astype(int); return np.where((a+v) % 2 == 0, 1, -1), zero[1]
     if t == 'bout':      # le fond d'un tonneau : des planches debout, une traverse ; sur le dessus, les douves
         bout = n[..., 1] > .5; d, _ = bois(np.where(bout, Z, Y), (X-q['x'])*1.0+60, g); u = np.floor(X-q['x']+60).astype(int) % 6; return np.where(bout, d*(hasard(g)[np.floor((X-q['x']+60)/6).astype(int) % 97, 5] < .6), d), np.where(bout, u == 0, np.floor(np.degrees(np.arcsin(np.clip((X-q['x'])/q['r'], -1, 1)))/18).astype(int) != np.floor(np.degrees(np.arcsin(np.clip((X-1-q['x'])/q['r'], -1, 1)))/18).astype(int))
+    if t == 'terre':      # la terre battue : de grandes taches douces, des petits cailloux et des brins, rien de droit
+        h, w = X.shape; C = R_.cellules(g+3, w, h, 26, .5)+R_.cellules(g+4, w, h, 11, .5)*.6; x, y = np.floor(X).astype(int), np.floor(Y).astype(int); H = hasard(g+7); q_ = (x//9*17+y//7*31) % 97; a, b = x % 9-(H[q_, 2]*6).astype(int), y % 7-(H[q_, 5]*4).astype(int); c = H[q_, 9] < .17
+        d = np.where(C > 1.0, 1, np.where(C < -1.0, -1, 0)); d = np.where(c & (b == 0) & (a >= 0) & (a < 2), d+2, d); return np.where(c & (b == 1) & (a >= 0) & (a < 3), d-1, d), np.zeros(X.shape, bool)
+    if t == 'roche':      # la paroi d'une grotte : des blocs cassés de toutes les tailles, leur haut à la lumière, des fissures ; à plat, la même roche rabotée
+        u, v = (X, np.where(haut, -Y, Z)); a, b = q.get('l', 19), q.get('h', 15); H = hasard(g+50); i0, j0 = np.floor(u/a).astype(int), np.floor(v/b).astype(int); D = []
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1): i1, j1 = i0+i, j0+j; w_ = (i1*7+j1*31) % 97; h = H[w_, 3], H[w_, 8], H[w_, 13]; cx, cy = (i1+.5+(h[0]-.5)*.8)*a, (j1+.5+(h[1]-.5)*.8)*b; D.append((np.abs(u-cx)*.9+np.hypot(u-cx, (v-cy)*1.25)*.6, u-cx, v-cy, h[2]))
+        E = np.stack([d[0] for d in D]); k = np.argsort(E, 0); un = np.take_along_axis(E, k[:1], 0)[0]; deux = np.take_along_axis(E, k[1:2], 0)[0]; du, dv, hz = (np.take_along_axis(np.stack([d[c] for d in D]), k[:1], 0)[0] for c in (1, 2, 3))
+        w = np.where(hz < .3, -1, np.where(hz > .74, 1, 0)); r = du*.5+dv+np.sin(u*.9+v*.6)*1.2; w = np.where(haut, np.where(hz < .3, -1, 0), w+(r > b*.32)-(r < -b*.42)); return w, deux-un < (1.3 if q.get('calme') is None else .9)
     if t == 'laine':      # une couverture : des côtes, deux raies
         v = np.where(haut, Y-q.get('y0', 0), 30-Z); return np.where(np.floor(v).astype(int) % 11 < 2, 1, 0)-np.where((np.floor(X).astype(int)+np.floor(v).astype(int)) % 4 == 0, 1, 0)*(np.floor(v).astype(int) % 11 > 3), zero[1]
     if t == 'cernes':

@@ -22,11 +22,10 @@ def metier(id_):
 @functools.lru_cache(None)
 def plan(stade, pays='plaines'):
     """au stade 1, 2 ou 3 : une travée de plus, donc un tavernier, deux tables et un lit de plus"""
-    e = 116*(stade-1); mer = pays == 'port'; W = 480+e+72*mer; n = 1+stade; bar = 14+86*n; P = PAYS[pays]; feu = (bar+(104 if not mer else 88), 104); m = 1+stade
-    tables = [(bar+58+100*k, 200) for k in range(1+stade-(stade == 3))]; tables += [(330+98*k, 298) for k in range(stade)] if mer else [(76+96*k, 298) for k in range(2)]+[(318+98*k, 298) for k in range(stade-1)]
-    lits = [18+31*m-31*k for k in range(m)] if mer else [W-24-31*k for k in range(m)]; places = [(x+a, y+b, v, s, y) for x, y in tables for a, b, v, s in ((-13, -26, 'S', -1), (13, -26, 'S', -1), (-13, 14, 'N', 1), (13, 14, 'N', 1))]
-    return dict(W=W, porte=(220, 260), feu=feu, bar=bar, taverniers=[((26+86*k, 146), ('tavernier', pays, P['taverniers'][k]), (0, 78, 40, 117)[k]) for k in range(n)], tables=tables, lits=lits, places=places, P=P, mats=[(bar+108+100*k, 246) for k in range(min(2, stade))] if mer else (),
-        fenetres=[a for a in range(69, W-150, 116) if a > bar+130] if mer else [bar+34]+[bar+174+116*k for k in range(stade)][1:], ardoise=(bar+190 if not mer else [a for a in range(127, W, 116) if a > bar+130][0]), poteaux=[40+58*k for k in range(20) if 40+58*k > bar+4 and k % 3 == 0 and k*58+40 < W-60] if mer else [11, bar-2, bar+146]+[bar+262+116*k for k in range(stade-1)]+[W-11])
+    e = 116*(stade-1); mer = pays == 'port'; W = 480+e+72*mer; n = 1+stade; bar = 14+86*n; P = PAYS[pays]; feu = (bar+(104 if not mer else 88), 104)
+    tables = [(bar+58+100*k, 200) for k in range(1+stade-(stade == 3))]; tables += [(76+96*k, 298) for k in range(2)]+[((330 if mer else 318)+98*k, 298) for k in range(stade+1-mer)]; places = [(x+a, y+b, v, s, y) for x, y in tables for a, b, v, s in ((-13, -26, 'S', -1), (13, -26, 'S', -1), (-13, 14, 'N', 1), (13, 14, 'N', 1))]
+    return dict(W=W, porte=(220, 260), feu=feu, bar=bar, taverniers=[((26+86*k, 146), ('tavernier', pays, P['taverniers'][k]), (0, 78, 40, 117)[k]) for k in range(n)], tables=tables, escalier=W-146 if mer else W-42, places=places, P=P, mats=[(bar+108+100*k, 246) for k in range(min(2, stade))] if mer else (),
+        fenetres=[a for a in range(69, W-150, 116) if a > bar+130] if mer else [bar+34]+[q for q in [bar+174+116*k for k in range(stade-1)][1:] if q < W-90], ardoise=(bar+190 if not mer else [a for a in range(127, W, 116) if a > bar+130][0]), poteaux=[40+58*k for k in range(20) if 40+58*k > bar+4 and k % 3 == 0 and k*58+40 < W-60] if mer else [11, bar-2, bar+146]+[bar+262+116*k for k in range(stade-1)]+[W-11])
 @functools.lru_cache(None)
 def piece(stade=1, pays='plaines'):
     D = plan(stade, pays); W = D['W']; P = D['P']; x, y = D['feu']; mer = pays == 'port'; R = lambda L: M.renforce(L, stade); bar = D['bar']; S = V.salle_ou_navire(D['mats'], W=W, H=H_, porte=D['porte'], fenetres=D['fenetres'], poteaux=D['poteaux'], feux=[(x, y, 66)], tissu=P['tissu'], accent=P['accent'], stade=stade)
@@ -42,12 +41,30 @@ def piece(stade=1, pays='plaines'):
     for (u, v), *_ in D['taverniers']: S.pose(v-1, R(M.poste_tavernier(u, v)))
     S.pose(192, R(M.comptoir(MUR, bar, 192, tissu=P['tissu'], accent=P['accent']))); [S.pose(212, M.tabouret(30+30*k, 212)) for k in range((bar-20)//30)]; [S.pose(0, M.lanterne(q, FOND+3+2*(pays == 'montagnes' or stade == 3)+(mer and 3), 30+6*(pays == 'montagnes')+(stade == 3)+(mer and 4))) for q in (D['poteaux'] if mer else D['poteaux'][1:-1])]
     S.pose(98, R(M.coffre(bar+34-8*mer, 98)))
-    # les tables et leurs bancs ; les lits derrière une cloison, dans le coin
+    # les tables et leurs bancs ; l'escalier des chambres, au bout du mur du fond
     for u, v in D['tables']: S.pose(v-26, R(M.banc(u-24, u+24, v-26))); S.pose(v, R(M.table(u-27, u+27, v, 20))); S.pose(v+14, R(M.banc(u-24, u+24, v+14)))
-    for k, u in enumerate(D['lits']): S.pose(334, M.lit(u, 334, (CUIR, FONCE)[k % 2]))
-    q = D['lits'][0]+22 if mer else D['lits'][-1]-18; g = M.groupe(); S.pose(335, [pave(q-4, q, 284, 335, 0, 24, CHENE, axe='y', g=g), pave(q-5, q+1, 331, 336, 0, 27, FONCE, axe='z', g=g, dt=1), pave(q-5, q+1, 283, 288, 0, 27, FONCE, axe='z', g=g, dt=1)])
+    S.pose(FOND+33+4*mer, M.escalier(D['escalier'], FOND+(4 if mer else 2 if pays == 'montagnes' and stade < 3 else 0), stade))
     if mer: S.pose(228, M.ancre(W-68, 228)); S.pose(262, M.glene(W-62, 262)); S.pose(206, M.tonneau(W-92, 206))
     S.tapis(); return S
+# ─── l'étage : les chambres ───
+def plan_haut(stade, pays):
+    D = plan(stade, pays); mer = pays == 'port'; W = D['W']; n = (4, 5, 6)[stade-1]; a, b = (MUR+6*mer, W-(148 if mer else MUR)); l = (b-a)/n; return dict(W=W, H=248, porte=(D['escalier']-17, D['escalier']+17), chambres=[(round(a+l*k), round(a+l*(k+1))) for k in range(n)], P=D['P'], mer=mer)
+@functools.lru_cache(None)
+def haut(stade=1, pays='plaines'):
+    D = plan_haut(stade, pays); W, P, mer = D['W'], D['P'], D['mer']; C = D['chambres']; R = lambda L: M.renforce(L, stade); f = [a for a in range(69, W-150, 58) if any(p+30 < a < q-14 for p, q in C)] if mer else [round((a+b)/2)+16 for a, b in C]
+    S = V.salle_ou_navire([(1, 1)] if mer else (), W=W, H=D['H'], porte=D['porte'], fenetres=f, poteaux=[11]+[a for a, _ in C[1:]]+[W-11], feux=[], tissu=P['tissu'], accent=P['accent'], stade=stade)
+    for k, (a, b) in enumerate(C):
+        S.pose(132, M.lit(a+24, 132, (P['tissu'], FONCE, CUIR)[k % 3], w=28, occupe=k in DORT)); S.pose(FOND+15+3*mer, M.chevet(a+49, FOND+15+3*mer)); S.pose(FOND+20+3*mer, R(M.coffre(b-(26 if b-a > 90 else 24), FOND+20+3*mer))) if b-a > 86 else None
+        if k: S.pose(162, M.cloison(a, FOND+2+4*mer, 162))
+        S.pose(162, M.cloison_face(a+(2 if k else 0), a+l_(a, b), 162)); S.pose(162, M.cloison(b, FOND+6, 162)) if k == len(C)-1 and mer else None
+        S.peint(lambda im, sol, x=(a+l_(a, b)+b)/2: M.tapis_rond(im, sol, round(x), 134, r=15))
+    x0 = D['porte'][0]; [S.pose(226, L) for L in (M.banc(44, 92, 226), M.banc(150, 198, 226)) if x0 > 210]; S.descente(); return S
+l_ = lambda a, b: round((b-a)*.56); DORT = (1, 4)
+def etage(t, stade=1, pays='plaines'):
+    D = plan_haut(stade, pays); L = []
+    for k in DORT:
+        if k < len(D['chambres']): a, _ = D['chambres'][k]; i = D['P']['clients'][3+k]; L.append((132.1, lambda im, a=a, i=i: G.dort(im, a+24, 132, (*metier(i), i))))
+    return haut(stade, pays).image(L)
 CLIENTS = (0, 2, 5, 9, 11, 12, 15, 18, 21, 23, 26, 28)      # les places prises ; les autres restent libres
 def image(t, stade=1, pays='plaines'):
     D = plan(stade, pays); L = [(y, lambda im, a=(x, y, qui, dec), g=g: etape(im, a[0], a[1], a[2], 3-g % 3, (t+a[3]) % L_, g)) for g, ((x, y), qui, dec) in enumerate(D['taverniers'])]
@@ -88,4 +105,6 @@ def etape(im, X, Y, qui, niveau, t, g=0):
     if 0 <= t-ATTRAPE < 4: brille(im, x+ax-3, Y-az-7, t-ATTRAPE)
 def cadre(k=0): (x, y), _, dec = plan(1)['taverniers'][k]; return lambda t: image((t-dec) % L_), x-26, y-74
 def cycle(): planche('tavernier.png', [cadre(k) for k in (0, 1)], [('la chope vide', 6), ('la cannelle', 15), ('des petits coups', ARRIVE+len(TOC)*3+3), ('il prend son élan', FORT_+7), ('boum', FORT_+CHOC), ('ça coule', FORT_+CHOC+7), ('la chope', ATTRAPE+5)])
-if __name__ == '__main__': lance('tavernier', image, cycle, cadre, {'tavernier-montagnes': (2, 'montagnes'), 'tavernier-port': (2, 'port'), 'auberge': (2, 'hors')})
+if __name__ == '__main__':
+    if 'etage' in sys.argv: a = [etage(0, *q) for q in ((1, 'plaines'), (2, 'port'), (3, 'montagnes'))]; im = Image.new('RGBA', (max(q.width for q in a), sum(q.height+8 for q in a)-8)); [im.paste(q, (0, k*256)) for k, q in enumerate(a)]; im.resize((im.width*2, im.height*2), 0).save('art/patrons/taverne-etage.png')      # l'étage, dans les trois royaumes
+    else: lance('tavernier', image, cycle, cadre, {'tavernier-montagnes': (2, 'montagnes'), 'tavernier-port': (2, 'port'), 'auberge': (2, 'hors')})

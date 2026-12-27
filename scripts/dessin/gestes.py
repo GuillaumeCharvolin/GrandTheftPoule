@@ -38,3 +38,6 @@ def boire(im, x, y, qui, vue, t, sol, h=6, s=1, partie=None, objet=None):
     colle(im, X, Y, {(s*p, q): c for (p, q), c in o.items()}); m, n = (0, -4) if nom == 'cul sec' and not objet else (4, -3) if objet else (3, -4); colle(im, X+(m if s > 0 else -m-1), Y+n, P)
     if u >= 33: eclats(im, X-s*2, Y-8, sol, u-33, 9, .8, x, miettes_)
     if objet and nom == 'cul sec' and u < 24: eclats(im, X-s*5, Y-4, y+6, u-18, 9, .7, x+3, miettes_)
+def siege(im, x, y, qui, vue='S', b=4):
+    """assis bien en face, les pieds au sol (un trône, un tabouret) : le buste descend de b pixels, les jambes se raccourcissent ; (x, y) : ses pieds"""
+    me, ou, id_ = qui; c = B.corps(me, ou, vue, None, qui=id_); im.alpha_composite(c.crop((0, 28, 32, 40)), (x-16, y-36+28)); im.alpha_composite(c.crop((0, 0, 32, 29)), (x-16, y-36+b))

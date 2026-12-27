@@ -107,7 +107,7 @@ def grain(q, X, Y, Z, n, g):
     if t == 'briques':      # des rangs de briques qui tournent autour d'un four
         a = np.arctan2((Y-q['y'])/q['k'], X-q['x']); return maconnerie(a*q.get('r', 20)+200, Z, g, q.get('h', 4), q.get('l', 8))
     if t == 'sillons':      # le dessus d'une meule : des rayons taillés
-        a = np.degrees(np.arctan2((Y-q['y'])/q['k'], X-q['x'])); R = np.hypot(X-q['x'], (Y-q['y'])/q['k']); C = R_.cellules(g+3, X.shape[1], X.shape[0], 8); return np.where(haut & (np.abs((a+200) % 40-20)*R < 42) & (R > 5), -1, 0)+np.where(C > 1, 1, np.where(C < -1, -1, 0))*(~haut), zero[1]
+        a = np.degrees(np.arctan2((Y-q['y'])/q['k'], X-q['x']))-q.get('tourne', 0)+400; R = np.hypot(X-q['x'], (Y-q['y'])/q['k']); C = R_.cellules(g+3, X.shape[1], X.shape[0], 8); return np.where(haut & (np.abs(a % 40-20)*R < 42) & (R > 5), -1, 0)+np.where(C > 1, 1, np.where(C < -1, -1, 0))*(~haut), zero[1]
     if t == 'crepi': C = R_.cellules(g+3, X.shape[1], X.shape[0], 16, .5)+R_.cellules(g+4, X.shape[1], X.shape[0], 7, .5)*.5; return np.where(C > 1.05, 1, np.where(C < -1.05, -1, 0)), zero[1]
     if t == 'grain': H = hasard(g % 50)[np.floor(np.where(haut, Y, Z)).astype(int) % 97, np.floor(X).astype(int) % 97]; return np.where(H < .22, -1, np.where(H > .8, 1, 0))-1*(~haut), zero[1]
     if t == 'vitre': C = np.floor(X*.8+Z+g*3).astype(int) % 26; return np.where(C < 5, 2, np.where((C > 7) & (C < 10), 2, 0)), zero[1]      # deux reflets en biais

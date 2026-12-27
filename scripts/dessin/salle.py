@@ -12,9 +12,9 @@ FOND, HAUT, MUR = 74, 64, 8      # le pied du mur du fond ; sa hauteur ; l'épai
 hx = lambda s: gam(s)[0]
 # ─── la pièce ───
 class Salle:
-    """W, H : sa taille ; porte : ses deux bords, en bas ; fenetres, poteaux : où, sur le mur du fond ; comptoir (x0, x1, y), coffre (x, y) ; feux : (x, y, portée) de ce qui éclaire le sol"""
-    def __init__(s, W, H, porte, fenetres, poteaux, feux=()):
-        s.W, s.H, s.porte, s.fenetres, s.feux, s.mains = W, H, porte, fenetres, feux, []; s.L = [pave(0, W, FOND, H+90, -5, 0, SOL, lame=8, long=66, g=1, dt=s.sol, graine=4), pave(0, W, FOND-9, FOND, 0, HAUT, CREPI, 'crepi', g=2, graine=7, dt=1), pave(0, W, FOND-9, FOND+2, 0, 15, PIERRE, 'maconne', g=2, h=8, l=19, graine=11, ombre=1), pave(0, W, FOND-30, FOND, HAUT, HAUT+3, FONCE, g=5, lame=9, sans_ombre=1)]
+    """W, H : sa taille ; porte : ses deux bords, en bas ; fenetres, poteaux : où, sur le mur du fond ; comptoir (x0, x1, y), coffre (x, y) ; feux : (x, y, portée) de ce qui éclaire le sol ; x0 : où commence le plancher (à gauche, un canal)"""
+    def __init__(s, W, H, porte, fenetres, poteaux, feux=(), x0=0):
+        s.W, s.H, s.porte, s.fenetres, s.feux, s.mains = W, H, porte, fenetres, feux, []; s.L = [pave(x0, W, FOND, H+90, -5, 0, SOL, lame=8, long=66, g=1, dt=s.sol, graine=4), pave(0, W, FOND-9, FOND, 0, HAUT, CREPI, 'crepi', g=2, graine=7, dt=1), pave(0, W, FOND-9, FOND+2, 0, 15, PIERRE, 'maconne', g=2, h=8, l=19, graine=11, ombre=1), pave(0, W, FOND-30, FOND, HAUT, HAUT+3, FONCE, g=5, lame=9, sans_ombre=1)]
         s.pose(0, M.poutres(0, W, FOND, HAUT, poteaux)); [s.pose(0, M.fenetre(x, FOND, 24)) for x in fenetres]
         for a, b, c, e in ((0, MUR, FOND-8, H+90), (W-MUR, W, FOND-8, H+90), (0, porte[0], H+HAUT-9, H+90), (porte[1], W, H+HAUT-9, H+90)): s.L.append(pave(a, b, c, e, HAUT-1, HAUT, FONCE, lame=5, g=5, pied=999, sans_ombre=1, axe='y' if b-a == MUR else 'x', dt=-1))      # les murs coupés : leur dessus
     def sol(s, X, Y):
@@ -45,9 +45,9 @@ class Salle:
         return Image.fromarray(a, 'RGBA')
     @functools.lru_cache(None)
     def masque(s, y): return Image.fromarray(((s.fond[1] > y)*255).astype(np.uint8))
-    def image(s, gens):
-        """gens : (pied au sol, dessin) ; du fond vers l'avant, et les meubles de devant repassent dessus"""
-        f = s.fond[0]; im = f.copy()
+    def image(s, gens, sous=None):
+        """gens : (pied au sol, dessin) ; du fond vers l'avant, et les meubles de devant repassent dessus ; sous : ce qui bouge par terre (l'eau)"""
+        f = s.fond[0]; im = f.copy(); sous and sous(im)
         for y, dessine in sorted(gens, key=lambda q: q[0]): dessine(im); im.paste(f, (0, 0), s.masque(y))
         return im
 def debout(im, x, y, qui, dir='S'): me, ou, id_ = qui; im.alpha_composite(A.ombre(), (x-9, y-2)); o = O.tient(me, ou, None, dir, 3, 0, 0, 0, None, id_); im.alpha_composite(o, (x-16-O.DX, y-36-O.DY))

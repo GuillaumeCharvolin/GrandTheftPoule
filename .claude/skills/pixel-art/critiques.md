@@ -48,6 +48,7 @@ Toujours commencer par la colonne de gauche.
 ### Qui est devant ●●●
 « un objet qui dépasse d'un autre alors qu'il est derrière » · « le mur rejoint la tour au niveau du sol » · « les textures des marches dépassent sur le côté de la rambarde »
 - Tout se pose du fond vers l'avant, d'après le pied au sol. Un mur qui vient vers nous passe devant le bas de la tour du fond. Rien devant un visage. → œil : chaque croisement, un par un, en disant lequel est devant et pourquoi.
+- « Les portes latérales, par définition, on ne verra presque rien » : ce qui compte se montre **de face**. Une chose vue par la tranche se tourne, ou le tracé tourne autour d'elle.
 
 ### Les raccords ●●●
 « les connexions sont pas bonnes » · « la transition ne fonctionne pas du tout » · « une route qui s'arrête net » · « l'eau s'arrête » · « la transition forêt-clairière est trop brute » · « l'herbe ne fait pas organique »

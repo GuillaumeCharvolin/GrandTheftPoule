@@ -11,9 +11,17 @@
 ## ⓪ La v0.4, en cours (les dessins d'abord ; la carte et les royaumes : proposés le 24/12, pas décidés)
 **Le but** (l'utilisateur) : un pixel art joli et animé, des chemins logiques, tout plus visuel, des royaumes modulaires avec des zones à bâtir au lieu de maisons fixées.
 
-**Le travail de la nuit (27/12, Claude seul jusqu'à midi ; dessins et documents seulement).** Une ligne finie se coche ; ce qui est à juger par l'utilisateur va dans « À valider demain ».
-1. [ ] Le tissage repris (sol, rouet, rayonnage). 2. [ ] Le système des stades dans `salle.py` (bois, pierre et bois, pierre bois et fer ; 6, 8, 10 places). 3. [ ] Le navire (la forme de la coque, vue de l'intérieur). 4. [ ] La taverne (plaines, montagnes, navire du port). 5. [ ] L'herboristerie (navire), la potion. 6. [ ] La caserne et le cachot. 7. [ ] Les maisons. 8. [ ] La forge du quai, la halle de la guilde, l'auberge. 9. [ ] La salle du trône, le château, le palais. 10. [ ] Les camps (tente, grotte, cabane). 11. [ ] Les gestes : se battre, assommé, dormir, manger et boire, porter, crocheter, voler. 12. [ ] Les façades. 13. [ ] Le sol, les chemins, l'eau, les falaises. 14. [ ] Les icônes des objets, les animaux.
-**À valider demain** : (la liste se remplit ici)
+**Dessiné dans la nuit du 27/12, par Claude seul** (le détail et les raisons : la fin de `docs/journal.md` ; comment c'est fait : le skill `pixel-art`). Tout est dans `art/patrons/` : les intérieurs des trois stades, les navires, les palais, les repaires, les gestes, les façades, les sols, le dehors, les bêtes, les icônes, la vraie île peinte et rejouée, la nuit, l'écran et le carnet. **Rien n'est encore validé.** À voir d'abord : `jeu.gif`, puis `ile-entiere.png`.
+
+**À valider** (ce que Claude a choisi seul ; dire seulement ce qui ne va pas) :
+1. **L'échelle de l'île, resserrée d'un tiers** : les royaumes ne paraissent plus vides, et les pieds ne glissent plus en marchant. Contrepartie : la portée de vue et le zoom seront à régler.
+2. **Les bâtiments** : l'escalier et l'étage des tavernes ; les portes de côté et leur porche ; les maisons longues ; les trois palais sur le même plan ; la guilde qu'on traverse ; la cellule dans un coin de la caserne ; le poêle des navires.
+3. **Le dehors** : le toit qui dit le royaume (chaume, lauze, bois goudronné) ; le château aux toits verts ; la salle du trône taillée dans la roche ; les murailles ; la parcelle et la maison qui monte ; les sols.
+4. **Les gestes** : le tavernier au maillet (et non à la louche) ; la potion verte ; la poule d'or ; les loups pour monstres (gris, et noirs aux yeux rouges).
+5. **L'écran** : les barres, les bulles, la serrure, le carnet et sa carte ; l'icône de l'armure est un gantelet.
+6. **À décider avec lui** : la forge du quai n'a plus de métier (que devient-elle ?) ; le garde garde-t-il l'épée, si une arme est un outil ? les huit scripts de dessin qui ne servent plus (`a_modifier`, `armure`, `capitaines`, `garde`, `gens`, `heros`, `heros8`, `patrons`), à effacer ?
+
+**À faire quand on touchera au code** (vu en dessinant) : un rocher, une motte, un arbre par poste (les habitants s'entassent au même point) ; quelques maisons cachées derrière une muraille au sud ; un bâtiment dans l'eau est un navire (entrer change de lieu, l'intérieur peut être plus grand) ; les portes de côté ; rien devant une porte.
 
 **Mesuré sur la v0.3** :
 - **0 maison sur 50** a un chemin à sa porte (à moins de 6 cases) ; 32 sont à plus de 20 cases. 10 bouts de chemin sur 84 finissent dans le vide.
@@ -41,7 +49,7 @@
 - **Les arbres : validés** : 50 (`art/patrons/arbres-1.png` à `arbres-5.png`, par zone : `arbres-zones.png`), la souche et la chute (`chute.gif`). Trois chênes se coupent (1A, 1D, 1E) : le bas du tronc écorcé, une fente de hache du seul côté où l'on frappe ; ils repoussent par le jeune (1C). Le sapin est redevenu le tout premier ; ses cinq variantes, refaites d'après lui, n'ont pas été éliminées. **Quand on touchera au code** : l'arbre s'efface quand quelqu'un passe derrière ; laisser libre le côté de la fente en plaçant les chênes.
 - **Les formes d'outil** : la forme de l'outil dépend du métier ; le tisserand a l'aiguille et le fil (décidé).
 - **Plus tard, « rendre le monde plus vivant »** (l'utilisateur, 26/12) : toutes les animations de repos (le vent dans le blé et les arbres, l'eau, le feu de la forge et son soufflet, le vendeur au comptoir…) ensemble, pas une par une.
-- **Ensuite, à dessiner** : les gestes de travail (sur ces objets, à deux mains pour la faux, la pioche…) ; couché, assis, assommé ; mouton, poule, monstres ; sol, chemins, eau et falaises ; arbres, blé et lin à leurs stades, minerai, herbes ; moulin, forge, métier à tisser, puits, tente, barque, grand bateau, phare ; meubles ; les icônes des 25 objets.
+- **Il reste à dessiner** : les animations de repos (toutes ensemble) ; l'éditeur de personnages.
 - **L'utilisateur peut dessiner** sur les patrons (`art/patrons/`, mode d'emploi dans son README ; ses planches dans `art/patrons/rendus/`) : reçus, son garde et son visage. Attendus : murs, tour, porte, sol, décor.
 - **Pas décidé** : le rôle du lapin ; la neige au nord.
 

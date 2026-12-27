@@ -80,10 +80,11 @@ def assomme(im, x, y, qui, vue, k, s=1, astres=True):
     else: im.alpha_composite(G.yeux_fermes(corps(qui, vue, 0)), (X-16, y-36-h))
     if k in (6, 7): [im.putpixel((X+i, y-1), (200, 188, 160, 255)) for i in (-15, -13, 14, 16)]
     if k > 12 and astres: etoiles(im, X+s*8, y-20, k)
+BAS_ = 8      # de combien le porté descend sur les épaules
 def porte(im, x, y, qui, autre, t, s=1, marche=True):
-    """porter quelqu'un au cachot : couché en travers des épaules, derrière la tête ; il pend un peu, au rythme des pas"""
-    pas = (t//2) % 8 if marche else None; vue = 'E' if s > 0 else 'O'; ombre(im, x, y); h = (0, 1, 1, 0)[(t//2) % 4] if marche else 0
-    im.alpha_composite(couche(autre, -s), (round(x)-16-s*1, y-36-1-h)); c = corps(qui, vue, pas); im.alpha_composite(c, (round(x)-(15 if s < 0 else 16), y-36)); P = main(qui); [colle(im, round(x)+u, y-18-h, P) for u in (-5, 8)]
+    """porter quelqu'un au cachot : couché en travers des épaules, sous la tête de celui qui le porte ; il pend un peu, au rythme des pas ; les deux visages se voient"""
+    pas = (t//2) % 8 if marche else None; vue = 'E' if s > 0 else 'O'; ombre(im, x, y); h = (0, 1, 1, 0)[(t//2) % 4] if marche else 0; X = round(x)-(15 if s < 0 else 16)
+    c = corps(qui, vue, pas); im.alpha_composite(c, (X, y-36)); im.alpha_composite(couche(autre, -s), (round(x)-16-s*3, y-36+BAS_-h)); a = np.array(c); a[21:] = 0; im.alpha_composite(Image.fromarray(a), (X, y-36)); P = main(qui); [colle(im, round(x)+u, y-17+BAS_-h, P) for u in ((-4, 9) if s > 0 else (-10, 3))]
 # ─── donner, ramasser, crocheter, voler ───
 def tend(im, x, y, qui, vue, t, objet, recoit=False, d=2):
     """tendre la main (t : 0 au repos, 1 tendue) ; l'objet est dedans, ou y arrive"""

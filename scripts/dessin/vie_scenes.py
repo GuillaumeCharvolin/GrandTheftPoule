@@ -21,12 +21,12 @@ def combat(t):
     im = A.herbe(330, 104); duel(im, t, 62, 76, Q('hugo_ferrand'), Q('mordrec_sombrelame'), ('E', 'O'), ('épée', 'outil')); duel(im, t+9, 165, 74, Q('mahaut_tournevent'), Q('leon_perche'), ('N', 'S'), ('épée', 'épée')); duel(im, t+17, 268, 76, Q('ida_roide'), Q('frida_rocaille'), ('E', 'O'), ('épée', 'outil')); return im
 # ─── assommé, puis porté au cachot ───
 def cachot(t):
-    im = A.herbe(300, 84); g, b = Q('raimbaut_gardebois'), Q('sigebert_eboulis'); y = 68; x = 70; k = t-IMPACT
+    im = A.herbe(300, 84); g, b = Q('raimbaut_gardebois'), Q('fulk_ronce'); y = 68; x = 70; k = t-IMPACT
     if t < 62:
-        L = [lambda: assomme(im, x+31, y, b, 'O', k) if k >= 0 else frappe(im, x+31, y, b, 'O', 0, 'outil'), lambda: frappe(im, x, y, g, 'E', t)]
+        L = [lambda: assomme(im, x+31, y, b, 'O', k, astres=t < 38) if k >= 0 else frappe(im, x+31, y, b, 'O', 0, 'outil'), lambda: frappe(im, x, y, g, 'E', t)]
         if t >= len(COUP): u = va(t, 24, 44); L[1] = lambda: marche(im, x+u*44, y-round(u*7), g, 'E', t) if u < 1 else accroupi(im, x+44, y-7, g, 'E', b=(4, 7, 7, 7, 7, 7, 7, 7)[min(7, (t-44)//2)])
         [f() for f in (L[::-1] if t >= 24 else L)]; 0 <= k < 5 and choc(im, x+23, y-16, k)
-    elif t < 68: h = (t-62)*3; v = y-7+round((t-62)*1.2); ombre(im, x+44, v); im.alpha_composite(couche(b, 1 if t < 65 else -1), (round(x+49-h*.3)-16, y-22-h)); pose_(im, x+44, v, g, 'E'); [colle(im, x+44+u, y-h-6, main(g)) for u in (-4, 9)]
+    elif t < 68: h = round((t-62)*1.2); v = y-7+round((t-62)*1.2); pose_(im, x+44, v, g, 'E'); im.alpha_composite(couche(b, 1 if t < 65 else -1), (round(x+49-h*1.3)-16, y-22-h)); [colle(im, x+44+u, y-h-3, main(g)) for u in (-4, 9)]
     else: porte(im, x+44+(t-68)*1.6, y, g, b, t-68) if x+44+(t-68)*1.6 < 320 else None
     return im
 # ─── le voleur ───

@@ -44,9 +44,18 @@ VIEUX = {'hache': [('b', barre(-6, 13)), ('m', [(7, -2), (12, -2), (12, 1.4), (1
          'houlette': [('b', barre(-9, 13)), ('m', [(12, -1), (16, -1), (18, 1), (18, 5), (15, 5), (16, 4), (16, 2.4), (15, 1), (12, 1)])]+CHIFFON(5, 7)}
 METIERS = {'bûcheron': 'hache', 'carrier': 'pioche', 'mineur': 'bêche', 'outilleur': 'marteau', 'armurier': 'marteau', 'fermier': 'faux', 'herboriste': 'serpe', 'pêcheur': 'canne', 'berger': 'houlette', 'meunier': 'pelle', 'tavernier': 'louche', 'tisserand': 'aiguille',
            **{x: 'épée' for x in ('roi', 'capitaine', 'chevalier', 'garde', 'chef de bande', 'bandit')}}
+# l'outil du sac (27/12, choisi par l'utilisateur) : un seul outil pour tout, la hache d'un côté, le pic de l'autre, la pointe au bout du manche ; au travail, il prend la forme du métier (les objets ci-dessus). L'outilleur fabrique toujours celui-ci.
+TETE = [('m', [(3, -1.6), (8, -1.6), (8, 1.4), (11, 5), (11, 7), (0, 7), (0, 5), (3, 1.4)]), ('M', [(0, 6), (11, 6), (11, 7), (0, 7)]), ('m', [(8, -1), (6, -5), (3, -9), (1.6, -8.4), (3.4, -5), (4, -1)])]
+POINTE = ('m', [(8, -2), (14, 0), (8, 2)])
+OBJETS.update({'outil': [('b', barre(-10, 9)), *TETE, POINTE], 'outil manche': [('b', barre(-10, 8)), POINTE], 'outil tête': TETE})
+LIEN = [('n', barre(2, 3, -2, 2)), ('n', barre(6, 7, -2, 2))]      # en pierre : la tête est ronde, liée au manche
+RONDE = [('m', [(1, -1.6), (8, -2), (9, 1), (11, 4), (10, 6), (7, 7), (3, 7), (0, 5), (1, 2)]), ('m', [(8, -1), (7, -5), (4, -9), (2, -8), (3, -5), (3, -1)])]
+PIERRE.update({'outil': [('b', barre(-10, 9)), *RONDE, POINTE]+LIEN, 'outil tête': RONDE+LIEN})
+VIEUX['outil'] = [('b', barre(-10, 9)), ('m', [(3, -1.6), (8, -1.6), (8, 1.4), (11, 5), (11, 7), (7.4, 7), (7.4, 4.6), (4.6, 4.6), (4.6, 7), (1, 7), (1, 5), (3, 1.4)]), ('m', [(8, -1), (6, -5), (4.4, -7), (3, -6), (4, -1)]), ('m', [(8, -2), (11, -.6), (11, 1), (8, 2)])]+CHIFFON(-3, -1)
 def dessin(objet, palier, cote, angle, serre=1):
     """l'objet : {(x, y): couleur}, (0, 0) = le coin haut gauche de la main qui le tiendrait ; cote : le tranchant à gauche (-1) ou à droite (1) ; la lumière vient toujours d'en haut à droite"""
     a = radians(angle); Z, R = 8, 26; l = {}; pts = np.zeros((R*2*Z, R*2*Z), 'uint8'); F = PIERRE.get(objet) if palier == 2 else VIEUX.get(objet) if palier == 0 else None; F = F or OBJETS[objet]
+    if palier < 3 and objet in ('épée', 'aiguille', 'aiguille au travail'): F = [('m' if q == 'f' else q, p) for q, p in F]      # l'épée et l'aiguille ont aussi leurs niveaux
     for k, (_, poly) in enumerate(F, 1):
         im = Image.new('L', (R*2*Z, R*2*Z)); p = [(u, w*serre if abs(w) > 1 else w) for u, w in poly]
         ImageDraw.Draw(im).polygon([((R+cote*(w*cos(a)+u*sin(a)))*Z-.5, (R-(u*cos(a)-w*sin(a)))*Z-.5) for u, w in p], fill=1); pts[np.asarray(im) > 0] = k

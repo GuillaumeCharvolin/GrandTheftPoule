@@ -1,7 +1,8 @@
 """L'atelier de l'outilleur, modèle des autres : un comptoir derrière la porte, un établi par outilleur, ses matières. On y entre par la façade, c'est un autre endroit : la pièce peut être grande. Aucun stock montré.
-Le geste : des petits coups de marteau qui enfoncent à peine la tête sur le manche, un grand élan, boum : la tête entre d'un coup, l'outil saute de l'étau dans sa main, il le montre et le range (comme la cueillette).
-Rien n'est dessiné pour les gens : des images du corps qui existent, le marteau et l'outil de `outils.py`. L'outil en morceaux (`pieces`) est le même que l'outil fini : le manche, puis la tête.
-`python3 scripts/dessin/atelier.py` → art/patrons/outilleur.gif ; `… atelier.py cycle` → outilleur.png"""
+Il fabrique toujours le même objet, l'outil à tout faire (`outils.py`, 'outil' : hache, pic et pointe), en bois, en pierre ou en fer ; c'est dans la main qu'il prend la forme du métier (l'épée du garde).
+Le geste : le manche dans l'étau, la tête posée dessus ; des petits coups de marteau qui l'enfoncent à peine, un grand élan, boum : elle descend d'un coup, la pointe du manche en sort, l'outil saute dans sa main, il le montre et le range (comme la cueillette).
+Rien n'est dessiné pour les gens : des images du corps qui existent, et le marteau de `outils.py`.
+`python3 scripts/dessin/atelier.py` → art/patrons/outilleur.gif ; `… atelier.py cycle` → outilleur.png et outil.png (l'icône de l'inventaire)"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -99,36 +100,31 @@ def etabli(im, x, y, s, palier, l=62, p=17, h=10):
     else: (une_pierre if palier == 2 else un_lingot)(d, a, b)
 def machoire(im, x, y, s):
     """le mors de l'étau, devant le manche, et sa vis"""
-    d = ImageDraw.Draw(im); rect(d, x-5, y-13, x+5, y-6, N); rect(d, x-4, y-12, x+4, y-7, BOIS[1]); rect(d, x-4, y-12, x+4, y-11, BOIS[2]); rect(d, x-4, y-7, x+4, y-7, BOIS[0]); rect(d, x-1, y-10, x+1, y-8, N); d.point((x, y-9), fill=FER[2]); a = x-s*9; rect(d, min(a, x-s*5), y-10, max(a, x-s*5), y-8, N); d.line((a+s, y-9, x-s*5, y-9), fill=FER[1])
+    d = ImageDraw.Draw(im); rect(d, x-6, y-11, x+6, y-3, N); rect(d, x-5, y-10, x+5, y-4, BOIS[1]); rect(d, x-5, y-10, x+5, y-9, BOIS[2]); rect(d, x-5, y-4, x+5, y-4, BOIS[0]); rect(d, x-1, y-8, x+1, y-6, N); d.point((x, y-7), fill=FER[2]); a = x-s*10; rect(d, min(a, x-s*6), y-8, max(a, x-s*6), y-6, N); d.line((a+s, y-7, x-s*6, y-7), fill=FER[1])
 def copeau(im, x, y, k):
     px = im.load(); T = gam('a87840 d8a868 f0cc90'); [px.__setitem__((x+i, y+j), T[c]) for i, j, c in (((0, 0, 1), (1, -1, 2), (2, 0, 1), (2, 1, 0)), ((0, 0, 0), (1, 0, 1), (2, -1, 2)), ((0, 0, 2), (0, 1, 1), (1, 1, 0)))[k % 3]]
 
-# ─── l'outil en morceaux : le manche dans l'étau, la tête qui s'enfonce ───
-def separe():
-    for nom in ('hache', 'pioche', 'marteau', 'faux', 'serpe', 'bêche', 'pelle', 'houlette', 'canne'):
-        for D_ in (O.OBJETS, O.PIERRE):
-            if nom in D_: F = D_[nom]; D_[nom+' manche'] = [q for q in F if q[0] in 'bc']; D_[nom+' tête'] = [q for q in F if q[0] not in 'bc']
-    F = O.OBJETS['épée']; O.OBJETS['épée manche'] = [F[2], ('f', O.barre(-2, 3, -.5, .5))]; O.OBJETS['épée tête'] = [F[0], F[1], F[3]]      # l'épée, la pointe en bas : c'est la poignée qui s'enfonce
-separe(); PIED = {'hache': 6, 'pioche': 6, 'épée': 17}; HAUTEUR = {'hache': 20, 'pioche': 21, 'épée': 22}      # de la main au bas de l'objet ; à quelle hauteur on tape, l'outil fini
+# ─── l'outil dans l'étau ───
+PIED, HAUTEUR = 10, 19      # de la main au bas du manche ; le dessus de la tête, une fois enfoncée (la pointe en sort : elle est au bout du manche)
 dessin = functools.lru_cache(None)(O.dessin)
 def colle(im, x, y, o):
     px = im.load()
     for (i, j), c in o.items():
         if 0 <= x+i < im.width and 0 <= y+j < im.height: px[x+i, y+j] = c
 def outil(im, x, y, nom, palier, s, angle=0): colle(im, round(x)-1, round(y)-1, dessin(nom, palier, s, angle))
-def dans_l_etau(im, x, y, s, nom, palier, e, tremble=0):
+def dans_l_etau(im, x, y, s, palier, e, tremble=0):
     """e : de combien la tête dépasse encore ; None : le manche seul"""
-    a, m = 180 if nom == 'épée' else 0, y-1-PIED[nom]; x += tremble
-    if e == 0: outil(im, x, m, nom, palier, s, a)
-    else: outil(im, x, m, nom+' manche', palier, s, a); e is not None and outil(im, x, m-e, nom+' tête', palier, s, a)
+    m = y-1-PIED; x += tremble
+    if e == 0: outil(im, x, m, 'outil', palier, s)
+    else: outil(im, x, m, 'outil manche', palier, s); e is not None and outil(im, x, m-e, 'outil tête', palier, s)
 # ─── le geste ───
 PAS = 25; e0 = 6      # de l'outilleur à l'étau ; ce que la tête dépasse au début
 # (la vue du corps, son pas, son avancée ; le marteau : x, hauteur au-dessus de là où il tape (None : il pend), angle ; l'autre main : x, hauteur)
 POSES = {'repos': ('E', None, 0, (8, None, 22.5), (-1, 11)), 'pose': ('E', 4, 2, (6, None, 22.5), (18, 16)), 'prêt': ('E', None, 0, (12, 3, 22.5), (16, 9)), 'lève': ('E', None, 0, (11, 5, 0), (16, 9)), 'tape': ('E', None, 1, (12, 1, 67.5), (15, 9)), 'rebond': ('E', None, 0, (12, 2, 45), (16, 9)),
-         'élan': ('E', 0, -2, (8, 6, -22.5), (16, 9)), 'haut': ('SE', 0, -4, (6, 9, -45), (16, 10)), 'descend': ('E', None, 0, (11, 6, 22.5), (16, 9)), 'boum': ('E', 4, 4, (9, 1, 67.5), (12, 9)), 'attrape': ('SE', 0, -2, (-7, 9, -135), (13, 20)), 'montre': ('SE', None, -3, (-9, 9, -135), (13, 18)), 'range': ('E', None, -1, (8, None, 22.5), (6, 11))}
-TOC = ['prêt', 'lève', 'lève', 'tape', 'tape', 'rebond', 'prêt', 'prêt', 'prêt']; FORT = ['prêt', 'prêt', 'élan', 'élan']+['haut']*7+['descend']+['boum']*5; CHOC = 12
+         'élan': ('E', 0, -2, (8, 6, -22.5), (16, 9)), 'haut': ('SE', 0, -4, (6, 9, -45), (16, 10)), 'descend': ('E', None, 0, (11, 6, 22.5), (16, 9)), 'boum': ('E', 4, 4, (9, 1, 67.5), (12, 9)), 'recul': ('E', None, 0, (9, 9, 0), (14, 7)), 'attrape': ('SE', 0, -2, (-7, 9, -135), (17, 18)), 'montre': ('SE', None, -3, (-9, 9, -135), (18, 16)), 'range': ('E', None, -1, (8, None, 22.5), (6, 11))}
+TOC = ['prêt', 'lève', 'lève', 'tape', 'tape', 'rebond', 'prêt', 'prêt', 'prêt']; FORT = ['prêt', 'prêt', 'élan', 'élan']+['haut']*7+['descend']+['boum']*2+['recul']*9; CHOC = 12
 ENFONCE = (6, 6, 5, 5, 4, 4)      # ce que la tête dépasse, coup après coup : on dirait qu'elle n'avance pas
-ARRIVE, VOL, MONTRE = 18, 11, 22      # il sort le manche puis la tête ; l'outil saute dans sa main ; il le montre
+ARRIVE, VOL, MONTRE = 18, 11, 24      # il sort le manche puis la tête ; l'outil saute dans sa main ; il le montre
 def lui(im, x, y, s, nom, qui, vise, tient=None, entre=None):
     """tient : l'outil fini dans l'autre main ; entre : ce qu'on dessine entre son corps et ses mains (l'étau)"""
     vue, pas, d, (sx, sz, an), (ax, az) = POSES[nom]; vue = vue if s > 0 else MIROIR[vue]; X = x+s*d; me, ou, id_ = qui; im.alpha_composite(A.ombre(), (X-9, y-2)); P = O.dessin_main(O.main_de(me, ou, 0, id_))
@@ -156,30 +152,30 @@ def eclair(im, x, y, t):
     d = ImageDraw.Draw(im)
     for k in range(8):
         a = math.radians(45*k+22.5); u, v = (4, 9) if t == 0 else (9, 13) if t == 1 else (13, 15); d.line((x+u*math.cos(a), y+u*math.sin(a), x+v*math.cos(a), y+v*math.sin(a)), fill=OR[3] if t < 2 else OR[2])
-FORT_ = ARRIVE+len(TOC)*len(ENFONCE); PART = FORT_+CHOC+4; ATTRAPE = PART+VOL; FINI = ATTRAPE+MONTRE      # le grand coup ; l'outil quitte l'étau ; il l'attrape ; il l'a rangé
-def etape(im, X, Y, s, qui, nom, palier, t, g=0):
+FORT_ = ARRIVE+len(TOC)*len(ENFONCE); PART = FORT_+CHOC+9; ATTRAPE = PART+VOL; FINI = ATTRAPE+MONTRE      # le grand coup ; l'outil quitte l'étau ; il l'attrape ; il l'a rangé
+def etape(im, X, Y, s, qui, palier, t, g=0):
     """un outilleur et son étau (X, Y), à l'instant t de son travail (après la fin : il souffle)"""
-    hy, vise = X-s*PAS, HAUTEUR[nom]; choc = FORT_+CHOC; e, pose, tr, tient = None, 'repos', 0, None; a = 180 if nom == 'épée' else 0; m = Y-1-PIED[nom]
+    hy = X-s*PAS; choc = FORT_+CHOC; e, pose, tr, tient = None, 'repos', 0, None; m = Y-1-PIED
     if t < ARRIVE: pose = 'pose' if 2 <= t < ARRIVE-1 else 'repos'
     elif t < FORT_: q, i = divmod(t-ARRIVE, len(TOC)); pose = TOC[i]; e = (*ENFONCE, ENFONCE[-1])[q+(i >= 3)]; tr = s if i == 3 else 0
-    elif t < PART: pose = FORT[t-FORT_]; e = ENFONCE[-1] if t < choc else 0; tr = (0, s, -s, s)[t-choc] if t >= choc else 0
-    elif t < ATTRAPE: pose = 'boum' if t < PART+2 else 'attrape'
-    elif t < FINI-2: pose = 'montre'; tient = (nom, palier, s, 0)
+    elif t < PART: pose = FORT[t-FORT_]; e = ENFONCE[-1] if t < choc else 0; tr = (0, s, -s, s, 0)[min(4, t-choc)] if t >= choc else 0
+    elif t < ATTRAPE: pose = 'recul' if t < PART+2 else 'attrape'
+    elif t < FINI-2: pose = 'montre'; tient = ('outil', palier, s, 0)
     elif t < FINI: pose = 'range'
     def etau():
         main = hy+s*20, Y-16      # d'où partent les morceaux : sa main
-        if 3 <= t < 8: x, y = arc(main, (X, m), (t-2)/5, 6); outil(im, x, y, nom+' manche', palier, s, a)
-        elif 8 <= t < ARRIVE: dans_l_etau(im, X, Y, s, nom, palier, None)
-        if 10 <= t < 15: x, y = arc(main, (X, m-e0), (t-9)/5, 7); outil(im, x, y, nom+' tête', palier, s, a)
-        elif 15 <= t < ARRIVE: dans_l_etau(im, X, Y, s, nom, palier, e0)
-        elif e is not None and t < PART: dans_l_etau(im, X, Y, s, nom, palier, e, tr)
+        if 3 <= t < 8: x, y = arc(main, (X, m), (t-2)/5, 6); outil(im, x, y, 'outil manche', palier, s)
+        elif 8 <= t < 15: dans_l_etau(im, X, Y, s, palier, None)
+        elif 15 <= t < ARRIVE: dans_l_etau(im, X, Y, s, palier, e0)
+        elif e is not None: dans_l_etau(im, X, Y, s, palier, e, tr)
+        if 10 <= t < 15: x, y = arc(main, (X, m-e0), (t-9)/5, 8); outil(im, x, y, 'outil tête', palier, s)
         machoire(im, X, Y, s)
-    lui(im, hy, Y, s, pose, qui, vise+(e or 0), tient, etau)
-    for q in range(len(ENFONCE)): eclats(im, X, Y-HAUTEUR[nom]-3, Y+4, t-(ARRIVE+len(TOC)*q+3), 3, .7, q+g*9, palier)
-    eclats(im, X, Y-HAUTEUR[nom]+4, Y+6, t-choc, 16, 1.25, 40+g, palier)
-    if 0 <= t-choc < 3: eclair(im, X, Y-HAUTEUR[nom], t-choc)
-    if PART <= t < ATTRAPE: u = (t-PART+1)/VOL; x, y = arc((X, m), (hy+s*11, Y-20), u, 27); outil(im, x, y, nom, palier, s, (a+round((360 if a == 0 else 540)*u/45)*45) % 360)
-    if 0 <= t-ATTRAPE < 4: brille(im, hy+s*10+s*(3 if a == 0 else 0), Y-18-14, t-ATTRAPE)
+    lui(im, hy, Y, s, pose, qui, HAUTEUR+(e or 0), tient, etau)
+    for q in range(len(ENFONCE)): eclats(im, X, Y-HAUTEUR-4, Y+4, t-(ARRIVE+len(TOC)*q+3), 3, .7, q+g*9, palier)
+    eclats(im, X, Y-HAUTEUR+4, Y+6, t-choc, 16, 1.25, 40+g, palier)
+    if 0 <= t-choc < 3: eclair(im, X, Y-HAUTEUR, t-choc)
+    if PART <= t < ATTRAPE: u = (t-PART+1)/VOL; x, y = arc((X, m), (hy+s*15, Y-18), u, 24); outil(im, x, y, 'outil', palier, s, round(-360*u/45)*45 % 360)
+    if 0 <= t-ATTRAPE < 4: brille(im, hy+s*15, Y-16-13, t-ATTRAPE)
 def brille(im, x, y, t):
     """un petit éclat blanc sur l'outil neuf"""
     px = im.load(); l = (1, 3, 2, 1)[t]; [px.__setitem__((x+i, y+j), FER[3]) for k in range(-l, l+1) for i, j in ((k, 0), (0, k))]
@@ -191,48 +187,58 @@ def piece_d_or(im, x, y):
 CX, CY, VX, VY = 200, 238, 200, 209; COMPTOIR = (162, 238, 224); COFFRE = (140, 212); IMAGE_MARCHE = 2      # le client, le vendeur, le comptoir, le coffre
 def tenu(im, x, y, qui, objet, dir, palier=3, pas=None, niv=0):
     me, ou, id_ = qui; y-2 < im.height and im.alpha_composite(A.ombre(), (x-9, y-2)); o = O.tient(me, ou, objet, dir, palier, niv, 0, pas or 0, None if pas is None else 'V1', id_); a, b = x-16-O.DX, y-36-O.DY; b < im.height and im.alpha_composite(o.crop((0, 0, o.width, min(o.height, im.height-b))), (a, b))
-def vente(t, vendeur, client, nom, palier, niv=0):
-    """ce qui se dessine à l'instant t : [(profondeur, dessin)]"""
-    L = []; ENTRE, SORT = 28, 96; bas = H_+20; dx, dy = CX+9, CY-11; px, py = CX-12, CY-10; gx, gy = VX-10, VY-10      # la main du client qui paie, celle qui prend, celle du vendeur : l'outil descend tout droit, il ne passe devant aucun visage
+def vente(t, vendeur, client, forme, palier, niv=0):
+    """ce qui se dessine à l'instant t : [(profondeur, dessin)] ; forme : ce que l'outil devient dans la main du client. Rien ne passe devant un visage : l'outil se pose sur le comptoir, à côté du vendeur"""
+    L = []; ENTRE, PREND, TOURNE, SORT = 28, 82, 92, 104; bas = H_+20; dx, dy = CX+9, CY-11; px, py = CX-12, CY-10; gx, gy = VX-24, COMPTOIR[2]-14      # la main qui paie, celle qui prend, la place sur le comptoir
     if t < ENTRE: y = round(bas+(CY-bas)*(t+1)/ENTRE); L.append((y, lambda im: tenu(im, CX, y, client, None, 'N', 3, t//IMAGE_MARCHE % 8, niv)))
-    elif t < SORT-12: L.append((CY, lambda im: tenu(im, CX, CY, client, None, 'N', palier, None, niv)))
-    elif t < SORT: L.append((CY, lambda im: tenu(im, CX, CY, client, nom, 'O' if t < SORT-10 else 'SO' if t < SORT-8 else 'S', palier, None, niv)))
-    elif t < SORT+30: y = round(CY+(bas+12-CY)*(t-SORT+1)/30); L.append((y, lambda im: tenu(im, CX, y, client, nom, 'S', palier, (t-SORT)//IMAGE_MARCHE % 8, niv)))
-    L.append((VY, lambda im: tenu(im, VX, VY, vendeur, nom if 49 <= t < 72 else None, 'SO' if 36 <= t < 46 else 'S', palier)))
+    elif t < TOURNE: L.append((CY, lambda im: tenu(im, CX, CY, client, None, 'N', palier, None, niv)))
+    elif t < SORT: L.append((CY, lambda im: tenu(im, CX, CY, client, forme, 'O' if t < TOURNE+2 else 'SO' if t < TOURNE+4 else 'S', palier, None, niv)))
+    elif t < SORT+30: y = round(CY+(bas+12-CY)*(t-SORT+1)/30); L.append((y, lambda im: tenu(im, CX, y, client, forme, 'S', palier, (t-SORT)//IMAGE_MARCHE % 8, niv)))
+    L.append((VY, lambda im: tenu(im, VX, VY, vendeur, None, 'SO' if 36 <= t < 50 else 'S')))
     L.append((COFFRE[1], lambda im: coffre(im, *COFFRE, 36 <= t < 46)))
-    if 39 <= t < 49: u = (t-38)/10; L.append((999, lambda im: outil(im, *arc((COFFRE[0], COFFRE[1]-16), (gx, gy), u, 13), nom, palier, -1, round(360*u/45)*45 % 360)))
+    if 39 <= t < 49: u = (t-38)/10; L.append((999, lambda im: outil(im, *arc((COFFRE[0], COFFRE[1]-16), (gx, gy), u, 14), 'outil', palier, -1, round(-360*u/45)*45 % 360)))
+    elif 49 <= t < PREND-8: L.append((COMPTOIR[2]+1, lambda im: outil(im, gx, gy, 'outil', palier, -1, 0)))
+    elif PREND-8 <= t < PREND: k = t-PREND+8; x, y = arc((gx, gy), (px-5, py), (k+1)/8, 5); L.append((999, lambda im, x=x, y=y: outil(im, x, y, 'outil', palier, -1)))
+    elif PREND <= t < TOURNE: L.append((999, lambda im: outil(im, px, py, forme, palier, -1, 0)))
+    if 0 <= t-PREND < 4: L.append((1000, lambda im: brille(im, px, py-16, t-PREND)))
     for k in range(3):
         if 0 <= t-56-k*4 < 9: u = (t-55-k*4)/9; L.append((998, lambda im, u=u: piece_d_or(im, *arc((dx, dy-2), (VX+9, VY-12), u, 7))))
-    if 72 <= t < SORT-12: u = min(1, (t-71)/8); L.append((999, lambda im: outil(im, *arc((gx, gy), (px, py), u, 5), nom, palier, -1, 0)))
     return L
 
 # ─── la scène ───
-OUTILLEURS = (((88, 132), 1, ('outilleur', 'plaines', 'clemence_hautepierre'), 'hache', 2, 0), ((312, 132), -1, ('outilleur', 'plaines', 'ivon_tenaille'), 'épée', 3, 104), ((312, 214), -1, ('outilleur', 'plaines', 'lison_copeau'), 'pioche', 1, 52))
+OUTILLEURS = (((88, 132), 1, ('outilleur', 'plaines', 'clemence_hautepierre'), 2, 0), ((312, 132), -1, ('outilleur', 'plaines', 'ivon_tenaille'), 3, 104), ((312, 214), -1, ('outilleur', 'plaines', 'lison_copeau'), 1, 52))
 VENDEUR, CLIENT = ('outilleur', 'plaines', 'anselme_copeau'), ('garde', 'plaines', 'hugo_ferrand'); L_ = 156
 @functools.lru_cache(None)
 def fond():
     im = salle().copy(); r = random.Random(8)
-    for (x, y), s, _, _, p, _ in OUTILLEURS: [copeau(im, round(x+r.gauss(0, 17)), y+r.randint(-4, 18), k) for k in range(9 if p == 1 else 5)]
+    for (x, y), s, _, p, _ in OUTILLEURS: [copeau(im, round(x+r.gauss(0, 17)), y+r.randint(-4, 18), k) for k in range(9 if p == 1 else 5)]
     return im
 def image(t):
     im = fond().copy(); forge(im, 200, 76, t); Q = [(224, lambda im: comptoir(im, *COMPTOIR)), (252, lambda im: buches(im, 36, 252)), (252, lambda im: caisse(im, 76, 252, 'pierre')), (252, lambda im: caisse(im, 108, 252, 'fer'))]
-    for g, ((x, y), s, qui, nom, p, dec) in enumerate(OUTILLEURS): Q += [(y-2, lambda im, x=x, y=y, s=s, p=p: etabli(im, x, y, s, p)), (y, lambda im, x=x, y=y, s=s, qui=qui, nom=nom, p=p, dec=dec, g=g: etape(im, x, y, s, qui, nom, p, (t+dec) % L_, g))]
+    for g, ((x, y), s, qui, p, dec) in enumerate(OUTILLEURS): Q += [(y-2, lambda im, x=x, y=y, s=s, p=p: etabli(im, x, y, s, p)), (y, lambda im, x=x, y=y, s=s, qui=qui, p=p, dec=dec, g=g: etape(im, x, y, s, qui, p, (t+dec) % L_, g))]
     for _, f in sorted(Q+vente(t, VENDEUR, CLIENT, 'épée', 3), key=lambda q: q[0]): f(im)
     return im
 def cycle():
     """le geste, du manche à l'outil neuf, pour les trois matières"""
-    K = 3; l, h = 100, 84; q = ARRIVE+len(TOC); C = (('le manche', 6), ('la tête', 13), ('des petits coups', q+3), ("il prend son élan", FORT_+7), ('boum', FORT_+CHOC), ("l'outil saute", PART+6), ("l'outil neuf", ATTRAPE+1)); im = Image.new('RGBA', (l*len(C), h*3), PLANCHER[2]); T = []
+    K = 3; l, h = 100, 84; q = ARRIVE+len(TOC); C = (('le manche', 7), ('la tête', 13), ('des petits coups', q+3), ("il prend son élan", FORT_+7), ('boum', FORT_+CHOC), ("l'outil saute", PART+6), ("l'outil neuf", ATTRAPE+5)); im = Image.new('RGBA', (l*len(C), h*3), PLANCHER[2]); T = []
     for n, k in enumerate((2, 0, 1)):
-        (x, y), s, qui, nom, p, _ = OUTILLEURS[k]
+        (x, y), s, qui, p, _ = OUTILLEURS[k]
         for j, (mot, t) in enumerate(C):
-            o = Image.new('RGBA', (W_, H_+40), PLANCHER[2]); etabli(o, x, y-2, s, p); etape(o, x, y, s, qui, nom, p, t, k); a = x-44 if s > 0 else x-56; im.alpha_composite(o.crop((a, y-68, a+l, y-68+h)), (j*l, n*h)); n or T.append((j*l+l//2, 2, mot, 24))
+            o = Image.new('RGBA', (W_, H_+40), PLANCHER[2]); etabli(o, x, y-2, s, p); etape(o, x, y, s, qui, p, t, k); a = x-44 if s > 0 else x-56; im.alpha_composite(o.crop((a, y-68, a+l, y-68+h)), (j*l, n*h)); n or T.append((j*l+l//2, 2, mot, 24))
     im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, 'outilleur.png'))
+def icones():
+    """l'outil dans sa case de l'inventaire, et ce qu'il devient en main"""
+    K = 4; FORMES = ('hache', 'pioche', 'bêche', 'faux', 'serpe', 'canne', 'houlette', 'marteau', 'pelle', 'aiguille', 'épée'); l, h = 27, 42; g = 104; im = Image.new('RGBA', (g+l*len(FORMES)+8, h*4+16), PLANCHER[1]); d = ImageDraw.Draw(im); T = [(76, 3, 'dans le sac', 26), (g+l*len(FORMES)//2, 3, 'en main', 26)]
+    for n, mot in enumerate(('vieux', 'bois', 'pierre', 'fer')):
+        y = 16+n*h; T.append((26, y+14, mot, 30)); rect(d, 58, y, 94, y+36, N); rect(d, 59, y+1, 93, y+35, FONCE[3]); rect(d, 61, y+3, 93, y+35, FONCE[1]); rect(d, 61, y+3, 91, y+33, FONCE[2]); outil(im, 77, y+21, 'outil', n, 1)
+        for k, f in enumerate(FORMES): D_ = dessin(f, n, 1, 0); Y = [q[1] for q in D_]; colle(im, g+k*l+11-(f in ('hache', 'faux', 'serpe', 'aiguille'))*2, y+18-(min(Y)+max(Y))//2, D_)
+    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, 'outil.png'))
 if __name__ == '__main__' and 'geste' in sys.argv:
     T = [int(q) for q in sys.argv[4].split(',')]; k = int(sys.argv[3]); (x, y), s, *_, dec = OUTILLEURS[k]; w, h = 100, 92; W = Image.new('RGBA', (w*5, h*((len(T)+4)//5)))
     for j, t in enumerate(T): a = x-42 if s > 0 else x-58; W.alpha_composite(image((t-dec) % L_).crop((a, y-78, a+w, y-78+h)), (j % 5*w, j//5*h))
     W.resize((W.width*3, W.height*3), 0).convert('RGB').save(sys.argv[2])
 elif __name__ == '__main__' and 'vue' in sys.argv: image(int(sys.argv[3])).resize((W_*3, H_*3), 0).convert('RGB').save(sys.argv[2])
-elif __name__ == '__main__' and 'cycle' in sys.argv: cycle()
+elif __name__ == '__main__' and 'cycle' in sys.argv: cycle(); icones()
 elif __name__ == '__main__' and 'vente' in sys.argv:
     T = [int(q) for q in sys.argv[3].split(',')]; w, h = 130, 130; W = Image.new('RGBA', (w*5, h*((len(T)+4)//5))); [W.alpha_composite(image(t).crop((120, H_-h, 120+w, H_)), (j % 5*w, j//5*h)) for j, t in enumerate(T)]; W.resize((W.width*2, W.height*2), 0).convert('RGB').save(sys.argv[2])
 elif __name__ == '__main__': O.gif('outilleur.gif', [image(t).resize((W_*2, H_*2), 0) for t in range(L_)], 50, 18)

@@ -77,4 +77,4 @@ def foret():
 LIEUX = dict(plaines=plaines, montagnes=montagnes, port=port, foret=foret)
 if __name__ == '__main__':
     v = sys.argv[1:]
-    for n in ([v[0]] if v else LIEUX): a = LIEUX[n](); a.convert('RGB').resize((a.width*2, a.height*2), 0).save(v[1] if len(v) > 1 else os.path.join(D, f'paysage-{n}.png')); print(n, flush=True)
+    for n in ([v[0]] if v else LIEUX): a = LIEUX[n](); a.convert('RGB').resize((a.width*2, a.height*2), 0).save(v[1] if len(v) > 1 else os.path.join(A.D, f'paysage-{n}.png')); print(n, flush=True)

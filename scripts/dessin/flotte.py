@@ -32,11 +32,11 @@ def bastingue(P, H, z, h=8, m=BORDE, x0=None, x1=None, trou=None, lisse=FONCE, e
             dec = s*min(0, z-H); base = [(a, b, 0, d+dec), (-a, -b, 0, -d-dec+e), (t[0], t[1], 0, v+.6), (-t[0], -t[1], 0, -u+.6), (1, 0, 0, min(X1, c1)), (-1, 0, 0, -max(X0, c0))]
             if max(X0, c0, min(p[0], r[0])) < min(X1, c1, max(p[0], r[0]))+.01: L += [taille(base+[(0, 0, 1, z+h), (0, 0, -1, -z)], m, 'bois', g, lame=4, dt=1), taille([(k[0], k[1], 0, k[3]+(1. if j < 2 else 0)) for j, k in enumerate(base)]+[(0, 0, 1, z+h+2), (0, 0, -1, -z-h)], lisse, 'uni', q, dt=1)]
     return L
-def coque(L, l, H, tissu=VIOLET, accent=CYAN, stade=1, trou=None, m=BORDE, pointe=.9):
+def coque(L, l, H, tissu=VIOLET, accent=CYAN, stade=1, ferrures=True, trou=None, m=BORDE, pointe=.9):
     """la coque entière : le bordé, deux préceintes sombres, un liston aux couleurs, le pont, le plat-bord ; au stade 2, du cuivre à la flottaison ; au 3, des ferrures"""
     P = contour(L, l, pointe); K = [tranche(P, H, 0, H, m, graine=5), tranche(P, H, H-5, H-1, tissu, .9, 'uni', dt=1), tranche(P, H, H-6.4, H-5, accent, 1.1, 'uni', dt=0), tranche(P, H, H*.42, H*.42+3.4, FONCE, 1.4, graine=3)]
     if stade > 1: K.append(tranche(P, H, 0, 5, M.CUIVRE, .8, 'uni', dt=lambda A, B: np.where((np.floor(A).astype(int)+1000) % 11 == 0, -1, 0)))
-    if stade > 2: K += [tranche(P, H, H*.42-1, H*.42+4.4, FER, 1.8, 'fer', x0=x, x1=x+9, dt=0) for x in np.arange(-L/2+34, L/2-l*.7, 46)]
+    if stade > 2 and ferrures: K += [tranche(P, H, H*.42-1, H*.42+4.4, FER, 1.8, 'fer', x0=x, x1=x+9, dt=0) for x in np.arange(-L/2+34, L/2-l*.7, 46)]
     K.append(tranche(P, H, H-1, H, PONT, -1.4, lame=5, dt=0, graine=2)); return K+bastingue(P, H, H, trou=trou), P
 def gaillard(P, H, z0, z1, x0, x1, m=BORDE, tissu=VIOLET, face=None, garde=True):
     """un étage de plus, à la poupe ou à la proue : il suit la coque, et porte son propre pont"""
@@ -134,7 +134,7 @@ def herboristerie(stade=1, pays='port', var=0):
     return monte(K, P, H, L+80, 210, peint=[lambda im, ox, oy: icone(im, ox+21, oy+y-H-11, 'feuille'), lambda im, ox, oy: [fleurs(im, ox+int(x), oy+y_-3-H-8, 26, g=int(x), T=(gam('5030a0 7c54d0 b490f0'), gam('c89018 f0c840 fff0a0'), gam('c03020 e85c40 ffb080'))[k % 3]) or fleurs(im, ox+int(x), oy+y_-2-H-7, 25, g=int(x)+5, T=(gam('5030a0 7c54d0 b490f0'), gam('c89018 f0c840 fff0a0'), gam('c03020 e85c40 ffb080'))[k % 3]) for k, (x, y_) in enumerate(X)], lambda im, ox, oy: flamme(im, ox+44, oy-l+16-H-88, VIOLET)])
 def capitainerie(stade=1, pays='port', var=0):
     """le navire de la garde : des boucliers au plat-bord, des sabords à barreaux pour le cachot, la hune du guetteur"""
-    L, l, H = 200+32*stade, 60, 34; a = -L/2; K, P = coque(L, l, H, stade=stade, trou=(-9, 9)); y = -20; K += gaillard(P, H, H, H+30, a-20, a+66)+cabine(a+20, a+58, -l+14, -18, H+30, 24, stade)+passerelle(0, H, 16, 34)+gaillard(P, H, H, H+12, L/2-58, L/2+20)+cabestan(L/2-38, -l/2+3, H+12)+(chaloupe(L/2-90, -l+34, H) if stade > 1 else [])
+    L, l, H = 200+32*stade, 60, 34; a = -L/2; K, P = coque(L, l, H, stade=stade, ferrures=False, trou=(-9, 9)); y = -20; K += gaillard(P, H, H, H+30, a-20, a+66)+cabine(a+20, a+58, -l+14, -18, H+30, 24, stade)+passerelle(0, H, 16, 34)+gaillard(P, H, H, H+12, L/2-58, L/2+20)+cabestan(L/2-38, -l/2+3, H+12)+(chaloupe(L/2-90, -l+34, H) if stade > 1 else [])
     X = [round(x) for x in np.arange(22, L/2-l*.9+4, 19)]; K += ecoutille(-14, -30, H, 30, 18, True)+barre(a+66, -9, H+30)[:0]
     for x in np.arange(-36, L/2-l*.9-4, 23):
         if abs(x) > 14: K += [dict(q, y0=q['y0']-5, y1=q['y1']-4.4) for q in __import__('village').soupirail(x, 17)]
@@ -162,4 +162,4 @@ def planche(noms, large=1100, marge=16):
     for r, h in zip(R, H): p0 = max(p for _, (_, p) in r); [out.alpha_composite(i, (x, y+p0-p)) for x, (i, p) in r]; y += h
     return out
 if __name__ == '__main__':
-    v = sys.argv[1:] or [os.path.join(D, 'facades-navires.png'), 'barque:1', 'barque:1:1', 'barque:1:2', 'voilier:2', 'voilier:2:1', 'taverne:1', 'taverne:2', 'taverne:3', 'herboristerie:1', 'herboristerie:2', 'herboristerie:3', 'capitainerie:1', 'capitainerie:2', 'capitainerie:3', 'palais:3']; a = planche(v[1:]); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(v[0])
+    v = sys.argv[1:] or [os.path.join(A.D, 'facades-navires.png'), 'barque:1', 'barque:1:1', 'barque:1:2', 'voilier:2', 'voilier:2:1', 'taverne:1', 'taverne:2', 'taverne:3', 'herboristerie:1', 'herboristerie:2', 'herboristerie:3', 'capitainerie:1', 'capitainerie:2', 'capitainerie:3', 'palais:3']; a = planche(v[1:]); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(v[0])

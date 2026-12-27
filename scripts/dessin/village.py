@@ -170,4 +170,4 @@ PLANCHES = {f'facades-{p}': [f'maison:1:{p}', f'maison:2:{p}:1', f'maison:3:{p}'
 PLANCHES['facades-lieux'] = ['chateau:3', 'donjon:3:montagnes', 'halle:2:hors', 'auberge:2:hors', 'muraille:2:plaines', 'muraille:3:montagnes']; PLANCHES['facades-camps'] = ['cabane:1', 'grotte:1:hors:0', 'grotte:1:hors:1', 'grotte:1:hors:2', 'tente:1', 'poste:1', 'feu:1:hors', 'brasero:1', 'reverbere:1', 'reverbere:3']
 if __name__ == '__main__':
     v = sys.argv[1:]
-    for n, l in ({v[0]: v[1:]} if len(v) > 1 else {k: PLANCHES[k] for k in v or PLANCHES}).items(): a = planche(l); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(n if '/' in n else os.path.join(D, n+'.png'))
+    for n, l in ({v[0]: v[1:]} if len(v) > 1 else {k: PLANCHES[k] for k in v or PLANCHES}).items(): a = planche(l); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(n if '/' in n else os.path.join(A.D, n+'.png'))

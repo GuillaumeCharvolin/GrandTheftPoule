@@ -104,4 +104,5 @@ def cadre(p, k=0): (x, y), _, _, _, dec = POSTES[k]; return lambda t: image((t-d
 def cycle():
     q = ARRIVE+len(TOC); mots = lambda a, b, c, d: [(a, 6), (b, 12), (c, q+3), ('il prend son élan', FORT_+7), ('boum', FORT_+CHOC), ('ça saute', PART+6), (d, ATTRAPE+5)]
     planche('meunier.png', [cadre(p) for p in (MOUD, CUISINE)], [mots('le blé', 'dans la meule', 'il pousse le grain', 'la farine'), mots('la pâte', 'la farine', 'il aplatit', 'c\'est prêt')])
-if __name__ == '__main__': lance('meunier', image, cycle, cadre)
+if __name__ == '__main__': B.TAILLE = None; lance(      # validé avant que la taille dépende de l'âge : ses films ne changent pas
+    'meunier', image, cycle, cadre)

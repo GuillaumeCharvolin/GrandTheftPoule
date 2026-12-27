@@ -94,4 +94,5 @@ def icones():
         for k, f in enumerate(FORMES): D_ = dessin(f, n, 1, 0); Y = [q[1] for q in D_]; colle(im, g+k*l+11-(f in ('hache', 'faux', 'serpe', 'aiguille'))*2, y+18-(min(Y)+max(Y))//2, D_)
     im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, 'outil.png'))
 def cadre(k): (x, y), s, *_, dec = OUTILLEURS[k]; return lambda t: image((t-dec) % L_), x-42 if s > 0 else x-58, y-74
-if __name__ == '__main__': lance('outilleur', image, lambda: (cycle(), icones()), cadre)
+if __name__ == '__main__': B.TAILLE = None; lance(      # validé avant que la taille dépende de l'âge : ses films ne changent pas
+    'outilleur', image, lambda: (cycle(), icones()), cadre)

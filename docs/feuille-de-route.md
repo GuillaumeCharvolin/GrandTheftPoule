@@ -11,17 +11,17 @@
 ## ⓪ La v0.4, en cours (les dessins d'abord ; la carte et les royaumes : proposés le 24/12, pas décidés)
 **Le but** (l'utilisateur) : un pixel art joli et animé, des chemins logiques, tout plus visuel, des royaumes modulaires avec des zones à bâtir au lieu de maisons fixées.
 
-**Dessiné dans la nuit du 27/12, par Claude seul** (le détail et les raisons : la fin de `docs/journal.md` ; comment c'est fait : le skill `pixel-art`). Tout est dans `art/patrons/` : les intérieurs des trois stades, les navires, les palais, les repaires, les gestes, les façades, les sols, le dehors, les bêtes, les icônes, la vraie île peinte et rejouée, la nuit, l'écran et le carnet. **Rien n'est encore validé.** À voir d'abord : `jeu.gif`, puis `ile-entiere.png`.
+**Dessiné dans la nuit du 27/12, par Claude seul** (le détail et les raisons : la fin de `docs/journal.md` ; comment c'est fait : le skill `pixel-art`). Tout est dans `art/patrons/` : les intérieurs des trois stades, les navires, les palais, les repaires, les gestes, les façades, les sols, le dehors, les bêtes, les icônes, la vraie île peinte et rejouée, la nuit, les grands moments, l'écran, le carnet et l'écran-titre. **Rien n'est encore validé.** À voir d'abord : `jeu.gif`, puis `ile-entiere.png`.
 
 **À valider** (ce que Claude a choisi seul ; dire seulement ce qui ne va pas) :
 1. **L'échelle de l'île, resserrée d'un tiers** : les royaumes ne paraissent plus vides, et les pieds ne glissent plus en marchant. Contrepartie : la portée de vue et le zoom seront à régler.
 2. **Les bâtiments** : l'escalier et l'étage des tavernes ; les portes de côté et leur porche ; les maisons longues ; les trois palais sur le même plan ; la guilde qu'on traverse ; la cellule dans un coin de la caserne ; le poêle des navires.
 3. **Le dehors** : le toit qui dit le royaume (chaume, lauze, bois goudronné) ; le château aux toits verts ; la salle du trône taillée dans la roche ; les murailles ; la parcelle et la maison qui monte ; les sols.
-4. **Les gestes** : le tavernier au maillet (et non à la louche) ; la potion verte ; la poule d'or ; les loups pour monstres (gris, et noirs aux yeux rouges).
-5. **L'écran** : les barres, les bulles, la serrure, le carnet et sa carte ; l'icône de l'armure est un gantelet.
+4. **Les gestes** : le tavernier au maillet (et non à la louche) ; la potion verte ; la poule d'or ; les loups pour monstres (gris, et noirs aux yeux rouges) ; **les moins de 18 ans plus petits**, de deux à six pixels selon l'âge, la tête inchangée.
+5. **L'écran** : les barres, les bulles, la serrure, le carnet et sa carte ; l'icône de l'armure est un gantelet ; **un écran-titre**, que le jeu n'a pas aujourd'hui.
 6. **À décider avec lui** : la forge du quai n'a plus de métier (que devient-elle ?) ; le garde garde-t-il l'épée, si une arme est un outil ? les huit scripts de dessin qui ne servent plus (`a_modifier`, `armure`, `capitaines`, `garde`, `gens`, `heros`, `heros8`, `patrons`), à effacer ?
 
-**À faire quand on touchera au code** (vu en dessinant) : un rocher, une motte, un arbre par poste (les habitants s'entassent au même point) ; quelques maisons cachées derrière une muraille au sud ; un bâtiment dans l'eau est un navire (entrer change de lieu, l'intérieur peut être plus grand) ; les portes de côté ; rien devant une porte.
+**À faire quand on touchera au code** (vu en dessinant) : un rocher, une motte, un arbre par poste (les habitants s'entassent au même point) ; quelques maisons cachées derrière une muraille au sud ; un bâtiment dans l'eau est un navire (entrer change de lieu, l'intérieur peut être plus grand) ; les portes de côté ; rien devant une porte ; une bande assise en rond autour de son feu, pas entassée d'un côté ; la grille de l'île à agrandir (elle s'arrête à x = 106 et coupe l'îlot du château).
 
 **Mesuré sur la v0.3** :
 - **0 maison sur 50** a un chemin à sa porte (à moins de 6 cases) ; 32 sont à plus de 20 cases. 10 bouts de chemin sur 84 finissent dans le vide.

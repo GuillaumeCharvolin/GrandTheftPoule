@@ -5,7 +5,33 @@ description: Dessiner, corriger ou assembler le pixel art de Grand Theft Poule (
 
 # Le pixel art de Grand Theft Poule
 
-**La référence est le style de l'utilisateur**, celui de son jeu HatHome (dépôt public `GuillaumeCharvolin/HatHome`, `HatHome/Image/`, fait avec Alexis Comsis). Aucun pack extérieur. Les outils : `scripts/dessin/pieces.py` (l'aplat, les couleurs) et `batir.py` (maisons, château, objets), `gens.py` (les personnages) ; les planches : `art/`.
+**La référence est le style de l'utilisateur**, celui de son jeu HatHome (dépôt public `GuillaumeCharvolin/HatHome`, `HatHome/Image/`, fait avec Alexis Comsis). Aucun pack extérieur. Les dessins : `art/patrons/` ; les scripts : `scripts/dessin/`.
+
+## Où est quoi, aujourd'hui (27/12) : à lire d'abord
+Tout se dessine par du code, jamais à la main dans une image ; chaque script a son mode d'emploi en tête. **Pour ajouter une chose, partir de la pièce qui existe** ; ne pas écrire un dessin à part.
+| On veut | Le script |
+|---|---|
+| une pièce vue de dedans (murs, sol, porte, qui passe devant qui) | `salle.py` (`Salle`), ses meubles `meubles.py`, ses volumes `volumes.py` |
+| un bâtiment | `atelier`, `moulin`, `tissage`, `herboristerie`, `taverne` (et l'étage, l'auberge), `caserne`, `maison`, `palais` (les trois), `guilde`, `repaire` ; coque `navire.py`, roche `grotte.py` |
+| le dehors d'un bâtiment | `facades.py` (la boîte à outils), `village.py` (à terre), `flotte.py` (navires), `decor.py` (le reste) |
+| un geste de tous les jours | `gestes.py` (assis, boire, manger, dormir), `vie.py` (se battre, tomber, porter, voler, payer), `moments.py`, `passages.py` (portes, passerelles, échelles), `chantier.py` |
+| un geste de métier dehors | `bucheron`, `carrier`, `moisson`, `peche`, `cueillette`, `berger`, `marais` |
+| une icône, une bête, un rond | `formes.py`, `objets.py`, `betes.py` |
+| le sol, l'île, une vraie minute de jeu | `sols.py`, `ile.py`, `vivre.py`, `nuit.py`, `partie.py` (données : `ile-cases.ts`, `ile-film.ts`) |
+| l'écran | `lettres.py` (l'écriture), `ecran.py`, `carnet.py`, `panneaux.py`, `titre.py` |
+
+**Les règles communes**
+- **La lumière vient d'en haut à droite**, l'ombre part au sol à gauche ; un personnage fait 28 px, ses pieds au rang 36 d'une case de 32 × 40 ; `x = X`, `y = Y − Z` ; 50 ms par image. Un meuble se mesure à une personne.
+- **Trois stades** : bois (6 places), pierre et bois (8), pierre, bois et fer (10). Un stade **allonge** la pièce d'une travée et **renforce** ce qui est là (`stade=`, `M.renforce`, `Salle.dalles` pour le bord entre deux sols, jamais bord à bord). Dehors aussi. Le stade 0 est la parcelle.
+- **Le royaume** : au toit et aux murs (chaume ; lauze ; bois goudronné et navires), au tapis, à l'écu ; pas ailleurs. Aux montagnes, un peu de pierre dès le stade 1. Dans l'eau, un bâtiment est un navire.
+- **Une pièce** : une seule sorte de poste, un seul outil, un seul geste, une seule chose à l'écran (l'inventaire dit ce que c'est vraiment) ; une allée vide devant les postes ; les meubles contre les murs ; plus de places que d'habitants ; quelque chose qui n'est qu'à elle ; pas de stock visible. Une porte de côté (`cote=`), un étage, une salle longue : permis.
+- **Un geste** : le corps n'est jamais redessiné, seulement déplacé, baissé, coupé ou couché ; la main et l'objet par-dessus ; rien devant un visage ; des petits coups qui n'avancent presque pas, puis boum. **Aucune animation de repos** (l'eau, le feu, le vent : plus tard, toutes ensemble).
+- **Un liquide n'est jamais un aplat** (`M.liquide`). Ce sur quoi on marche n'a pas de contour noir ; un objet, si. Deux choses voisines ne se touchent pas.
+- **Le hasard a une graine** (`graine=`, un entier) : la même image à chaque fois. Changer une graine change un dessin validé.
+- **Ce que quelqu'un porte et sa taille** passent par `bucheron.corps` : `PORTE` (l'armure ou le sac, dehors), `TAILLE` (`gestes.grandit` : plus petit avant 18 ans, la tête inchangée ; un outil tenu à deux mains se raccourcit avec lui).
+- **L'écran** fait 640 × 360 pixels d'art : du bois pour ce qui reste, du papier pour ce qu'on lit, les lettres de `lettres.py` et jamais une police d'ordinateur. Les mots sont ceux du jeu.
+
+**Avant de montrer** : une planche de tous les stades et pays ; le geste image par image, agrandi ; un seul point perdu se voit ; les visages libres ; personne qui flotte ni ne marche sur l'eau ; aux deux ateliers validés, rien n'a bougé. Puis la question : « a-t-il déjà fait cette remarque ? » (la liste : `docs/journal.md`, décembre).
 
 ## Le style
 - **Contour noir pur**, fermé, autour de chaque pièce.
@@ -94,32 +120,7 @@ Dessiné par l'utilisateur le 25/12 (trois vues : face, face-droite, profil). **
 - **Un meuble, une pièce : en volume, jamais en rectangles** (l'utilisateur, 27/12 : « trop simple par rapport à la carrière »). `scripts/dessin/volumes.py` : on décrit des formes (pavé, rondin, tonneau, bloc taillé), et la lumière, les ombres portées, le fil du bois, les joints et les traits noirs se calculent. **Le catalogue est `meubles.py`** (`art/patrons/meubles.png`) : y prendre les meubles des autres bâtiments, y ajouter ceux qui manquent. Cinq tons par matière ; le détail qui fait vrai est petit et a une fonction (rivets, serrure, tiroirs, poignée).
 - **Les ateliers : `scripts/dessin/salle.py`** (ce que tous partagent : la pièce, qui passe devant qui, le rythme du geste, la planche), puis un fichier par bâtiment : `atelier.py` (l'outilleur, validé, est le modèle), `moulin.py`. La pièce est un autre endroit que la carte ; `piece()` place les meubles, chacun avec son pied au sol (`pose`), et ce qui se dessine à la main (`peint`). **Plus de postes que nécessaire, exprès** (l'utilisateur, 27/12) : un bâtiment reste modulaire. **Un seul type de poste par bâtiment, qui fait tous ses objets, avec un seul outil** et le même geste (l'utilisateur, moulin). **Chaque bâtiment a quelque chose à lui**, qui dit ce qu'il est sans lire l'enseigne : le feu de l'outilleur, le bassin et les meules du moulin, le métier à tisser et l'établi de couture du tissage. Le geste montre **un objet courant** (l'outil, la miche, le sac de toile), jamais une pièce décorée. **Un liquide n'est jamais un aplat** : `M.liquide()`. Le bâtiment prend la matière de son pays (aux montagnes, une cheminée, des pieds de poteaux et un dallage de pierre dans une maison de bois) ; les couleurs du royaume restent discrètes. Le tapis et l'écu du comptoir prennent les couleurs du royaume (`Salle(tissu=, accent=)`). **L'animation montre le travail, pas l'objet exact** (l'utilisateur, 27/12) : cuisiner donne toujours la même miche à l'écran, l'inventaire reçoit le vrai objet ; ne pas décliner un geste par recette. **Les meubles se rangent le long des murs**, une allée vide devant les postes ; un objet ajouté au milieu d'une pièce est de trop. Ce qui est par terre (copeaux, paille, farine) ne tombe que sur le plancher, jamais sur un meuble (`miettes`). **Un objet n'est là que s'il sert, posé là où on s'en sert** (l'utilisateur, 27/12 : « placé plus pour occuper la place que par réelle utilité ») : l'enclume et le bac de trempe à un pas du feu, le soufflet dans la forge, le coffre derrière le comptoir, les matières près de la porte. Des zones lisibles, du vide entre elles. **Aucune animation de repos** (feu, vendeur) avant le chapitre « rendre le monde vivant ». Un petit objet organique (soufflet, braises) se dessine à la main, colonne par colonne : le volume calculé y fait brouillon. Rien ne se touche par hasard (la poignée du soufflet dans le sac de charbon). Un meuble se mesure à une personne (28 px de haut). Pas de stock montré, **pas d'animation pour la vente**. Le geste d'atelier suit la récolte : les morceaux sortent de sa main, des petits coups qui n'avancent presque pas, un élan, boum, l'objet saute dans sa main, il le montre et le range. **Ce qui tient un objet ne le cache pas** : on voit toujours le manche entre l'étau et la tête. Rien ne passe devant un visage.
 
-## Les humains (`scripts/dessin/humains.py`, planche 6 : des essais, dépassés par le PNJ de base ; plus de casque ni de coiffe de métier)
-Décidé : **les graphismes d'Archibald, pour tout le jeu, mais en médiéval** (Archibald et HatHome sont plutôt futuristes ; les deux sont à l'utilisateur, on peut les reprendre).
-- **Dépassé par le PNJ de base** ; gardé pour mémoire (`scripts/dessin/capitaines.py`, `art/archives/essai-capitaine-choix.png`) : le corps du marchand rouge d'Archibald (épaules rondes à éclats blancs, un pli noir de travers, petites jambes en pointe), en habit d'une seule couleur avec un accent d'or. La tête se change : le visage large du héros de HatHome avec des cheveux, ou le casque du garde. L'arme est une pièce à part, grosse, avec **une seule main collée sur la poignée** ; l'autre main reste au corps. **À éviter** (« quelque chose me dérange ») : la jupe évasée en poire, cinq ou six couleurs ternes sur un même personnage.
-- **Tourner et tenir une arme, comme dans HatHome** (`gun.py`, `player.py` ; ici `scripts/dessin/heros8.py`, `art/archives/planche-7-capitaine.png`) : l'arme est un seul dessin **qui contient déjà la main** ; elle part du corps dans la direction visée, tourne avec elle et se retourne vers la gauche ; le corps perd cette main. Huit orientations × deux pas (plus l'arrêt). HatHome visait à la souris ; ici **la direction vient du clavier** : bas, bas-droite, droite, haut-droite, haut, et le reflet. Vers le haut, l'arme passe derrière le corps. Une diagonale se redessine à la main (une rotation d'image bave). Pour essayer : `art/archives/essai-marche.html`.
-- On garde sa façon de dessiner : contour noir, 19 px de large sur 26 à 30 de haut, trois tons par matière, yeux noirs, mains en boules, pas de bouche. On change **ce qu'ils portent** : chapel de fer, heaume, cotte de mailles, tabard, tunique ceinturée, tablier, béguin, chaperon, tonsure, hennin. Jamais de casque de moto, de visière, de lunettes, de couleur fluo.
-- **Huit directions**, comme son soldat au béret : quatre dessinées, quatre en reflet. De face, puis plus tourné : les yeux et les détails glissent d'un pixel, l'œil du fond rétrécit, l'ombre gagne du côté opposé au regard. De dos : un ton plus sombre, la coiffe ou les cheveux à la place du visage, une nuque droite (la barbe ne se voit pas).
-- **Les mains sont des pièces à part** (règle de l'utilisateur) : sans objet, au bout des manches ; avec, on les **enlève du corps et on les colle à l'objet**, une ou les deux. À deux mains et de dos, l'objet passe derrière le corps. Tout le monde est droitier.
-- **La ville** (`scripts/dessin/ville.py`) : herbe sombre, pavé bordé de noir, torchis et pans de bois sous de grandes plaques de toit, enseignes en bois aux lettres dorées, lanternes pendues à une potence, arbres ombrés comme un casque. Tout se pose du fond vers l'avant ; personne d'important derrière un toit ou un arbre.
-
-## Les personnages, premiers essais (`scripts/dessin/gens.py`, remplacés par la planche 6)
-- **Un mélange de ses deux styles** (demandé) :
-  - de **HatHome**, la silhouette : torse long et étroit (7 px sur 10), bras détachés qui pendent, chapeau au bord très large, ombre franche sous la coiffe, pas de bouche ;
-  - de **ses petits dessins**, la taille (28 px sans la coiffe), les gros yeux noirs, un détail net sur le torse, le reflet blanc.
-- Modèles : ses persos au bandana, au béret, au casque, ses robots, le héros et le marchand de HatHome. **Pas son perso torse nu** : c'est un de ceux qu'il aime le moins.
-- Une tête, un corps, des jambes, un outil : des pièces séparées, dessinées pixel par pixel, que l'on mélange et recolore.
-- Le métier se lit à **la coiffe** (elle dépasse de la tête) puis à **l'outil**. Le torse a un ou deux détails nets.
-- **La main est collée à l'objet** (sa règle, comme les armes de HatHome) : le dessin de l'objet contient le poing et un bout de manche, et le corps perd le bras de ce côté. Pas de bras tendu : la main flotte près du corps. Pour un geste, seul l'objet bouge.
-- L'outil ne cache jamais les yeux. Jamais un habit de la couleur de la peau, ni une barbe sombre sur une peau sombre.
-
-## Les personnages sculptés (`scripts/dessin/heros.py`, planche 5)
-Ses deux préférés d'Archibald sont **le garde** et **le marchand rouge**. Ce qui les rend réussis :
-- une grosse tête sculptée comme un masque, 19 à 21 px de large, plus large que le torse ;
-- des yeux en grandes lentilles brillantes, chacun avec son éclat ;
-- des épaules rondes détachées du torse, la taille fine, de petites jambes pointues ;
-- le noir sépare aussi les pièces à l'intérieur ; quatre tons par matière ;
-- une silhouette reconnaissable de loin (oreilles, sac, lance).
+(Les premiers essais de personnages, `humains.py`, `gens.py`, `heros.py`, sont dépassés par le PNJ de base ; leurs règles sont dans l'historique git de ce fichier.)
 
 ## Réduire un dessin agrandi
 Chercher la taille dont l'agrandissement au plus proche voisin redonne le mieux l'image (le facteur n'est pas toujours entier), puis lire la couleur au centre de chaque gros pixel. Jamais de réduction lissée.

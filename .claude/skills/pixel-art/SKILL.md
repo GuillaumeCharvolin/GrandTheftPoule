@@ -142,5 +142,7 @@ Regarder l'image agrandie, zone par zone, à côté d'un personnage de HatHome :
 5. Y a-t-il un détail qui ne sert à rien ? L'enlever.
 6. Deux choses se touchent-elles sans raison (un brasero derrière une colonne, une lanterne sur un bouquet, une chope au bord de la table) ? Les écarter.
 7. Une pièce commune a changé (un rocher, une table) ? Revoir **toutes** les scènes qui s'en servent, pas seulement la planche.
+8. Une scène se passe quelque part (le camp, une maison, le quai), jamais sur une herbe vide.
+9. Dans l'île, voit-on chaque porte ? Un mur, un arbre ou un réverbère qui cache une façade : c'est elle qui recule, ou lui qui s'écarte.
 
 Dire ce qui reste faible. Un nouveau refus = une nouvelle règle ici.

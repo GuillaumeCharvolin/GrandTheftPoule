@@ -48,6 +48,18 @@ class Ile:
         while (G < 0).any():      # sous un bâtiment : le sol d'à côté
             for a, k in ((0, 1), (0, -1), (1, 1), (1, -1)): G = np.where(G < 0, np.roll(G, k, a), G)
         s.C = np.array([SO.CODE[n] if n else 0 for n in SOLS])[G][R_CASES//2::R_CASES, R_CASES//2::R_CASES]
+        s.recule()
+    def recule(s, H=52):
+        """une façade n'est jamais cachée par la muraille ni par la tour d'une porte : un bâtiment posé juste derrière recule d'autant (et sa lanterne avec lui), sous un toit bas"""
+        for b in s.d['batiments']:
+            if flotte_(b): continue
+            pied = b['y']+b['h']/2; j, i, w = int((pied-s.y0)*20), int((b['x']-s.x0)*20), int(b['w']*10); M = s.G[j:j+30, i-w:i+w] == MUR; c = np.where(M.any(0), M.argmax(0), 99)*16/R_CASES; n = H-c.min() if (c < H).mean() > .2 else 0
+            n = max([n]+[110-(p['y']-pied)*U for p in s.d['portes'] if abs(p['x']-b['x']) < b['w']/2 and 0 < p['y']-pied < 1])
+            if n <= 0: continue
+            for q in s.d['decors']:
+                if q['type'] == 'lanterne' and abs(q['x']-b['x']) < b['w']/2+.3 and abs(q['y']-pied) < .15: q['y'] -= n/U
+                elif q['type'] == 'brasero' and abs(q['x']-b['x']) < b['w']/2 and 0 < pied-q['y'] < 1.7: q['y'] -= .15      # pas de feu contre une cheminée
+            b['y'] -= n/U; b['recule'] = 1
     def coin(s, x0, y0, x1, y1, marge=1.2, brut=False):
         """brut : le lieu pas encore peint et sans ses gens, (le lieu, la fonction qui place un point de l'île, le cadre) : pour `vivre.py`"""
         d = s.d; X0, Y0, X1, Y1 = x0-marge, y0-marge, x1+marge, y1+marge; K = R_CASES; i0, j0 = round((X0-s.x0)*20/K), round((Y0-s.y0)*20/K); w, h = round((X1-X0)*20/K), round((Y1-Y0)*20/K); pc = 16/K      # pc : les pixels d'une case du jeu
@@ -81,14 +93,14 @@ class Ile:
                     if len(q): m = q[np.argmin(np.hypot(*(q-(j, i)).T))]; bas = abs(axe[0]) > .7 and m[0] > j; L.bat('tourelle', round(m[1]*pc), round(m[0]*pc+(66 if bas else 16)), 2, pays, int(bas))      # un mur du nord au sud : sa tour du bas est plus courte et recule, sinon elle cache le passage
         # la muraille : une colonne de pierre par case, son dessus, ses créneaux
         s.murs(L, g, pc)
-        facades = []
+        facades, coques = [], []
         for b in d['batiments']:
             if not dans(b['x'], b['y'], 3): continue
             n = NOMS_B.get(b['type'], b['type']); pays = b['carte'] if b['carte'] in ('plaines', 'montagnes', 'port') else 'hors'; x, y = P(b['x'], b['y']+b['h']/2)
             if n is None: continue
             if n == 'moulin': y = min([y]+[P(0, q['y'])[1]-30 for q in PONTS if abs(q['x']-b['x']) < 1 and abs(q['y']-b['y']) < 1.2])      # la roue en amont du pont
-            st = b.get('stade') or STADE.get(b['type'], 1); mer = flotte_(b); v3 = int(b['x']*10) % 3; var = {'maison': v3 if b['cote'] == 's' else (3, 5)[v3 % 2]+(b['cote'] == 'o'), 'taverne': 'seo'.index(b['cote']), 'tissage': int(b['cote'] == 'e')}.get(n, 0)
-            if mer: L.bat(n, x, y, st, pays, 0, navire=True)
+            st = b.get('stade') or STADE.get(b['type'], 1); mer = flotte_(b); v3 = (b['cote'] == 's') if b.get('recule') else int(b['x']*10) % 3; var = {'maison': v3 if b['cote'] == 's' else (3, 5)[v3 % 2]+(b['cote'] == 'o'), 'taverne': 'seo'.index(b['cote']), 'tissage': int(b['cote'] == 'e')}.get(n, 0)
+            if mer: L.bat(n, x, y, st, pays, 0, navire=True); coques.append((x, y))
             else: L.bat(n, x, y, st, pays, var); im, ox, oy = VI.BATIMENTS[n](st, pays, var=var); facades.append((x-ox+20, y-oy+30, x-ox+im.width-20, y+6))
         for b in d['bateaux']:
             if dans(b['x'], b['y'], 1): L.bat('voilier' if b['grand'] else 'barque', *P(b['x'], b['y']+.1), 1, var=(b['carte'] == 'camp_lac')+(0 if sol(b['x'], b['y']+.5) == 18 else 2 if sol(b['x']+.1, b['y']-.95) == 18 else 4) if b['grand'] else int(b['x']*10) % 3, navire=True)
@@ -99,6 +111,8 @@ class Ile:
             elif t == 'lanterne':      # à côté d'une façade, jamais devant
                 for a, c, e, f in facades:
                     if a < x < e and c < y < f+14: x = a-9 if x-a < e-x else e+9
+                for a, c in coques:      # à quai : au bout de la passerelle, pour ne pas cacher la coque
+                    if abs(x-a) < 70 and -30 < y-c < 26: x, y = a+(26 if x > a else -50), c+30
                 L.bat('reverbere', x, y, 1, pays)
             elif t == 'cachette': L.bat('buisson', x, y, 1, pays, 1 if sol(b['x'], b['y']+.3) in (6, 7) or sol(b['x'], b['y']-.3) in (6, 7) else 0)
             elif t == 'panneau': L.bat('pancarte' if 'pancarte' in VI.BATIMENTS else 'panneau', x, y, 1, pays)

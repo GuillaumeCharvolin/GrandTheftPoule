@@ -92,10 +92,13 @@ ICONES = {'chope': M.CHOPE, 'marteau': grille(('.kkkkkkkk.', 'kdeeeeeefk', 'kcdd
 ICONES['bobine'] = grille(('kkkkkkkkk.', 'kbbbbbbbk.', '.kccdcck..', '.kcdccdk..', '.kdccdck..', '.kccdcck..', 'kbbbbbbbk.', 'kkkkkkkkk.'), dict(b=CHENE[3], c=ROUGE[3], d=ROUGE[4]))
 ICONES['epi'] = grille(('....kk....', '...kfek...', '.kkkeekkk.', 'kfekddkefk', '.keekkeek.', 'kfekddkefk', '.keekkeek.', '..kkckkk..', '...kckk...', '...kck....', '....k.....'), dict(c=M.BLE[1], d=M.BLE[2], e=M.BLE[3], f=M.BLE[4]))
 ICONES['feuille'] = grille(('......kkk.', '....kkddk.', '...kdedck.', '..kdedcck.', '..kedcck..', '.kddcck...', '.kkckk....', 'kbkk......', '.k........'), dict(b=CHENE[2], c=VERT[1], d=VERT[2], e=VERT[4]))
-ICONES['poney'] = grille(('.kk.kk.....', '.kbkbk.....', 'kbcccbk....', 'kccckkbk...', 'kcwkccbbkkk', 'kccccckbccb', '.kddkcccccb', '..kkccccccb', '..kckckckck', '..kdkdkdkdk', '..kkkkkkkkk'), dict(b=gam('5a3014')[0], c=gam('c07c3c')[0], d=gam('3a2010')[0], w=(255, 255, 255, 255)))
+ICONES['poney'] = grille(('....k.k.....', '...kckckk...', '..kccccbbk..', '.kckwccebbk.', '.kccccccebk.', 'kceccccccebk', 'kcccccdcccbk', 'kddkkkkdccbk', '.kk....kdccb', '......kddccc', '......kddccc'), dict(b=gam('3a2010')[0], c=gam('c07c3c')[0], d=gam('8a5226')[0], e=gam('e0a460')[0], w=(255, 255, 255, 255)))
 ICONES['balance'] = grille(('....kk....', '...kcck...', 'kkkkcbkkkk', 'kcccccccck', 'k.kkcbkk.k', 'k..kcbk..k', 'kckkcbkkck', 'kbk.cb.kbk', '.k.kcbk.k.', '..kcccbk..', '..kkkkkk..'), dict(b=OR[2], c=OR[3]))
 ICONES['epee'] = grille(('....kk....', '...kffk...', '...kfek...', '...kfek...', '...kfek...', '.kkkfekkk.', 'kccccccbbk', '.kkkaakkk.', '...kaak...', '...kcck...', '....kk....'), dict(a=CHENE[2], b=OR[2], c=OR[3], e=FER[2], f=FER[4]))
 def icone(im, x, y, nom): colle(im, x, y, ICONES[nom])      # x, y : le milieu et le bas de l'icône
+def affiche(x, z, nom, y=0):
+    """le dessin de l'enseigne (x, z), au milieu de sa planche"""
+    I, J = zip(*ICONES[nom]); return lambda im, ox, oy: icone(im, ox+math.floor(x+1-(min(I)+max(I))/2), oy+round(y-z+.4-(min(J)+max(J))/2), nom)
 # ─── les morceaux plus grands ───
 def tour_(x0, x1, y0, y1, h, stade=2, m=None, creneaux=True, socle=True):
     """une tour carrée ou un rempart : ses murs, son chemin de ronde, ses créneaux"""

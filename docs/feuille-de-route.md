@@ -21,7 +21,7 @@
 5. **L'écran** : les barres, les bulles, la serrure, le carnet et sa carte ; l'icône de l'armure est un gantelet ; **un écran-titre**, que le jeu n'a pas aujourd'hui.
 6. **À décider avec lui** : la forge du quai n'a plus de métier (que devient-elle ?) ; le garde garde-t-il l'épée, si une arme est un outil ? les huit scripts de dessin qui ne servent plus (`a_modifier`, `armure`, `capitaines`, `garde`, `gens`, `heros`, `heros8`, `patrons`), à effacer ?
 
-**À faire quand on touchera au code** (vu en dessinant) : un rocher, une motte, un arbre par poste (les habitants s'entassent au même point) ; quelques maisons cachées derrière une muraille au sud ; un bâtiment dans l'eau est un navire (entrer change de lieu, l'intérieur peut être plus grand) ; les portes de côté ; rien devant une porte ; une bande assise en rond autour de son feu, pas entassée d'un côté ; la grille de l'île à agrandir (elle s'arrête à x = 106 et coupe l'îlot du château).
+**À faire quand on touchera au code** (vu en dessinant) : un rocher, une motte, un arbre par poste (les habitants s'entassent au même point) ; quatre bâtiments collés derrière une muraille au sud (la caserne et deux maisons des montagnes, une maison du comptoir) doivent reculer de 0,3 à 0,8 unité, sinon le mur cache leur porte (`ile.py`, `recule`) ; un bâtiment dans l'eau est un navire (entrer change de lieu, l'intérieur peut être plus grand) ; les portes de côté ; rien devant une porte ; une bande assise en rond autour de son feu, pas entassée d'un côté ; la grille de l'île à agrandir (elle s'arrête à x = 106 et coupe l'îlot du château).
 
 **Mesuré sur la v0.3** :
 - **0 maison sur 50** a un chemin à sa porte (à moins de 6 cases) ; 32 sont à plus de 20 cases. 10 bouts de chemin sur 84 finissent dans le vide.

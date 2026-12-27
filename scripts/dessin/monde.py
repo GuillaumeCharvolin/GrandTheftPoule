@@ -253,7 +253,7 @@ class Coin(Lieu):
             for x, k in ((L[2], -1), (L[-3], 1)): y = int(np.nonzero(s.chutes_[:, x])[0].min()); l = 40 if len(L) < 90 else 56; s.rocher_(amas(l, l//2, int(x+s.gx) % 7, 'roche', .3), int(x)+k*(l//2-5), y+l//2-6, l)
     def rocher_(s, q, x, y, l):
         """un rocher et sa place au sol : rien ne pousse dedans ; à son pied, quelques touffes, jamais un trait droit sur l'herbe"""
-        x, y = round(x), round(y); s.image(q[0], x, y, *q[1:]); s.pied_roc[max(0, y-34):max(0, y+9), max(0, x-l//2-9):max(0, x+l//2+9)] = True; r = random.Random(x*7+y); al = np.array(q[0])[..., 3] > 0; bas = lambda a: int(np.nonzero(al[:, a-x+q[1]])[0].max())-q[2] if 0 <= a-x+q[1] < al.shape[1] and al[:, a-x+q[1]].any() else None
+        x, y = round(x), round(y); s.image(q[0], x, y, *q[1:]); r = random.Random(x*7+y); al = np.array(q[0])[..., 3] > 0; bas = lambda a: int(np.nonzero(al[:, a-x+q[1]])[0].max())-q[2] if 0 <= a-x+q[1] < al.shape[1] and al[:, a-x+q[1]].any() else None; ys, xs = np.nonzero(al); s.pied_roc[max(0, y-34):max(0, y+int(ys.max())-q[2]+6), max(0, x+int(xs.min())-q[1]-9):max(0, x+int(xs.max())-q[1]+9)] = True
         for k in range(max(2, l//22)):
             a = round(x-l*.42+l*.84*(k+r.random()*.7)/max(1, l//22)); b = bas(a)
             if b is None: continue
@@ -278,7 +278,7 @@ class Coin(Lieu):
             if not dans(M, x, y) or dans(creux, x, y): continue
             l, h = int(min(150, 2*cote(x, y)+30))//10*10, int(min(r.choice((150, 180, 210, 240)), N_[int(y), int(x)]*.8))//10*10
             if l < 90 or h < 100: continue
-            g = r.randint(0, 5); s.image(*(q := pic(l, h, g, alt(y)))[:1], round(x), round(y), *q[1:]); pris.append((x, y, l))
+            g = r.randint(0, 5); s.rocher_(pic(l, h, g, alt(y)), x, y, l); pris.append((x, y, l))
         vus = []
         S_ = loin_(M, 0, -1)
         for pas, petit in ((68, 0), (34, 1)):      # au large au milieu, serrés tout autour : on ne passe que par les entrées
@@ -296,7 +296,7 @@ class Coin(Lieu):
                 else: q = gros(l, h, g, alt(y) if h > 40 else 0)
                 s.rocher_(q, x, y, l)
         for r, x, y in s.semis(52, 23, .4):      # dans les creux
-            if dans(M & creux, x, y) and r.random() < .7 and not any(abs(x-a) < 20 and abs(y-b) < 80 for a, b in s.arbres_[-40:]): s.arbres_.append((x, y)); s.image(arbre_(r.choice(('2E', '2B', '2C', '2A', '3F'))), round(x), round(y), A.CX, A.SOL)
+            if dans(M & creux & ~s.pied_roc, x, y) and r.random() < .7 and not any(abs(x-a) < 20 and abs(y-b) < 80 for a, b in s.arbres_[-40:]): s.arbres_.append((x, y)); s.image(arbre_(r.choice(('2E', '2B', '2C', '2A', '3F'))), round(x), round(y), A.CX, A.SOL)
     def qui(s, id_, x, y, vue='S', pas=None):
         """quelqu'un ; sur un pont, ses pieds sont sur le tablier"""
         import ponts as PO

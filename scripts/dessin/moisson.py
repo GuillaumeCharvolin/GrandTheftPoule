@@ -192,9 +192,9 @@ def faux(x, y, s, angle, haut):
     A_, B__ = P(-BOUT), P(MANCHE); raide = abs(B__[1]-A_[1]) > abs(B__[0]-A_[0]); n = 2*(MANCHE+BOUT)
     for k in range(n+1): u, v = A_[0]+(B__[0]-A_[0])*k/n, A_[1]+(B__[1]-A_[1])*k/n; X, Y = round(u), round(v); G[X, Y] = BOIS[0 if raide else 1]; G[(X+1, Y) if raide else (X, Y+1)] = BOIS[1 if raide else 0]
     return G, P(0), P(-BOUT+2)
-def lui(im, x, y, s, nom, me, ou):
+def lui(im, x, y, s, nom, me, ou, qui=None):
     vue, pas, d, an, h = POSES[nom]; vue = vue if s > 0 else MIROIR[vue]; X = x+s*d; G, m1, m2 = faux(X, y, s, an, h); px = im.load(); im.alpha_composite(A.ombre(), (x-9, y-2))
-    corps = lambda: im.alpha_composite(B.corps(me, ou, vue, pas), (X-(16 if s > 0 else 15), y-36)); main = O.dessin_main(O.main_de(me, ou, 0, None))
+    corps = lambda: im.alpha_composite(B.corps(me, ou, vue, pas, qui=qui), (X-(16 if s > 0 else 15), y-36)); main = O.dessin_main(O.main_de(me, ou, 0, qui))
     if an < 0: rang(im, [(0, 0, G)]); corps(); return      # la faux est passée derrière lui
     corps(); rang(im, [(0, 0, G)]); px = im.load()
     for mx, my in (m2, m1):

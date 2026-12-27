@@ -35,7 +35,7 @@ def touffe(I, x, y, g, sol):
             if 0 <= a < I.width and 0 <= b < I.height: px[a, b] = H_[min(3, round(3*j/max(1, h-1)))] if j else H_[0]
 PONTS = json.load(open(os.path.join(A.D, '..', '..', 'docs', 'donnees', 'cartes', 'carte.json')))['ponts']
 class Ile:
-    sauf = ()      # des points de l'île où ne pas semer (`vivre.py` y met quelqu'un qui moissonne)
+    sauf = ()      # des points de l'île où ne rien poser : `vivre.py` y met quelqu'un qui travaille
     def __init__(s, dossier):
         s.d = json.load(open(os.path.join(dossier, 'ile.json'))); n = s.d['n']; s.G = np.fromfile(os.path.join(dossier, 'sol.bin'), np.uint8).reshape(n, n); s.G = np.pad(s.G, 80); s.x0, s.y0 = s.d['x0']-4, s.d['y0']-4      # de la mer tout autour
         B = np.isin(s.G, (PONT, 24, 25, 26)); G = s.G.astype(int).copy(); G[B] = -1
@@ -62,6 +62,7 @@ class Ile:
                     if ok: im, ox, oy = roc_(L_//12*12, max(16, H_//12*12), r.randint(0, 2), .5 if H_ > 100 else .2 if H_ > 80 else 0); L.image(im, x, y, ox, oy)
         for r, xx, yy in grille_(i0, j0, w, h, 54, 46, 2):      # les récifs, la carrière, la fosse
                 x, y = xx+r.randint(0, 26), yy+r.randint(0, 20); q = g[max(0, min(int(y/pc), h*K-1)), max(0, min(int(x/pc), w*K-1))]
+                if q == CARRIERE and any(abs(x-a) < 90 and -40 < y-c < 90 for a, c in (P(*z) for z in s.sauf)): continue
                 if q in (ROCHER, CARRIERE) and r.random() < (.55 if q == ROCHER else .2): im, ox, oy = roc_(r.choice((36, 48, 60)), r.choice((24, 36, 48) if q == ROCHER else (16, 24, 32)), r.randint(0, 2), 0); L.image(im, x, y, ox, oy)
         for r, xx, yy in grille_(i0, j0, w, h, 34, 30, 3):
                 if (q := g[max(0, int((yy-14)/pc)):int((yy+6)/pc)+1, max(0, int((xx-16)/pc)):int((xx+16)/pc)+1]).size and (q == CHAMP).all() and not any(abs(xx-a) < 40 and abs(yy-c) < 24 for a, c in (P(*z) for z in s.sauf)): xx > 20 and yy > 40 and L.ble([xx], [yy])
@@ -102,6 +103,7 @@ class Ile:
         for a in d['arbres']:
             x, y = P(a['x'], a['y']+.05)
             if any(c-26 < x < e+26 and f-6 < y < f+64 for c, _, e, f in facades): continue      # un arbre ne cache jamais une façade
+            if any(abs(x-c) < 60 and -10 < y-e < 70 for c, e in (P(*z) for z in s.sauf)): continue
             if dans(a['x'], a['y'], .5): q = sol(a['x'], a['y']); k = 'marais' if q == 8 else 'mont' if q in (4, 27) else 'sable' if q == 1 else ('bois', 'colline', 'noire')[a['sorte']]; L.arbre(ARBRES[k][int(a['x']*977) % len(ARBRES[k])], *P(a['x'], a['y']+.05))
         s.verdure(L, g, facades, pc, (i0, j0))
         sous = [(b['x']-b['w']/2, b['y']-b['h']/2, b['x']+b['w']/2, b['y']+b['h']/2-.02) for b in d['batiments']]

@@ -5,7 +5,7 @@ import sys; sys.dont_write_bytecode = True
 import json, math, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paysages import *
-import ile as IL, vie as V, carrier as CA, cueillette as CU, berger as BE, chute as CH, bucheron as B, passages as PA, outils as O, sols as SO
+import ile as IL, nuit as NU, vie as V, carrier as CA, cueillette as CU, peche as PE, berger as BE, chute as CH, bucheron as B, passages as PA, outils as O, sols as SO
 from vie import Q
 PAS = 4.5      # la marche validée : une pose tous les 4,5 px (56 px par seconde)
 def ombre_seule(a, b):
@@ -19,13 +19,26 @@ def profondeur(L):
 va = lambda t, a, b: min(1, max(0, (t-a)/(b-a)))
 def boucle(t, n, d): return t % (n+d)
 class Film:
-    METIER = {'taille la pierre': 'pierre', 'moissonne': 'ble', 'coupe du bois': 'bois', 'cueille des herbes': 'herbes', 'garde ses moutons': 'mouton'}
+    METIER = {'taille la pierre': 'pierre', 'moissonne': 'ble', 'coupe du bois': 'bois', 'cueille des herbes': 'herbes', 'garde ses moutons': 'mouton', 'pêche': 'poisson'}
     def __init__(s, dossier, film, x0, y0, x1, y1):
         F = json.load(open(os.path.join(dossier, film))); s.ile = IL.Ile(dossier); s.F = F; s.I = F['images']; X0, Y0, X1, Y1 = x0-1, y0-1, x1+1, y1+1; s.lieux = [(b['x']-b['w']/2, b['y']-b['h']/2, b['x']+b['w']/2, b['y']+b['h']/2-.02) for b in s.ile.d['batiments']]
-        s.gens = [i for i in range(len(F['gens'])) if any(f[i] and X0 < f[i][0] < X1 and Y0 < f[i][1] < Y1 for f in s.I[::5])]; s.poste = {i: s.travaille(i) for i in s.gens}; s.ile.sauf = [s.I[0][i][:2] for i, w in s.poste.items() if w == 'ble']
-        L, s.P, s.cadre = s.ile.coin(x0, y0, x1, y1, brut=True); s.bats = L.bats; s.ponts = L.ponts; s.portes = {}; s.traj = {i: s.suit(i) for i in s.gens}; s.fond, s.Z = profondeur(L)
+        s.gens = [i for i in range(len(F['gens'])) if any(f[i] and X0 < f[i][0] < X1 and Y0 < f[i][1] < Y1 for f in s.I[::5])]; s.poste = {i: s.travaille(i) for i in s.gens}; s.ecarte()
+        L, s.P, s.cadre = s.ile.coin(x0, y0, x1, y1, brut=True); s.bats = L.bats; s.ponts = L.ponts; s.feux = [(x, y, r*IL.U) for x, y, r in L.feux]; s.noir = 0.; s.portes = {}; s.traj = {i: s.suit(i) for i in s.gens}; s.fond, s.Z = profondeur(L)
         for x, y, e_o in s.ponts:      # on marche sur un pont : seul son parapet de devant cache
             b = y+(32 if e_o else 62); r = s.Z[max(0, b-140):b-27 if e_o else b, max(0, x-90):x+90]; r[r == b] = 0
+    def ecarte(s):
+        """à chacun sa place : deux personnes au travail ne se marchent pas dessus (dans le jeu d'aujourd'hui, elles s'entassent ; avec un rocher ou une motte par poste, elles s'écarteront d'elles-mêmes)"""
+        T = [i for i, w in s.poste.items() if w and w != 'poisson']; U_ = IL.U; Q_ = {i: [s.I[0][i][0]*U_, s.I[0][i][1]*U_] for i in T}
+        for _ in range(200):
+            for i in T:
+                for j in T:
+                    if i < j:
+                        a, b = Q_[i], Q_[j]; dx, dy = b[0]-a[0], b[1]-a[1]; l = 150 if s.poste[i] == 'pierre' else 118; mx, my = l-abs(dx), 56-abs(dy)
+                        if mx > 0 and my > 0:
+                            if mx/l < my/56 or abs(dy) < 6: e = 1.5*(1 if dx >= 0 else -1); a[0] -= e; b[0] += e
+                            else: e = 1.5*(1 if dy >= 0 else -1); a[1] -= e; b[1] += e
+        for i in T: x, y = Q_[i][0]/U_, Q_[i][1]/U_; s.I = s.F['images']; [f[i].__setitem__(slice(0, 2), [x, y]) for f in s.I if f[i]]
+        s.ile.sauf = [s.I[0][i][:2] for i in T]
     def travaille(s, i):
         """son geste, s'il reste à son poste tout le film"""
         f = s.I[0][i]; g = s.I[-1][i]
@@ -87,6 +100,7 @@ class Film:
         elif w == 'herbes': n = 3; s.pose(im, x+s_*CU.PAS, y, lambda c, a, b: CU.etape(c, a, b, s_, boucle(t, CU.duree(n), 26), n, q, i % 3), 240, 180)
         elif w == 'mouton': n = 3; s.pose(im, x+s_*BE.PAS, y, lambda c, a, b: BE.etape(c, a, b, s_, boucle(t, BE.duree(n), 30), n, q), 260, 190)
         elif w == 'pierre': n = i % 3; s.pose(im, x+(26, -26, 30)[n], y, lambda c, a, b: CA.etape(c, n, a, b, boucle(t, CA.duree(n), 10), q), 300, 220)
+        elif w == 'poisson': n = 3; s.pose(im, x, y, lambda c, a, b: (PE.dessous(c, a, b, s_, boucle(t, PE.duree(n), 30), n), PE.geste(c, a, b, s_, boucle(t, PE.duree(n), 30), n, q)), 320, 240)
         elif w == 'bois':
             c_ = ('1A', '1D', '1E')[i % 3]; k = boucle(t, CH.TOTAL, 24); k = min(k, CH.TOTAL-1); ax = x-B.place(c_, s_)
             s.pose(im, ax, y, lambda c, a, b: c.alpha_composite(CH.etape(c_, s_, k), (a-CH.X0, b-CH.SOL)), 400, 260); s.pose(im, x, y+1, lambda c, a, b: (V.ombre(c, a, b), c.alpha_composite(B.pose(CH.lui(k), s_, q[0], q[1], qui=q[2]), (a-B.X0, b-B.SOL))))
@@ -104,8 +118,10 @@ class Film:
             if seuil and seuil[0] == 'face': _, x0, y0, x1, y1, _ = seuil; v = lambda a, b, y=y, x0=x0, y0=y0, x1=x1, y1=y1: b == b if y > y1-3 else (a > x0) & (a < x1-1) & (b >= y0) & (b < y1-1)
             elif seuil: _, c_, m, ym = seuil; v = lambda a, b, c_=c_, m=m, ym=ym: ((a-m)*c_ > 6) & (b >= ym-31)
             s.pose(im, x, y, (lambda c, a, b: V.pose_(c, a, b, qui, vue, pas)) if not seuil else lambda c, a, b: c.alpha_composite(V.corps(qui, vue, pas), (a-(15 if vue == 'O' else 16), b-36)), voit=v)
+        if s.noir: im = NU.nuit(im, s.feux, s.noir)
         return im.crop(s.cadre)
 if __name__ == '__main__':
     v = sys.argv[1:]; F = Film(v[0], v[1], *map(float, v[3:7])); g = lambda a: a.resize((a.width*2, a.height*2), 0)
+    h = float(v[1][5:-5]); F.noir = 1. if h >= 22 or h < 5 else (h-20)/2 if h >= 20 else (7-h)/2 if h < 7 else 0.      # `REGLAGES.nuit`
     if v[7:8] == ['vue']: F.image(int(v[9])).convert('RGB').save(v[8])
     else: a, b = map(int, v[7:9]) if len(v) > 8 else (0, len(F.I)); O.gif(v[2], [g(F.image(t)) for t in range(a, b)], 50, 8)

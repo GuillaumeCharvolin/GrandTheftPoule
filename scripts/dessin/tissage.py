@@ -23,21 +23,6 @@ def fils(im, x, y, h=11, haut=20, l=10):
             if v < h: c = ROUGE[2+(u > 3)] if v == 5 else BLEU[2+(u > 3)] if v == 7 else TOILE[(4 if u > 3 else 3)-(v == h-1)-(v % 3 == 1 and (u+v) % 6 == 0)]
             px[x+u, y-13-v] = N if abs(u) == l else c
 # ─── la pièce ───
-def rouet(im, x, y):
-    """le rouet : la laine y devient du fil ; la roue, son banc, la quenouille"""
-    k = Image.new('RGBA', (64, 56)); d = ImageDraw.Draw(k); X, Y = 40, 26; a = np.array(k)
-    for p, q, r in (((14, 40), (56, 46), 4), ((18, 42), (14, 53), 2), ((50, 46), (54, 54), 2), ((36, 44), (36, 54), 2), ((37, 42), (39, 26), 2), ((17, 40), (15, 18), 2)): d.line((*p, *q), fill=FONCE[3], width=r)
-    d.line((14, 39, 56, 45), fill=CHENE[3]); a = np.array(k); yy, xx = np.mgrid[0:56, 0:64]; D = np.hypot(xx-X, yy-Y); roue = np.abs(D-13) < 1.6; L = (xx-X)*.5-(yy-Y)*.8
-    for i, c in enumerate(CHENE[1:5]): a[roue & (L > (-99, -7, 1, 8)[i])] = c
-    k = Image.fromarray(a); px = k.load(); S = {(i, j): px[i, j] for i in range(64) for j in range(56) if px[i, j][3]}
-    for i, j in list(S):
-        for v in A.voisins((i, j)): v in S or S.__setitem__(v, N)
-    for n in range(8):      # les rayons, le moyeu
-        for r in range(2, 11): u, v = X+round(r*math.cos(n*math.pi/4+.4)), Y+round(r*math.sin(n*math.pi/4+.4)); S[u, v] = CHENE[3 if n in (6, 7, 5) else 2]
-    for i in range(-2, 3):
-        for j in range(-2, 3): abs(i)+abs(j) < 4 and S.__setitem__((X+i, Y+j), N if abs(i) == 2 or abs(j) == 2 else CHENE[4] if i+j < 1 and i >= 0 else CHENE[2])
-    for i, c in enumerate(range(18, 40)): S[c, 20-round(i*.33)] = ROUGE[3]      # le fil, de la quenouille à la roue
-    colle(im, x-32, y-54, S); laine(im, x-32+15, y-54+16, ((0, 0, 5), (1, -5, 4)))
 def laine(im, x, y, B_):
     """de la laine brute : des boules, la lumière en haut à droite"""
     S = {}
@@ -50,14 +35,14 @@ def laine(im, x, y, B_):
     colle(im, x, y, S)
 @functools.lru_cache(None)
 def piece():
-    S = Salle(W_, H_, PORTE, (80, 400), POTEAUX, [(*FEU, 62)], ROUGE, BLEU); x, y = FEU
+    S = Salle(W_, H_, PORTE, (107, 400), POTEAUX, [(*FEU, 62)], ROUGE, BLEU); x, y = FEU
     # la pierre : le pied des poteaux, un dallage devant le feu, le seuil
-    [S.pose(0, M.pilier(a, FOND)) for a in POTEAUX]; S.L += [pave(x-92, x+92, FOND, y+15, 0, .2, PIERRE, 'maconne', g=1, h=11, l=21, graine=12, pied=0), pave(*PORTE, H_-12, H_+90, 0, .2, PIERRE, 'maconne', g=1, h=11, l=17, graine=4, pied=0)]
+    [S.pose(0, M.pilier(a, FOND)) for a in POTEAUX]; S.dalles(x-84, x+84, FOND, y+4); S.L.append(pave(*PORTE, H_-12, H_+90, 0, .2, PIERRE, 'maconne', g=1, h=11, l=17, graine=4, pied=0))
     # au fond, la cheminée, son bois d'un côté ; de l'autre le bain de teinture, au chaud, et la toile qui sèche
     S.pose(y, M.cheminee(x, y)); S.peint(lambda im, _: M.braises(im, FEU[0]-17, FEU[0]+16, FEU[1]-12, FEU[1]-6)); S.pose(98, M.buches(300, 98, 3)); S.pose(CUVE[1], M.cuve(*CUVE, ROUGE, 13)); S.peint(lambda im, _: M.liquide(im, CUVE[0]-14, CUVE[0]+15, CUVE[1]-34, CUVE[1]-10, ROUGE, 3))
     S.pose(0, M.barre_au_mur(159, 196, FOND, 47)); [S.peint(lambda im, _, a=a, T=T, h=h: colle(im, a, FOND-46, M.drap(T, h, h, 13))) for a, T, h in ((169, LAINE, 17), (186, ROUGE, 14))]; [S.pose(0, M.lanterne(a, FOND+5, 38)) for a in (150, 330)]
     # contre le mur de droite, le mannequin et le rouet ; en bas à gauche, ce qu'on livre : la laine et le lin ; à droite, le comptoir et le coffre
-    [S.peint(lambda im, _, a=a, T=T: pose_ombre(im, a, 104, M.mannequin(T), 18), 104) for a, T in ((410, M.CUIR), (444, M.ACIER_))]; S.peint(lambda im, _: (im.alpha_composite(Image.new('RGBA', (43, 4), (0, 0, 0, 80)), (45, 94)), tas(im, 66, 96, [M.ROULEAU], (3, 2))), 96); S.peint(lambda im, _: rouet(im, 440, 196), 196)
+    [S.peint(lambda im, _, a=a, T=T: pose_ombre(im, a, 104, M.mannequin(T), 18), 104) for a, T in ((410, M.CUIR), (444, M.ACIER_))]; S.pose(86, M.rayonnage(26, FOND, ((TOILE, LAINE, TOILE), (LAINE, ROUGE, TOILE)))); S.pose(198, M.rouet(446, 194)); S.ombre(436, 198, 66, 11); S.peint(lambda im, _: (laine(im, 416, 162, ((0, 0, 5), (1, -6, 4), (-1, 4, 4))), [im.putpixel((420+k, 160-round(k*.05)), ROUGE[3]) for k in range(13)]), 198)
     S.pose(336, M.panier(26, 336)); S.peint(lambda im, _: laine(im, 26, 336-19, ((-5, 0, 4), (5, 0, 4), (0, 1, 5), (-2, -4, 4), (3, -5, 4))), 336)
     S.peint(lambda im, _: (im.alpha_composite(Image.new('RGBA', (47, 5), (0, 0, 0, 80)), (49, 333)), tas(im, 73, 336, [botte(g, 'lin') for g in range(3)], (3, 2))), 336)
     a, b, c = COMPTOIR; S.pose(c, M.comptoir(a, b, c, tissu=ROUGE, accent=BLEU)); S.pose(COFFRE[1], M.coffre(*COFFRE)); S.tapis()

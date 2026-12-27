@@ -362,3 +362,12 @@
   - **Les couleurs du royaume, discrètes** : le tapis, l'écu, deux rayures sur la toile, un seul bain de teinture.
   - **Moins vide** : au fond, des rouleaux de toile, le bois du feu, deux mannequins (épaules de cuir, épaules d'acier) qui disent les armures ; à droite le rouet ; en bas à gauche la laine et le lin. Tout est contre les murs.
   - **Les liquides ont leur matière** (`liquide()` dans `meubles.py`) : des plaques, l'ombre du bord, un filet clair, des reflets. Appliqué aussi au bac de trempe de l'outilleur.
+- **La nuit en autonomie (27/12)**. L'utilisateur va dormir et laisse Claude travailler seul jusqu'à midi, relancé toutes les heures : « mieux vaut 1 graphisme sur lequel je n'aurai rien à redire que 4 sur lesquels je vais donner des commentaires que j'ai déjà faits plusieurs fois ». Le but : une animation sur tout ce qui a du sens (pas de repos), et des dessins pour presque tout le jeu. **Ses réponses** :
+  - **Les dessins seulement**, pas le code du jeu.
+  - **Trois stades pour les bâtiments de production et les maisons**, chacun est un renforcement et de la place en plus : **1, bois** (avec un peu de pierre) ; **2, pierre et bois** ; **3, pierre, bois et fer**. L'atelier et le moulin validés sont le stade 1 (6 places), puis 8, puis 10.
+  - **Les intérieurs d'abord**, puis les extérieurs, puis le décor.
+  - **S'il hésite**, Claude relit le système et les choix passés, imagine ce que l'utilisateur dirait, fait preuve de créativité, mais « c'est un jeu vidéo : ce que tu génères doit fonctionner dans un système ».
+  - **Les navires** : sur la carte, un bâtiment posé dans l'eau est un bateau, les autres non. Vérifié : le palais flottant, la capitainerie et le cachot, la taverne du port, l'herboristerie, la forge du quai (et les barques, les grands bateaux). Les mêmes trois stades s'appliquent.
+  - **La neige en haut seulement** ; en bas, de l'herbe rase et de la roche. **Les monstres** : des animaux, « genre des loups », pas la priorité.
+- **Le tissage, à reprendre (27/12)** : « la transition entre le sol bois et pierre trop brut, le métier à tisser à droite (le rouet) n'a pas d'ombre et manque de relief, les rouleaux en haut à gauche sont trop simples ; sinon le reste est bon ». **Fait (Claude)** : le dallage a une bordure de pierres longues et une lisse de bois encastrée (`Salle.dalles`) ; le rouet est un vrai volume (`M.rouet`) avec son ombre ; les étoffes sont rangées dans un rayonnage, le bout enroulé vers nous (`M.rayonnage`).
+

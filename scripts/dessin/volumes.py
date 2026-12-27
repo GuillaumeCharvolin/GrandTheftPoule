@@ -16,6 +16,7 @@ LUM = np.array((.5, .3, .81)); OMB_HAUT = np.array((.5, -.36, .79)); OMB_FACE = 
 def pave(x0, x1, y0, y1, z0, z1, m, t='bois', g=0, **k): return dict(f='pave', x0=x0, x1=x1, y0=y0, y1=y1, z0=z0, z1=z1, m=m, t=t, g=g, **k)
 def rondin(x0, x1, y, z, r, m, t='bois', g=0, ry=None, bas=-99, **k): return dict(f='rondin', x0=x0, x1=x1, y=y, z=z, r=r, ry=ry or r, bas=bas, m=m, t=t, g=g, **k)      # couché de gauche à droite
 def buche(x, z, r, y0, y1, m, g=0, **k): return dict(f='buche', x=x, z=z, r=r, y0=y0, y1=y1, m=m, t='cernes', g=g, **k)      # couchée vers nous : on voit le bout
+def rouleau(x, z, r, y0, y1, m, g=0, **k): return dict(f='buche', x=x, z=z, r=r, y0=y0, y1=y1, m=m, t='rouleau', g=g, **k)      # une étoffe roulée, couchée vers nous
 def tour(x, y, z0, z1, profil, m, t='douves', g=0, k_=.62, **k): return dict(f='tour', x=x, y=y, z0=z0, z1=z1, p=profil, k=k_, m=m, t=t, g=g, **k)      # un tonneau, un seau, un pot : le rayon selon la hauteur
 def taille(plans, m, t='pierre', g=0, axe=(1, 0, 0), **k): return dict(f='taille', p=plans, m=m, t=t, g=g, axe=np.array(axe, float), **k)      # n'importe quel bloc convexe
 def penche(c, dims, rx=0, ry=0, rz=0, **k):
@@ -105,6 +106,9 @@ def grain(q, X, Y, Z, n, g):
     if t == 'cernes':
         R = np.hypot(X-q['x'], Z-q['z']); bout = n[..., 1] > .5; a = np.arctan2(Z-q['z'], X-q['x']); e = R+np.sin(a*3+g)*.35; d, _ = bois(Y, (X-q['x'])*1.3+30, g); r = q['r']; anneau = (np.abs(e-r*.42) < .55) | (np.abs(e-r*.08) < .5)
         return np.where(bout, np.where(R > r-1.4, -1, np.where(anneau, 1, np.where(a > .2, 3, 2))), d), np.zeros(X.shape, bool)
+    if t == 'rouleau':      # une étoffe roulée, vue par le bout : la spirale, son bâton ; sur le dessus, des plis dans la longueur
+        dx, dz = X-q['x'], Z-q['z']; R = np.hypot(dx, dz); bout = n[..., 1] > .5; a = (np.degrees(np.arctan2(dz, dx))+g*70) % 360/360; sp = np.floor(R-a*2.6+9) % 3 == 0; r = q['r']
+        return np.where(bout, np.where(R < 1.3, -3, np.where(R > r-1.1, np.where(dx+dz > 0, 1, -1), np.where(sp, -2, np.where(dx+dz > r*.4, 1, 0)))), np.where(np.floor(dx+40+np.floor((Y+g*3)/9) % 2).astype(int) % 5 == 0, -1, 0)), zero[1]
     if t == 'pierre': C = R_.cellules(g+3, X.shape[1], X.shape[0], 9)+R_.cellules(g+4, X.shape[1], X.shape[0], 5)*.5; return np.where(C > .95, 1, np.where(C < -.95, -1, 0)), zero[1]
     if t == 'maconne': d, c = maconnerie(X-q.get('x0', 0), np.where(haut, Y, Z), g, q.get('h', 9), q.get('l', 17)); C = R_.cellules(g+3, X.shape[1], X.shape[0], 8); return d+np.where(C > 1.05, 1, np.where(C < -1.05, -1, 0)), c
     if t == 'briques':      # des rangs de briques qui tournent autour d'un four

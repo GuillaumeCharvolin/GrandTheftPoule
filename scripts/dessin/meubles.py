@@ -226,6 +226,22 @@ def cheminee(x, y):
     """une cheminée de montagne : tout en pierre, une poutre pour linteau, la hotte jusqu'au plafond ; les bûches et les braises dedans (`braises`)"""
     g = groupe(); c = y-24; b = groupe(); return [pave(x-34, x+34, c, y+2, 0, 4, PIERRE, 'maconne', g=g, h=30, l=17, graine=5), pave(x-30, x+30, c, c+1, 4, 34, CENDRE, 'maconne', g=g, h=7, l=13)]+[pave(x+a, x+a+13, c, y-4, 4, 34, PIERRE, 'maconne', g=g, h=7, l=12, graine=3+a % 5) for a in (-31, 18)]+[pave(x-35, x+35, c, y-2, 34, 40, FONCE, g=groupe(), dt=1),
         taille([(1, 0, .6, x+31+40*.6), (-1, 0, .6, -x+31+40*.6), (0, 1, .3, y-5+40*.3), (0, -1, 0, -c), (0, 0, 1, 70), (0, 0, -1, -40)], PIERRE, 'maconne', g, h=7, l=14, graine=6)]+[rondin(x-13, x+12, y-10, 7, 2.8, FONCE, g=b), rondin(x-10, x+14, y-15, 8, 2.8, FONCE, g=b)]
+def rouet(x, y):
+    """le rouet (x, y : le milieu de sa roue, au sol) : la grande roue et ses rayons, le banc en pente sur trois pieds, la quenouille qui porte la laine (la laine et le fil se peignent par-dessus)"""
+    g, b, q = groupe(), groupe(), groupe(); R, Z = 14.5, 25; L = []
+    for k in range(16): a = k*22.5; c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); L.append(penche((x+R*c, y, Z+R*s), (6.4, 5, 3.2), ry=-(a+90), m=CHENE, t='uni', g=g, dt=int(k % 4 == 1)))
+    for k in range(4): L.append(penche((x, y, Z), (2*R-2, 1.6, 1.7), ry=k*45+22.5, m=CHENE, t='uni', g=g, dt=-1))
+    L += [taille([(0, 1, 0, y+4), (0, -1, 0, -y+3), *[(math.cos(math.radians(a)), 0, math.sin(math.radians(a)), x*math.cos(math.radians(a))+Z*math.sin(math.radians(a))+3) for a in range(0, 360, 45)]], CHENE, 'uni', groupe(), dt=1)]      # le moyeu
+    L += [penche((x-9, y+1, 10), (50, 11, 3.4), ry=7, m=CHENE, t='bois', g=b)]+[pave(x+a, x+a+3.4, y+c, y+c+3.4, 0, z, FONCE, axe='z', g=b, dt=1) for a, c, z in ((-32, 1.5, 12), (-28, -4, 12), (11, -4, 7), (11, 1.5, 7))]
+    L += [pave(x+s-1.4, x+s+1.6, y+a, y+a+2.4, 9, Z+2, FONCE, axe='z', g=b, dt=1) for s in (0,) for a in (3.6,)]+[pave(x-31, x-28.4, y-1, y+1.6, 12, 38, FONCE, axe='z', g=q, dt=1), pave(x-25, x-14, y-1.5, y+2, 13, 16.5, FONCE, g=q, dt=1)]
+    return L
+def rayonnage(x0, y, T, l=15, h=16, p=12):
+    """un rayonnage contre le mur, les rouleaux d'étoffe rangés dedans, le bout vers nous ; T : les étoffes, étage par étage en partant du bas (None : une place vide)"""
+    g = groupe(); n = len(T[0]); x1 = x0+n*l+4; H = len(T)*h+2; L = [pave(x0, x1, y, y+1.5, 0, H, FONCE, lame=6, g=g, dt=-1)]+[pave(a, a+2.4, y, y+p, 0, H+4, CHENE, axe='z', g=g) for a in (x0, x1-2.4)]+[pave(x0-1, x1+1, y, y+p+(k == len(T)), k*h, k*h+2.4, CHENE, g=g, lame=5) for k in range(len(T)+1)]
+    for k, rang in enumerate(T):
+        for i, m in enumerate(rang):
+            if m is not None: r = 6.6-((i*3+k*2) % 3)*.45; e = groupe(); c = x0+2+l*(i+.5); L += [rouleau(c, k*h+2.4+r, r, y+2, y+p-.6-(i*2+k*3) % 3*.7, m, g=e, graine=i*3+k*5, dt=1)]
+    return L
 def pilier(x, y, h=32):
     """le pied de pierre d'un poteau, contre le mur"""
     g = groupe(); return [pave(x-6, x+6, y, y+5, 0, h, PIERRE, 'maconne', g=g, h=8, l=13, graine=int(x) % 7+2), pave(x-7.5, x+7.5, y, y+6, h, h+3, PIERRE, 'pierre', g=g, dt=1)]
@@ -260,7 +276,7 @@ def drap(T, h, g=0, n=17):
     for q in list(S):
         for v in ((1, 0), (-1, 0), (0, 1), (0, -1)): w = (q[0]+v[0], q[1]+v[1]); w in S or S.__setitem__(w, N)
     return S
-ACIER_ = gam('5c6474 7c8494 a4acb8 ccd4dc f4f8fa')
+LAINE_ = gam('77697b a59aad d2cad4 f0ecf0 ffffff'); ACIER_ = gam('5c6474 7c8494 a4acb8 ccd4dc f4f8fa')
 def mannequin(T):
     """le mannequin où il essaie les protections : des épaules (cuir ou acier), une ceinture ; à la taille d'une personne"""
     return grille(('.......kkkk.......', '......kvwwxk......', '..kkkkkkvwkkkkkk..', '.kcdddkqqrrkddeek.', 'kbccddkqqrrkcddeek', 'kbbcccdkqrkccdddek', 'kabbccckqrkbcccddk', '.kkbbbkqqrrkbcckk.', '...kkkpqqrrrkkk...', '....kppqqrrrrk....', '....kppqqrrrrk....', '....kfffyygghk....', '....kkkkkkkkkk....', '...kbbccddddddk...', '...kbbccddddddk...', '...kabbkkkkccdk...', '...kkkkkvwkkkkk...', '.......kvwk.......', '.......kvwk.......', '.......kvwk.......', '....kkkkvwkkkk....', '...kuvvvvvwwwxk...', '...kkkkkkkkkkkk...'),

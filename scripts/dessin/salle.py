@@ -26,6 +26,20 @@ class Salle:
         return d
     def pose(s, y, formes): [f.setdefault('pied', y) for f in formes]; s.L.extend(formes)      # y : le pied au sol
     def peint(s, f, y=None): s.mains.append((f, y))      # f(im, sol) dessine à la main, dans l'ordre ; y : son pied (None : c'est du sol, ou c'est posé sur un meuble) ; sol[y, x] : on est sur le plancher
+    def ombre(s, x, y, l, h=7):
+        """l'ombre ronde sous un meuble à pieds, seulement sur le plancher"""
+        def f(im, sol):
+            b = Image.new('L', im.size, 0); ImageDraw.Draw(b).ellipse((x-l//2, y-h//2, x+l//2, y+h//2), fill=80); im.paste(Image.alpha_composite(im, Image.new('RGBA', im.size, (0, 0, 0, 80))), (0, 0), Image.fromarray(((np.array(b) > 0) & sol).astype(np.uint8)*255))
+        s.peint(f)
+    def dalles(s, x0, x1, y0, y1, graine=12):
+        """un dallage de pierre dans le plancher : jamais bord à bord avec les lames (l'utilisateur, 27/12 : « trop brut ») ; un rang de bordure en pierres longues, puis une lisse de bois encastrée, chevillée aux coins"""
+        P = lambda a, b, c, e, z, m, t='uni', dt=0, **k: s.L.append(pave(a, b, c, e, 0, z, m, t, g=1, dt=dt, pied=0, **k)); haut = y0 <= FOND; b, l = 6, 5; Y = y0-(0 if haut else b+l); X0, X1, Y1 = x0-b-l, x1+b+l, y1+b+l
+        P(X0-1, X1+1, Y-(not haut), Y1+1, .05, FONCE, dt=-3); P(X0, X1, Y, Y1, .1, FONCE, 'bois', -1, graine=5)      # le creux, puis la lisse
+        [P(a, a+l, Y, Y1, .15, FONCE, 'bois', -1, axe='y', graine=6) for a in (X0, X1-l)]; P(X0, X1, Y1-l, Y1-l+1, .2, FONCE, dt=1); [P(a, a+1, Y, Y1-l, .2, FONCE, dt=0) for a in (X0, X1-1)]
+        [P(a, a+2, c, c+2, .3, CHENE, dt=1) for a in (X0+2, X1-4) for c in ([] if haut else [Y+2])+[Y1-4]]
+        P(x0-b-1, x1+b+1, Y+(0 if haut else l-1), y1+b+1, .3, PIERRE, dt=-4)      # le joint, la bordure, les dalles
+        P(x0-b, x1+b, y1, y1+b, .4, PIERRE, 'maconne', 1, h=60, l=27, graine=graine+3); [P(a, a+b, Y+(0 if haut else l), y1+b, .45, PIERRE, 'maconne', 1, h=19, l=60, graine=graine+c) for c, a in ((5, x0-b), (6, x1))]
+        P(x0, x1, y0, y1, .5, PIERRE, 'maconne', 0, h=11, l=21, graine=graine); P(x0, x1, y1-1, y1, .55, PIERRE, dt=-3); [P(a, a+1, Y, y1, .55, PIERRE, dt=-3) for a in (x0, x1-1)]
     def tapis(s):
         a, b = s.porte; c = s.H-11; q = M.groupe(); s.L += [pave(a-6, b+6, c-15, c, 0, .6, s.tissu, 'uni', g=q, pied=1), pave(a-3, b+3, c-13, c-2, .6, .8, s.accent, 'uni', g=q, pied=1, dt=-1), pave(a-1, b+1, c-11, c-4, .8, 1, s.tissu, 'uni', g=q, pied=1)]
     @functools.cached_property

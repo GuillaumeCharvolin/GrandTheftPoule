@@ -11,6 +11,10 @@
 ## ⓪ La v0.4, en cours (les dessins d'abord ; la carte et les royaumes : proposés le 24/12, pas décidés)
 **Le but** (l'utilisateur) : un pixel art joli et animé, des chemins logiques, tout plus visuel, des royaumes modulaires avec des zones à bâtir au lieu de maisons fixées.
 
+**Le travail de la nuit (27/12, Claude seul jusqu'à midi ; dessins et documents seulement).** Une ligne finie se coche ; ce qui est à juger par l'utilisateur va dans « À valider demain ».
+1. [ ] Le tissage repris (sol, rouet, rayonnage). 2. [ ] Le système des stades dans `salle.py` (bois, pierre et bois, pierre bois et fer ; 6, 8, 10 places). 3. [ ] Le navire (la forme de la coque, vue de l'intérieur). 4. [ ] La taverne (plaines, montagnes, navire du port). 5. [ ] L'herboristerie (navire), la potion. 6. [ ] La caserne et le cachot. 7. [ ] Les maisons. 8. [ ] La forge du quai, la halle de la guilde, l'auberge. 9. [ ] La salle du trône, le château, le palais. 10. [ ] Les camps (tente, grotte, cabane). 11. [ ] Les gestes : se battre, assommé, dormir, manger et boire, porter, crocheter, voler. 12. [ ] Les façades. 13. [ ] Le sol, les chemins, l'eau, les falaises. 14. [ ] Les icônes des objets, les animaux.
+**À valider demain** : (la liste se remplit ici)
+
 **Mesuré sur la v0.3** :
 - **0 maison sur 50** a un chemin à sa porte (à moins de 6 cases) ; 32 sont à plus de 20 cases. 10 bouts de chemin sur 84 finissent dans le vide.
 - **62 maisons, 4 libres** ; 141 places. Rien ne peut se bâtir de neuf : un chantier agrandit une maison, ajoute une place **sans bâtiment**, ou fait un « ouvrage » qui ne change rien à l'écran (`finirChantier`).

@@ -62,6 +62,9 @@ class Salle:
             for a in (-13, 2):
                 for c, e in ((8, 27), (31, 50)): y = Y-FOND; d[(y > c) & (y < e) & (X+y*.55 > x+a) & (X+y*.55 < x+a+11)] = 3
         return d
+    def tablee(self, u, v, stade=1, l=35):
+        """une table et ses deux bancs, la même dans toutes les pièces : assez large pour que ce qu'on y pose ne touche jamais son bord (quatre places, à 13 pixels du milieu)"""
+        R = lambda L: M.renforce(L, stade); self.pose(v-26, R(M.banc(u-l+4, u+l-4, v-26))); self.pose(v, R(M.table(u-l, u+l, v, 20))); self.pose(v+14, R(M.banc(u-l+4, u+l-4, v+14)))
     def pose(s, y, formes): [f.setdefault('pied', y) for f in formes]; s.L.extend(formes)      # y : le pied au sol
     def peint(s, f, y=None): s.mains.append((f, y))      # f(im, sol) dessine à la main, dans l'ordre ; y : son pied (None : c'est du sol, ou c'est posé sur un meuble) ; sol[y, x] : on est sur le plancher
     def ombre(s, x, y, l, h=7):

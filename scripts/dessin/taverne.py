@@ -42,7 +42,7 @@ def piece(stade=1, pays='plaines', cote=None):
     S.pose(192, R(M.comptoir(MUR, bar, 192, tissu=P['tissu'], accent=P['accent']))); [S.pose(212, M.tabouret(30+30*k, 212)) for k in range((bar-20)//30)]; [S.pose(0, M.lanterne(q, FOND+3+2*(pays == 'montagnes' or stade == 3)+(mer and 3), 30+6*(pays == 'montagnes')+(stade == 3)+(mer and 4))) for q in (D['poteaux'] if mer else D['poteaux'][1:-1])]
     S.pose(98, R(M.coffre(bar+34-8*mer, 98)))
     # les tables et leurs bancs ; l'escalier des chambres, au bout du mur du fond
-    for u, v in D['tables']: S.pose(v-26, R(M.banc(u-24, u+24, v-26))); S.pose(v, R(M.table(u-27, u+27, v, 20))); S.pose(v+14, R(M.banc(u-24, u+24, v+14)))
+    for u, v in D['tables']: S.tablee(u, v, stade)
     S.pose(FOND+33+4*mer, M.escalier(D['escalier'], FOND+(4 if mer else 2 if pays == 'montagnes' and stade < 3 else 0), stade))
     if mer: S.pose(228, M.ancre(W-68, 228)); S.pose(262, M.glene(W-62, 262)); S.pose(206, M.tonneau(W-92, 206))
     S.tapis(); return S

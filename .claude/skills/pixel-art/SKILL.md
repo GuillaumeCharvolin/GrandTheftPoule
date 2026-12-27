@@ -140,5 +140,7 @@ Regarder l'image agrandie, zone par zone, à côté d'un personnage de HatHome :
 3. Un objet coupé, collé au voisin ou décentré ?
 4. La lumière va-t-elle partout dans le même sens ?
 5. Y a-t-il un détail qui ne sert à rien ? L'enlever.
+6. Deux choses se touchent-elles sans raison (un brasero derrière une colonne, une lanterne sur un bouquet, une chope au bord de la table) ? Les écarter.
+7. Une pièce commune a changé (un rocher, une table) ? Revoir **toutes** les scènes qui s'en servent, pas seulement la planche.
 
 Dire ce qui reste faible. Un nouveau refus = une nouvelle règle ici.

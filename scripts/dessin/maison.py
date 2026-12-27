@@ -30,7 +30,7 @@ def piece(stade=1, pays='plaines'):
     if mont: S.peint(lambda im, sol: M.toison(im, sol, x, y+26))
     else: S.peint(lambda im, sol: M.tapis_rond(im, sol, x, y+30, r=28))
     for q in ((x+46,) if stade == 1 else (x-44, x+46)): S.pose(146, M.tabouret(q, 146))
-    for u, v in D['tables']: S.pose(v-26, R(M.banc(u-24, u+24, v-26))); S.pose(v, R(M.table(u-27, u+27, v, 20))); S.pose(v+14, R(M.banc(u-24, u+24, v+14)))
+    for u, v in D['tables']: S.tablee(u, v, stade)
     S.pose(168, M.tonneau(W-20, 168)); S.peint(lambda im, _: pose_ombre(im, W-22, 190, M.SAC, 20), 190); S.tapis(); return S
 @functools.lru_cache(None)
 def plan_long(stade, pays='plaines', cote='D'):
@@ -50,7 +50,7 @@ def piece_longue(stade=1, pays='plaines', cote='D'):
     if mont: S.peint(lambda im, sol: M.toison(im, sol, x, y+26))
     else: S.peint(lambda im, sol: M.tapis_rond(im, sol, x, y+30, r=28))
     for q in (x-44, x+46): S.pose(146, M.tabouret(q, 146))
-    for u, v in D['tables']: S.pose(v-26, R(M.banc(u-24, u+24, v-26))); S.pose(v, R(M.table(u-27, u+27, v, 20))); S.pose(v+14, R(M.banc(u-24, u+24, v+14)))
+    for u, v in D['tables']: S.tablee(u, v, stade)
     S.pose(231, M.tonneau(D['vaisselier'], 231)); S.peint(lambda im, _: pose_ombre(im, D['vaisselier']+24, 232, M.SAC, 20), 232); S.tapis(); return S
 def dormeurs(stade, pays='plaines'): return tuple(range(len(PAYS[pays]['gens'][stade]))) if salle.NUIT else (1,) if stade > 1 else ()      # la nuit, toute la maisonnée dort
 def image(t, stade=1, pays='plaines', cote=None):

@@ -51,10 +51,10 @@ def fond_(w, h, nom='herbe', bande=None):
     if bande: zone(*bande)
     return SO.terrain(np.array(G)).crop((0, 0, w, h)).convert('RGBA')
 def entrer(t):
-    w, h = 610, 210; im = fond_(w, h, 'herbe', ('mer', ((20, -1), (39, -1), (39, 10), (20, 10)))).copy(); y = 166
+    w, h = 684, 210; im = fond_(w, h, 'herbe', ('mer', ((23, -1), (44, -1), (44, 10), (23, 10)))).copy(); y = 166
     s = 1; W = 34+8*2; d = -(W-19); porte_de_face(im, t, 76, y, 'maison', 2, 'plaines', (d-9, -29, d+9, 2), 'perrin_sansterre')
-    porte_de_cote(im, (t-6) % DUREE if t >= 6 else 0, 208, y, 'maison', 1, 'montagnes', 3, 'hodierne_vadrouille', 1, 34, -20)
-    navire(im, t, 462, y+4); return im
+    porte_de_cote(im, (t-6) % DUREE if t >= 6 else 0, 256, y, 'maison', 1, 'montagnes', 3, 'hodierne_vadrouille', 1, 34, -20)
+    navire(im, t, 510, y+4); return im
 def navire(im, t, x, y):
     """la passerelle, le pont, la porte de la cabine"""
     H = 26; r = (-10, -20-H-25, 10, -20-H+2); P = [(0, x, y+27), (26, x, y-24), (30, x, y-34), (38, x, y-34), (56, x, y-52)]; porte_de_face(im, t, x, y, 'taverne', 1, 'port', r, 'gwenola_serpolet', navire=True, chemin=P)

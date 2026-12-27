@@ -11,7 +11,7 @@ H_ = 352; EQUIPE = ('griselidis_racine', 'tugdual_serpolet', 'gwenola_serpolet',
 @functools.lru_cache(None)
 def plan(stade):
     n = 4+2*stade; k = n//2; W = 500+116*(stade-1); fous = [200]+([432] if stade == 3 else [])
-    return dict(W=W, porte=(220, 260), postes=[((34+116*(i % k), 172+66*(i//k)), ('herboriste', 'port', EQUIPE[i]), i*61 % 156, i % 2) for i in range(n)], alambics=fous, bacs=[(24, 97)]+[(275+116*i, 349+116*i) for i in range(stade) if stade < 3 or i != 1][:3], hublots=[127, *(359+116*i for i in range(stade) if stade < 3 or i != 1)], mats=[(354+116*i, 270) for i in range(min(2, stade))])
+    return dict(W=W, porte=(220, 260), postes=[((34+116*(i % k), 172+66*(i//k)), ('herboriste', 'port', EQUIPE[i]), i*61 % 156, i % 2) for i in range(n)], alambics=fous, bacs=[(24, 97)]+[(275+116*i, 349+116*i) for i in range(stade) if stade < 3 or i != 1][:3], hublots=[127, *(359+116*i for i in range(stade) if stade < 3 or i != 1)], mats=[(354+116*(stade-1), 270)])      # un seul mât, comme dehors, après le dernier poste
 @functools.lru_cache(None)
 def piece(stade=1):
     D = plan(stade); W = D['W']; R = lambda L: M.renforce(L, stade); S = V.Navire(W, H_, D['porte'], D['hublots'], D['mats'], [(x, 106, 60) for x in D['alambics']], VIOLET, CYAN, stade)
@@ -22,7 +22,7 @@ def piece(stade=1):
     # les postes ; les autres outils de la maison restent au mur
     for (x, y), *_ in D['postes']: S.pose(y-1, R(M.poste_herboriste(x, y))); S.peint(lambda im, _, x=x, y=y: M.liquide(im, x+36, x+61, y-48, y-24, M.POTION, x), y-.9)
     # près de la passerelle : le comptoir, le coffre ; à la proue, l'ancre et la glène
-    S.pose(322, R(M.comptoir(MUR+4, 150, 322, tissu=VIOLET, accent=CYAN))); S.pose(291, R(M.coffre(132, 291))); S.pose(226, M.ancre(W-56, 226)); S.pose(258, M.glene(W-54, 258)); [S.pose(0, M.lanterne(q, FOND+6, 34+(stade == 3))) for q in ([98, 330] if stade == 1 else [98, 330, 446] if stade == 2 else [98, 330, 562])]
+    S.pose(322, R(M.comptoir(MUR+4, 150, 322, tissu=VIOLET, accent=CYAN))); S.pose(291, R(M.coffre(132, 291))); S.pose(226, M.ancre(W-56, 226)); S.pose(258, M.glene(W-54, 258)); [S.pose(0, M.lanterne(q, FOND+6, 34+(stade == 3))) for q in ([156, 388] if stade == 3 else [156])]
     # la cueillette du matin : des paniers pleins
     for k, x in enumerate((296, 322, 348)): S.pose(328-k % 2*5, M.panier(x, 328-k % 2*5)); S.peint(lambda im, _, x=x, k=k: MO.rang(im, [(x, 328-k % 2*5-14, C.touffe('pousse' if k == 1 else 'fleur', 0, 7+k, ('ail', 'lin', 'ail')[k]))]), 328-k % 2*5+.1)
     S.tapis(); return S

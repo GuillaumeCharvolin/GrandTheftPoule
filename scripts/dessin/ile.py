@@ -34,10 +34,16 @@ def touffe(I, x, y, g, sol):
             a, b = round(x+k*1.5+c*j), y-j
             if 0 <= a < I.width and 0 <= b < I.height: px[a, b] = H_[min(3, round(3*j/max(1, h-1)))] if j else H_[0]
 PONTS = json.load(open(os.path.join(A.D, '..', '..', 'docs', 'donnees', 'cartes', 'carte.json')))['ponts']
+def agrandit(G, d, marge):
+    """les cases du jeu, avec de la mer autour. La grille du jeu s'arrête à x = 106 et coupe le bout de l'île du château (le contour va jusqu'à 107,5) : on le finit d'après le contour dessiné, son sable au bord"""
+    n = d['n']; A_ = np.pad(G, marge); (h, _), (g, _) = marge; C = json.load(open(os.path.join(A.D, '..', '..', 'docs', 'donnees', 'cartes', 'carte.json')))['contour']
+    im = Image.new('L', (A_.shape[1], A_.shape[0])); ImageDraw.Draw(im).polygon([((x-d['x0'])/d['tuile']+g, (y-d['y0'])/d['tuile']+h) for x, y in C], fill=1); dans = np.asarray(im) > 0; bord = np.zeros_like(dans); r = 9
+    for a in range(0, 360, 30): u, v = round(r*math.cos(math.radians(a))), round(r*math.sin(math.radians(a))); bord |= ~np.roll(np.roll(dans, u, 1), v, 0)
+    q = np.zeros_like(dans); q[:, g+n:] = dans[:, g+n:]; A_[q] = np.where(bord[q], 1, 2); return A_
 class Ile:
     sauf = ()      # des points de l'île où ne rien poser : `vivre.py` y met quelqu'un qui travaille
     def __init__(s, dossier):
-        s.d = json.load(open(os.path.join(dossier, 'ile.json'))); n = s.d['n']; s.G = np.fromfile(os.path.join(dossier, 'sol.bin'), np.uint8).reshape(n, n); s.G = np.pad(s.G, 80); s.x0, s.y0 = s.d['x0']-4, s.d['y0']-4      # de la mer tout autour
+        s.d = json.load(open(os.path.join(dossier, 'ile.json'))); n = s.d['n']; s.G = np.fromfile(os.path.join(dossier, 'sol.bin'), np.uint8).reshape(n, n); s.G = agrandit(s.G, s.d, ((80, 80), (80, 400))); s.x0, s.y0 = s.d['x0']-4, s.d['y0']-4      # de la mer tout autour
         B = np.isin(s.G, (PONT, 24, 25, 26)); G = s.G.astype(int).copy(); G[B] = -1
         while (G < 0).any():      # sous un bâtiment : le sol d'à côté
             for a, k in ((0, 1), (0, -1), (1, 1), (1, -1)): G = np.where(G < 0, np.roll(G, k, a), G)

@@ -62,7 +62,7 @@ def fabriquer(im, _):
     y = para(im, x, y+6, w, "Tout le monde peut tout faire, lentement : c'est le métier de l'outilleur. À un établi, tu irais deux fois plus vite.")+8; barre(im, x, y, .45, TRAVAIL, 150); e = touche(im, x, y+18, 'E'); ecrit(im, x+e+5, y+21, 'fabriquer (bouger arrête)', ENCRE)
 def carte(im, dossier):
     """l'île à l'encre : la mer hachurée au bord, une couleur légère par royaume, de petits dessins pour les bois, les monts et les maisons"""
-    I = json.load(open(os.path.join(dossier, 'ile.json'))); n = I['n']+200; G = np.pad(np.fromfile(os.path.join(dossier, 'sol.bin'), np.uint8).reshape(I['n'], I['n']), 100); I['x0'] -= 5; I['y0'] -= 5; d = ImageDraw.Draw(im)
+    I = json.load(open(os.path.join(dossier, 'ile.json'))); n = I['n']+200; G = __import__('ile').agrandit(np.fromfile(os.path.join(dossier, 'sol.bin'), np.uint8).reshape(I['n'], I['n']), I, ((100, 100), (100, 100))); I['x0'] -= 5; I['y0'] -= 5; d = ImageDraw.Draw(im)
     w, h = X1-X0-40, Y1-Y0-40; ax, ay = 14, 1.6; k = h/(84-ay); w = min(w, round(k*(111-ax))); ox, oy = MIL-w//2, Y0+15; yy, xx = np.mgrid[0:h, 0:w]; ux, uy = ax+(xx+.5)/k, ay+(yy+.5)/k; q = G[((uy-I['y0'])/I['tuile']).astype(int).clip(0, n-1), ((ux-I['x0'])/I['tuile']).astype(int).clip(0, n-1)]
     terre = ~np.isin(q, (0, 10, 11, 17, 18)); mer = q == 0; T = np.zeros((h, w, 3)); T[:] = PAPIER[3][:3]
     for s, c in (((2, 3, 9, 14, 21), (226, 226, 172)), ((5, 6), (190, 208, 136)), ((7,), (140, 160, 100)), ((8,), (178, 184, 140)), ((4, 27), (218, 206, 184)), ((16,), (240, 212, 118))): T[np.isin(q, s)] = c
@@ -97,7 +97,7 @@ def carte(im, dossier):
     for t, m in (('Z', 'grossir'), ('S', 'réduire')): e = touche(im, x, y, t); ecrit(im, x+e+4, y+3, m, PALE); y += 17
 def petite(dossier, h):
     """la vraie île en tout petit, une couleur par royaume : pour la carte au mur de la halle et celle des tables"""
-    I = json.load(open(os.path.join(dossier, 'ile.json'))); n = I['n']+200; G = np.pad(np.fromfile(os.path.join(dossier, 'sol.bin'), np.uint8).reshape(I['n'], I['n']), 100); I['x0'] -= 5; I['y0'] -= 5; ax, ay, k = 14, 1.6, h/81; w = round(k*95); yy, xx = np.mgrid[0:h, 0:w]; ux, uy = ax+(xx+.5)/k, ay+(yy+.5)/k; q = np.zeros((h, w), int); terre = np.zeros((h, w)); m = 3
+    I = json.load(open(os.path.join(dossier, 'ile.json'))); n = I['n']+200; G = __import__('ile').agrandit(np.fromfile(os.path.join(dossier, 'sol.bin'), np.uint8).reshape(I['n'], I['n']), I, ((100, 100), (100, 100))); I['x0'] -= 5; I['y0'] -= 5; ax, ay, k = 14, 1.6, h/81; w = round(k*95); yy, xx = np.mgrid[0:h, 0:w]; ux, uy = ax+(xx+.5)/k, ay+(yy+.5)/k; q = np.zeros((h, w), int); terre = np.zeros((h, w)); m = 3
     for a in range(m):
         for b in range(m): g = G[((uy+((a+.5)/m-.5)/k-I['y0'])/I['tuile']).astype(int).clip(0, n-1), ((ux+((b+.5)/m-.5)/k-I['x0'])/I['tuile']).astype(int).clip(0, n-1)]; q = np.maximum(q, np.where(np.isin(g, (5, 6, 7, 4, 27)), 1, 0)); terre += ~np.isin(g, (0, 10, 18))
     ile = terre > m*m/2; C = {'port': (28, 60), 'plaines': (95, 60), 'montagnes': (50, 13)}; r = np.argmin([np.hypot(ux-x, uy-y) for x, y in C.values()], 0); P = [gam(c) for c in ('4c3c9c 6a58c4 8a7ae0', '2c7a2c 48a040 70c45c', '9c3428 c0503c e07860')]; im = Image.new('RGBA', (w, h)); im.info['k'] = k

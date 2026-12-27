@@ -52,8 +52,40 @@ def coupe(plans, sx, sy, bas=-1e9, tremble=0):
         else: ok &= B >= 0
     return lo, hi, fl, fh, ok & (hi > lo)
 
-def rocher(blocs, g=0, fissures=(), mousse=0, neige=0, tons=ROC, taille=(W, H, CX, SOL), usure=1, eclats=1):
-    """l'image d'un tas de blocs. fissures : (plan, [plans qui la bornent], force)"""
+def tombe(m, I):
+    """la mousse part toujours du haut d'un bloc et descend ; une tache au milieu d'une face n'existe pas"""
+    dessus = np.pad(I, ((1, 0), (0, 0)), constant_values=-1)[:-1]; o = m & (dessus != I)
+    for _ in range(26): q = np.pad(o, 1); o = m & (o | q[:-2, 1:-1] | q[2:, 1:-1] | q[1:-1, :-2] | q[1:-1, 2:])
+    return o
+def nappe(m, n=3):
+    """une nappe d'un seul tenant : le bord lissé, sans miettes ni trous"""
+    for _ in range(n): q = np.pad(m, 2).astype(int); m = sum(np.roll(q, (a, b), (0, 1)) for a in range(-2, 3) for b in range(-2, 3))[2:-2, 2:-2] >= 13
+    return m
+def fend(T, id_, M, r, n):
+    """de vraies fissures : elles partent du haut d'une face, descendent en se brisant, et s'arrêtent avant le pied ; un trait sombre, son arête claire à gauche"""
+    h, w = M.shape; haut = M & ~np.pad(M & (np.roll(id_, 1, 0) == id_), 0); ys, xs = np.nonzero(haut)
+    if not len(ys): return
+    faits = []
+    for _ in range(min(9, 1+n//2600)):
+        for essai in range(12):
+            k = r.randrange(len(ys)); x, y = int(xs[k]), int(ys[k]); f = id_[y, x]; col = id_[y:, x] == f; prof_ = int(col.argmin()) if not col.all() else len(col)
+            if prof_ > 22 and all(abs(x-a) > 16 for a in faits): break
+        else: continue
+        faits.append(x); reste = r.randint(prof_//3, max(prof_//3+1, int(prof_*.7))); sens = r.choice((-1, 1))
+        while reste > 0:
+            l = min(reste, r.randint(4, 9))
+            for _ in range(l):
+                if not (0 <= x < w and 0 <= y < h and M[y, x] and id_[y, x] == f): reste = 0; break
+                T[y, x] = max(0, T[y, x]-2)
+                if x and M[y, x-1] and id_[y, x-1] == f: T[y, x-1] = min(3, T[y, x-1]+1)
+                y += 1
+            reste -= l; p = r.randint(1, 3)
+            for _ in range(p):
+                x += sens
+                if reste > 0 and 0 <= x < w and 0 <= y < h and M[y, x] and id_[y, x] == f: T[y, x] = max(0, T[y, x]-2)
+            sens = -sens if r.random() < .6 else sens
+def rocher(blocs, g=0, fissures=(), mousse=0, neige=0, tons=ROC, taille=(W, H, CX, SOL), usure=1, eclats=1, calme=False):
+    """l'image d'un tas de blocs. fissures : (plan, [plans qui la bornent], force) ; calme : les grands rochers du paysage, une face = un aplat, quelques vraies fissures, la mousse et la neige en nappes (pas de mouchetures)"""
     w, h, cx, sol = taille; X, Y = np.meshgrid(np.arange(w), np.arange(h)); sx, sy = X-cx+0., Y-sol+0.; Z = np.full((h, w), -1e9); I = np.full((h, w), -1); F = np.full((h, w), -1); NO = np.zeros((h, w, 3)); M = np.zeros((h, w), int)
     grain = bruit(g+1, w, h, 8)*1.1*usure+bruit(g+2, w, h, 4)*.5*usure
     for k, b in enumerate(blocs):
@@ -62,21 +94,25 @@ def rocher(blocs, g=0, fissures=(), mousse=0, neige=0, tons=ROC, taille=(W, H, C
     if not usure: I[(I >= 0) & (sum(np.roll(I >= 0, k, (0, 1)) for k in ((0, 1), (0, -1), (1, 0), (-1, 0))) < 2)] = -1      # pas de pixel tout seul au bord
     plein = I >= 0; P = np.stack((sx, sy+Z, Z), -1)
     dec = lambda a, dx, dy, v: np.roll(a, (-dy, -dx), (0, 1)) if v is None else np.pad(a, 1, constant_values=v)[1+dy:1+dy+h, 1+dx:1+dx+w]
-    base = NO @ LUM; T0 = np.digitize(base, SEUILS); C = cellules(g+3, w, h, 13)+cellules(g+4, w, h, 7)*.5; T = np.where(C > 1, T0+1, np.where(C < -1, T0-1, T0)); T = np.clip(T, 0, 3)
+    base = NO @ LUM; T0 = np.digitize(base, SEUILS); C = cellules(g+3, w, h, 13)+cellules(g+4, w, h, 7)*.5; T = T0 if calme else np.where(C > 1, T0+1, np.where(C < -1, T0-1, T0)); T = np.clip(T, 0, 3)
     # la mousse et la neige : sur ce qui regarde le ciel
     ciel = NO[..., 2]+bruit(g+5, w, h, 7)*.5+bruit(g+6, w, h, 2)*.2
-    if mousse: M[plein & (M == 0) & (ciel > 1.35-mousse)] = 1
-    if neige: M[plein & (ciel > 1.25-neige)] = 2
+    if calme: ciel = NO[..., 2]+bruit(g+5, w, h, 19)*.34
+    if mousse: M[(lambda m: tombe(nappe(m), I) if calme else m)(plein & (M == 0) & (ciel > (1.16 if calme else 1.35)-mousse))] = 1
+    if neige: M[(lambda m: tombe(nappe(m, 5), I) if calme else m)(plein & (ciel > (.98 if calme else 1.25)-neige))] = 2
     # les arêtes : la face la plus claire prend un filet encore plus clair, interrompu
     trou = bruit(g+7, w, h, 4); arete = np.zeros((h, w), bool); id_ = I*1000+F
     for dx, dy in ((0, 1), (-1, 0)):
         v, l2 = dec(id_, dx, dy, -1), dec(NO @ LUM, dx, dy, 9.); arete |= plein & (dec(I, dx, dy, -1) == I) & (v != id_) & (NO @ LUM > l2+.12)
     T = np.where(groupes(arete & (trou > -.35)), np.minimum(T+1, 4), T); r = random.Random(g)
     # les éclats : une petite marche, un trait clair et son ombre
-    ys, xs = np.nonzero(plein); calme = bruit(g+8, w, h, 15)-.12
-    for _ in range(int(len(xs)/110*eclats)):
+    ys, xs = np.nonzero(plein); repos = bruit(g+8, w, h, 15)-.12
+    if calme:
+        T = np.where(plein & (M == 2), np.where(NO @ LUM > .62, 3, np.where(NO @ LUM > .3, 2, 1)), T); fend(T, id_, plein & (M == 0), r, len(xs)); b_ = plein & (M > 0) & (dec(M, 0, 1, 0) == 0) & (dec(I, 0, 1, -1) >= 0); T[b_] = np.maximum(0, np.minimum(T, 2)-1)[b_]
+        o_ = plein & (M == 0) & (dec(M, 0, -1, 0) > 0); T[o_] = 0
+    for _ in range(0 if calme else int(len(xs)/110*eclats)):
         k = r.randrange(len(xs)); x, y = xs[k], ys[k]
-        if calme[y, x] < 0: continue
+        if repos[y, x] < 0: continue
         l = r.choice((3, 4, 5)); v = r.choice((0, 0, 1))     # couché, ou debout
         for i in range(l):
             a, b = (x, y+i) if v else (x+i, y); o = (a-1, b) if v else (a, b+1)

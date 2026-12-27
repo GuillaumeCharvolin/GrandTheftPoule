@@ -162,3 +162,10 @@ Dire ce qui reste faible. Un nouveau refus = une nouvelle règle ici.
 - **Une route se mesure en personnes** : 64, 122 et 176 px (`DEMI`). Mettre un marchand et ses deux gardes dessus avant de montrer.
 - Rien ne pousse contre un pont, une route, un mur, ni juste derrière un mur ; quelqu'un sur un pont ou un ponton a les pieds sur le tablier (`Coin.qui`).
 - Une barque n'est jamais posée au milieu de l'eau : à couple d'un ponton, amarrée.
+- **Contre le « slop »** (l'utilisateur, 27/12 : « un peu trop de slop, ça sert à rien que je review moi même ») :
+  - Une matière est faite de **pièces** (pierre, tuile, planche) : un seul ton par pièce, un joint d'1 px continu ; une pièce trop petite rejoint sa voisine. Jamais de moucheture, de point clair ou sombre tout seul. Dans `masse.py`, une matière rend des pièces (`macon`, `lames`, `rangs`), pas des pixels ; `pente=True` dès que le dessus est penché ou bombé, sinon il se raye.
+  - Une face de rocher = un aplat ; peu de fissures, de haut en bas ; mousse et neige partent du haut du bloc (`rocher(calme=True)`, `tombe`). Une falaise ne recouvre jamais le sol d'en haut.
+  - Créneaux et corbeaux : des blocs droits, entiers, centrés entre deux tours. Le trait noir est toujours du même côté.
+  - Pas de rondins ni de planches sur un sentier ; pas d'aplat de couleur pour dire un royaume : un drapeau, la **tête** de son prédateur (`BETES` : renard, vison, aigle ; la guilde : une balance).
+  - Ce qui se dessine mieux à la main se dessine à la main (`barques.py`).
+  - **Se relire avant de montrer** : chaque vue agrandie ×2 à ×5, coin par coin, puis `python3 scripts/dessin/slop.py art/pieces/*.png` (à comparer avec la fois d'avant). Ne montrer que ce sur quoi on n'a plus rien à redire.

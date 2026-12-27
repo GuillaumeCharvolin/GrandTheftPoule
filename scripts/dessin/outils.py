@@ -13,7 +13,7 @@ hx, N, gam = P.hx, P.N, P.gam
 W, H, DX, DY = 84, 76, 26, 18                                                   # plus grand que le personnage seul : l'objet dépasse
 # --- les objets : une seule fois chacun, debout, en formes (u : le long du manche depuis la main, w : vers le tranchant) ---
 FIXE = {'b': gam('c08c50 8c5a2c 5a3416'), 'c': gam('8a4a20 6a3414 442008'), 'o': gam('ffe070 ffa800 b06a00'), 'f': gam('f4f8fc b4bcc8 687080'), 'r': gam('ff6a50 d02c20 801410'), 'n': gam('f4ecd8 d0c4a4 a09070')}
-MATIERE = {1: gam('f0c880 cc9654 a06c34 6c4420'), 2: gam('b4a898 8c8074 645a50 443c36'), 3: gam('ffffff c4d4e4 8098b4 4c6080')}      # m : bois veiné, pierre mouchetée, fer poli
+MATIERE = {0: gam('c8b4a4 b8622c 8c4022 5c281a'), 1: gam('f0c880 cc9654 a06c34 6c4420'), 2: gam('b4a898 8c8074 645a50 443c36'), 3: gam('ffffff c4d4e4 8098b4 4c6080')}      # m : le vieil outil (rouillé, un reste de fer dans la lumière), bois veiné, pierre mouchetée, fer poli
 def barre(u0, u1, a=-1, b=1): return [(u0, a), (u1, a), (u1, b), (u0, b)]
 OBJETS = {
  'hache': [('b', barre(-6, 13)), ('m', [(7, -2), (12, -2), (12, 1.4), (15, 5), (15, 6.6), (4, 6.6), (4, 5), (7, 1.4)]), ('M', [(4, 5.4), (15, 5.4), (15, 6.6), (4, 6.6)])],
@@ -33,11 +33,20 @@ OBJETS['aiguille au travail'] = [('f', barre(-3, 6, -.8, .8)), ('f', [(9, 0), (5
 CORDE = lambda u, v: [('n', barre(u, u+1, -2, 2)), ('n', barre(v, v+1, -2, 2))]      # la pierre est irrégulière, liée au manche
 PIERRE = {'hache': [('b', barre(-6, 13)), ('m', [(8, -3), (11, -3), (12, 1), (14, 4), (13, 6), (11, 6), (10, 7), (7, 7), (5, 5), (7, 1)])]+CORDE(7, 10),
           'pioche': [('b', barre(-6, 13)), ('m', [(14, -3), (15, 1), (13, 5), (9, 8), (9, 6), (10, 3), (10, -3), (11, -5), (13, -5)])]+CORDE(10, 12), 'marteau': [('b', barre(-5, 10)), ('m', [(8, -3), (13, -4), (14, 0), (13, 5), (9, 6), (7, 3), (7, -2)])]+CORDE(8, 11)}
+CHIFFON = lambda u, v: [('n', barre(u, v, -1.6, 1.6))]      # le manche rafistolé
+# le vieil outil : un seul par personne, toujours le même, quel que soit celui qui vient de casser ; ébréché, rouillé, le manche rafistolé
+VIEUX = {'hache': [('b', barre(-6, 13)), ('m', [(7, -2), (12, -2), (12, 1.4), (15, 5), (15, 6.6), (11.4, 6.6), (11.4, 4.4), (8.6, 4.4), (8.6, 6.6), (5, 6.6), (5, 5), (7, 1.4)])]+CHIFFON(3, 5),
+         'pioche': [('b', barre(-6, 13)), ('m', [(12, -2), (14, -2), (14, 2), (12.8, 5), (10.6, 5.6), (10.6, 3.6), (11, 1.6), (11, -3.4), (13, -3.4)])]+CHIFFON(6, 8),
+         'faux': [('b', barre(-9, 17)), ('m', [(16, -2), (18, -2), (18, 5), (16, 9), (13.6, 10), (14, 7.6), (15.6, 6.4), (14.2, 5), (15, 2)])]+CHIFFON(9, 11),
+         'serpe': [('b', barre(-3, 4)), ('m', [(4, -1), (6, -2), (10, -2), (13, 1), (13, 5), (11, 7), (9.6, 6), (11.4, 4), (10, 3), (9, 1), (6, 1), (4, 1)])],
+         'bêche': [('b', barre(-3, 9)), ('c', barre(-5, -3, -3, 3)), ('m', [(7, -1), (8, -3), (15, -3), (17, -1), (14, 0), (14, 3), (8, 3), (7, 1)])]+CHIFFON(3, 5),
+         'canne': [('b', barre(-4, 17, 0, 1)), ('c', barre(-5, 5)), ('n', barre(10, 12, -.6, 1.6)), ('m', barre(17, 19, 0, 2))],
+         'houlette': [('b', barre(-9, 13)), ('m', [(12, -1), (16, -1), (18, 1), (18, 5), (15, 5), (16, 4), (16, 2.4), (15, 1), (12, 1)])]+CHIFFON(5, 7)}
 METIERS = {'bûcheron': 'hache', 'carrier': 'pioche', 'mineur': 'bêche', 'outilleur': 'marteau', 'armurier': 'marteau', 'fermier': 'faux', 'herboriste': 'serpe', 'pêcheur': 'canne', 'berger': 'houlette', 'meunier': 'pelle', 'tavernier': 'louche', 'tisserand': 'aiguille',
            **{x: 'épée' for x in ('roi', 'capitaine', 'chevalier', 'garde', 'chef de bande', 'bandit')}}
 def dessin(objet, palier, cote, angle, serre=1):
     """l'objet : {(x, y): couleur}, (0, 0) = le coin haut gauche de la main qui le tiendrait ; cote : le tranchant à gauche (-1) ou à droite (1) ; la lumière vient toujours d'en haut à droite"""
-    a = radians(angle); Z, R = 8, 26; l = {}; pts = np.zeros((R*2*Z, R*2*Z), 'uint8'); F = PIERRE.get(objet) if palier == 2 else None; F = F or OBJETS[objet]
+    a = radians(angle); Z, R = 8, 26; l = {}; pts = np.zeros((R*2*Z, R*2*Z), 'uint8'); F = PIERRE.get(objet) if palier == 2 else VIEUX.get(objet) if palier == 0 else None; F = F or OBJETS[objet]
     for k, (_, poly) in enumerate(F, 1):
         im = Image.new('L', (R*2*Z, R*2*Z)); p = [(u, w*serre if abs(w) > 1 else w) for u, w in poly]
         ImageDraw.Draw(im).polygon([((R+cote*(w*cos(a)+u*sin(a)))*Z-.5, (R-(u*cos(a)-w*sin(a)))*Z-.5) for u, w in p], fill=1); pts[np.asarray(im) > 0] = k
@@ -52,6 +61,7 @@ def dessin(objet, palier, cote, angle, serre=1):
         if k == 'm':
             d = .5*(x-cx)/rx-.6*(y-cy)/ry; t = 0 if d > .55 else 1 if d > .05 else 2 if d > -.5 else 3
             if palier == 3: t = 0 if c == 'M' or x+y == round(cx+cy) else min(t, 2)
+            elif palier == 0: pass
             elif (x*7+y*13+x*y) % 5 == 0 if palier == 2 else (x-y) % 3 == 0: t = min(3, t+1)
             o[x, y] = MATIERE[palier][t]
         elif k in 'bcf': o[x, y] = FIXE[k][0 if (cote*(x-.5)*cos(a)+(y-.5)*sin(a))*(1 if cote*cos(a)-sin(a) > .01 else -1) > 0 else 1]      # une moitié claire, l'autre plus sombre, sur toute la longueur

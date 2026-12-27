@@ -16,6 +16,7 @@ Tout se dessine par du code, jamais à la main dans une image ; chaque script a 
 | le dehors d'un bâtiment | `facades.py` (la boîte à outils), `village.py` (à terre), `flotte.py` (navires), `decor.py` (le reste) |
 | un geste de tous les jours | `gestes.py` (assis, boire, manger, dormir), `vie.py` (se battre, tomber, porter, voler, payer), `moments.py`, `passages.py` (portes, passerelles, échelles), `chantier.py` |
 | un geste de métier dehors | `bucheron`, `carrier`, `moisson`, `peche`, `cueillette`, `berger`, `marais` |
+| la guerre, les monstres | `batailles.py` |
 | une icône, une bête, un rond | `formes.py`, `objets.py`, `betes.py` |
 | le sol, l'île, une vraie minute de jeu | `sols.py`, `ile.py`, `vivre.py`, `nuit.py`, `partie.py` (données : `ile-cases.ts`, `ile-film.ts`) |
 | l'écran | `lettres.py` (l'écriture), `ecran.py`, `carnet.py`, `panneaux.py`, `titre.py` |
@@ -26,6 +27,7 @@ Tout se dessine par du code, jamais à la main dans une image ; chaque script a 
 - **Le royaume** : au toit et aux murs (chaume ; lauze ; bois goudronné et navires), au tapis, à l'écu ; pas ailleurs. Aux montagnes, un peu de pierre dès le stade 1. Dans l'eau, un bâtiment est un navire.
 - **Une pièce** : une seule sorte de poste, un seul outil, un seul geste, une seule chose à l'écran (l'inventaire dit ce que c'est vraiment) ; une allée vide devant les postes ; les meubles contre les murs ; plus de places que d'habitants ; quelque chose qui n'est qu'à elle ; pas de stock visible. Une porte de côté (`cote=`), un étage, une salle longue : permis.
 - **Un geste** : le corps n'est jamais redessiné, seulement déplacé, baissé, coupé ou couché ; la main et l'objet par-dessus ; rien devant un visage ; des petits coups qui n'avancent presque pas, puis boum. **Aucune animation de repos** (l'eau, le feu, le vent : plus tard, toutes ensemble).
+- **La nuit** : une règle dehors (`nuit.nuit`), une dedans (`nuit.dedans`, `python3 <bâtiment>.py nuit`) ; des cercles nets, jamais de dégradé ; ne rien redessiner.
 - **Un liquide n'est jamais un aplat** (`M.liquide`). Ce sur quoi on marche n'a pas de contour noir ; un objet, si. Deux choses voisines ne se touchent pas.
 - **Le hasard a une graine** (`graine=`, un entier) : la même image à chaque fois. Changer une graine change un dessin validé.
 - **Ce que quelqu'un porte et sa taille** passent par `bucheron.corps` : `PORTE` (l'armure ou le sac, dehors), `TAILLE` (`gestes.grandit` : plus petit avant 18 ans, la tête inchangée ; un outil tenu à deux mains se raccourcit avec lui).

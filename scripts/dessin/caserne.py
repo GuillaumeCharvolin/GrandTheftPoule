@@ -47,4 +47,4 @@ def image(t, stade=2, pays='plaines'):
     debout_ = lambda im, x, y, i, vue='S': (im.alpha_composite(A.ombre(), (x-9, y-2)), im.alpha_composite(B.corps(*TA.metier(i), vue, None, qui=i), (x-16, y-36)))
     L += [(90+6*mer+.5, lambda im: G.assis(im, a+38, 90+6*mer, Q(P['pris'][0]))), (157, lambda im: debout_(im, a+100, 157, P['pris'][1], 'SO')), (306-8*mer, lambda im: debout_(im, z-78, 306-8*mer, P['capitaine']))]
     return piece(stade, pays).image(L)
-if __name__ == '__main__': lance('caserne', lambda t, e=2, p='plaines': image(t, e, p), lambda: None, None, {'caserne-montagnes': (2, 'montagnes'), 'caserne-port': (2, 'port')})
+if __name__ == '__main__': lance('caserne', lambda t, e=2, p='plaines': image(t, e, p), lambda: None, None, {'caserne-montagnes': (2, 'montagnes'), 'caserne-port': (2, 'port')}, {'caserne-nuit': (3,)})

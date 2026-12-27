@@ -6,7 +6,7 @@ import functools, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from salle import *
 from volumes import ROUGE, BLEU, VIOLET, CYAN, BRIQUE
-import gestes as G, moulin as MO_, taverne as TA
+import salle, gestes as G, moulin as MO_, taverne as TA
 H_, HL = 288, 238
 PAYS = {'plaines': dict(tissu=VERT, accent=OR, gens={1: ('odon_farinier',), 2: ('raoul_gerbier', 'berthe_gerbier'), 3: ('gervais_labeche', 'jehanne_labeche', 'colin_labeche', 'margot_labeche')}),
         'montagnes': dict(tissu=ROUGE, accent=BLEU, gens={1: ('evrard_rabot',), 2: ('hugues_caillou', 'pernelle_caillou'), 3: ('garin_houlette', 'rolande_houlette', 'bertin_houlette')}),
@@ -18,7 +18,7 @@ def plan(stade, pays='plaines'):
 def piece(stade=1, pays='plaines'):
     D = plan(stade, pays); W, P = D['W'], D['P']; x, y = D['feu']; R = lambda L: M.renforce(L, stade); n = len(D['lits']); mont = pays == 'montagnes'; pot = [11, x-46]+([D['vaisselier']+30, W-11] if stade > 1 else [W-11]); fen = ([47] if stade == 1 else [47, 47+84] if stade == 3 else [47])+([W-45] if stade > 1 else []); S = Salle(W, H_, D['porte'], fen, pot, [(x, y, 54)], P['tissu'], P['accent'], stade)
     if mont and stade < 3: [S.pose(0, M.pilier(q, FOND)) for q in pot]
-    for k, (u, v) in enumerate(D['lits']): S.pose(v, M.lit(u, v, (CUIR, FONCE)[k % 2], occupe=k in dormeurs(stade)))
+    for k, (u, v) in enumerate(D['lits']): S.pose(v, M.lit(u, v, (CUIR, FONCE)[k % 2], occupe=k in dormeurs(stade, pays)))
     if stade < 3: S.dalles(x-40, x+40, FOND, y+4)
     if pays == 'port': S.pose(y, M.poele(x, y)); S.peint(lambda im, _: M.braises(im, x-9, x+8, y-14, y-8))
     else: S.pose(y, M.cheminee(x, y, PIERRE if mont else BRIQUE)); S.peint(lambda im, _: M.braises(im, x-17, x+16, y-12, y-6))
@@ -40,7 +40,7 @@ def plan_long(stade, pays='plaines', cote='D'):
 def piece_longue(stade=1, pays='plaines', cote='D'):
     D = plan_long(stade, pays, cote); W, P, X = D['W'], D['P'], D['X']; x, y = D['feu']; R = lambda L: M.renforce(L, stade); n = len(D['lits']); mont = pays == 'montagnes'; pot = sorted([11, W-11, X(44*n-1), X(44*n+142)]); fen = [X(47)]+[X(47+84)]*(stade == 3)+[D['coffre'][0]]; S = Salle(W, HL, (W, W), fen, pot, [(x, y, 54)], P['tissu'], P['accent'], stade, cote=D['porte'])
     if mont and stade < 3: [S.pose(0, M.pilier(q, FOND)) for q in pot]
-    for k, (u, v) in enumerate(D['lits']): S.pose(v, M.lit(u, v, (CUIR, FONCE)[k % 2], occupe=k in dormeurs(stade)))
+    for k, (u, v) in enumerate(D['lits']): S.pose(v, M.lit(u, v, (CUIR, FONCE)[k % 2], occupe=k in dormeurs(stade, pays)))
     if stade < 3: S.dalles(x-40, x+40, FOND, y+4)
     if pays == 'port': S.pose(y, M.poele(x, y)); S.peint(lambda im, _: M.braises(im, x-9, x+8, y-14, y-8))
     else: S.pose(y, M.cheminee(x, y, PIERRE if mont else BRIQUE)); S.peint(lambda im, _: M.braises(im, x-17, x+16, y-12, y-6))
@@ -52,11 +52,11 @@ def piece_longue(stade=1, pays='plaines', cote='D'):
     for q in (x-44, x+46): S.pose(146, M.tabouret(q, 146))
     for u, v in D['tables']: S.pose(v-26, R(M.banc(u-24, u+24, v-26))); S.pose(v, R(M.table(u-27, u+27, v, 20))); S.pose(v+14, R(M.banc(u-24, u+24, v+14)))
     S.pose(231, M.tonneau(D['vaisselier'], 231)); S.peint(lambda im, _: pose_ombre(im, D['vaisselier']+24, 232, M.SAC, 20), 232); S.tapis(); return S
-def dormeurs(stade): return (1,) if stade > 1 else ()
+def dormeurs(stade, pays='plaines'): return tuple(range(len(PAYS[pays]['gens'][stade]))) if salle.NUIT else (1,) if stade > 1 else ()      # la nuit, toute la maisonnée dort
 def image(t, stade=1, pays='plaines', cote=None):
     D = plan_long(stade, pays, cote) if cote else plan(stade, pays); L = []; g = list(D['P']['gens'][stade]); Q = lambda i: (*TA.metier(i), i)
-    for k in dormeurs(stade): x, y = D['lits'][k]; L.append((y+.1, lambda im, x=x, y=y, i=g.pop(0): G.dort(im, x, y, Q(i))))
+    for k in dormeurs(stade, pays): x, y = D['lits'][k]; L.append((y+.1, lambda im, x=x, y=y, i=g.pop(0): G.dort(im, x, y, Q(i))))
     P = [(u+a, v+b, vue, s, v) for u, v in D['tables'] for a, b, vue, s in ((-13, -26, 'S', -1), (13, 14, 'N', 1), (13, -26, 'S', -1))]
     for k, i in enumerate(g): x, y, vue, s, v = P[(0, 1, 3)[k]]; L += [(w, lambda im, i=i, x=x, y=y, vue=vue, s=s, v=v, p=p, k=k: (G.manger, G.manger, G.boire)[k](im, x, y, Q(i), vue, t+k*52, v-(23 if vue == 'S' else 15), s=s, partie=p)) for w, p in ((y+.5, 'corps'), (v+.6, 'chope'))]
     return (piece_longue(stade, pays, cote) if cote else piece(stade, pays)).image(L)
-if __name__ == '__main__': lance('maison', image, lambda: None, None, {'maison-montagnes': (2, 'montagnes'), 'maison-port': (2, 'port'), 'maison-longue': (1, 'plaines', 'D'), 'maison-longue-2': (2, 'montagnes', 'G'), 'maison-longue-3': (3, 'port', 'D')})
+if __name__ == '__main__': lance('maison', image, lambda: None, None, {'maison-montagnes': (2, 'montagnes'), 'maison-port': (2, 'port'), 'maison-longue': (1, 'plaines', 'D'), 'maison-longue-2': (2, 'montagnes', 'G'), 'maison-longue-3': (3, 'port', 'D')}, {'maison-nuit': (3,), 'maison-nuit-port': (3, 'port')})

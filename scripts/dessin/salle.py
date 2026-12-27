@@ -13,6 +13,7 @@ hx = lambda s: gam(s)[0]; DALLE = gam('3a3230 5c5048 7e7062 a08e7a c4b49c'); TER
 # ─── la pièce ───
 def clou_(q):
     x, y = (q['x0']+q['x1'])/2-.5, (q['y0']+q['y1'])/2; l = q['x1']-q['x0'] > q['y1']-q['y0']; return M.clous([q], *([(q['x0']+2, y, q['z1']), (q['x1']-3, y, q['z1'])] if l else [(x, q['y0']+3, q['z1']), (x, q['y1']-2, q['z1'])]), m=FER)[0]
+NUIT = False      # le soir : les vitres sont noires, plus de soleil au plancher, le foyer et les lanternes éclairent (`nuit.dedans`)
 class Salle:
     """W, H : sa taille ; porte : ses deux bords, en bas ; fenetres, poteaux : où, sur le mur du fond ; comptoir (x0, x1, y), coffre (x, y) ; feux : (x, y, portée) de ce qui éclaire le sol ; tissu, accent : les couleurs du royaume"""
     def __init__(s, W, H, porte, fenetres, poteaux, feux=(), tissu=VERT, accent=OR, stade=1, cote=None):
@@ -44,7 +45,7 @@ class Salle:
     def sol(s, X, Y):
         """le soleil des fenêtres au plancher (il vient d'en haut à droite), et des taches"""
         d = np.zeros(X.shape, int); h, w = X.shape; C = R_.cellules(8, w, h, 21, .4)+R_.cellules(9, w, h, 9, .4)*.5; d += np.where(C > 1.15, 1, np.where(C < -1.1, -1, 0))
-        for x in s.fenetres:
+        for x in () if NUIT else s.fenetres:
             for a in (-13, 2):
                 for c, e in ((8, 27), (31, 50)): y = Y-FOND; d[(y > c) & (y < e) & (X+y*.55 > x+a) & (X+y*.55 < x+a+11)] = 3
         return d
@@ -105,6 +106,7 @@ class Salle:
         """gens : (pied au sol, dessin) ; du fond vers l'avant, et les meubles de devant repassent dessus"""
         f = s.fond[0]; im = f.copy()
         for y, dessine in sorted(gens, key=lambda q: q[0]): dessine(im); im.paste(f, (0, 0), s.masque(y))
+        if NUIT: import nuit; im = nuit.dedans(im, s.feux, FOND)
         return im
 def debout(im, x, y, qui, dir='S'): me, ou, id_ = qui; im.alpha_composite(A.ombre(), (x-9, y-2)); o = O.tient(me, ou, None, dir, 3, 0, 0, 0, None, id_); im.alpha_composite(o, (x-16-O.DX, y-36-O.DY))
 def miettes(im, sol, x, y, k, T, n=4):
@@ -181,9 +183,17 @@ def planche(nom, rangs, mots, w=100, h=84, K=3):
     for j, (image, a, b) in enumerate(rangs):
         for i, (mot, t) in enumerate(mots[j] if isinstance(mots[0], list) else mots): im.alpha_composite(image(t).crop((a, b, a+w, b+h)), (i*w, j*h)); (j == 0 or isinstance(mots[0], list)) and T.append((i*w+w//2, j*h+2, mot, 24))
     im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, nom))
-def lance(nom, image, cycle, cadre=None, autres={}):
+def lance(nom, image, cycle, cadre=None, autres={}, soir={}):
     """la ligne de commande d'un bâtiment : rien -> le film de chaque stade (nom.gif, nom-2.gif, nom-3.gif) ; `cycle` -> la planche du geste ; `vue <png> <t> <stade>` ; `geste <png> <k> <t,...>` : le geste du poste k, image par image ; `autres` : les films des autres royaumes, {nom: (stade, royaume)}, faits avec les stades, ou seuls par `autres`"""
+    global NUIT
     v = sys.argv[1:]; grand = lambda a, k: a.resize((a.width*k, a.height*k), 0)
+    if 'nuit' in v:      # `nuit` : les films du soir ; `nuit vue <png> <t> <nom>`
+        NUIT = True
+        if 'vue' in v: grand(image(int(v[3]), *soir[v[4]]), 3).convert('RGB').save(v[2])
+        else:
+            for n, a in soir.items():
+                if len(v) < 2 or n in v: grand(image(0, *a), 2).convert('RGB').save(f'art/patrons/{n}.png') if nom == 'maison' else O.gif(n+'.gif', [grand(image(t, *a), 2) for t in range(L_)], 50, 18)      # une maison endormie ne bouge pas : une image suffit
+        return
     if 'vue' in v: grand(image(int(v[2]), int((v+[1])[3])), 3).convert('RGB').save(v[1])
     elif 'geste' in v:
         T = [int(q) for q in v[3].split(',')]; f, a, b = cadre(int(v[2])); w, h = 104, 92; W = Image.new('RGBA', (w*5, h*((len(T)+4)//5))); [W.alpha_composite(f(t).crop((a, b-4, a+w, b-4+h)), (j % 5*w, j//5*h)) for j, t in enumerate(T)]; grand(W, 3).convert('RGB').save(v[1])

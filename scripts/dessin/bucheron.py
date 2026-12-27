@@ -16,9 +16,9 @@ POSES = {
 # un coup : 18 images de 50 ms ; il monte, il attend, il frappe en deux images, la hache reste plantée, il l'arrache
 COUP = ['sort', 'prêt', 'lève', 'monte', 'monte', 'élan', 'élan', 'haut', 'haut', 'haut', 'descend', 'frappe', 'touche', 'touche', 'touche', 'touche', 'tire', 'tire']; IMPACT = COUP.index('frappe'); PLANTEE = ('frappe', 'touche', 'tire')
 @functools.lru_cache(None)
-def corps(me, ou, dir, pas, niv=0, sac=0):
+def corps(me, ou, dir, pas, niv=0, sac=0, qui=None):
     U.face(me); L.COUPE.update({0: 5, 1: 5})
-    try: return O.corps(me, ou, dir, niv, sac, pas or 0, None if pas is None else 'V1', None)
+    try: return O.corps(me, ou, dir, niv, sac, pas or 0, None if pas is None else 'V1', qui)
     finally: L.COUPE.clear()
 @functools.lru_cache(None)
 def portee(objet='hache'):

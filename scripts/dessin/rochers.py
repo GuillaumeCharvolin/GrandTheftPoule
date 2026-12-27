@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 import arbres as A
 from arbres import N, gam, D
 W, H, CX, SOL = 144, 136, 72, 112
-ROC = gam('20222e 3c4254 626a7c 8e96a2 c4c8c6'); MOUSSE = gam('1c3010 38561c 5a7e2a 86a840 a8c458'); NEIGE = gam('5c7ca8 94b8d4 d4e8f8 f4fcff ffffff')
+ROC = gam('20222e 3c4254 626a7c 8e96a2 c4c8c6'); MOUSSE = gam('14280e 28481a 44702a 6c9836 9cc04c'); NEIGE = gam('5c7ca8 94b8d4 d4e8f8 f4fcff ffffff')
 LUM = np.array((.5, .3, .81)); SEUILS = (.02, .4, .74)
 
 def cellules(g, w, h, pas, ecrase=.7):
@@ -98,6 +98,10 @@ def rocher(blocs, g=0, fissures=(), mousse=0, neige=0, tons=ROC, taille=(W, H, C
     # la mousse et la neige : sur ce qui regarde le ciel
     ciel = NO[..., 2]+bruit(g+5, w, h, 7)*.5+bruit(g+6, w, h, 2)*.2
     if calme: ciel = NO[..., 2]+bruit(g+5, w, h, 19)*.34
+    n_ = int(plein.sum()); dt = None
+    if calme and n_ > 420:      # la même pierre que les parois : des blocs, un plan au jour, un plan à l'ombre ; plus le rocher est gros, plus ils sont grands
+        import pave as PV
+        pas = 14 if n_ < 1500 else 24 if n_ < 5000 else 38; dt, ej, ef, _, strie, _ = PV.taille_roche(h, w, g*517 % 9001, g*311 % 9001, plein, pas, 1.05, 31, .72, pas*3); dt = np.where(plein, np.round(dt+(base-np.array((-.3, .21, .57, .9))[T0])*1.1), 0); T = np.clip(T0+dt-strie, 0, 3).astype(int); T = np.where(T0 == 0, np.minimum(T, 1), T); T = np.where((ej < .7) & (T > 0) & ((np.roll(ej, 7, 1) > pas*.16) | (n_ < 1500)), np.maximum(0, np.minimum(T, T0)-1), T); T = np.where(ef < 1, 0, T) if n_ > 1500 else T
     if mousse: M[(lambda m: tombe(nappe(m), I) if calme else m)(plein & (M == 0) & (ciel > (1.16 if calme else 1.35)-mousse))] = 1
     if neige: M[(lambda m: tombe(nappe(m, 5), I) if calme else m)(plein & (ciel > (.98 if calme else 1.25)-neige))] = 2
     # les arêtes : la face la plus claire prend un filet encore plus clair, interrompu
@@ -108,8 +112,11 @@ def rocher(blocs, g=0, fissures=(), mousse=0, neige=0, tons=ROC, taille=(W, H, C
     # les éclats : une petite marche, un trait clair et son ombre
     ys, xs = np.nonzero(plein); repos = bruit(g+8, w, h, 15)-.12
     if calme:
-        T = np.where(plein & (M == 2), np.where(NO @ LUM > .62, 3, np.where(NO @ LUM > .3, 2, 1)), T); fend(T, id_, plein & (M == 0), r, len(xs)); b_ = plein & (M > 0) & (dec(M, 0, 1, 0) == 0) & (dec(I, 0, 1, -1) >= 0); T[b_] = np.maximum(0, np.minimum(T, 2)-1)[b_]
+        ng = M == 2; bas1, bas3 = [~(np.pad(ng, ((0, k), (0, 0)))[k:]) for k in (1, 4)]; hautn = ~np.pad(ng, ((2, 0), (0, 0)))[:-2]; cn = cellules(g+31, w, h, 15, .5); T = np.where(plein & ng, np.where(bas1, 0, np.where(bas3, 1, np.where(NO @ LUM > .62, np.where(cn > .35, 4, 3), np.where(NO @ LUM > .3, 2, 1)))), T); T = np.where(plein & ng & hautn & ~bas3 & (NO @ LUM > .45), 4, T); fend(T, id_, plein & (M == 0), r, len(xs)) if dt is None else None; b_ = plein & (M > 0) & (dec(M, 0, 1, 0) == 0) & (dec(I, 0, 1, -1) >= 0); T[b_] = np.maximum(0, np.minimum(T, 2)-1)[b_]
         o_ = plein & (M == 0) & (dec(M, 0, -1, 0) > 0); T[o_] = 0
+        if (M == 1).any():      # la mousse : des coussins, pas un aplat
+            import pave as PV
+            v_ = M == 1; M[v_] = 0; q_, t_, b2 = PV.coussins(h, w, g*517 % 9001, g*311 % 9001, plein, lambda x, y, k: v_[y, x], 6.5); b2 &= I >= 0; M[q_ | b2] = 1; T[q_] = t_[q_]; T[b2] = 0
     for _ in range(0 if calme else int(len(xs)/110*eclats)):
         k = r.randrange(len(xs)); x, y = xs[k], ys[k]
         if repos[y, x] < 0: continue

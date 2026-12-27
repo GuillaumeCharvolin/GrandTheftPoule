@@ -9,7 +9,7 @@ from volumes import *
 import meubles as M
 from meubles import groupe, grille, ACAJOU, FORGE, LAITON, CORDE, BRIQUE
 CHAUME = gam('5c4222 8c6a30 bc9444 dcb860 f2dc94'); BARDEAUX = gam('16181e 272c36 3a424e 525c6a 74808e'); LAUZE = gam('2e3038 484c58 666c7a 8a909e b2b8c2'); PLANCHE = gam('3c3a3c 5c5a5a 807e7a a4a298 c8c6b8'); TAILLE = gam('3c3a40 5a5860 7e7c84 a4a2a6 cac8c8'); VITRE = gam('16203a 24365c 38588c 6c94c4 c0dcf0')
-PAYS = {'plaines': dict(toit=CHAUME, t='chaume', tissu=VERT, accent=OR, b=6), 'montagnes': dict(toit=LAUZE, t='lauze', tissu=ROUGE, accent=BLEU, b=3), 'port': dict(toit=BARDEAUX, t='bardeaux', tissu=VIOLET, accent=CYAN, b=3), 'hors': dict(toit=CHAUME, t='chaume', tissu=gam('4a3018 6a4824 947038 bc9854 e0c488'), accent=OR, b=6)}
+PAYS = {'plaines': dict(toit=CHAUME, t='chaume', tissu=VERT, accent=OR, b=6), 'montagnes': dict(toit=LAUZE, t='lauze', tissu=ROUGE, accent=BLEU, b=3), 'port': dict(toit=BARDEAUX, t='bardeaux', tissu=VIOLET, accent=CYAN, b=3), 'hors': dict(toit=CHAUME, t='chaume', tissu=gam('24180e 40291a 5e3f26 7e5836 a0764a'), accent=OR, b=6)}
 # ─── les murs ───
 def murs(x0, x1, h, D, pays, stade, y=0, z=0, coin=True, socle=9, sauf=()):
     """les murs d'un étage ; y : l'avancée de la façade ; z : le plancher ; sauf : les portes (milieu, demi-largeur), où ne passe aucun poteau"""

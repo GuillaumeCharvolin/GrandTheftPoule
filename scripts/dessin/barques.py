@@ -90,8 +90,8 @@ def barque(sens='s', var=0, pays=None):
         for i in range(l+2):
             o = 0 if i < 7 else -1 if i < 15 else 0
             for k in range(h):
-                x, y = -2-i, y0-31+k+o; e = min(k, h-1-k); v = N_ if e == 0 or i == l+1 else C[2] if e == 1 or i == l else T[3] if i < 5 else T[2] if i < 15 else T[1]; a, b = k-3, 16-i
-                if 0 <= a < len(B) and 0 <= b < len(B[0]) and B[a][b] != '.': v = C[4] if B[a][b] == 'X' else T[0]
+                x, y = -2-i, y0-31+k+o; e = min(k, h-1-k); v = N_ if e == 0 or i == l+1 else C[3 if i < 5 else 2 if i < 15 else 1] if e == 1 or i == l else T[3] if i < 5 else T[2] if i < 15 else T[1]; a, b = k-3, 16-i
+                if 0 <= a < len(B) and 0 <= b < len(B[0]) and B[a][b] != '.': v = C[4 if i < 8 else 3 if i < 15 else 2] if B[a][b] == 'X' else T[0]
                 px(x, y, v)
     return Image.fromarray(A), CX, HAUT+L//2, (attache[0], attache[1]-L//2)
 if __name__ == '__main__':

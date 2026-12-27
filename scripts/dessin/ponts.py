@@ -17,7 +17,7 @@ ALLURES = {'le pont du rocher': dict(m=MOELLON, monte=26, arches=3, garde='crene
            'le pont de corde': dict(m=CHENE, monte=-12, arches=0, garde='cordes', borne='poteau', pays='hors', bois=2)}
 def hauteur(nom, t):
     """la hauteur du tablier ; t : de -1 (une rive) à 1 (l'autre)"""
-    A = ALLURES[nom]; return (6 if A['arches'] else 5)+A['monte']*(1-t*t) if A['monte'] > 0 else 14+A['monte']*(1-t*t)
+    A = ALLURES[nom]; t = np.maximum(0, np.abs(t)-.05)/.95; return (6 if A['arches'] else 5)+A['monte']*(1-t*t) if A['monte'] > 0 else 14+A['monte']*(1-t*t)
 def pont(m, nom, x, y, ux, uy, L, hw, eau):
     """x, y : son milieu (px) ; (ux, uy) : son sens ; L : sa longueur ; hw : sa demi-largeur"""
     A = ALLURES[nom]; X, Y = m.X, m.Y; T = (X-x)*ux+(Y-y)*uy; W = -(X-x)*uy+(Y-y)*ux; t = np.abs(T)/(L/2); a_ = np.abs(W); p = A['m']; bois = A.get('bois', 0); M = (t <= 1); nx = -uy*(1 if ux > 0 else -1); ch = hauteur(nom, t)
@@ -41,7 +41,9 @@ def pont(m, nom, x, y, ux, uy, L, hw, eau):
         m.ajoute(b, ch, ch+13, macon(p, T, W, 7, 19, dalle=(12, 24)), 5, nx, pente=True)
         if g == 'creneaux': m.ajoute(b & (np.floor(u/17).astype(int) % 2 == 0), ch+13, ch+21, macon(p, T, W, 9, 30), 6, nx, pente=True)
         else: m.ajoute(M & (a_ <= hw+1) & (a_ > hw-10), ch+13, ch+16, uni(p, 2, 4), 6, nx, pente=True)
-    if g == 'balustre': m.ajoute(b & (np.floor(u/5).astype(int) % 2 == 0), ch, ch+12, uni(p, 2, 3), 5, nx); m.ajoute(M & (a_ <= hw+1) & (a_ > hw-10), ch+12, ch+16, uni(p, 3, 4), 6, nx)
+    if g == 'balustre':      # une semelle, des balustres ventrus à pas entier, une main courante en dalles
+        k_ = int((L/2-20)//12); loc = [(x+i*12*ux-j*(hw-4)*uy, y+i*12*uy+j*(hw-4)*ux) for i in range(-k_, k_+1) for j in (-1, 1)]; m.ajoute(M & (a_ <= hw+1) & (a_ > hw-10), ch, ch+2, macon(p, T, W, 9, 30, dalle=(14, 30)), 5, nx, pente=True)
+        modele(m, loc, 2, 2, ch+2, ch+13, p, 2, 6); m.ajoute(M & (a_ <= hw+1) & (a_ > hw-10), ch+13, ch+17, macon(p, T+15, W, 9, 34, dalle=(14, 34)), 7, nx, pente=True)
     if g in ('bois', 'cordes', 'chaines'):
         q = 34 if g == 'bois' else 52; s = np.abs((T+q*20) % q-q/2); P_ = FONCE if g != 'chaines' else p; m.ajoute(M & (np.abs(a_-hw+4) < 3.4) & (s < 3.4), ch, ch+(21 if g != 'chaines' else 24), uni(P_, 2, 4), 7, nx)
         if g == 'bois':
@@ -57,10 +59,11 @@ def pont(m, nom, x, y, ux, uy, L, hw, eau):
                 m.ajoute(d <= 13, 0, 10, macon(p, dx, dy, 10, 13), 20); hh = {'vasque': 34, 'obelisque': 84, 'boule': 30}[B]; m.ajoute(d <= 10, 10, hh if B != 'obelisque' else np.where(d <= 7, 66+(7-d)*2.4, 20), macon(p, dx, dy, 8, 11), 21, np.sign(dx)*(np.abs(dx) > np.abs(dy))*.6)
                 if B == 'vasque': m.ajoute(r <= 13, hh-2, hh+6-(r < 10)*3, uni(FER, 1, 1), 22, np.clip(dx/9, -1, 1)); feux.append((bx, by, hh+3))
                 if B == 'obelisque': m.ajoute((d <= 7.6), 50, 56, uni(PAYS[A['pays']]['tissu'], 2, 3), 24); m.ajoute(d <= 7.6, 56, 58, uni(FER, 2, 3), 25)
-                if B == 'boule': m.ajoute(d <= 13, hh-3, hh, uni(p, 3, 4), 22); m.ajoute(r <= 9, hh, hh+2+2*np.sqrt(np.clip(81-r*r, 0, 81)), lambda q, dx=dx, dy=dy, p=p: ton(p, 2+(dx[q['g'], q['x']]-dy[q['g'], q['x']]*.3 > 1)+(dx[q['g'], q['x']] > 5)*0-(dx[q['g'], q['x']] < -5)), 23)
+                if B == 'boule':
+                    m.ajoute(d <= 13, hh-3, hh, uni(p, 3, 4), 22); sphere(m, dx, dy, hh+7, 9.4, p, 23)
             elif B in ('mat', 'poteau', 'lanterne'):
                 hh = {'mat': 104, 'poteau': 40, 'lanterne': 46}[B]; m.ajoute(r <= 6, 0, 12, uni(FONCE, 1, 3), 20, np.clip(dx/5, -1, 1)); m.ajoute(r <= (4.4 if B == 'mat' else 3.8), 0, hh, uni(CHENE, 2, 4), 21, np.clip(dx/3, -1, 1))
-                if B == 'mat': m.ajoute(r <= 6, hh-2, hh+2, uni(OR, 2, 3), 25); drapeau(m, bx, by, hh-34, A['pays'], g=93)      # le pavillon du royaume, à chaque coin
+                if B == 'mat': sphere(m, dx, dy, hh+4, 6.6, OR, 25); drapeau(m, bx, by, hh-34, A['pays'], g=93)      # le pavillon du royaume, à chaque coin
                 if B == 'lanterne': m.ajoute(r <= 5.4, hh, hh+2, uni(NOIR, 1, 2), 22); m.ajoute(r <= 4.4, hh+2, hh+11, uni(FEU, 3, 3), 23); m.ajoute(r <= 6.6, hh+11, hh+17-r*.9, uni(NOIR, 1, 2), 24)
     return feux
 def ponton(m, rects):

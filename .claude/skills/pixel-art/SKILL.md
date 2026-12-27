@@ -164,8 +164,17 @@ Dire ce qui reste faible. Un nouveau refus = une nouvelle règle ici.
 - Une barque n'est jamais posée au milieu de l'eau : à couple d'un ponton, amarrée.
 - **Contre le « slop »** (l'utilisateur, 27/12 : « un peu trop de slop, ça sert à rien que je review moi même ») :
   - Une matière est faite de **pièces** (pierre, tuile, planche) : un seul ton par pièce, un joint d'1 px continu ; une pièce trop petite rejoint sa voisine. Jamais de moucheture, de point clair ou sombre tout seul. Dans `masse.py`, une matière rend des pièces (`macon`, `lames`, `rangs`), pas des pixels ; `pente=True` dès que le dessus est penché ou bombé, sinon il se raye.
-  - Une face de rocher = un aplat ; peu de fissures, de haut en bas ; mousse et neige partent du haut du bloc (`rocher(calme=True)`, `tombe`). Une falaise ne recouvre jamais le sol d'en haut.
+  - Un petit rocher peut rester simple ; **un gros se taille** (`pave.taille_roche`), sinon c'est « une grosse masse de pixel pareille ». Les fissures vont de haut en bas ; mousse et neige partent du haut du bloc (`rocher(calme=True)`, `tombe`). Une falaise ne recouvre jamais le sol d'en haut.
   - Créneaux et corbeaux : des blocs droits, entiers, centrés entre deux tours. Le trait noir est toujours du même côté.
   - Pas de rondins ni de planches sur un sentier ; pas d'aplat de couleur pour dire un royaume : un drapeau, la **tête** de son prédateur (`BETES` : renard, vison, aigle ; la guilde : une balance).
   - Ce qui se dessine mieux à la main se dessine à la main (`barques.py`).
   - **Se relire avant de montrer** : chaque vue agrandie ×2 à ×5, coin par coin, puis `python3 scripts/dessin/slop.py art/pieces/*.png` (à comparer avec la fois d'avant). Ne montrer que ce sur quoi on n'a plus rien à redire.
+- **Sa revue du 27/12 (soir), en règles** :
+  - **Les pièces difficiles d'abord, à l'angle qui les arrange** : un pont, un escalier, une pente, une cascade sont droits ; la route, la rivière et le bord de la falaise se redressent pour y venir (`plan.aimante`). Une pièce ne se tord jamais pour suivre le terrain.
+  - **Une seule pierre** pour les chemins, les routes, les places et les abords des ponts (`pave.py`) : seuls changent le joint (terre ou mortier), les pierres qui manquent et les agrafes de fer (la route « renforcée »). Il aime l'intérieur du chemin, les planches, les pontons : ne pas y toucher. Pas de bordure de bois.
+  - **Une paroi est une seule face continue** (`falaises.py`), jamais une rangée de rochers ; vue par la tranche, un ourlet de pierres qui ne se casse pas. Les éboulis sont des tas (`amas`), pas des petits cubes alignés. Une rivière sort de dessous des rochers.
+  - **Ce qui est cerné de noir et fait plus de 6 pixels a une nuance** (`modele`, `sphere`) ; **pas de paquet de pixels noirs**. `slop.py` compte les deux.
+  - Un emblème prend la lumière et les plis de son étoffe (`or_`). Pas d'éclaircie du côté de l'ombre.
+  - Un arbre sur un rocher est **une seule pièce** (`rocher_arbre`) : le tronc sort d'une fente, les racines descendent sur la pierre.
+  - Rien de derrière ne dépasse sur ce qui est devant ; un arbre ne pousse pas devant une cascade.
+  - **Un défaut signalé deux fois est partout** : corriger la règle, puis revoir toutes les vues. Et après chaque correction de règle, revoir aussi ce qui allait bien.

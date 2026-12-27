@@ -61,7 +61,7 @@ class Masse:
         gr = GR[qui]; trait = np.zeros((s.h, s.w), bool); P = np.where(vu, prof, -999)
         for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):      # entre deux groupes, le trait est toujours du même côté : il ne saute pas, il ne double pas
             a, b, v = cale(P, dy, dx), cale(gr, dy, dx), cale(vu, dy, dx); trait |= vu & (~v | (b != gr) & (gr > b) | ((b == gr) & (a < P-9)))
-        im[trait] = (0, 0, 0, 255); arete = dessus & ~trait & cale(~dessus & vu, -1, 0) & (cale(gr, -1, 0) == gr); im[arete, :3] = np.minimum(255, im[arete, :3]*1.22+8).astype(np.uint8)
+        im[trait] = (0, 0, 0, 255); PE = np.array([l[7] for l in s.L]+[False])[qui]; arete = dessus & ~PE & ~trait & cale(~dessus & vu, -1, 0) & (cale(gr, -1, 0) == gr); im[arete, :3] = np.minimum(255, im[arete, :3]*1.22+8).astype(np.uint8)
         for f in s.apres: f(im, prof, qui)
         return Image.fromarray(im), prof+s.y, sol & ~vu
     def pieces(s, C, ID, TN, qui, vu, ys, xs, q, G, pal, suite, nb):
@@ -108,8 +108,23 @@ def lames(P, U_, W_, lame=12, long=90, g=4):
     def f(q):
         u, w = sur_(U_, q)+3000, sur_(W_, q)+3000; k = np.floor(u/lame).astype(int); w = w+H_[k % 97, g]*long*3; j = np.floor(w/long).astype(int); v = np.floor(w/21).astype(int); a = H_[(k*7+v) % 97, (v+g) % 97]
         veine = q['haut'] & (a < .5) & (np.abs(u-k*lame-lame*(.3+a*.8)) < .62) & (w-v*21 < 7+a*22)
-        return dict(id=np.where(q['haut'], k*400+j, 9*10**6+k), ton=np.where(q['haut'], 2, 1), P=P, joint=0, alea=(.24, .8), plus=lambda c: np.where(veine[:, None], c*.8, c))
+        return dict(id=np.where(q['haut'], k*400+j, 9*10**6+k), ton=np.where(q['haut'], 2, 1), P=P, joint=0, alea=(.24, .8), plus=lambda c: np.where((veine | q['haut'] & (np.floor(u-k*lame) == 1))[:, None], np.where(veine, .8, 1.13)[:, None]*c, c))      # un fil clair sur un bord : une planche n'est jamais un aplat
     return f
+def modele(m, L, hx, hy, z0, z1, P, t=2, g=0, ou=True):
+    """de petits blocs tous pareils (corbeaux, créneaux, balustres), posés un par un et modelés : le côté du jour, le côté de l'ombre, le dessous ; jamais un aplat dans un cadre noir (R, 27/12)"""
+    DX = np.full((m.h, m.w), 99.); N_ = np.zeros((m.h, m.w), int)
+    for i, (x, y) in enumerate(L):
+        x, y = round(x)-m.x, round(y)-m.y; a, b, c, d = max(0, y-hy), y+hy+1, max(0, x-hx), x+hx+1
+        if b > 0 and d > 0 and a < m.h and c < m.w: DX[a:b, c:d] = np.arange(c, min(d, m.w))[None, :]-x; N_[a:b, c:d] = i*7+x
+    Z0, Z1 = np.broadcast_to(np.asarray(z0, float), DX.shape), np.broadcast_to(np.asarray(z1, float), DX.shape)
+    def f(q):
+        i = q['g'], q['x']; dx, z, n = DX[i], q['Z'], N_[i]; h = Z1[i]-Z0[i]; v = np.where(q['haut'], t+1+(dx >= hx-1)-(dx <= -hx+1), t+(dx >= hx-1)-(dx <= -hx+1)-(z < Z0[i]+2)); v = np.where(~q['haut'] & (h > 8) & (hx > 3) & (np.floor(z-Z0[i]) == 6) & (np.abs(dx) < hx-1), t-1, v); v = np.where(~q['haut'] & (h > 8) & (hx > 3) & (np.floor(z-Z0[i]) == 5) & (np.abs(dx) < hx-1), t+1, v); return ton(P, v)
+    m.ajoute((DX < 90) & ou, z0, z1, f, g)
+def sphere(m, dx, dy, zc, r, P, g=0):
+    """une boule, ronde à l'écran : quatre tons en croissant, la lumière en haut à droite"""
+    e = np.sqrt(np.clip(1-(dx/r)**2-(dy/(r*.7))**2, 0, 1))*r*.7
+    def f(q): i = q['g'], q['x']; v = dx[i]/r*.62-(dy[i]-(q['Z']-zc))/r*.72; return ton(P, 2+(v > .3)+(v > .68)-(v < -.22)-(v < -.6))
+    m.ajoute(e > 0, zc-e, zc+e, f, g, pente=True)
 def uni(P, t=2, haut=3): return lambda q: ton(P, np.where(q['haut'], haut, t-(q['nx'] < -.35)+(q['nx'] > .35)))
 def rangs(P, A_, R_, pas=6, n=22, R=50):
     """un toit pointu : des rangs de tuiles qui tournent autour de la pointe ; A_ : l'angle, R_ : la distance au centre ; n : combien de tuiles au bord"""

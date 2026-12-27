@@ -1,5 +1,7 @@
 # Le garde en uniforme (tenues a et b d'armure.py), puis des détails d'armure posés par-dessus : la tenue reste visible dessous, l'uniforme
-# dit donc toujours qui est garde. Les mêmes pièces vont sur n'importe quelle tenue. python3 scripts/dessin/garde.py -> art/patrons/garde.png
+# dit donc toujours qui est garde. Les mêmes pièces vont sur n'importe quelle tenue. python3 scripts/dessin/garde.py -> art/archives/patrons/garde.png
+import os, sys; sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]      # archivé : lit les scripts du dossier d'au-dessus
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -59,4 +61,4 @@ if __name__ == '__main__':
     im = im.convert('RGB').resize((W*Z, H*Z), 0); g = ImageDraw.Draw(im); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 22)
     for i, n in enumerate([c for c, _ in COL]+['tout, port', 'tout, mont.']): g.text(((G+i*CW+17)*Z, TI*Z//2), n, font=f, fill='#ffd84a', anchor='mm')
     for j, (n, _) in enumerate(lignes): g.text((G*Z//2, (TI+j*CH+20)*Z), n, font=f, fill='#ffd84a', anchor='mm')
-    im.save(os.path.join(L.D, 'garde.png')); print(im.size)
+    im.save(art_('garde.png')); print(im.size)

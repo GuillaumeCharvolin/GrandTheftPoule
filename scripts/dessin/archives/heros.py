@@ -2,6 +2,7 @@
 # Une grosse tête-masque, des yeux en lentilles, des épaules rondes détachées du torse, la taille fine, de petites jambes pointues.
 # On dessine la moitié gauche (la dernière lettre est l'axe) ; la droite est son reflet, un ton plus sombre.
 # python3 scripts/dessin/heros.py -> art/archives/planche-5-heros.png (taille réelle, à corriger)
+import os, sys; sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]      # archivé : lit les scripts du dossier d'au-dessus
 import sys; sys.dont_write_bytecode = True
 import os, re
 from PIL import Image

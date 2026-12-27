@@ -3,6 +3,7 @@
 # On dessine 5 vues (bas, bas-droite, droite, haut-droite, haut) ; les 3 de gauche sont leur reflet.
 # python3 scripts/dessin/heros8.py -> art/archives/planche-7-capitaine.png : une colonne par direction (S SE E NE N NO O SO),
 # trois lignes (arrêt, pas 1, pas 2) pour chacun : cheveux, cheveux et épée, casque, casque et épée
+import os, sys; sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]      # archivé : lit les scripts du dossier d'au-dessus
 import sys; sys.dont_write_bytecode = True
 import os
 from PIL import Image

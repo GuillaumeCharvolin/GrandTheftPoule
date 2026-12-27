@@ -1,6 +1,7 @@
-"""Les trois niveaux de sac (choisis et validés le 26/12), posés comme des volumes : 1 le sac, 2 le coffre ferré, 3 le grand coffre à tiroirs. python3 sacs.py -> art/patrons/sacs-marche.gif
+"""Les trois niveaux de sac (choisis et validés le 26/12), posés comme des volumes : 1 le sac, 2 le coffre ferré, 3 le grand coffre à tiroirs. python3 sacs.py -> art/gens/sacs-marche.gif
 Le fond de dos, le côté de profil, les DEUX de trois quarts arrière (décalés vers nous) ; le bras proche passe devant, le bras loin derrière ;
 de face, les bretelles ; de trois quarts avant, un bout du coffre dépasse derrière l'épaule. (La besace est abandonnée.)"""
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import os
 import lambda_ as L, protections as P, tenues8 as U
@@ -42,5 +43,5 @@ def anime():
         for j, (_, me, r, s) in enumerate(QUI):
             for k, d in enumerate(L.DIRS): im.alpha_composite(P.porte(me, r, d, 0, s, i, 'V1').crop((2, 2, 30, 40)), (GA+CW*k, TI+CH*j))
         f.append(P.ecrit(im, txt, Z).convert('RGB'))
-    pal = f[0].quantize(255, dither=0); g = [x.quantize(palette=pal, dither=0) for x in f]; g[0].save(os.path.join(L.D, 'sacs-marche.gif'), save_all=True, append_images=g[1:], duration=100, loop=0)
+    pal = f[0].quantize(255, dither=0); g = [x.quantize(palette=pal, dither=0) for x in f]; g[0].save(art_('sacs-marche.gif'), save_all=True, append_images=g[1:], duration=100, loop=0)
 if __name__ == '__main__': anime()

@@ -1,7 +1,8 @@
-"""Les tenues choisies dans les 8 directions, debout ou en marche : python3 tenues8.py -> art/patrons/tenues-1-rotations.png
+"""Les tenues choisies dans les 8 directions, debout ou en marche : python3 tenues8.py -> art/gens/tenues-1-rotations.png
 La face est celle de tenues.py, au pixel près. Le reste : une petite grille du torse par vue (8 rangées, X de -3 à 3, mêmes lettres que tenues.py) ;
 SE se déduit de la face, NE du dos ; les bras et les jambes suivent une règle par métier. La lumière est celle du corps.
 Les vues en reflet (NO, O, SO) sont écrites dans le même sens que NE, E, SE ; une clé à leur nom remplace ce qui n'est que d'un côté du corps."""
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import json, os
 from PIL import Image, ImageDraw, ImageFont
@@ -269,7 +270,7 @@ if __name__ == '__main__':                                # python3 tenues8.py [
     for me in metiers:                                    # la face doit rester la tenue validée
         x = next(x for x in gens if x['id'] == QUI[me]); k = I.dessin(x, tt[x['id']]); a, b = T.tenue(me, CHOIX[me], x['royaume'], k), habille(me, 0, x['royaume'], 'S', tete=k)
         print(me, tt[x['id']]['coupe'], 'pixels différents de face :', sum(c != d for c, d in zip(*(z.get_flattened_data() for z in (a, b)))))
-    if all(me in RETENUES for me in metiers): marche(os.path.join(L.D, f'tenues-{lot}-marche.gif'), [(me, RETENUES[me]) for me in metiers])
+    if all(me in RETENUES for me in metiers): marche(art_(f'tenues-{lot}-marche.gif'), [(me, RETENUES[me]) for me in metiers])
     else:
-        planche(os.path.join(L.D, f'tenues-{lot}-rotations.png'), metiers)
-        marche(os.path.join(L.D, f'tenues-{lot}-marche.gif'), [(me, RETENUES.get(me, 1)) for me in metiers])
+        planche(art_(f'tenues-{lot}-rotations.png'), metiers)
+        marche(art_(f'tenues-{lot}-marche.gif'), [(me, RETENUES.get(me, 1)) for me in metiers])

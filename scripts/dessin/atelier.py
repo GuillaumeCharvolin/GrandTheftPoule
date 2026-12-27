@@ -2,10 +2,11 @@
 Il fabrique toujours le même objet, l'outil à tout faire (`outils.py`, 'outil' : hache, pic et pointe), en bois, en pierre ou en fer ; c'est dans la main qu'il prend la forme du métier (l'épée du garde).
 Le geste : le manche dans l'étau, la tête posée dessus ; des petits coups de marteau qui l'enfoncent à peine, un grand élan, boum : elle descend d'un coup, la pointe du manche en sort, l'outil saute dans sa main, il le montre et le range (comme la cueillette). On voit toujours le manche entre l'étau et la tête.
 Rien n'est dessiné pour les gens : des images du corps qui existent, et le marteau de `outils.py`.
-`python3 scripts/dessin/atelier.py` → art/patrons/outilleur.gif, -2, -3 (les trois stades) ; `… atelier.py cycle` → outilleur.png et outil.png (l'icône de l'inventaire)"""
+`python3 scripts/dessin/atelier.py` → art/batiments/outilleur.gif, -2, -3 (les trois stades) ; `… atelier.py cycle` → outilleur.png et outil.png (l'icône de l'inventaire)"""
 import sys; sys.dont_write_bytecode = True
 import functools, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from salle import *
 import salle
 H_ = 340; PORTE = (196, 236); FEU = (216, 104); VENDEUR = ('outilleur', 'plaines', 'anselme_copeau')
@@ -92,7 +93,7 @@ def icones():
     for n, mot in enumerate(('vieux', 'bois', 'pierre', 'fer')):
         y = 16+n*h; T.append((26, y+14, mot, 30)); rect(d, 58, y, 94, y+36, N); rect(d, 59, y+1, 93, y+35, FONCE[4]); rect(d, 61, y+3, 93, y+35, FONCE[1]); rect(d, 61, y+3, 91, y+33, FONCE[3]); outil(im, 77, y+21, 'outil', n, 1)
         for k, f in enumerate(FORMES): D_ = dessin(f, n, 1, 0); Y = [q[1] for q in D_]; colle(im, g+k*l+11-(f in ('hache', 'faux', 'serpe', 'aiguille'))*2, y+18-(min(Y)+max(Y))//2, D_)
-    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, 'outil.png'))
+    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(art_('outil.png'))
 def cadre(k): (x, y), s, *_, dec = OUTILLEURS[k]; return lambda t: image((t-dec) % L_), x-42 if s > 0 else x-58, y-74
 if __name__ == '__main__': B.TAILLE = None; lance(      # validé avant que la taille dépende de l'âge : ses films ne changent pas
     'outilleur', image, lambda: (cycle(), icones()), cadre)

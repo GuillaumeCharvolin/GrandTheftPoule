@@ -1,8 +1,9 @@
 """Tout ce qui se met dans le sac, en icônes de 26 px (une case). Des formes rondes (boules, boudins, plaques), une lumière en haut à droite, cinq tons par matière, le contour noir : la même façon que le reste.
-La liste est celle décidée le 27/12 : pas d'épée (une arme est un outil), des brochettes aux montagnes, trois armures, trois sacs. python3 objets.py -> art/patrons/objets.png"""
+La liste est celle décidée le 27/12 : pas d'épée (une arme est un outil), des brochettes aux montagnes, trois armures, trois sacs. python3 objets.py -> art/ecrans/objets.png"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 import numpy as np
 from PIL import Image, ImageDraw
 import arbres as A, volumes as VO, meubles as M, rochers as R_
@@ -145,4 +146,4 @@ def planche():
     for j, (_, l) in enumerate(OBJETS):
         for i, (nom, f) in enumerate(l): im.alpha_composite(case(), (8+i*40, 8+j*42)); im.alpha_composite(f(), (10+i*40, 10+j*42))
     return im
-if __name__ == '__main__': a = planche(); a.resize((a.width*4, a.height*4), 0).convert('RGB').save(sys.argv[1] if len(sys.argv) > 1 else os.path.join(A.D, 'objets.png'))
+if __name__ == '__main__': a = planche(); a.resize((a.width*4, a.height*4), 0).convert('RGB').save(sys.argv[1] if len(sys.argv) > 1 else art_('objets.png'))

@@ -3,6 +3,7 @@
 # De ses petits persos (bandana, béret, casque) : la taille, les gros yeux noirs, le détail net sur le torse, le reflet blanc.
 # Un personnage = une tête + un corps + des jambes + un outil : tout se mélange. Une rangée de texte = une rangée de pixels, centrée.
 # python3 scripts/dessin/gens.py -> art/archives/planche-3-gens.png (taille réelle, à corriger)
+import os, sys; sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]      # archivé : lit les scripts du dossier d'au-dessus
 import sys; sys.dont_write_bytecode = True
 import os
 from PIL import Image

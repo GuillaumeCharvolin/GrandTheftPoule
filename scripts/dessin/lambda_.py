@@ -1,12 +1,12 @@
 # Le personnage lambda : plusieurs versions à comparer, 8 directions x 3 poses (debout, un pas, l'autre pas).
 # Chaque partie est une forme, posée de l'arrière vers l'avant avec son contour ; la lumière est calculée APRES le retournement :
-# elle vient toujours d'en haut à droite, dans les 8 directions. python3 scripts/dessin/lambda_.py -> art/patrons/lambda.png
+# elle vient toujours d'en haut à droite, dans les 8 directions. python3 scripts/dessin/lambda_.py -> art/archives/choix/lambda.png
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import os
 from math import sqrt, sin, cos, pi
 from PIL import Image
 from pieces import hx
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'patrons')
 W, H, CX, SOL = 32, 40, 16, 36
 NOIR = hx('000000')
 TONS = {k: [hx(c) for c in v.split()] for k, v in {'poil': '7a4420 54290f 321607', 'peau': 'ffb888 ffb888 e89a6c', 'main': 'ffb888 e89a6c a86440', 'habit': '4a86d8 2c5cac 1a3878', 'braies': 'b8a888 8e7e62 5e5040', 'botte': '7a4a24 54300f 341c08'}.items()}
@@ -306,7 +306,7 @@ def planche_rendus(m='1'):
 if __name__ == '__main__':
     im = Image.new('RGBA', (W*8, H*3*len(VERSIONS)))
     for j, v in enumerate(VERSIONS): im.alpha_composite(planche(v), (0, H*3*j))
-    im.save(os.path.join(D, 'lambda.png')); print(im.size)
+    im.save(art_('lambda.png')); print(im.size)
     im = Image.new('RGBA', (W*8, H*3*len(FINAL)))
     for j, v in enumerate(FINAL): im.alpha_composite(planche(v), (0, H*3*j))
-    im.save(os.path.join(D, 'lambda-final.png')); print(im.size)
+    im.save(art_('lambda-final.png')); print(im.size)

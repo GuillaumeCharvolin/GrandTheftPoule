@@ -3,6 +3,7 @@ python3 panneaux.py <dossier de l'île> [noms]"""
 import sys; sys.dont_write_bytecode = True
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 import numpy as np
 from ecran import *
 import meubles as MB
@@ -102,7 +103,7 @@ def pause(im):
         Y = y+22+i*25; c = i == 0; coins(d, x+14, Y, x+w-14, Y+20, N, 2); coins(d, x+15, Y+1, x+w-15, Y+19, BOIS_[3 if c else 1], 2); d.line((x+17, Y+1, x+w-17, Y+1), fill=BOIS_[4 if c else 2]); ecrit(im, x+w//2, Y+7, t, DORE if c else CLAIR, contour=N, ou='c')
     ecrit(im, x+w//2, y+h-20, 'ta partie : graine 4182', (196, 164, 120, 255), ou='c')
 def salle(nom, t, dx=0, dy=0):
-    im = Image.new('RGBA', (LARGE, HAUT), (10, 7, 12, 255)); g = Image.open(os.path.join(A.D, nom)); g.seek(min(t, getattr(g, 'n_frames', 1)-1)); q = g.convert('RGBA'); q = q.resize((q.width//2, q.height//2), 0); im.alpha_composite(q, (max(0, (LARGE-q.width)//2+dx), max(0, (HAUT-q.height)//2+dy))) if q.width <= LARGE and q.height <= HAUT else im.paste(q.crop(((q.width-LARGE)//2, (q.height-HAUT)//2, (q.width+LARGE)//2, (q.height+HAUT)//2)), (0, 0)); return im
+    im = Image.new('RGBA', (LARGE, HAUT), (10, 7, 12, 255)); g = Image.open(art_(nom)); g.seek(min(t, getattr(g, 'n_frames', 1)-1)); q = g.convert('RGBA'); q = q.resize((q.width//2, q.height//2), 0); im.alpha_composite(q, (max(0, (LARGE-q.width)//2+dx), max(0, (HAUT-q.height)//2+dy))) if q.width <= LARGE and q.height <= HAUT else im.paste(q.crop(((q.width-LARGE)//2, (q.height-HAUT)//2, (q.width+LARGE)//2, (q.height+HAUT)//2)), (0, 0)); return im
 def lieu_(dossier):
     """devant le moulin : à qui on parle, et le joueur, tournés l'un vers l'autre"""
     import ile as IL, vie as V

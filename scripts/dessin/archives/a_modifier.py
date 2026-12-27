@@ -1,5 +1,7 @@
 # La planche que l'utilisateur retouche : un pixel = un pixel, fond transparent, cases de 32 x 40, sans ombre au sol.
-# Ne jamais écraser sa version : elle va dans art/patrons/rendus/. python3 scripts/dessin/a_modifier.py -> art/patrons/garde-a-modifier.png
+# Ne jamais écraser sa version : elle va dans art/patrons/rendus/. python3 scripts/dessin/a_modifier.py -> art/archives/patrons/garde-a-modifier.png
+import os, sys; sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]      # archivé : lit les scripts du dossier d'au-dessus
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import os
 from PIL import Image
@@ -26,5 +28,5 @@ if __name__ == '__main__':
     for g in r:
         for c in g: im.paste(c, (x, 82, x+3, 86)); x += 3
         x += 1
-    print(im.size, x); p = os.path.join(L.D, 'garde-a-modifier.png'); im.save(p)
+    print(im.size, x); p = art_('garde-a-modifier.png'); im.save(p)
     f = Image.new('RGBA', im.size, hx('3a7a2c')); f.alpha_composite(im); f.convert('RGB').resize((im.width*8, im.height*8), 0).save(sys.argv[1]) if len(sys.argv) > 1 else None

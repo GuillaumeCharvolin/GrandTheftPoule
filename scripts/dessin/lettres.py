@@ -3,6 +3,7 @@ ecrit(im, x, y, texte, encre, contour=None, gras=False) : y est le haut des maju
 import sys; sys.dont_write_bytecode = True
 import os, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from PIL import Image
 # (la ligne où commence le dessin, puis ses rangées ; la ligne 0 est le haut d'une majuscule, la 6 est la ligne d'écriture)
 G = {}
@@ -55,4 +56,4 @@ if __name__ == '__main__':
     L = ['ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz œ', '0123456789 . , : ; ! ? ( ) [ ] + - × / % ° … « »', 'é è ê ë à â ù û ü î ï ô ö ç É È Ê À Ç Î Ô', "« Au nom du royaume, rends-toi ! » Tu achètes 3 pains (12 œufs d'or).", 'Le forgeron a goûté la brochette de mouton aux herbes : où est-ce déjà ?']
     im = Image.new('RGBA', (400, 14*len(L)+34), (240, 226, 192, 255))
     for i, l in enumerate(L): ecrit(im, 8, 10+14*i, l)
-    ecrit(im, 8, 10+14*len(L), 'Grand Theft Poule : la taverne des plaines', gras=True); im.resize((im.width*4, im.height*4), 0).save(sys.argv[1] if len(sys.argv) > 1 else 'art/patrons/lettres.png')
+    ecrit(im, 8, 10+14*len(L), 'Grand Theft Poule : la taverne des plaines', gras=True); im.resize((im.width*4, im.height*4), 0).save(sys.argv[1] if len(sys.argv) > 1 else art_('lettres.png'))

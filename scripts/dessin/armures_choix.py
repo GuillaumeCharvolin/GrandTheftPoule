@@ -1,5 +1,6 @@
 # Seize armures intermédiaires à choisir (lettre = matière, chiffre = modèle), posées sur la tenue du garde de l'utilisateur.
-# Chaque ligne : la rangée, puis 17 colonnes ('.' laisse voir la tenue). python3 scripts/dessin/armures_choix.py -> art/patrons/armures-choix.png
+# Chaque ligne : la rangée, puis 17 colonnes ('.' laisse voir la tenue). python3 scripts/dessin/armures_choix.py -> art/archives/choix/armures-choix.png
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -66,7 +67,7 @@ def planche(fichier, lignes, droite):
     for j, (q, n) in enumerate(droite): im.alpha_composite(L.ombre(q), (G+4*CW+1, j*CH-5)); T.append((G+4*CW+17, j*CH+37, n, 21, '#ffd84a'))
     im = im.convert('RGB').resize((W*Z, H*Z), 0); g = ImageDraw.Draw(im)
     for x, y, t, k, c in T: g.text((x*Z, y*Z), t, font=f(k), fill=c, anchor='mm', stroke_width=3, stroke_fill='black')
-    im.save(os.path.join(L.D, fichier)); print(im.size)
+    im.save(art_(fichier)); print(im.size)
 if __name__ == '__main__':
     N = lambda l, a=1: [f'{l}{k}' for k in range(a, a+4)]
     planche('armures-choix.png', [(m, N(l)) for l, m in zip('ABCD', ('Cuir', 'Bois', 'Laine', 'Pierre'))], [(A.sien('port'), 'sans'), (A.sien('port', True), 'fer (toi)')])

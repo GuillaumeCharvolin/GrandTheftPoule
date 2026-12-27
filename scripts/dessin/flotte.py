@@ -3,6 +3,7 @@ Une coque = un contour vu d'en haut (`contour`), tranché en étages (`tranche`)
 import sys; sys.dont_write_bytecode = True
 import functools, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from facades import *
 from volumes import NOIR
 import meubles as M, peche
@@ -167,4 +168,4 @@ def planche(noms, large=1100, marge=16):
     for r, h in zip(R, H): p0 = max(p for _, (_, p) in r); [out.alpha_composite(i, (x, y+p0-p)) for x, (i, p) in r]; y += h
     return out
 if __name__ == '__main__':
-    v = sys.argv[1:] or [os.path.join(A.D, 'facades-navires.png'), 'barque:1', 'barque:1:1', 'barque:1:2', 'voilier:2', 'voilier:2:1', 'taverne:1', 'taverne:2', 'taverne:3', 'herboristerie:1', 'herboristerie:2', 'herboristerie:3', 'capitainerie:1', 'capitainerie:2', 'capitainerie:3', 'palais:3']; a = planche(v[1:]); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(v[0])
+    v = sys.argv[1:] or [art_('facades-navires.png'), 'barque:1', 'barque:1:1', 'barque:1:2', 'voilier:2', 'voilier:2:1', 'taverne:1', 'taverne:2', 'taverne:3', 'herboristerie:1', 'herboristerie:2', 'herboristerie:3', 'capitainerie:1', 'capitainerie:2', 'capitainerie:3', 'palais:3']; a = planche(v[1:]); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(v[0])

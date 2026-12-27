@@ -2,6 +2,7 @@
 Où ça se pêche : quatre ombres de poissons sous un anneau d'écume. Ça revient en trois images : rien, une ombre seule (sans écume : on ne pêche pas), le banc et son écume. Pas de vagues : les animations de repos viendront avec « rendre le monde vivant ».
 Comme pour la faux : le corps est une image qui existe déjà, déplacée de quelques pixels et tournée ; la canne et le poisson sont des courbes recalculées à chaque pose.
 python3 peche.py -> peche.gif ; `cycle` -> peche.png"""
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 import numpy as np
@@ -259,7 +260,7 @@ def cycle():
         else: banc(o, x+PAS, y+3, k-5); a = x+PAS-l//2
         im.alpha_composite(o.crop((a, y-58, a+l, y-58+h)), (k % 4*l, k//4*h)); T.append((k % 4*l+l//2, k//4*h+2, nom, 24))
     d_ = ImageDraw.Draw(im); [d_.rectangle(b, fill=N) for b in ((l-1, 0, l, h*2), (2*l-1, 0, 2*l, h*2), (3*l-1, 0, 3*l, h*2), (0, h-1, l*4, h))]
-    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, 'peche.png'))
+    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(art_('peche.png'))
 if __name__ == '__main__' and 'cycle' in sys.argv: cycle()
 if __name__ == '__main__' and 'geste' in sys.argv:
     T = [int(q) for q in sys.argv[3].split(',')]; s = int(sys.argv[4]); w, h = 130, 84; W = Image.new('RGBA', (w*4, h*((len(T)+3)//4)))

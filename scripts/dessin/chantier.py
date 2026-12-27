@@ -4,6 +4,7 @@ python3 chantier.py -> parcelles.png (les étapes, dans les trois pays), chantie
 import sys; sys.dont_write_bytecode = True
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from facades import *
 from volumes import NOIR
 import village as VI, vie as V, atelier as AT, sols as SO, salle as SA, outils as O, bucheron as B, meubles as M
@@ -75,7 +76,7 @@ def planche():
     I = [[etape(k, pays=p, stade=s, var=0) for k in range(6)] for p, s in (('plaines', 1), ('montagnes', 2), ('port', 3))]; w, h = 152, 150; im = SO.pre(w*6, h*3)
     for j, r in enumerate(I):
         for i, (a, ox, oy) in enumerate(r): im.alpha_composite(a.crop(b := a.getbbox()), (w*i+w//2-ox+b[0], h*j+h-22-oy+b[1]))
-    im.resize((im.width*2, im.height*2), 0).convert('RGB').save(os.path.join(A.D, 'parcelles.png'))
+    im.resize((im.width*2, im.height*2), 0).convert('RGB').save(art_('parcelles.png'))
 if __name__ == '__main__':
     v = sys.argv[1:]
     if v[:1] == ['vue']: T = [int(q) for q in v[2].split(',')]; F = [film(t) for t in T]; w, h = F[0].size; W = Image.new('RGB', (w*3, h*((len(F)+2)//3))); [W.paste(f.convert('RGB'), (i % 3*w, i//3*h)) for i, f in enumerate(F)]; W.resize((W.width*2, W.height*2), 0).save(v[1])

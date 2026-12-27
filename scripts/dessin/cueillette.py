@@ -2,6 +2,7 @@
 Ce qui se cueille est en fleur. Repousse en trois images : coupée, des feuilles sans fleurs (on ne cueille pas), en fleur.
 Comme pour la faux : chaque feuille et chaque épi est une courbe recalculée ; le corps est une image qui existe déjà, déplacée de quelques pixels et tournée.
 python3 cueillette.py -> cueillette.gif ; `cycle` -> cueillette.png ; avec `lin` : le même geste sur le lin (lin.gif, lin.png)"""
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 import numpy as np
@@ -229,7 +230,7 @@ def cycle(p='ail'):
         elif k == 5: coupee(o, x, y, p)
         else: M.ombre(o, x, y+1, 10 if k == 6 else 14); dessine(o, x, y, touffe('jeune' if k == 6 else 'fleur', 0, 0, p))
         a = x-66 if k < 5 else x-l//2; im.alpha_composite(o.crop((a, y-68, a+l, y-68+h)), (k % 4*l, k//4*h)); T.append((k % 4*l+l//2, k//4*h+2, nom, 24))
-    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, {'ail': 'cueillette', 'lin': 'lin'}[p]+'.png'))
+    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(art_({'ail': 'cueillette', 'lin': 'lin'}[p]+'.png'))
 QUOI = 'lin' if 'lin' in sys.argv else 'ail'
 if __name__ == '__main__' and 'cycle' in sys.argv: cycle(QUOI)
 elif __name__ == '__main__' and 'geste' not in sys.argv: O.gif({'ail': 'cueillette.gif', 'lin': 'lin.gif'}[QUOI], film(3, QUOI), 50, 18)

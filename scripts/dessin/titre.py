@@ -68,4 +68,4 @@ OR_ = gam('fcc850')[0]
 if __name__ == '__main__':
     v = sys.argv[1:]; g = lambda a, k: a.resize((a.width*k, a.height*k), 0)
     if v[1:2] == ['vue']: I = [titre(scene(v[0], int(t))) for t in v[3].split(',')]; W = Image.new('RGB', (LARGE*2*min(2, len(I)), HAUT*2*((len(I)+1)//2))); [W.paste(g(a, 2).convert('RGB'), (k % 2*LARGE*2, k//2*HAUT*2)) for k, a in enumerate(I)]; W.save(v[2])
-    else: g(titre(scene(v[0], 62)), 3).convert('RGB').save(os.path.join(A.D, 'ecran-titre.png')); O.gif('titre.gif', [g(titre(scene(v[0], t)), 2) for t in range(VOL)], 50, 12)
+    else: g(titre(scene(v[0], 62)), 3).convert('RGB').save(art_('ecran-titre.png')); O.gif('titre.gif', [g(titre(scene(v[0], t)), 2) for t in range(VOL)], 50, 12)

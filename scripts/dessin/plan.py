@@ -2,6 +2,7 @@
     python3 scripts/dessin/plan.py              -> art/plan/ile.png, un détail par grand lieu, et le contrôle
     python3 scripts/dessin/plan.py vue <png> x0 y0 x1 y1 <pixels par unité>
 Les données sont ici, en unités de la carte (x vers l'est, y vers le sud, 1 unité = 20 cases, environ 11 m) ; elles sortent dans art/plan/ile.json. Le jeu ne lit rien de tout ça."""
+from base import ART, DONNEES, art_
 import sys, os, json, math, random, heapq, functools
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(__file__))
 import numpy as np
@@ -136,7 +137,7 @@ def bord(rue, x, w, bas=False):      # le bord nord d'une rue, sur la largeur d'
     d, p = RUE[rue]; L = [v for u, v in echantillon(p, .1) if abs(u-x) <= w/2]; return min(v for v in L if not bas or v > (min(L)+max(L))/2)-d
 # LA PLACE DU PLUS GRAND STADE (R, 27/12) : chaque stade ajoute une travée (maison : 1,2 puis 1,45 puis 1,7 de large, jamais plus profonde) ; partout la place du stade 3 est réservée,
 # et le contrôle la vérifie. Dessinée, une maison est à son stade d'aujourd'hui, sur sa place. Ateliers, tavernes, casernes, bergeries, navires : dessinés au stade 3. Un palais, la halle, une ruine, un camp n'ont pas de stade.
-MAXI = 1.7; STADES = {b_['nom'].replace('Maison ', '').split(' (dans')[0]: b_.get('stade', 1) for b_ in json.load(open('docs/donnees/cartes/carte.json'))['batiments'] if (b_.get('nom') or '')[:6] == 'Maison'}
+MAXI = 1.7; STADES = {b_['nom'].replace('Maison ', '').split(' (dans')[0]: b_.get('stade', 1) for b_ in json.load(open(DONNEES+'/cartes/carte.json'))['batiments'] if (b_.get('nom') or '')[:6] == 'Maison'}
 def rang(rue, ou, noms, sorte='maison', w=MAXI, h=.9, bas=False):      # des façades au nord d'une rue : elles en suivent la courbe, la porte donne dessus
     for t in noms.split(' ; '): n, x = t.split('@'); b(sorte, ('Maison ' if sorte == 'maison' else '')+n, float(x), bord(rue, float(x), w, bas)-h/2-.16, w, h, 's', ou)
 P, Q, M, G = 'plaines', 'port', 'montagnes', 'guilde'
@@ -846,17 +847,17 @@ def toutes_places_(e=20): C = Champ(10, 0, 111, 87, 20); C.pur = ~elargi((~C.eau
 VUES = {'ile': (10, 0, 111, 87, 20, 1), 'plaines': (72, 40, 110, 70, 40, 2), 'montagnes': (28, 1, 72, 25, 40, 2), 'port': (11, 48, 48, 77, 40, 2), 'comptoir': (44, 48, 65.5, 69.5, 52, 2), 'camps': (26, 22, 66, 48, 36, 2), 'foret': (34, 68, 76, 87, 40, 2), 'bois': (47, 33, 72, 50, 48, 2)}
 if __name__ == '__main__' and sys.argv[1:2] != ['controle']:
     S = toutes_places_()
-    if sys.argv[1:2] == ['embuscades']: planche_embuscades(S).save('art/plan/embuscades.png'); print('embuscades')
-    elif sys.argv[1:2] == ['cachettes']: planche_cachettes(S).save('art/plan/cachettes.png'); print('cachettes')
+    if sys.argv[1:2] == ['embuscades']: planche_embuscades(S).save(ART+'/plan/embuscades.png'); print('embuscades')
+    elif sys.argv[1:2] == ['cachettes']: planche_cachettes(S).save(ART+'/plan/cachettes.png'); print('cachettes')
     elif sys.argv[1:2] == ['vue']: dessine(*map(float, sys.argv[3:7]), int(sys.argv[7]), S=S).save(sys.argv[2])
     else:
         for n, (a, b_, c, d_, e, k) in VUES.items():
-            if not sys.argv[1:] or n in sys.argv[1:]: dessine(a, b_, c, d_, e, k, S=S).save(f'art/plan/{n}.png'); print(n)
+            if not sys.argv[1:] or n in sys.argv[1:]: dessine(a, b_, c, d_, e, k, S=S).save(ART+f'/plan/{n}.png'); print(n)
 def exporte(S):
     pt = lambda p: [list(q) for q in p]; z = lambda t, n, p: dict(type=t, nom=n, forme=pt(p))
     json.dump(dict(_lisez_moi="Le plan de la nouvelle île (v0.4), écrit par scripts/dessin/plan.py, dans les coordonnées de docs/donnees/cartes/carte.json. Le jeu ne le lit pas.", depart=[88.6, 73.4], contour=pt(COTE), ilot=pt(ILOT), digue=pt(MOLE), lacs=[dict(nom=n, forme=pt(p)) for n, p in LACS.items()], rivieres=[dict(nom=n, largeur=l, points=pt(p)) for n, (l, p) in RIV.items()],
         zones=[z('montagne', 'les Monts Brumeux', MONT)]+[z('foret', n, p) for _, n, p in FORETS]+[z('marais', 'le marais', MARAIS), z('prairie', 'le Pays de Dun', PATURE), z('ville', 'la ville des montagnes', VILLE), z('carriere', 'la carrière', CARRIERE)]+[z('prairie', 'les alpages', p) for p in PRES]+[z('plage', n, p) for n, p in PLAGES]+[z('champs', None, p) for p in CHAMPS],
         chemins=[dict(niveau={3: 'route', 2: 'chemin', 1: 'sentier'}[n], nom=nom, points=pt(p)) for n, nom, p in R], ponts=[dict(zip(('x', 'y', 'longueur', 'largeur', 'sens', 'nom'), q)) for q in PONTS], murailles=[dict(nom=n, points=pt(p), portes=pt(g), arches=pt(a)) for n, p, g, a in MURS], quais=pt(QUAIS), places=[dict(nom=n, x0=a, y0=b_, x1=c, y1=d) for n, a, b_, c, d in PLACES],
-        batiments=B, tours=pt(TOURS), objets=pt(OBJETS), barques=pt(BARQUES), embuscades=pt(EMBUSCADES), passerelles=pt(PASSERELLES), postes=pt(POSTES), ruisseaux=pt(RUISSEAUX), mares=pt(MARES), etages=[dict(nom=a, niveau=b_, hauteur=c, matiere=d, forme=pt(f)) for a, b_, c, d, _, f in ETAGES], passages=[dict(x=q['x'], y=q['y'], sorte='pente' if q['pente'] else 'escalier', chemin=q['nom'], de=q['de'], a=q['a']) for q in PASSAGES], marches=pt(FALAISES), haies=pt(HAIES), vallons=pt(VALLONS), recoltes={k: [list(q) for _, p in v for q in p] for k, v in S.items()}), open('art/plan/ile.json', 'w'), ensure_ascii=False, indent=0)
+        batiments=B, tours=pt(TOURS), objets=pt(OBJETS), barques=pt(BARQUES), embuscades=pt(EMBUSCADES), passerelles=pt(PASSERELLES), postes=pt(POSTES), ruisseaux=pt(RUISSEAUX), mares=pt(MARES), etages=[dict(nom=a, niveau=b_, hauteur=c, matiere=d, forme=pt(f)) for a, b_, c, d, _, f in ETAGES], passages=[dict(x=q['x'], y=q['y'], sorte='pente' if q['pente'] else 'escalier', chemin=q['nom'], de=q['de'], a=q['a']) for q in PASSAGES], marches=pt(FALAISES), haies=pt(HAIES), vallons=pt(VALLONS), recoltes={k: [list(q) for _, p in v for q in p] for k, v in S.items()}), open(ART+'/plan/ile.json', 'w'), ensure_ascii=False, indent=0)
 if __name__ == '__main__' and sys.argv[1:2] == ['controle']:
     S, E = controle(); exporte(S); print({k: [len(p) for _, p in v] for k, v in S.items()}); print(len(PASSAGES), 'passages :', sum(q['pente'] for q in PASSAGES), 'pentes,', sum(not q['pente'] for q in PASSAGES), 'escaliers ;', ', '.join(f"{q[0]} {sum(q[0] in k['sur'] for k in PASSAGES)}" for q in ETAGES)); print(len(E), 'défauts'); [print(' -', e) for e in E]

@@ -3,6 +3,7 @@ Un escalier et une pente sont des pièces à angle fixe (vers nous, de côté, o
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import RENDUS
 import numpy as np
 from PIL import Image
 import plan as PL, pave as PV, sols as SO, rochers as R_
@@ -96,7 +97,7 @@ def contour(s, f, F, haut):
 @functools.lru_cache(None)
 def son_herbe():
     """l'herbe qui déborde, dessinée par l'utilisateur (art/patrons/rendus/falaise.png) : coupée en touffes là où elle est courte, puis remise bout à bout au hasard ; 0 rien, 1 à 4 les tons de l'herbe, 5 la terre, 6 le trait, 7 la fente, 8 la roche à l'ombre"""
-    a = np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'patrons', 'rendus', 'falaise.png')).convert('RGB')).astype(int)[26:39]; C_ = {'1c4a14': 1, '2f6e24': 2, '3c822c': 3, '509a38': 4, '47692a': 5, '14320f': 6, '20222e': 7, '252834': 8}; L = np.vectorize(lambda r, g, b: C_.get('%02x%02x%02x' % (r, g, b), 0))(a[..., 0], a[..., 1], a[..., 2])
+    a = np.array(Image.open(os.path.join(RENDUS, 'falaise.png')).convert('RGB')).astype(int)[26:39]; C_ = {'1c4a14': 1, '2f6e24': 2, '3c822c': 3, '509a38': 4, '47692a': 5, '14320f': 6, '20222e': 7, '252834': 8}; L = np.vectorize(lambda r, g, b: C_.get('%02x%02x%02x' % (r, g, b), 0))(a[..., 0], a[..., 1], a[..., 2])
     for x in range(L.shape[1]):      # dessous, la roche est à lui : on ne garde que son ombre
         q = np.nonzero(np.isin(L[:, x], (1, 2, 3, 4, 5, 6)))[0].max(); n = q+1
         while n < L.shape[0] and L[n, x] in (7, 8) and n < q+5: L[n, x] = 8; n += 1

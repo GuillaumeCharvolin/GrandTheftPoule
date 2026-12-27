@@ -1,5 +1,6 @@
 """Le vieil outil (27/12) : chacun en a un, toujours le même ; il ne s'use plus, ne se vend pas et ne se vole pas. On le ressort quand le bon a cassé.
-python3 vieil_outil.py -> art/patrons/vieil-outil.png (les quatre outils de chaque métier qui récolte), vieil-outil.gif (le même arbre, trois haches)"""
+python3 vieil_outil.py -> art/gestes/vieil-outil.png (les quatre outils de chaque métier qui récolte), vieil-outil.gif (le même arbre, trois haches)"""
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import os
 import outils as O, arbres as A, bucheron as B, chute as C
@@ -12,7 +13,7 @@ def planche():
     for r, (p, nom) in enumerate(PALIERS):
         T.append((g//2, 12+h*r+30, nom, 24))
         for c, (me, ou, objet, _) in enumerate(METIERS): t = O.tient(me, ou, objet, 'E', p); im.alpha_composite(A.ombre(), (g+l*c+15, 12+h*r+46)); im.alpha_composite(t.crop((18, 4, 18+l, 4+h)), (g+l*c, 12+h*r))
-    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, 'vieil-outil.png'))
+    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(art_('vieil-outil.png'))
 def film():
     """le même chêne, le même geste : seul le nombre de coups change"""
     L = len(B.COUP); l = 190; larg = l*3; fond = A.herbe(larg, C.HAUT); F = []; n_max = max(COUPS.values()); total = 5+n_max*L+(C.BUCHES+18-C.DEBUT)

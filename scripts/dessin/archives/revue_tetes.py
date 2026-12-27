@@ -1,4 +1,6 @@
-"""La page de validation des têtes (art/patrons/revue-tetes.html) : textures, couleurs, accords, toute l'île. python3 revue.py"""
+"""La page de validation des têtes (art/gens/revue-tetes.html) : textures, couleurs, accords, toute l'île. python3 archives/revue_tetes.py"""
+import os, sys; sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]      # archivé : lit les scripts du dossier d'au-dessus
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import json, os, io, base64
 import rotations as R, tetes as T, accords as A, ile_tetes as I
@@ -42,5 +44,5 @@ def page():
     ordre = ['plaines', 'port', 'montagnes', 'hors']; NR = {'plaines': 'Les plaines', 'port': 'Le port', 'montagnes': 'Les montagnes', 'hors': 'Hors des royaumes'}
     D['ile'] = [dict(n=f'{NR[r]} : {l}', l=v) for (r, l), v in sorted(lieux.items(), key=lambda z: ordre.index(z[0][0]))]
     D['feuilles'] = [dict(u=f.url(), c=f.col, w=f.im.width, h=f.im.height) for f in F]
-    h = open(os.path.join(I.ICI, 'revue.html')).read().replace('__DONNEES__', json.dumps(D, ensure_ascii=False).replace('</', '<\\/')); p = os.path.join(R.L.D, 'revue-tetes.html'); open(p, 'w').write(h); print(p, len(h)//1024, 'Ko', [f.n for f in F])
+    h = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'revue_tetes.html')).read().replace('__DONNEES__', json.dumps(D, ensure_ascii=False).replace('</', '<\\/')); p = art_('revue-tetes.html'); open(p, 'w').write(h); print(p, len(h)//1024, 'Ko', [f.n for f in F])
 if __name__ == '__main__': page()

@@ -4,6 +4,7 @@ La vie du champ, sans contour noir parce qu'on marche dedans : du blé clairsem�
 Comme pour la hache : le corps est une image qui existe déjà, déplacée de quelques pixels ; ici il tourne avec la faux, par ses vues déjà dessinées.
 La version où la motte se nouait en gerbe : art/archives/moisson-gerbe.gif (le code : commit 7eb9edd).
 python3 moisson.py -> moisson.gif ; `cycle` -> moisson.png"""
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 import numpy as np
@@ -265,7 +266,7 @@ def cycle():
         if k < 5: etape(o, x, y, 1, (0, DEBUT+IMPACT+1, c, c+10, c+30)[k], n, ('fermier', 'plaines'))
         else: k > 5 and ombre(o, x, y, 13); dessine(o, x, y, motte(('jeune', 'mûr')[k-6])) if k > 5 else chaume(o, x, y)
         a = x-62 if k < 5 else x-l//2; im.alpha_composite(o.crop((a, y-66, a+l, y-66+h)), (k % 4*l, k//4*h)); T.append((k % 4*l+l//2, k//4*h+2, nom, 24))
-    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, 'moisson.png'))
+    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(art_('moisson.png'))
 if __name__ == '__main__' and len(sys.argv) == 1: O.gif('moisson.gif', film(), 50, 18)
 if __name__ == '__main__' and 'cycle' in sys.argv: cycle()
 if __name__ == '__main__' and 'geste' in sys.argv:

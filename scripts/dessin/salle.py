@@ -3,6 +3,7 @@ Un bâtiment = une `Salle`, ses meubles (`pose`), ce qui se dessine à la main p
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 import numpy as np
 from PIL import Image, ImageDraw
 import arbres as A, bucheron as B, moisson as MO, outils as O, rochers as R_, meubles as M
@@ -198,7 +199,7 @@ def planche(nom, rangs, mots, w=100, h=84, K=3):
     n = len(mots[0]) if isinstance(mots[0], list) else len(mots); im = Image.new('RGBA', (w*n, h*len(rangs)), FONCE[2]); T = []
     for j, (image, a, b) in enumerate(rangs):
         for i, (mot, t) in enumerate(mots[j] if isinstance(mots[0], list) else mots): im.alpha_composite(image(t).crop((a, b, a+w, b+h)), (i*w, j*h)); (j == 0 or isinstance(mots[0], list)) and T.append((i*w+w//2, j*h+2, mot, 24))
-    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, nom))
+    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(art_(nom))
 def lance(nom, image, cycle, cadre=None, autres={}, soir={}):
     """la ligne de commande d'un bâtiment : rien -> le film de chaque stade (nom.gif, nom-2.gif, nom-3.gif) ; `cycle` -> la planche du geste ; `vue <png> <t> <stade>` ; `geste <png> <k> <t,...>` : le geste du poste k, image par image ; `autres` : les films des autres royaumes, {nom: (stade, royaume)}, faits avec les stades, ou seuls par `autres`"""
     global NUIT
@@ -208,7 +209,7 @@ def lance(nom, image, cycle, cadre=None, autres={}, soir={}):
         if 'vue' in v: grand(image(int(v[3]), *soir[v[4]]), 3).convert('RGB').save(v[2])
         else:
             for n, a in soir.items():
-                if len(v) < 2 or n in v: grand(image(0, *a), 2).convert('RGB').save(f'art/patrons/{n}.png') if nom == 'maison' else O.gif(n+'.gif', [grand(image(t, *a), 2) for t in range(L_)], 50, 18)      # une maison endormie ne bouge pas : une image suffit
+                if len(v) < 2 or n in v: grand(image(0, *a), 2).convert('RGB').save(art_(f'{n}.png')) if nom == 'maison' else O.gif(n+'.gif', [grand(image(t, *a), 2) for t in range(L_)], 50, 18)      # une maison endormie ne bouge pas : une image suffit
         return
     if 'vue' in v: grand(image(int(v[2]), int((v+[1])[3])), 3).convert('RGB').save(v[1])
     elif 'geste' in v:

@@ -1,9 +1,10 @@
 """La souche et la chute des trois chênes qu'on coupe (1A, 1D, 1E). L'arbre est une donnée : à chaque image on tourne ses POINTS autour de l'entaille,
 puis on le redessine ; aucun pixel n'est tourné, et la lumière vient toujours d'en haut à droite, qu'il tombe à gauche ou à droite.
-`python3 scripts/dessin/chute.py` → art/patrons/chute.gif (et -lente), arbres-chenes.png"""
+`python3 scripts/dessin/chute.py` → art/gestes/chute.gif (et -lente), arbres-chenes.png"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from PIL import Image, ImageDraw
 import arbres as A, bucheron as B, outils
 from arbres import N, hx, gam, VERT, ECORCE, COUPES
@@ -151,6 +152,6 @@ def cycle():
         y = j*146
         for x, a, n in ((cols[0], image(c), f'{c}. debout'), (cols[1], etape(c, 1, NU-1), None), (cols[2], etape(c, 1, TOTAL-1), 'la souche')): im.alpha_composite(a, (max(0, x-X0), max(0, y)), (max(0, X0-x), 0, min(LARGE, 470-x+X0), 146)); n and textes.append((x, y+SOL+9, n, 18))
         textes.append((cols[1]+55, y+SOL+9, 'tombé', 18)); A.coller(im, A.quel('1C'), cols[3], y+SOL); textes.append((cols[3], y+SOL+9, 'le jeune (1C)', 18))
-    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, textes, K); im.convert('RGB').save(os.path.join(A.D, 'arbres-chenes.png'))
+    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, textes, K); im.convert('RGB').save(art_('arbres-chenes.png'))
 if __name__ == '__main__':
     F = film(); outils.gif('chute.gif', F, 50); outils.gif('chute-lente.gif', F[5+len(B.COUP)*2:BUCHES+30], 150); cycle()

@@ -1,5 +1,6 @@
 # La scène du château, hors du jeu : tous les rôles, avec leurs tenues, leurs protections et leurs sacs ; on s'y promène, en n'importe qui.
-# python3 scripts/dessin/scene_garde.py -> art/patrons/scene-gardes.html (un seul fichier, à ouvrir dans un navigateur)
+# python3 scripts/dessin/scene_garde.py -> art/gens/scene-gardes.html (un seul fichier, à ouvrir dans un navigateur)
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import json, os
 from multiprocessing import Pool
@@ -134,4 +135,4 @@ if(boite.children.length<2)""")
     R('gens.forEach(p=>flane(p,dt))', "vie(dt);{let m=30,n='';for(const p of gens){const e=Math.hypot(p.x-h.x,p.y-h.y);if(!p.z&&e<m){m=e;n=p.tt}}if(qui.textContent!=n)qui.textContent=n}"); R('[p,p.j*9+pose(p,p.va)]', '[p,1+(p.va?Math.floor(p.t*1000/q[2])%q[1]:-1)]')
     R('a[0].y-b[0].y', '(a[0].z||a[0].y)-(b[0].z||b[0].y)'); R('un=([p,l])=>g.drawImage(pl,p.d*FW,l*FH,FW,FH,Math.round(p.x)-AX,Math.round(p.y)-PI,FW,FH);', 'un=([p,l])=>{const x=Math.round(p.x)-AX,y=Math.round(p.y)-PI;if(p==h){if(h.im)g.drawImage(h.im,((h.m-1)*8+p.d)*FW,l*FH,FW,FH,x,y,FW,FH)}else g.drawImage(pl,(Math.floor(p.b/D.k)*8+p.d)*FW,(p.b%D.k*9+l)*FH,FW,FH,x,y,FW,FH)};'); R('o.p>file[i][0].y', 'o.p>(file[i][0].z||file[i][0].y)')
     for a, b in (('__AIDE__', "<br><kbd>T</kbd> : changer de rôle &nbsp; <kbd>R</kbd> : changer de royaume &nbsp; <kbd>1</kbd> à <kbd>7</kbd> : protections et sacs<br>Approche-toi de quelqu'un : son nom et son rôle s'affichent"), ('__D__', json.dumps(d)), ('__W__', str(L.W)), ('__H__', str(L.H)), ('__C__', str(L.CX)), ('__P__', str(L.SOL))): t = t.replace(a, b)
-    f = os.path.join(L.D, 'scene-gardes.html'); open(f, 'w').write(t); print('scene-gardes', len(t)//1024, 'Ko,', len(GENS), 'habitants,', len(J), 'personnages à jouer', pl.size)
+    f = art_('scene-gardes.html'); open(f, 'w').write(t); print('scene-gardes', len(t)//1024, 'Ko,', len(GENS), 'habitants,', len(J), 'personnages à jouer', pl.size)

@@ -1,8 +1,9 @@
 """Des coins de l'île, assemblés avec tout ce qui est dessiné : le sol (`sols.py`), les bâtiments (`village.py`, `flotte.py`), les arbres, les rochers, les gens. Pour juger l'ensemble, et l'échelle.
-Un `Lieu` : une carte de cases (`zone`, `trait`), puis ce qu'on y pose, du fond vers l'avant. python3 paysages.py [nom] [png] ; sans rien : tous, dans art/patrons/."""
+Un `Lieu` : une carte de cases (`zone`, `trait`), puis ce qu'on y pose, du fond vers l'avant. python3 paysages.py [nom] [png] ; sans rien : tous, dans art/."""
 import sys; sys.dont_write_bytecode = True
 import functools, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from vie import *
 from facades import *
 import sols as SO, village as VI, flotte as FL, moisson as MO, cueillette as CU, berger as BE, rochers as R_, vie as V, meubles as M, decor as DE
@@ -77,4 +78,4 @@ def foret():
 LIEUX = dict(plaines=plaines, montagnes=montagnes, port=port, foret=foret)
 if __name__ == '__main__':
     v = sys.argv[1:]
-    for n in ([v[0]] if v else LIEUX): a = LIEUX[n](); a.convert('RGB').resize((a.width*2, a.height*2), 0).save(v[1] if len(v) > 1 else os.path.join(A.D, f'paysage-{n}.png')); print(n, flush=True)
+    for n in ([v[0]] if v else LIEUX): a = LIEUX[n](); a.convert('RGB').resize((a.width*2, a.height*2), 0).save(v[1] if len(v) > 1 else art_(f'paysage-{n}.png')); print(n, flush=True)

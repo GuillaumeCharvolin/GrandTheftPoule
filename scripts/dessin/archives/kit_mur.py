@@ -1,4 +1,5 @@
 """Les petites pièces communes aux murailles : la toile, le toit en cône, la bannière, l'ombre au sol. (Le mur beige d'origine a été refusé le 27/12 : la muraille est dans `fort.py`.)"""
+import os, sys; sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]      # archivé : lit les scripts du dossier d'au-dessus
 import sys; sys.dont_write_bytecode = True
 import os, random, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

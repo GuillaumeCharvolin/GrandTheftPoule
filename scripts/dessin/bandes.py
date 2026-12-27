@@ -1,5 +1,6 @@
 """Les trois bandes de bandits (choisi, 26/12 : B, ce qu'elles portent sur les épaules, pris là où elles vivent) ; la même couleur au pantalon.
-python3 bandes.py -> art/patrons/bandes.png et bandes-marche.gif"""
+python3 bandes.py -> art/gens/bandes.png et bandes-marche.gif"""
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import os
 import tenues as T, tenues8 as U, ile_tetes as I, rotations as R, lambda_ as L
@@ -38,7 +39,7 @@ def planche():
         txt.append((GA/2, TI+CH*(j+.5), NOMS[b].replace(' ', '\n', 1)+'\n'+('chef' if me != 'bandit' else 'bandit'), 18, '#ffffff'))
         for k, d in enumerate(L.DIRS): im.alpha_composite(bandit(i, me, b, d).crop((4, 2, 28, 38)), (GA+CW*k, TI+CH*j))
         if j % 2: g.rectangle((GA, TI+CH*(j+1)-1, im.width, TI+CH*(j+1)-1), fill=hx('5a8a3c'))
-    im = ecrit(im, txt, 6); im.save(os.path.join(L.D, 'bandes.png')); print(im.size)
+    im = ecrit(im, txt, 6); im.save(art_('bandes.png')); print(im.size)
 def anime():
     CW, CH, Z, f = 26, 37, 6, []
     for i in range(8):
@@ -46,5 +47,5 @@ def anime():
         for j, (b, me, h) in enumerate(lignes()):
             for d, dd in enumerate(L.DIRS): im.alpha_composite(bandit(h, me, b, dd, i, 'V1').crop((3, 3, 29, 39)), (CW*d, CH*j))
         f.append(im.convert('RGB').resize((im.width*Z, im.height*Z), 0))
-    pal = f[0].quantize(255, dither=0); f = [x.quantize(palette=pal, dither=0) for x in f]; f[0].save(os.path.join(L.D, 'bandes-marche.gif'), save_all=True, append_images=f[1:], duration=80, loop=0)
+    pal = f[0].quantize(255, dither=0); f = [x.quantize(palette=pal, dither=0) for x in f]; f[0].save(art_('bandes-marche.gif'), save_all=True, append_images=f[1:], duration=80, loop=0)
 if __name__ == '__main__': planche(); anime()

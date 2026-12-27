@@ -1,10 +1,11 @@
 """Le coup de pioche : on tape X fois (le jeu dira combien), les veines s'ouvrent de l'entaille au plus loin, et au dernier coup la bosse dégringole, chaque pierre à son tour.
 Le carrier fait le coup de hache tel quel (`bucheron.py`), rien n'est dessiné pour lui. La bosse est un assemblage de vraies pierres (`rochers.py`) : ce qui tombe est ce qu'on voyait. Une pierre glisse,
 bascule, tombe et s'arrête à plat, redessinée en volume à chaque image, en aplats et en traits nets (rien ne grouille) ; la poussière sort de dessous, derrière les pierres, et ne cache jamais rien.
-`python3 scripts/dessin/carrier.py` → art/patrons/coup-de-pioche.gif ; `… carrier.py lent` → coup-de-pioche-lent.gif ; `… carrier.py cycle` → rochers-morceaux.png ; `… carrier.py verifie` : aucune pierre n'entre dans une autre"""
+`python3 scripts/dessin/carrier.py` → art/gestes/coup-de-pioche.gif ; `… carrier.py lent` → coup-de-pioche-lent.gif ; `… carrier.py cycle` → rochers-morceaux.png ; `… carrier.py verifie` : aucune pierre n'entre dans une autre"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 import numpy as np
 from PIL import Image, ImageDraw
 import arbres as A, bucheron as B, outils, rochers as R
@@ -114,7 +115,7 @@ def cycle():
             if i == 5: r, (a, q) = hote(n); o.alpha_composite(r, (200-TAILLE[2], 180-TAILLE[3])); R.poser_bosse(o, 200+a, 180+q, g, s, 'revient')
             else: etape(o, n, 200, 180, (0, c[1]+12, c[-1]+16, c[-1]+REPOS-4, duree(n), 0, 0)[i], qui=i < 4)
             X, Y = 200-x, 180-y; im.alpha_composite(o.crop((X+i*l, Y+n*h, X+i*l+l, Y+n*h+h)), (i*l, n*h))
-    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, 'rochers-morceaux.png'))
+    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(art_('rochers-morceaux.png'))
 if __name__ == '__main__':
     if 'cycle' in sys.argv: cycle()
     elif 'verifie' in sys.argv: print('au pire, une pierre entre dans une autre de (pixels), pendant (images) :', {f: verifie(f) for f in range(len(R.FORMES))})

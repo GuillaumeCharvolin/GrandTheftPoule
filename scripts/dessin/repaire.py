@@ -5,6 +5,7 @@ python3 repaire.py -> repaire-foret.gif, repaire-massif.gif, repaire-lac.gif, te
 import sys; sys.dont_write_bytecode = True
 import functools, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from salle import *
 import gestes as G, navire as V, grotte as GR, taverne as TA
 BRUN = gam('2a1c10 5a4024 8a6a3c b8945c e0c48c')
@@ -46,4 +47,4 @@ def image(t, b='foret'):
 if __name__ == '__main__':
     v = sys.argv[1:]; grand = lambda a, k: a.resize((a.width*k, a.height*k), 0)
     if 'vue' in v: grand(tente().image([]) if v[2] == 'tente' else image(40, v[2]), 3 if v[2] == 'tente' else 2).convert('RGB').save(v[1])
-    else: [grand(image(40, b), 2).save(O.os.path.join('art/patrons', f'repaire-{b}.png')) for b in BANDES]; grand(tente().image([]), 3).save('art/patrons/tente.png')
+    else: [grand(image(40, b), 2).save(art_(f'repaire-{b}.png')) for b in BANDES]; grand(tente().image([]), 3).save(art_('tente.png'))

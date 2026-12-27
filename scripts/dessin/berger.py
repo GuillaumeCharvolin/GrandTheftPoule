@@ -2,6 +2,7 @@
 Ni sang ni mise à mort. Un mouton adulte s'attrape, un agneau non. Retour en trois images : rien, un agneau, le mouton.
 Le mouton est un volume recalculé à chaque pose (des boules de laine, un cou, une tête, quatre pattes), jamais une image tournée ; le berger est un corps qui existe déjà, déplacé de quelques pixels.
 python3 berger.py -> berger.gif ; `cycle` -> berger.png"""
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 import numpy as np
@@ -198,7 +199,7 @@ def cycle():
         elif k == 5: vide(o, x, y)
         else: M.ombre(o, x, y+1, 8 if k == 6 else 12); dessine(o, x, y, mouton(-1, 'debout', PETIT if k == 6 else GRAND))
         a = x-70 if k < 5 else x-l//2; im.alpha_composite(o.crop((a, y-68, a+l, y-68+h)), (k % 4*l, k//4*h)); T.append((k % 4*l+l//2, k//4*h+2, nom, 24))
-    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, 'berger.png'))
+    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(art_('berger.png'))
 if __name__ == '__main__' and 'geste' in sys.argv:      # pour vérifier : geste <png> <images séparées par des virgules> <côté>
     L = [int(v) for v in sys.argv[3].split(',')]; s_ = int(sys.argv[4]); l, h = 96, 70; im = A.herbe(l*6, h*((len(L)+5)//6))
     for k, t in enumerate(L):

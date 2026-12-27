@@ -1,4 +1,6 @@
-"""Des styles de muraille à choisir : le même bout de mur et la même tour, six façons de bâtir. python3 kit_styles.py → art/kit/styles-mur.png"""
+"""Des styles de muraille à choisir : le même bout de mur et la même tour, six façons de bâtir. python3 kit_styles.py → art/archives/styles/styles-mur.png"""
+import os, sys; sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]      # archivé : lit les scripts du dossier d'au-dessus
+from base import ART
 import sys; sys.dont_write_bytecode = True
 import os, random, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

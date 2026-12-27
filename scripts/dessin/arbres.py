@@ -1,11 +1,11 @@
 """Les arbres de l'île, dessinés à la taille du PNJ de base (28 px). La lumière vient d'en haut à droite.
 Un arbre = un tronc et ses branches (`bois`), puis des touffes posées du fond vers l'avant (`touffe`) ; une touffe est faite de feuilles, et c'est
-la feuille entière qui est claire ou sombre : le bord d'un ton suit donc les feuilles. `python3 scripts/dessin/arbres.py` → art/patrons/arbres-1.png à -5 (les variantes) et arbres-zones.png"""
+la feuille entière qui est claire ou sombre : le bord d'un ton suit donc les feuilles. `python3 scripts/dessin/arbres.py` → art/nature/arbres-1.png à -5 (les variantes) et arbres-zones.png"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from PIL import Image, ImageDraw
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'patrons')
 hx = lambda s, a=255: tuple(int(s[i:i+2], 16) for i in (0, 2, 4))+(a,)
 gam = lambda s: [hx(c) for c in s.split()]
 N = (0, 0, 0, 255); W, H, CX, SOL = 112, 128, 56, 116
@@ -622,7 +622,7 @@ def planches():
                 if not f: continue      # refusé : la case reste vide, les autres gardent leur lettre
                 x = i*pas+50; c = f'{p*2+r+1}{"ABCDEF"[i]}'; coller(im, quel(c), x, y); k = n.rfind(' ', 0, 20); textes.append((x+2, y+9, f'{c}. {n}' if len(n) < 21 else f'{c}. {n[:k]}\n{n[k+1:]}', 17))
         im.alpha_composite(ombre(), (L_-20, 132)); im.alpha_composite(lui, (L_-53, 82))
-        im = im.resize((L_*K, H_*K), 0); ecrit(im, textes, K); im.convert('RGB').save(os.path.join(D, f'arbres-{p+1}.png'))
+        im = im.resize((L_*K, H_*K), 0); ecrit(im, textes, K); im.convert('RGB').save(art_(f'arbres-{p+1}.png'))
 
 def zones():
     """huit coins de l'île, avec les arbres qu'on y verrait"""
@@ -639,7 +639,7 @@ def zones():
             if g: c.alpha_composite(ombre(), (x-9, y-4)); c.alpha_composite(a, (x-42, y-54))
             else: coller(c, a, x, y)
         im.alpha_composite(c, (X, Y))
-    im = im.resize((im.width*K, im.height*K), 0); ecrit(im, textes, K); im.convert('RGB').save(os.path.join(D, 'arbres-zones.png'))
+    im = im.resize((im.width*K, im.height*K), 0); ecrit(im, textes, K); im.convert('RGB').save(art_('arbres-zones.png'))
 
 def ombre(): o = Image.new('RGBA', (18, 8)); ImageDraw.Draw(o).polygon([(3, 0), (14, 0), (17, 3), (17, 4), (14, 7), (3, 7), (0, 4), (0, 3)], fill=(0, 0, 0, 120)); return o
 def herbe(w, h, t=('2e6a22', '3c822c', '245718'), g=5):

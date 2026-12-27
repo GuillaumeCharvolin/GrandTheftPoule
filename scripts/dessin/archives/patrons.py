@@ -2,7 +2,9 @@
 # Chaque planche existe en trois versions, exactement superposables : vide, brouillon (mes dessins dans les mêmes cases), guide (agrandi, avec les noms).
 # Ses planches rendues vont dans art/patrons/rendus/ sous le même nom (1-gens.png...). La scène prend sa case si elle est remplie, sinon mon brouillon.
 # Tout ce qui est hors des cases est ignoré ; les ombres au sol sont posées par le script.
-# python3 scripts/dessin/patrons.py -> art/patrons/*.png et art/patrons/scene.png
+# python3 scripts/dessin/patrons.py -> art/patrons/*.png et art/archives/patrons/scene.png
+import os, sys; sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]      # archivé : lit les scripts du dossier d'au-dessus
+from base import RENDUS, art_
 import sys; sys.dont_write_bytecode = True
 import os, random
 from PIL import Image, ImageDraw, ImageFont
@@ -10,7 +12,6 @@ from pieces import hx, N, coupe
 import archi, batir, ville, heros8, humains, capitaines
 try: import siens                       # déclinés de son garde, une fois sa planche rendue
 except FileNotFoundError: siens = None
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'patrons')
 G, G2 = hx('4fb8ff'), hx('ffb000')      # les repères : cadre et sol, trait du cou
 
 def net(im):
@@ -125,7 +126,7 @@ def lire():
     """les dessins de la scène : la case rendue si elle est remplie, sinon le brouillon ; et la liste de ce qui vient de lui"""
     s, faits = {}, []
     for nom in PLANCHES:
-        p = os.path.join(D, 'rendus', nom+'.png'); r = Image.open(p).convert('RGBA') if os.path.exists(p) else None; c, taille = cases(nom)
+        p = os.path.join(RENDUS, nom+'.png'); r = Image.open(p).convert('RGBA') if os.path.exists(p) else None; c, taille = cases(nom)
         if r and r.size != taille:
             q = r.width/taille[0]; assert q == int(q) and r.height == taille[1]*q, f'{nom} : {r.size} au lieu de {taille}'; r = r.resize(taille, 0)
         for _, (clef, _, w, h, _, f, _, _), x, y in c:
@@ -174,8 +175,8 @@ def scene(s):
     return im
 
 if __name__ == '__main__':
-    os.makedirs(os.path.join(D, 'rendus'), exist_ok=True)
+    os.makedirs(art_('rendus'), exist_ok=True)
     for n in PLANCHES:
-        for suffixe, i in (('vide', planche(n, False)), ('brouillon', planche(n, True)), ('guide', guide(n))): i.save(os.path.join(D, f'{n}-{suffixe}.png'))
+        for suffixe, i in (('vide', planche(n, False)), ('brouillon', planche(n, True)), ('guide', guide(n))): i.save(art_(f'{n}-{suffixe}.png'))
         print(n, i.size, cases(n)[1])
-    s, faits = lire(); scene(s).save(os.path.join(D, 'scene.png')); print('cases dessinées par lui :', faits or 'aucune')
+    s, faits = lire(); scene(s).save(art_('scene.png')); print('cases dessinées par lui :', faits or 'aucune')

@@ -1,5 +1,5 @@
 # Les têtes, de face, à choisir : le même visage et les mêmes yeux que la tête validée, dessous ; une coupe, une barbe, un accessoire, par-dessus.
-# Tout se combine et se recolore. python3 scripts/dessin/tetes.py -> art/patrons/tetes-choix-2.png (la première planche, tetes-choix.png, reste pour ses numéros)
+# Tout se combine et se recolore. python3 scripts/dessin/tetes.py -> art/archives/choix/tetes-choix-2.png (la première planche, tetes-choix.png, reste pour ses numéros)
 # H M D cheveux (clair, moyen, sombre ; la lumière vient d'en haut à droite) ; p s peau ; A a accent ; G g or ; L l cuir ; W x linge ; F fleur ; r cicatrice ; K noir ; . on garde le dessous
 import sys; sys.dont_write_bytecode = True
 import os

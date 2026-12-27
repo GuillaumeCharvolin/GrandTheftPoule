@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Revue des pièces communes</title>
-<meta name="claude:search" content="Page de relecture de onze dessins en pixel art d'un jeu médiéval vu de dessus : routes, murailles, ponts, parois, montagne, forêt, pontons et barques. On regarde un dessin à la fois, on zoome, on touche l'endroit qui ne va pas pour y poser un point et une note, puis on dit « ça va » ou « à revoir ». Fond vert sombre, grandes images, boutons dorés ; un outil d'annotation d'images.">
+<html lang="fr"><head><meta charset="utf-8"><title>__TITRE__</title>
+<meta name="claude:search" content="Page de relecture de dessins en pixel art d'un jeu médiéval vu de dessus. On regarde un dessin à la fois, on zoome, on touche l'endroit qui ne va pas pour y poser un point et une note, puis on dit « ça va » ou « à revoir ». Fond vert sombre, grandes images, boutons dorés ; un outil d'annotation d'images.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Nunito+Sans:wght@400;700&display=swap">
 <style>
@@ -51,7 +51,7 @@ textarea{display:block;width:100%;font:inherit;background:var(--nuit);color:var(
 [hidden]{display:none!important}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:12px}nav button{width:88px}.zoom p{flex-basis:100%}nav img{height:42px}}
 </style></head><body>
-<header><h1>Revue des pièces communes</h1><span id="etat" role="status"></span></header>
+<header><h1>__TITRE__</h1><span id="etat" role="status"></span></header>
 <nav id="nav" aria-label="Les dessins"></nav>
 <main id="page">
 <div><div id="vue" tabindex="0"><div id="scene"><img id="img" alt=""></div></div>
@@ -67,19 +67,8 @@ textarea{display:block;width:100%;font:inherit;background:var(--nuit);color:var(
 <button id="fini" class="or">J'ai fini</button><p id="merci" role="status" hidden></p>
 <label for="texte">Le même avis en texte, au cas où</label><textarea id="texte" rows="8" readonly></textarea><div class="pas"><button id="copie">Copier le texte</button></div></section>
 <script>{
-const V=[
-{k:'routes',n:'Les trois routes',g:"Les trois versions, avec les petits bois refaits : bûches, souches, piquets, clôtures, branches.",s:"Repris : tout le bois du bord du sentier a l'écorce de tes arbres ; plus de fer sur la route ; le sentier entre dans le chemin sans ombre."},
-{k:'lac-pontons',n:'Les barques du lac',g:"Seul le pied des roseaux a changé.",s:"Repris d'après ton dessin : chaque tige s'arrête à sa hauteur, avec une ombre au pied ; le filet de pêche est enlevé."},
-{k:'port-barques',n:'Les barques du port',g:"Tu ne l'avais pas encore vu : les barques avec le pavillon du port.",s:"Depuis ta dernière visite : le pied des roseaux."},
-{k:'remparts',n:'La muraille',g:"Tu ne l'avais pas encore vue. Regarde les tours, les créneaux, la porte et la cour.",s:"Rien de neuf sur les murs : j'attends ton avis avant d'y mettre ta lumière de blocs."},
-{k:'guilde-porte-sud',n:'La porte de la guilde',g:"Regarde la vasque, le pilier et la pente.",s:"Repris : une nouvelle vasque de fer avec un tas de braises du four, sans flamme, copiée quatre fois ; la pente est faite de longues dalles basses, avec ta lumière ; l'herbe du bord vient de ton dessin."},
-{k:'montagnes-ponts',n:'Le pont des montagnes',g:"Regarde l'escalier à droite, le bord de l'herbe et les quatre piliers du pont.",s:"Repris d'après tes dessins : les marches et leurs blocs, l'herbe irrégulière sur la roche à l'ombre, plus de mousse sur la paroi. Les piliers sont juste au bout du pont."},
-{k:'pont-du-port',n:'Le pont du port',g:"Tu l'avais mis à revoir sans note : clique sur ce qui te gêne.",s:"Repris : les poteaux de la barrière, un seul piquet d'écorce copié partout."},
-{k:'pont-de-corde',n:'Le pont de corde',g:"Regarde les bouts du pont et les poteaux.",s:"Repris : la route bute contre une grosse poutre ; les poteaux sont le même piquet, copié."},
-{k:'parois',n:'Les parois',g:"Quatre matières : roche, terre, sable, pierre taillée. Regarde surtout la pierre taillée et les marches de terre.",s:"Repris : chaque pierre taillée a son coin de jour et son coin d'ombre, comme tes blocs ; les marches de terre sont tenues par de vrais rondins ; l'herbe du bord vient de ton dessin."},
-{k:'montagne',n:'La montagne',g:"Est-elle encore trop chargée ? Les bords restent fermés exprès : la ville n'a que deux entrées.",s:"Repris : un creux d'herbe et des sapins au milieu, plus de racines, la mousse reste sur son bloc, et les taches de lumière carrées du bord ont laissé la place à ton herbe."},
-{k:'foret-noire',n:'La Forêt noire',g:"Regarde les marches, le bord de terre et la cascade.",s:"Repris : les marches en rondins, l'herbe du bord, un rocher de chaque côté de la cascade."}];
-const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},CLE='revue-pieces-4',DEPUIS=1798402838402; // les avis d'avant portaient sur les anciens dessins
+const V=__DESSINS__;
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},CLE='__CLE__',DEPUIS=__DEPUIS__; // les avis d'avant portaient sur les anciens dessins
 
 let E={},i=0,z=0,db=null,lu=false,vif=-1,agi=false;addEventListener('pointerdown',()=>{agi=true},true);const attente=new Set(),enCours=new Set();
 const vide=()=>({etat:'',note:'',points:[],t:0}),de=k=>E[k]||(E[k]=vide());
@@ -98,13 +87,14 @@ V.forEach((v,j)=>{const b=el('button');const m=el('img');m.src=v.k+'.png';m.alt=
 function onglets(){[...$('nav').children].forEach((b,j)=>{b.setAttribute('aria-current',j===i);b.className=V[j]?(E[V[j].k]?.etat||(E[V[j].k]?.points.length||E[V[j].k]?.note.trim()?'non':'')):''})}
 // ─── l'image
 const im=$('img'),vue=$('vue'),scene=$('scene');
-function taille(cx,cy){if(!im.naturalWidth)return;const W=im.naturalWidth,H=im.naturalHeight,l=vue.clientWidth,max=Math.max(260,innerHeight*.68),f=Math.min(l/W,max/H),e=z||f;
+function taille(cx,cy){if(!im.naturalWidth)return;const W=im.naturalWidth,H=im.naturalHeight,l=vue.clientWidth,max=Math.max(260,innerHeight*.8),q=devicePixelRatio||1,f0=Math.min(l/W,max/H),f=f0*q>=1?Math.floor(f0*q)/q:f0,e=z?Math.max(1,Math.round(z*q))/q:f; // un pixel du dessin = un nombre entier de pixels de l'écran, sinon un trait sur deux paraît doublé
+
 const a=cx??(vue.scrollLeft+l/2)/(scene.offsetWidth||1),b=cy??(vue.scrollTop+vue.clientHeight/2)/(scene.offsetHeight||1);
-vue.style.height=Math.round(Math.min(max,H*Math.max(e,f)))+4+'px';scene.style.width=Math.floor(W*e)+'px';scene.style.height=Math.floor(H*e)+'px';im.style.imageRendering=e>=1?'pixelated':'auto';
+vue.style.height=Math.round(Math.min(max,H*Math.max(e,f)))+4+'px';scene.style.width=W*e+'px';scene.style.height=H*e+'px';im.style.imageRendering=e*q>=1?'pixelated':'auto';
 if(z){vue.scrollLeft=a*scene.offsetWidth-vue.clientWidth/2;vue.scrollTop=b*scene.offsetHeight-vue.clientHeight/2}
 [0,1,2].forEach(k=>$('z'+k).setAttribute('aria-pressed',k===z))}
 [0,1,2].forEach(k=>$('z'+k).onclick=()=>{const p=de(V[i].k).points[vif];z=k;taille(p?.x/im.naturalWidth||undefined,p?.y/im.naturalHeight||undefined)});
-im.onload=()=>{taille(.5,.5);points()};
+im.onload=()=>{if(!V[i])return;z=Math.min(vue.clientWidth/im.naturalWidth,innerHeight*.8/im.naturalHeight)*(devicePixelRatio||1)<1?1:0;taille(.5,0);points()};
 let tire=null,bouge=false;
 vue.onpointerdown=e=>{bouge=false;if(e.pointerType==='mouse'&&e.button===0)tire=[e.clientX,e.clientY,vue.scrollLeft,vue.scrollTop]};
 addEventListener('pointermove',e=>{if(!tire)return;const x=e.clientX-tire[0],y=e.clientY-tire[1];if(Math.abs(x)+Math.abs(y)>5){bouge=true;vue.classList.add('tire')}if(bouge){vue.scrollLeft=tire[2]-x;vue.scrollTop=tire[3]-y}});
@@ -127,7 +117,7 @@ addEventListener('keydown',e=>{if(/TEXTAREA/.test(e.target.tagName)||e.target===
 addEventListener('resize',()=>{if(i<V.length)taille()});
 // ─── la fin : toutes les notes partent, quel que soit le bouton choisi
 const mot=d=>d?.etat==='ok'?'ça va':d?.etat==='non'||d?.points.length||d?.note.trim()?'à revoir':'pas encore vu';
-function texte(){const l=['Revue des pièces communes'];for(const v of V){const d=E[v.k];l.push(v.n+' : '+mot(d));if(d?.note.trim())l.push('  - '+d.note.trim());d?.points.forEach((p,n)=>l.push('  - point '+(n+1)+' ('+p.x+', '+p.y+') : '+(p.note.trim()||'sans note')))}if(E.fin?.note.trim())l.push('En général : '+E.fin.note.trim());return l.join('\n')}
+function texte(){const l=['__TITRE__'];for(const v of V){const d=E[v.k];l.push(v.n+' : '+mot(d));if(d?.note.trim())l.push('  - '+d.note.trim());d?.points.forEach((p,n)=>l.push('  - point '+(n+1)+' ('+p.x+', '+p.y+') : '+(p.note.trim()||'sans note')))}if(E.fin?.note.trim())l.push('En général : '+E.fin.note.trim());return l.join('\n')}
 function bilan(){$('liste').replaceChildren(...V.map((v,j)=>{const d=E[v.k],n=(d?.points.length||0)+(d?.note.trim()?1:0),l=el('li'),b=el('button','',v.n);b.onclick=()=>va(j);l.append(b,el('span','',mot(d)+(n?', '+n+' remarque'+(n>1?'s':''):'')));return l}));$('tout').value=de('fin').note;$('texte').value=texte();$('merci').hidden=!E.fin?.fini}
 $('tout').oninput=()=>{de('fin').note=$('tout').value;change('fin');$('texte').value=texte()};
 $('fini').onclick=()=>{de('fin').fini=true;change('fin',1);$('merci').textContent=db?'Merci ! Retourne dans la conversation et écris « c\'est fait » : je lis ton avis ici.':'L\'enregistrement ne marche pas ici : copie le texte ci-dessous et colle-le dans la conversation.';$('merci').hidden=false};

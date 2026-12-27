@@ -4,6 +4,7 @@ Ce sur quoi on marche n'a jamais de trait noir. python3 sols.py : les planches."
 import sys; sys.dont_write_bytecode = True
 import functools, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from salle import *
 import peche
 from meubles import grille
@@ -129,4 +130,4 @@ def essai():
     c, zone, trait = peint_carte(80, 44); zone('mer', [(0, 34), (18, 32), (30, 36), (48, 34), (80, 38), (80, 44), (0, 44)]); zone('sable', [(0, 31), (18, 29), (30, 33), (34, 34), (30, 36), (18, 32), (0, 34)]); zone('alpage', [(56, 0), (80, 0), (80, 16), (66, 14), (58, 8)]); zone('neige', [(68, 0), (80, 0), (80, 7), (72, 6)]); zone('bois', [(0, 0), (16, 0), (18, 8), (10, 14), (0, 14)]); zone('noire', [(0, 0), (8, 0), (7, 7), (0, 8)]); zone('marais', [(60, 24), (80, 22), (80, 34), (64, 33)]); zone('champ', [(24, 3), (36, 2), (37, 10), (25, 11)]); zone('prairie', [(20, 14), (30, 13), (31, 20), (22, 22)])
     trait('eau', [(50, 0), (48, 10), (54, 20), (50, 35)], 4); trait('chemin', [(0, 20), (14, 18), (24, 24), (40, 22)], 2); trait('route', [(40, 22), (48, 18), (80, 19)], 3); trait('sentier', [(40, 22), (44, 6), (30, 0)], 1); zone('pave', [(36, 16), (46, 16), (47, 26), (36, 27)]); zone('planches', [(47, 16), (56, 16), (56, 19), (47, 19)]); zone('planches', [(36, 30), (46, 30), (46, 34), (42, 34), (42, 41), (39, 41), (39, 34), (36, 34)]); zone('poussiere', [(66, 9), (76, 9), (78, 15), (68, 16)]); return terrain(np.array(c))
 if __name__ == '__main__':
-    v = sys.argv[1:]; a = essai(); a.convert('RGB').resize((a.width*2, a.height*2), 0).save(v[0] if v else os.path.join(A.D, 'sols.png'))
+    v = sys.argv[1:]; a = essai(); a.convert('RGB').resize((a.width*2, a.height*2), 0).save(v[0] if v else art_('sols.png'))

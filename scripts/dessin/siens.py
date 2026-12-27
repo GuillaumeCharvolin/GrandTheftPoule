@@ -1,15 +1,15 @@
 # Les personnages déclinés du garde dessiné par l'utilisateur (art/patrons/rendus/1-gens.png, cases 1 à 3) :
 # ses trois vues sont lues telles quelles ; Claude ajoute les deux vues de dos, puis change les couleurs, la tête et les accessoires.
-# python3 scripts/dessin/siens.py -> art/patrons/declinaisons.png
+# python3 scripts/dessin/siens.py -> art/archives/patrons/declinaisons.png
+from base import RENDUS, art_
 import sys; sys.dont_write_bytecode = True
 import os
 from PIL import Image
 from pieces import hx
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'patrons')
 L = {'#': '000000', 'A': 'dfe3e8', 'B': 'a4aab2', 'C': '6c727c', 'r': 'b80c04', 'd': '7c0402', 'k': '480000', 'S': 'ffb888', 's': 'e89a6c', 'z': 'a86440', 'y': 'ffd800', 'o': 'ffa800', 'b': '004eff', 'w': 'ffffff', 'R': 'e02010'}
 W, H, HAUT, COU, PIED = 32, 40, 10, 22, 36      # la case ; le haut du crâne, la dernière rangée de la tête, les pieds
 def lis(k):
-    im = Image.open(os.path.join(D, 'rendus', '1-gens.png')).convert('RGBA'); x0, y0 = 12+44*k, 12; m = {hx(v): l for l, v in L.items()}
+    im = Image.open(os.path.join(RENDUS, '1-gens.png')).convert('RGBA'); x0, y0 = 12+44*k, 12; m = {hx(v): l for l, v in L.items()}
     return [''.join('.' if im.getpixel((x0+x, y0+y))[3] == 0 else m[im.getpixel((x0+x, y0+y))] for x in range(W)) for y in range(H)]
 def cadre(t, x):
     """des rangées à partir du haut du crâne, calées à la colonne x"""
@@ -24,7 +24,7 @@ DOS = {
 VUES = {**SES, **DOS}
 # la tête nue : sa face est lue dans art/patrons/rendus/visage.png (13 x 11) ; les quatre autres vues sont de Claude
 def visage():
-    im = Image.open(os.path.join(D, 'rendus', 'visage.png')).convert('RGBA'); m = {hx(c): l for c, l in (('000000', '#'), ('7a4420', 'A'), ('54290f', 'B'), ('321607', 'C'), ('ffb888', 'S'), ('e89a6c', 's'))}
+    im = Image.open(os.path.join(RENDUS, 'visage.png')).convert('RGBA'); m = {hx(c): l for c, l in (('000000', '#'), ('7a4420', 'A'), ('54290f', 'B'), ('321607', 'C'), ('ffb888', 'S'), ('e89a6c', 's'))}
     return [''.join('.' if im.getpixel((x, y))[3] == 0 else m[im.getpixel((x, y))] for x in range(im.width)) for y in range(im.height)]
 TETES = {'S': visage(),
  'SE': '...#######... .##BAAAAAA##. #CBBBBAAAAAA# #CCBBBBAAAAA# #CCCBBBBBBBB# #CCCBBBBBBBB# #CCB###B##BB# #CCs###S##SS# #CCsSSSSSSSS# #CssSSSSSSSS# .##ssSSSSSS#.'.split(),
@@ -77,4 +77,4 @@ def planche():
     for j, q in enumerate(GENS.values()):
         for k in range(8): im.alpha_composite(sens(k, **q), (W*k, H*j))
     return im
-if __name__ == '__main__': i = planche(); i.save(os.path.join(D, 'declinaisons.png')); print(i.size)
+if __name__ == '__main__': i = planche(); i.save(art_('declinaisons.png')); print(i.size)

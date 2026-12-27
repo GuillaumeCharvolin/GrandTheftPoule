@@ -1,6 +1,7 @@
 # Proposition d'habillage (de face seulement, pour décider). Trois choses à lire, chacune à un seul endroit, jamais deux :
 # le royaume = la couleur de l'habit ; le rôle = ce qu'on a sur la tête ; les traits = le corps et le visage.
-# python3 scripts/dessin/habiller.py -> art/patrons/habillage.png
+# python3 scripts/dessin/habiller.py -> art/archives/patrons/habillage.png
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -81,4 +82,4 @@ if __name__ == '__main__':
     for j, (t, l) in enumerate(PLANCHE):
         y = j*(CH+TI)*Z; g.text((14, y+TI*Z//2), t, font=f(26), fill='#ffd84a', anchor='lm')
         for i, (n, _) in enumerate(l): g.text(((i*CW+18)*Z, y+(TI+CH)*Z-17), n, font=f(17), fill='white', anchor='mm', stroke_width=3, stroke_fill='black')
-    im.save(os.path.join(L.D, 'habillage.png')); print(im.size)
+    im.save(art_('habillage.png')); print(im.size)

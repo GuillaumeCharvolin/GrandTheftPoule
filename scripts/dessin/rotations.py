@@ -1,7 +1,8 @@
 # Les têtes dans les 8 directions et en marche. La face est dessinée à la main (tetes.py) ; les autres vues en sont déduites : chaque colonne de la vue
 # lit une colonne de la face (le côté proche s'élargit, le côté du fond se serre), puis on ajoute à la main ce qui ne se voit pas de face (COUCHES).
 # Pour une vue en reflet, c'est la face qu'on retourne d'abord : une mèche ou une cicatrice reste du bon côté ; les tons se calculent à la fin (lumière en haut à droite).
-# python3 scripts/dessin/rotations.py -> art/patrons/tetes/ (hommes, femmes, barbes, accessoires)
+# python3 scripts/dessin/rotations.py -> art/gens/tetes/ (hommes, femmes, barbes, accessoires)
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import os
 from math import cos, radians, sin, sqrt
@@ -378,10 +379,10 @@ def planche(nom, gens, colonnes=3, Z=4):
     for i, (t, _) in enumerate(gens): a, *b = t.split(' ', 1); g.multiline_text((((i//n)*(G+CW*8)+G/2)*Z, (TI+(i % n)*CH+CH/2)*Z), '\n'.join([a, *b]), font=f, fill='#ffd84a', anchor='mm', align='center')
     for c in range(colonnes):
         for j, t in enumerate(('face', 'face dr.', 'droite', 'dos dr.', 'dos', 'dos g.', 'gauche', 'face g.')): g.text(((c*(G+CW*8)+G+CW*j+CW/2)*Z, TI*Z/2), t, font=f, fill='#ffffff', anchor='mm')
-    o.save(os.path.join(L.D, nom)); print(nom, o.size)
+    o.save(art_(nom)); print(nom, o.size)
 def planches():
     """toutes les têtes, en planches courtes"""
     femme = lambda n: n[0] == 'F' or n[:2] in ('N6', 'N7', 'N8'); h, f = [g for g in GENS if not femme(g[0])], [g for g in GENS if femme(g[0])]; b, a = [g for g in OBJETS if g[0][0] in 'BL'], [g for g in OBJETS if g[0][0] == 'A']
-    os.makedirs(os.path.join(L.D, 'tetes'), exist_ok=True)
+    os.makedirs(art_('tetes'), exist_ok=True)
     for i, (nom, g) in enumerate((('hommes', h[:9]), ('hommes', h[9:]), ('femmes', f[:9]), ('femmes', f[9:]), ('barbes', b), ('accessoires', a[:7]), ('accessoires', a[7:]))): planche(f'tetes/{i+1}-{nom}.png', g, 1, 6); print('   ', ', '.join(n for n, _ in g))
 if __name__ == '__main__': planches()

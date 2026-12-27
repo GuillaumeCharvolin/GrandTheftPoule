@@ -1,6 +1,7 @@
 # Essai : le même capitaine de sept façons, en mélangeant les styles des deux jeux de l'utilisateur (Archibald et HatHome).
 # Les corps 1 à 4 reprennent ses sprites pixel par pixel ; 5 à 7 mélangent les deux jeux.
 # python3 scripts/dessin/capitaines.py -> art/archives/essai-capitaines.png (dans l'ordre, taille réelle)
+import os, sys; sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]      # archivé : lit les scripts du dossier d'au-dessus
 import sys; sys.dont_write_bytecode = True
 import os
 from PIL import Image

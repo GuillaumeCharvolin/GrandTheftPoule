@@ -1,13 +1,14 @@
 """Les rochers de l'île et de la carrière, à la taille du PNJ de base (28 px). La lumière vient d'en haut à droite.
 Un rocher = quelques blocs taillés par des plans, en volume (x à droite, y vers nous, z en haut ; à l'écran, y - z). Chaque face a un seul ton, décidé par
 la lumière ; on n'ajoute que des arêtes, des fissures et des éclats. On mine une bosse, sur un côté : un assemblage de vraies pierres. Ce qui bouge est redessiné en volume, jamais une image retouchée.
-`python3 scripts/dessin/rochers.py` → art/patrons/rochers.png (les formes), carriere.png (l'ensemble). La bosse qu'on casse : `carrier.py`"""
+`python3 scripts/dessin/rochers.py` → art/nature/rochers.png (les formes), carriere.png (l'ensemble). La bosse qu'on casse : `carrier.py`"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 import numpy as np
 from PIL import Image, ImageDraw
 import arbres as A
-from arbres import N, gam, D
+from arbres import N, gam
+from base import art_
 W, H, CX, SOL = 144, 136, 72, 112
 ROC = gam('20222e 3c4254 626a7c 8e96a2 c4c8c6'); MOUSSE = gam('14280e 28481a 44702a 6c9836 9cc04c'); NEIGE = gam('5c7ca8 94b8d4 d4e8f8 f4fcff ffffff')
 LUM = np.array((.5, .3, .81)); SEUILS = (.02, .4, .74)
@@ -329,7 +330,7 @@ def planches():
     for k, c in enumerate(ROCHERS):
         i, j = k % 5, k//5; poser(im, ROCHERS[c](), i*l+66, j*h+119); T.append((i*l+66, j*h+130, c, 19))
         if not i: T.append((l*5//2, j*h+3, f'{j+1}. {FAMILLES[j+1]}', 26)); quelqu_un(im, 'prêt', -1, l*5+18, j*h+122)
-    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(D, 'rochers.png'))
+    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(art_('rochers.png'))
 def carriere():
     """la grande carrière : un mur au fond, deux bords, des couloirs entre des murs de rochers, des rochers au milieu ; on mine partout, toujours sur un côté"""
     K = 2; w, h = 840, 640; r = random.Random(4); L = []     # un rocher : x, y du pied, large, profond, haut, graine, côtés à miner
@@ -358,5 +359,5 @@ def carriere():
     for i, (x, y) in enumerate(((392, 586), (412, 588), (402, 579), (134, 560), (152, 563), (556, 330), (300, 372), (700, 556))): D_.append((y, lambda x=x, y=y, i=i: poser(im, pierre(i), x, y)))
     D_.append((604, lambda: marcheur(im, 452, 604))); D_.append((440, lambda: marcheur(im, 322, 440)))
     for _, d in sorted(D_, key=lambda t: t[0]): d()
-    im.resize((w*K, h*K), 0).convert('RGB').save(os.path.join(D, 'carriere.png')); print(sites, 'endroits où piocher')
+    im.resize((w*K, h*K), 0).convert('RGB').save(art_('carriere.png')); print(sites, 'endroits où piocher')
 if __name__ == '__main__': planches(); carriere()

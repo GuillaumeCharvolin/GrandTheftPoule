@@ -1,13 +1,14 @@
 # Les trois armures (bois et cuir, pierre et laine, fer) sur le garde DESSINÉ PAR L'UTILISATEUR (art/patrons/rendus/2-gardes.png : la référence).
 # Le fer et la tenue sont ses pixels, tels quels ; le bois et la pierre se posent au même endroit. S T = l'accent du royaume (sombre, clair).
-# python3 scripts/dessin/armures.py -> art/patrons/armures.png
+# python3 scripts/dessin/armures.py -> art/gens/armures.png
+from base import RENDUS, art_
 import sys; sys.dont_write_bytecode = True
 import os
 from PIL import Image, ImageDraw, ImageFont
 from pieces import hx
 import lambda_ as L
 from habiller import ACCENT, POIL
-SIEN = Image.open(os.path.join(L.D, 'rendus', '2-gardes.png')).convert('RGBA')
+SIEN = Image.open(os.path.join(RENDUS, '2-gardes.png')).convert('RGBA')
 RANG = {'montagnes': 0, 'port': 1, 'plaines': 2}; HAUT = ((0, 31, 61), (2, 33, 63))   # le haut de chaque tête sur sa planche
 def sien(royaume, fer=False):
     """Son garde dans une case de 32 x 40, centré en x=16, la tête en haut à y=9."""
@@ -77,4 +78,4 @@ if __name__ == '__main__':
     im = im.convert('RGB').resize((W*Z, H*Z), 0); g = ImageDraw.Draw(im); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 23)
     for i, n in enumerate(['sans (toi)', 'bois, cuir', 'pierre, laine', 'fer (toi)']): g.text(((G+i*CW+17)*Z, TI*Z//2), n, font=f, fill='#ffd84a', anchor='mm')
     for j, (n, _) in enumerate(lignes): g.text((G*Z//2, (TI+j*CH+18)*Z), n, font=f, fill='#ffd84a', anchor='mm')
-    im.save(os.path.join(L.D, 'armures.png')); print(im.size)
+    im.save(art_('armures.png')); print(im.size)

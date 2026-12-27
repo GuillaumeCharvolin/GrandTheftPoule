@@ -1,8 +1,9 @@
 """Les bêtes. Un petit corps en volume (l'avant f, la droite d, la hauteur z), des boules et des boudins, projeté dans les huit directions : une seule bête décrite, la lumière toujours d'en haut à droite.
-`loup(vue, pas)` : la marche, huit images ; `loup(vue, geste=…)` : le guet, l'élan, le bond, la morsure, assommé. python3 betes.py -> art/patrons/loup.png et loup.gif"""
+`loup(vue, pas)` : la marche, huit images ; `loup(vue, geste=…)` : le guet, l'élan, le bond, la morsure, assommé. python3 betes.py -> art/gestes/loup.png et loup.gif"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 import numpy as np
 from PIL import Image
 import arbres as A, formes as F
@@ -106,5 +107,5 @@ def planche():
     pose(im, 34+6*56+10, 208, loup('E', ko=True)); return im
 if __name__ == '__main__':
     v = sys.argv[1:]
-    if not v or v[0] == 'planche': a = planche(); a.resize((a.width*3, a.height*3), 0).convert('RGB').save(v[1] if len(v) > 1 else os.path.join(A.D, 'loup.png'))
+    if not v or v[0] == 'planche': a = planche(); a.resize((a.width*3, a.height*3), 0).convert('RGB').save(v[1] if len(v) > 1 else art_('loup.png'))
     if not v or v[0] == 'film': f = [q.resize((q.width*3, q.height*3), 0).convert('RGB') for q in film()]; import outils as O; O.gif('loup.gif', f, 50) if not v else [q.save(v[1]+f'{i:03d}.png') for i, q in enumerate(f)]

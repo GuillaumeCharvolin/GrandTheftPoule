@@ -1,7 +1,8 @@
-"""Le mobilier des ateliers et des maisons, en volume (`volumes.py`) : chaque fonction rend les formes d'un meuble, son pied devant en (x, y). `python3 meubles.py` → art/patrons/meubles.png"""
+"""Le mobilier des ateliers et des maisons, en volume (`volumes.py`) : chaque fonction rend les formes d'un meuble, son pied devant en (x, y). `python3 meubles.py` → art/batiments/meubles.png"""
 import sys; sys.dont_write_bytecode = True
 import itertools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from PIL import Image, ImageDraw
 import numpy as np
 import rochers as R_
@@ -446,7 +447,7 @@ def bois_de_cerf(im, x, y):
 def PETITE(h):
     """la vraie île en tout petit (`carnet.py <dossier> petites`)"""
     import arbres as A_
-    f = os.path.join(A_.D, f'petite-carte-{h}.png'); return Image.open(f).convert('RGBA') if os.path.exists(f) else Image.new('RGBA', (1, 1))
+    f = art_(f'petite-carte-{h}.png'); return Image.open(f).convert('RGBA') if os.path.exists(f) else Image.new('RGBA', (1, 1))
 def carte_():
     """la carte de l'île, à plat sur une table : une feuille de 32 × 14"""
     T = gam('b89c68 d8c08c f0e0b4'); G = {(i, j): N if i in (0, 31) or j in (0, 13) else T[0] if j == 12 or i == 30 and j > 9 else T[1] if (i, j) in ((1, 1), (30, 1), (1, 11)) else T[2] for i in range(32) for j in range(14)}; c = PETITE(11); G.update({(16-c.width//2+i, 1+j): c.getpixel((i, j)) for i in range(c.width) for j in range(c.height) if c.getpixel((i, j))[3]}); return {(i-16, j-7): v for (i, j), v in G.items()}
@@ -607,4 +608,4 @@ if __name__ == '__main__':
     def main(im, x, y, o): [im.putpixel((x+i, y+j), c) for (i, j), c in o.items()]
     l, h = 84, 106; W = Image.new('RGBA', (l*6, h*-(-len(C)//6)), gam('8f6743')[0])
     for k, (mot, L) in enumerate(C): im = rends(L, (l, h, l//2, 90)); mot == 'le soufflet' and soufflet(im, l//2+23, 90); mot == 'la forge' and braises(im, l//2-20, l//2+19, 90+2-26+8-14, 90+2-4-15); mot == 'le four à pain' and bouche(im, l//2, 79); mot == 'le bac de trempe' and liquide(im, 0, l, 60, 85, ONDE, 2); mot == 'la cuve de teinture' and liquide(im, 0, l, 60, 90, ROUGE, 3); mot == 'le pétrin' and main(im, l//2, 70, pate(52, 12, 4)); W.alpha_composite(im, (k % 6*l, k//6*h))
-    W = W.resize((W.width*K, W.height*K), 0); ecrit(W, [(k % 6*l+l//2, k//6*h+95, mot, 24) for k, (mot, _) in enumerate(C)], K); W.convert('RGB').save(sys.argv[1] if len(sys.argv) > 1 else os.path.join(R_.A.D, 'meubles.png'))
+    W = W.resize((W.width*K, W.height*K), 0); ecrit(W, [(k % 6*l+l//2, k//6*h+95, mot, 24) for k, (mot, _) in enumerate(C)], K); W.convert('RGB').save(sys.argv[1] if len(sys.argv) > 1 else art_('meubles.png'))

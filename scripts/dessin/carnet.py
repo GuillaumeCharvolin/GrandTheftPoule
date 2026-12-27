@@ -135,7 +135,7 @@ FAIRE = dict(zip([p[0] for p in PAGES], (moi, sac, fabriquer, carte, commandes, 
 def page(nom, dossier, fond=None): im = (fond or Image.new('RGBA', (LARGE, HAUT), (84, 128, 72, 255))).copy(); livre(im, nom); FAIRE[nom](im, dossier); return im
 if __name__ == '__main__':
     v = sys.argv[1:]
-    if v[1] == 'petites': [petite(v[0], h).save(os.path.join(A.D, f'petite-carte-{h}.png')) for h in (46, 11)]; sys.exit()
+    if v[1] == 'petites': [petite(v[0], h).save(art_(f'petite-carte-{h}.png')) for h in (46, 11)]; sys.exit()
     if v[1] == 'toutes':
         for n, _ in PAGES: sauve(page(n, v[0], Image.open(v[2]).convert('RGBA').resize((LARGE, HAUT), 0) if len(v) > 2 else None), f"ecran-carnet-{n.lower().replace(' ', '-')}.png")
     else: im = page(v[1], v[0]); im.convert('RGB').resize((im.width*3, im.height*3), 0).save(v[2])

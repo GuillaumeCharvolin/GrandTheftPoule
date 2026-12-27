@@ -1,7 +1,8 @@
 # Le garde et ses trois armures dans les 8 directions, debout et en marche. Le corps dit de quelle pièce est chaque pixel (lambda_.DERNIER) ;
 # de face, on y recopie les pixels de référence (le dessin de l'utilisateur) ; dans les autres vues, une matière par pièce, avec la lumière du corps,
 # calculée après le retournement : elle vient toujours d'en haut à droite.
-# python3 scripts/dessin/equipement.py -> art/patrons/equipement.png et essai-garde.html
+# python3 scripts/dessin/equipement.py -> art/gens/equipement.png et essai-garde.html
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -112,7 +113,7 @@ def recap():
     im = im.convert('RGB').resize((W*Z, H*Z), 0); g = ImageDraw.Draw(im); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 17)
     for k, t in enumerate(['face', 'face droite', 'droite', 'dos droite', 'dos', 'dos gauche', 'gauche', 'face gauche']): g.text(((g0+CW*k+16)*Z, TI*Z//2), t, font=f, fill='#ffd84a', anchor='mm')
     for j, t in enumerate(['sans\narmure', 'niveau 1', 'niveau 2', 'niveau 3', 'port,\nmarche', 'montagnes,\nmarche']): g.multiline_text((g0*Z//2, (TI+CH*j+20)*Z), t, font=f, fill='#ffd84a', anchor='mm', align='center')
-    im.save(os.path.join(L.D, 'equipement.png')); print(im.size)
+    im.save(art_('equipement.png')); print(im.size)
 def page():
     """la page d'essai : la même scène, avec les trois armures et les trois royaumes au choix (planche : royaume, armure, puis 9 rangées)"""
     import json, essai_marche as E
@@ -127,7 +128,7 @@ def page():
     R("if(boite.children.length<2)", "const roy=document.createElement('button');roy.id='roy';h.r=0;const nomme=()=>roy.textContent='R  royaume : '+['plaines','port','montagnes'][h.r];nomme();const suivant=()=>{h.r=(h.r+1)%3;nomme()};roy.onclick=()=>{suivant();roy.blur()};boite.append(roy);addEventListener('keydown',e=>{if(e.code=='KeyR'&&!e.repeat)suivant()});if(boite.children.length<2)")
     R('p.j*9+pose(p,p.va)', "D.g[p.j-1]*9+1+(p.va?Math.floor(p.t*1000/q[2])%q[1]:-1)"); R('[h,pas]]', '[h,h.r*36+pas]]')
     for a, b in (('__AIDE__', '<br><kbd>1</kbd> à <kbd>4</kbd> : changer d\'armure &nbsp; <kbd>R</kbd> : changer de royaume'), ('__D__', json.dumps(d)), ('__W__', str(L.W)), ('__H__', str(L.H)), ('__C__', str(L.CX)), ('__P__', str(L.SOL))): t = t.replace(a, b)
-    f = os.path.join(L.D, 'essai-garde.html'); open(f, 'w').write(t); print('essai-garde', len(t)//1024, 'Ko')
+    f = art_('essai-garde.html'); open(f, 'w').write(t); print('essai-garde', len(t)//1024, 'Ko')
 if __name__ == '__main__':
     n = 0                                                # de face et debout, ce doit être exactement les références
     for r in ROYAUMES:

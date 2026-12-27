@@ -1,0 +1,95 @@
+# Ses critiques, par cause — et ce qu'on fait avant qu'il les dise
+
+> Ses mots, l'orthographe corrigée (les originaux : `docs/journal.md`, décembre). À lire avant de dessiner (les causes), et à dérouler avant de montrer (les contrôles). Une critique nouvelle s'ajoute ici, dans sa cause. « Quand je repère plusieurs fois un problème, ce n'est pas exhaustif, ça veut dire que ça apparaît très souvent » : **on corrige la règle et on revoit tout, jamais seulement le point montré.**
+
+## 1. Les façons de faire : ce qui marche, ce qui rate
+Toujours commencer par la colonne de gauche.
+
+| Marche (la preuve) | Rate (la preuve) |
+|---|---|
+| **Partir d'une pièce qui lui plaît** (`reserve.md`) : porte de la muraille = porte des maisons ; vasque = braises du four ; bois du dehors = écorce des arbres. Accepté du premier coup | **Redessiner à neuf ce qui existe** : la petite porte à arc (« petite par rapport à la taille d'un personnage »), la vasque (« slop »), la bûche et la barrière du sentier (« pas dingue ») |
+| **Une pièce dessinée une fois, droite, de face, puis copiée** : pontons, planches, borne, mur, rochers | **Calculer un dessin en biais ou en courbe** : murs, parois, ponts tordus par le terrain. Presque tous ses points de la revue du 27/12 étaient là (« slop complet ») |
+| **Les pièces difficiles d'abord, le terrain vient à elles** (pont du port, trois routes : ça va) | **Le terrain d'abord, puis faire rentrer les pièces** : « la route plonge dans la mer », « la cascade se jette dans le sol » |
+| **Choisir le style avant de bâtir** : 4 à 8 versions vraiment différentes, puis des variantes de celle qu'il prend, puis les angles. Muraille : 6 styles → B → 6 variantes → B1, accepté. Arbres, rochers, veines, escaliers : pareil | **Retoucher un dessin refusé** : le pleureur refusé quatre fois, la muraille « beige » trois passes, la marche. **Au deuxième refus, on s'arrête et on propose autre chose** |
+| **Le tri par élimination** : une planche numérotée, il cite ce qui ne va pas, le reste est validé (50 arbres en trois tours) | **Lui demander de trouver les défauts** : « ça sert à rien que je review moi-même, essaie de retravailler les trucs » |
+| **Une matière faite de pièces** (une pierre = un ton), 3 à 5 tons qui suivent la forme | **Une texture calculée pixel par pixel** : mouchetures, rayures, reflets seuls. C'est ce qu'il appelle « slop », à chaque fois |
+| **Une seule chose à la fois, le plan avant le dessin** : le plan de l'île accepté en quelques tours, l'outilleur puis le moulin | **Tout produire d'un coup** (la nuit du 27/12, une centaine d'images) : le même plan recopié partout, pas grandiose, presque tout « à revoir » ou à refaire |
+| **Un geste = une image du corps qui existe, déplacée** ; des petits coups pour rien, puis boum (la hache est le modèle) | **Redessiner ou plier le corps pour un geste**, un geste par métier : « vraiment pas convaincu », abandonné |
+| **Regarder ses pixels** (`art/patrons/rendus/`), en tirer la règle, dessiner à la bonne taille | **Coller son dessin tel quel** (son escalier : marches trop grandes) ; suivre l'ancienne carte comme un calque |
+| **La page de revue** : un dessin à la fois, il touche l'endroit ; zoom entier | **Un zoom ×1,2** : il a vu des traits doublés qui n'existaient pas |
+| **Se relire à la loupe et par la machine avant** (ci-dessous) | **Montrer sans avoir agrandi** : un contour ouvert, une herse coupée, un blason de travers sont partis comme ça |
+| **Comparer pixel par pixel avant/après** quand on touche à un outil commun | **Changer une règle sans revoir le reste** : une correction en a cassé d'autres (rochers, créneaux) |
+
+## 2. Ses critiques
+**Machine** = `python3 scripts/dessin/controle.py piece.png` (0 attendu) ou `slop.py vue.png` ; **œil** = `loupe.py`. ●●● = revient à presque chaque revue ; ●● = plusieurs fois ; ● = une ou deux fois.
+
+### Le trait noir ●●●
+« il manque un trait noir ici » · « deux fois les pixels noirs » · « une règle qui interdit les packs de pixels noirs » · « slop pixel et pixel noir »
+- Un contour fermé, d'un pixel. Un seul trait là où deux formes se touchent. Pas de carré noir de 3 × 3. → machine : `sans trait noir`, `trait doublé`, `paquet noir`.
+- **D'avance** : un pixel vide tout autour de la pièce avant `cerne`, puis `ferme` et `affine` ; ne jamais couper une pièce au bord de son image.
+- Ce sur quoi on marche n'a pas de contour. Le trait a la forme de la matière (feuilles pointues → trait pointu).
+
+### L'aplat, la nuance ●●●
+« évite d'entourer un truc en noir et d'avoir une seule couleur dedans […] plus de 6 pixels » · « couleur unie, pas ouf » · « trop simple comme texture » · « une genre de rainure d'herbe monotexture »
+- Tout ce qui est cerné a 3 tons au moins ; un gros rocher se taille ; un liquide a sa matière ; un fond d'enseigne aussi. → machine : `aplat cerné`.
+- L'ombre et le bord sur l'herbe **assombrissent ou éclairent l'herbe qui est là**. Dans une ouverture : le sol d'après, dans l'ombre, jamais du noir.
+- L'excès inverse est refusé aussi : « too much », « un poil surchargé », « vachement chargé en rocher ». De grandes faces presque unies, des détails par petits groupes.
+
+### Le « slop » : une texture qui ne ressemble à rien ●●●
+« une grosse masse de pixels pareille » · « les pixels de texture sont slop quand les pierres roulent » · « une éclaircie dans la partie à l'ombre »
+- Une matière = des pièces. Aucun pixel seul. En mouvement, une face = un aplat qui change d'un coup. → machine : `pixel seul` ; œil : ×8.
+- Les tons suivent la forme et la lumière d'en haut à droite ; rien de clair côté ombre.
+
+### L'échelle ●●
+« Les portes me semblent petites par rapport à la taille d'un personnage » · « Les marches sont trop grandes » · « un peu petites les routes, j'ai l'impression » · « c'est trop court » (barques) · « beaucoup plus grand »
+- Mesurer **avant** de dessiner : quelqu'un fait 28 × 19 ; une marche 7 ; une porte 31 × 46 avec son cadre ; un sentier 64, un chemin 122, une route 176. (`controle.TAILLES`)
+- **Toujours un habitant à côté** sur la planche. Pour un lieu ou une zone de récolte : dans le doute, plus grand (30 places au moins).
+
+### Qui est devant ●●●
+« un objet qui dépasse d'un autre alors qu'il est derrière » · « le mur rejoint la tour au niveau du sol » · « les textures des marches dépassent sur le côté de la rambarde »
+- Tout se pose du fond vers l'avant, d'après le pied au sol. Un mur qui vient vers nous passe devant le bas de la tour du fond. Rien devant un visage. → œil : chaque croisement, un par un, en disant lequel est devant et pourquoi.
+
+### Les raccords ●●●
+« les connexions sont pas bonnes » · « la transition ne fonctionne pas du tout » · « une route qui s'arrête net » · « l'eau s'arrête » · « la transition forêt-clairière est trop brute » · « l'herbe ne fait pas organique »
+- Chaque rencontre de deux choses est un dessin à part entière : une bordure, un rocher, une poutre, des pierres qui se font rares. Une route finit quelque part ou se perd. Une eau vient de quelque part et va quelque part.
+- Une ombre là où deux choses se touchent. Des tiges et des touffes jamais alignées sur une ligne.
+- → œil : faire la **liste des rencontres** de la scène avant de dessiner, puis les regarder toutes à la loupe.
+
+### Coupé, décentré, de travers ●●
+« la herse est coupée en deux à l'horizontale » · « il est même pas symétrique, le blason » · un créneau coupé contre une tour
+- Ce qui se répète se compte et se centre (`creneaux`). Un emblème = une moitié et son reflet, puis la lumière. → machine : `controle.piece(im, emblème=True)`.
+- Ce qui vole ou flotte sans raison : une borne à côté du ponton, un pied sur l'eau, un outil loin de la main. → œil.
+
+### L'utilité, le sens ●●
+« placé plus pour occuper la place que par réelle utilité » · « C'est quoi ça ? » · « les planches sur le chemin de terre, c'est vraiment pas bon » · « petit détail ici pas ouf sur chaque tour »
+- Chaque objet a une réponse à : à quoi ça sert, qui s'en sert, depuis où ? Sinon il s'enlève. Si on hésite à le reconnaître, il s'enlève aussi. Le vide est permis.
+- Un lieu a la forme que des gens auraient bâtie (on arrive, on se gare, on entre, on garde).
+
+### L'idée, l'ambition ●●
+« ça manque de grandiose », « pas assez grandiose et ça manque de personnalité » · « chaque bâtiment spécial, ça devrait être l'occasion de faire un truc différent » · « trop convenu » · « trop ligne droite » · « trop simple par rapport à la carrière » · « pas assez stylé » (poule d'or)
+- **Une chose validée donne sa matière et ses détails, pas sa silhouette.** Avant un bâtiment : dire son idée en une phrase, visible de dehors, et vérifier qu'aucun autre ne l'a.
+- L'ancienne carte dit l'intention, pas le tracé.
+
+### Le mouvement ●●
+« un peu du slop animation » · « tu transformes les briques dans un nuage de fumée » · « les rochers fusionnent entre eux quand ils tombent » · « trop robotique », « il marche à l'envers » (loup) · « il se transforme de manière slop »
+- Ce qui tombe est ce qu'on voyait, entier, chacun son tour. Aucune fumée ne cache un changement. On tourne les points puis on redessine, jamais l'image.
+- Pas de flamme figée, pas d'animation au repos pour l'instant. → œil : image par image, agrandie, dans plusieurs directions ; le pied va dans le sens de la marche.
+
+### Le système ●
+« mieux vaut un graphisme sur lequel je n'aurai rien à redire » · « tu dois aussi te souvenir que c'est un jeu vidéo » · « on a déjà fixé que le partage du butin n'existe pas »
+- Vérifier dans `docs/jeu/` que la scène existe dans le jeu. Un seul poste, un seul outil, un seul geste par bâtiment. La place du dernier stade est réservée.
+
+## 3. Jouer sa revue avant lui
+Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait**, avec ses mots. Les corriger. Recommencer jusqu'à n'en trouver aucun. Puis seulement montrer, et dire ce qui reste faible.
+
+**Ce qu'il dira des prochaines pièces, à régler d'avance** :
+| La pièce | Ce qu'il dirait | Donc, d'entrée |
+|---|---|---|
+| Les ponts | la route arrive de travers ; l'ombre dessous bizarre ; les piliers pas dans l'axe ; tous pareils | un pont droit, une rive dessinée avec lui, un pilier copié quatre fois, une idée par pont ; quelqu'un à 3 de front dessus |
+| La cascade | l'eau s'arrête, se jette dans le sol ; un arbre devant | haut, chute et bassin = une seule pièce ; un rocher à chaque épaule |
+| Le rocher et son arbre | l'arbre est posé dessus ; de la mousse qui saute d'un bloc à l'autre | le tronc sort d'une fente ; deux ou trois modèles, pas vingt |
+| Les bannières (vison, aigle), la balance | pas symétrique, trop petit, noir dedans | 27 px de large, une moitié et son reflet, comme `fort.TETE` |
+| La place forte des plaines | c'est la même que le plan d'avant ; petite ; vide ou bourrée ; on ne comprend pas par où on monte | dire l'idée d'abord ; le donjon domine, au milieu ; des gardes à l'échelle ; suivre à pied chaque trajet (entrer, monter au rempart, garder, voir le roi) avant de dessiner |
+| L'assemblage dans l'île | un raccord mur/falaise, une tour coupée par un arbre, l'herbe en bande | la liste des rencontres, puis toute la vue en carreaux (`loupe.py vue.png s.png`) |
+
+**Ce que la machine trouve encore dans la réserve** (pas signalé par lui ; à reprendre quand on se sert de la pièce) : un volet, une lanterne ou un conduit d'un seul ton sur les maisons, la taverne (13), le phare, le vaisselier. Les traits doublés des fenêtres, de la table et du panneau partent tout seuls (`reserve.prends`).

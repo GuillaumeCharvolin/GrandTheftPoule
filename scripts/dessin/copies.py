@@ -6,7 +6,6 @@ import os, functools, math
 import numpy as np
 from PIL import Image
 import arbres as A, chute as C
-RENDUS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'patrons', 'rendus')
 N = (0, 0, 0, 255); COEUR = C.COEUR; ECORCE, MORT = A.ECORCE, A.MORT
 def vide(): return Image.new('RGBA', (A.W, A.H)), 56, 96      # une toile, et le pied au milieu
 def ombre(im, dx=-4, dy=1, bas=7):

@@ -3,6 +3,7 @@ python3 guilde.py -> guilde.png (stade 2, comme dans le jeu)"""
 import sys; sys.dont_write_bytecode = True
 import functools, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from salle import *
 from volumes import ROUGE, BLEU, VIOLET, CYAN
 import taverne as TA
@@ -21,4 +22,4 @@ def piece(stade=2):
 def image(t=0, stade=2):
     f = lambda im, x, y, i: (im.alpha_composite(A.ombre(), (x-9, y-2)), im.alpha_composite(B.corps(*TA.metier(i), 'S', None, qui=i), (x-16, y-36)))
     return piece(stade).image([(124, lambda im, x=x, i=i: f(im, x+4, 124, i)) for x, i in zip(X_, GENS)])
-if __name__ == '__main__': a = image(); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(sys.argv[1] if sys.argv[1:] else 'art/patrons/guilde.png')
+if __name__ == '__main__': a = image(); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(sys.argv[1] if sys.argv[1:] else art_('guilde.png'))

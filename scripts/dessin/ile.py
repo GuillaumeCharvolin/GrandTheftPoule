@@ -4,6 +4,7 @@ npx vite-node scripts/dessin/ile-cases.ts <dossier> ; python3 ile.py <dossier> <
 import sys; sys.dont_write_bytecode = True
 import json, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import DONNEES
 from paysages import *
 import marais as MA_
 R_CASES = int(os.environ.get('ECHELLE', 3)); U = 320/R_CASES      # combien de cases du jeu pour une case de dessin (16 px) ; 2 : l'échelle d'aujourd'hui, 3 : l'île resserrée d'un tiers, où chaque façade remplit la place de son bâtiment
@@ -33,10 +34,10 @@ def touffe(I, x, y, g, sol):
         for j in range(h):
             a, b = round(x+k*1.5+c*j), y-j
             if 0 <= a < I.width and 0 <= b < I.height: px[a, b] = H_[min(3, round(3*j/max(1, h-1)))] if j else H_[0]
-PONTS = json.load(open(os.path.join(A.D, '..', '..', 'docs', 'donnees', 'cartes', 'carte.json')))['ponts']
+PONTS = json.load(open(os.path.join(DONNEES, 'cartes', 'carte.json')))['ponts']
 def agrandit(G, d, marge):
     """les cases du jeu, avec de la mer autour. La grille du jeu s'arrête à x = 106 et coupe le bout de l'île du château (le contour va jusqu'à 107,5) : on le finit d'après le contour dessiné, son sable au bord"""
-    n = d['n']; A_ = np.pad(G, marge); (h, _), (g, _) = marge; C = json.load(open(os.path.join(A.D, '..', '..', 'docs', 'donnees', 'cartes', 'carte.json')))['contour']
+    n = d['n']; A_ = np.pad(G, marge); (h, _), (g, _) = marge; C = json.load(open(os.path.join(DONNEES, 'cartes', 'carte.json')))['contour']
     im = Image.new('L', (A_.shape[1], A_.shape[0])); ImageDraw.Draw(im).polygon([((x-d['x0'])/d['tuile']+g, (y-d['y0'])/d['tuile']+h) for x, y in C], fill=1); dans = np.asarray(im) > 0; bord = np.zeros_like(dans); r = 9
     for a in range(0, 360, 30): u, v = round(r*math.cos(math.radians(a))), round(r*math.sin(math.radians(a))); bord |= ~np.roll(np.roll(dans, u, 1), v, 0)
     q = np.zeros_like(dans); q[:, g+n:] = dans[:, g+n:]; A_[q] = np.where(bord[q], 1, 2); return A_

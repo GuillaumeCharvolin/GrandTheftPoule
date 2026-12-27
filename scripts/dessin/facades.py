@@ -1,6 +1,6 @@
 """Les bâtiments vus du dehors : la façade, le toit au-dessus. Une seule boîte à outils : `murs`, `toit` (faîte en travers), `pignon` (faîte vers nous), `porte`, `fenetre`, `cheminee`, `enseigne`, `auvent`.
 Le royaume se lit au toit et aux murs : plaines, chaume et pans de bois ; montagnes, lauze et pierre ; port (à terre), bois goudronné et bardages. Le stade se lit à la matière, comme dedans : bois, puis pierre et bois, puis pierre, bois et fer ; et la façade s'allonge.
-Repère : le pied de la façade est en y = 0, le bâtiment s'étend derrière (y < 0) ; un homme fait 28 px, une porte 31. `rends` donne l'image, son ombre au sol, et où est ce pied. python3 facades.py <png> <nom:stade:pays> … ; sans rien : les planches de art/patrons/."""
+Repère : le pied de la façade est en y = 0, le bâtiment s'étend derrière (y < 0) ; un homme fait 28 px, une porte 31. `rends` donne l'image, son ombre au sol, et où est ce pied. python3 facades.py <png> <nom:stade:pays> … ; sans rien : les planches de art/."""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

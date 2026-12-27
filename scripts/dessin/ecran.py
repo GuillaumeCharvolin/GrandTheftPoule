@@ -4,6 +4,7 @@ python3 ecran.py jeu|serrure|choix|boutique|carnet <dossier de l'île>"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from PIL import Image, ImageDraw
 import arbres as A, meubles as M, objets as OB
 from arbres import N, gam
@@ -108,7 +109,7 @@ def vue(dossier, film, cx, cy, t, noir=0.):
     """un écran de la partie rejouée, centré en (cx, cy)"""
     import vivre as VI, ile as IL
     a, b = LARGE/IL.U/2, HAUT/IL.U/2; F = VI.Film(dossier, film, cx-a, cy-b, cx+a, cy+b); F.noir = noir; return F.image(t).resize((LARGE, HAUT), 0).convert('RGBA'), F
-def sauve(im, nom, z=3): im.convert('RGB').resize((im.width*z, im.height*z), 0).save(os.path.join(A.D, nom))
+def sauve(im, nom, z=3): im.convert('RGB').resize((im.width*z, im.height*z), 0).save(art_(nom))
 def piece(nom):
     """les pièces, à part, sur un fond uni"""
     im = Image.new('RGBA', (LARGE, HAUT), (84, 128, 72, 255)); etat(im, 18.33, 12, .8, .3, .55, 1240, 2, 'plaines'); bandeau(im, 'La taverne des plaines'); bandeau(im, 'Royaume du port', 'port', y=36); bandeau(im, 'Royaume des montagnes', 'montagnes', y=64); ceinture(im, OB.outil(3), OB.armure(2), (7, 12)); invite(im, 'Entrer dans la taverne'); invite(im, 'Crocheter la porte', y=HAUT-60, rouge=True)

@@ -1,8 +1,9 @@
 """Ce qui se trouve dehors, à part les bâtiments : ponts, enclos, épaves, antres, chantiers, buissons, tombes, coffres cachés, l'ardoise de la taverne, l'abri du bord du chemin.
-Chaque dessin : `NOM(stade, pays, var=…)` -> (image, ox, oy), comme `village.py`. python3 decor.py -> art/patrons/decor-dehors.png ; python3 decor.py <png> <nom:stade:pays:var> …"""
+Chaque dessin : `NOM(stade, pays, var=…)` -> (image, ox, oy), comme `village.py`. python3 decor.py -> art/nature/decor-dehors.png ; python3 decor.py <png> <nom:stade:pays:var> …"""
 import sys; sys.dont_write_bytecode = True
 import functools, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from facades import *
 import flotte as FL, village as VI, rochers as R_, cueillette as CU
 BLANCHI = gam('2c2620 50463a 786a58 a09078 c8b89c'); PONT_ = gam('38200e 60391c 8a5a30 b0804c d4a870'); JOINT = gam('24262e 40444e 646a74 8e949c b8bcc0'); TERRE = gam('2c1a10 4a2e1c 6c4628 8e6440 ac845c'); MOUSSES = gam('16280e 2c4a18 4c7426 78a03c a8c868')
@@ -147,4 +148,4 @@ def abri(stade=1, pays='hors', var=0):
 DEHORS = dict(pont=pont, enclos=enclos, epave=epave, antre=antre, chantier=chantier, buisson=buisson, tombe=tombe, butin=butin, panneau=panneau, pancarte=pancarte, grand_arbre=grand_arbre, abri=abri)
 VI.BATIMENTS.update(DEHORS)
 TOUT = ['pont:1:plaines', 'pont:2:plaines', 'pont:3:plaines', 'pont:1:plaines:1', 'pont:2:plaines:1', 'enclos:1:montagnes', 'epave:1', 'antre:1:hors', 'antre:1:hors:1', 'chantier:2', 'chantier:3', 'buisson:1:hors', 'buisson:1:hors:1', 'buisson:1:hors:2', 'tombe:1:plaines', 'tombe:1:plaines:1', 'butin:1:hors', 'panneau:1:plaines', 'panneau:1:montagnes', 'abri:1:hors']
-if __name__ == '__main__': v = sys.argv[1:]; a = VI.planche(v[1:] or TOUT); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(v[0] if v else os.path.join(A.D, 'decor-dehors.png'))
+if __name__ == '__main__': v = sys.argv[1:]; a = VI.planche(v[1:] or TOUT); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(v[0] if v else art_('decor-dehors.png'))

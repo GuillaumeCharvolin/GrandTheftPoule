@@ -1,5 +1,6 @@
-# Deux pages de test, hors du jeu : le personnage lambda (version 2, choisie) avec la marche validée (les huit variantes : art/patrons/essai-variantes.html), ou avec les huit rendus (art/patrons/essai-rendus.html), marche dans le bout de ville, au clavier (8 directions).
-# python3 scripts/dessin/essai_marche.py -> art/patrons/essai-marche.html (celle du capitaine est dans art/archives) (un seul fichier, à ouvrir dans un navigateur)
+# Deux pages de test, hors du jeu : le personnage lambda (version 2, choisie) avec la marche validée (les huit variantes : art/archives/choix/essai-variantes.html), ou avec les huit rendus (art/archives/choix/essai-rendus.html), marche dans le bout de ville, au clavier (8 directions).
+# python3 scripts/dessin/essai_marche.py -> art/gens/essai-marche.html (celle du capitaine est dans art/archives) (un seul fichier, à ouvrir dans un navigateur)
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import base64, io, json, os
 import lambda_ as z, ville
@@ -53,4 +54,4 @@ if __name__ == '__main__':
         aide = '<br><kbd>1</kbd> <kbd>2</kbd>... : changer de version' if len(ou) > 1 else '<br>Rien ne bouge ? Clique une fois dans l\'image.'
         d = {'v': len(z.HABITS)-1 if nom == 'essai-marche' else 0, 'm': ou, 'sol': uri(sol), 'pl': uri(pl), 'o': O, 'w': sol.width, 'h': sol.height}
         for a, b in (('__AIDE__', aide), ('__D__', json.dumps(d)), ('__W__', str(z.W)), ('__H__', str(z.H)), ('__C__', str(z.CX)), ('__P__', str(z.SOL))): page = page.replace(a, b)
-        p = os.path.join(z.D, nom+'.html'); open(p, 'w').write(page); print(nom, len(page)//1024, 'Ko')
+        p = art_(nom+'.html'); open(p, 'w').write(page); print(nom, len(page)//1024, 'Ko')

@@ -1,9 +1,10 @@
 """Une tête pour chaque habitant de l'île : toutes différentes, et le plus différentes possible au même endroit.
-Lit docs/donnees/contenu/pnj.json, écrit art/patrons/tetes-ile.json (une tête déjà donnée est gardée ; --neuf refait tout ; retirer une ligne refait cette personne)."""
+Lit docs/donnees/contenu/pnj.json, écrit art/gens/tetes-ile.json (une tête déjà donnée est gardée ; --neuf refait tout ; retirer une ligne refait cette personne)."""
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import json, os, random, collections
 import accords as A, rotations as R
-ICI = os.path.dirname(os.path.abspath(__file__)); RAC = os.path.join(ICI, '../..'); FIC = os.path.join(RAC, 'art/patrons/tetes-ile.json')
+ICI = os.path.dirname(os.path.abspath(__file__)); RAC = os.path.join(ICI, '../..'); FIC = art_('tetes-ile.json')
 CODES = {n.split()[0]: (k['coupe'], n.split(' ', 1)[1]) for n, k in R.GENS}
 CODES['F3b'] = CODES['F3b'][0], 'chignon et lâchés'
 DEUX = {'N1', 'N5', 'N8'}; FEMME = lambda c: c[0] == 'F' or c in ('N6', 'N7a', 'N7b', 'N7c') or c in DEUX

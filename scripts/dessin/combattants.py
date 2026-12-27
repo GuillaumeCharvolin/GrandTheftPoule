@@ -1,5 +1,6 @@
-"""Tous ceux qui se battent, sans protections puis aux trois niveaux (26/12) : python3 combattants.py -> art/patrons/combattants.png et combattants-marche.gif
+"""Tous ceux qui se battent, sans protections puis aux trois niveaux (26/12) : python3 combattants.py -> art/gens/combattants.png et combattants-marche.gif
 Qui : ceux qui portent une épée dans le jeu (capacites.epee : la garde et le capitaine, les chevaliers et le roi, les bandits et leurs chefs)."""
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import os
 import lambda_ as L, protections as P, bandes as B, tenues8 as U, ile_tetes as I
@@ -32,7 +33,7 @@ def planche():
             for k in range(4): im.alpha_composite(un(me, ou, 'S', k).crop((3, 1, 28, 39)), (GA+CW*(4*a+k), y))
         g.rectangle((GA, y+CH-1, im.width, y+CH-1), fill=hx('5a8a3c')); y += CH
     for a in (1, 2): g.rectangle((GA+CW*4*a-1, 0, GA+CW*4*a, im.height), fill=hx('16240f'))
-    im = P.ecrit(im, txt, 6); im.save(os.path.join(L.D, 'combattants.png')); print(im.size)
+    im = P.ecrit(im, txt, 6); im.save(art_('combattants.png')); print(im.size)
 def anime():
     """en marche, un royaume ou une bande par métier : les quatre niveaux, de côté, de dos et de trois quarts"""
     CW, CH, Z, f = 26, 38, 4, []; qui = [('roi', 'plaines'), ('capitaine', 'port'), ('chevalier', 'montagnes'), ('garde', 'plaines'), ('chef de bande', 'bande_foret'), ('bandit', 'bande_lac')]
@@ -42,5 +43,5 @@ def anime():
             for a, d in enumerate(('SE', 'O', 'N')):
                 for k in range(4): im.alpha_composite(un(me, ou, d, k, i, 'V1').crop((3, 2, 29, 40)), (CW*(4*a+k), CH*j))
         f.append(im.convert('RGB').resize((im.width*Z, im.height*Z), 0))
-    pal = f[0].quantize(255, dither=0); g = [x.quantize(palette=pal, dither=0) for x in f]; g[0].save(os.path.join(L.D, 'combattants-marche.gif'), save_all=True, append_images=g[1:], duration=80, loop=0); f[2].save('/tmp/claude-0/s/817795955648/scratchpad/k.png')
+    pal = f[0].quantize(255, dither=0); g = [x.quantize(palette=pal, dither=0) for x in f]; g[0].save(art_('combattants-marche.gif'), save_all=True, append_images=g[1:], duration=80, loop=0); f[2].save('/tmp/claude-0/s/817795955648/scratchpad/k.png')
 if __name__ == '__main__': planche(); anime()

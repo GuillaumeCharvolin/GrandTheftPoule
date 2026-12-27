@@ -1,6 +1,7 @@
-"""Les tenues des métiers, de face, à choisir : python3 tenues.py -> art/patrons/tenues-1-terre.png
+"""Les tenues des métiers, de face, à choisir : python3 tenues.py -> art/archives/choix/tenues-1-terre.png
 Une tenue est une grille de 21 colonnes (x de 6 à 26) sur les rangées 20 à 36 : une lettre par matière, le ton vient de la lumière du corps ;
 en majuscule : le ton clair ; les lettres de SOMBRE : le ton foncé ; # : le trait noir ; _ : le corps tel quel."""
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import json, os
 from PIL import Image, ImageDraw, ImageFont
@@ -142,5 +143,5 @@ def planche(metiers, nom, Z=7, debut=0, saut=0):              # saut : le même 
                 r = ou[a % len(ou)]; l = [x for x in qui if x['royaume'] == r]; x = l[(i*3+a) % len(l)]; k = I.dessin({**x, 'royaume': r}, t[x['id']]); im.alpha_composite(tenue(m, i, r, k).crop((5, 4, 27, 38)), (x0+CW*a, y0+TI))
     im = im.convert('RGB').resize((im.width*Z, im.height*Z), 0); g = ImageDraw.Draw(im)
     for x, y, s, c in txt: g.multiline_text((x*Z, y*Z), s, font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', c), fill='#ffd84a' if c > 25 else '#ffffff', anchor='mm', align='center')
-    im.save(os.path.join(L.D, nom)); print(nom, im.size)
+    im.save(art_(nom)); print(nom, im.size)
 if __name__ == '__main__': verifie(); [planche(m, f'tenues-{n}-{NOMS[n]}.png') for n, m in LOTS.items()]; planche(('tavernier', 'herboriste'), 'tenues-3-boutiques-2.png', debut=3); planche(('herboriste', 'herboriste'), 'tenues-3-herboriste.png', debut=6, saut=3); planche(('herboriste', 'herboriste'), 'tenues-3-herboriste-2.png', debut=12, saut=3)

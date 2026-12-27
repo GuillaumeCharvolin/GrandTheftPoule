@@ -1,7 +1,8 @@
 """La place « équipement » (décidé, 26/12), à côté de la place « outils / armes » (ce qu'on tient en main) : ou bien des protections, ou bien un sac.
 Les protections : pas une armure complète, des pièces par-dessus la tenue (épaules, bras, gants, jambes et pieds), en trois niveaux dits par la matière ;
 au niveau 3, la deuxième couleur du royaume. Le torse n'est jamais touché : il dit le rôle. Les sacs, trois niveaux : le sac, le coffre ferré, le grand coffre à tiroirs (sacs.py).
-python3 protections.py -> art/patrons/equipement-2.png et equipement-2-marche.gif ; vérifie le torse et les traits"""
+python3 protections.py -> art/gens/equipement-2.png et equipement-2-marche.gif ; vérifie le torse et les traits"""
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import json, os
 from PIL import Image, ImageDraw, ImageFont
@@ -68,7 +69,7 @@ def planche():
         txt.append((GA/2, TI+CH*(j+.5), me, 22, '#ffffff'))
         for k, (_, n, h) in enumerate(col): im.alpha_composite(porte(me, r, 'S', n, h).crop((5, 3, 27, 38)), (GA+CW*k, TI+CH*j))
         g.rectangle((GA, TI+CH*(j+1)-1, im.width, TI+CH*(j+1)-1), fill=hx('5a8a3c'))
-    im = ecrit(im, txt, 7); im.save(os.path.join(L.D, 'equipement-2.png')); print(im.size)
+    im = ecrit(im, txt, 7); im.save(art_('equipement-2.png')); print(im.size)
 def anime():
     l = [('garde', 'plaines', 1, 0), ('capitaine', 'port', 2, 0), ('chevalier', 'montagnes', 3, 0), ('fermier', 'plaines', 0, 1), ('journalier', 'port', 0, 2), ('marchand', 'montagnes', 0, 3)]; CW, CH, Z, f = 26, 37, 6, []
     for i in range(8):
@@ -76,7 +77,7 @@ def anime():
         for j, (me, r, n, k) in enumerate(l):
             for d, dd in enumerate(L.DIRS): im.alpha_composite(porte(me, r, dd, n, k, i, 'V1').crop((3, 3, 29, 39)), (CW*d, CH*j))
         f.append(im.convert('RGB').resize((im.width*Z, im.height*Z), 0))
-    pal = f[0].quantize(255, dither=0); f = [x.quantize(palette=pal, dither=0) for x in f]; f[0].save(os.path.join(L.D, 'equipement-2-marche.gif'), save_all=True, append_images=f[1:], duration=80, loop=0)
+    pal = f[0].quantize(255, dither=0); f = [x.quantize(palette=pal, dither=0) for x in f]; f[0].save(art_('equipement-2-marche.gif'), save_all=True, append_images=f[1:], duration=80, loop=0)
 def verifie():
     """le torse ne change pas d'un pixel ; tout pixel coloré au bord garde son trait noir"""
     torse = trait = 0

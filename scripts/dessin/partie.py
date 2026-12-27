@@ -3,6 +3,7 @@ python3 partie.py <dossier de l'île> -> jeu.gif ; python3 partie.py <dossier> v
 import sys; sys.dont_write_bytecode = True
 import functools, math, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 import numpy as np
 from PIL import Image
 from ecran import *
@@ -16,7 +17,7 @@ def iris(im, x, y, k):
 class Partie:
     def __init__(s, dossier):
         import vivre as VI
-        s.F = VI.Film(dossier, 'film-19.json', 93, 57, 103, 64); s.i = s.F.F['gens'].index(QUI); s.T = s.F.traj[s.i]; s.c = s.F.cadre; s.W, s.H = s.c[2]-s.c[0], s.c[3]-s.c[1]; g = Image.open(os.path.join(AR.D, 'tavernier-de-cote.gif')); s.salle = []
+        s.F = VI.Film(dossier, 'film-19.json', 93, 57, 103, 64); s.i = s.F.F['gens'].index(QUI); s.T = s.F.traj[s.i]; s.c = s.F.cadre; s.W, s.H = s.c[2]-s.c[0], s.c[3]-s.c[1]; g = Image.open(art_('tavernier-de-cote.gif')); s.salle = []
         for t in range(g.n_frames): g.seek(t); q = g.convert('RGBA'); s.salle.append(q.resize((q.width//2, q.height//2), 0))
         s.cote = [(t, j, math.hypot(q[0]-p[0], q[1]-p[1])) for t, p in enumerate(s.T) if p for j in s.F.gens if j != s.i and s.F.traj[j][t] for q in [s.F.traj[j][t]]]
         o = [q for t, q in enumerate(s.T) if q]; s.dernier = o[-1]

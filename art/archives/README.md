@@ -22,3 +22,10 @@ Tout ce qui a été dessiné par Claude pour chercher le style de la v0.4. Rien 
 | Le blé noué en gerbe (26/12, gardé en mémoire ; le code : commit 7eb9edd) | ![](moisson-gerbe.gif) |
 
 `essai-marche.html` : une page pour faire marcher le capitaine au clavier. La télécharger, puis l'ouvrir dans un navigateur.
+
+## Les dossiers (rangés le 27/12)
+- `styles/` : les familles de murs et de roches proposées (choisis : le mur B1, la roche 2) et leurs variantes.
+- `choix/` : les planches où il a choisi le corps, les têtes, les tenues, l'armure, les outils.
+- `patrons/` : les premières planches à remplir (les gens, le château, le sol, le décor) et la scène qu'elles montaient.
+
+Les scripts de ces essais : `scripts/dessin/archives/`.

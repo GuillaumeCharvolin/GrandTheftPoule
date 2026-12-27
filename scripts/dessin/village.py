@@ -3,6 +3,7 @@ Les navires du port : `flotte.py`. python3 village.py <png> <nom:stade:pays[:var
 import sys; sys.dont_write_bytecode = True
 import functools, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from facades import *
 from volumes import NOIR, hasard
 import rochers as R_
@@ -220,4 +221,4 @@ PLANCHES['facades-lieux'] = ['chateau:3', 'donjon:3:montagnes', 'halle:2:hors', 
 PLANCHES['facades-de-cote'] = ['maison:1:plaines:3', 'maison:2:montagnes:4', 'maison:3:port:3', 'maison:1:montagnes:5', 'maison:2:plaines:6', 'maison:3:port:5', 'taverne:1:plaines:1', 'taverne:2:port:2', 'taverne:3:montagnes:1', 'tissage:1:montagnes:1', 'tissage:3:montagnes:1', 'tourelle:2:plaines', 'tourelle:2:port:1', 'tourelle:3:montagnes']
 if __name__ == '__main__':
     v = sys.argv[1:]
-    for n, l in ({v[0]: v[1:]} if len(v) > 1 else {k: PLANCHES[k] for k in v or PLANCHES}).items(): a = planche(l); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(n if '/' in n else os.path.join(A.D, n+'.png'))
+    for n, l in ({v[0]: v[1:]} if len(v) > 1 else {k: PLANCHES[k] for k in v or PLANCHES}).items(): a = planche(l); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(n if '/' in n else art_(n+'.png'))

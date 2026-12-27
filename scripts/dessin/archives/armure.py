@@ -1,6 +1,8 @@
 # Des armures qui ont de l'allure (de face, pour choisir), et la tenue du garde sans armure. Les objets sont les mêmes partout : le royaume
 # n'en change que la couleur (A B C). Le corps est redessiné de y=18 à 36, autour de x=16 ; la tête reste celle du PNJ de base.
-# python3 scripts/dessin/armure.py -> art/patrons/armure.png
+# python3 scripts/dessin/armure.py -> art/archives/patrons/armure.png
+import os, sys; sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]      # archivé : lit les scripts du dossier d'au-dessus
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -170,4 +172,4 @@ if __name__ == '__main__':
         for i, n in enumerate(D): im.alpha_composite(L.ombre(perso(n, r, **q)), (i*CW+2, TI+j*CH+2))
     im = im.convert('RGB').resize((W*Z, H*Z), 0); g = ImageDraw.Draw(im); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 21)
     for i, n in enumerate(D): g.text(((i*CW+18)*Z, TI*Z//2), n, font=f, fill='#ffd84a', anchor='mm')
-    im.save(os.path.join(L.D, 'armure.png')); print(im.size)
+    im.save(art_('armure.png')); print(im.size)

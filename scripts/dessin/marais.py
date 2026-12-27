@@ -3,6 +3,7 @@ Des petits coups de bêche tous pareils : la motte bouge à peine, le marais la 
 Rien ne disparaît : la motte et sa mare échangent leurs places. Elle tombe dans la mare d'à côté, en laisse une à la sienne, l'herbe repousse dessus, et on la retourne dans l'autre sens.
 Comme pour la hache : le corps est une image qui existe déjà, déplacée de quelques pixels. La motte est un volume : une seule description, tournée autour de son bord du fond.
 python3 marais.py -> fer-du-marais.gif ; `cycle` -> fer-du-marais.png"""
+from base import art_
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 import numpy as np
@@ -268,7 +269,7 @@ def cycle():
         elif k == 7: etape(o, x, y, -1, c-3, n, ('mineur', 'port'))
         else: etape(o, x, y, 1, (0, 6+len(MONTE)+3, c-3, c+7, c+ATTEND-1, 0, D-1)[k], n, ('mineur', 'port'))
         im.alpha_composite(o.crop((x-61, y-58, x-61+l, y-58+h)), (k % 4*l, k//4*h)); T.append((k % 4*l+l//2, k//4*h+2, nom, 24))
-    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, 'fer-du-marais.png'))
+    im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(art_('fer-du-marais.png'))
 if __name__ == '__main__' and 'cycle' in sys.argv: cycle()
 if __name__ == '__main__' and 'geste' in sys.argv:
     n = 3; T = [int(q) for q in sys.argv[3].split(',')]; w, h = 130, 90; im = A.herbe(w*4, h*((len(T)+3)//4), A.SOLS['marais'].split(), 7)

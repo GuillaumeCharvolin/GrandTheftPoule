@@ -4,6 +4,7 @@ python3 taverne.py -> tavernier.gif, -2, -3 (les trois stades, aux plaines), tav
 import sys; sys.dont_write_bytecode = True
 import functools, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import art_
 from salle import *
 from volumes import ROUGE, BLEU, BRIQUE, NOIR, VIOLET, CYAN
 import gestes as G, navire as V
@@ -106,5 +107,5 @@ def etape(im, X, Y, qui, niveau, t, g=0):
 def cadre(k=0): (x, y), _, dec = plan(1)['taverniers'][k]; return lambda t: image((t-dec) % L_), x-26, y-74
 def cycle(): planche('tavernier.png', [cadre(k) for k in (0, 1)], [('la chope vide', 6), ('la cannelle', 15), ('des petits coups', ARRIVE+len(TOC)*3+3), ('il prend son élan', FORT_+7), ('boum', FORT_+CHOC), ('ça coule', FORT_+CHOC+7), ('la chope', ATTRAPE+5)])
 if __name__ == '__main__':
-    if 'etage' in sys.argv: a = [etage(0, *q) for q in ((1, 'plaines'), (2, 'port'), (3, 'montagnes'))]; im = Image.new('RGBA', (max(q.width for q in a), sum(q.height+8 for q in a)-8), (0, 0, 0, 255)); [im.paste(q, (0, k*256)) for k, q in enumerate(a)]; im.resize((im.width*2, im.height*2), 0).save('art/patrons/taverne-etage.png')      # l'étage, dans les trois royaumes
+    if 'etage' in sys.argv: a = [etage(0, *q) for q in ((1, 'plaines'), (2, 'port'), (3, 'montagnes'))]; im = Image.new('RGBA', (max(q.width for q in a), sum(q.height+8 for q in a)-8), (0, 0, 0, 255)); [im.paste(q, (0, k*256)) for k, q in enumerate(a)]; im.resize((im.width*2, im.height*2), 0).save(art_('taverne-etage.png'))      # l'étage, dans les trois royaumes
     else: lance('tavernier', image, cycle, cadre, {'tavernier-montagnes': (2, 'montagnes'), 'tavernier-port': (2, 'port'), 'auberge': (2, 'hors'), 'tavernier-de-cote': (1, 'plaines', 'G')}, {'tavernier-nuit': (2, 'plaines'), 'tavernier-nuit-port': (2, 'port'), 'tavernier-nuit-montagnes': (2, 'montagnes')})

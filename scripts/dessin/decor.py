@@ -76,11 +76,11 @@ def epave(stade=1, pays='port', var=0):
 # ─── l'antre des loups ───
 OS_ = grille(('kk......kk', 'kwk....kwk', '.kwwwwwwk.', 'kwkkkkkkwk', 'kk......kk'), dict(w=gam('d8ccb0')[0])); CRANE = grille(('.kkkkk.', 'kwwwwuk', 'kwkwkuk', 'kwwwwuk', '.kkwuk.', '..kkk..'), dict(w=gam('e8dcc4')[0], u=gam('a89878')[0]))
 def antre(stade=1, pays='hors', var=0):
-    """un trou bas sous les rochers, des os devant, des yeux au fond (var 1 : éteints, l'antre est vide)"""
+    """un trou bas sous les rochers, des os devant, des yeux au fond (var 1 : éteints, l'antre est vide ; 2 : un seul monstre, les yeux rouges)"""
     g = 700
     def trou(im, ox, oy):
         d = ImageDraw.Draw(im); d.rectangle((ox-25, oy-30, ox+25, oy), fill=hx('08080e')); d.polygon([(ox-25, oy), (ox-20, oy-5), (ox+20, oy-5), (ox+25, oy)], fill=hx('22222a'))
-        if not var: [d.point((ox+x+i, oy-11+y), fill=hx(c)) for x, y in ((-12, 0), (3, -3)) for i, c in ((0, 'ffc820'), (4, 'ffc820'), (1, '7a4a00'), (3, '7a4a00'))]
+        if var != 1: [d.point((ox+x+i, oy-11+y), fill=hx(c)) for x, y in ((-12, 0), (3, -3))[:2-var//2] for i, c in zip((0, 4, 1, 3), ('ffc820', 'ffc820', '7a4a00', '7a4a00') if not var else ('ff5a20', 'ff5a20', 'b82410', 'b82410'))]
     def sol_(im, ox, oy): colle(im, ox-14, oy+9, OS_); colle(im, ox+17, oy+7, CRANE)
     return rends([], 190, 130, bas=34, peint=[VI.devant([(-44, -10, 44, 26, 34, g), (2, -18, 62, 28, 44, g+1), (46, -10, 40, 26, 30, g+2)]), trou, VI.devant([(-37, 2, 26, 20, 23, g+3), (37, 2, 26, 20, 21, g+4)]), lambda im, ox, oy: im.alpha_composite((i := R_.rocher([R_.bloc(0, -10, 64, 20, 13, g+5, .1, .87, irr=.6)], g+5, mousse=.35, taille=(120, 80, 60, 60))), (ox-60, oy-60-20)), sol_])
 # ─── le chantier : on renforce un bâtiment ───

@@ -146,3 +146,12 @@ Regarder l'image agrandie, zone par zone, à côté d'un personnage de HatHome :
 9. Dans l'île, voit-on chaque porte ? Un mur, un arbre ou un réverbère qui cache une façade : c'est elle qui recule, ou lui qui s'écarte.
 
 Dire ce qui reste faible. Un nouveau refus = une nouvelle règle ici.
+
+## L'ambition (retours de l'utilisateur, 27/12, à relire avant chaque lieu)
+- **La vieille carte est une intention, pas un calque** : un tracé se suit « en gros », avec des pièces dessinées sous quelques angles (murailles, pontons, routes). Un ponton, un quai, une muraille ont une forme logique, celle que des gens auraient bâtie.
+- **Une chose validée est une base, pas un moule** : recopier le même plan partout est un défaut. Chaque bâtiment spécial a son idée, visible de dehors ; il peut être en plusieurs morceaux, prendre de la place, avoir un drapeau, une enseigne à lui.
+- **Grandiose** : un pont se passe à plusieurs de front et a son caractère ; un château domine son lieu, au milieu, jamais dans un coin.
+- **Un milieu glisse dans le suivant** : la forêt s'éclaircit en bordure, le sol change peu à peu ; jamais de bord net entre deux zones.
+- **Tout est relié** : chaque porte à une route, chaque route bien en face de son pont ; rien n'empiète sur une muraille, une rivière, le sol.
+- **Un navire est un navire** : les pièces sont dans la coque et les châteaux, pas une maison posée sur un pont. D'un stade à l'autre, on voit vraiment la pierre, puis le fer.
+- **Une eau, même immobile, a sa matière** (le puits aussi).

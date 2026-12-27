@@ -11,15 +11,37 @@
 ## ⓪ La v0.4, en cours (les dessins d'abord ; la carte et les royaumes : proposés le 24/12, pas décidés)
 **Le but** (l'utilisateur) : un pixel art joli et animé, des chemins logiques, tout plus visuel, des royaumes modulaires avec des zones à bâtir au lieu de maisons fixées.
 
-**Dessiné dans la nuit du 27/12, par Claude seul** (le détail et les raisons : la fin de `docs/journal.md` ; comment c'est fait : le skill `pixel-art`). Tout est dans `art/patrons/` : les intérieurs des trois stades, les navires, les palais, les repaires, les gestes, les façades, les sols, le dehors, les bêtes, les icônes, la vraie île peinte et rejouée, la nuit, les grands moments, l'écran, le carnet et l'écran-titre. **Rien n'est encore validé.** À voir d'abord : `jeu.gif`, puis `ile-entiere.png`.
+**Dessiné dans la nuit du 27/12, vu par l'utilisateur** (ses retours mot pour mot : la fin de `docs/journal.md` ; **les relire avant de dessiner un lieu**). Les pièces, les gestes et les écrans non cités lui vont. **Ce qui ne va pas : trop collé à la vieille carte, pas de transition entre les milieux, pas assez grandiose, pas assez original.**
 
-**À valider** (ce que Claude a choisi seul ; dire seulement ce qui ne va pas) :
-1. **L'échelle de l'île, resserrée d'un tiers** : les royaumes ne paraissent plus vides, et les pieds ne glissent plus en marchant. Contrepartie : la portée de vue et le zoom seront à régler.
-2. **Les bâtiments** : l'escalier et l'étage des tavernes ; les portes de côté et leur porche ; les maisons longues ; les trois palais sur le même plan ; la guilde qu'on traverse ; la cellule dans un coin de la caserne ; le poêle des navires ; **les bâtiments des montagnes adossés à un rocher, dedans et dehors** ; les pièces le soir.
-3. **Le dehors** : le toit qui dit le royaume (chaume, lauze, bois goudronné) ; le château aux toits verts ; la salle du trône taillée dans la roche ; les murailles ; la parcelle et la maison qui monte ; les sols.
-4. **Les gestes** : le tavernier au maillet (et non à la louche) ; la potion verte ; la poule d'or ; les loups pour monstres (gris, et noirs aux yeux rouges) ; **les moins de 18 ans plus petits**, de deux à six pixels selon l'âge, la tête inchangée.
-5. **L'écran** : les barres, les bulles, la serrure, le carnet et sa carte ; l'icône de l'armure est un gantelet ; **un écran-titre**, que le jeu n'a pas aujourd'hui.
-6. **À décider avec lui** : la forge du quai n'a plus de métier (que devient-elle ?) ; le garde garde-t-il l'épée, si une arme est un outil ? les huit scripts de dessin qui ne servent plus (`a_modifier`, `armure`, `capitaines`, `garde`, `gens`, `heros`, `heros8`, `patrons`), à effacer ?
+**Le plan proposé (27/12, à valider)**, une chose à la fois, montrée avant de passer à la suivante :
+1. **Le plan de la nouvelle île** : un schéma simple, pas encore les dessins finis. On garde les royaumes, les lieux, leurs noms et leur place les uns par rapport aux autres ; on redessine librement les routes, les murailles, les pontons, la place des bâtiments. Dans un fichier à part : `carte.json` et le jeu ne changent pas. Règles : chaque porte est reliée à une route ; une route arrive droit sur un pont ou une porte ; les grands axes et les royaumes en `route`, autour de la guilde en `chemin`, les bandits en `sentier` ; rien ne touche une muraille ni une rivière ; au moins 30 places de récolte par ressource (pierre, ail des ours, moutons ; plus de pontons pour la pêche).
+2. **Les briques** : la muraille en quelques angles ; les trois routes (terre et bois ; bois et pierre ; pierre, bois et fer), leurs virages, leurs croisements, leur arrivée sur un pont ; de grands ponts larges, chacun à lui, sans l'ombre bizarre ; les lisières (la forêt s'éclaircit, le sol change peu à peu) ; les pontons ; l'eau du puits ; des arbres qui sortent de la roche.
+3. **Les grands lieux, un par un** : la place forte des plaines (la première : elle donne la mesure du « grandiose »), la ville des montagnes et l'entrée du château, le port, le comptoir, les moulins-ponts, le camp de la forêt, le camp du lac.
+4. **Les zones de récolte** : la carrière, l'ail des ours, les moutons, les champs, le bois (moins de bouleaux ou moins de monde : à lui demander), le lac.
+5. **Un bâtiment, une idée** (voir le tableau).
+6. **Les détails refusés** : l'écu et les drapeaux (une tête de prédateur des poules par royaume), le fond des enseignes, les couchettes de la grotte, les murs et la toile des tentes, le linge, les étoiles de l'assommé, le loup (et le monstre) qui marche à l'envers, la tour de guet, l'arbre de guet (plus grand, de la même essence que sa forêt), les os devant l'antre.
+
+**Mis de côté** : les tailles d'enfant ; les animations de la poule rendue, de l'embuscade, du partage du butin.
+
+**Un bâtiment, une idée** (proposé, 27/12, à valider ; seulement du dessin sauf mention) :
+| Lieu | L'idée |
+|---|---|
+| Château des plaines | une place forte qui remplit la presqu'île : pont-levis unique, châtelet à herse, escaliers et gardes en haut, une vraie cour du roi (jardin, puits, écurie, terrain d'exercice), le donjon au milieu sur sa motte ; les chambres à l'étage |
+| Trône des montagnes | une façade taillée dans toute la falaise, un grand escalier, deux statues géantes, la cascade de chaque côté |
+| Palais du port | un vrai galion : le palais est dans la coque et le château arrière, plus de maison posée sur le pont |
+| Taverne des plaines | bâtie autour d'un grand chêne qui traverse le toit, des tables dehors |
+| Taverne des montagnes | creusée dans la roche, une terrasse au-dessus du vide |
+| Taverne du port | une vieille coque retournée, ouverte par le flanc |
+| Outilleur | une halle ouverte autour d'une cheminée géante |
+| Moulins | à droite de la rivière, la roue dans l'eau, une partie du moulin fait le pont |
+| Tissage | accroché à deux rochers, de grandes bandes de tissu tendues entre eux |
+| Herboristerie | le bateau-jardin, bien différent d'un stade à l'autre : une barge de bois, puis un quai de pierre, puis une serre de fer et de verre |
+| Casernes | plaines : une cour et sa tour ; montagnes : dans la roche, au-dessus de la porte ; port : un ponton-prison |
+| Guilde | une grande halle au carrefour, une porte par royaume |
+| Camp de la forêt | des cabanes dans les arbres, reliées par des ponts de corde |
+| Drapeaux | plaines : le renard ; port : le vison ; montagnes : l'aigle |
+
+**À décider avec lui** (pas encore répondu) : la forge du quai n'a plus de métier ; le garde garde-t-il l'épée, si une arme est un outil ? les huit scripts de dessin qui ne servent plus (`a_modifier`, `armure`, `capitaines`, `garde`, `gens`, `heros`, `heros8`, `patrons`), à effacer ?
 
 **À faire quand on touchera au code** (vu en dessinant) : un rocher, une motte, un arbre par poste (les habitants s'entassent au même point) ; quatre bâtiments collés derrière une muraille au sud (la caserne et deux maisons des montagnes, une maison du comptoir) doivent reculer de 0,3 à 0,8 unité, sinon le mur cache leur porte (`ile.py`, `recule`) ; un bâtiment dans l'eau est un navire (entrer change de lieu, l'intérieur peut être plus grand) ; les portes de côté ; rien devant une porte ; une bande assise en rond autour de son feu, pas entassée d'un côté ; la grille de l'île à agrandir (elle s'arrête à x = 106 et coupe l'îlot du château).
 

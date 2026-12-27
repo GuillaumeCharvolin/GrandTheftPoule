@@ -13,7 +13,7 @@ QUI = (('clemence_hautepierre', 2, 0), ('perrin_sansterre', 3, 78), ('ivon_tenai
 @functools.lru_cache(None)
 def plan(stade):
     """la pièce au stade 1, 2 ou 3 : chaque stade ajoute une travée, donc deux établis ; au 3, un deuxième feu"""
-    n = 2+stade; W = 432+139*(stade-1); X = [61+139*k for k in range(n-1)]+[W-61]; ordre = (0, 1, 6, 7, 2, 3, 4, 8, 9, 5) if n == 5 else (0, 1, 6, 2, 3, 4, 7, 5) if n == 4 else range(6)
+    n = 2+stade; W = 432+139*(stade-1); X = [61+139*k for k in range(n-1)]+[W-61-10*(stade > 1)]; ordre = (0, 1, 6, 7, 2, 3, 4, 8, 9, 5) if n == 5 else (0, 1, 6, 2, 3, 4, 7, 5) if n == 4 else range(6)
     P = [((x, y), 1 if i < n-1 else -1) for y in (172, 234) for i, x in enumerate(X)]; return dict(W=W, postes=[(xy, s, ('outilleur', 'plaines', QUI[k][0]), *QUI[k][1:]) for (xy, s), k in zip(P, ordre)], feux=[FEU]+[(FEU[0]+278, FEU[1])]*(stade == 3),
         fenetres=((68, 364), (68, 364, 503), (68, 364, 642))[stade-1], poteaux=((11, 126, 306, 421), (11, 126, 306, 433, 560), (11, 126, 306, 404, 584, 699))[stade-1], comptoir=(W-132, W-8, 300), coffre=(W-30, 269))
 OUTILLEURS = plan(1)['postes']

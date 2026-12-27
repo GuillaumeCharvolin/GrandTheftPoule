@@ -34,7 +34,7 @@ def piece(stade=2, pays='plaines'):
     S.pose(FOND+6, []); [S.pose(z, M.barreaux_cote(q, y0, z)) for q in ((a,) if not mer else (a, b)) for y0, z in ((FOND+4+4*mer+0*(q == b), 120), (120, 164), (164, c-2))]; S.pose(c, M.barreaux(a, b, c, porte=(a+26, a+54)))
     # la table de ceux qui ne dorment pas ; l'armurerie à gauche ; le capitaine, les saisies
     u, v = D['table']; S.pose(v-26, R(M.banc(u-24, u+24, v-26))); S.pose(v, R(M.table(u-27, u+27, v, 20))); S.pose(v+14, R(M.banc(u-24, u+24, v+14)))
-    S.pose(262, R(M.coffre(30+4*mer, 262))); S.peint(lambda im, _: pose_ombre(im, 30+4*mer, 306, M.mannequin(M.ACIER_), 18), 306); z = D['bout']; S.pose(326-8*mer, R(M.comptoir(z-134, z, 326-8*mer, tissu=P['tissu'], accent=P['accent']))); S.pose(304-8*mer, R(M.coffre(z-18-10*mer, 304-8*mer)))
+    S.pose(262, R(M.coffre(30+4*mer, 262))); S.peint(lambda im, _: pose_ombre(im, 30+4*mer, 306, M.mannequin(M.ACIER_), 18), 306); z = D['bout']; S.pose(326-8*mer, R(M.comptoir(z-134, z, 326-8*mer, tissu=P['tissu'], accent=P['accent']))); S.pose(295-8*mer, R(M.coffre(z-18-10*mer, 295-8*mer)))
     if mer: S.pose(226, M.ancre(W-56, 226)); S.pose(258, M.glene(W-54, 258))
     [S.pose(0, M.lanterne(q, FOND+3+2*(stade == 3 or pays == 'montagnes')+3*mer, 30+6*(pays == 'montagnes')+4*mer)) for q in (pot[1:-1] if not mer else [214])]
     S.tapis(); return S

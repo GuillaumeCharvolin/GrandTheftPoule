@@ -22,7 +22,7 @@ def piece(stade=1):
     # les postes ; les autres outils de la maison restent au mur
     for (x, y), *_ in D['postes']: S.pose(y-1, R(M.poste_herboriste(x, y))); S.peint(lambda im, _, x=x, y=y: M.liquide(im, x+36, x+61, y-48, y-24, M.POTION, x), y-.9)
     # près de la passerelle : le comptoir, le coffre ; à la proue, l'ancre et la glène
-    S.pose(322, R(M.comptoir(MUR+4, 150, 322, tissu=VIOLET, accent=CYAN))); S.pose(302, R(M.coffre(132, 302))); S.pose(226, M.ancre(W-56, 226)); S.pose(258, M.glene(W-54, 258)); [S.pose(0, M.lanterne(q, FOND+6, 34+(stade == 3))) for q in ([98, 330] if stade == 1 else [98, 330, 446] if stade == 2 else [98, 330, 562])]
+    S.pose(322, R(M.comptoir(MUR+4, 150, 322, tissu=VIOLET, accent=CYAN))); S.pose(291, R(M.coffre(132, 291))); S.pose(226, M.ancre(W-56, 226)); S.pose(258, M.glene(W-54, 258)); [S.pose(0, M.lanterne(q, FOND+6, 34+(stade == 3))) for q in ([98, 330] if stade == 1 else [98, 330, 446] if stade == 2 else [98, 330, 562])]
     # la cueillette du matin : des paniers pleins
     for k, x in enumerate((296, 322, 348)): S.pose(328-k % 2*5, M.panier(x, 328-k % 2*5)); S.peint(lambda im, _, x=x, k=k: MO.rang(im, [(x, 328-k % 2*5-14, C.touffe('pousse' if k == 1 else 'fleur', 0, 7+k, ('ail', 'lin', 'ail')[k]))]), 328-k % 2*5+.1)
     S.tapis(); return S

@@ -57,7 +57,7 @@ class Salle:
         s.peint(f)
     def dalles(s, x0, x1, y0, y1, graine=12):
         """un dallage de pierre dans le plancher : jamais bord à bord avec les lames (l'utilisateur, 27/12 : « trop brut ») ; un rang de bordure en pierres longues, puis une lisse de bois encastrée, chevillée aux coins"""
-        P = lambda a, b, c, e, z, m, t='uni', dt=0, **k: s.L.append(pave(a, b, c, e, 0, z, m, t, g=1, dt=dt, pied=0, **k)); haut = y0 <= FOND; b, l = 6, 5; Y = y0-(0 if haut else b+l); X0, X1, Y1 = x0-b-l, x1+b+l, y1+b+l
+        P = lambda a, b, c, e, z, m, t='uni', dt=0, **k: s.L.append(pave(a, b, c, e, 0, z+.6*(s.stade == 2), m, t, g=1, dt=dt, pied=0, **k)); haut = y0 <= FOND; b, l = 6, 5; Y = y0-(0 if haut else b+l); X0, X1, Y1 = x0-b-l, x1+b+l, y1+b+l
         P(X0-1, X1+1, Y-(not haut), Y1+1, .05, FONCE, dt=-3); P(X0, X1, Y, Y1, .1, FONCE, 'bois', -1, graine=5)      # le creux, puis la lisse
         [P(a, a+l, Y, Y1, .15, FONCE, 'bois', -1, axe='y', graine=6) for a in (X0, X1-l)]; P(X0, X1, Y1-l, Y1-l+1, .2, FONCE, dt=1); [P(a, a+1, Y, Y1-l, .2, FONCE, dt=0) for a in (X0, X1-1)]
         [P(a, a+2, c, c+2, .3, CHENE, dt=1) for a in (X0+2, X1-4) for c in ([] if haut else [Y+2])+[Y1-4]]

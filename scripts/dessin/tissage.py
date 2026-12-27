@@ -37,11 +37,11 @@ def laine(im, x, y, B_):
         for v in A.voisins(q): v in S or S.__setitem__(v, N)
     colle(im, x, y, S)
 @functools.lru_cache(None)
-def piece(stade=1):
-    D = plan(stade); W, H = D['W'], D['H']; S = Salle(W, H, D['porte'], D['fenetres'], D['poteaux'], [(*FEU, 62)], ROUGE, BLEU, stade); x, y = FEU; R = lambda L: M.renforce(L, stade)
+def piece(stade=1, cote=None):
+    D = plan(stade); W, H = D['W'], D['H']; S = Salle(W, H, (W, W) if cote else D['porte'], D['fenetres'], D['poteaux'], [(*FEU, 62)], ROUGE, BLEU, stade, cote and (cote, 206, 250)); x, y = FEU; R = lambda L: M.renforce(L, stade)
     # la pierre : le pied des poteaux, un dallage devant le feu, le seuil
     if stade < 3: [S.pose(0, M.pilier(a, FOND)) for a in D['poteaux']]; S.dalles(x-84, x+84, FOND, y+4)
-    S.L.append(pave(*D['porte'], H-12, H+90, 0, .6, PIERRE, 'maconne', g=1, h=11, l=17, graine=4, pied=0))
+    if not cote: S.L.append(pave(*D['porte'], H-12, H+90, 0, .6, PIERRE, 'maconne', g=1, h=11, l=17, graine=4, pied=0))
     # au fond, la cheminée, son bois d'un côté ; de l'autre le bain de teinture, au chaud, et la toile qui sèche ; dans le coin, les étoffes
     S.pose(y, M.cheminee(x, y)); S.peint(lambda im, _: M.braises(im, FEU[0]-17, FEU[0]+16, FEU[1]-12, FEU[1]-6)); S.pose(98, M.buches(300, 98, 3)); S.pose(CUVE[1], M.cuve(*CUVE, ROUGE, 13)); S.peint(lambda im, _: M.liquide(im, CUVE[0]-14, CUVE[0]+15, CUVE[1]-34, CUVE[1]-10, ROUGE, 3))
     S.pose(0, M.barre_au_mur(159, 196, FOND, 47)); [S.peint(lambda im, _, a=a, T=T, h=h: colle(im, a, FOND-46, M.drap(T, h, h, 13))) for a, T, h in ((169, LAINE, 17), (186, ROUGE, 14))]; [S.pose(0, M.lanterne(a, FOND+5, 38)) for a in D['poteaux'][1:-1]]
@@ -56,8 +56,8 @@ def piece(stade=1):
         S.pose(y-1, R(M.poste_tisserand(x, y))); S.peint(lambda im, _, x=x, y=y: fils(im, x+METIER, y), y-1)
         for i, j, o in ((18, -35, M.TOILE_PLIEE), (36, -35, M.bobine(ROUGE)), (46, -35, M.bobine(TOILE))): S.peint(lambda im, _, a=x+i, b=y+j, o=o: colle(im, a, b, o))
     return S
-def image(t, stade=1):
-    D = plan(stade); a, b, c = D['comptoir']; return piece(stade).image([(y, lambda im, a=((x, y), qui, n, dec), g=g: etape(im, *a[0], a[1], a[2], (t+a[3]) % L_, g)) for g, ((x, y), qui, n, dec) in enumerate(D['postes'])]+[(c-21, lambda im: debout(im, (a+b)//2-10, c-21, VENDEUR))])
+def image(t, stade=1, cote=None):
+    D = plan(stade); a, b, c = D['comptoir']; return piece(stade, cote).image([(y, lambda im, a=((x, y), qui, n, dec), g=g: etape(im, *a[0], a[1], a[2], (t+a[3]) % L_, g)) for g, ((x, y), qui, n, dec) in enumerate(D['postes'])]+[(c-21, lambda im: debout(im, (a+b)//2-10, c-21, VENDEUR))])
 # ─── le geste ───
 # la vue du corps, son pas, son avancée ; l'aiguille : la main qui la tient (x, hauteur), son angle ; l'autre main (au travail, elle tient la toile)
 POSES = {'repos': ('E', None, 0, (9, 11, 22.5), (-1, 11)), 'pose': ('E', 4, 2, (7, 10, 22.5), (17, 14)), 'prêt': ('E', None, 0, (18, 25, 90), (21, 18)), 'lève': ('E', None, -1, (18, 28, 67.5), (22, 18)), 'tape': ('E', 4, 2, (18, 22, 112.5), (19, 18)), 'rebond': ('E', None, 1, (18, 24, 90), (20, 18)),
@@ -87,4 +87,4 @@ def etape(im, X, Y, qui, niveau, t, g=0):
     if 0 <= t-ATTRAPE < 4: brille(im, x+ax+8, Y-az-12, t-ATTRAPE)
 def cadre(k): (x, y), _, _, dec = plan(1)['postes'][k]; return lambda t: image((t-dec) % L_), x-42, y-74      # ce qu'on découpe pour montrer un geste
 def cycle(): planche('tisserand.png', [cadre(k) for k in (2, 1, 0)], [('la toile', 6), ('le cuir', 13), ('des petits points', ARRIVE+len(TOC)*3+3), ('il prend son élan', FORT_+7), ('boum', FORT_+CHOC), ('ça saute', PART+6), ('le sac', ATTRAPE+5)])
-if __name__ == '__main__': lance('tisserand', image, cycle, cadre)
+if __name__ == '__main__': lance('tisserand', image, cycle, cadre, {'tisserand-de-cote': (1, 'D')})

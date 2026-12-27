@@ -27,8 +27,8 @@ def plan(stade, pays='plaines'):
     return dict(W=W, porte=(220, 260), feu=feu, bar=bar, taverniers=[((26+86*k, 146), ('tavernier', pays, P['taverniers'][k]), (0, 78, 40, 117)[k]) for k in range(n)], tables=tables, escalier=W-146 if mer else W-42, places=places, P=P, mats=[(bar+108+100*k, 246) for k in range(min(2, stade))] if mer else (),
         fenetres=[a for a in range(69, W-150, 116) if a > bar+130] if mer else [bar+34]+[q for q in [bar+174+116*k for k in range(stade-1)][1:] if q < W-90], ardoise=(bar+190 if not mer else [a for a in range(127, W, 116) if a > bar+130][0]), poteaux=[40+58*k for k in range(20) if 40+58*k > bar+4 and k % 3 == 0 and k*58+40 < W-60] if mer else [11, bar-2, bar+146]+[bar+262+116*k for k in range(stade-1)]+[W-11])
 @functools.lru_cache(None)
-def piece(stade=1, pays='plaines'):
-    D = plan(stade, pays); W = D['W']; P = D['P']; x, y = D['feu']; mer = pays == 'port'; R = lambda L: M.renforce(L, stade); bar = D['bar']; S = V.salle_ou_navire(D['mats'], W=W, H=H_, porte=D['porte'], fenetres=D['fenetres'], poteaux=D['poteaux'], feux=[(x, y, 66)], tissu=P['tissu'], accent=P['accent'], stade=stade)
+def piece(stade=1, pays='plaines', cote=None):
+    D = plan(stade, pays); W = D['W']; P = D['P']; x, y = D['feu']; mer = pays == 'port'; R = lambda L: M.renforce(L, stade); bar = D['bar']; S = V.salle_ou_navire(D['mats'], W=W, H=H_, porte=D['porte'] if not cote else (W, W), fenetres=D['fenetres'], poteaux=D['poteaux'], feux=[(x, y, 66)], tissu=P['tissu'], accent=P['accent'], stade=stade, cote=cote and (cote, 214, 260))
     if pays == 'montagnes' and stade < 3: [S.pose(0, M.pilier(a, FOND)) for a in D['poteaux']]
     # le feu, son bois ; l'ardoise à côté, à la lumière
     if mer: S.pose(y, M.poele(x, y)); S.peint(lambda im, _: M.braises(im, x-9, x+8, y-14, y-8))
@@ -66,11 +66,11 @@ def etage(t, stade=1, pays='plaines'):
         if k < len(D['chambres']): a, _ = D['chambres'][k]; i = D['P']['clients'][3+k]; L.append((132.1, lambda im, a=a, i=i: G.dort(im, a+24, 132, (*metier(i), i))))
     return haut(stade, pays).image(L)
 CLIENTS = (0, 2, 5, 9, 11, 12, 15, 18, 21, 23, 26, 28)      # les places prises ; les autres restent libres
-def image(t, stade=1, pays='plaines'):
+def image(t, stade=1, pays='plaines', cote=None):
     D = plan(stade, pays); L = [(y, lambda im, a=(x, y, qui, dec), g=g: etape(im, a[0], a[1], a[2], 3-g % 3, (t+a[3]) % L_, g)) for g, ((x, y), qui, dec) in enumerate(D['taverniers'])]
     for k, j in enumerate(CLIENTS):
         if j < len(D['places']): x, y, v, s, w = D['places'][j]; id_ = D['P']['clients'][k]; L += [(z, lambda im, a=(x, y, (*metier(id_), id_), v), d=k*37, p=p, s=s, sol=w-(23 if v == 'S' else 15): G.boire(im, *a, t+d, sol, s=s, partie=p)) for z, p in ((y+.5, 'corps'), (w+.6, 'chope'))]
-    return piece(stade, pays).image(L)
+    return piece(stade, pays, cote).image(L)
 # ─── le geste ───
 # la vue du corps, son pas, son avancée ; le maillet : la main qui le tient (x, hauteur), son angle ; l'autre main
 POSES = {'repos': ('E', None, 0, (9, 11, 22.5), (-1, 11)), 'pose': ('E', 4, 2, (7, 10, 22.5), (20, 24)), 'prêt': ('E', None, 0, (11, 26, 22.5), (22, 25)), 'lève': ('E', None, -1, (10, 28, 0), (22, 25)), 'tape': ('E', 4, 2, (12, 23, 67.5), (22, 25)), 'rebond': ('E', None, 1, (11, 25, 45), (22, 25)),
@@ -107,4 +107,4 @@ def cadre(k=0): (x, y), _, dec = plan(1)['taverniers'][k]; return lambda t: imag
 def cycle(): planche('tavernier.png', [cadre(k) for k in (0, 1)], [('la chope vide', 6), ('la cannelle', 15), ('des petits coups', ARRIVE+len(TOC)*3+3), ('il prend son élan', FORT_+7), ('boum', FORT_+CHOC), ('ça coule', FORT_+CHOC+7), ('la chope', ATTRAPE+5)])
 if __name__ == '__main__':
     if 'etage' in sys.argv: a = [etage(0, *q) for q in ((1, 'plaines'), (2, 'port'), (3, 'montagnes'))]; im = Image.new('RGBA', (max(q.width for q in a), sum(q.height+8 for q in a)-8)); [im.paste(q, (0, k*256)) for k, q in enumerate(a)]; im.resize((im.width*2, im.height*2), 0).save('art/patrons/taverne-etage.png')      # l'étage, dans les trois royaumes
-    else: lance('tavernier', image, cycle, cadre, {'tavernier-montagnes': (2, 'montagnes'), 'tavernier-port': (2, 'port'), 'auberge': (2, 'hors')})
+    else: lance('tavernier', image, cycle, cadre, {'tavernier-montagnes': (2, 'montagnes'), 'tavernier-port': (2, 'port'), 'auberge': (2, 'hors'), 'tavernier-de-cote': (1, 'plaines', 'G')})

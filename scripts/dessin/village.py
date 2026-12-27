@@ -8,19 +8,32 @@ from volumes import NOIR, hasard
 from meubles import BRAISE
 
 def maison(stade=1, pays='plaines', var=0):
-    """var : 0, la porte à gauche ; 1, à droite ; 2, le pignon vers la rue. Chaque royaume a son petit quelque chose : des fleurs, un tas de bûches, un filet"""
-    w, h, D, T = 34+8*stade, 42, 42, PAYS[pays]['tissu']; s = 1 if var == 1 else -1; F = lambda x, z=16, **k: fenetre(x, z, stade=stade, T=T, **k); pe = []
-    if var == 2:
-        w -= 6; X = [0]; L = murs(-w, w, h, D+6, pays, stade, sauf=[(0, 9)])+pignon(-w, w, D+6, h, pays, stade=stade)+porte(0, stade=stade)+fenetre(0, h+4, w=11, h=11, stade=stade, volets=False)+cheminee(w-13, -34, h, h+44, pays, stade); f = [s*(w/2+6)] if stade == 1 else [-w/2-7, w/2+7]
-        L += sum((F(x, volets=False) for x in f), [])
+    """var : 0, la porte à gauche ; 1, à droite ; 2, le pignon vers la rue ; 3 et 4, tout en long, on entre par le bout droit ou gauche ; 5 et 6, le pignon vers la rue, l'entrée sur le côté. Chaque royaume a son petit quelque chose : des fleurs, un tas de bûches, un filet"""
+    w, h, D, T = 34+8*stade, 42, 42, PAYS[pays]['tissu']; s = 1 if var in (1, 3, 5) else -1; F = lambda x, z=16, **k: fenetre(x, z, stade=stade, T=T, **k); pe = []; dx = 0
+    if var in (3, 4):
+        w += 6; dx = -s*14; d = s*w; f = [dx+(i-(stade)/2)*(2*w-26)/max(1, stade) for i in range(stade+1)]; L = murs(dx-w, dx+w, h, D, pays, stade)+toit(dx-w, dx+w, D, h, pays, stade=stade)+cheminee(dx-s*(w-15), -27, h, h+49, pays, stade)+entree(dx+s*w, s, pays, stade); L += sum((F(x, volets=stade > 1 and i in (0, stade), w=15) for i, x in enumerate(f)), [])
+    elif var in (2, 5, 6):
+        w -= 6; dx = -s*14 if var > 2 else 0; X = [0]; L = murs(dx-w, dx+w, h, D+6+10*(var > 2), pays, stade, sauf=[(0, 9)]*(var == 2))+pignon(dx-w, dx+w, D+6+10*(var > 2), h, pays, stade=stade)+fenetre(dx, h+4, w=11, h=11, stade=stade, volets=False)+cheminee(dx-s*(w-13)*(-1 if var == 2 else 1), -34, h, h+44, pays, stade)
+        if var == 2: L += porte(0, stade=stade); f = [s*(w/2+6)] if stade == 1 else [-w/2-7, w/2+7]
+        else: L += entree(dx+s*w, s, pays, stade, y0=-44, y1=-12); f = [dx] if stade == 1 else [dx-w/2-1, dx+w/2+1]
+        L += sum((F(x, volets=False, w=15 if var == 2 or stade > 1 else 24) for x in f), [])
     else:
         d = s*(w-19); f = [-s*(w-24)] if stade == 1 else [-s*(w-33)] if stade == 2 else [-s*2, -s*(w-18)]; L = murs(-w, w, h, D, pays, stade, sauf=[(d, 9)])+toit(-w, w, D, h, pays, stade=stade)+porte(d, stade=stade)+cheminee(-s*(w-13), -27, h, h+49, pays, stade); L += sum((F(x, volets=stade > 1, w=(13, 24, 15)[stade-1]) for x in f), [])
     if pays == 'plaines': L += sum((jardiniere(x, 18) for x in f), []); pe += [lambda im, ox, oy, x=x: fleurs(im, round(ox+x), oy-5, 18, g=int(x)) for x in f]
-    if pays == 'montagnes': x = -s*(w+6); L += [buche(x+(a-1)*8+4*(r % 2)*1, 4+7*r, 4, -6, 6, CHENE, g=groupe(), graine=a+r) for r in range(3) for a in range(3-r)]
-    if pays == 'port' and var != 2: a = round(min(f)-15 if s > 0 else max(f)-2); pe.append(lambda im, ox, oy: None)
-    L += lanterne_(s*(w-19)+14*(-s) if var != 2 else 14, 26, stade) if stade == 3 else []
-    return rends(L, 2*w+60, 230, peint=pe)
+    if pays == 'montagnes': x = dx-s*(w+6+5*(var in (3, 4))); L += [buche(x+(a-1)*8+4*(r % 2)*1, 4+7*r, 4, -6, 6, CHENE, g=groupe(), graine=a+r) for r in range(3) for a in range(3-r)]
+    L += lanterne_(s*(w-19)+14*(-s) if var < 2 else 14, 26, stade) if stade == 3 and var < 3 else []
+    return rends(L, 2*w+60+50*(var > 2), 230, peint=pe)
 def lanterne_(x, z, stade=1): return M.lanterne(x, 2, z)
+def entree(x, s, pays, stade=1, y0=-36, y1=-6, l=30):
+    """une porte dans le mur de côté (s : 1 à droite, -1 à gauche) : de face on ne la voit pas, alors on voit son porche, ses deux marches, sa lanterne ; le chemin y arrive"""
+    P = PAYS[pays]; a, b = sorted((x, x+s*l)); m = CHENE if stade < 3 else FONCE; z = 37; q = groupe(); p = 11/l; K = lambda u: s*p*u      # le toit descend en s'éloignant du mur
+    m0, d0 = (PIERRE, 1) if stade > 1 else (CHENE, -1); mat = groupe(); T, A_ = P['tissu'], P['accent']; k0 = dict(h=12, l=15, calme=1, graine=3) if stade > 1 else dict(lame=6, axe='x'); c, e = sorted((x+s*5, x+s*17)); ym = (y0+y1)/2-1
+    L = [pave(a, b, y0, y1, 0, 3, m0, 'maconne' if stade > 1 else 'bois', g=groupe(), dt=d0, **k0), pave(*sorted((x+s*l, x+s*(l+7))), y0+4, y1-4, 0, 1.6, PIERRE, 'uni', g=groupe(), dt=1)]
+    L += [pave(c+i, e-i, ym-9+i, ym+9-i, 3.4, 3.8+i*.1, m_, 'uni', g=mat, dt=0) for i, m_ in ((0, T), (2, A_), (4, T))]      # le même tapis que derrière la porte
+    L += [poteau(x+s*(l-4)+2*(s < 0), y, 3, z-1, m) for y in (y0+4, y1-1)]+[pave(a, b, y1-3, y1-1, z-1, z+2, FONCE, g=groupe(), dt=1)]+[pave(*sorted((x, x+s*3)), y, y+3, 3, z+3, FONCE if stade == 1 else PIERRE, axe='z', g=q, dt=1) for y in (y0+2, y1-4)]
+    haut = z+10+K(x); L.append(taille([(s*p, 0, 1, haut+3), (-s*p, 0, -1, -haut), (0, 1, 0, y1+2), (0, -1, 0, -y0+3), (-s, 0, 0, -s*x), (s, 0, 0, s*x+l+4)], P['toit'], P['t'], groupe(), xc=x, dt=-1, graine=3))
+    if stade == 3: L.append(pave(*sorted((x+s*(l+2), x+s*(l+5))), y0-3, y1+4, z-1, z+2, FER, 'fer', axe='y', g=groupe(), dt=0))
+    return L+M.lanterne(x+s*(l-12), y1-1, 28)
 def outilleur(stade=1, pays='plaines', var=0):
     """la forge s'ouvre sur la rue, sous un auvent : l'enclume est dehors ; une grosse cheminée de brique"""
     w, h, D = 52+12*stade, 44, 46; T = PAYS[pays]['tissu']; a = w-50; L = murs(-w, w, h, D, pays, stade, sauf=[(-w+24, 9), (w-26, 20)])+toit(-w, w, D, h, pays, stade=stade)+porte(-w+24, stade=stade)+cheminee(w-24, -20, h, h+66, 'plaines', stade, w=24)+enseigne(-w+51, 15)
@@ -36,9 +49,9 @@ def moulin(stade=1, pays='plaines', var=0):
     def f(im, ox, oy): bief(im, ox+a+2, ox+a+66, oy-2, oy+7); roue(im, ox+a+31, oy-26, 25); bief(im, ox+a+6, ox+a+58, oy-1, oy+7, 5); d = im.load(); [d.__setitem__((ox+a+31+i, oy-2+(i*i)//90), EAU[4]) for i in range(-24, 25) if (i*7) % 5]; icone(im, ox+dx-w+13, oy-13, 'epi')
     return rends(L, 2*w+190, 200, peint=[f])
 def tissage(stade=1, pays='montagnes', var=0):
-    """de grandes fenêtres pour voir son fil ; les étoffes teintes sèchent dehors"""
-    w, h, D = 66+12*stade, 46, 46; X = [-w+52+34*k for k in range(1+stade)]; L = murs(-w, w, h, D, pays, stade, sauf=[(-w+20, 9)])+toit(-w, w, D, h, pays, stade=stade)+porte(-w+20, stade=stade)+sum((fenetre(x+4, 14, w=22, h=20, stade=stade, volets=False) for x in X), [])+cheminee(w-14, -28, h, h+52, pays, stade)
-    a, b = w+10, w+66; L += [poteau(a, 4, 0, 34, CHENE), poteau(b, 4, 0, 34, CHENE)]+enseigne(w-15, 16)
+    """de grandes fenêtres pour voir son fil ; les étoffes teintes sèchent dehors. var 1 : on entre par la droite"""
+    w, h, D = 66+12*stade, 46, 46; X = [-w+52+34*k for k in range(1+stade)] if not var else [-w+24+34*k for k in range(1+stade)]; L = murs(-w, w, h, D, pays, stade, sauf=[(-w+20, 9)]*(not var))+toit(-w, w, D, h, pays, stade=stade)+(entree(w, 1, pays, stade) if var else porte(-w+20, stade=stade))+sum((fenetre(x+4, 14, w=22, h=20, stade=stade, volets=False) for x in X), [])+cheminee((-1 if var else 1)*(w-14), -28, h, h+52, pays, stade)
+    a, b = (w+10, w+66) if not var else (-w-66, -w-10); L += [poteau(a, 4, 0, 34, CHENE), poteau(b, 4, 0, 34, CHENE)]+enseigne(w-15, 16)
     return rends(L, 2*w+170, 180, peint=[lambda im, ox, oy: linge(im, ox+a+1, ox+b-2, oy-28, (gam('8c1c14 b83020 d85038 f08060'), M.LAINE_[:4], gam('1c3c80 2c5cb0 5088d8 90b8f0'))), lambda im, ox, oy: icone(im, ox+w-15, oy-16, 'bobine')])
 def etage_(w, h1, h2, D, pays, stade, portes, d2=4):
     """deux étages : celui du haut avance un peu, sur ses solives"""
@@ -46,9 +59,10 @@ def etage_(w, h1, h2, D, pays, stade, portes, d2=4):
     return L+[pave(x, x+3.4, 0, d2+2.4, h1-3, h1+2, FONCE, 'uni', g=groupe(), dt=1) for x in np.arange(-w+2, w-3, 11)]
 def taverne(stade=1, pays='plaines', var=0):
     """deux étages, les chambres en haut ; l'enseigne à la chope, un banc et des tonneaux dehors"""
-    w, D, T = 60+14*stade, 48, PAYS[pays]['tissu']; h1, h2 = 40, 36; H = h1+h2+2; n = 3+stade; L = etage_(w, h1, h2, D, pays, stade, [(0, 12)])+toit(-w-1, w+1, D, H, pays, y=4, stade=stade)+porte(0, w=22, h=30, stade=stade, double=True)+enseigne(24, 14)
-    L += sum((fenetre(-w+17+(2*w-34)*k/(n-1), H-h2+9, y=4, w=13, h=15, stade=stade if pays != 'montagnes' else min(2, stade), T=T, volets=n < 5 or stade > 1 and 0) for k in range(n)), [])+sum((fenetre(x, 14, w=19, h=15, stade=stade, volets=False) for x in ((-w+22, w-20) if stade < 3 else (-w+20, -w+50, w-20))), [])
-    L += cheminee(-w+26, -26, H, H+54, pays, stade)+cheminee(w-20, -26, H, H+50, pays, stade)*(stade > 1)+M.tonneau(w+12, 10)+M.tonneau(w+27, 6)+M.banc(-w+8, -w+40, 14)+lanterne_(-18, 26); return rends(L, 2*w+90, 220, peint=[lambda im, ox, oy: icone(im, ox+24, oy-13, 'chope')])
+    w, D, T = 60+14*stade, 48, PAYS[pays]['tissu']; h1, h2 = 40, 36; H = h1+h2+2; n = 3+stade; s = {1: 1, 2: -1}.get(var, 0); L = etage_(w, h1, h2, D, pays, stade, [(0, 12)]*(not s))+toit(-w-1, w+1, D, H, pays, y=4, stade=stade)      # var 1 et 2 : on entre par la droite ou la gauche
+    L += entree(s*w, s, pays, stade, y0=-42, y1=-8, l=36)+enseigne(s*(w-15), 14)+fenetre(0, 14, w=19, h=15, stade=stade, volets=False) if s else porte(0, w=22, h=30, stade=stade, double=True)+enseigne(24, 14)
+    L += sum((fenetre(-w+17+(2*w-34)*k/(n-1), H-h2+9, y=4, w=13, h=15, stade=stade if pays != 'montagnes' else min(2, stade), T=T, volets=n < 5 or stade > 1 and 0) for k in range(n)), [])+sum((fenetre(x, 14, w=19, h=15, stade=stade, volets=False) for x in ((-w+22, w-20) if stade < 3 else (-w+20, -w+50, w-20)) if not s or x*s < w-24), [])
+    L += cheminee(-w+26, -26, H, H+54, pays, stade)+cheminee(w-20, -26, H, H+50, pays, stade)*(stade > 1)+(M.tonneau((-s or 1)*(w+12+(s > 0)*0), 10)+M.tonneau((-s or 1)*(w+27), 6))+M.banc(-w+8+(s < 0)*50, -w+40+(s < 0)*50, 14)+(lanterne_(-18, 26) if not s else []); return rends(L, 2*w+100, 220, peint=[lambda im, ox, oy: icone(im, ox+(s*(w-15) if s else 24), oy-13, 'chope')])
 def auberge(stade=2, pays='hors', var=0):
     """le Poney Fringant, au carrefour : un corps à deux étages, un pignon au milieu, la barre où l'on attache les bêtes"""
     w, D, T = 92, 52, PAYS[pays]['tissu']; h1, h2 = 40, 36; H = h1+h2+2; L = etage_(w, h1, h2, D, pays, stade, [(0, 26)])+toit(-w-1, w+1, D, H, pays, y=4, stade=stade); L += murs(-26, 26, H-6, 30, pays, stade, y=12)+pignon(-26, 26, 26, H-6, pays, y=12, stade=stade)+[dict(q, y0=q['y0']+12, y1=q['y1']+12) for q in porte(0, w=22, h=32, stade=stade, double=True)]+fenetre(0, h1+8, y=12, w=17, h=17, stade=stade, T=T, volets=True)+fenetre(0, H+2, y=12, w=10, h=10, stade=stade, volets=False)
@@ -154,7 +168,10 @@ def muraille(stade=2, pays='plaines', var=0):
     P = PAYS[pays]; L = tour_(-120, 120, -16, 0, 46, stade=stade)
     for x in (-34, 34): L += tour_(x-15, x+15, -26, 7, 68, stade=stade)+banniere(x, 60, 8, P['tissu'], P['accent'], w=13, h=32)
     return rends(L+herse(0, 0, 28, 36), 270, 140)
-BATIMENTS = dict(maison=maison, outilleur=outilleur, moulin=moulin, tissage=tissage, taverne=taverne, auberge=auberge, caserne=caserne, halle=halle, grange=grange, guet=guet, chateau=chateau, donjon=donjon, etal=etal, puits=puits, reverbere=reverbere, brasero=brasero, feu=feu, cabane=cabane, tente=tente, grotte=grotte, poste=poste, phare=phare, muraille=muraille)
+def tourelle(stade=2, pays='plaines', var=0):
+    """une tour de la muraille, à ses portes et à ses angles"""
+    P = PAYS[pays]; return rends(tour_(-20, 20, -34, 0, 72, stade=stade)+banniere(0, 62, 1, P['tissu'], P['accent'], w=15, h=32)+meurtriere(0, 0, 8), 90, 150)
+BATIMENTS = dict(tourelle=tourelle, maison=maison, outilleur=outilleur, moulin=moulin, tissage=tissage, taverne=taverne, auberge=auberge, caserne=caserne, halle=halle, grange=grange, guet=guet, chateau=chateau, donjon=donjon, etal=etal, puits=puits, reverbere=reverbere, brasero=brasero, feu=feu, cabane=cabane, tente=tente, grotte=grotte, poste=poste, phare=phare, muraille=muraille)
 def planche(noms, large=1100, marge=14, fond='herbe'):
     """les bâtiments posés côte à côte, le pied sur la même ligne"""
     I = []; 

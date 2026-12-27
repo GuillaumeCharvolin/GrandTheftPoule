@@ -9,7 +9,10 @@ import sols as SO, village as VI, flotte as FL, moisson as MO, cueillette as CU,
 class Lieu:
     def __init__(s, w, h, fond='herbe'): s.w, s.h = w*16, h*16; s.carte, s.zone, s.trait = SO.peint_carte(w, h, fond); s.L = []
     def mets(s, y, f): s.L.append((y, len(s.L), f)); return s
-    def image(s, im, x, y, ox, oy): s.mets(y, lambda I: I.alpha_composite(im, (max(0, x-ox), max(0, y-oy)), (max(0, ox-x), max(0, oy-y), min(im.width, s.w-x+ox), min(im.height, s.h-y+oy)))); return s
+    def image(s, im, x, y, ox, oy):
+        B = (max(0, ox-x), max(0, oy-y), min(im.width, s.w-x+ox), min(im.height, s.h-y+oy))
+        if B[2] > B[0] and B[3] > B[1]: s.mets(y, lambda I: I.alpha_composite(im, (max(0, x-ox), max(0, y-oy)), B))
+        return s
     def bat(s, nom, x, y, stade=1, pays='plaines', var=0, navire=False): im, ox, oy = FL.NAVIRES[nom](stade, var=var) if navire else VI.BATIMENTS[nom](stade, pays, var=var); return s.image(im, x, y, ox, oy)
     def arbre(s, code, x, y): im = A.quel(code); return s.image(im, x, y, A.CX, A.SOL)
     def arbres(s, *l): [s.arbre(*q) for q in l]; return s

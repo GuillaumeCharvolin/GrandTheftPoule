@@ -184,6 +184,11 @@ Dire ce qui reste faible. Un nouveau refus = une nouvelle règle ici.
   - **Ses exemples font foi** : `art/patrons/exemples/` (envoyés) → `art/patrons/rendus/` (les siens, ne jamais écraser). Comparer pixel par pixel, écrire la règle ici, puis décliner.
   - Deux choses qui se rejoignent mal : **un rocher fait la jonction** (`noeuds`). Une route n'arrive jamais net : ses pierres se font rares, ou elle bute contre une grosse poutre.
   - Un objet qu'on ne reconnaît pas (« C'est quoi ça ? ») s'enlève.
+- **La planche de pièces (proposé le 27/12, à valider)** : ses refus tombent presque tous là où le code calcule un dessin en biais ou en courbe ; ce qu'il valide est surtout dessiné une fois, droit, puis copié. Donc :
+  - Une pièce se dessine **de face, à la taille du jeu** (`kit_mur.py`, `kit_falaise.py`), et le tracé s'adapte aux pièces : un mur ou une paroi qui tourne = des décrochements à angle droit, larges (moins de 110 px, ça fait des cubes empilés).
+  - **« Simple avec des nuances », comme les personnages** : cinq tons, de grandes faces presque unies, trois ou quatre briques par groupe, jamais toutes les briques. Deux pièces voisines ne se répètent pas de suite.
+  - **Un seul trait noir** là où deux formes se touchent ; jamais deux côte à côte.
+  - **La roche ne se voit que de face.** Sur les côtés et derrière : un bord d'herbe éclairé, une frange, une ombre à gauche ; l'herbe du haut plus claire que celle du bas.
 - **Ce que disent ses dessins de décor (27/12, `rendus/falaise|escalier|pilier|roseaux.png`)** :
   - **Un bloc** (`falaises.dalle_`) : ton de base ; un coin de jour en haut à droite, un coin d'ombre en bas à gauche, en paliers qui fondent (large, puis 3, 2, 1 px) ; la face dessous un ton plus sombre, ses coins d'ombre en haut à gauche et en bas à droite.
   - **Une marche** (`falaises.marche`) : 2 px d'ombre au fond, puis les tons montent jusqu'au nez brillant, puis la contremarche sombre. Un éclat en biais ici ou là, une fêlure pour 30 ou 40 dalles, une touffe d'herbe au pied.

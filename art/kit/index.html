@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Revue : la nouvelle méthode</title>
+<meta name="claude:search" content="Page de relecture de quatre dessins en pixel art d'un jeu médiéval vu de dessus : une muraille, une falaise et leurs planches de pièces. On regarde un dessin à la fois, on zoome, on touche l'endroit qui ne va pas pour y poser un point et une note, puis on dit « ça va » ou « à revoir ». Fond vert sombre, grandes images, boutons dorés ; un outil d'annotation d'images.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--nuit:#16240f;--mousse:#2c4a1f;--herbe:#3f6b2b;--or:#ffd84a;--non:#ff8a70;--clair:#f6f3e4;--doux:#cfe0b8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--mousse);color:var(--clair);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--nuit);padding:16px max(16px,2.5vw) 12px;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline}
+h1,h2{font-family:"Pixelify Sans",system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(28px,4.6vw,38px)}h2{font-size:28px}
+#etat{color:var(--doux);font-size:15px}
+button{font:inherit;font-weight:700;color:var(--clair);background:var(--herbe);border:2px solid #000;min-height:44px;padding:6px 14px;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:1px}
+nav{background:var(--nuit);display:flex;gap:6px;overflow-x:auto;padding:0 max(16px,2.5vw) 12px}
+nav button{flex:none;width:94px;padding:0;background:#0d1709;font-size:13px;line-height:1.2;text-align:center;display:flex;flex-direction:column;position:relative}
+nav img{display:block;width:100%;height:52px;object-fit:cover}
+nav span{padding:4px 3px 6px;margin:auto}
+nav button[aria-current=true]{border-color:var(--or)}
+nav button::after{position:absolute;top:3px;right:3px;width:22px;height:22px;font:700 15px/20px system-ui;border:1px solid #000}
+nav .ok::after{content:"✓";background:var(--or);color:#1c1600}
+nav .non::after{content:"!";background:var(--non);color:#2a0d05}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:18px max(16px,2.5vw) 40px;align-items:start}
+#vue{background:#0d1709;border:2px solid #000;overflow:auto;cursor:crosshair;display:grid;place-items:center;overscroll-behavior:contain}
+#vue.tire{cursor:grabbing}
+#scene{position:relative}
+#scene img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.pt{position:absolute;width:32px;min-height:32px;height:32px;margin:-16px 0 0 -16px;padding:0;background:var(--non);color:#2a0d05;border-radius:50%;line-height:1}
+.pt.vif{background:var(--or)}
+.zoom{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.zoom p{margin:0;color:var(--doux);font-size:15px;flex:1 1 200px}
+.zoom button{background:var(--nuit)}.zoom button[aria-pressed=true]{background:var(--or);color:#1c1600}
+.guide{margin:8px 0 0}.sais{margin:8px 0 0;color:var(--doux);font-size:15px}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.choix button{min-height:54px;font-size:18px}
+#oui[aria-pressed=true],.or{background:var(--or);color:#1c1600}
+#non[aria-pressed=true]{background:var(--non);color:#2a0d05}
+label{display:block;font-weight:700;margin:14px 0 4px}
+textarea{display:block;width:100%;font:inherit;background:var(--nuit);color:var(--clair);border:2px solid #000;padding:8px 10px;resize:vertical}
+.note{display:grid;grid-template-columns:32px minmax(0,1fr) 44px;gap:8px;align-items:start;margin-top:8px}
+.note b{width:32px;height:32px;border-radius:50%;background:var(--non);color:#2a0d05;border:2px solid #000;text-align:center;line-height:28px;margin-top:6px}
+.note button{padding:0;background:var(--nuit)}
+.pas{display:flex;gap:8px;margin-top:14px}.pas button{flex:1;background:var(--nuit)}
+#fin{padding:22px max(16px,2.5vw) 48px;max-width:860px}
+#fin ul{list-style:none;padding:0;margin:14px 0 0}
+#fin li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:2px solid var(--nuit);padding:6px 0}
+#fin li button{background:none;border:0;text-align:left;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+#fini{margin-top:16px;font-size:18px;min-height:54px;padding-inline:24px}
+#merci{background:var(--nuit);padding:12px 14px;margin:14px 0 0}
+[hidden]{display:none!important}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:12px}nav button{width:88px}.zoom p{flex-basis:100%}nav img{height:42px}}
+</style></head><body>
+<header><h1>Revue : la nouvelle méthode</h1><span id="etat" role="status"></span></header>
+<nav id="nav" aria-label="Les dessins"></nav>
+<main id="page">
+<div><div id="vue" tabindex="0"><div id="scene"><img id="img" alt=""></div></div>
+<div class="zoom"><p>Touche l'image là où quelque chose ne va pas, puis écris pourquoi.</p><button id="z0">Tout voir</button><button id="z1">Taille réelle</button><button id="z2">×2</button></div></div>
+<div><h2 id="titre"></h2><p class="guide" id="guide"></p><p class="sais" id="sais"></p>
+<div class="choix"><button id="oui">Ça va</button><button id="non">À revoir</button></div>
+<div id="notes"></div>
+<label for="libre">Une remarque sur l'ensemble du dessin</label><textarea id="libre" rows="3"></textarea>
+<div class="pas"><button id="avant">Précédent</button><button id="apres">Suivant</button></div></div>
+</main>
+<section id="fin" hidden><h2>Ton avis</h2><ul id="liste"></ul>
+<label for="tout">Autre chose, sur tout l'ensemble ?</label><textarea id="tout" rows="4"></textarea>
+<button id="fini" class="or">J'ai fini</button><p id="merci" role="status" hidden></p>
+<label for="texte">Le même avis en texte, au cas où</label><textarea id="texte" rows="8" readonly></textarea><div class="pas"><button id="copie">Copier le texte</button></div></section>
+<script>{
+const V=[
+{k:'essai-muraille',n:'Essai : la muraille',g:"La même idée de place forte, refaite avec des pièces droites. Regarde si la pierre est assez simple, si les coins et la porte sont propres.",s:"Aucun mur en biais. Une tour seulement aux angles qui sortent ; un seul trait noir là où deux formes se touchent ; quelques briques, le reste uni."},
+{k:'essai-falaise',n:'Essai : la falaise',g:"La roche ne se voit que de face. Sur les côtés et derrière, on passe de l'herbe à l'herbe. Regarde les coins et les côtés.",s:"L'herbe du bord, les marches et les montants sont tes propres pixels. L'herbe du haut est plus claire que celle du bas."},
+{k:'muraille',n:'Planche : les pièces du mur',g:"Voilà ce que tu reverrais avec cette méthode : la pièce, une seule fois. Mets un point sur celle qui ne va pas.",s:"Quatre murs unis ou à briques, un mur à fente, un côté, deux tours, la porte."},
+{k:'falaise',n:'Planche : les pièces de falaise',g:"La même chose pour la falaise : les escaliers, la roche, et une petite butte assemblée.",s:"Deux largeurs d'escalier, un pan de roche qui se répète."}];
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},CLE='revue-methode-1',DEPUIS=1798404483372; // les avis d'avant portaient sur les anciens dessins
+
+let E={},i=0,z=0,db=null,lu=false,vif=-1,agi=false;addEventListener('pointerdown',()=>{agi=true},true);const attente=new Set(),enCours=new Set();
+const vide=()=>({etat:'',note:'',points:[],t:0}),de=k=>E[k]||(E[k]=vide());
+const local=()=>{try{localStorage.setItem(CLE,JSON.stringify(E))}catch{}window.claude?.hot?.snapshot?.(()=>({E,i}))};
+const dire=t=>{$('etat').textContent=t};
+// chaque dessin a sa fiche ; on n'écrit qu'après avoir lu ce qui est déjà enregistré, une écriture à la fois par fiche
+async function envoie(k){if(!db||!lu){attente.add(k);return}if(enCours.has(k)){attente.add(k);return}enCours.add(k);attente.delete(k);
+try{await db.doc('avis/'+k).set(JSON.parse(JSON.stringify(E[k])));if(!attente.size)dire(compte()+', tout est enregistré')}catch(e){dire(compte()+'. L\'enregistrement a échoué : copie le texte à la fin');$('texte').value=texte()}
+enCours.delete(k);if(attente.has(k))envoie(k)}
+const minuteries={};
+function change(k,vite){de(k).t=Date.now();if(k!=='fin'&&E.fin?.fini){E.fin.fini=false;E.fin.t=Date.now();$('merci').hidden=true;envoie('fin')}local();dire(compte());clearTimeout(minuteries[k]);attente.add(k);minuteries[k]=setTimeout(()=>envoie(k),vite?0:600);onglets()}
+const juges=()=>V.filter(v=>E[v.k]?.etat).length,compte=()=>juges()+' dessin'+(juges()>1?'s':'')+' sur '+V.length;
+// ─── les onglets
+V.forEach((v,j)=>{const b=el('button');const m=el('img');m.src=v.k+'.png';m.alt='';b.append(m,el('span','',v.n));b.onclick=()=>va(j);$('nav').append(b)});
+{const b=el('button');b.append(el('span','','Terminer'));b.onclick=()=>va(V.length);$('nav').append(b)}
+function onglets(){[...$('nav').children].forEach((b,j)=>{b.setAttribute('aria-current',j===i);b.className=V[j]?(E[V[j].k]?.etat||(E[V[j].k]?.points.length||E[V[j].k]?.note.trim()?'non':'')):''})}
+// ─── l'image
+const im=$('img'),vue=$('vue'),scene=$('scene');
+function taille(cx,cy){if(!im.naturalWidth)return;const W=im.naturalWidth,H=im.naturalHeight,l=vue.clientWidth,max=Math.max(260,innerHeight*.68),f=Math.min(l/W,max/H),e=z||f;
+const a=cx??(vue.scrollLeft+l/2)/(scene.offsetWidth||1),b=cy??(vue.scrollTop+vue.clientHeight/2)/(scene.offsetHeight||1);
+vue.style.height=Math.round(Math.min(max,H*Math.max(e,f)))+4+'px';scene.style.width=Math.floor(W*e)+'px';scene.style.height=Math.floor(H*e)+'px';im.style.imageRendering=e>=1?'pixelated':'auto';
+if(z){vue.scrollLeft=a*scene.offsetWidth-vue.clientWidth/2;vue.scrollTop=b*scene.offsetHeight-vue.clientHeight/2}
+[0,1,2].forEach(k=>$('z'+k).setAttribute('aria-pressed',k===z))}
+[0,1,2].forEach(k=>$('z'+k).onclick=()=>{const p=de(V[i].k).points[vif];z=k;taille(p?.x/im.naturalWidth||undefined,p?.y/im.naturalHeight||undefined)});
+im.onload=()=>{taille(.5,.5);points()};
+let tire=null,bouge=false;
+vue.onpointerdown=e=>{bouge=false;if(e.pointerType==='mouse'&&e.button===0)tire=[e.clientX,e.clientY,vue.scrollLeft,vue.scrollTop]};
+addEventListener('pointermove',e=>{if(!tire)return;const x=e.clientX-tire[0],y=e.clientY-tire[1];if(Math.abs(x)+Math.abs(y)>5){bouge=true;vue.classList.add('tire')}if(bouge){vue.scrollLeft=tire[2]-x;vue.scrollTop=tire[3]-y}});
+addEventListener('pointerup',()=>{tire=null;vue.classList.remove('tire')});
+im.onclick=e=>{if(bouge)return;const r=im.getBoundingClientRect(),d=de(V[i].k);d.points.push({x:Math.round((e.clientX-r.left)/r.width*im.naturalWidth),y:Math.round((e.clientY-r.top)/r.height*im.naturalHeight),note:''});d.etat='non';vif=d.points.length-1;change(V[i].k);points();$('p'+vif).focus()};
+function points(){const d=de(V[i].k);scene.querySelectorAll('.pt').forEach(x=>x.remove());$('notes').replaceChildren();
+d.points.forEach((p,n)=>{const b=el('button','pt'+(n===vif?' vif':''),n+1);b.style.left=p.x/im.naturalWidth*100+'%';b.style.top=p.y/im.naturalHeight*100+'%';b.setAttribute('aria-label','Point '+(n+1));b.onclick=()=>$('p'+n).focus();scene.append(b);
+const l=el('div','note'),t=el('textarea'),s=el('button','','×');t.id='p'+n;t.rows=2;t.value=p.note;t.setAttribute('aria-label','Note du point '+(n+1));t.placeholder='Ce qui ne va pas ici';t.oninput=()=>{p.note=t.value;change(V[i].k)};t.onfocus=()=>{vif=n;scene.querySelectorAll('.pt').forEach((x,m)=>x.classList.toggle('vif',m===n))};
+s.setAttribute('aria-label','Enlever le point '+(n+1));s.onclick=()=>{d.points.splice(n,1);vif=-1;change(V[i].k);points()};l.append(el('b','',n+1),t,s);$('notes').append(l)});
+$('oui').setAttribute('aria-pressed',d.etat==='ok');$('non').setAttribute('aria-pressed',d.etat==='non')}
+// ─── aller d'un dessin à l'autre
+function va(j,garde){i=Math.max(0,Math.min(V.length,j));vif=-1;const f=i===V.length;$('page').hidden=f;$('fin').hidden=!f;onglets();const o=$('nav').children[i],n=$('nav');n.scrollLeft=o.offsetLeft-n.clientWidth/2+o.offsetWidth/2;
+if(f){bilan();return}const v=V[i],d=de(v.k);$('titre').textContent=v.n;$('guide').textContent=v.g;$('sais').textContent=v.s||'';$('sais').hidden=!v.s;$('libre').value=d.note;$('avant').disabled=!i;im.alt=v.n;
+if(im.getAttribute('src')!==v.k+'.png')im.src=v.k+'.png';else{taille();points()}if(!garde)scrollTo(0,0)}
+$('oui').onclick=()=>{de(V[i].k).etat='ok';change(V[i].k,1);const s=[...V.keys()].map(k=>(i+1+k)%V.length).find(k=>!E[V[k].k]?.etat);va(s??V.length)};
+$('non').onclick=()=>{de(V[i].k).etat='non';change(V[i].k,1);points();$('libre').focus()};
+$('libre').oninput=()=>{de(V[i].k).note=$('libre').value;change(V[i].k)};
+$('avant').onclick=()=>va(i-1);$('apres').onclick=()=>va(i+1);
+addEventListener('keydown',e=>{if(/TEXTAREA/.test(e.target.tagName)||e.target===vue)return;if(e.key==='ArrowRight')va(i+1);if(e.key==='ArrowLeft')va(i-1)});
+addEventListener('resize',()=>{if(i<V.length)taille()});
+// ─── la fin : toutes les notes partent, quel que soit le bouton choisi
+const mot=d=>d?.etat==='ok'?'ça va':d?.etat==='non'||d?.points.length||d?.note.trim()?'à revoir':'pas encore vu';
+function texte(){const l=['Revue : la nouvelle méthode'];for(const v of V){const d=E[v.k];l.push(v.n+' : '+mot(d));if(d?.note.trim())l.push('  - '+d.note.trim());d?.points.forEach((p,n)=>l.push('  - point '+(n+1)+' ('+p.x+', '+p.y+') : '+(p.note.trim()||'sans note')))}if(E.fin?.note.trim())l.push('En général : '+E.fin.note.trim());return l.join('\n')}
+function bilan(){$('liste').replaceChildren(...V.map((v,j)=>{const d=E[v.k],n=(d?.points.length||0)+(d?.note.trim()?1:0),l=el('li'),b=el('button','',v.n);b.onclick=()=>va(j);l.append(b,el('span','',mot(d)+(n?', '+n+' remarque'+(n>1?'s':''):'')));return l}));$('tout').value=de('fin').note;$('texte').value=texte();$('merci').hidden=!E.fin?.fini}
+$('tout').oninput=()=>{de('fin').note=$('tout').value;change('fin');$('texte').value=texte()};
+$('fini').onclick=()=>{de('fin').fini=true;change('fin',1);$('merci').textContent=db?'Merci ! Retourne dans la conversation et écris « c\'est fait » : je lis ton avis ici.':'L\'enregistrement ne marche pas ici : copie le texte ci-dessous et colle-le dans la conversation.';$('merci').hidden=false};
+$('copie').onclick=async()=>{$('texte').value=texte();try{await navigator.clipboard.writeText($('texte').value);$('copie').textContent='Copié'}catch{$('texte').focus();$('texte').select();$('copie').textContent='Sélectionné : copie-le'}setTimeout(()=>$('copie').textContent='Copier le texte',2500)};
+// ─── reprendre là où on en était
+const plusNeuf=(k,d)=>{if(!d||typeof d!=='object'||(d.t||0)<DEPUIS||(E[k]?.t||0)>=(d.t||0))return false;E[k]={...vide(),...JSON.parse(JSON.stringify(d))};if(!Array.isArray(E[k].points))E[k].points=[];return true};
+function start(d){try{const s=JSON.parse(localStorage.getItem(CLE)||'{}');for(const k in s)plusNeuf(k,s[k])}catch{}for(const k in d?.E||{})plusNeuf(k,d.E[k]);
+const s=V.findIndex(v=>!E[v.k]?.etat);dire(compte());va(d?.i??(s<0?V.length:s));branche()}
+async function branche(){try{db=await window.claude?.use?.('db')||null}catch{db=null}if(!db){dire(compte()+'. À la fin, copie le texte');return}
+try{const r=await db.collection('avis').get();let ici=false;for(const s of r.docs){if(s.id!=='fin'&&!V.some(v=>v.k===s.id))continue;if(plusNeuf(s.id,s.data())&&(s.id===V[i]?.k||i===V.length))ici=true}lu=true;for(const k in E){const s=r.docs.find(x=>x.id===k);if(E[k].t>(s?s.data().t||0:0))attente.add(k)}local();const s=V.findIndex(v=>!E[v.k]?.etat);if(!agi&&juges())va(s<0?V.length:s);else if(ici)va(i,1);else onglets();dire(compte()+(juges()?', tout est enregistré':''));for(const k of [...attente])envoie(k)}catch{dire(compte()+'. À la fin, copie le texte');db=null}}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}</script></body></html>

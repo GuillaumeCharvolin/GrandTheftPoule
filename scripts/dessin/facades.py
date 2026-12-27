@@ -134,7 +134,7 @@ def linge(im, x0, x1, y, T):
 # ─── l'image ───
 def rends(L, W=260, H=230, bas=34, peint=(), eau=None):
     """les formes, au-dessus d'un sol qu'on ne garde pas : il ne reste que leur ombre ; peint : ce qui se dessine à la main par-dessus, f(im, ox, oy) ; l'image, et où est le pied (ox, oy)"""
-    ox, oy = W//2, H-bas; sol = gam('000000 000000 808080 808080 808080'); T = (W, H, ox, oy); F = [pave(-W, W, -H*2, H, -9, 0, sol, 'uni', g=1, graine=1)]+L; im, I = solide(F, T, plat=(1,), graine=3, carte=True); a = np.array(im); s = I == 0; noir = (a[..., :3].sum(-1) == 0) & s
+    ox, oy = W//2, H-bas; sol = gam('000000 000000 000000 808080 808080'); T = (W, H, ox, oy); F = [pave(-W, W, -H*2, H, -9, 0, sol, 'uni', g=1, graine=1)]+L; im, I = solide(F, T, plat=(1,), graine=3, carte=True); a = np.array(im); s = I == 0; noir = (a[..., :3].sum(-1) == 0) & s
     def d(m, x, y): p = np.pad(m, 1); return p[1-y:1-y+H, 1-x:1-x+W]
     plein = ~s; bord = s & (d(plein, 1, 0) | d(plein, -1, 0) | d(plein, 0, 1) | d(plein, 0, -1)); ombre_ = (a[..., 0] < 100) & s & ~bord
     a[s] = 0; a[ombre_] = (0, 0, 0, 88); a[bord] = N; im = Image.fromarray(a).copy(); [f(im, ox, oy) for f in peint]; return im, ox, oy

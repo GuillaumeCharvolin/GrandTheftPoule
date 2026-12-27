@@ -96,32 +96,24 @@ def chateau(stade=3, pays='plaines', var=0):
     L += tour_(-38, 38, -34, 6, 72, stade=3)+herse(0, 6, 30, 42)+banniere(-28, 64, 7, T, A_, w=14, h=40)+banniere(28, 64, 7, T, A_, w=14, h=40)+[pave(-20, 20, 6, 22, 0, 1.6, CHENE, 'bois', axe='x', lame=5, g=groupe(), dt=0)]
     for s in (-1, 1): L += meurtriere(s*62, -4, 22)+meurtriere(s*96, -4, 22)
     return rends(L, 360, 350, bas=40, peint=[lambda im, ox, oy: [fanion(im, ox+x+1, oy+y, A_) for x, y in ((0, -98-164-34-14), (-140, -19-100-40-14), (140, -19-100-40-14))]])
-ROC = gam('2a2a30 46464e 66666e 8a8a90 b4b4b4')
-def falaise(x0, x1, h, y=0, graine=5, ondule=10, D=40, trous=(), m=None, bouts=True, g=77):
-    """une paroi de montagne : des pans de roche inclinés, chacun avec sa lumière ; trous : (a, b) où elle est droite et avancée ; bouts : elle s'arrondit et s'abaisse aux deux bouts"""
-    r = hasard(graine); K = {x0, x1}; x, i = x0, 0
-    while x < x1-12: K.add(round(x)); x += 11+r[i, 9]*19; i += 1
-    for u, v in trous: K = {k for k in K if not u-13 < k < v+13 or k in (x0, x1)} | {u, v}
-    K = sorted(K); P = []
-    for i, k in enumerate(K):
-        v, z = y+(r[i, 1]-.5)*ondule*1.6, h+(r[i, 2]-.5)*ondule*2.4
-        if any(u <= k <= w for u, w in trous): v = y
-        if bouts: e = min(k-x0, x1-k); v -= max(0, 1-e/26)**1.5*20; z -= max(0, 1-e/38)**1.6*h*.6
-        P.append((k, v, z))
-    L = []
-    for (a, v0, z0), (b, v1, z1) in zip(P, P[1:]):
-        pv, pz = (v1-v0)/(b-a), (z1-z0)/(b-a); fr = 0 if any(u <= a and b <= w for u, w in trous) else .07; nrm = lambda *q: tuple(np.array(q)/np.linalg.norm(q[:3]))      # la face, son arête abattue, le dessus
-        L.append(taille([nrm(-pv, 1, fr, v0-pv*a), nrm(-pv-pz*.5, 1, .8, v0-pv*a+(z0-pz*a)*.8-5-0*pz), nrm(-pz, .12, 1, z0-pz*a+.12*v0), (1, 0, 0, b), (-1, 0, 0, -a), (0, -1, 0, D-y), (0, 0, -1, 0)], m or ROC, 'roche', g, l=24, h=19, dt=1, graine=3))
-    return L
+def paroi(im, X, neige=0):
+    """des pans de roche, ceux de la carrière (`rochers.py`), posés du fond vers l'avant ; X : (x, y du pied, large, profond, haut, graine)"""
+    for x, y, l, p, h, g in sorted(X, key=lambda q: q[1]): W_, H_ = l+60, h+p+50; i = R_.rocher([R_.bloc(0, -p*.62, l, p, h, g, .09, .87, irr=.75)], g, neige=neige, taille=(W_, H_, W_//2, H_-18)); x0, y0 = x-W_//2, y-H_+18; im.alpha_composite(i, (max(0, x0), max(0, y0)), (max(0, -x0), max(0, -y0), min(W_, im.width-x0), min(H_, im.height-y0)))
+def derriere(X, neige=0):
+    """la même paroi, mais sous ce qui est déjà dessiné"""
+    def f(im, ox, oy): b = Image.new('RGBA', im.size); paroi(b, [(x+ox, y+oy, *q) for x, y, *q in X], neige); b.alpha_composite(im); im.paste(b, (0, 0))
+    return f
+def devant(X, neige=0): return lambda im, ox, oy: paroi(im, [(x+ox, y+oy, *q) for x, y, *q in X], neige)
 def donjon(stade=3, pays='montagnes', var=0):
     """la salle du trône, creusée dans la montagne : on ne voit que sa porte, taillée dans la falaise"""
-    P = PAYS[pays]; T, A_ = P['tissu'], P['accent']; L = falaise(-150, 150, 138, y=-6, trous=[(-70, 70)], graine=7, D=30)
-    L += [pave(-66, 66, -20, 0, 0, 104, TAILLE, 'maconne', h=13, l=27, calme=1, g=groupe(), dt=1, graine=4), pave(-72, 72, -20, 5, 100, 112, TAILLE, 'maconne', h=14, l=31, calme=1, g=groupe(), dt=1, graine=5)]; g = groupe()
+    P = PAYS[pays]; T, A_ = P['tissu'], P['accent']
+    L = [pave(-66, 66, -20, 0, 0, 104, TAILLE, 'maconne', h=13, l=27, calme=1, g=groupe(), dt=1, graine=4), pave(-72, 72, -20, 5, 100, 112, TAILLE, 'maconne', h=14, l=31, calme=1, g=groupe(), dt=1, graine=5)]; g = groupe()
     L += [taille([(.42, 0, 1, 142), (-.42, 0, 1, 142), (0, 1, 0, 4), (0, -1, 0, 18), (0, 0, -1, -112)], TAILLE, 'maconne', g, h=11, l=21, calme=1, dt=1), taille([(.42, 0, 1, 146), (-.42, 0, 1, 146), (.0, 1, 0, 6), (0, -1, 0, 18), (0, 0, -1, -112), (-.42, 0, -1, -140) if 0 else (0, 0, 1, 146)], TAILLE, 'uni', groupe(), dt=1)][:1]
     for x in (-50, 50): L += [dict(q) for q in M.colonne(x, 12, r=9, h=100)]
     L += herse(0, 0, 40, 60)+banniere(-31, 90, 2, T, A_, w=15, h=52)+banniere(31, 90, 2, T, A_, w=15, h=52); L += [pave(-60+6*k, 60-6*k, 0, 26-6*k, 2*k, 2*k+2, PIERRE, 'maconne', h=12, l=27, g=groupe(), dt=1, graine=k+3) for k in range(3)] and [pave(-34+4*k, 34-4*k, 0, 22-5*k, 2*k, 2*k+2, PIERRE, 'maconne', h=12, l=27, g=groupe(), dt=1, graine=k+3) for k in range(3)]
     for x in (-84, 84): L += M.brasero(x, 14)
-    return rends(L, 330, 230, bas=40, peint=[lambda im, ox, oy: [M.braises(im, ox+x-7, ox+x+6, oy+14-31, oy+14-25) for x in (-84, 84)], lambda im, ox, oy: colle(im, ox, oy+4-118, ICONES['epee'])])
+    F = [(-124, -34, 78, 40, 150, 401), (-66, -40, 80, 40, 186, 402), (0, -44, 86, 40, 204, 403), (68, -40, 80, 40, 180, 404), (126, -34, 78, 40, 156, 405), (-150, -8, 62, 36, 92, 406), (-100, -4, 60, 34, 112, 407), (102, -4, 60, 34, 118, 408), (152, -8, 60, 36, 88, 409)]
+    return rends(L, 420, 330, bas=50, peint=[derriere(F), lambda im, ox, oy: [M.braises(im, ox+x-7, ox+x+6, oy+14-31, oy+14-25) for x in (-84, 84)], lambda im, ox, oy: colle(im, ox, oy+4-118, ICONES['epee']), devant([(-134, 18, 42, 24, 34, 410), (136, 20, 46, 24, 40, 412)])])
 # ─── la rue ───
 def etal(stade=1, pays='plaines', var=0):
     """un étal de marché : son comptoir, sa toile rayée tendue sur quatre perches"""
@@ -146,8 +138,10 @@ def tente(stade=1, pays='hors', var=0):
     L += [penche((s*4, 1, h+3), (2.4, 2.4, 18), ry=s*32, m=CHENE, t='uni', g=groupe(), dt=1) for s in (-1, 1)]+[penche((s*8.6, 3, 15), (3, 2, 31), ry=-s*24, m=T, t='uni', g=groupe(), dt=1) for s in (-1, 1)]+[poteau(s*36, 4, 0, 6, CHENE, 3) for s in (-1, 1)]
     return rends(L, 110, 110, peint=[lambda im, ox, oy: [ImageDraw.Draw(im).line((ox+s*24, oy-6, ox+s*35, oy-2), fill=N) for s in (-1, 1)]])
 def grotte(stade=1, pays='hors', var=0):
-    """l'entrée d'une caverne : un trou noir au pied de la roche"""
-    L = falaise(-62, 62, 66, y=0, graine=11+var, trous=[(-20, 20)], D=30); r = groupe(); L += [taille([(1.9, 0, 1, 50), (-1.9, 0, 1, 50), (0, 0, 1, 34), (0, 1, 0, .6), (0, -1, 0, 0), (0, 0, -1, 0), (1, 0, 0, 17), (-1, 0, 0, 17)], NOIR, 'uni', r, dt=-2)]; return rends(L, 150, 140)
+    """l'entrée d'une caverne : un trou noir entre des pans de roche"""
+    def trou(im, ox, oy): d = ImageDraw.Draw(im); d.polygon([(ox-24, oy), (ox-24, oy-46), (ox+24, oy-46), (ox+24, oy)], fill=hx('0c0c12')); d.polygon([(ox-24, oy), (ox-20, oy-6), (ox+20, oy-6), (ox+24, oy)], fill=hx('2a2a30'))
+    g = 520+var*20; return rends([], 220, 210, bas=34, peint=[devant([(-58, -14, 62, 36, 88, g), (0, -18, 74, 34, 108, g+1), (58, -14, 60, 36, 82, g+2)]), trou, devant([(-41, 2, 42, 26, 56, g+3), (41, 2, 42, 26, 52, g+4)]), lambda im, ox, oy: R_linteau(im, ox, oy, g+5), devant([(-70, 10, 30, 20, 24, g+6)])])
+def R_linteau(im, ox, oy, g): i = R_.rocher([R_.bloc(0, -13, 66, 24, 22, g, .1, .87, irr=.6)], g, taille=(100, 80, 50, 60)); im.alpha_composite(i, (ox-50, oy-60-43+4))
 def poste(stade=1, pays='hors', var=0):
     """le poste de guet des bandits : quatre perches, un plancher de rondins, une échelle"""
     H = 52; L = [poteau(x, y, 0, H, CHENE, 4) for x in (-15, 15) for y in (2, -20)]+[rondin(-19, 19, y, H+2, 2.6, CHENE, 'bois', g=groupe(), dt=0) for y in range(-22, 5, 5)]+[poteau(x, y, H+4, H+16, FONCE, 3) for x in (-17, 17) for y in (4, -21)]+[rondin(-18, 18, y, H+14, 1.6, CHENE, 'bois', g=groupe(), dt=1) for y in (3, -22)]+[pave(a, a+2, 5, 7, 0, H+4, CHENE, axe='z', g=(e := groupe()), dt=1) for a in (-5, 4)]+[pave(-4, 5, 5.4, 6.8, z, z+1.6, CHENE, g=groupe(), dt=1) for z in range(5, H, 7)]; return rends(L, 90, 130)
@@ -172,5 +166,8 @@ def planche(noms, large=1100, marge=14, fond='herbe'):
     H = [max(p for _, (_, p) in r)+max(i.height-p for _, (i, p) in r)+marge for r in R]; out = A.herbe(large, sum(H)+marge); y = marge
     for r, h in zip(R, H): p0 = max(p for _, (_, p) in r); [out.alpha_composite(i, (x, y+p0-p)) for x, (i, p) in r]; y += h
     return out
+PLANCHES = {f'facades-{p}': [f'maison:1:{p}', f'maison:2:{p}:1', f'maison:3:{p}', f'maison:1:{p}:2', f'maison:2:{p}:2', f'maison:3:{p}:2', *{'plaines': ['outilleur:1', 'outilleur:2', 'outilleur:3', 'moulin:1', 'moulin:2', 'moulin:3', 'taverne:1', 'taverne:2', 'taverne:3', 'caserne:1', 'caserne:2', 'caserne:3', 'grange:1', 'guet:2', 'etal:1', 'puits:2'], 'montagnes': [f'{n}:{k}:montagnes' for n in ('tissage', 'taverne', 'caserne') for k in (1, 2, 3)]+['guet:2:montagnes', 'etal:1:montagnes', 'puits:2:montagnes'], 'port': ['guet:2:port', 'phare:2', 'etal:1:port', 'puits:2:port']}[p]] for p in ('plaines', 'montagnes', 'port')}
+PLANCHES['facades-lieux'] = ['chateau:3', 'donjon:3:montagnes', 'halle:2:hors', 'auberge:2:hors', 'muraille:2:plaines', 'muraille:3:montagnes']; PLANCHES['facades-camps'] = ['cabane:1', 'grotte:1:hors:0', 'grotte:1:hors:1', 'grotte:1:hors:2', 'tente:1', 'poste:1', 'feu:1:hors', 'brasero:1', 'reverbere:1', 'reverbere:3']
 if __name__ == '__main__':
-    v = sys.argv[1:]; a = planche(v[1:]); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(v[0])
+    v = sys.argv[1:]
+    for n, l in ({v[0]: v[1:]} if len(v) > 1 else {k: PLANCHES[k] for k in v or PLANCHES}).items(): a = planche(l); a.resize((a.width*2, a.height*2), 0).convert('RGB').save(n if '/' in n else os.path.join(D, n+'.png'))

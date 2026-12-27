@@ -1,4 +1,4 @@
-"""La halle de la guilde, au carrefour des trois royaumes : on la traverse, une porte à gauche, une porte à droite. Un comptoir et une bannière par royaume, la grande carte de l'île au milieu, la grande balance ; le coffre de la guilde derrière. À personne : les couleurs du bois et de l'or.
+"""La halle de la guilde, au carrefour des trois royaumes : on la traverse, une porte à gauche, une porte à droite. Un comptoir et une bannière par royaume (la quatrième est celle de la guilde), la grande carte de l'île au milieu, la grande balance ; le coffre de la guilde derrière. À personne : les couleurs du bois et de l'or.
 python3 guilde.py -> guilde.png (stade 2, comme dans le jeu)"""
 import sys; sys.dont_write_bytecode = True
 import functools, os
@@ -11,9 +11,8 @@ W, H_ = 560, 240; COULEURS = ((VIOLET, CYAN), (ROUGE, BLEU), (VERT, OR)); GENS =
 def piece(stade=2):
     R = lambda L: M.renforce(L, stade); S = Salle(W, H_, (W, W), [30, W-30], [11, 62, 206, 354, 498, W-11], [], TISSU, ACCENT, stade, cote=[('G', 172, 216), ('D', 172, 216)])
     S.pose(0, M.ardoise(280, FOND, 8, w=88, h=48)); S.peint(lambda im, _: M.grande_carte(im, 280, FOND-54), .1)
-    for k, (x, (T, A_)) in enumerate(zip(X_, COULEURS)):
-        S.pose(148, R(M.comptoir(x-46, x+46, 148, tissu=T, accent=A_)))
-        if k != 1: S.pose(0, M.banniere(x, FOND+3, 52, T, A_, w=24, h=42))
+    for x, (T, A_) in zip(X_, COULEURS): S.pose(148, R(M.comptoir(x-46, x+46, 148, tissu=T, accent=A_)))
+    for x, (T, A_) in zip((88, 144, 416, 472), COULEURS+((TISSU, ACCENT),)): S.pose(0, M.banniere(x, FOND+3, 52, T, A_, w=24, h=42))      # les trois royaumes, et la guilde
     S.pose(93, R(M.coffre(172, 93))); S.pose(93, R(M.coffre(388, 93)))
     for x in (62, 206, 354, 498): S.pose(0, M.lanterne(x, FOND+3, 30))
     S.pose(152, M.romaine(192, 152)); S.pose(152, M.romaine(368, 152))

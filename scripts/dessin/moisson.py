@@ -1,7 +1,7 @@
 """Le blé : une grosse motte. Des petits coups de faux tous pareils, elle plie et se redresse ; et d'un coup, boum, tous les brins sautent et tombent par terre, chacun à son tour, dans tous les sens (le rythme demandé par l'utilisateur).
 Chaque brin est une courbe en volume avec son épi : on la recalcule à chaque pose, on ne tourne jamais une image. Repousse en trois images : chaume, vert, mûr. Pas de vent : ce sera pour « rendre le monde vivant ».
 La vie du champ, sans contour noir parce qu'on marche dedans : du blé clairsemé, des fleurs des moissons, des touffes, de la paille. Ce qui a un contour noir est un objet.
-Comme pour la hache : le corps est une image qui existe déjà, déplacée de quelques pixels.
+Comme pour la hache : le corps est une image qui existe déjà, déplacée de quelques pixels ; ici il tourne avec la faux, par ses vues déjà dessinées.
 La version où la motte se nouait en gerbe : art/archives/moisson-gerbe.gif (le code : commit 7eb9edd).
 python3 moisson.py -> moisson.gif ; `cycle` -> moisson.png"""
 import sys; sys.dont_write_bytecode = True
@@ -56,7 +56,6 @@ def pied(S, T, n=9):
 @functools.lru_cache(None)
 def motte(etat='mûr', plie=0., g=0):
     """les pixels de la motte debout, comptés depuis son pied. plie : en degrés"""
-    if etat == 'chaume': return chaume()
     M = ALLURES[g]; S = {}; mur = etat == 'mûr'; T = MUR if mur else JEUNE; E = M['epi']
     R = [(s*(1 if mur else .8), d, max(3, round(L*(1 if mur else .38)))) for s, d, L in M['brins']]; C = [courbe(M, s, d, L, plie, E) for s, d, L in R]
     for rang_ in (-1, 0, 1):
@@ -88,17 +87,12 @@ def tombee(e, s, g=0):
         S.update(G); epi_(S, C[k:], T, M['w']); S[round(C[0][0]), round(C[0][1])] = T[4]
     if e < 7: X = [x for x, y in S]; Y = [y for x, y in S]; volume(S, T, (min(X)+max(X))/2, (min(Y)+max(Y))/2, (max(X)-min(X))/2, (max(Y)-min(Y))/2)
     return S
-@functools.lru_cache(None)
-def chaume():
-    """ce qui reste : des bouts de tiges coupés net, écartés, dans les feuilles du bas"""
-    S = {}
-    for x, y, h in ((-3, -2, 5), (1, -2, 6), (5, -1, 5), (-6, 0, 5), (-1, 0, 4), (3, 1, 5), (8, 1, 4), (-4, 3, 4), (0, 4, 4), (5, 4, 4)):
-        G = {(x+i, y-z): MUR[2 if i else 1] for i in (0, 1) for z in range(h)}; G[x, y-h] = MUR[3]; G[x+1, y-h] = MUR[4]
-        for p in G:
-            for v in A.voisins(p):
-                if v not in G and v in S: S[v] = MUR[0]
-        S.update(G)
-    return S
+def chaume(im, x, y):
+    """ce qui reste : quelques bouts de tiges coupés net ; on marche dessus, donc pas de contour noir"""
+    px = im.load()
+    for i, j, h, d in ((-6, -1, 3, -1), (-2, -3, 4, 0), (3, -2, 3, 0), (7, 0, 4, 1), (-4, 3, 3, 0), (1, 2, 4, 0), (5, 4, 3, 1)):
+        px[x+i-1, y+j+1] = px[x+i, y+j+1] = px[x+i+1, y+j+1] = hx('4a2e1c')
+        for z in range(h+1): X = x+i+(d if z > 1 else 0); px[X, y+j-z] = MUR[4 if z == h else 2]; px[X-1, y+j-z] = MUR[0 if z < h else 1]
 def rang(im, T):
     """des touffes côte à côte, un seul contour pour toutes : [(x, y, pixels)]"""
     px = im.load(); S = {(round(x)+i, round(y)+j): c for x, y, P in T for (i, j), c in P.items()}
@@ -116,10 +110,10 @@ def champ(w, h, e, g=3):
         if e[y, x] < -5: q[x, y] = q[x+1, y] = T[r.choice((2, 3, 3))]; q[x, y+1] = q[x+1, y+1] = T[0]
     return im
 # ─── la vie du champ : rien de tout ça ne se récolte, on marche dedans, donc pas de contour noir ───
-PALE = gam('6a4a1c 94702a c09a40 e0c468'); VERTS = gam('1f4a1a 2f6a22 4a8a2e 74aa42'); FLEURS = {'coquelicot': gam('8e1410 d42a1c f4664a 240a0c'), 'bleuet': gam('2a3490 4468dc 8cacff 1c2060'), 'camomille': gam('a8a8b8 f0f0ea ffffff e8b020')}
+PALE = gam('6a4a1c 94702a c09a40 e0c468'); VERTS = gam('1f4a1a 2f6a22 4a8a2e 74aa42'); FLEURS = {'coquelicot': gam('8e1410 d42a1c f4664a 240a0c'), 'bleuet': gam('2a3490 4468dc 8cacff 1c2060')}
 def clair(im, x, y, g):
     """du blé clairsemé : deux à quatre brins maigres, trop peu pour la faux"""
-    r = random.Random(g); px = im.load(); vert = r.random() < .3
+    r = random.Random(g); px = im.load(); vert = r.random() < .1
     for k in range(r.randint(2, 4)):
         X, Y, h, d = x+k*3+r.randint(-1, 1), y+r.randint(-1, 2), r.randint(6, 10), r.choice((-1, 0, 1)); T = PALE if not vert else VERTS[1:]+[PALE[3]]
         for z in range(h): px[X+(d if z > h*.6 else 0), Y-z] = T[0 if z < 2 else 1]
@@ -136,7 +130,7 @@ def fleur(im, x, y, sorte, g):
     r = random.Random(g); px = im.load(); h = r.randint(4, 8); C = FLEURS[sorte]
     for z in range(h): px[x, y-z] = VERTS[1 if z < 2 else 2]
     px[x-1, y-1] = VERTS[2]; px[x+1, y-2] = VERTS[3]; b = y-h
-    D_ = {'coquelicot': ((-1, 0, 0), (0, 0, 0), (1, 0, 1), (-2, -1, 0), (-1, -1, 1), (0, -1, 3), (1, -1, 1), (2, -1, 2), (-1, -2, 1), (0, -2, 1), (1, -2, 2)), 'bleuet': ((0, 0, 0), (-1, -1, 1), (0, -1, 3), (1, -1, 2), (0, -2, 1), (-1, -3, 1), (1, -3, 2)), 'camomille': ((0, 0, 0), (-1, -1, 1), (0, -1, 3), (1, -1, 2), (0, -2, 2))}[sorte]
+    D_ = {'coquelicot': ((-1, 0, 0), (0, 0, 0), (1, 0, 1), (-2, -1, 0), (-1, -1, 1), (0, -1, 3), (1, -1, 1), (2, -1, 2), (-1, -2, 1), (0, -2, 1), (1, -2, 2)), 'bleuet': ((0, 0, 0), (-1, -1, 1), (0, -1, 3), (1, -1, 2), (0, -2, 1), (-1, -3, 1), (1, -3, 2))}[sorte]
     for i, j, c in D_: px[x+i, b+j] = C[c]
 def paille(im, x, y, g):
     r = random.Random(g); px = im.load(); d = r.choice((-1, 0, 1))
@@ -151,23 +145,23 @@ def vie(w, h, e, mottes, chemin, g=1):
         x, y = r.randrange(8, w-8), r.randrange(10, h-3)
         if -3.5 < e[y, x] < 2.5 and libre(x, y, 2, 1): pose(x, y, 1.5, 1, lambda im, x=x, y=y, k=k: touffe(im, x, y, k, gam('2a621f 327426 3c822c 4c983a')))
     # les fleurs, par familles, surtout au bord et entre les mottes
-    for f in range(70):
+    for f in range(20):
         x0, y0 = r.randrange(16, w-16), r.randrange(30, h-8); q = e[y0, x0]
         if q > 7 or chemin(x0, y0): continue
-        sorte = 'coquelicot' if B1[y0, x0] > .1 else 'bleuet' if B1[y0, x0] < -.25 else 'camomille'
-        for k in range(r.randint(3, 6)):
+        sorte = 'bleuet' if B1[y0, x0] < -.3 else 'coquelicot'
+        for k in range(r.randint(2, 4)):
             x, y = x0+r.randint(-9, 9), y0+r.randint(-5, 5)
             if libre(x, y, 3, 2) and not chemin(x, y): pose(x, y, 2, 1.5, lambda im, x=x, y=y, s_=sorte, k=k*7+f: fleur(im, x, y, s_, k))
-    # le blé clairsemé, en rangs à peu près
-    for j in range(8, h, 7):
-        for i in range(8, w, 9):
+    # le blé clairsemé, partout sauf là où on marche ; et dans les allées, de la paille
+    for j in range(8, h, 5):
+        for i in range(8, w, 8):
             x, y = i+r.randint(-3, 3)+(j % 2)*4, j+r.randint(-2, 2)
-            if not (0 <= x < w and 0 <= y < h) or e[y, x] > -5 or not libre(x+4, y, 5, 1): continue
-            if chemin(x+4, y): r.random() < .22 and pose(x, y, 3, 1, lambda im, x=x, y=y, k=i*7+j: paille(im, x, y, k)); continue
+            if not (0 <= x < w and 0 <= y < h) or e[y, x] > -2 or not libre(x+4, y, 4, 1): continue
+            if chemin(x+4, y): r.random() < .3 and pose(x, y, 2.5, .8, lambda im, x=x, y=y, k=i*7+j: paille(im, x, y, k)); continue
             t = r.random()
-            if t < .74+.3*B2[y, x]: pose(x+4, y, 4, 1.5, lambda im, x=x, y=y, k=i*31+j: clair(im, x, y, k))
-            elif t < .88: pose(x+3, y, 3, 1.5, lambda im, x=x, y=y, k=i*13+j: touffe(im, x+3, y, k))
-            else: pose(x, y, 3, 1, lambda im, x=x, y=y, k=i*7+j: paille(im, x, y, k))
+            if t < .84+.2*B2[y, x]: pose(x+4, y, 3, 1.2, lambda im, x=x, y=y, k=i*31+j: clair(im, x, y, k))
+            elif t < .93: pose(x, y, 3, 1, lambda im, x=x, y=y, k=i*7+j: paille(im, x, y, k))
+            else: pose(x+3, y, 3, 1.5, lambda im, x=x, y=y, k=i*13+j: touffe(im, x+3, y, k))
     return L
 EPOUVANTAIL = (      # . rien, b c d le bois, s S o le sac, n les yeux et la couture, u v w la tunique, d'un bleu passé pour qu'on ne le prenne pas pour quelqu'un, r R la pièce, p P q la paille, l la corde
     '...........pq.Pq..........', '..........qpPpPPq.........', '.........pqPpqPPPq........', '.........osssSSSq.........', '........ossssSSSSp........', '........osnnssnnSS........', '........osnnssnnSS........', '........oosssssSSs........', '........oosnsnsnSs........', '.........oosssnSs.........', '..........llllll..........',
@@ -178,26 +172,39 @@ def epouvantail(im, x, y):
     T = dict(zip('bcd', gam('5a3416 8a5628 a87038')), **dict(zip('osS', gam('8c6c42 b89460 dcbc88'))), **dict(zip('uvw', gam('2e3c50 48607a 6c88a0'))), **dict(zip('rR', gam('8a5a20 c08838'))), **dict(zip('qpP', gam('a8681c dca02c f6cc50'))), n=hx('2a1a14'), l=hx('6a4a22')); H = len(EPOUVANTAIL)
     ombre(im, x, y, 9, 4); rang(im, [(x, y, {(i-13, j-H+2): T[q] for j, l in enumerate(EPOUVANTAIL) for i, q in enumerate(l) if q != '.'})])
 def ombre(im, x, y, l, h=5): o = Image.new('RGBA', im.size); ImageDraw.Draw(o).ellipse((x-l, y-h, x+l, y+h), fill=(0, 0, 0, 80)); im.alpha_composite(o)
-# ─── le geste : la faux se balance, la lame au ras du sol ───
-# (l'image du corps, son déplacement, la main devant lui et au-dessus du sol, l'angle : 180 la lame sous la main, moins : devant, plus : derrière)
-POSES = {'repos': (None, 0, 10, 17, 180), 'recule': (None, -1, 10, 18, 180), 'arme': (0, -3, 10, 20, 202.5), 'passe': (None, 0, 10, 18, 180), 'coupe': (4, 3, 11, 17, 180), 'suit': (4, 3, 13, 17, 157.5), 'elan': (0, -5, 9, 21, 202.5), 'fend': (4, 5, 11, 16, 180), 'fini': (4, 5, 13, 17, 157.5), 'revient': (None, 1, 11, 17, 180)}
-COUP = ['recule', 'arme', 'arme', 'arme', 'passe', 'coupe', 'suit', 'suit', 'suit', 'revient', 'repos', 'repos', 'repos', 'repos']; DERNIER = ['recule', 'arme']+['elan']*6+['passe', 'fend']+['fini']*15+['revient']*2; IMPACT, CHOC = 5, 9; PAS = 33; DEBUT = 6
+# ─── le geste : la faux balaie au ras du sol, le corps tourne avec elle ───
+# (la vue du corps, son pas, son avancée, où pointe la faux : 90 vers nous, 0 devant lui, moins : derrière le blé, la hauteur des mains)
+POSES = {'repos': ('E', None, 0, 50, 9), 'recule': ('SE', None, 0, 58, 9), 'arme': ('SE', 4, -1, 82, 9), 'passe': ('SE', None, 1, 48, 10), 'coupe': ('E', 4, 3, 12, 9), 'suit': ('E', 4, 3, 5, 9), 'tremble': ('E', 4, 2, 9, 9),
+         'elan': ('S', 0, -2, 106, 8), 'elan2': ('S', 0, -3, 114, 8), 'fend': ('E', 4, 4, 0, 9), 'fini': ('NE', 0, 4, -8, 9), 'revient': ('E', None, 1, 30, 9)}
+MIROIR = {'E': 'O', 'SE': 'SO', 'NE': 'NO', 'S': 'S', 'N': 'N'}
+COUP = ['recule', 'arme', 'arme', 'arme', 'passe', 'coupe', 'suit', 'tremble', 'suit', 'revient', 'repos', 'repos', 'repos', 'repos']; DERNIER = ['recule', 'arme', 'elan']+['elan2']*6+['arme', 'passe', 'fend']+['fini']*14+['revient']*3; IMPACT, CHOC = 5, 11; PAS = 26; DEBUT = 6
+SOL, MANCHE, BOUT = .65, 16, 7      # la profondeur du sol à l'écran ; le manche de la main avant à la lame, et derrière elle
+BOIS, FER = gam('8c5a2c c08c50'), gam('8098b4 c4d4e4 ffffff')
+def faux(x, y, s, angle, haut):
+    """la faux en volume, tenue à deux mains : (ses pixels, la main avant, la main arrière). angle : où elle pointe, au sol ; haut : la hauteur de la main avant"""
+    a = math.radians(angle); ux, uy = math.cos(a), math.sin(a); d = 5; h = math.sqrt(MANCHE**2-(haut-2)**2); ecran = lambda r, l, z: (x+s*(ux*r+uy*l), y+(uy*r-ux*l)*SOL-z)      # r : vers l'avant ; l : vers où va la lame
+    P = lambda k: ecran(d+h*k/MANCHE, 0, haut-(haut-2)*k/MANCHE); G = {}; m = Image.new('1', (120, 120)); q = ImageDraw.Draw(m)
+    bord = [(d+h+1-b*b*.03, b) for b in range(-1, 13)]; fil = [(r-3.6*(1-max(0, b)/13)**.6, b) for r, b in bord]; E = lambda L: [(u-x+60, v-y+60) for u, v in (ecran(r, b, 1.5) for r, b in L)]
+    q.polygon(E(bord)+E(fil)[::-1], fill=1); w = m.load(); F_ = E(fil)
+    for i in range(120):
+        for j in range(120):
+            if w[i, j]: G[i-60+x, j-60+y] = FER[(lambda e: 2 if e < .8 else 1 if e < 1.9 else 0)(min(math.hypot(i-u, j-v) for u, v in F_))]
+    A_, B__ = P(-BOUT), P(MANCHE); raide = abs(B__[1]-A_[1]) > abs(B__[0]-A_[0]); n = 2*(MANCHE+BOUT)
+    for k in range(n+1): u, v = A_[0]+(B__[0]-A_[0])*k/n, A_[1]+(B__[1]-A_[1])*k/n; X, Y = round(u), round(v); G[X, Y] = BOIS[0 if raide else 1]; G[(X+1, Y) if raide else (X, Y+1)] = BOIS[1 if raide else 0]
+    return G, P(0), P(-BOUT+2)
 def lui(im, x, y, s, nom, me, ou):
-    pas, d, a, h, v = POSES[nom]; im.alpha_composite(A.ombre(), (x-9, y-2)); im.alpha_composite(B.corps(me, ou, 'E' if s > 0 else 'O', pas), (x+s*d-(16 if s > 0 else 15), y-36)); px = im.load(); r = math.radians(v)
-    mx = x+a+d-1 if s > 0 else x-a-d-1; my = y-h; dx, dy = -round(s*math.cos(r)), -round(math.sin(r))      # la main reste entre le corps et le manche
-    for (i, j), c in O.dessin('faux', 3, -s, -v).items():
-        if my+dy+j <= y+2: px[mx+dx+i, my+dy+j] = c
-    for (i, j), c in O.dessin_main(O.main_de(me, ou, 0, None)).items(): px[mx+i, my+j] = c
-def eclair(im, x, y, s, t, long):
-    """le trait clair de la lame : un croissant au ras du sol, large à l'avant, fin derrière"""
-    if t not in (0, 1): return
-    a, b = (0, .82) if t == 0 else (.5, 1); px = im.load(); Y = lambda c: y+1+5*math.sqrt(max(0, 1-(2*c-1)**2))
-    for i in range(round(long)+1):
-        c = i/long; q = 1-math.acos(max(-1, min(1, 2*c-1)))/math.pi; k = (q-a)/(b-a)
-        if not 0 <= k <= 1: continue
-        bas = round(Y(c)); e = max(1, round(3.6*k**1.3*(1 if t == 0 else .7))); haut = min(bas-e+1, round(Y(min(1, c+1/long))) if c > .5 else round(Y(max(0, c-1/long)))); X = round(x+s*i)
-        for v in range(haut, bas+1):
-            if 0 <= X < im.width: px[X, v] = hx('ffffff') if v == bas and k > .5 and haut < bas else hx('c4d4e4')
+    vue, pas, d, an, h = POSES[nom]; vue = vue if s > 0 else MIROIR[vue]; X = x+s*d; G, m1, m2 = faux(X, y, s, an, h); px = im.load(); im.alpha_composite(A.ombre(), (x-9, y-2))
+    corps = lambda: im.alpha_composite(B.corps(me, ou, vue, pas), (X-(16 if s > 0 else 15), y-36)); main = O.dessin_main(O.main_de(me, ou, 0, None))
+    if an < 0: rang(im, [(0, 0, G)]); corps(); return      # la faux est passée derrière lui
+    corps(); rang(im, [(0, 0, G)]); px = im.load()
+    for mx, my in (m2, m1):
+        for (i, j), c in main.items(): px[round(mx)+i, round(my)+j] = c
+def eclair(im, x, y, s, de, a, fin):
+    """le trait clair de la lame au ras du sol, de l'angle de à l'angle a : fin derrière, large devant"""
+    px = im.load(); n = 90
+    for k in range(n+1):
+        c = k/n; an = math.radians(de+(a-de)*c); e = 1+round((2.4 if not fin else 1)*c**1.5)
+        for r in range(e): R = 20-r; X, Y = round(x+s*R*math.cos(an)), round(y+R*math.sin(an)*SOL)-1; px[X, Y] = hx('ffffff' if r == 0 and c > .4 else 'c4d4e4')
 def brindille(im, x, y, k):
     px = im.load()
     for i, j, c in [(-1, 0, 1), (0, 0, 2), (1, -1, 3)] if k % 2 else [(0, 1, 1), (0, 0, 2), (0, -1, 3), (1, -1, 2)]:
@@ -223,10 +230,13 @@ def etape(im, x, y, s, t, n, qui, g=0):
         i = [t-(DEBUT+len(COUP)*q+IMPACT) for q in range(n-1)]; i = min([q for q in i if q >= 0], default=99); p = 24 if e >= 0 else PLI[i] if i < len(PLI) else 0
         ombre(im, x, y, 13); lui(im, x-s*PAS, y, s, nom, *qui); dessine(im, x, y, motte('mûr', float(s*p), g))
     else:
-        f = e-ARRET; p = min(1, f/12); dessine(im, x, y, chaume()); ombre(im, x+s*15*p, y+3, 13+round(5*p), 5); lui(im, x-s*PAS, y, s, nom, *qui); dessine(im, x, y, tombee(min(f, TOMBE), s, g))
-    for q in range(n):
-        i = t-(DEBUT+len(COUP)*q+IMPACT if q < n-1 else c); eclair(im, x-s*PAS+s*3, y-1, s, i, 32 if q < n-1 else 56); q < n-1 and vole(im, x-s*4, y-8, y+4, s, i, 2, 1.7, q+3)
+        f = e-ARRET; p = min(1, f/12); chaume(im, x, y); ombre(im, x+s*15*p, y+3, 13+round(5*p), 5); lui(im, x-s*PAS, y, s, nom, *qui); dessine(im, x, y, tombee(min(f, TOMBE), s, g))
+    for q in range(n-1):
+        i = t-(DEBUT+len(COUP)*q+IMPACT); X = x-s*PAS+s*3
+        if i in (0, 1): eclair(im, X, y, s, *((74, 14) if i == 0 else (40, 12)), i)
+        vole(im, x-s*4, y-8, y+4, s, i, 2, 1.7, q+3)
     vole(im, x, y-10, y+3, s, e-ARRET, 9, 2.6, 77)
+    if e in (0, 1): eclair(im, x-s*PAS+s*4, y, s, *((100, 6) if e == 0 else (48, 4)), e)
 REPOS, IMAGE = 46, 16      # ce qu'on regarde de la gerbe ; puis chaque image de la repousse
 def film(Z=3):
     """un champ des plaines : des mottes par deux et des allées, puisqu'on fauche toujours sur le côté"""
@@ -241,10 +251,10 @@ def film(Z=3):
         im = o.copy()
         for (x, y) in sorted([*P, *G, *((None, y) for y in bandes)], key=lambda p: p[1]+(11 if p in G and coupe(G[p][1])+ARRET <= t < fin else 0)):      # ce qui est tombé passe devant les brins
             if x is None: im.alpha_composite(bandes[y], (m, m)); continue
-            if (x, y) in P: P[x, y] != 'chaume' and ombre(im, m+x, m+y, 13); dessine(im, m+x, m+y, motte(P[x, y], g=(x+y) % 3)); continue
+            if (x, y) in P: P[x, y] != 'chaume' and ombre(im, m+x, m+y, 13); (chaume(im, m+x, m+y) if P[x, y] == 'chaume' else dessine(im, m+x, m+y, motte(P[x, y], g=(x+y) % 3))); continue
             s, n, qui, g = G[x, y]
             if t < fin: etape(im, m+x, m+y, s, t, n, qui, g)
-            else: q = ('chaume', 'jeune', 'mûr')[(t-fin)//IMAGE]; lui(im, m+x-s*PAS, m+y, s, 'repos', *qui); q != 'chaume' and ombre(im, m+x, m+y, 13); dessine(im, m+x, m+y, motte(q, g=g))
+            else: q = ('chaume', 'jeune', 'mûr')[(t-fin)//IMAGE]; lui(im, m+x-s*PAS, m+y, s, 'repos', *qui); q != 'chaume' and ombre(im, m+x, m+y, 13); chaume(im, m+x, m+y) if q == 'chaume' else dessine(im, m+x, m+y, motte(q, g=g))
         F.append(im.crop((m, m, m+w, m+h)).resize((w*Z, h*Z), 0))
     return F
 def cycle():
@@ -253,7 +263,7 @@ def cycle():
     for k, nom in enumerate(noms):
         o = Image.new('RGBA', (300, 260)); x, y = 140, 140
         if k < 5: etape(o, x, y, 1, (0, DEBUT+IMPACT+1, c, c+10, c+30)[k], n, ('fermier', 'plaines'))
-        else: k > 5 and ombre(o, x, y, 13); dessine(o, x, y, motte(('chaume', 'jeune', 'mûr')[k-5]))
+        else: k > 5 and ombre(o, x, y, 13); dessine(o, x, y, motte(('jeune', 'mûr')[k-6])) if k > 5 else chaume(o, x, y)
         a = x-62 if k < 5 else x-l//2; im.alpha_composite(o.crop((a, y-66, a+l, y-66+h)), (k % 4*l, k//4*h)); T.append((k % 4*l+l//2, k//4*h+2, nom, 24))
     im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, 'moisson.png'))
 if __name__ == '__main__' and len(sys.argv) == 1: O.gif('moisson.gif', film(), 50, 18)

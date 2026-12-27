@@ -1,5 +1,5 @@
 """La pêche : le bouchon tremble, le pêcheur ferre pour rien, plusieurs fois, tout pareil ; et d'un coup, boum, le bouchon plonge, la canne plie, et le poisson jaillit par-dessus sa tête et retombe sur les planches (le rythme demandé par l'utilisateur).
-Où ça se pêche : des ombres de poissons sous l'eau. Elles reviennent en trois images : rien, une ombre, le banc. Pas de vagues : les animations de repos viendront avec « rendre le monde vivant ».
+Où ça se pêche : quatre ombres de poissons sous un anneau d'écume. Ça revient en trois images : rien, une ombre seule (sans écume : on ne pêche pas), le banc et son écume. Pas de vagues : les animations de repos viendront avec « rendre le monde vivant ».
 Comme pour la faux : le corps est une image qui existe déjà, déplacée de quelques pixels et tournée ; la canne et le poisson sont des courbes recalculées à chaque pose.
 python3 peche.py -> peche.gif ; `cycle` -> peche.png"""
 import sys; sys.dont_write_bytecode = True
@@ -20,25 +20,53 @@ def eau(w, h, g=2):
         for i in range(l): px[x+i, y] = EAU[3]
         if l > 3: px[x+l//2, y] = EAU[4]
     return im
-def ponton(im, x0, x1, y0, y1, g=1, haut=9):
-    """un ponton de planches qui vient vers nous ; son bout montre les pieux et l'ombre sur l'eau"""
-    d = ImageDraw.Draw(im); r = random.Random(g); o = Image.new('RGBA', im.size); ImageDraw.Draw(o).rectangle((x0+3, y0, x1+7, y1+haut+4), fill=(8, 24, 46, 120)); im.alpha_composite(o)
-    d.rectangle((x0, y0, x1, y1+haut), fill=N)
-    for x in range(x0+4, x1-6, (x1-x0-12)//4): d.rectangle((x, y1, x+6, y1+haut+3), fill=BOIS[1], outline=N); d.line((x+4, y1+1, x+4, y1+haut+2), fill=BOIS[2])
+FOND = gam('0c2440 113052 184070'); PILE = gam('2e1e14 4a3020 6e4c30 946a42 b88a58')
+def pilotis(im, x, y0, y1, l=9):
+    """un pieu rond, de y0 à l'eau en y1 : la lumière à droite, le bas mouillé et verdi, l'écume autour, son reflet dessous"""
+    px = im.load(); T = PILE; g = l//2
+    for i in range(-g, g+1):
+        u = i/g; c = 0 if u < -.7 else 1 if u < -.25 else 2 if u < .3 else 3 if u < .8 else 2; b = y1+round((1-u*u)**.5*2)
+        for y in range(y0, b+1): px[x+i, y] = N if abs(i) == g else T[max(0, c-1)] if y > b-5 else T[c]
+        if abs(i) < g:
+            if i % 3 != 1: px[x+i, b-5] = hx('4c6a34')
+            if i % 4 == 2: px[x+i, b-4] = hx('3a5428')
+        for k in range(1, 8):      # le reflet, coupé par les rides
+            if k % 3 and abs(i) < g-k//4: px[x+i+(k//3 % 2), b+2+k] = FOND[0]
+    for y in range(y0+3, y1-6, 5): px[x-1, y] = px[x-1, y+1] = T[1]
+    px[x+1, y0+4] = T[4]; px[x+1, y0+5] = T[4]
+    for k in range(60):
+        t = math.pi*k/59; X, Y = x+(g+2)*math.cos(t), y1+1+3*math.sin(t); px[round(X), round(Y)] = EAU[4]
+        if k % 14 < 8: px[round(x+(g+4)*math.cos(t)), round(y1+2+4*math.sin(t))] = EAU[3]
+def ponton(im, x0, x1, y0, y1, g=1, haut=21, rive=0):
+    """un ponton de planches qui vient vers nous. Dessous : une poutre, des pieux ronds plantés dans l'eau, et une seule ombre, celle du ponton sur l'eau (rive : jusqu'où il repose sur le sable)"""
+    d = ImageDraw.Draw(im); r = random.Random(g); px = im.load(); bas = y1+haut; B1 = R_.bruit(g+3, im.width, im.height, 7); C = R_.cellules(g+71, im.width, im.height, 13, .24)
+    for y in range(max(0, y0, rive), min(im.height, bas+4)):      # la lumière vient d'en haut à droite : l'ombre déborde un peu à gauche et devant, d'un bord d'eau, pas d'une règle
+        for x in range(max(0, x0-6), min(im.width, x1+1)):
+            if x >= x0-4+B1[y, x]*2 and y <= bas+1+B1[y, x]*2.5: px[x, y] = FOND[2 if C[y, x] > .72 else 0 if C[y, x] < -.6 else 1]
+    n = max(3, round((x1-x0)/32)+1); X = [round(x0+7+(x1-x0-14)*k/(n-1)) for k in range(n)]
+    d.rectangle((X[0], y1+10, X[-1], y1+14), fill=N); d.rectangle((X[0], y1+11, X[-1], y1+13), fill=PILE[1]); d.line((X[0], y1+11, X[-1], y1+11), fill=PILE[2])
+    for a in X: pilotis(im, a, y1+4, bas-1)
+    d.rectangle((x0, y1, x1, y1+7), fill=N); d.rectangle((x0+1, y1+1, x1-1, y1+6), fill=BOIS[1]); d.line((x0+1, y1+1, x1-1, y1+1), fill=BOIS[3]); d.line((x0+1, y1+2, x1-1, y1+2), fill=BOIS[2]); d.line((x0+1, y1+6, x1-1, y1+6), fill=BOIS[0])      # la poutre
+    for _ in range((x1-x0)//9):
+        u, v, c = r.randrange(x0+3, x1-12), y1+r.choice((3, 4, 5)), BOIS[r.choice((0, 2))]; d.line((u, v, u+r.randint(3, 8), v), fill=c)
+    for a in X: d.rectangle((a-1, y1+3, a, y1+4), fill=hx('8098b4')); px[a, y1+3] = hx('c4d4e4'); px[a-1, y1+5] = px[a, y1+5] = BOIS[0]      # un boulon par pieu
     y = y0
     while y < y1:
         h = min(7, y1-y); coupes = sorted([x0+1, r.randrange(x0+24, x1-24), x1])
         for a, b in zip(coupes, coupes[1:]):
             t = r.choice((2, 2, 2, 3, 1)); d.rectangle((a, y, b-1, y+h-1), fill=BOIS[t]); d.line((a, y, b-1, y), fill=BOIS[min(4, t+1)]); d.line((a, y+h-1, b-1, y+h-1), fill=BOIS[0]); d.line((b-1, y, b-1, y+h-1), fill=BOIS[0])
-            for _ in range((b-a)//14): u = r.randrange(a+2, max(a+3, b-9)); v = y+r.randint(2, h-3); d.line((u, v, u+r.randint(2, 6), v), fill=BOIS[max(0, t-1)])
-            for u in (a+2, b-4): im.putpixel((u, y+3), BOIS[0])
+            for _ in range((b-a)//14): u = r.randrange(a+2, max(a+3, b-9)); v = y+r.randint(2, h-3) if h > 5 else y+1; d.line((u, v, u+r.randint(2, 6), v), fill=BOIS[max(0, t-1)])
+            for u in (a+2, b-4): im.putpixel((u, y+min(3, h-1)), BOIS[0])
         y += h
     d.line((x0, y1, x1, y1), fill=N); d.rectangle((x0, y0, x1, y1), outline=N)
+def borne(im, x, y):
+    """une borne d'amarrage posée sur les planches : son ombre, son pied cerclé de corde"""
+    o = Image.new('RGBA', im.size); ImageDraw.Draw(o).ellipse((x-9, y-3, x+4, y+2), fill=(0, 0, 0, 90)); im.alpha_composite(o); objet(im, x, y, PIEU, TON)
 def objet(im, x, y, L, T):
     """un petit objet dessiné en lettres, le milieu de son pied en (x, y)"""
     M.rang(im, [(x, y, {(i-len(L[0])//2, j-len(L)+1): T[q] for j, l in enumerate(L) for i, q in enumerate(l) if q != '.'})])
-PIEU = ('.dddd.', 'cddddc', 'bccccb', 'bbccca', 'eeeeee', 'ffffff', 'eeeeee', 'bbccca', 'bbccca', 'bbccca', '.bcca.')
-PANIER = ('...cccccc...', '.ccaaaaaacc.', 'cagggaagggac', 'cahhgaghhhac', 'bccccccccccb', 'bcbcbcbcbcba', '.bcbcbcbcba.', '.bbcbcbcbaa.', '..bbbbbbaa..')
+PIEU = ('..dddddd..', '.dccccccd.', 'dcddddddcd', 'dcdccccdcd', 'ddcddddcdd', 'aaddddddcb', 'aabbbcccbb', 'aabbbcccbb', 'ffeeeeeeee', 'ffffeeeeee', 'aabbbcccbb', '.abbbcccb.')      # le dessus coupé net, avec ses cernes ; la lumière à droite
+PANIER = ('...cccccc...', '.ccaaaaaacc.', 'cagggaagggac', 'cahhgaghhhac', 'bccccccccccb', 'abcbcbcbcbcb', '.abcbcbcbcb.', '.aabcbcbcbb.', '..aabbbbbb..')
 CORDE = ('...eeeeee...', '.eeffffffee.', 'eeffeeeeffee', 'effe....effe', 'eeffeeeeffee', 'feeffffffeef', '.ffeeeeeeff.', '...ffffff...')
 TON = dict(a=BOIS[0], b=BOIS[1], c=BOIS[3], d=BOIS[4], e=hx('d8c090'), f=hx('a88858'), g=POISSON[2], h=POISSON[1])
 
@@ -60,16 +88,26 @@ def poisson(x, y, angle, plie=0., L=19):
     nageoire = int(n*.6); S[round(X[nageoire]+math.sin(c[nageoire])*dos), round(Y[nageoire]+math.cos(c[nageoire])*dos)] = NAGEOIRE[1]; return S
 def bouche(x, y, angle): a = math.radians(angle); return x+math.cos(a)*9, y-math.sin(a)*9
 def ombre_poisson(im, x, y, s, l=11):
-    """une ombre sous la surface"""
+    """une ombre sous la surface : ce qui brille sur l'eau (écume, éclats, ronds) reste par-dessus"""
+    px = im.load(); P = [(x+s*(i-l//2), v) for i in range(l+1) for w in (0 if i/l < .12 else round(2.3*math.sin(math.pi*((i/l-.12)/.88)**.75)),) for v in range(-w, w+1)]+[(x-s*(l//2+abs(v)-1), v) for v in (-2, -1, 1, 2)]
+    for i, v in P:
+        q = i, round(y+v*.8)
+        if px[q] not in (EAU[3], EAU[4], hx('ffffff')): px[q] = hx('10304e')
+BANC = [(-7, -6, 1), (9, -3, -1), (-7, 4, 1), (7, 6, 1)]
+def ecume(im, x, y):
+    """ça bouillonne : on peut pêcher ici (jamais autour d'un poisson seul)"""
     px = im.load()
-    for i in range(l+1):
-        t = i/l; w = 0 if t < .12 else 2.3*math.sin(math.pi*((t-.12)/.88)**.75)
-        for v in range(-round(w), round(w)+1): px[x+s*(i-l//2), round(y+v*.8)] = hx('10304e')
-    for v in (-2, -1, 1, 2): px[x-s*(l//2+abs(v)-1), round(y+v*.8)] = hx('10304e')
-BANC = [(-7, -7, 1), (8, -2, -1), (-3, 6, 1), (12, 7, 1)]
+    for a, b, R, Q in ((196, 246, 22, 13), (282, 338, 22, 13), (18, 64, 22, 13), (106, 160, 22, 13)):      # un anneau brisé, autour d'eux
+        for k in range(a, b, 2): t = math.radians(k); X, Y = round(x+R*math.cos(t)), round(y+Q*math.sin(t)); px[X, Y+1] = EAU[3]; px[X, Y] = EAU[4]
+    for i, j, l in ((-1, -1, 4), (-14, 0, 3), (12, 2, 3)): [px.__setitem__((x+i+u, y+j), EAU[3 if u else 4]) for u in range(l)]
+    for i, j, l in ((-18, -3, 2), (-20, 0, 1), (18, 2, 2), (20, 0, 1), (1, -11, 2), (4, -10, 1), (-2, 11, 2), (1, 12, 1), (3, 1, 1)):      # des bulles
+        for u in range(l):
+            for v in range(l): px[x+i+u, y+j+v] = EAU[4]
+        if l > 1: px[x+i+1, y+j] = hx('ffffff')
 def banc(im, x, y, etat, s=1):
-    """0 : rien ; 1 : une ombre ; 2 : le banc"""
+    """0 : rien ; 1 : un poisson, trop peu pour pêcher ; 2 : le banc et son écume, on pêche"""
     for i, j, c in BANC[:(0, 1, 4)[etat]]: ombre_poisson(im, x+s*i, y+j, s*c, 11 if etat == 2 else 8)
+    if etat == 2: ecume(im, x, y)      # l'écume est à la surface : par-dessus les poissons
 def rond(im, x, y, t, fort=1.):
     """un rond dans l'eau, t images après"""
     if not 0 <= t < 14: return
@@ -198,16 +236,16 @@ PRISES = {(196, 92): (1, 4, ('pêcheur', 'port')), (124, 134): (-1, 5, ('pêcheu
 def film(Z=3):
     """un ponton du port : un pêcheur de chaque côté"""
     w, h, m = 320, 210, 60; X, Y = np.meshgrid(np.arange(w+2*m), np.arange(h+2*m)); e = (Y-m)-46-R_.bruit(8, w+2*m, h+2*m, 46)*6-R_.bruit(9, w+2*m, h+2*m, 14)*1.6-((X-m-150)/90.)**2*2; f = rivage(w+2*m, h+2*m, e); F = []; P = lambda x, y: (m+x, m+y)
-    fin = duree(5); [banc(f, *P(x, y), q, s) for x, y, q, s in ((36, 98, 2, 1), (292, 136, 2, -1), (252, 182, 1, 1), (58, 190, 1, -1), (284, 78, 1, -1))]; [recif(f, *P(x, y), g, l) for x, y, g, l in ((22, 72, 3, 9), (300, 104, 5, 10), (216, 196, 8, 7))]
-    QUI = sorted(PRISES.items(), key=lambda p: p[0][1]); PIEUX = [(107, 74), (212, 74), (107, 116), (212, 116), (107, 172), (212, 172)]
+    fin = duree(5); [banc(f, *P(x, y), q, s) for x, y, q, s in ((36, 98, 2, 1), (292, 136, 2, -1), (268, 176, 1, 1), (58, 190, 1, -1), (284, 78, 1, -1))]; [recif(f, *P(x, y), g, l) for x, y, g, l in ((22, 72, 3, 9), (300, 104, 5, 10), (244, 200, 8, 7))]
+    QUI = sorted(PRISES.items(), key=lambda p: p[0][1]); BORNES = [(x, y) for y in (54, 160) for x in (115, 205)]
     for t in range(fin+3*IMAGE):
         im = f.copy()
         for (x, y), (s, n, qui) in QUI:
             if t < fin: dessous(im, *P(x, y), s, t, n)
             else: banc(im, *P(x+s*PAS, y+3), (t-fin)//IMAGE, s)
-        ponton(im, *P(107, 0)[:1], *P(212, 0)[:1], *P(0, 34)[1:], *P(0, 172)[1:]); filet(im, *P(60, 38)); objet(im, *P(150, 62), CORDE, TON); objet(im, *P(178, 166), PANIER, TON); objet(im, *P(262, 34), PANIER, TON)
-        for (x, y), v in sorted([*PRISES.items(), *((q, None) for q in PIEUX)], key=lambda p: p[0][1]):
-            if v is None: objet(im, *P(x, y), PIEU, TON); continue
+        ponton(im, *P(107, 0)[:1], *P(212, 0)[:1], *P(0, 34)[1:], *P(0, 167)[1:], rive=m+48); filet(im, *P(60, 38)); objet(im, *P(150, 62), CORDE, TON); objet(im, *P(178, 161), PANIER, TON); objet(im, *P(262, 34), PANIER, TON)
+        for (x, y), v in sorted([*PRISES.items(), *((q, None) for q in BORNES)], key=lambda p: p[0][1]):
+            if v is None: borne(im, *P(x, y)); continue
             geste(im, *P(x, y), v[0], t if t < fin else 0, v[1], v[2])
         F.append(im.crop((m, m, m+w, m+h)).resize((w*Z, h*Z), 0))
     return F
@@ -217,7 +255,7 @@ def cycle():
     K = 4; l, h, n = 110, 84, 4; d = DEBUT+len(COUP)*(n-1); noms = ('il attend', 'des petits coups', 'boum', 'il jaillit', 'sur les planches', 'plus rien', 'une ombre', 'le banc'); im = Image.new('RGBA', (l*4, h*2)); T = []
     for k, nom in enumerate(noms):
         o = eau(300, 240, k+3); x, y = 110, 120; t = (0, DEBUT+3, d+9, d+SORT+2, d+SORT+VOL+4)[min(k, 4)]
-        if k < 5: dessous(o, x, y, 1, t, n); ponton(o, 20, x+13, 20, 230, k+1); geste(o, x, y, 1, t, n, ('pêcheur', 'port')); a = x-46
+        if k < 5: dessous(o, x, y, 1, t, n); ponton(o, 20, x+13, 20, 190, k+1); geste(o, x, y, 1, t, n, ('pêcheur', 'port')); a = x-46 if k == 4 else x-38
         else: banc(o, x+PAS, y+3, k-5); a = x+PAS-l//2
         im.alpha_composite(o.crop((a, y-58, a+l, y-58+h)), (k % 4*l, k//4*h)); T.append((k % 4*l+l//2, k//4*h+2, nom, 24))
     d_ = ImageDraw.Draw(im); [d_.rectangle(b, fill=N) for b in ((l-1, 0, l, h*2), (2*l-1, 0, 2*l, h*2), (3*l-1, 0, 3*l, h*2), (0, h-1, l*4, h))]

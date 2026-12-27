@@ -94,7 +94,7 @@ const $=i=>document.getElementById(i),cle='revue-v04';let E={},NB=0;
 const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
 const compte=()=>{const v=Object.values(E),n=v.filter(e=>e.m==='non').length,o=v.filter(e=>e.m==='oui').length;$('compte').textContent=`${n} à revoir, ${o} ça va, sur ${NB}`};
 const garde=()=>{compte();try{localStorage.setItem(cle,JSON.stringify(E))}catch{}window.claude?.hot?.snapshot?.(()=>E)};
-const zoom=(f,t)=>{$('di').src=f;$('di').alt=t;$('d').showModal()};
+const zoom=(f,t)=>{const i=$('di');i.style.width='';i.onload=()=>{i.style.width=i.naturalWidth*(i.naturalWidth<900?2:1)+'px'};i.src=f;i.alt=t;$('d').showModal()};
 const carte=([f,t,n,l])=>{NB++;
  const a=el('article',{className:l||''}),img=el('img',{alt:t,loading:'lazy',decoding:'async'}),b=el('button',{type:'button'},img),s=el('textarea',{rows:2,placeholder:'Ce qui te gêne',hidden:true,id:'n-'+f.replace(/\W/g,'-')});
  img.src=f;b.setAttribute('aria-label','Agrandir : '+t);s.setAttribute('aria-label','Note : '+t);b.onclick=()=>zoom(f,t);

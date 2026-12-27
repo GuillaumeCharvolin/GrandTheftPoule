@@ -304,7 +304,7 @@ def glene(x, y, r=11, n=3):
     """un gros cordage lové, posé par terre"""
     g = groupe(); return [tour(x, y-r*.62, 3.4*k, 3.4*k+3.4, ((0, r-.8*(k == n-1)), (9, r-.8*(k == n-1))), CORDE, 'uni', g=g, k_=.62, creux=(k == n-1)*.45, dt=lambda X, Y: np.where(np.floor(X*1.1+Y*1.3).astype(int) % 4 == 0, -1, 0)) for k in range(n)]
 # ─── l'herboristerie ───
-CUIVRE = gam('4a1c0c 7e3818 b45c2c dc8a50 f8c89c'); POTION = gam('0c4a34 148058 24b87c 6ce8a8 d8ffe4'); TERRE = gam('48200e 743618 9c5028 c07040 e09c6c'); FEUILLE = gam('1c4a1e 357a28 5cac38 94d454 d0f090')
+CUIVRE = gam('4a1c0c 7e3818 b45c2c dc8a50 f8c89c'); POTION = gam('0c4a34 148058 24b87c 6ce8a8 d8ffe4'); ARGILE = gam('48200e 743618 9c5028 c07040 e09c6c'); FEUILLE = gam('1c4a1e 357a28 5cac38 94d454 d0f090')
 BILLOT = gam('6a4a2a 9a7044 c49a64 e0bc88 f4dcb4')
 def poste_herboriste(x, y):
     """le poste de l'herboriste (x, y : ses pieds) : une table, le billot où il hache, la bassine de cuivre sur son trépied"""
@@ -322,7 +322,7 @@ def alambic(x, y):
 LAITON = gam('4a2c08 7e5010 b07c20 d8a840 f8dc8c')
 def jardiniere(x0, x1, y):
     """un bac de bois plein de terre ; les plantes se peignent dessus (`plants`)"""
-    g = groupe(); return [pave(x0, x1, y-13, y, 0, 11, CHENE, lame=5, g=g), pave(x0+2, x1-2, y-11, y-2, 11, 11.2, TERRE, 'uni', g=groupe(), dt=lambda A, B: -2+(np.floor(A*.7+B*1.7).astype(int) % 3 == 0))]+[pave(a, a+3, y-13.6, y+.6, 0, 12.4, FONCE, axe='z', g=g, dt=1) for a in (x0-1, x1-2)]
+    g = groupe(); return [pave(x0, x1, y-13, y, 0, 11, CHENE, lame=5, g=g), pave(x0+2, x1-2, y-11, y-2, 11, 11.2, ARGILE, 'uni', g=groupe(), dt=lambda A, B: -2+(np.floor(A*.7+B*1.7).astype(int) % 3 == 0))]+[pave(a, a+3, y-13.6, y+.6, 0, 12.4, FONCE, axe='z', g=g, dt=1) for a in (x0-1, x1-2)]
 def plants(im, x0, x1, y, g=0):
     """les herbes du bac, les mêmes que dans les bois : l'ail des ours et le lin, en jeunes pousses (`cueillette.py`) ; y : la terre, à l'écran"""
     import cueillette as C, moisson as MO; n = max(2, round((x1-x0-6)/13)); MO.rang(im, [(round(x0+3+(k+.5)*(x1-x0-6)/n), y+k % 2*2-1, C.touffe('pousse', 0, g+k, ('ail', 'lin')[(k+g) % 2])) for k in sorted(range(n), key=lambda k: k % 2)])
@@ -337,7 +337,7 @@ def vaisselier(x, y, w=46):
     L += [pave(c, c+2.6, y-13, y-7, 21, 52, CHENE, axe='z', g=q, dt=1) for c in (a+.4, b-3)]+[pave(a-1, b+1, y-14, y-7, 52, 54.6, CHENE, g=groupe(), dt=1), pave(a+2, b-2, y-13, y-7, 35, 37, CHENE, g=q, dt=1)]
     for c in (a+3, x+1.4): L += clous([pave(c, c+w/2-4.4, y, y+.8, 3, 16.4, CHENE, axe='z', lame=9, g=(e := groupe()), dt=0)], (c+(w/2-7 if c < x else 2), y+1, 10.4))
     for k in range(3): u = a+9.4+k*(w-19)/2; L += [taille([(0, 1, .2, y-8+39*.2), (0, -1, -.2, -y+9.4-39*.2), *[(math.cos(math.radians(t)), 0, math.sin(math.radians(t)), u*math.cos(math.radians(t))+42.4*math.sin(math.radians(t))+5) for t in np.arange(0, 360, 30)]], FAIENCE, 'uni', groupe(), dt=0)]
-    return L+[tour(u, y-6, 21.4, 26.4, ((21, 2.6), (26, 4.6)), T, 'uni', g=groupe(), k_=.6, creux=.6) for u, T in ((x-13, TERRE), (x-2, FAIENCE), (x+11, TERRE))]
+    return L+[tour(u, y-6, 21.4, 26.4, ((21, 2.6), (26, 4.6)), T, 'uni', g=groupe(), k_=.6, creux=.6) for u, T in ((x-13, ARGILE), (x-2, FAIENCE), (x+11, ARGILE))]
 FAIENCE = gam('7c8c98 a8b8c0 d4dee0 eef4f4 ffffff')
 def tapis_rond(im, sol, x, y, T=None, r=26):
     """un tapis de laine tressé, en anneaux ; on marche dessus : pas de contour noir"""

@@ -43,7 +43,8 @@ SOLEIL = motif('...kkkkk.../..kccdddk../.kccddddek./kbccdddeedk/kbccddddddk/kbcc
 LUNE2 = motif('...kkkk../.kkcddk../.kccdkk../kccdk..../kbcdk..../kbccdk.kk/.kbccdddk/.kkbbcck./...kkkk..', **tons(gam('5870b0 90a8d8 c4d4f4 f0f6ff ffffff')))
 def touche(im, x, y, t, m=None):
     """une touche du clavier ; rend sa largeur"""
-    w = max(9, largeur(t, True)+6); d = ImageDraw.Draw(im); coins(d, x, y, x+w, y+12, N, 1); coins(d, x+1, y+1, x+w-1, y+11, PAPIER[0], 1); coins(d, x+1, y+1, x+w-1, y+9, PAPIER[4], 1); ecrit(im, x+w/2+1, y+2, t, SOMBRE, gras=True, ou='c'); return w+1
+    w = max(9, largeur(t, True)+6); d = ImageDraw.Draw(im); h = 2 if any(c in 'ÉÈÊÀÔÎ' for c in t) else 0      # une majuscule accentuée : la touche est plus haute, l'accent est dessus
+    coins(d, x, y-h, x+w, y+12, N, 1); coins(d, x+1, y+1-h, x+w-1, y+11, PAPIER[0], 1); coins(d, x+1, y+1-h, x+w-1, y+9, PAPIER[4], 1); ecrit(im, x+w/2+1, y+2, t, SOMBRE, gras=True, ou='c'); return w+1
 def barre(im, x, y, v, m, l=52, seuil=None):
     """une jauge : trois tons, le vide sombre ; seuil : le petit trait sous lequel on est mal"""
     d = ImageDraw.Draw(im); coins(d, x, y, x+l+3, y+7, N, 1); d.rectangle((x+1, y+1, x+l+2, y+6), fill=(52, 34, 26, 255)); d.line((x+1, y+1, x+l+2, y+1), fill=(34, 20, 16, 255)); n = round(l*max(0, min(1, v)))

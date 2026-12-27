@@ -92,22 +92,28 @@ const C=[
  ['objets.png','Les objets','L\'armure est un gantelet.'],['ecran-pieces.png','Les pièces de l\'écran','Les barres, les bulles, les boutons.']]]];
 const $=i=>document.getElementById(i),cle='revue-v04';let E={},NB=0;
 const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
-const compte=()=>{const v=Object.values(E),n=v.filter(e=>e.m==='non').length,o=v.filter(e=>e.m==='oui').length;$('compte').textContent=`${n} à revoir, ${o} ça va, sur ${NB}`};
+// une note écrite compte toujours, quel que soit le bouton touché ensuite
+const note=e=>(e?.n||'').trim(),revoir=e=>!!e&&(e.m==='non'||!!note(e));
+const compte=()=>{const v=Object.values(E),n=v.filter(revoir).length,o=v.filter(e=>e.m==='oui'&&!note(e)).length;$('compte').textContent=`${n} à revoir, ${o} ça va, sur ${NB}`};
 const garde=()=>{compte();try{localStorage.setItem(cle,JSON.stringify(E))}catch{}window.claude?.hot?.snapshot?.(()=>E)};
 const zoom=(f,t)=>{const i=$('di');i.style.width='';i.onload=()=>{i.style.width=i.naturalWidth*(i.naturalWidth<900?2:1)+'px'};i.src=f;i.alt=t;$('d').showModal()};
 const carte=([f,t,n,l])=>{NB++;
  const a=el('article',{className:l||''}),img=el('img',{alt:t,loading:'lazy',decoding:'async'}),b=el('button',{type:'button'},img),s=el('textarea',{rows:2,placeholder:'Ce qui te gêne',hidden:true,id:'n-'+f.replace(/\W/g,'-')});
  img.src=f;b.setAttribute('aria-label','Agrandir : '+t);s.setAttribute('aria-label','Note : '+t);b.onclick=()=>zoom(f,t);
  const oui=el('button',{type:'button',className:'b1',textContent:'Ça va'}),non=el('button',{type:'button',className:'b2',textContent:'À revoir'});
- const peint=()=>{const m=E[f]?.m;a.classList.toggle('oui',m==='oui');a.classList.toggle('non',m==='non');oui.setAttribute('aria-pressed',m==='oui');non.setAttribute('aria-pressed',m==='non');s.hidden=m!=='non';if(s.value!==(E[f]?.n||''))s.value=E[f]?.n||''};
+ const peint=()=>{const m=E[f]?.m;a.classList.toggle('oui',m==='oui');a.classList.toggle('non',m!=='oui'&&revoir(E[f]));oui.setAttribute('aria-pressed',m==='oui');non.setAttribute('aria-pressed',m!=='oui'&&revoir(E[f]));s.hidden=!revoir(E[f]);if(s.value!==(E[f]?.n||''))s.value=E[f]?.n||''};
  const met=m=>{const e=E[f]||{};E[f]={n:e.n||'',m:e.m===m?'':m};peint();garde();if(E[f].m==='non')s.focus()};
- oui.onclick=()=>met('oui');non.onclick=()=>met('non');s.oninput=()=>{E[f].n=s.value;garde()};
+ oui.onclick=()=>met('oui');non.onclick=()=>met('non');s.oninput=()=>{E[f]={m:E[f]?.m||'non',n:s.value};garde()};
  a.append(b,el('h3',{textContent:t}));if(n)a.append(el('p',{textContent:n}));a.append(el('div',{className:'m'},oui,non),s);a.peint=peint;return a};
 const tout=[];
 for(const [id,t,p,l] of C){$('nav').append(el('a',{href:'#'+id,textContent:t}));const g=el('div',{className:'g'});for(const q of l){const a=carte(q);tout.push(a);g.append(a)}const s=el('section',{id});s.append(el('h2',{textContent:t}),el('p',{textContent:p}),g);$('main').append(s)}
-const texte=()=>{const L=['Mes retours sur la revue de la nuit v0.4 :'];for(const [,t,,l] of C)for(const [f,q] of l)if(E[f]?.m==='non')L.push(`- À revoir, ${t} / ${q} (${f}) : ${E[f].n||'(sans note)'}`);const o=Object.values(E).filter(e=>e.m==='oui').length;L.push(L.length>1?`Le reste : ${o} marqués « ça va ».`:`Rien à revoir (${o} marqués « ça va »).`);return L.join('\n')};
-$('go').onclick=async()=>{const t=texte(),z=$('txt');try{await navigator.clipboard.writeText(t);$('go').textContent='Copié';setTimeout(()=>$('go').textContent='Copier mes retours',1800)}catch{z.value=t;z.hidden=!z.hidden;if(!z.hidden)z.select()}};
+const texte=()=>{const L=['Mes retours sur la revue de la nuit v0.4 :'];for(const [,t,,l] of C)for(const [f,q] of l)if(revoir(E[f]))L.push(`- ${E[f].m==='oui'?'Ça va, mais':'À revoir'}, ${t} / ${q} (${f}) : ${note(E[f])||'(sans note)'}`);const o=Object.values(E).filter(e=>e.m==='oui'&&!note(e)).length;L.push(L.length>1?`Le reste : ${o} marqués « ça va ».`:`Rien à revoir (${o} marqués « ça va »).`);return L.join('\n')};
+// le texte copié s'affiche aussi, pour vérifier qu'il est complet ; un second appui le referme
+$('go').onclick=async()=>{const z=$('txt');if(!z.hidden){z.hidden=true;$('go').textContent='Copier mes retours';return}z.value=texte();z.hidden=false;let ok=true;try{await navigator.clipboard.writeText(z.value)}catch{ok=false;z.select()}$('go').textContent=ok?'Copié. Fermer':'À copier à la main. Fermer'};
 $('dx').onclick=()=>$('d').close();$('d').onclick=e=>{if(e.target.id!=='dx')$('d').close()};
-const lance=d=>{try{E=(d&&Object.keys(d).length?d:JSON.parse(localStorage.getItem(cle)))||{}}catch{E={}}tout.forEach(a=>a.peint());compte()};
+// ce que la page gardait en mémoire et ce que le navigateur a rangé sont réunis : on ne perd jamais une note
+const lance=d=>{let r={};try{const brut=localStorage.getItem(cle);r=JSON.parse(brut)||{};if(brut&&!localStorage.getItem(cle+'-secours'))localStorage.setItem(cle+'-secours',brut)}catch{}
+ E={...r};for(const [f,e] of Object.entries(d||{}))if(e&&typeof e==='object'){const a=note(e),b=note(r[f]);E[f]={m:e.m||r[f]?.m||'',n:!b||a.includes(b)?e.n||'':!a||b.includes(a)?r[f].n:e.n+'\n'+r[f].n}}
+ tout.forEach(a=>a.peint());compte()};
 window.claude?.hot?.ready?window.claude.hot.ready(lance):lance(window.claude?.hot?.data);
 }</script></body></html>

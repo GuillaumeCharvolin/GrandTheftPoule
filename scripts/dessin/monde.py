@@ -102,12 +102,13 @@ class Coin(Lieu):
         C = s.C; n = 1; D = PL.DEMI[n]*U; trou = np.zeros((s.h, s.w), bool); [trou.__setitem__(np.s_[max(0, q['rect'][1]):max(0, q['rect'][3]), max(0, q['rect'][0]):max(0, q['rect'][2])], True) for q in s.pas_ici()]; s.trou = trou; dur = (C.route[2]|C.route[3]|s.dalles) & ~s.eau & ~s.tab & ~trou; tout = [(s.suivre(PL.echantillon(PL.lisse(p), .04), D, ((j, 0) in LIE, (j, -1) in LIE))) for j, (k, nom, p) in enumerate(PL.R) if k == n and nom not in PL.LARGES and any(0 <= a*U-s.gx+D and a*U-s.gx-D <= s.w for a, _ in p)]; tout = [q for q in tout if q[0].min() < D]
         if tout:
             d = np.stack([q[0] for q in tout]); k = np.argmin(d, 0); pr = lambda i: np.take_along_axis(np.stack([q[i] for q in tout]), k[None], 0)[0]; T, W_ = pr(1), pr(2); E = D-d.min(0); croise = PL.elargi(((d < D).sum(0) > 1) | dur, 10); s.sentier(T, W_, E, croise, (E > 0) & ~s.eau & ~dur & ~s.perd & ~trou)
-        PV.pierres(s, dur, C.route[3] & dur & ~s.dalles, s.dalles & dur); s.dur = dur
+        loin = PV.ecart(~dur, 60); bouche = C.route[1] & ~dur & ~s.eau & ~s.tab & ~trou & ~s.perd & (loin < 46); f_ = s.tuile(SO.bru(35, 60)); s.im[bouche & (loin+f_*9+s.tuile(SO.cel(72, 13, .5))*17 < 27), :3] = arr(SO.T4['route'])[2]
+        PV.pierres(s, dur, C.route[3] & dur & ~s.dalles, s.dalles & dur, bouche, loin); s.touffes = [q for q in getattr(s, 'touffes', []) if not bouche[min(s.h-1, q[1]), min(s.w-1, q[0])]]; s.dur = dur
     def sentier(s, T, W_, E, croise, M):
         """la terre battue, usée par les pas : deux ornières, quelques pierres prises dans le sol, l'herbe au milieu"""
         t = s.tuile; a = np.abs(W_+t(SO.bru(9, 60))*5); C4 = SO.T4['chemin']; m = M & ~croise; f = t(SO.bru(35, 60))
         orn = m & (np.abs(a-15) < 3.2+f*1.6) & (E > 5); s.met(orn, C4, np.full(T.shape, 1)); s.met(orn & ~PL.glisse(orn, 1), C4, np.full(T.shape, 0)); s.met(m & PL.glisse(orn, 1) & ~orn, C4, np.full(T.shape, 3))      # deux ornières creusées : le bord du haut à l'ombre, celui du bas au jour
-        v, e = (t(q) for q in SO.cel(33, 17, .8, True)); st = lisse(m & (np.abs(a-15) > 5) & (v > .9) & (e > 2.4)); s.fonce(m & (PL.glisse(st, 2)|PL.glisse(st, 1)) & ~st, .62); s.met(st, PAVE_, np.where(~PL.glisse(st, 2), 3, np.where(~PL.glisse(st, -2), 1, 2))); pris = PL.elargi(st, 5)
+        v, e = (t(q) for q in SO.cel(33, 17, .8, True)); coupee = np.unique(v[(v > .9) & (e > 1) & ~(m & (E > 4))]); st = lisse(m & (np.abs(a-15) > 5) & (v > .9) & (e > 2.4) & ~np.isin(v, coupee)); s.fonce(m & (PL.glisse(st, 2)|PL.glisse(st, 1)) & ~st, .62); s.met(st, PAVE_, np.where(~PL.glisse(st, 2), 3, np.where(~PL.glisse(st, -2), 1, 2))); pris = PL.elargi(st, 5)
         for r_, x, y in s.semis(30, 31, .4):      # l'herbe tient par touffes au milieu, là où personne ne marche, et au bord ; jamais sur une pierre
             i, j = int(y), int(x)
             if 6 < x < s.w-6 and 14 < y < s.h-2 and m[i, j] and not pris[i, j] and (a[i, j] < 7 or 23 < a[i, j] and E[i, j] > 4) and r_.random() < .62:
@@ -148,7 +149,7 @@ class Coin(Lieu):
             if not Q.any(): continue
             H = (Q & (C.niv >= n)) if h > 0 else ~Q; o = np.zeros_like(Q); l = int(abs(h)*U*.5)
             for k in range(2, l, 2): o |= PL.glisse(H, int(k*.4), -k)
-            o = lisse(o, 2) & ~H & C.terre & (C.niv < n if h > 0 else Q); s.fonce(o, .7)
+            o = lisse(o, 2) & ~H & C.terre & (C.niv < n if h > 0 else Q) & ~PL.elargi(C.mont, 30); s.fonce(o, .7)
     def masse(s, x0, y0, x1, y1): from masse import Masse; return Masse(max(0, x0), max(0, y0), min(s.w, x1), min(s.h, y1))
     def pose(s, m):
         """une maçonnerie dans le paysage : son ombre au sol, puis elle, tranche par tranche, à sa profondeur : on passe devant, derrière, et sous une porte"""
@@ -201,11 +202,11 @@ class Coin(Lieu):
         for x, y, mat, H_ in s.pieds:      # au pied d'une paroi : ce qui en est tombé
             h_ = PV.tire((x+s.gx)//23, 5); y += 9
             if mat != 'taille' and h_ < .13 and at(ok, x, y+10) and at(ok, x-20, y+10) and at(ok, x+20, y+10) and H_ > 26: l = (36, 46, 58, 70)[int(h_*30.7)]; q = amas(l, int(l*.36), int(h_*9999) % 9, 'sable' if mat == 'sable' else 'roche', 0 if mat == 'sable' else .08); s.image(q[0], round(x), round(y), *q[1:])
-        s.masse_roche(face, dur); roche = PL.elargi(C.mont, 8); trou = PL.bruit(C.X, C.Y, 2.1, 51); pont = PL.elargi(s.tab, 66)
+        s.pied_roc = np.zeros((h, w), bool); s.masse_roche(face, dur); s.noeuds(); roche = PL.elargi(C.mont, 8); trou = PL.bruit(C.X, C.Y, 2.1, 51); pont = PL.elargi(s.tab, 66)
         L = {'nord': ('2A', '2B', '2C', '2A', '2E', '2D', '2A', '1a', '2B', '2C', '1d', '4A'), 'bois': ('1a', '1d', '1a', '1e', '1C', '2A', '1d'), 'chenes': ('1a', '1d', '1e', '1a', '1B', '1C'), 'noire': ('8A', '8B', '8A', '8E', '8C', '8D', '8B', '2B'), 'pre': ('1C', '1a', '6C', '2E'), 'alpe': ('2E', '2B', '3F', '2C')}
         def met(code, x, y): s.arbres_.append((x, y)); s.image(arbre_(code), round(x), round(y), A.CX, A.SOL)
         for r, x, y in s.semis(74, 5):      # la forêt : pleine au milieu, puis de plus en plus claire, et des arbres seuls tout autour
-            if not at(ok, x, y) or at(face, x, y) or at(roche, x, y): continue
+            if not at(ok, x, y) or at(face, x, y) or at(roche, x, y) or at(s.pied_roc, x, y): continue
             k, v = max(((k, m[int(y), int(x)]) for k, m in bois.items()), key=lambda q: q[1]); haut = C.mont[int(y), int(x)] or C.Y[int(y), int(x)] < 26; u = r.random(); dens = np.clip((v-.3)*1.75, 0, .84)*((.34 if trou[int(y), int(x)] > .66 else 1) if k != 'noire' else (.5 if trou[int(y), int(x)] > .72 else 1)); dens = max(dens, .05 if v < .1 else .1)
             if u > dens or any((x-a)**2+((y-b)*1.25)**2 < (50 if k == 'noire' else 56)**2 or abs(x-a) < 17 and abs(y-b) < 96 for a, b in s.arbres_[-120:]) or at(pont, x, y): continue
             z = 'alpe' if v < .16 and haut else 'pre' if v < .16 else k; l = L[z]
@@ -214,7 +215,7 @@ class Coin(Lieu):
             met(r.choice(l), x, y)
         sombre = np.max([m for m in bois.values()], 0)
         for r, x, y in s.semis(40, 6):      # le sous-bois, puis la prairie
-            if not (24 < x < w-24 and 40 < y < h-24) or not at(ok, x, y) or at(face, x, y) or at(roche, x, y) or any(abs(x-a) < 13 and -4 < y-b < 10 for a, b in s.arbres_): continue
+            if not (24 < x < w-24 and 40 < y < h-24) or not at(ok, x, y) or at(face, x, y) or at(roche, x, y) or at(s.pied_roc, x, y) or any(abs(x-a) < 13 and -4 < y-b < 10 for a, b in s.arbres_): continue
             v = sombre[int(y), int(x)]; k = max(bois, key=lambda q: bois[q][int(y), int(x)]); u = r.random(); g = r.randint(0, 40); X, Y = round(x), round(y); d = s.S[int(y), int(x)]
             if d in (SO.CODE['sable'], SO.CODE['pave'], SO.CODE['chemin']): continue
             if v > .28:
@@ -239,6 +240,25 @@ class Coin(Lieu):
         for r, x, y in s.semis(62, 12, .3):      # les rochers épars : des tas larges et bas
             if at(s.C.roc, x, y) and at(ok, x, y) and not at(face, x, y): l = r.choice((54, 66, 78)); im = amas(l, r.choice((24, 30, 38)), r.randint(0, 9)); s.image(im[0], round(x), round(y), im[1], im[2])
         for x, y, l in s.sources(): q = amas(l, int(l*.5), int(x+s.gx) % 9, 'roche', .12); s.image(q[0], round(x), round(y), *q[1:])
+    def noeuds(s):
+        """là où deux choses se rejoignent mal, un rocher fait la jonction : le bout d'une paroi contre la montagne, les deux épaules d'une cascade"""
+        c = s.face & PL.elargi(s.C.mont, 34); ys, xs = np.nonzero(c); vus = {}
+        for x, y in zip(xs.tolist(), ys.tolist()): vus.setdefault((x//84, y//150), []).append((x, y))
+        for (i, j), L in vus.items():
+            if len(L) < 60: continue
+            x, y0, y1 = sum(a for a, _ in L)//len(L), min(b for _, b in L), max(b for _, b in L); s.rocher_(gros(80, int(min(70, max(44, y1-y0+22)))//10*10, (i+j) % 6, 0), x, y1+8, 80)
+        xs = np.nonzero(s.chutes_.any(0))[0]
+        for L in np.split(xs, np.nonzero(np.diff(xs) > 3)[0]+1) if len(xs) else []:
+            if len(L) < 12: continue
+            for x, k in ((L[2], -1), (L[-3], 1)): y = int(np.nonzero(s.chutes_[:, x])[0].min()); l = 40 if len(L) < 90 else 56; s.rocher_(amas(l, l//2, int(x+s.gx) % 7, 'roche', .3), int(x)+k*(l//2-5), y+l//2-6, l)
+    def rocher_(s, q, x, y, l):
+        """un rocher et sa place au sol : rien ne pousse dedans ; à son pied, quelques touffes, jamais un trait droit sur l'herbe"""
+        x, y = round(x), round(y); s.image(q[0], x, y, *q[1:]); s.pied_roc[max(0, y-34):max(0, y+9), max(0, x-l//2-9):max(0, x+l//2+9)] = True; r = random.Random(x*7+y); al = np.array(q[0])[..., 3] > 0; bas = lambda a: int(np.nonzero(al[:, a-x+q[1]])[0].max())-q[2] if 0 <= a-x+q[1] < al.shape[1] and al[:, a-x+q[1]].any() else None
+        for k in range(max(2, l//22)):
+            a = round(x-l*.42+l*.84*(k+r.random()*.7)/max(1, l//22)); b = bas(a)
+            if b is None: continue
+            b += y+r.randint(3, 5)
+            if 4 < a < s.w-4 and 12 < b < s.h-2 and s.vert[b, a]: s.mets(b, lambda I, a=a, b=b, g=r.randint(0, 40): herbe(I, a, b, g, s.S[b, a]))
     def sources(s):
         """une rivière ne commence pas au milieu d'un champ : elle sort de dessous un tas de rochers (x, y, largeur)"""
         o = []; mares = [PL.echantillon(p, .3) for p in getattr(PL, 'MARES', [])]
@@ -252,7 +272,7 @@ class Coin(Lieu):
         M = s.C.mont & ~PL.elargi(dur|s.tab, 20) & ~face
         if not M.any(): return
         from ile import loin_; N_, O_, E_ = loin_(M, 0, 1), loin_(M, 1, 1), loin_(M, 1, -1)
-        creux = (PL.bruit(s.C.X, s.C.Y, 1.35, 77) > .66) & (N_ > 40); alt = lambda y: .5 if s.C.Y[int(y), 0] < 14 else 0
+        creux = (PL.bruit(s.C.X, s.C.Y, 1.35, 77) > .55) & (np.minimum(np.minimum(N_, loin_(M, 0, -1)), np.minimum(O_, E_)) > 58); alt = lambda y: .5 if s.C.Y[int(y), 0] < 14 else 0
         dans = lambda m, x, y: 0 <= x < s.w and 0 <= y < s.h and m[int(y), int(x)]; cote = lambda x, y: min(O_[int(y), int(x)], E_[int(y), int(x)]); pris = []
         for r, x, y in s.semis(170, 19, .36):      # les pics : on les voit de loin, il y en a peu
             if not dans(M, x, y) or dans(creux, x, y): continue
@@ -260,11 +280,12 @@ class Coin(Lieu):
             if l < 90 or h < 100: continue
             g = r.randint(0, 5); s.image(*(q := pic(l, h, g, alt(y)))[:1], round(x), round(y), *q[1:]); pris.append((x, y, l))
         vus = []
-        for pas, petit in ((58, 0), (34, 1)):
+        S_ = loin_(M, 0, -1)
+        for pas, petit in ((68, 0), (34, 1)):      # au large au milieu, serrés tout autour : on ne passe que par les entrées
             for r, x, y in s.semis(pas, 20+petit, .3):
                 if not dans(M, x, y) or dans(creux, x, y) or any(abs(x-a) < l*.42 and -26 < y-b < 8 for a, b, l in pris): continue
                 n_, o_ = N_[int(y), int(x)], cote(x, y)
-                if petit: l, h = 34, int(min(26, n_+10)); bon = n_ < 60 or o_ < 40
+                if petit: l, h = 34, int(min(26, n_+10)); bon = min(n_, o_, S_[int(y), int(x)]) < 46
                 else: l = int(min(r.choice((58, 76, 92, 108)), 2*o_+18)); h = min(r.choice((44, 60, 84, 112)), int(n_*.85)); bon = l > 44 and h > 30
                 if not bon: continue
                 for a, b in vus:      # un arbre sorti de la roche se voit : rien ne monte devant lui
@@ -273,7 +294,7 @@ class Coin(Lieu):
                 g = r.randint(0, 5); l, h = l//10*10, max(14, h//10*10)
                 if not petit and l > 70 and n_ > 70 and o_ > 44 and r.random() < .3: vus.append((x, y)); q = rocher_arbre(r.choice(('3F', '2E', '3C', '2C')), g, alt(y))
                 else: q = gros(l, h, g, alt(y) if h > 40 else 0)
-                s.image(q[0], round(x), round(y), *q[1:])
+                s.rocher_(q, x, y, l)
         for r, x, y in s.semis(52, 23, .4):      # dans les creux
             if dans(M & creux, x, y) and r.random() < .7 and not any(abs(x-a) < 20 and abs(y-b) < 80 for a, b in s.arbres_[-40:]): s.arbres_.append((x, y)); s.image(arbre_(r.choice(('2E', '2B', '2C', '2A', '3F'))), round(x), round(y), A.CX, A.SOL)
     def qui(s, id_, x, y, vue='S', pas=None):
@@ -350,16 +371,9 @@ def touffe_roseau(g):
 def roseau(I, x, y, g): i, cx, cy = touffe_roseau(g % 14); poser(I, i, cx, cy, x, y)
 @functools.lru_cache(None)
 def rocher_arbre(code, g, neige=0, l=92, h=46):
-    """un arbre qui a poussé dans une fente : le rocher de derrière, le tronc qui en sort, ses racines qui descendent sur la pierre, les deux blocs de devant qui le serrent. Une seule pièce, jamais un arbre posé sur un rocher (R, 27/12)"""
+    """un arbre qui a poussé dans une fente : le rocher de derrière, le tronc qui en sort (sans racines dessinées : « slop », R 27/12), les deux blocs de devant qui le serrent. Une seule pièce, jamais un arbre posé sur un rocher (R, 27/12)"""
     W_, H_, cx, sol = 260, 330, 130, 290; o = Image.new('RGBA', (W_, H_)); k = 1 if g % 2 else -1; x = cx+k*4; poser(o, *gros(l, h, g, neige), cx, sol-20); im = arbre_(code); a = np.array(im); a[(a[..., 3] > 0) & (a[..., 3] < 255)] = 0; y = sol-24; poser(o, Image.fromarray(a), A.CX, A.SOL, x, y)
     for dx, w, hh, dy in ((k*30, 60, 20, 0), (-k*22, 66, 26, 4)): poser(o, *gros(w, hh, g+3, 0), cx+dx, sol+dy)      # les deux blocs de devant se touchent : on ne voit pas le pied du tronc
-    t = a[A.SOL-14:A.SOL-3, A.CX-5:A.CX+6]; q = t[(t[..., 3] == 255) & (t[..., :3].sum(-1) > 90)][:, :3]; q = q[np.argsort(q.sum(1))] if len(q) else np.array([[70, 40, 20], [150, 90, 50]]); B = [tuple(int(v) for v in q[int(len(q)*z)]) for z in (.12, .5, .85)]; px = o.load(); r = random.Random(g)
-    for dx, n in ((-15*k, 27), (8*k, 24), (26*k, 14)):      # les racines suivent la pierre, de plus en plus fines
-        L = []; u, v = x+(2 if dx > 0 else -2), y-9
-        for i in range(n): L.append((round(u), round(v), 3 if i < n*.35 else 2 if i < n*.75 else 1)); u += dx/n*(1.8 if i < n*.4 else .5)+math.sin(i*.6+g)*.25; v += .35 if i < n*.3 else 1
-        S = {(a_+c, b_+d) for a_, b_, w in L for c in range(w) for d in range(2)}
-        for a_, b_ in {(a_+c, b_+d) for a_, b_ in S for c, d in ((0, 1), (1, 0), (-1, 0), (0, -1))}-S: b_ > y-6 and px.__setitem__((a_, b_), (*N[:3], 255))
-        for a_, b_ in S: px[a_, b_] = (*B[2 if (a_, b_-1) not in S else 0 if (a_-1, b_) not in S else 1], 255)
     if not neige: d = SO.CODE['bois']; [herbe(o, cx+dx, sol+dy, g+dx, d) for dx, dy in ((-k*6, 4), (k*50, 2), (-k*58, 3))]
     return o, cx, sol
 def amarre_(I, a, b):

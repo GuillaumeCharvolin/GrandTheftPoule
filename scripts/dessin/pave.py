@@ -41,16 +41,11 @@ def bordure(s, E, g=3, pas=18):
             x, y = float(xs[i]), float(ys[i]); u, v = int(x//pas), int(y//pas)
             if all((x-a)**2+((y-b)*1.12)**2 >= d*d for k in range(-1, 2) for m in range(-1, 2) for a, b in pris.get((u+k, v+m), ())): pris.setdefault((u, v), []).append((x, y)); L.append((x, y, (int(x)+s.gx)*31+(int(y)+s.gy)*17))
     return L, pris
-def agrafe(im, x, y, sens, k):
-    """une agrafe de fer, à cheval sur deux pierres : un trait, deux talons, un éclat"""
-    x, y = round(x), round(y); B = {0: [(i, j) for i in range(-6, 7) for j in (-1, 0, 1)]+[(i, j) for i in (-6, -5, 5, 6) for j in (-3, -2, 2, 3)], 1: [(j, i) for i in range(-6, 7) for j in (-1, 0, 1)]+[(j, i) for i in (-6, -5, 5, 6) for j in (-3, -2, 2, 3)]}
-    B[2] = [(i, -i+j) for i in range(-5, 6) for j in (-1, 0, 1)]+[(i+a, -i+a+b) for i in (-5, 5) for a in (-2, -1, 1, 2) for b in (0, 1)]; B[3] = [(-i, j) for i, j in B[2]]; P = set(B[sens]); h, w = im.shape[:2]
-    for i, j in {(i+a, j+b) for i, j in P for a, b in ((0, 1), (1, 0), (0, -1), (-1, 0))}-P:
-        if 0 <= x+i < w and 0 <= y+j < h: im[y+j, x+i, :3] = FER_[0][:3]
-    for i, j in P:
-        if 0 <= x+i < w and 0 <= y+j < h: im[y+j, x+i, :3] = FER_[4 if (i, j-1) not in P and k % 3 and abs(i)+abs(j) > 1 else 3 if (i, j-1) not in P else 1 if (i, j+1) not in P else 2][:3]
-def pierres(s, dur, fort, place=None):
+def pierres(s, dur, fort, place=None, bouche=None, a_combien=None):
     """dur : tout ce qui est empierré ; fort : là où la pierre est serrée et tenue par du fer (les routes) ; place : les grandes dalles"""
+    seul = dur
+    if bouche is not None and bouche.any(): dur = dur | bouche      # l'entrée d'un sentier : la route s'y défait, pierre par pierre
+    else: bouche = np.zeros_like(dur)
     s.E = E = ecart(dur, 26)
     if not dur.any(): return
     h, w = dur.shape; at = lambda m, x, y, d=0: m[int(min(h-1, max(0, y))), int(min(w-1, max(0, x)))]; K, pris = bordure(s, E); G, sorte = [], []
@@ -62,24 +57,17 @@ def pierres(s, dur, fort, place=None):
             if 0 <= x < w and 0 <= y < h and at(E, x, y) > 12.5 and at(m, x, y) and loin(x, y, 8.5 if pas < 20 else 13): G.append((x, y, i)); sorte.append(0 if pas < 20 else 3)
     A, e, vx, vy, B = pavage(h, w, G, dur); S = np.array(sorte+[0]); v = np.array([tire(q[2], 7) for q in G]+[0.])*2-1; f = np.array([bool(at(fort, q[0], q[1]) or at(place, q[0], q[1])) for q in G]+[False]); pres = ecart(~(fort | place), 26) if (fort | place).any() else np.full((h, w), 26.); pr = np.array([float(at(pres, q[0], q[1])) for q in G]+[26.])
     manque = ~f & (((S == 0) & (v < -.62) & (pr > 24)) | ((S == 1) & (np.abs(v) < .1)))      # un chemin n'est pas tout empierré : ici et là, la terre
+    lg = np.array([float(at(a_combien, q[0], q[1])) if at(bouche, q[0], q[1]) else 0. for q in G]+[0.]); manque |= (lg > 0) & (np.array([tire(q[2], 13) for q in G]+[0.]) < .3+lg/46*.8)
     joint = np.where(f, 1.25, 1.75); joint = np.where((S == 1) & ~f, 1.4, joint); st = lisse(dur & (e > joint[A]) & ~manque[A] & (E > .8))
-    serre = dur & (f[A] | (pr[A] < 20)); s.im[serre, :3] = MORTIER; s.im[serre & (cale(st, 1, 0) | cale(st, 0, -1)) & ~st, :3] = tuple(int(c*.72) for c in MORTIER); t0 = np.where(v > .5, 3, np.where(v < -.2, 1, 2)); t0 = np.where(S == 1, np.where(v > .1, 3, 2), t0); t0 = np.where((S == 3), np.where(v > .4, 3, np.where(v < -.75, 1, 2)), t0); ton = t0[A]
+    serre = dur & ~bouche & (f[A] | (pr[A] < 20)); s.im[serre, :3] = MORTIER; s.im[serre & (cale(st, 1, 0) | cale(st, 0, -1)) & ~st, :3] = tuple(int(c*.72) for c in MORTIER); t0 = np.where(v > .5, 3, np.where(v < -.2, 1, 2)); t0 = np.where(S == 1, np.where(v > .1, 3, 2), t0); t0 = np.where((S == 3), np.where(v > .4, 3, np.where(v < -.75, 1, 2)), t0); ton = t0[A]
     # le jour et l'ombre de chaque pierre viennent du côté où est son joint : jamais un éclat du côté sombre
     bord = E < 2.6; haut = (e < joint[A]+1.5) & ((vy < -.45) | (vx > .62) & (vy < .5)); bas = (e < joint[A]+1.7) & ((vy > .45) | (vx < -.62)) & ~haut; oy = cale(E, 2, 0) < .8; oy2 = cale(E, -2, 0) < .8; haut |= bord & oy; bas = (bas & ~(bord & oy)) | (bord & oy2); ton = np.where(haut & ~bas, ton+1, np.where(bas, ton-1, ton))
-    s.fonce(dur & ~serre & cale(st, 2, -1) & ~st, .7); s.met(st, PAVE_, ton); s.pave_ = st
+    s.fonce(dur & ~serre & cale(st, 2, -1) & ~st, .7); dur, tout_ = seul, dur; s.met(st, PAVE_, ton); s.pave_ = st
     # la tranche : la route est un peu plus haute que l'herbe, on voit le côté de ses pierres
     tr = np.zeros_like(dur); c = st.copy()
     for k in range(1, 5): tr |= cale(st, k, 0)
-    tr &= ~dur & ~s.eau; s.met(tr, PAVE_, np.where(cale(st, 4, 0) & ~cale(st, 1, 0) & ~cale(st, 2, 0), 0, 1)); fin = (cale(tr, 1, 0) | cale(tr, 0, 1) | cale(tr, 0, -1)) & ~dur & ~tr & ~s.eau; s.fonce(fin, .4); o = (cale(dur, 7, -2) | cale(dur, 5, -3)) & ~dur & ~tr & ~fin & ~s.eau; s.fonce(o, .74); cote = ecart(~dur, 2); s.fonce((cote > 0) & (cote < 1.5) & ~tr & ~fin & ~s.eau & ~dur, .5)
-    # le fer : des agrafes entre deux pierres, surtout au bord
-    vus = []
-    for i, q in enumerate(G):
-        if not at(fort, q[0], q[1]) or S[i] not in (0, 1) or tire(q[2], 21) > (.62 if S[i] == 1 else .16): continue
-        V_ = [(math.dist(q[:2], p[:2]), p) for j, p in enumerate(G) if j != i and abs(p[0]-q[0]) < 26 and abs(p[1]-q[1]) < 26 and S[j] == S[i] and math.dist(q[:2], p[:2]) > 11]
-        if not V_: continue
-        d, p = min(V_, key=lambda z: z[0]); x, y = (q[0]+p[0])/2, (q[1]+p[1])/2
-        if d > 25 or at(E, x, y) < 4.6 or any(math.dist((x, y), z) < (34 if S[i] == 1 else 46) for z in vus): continue
-        an = math.degrees(math.atan2(p[1]-q[1], p[0]-q[0])) % 180; vus.append((x, y)); agrafe(s.im, x, y, 0 if an < 22 or an > 158 else 1 if 68 < an < 112 else 3 if an < 90 else 2, i)
+    tr &= ~dur & ~s.eau & ~bouche; s.met(tr, PAVE_, np.where(cale(st, 4, 0) & ~cale(st, 1, 0) & ~cale(st, 2, 0), 0, 1)); fin = (cale(tr, 1, 0) | cale(tr, 0, 1) | cale(tr, 0, -1)) & ~dur & ~tr & ~s.eau & ~bouche; s.fonce(fin, .4); o = (cale(dur, 7, -2) | cale(dur, 5, -3)) & ~dur & ~tr & ~fin & ~s.eau & ~bouche; s.fonce(o, .74); cote = ecart(~dur, 2); s.fonce((cote > 0) & (cote < 1.5) & ~tr & ~fin & ~s.eau & ~dur & ~bouche, .5)
+    # le fer de la route « renforcée » : refusé deux fois (des agrafes posées dessus) ; il attend l'exemple de l'utilisateur (art/patrons/exemples/7-fer.png)
 # ─── la roche et la mousse : les mêmes sur une paroi et sur un rocher ───
 MOUSSE_ = gam('14280e 28481a 44702a 6c9836 9cc04c'); _G = np.random.RandomState(9).rand(128, 128)
 def onde(h, w, gx, gy, pas, amp, g=0):

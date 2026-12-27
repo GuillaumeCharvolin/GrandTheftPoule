@@ -1,5 +1,5 @@
 """Les barques de l'île, dessinées à la main dans leurs deux sens (la proue au nord, la proue au sud) : une coque à clins, un pontet à la proue avec son taquet, trois bancs, deux rames.
-Une matière = des aplats et des traits entiers ; ni trame, ni pixel tout seul. 0 : les rames ; 1 : un filet et ses flotteurs ; 2 : une voile roulée. Au port, un pavillon à la tête du vison, à l'arrière.
+Une matière = des aplats et des traits entiers ; ni trame, ni pixel tout seul. 0 et 1 : les rames ; 2 : une voile roulée. Au port, un pavillon à la tête du vison, à l'arrière.
 python3 barques.py <png> : la planche"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os
@@ -61,12 +61,6 @@ def barque(sens='s', var=0, pays=None):
                 for x in range(-e-1, e+2):
                     v = N_ if abs(x) == e+1 or j in (a, b) else (CHENE[1] if x == 0 and 2 < k < 16 else CHENE[4] if x > 0 else CHENE[3]) if e > 1 else CHENE[4] if x == 0 else CHENE[2]
                     px(x0+x, j-13, v)
-    if var == 1:      # un filet posé en travers, ses mailles, ses flotteurs de liège le long du bord
-        c = jj(56)-11
-        for y in range(-13, 14):
-            g = 13+(y in (-13, 13))*-2+(2 if y in (-6, -5, -4, 5, 6) else 0)
-            for x in range(-g, g+1): px(x, c+y, N_ if abs(x) == g or abs(y) == 13 else FILET[1] if (x+y) % 7 == 0 or (x-y) % 7 == 0 else FILET[4] if x > 6 and y < 0 else FILET[3])
-        for x in (-10, -3, 4, 11): y = 11; rect(x-3, c+y-2, x+3, c+y+3, N_); rect(x-2, c+y-1, x+2, c+y+2, LIEGE[2]); rect(x+1, c+y-1, x+2, c+y, LIEGE[3]); rect(x-2, c+y+2, x+2, c+y+2, LIEGE[1])
     # le bord, vu d'en haut ; le pontet de la proue et son taquet
     for j in range(L) if nord else range(L):
         for x in range(-w[j], w[j]+1):

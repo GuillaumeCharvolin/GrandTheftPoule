@@ -116,7 +116,9 @@ def rocher(blocs, g=0, fissures=(), mousse=0, neige=0, tons=ROC, taille=(W, H, C
         o_ = plein & (M == 0) & (dec(M, 0, -1, 0) > 0); T[o_] = 0
         if (M == 1).any():      # la mousse : des coussins, pas un aplat
             import pave as PV
-            v_ = M == 1; M[v_] = 0; q_, t_, b2 = PV.coussins(h, w, g*517 % 9001, g*311 % 9001, plein, lambda x, y, k: v_[y, x], 6.5); b2 &= I >= 0; M[q_ | b2] = 1; T[q_] = t_[q_]; T[b2] = 0
+            v_ = M == 1; M[v_] = 0
+            for n_b in np.unique(I[v_]):      # bloc par bloc : la mousse d'une pierre ne passe jamais sur sa voisine
+                ou_ = I == n_b; q_, t_, b2 = PV.coussins(h, w, g*517 % 9001, g*311 % 9001, ou_, lambda x, y, k: v_[y, x] and ou_[y, x], 6.5); b2 &= ou_; M[q_ | b2] = 1; T[q_] = t_[q_]; T[b2] = 0
     for _ in range(0 if calme else int(len(xs)/110*eclats)):
         k = r.randrange(len(xs)); x, y = xs[k], ys[k]
         if repos[y, x] < 0: continue

@@ -207,9 +207,6 @@ def eau_calme(im, eau, E, x0, y0):
 def table(x0, x1, y, p=20, H=13):
     """une table de travail solide"""
     g = groupe(); c = y-p; return [pave(x0, x1, c, y, H-3, H, CHENE, lame=5, g=g), pave(x0+3, x1-3, y-4, y-2, H-6, H-3, FONCE, g=g, dt=1)]+[pave(q, q+4, e, e+4, 0, H-3, CHENE, axe='z', g=g) for q in (x0+2, x1-6) for e in (c+1, y-5)]
-def pendoir(x, y, l=25):
-    """la barre où pend le mouton livré : deux montants, une traverse ; les gigots se posent par-dessus (`GIGOT_PENDU`)"""
-    g = groupe(); return [pave(x+a-2, x+a+2, y-6, y-2, 0, 31, FONCE, axe='z', g=g, dt=1) for a in (-l, l)]+[pave(x+a-3, x+a+3, y-11, y+2, 0, 3, FONCE, g=g, dt=1) for a in (-l, l)]+[pave(x-l-4, x+l+4, y-6.6, y-1.4, 29, 33, FONCE, g=g, dt=1)]
 def petrin(x, y, l=62):
     """le pétrin : une auge de bois qui s'évase, sur deux pieds ; la pâte se peint dedans (`pate`)"""
     g = groupe(); c = y-10; p = .3; return [pave(x+a-2, x+a+2, y-16+e, y-13+e, 0, 7, FONCE, axe='z', g=g, dt=1) for a in (-l/2+8, l/2-8) for e in (0, 11)]+[pave(x-l/2+7, x+l/2-7, y-5, y-3, 2, 4, FONCE, g=g, dt=1)]+[taille([(1, 0, -p, x+l/2-3-6*p), (-1, 0, -p, -x+l/2-3-6*p), (0, 1, -p, c+6-6*p), (0, -1, -p, -c+6-6*p), (0, 0, 1, 15), (0, 0, -1, -6)], CHENE, 'bois', g, lame=5), pave(x-l/2+2, x+l/2-2, c-6.6, c+6.8, 14.4, 15.2, CHENE, 'uni', g=g, dt=-3)]
@@ -219,14 +216,10 @@ def bol(x, y, z):
 def grille(rangs, T):
     """un petit objet dessiné à la main, en rangées de lettres (k : le contour), compté depuis le milieu de son pied"""
     return {(i-len(rangs[0])//2, j-len(rangs)+1): N if c == 'k' else T[c] for j, l in enumerate(rangs) for i, c in enumerate(l) if c != '.'}
-GIGOT = grille(('.......kkkkkk..', '.kk..kkvwwxxwkk', 'kggkkuvvwwxxwwk', 'kfgggkuvvwwwwvk', '.kkfgkuuvvwwvvk', '..kkkkuuuvvvvuk', '......kkuuuukk.', '........kkkk...'), dict(zip('uvwx', VIANDE[1:]), f=PATE[1], g=PATE[4]))
 EPIS = grille(('..kk.kk.kk..', '.kgfkhgkhgk.', '.khgfghfhhk.', 'kgfhgfghfghk', 'kfghfghgfhgk', '.kfgfghfgfk.', '..kkegfefk..', '...kqrrsk...', '..kefgefgk..', '.kdefgefgfk.', '.kkkkkkkkkk.'), dict(zip('defgh', BLE), q=CUIR[1], r=CUIR[2], s=CUIR[4]))      # une petite gerbe, sur la table
-SEAU = grille(('...kkkkkkkk...', '..kedddddeek..', '.kcqqqqqqqqck.', '.kbqrrrssrqbk.', '.kccqrrrrqcdk.', '.kbccddddddck.', '.khhiijjjjiik.', '..kbcdcdedck..', '..kbcdcdedck..', '..kbbdcdedck..', '..khhijjjiik..', '...kbcddeck...', '...kkkkkkkk...'), dict(zip('abcde', CHENE), q=ONDE[0], r=ONDE[1], s=ONDE[3], h=FORGE[1], i=FORGE[2], j=FORGE[3]))      # un seau d'eau cerclé de fer
-GIGOT_PENDU = grille(('....kk....', '....kk....', '...kggk...', '..kggfgk..', '...kgfk...', '...kgfk...', '..kkvwkk..', '.kuvwwxwk.', '.kuvwxxwk.', 'kuuvwxxwvk', 'kuuvwwxwvk', 'kuuvvwwwvk', 'kuuuvvvvuk', '.kuuuuuuk.', '..kkkkkk..'), dict(zip('uvwx', VIANDE[1:]), f=PATE[1], g=PATE[4]))
 SAC = grille(('.....kkkkkkkkkk.....', '...kkgggggggggfkk...', '..kefggggggggggfek..', '.kdeeffgggggffeeedk.', '.kcddeeeffffeeeeddk.', '.kbccdddeeeeeddddck.', '..kkbccccddddddckk..', '...kbkkkkkkkkkkck...', '..kbbccdccddcddcck..', '..kbbcdccddeccddck..', '.kbbccdccdeecddcdck.', '.kbbcddccdeecddecdk.', '.kabccdccddeccdecdk.', 'kabbccdbccdecbcddcdk', 'kabbcccbccddcbcdddck', 'kabbbccbbcddcbccddck', 'kaabbbccbccccbbcccbk', 'kaaabbbbbbccccbbccbk', '.kaaabbbbbbbcccbbbk.', '..kkaaaaabbbbbbbkk..', '....kkkkkkkkkkkk....'), dict(zip('abcde', TOILE), f=FARINE[2], g=FARINE[4]))      # un sac de farine ouvert, le bord retroussé
-SAC_NOUE = grille(('.....kk..kk.....', '....kedkkedk....', '....kddeeddk....', '.....kcddck.....', '....kkqrrskk....', '...kcccdcddck...', '..kbccdcdeddck..', '.kbccdccdeeddck.', '.kbcddcddeeedck.', 'kabccdcddeeeddck', 'kabcccdcddeeddck', 'kabbccdccdddddck', 'kaabbccccdddddck', 'kaabbbccccddccbk', 'kaaabbbbcccccbbk', '.kaaabbbbbbbbbk.', '..kkkkkkkkkkkk..'), dict(zip('abcde', TOILE), q=CUIR[1], r=CUIR[2], s=CUIR[4]))
-def pate(w, h, g=0, viande=0, T=None, moulu=0):
-    """un pâton posé, compté depuis le milieu de son pied : {(x, y): couleur} ; lisse et rond, ou étalé si w grandit ; g : ses bosses ; viande : des morceaux de mouton dedans ; T : d'une autre matière (un tas de grain, dont une part `moulu` est déjà en farine)"""
+def pate(w, h, g=0, T=None, moulu=0):
+    """un pâton posé, compté depuis le milieu de son pied : {(x, y): couleur} ; lisse et rond, ou étalé si w grandit ; g : ses bosses ; T : d'une autre matière (un tas de grain, dont une part `moulu` est déjà en farine)"""
     r = random.Random(g); b = [r.uniform(-1, 1) for _ in range(4)]; S = {}; a = w/2
     for i in range(-int(a)-1, int(a)+2):
         u = (i+.5)/a
@@ -236,10 +229,6 @@ def pate(w, h, g=0, viande=0, T=None, moulu=0):
             v = (j+.5)/max(1, H); l = .55*u+.95*(v-.45); n = 4 if l > .52 else 3 if l > .08 else 2 if l > -.42 else 1; z = (i*37+j*61+i*j*7) % 17/17; S[i, bas-j] = PATE[n] if T is None else FARINE[n] if z < moulu else T[max(0, n-(z > .7))]
     for k in range(-1, 2) if w > 30 else (0,) if w > 13 and T is None else ():      # les plis laissés par les mains
         for i in range(round(min(9, w*.32))): q = round(k*w*.27-w*.16+i), -round(h*(.52+.1*math.sin(k*2+g))+1.6*math.sin(i/3.2)); q in S and S.__setitem__(q, PATE[1 if 0 < i < 7 else 2])
-    if viande:
-        for k in range(max(2, round(w/6))):
-            x, z = round((k+.5)/max(2, round(w/6))*w*.72-w*.36), round(h*(.45+.22*((k*7) % 3-1)))
-            for i, j, c in ((0, 0, 2), (1, 0, 3), (0, 1, 3), (1, 1, 4), (-1, 0, 1)): (x+i, -z-j) in S and S.__setitem__((x+i, -z-j), VIANDE[c])
     for i, j in list(S):
         for q in ((i+1, j), (i-1, j), (i, j+1), (i, j-1)): q in S or S.__setitem__(q, N)
     return S
@@ -259,8 +248,8 @@ if __name__ == '__main__':
     K = 4; e = lambda s, p: etabli(-26*s, 0, s, p)+sum(etau(-26*s, 0, s), []); C = (('le coffre', coffre(0, 0)), ('ouvert', coffre(0, 0, 1)), ('le comptoir', comptoir(-37, 37, 0)), ("l'établi : le bois", e(1, 1)), ('la pierre', e(1, 2)), ('le fer', e(-1, 3)),
         ('la forge', forge(0, 2)), ("l'enclume", enclume(0, 0)), ('le soufflet', ombre_soufflet(23, 0)+[pave(0, 1, -2, -1, 0, 1, FONCE)]), ('la meule', meule(0, 0)), ('le chevalet', chevalet(0, 0)), ('les outils au mur', panneau(-20, 20, -8, 8, 30)), ('le tonneau', tonneau(0, 0)), ('le bac de trempe', bac(0, 0)), ('les manches', tonneau(0, 0, 'manches')), ('la pierre', caisse(0, 0, 'pierre')), ('le fer', caisse(0, 0, 'fer')),
         ('le bois', buches(0, 0)), ('les planches', planches(-13, 0)), ("l'étagère", etagere(-18, 18, -8, 14)), ('la lanterne', lanterne(0, 0, 8)), ('le tabouret', tabouret(0, 0)), ('la fenêtre', fenetre(0, 0, 8)),
-        ('le four à pain', four(0, 0)), ('le pétrin', petrin(0, 0, 66)), ('la vanne', vanne(-15, 15, 0)), ('la table', table(-30, 30, 0)), ('le pendoir', pendoir(0, 0)))
+        ('le four à pain', four(0, 0)), ('le pétrin', petrin(0, 0, 66)), ('la vanne', vanne(-15, 15, 0)), ('la table', table(-30, 30, 0)))
     def main(im, x, y, o): [im.putpixel((x+i, y+j), c) for (i, j), c in o.items()]
     l, h = 84, 106; W = Image.new('RGBA', (l*6, h*-(-len(C)//6)), gam('8f6743')[0])
-    for k, (mot, L) in enumerate(C): im = rends(L, (l, h, l//2, 90)); mot == 'le soufflet' and soufflet(im, l//2+23, 90); mot == 'la forge' and braises(im, l//2-20, l//2+19, 90+2-26+8-14, 90+2-4-15); mot == 'le four à pain' and bouche(im, l//2, 79); mot == 'le pendoir' and [main(im, l//2+a, 67, GIGOT_PENDU) for a in (-13, 0, 13)]; mot == 'le pétrin' and main(im, l//2, 70, pate(52, 12, 4)); W.alpha_composite(im, (k % 6*l, k//6*h))
+    for k, (mot, L) in enumerate(C): im = rends(L, (l, h, l//2, 90)); mot == 'le soufflet' and soufflet(im, l//2+23, 90); mot == 'la forge' and braises(im, l//2-20, l//2+19, 90+2-26+8-14, 90+2-4-15); mot == 'le four à pain' and bouche(im, l//2, 79); mot == 'le pétrin' and main(im, l//2, 70, pate(52, 12, 4)); W.alpha_composite(im, (k % 6*l, k//6*h))
     W = W.resize((W.width*K, W.height*K), 0); ecrit(W, [(k % 6*l+l//2, k//6*h+95, mot, 24) for k, (mot, _) in enumerate(C)], K); W.convert('RGB').save(sys.argv[1] if len(sys.argv) > 1 else os.path.join(R_.A.D, 'meubles.png'))

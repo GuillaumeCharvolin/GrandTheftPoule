@@ -34,8 +34,8 @@ FACE = {'garde': (None, 0, (-9, 12), 22.5), 'arme': (0, -1, (-10, 20), 0), 'haut
 DOS = {'garde': (None, 0, (9, 13), -22.5), 'arme': (0, -1, (10, 18), 22.5), 'haut': (0, -3, (10, 27), 45), 'part': (None, 2, (9, 31), 0), 'coup': (4, 5, (6, 33), -22.5), 'reste': (4, 5, (6, 32), -22.5), 'revient': (None, 2, (9, 20), 0)}
 COUP = ['garde']*3+['arme']*3+['haut']*4+['part']+['coup']+['reste']*5+['revient']*3+['garde']*2; IMPACT = COUP.index('coup')      # 22 images : une bonne seconde
 def frappe(im, x, y, qui, vue, t, objet='épée', palier=3):
-    """un coup, à l'instant t ; vue : 'E', 'O', 'S' (vers nous) ou 'N' (il s'éloigne)"""
-    nom = COUP[t] if 0 <= t < len(COUP) else 'garde'; avant = COUP[t-1] if 0 < t < len(COUP) else nom; T = {'S': FACE, 'N': DOS}.get(vue, COTE); s = SENS.get(vue, 1); pas, d, (u, h), a = T[nom] if objet == 'épée' or nom != 'garde' else (None, 0, (T[nom][1+1][0]*1.2, 11), 45); u = round(u); ax, ay = {'S': (0, 1), 'N': (0, -1)}.get(vue, (s, 0)); X, Y = round(x+ax*d), round(y+ay*d); P = main(qui); mx = X+s*u-(1 if s > 0 else 0); my = Y-h
+    """un coup, à l'instant t ; vue : 'E', 'O', 'S' (vers nous) ou 'N' (il s'éloigne) ; l'épée se garde haute, l'outil bas (son fer, plus large, passerait devant le visage)"""
+    nom = COUP[t] if 0 <= t < len(COUP) else 'garde'; avant = COUP[t-1] if 0 < t < len(COUP) else nom; T = {'S': FACE, 'N': DOS}.get(vue, COTE); s = SENS.get(vue, 1); pas, d, (u, h), a = T[nom] if objet == 'épée' or nom != 'garde' else (None, 0, (T[nom][1+1][0]*1.1, 11), 112.5); u = round(u); ax, ay = {'S': (0, 1), 'N': (0, -1)}.get(vue, (s, 0)); X, Y = round(x+ax*d), round(y+ay*d); P = main(qui); mx = X+s*u-(1 if s > 0 else 0); my = Y-h
     ombre(im, X, Y); c = lambda: im.alpha_composite(corps(qui, vue, pas), (X-(15 if vue == 'O' else 16), Y-36))
     def arme():
         cote = 1 if vue != 'S' else -1

@@ -4,7 +4,7 @@ import sys; sys.dont_write_bytecode = True
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vie import *
-import vie as V
+import vie as V, sols as SO
 B.PORTE = V.equipe
 def va(t, a, b): return min(1, max(0, (t-a)/(b-a)))      # où l'on en est entre deux instants
 def marche(im, x, y, qui, vue, t): pose_(im, x, y, qui, vue, (t//2) % 8)
@@ -18,10 +18,10 @@ def duel(im, t, x, y, a, b, vues, armes):
     L.append((D[1], cible)); [f() for _, f in sorted(L, key=lambda z: z[0])]
     if 0 <= touche < 5: choc(im, round(D[0]-s[0]*8), round(D[1]-s[1]*4)-16, touche)
 def combat(t):
-    im = A.herbe(330, 104); duel(im, t, 62, 76, Q('hugo_ferrand'), Q('mordrec_sombrelame'), ('E', 'O'), ('épée', 'outil')); duel(im, t+9, 165, 74, Q('mahaut_tournevent'), Q('leon_perche'), ('N', 'S'), ('épée', 'épée')); duel(im, t+17, 268, 76, Q('ida_roide'), Q('frida_rocaille'), ('E', 'O'), ('épée', 'outil')); return im
+    im = SO.pre(330, 104); duel(im, t, 62, 76, Q('hugo_ferrand'), Q('mordrec_sombrelame'), ('E', 'O'), ('épée', 'outil')); duel(im, t+9, 165, 74, Q('mahaut_tournevent'), Q('leon_perche'), ('N', 'S'), ('épée', 'épée')); duel(im, t+17, 268, 76, Q('ida_roide'), Q('frida_rocaille'), ('E', 'O'), ('épée', 'outil')); return im
 # ─── assommé, puis porté au cachot ───
 def cachot(t):
-    im = A.herbe(300, 84); g, b = Q('raimbaut_gardebois'), Q('fulk_ronce'); y = 68; x = 70; k = t-IMPACT
+    im = SO.pre(300, 84); g, b = Q('raimbaut_gardebois'), Q('fulk_ronce'); y = 68; x = 70; k = t-IMPACT
     if t < 62:
         L = [lambda: assomme(im, x+31, y, b, 'O', k, astres=t < 38) if k >= 0 else frappe(im, x+31, y, b, 'O', 0, 'outil'), lambda: frappe(im, x, y, g, 'E', t)]
         if t >= len(COUP): u = va(t, 24, 44); L[1] = lambda: marche(im, x+u*44, y-round(u*7), g, 'E', t) if u < 1 else accroupi(im, x+44, y-7, g, 'E', b=(4, 7, 7, 7, 7, 7, 7, 7)[min(7, (t-44)//2)])
@@ -62,7 +62,7 @@ def vole_poule(im, t, x, y, qui):
     if pris: s = 1 if r <= 0 else -1; h = 6 if t < 66 else 10; o = M.POULE['nid']; colle(im, round(px)+s*9, y-h+1+((t//3) % 2 if t < 90 else 0), o if s > 0 else {(-i, j): c for (i, j), c in o.items()}); colle(im, round(px)+s*7, y-h-1, main(qui))
     plumes(im, x+34, y-12, t-42); plumes(im, x+32, y-14, t-60, 7)
 def voleur(t):
-    im = A.herbe(360, 92); crochete(im, t, 34, 72, Q('bertrade_houx')); tire(im, t, 150, 74, Q('rosalie_ablette'), Q('ermeline_colporte')); vole_poule(im, t, 288, 74, Q('fulk_ronce')); return im
+    im = SO.pre(360, 92); crochete(im, t, 34, 72, Q('bertrade_houx')); tire(im, t, 150, 74, Q('rosalie_ablette'), Q('ermeline_colporte')); vole_poule(im, t, 288, 74, Q('fulk_ronce')); return im
 # ─── payer, donner, ramasser ───
 def paie(im, t, x, y, a, b):
     """trois pièces, une par une ; puis l'autre lui tend le pain"""
@@ -85,7 +85,7 @@ def boum_tire(im, t, x, y, a, b):
     eclats(im, x+18, y-28, y, c-18, 9, 1.2, 5, M.MOUSSE[2:5]) if 18 <= c < 34 else None
     if 18 <= c < 21: eclair(im, x+18, y-24, c-18)
 def echanges(t):
-    im = A.herbe(330, 84); paie(im, t, 34, 68, Q('raoul_gerbier'), Q('odon_farinier')); boum_tire(im, t, 146, 68, Q('garin_houlette'), Q('evrard_rabot')); ramasse(im, t, 238, 68, Q('gwenola_serpolet'), BOURSE); return im
+    im = SO.pre(330, 84); paie(im, t, 34, 68, Q('raoul_gerbier'), Q('odon_farinier')); boum_tire(im, t, 146, 68, Q('garin_houlette'), Q('evrard_rabot')); ramasse(im, t, 238, 68, Q('gwenola_serpolet'), BOURSE); return im
 SCENES = {'combat': (combat, 104), 'assomme': (cachot, 190), 'voleur': (voleur, 124), 'echanges': (echanges, 104)}
 def tout(K=3):
     for nom, (f, n) in SCENES.items(): O.gif(nom+'.gif', [(lambda a: a.resize((a.width*K, a.height*K), 0))(f(t)) for t in range(n)], 50)

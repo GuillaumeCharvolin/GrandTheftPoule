@@ -59,7 +59,7 @@ TOMBE = (9, 5, 2, 0, 1, 0)      # l'étape neuve se pose, avec un petit rebond
 @functools.lru_cache(None)
 def etape_(k, pays, stade): return etape(k, pays=pays, stade=stade)
 def film(t, pays='plaines', stade=1, qui=('perrin_sansterre', 'hodierne_vadrouille')):
-    w, h = 250, 170; im = fond_(w, h).copy(); x, y = 122, 128; tour_, u = divmod(t, N_); fini = tour_ >= 5; k = 5 if fini else tour_+(u >= BOUM); neuf = u-BOUM if not fini and u >= BOUM else 99
+    w, h = 250, 184; im = SO.pre(w, h); x, y = 122, 144; tour_, u = divmod(t, N_); fini = tour_ >= 5; k = 5 if fini else tour_+(u >= BOUM); neuf = u-BOUM if not fini and u >= BOUM else 99
     a, ox, oy = etape_(k, pays, stade); dz = TOMBE[neuf] if 0 <= neuf < len(TOMBE) else 0
     if dz and k: b, bx, by = etape_(k-1, pays, stade); im.alpha_composite(b, (x-bx, y-by))
     im.alpha_composite(a, (x-ox, y-oy-dz)); m = matieres(k)
@@ -71,11 +71,8 @@ def film(t, pays='plaines', stade=1, qui=('perrin_sansterre', 'hodierne_vadrouil
         for q in range(PETITS): SA.eclats(im, px, y-14, y+5, u-(q*9+3), 3, .7, q+(s > 0)*7, AT.ECLATS[1]) if not fini else None
         if not fini: SA.eclats(im, px, y-14, y+6, u-BOUM, 14, 1.2, 40+(s > 0), AT.ECLATS[1]); 0 <= u-BOUM < 3 and SA.eclair(im, px, y-16, u-BOUM)
     return im
-@functools.lru_cache(None)
-def fond_(w, h):
-    G, zone, _ = SO.peint_carte((w+15)//16, (h+15)//16, 'herbe'); return SO.terrain(np.array(G)).crop((0, 0, w, h)).convert('RGBA')
 def planche():
-    I = [[etape(k, pays=p, stade=s, var=0) for k in range(6)] for p, s in (('plaines', 1), ('montagnes', 2), ('port', 3))]; w, h = 152, 150; im = fond_(w*6, h*3).copy()
+    I = [[etape(k, pays=p, stade=s, var=0) for k in range(6)] for p, s in (('plaines', 1), ('montagnes', 2), ('port', 3))]; w, h = 152, 150; im = SO.pre(w*6, h*3)
     for j, r in enumerate(I):
         for i, (a, ox, oy) in enumerate(r): im.alpha_composite(a.crop(b := a.getbbox()), (w*i+w//2-ox+b[0], h*j+h-22-oy+b[1]))
     im.resize((im.width*2, im.height*2), 0).convert('RGB').save(os.path.join(A.D, 'parcelles.png'))
@@ -83,4 +80,4 @@ if __name__ == '__main__':
     v = sys.argv[1:]
     if v[:1] == ['vue']: T = [int(q) for q in v[2].split(',')]; F = [film(t) for t in T]; w, h = F[0].size; W = Image.new('RGB', (w*3, h*((len(F)+2)//3))); [W.paste(f.convert('RGB'), (i % 3*w, i//3*h)) for i, f in enumerate(F)]; W.resize((W.width*2, W.height*2), 0).save(v[1])
     elif v[:1] == ['planche']: planche()
-    else: planche(); O.gif('chantier.gif', [film(t).resize((500, 340), 0) for t in range(5*N_+FINALE)], 50, 18)
+    else: planche(); O.gif('chantier.gif', [film(t).resize((500, 368), 0) for t in range(5*N_+FINALE)], 50, 18)

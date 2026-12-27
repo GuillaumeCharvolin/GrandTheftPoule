@@ -23,17 +23,17 @@ def emporte(im, k, x, y, g, b, s, part, but, vite=2.3):
     l = math.hypot(but[0]-X, but[1]-y); u = min(1, (k-66)*vite/l); xx, yy = X+(but[0]-X)*u, round(y+(but[1]-y)*u); return [(yy, lambda: V.porte(im, xx, yy, g, b, k-66, s=part, marche=u < 1) if xx > -40 else None)]
 @functools.lru_cache(None)
 def porte_royale():
-    s = Lieu(30, 16); s.trait('route', [(20.6, 5), (20.6, 9.4), (16, 11.2), (8, 11.2), (-1, 11.2)], 3); s.bat('muraille', 330, 104, 2, 'plaines'); s.arbres(('1B', 40, 90), ('1C', 118, 72), ('2A', 452, 222), ('1E', 188, 90)); s.fleurs(76, 128, 6, 3); s.fleurs(410, 150, 6, 5); return s
+    s = Lieu(30, 16); s.trait('route', [(20.6, 5), (20.6, 9.4), (16, 11.2), (8, 11.2), (-1, 11.2)], 3); s.bat('muraille', 330, 122, 2, 'plaines'); s.arbres(('1B', 40, 90), ('1C', 118, 72), ('2A', 452, 222), ('1E', 188, 90)); s.fleurs(76, 128, 6, 3); s.fleurs(410, 150, 6, 5); return s
 LIGNES = (142, 178, 212); PLACES = (196, 164, 214); MELEE, TOUR = 60, 26; FIN = MELEE+4*TOUR+V.IMPACT      # le coup qui décide
 def raid(t):
     s = porte_royale(); im = SO.terrain(np.array(s.carte)).copy(); L = [(y, k, lambda f=f: f(im)) for y, k, f in s.L]; A_ = [Q(i) for i in ('ida_roide', 'brunehaut_poingdacier', 'odo_tranchemont')]; D = [Q(i) for i in ('thibaut_lagrille', 'hugo_ferrand', 'agnes_rudebrise')]; dec = (9, 0, 17); C = []
     for i, y in enumerate(LIGNES):
         a, d = A_[i], D[i]; XA = PLACES[i]; XD = XA+31; u = t-MELEE-dec[i]; fin = FIN+dec[i]
         if t < MELEE+dec[i]:
-            xa = -34-(30, 0, 44)[i]+t*5; k = va(t, 24, 46); x0, y0 = ((296, 130), (330, 132), (362, 130))[i]; xd, yd = x0+(XD-x0)*k, y0+(y-y0)*k; j = (t//4) % 2 if t >= 48 else 0
+            xa = -34-(30, 0, 44)[i]+t*5; k = va(t, 24, 46); x0, y0 = ((296, 146), (330, 148), (362, 146))[i]; xd, yd = x0+(XD-x0)*k, y0+(y-y0)*k; j = (t//4) % 2 if t >= 48 else 0
             L.append((y, 90, lambda a=a, xa=xa, y=y, j=j, XA=XA: court(im, xa, y, a, 'E', t) if xa < XA else garde_(im, XA, y, a, 'E', j)))
             L.append((yd, 91, lambda d=d, xd=xd, yd=round(yd), k=k, j=j: (garde_(im, xd, yd, d, 'O', j if k else 0) if k in (0, 1) else court(im, xd, yd, d, 'O', t))))
-            if i == 1 and 14 <= t < 26: C.append(lambda: colle(im, 330, 132-42-(2 if t < 17 else 0), SURSAUT))
+            if i == 1 and 14 <= t < 26: C.append(lambda: colle(im, 330, 148-42-(2 if t < 17 else 0), SURSAUT))
         elif t < fin or i == 0:
             n, w = divmod(u, TOUR); qui_a = n % 2 == (0 if i != 2 else 1); c = w-V.IMPACT      # chacun son tour
             if i == 0 and t >= FIN+22:      # le capitaine est pris ou a pris : on rompt ; il recule de trois pas, se retourne et court ; l'autre le laisse filer
@@ -44,7 +44,7 @@ def raid(t):
                 L.append((y, 91, lambda P=P, w=w, y=y: frappe(im, P[0], y, P[1], P[2], w))); L.append((y, 90, lambda S_=S_, c=c, y=y, e=P[3]: encaisse(im, S_[0], y, S_[1], S_[2], c, (e, 0)) if 0 <= c < 6 else garde_(im, S_[0], y, S_[1], S_[2])))
                 if 0 <= c < 5: C.append(lambda P=P, S_=S_, c=c, y=y: choc(im, S_[0]+(-8 if P[3] > 0 else 8), y-16, c))
         else:
-            k = t-fin; g, b, x, sens, part = (a, d, XA, 1, -1) if i == 1 else (d, a, XD, -1, 1); L += [(q, 92, f) for q, f in emporte(im, k, x, y, g, b, sens, part, (-60, y) if part < 0 else (330, 136))]
+            k = t-fin; g, b, x, sens, part = (a, d, XA, 1, -1) if i == 1 else (d, a, XD, -1, 1); L += [(q, 92, f) for q, f in emporte(im, k, x, y, g, b, sens, part, (-60, y) if part < 0 else (330, 150))]
             if k < 5: C.append(lambda x=x, sens=sens, k=k, y=y: choc(im, x+sens*23, y-16, k))
     [f() for _, _, f in sorted(L, key=lambda q: q[:2])]; [f() for f in C]; return im.crop((0, 0, 480, 240))
 # ─── la nuit, un monstre sort de son antre ───

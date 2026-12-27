@@ -113,6 +113,11 @@ def terrain(G, large=None):
     im[pieu & (p1 == 21)] = EAU5[4]; pieu &= (p1 > 7) & (p1 <= 20); im[pieu] = np.array(peche.PILE, np.uint8)[np.array([0, 1, 1, 2, 3, 3, 4, 3, 2])[np.clip(col, 0, 8)]][pieu]; im[pieu & ((col == 0) | (col == 8))] = N
     bord = pl & (loin(~pl, 1, 0, 1) == 1) | pl & (loin(~pl, 1, 1, 0) == 1) | pl & (loin(~pl, 1, -1, 0) == 1); im[bord & (loin(eau, 1, 0, 1) == 1) | bord & (loin(eau, 1, 1, 0) == 1) | bord & (loin(eau, 1, -1, 0) == 1)] = N
     im[..., 3] = 255; return Image.fromarray(im)
+@functools.lru_cache(None)
+def pre_(w, h, nom): return terrain(np.array(peint_carte((w+15)//16, (h+15)//16, nom)[0])).crop((0, 0, w, h)).convert('RGBA')
+def pre(w, h, nom='herbe'):
+    """un bout de l'île, sans rien dessus : le fond de tous les petits films"""
+    return pre_(w, h, nom).copy()
 def peint_carte(w, h, fond='herbe'):
     """une carte vide de w × h cases, et de quoi y dessiner : `zone(matière, points)`, `trait(matière, points, largeur)` (en cases)"""
     im = Image.new('L', (w, h), CODE[fond]); d = ImageDraw.Draw(im); return im, lambda m, P: d.polygon([tuple(p) for p in P], fill=CODE[m]), lambda m, P, l: ([d.line([tuple(p) for p in P], fill=CODE[m], width=l)], [d.ellipse((x-l/2+.5, y-l/2+.5, x+l/2-.5, y+l/2-.5), fill=CODE[m]) for x, y in P if l > 2])

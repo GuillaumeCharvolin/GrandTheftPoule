@@ -55,9 +55,14 @@ def embuscade(t):
     for (x, v), k in zip(CACHES, (0, 2)): feuilles(im, x, v-20, c-k, 5+k); [feuilles(im, x, v-26, t-e, e, 3) for e in ((34, 51, 68) if k == 0 else (45, 62, 79))]
     return im.crop((0, 30, 448, 208))
 # ─── prendre sa part ───
+@functools.lru_cache(None)
+def coin():
+    """le coin du camp où est le coffre : devant la tente, près du feu"""
+    s = Lieu(17, 11, 'noire'); s.zone('herbe', [(1.2, 1.5), (15.6, 1), (17, 5), (15.8, 10), (8, 10.8), (1, 9.6), (.2, 5)]); s.arbres(('8A', 12, 66), ('8E', 262, 70)); s.bat('tente', 196, 84)
+    s.mets(104, lambda I: M.feu(I, 74, 104)); s.fais(118, lambda I, x, y: I.alpha_composite(M.rends(M.souche(x, y, 8, 8), (I.width, I.height, 0, 0)), (0, 0)), 26, 118); s.fais(121, lambda I: (ombre(I, 29, 121), G.siege(I, 29, 121, Q('bertrade_houx'), 'E', b=5))); return s      # un autre attend son tour, assis
 def part(t):
     """le soir, au coffre : il lève le couvercle, y prend trois poignées, compte, le referme d'un coup"""
-    im = A.herbe(150, 84); x, y, q = 56, 68, Q('garin_houlette'); ouvert = 34 <= t < 150; c = t-44; k, u = divmod(c, 30) if 0 <= c < 90 else (-1, 0); saut = {34: 2, 35: 1, 150: 2, 151: 1}.get(t, 0)
+    s = coin(); im = s.rend(); x, y, q = 132, 132, Q('garin_houlette'); ouvert = 34 <= t < 150; c = t-44; k, u = divmod(c, 30) if 0 <= c < 90 else (-1, 0); saut = {34: 2, 35: 1, 150: 2, 151: 1}.get(t, 0)
     im.alpha_composite(M.rends(M.coffre(30, 60, ouvert=int(ouvert)), (60, 70, 0, 0)), (x, y-60-saut)); ouvert and colle(im, x+30, y-13, M.PIECES_OR)
     if t < 22: marche(im, x-60+t*60/22, y, q, 'E', t)
     elif t >= 164: marche(im, x-(t-164)*2.4, y, q, 'O', t)
@@ -71,7 +76,8 @@ def part(t):
         elif 134 <= t < 146: mx, my = x+13, y-18; brille(im, x+8, y-11, t-134) if t < 137 else None
         else: mx, my = (x+15, y-23) if t < 150 else (x+15, y-15)
         t >= 44 and colle(im, x+7, y-5, BOURSE); colle(im, mx, my, main(q)); 150 <= t < 153 and eclair(im, x+28, y-20, t-150)
-    return im
+    import nuit as NU
+    return NU.nuit(im, [(74, 94, 112)], .6, lueur=False).convert('RGBA').crop((0, 8, 272, 176))
 # ─── le mariage ───
 PETALES = [gam(c)[0] for c in ('f4f0e4', 'f0a0b4', 'e85068', 'f8d060')]
 def petales(im, x, y, cx, sol, t, g, n=9):
@@ -86,11 +92,12 @@ def petales(im, x, y, cx, sol, t, g, n=9):
         au_sol = u >= T_ and b >= fin; c = PETALES[k % 4]; o = tuple(int(e*.72) for e in c[:3])+(255,); a, b = round(a), round(b)
         for i, j, z_ in ((0, 0, c), (1, 0, c), (0, 1, o), (1, 1, o)) if not au_sol and (u//4+k) % 3 else ((0, 0, c), (1, 0, c)): 0 <= a+i < im.width and 0 <= b+j < im.height and im.putpixel((a+i, b+j), z_)
 @functools.lru_cache(None)
-def pre(w, h):
-    im = A.herbe(w, h).copy(); r = random.Random(5); [MO.fleur(im, x, y, ('coquelicot', 'bleuet', 'coquelicot')[k % 3], k) for k in range(26) for x, y in ((r.randint(8, w-8), r.randint(12, h-6)),) if not (50 < x < 200 and 40 < y < h-12)]; return im
+def pre():
+    """devant leur maison, au milieu des fleurs"""
+    s = Lieu(17, 14); s.arbres(('1C', 26, 128), ('4A', 250, 120)); s.bat('maison', 136, 146, 1, 'plaines', 1); [s.fleurs(x, y, n, g) for x, y, n, g in ((30, 156, 6, 3), (240, 154, 6, 5), (26, 206, 5, 8), (247, 208, 5, 9))]; return s.rend()
 def mariage(t):
     """il offre des fleurs, une fois, deux fois ; elle les prend, ils se donnent la main, boum, les pétales"""
-    im = pre(250, 116).copy(); a, b = Q('hugo_ferrand'), Q('isaure_plainval'); x, y = 106, 88; d = 38; u = va(t, 0, 30); BOUM = 96
+    im = pre().copy(); a, b = Q('hugo_ferrand'), Q('isaure_plainval'); x, y = 117, 188; d = 38; u = va(t, 0, 30); BOUM = 96
     offre = lambda X, v, q, e: (tend(im, X, y, q, v, e, None), (lambda s, u: (colle(im, X+round(2*e)*s+s*u, y-u+5, FLEURS_), colle(im, X+round(2*e)*s+s*u-(s < 0), y-u, main(q))))(1 if v == 'E' else -1, round(9+4*e)))
     if t < 30: marche(im, x-50+50*u, y, a, 'E', t); pose_(im, x+d, y, b, 'O')
     elif t < 78:
@@ -100,10 +107,10 @@ def mariage(t):
         e = va(t, BOUM-4, BOUM); r = 6; X, Z = x+r, x+d-r; h = (0, 2, 3, 3, 2, 0)[t-BOUM] if t-BOUM < 6 else 0
         for q, v, z in ((X, 'E', a), (Z, 'O', b)): ombre(im, q, y); im.alpha_composite(corps(z, v), (q-(15 if v == 'O' else 16), y-36-h))
         colle(im, Z+7, y-3-h, FLEURS_); colle(im, Z+7, y-8-h, main(b)); m = (X+Z)//2; colle(im, m-2, y-11-h, main(a)); colle(im, m+1, y-11-h, main(b)); BOUM <= t < BOUM+3 and brille(im, m, y-24, t-BOUM)
-    for k, (i, X_, v) in enumerate((('raoul_gerbier', 48, 'E'), ('odon_farinier', 204, 'O'))):      # deux amis jettent les pétales, par poignées
+    for k, (i, X_, v) in enumerate((('raoul_gerbier', 59, 'E'), ('odon_farinier', 215, 'O'))):      # deux amis jettent les pétales, par poignées
         z = Q(i); c = t-BOUM; s = 1 if v == 'E' else -1; g = (c+k*5) % 20 if 0 <= c < 90 else -1; pose_(im, X_, y+4, z, v)
         if g >= 0: mx, my = X_+s*(9 if g < 6 else 11), y+4-(12 if g < 6 else 22); colle(im, mx-(s < 0), my, main(z))
-    for k, X_, s in ((0, 48, 1), (1, 204, -1)): [petales(im, X_+s*11, y-20, 125, y+4, t-BOUM+k*5-20*e-6, 10*k+e) for e in range(5)]
+    for k, X_, s in ((0, 59, 1), (1, 215, -1)): [petales(im, X_+s*11, y-20, 136, y+4, t-BOUM+k*5-20*e-6, 10*k+e) for e in range(5)]
     return im
 FLEURS_ = M.grille(('...krk.kwk...', '..krrrkwywk..', '.kbkrkykwk...', 'kbybkrrrkkrk.', '.kbkkgrgkrrrk', '..kgkgggkkrk.', '...kgggggkk..', '....kgggk....', '....kccck....', '.....kgk.....', '.....kkk.....'), dict(r=gam('d8384c')[0], w=gam('f4f0e4')[0], y=gam('f0b838')[0], b=gam('5878d8')[0], g=gam('4c8c34')[0], c=gam('e8dcb8')[0]))
 # ─── la barque ───

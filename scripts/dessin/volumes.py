@@ -104,7 +104,12 @@ def grain(q, X, Y, Z, n, g):
         return np.where(bout, np.where(R > r-1.4, -1, np.where(anneau, 1, np.where(a > .2, 3, 2))), d), np.zeros(X.shape, bool)
     if t == 'pierre': C = R_.cellules(g+3, X.shape[1], X.shape[0], 9)+R_.cellules(g+4, X.shape[1], X.shape[0], 5)*.5; return np.where(C > .95, 1, np.where(C < -.95, -1, 0)), zero[1]
     if t == 'maconne': d, c = maconnerie(X-q.get('x0', 0), np.where(haut, Y, Z), g, q.get('h', 9), q.get('l', 17)); C = R_.cellules(g+3, X.shape[1], X.shape[0], 8); return d+np.where(C > 1.05, 1, np.where(C < -1.05, -1, 0)), c
+    if t == 'briques':      # des rangs de briques qui tournent autour d'un four
+        a = np.arctan2((Y-q['y'])/q['k'], X-q['x']); return maconnerie(a*q.get('r', 20)+200, Z, g, q.get('h', 4), q.get('l', 8))
+    if t == 'sillons':      # le dessus d'une meule : des rayons taillés
+        a = np.degrees(np.arctan2((Y-q['y'])/q['k'], X-q['x'])); R = np.hypot(X-q['x'], (Y-q['y'])/q['k']); C = R_.cellules(g+3, X.shape[1], X.shape[0], 8); return np.where(haut & (np.abs((a+200) % 40-20)*R < 42) & (R > 5), -1, 0)+np.where(C > 1, 1, np.where(C < -1, -1, 0))*(~haut), zero[1]
     if t == 'crepi': C = R_.cellules(g+3, X.shape[1], X.shape[0], 16, .5)+R_.cellules(g+4, X.shape[1], X.shape[0], 7, .5)*.5; return np.where(C > 1.05, 1, np.where(C < -1.05, -1, 0)), zero[1]
+    if t == 'grain': H = hasard(g % 50)[np.floor(np.where(haut, Y, Z)).astype(int) % 97, np.floor(X).astype(int) % 97]; return np.where(H < .22, -1, np.where(H > .8, 1, 0))-1*(~haut), zero[1]
     if t == 'vitre': C = np.floor(X*.8+Z+g*3).astype(int) % 26; return np.where(C < 5, 2, np.where((C > 7) & (C < 10), 2, 0)), zero[1]      # deux reflets en biais
     if t == 'fer': C = np.floor((X+Y*2+Z+g*7)).astype(int) % 23; return np.where(C == 0, 1, 0)*haut, zero[1]
     return zero

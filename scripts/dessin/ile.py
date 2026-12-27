@@ -123,6 +123,8 @@ class Ile:
         """ce qui pousse tout seul dans l'herbe : des touffes, des fleurs, un caillou, et un arbre isolé de temps en temps, loin de ce qu'on a bâti et des chemins"""
         vert = np.isin(g, (2, 3, 4, 9, 21)); libre = lambda x, y, m: (q := vert[max(0, int((y-m)/pc)):int((y+m)/pc)+1, max(0, int((x-m)/pc)):int((x+m)/pc)+1]).size and q.all() and not any(a-m < x < c+m and b-m < y < e+m for a, b, c, e in facades)
         i0, j0 = coin
+        for x, y, p in L.bats:      # rien devant une porte
+            for q in p: facades.append((x+min(q[2], q[2]+q[1]*70), y+q[3]-24, x+max(q[2], q[2]+q[1]*70), y+q[3]+18) if q[0] == 'cote' else (x+q[-5]-14, y-10, x+q[-3]+14, y+34))
         for r, xx, yy in grille_(i0, j0, L.w//16, L.h//16, 190, 170, 4):
                 x, y = xx+r.randint(0, 150), yy+r.randint(0, 130); q = g[max(0, min(int(y/pc), g.shape[0]-1)), max(0, min(int(x/pc), g.shape[1]-1))]
                 if r.random() < (.5 if q != 4 else .2) and libre(x, y, 44): L.arbre(r.choice(('2F', '2D', '3F') if q == 4 else ('1B', '6A', '6C', '4A', '1C', '4C')), x, y); facades.append((x-30, y-30, x+30, y+10))

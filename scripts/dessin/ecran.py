@@ -135,14 +135,23 @@ def boutique(im, nom, ou, bourse, vend, achete, sel=0):
     for t, m in (('E', 'un'), ('Maj', 'dix'), ('Échap', 'sortir')): e = touche(im, q, y+h-13, t); q = ecrit(im, q+e+3, y+h-10, m, CLAIR)+10
 def M_CHOPE():
     P = M.CHOPE; x0, y0 = min(a for a, _ in P), min(b for _, b in P); w, h = max(a for a, _ in P)-x0+1, max(b for _, b in P)-y0+1; im = Image.new('RGBA', (w, h)); [im.putpixel((a-x0, b-y0), tuple(c)) for (a, b), c in P.items()]; return im
-def jeu(dossier):
-    """un écran de jeu : le soir, on arrive à la taverne des plaines"""
-    im, F = vue(dossier, 'film-19.json', 98.2, 60.5, 96); etat(im, 19.1, 12, .85, .3, .5, 124, 0, 'plaines'); bandeau(im, 'Royaume des plaines'); ceinture(im, OB.outil(2), None, (4, 12)); return im, F
+def scenes(dossier):
+    """quelques moments : crocheter la nuit, la sommation d'un garde, une embuscade ; le même lieu que dans la partie rejouée"""
+    import vie as V, nuit as NU, ile as IL
+    def lieu(cx, cy, fort=0.):
+        a, b = LARGE/IL.U/2, HAUT/IL.U/2; I = IL.Ile(dossier); L, P, c = I.coin(cx-a, cy-b, cx+a, cy+b, brut=True); im = L.rend(); return im.convert('RGBA'), [(x, y, r*IL.U) for x, y, r in L.feux], c, L
+    def fin(im, feux, c, fort): im = NU.nuit(im, feux, fort) if fort else im; return im.crop(c).resize((LARGE, HAUT), 0).convert('RGBA')
+    # crocheter : la porte d'une maison des plaines, à 1 h du matin
+    im, F, c, L = lieu(88.6, 61.2); X, Y, p = min(((x, y, p) for x, y, p in L.bats if p and not isinstance(p[0][0], str) and c[0]+30 < x < c[2]-30 and c[1]+120 < y < c[3]-60), key=lambda q: abs(q[0]-(c[0]+c[2])/2)+abs(q[1]-(c[1]+c[3])/2)); r = p[0]; x, y = round(X+(r[0]+r[2])/2), round(Y+r[3]+7); V.pose_(im, x, y, V.Q('jehanne_labeche'), 'N'); o = fin(im, F+[(x, y-14, 62, .5)], c, 1.); x, y = x-c[0], y-c[1]
+    serrure(o, max(70, min(LARGE-70, x)), y-94, .63, .55); etat(o, 1.4, 13, .85, .4, .2, 122, 1); ceinture(o, OB.outil(1), None, (4, 12)); invite(o, 'Pousser la goupille', rouge=True); messages(o, ['Une goupille cède. Encore deux.']); sauve(o, 'ecran-serrure.png')
+    # la sommation : un garde devant soi, sur la place
+    im, F, c, L = lieu(93.4, 59.6); x, y = c[0]+330, c[1]+200; [V.pose_(im, a, b, V.Q(i), v) for a, b, i, v in ((x, y, 'jehanne_labeche', 'E'), (x+34, y+1, 'hugo_ferrand', 'O'), (x-30, y+14, 'roland_grosbras', 'E'))]; o = fin(im, F, c, 0); etat(o, 11.2, 13, .6, .4, .7, 122, 2); ceinture(o, OB.outil(1), None, (6, 12))
+    choix(o, 'hugo_ferrand', 'plaines', 'Hugo, garde des plaines', "« Au nom du royaume, rends-toi ! » Se rendre : on te prend tout ce que tu portes. Fuir : les gardes te poursuivront.", ['Se rendre', 'Fuir'], y=246, w=350); sauve(o, 'ecran-sommation.png')
+    # au moulin : le panneau d'échange
+    im, F, c, L = lieu(84.3, 45.2); o = fin(im, F, c, 0); o.alpha_composite(Image.new('RGBA', o.size, (12, 8, 14, 120))); O = lambda n: next(f for _, l in OB.OBJETS for k, f in l if k == n)()
+    boutique(o, 'Le moulin', 'plaines', "122 œufs d'or", [(O('pain'), 'pain', 4, 9), (O('pain au mouton'), 'pain au mouton', 11, 3), (O('farine'), 'farine', 2, 0)], [(O('blé'), 'gerbe de blé', 1, 14), (O('viande de mouton'), 'viande de mouton', 5, 0)]); sauve(o, 'ecran-boutique.png')
+    im, F, c, L = lieu(88.6, 60.6); fin(im, F, c, 0).convert('RGB').save(os.path.join(dossier, 'fond.png'))
 if __name__ == '__main__':
     v = sys.argv[1:]
-    if v[0] == 'pieces': im = piece(0); im.convert('RGB').resize((im.width*3, im.height*3), 0).save(v[1])
-    if v[0] == 'panneaux':
-        im = Image.new('RGBA', (LARGE, HAUT), (84, 128, 72, 255)); choix(im, 'aymeric_hautepierre', 'plaines', 'Aymeric, capitaine des plaines', "« Au nom du royaume, rends-toi ! » On te prendra tout ce que tu portes. Si tu fuis, les gardes te poursuivront.", ['Se rendre', 'Fuir'], y=20)
-        im.convert('RGB').resize((im.width*3, im.height*3), 0).save(v[1]); im = Image.new('RGBA', (LARGE, HAUT), (84, 128, 72, 255)); O = lambda n: next(f for _, l in OB.OBJETS for k, f in l if k == n)()
-        boutique(im, 'Le moulin', 'plaines', "124 œufs d'or", [(O('pain'), 'pain', 4, 9), (O('pain au mouton'), 'pain au mouton', 11, 3), (O('farine'), 'farine', 2, 0)], [(O('blé'), 'gerbe de blé', 1, 14), (O('viande de mouton'), 'viande de mouton', 5, 0)]); im.convert('RGB').resize((im.width*3, im.height*3), 0).save(v[2])
-    if v[0] == 'jeu': im, F = jeu(v[1]); im.convert('RGB').resize((im.width*3, im.height*3), 0).save(v[2]); print([(F.F['gens'][i], [round(q) for q in F.traj[i][96][:2]]) for i in F.gens if F.traj[i][96] and 0 < F.traj[i][96][0]-F.cadre[0] < 640 and 0 < F.traj[i][96][1]-F.cadre[1] < 360], F.cadre)
+    if v[0] == 'pieces': sauve(piece(0), 'ecran-pieces.png')
+    else: scenes(v[1])

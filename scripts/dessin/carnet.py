@@ -35,30 +35,30 @@ def moi(im, _):
     q = ecrit(im, x, y, 'Recherché : ', PALE); im.alpha_composite(ETOILE, (q, y-1)); ecrit(im, q+13, y, 'au port', ENCRE); y = titre(im, x, y+22, 'Tes traits')
     for t, e in (('Matinal', 'tu te réveilles reposé plus tôt'), ('Bûcheron', "tu y es presque habile")): q = ecrit(im, x, y, t, ENCRE, gras=True); ecrit(im, q+3, y, ': '+e, ENCRE); y += 12
     barre(im, x, y+1, .72, TRAVAIL, 96); x, w = D_[0], D_[1]-D_[0]; y = titre(im, x, HP, 'Où aller ensuite')
-    for t, l in (('Tu as faim', 'R : manger ce que tu portes. Sinon, achète à manger (la taverne, le marché).'), ('Livrer 5 bûches à l’atelier', "Tu en as 3, il t'en manque 2. Avant la fin du jour 13."), ('Prendre une place : bûcheron', "60 œufs d'or, à la louée (7 h, l'ardoise de la taverne). Une place, c'est une paie et un lit.")): y = encart(im, x, y, w, t, l)
+    for t, l in (('Tu as faim', 'R : manger ce que tu portes. Sinon, achète à manger (la taverne, le marché).'), ('Livrer 5 bûches à l’atelier', "Tu en as 7 : va les livrer. Avant la fin du jour 13."), ('Prendre une place : bûcheron', "60 œufs d'or, à la louée (7 h, l'ardoise de la taverne). Une place, c'est une paie et un lit.")): y = encart(im, x, y, w, t, l)
 O_ = lambda n: next(f for _, l in OB.OBJETS for k, f in l if k == n)()
 def sac(im, _):
     x, w = G_[0], G_[1]-G_[0]; titre(im, x, HP, 'Ton sac'); ecrit(im, G_[1], HP, '7 cases sur 18', PALE, ou='d'); L = [('bûche', 5), ('bûche', 2), ('gerbe', 14), ('pain au mouton', 2), ('poisson', 3), ('potion', 1), ('laine', 4)]
     for i in range(18): n, k = L[i] if i < len(L) else (None, 0); case(im, x+41*(i % 6), HP+20+41*(i//6), O_({'gerbe': 'blé'}.get(n, n)) if n else None, k, i == 3, l=38)
-    y = HP+158; case(im, x, y, O_('pain au mouton'), l=38, choisi=True); ecrit(im, x+48, y+4, 'Pain au mouton', TITRE, gras=True); para(im, x+48, y+17, w-50, 'Il nourrit bien : une demi-journée sans avoir faim. 5 au plus par case.'); e = touche(im, x+48, y+44, 'E'); ecrit(im, x+48+e+5, y+47, 'manger', ENCRE)
+    y = HP+158; case(im, x, y, O_('pain au mouton'), l=38, choisi=True); ecrit(im, x+48, y+4, 'Pain au mouton', TITRE, gras=True); para(im, x+48, y+17, w-50, 'Il nourrit mieux que le pain. Le mouton vient des montagnes.'); e = touche(im, x+48, y+44, 'E'); ecrit(im, x+48+e+5, y+47, 'manger', ENCRE)
     im.alpha_composite(OEUF_, (x, Y1-30)); ecrit(im, x+13, Y1-28, "124 œufs d'or", ENCRE); x, w = D_[0], D_[1]-D_[0]; y = titre(im, x, HP, "Ce que tu as sur toi")
     P_ = ROYAUME['plaines']; import protections as PR; cadre(im, x, y, x+w, y+58, BOIS_, fond=P_[1], ombre=False); d = ImageDraw.Draw(im); d.rectangle((x+4, y+44, x+w-4, y+54), fill=P_[0])
     for i, v in enumerate(('S', 'SE', 'E', 'NE', 'N')): c = PR.porte('bûcheron', 'plaines', v, 2, 2, qui='enguerrand_lecorce'); a = x+w//2+(i-2)*42-16; o = Image.new('RGBA', c.size); ImageDraw.Draw(o).ellipse((8, 33, 25, 38), fill=(0, 0, 0, 90)); im.alpha_composite(o, (a, y+13)); im.alpha_composite(c, (a, y+13))
     y += 70
-    for o, t, n, l in ((OB.outil(2), 'Outil et arme', 'Outil de pierre', 'Il sert tout seul, pour récolter comme pour se battre. Encore 40 coups.'), (OB.armure(2), 'Équipement', 'Armure de laine et de lin', 'Un coup sur trois ne te fait rien.'), (OB.sac(2), 'Sac', 'Coffre ferré', '18 cases.')):
+    for o, t, n, l in ((OB.outil(2), 'Outil et arme', 'Outil de pierre', 'Il sert tout seul, pour récolter comme pour se battre. Encore 40 coups.'), (OB.armure(2), 'Équipement', 'Armure de laine et de lin', 'Elle amortit les coups, et se voit sur toi.'), (OB.sac(2), 'Sac', 'Coffre ferré', '18 cases.')):
         case(im, x, y, o, l=38); ecrit(im, x+48, y+2, t, PALE); ecrit(im, x+48, y+13, n, TITRE, gras=True); para(im, x+48, y+25, w-52, l); y += 56
 def fabriquer(im, _):
-    x, w = G_[0], G_[1]-G_[0]; titre(im, x, HP, 'Fabriquer'); L = [('farine', 1), ('pain', 1), ('pain au mouton', 1), ('brochette', 1), ('outil de bois', 1), ('outil de pierre', 0), ('sac', 0), ('armure 1', 0)]; NOM = {'armure 1': 'armure de laine'}
+    x, w = G_[0], G_[1]-G_[0]; titre(im, x, HP, 'Fabriquer'); L = [('farine', 1), ('pain', 1), ('pain au mouton', 1), ('brochette', 1), ('outil de bois', 1), ('outil de pierre', 1), ('sac', 0), ('armure 1', 0)]; NOM = {'armure 1': 'armure de laine'}
     for i, (n, k) in enumerate(L):
         y = HP+18+30*i
-        if i == 4: coins(ImageDraw.Draw(im), x-3, y-1, x+w, y+30, (250, 214, 122, 255), 2)
-        case(im, x, y, O_(n), l=30, grise=not k, choisi=i == 4); ecrit(im, x+38, y+11, NOM.get(n, n), ENCRE if k else PALE)
-    x, w = D_[0], D_[1]-D_[0]; y = titre(im, x, HP, 'Outil de bois'); d = ImageDraw.Draw(im); q = x+30
-    for i, (n, k) in enumerate((('bûche', 3), ('minerai de fer', 1))):
+        if i == 5: coins(ImageDraw.Draw(im), x-3, y-1, x+w, y+30, (250, 214, 122, 255), 2)
+        case(im, x, y, O_(n), l=30, grise=not k, choisi=i == 5); ecrit(im, x+38, y+11, NOM.get(n, n), ENCRE if k else PALE)
+    x, w = D_[0], D_[1]-D_[0]; y = titre(im, x, HP, 'Outil de pierre'); d = ImageDraw.Draw(im); q = x+30
+    for i, (n, k) in enumerate((('bûche', 2), ('pierre', 2))):
         case(im, q, y+4, O_(n), k, l=38); q += 38
         if i == 0: ecrit(im, q+7, y+20, '+', ENCRE, gras=True); q += 21
-    ecrit(im, q+10, y+20, '→', ENCRE, gras=True); case(im, q+28, y+4, O_('outil de bois'), l=38, choisi=True); y += 56
-    for a, b, ok in (('3 bûches', 'tu en as 7', 1), ('1 minerai de fer', 'tu en as 1', 1)): e = ecrit(im, x, y, a, ENCRE, gras=True); ecrit(im, e+5, y, b, (60, 110, 40, 255) if ok else (160, 40, 30, 255)); y += 12
+    ecrit(im, q+10, y+20, '→', ENCRE, gras=True); case(im, q+28, y+4, O_('outil de pierre'), l=38, choisi=True); y += 56
+    for a, b, ok in (('2 bûches', 'tu en as 7', 1), ('2 pierres', 'tu en as 2', 1)): e = ecrit(im, x, y, a, ENCRE, gras=True); ecrit(im, e+5, y, b, (60, 110, 40, 255) if ok else (160, 40, 30, 255)); y += 12
     y = para(im, x, y+6, w, "Tout le monde peut tout faire, lentement : c'est le métier de l'outilleur. À un établi, tu irais deux fois plus vite.")+8; barre(im, x, y, .45, TRAVAIL, 150); e = touche(im, x, y+18, 'E'); ecrit(im, x+e+5, y+21, 'fabriquer (bouger arrête)', ENCRE)
 def carte(im, dossier):
     """l'île à l'encre : la mer hachurée au bord, une couleur légère par royaume, de petits dessins pour les bois, les monts et les maisons"""
@@ -88,7 +88,7 @@ def carte(im, dossier):
     for t, x, y, r in (('Montagnes', 50, 6.6, 'montagnes'), ('Plaines', 97, 49, 'plaines'), ('Port', 27.5, 52.2, 'port'), ('La guilde', 63.6, 45.5, 'hors')): x, y = P(x, y); ecrit(im, x, y, t, ROYAUME[r][0], contour=PAPIER[4], gras=True, ou='c')
     x, y = P(88.6, 60.6); d.ellipse((x-5, y-5, x+5, y+5), outline=N); d.ellipse((x-4, y-4, x+4, y+4), outline=(255, 250, 230, 255)); d.rectangle((x-2, y-2, x+2, y+2), fill=N); d.rectangle((x-1, y-1, x+1, y+1), fill=(216, 40, 40, 255)); ecrit(im, x, y+8, 'toi', (150, 20, 20, 255), contour=PAPIER[4], gras=True, ou='c')
     x, y = P(84.24, 43.9); ecrit(im, x, y-17, '!', (190, 90, 0, 255), contour=PAPIER[4], gras=True, ou='c')
-    x, y = ox+w-24, oy+h-26; [d.polygon(p, fill=c, outline=E) for p, c in (([(x, y-15), (x-4, y), (x, y)], (190, 60, 44, 255)), ([(x, y-15), (x+4, y), (x, y)], (246, 232, 196, 255)), ([(x, y+15), (x-4, y), (x, y)], (246, 232, 196, 255)), ([(x, y+15), (x+4, y), (x, y)], (190, 60, 44, 255)), ([(x-15, y), (x, y-4), (x, y)], (190, 60, 44, 255)), ([(x-15, y), (x, y+4), (x, y)], (246, 232, 196, 255)), ([(x+15, y), (x, y-4), (x, y)], (246, 232, 196, 255)), ([(x+15, y), (x, y+4), (x, y)], (190, 60, 44, 255)))]; ecrit(im, x+1, y-24, 'N', E, gras=True, ou='c')
+    x, y = ox+24, oy+h-24; [d.polygon(p, fill=c, outline=E) for p, c in (([(x, y-15), (x-4, y), (x, y)], (190, 60, 44, 255)), ([(x, y-15), (x+4, y), (x, y)], (246, 232, 196, 255)), ([(x, y+15), (x-4, y), (x, y)], (246, 232, 196, 255)), ([(x, y+15), (x+4, y), (x, y)], (190, 60, 44, 255)), ([(x-15, y), (x, y-4), (x, y)], (190, 60, 44, 255)), ([(x-15, y), (x, y+4), (x, y)], (246, 232, 196, 255)), ([(x+15, y), (x, y-4), (x, y)], (246, 232, 196, 255)), ([(x+15, y), (x, y+4), (x, y)], (190, 60, 44, 255)))]; ecrit(im, x+1, y-24, 'N', E, gras=True, ou='c')
     x = X0+18; y = titre(im, x, HP, 'La carte'); L = ((lambda a, b: (d.ellipse((a-3, b-3, a+3, b+3), fill=N), d.rectangle((a-1, b-1, a+1, b+1), fill=(216, 40, 40, 255))), 'toi'), (lambda a, b: ecrit(im, a, b-3, '!', (190, 90, 0, 255), gras=True, ou='c'), 'à livrer'), (lambda a, b: im.alpha_composite(ETOILE, (a-5, b-4)), 'recherché'))
     for f, t in L: f(x+5, y+4); ecrit(im, x+16, y+1, t, ENCRE); y += 15
     for r in ('plaines', 'port', 'montagnes'): coins(d, x, y, x+10, y+8, E, 1); coins(d, x+1, y+1, x+9, y+7, ROYAUME[r][2], 1); ecrit(im, x+16, y+1, r, ENCRE); y += 15

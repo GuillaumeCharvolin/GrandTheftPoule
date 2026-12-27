@@ -12,10 +12,10 @@ def anneaux(d, r):
     """la clarté à la distance d d'une flamme de portée r : trois cercles nets"""
     return np.where(d < r*.5, 1., np.where(d < r*.78, .66, np.where(d < r, .34, 0.)))
 def nuit(im, feux, fort=1., lueur=True):
-    """im : ce qui est peint ; feux : (x, y, portée en pixels) ; fort : 0, le jour ; 1, la nuit noire"""
+    """im : ce qui est peint ; feux : (x, y, portée en pixels) et, s'il faut, la clarté la plus forte (autour du joueur, on voit un peu : `noirceurDePres`) ; fort : 0, le jour ; 1, la nuit noire"""
     a = np.array(im.convert('RGB')).astype(float); H, W = a.shape[:2]; yy, xx = np.mgrid[0:H, 0:W]; I = np.zeros((H, W)); k = a.astype(int); code = k[..., 0]*65536+k[..., 1]*256+k[..., 2]; C = lambda T: [int(c[0])*65536+int(c[1])*256+int(c[2]) for c in T]
     vive = np.isin(code, C(BRAISE)[1:]); vitre = [code == c for c in C(VITRE)]; V = np.any(vitre, axis=0); V &= sum(np.roll(V, q, ax) for ax in (0, 1) for q in (1, -1)) >= 2
-    for x, y, r in feux: I = np.maximum(I, anneaux(np.hypot(xx-x, (yy-y-r*.12)*1.25), r))      # le sol est vu de haut : la clarté est un peu aplatie
+    for x, y, r, *m in feux: I = np.maximum(I, np.minimum(anneaux(np.hypot(xx-x, (yy-y-r*.12)*1.25), r), *(m or [1.])))       # le sol est vu de haut : la clarté est un peu aplatie
     if lueur:      # une petite lanterne de façade, une fenêtre : juste une lueur autour
         for m, r in ((vive, 26), (V, 9)):
             g = m.astype(float); 

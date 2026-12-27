@@ -49,20 +49,10 @@ def cloture(n=3):
     for z, d in ((5, 1), (11, -1)): A.bois(im, [[(x0-5, y-z+d*.6, 1.6), (x, y-z, 1.7), (x0+pas*(n-1)+5, y-z-d*.6, 1.4)]], ECORCE, 0, z)
     for k in range(n): im.alpha_composite(p, (0, 0)) if x0+k*pas == a else im.alpha_composite(p.crop((a-8, 0, a+9, A.H)), (x0+k*pas-8, 0))
     return ombre(im, -4, 1, 4), x, y
-FER = A.gam('14161e 262b38 3c4456 5c6880 8894ac c4ccd8'); FEU = A.gam('5c120c a02410 d8501a f88c28 ffc848 fff2b0')
-def flammes(px, L, base, W, H, seuils=(.1, .27, .46, .66, .86)):
-    """des langues de feu (x du pied, hauteur, demi-largeur, où elle penche, son ondulation) : le cœur est clair en bas, la pointe rouge ; six tons qui se suivent"""
-    for y in range(H):
-        for x in range(W):
-            v = -1
-            for x0, h, w, lean, onde in L:
-                t = (base-y)/h
-                if not 0 <= t <= .96: continue
-                c = x0+lean*t*t+onde*math.sin(t*math.pi*1.5); l = w*(.72+.5*t if t < .3 else .87*(1-((t-.3)/.7)**1.25)+.02); d = 1-abs(x+.5-c)/max(.5, l); v = max(v, d*(1-t*.62)+(1-t)*.18) if d >= 0 else v
-            if v >= 0: px[x, y] = FEU[sum(v >= s for s in seuils)]
+FER = A.gam('14161e 262b38 3c4456 5c6880 8894ac c4ccd8')
 @functools.lru_cache(None)
 def feu():
-    """la vasque des ponts et des portes : une coupe de fer sur son pied, cerclée et rivée (le cerclage casse la grande face), les braises du four (meubles.braises) et trois flammes ; son ombre sur la pierre"""
+    """la vasque des ponts et des portes : une coupe de fer sur son pied, cerclée et rivée (le cerclage casse la grande face), le tas de braises du four (meubles.braises), sans flamme : rien n'est animé pour l'instant, une flamme figée sonnerait faux (l'utilisateur, 27/12) ; son ombre sur la pierre"""
     import meubles as M
     W, H, cx, r0, rx, ry = 40, 62, 19.5, 34, 13.5, 5.; im = Image.new('RGBA', (W, H)); px = im.load(); w_ = {44: 4.5, 45: 3.5, 46: 3, 47: 3, 48: 3, 49: 3.5, 50: 5, 51: 7, 52: 7.5, 53: 7.5}
     for y, w in w_.items():      # le pied
@@ -86,15 +76,11 @@ def feu():
             if math.hypot((x-cx)/(rx-2.2), (y-r0)/(ry-1.3)) <= 1: px[x, y] = FER[0]
             elif math.hypot(a, b) <= 1: px[x, y] = FER[3 if a < -.3 and b > 0 else 4 if b > -.2 else 2]
             elif b < 0 and math.hypot((x-cx)/(rx+1), (y-r0)/(ry+1)) <= 1: px[x, y] = N
-    lit = Image.new('RGBA', (24, 14)); M.braises(lit, 0, 23, 0, 13, g=7); q = lit.load(); tas = lambda x, y, m=0: math.hypot((x-11.5)/(10.6+m), (y-8)/((7 if y < 8 else 4.2)+m*.9)) <= 1
-    for y in range(14):
-        for x in range(24):
-            if tas(x, y): px[x+8, y+r0-8] = q[x, y]
-            elif y < 9 and tas(x, y, 1): px[x+8, y+r0-8] = FEU[0] if y < 7 else FER[0]
-    flammes(px, ((13.5, 14, 3.6, -2.5, 1), (20, 25, 5.4, 1.5, -1.6), (26, 16, 3.6, 2.4, -1)), r0-1, W, H)
-    for y in range(7, 13):      # le devant du tas passe devant les flammes
-        for x in range(24):
-            if tas(x, y) and (y > 9 or abs(x-11.5) > 6): px[x+8, y+r0-8] = q[x, y]
+    lit = Image.new('RGBA', (24, 17)); M.braises(lit, 0, 23, 0, 16, g=8); q = lit.load(); tas = lambda x, y, m=0: math.hypot((x-11.5)/(10.8+m), (y-11)/((9 if y < 11 else 4)+m)) <= 1      # un tas bombé, qui dépasse du bord
+    for y in range(-1, 16):
+        for x in range(-1, 25):
+            if 0 <= x < 24 and y >= 0 and tas(x, y): px[x+8, y+r0-11] = q[x, max(1, y)]
+            elif y < 10 and tas(x, y, 1): px[x+8, y+r0-11] = N
     a = np.array(im); P = a[..., 3] > 0; vois = sum(np.roll(np.roll(P, i, 0), j, 1) for i in (-1, 0, 1) for j in (-1, 0, 1))-1; a[P & (vois < 2)] = 0; P = a[..., 3] > 0; o = np.zeros_like(P)
     for y, u, v in ((49, 11, 20), (50, 8, 20), (51, 6, 20), (52, 6, 24), (53, 7, 25), (54, 10, 24)): o[y, u:v] = True
     a[o & ~P] = (0, 0, 0, 110); return Image.fromarray(a), 20, 53

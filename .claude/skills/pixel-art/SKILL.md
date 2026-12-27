@@ -190,4 +190,4 @@ Dire ce qui reste faible. Un nouveau refus = une nouvelle règle ici.
   - **Une ombre là où deux choses se touchent** : sous l'herbe qui déborde, sous une vasque, au pied des tiges.
   - **Des tiges ne finissent jamais sur une ligne** : chacune à sa hauteur. L'herbe d'un bord a des touffes de toutes les longueurs.
   - **Réutiliser ce qui est validé avant de dessiner du neuf** : tout bois brut = l'écorce des arbres (`arbres.bois`, `copies.py`) ; tout feu = les braises du four (`meubles.braises`).
-  - **Sa vasque ne lui plaît pas** (« nazes, faut que tu refasses ») : garder l'idée, pas les pixels. La référence est `copies.feu`.
+  - **Sa vasque ne lui plaît pas** (« nazes, faut que tu refasses ») : garder l'idée, pas les pixels. La référence est `copies.feu`. **Des braises, jamais de vraies flammes** tant qu'il n'y a pas d'animation au repos : une flamme figée sonne faux.

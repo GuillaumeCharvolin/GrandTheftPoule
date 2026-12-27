@@ -62,8 +62,10 @@ def cheminee(x, y, z0, z1, pays, stade=1, w=13):
     if stade == 3: L += [pave(x-w/2-.8, x+w/2+.8, y-9, y+.8, z1-9, z1-6, FER, 'uni', g=groupe(), dt=1)]
     return L
 # ─── ce qui se pose sur un mur ───
+PORTES = []      # les portes de la façade en cours : `rends` les note sur l'image (im.portes), pour les ouvrir (`passages.ouvre`)
 def porte(x, y=0, w=18, h=31, stade=1, T=None, z=0, double=False):
     """la porte : ses planches, ses pentures, sa poignée d'or, un seuil de pierre ; au stade 2, un cadre de pierre ; au 3, du fer"""
+    PORTES.append((round(x-w/2), round(y-z-h), round(x+w/2), round(y-z)+2, double))
     g, q = groupe(), groupe(); a, b = x-w/2, x+w/2; L = []
     if stade > 1: e = groupe(); L += [pave(c, c+5, y, y+3.6, z+k*8, z+min(h+4, k*8+8), PIERRE if stade == 2 else TAILLE, 'uni', g=e, dt=1+(k+j) % 2) for j, c in enumerate((a-5, b)) for k in range(int(h//8)+1)]+[pave(a-6, b+6, y, y+4, z+h, z+h+7, PIERRE if stade == 2 else TAILLE, 'maconne', h=9, l=13, g=e, dt=1)]
     else: L += [pave(a-3, a, y, y+4, z, z+h+3, FONCE, axe='z', g=q, dt=1), pave(b, b+3, y, y+4, z, z+h+3, FONCE, axe='z', g=q, dt=1), pave(a-4, b+4, y, y+4.6, z+h, z+h+4, FONCE, g=q, dt=1)]
@@ -137,4 +139,4 @@ def rends(L, W=260, H=230, bas=34, peint=(), eau=None):
     ox, oy = W//2, H-bas; sol = gam('000000 000000 000000 808080 808080'); T = (W, H, ox, oy); F = [pave(-W, W, -H*2, H, -9, 0, sol, 'uni', g=1, graine=1)]+L; im, I = solide(F, T, plat=(1,), graine=3, carte=True); a = np.array(im); s = I == 0; noir = (a[..., :3].sum(-1) == 0) & s
     def d(m, x, y): p = np.pad(m, 1); return p[1-y:1-y+H, 1-x:1-x+W]
     plein = ~s; bord = s & (d(plein, 1, 0) | d(plein, -1, 0) | d(plein, 0, 1) | d(plein, 0, -1)); ombre_ = (a[..., 0] < 100) & s & ~bord
-    a[s] = 0; a[ombre_] = (0, 0, 0, 88); a[bord] = N; im = Image.fromarray(a).copy(); [f(im, ox, oy) for f in peint]; return im, ox, oy
+    a[s] = 0; a[ombre_] = (0, 0, 0, 88); a[bord] = N; im = Image.fromarray(a).copy(); [f(im, ox, oy) for f in peint]; im.portes = PORTES[:]; PORTES.clear(); return im, ox, oy

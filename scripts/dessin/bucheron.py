@@ -47,15 +47,15 @@ def place(code, sens):
     """où il pose le pied, compté depuis celui de l'arbre : le tranchant tombe pile dans la fente"""
     return -sens*(max(-sens*x for x, h in A.ecorcee(code) if h == 14)+portee()-3)
 @functools.lru_cache(None)
-def pose(nom, sens=1, me='bûcheron', ou='plaines', objet='hache', palier=3, niv=0, sac=0, plante=3):
+def pose(nom, sens=1, me='bûcheron', ou='plaines', objet='hache', palier=3, niv=0, sac=0, plante=3, qui=None):
     """une image : lui et sa hache ; plantée, le bout du tranchant est caché dans le bois"""
-    pas, d, x, h, a = POSES[nom]; a = angle(a, objet); im = Image.new('RGBA', (LARGE, HAUT)); im.alpha_composite(corps(me, ou, 'E' if sens > 0 else 'O', pas, niv, sac), (X0+sens*d-(16 if sens > 0 else 15), SOL-36)); px = im.load()
+    pas, d, x, h, a = POSES[nom]; a = angle(a, objet); im = Image.new('RGBA', (LARGE, HAUT)); im.alpha_composite(corps(me, ou, 'E' if sens > 0 else 'O', pas, niv, sac, qui), (X0+sens*d-(16 if sens > 0 else 15), SOL-36)); px = im.load()
     mx = X0+x+d-1 if sens > 0 else X0-x-d-1; my = SOL-h; dx, dy = round(sens*math.cos(math.radians(a))), round(math.sin(math.radians(a))); fond = X0+sens*(portee(objet)-plante)
     trainee(im, nom, sens, objet)
     for (i, j), c in O.dessin(objet, palier, sens, a).items():
         q = mx+dx+i, my+dy+j
         if not (nom in PLANTEE and (q[0]-fond)*sens > 0): px[q] = c
-    for (i, j), c in O.dessin_main(O.main_de(me, ou, niv, None)).items(): px[mx+i, my+j] = c
+    for (i, j), c in O.dessin_main(O.main_de(me, ou, niv, qui)).items(): px[mx+i, my+j] = c
     return im
 def tous():
     """le même coup pour n'importe qui, en boucle : rien n'est dessiné pour eux"""

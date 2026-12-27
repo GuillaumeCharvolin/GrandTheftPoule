@@ -81,7 +81,7 @@ def hote(n):
 def duree(n): return coups(SCENE[n][4])[-1]+REPOS+34
 def etape(im, n, x, y, t, qui=True):
     """le rocher n de la scène, le pied en (x, y), à l'instant t, et celui qui le frappe"""
-    _, s, g, (me, ou_), nb = SCENE[n]; f = R.forme(g); r, (a, q) = hote(n); C = coups(nb); e = t-C[-1]-1; X, Y = x+a, y+q; fx, fy = R.fente(f, s); dt = next((t-c for c in C if 0 <= t-c < 4), None); tr = 0 if dt is None else TREMBLE[dt]
+    _, s, g, (me, ou_), nb = SCENE[n]; me, ou_, id_ = qui if isinstance(qui, tuple) else (me, ou_, None); f = R.forme(g); r, (a, q) = hote(n); C = coups(nb); e = t-C[-1]-1; X, Y = x+a, y+q; fx, fy = R.fente(f, s); dt = next((t-c for c in C if 0 <= t-c < 4), None); tr = 0 if dt is None else TREMBLE[dt]
     def copeaux(devant):      # en l'air ils passent devant ; retombés, ils restent sous les pierres
         for c in C:
             if (e < 0 or t-c < 7) == devant: B.copeaux(im, X+fx, Y+fy-3, -s, t-c+1 if t > c else -1, c+n, [ROC[1], ROC[2], ROC[3], VEINE[4]])
@@ -93,7 +93,7 @@ def etape(im, n, x, y, t, qui=True):
             L, c = chute(f, i); p = L[min(e, len(L)-1)]; chocs.append((e-c, L[c][2][0], L[c][2][1]+7))
             if e < REPOS+6*ORDRE.index(i): P.append((i, *p[:2], (p[2][0]+tr*.6, *p[2][1:]) if p[0] == 0 else p[2])); p[2][1] > 7 and ombre(im, X+s*p[2][0], Y+p[2][1]+4, 9)
         souffle(im, X, Y, s, chocs); miettes(im, X, Y, s, chocs); copeaux(False); im.alpha_composite(R.tas(f, s, tuple(sorted(P))), (X-R.BOSSE[2], Y-R.BOSSE[3]))
-    if qui: ux, uy = R.place_mineur(X, Y, g, s); im.alpha_composite(A.ombre(), (ux-9, uy-2)); im.alpha_composite(B.pose(lui(t, nb), -s, me, ou_, 'pioche', plante=0 if e >= 0 else 3), (ux-B.X0, uy-B.SOL))
+    if qui: ux, uy = R.place_mineur(X, Y, g, s); im.alpha_composite(A.ombre(), (ux-9, uy-2)); im.alpha_composite(B.pose(lui(t, nb), -s, me, ou_, 'pioche', plante=0 if e >= 0 else 3, qui=id_), (ux-B.X0, uy-B.SOL))
     copeaux(True)
     if dt is not None and dt < 2: etincelle(im, X+fx, Y+fy, dt)
 def film(w, plan, a=0, b=None, Z=2, h=166):

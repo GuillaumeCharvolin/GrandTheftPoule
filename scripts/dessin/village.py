@@ -26,7 +26,7 @@ def maison(stade=1, pays='plaines', var=0):
 def lanterne_(x, z, stade=1): return M.lanterne(x, 2, z)
 def entree(x, s, pays, stade=1, y0=-36, y1=-6, l=30):
     """une porte dans le mur de côté (s : 1 à droite, -1 à gauche) : de face on ne la voit pas, alors on voit son porche, ses deux marches, sa lanterne ; le chemin y arrive"""
-    P = PAYS[pays]; a, b = sorted((x, x+s*l)); m = CHENE if stade < 3 else FONCE; z = 37; q = groupe(); p = 11/l; K = lambda u: s*p*u      # le toit descend en s'éloignant du mur
+    PORTES.append(('cote', s, x, round((y0+y1)/2))); P = PAYS[pays]; a, b = sorted((x, x+s*l)); m = CHENE if stade < 3 else FONCE; z = 37; q = groupe(); p = 11/l; K = lambda u: s*p*u      # le toit descend en s'éloignant du mur
     m0, d0 = (PIERRE, 1) if stade > 1 else (CHENE, -1); mat = groupe(); T, A_ = P['tissu'], P['accent']; k0 = dict(h=12, l=15, calme=1, graine=3) if stade > 1 else dict(lame=6, axe='x'); u = lambda i, j: sorted((x+s*i, x+s*j)); ym = (y0+y1)/2+1
     L = [pave(a, b, y0, y1, 0, 3, m0, 'maconne' if stade > 1 else 'bois', g=groupe(), dt=d0, **k0), pave(*sorted((x+s*l, x+s*(l+7))), y0+4, y1-4, 0, 1.6, PIERRE, 'uni', g=groupe(), dt=1)]
     L += [pave(*u(0, 19-i), ym-7+i, ym+7-i, 3.4, 3.8+i*.1, m_, 'uni', g=mat, dt=0) for i, m_ in ((0, T), (2, A_), (3.4, T))]+[pave(*u(19, 21), ym-7+j, ym-6+j, 3.3, 3.6, TOILE, 'uni', g=mat, dt=0) for j in range(1, 14, 3)]      # le tapis de l'entrée dépasse de la porte, ses franges dehors

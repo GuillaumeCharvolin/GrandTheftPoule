@@ -118,7 +118,8 @@ def voilier(stade=2, var=0):
     st = stade; quai, var = var//2, var % 2; L, l, H = 190, 52, 28; T, A_, V = ((gam('2a0c14 541828 84283c b04c58 d88884'), OR, gam('3c1018 6a1c28 963040 bc5058 dc8c88')), (gam('0c3434 145454 1e7c78 3cb0a4 90dccc'), OR, TOILE))[var]; m = (gam('241a18 40302a 604a3e 846856 a88c74'), BORDE)[var]; K, P = coque(L, l, H, T, A_, st, trou=None if quai else (-12, 5), m=m)
     K += gaillard(P, H, H, H+18, -L/2-20, -50, m, T)+gaillard(P, H, H, H+9, 52, L/2+20, m, T)+cabestan(66, -l/2+3, H+9)+barre(-70, -20, H+18)+ecoutille(12, -20, H)+M.glene(66, -20)[:0]+mat(-22, -l/2, H, 104, V, 60, 2)+mat(36, -l/2, H, 82, V, 44, 1)+beaupre(P, H+12, 44)+(passerelle(-3.5, H) if not quai else planche_nord(12, l, H) if quai == 1 else [])+[k for x in (-70, -57) for k in sabord(x, H+8, -.4, 2.6)]
     return monte(K, P, H, 300, 230, peint=[lambda im, ox, oy: haubans(im, ox, oy, -22, H+45, l, (-42, -34), H), lambda im, ox, oy: haubans(im, ox, oy, 36, H+34, l, (19, 27), H), peint(BARRE, -70, -20-H-24), peint(ANCRE, 62, -8), lambda im, ox, oy: flamme(im, ox-21, oy-l//2-H-106, T)])
-def porte_(x, y, z, w=16, h=26): return [dict(q, **{k: q[k]+z for k in ('z0', 'z1')}, y0=q['y0']+y, y1=q['y1']+y) for q in porte(x, w=w, h=h, stade=1, z=0)[:-1]]
+def porte_(x, y, z, w=16, h=26):
+    L = porte(x, w=w, h=h, stade=1, z=0)[:-1]; PORTES[-1] = ('navire', round(x-w/2), round(y-z-h), round(x+w/2), round(y-z)+2, False); return [dict(q, **{k: q[k]+z for k in ('z0', 'z1')}, y0=q['y0']+y, y1=q['y1']+y) for q in L]
 def fen_(x, y, z, w=13, h=13, stade=1, T=VIOLET, volets=False): return fenetre(x, z, y=y, w=w, h=h, stade=1, T=T, volets=volets)
 def ens_(x, y, z): return [dict(q, y0=q['y0']+y, y1=q['y1']+y) for q in enseigne(x, z)]
 def taverne(stade=1, pays='port', var=0):

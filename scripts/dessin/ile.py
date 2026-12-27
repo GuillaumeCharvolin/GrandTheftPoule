@@ -35,13 +35,15 @@ def touffe(I, x, y, g, sol):
             if 0 <= a < I.width and 0 <= b < I.height: px[a, b] = H_[min(3, round(3*j/max(1, h-1)))] if j else H_[0]
 PONTS = json.load(open(os.path.join(A.D, '..', '..', 'docs', 'donnees', 'cartes', 'carte.json')))['ponts']
 class Ile:
+    sauf = ()      # des points de l'île où ne pas semer (`vivre.py` y met quelqu'un qui moissonne)
     def __init__(s, dossier):
         s.d = json.load(open(os.path.join(dossier, 'ile.json'))); n = s.d['n']; s.G = np.fromfile(os.path.join(dossier, 'sol.bin'), np.uint8).reshape(n, n); s.G = np.pad(s.G, 80); s.x0, s.y0 = s.d['x0']-4, s.d['y0']-4      # de la mer tout autour
         B = np.isin(s.G, (PONT, 24, 25, 26)); G = s.G.astype(int).copy(); G[B] = -1
         while (G < 0).any():      # sous un bâtiment : le sol d'à côté
             for a, k in ((0, 1), (0, -1), (1, 1), (1, -1)): G = np.where(G < 0, np.roll(G, k, a), G)
         s.C = np.array([SO.CODE[n] if n else 0 for n in SOLS])[G][R_CASES//2::R_CASES, R_CASES//2::R_CASES]
-    def coin(s, x0, y0, x1, y1, marge=1.2):
+    def coin(s, x0, y0, x1, y1, marge=1.2, brut=False):
+        """brut : le lieu pas encore peint et sans ses gens, (le lieu, la fonction qui place un point de l'île, le cadre) : pour `vivre.py`"""
         d = s.d; X0, Y0, X1, Y1 = x0-marge, y0-marge, x1+marge, y1+marge; K = R_CASES; i0, j0 = round((X0-s.x0)*20/K), round((Y0-s.y0)*20/K); w, h = round((X1-X0)*20/K), round((Y1-Y0)*20/K); pc = 16/K      # pc : les pixels d'une case du jeu
         L = Lieu(w, h); L.carte = s.C[j0:j0+h, i0:i0+w].copy(); X0, Y0 = i0*K/20+s.x0, j0*K/20+s.y0
         P = lambda x, y: (round((x-X0)*U), round((y-Y0)*U)); dans = lambda x, y, m=0: X0-m < x < X0+w*K/20+m and Y0-m < y < Y0+h*K/20+m; g = s.G[j0*K:(j0+h)*K, i0*K:(i0+w)*K]; r = random.Random(7)
@@ -62,7 +64,7 @@ class Ile:
                 x, y = xx+r.randint(0, 26), yy+r.randint(0, 20); q = g[max(0, min(int(y/pc), h*K-1)), max(0, min(int(x/pc), w*K-1))]
                 if q in (ROCHER, CARRIERE) and r.random() < (.55 if q == ROCHER else .2): im, ox, oy = roc_(r.choice((36, 48, 60)), r.choice((24, 36, 48) if q == ROCHER else (16, 24, 32)), r.randint(0, 2), 0); L.image(im, x, y, ox, oy)
         for r, xx, yy in grille_(i0, j0, w, h, 34, 30, 3):
-                if (q := g[max(0, int((yy-14)/pc)):int((yy+6)/pc)+1, max(0, int((xx-16)/pc)):int((xx+16)/pc)+1]).size and (q == CHAMP).all(): xx > 20 and yy > 40 and L.ble([xx], [yy])
+                if (q := g[max(0, int((yy-14)/pc)):int((yy+6)/pc)+1, max(0, int((xx-16)/pc)):int((xx+16)/pc)+1]).size and (q == CHAMP).all() and not any(abs(xx-a) < 40 and abs(yy-c) < 24 for a, c in (P(*z) for z in s.sauf)): xx > 20 and yy > 40 and L.ble([xx], [yy])
         for b in d['portes']:      # deux tours de part et d'autre de la porte, au bout des murs
             if dans(b['x'], b['y'], 2):
                 x, y = P(b['x'], b['y']); k = 26; i, j = int(x/pc), int(y/pc); v = np.argwhere(g[max(0, j-k):j+k, max(0, i-k):i+k] == MUR)+(max(0, j-k), max(0, i-k)); pays = b['carte'] if b['carte'] in ('plaines', 'montagnes', 'port') else 'hors'
@@ -103,16 +105,18 @@ class Ile:
             if dans(a['x'], a['y'], .5): q = sol(a['x'], a['y']); k = 'marais' if q == 8 else 'mont' if q in (4, 27) else 'sable' if q == 1 else ('bois', 'colline', 'noire')[a['sorte']]; L.arbre(ARBRES[k][int(a['x']*977) % len(ARBRES[k])], *P(a['x'], a['y']+.05))
         s.verdure(L, g, facades, pc, (i0, j0))
         sous = [(b['x']-b['w']/2, b['y']-b['h']/2, b['x']+b['w']/2, b['y']+b['h']/2-.02) for b in d['batiments']]
-        for h_ in d['gens']:
+        for h_ in d['gens'] if not brut else ():
             if h_['ici'] and dans(h_['x'], h_['y']) and not any(a < h_['x'] < c and b < h_['y'] < e for a, b, c, e in sous):
                 try: L.qui(h_['id'], *P(h_['x'], h_['y']+.04), vue(h_['regard']))
                 except Exception: pass
-        im = L.rend(); a, b = P(x0, y0); return im.crop((a, b, a+round((x1-x0)*U), b+round((y1-y0)*U))).convert('RGB')
+        a, b = P(x0, y0)
+        if brut: return L, P, (a, b, a+round((x1-x0)*U), b+round((y1-y0)*U))
+        im = L.rend(); return im.crop((a, b, a+round((x1-x0)*U), b+round((y1-y0)*U))).convert('RGB')
     def pont(s, L, g, x, y, e_o, pc):
         """le pont se cale sur le chemin qui le traverse"""
         i, j, k = int(x/pc), int(y/pc), round(60/pc); q = g[max(0, j-k):j+k, max(0, i-k):i+k]; v = np.argwhere(np.isin(q, (13, 14, 28, PONT)))
         if len(v): m = v.mean(0); y, x = (round((max(0, j-k)+m[0])*pc), x) if e_o else (y, round((max(0, i-k)+m[1])*pc))
-        L.bat('pont', x, y+(32 if e_o else 62), 2, 'plaines', 0 if e_o else 1)
+        L.ponts.append((x, y, e_o)); L.bat('pont', x, y+(32 if e_o else 62), 2, 'plaines', 0 if e_o else 1)
     def verdure(s, L, g, facades, pc, coin):
         """ce qui pousse tout seul dans l'herbe : des touffes, des fleurs, un caillou, et un arbre isolé de temps en temps, loin de ce qu'on a bâti et des chemins"""
         vert = np.isin(g, (2, 3, 4, 9, 21)); libre = lambda x, y, m: (q := vert[max(0, int((y-m)/pc)):int((y+m)/pc)+1, max(0, int((x-m)/pc)):int((x+m)/pc)+1]).size and q.all() and not any(a-m < x < c+m and b-m < y < e+m for a, b, c, e in facades)

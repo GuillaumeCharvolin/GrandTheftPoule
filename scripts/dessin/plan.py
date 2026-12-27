@@ -71,11 +71,15 @@ ETAGES = [
  ('la butte du hameau', 1, 0.7, 'terre', 1, P_('91.6,46 91.8,44.4 93.4,43.7 96,43.6 98.8,43.8 103,46 104,51 102.6,54.4 99.6,54.9 97.9,53.4 96.2,52.6 94.6,52.5 92.6,52.55 91.7,51.9 91.5,49')),
  ('le rocher du roi', 0, 1.4, 'roche', 1, P_('98.3,54.5 101,53.1 105,52.6 110,53.5 111,60 110.5,68 108,71.5 100,71.5 97,68 96.7,63 96.8,58.6 97.2,56.4')),
  ('la terrasse du château', 1, 0.7, 'taille', 0, P_('99.95,56.3 100.7,55.6 104.9,55.6 106.8,57.4 106.8,60.8 99.95,60.8')),
- ('la forêt noire', -1, -1.15, 'terre', 0, P_('31,70.4 33.2,72 34.4,73.2 35.2,73.6 36.2,72.9 38.4,72.7 42,72.7 46,72.8 50,72.7 54,72.2 58,71.9 63,71.7 67,71.5 71,71.6 73.2,72.4 74.6,73.8 76,75.6 77,79 70,88 50,90 30,88 26,80 28,72')), # l'escarpement : la route passe en haut, la forêt est en bas
+ ('le bas de la forêt noire', -1, -.55, 'terre', 0, P_('36,85 39.6,81.4 41,80.3 42.4,80.3 43.8,79.9 45,79.2 45.4,77.9 46.6,77 48.4,76.9 49.8,77.7 50.9,78.5 52.6,78.2 54.2,78.4 55.6,79.2 57.4,79.4 59,79 60.2,78 61.6,77.9 62.8,78.5 63.9,78.1 64.6,77 65.8,76.5 67.4,77 70,76.6 74,78 70,88 50,90 38,89')), # une marche basse qui serpente à travers la forêt, sous le camp
  ('les fosses du marais', -1, -.55, 'terre', 0, P_('40.2,57.8 42.2,56 44.7,56.4 45,59.2 44.3,61.4 43.4,62.9 42.4,62.6 42.2,61 40.6,60')), ('le creux perdu', -1, -.8, 'roche', 0, P_('39.2,26.2 41,25 43,25.3 43.4,26.8 41.8,28.2 39.6,27.9')),
  ('le cap du phare', 0, 1.1, 'roche', 1, P_('28,76.4 30.6,75.9 32.6,76.4 33.3,77.6 33,79.2 33.4,82 28,82')),
  ("la plage d'arrivée", -1, -0.95, 'sable', 0, P_('96,65 94.8,66.2 92.8,68 91,69.2 89.4,69.8 88,71.2 86.6,73.2 84.4,75.6 82.6,78.2 81.4,80 81.4,83 87,84 93,80 95.6,72')),
  ("le cap de l'est", 1, 1, 'roche', 1, P_('91,28 97,28 99,32 96.6,34 94.4,34.3 92.2,33.7 91,32.4'))]
+FONDU = {'le bas de la forêt noire': (41.6, 44.2, 64.8, 66.9)}      # une marche qui meurt en douceur à ses deux bouts (x : rien, pleine, pleine, rien) : on en fait le tour à pied
+def fondu(nom, x):
+    if nom not in FONDU: return 1.
+    a, b_, c, d = FONDU[nom]; return np.clip(np.minimum((x-a)/(b_-a), (d-x)/(d-c)), 0, 1)
 LARGES = {'grand escalier': 1.3, 'perron': .8}      # les escaliers d'apparat (demi-largeur)
 PASSAGES = []
 HAIES = [P_('72.2,46.4 73.6,44.2 76,42.9'), P_('72,48.2 72.1,50.6'), P_('78.6,43 80.2,43'), P_('73.6,54.6 74.4,56.6 76.2,58.4'), P_('80,70.8 82.4,71.6 82.8,73.8'), P_('84.6,71.4 84.4,74.4'), P_('80.4,77.4 82,75.4'), P_('72.4,66.7 75.4,66.6 77.6,66'), P_('66.6,48.8 68.6,48.2 69.6,46.4'), P_('86.6,62 89.4,61.9'), P_('88,54.4 89.8,54.2'), P_('26.4,39.6 26,42.2'), P_('45.6,68.9 49.4,68.8'), P_('65.4,68.1 69.4,67.7')]
@@ -168,7 +172,7 @@ EMBUSCADES = [(x, y) for _, x, y, _ in EMB]; POSTES = []; PISTES = []      # PIS
 OBJETS = [('puits', 94.6, 61.6), ('etal', 93, 61.9), ('etal', 93, 59.6), ('puits', 35.6, 64.6), ('etal', 34.4, 64.4), ('puits', 53, 16), ('etal', 54.4, 16.2), ('etal', 55.8, 16.2), ('puits', 54.2, 57.8), ('etal', 52.3, 57.9), ('etal', 56.1, 57.9), ('etal', 56.1, 57.2), ('puits', 102.8, 63), ('puits', 65.2, 42.2), ('feu', 43.2, 38.7), ('feu', 61.8, 31.6), ('feu', 55.2, 76.4), ('epave', 94.6, 35.4), ('epave', 88.2, 74.8), ('epave', 75.4, 22.8), ('epave', 21.6, 55.5), ('jardin', 106, 58.9), ('exercice', 100.8, 63),
           ('antre', 65.9, 35.8), ('antre', 30.4, 9.4), ('antre', 24.2, 17.8), ('antre', 68.5, 18.4), ('antre', 79, 30.6), ('antre', 71, 21.4), ('antre', 42, 52), ('antre', 37.6, 78.6), ('antre', 43.6, 80.8), ('antre', 62, 75.2)]
 # ------------------------------------------------------------------ ce qui se récolte : (nom, combien au moins, où, écart entre deux places)
-ZONES_ = {'noire_ouest': [P_('44.6,74 48.8,73.6 49.6,76.2 47,77.2 44.4,76.6'), P_('38.2,74.6 41,73.6 42.4,76 41,78.2 38.6,77.2'), P_('44.6,78.2 48.4,78 49.6,80.2 46.4,81 44.2,80.2')], 'noire_est': [P_('59.6,73 64,72.4 66.8,73.4 65.4,75.4 61.4,76'), P_('59.4,78.4 63,77.4 64.8,78.6 62.4,80.6 59,80.6')]}
+ZONES_ = {'noire_ouest': [P_('44.2,72.8 49,72.6 49.6,76.2 47,77.2 44.4,76.6'), P_('38.2,74.6 41,73.6 42.4,76 41,78.2 38.6,77.2'), P_('44.6,78.2 48.4,78 49.6,80.2 46.4,81 44.2,80.2')], 'noire_est': [P_('59.6,73 64,72.4 66.8,73.4 65.4,75.4 61.4,76'), P_('59.4,78.4 63,77.4 64.8,78.6 62.4,80.6 59,80.6')]}
 SPOTS = [('pierre', 30, [CARRIERE], .95), ('mouton', 30, PRES, 1.75), ('mouton', 10, [PATURE], 1.6), ('ail', 30, ZONES_['noire_ouest'], .7), ('lin', 20, ZONES_['noire_est'], .8), ('chene', 30, [FORETS[2][2]], 1.55), ('ble', 40, CHAMPS, .85), ('fer', 24, [MARAIS], .85)]
 
 BRUIT = {}
@@ -185,7 +189,7 @@ def passages():
     for cl, nom, p in R:
         L = echantillon(lisse(p), .05); v = [at(N, q) for q in L]
         for i in range(len(L)-1):
-            if v[i] == v[i+1]: continue
+            if v[i] == v[i+1] or any(fondu(ETAGES[at(K, q)-1][0], q[0]) < .2 for q in L[i:i+2] if at(K, q)): continue
             s_ = 1 if v[i+1] < v[i] else -1; bas, haut = (i+1, i) if s_ == 1 else (i, i+1); k = [at(K, L[bas]), at(K, L[haut])]; E = [ETAGES[q-1] for q in k if q]; h = min(abs(q[2]) for q in E if (q[2] > 0) == (q is not (ETAGES[k[0]-1] if k[0] else None))) if any((q[2] > 0) == (q is not (ETAGES[k[0]-1] if k[0] else None)) for q in E) else .8
             if any(math.hypot(q['x']-L[i][0], q['y']-L[i][1]) < .7 for q in PASSAGES): continue
             j = max(0, min(len(L)-1, bas+s_*8)); ux, uy = L[j][0]-L[haut][0], L[j][1]-L[haut][1]; l = math.hypot(ux, uy) or 1; ux, uy = ux/l, uy/l; long = h*(1.12 if uy > .4 else .95 if uy > -.4 else .3)+(.12 if uy > -.4 else .35); pts = [L[haut]]; n = haut
@@ -238,11 +242,11 @@ class Champ:
         s.reliefs()
     def etages(s):
         """niv : l'étage de chaque point ; paroi : la face qu'on voit (vers le sud) ; chute : l'eau qui en tombe ; trace : le bord, partout ailleurs"""
-        z = lambda: np.zeros((s.h, s.w), bool); s.niv = np.where(s.terre, 0, -9).astype(np.int8); s.paroi, s.chute, s.trace, s.passe = z(), z(), z(), z(); s.mat = np.zeros((s.h, s.w), np.int8); P__ = {}
+        z = lambda: np.zeros((s.h, s.w), bool); s.niv = np.where(s.terre, 0, -9).astype(np.int8); s.paroi, s.chute, s.trace, s.passe = z(), z(), z(), z(); s.mat = np.zeros((s.h, s.w), np.int8); s.teinte = np.zeros((s.h, s.w)); P__ = {}
         def cadre(p, h): xs, ys = zip(*p); a, b_, c, d = (int((min(ys)-2-s.y0)*s.e), int((max(ys)+3+abs(h)-s.y0)*s.e), int((min(xs)-3-s.x0)*s.e), int((max(xs)+3-s.x0)*s.e)); return slice(max(0, a), max(0, min(s.h, b_))), slice(max(0, c), max(0, min(s.w, d)))
         for nom, n, h, mat, mer, p in ETAGES:
             c = cadre(p, h)
-            if c[0].start < c[0].stop and c[1].start < c[1].stop: P__[nom] = s.net(p, lis=mat != 'taille') & s.terre; s.niv[P__[nom]] = n
+            if c[0].start < c[0].stop and c[1].start < c[1].stop: P__[nom] = s.net(p, lis=mat != 'taille') & s.terre; s.niv[P__[nom]] = n; s.teinte[P__[nom]] = {2: 15, 1: 8, -1: -11}.get(n, 0)*fondu(nom, s.X[P__[nom]])
         for q in PASSAGES: s.passe |= s.trait(q['pts'], q['demi']+.05, False)
         W = s.riv|s.filet; bx = bruit(s.X, s.Y*0, .9, 62)*.7+bruit(s.X, s.Y*0, .3, 63)*.3
         for nom, n, h, mat, mer, p in ETAGES:
@@ -250,12 +254,12 @@ class Champ:
             c = cadre(p, h); v = s.niv[c]; P_c = P__[nom][c]; T = s.terre[c]; f, ch = np.zeros_like(P_c), np.zeros_like(P_c)
             if h > 0: H, bas = P_c & (v >= n), (v < n) & (T|(mer > 0))
             else: H, bas = v > n, P_c & (v == n)
-            w = W[c]; H_ = H & ~w; haut_ = abs(h)*s.e*(1 if mat == 'taille' else .8+.42*bx[c])
+            w = W[c]; H_ = H & ~w; fo = fondu(nom, s.X[c]); haut_ = abs(h)*s.e*(1 if mat == 'taille' else .8+.42*bx[c])*fo
             stop = s.riv[c]|s.lac[c]; k0 = 0 if mat == 'taille' else round(.18*s.e); C3 = [(H_, 0), (glisse(H_, 0, k0), k0), (glisse(H_, 0, -k0), -k0)]
             for q in range(1, round(abs(h)*1.25*s.e)+1):
                 for i, (m, k) in enumerate(C3): k1 = 0 if not k else (1 if k > 0 else -1)*(k0+round(q*.28)); m = glisse(m, 1, k1-k) & ~stop; C3[i] = (m, k1 or k); f |= m & (q < haut_)
                 ch |= glisse(H & w, q) & w & (q < haut_)
-            ch &= bas; f &= bas & ~ch & ~s.riv[c] & ~s.lac[c] & ~s.mont[c] & ~s.quai[c]; tr_ = elargi(H, max(1, round(.07*s.e))) & bas & ~w & ~s.mont[c]
+            ch &= bas; f &= bas & ~ch & ~s.riv[c] & ~s.lac[c] & ~s.mont[c] & ~s.quai[c]; tr_ = elargi(H, max(1, round(.07*s.e))) & bas & ~w & ~s.mont[c] & (fo > .2)
             s.paroi[c] |= f; s.chute[c] |= ch; s.trace[c] |= tr_ & (T|f); s.mat[c][f] = ('roche', 'terre', 'sable', 'taille').index(mat)
         s.paroi &= ~s.passe & ~s.route[2] & ~s.route[3]; s.trace &= ~s.passe & ~s.route[2] & ~s.route[3]; s.filet &= ~s.paroi; s.mare &= ~s.paroi
     def reliefs(s):
@@ -445,7 +449,7 @@ def controle():
     for n, x, y in OBJETS+[t[1:] for t in TOURS]+[('un garde', *q) for q in GARDES_G]+[q[:3] for q in POSTES]: at(P_a, x, y) and E.append(f'{n} ({x},{y}) est dans une paroi')
     (P_a & C.place).sum() > 6 and E.append('une place touche une paroi')
     for nom, n, h, mat, mer, p in ETAGES:
-        m = C.net(p, lis=mat != 'taille') & (C.niv == n) & passe; k = [q for q in PASSAGES if nom in q['sur']]; nom != 'le rocher du roi' and not k and E.append(f'{nom} : aucun accès'); (m & va).sum() < .3*m.sum() and E.append(f'{nom} : on ne peut pas y monter ({(m & va).sum()/max(1, m.sum()):.0%})')
+        m = C.net(p, lis=mat != 'taille') & (C.niv == n) & passe; k = [q for q in PASSAGES if nom in q['sur']]; n and not k and E.append(f'{nom} : aucun accès'); (m & va).sum() < .3*m.sum() and E.append(f'{nom} : on ne peut pas y monter ({(m & va).sum()/max(1, m.sum()):.0%})')
     # tout se rejoint : on marche de la plage d'arrivée à chaque porte, par les routes
     L_ = elargi(remplir(elargi(C.toutes|C.place|C.quai|C.passe, 2), int((88.65-C.x0)*20), int(73*20)), 8)
     for a in B:
@@ -471,7 +475,7 @@ def dessine(x0, y0, x1, y1, e, noms=2, res=True, S=None):
     for p in VALLONS: fond(C.doux(p, r=.8), 'alpage')
     for g, pas, k in ((41, 2.7, (-16, -9, -9)), (42, 3.3, (22, 8, 4)), (43, 1.7, (7, 9, -3))): a = (np.round(((bruit(C.X, C.Y, pas, g)*.75+C.n3*.25-.56)*7).clip(0, 1)*3)/3)*T; A += a[..., None]*np.array(k, float)
     for _, p in PLAGES: fond(C.doux(p, r=.9)*((C.niv < 1) & ~C.net(ILOT)), 'sable')
-    A += (np.select([C.niv == 2, C.niv == 1, C.niv == -1], [15, 8, -11], 0)*T)[..., None]
+    A += (C.teinte*T)[..., None]
     bord = T & (C.niv < 1) & ~C.net(ILOT, [q for q in ETAGES if 'phare' in q[0]][0][5]) & ~(np.array(Image.fromarray((T*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.35*e))) > 236); A[bord & ~C.mole] = col('sable')
     for p in CHAMPS: q = C.net(p); A[q] = col('champ')+(((C.X[q]*3).astype(int) % 2)*18)[:, None]
     # la roche : trois tons en marches, un bord noir, une ombre au pied

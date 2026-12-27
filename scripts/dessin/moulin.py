@@ -9,34 +9,12 @@ from salle import *
 from meubles import PATE, FARINE, VIANDE, BLE, CUIR
 from peche import EAU, eau
 import moisson as MO
+BLE_COUPE = [botte(g) for g in range(4)]
 W_, H_ = 480, 360; PORTE = (262, 302); FOURS = (326, 440); PETRIN = (436, 154); TABLE = (434, 469, 238, 58); BASSIN = (8, 46, 252); CUISINE, MOUD = 1, 2      # ce qu'il fait
 _o = lambda x, y, id_, p, n, t: ((x, y), ('meunier', 'plaines', id_), p, n, t)      # ses pieds (x, y), qui, ce qu'il fait, le niveau de sa pelle, son décalage
 POSTES = (_o(107, 150, 'ysabeau_meule', MOUD, 3, 0), _o(228, 150, 'odon_farinier', CUISINE, 2, 78), _o(107, 212, 'fulbert_petrin', CUISINE, 1, 104), _o(228, 212, 'marguerite_blutoir', MOUD, 2, 130), _o(107, 274, 'pierrot_petrin', MOUD, 1, 26), _o(228, 274, 'aude_petrin', CUISINE, 3, 52))
 VENDEUR = ('meunier', 'plaines', 'jacquemin_meule'); COMPTOIR = (348, 472, 322); COFFRE = (450, 291)
 # ─── la pièce ───
-@functools.lru_cache(None)
-def botte(g=0):
-    """une botte de blé couchée, les tiges coupées vers nous, les épis au fond ; comptée depuis le bas de son bout rond"""
-    r = random.Random(g); S = {}; T = MO.MUR; R, L = 7, 15; bord = lambda i: round((R*R-i*i)**.5) if abs(i) <= R else 0
-    for k in sorted(range(7), key=lambda k: -abs(k-3)): u = (k-3)/3; C = [(u*(R-1)+math.sin(math.radians(u*30))*j, -R-L-2+abs(u)*3-math.cos(math.radians(u*30))*j) for j in range(10)]; MO.epi_(S, C, T, 1.75)
-    for i in range(-R, R+1):      # le dessus : des tiges dans la longueur, le lien au milieu
-        u = i/R; t = r.random(); n = (3 if u > .15 else 2 if u > -.5 else 1)-(t < .35)+(t > .8 and u > -.2)
-        for y in range(-R-bord(i)//2-L, -R+1): S[i, y] = T[max(0, min(4, n-((y*3+i*5) % 11 == 0)))]
-        for j, c in ((0, 4), (1, 2), (2, 1)): S[i, -R-9-round(bord(i)*.55)+j+3] = CUIR[max(0, c-(u < -.4))]
-    for i in range(-R, R+1):      # le bout rond : les tiges coupées
-        for j in range(-R, R+1):
-            d = math.hypot(i, j)
-            if d < R+.4: S[i, j-R] = T[0] if d > R-.8 and j < 1 else T[1] if d > R-.8 else T[max(1, min(4, (3 if i-j > 2 else 2)+(1 if (q := r.random()) < .3 else -1 if q > .74 else 0)-(i-j < -6)))]
-    for q in list(S):
-        for v in A.voisins(q): v in S or S.__setitem__(v, N)
-    return S
-def pose_ombre(im, x, y, o, l):
-    """un petit objet posé par terre, avec son ombre"""
-    b = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(b).ellipse((x-l//2, y-4, x+l//2+3, y+1), fill=(0, 0, 0, 80)); im.alpha_composite(b); colle(im, x, y, o)
-def tas(im, x, y, rangs=(3, 2, 1)):
-    """les bottes empilées comme les bûches"""
-    for k, n in enumerate(rangs):
-        for i in range(n): colle(im, round(x+(i-(n-1)/2)*15), y-k*13-(i*5+k*3) % 2, botte((i+k*2) % 4))
 def poudre(px, x, y, rx, ry, g, ici):
     """de la farine répandue : une tache pâle au bord irrégulier, plus blanche au milieu"""
     b = R_.bruit(g+x % 9, 2*rx+9, 2*ry+9, 5)
@@ -49,7 +27,7 @@ def piece():
     S = Salle(W_, H_, PORTE, (107, 228), (168, 288, 383, 469), [(x, 104, 56) for x in FOURS])
     # à gauche, du côté de la roue (dehors) : le bassin et sa vanne, et tous les postes, la meule tournée vers l'eau ; dans le coin, le blé livré et un sac de farine
     x0, x1, y1 = BASSIN; S.pose(1, M.vanne(x0+7, x1-7, FOND)); S.peint(lambda im, _: M.crans(im, (x0+x1)//2, FOND)); S.pose(2, M.bassin(x0, x1, FOND, y1)); S.peint(lambda im, _: M.eau_calme(im, eau(x1-x0, y1-FOND, 5), EAU, x0, FOND))
-    S.peint(lambda im, _: (im.alpha_composite(Image.new('RGBA', (47, 5), (0, 0, 0, 80)), (16, 341)), tas(im, 38, 344)), 344); S.peint(lambda im, _: pose_ombre(im, 82, 344, M.SAC, 20), 344)
+    S.peint(lambda im, _: (im.alpha_composite(Image.new('RGBA', (47, 5), (0, 0, 0, 80)), (16, 341)), tas(im, 38, 344, BLE_COUPE)), 344); S.peint(lambda im, _: pose_ombre(im, 82, 344, M.SAC, 20), 344)
     # au fond, les fours et leur bois ; contre le mur de droite, le pétrin et la table où les pâtons attendent ; le comptoir et le coffre. Le milieu reste vide : on y passe
     for x in FOURS: S.pose(102, M.four(x, 102)); S.peint(lambda im, _, x=x: M.bouche(im, x, 91))
     S.pose(PETRIN[1], M.petrin(*PETRIN, 66)); S.peint(lambda im, _: colle(im, PETRIN[0], PETRIN[1]-20, M.pate(52, 12, 4))); S.pose(98, M.buches(sum(FOURS)//2, 98, 3)); [S.pose(0, M.lanterne(a, FOND+3, 30)) for a in (168, 288)]

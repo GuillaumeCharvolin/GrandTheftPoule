@@ -10,6 +10,7 @@ import rochers as R_
 from arbres import N, gam
 CHENE = gam('452811 754620 a46a32 c8904c e6ba76'); FONCE = gam('1e130c 382214 54351f 70492c 8e6440'); SOL = gam('4a3020 654429 7c5636 8f6743 a87c52'); PIERRE = gam('2c2a2c 4a4648 6c6664 8e867e b2a898'); BRIQUE = gam('3c1610 662a1a 8c4428 ae6238 cc8650')
 CREPI = gam('8a6a40 ac8a58 c8a870 dabe88 ead4a4'); FER = gam('222c3e 40526e 7088a4 b0c4d8 f4fafc'); NOIR = gam('101218 20242e 363c4a 545c6c 808898'); OR = gam('6a3a00 a86200 f0a010 ffd850 fff6c0'); CUIR = gam('2a1408 4a2412 6e381c 985830 bc7e4c'); TOILE = gam('5e4c30 82704a a69268 c6b48a e2d4ae'); VERT = gam('0a2c12 125024 1c7434 3a9a4c 74c474'); CENDRE = gam('141216 221e22 363034 4e464a 6a6064'); EAU = gam('123a5c 1f5682 3a7ca8 78b4d4 d4f0f8')
+ROUGE = gam('3c0406 6a0a0c a01410 d42a1c f4644a'); BLEU = gam('00143c 002664 0046b7 2c74dc 7cb4f4')      # les montagnes
 LUM = np.array((.5, .3, .81)); OMB_HAUT = np.array((.5, -.36, .79)); OMB_FACE = np.array((.3, .55, .78)); SEUILS = (.05, .36, .63, .835)
 # ─── les formes ───
 def pave(x0, x1, y0, y1, z0, z1, m, t='bois', g=0, **k): return dict(f='pave', x0=x0, x1=x1, y0=y0, y1=y1, z0=z0, z1=z1, m=m, t=t, g=g, **k)
@@ -99,6 +100,8 @@ def grain(q, X, Y, Z, n, g):
         if q.get('fond'): R = np.sqrt((X-q['x'])**2+((Y-q['y'])/q['k'])**2); d = np.where(haut, 0, d)
         else: d2, c2 = bois(X, Y-q['y']+50, g, 4); d = np.where(haut, d2, d); creux |= haut & c2
         return d, creux
+    if t == 'osier':      # des brins tressés : un dessus, un dessous
+        a = np.floor((np.degrees(np.arctan2((Y-q['y'])/q['k'], X-q['x']))+360)/14).astype(int); v = np.floor(Z/2).astype(int); return np.where((a+v) % 2 == 0, 1, -1), zero[1]
     if t == 'cernes':
         R = np.hypot(X-q['x'], Z-q['z']); bout = n[..., 1] > .5; a = np.arctan2(Z-q['z'], X-q['x']); e = R+np.sin(a*3+g)*.35; d, _ = bois(Y, (X-q['x'])*1.3+30, g); r = q['r']; anneau = (np.abs(e-r*.42) < .55) | (np.abs(e-r*.08) < .5)
         return np.where(bout, np.where(R > r-1.4, -1, np.where(anneau, 1, np.where(a > .2, 3, 2))), d), np.zeros(X.shape, bool)

@@ -5,16 +5,16 @@ import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image, ImageDraw
-import arbres as A, bucheron as B, outils as O, rochers as R_, meubles as M
+import arbres as A, bucheron as B, moisson as MO, outils as O, rochers as R_, meubles as M
 from arbres import N, gam
-from volumes import solide, pave, taille, CHENE, FONCE, SOL, PIERRE, CREPI, FER, OR, VERT, CENDRE
+from volumes import solide, pave, taille, CHENE, CUIR, FONCE, SOL, PIERRE, CREPI, FER, OR, VERT, CENDRE
 FOND, HAUT, MUR = 74, 64, 8      # le pied du mur du fond ; sa hauteur ; l'épaisseur des autres murs, dont on ne voit que le dessus
 hx = lambda s: gam(s)[0]
 # ─── la pièce ───
 class Salle:
-    """W, H : sa taille ; porte : ses deux bords, en bas ; fenetres, poteaux : où, sur le mur du fond ; comptoir (x0, x1, y), coffre (x, y) ; feux : (x, y, portée) de ce qui éclaire le sol"""
-    def __init__(s, W, H, porte, fenetres, poteaux, feux=()):
-        s.W, s.H, s.porte, s.fenetres, s.feux, s.mains = W, H, porte, fenetres, feux, []; s.L = [pave(0, W, FOND, H+90, -5, 0, SOL, lame=8, long=66, g=1, dt=s.sol, graine=4), pave(0, W, FOND-9, FOND, 0, HAUT, CREPI, 'crepi', g=2, graine=7, dt=1), pave(0, W, FOND-9, FOND+2, 0, 15, PIERRE, 'maconne', g=2, h=8, l=19, graine=11, ombre=1), pave(0, W, FOND-30, FOND, HAUT, HAUT+3, FONCE, g=5, lame=9, sans_ombre=1)]
+    """W, H : sa taille ; porte : ses deux bords, en bas ; fenetres, poteaux : où, sur le mur du fond ; comptoir (x0, x1, y), coffre (x, y) ; feux : (x, y, portée) de ce qui éclaire le sol ; tissu, accent : les couleurs du royaume"""
+    def __init__(s, W, H, porte, fenetres, poteaux, feux=(), tissu=VERT, accent=OR):
+        s.W, s.H, s.porte, s.fenetres, s.feux, s.tissu, s.accent, s.mains = W, H, porte, fenetres, feux, tissu, accent, []; s.L = [pave(0, W, FOND, H+90, -5, 0, SOL, lame=8, long=66, g=1, dt=s.sol, graine=4), pave(0, W, FOND-9, FOND, 0, HAUT, CREPI, 'crepi', g=2, graine=7, dt=1), pave(0, W, FOND-9, FOND+2, 0, 15, PIERRE, 'maconne', g=2, h=8, l=19, graine=11, ombre=1), pave(0, W, FOND-30, FOND, HAUT, HAUT+3, FONCE, g=5, lame=9, sans_ombre=1)]
         s.pose(0, M.poutres(0, W, FOND, HAUT, poteaux)); [s.pose(0, M.fenetre(x, FOND, 24)) for x in fenetres]
         for a, b, c, e in ((0, MUR, FOND-8, H+90), (W-MUR, W, FOND-8, H+90), (0, porte[0], H+HAUT-9, H+90), (porte[1], W, H+HAUT-9, H+90)): s.L.append(pave(a, b, c, e, HAUT-1, HAUT, FONCE, lame=5, g=5, pied=999, sans_ombre=1, axe='y' if b-a == MUR else 'x', dt=-1))      # les murs coupés : leur dessus
     def sol(s, X, Y):
@@ -27,7 +27,7 @@ class Salle:
     def pose(s, y, formes): [f.setdefault('pied', y) for f in formes]; s.L.extend(formes)      # y : le pied au sol
     def peint(s, f, y=None): s.mains.append((f, y))      # f(im, sol) dessine à la main, dans l'ordre ; y : son pied (None : c'est du sol, ou c'est posé sur un meuble) ; sol[y, x] : on est sur le plancher
     def tapis(s):
-        a, b = s.porte; c = s.H-11; q = M.groupe(); s.L += [pave(a-6, b+6, c-15, c, 0, .6, VERT, 'uni', g=q, pied=1), pave(a-3, b+3, c-13, c-2, .6, .8, OR, 'uni', g=q, pied=1, dt=-1), pave(a-1, b+1, c-11, c-4, .8, 1, VERT, 'uni', g=q, pied=1)]
+        a, b = s.porte; c = s.H-11; q = M.groupe(); s.L += [pave(a-6, b+6, c-15, c, 0, .6, s.tissu, 'uni', g=q, pied=1), pave(a-3, b+3, c-13, c-2, .6, .8, s.accent, 'uni', g=q, pied=1, dt=-1), pave(a-1, b+1, c-11, c-4, .8, 1, s.tissu, 'uni', g=q, pied=1)]
     @functools.cached_property
     def fond(s):
         """l'image de la pièce vide de gens ; et le pied de ce qui est à chaque pixel"""
@@ -80,6 +80,35 @@ def eclair(im, x, y, t):
 def brille(im, x, y, t):
     """un petit éclat blanc sur l'objet neuf"""
     px = im.load(); l = (1, 3, 2, 1)[t]; [px.__setitem__((x+i, y+j), FER[3]) for k in range(-l, l+1) for i, j in ((k, 0), (0, k))]
+LIN = gam('2c4a20 527030 7c9440 a4b45c ccd488'); COUPE_LIN = gam('4c5a24 868a44 b8b064 dcd090 f4ecc0'); BLEUET = gam('2440a0 3c68d8 6498f4 a8ccff fff4c8')      # le lin coupé, ses fleurs (les couleurs de `cueillette.py`)
+def fleur_de_lin(S, C, k):
+    """une tige qui dépasse, sa fleur au bout"""
+    for x, y in C: S[round(x), round(y)] = LIN[2+k % 2]
+    for i, j, c in ((0, 0, 4), (-1, 0, 1), (1, 0, 2), (0, 1, 1), (0, -1, 3), (1, -1, 3), (-1, -1, 2), (1, 1, 1), (-1, 1, 1)): S[round(x)+i, round(y)+j] = BLEUET[c]
+@functools.lru_cache(None)
+def botte(g=0, sorte='blé'):
+    """une botte couchée, les tiges coupées vers nous, les épis (ou les fleurs du lin) au fond ; comptée depuis le bas de son bout rond"""
+    r = random.Random(g); S = {}; T = MO.MUR if sorte == 'blé' else LIN; R, L = 7, 15; bord = lambda i: round((R*R-i*i)**.5) if abs(i) <= R else 0
+    for k in sorted(range(7), key=lambda k: -abs(k-3)): u = (k-3)/3; C = [(u*(R-1)+math.sin(math.radians(u*30))*j, -R-L-2+abs(u)*3-math.cos(math.radians(u*30))*j) for j in range(10)]; MO.epi_(S, C, T, 1.75) if sorte == 'blé' else k % 2 == 0 and fleur_de_lin(S, C[:(7, 0, 9, 0, 6, 0, 8)[k]], k)
+    for i in range(-R, R+1):      # le dessus : des tiges dans la longueur, le lien au milieu
+        u = i/R; t = r.random(); n = (3 if u > .15 else 2 if u > -.5 else 1)-(t < .35)+(t > .8 and u > -.2)
+        for y in range(-R-bord(i)//2-L, -R+1): S[i, y] = T[max(0, min(4, n-((y*3+i*5) % 11 == 0)))]
+        for j, c in ((0, 4), (1, 2), (2, 1)): S[i, -R-9-round(bord(i)*.55)+j+3] = CUIR[max(0, c-(u < -.4))]
+    T = T if sorte == 'blé' else COUPE_LIN
+    for i in range(-R, R+1):      # le bout rond : les tiges coupées
+        for j in range(-R, R+1):
+            d = math.hypot(i, j)
+            if d < R+.4: S[i, j-R] = T[0] if d > R-.8 and j < 1 else T[1] if d > R-.8 else T[max(1, min(4, (3 if i-j > 2 else 2)+(1 if (q := r.random()) < .3 else -1 if q > .74 else 0)-(i-j < -6)))]
+    for q in list(S):
+        for v in A.voisins(q): v in S or S.__setitem__(v, N)
+    return S
+def pose_ombre(im, x, y, o, l):
+    """un petit objet posé par terre, avec son ombre"""
+    b = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(b).ellipse((x-l//2, y-4, x+l//2+3, y+1), fill=(0, 0, 0, 80)); im.alpha_composite(b); colle(im, x, y, o)
+def tas(im, x, y, bottes, rangs=(3, 2, 1)):
+    """les bottes empilées comme les bûches"""
+    for k, n in enumerate(rangs):
+        for i in range(n): colle(im, round(x+(i-(n-1)/2)*15), y-k*13-(i*5+k*3) % 2, bottes[(i+k*2) % len(bottes)])
 # ─── le rythme : des petits coups qui n'avancent presque pas, un grand élan, boum, l'objet saute dans sa main, il le montre et le range ───
 TOC = ['prêt', 'lève', 'lève', 'tape', 'tape', 'rebond', 'prêt', 'prêt', 'prêt']; FORT = ['prêt', 'prêt', 'élan', 'élan']+['haut']*7+['descend']+['boum']*2+['recul']*9; CHOC = 12; COUPS = 6
 ARRIVE, VOL, MONTRE = 18, 11, 24      # il prépare ; l'objet saute dans sa main ; il le montre

@@ -30,6 +30,7 @@ OBJETS = {
  'épée': [('o', barre(-4, -2)), ('c', barre(-2, 2)), ('f', [(3, -1), (15, -1), (17, 0), (17, .4), (15, 1), (3, 1)]), ('o', barre(2, 4, -4, 4))],
 }
 OBJETS['aiguille au travail'] = [('f', barre(-3, 6, -.8, .8)), ('f', [(9, 0), (5, -.6), (5, .6)]), ('r', barre(-4, -2, -1, 1))]      # la pointe devant, le chas derrière
+OBJETS['aiguille au métier'] = [('f', barre(-4, 13)), ('f', [(12, -1), (17, 0), (12, 1)]), ('f', [(-9, 0), (-7, -2), (-4, -2), (-4, 2), (-7, 2)]), ('r', barre(-7, -5, -.5, .5)), ('r', [(-7, 0), (-5, 0), (-5, 4), (-1, 7), (4, 6), (4, 7.4), (-1, 8.6), (-6.4, 5)])]      # la même, tenue par le chas : la pointe loin devant
 CORDE = lambda u, v: [('n', barre(u, u+1, -2, 2)), ('n', barre(v, v+1, -2, 2))]      # la pierre est irrégulière, liée au manche
 PIERRE = {'hache': [('b', barre(-6, 13)), ('m', [(8, -3), (11, -3), (12, 1), (14, 4), (13, 6), (11, 6), (10, 7), (7, 7), (5, 5), (7, 1)])]+CORDE(7, 10),
           'pioche': [('b', barre(-6, 13)), ('m', [(14, -3), (15, 1), (13, 5), (9, 8), (9, 6), (10, 3), (10, -3), (11, -5), (13, -5)])]+CORDE(10, 12), 'marteau': [('b', barre(-5, 10)), ('m', [(8, -3), (13, -4), (14, 0), (13, 5), (9, 6), (7, 3), (7, -2)])]+CORDE(8, 11)}
@@ -55,7 +56,7 @@ VIEUX['outil'] = [('b', barre(-10, 9)), ('m', [(3, -1.6), (8, -1.6), (8, 1.4), (
 def dessin(objet, palier, cote, angle, serre=1):
     """l'objet : {(x, y): couleur}, (0, 0) = le coin haut gauche de la main qui le tiendrait ; cote : le tranchant à gauche (-1) ou à droite (1) ; la lumière vient toujours d'en haut à droite"""
     a = radians(angle); Z, R = 8, 26; l = {}; pts = np.zeros((R*2*Z, R*2*Z), 'uint8'); F = PIERRE.get(objet) if palier == 2 else VIEUX.get(objet) if palier == 0 else None; F = F or OBJETS[objet]
-    if palier < 3 and objet in ('épée', 'aiguille', 'aiguille au travail'): F = [('m' if q == 'f' else q, p) for q, p in F]      # l'épée et l'aiguille ont aussi leurs niveaux
+    if palier < 3 and objet in ('épée', 'aiguille', 'aiguille au travail', 'aiguille au métier'): F = [('m' if q == 'f' else q, p) for q, p in F]      # l'épée et l'aiguille ont aussi leurs niveaux
     for k, (_, poly) in enumerate(F, 1):
         im = Image.new('L', (R*2*Z, R*2*Z)); p = [(u, w*serre if abs(w) > 1 else w) for u, w in poly]
         ImageDraw.Draw(im).polygon([((R+cote*(w*cos(a)+u*sin(a)))*Z-.5, (R-(u*cos(a)-w*sin(a)))*Z-.5) for u, w in p], fill=1); pts[np.asarray(im) > 0] = k

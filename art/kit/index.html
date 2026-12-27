@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Revue : la muraille et la falaise</title>
-<meta name="claude:search" content="Page de relecture de trois dessins en pixel art d'un jeu médiéval vu de dessus : une muraille, une falaise et les pièces du mur. On regarde un dessin à la fois, on zoome, on touche l'endroit qui ne va pas pour y poser un point et une note, puis on dit « ça va » ou « à revoir ». Fond vert sombre, grandes images, boutons dorés ; un outil d'annotation d'images.">
+<meta name="claude:search" content="Page de relecture de quatre dessins en pixel art d'un jeu médiéval vu de dessus : des escaliers, une muraille, une falaise et les pièces du mur. On regarde un dessin à la fois, on zoome, on touche l'endroit qui ne va pas pour y poser un point et une note, puis on dit « ça va » ou « à revoir ». Fond vert sombre, grandes images, boutons dorés ; un outil d'annotation d'images.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Nunito+Sans:wght@400;700&display=swap">
 <style>
@@ -68,10 +68,11 @@ textarea{display:block;width:100%;font:inherit;background:var(--nuit);color:var(
 <label for="texte">Le même avis en texte, au cas où</label><textarea id="texte" rows="8" readonly></textarea><div class="pas"><button id="copie">Copier le texte</button></div></section>
 <script>{
 const V=[
-{k:'essai-muraille',n:'La muraille, tous les angles',g:"Le mur B1, avec les contreforts et la fenêtre-lampe du B6. Regarde surtout les coins et la porte.",s:"À chaque angle rentrant, un pilier et des créneaux qui font le tour. Là où un mur arrive sur une tour, une petite porte à la place de la fenêtre. Un escalier pour monter."},
-{k:'essai-falaise',n:'La falaise, avec la roche 2',g:"Ta roche n° 2 sur les falaises et la petite butte.",s:"Les traits noirs entre les blocs sont devenus des fentes sombres, et la roche se répète sans couture."},
-{k:'muraille',n:'Les pièces du mur',g:"Chaque pièce toute seule : corriger une pièce la corrige partout.",s:"Le mur du dehors, le mur du dedans, le mur de côté, la porte, l'escalier, les tours."}];
-const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},CLE='revue-angles-1',DEPUIS=1798406539419; // les avis d'avant portaient sur les anciens dessins
+{k:'escaliers',n:'Six escaliers au choix',g:"Lequel pour les falaises ? Tu peux en garder plusieurs : un pour les routes, un pour les sentiers.",s:"Une marche fait maintenant 7 pixels, un quart de personnage. Avant, elle en faisait 14."},
+{k:'essai-muraille',n:'La muraille corrigée',g:"Les angles, les portes, la grande porte et ses bannières. Deux escaliers montent au rempart : de face à gauche, le long du mur à droite. Lequel tu préfères ?",s:"L'angle est une pierre en L de la taille des autres. La porte est celle des maisons. Sous l'arc, on voit la route dans l'ombre."},
+{k:'essai-falaise',n:'La falaise corrigée',g:"Le bord de l'herbe sur les côtés, et l'escalier n° 1 posé sur les deux chemins.",s:"Plus de bande d'herbe unie : c'est l'herbe du dessous, avec l'ombre du plateau dessus."},
+{k:'muraille',n:'Les pièces du mur',g:"Regarde surtout la bannière : la tête de renard est la même des deux côtés, sans noir.",s:"La bannière est montrée deux fois plus grande que dans le jeu."}];
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},CLE='revue-escaliers-1',DEPUIS=1798412889495; // les avis d'avant portaient sur les anciens dessins
 
 let E={},i=0,z=0,db=null,lu=false,vif=-1,agi=false;addEventListener('pointerdown',()=>{agi=true},true);const attente=new Set(),enCours=new Set();
 const vide=()=>({etat:'',note:'',points:[],t:0}),de=k=>E[k]||(E[k]=vide());

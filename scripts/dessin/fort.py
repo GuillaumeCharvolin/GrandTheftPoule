@@ -1,22 +1,23 @@
 """La muraille choisie (27/12) : brique sombre et pierre verte (B1), contreforts, fenêtre allumée. Ses pièces et leur assemblage ; jamais de mur en biais.
 python3 fort.py → art/kit/muraille.png"""
 import sys; sys.dont_write_bytecode = True
-import os, math
+import os, math, functools
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
-import kit_mur as KM, kit_styles as KS, kit_falaise as KF
+import kit_mur as KM, kit_styles as KS, escaliers as ES
 from kit_styles import nuance, cerne, colle, hx, NUIT, VERTG, affine, creneaux
-STYLE = dict(KS.B_['B1'], nom='La muraille des plaines', fenetre=1); HAUT = 66; EP = 23; R_T = 42      # la hauteur du mur ; la demi-épaisseur d'un côté ; la demi-largeur d'une tour, toit compris
+STYLE = dict(KS.B_['B1'], nom='La muraille des plaines', fenetre=1); HAUT = 66; EP = 23; R_T = 42; H_T = 122      # la hauteur du mur ; la demi-épaisseur d'un côté ; la demi-largeur d'une tour, toit compris ; sa hauteur
 img = lambda a: Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
-def pan(s, w, g=1, av=None, ar=None, bouts=(0, 0), dehors=False, tours=(0, 0), trou=None):
-    """un mur qui nous fait face, d'une tour à l'autre. av, ar : où vont les merlons de devant et de derrière ; bouts : ce bout se voit (à gauche, à droite) ; dehors : la face extérieure, avec ses contreforts ; tours : une tour à ce bout ; trou : pas de parapet ici, un escalier y arrive"""
-    av, ar = av or (0, w), ar or (0, w); a = np.zeros((106, w, 4), int); d, m, c, l = s['bord']; M = KS.merlon(s); P = 32; dv, de = (creneaux(av[0], trou[0], P)+creneaux(trou[1], av[1], P) if trou else creneaux(*av, P)), creneaux(*ar, P)
+def pan(s, w, g=1, av=None, ar=None, bouts=(0, 0), dehors=False, tours=(0, 0), trous=()):
+    """un mur qui nous fait face, d'une tour à l'autre. av, ar : où vont les merlons de devant et de derrière ; bouts : ce bout se voit (à gauche, à droite) ; dehors : la face extérieure, avec ses contreforts ; tours : une tour à ce bout ; trous : pas de parapet ici, un escalier y arrive"""
+    av, ar = av or (0, w), ar or (0, w); a = np.zeros((106, w, 4), int); d, m, c, l = s['bord']; M = KS.merlon(s); P = 32; dv, de = sum((creneaux(p, q, P) for p, q in zip([av[0]]+[v for _, v in sorted(trous)], [u for u, _ in sorted(trous)]+[av[1]])), []), creneaux(*ar, P)
     b = np.zeros((11, w, 4), int); b[6:, :, :3] = m; b[8:, :, :3] = d; b[6:, :, 3] = 255; colle(a, cerne(b), 0, 0)
     for x in de: colle(a, M[:10], x-1, 0)
     a[10:36, :, :3] = s['sol'](w, 26, g); a[10:36, :, 3] = 255; f = a[10:14, :, :3]; nuance(f, np.ones(f.shape[:2], bool), -2)
     a[36] = (0, 0, 0, 255); a[37:39, :, :3] = c; a[39, :, :3] = m; a[37:40, :, 3] = 255; f = s['face'](w, 66, g).copy(); KS.rang_clair(f, 56, 66, s['bord']); X = np.arange(w); Y = np.arange(66)[:, None]*np.ones(w, int)
     nuance(f, Y < 4, -2); nuance(f, (Y >= 4) & (Y < 9+(X//7*5 % 4)), -1); nuance(f, Y > 62, -1); a[40:, :, :3] = f; a[40:, :, 3] = 255; a[40, :, :3] = np.minimum(a[40, :, :3], d//2); a[105] = (0, 0, 0, 255)
+    for u, v in trous: a[36:41, u+1:v-1, :3] = c
     for x in dv: colle(a, M, x-1, 25)
     f = a[..., :3]; YY, XX = np.mgrid[:106, :w]
     if tours[1]: bd = w-KM_R-13; nuance(f, (XX > bd+(YY//9 % 2)) & (YY > 39) & (YY < 105), -2); nuance(f, (XX > bd+5) & (YY > 10) & (YY < 36), -1)      # l'ombre de la tour sur le mur, à gauche d'elle
@@ -40,36 +41,81 @@ def cote(s, h, g=None, dr=None):
         for y in creneaux(u, v, 32, 20) if v-u > 30 else []:
             a[y:y+21, x:x+10, :3] = 0; a[y+1:y+15, x+1:x+9, :3] = c; a[y+1:y+4, x+4:x+9, :3] = l; a[y+1:y+9, x+7:x+9, :3] = l; a[y+15:y+20, x+1:x+9, :3] = m; a[y+15, x+1:x+9, :3] = d; a[y+16:y+20, x+1:x+3, :3] = d
     return img(affine(a, d))
-def pilier(s, w=14, h=21):
-    """le pilier d'angle : là où deux murs se rejoignent, les deux rangées de créneaux finissent sur lui"""
-    d, m, c, l = s['bord']; a = np.zeros((h, w, 4), int); a[..., 3] = 255; a[1:13, 1:-1, :3] = c; a[1:3, 4:-1, :3] = l; a[1:9, -3:-1, :3] = l; a[13, 1:-1, :3] = d; a[14:-1, 1:-1, :3] = m; a[14:-1, 1:4, :3] = d; a[14:-1, -2, :3] = c; a[[0, 0, -1, -1], [0, -1, 0, -1], 3] = 0; return img(a)
-def porte(s, w=228, ouv=180):
-    """la porte : un arc bas en pierres claires, la herse relevée dans son ombre, le chemin de ronde plus haut que celui du mur ; dessous, c'est vide, la route passe"""
+def angle(s, sorte, droite):
+    """la pierre d'angle : un merlon en L, de la même taille que les autres, qui tourne avec le mur. sorte : le coin de dehors ou de dedans, d'un côté qui vient du fond ou qui part vers nous ; droite : ce coin est à droite. Rend l'image et sa place (x depuis le bord gauche du côté, y depuis le haut du mur)"""
+    d, m, c, l = s['bord']; B, f_ = {'dehors, fond': (((1, 13, 9, 31), (1, 26, 19, 31)), (10, 10)), 'dedans, fond': (((37, -11, 45, 6), (37, 1, 55, 6)), (4, 4)), 'dehors, devant': (((1, 1, 19, 6), (1, 1, 9, 16)), (4, 5)), 'dedans, devant': (((37, 26, 55, 31), (37, 26, 45, 40)), (10, 5))}[sorte]
+    oy, W, H = -14, 60, 66; T, F = np.zeros((H, W), bool), np.zeros((H, W), bool)      # le dessus, la face
+    for (x0, y0, x1, y1), k in zip(B, f_): T[y0-oy:y1-oy, x0:x1] = True; F[y1-oy:y1-oy+k, x0:x1] = True
+    if droite: T, F = [np.roll(q[:, ::-1], 46-W, 1) for q in (T, F)]
+    ox = 0
+    if droite: T, F, ox = np.roll(T, 14, 1), np.roll(F, 14, 1), 14
+    F &= ~T; a = np.zeros((H, W, 4), int); a[T, :3] = c; a[F, :3] = m; a[T | F, 3] = 255; g = lambda q, dx, dy: np.roll(np.roll(q, dx, 1), dy, 0); xs = np.nonzero(T.any(0))[0]; X = np.arange(W)[None]
+    a[T & ~(g(T, 0, 1) & g(T, 0, 2)) & (X > xs[0]+(xs[-1]-xs[0])*.4), :3] = l; a[T & ~(g(T, -1, 0) & g(T, -2, 0)), :3] = l; a[F & g(T, 0, 1), :3] = d; a[F & ~(g(F, 1, 0) & g(F, 2, 0)) & ~g(T, 1, 0), :3] = d
+    return img(cerne(a)), -ox, oy
+def porte(s, w=228, ouv=172):
+    """la porte : un arc bas en pierres claires ; dessous on voit la route, dans l'ombre du passage ; la herse relevée pend de la voûte, ses pointes en bas"""
     d, m, c, l = s['bord']; H = 134; a = np.zeros((H, w, 4), int); t = np.array(pan(s, w, 5, (18, w-18), (18, w-18))).astype(int); a[:40] = t[:40]; f = s['face'](w, H-40, 9).copy(); KS.rang_clair(f, H-50, H-40, s['bord']); Y, X = np.mgrid[:H, :w]; a[40:, :, :3] = f; a[40:, :, 3] = 255; F = a[..., :3]; nuance(F, (Y > 40) & (Y < 45), -2); nuance(F, (Y >= 45) & (Y < 50+(X//7*5 % 4)), -1); a[40, :, :3] = d//2
-    cx = w/2-.5; R = ouv/2; ay, e = 90, 28; arc = lambda D: ay-(e+D)*np.sqrt(np.maximum(0, 1-((X-cx)/(R+D))**2)); A = np.abs(X-cx); dans = (A <= R) & (Y >= arc(0)); tour_ = (A <= R+10) & (Y >= arc(10)) & ~dans
+    cx = w/2-.5; R = ouv/2; ay, e = 88, 28; arc = lambda D: ay-(e+D)*np.sqrt(np.maximum(0, 1-((X-cx)/(R+D))**2)); A = np.abs(X-cx); dans = (A <= R) & (Y >= arc(0)); tour_ = (A <= R+10) & (Y >= arc(10)) & ~dans
     an = np.degrees(np.arctan2((ay-Y)*R/e, X-cx)) % 360; bas = Y >= ay; k = np.where(bas, 40+(Y-ay)//12, (an//12)).astype(int); joint = np.where(bas, (Y-ay) % 12 == 11, np.abs(an % 12-6) > 5.4); T = np.array([m, c, (np.array(m)+c)//2])[k % 3]; F[tour_] = T[tour_]; F[tour_ & joint] = d; q = tour_ & (Y < arc(10)+1.6) & ~bas & ~joint; F[q] = l; q = tour_ & bas & (X > cx) & (A > R+8); F[q] = l; q = tour_ & bas & (X < cx) & (A > R+8); F[q] = d
-    a[dans] = 0; p = np.pad(a[..., 3] > 0, 1, mode='edge'); z = (~p[:-2, 1:-1] | ~p[2:, 1:-1] | ~p[1:-1, :-2] | ~p[1:-1, 2:]) & (a[..., 3] > 0) & (Y > 45); a[z] = (0, 0, 0, 255)
-    fin = ay+2; h_ = dans & (Y < fin); c_ = (X-int(cx-R)) % 12; g_ = (Y-58) % 10; a[h_] = (*hx('100e16')[0], 255); fer = hx('2c3240 4c566c 8490a8'); b = h_ & np.isin(c_, (4, 5, 6)) & (Y < fin-6); a[b, :3] = fer[1]; a[b & (c_ == 6), :3] = fer[2]; a[b & (c_ == 4), :3] = fer[0]; b = h_ & (g_ < 2) & (Y < fin-8); a[b, :3] = fer[0]; a[b & (g_ == 0), :3] = fer[1]
-    pt = h_ & (Y >= fin-6); a[pt] = 0; q = pt & (np.abs(c_-5) <= (fin-Y)//3); a[q] = (*fer[1], 255); a[q & (c_ == 5)] = (*fer[2], 255); a[H-1, a[H-1, :, 3] > 0] = (0, 0, 0, 255)
-    im = img(affine(a, d)); KM.drap(im, int(cx), 38); return im
-def tour(s, haute=0, ronde=False):
-    """ronde : un chemin de ronde arrive devant elle ; à la place de la fenêtre, la porte par où passent les gardes"""
-    a, x, y = KS.tour(dict(s, fenetre=0) if ronde else s, corps=104+haute); a = a.astype(int)
-    if ronde: p = petite_porte(s); colle(a, p, x-p.shape[1]//2, y-66-p.shape[0]+1)
-    return img(a), x, y
-def petite_porte(s, w=20, h=27):
-    """une porte de bois sous un arc de pierre claire, à la taille d'une personne"""
-    d, m, c, l = s['bord']; B = hx('4a2a14 6e4220 8c5a2c a87440'); a = np.zeros((h, w, 4), int); Y, X = np.mgrid[:h, :w]; cx = w/2-.5; arc = lambda r: (np.abs(X-cx) <= r) & (Y >= r-np.sqrt(np.maximum(0, r*r-(X-cx)**2))+(w/2-1-r)+1); g, i = arc(w/2-1), arc(w/2-4)
-    a[g] = (*m, 255); q = g & (X > cx) & ~arc(w/2-2); a[q, :3] = c; q = g & (X < cx) & (Y > 9) & ~arc(w/2-2); a[q, :3] = d; k = np.round(X-cx+.5).astype(int)
-    a[i, :3] = B[2]; a[i & (k % 4 == 0), :3] = B[0]; a[i & (k % 4 == 3), :3] = B[3]; a[i & (Y < 9), :3] = (a[i & (Y < 9), :3]*.68).astype(int); a[i & np.isin(Y, (12, 20)), :3] = hx('3a4252')[0]; bord = i & ~arc(w/2-5); a[bord, :3] = 0; a[h-1, a[h-1, :, 3] > 0] = (0, 0, 0, 255); return cerne(a)
-def montee(s, w=64):
-    """l'escalier du rempart : ses marches à lui, dans la pierre claire du mur"""
-    n = np.array(KF.escalier(w)).astype(int); g = n[..., :3].mean(-1); d, m, c, l = s['bord']; T = np.array([(0, 0, 0), d*.72, d, m, c, l]).astype(int); k = np.digitize(g, (24, 78, 108, 150, 196)); n[..., :3] = T[k]; n[54:68, 21:28] = n[54:68, 30:37]; return img(affine(n, d))
+    a[dans] = 0; p = np.pad(a[..., 3] > 0, 1, mode='edge'); z = (~p[:-2, 1:-1] | ~p[2:, 1:-1] | ~p[1:-1, :-2] | ~p[1:-1, 2:]) & (a[..., 3] > 0) & (Y > 45); a[z] = (0, 0, 0, 255); a[H-1, a[H-1, :, 3] > 0] = (0, 0, 0, 255); a = affine(a, d)
+    voile = np.where(Y < arc(0)+7, 205, np.where(Y < arc(0)+20, 170, np.where(Y < H-16, 135, np.where(Y < H-7, 95, 55)))); a[dans] = 0; a[dans, 3] = voile[dans]; a[dans, :3] = (8, 8, 16)      # l'ombre du passage, posée sur la route : on voit toujours ses pierres
+    fer = hx('1c212c 3a4456 5c6a82 94a2b8'); u = (X-int(round(cx))+6) % 14; bout = 86; barre = dans & (u >= 4) & (u <= 7) & (Y < bout+7-np.abs(u-5.5).astype(int)*3)      # un barreau tombe juste au milieu
+    a[barre] = (*fer[1], 255); a[barre & (u == 6), :3] = fer[2]; a[barre & (u == 7), :3] = fer[0]; a[barre & (u == 4), :3] = fer[0]
+    for y in (68, 80): t_ = dans & (Y >= y) & (Y < y+5); a[t_] = (*fer[1], 255); a[t_ & (Y == y), :3] = fer[0]; a[t_ & (Y == y+1), :3] = fer[2]; a[t_ & (Y == y+4), :3] = fer[0]; r_ = t_ & (Y >= y+1) & (Y < y+3) & (u >= 5) & (u <= 6); a[r_, :3] = fer[3]
+    q = dans & (Y < arc(0)+4) & (a[..., :3].sum(-1) > 40); a[q, :3] = (a[q, :3]*.6).astype(int); return img(a)
+# ─── les bannières ───
+TETE = {'plaines': """
+D......
+DD.....
+DID....
+DIID...
+DDDDDDD
+DDDDDDD
+DDEEDDD
+WDEEDDD
+WWDDDDD
+.WWWDDD
+..WWWDD
+...WWWD
+....WWN
+.....WN"""}      # la moitié gauche ; l'autre est la même, et la colonne du milieu prolonge
+def etendard(pays='plaines', h=58):
+    """la bannière du royaume : un drap à bord d'or, une queue en pointe, la tête de sa bête, la même des deux côtés ; le jour vient de droite. Aucun noir dedans"""
+    w = 27; O = np.array(hx('7a4a10 b87a1c e0a838 f8d070')); V = np.array(hx('0c3a1c 145428 1d7038 2c8c48 46a862')); a = np.zeros((h+6, w+6, 4), int); Y, X = np.mgrid[:h, :w]; cx = w//2; b = h-1-np.abs(X-cx)*.62; z = Y <= b; pli = np.array([1, 1, 2, 2, 3, 2, 1, 1, 2, 2, 2, 3, 3, 2, 2, 2, 3, 3, 4, 3, 2, 2, 3, 3, 3, 4, 3]); c = V[np.repeat(pli[None], h, 0)]
+    or_ = z & ((X < 3) | (X > w-4) | (Y > b-3)); c[or_] = O[np.where(X > cx, 2, 1)[or_]]; c[or_ & ((X == 2) | (X == w-3) | (np.abs(Y-(b-3)) < .6))] = O[0]; c[z & (Y < 4)] = (c[z & (Y < 4)]*.7).astype(int)
+    G = TETE[pays].strip('\n').split('\n'); n = len(G[0])
+    for j, g in enumerate(G):
+        for i in range(-n, n+1):
+            q = g[n-1] if i == 0 else g[n-abs(i)]
+            if q != '.': jour = i > 0; c[14+j, cx+i] = {'D': O[2+jour] if j < 9 else O[1+jour], 'I': O[0], 'W': np.array((255, 244, 214) if jour else (232, 210, 160)), 'E': V[0], 'N': V[0]}[q]
+    a[4:4+h, 3:3+w, :3] = c; a[4:4+h, 3:3+w, 3] = z*255; a = cerne(np.pad(a, 1)[..., 1:5] if 0 else a); p = np.zeros((5, w+6, 4), int); p[..., 3] = 255; p[..., :3] = O[2]; p[1, :, :3] = O[3]; p[3:, :, :3] = O[1]; p[0] = p[-1] = (0, 0, 0, 255); p[:, (0, -1)] = (0, 0, 0, 255); a[:5] = p; return img(a)
+def tour(s, haute=0, sorte='fenetre'):
+    """sorte : une fenêtre ; « ronde » : un chemin de ronde arrive devant elle, donc la porte par où passent les gardes ; « bannière » : de chaque côté de la grande porte"""
+    a, x, y = KS.tour(dict(s, fenetre=int(sorte == 'fenetre')), corps=H_T+haute); I = img(a)
+    if sorte == 'ronde': p = petite_porte(s); I.alpha_composite(p, (x-p.width//2, y-66-p.height+1))
+    if sorte == 'bannière': b = etendard(); I.alpha_composite(b, (x-b.width//2, y-H_T-haute+14))
+    return I, x, y
+@functools.lru_cache(None)
+def _porte_maison():
+    """la porte des maisons en pierre, déjà faite ; on garde ses planches, ses pentures et sa poignée"""
+    import village as VI, facades as FC
+    im, ox, oy = VI.rends(FC.porte(0, 0, 18, 31, stade=3)); a = np.array(im.convert('RGBA')).astype(int); y, x = np.nonzero(a[..., 3] == 255); return a[y.min():y.max()+1, x.min():x.max()+1]
+def petite_porte(s):
+    """la même, son cadre dans la pierre du mur, le bois un peu plus clair pour qu'elle se voie"""
+    a = _porte_maison().copy(); f = a[..., :3]; ecart = f.max(-1)-f.min(-1); g = f.mean(-1); cadre = (ecart < 26) & (g > 40); T = np.array(s['bord']); f[cadre] = T[np.digitize(g[cadre], (112, 150, 185))]; bois = (f[..., 0] > f[..., 2]*1.5) & (f[..., 0] < 150); f[bois] = np.clip(f[bois]*1.45+(8, 6, 0), 0, 255).astype(int); return img(affine(a, T[0]))
+def montee(s, w=44): return ES.fait('1', w, True)      # l'escalier du rempart, de face : de petites marches, dans la pierre claire du mur
+def longe(s, n=11):
+    """l'escalier du rempart, le long du mur : on le monte de gauche à droite, il finit en palier au chemin de ronde ; il prend peu de place dans la cour. Le pied du mur est au rang 66"""
+    d, m, c, l = s['bord']; pas, prof, pal = 7, 24, 30; W = n*pas+pal+2; a = np.zeros((66+prof+2, W, 4), int); f = s['face'](W, 80, 21)
+    for k in range(n+1):
+        x0 = 1+k*pas; x1 = x0+(pas if k < n else pal); h = min(66, 6*(k+1)-(k == n)*0); y0 = 66-h; y1 = y0+prof; a[y0:y1, x0:x1, :3] = c; a[y0:y1, x1-2:x1, :3] = l; a[y0:y0+2, x0:x1, :3] = m; a[y0:y1, x0, :3] = d; bas = 66+prof; a[y1:bas, x0:x1, :3] = f[:bas-y1, x0:x1]; a[y1:min(bas, y1+4), x0:x1, :3] = m; a[y1, x0:x1, :3] = l; a[min(bas-1, y1+3), x0:x1, :3] = d; a[y0:bas, x0:x1, 3] = 255
+        if k < n: a[y0, x0:x1, :3] = d
+    bas = 66+prof; z = a[bas-9:bas, :, :3]; g = a[bas-9:bas, :, 3] > 0; z[g] = m; a[bas-9, :, :3] = np.where(a[bas-9, :, 3:] > 0, c, 0); a[bas-3:bas, :, :3] = np.where(a[bas-3:bas, :, 3:] > 0, d, 0); o = cerne(np.pad(a, ((1, 0), (0, 0), (0, 0)))); o[:14, W-pal:W-1] = np.pad(a, ((1, 0), (0, 0), (0, 0)))[:14, W-pal:W-1]; return img(affine(o, d))
 class Fort:
     """une place forte : le tracé (des coins à angle droit, dans le sens des aiguilles), une porte ou plusieurs. Une tour aux angles qui sortent et de chaque côté d'une porte ; aux angles rentrants, les chemins de ronde se rejoignent"""
     def __init__(f, coins, portes=(), montees=(), s=STYLE): f.c, f.p, f.m, f.s = coins, portes, montees, s
     def pose(f, c):
-        s, n = f.s, len(f.c); im = lambda y, I, x, Y: c.mets(y, lambda K: K.alpha_composite(I, (int(x), int(Y)))); O = []; c.mets(-999, lambda K: KM.ombre(K, O)); PO = porte(s); pw = PO.width; T, tx, ty = tour(s); G, gx, gy = tour(s, 14); T_ = tour(s, 0, True)[0]; mo = montee(s); mw = mo.width; PI = pilier(s)
+        s, n = f.s, len(f.c); im = lambda y, I, x, Y: c.mets(y, lambda K: K.alpha_composite(I, (int(x), int(Y)))); O = []; c.mets(-999, lambda K: KM.ombre(K, O)); PO = porte(s); pw = PO.width; T, tx, ty = tour(s); G, gx, gy = tour(s, 16, 'bannière'); T_ = tour(s, 0, 'ronde')[0]; mo = montee(s); mw = mo.width; lo = longe(s); lw = lo.width
         sort = lambda i: (lambda p, q, z: (q[0]-p[0])*(z[1]-q[1])-(q[1]-p[1])*(z[0]-q[0]) > 0)(f.c[i-1], f.c[i], f.c[(i+1) % n]); S = {f.c[i]: sort(i) for i in range(n)}; bas = {}      # à un angle rentrant : le côté part-il vers nous (1) ou vient-il du fond (-1) ?
         for i in range(n):
             (xa, ya), (xb, yb) = f.c[i], f.c[(i+1) % n]
@@ -79,30 +125,36 @@ class Fort:
             if ya == yb:
                 dehors = xb < xa; (a, A), (b, B) = sorted(((xa, f.c[i]), (xb, f.c[(i+1) % n]))); N = [(x-pw//2, x+pw//2) for x, y in sorted(f.p) if y == ya and a < x < b]; X = [a]+[v for q in N for v in q]+[b]
                 for k in range(0, len(X), 2):
-                    u, v = X[k], X[k+1]; tg, td = S[A] if k == 0 else 1, S[B] if k == len(X)-2 else 1; pg, pd = k > 0, k < len(X)-2; u0, v0 = u-(0 if tg else EP), v+(0 if td else EP); w = v0-u0; tr = next(((x-mw//2+2-u0, x+mw//2-2-u0) for x, y in f.m if y == ya and u0 < x < v0), None)
-                    bord = lambda T_ok, P_ok, C_, sens: (18+R_T if P_ok else R_T+1) if T_ok else 47 if bas[C_] == sens else 13      # où commencent les merlons : après la tour, après l'autre mur, ou après le pilier d'angle
+                    u, v = X[k], X[k+1]; tg, td = S[A] if k == 0 else 1, S[B] if k == len(X)-2 else 1; pg, pd = k > 0, k < len(X)-2; u0, v0 = u-(0 if tg else EP), v+(0 if td else EP); w = v0-u0; tr = [(x-mw//2+2-u0, x+mw//2-2-u0) if q == 'face' else (x+lw//2-31-u0, x+lw//2-u0) for x, y, q in f.m if y == ya and u0 < x < v0]
+                    bord = lambda T_ok, P_ok, C_, sens: (18+R_T if P_ok else R_T+1) if T_ok else 56 if bas[C_] == sens else 20      # où commencent les merlons : après la tour, après l'autre mur, ou après la pierre d'angle
                     G_, D_ = bord(tg, pg, A, 1), bord(td, pd, B, 1); g_, d_ = bord(tg, pg, A, -1), bord(td, pd, B, -1)
                     im(ya, pan(s, w, 3+i*5+k, (G_, w-D_), (g_, w-d_), (not tg, not td), dehors, (tg, td and not pd), tr), u0, ya-106)
                     O.append([(u0, ya-2), (v0, ya-2), (v0-9, ya+9), (u0-9, ya+9)])
                 for u, v in N: im(ya+1, PO, u, ya-134); O.append([(u+20, ya-56), (v-20, ya-56), (v-20, ya-10), (u+20, ya+8)])
             else:
                 x = xa; a, b = sorted((ya, yb)); O.append([(x-EP, a-20), (x-EP, b), (x-62, b-36), (x-62, a-20)]); h, fin = a-60 if S[x, a] else a-92, b-HAUT if S[x, b] else b-84; g, dr = [0, fin-h], [0, fin-h]
-                # un angle rentrant : le parapet du dehors va jusqu'au pilier du coin, celui du dedans s'arrête à l'autre mur ; un pilier à chacun des deux
+                # un angle rentrant : à chaque coin, une pierre en L où finissent les deux parapets
                 for y, haut in ((a, 1), (b, 0)):
                     if S[x, y]: continue
-                    droite = [q for q in f.c if q[1] == y and q[0] != x and abs(f.c.index(q)-f.c.index((x, y))) in (1, n-1)][0][0] > x; de, di = (g, dr) if droite else (dr, g); X = (x-EP-1, x+EP-13); X = X if droite else X[::-1]; k = 0 if haut else 1
-                    de[k], di[k] = (0, 27) if haut else (b-84-h, b-108-h)
-                    for q, dy in zip(X, (-7, 21) if haut else (21, -7)): im(y+.6+(dy > 0)*.1, PI, q, y-106+dy)
+                    droite = [q for q in f.c if q[1] == y and q[0] != x and abs(f.c.index(q)-f.c.index((x, y))) in (1, n-1)][0][0] > x; de, di = (g, dr) if droite else (dr, g); k = 0 if haut else 1; de[k], di[k] = (8, 32) if haut else (b-94-h, b-118-h)
+                    for ou in ('dehors', 'dedans'): P_, px, py = angle(s, f"{ou}, {'devant' if haut else 'fond'}", not droite); im(y+.6+(ou == ('dedans' if haut else 'dehors'))*.1, P_, x-EP+px, y-106+py)
                 im(a+9 if S[x, a] and S[x, b] else b+.5 if not S[x, b] else a+.5, cote(s, fin-h, g, dr), x-EP, h)
                 if S[x, a]: c.mets((a+9 if S[x, b] else b+.5)+.05, lambda K, x=x, h=h: (KM.ombre(K, [(x-EP+1, h), (x+EP-2, h), (x+EP-2, h+3), (x-EP+1, h+3)]), K.paste((0, 0, 0, 255), (x-EP, h-1, x+EP, h))))
         for x, y in f.c:
             if S[x, y]: T0 = T_ if bas[x, y] == 1 else T; O.append([(x+6, y+7), (x-34, y+7), (x-76, y-20), (x-76, y-52), (x-34, y-60)]); im(y+8, T0, x-tx, y+6-ty)
-        for x, y in f.m: O.append([(x-mw//2, y), (x+mw//2-8, y), (x+mw//2-8, y+33), (x-mw//2-12, y+33)]); im(y+34, mo, x-mw//2, y-82)      # il part du chemin de ronde et finit au sol, devant le mur
+        for x, y, q in f.m:      # il part du chemin de ronde et finit au sol, devant le mur ou le long du mur
+            if q == 'face': O.append([(x-mw//2, y), (x+mw//2-8, y), (x+mw//2-8, y+33), (x-mw//2-12, y+33)]); im(y+34, mo, x-mw//2, y-82)
+            else: O.append([(x-lw//2, y), (x+lw//2, y), (x+lw//2, y+28), (x-lw//2-14, y+28)]); im(y+24, lo, x-lw//2, y-67)
         for x, y in f.p:
             for X in (x-pw//2-18, x+pw//2+18): im(y+12, G, X-gx, y+10-gy)
 def planche():
-    o = Image.new('RGBA', (760, 420), (46, 106, 34, 255)); T, tx, ty = tour(STYLE); G, gx, gy = tour(STYLE, 14); o.alpha_composite(pan(STYLE, 230, 3, dehors=True), (12, 14)); o.alpha_composite(pan(STYLE, 230, 8), (12, 140)); o.alpha_composite(cote(STYLE, 150), (262, 14)); o.alpha_composite(porte(STYLE), (12, 268)); o.alpha_composite(T, (330, 230-ty)) if ty <= 230 else o.alpha_composite(T.crop((0, ty-230, T.width, T.height)), (330, 0)); o.alpha_composite(G.crop((0, gy-230, G.width, G.height)), (470, 0)); H, hx_, hy = tour(STYLE, 0, True); o.alpha_composite(H.crop((0, hy-230, H.width, H.height)), (600, 0)); o.alpha_composite(montee(STYLE), (270, 268)); return o
+    o = Image.new('RGBA', (780, 440), (46, 106, 34, 255)); s = STYLE
+    def pied(I, x, y): o.alpha_composite(I.crop((0, max(0, I.height-y), I.width, I.height)), (x, max(0, y-I.height)))
+    pied(pan(s, 230, 3, dehors=True), 12, 124); pied(pan(s, 230, 8), 12, 250); pied(porte(s), 12, 420); o.alpha_composite(cote(s, 150), (262, 14)); [pied(tour(s, h, q)[0], x, 262) for x, h, q in ((310, 0, 'fenetre'), (450, 0, 'ronde'), (600, 16, 'bannière'))]
+    o.alpha_composite(montee(s), (262, 300)); o.alpha_composite(longe(s), (360, 316)); e = etendard(); o.alpha_composite(e.resize((e.width*2, e.height*2), 0), (490, 288)); p = petite_porte(s); o.alpha_composite(p, (590, 340)); x = 650
+    for q in ('dehors, fond', 'dehors, devant'): P_ = angle(s, q, False)[0]; o.alpha_composite(P_, (x, 340)); x += 50
+    return o
 def controle(im, sauf=()): return [p for p in KS.doubles(np.array(im)) if not any(a <= p[0] <= c and b <= p[1] <= d for a, b, c, d in sauf)]
 if __name__ == '__main__':
     o = planche(); o.convert('RGB').save(os.path.join(KS.ART, 'kit', 'muraille.png')); print(o.size)
-    for n, p in (('pan dehors', pan(STYLE, 230, 3, dehors=True)), ('pan dedans', pan(STYLE, 230, 8)), ('côté', cote(STYLE, 150)), ('porte', porte(STYLE)), ('tour', tour(STYLE)[0]), ('tour haute', tour(STYLE, 14)[0]), ('tour, porte', tour(STYLE, 0, True)[0]), ('montée', montee(STYLE)), ('pilier', pilier(STYLE))): print(n, len(controle(p)), controle(p)[:6])
+    for n, p in (('pan dehors', pan(STYLE, 230, 3, dehors=True)), ('pan dedans', pan(STYLE, 230, 8)), ('côté', cote(STYLE, 150)), ('porte', porte(STYLE)), *((q, tour(STYLE, 0, q)[0]) for q in ('fenetre', 'ronde', 'bannière')), ('montée', montee(STYLE)), ('le long', longe(STYLE)), ('bannière', etendard()), *((q, angle(STYLE, q, k)[0]) for q in ('dehors, fond', 'dedans, fond', 'dehors, devant', 'dedans, devant') for k in (0, 1))): print(n, len(controle(p)), controle(p)[:6])

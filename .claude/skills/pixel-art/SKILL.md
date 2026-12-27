@@ -190,7 +190,11 @@ Dire ce qui reste faible. Un nouveau refus = une nouvelle règle ici.
   - **Un seul trait noir** là où deux formes se touchent ; jamais deux côte à côte.
   - **Choisir le style d'abord** : le même élément en plusieurs styles vraiment différents, il en prend un, on en fait des variantes, puis seulement les angles et la porte.
   - **La muraille choisie : `fort.py`**, la roche choisie : `kit_falaise.rochers()` ; ne plus en proposer d'autres.
-  - **Les créneaux ne s'interrompent jamais à un angle** : un pilier au coin de dehors, un au coin de dedans, et les deux rangées finissent dessus. Pas de fenêtre là où un mur arrive de face sur une tour.
+  - **Les créneaux ne s'interrompent jamais à un angle** : une pierre en L, de la taille des autres, au coin de dehors et au coin de dedans ; jamais un gros pilier.
+  - **Mesurer à un personnage (28 px)** : une marche fait 7 px, une porte 31 × 46 avec son cadre. Reprendre la porte des maisons (`facades.porte`) plutôt qu'en dessiner une petite.
+  - **Un emblème se dessine d'une moitié, l'autre en est le reflet**, puis la lumière (gauche plus sombre) ; largeur impaire ; ses yeux sont dans le ton sombre du tissu, jamais en noir.
+  - **Dans une ouverture on voit le sol d'après, dans l'ombre**, jamais un aplat noir. **Un bord ou une ombre sur l'herbe éclaire ou assombrit l'herbe qui est là**, jamais une bande d'un seul ton.
+  - Ses dessins montrent son style ; ils ne se collent pas tels quels : on les refait à la bonne échelle. Pas de fenêtre là où un mur arrive de face sur une tour.
   - **Contrôler les traits doublés** (`kit_styles.doubles`, 0 attendu) ; montrer un dessin à un zoom entier seulement. Un merlon n'est jamais coupé (`creneaux`).
   - **Un chemin de ronde qui part d'une tour vers nous passe devant le bas de cette tour**, à la hauteur du mur ; jamais au ras du sol.
   - Une touffe d'herbe : des brins courbés qui partent d'un même pied, de tailles inégales, posées en désordre ; jamais un peigne. Un chemin s'évase jusqu'aux marches, sans herbe entre les deux.

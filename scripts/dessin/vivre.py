@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paysages import *
 import ile as IL, nuit as NU, vie as V, carrier as CA, cueillette as CU, peche as PE, berger as BE, chute as CH, bucheron as B, passages as PA, outils as O, sols as SO
 from vie import Q
+B.PORTE = V.equipe
 PAS = 4.5      # la marche validée : une pose tous les 4,5 px (56 px par seconde)
 def ombre_seule(a, b):
     """les pixels où l'on n'a posé qu'une ombre : la même couleur, assombrie ; on peut passer dessus"""
@@ -93,6 +94,10 @@ class Film:
         """f dessine quelqu'un dont le pied est en (x, y) ; ce qui est devant lui le cache ; voit : une autre règle (sur un seuil)"""
         x, y = round(x), round(y); X, Y = x-l//2, y-h+30; c = Image.new('RGBA', (l, h)); f(c, x-X, y-Y); a = np.array(c); H, W = s.Z.shape; yy, xx = np.mgrid[Y:Y+h, X:X+l]; dans = (yy >= 0) & (yy < H) & (xx >= 0) & (xx < W)
         z = np.zeros((h, l), int); z[dans] = s.Z[yy[dans], xx[dans]]; a[((z > y) if voit is None else ~voit(xx, yy)) | ~dans] = 0; c = Image.fromarray(a); im.alpha_composite(c.crop((max(0, -X), max(0, -Y), l, h)), (max(0, X), max(0, Y)))
+    @functools.lru_cache(None)
+    def eau(s, x, y):
+        """à quel point c'est de l'eau, ici (0 à 5) : on lance sa ligne du bon côté"""
+        a = np.asarray(s.fond.convert('RGB')).astype(int); return sum(1 for i, j in ((0, 0), (-14, 0), (14, 0), (0, -8), (0, 8)) if 0 <= round(x)+i < a.shape[1] and 0 <= round(y)+j < a.shape[0] and (lambda p: p[2] > p[0]+30 and p[2] >= p[1])(a[round(y)+j, round(x)+i]))
     def geste(s, im, t, i, x, y, w):
         """au travail : le geste de son métier, en boucle, chacun à son rythme ; ce qu'il travaille est à côté de lui"""
         q = Q(s.F['gens'][i]); s_ = 1 if i % 2 else -1; t += i*37
@@ -100,7 +105,7 @@ class Film:
         elif w == 'herbes': n = 3; s.pose(im, x+s_*CU.PAS, y, lambda c, a, b: CU.etape(c, a, b, s_, boucle(t, CU.duree(n), 26), n, q, i % 3), 240, 180)
         elif w == 'mouton': n = 3; s.pose(im, x+s_*BE.PAS, y, lambda c, a, b: BE.etape(c, a, b, s_, boucle(t, BE.duree(n), 30), n, q), 260, 190)
         elif w == 'pierre': n = i % 3; s.pose(im, x+(26, -26, 30)[n], y, lambda c, a, b: CA.etape(c, n, a, b, boucle(t, CA.duree(n), 10), q), 300, 220)
-        elif w == 'poisson': n = 3; s.pose(im, x, y, lambda c, a, b: (PE.dessous(c, a, b, s_, boucle(t, PE.duree(n), 30), n), PE.geste(c, a, b, s_, boucle(t, PE.duree(n), 30), n, q)), 320, 240)
+        elif w == 'poisson': n = 3; s_ = max((1, -1), key=lambda k: s.eau(x+k*PE.PAS, y+3)*10+(k == s_)); s.pose(im, x, y, lambda c, a, b: (PE.dessous(c, a, b, s_, boucle(t, PE.duree(n), 30), n), PE.geste(c, a, b, s_, boucle(t, PE.duree(n), 30), n, q)), 320, 240)
         elif w == 'bois':
             c_ = ('1A', '1D', '1E')[i % 3]; k = boucle(t, CH.TOTAL, 24); k = min(k, CH.TOTAL-1); ax = x-B.place(c_, s_)
             s.pose(im, ax, y, lambda c, a, b: c.alpha_composite(CH.etape(c_, s_, k), (a-CH.X0, b-CH.SOL)), 400, 260); s.pose(im, x, y+1, lambda c, a, b: (V.ombre(c, a, b), c.alpha_composite(B.pose(CH.lui(k), s_, q[0], q[1], qui=q[2]), (a-B.X0, b-B.SOL))))

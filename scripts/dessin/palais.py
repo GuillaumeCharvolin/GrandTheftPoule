@@ -47,7 +47,35 @@ def image(t, pays='plaines'):
     pl = [(u+q, v+e, vue, s, v) for u, v in D['tables'] for q, e, vue, s in ((-17, -26, 'S', -1), (17, 14, 'N', 1), (17, -26, 'S', -1))]
     for k, i in enumerate(P['table']): x, w, vue, s, v = pl[(0, 1, 3, 6)[k]]; L += [(z, lambda im, i=i, x=x, w=w, vue=vue, s=s, v=v, p=p, k=k: (G.boire, G.manger)[k % 2](im, x, w, Q(i), vue, t+k*41, v-(23 if vue == 'S' else 15), s=s, partie=p)) for z, p in ((w+.5, 'corps'), (v+.6, 'chope'))]
     return piece(pays).image(L)
+# ─── l'adoubement ───
+ADOUBE = 196
+def adoubement(t, pays='plaines', qui='mahaut_tournevent'):
+    """le roi descend de son trône ; l'épée touche une épaule, l'autre, la première encore, tout doux ; il la lève, boum ; l'autre se relève chevalier, et les gardes lèvent la leur"""
+    import vie as VI
+    D = plan(pays); P, c = D['P'], D['c']; va = lambda a, b: min(1, max(0, (t-a)/(b-a))); roi, lui = VI.Q(P['roi']), VI.Q(qui); L = []; Y, YR = 186, 162; BOUM = 134; k = t-BOUM; epee = lambda im, x, y, s, a, q: (M.colle_(im, x, y, O.dessin('épée', 3, s, a)), M.colle_(im, x, y, VI.main(q)))
+    # le roi : assis, puis il descend les marches
+    if t < 34: L.append((113, lambda im: G.siege(im, c, 105, roi)))
+    else:
+        u = va(38, 58); y = 113+(YR-113)*u; z = 8*(1-min(1, max(0, (y-122)/16))); L.append((y+.1, lambda im, y=y, z=z, u=u: (VI.ombre(im, c, round(y-z)), im.alpha_composite(VI.corps(roi, 'S', ((t//2) % 8) if 0 < u < 1 else None), (c-16, round(y-z)-36)))))
+    # celui qu'on adoube : il monte le tapis, met genou en terre
+    a = va(0, 34); y = 262-(262-Y)*a; b = 0 if t < 38 else min(7, (t-38)*2) if k < 8 else max(0, 7-(k-8)*2); vue = 'N' if k < 16 else 'O' if k < 19 else 'S'
+    L.append((Y if a == 1 else y, lambda im: VI.pose_(im, c, round(y), lui, vue, (t//2) % 8 if 0 < a < 1 else None, b)))
+    # l'épée du roi : (la main : de côté, hauteur ; le côté de la lame ; son angle)
+    C = [(62, (-9, 13, -1, 22)), (68, (-9, 16, -1, 90)), (72, (-10, 14, -1, 157.5)), (75, (-10, 8, -1, 180)), (84, (-10, 13, -1, 157.5)), (87, (-7, 11, 1, 90)), (91, (9, 14, 1, 157.5)), (94, (9, 8, 1, 180)), (103, (9, 13, 1, 157.5)), (106, (-7, 11, 1, 90)), (110, (-10, 14, -1, 157.5)), (113, (-10, 8, -1, 180)), (123, (-10, 13, -1, 157.5)), (126, (-11, 16, -1, 90)), (129, (-11, 22, -1, 22.5)), (BOUM, (-10, 29, -1, 0)), (148, (-10, 20, -1, 0)), (150, (-9, 13, -1, 22.5))]
+    n = [q for v, q in C if t >= v]
+    if n and t < 154: d, h, s, g = n[-1]; L.append((Y+.5, lambda im, d=d, h=h, s=s, g=g: epee(im, c+d, YR-h, s, g, roi)))
+    for v, x in ((76, -8), (95, 8), (114, -8)): 0 <= t-v < 3 and L.append((Y+1, lambda im, x=x, v=v: brille(im, c+x, Y-19, t-v)))
+    0 <= k < 4 and L.append((Y+1, lambda im: eclair(im, c-10, YR-48, k)))
+    if k >= 24:      # chevalier : il lève son épée, face à nous, et les gardes avec lui
+        h, g = ((16, 22.5), (22, 0), (29, 0))[min(2, (k-24)//2)] if k < 50 else (13, 22.5); L.append((Y+2, lambda im, h=h, g=g: epee(im, c-10, Y-h, -1, g, lui))); 28 <= k < 32 and L.append((Y+3, lambda im: eclair(im, c-10, Y-48, k-28)))
+    for x, i in zip((c-34, c+34), P['gardes']):
+        q = VI.Q(i); L.append((170, lambda im, x=x, q=q: VI.pose_(im, x, 170, q, 'S'))); m = k-28-(x > c)*2
+        if m >= 0: h, g = ((16, 22.5), (22, 0), (29, 0))[min(2, m//2)] if k < 50 else (13, 22.5); L.append((170.5, lambda im, x=x, q=q, h=h, g=g: epee(im, x-10, 170-h, -1, g, q)))
+    return piece(pays).image(L).crop((c-112, 6, c+112, 252))
 if __name__ == '__main__':
     v = sys.argv[1:]; grand = lambda a, k: a.resize((a.width*k, a.height*k), 0)
-    if 'vue' in v: grand(image(int(v[2]), v[3]), 2).convert('RGB').save(v[1])
+    if 'adoube' in v:
+        if len(v) > 1: I = [adoubement(int(t)) for t in v[2].split(',')]; W = Image.new('RGB', (I[0].width*2*4, I[0].height*2*((len(I)+3)//4))); [W.paste(grand(a, 2).convert('RGB'), (k % 4*a.width*2, k//4*a.height*2)) for k, a in enumerate(I)]; W.save(v[1])
+        else: O.gif('adoubement.gif', [grand(adoubement(t), 3) for t in range(ADOUBE)], 50)
+    elif 'vue' in v: grand(image(int(v[2]), v[3]), 2).convert('RGB').save(v[1])
     else: [O.gif(n+'.gif', [grand(image(t, p), 2) for t in range(L_)], 50, 18) for n, p in (('chateau', 'plaines'), ('donjon', 'montagnes'), ('palais', 'port'))]

@@ -8,6 +8,17 @@ from salle import *
 import gestes as G, meubles as M, taverne as TA
 Q = lambda i: (*TA.metier(i), i)
 SENS = {'E': 1, 'O': -1}
+@functools.lru_cache(None)
+def equipe(id_):
+    """ce qu'il porte dehors, une seule chose (la place « équipement ») : (le niveau de l'armure, le niveau du sac)"""
+    import zlib
+    k = zlib.crc32(id_.encode()) % 12; me = TA.metier(id_)[0]
+    if me in ('garde', 'capitaine', 'chevalier', 'chef de bande'): return (3 if me != 'garde' or k < 4 else 2, 0)
+    if me == 'marchand': return (0, 3)
+    if me == 'bandit': return ((2, 0), (1, 0), (0, 1))[k % 3]
+    if me in ('roi', 'intendant'): return (0, 0)
+    if me in ('outilleur', 'meunier', 'tavernier', 'tisserand', 'armurier'): return ((0, 0), (0, 1), (1, 0), (0, 0))[k % 4]
+    return ((0, 1), (0, 1), (0, 2), (1, 0), (0, 1), (0, 0))[k % 6]
 def corps(qui, vue, pas=None): me, ou, id_ = qui; return B.corps(me, ou, vue, pas, qui=id_)
 def main(qui): me, ou, id_ = qui; return O.dessin_main(O.main_de(me, ou, 0, id_))
 def ombre(im, x, y, l=18): im.alpha_composite(A.ombre(), (round(x)-9, y-2))

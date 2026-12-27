@@ -15,8 +15,10 @@ POSES = {
  'descend': (None, 0, 9, 24, 0), 'frappe': (4, 3, 8, 10, 45), 'touche': (4, 3, 8, 10, 45), 'tire': (4, 2, 8, 10, 45), 'sort': (None, 0, 8, 12, 45)}
 # un coup : 18 images de 50 ms ; il monte, il attend, il frappe en deux images, la hache reste plantée, il l'arrache
 COUP = ['sort', 'prêt', 'lève', 'monte', 'monte', 'élan', 'élan', 'haut', 'haut', 'haut', 'descend', 'frappe', 'touche', 'touche', 'touche', 'touche', 'tire', 'tire']; IMPACT = COUP.index('frappe'); PLANTEE = ('frappe', 'touche', 'tire')
+PORTE = None      # dehors : ce que quelqu'un porte (`vie.equipe`), l'armure ou le sac
 @functools.lru_cache(None)
 def corps(me, ou, dir, pas, niv=0, sac=0, qui=None):
+    if not niv and not sac and qui and PORTE: niv, sac = PORTE(qui)
     U.face(me); L.COUPE.update({0: 5, 1: 5})
     try: return O.corps(me, ou, dir, niv, sac, pas or 0, None if pas is None else 'V1', qui)
     finally: L.COUPE.clear()

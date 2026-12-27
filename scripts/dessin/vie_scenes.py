@@ -5,6 +5,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vie import *
 import vie as V
+B.PORTE = V.equipe
 def va(t, a, b): return min(1, max(0, (t-a)/(b-a)))      # où l'on en est entre deux instants
 def marche(im, x, y, qui, vue, t): pose_(im, x, y, qui, vue, (t//2) % 8)
 # ─── le duel ───

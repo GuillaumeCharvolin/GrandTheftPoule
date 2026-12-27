@@ -2,7 +2,7 @@
 import sys; sys.dont_write_bytecode = True
 import itertools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from PIL import Image
+from PIL import Image, ImageDraw
 import numpy as np
 import rochers as R_
 from volumes import *
@@ -298,6 +298,33 @@ CORDE = gam('5a4420 8a6c38 b89858 d8bc80 f0dcac')
 def glene(x, y, r=11, n=3):
     """un gros cordage lové, posé par terre"""
     g = groupe(); return [tour(x, y-r*.62, 3.4*k, 3.4*k+3.4, ((0, r-.8*(k == n-1)), (9, r-.8*(k == n-1))), CORDE, 'uni', g=g, k_=.62, creux=(k == n-1)*.45, dt=lambda X, Y: np.where(np.floor(X*1.1+Y*1.3).astype(int) % 4 == 0, -1, 0)) for k in range(n)]
+# ─── l'herboristerie ───
+CUIVRE = gam('4a1c0c 7e3818 b45c2c dc8a50 f8c89c'); POTION = gam('0c4a34 148058 24b87c 6ce8a8 d8ffe4'); TERRE = gam('48200e 743618 9c5028 c07040 e09c6c'); FEUILLE = gam('1c4a1e 357a28 5cac38 94d454 d0f090')
+BILLOT = gam('6a4a2a 9a7044 c49a64 e0bc88 f4dcb4')
+def poste_herboriste(x, y):
+    """le poste de l'herboriste (x, y : ses pieds) : une table, le billot où il hache, la bassine de cuivre sur son trépied"""
+    X = x+48; c = y-11; L = table(x+12, x+64, y-1, 19, 12); g = groupe(); L += [pave(x+15, x+34, y-17.6, y-4, 12, 15, BILLOT, 'bois', axe='x', lame=5, g=g)]
+    g, e = groupe(), groupe(); L += [pave(X+a-1, X+a+1, c+b-1, c+b+1, 12, 15, FER, 'uni', g=e, dt=-1) for a, b in ((-8, 3), (8, 3), (0, 5))]
+    return L+[tour(X, c, 15, 25, ((15, 7.4), (18, 9.6), (25, 10.4)), CUIVRE, 'uni', g=g, dt=lambda A, B: np.where(R_grain(A, B), 1, 0)), tour(X, c, 23.6, 25.4, ((0, 11.2), (99, 11.2)), CUIVRE, 'uni', g=g, dt=1), tour(X, c, 25.4, 25.6, ((0, 9.6), (99, 9.6)), POTION, 'uni', g=groupe(), dt=0)]
+def R_grain(A, B): u, v = np.floor(A).astype(int), np.floor(B).astype(int); return ((u*7+v*13) % 11 == 0) & (v % 2 == 0)      # le cuivre martelé
+def alambic(x, y):
+    """l'alambic : une chaudière de cuivre sur son foyer de briques, le chapeau, le col qui descend dans le serpentin (un tonneau d'eau), la fiole qui reçoit (`braises(im, x-7, x+6, y-9, y-4)`)"""
+    c = y-15; g, q, f = groupe(), groupe(), groupe(); L = [pave(x-21, x+21, y-30, y, 0, 15, BRIQUE, 'maconne', h=4, l=9, g=f), pave(x-22, x+22, y-31, y+1, 15, 17, PIERRE, 'maconne', h=9, l=15, g=groupe(), dt=1), pave(x-8, x+8, y, y+.8, 2, 11, NOIR, 'uni', g=groupe(), dt=-1)]
+    L += [tour(x, c, 17, 46, ((17, 13), (22, 17), (32, 17.4), (40, 13), (46, 7)), CUIVRE, 'uni', g=g, dt=lambda A, B: np.where(R_grain(A, B), 1, 0)), *(tour(x, c, a, a+2, ((0, r), (99, r)), CUIVRE, 'uni', g=g, dt=1) for a, r in ((26, 18.2), (39, 14.2))), tour(x, c, 46, 60, ((46, 6), (50, 8.4), (55, 8), (60, 3)), CUIVRE, 'uni', g=q), tour(x, c, 45, 47.4, ((0, 8), (99, 8)), LAITON, 'uni', g=q)]
+    L += [rondin(x+2, x+27, c, 57, 2.4, CUIVRE, 'uni', g=(h := groupe())), penche(np.array((x+35.4, c+4, 44.)), (4.4, 4.4, 31), ry=-48, m=CUIVRE, t='uni', g=h)]
+    X = x+46; L += tonneau(X, y-3, None, 12, 27)+[pave(X-1.4, X+1.4, y-4, y+3, 7, 9.6, LAITON, 'uni', g=groupe())]
+    return L
+LAITON = gam('4a2c08 7e5010 b07c20 d8a840 f8dc8c')
+def jardiniere(x0, x1, y):
+    """un bac de bois plein de terre ; les plantes se peignent dessus (`plants`)"""
+    g = groupe(); return [pave(x0, x1, y-13, y, 0, 11, CHENE, lame=5, g=g), pave(x0+2, x1-2, y-11, y-2, 11, 11.2, TERRE, 'uni', g=groupe(), dt=lambda A, B: -2+(np.floor(A*.7+B*1.7).astype(int) % 3 == 0))]+[pave(a, a+3, y-13.6, y+.6, 0, 12.4, FONCE, axe='z', g=g, dt=1) for a in (x0-1, x1-2)]
+def plants(im, x0, x1, y, g=0):
+    """les herbes du bac, les mêmes que dans les bois : l'ail des ours et le lin, en jeunes pousses (`cueillette.py`) ; y : la terre, à l'écran"""
+    import cueillette as C, moisson as MO; n = max(2, round((x1-x0-6)/13)); MO.rang(im, [(round(x0+3+(k+.5)*(x1-x0-6)/n), y+k % 2*2-1, C.touffe('pousse', 0, g+k, ('ail', 'lin')[(k+g) % 2])) for k in sorted(range(n), key=lambda k: k % 2)])
+def bouquet_sec(im, x, y, g=0):
+    """un bouquet pendu la tête en bas, lié d'une ficelle ; (x, y) : son attache"""
+    import cueillette as C, moisson as MO; P = {(i, -j): c for (i, j), c in C.bouquet(0, g, ('ail', 'lin')[g % 2]).items()}; P = {(i, j): c for (i, j), c in P.items() if j > -4}; h = min(j for _, j in P); P = {(i, j-h): c for (i, j), c in P.items()}
+    MO.rang(im, [(x, y, P)]); px = im.load(); [px.__setitem__((x+i, y+j-h), CORDE[3 if (i+j) % 2 else 1]) for i in range(-2, 3) for j in (-1, 0) if px[x+i, y+j-h] != N]
 def rouet(x, y):
     """le rouet (x, y : le milieu de sa roue, au sol) : la grande roue et ses rayons, le banc en pente sur trois pieds, la quenouille qui porte la laine (la laine et le fil se peignent par-dessus)"""
     g, b, q = groupe(), groupe(), groupe(); R, Z = 14.5, 25; L = []
@@ -355,6 +382,7 @@ def mannequin(T):
         dict(zip('abcde', T), f=CUIR[2], g=CUIR[1], h=CUIR[0], y=OR[3], p=TOILE[2], q=TOILE[3], r=TOILE[4], u=CHENE[1], v=CHENE[2], w=CHENE[3], x=CHENE[4]))
 SAC_A_DOS = grille(('......kkkkk......', '.....kcdddek.....', '.....kckkkek.....', '...kkkkkkkkkkk...', '..kbccddddddeek..', '.kbbcccddddddeek.', '.kbbccccddddddek.', '.kabbccccddddddk.', '.kaabbbkyykccddk.', '.kkaabbkyzkbcckk.', '.kqkkkkkyzkkkktk.', 'kkqrrrrkyzkssstkk', 'kqkrrrrskksssktuk', 'kqkqrrrrssssskttk', 'kpkqqrrrrssssktsk', 'kpkppqqrrrrsskssk', '.kkkkkkkkkkkkkkk.'), dict(zip('abcde', CUIR), p=TOILE[0], q=TOILE[1], r=TOILE[2], s=TOILE[3], t=TOILE[3], u=TOILE[4], y=OR[3], z=OR[2]))      # un sac de toile, son rabat, sa boucle, ses deux poches
 ROULEAU = grille(('...kkkkkkk...', '..kqrrrrssk..', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqrrrsssuk.', '.kqqkkkkksuk.', '.kkkssuuukkk.', '.ksskkkkksuk.', 'kssksssuukuuk', 'krskskkkukuuk', 'krskskvvkuksk', 'krskskkkkuksk', 'krsksssssuksk', 'kqrskkkkkkssk', '.kqrrrsssssk.', '..kkqrrrskk..', '....kkkkk....'), dict(q=TOILE[1], r=TOILE[2], s=TOILE[3], u=TOILE[4], v=CHENE[2]))      # un rouleau de toile, vu par le bout
+FIOLE = grille(('....kkk....', '....kbk....', '...kbbak...', '....kfk....', '...kfegk...', '..kfeeegk..', '.kdooooooqk', '.kpoopppqrk', '.kpopppqqrk', '.kqppqqqrrk', '..kqqqrrrk.', '...kkkkkk..'), dict(a=CUIR[1], b=CUIR[3], d=gam('a8d4dc')[0], e=gam('b8dce4')[0], f=gam('ffffff')[0], g=gam('7ca8b8')[0], o=POTION[4], p=POTION[3], q=POTION[2], r=POTION[1]))      # une fiole ronde, son bouchon
 CHOPE = grille(('.kkkkkk...', 'keeeffek..', 'kefeeeekkk', 'kbcccddk.k', 'kxyyyzzk.k', 'kbcccddk.k', 'kbcccddkkk', 'kxyyyzzk..', '.kkkkkk...'), dict(b=CHENE[1], c=CHENE[2], d=CHENE[3], e=MOUSSE[3], f=MOUSSE[2], x=FER[1], y=FER[2], z=FER[3]))      # une chope de bois cerclée, pleine
 CHOPE_VIDE = grille(('.kkkkkk...', 'kuuuuuuk..', 'kvuuuuukkk', 'kbcccddk.k', 'kxyyyzzk.k', 'kbcccddk.k', 'kbcccddkkk', 'kxyyyzzk..', '.kkkkkk...'), dict(b=CHENE[1], c=CHENE[2], d=CHENE[3], u=FONCE[0], v=FONCE[2], x=FER[1], y=FER[2], z=FER[3]))
 CHOPE_PENCHEE = {(-(b+4), a-1): c for (a, b), c in CHOPE_VIDE.items()}; CHOPE_PENCHEE = {(-a, -b): c for (a, b), c in CHOPE_PENCHEE.items()}      # vidée d'un trait : le bord vers la gauche, l'anse en haut

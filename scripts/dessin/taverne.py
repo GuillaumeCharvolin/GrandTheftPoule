@@ -56,14 +56,14 @@ def image(t, stade=1, pays='plaines'):
 # ─── le geste ───
 # la vue du corps, son pas, son avancée ; le maillet : la main qui le tient (x, hauteur), son angle ; l'autre main
 POSES = {'repos': ('E', None, 0, (9, 11, 22.5), (-1, 11)), 'pose': ('E', 4, 2, (7, 10, 22.5), (20, 24)), 'prêt': ('E', None, 0, (11, 26, 22.5), (22, 25)), 'lève': ('E', None, -1, (10, 28, 0), (22, 25)), 'tape': ('E', 4, 2, (12, 23, 67.5), (22, 25)), 'rebond': ('E', None, 1, (11, 25, 45), (22, 25)),
-         'élan': ('E', 0, -2, (9, 28, -22.5), (22, 25)), 'haut': ('SE', 0, -4, (6, 32, -45), (22, 25)), 'descend': ('E', None, 1, (12, 29, 22.5), (22, 25)), 'boum': ('E', 4, 4, (11, 22, 67.5), (15, 13)), 'recul': ('E', None, 0, (9, 11, 22.5), (15, 13)), 'attrape': ('SE', 0, -1, (-9, 10, -22.5), (16, 14)), 'montre': ('SE', None, -2, (-9, 10, -22.5), (16, 15)), 'range': ('E', None, -1, (9, 11, 22.5), (6, 11))}
+         'élan': ('E', 0, -2, (9, 28, -22.5), (22, 25)), 'haut': ('SE', 0, -4, (6, 32, -45), (22, 25)), 'descend': ('E', None, 1, (12, 29, 22.5), (22, 25)), 'boum': ('E', 4, 4, (11, 22, 67.5), (15, 13)), 'recul': ('SE', None, -1, (-9, 10, -22.5), (16, 13)), 'attrape': ('SE', 0, -1, (-9, 10, -22.5), (16, 14)), 'montre': ('SE', None, -2, (-9, 10, -22.5), (16, 15)), 'range': ('E', None, -1, (9, 11, 22.5), (6, 11))}
 SORT = (7, 7, 6, 6, 5, 5, 5)      # ce que la cannelle dépasse, coup après coup
 def cannelle(im, x, y, n):
     """la cannelle de bois, plantée dans le bout du tonneau (x : le bout, elle en dépasse de n)"""
     d = ImageDraw.Draw(im); d.rectangle((x-n-1, y-2, x, y+2), fill=N); d.line((x-n, y-1, x, y-1), fill=CHENE[4]); d.line((x-n, y, x, y), fill=CHENE[3]); d.line((x-n, y+1, x, y+1), fill=CHENE[1]); n < 4 and (d.rectangle((x-3, y-5, x-1, y-2), fill=N), d.point((x-2, y-4), fill=OR[3]), d.point((x-2, y-3), fill=OR[2]))
 def etape(im, X, Y, qui, niveau, t, g=0):
     """un tavernier à son poste (X, Y : ses pieds), à l'instant t de son travail"""
-    nom, q, i, c = moment(t); vue, pas, d, (sx, sz, an), (ax, az) = POSES[nom]; x = X+d; me, ou, id_ = qui; P = O.dessin_main(O.main_de(me, ou, 0, id_)); loin = nom in ('attrape', 'montre'); bx, by = X+30, Y-27; cx, cy = X+22, Y-14      # le bout du tonneau ; la chope sur la tablette
+    nom, q, i, c = moment(t); vue, pas, d, (sx, sz, an), (ax, az) = POSES[nom]; x = X+d; me, ou, id_ = qui; P = O.dessin_main(O.main_de(me, ou, 0, id_)); loin = nom in ('recul', 'attrape', 'montre'); bx, by = X+30, Y-27; cx, cy = X+22, Y-14      # le bout du tonneau ; la chope sur la tablette
     main = lambda m: colle(im, round(x+m[0])-1, round(Y-m[1])-1, P); maillet = lambda: colle(im, x+sx-1, Y-sz-1, dessin('marteau', niveau, 1 if an >= 0 else -1, abs(an))); va = lambda p, q_, u, h: tuple(round(v) for v in arc(p, q_, u, h))
     im.alpha_composite(A.ombre(), (x-9, Y-2))
     if nom == 'haut' or loin: maillet(); main((sx, sz))

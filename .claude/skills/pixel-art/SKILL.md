@@ -184,3 +184,10 @@ Dire ce qui reste faible. Un nouveau refus = une nouvelle règle ici.
   - **Ses exemples font foi** : `art/patrons/exemples/` (envoyés) → `art/patrons/rendus/` (les siens, ne jamais écraser). Comparer pixel par pixel, écrire la règle ici, puis décliner.
   - Deux choses qui se rejoignent mal : **un rocher fait la jonction** (`noeuds`). Une route n'arrive jamais net : ses pierres se font rares, ou elle bute contre une grosse poutre.
   - Un objet qu'on ne reconnaît pas (« C'est quoi ça ? ») s'enlève.
+- **Ce que disent ses dessins de décor (27/12, `rendus/falaise|escalier|pilier|roseaux.png`)** :
+  - **Un bloc** (`falaises.dalle_`) : ton de base ; un coin de jour en haut à droite, un coin d'ombre en bas à gauche, en paliers qui fondent (large, puis 3, 2, 1 px) ; la face dessous un ton plus sombre, ses coins d'ombre en haut à gauche et en bas à droite.
+  - **Une marche** (`falaises.marche`) : 2 px d'ombre au fond, puis les tons montent jusqu'au nez brillant, puis la contremarche sombre. Un éclat en biais ici ou là, une fêlure pour 30 ou 40 dalles, une touffe d'herbe au pied.
+  - **Une ombre là où deux choses se touchent** : sous l'herbe qui déborde, sous une vasque, au pied des tiges.
+  - **Des tiges ne finissent jamais sur une ligne** : chacune à sa hauteur. L'herbe d'un bord a des touffes de toutes les longueurs.
+  - **Réutiliser ce qui est validé avant de dessiner du neuf** : tout bois brut = l'écorce des arbres (`arbres.bois`, `copies.py`) ; tout feu = les braises du four (`meubles.braises`).
+  - **Sa vasque ne lui plaît pas** (« nazes, faut que tu refasses ») : garder l'idée, pas les pixels. La référence est `copies.feu`.

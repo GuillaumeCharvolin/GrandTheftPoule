@@ -104,29 +104,3 @@ def pieu(I, x, y, h=13, l=5, bague=0, pierre=False):
             t = 4 if a > r-1 else 3 if a > r//3 else 2 if a > -r+l//5 else 1; t -= l > 9 and b >= -h+1+max(2, l//2); t = (4 if a > -r else 3) if b < -h+1+max(2, l//2) else min(t, 1) if b == -h+1+max(2, l//2) else t; p(a, b, N if bord else P[t])
     if bague:
         for b in (-h+8, -h+9, -h+10): [p(a, b, FER_[1 if b == -h+10 else 4 if a > r-2 and b == -h+8 else 3 if a > 0 else 2]) for a in range(-r, r+1)]
-def garde_corps(I, x, y, l=34):
-    """trois piquets et leur corde, au bord d'un sentier"""
-    px = I.load(); W, H = I.size; x, y = round(x), round(y)
-    for a in (0, l//2, l): pieu(I, x+a, y+(a == l//2), 15, 5)
-    for a in range(3, l-2):
-        if abs(a-l//2) < 3: continue
-        b = -9+round(3*(1-((a % (l//2))/(l/4)-1)**2))
-        for j, c in ((-1, (0, 0, 0)), (0, (222, 194, 132)), (1, (160, 124, 72)), (2, (0, 0, 0))): 0 <= x+a < W and 0 <= y+b+j < H and px.__setitem__((x+a, y+b+j), (*c, 255))
-def rondin(I, x, y, l=30):
-    """un bout de rondin couché, calé par deux piquets : il retient la terre"""
-    px = I.load(); W, H = I.size; x, y = round(x), round(y)
-    def p(a, b, c): 0 <= x+a < W and 0 <= y+b < H and px.__setitem__((x+a, y+b), (*c[:3], 255))
-    for a in range(-l//2-3, l//2):
-        for b in (1, 2):
-            if 0 <= x+a < W and 0 <= y+b < H: q = px[x+a, y+b]; px[x+a, y+b] = tuple(int(c*.6) for c in q[:3])+(255,)
-    for a in range(-l//2, l//2+1):
-        for b in range(-7, 1):
-            if abs(a) == l//2 and b in (-7, 0): continue
-            t = {-6: 4, -5: 3, -4: 3, -3: 2, -2: 2, -1: 1}.get(b, 0); p(a, b, N if b in (-7, 0) or abs(a) == l//2 else BOIS_[t-1 if b in (-4, -3) and (a*7+x) % 13 < 4 else t])
-    for a, b, t in ((l//2-1, -6, 3), (l//2-1, -5, 4), (l//2-1, -4, 2), (l//2-1, -3, 4), (l//2-1, -2, 4), (l//2-1, -1, 3), (l//2-2, -6, 4), (l//2-2, -5, 4), (l//2-2, -4, 4), (l//2-2, -3, 4), (l//2-2, -2, 3), (l//2-2, -1, 3), (l//2-3, -6, 0), (l//2-3, -5, 0), (l//2-3, -4, 0), (l//2-3, -3, 0), (l//2-3, -2, 0), (l//2-3, -1, 0)): p(a, b, BOIS_[t])
-    for a in (-l//2+6, l//2-9): pieu(I, x+a, y+3, 11, 3)
-def branche(I, x, y, g):
-    """une branche tombée"""
-    px = I.load(); W, H = I.size; x, y = round(x), round(y); r = random.Random(g); s_ = r.choice((-1, 1)); L = [(i*s_, round(math.sin(i*.35+g)*1.2)) for i in range(-9, 10)]+[(s_*(2+k), -1-k) for k in range(5)]+[(s_*(-3-k), 1+k) for k in range(4)]; S = set(L) | {(a, b+1) for a, b in L[:19]}
-    for a, b in {(a+i, b+j) for a, b in S for i, j in ((0, 1), (1, 0), (0, -1), (-1, 0))}: 0 <= x+a < W and 0 <= y+b < H and px.__setitem__((x+a, y+b), (*BOIS_[0][:3], 255))
-    for a, b in S: 0 <= x+a < W and 0 <= y+b < H and px.__setitem__((x+a, y+b), (*BOIS_[3 if (a, b-1) not in S else 2][:3], 255))

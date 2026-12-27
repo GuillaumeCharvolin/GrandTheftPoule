@@ -1,9 +1,10 @@
 """Le relief : une paroi est UNE face continue, pas une rangée de rochers posés ; elle se calcule d'un seul tenant autour de tout l'étage, puis on y taille la pierre (R, 27/12 : « manque de texture », « cassure dans la continuité »).
 Un escalier et une pente sont des pièces à angle fixe (vers nous, de côté, ou vers le fond) : c'est le chemin qui vient dessus droit (voir `plan.aimante`)."""
 import sys; sys.dont_write_bytecode = True
-import math, os
+import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+from PIL import Image
 import plan as PL, pave as PV, sols as SO, rochers as R_
 from arbres import gam, N
 from facades import TAILLE
@@ -71,8 +72,6 @@ def roche_(s, v, f, F, D, haut, bas, hx, cote, mat, nom, col):
     if O.any():
         t, e, _, _, _, _ = PV.taille_roche(h, w, v.gx, v.gy, O, 17, .8, g0+5, .8); met(s, f, O, P, np.where(e < .8, 0 if mat != 'sable' else 1, np.clip(np.round(t+2.5), 1, 4)))
         s.im[f][O & (cale(vide, 1, 0) | cale(vide, 0, 1) | cale(vide, 0, -1) | cale(vide, -1, 0)), :3] = 0; int_ = haut & ~O & (cale(O, 1, 0) | cale(O, 0, 1) | cale(O, 0, -1)); s.im[f][int_, :3] = (s.im[f][int_, :3]*.5).astype(np.uint8); s.face[f] |= O
-    if mat != 'sable':      # la mousse descend du bord
-        zone = PL.bruit((X+v.gx)/U, (Y+v.gy)/U*.35, .42, 88); prof = (zone-.42)*{'roche': 96, 'terre': 70}[mat]; M, t, b = PV.coussins(h, w, v.gx, v.gy, F, lambda x, y, k: D[y, x] < (prof[y, x]+(k-.5)*14)*(1 if cote[y, x] == 0 else 0)); met(s, f, M, MOUSSE, t); met(s, f, b, MOUSSE, np.zeros_like(t)); b2 = F & ~M & ~b & cale(b, 1, 0); s.im[f][b2, :3] = (s.im[f][b2, :3]*.62).astype(np.uint8)
     contour(s, f, F, haut); levre(s, v, f, F, D, haut, mat)
 def autour(M, r):
     """combien de points de M dans le carré de demi-côté r : une miette en a peu, une bande continue en a toujours assez"""
@@ -94,32 +93,76 @@ def contour(s, f, F, haut):
     b = F & ~haut & (cale(~F & ~haut, -1, 0) | cale(~F & ~haut, 0, 1) | cale(~F & ~haut, 0, -1)); s.im[f][b, :3] = 0; o = np.zeros_like(F)
     for k in range(1, 6): o |= cale(F, k, -k//2)
     o &= ~F & ~haut & ~s.eau[f]; s.im[f][o, :3] = (s.im[f][o, :3]*.62).astype(np.uint8)
+@functools.lru_cache(None)
+def son_herbe():
+    """l'herbe qui déborde, dessinée par l'utilisateur (art/patrons/rendus/falaise.png) : coupée en touffes là où elle est courte, puis remise bout à bout au hasard ; 0 rien, 1 à 4 les tons de l'herbe, 5 la terre, 6 le trait, 7 la fente, 8 la roche à l'ombre"""
+    a = np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'patrons', 'rendus', 'falaise.png')).convert('RGB')).astype(int)[26:39]; C_ = {'1c4a14': 1, '2f6e24': 2, '3c822c': 3, '509a38': 4, '47692a': 5, '14320f': 6, '20222e': 7, '252834': 8}; L = np.vectorize(lambda r, g, b: C_.get('%02x%02x%02x' % (r, g, b), 0))(a[..., 0], a[..., 1], a[..., 2])
+    for x in range(L.shape[1]):      # dessous, la roche est à lui : on ne garde que son ombre
+        q = np.nonzero(np.isin(L[:, x], (1, 2, 3, 4, 5, 6)))[0].max(); n = q+1
+        while n < L.shape[0] and L[n, x] in (7, 8) and n < q+5: L[n, x] = 8; n += 1
+        L[n:, x] = 0
+        if n < q+3: L[q+1:q+3, x] = 8
+    T = [L[:, u:v] for u, v in ((4, 13), (13, 20), (20, 35), (35, 47), (4, 20), (20, 47))]; r = random.Random(12); S_ = []; avant = -1
+    while sum(q.shape[1] for q in S_) < 4096: k = r.choice([k for k in range(len(T)) if k != avant]); avant = k; S_.append(T[k])
+    return np.concatenate(S_, 1)[:, :4096]
 def levre(s, v, f, F, D, haut, mat):
-    """l'herbe du dessus déborde : des festons francs, un fil clair en haut, un trait sombre dessous"""
-    h, w = F.shape; X = np.arange(w)+v.gx; k = X//9; hz = np.array([PV.tire(int(q), 77) for q in k]); hz2 = np.array([PV.tire(int(q), 78) for q in k]); u = (X % 9)/9.; r = 3+np.round((hz*4+3)*np.sqrt(np.clip(1-(2*u-1)**2, 0, 1))); r = np.where(hz2 < .22, r+3*(np.abs(u-.5) < .3), r)
-    vert = np.isin(s.S[f], [SO.CODE[c] for c in ('herbe', 'prairie', 'bois', 'noire', 'marais', 'alpage', 'mont')]); code = np.where(haut, s.S[f], -1)
-    for d in range(1, 14): m = (code < 0) & (D > 0) & (D <= 13); a = cale(code, 1, 0, -1); code = np.where(m & (a >= 0), a, code)
-    if mat == 'sable': r = r*.4
-    H_ = F & (s.tranche < .5) & (D <= r[None, :]) & (code >= 0) & np.isin(code, [SO.CODE[c] for c in ('herbe', 'prairie', 'bois', 'noire', 'marais', 'alpage', 'mont')]); T = np.array([arr(SO.T4[n]) for n in SO.NOMS]); t = np.where(cale(~H_ & F, -1, 0), 1, np.where(D == 1, 3, np.where((X[None, :] % 9 > 5) & (D < 5), 3, 2))); s.im[f][H_, :3] = T[code[H_], t[H_]]; b = F & ~H_ & (cale(H_, 1, 0) | cale(H_, 0, 1) | cale(H_, 0, -1)); s.im[f][b, :3] = (T[np.maximum(code, 0)][..., 0, :][b]*.55).astype(np.uint8); b2 = F & ~H_ & ~b & (cale(b, 1, 0) | cale(b, 2, 0)); s.im[f][b2, :3] = (s.im[f][b2, :3]*.66).astype(np.uint8)
+    """l'herbe du dessus déborde : des touffes de toutes les longueurs, un fil clair en haut, un trait sombre dessous, et son ombre sur la roche"""
+    h, w = F.shape; X = (np.arange(w)+v.gx) % 4096; LV = son_herbe(); vert = [SO.CODE[c] for c in ('herbe', 'prairie', 'bois', 'noire', 'marais', 'alpage', 'mont')]; code = np.where(haut, s.S[f], -1)
+    for d in range(1, 18): m = (code < 0) & (D > 0) & (D <= 17); a = cale(code, 1, 0, -1); code = np.where(m & (a >= 0), a, code)
+    d_ = np.where((D > 0) & (D <= LV.shape[0]), D, 0).astype(int); K = np.where(d_ > 0, LV[np.maximum(d_-1, 0), X[None, :]], 0)
+    if mat == 'sable': K = np.where(D <= 3, np.minimum(K, 4), 0)
+    H_ = F & (s.tranche < .5) & (K > 0) & (code >= 0) & np.isin(code, vert); T = np.array([arr(SO.T4[n])[:, :3] for n in SO.NOMS]).astype(int); pre = SO.CODE['prairie']; code = np.where(code == SO.CODE['herbe'], pre, code)      # il a dessiné avec les tons du pré
+    k = np.clip(K-1, 0, 3); c = T[np.maximum(code, 0), k]; c = np.where((K == 5)[..., None], np.clip(T[np.maximum(code, 0), 1]+[24, -5, 6], 0, 255), c); c = np.where((K == 6)[..., None], (T[np.maximum(code, 0), 0]*.53).astype(int), c)
+    g_ = H_ & (K <= 6); s.im[f][g_, :3] = c[g_].astype(np.uint8); g_ = H_ & (K > 6); s.im[f][g_, :3] = (s.im[f][g_, :3]*.62).astype(np.uint8)
+@functools.lru_cache(None)
+def mur_taille(n=1024, h=416):
+    """un mur de pierre taillée, vu de face, qui se répète en largeur : des rangs de deux hauteurs, des blocs de toutes les longueurs, chacun avec ses coins de jour et d'ombre (`dalle_`) ; un joint sombre, jamais noir ; une fêlure de loin en loin. Le bas du mur est en bas de l'image"""
+    r = random.Random(31); I = np.zeros((h, n*2, 3), np.uint8); y = h; k = 0; P = TAILLE
+    while y > 0:
+        H = 16 if k == 0 else r.choice((11, 11, 14)); x = 0; coupes = [0]
+        while x < n: l = r.choice((17, 22, 27, 34)) if k else r.choice((30, 38, 46)); x = n if n-(x+l) < 15 else x+l; coupes.append(x)
+        d = r.randrange(n)
+        for a, b in zip(coupes, coupes[1:]):
+            t = r.choice((1, 2, 2, 2, 2, 3) if k else (1, 1, 2)); dalle_(I, a+d, y-H, b+d+1, y+1, P, t, 0)
+            if a+d+l > n: dalle_(I, a+d-n, y-H, b+d-n+1, y+1, P, t, 0)
+            if r.random() < .03 and b-a > 20:
+                for q, u, L_ in FELURE[3:]:
+                    for i, c in enumerate(L_): c in '01' and y-H+q-1 >= 0 and I.__setitem__((y-H+q-1, (a+d+(b-a)//2+u+i) % n), P[0][:3])
+        y -= H; k += 1
+    I = I[:, :n]; I[(I == 0).all(-1)] = (np.array(P[0][:3])*.72).astype(np.uint8); return I
 def taille_(s, v, f, F, D, haut, bas, hx, cote, mat, nom, col):
-    """la pierre taillée : des rangs réguliers jusqu'aux coins, et tout autour un couronnement de dalles"""
-    h, w = F.shape; Y, X = np.mgrid[:h, :w]; from masse import rangs_; F = F | (haut & False); z = np.maximum(hx[None, :]-D, 0); ids = rangs_(X+v.gx+3000., z, 11, 24, 7); ton = dallage(F, ids, np.where(z < 11, 1.4, 2.), (.13, .93)); met(s, f, F, TAILLE, ton); o = F & (D > 0) & (D < 7); s.im[f][o, :3] = (s.im[f][o, :3]*.6).astype(np.uint8); contour(s, f, F, haut)
-    E = PV.ecart(haut | ~(bas | haut), 14); O = haut & (E < 13) & (E > 0); a = colonne_bas(haut) < 14; g = PV.ecart(haut | ~(bas | haut), 14); hor = (cale(~haut & bas, 13, 0) | cale(~haut & bas, -13, 0) | a); ids = np.where(hor, (X+v.gx)//27+5000, (Y+v.gy)//23+90000); ton = dallage(O, ids, np.full(F.shape, 3.), (.22, .86), joint=1); met(s, f, O, TAILLE, ton); s.im[f][O & (E <= 1), :3] = 0; i = haut & ~O & (cale(O, 1, 0) | cale(O, -1, 0) | cale(O, 0, 1) | cale(O, 0, -1)); s.im[f][i, :3] = (s.im[f][i, :3]*.5).astype(np.uint8)
-    l = O & (E > 1) & (E <= 2.5) & ~a; met(s, f, l, TAILLE, np.full(F.shape, 2)); s.maconne[f] |= O | F
+    """la pierre taillée : un mur de blocs qui ont chacun leur lumière, l'ombre du couronnement, et tout autour un couronnement de dalles franches"""
+    h, w = F.shape; Y, X = np.mgrid[:h, :w]; z = np.maximum(hx[None, :]-D, 0).astype(int); A_ = mur_taille(); s.im[f][F, :3] = A_[np.clip(A_.shape[0]-1-z, 0, None), (X+v.gx) % A_.shape[1]][F]; o = F & (D > 0) & (D < 6); s.im[f][o, :3] = (s.im[f][o, :3]*.6).astype(np.uint8); o = F & (D == 6) & ((X+v.gx)//7 % 3 > 0); s.im[f][o, :3] = (s.im[f][o, :3]*.6).astype(np.uint8); contour(s, f, F, haut)
+    E = PV.ecart(haut | ~(bas | haut), 14); O = haut & (E < 14) & (E > 0); a = colonne_bas(haut) < 15; hor = cale(~haut & bas, 13, 0) | cale(~haut & bas, -13, 0) | a; C_ = couronne(); s.im[f][O, :3] = np.where(hor[..., None], C_[0][np.clip((E-1).astype(int), 0, 12), (X+v.gx) % 1024], C_[1][(Y+v.gy) % 1024, np.clip((E-1).astype(int), 0, 12)])[O]; s.im[f][O & (E <= 1), :3] = 0
+    i = haut & ~O & (cale(O, 1, 0) | cale(O, -1, 0) | cale(O, 0, 1) | cale(O, 0, -1)); s.im[f][i, :3] = (s.im[f][i, :3]*.5).astype(np.uint8); s.maconne[f] |= O | F
+@functools.lru_cache(None)
+def couronne():
+    """les dalles du couronnement, de face et de côté : les mêmes blocs, 13 px de large"""
+    r = random.Random(9); K = np.zeros((13, 1024, 3), np.uint8); V_ = np.zeros((1024, 13, 3), np.uint8)
+    for I, cote in ((K, 0), (V_, 1)):
+        x = 0
+        while x < 1024: l = r.choice((25, 31, 38)); e = 1024 if 1024-(x+l) < 20 else x+l; t = r.choice((3, 3, 2)); dalle_(I, *((x, 0, e+1, 13) if not cote else (0, x, 13, e+1)), TAILLE, t, 0); x = e
+    return K[::-1], V_
 # ─── les passages : des pièces droites ───
 def dalle_(I, x0, y0, x1, y1, P, t, bas=0, coin=True):
-    """un bloc franc : contour noir, un dessus au jour, une tranche plus sombre dessous (bas : sa hauteur)"""
+    """un bloc franc, avec sa lumière à lui (art/patrons/rendus/escalier.png) : le dessus, un coin de jour en haut à droite, un coin d'ombre en bas à gauche ; la face, plus sombre, son coin d'ombre en haut à gauche et un autre en bas à droite. Des coins qui fondent par paliers, jamais une ligne droite"""
     h, w = I.shape[:2]; a, b, c, d = max(0, x0), max(0, y0), min(w, x1), min(h, y1)
     if c <= a or d <= b: return
-    I[b:d, a:c, :3] = 0; q = lambda X0, Y0, X1, Y1, t: I.__setitem__((slice(max(0, Y0), max(0, min(h, Y1))), slice(max(0, X0), max(0, min(w, X1))), slice(0, 3)), P[max(0, min(len(P)-1, t))][:3])
-    q(x0+1, y0+1, x1-1, y1-1, t); q(x0+1, y0+1, x1-1, y0+2, t+1); q(x1-2, y0+1, x1-1, y1-1-bas, t+1); q(x0+1, y1-2-bas, x1-1, y1-1-bas, t-1); q(x0+1, y0+2, x0+2, y1-1-bas, t-1)
-    if bas: q(x0+1, y1-1-bas, x1-1, y1-1, t-1); q(x0+1, y1-2, x1-1, y1-1, t-2); q(x0+1, y1-1-bas, x1-1, y1-bas, t-2)
+    I[b:d, a:c, :3] = 0; q = lambda X0, Y0, X1, Y1, t: X1 > X0 and Y1 > Y0 and I.__setitem__((slice(max(0, Y0), max(0, min(h, Y1))), slice(max(0, X0), max(0, min(w, X1))), slice(0, 3)), P[max(0, min(len(P)-1, t))][:3])
+    L, H = x1-x0-2, y1-y0-2-bas; k = PV.tire(x1-x0, x0*7+y0*13, y1); g, e = x0+1, x1-1; q(g, y0+1, e, y1-1-bas, t); lu = (.5, .32, .62)[int(k*3)]; om = (.3, .45, .2)[int(k*7) % 3]
+    for r in range(H):      # le coin de jour, puis le coin d'ombre
+        z = r/max(1, H-1); l = L if r == 0 else round(L*lu*max(0, 1-z*1.9)**1.6)+(2 if z < .55 else 1); q(e-l, y0+1+r, e, y0+2+r, t+1)
+        l = L if r == H-1 else round(L*om*max(0, z*1.9-.9)**1.6)+(1 if r else 0); q(g, y0+1+r, g+l, y0+2+r, t-1)
+    if bas:
+        y = y1-1-bas; q(g, y, e, y1-1, t-1)
+        for r in range(bas): z = r/max(1, bas-1); l = L if r == 0 else round(L*.36*max(0, 1-z*1.6)**1.4)+(z < .8); q(g, y+r, g+l, y+r+1, t-2); l = round(L*(.5 if k > .4 else .25)*max(0, z*2-1)**1.5); q(e-l, y+r, e, y+r+1, t-2)
 def monte(s, q):
     x0, y0, x1, y1, k = q['rect']; x0, y0, x1, y1 = map(round, (x0, y0, x1, y1)); mats = {e[0]: e[3] for e in PL.ETAGES}; mat = next((mats[n] for n in q['sur'] if n in mats), 'roche'); mat = 'taille' if any(mats.get(n) == 'taille' for n in q['sur']) else mat; P = TONS[mat] if mat not in ('terre', 'sable') else R_.ROC; g = int(x0+s.gx)*31+int(y0+s.gy)
     if x1 < 0 or y1 < 0 or x0 > s.w or y0 > s.h: return
     if k in 'eo': flanc(s, q, mat, P)
     (pente(s, x0, y0, x1, y1, k, g) if q['pente'] else marches(s, x0, y0, x1, y1, k, mat, P, g))
     joues(s, x0, y0, x1, y1, k, mat, PV.PAVE_ if q['pente'] else P, g, q['pente'])
+    if k == 's' and not q['pente']: s.brins = getattr(s, 'brins', [])+[(x0+9+int(PV.tire(g, 1)*8), y1+2, g % 97), (x1-9-int(PV.tire(g, 2)*8), y1+3, g % 89)]      # l'herbe pousse au pied des marches, contre les bords (son dessin)
 def marches(s, x0, y0, x1, y1, k, mat, P, g):
     """un escalier : de la pierre taillée dans la roche ; de grosses poutres équarries qui tiennent la terre"""
     I = s.im; bois = mat in ('terre', 'sable')
@@ -130,29 +173,47 @@ def marches(s, x0, y0, x1, y1, k, mat, P, g):
             if bois: poutre(s, x0, a, x1, b, g+i, som); continue
             x = x0; j = 0
             while x < x1-1:
-                l = 24+int(PV.tire(g, i, j)*20); e = x1 if x1-(x+l) < 18 else x+l; marche(I, x, a-(i > 0), e+(e < x1), b, P, 3-(PV.tire(g, i, j, 4) < .2)+som, k == 's'); j += 1; x = e
+                l = 24+int(PV.tire(g, i, j)*20); e = x1 if x1-(x+l) < 18 else x+l; marche(I, x, a-(i > 0), e+(e < x1), b, P, 3-(PV.tire(g, i, j, 4) < .2)+som, k == 's', fel=PV.tire(g, i, j, 8) < .025); j += 1; x = e
     else:
         L = x1-x0; n = max(2, round(L/14))
         for i in (range(n) if k == 'e' else range(n-1, -1, -1)):
-            a, b = x0+round(L*i/n), x0+round(L*(i+1)/n); y = y0; j = 0; r = i if k == 'e' else n-1-i
-            while y < y1-1:
-                l = 20+int(PV.tire(g, i, j)*14); e = y1 if y1-(y+l) < 14 else y+l; dalle_(I, a-(1 if k == 'o' and i else 0) if 1 else a, y, b+1, e+(e < y1), PV.BOIS_ if bois and 0 else P, 3-(PV.tire(g, i, j, 4) < .3)-(r > n*.6), 0); m = np.s_[max(0, y+1):max(0, e), max(0, (b-3 if k == 'e' else a+1)):max(0, (b if k == 'e' else a+4))]; I[m][..., :3] = P[1][:3]; j += 1; y = e
-def marche(I, x0, y0, x1, y1, P, t, face=True):
-    """une dalle de marche : le dessus au jour, le nez brillant, la contremarche à l'ombre"""
-    h, w = I.shape[:2]; q = lambda X0, Y0, X1, Y1, c: I.__setitem__((slice(max(0, Y0), max(0, min(h, Y1))), slice(max(0, X0), max(0, min(w, X1))), slice(0, 3)), c[:3]); n = y1-y0; m = y0+1+round((n-2)*(.52 if face else .8)); q(x0, y0, x1, y1, N); q(x0+1, y0+1, x1-1, m, P[max(1, t)]); q(x0+1, y0+1, x1-1, y0+2, P[max(1, t)-1]); q(x0+1, m-1, x1-1, m, P[min(4, t+1)]); q(x0+1, m, x1-1, y1-1, P[1]); q(x0+1, y1-2, x1-1, y1-1, P[0]); q(x0+1, m, x0+2, y1-1, P[0])
+            degre(I, x0+round(L*i/n), x0+round(L*(i+1)/n), y0, y1, P, k, g+i*17, 0)
+FELURE = ((0, 0, '333'), (1, 0, '313'), (2, 0, '3113'), (3, 1, '313'), (4, 1, '101'), (5, 0, '1001'), (6, -1, '1001'), (7, -1, '101'), (8, -1, '101'), (9, -1, '101'))      # sa fêlure, pixel par pixel (0 : noir)
+def marche(I, x0, y0, x1, y1, P, t, face=True, nez=None, fel=0.):
+    """une dalle de marche (art/patrons/rendus/escalier.png) : au fond l'ombre de la marche d'au-dessus, puis quatre tons qui montent jusqu'au nez brillant ; dessous, la contremarche à l'ombre. Un éclat en biais ou une fêlure, une dalle de temps en temps"""
+    h, w = I.shape[:2]; q = lambda X0, Y0, X1, Y1, c: X1 > X0 and Y1 > Y0 and I.__setitem__((slice(max(0, Y0), max(0, min(h, Y1))), slice(max(0, X0), max(0, min(w, X1))), slice(0, 3)), c[:3]); n = y1-y0; H = round((n-2)*(nez or (.52 if face else .8))); m = y0+1+H; k = PV.tire(x0*3+x1, y0*7, 11); g, e = x0+1, x1-1; T_ = lambda k: P[max(0, min(len(P)-1, k))]
+    q(x0, y0, x1, y1, N); q(g, y0+1, e, m, T_(t)); o = 2 if H > 4 else 1; q(g, y0+1, e, y0+1+o, T_(1)); q(g, y0+1+o, e, y0+2+o, T_(t-1)); q(g, m-1, e, m, T_(t+1)); L = e-g
+    if k < .34 and H > 4: q(e-round(L*.62), m-2, e, m-1, T_(t+1)); q(e-round(L*.22), m-3, e, m-2, T_(t+1))      # le jour glisse le long du nez
+    elif k > .72 and H > 4: q(g, y0+1+o, g+round(L*.4), y0+2+o, T_(1)); q(g, y0+2+o, g+round(L*.16), y0+3+o, T_(t-1))
+    if H > 9:      # une grande dalle a aussi ses deux coins, comme un bloc
+        lu, om = (.5, .3, .62)[int(k*3)], (.3, .5, .2)[int(k*7) % 3]; q(g, y0+1+o, g+1, m-1, T_(t-1)); q(e-1, y0+1+o, e, m-1, T_(t+1))
+        for r in range(3, H-1): z = r/(H-1); l = round(L*lu*max(0, 1-z*2)**1.4); q(e-l, y0+1+r, e, y0+2+r, T_(t+1)); l = round(L*om*max(0, z*2-1)**1.6); q(g, y0+1+r, g+l, y0+2+r, T_(t-1))
+    q(g, m, e, y1-1, T_(1)); q(g, y1-2, e, y1-1, T_(0)); q(g, m, g+1, y1-1, T_(0))
+    if fel and L > 20:
+        u = g+round(L*(.25+k*.5)); v = max(y0+3, y1-1-len(FELURE)); mir = k*10 % 1 < .5; [q(u+(a+i)*(-1 if mir else 1), v+r, u+(a+i)*(-1 if mir else 1)+1, v+r+1, N if c == '0' else T_(int(c)-1)) for r, a, l in FELURE if v+r < y1-1 for i, c in enumerate(l)]
 def pente(s, x0, y0, x1, y1, k, g):
-    """une pente pour les charrettes : des pavés en rangs, et tous les trois rangs un arrêt de pierre plus haut, qui retient les roues"""
-    a, b, c, d = max(0, y0), max(0, min(s.h, y1)), max(0, x0), max(0, min(s.w, x1))
+    """une pente pour les charrettes : un pas-d'âne, de longues dalles de la route, basses et profondes, avec la même lumière que les marches ; la roue passe, le sabot tient"""
+    a, b, c, d = max(0, y0), max(0, min(s.h, y1)), max(0, x0), max(0, min(s.w, x1)); I = s.im; P = PV.PAVE_
     if b <= a or d <= c: return
-    f = np.s_[a:b, c:d]; Y, X = np.mgrid[a:b, c:d]; Y, X = Y-y0, X-x0; u, v, L = (X, Y, y1-y0) if k in 'sn' else (Y, X, x1-x0); n = max(3, round(L/12)); h_ = L/n; r = np.clip((v/h_).astype(int), 0, n-1); l = np.where(r % 3 == 1, 27, 16); dec = np.array([PV.tire(g, i, 6) for i in range(n)])[r]*20; F = np.ones(X.shape, bool); ids = (r+1)*1000+((u+dec)/l).astype(int); ton = dallage(F, ids, np.where(r % 3 == 1, 3., 2.), (.2, .9)); met(s, f, F, PV.PAVE_, ton)
-    w = v-r*h_; ap = (r % 3 == 2) & ((w < 2.5) if k in 'se' else (w > h_-2.5)); s.im[f][ap, :3] = (s.im[f][ap, :3]*.55).astype(np.uint8)
+    if k in 'sn':
+        L = y1-y0; n = max(2, round(L/23))
+        for i in (range(n) if k == 's' else range(n-1, -1, -1)):
+            u, v = y0+round(L*i/n), y0+round(L*(i+1)/n); x = x0; j = 0
+            while x < x1-1: l = 26+int(PV.tire(g, i, j)*22); e = x1 if x1-(x+l) < 20 else x+l; marche(I, x, u-(i > 0), e+(e < x1), v, P, 3-(PV.tire(g, i, j, 4) < .25), nez=.74 if k == 's' else .9, fel=PV.tire(g, i, j, 8) < .04); j += 1; x = e
+    else:
+        L = x1-x0; n = max(2, round(L/25))
+        for i in (range(n) if k == 'e' else range(n-1, -1, -1)): u, v = x0+round(L*i/n), x0+round(L*(i+1)/n); degre(I, u, v, y0, y1, P, k, g+i*17, 3)
+def degre(I, a, b, y0, y1, P, k, g, bas):
+    """une marche vue de côté : elle descend vers k ; au fond l'ombre de celle d'au-dessus, au bord le nez brillant"""
+    h, w = I.shape[:2]; q = lambda X0, Y0, X1, Y1, c: X1 > X0 and Y1 > Y0 and I.__setitem__((slice(max(0, Y0), max(0, min(h, Y1))), slice(max(0, X0), max(0, min(w, X1))), slice(0, 3)), c[:3]); y = y0; j = 0; T_ = lambda k: P[max(0, min(len(P)-1, k))]
+    while y < y1-1:
+        l = 20+int(PV.tire(g, j)*14); e = y1 if y1-(y+l) < 14 else y+l; t = 3-(PV.tire(g, j, 4) < .3); dalle_(I, a, y, b+1, e+(e < y1), P, t, 0); col = lambda i, L, t: q(a+1+i, y+1, a+1+i+L, e, T_(t)) if k == 'e' else q(b-i-L, y+1, b-i, e, T_(t)); n = b-a-1; col(0, 3, 1); col(3, 1, t-1); col(n-1, 1, t+1); j += 1; y = e
 def poutre(s, x0, a, x1, b, g, som=0):
-    """une marche de terre battue derrière une poutre équarrie"""
-    I = s.im; h, w = I.shape[:2]; f = lambda X0, Y0, X1, Y1, c: I.__setitem__((slice(max(0, Y0), max(0, min(h, Y1))), slice(max(0, X0), max(0, min(w, X1))), slice(0, 3)), c[:3]); T = SO.T4['chemin']; B = PV.BOIS_; c = b-7
-    f(x0, a, x1, c, T[2]); f(x0, a, x1, a+1, T[0]); [f(x0+3+int(PV.tire(g, i)*(x1-x0-9)), a+2+int(PV.tire(g, i, 2)*max(1, c-a-3)), x0+6+int(PV.tire(g, i)*(x1-x0-9)), a+3+int(PV.tire(g, i, 2)*max(1, c-a-3)), T[1 if i % 2 else 3]) for i in range(9)]
-    f(x0, c, x1, b, N); f(x0+1, c+1, x1-1, c+3, B[4]); f(x0+1, c+3, x1-1, b-1, B[2]); f(x0+1, b-2, x1-1, b-1, B[1])
-    for i in range(int((x1-x0)/17)): u = x0+4+int((i+PV.tire(g, i, 3))*17); f(u, c+4, min(u+5+int(PV.tire(g, i, 5)*6), x1-3), c+5, B[1]); f(u+3, c+2, min(u+8, x1-3), c+3, B[3])
-    for u in (x0+7, x1-10): f(u, c-3, u+5, b, N); f(u+1, c-2, u+4, c, B[4]); f(u+1, c, u+4, b-1, B[3]); f(u+1, c, u+2, b-1, B[1])
+    """une marche de terre battue, retenue par un rondin (le bois des arbres : copies.rondin) ; l'ombre du rondin d'au-dessus au fond"""
+    import copies as K_; I = s.im; h, w = I.shape[:2]; f = lambda X0, Y0, X1, Y1, c: X1 > X0 and Y1 > Y0 and I.__setitem__((slice(max(0, Y0), max(0, min(h, Y1))), slice(max(0, X0), max(0, min(w, X1))), slice(0, 3)), c[:3]); T = SO.T4['chemin']; c = b-5
+    f(x0, a, x1, c+3, T[2]); f(x0, a, x1, a+2, T[0]); f(x0, a+2, x1, a+3, T[1]); L = x1-x0; u = round(L*(.1+PV.tire(g, 2)*.5)); f(x0+u, a+3, x0+u+round(L*.3), a+4, T[1]); u = round(L*(.1+PV.tire(g, 3)*.5)); f(x0+u, c-2, x0+u+round(L*.34), c-1, T[3])
+    r = K_.rondin(L, int(g) % 6); y0 = c-6; X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(w, x1), min(h, y0+20)
+    if X1 > X0 and Y1 > Y0: q = r[Y0-y0:Y1-y0, X0-x0:X1-x0]; m = q[..., 3] > 0; I[Y0:Y1, X0:X1, :3][m] = q[..., :3][m]
 def joues(s, x0, y0, x1, y1, k, mat, P, g, pente):
     """ce qui borde le passage : deux files de blocs qui descendent marche à marche (la pierre), deux poutres (la terre)"""
     if k == 's':

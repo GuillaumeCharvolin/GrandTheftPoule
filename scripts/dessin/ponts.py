@@ -4,6 +4,7 @@ from masse import *
 from facades import PAYS, LAUZE
 from volumes import CHENE, FONCE, FER, NOIR, OR
 from remparts import MOELLON, mene, STYLES, drapeau
+import copies as K_
 GRIS = gam('3c3a3c 5c5a5a 807e7a a4a298 c8c6b8'); FEU = gam('8c2c08 d86414 f8a828 ffe27a fffbe0')
 # matière, monte (px), arches, garde-corps, bornes, pays
 ALLURES = {'le pont du rocher': dict(m=MOELLON, monte=26, arches=3, garde='creneaux', borne='vasque', pays='hors'),
@@ -36,33 +37,40 @@ def pont(m, nom, x, y, ux, uy, L, hw, eau):
     if nom == 'le pont-levis':      # des bandes de fer cloutées, une poutre de chaque côté, et les deux chaînes qui le relèvent
         for k in (.25, .74): m.ajoute(M & (np.abs(a_-hw*k) < 5), ch, ch+2, lambda q: ton(FER, np.where((np.floor(T[q['g'], q['x']]+900) % 26 < 3) & (np.abs(np.abs(W[q['g'], q['x']])-hw*(.25 if k < 0 else k)) < 9), 4, np.where(q['haut'], 2, 1))), 4, nx)
         m.ajoute(M & (a_ <= hw+3) & (a_ > hw-8), 0, ch+7, planches(FONCE, W, T, 9), 5, nx); u_ = (T+L*.22)/(L*.72+30); z_ = ch+7+u_*78; m.ajoute((u_ >= 0) & (u_ <= 1) & (np.abs(a_-hw+4) < 2), z_-2.4, z_+2.4, uni(FER, 1, 3), 9, nx, plein=lambda zz: np.floor((T+900)/4).astype(int) % 2 == 0); m.ajoute(M & (np.hypot(T+L*.22, a_-hw+4) < 6), ch+7, ch+10, uni(FER, 1, 2), 8, nx)
-    g = A['garde']; b = M & (a_ <= hw) & (a_ > hw-9); u = T+900
+    g = A['garde']; M_ = M; M = M & (np.abs(T) < L/2-6) if A['borne'] in ('vasque', 'obelisque', 'boule') else M; b = M & (a_ <= hw) & (a_ > hw-9); u = T+900      # le parapet s'arrête contre son pilier
     if bois == 1: m.ajoute(M & (a_ <= hw+2) & (a_ > hw-6), ch, ch+4, planches(FONCE, W, T, 9), 4, nx)
     if g in ('plein', 'creneaux'):
         m.ajoute(b, ch, ch+13, macon(p, T, W, 7, 19, dalle=(12, 24)), 5, nx, pente=True)
-        if g == 'creneaux': m.ajoute(b & (np.floor(u/17).astype(int) % 2 == 0), ch+13, ch+21, macon(p, T, W, 9, 30), 6, nx, pente=True)
+        if g == 'creneaux': m.ajoute(b & (np.floor(u/17).astype(int) % 2 == 0) & (np.abs(T) < L/2-20), ch+13, ch+21, macon(p, T, W, 9, 30), 6, nx, pente=True)
         else: m.ajoute(M & (a_ <= hw+1) & (a_ > hw-10), ch+13, ch+16, uni(p, 2, 4), 6, nx, pente=True)
     if g == 'balustre':      # une semelle, des balustres ventrus à pas entier, une main courante en dalles
         k_ = int((L/2-20)//12); loc = [(round(x+i*12*ux-j*(hw-4)*uy), round(y+i*12*uy+j*(hw-4)*ux)) for i in range(-k_, k_+1) for j in (-1, 1)]; m.ajoute(M & (a_ <= hw+1) & (a_ > hw-10), ch, ch+2, macon(p, T, W, 9, 30, dalle=(14, 30)), 5, nx, pente=True)
         modele(m, loc, 2, 2, ch+2, ch+13, p, 2, 6); m.ajoute(M & (a_ <= hw+1) & (a_ > hw-10), ch+13, ch+17, macon(p, T+15, W, 9, 34, dalle=(14, 34)), 7, nx, pente=True)
+    pieces = []; haut_ = lambda x_, y_: float(hauteur(nom, np.array([min(1., abs((x_-x)*ux+(y_-y)*uy)/(L/2))]))[0])
     if g in ('bois', 'cordes', 'chaines'):
-        q = 34 if g == 'bois' else 52; s = np.abs((T+q*20) % q-q/2); P_ = FONCE if g != 'chaines' else p; m.ajoute(M & (np.abs(a_-hw+4) < 3.4) & (s < 3.4), ch, ch+(21 if g != 'chaines' else 24), uni(P_, 2, 4), 7, nx)
+        q = 34 if g == 'bois' else 52; s = np.abs((T+q*20) % q-q/2); P_ = FONCE if g != 'chaines' else p
+        if g != 'chaines':      # le même piquet que partout, avec l'écorce des arbres
+            for i in range(-20, 20):
+                for j in (-1, 1):
+                    if abs(tx := q*(i+.5)) < L/2-14: a, b_ = round(x+tx*ux-j*(hw-4)*uy), round(y+tx*uy+j*(hw-4)*ux); pieces.append((K_.piquet(22, 2.8), a, b_, round(haut_(a, b_))))
+        else: m.ajoute(M & (np.abs(a_-hw+4) < 3.4) & (s < 3.4), ch, ch+(21 if g != 'chaines' else 24), uni(P_, 2, 4), 7, nx)
         if g == 'bois':
             for z in (9, 17): m.ajoute(M & (np.abs(a_-hw+4) < 1.6), ch+z, ch+z+2.4, uni(CHENE, 3, 4), 8, nx)
         else: f = 1-(s/(q/2))**2; z = ch+20-9*(1-(1-s/(q/2))**2)*0-9*np.clip(1-((q/2-s)/(q/2)), 0, 1)*0-9*(1-((q/2-s)/(q/2))**2)*(s > 0); cr = gam('4a3820 7a6034 b09054 d8bc80 f0dcac') if g == 'cordes' else FER; pl = (lambda zz: (np.floor((T+900)/3).astype(int) % 2 == 0)) if g == 'chaines' else None; m.ajoute(M & (np.abs(a_-hw+4) < 1.4), z-2, z, uni(cr, 2, 3), 8, nx, plein=pl)
     # les quatre bornes, à l'entrée et à la sortie
-    B = A['borne']; feux = []
+    B = A['borne']; feux = pieces
     for i in (-1, 1):
         for j in (-1, 1):
             if not B: continue
-            tx, wy = i*(L/2-6), j*(hw+(2 if B != 'mat' else 4)); bx, by = round(x+tx*ux-wy*uy), round(y+tx*uy+wy*ux); dx, dy = X-bx, Y-by; d = np.maximum(np.abs(dx), np.abs(dy)); r = np.hypot(dx, dy); cz = 6
+            tx, wy = i*(L/2+(6 if B in ('vasque', 'obelisque', 'boule') else -6)), j*(hw+(-4 if B in ('vasque', 'obelisque', 'boule') else 2 if B != 'mat' else 4)); bx, by = round(x+tx*ux-wy*uy), round(y+tx*uy+wy*ux); dx, dy = X-bx, Y-by; d = np.maximum(np.abs(dx), np.abs(dy)); r = np.hypot(dx, dy); cz = 6
             if B in ('vasque', 'obelisque', 'boule'):
                 m.ajoute(d <= 13, 0, 10, macon(p, dx, dy, 10, 13), 20); hh = {'vasque': 34, 'obelisque': 84, 'boule': 30}[B]; m.ajoute(d <= 10, 10, hh if B != 'obelisque' else np.where(d <= 7, 66+(7-d)*2.4, 20), macon(p, dx, dy, 8, 11), 21, np.sign(dx)*(np.abs(dx) > np.abs(dy))*.6)
-                if B == 'vasque': m.ajoute(r <= 13, hh-2, hh+6-(r < 10)*3, uni(FER, 1, 1), 22, np.clip(dx/9, -1, 1)); feux.append((bx, by, hh+3))
+                if B == 'vasque': feux.append((K_.feu(), bx, by, 29))      # le feu est une pièce copiée (copies.feu)
                 if B == 'obelisque': m.ajoute((d <= 7.6), 50, 56, uni(PAYS[A['pays']]['tissu'], 2, 3), 24); m.ajoute(d <= 7.6, 56, 58, uni(FER, 2, 3), 25)
                 if B == 'boule':
                     m.ajoute(d <= 13, hh-3, hh, uni(p, 3, 4), 22); sphere(m, dx, dy, hh+7, 9.4, p, 23)
-            elif B in ('mat', 'poteau', 'lanterne'):
+            elif B == 'poteau': a, b_ = round(x+i*(L/2-1)*ux-j*(hw-4)*uy), round(y+i*(L/2-1)*uy+j*(hw-4)*ux); feux.append((K_.piquet(38, 4.4), a, b_, round(haut_(a, b_))+1))      # planté dans la grosse poutre
+            elif B in ('mat', 'lanterne'):
                 hh = {'mat': 104, 'poteau': 40, 'lanterne': 46}[B]; m.ajoute(r <= 6, 0, 12, uni(FONCE, 1, 3), 20, np.clip(dx/5, -1, 1)); m.ajoute(r <= (4.4 if B == 'mat' else 3.8), 0, hh, uni(CHENE, 2, 4), 21, np.clip(dx/3, -1, 1))
                 if B == 'mat': sphere(m, dx, dy, hh+4, 6.6, OR, 25); drapeau(m, bx, by, hh-34, A['pays'], g=93)      # le pavillon du royaume, à chaque coin
                 if B == 'lanterne': m.ajoute(r <= 5.4, hh, hh+2, uni(NOIR, 1, 2), 22); m.ajoute(r <= 4.4, hh+2, hh+11, uni(FEU, 3, 3), 23); m.ajoute(r <= 6.6, hh+11, hh+17-r*.9, uni(NOIR, 1, 2), 24)

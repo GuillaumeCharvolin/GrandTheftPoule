@@ -54,7 +54,7 @@ def montagnes():
     for k, (x, y, l, h) in enumerate(((30, 560, 70, 66), (96, 548, 56, 48), (300, 576, 60, 56), (258, 640, 62, 44), (40, 660, 66, 50))): s.roc(x, y, l, 30, h, 700+k)
     s.bat('chantier', 836, 384, 3, 'montagnes').bat('panneau', 612, 590, 1, 'montagnes').bat('tombe', 60, 420, 1, 'montagnes', 1).bat('tombe', 94, 426, 1, 'montagnes')
     s.arbres(('2F', 60, 250), ('2D', 330, 250), ('2D', 640, 260), ('2C', 930, 270), ('2F', 420, 560), ('2D', 470, 600), ('2C', 540, 640), ('2D', 960, 440), ('2F', 370, 640), ('3F', 590, 470))
-    for x, y, v, p in ((452, 500, 1, 'debout'), (500, 520, -1, 'debout'), (420, 486, -1, 'debout')): s.mouton(x, y, v)
+    for x, y, v, p in ((452, 500, 1, 'debout'), (500, 520, -1, 'debout'), (530, 482, -1, 'debout')): s.mouton(x, y, v)
     s.qui('garin_houlette', 550, 520, 'O').qui('ida_roide', 444, 356, 'S').qui('evrard_rabot', 590, 440, 'O', 3).qui('mathurin_lepierre', 150, 560, 'N', 2).qui('gilles_lepierre', 190, 610, 'E').qui('pernelle_caillou', 700, 616, 'S').qui('aubry_toison', 300, 440, 'E', 6).qui('gisele_toison', 836, 440, 'S', 2); return s.rend()
 def port():
     s = Lieu(84, 52, 'mer'); s.zone('sable', [(-1, 34), (10, 33), (16, 35), (85, 35), (85, 53), (-1, 53)]); s.zone('herbe', [(-1, 42), (18, 41), (40, 43), (85, 41), (85, 53), (-1, 53)]); s.trait('chemin', [(46, 34), (46, 53)], 3); s.trait('chemin', [(-1, 47), (46, 46), (85, 47)], 2); s.zone('planches', [(14, 30), (78, 30), (78, 34), (14, 34)])

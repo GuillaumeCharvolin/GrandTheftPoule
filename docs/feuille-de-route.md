@@ -15,7 +15,7 @@
 
 **À valider** (ce que Claude a choisi seul ; dire seulement ce qui ne va pas) :
 1. **L'échelle de l'île, resserrée d'un tiers** : les royaumes ne paraissent plus vides, et les pieds ne glissent plus en marchant. Contrepartie : la portée de vue et le zoom seront à régler.
-2. **Les bâtiments** : l'escalier et l'étage des tavernes ; les portes de côté et leur porche ; les maisons longues ; les trois palais sur le même plan ; la guilde qu'on traverse ; la cellule dans un coin de la caserne ; le poêle des navires ; **la roche dans les bâtiments des montagnes** ; les pièces le soir.
+2. **Les bâtiments** : l'escalier et l'étage des tavernes ; les portes de côté et leur porche ; les maisons longues ; les trois palais sur le même plan ; la guilde qu'on traverse ; la cellule dans un coin de la caserne ; le poêle des navires ; **les bâtiments des montagnes adossés à un rocher, dedans et dehors** ; les pièces le soir.
 3. **Le dehors** : le toit qui dit le royaume (chaume, lauze, bois goudronné) ; le château aux toits verts ; la salle du trône taillée dans la roche ; les murailles ; la parcelle et la maison qui monte ; les sols.
 4. **Les gestes** : le tavernier au maillet (et non à la louche) ; la potion verte ; la poule d'or ; les loups pour monstres (gris, et noirs aux yeux rouges) ; **les moins de 18 ans plus petits**, de deux à six pixels selon l'âge, la tête inchangée.
 5. **L'écran** : les barres, les bulles, la serrure, le carnet et sa carte ; l'icône de l'armure est un gantelet ; **un écran-titre**, que le jeu n'a pas aujourd'hui.

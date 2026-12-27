@@ -5,6 +5,7 @@ import functools, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from facades import *
 from volumes import NOIR, hasard
+import rochers as R_
 from meubles import BRAISE
 
 def maison(stade=1, pays='plaines', var=0):
@@ -172,6 +173,21 @@ def muraille(stade=2, pays='plaines', var=0):
 def tourelle(stade=2, pays='plaines', var=0):
     """une tour de la muraille, à ses portes ; var 1 : plus basse"""
     P = PAYS[pays]; h = 72-24*var; return rends(tour_(-20, 20, -34, 0, h, stade=stade)+banniere(0, h-6, 1, P['tissu'], P['accent'], w=15, h=28 if var else 34)+(meurtriere(0, 0, 8) if not var else []), 90, 150)
+@functools.lru_cache(None)
+def roc_(l, h, g): W_, H_ = l+60, h+90; return R_.rocher([R_.bloc(0, -min(l, 60)*.35, l, min(l, 60)*.62, h, 700+g*7+l+h, .12, .84, irr=.75)], 700+g*7+l+h, taille=(W_, H_, W_//2, H_-18)), W_//2, H_-18
+def adosse(f):
+    """aux montagnes, un bâtiment s'appuie à un rocher : un grand derrière un coin du toit, deux petits à son pied (dedans, la même roche monte derrière le mur : `Salle(roche=…)`)"""
+    def g(stade=1, pays='plaines', var=0):
+        im, ox, oy = f(stade, pays, var=var)
+        if pays != 'montagnes': return im, ox, oy
+        a = np.array(im)[..., 3] == 255; r0 = int(np.nonzero(a.sum(1) > 40)[0][0]); X = np.nonzero(a[oy-62:oy-44].sum(0) > 8)[0]; r1 = int(np.nonzero(a.any(1))[0][0]); haut = oy-r0; n = len(f.__name__)+stade*3+var*5
+        c = [q[1] for q in im.portes if q[0] == 'cote']; d = float(np.mean(np.nonzero(a[r1:r1+14].any(0))[0]))-(X[0]+X[-1])/2; s = -c[0] if c else (-1 if d > 6 else 1 if d < -6 else 1 if n % 2 else -1); x = int(X[-1] if s > 0 else X[0])      # jamais du côté de la porte ; loin de ce qui dépasse (cheminée, tour)
+        P = 40; fond = Image.new('RGBA', (im.width+2*P, im.height+P), (0, 0, 0, 0)); ox, oy = ox+P, oy+P
+        [R_.ombre(fond, P+x+s*dx-4, oy+dy+1, l, h) for dx, dy, l, h in ((13, -20, 50, 16), (17, -8, 32, 11))]
+        for dx, dy, l, h, k in ((-10, -34, 74, round(haut*.62), 1), (13, -20, 38, round(haut*.34), 2), (17, -8, 22, 14, 3)): i, cx, cy = roc_(l, h, n*4+k); fond.alpha_composite(i, (max(0, P+x+s*dx-cx), max(0, oy+dy-cy)), (max(0, -(P+x+s*dx-cx)), max(0, cy-oy-dy)))
+        fond.alpha_composite(im, (P, P)); fond.portes = im.portes; return fond, ox, oy
+    return g
+maison_nue, maison, taverne, caserne, tissage = maison, adosse(maison), adosse(taverne), adosse(caserne), adosse(tissage)
 BATIMENTS = dict(tourelle=tourelle, maison=maison, outilleur=outilleur, moulin=moulin, tissage=tissage, taverne=taverne, auberge=auberge, caserne=caserne, halle=halle, grange=grange, guet=guet, chateau=chateau, donjon=donjon, etal=etal, puits=puits, reverbere=reverbere, brasero=brasero, feu=feu, cabane=cabane, tente=tente, grotte=grotte, poste=poste, phare=phare, muraille=muraille)
 def planche(noms, large=1100, marge=14, fond='herbe'):
     """les bâtiments posés côte à côte, le pied sur la même ligne"""

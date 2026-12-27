@@ -443,18 +443,20 @@ def bois_de_cerf(im, x, y):
     T = gam('5a4028 8a6844 c0a070 e8d4a8'); G = ('kk.....kk.......', 'kck...kck.......', 'kck.kkkck...kk..', '.kckkckck..kck..', '.kccccbk..kck...', '..kkkcckkkcck...', '.....kccccck....', '......kbbckkk...', '.......kbckbak..', '........kbbak...', '.........kkk....')
     o = grille(G, dict(zip('abcd', T))); im.alpha_composite(rends([taille([(0, 1, 0, 3), (0, -1, 0, 0), (1, 0, .35, 8), (-1, 0, .35, 8), (.5, 0, -1, 3), (-.5, 0, -1, 3), (0, 0, 1, 13)], FONCE, 'bois', groupe(), axe=(0, 0, 1), dt=1)], (24, 26, 12, 18)), (x-12, y-4))
     for (i, j), c in o.items(): im.putpixel((x-6+i, y+j+5), c); im.putpixel((x+5-i, y+j+5), c)
-CARTE = grille(('kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', 'kcddddddddddddddddddddddddddddbk', 'kdddddddddddrrrrrrrddddddddddddk', 'kddddddddrrrrwrrrrrrrddddddddddk', 'kddddddvvvrrwwwrrwrrggddddeeddck', 'kdddddvvvvvrrrrrwwwggggdddeedddk', 'kdddddvvvvvvddddrrggggggdddddddk', 'kddddvvvvvvddkkddgggggggdddddddk', 'kdddddvvvvvddkkddggggggddddddddk', 'kddeeddvvvvvddddgggggggddddddddk', 'kddeeddddvvvvgggggggggdddddddddk', 'kdddddddddddggggggggddddddddddck', 'kbccccccccccccccccccccccccccccbk', 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'), dict(zip('bcdvgrwe', (gam(x)[0] for x in ('b89c68', 'd8c08c', 'f0e0b4', '7a68c8', '5a9c48', 'c0503c', 'f4ecdc', 'c8a468')))))
+def PETITE(h):
+    """la vraie île en tout petit (`carnet.py <dossier> petites`)"""
+    import arbres as A_
+    f = os.path.join(A_.D, f'petite-carte-{h}.png'); return Image.open(f).convert('RGBA') if os.path.exists(f) else Image.new('RGBA', (1, 1))
+def carte_():
+    """la carte de l'île, à plat sur une table : une feuille de 32 × 14"""
+    T = gam('b89c68 d8c08c f0e0b4'); G = {(i, j): N if i in (0, 31) or j in (0, 13) else T[0] if j == 12 or i == 30 and j > 9 else T[1] if (i, j) in ((1, 1), (30, 1), (1, 11)) else T[2] for i in range(32) for j in range(14)}; c = PETITE(11); G.update({(16-c.width//2+i, 1+j): c.getpixel((i, j)) for i in range(c.width) for j in range(c.height) if c.getpixel((i, j))[3]}); return {(i-16, j-7): v for (i, j), v in G.items()}
+CARTE = carte_()
 def grande_carte(im, x, y, w=86, h=50):
-    """la grande carte de l'île, peinte sur une toile tendue au mur : la mer, les trois royaumes, le comptoir au centre, les routes (x : son milieu, y : son haut) ; elle se pose sur `ardoise`"""
-    px = im.load(); X, Y = np.meshgrid(np.arange(w)-w/2+.5, np.arange(h)-h/2+.5); B = R_.bruit(3, w, h, 8)*2.4+R_.bruit(4, w, h, 3)*.8; d = np.hypot(X/1.62, Y)+B; an = np.degrees(np.arctan2(-Y, X))+B*4; ile = d < h*.41
-    P = [gam(c) for c in ('c8ae74 dcc48c e8d4a0', '4c3c9c 6a58c4 8a7ae0', '2c7a2c 48a040 70c45c', '6c6672 9a949c c8c4c8')]; r = np.where((an > 38) & (an < 146), 3, np.where((an >= 146) | (an < -112), 1, 2)); q = np.where(B > .9, 2, np.where(B < -.9, 0, 1))
-    mer = np.where((np.arange(h)[:, None] % 7 == 3) & (np.sin(X*.9+np.arange(h)[:, None]) > .55), 0, 1)
+    """la grande carte de l'île, peinte sur une toile tendue au mur : la vraie île, une couleur par royaume, la guilde au centre (x : son milieu, y : son haut) ; elle se pose sur `ardoise`"""
+    px = im.load(); X, Y = np.meshgrid(np.arange(w)-w/2+.5, np.arange(h)); T = gam('c8ae74 dcc48c e8d4a0'); c = PETITE(46)
     for j in range(h):
-        for i in range(w):
-            c = P[r[j, i]][q[j, i]] if ile[j, i] else P[0][mer[j, i]]; a = ile[max(0, j-1):j+2, max(0, i-1):i+2]; c = hx_('5a4024') if ile[j, i] != a.all() and a.any() and not ile[j, i] else c
-            if ile[j, i] and (abs(Y[j, i]) < .6 and int(X[j, i]) % 3 or abs(X[j, i]+Y[j, i]*.35) < .6 and j % 3 and Y[j, i] < 0): c = hx_('f0e0b4')
-            if abs(X[j, i]) < 2 and abs(Y[j, i]) < 2: c = hx_('c02818') if abs(X[j, i]) < 1 and abs(Y[j, i]) < 1 else hx_('fff4d8')
-            px[x-w//2+i, y+j] = c
+        for i in range(w): px[x-w//2+i, y+j] = T[0 if j % 7 == 3 and math.sin(X[j, i]*.9+j) > .55 else 1]
+    im.alpha_composite(c, (x-c.width//2, y+(h-c.height)//2))
 hx_ = lambda s: gam(s)[0]
 def romaine(x, y):
     """la grande balance de la halle, à hauteur d'homme : un pied, un fléau, deux plateaux pendus à leurs chaînes"""

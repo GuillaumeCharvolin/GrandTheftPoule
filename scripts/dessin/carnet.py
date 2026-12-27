@@ -95,6 +95,21 @@ def carte(im, dossier):
     im.alpha_composite(ETOILE, tuple(np.array(P(27.5, 52.2))+(18, -2))); x = ox+w+12; y = titre(im, x, HP, 'Le moulin'); y = para(im, x, y, X1-20-x, "Tu dois y livrer 5 gerbes. On y vend de la farine et du pain, de 6 h à 18 h.")
     y += 8; e = 0
     for t, m in (('Z', 'grossir'), ('S', 'réduire')): e = touche(im, x, y, t); ecrit(im, x+e+4, y+3, m, PALE); y += 17
+def petite(dossier, h):
+    """la vraie île en tout petit, une couleur par royaume : pour la carte au mur de la halle et celle des tables"""
+    I = json.load(open(os.path.join(dossier, 'ile.json'))); n = I['n']+200; G = np.pad(np.fromfile(os.path.join(dossier, 'sol.bin'), np.uint8).reshape(I['n'], I['n']), 100); I['x0'] -= 5; I['y0'] -= 5; ax, ay, k = 14, 1.6, h/81; w = round(k*95); yy, xx = np.mgrid[0:h, 0:w]; ux, uy = ax+(xx+.5)/k, ay+(yy+.5)/k; q = np.zeros((h, w), int); terre = np.zeros((h, w)); m = 3
+    for a in range(m):
+        for b in range(m): g = G[((uy+((a+.5)/m-.5)/k-I['y0'])/I['tuile']).astype(int).clip(0, n-1), ((ux+((b+.5)/m-.5)/k-I['x0'])/I['tuile']).astype(int).clip(0, n-1)]; q = np.maximum(q, np.where(np.isin(g, (5, 6, 7, 4, 27)), 1, 0)); terre += ~np.isin(g, (0, 10, 18))
+    ile = terre > m*m/2; C = {'port': (28, 60), 'plaines': (95, 60), 'montagnes': (50, 13)}; r = np.argmin([np.hypot(ux-x, uy-y) for x, y in C.values()], 0); P = [gam(c) for c in ('4c3c9c 6a58c4 8a7ae0', '2c7a2c 48a040 70c45c', '9c3428 c0503c e07860')]; im = Image.new('RGBA', (w, h)); im.info['k'] = k
+    for j in range(h):
+        for i in range(w):
+            a = ile[max(0, j-1):j+2, i].any() or ile[j, max(0, i-1):i+2].any(); f = (r[max(0, j-1):j+1, max(0, i-1):i+1] != r[j, i]).any()
+            if ile[j, i]: im.putpixel((i, j), gam('f0e0b4')[0] if f else P[r[j, i]][0 if q[j, i] else 1])
+            elif a: im.putpixel((i, j), gam('5a4024')[0])
+    x, y = round((63.4-ax)*k), round((54-ay)*k)
+    if h > 20: [im.putpixel((x+u, y+v), gam('fff4d8')[0]) for u in (-1, 0, 1, 2) for v in (-1, 0, 1, 2)]; [im.putpixel((x+u, y+v), gam('c02818')[0]) for u in (0, 1) for v in (0, 1)]
+    else: im.putpixel((x, y), gam('fff4d8')[0])
+    return im
 def tete(id_):
     c = V.corps(V.Q(id_), 'S').crop((4, 0, 28, 25)); a = np.array(c); a[21:] = 0; return Image.fromarray(a)
 def gens(im, _):
@@ -120,6 +135,7 @@ FAIRE = dict(zip([p[0] for p in PAGES], (moi, sac, fabriquer, carte, commandes, 
 def page(nom, dossier, fond=None): im = (fond or Image.new('RGBA', (LARGE, HAUT), (84, 128, 72, 255))).copy(); livre(im, nom); FAIRE[nom](im, dossier); return im
 if __name__ == '__main__':
     v = sys.argv[1:]
+    if v[1] == 'petites': [petite(v[0], h).save(os.path.join(A.D, f'petite-carte-{h}.png')) for h in (46, 11)]; sys.exit()
     if v[1] == 'toutes':
         for n, _ in PAGES: sauve(page(n, v[0], Image.open(v[2]).convert('RGBA').resize((LARGE, HAUT), 0) if len(v) > 2 else None), f"ecran-carnet-{n.lower().replace(' ', '-')}.png")
     else: im = page(v[1], v[0]); im.convert('RGB').resize((im.width*3, im.height*3), 0).save(v[2])

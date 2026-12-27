@@ -155,3 +155,10 @@ Dire ce qui reste faible. Un nouveau refus = une nouvelle règle ici.
 - **Tout est relié** : chaque porte à une route, chaque route bien en face de son pont ; rien n'empiète sur une muraille, une rivière, le sol.
 - **Un navire est un navire** : les pièces sont dans la coque et les châteaux, pas une maison posée sur un pont. D'un stade à l'autre, on voit vraiment la pierre, puis le fer.
 - **Une eau, même immobile, a sa matière** (le puits aussi).
+
+## L'île à taille réelle (`scripts/dessin/monde.py`, `masse.py`, `remparts.py`, `ponts.py` ; les vues : `communes.py` → `art/pieces/`)
+- Le plan (`plan.py`) dit où ; `monde.py` peint n'importe quel coin à taille réelle (160 px par unité). On corrige le plan ou la règle de peinture, jamais l'image.
+- Mur, tour, pont, ponton, barque : `Masse.ajoute(forme au sol, z bas, z haut, matière, groupe)` ; les faces, les traits, les ombres et ce qui passe devant se calculent, à tout angle.
+- **Une route se mesure en personnes** : 64, 122 et 176 px (`DEMI`). Mettre un marchand et ses deux gardes dessus avant de montrer.
+- Rien ne pousse contre un pont, une route, un mur, ni juste derrière un mur ; quelqu'un sur un pont ou un ponton a les pieds sur le tablier (`Coin.qui`).
+- Une barque n'est jamais posée au milieu de l'eau : à couple d'un ponton, amarrée.

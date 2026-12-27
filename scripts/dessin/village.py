@@ -140,9 +140,20 @@ def etal(stade=1, pays='plaines', var=0):
     T, A_ = PAYS[pays]['tissu'], M.LAINE_; L = [poteau(x, y, 0, z, CHENE) for x in (-27, 27) for y, z in ((8, 34), (-16, 42))]+[pave(-28, 28, -8, 6, 12, 15, CHENE, lame=5, g=(g := groupe()), dt=1), pave(-26, 26, -6, 4, 0, 12, ACAJOU, axe='z', lame=7, g=g, dt=0)]; g = groupe()
     for k in range(6): a = -33+11*k; L.append(taille([(0, .34, 1, .34*10+35.6), (0, -.34, -1, -.34*10-33), (1, 0, 0, a+11), (-1, 0, 0, -a), (0, 1, 0, 11), (0, -1, 0, 19)], T if k % 2 == 0 else A_, 'uni', g, dt=0)); L.append(pave(a, a+11, 10, 11.4, 29 if k % 2 else 28, 35, T if k % 2 == 0 else A_, 'uni', g=g, dt=0))
     return rends(L, 110, 110)
+def dormante(im, x, y, rx, ry):
+    """l'eau qui dort au fond d'un puits : l'ombre de la margelle à droite, un reflet du ciel à gauche, deux rides ; rien de ce qui passe devant n'est touché"""
+    px = im.load(); T = gam('0c2c44 164a68 236e8c 3f97b4 8cd4e2 f0fcff'); eau = {tuple(c[:3]) for c in EAU}
+    for j in range(-ry, ry+1):
+        for i in range(-rx, rx+1):
+            if (i/rx)**2+(j/ry)**2 > 1.05 or not (0 <= x+i < im.width and 0 <= y+j < im.height) or tuple(px[x+i, y+j][:3]) not in eau: continue
+            a = ((i+2.6)/rx)**2+((j-2)/ry)**2; t = 0 if a > 1.02 else 1 if a > .8 else 2
+            if j == 3 and -7 < i < 2 or j == -2 and -3 < i < 5 and t: t = 3
+            if ((i+5)/3.4)**2+((j-.4)/1.5)**2 < 1: t = 4
+            if (i, j) in ((-6, 0), (-5, 0)): t = 5
+            px[x+i, y+j] = T[t]
 def puits(stade=2, pays='plaines', var=0):
     P = PAYS[pays]; k = .7; L = [tour(0, -11, 0, 13, ((0, 16), (13, 16)), PIERRE, 'briques', g=(g := groupe()), h=6, l=9, k_=k, dt=1, r=16), tour(0, -11, 13, 16, ((0, 17.4), (16, 17.4)), PIERRE, 'uni', g=g, k_=k, dt=1), tour(0, -11, 16, 16.2, ((0, 12.4), (16.2, 12.4)), EAU, 'uni', g=groupe(), k_=k, dt=-2)]
-    L += [poteau(s*17, -8, 0, 42, CHENE) for s in (-1, 1)]+[rondin(-19, 19, -10, 32, 2.4, CHENE, 'bois', g=groupe()), pave(-.6, .6, -10.6, -9.4, 18, 31, M.CORDE, 'uni', g=groupe(), dt=1)]+toit(-19, 19, 14, 42, pays, y=-3, stade=1, e=4, dx=4)+[pave(19, 25, -11, -9, 30, 32, FER, 'uni', g=groupe(), dt=1), pave(23.6, 25.6, -11, -9, 24, 32, FER, 'uni', g=groupe(), dt=1)]; return rends(L, 100, 130)
+    L += [poteau(s*17, -8, 0, 42, CHENE) for s in (-1, 1)]+[rondin(-19, 19, -10, 32, 2.4, CHENE, 'bois', g=groupe()), pave(-.6, .6, -10.6, -9.4, 18, 31, M.CORDE, 'uni', g=groupe(), dt=1)]+toit(-19, 19, 14, 42, pays, y=-3, stade=1, e=4, dx=4)+[pave(19, 25, -11, -9, 30, 32, FER, 'uni', g=groupe(), dt=1), pave(23.6, 25.6, -11, -9, 24, 32, FER, 'uni', g=groupe(), dt=1)]; return rends(L, 100, 130, peint=(lambda im, ox, oy: dormante(im, ox, oy-27, 13, 10),))
 def reverbere(stade=1, pays='plaines', var=0):
     L = [pave(-1.6, 1.6, -3, 0, 0, 44, FONCE if stade < 3 else FER, 'bois' if stade < 3 else 'uni', axe='z', g=(g := groupe()), dt=1), pave(-4, 4, -5, 2, 0, 5, PIERRE, 'uni', g=groupe(), dt=1), pave(0, 13, -2.4, -.8, 41, 43, FER, 'uni', g=g, dt=1)]+M.lanterne(11, -4, 29); return rends(L, 50, 80)
 def brasero(stade=1, pays='plaines', var=0): return rends(M.brasero(0, 0), 50, 90, peint=[lambda im, ox, oy: M.braises(im, ox-7, ox+6, oy-31, oy-25)])

@@ -82,6 +82,10 @@ def terrain(G, large=None):
     for n, f in (('champ', .4), ('pave', .3)):
         if (G == CODE[n]).any(): S = np.where(classe(np.where(G == CODE[n], CODE[n], -1), f) == CODE[n], CODE[n], S)
     P_ = np.kron(G == CODE['planches'], np.ones((CASE, CASE), bool)); S[P_] = CODE['planches']
+    return habille(S)
+def habille(S, gx=0, gy=0):
+    """du sol, pixel par pixel (un code de matière chacun), à l'image : les matières, puis tous leurs bords ; (gx, gy) : où est ce morceau dans l'île, pour que deux morceaux se raccordent"""
+    H, W = S.shape; Y, X = np.mgrid[gy:gy+H, gx:gx+W]; tuile = lambda a: a[Y[:, 0] % TT][:, X[0] % TT]
     est = lambda noms: np.isin(S, [CODE[n] for n in noms]); eau, vert, creux, pl, sab = est(EAUX), est(VERTS_), est(CREUSES), est({'planches'}), est({'sable'})
     im = np.zeros((H, W, 4), np.uint8)
     for c in np.unique(S): a = matiere(NOMS[c]); m = S == c; im[m] = a[Y[m] % TT, X[m] % TT]
@@ -89,7 +93,7 @@ def terrain(G, large=None):
     def loin(m, k, sx, sy):      # à combien de pixels, dans une direction ; k+1 : plus loin
         d = np.full((H, W), k+1); [np.putmask(d, (d > k) & dec(m, sx*t, sy*t), t) for t in range(1, k+1)]; return d
     # l'herbe déborde en brins sur ce qui est creusé ; le bord du haut fait de l'ombre
-    alea = np.random.RandomState(8).randint(0, 4, W+64); brins = alea[:W][None, :]*(np.arange(H)[:, None]*0+1); bas = loin(vert, 4, 0, -1); m = creux & (bas <= brins); o = np.argmax([dec(S, 0, -t) == S*0+0 for t in (1,)], 0)
+    alea = np.random.RandomState(8).randint(0, 4, W+64) if not gx else np.random.RandomState(8).randint(0, 4, 997)[X[0] % 997]; brins = alea[:W][None, :]*(np.arange(H)[:, None]*0+1); bas = loin(vert, 4, 0, -1); m = creux & (bas <= brins); o = np.argmax([dec(S, 0, -t) == S*0+0 for t in (1,)], 0)
     for t in range(1, 4): c = dec(S, 0, -t); q = m & (bas == t); im[q] = np.array([T4[n][3 if t > 1 else 2] for n in NOMS], np.uint8)[c[q]]
     h1 = loin(vert, 2, 0, 1); q = creux & ~m & (h1 <= 2); ton0, ton1 = np.array([T4[n][0] for n in NOMS], np.uint8), np.array([T4[n][1] for n in NOMS], np.uint8); im[q & (h1 == 1)] = ton0[S[q & (h1 == 1)]]; im[q & (h1 == 2)] = ton1[S[q & (h1 == 2)]]
     q = creux & (loin(vert, 1, -1, 0) == 1) & ~m; im[q] = ton1[S[q]]

@@ -16,7 +16,7 @@ def clou_(q):
 NUIT = False      # le soir : les vitres sont noires, plus de soleil au plancher, le foyer et les lanternes éclairent (`nuit.dedans`)
 class Salle:
     """W, H : sa taille ; porte : ses deux bords, en bas ; fenetres, poteaux : où, sur le mur du fond ; comptoir (x0, x1, y), coffre (x, y) ; feux : (x, y, portée) de ce qui éclaire le sol ; tissu, accent : les couleurs du royaume"""
-    def __init__(s, W, H, porte, fenetres, poteaux, feux=(), tissu=VERT, accent=OR, stade=1, cote=None):
+    def __init__(s, W, H, porte, fenetres, poteaux, feux=(), tissu=VERT, accent=OR, stade=1, cote=None, roche=0):
         """cote : une porte dans un mur de côté, ('G' ou 'D', haut, bas), ou une liste (on traverse le bâtiment) ; porte=(W, W) : pas de porte en bas. stade 0 : un camp, des rondins et de la terre ; 1 : du bois, un peu de pierre ; 2 : des murs de pierre, une bordure de dalles ; 3 : tout en dalles, le bois ferré (décidé, 27/12)"""
         s.W, s.H, s.porte, s.fenetres, s.feux, s.tissu, s.accent, s.stade, s.mains, s.cote = W, H, porte, fenetres, feux, tissu, accent, stade, [], cote
         s.L = [pave(0, W, FOND, H+90, -5, 0, *((SOL, 'bois') if stade < 3 else (DALLE, 'maconne')), **(dict(lame=8, long=66) if stade < 3 else dict(h=15, l=31, calme=1)), g=1, dt=s.sol, graine=4)]
@@ -24,11 +24,24 @@ class Salle:
             s.L = [pave(0, W, FOND, H+90, -5, 0, TERRE, 'terre', g=1, dt=s.sol, graine=4)]+[rondin(0, W, FOND-4.5, 4+8*k, 4.6, (FONCE, CHENE)[0], 'bois', g=20+k, graine=k*3+2, lame=5) for k in range(8)]+[pave(0, W, FOND-34, FOND, HAUT, HAUT+3, FONCE, g=5, lame=9, sans_ombre=1)]
             for x in poteaux: s.pose(0, [tour(x, FOND-1, 0, HAUT+1, ((0, 6), (HAUT, 5.4)), CHENE, 'uni', g=(q := M.groupe()), dt=lambda A, B: R_.cellules(5, A.shape[1], A.shape[0], 5).round().clip(-1, 0).astype(int)), *[tour(x, FOND-1, z, z+4, ((0, 6.4), (99, 6.4)), M.CORDE, 'osier', g=q, dt=0) for z in (14, 44)]])
             s.murs(); return
-        s.L += [pave(0, W, FOND-9, FOND, 0, HAUT, CREPI, 'crepi', g=2, graine=7, dt=1) if stade == 1 else pave(0, W, FOND-9, FOND, 0, HAUT, MOELLON, 'maconne', g=2, h=9, l=21, graine=7, dt=1), pave(0, W, FOND-9, FOND+2, 0, 15, PIERRE, 'maconne', g=2, h=8, l=19, graine=11, ombre=1), pave(0, W, FOND-30, FOND, HAUT, HAUT+3, FONCE, g=5, lame=9, sans_ombre=1)]
-        s.pose(0, M.poutres(0, W, FOND, HAUT, poteaux)); [s.pose(0, M.fenetre(x, FOND, 24, stade=stade)) for x in fenetres]
+        s.L += [pave(0, W, FOND-9, FOND, 0, HAUT, CREPI, 'crepi', g=2, graine=7, dt=1) if stade == 1 else pave(0, W, FOND-9, FOND, 0, HAUT, MOELLON, 'maconne', g=2, h=9, l=21, graine=7, dt=1), *([] if roche else [pave(0, W, FOND-9, FOND+2, 0, 15, PIERRE, 'maconne', g=2, h=8, l=19, graine=11, ombre=1)]), pave(0, W, FOND-30, FOND, HAUT, HAUT+3, FONCE, g=5, lame=9, sans_ombre=1)]
+        if roche: s.rocher(roche)
+        s.pose(0, M.poutres(0, W, FOND, HAUT, poteaux, bas=not roche)); [s.pose(0, M.fenetre(x, FOND, 24, stade=stade)) for x in fenetres]
         if stade == 2: s.bordure()
         if stade == 3: s.pose(0, M.poteaux_ferres(poteaux, FOND, HAUT))
         s.murs()
+    def rocher(s, graine):
+        """adossé à la montagne : la roche brute monte derrière le mur du fond, haute aux coins, basse sous les fenêtres, et avance un peu sur le sol ; la maçonnerie finit au-dessus"""
+        q = random.Random(graine); W = s.W; X, V, x, v = [], [], -8, 40
+        while x < W+40:      # des blocs : un dessus presque plat, puis une cassure
+            l = q.uniform(16, 34); X += [x, x+l]; V += [v, v+q.uniform(-4, 4)]; x += l+q.uniform(3, 7); v = min(50, max(24, v+q.choice((-1, 1))*q.uniform(6, 15)))
+        u = np.arange(W); h = np.interp(u, X, V)+26*np.maximum(0, 1-np.minimum(u, W-1-u)/26)
+        for f in s.fenetres: h = np.minimum(h, 16+np.maximum(0, np.abs(u-f)-21)*2.4)
+        h = np.clip(np.round(h), 14, HAUT).astype(int); x = 0; f = dict(m=M.ROCHE, t='roche', graine=graine, g=7)
+        while x < W:
+            p = 1
+            while x+p < W and h[x+p] == h[x]: p += 1
+            z = int(h[x]); s.L += [pave(x, x+p, FOND-1, FOND+.4, 0, z, dt=1, **f), pave(x, x+p, FOND-1, FOND+.5, z-2, z, dt=2, **f), pave(x, x+p, FOND-1, FOND+.6, 0, 3, dt=-1, **f)]; x += p
     def cotes(s): c = getattr(s, 'cote', None); return sorted(c if isinstance(c, list) else [c] if c else [], key=lambda q: q[0] == 'D')      # les portes de côté, la gauche d'abord
     def murs(s):
         W, H, porte, stade = s.W, s.H, s.porte, s.stade

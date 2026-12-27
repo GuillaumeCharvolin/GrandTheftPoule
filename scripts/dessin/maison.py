@@ -16,7 +16,7 @@ def plan(stade, pays='plaines'):
     n = 1+stade; W = 248+84*(stade-1)+16*(stade > 1); f = 44*n-2+48; return dict(W=W, lits=[(26+42*k, 128) for k in range(n)], feu=(f, 104), vaisselier=f+66 if stade > 1 else W-34, coffre=(W-26, 100) if stade > 1 else (24, 178), porte=(W-88, W-48), tables=[(66, 232)]+[(174, 232)]*(stade == 3), P=PAYS[pays])
 @functools.lru_cache(None)
 def piece(stade=1, pays='plaines'):
-    D = plan(stade, pays); W, P = D['W'], D['P']; x, y = D['feu']; R = lambda L: M.renforce(L, stade); n = len(D['lits']); mont = pays == 'montagnes'; pot = [11, x-46]+([D['vaisselier']+30, W-11] if stade > 1 else [W-11]); fen = ([47] if stade == 1 else [47, 47+84] if stade == 3 else [47])+([W-45] if stade > 1 else []); S = Salle(W, H_, D['porte'], fen, pot, [(x, y, 54)], P['tissu'], P['accent'], stade)
+    D = plan(stade, pays); W, P = D['W'], D['P']; x, y = D['feu']; R = lambda L: M.renforce(L, stade); n = len(D['lits']); mont = pays == 'montagnes'; pot = [11, x-46]+([D['vaisselier']+30, W-11] if stade > 1 else [W-11]); fen = ([47] if stade == 1 else [47, 47+84] if stade == 3 else [47])+([W-45] if stade > 1 else []); S = Salle(W, H_, D['porte'], fen, pot, [(x, y, 54)], P['tissu'], P['accent'], stade, roche=3*mont)
     if mont and stade < 3: [S.pose(0, M.pilier(q, FOND)) for q in pot]
     for k, (u, v) in enumerate(D['lits']): S.pose(v, M.lit(u, v, (CUIR, FONCE)[k % 2], occupe=k in dormeurs(stade, pays)))
     if stade < 3: S.dalles(x-40, x+40, FOND, y+4)
@@ -38,7 +38,7 @@ def plan_long(stade, pays='plaines', cote='D'):
     n = 1+stade; f = 44*n+46; W = f+64+52+42; X = (lambda x: x) if cote == 'D' else (lambda x: W-x); return dict(W=W, X=X, lits=[(X(26+42*k), 128) for k in range(n)], feu=(X(f), 104), vaisselier=X(f+66), coffre=(X(f+116), 100), porte=(cote, 142, 188), tables=[(X(60), 200)]+[(X(166), 200)]*(stade == 3), P=PAYS[pays])
 @functools.lru_cache(None)
 def piece_longue(stade=1, pays='plaines', cote='D'):
-    D = plan_long(stade, pays, cote); W, P, X = D['W'], D['P'], D['X']; x, y = D['feu']; R = lambda L: M.renforce(L, stade); n = len(D['lits']); mont = pays == 'montagnes'; pot = sorted([11, W-11, X(44*n-1), X(44*n+142)]); fen = [X(47)]+[X(47+84)]*(stade == 3)+[D['coffre'][0]]; S = Salle(W, HL, (W, W), fen, pot, [(x, y, 54)], P['tissu'], P['accent'], stade, cote=D['porte'])
+    D = plan_long(stade, pays, cote); W, P, X = D['W'], D['P'], D['X']; x, y = D['feu']; R = lambda L: M.renforce(L, stade); n = len(D['lits']); mont = pays == 'montagnes'; pot = sorted([11, W-11, X(44*n-1), X(44*n+142)]); fen = [X(47)]+[X(47+84)]*(stade == 3)+[D['coffre'][0]]; S = Salle(W, HL, (W, W), fen, pot, [(x, y, 54)], P['tissu'], P['accent'], stade, cote=D['porte'], roche=9*mont)
     if mont and stade < 3: [S.pose(0, M.pilier(q, FOND)) for q in pot]
     for k, (u, v) in enumerate(D['lits']): S.pose(v, M.lit(u, v, (CUIR, FONCE)[k % 2], occupe=k in dormeurs(stade, pays)))
     if stade < 3: S.dalles(x-40, x+40, FOND, y+4)

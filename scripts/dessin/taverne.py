@@ -28,7 +28,7 @@ def plan(stade, pays='plaines'):
         fenetres=[a for a in range(69, W-150, 116) if a > bar+130] if mer else [bar+34]+[q for q in [bar+174+116*k for k in range(stade-1)][1:] if q < W-90], ardoise=(bar+190 if not mer else [a for a in range(127, W, 116) if a > bar+130][0]), poteaux=[40+58*k for k in range(20) if 40+58*k > bar+4 and k % 3 == 0 and k*58+40 < W-60] if mer else [11, bar-2, bar+146]+[bar+262+116*k for k in range(stade-1)]+[W-11])
 @functools.lru_cache(None)
 def piece(stade=1, pays='plaines', cote=None):
-    D = plan(stade, pays); W = D['W']; P = D['P']; x, y = D['feu']; mer = pays == 'port'; R = lambda L: M.renforce(L, stade); bar = D['bar']; S = V.salle_ou_navire(D['mats'], W=W, H=H_, porte=D['porte'] if not cote else (W, W), fenetres=D['fenetres'], poteaux=D['poteaux'], feux=[(x, y, 66)], tissu=P['tissu'], accent=P['accent'], stade=stade, cote=cote and (cote, 214, 260))
+    D = plan(stade, pays); W = D['W']; P = D['P']; x, y = D['feu']; mer = pays == 'port'; R = lambda L: M.renforce(L, stade); bar = D['bar']; S = V.salle_ou_navire(D['mats'], W=W, H=H_, porte=D['porte'] if not cote else (W, W), fenetres=D['fenetres'], poteaux=D['poteaux'], feux=[(x, y, 66)], tissu=P['tissu'], accent=P['accent'], stade=stade, cote=cote and (cote, 214, 260), roche=6*(pays == 'montagnes'))
     if pays == 'montagnes' and stade < 3: [S.pose(0, M.pilier(a, FOND)) for a in D['poteaux']]
     # le feu, son bois ; l'ardoise à côté, à la lumière
     if mer: S.pose(y, M.poele(x, y)); S.peint(lambda im, _: M.braises(im, x-9, x+8, y-14, y-8))
@@ -107,4 +107,4 @@ def cadre(k=0): (x, y), _, dec = plan(1)['taverniers'][k]; return lambda t: imag
 def cycle(): planche('tavernier.png', [cadre(k) for k in (0, 1)], [('la chope vide', 6), ('la cannelle', 15), ('des petits coups', ARRIVE+len(TOC)*3+3), ('il prend son élan', FORT_+7), ('boum', FORT_+CHOC), ('ça coule', FORT_+CHOC+7), ('la chope', ATTRAPE+5)])
 if __name__ == '__main__':
     if 'etage' in sys.argv: a = [etage(0, *q) for q in ((1, 'plaines'), (2, 'port'), (3, 'montagnes'))]; im = Image.new('RGBA', (max(q.width for q in a), sum(q.height+8 for q in a)-8)); [im.paste(q, (0, k*256)) for k, q in enumerate(a)]; im.resize((im.width*2, im.height*2), 0).save('art/patrons/taverne-etage.png')      # l'étage, dans les trois royaumes
-    else: lance('tavernier', image, cycle, cadre, {'tavernier-montagnes': (2, 'montagnes'), 'tavernier-port': (2, 'port'), 'auberge': (2, 'hors'), 'tavernier-de-cote': (1, 'plaines', 'G')}, {'tavernier-nuit': (2, 'plaines'), 'tavernier-nuit-port': (2, 'port')})
+    else: lance('tavernier', image, cycle, cadre, {'tavernier-montagnes': (2, 'montagnes'), 'tavernier-port': (2, 'port'), 'auberge': (2, 'hors'), 'tavernier-de-cote': (1, 'plaines', 'G')}, {'tavernier-nuit': (2, 'plaines'), 'tavernier-nuit-port': (2, 'port'), 'tavernier-nuit-montagnes': (2, 'montagnes')})

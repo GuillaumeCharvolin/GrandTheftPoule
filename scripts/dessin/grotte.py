@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from salle import *
 from volumes import NOIR, OR, hasard
 import meubles as M
-ROCHE = gam('2a282c 45424a 66626a 8a868a b0aaa6')
+ROCHE = M.ROCHE
 class Grotte(Salle):
     def __init__(s, W, H, porte, feux=(), tissu=VERT, accent=OR, stade=1, ondule=12, sol_='roche', graine=5, cote=None):
         s.W, s.H, s.porte, s.fenetres, s.feux, s.tissu, s.accent, s.stade, s.mains, s.cote = W, H, porte, [], feux, tissu, accent, stade, [], cote; r = hasard(graine); o = ondule

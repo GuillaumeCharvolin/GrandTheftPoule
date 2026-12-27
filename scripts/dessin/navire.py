@@ -76,6 +76,6 @@ def mat(x, y, stade=1, r=8):
     return L
 def salle_ou_navire(mats=(), **k):
     """la même pièce, à terre ou dans une coque : `fenetres` deviennent des hublots, `poteaux` des membrures"""
-    return Navire(k['W'], k['H'], k['porte'], k['fenetres'], mats, k['feux'], k['tissu'], k['accent'], k['stade']) if mats else Salle(k['W'], k['H'], k['porte'], k['fenetres'], k['poteaux'], k['feux'], k['tissu'], k['accent'], k['stade'], k.get('cote'))
+    return Navire(k['W'], k['H'], k['porte'], k['fenetres'], mats, k['feux'], k['tissu'], k['accent'], k['stade']) if mats else Salle(k['W'], k['H'], k['porte'], k['fenetres'], k['poteaux'], k['feux'], k['tissu'], k['accent'], k['stade'], k.get('cote'), roche=k.get('roche', 0))
 if __name__ == '__main__':
     e = int(sys.argv[2]); W = 500+116*(e-1); S = Navire(W, 352, (220, 260), [70+116*k for k in range(2+e)], [(150+150*k, 250) for k in range(e)], stade=e); S.tapis(); a = S.image([]); a.resize((a.width*3, a.height*3), 0).convert('RGB').save(sys.argv[1])

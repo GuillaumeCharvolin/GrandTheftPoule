@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 import numpy as np
 import rochers as R_
 from volumes import *
-ACAJOU = gam('260e08 4a1e10 78381c a85c2e d49454'); FORGE = gam('141822 2a3242 48566a 7488a0 b4c6d6'); BRAISE = gam('5a0e08 a81c0c e84a10 ff9a20 ffe880'); LIVRE = gam('3a0c10 6a161c 9c2a2a c44a40 e88a70'); PAPIER = gam('8a7450 b8a078 dcc8a0 f0e2c0 fffaf0'); TERRE = gam('4a2010 7c3a1e ac5c34 cc8052 e8ac80')
+ROCHE = gam('2a282c 45424a 66626a 8a868a b0aaa6'); ACAJOU = gam('260e08 4a1e10 78381c a85c2e d49454'); FORGE = gam('141822 2a3242 48566a 7488a0 b4c6d6'); BRAISE = gam('5a0e08 a81c0c e84a10 ff9a20 ffe880'); LIVRE = gam('3a0c10 6a161c 9c2a2a c44a40 e88a70'); PAPIER = gam('8a7450 b8a078 dcc8a0 f0e2c0 fffaf0'); TERRE = gam('4a2010 7c3a1e ac5c34 cc8052 e8ac80')
 _n = itertools.count(100)
 def groupe(): return next(_n)
 def colle_(im, x, y, o):
@@ -79,9 +79,9 @@ def comptoir(x0, x1, y, g=None, tissu=VERT, accent=OR):
     L += [tour(x1-10, y-7, H, H+5, ((H, 4.4), (H+1, 4.2), (H+1.4, 3.2), (H+4, 2.8), (H+5, 1.6)), OR, 'uni', g=(q := groupe())), tour(x1-10, y-7, H+5, H+8, ((H+5, 1), (H+8, 1)), FONCE, 'uni', g=q, dt=1)]
     L += [tour(x0+25, y-5, H, H+4, ((H, 2.6), (H+4, 2)), NOIR, 'uni', g=(q := groupe()), dt=1), penche((x0+27.4, y-5, H+8), (2, 1, 11), ry=24, m=PAPIER, t='uni', g=q)]      # l'encrier et sa plume
     return L
-def poutres(x0, x1, y, h, X, g=None):
-    """les pans de bois d'un mur : une sablière en haut, une en bas, des poteaux, des liens en biais"""
-    g = g or groupe(); L = [pave(x0, x1, y, y+3, h-9, h, FONCE, g=g, dt=1), pave(x0, x1, y, y+2.4, 15, 19, FONCE, g=g, dt=1)]
+def poutres(x0, x1, y, h, X, g=None, bas=True):
+    """les pans de bois d'un mur : une sablière en haut, une en bas (sauf devant la roche), des poteaux, des liens en biais"""
+    g = g or groupe(); L = [pave(x0, x1, y, y+3, h-9, h, FONCE, g=g, dt=1)]+([pave(x0, x1, y, y+2.4, 15, 19, FONCE, g=g, dt=1)] if bas else [])
     for k, x in enumerate(X):
         L.append(pave(x-3.5, x+3.5, y, y+2.8, 19, h-9, FONCE, axe='z', g=g, dt=1))
         for s in (-1, 1): L.append(penche((x+s*9, y+1.1, h-15), (22, 2.2, 4.4), ry=-s*48, m=FONCE, t='bois', g=g, dt=1)) if x0+16 < x+s*14 < x1-16 else None

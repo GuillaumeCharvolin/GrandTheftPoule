@@ -17,7 +17,7 @@ def plan(stade, pays='plaines'):
 @functools.lru_cache(None)
 def piece(stade=2, pays='plaines'):
     D = plan(stade, pays); W, P, mer = D['W'], D['P'], D['mer']; R = lambda L: M.renforce(L, stade); x, y = D['feu']; a, b, c = D['cellule']; fen = [] if not mer else [(69+116*k) for k in range(8) if 40 < 69+116*k < x-40 or a+20 < 69+116*k < b]; pot = [11, x-52, a-11, W-11] if not mer else [98]
-    S = V.salle_ou_navire([(a-30, 262)]*mer, W=W, H=H_, porte=D['porte'], fenetres=fen, poteaux=pot, feux=[(x, y, 60)], tissu=P['tissu'], accent=P['accent'], stade=stade)
+    S = V.salle_ou_navire([(a-30, 262)]*mer, W=W, H=H_, porte=D['porte'], fenetres=fen, poteaux=pot, feux=[(x, y, 60)], tissu=P['tissu'], accent=P['accent'], stade=stade, roche=4*(pays == 'montagnes'))
     if pays == 'montagnes' and stade < 3: [S.pose(0, M.pilier(q, FOND)) for q in pot]
     # les couchettes, en deux rangées ; qui dort fait une bosse
     for k, (u, v) in enumerate(D['lits']): S.pose(v, M.lit(u, v, (CUIR, FONCE)[k % 2], occupe=k < 10 and bool(P['lits'][k])))

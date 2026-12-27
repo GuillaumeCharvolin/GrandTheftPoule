@@ -27,6 +27,7 @@ Tout se dessine par du code, jamais à la main dans une image ; chaque script a 
 - **Le royaume** : au toit et aux murs (chaume ; lauze ; bois goudronné et navires), au tapis, à l'écu ; pas ailleurs. Aux montagnes, un peu de pierre dès le stade 1. Dans l'eau, un bâtiment est un navire.
 - **Une pièce** : une seule sorte de poste, un seul outil, un seul geste, une seule chose à l'écran (l'inventaire dit ce que c'est vraiment) ; une allée vide devant les postes ; les meubles contre les murs ; plus de places que d'habitants ; quelque chose qui n'est qu'à elle ; pas de stock visible. Une porte de côté (`cote=`), un étage, une salle longue : permis.
 - **Un geste** : le corps n'est jamais redessiné, seulement déplacé, baissé, coupé ou couché ; la main et l'objet par-dessus ; rien devant un visage ; des petits coups qui n'avancent presque pas, puis boum. **Aucune animation de repos** (l'eau, le feu, le vent : plus tard, toutes ensemble).
+- **Un royaume se reconnaît de l'intérieur** : port, une coque ; montagnes, la roche derrière le mur (`Salle(roche=graine)`) ; pas seulement une autre couleur.
 - **La nuit** : une règle dehors (`nuit.nuit`), une dedans (`nuit.dedans`, `python3 <bâtiment>.py nuit`) ; des cercles nets, jamais de dégradé ; ne rien redessiner.
 - **Un liquide n'est jamais un aplat** (`M.liquide`). Ce sur quoi on marche n'a pas de contour noir ; un objet, si. Deux choses voisines ne se touchent pas.
 - **Le hasard a une graine** (`graine=`, un entier) : la même image à chaque fois. Changer une graine change un dessin validé.

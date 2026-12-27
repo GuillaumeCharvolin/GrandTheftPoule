@@ -38,7 +38,7 @@ def laine(im, x, y, B_):
     colle(im, x, y, S)
 @functools.lru_cache(None)
 def piece(stade=1, cote=None):
-    D = plan(stade); W, H = D['W'], D['H']; S = Salle(W, H, (W, W) if cote else D['porte'], D['fenetres'], D['poteaux'], [(*FEU, 62)], ROUGE, BLEU, stade, cote and (cote, 206, 250)); x, y = FEU; R = lambda L: M.renforce(L, stade)
+    D = plan(stade); W, H = D['W'], D['H']; S = Salle(W, H, (W, W) if cote else D['porte'], D['fenetres'], D['poteaux'], [(*FEU, 62)], ROUGE, BLEU, stade, cote and (cote, 206, 250), roche=5); x, y = FEU; R = lambda L: M.renforce(L, stade)
     # la pierre : le pied des poteaux, un dallage devant le feu, le seuil
     if stade < 3: [S.pose(0, M.pilier(a, FOND)) for a in D['poteaux']]; S.dalles(x-84, x+84, FOND, y+4)
     if not cote: S.L.append(pave(*D['porte'], H-12, H+90, 0, .6, PIERRE, 'maconne', g=1, h=11, l=17, graine=4, pied=0))

@@ -11,6 +11,7 @@ H_ = 352
 PAYS = {'plaines': dict(tissu=VERT, accent=OR, taverniers=('perrine_troquet', 'barnabe_plumet', 'hodierne_vadrouille', 'colin_labeche'), clients=('mathilde_boncru', 'jeannot_verseau', 'baudri_souche', 'perrin_sansterre', 'raoul_gerbier', 'berthe_gerbier', 'gervais_labeche', 'jehanne_labeche', 'josse_sillon', 'guillemette_sillon', 'thomas_javelle', 'alix_javelle')),
         'montagnes': dict(tissu=ROUGE, accent=BLEU, taverniers=('guiraud_lachope', 'pernelle_caillou', 'jacquot_sanslier', 'agathe_bergerette'), clients=('mathurin_lepierre', 'gilles_lepierre', 'hugues_caillou', 'lambert_gravier', 'mahiet_bourse', 'aubry_toison', 'gisele_toison', 'thierry_belant', 'garin_houlette', 'rolande_houlette', 'bertin_houlette', 'evrard_rabot'))}
 PAYS['port'] = dict(tissu=VIOLET, accent=CYAN, taverniers=('bleuenn_gosier', 'mikael_godet', 'kristen_pioche', 'annick_filon'), clients=('corentin_plume', 'yannick_maree', 'katell_maree', 'jopic_ecaille', 'anaig_filet', 'herve_filet', 'goulven_sardine', 'fanch_bigorneau', 'judikael_rouille', 'morwenna_rouille', 'pol_grisou', 'youenn_galerie'))
+PAYS['hors'] = dict(tissu=gam('2a1c10 5a4024 8a6a3c b8945c e0c48c'), accent=gam('4a1010 7c1c18 b03428 d85844 f09080'), taverniers=('bonaventure_relais', 'bleuenn_gosier', 'barnabe_plumet', 'mikael_godet'), clients=('ysengrin_bonmarche', 'pacome_batier', 'ermeline_colporte', 'mathilde_boncru', 'jopic_ecaille', 'aubry_toison', 'josse_sillon', 'katell_maree', 'garin_houlette', 'odon_farinier', 'rozenn_goemon', 'evrard_rabot'))      # l'auberge du carrefour, à personne
 METIER_DE = {}
 @functools.lru_cache(None)
 def metier(id_):
@@ -87,4 +88,4 @@ def etape(im, X, Y, qui, niveau, t, g=0):
     if 0 <= t-ATTRAPE < 4: brille(im, x+ax-3, Y-az-7, t-ATTRAPE)
 def cadre(k=0): (x, y), _, dec = plan(1)['taverniers'][k]; return lambda t: image((t-dec) % L_), x-26, y-74
 def cycle(): planche('tavernier.png', [cadre(k) for k in (0, 1)], [('la chope vide', 6), ('la cannelle', 15), ('des petits coups', ARRIVE+len(TOC)*3+3), ('il prend son élan', FORT_+7), ('boum', FORT_+CHOC), ('ça coule', FORT_+CHOC+7), ('la chope', ATTRAPE+5)])
-if __name__ == '__main__': lance('tavernier', image, cycle, cadre, {'tavernier-montagnes': (2, 'montagnes'), 'tavernier-port': (2, 'port')})
+if __name__ == '__main__': lance('tavernier', image, cycle, cadre, {'tavernier-montagnes': (2, 'montagnes'), 'tavernier-port': (2, 'port'), 'auberge': (2, 'hors')})

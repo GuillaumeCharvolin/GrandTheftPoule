@@ -268,10 +268,10 @@ def poste_tavernier(x, y):
     return L+tonneau_couche(x+30, x+61, y-8, 21)
 def banc(x0, x1, y, p=8, h=6):
     g = groupe(); return [pave(x0, x1, y-p, y, h-2.4, h, CHENE, lame=4, g=g)]+[pave(a, a+3, y-p+1, y-1, 0, h-2.4, FONCE, axe='z', g=g, dt=1) for a in (x0+3, x1-6)]
-def lit(x, y, T, w=26, l=46):
-    """un lit (x : son milieu, y : son pied, vers nous) : un cadre de bois, un matelas de toile, l'oreiller, une couverture de laine rabattue"""
+def lit(x, y, T, w=26, l=46, occupe=0):
+    """un lit (x : son milieu, y : son pied, vers nous) : un cadre de bois, un matelas de toile, l'oreiller, une couverture de laine rabattue ; occupe : la bosse de celui qui dort (sa tête : `gestes.dort`)"""
     g, m, c = groupe(), groupe(), groupe(); a, b = x-w/2, x+w/2; e = y-l; L = [pave(a, b, e, e+3, 0, 19, CHENE, axe='z', g=g, lame=5), pave(a-1, b+1, e-.6, e+3.6, 19, 21.4, CHENE, g=g), pave(a, b, y-3, y, 0, 11, CHENE, g=g, lame=5), pave(a, b, e+3, y-3, 1.5, 6, CHENE, g=g)]+[pave(q, q+3.4, y-3.4, y+.6, 0, 13, FONCE, axe='z', g=g, dt=1) for q in (a-.6, b-2.8)]
-    return L+[pave(a+1, b-1, e+3, y-3, 6, 9, TOILE, 'uni', g=m, dt=1), taille([(1, 0, .3, x+w/2-4+9*.3), (-1, 0, .3, -x+w/2-4+9*.3), (0, 1, .4, e+13+9*.4), (0, -1, .4, -e-4.4+9*.4), (0, 0, 1, 12), (0, 0, -1, -8)], MOUSSE, 'uni', groupe(), dt=0)]+[pave(a, b, e+19, y-2.6, 6, 10.6, T, 'laine', g=c), pave(a-.4, b+.4, e+16, e+20.5, 6, 11.6, MOUSSE, 'uni', g=c, dt=-1)]
+    return L+[pave(a+1, b-1, e+3, y-3, 6, 9, TOILE, 'uni', g=m, dt=1), taille([(1, 0, .3, x+w/2-4+9*.3), (-1, 0, .3, -x+w/2-4+9*.3), (0, 1, .4, e+13+9*.4), (0, -1, .4, -e-4.4+9*.4), (0, 0, 1, 12), (0, 0, -1, -8)], MOUSSE, 'uni', groupe(), dt=0)]+[pave(a, b, e+19, y-2.6, 6, 10.6, T, 'laine', g=c), pave(a-.4, b+.4, e+16, e+20.5, 6, 11.6, MOUSSE, 'uni', g=c, dt=-1)]+([taille([(1, 0, .7, x+5.5+13*.7), (-1, 0, .7, -x+5.5+13*.7), (0, 1, .7, y-8+13*.7), (0, -1, .7, -e-19+13*.7), (0, 0, 1, 14), (0, 0, -1, -10)], T, 'laine', c)] if occupe else [])
 def ardoise(x, y, z, w=40, h=26):
     """l'ardoise de la taverne, au mur : le cadre, la pierre noire (la craie se peint par-dessus : `craie`)"""
     g = groupe(); return [pave(x-w/2-2.4, x+w/2+2.4, y, y+2.4, z-2.4, z+h+2.4, CHENE, g=g, dt=0), pave(x-w/2, x+w/2, y, y+2.8, z, z+h, ARDOISE, 'uni', g=g, dt=0), pave(x-w/2-1, x+w/2+1, y, y+5, z-4, z-2, CHENE, g=g, dt=1)]
@@ -325,6 +325,72 @@ def bouquet_sec(im, x, y, g=0):
     """un bouquet pendu la tête en bas, lié d'une ficelle ; (x, y) : son attache"""
     import cueillette as C, moisson as MO; P = {(i, -j): c for (i, j), c in C.bouquet(0, g, ('ail', 'lin')[g % 2]).items()}; P = {(i, j): c for (i, j), c in P.items() if j > -4}; h = min(j for _, j in P); P = {(i, j-h): c for (i, j), c in P.items()}
     MO.rang(im, [(x, y, P)]); px = im.load(); [px.__setitem__((x+i, y+j-h), CORDE[3 if (i+j) % 2 else 1]) for i in range(-2, 3) for j in (-1, 0) if px[x+i, y+j-h] != N]
+# ─── la maison ───
+def vaisselier(x, y, w=46):
+    """un vaisselier : deux portes en bas, deux étagères en haut, des assiettes debout et des bols"""
+    g, q = groupe(), groupe(); a, b = x-w/2, x+w/2; L = [pave(a, b, y-13, y, 0, 19, CHENE, axe='z', lame=6, g=g, dt=-1), pave(a-1.4, b+1.4, y-14, y+1.4, 19, 21.4, CHENE, g=groupe(), dt=1), pave(a+1, b-1, y-13, y-10, 21, 52, FONCE, 'bois', g=q, dt=0)]
+    L += [pave(c, c+2.6, y-13, y-7, 21, 52, CHENE, axe='z', g=q, dt=1) for c in (a+.4, b-3)]+[pave(a-1, b+1, y-14, y-7, 52, 54.6, CHENE, g=groupe(), dt=1), pave(a+2, b-2, y-13, y-7, 35, 37, CHENE, g=q, dt=1)]
+    for c in (a+3, x+1.4): L += clous([pave(c, c+w/2-4.4, y, y+.8, 3, 16.4, CHENE, axe='z', lame=9, g=(e := groupe()), dt=0)], (c+(w/2-7 if c < x else 2), y+1, 10.4))
+    for k in range(3): u = a+9.4+k*(w-19)/2; L += [taille([(0, 1, .2, y-8+39*.2), (0, -1, -.2, -y+9.4-39*.2), *[(math.cos(math.radians(t)), 0, math.sin(math.radians(t)), u*math.cos(math.radians(t))+42.4*math.sin(math.radians(t))+5) for t in np.arange(0, 360, 30)]], FAIENCE, 'uni', groupe(), dt=0)]
+    return L+[tour(u, y-6, 21.4, 26.4, ((21, 2.6), (26, 4.6)), T, 'uni', g=groupe(), k_=.6, creux=.6) for u, T in ((x-13, TERRE), (x-2, FAIENCE), (x+11, TERRE))]
+FAIENCE = gam('7c8c98 a8b8c0 d4dee0 eef4f4 ffffff')
+def tapis_rond(im, sol, x, y, T=None, r=26):
+    """un tapis de laine tressé, en anneaux ; on marche dessus : pas de contour noir"""
+    T = T or (CUIR, TOILE, FONCE); px = im.load()
+    for j in range(-r, r+1):
+        for i in range(-r-1, r+2):
+            d = math.hypot(i, j/.66)
+            if d > r or not (0 <= x+i < im.width and 0 <= y+j < im.height) or not sol[y+j, x+i]: continue
+            n = int(d/4.4); a = math.atan2(j, i)*max(d, 1); P = T[n % len(T)]; px[x+i, y+j] = P[1 if d > r-1.3 or d/4.4-n < .24 else 3 if int(a/2.6+n) % 2 and i-j > -r*.4 else 2]
+def toison(im, sol, x, y):
+    """une peau de mouton par terre, devant le feu : quatre pattes, des boucles de laine, sans contour noir"""
+    px = im.load(); T = LAINE_; C = R_.cellules(31, 60, 40, 5, .5)+R_.cellules(32, 60, 40, 3, .5)*.6; m = np.zeros((40, 60), bool)
+    for j in range(40):
+        for i in range(60):
+            u, v = i-30, (j-20)/.64; m[j, i] = (u/19)**2+(v/15)**2 < 1+.1*math.sin(math.atan2(v, u)*9) or any(math.hypot((u-a), (v-b)) < 5.4 for a, b in ((-17, -13), (17, -13), (-18, 13), (18, 13), (0, -17)))
+    for j, i in np.argwhere(m):
+        if 0 <= x+i-30 < im.width and 0 <= y+j-20 < im.height and sol[y+j-20, x+i-30]: vu = lambda a, b: 0 <= j+b < 40 and 0 <= i+a < 60 and m[j+b, i+a]; px[int(x+i-30), int(y+j-20)] = T[0 if not vu(0, 1) else 1 if not vu(-1, 0) else max(1, min(4, 3+(C[j, i] > .5)-(C[j, i] < -.35)-(C[j, i] < -.95)))]
+def filet(im, x0, x1, y):
+    """un filet de pêche pendu au mur : ses mailles, ses flotteurs de liège, un poisson séché ne s'y voit pas"""
+    px = im.load(); n = x1-x0; pt = lambda x, y, c: px.__setitem__((round(x), round(y)), c)
+    bas = lambda i: 25+7*math.sin(math.pi*(i/n*2 % 1))-3*(i/n)
+    for i in range(n+1):
+        h = 4*math.sin(math.pi*(i/n*2 % 1))
+        for j in range(int(h), int(bas(i))):
+            if (i+j) % 6 == 0 or (i-j) % 6 == 0: pt(x0+i, y+j, CORDE[2 if (i+j) % 12 else 3])
+        pt(x0+i, y+h, CORDE[4]); pt(x0+i, y+h+1, CORDE[1]); pt(x0+i, y+bas(i), CORDE[1]); pt(x0+i, y+bas(i)-1, CORDE[3])
+    for k in range(5):
+        u = round(x0+n*(k+.5)/5); v = round(y+bas(n*(k+.5)/5))
+        for (i, j), c in grille(('.kkk.', 'kbcdk', 'kbccK', 'kabck', '.kkk.'), dict(a=CUIR[1], b=CUIR[2], c=CUIR[3], d=CUIR[4], K=N)).items(): pt(u+i, v+j+2, c)
+def couronne(im, x, y, r=9):
+    """une couronne d'épis de blé, liée d'un ruban, au mur"""
+    px = im.load(); S = {}
+    for a in np.arange(0, 360, 3):
+        t = math.radians(a)
+        for d in (-2, -1, 0, 1, 2): q = r+d; S[round(x+q*math.cos(t)), round(y+q*math.sin(t))] = BLE[min(4, max(0, 2+(math.cos(t)-math.sin(t) > .2)+(d == 1)-(d == -2)-(int(a/3)+d) % 3))]
+    for i, j, c in ((-2, 0, 2), (-1, 1, 3), (0, 1, 1), (1, 1, 3), (2, 0, 2), (-2, 2, 2), (2, 2, 2), (-3, 1, 1), (3, 1, 3), (-2, 3, 1), (2, 3, 2), (0, 0, 3)): S[x+i, y+r+j] = ROUGE_[c]
+    for p in S: [px.__setitem__(v, N) for v in ((p[0]+1, p[1]), (p[0]-1, p[1]), (p[0], p[1]+1), (p[0], p[1]-1)) if v not in S]
+    [px.__setitem__(p, c) for p, c in S.items()]
+ROUGE_ = gam('1c4a1e 2c6e2c 3c8c3a 6cb850')
+# ─── la caserne et le cachot ───
+def barreaux(x0, x1, y, h=46, porte=None):
+    """une grille de fer face à nous (y : son pied) : des barreaux ronds entre trois traverses ; porte : (x0, x1) du portillon, son cadre et sa serrure"""
+    g = groupe(); n = round((x1-x0)/7); L = [pave(x0+(x1-x0)*k/n-1, x0+(x1-x0)*k/n+1, y-2, y, 0, h, FER, 'uni', g=g, dt=0) for k in range(n+1)]+[pave(x0-1, x1+1, y-2.6, y+.6, z, z+3, FER, 'uni', g=g, dt=-1) for z in (1, h-4)]
+    if porte:
+        a, b = porte; q = groupe(); L += [pave(c-2, c+2, y-3, y+1, 0, h+2, FER, 'fer', g=q, dt=-1) for c in (a, b)]+[pave(a-2, b+2, y-3, y+1, h-1, h+3, FER, 'fer', g=q, dt=-1), pave(a, b, y-2.8, y+.8, 20, 23, FER, 'uni', g=q, dt=-1), pave(b-9, b-2, y-2, y+2, 16, 26, OR, 'uni', g=groupe(), dt=-1), pave(b-6.4, b-4.6, y, y+2.4, 19, 23, NOIR, 'uni', g=groupe())]
+    return L
+def barreaux_cote(x, y0, y1, h=46):
+    """la même grille, vue par la tranche"""
+    g = groupe(); n = max(1, round((y1-y0)/7)); return [pave(x-1, x+1, y0+(y1-y0-2)*k/n, y0+(y1-y0-2)*k/n+2, 0, h, FER, 'uni', g=g) for k in range(n+1)]+[pave(x-1.6, x+1.6, y0, y1, h-3, h, FER, 'uni', g=g, dt=lambda A, B: np.where(np.floor(B).astype(int) % 7 < 2, 0, -2))]
+def paillasse(x, y, w=22, l=42):
+    """une paillasse posée par terre : un sac de toile bourré de paille, qui en perd un peu"""
+    g = groupe(); a, b, e = x-w/2, x+w/2, y-l; return [taille([(1, 0, .5, b+2), (-1, 0, .5, -a+2), (0, 1, .5, y+2), (0, -1, .5, -e+2), (0, 0, 1, 5), (0, 0, -1, 0)], TOILE, 'uni', g, dt=lambda A, B: np.where((np.floor(A).astype(int)*3+np.floor(B).astype(int)*5) % 23 < 2, -1, 0)), taille([(1, 0, .6, b-2+8*.6), (-1, 0, .6, -a-2+8*.6), (0, 1, .6, e+12+8*.6), (0, -1, .6, -e-1+8*.6), (0, 0, 1, 8), (0, 0, -1, -4)], TOILE, 'uni', groupe(), dt=1)]
+def armoiries(x, y, z, T, A_, c=1.):
+    """l'écu du royaume au mur, deux épées croisées derrière : l'emblème de la garde (T : la couleur, A_ : l'accent)"""
+    g, q = groupe(), groupe(); L = []
+    for s in (-1, 1): L += [penche(np.array((x, y+1, z)), (2.6, 1.4, 40), ry=s*48, m=ACIER_, t='uni', g=(e := groupe())), penche(np.array((x-s*13.4, y+1.6, z-12)), (9, 2, 2.4), ry=s*48, m=OR, t='uni', g=e), penche(np.array((x-s*17.4, y+1.6, z-15.6)), (2.4, 2, 7), ry=s*48, m=CUIR, t='uni', g=e)]
+    E = lambda r, a, b: [(0, 1, 0, y+b), (0, -1, 0, -y-a), (0, 0, 1, z+11+r), (1, 0, 0, x+9+r), (-1, 0, 0, -x+9+r), (.8, 0, -.6, x*.8-z*.6+8.4+r), (-.8, 0, -.6, -x*.8-z*.6+8.4+r)]
+    return L+[taille(E(1.6, 2, 3.6), OR, 'uni', g, dt=1), taille(E(0, 2, 4), T, 'uni', q, dt=1), taille(E(0, 2, 4.2)+[(1, 0, 0, x+2.4), (-1, 0, 0, -x+2.4)], A_, 'uni', q, dt=1), taille(E(0, 2, 4.2)+[(0, 0, 1, z+5), (0, 0, -1, -z)], A_, 'uni', q, dt=1)]
 def rouet(x, y):
     """le rouet (x, y : le milieu de sa roue, au sol) : la grande roue et ses rayons, le banc en pente sur trois pieds, la quenouille qui porte la laine (la laine et le fil se peignent par-dessus)"""
     g, b, q = groupe(), groupe(), groupe(); R, Z = 14.5, 25; L = []

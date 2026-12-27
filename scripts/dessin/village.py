@@ -84,8 +84,8 @@ def grange(stade=1, pays='plaines', var=0):
 def paille(im, x, y, l): d = im.load(); r = random.Random(4); [d.__setitem__((x+i, y-j), M.BLE[r.choice((1, 2, 2, 3))]) for i in range(-l+1, l-1) for j in range(r.randint(3, 7))]
 def guet(stade=2, pays='plaines', var=0):
     """une tour de guet : la plate-forme, son toit, l'échelle"""
-    P = PAYS[pays]; H = 92; L = tour_(-19, 19, -36, 0, H, stade=stade, creneaux=False)+[pave(-26, 26, -43, 7, H, H+4, CHENE, lame=5, g=groupe(), dt=1)]+[poteau(x, y, H+4, H+34, FONCE) for x in (-23, 23) for y in (6, -38)]+[pave(-26, 26, y, y+2, H+13, H+16, CHENE, g=groupe(), dt=1) for y in (4, -42)]+toit(-24, 24, 46, H+34, pays, y=5, stade=1, dx=5)
-    L += [pave(a, a+2, .5, 2.5, 0, H, CHENE, axe='z', g=(e := groupe()), dt=1) for a in (4, 13)]+[pave(5, 14, 1, 2.4, z, z+1.6, CHENE, g=groupe(), dt=1) for z in range(5, H, 7)]+meurtriere(-9, 0, 30)+meurtriere(-9, 0, 62); return rends(L, 120, 230)
+    P = PAYS[pays]; H = 92; L = tour_(-19, 19, -36, 0, H, stade=stade, creneaux=False)+[pave(-26, 26, -43, 7, H, H+4, CHENE, lame=5, g=groupe(), dt=1)]+[poteau(x, y, H+4, H+45, FONCE) for x in (-23, 23) for y in (6, -38)]+[pave(-26, 26, y, y+2, H+13, H+16, CHENE, g=groupe(), dt=1) for y in (4, -42)]+toit(-24, 24, 46, H+45, pays, y=5, stade=1, dx=5)
+    L += [pave(a, a+2, .5, 2.5, 0, H, CHENE, axe='z', g=(e := groupe()), dt=1) for a in (4, 13)]+[pave(5, 14, 1, 2.4, z, z+1.6, CHENE, g=groupe(), dt=1) for z in range(5, H, 7)]+meurtriere(-9, 0, 30)+meurtriere(-9, 0, 62); return rends(L, 120, 244)
 # ─── les sièges du pouvoir ───
 def fleche(x, y, l, z, h, m, t='bardeaux', p=None):
     """un toit pointu à quatre pans, sa boule d'or et sa girouette ; (x, y) : le milieu"""

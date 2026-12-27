@@ -51,7 +51,7 @@ def piece_longue(stade=1, pays='plaines', cote='D'):
     else: S.peint(lambda im, sol: M.tapis_rond(im, sol, x, y+30, r=28))
     for q in (x-44, x+46): S.pose(146, M.tabouret(q, 146))
     for u, v in D['tables']: S.pose(v-26, R(M.banc(u-24, u+24, v-26))); S.pose(v, R(M.table(u-27, u+27, v, 20))); S.pose(v+14, R(M.banc(u-24, u+24, v+14)))
-    S.pose(225, M.tonneau(D['vaisselier'], 225)); S.peint(lambda im, _: pose_ombre(im, D['vaisselier']+24, 226, M.SAC, 20), 226); S.tapis(); return S
+    S.pose(231, M.tonneau(D['vaisselier'], 231)); S.peint(lambda im, _: pose_ombre(im, D['vaisselier']+24, 232, M.SAC, 20), 232); S.tapis(); return S
 def dormeurs(stade): return (1,) if stade > 1 else ()
 def image(t, stade=1, pays='plaines', cote=None):
     D = plan_long(stade, pays, cote) if cote else plan(stade, pays); L = []; g = list(D['P']['gens'][stade]); Q = lambda i: (*TA.metier(i), i)

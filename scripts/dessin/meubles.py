@@ -498,6 +498,7 @@ POULE = {'debout': _poule(('.........kkk...', '........kRRrk..', '........kghhk.
          'pas': _poule(('.........kkk...', '........kRRrk..', '........kghhk..', '.kk.....kghkhk.', 'khgk...kkghhhOk', 'kghgkkkkfghhRk.', 'kfghgggffghhk..', '.kfghhhggfghk..', '.kegffhhhggfk..', '..keegfffggk...', '...kkeeeeek....', '...kokkkokk....', '..kOk...kOk....', '..kOOk...kOOk..')),
          'picore': _poule(('..kk...........', '.kghk.kkkkk....', '.kfghkgggggk...', '..kfghhhgfggk..', '..kfgffhhhgfgk.', '...keegffghggk.', '....kkeeefghhk.', '.....kokkkghkhk', '.....kO.kORghhk', '....kOOkkRRkhOk', '.........kkkkk.')),
          'nid': _poule(('.........kkk...', '........kRRrk..', '........kghhk..', '.kk.....kghkhk.', 'khgk...kkghhhOk', 'kghgkkkkfghhRk.', 'kfghgggffghhk..', '.kfghhhggfghk..', '.kegffhhhggfk..', '..keegfffggk...'))}
+SURSAUT = grille(('.kkk.', 'kwwwk', 'kwwwk', 'kwwwk', '.kwk.', '.kwk.', '.kkk.', '.kwk.', '.kwk.', '.kkk.'), dict(w=(255, 255, 255, 255)))      # « ! » : il a vu quelque chose
 OEUF = grille(('.kkk.', 'kghhk', 'kfghk', 'kefgk', '.kkk.'), dict(zip('defgh', POULE_)))
 def rouet(x, y):
     """le rouet (x, y : le milieu de sa roue, au sol) : la grande roue et ses rayons, le banc en pente sur trois pieds, la quenouille qui porte la laine (la laine et le fil se peignent par-dessus)"""

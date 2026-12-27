@@ -16,7 +16,7 @@ def feuilles(im, x, y, t, g, n=14, T=A.VERT):
             X = round(x+a*min(t, 8)*1.6+math.sin(t*.5+k)*1.5); Y = round(y-b*min(t, 6)*1.8+max(0, t-6)*1.5); c = (T[-1], T[-2], T[-2])[k % 3]
             for i, j, z in ((0, 0, c), (1, 0, c), (0, 1, T[1]), (1, 1, T[1])): 0 <= X+i < im.width and 0 <= Y+j < im.height and im.putpixel((X+i, Y+j), tuple(z)[:3]+(255,))
 B.PORTE = V.equipe
-SURSAUT = M.grille(('.kkk.', 'kwwwk', 'kwwwk', 'kwwwk', '.kwk.', '.kwk.', '.kkk.', '.kwk.', '.kwk.', '.kkk.'), dict(w=(255, 255, 255, 255)))
+SURSAUT = M.SURSAUT
 # ─── l'embuscade ───
 @functools.lru_cache(None)
 def route():

@@ -3,7 +3,7 @@ De grandes formes, quatre ou cinq tons, des briques suggérées par petits group
 import sys; sys.dont_write_bytecode = True
 import os, random, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from PIL import Image
+from PIL import Image, ImageDraw
 from arbres import gam
 N = (0, 0, 0, 255)
 P = gam('2c2430 4b404c 6e6166 948679 bcae92 e4d8b6')      # la pierre des plaines : l'ombre tire vers le violet, le jour vers le crème
@@ -152,10 +152,10 @@ def porte(w=228, ouv=184):
 def pieces():
     T, tx, ty = tour(); T2, _, _ = tour(True)
     return {'mur': mur(3), 'mur, autre': mur(8), 'mur, uni': mur(12, n=1), 'mur, uni 2': mur(21, n=2), 'mur, fente': mur(5, True, n=1), 'côté': cote(), 'tour': T, 'tour de porte': T2, 'porte': porte()}, (tx, ty)
-def ombre(I, pts, f=.62):
+def ombre(I, pts, f=.62):      # pts : une forme, ou plusieurs (une seule ombre, même là où elles se recouvrent)
     """l'ombre au sol : un seul ton, un bord net"""
     from PIL import ImageDraw
-    m = Image.new('L', I.size); ImageDraw.Draw(m).polygon([tuple(map(round, p)) for p in pts], fill=255); I.paste(Image.eval(I.convert('RGB'), lambda v: int(v*f)).convert('RGBA'), (0, 0), m)
+    m = Image.new('L', I.size); [ImageDraw.Draw(m).polygon([tuple(map(round, p)) for p in q], fill=255) for q in (pts if isinstance(pts[0], list) else [pts])]; I.paste(Image.eval(I.convert('RGB'), lambda v: int(v*f)).convert('RGBA'), (0, 0), m)
 class Place:
     """une place forte : un tracé à angles droits (les coins, dans l'ordre), une tour à chaque coin et de chaque côté de la porte, un mur droit entre deux tours. portes : (x, y) sur un mur qui nous fait face"""
     def __init__(s, coins, portes=(), sans=()): s.c, s.p, s.sans = coins, portes, sans; s.L, (s.tx, s.ty) = pieces()
@@ -168,6 +168,7 @@ class Place:
                 for k, oui in ((0, ga and x == a), (w-1, dr and x+w == b)):
                     if oui: [p.__setitem__((k, q), N) for q in range(8, 104)]
                 c.mets(y, lambda I, im=im.crop((0, 0, w, 104)), x=x: I.alpha_composite(im, (x, y-104)))
+        O_ = []; c.mets(-999, lambda I: ombre(I, O_))
         for i in range(n):
             (xa, ya), (xb, yb) = s.c[i], s.c[(i+1) % n]
             if ya == yb:
@@ -175,11 +176,13 @@ class Place:
                 for x in P: pan(ya, a, x-pw//2, False, ga, False); a = x+pw//2; ga = False; c.mets(ya+1, lambda I, x=x, y=ya: I.alpha_composite(L['porte'], (x-pw//2, y-132))); c.mets(-998, lambda I, x=x, y=ya: ombre(I, [(x-92, y-58), (x+92, y-58), (x+92, y-14), (x-92, y+4)]))
                 pan(ya, a, b, xb > xa, ga, not tb)
             else:
-                a, b = sorted((ya, yb)); h = a-(72 if S_[xa, a] else 80); c.mets(-999, lambda I, x=xa, a=a, b=b: ombre(I, [(x-23, a-20), (x-23, b), (x-62, b-36), (x-62, a-20)]))
-                for y in range(h, b-66, 32): im = L['côté'].crop((0, 0, 46, min(32, b-66-y))); c.mets(a+1, lambda I, im=im, x=xa, y=y: I.alpha_composite(im, (x-23, y)))
+                # le chemin de ronde arrive à sa hauteur : il passe devant le bas de la tour du fond
+                a, b = sorted((ya, yb)); h = a-(54 if S_[xa, a] else 80); K = a+9 if S_[xa, a] else a+1; O_.append([(xa-23, a-20), (xa-23, b), (xa-62, b-36), (xa-62, a-20)])
+                for y in range(h, b-66, 32): im = L['côté'].crop((0, 0, 46, min(32, b-66-y))); c.mets(K, lambda I, im=im, x=xa, y=y: I.alpha_composite(im, (x-23, y)))
+                if S_[xa, a]: c.mets(K+.1, lambda I, x=xa, y=h: (ombre(I, [(x-22, y), (x+22, y), (x+22, y+3), (x-22, y+3)]), ImageDraw.Draw(I).line((x-23, y-1, x+22, y-1), fill=N)))
                 if not S_[xa, b]: c.mets(b+.5, lambda I, x=xa, b=b: I.alpha_composite(L['côté'].crop((9, 2, 37, 30)), (x-14, b-110)))
         for x, y in s.c:
-            if S_[x, y]: c.mets(-998, lambda I, x=x, y=y+8: ombre(I, [(x+6, y+3), (x-30, y+3), (x-74, y-24), (x-74, y-56), (x-34, y-64)])); c.mets(y+8, lambda I, x=x, y=y+8: I.alpha_composite(L['tour'], (x-s.tx, y-s.ty)))
+            if S_[x, y]: O_.append([(x+6, y+11), (x-30, y+11), (x-74, y-16), (x-74, y-48), (x-34, y-56)]); c.mets(y+8, lambda I, x=x, y=y+8: I.alpha_composite(L['tour'], (x-s.tx, y-s.ty)))
         for x, y in s.p:
             for X in (x-pw//2-16, x+pw//2+16): c.mets(y+12, lambda I, X=X, y=y+12: (I.alpha_composite(L['tour de porte'], (X-s.tx, y-s.ty)), drap(I, X, y-88)))
 def drap(I, x, y): t = Toile(24, 56); banniere(t, 4, 4, h=42); I.alpha_composite(t.im, (x-11, y))

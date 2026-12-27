@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Revue de la nuit v0.4</title>
+<meta name="claude:search" content="Page de revue des dessins de la v0.4 d'un jeu médiéval vu de dessus en pixel art : l'île, les bâtiments, les intérieurs, les gestes, les écrans. On regarde chaque image par chapitre, on marque « ça va » ou « à revoir » avec une note, puis on copie ses retours. Fond vert sombre, titres pixelisés, images et films animés.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--nuit:#16240f;--mousse:#2c4a1f;--pre:#3f6a2b;--or:#ffd84a;--non:#ff8a70;--clair:#f6f3e4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--nuit);color:var(--clair);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+header>div,nav,section,footer>div{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+h1,h2,h3{font-family:"Pixelify Sans",system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:32px}h3{font-size:21px}
+p{margin:6px 0 0;max-width:68ch}
+header{background:#0c1a34}header>div{background:var(--mousse)}
+header{border-bottom:3px solid #000}header img{display:block;width:min(100%,calc(64vh*16/9));height:auto;margin:auto;image-rendering:pixelated}
+header>div{padding-block:20px}
+nav{position:sticky;top:0;z-index:2;background:#000;display:flex;gap:4px;overflow-x:auto;padding-block:6px}
+nav a{flex:none;color:var(--clair);text-decoration:none;font-weight:700;padding:9px 12px;min-height:44px}
+nav a:hover,nav a:focus-visible{background:var(--or);color:#1c1600}
+section{padding-block:34px}section:nth-of-type(even){background:var(--mousse)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:26px 20px;margin-top:18px;align-items:start}
+.large{grid-column:1/-1}
+article>button{display:block;width:100%;padding:0;border:3px solid #000;background:#0006;cursor:zoom-in}
+article img{display:block;width:100%;height:auto;image-rendering:pixelated}
+article h3{margin-top:10px}
+button{font:inherit;font-weight:700;color:var(--clair);background:var(--pre);border:2px solid #000;min-height:44px;padding:6px 16px;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.m{display:flex;gap:8px;margin-top:10px}
+.oui .b1{background:var(--or);color:#1c1600}.non .b2{background:var(--non);color:#2a0a02}
+textarea{display:block;width:100%;font:inherit;background:#0b1407;color:var(--clair);border:2px solid var(--non);padding:9px;margin-top:8px;resize:vertical}
+[hidden]{display:none!important}
+footer{position:fixed;inset:auto 0 0;z-index:3;background:#000}
+footer>div{padding-block:10px;display:flex;gap:14px;align-items:center;justify-content:space-between}
+#go{background:var(--or);color:#1c1600;flex:none}
+dialog{border:0;padding:0;background:#000;color:var(--clair);width:100vw;height:100dvh;max-width:none;max-height:none}
+dialog>div{overflow:auto;width:100%;height:100%}
+dialog img{image-rendering:pixelated;display:block;margin:auto}
+dialog button{position:fixed;top:12px;right:12px}
+#txt{position:fixed;inset:auto 16px 84px;z-index:4;width:auto;height:40vh}
+</style></head><body>
+<header><img src="titre.gif" alt="L'écran-titre : quelqu'un file la nuit sur un quai avec la poule d'or, la garde aux trousses" width="1280" height="720"><div><h1>Revue de la nuit v0.4</h1><p><b>Ne touche que ce qui te gêne.</b> Une image s'agrandit quand on la touche. « À revoir » ouvre une note. À la fin, « Copier mes retours » et tu me les colles dans la conversation.</p></div></header>
+<nav id="nav" aria-label="Chapitres"></nav>
+<main id="main"></main>
+<footer><div><span id="compte" aria-live="polite"></span><button id="go">Copier mes retours</button></div></footer>
+<textarea id="txt" hidden readonly aria-label="Tes retours, à copier"></textarea>
+<dialog id="d"><div><img id="di" alt=""></div><button id="dx">Fermer</button></dialog>
+<script>{
+// [fichier, titre, ce qu'il y a à regarder, 'large' s'il prend toute la ligne]
+const C=[
+['jeu','Le jeu en une minute','Pour te faire une idée d\'ensemble avant le détail.',[
+ ['jeu.gif','Une minute de jeu','La vraie partie simulée, avec l\'écran proposé : la caméra suit le joueur, il entre dans la taverne.','large'],
+ ['ile-entiere.png','L\'île entière','Ta carte. J\'ai resserré l\'échelle d\'un tiers : les royaumes paraissent moins vides.','large']]],
+['ile','L\'île','Les vrais lieux de ta carte, avec leurs vrais habitants.',[
+ ['ile-plaines.png','Les plaines','Toits de chaume, le château aux toits verts sur sa presqu\'île.'],
+ ['ile-montagnes.png','Les montagnes','Toits de pierre, chaque bâtiment s\'appuie à un rocher, le trône est taillé dans la falaise.'],
+ ['ile-port.png','Le port','Tous les bâtiments publics sont des bateaux, le palais compris.'],
+ ['ile-comptoir.png','Le comptoir','La guilde, qu\'on traverse, et l\'auberge.'],
+ ['ile-moulins.png','Les moulins et les champs','La roue sur la rivière.'],
+ ['ile-camp-foret.png','Le camp de la forêt','Cabanes, tentes et grottes.'],
+ ['ile-camp-lac.png','Le camp du lac','L\'épave leur sert de repaire.']]],
+['vit','Elle vit','Les habitants simulés, à leur vrai rythme.',[
+ ['ile-vit-champs.gif','La moisson',''],['ile-vit-bois.gif','Les bûcherons',''],['ile-vit-carriere.gif','La carrière',''],['ile-vit-herbes.gif','La cueillette',''],['ile-vit-moutons.gif','Les moutons',''],['ile-vit-lac.gif','Le lac',''],
+ ['ile-vit-plaines.gif','Les plaines le soir',''],['ile-vit-montagnes.gif','Les montagnes le soir',''],['ile-vit-port.gif','Le port le soir',''],
+ ['ile-vit-nuit.gif','Les plaines la nuit','Des cercles de lumière nets, les fenêtres allumées.'],['ile-vit-nuit-montagnes.gif','Les montagnes la nuit','']]],
+['ateliers','Les ateliers','Le bois et le moulin de bois étaient validés ; voici la pierre (8 places) et le fer (10 places).',[
+ ['outilleur-2.gif','L\'outilleur, en pierre',''],['outilleur-3.gif','L\'outilleur, en fer','Deux forges.'],
+ ['meunier-2.gif','Le moulin, en pierre',''],['meunier-3.gif','Le moulin, en fer','Trois fours.'],
+ ['tisserand.gif','Le tissage, en bois','Refait après tes critiques : un seul objet, de la pierre, la roche derrière le mur.'],['tisserand-2.gif','Le tissage, en pierre',''],['tisserand-3.gif','Le tissage, en fer',''],['tisserand-de-cote.gif','Le tissage, porte de côté','On entre par la droite ou par la gauche.'],
+ ['herboriste.gif','L\'herboristerie, en bois','Un navire. La serpe hache, la potion est verte.'],['herboriste-2.gif','L\'herboristerie, renforcée',''],['herboriste-3.gif','L\'herboristerie, en fer','']]],
+['tavernes','Tavernes','Le tavernier met un tonneau en perce au maillet : le même outil à tout faire.',[
+ ['tavernier.gif','En bois',''],['tavernier-2.gif','En pierre',''],['tavernier-3.gif','En fer',''],['tavernier-montagnes.gif','Aux montagnes',''],['tavernier-port.gif','Au port',''],['auberge.gif','L\'auberge du comptoir',''],['tavernier-de-cote.gif','Porte de côté',''],
+ ['tavernier-nuit.gif','Le soir, aux plaines','Le foyer éclaire jusqu\'aux tables.'],['tavernier-nuit-montagnes.gif','Le soir, aux montagnes',''],['tavernier-nuit-port.gif','Le soir, au port',''],
+ ['taverne-etage.png','L\'étage','Les chambres, en haut de l\'escalier, dans les trois royaumes.'],['monter.gif','Monter à l\'étage','']]],
+['maisons','Casernes, maisons','La cellule est dans un coin de la caserne.',[
+ ['caserne.gif','La caserne, en bois',''],['caserne-2.gif','En pierre',''],['caserne-3.gif','En fer',''],['caserne-montagnes.gif','Aux montagnes',''],['caserne-port.gif','Au port',''],['caserne-nuit.gif','La nuit',''],
+ ['maison.gif','La maison, en bois','Une personne.'],['maison-2.gif','En pierre',''],['maison-3.gif','En fer','Une famille.'],['maison-montagnes.gif','Aux montagnes',''],['maison-port.gif','Au port','Un poêle à la place de la cheminée.'],
+ ['maison-longue.gif','Une maison en long','La porte est sur le côté.'],['maison-longue-2.gif','En long, aux montagnes',''],['maison-longue-3.gif','En long, au port',''],['maison-nuit.png','Tout le monde dort','']]],
+['palais','Palais, repaires','Les trois palais ont le même plan : la cour dort à gauche, le trésor est à droite.',[
+ ['chateau.gif','Le château des plaines',''],['donjon.gif','Le trône des montagnes','Taillé dans la roche.'],['palais.gif','Le palais flottant',''],
+ ['guilde.png','La guilde','On entre d\'un côté, on sort de l\'autre. Son rôle reste à décider.'],['repaire-foret.png','La cabane de la forêt',''],['repaire-massif.png','La grotte du massif',''],['repaire-lac.png','La cale de l\'épave',''],['tente.png','Sous la tente','']]],
+['dehors','Façades, décor','Chaque bâtiment vu du dehors, en bois, en pierre, en fer.',[
+ ['facades-plaines.png','Façades des plaines',''],['facades-montagnes.png','Façades des montagnes','Le rocher n\'est jamais du côté de la porte.'],['facades-port.png','Façades du port',''],['facades-navires.png','Les navires',''],['facades-lieux.png','Les grands lieux',''],['facades-camps.png','Les camps',''],['facades-de-cote.png','Les portes de côté','Un petit porche, un tapis.'],
+ ['chantier.gif','Une maison qui monte',''],['parcelles.png','Les parcelles à bâtir',''],['decor-dehors.png','Le décor','Ponts, enclos, tombes, panneaux, butin, antres.'],['sols.png','Les sols',''],['entrer.gif','Entrer','La porte s\'ouvre, un voile noir, la pièce.']]],
+['gestes','Gestes','Tous sur le modèle du coup de hache : l\'outil bouge, le corps ne se redessine pas.',[
+ ['combat.gif','Se battre',''],['assomme.gif','Assommer, porter au cachot',''],['voleur.gif','Crocheter, voler, la poule',''],['echanges.gif','Payer, donner, ramasser',''],['loup.gif','Le loup','Gris ; noir aux yeux rouges pour les monstres.']]],
+['moments','Moments','Les grandes scènes du jeu.',[
+ ['poule-rendue.gif','Rendre la poule au roi',''],['embuscade.gif','L\'embuscade',''],['part.gif','Le partage du butin',''],['veillee.gif','La veillée au camp',''],['raid.gif','Le raid','Chacun repart avec son prisonnier.'],['monstre.gif','Un monstre sort de son antre',''],['adoubement.gif','L\'adoubement',''],['mariage.gif','Le mariage',''],['barque.gif','La barque','']]],
+['ecrans','Écrans','Ce qui s\'affiche, dessiné comme le reste. L\'écran-titre est nouveau.',[
+ ['ecran-parler.png','Parler',''],['ecran-boutique.png','La boutique',''],['ecran-coffre.png','Son coffre',''],['ecran-coffre-autre.png','Le coffre d\'un autre',''],['ecran-serrure.png','La serrure',''],['ecran-sommation.png','La sommation',''],['ecran-ardoise.png','L\'ardoise',''],['ecran-dormir.png','Dormir',''],['ecran-pause.png','La pause',''],
+ ['ecran-carnet-moi.png','Carnet : moi',''],['ecran-carnet-sac.png','Carnet : le sac',''],['ecran-carnet-fabriquer.png','Carnet : fabriquer',''],['ecran-carnet-carte.png','Carnet : la carte',''],['ecran-carnet-commandes.png','Carnet : les commandes',''],['ecran-carnet-les-gens.png','Carnet : les gens',''],['ecran-carnet-le-savoir.png','Carnet : le savoir',''],
+ ['objets.png','Les objets','L\'armure est un gantelet.'],['ecran-pieces.png','Les pièces de l\'écran','Les barres, les bulles, les boutons.']]]];
+const $=i=>document.getElementById(i),cle='revue-v04';let E={},NB=0;
+const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+const compte=()=>{const v=Object.values(E),n=v.filter(e=>e.m==='non').length,o=v.filter(e=>e.m==='oui').length;$('compte').textContent=`${n} à revoir, ${o} ça va, sur ${NB}`};
+const garde=()=>{compte();try{localStorage.setItem(cle,JSON.stringify(E))}catch{}window.claude?.hot?.snapshot?.(()=>E)};
+const zoom=(f,t)=>{$('di').src=f;$('di').alt=t;$('d').showModal()};
+const carte=([f,t,n,l])=>{NB++;
+ const a=el('article',{className:l||''}),img=el('img',{alt:t,loading:'lazy',decoding:'async'}),b=el('button',{type:'button'},img),s=el('textarea',{rows:2,placeholder:'Ce qui te gêne',hidden:true,id:'n-'+f.replace(/\W/g,'-')});
+ img.src=f;b.setAttribute('aria-label','Agrandir : '+t);s.setAttribute('aria-label','Note : '+t);b.onclick=()=>zoom(f,t);
+ const oui=el('button',{type:'button',className:'b1',textContent:'Ça va'}),non=el('button',{type:'button',className:'b2',textContent:'À revoir'});
+ const peint=()=>{const m=E[f]?.m;a.classList.toggle('oui',m==='oui');a.classList.toggle('non',m==='non');oui.setAttribute('aria-pressed',m==='oui');non.setAttribute('aria-pressed',m==='non');s.hidden=m!=='non';if(s.value!==(E[f]?.n||''))s.value=E[f]?.n||''};
+ const met=m=>{const e=E[f]||{};E[f]={n:e.n||'',m:e.m===m?'':m};peint();garde();if(E[f].m==='non')s.focus()};
+ oui.onclick=()=>met('oui');non.onclick=()=>met('non');s.oninput=()=>{E[f].n=s.value;garde()};
+ a.append(b,el('h3',{textContent:t}));if(n)a.append(el('p',{textContent:n}));a.append(el('div',{className:'m'},oui,non),s);a.peint=peint;return a};
+const tout=[];
+for(const [id,t,p,l] of C){$('nav').append(el('a',{href:'#'+id,textContent:t}));const g=el('div',{className:'g'});for(const q of l){const a=carte(q);tout.push(a);g.append(a)}const s=el('section',{id});s.append(el('h2',{textContent:t}),el('p',{textContent:p}),g);$('main').append(s)}
+const texte=()=>{const L=['Mes retours sur la revue de la nuit v0.4 :'];for(const [,t,,l] of C)for(const [f,q] of l)if(E[f]?.m==='non')L.push(`- À revoir, ${t} / ${q} (${f}) : ${E[f].n||'(sans note)'}`);const o=Object.values(E).filter(e=>e.m==='oui').length;L.push(L.length>1?`Le reste : ${o} marqués « ça va ».`:`Rien à revoir (${o} marqués « ça va »).`);return L.join('\n')};
+$('go').onclick=async()=>{const t=texte(),z=$('txt');try{await navigator.clipboard.writeText(t);$('go').textContent='Copié';setTimeout(()=>$('go').textContent='Copier mes retours',1800)}catch{z.value=t;z.hidden=!z.hidden;if(!z.hidden)z.select()}};
+$('dx').onclick=()=>$('d').close();$('d').onclick=e=>{if(e.target.id!=='dx')$('d').close()};
+const lance=d=>{try{E=(d&&Object.keys(d).length?d:JSON.parse(localStorage.getItem(cle)))||{}}catch{E={}}tout.forEach(a=>a.peint());compte()};
+window.claude?.hot?.ready?window.claude.hot.ready(lance):lance(window.claude?.hot?.data);
+}</script></body></html>

@@ -46,7 +46,7 @@ def blocs(w, h, g=1):
             x += L
         y += H; k += 1
     return a
-def moellons(w, h, g=1): n = lire('kit/essai-muraille.png')[380:600, 760:1098]; x = (g*67) % max(1, 338-min(w, 338)); y = (g*41) % (220-h); return np.concatenate([n[y:y+h, x:x+338]]*(w//338+2), 1)[:, :w]
+def moellons(w, h, g=1): n = lire('kit/matieres/pierre-route.png'); x = (g*67) % max(1, 338-min(w, 338)); y = (g*41) % (220-h); return np.concatenate([n[y:y+h, x:x+338]]*(w//338+2), 1)[:, :w]
 def briques(w, h, g=1): t = hx('3e4658 4a5468 343b4b'); return rangs(w, h, (7, 6, 7, 5, 7, 6), (14, 26), t, hx('20242f')[0], hx('7c8a9e')[0], g, .75)
 def gres(w, h, g=1):
     a = rangs(w, h, (11,), (22, 34), hx('d6a862 cc9c56 deb470'), hx('8e6034')[0], hx('f0cc8c')[0], g, .7, 1)
@@ -222,7 +222,7 @@ def tour(s, w=74, corps=None):
         nuance(f, corps_ & (X < cx-r+13) & (Y > y0+21) & (f[..., 1] > f[..., 2]), -1)
     if s.get('fenetre'):      # une fenêtre allumée : le cœur crème, le bord orange, le cadre noir
         x, y = cx-6, y0+34; q = np.zeros((22, 14, 4), int); q[1:-1, 1:-1] = (*VERTG[2], 255); q[1, 1:-1, :3] = VERTG[3]; q[1:-1, -2, :3] = VERTG[3]; q[-2, 1:-1, :3] = VERTG[0]; q[4:18, 4:10, :3] = 0; q[5:17, 5:9, :3] = hx('f08c28')[0]; q[6:15, 6:8, :3] = hx('fff0b0')[0]; q[1, (1, -2), 3] = 0; colle(a, cerne(q), x, y)
-    else: (fente(a, cx-3, y0+(48 if s['haut'] != 'hourd' else 56), s))
+    elif s.get('fenetre') != 0: (fente(a, cx-3, y0+(48 if s['haut'] != 'hourd' else 56), s))
     return affine(a, d).astype(np.uint8), cx, b+4
 def affine(a, d):
     """plus jamais de trait noir double : le pixel de trop, celui de l'intérieur, prend le ton sombre de la pierre"""
@@ -287,8 +287,7 @@ def plaques(L=320, h=80, g=9):
             if 0 <= v < h and J[v, u] > 3: I[v, u] = max(0, I[v, u]-2)
     I[J < 1.7] = 0; return np.array(P)[I]
 def cassee(L=300, h=80): n = lire('pieces/parois.png'); return np.roll(n[470:550, 0:300], 127, 1)
-def decor():
-    f = os.path.join(ART, 'kit', 'matieres', 'rochers.png'); return np.roll(np.array(Image.open(f).convert('RGB')).astype(int), 97, 1)
+def decor(): import kit_falaise as KF; return KF.rochers()
 def terre():
     f = os.path.join(ART, 'kit', 'matieres', 'terre.png'); return np.array(Image.open(f).convert('RGB')).astype(int)
 ROCHES = {'1': ('Roche cassée', cassee), '2': ('Les rochers du décor', decor), '3': ('En bancs couchés', strates), '4': ('En colonnes', orgues), '5': ('Grandes plaques', plaques), '6': ('Terre et cailloux', terre)}

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Revue : choisir les pierres</title>
-<meta name="claude:search" content="Page de relecture de trois planches en pixel art d'un jeu médiéval vu de dessus : six variantes de muraille, six styles de roche et trois corrections. On regarde un dessin à la fois, on zoome, on touche l'endroit qui ne va pas pour y poser un point et une note, puis on dit « ça va » ou « à revoir ». Fond vert sombre, grandes images, boutons dorés ; un outil d'annotation d'images.">
+<html lang="fr"><head><meta charset="utf-8"><title>Revue : la muraille et la falaise</title>
+<meta name="claude:search" content="Page de relecture de trois dessins en pixel art d'un jeu médiéval vu de dessus : une muraille, une falaise et les pièces du mur. On regarde un dessin à la fois, on zoome, on touche l'endroit qui ne va pas pour y poser un point et une note, puis on dit « ça va » ou « à revoir ». Fond vert sombre, grandes images, boutons dorés ; un outil d'annotation d'images.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Nunito+Sans:wght@400;700&display=swap">
 <style>
@@ -51,7 +51,7 @@ textarea{display:block;width:100%;font:inherit;background:var(--nuit);color:var(
 [hidden]{display:none!important}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:12px}nav button{width:88px}.zoom p{flex-basis:100%}nav img{height:42px}}
 </style></head><body>
-<header><h1>Revue : choisir les pierres</h1><span id="etat" role="status"></span></header>
+<header><h1>Revue : la muraille et la falaise</h1><span id="etat" role="status"></span></header>
 <nav id="nav" aria-label="Les dessins"></nav>
 <main id="page">
 <div><div id="vue" tabindex="0"><div id="scene"><img id="img" alt=""></div></div>
@@ -68,10 +68,10 @@ textarea{display:block;width:100%;font:inherit;background:var(--nuit);color:var(
 <label for="texte">Le même avis en texte, au cas où</label><textarea id="texte" rows="8" readonly></textarea><div class="pas"><button id="copie">Copier le texte</button></div></section>
 <script>{
 const V=[
-{k:'variantes-B',n:'Le mur B : six variantes',g:"Laquelle on prend ? Touche-la et écris « oui ». Tu peux mélanger : « le toit de B6 sur le mur de B1 ».",s:"La même brique sombre et la même pierre verte partout. Ce qui change : la brique, la tour, le toit, le pied."},
-{k:'styles-roche',n:'La roche : six styles',g:"Pareil pour la falaise : touche celle qui te plaît, ou écris ce qui manque.",s:"La même butte à chaque fois, seule la pierre change. L'herbe du pied est refaite, en touffes irrégulières."},
-{k:'corrections',n:'Tes trois points corrigés',g:"Le mur arrive à la tour à sa hauteur ; plus d'herbe entre le chemin et l'escalier ; des touffes moins raides.",s:"Les pierres sont encore les anciennes : elles changeront avec ton choix."}];
-const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},CLE='revue-styles-1',DEPUIS=1798405564192; // les avis d'avant portaient sur les anciens dessins
+{k:'essai-muraille',n:'La muraille, tous les angles',g:"Le mur B1, avec les contreforts et la fenêtre-lampe du B6. Regarde surtout les coins et la porte.",s:"À chaque angle rentrant, un pilier et des créneaux qui font le tour. Là où un mur arrive sur une tour, une petite porte à la place de la fenêtre. Un escalier pour monter."},
+{k:'essai-falaise',n:'La falaise, avec la roche 2',g:"Ta roche n° 2 sur les falaises et la petite butte.",s:"Les traits noirs entre les blocs sont devenus des fentes sombres, et la roche se répète sans couture."},
+{k:'muraille',n:'Les pièces du mur',g:"Chaque pièce toute seule : corriger une pièce la corrige partout.",s:"Le mur du dehors, le mur du dedans, le mur de côté, la porte, l'escalier, les tours."}];
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},CLE='revue-angles-1',DEPUIS=1798406539419; // les avis d'avant portaient sur les anciens dessins
 
 let E={},i=0,z=0,db=null,lu=false,vif=-1,agi=false;addEventListener('pointerdown',()=>{agi=true},true);const attente=new Set(),enCours=new Set();
 const vide=()=>({etat:'',note:'',points:[],t:0}),de=k=>E[k]||(E[k]=vide());
@@ -120,7 +120,7 @@ addEventListener('keydown',e=>{if(/TEXTAREA/.test(e.target.tagName)||e.target===
 addEventListener('resize',()=>{if(i<V.length)taille()});
 // ─── la fin : toutes les notes partent, quel que soit le bouton choisi
 const mot=d=>d?.etat==='ok'?'ça va':d?.etat==='non'||d?.points.length||d?.note.trim()?'à revoir':'pas encore vu';
-function texte(){const l=['Revue : choisir les pierres'];for(const v of V){const d=E[v.k];l.push(v.n+' : '+mot(d));if(d?.note.trim())l.push('  - '+d.note.trim());d?.points.forEach((p,n)=>l.push('  - point '+(n+1)+' ('+p.x+', '+p.y+') : '+(p.note.trim()||'sans note')))}if(E.fin?.note.trim())l.push('En général : '+E.fin.note.trim());return l.join('\n')}
+function texte(){const l=['Revue : la muraille et la falaise'];for(const v of V){const d=E[v.k];l.push(v.n+' : '+mot(d));if(d?.note.trim())l.push('  - '+d.note.trim());d?.points.forEach((p,n)=>l.push('  - point '+(n+1)+' ('+p.x+', '+p.y+') : '+(p.note.trim()||'sans note')))}if(E.fin?.note.trim())l.push('En général : '+E.fin.note.trim());return l.join('\n')}
 function bilan(){$('liste').replaceChildren(...V.map((v,j)=>{const d=E[v.k],n=(d?.points.length||0)+(d?.note.trim()?1:0),l=el('li'),b=el('button','',v.n);b.onclick=()=>va(j);l.append(b,el('span','',mot(d)+(n?', '+n+' remarque'+(n>1?'s':''):'')));return l}));$('tout').value=de('fin').note;$('texte').value=texte();$('merci').hidden=!E.fin?.fini}
 $('tout').oninput=()=>{de('fin').note=$('tout').value;change('fin');$('texte').value=texte()};
 $('fini').onclick=()=>{de('fin').fini=true;change('fin',1);$('merci').textContent=db?'Merci ! Retourne dans la conversation et écris « c\'est fait » : je lis ton avis ici.':'L\'enregistrement ne marche pas ici : copie le texte ci-dessous et colle-le dans la conversation.';$('merci').hidden=false};

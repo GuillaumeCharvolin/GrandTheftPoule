@@ -185,10 +185,12 @@ Dire ce qui reste faible. Un nouveau refus = une nouvelle règle ici.
   - Deux choses qui se rejoignent mal : **un rocher fait la jonction** (`noeuds`). Une route n'arrive jamais net : ses pierres se font rares, ou elle bute contre une grosse poutre.
   - Un objet qu'on ne reconnaît pas (« C'est quoi ça ? ») s'enlève.
 - **La planche de pièces (la méthode lui va, 27/12)** : ses refus tombent presque tous là où le code calcule un dessin en biais ou en courbe ; ce qu'il valide est surtout dessiné une fois, droit, puis copié. Donc :
-  - Une pièce se dessine **de face, à la taille du jeu** (`kit_mur.py`, `kit_falaise.py`), et le tracé s'adapte aux pièces : un mur ou une paroi qui tourne = des décrochements à angle droit, larges (moins de 110 px, ça fait des cubes empilés).
+  - Une pièce se dessine **de face, à la taille du jeu** (`fort.py`, `kit_falaise.py`), et le tracé s'adapte aux pièces : un mur ou une paroi qui tourne = des décrochements à angle droit, larges (moins de 110 px, ça fait des cubes empilés).
   - **« Simple avec des nuances », comme les personnages** : cinq tons, de grandes faces presque unies, trois ou quatre briques par groupe, jamais toutes les briques. Deux pièces voisines ne se répètent pas de suite.
   - **Un seul trait noir** là où deux formes se touchent ; jamais deux côte à côte.
   - **Choisir le style d'abord** : le même élément en plusieurs styles vraiment différents, il en prend un, on en fait des variantes, puis seulement les angles et la porte.
+  - **La muraille choisie : `fort.py`**, la roche choisie : `kit_falaise.rochers()` ; ne plus en proposer d'autres.
+  - **Les créneaux ne s'interrompent jamais à un angle** : un pilier au coin de dehors, un au coin de dedans, et les deux rangées finissent dessus. Pas de fenêtre là où un mur arrive de face sur une tour.
   - **Contrôler les traits doublés** (`kit_styles.doubles`, 0 attendu) ; montrer un dessin à un zoom entier seulement. Un merlon n'est jamais coupé (`creneaux`).
   - **Un chemin de ronde qui part d'une tour vers nous passe devant le bas de cette tour**, à la hauteur du mur ; jamais au ras du sol.
   - Une touffe d'herbe : des brins courbés qui partent d'un même pied, de tailles inégales, posées en désordre ; jamais un peigne. Un chemin s'évase jusqu'aux marches, sans herbe entre les deux.

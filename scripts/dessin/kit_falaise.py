@@ -21,6 +21,19 @@ def roche(L=256):
         if clair: I[m & (s > .62)] = 4
         I[m & (s < -.62)] = 1
     t = (joint > 1.5) & (joint < 3.1) & (np.roll(q, 2, 0) != q); I[t] = np.minimum(I[t]+1, 5 if False else 4); I[joint <= 1.5] = 0; return I
+def raccord(n, k=30):
+    """une matière qui se répète sans couture : ses deux bouts se recouvrent sur k pixels, on coupe là où ils se ressemblent le plus, et la coupe devient une fente"""
+    L = n.shape[1]; A, B = n[:, L-k:], n[:, :k]; c = np.abs(A-B).sum(-1).astype(float); c[:, :3] += 900; c[:, -3:] += 900; h = len(c)
+    for y in range(1, h): p = np.pad(c[y-1], 1, constant_values=1e9); c[y] += np.minimum(np.minimum(p[:-2], p[1:-1]), p[2:])
+    x = int(c[-1].argmin()); o = n[:, :L-k].copy()
+    for y in range(h-1, -1, -1):
+        o[y, :x] = A[y, :x]; o[y, x] = ROC[0]
+        if y: lo = max(0, x-1); x = lo+int(c[y-1, lo:x+2].argmin())
+    return o
+@functools.lru_cache(None)
+def rochers():
+    """la roche choisie (27/12, « 2 ») : ses rochers du décor, serrés en paroi ; entre deux blocs, une fente sombre, pas un trait noir"""
+    n = np.array(Image.open(os.path.join(ICI, '..', '..', 'art', 'kit', 'matieres', 'rochers.png')).convert('RGB')).astype(int); n[n.sum(-1) < 60] = ROC[0]; return raccord(n)
 @functools.lru_cache(None)
 def escalier(w=64):
     """les marches et les montants de l'utilisateur ; plus large, on remet ses marches bout à bout, décalées d'un rang"""
@@ -61,7 +74,7 @@ def butte(I, P, pas=(168, 232, 128, 200, 264, 144), g=0, h=H, escaliers=(), tex=
     """un plateau : son tracé P (des points, arrondi ici) ; devant, le tracé devient des pans droits ; escaliers : (x, largeur)"""
     p = [np.array(q, float) for q in P]
     for _ in range(3): p = [u for a, b in zip(p, p[1:]+p[:1]) for u in (a*.75+b*.25, a*.25+b*.75)]
-    tex = ROC[roche()] if tex is None else tex; a = np.array(I); S0 = a[..., :3].copy(); hh, w = a.shape[:2]; M = 60; m = Image.new('L', (w+2*M, hh+2*M)); ImageDraw.Draw(m).polygon([(round(x)+M, round(y)+M) for x, y in p], fill=1); R = np.array(m) > 0; HH, W = R.shape; Yy, Xx = np.mgrid[:HH, :W]
+    tex = rochers() if tex is None else tex; a = np.array(I); S0 = a[..., :3].copy(); hh, w = a.shape[:2]; M = 60; m = Image.new('L', (w+2*M, hh+2*M)); ImageDraw.Draw(m).polygon([(round(x)+M, round(y)+M) for x, y in p], fill=1); R = np.array(m) > 0; HH, W = R.shape; Yy, Xx = np.mgrid[:HH, :W]
     col = R.any(0); xs = np.nonzero(col)[0]; bas = np.where(col, HH-1-R[::-1].argmax(0), 0); coupes = [xs[0]]; i = g; esc = [(x+M-w_//2-24, x+M+w_//2+24) for x, w_ in escaliers]
     while coupes[-1] < xs[-1]-90:
         c = coupes[-1]+pas[i % len(pas)]; i += 1
@@ -118,5 +131,5 @@ def butte(I, P, pas=(168, 232, 128, 200, 264, 144), g=0, h=H, escaliers=(), tex=
     return pied
 def planche():
     """les pièces à plat, puis une petite butte qui les montre assemblées"""
-    o = Image.new('RGBA', (700, 420), (*VERT[2], 255)); o.alpha_composite(escalier(64), (16, 16)); o.alpha_composite(escalier(122), (134, 16)); o.alpha_composite(Image.fromarray(ROC[roche()]).convert('RGBA'), (430, 34)); butte(o, [(130, 175), (350, 150), (560, 180), (580, 260), (430, 330), (200, 310), (110, 250)], g=1); return o
+    o = Image.new('RGBA', (700, 420), (*VERT[2], 255)); o.alpha_composite(escalier(64), (16, 16)); o.alpha_composite(escalier(122), (134, 16)); o.alpha_composite(Image.fromarray(rochers()[:, :256].astype(np.uint8)).convert('RGBA'), (430, 34)); butte(o, [(130, 175), (350, 150), (560, 180), (580, 260), (430, 330), (200, 310), (110, 250)], g=1); return o
 if __name__ == '__main__': o = planche(); o.save(os.path.join(ICI, '..', '..', 'art', 'kit', 'falaise.png')); print(o.size)

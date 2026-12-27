@@ -2,15 +2,15 @@
 import sys; sys.dont_write_bytecode = True
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import communes as CO, monde as M, plan as PL, kit_mur as KM
+import communes as CO, monde as M, plan as PL, fort as FO
 from plan import P_
 D = os.path.join(CO.D, '..', 'kit')
 def muraille():
     CO.vide(); PL.R = [(3, 'a', P_('14.5,17.6 14.5,20 14.5,27'))]; PL.PLACES = [('la cour', 12.6, 17.5, 16.4, 19)]; T = [(11.6, 16.9), (17.4, 16.9), (17.4, 18), (18.7, 18), (18.7, 20.6), (17.1, 20.6), (17.1, 21.5), (11.9, 21.5), (11.9, 20.6), (10.3, 20.6), (10.3, 18), (11.6, 18)]
     PL.MURS = [('essai', T+T[:1], [(14.5, 21.5)], [])]; M.Coin.remparts = lambda s: None; M.relie(); PL.PASSAGES.clear(); PL.aimante_passages(); cadre = 9.4, 15.2, 19.6, 22.8
     c = M.lieu(*cadre, [('ysengrin_bonmarche', 14.5, 22.3, 'N'), ('hugo_ferrand', 14.24, 22.36, 'N'), ('agnes_rudebrise', 14.78, 22.36, 'N'), ('guillemette_sillon', 14.05, 18.95, 'O')]); q = lambda x, y: tuple(map(round, c.P(x, y)))
-    px, y1 = q(14.5, 21.5); x0 = q(11.9, 0)[0]; KM.Place([q(*a) for a in T], [(px, y1)]).pose(c); c.bat('puits', *q(13.3, 18.6), 2, 'plaines')
-    for i, x, y in (('thibaut_lagrille', px-60, y1-98), ('roland_grosbras', x0+110, y1-72)): c.mets(y1+3, lambda I, i=i, x=x, y=y: M.pose_(I, x, y, M.Q(i), 'S'))
+    px, y1 = q(14.5, 21.5); x0 = q(11.9, 0)[0]; FO.Fort([q(*a) for a in T], [(px, y1)], [q(12.6, 16.9)]).pose(c); c.bat('puits', *q(13.3, 18.6), 2, 'plaines')
+    for i, x, y in (('thibaut_lagrille', px-60, y1-111), ('roland_grosbras', x0+110, y1-83)): c.mets(y1+3, lambda I, i=i, x=x, y=y: M.pose_(I, x, y, M.Q(i), 'S'))
     os.makedirs(D, exist_ok=True); im = c.rend().convert('RGB'); im.save(os.path.join(D, 'essai-muraille.png')); print(im.size)
 def falaise():
     import kit_falaise as KF, sols

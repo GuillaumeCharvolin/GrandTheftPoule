@@ -1,5 +1,5 @@
 """Le moulin à eau, sur le modèle de l'atelier de l'outilleur (`atelier.py`) : la pièce et le rythme sont les mêmes (`salle.py`).
-Un canal traverse la pièce le long du mur : l'eau de la rivière passe sous la vanne, au fond, et ressort devant (la roue est dehors, on ne la voit pas).
+L'eau de la rivière arrive dans un bassin, le long du mur de gauche, derrière sa vanne (la roue est dehors, de ce côté, on ne la voit pas). Elle est immobile pour l'instant ; la version où elle coule, pour « rendre le monde vivant » : commit 5a026b7.
 Un seul poste pour tout, en U autour du meunier : la meule d'un côté, le plan de travail de l'autre. Il se tourne vers ce qu'il fait. Un seul outil, sa pelle, et un seul geste : des petits coups, il la lève au-dessus de sa tête, boum, l'objet saute dans sa main : le sac de farine, la miche, le pain au mouton.
 python3 moulin.py -> meunier.gif ; `cycle` -> meunier.png ; `vue <png> <t>` ; `geste <png> <1 pain, 2 mouton, 3 farine> <t,...>`"""
 import sys; sys.dont_write_bytecode = True
@@ -7,50 +7,36 @@ import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from salle import *
 from meubles import PATE, FARINE, VIANDE, BLE, CUIR
-from peche import EAU
+from peche import EAU, eau
 import moisson as MO
-W_, H_ = 480, 360; PORTE = (262, 302); FOURS = (326, 440); PETRIN = (384, 196); CANAL = (18, 48); PAIN, MOUTON, FARINE_ = 1, 2, 3      # ce qu'il fait
+W_, H_ = 480, 360; PORTE = (262, 302); FOURS = (326, 440); PETRIN = (336, 190); BASSIN = (8, 46, 316); PAIN, MOUTON, FARINE_ = 1, 2, 3      # ce qu'il fait
 _o = lambda x, y, id_, p, n, t: ((x, y), ('meunier', 'plaines', id_), p, n, t)      # ses pieds (x, y), qui, ce qu'il fait, le niveau de sa pelle, son décalage
 POSTES = (_o(107, 150, 'ysabeau_meule', FARINE_, 3, 0), _o(228, 150, 'odon_farinier', MOUTON, 2, 78), _o(107, 212, 'fulbert_petrin', PAIN, 1, 104), _o(228, 212, 'marguerite_blutoir', FARINE_, 2, 130), _o(107, 274, 'pierrot_petrin', FARINE_, 1, 26), _o(228, 274, 'aude_petrin', PAIN, 3, 52))
 VENDEUR = ('meunier', 'plaines', 'jacquemin_meule'); COMPTOIR = (348, 472, 322); COFFRE = (450, 291)
-# ─── l'eau ───
-TOUR = 78      # le dessin de l'eau se répète tous les 78 pixels : à un pixel par image, il boucle avec le film
-@functools.lru_cache(None)
-def courant():
-    """l'eau de la pêche, étirée par le courant : des plaques longues, des filets de lumière qui descendent"""
-    w = CANAL[1]-CANAL[0]; r = random.Random(12); a = np.ones((TOUR, w), int)
-    for n, l, L, c in ((9, (3, 6), (14, 30), 0), (8, (2, 5), (10, 24), 2), (13, (1, 1), (6, 17), 3), (6, (1, 1), (3, 6), 4)):
-        for _ in range(n):
-            x, y, l_, L_c = r.randrange(w), r.randrange(TOUR), r.randint(*l), r.randint(*L)
-            for j in range(L_c):
-                e = max(1, round(l_*math.sin(math.pi*(j+.5)/L_c)**.5))
-                for i in range(e): u = x+i-e//2+round(1.2*math.sin((y+j)*2*math.pi/TOUR*2)); (0 if c < 3 else 2) <= u < w and a.__setitem__(((y+j) % TOUR, u), c)
-    return a
-def eau(im, t):
-    """l'eau à l'instant t : le courant, l'ombre de la berge à droite, la chute sous la vanne et son écume"""
-    pied = piece().fond[1]; a = np.array(im); T = np.array(EAU, np.uint8); x0, x1 = CANAL; Y, X = np.nonzero(pied == -2); k = courant()[(Y-t) % TOUR, np.clip(X-x0, 0, x1-x0-1)]
-    k = np.where(X > x1-6-(np.sin(Y*.35)+np.sin(Y*.13) > .6), np.maximum(0, np.minimum(k, 2)-1), k); garde = a[Y, X, :3].sum(1) > 0; a[Y[garde], X[garde]] = T[k[garde]]; im.paste(Image.fromarray(a), (0, 0)); px = im.load(); haut, bas = FOND-15, FOND+9
-    for x in range(x0, x1):      # la chute : des filets clairs qui tombent plus vite que le courant
-        v = random.Random(x//2*7+3); f = v.randrange(26); n = v.choice((0, 1, 1, 2))
-        for y in range(haut, bas): z = (y-2*t+f) % 26; px[x, y] = EAU[0] if y < haut+2 else EAU[min(4, n+(2 if z < 7 else 1 if z < 15 else 0))]
-    for k in range(15):      # l'écume, au pied de la chute : des bulles rondes qui naissent, s'éloignent et s'éteignent
-        v = random.Random(k); p = (t+v.randrange(26)) % 26; x = x0+1+k*(x1-x0-4)//15+v.randint(-1, 1); y = bas-3+p//5+v.randint(-1, 1); c = hx('ffffff') if p < 10 else EAU[4] if p < 18 else EAU[3]
-        for i, j in ((0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (1, -1), (1, 2)) if p < 16 else ((0, 0), (1, 0)): x0 <= x+i < x1 and px.__setitem__((x+i, y+j), c if j < 1 else EAU[4] if p < 10 else EAU[3])
 # ─── la pièce ───
 @functools.lru_cache(None)
-def une_gerbe(g=0):
-    """une gerbe debout : les tiges passent par le lien et s'ouvrent en éventail, les épis en haut"""
-    r = random.Random(g); S = {}; T = MO.MUR
-    for rang, n, L in ((-1, 7, 15), (0, 6, 12), (1, 5, 9)):
-        for k in sorted(range(n), key=lambda k: -abs(2*k+1-n)):
-            s = (2*k+1)/n-1; C = []; x, z = s*3, 9.
-            for i in range(L+8): a = math.radians(s*(20+1.6*i)); C.append((x, rang*1.4-z)); x += math.sin(a); z += math.cos(a)
-            bas = [(s*3+(9-j)*s*.55, rang*(1.4+(9-j)*.12)-j) for j in np.arange(0, 9.1, .3)]; MO.trait(S, bas, [T[(1, 2, 3)[(k+rang) % 3]]]); MO.trait(S, C[:L], [T[max(0, 1+rang)], T[2]]); MO.epi_(S, C[L-1:], T, 1.75)
-    for i in range(-4, 5):
-        for j, c in ((0, 4), (1, 2), (2, 1)): S[i, -10+j] = CUIR[c if i < 3 else min(4, c+1)]
-    for p in list(S):
-        for q in A.voisins(p): q in S or S.__setitem__(q, N)
+def botte(g=0):
+    """une botte de blé couchée, les tiges coupées vers nous, les épis au fond ; comptée depuis le bas de son bout rond"""
+    r = random.Random(g); S = {}; T = MO.MUR; R, L = 7, 15; bord = lambda i: round((R*R-i*i)**.5) if abs(i) <= R else 0
+    for k in sorted(range(7), key=lambda k: -abs(k-3)): u = (k-3)/3; C = [(u*(R-1)+math.sin(math.radians(u*30))*j, -R-L-2+abs(u)*3-math.cos(math.radians(u*30))*j) for j in range(10)]; MO.epi_(S, C, T, 1.75)
+    for i in range(-R, R+1):      # le dessus : des tiges dans la longueur, le lien au milieu
+        u = i/R; t = r.random(); n = (3 if u > .15 else 2 if u > -.5 else 1)-(t < .35)+(t > .8 and u > -.2)
+        for y in range(-R-bord(i)//2-L, -R+1): S[i, y] = T[max(0, min(4, n-((y*3+i*5) % 11 == 0)))]
+        for j, c in ((0, 4), (1, 2), (2, 1)): S[i, -R-9-round(bord(i)*.55)+j+3] = CUIR[max(0, c-(u < -.4))]
+    for i in range(-R, R+1):      # le bout rond : les tiges coupées
+        for j in range(-R, R+1):
+            d = math.hypot(i, j)
+            if d < R+.4: S[i, j-R] = T[0] if d > R-.8 and j < 1 else T[1] if d > R-.8 else T[max(1, min(4, (3 if i-j > 2 else 2)+(1 if (q := r.random()) < .3 else -1 if q > .74 else 0)-(i-j < -6)))]
+    for q in list(S):
+        for v in A.voisins(q): v in S or S.__setitem__(v, N)
     return S
+def pose_ombre(im, x, y, o, l):
+    """un petit objet posé par terre, avec son ombre"""
+    b = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(b).ellipse((x-l//2, y-4, x+l//2+3, y+1), fill=(0, 0, 0, 80)); im.alpha_composite(b); colle(im, x, y, o)
+def tas(im, x, y, rangs=(4, 3, 2)):
+    """les bottes empilées comme les bûches"""
+    for k, n in enumerate(rangs):
+        for i in range(n): colle(im, round(x+(i-(n-1)/2)*15), y-k*13-(i*5+k*3) % 2, botte((i+k*2) % 4))
 def poudre(px, x, y, rx, ry, g, ici):
     """de la farine répandue : une tache pâle au bord irrégulier, plus blanche au milieu"""
     b = R_.bruit(g+x % 9, 2*rx+9, 2*ry+9, 5)
@@ -58,29 +44,30 @@ def poudre(px, x, y, rx, ry, g, ici):
         for u in range(-rx-3, rx+4):
             e = math.hypot(u/rx, v/ry)+.32*b[v+ry+3, u+rx+3]; q = (x+u, y+v)
             if e < .95 and ici(*q): f = .58 if e < .55 else .3; px[q] = tuple(round(c+(d-c)*f) for c, d in zip(px[q], FARINE[3]))[:3]+(255,)
-def gerbe(im, x, y, g): colle(im, x, y, une_gerbe(g))
 @functools.lru_cache(None)
 def piece():
-    S = Salle(W_, H_, PORTE, (107, 228), (168, 288, 383, 469), [(x, 104, 56) for x in FOURS], x0=CANAL[1]+9)
-    # à gauche, du côté de la roue (dehors) : le canal, sa vanne, et tous les postes, la meule tournée vers l'eau ; à droite : les fours et leur bois, le pétrin à un pas, le comptoir ; le blé entre la porte et les postes
-    S.L += M.canal(*CANAL, FOND, H_+90); S.pose(1, M.vanne(*CANAL, FOND)); S.peint(lambda im, _: M.crans(im, sum(CANAL)//2, FOND))
+    S = Salle(W_, H_, PORTE, (107, 228), (168, 288, 383, 469), [(x, 104, 56) for x in FOURS])
+    # à gauche, du côté de la roue (dehors) : le bassin et sa vanne, et tous les postes, la meule tournée vers l'eau ; le blé près de la porte
+    x0, x1, y1 = BASSIN; S.pose(1, M.vanne(x0+7, x1-7, FOND)); S.peint(lambda im, _: M.crans(im, (x0+x1)//2, FOND)); S.pose(2, M.bassin(x0, x1, FOND, y1)); S.peint(lambda im, _: M.eau_calme(im, eau(x1-x0, y1-FOND, 5), EAU, x0, FOND)); S.peint(lambda im, _: (im.alpha_composite(Image.new('RGBA', (62, 5), (0, 0, 0, 80)), (119, 341)), tas(im, 150, 344)), 344)
+    # à droite, le chemin du pain : les fours et leur bois ; le pétrin, son seau d'eau, la table où les pâtons attendent le four ; les sacs de farine et le mouton livrés ; le comptoir et le coffre
     for x in FOURS: S.pose(102, M.four(x, 102)); S.peint(lambda im, _, x=x: M.bouche(im, x, 91))
+    S.peint(lambda im, _: pose_ombre(im, 384, 189, M.SEAU, 14), 189); S.pose(190, M.table(400, 462, 190)); S.pose(190, M.bol(452, 178, 13)); [S.peint(lambda im, _, a=a, b=b, g=g: colle(im, a, b, M.pate(12, 7, g))) for g, (a, b) in enumerate(((411, 166), (425, 166), (439, 166), (411, 175), (425, 175), (439, 175)))]
+    S.pose(250, M.pendoir(326, 250)); [S.peint(lambda im, _, a=a: colle(im, 326+a, 250-17, M.GIGOT_PENDU), 250) for a in (-13, 0, 13)]; [S.peint(lambda im, _, a=a, b=b, o=o: pose_ombre(im, a, b, o, 20), b) for a, b, o in ((452, 236, M.SAC_NOUE), (434, 239, M.SAC_NOUE), (412, 243, M.SAC))]
     S.pose(PETRIN[1], M.petrin(*PETRIN, 66)); S.peint(lambda im, _: colle(im, PETRIN[0], PETRIN[1]-20, M.pate(52, 12, 4))); S.pose(98, M.buches(sum(FOURS)//2, 98, 3)); [S.pose(0, M.lanterne(a, FOND+3, 30)) for a in (168, 288)]
     # les postes, tous les mêmes : le blé à portée de la meule, la pâte, le gigot et la farine à portée du plan de travail
     for (x, y), *_ in POSTES:
         S.pose(y-1, M.poste_meunier(x, y)); S.pose(y-1, M.bol(x+45, y-23, 13))
         for i, j, o in ((-37, -35, M.EPIS), (-23, -35, M.EPIS), (17, -35, M.pate(10, 7, 1)), (31, -34, M.GIGOT)): S.peint(lambda im, _, a=x+i, b=y+j, o=o: colle(im, a, b, o))
-    for k, (a, b) in enumerate(((151, 324), (177, 322), (203, 324), (138, 341), (164, 343), (190, 341), (216, 343))): S.peint(lambda im, _, a=a, b=b: im.alpha_composite(A.ombre(), (a-9, b-3))); S.peint(lambda im, _, a=a, b=b, k=k: gerbe(im, a, b, k % 4), b)
     a, b, c = COMPTOIR; S.pose(c, M.comptoir(a, b, c)); S.pose(COFFRE[1], M.coffre(*COFFRE)); S.tapis()
-    def dessus(im, sol):      # la farine sur les plans de travail, la paille autour des gerbes, la mousse sur la berge
+    def dessus(im, sol):      # la farine sur les plans de travail, la paille autour du tas, la mousse sur la margelle
         r = random.Random(5); px = im.load()
         for (x, y), *_ in POSTES: poudre(px, x+32, y-20, 13, 6, 1, lambda a, b: True)
-        for k in range(40): miettes(im, sol, round(177+max(-50, min(50, r.gauss(0, 34)))), r.randint(328, 347), k, BLE[1:4], 3)
-        for k, y in enumerate((108, 134, 171, 206, 214, 262, 301, 327)):
+        for k in range(26): miettes(im, sol, round(150+max(-44, min(44, r.gauss(0, 30)))), r.randint(341, 348), k, BLE[1:4], 3)
+        for k, y in enumerate((102, 131, 168, 199, 207, 258, 287)):
             for j, l in enumerate((('.bc..', 'abcb.', 'babcb', '.aba.', '..a..'), ('bc.', 'abc', 'ab.'), ('.bcb.', 'babcb', 'aabab', 'a.a..'))[k % 3]):
-                for i, c in enumerate(l): c != '.' and px[CANAL[1]+1+i, y+j][:3] != (0, 0, 0) and px.__setitem__((CANAL[1]+1+i, y+j), MO.VERTS['abc'.index(c)])
+                for i, c in enumerate(l): c != '.' and px[BASSIN[1]+1+i, y+j][:3] != (0, 0, 0) and px.__setitem__((BASSIN[1]+1+i, y+j), MO.VERTS['abc'.index(c)])
     S.peint(dessus); return S
-def image(t, tous=None): return piece().image([(y, lambda im, a=((x, y), qui, p, n, dec), g=g: etape(im, *a[0], a[1], tous or a[2], a[3], (t+a[4]) % L_, g)) for g, ((x, y), qui, p, n, dec) in enumerate(POSTES)]+[(COMPTOIR[2]-21, lambda im: debout(im, 400, COMPTOIR[2]-21, VENDEUR))], lambda im: eau(im, t))
+def image(t, tous=None): return piece().image([(y, lambda im, a=((x, y), qui, p, n, dec), g=g: etape(im, *a[0], a[1], tous or a[2], a[3], (t+a[4]) % L_, g)) for g, ((x, y), qui, p, n, dec) in enumerate(POSTES)]+[(COMPTOIR[2]-21, lambda im: debout(im, 400, COMPTOIR[2]-21, VENDEUR))])
 # ─── ce qu'il fait ───
 CROUTE = dict(zip('abcdef', gam('8a4414 b8661c d88c30 f0b454 ffdc90 fff4d0')), **dict(zip('uvwx', VIANDE[1:])), g=PATE[4]); CROUTE['f'] = PATE[2]
 PAINS = {1: M.grille(('.....kkkkkk.....', '...kkcdfddddkk..', '..kbcdfddcfddek.', '.kbccfddcfdddeek', '.kbccddcfddcfddk', 'kabbccdfddcfdddk', 'kabbbccccdfddcck', 'kaabbbbccccccbbk', '.kaaabbbbbbbbak.', '..kkaaaaaaaakk..', '....kkkkkkkk....'), CROUTE),

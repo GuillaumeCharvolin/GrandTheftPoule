@@ -185,14 +185,31 @@ def poste_meunier(x, y):
     dos = [pave(x-46, x+52, y-32, y-17, H-3, H, CHENE, lame=5, g=g), pave(x+15, x+52, y-17, y+3, H-3, H, CHENE, lame=5, g=g), pave(x+18, x+49, y-1, y+1, H-6, H-3, FONCE, g=g, dt=1)]+[pave(a, a+4, e, e+4, 0, H-3, CHENE, axe='z', g=g) for a, e in ((x+16, y-2), (x+47, y-2), (x-45, y-22), (x-14, y-22), (x+10, y-22))]
     return dos+[tour(m, y-7, 0, 9, ((0, 15.4), (99, 15.4)), CHENE, 'douves', g=q, k_=.64), tour(m, y-7, 9, 13, ((0, 14), (99, 14)), PIERRE, 'uni', g=groupe(), k_=.64, dt=-1), pave(m-4, m+4, y+1, y+6, 7, 9.4, FONCE, axe='y', g=t, dt=1), pave(m-2.6, m+2.6, y+1, y+6.4, 9, 9.8, FARINE, 'uni', g=t)]+[pave(m-8, m+8, y+6, y+13, 0, 6, CHENE, lame=3, g=c), pave(m-6.4, m+6.4, y+7.4, y+11.4, 5.6, 6.6, FARINE, 'uni', g=c)]
 def vanne(x0, x1, y):
-    """la vanne du moulin : deux poteaux, une planche ferrée qu'on lève par sa barre crantée (`crans`) ; l'eau passe dessous"""
-    g, p, r = groupe(), groupe(), groupe(); m = (x0+x1)/2; return [pave(a, a+5, y, y+5, -6, 47, FONCE, axe='z', g=g, dt=1) for a in (x0-5, x1)]+[pave(x0-7, x1+7, y, y+7, 44, 49, FONCE, g=g, dt=1), pave(x0, x1, y, y+3, 17, 36, CHENE, lame=6, g=p)]+[pave(a, a+3, y, y+4, 17, 36, FORGE, 'uni', g=p, dt=1) for a in (x0+4, x1-7)]+[pave(m-3, m+3, y, y+8, 26, 58, FORGE, 'uni', g=r, dt=1)]
-def crans(im, x, y): [im.putpixel((x+i, y+8-z), FORGE[0]) for z in range(29, 55, 4) for i in (-1, 0)]
-def canal(x0, x1, y0, y1, bord=9):
-    """un canal qui traverse la pièce vers nous : des pierres de taille le long du plancher, l'eau plus bas (pied -2 : elle se peint à part, elle coule)"""
-    r = random.Random(4); g = groupe(); L = [pave(x0, x1, y0, y1, -9, -6, EAU, 'uni', g=groupe(), pied=-2), pave(x0-10, x0, y0, y1, -9, 1, PIERRE, 'uni', g=groupe(), pied=1, dt=-1), pave(x0, x1, y0-2, y0, -9, 0, PIERRE, 'maconne', g=groupe(), pied=1, h=5, l=12, dt=-1)]; y = y0
-    while y < y1: l = r.randint(13, 23); L.append(pave(x1, x1+bord, y+.5, y+l-.5, -9, 1.6, PIERRE, 'pierre', g=g+(k_ := len(L))*0, pied=1, dt=r.choice((0, 0, 1)), graine=k_)); L.append(pave(x1, x1+bord, y+l-.5, y+l+.5, -9, 1, PIERRE, 'uni', g=g, pied=1, dt=-3)); y += l
-    return L
+    """la vanne du moulin, fermée : deux poteaux, une planche ferrée qu'on lève par sa barre crantée (`crans`)"""
+    g, p, r = groupe(), groupe(), groupe(); m = (x0+x1)/2; return [pave(a, a+5, y, y+5, 0, 47, FONCE, axe='z', g=g, dt=1) for a in (x0-5, x1)]+[pave(x0-7, x1+7, y, y+7, 44, 49, FONCE, g=g, dt=1), pave(x0, x1, y, y+3, 0, 36, CHENE, lame=6, g=p)]+[pave(a, a+3, y, y+4, 0, 36, FORGE, 'uni', g=p, dt=1) for a in (x0+4, x1-7)]+[pave(m-3, m+3, y, y+8, 22, 58, FORGE, 'uni', g=r, dt=1)]
+def crans(im, x, y): [im.putpixel((x+i, y+8-z), FORGE[0]) for z in range(25, 55, 4) for i in (-1, 0)]
+def bassin(x0, x1, y0, y1, bord=8, h=6):
+    """un bassin de pierre contre le mur : une margelle de blocs taillés, l'eau dedans (`eau_calme` la peint)"""
+    r = random.Random(4); g = groupe(); L = [pave(x0, x1, y0, y1, 0, 1, ONDE, 'uni', g=groupe())]
+    def bloc(a, b, c, e): L.append(pave(a, b, c, e, 0, h, PIERRE, 'pierre', g=g, dt=r.choice((0, 0, 1)), graine=len(L)))
+    def rang(a, b, pose):
+        while a < b: l = r.randint(14, 22); l = b-a if b-a-l < 10 else l; pose(a, a+l); a += l
+    rang(y0, y1+bord, lambda a, b: bloc(x1, x1+bord, a+.5, b-.5)); rang(x0, x1, lambda a, b: bloc(a+.5, b-.5, y1, y1+bord)); L += [pave(x1+.4, x1+bord-.4, y0, y1+bord-.4, 0, h-1, PIERRE, 'uni', g=g, dt=-3), pave(x0, x1+1, y1+.4, y1+bord-.4, 0, h-1, PIERRE, 'uni', g=g, dt=-3)]; return L
+def eau_calme(im, eau, E, x0, y0):
+    """l'eau du bassin, immobile : celle de la pêche (`eau`, ses couleurs E), à l'ombre de la margelle à droite et de la vanne au fond, un filet clair le long de la pierre"""
+    a = np.array(im)[..., :3]; m = np.zeros(a.shape[:2], bool)
+    for c in ONDE: m |= (a == np.array(c[:3])).all(-1)
+    m[:, x0+eau.width:] = False; px = im.load(); seul = m & ~np.roll(m, 1, 1) & ~np.roll(m, -1, 1); m &= ~seul; [px.__setitem__((int(x), int(y)), (0, 0, 0, 255)) for y, x in np.argwhere(seul)]; q = eau.load(); T = [c[:3] for c in E]
+    for y, x in np.argwhere(m):
+        if not (0 <= x-x0 < eau.width and 0 <= y-y0 < eau.height): continue
+        k = T.index(q[int(x-x0), int(y-y0)][:3]); d = eau.width-1-(x-x0); ombre = d < 5+(math.sin(y*.21)+math.sin(y*.09) > .5) or y-y0 < 7+(x % 7 > 3); px[int(x), int(y)] = E[max(0, min(k, 2)-1) if ombre else k]
+        if not m[y+1, x] and x % 9 < 6: px[int(x), int(y)] = E[3]
+def table(x0, x1, y, p=20, H=13):
+    """une table de travail solide"""
+    g = groupe(); c = y-p; return [pave(x0, x1, c, y, H-3, H, CHENE, lame=5, g=g), pave(x0+3, x1-3, y-4, y-2, H-6, H-3, FONCE, g=g, dt=1)]+[pave(q, q+4, e, e+4, 0, H-3, CHENE, axe='z', g=g) for q in (x0+2, x1-6) for e in (c+1, y-5)]
+def pendoir(x, y, l=25):
+    """la barre où pend le mouton livré : deux montants, une traverse ; les gigots se posent par-dessus (`GIGOT_PENDU`)"""
+    g = groupe(); return [pave(x+a-2, x+a+2, y-6, y-2, 0, 31, FONCE, axe='z', g=g, dt=1) for a in (-l, l)]+[pave(x+a-3, x+a+3, y-11, y+2, 0, 3, FONCE, g=g, dt=1) for a in (-l, l)]+[pave(x-l-4, x+l+4, y-6.6, y-1.4, 29, 33, FONCE, g=g, dt=1)]
 def petrin(x, y, l=62):
     """le pétrin : une auge de bois qui s'évase, sur deux pieds ; la pâte se peint dedans (`pate`)"""
     g = groupe(); c = y-10; p = .3; return [pave(x+a-2, x+a+2, y-16+e, y-13+e, 0, 7, FONCE, axe='z', g=g, dt=1) for a in (-l/2+8, l/2-8) for e in (0, 11)]+[pave(x-l/2+7, x+l/2-7, y-5, y-3, 2, 4, FONCE, g=g, dt=1)]+[taille([(1, 0, -p, x+l/2-3-6*p), (-1, 0, -p, -x+l/2-3-6*p), (0, 1, -p, c+6-6*p), (0, -1, -p, -c+6-6*p), (0, 0, 1, 15), (0, 0, -1, -6)], CHENE, 'bois', g, lame=5), pave(x-l/2+2, x+l/2-2, c-6.6, c+6.8, 14.4, 15.2, CHENE, 'uni', g=g, dt=-3)]
@@ -204,6 +221,10 @@ def grille(rangs, T):
     return {(i-len(rangs[0])//2, j-len(rangs)+1): N if c == 'k' else T[c] for j, l in enumerate(rangs) for i, c in enumerate(l) if c != '.'}
 GIGOT = grille(('.......kkkkkk..', '.kk..kkvwwxxwkk', 'kggkkuvvwwxxwwk', 'kfgggkuvvwwwwvk', '.kkfgkuuvvwwvvk', '..kkkkuuuvvvvuk', '......kkuuuukk.', '........kkkk...'), dict(zip('uvwx', VIANDE[1:]), f=PATE[1], g=PATE[4]))
 EPIS = grille(('..kk.kk.kk..', '.kgfkhgkhgk.', '.khgfghfhhk.', 'kgfhgfghfghk', 'kfghfghgfhgk', '.kfgfghfgfk.', '..kkegfefk..', '...kqrrsk...', '..kefgefgk..', '.kdefgefgfk.', '.kkkkkkkkkk.'), dict(zip('defgh', BLE), q=CUIR[1], r=CUIR[2], s=CUIR[4]))      # une petite gerbe, sur la table
+SEAU = grille(('...kkkkkkkk...', '..kedddddeek..', '.kcqqqqqqqqck.', '.kbqrrrssrqbk.', '.kccqrrrrqcdk.', '.kbccddddddck.', '.khhiijjjjiik.', '..kbcdcdedck..', '..kbcdcdedck..', '..kbbdcdedck..', '..khhijjjiik..', '...kbcddeck...', '...kkkkkkkk...'), dict(zip('abcde', CHENE), q=ONDE[0], r=ONDE[1], s=ONDE[3], h=FORGE[1], i=FORGE[2], j=FORGE[3]))      # un seau d'eau cerclé de fer
+GIGOT_PENDU = grille(('....kk....', '....kk....', '...kggk...', '..kggfgk..', '...kgfk...', '...kgfk...', '..kkvwkk..', '.kuvwwxwk.', '.kuvwxxwk.', 'kuuvwxxwvk', 'kuuvwwxwvk', 'kuuvvwwwvk', 'kuuuvvvvuk', '.kuuuuuuk.', '..kkkkkk..'), dict(zip('uvwx', VIANDE[1:]), f=PATE[1], g=PATE[4]))
+SAC = grille(('.....kkkkkkkkkk.....', '...kkgggggggggfkk...', '..kefggggggggggfek..', '.kdeeffgggggffeeedk.', '.kcddeeeffffeeeeddk.', '.kbccdddeeeeeddddck.', '..kkbccccddddddckk..', '...kbkkkkkkkkkkck...', '..kbbccdccddcddcck..', '..kbbcdccddeccddck..', '.kbbccdccdeecddcdck.', '.kbbcddccdeecddecdk.', '.kabccdccddeccdecdk.', 'kabbccdbccdecbcddcdk', 'kabbcccbccddcbcdddck', 'kabbbccbbcddcbccddck', 'kaabbbccbccccbbcccbk', 'kaaabbbbbbccccbbccbk', '.kaaabbbbbbbcccbbbk.', '..kkaaaaabbbbbbbkk..', '....kkkkkkkkkkkk....'), dict(zip('abcde', TOILE), f=FARINE[2], g=FARINE[4]))      # un sac de farine ouvert, le bord retroussé
+SAC_NOUE = grille(('.....kk..kk.....', '....kedkkedk....', '....kddeeddk....', '.....kcddck.....', '....kkqrrskk....', '...kcccdcddck...', '..kbccdcdeddck..', '.kbccdccdeeddck.', '.kbcddcddeeedck.', 'kabccdcddeeeddck', 'kabcccdcddeeddck', 'kabbccdccdddddck', 'kaabbccccdddddck', 'kaabbbccccddccbk', 'kaaabbbbcccccbbk', '.kaaabbbbbbbbbk.', '..kkkkkkkkkkkk..'), dict(zip('abcde', TOILE), q=CUIR[1], r=CUIR[2], s=CUIR[4]))
 def pate(w, h, g=0, viande=0, T=None, moulu=0):
     """un pâton posé, compté depuis le milieu de son pied : {(x, y): couleur} ; lisse et rond, ou étalé si w grandit ; g : ses bosses ; viande : des morceaux de mouton dedans ; T : d'une autre matière (un tas de grain, dont une part `moulu` est déjà en farine)"""
     r = random.Random(g); b = [r.uniform(-1, 1) for _ in range(4)]; S = {}; a = w/2
@@ -238,8 +259,8 @@ if __name__ == '__main__':
     K = 4; e = lambda s, p: etabli(-26*s, 0, s, p)+sum(etau(-26*s, 0, s), []); C = (('le coffre', coffre(0, 0)), ('ouvert', coffre(0, 0, 1)), ('le comptoir', comptoir(-37, 37, 0)), ("l'établi : le bois", e(1, 1)), ('la pierre', e(1, 2)), ('le fer', e(-1, 3)),
         ('la forge', forge(0, 2)), ("l'enclume", enclume(0, 0)), ('le soufflet', ombre_soufflet(23, 0)+[pave(0, 1, -2, -1, 0, 1, FONCE)]), ('la meule', meule(0, 0)), ('le chevalet', chevalet(0, 0)), ('les outils au mur', panneau(-20, 20, -8, 8, 30)), ('le tonneau', tonneau(0, 0)), ('le bac de trempe', bac(0, 0)), ('les manches', tonneau(0, 0, 'manches')), ('la pierre', caisse(0, 0, 'pierre')), ('le fer', caisse(0, 0, 'fer')),
         ('le bois', buches(0, 0)), ('les planches', planches(-13, 0)), ("l'étagère", etagere(-18, 18, -8, 14)), ('la lanterne', lanterne(0, 0, 8)), ('le tabouret', tabouret(0, 0)), ('la fenêtre', fenetre(0, 0, 8)),
-        ('le four à pain', four(0, 0)), ('le pétrin', petrin(0, 0, 66)), ('la vanne', vanne(-15, 15, 0)))
+        ('le four à pain', four(0, 0)), ('le pétrin', petrin(0, 0, 66)), ('la vanne', vanne(-15, 15, 0)), ('la table', table(-30, 30, 0)), ('le pendoir', pendoir(0, 0)))
     def main(im, x, y, o): [im.putpixel((x+i, y+j), c) for (i, j), c in o.items()]
     l, h = 84, 106; W = Image.new('RGBA', (l*6, h*-(-len(C)//6)), gam('8f6743')[0])
-    for k, (mot, L) in enumerate(C): im = rends(L, (l, h, l//2, 90)); mot == 'le soufflet' and soufflet(im, l//2+23, 90); mot == 'la forge' and braises(im, l//2-20, l//2+19, 90+2-26+8-14, 90+2-4-15); mot == 'le four à pain' and bouche(im, l//2, 79); mot == 'le pétrin' and main(im, l//2, 70, pate(52, 12, 4)); W.alpha_composite(im, (k % 6*l, k//6*h))
+    for k, (mot, L) in enumerate(C): im = rends(L, (l, h, l//2, 90)); mot == 'le soufflet' and soufflet(im, l//2+23, 90); mot == 'la forge' and braises(im, l//2-20, l//2+19, 90+2-26+8-14, 90+2-4-15); mot == 'le four à pain' and bouche(im, l//2, 79); mot == 'le pendoir' and [main(im, l//2+a, 67, GIGOT_PENDU) for a in (-13, 0, 13)]; mot == 'le pétrin' and main(im, l//2, 70, pate(52, 12, 4)); W.alpha_composite(im, (k % 6*l, k//6*h))
     W = W.resize((W.width*K, W.height*K), 0); ecrit(W, [(k % 6*l+l//2, k//6*h+95, mot, 24) for k, (mot, _) in enumerate(C)], K); W.convert('RGB').save(sys.argv[1] if len(sys.argv) > 1 else os.path.join(R_.A.D, 'meubles.png'))

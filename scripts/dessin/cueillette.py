@@ -1,4 +1,4 @@
-"""La cueillette : une grosse touffe de sauge en fleurs ; une main la tient, la serpe tire dessus pour rien, plusieurs fois, tout pareil ; et d'un coup, boum, tout le bouquet vient dans la main (le rythme demandé par l'utilisateur).
+"""La cueillette : une grosse touffe d'herbes qui se mangent, en fleur (l'ail des ours, blanc ; le fenouil, jaune) ; une main la tient, la serpe tire dessus pour rien, plusieurs fois, tout pareil ; et d'un coup, boum, tout le bouquet vient dans la main (le rythme demandé par l'utilisateur).
 Ce qui se cueille est en fleur. Repousse en trois images : coupée, des feuilles sans fleurs (on ne cueille pas), en fleur.
 Comme pour la faux : chaque feuille et chaque épi est une courbe recalculée ; le corps est une image qui existe déjà, déplacée de quelques pixels et tournée.
 python3 cueillette.py -> cueillette.gif ; `cycle` -> cueillette.png"""
@@ -8,13 +8,16 @@ import numpy as np
 from PIL import Image, ImageDraw
 import arbres as A, bucheron as B, moisson as M, outils as O, rochers as R_
 from arbres import N, gam, hx
-FEUILLE = gam('16342c 285a44 44805c 74aa74 b4d49c'); FLEUR = gam('3c1c74 6434ac 9458dc c896f8 f0dcff'); TIGE = gam('24462c 4c7c44')
+TIGE = gam('2c5c20 5a9a34'); CREUX = hx('16301a')
+# feuille : cinq verts frais ; fleur : quatre tons et le cœur ; large, long, combien : les feuilles ; pied : le bas des tiges, blanc comme un légume
+PLANTES = {'ail': dict(nom="l'ail des ours", feuille=gam('1c4a1e 357a28 5cac38 94d454 d0f090'), fleur=gam('5c8c50 b8ccc0 e8f0ec ffffff f0c830'), W=6.5),
+           'fenouil': dict(nom='le fenouil', feuille=gam('2c4c18 4c7a20 7aaa30 aed44c dcf084'), fleur=gam('b07808 e8b018 ffdc38 fff8b0'), W=3.2)}
 
 # ─── la plante ───
 def courbe(x, y, a0, a1, L):
     """une tige : de l'angle a0 (0 : droit en l'air, plus : vers la droite) à l'angle a1"""
     n = 2*L; c = np.radians(a0+(a1-a0)*(np.linspace(0, 1, n+1)**1.3)); return x+np.concatenate([[0], np.cumsum(np.sin(c[:-1]))/2]), y-np.concatenate([[0], np.cumsum(np.cos(c[:-1]))/2]), c
-def feuille(S, x, y, a0, a1, L, W, sombre=0):
+def feuille(S, x, y, a0, a1, L, W, T, sombre=0):
     """une feuille large : la nervure claire, un côté à la lumière (en haut à droite), l'autre à l'ombre, un bord foncé qui la détache des autres"""
     X, Y, c = courbe(x, y, a0, a1, L); n = len(X)-1; F = {}
     for i in range(math.floor(X.min()-W), math.ceil(X.max()+W)+1):
@@ -26,57 +29,86 @@ def feuille(S, x, y, a0, a1, L, W, sombre=0):
             clair = v*(math.cos(c[k])-math.sin(c[k])) > 0      # de quel côté tombe la lumière
             q = 3 if abs(v) < .5 and .1 < t < .85 else (2 if clair else 1)+(1 if clair and t > .55 and abs(v) < w-.8 else 0)
             if abs(v) > w-.75 and W > 3: q = max(0, q-1)
-            F[i, j] = FEUILLE[max(0, min(4, q-sombre))]
+            F[i, j] = T[max(0, min(4, q-sombre))]
     S.update(F)
-def epi(S, x, y, a0, a1, L, l, g):
-    """une tige et son épi de fleurs : des clochettes de chaque côté, serrées en bas, fermées à la pointe"""
-    X, Y, c = courbe(x, y, a0, a1, L); n = len(X)-1; r = random.Random(g)
-    for k in range(n+1): S[round(X[k]), round(Y[k])] = TIGE[1 if k % 5 else 0]
-    for q in range(l):
-        k = n-2*q; t = 1-q/l; w = 0 if q < 2 else 1 if q < 5 else 2; ux, uy = math.cos(c[k]), math.sin(c[k])
-        for v in range(-w, w+1):
-            p = round(X[k]+ux*v), round(Y[k]+uy*v)
-            if abs(v) == 2 and q % 3 == 2: continue      # les creux entre les étages
-            S[p] = FLEUR[0 if q % 3 == 2 and v <= 0 else 1 if v < 0 else 2 if v == 0 else 3]
-        if q % 3 == 0 and w: S[round(X[k]+ux*w), round(Y[k]+uy*w)] = FLEUR[4 if q % 2 == 0 else 3]
-def graine(g):
-    """la forme d'une touffe : ses feuilles (l'ordre du fond vers l'avant) et ses épis"""
-    r = random.Random(g*7+1); u = lambda a: r.uniform(-a, a)
-    F = [(u(1), -62+u(6), -96+u(8), 13, 6, 1), (u(1), 60+u(6), 94+u(8), 13, 6, 1), (-1, -30+u(5), -52+u(8), 15, 6, 1), (1, 32+u(5), 56+u(8), 15, 6, 1), (0, u(6), u(10), 14, 6, 1)]
-    D = [(-2, -48+u(5), -88+u(8), 14, 7, 0), (2, 46+u(5), 86+u(8), 14, 7, 0), (-1, -18+u(5), -40+u(8), 12, 6, 0), (1, 20+u(5), 46+u(8), 12, 6, 0), (-3, -76+u(5), -112+u(6), 11, 6, 0), (3, 78+u(5), 114+u(6), 11, 6, 0), (0, u(5), 8+u(10), 9, 6, 0)]
-    E = [(0, u(5), 3+u(7), 28+r.randint(-1, 1), 14), (-1, -13+u(4), -22+u(6), 25+r.randint(-2, 2), 12), (1, 14+u(4), 24+u(6), 25+r.randint(-2, 2), 12), (-2, -27+u(4), -44+u(6), 22+r.randint(-2, 2), 10), (2, 28+u(4), 45+u(6), 22+r.randint(-2, 2), 10)]; return F, D, E
+def fleur(S, x, y, a0, a1, L, e, g, petit=0):
+    """une tige et sa fleur : un bouquet d'étoiles blanches au cœur jaune (l'ail), des pompons jaunes au bout de leurs rayons (le fenouil) ; un creux sombre la détache des autres"""
+    X, Y, c = courbe(x, y, a0, a1, L); T = PLANTES[e]['fleur']; F = {}; a, b, t = X[-1], Y[-1], c[-1]*.6; u, v = math.cos(t), math.sin(t)
+    for k in range(len(X)): S[round(X[k]), round(Y[k])] = TIGE[1 if k % 6 else 0]
+    ici = lambda i, h: (round(a+u*i+v*h), round(b+v*i-u*h))
+    if e == 'ail':
+        u, v = 1, 0; E = ((-2, 0), (2, 0), (0, 3)) if petit else ((-2, 0), (2, 0), (-4, 3), (0, 3), (4, 3), (-2, 6), (2, 6))      # rangées comme des alvéoles
+        for i, h in E:      # derrière, un fond vert pâle qui les rassemble
+            for q in (-1, 0, 1):
+                for w in (-1, 0, 1): p = ici(i, h); F.setdefault((p[0]+q, p[1]+w), T[0])
+        for i, h in E:
+            p = ici(i, h); clair = i-(3-h)*.6 > -2.5
+            for q, w in ((-1, 0), (0, 1), (0, -1), (1, 0)): F[p[0]+q, p[1]+w] = T[3 if clair and (q, w) in ((0, -1), (1, 0)) else 2 if clair else 1 if (q, w) in ((-1, 0), (0, 1)) else 2]
+            F[p] = T[4]
+    else:
+        R_1 = ((-4, 4), (0, 5), (4, 4)) if petit else ((-6, 4), (-3, 6), (0, 6), (3, 6), (6, 4)); R_2 = ((-2, 3), (2, 3)) if petit else ((-4, 3), (0, 3), (4, 3))
+        for i, h in R_1+R_2:
+            for k in range(2*h): S[ici(i*k/(2*h), h*k/(2*h))] = TIGE[1]
+        for n, (i, h) in enumerate(R_2+R_1):
+            fond = n < len(R_2); p = ici(i, h)
+            for q, w, k in ((-1, 0, 0), (0, 0, 1), (1, 0, 1), (-1, -1, 1), (0, -1, 2), (1, -1, 2), (0, -2, 2 if i < 0 else 3)): F[p[0]+q, p[1]+w] = T[max(0, k-1) if fond else k]
+    for p in F:
+        for w in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            w = p[0]+w[0], p[1]+w[1]
+            if w not in F and w in S: S[w] = CREUX
+    S.update(F)
+def bulbe(S, k=1., x=0, y=0):
+    """le pied du fenouil : un bulbe blanc, ses côtes vertes ; c'est un légume, ça se voit"""
+    T = gam('6c8c4c a8c488 dce8c0 f8fce8'); l, h = 5*k, 4*k
+    for i in range(-6, 7):
+        for j in range(-9, 2):
+            if (i/l)**2+((j+h-1)/h)**2 <= 1: S[x+i, y+j] = T[0 if i in (-3, 0) and j < 0 or j >= 1 else 1 if i < -l*.45 else 3 if i > l*.2 and j < -1 else 2]
+def graine(g, e):
+    """la forme d'une touffe : ses feuilles (l'ordre du fond vers l'avant) et ses fleurs"""
+    r = random.Random(g*7+1); u = lambda a: r.uniform(-a, a); W = PLANTES[e]['W']
+    if e == 'ail':      # de grandes feuilles larges et tendres, qui montent puis retombent
+        F = [(-1, -34+u(4), -70+u(8), 19, W, 1), (1, 36+u(4), 72+u(8), 19, W, 1), (0, -12+u(4), -30+u(6), 19, W, 1), (0, 14+u(4), 32+u(6), 19, W, 1)]
+        D = [(-2, -56+u(4), -104+u(8), 15, W, 0), (2, 56+u(4), 104+u(8), 15, W, 0), (-1, -24+u(4), -62+u(8), 15, W, 0), (1, 26+u(4), 64+u(8), 15, W, 0), (0, u(4), 10+u(8), 12, W, 0)]
+        E = [(-1, -22+u(3), -34+u(4), 22+r.randint(-1, 1), 1), (1, 23+u(3), 35+u(4), 21+r.randint(-1, 1), 1), (0, u(3), 3+u(5), 26+r.randint(-1, 1), 0)]
+    else:      # un plumet de fils fins
+        F = [(u(2), s*a+u(4), s*(a+24)+u(8), 19-a//12, W, 1) for a in (62, 44, 26, 9) for s in (-1, 1)]
+        D = [(u(2), s*a+u(4), s*(a+30)+u(8), 15-a//16, W, 0) for a in (70, 52, 34, 17) for s in (-1, 1)]
+        E = [(-1, -24+u(3), -36+u(4), 22+r.randint(-1, 1), 1), (1, 25+u(3), 37+u(4), 21+r.randint(-1, 1), 1), (0, u(3), 3+u(4), 25+r.randint(-1, 1), 0)]
+    return F, D, E
 @functools.lru_cache(None)
-def touffe(etat='fleur', plie=0, g=0, serre=1.):
-    """la touffe : {(x, y): couleur}, (0, 0) = son pied. plie : où elle penche (degrés) ; serre : moins de 1, les tiges rassemblées dans une main"""
-    F, D, E = graine(g); S = {}; k = 1 if etat == 'fleur' else .62; pl = lambda a0, a1: (a0*serre+plie*.4, a1*serre+plie)
-    for x, a0, a1, L, W, s in F: feuille(S, x*serre, -1, *pl(a0, a1), round(L*k), W*(1 if k == 1 else .8), s)
+def touffe(etat='fleur', plie=0, g=0, e='ail'):
+    """la touffe : {(x, y): couleur}, (0, 0) = son pied. plie : où elle penche (degrés)"""
+    F, D, E = graine(g, e); S = {}; k = 1 if etat == 'fleur' else .62; T = PLANTES[e]['feuille']; pl = lambda a0, a1: (a0+plie*.4, a1+plie); large = lambda W: W*(1 if k == 1 else .8 if W > 4 else 1)
+    for x, a0, a1, L, W, q in F: feuille(S, x, -1, *pl(a0, a1), round(L*k), large(W), T, q)
     if etat == 'fleur':
-        for i, (x, a0, a1, L, l) in enumerate(sorted(E, key=lambda e: -abs(e[2]))): epi(S, x*serre, -2, *pl(a0, a1*.9), L, l, g*10+i)
-    for x, a0, a1, L, W, s in D: feuille(S, x*serre, 0, *pl(a0, a1), round(L*k), W*(1 if k == 1 else .8), s)
+        for i, (x, a0, a1, L, petit) in enumerate(E): fleur(S, x, -2, *pl(a0, a1*.9), L, e, g*10+i, petit)
+    for x, a0, a1, L, W, q in D: feuille(S, x, 0 if e == 'ail' else -3, *pl(a0, a1), round(L*k), large(W), T, q)
+    if e == 'fenouil': bulbe(S, k**.5)
     return S
-def coupee(im, x, y):
+def coupee(im, x, y, e='ail'):
     """ce qui reste : des bouts de tiges, sans contour noir, on marche dessus"""
     px = im.load()
     for i, j, h, d in ((-5, 0, 2, -1), (-2, -2, 3, 0), (1, 1, 2, 0), (4, -1, 3, 1), (-3, 3, 2, 0), (6, 2, 2, 0)):
         px[x+i-1, y+j+1] = px[x+i, y+j+1] = px[x+i+1, y+j+1] = hx('1c3a1c')
         for z in range(h+1): X = x+i+(d if z > 1 else 0); px[X, y+j-z] = hx('c8e0a0') if z == h else TIGE[1]; px[X-1, y+j-z] = TIGE[0]
-    for i, j in ((-9, 2), (9, 0), (2, 5)): px[x+i, y+j] = FEUILLE[2]; px[x+i+1, y+j] = FEUILLE[3]
+    for i, j in ((-9, 2), (9, 0), (2, 5)): px[x+i, y+j] = PLANTES[e]['feuille'][2]; px[x+i+1, y+j] = PLANTES[e]['feuille'][3]
 def dessine(im, x, y, P): M.rang(im, [(x, y, P)])
 @functools.lru_cache(None)
-def bouquet(penche=0, g=0):
+def bouquet(penche=0, g=0, e='ail'):
     """ce qu'on a en main : (0, 0) = la main ; les tiges coupées dessous, quelques feuilles, les fleurs au-dessus"""
-    F, D, E = graine(g); S = {}; r = random.Random(g+3)
-    for k, a in enumerate((-16, -7, 2, 10, 18)):
+    F, D, E = graine(g, e); S = {}; f, W = PLANTES[e]['feuille'], PLANTES[e]['W']
+    for k, a in enumerate((-16, -7, 2, 10, 18) if e == 'ail' else (-8, 0, 8)):
         X, Y, _ = courbe(0, 0, 180+penche*.8+a, 180+penche*.8+a*1.2, 6+k % 2)
         for u, v in zip(X, Y): S[round(u), round(v)] = TIGE[k % 2]
-        S[round(X[-1]), round(Y[-1])] = hx('c8e0a0')
-    for a0, a1, L, q in ((-40, -74, 10, 1), (42, 76, 10, 1), (-14, -26, 12, 1), (16, 30, 12, 1)): feuille(S, 0, -1, a0+penche, a1+penche*1.2, L, 5, q)
-    for i, (x, a0, a1, L, l) in enumerate(sorted(E, key=lambda e: -abs(e[2]))): epi(S, x*.4, -1, a0*.6+penche, a1*.7+penche*1.15, L-4, l, g*10+i)
-    for a0, a1, L in ((-30, -58, 9), (28, 60, 9), (2, 6, 8)): feuille(S, 0, 0, a0+penche, a1+penche*1.2, L, 5, 0)
+        S[round(X[-1]), round(Y[-1])] = hx('e4f4c0')
+    if e == 'fenouil': bulbe(S, 1., round(-math.sin(math.radians(penche))*7), 11)      # le bulbe vient avec
+    for a0, a1, L, q in ((-40, -74, 10, 1), (42, 76, 10, 1), (-14, -26, 12, 1), (16, 30, 12, 1)): feuille(S, 0, -1, a0+penche, a1+penche*1.2, L, W*.85, f, q)
+    for i, (x, a0, a1, L, petit) in enumerate(E): fleur(S, x*.4, -1, a0*.75+penche, a1*.85+penche*1.15, L-5, e, g*10+i, 1)
+    for a0, a1, L in ((-30, -58, 9), (28, 60, 9), (2, 6, 8)): feuille(S, 0, 0, a0+penche, a1+penche*1.2, L, W*.85, f, 0)
     return S
 
 # ─── le geste : une main tient la touffe, l'autre tire la serpe vers soi ───
-PAS = 23      # de l'herboriste à la touffe
+PAS = 24      # de l'herboriste à la touffe
 # (la vue du corps, son pas, son avancée, la main qui coupe : x, hauteur, angle de la serpe (moins : tournée de l'autre côté) ; la main qui tient : x, hauteur)
 POSES = {'repos': ('E', None, 0, (8, 11, 112.5), (4, 9)), 'approche': ('E', 4, 2, (9, 13, 67.5), (14, 10)), 'leve': ('E', 4, 3, (10, 18, 22.5), (15, 10)), 'accroche': ('E', 4, 4, (11, 8, 90), (16, 12)), 'tire': ('E', 4, 2, (8, 9, 90), (16, 12)), 'lache': ('E', None, 0, (7, 11, 90), (12, 10)),
          'haut': ('SE', 4, 1, (10, 21, 0), (16, 10)), 'plante': ('E', 4, 5, (12, 8, 90), (15, 12)), 'force': ('E', 4, 1, (9, 9, 90), (16, 12)), 'force2': ('E', 4, 0, (9, 9, 90), (17, 12)), 'boum': ('SE', 0, -4, (4, 8, 112.5), (15, 18)), 'montre': ('SE', None, -3, (-9, 9, -135), (13, 18)), 'range': ('E', None, -1, (8, 11, 112.5), (6, 11))}
@@ -90,34 +122,34 @@ def pose(t, n):
     q, i = divmod(t-DEBUT, len(COUP))
     if q < n-1: return COUP[i], q, i
     i = t-DEBUT-len(COUP)*(n-1); return (DERNIER[i] if i < len(DERNIER) else 'repos'), n-1, i
-def brin(im, x, y, k):
+def brin(im, x, y, k, e):
     """une feuille ou deux pétales, sans contour : ils tombent et restent"""
-    px = im.load(); x, y = round(x), round(y); T = (FLEUR[2], FLEUR[3]) if k % 3 else (FEUILLE[2], FEUILLE[3]); px[x, y] = T[0]; px[x+1, y] = T[1]
+    px = im.load(); x, y = round(x), round(y); f, v = PLANTES[e]['fleur'], PLANTES[e]['feuille']; T = (f[1], f[3 if e == 'ail' else 2]) if k % 3 else (v[2], v[3]); px[x, y] = T[0]; px[x+1, y] = T[1]
     if k % 3 == 0: px[x+1, y+1] = T[0]
-def vole(im, x, y, sol, s, t, n, force, g):
+def vole(im, x, y, sol, s, t, n, force, g, plante):
     r = random.Random(g)
     for k in range(n):
         u, v, w = r.uniform(-1.1, 1.1), r.uniform(-.3, .8), force*r.uniform(.5, 1.1); e = t-k % 3; bas = sol+v*8
         if e < 0: continue
-        fin = (w+math.sqrt(w*w+.44*max(0, bas-y)))/.22; e = min(e, fin); brin(im, x+u*e+(math.sin(e*.7+k) if e < fin else 0), y-w*e+.11*e*e if e < fin else bas, k)
+        fin = (w+math.sqrt(w*w+.44*max(0, bas-y)))/.22; e = min(e, fin); brin(im, x+u*e+(math.sin(e*.7+k) if e < fin else 0), y-w*e+.11*e*e if e < fin else bas, k, plante)
 def lui(im, x, y, s, nom, qui, devant=None, bras=True):
     """le corps, la touffe (devant : ce qu'on dessine entre le corps et les mains), la serpe et les deux mains"""
     vue, pas, d, (sx, sz, an), (hx_, hz) = POSES[nom]; vue = vue if s > 0 else MIROIR[vue]; X = x+s*d; me, ou, id_ = qui; im.alpha_composite(A.ombre(), (X-9, y-2)); im.alpha_composite(B.corps(me, ou, vue, pas, qui=id_), (X-(16 if s > 0 else 15), y-36)); P = O.main_de(me, ou, 0, id_)
     def main(u, z): px = im.load(); [px.__setitem__((X+s*u-1+i, y-z-1+j), c) for (i, j), c in O.dessin_main(P).items()]
     if devant: devant(X+s*hx_, y-hz)
-    main(hx_, hz); dessine(im, X+s*sx-1, y-sz-1, O.dessin('serpe', 3, s if an >= 0 else -s, abs(an))); main(sx, sz)
-def etape(im, x, y, s, t, n, qui, g=0):
+    main(hx_, hz); px = im.load(); [px.__setitem__((X+s*sx-1+i, y-sz-1+j), c) for (i, j), c in O.dessin('serpe', 3, s if an >= 0 else -s, abs(an)).items()]; main(sx, sz)
+def etape(im, x, y, s, t, n, qui, g=0, p='ail'):
     """(x, y) : le pied de la touffe ; s : de quel côté regarde l'herboriste"""
     nom, q, i = pose(t, n); der = q == n-1; cou = lambda X, Y: None; hy = x-s*PAS
     if der and i >= BOUM:
-        e = i-BOUM; coupee(im, x, y)
-        if i < len(DERNIER)-2: cou = lambda X, Y: dessine(im, X, Y, bouquet(s*(34, 6, -4)[e] if e < 3 else s*(12 if e < 5 else 16), g))
-        lui(im, hy, y, s, nom, qui, cou); vole(im, x, y-14, y+3, s, e, 16, 2.1, 5)
+        e = i-BOUM; coupee(im, x, y, p)
+        if i < len(DERNIER)-2: cou = lambda X, Y: dessine(im, X, Y, bouquet(s*(34, 6, -4)[e] if e < 3 else s*(12 if e < 5 else 16), g, p))
+        lui(im, hy, y, s, nom, qui, cou); vole(im, x, y-14, y+3, s, e, 16, 2.1, 5, p)
     else:
         if der: plie = {CHOC: 10}.get(i, (-15 if i % 2 else -19) if i > CHOC else 0)
         else: plie = PLI.get(i-IMPACT, 0) if q >= 0 else 0
-        M.ombre(im, x, y+1, 14); dessine(im, x, y, touffe('fleur', s*plie, g)); lui(im, hy, y, s, nom, qui)
-    for c in range(n-1): vole(im, x, y-15, y+3, s, t-(DEBUT+len(COUP)*c+IMPACT+1), 2, 1.3, c+11)
+        M.ombre(im, x, y+1, 14); dessine(im, x, y, touffe('fleur', s*plie, g, p)); lui(im, hy, y, s, nom, qui)
+    for c in range(n-1): vole(im, x, y-15, y+3, s, t-(DEBUT+len(COUP)*c+IMPACT+1), 2, 1.3, c+11, p)
 
 # ─── le sous-bois : rien de tout ça ne se cueille, on marche dedans, donc pas de contour noir ───
 MOUSSE = gam('1c3f18 255520 2e6a22 3c7e2a'); HUMUS = gam('33291a 44351f 584527 7a5c30'); FOUGERE = gam('1f4a1c 2f6c26 4a9234 78b84c')
@@ -159,11 +191,11 @@ def champignon(im, x, y, k):
 @functools.lru_cache(None)
 def pierre(g, l): return R_.rocher([R_.bloc(-l*.2, 0, l*1.15, l*.8, l*.7, g), R_.bloc(l*.6, 2, l*.6, l*.55, l*.4, g+5)], g, mousse=.8, taille=(48, 40, 24, 32))
 def arbre(im, code, x, y): im.alpha_composite(A.quel(code), (max(0, x-A.CX), max(0, y-A.SOL)), (max(0, A.CX-x), max(0, A.SOL-y), 400, 400))
-CUEILLE = {(214, 116): (1, 4, ('herboriste', 'port', 'griselidis_racine'), 0), (118, 164): (-1, 5, ('herboriste', 'port', 'tugdual_serpolet'), 1)}; IMAGE = 18
+CUEILLE = {(214, 116): (1, 4, ('herboriste', 'port', 'griselidis_racine'), 0, 'ail'), (118, 164): (-1, 5, ('herboriste', 'port', 'tugdual_serpolet'), 1, 'fenouil')}; IMAGE = 18
 def film(Z=3):
     """une clairière de la forêt du nord : des touffes en fleur, d'autres qui repoussent"""
     w, h, m = 320, 210, 130; P = lambda x, y: (m+x, m+y); AR = [('2A', 24, 74), ('4C', 62, 62), ('2B', 104, 56), ('2E', 142, 50), ('4B', 190, 58), ('2A', 238, 56), ('2C', 288, 72), ('2B', 8, 150), ('2E', 306, 158), ('4E', 316, 112)]
-    PL = {(76, 104): ('fleur', 2), (150, 100): ('jeune', 0), (268, 118): ('fleur', 1), (196, 178): ('fleur', 2), (52, 176): ('coupée', 0), (256, 172): ('jeune', 1)}; fin = duree(5)+4; occ = [*PL, *CUEILLE, *((X-v[0]*PAS, Y) for (X, Y), v in CUEILLE.items())]
+    PL = {(76, 104): ('fleur', 2, 'fenouil'), (150, 100): ('jeune', 0, 'ail'), (268, 118): ('fleur', 1, 'ail'), (196, 178): ('fleur', 2, 'ail'), (52, 176): ('coupée', 0, 'fenouil'), (256, 172): ('jeune', 1, 'fenouil')}; fin = duree(5)+4; occ = [*PL, *CUEILLE, *((X-v[0]*PAS, Y) for (X, Y), v in CUEILLE.items())]
     f = sol(w+2*m, h+2*m, [P(x, y) for _, x, y in AR]); r = random.Random(4); Q = []; pris = []
     def libre(x, y, d): return all(math.hypot(x-a, (y-b)*1.5) > d for a, b in occ) and all(math.hypot(x-a, (y-b)*1.5) > d*.72 for a, b in pris)
     for _ in range(900):
@@ -178,25 +210,26 @@ def film(Z=3):
         im = f.copy()
         for x, y in sorted([*PL, *CUEILLE, *((None, y) for y in bandes)], key=lambda p: p[1]):
             if x is None: im.alpha_composite(bandes[y]); continue
-            if (x, y) in PL: e, g = PL[x, y]; X, Y = P(x, y)
+            if (x, y) in PL: e, g, p = PL[x, y]; X, Y = P(x, y)
             else:
-                s, n, qui, g = CUEILLE[x, y]; X, Y = P(x, y)
-                if t < fin: etape(im, X, Y, s, t, n, qui, g); continue
-                e = ('coupée', 'jeune', 'fleur')[(t-fin)//IMAGE]; e != 'coupée' or coupee(im, X, Y)
-            if e == 'coupée': coupee(im, X, Y)
-            else: M.ombre(im, X, Y+1, 14 if e == 'fleur' else 10); dessine(im, X, Y, touffe(e, 0, g))
+                s, n, qui, g, p = CUEILLE[x, y]; X, Y = P(x, y)
+                if t < fin: etape(im, X, Y, s, t, n, qui, g, p); continue
+                e = ('coupée', 'jeune', 'fleur')[(t-fin)//IMAGE]
+            if e == 'coupée': coupee(im, X, Y, p)
+            else: M.ombre(im, X, Y+1, 14 if e == 'fleur' else 10); dessine(im, X, Y, touffe(e, 0, g, p))
             if (x, y) in CUEILLE: lui(im, X-s*PAS, Y, s, 'repos', qui)
         F.append(im.crop((m, m, m+w, m+h)).resize((w*Z, h*Z), 0))
     return F
 def cycle():
-    """la touffe, du premier coup au retour"""
-    K = 4; l, h, n = 110, 84, 4; d = DEBUT+len(COUP)*(n-1); noms = ('en fleur', 'des petits coups', 'il prend son élan', 'boum', 'tout le bouquet', 'coupée', 'sans fleurs', 'en fleur'); im = sol(l*4, h*2, [(-99, -99)], 9); T = []; qui = ('herboriste', 'port', 'griselidis_racine')
-    for k, nom in enumerate(noms):
-        o = Image.new('RGBA', (300, 260)); x, y = 150, 150
-        if k < 5: etape(o, x, y, 1, (0, DEBUT+IMPACT+2, d+5, d+BOUM, d+BOUM+7)[k], n, qui)
-        elif k == 5: coupee(o, x, y)
-        else: e = ('jeune', 'fleur')[k-6]; M.ombre(o, x, y+1, 14 if e == 'fleur' else 10); dessine(o, x, y, touffe(e))
-        a = x-66 if k < 5 else x-l//2; im.alpha_composite(o.crop((a, y-68, a+l, y-68+h)), (k % 4*l, k//4*h)); T.append((k % 4*l+l//2, k//4*h+2, nom, 24))
+    """les deux plantes, du premier coup au retour"""
+    K = 4; l, h, n = 100, 84, 4; d = DEBUT+len(COUP)*(n-1); im = sol(l*5, h*2, [(-99, -99)], 9); T = []; qui = ('herboriste', 'port', 'griselidis_racine')
+    for q, (lettre, p) in enumerate((('A', 'ail'), ('B', 'fenouil'))):
+        for k, nom in enumerate((f"{lettre} : {PLANTES[p]['nom']}", 'des petits coups', 'tout le bouquet', 'coupée', 'sans fleurs')):
+            o = Image.new('RGBA', (300, 260)); x, y = 150, 150
+            if k < 3: etape(o, x, y, 1, (0, DEBUT+IMPACT+2, d+BOUM+7)[k], n, qui, 0, p)
+            elif k == 3: coupee(o, x, y, p)
+            else: M.ombre(o, x, y+1, 10); dessine(o, x, y, touffe('jeune', 0, 0, p))
+            a = x-62 if k < 3 else x-l//2; im.alpha_composite(o.crop((a, y-68, a+l, y-68+h)), (k*l, q*h)); T.append((k*l+l//2, q*h+2, nom, 24))
     im = im.resize((im.width*K, im.height*K), 0); A.ecrit(im, T, K); im.convert('RGB').save(os.path.join(A.D, 'cueillette.png'))
 if __name__ == '__main__' and 'cycle' in sys.argv: cycle()
 if __name__ == '__main__' and len(sys.argv) == 1: O.gif('cueillette.gif', film(), 50, 18)
@@ -204,8 +237,3 @@ if __name__ == '__main__' and 'geste' in sys.argv:
     T = [int(q) for q in sys.argv[3].split(',')]; s = int(sys.argv[4]); w, h = 100, 72; W = A.herbe(w*4, h*((len(T)+3)//4))
     for k, t in enumerate(T): o = Image.new('RGBA', (240, 200)); etape(o, 120, 130, s, t, 4, ('herboriste', 'port', 'griselidis_racine')); a = 120-60 if s > 0 else 120-40; W.alpha_composite(o.crop((a, 70, a+w, 70+h)), (k % 4*w, k//4*h))
     W.resize((W.width*4, W.height*4), 0).convert('RGB').save(sys.argv[2])
-if __name__ == '__main__' and 'essai' in sys.argv:
-    im = A.herbe(300, 100)
-    for g in range(3): M.ombre(im, 30+g*44, 50, 13); dessine(im, 30+g*44, 50, touffe('fleur', 0, g))
-    M.ombre(im, 162, 50, 9); dessine(im, 162, 50, touffe('jeune', 0, 0)); coupee(im, 200, 50); dessine(im, 240, 50, touffe('fleur', 24, 0)); dessine(im, 280, 50, touffe('fleur', -20, 1)); dessine(im, 40, 82, bouquet(25)); dessine(im, 90, 82, bouquet(0))
-    im.alpha_composite(B.corps('herboriste', 'port', 'E', None), (110, 58)); im.resize((1500, 500), 0).convert('RGB').save(sys.argv[2])

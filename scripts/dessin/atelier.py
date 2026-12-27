@@ -1,4 +1,4 @@
-"""L'atelier de l'outilleur, modèle des autres : on y entre par la façade, c'est un autre endroit. La pièce et ses meubles sont en volume (`volumes.py`, `meubles.py`) ; quatre établis, un comptoir et son coffre près de la porte, la forge au fond. Aucun stock montré, pas d'animation pour la vente.
+"""L'atelier de l'outilleur, modèle des autres : on y entre par la façade, c'est un autre endroit. La pièce et ses meubles sont en volume (`volumes.py`, `meubles.py`) ; six établis au milieu ; au fond le feu, avec ce qui sert au feu autour ; près de la porte, les matières livrées d'un côté, de l'autre le comptoir et le coffre derrière. Rien n'est là pour remplir. Le décor ne bouge pas (les animations de repos viendront avec « rendre le monde vivant »). Aucun stock montré, pas d'animation pour la vente.
 Il fabrique toujours le même objet, l'outil à tout faire (`outils.py`, 'outil' : hache, pic et pointe), en bois, en pierre ou en fer ; c'est dans la main qu'il prend la forme du métier (l'épée du garde).
 Le geste : le manche dans l'étau, la tête posée dessus ; des petits coups de marteau qui l'enfoncent à peine, un grand élan, boum : elle descend d'un coup, la pointe du manche en sort, l'outil saute dans sa main, il le montre et le range (comme la cueillette). On voit toujours le manche entre l'étau et la tête.
 Rien n'est dessiné pour les gens : des images du corps qui existent, et le marteau de `outils.py`.
@@ -12,8 +12,8 @@ import arbres as A, bucheron as B, outils as O, rochers as R_, meubles as M
 from arbres import N, gam
 from volumes import solide, pave, taille, CHENE, FONCE, SOL, PIERRE, CREPI, FER, OR, VERT, CENDRE
 hx = lambda s: gam(s)[0]
-W_, H_ = 384, 288; FOND, HAUT, MUR = 74, 64, 8      # la pièce ; le pied du mur du fond ; sa hauteur ; l'épaisseur des autres murs, dont on ne voit que le dessus
-PORTE = (172, 212); FEU = (192, 104)
+W_, H_ = 432, 340; FOND, HAUT, MUR = 74, 64, 8      # la pièce ; le pied du mur du fond ; sa hauteur ; l'épaisseur des autres murs, dont on ne voit que le dessus
+PORTE = (196, 236); FEU = (216, 104)
 
 # ─── la pièce ───
 def sol_(X, Y):
@@ -24,47 +24,36 @@ def sol_(X, Y):
             for c, e in ((8, 27), (31, 50)):
                 y = Y-FOND; m = (y > c) & (y < e) & (X+y*.55 > x+a) & (X+y*.55 < x+a+11); d[m] = 3
     return d
-FENETRES = (78, 306)
+FENETRES = (68, 364)
 @functools.lru_cache(None)
 def piece():
     """toutes les formes de la pièce, avec leur pied au sol (ce qui passe devant ou derrière les gens)"""
     L = [pave(0, W_, FOND, H_+90, -5, 0, SOL, lame=8, long=66, g=1, dt=sol_, graine=4), pave(0, W_, FOND-9, FOND, 0, HAUT, CREPI, 'crepi', g=2, graine=7, dt=1), pave(0, W_, FOND-9, FOND+2, 0, 15, PIERRE, 'maconne', g=2, h=8, l=19, graine=11, ombre=1), pave(0, W_, FOND-30, FOND, HAUT, HAUT+3, FONCE, g=5, lame=9, sans_ombre=1)]
     def pose(y, q): [f.setdefault('pied', y) for f in q]; L.extend(q)
-    pose(0, M.poutres(0, W_, FOND, HAUT, (11, 112, 274, 373))); [pose(0, M.fenetre(x, FOND, 24)) for x in FENETRES]
+    pose(0, M.poutres(0, W_, FOND, HAUT, (11, 126, 306, 421))); [pose(0, M.fenetre(x, FOND, 24)) for x in FENETRES]
     # les murs coupés : leur dessus, et la porte en bas
     for a, b, c, e in ((0, MUR, FOND-8, H_+90), (W_-MUR, W_, FOND-8, H_+90), (0, PORTE[0], H_+HAUT-9, H_+90), (PORTE[1], W_, H_+HAUT-9, H_+90)): L.append(pave(a, b, c, e, HAUT-1, HAUT, FONCE, lame=5, g=5, pied=999, sans_ombre=1, axe='y' if b-a == MUR else 'x', dt=-1))
-    x, y = FEU; pose(y, M.forge(x, y)); pose(y+3, M.soufflet(x-52, y+1)); pose(y+32, M.enclume(x+1, y+32))
-    pose(y, M.sac(x-76, y-4)); pose(y, M.tonneau(x+47, y, 'eau')); pose(y+2, M.meule(x+77, y+2)); pose(0, M.panneau(x+37, x+74, FOND, 23, 43)); pose(0, M.etagere(x-72, x-37, FOND, 27)); pose(y, M.planches(17, FOND+16, 4, 42)); pose(y, M.tonneau(x+130, y-6, 'manches', 8, 17)); pose(0, M.etagere(330, 366, FOND, 25)); pose(y, M.caisse(355, y-6, 'fer', 24)); pose(0, M.lanterne(112, FOND+3, 30)); pose(0, M.lanterne(274, FOND+3, 30)); pose(y, M.balai(56, y-14))
+    # le feu : le soufflet entre dans la forge à gauche ; à droite, à un pas de qui se tient devant les braises, l'enclume, et le bac de trempe contre le mur ; ses outils au-dessus
+    x, y = FEU; pose(y, M.forge(x, y)); pose(y-2, M.ombre_soufflet(x-33, y-2)); pose(y-6, M.bac(x+54, y-6)); pose(y+24, M.enclume(x+68, y+25)); pose(0, M.panneau(x+37, x+74, FOND, 23, 43)); [pose(0, M.lanterne(a, FOND+3, 30)) for a in (126, 306)]
+    pose(y, M.meule(396, y-2))      # la meule, sous la fenêtre : on affûte à la lumière
     for (x, y), s, _, p, _ in OUTILLEURS: pose(y-2, M.etabli(x, y-1, s, p)); dos, devant = M.etau(x, y-1, s); pose(y-1, dos); pose(y+1, devant)
-    x, y = 192, 194; pose(y, M.chevalet(x, y)); pose(y+3, M.seau(x+33, y+4)); a, b, c = COMPTOIR; pose(c, M.comptoir(a, b, c)); pose(COFFRE[1], M.coffre(*COFFRE)); pose(c, M.tabouret(a-12, c-3))
-    pose(276, M.buches(32, 274, 4)); pose(270, M.buches(66, 272, 2)); pose(272, M.caisse(330, 272, 'pierre', 28)); pose(272, M.caisse(360, 270, 'pierre', 24)); pose(272, M.tonneau(300, 272)); pose(273, M.souche(96, 272, 7, 8)); q = M.groupe(); L.append(pave(PORTE[0]-6, PORTE[1]+6, 264, 279, 0, .6, VERT, 'uni', g=q, pied=1)); L.append(pave(PORTE[0]-3, PORTE[1]+3, 266, 277, .6, .8, OR, 'uni', g=q, pied=1, dt=-1)); L.append(pave(PORTE[0]-1, PORTE[1]+1, 268, 275, .8, 1, VERT, 'uni', g=q, pied=1))
+    # près de la porte : à gauche ce qu'on livre, à droite le comptoir, et le coffre derrière, contre le mur
+    pose(314, M.buches(34, 314, 4)); pose(314, M.caisse(82, 314, 'pierre', 28)); pose(314, M.caisse(116, 314, 'fer', 28)); a, b, c = COMPTOIR; pose(c, M.comptoir(a, b, c)); pose(COFFRE[1], M.coffre(*COFFRE))
+    a, b = PORTE; c = H_-11; q = M.groupe(); L += [pave(a-6, b+6, c-15, c, 0, .6, VERT, 'uni', g=q, pied=1), pave(a-3, b+3, c-13, c-2, .6, .8, OR, 'uni', g=q, pied=1, dt=-1), pave(a-1, b+1, c-11, c-4, .8, 1, VERT, 'uni', g=q, pied=1)]
     return L
 @functools.lru_cache(None)
 def fond():
     """l'image de la pièce, et le pied de ce qui est à chaque pixel"""
-    L = piece(); T = (W_, H_, 0, 0); im, I = solide(L, T, plat=(1, 2), graine=3, carte=True); M.cloue(im, L, T); a = np.array(im); a[I < 0] = N; im = Image.fromarray(a).copy(); pied = np.array([q.get('pied', 0) for q in L]+[0])[I]; r = random.Random(8); px = im.load()
+    L = piece(); T = (W_, H_, 0, 0); im, I = solide(L, T, plat=(1, 2), graine=3, carte=True); M.cloue(im, L, T, I); a = np.array(im); a[I < 0] = N; im = Image.fromarray(a).copy(); pied = np.array([q.get('pied', 0) for q in L]+[0])[I]; r = random.Random(8); px = im.load()
     for (x, y), s, _, p, _ in OUTILLEURS:      # les copeaux et la poussière, sous chaque étau
         for k in range((26, 14, 10)[p-1]):
             u, v = round(x+s*3+r.gauss(0, 15)), y+r.randint(0, 13); 0 < u < W_-3 and v < H_-3 and I[v, u] == 0 and copeau(px, u, v, k, p)
-    colle(im, 91, 251, dessin('hache', 3, 1, 135)); px = im.load()
-    for k in range(40): u, v = round(192+r.gauss(0, 16)), 191+r.randint(-3, 10); I[v, u] == 0 and copeau(px, u, v, k, 1)
+    avant = np.array(im); M.soufflet(im, FEU[0]-33, FEU[1]-2); pied = np.where((np.array(im) != avant).any(-1), FEU[1]-2, pied); M.braises(im, FEU[0]-20, FEU[0]+19, FEU[1]-32, FEU[1]-19)
     return im, pied
-def feu(im, x, y, t):
-    """les flammes : cinq langues qui montent et penchent, trois aplats, des étincelles ; tout revient au même point à la fin de la boucle"""
-    k = t//3; n = L_//3; w = lambda a, b=0: math.sin(2*math.pi*(k*a/n)+b); px = im.load(); r = random.Random(5)
-    LANGUES = [(-11, 9, 4.2, 4, 0), (-5, 15, 5, 5, 2), (1, 19, 5.6, 3, 4), (7, 14, 5, 6, 1), (12, 8, 4, 4, 5)]
-    for c, e in (('c8280c', 1.), ('f07010', .76), ('ffb828', .52), ('fff0a0', .28)):
-        for a, h, l, v, f in LANGUES:
-            H = h*e*(.82+.18*w(v, f)+.1*w(v+7, f*2)); pli = 2.2*w(v+3, f)
-            for z in range(round(H)):
-                u = z/H; q = l*e*(1-u)**.75*(1+.35*math.sin(u*3)); m = a+pli*u*u+.8*math.sin(u*5+f+2*math.pi*k*v/n)*u
-                for i in range(math.ceil(m-q), math.floor(m+q)+1): px[x+i, y-z] = hx(c)
-    for i in range(7):
-        p = (k+r.randrange(n)) % 26; X, Y = x+r.randint(-13, 13)+round(2*math.sin(p*.5+i)), y-12-p; p < 15 and px.__setitem__((X, Y), hx('ffd860' if p < 8 else 'e87818'))
 @functools.lru_cache(None)
-def lueur(e):
-    """la lumière du feu sur ce qui l'entoure : deux aplats au bord irrégulier, qui respirent"""
-    Y, X = np.mgrid[0:H_, 0:W_]; b = R_.bruit(21, W_, H_, 9)*5; D_ = np.hypot(X-FEU[0], (Y-FEU[1]-4)*1.25)+b; bas = Y > FEU[1]-34; a = np.zeros((H_, W_, 4), np.uint8); a[..., :3] = (255, 138, 36); a[..., 3] = np.where(bas & (D_ < 48+e), 46, np.where(bas & (D_ < 78+e*1.5), 24, 0)); return Image.fromarray(a, 'RGBA')
+def lueur():
+    """la lumière du feu sur ce qui l'entoure : un aplat au bord irrégulier (immobile : le feu s'animera avec « rendre le monde vivant »)"""
+    Y, X = np.mgrid[0:H_, 0:W_]; b = R_.bruit(21, W_, H_, 9)*5; D_ = np.hypot(X-FEU[0], (Y-FEU[1]-4)*1.25)+b; bas = Y > FEU[1]-34; a = np.zeros((H_, W_, 4), np.uint8); a[..., :3] = (255, 138, 36); a[..., 3] = np.where(bas & (D_ < 62), 34, 0); return Image.fromarray(a, 'RGBA')
 def copeau(px, x, y, k, p):
     T = gam({1: 'a87840 d8a868 f0cc90', 2: '6c6664 8e867e b2a898', 3: '40526e 8098b4 c4d4e4'}[p])
     for i, j, c in (((0, 0, 1), (1, -1, 2), (2, 0, 1), (2, 1, 0)), ((0, 0, 0), (1, 0, 1), (2, -1, 2)), ((0, 0, 2), (0, 1, 1), (1, 1, 0)))[k % 3][:4 if p == 1 else 2]: px[x+i, y+j] = T[c]
@@ -144,15 +133,16 @@ def brille(im, x, y, t):
     """un petit éclat blanc sur l'outil neuf"""
     px = im.load(); l = (1, 3, 2, 1)[t]; [px.__setitem__((x+i, y+j), FER[3]) for k in range(-l, l+1) for i, j in ((k, 0), (0, k))]
 # ─── la scène ───
-OUTILLEURS = (((60, 156), 1, ('outilleur', 'plaines', 'clemence_hautepierre'), 2, 0), ((324, 156), -1, ('outilleur', 'plaines', 'ivon_tenaille'), 3, 104), ((60, 216), 1, ('outilleur', 'plaines', 'barnabe_plumet'), 1, 130), ((324, 216), -1, ('outilleur', 'plaines', 'lison_copeau'), 1, 52))
-VENDEUR = ('outilleur', 'plaines', 'anselme_copeau'); COMPTOIR = (146, 226, 262); COFFRE = (250, 260); L_ = 156
+_o = lambda x, y, s, id_, p, t: ((x, y), s, ('outilleur', 'plaines', id_), p, t)
+OUTILLEURS = (_o(61, 172, 1, 'clemence_hautepierre', 2, 0), _o(200, 172, 1, 'perrin_sansterre', 3, 78), _o(371, 172, -1, 'ivon_tenaille', 3, 104), _o(61, 234, 1, 'barnabe_plumet', 1, 130), _o(200, 234, 1, 'hodierne_vadrouille', 2, 26), _o(371, 234, -1, 'lison_copeau', 1, 52))
+VENDEUR = ('outilleur', 'plaines', 'anselme_copeau'); COMPTOIR = (300, 424, 300); COFFRE = (402, 269); L_ = 156
 def image(t):
-    f = eclaire(t); im = f.copy(); Q = [((x, y), lambda im, x=x, y=y, s=s, qui=qui, p=p, dec=dec, g=g: etape(im, x, y, s, qui, p, (t+dec) % L_, g)) for g, ((x, y), s, qui, p, dec) in enumerate(OUTILLEURS)]
-    Q.append(((186, 241), lambda im: vendeur(im, 186, 241)))
+    f = eclaire(); im = f.copy(); Q = [((x, y), lambda im, x=x, y=y, s=s, qui=qui, p=p, dec=dec, g=g: etape(im, x, y, s, qui, p, (t+dec) % L_, g)) for g, ((x, y), s, qui, p, dec) in enumerate(OUTILLEURS)]
+    Q.append(((352, 279), lambda im: vendeur(im, 352, 279)))
     for (x, y), dessine in sorted(Q, key=lambda q: q[0][1]): dessine(im); im.paste(f, (0, 0), masque(y))
     return im
-@functools.lru_cache(4)
-def eclaire(t): im = fond()[0].copy(); o = lueur((0, 1, 2, 1, 3, 1)[t//6 % 6 if t < L_-12 else 0]); im.paste(Image.alpha_composite(im, o), (0, 0), masque_sol()); feu(im, FEU[0], FEU[1]-19, t); return im
+@functools.lru_cache(None)
+def eclaire(): im = fond()[0].copy(); im.paste(Image.alpha_composite(im, lueur()), (0, 0), masque_sol()); return im
 @functools.lru_cache(None)
 def masque_sol(): return Image.fromarray(((fond()[1] == 0)*255).astype(np.uint8))
 @functools.lru_cache(None)
@@ -161,7 +151,7 @@ def vendeur(im, x, y): me, ou, id_ = VENDEUR; im.alpha_composite(A.ombre(), (x-9
 def cycle():
     """le geste, du manche à l'outil neuf, pour les trois matières"""
     K = 3; l, h = 100, 84; q = ARRIVE+len(TOC); C = (('le manche', 7), ('la tête', 13), ('des petits coups', q+3), ("il prend son élan", FORT_+7), ('boum', FORT_+CHOC), ("l'outil saute", PART+6), ("l'outil neuf", ATTRAPE+5)); im = Image.new('RGBA', (l*len(C), h*3), FONCE[2]); T = []
-    for n, k in enumerate((3, 0, 1)):
+    for n, k in enumerate((5, 0, 2)):
         (x, y), s, qui, p, dec = OUTILLEURS[k]
         for j, (mot, t) in enumerate(C):
             a = x-42 if s > 0 else x-58; im.alpha_composite(image((t-dec) % L_).crop((a, y-70, a+l, y-70+h)), (j*l, n*h)); n or T.append((j*l+l//2, 2, mot, 24))

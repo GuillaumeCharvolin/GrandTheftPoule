@@ -3,6 +3,7 @@ import sys; sys.dont_write_bytecode = True
 import itertools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
+import numpy as np
 import rochers as R_
 from volumes import *
 ACAJOU = gam('260e08 4a1e10 78381c a85c2e d49454'); FORGE = gam('141822 2a3242 48566a 7488a0 b4c6d6'); BRAISE = gam('5a0e08 a81c0c e84a10 ff9a20 ffe880'); LIVRE = gam('3a0c10 6a161c 9c2a2a c44a40 e88a70'); PAPIER = gam('8a7450 b8a078 dcc8a0 f0e2c0 fffaf0'); TERRE = gam('4a2010 7c3a1e ac5c34 cc8052 e8ac80')
@@ -10,30 +11,23 @@ _n = itertools.count(100)
 def groupe(): return next(_n)
 def clous(L, *P, m=OR): L[0].setdefault('clous', []).extend((x, y, z, m) for x, y, z in P); return L
 def coffre(x, y, ouvert=0, g=None):
-    """le coffre : un couvercle bombé de planches sombres, deux cerclages et des coins ferrés, rivetés, une bande de fer à la jointure, une serrure dorée, une poignée de chaque côté ; ouvert : le couvercle relevé derrière, le fond sombre"""
-    g = g or groupe(); c = y-10; r = 9; L = [pave(x-18, x+18, c-9, c+9, 2, 13, ACAJOU, lame=5, g=g), rondin(x-18, x+18, c, 13, 8, ACAJOU, g=g, ry=9, bas=13, lame=4)]
-    for a, b in ((-19, -15), (-9, -6), (6, 9), (15, 19)): L += [pave(x+a, x+b, c-9, c+9.8, 1, 13, FORGE, 'uni', g=g, dt=1), rondin(x+a, x+b, c, 13, 8.8, FORGE, 'uni', g=g, ry=9.8, bas=13)]
-    L += [pave(x-19, x+19, c+8, c+10, 11, 12.6, FORGE, 'uni', g=g), pave(x-19, x+19, c+8, c+10.4, 13.4, 15, FORGE, 'uni', g=g, dt=2), pave(x-19, x+19, c-9, c+9.8, 0, 2, FORGE, 'uni', g=g)]
-    if ouvert:      # la caisse creuse, le couvercle debout derrière
-        L = [pave(x-18, x+18, c-9, c+9, 2, 5, ACAJOU, g=g, dt=-3), pave(x-18, x-15.6, c-9, c+9, 2, 13, ACAJOU, g=g), pave(x+15.6, x+18, c-9, c+9, 2, 13, ACAJOU, g=g), pave(x-18, x+18, c-9, c-7, 2, 13, ACAJOU, lame=5, g=g, dt=-1), pave(x-18, x+18, c+7, c+9, 2, 13, ACAJOU, lame=5, g=g)]
-        L += [pave(x+a, x+b, c+7, c+9.8, 1, 13.4, FORGE, 'uni', g=g, dt=1) for a, b in ((-19, -15), (-9, -6), (6, 9), (15, 19))]+[pave(x-19, x+19, c+8, c+10, 11, 13.6, FORGE, 'uni', g=g), pave(x-19, x+19, c-9, c+9.8, 0, 2, FORGE, 'uni', g=g)]
-        k = groupe(); L += [pave(x-19, x+19, c-13, c-9, 13, 30, FORGE, 'uni', g=k, dt=1), pave(x-16, x+16, c-12, c-8.4, 15, 28, ACAJOU, lame=4, g=k)]+[pave(x+a, x+b, c-12, c-8, 13, 30, FORGE, 'uni', g=k) for a, b in ((-9, -6), (6, 9))]
-    q = groupe(); L += [pave(x-4, x+4, c+8, c+11, 5, 13, OR, 'uni', g=q, dt=1), pave(x-3, x+3, *((c-9, c-7.4, 25, 31) if ouvert else (c+8, c+11.4, 13, 17)), OR, 'uni', g=q if not ouvert else groupe()), pave(x-1, x+1, c+9, c+11.6, 7, 10.4, NOIR, 'uni', g=q, dt=-2)]
-    L += [pave(*sorted((x+k*18, x+k*21)), c-3, c+3, 7, 9, FORGE, 'uni', g=g, dt=1) for k in (-1, 1)]
-    return clous(L, *((x+a, c+10, z) for a in (-17, -8, 7, 17) for z in (4, 9)), *((x+a, c+q_, z) for a in (-17, -8, 7, 17) for q_, z in (((-8, 16), (-8, 27)) if ouvert else ((8, 18.4), (0, 22)))), m=FER)
+    """le coffre, à la taille des gens (28 px de large) : un couvercle bombé de planches, des coins ferrés et rivetés, une bande de fer à la jointure, une serrure dorée ; ouvert : le couvercle relevé derrière, le fond sombre"""
+    g = g or groupe(); c = y-8; f = lambda a, b, d, e, z0, z1, m=FORGE, t='uni', q=g, **k: pave(x+a, x+b, c+d, c+e, z0, z1, m, t, g=q, **k); C = ((-14, -11), (11, 14))
+    if ouvert:
+        k = groupe(); L = [f(-13, 13, -7, 7, 2, 4, ACAJOU, dt=-3), f(-13, -11, -7, 7, 2, 9, ACAJOU, 'bois'), f(11, 13, -7, 7, 2, 9, ACAJOU, 'bois'), f(-13, 13, -7, -5, 2, 9, ACAJOU, 'bois', dt=-1), f(-13, 13, 5, 7, 2, 9, ACAJOU, 'bois', lame=4)]+[f(a, b, 5, 7.8, 1, 9.4, dt=1) for a, b in C]+[f(-14, 14, 6, 8, 8, 9.6, dt=1), f(-14, 14, -7, 7.8, 0, 2), f(-14, 14, -10, -7, 9, 21, dt=1, q=k), f(-11, 11, -9, -6.4, 11, 19, ACAJOU, 'bois', lame=4, q=k)]
+    else:
+        L = [f(-13, 13, -7, 7, 2, 9, ACAJOU, 'bois', lame=4), rondin(x-13, x+13, c, 9, 6, ACAJOU, g=g, ry=7, bas=9, lame=4)]
+        for a, b in C: L += [f(a, b, -7, 7.8, 1, 9, dt=1), rondin(x+a, x+b, c, 9, 6.8, FORGE, 'uni', g=g, ry=7.8, bas=9)]
+        L += [f(-14, 14, 6, 8, 8, 9.4), f(-14, 14, 6, 8.2, 9.4, 10.6, dt=2), f(-14, 14, -7, 7.8, 0, 2)]
+    q = groupe(); L += [f(-3, 3, 6, 9, 3.4, 9.4, OR, q=q, dt=1), f(-1, 1, 7, 9.6, 5, 7.4, NOIR, q=q, dt=-2)]+([] if ouvert else [f(-2, 2, 6, 9.4, 9.4, 12, OR, q=q)])
+    return clous(L, *((x+a, c+8, z) for a in (-13, 12) for z in (4,)), *([] if ouvert else ((x+a, c+q_, z) for a in (-13, 12) for q_, z in ((6, 13), (0, 15.6)))), m=FER)
 def tonneau(x, y, dedans_=None, r=9, h=19, g=None):
     g = g or groupe(); c = y-r*.62; L = [tour(x, c, 0, h, ((0, r*.8), (h*.3, r*.96), (h*.55, r), (h*.8, r*.94), (h, r*.8)), CHENE, g=g)]
     for a, b in ((.14, .27), (.72, .85)): L.append(tour(x, c, h*a, h*b, tuple((h*t, e) for t, e in ((a, r*(.94 if a < .5 else 1.03)), (b, r*(1.01 if a < .5 else .97)))), FORGE, 'uni', g=g, dt=1))
-    if dedans_: L.append(tour(x, c, h-.5, h+.3, ((h-.5, r*.62), (h+.3, r*.62)), EAU if dedans_ == 'eau' else CENDRE, 'uni', g=g, dt=-1 if dedans_ == 'eau' else -3))
+    if dedans_: L.append(tour(x, c, h-.5, h+.3, ((h-.5, r*.62), (h+.3, r*.62)), CENDRE, 'uni', g=g, dt=-3))
     if dedans_ == 'manches':
         r_ = random.Random(3)
         for k, (a, b, haut) in enumerate(((-3.6, -1.6, 13), (3.8, -1.4, 15), (.2, -2.4, 18), (-1.6, 1, 11), (2.2, 1.4, 9))): L.append(taille([(1, 0, 0, x+a+1.1), (-1, 0, 0, -x-a+1.1), (0, 1, 0, c+b+1.1), (0, -1, 0, -c-b+1.1), (0, 0, 1, h+haut), (0, 0, -1, -h)], CHENE, 'bois', groupe(), axe=(0, 0, 1), dt=1))
-    return L
-def seau(x, y, eau=1, g=None): g = g or groupe(); c = y-4; return [tour(x, c, 0, 10, ((0, 5), (10, 6.6)), CHENE, g=g, fond=1), tour(x, c, 6.4, 8.2, ((6, 6.4), (8.2, 6.8)), FORGE, 'uni', g=g, dt=1), tour(x, c, 9.8, 10.4, ((9, 5), (11, 5)), EAU if eau else CENDRE, 'uni', g=g, dt=-1)]
-def sac(x, y, plein=True, g=None):
-    """un sac de charbon, ouvert"""
-    g = g or groupe(); c = y-5; L = [tour(x, c, 0, 15, ((0, 7), (3, 8.4), (8, 8), (12, 6.4), (15, 7.4)), TOILE, 'uni', g=g), tour(x, c, 14.6, 15.4, ((14, 5.6), (16, 5.6)), CENDRE, 'uni', g=g, dt=-3)]
-    for a, b, z in ((-3, 0, 15), (2, -1, 16), (0, 2, 16), (4, 1, 15)): L.append(roc(x+a, c+b, 5, 4, 3, int(a*7+b*3+40), z, m=CENDRE, t='uni', gr=g))
     return L
 def caisse(x, y, quoi=None, l=26, p=16, h=11, g=None):
     """une caisse de planches ; dedans : des pierres, des lingots, des manches"""
@@ -73,13 +67,12 @@ def etabli(x, y, s, palier, l=58, g=None):
     return clous(L, *((e, d, z) for e in (a+3, b-4) for z in (H-2,)), m=FER)
 def comptoir(x0, x1, y, g=None):
     """le comptoir : un plateau débordant, une façade à panneaux, un chemin de table aux couleurs du royaume ; dessus, le registre, la balance et la cloche"""
-    g = g or groupe(); c, H = y-15, 14; L = [pave(x0, x1, c, y, H-3, H, CHENE, lame=5, g=g), pave(x0+3, x1-3, c+2, y-3, 0, H-3, ACAJOU, axe='z', g=g)]; n = 4; p = (x1-x0-6)/n
+    g = g or groupe(); c, H = y-15, 14; L = [pave(x0, x1, c, y, H-3, H, CHENE, lame=5, g=g), pave(x0+3, x1-3, c+2, y-3, 0, H-3, ACAJOU, axe='z', g=g)]; n = round((x1-x0)/20); p = (x1-x0-6)/n
     for k in range(n): L.append(pave(x0+3+k*p+2, x0+3+(k+1)*p-2, y-4, y-2, 2, H-5, ACAJOU, 'bois', axe='z', g=g, dt=1))
-    L += [pave(x0+2, x1-2, c+2, y-1.4, 0, 2, FONCE, g=g, dt=1)]; m = (x0+x1)/2; e = groupe(); L += [taille([(1, 0, 0, m+6), (-1, 0, 0, -m+6), (1, 0, -1, m+3), (-1, 0, -1, -m+3), (0, 1, 0, y-.6), (0, -1, 0, -y+4), (0, 0, 1, H-3.4)], OR, 'uni', e), taille([(1, 0, 0, m+4.6), (-1, 0, 0, -m+4.6), (1, 0, -1, m+1), (-1, 0, -1, -m+1), (0, 1, 0, y-.3), (0, -1, 0, -y+4), (0, 0, 1, H-4.6)], VERT, 'uni', e, dt=1)]      # l'écu du royaume
+    L += [pave(x0+2, x1-2, c+2, y-1.4, 0, 2, FONCE, g=g, dt=1)]; m = (x0+x1)/2; e = groupe(); L += [taille([(1, 0, 0, m+6), (-1, 0, 0, -m+6), (1, 0, -1, m-1), (-1, 0, -1, -m-1), (0, 1, 0, y-.6), (0, -1, 0, -y+4), (0, 0, 1, H-3.4)], OR, 'uni', e), taille([(1, 0, 0, m+4.6), (-1, 0, 0, -m+4.6), (1, 0, -1, m-2.8), (-1, 0, -1, -m-2.8), (0, 1, 0, y-.3), (0, -1, 0, -y+4), (0, 0, 1, H-4.6)], VERT, 'uni', e, dt=1)]      # l'écu du royaume
     L += [pave(x0+4, x0+17, y-12, y-3, H, H+2, LIVRE, 'uni', g=(q := groupe())), pave(x0+5, x0+10, y-10.4, y-3.6, H+2, H+3, PAPIER, 'uni', g=q), pave(x0+11, x0+16, y-10.4, y-3.6, H+2, H+3, PAPIER, 'uni', g=q)]
-    L += [tour(x1-8, y-7, H, H+5, ((H, 4), (H+2, 3.6), (H+4, 2), (H+5, .8)), OR, 'uni', g=groupe())]
+    L += [tour(x1-10, y-7, H, H+5, ((H, 4.4), (H+1, 4.2), (H+1.4, 3.2), (H+4, 2.8), (H+5, 1.6)), OR, 'uni', g=(q := groupe())), tour(x1-10, y-7, H+5, H+8, ((H+5, 1), (H+8, 1)), FONCE, 'uni', g=q, dt=1)]
     L += [tour(x0+25, y-5, H, H+4, ((H, 2.6), (H+4, 2)), NOIR, 'uni', g=(q := groupe()), dt=1), penche((x0+27.4, y-5, H+8), (2, 1, 11), ry=24, m=PAPIER, t='uni', g=q)]      # l'encrier et sa plume
-    for i, (a, b, k) in enumerate(((-23, -9, 4), (-17, -7, 2), (-22, -4, 1))): q = groupe(); L += [tour(x1+a, y+b, H+j*2, H+j*2+2, ((0, 3), (99, 3)), OR, 'uni', g=q, dt=-(j % 2)) for j in range(k)]
     return L
 def poutres(x0, x1, y, h, X, g=None):
     """les pans de bois d'un mur : une sablière en haut, une en bas, des poteaux, des liens en biais"""
@@ -101,12 +94,39 @@ def enclume(x, y):
 def meule(x, y):
     """la meule à aiguiser : une roue de grès sur son bâti, son bac d'eau, sa manivelle"""
     g, q = groupe(), groupe(); return [pave(x-12, x+12, y-10, y-8, 0, 13, CHENE, axe='z', g=g, lame=0, dt=-1), buche(x, 14, 10, y-8, y-3, PIERRE, q, graine=4), pave(x-13, x-9, y-3, y, 0, 15, CHENE, axe='z', g=g), pave(x+9, x+13, y-3, y, 0, 15, CHENE, axe='z', g=g), pave(x-13, x+13, y-3, y+.2, 3, 7, CHENE, g=g), buche(x, 14, 1.8, y-4, y+1, FER, q), pave(x, x+7, y, y+1.5, 13, 15, FORGE, 'uni', g=q, dt=1), pave(x+5, x+7, y, y+4, 13, 15, CHENE, g=q, dt=1)]
-def soufflet(x, y, s=1, souffle=0):
-    """le soufflet de la forge, sur ses pieds : deux planches en pointe, le cuir plissé entre elles, le bec de fer vers le feu ; souffle (0 à 1) : la planche du haut descend"""
-    g = groupe(); h = 13-5*souffle; pointe = lambda z0, z1, m, l=0, **k: taille([(0, 0, 1, z1), (0, 0, -1, -z0), (-s, 0, 0, -s*x+11-l), (s, 0, 0, s*x+12-l), (s*.42, 1, 0, y-1-l+s*.42*x), (s*.42, -1, 0, -y+15-l+s*.42*x)], m, 'bois' if m is CHENE else 'uni', g, **k)
-    L = [pave(x+a, x+a+3, y-e-3, y-e, 0, 5, FONCE, g=g, dt=1) for a in (-8, 5) for e in (3, 9)]+[pointe(5, 7, CHENE)]
-    for k in range(3): L.append(pointe(7+k*(h-7)/3, 7+(k+1)*(h-7)/3, CUIR, 1+(k % 2)*1.4, dt=k % 2))
-    return L+[pointe(h, h+2, CHENE), pave(*sorted((x+s*10, x+s*18)), y-9.5, y-6.5, 6, 9, FORGE, 'uni', g=g, dt=1), pave(*sorted((x-s*11, x-s*17)), y-9, y-7, h, h+2, CHENE, g=g)]
+def soufflet(im, x, y):
+    """le grand soufflet, dessiné à la main : une planche en poire qui descend vers le bec, le cuir plissé en éventail et clouté sous elle, une planche dessous, deux pieds ; x : le bout du bec, contre la forge ; y : le sol"""
+    P = {}; L, B = 46, 32; pose = lambda u, v, c: P.__setitem__((x-L+u, v), c)
+    for u in range(B+1):
+        t = (B-u)/B; w = math.sqrt(max(0, 64-(8-u-.5)**2)) if u < 8 else 2+6*((B-u)/(B-8))**1.15; c = y-18-8*t; haut, bord = round(c-w), round(c+w); h = round(1+10*t); ombre = 2 if u < 2 else 1 if u < 6 else 0
+        for a in (7, 8, 9, 24, 25, 26): u == a and [pose(u, v, FONCE[2 if a in (9, 26) else 1]) for v in range(bord+h, y)]
+        for v in range(haut, bord+1): pose(u, v, CHENE[4 if v == haut and u > 6 else 2 if (v-haut, u % 11) in ((3, 2), (3, 3), (3, 4), (3, 5), (7, 6), (7, 7), (7, 8), (11, 1), (11, 2), (11, 3)) else 3])
+        pose(u, bord, CHENE[4 if not ombre else 3]); pose(u, bord+1, CHENE[1])
+        for k in range(h): f = (k+.5)/h*3 % 1; pose(u, bord+2+k, CUIR[max(0, (0 if f > .68 else 3 if f < .34 else 2)-ombre)])
+        pose(u, bord+2+h, CHENE[2-min(1, ombre)]); pose(u, bord+3+h, CHENE[1-min(1, ombre)])
+        if u in (5, 10, 15, 20, 25): pose(u, bord+2, FER[4])
+    for u in range(-4, 1): [pose(u, y-27+v, FONCE[(4, 3, 2)[v]]) for v in range(3) if (x-L+u, y-27+v) not in P]
+    for u in range(B-1, L): r = 3 if u < B+2 else 3-(u-B-2)/9; r = max(1.4, r); a, b = round(y-17-r), round(y-17+r); [pose(u, v, FORGE[1 if u == B+2 else 4 if v == a+1 else 3 if v <= a+(b-a)*.5 else 2]) for v in range(a, b+1)]
+    px = im.load(); [px.__setitem__(q, N) for p_ in P for q in R_.A.voisins(p_) if q not in P and q[0] < x]; [px.__setitem__(q, c) for q, c in P.items()]
+def ombre_soufflet(x, y): return [pave(x-42, x-18, y-12, y-3, 4, 14, FONCE, fantome=1), pave(x-18, x, y-9, y-6, 6, 10, FONCE, fantome=1)]
+def bac(x, y, l=26, p=14, h=11):
+    """le bac de trempe : un bac de planches cerclé, l'eau en retrait du bord, dans l'ombre du bord ; quelques reflets courts, les couleurs de la pêche"""
+    g = groupe(); a, b, c = x-l/2, x+l/2, y-p; eau = lambda X, Y: np.select([(np.floor(Y-c) == 5) & (np.abs(X-x+4) < 3), (np.floor(Y-c) == 8) & (np.abs(X-x-3) < 4), (np.floor(Y-c) == 8) & (np.abs(X-x-3) < 5)], [2, 1, 1], 0)-2
+    return [pave(a, a+2, c, y, 0, h, CHENE, axe='y', g=g), pave(b-2, b, c, y, 0, h, CHENE, axe='y', g=g), pave(a, b, c, c+2, 0, h, CHENE, g=g), pave(a, b, y-2, y, 0, h, CHENE, lame=4, g=g), pave(a+2, b-2, c+2, y-2, 0, h-2, ONDE, 'uni', g=g, dt=eau)]+[pave(q, q+3, y-1, y+.8, 0, h+.4, FORGE, 'uni', g=g, dt=1) for q in (a+3, b-6)]
+ONDE = gam('123a5c 1f5682 2a6a98 4a90b8 a8dcec')
+def braises(im, x0, x1, y0, y1, g=2):
+    """le lit de braises, qui remplit le foyer : des charbons de toutes les tailles ; au milieu ils sont chauffés à blanc, au bord ils sont noirs, le rouge passe entre eux"""
+    r = random.Random(g); px = im.load(); G = []; mx, my, rx, ry = (x0+x1)/2, (y0+y1)/2+.5, (x1-x0)/2, (y1-y0)/2
+    for _ in range(4000):
+        a, b, t = r.uniform(x0, x1), r.uniform(y0, y1), r.uniform(1.9, 3.1)
+        if all(math.hypot(a-c, (b-d)*1.2) > t+e-.2 for c, d, e, _ in G): G.append((a, b, t, r.uniform(-.13, .13)))
+    T = [gam(c) for c in ('1c1820 302a36 544c5c', '5c120c 8c1c10 c03a18', 'b83410 e8681a ffa038', 'e88018 ffc040 fff2b0')]; FENTE = gam('0c0a0e 2c0a0a 7c160c c43c10')
+    for y in range(y0, y1+1):
+        for x in range(x0, x1+1):
+            d = sorted((math.hypot(x-a, (y-b)*1.2)-t, n) for n, (a, b, t, _) in enumerate(G)); a, b, t, e = G[d[0][1]]; c = ((a-mx)/rx)**2*.9+((b-my)/ry)**2*.7+e; k = 3 if c < .12 else 2 if c < .34 else 1 if c < .62 else 0
+            c2 = ((x-mx)/rx)**2*.9+((y-my)/ry)**2*.7; k2 = 3 if c2 < .14 else 2 if c2 < .4 else 1 if c2 < .75 else 0
+            px[x, y] = FENTE[k2] if d[0][0] > -.35 else T[k][2 if x-a > -.6 and y-b < -.2 else 0 if y-b > .9 else 1]
+    for x in range(x0, x1+1): px[x, y0] = NOIR[0]      # l'ombre du bord
 def chevalet(x, y, l=38):
     """le chevalet : un rondin à moitié scié sur deux croix de bois, la scie dedans"""
     g, q = groupe(), groupe(); L = []
@@ -133,30 +153,29 @@ def panneau(x0, x1, y, z0, z1):
     if x+5 < x1: L += [f(x-3, x-1, z-14, z, CHENE, q), f(x-3, x+5, z-14, z-12, CHENE, q)]
     return L
 def lanterne(x, y, z): g = groupe(); return [pave(x-3, x+3, y, y+6, z, z+1.6, NOIR, 'uni', g=g), pave(x-2.4, x+2.4, y+.6, y+5.4, z+1.6, z+7, BRAISE, 'uni', g=g, dt=2, sans_ombre=1), pave(x-3, x+3, y, y+6, z+7, z+8.6, NOIR, 'uni', g=g, dt=1), pave(x-1, x+1, y, y+3, z+8.6, z+11, NOIR, 'uni', g=g)]
-def balai(x, y): g = groupe(); return [penche((x, y-3, 19), (2, 2, 30), rx=-8, ry=9, m=CHENE, t='uni', g=g), taille([(0, 1, 0, y), (0, -1, 0, -y+4), (1, 0, .4, x+2), (-1, 0, .4, -x+6), (0, 0, 1, 9), (0, 0, -1, 0)], TOILE, 'uni', g)]
 def tabouret(x, y): g = groupe(); return [tour(x, y-4, 7, 9, ((7, 6), (9, 6)), CHENE, g=g)]+[pave(x+a, x+a+2, y-4+b, y-2+b, 0, 7, CHENE, axe='z', g=g) for a, b in ((-5, 0), (3, 0), (-1, -4))]
 def forge(x, y, g=None):
     """la forge ouverte : un foyer de pierre à hauteur de table, un lit de braises, deux piliers, une hotte de brique jusqu'au plafond"""
-    g = g or groupe(); c = y-26; L = [pave(x-31, x+31, c, y, 0, 13, PIERRE, 'maconne', g=g, h=7, l=15, graine=5), pave(x-33, x+33, c, y+1.5, 11, 14, PIERRE, 'maconne', g=g, h=20, l=22, graine=9, dt=0), pave(x-19, x+19, c+7, y-5, 13, 14.2, BRAISE, 'uni', g=g, dt=-3)]
+    g = g or groupe(); c = y-26; L = [pave(x-31, x+31, c, y, 0, 13, PIERRE, 'maconne', g=g, h=7, l=15, graine=5), pave(x-33, x+33, c, y+1.5, 11, 14, PIERRE, 'maconne', g=g, h=20, l=22, graine=9, dt=0), pave(x-20, x+20, c+8, y-4, 13, 14.2, NOIR, 'uni', g=g, dt=-3)]
     L += [pave(x+a, x+a+7, c, c+9, 14, 38, PIERRE, 'maconne', g=g, h=8, l=9, graine=3+a % 5) for a in (-31, 24)]+[pave(x-31, x+31, c, c+1, 14, 38, CENDRE, 'maconne', g=g, h=7, l=13, dt=0)]
     L += [pave(x-34, x+34, c, c+12, 38, 43, FONCE, g=g, dt=1), taille([(1, 0, .75, x+30+43*.75), (-1, 0, .75, -x+30+43*.75), (0, 1, .25, c+9+43*.25), (0, -1, 0, -c), (0, 0, 1, 70), (0, 0, -1, -43)], BRIQUE, 'maconne', g, h=5, l=11, graine=6)]
-    for k in range(16): r = random.Random(k); a, b = r.uniform(-15, 13), r.uniform(9, 19); L.append(roc(x+a, c+b, 5, 4, 3, 60+k, 14, m=BRAISE if k % 3 else CENDRE, t='uni', gr=g, dt=0 if k % 3 else -1, sans_ombre=1))
     return L
 def rends(L, taille_=(80, 80, 40, 60), **k):
     """l'image d'un meuble seul, ses clous compris"""
     im = solide(L, taille_, **k); return cloue(im, L, taille_)
-def cloue(im, L, t):
+def cloue(im, L, t, I=None):
+    """les clous : un point clair, son ombre dessous ; I : quelle forme est à chaque pixel (un clou caché ne se dessine pas)"""
     px = im.load()
     for q in L:
         for x, y, z, m in q.get('clous', ()):
             a, b = round(x+t[2]), round(y-z+t[3])
-            if 0 <= a < im.width and 1 <= b < im.height-1 and px[a, b][3]: px[a, b] = m[4]; px[a, b+1] = m[0]
+            if 0 <= a < im.width and 1 <= b < im.height-1 and px[a, b][3] and (I is None or L[I[b, a]]['g'] == q['g']): px[a, b] = m[4]; px[a, b+1] = m[0]
     return im
 if __name__ == '__main__':
     from arbres import ecrit
     K = 4; e = lambda s, p: etabli(-26*s, 0, s, p)+sum(etau(-26*s, 0, s), []); C = (('le coffre', coffre(0, 0)), ('ouvert', coffre(0, 0, 1)), ('le comptoir', comptoir(-37, 37, 0)), ("l'établi : le bois", e(1, 1)), ('la pierre', e(1, 2)), ('le fer', e(-1, 3)),
-        ('la forge', forge(0, 2)), ("l'enclume", enclume(0, 0)), ('le soufflet', soufflet(0, 0)), ('la meule', meule(0, 0)), ('le chevalet', chevalet(0, 0)), ('les outils au mur', panneau(-20, 20, -8, 8, 30)), ('le tonneau', tonneau(0, 0)), ("l'eau", tonneau(0, 0, 'eau')), ('les manches', tonneau(0, 0, 'manches')), ('le charbon', sac(0, 0)), ('la pierre', caisse(0, 0, 'pierre')), ('le fer', caisse(0, 0, 'fer')),
+        ('la forge', forge(0, 2)), ("l'enclume", enclume(0, 0)), ('le soufflet', ombre_soufflet(23, 0)+[pave(0, 1, -2, -1, 0, 1, FONCE)]), ('la meule', meule(0, 0)), ('le chevalet', chevalet(0, 0)), ('les outils au mur', panneau(-20, 20, -8, 8, 30)), ('le tonneau', tonneau(0, 0)), ('le bac de trempe', bac(0, 0)), ('les manches', tonneau(0, 0, 'manches')), ('la pierre', caisse(0, 0, 'pierre')), ('le fer', caisse(0, 0, 'fer')),
         ('le bois', buches(0, 0)), ('les planches', planches(-13, 0)), ("l'étagère", etagere(-18, 18, -8, 14)), ('la lanterne', lanterne(0, 0, 8)), ('le tabouret', tabouret(0, 0)), ('la fenêtre', fenetre(0, 0, 8)))
     l, h = 84, 106; W = Image.new('RGBA', (l*6, h*4), gam('8f6743')[0])
-    for k, (mot, L) in enumerate(C): W.alpha_composite(rends(L, (l, h, l//2, 90)), (k % 6*l, k//6*h))
+    for k, (mot, L) in enumerate(C): im = rends(L, (l, h, l//2, 90)); mot == 'le soufflet' and soufflet(im, l//2+23, 90); mot == 'la forge' and braises(im, l//2-20, l//2+19, 90+2-26+8-14, 90+2-4-15); W.alpha_composite(im, (k % 6*l, k//6*h))
     W = W.resize((W.width*K, W.height*K), 0); ecrit(W, [(k % 6*l+l//2, k//6*h+95, mot, 24) for k, (mot, _) in enumerate(C)], K); W.convert('RGB').save(sys.argv[1] if len(sys.argv) > 1 else os.path.join(R_.A.D, 'meubles.png'))

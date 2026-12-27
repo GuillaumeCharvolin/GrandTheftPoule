@@ -21,6 +21,11 @@ def penche(c, dims, rx=0, ry=0, rz=0, **k):
     """un pavé tourné : son centre, ses dimensions, ses angles"""
     a, b, c_ = map(math.radians, (rx, ry, rz)); X = np.array(((1, 0, 0), (0, math.cos(a), -math.sin(a)), (0, math.sin(a), math.cos(a)))); Y = np.array(((math.cos(b), 0, math.sin(b)), (0, 1, 0), (-math.sin(b), 0, math.cos(b)))); Z = np.array(((math.cos(c_), -math.sin(c_), 0), (math.sin(c_), math.cos(c_), 0), (0, 0, 1))); M = Z @ Y @ X; c = np.array(c, float)
     return taille([(*(s*M[:, i]), float(s*M[:, i] @ c+dims[i]/2)) for i in range(3) for s in (1, -1)], axe=M[:, int(np.argmax(dims))], **k)
+def prisme(P, z0, z1, m, t='uni', g=0, **k):
+    """un contour convexe (vu d'en haut, dans l'ordre des aiguilles d'une montre à l'écran), monté de z0 à z1"""
+    L = [(0, 0, 1, z1), (0, 0, -1, -z0)]
+    for (a, b), (c, d) in zip(P, P[1:]+P[:1]): n = np.array((d-b, a-c), float); n /= np.hypot(*n) or 1; L.append((n[0], n[1], 0, n[0]*a+n[1]*b))
+    return taille(L, m, t, g, **k)
 def roc(x, y, w, p, h, g, z=0, m=PIERRE, t='pierre', gr=0, **k): return taille([*map(tuple, R_.bloc(x, y, w, p, h, g, z=z)['p']), (0, 0, -1, -z)], m, t, gr, **k)      # un caillou de `rochers.py`, posé à la hauteur z
 def boite(q):
     """la boîte qui contient la forme (x0, x1, y0, y1, z0, z1) : on ne calcule que là"""
@@ -108,6 +113,7 @@ def solide(formes, taille_=(64, 64, 32, 48), ombres=True, plat=(), graine=1, car
     """l'image des formes (carte : et quelle forme est à chaque pixel) ; plat : les groupes sur lesquels on marche, ou un mur (les autres y posent leur trait noir et leur ombre, eux n'en ont pas) ; seuls, les objets rendent aussi leur contour"""
     w, h, cx, sol = taille_; Xs, Ys = np.meshgrid(np.arange(w), np.arange(h)); sx, sy = Xs-cx+.5, Ys-sol+.5; Z = np.full((h, w), -1e8); I = np.full((h, w), -1); NO = np.zeros((h, w, 3))
     for k, q in enumerate(formes):
+        if q.get('fantome'): continue      # ne donne que son ombre (un objet dessiné à la main par-dessus)
         x0, x1, y0, y1, z0, z1 = boite(q); c = (slice(max(0, int(y0-z1+sol)-1), max(0, int(y1-z0+sol)+2)), slice(max(0, int(x0+cx)-1), max(0, int(x1+cx)+2)))
         if not sx[c].size: continue
         z, n = surface(q, sx[c], sy[c]); m = z > Z[c]+1e-3; Z[c][m] = z[m]; I[c][m] = k; NO[c][m] = n[m]

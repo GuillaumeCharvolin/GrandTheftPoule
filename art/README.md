@@ -20,4 +20,7 @@ Rien de tout cela n'est encore dans le jeu. Tout est dessiné par `scripts/dessi
 **Les vues montrées** (`kit/ile-*.png`) : `python3 scripts/dessin/vues.py [noms]`, toujours avec le même cadre.
 
 **Les marchés** (`kit/marche-*.png`, les trois paliers) : `place.py` ; les puits, l'ourse, la barque chargée : `python3 place.py pieces kit/places-pieces.png` ; les marchandises de chaque royaume : `denrees.py` ; les jets d'eau, gardés pour les animations : `kit/fontaines-jets.png`.
+
+**La place forte des plaines** (`kit/ile-place-forte.png`, ses pièces : `kit/place-forte-pieces.png`) : `chateau.py` (le château, en deux couches), `cour_du_roi.py` (la caserne, l'écurie, les jardins, les sols) ; où sont les choses : `plan.py` (`PLACES`, `COEURS`).
+
 **Un coin de l'île, c'est** `scripts/dessin/monde.py`, qui lit `plan.py` (où sont les choses) et pose : `falaises.py` et `rives.py` (relief, eau), `lac.py`, `ponceaux.py`, `ponts.py`, `moulin_pont.py`, `bourg.py` (maisons ordinaires), `champs.py`, `carriere.py`, `marecage.py`, `antre.py`, `arbre_roche.py`, `seve.py`, `cachettes.py`, `guet.py`.

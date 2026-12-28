@@ -141,10 +141,12 @@ def guilde(jets=False):
         px, py = cx+s*38, yf+33; SC.boules(a, px, py, [(0, 0, -1, 15.6, 4.8, 0, 8), (0, 0, -3, 10, 4.8, 0, 8)], T); m = ell(a, px, py-1, 14, 4); a[autour(m) & ~m & (a[..., 3] == 255), :3] = t[3]; a[m, :3] = t[1]; a[m & (Y > py), :3] = t[2]
         if s < 0: SC.boules(a, px, py-1, [(0, 0, 5.6, 8.2, 6.4, 0, 7), (0, -3, 4, 5.4, 4.4, 3, 5), (0, 3.4, 4, 4.8, 4.4, 3, 5), (1, -2.2, 14, 2.4, 2, 1), (1, 2.2, 14.4, 2.4, 2.2, 1), *SC.chaine(2, ((-2.6, 11.8, 1.2, 7), (0, 11.4, 1.3, 8), (2.6, 11.8, 1.2, 7)))], gam('2a2018 5a4630 8a7048 b89a68 e0c898'))      # le sac
         else: SC.boules(a, px, py-1, [(k, x, y, 3.8, 4.6, z, 4, w) for k, (x, y, z, w) in enumerate(((-7, 4, 2, -20), (7, 4.2, 2, 18), (-3.4, 9, 1, 8), (3.8, 9.2, 1, -12), (0, 3.4, 6, 0)))], C)      # les œufs, de la même pierre ocre que le reste (R, 28/12)
-        for u in (-13, 0, 13):
-            for i in range(30):
-                v = i/29; x, y = round(px+u*v), round(yf+1+v*(py-yf-(1 if u else 0)-(4 if not u else 0)))
-                if (u or i < 22) and a[y, x, 3] < 255 or u and i < 28: a[y, x] = (*t[3 if i % 3 else 1], 255); a[y, x-1] = (0, 0, 0, 255) if a[y, x-1, 3] < 255 else a[y, x-1]; a[y, x+1] = (0, 0, 0, 255) if a[y, x+1, 3] < 255 else a[y, x+1]
+        for u in (-13, 0, 13):      # chaque chaîne est d'un seul trait, son bord noir aussi : aucun trou (R, 28/12 : « des cuts de texture »)
+            y1 = py-1 if u else py-5-(3 if s < 0 else 0); vu = np.zeros(X.shape, bool); P = [(round(px+u*(y-yf-1)/(py-yf-2)), y) for y in range(yf+1, y1+1)]
+            for (x, y) in P: vu[y, x] = u != 0 or a[y, x, 3] < 255
+            b = (autour(vu) & ~vu) & (a[..., 3] < 255); a[b] = (0, 0, 0, 255)
+            for (x, y) in P:
+                if vu[y, x]: a[y, x] = (*t[3 if (y-yf) % 3 else 1], 255)
     abeille(a, cx, yf-3, T)
     for x, n in ((-18, 34), (18, 34), (-7, 39), (7, 39)) if jets else (): yh = bas+round(12*math.sqrt(max(0, 1-(x/23)**2)))+2; filet(eau, cx+x, yh, yh+n-10)
     sol(a, plein_(a, hexa(78, 50, cx-8, y0-40))); return fini(a, cx, y0)

@@ -129,10 +129,12 @@ def etal34(tier=3, pays='plaines', sens=1, etat='ouvert', postes=(1, 1, 1), part
     i2 = bf*np.sign(h).astype(int); a[g & (np.roll(i2, sens, 1) != i2) & (d > 1), :3] = 0; a[autour(m) & ~m & ~g & ~cote] = (0, 0, 0, 255); pose(m, col, False)
     # la tête du camp, brodée sur le pan uni, comme de face (R, 28/12 : « sur les étals latéraux, il n'y a pas le sigle »)
     tete34(a, cx, y0-ZF, W, TT, pays, sens)
+    # les mêmes flammes que de face, au bout du faîte : le mât passe derrière la perche, une ligature de corde les tient ensemble (R, 28/12 : « leur layer est bizarre »)
+    F_ = () if tier < 2 else (-TT, W-TT-1) if tier == 2 else (-TT, (W-2*TT)//2, W-TT-1); yb = lambda u: int(y0-ZF+4-u//2-math.ceil(1.5*TT))
+    for u in F_: flamme(a, cx+sens*u, yb(u), pays, *((17, 11, 27) if tier == 3 and u not in (-TT, W-TT-1) else (13, 8, 22)))
     # la perche du faîte
     d = Y-(y0-ZF+4-U//2-np.ceil(1.5*TT)); n = (U >= -TT-3) & (U < W-TT+3) & (d > -4) & (d <= 0); c = rgb(BOIS)[np.where(d == -3, 4, np.where(d == 0, 1, 3))]; pose(n, c)
-    if tier > 1:      # les mêmes flammes que de face, au bout du faîte
-        for u in ((-TT, W-TT-1) if tier == 2 else (-TT, (W-2*TT)//2, W-TT-1)): flamme(a, cx+sens*u, int(y0-ZF+4-u//2-math.ceil(1.5*TT)), pays, *((17, 11, 24) if tier == 3 and u not in (-TT, W-TT-1) else ()))
+    for u in F_: q = (np.abs(X-cx-sens*u) <= 1) & n; q |= np.roll(q, -1, 0) & (np.abs(X-cx-sens*u) <= 1); a[(np.abs(X-cx-sens*u) == 2) & n] = (0, 0, 0, 255); a[q, :3] = rgb(CORDE)[np.where((Y+X) % 3 == 0, 1, np.where((Y+X) % 3 == 1, 4, 3))][q]; a[q, 3] = 255
     sol(a, np.roll(dessus(0, L, 0, 14, 0)[0], (3, -7), (0, 1))); return fini(a, cx, y0)
 # ─── l'étal en trois tiers (R, 28/12 : « un poil plus impressionnante », « un visuel différent entre tier 1, 2 et 3 », « +1 place sur chaque étal à chaque niveau ») ───
 TIERS = {1: (33, (0,)), 2: (49, (-23, 23)), 3: (67, (-43, 0, 43))}      # la demi-largeur, et où se tient chaque marchand

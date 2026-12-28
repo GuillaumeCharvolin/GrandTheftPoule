@@ -30,7 +30,7 @@ def poissons(a, x0, x1, y):
     """des poissons debout, serrés, la tête en l'air"""
     import peche as P; w = x1-x0
     for u, v, an, p in ((.14, -3, 100, 6), (.5, -5, 88, -4), (.86, -3, 78, 5), (.32, 0, 95, 4), (.68, 0, 84, -6)): bois_(a, P.poisson(0, 0, an, p, 18), round(x0+u*w), y+v)
-EPEE = ('...kk...', '..kEDk..', '..kCDk..', '..kabk..', '..kabk..', 'kkkCDkkk', 'kDDDCCDk', 'kkkEDkkk', '..kEDk..', '..kEDk..', '..kERk..', '..kEDk..', '..kDDk..')
+EPEE = ('...kk...', '..kEDk..', '..kCDk..', '..kabk..', '..kabk..', 'kkkCDkkk', 'kDDDCCDk', 'kkkEDkkk', '..kEDk..', '..kEDk..', '..kERk..', '..kEDk..', '..kECk..', '..kEDk..', '..kEDk..', '..kabk..', '..kEDk..', '..kECk..', '..kEDk..', '..kDCk..')
 def ferraille(a, x0, x1, y):
     """de la vieille ferraille, debout dans la caisse : deux barres, une épée ébréchée"""
     T = dict(zip('ABCDE', FER[1:])); R_ = dict(zip('abR', (*ROUILLE[1:3], ROUILLE[2]))); w = x1-x0
@@ -38,18 +38,16 @@ def ferraille(a, x0, x1, y):
         a[y-h-1, x0+u+h//p-1:x0+u+h//p+4] = (0, 0, 0, 255)
         for i in range(h+4): v = y+3-i; q = x0+u+max(0, i-3)//p; a[v, q-1:q+4] = (0, 0, 0, 255); a[v, q:q+3, :3] = rgb(FER)[[2, 3, 5]] if not (h//3 < i-3 < h//3+4) else rgb(ROUILLE)[[1, 2, 3]]
         a[y-h, x0+u+h//p:x0+u+h//p+3, :3] = rgb(FER)[5]
-    lettres(a, x0+7, y-5, EPEE, {**T, **R_})
-def chaine(a, x, y, n=4):
-    """un bout de chaîne qui pend par-dessus le bord"""
-    for i in range(n): lettres(a, x, y+i*3+2, ('.kkk.', 'kEDCk', '.kkk.') if i % 2 else ('.kkk.', 'kEkCk', 'kDkCk', '.kkk.'), dict(zip('CDE', FER[3:])))
+    lettres(a, x0+7, y+3, EPEE, {**T, **R_})
+HACHE = ('..kkkkk.kk..', '.kFEDDkkEDk.', 'kFEDDCCDEDk.', 'kFEDCCCDEDk.', 'kFEDCCCDECk.', '.kFEDCkkDCk.', '..kkkkkkOok.', '......kOOok.', '......kOook.', '......kOOok.', '......kOook.', '......kOOok.', '......kOook.', '......kOook.')
+PIC = ('...kkkkkkkkk...', '.kkFFEEEEDDDkk.', 'kFEDDDCECCDDDCk', 'kEkkkkCDCkkkkDk', '.k...kOOok...k.', '.....kOook.....', '.....kOOok.....', '.....kOook.....', '.....kOOok.....', '.....kOook.....', '.....kOook.....')
+def outils_(a, x0, x1, y):
+    """de vieux outils de fer, le manche dans la caisse, le fer en l'air : une pioche, une hache"""
+    T = {**dict(zip('ABCDEF', FER)), 'O': BOIS[4], 'o': BOIS[2]}; M_ = ('.....kOOok.....', '.....kOook.....'); lettres(a, x1-9, y+3, PIC+M_*5, T); lettres(a, x0+7, y+3, HACHE+('......kOOok.', '......kOook.')*2, T)
 # ─── ce qui se pose par terre ───
-def bois():
-    """le bois rangé, entre deux poteaux, sur deux longerons"""
-    import cours as CU; a = vide(110, 80); cx, y0 = 55, 64; w, h = 50, 32; q = np.array(CU.stere(w, h, 4, False)).astype(int); v = (q[..., :3] == (30, 16, 8)).all(-1); q[v] = 0; z = q[..., 3] > 0
-    b = np.zeros(a.shape, int); b[y0-3-h:y0-3, cx-w//2:cx-w//2+w] = q; m = b[..., 3] > 0; a[autour(m) & ~m] = (0, 0, 0, 255); a[m] = b[m]; a[m, 3] = 255
-    mets(a, rect(a, cx-w//2-4, y0-3, cx+w//2+3, y0), BOIS, np.where(grille(a)[0] == y0-3, 3, 2))
-    for s in (-1, 1): DH.piece(a, CO.poteau(38, 7), cx+s*(w//2+3), y0+1, True)
-    sol(a, rect(a, cx-w//2-14, y0-7, cx+w//2, y0+3)); return fini(a, cx, y0)
+def bois(s=2):
+    """le bois : la cour de travail telle qu'il l'a acceptée, jamais ses morceaux seuls (R, 28/12 : « tu peux pas l'utiliser toute seule comme ça ») ; 2 : le bûcher et son toit, 1 : les grumes et le billot"""
+    import cours as CU; return CU.cour('travail', s)
 def bottes(sorte='blé'):
     """des bottes liées, empilées : la paille des plaines, ou le lin et ses fleurs bleues"""
     import salle as SL; im = Image.new('RGBA', (100, 90)); B = [SL.botte(g, sorte) for g in range(4)]; SL.tas(im, 50, 70, B, (3, 2)); a = np.array(im).astype(int); m = a[..., 3] > 0; sol(a, rect(a, 18, 58, 70, 73)); return fini(a, 50, 70)
@@ -85,21 +83,18 @@ def herbier():
     for k, u in enumerate((-17, 0, 16)):
         v = (0, 2, 1)[k]; a[z:z+5+v, cx+u-1:cx+u+2] = (0, 0, 0, 255); a[z:z+5+v, cx+u, :3] = rgb(CORDE)[3]; bois_(a, {(i, -j-(5 if j < -14 else 0)): c for (i, j), c in sorted(C.bouquet((4, -5, 6)[k], k, 'ail').items(), key=lambda q: q[0][1] < -14)}, cx+u, z+10+v); mets(a, rect(a, cx+u-2, z+9+v, cx+u+2, z+10+v), CORDE, np.where(grille(a)[0] == z+9+v, 4, 2))
     sol(a, rect(a, cx-38, y0-3, cx+26, y0+3)); return fini(a, cx, y0)
-def caisses(gauche, droite, tonneau=False, cercle=False):
-    """deux caisses ouvertes, l'une un peu devant l'autre ; ou une caisse et un tonneau, ou un grand cerclage de roue appuyé contre elle"""
+def caisses(gauche, droite, tonneau=False):
+    """deux caisses ouvertes, l'une un peu devant l'autre ; ou une caisse et un tonneau"""
     a = vide(110, 90); cx, y0 = 55, 72; Y, X = grille(a)
     if tonneau: i, ox, oy = DH.rends(M.tonneau(17, -7), 100, 80, bas=6); colle(a, i, cx-ox, y0-oy); sol(a, ell(a, cx+12, y0-8, 13, 4))
     MC.caisse_(a, cx-29, y0-4, 30, 14, 13, gauche, graine=4)
-    if gauche is ferraille: chaine(a, cx-21, y0-14, 3)
-    if cercle:
-        d = np.hypot((X-cx-13)/12.5, (Y-y0+12)/13.5); m = np.abs(d-1) <= .13; an = np.arctan2(Y-y0+12, X-cx-13); mets(a, m, FER, np.where(Y-(X-cx-13)*.4 < y0-17, 5, np.where(d < .97, 2, 3))); q = m & ((np.abs(an-1.9) < .3) | (np.abs(an+.5) < .22)); a[q, :3] = rgb(ROUILLE)[np.where(d < .97, 1, 2)][q]; sol(a, rect(a, cx+2, y0-1, cx+18, y0+4))
     if droite: MC.caisse_(a, cx+3, y0+2, 30, 13, 12, droite, graine=2); sol(a, rect(a, cx-4, y0-2, cx+16, y0+5))
     sol(a, rect(a, cx-37, y0-8, cx-2, y0-1)); return fini(a, cx, y0)
 def chariot():
     """la charrette des carriers, pleine de pierres"""
     import chantier_carriere as CC; return CC.PIECES['charrette'](0)
-SORTES = dict(chariot=chariot, bois=bois, paille=bottes, lin=lambda: bottes('lin'), farine=farine, pierres=pierre, pierres2=lambda: pierre(1), viande=viande, laine=lambda: caisses(laine, None, True), laines=lambda: caisses(laine, laine),
-              sechoir=sechoir, poisson=lambda: caisses(poissons, poissons), ferraille=lambda: caisses(ferraille, None, cercle=True), ail=herbier, prises=lambda: caisses(ferraille, poissons), pots=lambda: caisses(True, laine))
+SORTES = dict(chariot=chariot, bois=bois, grumes=lambda: bois(1), paille=bottes, lin=lambda: bottes('lin'), farine=farine, pierres=pierre, pierres2=lambda: pierre(1), viande=viande, laine=lambda: caisses(laine, None, True), laines=lambda: caisses(laine, laine),
+              sechoir=sechoir, poisson=lambda: caisses(poissons, poissons), ferraille=lambda: caisses(ferraille, outils_), ail=herbier, prises=lambda: caisses(ferraille, poissons), pots=lambda: caisses(True, laine))
 @functools.lru_cache(None)
 def piece(nom): return SORTES[nom]()
 def planche(out, Z=4):

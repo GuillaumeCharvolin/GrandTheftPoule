@@ -62,11 +62,17 @@ class Coin(Lieu):
     def tuile(s, a): return a[(s.gy+np.arange(s.h)) % TT][:, (s.gx+np.arange(s.w)) % TT]
     def P(s, x, y): return x*U-s.gx, y*U-s.gy
     # ─── le sol ───
+    def nettes(s, r=44):
+        """autour des allées dessinées : leurs coins restent nets, pas de pavé en vrac dans l'angle"""
+        X, Y = np.meshgrid(np.arange(s.w), np.arange(s.h)); m = np.zeros((s.h, s.w), bool)
+        for nom, a, b, e, d in PL.PLACES:
+            if PL.COEURS.get(nom, (0, 0, ''))[2] in ('allee', 'entree', 'pas'): (x0, y0), (x1, y1) = s.P(a, b), s.P(e, d); m |= (X > x0-r) & (X < x1+r) & (Y > y0-r) & (Y < y1+r)
+        return m
     def coins(s, place=False, r=26):
         """deux routes qui se croisent : le coin entre elles est rond, jamais à angle droit (l'usure des roues) ; il est à la plus proche des deux"""
         C = s.C; R = C.route[2]|C.route[3]|place
         if not R.any(): return R
-        gros = R | (PV.ecart(~R, r+1) <= r); coin = (PV.ecart(gros, r+1) > r) & ~R & C.terre & ~C.riv & ~C.lac & ~C.eau & ~C.paroi & ~C.marche
+        gros = R | (PV.ecart(~R, r+1) <= r); coin = (PV.ecart(gros, r+1) > r) & ~R & C.terre & ~C.riv & ~C.lac & ~C.eau & ~C.paroi & ~C.marche & ~s.nettes()
         if coin.any(): a = PV.ecart(~C.route[3], r+2) < PV.ecart(~C.route[2], r+2); C.route[3] |= coin & a; C.route[2] |= coin & ~a; C.toutes |= coin
         return coin
     def sol(s):
@@ -324,7 +330,7 @@ class Coin(Lieu):
         import dehors as DH
         for nom, q in PL.COEURS.items():      # une place dessinée a ses étals et ses meubles à elle
             x, y = map(round, s.P(*q[:2]))
-            if -520 < x < s.w+520 and -560 < y < s.h+620: [s.mets(y+p if p > -800 else p, lambda I, f=f, x=x, y=y: f(I, x, y)) for p, f in PC_.garnie(nom)]      # sous -800 : à plat, sur le sol
+            if -760 < x < s.w+760 and -560 < y < s.h+820: [s.mets(y+p if p > -800 else p, lambda I, f=f, x=x, y=y: f(I, x, y)) for p, f in PC_.garnie(nom)]      # sous -800 : à plat, sur le sol
         for sorte, X, Y in PL.OBJETS:
             if sorte not in ('puits', 'etal', 'reverbere', 'epave') or X > 99 and 57 < Y < 66: continue      # la place forte des plaines se dessine à part
             x, y = map(round, s.P(X, Y))

@@ -204,6 +204,14 @@ Toujours commencer par la colonne de gauche.
 - Une veine est **devant** son rocher (son pied plus bas). Un corps entier tient et passe devant chaque place, décor compris (`plan.controle` le vérifie).
 - Un outil par terre montre toute sa longueur : un coin couché fait plus de la moitié de la hauteur du bloc. Un gros outil se tient debout, appuyé (« le marteau est insane » : ne plus y toucher). Une corde fait tout le tour de ce qu'elle porte.
 
+### Reprendre une pièce, poser un objet (28/12) ●
+« cette asset tu peux pas l'utiliser toute seul comme ça, elle fonctionnerait pas, je l'ai valider dans un ensemble » · « la roue en fer c'est pas très explicite » · « la ce truc est dans le vide » · « les drapeaux sur les coté leur layer est bizarre » · « ya des cut de texture la »
+- **Un ensemble validé se reprend entier** (l'abri, le tas, le billot, les copeaux), jamais une de ses pièces seule.
+- **Un objet se reconnaît au premier coup d'œil** : un outil qui a sa silhouette (hache, pioche, épée), pas une forme qu'il faut expliquer.
+- Ce qui est dans une caisse descend **derrière sa planche de devant**. Le mât d'un drapeau passe derrière la poutre, attaché, et le drapeau vole tout entier au-dessus. Une chaîne garde un contour continu.
+- **Un sol dessiné va jusqu'à la porte** : suivre à pied le chemin de celui qui entre (il débouchait sur de l'herbe, derrière la tour). Une allée dessinée a des coins nets, sans pavé en vrac, et son bout libre se ferme d'une bordure.
+- Une grande maison où l'on passe entre les ailes se dessine **en deux couches** (`chateau.chateau('fond')`, `('ailes')`) : les gens marchent dans la cour, devant l'une et derrière l'autre.
+
 ## 3. Jouer sa revue avant lui
 Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait**, avec ses mots. Les corriger. Recommencer jusqu'à n'en trouver aucun. Puis seulement montrer, et dire ce qui reste faible.
 
@@ -214,7 +222,7 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 | La cascade | l'eau s'arrête, se jette dans le sol ; un arbre devant | haut, chute et bassin = une seule pièce ; un rocher à chaque épaule |
 | Le rocher et son arbre | l'arbre est posé dessus ; de la mousse qui saute d'un bloc à l'autre | le tronc sort d'une fente ; deux ou trois modèles, pas vingt |
 | L'emblème des montagnes, celui de la guilde (proposés : `emblemes.py`) | pas symétrique, trop petit, noir dedans | 27 px de large, une moitié et son reflet, comme `fort.TETE` |
-| La place forte des plaines | c'est la même que le plan d'avant ; petite ; vide ou bourrée ; on ne comprend pas par où on monte | dire l'idée d'abord ; le donjon domine, au milieu ; des gardes à l'échelle ; suivre à pied chaque trajet (entrer, monter au rempart, garder, voir le roi) avant de dessiner |
+| Un grand lieu (la place forte, puis les autres) | c'est la même que le plan d'avant ; petite ; vide ou bourrée ; on ne comprend pas par où on monte | dire l'idée d'abord ; le donjon domine, au milieu ; des gardes à l'échelle ; suivre à pied chaque trajet (entrer, monter au rempart, garder, voir le roi) avant de dessiner |
 | L'assemblage dans l'île | un raccord mur/falaise, une tour coupée par un arbre, l'herbe en bande | la liste des rencontres, puis toute la vue en carreaux (`loupe.py vue.png s.png`) |
 
 **Ce que la machine trouve encore dans la réserve** (pas signalé par lui ; à reprendre quand on se sert de la pièce) : un volet, une lanterne ou un conduit d'un seul ton sur les maisons, la taverne (13), le phare, le vaisselier. Les traits doublés des fenêtres, de la table et du panneau partent tout seuls (`reserve.prends`).

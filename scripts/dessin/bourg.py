@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 import plan as PL
 from arbres import gam, N
-U = 160; NOMS = ('maison', 'grange', 'bergerie', 'noble', 'ecurie')
+U = 160; NOMS = ('maison', 'grange', 'bergerie', 'noble')
 def graine(b): return zlib.crc32(b['nom'].encode())
 def pays(b): return b['ou'] if b['ou'] in ('plaines', 'port', 'montagnes') else 'hors' if b['ou'] == 'guilde' else 'plaines'
 def usage(b): return 'roi' if b['sorte'] in ('noble', 'ecurie') else 'maison' if b['sorte'] == 'maison' else 'recolte'      # ce que dit le toit (`couvertures.USAGES`)

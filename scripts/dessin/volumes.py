@@ -107,6 +107,7 @@ def grain(q, X, Y, Z, n, g):
         a = np.floor((np.degrees(np.arctan2((Y-q['y'])/q['k'], X-q['x']))+360)/14).astype(int); v = np.floor(Z/2).astype(int); return np.where((a+v) % 2 == 0, 1, -1), zero[1]
     if t == 'bout':      # le fond d'un tonneau : des planches debout, une traverse ; sur le dessus, les douves
         bout = n[..., 1] > .5; d, _ = bois(np.where(bout, Z, Y), (X-q['x'])*1.0+60, g); u = np.floor(X-q['x']+60).astype(int) % 6; return np.where(bout, d*(hasard(g)[np.floor((X-q['x']+60)/6).astype(int) % 97, 5] < .6), d), np.where(bout, u == 0, np.floor(np.degrees(np.arcsin(np.clip((X-q['x'])/q['r'], -1, 1)))/18).astype(int) != np.floor(np.degrees(np.arcsin(np.clip((X-1-q['x'])/q['r'], -1, 1)))/18).astype(int))
+    if t in CV.SORTES and q['f'] == 'tour': return CV.grain(t, np.arctan2((Y-q['y'])/q['k'], X-q['x'])*q.get('r', 20)+300, (Z-q['z0'])*q.get('serre', 1.)+4, g)      # le cône d'une tour ronde : les rangs tournent autour, et les tuiles se resserrent vers la pointe
     if t in CV.SORTES: xc = q.get('xc'); return CV.grain(t, *((X+300, Z-Y-q.get('v0', 0)) if xc is None else (Y+300, q.get('v0', 0)-np.abs(X-xc)*1.25)), g)      # les couvertures dessinées pièce par pièce
     if t in ('chaume', 'bardeaux', 'lauze'):      # une couverture : des rangs qui descendent ; vue de face, ou (`xc`) les deux pans d'un pignon
         xc = q.get('xc'); u, v = (X+300, Z-Y+600) if xc is None else (Y+300, 600-np.abs(X-xc)*1.25); H, H2 = hasard(g+60), hasard(g+61); U = np.floor(u).astype(int)

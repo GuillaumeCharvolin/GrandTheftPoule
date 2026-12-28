@@ -117,7 +117,7 @@ addEventListener('keydown',e=>{if(/TEXTAREA/.test(e.target.tagName)||e.target===
 addEventListener('resize',()=>{if(i<V.length)taille()});
 // ─── la fin : toutes les notes partent, quel que soit le bouton choisi
 const mot=d=>d?.etat==='ok'?'ça va':d?.etat==='non'||d?.points.length||d?.note.trim()?'à revoir':'pas encore vu';
-function texte(){const l=['__TITRE__'];for(const v of V){const d=E[v.k];l.push(v.n+' : '+mot(d));if(d?.note.trim())l.push('  - '+d.note.trim());d?.points.forEach((p,n)=>l.push('  - point '+(n+1)+' ('+p.x+', '+p.y+') : '+(p.note.trim()||'sans note')))}if(E.fin?.note.trim())l.push('En général : '+E.fin.note.trim());return l.join('\n')}
+function texte(){const l=[document.querySelector('h1').textContent];for(const v of V){const d=E[v.k];l.push(v.n+' : '+mot(d));if(d?.note.trim())l.push('  - '+d.note.trim());d?.points.forEach((p,n)=>l.push('  - point '+(n+1)+' ('+p.x+', '+p.y+') : '+(p.note.trim()||'sans note')))}if(E.fin?.note.trim())l.push('En général : '+E.fin.note.trim());return l.join('\n')}
 function bilan(){$('liste').replaceChildren(...V.map((v,j)=>{const d=E[v.k],n=(d?.points.length||0)+(d?.note.trim()?1:0),l=el('li'),b=el('button','',v.n);b.onclick=()=>va(j);l.append(b,el('span','',mot(d)+(n?', '+n+' remarque'+(n>1?'s':''):'')));return l}));$('tout').value=de('fin').note;$('texte').value=texte();$('merci').hidden=!E.fin?.fini}
 $('tout').oninput=()=>{de('fin').note=$('tout').value;change('fin');$('texte').value=texte()};
 $('fini').onclick=()=>{de('fin').fini=true;change('fin',1);$('merci').textContent=db?'Merci ! Retourne dans la conversation et écris « c\'est fait » : je lis ton avis ici.':'L\'enregistrement ne marche pas ici : copie le texte ci-dessous et colle-le dans la conversation.';$('merci').hidden=false};

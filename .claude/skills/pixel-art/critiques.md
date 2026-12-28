@@ -47,6 +47,9 @@ Toujours commencer par la colonne de gauche.
 
 - **Un accessoire posé contre un beau bâtiment doit être aussi bien dessiné que lui** (« super moche », la meule ; « manque toujours de texture », les sacs ; « naze par rapport à la beauté du reste », la lampe du phare, 28/12) : prendre la pièce validée dans la réserve, ou s'en passer. Une fenêtre éclairée a un cœur crème, un bord orange et des croisillons, jamais un aplat orange. Un filet clair à la couleur du royaume finit une grande pièce.
 
+- **Un bloc de pierre taillée n'est pas une boîte** (« pas assez de texture », 28/12) : le dessus scié, la face avec les traces d'un outil (bord lissé et cœur brut, coups de ciseau, saignées des coins), une arête claire ébréchée, un ou deux coins cassés par tas, jamais tous (`chantier_carriere.pierre`).
+- **Une machine raconte comment elle marche** (« trop simple, tu peux faire mieux », la chèvre à trois perches, 28/12) : chercher la vraie, la plus belle de l'époque, puis dessiner toute la chaîne : qui pousse, ce qui tourne, où passe la corde, ce qu'elle soulève. À la main, pièce par pièce, du bois veiné, du fer aux joints (`grue.py`).
+
 ### Le « slop » : une texture qui ne ressemble à rien ●●●
 « une grosse masse de pixels pareille » · « les pixels de texture sont slop quand les pierres roulent » · « une éclaircie dans la partie à l'ombre »
 - Une matière = des pièces. Aucun pixel seul. En mouvement, une face = un aplat qui change d'un coup. → machine : `pixel seul` ; œil : ×8.

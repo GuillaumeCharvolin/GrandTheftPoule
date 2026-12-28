@@ -1,35 +1,65 @@
 """Ce que les carriers ont laissé (R, 28/12 : « c'est assez vide, essaie de mettre des trucs : des petits buissons qui ont eu le temps de repousser, une cabane sans porte, des caisses avec de la pierre dedans […] travaille sur des décors »).
-Chaque chose a servi : la pierre se fend (`fendue`), se taille et s'empile (`blocs`), se lève (`chevre`), se roule (`charrette`), attend en caisse (`depot`) ; le carrier dormait dans sa `cabane`. Depuis, les buissons repoussent (`pousses`).
+Chaque chose a servi : la pierre se fend (`fendue`), se taille et s'empile (`blocs`), se lève (la grande grue : `grue.py`), se roule (`charrette`), attend en caisse (`depot`) ; le carrier dormait dans sa `cabane`. Depuis, les buissons repoussent (`pousses`).
 `PIECES[nom](g)` → (image, ox, oy), comme `village.py` ; où elles sont : `plan.DECORS`. python3 chantier_carriere.py <png> : la planche"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from facades import *
 from volumes import NOIR, roc, penche, taille
+import matiere as MT, grue as GR
 from village import gam, porte
 import meubles as M, arbres as A, rochers as R_
 from PIL import ImageDraw
-T_BLOC = gam('2a2e3a 565c6c 7e8696 a4aab2 c4c8c6'); CORDE = gam('4a3418 7c5c2c b08c4c dcc080 f0dca8')
+T_BLOC = gam('2a2e3a 565c6c 7e8696 a4aab2 c4c8c6')
 def bloc(x, y, z, l=20, p=13, h=11, dt=1): return pave(x-l/2, x+l/2, y-p, y, z, z+h, T_BLOC, 'uni', g=groupe(), dt=dt)
 def cales(x0, x1, y0, y1): return [pave(x, x+4, y0, y1, 0, 4, CHENE, 'bois', axe='y', g=groupe(), dt=1) for x in (x0+4, x1-8)]
-def taches(L, dy=0):
-    """à la main, sur les blocs : les coups de ciseau de la taille et un coin ébréché ; L : (x, z du haut de la face, largeur, hauteur, graine)"""
-    def f(im, ox, oy):
-        d = im.load()
-        for x, y, z, l, h, g in L:
-            for k in range(3):
-                u = round(ox+x-l/2+4+(g*7+k*6) % (l-8)); v = round(oy+y-z-h+3+(g*3+k*4) % max(1, h-5))
-                for i in range(3): d[u+i, v-(i > 1)] = tuple(T_BLOC[1][:3])+(255,)
-                d[u+1, v+1] = tuple(T_BLOC[4][:3])+(255,)
-                w = round(oy+y-z-h-3-(g*5+k*3) % 7); e = round(ox+x-l/2+3+(g*11+k*7) % (l-7))      # sur le dessus, des traits de scie
-                if im.getpixel((e, w))[:3] in [tuple(c[:3]) for c in T_BLOC[2:]]: [d.__setitem__((e+i, w), tuple(T_BLOC[2][:3])+(255,)) for i in range(4)]
-    return f
+T_TAILLE = np.array([c[:3] for c in gam('23273a 474d63 656c82 868da0 a9afba cdd2d0 e8ebe4')])      # la roche de la carrière, plus claire là où elle vient d'être taillée
+def pierre(l, p, h, g, coins=(0, 0, 0, 0), sorte=None):
+    """un bloc sorti de la carrière, à la main (R, 28/12 : « pas assez de texture ») : le dessus scié, la face taillée. sorte 0 : un bord lissé autour d'un cœur brut ; 1 : tout au ciseau, en traits penchés ; 2 : fendu aux coins, leurs saignées en haut et une fêlure. coins : ce qui est cassé au fond à gauche, au fond à droite, en bas à gauche, en bas à droite (en pixels). Rend les tons (-1 : rien)"""
+    r = np.random.default_rng(g*17+3); so = g % 3 if sorte is None else sorte; H_, W_ = p+h, l; T = np.zeros((H_, W_), int)
+    D_ = np.array([0, 3, 4, 5, 5])[MT.face(p, l, g*7+1, (.35, .8), 1.05)]; F_ = np.array([0, 1, 2, 3, 3])[MT.face(h, l, g*7+2, (-.35, .9), 1.)]
+    for y in range(3+g % 3, p-2, 6):      # le dessus : la scie est passée par là, en longs traits qui s'interrompent
+        x = int(r.integers(1, 6))
+        while x < l-3: n = int(r.integers(4, 10)); D_[y, x:min(l-2, x+n)] -= 1; D_[min(p-1, y+1), x+1:min(l-2, x+n-1)] = np.minimum(5, D_[min(p-1, y+1), x+1:min(l-2, x+n-1)]+1); x += n+int(r.integers(3, 8))
+    if so == 0:      # le bord lissé, le cœur laissé brut : il ressort, clair en haut, sombre dessous
+        F_[:2] = F_[-2:] = 3; F_[:, :2] = F_[:, -2:] = 3; c = F_[2:-2, 2:-2]; c[0] = np.where(MT.bruit(1, c.shape[1], g, 1, 4)[0] > .35, 4, 3); c[-1] = 1; c[:, -1] = 1; c[:, 0] = np.maximum(c[:, 0], 3)
+        for _ in range(4): a, b = int(r.integers(1, c.shape[0]-2)), int(r.integers(1, c.shape[1]-5)); c[a, b:b+3] = 1; c[a+1, b+1:b+4] = 4
+    elif so == 1:      # des rangs de coups de ciseau, tous dans le même sens
+        for y in range(1, h-3, 4):
+            for x in range(1+(y//4 % 2)*2, l-3, 4):
+                if r.random() < .82:
+                    for k in range(3): F_[y+k, x+2-k] = 1; F_[y+k, min(l-1, x+3-k)] = 4 if k < 2 else 3
+    else:
+        for x in range(3+g % 2, l-3, 5): F_[:4, x:x+2] = (1, 3); F_[4, x] = 0
+        x, y = int(l*r.uniform(.3, .7)), 4; s_ = 1 if g % 2 else -1
+        while y < h and 1 < x < l-2: F_[y, x] = 0; F_[y, x+1] = 4; x += s_*int(r.random() < .5); y += 1
+        for _ in range(3): a, b = int(r.integers(5, h-2)), int(r.integers(1, l-5)); F_[a, b:b+3] = 1; F_[a+1, b+1:b+4] = 4
+    F_[-1] = np.minimum(F_[-1], 1); T[:p], T[p:] = D_, F_; T[p-1] = 6; T[p-1, np.arange(l)[MT.bruit(1, l, g+4, 1, 5)[0] < .36]] = 5      # l'arête, vive
+    for _ in range(2): x, n = int(r.integers(2, l-6)), int(r.integers(3, 5)); T[p-1, x:x+n] = 2; T[p, x:x+n] = 1 if so < 2 else T[p, x:x+n]; T[p-2, x:x+n] = 5; T[p+1, x+1:x+n-1] = 4      # l'arête, ébréchée
+    for (y0, dy, x0, dx), c in zip(((0, 1, 0, 1), (0, 1, l-1, -1), (H_-1, -1, 0, 1), (H_-1, -1, l-1, -1)), coins):      # un coin cassé : une petite facette claire, puis plus rien
+        if not c: continue
+        marche = [max(0, round((c-i)*(1.7-.25*(i % 2)))) for i in range(c+3)]      # une cassure inégale, plus large que haute
+        for i, n in enumerate(marche):
+            for k in range(n+3-(i > c)):
+                if i < c and k < n: T[y0+dy*i, x0+dx*k] = -1
+                elif T[y0+dy*i, x0+dx*k] >= 0: T[y0+dy*i, x0+dx*k] = (6 if k-n < 1 else 5 if k-n < 2 else 3) if dy > 0 else (4 if k-n < 1 else 1)
+    return T
+def pose_pierre(d, X, Y, T, ombre=()):
+    """X : son bord gauche ; Y : le bas de sa face ; un trait noir autour. ombre : (x0, x1), là où un bloc posé dessus lui prend le jour, sur son dessus"""
+    H_, W_ = T.shape; m = np.pad(T >= 0, 1); v = m.copy(); v[1:] |= m[:-1]; v[:-1] |= m[1:]; v[:, 1:] |= m[:, :-1]; v[:, :-1] |= m[:, 1:]
+    for y, x in zip(*np.nonzero(v)): k = T[y-1, x-1] if m[y, x] else -1; d[X+x-1, Y-H_+y] = (0, 0, 0, 255) if k < 0 else (*map(int, T_TAILLE[max(0, k-(1 if any(a <= x-1 < b for a, b in ombre) and k > 1 else 0))]), 255)
+CASSE = ({(0, 0): (0, 0, 5, 0), (1, 1): (0, 4, 0, 0)}, {(0, 1): (0, 0, 0, 4), (1, 0): (5, 0, 0, 0)}, {(0, 2): (0, 5, 0, 0), (1, 0): (0, 0, 3, 0)}, {(0, 0): (0, 0, 4, 0), (1, 1): (0, 6, 0, 0)})      # un ou deux coins cassés par tas, pas plus
 def blocs(g=0):
     """des blocs taillés, empilés sur leurs cales, prêts à partir"""
-    n = ((3, 2), (2, 1), (3, 1), (2, 2))[g % 4]; l, h = 23, 12; L, P = cales(-n[0]*l/2, n[0]*l/2, -15, 1), []
-    for r, k in enumerate(n):
-        for i in range(k): x = (i-(k-1)/2)*(l+1)+(3 if r and g % 2 else 0); L.append(bloc(x, 0, 4+r*h, l, 14, h, 1-(i+r+g) % 2)); P.append((x, 0, 4+r*h, l, h, g+i*3+r*5))
-    return rends(L, 130, 80, bas=26, peint=(taches(P),))
+    n = ((3, 2), (2, 1), (3, 1), (2, 2))[g % 4]; l, h, p = 25, 14, 13; L, P = cales(-n[0]*(l+1)/2, n[0]*(l+1)/2, -14, 1), []
+    for q, k in enumerate(n):
+        for i in range(k): x = round((i-k/2)*(l+1))+(4 if q and g % 2 else 0); L.append(bloc(x+l/2, 0, 4+q*(h+1), l+1, p, h)); P.append((x, 4+q*(h+1), g*5+i*4+q*7, CASSE[g % 4].get((q, i), (0, 0, 0, 0)), q))
+    def f(im, ox, oy):
+        d = im.load(); a = np.array(im); opaque = (a[..., 3] > 200)
+        for y in range(oy-3, 0, -1):      # la place des blocs : on repart de rien
+            for x in np.nonzero(opaque[y-1])[0]: d[int(x), y-1] = (0, 0, 0, 0)
+        for x, z, k, c, q in P: haut = [(X-x-3, X-x+l+2) for X, Z, *_, q2 in P if q2 == q+1]; pose_pierre(d, ox+x, oy-z, pierre(l, p, h, k, c), haut)
+    return rends(L, 130, 84, bas=26, peint=(f,))
 def fendue(g=0):
     """un bloc qu'on fendait, de la même roche que les parois : une rangée de coins de fer dans la fente, un quartier déjà tombé, des éclats"""
     s = -1 if g % 2 else 1; W, H, ox, oy = 150, 110, 75, 80; im = Image.new('RGBA', (W, H)); o = ImageDraw.Draw(im); o.polygon([(ox-46, oy-6), (ox-30, oy-14), (ox+34, oy-10), (ox+38, oy+4), (ox-34, oy+8)], fill=(0, 0, 0, 88))
@@ -75,29 +105,6 @@ def charrette(g=0):
     L += [penche((s*(w+13), y, z-4.4), (32, 2.6, 2.6), ry=s*20, m=CHENE, t='uni', g=groupe(), dt=1) for y in (-3, -p+4)]+[pave(s*(w+21)-1.4, s*(w+21)+1.4, -p+3, -1, 5, 8, FONCE, 'uni', g=groupe(), dt=1)]
     if g < 2: L += [roc(i, j, a, a*.75, a*.72, 41+k*5+g, z+q, gr=groupe()) for k, (i, j, q, a) in enumerate(((-15, -16, 7, 15), (0, -17, 7, 16), (14, -16, 7, 14), (-9, -11, 6, 13), (6, -11, 6, 14), (18, -11, 6, 11), (-1, -14, 12, 14)))]
     return rends(L, 150, 90, bas=30, peint=(lambda im, ox, oy: roue_(im, ox-3*s, oy-10, 14),))
-def chevre(g=0):
-    """la chèvre : trois perches, une poulie, un treuil, et le bloc qui pend toujours au bout de sa corde"""
-    H = 104; e = 27; L = [penche((s*e/2, 0, H/2), (4.4, 4.4, math.hypot(H, e)), ry=-s*math.degrees(math.atan2(e, H)), m=CHENE, t='uni', g=groupe(), dt=1) for s in (-1, 1)]
-    L = [penche((0, -22, H/2), (4.4, 4.4, math.hypot(H, 44)), rx=-math.degrees(math.atan2(44, H)), m=CHENE, t='uni', g=groupe(), dt=0)]+L+[pave(-15, 15, -1, 1.6, 52, 55.5, CHENE, 'bois', g=groupe(), dt=1)]
-    L += [rondin(-20, 20, 2, 17, 4.6, CORDE, 'uni', g=groupe(), dt=0), rondin(-27, -19, 2, 17, 3, CHENE, 'uni', g=groupe(), dt=1), rondin(19, 27, 2, 17, 3, CHENE, 'uni', g=groupe(), dt=1), bloc(0, 12, 30, 24, 15, 13)]
-    L += [pave(-30, -27, 1, 4, 6, 28, CHENE, 'bois', axe='z', g=groupe(), dt=1), pave(27, 30, 1, 4, 6, 28, CHENE, 'bois', axe='z', g=groupe(), dt=1)]
-    def f(im, ox, oy):
-        d = im.load(); C = [tuple(c[:3])+(255,) for c in CORDE]; F = [tuple(c[:3])+(255,) for c in FER]; N_ = (0, 0, 0, 255); y0, y1 = oy-H+4, oy+12-43
-        def brin(x0, y0, x1, y1):
-            n = max(abs(x1-x0), abs(y1-y0))
-            for k in range(n+1): x, y = round(x0+(x1-x0)*k/n), round(y0+(y1-y0)*k/n); [d.__setitem__((x+i, y), c) for i, c in ((-1, N_), (0, C[2 if k % 3 else 1]), (1, C[3]), (2, N_))]
-        for k in range(-18, 19, 2):      # la corde enroulée sur le treuil
-            for j in range(-4, 5): d[ox+k, oy+2-17+j] = C[1 if j > 1 else 2]
-        for j in range(4): [d.__setitem__((ox+i, oy-H+j-1), C[(i+j) % 2+1] if abs(i) < 5 else N_) for i in range(-5, 6)]      # les perches, liées en haut
-        brin(ox+2, y0+9, ox+9, oy-19); brin(ox-1, y0+9, ox-1, y1-9)
-        for j in range(-5, 6):
-            for i in range(-5, 6):
-                h = math.hypot(i, j)
-                if h < 5.4: d[ox+i, y0+5+j] = N_ if h > 4.4 or h < 1 else F[4 if i-j > 2 else 3 if i-j > -2 else 2]
-        for s in (-1, 1): brin(ox, y1-9, ox+s*9, y1)      # l'élingue, sous le bloc
-        for x in (ox-9, ox+8):
-            for j in range(0, 14): d[x, y1+j] = C[3 if x > ox else 2]; d[x-1, y1+j] = N_; d[x+1, y1+j] = N_
-    return rends(L, 120, 170, bas=44, peint=(f,))
 def cabane(g=0):
     """la cabane du carrier : des rondins sur un pied de pierre, un vieux toit de mousse crevé. Pas d'entrée tant qu'on ne peut pas y aller (R, 28/12)"""
     w, h, D = 42, 37, 40; MO_ = gam('1c3018 2f4a22 4a6c30 6c9044 98b864'); L = [pave(-w, w, -D, -3, 0, h, FONCE, g=groupe())]+[rondin(-w-3, w+3, -3, 9+6.8*k, 3.9, CHENE, 'bois', g=groupe(), graine=k*3+g, lame=9, dt=-1) for k in range(5)]
@@ -113,10 +120,10 @@ def pousses(g=0):
     im = Image.new('RGBA', (60, 50)); ox, oy = 30, 40; k = g % 4; l = (15, 11, 18, 8)[k]; o = Image.new('RGBA', im.size); ImageDraw.Draw(o).ellipse((ox-l-3, oy-4, ox+l-1, oy+3), fill=(0, 0, 0, 88)); im.alpha_composite(o)
     F = ([(ox-3, oy-15, 8, 6), (ox+6, oy-10, 9, 6), (ox-7, oy-8, 9, 6), (ox+1, oy-5, 11, 5)], [(ox+1, oy-11, 7, 5), (ox-3, oy-6, 8, 5), (ox+4, oy-4, 7, 4)], [(ox-6, oy-17, 9, 6), (ox+7, oy-15, 9, 6), (ox-11, oy-9, 9, 6), (ox+10, oy-8, 9, 6), (ox-1, oy-6, 12, 6)], [(ox, oy-7, 7, 5), (ox+1, oy-4, 7, 4)])[k]
     A.feuillage(im, F, (A.VERT, A.SOMBRE, A.VERT, A.VERT)[k], 'ronde', 7+g); return im, ox, oy
-PIECES = {k: functools.lru_cache(None)(v) for k, v in dict(blocs=blocs, fendue=fendue, depot=depot, charrette=charrette, chevre=chevre, cabane=cabane, pousses=pousses).items()}
+PIECES = {k: functools.lru_cache(None)(v) for k, v in dict(blocs=blocs, fendue=fendue, depot=depot, charrette=charrette, grue=lambda g=0: GR.grue(g), cabane=cabane, pousses=pousses).items()}
 if __name__ == '__main__':
     o = Image.new('RGBA', (820, 360), (126, 122, 106, 255)); x, y, r = 5, 0, 0
-    for n, g in [('blocs', 0), ('blocs', 1), ('blocs', 2), ('fendue', 0), ('fendue', 1), ('depot', 0), ('depot', 1), ('depot', 2), ('charrette', 0), ('charrette', 3), ('pousses', 0), ('pousses', 1), ('pousses', 2), ('pousses', 3), ('chevre', 0), ('cabane', 0)]:
+    for n, g in [('blocs', 0), ('blocs', 1), ('blocs', 2), ('fendue', 0), ('fendue', 1), ('depot', 0), ('depot', 1), ('depot', 2), ('charrette', 0), ('charrette', 3), ('pousses', 0), ('pousses', 1), ('pousses', 2), ('pousses', 3), ('grue', 0), ('cabane', 0)]:
         i, ox, oy = PIECES[n](g); b = i.getbbox(); i = i.crop(b)
         if x+i.width > 815: x, y, r = 5, y+r+8, 0
         o.alpha_composite(i, (x, y)); x += i.width+8; r = max(r, i.height)

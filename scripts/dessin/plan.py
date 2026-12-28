@@ -146,7 +146,7 @@ def pieds_montees():
         for x, y, k in L: o += {'face': [(x-.3, y, x+.3, y+.55)], 'longe': [(x-.7, y, x+.36, y+.32)], 'est': [(x+.34, y-.3, x+1, y+.12)], 'ouest': [(x-1, y-.3, x-.34, y+.12)], 'pied': [(x-.2, y+.06, x+.2, y+.6)]}[k]
     return o
 # Ce que les carriers ont laissé (R, 28/12 : « c'est assez vide […] travaille sur des décors »), dessiné par `chantier_carriere.py` : (pièce, variante, x, y du pied, demi-largeur). Le carrier vivait près du trou ; la pierre se fend au pied des gradins, attend au bord de la piste, descend par la chèvre.
-DECORS = [('pousses', 2, 64.72, 13.2, .1), ('cabane', 0, 65.05, 13.3, .3), ('depot', 0, 65.62, 13.42, .28), ('pousses', 3, 64.68, 13.42, .06), ('gravats', 34, 66.0, 13.78, .1), ('chevre', 0, 66.27, 13.62, .2), ('blocs', 0, 65.7, 14.2, .26), ('blocs', 1, 66.13, 14.42, .18),      # le camp du carrier : sa cabane, ses caisses, la chèvre au bord du trou
+DECORS = [('pousses', 2, 64.72, 13.2, .1), ('cabane', 0, 65.05, 13.3, .3), ('depot', 0, 65.62, 13.42, .28), ('pousses', 3, 64.68, 13.42, .06), ('gravats', 34, 66.0, 13.78, .1), ('grue', 0, 66.31, 13.35, .39), ('blocs', 0, 65.7, 14.2, .26), ('blocs', 1, 66.13, 14.42, .18),      # le camp du carrier : sa cabane, ses caisses, la grue au bord du trou, qui en sort un bloc
           ('charrette', 0, 65.4, 12.1, .3),
           ('pousses', 0, 61.62, 12.42, .1), ('fendue', 1, 62.1, 12.5, .26), ('gravats', 40, 62.5, 12.62, .13), ('blocs', 2, 62.95, 12.72, .26), ('pousses', 1, 63.32, 12.78, .1),      # où l'on fendait, où l'on taillait
           ('fendue', 0, 67.7, 10.15, .26), ('gravats', 46, 68.12, 10.3, .14), ('depot', 1, 68.5, 10.38, .24), ('pousses', 1, 67.32, 10.2, .08),

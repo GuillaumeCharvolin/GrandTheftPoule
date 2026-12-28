@@ -248,3 +248,4 @@
 | les sacs de farine unis | « manque toujours de texture » (28/12) | le sac du meunier (`meubles.SAC`) |
 | une porte penchée sur l'angle d'une tour | « une porte classique », de face, en haut (28/12) | `porte34.Porte.de_face` |
 | le palier carré en haut d'un escalier, contre un mur vu de côté | « tu pourrais couper la plateforme » (28/12) | `fort.longe(…, bout=True)` |
+| la chèvre à trois perches de la carrière, les blocs taillés unis | « trop simple », « pas assez de texture » (28/12) | `grue.py`, `chantier_carriere.pierre` |

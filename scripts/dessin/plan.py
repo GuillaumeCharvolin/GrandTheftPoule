@@ -50,6 +50,7 @@ PRES = [P_('25,13 28.4,10.4 32.6,10.8 36.4,8.8 38.2,9.1 39.1,10.4 39.4,12 39.6,1
 PATURE = P_('53.2,25.4 57,24.2 61,23.8 63.6,25.2 63.4,27.6 63.8,30.6 61.8,33.4 57.4,32.4 56,29.4 53.8,28')
 VILLE = P_('42.8,10.8 46,9.8 50,10.2 54,9.8 58,11.6 60.8,13.6 61.6,17.4 61.4,21 59.4,22.8 44.6,22.8 42.6,21 42.2,17.4')
 CARRIERE = P_('59.9,12 59.1,9.2 60.5,6.6 63.8,5.4 67.4,6.4 70,9.2 71.1,12.6 70.2,15.8 66.4,16.7 63.2,15.7 61.2,14.2')
+ILES = [P_('53.5,38.9 53.75,38.35 54.35,38.2 54.7,37.7 55.35,37.75 55.75,38.2 56.35,38.35 56.4,38.75 55.85,39 55.5,39.35 54.95,39.2 54.35,39.45 53.8,39.35')]      # une île au milieu du lac de la guilde : trois arbres, personne
 ILOTS_ROCHE = [(66.2, 9.5, .42, .3), (65.9, 13.95, .4, .24)]      # les piles de roche laissées debout : ce qui fait les couloirs et les alcôves de la carrière
 PLAGES = [("la plage d'arrivée", P_('94,66.9 92,70 89.8,74 87,77.6 84.6,80.2 82.6,80.8 82.4,78.4 84.6,75.2 87.2,72.6 88.8,69.4 91,66.9')), ('la plage des gorges', P_('72,17.6 76,22.4 79.4,27 80.2,29.6 78,29.4 75,25 72,21.4')), ("l'anse de l'est", P_('87.4,33 88.8,31 91,32 92.5,30 95.2,30 96.8,32.4 95.8,36.4 93.4,37.4 90,36.6 88,35.8'))]
 CHAMPS = [P_('73,46.6 75.6,44.4 79,43.9 80.6,46 80.8,49 78.6,50.6 74.8,50.4 72.8,49'), P_('74,53 77.4,52.5 80.2,52.9 81.2,55.6 80.8,58 78,58.4 75.8,57 74.2,55'), P_('83.8,46.4 85.6,45.4 87.8,46 88.6,48 87.4,49.7 84,49.8'), P_('83.8,53.2 85.4,52.8 86.2,54.6 86,57 84.4,57.8 83.9,56')]
@@ -64,17 +65,17 @@ ETAGES = [
  ('les alpages', 1, 1.1, 'roche', 0, P_('17,18 21,21 24.6,22.9 27.8,23.8 30.4,24.2 32.8,24.4 35.4,24.4 38,23.6 40.6,22.8 42.2,22.3 42.6,21.4 42.6,20 42.6,18.2 43,16.6 45,12 45,0 30,-3 17,0')),
  ('la ville haute', 1, .75, 'taille', 0, P_('42.6,0 42.6,18.35 61.4,18.35 61.4,0')),
  ('les hauts de la carrière', 1, 1.1, 'roche', 0, P_('61.4,-2 61.4,19.1 63.6,19.1 63.6,17.5 62.7,17.5 62.7,16.6 69.8,16.6 72.2,15.4 72.2,13.8 75,12.4 75,-3')),      # sa falaise passe entre la carrière et la route des gorges : on n'y monte que par la ville (R, 28/12)
- ('le fond de la carrière', 0, -1, 'roche', 0, P_('61.9,10.7 62.4,9.2 64,8.2 66.6,8.5 68.2,10.5 68.7,12.8 67.7,14.6 65.4,15 63.2,14.1 62.1,12.7')), # deux gradins, on y descend en tournant
- ('le trou de la carrière', -1, -.85, 'roche', 0, P_('63.3,11.7 64.1,10.6 66,10.4 67.1,11.4 67.2,12.8 66,13.5 64.2,13.2')),
+ ('le fond de la carrière', 0, -1, 'roche', 0, P_('63.84,8.07 65.85,8.07 68.55,9.42 68.55,14 67.8,14.37 64.07,14.37 62.2,13.44 62.2,8.89')), # deux gradins, on y descend en tournant
+ ('le trou de la carrière', -1, -.85, 'roche', 0, P_('64.6,10.65 66.5,10.65 67.1,10.95 67.1,12.8 66.5,13.1 64.3,13.1 63.9,12.9 63.9,11')),
  ("l'alpage d'en haut", 2, .75, 'roche', 0, P_('20,-3 21,12.4 24,13.7 27.6,14.2 31,14.1 34.8,14.2 38.2,14 39.9,14 41.2,13.1 42.1,11.7 42.6,10.2 42.9,8.4 41,-3')),
  ('le parvis du trône', 2, 1.1, 'roche', 0, P_('44.2,4 44.2,9.6 45.4,11 48,11.2 52,11.2 54.6,11 55.8,9.6 55.8,4 50,2')),
- ('le Pays de Dun', 1, 1, 'roche', 0, P_('52.2,24.8 56,24 60.6,23.4 64,24 64.8,26 65,28.2 65.4,30 66.6,31.6 66.6,33.6 64,34.4 61,34.7 57,34.1 54.6,32.6 52.8,30 51.8,27')),
- ('la corniche des grottes', 2, 1.2, 'roche', 0, P_('57.4,27.6 58.6,26.9 60.6,26.4 61.9,27 62.2,28.2 61.2,28.9 59.4,29 57.7,28.9')),
+ ('le Pays de Dun', 1, 1, 'roche', 0, P_('64.99,24.26 64.99,25.6 65.9,26.05 65.9,27.6 64.99,27.6 64.99,29.89 66.85,30.82 66.85,33.3 65.75,33.3 65.75,34.1 64.1,34.1 62.96,34.69 57.79,34.69 53.95,32.77 53.95,31.39 53,30.91 53,29.74 52.05,29.26 52.05,25 53.15,24.45 54.36,24.45 55.84,23.71 63.89,23.71')),
+ ('la corniche des grottes', 2, 1.2, 'roche', 0, P_('58.9,26.8 62.6,26.8 62.6,28.3 61.6,28.3 60.7,28.75 58.9,28.75 57.6,28.1 57.6,27.45')),
  ('la colline du lac', 1, 1, 'terre', 0, P_('32.4,28.4 34.4,26.9 37,28.2 39.4,29.2 41.2,30.4 41.5,32.2 41.9,33.6 41,34.5 38.6,34.8 36,34.7 33.6,34.6 32.2,33.6 32,31')),
- ('la butte du village abandonné', 1, 0.9, 'terre', 0, P_('61.35,37.4 62.4,36.2 65.4,36.1 67.6,37.5 68.7,40 68.6,43 67.3,45.3 65,46.2 62.6,46.3 61.4,45.5 61.35,42 61.35,39.6')),
+ ('la butte du village abandonné', 1, 0.9, 'terre', 0, P_('60.3,36.95 61.6,36.3 65.85,36.3 68.25,37.5 68.25,45.4 67.5,45.78 62.1,45.78 61.45,45.45 61.45,39.9 60.3,39.9')),
  ('le rocher de la guilde', 1, 1.9, 'roche', 0, P_('46.8,51.1 52,51.1 52.9,50.4 55.5,50.4 56.4,51.1 61.65,51.1 61.65,58.2 62.6,58.2 62.6,66.2 51.6,66.2 46.8,63.8')),      # contre ses deux rivières (R) : son bord, c'est leur rive
- ('la rue haute', 1, 0.6, 'taille', 0, P_('15,50.2 30.3,50.2 30.3,52.25 20.4,52.35 19.4,51.7 15,51.5')),
- ('la butte du hameau', 1, 0.7, 'terre', 1, P_('91.6,46 91.8,44.4 93.4,43.7 96,43.6 98.8,43.8 103,46 104,51 102.6,54.4 99.6,54.9 97.9,53.4 96.2,52.6 94.6,52.5 92.6,52.55 91.7,51.9 91.5,49')),
+ ('la rue haute', 1, 0.6, 'taille', 0, P_('15,50.2 30.3,50.2 30.3,52.25 19.9,52.25 19.9,51.5 15,51.5')),
+ ('la butte du hameau', 1, 0.7, 'terre', 1, P_('92.9,43.85 99.3,43.85 103.55,45.97 103.55,54.05 102.25,54.7 101.2,54.7 96.9,52.55 92.2,52.55 91.6,52.25 91.6,44.5')),
  ('le rocher du roi', 0, 1.4, 'roche', 1, P_('98,54.2 101.5,53 105.5,52.5 110.6,53.5 111.6,60 111,68 108.5,71 100.5,71 97.4,68.4 97,63 97.1,58.6 97.2,56')),
  ('la tête du pont', 0, 1.4, 'roche', 1, P_('95.2,62.8 95.2,61.6 98.2,61.6 98.75,63.9 98.7,66 95.4,67.6 94.2,67.4 94.2,65.6')),      # la rive en face de la porte : la même roche, à la même hauteur ; le pont-levis est à plat
  ('la terrasse du château', 1, 0.7, 'taille', 0, P_('99.1,57 107.3,57 107.3,60.8 99.1,60.8')),
@@ -96,7 +97,7 @@ R = [
  (3, 'route du Sud', '35.6,65.4 35.9,66.3 36.6,67.1 37.4,67.3 38.6,67.3 40,67.3 41.2,67.5 42.4,68.8 44,70 46.4,70.6 54,70.2 62,69.6 70,68.8 77,68.2 83,66.6 86.6,65.1 90.4,64.9 91.4,63.6 92.2,62.6'),
  (3, 'route des Lacs', '31.4,50 31.35,49.2 30.7,48.1 29.8,47 26.8,43.4 25.8,39 27,34.8 28.8,31 31,26.8 33.2,23.6 36.2,20.4 38.6,19.7 40.6,19.35 41.4,18.7 41.85,17.9 42.5,17.45 44.2,17.4 46,17.4 50,17.4 56,17.4 59.8,17.4 61.5,17.45 62.15,17.9'),
  (3, 'rue du quai', '31.4,50 31.5,53 32.2,55.4 33.6,57.4 33.9,59.6 33.9,62.4'),
- (3, 'route Victoire', '62.15,17.9 62.65,18.6 62.7,19.4 62.9,20.3 64.4,21.2 67,21.9 68.6,24.2 67.4,27.2 69,29.8 71,32.4 73.2,36.2 76.4,40.4 79.4,43 82,43.9 84.4,44 87.8,44.3 90,46.4 90,49.6 91,52.6 90.8,55.6 92.4,58.6'),
+ (3, 'route Victoire', '62.15,17.9 62.65,18.6 62.7,19.4 62.9,20.3 64.4,21.2 67,21.9 68.7,24.2 67.75,27.2 69,29.8 71,32.4 73.2,36.2 76.4,40.4 79.4,43 82,43.9 84.4,44 87.8,44.3 90,46.4 90,49.6 91,52.6 90.8,55.6 92.4,58.6'),
  (3, "avenue du roi", '93.9,62.8 93.95,63.6 94.4,64.4 95.2,64.5 96.35,64 99.15,62.6 99.9,62.25 100.6,62.2 101.2,62.2'),
  (3, 'route 1', '88.6,73.4 89,70.4 90.2,67.4 90.6,64.9'),
  (2, 'route de la Guilde', '59.1,55.4 59.95,55.95 60.52,56.45 60.95,57.15 61.6,57.65 62.55,57.7 64.5,56.6 66.6,53 69.6,50 71.2,46.6 71.6,42 73.2,36.2'),
@@ -105,15 +106,15 @@ R = [
  (2, 'détour ouest', '30.3,47.9 27.4,48 24,48.1 20.6,47.4 18.8,45 18.6,41 19.2,37 20.3,33.4 20.8,29.6 22.8,27.6 26,26.2 31,26.8'), (2, 'détour est', '71,32.4 73.4,31.2 75.6,30 77.4,28.8 76.6,26 74.4,22.6 72.2,19.4 69.8,18.2 66.8,18.15 65.2,19.1 64.6,21.2'), (2, 'détour sud', '41.9,68.2 41,69.6 39,71.4 36.9,73.2 35.9,75.9 36.4,79 39.6,81.1 45,82.1 53,82.3 60,81.9 64.6,80.2 67,77.6 68.4,75.2 71.4,74.2 74.4,72.6 76.4,68.3'),
  (2, 'traverse', '54.2,62.3 54.2,63 54.2,65 54.2,67 54.2,70'), (2, 'bûcherons', '92.4,60.6 88,60.2 82.4,60.3 78,61 75,60.9 72,60 68.6,59.2 65.6,59.8 64.4,61.6 66.6,63.4 70.4,63.4 73.6,62.4 75,60.9'),
  (2, 'anneau', '54.2,52.6 50.9,52.8 49.3,54.4 48.95,57.1 49.3,60.4 50.9,62.1 54.2,62.3 57.5,62.1 58.65,60.6 58.6,58 58.72,56.9 59.02,55.5 58.95,54.2 57.5,52.8 54.2,52.6'), (2, 'g1', '48.95,57.3 51.4,57.4'), (2, 'g2', '57,57.3 58.6,57.3'), (2, 'g3', '54.2,51.2 54.2,52.6'),
- (2, 'hameau', '89.9,48.2 91.4,46.8 94,46.2 97,46.6 98.8,48.3 98.5,50.4 96.8,51.8 94,52 90.6,51.7'), (2, 'rue du four', '91,54.9 93.2,55.2 95,55.45'), (2, 'perron', '103.2,60.63 103.2,62'), (2, 'rue des meules', '90.8,55.8 89,56.7 87.6,56.8 86.45,58 86.28,60.2'),
- (2, 'digue', '19.6,53.2 18,52.4 15.4,53.6 13.6,56 12.8,59.2 12.8,62'), (2, 'rue des filets', '19.6,53.2 20.8,54.35 23,54.85 26,55.05 29,54.95 32,55.3'), (1, 'escalier des filets', '25,51.8 25,53 25,54.9'), (2, 'rue des mineurs', '32.1,55.2 34.2,54.9 36,55.3 37.3,56.5 37.4,58.3 36.2,59.6 33.9,59.6'), (2, 'chemin des fosses', '36.4,64 38,63.8 39.8,63.3 41.4,62.9 43.4,62.2'), (2, 'rivage', '36,66.4 35.4,67.1 34.2,67.3 33.7,68.6 33.4,70.2'),
+ (2, 'hameau', '92.2,46.9 94,46.2 97,46.6 98.8,48.3 98.5,50.4 97,51.75 94,52 92.1,51.8'), (2, 'rue du four', '91,54.9 93.2,55.2 94.8,55.35 95.8,54.9 96.1,54 96.1,52.6 96.1,51.7'), (2, 'perron', '103.2,60.63 103.2,62'), (2, 'rue des meules', '90.8,55.8 89,56.7 87.6,56.8 86.45,58 86.28,60.2'),
+ (2, 'digue', '19.6,53.2 18,52.4 15.4,53.6 13.6,56 12.8,59.2 12.8,62'), (2, 'rue des filets', '19.6,53.2 20.8,54.35 23,54.85 26,55.05 29,54.95 32,55.3'), (1, 'escalier des filets', '25,51.8 25,53 25,54.9'), (2, 'rue des mineurs', '32.1,55.2 34.2,54.9 36,55.3 37.3,56.5 37.4,58.3 36.2,59.6 33.9,59.6'), (2, 'chemin des fosses', '36.4,64 38,63.8 39.8,63.3 41,63'), (2, 'descente des fosses', '37.3,56.5 38.4,55.5 40.2,54.95 41.8,54.95 42.3,55.3 42.3,56 42.3,57.4'), (2, 'rivage', '36,66.4 35.4,67.1 34.2,67.3 33.7,68.6 33.4,70.2'),
  (2, 'montée de la reine', '43.95,17.4 43.97,15.2 44.12,13.85 45.2,13.25 47,13.2'), (3, 'grand escalier', '50,10.1 50,11.6 50,13'), (2, 'esplanade', '47,13.2 50,13.2 53,13.2'), (2, 'montée du roi', '53,13.2 53.78,13.24 53.97,13.9 53.7,15.3'), (2, 'bas ouest', '43.92,17.6 43.92,19.8 44.56,20.88 45.7,21.47 47.8,21.47 48.72,20.3 48.72,17.6'), (2, 'bas est', '51.45,17.6 51.45,20.2 52.3,21.5 55.8,21.45 58.4,21.46 59.52,20.92 60.05,19.8 60.05,17.6'),
- (2, 'carrière', '57.5,16.4 57.52,15.2 57.92,14 58.7,12 60.6,11.2'), (2, 'grand tour', '60.7,11.2 61,8.6 63.8,7 67.1,7.7 69.2,10.2 69.8,13.1 68.5,15.4 65.5,15.9 62.5,14.9 61.1,13.1 60.7,11.2'), (2, 'la vis', '64.4,7 64.4,8.8 63.5,9.8 62.9,11.6 63,13 64.2,13.6 65,12.8 65.3,11.9'), (2, 'la vis', '68.9,14.8 68,13.9 67.7,12.5 67.2,11.9 65.3,11.9'),
- (2, 'haut hameau', '38.95,16.9 38.97,15 38.95,14.1 38.1,13.45 36.4,13.1 34.6,13 32.4,13.25 31,14.2 31,16.2'), (2, 'rue haute', '31.5,51.8 28,51.88 24.6,51.8 21.8,51.84 20,52.05 18,52.4'), (1, 'vallon', '32.4,24.8 35.6,26.6 38.4,26.9 40.6,27.1'), (1, 'vallon est', '69,29.6 70.8,28.4'), (1, 'village perdu', '60.45,41.4 60.5,42.4 60.75,43.1 61.35,43.4 62.1,43.5 63.6,43.9 65.8,43 66.2,40.8 65,39 62.6,38.9 60.7,40.2'), (2, 'chemin des Bergers', '38.9,19.6 39.2,17.8 38,16.6 34.6,16.5 31.6,17.4 30.4,17.6'), (2, 'la combe', '35,21.6 33.4,22.3 31.6,22'),
+ (2, 'carrière', '57.5,16.4 57.52,15.2 57.92,14 58.7,12 60.6,11.2'), (2, 'grand tour', '60.7,11.2 61,8.6 63.8,7 67.1,7.7 69.2,10.2 69.8,13.1 68.5,15.4 65.5,15.9 62.5,14.9 61.1,13.1 60.7,11.2'), (2, 'la vis', '64.4,7 64.4,8.2 64.3,9 63.4,9.7 63.02,11 63.05,12.6 63.9,13.6 65.4,13.75 67,13.7 67.8,12.8 67.85,11.2 67.2,10.2 66.3,9.65 65.6,9.95 65.5,10.6 65.5,11.6 65.5,12.3'),
+ (2, 'haut hameau', '38.95,16.9 38.97,15 38.95,14.1 38.1,13.45 36.4,13.1 34.6,13 32.4,13.25 31,14.2 31,16.2'), (2, 'rue haute', '31.6,52.7 30.7,53 29.9,52.95 29.62,52.6 29.62,52 28.9,51.8 26,51.8 22,51.8 21,51.85 20.6,52.1 20.6,52.7 20.3,53 19.6,53.2'), (1, 'vallon', '32.4,24.8 35.6,26.6 38.4,26.9 40.6,27.1'), (1, 'vallon est', '69,29.6 70.8,28.4'), (1, 'village perdu', '59.5,41.7 60.3,41.75 60.86,41.35 60.88,40.8 60.88,39.7 61.2,39.05 62.6,38.95 65,39 66.2,40.8 65.8,43 64,43.7 63.42,44.5 63.4,45.7 63.4,46.75 62.8,47.5 60.6,47.4 58.6,46 57.4,45.2'), (2, 'chemin des Bergers', '38.9,19.6 39.2,17.8 38,16.6 34.6,16.5 31.6,17.4 30.4,17.6'), (2, 'la combe', '35,21.6 33.4,22.3 31.6,22'),
  (1, 'camp du lac', '28.1,45 31.8,45.4 36,45 40,43.9 42.8,41.8 43,39.2'), (1, 'le lac vers la guilde', '43.4,38.9 45,39.4 46.8,39.6 48.4,40.4 49.8,42.8 52,45.2 53.6,47.4 54.2,49.6 54.2,51.2'), (1, 'sentier du lac', '42.8,38.2 42.6,34.9 39.4,33.9 34,33.4 32.9,32.4 32,32.3 31.4,31.8'),
- (1, 'dun est', '67.4,27.2 65.2,28.4 63,30.6 60.6,30.9 58.6,30.9'), (1, 'dun nord', '58.6,30.9 57,30.2 56.6,28.4 58,26 61.2,25.2 62.8,26.8 64,29.4'), (1, 'la corniche', '62.9,27.15 61.6,27.2 60.2,27.9'), (1, 'la caverne', '62.1,31.9 63.6,32.97 65.1,32.87'), (1, 'dun sud', '62,31.8 60.8,34.4 60.6,40 58.4,44.4 55.8,46.8 53.6,47.6'),
+ (1, 'dun est', '68.5,28.9 66.6,29.15 65.6,28.95 65.45,28.4 65.45,27.2 65.1,26.6 64.3,26.9 63.7,28.4 63,30.6 60.6,30.9 58.6,30.9'), (1, 'dun nord', '58.6,30.9 57,30.2 56.6,28.4 57.6,26 61.2,25.4 62.9,25.9 63.5,27.2 63.6,28.6'), (1, 'la corniche', '62.7,30.7 62.2,30 62.1,29.2 62.1,28.1 61.6,27.5 60.2,27.6'), (1, 'la caverne', '62.1,31.9 63.6,32.97 65.1,32.87'), (1, 'dun sud', '62,31.8 60.9,33.6 60.77,34.6 60.75,35.8 59.8,37.2 59.4,39.2 59.5,41.6 58.6,44.2 55.8,46.8 53.6,47.6'),
  (1, 'camp de la forêt', '57.4,70 56.6,72 56.5,74.4 55.2,75.7'), (1, 'noire ouest', '54.6,76.4 52.4,76.3 50,75 47.6,74.9 44.6,75.8 41.6,75.2 39.2,74 39.6,72 40.6,70.3'), (1, 'noire sud', '54.8,77.2 54.3,78.7 52.4,79.2 50,78.8 47,79.4 43.6,78.6 41.6,77.4 41.6,75.2'), (1, 'labyrinthe', '44.6,75.8 45.4,77.4 44.2,78.7'), (1, 'labyrinthe', '47.6,74.9 48.6,77 47,79.4'), (1, 'labyrinthe', '39.2,74 37.6,75.6 38.6,77.6 41.6,77.4'), (1, 'labyrinthe', '38.6,77.6 38,79.4 40.6,80.2 43.6,78.6'), (1, 'labyrinthe', '47,79.4 48.6,81 52,80.8 52.4,79.2'), (1, 'labyrinthe', '52.4,79.2 56.6,80 60.6,79.2 61.6,77.2'), (1, 'labyrinthe', '60.6,79.2 63.8,79.4 65,75.6'), (1, 'labyrinthe', '61.6,77.2 60.4,74.4 63.6,72.8 69,73.2'), (1, 'noire est', '55.8,76.6 58,76.4 61.6,77.2 65,75.6 69,73.2 73,70.6 74,68.6'),
- (1, 'le cap', '92.4,36 93,34.9 93.5,32.6'), (1, "l'anse", '91.05,47 91.1,44.6 91.4,42 91.6,39.6 92.4,36'), (1, 'phare du sud', '35.7,76.2 33.8,77.3 32.2,78.3'), ]
+ (1, 'le cap', '92.4,36 93,34.9 93.5,32.6'), (1, "l'anse", '89.5,45.6 90.5,44.2 91.2,42 91.6,39.6 92.4,36'), (1, 'phare du sud', '35.7,76.2 33.8,77.3 32.2,78.3'), ]
 R = [(n, nom, P_(t)) for n, nom, t in R]
 DEMI = {3: .55, 2: .38, 1: .2}
 # ------------------------------------------------------------------ les ponts : chacun le sien, on y passe à plusieurs de front (x, y, longueur, largeur, sens, nom) ; « t » : de trois quarts, dans l'axe de sa porte (`porte34.py`), ses bouts parallèles à la porte
@@ -127,7 +128,7 @@ PONTS = [(*de_porte(ROI, 100, (LEVIS[0]-4)/2), 1.72, 1.15, 't', 'le pont-levis')
 MURS = [('la place forte', P_('98.4,62.225 98.4,55.8 107.7,55.8 107.7,67.3 99.9,67.3 99.9,62.975 98.4,62.225'), [(99.15, 62.6)], []),
         ('la ville des montagnes', P_('62.9,17.525 61.4,18.275 61.4,22.4 42.6,22.4 42.6,18.275 41.1,17.525 41.1,13'), [(41.85, 17.9), (62.15, 17.9)], [(50, 22.4)]),
         ('le rocher de la guilde', P_('47.8,55.2 47.8,51.2 61.27,51.2 61.27,56.075 59.77,56.825 59.77,65.95'), [(54.2, 51.2), (60.52, 56.45)], []), ('la porte sud de la guilde', P_('56.4,65.95 52,65.95'), [(54.2, 65.95)], []),
-        ('le port', P_('17.9,50 36.9,50 36.9,51.5 38.6,51.5 38.6,56.6'), [(31.4, 50)], [])]
+        ('le port', P_('28.2,50 34.6,50'), [(31.4, 50)], [])]      # une ville ouverte (R, 28/12) : une porte sur la route du nord et deux bouts de mur ; à l'est, des rochers et l'antre
 CLOSES = [('la place forte', 103.2, 63), ('la ville des montagnes', 52.5, 16.2), ('la carrière', 60.6, 11.2), ('la guilde', 54.2, 57.9)]      # ce que les murs ferment (le port est ouvert : la mer, et son pont)
 # ------------------------------------------------------------------ les pontons : des lignes droites, à angle droit, tournées vers le large (x0, y0, x1, y1, demi-largeur)
 QUAIS = [(33, 58.4, 33, 70.6, .42), (33, 60, 23.4, 60, .4), (33, 64.4, 16.4, 64.4, .55), (33, 69, 18.4, 69, .4), (27.4, 60, 27.4, 61.6, .22), (30.4, 60, 30.4, 61.6, .22), (30.4, 69, 30.4, 71, .22), (27, 69, 27, 71.4, .22), (23.6, 69, 23.6, 71.4, .22), (20.2, 69, 20.2, 71, .22),
@@ -186,7 +187,7 @@ TRAJETS = [
  ('Du port aux montagnes', 'la bande du lac', (43, 38.9), 'route des Lacs', 'détour ouest', [(31, 26.8), (30.3, 47.9)], [('foret', 'le sapin de guet du nord', 33.9, 28), ('foret', 'le grand sapin de guet', 33.2, 46.2)], (15, 21, 47, 51)),
  ('Des montagnes aux plaines', 'la bande de Dun', (61.8, 31.3), 'route Victoire', 'détour est', [(64.6, 21.2), (71, 32.4)], [('roche', 'le guet de la corniche', 64, 22.6), ('roche', 'le guet du rocher', 68.7, 32.6)], (52, 13, 84, 38.5)),
  ('Du port aux plaines', 'la bande de la forêt', (55.2, 76), 'route du Sud', 'détour sud', [(41.9, 68.2), (76.4, 68.3)], [('noire', "l'arbre noir de guet", 41.2, 71.9), ('noire', "l'arbre noir de l'est", 73.4, 70.5)], (24.4, 64, 88.8, 86.5))]
-EMB = [('route des Lacs', 27.4, 44.4, 'foret'), ('route des Lacs', 28.7, 31.2, 'roche'), ('détour ouest', 19.9, 35, 'eau'), ('détour ouest', 24.2, 27.1, 'foret'), ('route Victoire', 68.2, 28.2, 'roche'), ('route Victoire', 67.6, 22.6, 'roche'), ('détour est', 73.6, 31.1, 'corde'), ('détour est', 75.6, 24.6, 'greve'), ('route du Sud', 47.6, 70.4, 'noire'), ('route du Sud', 68.6, 69, 'pre'), ('détour sud', 50.6, 82.2, 'noire'), ('détour sud', 63.8, 80.5, 'noire')]
+EMB = [('route des Lacs', 27.4, 44.4, 'foret'), ('route des Lacs', 28.7, 31.2, 'roche'), ('détour ouest', 19.9, 35, 'eau'), ('détour ouest', 24.2, 27.1, 'foret'), ('route Victoire', 69, 29.9, 'roche'), ('route Victoire', 67.6, 22.6, 'roche'), ('détour est', 73.6, 31.1, 'corde'), ('détour est', 75.6, 24.6, 'greve'), ('route du Sud', 47.6, 70.4, 'noire'), ('route du Sud', 68.6, 69, 'pre'), ('détour sud', 50.6, 82.2, 'noire'), ('détour sud', 63.8, 80.5, 'noire')]
 EMBUSCADES = [(x, y) for _, x, y, _ in EMB]; POSTES = []; PISTES = []      # PISTES : (la bande, où elle va, le chemin suivi, combien de fois il traverse une route)
 OBJETS = [('puits', 94.6, 61.6), ('etal', 93, 61.9), ('etal', 93, 59.6), ('puits', 35.6, 64.6), ('etal', 34.4, 64.4), ('puits', 53, 16), ('etal', 54.4, 16.2), ('etal', 55.8, 16.2), ('puits', 54.2, 57.8), ('etal', 52.3, 57.9), ('etal', 56.1, 57.9), ('etal', 56.1, 57.2), ('puits', 104.3, 63.45), ('puits', 65.2, 42.2), ('feu', 43.2, 38.7), ('feu', 61.8, 31.6), ('feu', 55.2, 76.4), ('epave', 94.6, 35.4), ('epave', 88.2, 74.8), ('epave', 75.4, 22.8), ('epave', 21.6, 55.5), ('jardin', 106.48, 58.9), ('exercice', 102.15, 63.3),
           ('antre', 65.9, 35.8), ('antre', 30.4, 9.4), ('antre', 24.2, 17.8), ('antre', 69.7, 19.9), ('antre', 79, 30.6), ('antre', 71, 21.4), ('antre', 42, 52), ('antre', 37.6, 78.6), ('antre', 43.6, 80.8), ('antre', 62, 75.2)]
@@ -247,14 +248,22 @@ def aimante():
                 if dedans[i] == dedans[i+1] or not 1 < i < len(L)-3 or fondu(nom, L[i][0]) < .2: continue
                 haut_bas = 1 if dedans[i] == (h > 0) else -1; c = (round(L[i][0], 2), round(L[i][1], 2)); a = math.degrees(math.atan2((L[i+2][1]-L[i-1][1])*haut_bas, (L[i+2][0]-L[i-1][0])*haut_bas)); CHUTES.append((*c, d, nom, round(a), sorte))
                 if cote_(a) == 's': bord_(nom, c, (1, 0), d+.6, .5); q = redresse(L[::9]+L[-1:], c, (0, 1), abs(h)+.35, .5); eau_met(sorte, k, q); L = echantillon(lisse(q), .06); break
-CARRE = {e[0]: e[5] for e in ETAGES if e[0] in ('le rocher de la guilde', 'les hauts de la carrière')}      # tracé droit à la main ; la rivière le borde, elle ne passe pas dessus
+CARRE = {e[0]: e[5] for e in ETAGES if e[0] in ('le rocher de la guilde', 'les hauts de la carrière', 'la butte du village abandonné', 'la butte du hameau', 'la corniche des grottes', 'le Pays de Dun', 'le fond de la carrière', 'le trou de la carrière')}      # tracé droit à la main ; la rivière le borde, elle ne passe pas dessus
 LITS = {}
 EBOULIS = [(33.3, 81.75, 78), (33, 82, 46)]      # là où une falaise s'arrête contre une plage : des rochers tombés (x, y, largeur)
 NATUREL = ('la plage d\'arrivée', 'le bas de la forêt noire', 'les fosses du marais')      # du sable, une marche basse : leur bord reste une courbe
 def hauteur(h, mat): return h/2 if mat in ('taille', 'sable') else (1 if h > 0 else -1)*(.2 if abs(h) < .6 else .5 if abs(h) < 1.35 else 1)      # une marche, une falaise, deux falaises : la même partout
 ETAGES[:] = [(nom, n, hauteur(h, mat), mat, mer, p) for nom, n, h, mat, mer, p in ETAGES]
+def rive_nat(p, g):
+    """la rive d'un lac (R, 28/12 : « ronds et naturels ») : de grandes anses, des pointes, puis de petites. Là où un chemin, un ponton, une rivière l'approchent, elle reste où elle est"""
+    L = echantillon(lisse(p, True)+[lisse(p, True)[0]], .1)[:-1]; n = len(L); r = random.Random(g); fixe = [a for q in QUAIS for a in echantillon([(q[0], q[1]), (q[2], q[3])], .5)]+[a for _, _, q in R for a in echantillon(lisse(q), .4) if min(math.dist(a, b) for b in L[::6]) < 2.2]+[a for _, q in RIV.values() for a in echantillon(lisse(q), .4) if min(math.dist(a, b) for b in L[::6]) < 2.2]
+    O = [(max(2, round(n*.1/l)), a, r.uniform(0, 6.28)) for l, a in ((7.5, .3), (5.2, .34), (3.3, .22), (2.1, .12), (1.1, .05))]; out = []
+    for i, (x, y) in enumerate(L):
+        (a, b), (c, d) = L[i-4], L[(i+4) % n]; l = math.hypot(c-a, d-b) or 1; k = min(1, max(0, (min([math.dist((x, y), q) for q in fixe]+[9])-1)/1.6)); e = sum(m*math.sin(2*math.pi*h*i/n+f) for h, m, f in O)*k; out.append((x+(d-b)/l*e, y-(c-a)/l*e))
+    return out[::2]
+SUR_RIVE = ('le rocher de la guilde', 'les hauts de la carrière')      # la rivière les longe : elle ne passe pas dessus ; ailleurs, elle en tombe
 def droits():
-    """la rivière, la côte de roche et les falaises : des bouts droits et des crans (`crans.py`)"""
+    """la rivière, la côte de roche et les falaises : des bouts droits et des crans (`crans.py`). Un lac, une mare, un marais restent ronds (R, 28/12) : leur rive est à fleur d'eau, elle n'a rien à montrer de côté"""
     from crans import crans, serre, biais, d_un_trait
     LITS.clear()
     for nm, (l_, p) in list(RIV.items()):
@@ -262,7 +271,7 @@ def droits():
         f = [(x, y, 'x' if k in 'hp' else 'y') for x, y, _, _, k, _ in PONTS if k in 'hpv' and min(math.dist((x, y), a) for a in echantillon(lisse(p), .1)) < .6]; K = d_un_trait(biais(crans(echantillon(lisse(p), .05), .45, 1.2, 1.1, fixes=f), 1.8)); LITS[nm] = K; RIV[nm] = (l_, serre(K, 0))
     dur = [lisse(q[5], True) for q in ETAGES if q[4] and q[2] > 0]
     def tour(p): return serre(biais(crans(echantillon(lisse(p, True)+[lisse(p, True)[0]], .05)[:-1], tol=.3, ferme=True), ferme=True), 0, .11, ferme=True)
-    for k in list(LACS): LACS[k] = tour(LACS[k])
+    for i_, k in enumerate(LACS): LACS[k] = rive_nat(LACS[k], 40+i_)
     ILOT[:] = tour(ILOT); L = echantillon(lisse(COTE, True)+[lisse(COTE, True)[0]], .05)[:-1]; d = [any(_dans(a, q) for q in dur) for a in L]; k = d.index(False); L, d = L[k:]+L[:k], d[k:]+d[:k]; out = []; i = 0
     while i < len(L):
         j = i
@@ -271,13 +280,35 @@ def droits():
     COTE[:] = out
     for i, (nom, n, h, mat, mer, p) in enumerate(ETAGES):
         if nom in CARRE: ETAGES[i] = (nom, n, h, mat, mer, serre(biais(CARRE[nom], .16, ferme=True), 0, .11, ferme=True))
+def decroche(nom, K, q):
+    """un escalier se monte toujours de face (R, 28/12 : on fixe la forme qui marche, le chemin vient à elle). Là où un chemin descendait de côté, le bord fait un décrochement : il avance de la largeur de l'escalier, et l'escalier descend de ce rebord vers nous ; le chemin y arrive par le haut et repart par le bas. Rend le contour, et ce qu'il faut garder droit"""
+    k = cote_(math.degrees(math.atan2(q['pts'][-1][1]-q['pts'][0][1], q['pts'][-1][0]-q['pts'][0][0])))
+    if k not in 'eo' or nom in SANS_DECROCHE: return K, None
+    d, W, H = 1 if k == 'e' else -1, 2*q['demi']+.5, abs(q['h']); x, y = q['x'], q['y']; bord_y = round(y-H/2-.1, 2); n = len(K); N = [(abs(K[i][0]-x), i) for i in range(n) if abs(K[i][0]-K[(i+1) % n][0]) < .02 and min(K[i][1], K[(i+1) % n][1]) < y < max(K[i][1], K[(i+1) % n][1])]
+    if not N or min(N)[0] > .45: return K, None
+    i = min(N)[1]; j = (i+1) % n; X = K[i][0]; X2 = round(X+d*W, 2); K = list(K); haut, bas = (i, j) if K[i][1] < K[j][1] else (j, i); c = [(X2, bord_y), (X, bord_y)]; top = round(bord_y-1.35, 2)
+    if K[haut][1] > top-.6: K[haut] = (X2, K[haut][1])
+    else: c = [(X, top), (X2, top)]+c      # une avancée, pas tout le côté
+    K[j:j] = c if haut == i else c[::-1]
+    K = [a for i_, a in enumerate(K) if math.dist(a, K[i_-1]) > .02]; K = [a for i_, a in enumerate(K) if abs((a[0]-K[i_-1][0])*(K[(i_+1) % len(K)][1]-a[1])-(a[1]-K[i_-1][1])*(K[(i_+1) % len(K)][0]-a[0])) > 1e-4]
+    xs = X+d*W/2; l = [(xs, bord_y-.7), (xs, bord_y-.12), (xs, bord_y+H/2), (xs, bord_y+H+.12), (xs, bord_y+H+.45)]
+    for m, (cl, nm, p) in enumerate(R):
+        if nm == q['nom'] and min(math.dist((x, y), z) for z in echantillon(lisse(p), .1)) < .2:
+            L = echantillon(lisse(p), .1); a = min(range(len(L)), key=lambda u: math.dist(L[u], (x, y))); vers = (L[min(len(L)-1, a+3)][0]-L[max(0, a-3)][0])*d > 0; r = W/2+.75; u, v = a, a
+            while u > 0 and math.dist(L[u], (x, y)) < r: u -= 1
+            while v < len(L)-1 and math.dist(L[v], (x, y)) < r: v += 1
+            R[m] = (cl, nm, L[:u+1:4]+(l if vers else l[::-1])+L[v::4]+[L[-1]]); break
+    return K, (xs, bord_y, q['demi']+.2)
+SANS_DECROCHE = ('le rocher de la guilde',)      # sa route sort par la porte de trois quarts
 def droits_etages():
     """les hauteurs, une fois les passages en place : les mêmes trois directions ; le bord reste droit sous un escalier, une pente, une cascade"""
     from crans import crans, serre, biais, d_un_trait
     for i, (nom, n, h, mat, mer, p) in enumerate(ETAGES):
         if mat == 'taille' or nom in NATUREL or nom in CARRE or nom == 'la tête du pont': continue
         g = [(q['x'], q['y'], q['demi']+.1, 'x' if cote_(math.degrees(math.atan2(q['pts'][-1][1]-q['pts'][0][1], q['pts'][-1][0]-q['pts'][0][0]))) in 'eo' else 'y') for q in PASSAGES if nom in q['sur']]+[(c[0], c[1], c[2]+.6, 'y') for c in CHUTES if c[3] == nom]
-        L = echantillon(lisse(p, True)+[lisse(p, True)[0]], .05)[:-1]; K = crans(L, tol=.3, ferme=True, fixes=[(x, y, a) for x, y, _, a in g]); K = d_un_trait(biais(K, ferme=True, garde=[q[:3] for q in g]), ferme=True); ETAGES[i] = (nom, n, h, mat, mer, serre(K, 0, .11, ferme=True))
+        L = echantillon(lisse(p, True)+[lisse(p, True)[0]], .05)[:-1]; K = crans(L, tol=.3, ferme=True, fixes=[(x, y, a) for x, y, _, a in g])
+        for q in [q for q in PASSAGES if nom in q['sur'] and nom == q['sur'][-1 if q['h'] > 0 and len(q['sur']) > 1 else 0]]: K, z = decroche(nom, K, q); g += [(*z, 'y')] if z else []
+        K = d_un_trait(biais(K, ferme=True, garde=[q[:3] for q in g]), ferme=True); ETAGES[i] = (nom, n, h, mat, mer, serre(K, 0, .11, ferme=True))
 def rentrant(p, q):
     """l'angle q rentre-t-il ? (une tour aux angles qui sortent et aux bouts, rien aux angles rentrants ; le tracé tourne dans le sens des aiguilles)"""
     ferme = p[0] == p[-1]; c = p[:-1] if ferme else p; i = c.index(q)
@@ -359,7 +390,7 @@ class Champ:
         return m
     def faire(s):
         z = lambda: np.zeros((s.h, s.w), bool)
-        s.mole = s.trait(MOLE, .6); s.terre = s.net(COTE)|s.net(ILOT)|s.mole; s.lac = s.net(*LACS.values()); s.riv = z()
+        s.mole = s.trait(MOLE, .6); s.terre = s.net(COTE)|s.net(ILOT)|s.mole; s.lac = s.net(*LACS.values()) & ~s.net(*ILES); s.riv = z()
         for nm, (l, p) in RIV.items(): s.riv |= s.lit(nm, p, l/2)
         s.eau = ~s.terre|s.lac|s.riv; s.route = {}
         for n in (1, 2, 3):
@@ -373,6 +404,8 @@ class Champ:
         s.filet = z()      # les ruisseaux et les mares : un sentier les passe à gué, une route sur une dalle
         for p in RUISSEAUX: s.filet |= s.trait(p, .2)
         s.mare = s.net(*MARES) & ~s.toutes & s.terre; s.filet |= s.mare; s.filet &= s.terre & ~s.lac & ~s.riv
+        if (s.mare & s.riv).any() or (elargi(s.mare, 2) & s.riv).any():      # une rivière qui sort d'un étang : la rive s'évase, jamais deux angles droits
+            k = max(1, int(s.e/16)); w = s.mare | s.riv; f = Image.fromarray((w*255).astype(np.uint8)).resize((s.w//k, s.h//k), Image.BOX).filter(ImageFilter.GaussianBlur(.3*s.e/k)).resize((s.w, s.h), Image.BILINEAR); s.riv |= (np.asarray(f) > 127) & elargi(s.mare & elargi(s.riv, 3), max(2, round(.5*s.e))) & s.terre & ~s.toutes; s.mare &= ~s.riv; s.filet &= ~s.riv
         libre = s.net(*PRES, *VALLONS, PATURE, VILLE, CARRIERE, PLAGES[1][1])
         for k, _, p in R: libre |= s.trait(p, DEMI[k]+(.62 if k > 1 else .45))
         for l, p in RIV.values(): libre |= s.trait(p, l/2+.3)
@@ -388,7 +421,7 @@ class Champ:
         def cadre(p, h): xs, ys = zip(*p); a, b_, c, d = (int((min(ys)-2-s.y0)*s.e), int((max(ys)+3+abs(h)-s.y0)*s.e), int((min(xs)-3-s.x0)*s.e), int((max(xs)+3-s.x0)*s.e)); return slice(max(0, a), max(0, min(s.h, b_))), slice(max(0, c), max(0, min(s.w, d)))
         for nom, n, h, mat, mer, p in ETAGES:
             c = cadre(p, h)
-            if c[0].start < c[0].stop and c[1].start < c[1].stop: P__[nom] = s.net(p, lis=mat != 'taille') & s.terre & ~(s.riv if nom in CARRE else z()); s.niv[P__[nom]] = n; s.teinte[P__[nom]] = {2: 15, 1: 8, -1: -11}.get(n, 0)*fondu(nom, s.X[P__[nom]])
+            if c[0].start < c[0].stop and c[1].start < c[1].stop: P__[nom] = s.net(p, lis=mat != 'taille') & s.terre & ~(s.riv if nom in SUR_RIVE else z()); s.niv[P__[nom]] = n; s.teinte[P__[nom]] = {2: 15, 1: 8, -1: -11}.get(n, 0)*fondu(nom, s.X[P__[nom]])
         for q in PASSAGES: s.passe |= s.trait(q['pts'], q['demi']+.05, False)
         W = s.riv|s.filet; bx = bruit(s.X, s.Y*0, .9, 62)*.7+bruit(s.X, s.Y*0, .3, 63)*.3
         for nom, n, h, mat, mer, p in ETAGES:
@@ -413,7 +446,7 @@ class Champ:
         for _, p, _, _ in MURS: loin |= s.trait(p, .8, False)
         dedans = s.net(CARRIERE, *CHAMPS, [q for q in ETAGES if 'guilde' in q[0]][0][5])|s.net(ILOT)|elargi(s.paroi|s.trace|s.passe, max(1, round(.3*s.e)))
         libre = s.terre & ~loin & ~dedans & ~s.mont; g = bruit(s.X, s.Y, 1.15, 21)*.72+bruit(s.X, s.Y, .45, 22)*.28; bois = s.doux(*[p for _, _, p in FORETS], r=.9) > .55; noire = s.net(FORETS[3][2]); pres = s.net(*PRES, *VALLONS, PATURE, VILLE)
-        s.roc = libre & (g > np.where(pres, .665, np.where(bois, .8, .735))); h = bruit(s.X, s.Y, 1.0, 31)*.7+bruit(s.X, s.Y, .4, 32)*.3; s.ronce = libre & bois & ~s.roc & (h > np.where(noire, .635, .68))
+        s.roc = libre & (g > np.where(pres, .69, np.where(bois, .8, .765))); h = bruit(s.X, s.Y, 1.0, 31)*.7+bruit(s.X, s.Y, .4, 32)*.3; s.ronce = libre & bois & ~s.roc & (h > np.where(noire, .635, .68))
         s.haie, s.marche = np.zeros_like(s.mont), np.zeros_like(s.mont)
         for p in HAIES: s.haie |= s.trait(p, .2)
         for p in FALAISES: s.marche |= s.trait(p, .26)
@@ -444,7 +477,7 @@ def postes():
         e = 5; C = Champ(x0, y0, x1, y1, e); dur = elargi(~C.terre|C.lac|C.riv|C.mare, 2)|elargi(C.place, 2)
         for q in B: a, b_, c, d = emprise(q, .5); dur |= (C.X >= a) & (C.X <= c) & (C.Y >= b_) & (C.Y <= d)
         for _, p, _, _ in MURS: dur |= C.trait(p, .7, False)
-        dur |= elargi(C.paroi, 1); route = C.route[2]|C.route[3]; cout = 1+C.n1*1.6+C.n2*.8; cout[C.trace] += 30; cout[C.mont] += 1.4; cout[C.filet] += 3; cout[C.haie|C.marche] += 6; cout[elargi(route, 4)] += 2.5; vieux = C.route[1].copy(); cout[vieux] = .5; cout[route] = 40; cout[dur & ~vieux & ~route] = 1e9
+        dur |= elargi(C.paroi, 1); saut = np.zeros_like(dur); saut[1:] |= C.niv[1:] != C.niv[:-1]; saut[:, 1:] |= C.niv[:, 1:] != C.niv[:, :-1]; dur |= elargi(saut, 1); route = C.route[2]|C.route[3]; cout = 1+C.n1*1.6+C.n2*.8; cout[C.trace] += 30; cout[C.mont] += 1.4; cout[C.filet] += 3; cout[C.haie|C.marche] += 6; cout[elargi(route, 4)] += 2.5; vieux = C.route[1].copy(); cout[vieux] = .5; cout[route] = 40; cout[dur & ~vieux & ~route] = 1e9
         def aller(z, quoi, vers=None):
             p, prix = (vers or pister(cout, x0, y0, feu))(z)
             if p is None: print('on ne peut pas y aller :', bande, quoi); return

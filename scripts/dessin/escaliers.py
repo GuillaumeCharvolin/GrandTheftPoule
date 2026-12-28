@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image
 from base import ART, hx, cerne, ferme, colle, affine, ecrit
 from briques import VERTG
+import matiere as MT
 hx_ = lambda q: np.array(hx(q)).astype(int)
 GRIS = hx_('30303a 50505c 74747f 9696a0 bebec8'); VERTE = np.array([VERTG[0]*.66, *VERTG]).astype(int); ROCHE = hx_('20222e 343a4c 505869 6e7688 98a0ac'); H0, HT = 13, 117
 def marche(w, p, T, r, lame=(16, 34)):
@@ -54,6 +55,41 @@ def palier(w=64, T=GRIS, g=7):
     for x in (2, m+w+1): rampe(o, x, T, 17, 46, 12, 14); rampe(o, x, T, 64, 94, 12, 14)
     for x in (1, m+w): [pose_(o, bloc(14, 16, T), x, y) for y in (1, 47, 94)]
     return o
+# ─── les mêmes, à toute largeur et à toute hauteur : pour l'île (28/12) ───
+def droit(k, w, L, T=GRIS, g=1):
+    """de face : `L` rangs de marches entre deux rampes de blocs ('1'), avec un palier au milieu ('6'), taillées dans la roche ('4'), ou les longues dalles basses d'une pente pour les charrettes ('pente'). Rend l'image et le rang de sa première marche"""
+    r = random.Random(g); m = 5 if k == '4' else 16; H0 = 13; n = max(2, round(L/7)); L = n*7; o = np.zeros((H0+L+13, w+2*m, 4), int)
+    if k == '4':
+        W = w+2*m; X = np.arange(W); y = H0
+        while y < H0+L-3:
+            p = min(r.choice((7, 8, 9)), H0+L-y); a, b = r.randint(1, 4), W-r.randint(1, 4); on = np.round(1.2*np.sin(X/r.uniform(9, 14)+r.random()*6)).astype(int); s = plein(marche(W, p, T, r, (26, 48))); J = np.arange(p)[:, None]; q = np.clip(J-on[None]*(J > p//3), 0, p-1); o[y:y+p, a:b] = s[q, X[None]][:, a:b]; y += p
+        return cerne(o), H0
+    if k == 'pente':
+        c = max(2, round(L/17)); D = MT.dallage(w+2, L, g, 17, larg=(24, 34, 46), mousse=.8); q = np.array([T[1], T[1], T[2], T[3], (T[3]+T[4])//2, (62, 112, 44)]).astype(int)[D]
+        for i in range(c): a, b = round(L*i/c), round(L*(i+1)/c); q[a] = T[1]; q[a+1] = (T[1]+T[2])//2; q[b-4] = np.where(q[b-4].sum(-1, keepdims=True) > T[1].sum(), T[4], q[b-4]); q[b-3:b-1] = T[1]; q[b-1] = T[0]
+        v = q
+    elif k == '6' and n >= 9:
+        d = 21; h1 = (L-d)//2//7; h2 = (L-d)//7-h1; reste = L-d-(h1+h2)*7; P = np.array([T[0], T[2], T[2], T[3], T[4], T[3]])[np.minimum(MT.dallage(w+2, d+reste, g, 12, larg=(20, 28, 38), mousse=2), 4)]; P[0] = T[1]; P[-3] = T[4]; P[-2] = T[1]; P[-1] = T[0]; v = np.concatenate([volee(w+2, h1, T, g), P, volee(w+2, h2, T, g+1)])
+    else: v = volee(w+2, n, T, g)
+    o[H0:H0+L, m-1:m+w+1] = plein(v); o[H0+L, m-1:m+w+1] = (0, 0, 0, 255); o[H0-1, m-1:m+w+1] = (0, 0, 0, 255); bornes = [1]+([H0+h1*7-1] if k == '6' and n >= 9 else [])+[H0+L-10]
+    for x in (2, m+w+1): [rampe(o, x, T, a+15, b, 12, 13) for a, b in zip(bornes, bornes[1:])]
+    for x in (1, m+w): [pose_(o, bloc(14, 15, T), x, y) for y in bornes]
+    return o, H0
+def cote(w, L, H, T, roc, est=True, pente=False, g=1):
+    """de côté : on descend vers l'est (ou vers l'ouest) ; on voit le dessus de chaque marche, et sous elle ce qui la porte, en gradins, dans la matière `roc` (H rangs). Rend l'image ; la première marche est au bord, le rang 0 est le bout du fond"""
+    r = random.Random(g); n = max(3, round(L/(20 if pente else 9))); o = np.zeros((w+H+4, L+2, 4), int); D = MT.dallage(w, L+2, g, L/n, larg=(18, 26, 34), mousse=.85).T if pente else None
+    for i in range(n):
+        a, b = round(L*i/n), round(L*(i+1)/n); z = round(H*(1-(i+.6)/n)); c = np.zeros((w, b-a, 3), int)+T[3]
+        if pente: c = np.array([T[1], T[1], T[2], T[3], (T[3]+T[4])//2, (62, 112, 44)]).astype(int)[D[:w, a:b]]
+        else:
+            y = r.randint(8, 22)
+            while y < w-6: c[y] = T[0]; c[y+1, 2:-2] = T[4] if r.random() < .6 else T[3]; y += r.randint(16, 30)
+            if r.random() < .3: u = r.randint(2, w-12); c[u:u+r.randint(5, 10)] = np.where((c[u:u+1] == T[3]).all(-1, keepdims=True), T[2], c[u:u+1])
+        c[:, 0] = T[1]; c[:, 1] = (T[1]+T[2])//2; c[:, -2] = T[4]; c[:, -1] = T[1]
+        o[1:1+w, 1+a:1+b, :3] = c; o[1:1+w, 1+a:1+b, 3] = 255; f = roc[:z, (np.arange(a, b)+g*7) % roc.shape[1]].astype(int)
+        if z > 0: f = (f*np.linspace(1, .8, z)[:, None, None]).astype(int); f[0] = T[1]; f[1:2] = T[0]; o[1+w:1+w+z, 1+a:1+b, :3] = f; o[1+w:1+w+z, 1+a:1+b, 3] = 255
+    if not est: o = o[:, ::-1]; j = (o[..., :3] == T[4]).all(-1)      # le jour vient de droite : vers l'ouest, c'est l'ombre de la marche d'au-dessus qui se voit
+    return cerne(o)
 TOUS = {'1': ('Petites marches', blocs), '4': ('Taillé dans la roche', roc), '6': ('Avec un palier', palier)}      # choisis le 27/12 ; la rampe lisse, l'éventail et les rondins : pas retenus
 @functools.lru_cache(None)
 def fait(k, w=64, vert=False): f = TOUS[k][1]; a = f(w, VERTE) if vert else f(w); return Image.fromarray(np.clip(affine(ferme(a), (VERTE if vert else GRIS)[0]), 0, 255).astype(np.uint8))

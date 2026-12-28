@@ -26,7 +26,7 @@ def parois(s):
     for nom, n, h, mat, mer, p in PL.ETAGES:
         y0, y1, x0, x1 = cadre(s, p, h)
         if y1-y0 < 4 or x1-x0 < 4: continue
-        f = np.s_[y0:y1, x0:x1]; Q = C.net(p, lis=mat != 'taille')[f] & C.terre[f] & (~C.riv[f] | (nom not in PL.CARRE)); niv = C.niv[f]
+        f = np.s_[y0:y1, x0:x1]; Q = C.net(p, lis=mat != 'taille')[f] & C.terre[f] & (~C.riv[f] | (nom not in PL.SUR_RIVE)); niv = C.niv[f]
         if not Q.any() and h > 0: continue
         if h > 0: haut, bas = Q & (niv >= n), ~Q & (niv < n) & ((niv > -5) | (mer > 0))      # un creux au milieu a sa propre paroi
         else: haut, bas = ~Q & (niv > n), Q & (niv == n)
@@ -164,10 +164,24 @@ def dalle_(I, x0, y0, x1, y1, P, t, bas=0, coin=True):
 def monte(s, q):
     x0, y0, x1, y1, k = q['rect']; x0, y0, x1, y1 = map(round, (x0, y0, x1, y1)); mats = {e[0]: e[3] for e in PL.ETAGES}; mat = next((mats[n] for n in q['sur'] if n in mats), 'roche'); mat = 'taille' if any(mats.get(n) == 'taille' for n in q['sur']) else mat; P = TONS[mat] if mat not in ('terre', 'sable') else R_.ROC; g = int(x0+s.gx)*31+int(y0+s.gy)
     if x1 < 0 or y1 < 0 or x0 > s.w or y0 > s.h: return
-    if k in 'eo': flanc(s, q, mat, P)
+    if k != 'n': return acceptes(s, q, mat, g)
     (pente(s, x0, y0, x1, y1, k, g) if q['pente'] else marches(s, x0, y0, x1, y1, k, mat, P, g))
     joues(s, x0, y0, x1, y1, k, mat, PV.PAVE_ if q['pente'] else P, g, q['pente'])
     if k == 's' and not q['pente']: s.brins = getattr(s, 'brins', [])+[(x0+9+int(PV.tire(g, 1)*8), y1+2, g % 97), (x1-9-int(PV.tire(g, 2)*8), y1+3, g % 89)]      # l'herbe pousse au pied des marches, contre les bords (son dessin)
+def acceptes(s, q, mat, g):
+    """les escaliers acceptés le 27/12 (`escaliers.py`), à la largeur du chemin et à la hauteur du bord : taillé dans la roche pour un sentier, de petites marches entre deux rampes pour un chemin, avec un palier pour une grande route ; de longues dalles basses là où passent les charrettes. De côté, la même roche en gradins"""
+    import escaliers as ES, rives as RI, matiere as MT
+    x0, y0, x1, y1, k = q['rect']; H = round(q['h']*U); T = np.array([PV.PAVE_[i][:3] for i in range(5)]).astype(int) if q['pente'] else ES.GRIS; niv = max(q['de'], q['a'])
+    if k == 's':
+        w = x1-x0; genre = 'pente' if q['pente'] else '6' if q['demi'] >= .8 and H > 70 else '1' if q['cl'] > 1 or mat == 'taille' else '4'; im, h0 = ES.droit(genre, w, y1-y0, ES.ROCHE if genre == '4' else T, g % 9973); X, Y = x0-(im.shape[1]-w)//2, y0-h0; z = np.zeros_like(s.face); z[max(0, y0+4):max(0, Y+im.shape[0]-2), max(0, X-5):max(0, X)] = True; z &= s.face; s.im[z, :3] = (s.im[z, :3]*.6).astype(np.uint8)
+    else:
+        roc = ES.GRIS[np.clip(MT.dallage(400, H, g % 997, 11, larg=(14, 20, 28), mousse=2), 0, 4)] if mat == 'taille' else RI.roche(max(8, H)); im = ES.cote(y1-y0, x1-x0, H, T, roc, k == 'e', q['pente'], g % 9973); X, Y = x0-1, y0-1
+    a, b, c, d = max(0, Y), min(s.h, Y+im.shape[0]), max(0, X), min(s.w, X+im.shape[1])
+    if b <= a or d <= c: return
+    f = np.s_[a:b, c:d]; im = im[a-Y:b-Y, c-X:d-X]; m = im[..., 3] > 0
+    if k != 's': m &= ~((np.arange(a, b)[:, None] > y1+1) & (s.C.niv[f] >= niv))      # contre un rocher, on ne voit pas ce qui porte les marches
+    s.im[f][m, :3] = np.clip(im[m, :3], 0, 255).astype(np.uint8); s.maconne[f] |= m
+    if k == 's': s.brins = getattr(s, 'brins', [])+[(x0+9+int(PV.tire(g, 1)*8), y1+4, g % 97), (x1-9-int(PV.tire(g, 2)*8), y1+5, g % 89)]
 def marches(s, x0, y0, x1, y1, k, mat, P, g):
     """un escalier : de la pierre taillée dans la roche ; de grosses poutres équarries qui tiennent la terre"""
     I = s.im; bois = mat in ('terre', 'sable')

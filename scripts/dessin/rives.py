@@ -50,6 +50,12 @@ def profil(s, f, v, haut, F, bas, h, trou):
         z = cale(t, 0, sens*2) & ~T & eau & libre & ((np.sin(Y*.061)+np.sin(Y*.137+2)+.7*np.sin(Y*.29+1)) > -.3) & (sens > 0); I[z, :3] = (112, 178, 206)
         ys, xs = np.nonzero(t & ~eau); s.flancs = getattr(s, 'flancs', [])+[(x+f[1].start, y+f[0].start, sens, h) for y, x in zip(ys.tolist(), xs.tolist()) if (y+v.gy) % 131 == 0]
     return T, omb
+def bordure(s, f, haut, bas, F):
+    """là où il n'y a pas d'herbe pour déborder (la carrière) : le bord vu d'en haut est fait d'éclats de roche, posés sur le vide"""
+    nu = haut & ~np.isin(s.S[f], [SO.CODE[q] for q in VERTS+('neige', 'route', 'chemin')]); vide = bas & ~F; pres = lambda n: np.logical_or.reduce([cale(vide, dy, dx) for dy, dx in ((0, n), (0, -n), (n, 0), (0, n//2), (0, -n//2), (n//2, 0))])
+    v, e = (s.tuile(q)[f] for q in SO.cel(58, 16, .7, True)); touche = np.unique(v[nu & pres(4)]); m = nu & np.isin(v, touche) & pres(16)
+    if not m.any(): return
+    k = np.where(v > -.1, 3, 2); dedans = m & (e > 1.1); jour = dedans & ~(cale(dedans, 2, 0) & cale(dedans, 0, -2)); nuit = dedans & ~(cale(dedans, -2, 0) & cale(dedans, 0, 2)); k = np.where(nuit, k-1, k); k = np.where(jour, 4, k); k = np.where(~dedans, 0, k); s.im[f][m, :3] = np.array([ROC[i] for i in range(5)])[k][m]; o = nu & ~m & (cale(m, 1, 0) | cale(m, 0, -1)); teinte(s, f, o, .72)
 def au_niveau(s):
     """le sol au bord de l'eau, là où l'eau est à sa hauteur : une rive, des roseaux. Ailleurs l'eau est en contrebas"""
     niv = s.C.niv; dur = s.C.net(PL.ILOT, *[q[5] for q in PL.ETAGES if q[4] and q[2] > 0]); lit_ = np.where(s.C.terre, niv, np.where(PL.elargi(dur, 12), -9, 0)); return ~(PL.elargi(s.eau & (lit_ < 1), 14) & (niv > 0) | PL.elargi(s.eau & (lit_ == -9), 14))
@@ -65,6 +71,7 @@ def bord(s, f, v, haut, bas, h, trou, clair=False):
     for k in range(1, 5): z |= cale(haut, 0, k) & (k <= fr(Y+v.gy)) | cale(haut, -k, 0) & (k <= fr(X+v.gx))
     teinte(s, f, z & dehors & bas & ~omb & ~trou, .7); cote = haut & bas_autour(bas & ~F & ~trou); vert = np.isin(s.S[f], [SO.CODE[q] for q in VERTS]); teinte(s, f, cote & vert, (1.28, 1.16, 1.28)); teinte(s, f, cote & ~vert, (1.22, 1.22, 1.2))
     trait = dehors & bas & ~trou & (cale(haut, 0, 1) | cale(haut, 0, -1) | cale(haut, -1, 0)); s.im[f][trait & eau, :3] = (18, 34, 30)
+    bordure(s, f, haut & ~trou, bas & ~trou, F)
     if not F.any(): return F
     # la roche
     t = roche(h); V = t[np.clip(D-1, 0, h-1), (X+v.gx+h*3) % t.shape[1]].astype(float); B_ = np.where(haut, Y, 0); B_ = np.maximum.accumulate(np.where(F | haut, B_, 0), 0); e_ = lambda k: np.where(cale(F, 0, k), cale(B_, 0, k, 0), B_); q_ = e_(-8)-e_(8); biais = np.where(np.abs(q_) > 60, 0, q_); fx = np.where(biais > 3, .84, np.where(biais < -3, 1.13, 1.)); fx[F & (D > h-6)] *= .8      # la diagonale prend le jour comme les portes : à gauche l'ombre, à droite le jour

@@ -56,13 +56,19 @@ def palier(w=64, T=GRIS, g=7):
     for x in (1, m+w): [pose_(o, bloc(14, 16, T), x, y) for y in (1, 47, 94)]
     return o
 # ─── les mêmes, à toute largeur et à toute hauteur : pour l'île (28/12) ───
+def use(a, T, r):
+    """une marche usée au milieu, là où passent les pieds : un ton plus clair, au bord brisé"""
+    p, w = a.shape[:2]; c, l = w/2+r.uniform(-5, 5), w*r.uniform(.2, .29); N_ = T.sum(-1)
+    for y in range(1, p-1):
+        u, v = int(c-l+r.randint(-3, 3)), int(c+l+r.randint(-3, 3)); i = np.searchsorted(N_, a[y, u:v].sum(-1)); a[y, u:v] = T[np.where((i > 0) & (i < 4), i+1, i)]
+    return a
 def droit(k, w, L, T=GRIS, g=1):
     """de face : `L` rangs de marches entre deux rampes de blocs ('1'), avec un palier au milieu ('6'), taillées dans la roche ('4'), ou les longues dalles basses d'une pente pour les charrettes ('pente'). Rend l'image et le rang de sa première marche"""
-    r = random.Random(g); m = 5 if k == '4' else 16; H0 = 13; n = max(2, round(L/7)); L = n*7; o = np.zeros((H0+L+13, w+2*m, 4), int)
+    r = random.Random(g); m = 10 if k == '4' else 16; H0 = 13; n = max(2, round(L/7)); L = n*7; o = np.zeros((H0+L+13, w+2*m, 4), int)
     if k == '4':
         W = w+2*m; X = np.arange(W); y = H0
         while y < H0+L-3:
-            p = min(r.choice((7, 8, 9)), H0+L-y); a, b = r.randint(1, 4), W-r.randint(1, 4); on = np.round(1.2*np.sin(X/r.uniform(9, 14)+r.random()*6)).astype(int); s = plein(marche(W, p, T, r, (26, 48))); J = np.arange(p)[:, None]; q = np.clip(J-on[None]*(J > p//3), 0, p-1); o[y:y+p, a:b] = s[q, X[None]][:, a:b]; y += p
+            p = min(r.choice((7, 8, 9)), H0+L-y); a, b = r.randint(1, 9), W-r.randint(1, 9); on = np.round(1.7*np.sin(X/r.uniform(8, 13)+r.random()*6)).astype(int); s = plein(use(marche(W, p, T, r, (26, 48)), T, r)); J = np.arange(p)[:, None]; q = np.clip(J-on[None]*(J > p//3), 0, p-1); o[y:y+p, a:b] = s[q, X[None]][:, a:b]; y += p
         return cerne(o), H0
     if k == 'pente':
         c = max(2, round(L/17)); D = MT.dallage(w+2, L, g, 17, larg=(24, 34, 46), mousse=.8); q = np.array([T[1], T[1], T[2], T[3], (T[3]+T[4])//2, (62, 112, 44)]).astype(int)[D]

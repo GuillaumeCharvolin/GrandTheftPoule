@@ -55,7 +55,9 @@ def pierres(s, dur, fort, place=None, bouche=None, a_combien=None, mele=None):
     for x, y, i in K: G.append((x, y, i)); sorte.append(1)
     for pas, m in ((14.2, ~place), (21, place)):
         for x, y, i in germes(s, pas, .82, 5 if pas < 20 else 9):
-            if 0 <= x < w and 0 <= y < h and at(E, x, y) > 12.5 and at(m, x, y) and loin(x, y, 8.5 if pas < 20 else 13): G.append((x, y, i)); sorte.append(0 if pas < 20 else 3)
+            if 0 <= x < w and 0 <= y < h and at(E, x, y) > 12.5 and at(m, x, y) and loin(x, y, 8.5 if pas < 20 else 13):
+                if mele is not None and at(mele, x, y) > 0 and any((x-a)**2+(y-b)**2 < 110 for a, b, _ in G[-90:]): continue      # là où deux pavages se mêlent, deux pierres au même endroit se trancheraient net
+                G.append((x, y, i)); sorte.append(0 if pas < 20 else 3)
     A, e, vx, vy, B = pavage(h, w, G, dur); S = np.array(sorte+[0]); v = np.array([tire(q[2], 7) for q in G]+[0.])*2-1; f = np.array([bool(at(fort, q[0], q[1]) or at(place, q[0], q[1])) for q in G]+[False]); pres = ecart(~(fort | place), 26) if (fort | place).any() else np.full((h, w), 26.); pr = np.array([float(at(pres, q[0], q[1])) for q in G]+[26.])
     p_ = np.array([float(at(mele, q[0], q[1])) for q in G]+[0.]) if mele is not None else np.zeros(len(G)+1); p_ = np.where((p_ > 0) & (p_ < 1), p_+np.array([tire(q[2], 29)-.5 for q in G]+[0.])*.55, p_); f |= p_ > .62; brun = (p_ > .3) & ~f; pr = np.where(p_ > 0, 26., pr)
     manque = ~f & ~brun & (((S == 0) & (v < -.62) & (pr > 24)) | ((S == 1) & (np.abs(v) < .1) & (pr > 24)))      # un chemin n'est pas tout empierré : ici et là, la terre

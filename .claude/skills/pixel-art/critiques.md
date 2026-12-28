@@ -68,7 +68,8 @@ Toujours commencer par la colonne de gauche.
 - **Un contour noir ne s'interrompt pas** (« il manque un trait noir ici », 28/12) : sur un flanc presque droit, il descend jusqu'à l'eau. Après avoir changé un rocher, vérifier le contour de toutes ses sortes, pas seulement celui qu'on regarde.
 - **Un remous s'ouvre vers le haut** (28/12) : l'eau contourne par-devant ce qui en sort, l'arc est donc devant lui, ses bouts remontent ; de petits traits séparés, jamais une courbe pleine.
 - **Un grand sol brun et vide est « un peu moche »** (un champ fauché, 28/12) : il lui faut quelque chose qui s'y passe (on moissonne, ça repousse, la terre se repose).
-- **Un poteau de bois a un chapeau** (`copies.coiffe`, 28/12) : une dalle presque plate, plus large que lui, à sa taille, **dans son bois** (un chapeau plus pâle que le poteau : « la couleur est pas ouf »). Quand il dit « propose-moi avant de généraliser », ne rien généraliser avant sa réponse.
+- **Un poteau n'est pas un clou** (28/12 : « non pas fan des poteaux ») : un tronc fin sous une tête plus large se lit comme un clou, quel que soit le chapeau. La tête n'est jamais plus large que le poteau, et le poteau est assez gros. Quatre idées attendent son choix (`poteaux.py`). Quand il dit « propose-moi avant de généraliser », ne rien généraliser avant sa réponse.
+- **S'il n'a rien dit, il n'a pas validé** (28/12 : « fait attention car dehors.png je ne l'avais pas valider, ya beaucoup de texture que j'aime pastrop ») : ne partir que d'une pièce marquée « validé » dans la réserve ; une pièce « vu, pas validé » se montre d'abord, en grand.
 - **Deux sols qui se touchent n'ont jamais un angle droit ni une couture** (28/12) : un sentier s'évase en arrivant sur la route, la bordure tourne le coin, les deux terres se fondent, aucune pierre n'est coupée par le bord.
 - **Une fenêtre est au milieu de sa travée** (28/12, le moulin : « un peu chelou au niveau des fenêtres ») : jamais un poteau derrière elle, de l'air au-dessus et en dessous, des volets comme aux maisons ; celle du haut est d'aplomb avec celle du bas, la porte sous la poulie. Ce sont les fenêtres qui placent les poteaux (`facades.murs(…, poteaux=…)`).
 - **Un mur clair est uni, pas taché** (28/12, le torchis : « la texture beige pas ouf ») : des taches au hasard se lisent comme de la saleté. Une ombre franche sous le toit, deux ou trois traits, et un détail qui raconte quelque chose (les briques là où l'enduit est tombé, au pied, jamais au milieu du mur).
@@ -88,7 +89,7 @@ Toujours commencer par la colonne de gauche.
 ### Dans le vide ●●●
 « arbre qui lévite » · « arbre dans le vide » · « la tour repose un peu dans le vide » · « ça porte un poil dans le vide » · « on peut passer, là, non ? » (28/12, dix points sur une seule revue)
 - **L'ombre d'un bord de profil est le vide** : rien n'y pousse, rien n'y pose. Une tour, une dalle, un pilier ont **tout leur pied sur la terre, avec une petite marge**. Un mur, lui, touche le bord.
-- **Un rondin, une poutre qui dépasse repose sur quelque chose** (« la ya un soucis », les coins de la maison, 28/12) : une pierre d'angle dessous. Un poteau de bois a son chapeau.
+- **Un rondin, une poutre qui dépasse repose sur quelque chose** (« la ya un soucis », les coins de la maison, 28/12) : une pierre d'angle dessous.
 - Un pont-levis est moins large que son arche et s'arrête avant le pied des tours. Un passage est ouvert ou fermé : entre une tour et un rocher, pas de fente.
 - → œil : suivre le bas de chaque chose posée près d'un bord. Un rebord, un liseré d'eau claire, une rive suivent leur falaise **jusqu'au pied**, et font tout le tour, de face aussi.
 

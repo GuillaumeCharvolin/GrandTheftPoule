@@ -7,10 +7,10 @@
 
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
-| 1 | la porte de bois | vu, lui va | `facades.rends(facades.porte(0, stade=1))` |
-| 2 | la porte de bois et de pierre | vu, lui va | `facades.rends(facades.porte(0, stade=2))` |
+| 1 | la porte de bois | vu, pas validé | `facades.rends(facades.porte(0, stade=1))` |
+| 2 | la porte de bois et de pierre | vu, pas validé | `facades.rends(facades.porte(0, stade=2))` |
 | 3 | la porte de pierre | validé | `facades.rends(facades.porte(0, stade=3))` |
-| 4 | la porte double | vu, lui va | `facades.rends(facades.porte(0, w=30, stade=3, double=True))` |
+| 4 | la porte double | vu, pas validé | `facades.rends(facades.porte(0, w=30, stade=3, double=True))` |
 | 5 | la petite porte de la muraille | validé | `fort.petite_porte(fort.STYLE)` |
 | 6 | la grande porte et sa herse | validé | `fort.porte(fort.STYLE)` |
 | 7 | la fenêtre et ses volets, aux plaines | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', T=facades.PAYS['plaines']['tissu'], forme='large'))` |
@@ -31,8 +31,8 @@
 | 22 | la fenêtre en arc, de bois | validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='arc'))` |
 | 23 | la fenêtre en arc, au linteau de chêne | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='arc'))` |
 | 24 | la fenêtre en arc, de pierre | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='arc'))` |
-| 25 | la porte du bateau | vu, lui va | `facades.rends(flotte.porte_(0, 0, 0))` |
-| 26 | la cheminée de pierre | vu, lui va | `facades.rends(facades.cheminee(0, 0, 0, 30, 'plaines', 3))` |
+| 25 | la porte du bateau | vu, pas validé | `facades.rends(flotte.porte_(0, 0, 0))` |
+| 26 | la cheminée de pierre | vu, pas validé | `facades.rends(facades.cheminee(0, 0, 0, 30, 'plaines', 3))` |
 
 ## La muraille (choisie le 27/12 ; tout est dans `fort.py`, `Fort(coins, portes, montees).pose(c)` assemble)
 `art/reserve/muraille.png`
@@ -70,7 +70,7 @@
 | 9 | rustique, pour le mur rustique (ailleurs) | validé | `escaliers.droit('pente', 122, 60, falaises.TONS_RUSTIQUES)` |
 | 10 | le mur noble | validé | `falaises.mur_taille()[-60:, :220]` |
 | 11 | le mur rustique | validé | `falaises.mur_rustique()[-60:, :220]` |
-| 12 | l'escalier d'intérieur | vu, lui va | `meubles.rends(meubles.escalier(0, 0, 2), (170, 130, 85, 105))` |
+| 12 | l'escalier d'intérieur | vu, pas validé | `meubles.rends(meubles.escalier(0, 0, 2), (170, 130, 85, 105))` |
 
 ## Rochers et falaises (la roche ne se voit que de face : `kit_falaise.butte`)
 `art/reserve/roche.png`
@@ -78,18 +78,18 @@
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
 | 1 | la paroi choisie | validé | `Image.fromarray(kit_falaise.rochers()[:100, :300].astype('uint8'))` |
-| 2 | le rocher 1A | vu, lui va | `rochers.ROCHERS['1A']()` |
-| 3 | le rocher 1C | vu, lui va | `rochers.ROCHERS['1C']()` |
-| 4 | le rocher 1E | vu, lui va | `rochers.ROCHERS['1E']()` |
-| 5 | le rocher 2A | vu, lui va | `rochers.ROCHERS['2A']()` |
-| 6 | le rocher 2C | vu, lui va | `rochers.ROCHERS['2C']()` |
-| 7 | le rocher 2E | vu, lui va | `rochers.ROCHERS['2E']()` |
-| 8 | le rocher 3A | vu, lui va | `rochers.ROCHERS['3A']()` |
-| 9 | le rocher 3C | vu, lui va | `rochers.ROCHERS['3C']()` |
-| 10 | le rocher 4A | vu, lui va | `rochers.ROCHERS['4A']()` |
-| 11 | le rocher 4C | vu, lui va | `rochers.ROCHERS['4C']()` |
-| 12 | le rocher 4E | vu, lui va | `rochers.ROCHERS['4E']()` |
-| 13 | le rocher et son arbre | vu, lui va | `monde.rocher_arbre('2E', 3)` |
+| 2 | le rocher 1A | vu, pas validé | `rochers.ROCHERS['1A']()` |
+| 3 | le rocher 1C | vu, pas validé | `rochers.ROCHERS['1C']()` |
+| 4 | le rocher 1E | vu, pas validé | `rochers.ROCHERS['1E']()` |
+| 5 | le rocher 2A | vu, pas validé | `rochers.ROCHERS['2A']()` |
+| 6 | le rocher 2C | vu, pas validé | `rochers.ROCHERS['2C']()` |
+| 7 | le rocher 2E | vu, pas validé | `rochers.ROCHERS['2E']()` |
+| 8 | le rocher 3A | vu, pas validé | `rochers.ROCHERS['3A']()` |
+| 9 | le rocher 3C | vu, pas validé | `rochers.ROCHERS['3C']()` |
+| 10 | le rocher 4A | vu, pas validé | `rochers.ROCHERS['4A']()` |
+| 11 | le rocher 4C | vu, pas validé | `rochers.ROCHERS['4C']()` |
+| 12 | le rocher 4E | vu, pas validé | `rochers.ROCHERS['4E']()` |
+| 13 | le rocher et son arbre | vu, pas validé | `monde.rocher_arbre('2E', 3)` |
 
 ## Arbres (50 validés, ne plus y toucher ; `arbres.quel(code)` ; se coupent : 1A, 1D, 1E ; jeune : 1C)
 `art/reserve/arbres.png`
@@ -101,17 +101,17 @@
 
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
-| 1 | herbe | vu, lui va | `Image.fromarray(sols.matiere('herbe')).crop((0, 0, 110, 90))` |
-| 2 | prairie | vu, lui va | `Image.fromarray(sols.matiere('prairie')).crop((0, 0, 110, 90))` |
-| 3 | bois | vu, lui va | `Image.fromarray(sols.matiere('bois')).crop((0, 0, 110, 90))` |
-| 4 | noire | vu, lui va | `Image.fromarray(sols.matiere('noire')).crop((0, 0, 110, 90))` |
-| 5 | marais | vu, lui va | `Image.fromarray(sols.matiere('marais')).crop((0, 0, 110, 90))` |
-| 6 | alpage | vu, lui va | `Image.fromarray(sols.matiere('alpage')).crop((0, 0, 110, 90))` |
-| 7 | mont | vu, lui va | `Image.fromarray(sols.matiere('mont')).crop((0, 0, 110, 90))` |
-| 8 | champ | vu, lui va | `Image.fromarray(sols.matiere('champ')).crop((0, 0, 110, 90))` |
-| 9 | chemin | vu, lui va | `Image.fromarray(sols.matiere('chemin')).crop((0, 0, 110, 90))` |
-| 10 | sable | vu, lui va | `Image.fromarray(sols.matiere('sable')).crop((0, 0, 110, 90))` |
-| 11 | poussiere | vu, lui va | `Image.fromarray(sols.matiere('poussiere')).crop((0, 0, 110, 90))` |
+| 1 | herbe | vu, pas validé | `Image.fromarray(sols.matiere('herbe')).crop((0, 0, 110, 90))` |
+| 2 | prairie | vu, pas validé | `Image.fromarray(sols.matiere('prairie')).crop((0, 0, 110, 90))` |
+| 3 | bois | vu, pas validé | `Image.fromarray(sols.matiere('bois')).crop((0, 0, 110, 90))` |
+| 4 | noire | vu, pas validé | `Image.fromarray(sols.matiere('noire')).crop((0, 0, 110, 90))` |
+| 5 | marais | vu, pas validé | `Image.fromarray(sols.matiere('marais')).crop((0, 0, 110, 90))` |
+| 6 | alpage | vu, pas validé | `Image.fromarray(sols.matiere('alpage')).crop((0, 0, 110, 90))` |
+| 7 | mont | vu, pas validé | `Image.fromarray(sols.matiere('mont')).crop((0, 0, 110, 90))` |
+| 8 | champ | vu, pas validé | `Image.fromarray(sols.matiere('champ')).crop((0, 0, 110, 90))` |
+| 9 | chemin | vu, pas validé | `Image.fromarray(sols.matiere('chemin')).crop((0, 0, 110, 90))` |
+| 10 | sable | vu, pas validé | `Image.fromarray(sols.matiere('sable')).crop((0, 0, 110, 90))` |
+| 11 | poussiere | vu, pas validé | `Image.fromarray(sols.matiere('poussiere')).crop((0, 0, 110, 90))` |
 | 12 | la route | validé | `Image.open(ART+'/pieces/routes.png').crop((20, 36, 270, 246))` |
 | 13 | le chemin | validé | `Image.open(ART+'/pieces/routes.png').crop((20, 400, 270, 550))` |
 | 14 | le sentier | validé | `Image.open(ART+'/pieces/routes.png').crop((520, 740, 770, 850))` |
@@ -149,40 +149,38 @@
 | 4 | la bûche | validé | `copies.buche()` |
 | 5 | la souche | validé | `copies.souche()` |
 | 6 | la branche | validé | `copies.branche()` |
-| 7 | le piquet et son chapeau | lui va, en veut plus | `copies.piquet()` |
-| 8 | la clôture | validé | `copies.cloture(3)` |
-| 9 | le rondin | validé | `copies.rondin(60)` |
-| 10 | la vasque de braises | validé | `copies.feu()` |
-| 11 | la pierre fendue, sa masse et ses coins | validé | `chantier_carriere.PIECES['fendue'](0)[0]` |
-| 12 | les blocs taillés | vu, lui va | `chantier_carriere.PIECES['blocs'](1)[0]` |
-| 13 | le puits | vu, lui va | `village.BATIMENTS['puits'](2, 'plaines')` |
-| 14 | le réverbère | vu, lui va | `village.BATIMENTS['reverbere'](2, 'plaines')` |
-| 15 | le brasero | vu, lui va | `village.BATIMENTS['brasero'](2, 'plaines')` |
-| 16 | l'étal | vu, lui va | `village.BATIMENTS['etal'](1, 'plaines')` |
-| 17 | l'étal du port | vu, lui va | `village.BATIMENTS['etal'](1, 'port')` |
-| 18 | l'enclos | vu, lui va | `village.BATIMENTS['enclos'](1, 'montagnes')` |
-| 19 | l'épave | vu, lui va | `village.BATIMENTS['epave'](1, 'port')` |
-| 20 | le chantier | vu, lui va | `village.BATIMENTS['chantier'](2, 'plaines')` |
-| 21 | le buisson | vu, lui va | `village.BATIMENTS['buisson'](1, 'hors')` |
-| 22 | la tombe | vu, lui va | `village.BATIMENTS['tombe'](1, 'plaines')` |
-| 23 | le butin caché | vu, lui va | `village.BATIMENTS['butin'](1, 'hors')` |
-| 24 | le panneau | vu, lui va | `village.BATIMENTS['panneau'](1, 'plaines')` |
-| 25 | l'abri | vu, lui va | `village.BATIMENTS['abri'](1, 'hors')` |
+| 7 | le rondin | validé | `copies.rondin(60)` |
+| 8 | la vasque de braises | validé | `copies.feu()` |
+| 9 | la pierre fendue, sa masse et ses coins | validé | `chantier_carriere.PIECES['fendue'](0)[0]` |
+| 10 | les blocs taillés | pas validé, textures à revoir | `chantier_carriere.PIECES['blocs'](1)[0]` |
+| 11 | le puits | pas validé, textures à revoir | `village.BATIMENTS['puits'](2, 'plaines')` |
+| 12 | le réverbère | pas validé, textures à revoir | `village.BATIMENTS['reverbere'](2, 'plaines')` |
+| 13 | le brasero | pas validé, textures à revoir | `village.BATIMENTS['brasero'](2, 'plaines')` |
+| 14 | l'étal | pas validé, textures à revoir | `village.BATIMENTS['etal'](1, 'plaines')` |
+| 15 | l'étal du port | pas validé, textures à revoir | `village.BATIMENTS['etal'](1, 'port')` |
+| 16 | l'enclos | pas validé, textures à revoir | `village.BATIMENTS['enclos'](1, 'montagnes')` |
+| 17 | l'épave | pas validé, textures à revoir | `village.BATIMENTS['epave'](1, 'port')` |
+| 18 | le chantier | pas validé, textures à revoir | `village.BATIMENTS['chantier'](2, 'plaines')` |
+| 19 | le buisson | pas validé, textures à revoir | `village.BATIMENTS['buisson'](1, 'hors')` |
+| 20 | la tombe | pas validé, textures à revoir | `village.BATIMENTS['tombe'](1, 'plaines')` |
+| 21 | le butin caché | pas validé, textures à revoir | `village.BATIMENTS['butin'](1, 'hors')` |
+| 22 | le panneau | pas validé, textures à revoir | `village.BATIMENTS['panneau'](1, 'plaines')` |
+| 23 | l'abri | pas validé, textures à revoir | `village.BATIMENTS['abri'](1, 'hors')` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`
 
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
-| 1 | la maison des plaines, stade 1 | vu, lui va | `village.BATIMENTS['maison'](1, 'plaines')` |
-| 2 | la maison des plaines, stade 2 | vu, lui va | `village.BATIMENTS['maison'](2, 'plaines')` |
-| 3 | la maison des plaines, stade 3 | vu, lui va | `village.BATIMENTS['maison'](3, 'plaines')` |
-| 4 | la maison du port, stade 1 | vu, lui va | `village.BATIMENTS['maison'](1, 'port')` |
-| 5 | la maison du port, stade 2 | vu, lui va | `village.BATIMENTS['maison'](2, 'port')` |
-| 6 | la maison du port, stade 3 | vu, lui va | `village.BATIMENTS['maison'](3, 'port')` |
-| 7 | la maison des montagnes, stade 1 | vu, lui va | `village.BATIMENTS['maison'](1, 'montagnes')` |
-| 8 | la maison des montagnes, stade 2 | vu, lui va | `village.BATIMENTS['maison'](2, 'montagnes')` |
-| 9 | la maison des montagnes, stade 3 | vu, lui va | `village.BATIMENTS['maison'](3, 'montagnes')` |
+| 1 | la maison des plaines, stade 1 | vu, pas validé | `village.BATIMENTS['maison'](1, 'plaines')` |
+| 2 | la maison des plaines, stade 2 | vu, pas validé | `village.BATIMENTS['maison'](2, 'plaines')` |
+| 3 | la maison des plaines, stade 3 | vu, pas validé | `village.BATIMENTS['maison'](3, 'plaines')` |
+| 4 | la maison du port, stade 1 | vu, pas validé | `village.BATIMENTS['maison'](1, 'port')` |
+| 5 | la maison du port, stade 2 | vu, pas validé | `village.BATIMENTS['maison'](2, 'port')` |
+| 6 | la maison du port, stade 3 | vu, pas validé | `village.BATIMENTS['maison'](3, 'port')` |
+| 7 | la maison des montagnes, stade 1 | vu, pas validé | `village.BATIMENTS['maison'](1, 'montagnes')` |
+| 8 | la maison des montagnes, stade 2 | vu, pas validé | `village.BATIMENTS['maison'](2, 'montagnes')` |
+| 9 | la maison des montagnes, stade 3 | vu, pas validé | `village.BATIMENTS['maison'](3, 'montagnes')` |
 | 10 | le toit de terre cuite, les maisons | validé | `village.BATIMENTS['maison'](2, 'plaines')` |
 | 11 | le toit de bardeaux, les métiers et la guilde | validé | `village.BATIMENTS['auberge'](2, 'hors')` |
 | 12 | le toit de planches, les granges et les moulins | validé | `village.BATIMENTS['grange'](2, 'plaines')` |
@@ -190,8 +188,8 @@
 | 14 | la taverne | lui va, en veut plus | `village.BATIMENTS['taverne'](2, 'plaines')` |
 | 15 | l'outilleur | lui va, en veut plus | `village.BATIMENTS['outilleur'](2, 'plaines')` |
 | 16 | le moulin | lui va, en veut plus | `village.BATIMENTS['moulin'](2, 'plaines')` |
-| 17 | la grange | vu, lui va | `village.BATIMENTS['grange'](1, 'plaines')` |
-| 18 | la cabane | vu, lui va | `village.BATIMENTS['cabane'](1, 'hors')` |
+| 17 | la grange | vu, pas validé | `village.BATIMENTS['grange'](1, 'plaines')` |
+| 18 | la cabane | vu, pas validé | `village.BATIMENTS['cabane'](1, 'hors')` |
 | 19 | le phare | validé | `village.BATIMENTS['phare'](1, 'port')` |
 
 ## Meubles et postes (`meubles.py` : chaque fonction rend des formes, `meubles.rends` les dessine ; les ateliers validés : `atelier.py`, `moulin.py`)
@@ -216,19 +214,19 @@
 | 15 | les planches | validé | `meubles.rends(meubles.planches(-13, 0), (170, 130, 85, 105))` |
 | 16 | le four à pain | validé | `meubles.rends(meubles.four(0, 0), (170, 130, 85, 105))` |
 | 17 | le pétrin | validé | `meubles.rends(meubles.petrin(0, 0, 66), (170, 130, 85, 105))` |
-| 18 | la table | vu, lui va | `meubles.rends(meubles.table(-30, 30, 0), (170, 130, 85, 105))` |
-| 19 | le banc | vu, lui va | `meubles.rends(meubles.banc(-20, 20, 0), (170, 130, 85, 105))` |
+| 18 | la table | vu, pas validé | `meubles.rends(meubles.table(-30, 30, 0), (170, 130, 85, 105))` |
+| 19 | le banc | vu, pas validé | `meubles.rends(meubles.banc(-20, 20, 0), (170, 130, 85, 105))` |
 | 20 | le tabouret | validé | `meubles.rends(meubles.tabouret(0, 0), (170, 130, 85, 105))` |
-| 21 | le métier à tisser | vu, lui va | `meubles.rends(meubles.metier(0, 0), (170, 130, 85, 105))` |
-| 22 | le rouet | vu, lui va | `meubles.rends(meubles.rouet(0, 0), (170, 130, 85, 105))` |
-| 23 | la cheminée | vu, lui va | `meubles.rends(meubles.cheminee(0, 0), (170, 130, 85, 105))` |
-| 24 | le foudre | vu, lui va | `meubles.rends(meubles.foudre(0, 0), (170, 130, 85, 105))` |
-| 25 | le vaisselier | vu, lui va | `meubles.rends(meubles.vaisselier(0, 0), (170, 130, 85, 105))` |
-| 26 | le poêle | vu, lui va | `meubles.rends(meubles.poele(0, 0), (170, 130, 85, 105))` |
-| 27 | l'alambic | vu, lui va | `meubles.rends(meubles.alambic(0, 0), (170, 130, 85, 105))` |
-| 28 | le lit | vu, lui va | `meubles.rends(meubles.lit(0, 0, facades.PAYS['plaines']['tissu']), (170, 130, 85, 105))` |
-| 29 | la paillasse | vu, lui va | `meubles.rends(meubles.paillasse(0, 0), (170, 130, 85, 105))` |
-| 30 | l'étagère | vu, lui va | `meubles.rends(meubles.etagere(-18, 18, -8, 14), (170, 130, 85, 105))` |
+| 21 | le métier à tisser | vu, pas validé | `meubles.rends(meubles.metier(0, 0), (170, 130, 85, 105))` |
+| 22 | le rouet | vu, pas validé | `meubles.rends(meubles.rouet(0, 0), (170, 130, 85, 105))` |
+| 23 | la cheminée | vu, pas validé | `meubles.rends(meubles.cheminee(0, 0), (170, 130, 85, 105))` |
+| 24 | le foudre | vu, pas validé | `meubles.rends(meubles.foudre(0, 0), (170, 130, 85, 105))` |
+| 25 | le vaisselier | vu, pas validé | `meubles.rends(meubles.vaisselier(0, 0), (170, 130, 85, 105))` |
+| 26 | le poêle | vu, pas validé | `meubles.rends(meubles.poele(0, 0), (170, 130, 85, 105))` |
+| 27 | l'alambic | vu, pas validé | `meubles.rends(meubles.alambic(0, 0), (170, 130, 85, 105))` |
+| 28 | le lit | vu, pas validé | `meubles.rends(meubles.lit(0, 0, facades.PAYS['plaines']['tissu']), (170, 130, 85, 105))` |
+| 29 | la paillasse | vu, pas validé | `meubles.rends(meubles.paillasse(0, 0), (170, 130, 85, 105))` |
+| 30 | l'étagère | vu, pas validé | `meubles.rends(meubles.etagere(-18, 18, -8, 14), (170, 130, 85, 105))` |
 
 ## Bannières et emblèmes (la moitié dessinée, le reflet rendu, puis la lumière)
 `art/reserve/emblemes.png`
@@ -296,7 +294,7 @@
 | une porte penchée sur l'angle d'une tour | « une porte classique », de face, en haut (28/12) | `porte34.Porte.de_face` |
 | le palier carré en haut d'un escalier, contre un mur vu de côté | « tu pourrais couper la plateforme » (28/12) | `fort.longe(…, bout=True)` |
 | la chèvre à trois perches de la carrière, les blocs taillés unis | « trop simple », « pas assez de texture » (28/12) | `grue.py`, `chantier_carriere.pierre` |
-| un chapeau de poteau plus pâle que le poteau, pointu ou arrondi | « la couleur est pas ouf », « B mais plus large un peu plus grand » (28/12) | `copies.coiffe`, dans le bois du poteau |
+| un chapeau posé sur un poteau de bois, quel qu’il soit | « la couleur est pas ouf », puis « non pas fan des poteaux » (28/12) | les idées de `poteaux.py`, à choisir |
 | la même pierre verte pour toutes les murailles ; un champ fauché tout nu | « faudrai une couleurs des murailles » par royaume, « un peu moche » (28/12) | `briques.MURS`, `champs.jachere` |
 | un sentier qui arrive droit sur une route, des pierres coupées à son bord | « les transitions des chemin en sentier est pas ouf » (28/12) | il s'évase (`monde.routes`) |
 | le torchis beige taché ; des fenêtres posées sans regarder les poteaux | « la texture beige pas ouf », « un peu chelou au niveau des fenêtres » (28/12) | la matière `crepi`, `moulin_pont.py` |

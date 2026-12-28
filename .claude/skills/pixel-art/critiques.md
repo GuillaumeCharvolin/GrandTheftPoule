@@ -8,7 +8,7 @@ Toujours commencer par la colonne de gauche.
 | Marche (la preuve) | Rate (la preuve) |
 |---|---|
 | **Partir d'une pièce qui lui plaît** (`reserve.md`) : porte de la muraille = porte des maisons ; vasque = braises du four ; bois du dehors = écorce des arbres. Accepté du premier coup | **Redessiner à neuf ce qui existe** : la petite porte à arc (« petite par rapport à la taille d'un personnage »), la vasque (« slop »), la bûche et la barrière du sentier (« pas dingue ») |
-| **Une pièce dessinée une fois, droite, de face, puis copiée** : pontons, planches, borne, mur, rochers | **Calculer un dessin en biais ou en courbe** : murs, parois, ponts tordus par le terrain. Presque tous ses points de la revue du 27/12 étaient là (« slop complet ») |
+| **Une pièce dessinée une fois, droite, de face, puis copiée** : pontons, planches, borne, mur, rochers | **Calculer un dessin en biais ou en courbe** : murs, parois, ponts tordus par le terrain. Même une pièce acceptée, penchée proprement colonne par colonne (la porte, 28/12) : « ça marche pas pour du pixel art ». Presque tous ses points de la revue du 27/12 étaient là (« slop complet ») |
 | **Les pièces difficiles d'abord, le terrain vient à elles** (pont du port, trois routes : ça va) | **Le terrain d'abord, puis faire rentrer les pièces** : « la route plonge dans la mer », « la cascade se jette dans le sol » |
 | **Choisir le style avant de bâtir** : 4 à 8 versions vraiment différentes, puis des variantes de celle qu'il prend, puis les angles. Muraille : 6 styles → B → 6 variantes → B1, accepté. Arbres, rochers, veines, escaliers : pareil | **Retoucher un dessin refusé** : le pleureur refusé quatre fois, la muraille « beige » trois passes, la marche. **Au deuxième refus, on s'arrête et on propose autre chose** |
 | **Le tri par élimination** : une planche numérotée, il cite ce qui ne va pas, le reste est validé (50 arbres en trois tours) | **Lui demander de trouver les défauts** : « ça sert à rien que je review moi-même, essaie de retravailler les trucs » |
@@ -48,7 +48,7 @@ Toujours commencer par la colonne de gauche.
 ### Qui est devant ●●●
 « un objet qui dépasse d'un autre alors qu'il est derrière » · « le mur rejoint la tour au niveau du sol » · « les textures des marches dépassent sur le côté de la rambarde »
 - Tout se pose du fond vers l'avant, d'après le pied au sol. Un mur qui vient vers nous passe devant le bas de la tour du fond. Rien devant un visage. → œil : chaque croisement, un par un, en disant lequel est devant et pourquoi.
-- « Les portes latérales, par définition, on ne verra presque rien » : ce qui compte se montre **de face**. Une chose vue par la tranche se tourne, ou le tracé tourne autour d'elle.
+- « Les portes latérales, par définition, on ne verra presque rien » : ce qui compte se montre **de face**. Une chose vue par la tranche se tourne vers nous de trois quarts, et **se redessine à la main** dans cette vue ; d'abord vérifier sur le plan qu'elle a sa place.
 
 ### Les raccords ●●●
 « les connexions sont pas bonnes » · « la transition ne fonctionne pas du tout » · « une route qui s'arrête net » · « l'eau s'arrête » · « la transition forêt-clairière est trop brute » · « l'herbe ne fait pas organique »

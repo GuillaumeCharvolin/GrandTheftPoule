@@ -39,7 +39,7 @@ def ecueil(sorte, g=0):
     SEC[sorte, g] = sec; return Image.fromarray(o.astype(np.uint8), 'RGBA'), cx, int(np.median(eau[c]))
 def dans(s, x, y, sorte, g=0):
     """le même, dans une vue : son eau et son écume ne se dessinent que sur de l'eau ; jamais sur la paroi ou le sable qui est derrière (R, 28/12)"""
-    q, cx, cy = ecueil(sorte, g); a = np.array(q); Y, X = np.mgrid[:a.shape[0], :a.shape[1]]; u, v = X+round(x)-cx, Y+round(y)-cy; ici = (u >= 0) & (u < s.w) & (v >= 0) & (v < s.h); mer = np.ones(ici.shape, bool); mer[ici] = (s.eau & ~s.face)[v[ici], u[ici]]; a[~SEC[sorte, g] & ~mer] = 0; return Image.fromarray(a), cx, cy
+    q, cx, cy = ecueil(sorte, g); a = np.array(q); Y, X = np.mgrid[:a.shape[0], :a.shape[1]]; u, v = X+round(x)-cx, Y+round(y)-cy; ici = (u >= 0) & (u < s.w) & (v >= 0) & (v < s.h); mer = np.ones(ici.shape, bool); mer[ici] = (s.eau & ~s.face & ~getattr(s, 'quai_', np.zeros_like(s.eau)))[v[ici], u[ici]]; a[~SEC[sorte, g] & ~mer] = 0; return Image.fromarray(a), cx, cy
 def pose(im, x, y, sorte, g=0): q, cx, cy = ecueil(sorte, g); im.alpha_composite(q, (round(x)-cx, round(y)-cy))
 if __name__ == '__main__':
     o = Image.new('RGBA', (560, 300), (31, 86, 130, 255)); r = np.random.default_rng(1); d = o.load()

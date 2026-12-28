@@ -63,10 +63,10 @@
 | 5 | avec un palier, large | validé | `escaliers.fait('6', 122)` |
 | 6 | du rempart, de face | validé | `fort.montee(fort.STYLE)` |
 | 7 | du rempart, le long du mur | validé | `fort.longe(fort.STYLE)` |
-| 8 | noble, pour le mur noble (royal) | neuf, pas encore validé | `escaliers.droit('noble', 122, 80, falaises.TONS_NOBLES)` |
+| 8 | noble, pour le mur noble (royal) | validé | `escaliers.droit('noble', 122, 80, falaises.TONS_NOBLES)` |
 | 9 | rustique, pour le mur rustique (ailleurs) | validé | `escaliers.droit('pente', 122, 60, falaises.TONS_RUSTIQUES)` |
-| 10 | le mur noble | neuf, pas encore validé | `falaises.mur_taille()[-60:, :220]` |
-| 11 | le mur rustique | neuf, pas encore validé | `falaises.mur_rustique()[-60:, :220]` |
+| 10 | le mur noble | validé | `falaises.mur_taille()[-60:, :220]` |
+| 11 | le mur rustique | validé | `falaises.mur_rustique()[-60:, :220]` |
 | 12 | l'escalier d'intérieur | vu, lui va | `meubles.rends(meubles.escalier(0, 0, 2), (170, 130, 85, 105))` |
 
 ## Rochers et falaises (la roche ne se voit que de face : `kit_falaise.butte`)
@@ -133,16 +133,16 @@
 | 11 | l'écueil, plat | validé | `ecueils.ecueil('plat', 3)[0]` |
 | 12 | l'écueil, petit | validé | `ecueils.ecueil('petit', 4)[0]` |
 | 13 | le très gros rocher de mer | validé | `ecueils.ecueil('geant', 0)[0]` |
-| 14 | le rocher de mer haut | neuf, pas encore validé | `ecueils.ecueil('haut', 1)[0]` |
+| 14 | le rocher de mer haut | validé | `ecueils.ecueil('haut', 1)[0]` |
 
 ## Petites pièces du dehors (le bois : `copies.py`, dessinées une fois puis copiées)
 `art/reserve/dehors.png`
 
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
-| 1 | la cour de travail, stade 1 | neuf, pas encore validé | `cours.cour('travail', 1)` |
-| 2 | la cour de travail, stade 2 | neuf, pas encore validé | `cours.cour('travail', 2)` |
-| 3 | la cour de travail, stade 3 | neuf, pas encore validé | `cours.cour('travail', 3)` |
+| 1 | la cour de travail, stade 1 | validé | `cours.cour('travail', 1)` |
+| 2 | la cour de travail, stade 2 | validé | `cours.cour('travail', 2)` |
+| 3 | la cour de travail, stade 3 | validé | `cours.cour('travail', 3)` |
 | 4 | la bûche | validé | `copies.buche()` |
 | 5 | la souche | validé | `copies.souche()` |
 | 6 | la branche | validé | `copies.branche()` |
@@ -235,6 +235,7 @@
 | 1 | la bannière au renard (plaines) | validé | `fort.etendard('plaines')` |
 | 2 | la bannière au vison (port) | validé | `fort.etendard('port')` |
 | 3 | la bannière à l'ours (montagnes) | validé | `fort.etendard('montagnes')` |
+| 4 | la bannière à l'abeille (guilde, en attendant un vote) | validé | `fort.etendard('guilde')` |
 
 ## Les gens (`outils.tient(métier, royaume, objet, vue, palier)` ; un habitant de l'île : `monde.Q(nom)` et `monde.pose_`) et les bêtes
 `art/reserve/gens.png`

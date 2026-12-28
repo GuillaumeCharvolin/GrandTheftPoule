@@ -41,8 +41,9 @@ def bordure(s, E, g=3, pas=18):
             x, y = float(xs[i]), float(ys[i]); u, v = int(x//pas), int(y//pas)
             if all((x-a)**2+((y-b)*1.12)**2 >= d*d for k in range(-1, 2) for m in range(-1, 2) for a, b in pris.get((u+k, v+m), ())): pris.setdefault((u, v), []).append((x, y)); L.append((x, y, (int(x)+s.gx)*31+(int(y)+s.gy)*17))
     return L, pris
-def pierres(s, dur, fort, place=None, bouche=None, a_combien=None):
-    """dur : tout ce qui est empierré ; fort : là où la pierre est serrée et tenue par du fer (les routes) ; place : les grandes dalles"""
+BRUN_ = (92, 76, 58)      # le joint des pierres du milieu, entre le gris de la chaussée et la terre du chemin
+def pierres(s, dur, fort, place=None, bouche=None, a_combien=None, mele=None):
+    """dur : tout ce qui est empierré ; fort : là où la pierre est serrée et tenue par du fer (les routes) ; place : les grandes dalles ; mele : de 1 (serrée) à 0 (la terre entre les pierres), là où une chaussée se change en chemin : chaque pierre choisit son joint, gris, brun, puis de la terre"""
     seul = dur
     if bouche is not None and bouche.any(): dur = dur | bouche      # l'entrée d'un sentier : la route s'y défait, pierre par pierre
     else: bouche = np.zeros_like(dur)
@@ -56,16 +57,17 @@ def pierres(s, dur, fort, place=None, bouche=None, a_combien=None):
         for x, y, i in germes(s, pas, .82, 5 if pas < 20 else 9):
             if 0 <= x < w and 0 <= y < h and at(E, x, y) > 12.5 and at(m, x, y) and loin(x, y, 8.5 if pas < 20 else 13): G.append((x, y, i)); sorte.append(0 if pas < 20 else 3)
     A, e, vx, vy, B = pavage(h, w, G, dur); S = np.array(sorte+[0]); v = np.array([tire(q[2], 7) for q in G]+[0.])*2-1; f = np.array([bool(at(fort, q[0], q[1]) or at(place, q[0], q[1])) for q in G]+[False]); pres = ecart(~(fort | place), 26) if (fort | place).any() else np.full((h, w), 26.); pr = np.array([float(at(pres, q[0], q[1])) for q in G]+[26.])
-    manque = ~f & (((S == 0) & (v < -.62) & (pr > 24)) | ((S == 1) & (np.abs(v) < .1)))      # un chemin n'est pas tout empierré : ici et là, la terre
+    p_ = np.array([float(at(mele, q[0], q[1])) for q in G]+[0.]) if mele is not None else np.zeros(len(G)+1); p_ = np.where((p_ > 0) & (p_ < 1), p_+np.array([tire(q[2], 29)-.5 for q in G]+[0.])*.55, p_); f |= p_ > .62; brun = (p_ > .3) & ~f; pr = np.where(p_ > 0, 26., pr)
+    manque = ~f & ~brun & (((S == 0) & (v < -.62) & (pr > 24)) | ((S == 1) & (np.abs(v) < .1) & (pr > 24)))      # un chemin n'est pas tout empierré : ici et là, la terre
     lg = np.array([float(at(a_combien, q[0], q[1])) if at(bouche, q[0], q[1]) else 0. for q in G]+[0.]); manque |= (lg > 0) & (np.array([tire(q[2], 13) for q in G]+[0.]) < .3+lg/46*.8)
     joint = np.where(f, 1.25, 1.75); joint = np.where((S == 1) & ~f, 1.4, joint); st = lisse(dur & (e > joint[A]) & ~manque[A] & (E > .8))
     petit = np.bincount(A[st], minlength=len(joint)) < 26; st &= ~petit[A]      # un éclat de pierre trop mince se lit comme une erreur
-    serre = dur & ~bouche & (f[A] | (pr[A] < 20)); s.im[serre, :3] = MORTIER; s.im[serre & (cale(st, 1, 0) | cale(st, 0, -1)) & ~st, :3] = tuple(int(c*.72) for c in MORTIER); t0 = np.where(v > .5, 3, np.where(v < -.2, 1, 2)); t0 = np.where(S == 1, np.where(v > .1, 3, 2), t0); t0 = np.where((S == 3), np.where(v > .4, 3, np.where(v < -.75, 1, 2)), t0); ton = t0[A]
+    serre = dur & ~bouche & (f[A] | (pr[A] < 20)); z_ = dur & ~bouche & brun[A]; s.im[z_, :3] = BRUN_; s.fonce(z_ & (cale(st, 1, 0) | cale(st, 0, -1)) & ~st, .8); s.im[serre, :3] = MORTIER; s.im[serre & (cale(st, 1, 0) | cale(st, 0, -1)) & ~st, :3] = tuple(int(c*.72) for c in MORTIER); t0 = np.where(v > .5, 3, np.where(v < -.2, 1, 2)); t0 = np.where(S == 1, np.where(v > .1, 3, 2), t0); t0 = np.where((S == 3), np.where(v > .4, 3, np.where(v < -.75, 1, 2)), t0); ton = t0[A]
     # le jour et l'ombre de chaque pierre viennent du côté où est son joint : jamais un éclat du côté sombre
     bord = E < 2.6; haut = (e < joint[A]+1.5) & ((vy < -.45) | (vx > .62) & (vy < .5)); bas = (e < joint[A]+1.7) & ((vy > .45) | (vx < -.62)) & ~haut; oy = cale(E, 2, 0) < .8; oy2 = cale(E, -2, 0) < .8; haut |= bord & oy; bas = (bas & ~(bord & oy)) | (bord & oy2); ton = np.where(haut & ~bas, ton+1, np.where(bas, ton-1, ton))
     s.fonce(dur & ~serre & cale(st, 2, -1) & ~st, .7); dur, tout_ = seul, dur; s.met(st, PAVE_, ton); s.pave_ = st
-    # la tranche : la route est un peu plus haute que l'herbe, on voit le côté de ses pierres (pas contre la digue, qui la continue)
-    non_ = s.eau if getattr(s, 'mole_', None) is None else s.eau | s.mole_
+    # la tranche : la route est un peu plus haute que l'herbe, on voit le côté de ses pierres 
+    non_ = s.eau
     tr = np.zeros_like(dur); c = st.copy()
     for k in range(1, 5): tr |= cale(st, k, 0)
     tr &= ~dur & ~non_ & ~bouche; s.met(tr, PAVE_, np.where(cale(st, 4, 0) & ~cale(st, 1, 0) & ~cale(st, 2, 0), 0, 1)); fin = (cale(tr, 1, 0) | cale(tr, 0, 1) | cale(tr, 0, -1)) & ~dur & ~tr & ~non_ & ~bouche; s.fonce(fin, .4); o = (cale(dur, 7, -2) | cale(dur, 5, -3)) & ~dur & ~tr & ~fin & ~non_ & ~bouche; s.fonce(o, .74); cote = ecart(~dur, 2); s.fonce((cote > 0) & (cote < 1.5) & ~tr & ~fin & ~non_ & ~dur & ~bouche, .5)

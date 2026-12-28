@@ -64,6 +64,7 @@ Toujours commencer par la colonne de gauche.
 ### Qui est devant ●●●
 « un objet qui dépasse d'un autre alors qu'il est derrière » · « le mur rejoint la tour au niveau du sol » · « les textures des marches dépassent sur le côté de la rambarde »
 - **L'eau et l'écume d'un rocher de mer ne se dessinent que sur de l'eau** (28/12), jamais par-dessus la falaise de derrière. Un sentier ne passe pas sous une maison : il en fait le tour.
+- **Pas de mousse sur un caillou** (« la mousse est moche », 28/12) : trop petite, elle n'est plus qu'une pastille plate. Un détail qui n'a pas la place de ses quatre tons ne se met pas.
 - Tout se pose du fond vers l'avant, d'après le pied au sol. Un mur qui vient vers nous passe devant le bas de la tour du fond. Rien devant un visage. → œil : chaque croisement, un par un, en disant lequel est devant et pourquoi.
 - « Les portes latérales, par définition, on ne verra presque rien » : ce qui compte se montre **de face**. Une chose vue par la tranche se tourne vers nous de trois quarts, et **se redessine à la main** dans cette vue ; d'abord vérifier sur le plan qu'elle a sa place. Dans cette vue, **tout le volume tourne** (les tours aussi : deux faces chacune, le dessus des créneaux, l'épaisseur du passage), sur des pentes de deux pixels pour un ; un emblème n'y va pas, il a l'air de travers (`porte34.py`, validée).
 - « La route est trop large pour l'anse, elle passe "sous" le bâtiment » : ce qui entre quelque part **se resserre avant**, et passe entre les pieds. → œil : rien du sol (route, chemin, dallage) ne disparaît sous un mur ou une tour, sauf derrière eux.
@@ -136,6 +137,8 @@ Toujours commencer par la colonne de gauche.
 - **Une marche basse** : un dessus clair, un nez vif, une face sombre de 5 rangs. Sa pierre est celle des blocs taillés (`escaliers.dalle`) : facettes, coups de ciseau, arête ébréchée, un ton différent d'une dalle à l'autre, les joints jamais à l'aplomb. **En haut, toujours un rang de dalles qui coupe la bordure du mur** (`seuil`).
 - **Un escalier a la pierre de son mur** (« ça va pas avec le mur », 28/12) : noble avec noble (ce qui est royal), rustique avec rustique (tout le reste). Un mur maçonné a son muret **tout autour**, le fond compris, et finit par **une coupe nette** ; rien de naturel ne pousse dessus.
 - **Une route a son bord partout sur la terre** ; elle ne déborde jamais dans un coin.
+- **Deux chaussées qui se rencontrent s'échangent leurs pierres**, une à une, et les joints changent de couleur peu à peu (« travaille la transition entre les deux routes », 28/12) : jamais une couture droite.
+- **Un chemin de ronde se marche d'un bout à l'autre** (28/12) : au-dessus d'une arche, le mur reste au même niveau. Une arche sur l'eau a la largeur de l'eau, ses pieds sur les rives ; sa grille ne touche jamais la terre, n'a pas de barreau collé au montant, et on voit qu'elle entre dans l'eau (un remous, son ombre dessous).
 - **Une falaise ne s'écrase jamais en lame sur un endroit plat** : elle garde sa hauteur, presque de face, jusqu'à un très gros rocher de mer qui cache sa fin, et son bord ne passe pas au-dessus du rocher. Partout où la transition marche déjà (une falaise posée sur le sable, un quai) : rien, ou un petit rocher.
 - **Une côte n'est jamais un long trait** : des anses et des pointes, une avancée et une crique.
 

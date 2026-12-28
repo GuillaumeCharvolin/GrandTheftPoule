@@ -109,7 +109,7 @@ def quai(s):
     """la digue : de la pierre jusqu'au bord, un rebord d'éclats de roche tout autour, et de face, un petit mur au-dessus de l'eau ; ni sable, ni terre, ni roseaux (R, 28/12)"""
     m = getattr(s, 'mole_', None)
     if m is None or not m.any(): return
-    f = (slice(None), slice(None)); non = np.zeros_like(m); h = 13; D = FA.colonne(m); F = (D > 0) & (D <= h) & ~m & s.eau; bordure(s, f, m, s.eau, non, non); t = roche(80)[-h:]; Y, X = np.mgrid[:s.h, :s.w]
+    f = (slice(None), slice(None)); non = np.zeros_like(m); h = 13; D = FA.colonne(m); F = (D > 0) & (D <= h) & ~m & s.eau; bordure(s, f, m, s.eau, non, non); s.quai_ = F; t = roche(80)[-h:]; Y, X = np.mgrid[:s.h, :s.w]
     s.im[F, :3] = (t[np.clip(D-1, 0, h-1), (X+s.gx) % t.shape[1]]*.82).astype(np.uint8)[F]; g = F & (D == 1) | ~m & s.eau & (cale(m, 0, 1) | cale(m, 0, -1) | cale(m, -1, 0)); s.im[g, :3] = ROC[0]*.6; b = F & (D == h); s.im[b, :3] = (22, 48, 84); e = cale(b, 2, 0) & ~F & s.eau & (np.sin((X+s.gx)*.061)+np.sin((X+s.gx)*.137+2) > -.9); s.im[e, :3] = (112, 178, 206)
 def berges(s, trou):
     """l'eau au niveau du sol (R, 28/12 : « soit il y a des roseaux qui poussent à côté de l'eau, soit c'est une falaise avec l'eau en contrebas ») : l'herbe, un filet de terre mouillée, l'eau claire du bord ; aucune hauteur, aucune ombre"""

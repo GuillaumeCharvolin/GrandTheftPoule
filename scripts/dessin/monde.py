@@ -41,6 +41,7 @@ def bloc_(w, p, h, g, mat, mousse=0):
 @functools.lru_cache(None)
 def amas(l, h, g, mat='roche', mousse=.1):
     """des blocs tombés ensemble : un gros, large et bas, deux plus petits qui s'appuient dessus. Une seule pièce ; jamais une rangée de petits cubes"""
+    mousse *= l >= 44      # sur un caillou, la mousse n'est qu'une pastille plate (R, 28/12 : « la mousse est moche »)
     r = random.Random(g); k = 1 if g % 2 else -1; t = {'roche': R_.ROC, 'terre': TERRE_, 'sable': SABLE_}[mat]; b = [R_.bloc(k*l*.1, -l*.2, l*.66, l*.34, h, 500+g, .14, .84, irr=.8), R_.bloc(-k*l*.32, -l*.09, l*.42, l*.24, h*r.uniform(.5, .7), 520+g, .12, .84, irr=.8)]
     if l > 44: b.append(R_.bloc(k*l*.4, -l*.06, l*.27, l*.17, h*r.uniform(.3, .45), 540+g, .1, .84, irr=.8))
     W_, H_ = l+110, h+l+130; return R_.rocher(b, 500+g, tons=t, mousse=mousse, taille=(W_, H_, W_//2, H_-70), calme=True), W_//2, H_-70
@@ -121,11 +122,14 @@ class Coin(Lieu):
     def met(s, m, tons, ton): s.im[m, :3] = arr(tons)[np.clip(ton, 0, len(tons)-1)][m]
     def fonce(s, m, k): s.im[m, :3] = (s.im[m, :3]*k).astype(np.uint8)
     def routes(s):
-        C = s.C; n = 1; D = PL.DEMI[n]*U; trou = np.zeros((s.h, s.w), bool); [trou.__setitem__(np.s_[max(0, q['rect'][1]):max(0, q['rect'][3]), max(0, q['rect'][0]):max(0, q['rect'][2])], True) for q in s.pas_ici()]; s.trou = trou; dur = (C.route[2]|C.route[3]|s.dalles) & ~s.eau & ~s.tab & ~trou; tout = [(s.suivre(PL.echantillon(PL.lisse(p), .04), D, ((j, 0) in LIE, (j, -1) in LIE))) for j, (k, nom, p) in enumerate(PL.R) if k == n and nom not in PL.LARGES and any(0 <= a*U-s.gx+D and a*U-s.gx-D <= s.w for a, _ in p)]; tout = [q for q in tout if q[0].min() < D]
+        C = s.C; n = 1; D = PL.DEMI[n]*U; trou = np.zeros((s.h, s.w), bool); [trou.__setitem__(np.s_[max(0, q['rect'][1]):max(0, q['rect'][3]), max(0, q['rect'][0]):max(0, q['rect'][2])], True) for q in s.pas_ici() if q['k'] != 'n']; s.trou = trou; digue = s.mole_; dur = (C.route[2]|C.route[3]|s.dalles|digue) & ~s.eau & ~s.tab & ~trou; dur |= PL.elargi(digue, 60) & ~PL.elargi(~PL.elargi(dur, 26), 26) & ~s.eau & ~s.tab & ~trou if digue.any() else False; tout = [(s.suivre(PL.echantillon(PL.lisse(p), .04), D, ((j, 0) in LIE, (j, -1) in LIE))) for j, (k, nom, p) in enumerate(PL.R) if k == n and nom not in PL.LARGES and any(0 <= a*U-s.gx+D and a*U-s.gx-D <= s.w for a, _ in p)]; tout = [q for q in tout if q[0].min() < D]
         if tout:
             d = np.stack([q[0] for q in tout]); k = np.argmin(d, 0); pr = lambda i: np.take_along_axis(np.stack([q[i] for q in tout]), k[None], 0)[0]; T, W_ = pr(1), pr(2); E = D-d.min(0); croise = PL.elargi(((d < D).sum(0) > 1) | dur, 10); s.sentier(T, W_, E, croise, (E > 0) & ~s.eau & ~dur & ~s.perd & ~trou)
         loin = PV.ecart(~dur, 60); bouche = C.route[1] & ~dur & ~s.eau & ~s.tab & ~trou & ~s.perd & (loin < 46); f_ = s.tuile(SO.bru(35, 60)); s.im[bouche & (loin+f_*9+s.tuile(SO.cel(72, 13, .5))*17 < 27), :3] = arr(SO.T4['route'])[2]
-        PV.pierres(s, dur, C.route[3] & dur & ~s.dalles, s.dalles & dur, bouche, loin); s.touffes = [q for q in getattr(s, 'touffes', []) if not bouche[min(s.h-1, q[1]), min(s.w-1, q[0])]]; s.dur = dur
+        mele = np.where(PL.elargi(digue, 150) & ~C.route[3], np.clip(.5-s.seuil_/1.3+.08, 0, 1), 0) if digue.any() else None      # la digue et le chemin s'échangent leurs pierres une à une (R, 28/12 : « travaille la transition entre les deux routes »)
+        if (C.route[3] & dur).any() and (C.route[2] & dur & ~C.route[3]).any(): m_ = np.where(C.route[2] & ~C.route[3] & ~s.dalles, np.clip(.95-PV.ecart(~C.route[3], 64)/62, 0, 1), 0); mele = m_ if mele is None else np.maximum(mele, m_)      # la même règle partout où une grande route rencontre un chemin
+        if mele is not None: Y, X = np.mgrid[:s.h, :s.w]; z = dur & (mele > 0) & (digue | ~np.isin(s.S, [SO.CODE['route'], SO.CODE['chemin']])); s.im[z, :3] = np.array(SO.matiere('route'))[..., :3][(Y+s.gy) % 256, (X+s.gx) % 256][z]      # dessous, la terre du chemin : pas un brin d'herbe entre deux pavés
+        PV.pierres(s, dur, (C.route[3] | digue & (s.seuil_ < -.7) if digue.any() else C.route[3]) & dur & ~s.dalles, s.dalles & dur, bouche, loin, mele); s.touffes = [q for q in getattr(s, 'touffes', []) if not bouche[min(s.h-1, q[1]), min(s.w-1, q[0])]]; s.dur = dur
     def sentier(s, T, W_, E, croise, M):
         """la terre battue, usée par les pas : deux ornières, quelques pierres prises dans le sol, l'herbe au milieu"""
         t = s.tuile; a = np.abs(W_+t(SO.bru(9, 60))*5); C4 = SO.T4['chemin']; m = M & ~croise; f = t(SO.bru(35, 60))

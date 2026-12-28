@@ -84,7 +84,11 @@ def halle(stade=2, pays='hors', var=0):
     L += sum((fenetre(s*x, 14, w=11, h=22, stade=stade, volets=False) for s in (-1, 1) for x in (40, 79)), [])+entree(-w, -1, pays, stade)+entree(w, 1, pays, stade); return rends(L, 300, 190, peint=[lambda im, ox, oy: icone(im, ox, oy+10-h-14, 'balance')])
 def grange(stade=1, pays='plaines', var=0):
     w, D, h = 48, 60, 46; L = murs(-w, w, h, D, pays, stade, sauf=[(0, 17)])+pignon(-w, w, D, h, pays, stade=stade)+porte(0, w=34, h=38, stade=stade, double=True)+[pave(-8, 8, 0, 1.4, h+8, h+24, NOIR, 'uni', g=(g := groupe()), dt=-1), pave(-10, 10, 0, 3, h+5, h+8, FONCE, g=g, dt=1)]; return rends(L, 190, 200, peint=[lambda im, ox, oy: paille(im, ox, oy-h-8, 8)])
-def paille(im, x, y, l): d = im.load(); r = random.Random(4); [d.__setitem__((x+i, y-j), M.BLE[r.choice((1, 2, 2, 3))]) for i in range(-l+1, l-1) for j in range(r.randint(3, 7))]
+def paille(im, x, y, l):
+    """le foin tassé derrière la lucarne : un dessus bombé, des brins couchés, quelques-uns qui pendent (jamais des pointes : on dirait un feu)"""
+    d = im.load(); r = random.Random(4)
+    for i in range(-l+1, l-1):
+        for j in range(-r.choice((0, 0, 1, 3)), 8-abs(i)//3): d[x+i, y-j] = M.BLE[0 if (i*3+j*5) % 11 == 0 or j < 0 and i % 2 else 1 if (i+j*4) % 5 == 0 else 3 if j > 5-abs(i)//3 else 2]
 def guet(stade=2, pays='plaines', var=0):
     """une tour de guet : la plate-forme, son toit, l'échelle"""
     P = PAYS[pays]; H = 92; L = tour_(-19, 19, -36, 0, H, stade=stade, creneaux=False)+[pave(-26, 26, -43, 7, H, H+4, CHENE, lame=5, g=groupe(), dt=1)]+[poteau(x, y, H+4, H+45, FONCE) for x in (-23, 23) for y in (6, -38)]+[pave(-26, 26, y, y+2, H+13, H+16, CHENE, g=groupe(), dt=1) for y in (4, -42)]+toit(-24, 24, 46, H+45, pays, y=5, stade=1, dx=5)

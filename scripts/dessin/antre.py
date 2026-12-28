@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image, ImageDraw
 import rochers as R_
-W, H, CX, SOL = 380, 260, 190, 214
+W, H, CX, SOL = 380, 300, 190, 254
 B = R_.bloc; NOIR = (8, 8, 16); OS = [(58, 46, 40), (150, 134, 108), (206, 192, 160), (244, 236, 212)]
 def cale(m, dy, dx): return np.roll(m, (dy, dx), (0, 1))
 def os_(a, x, y, dessin):
@@ -30,11 +30,16 @@ def antre(g=0, grand=False):
         n_ = MT.bruit(H, W, 77, 9, 13)-.5; d = np.hypot((X-x0)/l, (Y-bas)/h)+n_*.34; a[F & (d < .98), :3] = (36, 8, 16); a[F & (d < .72), :3] = (74, 14, 18); a[F & (d < .48), :3] = (124, 28, 18); a[F & (d < .26), :3] = (188, 62, 24)
         R3 = np.array([(34, 10, 18), (84, 26, 30), (136, 46, 40), (186, 78, 54), (222, 122, 78)]); g1 = a[..., :3].astype(int).sum(-1); t_ = np.clip(np.searchsorted(ROC.sum(-1)[1:]-24, g1), 0, 4); lar = 3+2*(np.sin(X*.19)+np.sin(Y*.23+1) > .3)      # l'arête de la gueule prend le rouge, rien d'autre
         for k_ in range(1, 6): z = roc & ~F & (cale(F, -k_, 0) | cale(F, 0, k_) | cale(F, 0, -k_) | cale(F, -k_, k_) | cale(F, -k_, -k_)) & (k_ <= lar); a[z, :3] = R3[t_][z]
-    # les dents : des pointes de pierre, en haut, et deux en bas
+    # les dents : des pointes de pierre, en haut, et deux en bas ; la même roche que le reste (quatre tons, des anneaux, une fente), et la braise les rougit du côté du trou (R, 28/12)
+    def dent(D, xt, demi, y0, y1, g_):
+        """D : ses pixels ; xt : son axe ; demi : sa demi-largeur au pied ; y0, y1 : de son pied à sa pointe"""
+        q = np.clip((Y-y0)/(y1-y0), 0, 1); u = (X-xt)/np.maximum(1.5, demi*(1-q)+1); t_ = np.where(u < -.45, 1, np.where(u > .62, 4, np.where(u > .08, 3, 2))); an = np.sin((Y+np.round(u*1.6))*.82+g_)+np.sin(Y*.37+g_*2); t_ = np.where(an > 1.15, t_-1, np.where((an < -1.2) & (u > -.2), t_+1, t_)); t_ = np.where((np.abs(X-xt-1.5*np.sin(Y*.4+g_)) < .6) & (q < .55) & (demi > 5), 1, t_); t_ = np.clip(t_, 1, 4); a[D, :3] = ROC[t_][D]; a[D, 3] = 255
+        if grand:
+            vers = np.sign(x0-xt)*u; m_ = D & ((vers > .3+.18*np.sin(Y*.5+g_)) | (q < .16+.05*np.sin(X*.9+g_))); a[m_, :3] = np.array([(34, 10, 18), (84, 26, 30), (136, 46, 40), (186, 78, 54), (222, 122, 78)])[t_][m_]
     for u, long, w in ((-.62, .34, 5), (-.18, .46, 6), (.28, .4, 6), (.66, .3, 5)):
-        xt = x0+u*l; yt = int(np.nonzero(F[:, int(xt)])[0].min()); c = Image.new('L', (W, H)); ImageDraw.Draw(c).polygon([(xt-w*k*.8, yt-3), (xt+w*k*.8, yt-3), (xt+r.uniform(-2, 2), yt+h*long)], fill=255); D = np.array(c) > 0; D &= cale(F, -4, 0) | F; o = (cale(D, 0, 1) | cale(D, 0, -1) | cale(D, 1, 0)) & ~D & F; a[o, :3] = NOIR; a[D, :3] = ROC[2]; a[D & (X > xt+.5), :3] = ROC[3]; a[D & (X < xt-w*k*.3), :3] = ROC[1]
+        xt = x0+u*l; yt = int(np.nonzero(F[:, int(xt)])[0].min()); c = Image.new('L', (W, H)); ImageDraw.Draw(c).polygon([(xt-w*k*.8, yt-3), (xt+w*k*.8, yt-3), (xt+r.uniform(-2, 2), yt+h*long)], fill=255); D = np.array(c) > 0; D &= cale(F, -4, 0) | F; o = (cale(D, 0, 1) | cale(D, 0, -1) | cale(D, 1, 0)) & ~D & F; a[o, :3] = NOIR; dent(D, xt, w*k*.8, yt-3, yt+h*long, u*9+g)
     for u, long in ((-.8, .3), (.82, .26)):
-        xt = x0+u*l; c = Image.new('L', (W, H)); ImageDraw.Draw(c).polygon([(xt-6*k, bas+3), (xt+6*k, bas+3), (xt-u*3, bas-h*long)], fill=255); D = np.array(c) > 0; o = (cale(D, 0, 1) | cale(D, 0, -1) | cale(D, -1, 0) | cale(D, 1, 0)) & ~D; a[o] = (*NOIR, 255); a[D] = (*ROC[2], 255); a[D & (X > xt+1), :3] = ROC[3]; a[D & (X < xt-2*k), :3] = ROC[1]
+        xt = x0+u*l; c = Image.new('L', (W, H)); ImageDraw.Draw(c).polygon([(xt-6*k, bas+3), (xt+6*k, bas+3), (xt-u*3, bas-h*long)], fill=255); D = np.array(c) > 0; o = (cale(D, 0, 1) | cale(D, 0, -1) | cale(D, -1, 0) | cale(D, 1, 0)) & ~D; a[o] = (*NOIR, 255); dent(D, xt, 6*k, bas+3, bas-h*long, u*7+g)
     b = F & ~(cale(F, 0, 1) & cale(F, 0, -1) & cale(F, 1, 0)); b &= roc | F; a[b & (a[..., :3].sum(-1) < 330), :3] = NOIR
     for ex, ey in (((-9, .4), (10, .52), (1, .68)) if grand else ((r.choice((-6, 5)), .42),)):      # les yeux
         x, y = int(x0+ex*k), int(bas-h*ey)
@@ -50,4 +55,4 @@ def antre(g=0, grand=False):
 @functools.lru_cache(None)
 def piece(g=0, grand=False): return antre(g, grand)
 if __name__ == '__main__':
-    o = Image.new('RGB', (W*3, H), (44, 104, 34)); [o.paste(piece(*q)[0], (W*i, 0), piece(*q)[0]) for i, q in enumerate(((0, False), (1, False), (0, True)))]; o.resize((o.width*2, o.height*2), 0).crop((160, 0, 2280, 520)).save(sys.argv[1])
+    o = Image.new('RGB', (W*3, H), (44, 104, 34)); [o.paste(piece(*q)[0], (W*i, 0), piece(*q)[0]) for i, q in enumerate(((0, False), (1, False), (0, True)))]; o.resize((o.width*2, o.height*2), 0).crop((160, 0, 2280, 600)).save(sys.argv[1])

@@ -12,7 +12,7 @@ from porte34 import D, M, C, L, ton
 from volumes import CHENE, FONCE, FER
 CHENE, FONCE, FER = [np.array([tuple(k)[:3] for k in q]) for q in (CHENE, FONCE, FER)]
 BOIS, TERRE = -250, -334      # où finit le tablier, où finit le seuil
-A0, A1 = 4, 196      # les bords du tablier ; la porte s'ouvre de 12 à 188
+A0, A1 = 14, 186; BOUT = -9      # les bords du tablier, et où il touche la porte : pas plus large que l'arche (de 12 à 188), jamais sous le pied d'une tour (R, 28/12)
 W, H, OX, OY = 660, 470, 400, 140
 Y, X = np.mgrid[:H, :W]; P = X-OX
 neuf = lambda: np.zeros((H, W, 4), int)
@@ -33,7 +33,7 @@ def poutre(o, a0, a1, b0, b1, z0, z1, fers=()):
     colle(o, cerne(q), 0, 0)
 def planches(o):
     """le tablier : des madriers en travers, chacun son ton, son fil, ses clous sur les longerons"""
-    q = neuf(); t, A, B = dessus(A0, A1, BOIS, 0); r = random.Random(5); n = (-BOIS)//14+1; I = (-B-1)//14; V = (-B-1) % 14; av = 0
+    q = neuf(); t, A, B = dessus(A0, A1, BOIS, -2); r = random.Random(5); n = (-BOIS)//14+1; I = (-B-1)//14; V = (-B-1) % 14; av = 0
     for i in range(n):
         k = r.choice([c for c in (0, 1, 1, 2, 3) if c != av]); av = k; T = [np.array(CHENE[j]) for j in (1, 2, 3, 4)]; base = [T[1], (T[1]+T[2])//2, T[2], (T[0]+T[1])//2][k]; m = t & (I == i); met(q, m, base); q[m & (V == 0), :3] = ton(base, 1.17); q[m & (V == 12), :3] = ton(base, .8); q[m & (V == 13), :3] = CHENE[0]*2//3
         for _ in range(4):      # le fil du bois
@@ -74,12 +74,12 @@ def ombre():
     """sous le tablier : l'eau et le rocher à l'ombre, en contrebas"""
     o = neuf(); o[dessus(A0+20, A1+44, BOIS+4, -34, -8)[0]] = (6, 14, 34, 120); return FO.img(o)
 def tablier():
-    o = neuf(); seuil(o); poutre(o, A0-6, A1+6, BOIS-6, BOIS+4, -6, 2); planches(o); poutre(o, A0-2, A0+9, BOIS+2, -2, 0, 8, (-60, -166, -240)); poutre(o, A1-9, A1+2, BOIS+2, -2, -13, 8, (-60, -166, -240)); return FO.img(affine(o, CHENE[0]))
+    o = neuf(); seuil(o); poutre(o, A0-6, A1+6, BOIS-6, BOIS+4, -6, 2); planches(o); poutre(o, A0-2, A0+9, BOIS+2, BOUT, 0, 8, (-60, -166, -240)); poutre(o, A1-9, A1+2, BOIS+2, BOUT, -13, 8, (-60, -166, -240)); return FO.img(affine(o, CHENE[0]))
 def pose(c, x, y):
     """le pont dans le paysage ; (x, y) : le milieu de sa porte, en pixels"""
     ox, oy = round(x)-ou(100, 20)[0], round(y)-ou(100, 20)[1]; im = lambda y_, i, dx=ox, dy=oy: c.mets(y_, lambda I: K_.pose(I, (i, 0, 0), dx, dy)); im(-9e5, ombre()); im(-8e5, tablier())
     for a in (-15, 193): i, (hx_, hy), (px, py) = pilier(a, -306); im(py+oy, i); f = K_.feu(); c.mets(py+oy+.1, lambda I, f=f, X=hx_+ox, Y_=hy+oy: K_.pose(I, f, X, Y_))
-    for a in (9, 191): [im(y_+oy, i) for i, y_ in chaine(a)]
+    for a in (19, 181): [im(y_+oy, i) for i, y_ in chaine(a)]
 if __name__ == '__main__':
     import porte34 as Q
     class Seul:

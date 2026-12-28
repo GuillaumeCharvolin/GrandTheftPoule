@@ -1,49 +1,50 @@
-"""La grande carrière : des murs de gros rochers qui font des alcôves, une bosse à veines blanches là où l'on pioche (validée : `rochers.poser_bosse`),
-la pierre tombée devant, et le lapis-lazuli des bannières des montagnes. python3 carriere.py <png> : les rochers seuls"""
+"""La carrière, taillée dans la montagne (R, 28/12 : « des rochers qui sont collés à une paroi, et que les nodes et leurs rochers sortent des parois »).
+Le relief est au plan (`plan.ETAGES` : trois marches, une grande paroi au fond, un trou). Ici : les éperons qui sortent du pied de chaque paroi, et la bosse à veines blanches qu'on pioche à leur flanc (validée : `rochers.bosse`).
+python3 carriere.py <png> : une paroi et ses éperons"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
 import rochers as R_, plan as PL
-LAPIS = [(14, 20, 58), (28, 48, 128), (46, 84, 190), (92, 142, 232), (178, 212, 255)]
+PAROIS = ('la paroi du fond', 'le haut gradin', 'le gradin de la carrière', 'le trou de la carrière')
 @functools.lru_cache(None)
-def gisement(g, cotes=(), lapis=False, haut=0):
-    """un rocher de la carrière et ses bosses à piocher ; rend l'image, son axe, la ligne de son pied"""
-    r = random.Random(g); l, p, q = r.randint(58, 78), r.randint(30, 38), haut or r.randint(46, 74); b = R_.bloc(0, -p*.62, l, p, q, g, .09, .87, irr=.75); W, H = l+130, q+p+56; cx, sol = W//2, H-22
-    im = R_.rocher([b], g, taille=(W, H, cx, sol), calme=True, mousse=0)
+def eperon(g, l, h, cotes=()):
+    """un éperon : un bloc cassé qui sort de la paroi, et ses bosses à piocher ; la veine blanche court de la bosse dans les fentes du rocher. Rend l'image, son axe, la ligne de son pied"""
+    b = R_.bloc(0, -min(l, 60)*.35, l, min(l, 60)*.62, h, 900+g*7+l+h, .09, .87, irr=.75); W, H = l+170, h+130; cx, sol = W//2, H-54; im = R_.rocher([b], 900+g*7+l+h, mousse=0, taille=(W, H, cx, sol), calme=True); a = np.array(im); fente = (a[..., 3] > 0) & (a[..., :3] == R_.ROC[0][:3]).all(-1); fente &= ~PL.elargi(~PL.elargi(~fente, 1), 2); Y, X = np.mgrid[:H, :W]; P = []
     for s in cotes:
-        a, v = R_.miner(b, s); q_ = R_.bosse(R_.forme(g+s), s, 0.); im.alpha_composite(bleue(q_) if lapis else q_, (round(cx+a)-R_.BOSSE[2], round(sol+v)-R_.BOSSE[3]))
-    al = np.array(im)[..., 3] > 0; pied = al & (np.arange(H)[:, None] > sol-26); o = np.zeros((H, W), bool)      # une seule ombre, au pied, vers la gauche : le jour vient de droite
+        u, v = R_.miner(b, s); x, y = round(cx+u-5*s), round(sol+v); P.append((x, y, s)); d = np.hypot((X-x)*1., (Y-(y-24))*1.15)+7*np.sin(X*.35+g)+5*np.sin(Y*.4+g*2); m = fente & (d < 40); a[m, :3] = R_.VEINE[2][:3]; a[m & (d < 30), :3] = R_.VEINE[3][:3]
+    im = Image.fromarray(a)
+    for x, y, s in P: im.alpha_composite(R_.bosse(R_.forme(g+s), s, 0.), (x-R_.BOSSE[2], y-R_.BOSSE[3]))
+    al = np.array(im)[..., 3] > 0; pied = al & (np.arange(H)[:, None] > sol-24); o = np.zeros((H, W), bool)      # une seule ombre, au pied, vers la gauche : le jour vient de droite
     for d in range(1, 10): o |= np.roll(pied, (d//2, -d), (0, 1))
-    b = np.zeros((H, W, 4), np.uint8); b[o & ~al] = (12, 12, 20, 96); f = Image.fromarray(b); f.alpha_composite(im); return f, cx, sol
-def bleue(b):
-    """la bosse à veines, où la veine est de lapis : la même pierre, la pâte bleue dans les joints, un peu plus large, un éclat ici et là"""
-    a = np.array(b); V = np.array([c[:3] for c in R_.VEINE]); v = np.zeros(a.shape[:2], bool)
-    for k in (2, 3, 4): v |= (a[..., :3] == V[k]).all(-1) & (a[..., 3] == 255)
-    roc = (a[..., 3] == 255) & (a[..., :3].astype(int).sum(-1) > 60); large = (v | np.roll(v, 1, 1) | np.roll(v, 1, 0)) & (roc | v); a[large, :3] = LAPIS[1]; a[v, :3] = LAPIS[2]; Y, X = np.mgrid[:a.shape[0], :a.shape[1]]; c = v & ((X*3+Y*5) % 17 < 6); a[c, :3] = LAPIS[3]; c = v & ((X*3+Y*5) % 41 < 3); a[c, :3] = LAPIS[4]; return Image.fromarray(a)
+    z = np.zeros((H, W, 4), np.uint8); z[o & ~al] = (12, 12, 20, 96); f = Image.fromarray(z); f.alpha_composite(im); return f, cx, sol
 @functools.lru_cache(None)
 def sites():
-    """les rochers de la carrière : (x, y, graine, côtés à piocher, lapis, hauteur). Des murs du nord au sud, qui laissent des couloirs, à moins d'un pas des chemins ; toujours les mêmes, quelle que soit la vue"""
-    e = 32; C = PL.Champ(57, 2, 73, 19, e); h, w = C.terre.shape; Z = C.net(PL.CARRIERE) & C.terre & ~C.eau; route = C.route[1]|C.route[2]|C.route[3]; loin = lambda m, u: PL.elargi(m, max(1, round(u*e))); r = random.Random(12)
-    ici = lambda m, x, y: (lambda j, i: 0 <= j < h and 0 <= i < w and bool(m[j, i]))(round((y-C.y0)*e), round((x-C.x0)*e)); libre = Z & ~loin(route, .1) & ~loin(C.paroi|C.trace|C.passe, .1) & ~C.mont; niv = lambda x, y: C.niv[round((y-C.y0)*e), round((x-C.x0)*e)]
-    tient = lambda x, y, a, b: all(ici(libre, x+a*u, y-b*v) and niv(x+a*u, y-b*v) == niv(x, y) for u in (-1, -.5, 0, .5, 1) for v in (0, .5, 1)); L, S = [], 0
-    for a in np.arange(58.2, 71.4, 1.24):      # un mur tous les 1,24 : la place d'un couloir entre deux
-        b, x, reste = 4.2+r.random()*.5, a, 0
-        while b < 17.2:
-            x = a+r.uniform(-.1, .1)
-            if reste <= 0: reste = r.randint(2, 5) if r.random() < .8 else -1      # un mur de deux à cinq rochers, puis un passage
-            if reste < 0: b += .7; reste = 0; continue
-            if tient(x, b, .24, .2): L.append((x, b)); b += .27; reste -= 1; b += .62*(reste == 0)
-            else: b += .1
-    L = [(x, y) for x, y in L if not (60.9 < x < 62.2 and 9 < y < 13.6)]; L += [(x, y) for x, y, *_ in A_LA_MAIN]; force = {(x, y): c for x, y, c in A_LA_MAIN}; out = []
-    for k, (x, y) in enumerate(L):
-        seul = lambda s: tient(x+s*.52, y+.02, .2, .1) and not any(0 < s*(X-x) < 1 and abs(Y-y) < .36 for X, Y in L if (X, Y) != (x, y)); c = tuple(s for s in (1, -1) if seul(s)); c = c if len(c) < 2 else (r.choice(c),) if r.random() < .3 else c; c = c if not any(abs(X-x) < .5 and 0 < y-Y < .5 and set(q) & set(c) for X, Y, _, q, *_ in out) else ()
-        c = force.get((x, y), c); S += len(c); out.append((x, y, 400+k, c, bool(c) and k % 5 == 2, 0))
-    return out, S
-# ce que la règle laisse vide : le fond de la fosse, le pied des parois, la bande de l'ouest (x, y, côtés à piocher)
-A_LA_MAIN = [(61.55, 9.75, ()), (61.62, 10.02, (1,)), (61.55, 10.3, (-1,)), (61.6, 12.15, (1,)), (61.66, 12.42, ()), (61.74, 12.7, (-1, 1)), (66.95, 9.45, (-1, 1)), (64.35, 11.72, (1,)), (64.3, 12.74, (1,)), (66.72, 11.78, (-1,)), (66.76, 12.84, (-1,)), (62.55, 12.3, ()), (62.5, 12.58, ()), (68.92, 13.0, ()), (68.9, 13.28, (-1,)), (63.46, 11.5, ())]
+    """les éperons : [(x, y du pied, graine, largeur, hauteur, côtés à piocher)], et les bosses : [(x, y) où se tient le mineur]. Le long de chaque paroi, à intervalles inégaux ; jamais devant un escalier ; une bosse seulement si l'on peut venir devant"""
+    e = 32; C = PL.Champ(58, 0, 78, 18, e); h, w = C.terre.shape; Z = C.net(PL.CARRIERE) & C.terre & ~C.eau & ~C.filet & ~C.mont; r = random.Random(28); out, gens = [], []
+    ici = lambda m, x, y: (lambda j, i: 0 <= j < h and 0 <= i < w and bool(m[j, i]))(round((y-C.y0)*e), round((x-C.x0)*e)); niv = lambda x, y: C.niv[min(h-1, max(0, round((y-C.y0)*e))), min(w-1, max(0, round((x-C.x0)*e)))]; esc = [(q['x'], q['y'], q['demi']) for q in PL.PASSAGES]
+    for nom in PAROIS:
+        q = next(p for p in PL.ETAGES if p[0] == nom); K = PL.CARRE[nom]; H = abs(q[2]); L = [a for a in K if a[1] > -2.9]; L = L if q[2] > 0 else [a for a in K if a[1] < 13]; L = sorted(L); by = lambda x: float(np.interp(x, [a for a, _ in L], [b for _, b in L])); pied = lambda x: by(x)+H; n0 = niv((L[0][0]+L[-1][0])/2, pied((L[0][0]+L[-1][0])/2)+.3); x, k = L[0][0]+.1, 0; rang = []
+        def essai(x, l):
+            """la ligne du pied d'un éperon posé là, ou rien : assez de sol devant lui, et pas d'escalier"""
+            d = l/320; y = max(pied(x), pied(x-d), pied(x+d))+.09
+            if all(ici(Z, x+a, y+b) and niv(x+a, y+b) == n0 for a in (-d, 0, d) for b in (.12, .3)) and not any(abs(x-a) < d+c+.22 and abs(by(x)-b) < 1.2 for a, b, c in esc): return y
+        seul = True      # deux rochers serrés, puis un bout de paroi nue où l'on vient piocher : de chaque côté, une veine
+        while x < L[-1][0]-.3:
+            g = len(out)+len(rang); l = r.choice((64, 76, 84)) if k % 2 else r.choice((92, 104, 118)); y = essai(x+l/320, l)
+            if y is None: x += .08; seul = True; continue
+            haut = round((r.uniform(.8, 1.1) if k % 2 else r.uniform(1.2, 1.5))*(H*160 if H < .9 else 118))//10*10; rang.append([x+l/320, y+r.uniform(-.03, .04), g, l, haut]); x += l/160+(r.uniform(-.06, .02) if seul and r.random() < .8 else r.uniform(1.1, 1.35)); seul = not seul; k += 1
+        for i, (x, y, g, l, haut) in enumerate(rang):
+            c = []
+            for s in (1, -1):
+                m = x+s*(l/320+.42), y+.1; voisin = rang[i+s] if 0 <= i+s < len(rang) else None; pris = any(math.dist(m, a) < .24 for a in gens)
+                if pris or pied(x+s*l/320) > y+.04 or voisin and abs(voisin[0]-x)-voisin[3]/320-l/320 < .4 or not all(ici(Z, m[0]+a, m[1]+b) and niv(m[0]+a, m[1]+b) == n0 for a in (-.14, 0, .14) for b in (0, .14, .3)) or pied(m[0]) > m[1]: continue
+                c.append(s); gens.append((round(m[0], 2), round(m[1], 2)))
+            out.append((round(x, 3), round(y, 3), g, l, haut, tuple(c)))
+    return out, gens
 if __name__ == '__main__':
-    o = Image.new('RGBA', (1500, 170), (126, 122, 106, 255)); x = 90
-    for g, c, la in ((420, (1,), False), (431, (-1,), False), (440, (), True), (452, (1, -1), True), (473, (), False), (476, (1,), True)): i, cx, s = gisement(g, c, la); o.alpha_composite(i, (x-cx, 150-s)); x += 180
-    o.crop((0, 0, 1080, 170)).resize((2160, 340), 0).convert('RGB').save(sys.argv[1])
+    import rives as RI
+    W = 1000; o = Image.new('RGBA', (W, 260), (126, 122, 106, 255)); t = RI.roche(80); o.paste(Image.fromarray(t[:, np.arange(W) % t.shape[1]].astype(np.uint8)), (0, 100)); x = 80
+    for g, l, h, c in ((1, 90, 100, (1,)), (2, 64, 80, (-1,)), (3, 112, 120, (1, -1)), (4, 76, 90, (1,)), (5, 96, 110, (-1, 1)), (6, 64, 70, ())): i, cx, s = eperon(g, l, h, c); o.alpha_composite(i, (x-cx, 192-s)); x += l//2+120
+    o.resize((2*W, 520), 0).convert('RGB').save(sys.argv[1])

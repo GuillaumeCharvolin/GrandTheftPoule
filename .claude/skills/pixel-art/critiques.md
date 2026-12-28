@@ -25,6 +25,9 @@ Toujours commencer par la colonne de gauche.
 | **Une hauteur vue de dos ne montre rien** : le sentier passe, c'est tout ; **une muraille touche le vide** (28/12) | Un escalier de face là où le sol monte vers nous ; une rangée de dalles au bord du fond ; une bande d'herbe entre le mur et la falaise (« on peut la contourner en marchant devant ») |
 | **Une route pavée finit en terre qui se perd** ; un ponton part de la rive ; un ruisseau passe dessous par un ponceau (28/12) | Une langue de pavés ronde ; des planches posées sur l'herbe ; de l'eau par-dessus une route |
 | **Ce qui tourne ou coule obéit au courant** : la roue d'un moulin sur une rivière qui descend se voit par la tranche, avec ses pales qui débordent (28/12) | Une roue de face en travers du courant ; un rectangle de planches sans pales (on dirait une échelle) |
+| **Une ressource sort de la paroi** : un éperon de roche soudé au mur, le bloc à tailler à son pied, les veines dans ses fentes, puis de la paroi nue (28/12, à valider) | **Des rochers posés en rang sur un sol nu** : « une zone avec des ressources » ; un bloc à moitié derrière un rocher (« problème de layer »), un bloc qu'on ne peut pas atteindre |
+| **Un petit ouvrage reprend le grand, accepté** : le pont de bois de la porte est de la guilde, plus petit, pour les ruisseaux (28/12) | **Un parapet de pierre inventé pour le ponceau** : « slop », quatre fois sur la même vue |
+| **Les murs d'un beau bâtiment** : la brique de la muraille et sa pierre verte en bas, torchis et bois au-dessus (28/12, à valider) | **De gros blocs gris unis sur toute la façade** : « pas fan de la texture », trois fois sur le moulin |
 | **Comparer pixel par pixel avant/après** quand on touche à un outil commun | **Changer une règle sans revoir le reste** : une correction en a cassé d'autres (rochers, créneaux) |
 
 ## 2. Ses critiques
@@ -61,9 +64,15 @@ Toujours commencer par la colonne de gauche.
 
 ### Les raccords ●●●
 « les connexions sont pas bonnes » · « la transition ne fonctionne pas du tout » · « une route qui s'arrête net » · « l'eau s'arrête » · « la transition forêt-clairière est trop brute » · « l'herbe ne fait pas organique »
-- Chaque rencontre de deux choses est un dessin à part entière : une bordure, un rocher, une poutre, des pierres qui se font rares. Une route finit quelque part ou se perd. Une eau vient de quelque part et va quelque part.
+- Chaque rencontre de deux choses est un dessin à part entière : une bordure, un rocher, une poutre, des pierres qui se font rares. Une route finit quelque part ou se perd **petit à petit** (les pierres se font rares dans la terre, sans trou d'herbe). Une eau vient de quelque part et va quelque part.
 - Une ombre là où deux choses se touchent. Des tiges et des touffes jamais alignées sur une ligne.
 - → œil : faire la **liste des rencontres** de la scène avant de dessiner, puis les regarder toutes à la loupe.
+
+### Dans le vide ●●●
+« arbre qui lévite » · « arbre dans le vide » · « la tour repose un peu dans le vide » · « ça porte un poil dans le vide » · « on peut passer, là, non ? » (28/12, dix points sur une seule revue)
+- **L'ombre d'un bord de profil est le vide** : rien n'y pousse, rien n'y pose. Une tour, une dalle, un pilier ont **tout leur pied sur la terre, avec une petite marge**. Un mur, lui, touche le bord.
+- Un pont-levis est moins large que son arche et s'arrête avant le pied des tours. Un passage est ouvert ou fermé : entre une tour et un rocher, pas de fente.
+- → œil : suivre le bas de chaque chose posée près d'un bord. Un rebord, un liseré d'eau claire, une rive suivent leur falaise **jusqu'au pied**, et font tout le tour, de face aussi.
 
 ### Coupé, décentré, de travers ●●
 « la herse est coupée en deux à l'horizontale » · « il est même pas symétrique, le blason » · un créneau coupé contre une tour

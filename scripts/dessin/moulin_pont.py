@@ -10,7 +10,7 @@ from volumes import NOIR
 import meubles as M, village as V
 from PIL import ImageDraw
 EAU_ = 200; R_ROUE, L_ROUE = 46, 46; X_ROUE = -EAU_+36; Y_ROUE, Z_ROUE = -66, 24      # la rivière fait 200 pixels de large ; la roue tient entre la rive gauche et l'aile
-POULE = ('......kk..', '.....krrk.', '....kokkk.', 'kk..koook.', 'kokkoodk..', 'koooooodk.', '.koooodk..', '..koddk...', '...kkk....', '...kjk....')
+POULE = ('.kk.........krk...', 'kclk.......krrrk..', 'koclk.....kcclrk..', 'kdoclk....kclclk..', '.kdoclk..kcllNlkk.', '.kddoclkkcclllljjk', '..kddocccllllllkk.', '..kdkocllllllolrk.', '...kddlkkllloolk..', '...kdoolkkkooodk..', '....kddooooodck...', '.....kkdddddkk....', '.......kkFkk......', '.........F........')
 def tambour(im, x, y, r=R_ROUE, l=L_ROUE, n=18, t=.3):
     """la roue vue par la tranche, comme celle d'un bateau à aubes : le tambour de planches, trois cercles, et les pales qui débordent de chaque côté ; elle prend la lumière comme un rouleau"""
     px = im.load(); D = r*math.sqrt(2); a, b = round(x-l/2)+4, round(x+l/2)-4; T = gam('1c120a 3a2411 5c3a1c 865628 b07c40 d8a866'); di = (r-9)*math.sqrt(2)
@@ -31,11 +31,16 @@ def tambour(im, x, y, r=R_ROUE, l=L_ROUE, n=18, t=.3):
                 if (v in (y0-1, y1) and u in L): continue
                 px[u, y+v] = N if v in (y0-1, y1) or u in L else T[min(5, q+1) if v == y0 else max(1, q-1) if v == y1-1 or (u-L[0]) % 16 == 15 else q]
 def poule(im, x, y):
-    """la girouette : une poule dorée"""
-    d = im.load(); C = dict(k=N, o=OR[3], d=OR[2], r=(200, 44, 30, 255), j=OR[2])
+    """la girouette : une poule dorée, la crête au vent, sur sa tige et sa flèche de fer ; (x, y) : là où la tige est plantée"""
+    d = im.load(); C = dict(k=N, c=OR[4], l=OR[3], o=OR[2], d=OR[1], r=(206, 46, 32, 255), j=(238, 150, 40, 255), N=N, F=FER[2])
+    for j in range(17): d[x-1, y-j] = d[x+1, y-j] = N; d[x, y-j] = FER[3 if j % 5 else 1]
+    for i in range(-10, 12): d[x+i, y-9] = d[x+i, y-7] = N; d[x+i, y-8] = FER[3 if i > 0 else 2]
+    for i, h in ((-12, 3), (-11, 3), (-10, 2), (12, 3), (13, 2), (14, 1), (15, 0)):
+        for j in range(-h-1, h+2): d[x+i, y-8+j] = N if abs(j) == h+1 else FER[3]
+    d[x-13, y-8] = d[x+16, y-8] = N
     for j, l in enumerate(POULE):
         for i, q in enumerate(l):
-            if q != '.': d[x-5+i, y-len(POULE)+j] = C[q]
+            if q != '.': d[x-9+i, y-16-len(POULE)+j] = C[q]
 def meule(im, x, y, r=11):
     """une vieille meule posée contre le mur"""
     d = im.load(); T = gam('3c3a3c 625f5e 86827c aaa498 c8c2b4')
@@ -56,14 +61,14 @@ def piece(stade=2, var=0):
     a, b, z, h2, D2 = -EAU_+68, x0+2, 36, 42, 62; pe = []
     # l'aile, au-dessus de l'eau : sur ses poutres, une rangée de fenêtres, son toit de chaume
     L = murs(a, b, h2, D2, P, stade, z=z)+toit(a, b, D2, z+h2, P, stade=stade)+[pave(q, q+5, -D2, 3.5, z-6, z, FONCE, 'uni', g=groupe(), dt=1) for q in range(a+2, b-6, 21)]+[pave(a-1, b, -2, 2.4, z-1, z+3, FONCE, g=groupe(), dt=1)]+[pave(q, q+5, -3, 2, 0, z-6, FONCE, axe='z', g=groupe(), dt=1) for q in (a+2, a+44, a+86, b-9)]
-    for x in (a+26, a+66, a+106): L += fenetre(x, z+13, w=15, h=16, stade=stade, T=T_, volets=False)+jardiniere(x, z+13)
+    for x in (a+26, a+66, a+106, a+146)[:3 if b-a < 160 else 4]: L += fenetre(x, z+13, w=15, h=16, stade=stade, T=T_, volets=False)+jardiniere(x, z+13)
     # le corps : un haut pignon vers la route, le grenier et sa poulie
     L += murs(x0, x1, h, D, P, stade, sauf=[(xp, 14)])+pignon(x0, x1, D, h, P, stade=stade)+porte(xp, w=26, h=34, stade=stade, double=True)+fenetre(xc, h+8, w=17, h=18, stade=stade, volets=False)
     haut = L[-1].get('haut_') or 0; o = xp+(34 if var % 2 == 0 else -34); L += fenetre(o, 15, w=19, h=17, stade=stade, T=T_, volets=False)+jardiniere(o, 15)+fenetre(xc-28, 48, w=13, h=14, stade=stade, T=T_, volets=False)+fenetre(xc+28, 48, w=13, h=14, stade=stade, T=T_, volets=False)
-    L += [pave(xc-2.5, xc+2.5, 0, 22, h+34, h+39, FONCE, g=groupe(), dt=1)]+enseigne(xp-30 if var % 2 == 0 else xp+30, 14)
+    L += [pave(xc-2.5, xc+2.5, 0, 10, h+34, h+39, FONCE, g=groupe(), dt=1)]+enseigne(xp-30 if var % 2 == 0 else xp+30, 14)
     e = xp-30 if var % 2 == 0 else xp+30
     # la rive gauche : la pile de pierre où tourne l'arbre de la roue
-    L += [pave(-EAU_-16, -EAU_+9, Y_ROUE-13, Y_ROUE+13, 0, Z_ROUE+14, PIERRE, 'maconne', h=9, l=15, g=groupe(), dt=1), pave(-EAU_-18, -EAU_+11, Y_ROUE-15, Y_ROUE+15, Z_ROUE+14, Z_ROUE+18, PIERRE, 'uni', g=groupe(), dt=2), rondin(-EAU_+8, a+2, Y_ROUE, Z_ROUE, 4.2, FONCE, 'bois', g=groupe())]
+    L += [pave(-EAU_-36, -EAU_-9, Y_ROUE-13, Y_ROUE+13, 0, Z_ROUE+14, SOMBRE, 'maconne', h=7, l=15, g=groupe(), dt=1), pave(-EAU_-38, -EAU_-7, Y_ROUE-15, Y_ROUE+15, Z_ROUE+14, Z_ROUE+18, VERTE, 'maconne', h=15, l=16, g=groupe(), dt=1), pave(-EAU_-38, -EAU_-7, Y_ROUE-15, Y_ROUE+15, 0, 6, VERTE, 'uni', g=groupe(), dt=0), rondin(-EAU_-9, a+2, Y_ROUE, Z_ROUE, 4.2, FONCE, 'bois', g=groupe())]      # toute sur la berge, jamais dans l'eau (R, 28/12)
     def f(im, ox, oy):
         d = im.load()
         for j in range(oy-z-6, oy-3):      # sous l'aile, l'eau est à l'ombre
@@ -74,15 +79,15 @@ def piece(stade=2, var=0):
             k = (i*37+11) % 7
             for j in range(-3-(k > 3)*2, 2+k % 3): d[ox+X_ROUE+i, Y+j] = (EAU[4] if j < -1 or (i+j) % 3 == 0 else EAU[3])
         for i, j in ((-18, -10), (-6, -13), (9, -11), (20, -8), (-27, -6), (27, -5)): d[ox+X_ROUE+i, Y+j] = d[ox+X_ROUE+i+1, Y+j] = EAU[4]
-        cx, cy = round(ox+xc), oy-h-34+22      # la corde de la poulie, et le sac qui monte
-        for j in range(0, 30): d[cx, cy+j-2] = (176, 144, 84, 255); d[cx-1, cy+j-2] = N; d[cx+1, cy+j-2] = N
-        sac(im, cx, cy+43); affiche(e, 14, 'epi')(im, ox, oy); meule(im, round(ox+(x1-13 if var % 2 == 0 else x0+16)), oy+2)
+        cx, cy = round(ox+xc), oy-h-34+10      # la corde de la poulie, et le sac qui monte
+        for j in range(0, 42): d[cx, cy+j-2] = (176, 144, 84, 255); d[cx-1, cy+j-2] = N; d[cx+1, cy+j-2] = N
+        sac(im, cx, cy+55); affiche(e, 14, 'epi')(im, ox, oy); meule(im, round(ox+(x1-13 if var % 2 == 0 else x0+16)), oy+2)
         for k, q in enumerate(((x0+13, 3), (x0+26, 6)) if var % 2 == 0 else ((x1-12, 3), (x1-26, 6))): sac(im, round(ox+q[0]), oy+q[1])
-        for x in (a+26, a+66, a+106): fleurs(im, round(ox+x), oy-z-5+3, 18, g=int(x)+9)
+        for x in (a+26, a+66, a+106, a+146)[:3 if b-a < 160 else 4]: fleurs(im, round(ox+x), oy-z-5+3, 18, g=int(x)+9)
         fleurs(im, round(ox+o), oy-15+8, 18, g=4)
-        t = oy-round(haut_()); [d.__setitem__((round(ox+xc)+i, t-j), N if i else OR[2]) for i in (-1, 0, 1) for j in range(-2, 12)]; poule(im, round(ox+xc), t-10)
+        poule(im, round(ox+xc), oy-round(haut_())-D-4)      # au bout du faîte, sur le ciel : au milieu du toit, on ne la lisait pas (R, 28/12)
     def haut_(): return max((q.get('haut_', 0) for q in L), default=0)
-    return rends(L, 2*(EAU_+60), 330, bas=40, peint=[f])
+    return rends(L, 2*(EAU_+60), 370, bas=40, peint=[f])
 CHOIX = {'1': (3, 0), '2': (1, 1), '3': (2, 0)}      # sur la grand-route, en pierre et en fer ; aux champs, en torchis ; chez les bûcherons, en moellons
 def poser(s):
     """chaque moulin, contre le bord de son pont : l'aile s'y appuie"""
@@ -91,6 +96,6 @@ def poser(s):
         im, ox, oy = piece(*CHOIX[nom[-1]]); s.image(im, round(X)+EAU_//2, round(Y-hw)-4, ox, oy)
 if __name__ == '__main__':
     from PIL import Image
-    I = [piece(s, v) for s, v in ((1, 1), (2, 0), (3, 1))]; o = Image.new('RGB', (sum(i[0].width for i in I)//2*2, 330), (60, 110, 50)); x = 0
-    for i, ox, oy in I: ImageDraw.Draw(o).rectangle((x+ox-EAU_, 0, x+ox, 330), fill=(36, 112, 148)); o.paste(i, (x, 0), i); x += i.width
+    I = [piece(s, v) for s, v in ((1, 1), (2, 0), (3, 1))]; o = Image.new('RGB', (sum(i[0].width for i in I)//2*2, 370), (60, 110, 50)); x = 0
+    for i, ox, oy in I: ImageDraw.Draw(o).rectangle((x+ox-EAU_, 0, x+ox, 370), fill=(36, 112, 148)); o.paste(i, (x, 0), i); x += i.width
     o.save(sys.argv[1]); print(o.size)

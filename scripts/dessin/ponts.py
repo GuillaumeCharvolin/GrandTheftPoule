@@ -4,7 +4,7 @@ from masse import *
 from facades import PAYS, LAUZE
 from volumes import CHENE, FONCE, FER, NOIR, OR
 from remparts import MOELLON, mene, STYLES, drapeau
-import copies as K_
+import copies as K_, plan as PL
 VIEUX = gam('24180f 46301c 6a4a2c 8c6840 ac8a5c')      # du bois lavé par la pluie
 GRIS = gam('3c3a3c 5c5a5a 807e7a a4a298 c8c6b8'); FEU = gam('8c2c08 d86414 f8a828 ffe27a fffbe0')
 # matière, monte (px), arches, garde-corps, bornes, pays
@@ -15,6 +15,7 @@ ALLURES = {'le pont du rocher': dict(m=MOELLON, monte=26, arches=3, garde='crene
            'le pont du roi': dict(m=TAILLE, monte=22, arches=1, garde='chaines', borne='vasque', pays='montagnes'),
            'le pont du port': dict(m=PIERRE, monte=24, arches=3, garde='cordes', borne='mat', pays='port', bois=1),
            **{f'le moulin-pont {i}': dict(m=MOELLON, monte=6, arches=0, garde='bois', borne='lanterne', pays='plaines', bois=1) for i in (1, 2, 3)},      # bas et plat : le moulin s'appuie dessus (`moulin_pont.py`)
+           **{n: dict(m=MOELLON, monte=12, arches=1, garde='bois', borne='poteau', pays='hors', bois=1) for n in PL.PETITS},
            'le pont-levis': dict(m=CHENE, monte=3, arches=0, garde='', borne='', pays='plaines', bois=2),
            'le petit pont caché des bandits': dict(m=FONCE, monte=2, arches=0, garde='', borne='', pays='hors', bois=2),
            'le pont de corde': dict(m=CHENE, monte=-12, arches=0, garde='cordes', borne='poteau', pays='hors', bois=2)}
@@ -81,7 +82,7 @@ def pont(m, nom, x, y, ux, uy, L, hw, eau):
             elif B in ('mat', 'lanterne'):
                 hh = {'mat': 104, 'poteau': 40, 'lanterne': 46}[B]; m.ajoute(r <= 6, 0, 12, uni(FONCE, 1, 3), 20, np.clip(dx/5, -1, 1)); m.ajoute(r <= (4.4 if B == 'mat' else 3.8), 0, hh, uni(CHENE, 2, 4), 21, np.clip(dx/3, -1, 1))
                 if B == 'mat': sphere(m, dx, dy, hh+4, 6.6, OR, 25); drapeau(m, bx, by, hh-34, A['pays'], g=93)      # le pavillon du royaume, à chaque coin
-                if B == 'lanterne': m.ajoute(r <= 5.4, hh, hh+2, uni(NOIR, 1, 2), 22); m.ajoute(r <= 4.4, hh+2, hh+11, uni(FEU, 3, 3), 23); m.ajoute(r <= 6.6, hh+11, hh+17-r*.9, uni(NOIR, 1, 2), 24)
+                if B == 'lanterne': feux.append((K_.lanterne(), bx, by, hh-2))
     return feux
 def ponton(m, rects):
     """des planches sur des pieux : [(x0, y0, x1, y1)] en pixels ; les planches vont en travers, la plus longue dimension est le sens de la marche"""

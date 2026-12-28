@@ -10,6 +10,7 @@ import meubles as M
 from meubles import groupe, grille, ACAJOU, FORGE, LAITON, CORDE, BRIQUE
 CHAUME = gam('5c4222 8c6a30 bc9444 dcb860 f2dc94'); BARDEAUX = gam('16181e 272c36 3a424e 525c6a 74808e'); LAUZE = gam('2e3038 484c58 666c7a 8a909e b2b8c2'); PLANCHE = gam('3c3a3c 5c5a5a 807e7a a4a298 c8c6b8'); TAILLE = gam('3c3a40 5a5860 7e7c84 a4a2a6 cac8c8'); VITRE = gam('16203a 24365c 38588c 6c94c4 c0dcf0')
 PAYS = {'plaines': dict(toit=CHAUME, t='chaume', tissu=VERT, accent=OR, b=6), 'montagnes': dict(toit=LAUZE, t='lauze', tissu=ROUGE, accent=BLEU, b=3), 'port': dict(toit=BARDEAUX, t='bardeaux', tissu=VIOLET, accent=CYAN, b=3), 'hors': dict(toit=CHAUME, t='chaume', tissu=gam('24180e 40291a 5e3f26 7e5836 a0764a'), accent=OR, b=6)}
+SOMBRE = gam('1c202a 2b3140 414b5e 5b687e 8292a6'); VERTE = gam('26402f 3c5f50 5d8673 7ba690 a4c8b2')      # la brique sombre et la pierre verte de la muraille (`briques.py`), validées
 # ─── les murs ───
 def murs(x0, x1, h, D, pays, stade, y=0, z=0, coin=True, socle=9, sauf=()):
     """les murs d'un étage ; y : l'avancée de la façade ; z : le plancher ; sauf : les portes (milieu, demi-largeur), où ne passe aucun poteau"""
@@ -19,6 +20,12 @@ def murs(x0, x1, h, D, pays, stade, y=0, z=0, coin=True, socle=9, sauf=()):
         n = round((h-16)/7); L.append(pave(x0, x1, y-D, y, z, z+16, PIERRE, 'maconne', h=8, l=15, g=g, dt=1, graine=5)); L += [rondin(x0-3, x1+3, y-3, z+16+7*k+3.5, 3.9, CHENE, 'bois', g=groupe(), graine=k*3+1, lame=9, dt=0) for k in range(n)]+[pave(x0, x1, y-D, y-3, z+16, z+h, FONCE, g=g)]
         L += [buche(a, z+16+7*k+3.5, 3.4, y-6, y+1.4, CHENE, g=groupe()) for k in range(n) for a in (x0+3, x1-3)]; return L
     elif stade == 1: L.append(pave(x0, x1, y-D, y, z, z+h, CREPI, 'crepi', g=g, dt=1, graine=7))
+    elif stade == 3 and pays in ('plaines', 'hors'):      # la matière de la muraille en bas, le torchis et les pans de bois au-dessus, le fer en bandeau (R, 28/12 : la grande pierre de taille grise ne lui plaît pas)
+        b = 0 if z else 37 if h > 60 else 13; L.append(pave(x0, x1, y-D, y, z+b, z+h, CREPI, 'crepi', g=g, dt=1, graine=7)); q = groupe()
+        if b: L += [pave(x0-1, x1+1, y-D, y+1.4, 0, b, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1, graine=4+int(x0) % 5), pave(x0-2.4, x1+2.4, y-D, y+3, b, b+3, VERTE, 'uni', g=groupe(), dt=1)]+[pave(*((x0-2, x0+(10, 6)[k % 2]) if s else (x1-(10, 6)[k % 2], x1+2)), y-3, y+2.2, 7*k, min(b, 7*k+7), VERTE, 'uni', g=groupe(), dt=(k % 2 == 0)) for s in (0, 1) for k in range(-(-b//7))]; b += 3
+        n = max(2, round(W/42)); X = [x0+2.5+(W-5)*k/n for k in range(n+1)]; X = [a for a in X if b > 30 or all(abs(a-u) > v+4 for u, v in sauf)]
+        L += [pave(a-2.5, a+2.5, y, y+1.6, z+b, z+h, FONCE, axe='z', g=q, dt=1) for a in X]+[pave(x0, x1, y, y+2, z+h-5, z+h, FONCE, g=q, dt=1), pave(x0, x1, y, y+2, z+b, z+b+3.4, FONCE, g=q, dt=1), pave(x0-1.6, x1+1.6, y, y+2.6, z+h-6, z+h-2, FER, 'fer', g=groupe(), dt=0)]
+        return L+[pave(a, a+1.6, y+2.6, y+3.4, z+h-4.8, z+h-3.2, FER, 'uni', g=q, dt=2) for a in np.arange(x0+5, x1-3, 14)]
     else: L.append(pave(x0, x1, y-D, y, z, z+h, MOELLON if stade == 2 else TAILLE, 'maconne', h=8 if stade == 2 else 11, l=17 if stade == 2 else 23, calme=stade == 3 or None, g=g, dt=1, graine=6+int(x0) % 5))
     if socle and z == 0: L.append(pave(x0-1, x1+1, y-D, y+1.6, 0, socle, PIERRE, 'maconne', h=socle, l=16, g=groupe(), dt=1, graine=4))
     if stade < 3 and not (pays == 'montagnes' and stade == 2):      # les pans de bois : aux coins, en haut, et un poteau par travée
@@ -48,9 +55,9 @@ def pignon(x0, x1, D, z, pays, y=0, p=.9, e=5, dx=6, stade=1, mur=True):
     """un toit au faîte tourné vers nous : le triangle du mur, et les deux pans qui descendent de chaque côté"""
     P = PAYS[pays]; b = P['b']+1; xc = (x0+x1)/2; l = (x1-x0)/2+dx; h = l*p; base = z-dx*p+1; L = []; g = groupe(); sommet = base+h
     if mur:
-        m, t, k = ((PLANCHE, 'bois', dict(axe='z', lame=6)) if pays == 'port' else (CREPI, 'crepi', {}) if pays in ('plaines', 'hors') else (CHENE, 'bois', dict(axe='z', lame=6))) if stade == 1 else (MOELLON if stade == 2 else TAILLE, 'maconne', dict(h=8, l=17) if stade == 2 else dict(h=11, l=23, calme=1))
+        m, t, k = ((PLANCHE, 'bois', dict(axe='z', lame=6)) if pays == 'port' else (CREPI, 'crepi', {}) if pays in ('plaines', 'hors') else (CHENE, 'bois', dict(axe='z', lame=6))) if stade == 1 or stade == 3 and pays in ('plaines', 'hors') else (MOELLON if stade == 2 else TAILLE, 'maconne', dict(h=8, l=17) if stade == 2 else dict(h=11, l=23, calme=1))
         L.append(taille([(p, 0, 1, sommet+p*xc), (-p, 0, 1, sommet-p*xc), (0, 1, 0, y), (0, -1, 0, -y+4), (0, 0, -1, -z)], m, t, groupe(), dt=1, **{**k, 'x0': x0, **({'axe': (0, 0, 1)} if t == 'bois' else {})}))
-        if stade < 3 and pays != 'montagnes': q = groupe(); L += [pave(xc-2.5, xc+2.5, y, y+1.6, z, sommet-6, FONCE, axe='z', g=q, dt=1), pave(x0, x1, y, y+2, z-3, z+2, FONCE, g=q, dt=1)]
+        if pays in ('plaines', 'hors') or stade < 3 and pays != 'montagnes': q = groupe(); L += [pave(xc-2.5, xc+2.5, y, y+1.6, z, sommet-6, FONCE, axe='z', g=q, dt=1), pave(x0, x1, y, y+2, z-3, z+2, FONCE, g=q, dt=1)]
     for s in (1, -1): L.append(taille([(s*p, 0, 1, sommet+s*p*xc+b), (-s*p, 0, -1, -sommet-s*p*xc), (0, 1, 0, y+e), (0, -1, 0, -y+D+e), (-s, 0, 0, -s*xc), (s, 0, 0, s*xc+l)], P['toit'], P['t'], g, xc=xc, dt=-(s > 0), graine=8))
     q = groupe(); m = FONCE if pays != 'montagnes' else LAUZE
     if pays in ('plaines', 'hors'): L.append(taille([(1.1, 0, 1, sommet+b+3+1.1*xc), (-1.1, 0, 1, sommet+b+3-1.1*xc), (0, 1, 0, y+e+1), (0, -1, 0, -y+D+e), (0, 0, -1, -sommet-1)], P['toit'], 'chaume', q, xc=xc, dt=0, graine=3))

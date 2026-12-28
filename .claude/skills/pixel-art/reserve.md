@@ -108,7 +108,8 @@
 | 3 | la barque du port | validé | `barques.barque('s', 1, 'port')` |
 | 4 | le ponton du lac | validé | `Image.open(ART+'/pieces/lac-pontons.png').crop((500, 90, 690, 420))` |
 | 5 | le pont du port | validé | `Image.open(ART+'/pieces/pont-du-port.png').crop((440, 300, 830, 725))` |
-| 6 | le voilier | lui va, en veut plus | `flotte.voilier(2)` |
+| 6 | le pont de bois, d'ouest en est | validé | `Image.open(ART+'/kit/ile-porte-guilde-est.png').crop((780, 595, 975, 862))` |
+| 7 | le voilier | lui va, en veut plus | `flotte.voilier(2)` |
 
 ## Petites pièces du dehors (le bois : `copies.py`, dessinées une fois puis copiées)
 `art/reserve/dehors.png`
@@ -239,3 +240,7 @@
 | la poule d'or (`objets.poule`) | « pas assez stylé » | à refaire |
 | les têtes d'animaux de 11 px (`remparts.BETES`) | le renard de 9 px : « moche », pas symétrique | redessiner en grand, comme `fort.TETE` |
 | la rampe lisse, l'éventail, les rondins | pas retenus | commit f06b1cd |
+| le parapet de pierre du ponceau | « slop » (quatre fois, 28/12) | le pont de bois accepté, plus petit (`ponts.py`, `plan.PETITS`) |
+| les gros blocs gris unis sur une façade | « pas fan de cette texture » (28/12) | la brique de la muraille, le torchis et le bois (`facades.py`) |
+| les nodes de lapis-lazuli de la carrière | « pas trop trop fan » (28/12) | les veines blanches seulement |
+| les rochers en rang sur le sol nu de la carrière | « zone avec des ressources » (28/12) | des éperons soudés à la paroi (`carriere.eperon`) |

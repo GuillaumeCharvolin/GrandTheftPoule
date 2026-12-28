@@ -83,6 +83,11 @@ def feu():
     a = np.array(im); P = a[..., 3] > 0; vois = sum(np.roll(np.roll(P, i, 0), j, 1) for i in (-1, 0, 1) for j in (-1, 0, 1))-1; a[P & (vois < 2)] = 0; P = a[..., 3] > 0; o = np.zeros_like(P)
     for y, u, v in ((49, 11, 20), (50, 8, 20), (51, 6, 20), (52, 6, 24), (53, 7, 25), (54, 10, 24)): o[y, u:v] = True
     a[o & ~P] = (0, 0, 0, 110); return Image.fromarray(a), 20, 53
+LANTERNE = ('.....kk.....', '....kSSk....', '...kMMSSk...', '..kDMMMSSk..', '.kDDMMMMSSk.', '.kkkkkkkkkk.', '..koYkkYYk..', '..koYWWYYk..', '..kooWWYYk..', '..kroYkYok..', '..kkkkkkkk..', '...kDMSk....', '....kkkk....')
+@functools.lru_cache(None)
+def lanterne():
+    """une lanterne de fer au bout d'un poteau : son chapeau cerné de noir, comme tout le reste (R, 28/12) ; l'image, et le milieu de son pied"""
+    C = dict(k=(0, 0, 0), D=(34, 44, 62), M=(64, 82, 110), S=(132, 152, 178), r=(196, 84, 20), o=(236, 142, 34), Y=(255, 208, 84), W=(255, 246, 196)); o = Image.new('RGBA', (len(LANTERNE[0]), len(LANTERNE))); [o.putpixel((i, j), (*C[c], 255)) for j, l in enumerate(LANTERNE) for i, c in enumerate(l) if c != '.']; return o, 6, len(LANTERNE)-1
 def pose(I, q, x, y):
     i, cx, cy = q; x, y = round(x), round(y); B = (max(0, cx-x), max(0, cy-y), min(i.width, I.width-x+cx), min(i.height, I.height-y+cy))
     if B[2] > B[0] and B[3] > B[1]: I.alpha_composite(i, (max(0, x-cx), max(0, y-cy)), B)

@@ -70,7 +70,7 @@ class Coin(Lieu):
             if q == 'antre' and C.x0-4 < X0 < C.x1+4 and C.y0-4 < Y0 < C.y1+4: r_ = 2.3 if (X0, Y0) == PL.ENERVE else 1.; S[(np.isin(S, [c['herbe'], c['prairie'], c['bois']])) & passe(np.clip(1.25-np.hypot((C.X-X0)/r_, (C.Y-Y0-.25*r_)/(r_*.78))*.75, 0, 1), .5, .34)] = c['mont']
         S[passe(C.doux(PL.CARRIERE, r=.3), .5, .2)] = c['poussiere']; 
         mer = ~C.terre[s.nat]; dur_ = C.net(PL.ILOT, *[q[5] for q in PL.ETAGES if q[4] and q[2] > 0]); dur_ = PL.elargi(dur_, 8); mer = np.where(dur_, ~C.terre, mer); loin = np.array(Image.fromarray((C.terre*255).astype(np.uint8)).resize((s.w//8, s.h//8)).filter(ImageFilter.GaussianBlur(.3*U/8)).resize((s.w, s.h), Image.BILINEAR))/255.; bord = (loin+.05*n < .9) & (C.niv < 1) & ~C.net(PL.ILOT) & ~passe(C.doux(*[q[5] for q in PL.ETAGES if q[4] and q[2] > 0], r=.4), .5, .3); S[bord | passe(C.doux(*[p for _, p in PL.PLAGES], r=.4), .5, .25) & (C.niv < 1)] = c['sable']
-        s.poudre = C.net(PL.CARRIERE); s.perd = s.effile(); S[C.route[1][s.nat] & ~s.perd] = c['chemin']; S[C.route[2] | C.route[3]] = c['route']; X_, Y_ = np.meshgrid(np.arange(s.w), np.arange(s.h)); s.dalles = np.zeros((s.h, s.w), bool); s.cours = s.dalles.copy(); R_a = 70
+        s.poudre = C.net(PL.CARRIERE); s.perd = s.effile(); ch_, rt_ = C.route[1][s.nat] & ~s.perd, C.route[2] | C.route[3]; ch_ |= ~PL.elargi(~PL.elargi(ch_ | rt_, 4), 4) & PL.elargi(ch_, 6) & ~rt_ & ~C.riv & ~C.lac; S[ch_] = c['chemin']; S[rt_] = c['route']; X_, Y_ = np.meshgrid(np.arange(s.w), np.arange(s.h)); s.dalles = np.zeros((s.h, s.w), bool); s.cours = s.dalles.copy(); R_a = 70
         for _, a, b, e, d in PL.PLACES:
             (x0, y0), (x1, y1) = s.P(a, b), s.P(e, d); dx, dy = np.minimum(X_-x0, x1-X_), np.minimum(Y_-y0, y1-Y_); rr = min(R_a, (x1-x0)/2-1, (y1-y0)/2-1); f = np.minimum(np.minimum(dx, dy), np.where((dx < rr) & (dy < rr), rr-np.hypot(rr-dx, rr-dy), 1e3)); s.dalles |= f > 0; s.cours |= f > -30
         s.dalles |= s.abord & ~(C.lac|C.riv); q_ = PL.elargi(s.dalles, 34); s.dalles |= ~PL.elargi(~q_, 34) & (C.route[2]|C.route[3]) & ~(C.lac|C.riv); S[s.dalles] = c['route']
@@ -81,13 +81,15 @@ class Coin(Lieu):
         C = s.C; Y, X = np.mgrid[:s.h, :s.w]; g = (PL.bruit(C.X, C.Y, .3, 55)-.5)*26+(PL.bruit(C.X, C.Y, .09, 56)-.5)*16
         for i, (n, nom, p) in enumerate(PL.R):
             for k in (0, -1):
-                if n < 2 or nom in ('digue', 'perron', 'grand escalier') or any(a-.5 < p[k][0] < c+.5 and b-.5 < p[k][1] < d+.5 for _, a, b, c, d in PL.PLACES) or any(j != i and any(math.dist(p[k], a) < 1.05 for a in PL.echantillon(PL.lisse(q), .2)) for j, (_, _, q) in enumerate(PL.R)): continue
+                if n < 2 or nom in ('digue', 'perron', 'grand escalier') or any(a-.5 < p[k][0] < c+.5 and b-.5 < p[k][1] < d+.5 for _, a, b, c, d in PL.PLACES) or any(j != i and m > 1 and any(math.dist(p[k], a) < 1.05 for a in PL.echantillon(PL.lisse(q), .2)) for j, (m, _, q) in enumerate(PL.R)): continue
                 (a, b), (c, e) = s.P(*p[k]), s.P(*(lambda L: L[min(9, len(L)-1)] if k == 0 else L[max(0, len(L)-10)])(PL.echantillon(PL.lisse(p), .05)))
                 if not (-300 < a < s.w+300 and -300 < b < s.h+300): continue
-                l = math.dist((a, b), (c, e)) or 1; ux, uy = (c-a)/l, (e-b)/l; D = PL.DEMI[n]*U; t = (X-a)*ux+(Y-b)*uy; w = np.abs((Y-b)*ux-(X-a)*uy); pres = np.hypot(X-a, Y-b) < D*2+110
+                l = math.dist((a, b), (c, e)) or 1; ux, uy = (c-a)/l, (e-b)/l; D = PL.DEMI[n]*U; t = (X-a)*ux+(Y-b)*uy; w = np.abs((Y-b)*ux-(X-a)*uy); pres = np.hypot(X-a, Y-b) < D*2.4+110
                 autre = np.zeros((s.h, s.w), bool); [autre.__ior__(C.trait(q, PL.DEMI[m])) for j, (m, _, q) in enumerate(PL.R) if j != i and m > 1 and min(math.dist(p[k], z) for z in PL.echantillon(PL.lisse(q), .3)) < 4]
-                for q in (2, 3): C.route[q] &= ~(pres & (t < 26+g*np.where(C.net(*[z[-1] for z in PL.PLAGES]), 3, 1)) & (w < D*1.6)) | autre
-                C.route[1] |= pres & (t < 70) & (t > -D*.7-40) & (w+np.abs(g)*.5 < D*np.sqrt(np.clip((t+D*.7+34)/(D+70), 0, 1))*.96-2+g*.4) & ~C.net(*[q[-1] for q in PL.PLAGES]) & ~C.route[2] & ~C.route[3] & ~C.riv & ~C.lac
+                sable_ = C.net(*[z[-1] for z in PL.PLAGES]); u_ = np.clip((t-4)/(D*1.9), 0, 1); u_ = u_*u_*(3-2*u_)      # les pierres se resserrent peu à peu, la terre garde la largeur de la route, puis s'amincit : aucun cran (R, 28/12 : « la transition n'est pas parfaite »)
+                for q in (2, 3): C.route[q] &= ~(pres & (t < D*1.9+4) & ((w > D*(.3+.75*u_)+g*.34*(1-u_)) | (t < 22+g*np.where(sable_, 3, 1)))) | autre
+                C.route[1] |= pres & (t < D*1.9+8) & (t > -D*.7-40) & (w < np.minimum(D-1, D*np.clip((t+D*.7+34)/(D*1.25+34), 0, 1)**.62+g*.22)) & ~sable_ & ~C.route[2] & ~C.route[3] & ~C.riv & ~C.lac
+                tout = C.route[1] | C.route[2] | C.route[3]; C.route[1] |= ~PL.elargi(~PL.elargi(tout, 5), 5) & pres & ~tout & ~sable_ & ~C.riv & ~C.lac      # pas un brin d'herbe oublié entre deux pierres
     def effile(s):
         """le bout libre d'un sentier (il n'arrive ni sur une route, ni chez quelqu'un) s'amincit et se perd"""
         o = np.zeros((s.h, s.w), bool); Y, X = np.mgrid[:s.h, :s.w]; D = PL.DEMI[1]*U+6; n_ = s.tuile(SO.bru(77, 21))
@@ -196,6 +198,7 @@ class Coin(Lieu):
             r_ = min((min(math.dist((x, y), a) for a in PL.echantillon(q, .1)), -n) for n, _, q in PL.R); D = PL.DEMI[-r_[1]]*U; hw = max(p*U/2, D+(14 if k != 'p' else 4)); E = s.C.lac|s.C.riv|~s.C.terre; dans = [t for t in range(-420, 421, 4) if 0 <= int(X+t*ux) < s.w and 0 <= int(Y+t*uy) < s.h and E[int(Y+t*uy), int(X+t*ux)]]; dans = [t for t in dans if abs(t) < l*U*.5+110]
             if dans: c = (min(dans)+max(dans))/2; X, Y, long = X+c*ux, Y+c*uy, max(max(dans)-min(dans)+(64 if k != 'p' else 30), l*U*.75)
             else: long = l*U
+            if k == 'v' and dans and 0 <= int(Y-long/2-12) < s.h and 0 <= int(X+hw+14) < s.w and s.C.paroi[int(Y-long/2-12), int(X+hw+14)]: Y, long = Y+9, long-18      # au pied d'une falaise : les bornes se posent sur la bande de terre, pas contre la roche (R, 28/12)
             T, W = np.abs((Xx-X)*ux+(Yy-Y)*uy)-long/2, np.abs(-(Xx-X)*uy+(Yy-Y)*ux); s.tab |= (T < 0) & (W < hw)
             if D > 40: s.abord |= (T > -20) & (T < 60) & (W < D+(hw-10-D)*np.clip(1-T/60, 0, 1)**1.6)      # la route s'ouvre jusqu'à la largeur du pont
             s.lesponts.append((nom, k, X, Y, ux, uy, long, hw))
@@ -212,7 +215,7 @@ class Coin(Lieu):
         for q in PL.B: a, b, c, d = PL.emprise(q, .2); (x0, y0), (x1, y1) = s.P(a, b), s.P(c, d+.25); bat[max(0, int(y0)):max(0, int(y1)), max(0, int(x0)):max(0, int(x1))] = True
         mur = np.zeros((s.h, s.w), bool)
         for _, p, _, _ in PL.MURS: mur |= C.trait(p, .42, False)
-        s.mur_ = bat|mur|PL.glisse(mur, -40)|e(mur, 24); ciel_ = np.zeros_like(mur); [ciel_.__ior__(PL.glisse(e(mur, 14), -k)) for k in range(30, 190, 30)]; return ~(M|lev|bat|mur|e(mur, 20)|ciel_), bat|mur
+        s.mur_ = bat|mur|PL.glisse(mur, -40)|e(mur, 24); ciel_ = np.zeros_like(mur); [ciel_.__ior__(PL.glisse(e(mur, 14), -k)) for k in range(30, 190, 30)]; vide = e(getattr(s, 'omb_', np.zeros_like(mur)), 16); return ~(M|lev|bat|mur|e(mur, 20)|ciel_|vide), bat|mur      # la grosse ombre d'un profil, c'est le vide : rien n'y pousse, ni à son bord (R, 28/12 : « arbre qui lévite »)
     def semis(s, pas, g, dec=.42):
         """une grille calée sur l'île entière, avec son hasard : deux vues voisines plantent les mêmes arbres"""
         for j in range(math.floor(s.gy/pas)-1, math.ceil((s.gy+s.h)/pas)+2):
@@ -256,7 +259,7 @@ class Coin(Lieu):
                 elif u < .315: s.fleurs(X, Y, r.randint(3, 6), g, r.choice((('coquelicot', 'bleuet'), ('bleuet',), ('coquelicot',))))
                 elif u < .33: s.mets(Y, lambda I, X=X, Y=Y, g=g: poser(I, *amas((22, 28, 36)[g % 3], (8, 10, 13)[g % 3], g % 7), X, Y))
                 elif u < .345 and not at(dur, x, y): s.bat('buisson', X, Y, 1, 'hors', 2 if haut_(s, x, y) else 0)
-        rive = PL.elargi(s.eau, 12) & ~s.eau & ~PL.elargi(C.toutes|s.tab|C.quai|s.cours, 14) & ~PL.elargi(s.face, 40) & RI.au_niveau(s) & (s.S != SO.CODE['sable']) & ~PL.elargi(s.chutes_, 34)
+        rive = PL.elargi(s.eau, 12) & ~s.eau & ~s.poudre & ~PL.elargi(C.toutes|s.tab|C.quai|s.cours, 14) & ~PL.elargi(s.face, 40) & RI.au_niveau(s) & (s.S != SO.CODE['sable']) & ~PL.elargi(s.chutes_, 34)
         LC.plantes(s)
         for r, x, y in s.semis(30, 8):      # les roseaux, par bouquets
             if at(rive, x, y) and PL.bruit(np.array([C.X[int(y), int(x)]]), np.array([C.Y[int(y), int(x)]]), .8, 77)[0] > .56: s.mets(y, lambda I, X=round(x), Y=round(y), g=r.randint(0, 99): roseau(I, X, Y, g))
@@ -289,13 +292,13 @@ class Coin(Lieu):
             for dx, dy, q in (((-196, -34, '5B'), (-160, 96, '5B'), (188, 70, '5B'), (206, -60, '5B'), (-226, 40, 84), (170, 128, 66), (246, 16, 78), (-104, 150, 48), (40, -150, '5B')) if grand else ()):
                 if at(ok, x+dx, y+dy): (s.image(arbre_(q), x+dx, y+dy, A.CX, A.SOL), s.arbres_.append((x+dx, y+dy))) if isinstance(q, str) else s.rocher_(amas(q, int(q*.55), q % 9, 'roche', .1), x+dx, y+dy, q)
     def carriere(s):
-        """les gros rochers de la carrière et leurs bosses à piocher (`carriere.sites`) ; la pierre tombée reste devant"""
-        if s.C.x1 < 58 or s.C.x0 > 73 or s.C.y0 > 19: return
-        for k, (X, Y, g, c, la, q) in enumerate(CR.sites()[0]):
+        """les éperons au pied des parois de la carrière et leurs bosses à piocher (`carriere.sites`) ; la pierre tombée reste devant"""
+        if s.C.x1 < 58 or s.C.x0 > 78 or s.C.y0 > 19: return
+        for k, (X, Y, g, l, haut, c) in enumerate(CR.sites()[0]):
             x, y = map(round, s.P(X, Y))
-            if not (-90 < x < s.w+90 and -40 < y < s.h+130): continue
-            s.rocher_(CR.gisement(g, c, la, q), x, y, 70); s.pied_roc[max(0, y-40):max(0, y+14), max(0, x-70):max(0, x+70)] = True
-            if k % 4 == 1 and c: s.image(R_.pierre(k), x+c[0]*66, y+20, R_.CX, R_.SOL)
+            if not (-150 < x < s.w+150 and -60 < y < s.h+260): continue
+            s.rocher_(CR.eperon(g, l, haut, c), x, y, l); s.pied_roc[max(0, y-60):max(0, y+16), max(0, x-l):max(0, x+l)] = True
+            if k % 3 == 1 and len(c) < 2: i = -1 if 1 in c else 1; s.image(R_.pierre(k), x+i*(l//2+10), y+16, R_.CX, R_.SOL)
     def flaque(s, x, y, l, h):
         """un creux humide : une flaque plate, un bord de terre"""
         Y, X = np.mgrid[:s.h, :s.w]; e = ((X-x)/l)**2+((Y-y)/h)**2+.1*np.sin(X*.13+x)+.07*np.sin(X*.31); m = e < 1; s.im[(e < 1.22) & ~m & ~s.eau, :3] = (62, 56, 34); s.im[m, :3] = MG.EAU[2]; s.im[m & (np.sin(X*.21+Y*1.1)+np.sin(X*.07-Y*.8) > 1.1), :3] = MG.EAU[3]; s.im[m & (e > .84) & (Y < y), :3] = MG.EAU[1]
@@ -365,7 +368,7 @@ class Coin(Lieu):
         M = s.C.mont & ~s.creux_ & ~PL.elargi(dur|s.tab, 20) & ~PL.elargi(s.mur_, 12) & ~face      # jamais un rocher contre une muraille : on en voit le pied
         if not M.any(): return
         from ile import loin_; N_, O_, E_ = loin_(M, 0, 1), loin_(M, 1, 1), loin_(M, 1, -1)
-        creux = (PL.bruit(s.C.X, s.C.Y, 1.35, 77) > .55) & (np.minimum(np.minimum(N_, loin_(M, 0, -1)), np.minimum(O_, E_)) > 58); cote_ = PL.elargi((~s.C.terre & ~s.C.riv & ~s.C.lac)[s.nat][::16, ::16], 20); alt = lambda y, x: .5 if s.C.Y[int(y), 0] < 14 and not cote_[min(int(y)//16, cote_.shape[0]-1), min(int(x)//16, cote_.shape[1]-1)] else 0      # au bord de la mer, la neige ne tient pas
+        creux = (PL.bruit(s.C.X, s.C.Y, 1.35, 77) > .55) & (np.minimum(np.minimum(N_, loin_(M, 0, -1)), np.minimum(O_, E_)) > 58); cote_ = PL.elargi((~s.C.terre & ~s.C.riv & ~s.C.lac)[s.nat][::16, ::16], 14); alt = lambda y, x: .5 if s.C.Y[int(y), 0] < (14 if s.C.X[0, int(x)] < 60 else 4.4) and not cote_[min(int(y)//16, cote_.shape[0]-1), min(int(x)//16, cote_.shape[1]-1)] else 0      # au bord de la mer, la neige ne tient pas
         dans = lambda m, x, y: 0 <= x < s.w and 0 <= y < s.h and m[int(y), int(x)]; cote = lambda x, y: min(O_[int(y), int(x)], E_[int(y), int(x)]); pris = []
         for r, x, y in s.semis(170, 19, .36):      # les pics : on les voit de loin, il y en a peu
             if not dans(M, x, y) or dans(creux, x, y): continue

@@ -17,4 +17,5 @@ Rien de tout cela n'est encore dans le jeu. Tout est dessiné par `scripts/dessi
 | `patrons/` | **les dessins de l'utilisateur** (`rendus/`) et les zones envoyées pour qu'il les redessine (`exemples/`) | ne jamais écraser |
 | `archives/` | les essais, les choix passés, ce qui est refusé | pour ne pas les reproposer |
 
+**Les vues montrées** (`kit/ile-*.png`) : `python3 scripts/dessin/vues.py [noms]`, toujours avec le même cadre.
 **Un coin de l'île, c'est** `scripts/dessin/monde.py`, qui lit `plan.py` (où sont les choses) et pose : `falaises.py` et `rives.py` (relief, eau), `lac.py`, `ponceaux.py`, `ponts.py`, `moulin_pont.py`, `bourg.py` (maisons ordinaires), `champs.py`, `carriere.py`, `marecage.py`, `antre.py`, `arbre_roche.py`, `seve.py`, `cachettes.py`, `guet.py`.

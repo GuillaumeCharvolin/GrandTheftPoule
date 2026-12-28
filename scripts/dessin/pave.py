@@ -59,6 +59,7 @@ def pierres(s, dur, fort, place=None, bouche=None, a_combien=None):
     manque = ~f & (((S == 0) & (v < -.62) & (pr > 24)) | ((S == 1) & (np.abs(v) < .1)))      # un chemin n'est pas tout empierré : ici et là, la terre
     lg = np.array([float(at(a_combien, q[0], q[1])) if at(bouche, q[0], q[1]) else 0. for q in G]+[0.]); manque |= (lg > 0) & (np.array([tire(q[2], 13) for q in G]+[0.]) < .3+lg/46*.8)
     joint = np.where(f, 1.25, 1.75); joint = np.where((S == 1) & ~f, 1.4, joint); st = lisse(dur & (e > joint[A]) & ~manque[A] & (E > .8))
+    petit = np.bincount(A[st], minlength=len(joint)) < 26; st &= ~petit[A]      # un éclat de pierre trop mince se lit comme une erreur
     serre = dur & ~bouche & (f[A] | (pr[A] < 20)); s.im[serre, :3] = MORTIER; s.im[serre & (cale(st, 1, 0) | cale(st, 0, -1)) & ~st, :3] = tuple(int(c*.72) for c in MORTIER); t0 = np.where(v > .5, 3, np.where(v < -.2, 1, 2)); t0 = np.where(S == 1, np.where(v > .1, 3, 2), t0); t0 = np.where((S == 3), np.where(v > .4, 3, np.where(v < -.75, 1, 2)), t0); ton = t0[A]
     # le jour et l'ombre de chaque pierre viennent du côté où est son joint : jamais un éclat du côté sombre
     bord = E < 2.6; haut = (e < joint[A]+1.5) & ((vy < -.45) | (vx > .62) & (vy < .5)); bas = (e < joint[A]+1.7) & ((vy > .45) | (vx < -.62)) & ~haut; oy = cale(E, 2, 0) < .8; oy2 = cale(E, -2, 0) < .8; haut |= bord & oy; bas = (bas & ~(bord & oy)) | (bord & oy2); ton = np.where(haut & ~bas, ton+1, np.where(bas, ton-1, ton))

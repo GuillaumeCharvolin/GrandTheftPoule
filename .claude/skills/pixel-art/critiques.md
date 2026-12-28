@@ -118,7 +118,7 @@ Toujours commencer par la colonne de gauche.
 - Une pièce d'architecture (fenêtre, porte, volet, pancarte, bac) se dessine **une fois**, avec soin, puis se copie au pixel près (`copies_mur.py`) ; son grain part d'elle, jamais du mur. Quand il en faut plusieurs : une petite famille, la forme suit la place, la matière suit le mur. → œil : deux fenêtres côte à côte sont superposables.
 - Un contour de fenêtre est une vraie pièce : linteau, montants, appui, chevilles ou joints ; ni une bande claire épaisse, ni un trait nu.
 - Une pancarte : grande, l'emblème en gros sur du bois sombre qui a ses planches ; jamais un aplat autour.
-- Seule la poule d'or est dorée. Un toit est celui de son royaume. Les deux tours d'une porte sont les mêmes.
+- Seule la poule d'or est dorée. Un toit est celui de son royaume ; aux plaines, il dit aussi à quoi sert le bâtiment (`couvertures.USAGES` : terre cuite, bardeaux, planches, tuiles vertes, « super beau »). Une couverture se dessine tuile par tuile, un rang entier à la gouttière ; plus de paille. Les deux tours d'une porte sont les mêmes.
 
 ### Ce qui touche, ce qui porte ●
 « la pince tient bizarrement la pierre » · « le pied supporte du vide » · « une bûche qui est dans le mur » · « faut quand même que les bûches se soutiennent sur le mur » · « le blé est trop dans la maison »

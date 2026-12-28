@@ -23,7 +23,6 @@
    - **À trancher avec lui** : le mur droit de la guilde. Encore ouvert : le fer entre les pierres de la route (pas d'exemple reçu).
    - À reprendre avec les lieux de l'étape 3 : les abords de la ville des montagnes. La barque de l'animation de pêche (`moments.py`) a encore l'ancien dessin. Dans le jeu, plus tard : un zoom toujours entier.
    - **L'atelier de dessin** (rangé le 27/12) : les pièces acceptées sont dans la réserve (`art/reserve/`, `scripts/dessin/reserve.py`), ses critiques et les façons de faire dans `.claude/skills/pixel-art/critiques.md`, les images dans `art/README.md`. La page de revue : https://claude.ai/artifact/HzpkqTysR19EUu18bkWiYi (`scripts/dessin/page_revue.py` la fabrique ; ses avis : collection `avis`). N'importe quel coin de l'île à taille réelle : `python3 scripts/dessin/monde.py <png> x0 y0 x1 y1`.
-   - **Question posée (28/12) : quel toit pour les plaines ?** (la paille ne lui plaît pas ; six variantes, `couvertures.py`). Après son choix : `facades.PAYS['plaines']`, puis tout ce qui est aux plaines (maisons, taverne, moulins, granges, château), l'auberge et la guilde (`hors`) à décider avec lui ; retirer les couvertures refusées.
    - **L'île a été revue trois fois par lui (28/12), et tout est corrigé, à lui remontrer** : la carrière, le moulin, les fenêtres et les pancartes, les phares et les écueils, les portes des tours sur les remparts (point par point : la fin de `docs/journal.md` ; les vues : `art/kit/ile-*.png`, refaites par `python3 scripts/dessin/vues.py`). **Validé** : tout le reste (le plan, les champs, les portes, le pont-levis, l'enceinte de la place forte, le marécage, le chêne géant, le hameau). **Pas encore fait** : la place forte des plaines (**C** : l'intérieur est encore vide, **c'est la suite**) ; les écailles cyan au port et le rouge du mouton (les couleurs des royaumes) ; les ruines du village abandonné ; les bâtiments à part (étape 5), dont la place est réservée et encore vide. **Dans le jeu, plus tard** : monter par une porte ou un escalier (j'utilise la mécanique des points de vue), marcher sur le rempart et passer par les portes des tours (nouvelle mécanique).
 3. **Les grands lieux, un par un** : la place forte des plaines (la première : elle donne la mesure du « grandiose »), la ville des montagnes et l'entrée du château, le port, le comptoir, les moulins-ponts, le camp de la forêt, le camp du lac.
 4. **Les zones de récolte** : la carrière, l'ail des ours, les moutons, les champs, le bois (moins de bouleaux, plus de chênes à couper), le lac.
@@ -91,7 +90,7 @@
 **Les identités proposées** (pas décidées) :
 | | Murs | Toits | Signe | À dessiner |
 |---|---|---|---|---|
-| **Plaines** | plâtre et colombages | chaume | blé, meules, moulins | ailes du moulin, château (60 × 102 cases) |
+| **Plaines** | plâtre et colombages | terre cuite (maisons), bardeaux (métiers), planches (granges, moulins), tuiles vertes (au roi) | blé, meules, moulins | ailes du moulin, château (60 × 102 cases) |
 | **Port** | planches sur pilotis | tuiles bleues et rouges | pontons, bateaux, phare | palais flottant (149 × 51 cases), grands bateaux, barques, filets |
 | **Montagnes** | pierre | ardoise enneigée | falaises, mine, sapins | salle du trône dans la roche, tissage, enclos |
 | **Comptoir** | mélange des trois | tuiles vertes | halle, étals | la halle, l'auberge |

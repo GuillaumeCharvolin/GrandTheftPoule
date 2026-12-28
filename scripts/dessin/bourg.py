@@ -9,15 +9,16 @@ import plan as PL
 from arbres import gam, N
 U = 160; NOMS = ('maison', 'grange', 'bergerie', 'noble', 'ecurie')
 def graine(b): return zlib.crc32(b['nom'].encode())
-def pays(b): return b['ou'] if b['ou'] in ('plaines', 'port', 'montagnes') else 'plaines'
+def pays(b): return b['ou'] if b['ou'] in ('plaines', 'port', 'montagnes') else 'hors' if b['ou'] == 'guilde' else 'plaines'
+def usage(b): return 'roi' if b['sorte'] in ('noble', 'ecurie') else 'maison' if b['sorte'] == 'maison' else 'recolte'      # ce que dit le toit (`couvertures.USAGES`)
 @functools.lru_cache(None)
-def maison(stade, p, var):
+def maison(stade, p, var, u='maison'):
     import village as VI
-    im, ox, oy = VI.maison_nue(stade, p, var=var); return im, ox, oy, tuple(im.portes[-1]) if im.portes else None
+    im, ox, oy = VI.usage(u)(VI.maison_nue)(stade, p, var=var); return im, ox, oy, tuple(im.portes[-1]) if im.portes else None
 @functools.lru_cache(None)
-def grange(p, stade=1):
+def grange(p, stade=1, u='recolte'):
     import village as VI
-    im, ox, oy = VI.grange(stade, p); return im, ox, oy
+    im, ox, oy = VI.usage(u)(VI.grange.__wrapped__)(stade, p); return im, ox, oy
 def choix(b):
     """le stade (la ville est plus riche que le hameau) et la forme : jamais deux voisines pareilles, la porte du côté du chemin"""
     g = graine(b); r = random.Random(g); ville = b['ou'] in ('port', 'guilde') or b['ou'] == 'plaines' and b['y'] > 53 or b['ou'] == 'montagnes' and b['x'] > 44; st = r.choice((2, 2, 2, 3, 1) if ville else (1, 1, 2)); st = 3 if b['sorte'] == 'noble' else st
@@ -28,7 +29,7 @@ def seuil(b):
     """du pas de la porte au chemin le plus proche"""
     x, y = pied(b); st, v = choix(b); w = 34+8*st
     if b['sorte'] in ('maison', 'noble'):
-        im, ox, oy, q = maison(st, pays(b), v)
+        im, ox, oy, q = maison(st, pays(b), v, usage(b))
         a = (x+(-(w-19) if v == 0 else w-19 if v == 1 else 0)/U, y) if v < 3 else (x+(1 if v in (3, 5) else -1)*(w+(8 if v < 5 else -8)+10)/U, y-.14)
     else: a = (x-(.35 if b['sorte'] != 'ecurie' else 0), y)
     return a, min((q for _, q in chemins()), key=lambda q: math.dist(a, q)+(.6 if q[1] < a[1]-.1 else 0))
@@ -88,11 +89,11 @@ def poser(s, ok, at):
     for b in L:
         x, y = map(round, s.P(*pied(b))); g = graine(b); r = random.Random(g); p = pays(b); st, v = choix(b); w = 34+8*st; k = -1 if v in (1, 3, 5) else 1
         if b['sorte'] in ('maison', 'noble'):
-            im, ox, oy, _ = maison(st, p, v); s.image(im, x, y, ox, oy); prend(x, y, 2*w+6, 60)      # k : le côté sans porte
+            im, ox, oy, _ = maison(st, p, v, usage(b)); s.image(im, x, y, ox, oy); prend(x, y, 2*w+6, 60)      # k : le côté sans porte
             if p == 'montagnes':      # la maison s'adosse à la roche (`rochers`, la roche choisie) : un bloc haut derrière, un petit qui descend devant
                 i, cx, cy = M.gros(96, 118+g % 30, g % 5, b['y'] < 11); s.image(i, x+k*(w+4), y-34, cx, cy); i, cx, cy = M.amas(52, 34, g % 7); s.image(i, x+k*(w+36), y-12, cx, cy); prend(x+k*(w+30), y, 90, 50)
         else:
-            im, ox, oy = grange(p, 2 if p == 'montagnes' else 1); s.image(im, x-56, y, ox, oy); im, ox, oy, _ = maison(1, p, 2 if g % 2 else 1); s.image(im, x+62, y-26, ox, oy); prend(x, y, 250, 70)
+            im, ox, oy = grange(p, 2 if p == 'montagnes' else 1, usage(b)); s.image(im, x-56, y, ox, oy); im, ox, oy, _ = maison(1, p, 2 if g % 2 else 1, 'roi' if b['sorte'] == 'ecurie' else 'maison'); s.image(im, x+62, y-26, ox, oy); prend(x, y, 250, 70)
             q_ = CO.cloture(5); s.image(q_[0], x+110, y+4, q_[1], q_[2])
         fait = 0
         for q, bas in ((k, -14), (-k, -14), (k, 16), (-k, 16)):      # d'un côté un potager et sa clôture, ou au port le filet ; de l'autre un pommier, des tonneaux

@@ -161,12 +161,16 @@
 | 7 | la maison des montagnes, stade 1 | vu, lui va | `village.BATIMENTS['maison'](1, 'montagnes')` |
 | 8 | la maison des montagnes, stade 2 | vu, lui va | `village.BATIMENTS['maison'](2, 'montagnes')` |
 | 9 | la maison des montagnes, stade 3 | vu, lui va | `village.BATIMENTS['maison'](3, 'montagnes')` |
-| 10 | la taverne | lui va, en veut plus | `village.BATIMENTS['taverne'](2, 'plaines')` |
-| 11 | l'outilleur | lui va, en veut plus | `village.BATIMENTS['outilleur'](2, 'plaines')` |
-| 12 | le moulin | lui va, en veut plus | `village.BATIMENTS['moulin'](2, 'plaines')` |
-| 13 | la grange | vu, lui va | `village.BATIMENTS['grange'](1, 'plaines')` |
-| 14 | la cabane | vu, lui va | `village.BATIMENTS['cabane'](1, 'hors')` |
-| 15 | le phare | validé | `village.BATIMENTS['phare'](1, 'port')` |
+| 10 | le toit de terre cuite, les maisons | validé | `village.BATIMENTS['maison'](2, 'plaines')` |
+| 11 | le toit de bardeaux, les métiers et la guilde | validé | `village.BATIMENTS['auberge'](2, 'hors')` |
+| 12 | le toit de planches, les granges et les moulins | validé | `village.BATIMENTS['grange'](2, 'plaines')` |
+| 13 | le toit de tuiles vertes, ce qui est au roi | validé | `village.BATIMENTS['caserne'](2, 'plaines')` |
+| 14 | la taverne | lui va, en veut plus | `village.BATIMENTS['taverne'](2, 'plaines')` |
+| 15 | l'outilleur | lui va, en veut plus | `village.BATIMENTS['outilleur'](2, 'plaines')` |
+| 16 | le moulin | lui va, en veut plus | `village.BATIMENTS['moulin'](2, 'plaines')` |
+| 17 | la grange | vu, lui va | `village.BATIMENTS['grange'](1, 'plaines')` |
+| 18 | la cabane | vu, lui va | `village.BATIMENTS['cabane'](1, 'hors')` |
+| 19 | le phare | validé | `village.BATIMENTS['phare'](1, 'port')` |
 
 ## Meubles et postes (`meubles.py` : chaque fonction rend des formes, `meubles.rends` les dessine ; les ateliers validés : `atelier.py`, `moulin.py`)
 `art/reserve/meubles.png`
@@ -235,6 +239,7 @@
 ## À ne pas reprendre
 | quoi | ce qu'il en a dit | où ça en est |
 |---|---|---|
+| le toit de paille des plaines | « j'aime pas vraiment le toit en paille » | quatre toits selon l'usage (`couvertures.USAGES`) |
 | les fenêtres calculées, toutes différentes ; le cadre épais de bois clair | « fais une fenêtre, applique-toi, et ensuite tu la copies », « pas fan du contour des fenêtres » | une famille de cinq formes (`copies_mur.fenetre`) |
 | les griffes de fer de la grue, les cales sous les blocs, le toit de mousse de la cabane | « la pince tient bizarrement la pierre », « le pied supporte du vide », « on est à la montagne » | deux cordes et un crochet, des blocs au sol, des lauzes |
 | les rochers au pied des phares, la poule dorée des moulins | « on ne peut pas accéder au devant », « seule la poule d'or sera dorée » | le phare seul, les écueils dans la mer (`ecueils.py`), une poule blanche |

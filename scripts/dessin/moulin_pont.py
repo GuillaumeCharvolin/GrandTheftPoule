@@ -45,6 +45,7 @@ def poule(im, x, y):
 SAC_FERME = M.grille(('.....kkkkkkkkkk.....', '....kcdkedekdeek....', '....kbddedeeddek....', '.....kbcddedddk.....', '......krRrRrRk......', '.....kkaakaakkk.....', '....kbcdbdedcddk....', '...kbbcdccdeccddk...', '..kbbccdccddcddcck..', '..kbbcdccddeccddck..', '.kbbccdccdeecddcdck.', '.kbbcddccdeecddecdk.', '.kabccdccddeccdecdk.', 'kabbccdbccdecbcddcdk', 'kabbcccbccddcbcdddck', 'kabbbccbbcddcbccddck', 'kaabbbccbccccbbcccbk', 'kaaabbbbbbccccbbccbk', '.kaaabbbbbbbcccbbbk.', '..kkaaaaabbbbbbbkk..', '....kkkkkkkkkkkk....'), dict(zip('abcde', M.TOILE), r=(122, 74, 34, 255), R=(190, 136, 70, 255)))
 BLES = [SL.botte(g) for g in range(4)]      # le blé coupé de l'atelier
 @functools.lru_cache(None)
+@usage('recolte')
 def piece(stade=2, var=0):
     P = 'plaines'; w = 58+4*stade; x0, x1 = 38, 38+2*w; xc = (x0+x1)/2; h = 74; D = 74; T_ = PAYS[P]['tissu']; xp = xc-14*(var % 2 == 0)+14*(var % 2)
     a, b, z, h2, D2 = -EAU_+68, x0+2, 36, 42, 62; pe = []

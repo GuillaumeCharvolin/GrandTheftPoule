@@ -1,5 +1,5 @@
 """Les trésors cachés : un objet oublié par quelqu'un, un par paysage. Trois états : fermé, ouvert (les œufs d'or), vidé. À la craie, la marque de la bande qui y cache son butin (`marques.py`).
-R (28/12, dixième revue) : « tout les trésors caché sont super moche, la barrique j'aime bien l'idée le reste pas fan ». Donc : un objet fait de main d'homme, à moitié pris par l'endroit, bâti comme les tonneaux et les murs validés ; plus de souche, de jarre, de dalle, de sac ni de cairn.
+R (28/12, dixième revue) : « tout les trésors caché sont super moche, la barrique j'aime bien l'idée le reste pas fan ». Donc : un objet fait de main d'homme, à moitié pris par l'endroit, bâti comme les tonneaux et les murs validés ; plus de souche, de jarre, de dalle, de sac ni de cairn. Les quatre premiers sont validés (quinzième revue : « niquel, travaille sur quelque autre et on sera bon »).
 python3 tresors.py out.png -> la planche"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, random
@@ -54,7 +54,7 @@ def creux(a, m, x, y, l, h, dx, dy, k, T, lames=0, fond=None):
     return a
 DEDANS = gam('1c100a 341e10 50301a 744824 9a6636')
 @functools.lru_cache(None)
-def barrique(o=0, signe='A'):      # o : 0 fermée, 1 ouverte, 2 vidée
+def barrique(o=0):      # o : 0 fermée, 1 ouverte, 2 vidée
     """au bord de la mer : une barrique échouée, couchée vers nous, le sable jusqu'au ventre ; ouverte, son fond est par terre"""
     a = vide(90, 70); cx, y0 = 40, 54; Y, X = grille(a); g = groupe(); Z = 7; prof = ((-32, -28, 10.4), (-28, -22, 11.8), (-22, -10, 12.6), (-10, -4, 11.8), (-4, 0, 10.8))
     L = [buche(0, Z, r, a_, b_, CHENE, g=g) for a_, b_, r in prof]+[dict(f='buche', x=0, z=Z, r=r, y0=a_, y1=b_, m=M.FER, t='uni', g=g, dt=-1) for a_, b_, r in ((-29.4, -27.2, 11.6), (-21, -19, 13), (-4.8, -2.4, 12.2))]+[dict(f='buche', x=0, z=Z, r=9.2, y0=-1, y1=.4, m=NOIR if o else CHENE, t='uni', g=groupe())]
@@ -68,7 +68,7 @@ def barrique(o=0, signe='A'):      # o : 0 fermée, 1 ouverte, 2 vidée
         for u, v, l in ((-7, -3, 5), (-2, -6, 4), (2, 0, 6), (7, -4, 3), (-2, 2, 4)): a[yc+v:yc+v+l, cx+u, :3] = rgb(CHENE)[1]
         z = f & (np.abs(Y-yc+4) <= 1); a[z, :3] = rgb(CHENE)[np.where(Y == yc-5, 4, np.where(Y == yc-4, 3, 1))][z]      # la barre du fond
     d = y0-3.4-1.6*np.sin((X-cx)*.22+.6)-np.clip(np.abs(X-cx)-9, 0, 9)*.62*np.where(X < cx, 1.25, .8)+np.clip(np.abs(X-cx)-19, 0, 20)*.8; m = (Y >= d) & (Y <= y0+5-((X-cx+2)/27.)**2*7) & (np.abs(X-cx+2) < 27); tas(a, m, 'sable')
-    marque(a, cx, y0-36, 'lac', signe)
+    marque(a, cx, y0-36, 'lac')
     if o:      # le fond, tombé devant ; un œuf qui a roulé, à moitié pris dans le sable
         e = ell(a, cx+22, y0+3, 9, 4.6); mets(a, e, CHENE, np.where(X < cx+17, 2, np.where(X > cx+27, 4, 3))); [a.__setitem__((e & (X == cx+u), slice(0, 3)), rgb(CHENE)[1]) for u in (18, 23, 27)]; b = np.roll(e, 2, 0) & ~e; mets(a, b, CHENE, 0)
         if o == 1: q = a.copy(); oeuf(q, cx-13, y0+5, 'o'); z = ell(a, cx-13, y0+1, 7, 7) & (Y < y0+3+np.round(np.sin(X*.9))); cache(a, q, z); eclat_(a, cx+1, yc+1)
@@ -76,7 +76,7 @@ def barrique(o=0, signe='A'):      # o : 0 fermée, 1 ouverte, 2 vidée
     if not o: lettres(a, cx+20, y0+2, ('...kk...', '.kkWWkk.', 'kWSSWSWk', 'kSWSWSSk', '.kSkSkk.', '..kkk...'), dict(W=gam('f8e8d0')[0], S=gam('dca888')[0]))      # un coquillage
     sol(a, ell(a, cx-13, y0-16, 10, 16) & (Y < y0-1)); return fini(a, cx, y0)
 @functools.lru_cache(None)
-def tronc(o=0, signe='A'):
+def tronc(o=0):
     """au bois : un tronc tombé, creux, le bout vers nous ; fermé, un paquet d'écorce et de fougère bouche le trou"""
     import dehors as DH
     a = vide(90, 70); cx, y0 = 40, 54; Y, X = grille(a); E = [CO.ECORCE[k] for k in (0, 1, 2, 3)]; E = [E[0], E[0], E[1], E[2], E[3]]; r = random.Random(3); yc = y0-10
@@ -100,12 +100,12 @@ def tronc(o=0, signe='A'):
             hh = 7-abs(i)*2+(i*7+u) % 3
             for j in range(max(2, hh)): x = cx+u+i+(j//3)*(1 if i > 0 else -1 if i < 0 else 0); a[y0+v-j, x] = (*V[min(3, j//2+(i > 0))][:3], 255)
     m = corps & (s < 1) & (Y < yc-9) & ~rect(a, cx-2, yc-29, cx+16, yc-13) & (np.sin(X*.8)+np.sin(Y*.55+X*.3) > .25); a[m, :3] = rgb(V)[np.where(s > -4, 2, 1)][m]; a[m & ~np.roll(m, 1, 0), :3] = rgb(V)[3]      # la mousse, du côté de l'ombre
-    marque(a, cx+7, yc-26, 'foret', signe, corps)
+    marque(a, cx+7, yc-26, 'foret', corps)
     if o == 1: oeuf(a, cx+18, y0+3, 'c'); eclat_(a, cx+1, yc+1)
     if o: lettres(a, cx-20, y0+3, ('..kk....kkk...', '.kdSkkkkDSDk..', 'kcdDDSdDDkbck.', 'kbccdDDSSdkkbk', '.kabbccddccbk.', '..kkkkkkkkkk..'), dict(zip('abcdDS', gam('1c1420 3a2434 5c3448 804c5c a87078 d0a09c'))))
     sol(a, ell(a, cx-8, y0-6, 15, 8)); return fini(a, cx, y0)
 @functools.lru_cache(None)
-def wagonnet(o=0, signe='A'):
+def wagonnet(o=0):
     """à la montagne : un wagonnet abandonné, plein de cailloux ; ouvert, il a versé son or"""
     import monde as MD
     a = vide(100, 80); cx, y0 = 46, 62; Y, X = grille(a); g, f, w = groupe(), groupe(), groupe()
@@ -124,13 +124,13 @@ def wagonnet(o=0, signe='A'):
     elif o == 1: lueur(q, sol_, cx, y0-31, 15); tresor(q, cx, y0-31, ((-7, -3, 'o', 1), (1, -5, 'd', 1), (8, -3, 'e', 1), (-11, 3, 'd', 0), (11, 3, 'o', 0), (-3, 2, 'e', 0), (4, 3, 'c', 0)))
     z = (Y < bord-1) & (np.abs(X-cx) <= 15); cache(a, q, z)      # ce qu'il contient s'arrête au bord de devant : son trait noir, puis son dessus au jour
     a[bord-1, cx-15:cx+16] = (0, 0, 0, 255); a[bord:bord+2, cx-15:cx+16] = [[(*CHENE[4][:3], 255)]*31, [(*CHENE[3][:3], 255)]*31]; a[bord+2, cx-15:cx+16] = (*CHENE[0][:3], 255); [a.__setitem__((bord+1, cx+u), (*CHENE[2][:3], 255)) for u in (-11, -10, -3, 5, 6, 12)]
-    marque(a, cx, y0-25, 'massif', signe)
+    marque(a, cx, y0-25, 'massif')
     if o:      # les pierres qu'on a sorties
         [piece(a, MD.amas(l, h, k), cx+x, y0+y, True) for x, y, l, h, k in ((-31, 0, 14, 8, 4), (-24, 4, 12, 7, 7), (28, 3, 11, 6, 5))]
         if o == 1: oeuf(a, cx+1, y0+7, 'e'); eclat_(a, cx-3, y0-34)
     sol(a, rect(a, cx-25, y0-12, cx+16, y0+1)); return fini(a, cx, y0)
 @functools.lru_cache(None)
-def ruine(o=0, signe='A', bande='foret', pays='plaines'):
+def ruine(o=0, bande='foret', pays='plaines'):
     """dans les ruines : ce qui reste d'un angle de mur, du même appareil que les murailles ; une brique y joue. Ouvert : elle est par terre, et derrière, l'or"""
     import briques as BR
     a = vide(120, 100); cx, y0 = 58, 82; Y, X = grille(a); T, B = [np.array(q, int) for q in BR.MURS[pays]]; r = random.Random(5); e = 7      # e : l'épaisseur du mur, vue d'en haut
@@ -145,7 +145,7 @@ def ruine(o=0, signe='A', bande='foret', pays='plaines'):
     if not o: q = rect(a, bx, by, bx+bw, by+bh); mets(a, q, [(*c_, 255) for c_ in T], np.where(Y == by, 6 if len(T) > 6 else len(T)-1, np.where(Y == by+bh, 2, 4))); a[by+2:by+bh+2, bx-2] = (0, 0, 0, 255)
     else:
         q = rect(a, bx-1, by-6, bx+bw+1, by+bh); a[autour(q) & ~q, :3] = T[0]; a[q, :3] = T[0]*6//10; a[q & (Y >= by+bh-2), :3] = T[3]; a[q & (Y >= by+bh-2) & (X < bx+2), :3] = T[2]; a[q & (Y == by+bh-3), :3] = T[0]*4//10; a[q & (X >= bx+bw) & (Y < by+bh-2), :3] = T[2]; a[q & (Y == by-6), :3] = T[0]*3//10      # l'épaisseur du mur : le bas et le côté reçoivent le jour, le haut est à l'ombre
-    marque(a, bx+bw//2+1, by-13-6*(o > 0), bande, signe, av)
+    marque(a, bx+bw//2+1, by-13-6*(o > 0), bande, av)
     if o == 1: lueur(a, q & (Y < by+bh-2) & (X < bx+bw), bx+8, by+3, 9); tresor(a, bx+7, by+1, ((-3, 1, 'o', 1), (4, 1, 'e', 1), (-4, 5, 'd', 0), (4, 6, 'c', 0)), q); eclat_(a, bx+8, by+1)
     TT = [(*c_, 255) for c_ in T]; P = [(-20, 5, 0), (18, 4, 1), (30, 6, 2), (40, 1, 3)] if not o else [(-26, 6, 9), (18, 4, 1), (30, 6, 2), (40, 1, 3)]
     for x, y, g in P:      # les briques tombées
@@ -156,8 +156,103 @@ def ruine(o=0, signe='A', bande='foret', pays='plaines'):
         for i in range(-n, n+1):
             for z in range(max(2, 7-abs(i)*2+(i*7+u) % 3)): x = cx+u+i+(z//3)*(1 if i > 0 else -1 if i < 0 else 0); a[y0+v-z, x] = (*V[min(3, z//2+(i > 0))][:3], 255)
     sol(a, rect(a, cx-42, y0-34, cx-30, y0+1)); sol(a, rect(a, cx-42, y0-2, cx+30, y0+3)); return fini(a, cx, y0)
-TOUS = dict(barrique=barrique, tronc=tronc, wagonnet=wagonnet, ruine=ruine)
-NOMS = dict(barrique=('la barrique échouée', 'sable'), tronc=('le tronc creux', 'bois'), wagonnet=('le wagonnet oublié', 'mont'), ruine=('la brique qui bouge', 'herbe'))
+def touffes(a, y0, L, cx):
+    """l'herbe qui a poussé au pied"""
+    V = gam('16351c 285c2a 459038 86c050')
+    for u, v, n in L:
+        for i in range(-n, n+1):
+            for z in range(max(2, 7-abs(i)*2+(i*7+u) % 3)): a[y0+v-z, cx+u+i+(z//3)*(1 if i > 0 else -1 if i < 0 else 0)] = (*V[min(3, z//2+(i > 0))][:3], 255)
+@functools.lru_cache(None)
+def barque(o=0):
+    """au bord du lac : une barque retournée, que personne n'est venu rechercher ; deux planches clouées en travers bouchent un trou de sa coque"""
+    from facades import PAYS
+    a = vide(110, 80); cx, y0 = 54, 60; Y, X = grille(a); b_ = 8; T = CHENE; VI_ = PAYS['port']['tissu']; r = np.random.RandomState(4); qui = np.full(X.shape, -1.); col = np.zeros(X.shape)
+    forme = lambda x: (lambda s: (16*(1-max(0, (s-.45)/.55)**2.3)*(1-.28*max(0, (.28-s)/.28)**2)+.6, 19*(1-.66*max(0, (s-.5)/.5)**2.6)*(1-.12*max(0, (.25-s)/.25))))((x+33)/67)
+    for x in range(-33, 35):
+        b, h = forme(x)
+        for f in np.linspace(math.pi, 0, 160): y = round(y0-b_+.6*b*math.cos(f)-h*math.sin(f)); qui[y, cx+x] = f/(math.pi/2); col[y, cx+x] = x
+    m = qui >= 0; p = np.clip(qui, 0, .999)*4; k = np.floor(p); f = p-k; g = r.rand(8, 40)[np.clip(k, 0, 7).astype(int), ((col+40)//7).astype(int) % 40]; t = np.where(k == 0, 1, np.where(k < 3, 2, 3))+(g > .8)-(g < .2)+((col > 24) & (k > 0)); t = np.where(qui > .97, 4, t); t = np.where(f < .17, t-2, np.where(f > .87, t+1, t)); mets(a, m, T, np.clip(t, 0, 4))      # les bordages, chacun posé sur l'autre
+    fil = m & (np.sin(X*.55+k*2.4)+np.sin(X*.21+k*5) > 1.25) & (f > .3) & (f < .7); a[fil, :3] = rgb(T)[np.clip(t-1, 0, 4)][fil]; v = m & (k == 0) & (f >= .4); a[v, :3] = rgb(VI_)[np.clip(np.where(col > 10, 3, 2)-(g < .3)+(f > .87), 0, 4)][v]; v &= (r.rand(*X.shape) > .86) & (X % 3 > 0); a[v, :3] = rgb(T)[2]      # une bande de peinture violette, écaillée
+    for x in range(-28, 28, 9):      # les clous de chaque membrure
+        for n in range(1, 4):
+            z = m & (col == x) & (k == n) & (np.abs(f-.55) < .14); a[z, :3] = rgb(FER)[1]
+    for x in range(-35, 33):      # la quille, d'un bout à l'autre
+        b, h = forme(max(-33, min(34, x))); y = round(y0-b_-h); a[y-3:y+1, cx+x] = [(0, 0, 0, 255), (*T[4][:3], 255), (*T[2 if x % 13 else 0][:3], 255), (*T[0][:3], 255)]
+    a[round(y0-b_-forme(-33)[1])-2:round(y0-b_-forme(-33)[1])+1, cx-36] = (0, 0, 0, 255); a[:, cx-36:cx-33][a[:, cx-36:cx-33, 3] == 0] = 0
+    trou = np.zeros(m.shape, bool)
+    for n, x0, x1 in ((1, -22, -5), (2, -25, -2), (3, -20, -7)): trou |= m & (k == n) & (qui < .93) & (col >= x0+np.floor(f*3)) & (col <= x1+np.floor((1-f)*3.4))      # trois bordages cassés, chacun à sa longueur
+    if o:
+        a[autour(trou) & m & ~trou, :3] = (0, 0, 0); a[trou, :3] = rgb(DEDANS)[0]; z = trou & (Y > y0-18); a[z, :3] = rgb(DEDANS)[1]; b = trou & ~np.roll(trou, -1, 0); a[b, :3] = rgb(T)[3]      # l'épaisseur du bois, en bas, au jour
+        for u in (-20, -9): z = trou & (X >= cx+u) & (X <= cx+u+1) & (Y < y0-14); a[z, :3] = rgb(DEDANS)[2]      # deux membrures, dedans
+        if o == 1: q = a.copy(); lueur(q, trou & (Y > y0-22), cx-13, y0-16, 13); tresor(q, cx-13, y0-15, ((-6, -1, 'o', 1), (1, -2, 'd', 1), (7, -1, 'e', 1), (-3, 4, 'e', 0), (4, 4, 'c', 0))); cache(a, q, trou & np.roll(trou, -1, 0)); eclat_(a, cx-12, y0-20); oeuf(a, cx-24, y0+7, 'c')
+        for x, y, l, s_ in ((4, 5, 25, -.12), (12, 11, 22, .1)):      # les planches arrachées
+            c = np.abs(X-cx-x) <= l/2; z = c & (np.abs(Y-y0-y-(X-cx-x)*s_) <= 2.4); mets(a, z, FRAIS, np.where(Y-y0-y-(X-cx-x)*s_ > 1, 1, np.where((X+Y) % 9 == 0, 1, 2))); [a.__setitem__((round(y0+y+u*s_), cx+x+u, slice(0, 3)), rgb(FER)[1]) for u in (-l//2+3, l//2-2)]
+    else:
+        for x, y, l, s_ in ((-13, -24, 29, -.1), (-12, -16.5, 27, .12)):
+            c = np.abs(X-cx-x) <= l/2; w = Y-y0-y-(X-cx-x)*s_; z = c & (np.abs(w) <= 3.2); mets(a, z, FRAIS, np.where(w > 1.9, 0, np.where(w < -1.9, 3, np.where((X*3+Y) % 11 == 0, 1, 2)))); [a.__setitem__((round(y0+y+u*s_), cx+x+u, slice(0, 3)), rgb(FER)[0]) for u in (-l//2+3, l//2-2)]
+    marque(a, cx+14, y0-22, 'lac', m); touffes(a, y0, ((-33, 0, 3), (30, -1, 3), (35, 1, 2), (22, 2, 2), (-26, 3, 2)), cx); sol(a, ell(a, cx-7, y0-3, 33, 9)); return fini(a, cx, y0)
+@functools.lru_cache(None)
+def cloche(o=0):
+    """au village abandonné : la cloche tombée de son clocher, son joug de bois cassé encore dessus ; fermée, elle est posée de travers sur l'herbe ; ouverte, renversée vers nous"""
+    from fontaines import BRONZE
+    a = vide(110, 90); cx, y0 = 52, 70; Y, X = grille(a); T = gam(BRONZE); R = lambda u: np.interp(u, (0, 3, 8, 18, 27, 32, 35), (8, 11.5, 13, 14.5, 17.5, 21, 21.5)); r = np.random.RandomState(3)
+    def bronze(m, s, u):
+        k = np.where(s > .86, 2, np.where(s > .22, 4, np.where(s > -.12, 3, np.where(s > -.62, 2, 1)))); k = np.where((s > .22) & (s < .62), 4, np.where(s >= .62, 3, k)); mets(a, m, T, np.clip(k-1, 0, 4)); c = m & (s > .28) & (s < .52); a[c, :3] = rgb(T)[4]
+        for v in (6, 9, 26, 29): z = m & (np.abs(u-v) < .55); a[z, :3] = rgb(T)[np.clip(k-3, 0, 4)][z]; z = m & (np.abs(u-v-1) < .5); a[z, :3] = rgb(T)[np.clip(k, 0, 4)][z]
+        z = m & (np.sin(s*11+1)+np.sin(s*23)+u*.03 > 1.75) & (u > 10) & (u < 25); a[z, :3] = (a[z, :3]*.8).astype(int)      # la pluie y a coulé
+    def joug(x, y, s_):      # le mouton de bois où pendait la cloche, cassé net d'un côté
+        w = (Y-y)-(X-x)*s_; z = (X >= x-19) & (X <= x+15+np.round(np.sin(Y*2.2)*2)) & (np.abs(w) <= 3.6); mets(a, z, FONCE, np.where(w < -1.6, 4, np.where(w > 1.6, 1, 2+((X*2+Y) % 13 < 2)))); [mets(a, z & (np.abs(X-x-u) <= 1.4), FER, np.where(w < -1, 4, 2), False) for u in (-6, 6)]
+    if not o:
+        an = -.13; dx, dy = X-cx, Y-(y0-6); ux, uy = dx*math.cos(an)+dy*math.sin(an), -dx*math.sin(an)+dy*math.cos(an); m = np.zeros(X.shape, bool); s = np.zeros(X.shape); U = np.zeros(X.shape)
+        for u in np.arange(35, -.1, -.25): e = (ux/R(u))**2+((uy+35-u)/(R(u)*.36))**2 <= 1; m |= e; s[e] = (ux/R(u))[e]; U[e] = u
+        joug(cx-6, y0-46, .13); bronze(m, s, U); z = m & (U == 0); a[z, :3] = rgb(T)[3]; a[z & (ux < -2), :3] = rgb(T)[2]
+        for j, (x0, x1) in enumerate(((9, 10), (9, 9), (8, 9), (9, 10), (10, 10), (9, 10), (8, 9), (8, 8))): a[y0-7-j, cx+x0+3:cx+x1+4, :3] = 0; a[y0-7-j, cx+x1+4, :3] = rgb(T)[4]      # sa fêlure
+        marque(a, cx-3, y0-31, 'massif', m)
+        d = y0-1.5-np.round(np.sin(X*.5)*1.2)-np.clip(np.abs(X-cx)-15, 0, 9)*.45; z = (Y >= d) & (Y <= y0+3-np.abs(X-cx+1)*.09) & (np.abs(X-cx+1) < 26); tas(a, z, 'herbe'); touffes(a, y0, ((-22, 1, 3), (21, 0, 3), (-10, 3, 2), (6, 3, 2)), cx)
+        [piece(a, __import__('monde').amas(l, h, k), cx+x, y0+y, True) for x, y, l, h, k in ((31, 4, 13, 8, 4),)]; sol(a, ell(a, cx-9, y0-5, 23, 9))
+    else:
+        yc = y0-16; m = np.zeros(X.shape, bool); s = np.zeros(X.shape); U = np.zeros(X.shape); joug(cx+4, y0-48, -.1)
+        for u in np.arange(0, 35.1, .25): e = ((X-cx-(35-u)*.1)/R(u))**2+((Y-yc+(35-u)*.72)/(R(u)*.8))**2 <= 1; m |= e; s[e] = ((X-cx-(35-u)*.1)/R(u))[e]*.9; U[e] = u
+        bronze(m, s, U); marque(a, cx+2, yc-32, 'massif', m); b = ell(a, cx, yc, 21.5, 17.2); mets(a, b, T, np.where((X-cx)-(Y-yc)*.9 > 12, 4, np.where((X-cx)-(Y-yc)*.9 > -8, 3, 2))); h = ell(a, cx, yc, 17.4, 13.6); a[autour(h) & ~h, :3] = rgb(T)[1]
+        creux(a, h, cx, yc, 17.4, 13.6, 2.5, -3.5, .42, gam('0c1a18 142c2a 1e4240 2c5c56 40786a'))
+        if o == 1: lueur(a, h & (Y > yc+1), cx, yc+9, 15); tresor(a, cx, yc+2, ((-8, 1, 'o', 1), (0, -1, 'd', 1), (8, 1, 'e', 1), (-12, 7, 'd', 0), (11, 7, 'e', 0), (-4, 8, 'e', 0), (4, 9, 'c', 0)), h); eclat_(a, cx+1, yc-3); oeuf(a, cx-24, y0+5, 'o')
+        for y in range(yc-11, yc-1): a[y, cx+2:cx+4, :3] = rgb(FER)[[1, 3]]      # son battant
+        e = ell(a, cx+3, yc+1, 3.6, 3.6); mets(a, e, FER, np.where(X-cx-3 > Y-yc-1, 3, 1)); touffes(a, y0, ((-21, 1, 3), (22, 1, 3), (27, 3, 2)), cx)
+        [piece(a, __import__('monde').amas(l, h_, k), cx+x, y0+y, True) for x, y, l, h_, k in ((31, 4, 13, 8, 4),)]; sol(a, ell(a, cx-8, y0-7, 24, 10))
+    return fini(a, cx, y0)
+PAILLE_ = gam('a8681c dca02c f6cc50')
+@functools.lru_cache(None)
+def epouvantail(o=0):
+    """aux champs : l'épouvantail de l'île, mais celui-là a trop mangé ; une grosse couture lui ferme le ventre"""
+    import moisson as MO
+    a = vide(90, 90); cx, y0 = 44, 72; Y, X = grille(a); H = MO.EPOUVANTAIL; P = dict(zip('bcd', gam('5a3416 8a5628 a87038')), **dict(zip('osS', gam('8c6c42 b89460 dcbc88'))), **dict(zip('uvw', gam('2e3c50 48607a 6c88a0'))), **dict(zip('rR', gam('8a5a20 c08838'))), **dict(zip('qpP', gam('a8681c dca02c f6cc50'))), n=(42, 26, 20), l=(106, 74, 34)); TU = gam('1e2838 2e3c50 48607a 6c88a0 8ca8bc')
+    def rangs(j0, j1, y, dx=0):
+        z = np.zeros(X.shape, bool); L = []
+        for j in range(j0, j1):
+            for i, c in enumerate(H[j]):
+                if c != '.' and not (10 < j < 16 and abs(i-13) > 6): z[y+j-j0, cx+i-13+dx] = True; L.append((y+j-j0, cx+i-13+dx, P[c]))
+        a[autour(z) & ~z] = (0, 0, 0, 255)
+        for v, u, c in L: a[v, u] = (*c[:3], 255)
+    rangs(28, 35, y0-7); yb = y0-22; b = (((X-cx)/15.5)**2+((Y-yb)/np.where(Y > yb, 14.5, 15))**2 <= 1) | (np.abs(X-cx) <= 11+(Y-yb-9)*.4) & (Y > yb+6) & (Y < yb+15+np.array([0, 2, 1, -1, 2, 0, 1, 2, -1, 1])[X % 10]); lum = (X-cx)*.8-(Y-yb)*.75
+    mets(a, b, TU, np.where(lum > 10, 4, np.where(lum > 1, 3, np.where(lum > -11, 2, 1)))); pli = b & (np.abs(np.abs(X-cx)-13+np.maximum(0, Y-yb)*.3-np.maximum(0, yb-Y)*.5) < .6) & (np.abs(Y-yb) < 11) & (Y % 7 < 5); a[pli, :3] = rgb(TU)[1]
+    z = b & (X >= cx-13) & (X <= cx-8) & (Y >= yb-1) & (Y <= yb+4); a[z, :3] = np.where(((X == cx-13) | (Y == yb+4))[..., None], P['r'][:3], P['R'][:3])[z]      # sa pièce
+    yo = yb+6; t = ((X-cx)/10.5)**2+((Y-yo)/7.)**2 <= 1; c_ = [(u, round(yo-3+2.6*(1-(u/10)**2))) for u in range(-10, 11)]
+    if o:
+        a[autour(t) & ~t, :3] = rgb(TU)[0]; h = t & ~np.roll(t, 2, 0); a[t, :3] = (24, 20, 22); a[t & (Y > yo+2), :3] = (44, 34, 30); q = t & (np.abs(X-cx) <= 1); a[q, :3] = rgb(FONCE)[np.where(X == cx+1, 3, 1)][q]      # dedans : le piquet, l'envers de la tunique
+        if o == 1: lueur(a, t & (Y > yo-2), cx, yo+3, 10); tresor(a, cx, yo+1, ((-4, 0, 'o', 1), (4, 0, 'e', 1), (-5, 6, 'd', 0), (5, 6, 'c', 0), (0, 5, 'e', 0)), t); eclat_(a, cx+1, yo-1); oeuf(a, cx+17, y0+4, 'c')
+        for s_ in (-1, 1): q = (np.abs(X-cx-s_*(10-(Y-yo+6)*.1)) <= 2.6-np.abs(Y-yo)*.22) & (np.abs(Y-yo) <= 7); mets(a, q, TU, 3 if s_ > 0 else 2)      # les deux bords, écartés
+        for x, y in ((-20, 3), (-15, 5), (-23, 5)): a[y0+y, cx+x:cx+x+4, :3] = P['p'][:3]; a[y0+y, cx+x:cx+x+4, 3] = 255; a[y0+y+1, cx+x+1:cx+x+5] = (*P['q'][:3], 255)
+    else:
+        for u, v in c_: a[v+3, cx+u, :3] = rgb(TU)[0]; a[v+4, cx+u, :3] = rgb(TU)[1]
+        for u in range(-9, 10, 3): v = round(yo-3+2.6*(1-(u/10)**2))+3; a[v-2:v+3, cx+u, :3] = rgb(CORDE)[[4, 3, 3, 3, 2]]      # la couture, à grands points
+        for x, y in ((-6, 9), (8, 8)): a[yo+y-3:yo+y, cx+x, :3] = P['P'][:3]      # la paille dépasse
+    marque(a, cx, yb-11, 'foret', b)
+    for s_ in (-1, 1):      # les bras : la traverse, la manche en loques, la paille au bout
+        u = (X-cx)*s_; z = (u > 8) & (u < 24) & (np.abs(Y-y0+38) <= 1); mets(a, z, FONCE, np.where(Y < y0-38, 4, 2)); z = (u > 17) & (u < 23) & (np.abs(Y-y0+38-((u*7) % 3-1)) <= 2.6-(u-18)*.3); mets(a, z, PAILLE_, np.where((X*5+Y*3) % 7 < 3, 2, np.where((X+Y*2) % 5 < 2, 0, 1)))
+        z = (u > 6) & (u < 19) & (Y >= y0-41+(u > 14)) & (Y <= y0-34+np.array([0, 1, -1, 1, 0, 2, -1])[X % 7]); mets(a, z, TU, np.where(Y < y0-39, 3, 2)+(s_ > 0)-(Y > y0-36))
+    rangs(11, 16, y0-41, 0); z = (np.abs(X-cx) <= 8+(Y-y0+36)*.6) & (Y >= y0-37) & (Y <= y0-34) & (a[..., :3].sum(-1) == 0); a[z, :3] = rgb(TU)[np.where(X > cx+4, 3, 2)][z]; rangs(0, 11, y0-52); sol(a, ell(a, cx-4, y0, 13, 4)); return fini(a, cx, y0)
+TOUS = dict(barrique=barrique, tronc=tronc, wagonnet=wagonnet, ruine=ruine, barque=barque, cloche=cloche, epouvantail=epouvantail)
+NOMS = dict(barrique=('la barrique échouée', 'sable'), tronc=('le tronc creux', 'bois'), wagonnet=('le wagonnet oublié', 'mont'), ruine=('la brique qui bouge', 'herbe'), barque=('la barque retournée', 'herbe'), cloche=('la cloche tombée', 'herbe'), epouvantail=('le gros épouvantail', 'champ'))
 def essai(out, noms, Z=5, L=100, H=92):
     """la planche : ce qu'on remarque en passant, ce qu'on y trouve, ce qu'il en reste"""
     n_ = len(noms); o = Image.new('RGBA', (L*3, (H+4)*n_-4), (0, 0, 0, 255)); T = []

@@ -80,7 +80,8 @@ class Coin(Lieu):
         mer = ~C.terre[s.nat]; dur_ = C.net(PL.ILOT, *[q[5] for q in PL.ETAGES if q[4] and q[2] > 0]); dur_ = PL.elargi(dur_ | C.net(PL.COIN_HAUT, lis=False), 8); mer = np.where(dur_, ~C.terre, mer); loin = np.array(Image.fromarray((C.terre*255).astype(np.uint8)).resize((s.w//8, s.h//8)).filter(ImageFilter.GaussianBlur(.3*U/8)).resize((s.w, s.h), Image.BILINEAR))/255.; bord = (loin+.05*n < .9) & (C.niv < 1) & ~C.net(PL.ILOT) & ~passe(C.doux(*[q[5] for q in PL.ETAGES if q[4] and q[2] > 0], r=.4), .5, .3); S[bord | passe(C.doux(*[p for _, p in PL.PLAGES], r=.4), .5, .25) & (C.niv < 1)] = c['sable']
         s.poudre = C.net(PL.CARRIERE); s.perd = s.effile(); ch_, rt_ = C.route[1][s.nat] & ~s.perd, C.route[2] | C.route[3]; ch_ |= ~PL.elargi(~PL.elargi(ch_ | rt_, 4), 4) & PL.elargi(ch_, 6) & ~rt_ & ~C.riv & ~C.lac; S[ch_] = c['chemin']; S[rt_] = c['route']; X_, Y_ = np.meshgrid(np.arange(s.w), np.arange(s.h)); s.dalles = np.zeros((s.h, s.w), bool); s.cours = s.dalles.copy(); s.belles = []
         for nom_, a, b, e, d in PL.PLACES:
-            (x0, y0), (x1, y1) = s.P(a, b), s.P(e, d); dx, dy = np.minimum(X_-x0, x1-X_), np.minimum(Y_-y0, y1-Y_); rr = min(PC_.RAYON if nom_ in PL.COEURS else 70, (x1-x0)/2-1, (y1-y0)/2-1); f = np.minimum(np.minimum(dx, dy), np.where((dx < rr) & (dy < rr), rr-np.hypot(rr-dx, rr-dy), 1e3)); s.dalles |= f > 0; s.cours |= f > -30
+            (x0, y0), (x1, y1) = s.P(a, b), s.P(e, d); dx, dy = np.minimum(X_-x0, x1-X_), np.minimum(Y_-y0, y1-Y_); rr = min(PC_.RAYON if nom_ in PL.COEURS else 70, (x1-x0)/2-1, (y1-y0)/2-1); f = PC_.marge(PL.COEURS.get(nom_, (0, 0, ''))[2], dx, dy, rr); s.dalles |= f > 0; s.cours |= f > -30
+            if nom_ in PL.COEURS: s.cours |= (dx > -34) & (Y_ > y0-140) & (Y_ < y0+9)      # le toit des étals du fond monte au-dessus de la place : pas d'arbre derrière
             if nom_ in PL.COEURS and (f > 0).any(): X0, Y0, ou_ = PL.COEURS[nom_][:3]; s.belles.append((f > 0, *s.P(X0, Y0), ou_, (x0, y0, x1, y1)))
         s.dalles |= s.abord & ~(C.lac|C.riv); q_ = PL.elargi(s.dalles, 34); s.dalles |= ~PL.elargi(~q_, 34) & (C.route[2]|C.route[3]) & ~(C.lac|C.riv); S[s.dalles] = c['route']; S[s.coins(s.dalles)] = c['route']
         big = np.array(Image.fromarray(((C.lac|C.riv)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(15))) > 127; eau = big[s.nat] & False | C.lac | C.riv | (C.filet | C.riv & PL.elargi(C.mare, 16))[s.nat] & ~(C.filet & (C.route[2]|C.route[3])); eau &= ~(PL.elargi(C.filet, 9) & (C.route[2]|C.route[3]) & ~C.riv & ~C.lac); eau |= ~PL.elargi(~PL.elargi(eau, 12), 12) & PL.elargi(C.filet, 34) & PL.elargi(C.riv, 34) & C.terre & ~(C.route[2]|C.route[3]); S[eau] = c['eau']; S[(C.filet & PL.elargi(C.route[1], 3))[s.nat]] = c['gue']; S[mer | C.riv & (loin < .97) & (loin+.22*n < .82)] = c['mer']; s.mole_ = (C.mole & (s.seuil_ < 0)) | PL.elargi(C.mole & ~C.cote, 26) & (S == c['sable']) & ~PL.elargi(C.cote, 24) & ~C.net(PL.COIN_HAUT, lis=False); S[s.mole_] = c['pave']; [C.route[q].__iand__(~s.mole_) for q in (1, 2, 3)]; s.S = S; s.im = np.array(SO.habille(S, s.gx, s.gy)); s.eau = np.isin(S, (c['eau'], c['mer'], c['gue']))
@@ -193,10 +194,11 @@ class Coin(Lieu):
             for k in range(2, l, 2): o |= PL.glisse(H, int(k*.4), -k)
             o = lisse(o, 2) & ~H & C.terre & (C.niv < n if h > 0 else Q) & ~PL.elargi(C.mont, 30); s.fonce(o, .7)
     def masse(s, x0, y0, x1, y1): from masse import Masse; return Masse(max(0, x0), max(0, y0), min(s.w, x1), min(s.h, y1))
-    def pose(s, m):
+    def pose(s, m, plancher=None):
         """une maçonnerie dans le paysage : son ombre au sol, puis elle, tranche par tranche, à sa profondeur : on passe devant, derrière, et sous une porte"""
         if m.w < 4 or m.h < 4 or not any(l[0].any() for l in m.L): return
         im, prof, sol = m.rend(); f = np.zeros((s.h, s.w), bool); f[m.y:m.y+m.h, m.x:m.x+m.w] = sol; s.fonce(f, .62); a = np.array(im); k = np.where(a[..., 3] > 0, prof.astype(int)//6, -1)
+        if plancher is not None: t = a.copy(); z = (a[..., 3] > 0) & (prof.astype(int)-np.mgrid[:m.h, :m.w][0]-m.y*0 == plancher); t[~z] = 0; k[z] = -1; t = Image.fromarray(t); s.mets(-880, lambda I, t=t, q=(m.x, m.y): I.alpha_composite(t, q))      # un ponton est un sol : il ne passe jamais devant ce qui se tient dessus
         for b in np.unique(k[k >= 0]):
             ys, xs = np.nonzero(k == b); y0, y1, x0, x1 = ys.min(), ys.max()+1, xs.min(), xs.max()+1; t = a[y0:y1, x0:x1].copy(); t[k[y0:y1, x0:x1] != b] = 0; t = Image.fromarray(t); s.mets(b*6+5, lambda I, t=t, q=(m.x+int(x0), m.y+int(y0)): I.alpha_composite(t, q))
     def remparts(s):
@@ -322,7 +324,7 @@ class Coin(Lieu):
         import dehors as DH
         for nom, q in PL.COEURS.items():      # une place dessinée a ses étals et ses meubles à elle
             x, y = map(round, s.P(*q[:2]))
-            if -520 < x < s.w+520 and -560 < y < s.h+620: [s.mets(y+p, lambda I, f=f, x=x, y=y: f(I, x, y)) for p, f in PC_.garnie(nom)]
+            if -520 < x < s.w+520 and -560 < y < s.h+620: [s.mets(y+p if p > -800 else p, lambda I, f=f, x=x, y=y: f(I, x, y)) for p, f in PC_.garnie(nom)]      # sous -800 : à plat, sur le sol
         for sorte, X, Y in PL.OBJETS:
             if sorte not in ('puits', 'etal', 'reverbere', 'epave') or X > 99 and 57 < Y < 66: continue      # la place forte des plaines se dessine à part
             x, y = map(round, s.P(X, Y))
@@ -451,7 +453,7 @@ class Coin(Lieu):
         R = []
         for a, b, c, d, r in PL.QUAIS: (x0, y0), (x1, y1) = s.P(min(a, c)-r, min(b, d)-r), s.P(max(a, c)+r, max(b, d)+r); R.append((x0, y0, x1, y1))
         R = [q for q in R if q[2] > 0 and q[0] < s.w and q[3] > 0 and q[1] < s.h]
-        if R: m = s.masse(min(q[0] for q in R)-60, min(q[1] for q in R)-60, max(q[2] for q in R)+60, max(q[3] for q in R)+60); P = PO.ponton(m, R); s.pose(m)
+        if R: m = s.masse(min(q[0] for q in R)-60, min(q[1] for q in R)-60, max(q[2] for q in R)+60, max(q[3] for q in R)+60); P = PO.ponton(m, R, s.dalles[m.y:m.y+m.h, m.x:m.x+m.w]); s.pose(m, 11)
         for k, (x, y, sens) in enumerate(PL.BARQUES):
             X, Y = s.P(x, y); ux, uy = PL.CAP[sens]
             if not (-80 < X < s.w+80 and -80 < Y < s.h+80): continue

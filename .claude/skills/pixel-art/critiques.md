@@ -129,6 +129,9 @@ Toujours commencer par la colonne de gauche.
 - **Une place n'est pas un bout de route** (« au lieu d'être juste une route tier 3 classique », 28/12) : son sol a son dessin (`place.pose`), sa pièce au milieu, et ce qui s'y ressemble est mélangé et tourné dans plusieurs sens.
 - **Une place se voit devant celui qui la tient** (28/12) : sa couture sur le comptoir, à lui ; les objets et la décoration vont entre les places, jamais devant quelqu'un.
 - **La marque d'un bandit n'est pas un blason** (« beaucoup moins majestueux et noble que ce qu'ont les royaumes ») : griffonnée à la craie, de travers, sans or ni tête d'animal (`marques.py`).
+- **Une statue est posée, pas collée** (« le renard n'est pas posé dessus ») : le dessus du socle se voit tout autour des pattes, avec l'ombre de la bête. **Une pierre taillée n'est pas un cube** (« un peu trop uni ») : une base, un fût cannelé, une corniche (`fontaines.py`). Rien derrière une tête qui ressemble à un chapeau.
+- **Le sol d'une place se dessine avec des motifs entiers** : un losange, un sommet, une écaille ne se coupent jamais au bout ; on règle leur largeur sur la longueur (`place.py`).
+- **Un ponton est un sol** : il passe sous tout ce qui est posé dessus, et n'a pas de pieu contre un quai de pierre.
 
 ### L'idée, l'ambition ●●
 « ça manque de grandiose », « pas assez grandiose et ça manque de personnalité » · « chaque bâtiment spécial, ça devrait être l'occasion de faire un truc différent » · « trop convenu » · « trop ligne droite » · « trop simple par rapport à la carrière » · « pas assez stylé » (poule d'or)

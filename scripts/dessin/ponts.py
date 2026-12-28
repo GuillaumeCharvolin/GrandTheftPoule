@@ -84,7 +84,7 @@ def pont(m, nom, x, y, ux, uy, L, hw, eau):
                 hh = 104; m.ajoute(r <= 6, 0, 12, uni(FONCE, 1, 3), 20, np.clip(dx/5, -1, 1)); m.ajoute(r <= 4.4, 0, hh, uni(CHENE, 2, 4), 21, np.clip(dx/3, -1, 1))
                 sphere(m, dx, dy, hh+4, 6.6, OR, 25); drapeau(m, bx, by, hh-34, A['pays'], g=93)      # le pavillon du royaume, à chaque coin
     return feux
-def ponton(m, rects):
+def ponton(m, rects, quai=None):
     """des planches sur des pieux : [(x0, y0, x1, y1)] en pixels ; les planches vont en travers, la plus longue dimension est le sens de la marche"""
     fait = np.zeros(m.X.shape, bool); pieux = []
     for i, (x0, y0, x1, y1) in enumerate(rects):
@@ -93,6 +93,7 @@ def ponton(m, rects):
         for k in range(n+1):
             for c in (-1, 1):
                 u, v = min(L-7, max(7, k*L/n)), c*(hw+1); X, Y = (x0+u, (y0+y1)/2+v) if long else ((x0+x1)/2+v, y0+u)
+                if quai is not None and not long and c > 0 and quai[int(min(m.h-1, max(0, Y-m.y))), int(min(m.w-1, max(0, X+8-m.x)))]: continue      # contre un quai de pierre : pas de pieu
                 if not any(j != i and a-9 < X < e+9 and b-9 < Y < f+9 for j, (a, b, e, f) in enumerate(rects)): X, Y = round(X), round(Y); e_ = np.hypot(m.X-X, m.Y-Y); p_ = e_ < d; d, DX, DY = np.where(p_, e_, d), np.where(p_, m.X-X, DX), np.where(p_, m.Y-Y, DY); pieux.append((X, Y))
         m.ajoute(d <= 6, 0, 24, planches(FONCE, DX*3, DY, 9, debout=True), 5+i % 2); m.ajoute((d <= 7.6) & (d > 4), 12, 17, uni(gam('4a3820 7a6034 b09054 d8bc80 f0dcac'), 2, 3), 9); fait |= M
     return pieux

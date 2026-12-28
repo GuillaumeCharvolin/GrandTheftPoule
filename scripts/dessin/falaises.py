@@ -232,7 +232,7 @@ def flanc(s, q, mat, P):
     """de côté, on voit le mur qui porte la montée : un triangle de pierres, de plus en plus bas"""
     x0, y0, x1, y1, k = q['rect']; H = q['h']*U; a, b = max(0, int(x0)), min(s.w, int(x1)); c, d = max(0, int(y1)-1), min(s.h, int(y1+H)+2)
     if b <= a or d <= c: return
-    f = np.s_[c:d, a:b]; X = np.arange(a, b)[None, :]; Y = np.arange(c, d)[:, None]-y1; u = (X-x0)/(x1-x0); u = u if k == 'e' else 1-u; L = H*np.clip(1-u, 0, 1); F = np.broadcast_to((Y >= 0) & (Y < L), (d-c, b-a)).copy(); from masse import rangs_; z = L-Y
+    f = np.s_[c:d, a:b]; X = np.arange(a, b)[None, :]; Y = np.arange(c, d)[:, None]-y1; u = (X-x0)/(x1-x0); u = u if k == 'e' else 1-u; L = H*np.clip(1-u, 0, 1); F = np.broadcast_to((Y >= 0) & (Y < L), (d-c, b-a)).copy(); from masse import rangs_; z = np.broadcast_to(np.ceil(H)-Y, F.shape)      # des rangs à plat, comme tous les murs : seul le pied monte avec le sol (jamais des pierres penchées)
     if not F.any(): return
     ton = dallage(F, rangs_(np.broadcast_to(X+s.gx+3000., F.shape), np.broadcast_to(z+0., F.shape), 11, 21, 9), np.full(F.shape, 1.7), (.2, .88)); met(s, f, F, P, ton); o = F & (Y < 3); s.im[f][np.broadcast_to(o, F.shape), :3] = 0; o = F & (Y >= 3) & (Y < 7); s.im[f][o, :3] = (s.im[f][o, :3]*.62).astype(np.uint8); s.face[f] |= F; contour(s, f, F, np.zeros_like(F))
 # ─── les cascades ───

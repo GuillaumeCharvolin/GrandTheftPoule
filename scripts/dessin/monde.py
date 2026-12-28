@@ -67,7 +67,7 @@ class Coin(Lieu):
         S[passe(PL.bruit(C.X, C.Y, 2.6, 92), .8, .1)] = c['prairie']; bois = np.max([C.doux(p, r=1.1) for _, _, p in PL.FORETS], 0); S[passe(bois, .46, .3)] = c['bois']; S[passe(C.doux(PL.FORETS[3][2], r=.9), .6, .3)] = c['noire']
         S[passe(C.doux(PL.MARAIS, r=.7), .5, .3)] = c['marais']; haut = passe(C.doux(PL.MONT, r=.8), .42, .3); pres = passe(C.doux(*PL.PRES, *PL.VALLONS, PL.PATURE, PL.VILLE, r=.5), .5, .3); S[haut] = c['mont']; S[haut & pres] = c['alpage']; S[passe(C.doux(PL.VILLE, r=.8), .8, .25)] = c['prairie']
         S[passe(C.doux(PL.CARRIERE, r=.3), .5, .2)] = c['poussiere']; S[C.net(*PL.CHAMPS)[s.peu]] = c['champ']
-        mer = ~C.terre[s.nat]; loin = np.array(Image.fromarray((C.terre*255).astype(np.uint8)).resize((s.w//8, s.h//8)).filter(ImageFilter.GaussianBlur(.3*U/8)).resize((s.w, s.h), Image.BILINEAR))/255.; bord = (loin+.05*n < .9) & (C.niv < 1) & ~C.net(PL.ILOT); S[bord | passe(C.doux(*[p for _, p in PL.PLAGES], r=.4), .5, .25)] = c['sable']
+        mer = ~C.terre[s.nat]; loin = np.array(Image.fromarray((C.terre*255).astype(np.uint8)).resize((s.w//8, s.h//8)).filter(ImageFilter.GaussianBlur(.3*U/8)).resize((s.w, s.h), Image.BILINEAR))/255.; bord = (loin+.05*n < .9) & (C.niv < 1) & ~C.net(PL.ILOT) & ~passe(C.doux(next(q[5] for q in PL.ETAGES if q[0] == 'la tête du pont'), r=.4), .5, .3); S[bord | passe(C.doux(*[p for _, p in PL.PLAGES], r=.4), .5, .25)] = c['sable']
         s.perd = s.effile(); S[C.route[1][s.nat] & ~s.perd] = c['chemin']; S[C.route[2] | C.route[3]] = c['route']; X_, Y_ = np.meshgrid(np.arange(s.w), np.arange(s.h)); s.dalles = np.zeros((s.h, s.w), bool); s.cours = s.dalles.copy(); R_a = 70
         for _, a, b, e, d in PL.PLACES:
             (x0, y0), (x1, y1) = s.P(a, b), s.P(e, d); dx, dy = np.minimum(X_-x0, x1-X_), np.minimum(Y_-y0, y1-Y_); rr = min(R_a, (x1-x0)/2-1, (y1-y0)/2-1); f = np.minimum(np.minimum(dx, dy), np.where((dx < rr) & (dy < rr), rr-np.hypot(rr-dx, rr-dy), 1e3)); s.dalles |= f > 0; s.cours |= f > -30
@@ -172,6 +172,8 @@ class Coin(Lieu):
         for x, y, l, p, k, nom in PL.PONTS:
             X, Y = s.P(x, y)
             if not (-400 < X < s.w+400 and -400 < Y < s.h+400): continue
+            if k == 't':      # de trois quarts : le bois et sa culée, aux mesures de la porte (`pontlevis.py`)
+                (ux, uy), c = PL.BIAIS, PL.CULEE; pl = s.C.net(PL.tablier(x, y, l, p), c, lis=False); s.tab |= pl; s.abord |= pl; s.lesponts.append((nom, k, *s.P(*PL.ROI), ux, uy, 0, 0)); continue
             ux, uy = {'h': (1, 0), 'p': (1, 0), 'v': (0, 1), 'd': (.8, .6), 'a': (.87, -.5)}[k]
             if k in 'dap':      # le sens de la route qui y passe
                 L = min((PL.echantillon(PL.lisse(q), .05) for _, _, q in PL.R), key=lambda L: min(math.dist((x, y), a) for a in L)); i = min(range(len(L)), key=lambda i: math.dist((x, y), L[i])); a, b = L[max(0, i-9)], L[min(len(L)-1, i+9)]; d = math.dist(a, b); ux, uy = (b[0]-a[0])/d, (b[1]-a[1])/d
@@ -185,6 +187,7 @@ class Coin(Lieu):
     def met_ponts(s):
         import ponts as PO
         for nom, k, X, Y, ux, uy, long, hw in s.lesponts:
+            if k == 't': import pontlevis as LE; LE.pose(s, X, Y); continue
             m = s.masse(X-abs(ux)*long/2-abs(uy)*hw-90, Y-abs(uy)*long/2-abs(ux)*hw-190, X+abs(ux)*long/2+abs(uy)*hw+90, Y+abs(uy)*long/2+abs(ux)*hw+60)
             if m.w > 9 and m.h > 9: [s.mets(b+7, lambda I, q=q, a=a, b=b, z=z: K_.pose(I, q, a, b-z)) for q, a, b, z in PO.pont(m, nom, X, Y, ux, uy, long, hw, s.eau)]; s.pose(m)
     # ─── ce qui pousse ───
@@ -303,6 +306,7 @@ class Coin(Lieu):
         """quelqu'un ; sur un pont, ses pieds sont sur le tablier"""
         import ponts as PO
         for nom, k, X, Y, ux, uy, L, hw in s.lesponts:
+            if k == 't': continue      # à plat
             t = ((x-X)*ux+(y-Y)*uy)/(L/2)
             if abs(t) <= 1 and abs(-(x-X)*uy+(y-Y)*ux) <= hw: z = round(PO.hauteur(nom, t)); return s.mets(y+5, lambda I: pose_(I, x, y-z, Q(id_), vue, pas))
         if 0 <= x < s.w and 0 <= y < s.h and s.C.quai[int(y), int(x)]: return s.mets(y+60, lambda I: pose_(I, x, y-11, Q(id_), vue, pas))

@@ -5,7 +5,7 @@ Rien de tout cela n'est encore dans le jeu. Tout est dessiné par `scripts/dessi
 | Dossier | Dedans | État |
 |---|---|---|
 | **`reserve/`** | **les pièces acceptées, par sorte et numérotées** : portes, muraille, escaliers, roche, arbres, sols, eau, dehors, bâtiments, meubles, emblèmes, gens | on part d'elles pour toute nouveauté |
-| `kit/` | les planches de pièces en cours : la muraille, la falaise, les escaliers, la porte de trois quarts ; `ile-porte-*.png` : les portes à leur place sur l'île | acceptées le 27/12 |
+| `kit/` | les planches de pièces en cours : la muraille, la falaise, les escaliers, la porte de trois quarts ; `ile-porte-*.png` : les portes à leur place sur l'île ; `ile-place-forte.png` : toute l'enceinte des plaines et son pont-levis | acceptées le 27/12 |
 | `plan/` | le plan de la nouvelle île et ses détails | validé |
 | `pieces/` | des coins de l'île à taille réelle : routes, ponts, pontons, parois | routes, barques, pont du port, montagne : validés ; murs et parois : à refaire avec le kit |
 | `batiments/` | les ateliers, tavernes, maisons, palais (dedans) et les façades (dehors) | ateliers validés ; façades : pas assez grandioses, à reprendre une par une |

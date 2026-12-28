@@ -119,8 +119,13 @@ def plaines(out):
     P = lambda f, *k: (lambda: f(*k))
     scene((91.4, 58.2, 95.9, 62.7), [('puits', 93.75, 61.1), ('reverbere', 92.3, 62.35), ('reverbere', 95.1, 61.6)], [('perrine_troquet', 200, 196, 'S'), ('ysengrin_bonmarche', 372, 566, 'S'), ('mahiet_bourse', 262, 300, 'NO'), ('mordrec_sombrelame', 214, 262, 'N'), ('fulk_ronce', 420, 628, 'NO'), ('odilon_fourre', 440, 360, 'E')],
         [(P(stand, 'plaines', 'ouvert'), 200, 218), (P(stand, 'plaines', 'ferme'), 430, 218), (P(stand, 'plaines', 'libre'), 200, 520), (P(natte, 'montagnes'), 372, 610), (P(tas, 0), 312, 212), (P(tas, 1), 540, 222), (P(mat, 'plaines'), 590, 330), (P(mat, 'plaines'), 118, 330)], out)
+def melange(out):
+    """l'idée du 28/12 au soir (« une étale genre bleu au royaume des plaines ») : l'armature est à la place, la toile est au marchand et porte les couleurs de chez lui"""
+    P = lambda f, *k: (lambda: f(*k))
+    scene((91.4, 58.2, 95.9, 62.7), [('puits', 93.55, 60.7), ('reverbere', 92.3, 62.35), ('reverbere', 95.1, 60.7)], [('perrine_troquet', 200, 196, 'S'), ('alan_comptoir', 430, 196, 'S'), ('mahiet_bourse', 476, 508, 'S'), ('mordrec_sombrelame', 214, 262, 'N'), ('fulk_ronce', 440, 268, 'N'), ('odilon_fourre', 300, 440, 'O'), ('agnes_rudebrise', 500, 578, 'NO')],
+        [(P(stand, 'plaines'), 200, 218), (P(stand, 'port'), 430, 218), (P(stand, 'plaines', 'libre'), 200, 520), (P(stand, 'montagnes'), 476, 530), (P(tas, 0), 312, 212), (P(tas, 1), 540, 222), (P(tas, 0), 592, 526), (P(mat, 'plaines'), 590, 330), (P(mat, 'plaines'), 118, 330)], out)
 def guilde(out):
     P = lambda f, *k: (lambda: f(*k)); q = []
     for x in (220, 470): q += [(lambda I, x=x: DH.dans(I, comptoir('fond'), x+140, 420), x, 240), (P(comptoir, 'devant'), x, 280)]
     scene((51, 55.6, 55.8, 58.8), [], [('ysengrin_bonmarche', 220, 246, 'S'), ('pacome_batier', 470, 246, 'S'), ('alan_comptoir', 250, 330, 'N'), ('rosalie_ablette', 420, 390, 'NE')], q+[(P(tas, 0), 348, 272), (P(tas, 1), 580, 280), (P(mat, 'guilde'), 640, 330), (P(mat, 'guilde'), 104, 330)], out)
-if __name__ == '__main__': (guilde if 'guilde' in sys.argv else plaines)(sys.argv[1])
+if __name__ == '__main__': (guilde if 'guilde' in sys.argv else melange if 'melange' in sys.argv else plaines)(sys.argv[1])

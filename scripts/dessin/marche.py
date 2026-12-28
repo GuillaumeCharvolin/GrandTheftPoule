@@ -23,8 +23,25 @@ def tenture(l, h, pays, g=0):
         a0, a1 = .04+.1*(i*3 % 4), 1.05-.12*(i*2 % 3); g_ = np.clip(np.minimum(v-a0, a1-v)*7, 0, 1); k[f & (d < g_*(2.2+2*v))] = 1
     o[:] = rgb(LIN)[k]; y1 = h-11 if g else 23; b = (y >= y1) & (y < y1+4); o[b] = rgb(T)[np.clip(k, 1, 3)][b]; b = (y == y1-1) | (y == y1+4); o[b] = rgb(A_)[np.clip(k-1, 1, 2)][b]; return o
 @functools.lru_cache(None)
+def tete_couchee(pays, sens, ech=1.):
+    """la tête du camp couchée sur une toile vue de trois quarts (R, 28/12 : « les sigles, tu dois les tourner de 3/4 aussi ») : le long du comptoir, deux pixels de côté pour un vers le haut ; dans l'autre sens, la diagonale des rayures. On la grossit d'abord huit fois en gardant ses angles nets, puis chaque pixel prend la couleur la plus présente sous lui"""
+    o = vide(80, 80); sigle(o, 40, 20, 'guilde' if pays == 'hors' else pays); q = np.argwhere(o[..., 3] == 255); (h0, w0), (h1, w1) = q.min(0), q.max(0); o = o[h0-1:h1+2, w0-1:w1+2]; T = sorted({tuple(int(k) for k in c) for c in o[o[..., 3] == 255]}, key=sum); n = np.zeros(o.shape[:2], int)
+    for k, c in enumerate(T): n[(o == c).all(-1)] = k+1
+    for _ in range(3):      # « Scale2x » : les escaliers d'un pixel deviennent des pentes
+        p = np.pad(n, 1, mode='edge'); A, B, C, D, E = p[:-2, 1:-1], p[1:-1, 2:], p[1:-1, :-2], p[2:, 1:-1], n; g = np.zeros((n.shape[0]*2, n.shape[1]*2), int)
+        g[::2, ::2] = np.where((C == A) & (C != D) & (A != B), A, E); g[::2, 1::2] = np.where((A == B) & (A != C) & (B != D), B, E); g[1::2, ::2] = np.where((D == C) & (D != B) & (C != A), C, E); g[1::2, 1::2] = np.where((B == D) & (B != A) & (D != C), D, E); n = g
+    H, W = n.shape; R = 30; r = np.zeros((2*R, 2*R, 4), np.uint8); s = (np.arange(6)+.5)/6-.5
+    for y in range(-R, R):
+        for x in range(-R, R):
+            dx, dy = np.meshgrid(x*sens+s, y+s); h = (dx-dy)/1.5; v = dx-h; j, i = np.floor(H/2+v*8/ech).astype(int), np.floor(W/2+h*sens*8/ech).astype(int); d = (j >= 0) & (j < H) & (i >= 0) & (i < W); c = np.bincount(n[j[d], i[d]], minlength=len(T)+1); c[0] += (~d).sum()
+            if c[0] <= 18: c[0] = 0; c = c*np.array([0]+[1.35 if sum(t[:3]) < 200 else 1 for t in T]); r[y+R, x+R] = T[int(c.argmax())-1]
+    return r
+def tete34(a, cx, y1, W, TT, pays, sens):
+    """au milieu du pan uni"""
+    r = tete_couchee(pays, sens, {'plaines': 1.2, 'port': 1.2}.get(pays, 1.05)); t = TT*.45; u = W/2-t; x, y = math.floor(cx+sens*u)-30, math.floor(y1+4-u/2-1.5*t)-30; z = r[..., 3] == 255; a[y:y+60, x:x+60][z] = r[z]
+@functools.lru_cache(None)
 def etal34(tier=3, pays='plaines', sens=1, etat='ouvert', postes=(1, 1, 1), part='tout'):
-    """le même étal, de trois quarts (« peut être avec des étales de 3/4 ? »), aux mêmes trois tiers : redessiné sur la pente nette de `porte34.py`, deux pixels de côté pour un vers le haut. sens = 1 : il regarde le sud-est ; -1 : le sud-ouest (la forme retournée, le jour refait). Pas de tête brodée : sur une pente, elle aurait l'air de travers ; ses fanions et ses coutures disent le camp.
+    """le même étal, de trois quarts (« peut être avec des étales de 3/4 ? »), aux mêmes trois tiers : redessiné sur la pente nette de `porte34.py`, deux pixels de côté pour un vers le haut. sens = 1 : il regarde le sud-est ; -1 : le sud-ouest (la forme retournée, le jour refait). La tête du camp reste droite sur son pan (`tete34`).
     p : le long du comptoir ; b : vers le fond ; z : la hauteur. Le pied rendu est le coin du comptoir le plus près de nous. part : 'fond' (les poteaux derrière les marchands), 'devant', ou 'tout'"""
     a = vide(250, 250); cx, y0 = (76 if sens > 0 else 173), 226; Y, X = grille(a); U = (X-cx)*sens; L, D, ZC, ZF, TT = L34[tier][0], 33, 20, 82, 40; places = L34[tier][1]; T, A_ = PAYS[pays]['tissu'], PAYS[pays]['accent']
     kf, kb = (1.04, .82) if sens > 0 else (.97, 1.04)      # le jour vient de droite : sur le comptoir, ou sur le bout de l'étal
@@ -38,7 +55,7 @@ def etal34(tier=3, pays='plaines', sens=1, etat='ouvert', postes=(1, 1, 1), part
         """un poteau vu par l'angle : une face à l'ombre, une au jour"""
         u = U-(p-b); m = (np.abs(u) <= 3) & (Y <= y0-(p+b)//2+1-np.abs(u)//2) & (Y > y0-(p+b)//2-h); r = np.random.RandomState(p+b+7); fil = r.rand(13)[(Y//5+u) % 13] < .22; c = rgb(BOIS)[np.where(u*sens > 0, 3, 1)-(fil & (u*sens > 0))]*k; pose(m, c)
         if tier > 2 and k == 1:      # deux cercles de fer
-            for z in (13, h-22): f = (np.abs(u) <= 4) & (np.abs(Y-(y0-(p+b)//2+1-np.abs(u)//2-z)) <= 1); pose(f, rgb(FER)[np.where(u*sens > 0, 4, 2)])
+            z_ = y0-(p+b)//2+1-np.abs(u)//2-Y; f = (np.abs(u) <= 4) & (np.abs(z_-h+22) <= 1); pose(f, rgb(FER)[np.where(u*sens > 0, 4, 2)]); f = m & (z_ < 6); a[f, :3] = rgb(FER)[np.where(z_ == 5, 4, np.where(u*sens > 0, 3, 1))][f]; a[m & (z_ == 6), :3] = 0      # en bas, un sabot de fer
     if part != 'devant':
         if etat == 'ouvert': m, q, v = devant(4, L-4, 3, ZF+10, D); t = tenture(L-8, ZF+7, pays, 1); q = q-4 if sens > 0 else L-9-q; c = t[(ZF+9-v).clip(0, ZF+6), q.clip(0, L-9)]*(1 if sens > 0 else .95); c[v > ZF-14] *= .88; pose(m, c)      # la tenture du fond, la même que de face
         [poteau(p, D, ZF+16, .84) for p in (3, L-3)]
@@ -57,9 +74,9 @@ def etal34(tier=3, pays='plaines', sens=1, etat='ouvert', postes=(1, 1, 1), part
         m, q, b = dessus(-1, L+1, -2, 10, z+4); n, q1, v1 = devant(-1, L+1, z, z+4, -2); e, q2, v2 = bout(-2, 10, z, z+4, -1); tout = m | n | e; c = np.zeros(m.shape+(3,)); P = rgb(PLANCHE); fil = (q*7//5+b*31) % 23 < 5
         c[m] = P[np.where(b < 4, 3, 2)-(fil & (b % 3 == 1))][m]; c[m & (b == 4)] = P[0]; c[m & (b == -2)] = P[4]; c[n] = P[np.where(v1 >= z+3, 3, 1)][n]; c[e & ~n] = P[np.where(v2 >= z+3, 2, 1)][e & ~n]*(kb+.1); pose(tout, c)
         for w_ in (8, L-10): f = m & (np.abs(q-w_) <= 1) & (b == 2); a[f, :3] = rgb(FER)[4]
-    def pied():      # le pied de pierre, un peu en avant du comptoir
-        C = np.array([q[:3] for q in BR.cinq(pays)[1]], float); m, q, v = devant(-3, L+8, 0, 7, -3); n, q1, v1 = bout(-3, 11, 0, 7, -2); e = dessus(-3, L+8, -3, 0, 7)[0] | dessus(L-2, L+8, -3, 11, 7)[0]; c = np.zeros(m.shape+(3,)); nb = np.floor((q+40)/19+.3*np.sin(np.floor((q+40)/19)*9)).astype(int)
-        c[m] = (C[np.where(v >= 6, 4, np.where(v < 2, 1, 2+(nb*7 % 3 == 0)))]*(1 if sens > 0 else .9))[m]; c[m & (np.roll(nb, sens, 1) != nb)] = C[0]*.6; tout = m | n | e; tout |= np.roll(tout, 1, 0) & np.roll(tout, -1, 0); e = tout & ~m & ~n; c[n & ~m] = (C[np.where(v1 >= 6, 3, np.where(v1 < 2, 1, 2))]*(.84 if sens > 0 else 1.04))[n & ~m]; c[e] = C[4]; pose(tout, c)
+    def pied():      # le socle de pierre : à fleur du comptoir, d'un poteau à l'autre, il ne dépasse nulle part (R, 28/12 : « la pierre blanche va trop loin »)
+        C = np.array([q[:3] for q in BR.cinq(pays)[1]], float); m, q, v = devant(0, L, 0, 7); n, q1, v1 = bout(0, 10, 0, 7); c = np.zeros(m.shape+(3,)); nb = (q+7)//19
+        c[m] = (C[np.where(v >= 6, 4, np.where(v < 2, 1, 2+(nb*7 % 3 == 0)))]*(1 if sens > 0 else .9))[m]; c[m & ((q+7) % 19 == 0) & (v < 6)] = C[0]*.6; c[n] = (C[np.where(v1 >= 6, 3, np.where(v1 < 2, 1, 2))]*(.84 if sens > 0 else 1.04))[n]; pose(m | n, c)
     if etat == 'ferme':      # une housse liée sur le comptoir ; l'armature ; la toile roulée sur la perche du faîte
         m, q, b = dessus(-1, L+1, -2, 10, ZC+5); n, q1, v1 = devant(-1, L+1, ZC-8, ZC+5, -2); e, q2, v2 = bout(-2, 10, ZC-7, ZC+5, -1); creux = np.round(1.5*np.sin(q1*.22)+.8*np.sin(q1*.6)); n &= v1 >= ZC-6+creux; c = np.zeros(m.shape+(3,)); R = rgb(T)
         c[m] = R[np.where(b < 0, 4, np.where(b > 7, 2, 3))][m]; c[n] = R[np.where((q1*3+v1) % 23 < 4, 0, 2 if sens > 0 else 1)][n]; c[n & (v1 < ZC-4+creux)] = rgb(A_)[2]; e &= ~n; c[e] = R[1 if sens > 0 else 2]; c[e & (v2 < ZC-5)] = rgb(A_)[2]; pose(m | n | e, c)
@@ -105,8 +122,10 @@ def etal34(tier=3, pays='plaines', sens=1, etat='ouvert', postes=(1, 1, 1), part
     # le bout de la toile, qui retombe sur le côté ; puis le feston, le long du comptoir
     ye = y0-ZF+4+U; d = Y-ye; cote = (U >= -TT) & (U < 0) & (d > 0) & (d <= 8+((U//6) % 2)); a[autour(cote) & ~cote] = (0, 0, 0, 255); mets(a, cote, T, np.where(d > 6, 1, 2), False); a[cote & (d >= 8), :3] = rgb(A_)[2]
     ph = U-4; h = ph+4-W/2; f = np.abs(h); bf = np.where(f <= c0, 0, 1+np.floor((f-c0)/l)).clip(0, 6).astype(int); uf = np.where(bf == 0, (h+c0)/(2*c0), np.where(h > 0, (f-c0)/l-(bf-1), bf-(f-c0)/l)); tr = np.abs(uf-.5)*np.where(bf == 0, 2*c0, l); d = Y-(y0-ZF-U//2+4); long = np.where(bf == 0, 15-np.floor(f*.55).astype(int), 9-np.where(tr > l/2-1.5, 3, np.where(tr > l/2-2.7, 1, 0)))
-    g = (U >= 0) & (U < W) & (d > 0) & (d <= long); F1 = bf % 2 == 0; k = 2; a[autour(g) & ~g] = (0, 0, 0, 255); mets(a, g & F1, T, np.where(d == 1, k-1, k), False); mets(a, g & ~F1, LAINE, np.where(d == 1, 0, k-(sens < 0)*0), False); mets(a, g & (d >= long-1), A_, np.where(d == long, 2, 3), False)
+    g = (U >= 0) & (U < W) & (d > 0) & (d <= long); F1 = bf % 2 == 0; k = 2; a[autour(g) & ~g & ~cote] = (0, 0, 0, 255); mets(a, g & F1, T, np.where(d == 1, k-1, k), False); mets(a, g & ~F1, LAINE, np.where(d == 1, 0, k-(sens < 0)*0), False); mets(a, g & (d >= long-1), A_, np.where(d == long, 2, 3), False)
     i2 = bf*np.sign(h).astype(int); a[g & (np.roll(i2, sens, 1) != i2) & (d > 1), :3] = 0; a[autour(m) & ~m & ~g & ~cote] = (0, 0, 0, 255); pose(m, col, False)
+    # la tête du camp, brodée sur le pan uni, comme de face (R, 28/12 : « sur les étals latéraux, il n'y a pas le sigle »)
+    tete34(a, cx, y0-ZF, W, TT, pays, sens)
     # la perche du faîte
     d = Y-(y0-ZF+4-U//2-np.ceil(1.5*TT)); n = (U >= -TT-3) & (U < W-TT+3) & (d > -4) & (d <= 0); c = rgb(BOIS)[np.where(d == -3, 4, np.where(d == 0, 1, 3))]; pose(n, c)
     if tier > 1:      # les mêmes flammes que de face, au bout du faîte
@@ -250,10 +269,23 @@ def etal(tier=1, pays='plaines', etat='ouvert', postes=(1, 1, 1), part='tout'):
         pignon(a, cx, h1, pays, ouvert=ouvert)
     sol(a, rect(a, cx-w-9, y0-6, cx+w-4, y0+3)); referme(a); return fini(a, cx, y0)
 DUR = {1: (35, (0,)), 2: (51, (-23, 23)), 3: (69, (-43, 0, 43))}
+def porte_coffre(a, x, bas):
+    """un coffre de fer pris dans le mur de tiroirs : un cadre rivé, une porte à deux barres, sa serrure de cuivre"""
+    Y, X = grille(a); m = rect(a, x-9, bas-22, x+9, bas); mets(a, m, FER, np.where((Y == bas-22) | (X == x+9), 4, np.where((Y == bas) | (X == x-9), 1, 2))); d = rect(a, x-7, bas-20, x+7, bas-2); mets(a, d, FER, np.where(Y < bas-18, 3, np.where(X > x+4, 3, 2)))
+    for y in (bas-16, bas-7): b = rect(a, x-7, y, x+7, y+1); a[b, :3] = rgb(FER)[np.where(Y == y, 4, 1)][b]
+    for u, v in ((-8, -21), (8, -21), (-8, -1), (8, -1)): a[bas+v, x+u, :3] = rgb(FER)[4]
+    lettres(a, x, bas-9, ('.kkk.', 'kEDCk', 'kDkCk', 'kCkBk', '.kkk.'), T_('BCDE', gam('5a2a10 8a4a1c c07c34 eab45c ffe6a4'), 1))
+def volet(a, cx, l, h0, h1):
+    """le volet d'un comptoir fermé : des planches couchées, deux barres de fer, un cadenas"""
+    Y, X = grille(a); y = h0; k = 0
+    while y < h1: e = min(7, h1-y); planche(a, cx-l+1, y, cx+l-1, y+e-1, g=k, ton=(2, 1, 2, 3, 1)[k % 5]); y += e+1; k += 1
+    o = rect(a, cx-l, h0, cx+l, h0+14); a[o, :3] = (a[o, :3]*.66).astype(int)
+    for s in (-1, 1): x = cx+s*(l-12); m = rect(a, x-1, h0+8, x+1, h1-1); mets(a, m, FER, np.where(X > x, 4, np.where(X < x, 1, 3)))
+    lettres(a, cx, h1-8, ('..kkk..', '.kDDDk.', '.kDkDk.', 'kkkkkkk', 'kEEDDCk', 'kEDkDCk', 'kEDkCCk', 'kDCCCBk', 'kkkkkkk'), T_('BCDE', gam('5a2a10 8a4a1c c07c34 eab45c ffe6a4'), 1))
 @functools.lru_cache(None)
-def comptoir(tier=1, part='tout', postes=(1, 1, 1)):
-    """l'étal de la guilde, en dur : un comptoir de brique, un toit de bardeaux, au fond un mur de petits tiroirs à boutons de cuivre. Tier 1 : des poteaux de bois, une place. Tier 2 : des piliers de brique, deux places, l'abeille sur le toit. Tier 3 : trois places, un pignon de brique et de bois où l'abeille trône, deux épis de cuivre au faîte. Le marchand se tient à (DUR[tier][1], -29)"""
-    w, places = DUR[tier]; a = vide(240, 230); cx, y0 = 120, 206; Y, X = grille(a); U = X-cx; B, C = BR.cinq('guilde'); T, A_ = PAYS['hors']['tissu'], PAYS['hors']['accent']; O = gam('5a2a10 8a4a1c c07c34 eab45c ffe6a4'); h = 80
+def comptoir(tier=1, pays='hors', etat='ouvert', postes=(1, 1, 1), part='tout'):
+    """le comptoir de la guilde, en dur, comme un guichet de banque : un pied de brique, un toit de bardeaux, au fond un mur de petits tiroirs à boutons de cuivre. La guilde le bâtit, le camp qui le tient l'habille : son auvent rayé, sa couture devant chaque place, ce qu'il pend entre deux, sa tête d'animal au pignon, ses flammes. Niveau 1 : des poteaux de bois, une place. Niveau 2 : des piliers de brique, deux places, un coffre de fer pris dans le mur. Niveau 3 : trois places, deux coffres, un pignon. Fermé : un volet de bois barré de fer. Le marchand se tient à (DUR[tier][1], -29)"""
+    w, places = DUR[tier]; a = vide(240, 230); cx, y0 = 120, 206; Y, X = grille(a); U = X-cx; B, C = BR.cinq('guilde'); camp = 'guilde' if pays == 'hors' else pays; T, A_ = PAYS[pays]['tissu'], PAYS[pays]['accent']; O = gam('5a2a10 8a4a1c c07c34 eab45c ffe6a4'); h = 80
     if part != 'devant':
         m = rect(a, cx-w+4, y0-h-6, cx+w-4, y0-24); mets(a, m, M.FONCE, 1); r = random.Random(5); y = y0-h-3
         for j in range(6):      # les tiroirs : jamais tout à fait les mêmes, un bouton ou deux
@@ -266,6 +298,7 @@ def comptoir(tier=1, part='tout', postes=(1, 1, 1)):
                 x += l+1
             y += 9
         o = m & (Y < y0-h+14); a[o, :3] = (a[o, :3]*.62).astype(int); o = m & (np.abs(U) > w-12); a[o, :3] = (a[o, :3]*.8).astype(int)      # l'ombre du toit
+        for u in {1: (), 2: (0,), 3: (-21, 21)}[tier]: porte_coffre(a, cx+u, y0-31)
         if part == 'fond': return fini(a, cx, y0)
     L = [pave(-w+6, w-6, -13, -1, 0, 7, C, 'maconne', h=7, l=17, g=(g := groupe()), dt=0), pave(-w+6, w-6, -13, -1.6, 7, 21, B, 'maconne', h=7, l=15, g=g, dt=1, graine=4), pave(-w+4, w-4, -9, 1, 21, 26, C, 'uni', g=groupe(), dt=1)]
     for s in (-1, 1):
@@ -273,13 +306,16 @@ def comptoir(tier=1, part='tout', postes=(1, 1, 1)):
         if tier > 1: L += [pave(x-6.5, x+6.5, -11, 1, 9, h-6, B, 'maconne', h=7, l=13, g=q, dt=1, graine=9+s), pave(x-8, x+8, -3, 2.6, h-6, h, C, 'uni', g=q, dt=1)]
     i, ox, oy = rends(L, 230, 190); colle(a, i, cx-ox, y0-oy)
     if tier == 1: [piece(a, CO.poteau(h-6, 10), cx+s*w, y0-8, True) for s in (-1, 1)]
+    if etat == 'ferme': volet(a, cx, w-(8 if tier > 1 else 6), y0-h+6, y0-28)
     i, ox, oy = rends(F.toit(-w-6, w+6, 34, h, 'hors', y=0, stade=2, p=.62, e=5, dx=4), 230, 200); colle(a, i, cx-ox, y0-oy)
     yb = y0-h+2; W = w-(9 if tier > 1 else 7); 
     f = np.abs(U) <= W; d = Y-yb; b_ = np.floor((U+W)/7.).astype(int); lg = 10-np.where(np.abs((U+W) % 7-3) > 2, 2, 0); g = f & (d >= 0) & (d <= lg); a[autour(g) & ~g & (d >= 0)] = (0, 0, 0, 255); pr = b_ % 2 == 0; mets(a, g & pr, T, np.where(d < 3, 1, 2), False); mets(a, g & ~pr, LAINE, np.where(d < 3, 1, 2), False); mets(a, g & (d >= lg-1), A_, np.where(d == lg, 2, 3), False)      # le lambrequin, tout le long
-    garnis(a, cx, y0-2, 'hors', tier, places, 2)
+    if etat == 'ouvert':
+        [couture(a, cx+u, y0-2, pays) for u in places]
+        for u, k in zip(entre(tier, 0), {1: (0, 2), 2: (0,), 3: (0, 1)}[tier]): accroche(a, cx+u, y0-2, pays) if tier > 1 else 0; lettres(a, cx+u, y0-29, (BALANCE, LIVRE, PLUME)[k], OUTILS()[k])
     for s in ((1,) if tier == 1 else (-1, 1)): pendue(a, cx+s*(w-(5 if tier == 1 else 7)), yb+13, -s)
     def medaille(y, r_=14.5):
-        z = np.hypot(U/r_, (Y-y)/r_) <= 1; mets(a, z, O, np.where(U*.5-(Y-y) > 3, 3, np.where(U*.5-(Y-y) > -6, 2, 1))); z2 = np.hypot(U/(r_-2.4), (Y-y)/(r_-2.4)) <= 1; mets(a, z2, T, np.where(U*.5-(Y-y) > 3, 2, 1)); sigle(a, cx, y-11, 'guilde')
+        z = np.hypot(U/r_, (Y-y)/r_) <= 1; mets(a, z, O, np.where(U*.5-(Y-y) > 3, 3, np.where(U*.5-(Y-y) > -6, 2, 1))); z2 = np.hypot(U/(r_-2.4), (Y-y)/(r_-2.4)) <= 1; mets(a, z2, T, np.where(U*.5-(Y-y) > 3, 2, 1)); sigle(a, cx, y-{'plaines': 7, 'port': 6, 'montagnes': 9}.get(camp, 11), camp)
     if tier == 2: medaille(y0-h-18)
     if tier == 3:      # le pignon : des briques entre deux chevrons, une corniche, l'abeille au milieu
         bas, g_ = y0-h+1, 40; ap = bas-round(g_*1.5); e = (Y-ap)/1.5; m = (np.abs(U) <= e) & (Y <= bas); o = (U < -e) & (U >= -e-7) & (Y <= bas-4) & (Y > ap+8) & (a[..., 3] == 255) & (a[..., :3].sum(-1) > 0); a[o, :3] = (a[o, :3]*.66).astype(int)
@@ -288,7 +324,7 @@ def comptoir(tier=1, part='tout', postes=(1, 1, 1)):
         for s in (-1, 1): q = s*U-(Y-ap)/1.5; f = (q > -5) & (q <= 1.2) & (Y >= ap+1) & (Y <= bas-4); mets(a, f, BOIS, np.where(q > -1, 4 if s > 0 else 3, np.where(q > -3.6, 3 if s > 0 else 2, 1)))
         lettres(a, cx, ap+1, ('...kk...', '..kEDk..', '..kDCk..', '...kk...', '..kEDk..', '.kEEDCk.', '.kEDDCk.', '..kDCk..', '.kEDDBk.', 'kkkkkkkk'), T_('BCDE', O, 1))
     if tier > 1:
-        yf = np.nonzero((a[:, cx+w-4, 3] == 255))[0][0]; [lettres(a, cx+s*(w-4), yf+2, ('..kk..', '.kEDk.', '.kDCk.', '..kk..', '.kEDk.', 'kEDDCk', '.kDCk.', 'kEDDBk'), T_('BCDE', O, 1)) for s in (-1, 1)]      # les épis de cuivre
+        yf = np.nonzero((a[:, cx+w-4, 3] == 255))[0][0]; [flamme(a, cx+s*(w-3), yf+2, pays) if etat == 'ouvert' else lettres(a, cx+s*(w-4), yf+2, ('..kk..', '.kEDk.', '.kDCk.', '..kk..', '.kEDk.', 'kEDDCk', '.kDCk.', 'kEDDBk'), T_('BCDE', O, 1)) for s in (-1, 1)]      # tenu : les flammes du camp ; fermé : deux épis de cuivre
     sol(a, rect(a, cx-w-16, y0-8, cx+w, y0+3)); return fini(a, cx, y0)
 # ─── ce qui habite une place : ce qui sert au marché ───
 @functools.lru_cache(None)
@@ -297,15 +333,43 @@ def mat(pays='plaines'):
     import fort as FO
     a = vide(80, 150); cx, y0 = 40, 136; Y, X = grille(a); planche(a, cx-14, y0-104, cx+14, y0-101, g=4, T=BOIS, ton=3); piece(a, CO.poteau(112, 8), cx, y0, True); e = FO.etendard(pays, 58); colle(a, e, cx-e.width//2, y0-101)
     mets(a, rect(a, cx-8, y0-5, cx+7, y0-1), M.PIERRE, np.where(Y == y0-5, 4, np.where(X > cx+3, 3, 2))); sol(a, rect(a, cx-17, y0-4, cx+5, y0+2)); return fini(a, cx, y0)
+POT = ('..kkkkk..', '.kLMMMHk.', 'kLMMMHHSk', 'kLLMMMLSk', '.kcCcCck.', '.kATTBBk.', 'kATTTBBDk', 'kATTBBBDk', 'kATTBBDDk')
+POT_T = dict(zip('LMHScCATBD', gam('c8b890 e8dcbc fbf4e0 a08e68 5a3c1c a87c40 8a4422 b4622e d08444 9a4e26')))
+def caisse_(a, x, yb, w, h, d, ouverte=False, graine=1):
+    """une caisse de marchand (x : son bord gauche, yb : son pied) : des planches veinées, des montants de chêne sombre cloués aux deux bouts, une écharpe en travers ; fermée, son couvercle déborde un peu et deux tasseaux le tiennent ; ouverte, on voit ses parois et ce qu'elle contient (R, 28/12 : « les deux caisses de carton font slop »)"""
+    P, B, F = rgb(PLANCHE), rgb(BOIS), rgb(FER); r = random.Random(graine); yt = yb-h
+    def bloc_(x0, y0, x1, y1): a[y0-1:y1+1, x0-1:x1+1] = (0, 0, 0, 255)
+    def lame(x0, y0, x1, y1, k):      # une planche : son arête claire, sa veine, son joint
+        a[y0:y1, x0:x1, :3] = P[k]; a[y0, x0:x1, :3] = P[min(4, k+1)]; a[y1-1, x0:x1, :3] = P[0]
+        for _ in range(max(1, (x1-x0)//11)):
+            if y1-y0 > 3: u, l, v = r.randint(x0, x1-4), r.randint(4, 9), r.randint(y0+1, y1-2); a[v, u:min(x1, u+l), :3] = P[k-1]
+    bloc_(x, yt-d, x+w, yb)
+    if ouverte:
+        a[yt-d:yt, x:x+w, :3] = P[3]; a[yt-d, x:x+w, :3] = P[4]; a[yt-d+2:yt, x+2:x+w-2, :3] = 0; a[yt-d+3:yt, x+3:x+w-3, :3] = P[0]; a[yt-d+3:yt-d+6, x+3:x+w-3, :3] = P[1]
+        for k in range((w-6)//10): lettres(a, x+3+(w-6-(w-6)//10*10)//2+5+k*10, yt-1, POT, POT_T)      # des pots de terre coiffés d'un linge noué
+    n = max(2, round(h/6)); y = yt
+    for k in range(n): y1 = yt+round(h*(k+1)/n); lame(x, y, x+w, y1, (3, 2, 2, 1)[k % 4]); y = y1
+    a[yb-1, x:x+w, :3] = P[0]
+    if w > 30:      # l'écharpe, d'un coin à l'autre
+        Y, X = grille(a); q = (X >= x+6) & (X < x+w-6) & (Y >= yt) & (Y < yb); c = yb-2-(X-x-6)*(h-4)/(w-13); e = Y-c; m = q & (np.abs(e) <= 3); a[m, :3] = 0; m = q & (np.abs(e) <= 2); a[m, :3] = B[np.where(e < -1, 3, np.where(e > 1, 1, 2))][m]
+    for u in (x, x+w-5):      # les montants, leurs clous
+        a[yt:yb, u-(u > x):u+5+(u == x), :3] = 0; a[yt:yb, u:u+5, :3] = B[2]; a[yt:yb, u, :3] = B[1]; a[yt:yb, u+3:u+5, :3] = B[3]
+        for v in (yt+3, yb-4): a[v:v+2, u+1:u+3, :3] = F[1]; a[v, u+2, :3] = F[4]
+    if not ouverte:
+        x0, x1, y0 = x-1, x+w+1, yt-d; bloc_(x0, y0, x1, yt+3); n = max(2, d//5)
+        for k in range(n): lame(x0, y0+d*k//n, x1, y0+d*(k+1)//n, 3)
+        a[y0, x0:x1, :3] = P[4]
+        for u in (x+5, x+w-9): a[y0:yt, u-1:u+5, :3] = 0; a[y0:yt, u:u+4, :3] = B[3]; a[y0:yt, u, :3] = B[2]; a[y0+2, u+2, :3] = F[4]; a[yt-3, u+2, :3] = F[4]
+        a[yt:yt+3, x0:x1, :3] = P[2]; a[yt, x0:x1, :3] = P[4]; a[yt+2, x0:x1, :3] = P[1]; a[yt+4, x+6:x+w-6, :3] = (a[yt+4, x+6:x+w-6, :3]*.7).astype(int)
+    else:      # la poignée de corde
+        c = x+w//2; Y, X = grille(a); q = (np.abs(X-c) <= 5) & (np.abs(Y-(yt+3+np.round(3*(1-((X-c)/5.)**2)))) <= 1); a[q, :3] = 0; q = (np.abs(X-c) <= 5) & (Y == yt+3+np.round(3*(1-((X-c)/5.)**2))); a[q, :3] = rgb(CORDE)[np.where((X[q]) % 3 == 0, 1, 3)]
 @functools.lru_cache(None)
 def tas(var=0):
-    """ce qu'un marchand décharge à côté de son étal : des caisses clouées, un tonneau, des sacs, un panier"""
-    a = vide(100, 90); cx, y0 = 50, 72
+    """ce qu'un marchand décharge à côté de son étal : une grande caisse fermée, une petite ouverte, un tonneau ; ou des sacs"""
+    a = vide(110, 90); cx, y0 = 55, 72
     if var == 0:
-        for x, y, l, h in ((-15, 0, 28, 17), (-17, -17, 21, 13)):      # des caisses clouées : le corps, un cadre plus clair, une écharpe
-            g = groupe(); L = [pave(x-l/2, x+l/2, -14, 0, 0, h, PLANCHE, lame=5, g=g, dt=1)]+[pave(x-l/2, x+l/2, 0, 1.4, z, z+3, M.CHENE, g=(q := groupe()), dt=1) for z in (0, h-3)]+[pave(u, u+3.4, 0, 1.6, 0, h, M.CHENE, axe='z', g=groupe(), dt=1) for u in (x-l/2, x+l/2-3.4)]
-            i, ox, oy = rends(L, 90, 80, bas=6); colle(a, i, cx-ox, y0+y-oy)
-        i, ox, oy = rends(M.tonneau(16, -2), 90, 80, bas=6); colle(a, i, cx-ox, y0-oy); sol(a, rect(a, cx-36, y0-5, cx+20, y0+2))
+        i, ox, oy = rends(M.tonneau(23, -9), 100, 80, bas=6); colle(a, i, cx-ox, y0-oy); caisse_(a, cx-35, y0-5, 40, 19, 15, graine=4); caisse_(a, cx-9, y0+3, 27, 12, 13, True, graine=2)
+        sol(a, rect(a, cx-42, y0-9, cx-2, y0-2)); sol(a, rect(a, cx-14, y0-1, cx+16, y0+6)); sol(a, ell(a, cx+18, y0-10, 13, 4))
     else:
         im = Image.fromarray(a.astype(np.uint8)).copy(); [M.colle_(im, cx+u, y0+v, M.SAC) for u, v in ((-12, -12), (10, -12), (-1, -2))]; a = np.array(im).astype(int); sol(a, ell(a, cx-6, y0-3, 30, 7))
     return fini(a, cx, y0)
@@ -346,7 +410,7 @@ def planche_etals(out, W, H, L, Z=4):
     import sols as SO, vie as VI
     g = np.array(SO.matiere('herbe'))[..., :3].astype(np.uint8); Y, X = np.mgrid[:H, :W]; o = Image.fromarray(g[Y % 256, X % 256]).convert('RGBA')
     for t, p, e, q, x, y, _ in sorted(L, key=lambda l: l[5]):
-        f = (lambda part: comptoir(t, part, q)) if e == 'dur' else (lambda part: etal(t, p, e, q, part)); D_ = DUR if e == 'dur' else TIERS; G = HORS9 if p == 'hors' else GENS9[p]; DH.dans(o, f('fond'), x, y)
+        f = (lambda part: comptoir(t, 'hors', 'ouvert', q, part)) if e == 'dur' else (lambda part: etal(t, p, e, q, part)); D_ = DUR if e == 'dur' else TIERS; G = HORS9 if p == 'hors' else GENS9[p]; DH.dans(o, f('fond'), x, y)
         if e != 'ferme': [VI.pose_(o, x+u, y-(29 if e == 'dur' else 22), ('marchand', p, G[k]), 'S') for k, u in enumerate(D_[t][1]) if q[k]]
         DH.dans(o, f('devant'), x, y)
     o = o.resize((W*Z, H*Z), 0); d = ImageDraw.Draw(o); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 26)

@@ -1,7 +1,7 @@
 """Les fontaines des places de royaume, à leur dernier niveau : le puits est devenu un monument. La bête du royaume, en bronze verdi, chacune sur son socle et chez elle.
- plaines : une vasque qui déborde, le renard assis sur un tambour de pierre taillée ; montagnes : l'ours sur sa roche, d'où tombe une cascade, comme celles de la ville ; port : le vison et son poisson, devant une grande coquille.
-Une statue est POSÉE (R, 28/12 : « le cube de marbre semble un peu trop uni et le renard n'est pas posé dessus ») : on voit le dessus de son socle tout autour de ses pattes, et son ombre dessus.
-python3 fontaines.py out.png : les trois côte à côte"""
+ plaines : une vasque qui déborde, le renard assis sur un tambour de pierre taillée ; montagnes : l'ours sur sa roche, d'où tombe une cascade, comme celles de la ville ; port : le vison et son poisson, devant une grande coquille ; guilde : la grande balance et l'abeille.
+Une statue est POSÉE (R, 28/12 : « le cube de marbre semble un peu trop uni et le renard n'est pas posé dessus »), et sculptée (`sculpture.py`), jamais collée à plat : on voit le dessus de son socle tout autour de ses pattes, et son ombre dessus.
+python3 fontaines.py out.png : les quatre côte à côte"""
 import sys; sys.dont_write_bytecode = True
 import functools, math
 import numpy as np
@@ -9,10 +9,7 @@ from PIL import Image, ImageDraw
 import briques as BR
 BRONZE = '16302c 28524a 40786a 66a48e a6d8c0'
 CORPS = {      # le corps, de face ; la tête est celle de la bannière (`dehors.sigle`)
- 'plaines': ('.......kCDDDDEk.........', '.......kDEEEDEk.........', '......kCDEEEEDEk........', '......kCDEEEEDEk..kk....', '.....kBCDEEEEDDEkkEEk...', '.....kBCDDEEEDDEkkEEEk..', '....kBCCDDEEDDDDEkDDEEk.', '....kBCCDDDEDDDDEkDDDEk.', '...kBCCCDDDDDDDDDEkDDDEk', '...kBCCkCDDDDDkDDEkDDDEk', '...kBCCkBCDDDCkDDEkCDDDk', '...kBCCkBCDkDCkDDEkCDDDk', '...kBCCkBCDkDCkDDDkCDDk.', '...kBCCkBCDkDCkDDkCDDDk.', '...kABBkBCDkDCkCkCCDDk..', '....kkkBCCDkDDEkkkkkk...', '......kkkkkkkkkk........'),
- 'montagnes': ('.......kkCCDDDDDDEkk.......', '.....kkCCDDDEEEDDDDEkk.....', '....kBCCDDDEEEEEDDDDDEk....', '...kBCCDDDDEEEEEDDDDDDEk...', '..kBBCCDDDDDEEEDDDDDDDEEk..', '..kBBCCkCDDDDEDDDDkDDDDEk..', '.kABBCCkBCDDDDDDDCkDDDDEEk.', '.kABBCCkBCDDDDDDDCkDDDDDEk.', '.kABBCkkBCDDkkCDDCkkDDDDEk.', 'kAABBCkCBCDDkkCDDDCkDDDDDEk', 'kAABBkCCBCDDkkCDDDDCkDDDDEk', 'kAABBkBCCCDEkkCDDEEDkCDDDEk', 'kAAABkBCDCEDkkCDEDEDkCDDDDk', '.kAAAkkCkCkkkkkCkCkkkCCCCk.', '..kkkk.kkkkk...kkkkk.kkkkk.'),
- 'port': ('.....kCDEEEEEk.........', '.....kCDEEEEEk.........', '....kBCDEEEEEDk........', '....kBCDEEEEEDk........', '...kBCCDEEEEEDDk.......', '...kBCCDDEEEDDDk.......', '..kBCCCDDEEEDDDDk......', '..kBCCCDDEEEDDDDk......', '..kBCCCDDDEDDDDDk......', '..kBCCDDDEEEDDDDk..kkk.', '..kBCCDDDEEEDDDDk.kDEEk', '.kBBCCDDDEEEDDDDDkCDEEk', '.kBCCkCDDDEDDDkDDkCDDEk', '.kBCCkBCDDDDDCkDDkCDDk.', '.kBCCkBCDkkDDCkDDkCDDk.', '.kABCkBCDkkCDCkDCkCDk..', '.kABBkBCCkkCDCkCCkkk...', '..kkkBCCDkkCDDDkkk.....', '....kkkkk..kkkkk.......')}
-POISSON = ('.........kkkkkk....', 'kk.....kkEEEEEDkk..', 'kEkk.kkDDDDDDDDDDk.', '.kDDkDDDCDCDCkDDDDk', '.kCDDCCDCDCDCkDkDDk', '..kCkCCCCCCCCkCDDk.', '.kCDk.kBCBCBCkCCk..', 'kCDk...kkBBBBBkk...', 'kkk......kkkkk.....')
+ 'plaines': ('.......kCDDDDEk.........', '.......kDEEEDEk.........', '......kCDEEEEDEk........', '......kCDEEEEDEk..kk....', '.....kBCDEEEEDDEkkEEk...', '.....kBCDDEEEDDEkkEEEk..', '....kBCCDDEEDDDDEkDDEEk.', '....kBCCDDDEDDDDEkDDDEk.', '...kBCCCDDDDDDDDDEkDDDEk', '...kBCCkCDDDDDkDDEkDDDEk', '...kBCCkBCDDDCkDDEkCDDDk', '...kBCCkBCDkDCkDDEkCDDDk', '...kBCCkBCDkDCkDDDkCDDk.', '...kBCCkBCDkDCkDDkCDDDk.', '...kABBkBCDkDCkCkCCDDk..', '....kkkBCCDkDDEkkkkkk...', '......kkkkkkkkkk........')}
 def outils(a):
     import sols as SO, dehors as DH
     from arbres import gam
@@ -29,7 +26,7 @@ def outils(a):
         onde(eau, x, y1, 5, 2.6); [a.__setitem__((y1-1+q, x+p, slice(0, 3)), (236, 250, 252)) for p, q in ((-3, 0), (3, -1), (-1, 1), (1, 1))]
     return nappe, onde, filet
 def bete(a, x, y, pays, dy):
-    """la bête du royaume, en bronze (x : son milieu, y : ses pieds) ; dy : le haut de sa tête au-dessus de ses pieds. Dessous, son ombre sur le socle"""
+    """le renard, en bronze (x : son milieu, y : ses pieds) ; dy : le haut de sa tête au-dessus de ses pieds. Dessous, son ombre sur le socle"""
     import dehors as DH
     from arbres import gam
     from dehors import rgb, autour, lettres, T_, vide
@@ -60,19 +57,24 @@ def plaines():
     for x, h in ((-22, 45), (22, 45), (-13, 52), (13, 52), (0, 55)): yh = bas+round(13*math.sqrt(max(0, 1-(x/24)**2)))+2; filet(eau, cx+x, yh, yh+h-7)      # la vasque déborde en cinq filets
     sol(a, ell(a, cx-7, y0-36, 60, 41)); return fini(a, cx, y0)
 def montagnes():
-    from dehors import vide, ell, sol, fini, groupe, rgb, autour, piece
+    """les montagnes : des gradins de pierre taillée, comme la ville en terrasses. Sous l'ours, une bouche de bronze crache l'eau dans une vasque, la vasque déborde devant : on suit l'eau du haut en bas (R, 28/12 : « le rocher derrière fonctionne mal et on ne comprend pas trop d'où sort l'eau »)"""
+    from dehors import vide, ell, sol, fini, groupe, rgb, autour, mets
     from volumes import prisme
     from arbres import gam
-    import rochers as R_
-    B, C = BR.cinq('montagnes'); a = vide(200, 210); cx, y0 = 100, 172; Y, X = np.mgrid[:210, :200]; nappe, onde, filet = outils(a); oc = lambda l, p, c: octogone(0, -44, l, p, c)
+    import sculpture as SC
+    B, C = BR.cinq('montagnes'); a = vide(200, 240); cx, y0 = 100, 200; Y, X = np.mgrid[:240, :200]; nappe, onde, filet = outils(a); oc = lambda l, p, c, y=-44: octogone(0, y, l, p, c); T = gam(BRONZE)
     bloc(a, [prisme(oc(66, 44, 22), 0, 7, C, 'maconne', g=groupe(), h=7, l=20, dt=0)], cx, y0)
     bloc(a, [prisme(oc(54, 35, 18), 7, 22, B, 'maconne', g=groupe(), h=5, l=13, dt=1)], cx, y0); bloc(a, [prisme(oc(57, 38, 19), 22, 28, C, 'maconne', g=groupe(), h=6, l=18, dt=1)], cx, y0)
     eau = nappe(plein_(a, octogone(cx, y0-44-26, 48, 30, 16)), C)
-    # la roche : celle de la montagne, plate sur le dessus ; l'eau en sort sous les pattes de l'ours et tombe comme les cascades de la ville
-    pied = y0-55; b = [R_.bloc(0, -11, 48, 25, 34, 611, .06, .93, irr=.25), R_.bloc(-24, -1, 21, 14, 20, 623, .14, .84, irr=.8), R_.bloc(24, 0, 19, 13, 26, 634, .14, .84, irr=.8)]
-    q = np.array(R_.rocher(b, 611, tons=R_.ROC, mousse=0, taille=(140, 150, 70, 100), calme=True)); noie(q); f = np.zeros(a.shape[:2], bool); f[pied-100:pied+50, cx-70:cx+70] = q[..., 3] > 0; piece(a, (Image.fromarray(q), 70, 100), cx, pied, True)
-    pose_eau(a, f & (Y > pied-26), eau); haut, bas = pied-33, pied+7
-    chute(a, eau, cx, haut, bas, 9); a[haut-4:haut, cx-9:cx+10, :3] = (47, 127, 156); a[haut-3, cx-6:cx+5, :3] = a[haut-1, cx-2:cx+8, :3] = (88, 174, 196); a[haut-4:haut, cx-9, :3] = a[haut-4:haut, cx+9, :3] = (24, 66, 92); ombre(a, f & ~((Y > haut-4) & (np.abs(X-cx) < 10)), cx-3, haut-8, 15, 6); bete(a, cx-1, haut-4, 'montagnes', 30)
+    # la vasque
+    bloc(a, [prisme(oc(27, 17, 9, -51), 20, 48, B, 'maconne', g=groupe(), h=5, l=11, dt=1)], cx, y0); s_ = plein_(a, octogone(cx, y0-51-25, 28, 18, 9)); q = eau & autour(s_, 2) & ~s_ & (Y > y0-51-24) & ((X*5+Y*3) % 7 < 5); a[q, :3] = (150, 214, 226); q &= ~autour(s_, 1); a[q & ((X*3+Y) % 5 < 3), :3] = (88, 174, 196)
+    bloc(a, [prisme(oc(31, 20, 10, -51), 46, 53, C, 'maconne', g=groupe(), h=7, l=15, dt=1)], cx, y0); haute = nappe(plein_(a, octogone(cx, y0-51-52, 26, 15.5, 8)), C, 3)
+    # le socle de l'ours et sa bouche
+    bloc(a, [prisme(oc(12, 7, 4, -55), 48, 78, B, 'maconne', g=groupe(), h=5, l=11, dt=1)], cx, y0); bloc(a, [prisme(oc(15, 9.4, 5, -55), 76, 83, C, 'maconne', g=groupe(), h=7, l=30, dt=1)], cx, y0)
+    hb = y0-55+7-66; m = ell(a, cx, hb, 4.6, 4.2); mets(a, m, T, np.where((X-cx)-(Y-hb) > 2, 4, np.where((X-cx)-(Y-hb) < -3, 1, 3))); a[ell(a, cx, hb+.6, 2.4, 2) & m, :3] = (8, 20, 24)
+    # le bord s'abaisse devant : l'eau passe par là
+    yr = y0-51+20-53; bas = y0-44+31-26-8; W = ((47, 127, 156), (88, 174, 196)); r_ = (np.abs(X-cx) <= 9) & (Y >= yr-6) & (Y <= yr+1); a[r_, :3] = W[0]; a[r_ & ((X*3+Y*5) % 11 < 4), :3] = W[1]; a[(np.abs(np.abs(X-cx)-10) < 1) & (Y >= yr-5) & (Y <= yr+1), :3] = (rgb(C)[0]*.6).astype(int); chute(a, eau, cx, yr, bas, 9); filet(haute, cx, hb+2, y0-51+9-54)
+    SC.ours(a, cx, y0-55-83+5, T)
     sol(a, ell(a, cx-8, y0-40, 66, 42) & (Y > y0-80)); return fini(a, cx, y0)
 def noie(q):
     """trois blocs dans l'eau : chacun y entre en rond, jamais tous coupés à la même ligne"""
@@ -106,20 +108,51 @@ def coquille(a, x, y, R, C, n=9):
 def port():
     from dehors import vide, ell, sol, fini, tour, groupe, rgb, piece, lettres, T_, colle, rends
     from arbres import gam
-    import rochers as R_
+    import rochers as R_, sculpture as SC
     B, C = BR.cinq('port'); a = vide(200, 210); cx, y0 = 100, 170; Y, X = np.mgrid[:210, :200]; K = .66; nappe, onde, filet = outils(a)
     bloc(a, [tour(0, -42, 0, 7, ((0, 68), (7, 68)), C, 'briques', g=groupe(), h=7, l=21, k_=K, dt=0, r=68)], cx, y0)
     bloc(a, [tour(0, -42, 7, 19, ((7, 56), (19, 56)), B, 'briques', g=groupe(), h=5, l=13, k_=K, dt=1, r=56), tour(0, -42, 19, 25, ((19, 59), (25, 59)), C, 'briques', g=groupe(), h=6, l=19, k_=K, dt=1, r=59)], cx, y0)
     eau = nappe(ell(a, cx, y0-42-23, 51, 33), C); m = coquille(a, cx, y0-62, 58, C); pose_eau(a, m, eau)
-    pied = y0-50; b = [R_.bloc(0, -9, 38, 20, 17, 711, .08, .92, irr=.3), R_.bloc(-21, 0, 17, 12, 10, 723, .14, .84, irr=.8), R_.bloc(21, 0, 15, 11, 13, 734, .14, .84, irr=.8)]
+    pied = y0-50; b = [R_.bloc(0, -8, 44, 20, 24, 711, .08, .95, irr=.2), R_.bloc(-24, 1, 18, 11, 12, 723, .14, .84, irr=.8), R_.bloc(23, 1, 16, 10, 13, 734, .14, .84, irr=.8)]
     q = np.array(R_.rocher(b, 711, tons=R_.ROC, mousse=0, taille=(140, 150, 70, 100), calme=True)); noie(q); f = np.zeros(a.shape[:2], bool); f[pied-100:pied+50, cx-70:cx+70] = q[..., 3] > 0; piece(a, (Image.fromarray(q), 70, 100), cx, pied, True); pose_eau(a, f & (Y > pied-14), eau)
-    p_ = pied-17; ombre(a, f, cx-4, p_-3, 13, 5); bete(a, cx-1, p_, 'port', 29); P = gam('123848 1e6070 3c98a8 74c8d0 c4f4f0'); lettres(a, cx+5, p_-5, POISSON, T_('ABCDE', P))
-    x, y = cx+15, p_-10      # l'eau sort de la gueule du poisson et retombe en arc dans le bassin
-    for i in range(0, 17): u = i/16; v = round(y+(u*5.4)**2*1.05); [a.__setitem__((v+j, x+i), (*(((232, 250, 252) if (j+i) % 3 else (168, 220, 232)) if j < 3 else (44, 108, 152)), 255)) for j in range(-1, 3+round(u*6))]
-    onde(eau, x+16, y+38, 6, 3); sol(a, ell(a, cx-8, y0-40, 68, 44) & (Y > y0-80)); return fini(a, cx, y0)
+    p_ = pied-23; T = gam(BRONZE); ombre(a, f, cx-3, p_-1, 15, 5); SC.vison(a, cx, p_, T, gam(SC.VERT2))
+    x, y = cx+13, p_-2      # l'eau sort de la gueule du poisson et retombe en arc dans le bassin
+    for i in range(0, 13): u = i/12; v = round(y+(u*4.9)**2); [a.__setitem__((v+j, x+i), (*(((232, 250, 252) if (j+i) % 3 else (168, 220, 232)) if j < 3 else (44, 108, 152)), 255)) for j in range(-1, 3+round(u*6))]
+    onde(eau, x+12, y+29, 6, 3); sol(a, ell(a, cx-8, y0-40, 68, 44) & (Y > y0-80)); return fini(a, cx, y0)
+def guilde():
+    """la guilde : la grande balance. Un bassin à six pans, comme une alvéole ; sur sa colonne, le fléau tient à égalité un sac de marchandise et un tas d'œufs, la monnaie de l'île ; l'abeille est posée au milieu, l'eau tombe de la couronne de la colonne"""
+    from dehors import vide, ell, sol, fini, tour, groupe, rgb, autour, grille, mets
+    from volumes import prisme
+    from arbres import gam
+    import sculpture as SC
+    B, C = BR.cinq('guilde'); a = vide(220, 250); cx, y0 = 110, 206; Y, X = grille(a); nappe, onde, filet = outils(a); hexa = lambda l, p, x=0, y=-44: [(x-l/2, y-p), (x+l/2, y-p), (x+l, y), (x+l/2, y+p), (x-l/2, y+p), (x-l, y)]; T = gam(BRONZE); t = rgb(T)
+    bloc(a, [prisme(hexa(78, 50), 0, 7, C, 'maconne', g=groupe(), h=7, l=20, dt=0)], cx, y0); bloc(a, [prisme(hexa(65, 41), 7, 22, B, 'maconne', g=groupe(), h=5, l=13, dt=1)], cx, y0); bloc(a, [prisme(hexa(69, 44), 22, 28, C, 'maconne', g=groupe(), h=6, l=18, dt=1)], cx, y0)
+    eau = nappe(plein_(a, hexa(58, 35, cx, y0-44-26)), C); K = .66
+    bloc(a, [tour(0, -44, 20, 44, ((20, 11), (44, 9)), B, 'briques', g=(g := groupe()), h=6, l=11, k_=K, dt=1, r=11), tour(0, -44, 44, 52, ((44, 12), (48, 21), (52, 23)), C, 'uni', g=groupe(), k_=K, dt=1)], cx, y0); bas = y0-44-51; nappe(ell(a, cx, bas, 19, 12), C, 3)
+    bloc(a, [tour(0, -44, 48, 54, ((48, 11), (54, 10)), C, 'uni', g=(g := groupe()), k_=K, dt=0), tour(0, -44, 54, 84, ((54, 7.4), (84, 6.4)), C, 'uni', g=g, k_=K, dt=0), tour(0, -44, 84, 91, ((84, 8), (87, 11), (91, 11.5)), C, 'uni', g=groupe(), k_=K, dt=1)], cx, y0); c_ = rgb(C)
+    for u, k in ((-5, 0), (-2, 1), (1, 1), (4, 2)): q = (X == cx+u) & (Y > y0-44-82) & (Y < y0-44-52); a[q, :3] = c_[k]; q = (X == cx+u+1) & (Y > y0-44-82) & (Y < y0-44-52); a[q, :3] = c_[min(4, k+2)]      # les cannelures
+    h = y0-44-91      # le dessus de la colonne ; tout ce qui suit est de bronze
+    SC.boules(a, cx, h, [*SC.chaine(0, ((0, 0, 4.6, 0), (0, 3, 3, 0), (0, 12, 2.6, 0))), (1, 0, 13, 4.6, 4.6, 4)], T)
+    yf = h-13; SC.boules(a, cx, yf, [*SC.chaine(0, ((-39, -2, 1.4, 0), (-36, 1.4, 1.8, 0), (-20, 2.4, 2.4, 0), (0, 0, 3.2, 1), (20, 2.4, 2.4, 0), (36, 1.4, 1.8, 0), (39, -2, 1.4, 0)), 20), (1, 0, 0, 4.4, 4.4, 5)], T); a[yf-1:yf+1, cx-1:cx+1, :3] = t[0]      # le fléau, son axe
+    for s in (-1, 1):      # un plateau : trois chaînes, une coupelle
+        px, py = cx+s*38, yf+33; SC.boules(a, px, py, [(0, 0, -1, 15.6, 4.8, 0, 8), (0, 0, -3, 10, 4.8, 0, 8)], T); m = ell(a, px, py-1, 14, 4); a[autour(m) & ~m & (a[..., 3] == 255), :3] = t[3]; a[m, :3] = t[1]; a[m & (Y > py), :3] = t[2]
+        if s < 0: SC.boules(a, px, py-1, [(0, 0, 5.6, 8.2, 6.4, 0, 7), (0, -3, 4, 5.4, 4.4, 3, 5), (0, 3.4, 4, 4.8, 4.4, 3, 5), (1, -2.2, 14, 2.4, 2, 1), (1, 2.2, 14.4, 2.4, 2.2, 1), *SC.chaine(2, ((-2.6, 11.8, 1.2, 7), (0, 11.4, 1.3, 8), (2.6, 11.8, 1.2, 7)))], gam('2a2018 5a4630 8a7048 b89a68 e0c898'))      # le sac
+        else: SC.boules(a, px, py-1, [(k, x, y, 3.8, 4.6, z, 4, w) for k, (x, y, z, w) in enumerate(((-7, 4, 2, -20), (7, 4.2, 2, 18), (-3.4, 9, 1, 8), (3.8, 9.2, 1, -12), (0, 3.4, 6, 0)))], gam('4a4236 8a7e68 b8ac90 dcd2b8 f8f2e0'))      # les œufs, de pierre blanche
+        for u in (-13, 0, 13):
+            for i in range(30):
+                v = i/29; x, y = round(px+u*v), round(yf+1+v*(py-yf-(1 if u else 0)-(4 if not u else 0)))
+                if (u or i < 22) and a[y, x, 3] < 255 or u and i < 28: a[y, x] = (*t[3 if i % 3 else 1], 255); a[y, x-1] = (0, 0, 0, 255) if a[y, x-1, 3] < 255 else a[y, x-1]; a[y, x+1] = (0, 0, 0, 255) if a[y, x+1, 3] < 255 else a[y, x+1]
+    abeille(a, cx, yf-3, T)
+    for x, n in ((-18, 34), (18, 34), (-7, 39), (7, 39)): yh = bas+round(12*math.sqrt(max(0, 1-(x/23)**2)))+2; filet(eau, cx+x, yh, yh+n-10)
+    sol(a, plein_(a, hexa(78, 50, cx-8, y0-40))); return fini(a, cx, y0)
+def abeille(a, x, y, T):
+    """l'abeille de la guilde, celle de sa bannière, en bronze (x : son milieu, y : la pointe de son ventre)"""
+    import dehors as DH
+    from dehors import rgb, autour, vide
+    t = vide(a.shape[1], a.shape[0]); DH.sigle(t, x, y-22, 'guilde', tuple(T[i] for i in (0, 2, 3, 3, 4))); q = t[..., 3] > 0; b = autour(q) & ~q; a[b] = (0, 0, 0, 255); a[q] = t[q]
 @functools.lru_cache(None)
-def fontaine(pays='plaines'): return {'plaines': plaines, 'montagnes': montagnes, 'port': port}[pays]()
+def fontaine(pays='plaines'): return {'plaines': plaines, 'montagnes': montagnes, 'port': port, 'guilde': guilde}[pays]()
 if __name__ == '__main__':
-    im = Image.new('RGBA', (560, 200), (110, 110, 112, 255))
-    for i, p in enumerate(('plaines', 'montagnes', 'port')): q, x, y = fontaine(p); im.alpha_composite(q, (92+186*i-x, 190-y))
-    im.crop((0, 0, 560, 200)).resize((2240, 800), 0).save(sys.argv[1]); im.crop((190, 30, 560, 150)).resize((2220, 720), 0).save(sys.argv[1].replace('.png', 'z.png'))
+    im = Image.new('RGBA', (750, 220), (110, 110, 112, 255))
+    for i, p in enumerate(('plaines', 'montagnes', 'port', 'guilde')): q, x, y = fontaine(p); im.alpha_composite(q, (92+186*i-x, 208-y))
+    im.resize((2250, 660), 0).save(sys.argv[1])

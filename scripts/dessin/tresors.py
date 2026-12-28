@@ -75,34 +75,54 @@ def barrique(o=0):      # o : 0 fermée, 1 ouverte, 2 vidée
         else: e = ell(a, cx-13, y0+2, 5, 2.4); a[e, :3] = (a[e, :3]*.8).astype(int)      # le creux qu'il a laissé
     if not o: lettres(a, cx+20, y0+2, ('...kk...', '.kkWWkk.', 'kWSSWSWk', 'kSWSWSSk', '.kSkSkk.', '..kkk...'), dict(W=gam('f8e8d0')[0], S=gam('dca888')[0]))      # un coquillage
     sol(a, ell(a, cx-13, y0-16, 10, 16) & (Y < y0-1)); return fini(a, cx, y0)
+SAC = '1c1420 3a2434 5c3448 86566a b48890'
+def sac_(a, x, y, vide_=0):
+    """le gros sac de toile, couché au fond du tronc creux : il le remplit, la gueule vers nous ; ce qu'il contient le bosselle. Vide, un tas de toile, sa gueule ouverte (x : son milieu, y : son bas)"""
+    from sculpture import boules, chaine
+    from dehors import rgb
+    T = gam(SAC); C = gam('5a4424 8a6a38 c49a58 ecc888 fcecc0')
+    if vide_:
+        boules(a, x, y, [*chaine(2, ((-13, 1, 1.4, 0), (-9, -1, 1.5, 0), (-3, 0, 1.5, 0), (2, -2, 1.4, 0)))], C)
+        f, _, k = boules(a, x, y, [(0, -1, 5, 10.5, 3.6, 0), (0, 6, 5.6, 6, 3.6, 1), (0, -8, 4, 5, 2.6, 1), *chaine(1, ((2, 6, 2.2, 4), (6, 9, 2.6, 4), (11, 9, 2.4, 4), (12, 6, 2.2, 5), (8, 4, 2.4, 6), (3, 4, 2.2, 6)))], T); Y, X = grille(a); g = ((X-x-7)/3.8)**2+((Y-y+6.6)/1.6)**2 < 1; a[g, :3] = (12, 8, 14)      # la gueule, retroussée
+        for dx, dy, n in ((-10, 5, 5), (-6, 3, 6), (-3, 6, 3), (-9, 2, 3)):
+            for q in range(n):
+                if f[y-dy+q//3, x+dx+q]: a[y-dy+q//3, x+dx+q, :3] = rgb(T)[1 if q % 4 else 0]
+        return
+    f, _, k = boules(a, x, y, [(0, 0, 7, 10.8, 8.4, 0, 8), (0, -5, 5, 6, 5.6, 3, 6), (0, 5.4, 5, 5.6, 5.4, 4, 6), (0, 0, 9, 6, 5.2, 5, 6)], T)
+    Y, X = grille(a); u, v = X-x, y-Y      # les plis partent du lien, entre les bosses
+    for p, q, l in ((-3, 11, -5), (0, 10, 0), (3, 11, 5)):
+        for i in range(6): m = f & (u == p+round(l*i/6)) & (v == q-i); a[m, :3] = rgb(T)[np.maximum(0, k-1)][m]
+    boules(a, x, y, [(1, -3.4, 15.6, 3.2, 2.4, 9), (1, 3.4, 16, 3.2, 2.6, 9), (1, 0, 16.2, 3, 2.8, 10)], T); a[y-16:y-14, x-1:x+2, :3] = rgb(T)[0]; boules(a, x, y, [*chaine(2, ((-4.4, 13, 1.4, 12), (0, 12.3, 1.6, 13), (4.4, 13, 1.4, 12)))], C)      # la gueule froncée, tournée vers nous, et la corde qui la serre
 @functools.lru_cache(None)
 def tronc(o=0):
-    """au bois : un tronc tombé, creux, le bout vers nous ; fermé, un paquet d'écorce et de fougère bouche le trou"""
+    """au bois : un tronc tombé, creux, le bout vers nous ; fermé, un gros sac de toile est rentré dedans, à l'ombre, et sa corde pend par-dessus le bord (R, 28/12 : « fais un sac plus gros qui correspond », puis « fais rentrer le sac dans le rondin de bois »)"""
     import dehors as DH
-    a = vide(90, 70); cx, y0 = 40, 54; Y, X = grille(a); E = [CO.ECORCE[k] for k in (0, 1, 2, 3)]; E = [E[0], E[0], E[1], E[2], E[3]]; r = random.Random(3); yc = y0-10
-    n = 30; corps = np.zeros(X.shape, bool)
-    for k in range(n): corps |= ell(a, cx+k*.28, yc-k, 11.4-k*.05+.5*math.sin(k*.6), 10.6-k*.05)
-    s = (X-cx-(yc-Y)*.28); k = np.where(s > 7, 3, np.where(s > 0, 4 if 0 else 3, np.where(s > -7, 2, 1))); k = np.where((s > 2) & (s < 7), 4, k); mets(a, corps, E, k)
-    for _ in range(26):      # l'écorce : de longues fentes dans le sens du tronc
-        u, v, l = r.randint(-10, 10), r.randint(4, 32), r.randint(3, 8)
+    a = vide(100, 86); cx, y0 = 44, 68; Y, X = grille(a); E = [CO.ECORCE[k] for k in (0, 1, 2, 3)]; E = [E[0], E[0], E[1], E[2], E[3]]; r = random.Random(3); yc = y0-14
+    n = 32; corps = np.zeros(X.shape, bool)
+    for k in range(n): corps |= ell(a, cx+k*.28, yc-k, 15-k*.05+.5*math.sin(k*.6), 14-k*.05)
+    s = (X-cx-(yc-Y)*.28); k = np.where(s > 0, 3, np.where(s > -9, 2, 1)); k = np.where((s > 3) & (s < 9), 4, k); mets(a, corps, E, k)
+    for _ in range(38):      # l'écorce : de longues fentes dans le sens du tronc
+        u, v, l = r.randint(-14, 14), r.randint(4, 36), r.randint(3, 8)
         for j in range(l):
             x, y = cx+u+round((v+j)*.28), yc-v-j
             if corps[y, x] and corps[y, x+1] and corps[y-1, x]: a[y, x, :3] = rgb(E)[0 if j % 3 else 1]; a[y, x+1, :3] = rgb(E)[4 if u > -2 else 3]
-    b = ell(a, cx, yc, 11, 10.2); mets(a, b, FRAIS, np.where((X-cx)-(Y-yc) > 5, 2, np.where((X-cx)-(Y-yc) < -9, 0, 1))); c = b & (np.abs(np.hypot((X-cx)/11., (Y-yc)/10.2)-.86) < .05); a[c, :3] = rgb(FRAIS)[0]      # la tranche, un cerne
-    h = ((X-cx)/7.8)**2+((Y-yc-.6)/7.2)**2 <= 1+.12*np.sin(np.arctan2(Y-yc, X-cx)*5); mets(a, h, FONCE, 0); a[h & (Y < yc-3), :3] = (18, 10, 6)
-    if o == 1: creux(a, h, cx, yc+.6, 7.8, 7.2, 1.6, -2.4, .5, DEDANS); lueur(a, h & (Y > yc), cx, yc+5, 8); tresor(a, cx, yc, ((-3, 2, 'o', 1), (4, 2, 'e', 1), (-4, 6, 'd', 0), (4, 7, 'c', 0)), h)
-    elif o == 2: creux(a, h, cx, yc+.6, 7.8, 7.2, 1.6, -2.4, .5, DEDANS)
-    else:
-        creux(a, h, cx, yc+.6, 7.8, 7.2, 1.6, -2.4, .5, DEDANS); q = a.copy(); lettres(q, cx, yc+7, ('...kk.kk...', '..kSdkdSk..', '...kDcDk...', '..kkcdSkk..', '.kbcdDSDSk.', 'kbcdDDSSDSk', 'kbccdDDDDck', 'kabbccddccb', '.kaabbbccb.'), dict(zip('abcdDS', gam('1c1420 3a2434 5c3448 804c5c a87078 d0a09c')))); cache(a, q, h)      # un baluchon noué
+    b = ell(a, cx, yc, 14.6, 13.6); mets(a, b, FRAIS, np.where((X-cx)-(Y-yc) > 7, 2, np.where((X-cx)-(Y-yc) < -12, 0, 1))); c = b & (np.abs(np.hypot((X-cx)/14.6, (Y-yc)/13.6)-.89) < .035); a[c, :3] = rgb(FRAIS)[0]      # la tranche, un cerne
+    h = ((X-cx)/11.4)**2+((Y-yc-.6)/10.6)**2 <= 1+.1*np.sin(np.arctan2(Y-yc, X-cx)*5); mets(a, h, FONCE, 0); a[h & (Y < yc-4), :3] = (18, 10, 6); creux(a, h, cx, yc+.6, 11.4, 10.6, 2, -3.2, .5, DEDANS)
+    if o == 1: lueur(a, h & (Y > yc), cx, yc+7, 10); tresor(a, cx, yc, ((-6, 3, 'o', 1), (1, 2, 'e', 1), (7, 4, 'd', 1), (-7, 9, 'd', 0), (0, 8, 'c', 0), (6, 10, 'o', 0)), h)
+    elif o == 0:      # le sac entier dans le trou : le bord du bois le coupe, l'ombre du tronc tombe dessus
+        q = a.copy(); sac_(q, cx, y0-5); cache(a, q, h); d = np.minimum.reduce([np.roll(h, (i, j), (0, 1)) for i, j in ((3, 0), (0, 2), (0, -2))]); z = h & ~d; a[z, :3] = (a[z, :3]*.55).astype(int); z = h & (Y < yc-3); a[z, :3] = (a[z, :3]*.75).astype(int)
+        C = gam('5a4424 8a6a38 c49a58 ecc888')      # le bout de la corde passe par-dessus le bord
+        for p in range(18): x, y = cx+4+round(5*math.sin(p/17*1.7)), yc-2+p; a[y, x-1:x+2] = [(0, 0, 0, 255), (*rgb(C)[(3, 3, 2, 1)[p % 4]], 255), (*rgb(C)[1], 255)]; a[y, x+2] = (0, 0, 0, 255)
+        x, y = cx+9, yc+16; a[y:y+4, x-2:x+4] = (0, 0, 0, 255); a[y:y+3, x-1:x+3, :3] = rgb(C)[[2, 3, 2, 1]]; a[y+2, x-1:x+3, :3] = rgb(C)[1]
     V = gam('16351c 285c2a 459038 86c050')
-    for u, v, n in ((-13, 1, 3), (11, 0, 3), (-9, 3, 2), (8, 3, 2), (14, 2, 2)):      # l'herbe a poussé au pied
+    for u, v, n in ((-16, 1, 3), (15, 0, 3), (-12, 3, 2), (11, 3, 2), (18, 2, 2)):      # l'herbe a poussé au pied
         for i in range(-n, n+1):
             hh = 7-abs(i)*2+(i*7+u) % 3
             for j in range(max(2, hh)): x = cx+u+i+(j//3)*(1 if i > 0 else -1 if i < 0 else 0); a[y0+v-j, x] = (*V[min(3, j//2+(i > 0))][:3], 255)
     m = corps & (s < 1) & (Y < yc-9) & ~rect(a, cx-2, yc-29, cx+16, yc-13) & (np.sin(X*.8)+np.sin(Y*.55+X*.3) > .25); a[m, :3] = rgb(V)[np.where(s > -4, 2, 1)][m]; a[m & ~np.roll(m, 1, 0), :3] = rgb(V)[3]      # la mousse, du côté de l'ombre
     marque(a, cx+7, yc-26, 'foret', corps)
     if o == 1: oeuf(a, cx+18, y0+3, 'c'); eclat_(a, cx+1, yc+1)
-    if o: lettres(a, cx-20, y0+3, ('..kk....kkk...', '.kdSkkkkDSDk..', 'kcdDDSdDDkbck.', 'kbccdDDSSdkkbk', '.kabbccddccbk.', '..kkkkkkkkkk..'), dict(zip('abcdDS', gam('1c1420 3a2434 5c3448 804c5c a87078 d0a09c'))))
+    if o: sac_(a, cx-22, y0+5, 1)      # le sac, vide, jeté à côté
     sol(a, ell(a, cx-8, y0-6, 15, 8)); return fini(a, cx, y0)
 @functools.lru_cache(None)
 def wagonnet(o=0):

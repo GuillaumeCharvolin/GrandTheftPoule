@@ -4,12 +4,12 @@ import sys; sys.dont_write_bytecode = True
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from dehors import autour
-# choisies par l'utilisateur (28/12, « A, B, A ») ; écartées : le compte, la grimace, la main, le gourdin, l'hameçon, l'anguille
+# choisies par l'utilisateur (28/12, « A, B, A », puis : « je voulais le gourdin pour le pays des duns ») ; écartées : le compte, la grimace, la main, l'œuf fêlé, l'hameçon, l'anguille
 MARQUES = dict(
  foret=('la hache', ('.....WW......', '..WW.WW......', '.WWWWWWWWW...', 'WWWWWWWWWW...', 'WWWWWWWWW....', 'WWWWWWW......', '.WW..WWW.....', '......WW.....', '......WW.....', '......WWW....', '.......WW....')),
- massif=("l'œuf fêlé", ('.....WWWW....', '....WWWWWW...', '...WWWWWWWW..', '..WWWWWWWWW..', '..WW.WWWW.WW.', '..W...WW...W.', '.W..W....W...', '.WWWWW..WWWW.', '.WWWWWWWWWWW.', '..WWWWWWWWW..', '....WWWWWW...')),
+ massif=('le gourdin', ('.......W..W..', '.....W.WWWW..', '......WWWWWWW', '....WWWWWWWW.', '.....WWWWWWWW', '...WWWWWWWW..', '....WWWWW.W..', '...WWWWW.....', '..WWW.W......', '.WWW.........', 'WWW..........')),
  lac=("l'arête", ('.................', '.W...W..W..W.....', '.WW..W..W..W.WW..', '..WW..W..W..WWWW.', '...WWWWWWWWWWW.WW', '..WW..W..W..WWWWW', '.WW..W..W..W.WW..', '.W...W..W..W.....')))
-BANDES = dict(foret='la forêt noire, la bande de Brisebois', massif='le petit massif, la bande de Péage', lac='le lac du volcan, la bande de la Carpe')
+BANDES = dict(foret='la forêt noire, la bande de Brisebois', massif='le Pays de Dun, la bande de Péage', lac='le lac du volcan, la bande de la Carpe')
 def marque(a, x, y, bande='foret', m=None, T=(236, 228, 208)):
     """(x, y) : son milieu, son haut ; m : là où la craie prend. Elle a sauté par endroits, et ce qui l'entoure est un peu sali"""
     L = MARQUES[bande][1]; n = len(L[0]); q = np.zeros(a.shape[:2], bool); m = np.ones(q.shape, bool) if m is None else m

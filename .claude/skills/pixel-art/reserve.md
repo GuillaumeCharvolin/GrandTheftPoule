@@ -185,25 +185,29 @@
 | 41 | l'étal incliné, port | validé | `marche.etal34(3, 'port', 1, 'ouvert', (1, 1, 1), 'tout')` |
 | 42 | l'étal incliné, montagnes | validé | `marche.etal34(3, 'montagnes', 1, 'ouvert', (1, 1, 1), 'tout')` |
 | 43 | l'étal incliné, guilde | validé | `marche.etal34(3, 'hors', -1, 'ouvert', (1, 1, 1), 'tout')` |
-| 44 | la fontaine au renard | vu, pas validé | `fontaines.fontaine('plaines')` |
+| 44 | la fontaine au renard | validé | `fontaines.fontaine('plaines')` |
 | 45 | la fontaine au vison | vu, pas validé | `fontaines.fontaine('port')` |
 | 46 | la fontaine à l'ours | vu, pas validé | `fontaines.fontaine('montagnes')` |
-| 47 | le chêne en bac | validé | `place.arbre('plaines')` |
-| 48 | le sapin en bac | vu, pas validé | `place.arbre('montagnes')` |
-| 49 | le pin en bac | vu, pas validé | `place.arbre('port')` |
-| 50 | l'ancre du port | vu, pas validé | `place.ancre()` |
-| 51 | l'étal sans marchand | validé | `marche.etal(3, 'port', 'ferme')` |
-| 52 | l'étal de la guilde, tier 1 | vu, pas validé | `marche.comptoir(1)` |
-| 53 | l'étal de la guilde, tier 2 | vu, pas validé | `marche.comptoir(2)` |
-| 54 | l'étal de la guilde, tier 3 | vu, pas validé | `marche.comptoir(3)` |
-| 55 | le mât et sa bannière | vu, pas validé | `marche.mat()` |
-| 56 | les caisses | vu, pas validé | `marche.tas(0)` |
-| 57 | la charrette et ses sacs | validé | `marche.charrette()` |
-| 58 | la tombe : la dalle | validé | `dehors.tombe(1, 'montagnes')` |
-| 59 | l'échafaudage de perches (stade 1) | validé | `dehors.chantier(1)` |
-| 60 | la charpente (stade 2) | validé | `dehors.chantier(2)` |
-| 61 | l'échafaudage à escalier (stade 3) | validé | `dehors.chantier(3)` |
-| 62 | le lampadaire | validé | `dehors.reverbere(1, 'plaines')` |
+| 47 | la fontaine à la balance | vu, pas validé | `fontaines.fontaine('guilde')` |
+| 48 | le chêne en bac | validé | `place.arbre('plaines')` |
+| 49 | le sapin en bac | vu, pas validé | `place.arbre('montagnes')` |
+| 50 | le pin en bac | vu, pas validé | `place.arbre('port')` |
+| 51 | l'ancre du port | vu, pas validé | `place.ancre()` |
+| 52 | l'ours de l'esplanade du trône | vu, pas validé | `place.ours_pierre()` |
+| 53 | l'ardoise du chef de la guilde | vu, pas validé | `place.tableau()` |
+| 54 | l'arbre d'une place au premier niveau | vu, pas validé | `place.arbre_nu()` |
+| 55 | l'étal sans marchand | validé | `marche.etal(3, 'port', 'ferme')` |
+| 56 | l'étal de la guilde, tier 1 | vu, pas validé | `marche.comptoir(1)` |
+| 57 | l'étal de la guilde, tier 2 | vu, pas validé | `marche.comptoir(2)` |
+| 58 | l'étal de la guilde, tier 3 | vu, pas validé | `marche.comptoir(3)` |
+| 59 | le mât et sa bannière | vu, pas validé | `marche.mat()` |
+| 60 | les caisses | vu, pas validé | `marche.tas(0)` |
+| 61 | la charrette et ses sacs | validé | `marche.charrette()` |
+| 62 | la tombe : la dalle | validé | `dehors.tombe(1, 'montagnes')` |
+| 63 | l'échafaudage de perches (stade 1) | validé | `dehors.chantier(1)` |
+| 64 | la charpente (stade 2) | validé | `dehors.chantier(2)` |
+| 65 | l'échafaudage à escalier (stade 3) | validé | `dehors.chantier(3)` |
+| 66 | le lampadaire | validé | `dehors.reverbere(1, 'plaines')` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`
@@ -299,6 +303,11 @@
 ## À ne pas reprendre
 | quoi | ce qu'il en a dit | où ça en est |
 |---|---|---|
+| un grand ours sculpté, réaliste ; des statues peluches aux gros yeux | « ça n'a pas à être menaçant / guerrier », « pas mignon pour être mignon, c'est élégant et subtil » (28/12) | le masque et le corps droit du renard (`sculpture.py`) |
+| l'ours sur un rocher, l'eau sous ses pattes | « on ne comprend pas trop d'où sort l'eau » (28/12) | des gradins, une bouche de bronze, une vasque (`fontaines.montagnes`) |
+| deux caisses claires empilées | « font slop », « de carton » (28/12) | des caisses de planches clouées (`marche.caisse_`) |
+| l'œuf fêlé, marque du Pays de Dun | « je voulais le gourdin » (28/12) | le gourdin (`marques.py`) |
+| un étal d'un royaume à la guilde | « c'est seulement les marchands de guilde » (28/12) | quatre comptoirs de la guilde (`marche.comptoir`) |
 | des gens assis, des enfants sur une image de présentation | « arrête d'utiliser des enfants », « ya pas d'animation de s'asseoir, n'en fait pas » | des adultes debout |
 | un étal de plus par niveau | « partir de 3 étales et faire +1 place sur chaque étale à chaque niveau » | les étals en trois tiers (`marche.py`) |
 | l'enclos des moutons ; un poulailler, des poules ordinaires | « pas ouf, ça servirait à quoi ? », « pas de poule classique dans le royaume (je veux pas que le joueur soit confus) » | les moutons sont libres ; une seule poule, la dorée, sur son nid |

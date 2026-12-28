@@ -58,6 +58,10 @@ Toujours commencer par la colonne de gauche.
 - **L'intérieur d'un contenant vide** (28/12 : « ça fait slop un peu l'intérieur ») : jamais de paille ni de brins. On montre comment c'est bâti : la paroi qui s'enfonce et s'assombrit, ses douves ou ses planches, un fond plus petit, le bas au jour (`tresors.creux`).
 - **La laine** (« un truc un poil mieux ») : pas une trame de points. Reprendre le mouton validé : une seule masse, un bord irrégulier, quatre tons en grandes plages (`marche.PEAU`).
 
+- **Une caisse de bois, pas un carton** (« les deux caisses de cartons l'une sur l'autre font slop », 28/12) : des planches veinées, des montants plus sombres et cloués, un couvercle qui déborde. Un cadre clair sur un corps clair fait carton ; deux boîtes empilées font remplissage.
+- **Un objet de fer se sculpte** (« l'ancre est trop simple ») : des volumes éclairés (`sculpture.boules`), la rouille aux joints seulement.
+- **L'herbe d'un bac** : des touffes séparées, le fond plus bas que le bord, rien sur la pierre.
+
 ### L'échelle ●●
 « Les portes me semblent petites par rapport à la taille d'un personnage » · « Les marches sont trop grandes » · « un peu petites les routes, j'ai l'impression » · « c'est trop court » (barques) · « beaucoup plus grand »
 - Mesurer **avant** de dessiner : quelqu'un fait 28 × 19 ; une marche 7 ; une porte 31 × 46 avec son cadre ; un sentier 64, un chemin 122, une route 176. (`controle.TAILLES`)
@@ -92,6 +96,8 @@ Toujours commencer par la colonne de gauche.
 - « La route est trop large pour l'anse, elle passe "sous" le bâtiment » : ce qui entre quelque part **se resserre avant**, et passe entre les pieds. → œil : rien du sol (route, chemin, dallage) ne disparaît sous un mur ou une tour, sauf derrière eux.
 - « L'angle droit est assez laid, je préfère que le mur continue tout droit, tant pis si la rivière et la colline perdent de la place » : une muraille va **d'une tour à l'autre, en ligne simple** ; **c'est le terrain qui l'épouse** (rive, rocher, rivière), jamais le mur qui se plie au terrain. → œil : aucun coin rentrant à côté d'une porte ; les deux rives d'un pont sont parallèles à sa porte.
 
+- **Une pièce longue en biais n'a pas une seule profondeur** (« des petits problèmes de layer avec les poteaux ») : la poser par tranches, le fond comme le devant (`place.etals`).
+
 ### Les raccords ●●●
 « les connexions sont pas bonnes » · « la transition ne fonctionne pas du tout » · « une route qui s'arrête net » · « l'eau s'arrête » · « la transition forêt-clairière est trop brute » · « l'herbe ne fait pas organique »
 - Chaque rencontre de deux choses est un dessin à part entière : une bordure, un rocher, une poutre, des pierres qui se font rares. Une route finit quelque part ou se perd **petit à petit** (les pierres se font rares dans la terre, sans trou d'herbe). Une eau vient de quelque part et va quelque part.
@@ -123,6 +129,7 @@ Toujours commencer par la colonne de gauche.
 - **Une porte veut dire « on entre »** : pas de porte sur ce qui est fermé au joueur ; et tout ce qui se monte (guet, phare, rempart) montre sa porte, son échelle ou son escalier. Un escalier de rempart près de chaque entrée, une porte en haut de chaque tour où le chemin de ronde arrive.
 - **Une porte se pose devant celui qui arrive** : en face du chemin, à sa hauteur. Sur l'angle d'une tour, une porte classique de face, avec son bloc de pierre ; sur une face en biais, la porte suit la pente. Un escalier contre un mur vu de côté finit sur sa dernière marche, sans palier.
 - → œil : un roseau ne pousse que dans la terre, contre une eau de plain-pied : jamais au pied d'une falaise, ni dans la pierre d'une digue.
+- **Ce qui est brodé sur une toile penchée se couche avec elle** (« les sigles tu dois les tourner de 3/4 aussi ») : projeter l'image exactement sur la toile, après l'avoir grossie (`marche.tete_couchee`) ; ni collée droite, ni simplement cisaillée. Et la même marque sur toutes les vues d'une même pièce : vérifier de face **et** de côté.
 - **De trois quarts, ce qui pend a son propre volume** (« retravaille les étals inclinés, surtout au niveau du volume des trucs qui sont devant, type la laine », 28/12) : jamais le dessin de face couché sur la pente. Le drap couvre l'arête et retombe (un dessus, un pli clair, un bas qui ondule), un cadre montre son côté, une toison est une masse au bord bouclé (fendue en bas, elle fait un pantalon). Un signe tissé reste droit : c'est sa ligne qui penche. Un motif serré (alvéoles, écailles) se redessine dans la vue.
 - **L'ombre sous une toile est légère** (« l'ombre aussi est trop importante », 28/12) : une ombre fine au sol et sous le bord, jamais un voile noir sur les gens et le comptoir, ni une grande tache sur la toile.
 - **Une toile tendue a de grands plis inégaux** (« retravaille le truc derrière les marchands », 28/12) : trois ou quatre tons clairs, un pli tous les 13 à 21 px qui ne descend pas tout droit ; des rayures fines et régulières font de la tôle. Une bande tissée casse la grande face.
@@ -131,6 +138,9 @@ Toujours commencer par la colonne de gauche.
 - **La marque d'un bandit n'est pas un blason** (« beaucoup moins majestueux et noble que ce qu'ont les royaumes ») : griffonnée à la craie, de travers, sans or ni tête d'animal (`marques.py`).
 - **Une statue est posée, pas collée** (« le renard n'est pas posé dessus ») : le dessus du socle se voit tout autour des pattes, avec l'ombre de la bête. **Une pierre taillée n'est pas un cube** (« un peu trop uni ») : une base, un fût cannelé, une corniche (`fontaines.py`). Rien derrière une tête qui ressemble à un chapeau.
 - **Le sol d'une place se dessine avec des motifs entiers** : un losange, un sommet, une écaille ne se coupent jamais au bout ; on règle leur largeur sur la longueur (`place.py`).
+- **Une statue de village est petite, élégante, subtile** (« pas menaçant / guerrier », « pas mignon pour être mignon ») : le renard est le modèle ; un visage en masque (front moyen, joues claires qui descendent en pointe), deux petits yeux sombres, un corps droit en longs plans. Ni fauve réaliste, ni peluche.
+- **On suit l'eau du haut en bas** (« on comprend pas trop d'où sort l'eau ») : une bouche ou une gueule d'où elle sort, ce qui la reçoit, par où elle déborde. Ce qu'une bête tient est entier et tenu (« le poisson sort un peu de nulle part »).
+- **Une place reste belle au fil du temps** (« ce serait triste que la place devienne moins jolie ») : montrer chaque niveau ; des étals ouverts d'abord, jamais un étal fermé à côté d'un étal plein.
 - **Un ponton est un sol** : il passe sous tout ce qui est posé dessus, et n'a pas de pieu contre un quai de pierre.
 
 ### L'idée, l'ambition ●●
@@ -164,6 +174,8 @@ Toujours commencer par la colonne de gauche.
 
 ### Ce qui touche, ce qui porte ●
 « la pince tient bizarrement la pierre » · « le pied supporte du vide » · « une bûche qui est dans le mur » · « faut quand même que les bûches se soutiennent sur le mur » · « le blé est trop dans la maison »
+- **Un socle s'arrête à ce qu'il porte** (« la pierre blanche va trop loin ») ; un poteau finit par un pied net, d'un seul contour, sans pointe d'autre chose qui dépasse dessous.
+- **Un récipient est aussi gros que ce qu'il contient**, et ce qu'il contient est **dedans**, coupé par son bord et dans son ombre (le sac du tronc).
 - **Ce qu'un récipient contient s'arrête au bord de devant** (« le sac de farine se mélange au côté de la carriole », « la carriole se mélange avec la pierre », 28/12) : le trait noir du bord, puis son dessus au jour, passent devant ; rien n'est coupé sans trait. → machine : `dehors.referme` ferme tout trait ouvert.
 - Ce qui est posé contre un mur le **touche** sans y entrer ; une pile penche vers le mur qui la tient, et se retourne de l'autre côté. Une cale ne dépasse pas de ce qu'elle porte. Ce qui pend se tient comme un paquet : des cordes qui font le tour, un crochet. → œil : à la loupe, chaque contact, à gauche et à droite.
 - Rien contre le pied d'un bâtiment où l'on entre : on doit pouvoir aller devant sa porte. Un rocher de mer est à demi noyé (roche mouillée, algues, écume), jamais posé sur l'eau.

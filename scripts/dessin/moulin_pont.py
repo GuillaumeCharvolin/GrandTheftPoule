@@ -31,13 +31,13 @@ def tambour(im, x, y, r=R_ROUE, l=L_ROUE, n=18, t=.3):
                 if (v in (y0-1, y1) and u in L): continue
                 px[u, y+v] = N if v in (y0-1, y1) or u in L else T[min(5, q+1) if v == y0 else max(1, q-1) if v == y1-1 or (u-L[0]) % 16 == 15 else q]
 def poule(im, x, y):
-    """la girouette : une poule dorée, la crête au vent, sur sa tige et sa flèche de fer ; (x, y) : là où la tige est plantée"""
-    d = im.load(); C = dict(k=N, c=OR[4], l=OR[3], o=OR[2], d=OR[1], r=(206, 46, 32, 255), j=(238, 150, 40, 255), N=N, F=FER[2])
+    """la girouette : une poule blanche, la crête au vent (seule la poule d'or est dorée : R, 28/12), sur sa tige et sa flèche de fer ; (x, y) : là où la tige est plantée"""
+    d = im.load(); C = dict(k=N, c=(255, 252, 240, 255), l=(232, 226, 212, 255), o=(196, 186, 172, 255), d=(142, 130, 122, 255), r=(206, 46, 32, 255), j=(238, 150, 40, 255), N=N, F=FER[2])
     for j in range(17): d[x-1, y-j] = d[x+1, y-j] = N; d[x, y-j] = FER[3 if j % 5 else 1]
     for i in range(-10, 12): d[x+i, y-9] = d[x+i, y-7] = N; d[x+i, y-8] = FER[3 if i > 0 else 2]
     for i, h in ((-12, 3), (-11, 3), (-10, 2), (12, 3), (13, 2), (14, 1), (15, 0)):
         for j in range(-h-1, h+2): d[x+i, y-8+j] = N if abs(j) == h+1 else FER[3]
-    d[x-13, y-8] = d[x+16, y-8] = N
+    d[x+16, y-8] = N; [d.__setitem__((x-13, y-8+j), N) for j in range(-3, 4)]; [d.__setitem__((x+i, y-8+j), N) for i, k in ((-9, 2), (11, 2), (11, 3)) for j in (-k, k)]
     for j, l in enumerate(POULE):
         for i, q in enumerate(l):
             if q != '.': d[x-9+i, y-16-len(POULE)+j] = C[q]
@@ -50,12 +50,12 @@ def piece(stade=2, var=0):
     a, b, z, h2, D2 = -EAU_+68, x0+2, 36, 42, 62; pe = []
     # l'aile, au-dessus de l'eau : sur ses poutres, une rangée de fenêtres, son toit de chaume
     L = murs(a, b, h2, D2, P, stade, z=z)+toit(a, b, D2, z+h2, P, stade=stade)+[pave(q, q+5, -D2, 3.5, z-6, z, FONCE, 'uni', g=groupe(), dt=1) for q in range(a+2, b-6, 21)]+[pave(a-1, b, -2, 2.4, z-1, z+3, FONCE, g=groupe(), dt=1)]+[pave(q, q+5, -3, 2, 0, z-6, FONCE, axe='z', g=groupe(), dt=1) for q in (a+2, a+44, a+86, b-9)]
-    for x in (a+26, a+66, a+106, a+146)[:3 if b-a < 160 else 4]: L += fenetre(x, z+13, w=15, h=16, stade=stade, T=T_, volets=False)+jardiniere(x, z+13)
+    for x in (a+26, a+66, a+106, a+146)[:3 if b-a < 160 else 4]: L += fenetre(x, z+15, h=16, stade=stade, torchis=stade == 3)+jardiniere(x, z+13)
     # le corps : un haut pignon vers la route, le grenier et sa poulie
-    L += murs(x0, x1, h, D, P, stade, sauf=[(xp, 14)])+pignon(x0, x1, D, h, P, stade=stade)+porte(xp, w=26, h=34, stade=stade, double=True)+fenetre(xc, h+8, w=17, h=18, stade=stade, volets=False)
-    haut = L[-1].get('haut_') or 0; o = xp+(34 if var % 2 == 0 else -34); L += fenetre(o, 15, w=19, h=17, stade=stade, T=T_, volets=False)+jardiniere(o, 15)+fenetre(xc-28, 48, w=13, h=14, stade=stade, T=T_, volets=False)+fenetre(xc+28, 48, w=13, h=14, stade=stade, T=T_, volets=False)
-    L += [pave(xc-2.5, xc+2.5, 0, 10, h+34, h+39, FONCE, g=groupe(), dt=1)]+enseigne(xp-30 if var % 2 == 0 else xp+30, 14)
-    e = xp-30 if var % 2 == 0 else xp+30
+    L += murs(x0, x1, h, D, P, stade, sauf=[(xp, 14)])+pignon(x0, x1, D, h, P, stade=stade)+porte(xp, w=26, h=34, stade=stade, double=True)+trappe(xc, h+7)
+    haut = L[-1].get('haut_') or 0; o = xp+(34 if var % 2 == 0 else -34); L += fenetre(o, 16, h=17, stade=stade)+jardiniere(o, 15)+fenetre(xc-26, 50, h=14, stade=stade, torchis=stade == 3)+fenetre(xc+26, 50, h=14, stade=stade, torchis=stade == 3)
+    L += [pave(xc-2.5, xc+2.5, 0, 10, h+34, h+39, FONCE, g=groupe(), dt=1)]
+    e = xp-34 if var % 2 == 0 else xp+34
     # la rive gauche : la pile de pierre où tourne l'arbre de la roue
     L += [pave(-EAU_-36, -EAU_-9, Y_ROUE-13, Y_ROUE+13, 0, Z_ROUE+14, SOMBRE, 'maconne', h=7, l=15, g=groupe(), dt=1), pave(-EAU_-38, -EAU_-7, Y_ROUE-15, Y_ROUE+15, Z_ROUE+14, Z_ROUE+18, VERTE, 'maconne', h=15, l=16, g=groupe(), dt=1), pave(-EAU_-38, -EAU_-7, Y_ROUE-15, Y_ROUE+15, 0, 6, VERTE, 'uni', g=groupe(), dt=0), rondin(-EAU_-9, a+2, Y_ROUE, Z_ROUE, 4.2, FONCE, 'bois', g=groupe())]      # toute sur la berge, jamais dans l'eau (R, 28/12)
     def f(im, ox, oy):
@@ -70,7 +70,7 @@ def piece(stade=2, var=0):
         for i, j in ((-18, -10), (-6, -13), (9, -11), (20, -8), (-27, -6), (27, -5)): d[ox+X_ROUE+i, Y+j] = d[ox+X_ROUE+i+1, Y+j] = EAU[4]
         cx, cy = round(ox+xc), oy-h-34+10      # la corde de la poulie, et le sac qui monte
         for j in range(0, 42): d[cx, cy+j-2] = (176, 144, 84, 255); d[cx-1, cy+j-2] = N; d[cx+1, cy+j-2] = N
-        SL.colle(im, cx, cy+57, SAC_FERME); affiche(e, 14, 'epi')(im, ox, oy); SL.tas(im, round(ox+(x1-9 if var % 2 == 0 else x0+10)), oy+5, BLES, (2, 1))      # le blé qui attend d'être moulu (la vieille meule contre le mur : « super moche », R, 28/12)
+        SL.colle(im, cx, cy+57, SAC_FERME); affiche(e, 18, 'epi')(im, ox, oy); SL.tas(im, round(ox+(x1-7 if var % 2 == 0 else x0+8)), oy+15, BLES, (2, 1))      # le blé qui attend d'être moulu (la vieille meule contre le mur : « super moche », R, 28/12)
         for dx, dy in ((5, 3), (20, 11)): SL.pose_ombre(im, round(ox+(x0+dx if var % 2 == 0 else x1-dx)), oy+dy, M.SAC, 20)
         for x in (a+26, a+66, a+106, a+146)[:3 if b-a < 160 else 4]: fleurs(im, round(ox+x), oy-z-5+3, 18, g=int(x)+9)
         fleurs(im, round(ox+o), oy-15+8, 18, g=4)

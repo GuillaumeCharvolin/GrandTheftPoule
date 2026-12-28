@@ -14,7 +14,6 @@ T_BLOC = gam('2a2e3a 565c6c 7e8696 a4aab2 c4c8c6')
 T_VRAC = gam('20222e 3c4254 565d70 7c8495 a2a9b3')      # la pierre brute, en vrac : les tons des parois
 def de_la_carriere(L): return [dict(q, m=T_VRAC) if q.get('m') is PIERRE else q for q in L]      # une seule pierre dans toute la carrière, celle des parois : dans les caisses, les charrettes, sous la cabane (R, 28/12)
 def bloc(x, y, z, l=20, p=13, h=11, dt=1): return pave(x-l/2, x+l/2, y-p, y, z, z+h, T_BLOC, 'uni', g=groupe(), dt=dt)
-def cales(x0, x1, y0, y1): return [pave(x, x+4, y0, y1, 0, 4, CHENE, 'bois', axe='y', g=groupe(), dt=1) for x in (x0+4, x1-8)]
 T_TAILLE = np.array([c[:3] for c in gam('20222e 4a5164 626a7c 828a99 9aa1ac b6bcc1 d6dad8')])      # la roche de la carrière, plus claire là où elle vient d'être taillée
 def pierre(l, p, h, g, coins=(0, 0, 0, 0), sorte=None):
     """un bloc sorti de la carrière, à la main (R, 28/12 : « pas assez de texture ») : le dessus scié, la face taillée. sorte 0 : un bord lissé autour d'un cœur brut ; 1 : tout au ciseau, en traits penchés ; 2 : fendu aux coins, leurs saignées en haut et une fêlure. coins : ce qui est cassé au fond à gauche, au fond à droite, en bas à gauche, en bas à droite (en pixels). Rend les tons (-1 : rien)"""
@@ -52,10 +51,10 @@ def pose_pierre(d, X, Y, T, ombre=()):
     for y, x in zip(*np.nonzero(v)): k = T[y-1, x-1] if m[y, x] else -1; d[X+x-1, Y-H_+y] = (0, 0, 0, 255) if k < 0 else (*map(int, T_TAILLE[max(0, k-(1 if any(a <= x-1 < b for a, b in ombre) and k > 1 else 0))]), 255)
 CASSE = ({(0, 0): (0, 0, 5, 0), (1, 1): (0, 4, 0, 0)}, {(0, 1): (0, 0, 0, 4), (1, 0): (5, 0, 0, 0)}, {(0, 2): (0, 5, 0, 0), (1, 0): (0, 0, 3, 0)}, {(0, 0): (0, 0, 4, 0), (1, 1): (0, 6, 0, 0)})      # un ou deux coins cassés par tas, pas plus
 def blocs(g=0):
-    """des blocs taillés, empilés sur leurs cales, prêts à partir"""
-    n = ((3, 2), (2, 1), (3, 1), (2, 2))[g % 4]; l, h, p = 25, 14, 13; L, P = cales(-n[0]*(l+1)/2, n[0]*(l+1)/2, -14, 1), []
+    """des blocs taillés, empilés à même le sol, prêts à partir"""
+    n = ((3, 2), (2, 1), (3, 1), (2, 2))[g % 4]; l, h, p = 25, 14, 13; L, P = [], []      # posés à même le sol : une cale qui dépasse ne porte que du vide (R, 28/12)
     for q, k in enumerate(n):
-        for i in range(k): x = round((i-k/2)*(l+1))+(4 if q and g % 2 else 0); L.append(bloc(x+l/2, 0, 4+q*(h+1), l+1, p, h)); P.append((x, 4+q*(h+1), g*5+i*4+q*7, CASSE[g % 4].get((q, i), (0, 0, 0, 0)), q))
+        for i in range(k): x = round((i-k/2)*(l+1))+(4 if q and g % 2 else 0); L.append(bloc(x+l/2, 0, q*(h+1), l+1, p, h)); P.append((x, q*(h+1), g*5+i*4+q*7, CASSE[g % 4].get((q, i), (0, 0, 0, 0)), q))
     def f(im, ox, oy):
         d = im.load(); a = np.array(im); opaque = (a[..., 3] > 200)
         for y in range(oy-3, 0, -1):      # la place des blocs : on repart de rien
@@ -108,15 +107,11 @@ def charrette(g=0):
     if g < 2: L += [roc(i, j, a, a*.75, a*.72, 41+k*5+g, z+q, gr=groupe()) for k, (i, j, q, a) in enumerate(((-15, -16, 7, 15), (0, -17, 7, 16), (14, -16, 7, 14), (-9, -11, 6, 13), (6, -11, 6, 14), (18, -11, 6, 11), (-1, -14, 12, 14)))]
     return rends(de_la_carriere(L), 150, 90, bas=30, peint=(lambda im, ox, oy: roue_(im, ox-3*s, oy-10, 14),))
 def cabane(g=0):
-    """la cabane du carrier : des rondins sur un pied de pierre, un vieux toit de mousse crevé. Pas d'entrée tant qu'on ne peut pas y aller (R, 28/12)"""
-    w, h, D = 42, 37, 40; MO_ = gam('1c3018 2f4a22 4a6c30 6c9044 98b864'); L = [pave(-w, w, -D, -3, 0, h, FONCE, g=groupe())]+[rondin(-w-3, w+3, -3, 9+6.8*k, 3.9, CHENE, 'bois', g=groupe(), graine=k*3+g, lame=9, dt=-1) for k in range(5)]
+    """la cabane du carrier : des rondins sur un pied de pierre, un toit de lauzes, comme toutes les maisons de la montagne (R, 28/12). Pas d'entrée tant qu'on ne peut pas y aller"""
+    w, h, D = 42, 37, 40; L = [pave(-w, w, -D, -3, 0, h, FONCE, g=groupe())]+[rondin(-w-3, w+3, -3, 9+6.8*k, 3.9, CHENE, 'bois', g=groupe(), graine=k*3+g, lame=9, dt=-1) for k in range(5)]
     L += [buche(a, 9+6.8*k, 3.4, -6, 1.4, CHENE, g=groupe()) for k in range(5) for a in (-w+3, w-3)]+[pave(-w-4, w+4, -5, 1.6, 0, 5, PIERRE, 'maconne', h=6, l=11, g=groupe(), dt=1)]
-    q = toit(-w, w, D, h+3, 'hors', dx=7, faite=False); q[0].update(m=MO_, t='chaume'); L += q+[rondin(-w-9, w+9, -D/2, h+3+D/2+7, 2.6, FONCE, 'bois', g=groupe(), dt=1)]+[dict(k, y0=k['y0']+1.4, y1=k['y1']+1.4) for x in (-17, 17) for k in fenetre(x, 15, volets=False)]
-    def f(im, ox, oy):
-        B = gam('150d08 24170e 36241a 4c3422 6a4a2e')
-        a = np.array(im); xt, yt = ox+19, oy-h-24; Y, X = np.mgrid[:a.shape[0], :a.shape[1]]; r = np.hypot((X-xt)/17, (Y-yt)/11)+.13*np.sin(X*.9+1)+.12*np.sin(Y*1.3+X*.4); m = r < 1; b_ = (r < 1.16) & ~m      # le toit crevé : la mousse s'est effondrée, on voit les chevrons et le noir du dedans
-        ch = (X-xt+40) % 9; pn = np.array([list(c[:3]) for c in B]); a[m, :3] = pn[np.where(Y < yt-3, 0, 1)][m]; q = m & (ch < 4); a[q, :3] = np.array([list(c[:3]) for c in CHENE])[np.where(ch == 3, 3, np.where(ch == 0, 0, 1))][q]; q = m & (np.abs(Y-yt-3) < 1.6) & (X < xt+6); a[q, :3] = CHENE[2][:3]; a[b_ & (Y < yt+4), :3] = MO_[0][:3]; a[b_ & (Y >= yt+4), :3] = MO_[4][:3]; im.paste(Image.fromarray(a))
-    return rends(de_la_carriere(L), 140, 130, bas=30, peint=(f,))
+    L += toit(-w, w, D, h+3, 'montagnes', dx=7)+cheminee(w-12, -26, h, h+46, 'montagnes')+[dict(k, y0=k['y0']+1.4, y1=k['y1']+1.4) for x in (-18, 18) for k in fenetre(x, 15)]
+    return rends(de_la_carriere(L), 140, 176, bas=30)
 def pousses(g=0):
     """un petit buisson qui a repoussé dans la caillasse"""
     im = Image.new('RGBA', (60, 50)); ox, oy = 30, 40; k = g % 4; l = (15, 11, 18, 8)[k]; o = Image.new('RGBA', im.size); ImageDraw.Draw(o).ellipse((ox-l-3, oy-4, ox+l-1, oy+3), fill=(0, 0, 0, 88)); im.alpha_composite(o)

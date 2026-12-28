@@ -119,7 +119,7 @@ R = [
  (1, 'le ponton du lac', '25.8,40.05 26.7,39.95 27.8,40'), (1, 'camp du lac', '28.1,45 31.8,45.4 36,45 40,43.9 42.8,41.8 43,39.2'), (1, 'le lac vers la guilde', '43.4,38.9 45,39.4 46.8,39.6 48.4,40.4 49.8,42.8 52,45.2 53.6,47.4 54.2,49.6 54.2,51.2'), (1, 'sentier du lac', '42.8,38.2 42.6,34.9 39.4,33.9 34,33.4 32.9,32.4 32,32.3 31.4,31.8'),
  (1, 'dun est', '68.5,28.9 66.6,29.15 65.6,28.95 65.45,28.4 65.45,27.2 65.1,26.6 64.3,26.9 63.7,28.4 63,30.6 60.6,30.9 58.6,30.9'), (1, 'dun nord', '58.6,30.9 57,30.2 56.6,28.4 57.6,26 61.2,25.4 62.9,25.9 63.5,27.2 63.6,28.6'), (1, 'la corniche', '62.7,30.7 62.2,30 62.1,29.2 62.1,28.1 61.6,27.5 60.2,27.6'), (1, 'la caverne', '62.1,31.9 63.6,32.97 65.1,32.87'), (1, 'dun sud', '62,31.8 60.9,33.6 60.77,34.6 60.75,35.8 59.8,37.2 59.4,39.2 59.5,41.6 58.6,44.2 55.8,46.8 53.6,47.6'),
  (1, 'camp de la forêt', '57.4,70 56.6,72 56.5,74.4 55.2,75.7'), (1, 'noire ouest', '54.6,76.4 52.4,76.3 50,75 47.6,74.9 44.6,75.8 41.6,75.2 39.2,74 39.6,72 40.6,70.3'), (1, 'noire sud', '54.8,77.2 54.3,78.7 52.4,79.2 50,78.8 47,79.5 45.8,80.35 45,80.4 44.85,79.5 44.7,78.6 43.6,78.5 41.6,77.4 41.6,75.2'), (1, 'labyrinthe', '44.6,75.8 45.2,77.2 44.6,78.6'), (1, 'labyrinthe', '47.6,74.9 48.6,77 47,79.4'), (1, 'labyrinthe', '39.2,74 37.6,75.6 38.6,77.6 41.6,77.4'), (1, 'labyrinthe', '38.6,77.6 38,79.4 40.6,80.2 43.6,78.6'), (1, 'labyrinthe', '47,79.4 48.6,81 52,80.8 52.4,79.2'), (1, 'labyrinthe', '52.4,79.2 56.6,80 60.6,79.2 61.6,77.2'), (1, 'labyrinthe', '60.6,79.2 63.8,79.4 65,75.6'), (1, 'labyrinthe', '61.6,77.2 60.4,74.4 63.6,72.8 69,73.2'), (1, 'noire est', '55.8,76.6 58,76.4 61.6,77.2 65,75.6 69,73.2 73,70.6 74,68.6'),
- (1, 'le cap', '92.4,36 93,34.9 93.5,32.6'), (1, "l'anse", '89.5,45.6 90.5,44.2 91.2,42 91.6,39.6 92.4,36'), (1, 'phare du sud', '35.7,76.2 34,77.55 32.8,78.55 31.65,78.72'), ]
+ (1, 'le cap', '92.4,36 93,34.9 93.5,32.6'), (1, "l'anse", '89.5,45.6 90.5,44.2 91.2,42 91.6,39.6 92.4,36'), (1, 'phare du sud', '35.7,76.2 34,77.5 32.8,78.4 31.6,78.6'), ]
 R = [(n, nom, P_(t)) for n, nom, t in R]
 DEMI = {3: .55, 2: .38, 1: .2}
 # ------------------------------------------------------------------ les ponts : chacun le sien, on y passe à plusieurs de front (x, y, longueur, largeur, sens, nom) ; « t » : de trois quarts, dans l'axe de sa porte (`porte34.py`), ses bouts parallèles à la porte
@@ -146,7 +146,7 @@ def pieds_montees():
         for x, y, k in L: o += {'face': [(x-.3, y, x+.3, y+.55)], 'longe': [(x-.7, y, x+.36, y+.32)], 'est': [(x+.34, y-.3, x+1, y+.12)], 'ouest': [(x-1, y-.3, x-.34, y+.12)], 'pied': [(x-.2, y+.06, x+.2, y+.6)]}[k]
     return o
 # Ce que les carriers ont laissé (R, 28/12 : « c'est assez vide […] travaille sur des décors »), dessiné par `chantier_carriere.py` : (pièce, variante, x, y du pied, demi-largeur). Le carrier vivait près du trou ; la pierre se fend au pied des gradins, attend au bord de la piste, descend par la chèvre.
-DECORS = [('pousses', 2, 64.72, 13.2, .1), ('cabane', 0, 65.05, 13.3, .3), ('depot', 0, 65.62, 13.42, .28), ('pousses', 3, 64.68, 13.42, .06), ('gravats', 34, 66.0, 13.78, .1), ('grue', 0, 66.31, 13.35, .39), ('blocs', 0, 65.7, 14.2, .26), ('blocs', 1, 66.13, 14.42, .18),      # le camp du carrier : sa cabane, ses caisses, la grue au bord du trou, qui en sort un bloc
+DECORS = [('pousses', 2, 64.72, 13.2, .1), ('cabane', 0, 65.05, 13.3, .3), ('depot', 0, 65.68, 13.42, .28), ('pousses', 3, 64.68, 13.42, .06), ('gravats', 34, 66.0, 13.78, .1), ('grue', 0, 66.31, 13.35, .39), ('blocs', 0, 65.7, 14.2, .26), ('blocs', 1, 66.13, 14.42, .18),      # le camp du carrier : sa cabane, ses caisses, la grue au bord du trou, qui en sort un bloc
           ('charrette', 0, 65.4, 12.1, .3),
           ('pousses', 0, 61.62, 12.42, .1), ('fendue', 1, 62.1, 12.5, .26), ('gravats', 40, 62.5, 12.62, .13), ('blocs', 2, 62.95, 12.72, .26), ('pousses', 1, 63.32, 12.78, .1),      # où l'on fendait, où l'on taillait
           ('fendue', 0, 67.7, 10.15, .26), ('gravats', 46, 68.12, 10.3, .14), ('depot', 1, 68.5, 10.38, .24), ('pousses', 1, 67.32, 10.2, .08),
@@ -280,6 +280,9 @@ def aimante():
                 if cote_(a) == 's': bord_(nom, c, (1, 0), d+.6, .5); q = redresse(L[::9]+L[-1:], c, (0, 1), abs(h)+.35, .5); eau_met(sorte, k, q); L = echantillon(lisse(q), .06); break
 CARRE = {e[0]: e[5] for e in ETAGES if e[0] in ('le rocher de la guilde', 'les hauts de la carrière', 'la butte du village abandonné', 'la butte du hameau', 'la corniche des grottes', 'le Pays de Dun', 'le gradin de la carrière', 'le haut gradin', 'la paroi du fond', 'le trou de la carrière')}      # tracé droit à la main ; la rivière le borde, elle ne passe pas dessus
 LITS = {}
+def ecueils_(x, y, k):      # un rocher et ses petits, jamais en ligne : quatre façons de se grouper
+    return [(round(x+a, 2), round(y+b_, 2), s_, k*3+i) for i, (a, b_, s_) in enumerate((((0, 0, 'grand'), (.72, .3, 'petit'), (-.62, .42, 'plat')), ((0, 0, 'dent'), (-.5, .26, 'moyen'), (.62, -.2, 'petit')), ((0, 0, 'moyen'), (.6, .3, 'plat')), ((0, 0, 'plat'), (-.55, -.22, 'dent'), (.52, .24, 'petit')))[k % 4])]
+ECUEILS = [q for k, (x, y) in enumerate(P_('10.95,61.15 15,57.9 11.2,58.4 11.3,63.55 28.4,79.3 30.6,80.75 14.9,44.6 15.4,35.2 16.6,27.4 18.6,20.4 21.4,13.4 27.4,6.2 38.4,1.6 50.6,.9 79.2,7.4 78.6,14.6 80.9,24.2 84.4,33.4 97.9,33.1 98.6,38.2 101.2,43.6 102.6,71.6 94.6,76.2 89.7,80.8 75.2,79.2 71.8,82.4 61.6,85.7 48,86.2 37.6,84.6')) for q in ecueils_(x, y, (k*3+k//4) % 4)]      # au large des caps et des falaises, devant la digue ; jamais devant les bateaux ni les pontons (R, 28/12)
 EBOULIS = [(33.3, 81.75, 78), (33, 82, 46)]      # là où une falaise s'arrête contre une plage : des rochers tombés (x, y, largeur)
 NATUREL = ('le bas de la forêt noire', 'les fosses du marais')      # du sable, une marche basse : leur bord reste une courbe
 def hauteur(h, mat): return h/2 if mat in ('taille', 'sable') else (1 if h > 0 else -1)*(.2 if abs(h) < .6 else .5 if abs(h) < 1.35 else 1)      # une marche, une falaise, deux falaises : la même partout
@@ -677,6 +680,9 @@ def controle():
     for nom, x, y, _ in POSTES+[('le guet', x, y, 0) for s_, _, x, y in TOURS if s_[:2] == 'b_']: at(va, x, y) or perdus.setdefault(nom, []).append((round(x, 1), round(y, 1)))
     for a in B: x, y = porte(a); a['sorte'] != 'navire' and not any(at(va, x+dx, y+dy) for dx in (-.3, 0, .3) for dy in (0, .4)) and perdus.setdefault('porte', []).append(a['nom'])
     for k, v in perdus.items(): E.append(f'{k} : on ne peut pas y aller à pied : {v[:6]}')
+    pres = elargi(~C.eau | C.quai | C.lac | C.riv, 6); large = elargi(np.logical_or.reduce([(C.X >= e[0]) & (C.X <= e[2]) & (C.Y >= e[1]) & (C.Y <= e[3]) for e in (emprise(q, .6) for q in B if q['sorte'] == 'navire')]) | C.quai, 14)
+    for x, y, s_, _ in ECUEILS:      # un écueil est dans la mer, sans toucher la rive, à l'écart des bateaux et des pontons
+        if 10 < x < 111 and 0 < y < 87 and (at(pres, x, y) or at(large, x, y)): E.append(f'écueil {s_} mal posé en {x}, {y}')
     nav = [q for q in B if q['sorte'] == 'navire' and q['ou'] == Q]      # chaque bateau du port gagne la mer
     for a in nav:
         plein = ~C.eau|C.quai
@@ -823,7 +829,7 @@ def dessine(x0, y0, x1, y1, e, noms=2, res=True, S=None):
             if ok and r.random() < .8: file.append((y, 'pic', (x, y, g)))
     for nom, L in S.items():
         for _, p in L: file += [(b_, 'res', (a, b_, nom)) for a, b_ in p] if res else []
-    file += [(b_['y']+b_['h']/2, 'bat', b_) for b_ in B]+[(y, 'tour', (s_, n_, x, y)) for s_, n_, x, y in TOURS]+[(y, 'objet', (s_, x, y)) for s_, x, y in OBJETS+[('embuscade', *q) for q in EMBUSCADES]+[('barque'+q[2], *q[:2]) for q in BARQUES]+[('garde', *q) for q in GARDES_G]]+[(q[2], 'poste', q) for q in POSTES]
+    file += [(b_['y']+b_['h']/2, 'bat', b_) for b_ in B]+[(y, 'tour', (s_, n_, x, y)) for s_, n_, x, y in TOURS]+[(y, 'ecueil', (x, y, s_)) for x, y, s_, _ in ECUEILS]+[(y, 'objet', (s_, x, y)) for s_, x, y in OBJETS+[('embuscade', *q) for q in EMBUSCADES]+[('barque'+q[2], *q[:2]) for q in BARQUES]+[('garde', *q) for q in GARDES_G]]+[(q[2], 'poste', q) for q in POSTES]
     for nom, p, g, arches in MURS:
         biais = [z for q in g for z in [pan_biais(p, q)] if z]; bouts = [k for z in biais for k in z]
         for (a, b_), (c, d_) in zip(p, p[1:]):
@@ -872,6 +878,7 @@ def dessine(x0, y0, x1, y1, e, noms=2, res=True, S=None):
             for k in (.26, .38, .5, .62, .74): d.line((*t(*m(k, .62)), *t(*m(k, .36))), fill=hx('3a4456'), width=max(1, round(.07*e)))
             for x, y in sorted(q, key=lambda k: k[1]): bloc(x-.34, y-1.2, x+.34, y+.36, '8a8276'); bloc(x-.4, y-1.6, x+.4, y-1, 'e2b23c')
         elif sorte == 'arche': x, y = q; bloc(x-1.25, y-1, x-.75, y+.35, '8a8276'); bloc(x+.75, y-1, x+1.25, y+.35, '8a8276'); bloc(x-.75, y-.3, x+.75, y+.28, '1d4a66'); [bloc(x-.62+k*.3, y-.3, x-.56+k*.3, y+.28, '3c3a40', hx('3c3a40')) for k in range(5)]
+        elif sorte == 'ecueil': x, y, s_ = q; r_ = {'grand': .34, 'dent': .24, 'moyen': .24, 'plat': .22}.get(s_, .14); rond(x, y, r_*1.4, '7cbcd6', hx('7cbcd6')); poly([(x-r_, y+r_*.5), (x-r_*.6, y-r_*.8), (x+r_*.4, y-r_), (x+r_, y+r_*.4)], '6c707c')
         elif sorte == 'bat': batiment(q, d, t, e, bloc, poly, rond)
         elif sorte == 'tour':
             s_, _, x, y = q
@@ -1042,6 +1049,6 @@ def exporte(S):
     json.dump(dict(_lisez_moi="Le plan de la nouvelle île (v0.4), écrit par scripts/dessin/plan.py, dans les coordonnées de docs/donnees/cartes/carte.json. Le jeu ne le lit pas.", depart=[88.6, 73.4], contour=pt(COTE), ilot=pt(ILOT), digue=pt(MOLE), lacs=[dict(nom=n, forme=pt(p)) for n, p in LACS.items()], rivieres=[dict(nom=n, largeur=l, points=pt(p)) for n, (l, p) in RIV.items()],
         zones=[z('montagne', 'les Monts Brumeux', MONT)]+[z('foret', n, p) for _, n, p in FORETS]+[z('marais', 'le marais', MARAIS), z('prairie', 'le Pays de Dun', PATURE), z('ville', 'la ville des montagnes', VILLE), z('carriere', 'la carrière', CARRIERE)]+[z('prairie', 'les alpages', p) for p in PRES]+[z('plage', n, p) for n, p in PLAGES]+[z('champs', None, p) for p in CHAMPS],
         chemins=[dict(niveau={3: 'route', 2: 'chemin', 1: 'sentier'}[n], nom=nom, points=pt(p)) for n, nom, p in R], ponts=[dict(zip(('x', 'y', 'longueur', 'largeur', 'sens', 'nom'), q)) for q in PONTS], murailles=[dict(nom=n, points=pt(p), portes=pt(g), arches=pt(a)) for n, p, g, a in MURS], quais=pt(QUAIS), places=[dict(nom=n, x0=a, y0=b_, x1=c, y1=d) for n, a, b_, c, d in PLACES],
-        batiments=B, tours=pt(TOURS), objets=pt(OBJETS), barques=pt(BARQUES), embuscades=pt(EMBUSCADES), passerelles=pt(PASSERELLES), postes=pt(POSTES), ruisseaux=pt(RUISSEAUX), mares=pt(MARES), etages=[dict(nom=a, niveau=b_, hauteur=c, matiere=d, forme=pt(f)) for a, b_, c, d, _, f in ETAGES], passages=[dict(x=q['x'], y=q['y'], sorte='pente' if q['pente'] else 'escalier', chemin=q['nom'], de=q['de'], a=q['a']) for q in PASSAGES], marches=pt(FALAISES), haies=pt(HAIES), vallons=pt(VALLONS), recoltes={k: [list(q) for _, p in v for q in p] for k, v in S.items()}), open(ART+'/plan/ile.json', 'w'), ensure_ascii=False, indent=0)
+        batiments=B, tours=pt(TOURS), objets=pt(OBJETS), barques=pt(BARQUES), embuscades=pt(EMBUSCADES), passerelles=pt(PASSERELLES), postes=pt(POSTES), ruisseaux=pt(RUISSEAUX), mares=pt(MARES), etages=[dict(nom=a, niveau=b_, hauteur=c, matiere=d, forme=pt(f)) for a, b_, c, d, _, f in ETAGES], ecueils=[list(q[:3]) for q in ECUEILS], passages=[dict(x=q['x'], y=q['y'], sorte='pente' if q['pente'] else 'escalier', chemin=q['nom'], de=q['de'], a=q['a']) for q in PASSAGES], marches=pt(FALAISES), haies=pt(HAIES), vallons=pt(VALLONS), recoltes={k: [list(q) for _, p in v for q in p] for k, v in S.items()}), open(ART+'/plan/ile.json', 'w'), ensure_ascii=False, indent=0)
 if __name__ == '__main__' and sys.argv[1:2] == ['controle']:
     S, E = controle(); exporte(S); print({k: [len(p) for _, p in v] for k, v in S.items()}); print(len(PASSAGES), 'passages :', sum(q['pente'] for q in PASSAGES), 'pentes,', sum(not q['pente'] for q in PASSAGES), 'escaliers ;', ', '.join(f"{q[0]} {sum(q[0] in k['sur'] for k in PASSAGES)}" for q in ETAGES)); print(len(E), 'défauts'); [print(' -', e) for e in E]

@@ -1,5 +1,5 @@
 """La grue de la carrière (R, 28/12 : « la machine […] trop simple, je suis sûr que tu peux faire mieux ») : une grande roue où l'on marche, comme sur les chantiers du Moyen Âge.
-Elle se lit de gauche à droite : on marche dans la roue, la corde s'enroule sur son moyeu, passe en haut du mât, file au bout de la flèche et sort un bloc de la fosse, tenu par ses griffes de fer. Dessinée à la main, pièce par pièce, du fond vers nous ; x vers la droite, y vers le bas, (0, 0) : le sol au pied du mât. python3 grue.py <png>"""
+Elle se lit de gauche à droite : on marche dans la roue, la corde s'enroule sur son moyeu, passe en haut du mât, file au bout de la flèche et sort un bloc de la fosse, tenu par deux cordes et un crochet. Dessinée à la main, pièce par pièce, du fond vers nous ; x vers la droite, y vers le bas, (0, 0) : le sol au pied du mât. python3 grue.py <png>"""
 import sys; sys.dont_write_bytecode = True
 import math, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -47,15 +47,12 @@ def roue(s, x, y, R=35.45, prof=11):
     k = np.where(((a+(d-R)*1.2) % 45) < 1.9, 0, k); s.pose(m, B[np.clip(k, 0, 4)])      # huit pièces de bois courbe, leurs joints
     for t in range(0, 360, 45):
         for q in (-6, 8): i, j = round(x+math.cos(math.radians(t+q))*(R-3)), round(y+math.sin(math.radians(t+q))*(R-3)); s.o[j+OY, i+OX, :3] = F[4]; s.o[j+OY+1, i+OX, :3] = F[0]; s.o[j+OY, i+OX+1, :3] = F[2]
-def griffes(s, x, y, l, h):
-    """les griffes de fer : un anneau, deux bras courbes qui serrent le bloc par ses côtés ; plus il pèse, plus elles serrent"""
-    for q in (-1, 1):
-        P = [(0, 0), (5, 3), (l/2+1, 8), (l/2+3, 14), (l/2+2, h), (l/2-2, h+2)]; m = np.zeros((H, W), bool)
-        for (a, b), (c, d) in zip(P, P[1:]):
-            n = int(max(abs(c-a), abs(d-b))*2)+1
-            for k in range(n+1): i, j = x+q*(a+(c-a)*k/n), y+b+(d-b)*k/n; m |= (np.abs(X-i) <= 1) & (np.abs(Y-j) <= .8)
-        s.pose(m, F[np.where((X+Y) % 7 == 0, 3, np.where(q*(X-x) > l/2+1.5, 3 if q > 0 else 1, 2))])
-    s.disque(x, y-1, 4, F, dans=2)
+def elingue(s, x, y, l, p, h, haut):
+    """le bloc pend comme un paquet (R, 28/12 : « la pince tient bizarrement la pierre ») : deux cordes passent dessous, remontent devant et derrière, et se rejoignent au crochet. x : son milieu, y : le bas de sa face, haut : où est le crochet"""
+    e = l/2-5
+    for q in (-1, 1): s.corde(x+q*e, y-h-p+1, x+q*1.5, haut+4)      # les brins de derrière, puis ceux de devant
+    for q in (-1, 1): s.corde(x+q*e, y-h, x+q*2.5, haut+5); s.corde(x+q*e, y-1, x+q*e, y-h)
+    m = (np.abs(X-x) <= 1) & (Y >= haut-5) & (Y <= haut); s.pose(m, F[np.where(X > x, 4, 2)]); a = np.hypot(X-x, Y-haut-3); m = (a <= 5) & (a >= 2.6) & ~((X < x-1) & (Y < haut+3)); s.pose(m, F[np.where(X-x-(Y-haut) > -1, 3, np.where(X < x-1, 1, 2))])
 def grue(g=0):
     import chantier_carriere as CC
     s = Grue(); om = np.zeros((H, W), bool); om |= ((X+30)/44.)**2+((Y-3)/8.)**2 < 1; om |= (np.abs(X-6) < 44) & (Y > -4) & (Y < 9) & (X+Y*1.5 > -30); om |= ((X-85)/15.)**2+((Y-29)/6.)**2 < 1; s.o[om] = (0, 0, 0, 88)      # l'ombre ; celle du bloc est au fond du trou
@@ -73,8 +70,8 @@ def grue(g=0):
     s.poutre(rx-22, -1, rx-1, ry, 5.6, 17); s.poutre(rx+22, -1, rx+1, ry, 5.6, 18); s.poutre(rx-13, -17, rx+13, -17, 4, 19)      # le chevalet, devant la roue
     for x, y, a, l, e in ((28, -9, 90, 11, 5), (28, -58, 90, 13, 6), (28, -90, 90, 11, 5), (28, -105, 90, 11, 5), (80, -110, -47, 9, 4), (rx-21, 1, 0, 9, 4), (rx+22, 1, 0, 9, 4), (46, 1, 0, 9, 4)): s.bande(x, y, a, l, e)
     s.disque(rx, ry, 9, C); d, a = np.hypot(X-rx, Y-ry), np.arctan2(Y-ry, X-rx); m = (d <= 9) & (d > 4) & ((d+a/2/math.pi*2.6) % 2.6 < .9); s.o[m, :3] = C[1]; s.disque(rx, ry, 4, F); s.disque(rx, ry, 1.3, F, False)      # la corde enroulée sur le moyeu
-    s.corde(30, -117, 88, -125); s.corde(93, -116, 93, -60)      # du mât à la flèche, puis le bloc
+    s.corde(30, -117, 88, -125); s.corde(93, -116, 93, -76)      # du mât à la flèche, puis le bloc
     s.poulie(28, -112, 6); s.poulie(88, -119, 6)
-    im = Image.fromarray(s.o.astype(np.uint8), 'RGBA').copy(); l, h, p = 25, 14, 13; CC.pose_pierre(im.load(), OX+93-13, OY-22, CC.pierre(l, p, h, 9, (0, 0, 0, 4), 0)); s.o = np.array(im).astype(int); griffes(s, 93, -58, l, 27)
+    im = Image.fromarray(s.o.astype(np.uint8), 'RGBA').copy(); l, h, p = 25, 14, 13; CC.pose_pierre(im.load(), OX+93-13, OY-22, CC.pierre(l, p, h, 9, (0, 0, 0, 4), 0)); s.o = np.array(im).astype(int); elingue(s, 93, -23, l, p, h, -72)
     return Image.fromarray(s.o.astype(np.uint8), 'RGBA'), OX, OY
 if __name__ == '__main__': i = grue()[0]; o = Image.new('RGBA', i.size, (124, 120, 100, 255)); o.alpha_composite(i); o.convert('RGB').resize((i.width*5, i.height*5), 0).save(sys.argv[1])

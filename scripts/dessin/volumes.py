@@ -91,6 +91,7 @@ def maconnerie(u, v, g, h=9, l=17, calme=0):
     k = np.floor(v/h).astype(int); H = hasard(g); dec = (H[k % 97, 1]*l).astype(int); L = l; a = u+dec+(k % 2)*l//2; q = np.floor(a/L).astype(int); coupe_ = (H[k % 97, q % 97] < .3); fu = np.floor(a).astype(int) % L; fv = np.floor(v).astype(int) % h
     creux = (fu == 0) | (fv == 0) | (coupe_ & (fu == L//2)); t = H[(k+11) % 97, (q*2+(coupe_ & (fu > L//2))) % 97]; d = np.where(t < (.12 if calme else .3), -1, np.where(t > (.93 if calme else .85), 1, 0)).astype(int); d += ((fv == h-1) & (fu > 2)) | (((fu == L-1) | (coupe_ & (fu == L//2-1))) & (fv > 2)); return d, creux
 def grain(q, X, Y, Z, n, g):
+    if 'ux' in q and q['f'] == 'pave' and (q.get('axe', 'x') == 'x' or q['t'] in ('vitre', 'fer')) and q['t'] != 'maconne': X = X-q['ux']+200 if q['t'] != 'bois' else X-q['ux']+200      # une pièce copiée : le fil part d'elle, pas du mur
     t = q['t']; haut = n[..., 2] > .5; face = ~haut; k = dict(lame=q.get('lame', 0), long=q.get('long', 0)); zero = np.zeros(X.shape, int), np.zeros(X.shape, bool)
     if q['f'] == 'taille' and t == 'bois': a = q['axe']; u = X*a[0]+Y*a[1]+Z*a[2]; w = np.where(abs(a[0]) > .8, np.where(haut, Y, Z), X); return bois(u, w, g, **k)
     if t == 'bois':

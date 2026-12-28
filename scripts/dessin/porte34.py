@@ -117,7 +117,11 @@ class Porte:
         """là où un mur vu de côté arrive sur l'angle de la tour : la petite porte de la muraille (`fort.petite_porte`), bien de face, au bout du chemin de ronde ; un petit bloc de pierre posé devant l'angle, dont le dessus rejoint les deux faces (R, 28/12 : « une porte classique », « en haut », le contour en pierre de muraille). (a, b) : le milieu du seuil ; z : le chemin de ronde"""
         D_ = np.array(FO.petite_porte(FO.STYLE)).astype(int); D_ = D_ if s.sens > 0 else D_[:, ::-1]; h, w = D_.shape[:2]; x, y = OX+a+b, OY+(a-b)//2-z; x0, y0 = x-w//2, y-h+1; q = s.neuf(); n = np.zeros((H, W), bool); coin = LG+COTE
         for X_ in range(x0+1, x0+w-1): n[max(0, OY+coin//2-(z+h-2)-abs(X_-OX-coin)//2):y0+1, X_] = True      # le dessus du bloc : du haut de la porte jusqu'à la tour, à cette hauteur-là
-        q[n, :3] = ton(C, .94); q[n & ~np.roll(n, 2, 0), :3] = ton(M, .82); q[n, 3] = 255; s.pose(q); colle(s.o, D_, x0, y0)
+        G_ = ('LLLL.LLLLLDLLLL..LLLLDLLL.LLLL', 'CCCCCCMMCCDCCCCCCCCCCDCCCCCCMC', 'CMMCCCCCCCDCCCCCCCCCCDCMMCCCCC', 'CCCCCCCCCCDCCCCCCCCCCDCCCCCCCC', 'DDDDDDDDDDDDDDDDDDDDDDDDDDDDDD', 'LLLCCDLLLCCCCCCCCCCCCCCLLDLLLL', 'CCCMCDCCCCCCCCCCCCCCCCCCCDCMCC', 'CMCCCDCCCCCCCCCCCCCCCCCCCDCCCM', 'DDDDDDDDDDDDDDDDDDDDDDDDDDDDDD', 'LLLCCDLLLCCCCCCCCCCCCCCLLDLLLL')      # le dessus du bloc, du bord vers la tour : deux rangs de dalles, leurs joints, des éclats (R, 28/12 : « un chouillas de texture »)
+        for j in range(1, 16):
+            for i in range(1, w-1):
+                if n[y0-j, x0+i]: q[y0-j, x0+i, :3] = {'M': ton(C, .84), 'C': ton(C, .95), 'D': ton(M, .78), 'L': L, '.': C}[G_[(j-1) % 10][i-1]]
+        o_ = n & ~np.roll(n, 2, 0); q[o_, :3] = ton(q[o_, :3], .74); q[n, 3] = 255; s.pose(q); colle(s.o, D_, x0, y0)
     def banniere(s, a, b, z, w=24, h=60):
         """la bannière, pendue à la face de devant : le même drap, les mêmes ors, vus de biais"""
         q = s.neuf(); m, u, v = s.so(a, b, w, z-h, z); y = z-1-v; cx = w/2-.5; O = np.array(hx('7a4a10 b87a1c e0a838 f8d070')); V = np.array(hx(s.pays[1])); fin = h-1-np.abs(u-cx).astype(int); n = m & (y < fin); pli = np.array([1, 1, 2, 2, 2, 2, 1, 1, 2, 2, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 2, 2, 3, 3]); pli = pli[:w] if s.sens > 0 else pli[:w][::-1]; q[n, :3] = V[pli[u[n]]]
@@ -128,7 +132,7 @@ class Porte:
         c, O = COTE, []
         def fin(): O.append(affine(s.o, D)); s.o = s.neuf()
         s.tour(-c, 0, 4); s.biaise(0, 9, H_P); s.toit(-c, 0, 4); s.banniere(8-c, 0, H_T-24); s.mur(b0, 'passage'); fin()
-        s.mur(b0, 'mur'); s.ronde(b0, 0); fin(); s.ronde(b0, 1); s.tour(LG, 0, 6); s.de_face(LG+COTE+2, -2, H_P-44); s.toit(LG, 0, 6); s.banniere(LG+4, 0, H_T-24, 20); fin(); t = s.neuf(); [colle(t, q, 0, 0) for q in O]
+        s.mur(b0, 'mur'); s.ronde(b0, 0); fin(); s.ronde(b0, 1); s.tour(LG, 0, 6); s.de_face(LG+COTE+2, -2, H_P-39); s.toit(LG, 0, 6); s.banniere(LG+4, 0, H_T-24, 20); fin(); t = s.neuf(); [colle(t, q, 0, 0) for q in O]
         for x, y in doubles(t): q = next(q for q in O[::-1] if q[y+1, x+1, 3] == 255); q[y+1, x+1, :3] = D      # un trait double, d'une couche à l'autre
         return [FO.img(q if s.sens > 0 else q[:, ::-1]) for q in O]
     def rend(s):

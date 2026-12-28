@@ -113,6 +113,19 @@ Toujours commencer par la colonne de gauche.
 « l'intérieur de l'anse continue "dans" le sol » (la porte de trois quarts)
 - Chaque face a son pied au sol, dans **sa** direction : ce qui s'enfonce remonte à l'écran. → œil : suivre au doigt le bas de chaque face, une par une ; il ne descend jamais plus bas que le sol où elle est posée. L'ombre s'arrête au même endroit que ce qui la fait.
 
+### La même chose, le même dessin ●
+« au lieu de générer plein de fenêtres différentes, fais une fenêtre, applique-toi, et ensuite tu la copies » · « pas assez de détail sur les contours » · « différente forme et différente texture […] en fonction de la place que tu as »
+- Une pièce d'architecture (fenêtre, porte, volet, pancarte, bac) se dessine **une fois**, avec soin, puis se copie au pixel près (`copies_mur.py`) ; son grain part d'elle, jamais du mur. Quand il en faut plusieurs : une petite famille, la forme suit la place, la matière suit le mur. → œil : deux fenêtres côte à côte sont superposables.
+- Un contour de fenêtre est une vraie pièce : linteau, montants, appui, chevilles ou joints ; ni une bande claire épaisse, ni un trait nu.
+- Une pancarte : grande, l'emblème en gros sur du bois sombre qui a ses planches ; jamais un aplat autour.
+- Seule la poule d'or est dorée. Un toit est celui de son royaume. Les deux tours d'une porte sont les mêmes.
+
+### Ce qui touche, ce qui porte ●
+« la pince tient bizarrement la pierre » · « le pied supporte du vide » · « une bûche qui est dans le mur » · « faut quand même que les bûches se soutiennent sur le mur » · « le blé est trop dans la maison »
+- Ce qui est posé contre un mur le **touche** sans y entrer ; une pile penche vers le mur qui la tient, et se retourne de l'autre côté. Une cale ne dépasse pas de ce qu'elle porte. Ce qui pend se tient comme un paquet : des cordes qui font le tour, un crochet. → œil : à la loupe, chaque contact, à gauche et à droite.
+- Rien contre le pied d'un bâtiment où l'on entre : on doit pouvoir aller devant sa porte. Un rocher de mer est à demi noyé (roche mouillée, algues, écume), jamais posé sur l'eau.
+- Là où un chemin de ronde arrive sur le côté d'une tour, on voit au moins le contour de pierre de sa porte.
+
 ## 3. Jouer sa revue avant lui
 Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait**, avec ses mots. Les corriger. Recommencer jusqu'à n'en trouver aucun. Puis seulement montrer, et dire ce qui reste faible.
 
@@ -122,7 +135,7 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 | Les ponts | la route arrive de travers ; l'ombre dessous bizarre ; les piliers pas dans l'axe ; tous pareils | un pont droit, une rive dessinée avec lui, un pilier copié quatre fois, une idée par pont ; quelqu'un à 3 de front dessus |
 | La cascade | l'eau s'arrête, se jette dans le sol ; un arbre devant | haut, chute et bassin = une seule pièce ; un rocher à chaque épaule |
 | Le rocher et son arbre | l'arbre est posé dessus ; de la mousse qui saute d'un bloc à l'autre | le tronc sort d'une fente ; deux ou trois modèles, pas vingt |
-| Les bannières (vison, aigle), la balance | pas symétrique, trop petit, noir dedans | 27 px de large, une moitié et son reflet, comme `fort.TETE` |
+| La bannière de l'aigle, la balance | pas symétrique, trop petit, noir dedans | 27 px de large, une moitié et son reflet, comme `fort.TETE` |
 | La place forte des plaines | c'est la même que le plan d'avant ; petite ; vide ou bourrée ; on ne comprend pas par où on monte | dire l'idée d'abord ; le donjon domine, au milieu ; des gardes à l'échelle ; suivre à pied chaque trajet (entrer, monter au rempart, garder, voir le roi) avant de dessiner |
 | L'assemblage dans l'île | un raccord mur/falaise, une tour coupée par un arbre, l'herbe en bande | la liste des rencontres, puis toute la vue en carreaux (`loupe.py vue.png s.png`) |
 

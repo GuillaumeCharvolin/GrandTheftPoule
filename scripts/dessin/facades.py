@@ -6,7 +6,7 @@ import functools, math, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from salle import *
 from volumes import *
-import meubles as M
+import meubles as M, copies_mur as CM
 from meubles import groupe, grille, ACAJOU, FORGE, LAITON, CORDE, BRIQUE
 CHAUME = gam('5c4222 8c6a30 bc9444 dcb860 f2dc94'); BARDEAUX = gam('16181e 272c36 3a424e 525c6a 74808e'); LAUZE = gam('2e3038 484c58 666c7a 8a909e b2b8c2'); PLANCHE = gam('3c3a3c 5c5a5a 807e7a a4a298 c8c6b8'); TAILLE = gam('3c3a40 5a5860 7e7c84 a4a2a6 cac8c8'); VITRE = gam('16203a 24365c 38588c 6c94c4 c0dcf0')
 PAYS = {'plaines': dict(toit=CHAUME, t='chaume', tissu=VERT, accent=OR, b=6), 'montagnes': dict(toit=LAUZE, t='lauze', tissu=ROUGE, accent=BLEU, b=3), 'port': dict(toit=BARDEAUX, t='bardeaux', tissu=VIOLET, accent=CYAN, b=3), 'hors': dict(toit=CHAUME, t='chaume', tissu=gam('24180e 40291a 5e3f26 7e5836 a0764a'), accent=OR, b=6)}
@@ -78,23 +78,38 @@ def porte(x, y=0, w=18, h=31, stade=1, T=None, z=0, double=False):
     else: L += [pave(a-3, a, y, y+4, z, z+h+3, FONCE, axe='z', g=q, dt=1), pave(b, b+3, y, y+4, z, z+h+3, FONCE, axe='z', g=q, dt=1), pave(a-4, b+4, y, y+4.6, z+h, z+h+4, FONCE, g=q, dt=1)]
     L += [pave(a, b, y, y+2.4, z, z+h, ACAJOU, axe='z', lame=(w/3 if not double else w/6), g=g, dt=0)]+[pave(a, b-3 if not double else b, y+2.4, y+3, z+c, z+c+2.4, FORGE if stade > 1 else FONCE, 'uni', g=g, dt=1) for c in (6, h-8)]
     if double: L.append(pave(x-.6, x+.6, y+2.4, y+2.8, z, z+h, NOIR, 'uni', g=g))
-    L += [pave(c, c+2, y+2.4, y+4, z+14, z+16.4, OR, 'uni', g=groupe(), dt=1) for c in ((b-4,) if not double else (x-4, x+2))]+([pave(a-5, b+5, y, y+7, 0, 2.4, PIERRE, 'maconne', h=8, l=15, g=groupe(), dt=1)] if z == 0 else []); return L
-def fenetre(x, z, y=0, w=15, h=16, stade=1, T=None, volets=True):
-    """une petite fenêtre, ses volets ; le royaume se voit à leur couleur"""
-    g, q = groupe(), groupe(); a, b = x-w/2, x+w/2; L = [pave(a, b, y, y+.6, z, z+h, VITRE, 'vitre', g=g, dt=1), pave(x-.8, x+.8, y, y+1.6, z, z+h, FONCE if stade < 3 else FORGE, 'uni', g=g, dt=1), pave(a, b, y, y+1.6, z+h/2-.8, z+h/2+.8, FONCE if stade < 3 else FORGE, 'uni', g=g, dt=1)]
-    L += [pave(a-2.4, a, y, y+2, z-2, z+h+2.4, FONCE, axe='z', g=q, dt=1), pave(b, b+2.4, y, y+2, z-2, z+h+2.4, FONCE, axe='z', g=q, dt=1), pave(a-2.4, b+2.4, y, y+2.2, z+h, z+h+3, FONCE, g=q, dt=1)] if stade == 1 else [pave(a-3.4, b+3.4, y, y+2, z-1, z+h+5, PIERRE if stade == 2 else TAILLE, 'maconne', h=6, l=9, g=q, dt=1)]; L = L[-1:]+[dict(k, y1=k['y1']+1.6) for k in L[:-1]] if stade > 1 else L
-    L.append(pave(a-4, b+4, y, y+4.4, z-3.4, z-1, PIERRE if stade > 1 else FONCE, 'uni', g=groupe(), dt=1))
-    if volets and T: v = groupe(); L += [pave(c, c+7, y+1, y+2.6, z-1, z+h+1, T, 'uni', g=v, dt=lambda A, B, c=c: np.where(np.floor(A-c).astype(int) % 3 == 0, -1, 0)) for c in (a-10, b+3)]+[pave(c, c+7, y+2.6, y+3, z+k, z+k+1.6, T, 'uni', g=v, dt=-1) for c in (a-10, b+3) for k in (3, h-5)]
+    L += [pave(c, c+2, y+2.4, y+4, z+14, z+16.4, OR, 'uni', g=groupe(), dt=1) for c in ((b-4,) if not double else (x-4, x+2))]+([pave(a-5, b+5, y, y+7, 0, 2.4, PIERRE, 'maconne', h=8, l=15, g=groupe(), dt=1)] if z == 0 else []); return copie(L, x)
+def tampon(nom, x0, z0, y=0, e=1.6, T=None):
+    """une pièce de `copies_mur.py`, posée sur un mur : la même partout, au pixel près ; elle garde son épaisseur (e), donc son ombre et son trait noir"""
+    a = CM.image(nom, T and tuple(map(tuple, T))); return pave(x0, x0+a.shape[1], y+max(0, e-1.2), y+e, z0, z0+a.shape[0], CHENE, 'uni', g=groupe(), dt=1, tampon=a)
+def copie(L, x):
+    """la même pièce partout, jusqu'au fil de son bois : son grain ne dépend plus de l'endroit où elle est (R, 28/12)"""
+    return [dict(q, ux=x, graine=q.get('graine', 3+i)) for i, q in enumerate(L)]
+def bandes(s, x0, z0, y0, y1, g=None):
+    """un dessin posé sur un mur, découpé en rangs de même largeur : sa forme est la sienne (un arc, un rond), son trait noir et son ombre la suivent"""
+    p = s[..., 3] > 0; L = []; g = g or groupe(); n = len(s); r = [(int(np.argmax(l)), len(l)-int(np.argmax(l[::-1]))) for l in p]; a = 0
+    for b in range(1, n+1):
+        if b == n or r[b] != r[a]: u, v = r[a]; L.append(pave(x0+u, x0+v, y0, y1, z0+n-b, z0+n-a, CHENE, 'uni', g=g, dt=1, tampon=s[a:b, u:v])); a = b
     return L
-def jardiniere(x, z, y=0, w=20): g = groupe(); return [pave(x-w/2, x+w/2, y+1, y+7, z-9, z-4, CHENE, g=g, dt=0)]
+def trappe(x, z, y=0, w=17, h=19):
+    """la trappe d'un grenier, là où monte la corde : deux vantaux de planches, leurs pentures, un cadre et un seuil"""
+    g, q = groupe(), groupe(); a, b = x-w/2, x+w/2; return copie([pave(a-3, a, y, y+2.6, z, z+h, FONCE, axe='z', g=q, dt=1), pave(b, b+3, y, y+2.6, z, z+h, FONCE, axe='z', g=q, dt=1), pave(a-5, b+5, y, y+4, z+h, z+h+4, FONCE, g=q, dt=1), pave(a-5, b+5, y, y+5, z-3, z, FONCE, g=groupe(), dt=1), pave(a, b, y, y+1.4, z, z+h, ACAJOU, axe='z', lame=w/4, g=g, dt=0)]+[pave(a, b, y+1.4, y+2, z+c, z+c+2, FORGE, 'uni', g=g, dt=1) for c in (3, h-6)]+[pave(x-.6, x+.6, y+1.4, y+2.2, z, z+h, NOIR, 'uni', g=g)], x)
+def matiere(stade, pays, torchis=False):
+    """le contour d'une fenêtre est fait de ce que porte le mur : du bois sur le bois et le torchis, de la pierre sur la pierre (avec un linteau de chêne, sauf en montagne et sur la pierre de taille)"""
+    return 'bois' if stade == 1 or torchis else 'pierre' if pays == 'montagnes' or pays == 'port' and stade == 3 else 'chene'
+def fenetre(x, z, y=0, w=15, h=16, stade=1, T=None, volets=True, forme='simple', pays='plaines', torchis=False):
+    """une fenêtre de la famille (`copies_mur.fenetre`) : sa forme selon la place, sa matière selon le mur ; w et h : la place, elle se met au milieu. Ses volets sont à la couleur du royaume"""
+    F = CM.fenetre(forme, matiere(stade, pays, torchis)); H = F[0][0].shape[0]; b = round(z+h/2-H/2)+F[0][2]*-1; X = round(x-.5); L = sum((bandes(s, X+dx, b+dz, y+max(0, e-1.2), y+e) for s, dx, dz, e in F), [])
+    if volets and T and forme in ('simple', 'large'): m = F[1][0].shape[1]//2; L += [tampon('volet', c, b-1, y, 4, T) for c in (X-m-8, X+m+2)]
+    return L
+def jardiniere(x, z, y=0, w=21): a = round(x-.5)-w//2; return [pave(a, a+w, y+1, y+6.4, z-9, z-5, FONCE, g=groupe(), dt=-1, tampon=CM.image('bac', None, w))]      # w : 21, ou 31 sous une fenêtre large
 def fleurs(im, x, y, w=18, T=None, g=0):
+    if T is None and w in (18, 21, 31): q = CM.fleurs(max(21, w)); return im.alpha_composite(q, (x-q.width//2, y-q.height+1))      # le bac des fenêtres : toujours le même
     r = random.Random(g); d = im.load(); F = gam('1c4a1c 2f7a2a 58a83c 8cd060'); C = T or gam('c03020 e85c40 ffb080')
     for i in range(-w//2+1, w//2): h = r.randint(2, 4); [d.__setitem__((x+i, y-j), F[min(3, j+r.randint(0, 1))]) for j in range(h)]; d[x+i, y-h] = N if r.random() < .55 else F[3]
     for i in range(-w//2+3, w//2-1, 4): j = y-r.randint(2, 4); [d.__setitem__((x+i+a, j+b), C[c]) for a, b, c in ((0, 0, 2), (1, 0, 1), (0, 1, 1), (1, 1, 0))]
 def poteau(x, y, z0, z1, m=FONCE, w=4): return pave(x-w/2, x+w/2, y-w, y, z0, z1, m, axe='z', g=groupe(), dt=1)
-def enseigne(x, z, y=0):
-    """l'enseigne : une potence de fer, deux maillons, une planche (son dessin se colle après : `icone`)"""
-    g, q = groupe(), groupe(); return [pave(x-12, x+12, y+4, y+5.6, z+17, z+18.8, FER, 'uni', g=g, dt=1), pave(x-12, x-10, y, y+5.6, z+9, z+20, FER, 'uni', g=g, dt=1)]+[pave(a, a+1.2, y+4.4, y+5.6, z+13, z+17, FER, 'uni', g=g, dt=1) for a in (x-5.5, x+6)]+[pave(x-9, x+10, y+4, y+6, z-3, z+14, FONCE, 'uni', g=q, dt=1), pave(x-7.6, x+8.6, y+6, y+6.4, z-1.6, z+12.6, gam('b89058 d4ac74 ecd0a0 faeccc fffaf0'), 'uni', g=q, dt=0)]
+def enseigne(x, z, y=0): return []      # la pancarte se peint sur la façade finie : `affiche`
 ICONES = {'chope': M.CHOPE, 'marteau': grille(('.kkkkkkkk.', 'kdeeeeeefk', 'kcddddddek', '.kkkbakkk.', '...kbak...', '...kbak...', '...kbak...', '...kbak...', '....kk....'), dict(zip('abcdef', (*CHENE[1:3], *FER[1:]))))}
 ICONES['bobine'] = grille(('kkkkkkkkk.', 'kbbbbbbbk.', '.kccdcck..', '.kcdccdk..', '.kdccdck..', '.kccdcck..', 'kbbbbbbbk.', 'kkkkkkkkk.'), dict(b=CHENE[3], c=ROUGE[3], d=ROUGE[4]))
 ICONES['epi'] = grille(('....kk....', '...kfek...', '.kkkeekkk.', 'kfekddkefk', '.keekkeek.', 'kfekddkefk', '.keekkeek.', '..kkckkk..', '...kckk...', '...kck....', '....k.....'), dict(c=M.BLE[1], d=M.BLE[2], e=M.BLE[3], f=M.BLE[4]))
@@ -104,8 +119,8 @@ ICONES['balance'] = grille(('....kk....', '...kcck...', 'kkkkcbkkkk', 'kcccccccc
 ICONES['epee'] = grille(('....kk....', '...kffk...', '...kfek...', '...kfek...', '...kfek...', '.kkkfekkk.', 'kccccccbbk', '.kkkaakkk.', '...kaak...', '...kcck...', '....kk....'), dict(a=CHENE[2], b=OR[2], c=OR[3], e=FER[2], f=FER[4]))
 def icone(im, x, y, nom): colle(im, x, y, ICONES[nom])      # x, y : le milieu et le bas de l'icône
 def affiche(x, z, nom, y=0):
-    """le dessin de l'enseigne (x, z), au milieu de sa planche"""
-    I, J = zip(*ICONES[nom]); return lambda im, ox, oy: icone(im, ox+math.floor(x+1-(min(I)+max(I))/2), oy+round(y-z+.4-(min(J)+max(J))/2), nom)
+    """la pancarte (`copies_mur.pancarte`), pendue au mur, son bas huit pixels sous z : grande, au-dessus des têtes, la même façon partout (R, 28/12 : « la mettre plus en évidence »)"""
+    return lambda im, ox, oy: CM.accroche(im, ox+round(x), oy+round(y-z+8), nom)
 # ─── les morceaux plus grands ───
 def tour_(x0, x1, y0, y1, h, stade=2, m=None, creneaux=True, socle=True):
     """une tour carrée ou un rempart : ses murs, son chemin de ronde, ses créneaux"""
@@ -144,9 +159,15 @@ def linge(im, x0, x1, y, T):
     for k in range(n):
         a = x0+3+k*(w+3); t = T[k % len(T)]; h = 19+(k*7) % 5; d.rectangle((a, y, a+w, y+h), fill=N); d.rectangle((a+1, y+1, a+w-1, y+h-1), fill=t[2]); [d.line((a+u, y+3, a+u, y+h-1), fill=t[1]) for u in (4, 9)]; d.line((a+w-2, y+1, a+w-2, y+h-2), fill=t[3]); d.line((a+1, y+1, a+w-1, y+1), fill=t[3]); d.line((a+1, y+h-3, a+w-1, y+h-3), fill=t[1])
 # ─── l'image ───
+def tamponne(a, I, F, ox, oy):
+    """les pièces copiées (`tampon`) prennent leur dessin, là où rien ne les cache"""
+    for k, q in enumerate(F):
+        if 'tampon' not in q: continue
+        ys, xs = np.nonzero((I == k) & (a[..., 3] > 0)); s = q['tampon']; y0 = math.ceil(oy+q['y1']-q['z1']-.5); v, u = np.clip(ys-y0, 0, s.shape[0]-1), np.clip(xs-(ox+q['x0']), 0, s.shape[1]-1).astype(int); ok = s[v, u, 3] > 0; a[ys[ok], xs[ok]] = s[v[ok], u[ok]]
+    return a
 def rends(L, W=260, H=230, bas=34, peint=(), eau=None):
     """les formes, au-dessus d'un sol qu'on ne garde pas : il ne reste que leur ombre ; peint : ce qui se dessine à la main par-dessus, f(im, ox, oy) ; l'image, et où est le pied (ox, oy)"""
     ox, oy = W//2, H-bas; sol = gam('000000 000000 000000 808080 808080'); T = (W, H, ox, oy); F = [pave(-W, W, -H*2, H, -9, 0, sol, 'uni', g=1, graine=1)]+L; im, I = solide(F, T, plat=(1,), graine=3, carte=True); a = np.array(im); s = I == 0; noir = (a[..., :3].sum(-1) == 0) & s
     def d(m, x, y): p = np.pad(m, 1); return p[1-y:1-y+H, 1-x:1-x+W]
     plein = ~s; bord = s & (d(plein, 1, 0) | d(plein, -1, 0) | d(plein, 0, 1) | d(plein, 0, -1)); ombre_ = (a[..., 0] < 100) & s & ~bord
-    a[s] = 0; a[ombre_] = (0, 0, 0, 88); a[bord] = N; im = Image.fromarray(a).copy(); [f(im, ox, oy) for f in peint]; im.portes = PORTES[:]; PORTES.clear(); return im, ox, oy
+    a[s] = 0; a[ombre_] = (0, 0, 0, 88); a[bord] = N; im = Image.fromarray(tamponne(a, I, F, ox, oy)).copy(); [f(im, ox, oy) for f in peint]; im.portes = PORTES[:]; PORTES.clear(); return im, ox, oy

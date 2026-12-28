@@ -13,13 +13,23 @@
 | 4 | la porte double | vu, lui va | `facades.rends(facades.porte(0, w=30, stade=3, double=True))` |
 | 5 | la petite porte de la muraille | validé | `fort.petite_porte(fort.STYLE)` |
 | 6 | la grande porte et sa herse | validé | `fort.porte(fort.STYLE)` |
-| 7 | la fenêtre de bois | vu, lui va | `facades.rends(facades.fenetre(0, 14, stade=1))` |
-| 8 | la fenêtre à croisillons | vu, lui va | `facades.rends(facades.fenetre(0, 14, stade=2))` |
-| 9 | la fenêtre de pierre | vu, lui va | `facades.rends(facades.fenetre(0, 14, stade=3))` |
-| 10 | la fenêtre sans volets | vu, lui va | `facades.rends(facades.fenetre(0, 14, stade=3, volets=False))` |
-| 11 | le hublot | vu, lui va | `facades.rends(flotte.fen_(0, 0, 14))` |
-| 12 | la porte du bateau | vu, lui va | `facades.rends(flotte.porte_(0, 0, 0))` |
-| 13 | la cheminée de pierre | vu, lui va | `facades.rends(facades.cheminee(0, 0, 0, 30, 'plaines', 3))` |
+| 7 | la fenêtre étroite, de bois | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='etroite'))` |
+| 8 | la fenêtre étroite, au linteau de chêne | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='etroite'))` |
+| 9 | la fenêtre étroite, de pierre | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='etroite'))` |
+| 10 | la fenêtre simple, de bois | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='simple'))` |
+| 11 | la fenêtre simple, au linteau de chêne | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='simple'))` |
+| 12 | la fenêtre simple, de pierre | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='simple'))` |
+| 13 | la fenêtre large, de bois | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='large'))` |
+| 14 | la fenêtre large, au linteau de chêne | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='large'))` |
+| 15 | la fenêtre large, de pierre | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='large'))` |
+| 16 | la fenêtre ronde, de bois | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='ronde'))` |
+| 17 | la fenêtre ronde, au linteau de chêne | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='ronde'))` |
+| 18 | la fenêtre ronde, de pierre | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='ronde'))` |
+| 19 | la fenêtre en arc, de bois | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='arc'))` |
+| 20 | la fenêtre en arc, au linteau de chêne | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='arc'))` |
+| 21 | la fenêtre en arc, de pierre | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='arc'))` |
+| 22 | la porte du bateau | vu, lui va | `facades.rends(flotte.porte_(0, 0, 0))` |
+| 23 | la cheminée de pierre | vu, lui va | `facades.rends(facades.cheminee(0, 0, 0, 30, 'plaines', 3))` |
 
 ## La muraille (choisie le 27/12 ; tout est dans `fort.py`, `Fort(coins, portes, montees).pose(c)` assemble)
 `art/reserve/muraille.png`
@@ -225,6 +235,9 @@
 ## À ne pas reprendre
 | quoi | ce qu'il en a dit | où ça en est |
 |---|---|---|
+| les fenêtres calculées, toutes différentes ; le cadre épais de bois clair | « fais une fenêtre, applique-toi, et ensuite tu la copies », « pas fan du contour des fenêtres » | une famille de cinq formes (`copies_mur.fenetre`) |
+| les griffes de fer de la grue, les cales sous les blocs, le toit de mousse de la cabane | « la pince tient bizarrement la pierre », « le pied supporte du vide », « on est à la montagne » | deux cordes et un crochet, des blocs au sol, des lauzes |
+| les rochers au pied des phares, la poule dorée des moulins | « on ne peut pas accéder au devant », « seule la poule d'or sera dorée » | le phare seul, les écueils dans la mer (`ecueils.py`), une poule blanche |
 | la muraille beige, les cinq autres familles de murs, B2 à B5 | trop de noir, pas le style des personnages | `archives/kit_styles.py` |
 | les murs, parois et ponts calculés en biais ou en courbe (`remparts.py`, `falaises.py`) | « slop complet » | les murs sont remplacés (`fort.py`) ; les parois encore dans l'île, à remplacer par `kit_falaise.py` |
 | la tour de guet, l'arbre de guet (`village.guet`) | « pas fan » | à refaire |

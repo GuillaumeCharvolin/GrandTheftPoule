@@ -6,7 +6,7 @@ import os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
-import copies as K_, fort as FO
+import copies as K_, fort as FO, matiere as MT
 from base import cerne, affine, colle
 from porte34 import D, M, C, L, ton
 from volumes import CHENE, FONCE, FER
@@ -44,21 +44,18 @@ def planches(o):
         n_ = t & (A >= a) & (A < a+10); q[n_, :3] = FER[1]; q[n_ & (A == a), :3] = FER[2]; q[n_ & (A == a+9), :3] = FER[0]; q[t & (A == a+10), :3] = ton(q[t & (A == a+10), :3], .55); c = n_ & (A >= a+3) & (A < a+7) & (V >= 5) & (V < 9); q[c, :3] = FER[3]; q[c & (A < a+5) & (V < 7), :3] = FER[4]; q[n_ & (A >= a+3) & (A < a+8) & (V == 9), :3] = FER[0]
     q[t & (B > -26), :3] = ton(q[t & (B > -26), :3], .8); q[t & (B > -12), :3] = ton(q[t & (B > -12), :3], .8); m = t & (A < A0+17); q[m, :3] = ton(q[m, :3], .82)      # l'ombre de la porte, celle de la poutre du fond
     colle(o, cerne(q), 0, 0)
+PALE = np.array([ton(D, .8), ton(M, 1.12), ton(C, .86), C, ton(C, 1.13), (62, 112, 44)])      # la pierre verte de la porte : le joint, le creux, l'ombre, la pierre, le jour ; la mousse
 def seuil(o):
-    """le seuil : trois rangs de grandes dalles taillées, la pierre de la porte"""
-    q = neuf(); t, A, B = dessus(-30, 230, TERRE, BOIS); r = random.Random(8); V = BOIS-1-B
-    for k in range(3):
-        a, v0 = -30, k*28
-        while a < 230:
-            l = r.choice((34, 42, 50)) if a > -30 else (26, 40, 32)[k]; l = 230-a if 230-a-l < 24 else l; m = t & (V >= v0) & (V < v0+28) & (A >= a) & (A < a+l); v, u = V-v0, A-a; b = ton(C, (.94, 1.02, .87, .98)[r.randint(0, 3)]); met(q, m, b); q[m & ((v == 0) | (u == l-2)), :3] = ton(b, 1.14); q[m & (v == 1) & (u > 3) & (u < l*.45), :3] = L; q[m & (v == 26), :3] = ton(b, .84); q[m & ((v == 27) | (u == l-1)), :3] = D
-            if r.random() < .45: g = r.randint(6, l-14); q[m & (v == r.randint(9, 19)) & (u >= g) & (u < g+r.randint(5, 9)), :3] = ton(b, .82)
-            a += l
-    q[t & (V < 5), :3] = ton(q[t & (V < 5), :3], .72); colle(o, cerne(q), 0, 0)
+    """le seuil : un sol de grandes dalles (`matiere.dallage`), usé au milieu par les pas ; il est épais, et la culée descend sous lui jusqu'au sol : rien ne flotte"""
+    q = neuf(); T = MT.dallage(236, BOIS-TERRE, 11, 28, (40, 170)); t, A, B = dessus(-18, 218, TERRE, BOIS); V = BOIS-1-B
+    met(q, t, PALE[T[np.clip(V, 0, T.shape[0]-1), np.clip(A+18, 0, 235)]]); q[t & (V < 6), :3] = ton(q[t & (V < 6), :3], .7)      # l'ombre du bois
+    F = MT.dallage(236, 24, 5, 12)
+    for (m, u, v), k in ((so(-18, TERRE, 236, -9, 0), .86), (se(218, TERRE, BOIS-TERRE, -9, 0), 1.02)): met(q, m, ton(PALE[F[np.clip(-1-v, 0, 23), np.clip(u, 0, 235)]], k)); q[m & (v == -1), :3] = ton(L, k)
+    colle(o, cerne(q), 0, 0)
 def bloc(o, a, b, c, z0, z1, rang=0):
-    q = neuf(); t, A, B = dessus(a, a+c, b, b+c, z1); met(q, t, C); q[t & ((B == b+c-1) | (A == a+c-1)), :3] = L
+    q = neuf(); t, A, B = dessus(a, a+c, b, b+c, z1); T = MT.face(c, c, a*7+z1); met(q, t, PALE[np.clip(T[np.clip(b+c-1-B, 0, c-1), np.clip(A-a, 0, c-1)], 2, 4)]); q[t & ((B == b+c-1) | (A == a+c-1)), :3] = L
     for (m, u, v), k in ((so(a, b, c, z0, z1), .98), (se(a+c, b, c, z0, z1), 1.16)):
-        met(q, m, ton(M, k)); q[m & (v == z1-1), :3] = ton(C, k*.95); q[m & (v < z0+2), :3] = ton(D, k)
-        if rang: w = (v-z0)//rang; q[m & ((v-z0) % rang == rang-1) & (v < z1-1), :3] = ton(D, k); q[m & (u == np.where(w % 2 == 0, c//3, 2*c//3)) & (v < z1-1), :3] = ton(D, k)
+        h = z1-z0; T = MT.dallage(c, h, a*3+z0+int(k*9), rang or h, larg=(9, 13) if rang else (c,), mousse=.8 if rang else 2); met(q, m, ton(PALE[T[np.clip(z1-1-v, 0, h-1), np.clip(u, 0, c-1)]], k*.9)); q[m & (v == z1-1), :3] = ton(C, k)
     colle(o, cerne(q), 0, 0)
 def pilier(a, b):
     """un pilier et sa vasque de braises ; l'image et son pied"""
@@ -81,7 +78,7 @@ def tablier():
 def pose(c, x, y):
     """le pont dans le paysage ; (x, y) : le milieu de sa porte, en pixels"""
     ox, oy = round(x)-ou(100, 20)[0], round(y)-ou(100, 20)[1]; im = lambda y_, i, dx=ox, dy=oy: c.mets(y_, lambda I: K_.pose(I, (i, 0, 0), dx, dy)); im(-9e5, ombre()); im(-8e5, tablier())
-    for a in (-30, 208): i, (hx_, hy), (px, py) = pilier(a, -306); im(py+oy, i); f = K_.feu(); c.mets(py+oy+.1, lambda I, f=f, X=hx_+ox, Y_=hy+oy: K_.pose(I, f, X, Y_))
+    for a in (-15, 193): i, (hx_, hy), (px, py) = pilier(a, -306); im(py+oy, i); f = K_.feu(); c.mets(py+oy+.1, lambda I, f=f, X=hx_+ox, Y_=hy+oy: K_.pose(I, f, X, Y_))
     for a in (9, 191): [im(y_+oy, i) for i, y_ in chaine(a)]
 if __name__ == '__main__':
     import porte34 as Q

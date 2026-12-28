@@ -59,18 +59,20 @@ def bordure(s, f, haut, bas, F):
 def au_niveau(s):
     """le sol au bord de l'eau, là où l'eau est à sa hauteur : une rive, des roseaux. Ailleurs l'eau est en contrebas"""
     niv = s.C.niv; dur = s.C.net(PL.ILOT, *[q[5] for q in PL.ETAGES if q[4] and q[2] > 0]); lit_ = np.where(s.C.terre, niv, np.where(PL.elargi(dur, 12), -9, 0)); return ~(PL.elargi(s.eau & (lit_ < 1), 14) & (niv > 0) | PL.elargi(s.eau & (lit_ == -9), 14))
-def bord(s, f, v, haut, bas, h, trou, clair=False):
+def bord(s, f, v, haut, bas, h, trou, fond=None):
     """tout le tour d'une hauteur, dans le cadre f ; haut, bas : le sol d'en haut, celui d'en bas ; h : la hauteur, en pixels"""
-    if clair: herbe_du_haut(s, f, haut)
-    H_, W_ = haut.shape; Y, X = np.mgrid[:H_, :W_]; D = FA.colonne(haut); F = (D > 0) & (D <= h) & ~haut; ok = np.where((D > 0) & (D <= h), ~bas, False); F &= ~(np.maximum.accumulate(np.where(ok, Y, -9999), 0) > Y-D); F &= ~trou      # une face ne traverse pas un autre étage
+    hc = h if fond is None else np.round(h*fond).astype(int)[None, :]      # une marche qui meurt : de moins en moins haute, puis plus rien, pas même un trait
+    if fond is not None: trou = trou | (hc < 7)
+    H_, W_ = haut.shape; Y, X = np.mgrid[:H_, :W_]; D = FA.colonne(haut); F = (D > 0) & (D <= hc) & ~haut; ok = np.where((D > 0) & (D <= hc), ~bas, False); F &= ~(np.maximum.accumulate(np.where(ok, Y, -9999), 0) > Y-D); F &= ~trou      # une face ne traverse pas un autre étage
     F &= FA.etendue(F) > 9; eau = s.eau[f]; dehors = ~haut & ~F
     # l'ombre, à gauche et au pied : le jour vient de droite
     T_, omb = profil(s, f, v, haut, F, bas, h, trou); dehors &= ~T_
     # derrière et à droite : un liseré sombre
     fr = lambda t: np.array([2, 3, 2, 4, 3, 2, 3, 4, 3, 2, 4, 2, 3, 4, 2, 3])[(t//2) % 16]; z = np.zeros_like(haut)
     for k in range(1, 5): z |= cale(haut, 0, k) & (k <= fr(Y+v.gy)) | cale(haut, -k, 0) & (k <= fr(X+v.gx))
+    if fond is not None: z[:] = False      # une marche basse et naturelle : derrière, l'herbe se rejoint sans un trait
     teinte(s, f, z & dehors & bas & ~omb & ~trou, .7); cote = haut & bas_autour(bas & ~F & ~trou); vert = np.isin(s.S[f], [SO.CODE[q] for q in VERTS]); teinte(s, f, cote & vert, (1.28, 1.16, 1.28)); teinte(s, f, cote & ~vert, (1.22, 1.22, 1.2))
-    trait = dehors & bas & ~trou & (cale(haut, 0, 1) | cale(haut, 0, -1) | cale(haut, -1, 0)); s.im[f][trait & eau, :3] = (18, 34, 30)
+    trait = dehors & bas & ~trou & (cale(haut, 0, 1) | cale(haut, 0, -1) | cale(haut, -1, 0)); trait &= fond is None; s.im[f][trait & eau, :3] = (18, 34, 30)
     bordure(s, f, haut & ~trou, bas & ~trou, F)
     if not F.any(): return F
     # la roche

@@ -365,13 +365,13 @@ class Coin(Lieu):
         M = s.C.mont & ~s.creux_ & ~PL.elargi(dur|s.tab, 20) & ~PL.elargi(s.mur_, 12) & ~face      # jamais un rocher contre une muraille : on en voit le pied
         if not M.any(): return
         from ile import loin_; N_, O_, E_ = loin_(M, 0, 1), loin_(M, 1, 1), loin_(M, 1, -1)
-        creux = (PL.bruit(s.C.X, s.C.Y, 1.35, 77) > .55) & (np.minimum(np.minimum(N_, loin_(M, 0, -1)), np.minimum(O_, E_)) > 58); alt = lambda y: .5 if s.C.Y[int(y), 0] < 14 else 0
+        creux = (PL.bruit(s.C.X, s.C.Y, 1.35, 77) > .55) & (np.minimum(np.minimum(N_, loin_(M, 0, -1)), np.minimum(O_, E_)) > 58); cote_ = PL.elargi((~s.C.terre & ~s.C.riv & ~s.C.lac)[s.nat][::16, ::16], 20); alt = lambda y, x: .5 if s.C.Y[int(y), 0] < 14 and not cote_[min(int(y)//16, cote_.shape[0]-1), min(int(x)//16, cote_.shape[1]-1)] else 0      # au bord de la mer, la neige ne tient pas
         dans = lambda m, x, y: 0 <= x < s.w and 0 <= y < s.h and m[int(y), int(x)]; cote = lambda x, y: min(O_[int(y), int(x)], E_[int(y), int(x)]); pris = []
         for r, x, y in s.semis(170, 19, .36):      # les pics : on les voit de loin, il y en a peu
             if not dans(M, x, y) or dans(creux, x, y): continue
             l, h = int(min(150, 2*cote(x, y)+30))//10*10, int(min(r.choice((150, 180, 210, 240)), N_[int(y), int(x)]*.8))//10*10
             if l < 90 or h < 100: continue
-            g = r.randint(0, 5); s.rocher_(pic(l, h, g, alt(y)), x, y, l); pris.append((x, y, l))
+            g = r.randint(0, 5); s.rocher_(pic(l, h, g, alt(y, x)), x, y, l); pris.append((x, y, l))
         vus = []
         S_ = loin_(M, 0, -1)
         for pas, petit in ((68, 0), (34, 1)):      # au large au milieu, serrés tout autour : on ne passe que par les entrées
@@ -385,9 +385,9 @@ class Coin(Lieu):
                     if abs(x-a) < l*.5+30 and 0 < y-b < h+40: h = min(h, int(y-b-14))
                 if h < 14: continue
                 g = r.randint(0, 5); l, h = l//10*10, max(14, h//10*10)
-                if not petit and l > 70 and n_ > 70 and o_ > 44 and r.random() < .3: vus.append((x, y)); q = AR.piece('mort' if alt(y) else ('pin', 'noueux', 'pin', 'chene')[g % 4], g % 3)
+                if not petit and l > 70 and n_ > 70 and o_ > 44 and r.random() < .3: vus.append((x, y)); q = AR.piece('mort' if alt(y, x) else ('pin', 'noueux', 'pin', 'chene')[g % 4], g % 3)
                 elif petit: l = r.choice((28, 38, 50)); q = amas(l, max(12, min(h, int(l*.5))), r.randint(0, 9), 'roche', .16)      # au bord du massif, des éboulis, jamais deux pareils
-                else: q = gros(l, h, g, alt(y) if h > 40 else 0)
+                else: q = gros(l, h, g, alt(y, x) if h > 40 else 0)
                 s.rocher_(q, x, y, l)
         for r, x, y in s.semis(52, 23, .4):      # dans les creux
             if dans(M & creux & ~s.pied_roc, x, y) and r.random() < .7 and not any(abs(x-a) < 20 and abs(y-b) < 80 for a, b in s.arbres_[-40:]): s.arbres_.append((x, y)); s.image(arbre_(r.choice(('2E', '2B', '2C', '2A', '3F'))), round(x), round(y), A.CX, A.SOL)

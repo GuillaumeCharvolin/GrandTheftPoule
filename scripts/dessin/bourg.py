@@ -90,7 +90,7 @@ def poser(s, ok, at):
         if b['sorte'] in ('maison', 'noble'):
             im, ox, oy, _ = maison(st, p, v); s.image(im, x, y, ox, oy); prend(x, y, 2*w+6, 60)      # k : le côté sans porte
             if p == 'montagnes':      # la maison s'adosse à la roche (`rochers`, la roche choisie) : un bloc haut derrière, un petit qui descend devant
-                i, cx, cy = M.gros(96, 118+g % 30, g % 5, b['y'] < 14); s.image(i, x+k*(w+4), y-34, cx, cy); i, cx, cy = M.amas(52, 34, g % 7); s.image(i, x+k*(w+36), y-12, cx, cy); prend(x+k*(w+30), y, 90, 50)
+                i, cx, cy = M.gros(96, 118+g % 30, g % 5, b['y'] < 11); s.image(i, x+k*(w+4), y-34, cx, cy); i, cx, cy = M.amas(52, 34, g % 7); s.image(i, x+k*(w+36), y-12, cx, cy); prend(x+k*(w+30), y, 90, 50)
         else:
             im, ox, oy = grange(p, 2 if p == 'montagnes' else 1); s.image(im, x-56, y, ox, oy); im, ox, oy, _ = maison(1, p, 2 if g % 2 else 1); s.image(im, x+62, y-26, ox, oy); prend(x, y, 250, 70)
             q_ = CO.cloture(5); s.image(q_[0], x+110, y+4, q_[1], q_[2])

@@ -35,7 +35,7 @@ def parois(s):
         v = Vue(s.gx+x0, s.gy+y0, x1-x0, y1-y0); X = C.X[y0, x0:x1]
         if mat in ('roche', 'terre'):      # la falaise acceptée (`rives.py`)
             import rives as RI; L = round(abs(h)*U/8)*8; e_ = (C.lac | C.riv | C.filet & ~C.mare)[f]; H_ = haut & ~e_; d_ = colonne(haut & e_); ch = (d_ > 0) & (d_ <= L) & ~haut & e_; ch &= cale(ch, 0, 9) | cale(ch, 0, -9); s.chutes_[f] |= ch      # l'eau qui passe le bord : une cascade, aussi haute que la falaise
-            F = RI.bord(s, f, v, H_ | C.mont[f] & haut, bas | (e_ & ~haut), L, trou[f] | ch | C.quai[f] | C.mont[f] & ~haut | s.tab[f]); s.face[f] |= F; continue
+            F = RI.bord(s, f, v, H_ | C.mont[f] & haut, bas | (e_ & ~haut), L, trou[f] | ch | C.quai[f] | C.mont[f] & ~haut | s.tab[f], fond=PL.fondu(nom, X) if nom in PL.FONDU else None); s.face[f] |= F; continue
         hx = abs(h)*U*PL.fondu(nom, X)*(1+(0 if mat == 'taille' else .2)*(PL.bruit(X[None, :], X[None, :]*0+n, .9, 62)[0]-.5)); hx = np.broadcast_to(hx, (x1-x0,)).copy()
         for q in s.pas_ici():
             a, _, b, _, k = q['rect']; i = np.arange(x0, x1); w = np.clip(1-np.maximum(np.maximum(a-i, i-b), 0)/90, 0, 1); hx = hx*(1-w)+w*q['h']*U*(nom in q['sur'])+w*hx*(nom not in q['sur'])
@@ -165,7 +165,8 @@ def dalle_(I, x0, y0, x1, y1, P, t, bas=0, coin=True):
 def monte(s, q):
     x0, y0, x1, y1, k = q['rect']; x0, y0, x1, y1 = map(round, (x0, y0, x1, y1)); mats = {e[0]: e[3] for e in PL.ETAGES}; mat = next((mats[n] for n in q['sur'] if n in mats), 'roche'); mat = 'taille' if any(mats.get(n) == 'taille' for n in q['sur']) else mat; P = TONS[mat] if mat not in ('terre', 'sable') else R_.ROC; g = int(x0+s.gx)*31+int(y0+s.gy)
     if x1 < 0 or y1 < 0 or x0 > s.w or y0 > s.h: return
-    if k != 'n': return acceptes(s, q, mat, g)
+    if k == 'n': return      # une montée vue de dos : la hauteur la cache, on n'y dessine rien (le chemin passe)
+    return acceptes(s, q, mat, g)
     (pente(s, x0, y0, x1, y1, k, g) if q['pente'] else marches(s, x0, y0, x1, y1, k, mat, P, g))
     joues(s, x0, y0, x1, y1, k, mat, PV.PAVE_ if q['pente'] else P, g, q['pente'])
     if k == 's' and not q['pente']: s.brins = getattr(s, 'brins', [])+[(x0+9+int(PV.tire(g, 1)*8), y1+2, g % 97), (x1-9-int(PV.tire(g, 2)*8), y1+3, g % 89)]      # l'herbe pousse au pied des marches, contre les bords (son dessin)

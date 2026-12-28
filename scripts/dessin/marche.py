@@ -1,5 +1,6 @@
-"""Le marché (essai, en attente du choix de l'utilisateur : comment se limite le nombre de marchands). Un étal par marchand, sur sa place : ouvert (sa toile, la tête de son royaume brodée dessus), fermé (la toile roulée : le marchand est en voyage, ou il dort), libre (l'armature nue : une place à prendre).
-python3 marche.py out.png [guilde | melange | neuf | neuf1 | douze | ordinaire] -> la maquette"""
+"""Le marché (essai, à juger par l'utilisateur). Un étal a trois postes (deux montants fins partagent le comptoir : on les compte même quand il est vide) ; il est aux couleurs d'un camp. Le marché entier monte de niveau : un, deux, puis trois étals par camp.
+Le premier marchand arrivé déroule la toile, le dernier parti l'enroule.
+python3 marche.py out.png [1 | 2 | 3 | guilde] -> la place des plaines à ce niveau, ou la place de la guilde"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, random
 import numpy as np
@@ -8,8 +9,10 @@ import copies as CO, meubles as M, dehors as DH, briques as BR, facades as F
 from dehors import vide, rgb, autour, mets, grille, rect, ell, colle, piece, sol, lettres, fini, planche, trace, parure, sigle, rends, groupe, T_, BOIS, FER, CORDE, LAINE, PLANCHE, PAYS, BALANCE
 from meubles import gam, pave, tour
 LIVRE = ('.kkkkk.kkkkk.', 'kDDDDDkDDDDDk', 'kDBBBDkDBBBDk', 'kDDDDDkDDDDDk', 'kDBBDDkDBBBDk', 'kCDDDDkDDDDCk', '.kkkkkkkkkkk.')
+PLUME = ('.......kk', '.....kkWk', '....kWWk.', '...kWDk..', '.kkkWk...', 'kEEEEEk..', 'kABBBAk..', 'kAABAAk..', '.kkkkk...')
+OUTILS = lambda: (T_('CDE', FER, 3), T_('BCD', gam('a08a60 d8c89c f6ecd0')), dict(A=(28, 32, 52), B=(52, 60, 92), E=(120, 132, 168), W=(244, 238, 220), D=(196, 184, 158)))
 @functools.lru_cache(None)
-def stand(pays='plaines', etat='ouvert', w=60):
+def stand(pays='plaines', etat='ouvert', w=60, postes=(1, 1, 1)):
     """l'étal d'un marchand : la toile rayée sur ses poteaux, au milieu un grand pan uni où est brodée la tête du royaume ; dessous, son comptoir"""
     a = vide(190, 150); cx, y0 = 95, 136; h0, h1 = 16, 58; T, A_ = PAYS[pays]['tissu'], PAYS[pays]['accent']; Y, X = grille(a); U = X-cx; ouvert = etat == 'ouvert'
     for s in (-1, 1): mets(a, rect(a, cx+s*(w-5)-2, h0, cx+s*(w-5)+2, y0-14), BOIS, np.where(U == s*(w-5)+2, 2, 1))      # les poteaux du fond, à l'ombre
@@ -19,12 +22,13 @@ def stand(pays='plaines', etat='ouvert', w=60):
     planche(a, cx-w+1, y0-22, cx+w-1, y0-20, g=5, ton=1); [planche(a, cx-w+1, y0-29+j*4, cx+w-1, y0-27+j*4, g=j, ton=(3, 2)[j], trait=j == 0) for j in range(2)]; a[y0-26, cx-w+1:cx+w, :3] = rgb(PLANCHE)[1]
     for u in (-w+6, 0, w-6): a[y0-21, cx+u, :3] = rgb(FER)[4]
     if ouvert:
-        lettres(a, cx-w+18, y0-25, BALANCE, T_('CDE', FER, 3)); lettres(a, cx+26, y0-25, LIVRE, T_('BCD', gam('a08a60 d8c89c f6ecd0')))
+        [lettres(a, cx+u, y0-25, L, t) for u, L, t, q in zip((-w+15, 2, w-13), (BALANCE, LIVRE, PLUME), OUTILS(), postes) if q]      # ce que chaque marchand pose devant lui
         if pays in ('plaines', 'port'): [parure(a, cx+s*29, y0, pays) for s in (-1, 1)]
         else: [parure(a, cx+c, y0, pays) for c in ((-30, 30) if pays == 'montagnes' else (0,))]
     elif etat == 'ferme':      # une housse sur le comptoir, liée
         b_ = y0-12+np.round(1.5*np.sin(U*.22)+.8*np.sin(U*.6)).astype(int); m = (np.abs(U) <= w-6) & (Y >= y0-31) & (Y <= b_); mets(a, m, T, np.where(Y < y0-27, 3, np.where((U*3+Y) % 23 < 4, 1, 2))); a[m & (Y >= b_-1), :3] = rgb(A_)[2]
         for u in (-34, 0, 34): c = rect(a, cx+u-1, y0-32, cx+u+1, y0-13); mets(a, c, CORDE, np.where(Y % 3 == 0, 1, 3))
+    for s in (-1, 1): mets(a, rect(a, cx+s*17-1, h1-2, cx+s*17+1, y0-30), BOIS, np.where(U == s*17+1, 3, np.where(U == s*17-1, 1, 2)))      # les deux montants : trois postes
     for s in (-1, 1): piece(a, CO.poteau(y0-h1+3, 8), cx+s*w, y0, True)
     if not ouvert:      # l'armature : les deux chevrons, la perche de devant
         for s in (-1, 1): trace(a, [((cx+s*(w-5), h0, 2), (cx+s*w, h1-3, 2))], CO.POTEAU, cx, h0)
@@ -47,7 +51,7 @@ def stand(pays='plaines', etat='ouvert', w=60):
     for s in (-1, 1): mets(a, rect(a, cx+s*(w+2)-1, h0-5, cx+s*(w+2)+1, h0), BOIS, 2)
     sol(a, rect(a, cx-w-9, y0-6, cx+w-4, y0+3)); return fini(a, cx, y0)
 @functools.lru_cache(None)
-def stand34(pays='plaines', sens=1, part='tout', etat='ouvert'):
+def stand34(pays='plaines', sens=1, part='tout', etat='ouvert', postes=(1, 1, 1)):
     """le même étal, de trois quarts (« peut être avec des étales de 3/4 ? ») : redessiné sur la pente nette de `porte34.py`, deux pixels de côté pour un vers le haut. sens = 1 : il regarde le sud-est ; -1 : le sud-ouest (la forme retournée, le jour refait). Pas de tête brodée : sur une pente, elle aurait l'air de travers.
     p : le long du comptoir ; b : vers le fond ; z : la hauteur. Le pied rendu est le coin du comptoir le plus près de nous. part : 'fond' (les poteaux derrière les marchands), 'devant', ou 'tout'"""
     a = vide(210, 210); cx, y0 = (70 if sens > 0 else 139), 190; Y, X = grille(a); U = (X-cx)*sens; L, D, ZC, ZF, TT = 104, 33, 17, 73, 40; T, A_ = PAYS[pays]['tissu'], PAYS[pays]['accent']
@@ -77,6 +81,8 @@ def stand34(pays='plaines', sens=1, part='tout', etat='ouvert'):
         m, q, b = dessus(-1, L+1, -2, 10, z+4); n, q1, v1 = devant(-1, L+1, z, z+4, -2); e, q2, v2 = bout(-2, 10, z, z+4, -1); tout = m | n | e; c = np.zeros(m.shape+(3,)); P = rgb(PLANCHE); fil = (q*7//5+b*31) % 23 < 5
         c[m] = P[np.where(b < 4, 3, 2)-(fil & (b % 3 == 1))][m]; c[m & (b == 4)] = P[0]; c[m & (b == -2)] = P[4]; c[n] = P[np.where(v1 >= z+3, 3, 1)][n]; c[e & ~n] = P[np.where(v2 >= z+3, 2, 1)][e & ~n]*(kb+.1); pose(tout, c)
         for w_ in (8, L//2, L-10): f = m & (np.abs(q-w_) <= 1) & (b == 2); a[f, :3] = rgb(FER)[4]
+    for u in (35, 70):      # les deux montants : trois postes
+        m = (np.abs(U-u) <= 1) & (Y < y0-u//2-ZC-6) & (Y > y0-u//2-ZF+(5 if etat == 'ferme' else -2)); pose(m, rgb(BOIS)[np.where((U-u)*sens > 0, 3, np.where(U == u, 2, 1))])
     if etat == 'ferme':      # une housse liée sur le comptoir ; l'armature ; la toile roulée sur la perche du faîte
         m, q, b = dessus(-1, L+1, -2, 10, ZC+5); n, q1, v1 = devant(-1, L+1, ZC-8, ZC+5, -2); e, q2, v2 = bout(-2, 10, ZC-7, ZC+5, -1); creux = np.round(1.5*np.sin(q1*.22)+.8*np.sin(q1*.6)); n &= v1 >= ZC-6+creux; c = np.zeros(m.shape+(3,)); R = rgb(T)
         c[m] = R[np.where(b < 0, 4, np.where(b > 7, 2, 3))][m]; c[n] = R[np.where((q1*3+v1) % 23 < 4, 0, 2 if sens > 0 else 1)][n]; c[n & (v1 < ZC-4+creux)] = rgb(A_)[2]; e &= ~n; c[e] = R[1 if sens > 0 else 2]; c[e & (v2 < ZC-5)] = rgb(A_)[2]; pose(m | n | e, c)
@@ -96,7 +102,7 @@ def stand34(pays='plaines', sens=1, part='tout', etat='ouvert'):
         for j in range(60):
             q = o[j, 75-L//2+2+u] if 0 <= 75-L//2+2+u < 150 else (0,)*4
             if tuple(q[:3]) != (1, 2, 3): x_, y_ = cx+sens*(u+2), y0-(u+2)//2-50+j; a[y_, x_] = q
-    lettres(a, cx+sens*11, y0-ZC-16, BALANCE, T_('CDE', FER, 3)); lettres(a, cx+sens*89, y0-ZC-53, LIVRE, T_('BCD', gam('a08a60 d8c89c f6ecd0')))
+    [lettres(a, cx+sens*u, y0-ZC-7-u//2, L, t) for u, L, t, q in zip((9, 53, 96), (BALANCE, LIVRE, PLUME), OUTILS(), postes) if q]
     for p in (0, L): poteau(p, 0, ZF+4)
     q, qx, qy = CO.lanterne(); colle(a, q, cx+sens*(L-14)-qx, y0-(L-14)//2-52-qy)
     # la toile : rayée du faîte au bord, un grand pan uni au milieu, un galon de chaque côté
@@ -111,15 +117,6 @@ def stand34(pays='plaines', sens=1, part='tout', etat='ouvert'):
     # la perche du faîte
     d = Y-(y0-ZF+4-U//2-np.ceil(1.5*TT)); n = (U >= -TT-3) & (U < W-TT+3) & (d > -4) & (d <= 0); c = rgb(BOIS)[np.where(d == -3, 4, np.where(d == 0, 1, 3))]; pose(n, c)
     sol(a, np.roll(dessus(0, L, 0, 14, 0)[0], (3, -7), (0, 1))); return fini(a, cx, y0)
-@functools.lru_cache(None)
-def natte(pays='plaines'):
-    """loin de chez lui, un marchand déballe par terre : son tapis, sa malle, son baluchon"""
-    a = vide(110, 90); cx, y0 = 55, 70; Y, X = grille(a); T, A_ = PAYS[pays]['tissu'], PAYS[pays]['accent']; q = np.array(M.couverture(74, 34, T, A_, 2)).astype(int); z = rect(a, cx-37, y0-34, cx+36, y0-1); a[autour(z) & ~z] = (0, 0, 0, 255); a[y0-34:y0, cx-37:cx+37] = q
-    for s, x in ((-1, cx-38), (1, cx+37)):      # les franges
-        for y in range(y0-33, y0-2, 3): u, v = min(x, x+s*3), max(x, x+s*3); a[y-1:y+3, u-(s < 0):v+1+(s > 0)] = (0, 0, 0, 255); a[y:y+2, u:v+1] = (*A_[2][:3], 255)
-    i, ox, oy = rends(M.coffre(0, 0), 80, 80); colle(a, i, cx-16-ox, y0-8-oy)
-    B = gam('1c1420 3a2434 5c3448 804c5c a87078 d0a09c'); lettres(a, cx+18, y0-8, ('......kk..kk......', '.....kSDkkDSk.....', '......kDDDDk......', '......kccDSk......', '....kkcDDDDSkk....', '...kbcDDSDDDDSk...', '..kbccDDDSSDDDSk..', '..kbccDDDDDSDDDk..', '.kabbccDDDDDDDDDk.', '.kabbcccDDDDDDDck.', '.kaabbbccccccccbk.', '..kaaabbbbbbbbbk..', '...kkkkkkkkkkkk...'), dict(zip('abcdDS', (B[0], B[1], B[2], B[3], B[3], B[4]))))
-    sol(a, rect(a, cx-44, y0-8, cx+34, y0+3)); return fini(a, cx, y0)
 @functools.lru_cache(None)
 def comptoir(part='tout', w=62):
     """l'étal de la guilde, en dur : des piliers et un comptoir de brique, un toit, au fond un mur de petits tiroirs à boutons de cuivre ; l'abeille sur le lambrequin. part : 'fond' (derrière le marchand), 'devant', ou 'tout'"""
@@ -144,7 +141,8 @@ def comptoir(part='tout', w=62):
         yb = y0-h-1+3; long = np.where(np.abs(U) <= 17, 40-np.floor(np.abs(U)*.5).astype(int), 0)
         for c_, l_ in ((-41, 17), (41, 17)):      # deux lambrequins courts, à languettes
             f = np.abs(U-c_) <= l_; d = Y-yb; b_ = np.floor((U-c_+l_)/7.).astype(int); lg = 11-np.where(np.abs((U-c_+l_) % 7-3) > 2, 2, 0); g = f & (d >= 0) & (d <= lg); a[autour(g) & ~g & (d >= 0)] = (0, 0, 0, 255); pr = b_ % 2 == 0; mets(a, g & pr, T, np.where(d < 3, 1, 2), False); mets(a, g & ~pr, LAINE, np.where(d < 3, 1, 2), False); mets(a, g & (d >= lg-1), A_, np.where(d == lg, 2, 3), False)
-        lettres(a, cx-w+24, y0-26, BALANCE, T_('CDE', O, 2)); lettres(a, cx+31, y0-25, LIVRE, T_('BCD', gam('a08a60 d8c89c f6ecd0')))
+        [mets(a, rect(a, cx+s*17-1, y0-h+2, cx+s*17+1, y0-27), M.FONCE, np.where(U == s*17+1, 4, np.where(U == s*17-1, 2, 3))) for s in (-1, 1)]
+        [lettres(a, cx+u, y0-25, L, t) for u, L, t in zip((-w+18, 2, w-16), (BALANCE, LIVRE, PLUME), (T_('CDE', O, 2),)+OUTILS()[1:])]
         parure(a, cx, y0-2, 'hors')
         for s in (-1, 1): q, qx, qy = CO.lanterne(); colle(a, q, cx+s*(w)-qx, y0-32-qy)
         i = Image.new('RGBA', (60, 60)); ox, oy = 30, 30
@@ -170,6 +168,20 @@ def tas(var=0):
     else:
         im = Image.fromarray(a.astype(np.uint8)).copy(); [M.colle_(im, cx+u, y0+v, M.SAC) for u, v in ((-12, -12), (10, -12), (-1, -2))]; a = np.array(im).astype(int); sol(a, ell(a, cx-6, y0-3, 30, 7))
     return fini(a, cx, y0)
+@functools.lru_cache(None)
+def charrette():
+    """la charrette à bras des carriers, chargée des sacs d'un marchand"""
+    import chantier_carriere as CH
+    i, ox, oy = CH.charrette(2); q = np.array(i).astype(int); q[q[..., 3] < 255] = 0; sol(q, ell(q, ox-4, oy-1, 33, 6)); sol(q, rect(q, ox+28, oy-3, ox+44, oy)); i = Image.fromarray(q.astype(np.uint8)); o = Image.new('RGBA', (i.width, i.height+20)); c = Image.new('RGBA', o.size); [M.colle_(c, ox+u, oy+20+v, M.SAC) for u, v in ((-14, -30), (13, -30), (-2, -22))]
+    o.alpha_composite(i, (0, 20)); q = np.array(c); q[oy+20-28:] = 0; o.alpha_composite(Image.fromarray(q)); return o, ox, oy+20
+@functools.lru_cache(None)
+def fanions(l=194, h=108, creux=17):
+    """les fanions du marché, aux couleurs des quatre camps, d'un mât à l'autre"""
+    a = vide(l+30, h+20); cx, y0 = l//2+15, h+12; Y, X = grille(a); U = X-cx; y_ = y0-h+np.round(creux*(1-(U/(l/2))**2)).astype(int); T = [PAYS[p]['tissu'] for p in ('plaines', 'port', 'montagnes', 'hors')]
+    n = 13; k0 = (l-16)//n
+    for k in range(k0):
+        c = -k0*n//2+k*n+n//2; yc = y0-h+round(creux*(1-(c/(l/2))**2)); d = Y-yc; m = (d >= 1) & (d <= 11) & (np.abs(U-c) <= 5-d*.45); mets(a, m, LAINE if k % 2 else T[(k//2) % 4], np.where(U-c > 1, 3, np.where(d < 3, 1, 2)))
+    f = (np.abs(U) <= l//2) & (np.abs(Y-y_) <= 1); a[f] = (0, 0, 0, 255); g = (np.abs(U) <= l//2) & (Y == y_); a[g, :3] = rgb(CORDE)[3]; return fini(a, cx, y0)
 def scene(coin, objets, gens, poses, out, e=2, m=140):
     """la vraie place, avec ce qu'on y pose : la maquette ne touche pas au plan de l'île. poses : (image, x, y) en pixels"""
     import plan as PL, monde as MO
@@ -181,44 +193,27 @@ def scene(coin, objets, gens, poses, out, e=2, m=140):
     import vie as VI
     for i, x, y, v, *k in gens: c.qui(i, x+m, y+m, v) if not k else c.mets(y+m, lambda I, i=i, x=x+m, y=y+m, v=v, k=k[0]: VI.pose_(I, x, y, ('marchand', k, i), v))      # k : quelqu'un habillé en marchand de ce royaume
     a = c.rend().convert('RGB'); a.resize((a.width*e, a.height*e), 0).save(out)
-def plaines(out):
-    P = lambda f, *k: (lambda: f(*k))
-    scene((91.4, 58.2, 95.9, 62.7), [('puits', 93.75, 61.1), ('reverbere', 92.3, 62.35), ('reverbere', 95.1, 61.6)], [('perrine_troquet', 200, 196, 'S'), ('ysengrin_bonmarche', 372, 566, 'S'), ('mahiet_bourse', 262, 300, 'NO'), ('mordrec_sombrelame', 214, 262, 'N'), ('fulk_ronce', 420, 628, 'NO'), ('odilon_fourre', 440, 360, 'E')],
-        [(P(stand, 'plaines', 'ouvert'), 200, 218), (P(stand, 'plaines', 'ferme'), 430, 218), (P(stand, 'plaines', 'libre'), 200, 520), (P(natte, 'montagnes'), 372, 610), (P(tas, 0), 312, 212), (P(tas, 1), 540, 222), (P(mat, 'plaines'), 590, 330), (P(mat, 'plaines'), 118, 330)], out)
-def melange(out):
-    """l'idée du 28/12 au soir (« une étale genre bleu au royaume des plaines ») : l'armature est à la place, la toile est au marchand et porte les couleurs de chez lui"""
-    P = lambda f, *k: (lambda: f(*k))
-    scene((91.4, 58.2, 95.9, 62.7), [('puits', 93.55, 60.7), ('reverbere', 92.3, 62.35), ('reverbere', 95.1, 60.7)], [('perrine_troquet', 200, 196, 'S'), ('alan_comptoir', 430, 196, 'S'), ('mahiet_bourse', 476, 508, 'S'), ('mordrec_sombrelame', 214, 262, 'N'), ('fulk_ronce', 440, 268, 'N'), ('odilon_fourre', 300, 440, 'O'), ('agnes_rudebrise', 500, 578, 'NO')],
-        [(P(stand, 'plaines'), 200, 218), (P(stand, 'port'), 430, 218), (P(stand, 'plaines', 'libre'), 200, 520), (P(stand, 'montagnes'), 476, 530), (P(tas, 0), 312, 212), (P(tas, 1), 540, 222), (P(tas, 0), 592, 526), (P(mat, 'plaines'), 590, 330), (P(mat, 'plaines'), 118, 330)], out)
 GENS9 = dict(plaines=('perrine_troquet', 'josse_sillon', 'guillemette_sillon', 'arnoul_glaneur', 'ermessinde_motte', 'thomas_javelle', 'alix_javelle', 'raoul_gerbier', 'berthe_gerbier'), port=('alan_comptoir', 'corentin_plume', 'erell_sansport', 'judikael_rouille', 'morwenna_rouille', 'kristen_pioche', 'annick_filon', 'pol_grisou', 'youenn_galerie'),
              montagnes=('mahiet_bourse', 'eudes_grattepapier', 'mathurin_lepierre', 'gilles_lepierre', 'evrard_rabot', 'hersent_martelot', 'oriane_truelle', 'jacquot_sanslier', 'foulque_machefer'))
-def neuf(out, n=3):
-    """neuf étals sur la place des plaines (« 3 marchands par étale, et faire rentrer 9 étale dans la place du village ? Peut être avec des étales de 3/4 ? ») : trois au fond, de face ; trois à droite et deux à gauche, tournés vers le puits ; un au milieu. Les cinq routes restent ouvertes. n : les marchands de chaque étal"""
-    P = lambda f, *k: (lambda: f(*k)); ox, oy = 176, 144; vus = dict.fromkeys(GENS9, 0); poses, gens = [], []
-    E = [('port', 0, 222, 55), ('plaines', 0, 368, 55), ('montagnes', 0, 514, 55), ('plaines', 1, -62, 240), ('montagnes', 1, -22, 543), ('port', -1, 543, 276), ('montagnes', -1, 543, 436), ('plaines', -1, 543, 596), ('port', 0, 262, 470)]
-    for pays, sens, x, y in E:
-        if sens: poses += [(lambda I, pays=pays, sens=sens, x=x+ox+140, y=y+oy+140: DH.dans(I, stand34(pays, sens, 'fond'), x, y), x+ox, y+oy-70), (P(stand34, pays, sens, 'devant'), x+ox, y+oy)]
-        else: poses.append((P(stand, pays), x+ox, y+oy))
-        for k in ((0, 1, 2) if n == 3 else (1,)):
-            i = GENS9[pays][vus[pays]]; vus[pays] += 1; q = (46, 72, 97)[k]
-            gens.append((i, x+ox+(sens*(q-24) if sens else (-31, 1, 33)[k]), y+oy-((q+24)//2 if sens else 22), 'SE' if sens > 0 else 'SO' if sens else 'S', pays))
-    poses += [(P(tas, 0), ox+372, oy+466), (P(tas, 0), ox+144, oy+520), (P(tas, 1), ox+404, oy+636)]
-    gens += [(i, x+ox, y+oy, v) for i, x, y, v in (('mordrec_sombrelame', 214, 98, 'N'), ('odilon_fourre', 352, 96, 'N'), ('fulk_ronce', 60, 262, 'NO'), ('agnes_rudebrise', 430, 286, 'NE'), ('bertrade_houx', 404, 398, 'NE'), ('barnabe_plumet', 70, 566, 'NO'), ('colin_labeche', 270, 516, 'N'), ('margot_labeche', 424, 566, 'NE'), ('gervais_labeche', 196, 330, 'E'), ('wala_crevasse', 330, 620, 'N'))]
-    scene((90.9, 57.7, 96.1, 63.0), [('puits', 93.7, 60.35), ('reverbere', 93.3, 60.45), ('reverbere', 94.82, 62.7)], gens, poses, out)
-def douze(out, jour='foire'):
-    """la même place, avec la guilde (« et si tu essaie d'ajouter 3 étale de marchand de guilde la dedans ? ») : chaque royaume a trois étals, un sur chaque bord ; la guilde tient le milieu ; le puits passe à la fourche des deux routes du sud. jour : 'foire' (tout le monde est là), ou 'ordinaire' (trois ouverts, les autres marchands sont ailleurs)"""
-    P = lambda f, *k: (lambda: f(*k)); ox, oy = 230, 112; vus = dict.fromkeys(GENS9, 0); vus['hors'] = 0; G = dict(GENS9, hors=('ysengrin_bonmarche', 'pacome_batier', 'ermeline_colporte')); poses, gens = [], []
-    E = [('port', 0, 222, 55), ('plaines', 0, 368, 55), ('montagnes', 0, 514, 55), ('port', 1, -175, 100), ('plaines', 1, -62, 240), ('montagnes', 1, -22, 543), ('port', -1, 543, 276), ('montagnes', -1, 543, 436), ('plaines', -1, 543, 596), ('hors', 0, 262, 225), ('hors', 0, 262, 395), ('hors', 0, 262, 565)]
-    for j, (pays, sens, x, y) in enumerate(E):
-        i = G[pays][vus[pays]]; vus[pays] += 1; etat = 'ouvert' if jour == 'foire' or j in (1, 7, 10) else 'ferme'
-        if sens: poses += [(lambda I, pays=pays, sens=sens, x=x+ox+140, y=y+oy+140: DH.dans(I, stand34(pays, sens, 'fond'), x, y), x+ox, y+oy-70), (P(stand34, pays, sens, 'devant', etat), x+ox, y+oy)]
-        else: poses.append((P(stand, pays, etat), x+ox, y+oy))
-        if etat == 'ouvert': gens.append((i, x+ox+(sens*48 if sens else 1), y+oy-(48 if sens else 22), 'SE' if sens > 0 else 'SO' if sens else 'S', pays))
-    poses += [(P(tas, 0), ox+372, oy+561), (P(tas, 1), ox+404, oy+640)]
-    gens += [(i, x+ox, y+oy, v) for i, x, y, v in ([('mordrec_sombrelame', 214, 92, 'N'), ('fulk_ronce', 48, 262, 'NO'), ('agnes_rudebrise', 420, 280, 'NE'), ('bertrade_houx', 404, 398, 'NE'), ('barnabe_plumet', 70, 566, 'NO'), ('colin_labeche', 270, 606, 'N'), ('margot_labeche', 424, 566, 'NE'), ('gervais_labeche', 136, 300, 'E'), ('wala_crevasse', 236, 264, 'N'), ('josse_sillon', 300, 432, 'N')] if jour == 'foire' else [('gervais_labeche', 136, 300, 'E'), ('odilon_fourre', 360, 96, 'N'), ('bertrade_houx', 404, 398, 'NE'), ('josse_sillon', 286, 434, 'N')])]
-    scene((90.5625, 57.9, 96.0625, 63.25), [('puits', 93.03, 62.7), ('reverbere', 92.72, 61.12), ('reverbere', 94.82, 62.72)], gens, poses, out)
+PLACE = [('plaines', 0, 368, 55, 1), ('port', 1, -62, 240, 1), ('montagnes', -1, 543, 436, 1), ('hors', 0, 262, 395, 1), ('port', -1, 543, 276, 2), ('montagnes', 1, -22, 543, 2), ('plaines', -1, 543, 596, 2), ('hors', 0, 262, 565, 2), ('port', 0, 222, 55, 3), ('montagnes', 0, 514, 55, 3), ('plaines', 1, -175, 100, 3), ('hors', 0, 262, 225, 3)]
+LA = {1: ('110', '010', '', '101'), 2: ('101', '', '011', '110', '010', '100', '001', ''), 3: ('111', '010', '110', '011', '', '101', '010', '110', '001', '100', '', '010')}      # qui est là : les trois postes de chaque étal ; '' : personne, la toile est roulée
+def niveau(out, n=3):
+    """la place des plaines, le marché au niveau 1, 2 ou 3 : un étal de plus par camp à chaque niveau (quatre, huit, douze), aucun ne bouge quand la place grandit. Au 2, deux mâts à l'entrée du sud ; au 3, les fanions"""
+    P = lambda f, *k: (lambda: f(*k)); ox, oy = 230, 112; G = dict(GENS9, hors=('ysengrin_bonmarche', 'pacome_batier', 'ermeline_colporte', 'bertrade_houx', 'ursule_carpe', 'leon_perche', 'rosalie_ablette')); vus = dict.fromkeys(G, 0); poses, gens = [], []
+    for (pays, sens, x, y, nv), la in zip([e for e in PLACE if e[4] <= n], LA[n]):
+        etat, t = ('ouvert' if la else 'ferme'), tuple(int(c) for c in la or '000')
+        if sens: poses += [(lambda I, pays=pays, sens=sens, x=x+ox+140, y=y+oy+140: DH.dans(I, stand34(pays, sens, 'fond'), x, y), x+ox, y+oy-70), (P(stand34, pays, sens, 'devant', etat, t), x+ox, y+oy)]
+        else: poses.append((P(stand, pays, etat, 60, t), x+ox, y+oy))
+        for k in range(3):
+            if t[k]: i = G[pays][vus[pays]]; vus[pays] += 1; u = (19, 52, 84)[k]; gens.append((i, x+ox+(sens*u if sens else (-33, 1, 34)[k]), y+oy-((u+42)//2 if sens else 22), 'SE' if sens > 0 else 'SO' if sens else 'S', pays))
+    poses += [(P(charrette), ox+462, oy+664), (P(tas, 1), ox+172, oy+438)]+[(P(tas, 0), ox+372, oy+561)]*(n > 1)+[(P(mat, 'plaines'), ox+x, oy+732) for x in (212, 406)]*(n > 1)+[(P(fanions), ox+309, oy+733)]*(n > 2)
+    C = [('gervais_labeche', 130, 306, 'E', 1), ('odilon_fourre', 352, 96, 'N', 1), ('agnes_rudebrise', 236, 434, 'N', 1), ('margot_labeche', 312, 712, 'N', 1), ('josse_sillon', 408, 418, 'NE', 1), ('fulk_ronce', 440, 262, 'E', 2), ('barnabe_plumet', 74, 566, 'NO', 2), ('colin_labeche', 246, 606, 'N', 2), ('mordrec_sombrelame', 398, 98, 'N', 3), ('wala_crevasse', 252, 264, 'N', 3), ('hodierne_vadrouille', 62, 176, 'SO', 3), ('tiphaine_javelle', 128, 470, 'S', 3), ('jehanne_labeche', 392, 520, 'E', 3)]
+    gens += [(i, x+ox, y+oy, v) for i, x, y, v, nv in C if nv <= n]
+    scene((90.5625, 57.9, 96.0625, 63.42), [('puits', 92.94, 62.7), ('reverbere', 92.72, 61.12), ('reverbere', 95.4, 62.78)], gens, poses, out)
 def guilde(out):
-    P = lambda f, *k: (lambda: f(*k)); q = []
-    for x in (220, 470): q += [(lambda I, x=x: DH.dans(I, comptoir('fond'), x+140, 420), x, 240), (P(comptoir, 'devant'), x, 280)]
-    scene((51, 55.6, 55.8, 58.8), [], [('ysengrin_bonmarche', 220, 246, 'S'), ('pacome_batier', 470, 246, 'S'), ('alan_comptoir', 250, 330, 'N'), ('rosalie_ablette', 420, 390, 'NE')], q+[(P(tas, 0), 348, 272), (P(tas, 1), 580, 280), (P(mat, 'guilde'), 640, 330), (P(mat, 'guilde'), 104, 330)], out)
-if __name__ == '__main__': (guilde if 'guilde' in sys.argv else douze if 'douze' in sys.argv else (lambda o: douze(o, 'ordinaire')) if 'ordinaire' in sys.argv else neuf if 'neuf' in sys.argv else (lambda o: neuf(o, 1)) if 'neuf1' in sys.argv else melange if 'melange' in sys.argv else plaines)(sys.argv[1])
+    """la place de la guilde : ses étals à elle, en dur"""
+    P = lambda f, *k: (lambda: f(*k)); q, g = [], []; G = iter(('ysengrin_bonmarche', 'pacome_batier', 'ermeline_colporte', 'ursule_carpe', 'leon_perche'))
+    for x, la in ((220, '111'), (470, '011')):
+        q += [(lambda I, x=x: DH.dans(I, comptoir('fond'), x+140, 420), x, 240), (P(comptoir, 'devant'), x, 280)]; g += [(next(G), x+u, 246, 'S', 'hors') for u, c in zip((-34, 1, 35), la) if c == '1']
+    scene((51, 55.6, 55.8, 58.8), [], g+[('alan_comptoir', 250, 330, 'N'), ('rosalie_ablette', 420, 390, 'NE')], q+[(P(tas, 0), 348, 272), (P(charrette), 590, 300), (P(mat, 'guilde'), 104, 330)], out)
+if __name__ == '__main__': o, n = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else '3'; guilde(o) if n == 'guilde' else niveau(o, int(n))

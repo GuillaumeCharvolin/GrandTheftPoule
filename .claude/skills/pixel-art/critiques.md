@@ -116,6 +116,7 @@ Toujours commencer par la colonne de gauche.
 ### La même chose, le même dessin ●
 « au lieu de générer plein de fenêtres différentes, fais une fenêtre, applique-toi, et ensuite tu la copies » · « pas assez de détail sur les contours » · « différente forme et différente texture […] en fonction de la place que tu as »
 - Une pièce d'architecture (fenêtre, porte, volet, pancarte, bac) se dessine **une fois**, avec soin, puis se copie au pixel près (`copies_mur.py`) ; son grain part d'elle, jamais du mur. Quand il en faut plusieurs : une petite famille, la forme suit la place, la matière suit le mur. → œil : deux fenêtres côte à côte sont superposables.
+- **Dès qu'un dessin sert souvent, en faire une pièce de la famille, partout** (« utilise ce principe plus souvent », 28/12). Les volets aux couleurs du royaume (« j'adore ») vont à toute fenêtre qui a la place ; à côté d'une porte, un seul battant, du côté du dehors.
 - Un contour de fenêtre est une vraie pièce : linteau, montants, appui, chevilles ou joints ; ni une bande claire épaisse, ni un trait nu.
 - Une pancarte : grande, l'emblème en gros sur du bois sombre qui a ses planches ; jamais un aplat autour.
 - Seule la poule d'or est dorée. Un toit est celui de son royaume ; aux plaines, il dit aussi à quoi sert le bâtiment (`couvertures.USAGES` : terre cuite, bardeaux, planches, tuiles vertes, « super beau »). Une couverture se dessine tuile par tuile, un rang entier à la gouttière ; plus de paille. Les deux tours d'une porte sont les mêmes.
@@ -126,6 +127,17 @@ Toujours commencer par la colonne de gauche.
 - Rien contre le pied d'un bâtiment où l'on entre : on doit pouvoir aller devant sa porte. Un rocher de mer est à demi noyé (roche mouillée, algues, écume), jamais posé sur l'eau.
 - Là où un chemin de ronde arrive sur le côté d'une tour, on voit au moins le contour de pierre de sa porte.
 
+### Les escaliers et les bords ●●
+« ça manque d'épaisseur, pas assez de distinction entre les marches » · « une arrivée » · « la texture est pas suffisante » · « tu mets trop souvent le rocher »
+- **Une marche basse** : un dessus clair, un nez vif, une face sombre de 5 rangs. Sa pierre est celle des blocs taillés (`escaliers.dalle`) : facettes, coups de ciseau, arête ébréchée, un ton différent d'une dalle à l'autre, les joints jamais à l'aplomb. **En haut, toujours un rang de dalles qui coupe la bordure du mur** (`seuil`).
+- **Une falaise ne s'écrase jamais en lame sur un endroit plat** : elle garde sa hauteur, presque de face, jusqu'à un très gros rocher de mer qui cache sa fin, et son bord ne passe pas au-dessus du rocher. Partout où la transition marche déjà (une falaise posée sur le sable, un quai) : rien, ou un petit rocher.
+- **Une côte n'est jamais un long trait** : des anses et des pointes, une avancée et une crique.
+
+### Récolter, se servir d'un outil ●
+« problème layer » · « je pense pas qu'on aura la place pour miner là » · « la corde va pas au bout de la pierre » · « les clous par terre sont plus petits »
+- Une veine est **devant** son rocher (son pied plus bas). Un corps entier tient et passe devant chaque place, décor compris (`plan.controle` le vérifie).
+- Un outil par terre montre toute sa longueur : un coin couché fait plus de la moitié de la hauteur du bloc. Un gros outil se tient debout, appuyé (« le marteau est insane » : ne plus y toucher). Une corde fait tout le tour de ce qu'elle porte.
+
 ## 3. Jouer sa revue avant lui
 Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait**, avec ses mots. Les corriger. Recommencer jusqu'à n'en trouver aucun. Puis seulement montrer, et dire ce qui reste faible.
 
@@ -135,7 +147,7 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 | Les ponts | la route arrive de travers ; l'ombre dessous bizarre ; les piliers pas dans l'axe ; tous pareils | un pont droit, une rive dessinée avec lui, un pilier copié quatre fois, une idée par pont ; quelqu'un à 3 de front dessus |
 | La cascade | l'eau s'arrête, se jette dans le sol ; un arbre devant | haut, chute et bassin = une seule pièce ; un rocher à chaque épaule |
 | Le rocher et son arbre | l'arbre est posé dessus ; de la mousse qui saute d'un bloc à l'autre | le tronc sort d'une fente ; deux ou trois modèles, pas vingt |
-| La bannière de l'aigle, la balance | pas symétrique, trop petit, noir dedans | 27 px de large, une moitié et son reflet, comme `fort.TETE` |
+| L'emblème des montagnes, celui de la guilde (proposés : `emblemes.py`) | pas symétrique, trop petit, noir dedans | 27 px de large, une moitié et son reflet, comme `fort.TETE` |
 | La place forte des plaines | c'est la même que le plan d'avant ; petite ; vide ou bourrée ; on ne comprend pas par où on monte | dire l'idée d'abord ; le donjon domine, au milieu ; des gardes à l'échelle ; suivre à pied chaque trajet (entrer, monter au rempart, garder, voir le roi) avant de dessiner |
 | L'assemblage dans l'île | un raccord mur/falaise, une tour coupée par un arbre, l'herbe en bande | la liste des rencontres, puis toute la vue en carreaux (`loupe.py vue.png s.png`) |
 

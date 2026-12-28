@@ -14,14 +14,14 @@ def maison(stade=1, pays='plaines', var=0):
     """var : 0, la porte à gauche ; 1, à droite ; 2, le pignon vers la rue ; 3 et 4, tout en long, on entre par le bout droit ou gauche ; 5 et 6, le pignon vers la rue, l'entrée sur le côté. Chaque royaume a son petit quelque chose : des fleurs, un tas de bûches, un filet"""
     w, h, D, T = 34+8*stade, 42, 42, PAYS[pays]['tissu']; s = 1 if var in (1, 3, 5) else -1; to = stade == 3 and pays in ('plaines', 'hors'); large = 0; F = lambda x, z=16, **k: fenetre(x, z, stade=stade, T=T, pays=pays, torchis=to, **k); pe = []; dx = 0
     if var in (3, 4):
-        w += 6; dx = -s*14; d = s*w; n = min(2, stade); f = [dx+(i-n/2)*(2*w-(26 if stade == 1 else 42))/n for i in range(n+1)]; L = murs(dx-w, dx+w, h, D, pays, stade)+toit(dx-w, dx+w, D, h, pays, stade=stade)+cheminee(dx-s*(w-15), -27, h, h+49, pays, stade)+entree(dx+s*w, s, pays, stade); L += sum((F(x, volets=stade > 1 and i in (0, n)) for i, x in enumerate(f)), [])
+        w += 6; dx = -s*14; d = s*w; n = min(2, stade); f = [dx+(i-n/2)*(2*w-46)/n for i in range(n+1)]; L = murs(dx-w, dx+w, h, D, pays, stade)+toit(dx-w, dx+w, D, h, pays, stade=stade)+cheminee(dx-s*(w-15), -27, h, h+49, pays, stade)+entree(dx+s*w, s, pays, stade); L += sum((F(x) for x in f), [])
     elif var in (2, 5, 6):
         w -= 6; dx = -s*14 if var > 2 else 0; X = [0]; L = murs(dx-w, dx+w, h, D+6+10*(var > 2), pays, stade, sauf=[(0, 9)]*(var == 2))+pignon(dx-w, dx+w, D+6+10*(var > 2), h, pays, stade=stade)+fenetre(dx, h+4, h=11, stade=stade, pays=pays, torchis=pays != 'montagnes', forme='ronde')+cheminee(dx-s*(w-13)*(-1 if var == 2 else 1), -34, h, h+44, pays, stade)
-        if var == 2: L += porte(0, stade=stade); f = [s*(w/2+6)] if stade == 1 else [-w/2-7, w/2+7]
+        if var == 2: L += porte(0, stade=stade); f = [s*(w/2+6)] if stade == 1 else [-w/2-5, w/2+5]
         else: L += entree(dx+s*w, s, pays, stade, y0=-44, y1=-12); f = [dx] if stade == 1 else [dx-w/2-1, dx+w/2+1]
-        large = var > 2 and stade == 1; L += sum((F(x, volets=False, forme='large' if large else 'etroite' if stade == 1 else 'simple') for x in f), [])
+        large = var > 2 and stade == 1; L += sum((F(x, volets=var > 2 or stade > 2 and (1 if x > 0 else -1), forme='large' if large else 'etroite' if stade == 1 else 'simple') for x in f), [])
     else:
-        d = s*(w-19); f = [-s*(w-24)] if stade == 1 else [-s*(w-33)] if stade == 2 else [-s*2, -s*(w-18)]; L = murs(-w, w, h, D, pays, stade, sauf=[(d, 9)])+toit(-w, w, D, h, pays, stade=stade)+porte(d, stade=stade)+cheminee(-s*(w-13), -27, h, h+49, pays, stade); large = stade == 2; L += sum((F(x, volets=stade == 2, forme='large' if large else 'simple') for x in f), [])
+        d = s*(w-19); f = [-s*(w-24)] if stade == 1 else [-s*(w-33)] if stade == 2 else [-s*1, -s*(w-22)]; L = murs(-w, w, h, D, pays, stade, sauf=[(d, 9)])+toit(-w, w, D, h, pays, stade=stade)+porte(d, stade=stade)+cheminee(-s*(w-13), -27, h, h+49, pays, stade); large = stade == 2; L += sum((F(x, forme='large' if large else 'simple') for x in f), [])
     if pays in ('plaines', 'hors'): lf = 31 if large else 21; L += sum((jardiniere(x, 16, w=lf) for x in f), []); pe += [lambda im, ox, oy, x=x: fleurs(im, round(ox+x), oy-3, lf) for x in f]
     if pays == 'montagnes': x = dx-s*(w+(15.6 if stade == 1 else 13.4))      # les bûches s'appuient au mur, jamais dedans : le haut de la pile contre lui, la pente vers le dehors, à gauche comme à droite (R, 28/12)
     if pays == 'montagnes': L += [buche(x-s*((a-1)*8+4*(r % 2)), 4+7*r, 4, -6, 6, CHENE, g=groupe(), graine=a+r) for r in range(3) for a in range(3-r)]

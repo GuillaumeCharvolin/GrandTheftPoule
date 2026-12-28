@@ -13,23 +13,26 @@
 | 4 | la porte double | vu, lui va | `facades.rends(facades.porte(0, w=30, stade=3, double=True))` |
 | 5 | la petite porte de la muraille | validé | `fort.petite_porte(fort.STYLE)` |
 | 6 | la grande porte et sa herse | validé | `fort.porte(fort.STYLE)` |
-| 7 | la fenêtre étroite, de bois | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='etroite'))` |
-| 8 | la fenêtre étroite, au linteau de chêne | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='etroite'))` |
-| 9 | la fenêtre étroite, de pierre | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='etroite'))` |
-| 10 | la fenêtre simple, de bois | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='simple'))` |
-| 11 | la fenêtre simple, au linteau de chêne | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='simple'))` |
-| 12 | la fenêtre simple, de pierre | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='simple'))` |
-| 13 | la fenêtre large, de bois | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='large'))` |
-| 14 | la fenêtre large, au linteau de chêne | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='large'))` |
-| 15 | la fenêtre large, de pierre | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='large'))` |
-| 16 | la fenêtre ronde, de bois | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='ronde'))` |
-| 17 | la fenêtre ronde, au linteau de chêne | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='ronde'))` |
-| 18 | la fenêtre ronde, de pierre | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='ronde'))` |
-| 19 | la fenêtre en arc, de bois | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='arc'))` |
-| 20 | la fenêtre en arc, au linteau de chêne | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='arc'))` |
-| 21 | la fenêtre en arc, de pierre | neuf, pas encore validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='arc'))` |
-| 22 | la porte du bateau | vu, lui va | `facades.rends(flotte.porte_(0, 0, 0))` |
-| 23 | la cheminée de pierre | vu, lui va | `facades.rends(facades.cheminee(0, 0, 0, 30, 'plaines', 3))` |
+| 7 | la fenêtre et ses volets, aux plaines | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', T=facades.PAYS['plaines']['tissu'], forme='large'))` |
+| 8 | la fenêtre et ses volets, au port | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='port', T=facades.PAYS['port']['tissu'], forme='large'))` |
+| 9 | la fenêtre et ses volets, aux montagnes | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', T=facades.PAYS['montagnes']['tissu'], forme='large'))` |
+| 10 | la fenêtre étroite, de bois | validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='etroite'))` |
+| 11 | la fenêtre étroite, au linteau de chêne | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='etroite'))` |
+| 12 | la fenêtre étroite, de pierre | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='etroite'))` |
+| 13 | la fenêtre simple, de bois | validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='simple'))` |
+| 14 | la fenêtre simple, au linteau de chêne | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='simple'))` |
+| 15 | la fenêtre simple, de pierre | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='simple'))` |
+| 16 | la fenêtre large, de bois | validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='large'))` |
+| 17 | la fenêtre large, au linteau de chêne | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='large'))` |
+| 18 | la fenêtre large, de pierre | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='large'))` |
+| 19 | la fenêtre ronde, de bois | validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='ronde'))` |
+| 20 | la fenêtre ronde, au linteau de chêne | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='ronde'))` |
+| 21 | la fenêtre ronde, de pierre | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='ronde'))` |
+| 22 | la fenêtre en arc, de bois | validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='arc'))` |
+| 23 | la fenêtre en arc, au linteau de chêne | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='arc'))` |
+| 24 | la fenêtre en arc, de pierre | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='arc'))` |
+| 25 | la porte du bateau | vu, lui va | `facades.rends(flotte.porte_(0, 0, 0))` |
+| 26 | la cheminée de pierre | vu, lui va | `facades.rends(facades.cheminee(0, 0, 0, 30, 'plaines', 3))` |
 
 ## La muraille (choisie le 27/12 ; tout est dans `fort.py`, `Fort(coins, portes, montees).pose(c)` assemble)
 `art/reserve/muraille.png`
@@ -120,6 +123,12 @@
 | 5 | le pont du port | validé | `Image.open(ART+'/pieces/pont-du-port.png').crop((440, 300, 830, 725))` |
 | 6 | le pont de bois, d'ouest en est | validé | `Image.open(ART+'/kit/ile-porte-guilde-est.png').crop((780, 595, 975, 862))` |
 | 7 | le voilier | lui va, en veut plus | `flotte.voilier(2)` |
+| 8 | l'écueil, grand | validé | `ecueils.ecueil('grand', 0)[0]` |
+| 9 | l'écueil, dent | validé | `ecueils.ecueil('dent', 1)[0]` |
+| 10 | l'écueil, moyen | validé | `ecueils.ecueil('moyen', 2)[0]` |
+| 11 | l'écueil, plat | validé | `ecueils.ecueil('plat', 3)[0]` |
+| 12 | l'écueil, petit | validé | `ecueils.ecueil('petit', 4)[0]` |
+| 13 | le très gros rocher de mer | neuf, pas encore validé | `ecueils.ecueil('geant', 0)[0]` |
 
 ## Petites pièces du dehors (le bois : `copies.py`, dessinées une fois puis copiées)
 `art/reserve/dehors.png`
@@ -133,19 +142,21 @@
 | 5 | la clôture | validé | `copies.cloture(3)` |
 | 6 | le rondin | validé | `copies.rondin(60)` |
 | 7 | la vasque de braises | validé | `copies.feu()` |
-| 8 | le puits | vu, lui va | `village.BATIMENTS['puits'](2, 'plaines')` |
-| 9 | le réverbère | vu, lui va | `village.BATIMENTS['reverbere'](2, 'plaines')` |
-| 10 | le brasero | vu, lui va | `village.BATIMENTS['brasero'](2, 'plaines')` |
-| 11 | l'étal | vu, lui va | `village.BATIMENTS['etal'](1, 'plaines')` |
-| 12 | l'étal du port | vu, lui va | `village.BATIMENTS['etal'](1, 'port')` |
-| 13 | l'enclos | vu, lui va | `village.BATIMENTS['enclos'](1, 'montagnes')` |
-| 14 | l'épave | vu, lui va | `village.BATIMENTS['epave'](1, 'port')` |
-| 15 | le chantier | vu, lui va | `village.BATIMENTS['chantier'](2, 'plaines')` |
-| 16 | le buisson | vu, lui va | `village.BATIMENTS['buisson'](1, 'hors')` |
-| 17 | la tombe | vu, lui va | `village.BATIMENTS['tombe'](1, 'plaines')` |
-| 18 | le butin caché | vu, lui va | `village.BATIMENTS['butin'](1, 'hors')` |
-| 19 | le panneau | vu, lui va | `village.BATIMENTS['panneau'](1, 'plaines')` |
-| 20 | l'abri | vu, lui va | `village.BATIMENTS['abri'](1, 'hors')` |
+| 8 | la pierre fendue, sa masse et ses coins | validé | `chantier_carriere.PIECES['fendue'](0)[0]` |
+| 9 | les blocs taillés | vu, lui va | `chantier_carriere.PIECES['blocs'](1)[0]` |
+| 10 | le puits | vu, lui va | `village.BATIMENTS['puits'](2, 'plaines')` |
+| 11 | le réverbère | vu, lui va | `village.BATIMENTS['reverbere'](2, 'plaines')` |
+| 12 | le brasero | vu, lui va | `village.BATIMENTS['brasero'](2, 'plaines')` |
+| 13 | l'étal | vu, lui va | `village.BATIMENTS['etal'](1, 'plaines')` |
+| 14 | l'étal du port | vu, lui va | `village.BATIMENTS['etal'](1, 'port')` |
+| 15 | l'enclos | vu, lui va | `village.BATIMENTS['enclos'](1, 'montagnes')` |
+| 16 | l'épave | vu, lui va | `village.BATIMENTS['epave'](1, 'port')` |
+| 17 | le chantier | vu, lui va | `village.BATIMENTS['chantier'](2, 'plaines')` |
+| 18 | le buisson | vu, lui va | `village.BATIMENTS['buisson'](1, 'hors')` |
+| 19 | la tombe | vu, lui va | `village.BATIMENTS['tombe'](1, 'plaines')` |
+| 20 | le butin caché | vu, lui va | `village.BATIMENTS['butin'](1, 'hors')` |
+| 21 | le panneau | vu, lui va | `village.BATIMENTS['panneau'](1, 'plaines')` |
+| 22 | l'abri | vu, lui va | `village.BATIMENTS['abri'](1, 'hors')` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`
@@ -239,6 +250,8 @@
 ## À ne pas reprendre
 | quoi | ce qu'il en a dit | où ça en est |
 |---|---|---|
+| un deuxième potager pareil quand la maison grandit ; des poules dans une cour | « pas trop fan des champs qui deviennent deux champs », « pas de poule » | trois cours à choisir (`cours.py`) |
+| un très gros rocher à chaque bout de falaise | « tu mets trop souvent le rocher » | seulement là où une falaise s'écrase sur un endroit plat (`plan.EBOULIS`) |
 | le toit de paille des plaines | « j'aime pas vraiment le toit en paille » | quatre toits selon l'usage (`couvertures.USAGES`) |
 | les fenêtres calculées, toutes différentes ; le cadre épais de bois clair | « fais une fenêtre, applique-toi, et ensuite tu la copies », « pas fan du contour des fenêtres » | une famille de cinq formes (`copies_mur.fenetre`) |
 | les griffes de fer de la grue, les cales sous les blocs, le toit de mousse de la cabane | « la pince tient bizarrement la pierre », « le pied supporte du vide », « on est à la montagne » | deux cordes et un crochet, des blocs au sol, des lauzes |

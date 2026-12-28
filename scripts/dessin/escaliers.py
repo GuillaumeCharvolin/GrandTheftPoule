@@ -25,11 +25,18 @@ def volee(w, n, T, g=1, p=7, lame=(16, 34)): r = random.Random(g); return np.con
 def bloc(w, h, T, dt=0):
     """un bloc à sa façon : un coin de jour en haut à droite, un coin d'ombre en bas à gauche, une face sombre dessous"""
     Y, X = np.mgrid[:h, :w]; a = np.zeros((h, w, 4), int); a[..., 3] = 255; f = max(4, h//3); k = np.full((h, w), 3+dt); k[(X-(w-1))*1.2+(h-f-Y)*1.0 > -w*.35] = min(4, 4+dt); k[X*1.1+(h-f-Y) < w*.42] = 2+dt; k[Y >= h-f] = 2+dt; k[(Y >= h-f) & (X < w*.4)] = 1; k[Y == h-f] = 1; a[..., :3] = T[k]; return a
+def tache(a, T, g):
+    """la même taille sur un bloc de rampe : des coups de ciseau sur son dessus, une arête ébréchée"""
+    r = np.random.default_rng(g); h, w = a.shape[:2]; f = max(4, h//3); d = h-f; S = sept(T); K = np.abs(a[..., None, :3]-S[None, None]).sum(-1).argmin(-1)
+    for _ in range(max(2, w*d//34)):
+        if d > 4: y, x, n = int(r.integers(1, d-2)), int(r.integers(1, w-4)), int(r.integers(2, 4)); K[y, x:x+n] -= 1; K[y+1, x+1:x+n+1] = np.minimum(7, K[y+1, x+1:x+n+1]+1)
+    if d > 3: K[d-1] = np.minimum(7, K[d-1]+1); x = int(r.integers(2, max(3, w-4))); K[d-1, x:x+3] = 3; K[d, x:x+3] = 2
+    x = int(r.integers(1, w-4)); K[h-2, x:x+3] = 1; a = a.copy(); a[..., :3] = S[np.clip(K, 0, 7)]; return a
 def pose_(o, a, x, y): colle(o, cerne(np.pad(a, ((1, 1), (1, 1), (0, 0)))), x-1, y-1)
 def plein(a): return np.dstack([a, np.full(a.shape[:2], 255)])
-def rampe(o, x, T, y0, y1, w=12, h=13):      # des blocs qui se suivent, et un plus gros à chaque bout
+def rampe(o, x, T, y0, y1, w=12, h=13, g=None):      # des blocs qui se suivent, et un plus gros à chaque bout
     y = y0
-    while y < y1-3: k = min(h, y1-y); pose_(o, bloc(w, k, T, 0), x, y); y += k+1
+    while y < y1-3: k = min(h, y1-y); b = bloc(w, k, T, 0); pose_(o, b if g is None else tache(b, T, g+y*3+x), x, y); y += k+1
 def blocs(w=64, T=GRIS, g=1):
     """1 : de petites marches, une rampe de blocs de chaque côté"""
     m = 16; o = np.zeros((HT, w+2*m, 4), int); v = volee(w+2, 13, T, g); o[H0:H0+91, m-1:m+w+1] = plein(v); o[H0+91, m-1:m+w+1] = (0, 0, 0, 255); o[H0-1, m-1:m+w+1] = (0, 0, 0, 255)
@@ -62,24 +69,69 @@ def use(a, T, r):
     for y in range(1, p-1):
         u, v = int(c-l+r.randint(-3, 3)), int(c+l+r.randint(-3, 3)); i = np.searchsorted(N_, a[y, u:v].sum(-1)); a[y, u:v] = T[np.where((i > 0) & (i < 4), i+1, i)]
     return a
+MOUSSE = hx_('2c4c2a 4a7436 74a04a')
+def sept(T): return np.array([T[0], T[1], (T[1]+T[2])//2, T[2], (T[2]+T[3])//2, T[3], T[4], T[4]+(255-T[4])//3]).astype(int)      # les tons d'une dalle : 0 le joint ... 5 le dessus, 6 le jour, 7 l'arête
+def dalle(l, d, f, g, S):
+    """une dalle taillée, comme les blocs de la carrière (R, 28/12 : « la forme est pas mal, la texture est pas suffisante ») : un dessus en facettes, des piqûres au ciseau, usé au milieu ; une arête vive, ébréchée ; `f` rangs de face, taillée en traits penchés. g dit aussi son ton : jamais deux voisines pareilles"""
+    r = np.random.default_rng(g*31+7); dt = (0, -1, 0, 1, -1)[g % 5]; p = d+f; K = np.zeros((p, l), int); D = np.array([3, 4, 5, 5, 6])[MT.face(d, l, g*7+1, (.4, .8), 1.4)]+(dt if dt < 0 else 0)
+    if dt > 0: D = np.maximum(D, 5)
+    for _ in range(max(2, l*d//46)): y, x, n = int(r.integers(1, max(2, d-3))), int(r.integers(2, l-5)), int(r.integers(2, 5)); D[y, x:x+n] -= 1; D[min(d-1, y+1), x+1:x+n+1] = np.minimum(6, D[min(d-1, y+1), x+1:x+n+1]+1)      # des coups de ciseau : un creux, son bord au jour
+    if l > 24 and g % 7 == 3:      # une fêlure, du fond jusqu'au nez
+        x, s = int(l*r.uniform(.3, .7)), 1 if g % 2 else -1
+        for y in range(d): D[y, x] = 1; D[y, x+1] = min(6, D[y, x+1]+1); x = min(l-4, max(3, x+s*int(r.random() < .55)))
+    D[:, -1] = np.maximum(2, D[:, -1]-1); D[:, 0] = np.minimum(6, D[:, 0]+1); K[:d] = D
+    if f:
+        F = np.array([1, 2, 2, 3, 3])[MT.face(f, l, g*7+2, (-.35, .9), 1.)]; F[0] = 1
+        for x in range(2+g % 3, l-3, 5):
+            if r.random() < .4: F[1:3, x+1] = 1; F[2:4, x] = 1; F[1:3, x+2] = 4      # la face, au ciseau
+        F[-1] = 0; F[-2] = np.minimum(F[-2], 1); K[d:] = F
+    K[d-1] = 7; K[d-1, np.arange(l)[MT.bruit(1, l, g+4, 1, 5)[0] < .38]] = 6; K[d-1, :l//5] = 5
+    for _ in range(1+l//24):      # l'arête, ébréchée
+        x, n = int(r.integers(2, l-5)), int(r.integers(2, 5)); K[d-1, x:x+n] = 3; K[d-2, x:x+n] = 6
+        if f: K[d, x:x+n] = 2
+    return S[np.clip(K, 0, 7)]
+def coupes(w, r, a=22, b=42, pris=()):
+    """où tombent les joints : jamais à l'aplomb de ceux d'au-dessus"""
+    for _ in range(30):
+        J = [0]
+        while w-J[-1] > b: J.append(J[-1]+r.randint(a, min(b, w-J[-1]-a) if w-J[-1]-a > a else a))
+        if all(abs(x-y) > 5 for x in J[1:] for y in pris): break
+    return J+[w]
+def basse(w, p, T, r, pris=()):
+    """une marche basse et longue, pour les charrettes (R, 28/12 : « ça manque d'épaisseur, pas assez de distinction entre les marches ») : le dessus de ses dalles, un nez de jour, puis une face sombre, haute de cinq rangs. Rend aussi ses joints"""
+    a = np.zeros((p, w, 3), int); S = sept(T); J = coupes(w, r, pris=pris); g0 = r.randrange(1000)*5
+    for i, (x, e) in enumerate(zip(J, J[1:])): a[:, x:e] = dalle(e-x, p-5, 5, g0+i, S)
+    for x in J[1:-1]: a[:p-5, x] = T[1]; a[p-6:, x] = T[0]
+    c, v = w/2+r.uniform(-w*.08, w*.08), max(8, w*r.uniform(.16, .24))      # usée au milieu, là où passent les pieds : un ton plus clair, au bord brisé
+    for y in range(2, p-6): u0, u1 = max(1, int(c-v+r.randint(-4, 4))), min(w-1, int(c+v+r.randint(-4, 4))); k = np.abs(a[y, u0:u1, None]-S[None]).sum(-1).argmin(1); a[y, u0:u1] = S[np.where((k > 1) & (k < 5), k+1, k)]
+    for s in (1, -1):      # un peu de mousse aux deux bouts, où personne ne marche
+        if r.random() < .3: x0, n = r.randint(1, 5), r.randint(3, 7); xs = [(x0+k if s > 0 else w-1-x0-k) for k in range(n)]; [a.__setitem__((p-7-int(k % 3 == 1), x), MOUSSE[1+(k % 2)]) for k, x in enumerate(xs)]; [a.__setitem__((p-6, x), MOUSSE[0]) for x in xs[1:-1]]
+    a[0] = (a[0]+3*T[1])//4; a[1] = (a[1]+T[2])//2; return a, J[1:-1]      # l'ombre de la marche d'au-dessus
+def seuil(w, T, r, p=12):
+    """l'arrivée en haut (R, 28/12) : un rang de grandes dalles entre les deux bornes, de la pierre de l'escalier ; il coupe la bordure du mur et mord sur le chemin, chaque dalle un peu plus ou un peu moins"""
+    a = np.zeros((p, w, 4), int); S = sept(T); J = coupes(w, r, 22, 36); g0 = r.randrange(1000)*5
+    for i, (x, e) in enumerate(zip(J, J[1:])):
+        h = r.randint(0, 3); z = a[h:, x:e]; z[..., 3] = 255; z[..., :3] = dalle(e-x, p-h, 0, g0+i, S); z[0, :, :3] = T[0]; z[1, 1:-1, :3] = np.where(np.arange(e-x-2)[:, None] % 13 < 9, T[4], T[3]); z[:, 0, :3] = T[0]
+        for q in (0, -1): z[0, q, 3] = 0; z[1, q, :3] = T[0]
+    return a
 def droit(k, w, L, T=GRIS, g=1):
     """de face : `L` rangs de marches entre deux rampes de blocs ('1'), avec un palier au milieu ('6'), taillées dans la roche ('4'), ou les longues dalles basses d'une pente pour les charrettes ('pente'). Rend l'image et le rang de sa première marche"""
-    r = random.Random(g); m = 10 if k == '4' else 16; H0 = 13; n = max(2, round(L/7)); L = n*7; o = np.zeros((H0+L+13, w+2*m, 4), int)
+    r = random.Random(g); m = 10 if k == '4' else 16; H0 = 17; n = max(2, round(L/7)); L = n*7; o = np.zeros((H0+L+13, w+2*m, 4), int)
     if k == '4':
         W = w+2*m; X = np.arange(W); y = H0
         while y < H0+L-3:
             p = min(r.choice((7, 8, 9)), H0+L-y); a, b = r.randint(1, 9), W-r.randint(1, 9); on = np.round(1.7*np.sin(X/r.uniform(8, 13)+r.random()*6)).astype(int); s = plein(use(marche(W, p, T, r, (26, 48)), T, r)); J = np.arange(p)[:, None]; q = np.clip(J-on[None]*(J > p//3), 0, p-1); o[y:y+p, a:b] = s[q, X[None]][:, a:b]; y += p
         return cerne(o), H0
     if k == 'pente':
-        c = max(2, round(L/17)); D = MT.dallage(w+2, L, g, 17, larg=(24, 34, 46), mousse=.8); q = np.array([T[1], T[1], T[2], T[3], (T[3]+T[4])//2, (62, 112, 44)]).astype(int)[D]
-        for i in range(c): a, b = round(L*i/c), round(L*(i+1)/c); q[a] = T[1]; q[a+1] = (T[1]+T[2])//2; q[b-4] = np.where(q[b-4].sum(-1, keepdims=True) > T[1].sum(), T[4], q[b-4]); q[b-3:b-1] = T[1]; q[b-1] = T[0]
-        v = q
+        c = max(2, round(L/15)); v, pris = [], ()
+        for i in range(c): q, pris = basse(w+2, round(L*(i+1)/c)-round(L*i/c), T, r, pris); v.append(q)
+        v = np.concatenate(v)
     elif k == '6' and n >= 9:
         d = 21; h1 = (L-d)//2//7; h2 = (L-d)//7-h1; reste = L-d-(h1+h2)*7; P = np.array([T[0], T[2], T[2], T[3], T[4], T[3]])[np.minimum(MT.dallage(w+2, d+reste, g, 12, larg=(20, 28, 38), mousse=2), 4)]; P[0] = T[1]; P[-3] = T[4]; P[-2] = T[1]; P[-1] = T[0]; v = np.concatenate([volee(w+2, h1, T, g), P, volee(w+2, h2, T, g+1)])
     else: v = volee(w+2, n, T, g)
-    o[H0:H0+L, m-1:m+w+1] = plein(v); o[H0+L, m-1:m+w+1] = (0, 0, 0, 255); o[H0-1, m-1:m+w+1] = (0, 0, 0, 255); bornes = [1]+([H0+h1*7-1] if k == '6' and n >= 9 else [])+[H0+L-10]
-    for x in (2, m+w+1): [rampe(o, x, T, a+15, b, 12, 13) for a, b in zip(bornes, bornes[1:])]
-    for x in (1, m+w): [pose_(o, bloc(14, 15, T), x, y) for y in bornes]
+    o[H0:H0+L, m-1:m+w+1] = plein(v); o[H0+L, m-1:m+w+1] = (0, 0, 0, 255); s_ = seuil(w+2, T, r, 16); o[H0-len(s_):H0, m-1:m+w+1] = s_; bornes = [H0-12]+([H0+h1*7-1] if k == '6' and n >= 9 else [])+[H0+L-10]
+    for x in (2, m+w+1): [rampe(o, x, T, a+15, b, 12, 13, g) for a, b in zip(bornes, bornes[1:])]
+    for x in (1, m+w): [pose_(o, tache(bloc(14, 15, T), T, g*5+x+y), x, y) for y in bornes]
     return o, H0
 def cote(w, L, H, T, roc, est=True, pente=False, g=1):
     """de côté : on descend vers l'est (ou vers l'ouest) ; on voit le dessus de chaque marche, et sous elle ce qui la porte, en gradins, dans la matière `roc` (H rangs). Rend l'image ; la première marche est au bord, le rang 0 est le bout du fond"""

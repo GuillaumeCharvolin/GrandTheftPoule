@@ -71,7 +71,7 @@ def piece(stade=2, var=0):
         for i, j in ((-18, -10), (-6, -13), (9, -11), (20, -8), (-27, -6), (27, -5)): d[ox+X_ROUE+i, Y+j] = d[ox+X_ROUE+i+1, Y+j] = EAU[4]
         cx, cy = round(ox+xc), oy-h-34+10      # la corde de la poulie, et le sac qui monte
         for j in range(0, 42): d[cx, cy+j-2] = (176, 144, 84, 255); d[cx-1, cy+j-2] = N; d[cx+1, cy+j-2] = N
-        SL.colle(im, cx, cy+57, SAC_FERME); affiche(e, 18, 'epi')(im, ox, oy); SL.tas(im, round(ox+(x1-7 if var % 2 == 0 else x0+8)), oy+15, BLES, (2, 1))      # le blé qui attend d'être moulu (la vieille meule contre le mur : « super moche », R, 28/12)
+        SL.colle(im, cx, cy+57, SAC_FERME); affiche(e, 18, 'epi')(im, ox, oy); SL.tas(im, round(ox+(x1-7 if var % 2 == 0 else x1+24)), oy+(15 if var % 2 == 0 else 3), BLES, (2, 1))      # le blé qui attend d'être moulu, toujours à droite : à gauche, il touchait le pont (R, 28/12) (la vieille meule contre le mur : « super moche », R, 28/12)
         for dx, dy in ((5, 3), (20, 11)): SL.pose_ombre(im, round(ox+(x0+dx if var % 2 == 0 else x1-dx)), oy+dy, M.SAC, 20)
         for x in (a+26, a+66, a+106, a+146)[:3 if b-a < 160 else 4]: fleurs(im, round(ox+x), oy-z-5+3, 18, g=int(x)+9)
         fleurs(im, round(ox+o), oy-15+8, 18, g=4)

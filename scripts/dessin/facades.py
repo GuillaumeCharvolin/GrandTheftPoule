@@ -107,9 +107,9 @@ def matiere(stade, pays, torchis=False):
     """le contour d'une fenêtre est fait de ce que porte le mur : du bois sur le bois et le torchis, de la pierre sur la pierre (avec un linteau de chêne, sauf en montagne et sur la pierre de taille)"""
     return 'bois' if stade == 1 or torchis else 'pierre' if pays == 'montagnes' or pays == 'port' and stade == 3 else 'chene'
 def fenetre(x, z, y=0, w=15, h=16, stade=1, T=None, volets=True, forme='simple', pays='plaines', torchis=False):
-    """une fenêtre de la famille (`copies_mur.fenetre`) : sa forme selon la place, sa matière selon le mur ; w et h : la place, elle se met au milieu. Ses volets sont à la couleur du royaume"""
+    """une fenêtre de la famille (`copies_mur.fenetre`) : sa forme selon la place, sa matière selon le mur ; w et h : la place, elle se met au milieu. Ses volets sont à la couleur du royaume ; volets : -1 ou 1, un seul battant, à gauche ou à droite, quand une porte est de l'autre côté"""
     F = CM.fenetre(forme, matiere(stade, pays, torchis)); H = F[0][0].shape[0]; b = round(z+h/2-H/2)+F[0][2]*-1; X = round(x-.5); L = sum((bandes(s, X+dx, b+dz, y+max(0, e-1.2), y+e) for s, dx, dz, e in F), [])
-    if volets and T and forme in ('simple', 'large'): m = F[1][0].shape[1]//2; L += [tampon('volet', c, b-1, y, 4, T) for c in (X-m-8, X+m+2)]
+    if volets and T and forme in ('simple', 'large'): m = F[1][0].shape[1]//2; L += [tampon('volet', c, b-1, y, 4, T) for s, c in ((-1, X-m-8), (1, X+m+2)) if volets is True or volets == s]
     return L
 def jardiniere(x, z, y=0, w=21): a = round(x-.5)-w//2; return [pave(a, a+w, y+1, y+6.4, z-9, z-5, FONCE, g=groupe(), dt=-1, tampon=CM.image('bac', None, w))]      # w : 21, ou 31 sous une fenêtre large
 def fleurs(im, x, y, w=18, T=None, g=0):

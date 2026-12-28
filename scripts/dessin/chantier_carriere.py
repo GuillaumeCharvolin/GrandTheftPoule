@@ -61,6 +61,21 @@ def blocs(g=0):
             for x in np.nonzero(opaque[y-1])[0]: d[int(x), y-1] = (0, 0, 0, 0)
         for x, z, k, c, q in P: haut = [(X-x-3, X-x+l+2) for X, Z, *_, q2 in P if q2 == q+1]; pose_pierre(d, ox+x, oy-z, pierre(l, p, h, k, c), haut)
     return rends(L, 130, 84, bas=26, peint=(f,))
+COIN = ('.kkkkk.', 'k45554k', 'k34443k', '.kkkkk.', '.k243k.', '.k243k.', '.k243k.', '.k243k.', '.k243k.', '.k143k.', '.k143k.', '.k143k.')
+COUCHE = ('.kkk'+'.'*29, 'k554'+'k'*21+'.'*8, 'k443k5'+'4'*19+'kkkk....', 'k433k'+'3'*26+'2k', 'k332k'+'2'*20+'kkkk....', 'k221'+'k'*21+'.'*8, '.kkk'+'.'*29)      # un coin entier, couché : plus de la moitié de la hauteur du bloc ; dans le rocher, on n'en voit que le haut (R, 28/12)
+TETE_ = ('.kkkkkkkkkkkkkkkkk.', 'k45k5555555555k554k', 'k34k4444444444k454k', 'k34k3333333333k444k', 'k23k3323333333k344k', 'k23k2222223322k334k', 'k12k2222222222k233k', 'k12k1111111111k223k', '.kkkkkkkkkkkkkkkkk.')
+def masse_(d, x, y, s=1, n=27):
+    """la masse des carriers, debout sur sa tête, son manche appuyé contre le bloc ; x : le milieu de la tête, y : le sol ; s : de quel côté il penche"""
+    for j in range(n):      # le manche : du frêne, plus large à la poignée, un pixel de pente tous les cinq rangs
+        u = x+s*(j//5)-2-(j > n-7); w = 5+(j > n-7); L = 'kcedk' if w == 5 else 'kcdedk'
+        for i, c in enumerate(L): d[u+i, y-9-j] = (0, 0, 0, 255) if c == 'k' or j == n-1 and 0 < i < w-1 else tuple(CHENE['bcde'.index(c)+(0 if (j*3+i) % 11 == 4 and c != 'c' else 1)][:3])+(255,)
+        if j == n-1: d[u, y-9-j] = d[u+w-1, y-9-j] = (0, 0, 0, 0) if d[u, y-10-j][3] == 0 else d[u, y-10-j]
+    tampon_(d, x-9, y-8, TETE_); [d.__setitem__((x-3+i, y-8), (0, 0, 0, 255)) for i in range(7)]; [d.__setitem__((x-2+i, y-9), tuple(FER[3 if i > 1 else 2][:3])+(255,)) for i in range(5)]; d[x-3, y-9] = d[x+3, y-9] = (0, 0, 0, 255)      # la virole, là où le manche entre dans la tête
+def tampon_(d, x, y, L, n=99):
+    """une petite pièce dessinée à la main : k le noir, 1 à 5 le fer, b à e le bois"""
+    for j, l in enumerate(L[:n]):
+        for i, c in enumerate(l):
+            if c != '.': d[x+i, y+j] = (0, 0, 0, 255) if c == 'k' else tuple((FER[min(4, int(c)-1)] if c.isdigit() else CHENE['bcde'.index(c)+1])[:3])+(255,)
 def fendue(g=0):
     """un bloc qu'on fendait, de la même roche que les parois : une rangée de coins de fer dans la fente, un quartier déjà tombé, des éclats"""
     s = -1 if g % 2 else 1; W, H, ox, oy = 150, 110, 75, 80; im = Image.new('RGBA', (W, H)); o = ImageDraw.Draw(im); o.polygon([(ox-46, oy-6), (ox-30, oy-14), (ox+34, oy-10), (ox+38, oy+4), (ox-34, oy+8)], fill=(0, 0, 0, 88))
@@ -69,11 +84,15 @@ def fendue(g=0):
     for k in range(26):      # la fente descend de la rangée de coins
         x = x0+(0, 0, 1, 1, 0, -1, -1, 0)[k//3 % 8]*s; y = haut+5+k
         if plein[y, x+1]: d[x, y] = N_; d[x+1, y] = V[3] if k % 5 < 3 else V[2]
-    for i, dx in enumerate((-16, -9, -2, 5, 12)):      # les coins, plantés en ligne sur le dessus
-        y = haut+(abs(dx+2)//7)
-        if not (plein[y+4, x0+dx] and plein[y+4, x0+dx+4]): continue
-        for j in range(8):
-            for u in range(5): d[x0+dx+u-1, y-4+j] = N_ if u in (0, 4) or j in (0, 7) else tuple(FER[4 if j == 1 and u == 3 else 3 if j < 3 or u == 3 else 2][:3])+(255,)
+    # la rangée de coins (R, 28/12 : « c'est quoi ça ? ») : une saignée noire d'un bout à l'autre, cinq coins plus ou moins enfoncés, la tête écrasée par les coups, la poussière blanche autour ; la masse et deux coins de rechange au pied
+    xs = [x for x in range(x0-24, x0+25) if plein[haut+1, x] and plein[haut+5, x] and plein[haut+1, x-3] and plein[haut+1, x+3]]
+    for x in xs: q = haut+(abs(x-x0)//9); d[x, q] = d[x, q+1] = N_; d[x, q+2] = V[3 if (x*7) % 5 < 3 else 2]
+    for i, dx in enumerate((-18, -9, 0, 9, 18)):
+        if x0+dx-3 in xs and x0+dx+3 in xs: tampon_(d, x0+dx-3, haut+(abs(dx)//9)-(9, 7, 6, 8, 10)[i]-1, COIN, (9, 7, 6, 8, 10)[i]+2)
+    for u, v, L in ((-5, 14, COUCHE), (6, 21, [l[::-1] for l in COUCHE])) if s > 0 else ((-38, 14, COUCHE), (-27, 21, [l[::-1] for l in COUCHE])):      # deux coins de rechange, leur ombre dessous
+        for q in range(33): bas = max(j for j in range(7) if L[j][q] != '.'); d[ox+u+q-1, oy+v+bas+1] = (0, 0, 0, 88)
+        tampon_(d, ox+u, oy+v, L)
+    masse_(d, ox-s*17, oy+12, s)
     return im, ox, oy
 def depot(g=0):
     """des caisses de pierre, l'une sur l'autre, une vide, un tonneau"""

@@ -32,7 +32,7 @@ def _echantillon(p, pas):
     return tuple(out)+(p[-1],)
 def echantillon(p, pas): return list(_echantillon(tuple(map(tuple, p)), pas))
 # ------------------------------------------------------------------ le relief et l'eau
-COTE = P_('22.4,15.4 23.6,11.4 26.6,8 31,5.5 37,3.8 44,2.7 50,2.2 56,3 58.6,1.9 62,1 66,.6 70,.8 73.4,2 75.8,4.2 77,7.4 76.9,11 76,14 75.2,16.6 75,19 76.4,22.4 79.8,27 81.8,31.4 84.2,35 87,37 88.4,35.4 87.4,33 88.8,31 91,32 92.5,30 95.2,30 96.8,32.4 95.8,36.4 94.2,38.6 97,41 98.6,43.6 98.8,46 100.6,48 101.8,50 100.4,52.4 97.8,54 96.3,57 95.8,60.4 95.8,61.6 96,62.5 96.7,63.05 97.45,63.43 98.62,64.02 98.62,64.5 98.62,65.2 97.2,65.9 96.2,66.1 95.2,66.3 94,66.9 92,70 89.8,74 87,77.6 84.6,80.2 81.5,81.6 79,79.8 79.4,76.8 76,75.2 72.5,75.8 69.6,76.6 68.6,79.2 66.8,81.4 64.4,83.6 60,84.9 54,85.4 47,85.3 40,84.4 35.6,82.2 32.4,80.6 30.4,79.2 29.8,77.2 31,75.8 31.6,74 32.6,72 32.7,69 32.7,64 32.7,59.4 31.8,56.9 29,55.7 25.4,56.2 21.4,55.6 17.8,53.8 16.4,51 18,48.8 17.2,43 16.8,35 17.8,27.6 20.6,20.6')
+COTE = P_('22.4,15.4 23.6,11.4 26.6,8 31,5.5 37,3.8 44,2.7 50,2.2 56,3 58.6,1.9 62,1 66,.6 70,.8 73.4,2 75.8,4.2 77,7.4 76.9,11 76,14 75.2,16.6 75,19 76.4,22.4 79.8,27 81.8,31.4 84.2,35 87,37 88.4,35.4 87.4,33 88.8,31 91,32 92.5,30 95.2,30 96.8,32.4 95.8,36.4 94.2,38.6 97,41 98.6,43.6 98.8,46 100.6,48 101.8,50 100.4,52.4 97.8,54 96.3,57 95.8,60.4 95.8,61.6 96,62.5 96.7,63.05 97.45,63.43 98.62,64.02 98.62,64.5 98.62,65.2 97.2,65.9 96.2,66.1 95.2,66.3 94,66.9 92,70 89.8,74 87,77.6 84.6,80.2 81.5,81.6 79,79.8 79.4,76.8 76,75.2 72.5,75.8 69.6,76.6 68.6,79.2 66.8,81.4 64.4,83.6 60,84.9 54,85.4 47,85.3 40,84.4 37.4,83.3 35.9,82.3 34.9,82.5 34,81.5 33.1,81.6 32.5,80.6 31.5,80.8 30.7,79.8 29.7,79.6 29.2,78.5 29.6,77.5 30.7,77 31.9,76.9 32.7,76 33.3,75.2 32.2,74.6 31.6,73.6 32.6,72 32.7,69 32.7,64 32.7,59.4 31.8,56.9 29,55.7 25.4,56.2 21.4,55.6 17.8,53.8 16.4,51 18,48.8 17.2,43 16.8,35 17.8,27.6 20.6,20.6')
 ILOT = P_('98.06,62.48 98.06,55.1 108.04,55.1 108.04,67.4 99.56,67.4 99.56,63.23')      # la place forte du roi : une île, un seul pont, devant sa porte, à l'ouest, face à la place (R, 28/12)
 MOLE = P_('18,52.4 15.4,53.6 13.6,56 12.8,59.2 12.8,62.6')      # la digue de pierre qui abrite le palais flottant
 LACS = {'le lac du camp': P_('27.6,38.8 28.8,36.4 31.6,35.5 35,36.3 38.4,35.7 41.2,36.7 41.9,39.2 40.2,41.7 36.8,42.7 32.8,43.2 29.6,42.5 27.9,41'), "l'étang de l'ouest": P_('21.2,40 23,40.3 24.7,42.6 25.2,44.6 23.8,46.1 21.8,45.6 20.7,43.7 20.3,41.4'), "l'étang des collines": P_('22.2,31.4 23.8,29.8 26,29.5 27,31 25.8,32.8 24.2,34.4 22.6,33.7'), 'le lac de la guilde': P_('52,36.6 54.4,34.5 57,34.9 58.6,37 58.2,39.6 56,41.5 53,42 51,40.6 51,38.4')}
@@ -89,7 +89,7 @@ ETAGES = [
  ('les fosses du marais', -1, -.55, 'terre', 0, P_('39.7,58.3 40.3,56.7 42.2,56 44.7,56.4 45,59.2 44.3,61.4 43.8,62.4 43,62.3 42.5,61.4 40.2,60.6')), ('le creux perdu', -1, -.8, 'roche', 0, P_('39.2,26.2 41,25 43,25.3 43.4,26.8 41.8,28.2 39.6,27.9')),
  ('le cap du phare', 0, 1.1, 'roche', 1, P_('28,77.4 30.6,77.3 32.6,77.3 33.3,78 33,79.2 33.4,82 28,82')),
  ("le cap de l'est", 1, 1, 'roche', 1, P_('91,28 97,28 99,32 96.6,34 94.4,34.3 92.2,33.7 91,32.4'))]
-FONDU = {'le bas de la forêt noire': (41.6, 44.2, 64.8, 66.9), 'les fosses du marais': (41.9, 42.8, 98, 99), 'la tête du pont': (94.2, 96.6, 120, 121)}      # une marche qui meurt en douceur à ses deux bouts (x : rien, pleine, pleine, rien) : on en fait le tour à pied
+FONDU = {'le bas de la forêt noire': (41.6, 44.2, 64.8, 66.9), 'les fosses du marais': (41.9, 42.8, 98, 99), 'la tête du pont': (93.8, 94.3, 120, 121)}      # une marche qui meurt en douceur à ses deux bouts (x : rien, pleine, pleine, rien) : on en fait le tour à pied
 def fondu(nom, x):
     if nom not in FONDU: return 1.
     a, b_, c, d = FONDU[nom]; return np.clip(np.minimum((x-a)/(b_-a), (d-x)/(d-c)), 0, 1)
@@ -149,9 +149,9 @@ def pieds_montees():
 DECORS = [('pousses', 2, 64.72, 13.2, .1), ('cabane', 0, 65.05, 13.3, .3), ('depot', 0, 65.68, 13.42, .28), ('pousses', 3, 64.68, 13.42, .06), ('gravats', 34, 66.0, 13.78, .1), ('grue', 0, 66.31, 13.35, .39), ('blocs', 0, 65.7, 14.2, .26), ('blocs', 1, 66.13, 14.42, .18),      # le camp du carrier : sa cabane, ses caisses, la grue au bord du trou, qui en sort un bloc
           ('charrette', 0, 65.4, 12.1, .3),
           ('pousses', 0, 61.62, 12.42, .1), ('fendue', 1, 62.1, 12.5, .26), ('gravats', 40, 62.5, 12.62, .13), ('blocs', 2, 62.95, 12.72, .26), ('pousses', 1, 63.32, 12.78, .1),      # où l'on fendait, où l'on taillait
-          ('fendue', 0, 67.7, 10.15, .26), ('gravats', 46, 68.12, 10.3, .14), ('depot', 1, 68.5, 10.38, .24), ('pousses', 1, 67.32, 10.2, .08),
+          ('fendue', 0, 69.0, 10.45, .26), ('gravats', 46, 69.42, 10.6, .14), ('depot', 1, 69.8, 10.68, .24), ('pousses', 1, 70.1, 10.95, .08),
           ('blocs', 3, 70.75, 11.0, .22), ('charrette', 3, 71.35, 11.15, .3), ('pousses', 0, 70.42, 11.06, .1), ('pousses', 2, 72.75, 11.4, .13), ('pousses', 3, 73.0, 11.5, .06), ('fendue', 1, 72.6, 13.2, .26), ('pousses', 1, 72.2, 13.3, .1),
-          ('pousses', 2, 61.1, 10.3, .13), ('pousses', 3, 61.36, 10.4, .06), ('pousses', 1, 63.4, 10.55, .1), ('gravats', 38, 63.62, 10.62, .12), ('pousses', 0, 65.9, 10.5, .1),
+          ('pousses', 2, 61.1, 10.3, .13), ('pousses', 3, 61.36, 10.4, .06), ('pousses', 1, 63.62, 11.0, .1), ('gravats', 38, 63.86, 11.08, .12), ('pousses', 0, 65.36, 10.62, .1),
           ('pousses', 2, 61.4, 8.2, .13), ('fendue', 0, 62.0, 8.4, .26), ('gravats', 44, 62.4, 8.55, .14), ('blocs', 1, 62.8, 8.6, .18), ('depot', 2, 63.4, 8.8, .28), ('pousses', 3, 63.72, 8.86, .06),
           ('charrette', 3, 66.0, 8.8, .3), ('pousses', 0, 66.5, 8.72, .1), ('pousses', 3, 69.6, 8.4, .06), ('pousses', 1, 69.78, 8.45, .1), ('blocs', 2, 72.3, 8.6, .26), ('pousses', 0, 72.65, 8.62, .1),
           ('blocs', 0, 62.9, 5.95, .26), ('pousses', 2, 63.3, 6.05, .13), ('pousses', 1, 66.1, 6.25, .1), ('charrette', 0, 66.7, 6.05, .3), ('depot', 1, 69.6, 5.85, .24), ('gravats', 40, 69.95, 5.95, .12), ('pousses', 0, 72.6, 6.1, .1),
@@ -221,7 +221,7 @@ OBJETS = [('puits', 94.6, 61.6), ('etal', 93, 61.9), ('etal', 93, 59.6), ('puits
           ('antre', 65.9, 35.8), ('antre', 30.4, 9.4), ('antre', 24.2, 17.8), ('antre', 69.7, 19.9), ('antre', 79, 30.6), ('antre', 71, 21.4), ('antre', 42, 52), ('antre', 37.6, 78.6), ('antre', 43.6, 80.8), ('antre', 62, 75.2)]
 # ------------------------------------------------------------------ ce qui se récolte : (nom, combien au moins, où, écart entre deux places)
 ZONES_ = {'noire_ouest': [P_('44.2,72.8 49,72.6 49.6,76.2 47,77.2 44.4,76.6'), P_('38.2,74.6 41,73.6 42.4,76 41,78.2 38.6,77.2'), P_('44.6,78.2 48.4,78 49.6,80.2 46.4,81 44.2,80.2')], 'noire_est': [P_('59.6,73 64,72.4 66.8,73.4 65.4,75.4 61.4,76'), P_('59.4,78.4 63,77.4 64.8,78.6 62.4,80.6 59,80.6')]}
-SPOTS = [('pierre', 30, [CARRIERE], .8), ('mouton', 30, PRES, 1.7), ('mouton', 10, [PATURE], 1.6), ('ail', 30, ZONES_['noire_ouest'], .7), ('lin', 20, ZONES_['noire_est'], .68), ('chene', 30, [FORETS[2][2]], 1.5), ('ble', 40, CHAMPS, .85), ('fer', 24, [MARAIS], .85)]
+SPOTS = [('pierre', 30, [CARRIERE], .8), ('mouton', 30, PRES, 1.62), ('mouton', 10, [PATURE], 1.6), ('ail', 30, ZONES_['noire_ouest'], .7), ('lin', 20, ZONES_['noire_est'], .68), ('chene', 30, [FORETS[2][2]], 1.5), ('ble', 40, CHAMPS, .85), ('fer', 24, [MARAIS], .85)]
 
 # ------------------------------------------------------------------ les arbres plantés exprès : ce qui cache le petit pont des bandits, (on n'en coupe pas : du décor)
 PLANTES = [(x, y, 'nord') for x, y in ((45.7, 39.15), (45.75, 40.75), (47.95, 39.1), (47.7, 40.55), (45.2, 40.3), (48.4, 39.5))]
@@ -282,11 +282,16 @@ CARRE = {e[0]: e[5] for e in ETAGES if e[0] in ('le rocher de la guilde', 'les h
 LITS = {}
 def ecueils_(x, y, k):      # un rocher et ses petits, jamais en ligne : quatre façons de se grouper
     return [(round(x+a, 2), round(y+b_, 2), s_, k*3+i) for i, (a, b_, s_) in enumerate((((0, 0, 'grand'), (.72, .3, 'petit'), (-.62, .42, 'plat')), ((0, 0, 'dent'), (-.5, .26, 'moyen'), (.62, -.2, 'petit')), ((0, 0, 'moyen'), (.6, .3, 'plat')), ((0, 0, 'plat'), (-.55, -.22, 'dent'), (.52, .24, 'petit')))[k % 4])]
-ECUEILS = [q for k, (x, y) in enumerate(P_('10.95,61.15 15,57.9 11.2,58.4 11.3,63.55 28.4,79.3 30.6,80.75 14.9,44.6 15.4,35.2 16.6,27.4 18.6,20.4 21.4,13.4 27.4,6.2 38.4,1.6 50.6,.9 79.2,7.4 78.6,14.6 80.9,24.2 84.4,33.4 97.9,33.1 98.6,38.2 101.2,43.6 102.6,71.6 94.6,76.2 89.7,80.8 75.2,79.2 71.8,82.4 61.6,85.7 48,86.2 37.6,84.6')) for q in ecueils_(x, y, (k*3+k//4) % 4)]      # au large des caps et des falaises, devant la digue ; jamais devant les bateaux ni les pontons (R, 28/12)
-EBOULIS = [(33.3, 81.75, 78), (33, 82, 46)]      # là où une falaise s'arrête contre une plage : des rochers tombés (x, y, largeur)
+ECUEILS = [q for k, (x, y) in enumerate(P_('10.95,61.15 15,57.9 11.2,58.4 11.3,63.55 27.5,80.3 29.6,82.5 14.9,44.6 15.4,35.2 16.6,27.4 18.6,20.4 21.4,13.4 26.6,5.4 38.4,1.6 50.6,.9 79.2,7.4 78.6,14.6 80.9,24.2 84.4,33.4 97.9,33.1 98.6,38.2 101.2,43.6 102.6,71.6 94.6,76.2 89.7,80.8 75.2,79.2 71.8,82.4 61.6,85.7 48,86.2 37.6,84.6')) for q in ecueils_(x, y, (k*3+k//4) % 4)]      # au large des caps et des falaises, devant la digue ; jamais devant les bateaux ni les pontons (R, 28/12)
+EBOULIS = [(33.3, 82.18, 0, 'geant'), (94.4, 67.5, 1, 'geant'), (17.66, 53.72, 2, 'moyen')]      # un très gros rocher de mer, seulement là où une falaise s'écrase sur un endroit plat (x, y, forme, sorte ; R, 28/12) ; au bout du quai du port, un petit suffit. Une falaise posée sur le sable de toute sa hauteur n'en a pas besoin
 NATUREL = ('le bas de la forêt noire', 'les fosses du marais')      # du sable, une marche basse : leur bord reste une courbe
 def hauteur(h, mat): return h/2 if mat in ('taille', 'sable') else (1 if h > 0 else -1)*(.2 if abs(h) < .6 else .5 if abs(h) < 1.35 else 1)      # une marche, une falaise, deux falaises : la même partout
 ETAGES[:] = [(nom, n, hauteur(h, mat), mat, mer, p) for nom, n, h, mat, mer, p in ETAGES]
+def cote_nat(L, dur, g=71):
+    """la côte de terre et de sable : des anses et des pointes, comme la rive d'un lac (R, 28/12 : « trop brute, pas assez naturelle ») ; elle ne bouge ni devant la roche, ni là où quelque chose la touche : une route, un ponton, un bâtiment, un mur, une rivière"""
+    n = len(L); r = random.Random(g); A = np.array(L); F = [a for q in QUAIS for a in echantillon([(q[0], q[1]), (q[2], q[3])], .4)]+[a for _, _, q in R for a in echantillon(lisse(q), .4)]+[a for _, p, _, _ in MURS for a in echantillon(p, .4)]+echantillon(MOLE, .4)+echantillon(ILOT+ILOT[:1], .4)+[a for l, q in RIV.values() for a in echantillon(lisse(q), .4)]+[(b_['x']+i*b_['w']/2, b_['y']+j*b_['h']/2) for b_ in B for i in (-1, 0, 1) for j in (-1, 0, 1)]+[(x, y) for _, _, x, y in TOURS]+[a for a, k in zip(L[::4], dur[::4]) if k]
+    F = np.array(F); d = np.concatenate([np.sqrt(((A[i:i+200, None]-F[None])**2).sum(-1)).min(1) for i in range(0, n, 200)]); k = np.clip((d-1.1)/1.6, 0, 1); i = np.arange(n); e = sum(m*np.sin(2*math.pi*max(2, round(n*.05/l))*i/n+r.uniform(0, 6.28)) for l, m in ((11, .34), (6.3, .32), (3.7, .22), (2.2, .12), (1.2, .05)))*k
+    T = np.roll(A, -8, 0)-np.roll(A, 8, 0); T /= np.maximum(1e-6, np.hypot(*T.T))[:, None]; return [tuple(q) for q in (A+np.stack([T[:, 1], -T[:, 0]], 1)*e[:, None]).tolist()]
 def rive_nat(p, g):
     """la rive d'un lac (R, 28/12 : « ronds et naturels ») : de grandes anses, des pointes, puis de petites. Là où un chemin, un ponton, une rivière l'approchent, elle reste où elle est"""
     L = echantillon(lisse(p, True)+[lisse(p, True)[0]], .1)[:-1]; n = len(L); r = random.Random(g); fixe = [a for q in QUAIS for a in echantillon([(q[0], q[1]), (q[2], q[3])], .5)]+[a for _, _, q in R for a in echantillon(lisse(q), .4) if min(math.dist(a, b) for b in L[::6]) < 2.2]+[a for _, q in RIV.values() for a in echantillon(lisse(q), .4) if min(math.dist(a, b) for b in L[::6]) < 2.2]
@@ -295,6 +300,9 @@ def rive_nat(p, g):
         (a, b), (c, d) = L[i-4], L[(i+4) % n]; l = math.hypot(c-a, d-b) or 1; k = min(1, max(0, (min([math.dist((x, y), q) for q in fixe]+[9])-1)/1.6)); e = sum(m*math.sin(2*math.pi*h*i/n+f) for h, m, f in O)*k; out.append((x+(d-b)/l*e, y-(c-a)/l*e))
     return out[::2]
 LIT_MAIN = {'le bras de la guilde': [(66.4, 44.7), (66.4, 47.2), (62.55, 49), (62.55, 59.85), (60.62, 60.815), (60.62, 67.6)]}      # tracé à la main : il longe la muraille de la guilde ; il tourne au pied de la falaise, une hauteur plus bas que le bord du rocher (R, 28/12)
+COTE_MAIN = [[(33.2, 81.35), (32.55, 81.35), (31.55, 80.75), (31.55, 80.3), (30.95, 80.3), (30.2, 80.75), (29.75, 80.75), (29.75, 79.95), (29, 79.5), (29, 78.3), (29.5, 78), (29.5, 77.55)],
+             [(95.79, 62.5), (96.3, 62.75), (98.2, 63.7), (98.2, 65.26), (96.1, 66.31), (94.3, 66.31)]]      # près de la plage d'arrivée : la falaise reste haute et presque de face jusqu'au gros rocher, qui cache sa fin (R, 28/12) ; avant, le cap du phare, tracé à la main : une avancée, une crique, jamais un seul grand trait (R, 28/12)
+JONCTIONS = []      # là où la côte passe de la roche à la terre ou au sable
 SUR_RIVE = ('le rocher de la guilde', 'les hauts de la carrière')      # la rivière les longe : elle ne passe pas dessus ; ailleurs, elle en tombe
 def droits():
     """la rivière, la côte de roche et les falaises : des bouts droits et des crans (`crans.py`). Un lac, une mare, un marais restent ronds (R, 28/12) : leur rive est à fleur d'eau, elle n'a rien à montrer de côté"""
@@ -308,11 +316,11 @@ def droits():
     dur = [lisse(q[5], True) for q in ETAGES if q[4] and q[2] > 0]
     def tour(p): return serre(biais(crans(echantillon(lisse(p, True)+[lisse(p, True)[0]], .05)[:-1], tol=.3, ferme=True), ferme=True), 0, .11, ferme=True)
     for i_, k in enumerate(LACS): LACS[k] = rive_nat(LACS[k], 40+i_)
-    ILOT[:] = serre(biais(ILOT, .16, ferme=True), 0, .11, ferme=True); L = echantillon(lisse(COTE, True)+[lisse(COTE, True)[0]], .05)[:-1]; d = [any(_dans(a, q) for q in dur) for a in L]; k = d.index(False); L, d = L[k:]+L[:k], d[k:]+d[:k]; out = []; i = 0
+    ILOT[:] = serre(biais(ILOT, .16, ferme=True), 0, .11, ferme=True); L = echantillon(lisse(COTE, True)+[lisse(COTE, True)[0]], .05)[:-1]; d = [any(_dans(a, q) for q in dur) for a in L]; L = cote_nat(L, d); k = d.index(False); L, d = L[k:]+L[:k], d[k:]+d[:k]; out = []; i = 0; JONCTIONS[:] = [(*L[i], d[i]) for i in range(1, len(L)) if d[i] != d[i-1]]
     while i < len(L):
         j = i
         while j < len(L) and d[j] == d[i]: j += 1
-        out += serre(d_un_trait(biais(crans(L[i:j], tol=.3)), 1.), 0, .11) if d[i] and j-i > 20 else L[i:j:8]; i = j
+        main = next((q for q in COTE_MAIN if d[i] and j-i > 20 and min(math.dist(q[2], a) for a in L[i:j]) < 1.5), None); out += serre([L[i], *main, L[j-1]], 0, .11) if main else serre(d_un_trait(biais(crans(L[i:j], tol=.3)), 1.), 0, .11) if d[i] and j-i > 20 else L[i:j:8]; i = j
     COTE[:] = out
     for i, (nom, n, h, mat, mer, p) in enumerate(ETAGES):
         if nom in CARRE: ETAGES[i] = (nom, n, h, mat, mer, serre(biais(CARRE[nom], .16, ferme=True), 0, .11, ferme=True))
@@ -592,6 +600,7 @@ def toutes_places(C):
     dur = elargi(C.paroi|C.trace|C.passe, 6)|elargi(C.eau|C.filet, 5)|elargi(C.toutes|C.place|C.quai, 7)|bat|elargi(C.roc|C.ronce|C.haie|C.marche, 5); roche = elargi(C.mont, 4); S = {}
     for i, (nom, n, ou, ec) in enumerate(SPOTS): S.setdefault(nom, []).append((n, semis(ou, ec, C, dur if nom in ('pierre',) else dur|roche, 11+i)))
     import carriere; S['pierre'] = [(30, carriere.sites()[1])]      # les veines sortent des parois : là où se tient le mineur
+    import marecage; S['fer'] = [(24, [q[:2] for q in marecage.sites()])]      # les mottes telles qu'elles sont dessinées
     # la pêche : de part et d'autre des petits pontons, et au bord des étangs
     P__ = []; nav = [emprise(b_, .35) for b_ in B if b_['sorte'] == 'navire']
     for a, b_, c, d, r in QUAIS:
@@ -672,6 +681,16 @@ def controle():
     va = elargi(remplir(~elargi(~passe, 2), int((88.65-C.x0)*20), int(73*20)), 12); perdus = {}
     for nom, L in S.items():
         for _, p in L: k = [q for q in p if not at(va, *q)]; nom != 'poisson' and k and perdus.setdefault(nom, []).extend(k)
+    # la place de récolter (R, 28/12) : un corps entier (48 pixels de large, rochers, arbres et décor compris) vient depuis la plage jusqu'à portée de main de chaque place ; pour la pierre, jusque là où se tient le mineur
+    import carriere; gene = np.zeros((C.h, C.w), bool); boite = lambda x0, y0, x1, y1: (C.X >= x0) & (C.X <= x1) & (C.Y >= y0) & (C.Y <= y1)
+    for x, y, g, l, h_, c in carriere.sites()[0]:
+        gene |= boite(x-l/320, y-.2, x+l/320, y)
+        for k in c: gene |= boite(x+k*(l/320+.03)-.13, y-.12, x+k*(l/320+.03)+.13, y+.05)
+    for _, _, x, y, l in DECORS: gene |= boite(x-l, y-.15, x+l, y)
+    corps = remplir(~elargi(~passe|gene, 3), int((88.65-C.x0)*20), int(73*20)); pres_ = {1: elargi(corps, 1), 6: elargi(corps, 6)}
+    for nom in ('mouton', 'ail', 'lin', 'chene', 'ble'): S[nom] = [(n, [q for q in p if at(pres_[6], *q)]) for n, p in S[nom]]; [E.append(f'{nom} : {len(p)} places où l\'on tient, il en faut {n}') for n, p in S[nom] if len(p) < n]      # semées par le plan : on ne garde que celles où l'on tient
+    serre = {nom: k for nom, L in S.items() if nom != 'poisson' for k in [[q for _, p in L for q in p if not at(pres_[1 if nom == 'pierre' else 6], *q)]] if k}
+    for k, v in serre.items(): E.append(f'{k} : pas la place de récolter en {v[:8]} ({len(v)})')
     for nom, bande, _, _, _, fourches, guets, _ in TRAJETS:      # les guets : deux par trajet, chacun voit sa fourche (la grande portée du jeu : 7,3)
         for (a, b_), (_, n, x, y) in zip(fourches, guets): math.hypot(a-x, b_-y) > 6.5 and E.append(f'{n} : trop loin de la fourche')
     for bande, quoi, _, k in PISTES:
@@ -1049,6 +1068,6 @@ def exporte(S):
     json.dump(dict(_lisez_moi="Le plan de la nouvelle île (v0.4), écrit par scripts/dessin/plan.py, dans les coordonnées de docs/donnees/cartes/carte.json. Le jeu ne le lit pas.", depart=[88.6, 73.4], contour=pt(COTE), ilot=pt(ILOT), digue=pt(MOLE), lacs=[dict(nom=n, forme=pt(p)) for n, p in LACS.items()], rivieres=[dict(nom=n, largeur=l, points=pt(p)) for n, (l, p) in RIV.items()],
         zones=[z('montagne', 'les Monts Brumeux', MONT)]+[z('foret', n, p) for _, n, p in FORETS]+[z('marais', 'le marais', MARAIS), z('prairie', 'le Pays de Dun', PATURE), z('ville', 'la ville des montagnes', VILLE), z('carriere', 'la carrière', CARRIERE)]+[z('prairie', 'les alpages', p) for p in PRES]+[z('plage', n, p) for n, p in PLAGES]+[z('champs', None, p) for p in CHAMPS],
         chemins=[dict(niveau={3: 'route', 2: 'chemin', 1: 'sentier'}[n], nom=nom, points=pt(p)) for n, nom, p in R], ponts=[dict(zip(('x', 'y', 'longueur', 'largeur', 'sens', 'nom'), q)) for q in PONTS], murailles=[dict(nom=n, points=pt(p), portes=pt(g), arches=pt(a)) for n, p, g, a in MURS], quais=pt(QUAIS), places=[dict(nom=n, x0=a, y0=b_, x1=c, y1=d) for n, a, b_, c, d in PLACES],
-        batiments=B, tours=pt(TOURS), objets=pt(OBJETS), barques=pt(BARQUES), embuscades=pt(EMBUSCADES), passerelles=pt(PASSERELLES), postes=pt(POSTES), ruisseaux=pt(RUISSEAUX), mares=pt(MARES), etages=[dict(nom=a, niveau=b_, hauteur=c, matiere=d, forme=pt(f)) for a, b_, c, d, _, f in ETAGES], ecueils=[list(q[:3]) for q in ECUEILS], passages=[dict(x=q['x'], y=q['y'], sorte='pente' if q['pente'] else 'escalier', chemin=q['nom'], de=q['de'], a=q['a']) for q in PASSAGES], marches=pt(FALAISES), haies=pt(HAIES), vallons=pt(VALLONS), recoltes={k: [list(q) for _, p in v for q in p] for k, v in S.items()}), open(ART+'/plan/ile.json', 'w'), ensure_ascii=False, indent=0)
+        batiments=B, tours=pt(TOURS), objets=pt(OBJETS), barques=pt(BARQUES), embuscades=pt(EMBUSCADES), passerelles=pt(PASSERELLES), postes=pt(POSTES), ruisseaux=pt(RUISSEAUX), mares=pt(MARES), etages=[dict(nom=a, niveau=b_, hauteur=c, matiere=d, forme=pt(f)) for a, b_, c, d, _, f in ETAGES], ecueils=[list(q[:3]) for q in ECUEILS]+[[x, y, s_] for x, y, _, s_ in EBOULIS], passages=[dict(x=q['x'], y=q['y'], sorte='pente' if q['pente'] else 'escalier', chemin=q['nom'], de=q['de'], a=q['a']) for q in PASSAGES], marches=pt(FALAISES), haies=pt(HAIES), vallons=pt(VALLONS), recoltes={k: [list(q) for _, p in v for q in p] for k, v in S.items()}), open(ART+'/plan/ile.json', 'w'), ensure_ascii=False, indent=0)
 if __name__ == '__main__' and sys.argv[1:2] == ['controle']:
     S, E = controle(); exporte(S); print({k: [len(p) for _, p in v] for k, v in S.items()}); print(len(PASSAGES), 'passages :', sum(q['pente'] for q in PASSAGES), 'pentes,', sum(not q['pente'] for q in PASSAGES), 'escaliers ;', ', '.join(f"{q[0]} {sum(q[0] in k['sur'] for k in PASSAGES)}" for q in ETAGES)); print(len(E), 'défauts'); [print(' -', e) for e in E]

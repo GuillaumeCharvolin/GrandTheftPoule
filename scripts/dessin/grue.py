@@ -48,10 +48,10 @@ def roue(s, x, y, R=35.45, prof=11):
     for t in range(0, 360, 45):
         for q in (-6, 8): i, j = round(x+math.cos(math.radians(t+q))*(R-3)), round(y+math.sin(math.radians(t+q))*(R-3)); s.o[j+OY, i+OX, :3] = F[4]; s.o[j+OY+1, i+OX, :3] = F[0]; s.o[j+OY, i+OX+1, :3] = F[2]
 def elingue(s, x, y, l, p, h, haut):
-    """le bloc pend comme un paquet (R, 28/12 : « la pince tient bizarrement la pierre ») : deux cordes passent dessous, remontent devant et derrière, et se rejoignent au crochet. x : son milieu, y : le bas de sa face, haut : où est le crochet"""
+    """le bloc pend comme un paquet (R, 28/12 : « la pince tient bizarrement la pierre ») : deux cordes passent dessous, remontent devant et derrière, et se rejoignent au crochet ; elles tournent sous l'arête du bas. x : son milieu, y : le bas de sa face, haut : où est le crochet"""
     e = l/2-5
     for q in (-1, 1): s.corde(x+q*e, y-h-p+1, x+q*1.5, haut+4)      # les brins de derrière, puis ceux de devant
-    for q in (-1, 1): s.corde(x+q*e, y-h, x+q*2.5, haut+5); s.corde(x+q*e, y-1, x+q*e, y-h)
+    for q in (-1, 1): s.corde(x+q*e, y-h, x+q*2.5, haut+5); s.corde(x+q*e, y+1, x+q*e, y-h)
     m = (np.abs(X-x) <= 1) & (Y >= haut-5) & (Y <= haut); s.pose(m, F[np.where(X > x, 4, 2)]); a = np.hypot(X-x, Y-haut-3); m = (a <= 5) & (a >= 2.6) & ~((X < x-1) & (Y < haut+3)); s.pose(m, F[np.where(X-x-(Y-haut) > -1, 3, np.where(X < x-1, 1, 2))])
 def grue(g=0):
     import chantier_carriere as CC

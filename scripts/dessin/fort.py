@@ -105,15 +105,20 @@ DDDDDDDD
 .....WWW"""}      # la moitié gauche ; l'autre est la même, et la colonne du milieu prolonge
 def drap(pays): import porte34 as Q; return Q.PAYS[pays][1]
 def style(pays): import porte34 as Q; return STYLE if pays == 'plaines' else dict(STYLE, toit=Q.PAYS[pays][0], pays=pays)      # la même muraille partout ; les toits et les draps disent chez qui l'on est
-def etendard(pays='plaines', h=58):
-    """la bannière du royaume : un drap à bord d'or, une queue en pointe, la tête de sa bête, la même des deux côtés ; le jour vient de droite. Aucun noir dedans"""
+def etendard(pays='plaines', h=58, entier=False):
+    """la bannière du royaume : un drap à bord d'or, une queue en pointe, la tête de sa bête, la même des deux côtés ; le jour vient de droite. Aucun noir dedans. entier : un emblème dessiné d'un bord à l'autre, pas une moitié"""
     w = 27; O = np.array(hx('7a4a10 b87a1c e0a838 f8d070')); V = np.array(hx(drap(pays))); a = np.zeros((h+6, w+6, 4), int); Y, X = np.mgrid[:h, :w]; cx = w//2; b = h-1-np.abs(X-cx)*.62; z = Y <= b; pli = np.array([1, 1, 2, 2, 3, 2, 1, 1, 2, 2, 2, 3, 3, 2, 2, 2, 3, 3, 4, 3, 2, 2, 3, 3, 3, 4, 3]); c = V[np.repeat(pli[None], h, 0)]
     or_ = z & ((X < 3) | (X > w-4) | (Y > b-3)); c[or_] = O[np.where(X > cx, 2, 1)[or_]]; c[or_ & ((X == 2) | (X == w-3) | (np.abs(Y-(b-3)) < .6))] = O[0]; c[z & (Y < 4)] = (c[z & (Y < 4)]*.7).astype(int)
     G = TETE.get(pays, '').strip('\n').split('\n'); n = len(G[0])      # sans sa bête tant qu'elle n'est pas dessinée : un drap uni
+    if entier or pays == 'guilde':      # sur le drap brun, un trait sombre du drap détache l'emblème
+        for j, g in enumerate(G):
+            for i in range(-(n//2), n-n//2) if entier else range(1-n, n):
+                if (g[i+n//2] if entier else g[n-1-abs(i)]) != '.':
+                    for a_, b_ in ((-1, 0), (1, 0), (0, -1), (0, 1)): c[14+j+b_, cx+i+a_] = V[0]
     for j, g in enumerate(G):
-        for i in range(-n, n+1) if n else ():
-            q = g[n-1] if i == 0 else g[n-abs(i)]
-            if q != '.': jour = i > 0; c[14+j, cx+i] = {'D': O[2+jour] if j < 9 else O[1+jour], 'I': O[0], 'W': np.array((255, 244, 214) if jour else (232, 210, 160)), 'E': V[0], 'N': V[0]}[q]
+        for i in (range(-(n//2), n-n//2) if entier else range(-n, n+1)) if n else ():
+            q = g[i+n//2] if entier else g[n-1] if i == 0 else g[n-abs(i)]
+            if q != '.': jour = i > 0; c[14+j, cx+i] = {'D': O[2+jour] if j < 9 else O[1+jour], 'I': O[0], 'W': np.array((255, 244, 214) if jour else (232, 210, 160)), 'E': V[0], 'N': V[0], 'K': np.array((26, 24, 38))}[q]
     a[4:4+h, 3:3+w, :3] = c; a[4:4+h, 3:3+w, 3] = z*255; a = cerne(np.pad(a, 1)[..., 1:5] if 0 else a); p = np.zeros((5, w+6, 4), int); p[..., 3] = 255; p[..., :3] = O[2]; p[1, :, :3] = O[3]; p[3:, :, :3] = O[1]; p[0] = p[-1] = (0, 0, 0, 255); p[:, (0, -1)] = (0, 0, 0, 255); a[:5] = p; return img(a)
 def tour(s, haute=0, sorte='fenetre'):
     """sorte : une fenêtre ; « porte » : la même, et sa petite porte au pied, par où l'on monte (R, 28/12) ; « ronde » : un chemin de ronde arrive devant elle, donc la porte par où passent les gardes ; « bannière » : de chaque côté de la grande porte"""

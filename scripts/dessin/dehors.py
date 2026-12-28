@@ -97,7 +97,7 @@ def etal(stade=1, pays='plaines', var=0):
     m = rect(a, cx-29, y0-19, cx+29, y0-16) & (a[..., 3] == 255) & (a[..., :3].sum(-1) > 0); a[m, :3] = (a[m, :3]*.62).astype(int)      # l'ombre de la tablette
     planche(a, cx-32, y0-22, cx+32, y0-20, g=5, ton=1); [planche(a, cx-32, y0-29+j*3+j, cx+32, y0-27+j*3+j, g=j, ton=(3, 2)[j], trait=j == 0) for j in range(2)]; a[y0-26, cx-32:cx+33, :3] = rgb(PLANCHE)[1]
     for u in (cx-27, cx+27): a[y0-21, u, :3] = rgb(FER)[4]
-    lettres(a, cx-19, y0-25, BALANCE, T_('CDE', FER, 3)); mets(a, rect(a, cx+14, y0-33, cx+25, y0-27), PLANCHE, np.where(Y < y0-31, 3, 1)); a[y0-30:y0-28, cx+19:cx+21, :3] = rgb(FER)[4]      # la balance, le coffret
+    lettres(a, cx-19, y0-25, BALANCE, T_('CDE', FER, 3))      # la balance
     parure(a, cx, y0, pays)
     for s in (-1, 1): piece(a, CO.poteau(66, 7), cx+s*33, y0, True)
     q, qx, qy = CO.lanterne(); colle(a, q, cx+22-qx, y0-48-qy)      # une lanterne sous la toile
@@ -162,22 +162,22 @@ def brasero(stade=1, pays='plaines', var=0):
     an = ell(a, cx, y0-33, 15, 5.4) & ~ell(a, cx, y0-33.4, 12.4, 3.8); a[autour(ell(a, cx, y0-33, 15, 5.4)) & ~ell(a, cx, y0-33, 15, 5.4) & (Y < y0-28)] = (0, 0, 0, 255); d_ = ell(a, cx, y0-33, 15, 5.4) & ~an; a[d_] = (*FER[0][:3], 255); a[an] = (*FER[3][:3], 255); a[an & (X > cx+2) & (Y > y0-34), :3] = rgb(FER)[4]; a[an & (X > cx+6) & (Y > y0-32), :3] = rgb(FER)[5]; a[an & (Y < y0-35), :3] = rgb(FER)[2]
     tas = ((X-cx)/11.4)**2+((Y-(y0-34))/np.where(Y < y0-34, 8.6, 3.2))**2 <= 1; a[autour(tas) & ~tas & (Y < y0-34)] = (0, 0, 0, 255); a[tas] = B[(Y-(y0-43)) % 30, (X-cx+16) % 32][tas]; sol(a, ell(a, cx-5, y0, 14, 3.4)); return fini(a, cx, y0)
 # ─── la couchette ───
+COUVERTURES = dict(rouge=(gam('3a100c 641c14 8c2e20 b04a34 d07858'), gam('6a4a1c 9a7430 c49c4c e0c070 f6e4a8')), verte=(gam('14281a 24442a 38603a 55804e 80a670'), gam('6a5c30 988850 c4b478 e0d49c f4eccc')), grise=(gam('22262e 383e4a 545c6c 78828e a0a8b2'), gam('5a2018 86342a b0503c d07c60 eaa88c')))
+def coins(a, cx, y0, l):
+    """les bouts sciés des deux rondins, leur écorce, et la corde qui tient la traverse de tête"""
+    r = random.Random(l); peint = lambda: (a[..., 3] == 255) & (a[..., :3].sum(-1) > 0)
+    for s in (-1, 1):
+        x = cx+s*11; m = ell(a, x, y0-3.5, 3.3, 3.3) & peint(); a[m, :3] = rgb(FRAIS)[1]; a[ell(a, x+.6, y0-4, 1.7, 1.7) & m, :3] = rgb(FRAIS)[2]; a[y0-3, x, :3] = rgb(FRAIS)[0]
+        for k, v in enumerate(range(y0-l+4, y0-10, 5)):      # le fil de l'écorce
+            u = cx+s*(12+(1, 2, 1)[k % 3]); n = r.randint(3, 6); q = np.zeros(m.shape, bool); q[v:min(v+n, y0-8), u] = 1; q &= peint() & (a[..., 0]-a[..., 2] > 24); a[q, :3] = rgb(BOIS)[(1, 3, 1)[k % 3]]
+        q = rect(a, *((cx-15, y0-l-6, cx-11) if s < 0 else (cx+11, y0-l-6, cx+15)), y0-l+1) & peint() & (a[..., 0]-a[..., 2] > 24); Y, X = grille(a); d = (X*s+Y*2) % 6; a[q, :3] = rgb(CORDE)[np.where(d < 2, 3, np.where(d < 4, 2, 1))][q]      # la corde, ses tours en biais
 @functools.lru_cache(None)
-def couchette(couv='rouge', l=30, roule=True):
-    """un lit de paille par terre : la paille qui dépasse tout autour, une couverture de laine (ses rayures, ses plis, le coin rabattu), un sac roulé pour la tête"""
-    T = {'rouge': gam('3a100c 641c14 8c2e20 b04a34 d07858'), 'verte': gam('14281a 24442a 38603a 55804e 80a670'), 'grise': gam('26262c 40404a 5c5c68 7e7e8a a6a6ae')}[couv]; P = gam('5c3c10 8a621c b88c30 dcb454 f4dc8c'); a = vide(60, 80); cx, y0 = 30, 66; Y, X = grille(a); r = random.Random(l)
-    m = rect(a, cx-12, y0-l-6, cx+12, y0); m |= (np.abs(X-cx) <= 13+((Y*7) % 5 == 0)+((Y*3) % 7 == 0)) & (Y >= y0-l-5) & (Y <= y0-1); mets(a, m, P, 2)
-    for _ in range(90):      # les brins
-        x, y, n, s = r.randint(cx-13, cx+13), r.randint(y0-l-5, y0), r.randint(2, 5), r.choice((-1, 0, 1)); c = r.choice((1, 1, 3, 3, 4))
-        for i in range(n):
-            u, v = x+i, y+(s if i > n//2 else 0)
-            if m[v, u]: a[v, u, :3] = rgb(P)[c]
-    for k in range((l+4)//4): y = y0-l-3+k*4; s = (-1, 1)[k % 2]; x = cx+s*(14+(k % 3 > 0)); [a.__setitem__((y+j, x+i*s), (*P[3 if j == 0 else 1][:3], 255)) for i in range(-1, 2) for j in (0,)]
-    b = np.abs(X-cx) <= 10+(Y > y0-6); m = b & (Y >= y0-l+6) & (Y <= y0-2); v = Y-(y0-l+6); k = np.full(m.shape, 2); k[X > cx+6] = 3; k[X < cx-7] = 1; pli = np.round(1.6*np.sin(X*.42)).astype(int); k[((v+pli) % 11 == 0)] -= 1; k[((v+pli) % 11 == 1) & (X > cx-6)] += 1; mets(a, m, T, k)
-    sag = np.round(1.6*((X-cx)/10.)**2).astype(int); ray = m & ((v+sag == l-12) | (v+sag == l-10)); a[ray, :3] = rgb(LAINE)[1]; bas = m & (Y == y0-2); a[bas, :3] = rgb(T)[1]
-    m = b & (Y >= y0-l+5) & (Y <= y0-l+8); mets(a, m, LAINE, np.where(Y == y0-l+5, 3, np.where(X < cx-6, 1, 2)))      # le drap rabattu
-    if roule: m = rect(a, cx-8, y0-l-4, cx+8, y0-l+2) & ~((np.abs(X-cx) == 8) & ((Y == y0-l-4) | (Y == y0-l+2))); mets(a, m, gam('4a3a24 6e5a3a 97805a c0a87c e0d0a8'), np.where(Y < y0-l-2, 4, np.where(Y > y0-l, 1, np.where(X > cx+4, 3, 2)))); a[y0-l-3:y0-l+2, [cx-5, cx+5], :3] = rgb(CORDE)[0]      # le sac roulé, ses deux liens
-    sol(a, rect(a, cx-17, y0-l+2, cx+9, y0+2)); return fini(a, cx, y0)
+def couchette(couv='rouge', l=36, roule=True):
+    """un lit de camp, bas, comme les lits des maisons : deux rondins, deux traverses liées à la corde, une paillasse de toile, un oreiller, une couverture tissée"""
+    a = vide(60, 80); cx, y0 = 30, 68; T, A_ = COUVERTURES[couv]; g, m, o, c = groupe(), groupe(), groupe(), groupe(); B = BOIS
+    L = [M.rondin(-13.5, 13.5, -l-1, 6.4, 2.6, B, 'bois', g=g), M.pave(-10.5, 10.5, -l, -2, 2, 5.4, M.TOILE, 'uni', g=m, dt=1)]+[M.buche(s*11.6, 3.4, 3.2, -l-3, 0, B, g=groupe()) for s in (-1, 1)]
+    L += [M.taille([(1, 0, .3, 8+9*.3), (-1, 0, .3, 8+9*.3), (0, 1, .4, -l+10+9*.4), (0, -1, .4, l-1+9*.4), (0, 0, 1, 9.4), (0, 0, -1, -5)], M.MOUSSE, 'uni', o, dt=0), M.pave(-10.6, 10.6, -l+15, -2.6, 5, 8.4, T, 'uni', g=c), M.pave(-10.8, 10.8, -l+12, -l+16.4, 5, 9.2, M.MOUSSE, 'uni', g=c, dt=-1)]
+    i, ox, oy = rends(L, 60, 80, bas=10); colle(a, i, cx-ox, y0-oy); colle(a, M.couverture(22, l-18, T, A_, l), cx-11, y0-l+8); coins(a, cx, y0, l); sol(a, rect(a, cx-18, y0-l+3, cx+11, y0+1)); return fini(a, cx, y0)
 # ─── l'abri ───
 @functools.lru_cache(None)
 def abri(stade=1, pays='hors', var=0):
@@ -190,27 +190,55 @@ def abri(stade=1, pays='hors', var=0):
         for j in range(9): u = cx+s*(20-j); a[y0-32+(-j)-1:y0-32-j+4, u] = (0, 0, 0, 255); a[y0-32-j:y0-32-j+3, u, :3] = rgb(BOIS)[[4, 3, 1]]
     i, ox, oy = rends(toit(-26, 26, 26, 40, 'hors', y=0, p=.55, e=3, dx=4), 110, 110); colle(a, i, cx-ox, y0-oy); sol(a, rect(a, cx-34, y0-10, cx+22, y0+3)); return fini(a, cx, y0)
 # ─── la tombe ───
+def sigle(a, x, y, pays, T=None):
+    """la tête du royaume (celle de sa bannière), brodée d'or ; ou, avec les tons d'une pierre, gravée dedans (x, y : son milieu, son haut)"""
+    import fort as FO
+    G = FO.TETE[pays].strip('\n').split('\n'); n = len(G[0]); O = [c[:3] for c in gam('7a4a10 b87a1c e0a838 f8d070')]
+    for j, g in enumerate(G):
+        for i in range(1-n, n):
+            q = g[n-1-abs(i)]; jour = i > 0
+            if q == '.': continue
+            c = {'D': O[2+jour] if j < 9 else O[1+jour], 'I': O[0], 'W': (255, 244, 214) if jour else (232, 210, 160), 'E': (44, 26, 14), 'N': (44, 26, 14), 'K': (26, 24, 38)}[q] if T is None else T[{'D': 1, 'I': 0, 'W': 4, 'E': 0, 'N': 0, 'K': 0}[q]][:3]
+            a[y+j, x+i, :3] = c; a[y+j, x+i, 3] = 255
+    return len(G), 2*n-1
+FEUILLE = gam('12301a 24542a 3e8038 74b04c'); FLEURS = (gam('6a1010 b02018 e2402c'), gam('1c2c7a 3458c0 7ea0f4'), gam('a8a088 e8e2cc fffdf0'))
+BOUQUET = ('....kkk.kkk...', '..kkRRkkWWkk..', '.kWkRrRkWwkBk.', 'kWWWkrkGkkBBBk', 'kWwWkkGGgkBbBk', '.kkkGRRGGkkbk.', '..kGRRrRGgGkk.', '..kkgRrGGGgk..', '...kGgGGggk...', '....kkCCkk....', '....kcCCck....', '....kGgGgk....', '...kGgkGkgk...', '...kkk.k.kk...')
+TONS_B = dict(R=gam('e2402c')[0], r=gam('a01818')[0], W=gam('fffdf0')[0], w=gam('d8c468')[0], B=gam('5a7ee0')[0], b=gam('2c44a0')[0], G=FEUILLE[2], g=FEUILLE[1], C=gam('f0dcac')[0], c=gam('b09054')[0])      # un bouquet des champs, lié
+def fleurette(a, x, y, T):
+    """une petite fleur piquée : cinq pixels, son cœur, une ombre dessous"""
+    for i, j, k in ((0, 0, 0), (-1, 0, 1), (1, 0, 2), (0, -1, 2), (0, 1, 1)): a[y+j, x+i] = (*T[k][:3], 255)
+    return a
+def couronne(a, x, y, r=5):
+    """une couronne de feuillage tressé, piquée de fleurs"""
+    Y, X = grille(a); d = np.hypot(X-x, (Y-y)*1.05); t = np.arctan2(Y-y, X-x); m = (d <= r+.5) & (d >= r-2.7); mets(a, m, FEUILLE, np.where((X-x)-(Y-y) > 3, 3, np.where((X-x)-(Y-y) < -4, 1, 2))-(np.sin(t*11+d) > .55))
+    for k, (q, T) in enumerate(((-2.5, 0), (-1.2, 2), (.2, 0), (1.5, 1), (2.6, 2))): fleurette(a, round(x+math.cos(q)*(r-1.2)), round(y+math.sin(q)*(r-1.2)), FLEURS[T])
+    return a
 @functools.lru_cache(None)
 def tombe(stade=1, pays='plaines', var=0):
-    """un tertre à la taille d'un corps, sa terre bêchée, des pierres autour ; à la tête une croix du bois des poteaux (0) ou une stèle (1) ; des fleurs cueillies, liées"""
-    import moisson as MO
-    a = vide(60, 70); cx, y0 = 30, 58; Y, X = grille(a); r = random.Random(4+var); TE = gam('2e1a10 4c2e1a 6a4426 8a5e38 a87c50')
+    """rien qu'on ait creusé : une croix du bois des poteaux, calée par les pierres du coin, une couronne au bras (0) ; ou une stèle taillée, la tête du royaume gravée dessus, un bouquet lié posé devant (1)"""
+    import monde as MD, rochers as RO
+    a = vide(60, 70); cx, y0 = 30, 58; Y, X = grille(a); P = RO.ROC
     if var == 0:
-        piece(a, CO.poteau(34, 7), cx, y0-19, True); m = rect(a, cx-10, y0-43, cx+10, y0-39); mets(a, m, BOIS, np.where(Y == y0-43, 4, np.where(Y == y0-39, 1, 2))); a[y0-41, cx-8:cx-4, :3] = a[y0-41, cx+5:cx+8, :3] = rgb(BOIS)[1]
-        for k in range(-3, 4): a[y0-41+k, cx+k, :3] = a[y0-41-k, cx+k, :3] = rgb(CORDE)[3 if k > 0 else 2]      # liée d'une corde en croix
+        piece(a, CO.poteau(40, 7), cx, y0-4, True); m = rect(a, cx-12, y0-35, cx+12, y0-30); mets(a, m, BOIS, np.where(Y == y0-35, 4, np.where(Y == y0-30, 1, np.where((X*3+Y*5) % 17 < 2, 2, 3)))); a[y0-33, cx-10:cx-6, :3] = a[y0-32, cx+6:cx+10, :3] = rgb(BOIS)[1]; a[y0-34:y0-30, cx-12, :3] = rgb(FRAIS)[0]; a[y0-34:y0-30, cx+12, :3] = rgb(FRAIS)[2]
+        for t in range(-4, 5):      # la corde, en croix sur les deux bois
+            for s in (-1, 1): a[y0-33+t, cx+s*t-1:cx+s*t+2, :3] = rgb(CORDE)[[1, 3, 2]]
+        couronne(a, cx-7, y0-25, 6)
+        for x, y, l, h, g in ((8, -1, 16, 9, 6), (-5, 1, 22, 9, 4)): piece(a, MD.amas(l, h, g), cx+x, y0+y, True)
+        sol(a, ell(a, cx-5, y0-3, 17, 5))
     else:
-        P = gam('3a3a42 5c5c66 82828a a8a8ac ccccca'); m = (np.abs(X-cx) <= 9) & (Y <= y0-19) & (Y >= y0-44+np.round((np.abs(X-cx)/9.)**2*6)); k = np.where(X > cx+5, 4, np.where(X < cx-6, 1, np.where((X-cx)*.8+(Y-(y0-32))*.6 < -4, 2, 3))); k = np.where((Y > y0-24), 2, k); mets(a, m, P, k)
-        for u, v, l in ((-4, -36, 9), (-4, -33, 6), (-4, -30, 8)): a[y0+v, cx+u:cx+u+l, :3] = rgb(P)[1]; a[y0+v+1, cx+u+1:cx+u+l+1, :3] = rgb(P)[4]
-        for u, v in ((6, -41), (6, -40), (5, -39), (6, -38), (-7, -27), (-6, -26), (-7, -25)): a[y0+v, cx+u, :3] = rgb(P)[0]
-    e = ((X-cx)/12.5)**4+((Y-(y0-11))/11.)**4 <= 1; k = np.where(X-cx > 5, 3, np.where((X-cx) < -8, 1, 2)); k = np.where(Y > y0-4, 1, k); k = np.where((Y < y0-18) & (X > cx-4), 3, k); mets(a, e, TE, k)
-    for _ in range(26):      # les mottes
-        x, y = r.randint(cx-9, cx+8), r.randint(y0-19, y0-4); a[y, x:x+3, :3] = rgb(TE)[3 if x > cx-3 else 2]; a[y+1, x:x+2, :3] = rgb(TE)[1]
-    for x, y, w, h in ((-14, -15, 7, 6), (-15, -7, 6, 5), (-12, 0, 8, 6), (-3, 3, 9, 6), (7, 2, 7, 5), (13, -3, 7, 6), (14, -12, 6, 5)):      # quelques pierres pour tenir la terre, jamais deux pareilles
-        u, v = cx+x, y0-1+y; m = (np.abs((X-u)/(w/2+.4))**2.6+np.abs((Y-(v-h/2))/(h/2+.4))**2.6) <= 1; q_ = (X-u)*.9-(Y-(v-h/2))*1.1; mets(a, m, gam('4a4850 6a6870 8e8e94 b2b2b4 d2d0cc'), np.where(q_ > w*.28, 4, np.where(q_ > -w*.2, 3, np.where(q_ > -w*.62, 2, 1))))
-    q = Image.new('RGBA', (60, 70))
-    for k, (x, y, n) in enumerate(((-4, -9, 'coquelicot'), (0, -7, 'bleuet'), (3, -9, 'coquelicot'), (-1, -11, 'coquelicot'))): MO.fleur(q, cx+x, y0+y, n, k)
-    colle(a, q, 0, 0); a[y0-6, cx-2:cx+3, :3] = rgb(CORDE)[3]; sol(a, ell(a, cx-4, y0-6, 14, 9)); return fini(a, cx, y0)
+        l_ = 13 if pays in ('hors', 'guilde') else 11; d = np.abs(X-cx); face = (d <= l_) & (Y <= y0-7) & (Y >= y0-36-(l_ > 11)*2+np.round((d/l_)**2.4*7)); cote_ = np.roll(face, -3, 1) & ~face; mets(a, face | cote_, P, 1); k = np.where((X-cx)-(Y-(y0-24))*.5 > 9, 4, np.where((X-cx)-(Y-(y0-24))*.5 > -8, 3, 2)); a[face, :3] = rgb(P)[np.clip(k, 0, 4)][face]; a[cote_ & (np.roll(face, -1, 1)), :3] = rgb(P)[0]
+        b = face & ~(np.roll(face, 2, 1) & np.roll(face, -2, 1) & np.roll(face, 2, 0) & np.roll(face, -2, 0)); f = b & ~(face & ~(np.roll(face, 1, 1) & np.roll(face, -1, 1) & np.roll(face, 1, 0) & np.roll(face, -1, 0))); a[b & ~f, :3] = rgb(P)[4]; a[f, :3] = rgb(P)[1]      # l'arête au jour, le filet gravé
+        h, w = sigle(a, cx, y0-34, 'guilde', (P[1], P[0], P[2], P[3], P[1])) if l_ > 11 else sigle(a, cx+1, y0-31, pays, P)      # l'abeille est plus large : ses ailes aussi sont en creux
+        for u, v, l in ((-4, -14, 9), (-3, -11, 7))[l_ > 11:]: a[y0+v, cx+u+1:cx+u+l+1, :3] = rgb(P)[1]; a[y0+v+1, cx+u+2:cx+u+l+1, :3] = rgb(P)[4]
+        m = rect(a, cx-15, y0-8, cx+14, y0-1); mets(a, m, P, np.where(Y < y0-5, np.where(X > cx+2, 4, 3), np.where(X > cx+7, 2, 1))); a[y0-3, cx-9:cx-3, :3] = a[y0-2, cx+2:cx+6, :3] = rgb(P)[0]      # le socle
+        lettres(a, cx-8, y0+1, BOUQUET, TONS_B); sol(a, rect(a, cx-19, y0-6, cx+10, y0+1))
+    return fini(a, cx, y0)
 # ─── le chantier ───
+def ligature(a, x, y, l=4, h=5):
+    """une corde serrée autour d'une perche : des tours en biais, un peu inégaux, un bout qui pend"""
+    Y, X = grille(a); d = (Y-y)+np.floor((X-x)/3.).astype(int); t = (d+30) % 3; m = (np.abs(X-x) <= l-(t == 0)) & (np.abs(Y-y) <= h); mets(a, m, CORDE, np.where(t == 0, 0, np.where(t == 1, 3, 2))+np.where(X > x+l//2, (t == 1)*1, 0)-np.where(X < x-l//2, (t > 0)*1, 0))
+    for j in range(5): u = x+l-2+(j > 2); a[y+h+1+j, u] = (*CORDE[3 if j < 2 else 2][:3], 255); [a.__setitem__((y+h+1+j, w), (0, 0, 0, 255)) for w in (u-1, u+1)]
+    a[y+h+6, x+l-1] = (0, 0, 0, 255); return a
 @functools.lru_cache(None)
 def chantier(stade=2, pays='plaines', var=0):
     """l'échafaudage qu'on monte contre un mur : des perches de bois brut liées à la corde, deux planchers, une échelle, une poulie et son panier ; à côté, ce qui sert : le tonneau d'eau, les planches, les pierres taillées"""
@@ -219,29 +247,39 @@ def chantier(stade=2, pays='plaines', var=0):
     def plancher(y, d):      # trois planches vues d'en haut, inégales, et la tranche de celle de devant
         for j in range(3): planche(a, cx-51+(j*5 % 7), y-d+j*4, cx+50-(j*3 % 5), y-d+j*4+2, g=j+y, ton=(2, 3, 2)[j], trait=True)
         planche(a, cx-50, y-d+12, cx+49, y-d+13, g=9, ton=1)
-    def noeud(x, y):
-        a[y-4:y+5, x-4:x+5] = (0, 0, 0, 255); a[y-3:y+4, x-3:x+4, :3] = rgb(CORDE)[2]
-        for u in range(-3, 4):
-            for v in range(-3, 4): d = (u+v*2) % 5; a[y+v, x+u, :3] = rgb(CORDE)[0 if d == 0 else 3 if d == 2 or u > 1 and d == 3 else 2 if u > -2 else 1]
+    def noeud(x, y): ligature(a, x, y)
     for x in XS: trace(a, [((cx+x+4, y0-16, 1.8), (cx+x+4, y0-40, 1.8), (cx+x+4, y0-84, 1.6))], [CO.ECORCE[0], CO.ECORCE[0], CO.ECORCE[1], CO.ECORCE[2]], cx+x, y0-10)      # les perches du fond, à l'ombre
     for z in (36, 66): plancher(y0-z+4, 12)
-    trace(a, [((cx-42, y0-4, 1.8), (cx-14, y0-34, 1.8))], CO.ECORCE, cx-28, y0-4); trace(a, [((cx+42, y0-38, 1.8), (cx+16, y0-62, 1.8))], CO.ECORCE, cx+30, y0-10)
+    trace(a, [((cx+42, y0-38, 1.8), (cx+16, y0-62, 1.8))], CO.ECORCE, cx+30, y0-10)
     for x in XS: perche(cx+x, 82+(x % 5), y0)
     for z in (31, 61):
         trace(a, [((cx-52, y0-z, 1.9), (cx, y0-z+.6, 1.9), (cx+52, y0-z, 1.8))], CO.ECORCE, cx, y0-10)
         for x in XS: noeud(cx+x, y0-z)
-    ex = cx-30      # l'échelle
-    for s in (-5, 5): planche(a, ex+s-1, y0-44, ex+s+1, y0+2, g=s+8, T=BOIS, ton=3, debout=True)
-    for z in range(3, 42, 7): m = rect(a, ex-3, y0-z, ex+3, y0-z+1); mets(a, m, BOIS, np.where(Y == y0-z, 4, 2))
+    ex = cx-34; pen = lambda z: z*.13      # l'échelle : deux perches appuyées, penchées, qui se rapprochent en haut ; des barreaux de branche, liés, jamais tout à fait droits
+    Z_ = (5, 12, 19, 25, 32, 39, 45)
+    for k, z in enumerate(Z_):
+        w = 8.6-z*.06; u = ex+pen(z); q = (.6, -.5, 0, .8, -.7, .3, 0)[k]; trace(a, [((u-w-1.4, y0-z+q, 1.2), (u, y0-z, 1.4), (u+w+1.4, y0-z-q, 1.1))], [BOIS[1], BOIS[2], BOIS[3], BOIS[4]], round(u), y0-z)
+    for s, f in ((-1, .8), (1, -.6)): trace(a, [((ex+s*8.6, y0+1, 2.1), (ex+s*7.2+pen(26)+f, y0-26, 1.9), (ex+s*5.6+pen(53), y0-53, 1.6))], CO.ECORCE, ex, y0-20)
+    for z in Z_:
+        for s in (-1, 1): u = round(ex+pen(z)+s*(8.6-z*.057)); q = rect(a, u-1, y0-z-1, u+1, y0-z+1); a[q, :3] = rgb(CORDE)[np.where((X+Y) % 3 == 0, 1, np.where(X > u, 3, 2))][q]
     px = cx+30; planche(a, px-14, y0-84, px+31, y0-81, g=2, T=BOIS, ton=3); mets(a, ell(a, px+27, y0-78, 3.4, 3.4), FER, np.where(X > px+27, 4, 3)); a[y0-78, px+27, :3] = 0      # la poulie
-    for y in range(y0-75, y0-22): a[y, px+29:px+32] = (0, 0, 0, 255); a[y, px+30, :3] = rgb(CORDE)[3 if y % 2 else 2]
-    lettres(a, px+30, y0-12, ('....kEk....', '...kD.Dk...', '..kD...Dk..', 'kkkkkkkkkkk', 'kEDEDDEDDCk', 'kCkCCkCCkBk', 'kEDEDDEDDCk', '.kCCkCCkBk.', '.kDEDDEDCk.', '..kkkkkkk..'), T_('BCDE', gam('6a4416 94682c c0924c e4bc74')))      # le panier
+    for y in range(y0-75, y0-25): a[y, px+29:px+32] = (0, 0, 0, 255); a[y, px+30, :3] = rgb(CORDE)[3 if y % 2 else 2]
+    lettres(a, px+30, y0-10, ('.....kEk.....', '....kkEkk....', '...kMSSMk....', '....kkkSk....', '.....kSMk....', '.....kMk.....', '....kkEkk....', '...kEDkDEk...', '..kEkk.kkDk..', '.kEk.....kDk.', '.kkkkkkkkkkk.', 'kEDEEDEEDEECk', 'kkkkkkkkkkkkk', '.kEDCEDCEDCk.', '.kCDECDECDBk.', '.kEDCEDCEDBk.', '..kDECDECBk..', '...kkkkkkk...'), {**T_('BCDE', gam('6a4416 94682c c0924c e4bc74')), 'M': FER[2], 'S': FER[4]})      # le crochet de fer, l'anse et son panier tressé
     bx = cx+86      # le tas de pierres : posées, pas alignées
     for x, y, w, h in ((-22, 0, 18, 12), (-3, 0, 14, 12), (12, 0, 19, 11), (-17, -13, 15, 10), (-1, -13, 20, 11), (-12, -24, 17, 10), (36, 5, 13, 9)): pose_pierre(a, bx+x, y0+2+y, w, h, g=x+40)      # serrées, de tailles différentes, une encore par terre
     L = CO.vide(); T = M.tonneau(-62, 30); i, ox, oy = rends(T, 230, 140, bas=60); colle(a, i, cx-ox-22, y0-oy-28); i, ox, oy = rends([dict(q) for q in M.planches(64, 24, 5, 40)], 230, 140, bas=60); colle(a, i, cx-ox+22, y0-oy-56)
     sol(a, rect(a, cx-58, y0-6, cx+44, y0+2)); sol(a, rect(a, bx-29, y0-6, bx+46, y0+7)); return fini(a, cx, y0)
 # ─── l'épave ───
 LAVE = gam('241f1c 453c34 6a5d4c 8e7e64 b4a484'); ROUX_ = gam('2a1a12 4a3020 6c4a30 8e6844 b08a60')
+def eclat(a, x, y, l, an, w, g, sable):
+    """un bout de bordage cassé : ses deux bouts en échardes, deux trous de clou, un coin sous le sable"""
+    Y, X = grille(a); r = random.Random(g*9+3); p = (X-x)*math.cos(an)+(Y-y)*math.sin(an); q = -(X-x)*math.sin(an)+(Y-y)*math.cos(an); T = ROUX_ if g == 1 else LAVE
+    dt = [r.choice((0, 1, 2, 4, 6)) for _ in range(12)]; dg = [r.choice((0, 1, 3, 5)) for _ in range(12)]; b = np.clip(np.floor(q+w/2+2), 0, 11).astype(int); m = (np.abs(q) <= w/2) & (p < l/2-np.array(dt)[b]) & (p > -l/2+np.array(dg)[b]); s = m & (p < -l*.3+1.2*np.sin(q*1.7+g)); m = m & ~s
+    k = np.where(q < -w/2+1.2, 4, np.where(q > w/2-1.2, 1, np.where((np.floor(p*.35+g).astype(int)+b) % 3 == 0, 2, 3))); mets(a, m, T, k)
+    for c in (-l*.22, l*.2):
+        if l > 15: z = m & (np.abs(p-c) < .8) & (np.abs(q) < .8); a[z, :3] = (24, 18, 16)
+    d = autour(m, 2) & ~m & (p < -l*.22) & (q > -w/2-1.4) & (q < w/2+2.4); a[d, :3] = sable[(Y+30) % 256, (X+11) % 256][d]; a[d, 3] = 255; h = d & ~np.roll(d, 1, 0); a[h, :3] = np.minimum(255, a[h, :3]*1.12+6).astype(int)      # au bout enfoui, pas de trait : le sable monte dessus
+    return a
 @functools.lru_cache(None)
 def epave(stade=1, pays='port', var=0):
     """un bateau jeté à la côte : la proue debout, le flanc ouvert, les membrures nues comme des côtes, le mât penché et sa voile en loques ; le sable l'a déjà à moitié pris"""
@@ -272,88 +310,21 @@ def epave(stade=1, pays='port', var=0):
     for q, h, d in ((30, 36, 5), (45, 31, 6), (59, 23, 6), (71, 15, 4)): trace(a, [((cx+q, y0-3, 2.7), (cx+q+d+2, y0-h*.4, 2.6), (cx+q+d, y0-h, 1.7))], [LAVE[k] for k in (0, 1, 2, 4)], cx+q, y0)      # les membrures
     for x, y, l in ((-50, -26, 9), (-30, -9, 7), (-27, -9, 11), (14, -19, 8), (33, -6, 7), (-52, -29, 5)):      # le goémon
         for j in range(l): a[y0+y+j, cx+x+(j//3 % 2)] = (*gam('2c4a24 4a7034 6c9440')[2 if j < 2 else 1 if j < l-2 else 0][:3], 255)
-    # une planche arrachée, et le sable qui monte
-    planche(a, cx+44, y0+8, cx+82, y0+12, g=4, T=LAVE, ton=2)
+    # le sable qui monte
     enfoui = (v > 1) & (u > 24) & (u < 90); a[enfoui & (v < 7)] = 0; d = -3-4*np.exp(-((u+20)/16.)**2)-6*np.exp(-((u-38)/13.)**2)-3*np.exp(-((u-70)/9.)**2)-5*np.exp(-((u+44)/9.)**2)+np.sin(u*.5)*.8; m = (v >= d) & (v <= 7-(np.abs(u-8)/78.)**4*9) & (np.abs(u-8) < 80) & ~((v >= 7) & (u > 42)); a[m, :3] = sable[(Y+30) % 256, (X+11) % 256][m]; a[m, 3] = 255; c = m & (v < d+1.2); a[c, :3] = np.minimum(255, a[c, :3]*1.12+6).astype(int); c = m & (v > d+1.2) & (v < d+2.4) & (u % 7 < 4); a[c, :3] = (a[c, :3]*.9).astype(int)
+    # les bordages arrachés : cassés net, éparpillés, à moitié pris dans le sable
+    for x, y, l, an, w, g in ((44, 7, 34, -.07, 5, 0), (86, 3, 22, .32, 5, 1), (70, 14, 17, -.42, 4, 2), (-34, 10, 24, .1, 4, 3), (12, 12, 10, .5, 3, 4)): eclat(a, cx+x, y0+y, l, an, w, g, sable)
     sol(a, ell(a, cx-48, y0-2, 27, 7)); return fini(a, cx, y0)
-# ─── les trésors cachés : six cachettes, fermée (ce qu'on remarque en passant), ouverte (ce qu'on y trouve) ───
-OEUF = ('..kkk..', '.kDEEk.', '.kEWEk.', 'kDEWEDk', 'kDDEEDk', 'kCDDDCk', '.kBCBk.', '..kkk..'); TERRE_ = gam('2e1a10 4c2e1a 6a4426 8a5e38 a87c50')
+# ─── les trésors cachés : `tresors.py` ───
+OEUF = ('..kkk..', '.kDEEk.', '.kEWEk.', 'kDEWEDk', 'kDDEEDk', 'kCDDDCk', '.kBCBk.', '..kkk..')
 def oeufs(a, x, y, L): [lettres(a, x+u, y+v, OEUF, {**T_('BCDE', OR_, 1), 'W': OR_[4]}) for u, v in L]; return a
-def remuee(a, x, y, rx, ry, g=1, T=TERRE_):
-    """de la terre remuée : un bord irrégulier, des mottes"""
-    r = random.Random(g); Y, X = grille(a); t = np.arctan2(Y-y, X-x); m = ((X-x)/rx)**2+((Y-y)/ry)**2 <= 1+.16*np.sin(t*5+g)+.1*np.sin(t*9); k = np.where((X-x)*.5-(Y-y) > ry*.35, 3, np.where((X-x)*.5-(Y-y) < -ry*.45, 1, 2)); mets(a, m, T, k, False); b = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)); a[b, :3] = rgb(T)[0]
-    for _ in range(int(rx*ry/7)):
-        u, v = r.randint(int(x-rx), int(x+rx)), r.randint(int(y-ry), int(y+ry))
-        if m[v, u] and m[min(v+1, a.shape[0]-1), u] and m[v, min(u+2, a.shape[1]-1)]: a[v, u:u+3, :3] = rgb(T)[4 if r.random() < .3 else 3]; a[v+1, u:u+2, :3] = rgb(T)[1]
-    return a
-def trou(a, x, y, rx, ry, T=TERRE_): m = ell(a, x, y, rx, ry); mets(a, m, T, 0); h = m & ~ell(a, x, y+2.4, rx, ry); a[h, :3] = rgb(T)[1]; return a
-def fronde(a, x, y, s, l, T): 
-    """une fougère : une tige courbe, ses folioles de plus en plus courtes"""
-    for i in range(l):
-        t = i/l; u, v = x+s*i, y-round(math.sin(t*2.6)*l*.42); w = max(1, round((1-t)*4.4)); a[v, u] = (*T[1][:3], 255)
-        if i % 2 == 0: [a.__setitem__((v-j, u-s*(j//2)), (*T[3 if j > 1 else 2][:3], 255)) for j in range(1, w+1)]; [a.__setitem__((v+j, u-s*(j//2)), (*T[1 if j > 1 else 2][:3], 255)) for j in range(1, w)]
-def noircis(a, m0):
-    """le trait noir autour de tout ce qu'on vient de peindre"""
-    m = (a[..., 3] == 255) & ~m0; b = autour(m) & ~m & ~m0; a[b] = (0, 0, 0, 255); return a
-FOUG = gam('12301a 1e4c24 34783a 5ca84c')
-@functools.lru_cache(None)
-def tresor(ouvert=0, sorte='souche', var=0):
-    a = vide(80, 60); cx, y0 = 36, 46; Y, X = grille(a); o = ouvert
-    if sorte == 'souche':
-        import cours as CR
-        i = Image.new('RGBA', (80, 60)); f = CR.hache, CR.eclats; CR.hache = lambda *q: None
-        try: CR.billot(i, cx, y0)
-        finally: CR.hache = f[0]
-        colle(a, i, 0, 0); yc = y0-13; [lettres(a, cx+x, y0+y, L, T_('abcd', FOUG)) for x, y, L in ((-13, 1, ('.kk..', 'kcdkk', 'kbccdk', '.kbbk.')), (12, 2, ('..kk.', '.kddk', 'kbcck', '.kkk.')))]
-        if not o:      # un couvercle d'écorce, mal remis : il dépasse
-            m = ell(a, cx+2, yc-1, 9.6, 3.6); mets(a, m, CO.ECORCE, np.where((X-cx)*.4-(Y-yc) > 2, 3, np.where((X+Y*2) % 7 == 0, 1, 2))); a[yc+2, cx-9:cx-6, :3] = 0; a[yc+1, cx-9:cx-7, :3] = rgb(OR_)[3]
-        else: trou(a, cx, yc, 8.6, 3.4, CO.ECORCE); (w := a.copy(), oeufs(w, cx, yc+3, ((-5, 0), (4, 0), (0, 1))), a.__setitem__((z := (Y <= yc+3) & ~((np.abs(X-cx) > 7) & (Y > yc+2)), ), w[z])); m = ell(a, cx+19, y0-1, 8, 3.2); mets(a, m, CO.ECORCE, np.where((X-cx-19)*.4-(Y-y0) > 2, 3, np.where((X+Y*2) % 7 == 0, 1, 2)))
-        sol(a, ell(a, cx-5, y0, 17, 4))
-    elif sorte == 'jarre':
-        T = gam('4a1e10 7c3a1e ac5a30 d0804c ecaa78'); L = gam('4e4230 7e6e50 a89670 ccbc92 eae0bc'); remuee(a, cx, y0-3, 17, 6.6, 3); r = np.where(Y < y0-17, 5, 5+8*np.sin(np.clip((Y-(y0-17))/13., 0, 1)*2.3)); s_ = (X-cx)/np.maximum(1, r)
-        for s in (-1, 1): trace(a, [((cx+s*5, y0-21, 1.3), (cx+s*12, y0-21, 1.3), (cx+s*11, y0-13, 1.3))], [T[1], T[1], T[2], T[3]], cx, y0-6)      # les anses
-        m = (Y <= y0-3) & (Y >= y0-23) & (np.abs(X-cx) <= r); mets(a, m, T, np.where(s_ > .5, 3, np.where(s_ > -.55, 2, 1))); a[m & (np.abs(s_-.42) < .13) & (Y > y0-16) & (Y < y0-9), :3] = rgb(T)[4]
-        for y, p in ((y0-13, 1), (y0-10, 0)): z = m & (Y == y+(0 if p else (X//2 % 2))); a[z, :3] = np.where((X > cx+5)[..., None], rgb(T)[4], rgb(T)[1])[z]      # un filet et une frise, gravés
-        if not o:
-            m = (ell(a, cx, y0-25, 6.6, 3.4) | (np.abs(X-cx) <= 7-(X % 3 == 0)) & (Y > y0-25) & (Y < y0-19-(X % 4 == 0)*2)); mets(a, m, L, np.where(X > cx+2, 4, np.where(X < cx-4, 2, 3))); a[y0-22, cx-6:cx+7, :3] = rgb(CORDE)[2]; a[y0-23, cx-6:cx+7, :3] = rgb(CORDE)[0]; lettres(a, cx+3, y0-18, ('.kkk', 'kDCk', '.kCk', '..kk'), T_('CD', CORDE, 2))      # le bouchon de toile, sa corde et son nœud
-        else:
-            mets(a, ell(a, cx, y0-24, 7.4, 3.4), T, np.where(X > cx+1, 4, 3)); trou(a, cx, y0-24, 5.6, 2.2, T); q = np.zeros_like(a); oeufs(q, cx, y0-20, ((-2, 0), (3, -1))); w = (q[..., 3] > 0) & (Y < y0-22); a[w] = q[w]; oeufs(a, cx, y0-1, ((-15, 1), (15, 2))); mets(a, ell(a, cx+27, y0-1, 6, 2.6), L, np.where(X > cx+28, 4, np.where((X+Y) % 5 == 0, 2, 3)))
-        sol(a, ell(a, cx-6, y0-3, 17, 4))
-    elif sorte == 'dalle':
-        P = gam('3e3e46 5e5e68 84848e a8a8ae ccccce'); d = 13 if o else 0
-        if o: trou(a, cx-3, y0-7, 13, 6.4); oeufs(a, cx-3, y0-3, ((-7, -2), (0, 0))); m = rect(a, cx-9, y0-15, cx+3, y0-13) & (a[..., 3] == 255); a[m, :3] = rgb(TERRE_)[1]
-        else: remuee(a, cx, y0-5, 18, 7.6, 7)
-        x0 = cx+d; m = (np.abs(X-x0+(Y-y0)*.3+2) <= 13-(Y < y0-13)*2-(Y > y0-5)*1) & (Y >= y0-14) & (Y <= y0-3); k = np.where(Y > y0-6, 1, np.where((X-x0)*.6-(Y-y0+9) > 5, 4, np.where((X-x0)*.6-(Y-y0+9) > -4, 3, 2))); mets(a, m, P, k); [a.__setitem__((y0-13+j, x0-3+(j//2)-(j == 4)*1, slice(0, 3)), rgb(P)[1]) for j in range(8)]
-        for u, v in ((4, -11), (5, -10), (6, -9), (7, -8), (7, -11), (6, -10), (5, -9), (4, -8)): a[y0+v, x0+u, :3] = rgb(P)[1]      # une croix grattée : celui qui l'a caché s'en souvient
-        lettres(a, x0-10, y0-12, ('.kkk.', 'kcddk', 'kbcck', '.kkk.'), T_('abcd', FOUG)); sol(a, ell(a, cx-4+d//2, y0-4, 19, 6))
-    elif sorte == 'barrique':
-        T = gam('2c1a10 54331c 7c5230 a47644 c89c64'); S_ = [tuple(int(v) for v in c[:3])+(255,) for c in gam('8c7440 b09858 d0b878 e4d094 f4e6b4')]
-        l = 34; m = (np.abs(X-cx) <= l/2) & (np.abs(Y-(y0-9)) <= 9.4-((X-cx)/(l/2.))**2*2.4) & (Y < y0-1); u = Y-(y0-9); k = np.where(u < -6, 4, np.where(u < -2, 3, np.where(u < 4, 2, 1))); k = np.where((u+20) % 5 == 0, 0, k); mets(a, m, T, k)
-        for x in (-12, -5, 6, 13): c = m & (np.abs(X-cx-x) <= 1); a[c, :3] = rgb(FER)[np.where(u < -5, 5, np.where(u < 2, 3, 2))][c]; a[m & (X == cx+x-2), :3] = 0; a[m & (X == cx+x+2), :3] = 0
-        if o: h = ell(a, cx+17, y0-9, 4.4, 7.6); mets(a, h, T, 0); oeufs(a, cx+17, y0-1, ((0, -3), (6, 0), (15, 1)))
-        else: h = ell(a, cx+17, y0-9, 4.4, 7.6); mets(a, h, T, np.where(X > cx+18, 4, 3)); a[h & (Y % 4 == 1), :3] = rgb(T)[1]
-        r = np.random.RandomState(2); d_ = y0-4-2.6*np.sin((X-cx+16)*.19)-1.5*np.sin(X*.5); d_ = d_+np.clip(np.abs(X-cx)-14, 0, 9)**1.5*.26; g = (Y >= d_) & (Y <= y0+3-((X-cx)/24.)**2*3) & (np.abs(X-cx) < 23) & ~((X > cx+13) & (o == 1) & (Y < y0+1)); mets(a, g, S_, np.where(Y < d_+1.4, 4, np.where((X*3+Y*7) % 13 == 0, 1, 3)), False); f = g & ~autour(~g) ; sol(a, ell(a, cx-6, y0-1, 21, 5))
-    elif sorte == 'buisson':
-        import decor as DE
-        C = gam('2e1a0e 54301a 7e4e2a a8703e cc9a62'); q, qx, qy = DE.buisson(1, 'hors', var); colle(a, q, cx-qx-(6 if o else 0), y0-qy-2); px, py = (cx+20, y0+3) if o else (cx+12, y0+2)
-        z = (Y-(py-7))/7.4; r = np.where(Y > py-13, 10.4*np.sqrt(np.clip(1-np.abs(z)**2.6*.62, 0, 1)), np.where(Y > py-16, 3.4, 3.4+(py-16-Y+1)*.9)); m = (Y <= py) & (Y >= py-(20 if not o else 11)) & (np.abs(X-px-(Y > py-5)) <= r); q_ = (X-px)*.8-(Y-(py-7))*.9; mets(a, m, C, np.where(q_ > 7, 4, np.where(q_ > 1, 3, np.where(q_ > -6, 2, 1))))      # le sac de cuir
-        for u, v, l, w in ((-2, -12, 5, -1), (2, -12, 4, 1), (0, -12, 3, 0), (-6, -4, 3, -1)): [a.__setitem__((py+v+j, px+u+w*(j//2), slice(0, 3)), rgb(C)[1]) for j in range(l)]      # les fronces, sous le lien
-        if not o: a[py-15:py-12, px-4:px+5] = (0, 0, 0, 255); a[py-14, px-4:px+5, :3] = rgb(CORDE)[3]; a[py-13, px-3:px+4, :3] = rgb(CORDE)[1]; lettres(a, px+5, py-9, ('kk..', 'kDk.', '.kDk', '.kCk', '..k.'), T_('CD', CORDE, 2))
-        else: mets(a, ell(a, px+1, py-12, 10, 4), C, np.where(X > px+3, 4, 3)); trou(a, px+1, py-12, 7.8, 2.6, C); w = a.copy(); oeufs(w, px+1, py-8, ((-5, -1), (4, -1), (0, 0))); z = (Y <= py-10) & (np.abs(X-px-1) < 9); a[z] = w[z]
-    elif sorte == 'cairn':
-        P = gam('3e3e46 5e5e68 84848e a8a8ae d0d0d0'); L = ((-9, 0, 14, 8), (6, 1, 15, 8), (-3, -6, 15, 8), (4, -11, 11, 7), (-1, -16, 9, 6)) if not o else ((-17, 0, 12, 7), (15, 1, 13, 8), (17, -8, 10, 6), (-14, -8, 13, 8), (3, 4, 10, 6))
-        if o: remuee(a, cx, y0-5, 15, 6.6, 5); trou(a, cx, y0-6, 9, 4.4); oeufs(a, cx, y0-3, ((-5, -1), (4, -2), (-1, 1)))
-        for x, y, w, h in L:
-            u, v = cx+x, y0+y-h/2; m = (np.abs((X-u)/(w/2+.4))**2.4+np.abs((Y-v)/(h/2+.4))**2.4) <= 1; q = (X-u)*.7-(Y-v)*1.3; mets(a, m, P, np.where(q > w*.3, 4, np.where(q > -w*.12, 3, np.where(q > -w*.42, 2, 1)))); a[m & (np.abs((X-u)*.8+(Y-v)-1) < .6) & (X > u-3), :3] = rgb(P)[1]
-        if not o: a[y0-13, cx-4:cx-2, :3] = rgb(OR_)[3]; a[y0-12, cx-4, :3] = rgb(OR_)[2]
-        sol(a, ell(a, cx-5, y0-1, 18, 4))
-    return fini(a, cx, y0)
-CACHETTES = ('souche', 'jarre', 'dalle', 'barrique', 'buisson', 'cairn')
-def butin(stade=1, pays='hors', var=0): return tresor(max(0, stade-1), CACHETTES[var % len(CACHETTES)])
+def butin(stade=1, pays='hors', var=0):
+    """stade 1 : fermé ; stade 2 : ouvert. var : lequel (l'ordre de `tresors.TOUS`)"""
+    import tresors as TR
+    return list(TR.TOUS.values())[var % len(TR.TOUS)](max(0, stade-1))
 def dans(im, q, x, y): im.alpha_composite(q[0], (int(x-q[1]), int(y-q[2]))) if x >= q[1] and y >= q[2] else im.alpha_composite(q[0].crop((max(0, int(q[1]-x)), max(0, int(q[2]-y)), *q[0].size)), (max(0, int(x-q[1])), max(0, int(y-q[2])))); return im
 def pose_en(S, q, x, y): S.peint(lambda im, _: dans(im, q, x, y), y)      # la même pièce, dans une salle
 PIECES = dict(etal=etal, puits=puits, reverbere=reverbere, brasero=brasero, abri=abri, tombe=tombe, chantier=chantier, epave=epave, butin=butin)
-SOLS_ = dict(souche='bois', jarre='prairie', dalle='mont', barrique='sable', buisson='herbe', cairn='alpage')
 def planche_(L, Z=5, W=230, S=None):
     """la planche : chaque pièce sur son sol"""
     I = [f() for f in L]; X, y, h, R = 10, 0, 0, []
@@ -365,17 +336,7 @@ def planche_(L, Z=5, W=230, S=None):
     for q, x, y, b in R: lig[y] = max(lig.get(y, 0), b[3]-b[1])
     for q, x, y, b in R: o.alpha_composite(q[0].crop(b), (x+b[0], y+6+lig[y]-(b[3]-b[1])))
     return o.resize((W*Z, H*Z), 0)
-def cachettes(Z=4, L=96, H=74):
-    """la planche des trésors : à gauche ce qu'on remarque en passant, à droite ce qu'on y trouve"""
-    o = Image.new('RGBA', (L*4+12, H*3+8), (0, 0, 0, 255))
-    for i, n in enumerate(CACHETTES):
-        x0, y0 = 2+(i % 2)*(L*2+4)+4*(i % 2), 2+(i//2)*(H+2); g = np.array(SO.matiere(SOLS_[n]))[..., :3]; Yy, Xx = np.mgrid[:H, :L*2]; o.paste(Image.fromarray(g[(Yy+i*31) % 256, (Xx+i*57) % 256].astype(np.uint8)), (x0, y0))
-        for k in (0, 1): q, x, y = tresor(k, n); o.alpha_composite(q, (x0+L*k+L//2-x-(4*k), y0+H-16-y))
-    o = o.resize((o.width*Z, o.height*Z), 0); d = ImageDraw.Draw(o); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 26)
-    for i, n in enumerate(('la souche creuse', 'la jarre enterrée', 'la dalle déplacée', 'la barrique ensablée', 'le sac dans le buisson', 'le tas de pierres')): x, y = (2+(i % 2)*(L*2+8))*Z+10, (2+(i//2)*(H+2))*Z+10; t = f'{i+1}  {n}'; w = d.textlength(t, font=f); d.rectangle((x, y, x+w+20, y+38), fill=(18, 16, 20)); d.text((x+10, y+3), t, fill=(240, 236, 224), font=f)
-    return o
 if __name__ == '__main__':
     v = sys.argv[1:]; L = []
-    if v[1:] == ['cachettes']: cachettes().convert('RGB').save(v[0]); sys.exit()
-    for n in v[1:] or PIECES: n, *p = n.split(':'); L.append(functools.partial(dict(PIECES, tresor=tresor, couchette=couchette)[n], *([int(p[0])] if p else []), *p[1:2], *map(int, p[2:3])))
+    for n in v[1:] or PIECES: n, *p = n.split(':'); L.append(functools.partial(dict(PIECES, couchette=couchette)[n], *([int(p[0])] if p else []), *p[1:2], *map(int, p[2:3])))
     planche_(L).convert('RGB').save(v[0])

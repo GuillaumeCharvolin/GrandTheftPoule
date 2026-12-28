@@ -23,7 +23,7 @@ def piece(b):
     if b == 'foret': S = Salle(W, H, (W, W), [], [11, 196, 300, W-11], stade=0, cote=('D', 142, 184), **k_)
     elif b == 'massif': S = GR.Grotte(W, H, (0, 0), ondule=13, cote=('G', 156, 200), graine=8, **k_)
     else: S = V.Navire(W, H, (330, 366), [69, 185], [(296, 176)], k_['feux'], BRUN, CUIR, 1)
-    u, v = D['lit']; S.pose(v, M.lit(u, v, BRUN, w=30))
+    u, v = D['lit']; S.pose(v, M.lit(u, v, BRUN, w=30)); S.peint(lambda im, _, u=u, v=v: M.tisse(im, u, v, *DH.COUVERTURES['rouge'], 30), v+.1)
     for k, (u, v) in enumerate(D['coffres']): S.pose(v, M.coffre(u, v, ouvert=k)); S.peint(lambda im, _, u=u, v=v: M.colle_(im, u, v-13, M.PIECES_OR), v+.1) if k else None
     for u, v in D['paillasses']: DH.pose_en(S, DH.couchette(('rouge', 'verte', 'grise')[(u//7+v) % 3], 36), u, v)
     if b == 'lac': S.pose(y, M.poele(x, y)); S.peint(lambda im, _: M.braises(im, x-9, x+8, y-14, y-8)); S.pose(150, M.ancre(W-66, 150)); S.pose(180, M.glene(W-66, 180)); S.peint(lambda im, _: M.filet(im, 100, 160, 22), 1)
@@ -32,7 +32,7 @@ def piece(b):
     u, v = D['cible']; S.pose(0, M.cible(u, FOND+3+5*(b == 'massif')+4*(b == 'lac'), FOND+3+5*(b == 'massif')+4*(b == 'lac')-v)); S.peint(lambda im, _, u=u, v=v: (M.peinture_cible(im, u, v+1), [M.colle_(im, u+i, v+j, M.COUTEAU_PLANTE) for i, j in ((2, 2), (8, 7), (-3, -3))]), 1)
     if b == 'foret': S.peint(lambda im, _: M.bois_de_cerf(im, 34, 22), 1)
     # la table et la carte de l'île
-    u, v = D['table']; S.pose(v, M.table(u-27, u+27, v, 22)); S.peint(lambda im, _: M.colle_(im, u, v-13-5, M.CARTE), v+.1); [S.pose(w, M.tabouret(q, w)) for q, w in (((u-40, v-2), (u+40, v-2)) if b != 'lac' else ((u-40, v-2),))]
+    u, v = D['table']; S.pose(v, M.table(u-37, u+37, v, 42)); S.peint(lambda im, _: (im.alpha_composite(c := M.carte_ile(), (u-c.width//2, v-13-c.height-3)), M.colle_(im, u+13, v-13-20, M.COUTEAU_PLANTE)), v+.1); [S.pose(w, M.tabouret(q, w)) for q, w in (((u-40, v-2), (u+40, v-2)) if b != 'lac' else ((u-40, v-2),))]
     for q, w, _ in D['assis']: S.pose(w, M.tabouret(q, w))
     S.tapis(); return S
 @functools.lru_cache(None)
@@ -40,7 +40,7 @@ def tente():
     S = GR.Tente(168, 168, (66, 102), [(84, 118, 40)], BRUN, CUIR); [DH.pose_en(S, DH.couchette(c, 36), a, 132) for a, c in ((42, 'rouge'), (126, 'verte'))]; S.pose(98, M.coffre(84, 98)); S.pose(80, [tour(84, 78, 0, 60, ((0, 2.6), (60, 2.2)), FONCE, 'uni', g=M.groupe(), dt=1)]); S.pose(88, M.lanterne(84, 80, 44)); S.tapis(); return S
 def image(t, b='foret'):
     D = plan(b); Q = lambda i: (*TA.metier(i), i); L = []; g = list(D['gens']); u, v = D['table']; f = lambda im, x, y, i, vue: (im.alpha_composite(A.ombre(), (x-9, y-2)), im.alpha_composite(B.corps(*TA.metier(i), vue, None, qui=i), (x-16, y-36)))
-    L.append((v-23, lambda im: f(im, u+2, v-23, D['chef'], 'S')))
+    L.append((v-46, lambda im: f(im, u+2, v-46, D['chef'], 'S')))
     for (a, c, vue) in D['assis']: i = g.pop(0); L.append((c+.1, lambda im, a=a, c=c, i=i, vue=vue: G.siege(im, a, c, Q(i), vue, b=3)))
     a, c = D['paillasses'][1]; i = g.pop(0); L.append((c+.1, lambda im, i=i: G.dort(im, a, c, Q(i), h=5)))
     return piece(b).image(L)

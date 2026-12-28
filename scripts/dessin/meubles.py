@@ -1,6 +1,6 @@
 """Le mobilier des ateliers et des maisons, en volume (`volumes.py`) : chaque fonction rend les formes d'un meuble, son pied devant en (x, y). `python3 meubles.py` → art/batiments/meubles.png"""
 import sys; sys.dont_write_bytecode = True
-import itertools, math, os, random
+import functools, itertools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import art_
 from PIL import Image, ImageDraw
@@ -278,6 +278,19 @@ def lit(x, y, T, w=26, l=46, occupe=0):
     """un lit (x : son milieu, y : son pied, vers nous) : un cadre de bois, un matelas de toile, l'oreiller, une couverture de laine rabattue ; occupe : la bosse de celui qui dort (sa tête : `gestes.dort`)"""
     g, m, c = groupe(), groupe(), groupe(); a, b = x-w/2, x+w/2; e = y-l; L = [pave(a, b, e, e+3, 0, 19, CHENE, axe='z', g=g, lame=5), pave(a-1, b+1, e-.6, e+3.6, 19, 21.4, CHENE, g=g), pave(a, b, y-3, y, 0, 11, CHENE, g=g, lame=5), pave(a, b, e+3, y-3, 1.5, 6, CHENE, g=g)]+[pave(q, q+3.4, y-3.4, y+.6, 0, 13, FONCE, axe='z', g=g, dt=1) for q in (a-.6, b-2.8)]
     return L+[pave(a+1, b-1, e+3, y-3, 6, 9, TOILE, 'uni', g=m, dt=1), taille([(1, 0, .3, x+w/2-4+9*.3), (-1, 0, .3, -x+w/2-4+9*.3), (0, 1, .4, e+13+9*.4), (0, -1, .4, -e-4.4+9*.4), (0, 0, 1, 12), (0, 0, -1, -8)], MOUSSE, 'uni', groupe(), dt=0)]+[pave(a, b, e+19, y-2.6, 6, 10.6, T, 'laine', g=c), pave(a-.4, b+.4, e+16, e+20.5, 6, 11.6, MOUSSE, 'uni', g=c, dt=-1)]+([taille([(1, 0, .7, x+5.5+13*.7), (-1, 0, .7, -x+5.5+13*.7), (0, 1, .7, y-8+13*.7), (0, -1, .7, -e-19+13*.7), (0, 0, 1, 14), (0, 0, -1, -10)], T, 'laine', c)] if occupe else [])
+def couverture(w, h, T, A, g=0):
+    """une couverture tissée, à plat : deux raies en haut et en bas, une frise de losanges au milieu ; elle tombe un peu sur les côtés, la lumière vient de droite"""
+    Y, X = np.mgrid[:h, :w]; c = w//2; v = Y-np.round(1.4*np.abs((X-c)/c)**4).astype(int); mi = h//2; P = max(7, w//3); d = np.abs((X-c+P//2+P*9) % P-P//2)+np.abs(v-mi)
+    bord = np.round(w*.7+1.2*np.sin(Y*.7+g)).astype(int); k = np.full((h, w), 2)+(X >= bord)-(X < 3+(np.sin(Y*.9+g) > .3)); fond = np.abs(v-mi) <= 4; k[fond] -= 1; r = random.Random(w*7+h+g)
+    for _ in range(w*h//22):      # le fil : de courts tirets, dans le sens de la trame
+        x, y, l = r.randrange(w), r.randrange(h), r.randint(2, 4); k[y, x:x+l] += np.where(fond[y, x:x+l], 0, r.choice((-1, -1, 1)))
+    for x0, y0, l, q in ((int(w*.8), 1, mi-6, -1), (int(w*.2), mi+6, h-mi-7, 1), (int(w*.62), mi+6, h-mi-7, -1)):      # les plis, courts, hors de la frise
+        for i in range(max(0, l)): x = x0+q*(i//2); k[y0+i, x] = 1; k[y0+i, x+1] = 3
+    acc = (np.abs(v-mi) == 5) | (v == 1) | (v == h-3) | (fond & (d <= 3) & (d != 1)); t, a = (np.array([q[:3] for q in Z]) for Z in (T, A)); j = np.clip(np.where(X >= bord, 3, np.where(X < 3, 1, 2)), 0, 4); k[h-1] = 1; k = np.clip(k, 0, 4)
+    im = np.zeros((h, w, 4), np.uint8); im[..., :3] = np.where(acc[..., None], a[j], t[k]); im[..., 3] = 255; return Image.fromarray(im)
+def tisse(im, x, y, T, A, w=26, l=46, g=0):
+    """la couverture tissée, peinte sur un lit déjà posé (`lit`, aux mêmes mesures)"""
+    im.alpha_composite(couverture(w, l-26, T, A, g), (round(x-w/2), y-l+10)); return im
 def ardoise(x, y, z, w=40, h=26):
     """l'ardoise de la taverne, au mur : le cadre, la pierre noire (la craie se peint par-dessus : `craie`)"""
     g = groupe(); return [pave(x-w/2-2.4, x+w/2+2.4, y, y+2.4, z-2.4, z+h+2.4, CHENE, g=g, dt=0), pave(x-w/2, x+w/2, y, y+2.8, z, z+h, ARDOISE, 'uni', g=g, dt=0), pave(x-w/2-1, x+w/2+1, y, y+5, z-4, z-2, CHENE, g=g, dt=1)]
@@ -317,7 +330,8 @@ def alambic(x, y):
     """l'alambic : une chaudière de cuivre sur son foyer de briques, le chapeau, le col qui descend dans le serpentin (un tonneau d'eau), la fiole qui reçoit (`braises(im, x-7, x+6, y-9, y-4)`)"""
     c = y-15; g, q, f = groupe(), groupe(), groupe(); L = [pave(x-21, x+21, y-30, y, 0, 15, BRIQUE, 'maconne', h=4, l=9, g=f), pave(x-22, x+22, y-31, y+1, 15, 17, PIERRE, 'maconne', h=9, l=15, g=groupe(), dt=1), pave(x-8, x+8, y, y+.8, 2, 11, NOIR, 'uni', g=groupe(), dt=-1)]
     L += [tour(x, c, 17, 46, ((17, 13), (22, 17), (32, 17.4), (40, 13), (46, 7)), CUIVRE, 'uni', g=g, dt=lambda A, B: np.where(R_grain(A, B), 1, 0)), *(tour(x, c, a, a+2, ((0, r), (99, r)), CUIVRE, 'uni', g=g, dt=1) for a, r in ((26, 18.2), (39, 14.2))), tour(x, c, 46, 60, ((46, 6), (50, 8.4), (55, 8), (60, 3)), CUIVRE, 'uni', g=q), tour(x, c, 45, 47.4, ((0, 8), (99, 8)), LAITON, 'uni', g=q)]
-    L += [rondin(x+2, x+27, c, 57, 2.4, CUIVRE, 'uni', g=(h := groupe())), penche(np.array((x+35.4, c+4, 44.)), (4.4, 4.4, 31), ry=-48, m=CUIVRE, t='uni', g=h)]
+    h = groupe(); L += [rondin(x+4, x+27, c+4, 60, 2.4, CUIVRE, 'uni', g=h), tour(x+27, c+4, 56.8, 63.2, ((56.8, 1.4), (58.4, 2.8), (61.6, 2.8), (63.2, 1.4)), CUIVRE, 'uni', g=h, k_=1), penche(np.array((x+36., c+4, 43.4)), (4.6, 4.6, 38), ry=-28, m=CUIVRE, t='uni', g=h)]      # le col : le tuyau, son coude, la descente jusqu'au serpentin
+    L += [rondin(x+8, x+10.6, c+4, 60, 3.3, LAITON, 'uni', g=groupe()), tour(x+45, c+4.6, 27, 29.4, ((27, 4.2), (29.4, 4.2)), LAITON, 'uni', g=groupe(), k_=.7)]
     X = x+46; L += tonneau(X, y-3, None, 12, 27)+[pave(X-1.4, X+1.4, y-4, y+3, 7, 9.6, LAITON, 'uni', g=groupe())]
     return L
 LAITON = gam('4a2c08 7e5010 b07c20 d8a840 f8dc8c')
@@ -414,18 +428,9 @@ def chevet(x, y):
     g, q = groupe(), groupe(); return [pave(x-7, x+7, y-12, y, 9, 11.6, CHENE, g=g, dt=1), pave(x-6, x+6, y-11, y-1.4, 0, 9, FONCE, axe='z', g=g, dt=1), tour(x, y-6, 11.6, 13, ((0, 3.4), (20, 3.4)), OR, 'uni', g=q, k_=.7), tour(x, y-6, 13, 18, ((0, 1.6), (20, 1.4)), gam('b8a888 d8ccb0 f0e8d4 fffaf0 ffffff'), 'uni', g=q, k_=.7, dt=1), tour(x, y-6, 18.4, 22, ((18.4, 1.2), (19.6, 1.8), (22, .4)), BRAISE, 'uni', g=q, k_=.7, dt=2, sans_ombre=1)]
 # ─── les camps ───
 def feu(im, x, y, sol=None, t=0):
-    """un feu de camp par terre : un rond de pierres, trois bûches croisées, des flammes (y : le bas du rond)"""
-    px = im.load(); r = random.Random(3); T = gam('2c1a10 5a3418 8a5a28 c08848 e8bc7c'); P = PIERRE
-    for i in range(-13, 14):
-        for j in range(-8, 9):
-            if (i/13.5)**2+(j/8.5)**2 < 1: px[x+i, y-9+j] = gam('1c1614 30241e 48382c')[(i*7+j*13) % 11 < 3]
-    im.alpha_composite(rends([rondin(-9, 9, 0, 2.6, 2.4, T, 'bois', g=groupe()), penche((0, -3, 4), (19, 4.6, 4.6), rz=34, m=T, t='bois', g=groupe()), penche((0, -3, 6), (19, 4.6, 4.6), rz=-34, m=T, t='bois', g=groupe(), dt=1)], (40, 40, 20, 26)), (x-20, y-6-26))
-    F = ('.......r........', '......rr....r...', '.......ro...r...', '..r...roo..rr...', '..rr..royr.ror..', '...ro.royoroor..', '..rooroyyoroyr..', '..royooywyoyyor.', '.rroyyoywwyywyor', '.royywyywwwywyor', '.royywwwwwwwyyor', '..rroyywwwwyyor.', '....rrooooorr...'); C = dict(r=gam('c83410')[0], o=gam('f08020')[0], y=gam('ffc83c')[0], w=gam('fff4c0')[0])
-    for j, l in enumerate(F):
-        for i, c in enumerate(l):
-            if c != '.': px[x-8+i, y-24+j] = (*C[c][:3], 255)
-    for k in sorted(range(14), key=lambda k: math.sin(k/14*math.tau)):
-        a = k/14*math.tau; g = groupe(); im.alpha_composite(rends([tour(0, 0, 0, 5, ((0, 3.4), (2.4, 3.6), (4.2, 2.4), (5, 1)), P, 'uni', g=g, k_=.75, dt=(1, 0, 1, -1, 0)[k % 5])], (14, 14, 7, 9)), (round(x+math.cos(a)*13.5)-7, round(y-9+math.sin(a)*8.6)-7)) if math.sin(a) > -.3 or not -9 < math.cos(a)*13.5 < 9 else None
+    """le feu d'un camp ou d'un repaire : la vasque de braises validée (`copies.feu`), la même partout ; jamais de flamme tant que rien ne bouge, jamais de rond de pierres (« les foyers pas ouf », 28/12). y : le bas du pied"""
+    import copies as CO
+    CO.pose(im, CO.feu(), x, y)
 def cible(x, y, z, r=11):
     """une cible de paille au mur (les couteaux lancés se peignent par-dessus : `COUTEAU_PLANTE`)"""
     return [buche(x, z, r, y, y+3, BLE, g=groupe())]
@@ -437,18 +442,48 @@ def peinture_cible(im, x, y, r=11):
             if d < r-1.6: px[x+i, y+j] = (*(R if d < 3 else B if d < 6 else R if d < 8.4 else J)[1+(w and (i+j) % 3 == 0)-(j-i > 6)][:3], 255)
 COUTEAU_PLANTE = grille(('..kkk', '.kddk', 'kdek.', 'kck..', '.k...'), dict(zip('bcde', gam('5c6c84 9cb0c8 5a3418 a06c34'))))
 def bois_de_cerf(im, x, y):
-    """un trophée au mur : une plaque de bois, deux ramures (y : le haut de la plaque)"""
-    T = gam('5a4028 8a6844 c0a070 e8d4a8'); G = ('kk.....kk.......', 'kck...kck.......', 'kck.kkkck...kk..', '.kckkckck..kck..', '.kccccbk..kck...', '..kkkcckkkcck...', '.....kccccck....', '......kbbckkk...', '.......kbckbak..', '........kbbak...', '.........kkk....')
-    o = grille(G, dict(zip('abcd', T))); im.alpha_composite(rends([taille([(0, 1, 0, 3), (0, -1, 0, 0), (1, 0, .35, 8), (-1, 0, .35, 8), (.5, 0, -1, 3), (-.5, 0, -1, 3), (0, 0, 1, 13)], FONCE, 'bois', groupe(), axe=(0, 0, 1), dt=1)], (24, 26, 12, 18)), (x-12, y-4))
-    for (i, j), c in o.items(): im.putpixel((x-6+i, y+j+5), c); im.putpixel((x+5-i, y+j+5), c)
+    """un trophée au mur : la tête d'un cerf, ses bois à trois pointes, sur un écu de bois (x : son milieu, y : le haut de l'écu)"""
+    import dehors as DH
+    a = DH.vide(50, 56); cx, y0 = 25, 24; Y, X = DH.grille(a); d = np.abs(X-cx); v = Y-y0; F = gam('2e160c 5a3018 844a24 aa6c38 cf9a60'); O = gam('6a5230 9a7e50 c4a878 ecd8ac')
+    e = (d <= np.where(v < 14, 10, 10-(v-14)*.95)) & (v >= -3) & (v <= 23); DH.mets(a, e, FONCE, np.where(X > cx+3, 3, np.where(X < cx-6, 1, 2))); b = e & ~(np.roll(e, 1, 0) & np.roll(e, -1, 0) & np.roll(e, 1, 1) & np.roll(e, -1, 1)); a[b, :3] = DH.rgb(CHENE)[np.where(X > cx, 3, 1)][b]
+    for s in (-1, 1):      # les bois : la perche, puis ses andouillers
+        DH.trace(a, [((cx+s*2, y0+2, 1.9), (cx+s*8, y0-5, 1.7), (cx+s*10.5, y0-13, 1.4), (cx+s*8, y0-20, .9)), ((cx+s*6, y0-3, 1.3), (cx+s*5, y0-8, 1.1), (cx+s*3, y0-12, .8)), ((cx+s*10, y0-9, 1.3), (cx+s*14, y0-12, 1.1), (cx+s*16, y0-17, .8))], O, cx, y0-8)
+    for s in (-1, 1): q = ((X-cx-s*8.6)*.92+(v-5)*.38*s)**2/16.+((v-5)*.92-(X-cx-s*8.6)*.38*s)**2/4.4 <= 1; DH.mets(a, q, F, np.where(v > 5, 1, 3 if s > 0 else 2)); a[q & (np.abs(X-cx-s*8.6) < 2) & (np.abs(v-5) < 1), :3] = DH.rgb(F)[4]      # les oreilles
+    l = np.interp(v, (1, 3, 7, 11, 14, 17, 19), (3, 5, 5.4, 3.9, 3.4, 3.4, 2.2)); t = (d <= l) & (v >= 1) & (v <= 19); k = np.where(X > cx+1, 3, np.where(X < cx-2, 1, 2)); k = np.where((v > 11) & (d < 3), 4-(X < cx), k); k = np.where((v < 6) & (d < 2), 1+(X > cx), k); DH.mets(a, t, F, k)
+    for s in (-1, 1): a[y0+7:y0+9, cx+s*3] = a[y0+7:y0+9, cx+s*2] = (14, 8, 6, 255); a[y0+7, cx+s*2+(s > 0), :3] = (250, 244, 226); a[y0+6, cx+s*2] = a[y0+6, cx+s*3] = (*F[0][:3], 255)
+    a[y0+16:y0+19, cx-2:cx+3, :3] = (26, 14, 12); a[y0+16, cx:cx+2, :3] = (120, 92, 84); a[y0+19, cx-1:cx+2, :3] = DH.rgb(F)[1]
+    im.alpha_composite(DH.fini(a, 0, 0)[0], (x-cx, y-y0+3))
 def PETITE(h):
     """la vraie île en tout petit (`carnet.py <dossier> petites`)"""
     import arbres as A_
     f = art_(f'petite-carte-{h}.png'); return Image.open(f).convert('RGBA') if os.path.exists(f) else Image.new('RGBA', (1, 1))
-def carte_():
-    """la carte de l'île, à plat sur une table : une feuille de 32 × 14"""
-    T = gam('b89c68 d8c08c f0e0b4'); G = {(i, j): N if i in (0, 31) or j in (0, 13) else T[0] if j == 12 or i == 30 and j > 9 else T[1] if (i, j) in ((1, 1), (30, 1), (1, 11)) else T[2] for i in range(32) for j in range(14)}; c = PETITE(11); G.update({(16-c.width//2+i, 1+j): c.getpixel((i, j)) for i in range(c.width) for j in range(c.height) if c.getpixel((i, j))[3]}); return {(i-16, j-7): v for (i, j), v in G.items()}
-CARTE = carte_()
+@functools.lru_cache(None)
+def carte_ile(h=36, w=62):
+    """la carte des bandits : une peau, la vraie île (`art/plan/ile.json`, un peu étirée, comme sur les vieilles cartes) à l'encre, une teinte par royaume, ses montagnes, ses bois, ses rivières ; un trajet en pointillés rouges jusqu'à une croix, une rose des vents"""
+    import json
+    I = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'plan', 'ile.json'))); C = I['contour']; xs, ys = [p[0] for p in C], [p[1] for p in C]; K = 8; ky = (h-6)/(max(ys)-min(ys)); kx = ky*1.24; ox, oy = w-round((max(xs)-min(xs))*kx)-4, 3
+    q_ = lambda x, y: ((x-min(xs))*kx+ox, (y-min(ys))*ky+oy); pt = lambda x, y: tuple(int(v) for v in q_(x, y)); P = lambda L: [(u*K, v*K) for u, v in (q_(*p) for p in L)]; m = Image.new('L', (w*K, h*K)); D = ImageDraw.Draw(m); D.polygon(P(C), fill=255)
+    T = np.array(m.resize((w, h), Image.BOX)) > 128; riv = Image.new('L', m.size); [ImageDraw.Draw(riv).line(P(c['points']), fill=255, width=6) for c in I['rivieres'] if c['largeur'] >= .9]; [ImageDraw.Draw(riv).polygon(P(l['forme']), fill=255) for l in I['lacs']]; eau = (np.array(riv.resize((w, h), Image.BOX)) > 128) & T
+    Y, X = np.mgrid[:h, :w]; r_ = random.Random(4); PEAU = np.array([c[:3] for c in gam('6e4e24 a88448 d4b272 e8d094 f6e6ba')]); E = np.array(gam('4a2c14')[0][:3]); a = np.zeros((h, w, 4), int); a[..., :3] = PEAU[3]; a[..., 3] = 255
+    for _ in range(12): u, v, l = r_.randrange(w), r_.randrange(h), r_.randint(3, 7); a[v, u:u+l, :3] = PEAU[r_.choice((2, 4))]
+    bord = np.minimum(np.minimum(X, w-1-X), np.minimum(Y, h-1-Y)); a[(Y == h-2) | (X == 1), :3] = PEAU[2]; a[(Y == 1) | (X == w-2), :3] = PEAU[4]
+    ux, uy = (X+.5-ox)/kx+min(xs), (Y+.5-oy)/ky+min(ys); S_ = ((30, 62, 1), (98, 60, 1), (54, 14, 1), (55, 50, 1.9)); q = np.argmin([np.hypot(ux-x, uy-y)*p for x, y, p in S_], 0); TE = np.array([[c[:3] for c in gam(t)] for t in ('8a7cae a89ac4', '7c9c50 98b468', 'b87858 cc9270', 'c8a250 dcba6c')])
+    F = np.pad(T, 1); cote = (F[:-2, 1:-1] | F[2:, 1:-1] | F[1:-1, :-2] | F[1:-1, 2:]) & ~T; a[T, :3] = TE[q, 1][T]; ombre = T & (~np.roll(T, 1, 1) | ~np.roll(T, -1, 0) | ~np.roll(T, 2, 1)); a[ombre, :3] = TE[q, 0][ombre]; a[cote, :3] = E; a[eau, :3] = (84, 120, 152)
+    for x, y in ((38, 10), (45, 22), (66, 10), (72, 20), (58, 26), (34, 24)):      # les montagnes : un pic à l'encre, son flanc à l'ombre
+        u, v = pt(x, y); [a.__setitem__((v+j, u+i, slice(0, 3)), c) for i, j, c in ((0, -1, E), (-1, 0, E), (1, 0, E), (0, 0, (240, 226, 200)), (-2, 1, E), (2, 1, E), (1, 1, (140, 88, 64)))]
+    for x, y in ((76, 32), (82, 36), (88, 32), (70, 74), (78, 78), (60, 76), (90, 76), (24, 44), (28, 38)): u, v = pt(x, y); z = T[v, u] and not eau[v, u]; a[v-1:v+1, u:u+2, :3] = (52, 86, 44) if z else a[v-1:v+1, u:u+2, :3]; a[v+1, u, :3] = E if z else a[v+1, u, :3]      # les bois
+    for x, y in ((30, 62), (99, 61), (53, 15)): u, v = pt(x, y); a[v-1:v+2, u-1:u+2, :3] = E; a[v, u, :3] = (252, 240, 204); a[v-2, u-1, :3] = a[v-2, u+1, :3] = E      # les trois sièges
+    A_, B_, R = pt(62, 44), pt(82, 54), (190, 26, 18)
+    for i in range(0, 9, 2): a[round(A_[1]+(B_[1]-A_[1])*i/9+1.2*math.sin(i*.7)), round(A_[0]+(B_[0]-A_[0])*i/9), :3] = R
+    for i in (-1, 0, 1): a[B_[1]+i, B_[0]+i, :3] = a[B_[1]-i, B_[0]+i, :3] = R
+    u, v = 9, h-10; a[v-5:v+6, u, :3] = E; a[v, u-4:u+5, :3] = E; a[v-5:v-2, u, :3] = R; a[v-1:v+2, u-1:u+2, :3] = E; a[v, u, :3] = PEAU[4]; [a.__setitem__((v+j, u+i, slice(0, 3)), PEAU[1]) for i in (-2, 2) for j in (-2, 2)]
+    for j, L in enumerate(((3, 6), (11, 3), (2, 4), (8, 5))): a[5+(j//2)*3, 2+L[0]:2+L[0]+L[1], :3] = PEAU[1]      # quelques mots
+    a[bord == 0] = (0, 0, 0, 255)
+    for j in range(5):      # un coin qui rebique
+        for i in range(5-j): a[h-1-j, w-1-i] = 0; a[h-1-j, w-5+j] = (0, 0, 0, 255)
+    for j in range(1, 5): a[h-1-4:h-1-j+0, w-5+0+j-1+0, :3] = PEAU[4]; a[h-5, w-5+j-1] = (0, 0, 0, 255)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+def carte_(): c = carte_ile(); return {(i-c.width//2, j-c.height//2): c.getpixel((i, j)) for i in range(c.width) for j in range(c.height)}
 def grande_carte(im, x, y, w=86, h=50):
     """la grande carte de l'île, peinte sur une toile tendue au mur : la vraie île, une couleur par royaume, la guilde au centre (x : son milieu, y : son haut) ; elle se pose sur `ardoise`"""
     px = im.load(); X, Y = np.meshgrid(np.arange(w)-w/2+.5, np.arange(h)); T = gam('c8ae74 dcc48c e8d4a0'); c = PETITE(46)

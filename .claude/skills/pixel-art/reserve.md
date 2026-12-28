@@ -166,21 +166,26 @@
 | 21 | l'étal de la guilde | vu, pas validé | `village.BATIMENTS['etal'](1, 'hors')` |
 | 22 | l'épave | vu, pas validé | `village.BATIMENTS['epave'](1, 'port')` |
 | 23 | le chantier (son tonneau et ses planches : validés) | vu, pas validé | `village.BATIMENTS['chantier'](2, 'plaines')` |
-| 24 | la tombe | vu, pas validé | `village.BATIMENTS['tombe'](1, 'plaines')` |
+| 24 | la croix (la tête du royaume sur la stèle : « bonne idée ») | vu, pas validé | `village.BATIMENTS['tombe'](1, 'plaines')` |
 | 25 | l'abri (son toit : validé) | vu, pas validé | `village.BATIMENTS['abri'](1, 'hors')` |
-| 26 | la couchette | vu, pas validé | `dehors.couchette()` |
-| 27 | un trésor : souche | vu, pas validé | `dehors.tresor(0, 'souche')` |
-| 28 | un trésor : souche, ouvert | vu, pas validé | `dehors.tresor(1, 'souche')` |
-| 29 | un trésor : jarre | vu, pas validé | `dehors.tresor(0, 'jarre')` |
-| 30 | un trésor : jarre, ouvert | vu, pas validé | `dehors.tresor(1, 'jarre')` |
-| 31 | un trésor : dalle | vu, pas validé | `dehors.tresor(0, 'dalle')` |
-| 32 | un trésor : dalle, ouvert | vu, pas validé | `dehors.tresor(1, 'dalle')` |
-| 33 | un trésor : barrique | vu, pas validé | `dehors.tresor(0, 'barrique')` |
-| 34 | un trésor : barrique, ouvert | vu, pas validé | `dehors.tresor(1, 'barrique')` |
-| 35 | un trésor : buisson | vu, pas validé | `dehors.tresor(0, 'buisson')` |
-| 36 | un trésor : buisson, ouvert | vu, pas validé | `dehors.tresor(1, 'buisson')` |
-| 37 | un trésor : cairn | vu, pas validé | `dehors.tresor(0, 'cairn')` |
-| 38 | un trésor : cairn, ouvert | vu, pas validé | `dehors.tresor(1, 'cairn')` |
+| 26 | la stèle | vu, pas validé | `dehors.tombe(1, 'montagnes', 1)` |
+| 27 | la couchette | vu, pas validé | `dehors.couchette()` |
+| 28 | un trésor : la barrique échouée (l'idée lui plaît) | vu, pas validé | `tresors.TOUS['barrique'](0)` |
+| 29 | un trésor : la barrique échouée (l'idée lui plaît), ouvert | vu, pas validé | `tresors.TOUS['barrique'](1)` |
+| 30 | un trésor : le tronc creux | vu, pas validé | `tresors.TOUS['tronc'](0)` |
+| 31 | un trésor : le tronc creux, ouvert | vu, pas validé | `tresors.TOUS['tronc'](1)` |
+| 32 | un trésor : le wagonnet oublié | vu, pas validé | `tresors.TOUS['wagonnet'](0)` |
+| 33 | un trésor : le wagonnet oublié, ouvert | vu, pas validé | `tresors.TOUS['wagonnet'](1)` |
+| 34 | un trésor : la brique qui bouge | vu, pas validé | `tresors.TOUS['ruine'](0)` |
+| 35 | un trésor : la brique qui bouge, ouvert | vu, pas validé | `tresors.TOUS['ruine'](1)` |
+| 36 | maquette du marché : l'étal ouvert | vu, pas validé | `marche.stand('plaines')` |
+| 37 | maquette du marché : l'étal fermé | vu, pas validé | `marche.stand('plaines', 'ferme')` |
+| 38 | maquette du marché : la place à prendre | vu, pas validé | `marche.stand('plaines', 'libre')` |
+| 39 | maquette du marché : l'étal de la guilde, en dur | vu, pas validé | `marche.comptoir()` |
+| 40 | maquette du marché : le tapis du voyageur | vu, pas validé | `marche.natte()` |
+| 41 | maquette du marché : le mât et sa bannière | vu, pas validé | `marche.mat()` |
+| 42 | maquette du marché : les caisses | vu, pas validé | `marche.tas(0)` |
+| 43 | maquette du marché : les sacs | vu, pas validé | `marche.tas(1)` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`
@@ -239,7 +244,7 @@
 | 25 | le vaisselier | vu, pas validé | `meubles.rends(meubles.vaisselier(0, 0), (170, 130, 85, 105))` |
 | 26 | le poêle | vu, pas validé | `meubles.rends(meubles.poele(0, 0), (170, 130, 85, 105))` |
 | 27 | l'alambic | vu, pas validé | `meubles.rends(meubles.alambic(0, 0), (170, 130, 85, 105))` |
-| 28 | le lit | vu, pas validé | `meubles.rends(meubles.lit(0, 0, facades.PAYS['plaines']['tissu']), (170, 130, 85, 105))` |
+| 28 | le lit | validé | `meubles.rends(meubles.lit(0, 0, facades.PAYS['plaines']['tissu']), (170, 130, 85, 105))` |
 | 29 | l'étagère | vu, pas validé | `meubles.rends(meubles.etagere(-18, 18, -8, 14), (170, 130, 85, 105))` |
 
 ## Bannières et emblèmes (la moitié dessinée, le reflet rendu, puis la lumière)
@@ -277,7 +282,12 @@
 | quoi | ce qu'il en a dit | où ça en est |
 |---|---|---|
 | l'enclos des moutons ; un poulailler, des poules ordinaires | « pas ouf, ça servirait à quoi ? », « pas de poule classique dans le royaume (je veux pas que le joueur soit confus) » | les moutons sont libres ; une seule poule, la dorée, sur son nid |
-| un coffre pour tous les trésors cachés | « ce serait mieux d'avoir autre chose », « différents types » | des cachettes (`dehors.tresor`), à choisir |
+| un coffre pour tous les trésors cachés | « ce serait mieux d'avoir autre chose », « différents types » | des objets faits de main d'homme (`tresors.py`), à choisir |
+| les trésors : la souche, la jarre, la dalle, le sac dans le buisson, le tas de pierres | « super moches », « la barrique j'aime bien l'idée, le reste pas fan » | `tresors.py` |
+| la paillasse de paille | « les couchettes sont vraiment moches », « les lits sont jolis » | un lit bas de rondins, couverture tissée (`dehors.couchette`) |
+| la tombe avec sa terre, son tertre | « la terre ça me dérange » | la croix calée de pierres, la stèle gravée (`dehors.tombe`) |
+| le feu de camp, le rond de pierres | « évite le feu », « les foyers pas ouf » | la vasque de braises, la même partout (`copies.feu`) |
+| le petit coffre sur l'étal | « pas ouf » | la balance et un livre de comptes (`marche.py`) |
 | un deuxième potager pareil quand la maison grandit ; des poules dans une cour | « pas trop fan des champs qui deviennent deux champs », « pas de poule » | la cour de travail (`cours.py`) |
 | pour la guilde : une balance, un loup, du noir | « trop complexe », « je préfère pas prendre un prédateur de poule », « trop différent des autres royaumes » | une bête qui ne mange pas les poules, une tête d'or (`emblemes.py`) |
 | le mur gris noble avec l'escalier rustique | « ça va pas avec le mur » | deux murs, deux escaliers (`plan.NOBLES`) |

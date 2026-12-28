@@ -12,7 +12,7 @@ from arbres import gam, N
 import volumes as V, rochers as R_, sols as SO, arbres as A, cueillette as CU
 from facades import MOELLON, TAILLE, LAUZE
 from masse import dallage, rangs_, lisse
-import pave as PV, falaises as FA, copies as K_, rives as RI, lac as LC, arbre_roche as AR, antre as AN, carriere as CR, marecage as MG, marais as MA, cachettes as CH, seve as SV, ponceaux as PC, bourg as BG, guet as GU, champs as CP
+import pave as PV, falaises as FA, copies as K_, rives as RI, lac as LC, arbre_roche as AR, antre as AN, carriere as CR, marecage as MG, marais as MA, cachettes as CH, seve as SV, ponceaux as PC, bourg as BG, guet as GU, champs as CP, moulin_pont as MP
 sys.argv = _v
 U = 160
 # À la vraie taille, une paroi est deux fois moins haute que sur le plan (qui la grossit pour qu'on la lise). Les routes ont la largeur du plan : un marchand et deux gardes de front sur un chemin, deux convois qui se croisent sur une route (l'utilisateur, 27/12).
@@ -222,7 +222,7 @@ class Coin(Lieu):
         for x, y, mat, H_ in s.pieds:      # au pied d'une paroi : ce qui en est tombé
             h_ = PV.tire((x+s.gx)//23, 5); y += 9
             if mat != 'taille' and h_ < .13 and at(ok, x, y+10) and at(ok, x-20, y+10) and at(ok, x+20, y+10) and H_ > 26: l = (36, 46, 58, 70)[int(h_*30.7)]; q = amas(l, int(l*.36), int(h_*9999) % 9, 'sable' if mat == 'sable' else 'roche', 0 if mat == 'sable' else .08); s.image(q[0], round(x), round(y), *q[1:])
-        s.pied_roc = np.zeros((h, w), bool); ok &= ~PL.elargi(BG.poser(s, ok, at), 6); s.antres(ok, at); s.carriere(); s.marecage(ok, at); CP.pousse(s, ok, at); s.cachettes(ok, at); s.guets(ok, at); s.nes_au_pied(ok, at); [s.rocher_(amas(l, int(l*.55), l % 9, 'roche', .2), *s.P(x, y), l) for x, y, l in PL.EBOULIS if -200 < s.P(x, y)[0] < w+200 and -200 < s.P(x, y)[1] < h+200]
+        s.pied_roc = np.zeros((h, w), bool); ok &= ~PL.elargi(BG.poser(s, ok, at), 6); MP.poser(s); s.antres(ok, at); s.carriere(); s.marecage(ok, at); CP.pousse(s, ok, at); s.cachettes(ok, at); s.guets(ok, at); s.nes_au_pied(ok, at); [s.rocher_(amas(l, int(l*.55), l % 9, 'roche', .2), *s.P(x, y), l) for x, y, l in PL.EBOULIS if -200 < s.P(x, y)[0] < w+200 and -200 < s.P(x, y)[1] < h+200]
         for x, y, sens, H_ in getattr(s, 'flancs', []):      # au pied d'un profil, de loin en loin, quelques rochers tombés
             h_ = PV.tire((x+s.gx)//29+(y+s.gy)//131*7, 5); l = (40, 52, 64)[int(h_*40) % 3]; x += sens*(l//2-6)
             if H_ > 40 and h_ < .34 and all(at(ok, x+a, y+b) for a in (-l//2-(4 if sens < 0 else -8), 0, l//2+(4 if sens > 0 else -8)) for b in (-l//2, -8, 10)): s.rocher_(amas(l, int(l*.5), int(h_*9999) % 9, 'roche', .2), x, y, l)

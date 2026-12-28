@@ -14,6 +14,7 @@ ALLURES = {'le pont du rocher': dict(m=MOELLON, monte=26, arches=3, garde='crene
            'le pont de la reine': dict(m=TAILLE, monte=22, arches=1, garde='balustre', borne='boule', pays='montagnes'),
            'le pont du roi': dict(m=TAILLE, monte=22, arches=1, garde='chaines', borne='vasque', pays='montagnes'),
            'le pont du port': dict(m=PIERRE, monte=24, arches=3, garde='cordes', borne='mat', pays='port', bois=1),
+           **{f'le moulin-pont {i}': dict(m=MOELLON, monte=6, arches=0, garde='bois', borne='lanterne', pays='plaines', bois=1) for i in (1, 2, 3)},      # bas et plat : le moulin s'appuie dessus (`moulin_pont.py`)
            'le pont-levis': dict(m=CHENE, monte=3, arches=0, garde='', borne='', pays='plaines', bois=2),
            'le petit pont caché des bandits': dict(m=FONCE, monte=2, arches=0, garde='', borne='', pays='hors', bois=2),
            'le pont de corde': dict(m=CHENE, monte=-12, arches=0, garde='cordes', borne='poteau', pays='hors', bois=2)}

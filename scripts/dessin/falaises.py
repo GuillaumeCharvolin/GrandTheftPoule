@@ -23,6 +23,7 @@ def cadre(s, p, h):
 def parois(s):
     C = s.C; s.face, s.maconne, s.pieds = (np.zeros((s.h, s.w), bool) for _ in range(3)); s.pieds = []; s.ombres(); s.chutes_ = np.zeros((s.h, s.w), bool); trou = np.zeros((s.h, s.w), bool)
     for q in s.pas_ici(): x0, y0, x1, y1, k = q['rect']; trou[max(0, int(y0)):max(0, int(y1)), max(0, int(x0)):max(0, int(x1))] = True
+    import rives as RI; RI.herbe_du_haut(s, np.s_[0:s.h, 0:s.w], (C.niv >= 1) & C.terre)      # d'un coup pour toute la vue : deux plateaux voisins à la même hauteur ont la même herbe
     for nom, n, h, mat, mer, p in PL.ETAGES:
         y0, y1, x0, x1 = cadre(s, p, h)
         if y1-y0 < 4 or x1-x0 < 4: continue
@@ -34,7 +35,7 @@ def parois(s):
         v = Vue(s.gx+x0, s.gy+y0, x1-x0, y1-y0); X = C.X[y0, x0:x1]
         if mat in ('roche', 'terre'):      # la falaise acceptée (`rives.py`)
             import rives as RI; L = round(abs(h)*U/8)*8; e_ = (C.lac | C.riv | C.filet & ~C.mare)[f]; H_ = haut & ~e_; d_ = colonne(haut & e_); ch = (d_ > 0) & (d_ <= L) & ~haut & e_; ch &= cale(ch, 0, 9) | cale(ch, 0, -9); s.chutes_[f] |= ch      # l'eau qui passe le bord : une cascade, aussi haute que la falaise
-            F = RI.bord(s, f, v, H_ | C.mont[f] & haut, bas | (e_ & ~haut), L, trou[f] | ch | C.quai[f] | C.mont[f] & ~haut | s.tab[f], clair=n > 0 and h > 0); s.face[f] |= F; continue
+            F = RI.bord(s, f, v, H_ | C.mont[f] & haut, bas | (e_ & ~haut), L, trou[f] | ch | C.quai[f] | C.mont[f] & ~haut | s.tab[f]); s.face[f] |= F; continue
         hx = abs(h)*U*PL.fondu(nom, X)*(1+(0 if mat == 'taille' else .2)*(PL.bruit(X[None, :], X[None, :]*0+n, .9, 62)[0]-.5)); hx = np.broadcast_to(hx, (x1-x0,)).copy()
         for q in s.pas_ici():
             a, _, b, _, k = q['rect']; i = np.arange(x0, x1); w = np.clip(1-np.maximum(np.maximum(a-i, i-b), 0)/90, 0, 1); hx = hx*(1-w)+w*q['h']*U*(nom in q['sur'])+w*hx*(nom not in q['sur'])

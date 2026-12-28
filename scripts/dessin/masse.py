@@ -87,7 +87,7 @@ def dallage(M, ID, TN, alea=(.14, .9), filet=True, joint=0):
     I = np.full(M.shape, -1, np.int64); u, inv = np.unique(np.asarray(ID)[M].astype(np.int64), return_inverse=True); I[M] = inv; I, ton, J, Fi = assemble(I, M.astype(int), np.where(M, TN, 0.)*1., len(u)); return np.where(M, nuance(np.maximum(I, 0), ton, J, Fi, alea, filet, joint), 0) if len(u) else np.zeros(M.shape, int)
 # ─── les matières ───
 def ton(P, t): return arr(P)[np.clip(t, 0, len(P)-1).astype(int)].astype(float)
-def sur_(A, q): a = np.floor(q['gy']).astype(int); b = np.minimum(a+1, A.shape[0]-1); f = q['gy']-a; return A[a, q['x']]*(1-f)+A[b, q['x']]*f
+def sur_(A, q): h_, w_ = A.shape[0]-1, A.shape[1]-1; a = np.clip(np.floor(q['gy']).astype(int), 0, h_); b = np.minimum(a+1, h_); f = q['gy']-np.floor(q['gy']); x = np.clip(q['x'], 0, w_); return A[a, x]*(1-f)+A[b, x]*f
 def rangs_(u, v, h, l, g):
     """à quelle pierre on est : des rangs de h, des pierres de l à peu près, une sur trois coupée en deux"""
     k = np.floor(v/h).astype(int); a = u+(k % 2)*l/2+H_[k % 97, (g+1) % 97]*l*.5; i = np.floor(a/l).astype(int); f = a-i*l; coupe = H_[(k*3+g) % 97, i % 97] < .34; return (k+900)*20000+(i+5000)*2+(coupe & (f > l*.5))

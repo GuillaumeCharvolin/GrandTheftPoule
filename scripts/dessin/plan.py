@@ -452,13 +452,14 @@ class Champ:
         for p in FALAISES: s.marche |= s.trait(p, .26)
         pas = ~elargi(s.toutes|s.place, max(1, round(.12*s.e))) & ~s.eau & s.terre; s.haie &= pas; s.marche &= pas; s.barre = s.mont|s.roc|s.ronce|s.haie|s.marche|s.mare|s.paroi|s.trace
 # ================================================================== les embuscades : deux guets, deux cachettes, un sentier
-def pister(cout, x0, y0, a, e=5):
+def pister(cout, x0, y0, a, e=5, but=None):
     """les chemins les plus faciles depuis a (Dijkstra sur la grille des coûts) : rend une fonction z -> (chemin, prix)"""
     h, w = cout.shape; k = lambda q: (min(h-1, max(0, round((q[1]-y0)*e))), min(w-1, max(0, round((q[0]-x0)*e)))); A = k(a); L = cout.tolist(); D = {A: 0.}; de = {}; tas = [(0., A)]; fait = set()
     while tas:
         c, n = heapq.heappop(tas)
         if n in fait: continue
         fait.add(n)
+        if but and n == k(but): break      # une courte distance : on s'arrête dès qu'on y est
         for di, dj, l in ((0, 1, 1), (1, 0, 1), (0, -1, 1), (-1, 0, 1), (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)):
             i, j = n[0]+di, n[1]+dj
             if not (0 <= i < h and 0 <= j < w) or L[i][j] > 1e6: continue
@@ -477,9 +478,9 @@ def postes():
         e = 5; C = Champ(x0, y0, x1, y1, e); dur = elargi(~C.terre|C.lac|C.riv|C.mare, 2)|elargi(C.place, 2)
         for q in B: a, b_, c, d = emprise(q, .5); dur |= (C.X >= a) & (C.X <= c) & (C.Y >= b_) & (C.Y <= d)
         for _, p, _, _ in MURS: dur |= C.trait(p, .7, False)
-        dur |= elargi(C.paroi, 1); saut = np.zeros_like(dur); saut[1:] |= C.niv[1:] != C.niv[:-1]; saut[:, 1:] |= C.niv[:, 1:] != C.niv[:, :-1]; dur |= elargi(saut, 1); route = C.route[2]|C.route[3]; cout = 1+C.n1*1.6+C.n2*.8; cout[C.trace] += 30; cout[C.mont] += 1.4; cout[C.filet] += 3; cout[C.haie|C.marche] += 6; cout[elargi(route, 4)] += 2.5; vieux = C.route[1].copy(); cout[vieux] = .5; cout[route] = 40; cout[dur & ~vieux & ~route] = 1e9
+        dur |= elargi(C.paroi, 1); saut = np.zeros_like(dur); saut[1:] |= C.niv[1:] != C.niv[:-1]; saut[:, 1:] |= C.niv[:, 1:] != C.niv[:, :-1]; dur |= elargi(saut, 1); route = C.route[2]|C.route[3]; cout = 1+C.n1*1.6+C.n2*.8; cout[C.trace] += 30; cout[C.mont] += 1.4; cout[C.filet] += 3; cout[C.haie|C.marche] += 6; cout[elargi(route, 4)] += 2.5; vieux = C.route[1].copy(); cout[vieux] = .5; cout[route] = 40; cout[dur & ~vieux & ~route] = 1e9; cher = np.zeros_like(dur)
         def aller(z, quoi, vers=None):
-            p, prix = (vers or pister(cout, x0, y0, feu))(z)
+            p, prix = (vers or pister(cout, x0, y0, feu, but=z))(z)
             if p is None: print('on ne peut pas y aller :', bande, quoi); return
             neuf, bouts, dernier = [], [], None
             for i, j in p:
@@ -492,10 +493,17 @@ def postes():
             for q in bouts:
                 if len(q) > 2: k = max(1, round((len(q)-1)/6)); pts = [u(q[round(m*(len(q)-1)/k)]) for m in range(k+1)]; R.append((1, f'piste de {bande}', pts))
             for i, j in p:
-                if not route[i, j]: cout[i, j] = .4; vieux[i, j] = True
+                if not route[i, j]:
+                    cout[i, j] = .3; vieux[i, j] = True
+                    for di in range(-4, 5):      # longer une piste à deux pas coûte cher : on la prend, elles ne courent plus côte à côte
+                        for dj in range(-4, 5):
+                            a_, b2 = i+di, j+dj
+                            if 0 <= a_ < cout.shape[0] and 0 <= b2 < cout.shape[1] and not vieux[a_, b2] and not route[a_, b2] and cout[a_, b2] < 1e6 and not cher[a_, b2]: cher[a_, b2] = True; cout[a_, b2] += 2.2
                 else: cout[i, j] = 8
             tr = [bool(route[q]) for q in p]; PISTES.append((bande, quoi, [u(q) for q in p], sum(b_ and not a for a, b_ in zip(tr, tr[1:]))))
-        for nat, n, x, y in guets: aller((x, y), n)
+        for nat, n, x, y in guets:      # on monte au rocher par devant : la piste en fait le tour
+            if nat == 'roche': cout[(abs(C.X-x) < .6) & (C.Y > y-.7) & (C.Y < y+.12) & ~vieux] += 60
+            aller((x, y+(.35 if nat == 'roche' else .1)), n)
         for r_ in (rue, det):
             for nom_, x, y, nat in EMB:
                 if nom_ != r_: continue
@@ -505,7 +513,7 @@ def postes():
                 vers = pister(cout, x0, y0, feu); choix = [(vers(pt(i, c*(larg+f)))[1]+20*n_, c, ec_, f) for n_, (ec_, f) in enumerate(((10, 1.5), (7, 1.5), (10, 1.1), (7, 1.1))) for c in (1, -1) if all(bon(pt(i+k, c*(larg+q))) for k, q in ((-ec_, .8), (ec_, .8), (0, f)))]
                 if not choix or min(choix)[0] > 1e8: print('embuscade sans place :', nom_, x, y); continue
                 _, c, ec_, f = min(choix); ici = pt(i, c*(larg+f)); aller(ici, f'embuscade {x},{y}', vers)
-                for k in (-ec_, ec_): q = pt(i+k, c*(larg+.8)); POSTES.append(('cachette', round(q[0], 2), round(q[1], 2), nat)); R.append((1, f'piste de {bande}', [(round(ici[0], 2), round(ici[1], 2)), POSTES[-1][1:3]]))
+                for k in (-ec_, ec_): q = pt(i+k, c*(larg+.8)); POSTES.append(('cachette', round(q[0], 2), round(q[1], 2), nat)); aller(q, f'embuscade {x},{y}', pister(cout, x0, y0, ici, but=q))
         TOURS.extend([('b_'+nat, n, x, y) for nat, n, x, y in guets])
 # ================================================================== les places de récolte
 def semis(polys, ecart, C, interdit, g=5):
@@ -618,7 +626,7 @@ def controle():
         for (a, b_), (_, n, x, y) in zip(fourches, guets): math.hypot(a-x, b_-y) > 6.5 and E.append(f'{n} : trop loin de la fourche')
     for bande, quoi, _, k in PISTES:
         det = any(quoi == f'embuscade {x},{y}' and n[:2] == 'dé' and n != 'détour sud' for n, x, y, _ in EMB); k > det and E.append(f'{bande} : {k} traversée(s) de route pour aller à {quoi}')
-    len(PISTES) == 18 and len(POSTES) == 24 or E.append(f'embuscades : {len(PISTES)} pistes, {len(POSTES)} cachettes')
+    len(PISTES) == 42 and len(POSTES) == 24 or E.append(f'embuscades : {len(PISTES)} pistes, {len(POSTES)} cachettes')
     for nom, x, y, _ in POSTES+[('le guet', x, y, 0) for s_, _, x, y in TOURS if s_[:2] == 'b_']: at(va, x, y) or perdus.setdefault(nom, []).append((round(x, 1), round(y, 1)))
     for a in B: x, y = porte(a); a['sorte'] != 'navire' and not any(at(va, x+dx, y+dy) for dx in (-.3, 0, .3) for dy in (0, .4)) and perdus.setdefault('porte', []).append(a['nom'])
     for k, v in perdus.items(): E.append(f'{k} : on ne peut pas y aller à pied : {v[:6]}')

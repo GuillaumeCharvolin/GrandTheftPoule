@@ -12,7 +12,7 @@ from arbres import gam, N
 import volumes as V, rochers as R_, sols as SO, arbres as A, cueillette as CU
 from facades import MOELLON, TAILLE, LAUZE
 from masse import dallage, rangs_, lisse
-import pave as PV, falaises as FA, copies as K_, rives as RI, lac as LC, arbre_roche as AR, antre as AN, carriere as CR, marecage as MG, marais as MA, cachettes as CH, seve as SV, ponceaux as PC, bourg as BG
+import pave as PV, falaises as FA, copies as K_, rives as RI, lac as LC, arbre_roche as AR, antre as AN, carriere as CR, marecage as MG, marais as MA, cachettes as CH, seve as SV, ponceaux as PC, bourg as BG, guet as GU
 sys.argv = _v
 U = 160
 # À la vraie taille, une paroi est deux fois moins haute que sur le plan (qui la grossit pour qu'on la lise). Les routes ont la largeur du plan : un marchand et deux gardes de front sur un chemin, deux convois qui se croisent sur une route (l'utilisateur, 27/12).
@@ -222,7 +222,7 @@ class Coin(Lieu):
         for x, y, mat, H_ in s.pieds:      # au pied d'une paroi : ce qui en est tombé
             h_ = PV.tire((x+s.gx)//23, 5); y += 9
             if mat != 'taille' and h_ < .13 and at(ok, x, y+10) and at(ok, x-20, y+10) and at(ok, x+20, y+10) and H_ > 26: l = (36, 46, 58, 70)[int(h_*30.7)]; q = amas(l, int(l*.36), int(h_*9999) % 9, 'sable' if mat == 'sable' else 'roche', 0 if mat == 'sable' else .08); s.image(q[0], round(x), round(y), *q[1:])
-        s.pied_roc = np.zeros((h, w), bool); ok &= ~PL.elargi(BG.poser(s, ok, at), 6); s.antres(ok, at); s.carriere(); s.marecage(ok, at); s.cachettes(ok, at); s.nes_au_pied(ok, at); [s.rocher_(amas(l, int(l*.55), l % 9, 'roche', .2), *s.P(x, y), l) for x, y, l in PL.EBOULIS if -200 < s.P(x, y)[0] < w+200 and -200 < s.P(x, y)[1] < h+200]
+        s.pied_roc = np.zeros((h, w), bool); ok &= ~PL.elargi(BG.poser(s, ok, at), 6); s.antres(ok, at); s.carriere(); s.marecage(ok, at); s.cachettes(ok, at); s.guets(ok, at); s.nes_au_pied(ok, at); [s.rocher_(amas(l, int(l*.55), l % 9, 'roche', .2), *s.P(x, y), l) for x, y, l in PL.EBOULIS if -200 < s.P(x, y)[0] < w+200 and -200 < s.P(x, y)[1] < h+200]
         for x, y, sens, H_ in getattr(s, 'flancs', []):      # au pied d'un profil, de loin en loin, quelques rochers tombés
             h_ = PV.tire((x+s.gx)//29+(y+s.gy)//131*7, 5); l = (40, 52, 64)[int(h_*40) % 3]; x += sens*(l//2-6)
             if H_ > 40 and h_ < .34 and all(at(ok, x+a, y+b) for a in (-l//2-(4 if sens < 0 else -8), 0, l//2+(4 if sens > 0 else -8)) for b in (-l//2, -8, 10)): s.rocher_(amas(l, int(l*.5), int(h_*9999) % 9, 'roche', .2), x, y, l)
@@ -299,6 +299,15 @@ class Coin(Lieu):
     def flaque(s, x, y, l, h):
         """un creux humide : une flaque plate, un bord de terre"""
         Y, X = np.mgrid[:s.h, :s.w]; e = ((X-x)/l)**2+((Y-y)/h)**2+.1*np.sin(X*.13+x)+.07*np.sin(X*.31); m = e < 1; s.im[(e < 1.22) & ~m & ~s.eau, :3] = (62, 56, 34); s.im[m, :3] = MG.EAU[2]; s.im[m & (np.sin(X*.21+Y*1.1)+np.sin(X*.07-Y*.8) > 1.1), :3] = MG.EAU[3]; s.im[m & (e > .84) & (Y < y), :3] = MG.EAU[1]
+    def guets(s, ok, at):
+        """les tours, les phares, les arbres et les rochers de guet (`guet.py`), là où le plan les met ; rien ne pousse devant"""
+        for k, (nat, nom, X, Y) in enumerate(PL.TOURS):
+            x, y = map(round, s.P(X, Y))
+            if not (-220 < x < s.w+220 and -60 < y < s.h+400): continue
+            l = {'geant': 150, 'guet': 50, 'phare': 56}.get(nat, 64); q = GU.piece(nat, (1 if Y < 26 else 0) if nat == 'guet' else 1+k % 2); s.pied_roc[max(0, y-70):max(0, y+(110 if nat == 'geant' else 40)), max(0, x-l):max(0, x+l)] = True
+            if nat in ('b_roche', 'guet'): s.rocher_(q, x, y, 110) if nat == 'b_roche' else s.image(q[0], x, y, *q[1:])
+            else: s.image(q[0], x, y, *q[1:])
+            if nat == 'phare': [s.rocher_(amas(l_, int(l_*.55), k+l_ % 7, 'roche', .1), x+dx, y+dy, l_) for dx, dy, l_ in ((-44, 2, 56), (46, -4, 50), (-6, -40, 60))]
     def cachettes(s, ok, at):
         """au bout des sentiers des bandits, de quoi se cacher, selon le lieu (`cachettes.py`) ; à l'étang un mur de roseaux, au pré un roncier"""
         for k, (_, X, Y, nat) in enumerate(PL.POSTES):
@@ -325,7 +334,7 @@ class Coin(Lieu):
         for r, x, y in s.semis(27, 62, .45):
             g = r.randint(0, 40); X, Y = round(x), round(y)
             if not at(libre, x, y) or at(pris, x, y) or not at(m, x, y+6): continue
-            Y_, X_ = min(Y, h-1), min(X, w-1); n = PL.bruit(np.array([C.X[Y_, X_]]), np.array([C.Y[Y_, X_]]), .75, 63)[0]
+            Y_, X_ = min(Y, s.h-1), min(X, s.w-1); n = PL.bruit(np.array([C.X[Y_, X_]]), np.array([C.Y[Y_, X_]]), .75, 63)[0]
             if n > .6: s.mets(Y, lambda I, X=X, Y=Y, g=g: MG.bruyere(I, X, Y, g))
             elif at(PL.elargi(s.eau, 30), x, y) and r.random() < .5 or r.random() < .05: s.mets(Y, lambda I, X=X, Y=Y, g=g: MG.iris(I, X, Y, g))
     def nes_au_pied(s, ok, at):

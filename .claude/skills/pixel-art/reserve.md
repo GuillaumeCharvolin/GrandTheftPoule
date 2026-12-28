@@ -153,19 +153,34 @@
 | 8 | la vasque de braises | validé | `copies.feu()` |
 | 9 | la pierre fendue, sa masse et ses coins | validé | `chantier_carriere.PIECES['fendue'](0)[0]` |
 | 10 | les blocs taillés | pas validé, textures à revoir | `chantier_carriere.PIECES['blocs'](1)[0]` |
-| 11 | le puits | pas validé, textures à revoir | `village.BATIMENTS['puits'](2, 'plaines')` |
-| 12 | le réverbère | pas validé, textures à revoir | `village.BATIMENTS['reverbere'](2, 'plaines')` |
-| 13 | le brasero | pas validé, textures à revoir | `village.BATIMENTS['brasero'](2, 'plaines')` |
-| 14 | l'étal | pas validé, textures à revoir | `village.BATIMENTS['etal'](1, 'plaines')` |
-| 15 | l'étal du port | pas validé, textures à revoir | `village.BATIMENTS['etal'](1, 'port')` |
-| 16 | l'enclos | pas validé, textures à revoir | `village.BATIMENTS['enclos'](1, 'montagnes')` |
-| 17 | l'épave | pas validé, textures à revoir | `village.BATIMENTS['epave'](1, 'port')` |
-| 18 | le chantier | pas validé, textures à revoir | `village.BATIMENTS['chantier'](2, 'plaines')` |
-| 19 | le buisson | pas validé, textures à revoir | `village.BATIMENTS['buisson'](1, 'hors')` |
-| 20 | la tombe | pas validé, textures à revoir | `village.BATIMENTS['tombe'](1, 'plaines')` |
-| 21 | le butin caché | pas validé, textures à revoir | `village.BATIMENTS['butin'](1, 'hors')` |
-| 22 | le panneau | pas validé, textures à revoir | `village.BATIMENTS['panneau'](1, 'plaines')` |
-| 23 | l'abri | pas validé, textures à revoir | `village.BATIMENTS['abri'](1, 'hors')` |
+| 11 | le poteau | validé | `copies.poteau(48, 13)` |
+| 12 | la clôture | validé | `copies.cloture(3)` |
+| 13 | le buisson | validé | `village.BATIMENTS['buisson'](1, 'hors')` |
+| 14 | le panneau | validé | `village.BATIMENTS['panneau'](1, 'plaines')` |
+| 15 | le puits | vu, pas validé | `village.BATIMENTS['puits'](2, 'plaines')` |
+| 16 | le réverbère | vu, pas validé | `village.BATIMENTS['reverbere'](2, 'plaines')` |
+| 17 | le brasero | vu, pas validé | `village.BATIMENTS['brasero'](2, 'plaines')` |
+| 18 | l'étal des plaines | vu, pas validé | `village.BATIMENTS['etal'](1, 'plaines')` |
+| 19 | l'étal du port | vu, pas validé | `village.BATIMENTS['etal'](1, 'port')` |
+| 20 | l'étal des montagnes | vu, pas validé | `village.BATIMENTS['etal'](1, 'montagnes')` |
+| 21 | l'étal de la guilde | vu, pas validé | `village.BATIMENTS['etal'](1, 'hors')` |
+| 22 | l'épave | vu, pas validé | `village.BATIMENTS['epave'](1, 'port')` |
+| 23 | le chantier (son tonneau et ses planches : validés) | vu, pas validé | `village.BATIMENTS['chantier'](2, 'plaines')` |
+| 24 | la tombe | vu, pas validé | `village.BATIMENTS['tombe'](1, 'plaines')` |
+| 25 | l'abri (son toit : validé) | vu, pas validé | `village.BATIMENTS['abri'](1, 'hors')` |
+| 26 | la couchette | vu, pas validé | `dehors.couchette()` |
+| 27 | un trésor : souche | vu, pas validé | `dehors.tresor(0, 'souche')` |
+| 28 | un trésor : souche, ouvert | vu, pas validé | `dehors.tresor(1, 'souche')` |
+| 29 | un trésor : jarre | vu, pas validé | `dehors.tresor(0, 'jarre')` |
+| 30 | un trésor : jarre, ouvert | vu, pas validé | `dehors.tresor(1, 'jarre')` |
+| 31 | un trésor : dalle | vu, pas validé | `dehors.tresor(0, 'dalle')` |
+| 32 | un trésor : dalle, ouvert | vu, pas validé | `dehors.tresor(1, 'dalle')` |
+| 33 | un trésor : barrique | vu, pas validé | `dehors.tresor(0, 'barrique')` |
+| 34 | un trésor : barrique, ouvert | vu, pas validé | `dehors.tresor(1, 'barrique')` |
+| 35 | un trésor : buisson | vu, pas validé | `dehors.tresor(0, 'buisson')` |
+| 36 | un trésor : buisson, ouvert | vu, pas validé | `dehors.tresor(1, 'buisson')` |
+| 37 | un trésor : cairn | vu, pas validé | `dehors.tresor(0, 'cairn')` |
+| 38 | un trésor : cairn, ouvert | vu, pas validé | `dehors.tresor(1, 'cairn')` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`
@@ -225,8 +240,7 @@
 | 26 | le poêle | vu, pas validé | `meubles.rends(meubles.poele(0, 0), (170, 130, 85, 105))` |
 | 27 | l'alambic | vu, pas validé | `meubles.rends(meubles.alambic(0, 0), (170, 130, 85, 105))` |
 | 28 | le lit | vu, pas validé | `meubles.rends(meubles.lit(0, 0, facades.PAYS['plaines']['tissu']), (170, 130, 85, 105))` |
-| 29 | la paillasse | vu, pas validé | `meubles.rends(meubles.paillasse(0, 0), (170, 130, 85, 105))` |
-| 30 | l'étagère | vu, pas validé | `meubles.rends(meubles.etagere(-18, 18, -8, 14), (170, 130, 85, 105))` |
+| 29 | l'étagère | vu, pas validé | `meubles.rends(meubles.etagere(-18, 18, -8, 14), (170, 130, 85, 105))` |
 
 ## Bannières et emblèmes (la moitié dessinée, le reflet rendu, puis la lumière)
 `art/reserve/emblemes.png`
@@ -262,6 +276,8 @@
 ## À ne pas reprendre
 | quoi | ce qu'il en a dit | où ça en est |
 |---|---|---|
+| l'enclos des moutons ; un poulailler, des poules ordinaires | « pas ouf, ça servirait à quoi ? », « pas de poule classique dans le royaume (je veux pas que le joueur soit confus) » | les moutons sont libres ; une seule poule, la dorée, sur son nid |
+| un coffre pour tous les trésors cachés | « ce serait mieux d'avoir autre chose », « différents types » | des cachettes (`dehors.tresor`), à choisir |
 | un deuxième potager pareil quand la maison grandit ; des poules dans une cour | « pas trop fan des champs qui deviennent deux champs », « pas de poule » | la cour de travail (`cours.py`) |
 | pour la guilde : une balance, un loup, du noir | « trop complexe », « je préfère pas prendre un prédateur de poule », « trop différent des autres royaumes » | une bête qui ne mange pas les poules, une tête d'or (`emblemes.py`) |
 | le mur gris noble avec l'escalier rustique | « ça va pas avec le mur » | deux murs, deux escaliers (`plan.NOBLES`) |
@@ -294,7 +310,7 @@
 | une porte penchée sur l'angle d'une tour | « une porte classique », de face, en haut (28/12) | `porte34.Porte.de_face` |
 | le palier carré en haut d'un escalier, contre un mur vu de côté | « tu pourrais couper la plateforme » (28/12) | `fort.longe(…, bout=True)` |
 | la chèvre à trois perches de la carrière, les blocs taillés unis | « trop simple », « pas assez de texture » (28/12) | `grue.py`, `chantier_carriere.pierre` |
-| un chapeau posé sur un poteau de bois, quel qu’il soit | « la couleur est pas ouf », puis « non pas fan des poteaux » (28/12) | les idées de `poteaux.py`, à choisir |
+| un chapeau posé sur un poteau de bois, quel qu’il soit | « la couleur est pas ouf », puis « non pas fan des poteaux » (28/12) | `copies.poteau` : équarri, la tête taillée dans le même bois, une entaille claire |
 | la même pierre verte pour toutes les murailles ; un champ fauché tout nu | « faudrai une couleurs des murailles » par royaume, « un peu moche » (28/12) | `briques.MURS`, `champs.jachere` |
 | un sentier qui arrive droit sur une route, des pierres coupées à son bord | « les transitions des chemin en sentier est pas ouf » (28/12) | il s'évase (`monde.routes`) |
 | le torchis beige taché ; des fenêtres posées sans regarder les poteaux | « la texture beige pas ouf », « un peu chelou au niveau des fenêtres » (28/12) | la matière `crepi`, `moulin_pont.py` |

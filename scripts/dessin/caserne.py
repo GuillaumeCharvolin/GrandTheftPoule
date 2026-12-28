@@ -5,7 +5,7 @@ import functools, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from salle import *
 from volumes import ROUGE, BLEU, VIOLET, CYAN, BRIQUE
-import gestes as G, navire as V, taverne as TA
+import dehors as DH, gestes as G, navire as V, taverne as TA
 H_ = 352
 PAYS = {'plaines': dict(tissu=VERT, accent=OR, capitaine='aymeric_hautepierre', lits=('hugo_ferrand', None, 'agnes_rudebrise', None, 'thibaut_lagrille', 'mahaut_tournevent', 'gautier_roussel', None, None, 'martin_courtepaille'), table=('roland_grosbras', 'josselin_piedferme', 'helene_lafronde'), pris=('ida_roide', 'benoit_tanche')),
         'montagnes': dict(tissu=ROUGE, accent=BLEU, capitaine='brunehaut_poingdacier', lits=('odo_tranchemont', 'raimbaut_gardebois', None, 'ida_roide', None, None, 'clotilde_hallebarde', 'foulque_machefer', 'garnier_creneau', None), table=('jordane_herse', 'lothaire_rempart', 'ogier_petitcasque'), pris=('frida_rocaille', 'agnes_rudebrise')),
@@ -30,7 +30,7 @@ def piece(stade=2, pays='plaines'):
     if not mer: S.pose(0, M.fenetre((a+b)//2+34, FOND, 27, 22, 20, stade=3))
     # la cellule commune : dallée, un banc contre le mur, deux paillasses, sa grille et sa porte
     if stade < 3 or mer: S.dalles(a+1, b, FOND+4*mer, c)
-    S.pose(90+6*mer, R(M.banc(a+22, a+82, 90+6*mer))); [S.pose(150+4*mer, M.paillasse(u, 150+4*mer)) for u in (b-16-6*mer, b-46-6*mer)]
+    S.pose(90+6*mer, R(M.banc(a+22, a+82, 90+6*mer))); [DH.pose_en(S, DH.couchette('grise', 32), u, 150+4*mer) for u in (b-20-6*mer, b-55-6*mer)]
     S.pose(FOND+6, []); [S.pose(z, M.barreaux_cote(q, y0, z)) for q in ((a,) if not mer else (a, b)) for y0, z in ((FOND+4+4*mer+0*(q == b), 120), (120, 164), (164, c-2))]; S.pose(c, M.barreaux(a, b, c, porte=(a+26, a+54)))
     # la table de ceux qui ne dorment pas ; l'armurerie à gauche ; le capitaine, les saisies
     for u, v in D['tables']: S.tablee(u, v, stade)

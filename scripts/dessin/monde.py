@@ -231,7 +231,7 @@ class Coin(Lieu):
         for nom, k, X, Y, ux, uy, long, hw in s.lesponts:
             if k == 't': import pontlevis as LE; LE.pose(s, X, Y); continue
             m = s.masse(X-abs(ux)*long/2-abs(uy)*hw-90, Y-abs(uy)*long/2-abs(ux)*hw-190, X+abs(ux)*long/2+abs(uy)*hw+90, Y+abs(uy)*long/2+abs(ux)*hw+60)
-            if m.w > 9 and m.h > 9: [s.mets(b+7, lambda I, q=q, a=a, b=b, z=z: K_.pose(I, q, a, b-z)) for q, a, b, z in PO.pont(m, nom, X, Y, ux, uy, long, hw, s.eau)]; s.pose(m)
+            if m.w > 9 and m.h > 9: [s.mets(b+(p[0] if p else 7), lambda I, q=q, a=a, b=b, z=z: K_.pose(I, q, a, b-z)) for q, a, b, z, *p in PO.pont(m, nom, X, Y, ux, uy, long, hw, s.eau)]; s.pose(m)
     # ─── ce qui pousse ───
     def libre(s):
         """ce qui est pris : les routes, l'eau, les murs, les ponts, les bâtiments (leur place au plus grand stade)"""
@@ -250,7 +250,7 @@ class Coin(Lieu):
         for x, y, mat, H_ in s.pieds:      # au pied d'une paroi : ce qui en est tombé
             h_ = PV.tire((x+s.gx)//23, 5); y += 9
             if mat != 'taille' and h_ < .13 and at(ok, x, y+10) and at(ok, x-20, y+10) and at(ok, x+20, y+10) and H_ > 26: l = (36, 46, 58, 70)[int(h_*30.7)]; q = amas(l, int(l*.36), int(h_*9999) % 9, 'sable' if mat == 'sable' else 'roche', 0 if mat == 'sable' else .08); s.image(q[0], round(x), round(y), *q[1:])
-        s.pied_roc = np.zeros((h, w), bool); ok &= ~PL.elargi(BG.poser(s, ok, at), 6); MP.poser(s); s.antres(ok, at); s.carriere(); s.marecage(ok, at); CP.pousse(s, ok, at); s.cachettes(ok, at); s.guets(ok, at); s.nes_au_pied(ok, at); [s.image(q[0], *map(round, s.P(x, y)), *q[1:]) for x, y, g, s_ in PL.EBOULIS for q in [EC.dans(s, *s.P(x, y), s_, g)] if -200 < s.P(x, y)[0] < w+200 and -200 < s.P(x, y)[1] < h+200]; [s.image(q[0], *map(round, s.P(x, y)), *q[1:]) for x, y, k, g in PL.ECUEILS if -90 < s.P(x, y)[0] < w+90 and -20 < s.P(x, y)[1] < h+110 for q in (EC.dans(s, *s.P(x, y), k, g),)]
+        s.pied_roc = np.zeros((h, w), bool); ok &= ~PL.elargi(BG.poser(s, ok, at), 6); MP.poser(s); s.antres(ok, at); s.choses(); s.carriere(); s.marecage(ok, at); CP.pousse(s, ok, at); s.cachettes(ok, at); s.guets(ok, at); s.nes_au_pied(ok, at); [s.image(q[0], *map(round, s.P(x, y)), *q[1:]) for x, y, g, s_ in PL.EBOULIS for q in [EC.dans(s, *s.P(x, y), s_, g)] if -200 < s.P(x, y)[0] < w+200 and -200 < s.P(x, y)[1] < h+200]; [s.image(q[0], *map(round, s.P(x, y)), *q[1:]) for x, y, k, g in PL.ECUEILS if -90 < s.P(x, y)[0] < w+90 and -20 < s.P(x, y)[1] < h+110 for q in (EC.dans(s, *s.P(x, y), k, g),)]
         for x, y, sens, H_ in getattr(s, 'flancs', []):      # au pied d'un profil, de loin en loin, quelques rochers tombés
             h_ = PV.tire((x+s.gx)//29+(y+s.gy)//131*7, 5); l = (40, 52, 64)[int(h_*40) % 3]; x += sens*(l//2-6)
             if H_ > 40 and h_ < .34 and all(at(ok, x+a, y+b) for a in (-l//2-(4 if sens < 0 else -8), 0, l//2+(4 if sens > 0 else -8)) for b in (-l//2, -8, 10)): s.rocher_(amas(l, int(l*.5), int(h_*9999) % 9, 'roche', .2), x, y, l)
@@ -316,6 +316,14 @@ class Coin(Lieu):
             grand = (X, Y) == PL.ENERVE; l = 250 if grand else 160; s.creux_[max(0, y-60):max(0, y+(170 if grand else 110)), max(0, x-l//2-20):max(0, x+l//2+20)] = True; s.rocher_(AN.piece(i % 5, grand), x, y, l); s.pied_roc |= s.creux_
             for dx, dy, q in (((-196, -34, '5B'), (-160, 96, '5B'), (188, 70, '5B'), (206, -60, '5B'), (-226, 40, 84), (170, 128, 66), (246, 16, 78), (-104, 150, 48), (40, -150, '5B')) if grand else ()):
                 if at(ok, x+dx, y+dy): (s.image(arbre_(q), x+dx, y+dy, A.CX, A.SOL), s.arbres_.append((x+dx, y+dy))) if isinstance(q, str) else s.rocher_(amas(q, int(q*.55), q % 9, 'roche', .1), x+dx, y+dy, q)
+    def choses(s):
+        """ce qui se tient sur les places et sur les plages (`dehors.py`) : les puits, les étals, les réverbères, les épaves ; rien ne pousse dessous"""
+        import dehors as DH
+        for sorte, X, Y in PL.OBJETS:
+            if sorte not in ('puits', 'etal', 'reverbere', 'epave') or X > 99 and 57 < Y < 66: continue      # la place forte des plaines se dessine à part
+            x, y = map(round, s.P(X, Y))
+            if not (-120 < x < s.w+120 and -20 < y < s.h+170): continue
+            ou = 'hors' if math.dist((X, Y), (55, 57)) < 8 else 'montagnes' if Y < 25 else 'port' if X < 45 else 'plaines'; q = DH.PIECES[sorte](1, ou); s.image(q[0], x, y, *q[1:]); l = q[0].getbbox(); s.pied_roc[max(0, y-34):max(0, y+12), max(0, x-(l[2]-l[0])//2):max(0, x+(l[2]-l[0])//2)] = True
     def carriere(s):
         """les éperons au pied des parois de la carrière et leurs bosses à piocher (`carriere.sites`) ; la pierre tombée reste devant"""
         if s.C.x1 < 58 or s.C.x0 > 78 or s.C.y0 > 19: return

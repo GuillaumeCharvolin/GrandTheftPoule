@@ -388,9 +388,6 @@ def barreaux(x0, x1, y, h=46, porte=None):
 def barreaux_cote(x, y0, y1, h=46):
     """la même grille, vue par la tranche"""
     g = groupe(); n = max(1, round((y1-y0)/7)); return [pave(x-1, x+1, y0+(y1-y0-2)*k/n, y0+(y1-y0-2)*k/n+2, 0, h, FER, 'uni', g=g) for k in range(n+1)]+[pave(x-1.6, x+1.6, y0, y1, h-3, h, FER, 'uni', g=g, dt=lambda A, B: np.where(np.floor(B).astype(int) % 7 < 2, 0, -2))]
-def paillasse(x, y, w=22, l=42):
-    """une paillasse posée par terre : un sac de toile bourré de paille, qui en perd un peu"""
-    g = groupe(); a, b, e = x-w/2, x+w/2, y-l; return [taille([(1, 0, .5, b+2), (-1, 0, .5, -a+2), (0, 1, .5, y+2), (0, -1, .5, -e+2), (0, 0, 1, 5), (0, 0, -1, 0)], TOILE, 'uni', g, dt=lambda A, B: np.where((np.floor(A).astype(int)*3+np.floor(B).astype(int)*5) % 23 < 2, -1, 0)), taille([(1, 0, .6, b-2+8*.6), (-1, 0, .6, -a-2+8*.6), (0, 1, .6, e+12+8*.6), (0, -1, .6, -e-1+8*.6), (0, 0, 1, 8), (0, 0, -1, -4)], TOILE, 'uni', groupe(), dt=1)]
 def armoiries(x, y, z, T, A_, c=1.):
     """l'écu du royaume au mur, deux épées croisées derrière : l'emblème de la garde (T : la couleur, A_ : l'accent)"""
     g, q = groupe(), groupe(); L = []
@@ -486,9 +483,6 @@ def banniere(x, y, z, T, A_, w=20, h=46):
     L = [taille([dans(p, 0) for p in P], A_, 'uni', g, dt=0), taille([(0, 1, 0, y+1.8), P[1], *(dans(p, -2.4*(1.25 if i > 2 else 1)) for i, p in enumerate(P[2:]))], T, 'uni', q, dt=lambda A, B: 1-(np.floor(A-x+w/2).astype(int) % 7 == 0)*1)]
     c = z-19; L += [taille([(0, 1, 0, y+2), P[1], (1, 0, 1, x+c+6), (-1, 0, 1, -x+c+6), (1, 0, -1, x-c+6), (-1, 0, -1, -x-c+6)], A_, 'uni', q, dt=1), taille([(0, 1, 0, y+2.1), P[1], (1, 0, 1, x+c+3), (-1, 0, 1, -x+c+3), (1, 0, -1, x-c+3), (-1, 0, -1, -x-c+3)], T, 'uni', q, dt=1)]
     return L+[rondin(x-w/2-3, x+w/2+3, y+1.4, z+1, 1.4, OR, 'uni', g=groupe(), dt=1)]
-def brasero(x, y):
-    """une vasque de fer sur trois pieds (les braises : `braises(im, x-7, x+6, y-31, y-25)`)"""
-    g = groupe(); c = y-6; return [pave(x+a-1, x+a+1, c+b-1, c+b+1, 0, 17, FER, 'uni', g=g, dt=-1) for a, b in ((-7, 3), (7, 3), (0, 6))]+[tour(x, c, 13, 21, ((13, 4), (16, 8), (21, 10)), FER, 'fer', g=(q := groupe()), dt=0), tour(x, c, 20, 22, ((0, 11), (9, 11)), FER, 'uni', g=q, dt=1), tour(x, c, 22, 22.2, ((0, 9), (9, 9)), NOIR, 'uni', g=groupe(), dt=-2)]
 def nid(x, y, T, z=0):
     """le nid de la poule : un socle de pierre, un coussin aux couleurs du royaume, un rond de paille"""
     c = y-8; k = .62; return [pave(x-9, x+9, y-15, y-1, z, z+16, PIERRE, 'maconne', h=8, l=30, g=(g := groupe()), dt=1), pave(x-11, x+11, y-17, y, z+16, z+19, PIERRE, 'maconne', h=30, l=60, g=g, dt=1), taille([(1, 0, .5, x+9+22*.5+z*.5), (-1, 0, .5, -x+9+22*.5+z*.5), (0, 1, .5, y-2+22*.5+z*.5), (0, -1, .5, -y+15+22*.5+z*.5), (0, 0, 1, z+22), (0, 0, -1, -z-19)], T, 'uni', groupe(), dt=1), tour(x, c-1, z+22, z+26, ((0, 7), (2, 8.6), (4, 7.6)), BLE, 'osier', g=groupe(), k_=k, creux=.55)]

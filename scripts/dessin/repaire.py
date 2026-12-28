@@ -7,16 +7,16 @@ import functools, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import art_
 from salle import *
-import gestes as G, navire as V, grotte as GR, taverne as TA
+import dehors as DH, gestes as G, navire as V, grotte as GR, taverne as TA
 BRUN = gam('2a1c10 5a4024 8a6a3c b8945c e0c48c')
 BANDES = {'foret': dict(W=470, H=208, chef='renaud_brisebois', gens=('mordrec_sombrelame', 'bertrade_houx', 'fulk_ronce', 'odilon_fourre')),
           'massif': dict(W=400, H=256, chef='gondebaud_peage', gens=('frida_rocaille', 'hagen_corniche', 'sigebert_eboulis', 'wala_crevasse')),
           'lac': dict(W=470, H=232, chef='ursule_carpe', gens=('benoit_tanche', 'gaston_brochet', 'leon_perche', 'rosalie_ablette'))}
 def plan(b):
     D = dict(BANDES[b]); W, H = D['W'], D['H']
-    D.update(dict(foret=dict(lit=(34, 130), coffres=[(76, 98), (112, 98)], feu=(246, 146), table=(150, 172), cible=(330, 34), paillasses=[(358, 122), (390, 122), (422, 122)], assis=[(212, 132, 'E'), (282, 146, 'O')]),
-        massif=dict(lit=(338, 152), coffres=[(262, 102), (298, 100)], feu=(170, 178), table=(290, 216), cible=(166, 38), paillasses=[(58, 128), (92, 124), (126, 126)], assis=[(134, 166, 'E'), (208, 180, 'O')]),
-        lac=dict(lit=(40, 136), coffres=[(84, 104), (120, 104)], feu=(232, 104), table=(232, 188), cible=(296, 34), paillasses=[(80, 206), (112, 206), (144, 206)], assis=[]))[b]); return D
+    D.update(dict(foret=dict(lit=(34, 130), coffres=[(76, 98), (112, 98)], feu=(246, 146), table=(150, 172), cible=(330, 34), paillasses=[(349, 122), (386, 122), (423, 122)], assis=[(212, 132, 'E'), (282, 146, 'O')]),
+        massif=dict(lit=(338, 152), coffres=[(262, 102), (298, 100)], feu=(170, 178), table=(290, 216), cible=(166, 38), paillasses=[(54, 128), (92, 124), (130, 126)], assis=[(134, 166, 'E'), (208, 180, 'O')]),
+        lac=dict(lit=(40, 136), coffres=[(84, 104), (120, 104)], feu=(232, 104), table=(232, 188), cible=(296, 34), paillasses=[(78, 206), (115, 206), (152, 206)], assis=[]))[b]); return D
 @functools.lru_cache(None)
 def piece(b):
     D = plan(b); W, H = D['W'], D['H']; x, y = D['feu']; k_ = dict(feux=[(x, y, 62)], tissu=BRUN, accent=CUIR)
@@ -25,7 +25,7 @@ def piece(b):
     else: S = V.Navire(W, H, (330, 366), [69, 185], [(296, 176)], k_['feux'], BRUN, CUIR, 1)
     u, v = D['lit']; S.pose(v, M.lit(u, v, BRUN, w=30))
     for k, (u, v) in enumerate(D['coffres']): S.pose(v, M.coffre(u, v, ouvert=k)); S.peint(lambda im, _, u=u, v=v: M.colle_(im, u, v-13, M.PIECES_OR), v+.1) if k else None
-    for u, v in D['paillasses']: S.pose(v, M.paillasse(u, v))
+    for u, v in D['paillasses']: DH.pose_en(S, DH.couchette(('rouge', 'verte', 'grise')[(u//7+v) % 3], 36), u, v)
     if b == 'lac': S.pose(y, M.poele(x, y)); S.peint(lambda im, _: M.braises(im, x-9, x+8, y-14, y-8)); S.pose(150, M.ancre(W-66, 150)); S.pose(180, M.glene(W-66, 180)); S.peint(lambda im, _: M.filet(im, 100, 160, 22), 1)
     else: S.peint(lambda im, sol: M.feu(im, x, y, sol), y)
     # la cible au mur, trois couteaux dedans
@@ -37,7 +37,7 @@ def piece(b):
     S.tapis(); return S
 @functools.lru_cache(None)
 def tente(): 
-    S = GR.Tente(168, 168, (66, 102), [(84, 118, 40)], BRUN, CUIR); [S.pose(132, M.paillasse(a, 132)) for a in (42, 126)]; S.pose(98, M.coffre(84, 98)); S.pose(80, [tour(84, 78, 0, 60, ((0, 2.6), (60, 2.2)), FONCE, 'uni', g=M.groupe(), dt=1)]); S.pose(88, M.lanterne(84, 80, 44)); S.tapis(); return S
+    S = GR.Tente(168, 168, (66, 102), [(84, 118, 40)], BRUN, CUIR); [DH.pose_en(S, DH.couchette(c, 36), a, 132) for a, c in ((42, 'rouge'), (126, 'verte'))]; S.pose(98, M.coffre(84, 98)); S.pose(80, [tour(84, 78, 0, 60, ((0, 2.6), (60, 2.2)), FONCE, 'uni', g=M.groupe(), dt=1)]); S.pose(88, M.lanterne(84, 80, 44)); S.tapis(); return S
 def image(t, b='foret'):
     D = plan(b); Q = lambda i: (*TA.metier(i), i); L = []; g = list(D['gens']); u, v = D['table']; f = lambda im, x, y, i, vue: (im.alpha_composite(A.ombre(), (x-9, y-2)), im.alpha_composite(B.corps(*TA.metier(i), vue, None, qui=i), (x-16, y-36)))
     L.append((v-23, lambda im: f(im, u+2, v-23, D['chef'], 'S')))

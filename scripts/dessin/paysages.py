@@ -42,7 +42,7 @@ def plaines():
     s.bat('grange', 410, 560, 1).bat('maison', 640, 506, 1, 'plaines', 1).bat('reverbere', 676, 396, 1)
     s.ble([38+34*i for i in range(7)], [446+30*j for j in range(5)], lambda i, j: 'coupé' if i > 4 and j > 2 else 'mûr').fais(500, MO.epouvantail, 296, 486)
     s.arbres(('1A', 40, 130), ('4A', 120, 110), ('1D', 214, 120), ('1C', 420, 118), ('4C', 610, 120), ('6C', 690, 150), ('6C', 760, 130), ('1A', 850, 140), ('6A', 326, 470), ('6A', 326, 540), ('6A', 326, 610), ('1E', 800, 560), ('4A', 850, 620), ('1C', 520, 620), ('1D', 806, 452))
-    s.bat('enclos', 650, 640, 1, 'plaines').bat('pont', 912, 376, 2).bat('panneau', 392, 300, 1, 'plaines')
+    s.bat('pont', 912, 376, 2).bat('panneau', 392, 300, 1, 'plaines')
     for x, y, v in ((610, 612, 1), (690, 618, -1)): s.mouton(x, y, v)
     s.qui('mathilde_boncru', 520, 392, 'E', 2).qui('perrine_troquet', 520, 300, 'S').qui('jeannot_verseau', 566, 358, 'N').qui('josse_sillon', 300, 350, 'E', 5).qui('guillemette_sillon', 330, 352, 'E', 1).qui('gervais_labeche', 170, 420, 'S', 3).qui('hugo_ferrand', 420, 376, 'O', 2).qui('alix_javelle', 638, 390, 'N').qui('thomas_javelle', 548, 440, 'S', 6)
     s.fleurs(250, 200, 9, 1).fleurs(460, 470, 9, 2).fleurs(800, 380, 8, 3).fleurs(150, 360, 6, 4); return s.rend()

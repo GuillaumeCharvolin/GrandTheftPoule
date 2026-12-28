@@ -139,11 +139,7 @@ def billot(im, x, y):
     hache(im, x-2, yc+1)
 def quartier(im, x, y, s=1): pose(im, x, y, ('....kkkkkkkk.', '..kkEDDEDDDEk', '.kEEkDCDDCDDk', 'kEDDEkCCDCCCk', 'kDEDDkBCBBCBk', '.kkkkkkkkkkk.'), lettres('BCDE', B4, 1), s)      # une bûche fendue : sa face claire, son écorce
 def eclats(im, x, y, n, g=0): r = random.Random(g); [[im.putpixel((x+u+i, y+v), B4[4 if i else 3]) for i in range(r.choice((1, 2, 2, 3)))] for u, v in ((r.randint(-20, 20), r.randint(-3, 5)) for _ in range(n))]
-def poteau(im, x, y, h):
-    """un poteau équarri et son chapeau (`copies.coiffe`), qui le garde de la pluie (R, 28/12 : « tu peux mettre un chapeau au morceau de bois ? »)"""
-    ombre(im, x-1, y, 6, 2); d = ImageDraw.Draw(im); d.rectangle((x-3, y-h, x+3, y), fill=N); [d.line((x+i, y-h, x+i, y-1), fill=B4[k]) for i, k in ((-2, 1), (-1, 2), (0, 2), (1, 3), (2, 2))]; [im.putpixel((x+i, y-z), B4[1]) for i, z in ((0, 8), (0, 9), (0, 10), (1, 17), (1, 18), (-1, 24), (-1, 25))]
-    d.rectangle((x-3, y-3, x+3, y), fill=N); d.line((x-2, y-3, x+2, y-3), fill=T4[2]); d.line((x-2, y-2, x+2, y-2), fill=T4[1]); d.line((x-2, y-1, x+2, y-1), fill=T4[0])
-    CO.coiffe(im, x, y-h+1, 7)
+def poteau(im, x, y, h): colle(im, CO.poteau(h), x, y)      # le poteau de l'île
 def lessive(im, x0, x1, y, h=38, T=None):
     """une corde entre deux poteaux, le linge qui sèche, tenu par ses pinces ; il pend, son bas est à l'ombre"""
     T = T or [BLANC, PAYS['plaines']['tissu'], BLANC, gam('5a3416 8a5628 b87c44 dca468 f4d0a0')]; d = ImageDraw.Draw(im); o = Image.new('RGBA', im.size); ImageDraw.Draw(o).rectangle((x0+5, y-2, x1-8, y+1), fill=(0, 0, 0, 70)); im.alpha_composite(o); [poteau(im, x, y, h) for x in (x0, x1)]; d = ImageDraw.Draw(im)

@@ -37,33 +37,34 @@ def souche(g=0):
 def branche(g=0):
     """une branche morte tombée : fourchue, plus grosse au bout cassé"""
     im, x, y = vide(); s = 1 if g % 2 else -1; c = lambda *p: A.courbe(*[(x+s*a, y-b, w) for a, b, w in p], n=4); A.bois(im, [c((-13, 2, 2.3), (-4, 3, 2), (5, 2, 1.5), (13, 4, .9)), c((-3, 3, 1.5), (3, 8, 1.2), (6, 12, .7)), c((5, 2, 1.2), (10, 0, .7))], MORT if g % 3 == 2 else ECORCE, 0, g); return ombre(im, -3, 1, 4), x, y
-# ─── le chapeau d'un poteau (choisi par lui le 28/12 : la dalle presque plate, « plus large, un peu plus grand et qui s'adapte à la taille du truc ») ───
-CHAPEAU = A.gam('2c1608 4a280d 683a14 82501e 9c642c b87c3e')      # le bois du poteau, jamais plus pâle que lui (R, 28/12 : « la couleur est pas ouf »)
-def coiffe(im, x, y, l, d=3):
-    """une petite dalle de bois en haut d'un poteau, quel qu'il soit : x son milieu, y le haut du bois, l sa largeur, trait compris. d : de combien elle dépasse de chaque côté ; plus le poteau est gros, plus elle est épaisse"""
-    w = l+2*d; h, f = 2+(l > 8)+(l > 11), 2+(l > 9); x0 = round(x-(l-1)/2)-d; y0 = y-h-f+1; px = im.load(); N = (0, 0, 0, 255); at = lambda i, j, c: px.__setitem__((x0+i, y0+j), tuple(c[:3])+(255,))      # h : le dessus ; f : la tranche
-    for j in range(-1, h+f+1):
-        for i in range(w):
-            if (i in (0, w-1) and j in (-1, h+f)): continue
-            if i in (0, w-1) or j in (-1, h+f): at(i, j, N); continue
-            if j < h: at(i, j, CHAPEAU[5 if j == 0 and i > w*.45 or i == w-2 else 3 if j == h-1 and i < w*.3 or i == 1 else 4])      # le dessus, au jour, plus clair vers la droite
-            else: at(i, j, CHAPEAU[2 if j == h and i > 1 else 0 if j == h+f-1 and i < w*.35 or i == 1 else 1])      # la tranche, dans l'ombre
-    if l > 8: [at(i, h-1 if h < 4 else h-2, CHAPEAU[3]) for i in range(round(w*.42), round(w*.68))]      # un fil du bois
-    for i in range(d, w-d):      # son ombre sur le poteau
-        for j in (0, 1):
-            q = px[x0+i, y0+h+f+1+j]
-            if q[3] == 255 and sum(q[:3]): at(i, h+f+1+j, tuple(int(v*(.55, .78)[j]) for v in q[:3]))
+# ─── le poteau (choisi par lui le 28/12 : A, « un peu plus sombre », puis « la tête sombre normal et la petit entaille / encoche plus clair ») : équarri, sombre, la tête du même bois ; seule l'entaille est claire, comme une coupe fraîche ───
+POTEAU = A.gam('2c170a 54310f 7a4a1e 965e2a ac7238'); TRANCHE = A.gam('8c5826 c48a48 dca660 f6d698')
+LARGE = lambda h, w: 13 if w > 4 else 11 if w > 3.4 or h > 30 else 9      # la largeur, trait compris : la grosse borne d'un pont ; la borne d'un chemin, le filet ; la barrière, la rambarde
 @functools.lru_cache(None)
-def piquet(h=15, w=2.4, nu=False):
-    """un piquet : un bout de branche planté, son écorce, et son chapeau (nu : le haut taillé, sans chapeau)"""
-    im, x, y = vide(); A.bois(im, [[(x, y, w+.2), (x-.3, y-h*.5, w), (x, y-h, w)]], ECORCE, 0, h); px = im.load(); [px.__setitem__((x+a, y-b-i), ECORCE[1]) for a, b, l in ((-1, 3, 4), (1, 8, 3)) if w > 3 for i in range(l)]; coupe(im, x, y-h, w, 1.4+(w > 3)); r = [i for i in range(x-9, x+10) if px[i, y-h+5][3] == 255]; nu or coiffe(im, (r[0]+r[-1])/2, y-h+2, len(r), 2 if h < 17 else 3); return ombre(im), x, y      # un petit piquet de clôture a un petit chapeau
+def poteau(h, l=9):
+    """un poteau planté : trois tons, du sombre (à gauche) au jour (à droite), quelques fils du bois ; en haut, une pointe basse à quatre pans, une entaille claire dessous. La tête n'est jamais plus large que lui (sinon il se lit comme un clou)"""
+    im, x, y = vide(); px = im.load(); r = l//2; H, d = r+1, r-1; p = lambda a, b, c: px.__setitem__((x+a, y+b), tuple(c[:3])+(255,))
+    for b in range(-h+H, 1):
+        for a in range(-r, r+1): p(a, b, N if abs(a) == r or b == 0 else POTEAU[1 if a == -r+1 else 3 if a >= r-1-(l > 10) else 2])
+    for a, b, n in ((-r+3, .3, 4), (0, .55, 5), (r-3, .12, 3), (-1, .82, 3)):      # les fils du bois
+        for k in range(n):
+            if (j := round(-h+H+(h-H)*b)+k) < -2: p(a, j, POTEAU[1])
+    for a in range(-r+1, r): p(a, -1, POTEAU[1 if a > -r+1 else 0])      # le pied, dans l'herbe
+    for b in range(-1, H+1):
+        for a in range(-r, r+1):
+            if b < abs(a)*(H-d)/r: continue
+            pan = b < abs(a)*H/r+.9; p(a, b-h, N if b-1 < abs(a)*(H-d)/r or abs(a) == r else POTEAU[(4 if a > 0 else 1) if pan and a else 3 if b < H-1 else 2])
+    n = 3 if l > 9 else 2      # l'entaille, seule claire : le bois frais, sous l'ombre de la tête
+    for a in range(-r+1, r):
+        for k in range(n+2): p(a, H+1+k-h, POTEAU[0] if k in (0, n+1) else TRANCHE[max(0, (2 if a > r-3 else 1)-(a == -r+1)+(k == n and n > 2 and a > 0))])
+    return ombre(im, -4), x, y
+def piquet(h=18, w=2.4): return poteau(max(18, h), LARGE(h, w))
 @functools.lru_cache(None)
 def cloture(n=3):
-    """un bout de clôture : le même piquet, copié, et deux perches posées dedans"""
-    im, x, y = vide(); p, a, b = piquet(16); pas = 19; x0 = x-pas*(n-1)//2; s = np.array(p); s[(s[..., 3] < 255)] = 0; p = Image.fromarray(s)
-    for z, d in ((5, 1), (11, -1)): A.bois(im, [[(x0-5, y-z+d*.6, 1.6), (x, y-z, 1.7), (x0+pas*(n-1)+5, y-z-d*.6, 1.4)]], ECORCE, 0, z)
-    for k in range(n): im.alpha_composite(p, (0, 0)) if x0+k*pas == a else im.alpha_composite(p.crop((a-8, 0, a+9, A.H)), (x0+k*pas-8, 0))
-    return ombre(im, -4, 1, 4), x, y
+    """un bout de clôture : le même poteau, copié, et deux lisses clouées dessus"""
+    im, x, y = vide(); q, a, b = poteau(21); pas = 19; x0 = x-pas*(n-1)//2; s = np.array(q); s[s[..., 3] < 255] = 0; q = Image.fromarray(s); g, d = x0-8, x0+pas*(n-1)+8
+    for z in (4, 11): [im.putpixel((i, y-z+j), N if j in (-2, 2) or i in (g, d) else tuple(POTEAU[(4, 3, 1)[j+1]][:3])+(255,)) for i in range(g, d+1) for j in range(-2, 3)]
+    [im.alpha_composite(q.crop((a-10, 0, a+11, A.H)), (x0+k*pas-10, 0)) for k in range(n)]; return ombre(im, -4, 1, 4), x, y
 FER = A.gam('14161e 262b38 3c4456 5c6880 8894ac c4ccd8')
 @functools.lru_cache(None)
 def feu():
@@ -119,4 +120,4 @@ def rondin(l, g=0):
         if g % 3 == 0: u = 14+(g*29) % max(1, l-20); [px.__setitem__((u+a, 9+b), c) for a, b, c in ((0, 0, ECORCE[0]), (1, -1, ECORCE[0]), (2, -1, ECORCE[0]), (3, 0, ECORCE[0]), (1, 1, ECORCE[0]), (2, 1, ECORCE[3]), (1, 0, ECORCE[1]), (2, 0, ECORCE[2]))]      # un nœud
         return np.array(im)[:, 10:10+l]
     finally: A.W, A.H = A_, H
-def borne(I, x, y): pose(I, piquet(21, 3.8), x, y)      # au bord du chemin : le même piquet, plus gros
+def borne(I, x, y): pose(I, poteau(22, 11), x, y)      # au bord du chemin : le même poteau, plus gros

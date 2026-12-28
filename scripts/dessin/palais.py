@@ -6,7 +6,7 @@ import functools, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from salle import *
 from volumes import ROUGE, BLEU, VIOLET, CYAN, BRIQUE
-import gestes as G, navire as V, grotte as GR, taverne as TA
+import dehors as DH, gestes as G, navire as V, grotte as GR, taverne as TA
 H_ = 420
 PAYS = {'plaines': dict(tissu=VERT, accent=OR, roi='aldric_plainval', dort=(None, 'isaure_plainval', None, None, None, None), table=('beatrix_plainval', 'godefroy_briseserpolet', 'yolande_fierlance'), intendant='ermengarde_comptebien', gardes=('hugo_ferrand', 'agnes_rudebrise')),
         'montagnes': dict(tissu=ROUGE, accent=BLEU, roi='bohemond_rochefiere', dort=('tancrede_rochefiere', None, None, None, 'amaury_fortpaulx', None), table=('adelaide_rochefiere', 'hildegarde_roquebrune', 'bertrand_durecu', 'galeran_cretenoire'), intendant='gontran_sacdor', gardes=('odo_tranchemont', 'ida_roide')),
@@ -24,7 +24,7 @@ def piece(pays='plaines', vide=False):
     # l'estrade, le trône, les bannières, le nid de la poule
     S.pose(138, M.estrade(c-44, c+44, FOND, 126, bois=mer)); S.pose(112, M.trone(c, 112, T, A_)); S.pose(119, M.nid(c+32, 119, T, z=8)); vide or S.peint(lambda im, _: M.colle_(im, c+32, 119-8-34, M.POULE['nid']), 119.1)
     for x in (c-34, c+34): S.pose(0, M.banniere(x, FOND+(9 if mer else 5 if roche else 3), 57 if mer or roche else 51, T, A_, h=46 if mer or roche else 40))
-    for x in (c-84, c+84): S.pose(134, M.brasero(x, 134)); S.peint(lambda im, _, x=x: M.braises(im, x-7, x+6, 134-31, 134-25), 134.1)
+    for x in (c-84, c+84): DH.pose_en(S, DH.brasero(), x, 134)
     for x, y in D['colonnes']: S.pose(y, V.mat(x, y, 3) if mer else M.colonne(x, y))
     # le logis de la cour, derrière sa cloison
     for k, (u, v) in enumerate(D['lits']): S.pose(v, M.lit(u, v, T if k % 2 else FONCE, w=28, occupe=k < 6 and bool(P['dort'][k])))

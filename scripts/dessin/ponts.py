@@ -78,11 +78,11 @@ def pont(m, nom, x, y, ux, uy, L, hw, eau):
                 if B == 'obelisque': m.ajoute((d <= 7.6), 50, 56, uni(PAYS[A['pays']]['tissu'], 2, 3), 24); m.ajoute(d <= 7.6, 56, 58, uni(FER, 2, 3), 25)
                 if B == 'boule':
                     m.ajoute(d <= 13, hh-3, hh, uni(p, 3, 4), 22); sphere(m, dx, dy, hh+7, 9.4, p, 23)
-            elif B == 'poteau': a, b_ = round(x+i*(L/2-1)*ux-j*(hw-4)*uy), round(y+i*(L/2-1)*uy+j*(hw-4)*ux); feux.append((K_.piquet(38, 4.4), a, b_, round(haut_(a, b_))+1))      # planté dans la grosse poutre
-            elif B in ('mat', 'lanterne'):
-                hh = {'mat': 104, 'poteau': 40, 'lanterne': 46}[B]; m.ajoute(r <= 6, 0, 12, uni(FONCE, 1, 3), 20, np.clip(dx/5, -1, 1)); m.ajoute(r <= (4.4 if B == 'mat' else 3.8), 0, hh, uni(CHENE, 2, 4), 21, np.clip(dx/3, -1, 1))
-                if B == 'mat': sphere(m, dx, dy, hh+4, 6.6, OR, 25); drapeau(m, bx, by, hh-34, A['pays'], g=93)      # le pavillon du royaume, à chaque coin
-                if B == 'lanterne': feux.append((K_.lanterne(), bx, by, hh-2))
+            elif B in ('poteau', 'lanterne'):      # planté dans l'herbe, pas dans le tablier : ceux du fond passent derrière les planches, ceux de devant passent devant et descendent jusqu'au sol (R, 28/12 : « le poteau lévite »)
+                fond = j*ux < 0; o = hw+1+(1 if fond else 5)*abs(ux); a, b_ = round(x+i*(L/2-1)*ux-j*o*uy), round(y+i*(L/2-1)*uy+j*o*ux); h_, l_ = (48, 52)[not fond], 13 if B == 'poteau' else 9; feux.append((K_.poteau(h_, l_), a, b_, 0, -1 if fond else 7)); B == 'lanterne' and feux.append((K_.lanterne(), a, b_, h_-5, -1 if fond else 7))
+            elif B == 'mat':
+                hh = 104; m.ajoute(r <= 6, 0, 12, uni(FONCE, 1, 3), 20, np.clip(dx/5, -1, 1)); m.ajoute(r <= 4.4, 0, hh, uni(CHENE, 2, 4), 21, np.clip(dx/3, -1, 1))
+                sphere(m, dx, dy, hh+4, 6.6, OR, 25); drapeau(m, bx, by, hh-34, A['pays'], g=93)      # le pavillon du royaume, à chaque coin
     return feux
 def ponton(m, rects):
     """des planches sur des pieux : [(x0, y0, x1, y1)] en pixels ; les planches vont en travers, la plus longue dimension est le sens de la marche"""

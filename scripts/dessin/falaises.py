@@ -170,7 +170,7 @@ def monte(s, q):
     return acceptes(s, q, mat, g)
     (pente(s, x0, y0, x1, y1, k, g) if q['pente'] else marches(s, x0, y0, x1, y1, k, mat, P, g))
     joues(s, x0, y0, x1, y1, k, mat, PV.PAVE_ if q['pente'] else P, g, q['pente'])
-    if k == 's' and not q['pente']: s.brins = getattr(s, 'brins', [])+[(x0+9+int(PV.tire(g, 1)*8), y1+2, g % 97), (x1-9-int(PV.tire(g, 2)*8), y1+3, g % 89)]      # l'herbe pousse au pied des marches, contre les bords (son dessin)
+    if k == 's' and not q['pente']: s.brins = getattr(s, 'brins', [])+[(a, b, c) for a, b, c in [(x0+9+int(PV.tire(g, 1)*8), y1+2, g % 97), (x1-9-int(PV.tire(g, 2)*8), y1+3, g % 89)] if not s.poudre[min(s.h-1, max(0, int(b))), min(s.w-1, max(0, int(a)))]]      # l'herbe pousse au pied des marches, contre les bords (son dessin)
 def acceptes(s, q, mat, g):
     """les escaliers acceptés le 27/12 (`escaliers.py`), à la largeur du chemin et à la hauteur du bord : taillé dans la roche pour un sentier, de petites marches entre deux rampes pour un chemin, avec un palier pour une grande route ; de longues dalles basses là où passent les charrettes. De côté, la même roche en gradins"""
     import escaliers as ES, rives as RI, matiere as MT
@@ -184,7 +184,7 @@ def acceptes(s, q, mat, g):
     f = np.s_[a:b, c:d]; im = im[a-Y:b-Y, c-X:d-X]; m = im[..., 3] > 0
     if k != 's': m &= ~((np.arange(a, b)[:, None] > y1+1) & (s.C.niv[f] >= niv))      # contre un rocher, on ne voit pas ce qui porte les marches
     s.im[f][m, :3] = np.clip(im[m, :3], 0, 255).astype(np.uint8); s.maconne[f] |= m
-    if k == 's': s.brins = getattr(s, 'brins', [])+[(x0+9+int(PV.tire(g, 1)*8), y1+4, g % 97), (x1-9-int(PV.tire(g, 2)*8), y1+5, g % 89)]
+    if k == 's': s.brins = getattr(s, 'brins', [])+[(a, b, c) for a, b, c in [(x0+9+int(PV.tire(g, 1)*8), y1+4, g % 97), (x1-9-int(PV.tire(g, 2)*8), y1+5, g % 89)] if not s.poudre[min(s.h-1, max(0, int(b))), min(s.w-1, max(0, int(a)))]]
 def marches(s, x0, y0, x1, y1, k, mat, P, g):
     """un escalier : de la pierre taillée dans la roche ; de grosses poutres équarries qui tiennent la terre"""
     I = s.im; bois = mat in ('terre', 'sable')

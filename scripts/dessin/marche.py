@@ -342,7 +342,7 @@ def mat(pays='plaines'):
 POT = ('..kkkkk..', '.kLMMMHk.', 'kLMMMHHSk', 'kLLMMMLSk', '.kcCcCck.', '.kATTBBk.', 'kATTTBBDk', 'kATTBBBDk', 'kATTBBDDk')
 POT_T = dict(zip('LMHScCATBD', gam('c8b890 e8dcbc fbf4e0 a08e68 5a3c1c a87c40 8a4422 b4622e d08444 9a4e26')))
 def caisse_(a, x, yb, w, h, d, ouverte=False, graine=1):
-    """une caisse de marchand (x : son bord gauche, yb : son pied) : des planches veinées, des montants de chêne sombre cloués aux deux bouts, une écharpe en travers ; fermée, son couvercle déborde un peu et deux tasseaux le tiennent ; ouverte, on voit ses parois et ce qu'elle contient (R, 28/12 : « les deux caisses de carton font slop »)"""
+    """une caisse de marchand (x : son bord gauche, yb : son pied) : des planches veinées, des montants de chêne sombre cloués aux deux bouts, une écharpe en travers ; fermée, son couvercle déborde un peu et deux tasseaux le tiennent ; ouverte, on voit ses parois et ce qu'elle contient (des pots, ou ce que dessine `ouverte(a, x0, x1, y)`) (R, 28/12 : « les deux caisses de carton font slop »)"""
     P, B, F = rgb(PLANCHE), rgb(BOIS), rgb(FER); r = random.Random(graine); yt = yb-h
     def bloc_(x0, y0, x1, y1): a[y0-1:y1+1, x0-1:x1+1] = (0, 0, 0, 255)
     def lame(x0, y0, x1, y1, k):      # une planche : son arête claire, sa veine, son joint
@@ -352,7 +352,8 @@ def caisse_(a, x, yb, w, h, d, ouverte=False, graine=1):
     bloc_(x, yt-d, x+w, yb)
     if ouverte:
         a[yt-d:yt, x:x+w, :3] = P[3]; a[yt-d, x:x+w, :3] = P[4]; a[yt-d+1:yt, x:x+2, :3] = P[2]; a[yt-d+3:yt, x+3:x+w-3, :3] = 0; a[yt-d+4:yt, x+4:x+w-4, :3] = P[0]; a[yt-d+4:yt-d+8, x+4:x+w-4, :3] = P[1]; a[yt-d+7, x+4:x+w-4, :3] = P[0]; a[yt-d+4:yt, x+4:x+6, :3] = P[0]
-        for k in range((w-8)//9): lettres(a, x+4+(w-8-(w-8)//9*9)//2+4+k*9, yt+1, POT, POT_T)      # des pots de terre coiffés d'un linge noué ; le bord de devant leur passe devant
+        if callable(ouverte): ouverte(a, x+4, x+w-5, yt)
+        else: [lettres(a, x+4+(w-8-(w-8)//9*9)//2+4+k*9, yt+1, POT, POT_T) for k in range((w-8)//9)]      # des pots de terre coiffés d'un linge noué ; le bord de devant leur passe devant
     n = max(2, round(h/6)); y = yt
     for k in range(n): y1 = yt+round(h*(k+1)/n); lame(x, y, x+w, y1, (3, 2, 2, 1)[k % 4]); y = y1
     a[yb-1, x:x+w, :3] = P[0]
@@ -380,7 +381,7 @@ def tas(var=0):
         i, ox, oy = rends(M.tonneau(23, -9), 100, 80, bas=6); colle(a, i, cx-ox, y0-oy); caisse_(a, cx-35, y0-5, 40, 19, 15, graine=4); caisse_(a, cx-9, y0+3, 28, 15, 13, True, graine=2)
         sol(a, rect(a, cx-42, y0-9, cx-2, y0-2)); sol(a, rect(a, cx-14, y0-1, cx+16, y0+6)); sol(a, ell(a, cx+18, y0-10, 13, 4))
     else:
-        im = Image.fromarray(a.astype(np.uint8)).copy(); [M.colle_(im, cx+u, y0+v, M.SAC) for u, v in ((-12, -12), (10, -12), (-1, -2))]; a = np.array(im).astype(int); sol(a, ell(a, cx-6, y0-3, 30, 7))
+        im = Image.fromarray(a.astype(np.uint8)).copy(); [M.colle_(im, cx+u, y0+v, M.SAC) for u, v in ((-12, -12), (10, -12), (-1, -2))]; a = np.array(im).astype(int); [sol(a, ell(a, cx+u-4, y0+v, 11, 3)) for u, v in ((-12, -12), (10, -12), (-1, -2))]
     return fini(a, cx, y0)
 @functools.lru_cache(None)
 def charrette():

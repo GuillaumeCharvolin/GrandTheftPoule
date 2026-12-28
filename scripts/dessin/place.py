@@ -304,8 +304,8 @@ def tableau():
 NIVEAU = dict(reverbere=2, reverbere_g=2, mat=2, fanions=3, ancre=3, ours=1, brasier=1, tableau=2)      # à partir de quel niveau du marché on trouve chaque chose (le reste : dès le premier)
 def garnie(nom, tier=None, qui={}, ferme=(), etat=True):
     """tout ce qui se tient sur la place : les étals et ce qui la meuble. Avant le dernier niveau, la fontaine est encore un puits, et les arbres poussent à même la terre"""
-    import marche as MC, dehors as DH, copies as CO; _, _, ou, _, D = __import__('plan').COEURS[nom]; tier = tier or PALIER; pays = CHEZ.get(ou, ou); hors = 'hors' if pays == 'guilde' else pays; grand = tier == 3 or ou == 'trone'
-    P = dict(fontaine=lambda: fontaine(pays) if grand else DH.puits(tier, hors), reverbere=lambda: DH.reverbere(1, pays), reverbere_g=lambda: DH.reverbere(1, pays, 0, -1), mat=lambda: MC.mat(pays), arbre=lambda: arbre(pays) if tier > 1 or grand else arbre_nu(pays), charrette=MC.charrette, caisses=lambda: MC.tas(0), sacs=lambda: MC.tas(1), fanions=lambda: MC.fanions(356, 66, 22), ancre=ancre, filet=lambda: (lambda i: (i, i.width//2, i.height-3))(__import__('bourg').filet()), ours=ours_pierre, brasier=CO.feu, tableau=tableau)
+    import marche as MC, dehors as DH, copies as CO, denrees as DE; _, _, ou, _, D = __import__('plan').COEURS[nom]; tier = tier or PALIER; pays = CHEZ.get(ou, ou); hors = 'hors' if pays == 'guilde' else pays; grand = tier == 3 or ou == 'trone'
+    P = dict(fontaine=lambda: fontaine(pays) if grand else DH.puits(tier, hors), reverbere=lambda: DH.reverbere(1, pays), reverbere_g=lambda: DH.reverbere(1, pays, 0, -1), mat=lambda: MC.mat(pays), arbre=lambda: arbre(pays) if tier > 1 or grand else arbre_nu(pays), charrette=MC.charrette, caisses=lambda: MC.tas(0), sacs=lambda: MC.tas(1), fanions=lambda: MC.fanions(356, 66, 22), ancre=ancre, filet=lambda: (lambda i: (i, i.width//2, i.height-3))(__import__('bourg').filet()), ours=ours_pierre, brasier=CO.feu, tableau=tableau, ourse=ourse, **{k: functools.partial(DE.piece, k) for k in DE.SORTES})
     sol_ = [(-879, lambda I, X, Y: DH.dans(I, rose(-2), X, Y))] if ou == 'port' and tier == 3 else []; L = [(s, x+(PUITS.get(ou, 0) if s == 'fontaine' and not grand else 0), DH.PIED_PUITS-6 if s == 'fontaine' and not grand else y) for s, x, y in D if grand or tier >= NIVEAU.get(s, 1)]
     return etals(nom, tier, qui, ferme)+sol_+[(y, lambda I, X, Y, s=s, x=x, y=y: DH.dans(I, P[s](), X+x, Y+y)) for s, x, y in L]
 @functools.lru_cache(None)
@@ -323,6 +323,16 @@ def ours_pierre(pays='montagnes'):
     import sculpture as SC, fontaines as FN
     B, C = BR.cinq(pays); a = vide(90, 120); cx, y0 = 45, 104; i, ox, oy = rends([pave(-22, 22, -30, 0, 0, 7, C, 'maconne', h=7, l=15, g=groupe(), dt=0), pave(-18, 18, -27, -3, 7, 25, B, 'maconne', h=6, l=12, g=groupe(), dt=1), pave(-20, 20, -29, -1, 25, 31, C, 'maconne', h=6, l=20, g=groupe(), dt=1)], 90, 100); colle(a, i, cx-ox, y0-oy)
     f = a[..., 3] == 255; o = ell(a, cx-3, y0-31-8, 13, 5) & f; a[o, :3] = (a[o, :3]*.7).astype(int); SC.ours(a, cx, y0-31-6, SC.gam_(FN.BRONZE)); sol(a, rect(a, cx-30, y0-24, cx+15, y0+3)); return fini(a, cx, y0)
+@functools.lru_cache(None)
+def ourse(pays='montagnes'):
+    """sur la pointe d'herbe entre les deux rivières (R, 28/12 : « une statue à placer ici ? ») : une ourse de bronze et son petit, assis côte à côte, qui regardent les eaux se rejoindre"""
+    from dehors import vide, sol, fini, rect, colle, groupe, rends, ell
+    from volumes import pave
+    import sculpture as SC, fontaines as FN
+    B, C = BR.cinq(pays); a = vide(130, 130); cx, y0 = 65, 112; i, ox, oy = rends([pave(-31, 31, -34, 0, 0, 5, C, 'maconne', h=5, l=17, g=groupe(), dt=0), pave(-26, 26, -29, -5, 5, 10, C, 'maconne', h=5, l=15, g=groupe(), dt=1), pave(-21, 21, -25, -9, 10, 26, B, 'maconne', h=5, l=12, g=groupe(), dt=1), pave(-23, 23, -27, -7, 26, 31, C, 'maconne', h=5, l=18, g=groupe(), dt=1)], 130, 110); colle(a, i, cx-ox, y0-oy)
+    f = a[..., 3] == 255
+    for u, v, r in ((-8, -45, 13), (11, -42, 8)): o = ell(a, cx+u-3, y0+v+2, r, 4) & f; a[o, :3] = (a[o, :3]*.68).astype(int)
+    T = SC.gam_(FN.BRONZE); SC.ours(a, cx-7, y0-44, T); SC.ourson(a, cx+10, y0-41, T); sol(a, rect(a, cx-39, y0-27, cx+23, y0+3)); return fini(a, cx, y0)
 # ─── un jour de marché, pour le voir : qui tient quelle place, qui passe ───
 def clients(n, *L, nom=0):
     """devant chaque place d'un étal (n : son numéro), un client ou personne"""
@@ -338,7 +348,7 @@ JOUR = {'le marché de la guilde': ((51.1, 55.9, 57.3, 60.9), {'la place de la g
         ('tugdual_serpolet', -268, -330, 'S'), ('pernelle_caillou', -246, -206, 'O'), ('bleuenn_gosier', -34, 82, 'N'), ('rolande_houlette', 20, 86, 'N'), ('gautier_roussel', -276, 440, 'N'), ('berthe_gerbier', 176, -26, 'S'), ('berthilde_fuseau', -62, -182, 'O')])}),
  'le marché du port': ((29.6, 60.4, 37.2, 68.4), {'la place du port': ({0: ('mahiet_bourse', 'eudes_grattepapier', 'hersent_martelot'), 1: ('pacome_batier', None, 'ysengrin_bonmarche'), 2: ('perrine_troquet', 'josse_sillon', None), 3: ('arnoul_glaneur', 'ermessinde_motte', 'thomas_javelle'), 4: ('alan_comptoir', 'lou_martel', 'corentin_plume'), 6: ('hugues_caillou', None, 'gilles_lepierre'), 7: ('erell_sansport', 'griselidis_racine', 'judikael_rouille'), 8: ('briac_enclume', None, 'gaspard_martel'), 9: ('mathurin_lepierre', 'evrard_rabot', None), 10: (None, 'ermeline_colporte', None), 11: ('alix_javelle', 'raoul_gerbier', 'guillemette_sillon')}, (5,),
         [*clients(0, 'goulven_sardine', None, 'katell_maree'), *clients(1, 'yannick_maree'), *clients(2, 'youenn_galerie', 'kristen_pioche'), *clients(3, None, 'rozenn_goemon', 'fanch_bigorneau'), *clients(4, 'morwenna_rouille', None, 'tugdual_serpolet'), *clients(6, 'gisele_toison', None, 'thierry_belant'), *clients(7, None, 'clemence_hautepierre', 'odon_farinier'), *clients(8, 'bleuenn_gosier', None, 'jeannot_verseau'), *clients(9, 'perceval_fendoir', 'ysabeau_meule'), *clients(10, None, 'perrin_sansterre'), *clients(11, 'baudri_souche', None, 'barnabe_plumet'),
-         ('helene_lafronde', -300, 22, 'E'), ('lambert_gravier', -214, -52, 'O'), ('sybille_cognee', 150, -186, 'SO'), ('pernelle_caillou', 116, -300, 'S'), ('hugo_ferrand', 288, -190, 'O'), ('isembard_crouton', 296, 402, 'E'), ('jacquemin_meule', 344, 396, 'O'), ('rolande_houlette', -200, 96, 'NE'), ('gautier_roussel', 60, 96, 'NO')])}),
+         ('helene_lafronde', -300, 22, 'E'), ('lambert_gravier', -214, -52, 'O'), ('sybille_cognee', 150, -186, 'SO'), ('pernelle_caillou', 116, -300, 'S'), ('hugo_ferrand', 288, -190, 'O'), ('isembard_crouton', 296, 402, 'E'), ('jacquemin_meule', 344, 396, 'O'), ('rolande_houlette', -268, 44, 'NE'), ('gautier_roussel', 60, 96, 'NO')])}),
  'le marché des montagnes': ((42.0, 12.0, 58.0, 18.9), {"le marché des montagnes, à l'ouest du pont": ({0: ('perrine_troquet', 'josse_sillon', None), 1: ('pacome_batier', None, 'ysengrin_bonmarche'), 2: ('mahiet_bourse', 'eudes_grattepapier', 'hersent_martelot'), 3: ('alan_comptoir', 'corentin_plume', 'erell_sansport'), 4: ('arnoul_glaneur', None, 'thomas_javelle')}, (5,),
         [*clients(0, 'berthilde_fuseau', None, 'isembard_crouton', nom=1), *clients(1, 'gisele_toison', None, 'thierry_belant', nom=1), *clients(2, None, 'rolande_houlette', nom=1), *clients(3, 'hugues_caillou', 'gilles_lepierre', nom=1), *clients(4, None, 'fanch_bigorneau', 'katell_maree', nom=1), ('hugo_ferrand', 126, 112, 'E'), ('odon_farinier', -120, 150, 'O'), ('youenn_galerie', -420, 128, 'E'), ('kristen_pioche', -380, 136, 'E'), ('ysabeau_meule', -8, 84, 'N'), ('bleuenn_gosier', -270, 190, 'NE')]),
    "le marché des montagnes, à l'est du pont": ({0: ('briac_enclume', 'judikael_rouille', None), 1: ('mathurin_lepierre', None, 'evrard_rabot'), 2: (None, 'ermeline_colporte', None), 3: ('ermessinde_motte', 'alix_javelle', 'raoul_gerbier'), 4: ('griselidis_racine', 'gaspard_martel', None), 5: ('lou_martel', None, None)}, (),
@@ -374,11 +384,13 @@ def scene(nom='le marché des plaines', fond_=None, tier=3):
         X, Y = (round((q-c)*160) for q, c in zip(PL.COEURS[p][:2], coin)); L += [(Y+y, lambda I, f=f, X=X, Y=Y: f(I, X, Y)) for y, f in garnie(p, tier, qui, ferme) if y > -800]; L += [(Y+y, lambda I, i=i, x=X+x, y=Y+y, v=v: VI.pose_(I, x, y, (*TV.metier(i), i), v)) for i, x, y, v in gens]
     [f(im) for _, f in sorted(L, key=lambda q: q[0])]; return im.convert('RGB')
 def pieces(out, e=4):
-    """ce qu'on pose sur les places, à la même échelle que quelqu'un : l'ancre, les bacs, les caisses, l'ardoise, l'ours"""
-    import marche as MC, vie as VI, taverne as TV
-    o = Image.new('RGBA', (470, 250), (110, 110, 112, 255)); met = lambda q, x, y: o.alpha_composite(q[0], (x-q[1], y-q[2]))
-    for q, x, y in ((ancre(), 60, 122), (MC.tas(0), 160, 118), (tableau(), 262, 118), (ours_pierre(), 340, 118), (__import__('tresors').tronc(0), 420, 114), *((arbre(p), 60+i*88, 238) for i, p in enumerate(('plaines', 'port', 'montagnes', 'guilde'))), (arbre_nu(), 414, 238)): met(q, x, y)
-    for i, x, y, v in (('hersent_martelot', 114, 122, 'S'), ('corentin_plume', 214, 124, 'S')): VI.pose_(o, x, y, (*TV.metier(i), i), v)
+    """ce qu'on pose sur les places, à la même échelle que quelqu'un : les puits, les réverbères, l'ancre, les caisses, l'ardoise, les ours, la barque chargée"""
+    import marche as MC, vie as VI, taverne as TV, dehors as DH, barques as BA
+    o = Image.new('RGBA', (560, 300), (110, 110, 112, 255)); met = lambda q, x, y: o.alpha_composite(q[0], (x-q[1], y-q[2]))
+    for q, x, y in ((DH.puits(1, 'plaines'), 44, 130), *((DH.puits(2, p), 122+i*78, 130) for i, p in enumerate(('plaines', 'port', 'montagnes', 'hors'))), (DH.reverbere(1, 'plaines', 0, -1), 442, 130), (DH.reverbere(1, 'port'), 474, 130),
+                    (ourse(), 48, 280), (ours_pierre(), 124, 280), (tableau(), 192, 280), (MC.tas(0), 280, 280), (ancre(), 380, 280)): met(q, x, y)
+    for u, v in (('n', 460), ('s', 526)): b = BA.barque(u, 3, 'port'); b = b[0].crop(b[0].getbbox()); w = Image.new('RGBA', (62, 164), (33, 88, 140, 255)); w.alpha_composite(b, ((62-b.width)//2, 160-b.height)); o.paste(w, (v-30, 134))
+    for i, x, y, v in (('hersent_martelot', 226, 278, 'S'), ('corentin_plume', 330, 278, 'S'), ('yannick_maree', 526, 122, 'S')): VI.pose_(o, x, y, (*TV.metier(i), i), v)
     o.resize((o.width*e, o.height*e), 0).convert('RGB').save(out)
 if __name__ == '__main__' and sys.argv[1:2] == ['pieces']: pieces(sys.argv[2])
 elif __name__ == '__main__' and sys.argv[1:2] == ['marche']: import place as P_; P_.scene(*sys.argv[3:4]).save(sys.argv[2])

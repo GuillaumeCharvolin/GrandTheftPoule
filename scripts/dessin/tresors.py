@@ -212,7 +212,7 @@ def barque(o=0):
         z = trou & (np.roll(~trou, 1, 0) | np.roll(~trou, 2, 0)); a[z, :3] = (a[z, :3]*.6).astype(int)      # l'ombre du bordage du dessus
         if o == 1: z = trou & ell(a, cx-13, y0-10, 11, 2.6); a[z, :3] = (a[z, :3]*.5).astype(int); tresor(a, cx-13, y0-13, ((-6, -1, 'o', 1), (1, -2, 'd', 1), (7, -1, 'e', 1), (-3, 4, 'e', 0), (4, 4, 'c', 0)), trou); eclat_(a, cx-12, y0-18); oeuf(a, cx-24, y0+7, 'c')
         b = trou & ~np.roll(trou, -1, 0); a[b, :3] = rgb(T)[4]; b = trou & ~b & np.roll(b, -1, 0) & (X % 9 < 6); a[b, :3] = rgb(T)[2]      # l'épaisseur du bois, en bas, au jour
-        for x, y, l, s_ in ((4, 5, 25, -.12), (12, 11, 22, .1)):      # les planches arrachées
+        for x, y, l, s_ in ((4, 4, 25, -.12), (12, 9, 22, .1)):      # les planches arrachées
             c = np.abs(X-cx-x) <= l/2; z = c & (np.abs(Y-y0-y-(X-cx-x)*s_) <= 2.4); mets(a, z, FRAIS, np.where(Y-y0-y-(X-cx-x)*s_ > 1, 1, np.where((X+Y) % 9 == 0, 1, 2))); [a.__setitem__((round(y0+y+u*s_), cx+x+u, slice(0, 3)), rgb(FER)[1]) for u in (-l//2+3, l//2-2)]
     else:
         for x, y, l, s_ in ((-13, -24, 29, -.1), (-12, -16.5, 27, .12)):
@@ -276,7 +276,7 @@ def epouvantail(o=0):
         q = (w < 1.06) & (Y >= haut-1) & (Y < haut) & b; a[q, :3] = rgb(TU)[0]; q = (w < 1.02) & (Y > bas) & (Y <= bas+4) & b; a[q, :3] = rgb(TU)[np.where(Y-bas <= 1, 0, np.where(Y-bas <= 2, 4, np.where(Y-bas <= 3, 3, 0)).astype(int))][q]      # l'ourlet du bas, retourné
         for u in range(-9, 10, 3):      # les points cassés : un bout de fil en haut, un en bas
             y1 = int(haut[0, cx+u]); y2 = int(bas[0, cx+u]); a[y1-3:y1+(1 if u % 2 else 2), cx+u, :3] = rgb(CORDE)[3]; a[y1-3, cx+u, :3] = rgb(CORDE)[4]
-            if abs(u) < 9: a[y2+2:y2+5, cx+u, :3] = rgb(CORDE)[[4, 3, 2]]
+            if abs(u) < 9: q = b[y2+2:y2+5, cx+u] & b[y2+3:y2+6, cx+u]; a[y2+2:y2+5, cx+u, :3][q] = rgb(CORDE)[[4, 3, 2]][q]
         for x, y in ((-20, 3), (-15, 5), (-23, 5)): a[y0+y, cx+x:cx+x+4, :3] = P['p'][:3]; a[y0+y, cx+x:cx+x+4, 3] = 255; a[y0+y+1, cx+x+1:cx+x+5] = (*P['q'][:3], 255)
     else:
         for u, v in c_: a[v+3, cx+u, :3] = rgb(TU)[0]; a[v+4, cx+u, :3] = rgb(TU)[1]

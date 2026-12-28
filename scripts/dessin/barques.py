@@ -1,5 +1,5 @@
 """Les barques de l'île, dessinées à la main dans leurs deux sens (la proue au nord, la proue au sud) : une coque à clins, un pontet à la proue avec son taquet, trois bancs, deux rames.
-Une matière = des aplats et des traits entiers ; ni trame, ni pixel tout seul. 0 et 1 : les rames ; 2 : une voile roulée. Au port, un pavillon à la tête du vison, à l'arrière.
+Une matière = des aplats et des traits entiers ; ni trame, ni pixel tout seul. 0 et 1 : les rames ; 2 : une voile roulée ; 3 : chargée pour le marché. Au port, un pavillon à la tête du vison, à l'arrière.
 python3 barques.py <png> : la planche"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os
@@ -47,14 +47,14 @@ def barque(sens='s', var=0, pays=None):
     def banc(s):
         j = jj(s); l = wi[j]; y = j-9; rect(-l, y-4, l, y+3, CHENE[2]); rect(-l, y-4, l, y-4, CHENE[4]); rect(-l, y+1, l, y+1, CHENE[1]); rect(-l, y-5, l, y-5, N_); rect(-l, y+4, l, y+5, CHENE[0]); rect(-l, y+6, l, y+6, N_); rect(-l, y+7, l, y+9, FONCE[0])
     # ce qu'on y a posé
-    for s in (34, 78, 100) if nord else (100, 78, 34): banc(s)
+    for s in (34, 78, 100) if nord else (100, 78, 34): (var < 3 or s != 78) and banc(s)
     if var == 2:      # la voile roulée sur les bancs, serrée par quatre liens
         a, b = sorted((jj(30), jj(106)))
         for j in range(a, b+1):
             e = 6-(j-a < 2)*2-(b-j < 2)*2; lien = (j-a) % 22 in (10, 11)
             for x in range(-e, e+1): px(x-1, j-13, N_ if abs(x) == e or j in (a, b) else CORDE[1] if lien else TOILE[1] if x < -3 else TOILE[4] if 1 < x < 4 else TOILE[3] if x > -1 else TOILE[2])
     else:      # les deux rames, couchées ensemble
-        for x0, d in ((-7, 0), (7, 5)):
+        for x0, d in ((-7, 0), (7, 5)) if var < 3 else ((-12, 0), (12, 5)):
             a, b = sorted((jj(28+d), jj(108+d-6))); pelle = (lambda j: j-a) if nord else (lambda j: b-j)
             for j in range(a, b+1):
                 k = pelle(j); e = 3 if k < 18 else 1; e -= k in (0,)
@@ -79,6 +79,13 @@ def barque(sens='s', var=0, pays=None):
     for g in ([(L-5, 1)] if nord else [(4, 0)]): j = g[0]; [px(x, j-z[j]+(0 if g[1] else 0), N_) for x in range(-wi[j], wi[j]+1)]
     for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)): bord |= M & ~np.roll(M, (dy, dx), (0, 1))
     A[bord] = (*N_, 255); j = jj(10); y = j-z[j]; rect(-3, y-4, 3, y+2, N_); rect(-2, y-3, 2, y+1, FER[2]); rect(-2, y-3, 2, y-3, FER[4]); attache = (0, y-1)
+    if var > 2:      # chargée pour le marché (R, 28/12 : « barque avec des marchandises ? ce serait cool ») : une caisse de poisson, deux sacs, une caisse de laine, entre les deux bancs ; les rames le long du bord
+        import dehors as DH, denrees as DE, marche as MC, meubles as ME; a = DH.vide(CX*2, H); d = HAUT+(0 if nord else -15)
+        def charge(f): b = DH.vide(CX*2, H); f(b); m = b[..., 3] > 0; o = np.roll(m, (2, -2), (0, 1)) & ~m & (A[..., 3] > 0); o[:, :CX-wi[60]] = False; A[o, :3] = (A[o, :3]*.6).astype(np.uint8); A[m] = b[m].astype(np.uint8)
+        def sacs(b):
+            for x, y in ((-7, 0), (8, 2)):
+                for (i, j), c in ME.SAC.items(): b[d+63+y+j, CX+x+i] = (*c[:3], 255)
+        charge(lambda b: MC.caisse_(b, CX-12, d+45, 23, 11, 11, DE.poissons, graine=3)); charge(sacs); charge(lambda b: MC.caisse_(b, CX-10, d+86, 23, 11, 11, DE.laine, graine=5))
     if pays:      # le pavillon, à l'arrière : sa bête, jamais un aplat
         T, C = PAYS[pays]['tissu'], PAYS[pays]['accent']; j = jj(L-4); y0 = j-z[j]; [px(x, y, N_ if x in (-1, 2) else CHENE[4] if x == 1 else CHENE[2]) for y in range(y0-32, y0+1) for x in range(-1, 3)]; [px(x, y0-33, N_) for x in range(0, 2)]; B = BETES[pays]; l, h = 21, 16
         for i in range(l+2):
@@ -89,4 +96,4 @@ def barque(sens='s', var=0, pays=None):
                 px(x, y, v)
     return Image.fromarray(A), CX, HAUT+L//2, (attache[0], attache[1]-L//2)
 if __name__ == '__main__':
-    Q = [(s, v, p) for p in (None, 'port') for s in 'ns' for v in range(3)]; k = 4; I = Image.new('RGBA', (len(Q)*66, 190), (35, 110, 140, 255)); [I.alpha_composite(barque(*q)[0], (i*66-6, 4)) for i, q in enumerate(Q)]; I.resize((I.width*k//2, I.height*k//2), 0).convert('RGB').save(sys.argv[1])
+    Q = [(s, v, p) for p in (None, 'port') for s in 'ns' for v in range(4)]; k = 4; I = Image.new('RGBA', (len(Q)*66, 190), (35, 110, 140, 255)); [I.alpha_composite(barque(*q)[0], (i*66-6, 4)) for i, q in enumerate(Q)]; I.resize((I.width*k//2, I.height*k//2), 0).convert('RGB').save(sys.argv[1])

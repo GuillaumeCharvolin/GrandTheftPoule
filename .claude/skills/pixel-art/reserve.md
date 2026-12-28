@@ -157,57 +157,76 @@
 | 13 | le buisson | validé | `village.BATIMENTS['buisson'](1, 'hors')` |
 | 14 | le panneau | validé | `village.BATIMENTS['panneau'](1, 'plaines')` |
 | 15 | l'épave | validé | `village.BATIMENTS['epave'](1, 'port')` |
-| 16 | le puits | vu, pas validé | `village.BATIMENTS['puits'](2, 'plaines')` |
-| 17 | le brasero | vu, pas validé | `village.BATIMENTS['brasero'](2, 'plaines')` |
-| 18 | l'abri (son toit : validé) | vu, pas validé | `village.BATIMENTS['abri'](1, 'hors')` |
-| 19 | la couchette | vu, pas validé | `dehors.couchette()` |
-| 20 | un trésor : la barrique échouée | validé | `tresors.TOUS['barrique'](0)` |
-| 21 | un trésor : la barrique échouée, ouvert | validé | `tresors.TOUS['barrique'](1)` |
-| 22 | un trésor : le tronc creux | validé | `tresors.TOUS['tronc'](0)` |
-| 23 | un trésor : le tronc creux, ouvert | validé | `tresors.TOUS['tronc'](1)` |
-| 24 | un trésor : le wagonnet oublié | validé | `tresors.TOUS['wagonnet'](0)` |
-| 25 | un trésor : le wagonnet oublié, ouvert | validé | `tresors.TOUS['wagonnet'](1)` |
-| 26 | un trésor : la brique qui bouge | validé | `tresors.TOUS['ruine'](0)` |
-| 27 | un trésor : la brique qui bouge, ouvert | validé | `tresors.TOUS['ruine'](1)` |
-| 28 | un trésor : la barque retournée | vu, pas validé | `tresors.TOUS['barque'](0)` |
-| 29 | un trésor : la barque retournée, ouvert | vu, pas validé | `tresors.TOUS['barque'](1)` |
-| 30 | un trésor : la cloche tombée | vu, pas validé | `tresors.TOUS['cloche'](0)` |
-| 31 | un trésor : la cloche tombée, ouvert | vu, pas validé | `tresors.TOUS['cloche'](1)` |
-| 32 | un trésor : le gros épouvantail | vu, pas validé | `tresors.TOUS['epouvantail'](0)` |
-| 33 | un trésor : le gros épouvantail, ouvert | vu, pas validé | `tresors.TOUS['epouvantail'](1)` |
-| 34 | la marque de la bande de la forêt (la hache) | validé | `marques.sur('foret')` |
-| 35 | la marque de la bande du massif (l'œuf fêlé) | validé | `marques.sur('massif')` |
-| 36 | la marque de la bande du lac (l'arête) | validé | `marques.sur('lac')` |
-| 37 | l'étal, tier 1 | validé | `marche.etal(1)` |
-| 38 | l'étal, tier 2 | validé | `marche.etal(2)` |
-| 39 | l'étal, tier 3 | validé | `marche.etal(3)` |
-| 40 | l'étal incliné, plaines | validé | `marche.etal34(3, 'plaines', -1, 'ouvert', (1, 1, 1), 'tout')` |
-| 41 | l'étal incliné, port | validé | `marche.etal34(3, 'port', 1, 'ouvert', (1, 1, 1), 'tout')` |
-| 42 | l'étal incliné, montagnes | validé | `marche.etal34(3, 'montagnes', 1, 'ouvert', (1, 1, 1), 'tout')` |
-| 43 | l'étal incliné, guilde | validé | `marche.etal34(3, 'hors', -1, 'ouvert', (1, 1, 1), 'tout')` |
-| 44 | la fontaine au renard | validé | `fontaines.fontaine('plaines')` |
-| 45 | la fontaine au vison | vu, pas validé | `fontaines.fontaine('port')` |
-| 46 | la fontaine à l'ours | vu, pas validé | `fontaines.fontaine('montagnes')` |
-| 47 | la fontaine à la balance | vu, pas validé | `fontaines.fontaine('guilde')` |
-| 48 | le chêne en bac | validé | `place.arbre('plaines')` |
-| 49 | le sapin en bac | vu, pas validé | `place.arbre('montagnes')` |
-| 50 | le pin en bac | vu, pas validé | `place.arbre('port')` |
-| 51 | l'ancre du port | vu, pas validé | `place.ancre()` |
-| 52 | l'ours de l'esplanade du trône | vu, pas validé | `place.ours_pierre()` |
-| 53 | l'ardoise du chef de la guilde | vu, pas validé | `place.tableau()` |
-| 54 | l'arbre d'une place au premier niveau | vu, pas validé | `place.arbre_nu()` |
-| 55 | l'étal sans marchand | validé | `marche.etal(3, 'port', 'ferme')` |
-| 56 | l'étal de la guilde, tier 1 | vu, pas validé | `marche.comptoir(1)` |
-| 57 | l'étal de la guilde, tier 2 | vu, pas validé | `marche.comptoir(2)` |
-| 58 | l'étal de la guilde, tier 3 | vu, pas validé | `marche.comptoir(3)` |
-| 59 | le mât et sa bannière | vu, pas validé | `marche.mat()` |
-| 60 | les caisses | vu, pas validé | `marche.tas(0)` |
-| 61 | la charrette et ses sacs | validé | `marche.charrette()` |
-| 62 | la tombe : la dalle | validé | `dehors.tombe(1, 'montagnes')` |
-| 63 | l'échafaudage de perches (stade 1) | validé | `dehors.chantier(1)` |
-| 64 | la charpente (stade 2) | validé | `dehors.chantier(2)` |
-| 65 | l'échafaudage à escalier (stade 3) | validé | `dehors.chantier(3)` |
-| 66 | le lampadaire | validé | `dehors.reverbere(1, 'plaines')` |
+| 16 | le brasero | vu, pas validé | `village.BATIMENTS['brasero'](2, 'plaines')` |
+| 17 | l'abri (son toit : validé) | vu, pas validé | `village.BATIMENTS['abri'](1, 'hors')` |
+| 18 | le puits, palier 1 | vu, pas validé | `dehors.puits(1, 'plaines')` |
+| 19 | le puits, palier 2, aux plaines | vu, pas validé | `dehors.puits(2, 'plaines')` |
+| 20 | le puits, palier 2, au port | vu, pas validé | `dehors.puits(2, 'port')` |
+| 21 | le puits, palier 2, aux montagnes | vu, pas validé | `dehors.puits(2, 'montagnes')` |
+| 22 | le puits, palier 2, à la guilde | vu, pas validé | `dehors.puits(2, 'hors')` |
+| 23 | la couchette | vu, pas validé | `dehors.couchette()` |
+| 24 | un trésor : la barrique échouée | validé | `tresors.TOUS['barrique'](0)` |
+| 25 | un trésor : la barrique échouée, ouvert | validé | `tresors.TOUS['barrique'](1)` |
+| 26 | un trésor : le tronc creux | validé | `tresors.TOUS['tronc'](0)` |
+| 27 | un trésor : le tronc creux, ouvert | validé | `tresors.TOUS['tronc'](1)` |
+| 28 | un trésor : le wagonnet oublié | validé | `tresors.TOUS['wagonnet'](0)` |
+| 29 | un trésor : le wagonnet oublié, ouvert | validé | `tresors.TOUS['wagonnet'](1)` |
+| 30 | un trésor : la brique qui bouge | validé | `tresors.TOUS['ruine'](0)` |
+| 31 | un trésor : la brique qui bouge, ouvert | validé | `tresors.TOUS['ruine'](1)` |
+| 32 | un trésor : la barque retournée | vu, pas validé | `tresors.TOUS['barque'](0)` |
+| 33 | un trésor : la barque retournée, ouvert | vu, pas validé | `tresors.TOUS['barque'](1)` |
+| 34 | un trésor : la cloche tombée | validé | `tresors.TOUS['cloche'](0)` |
+| 35 | un trésor : la cloche tombée, ouvert | validé | `tresors.TOUS['cloche'](1)` |
+| 36 | un trésor : le gros épouvantail | vu, pas validé | `tresors.TOUS['epouvantail'](0)` |
+| 37 | un trésor : le gros épouvantail, ouvert | vu, pas validé | `tresors.TOUS['epouvantail'](1)` |
+| 38 | la marque de la bande de la forêt (la hache) | validé | `marques.sur('foret')` |
+| 39 | la marque de la bande du massif (le gourdin) | validé | `marques.sur('massif')` |
+| 40 | la marque de la bande du lac (l'arête) | validé | `marques.sur('lac')` |
+| 41 | l'étal, tier 1 | validé | `marche.etal(1)` |
+| 42 | l'étal, tier 2 | validé | `marche.etal(2)` |
+| 43 | l'étal, tier 3 | validé | `marche.etal(3)` |
+| 44 | l'étal incliné, plaines | validé | `marche.etal34(3, 'plaines', -1, 'ouvert', (1, 1, 1), 'tout')` |
+| 45 | l'étal incliné, port | validé | `marche.etal34(3, 'port', 1, 'ouvert', (1, 1, 1), 'tout')` |
+| 46 | l'étal incliné, montagnes | validé | `marche.etal34(3, 'montagnes', 1, 'ouvert', (1, 1, 1), 'tout')` |
+| 47 | l'étal incliné, guilde | validé | `marche.etal34(3, 'hors', -1, 'ouvert', (1, 1, 1), 'tout')` |
+| 48 | la fontaine au renard | validé | `fontaines.fontaine('plaines')` |
+| 49 | la fontaine au vison | vu, pas validé | `fontaines.fontaine('port')` |
+| 50 | la fontaine à l'ours | vu, pas validé | `fontaines.fontaine('montagnes')` |
+| 51 | la fontaine à la balance | vu, pas validé | `fontaines.fontaine('guilde')` |
+| 52 | le chêne en bac | validé | `place.arbre('plaines')` |
+| 53 | le sapin en bac | vu, pas validé | `place.arbre('montagnes')` |
+| 54 | le pin en bac | vu, pas validé | `place.arbre('port')` |
+| 55 | l'ancre du port | vu, pas validé | `place.ancre()` |
+| 56 | l'ours de l'esplanade du trône | vu, pas validé | `place.ours_pierre()` |
+| 57 | l'ardoise du chef de la guilde | validé | `place.tableau()` |
+| 58 | l'ourse et son petit | vu, pas validé | `place.ourse()` |
+| 59 | la barque chargée | vu, pas validé | `barques.barque('n', 3, 'port')` |
+| 60 | des marchandises : le bois | vu, pas validé | `denrees.piece('bois')` |
+| 61 | des marchandises : la paille | vu, pas validé | `denrees.piece('paille')` |
+| 62 | des marchandises : le lin | vu, pas validé | `denrees.piece('lin')` |
+| 63 | des marchandises : la farine | vu, pas validé | `denrees.piece('farine')` |
+| 64 | des marchandises : les pierres taillées | vu, pas validé | `denrees.piece('pierres')` |
+| 65 | des marchandises : la charrette de pierres | vu, pas validé | `denrees.piece('chariot')` |
+| 66 | des marchandises : la viande | vu, pas validé | `denrees.piece('viande')` |
+| 67 | des marchandises : la laine | vu, pas validé | `denrees.piece('laines')` |
+| 68 | des marchandises : le poisson qui sèche | vu, pas validé | `denrees.piece('sechoir')` |
+| 69 | des marchandises : le poisson | vu, pas validé | `denrees.piece('poisson')` |
+| 70 | des marchandises : la ferraille | vu, pas validé | `denrees.piece('ferraille')` |
+| 71 | des marchandises : l'ail des ours | vu, pas validé | `denrees.piece('ail')` |
+| 72 | l'arbre d'une place au premier niveau | vu, pas validé | `place.arbre_nu()` |
+| 73 | l'étal sans marchand | validé | `marche.etal(3, 'port', 'ferme')` |
+| 74 | l'étal de la guilde, tier 1 | validé | `marche.comptoir(1)` |
+| 75 | l'étal de la guilde, tier 2 | validé | `marche.comptoir(2)` |
+| 76 | l'étal de la guilde, tier 3 | validé | `marche.comptoir(3)` |
+| 77 | le mât et sa bannière | vu, pas validé | `marche.mat()` |
+| 78 | les caisses | vu, pas validé | `marche.tas(0)` |
+| 79 | la charrette et ses sacs | validé | `marche.charrette()` |
+| 80 | la tombe : la dalle | validé | `dehors.tombe(1, 'montagnes')` |
+| 81 | l'échafaudage de perches (stade 1) | validé | `dehors.chantier(1)` |
+| 82 | la charpente (stade 2) | validé | `dehors.chantier(2)` |
+| 83 | l'échafaudage à escalier (stade 3) | validé | `dehors.chantier(3)` |
+| 84 | le lampadaire | validé | `dehors.reverbere(1, 'plaines')` |
+| 85 | le lampadaire, dans l'autre sens | vu, pas validé | `dehors.reverbere(1, 'plaines', 0, -1)` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`
@@ -303,6 +322,9 @@
 ## À ne pas reprendre
 | quoi | ce qu'il en a dit | où ça en est |
 |---|---|---|
+| une peinture bleue sur le visage, des griffes sous les yeux | « ça fait comme des pleurs » (28/12) | du violet, du rouge, une cicatrice, des boucles d'oreilles (`accords.teintes`) |
+| l'eau figée qui tombe d'une fontaine | « ça fera trop bizarre » tant que rien ne bouge (28/12) | des bassins pleins ; les jets à part (`fontaines.jets_`) |
+| les côtés rabattus de l'épouvantail ouvert | « la couture ne s'ouvre pas de ce côté » (28/12) | il s'ouvre le long de sa couture (`tresors.epouvantail`) |
 | un grand ours sculpté, réaliste ; des statues peluches aux gros yeux | « ça n'a pas à être menaçant / guerrier », « pas mignon pour être mignon, c'est élégant et subtil » (28/12) | le masque et le corps droit du renard (`sculpture.py`) |
 | l'ours sur un rocher, l'eau sous ses pattes | « on ne comprend pas trop d'où sort l'eau » (28/12) | des gradins, une bouche de bronze, une vasque (`fontaines.montagnes`) |
 | deux caisses claires empilées | « font slop », « de carton » (28/12) | des caisses de planches clouées (`marche.caisse_`) |

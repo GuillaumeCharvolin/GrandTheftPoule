@@ -154,7 +154,7 @@ def panier(im, x, y):
     """le panier à linge, un drap qui dépasse"""
     ombre(im, x-1, y, 10, 2); pose(im, x, y, ('.....kkkkkkk.....', '...kk4433443kk...', '..k334423443322k.', '.kE3312234421133Ek', 'kEDkk1223321kkkEDk', 'kDCDDkkkkkkkDDEDCk', 'kCBDDCEDDCEDDCDCBk', '.kDCBDDCBDDCBDDCk.', '.kBDDCBDDCBDDCBDk.', '.kDCBDDCBDDCBDDCk.', '..kBCCBBCCBBCCBk..', '...kkkkkkkkkkkk...'), {**lettres('BCDE', gam('5a3416 7e5024 a87238 d09c58')), **lettres('01234', BLANC)})
 @functools.lru_cache(None)
-def stere(w, h, g=2):
+def stere(w, h, g=2, abri=True):
     """le bois rangé, vu du bout : des rondins et des quartiers de toutes les tailles, serrés les uns contre les autres ; chacun a son écorce, son bois clair, ses cernes et sa fente"""
     r = random.Random(g); P = []; pas = 9.2; j = 0; y = h-4.4
     while y > -2:
@@ -163,7 +163,9 @@ def stere(w, h, g=2):
         y -= pas*.84; j += 1
     Y, X = np.mgrid[:h, :w]; D = np.stack([np.hypot(X-a, Y-b)-c for a, b, c, _ in P]); A_ = np.argsort(D, 0)[:2]; d0, d1 = np.take_along_axis(D, A_, 0); q = A_[0]; e = (d1-d0)/2; cx, cy, gr = (np.array([p[i] for p in P])[q] for i in (0, 1, 3)); dx, dy = X-cx, Y-cy; e = np.minimum(e, np.minimum(np.minimum(X+.6, w-.4-X), h-.4-Y)); l = (dx-dy)*.5
     k = np.where(e < .5, 0, np.where(e < 1.15, np.where(l > .8, 2, 1), np.where(l > 1.3, 5, np.where(l < -1.8, 3, 4)))); c = np.hypot(dx, dy); k = np.where((e >= 1.2) & (np.abs(c-2.3) < .5) & (gr % 3 != 0), 3, k); k = np.where((c < .8) & (e > 1.2), 2, k); an = gr*.7; f = np.abs(dx*np.sin(an)-dy*np.cos(an)); k = np.where((e > 1.1) & (f < .55) & (dx*np.cos(an)+dy*np.sin(an) > .5) & (gr % 2 == 0), 2, k)
-    haut = np.array([min(p[1]-p[2] for p in P if abs(p[0]-x) < 4.6)-3.4 for x in range(w)]); vide_ = Y < np.maximum(1, haut)[None]; a = np.zeros((h, w, 4), np.uint8); a[..., :3] = np.array([c_[:3] for c_ in (N, *gam('4a2610 7a4a22 b07a3e d8a35c f0cc8c'))], np.uint8)[k]; a[..., 3] = 255; a[Y < 6, :3] = (a[Y < 6, :3]*.74).astype(np.uint8); a[Y < 3, :3] = (a[Y < 3, :3]*.8).astype(np.uint8); a[vide_] = (30, 16, 8, 255); return Image.fromarray(a, 'RGBA')
+    haut = np.array([min(p[1]-p[2] for p in P if abs(p[0]-x) < 4.6)-3.4 for x in range(w)]); vide_ = Y < np.maximum(1, haut)[None]; a = np.zeros((h, w, 4), np.uint8); a[..., :3] = np.array([c_[:3] for c_ in (N, *gam('4a2610 7a4a22 b07a3e d8a35c f0cc8c'))], np.uint8)[k]; a[..., 3] = 255
+    if abri: a[Y < 6, :3] = (a[Y < 6, :3]*.74).astype(np.uint8); a[Y < 3, :3] = (a[Y < 3, :3]*.8).astype(np.uint8)
+    a[vide_] = (30, 16, 8, 255); return Image.fromarray(a, 'RGBA')
 @functools.lru_cache(None)
 def bucher(n=25):
     """le bois de l'hiver, sous un appentis : le toit de bardeaux des granges, un mur de planches au fond, deux poteaux ; le bois remplit tout l'espace entre eux"""

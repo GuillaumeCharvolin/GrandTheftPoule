@@ -44,6 +44,12 @@ def bete(a, x, y, pays, T):
     """l'ours ou le vison, assis (x : son milieu, y : ses pieds)"""
     from dehors import lettres, T_, rgb
     C = CORPS_[pays]; n = max(len(l) for l in C); d = n//2-C[0].index('E')-1 if pays == 'port' else 0; lettres(a, x+d, y, C, T_('ABCDE', T)); H = TETES[pays]; m = len(H[0]); G = [l+l[-2::-1] for l in H]; G = [''.join('D' if q == 'C' and i > m+1 else q for i, q in enumerate(l)) for l in G]; lettres(a, x, y-len(C)+1, G, T_('ABCDE', T))
+OURSON = (('..kkk...', '.kEEEkkk', '.kDAAEEE', '.kDACCCC', '..kCCCCC', '..kCCACC', '..kCCACC', '..kECCCC', '..kEECCE', '...kEECA', '....kEEE', '.....kkk'),
+          ('...kCDEEEDk...', '..kBCDEEEDDk..', '..kBCDDEEDDk..', '.kBCCDDEEDDDk.', '.kBCCDDDEDDDk.', '.kBCkCDDDCkDDk', 'kBCCkCDkDCkDDk', 'kBBCkCDkDCkDDk', '.kBCkCDkDCkDk.', '..kkkkkkkkkkk.'))
+def ourson(a, x, y, T):
+    """le petit de l'ourse, assis comme elle"""
+    from dehors import lettres, T_
+    H, C = OURSON; lettres(a, x, y, C, T_('ABCDE', T)); lettres(a, x, y-len(C)+2, [''.join('D' if q == 'C' and i > len(l) else q for i, q in enumerate(l+l[-2::-1])) for l in H], T_('ABCDE', T))
 def ours(a, x, y, T): bete(a, x, y, 'montagnes', T)
 def vison(a, x, y, T, P=None):
     """le vison assis, une patte posée sur le poisson qu'il vient de prendre (P : le bronze du poisson)"""

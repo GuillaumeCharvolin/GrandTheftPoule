@@ -142,6 +142,11 @@ Toujours commencer par la colonne de gauche.
 - **On suit l'eau du haut en bas** (« on comprend pas trop d'où sort l'eau ») : une bouche ou une gueule d'où elle sort, ce qui la reçoit, par où elle déborde. Ce qu'une bête tient est entier et tenu (« le poisson sort un peu de nulle part »).
 - **Une place reste belle au fil du temps** (« ce serait triste que la place devienne moins jolie ») : montrer chaque niveau ; des étals ouverts d'abord, jamais un étal fermé à côté d'un étal plein.
 - **Un ponton est un sol** : il passe sous tout ce qui est posé dessus, et n'a pas de pieu contre un quai de pierre.
+- **Chaque royaume montre ses métiers dans son décor**, sans que ce soit exclusif (« c'est normal qu'il y ait du commerce », 28/12) : bois, foin, farine, lin aux plaines ; pierre, laine, viande aux montagnes ; ferraille, lin, ail des ours, poisson au port (`denrees.py`).
+- **Un chemin mène quelque part** (« enlever ce morceau de chemin qui ne va nulle part ») : il part du puits et finit à une vraie entrée. **Une route qui tourne fait une grande courbe** (« trop en angle droit »), même juste après un pont ; ce qui la borde ne mord pas dessus.
+- **Le milieu est au milieu** (« pas centré », sept fois) : un puits, une fontaine est au centre exact de son rond, à chaque palier. → œil : compter les pixels de chaque côté.
+- **Un visage peint ne pleure pas** (« ça fait comme des pleurs ») : ni bleu, ni cyan, ni traits sous les yeux. **Les gens d'une image ont leurs mains.**
+- **Pas d'eau qui tombe tant que rien ne bouge** : des bassins pleins et calmes ; la texture se garde à part.
 
 ### L'idée, l'ambition ●●
 « ça manque de grandiose », « pas assez grandiose et ça manque de personnalité » · « chaque bâtiment spécial, ça devrait être l'occasion de faire un truc différent » · « trop convenu » · « trop ligne droite » · « trop simple par rapport à la carrière » · « pas assez stylé » (poule d'or)
@@ -175,6 +180,9 @@ Toujours commencer par la colonne de gauche.
 ### Ce qui touche, ce qui porte ●
 « la pince tient bizarrement la pierre » · « le pied supporte du vide » · « une bûche qui est dans le mur » · « faut quand même que les bûches se soutiennent sur le mur » · « le blé est trop dans la maison »
 - **Un socle s'arrête à ce qu'il porte** (« la pierre blanche va trop loin ») ; un poteau finit par un pied net, d'un seul contour, sans pointe d'autre chose qui dépasse dessous.
+- **Ce qui pend montre son lien** (« ya pas de lien entre le sceau et le truc au-dessus dans le puits », 28/12) : la corde va du treuil à l'anse. **Ce qui est à côté descend aussi bas que lui** (« les piliers s'arrêtent avant la fin du puits, genre problème de layer ») : même ligne de sol.
+- **Une corde, une lanière reste courte** et ne passe jamais derrière autre chose. **On ouvre le long de la couture**, pas ailleurs. Une caisse ouverte a son bord tout autour, l'intérieur est bâti (planches, membrures), pas un flou.
+- **Un lampadaire existe dans les deux sens** : deux par deux, les lanternes vers l'extérieur ; seul, au-dessus de ce qu'il éclaire.
 - **Un récipient est aussi gros que ce qu'il contient**, et ce qu'il contient est **dedans**, coupé par son bord et dans son ombre (le sac du tronc).
 - **Ce qu'un récipient contient s'arrête au bord de devant** (« le sac de farine se mélange au côté de la carriole », « la carriole se mélange avec la pierre », 28/12) : le trait noir du bord, puis son dessus au jour, passent devant ; rien n'est coupé sans trait. → machine : `dehors.referme` ferme tout trait ouvert.
 - Ce qui est posé contre un mur le **touche** sans y entrer ; une pile penche vers le mur qui la tient, et se retourne de l'autre côté. Une cale ne dépasse pas de ce qu'elle porte. Ce qui pend se tient comme un paquet : des cordes qui font le tour, un crochet. → œil : à la loupe, chaque contact, à gauche et à droite.

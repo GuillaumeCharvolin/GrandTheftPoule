@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 import arbres as A, copies as CO, escaliers as ES, meubles as M, sols as SO
 from arbres import N, gam
 from facades import PAYS, groupe, rends, toit, usage
-from volumes import PIERRE, tour
+from volumes import PIERRE, pave, tour
 BOIS = CO.POTEAU; FRAIS = CO.TRANCHE; FER = CO.FER; CORDE = gam('4a3820 7a6034 b09054 d8bc80 f0dcac'); LAINE = gam('8c8478 c0b8a8 e4dccc f6f0e4 ffffff'); OR_ = gam('6a3a00 a86200 f0a010 ffd850 fff6c0')
 PLANCHE = gam('3a200e 6a4020 8e5a2c b47a40 d29c5c')      # une planche sciée, entre le bois sombre du poteau et la coupe fraîche
 def vide(w=140, h=130): return np.zeros((h, w, 4), int)
@@ -120,20 +120,26 @@ PIED_PUITS = 11      # du milieu de la margelle, au sol, à son pied : pour la p
 SEAU = ('.kkkkkkk.', 'kEDCCCDEk', 'kkkkkkkkk', 'kCEDDCBBk', 'kFGGFFfFk', 'kCEDDCBBk', '.kCEDCBk.', '.kFGFFfk.', '.kCDDBBk.', '..kkkkk..')
 @functools.lru_cache(None)
 def puits(stade=2, pays='plaines', var=0):
-    """le puits : la margelle ronde, l'eau des rivières au fond, à l'ombre ; un treuil, sa corde enroulée, sa manivelle, le seau ; les poteaux de l'île, un petit toit"""
-    L = [tour(0, -11, 0, 13, ((0, 16), (13, 16)), PIERRE, 'briques', g=(g := groupe()), h=6, l=9, k_=.7, dt=1, r=16), tour(0, -11, 13, 16, ((0, 17.4), (16, 17.4)), PIERRE, 'uni', g=g, k_=.7, dt=1)]; i, ox, oy = rends(L, 100, 130); a = vide(100, 130); cx, y0 = 50, 116; colle(a, i, cx-ox, y0-oy); Y, X = grille(a)
-    e = SO.matiere('eau'); e = np.array(e)[..., :3].astype(int); ex, ey = cx, y0-27; m = ell(a, ex, ey, 13.4, 9.4); a[autour(m) & ~m] = (0, 0, 0, 255); a[m, :3] = e[(Y*1+40) % 256, (X+90) % 256][m]; a[m, 3] = 255
-    haut = m & ~ell(a, ex-1, ey+5.4, 13.6, 9.6); a[haut, :3] = rgb(PIERRE)[1]; a[haut & (Y % 4 == 0), :3] = rgb(PIERRE)[0]; a[haut & ((X+(Y//4)*4) % 8 == 0), :3] = rgb(PIERRE)[0]      # la paroi du fond : on regarde dans le trou
+    """Le puits. Au premier niveau, un puits de village ; au deuxième (R, 28/12 : « un puits de palier 2, ce serait cool, et ça servirait pour les différentes places »), le même, bâti : la maçonnerie du royaume, sa margelle et sa marche de pierre claire, deux piliers maçonnés, les tuiles du royaume, un seau cerclé.
+    Le puits : la margelle ronde, l'eau des rivières au fond, à l'ombre ; un treuil, sa corde enroulée, sa manivelle, le seau ; les poteaux de l'île, un petit toit"""
+    dur = stade > 1; up = 3 if dur else 0; import briques as BR; B, C = BR.cinq(pays)
+    if dur: L = [tour(0, -11, 0, 3, ((0, 21), (3, 21)), C, 'briques', g=groupe(), h=3, l=13, k_=.7, dt=0, r=20), tour(0, -11, 3, 16, ((3, 16), (16, 16)), B, 'briques', g=(g := groupe()), h=6, l=9, k_=.7, dt=1, r=16), tour(0, -11, 16, 20, ((3, 17.4), (20, 17.4)), C, 'briques', g=g, h=4, l=11, k_=.7, dt=1, r=17)]
+    else: L = [tour(0, -11, 0, 13, ((0, 16), (13, 16)), PIERRE, 'briques', g=(g := groupe()), h=6, l=9, k_=.7, dt=1, r=16), tour(0, -11, 13, 16, ((0, 17.4), (16, 17.4)), PIERRE, 'uni', g=g, k_=.7, dt=1)]
+    i, ox, oy = rends(L, 100, 130); a = vide(100, 130); cx, y0 = 50, 116; colle(a, i, cx-ox, y0-oy); Y, X = grille(a)
+    e = SO.matiere('eau'); e = np.array(e)[..., :3].astype(int); ex, ey = cx, y0-27-up-dur; m = ell(a, ex, ey, 13.4, 9.4); a[autour(m) & ~m] = (0, 0, 0, 255); a[m, :3] = e[(Y*1+40) % 256, (X+90) % 256][m]; a[m, 3] = 255
+    haut = m & ~ell(a, ex-1, ey+5.4, 13.6, 9.6); P_ = B if dur else PIERRE; a[haut, :3] = rgb(P_)[1]; a[haut & (Y % 4 == 0), :3] = rgb(P_)[0]; a[haut & ((X+(Y//4)*4) % 8 == 0), :3] = rgb(P_)[0]      # la paroi du fond : on regarde dans le trou
     bord = m & ~haut & autour(haut, 2); a[bord, :3] = (12, 44, 60); s_ = m & ~haut & (X < ex-6-(Y-ey)*.3); a[s_, :3] = (a[s_, :3]*.72).astype(int)
     for x, y, l, c in ((ex-3, ey+5, 6, '58b0c0'), (ex-1, ey+6, 3, 'c0ecf0'), (ex+5, ey+3, 4, '58b0c0'), (ex-7, ey+3, 3, '3488a4')): a[y, x:x+l, :3] = rgb(gam(c))[0]
-    for s in (-1, 1): piece(a, CO.poteau(50, 7), cx+s*20, y0-7)
-    z = y0-7-34; m = rect(a, cx-19, z, cx+19, z+4) & ~rect(a, cx-22, z, cx-17, z+4) & ~rect(a, cx+17, z, cx+22, z+4); mets(a, m, BOIS, np.where(Y == z, 4, np.where(Y == z+4, 1, 2+(X % 9 == 3))))      # le treuil
+    for s in (-1, 1):
+        if dur: i, ox, oy = rends([pave(s*22-5, s*22+5, -9, 1, 0, 6, C, 'maconne', h=6, l=14, g=groupe(), dt=1), pave(s*22-3, s*22+3, -7, -1, 6, 60, B, 'maconne', h=6, l=8, g=groupe(), dt=1), pave(s*22-4, s*22+4, -8, 0, 60, 64, C, "maconne", h=5, l=12, g=groupe(), dt=1)], 100, 130); piece(a, (i, ox, oy), cx, y0, True)
+        else: piece(a, CO.poteau(62, 7), cx+s*21, y0+1)      # ses pieds au même sol que la cuve (R, 28/12 : « les piliers s'arrêtent avant la fin du puits »)
+    z = y0-7-42-up; m = rect(a, cx-17, z, cx+17, z+4); mets(a, m, BOIS, np.where(Y == z, 4, np.where(Y == z+4, 1, 2+(X % 9 == 3))))      # le treuil
     for x in range(cx-6, cx+7): a[z-1:z+6, x] = (0, 0, 0, 255); a[z:z+5, x, :3] = rgb(CORDE)[[3, 3, 2, 2, 1] if x % 3 else [1, 1, 1, 0, 0]]
-    for y in range(z+6, ey-7): a[y, cx-1:cx+2] = (0, 0, 0, 255); a[y, cx, :3] = rgb(CORDE)[3 if y % 2 else 2]
-    lettres(a, cx, ey+3, SEAU, {**T_('BCDE', PLANCHE, 1), 'F': FER[3], 'G': FER[5], 'f': FER[2]})
-    for m, k in ((rect(a, cx+24, z+1, cx+28, z+2), 4), (rect(a, cx+27, z+1, cx+28, z+9), 3)): mets(a, m, FER, k)
-    mets(a, rect(a, cx+26, z+9, cx+31, z+11), FRAIS, np.where(Y == z+9, 2, 1))      # la manivelle et sa poignée
-    i, ox, oy = rends(toit(-21, 21, 14, 48, pays, y=-7, stade=1, e=4, dx=4), 100, 130); colle(a, i, cx-ox, y0-oy); sol(a, ell(a, cx-6, y0-5, 20, 8)); return fini(a, cx, y0)
+    for y in range(z+6, ey-8): a[y, cx-1:cx+2] = (0, 0, 0, 255); a[y, cx, :3] = rgb(CORDE)[4 if y % 2 else 2]      # la corde, du treuil à l'anse du seau (R, 28/12 : « pas de lien entre le seau et le truc au-dessus »)
+    lettres(a, cx, ey-5, ('...kkk...', '..kCkCk..', '.kCk.kCk.', '.kCk.kCk.'), {'C': CORDE[3]}); lettres(a, cx, ey+4, SEAU, {**T_('BCDE', PLANCHE, 1), 'F': FER[3], 'G': FER[5], 'f': FER[2]})
+    for m, k in ((rect(a, cx+24+dur*2, z+1, cx+28+dur*2, z+2), 4), (rect(a, cx+27+dur*2, z+1, cx+28+dur*2, z+9), 3)): mets(a, m, FER, k)
+    mets(a, rect(a, cx+26+dur*2, z+9, cx+31+dur*2, z+11), FRAIS, np.where(Y == z+9, 2, 1))      # la manivelle et sa poignée
+    i, ox, oy = rends(toit(-24, 24, 15, 59, pays, y=-7, stade=2, e=4, dx=4) if dur else toit(-21, 21, 14, 56, pays, y=-7, stade=1, e=4, dx=4), 100, 130); colle(a, i, cx-ox, y0-oy); sol(a, ell(a, cx-6, y0-5, 20+dur*4, 8+dur)); return fini(a, cx, y0)
 # ─── le réverbère ───
 LANTERNE = ('......kkk......', '.....kSkSk.....', '.....kMkSk.....', '....kkkMkkk....', '...kDMMSSSSk...', '..kDDMMMSSSSk..', '.kDDMMMMMSSSSk.', '.kkkkkkkkkkkkk.', '..kMroaaaorSk..', '..kMoaYYYaoSk..', '..kMoaYWYYoSk..', '..kMaYWWWYaSk..', '..kMaYWWWYaSk..', '..kMoaYWYaoSk..', '..kMroaaaorSk..', '.kkkkkkkkkkkkk.', '.kDDMMMMSSSSSk.', '..kkkkkkkkkkk..')
 LUEUR = dict(D=(34, 44, 62), M=(64, 82, 110), S=(132, 152, 178), r=(150, 52, 14), o=(214, 108, 24), a=(246, 166, 48), Y=(255, 218, 104), W=(255, 250, 218))

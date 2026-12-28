@@ -165,7 +165,7 @@ class Coin(Lieu):
                 (a, b), (c, d) = s.P(*L[k]), s.P(*L[k+1]); l = math.dist((a, b), (c, d)) or 1; h_ = PV.tire(i, k, 5); D = PL.DEMI[n]*U
                 for cote in ((1 if (k//7+i) % 2 else -1,) if n < 3 else (1, -1)):
                     x, y = a-(d-b)/l*cote*(D+(9 if n > 1 else 7)), b+(c-a)/l*cote*(D+(9 if n > 1 else 7)); y += 4
-                    if not (12 < x < s.w-12 and 30 < y < s.h-12) or non[int(y), int(x)] or M[int(y)-3, int(x)-6:int(x)+7].any() or any(j != i and any(math.hypot((q[0]-L[k][0]), q[1]-L[k][1]) < PL.DEMI[m]+PL.DEMI[n]+.35 for q in W_[::3]) for j, m, W_ in tout): continue
+                    if not (12 < x < s.w-12 and 30 < y < s.h-12) or non[int(y), int(x)] or (M[int(y)-9:int(y)+2, int(x)-8:int(x)+9] if n == 2 else M[int(y)-3, int(x)-6:int(x)+7]).any() or any(j != i and any(math.hypot((q[0]-L[k][0]), q[1]-L[k][1]) < PL.DEMI[m]+PL.DEMI[n]+.35 for q in W_[::3]) for j, m, W_ in tout): continue
                     plat = abs(c-a) > abs(d-b)*2.6
                     if n == 3: s.mets(y, lambda I, x=x, y=y: PV.pieu(I, x, y, 21, 11, 1, True))
                     elif n == 2: s.mets(y, lambda I, x=x, y=y: K_.borne(I, x, y))
@@ -457,7 +457,7 @@ class Coin(Lieu):
         for k, (x, y, sens) in enumerate(PL.BARQUES):
             X, Y = s.P(x, y); ux, uy = PL.CAP[sens]
             if not (-80 < X < s.w+80 and -80 < Y < s.h+80): continue
-            import barques as BA; im, ox, oy, (ax, ay) = BA.barque(sens, k % 3, 'port' if y > 55 else None); X, Y = round(X), round(Y); al = np.array(im)[..., 3] > 0
+            import barques as BA; im, ox, oy, (ax, ay) = BA.barque(sens, 3 if k in (3, 6) else k % 3, 'port' if y > 55 else None); X, Y = round(X), round(Y); al = np.array(im)[..., 3] > 0
             if not (-40 < X < s.w+40 and -70 < Y < s.h+70) or X-ox >= s.w or X-ox+im.width <= 0 or Y-oy >= s.h or Y-oy+im.height <= 0: continue
             C = np.zeros((s.h, s.w), bool); H_ = im.height; a, b = X-ox, Y-oy; B = max(0, a), max(0, b), min(s.w, a+im.width), min(s.h, b+H_); C[B[1]:B[3], B[0]:B[2]] = al[B[1]-b:B[3]-b, B[0]-a:B[2]-a]; C[:max(0, Y-BA.L//2-14)] = False
             s.fonce(PL.glisse(PL.glisse(C, 5).T, -9).T & ~C & s.eau, .68); o = PL.elargi(C, 2) & ~PL.elargi(C, 1) & s.eau; o[:max(0, Y-BA.L//2+12)] = False; s.im[o, :3] = EAU7[4][:3]; s.image(im, X, Y, ox, oy); a, b, z = X+ax, Y+ay, 0

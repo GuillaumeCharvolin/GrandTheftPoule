@@ -35,13 +35,13 @@ def herbe_du_haut(s, f, haut):
     """« plus haut » se lit à l'herbe : celle du plateau est plus claire"""
     k1, k2 = [np.array([list(c)[:3] for c in SO.T4[n]]).astype(int) for n in ('herbe', 'prairie')]; a = s.im[f][..., :3].astype(int)
     for q in range(4): s.im[f][haut & (np.abs(a-k1[q]).sum(-1) == 0), :3] = k2[q]
-def profil(s, f, v, haut, F, bas, h, trou):
+def profil(s, f, v, haut, F, bas, h, trou, doux=False):
     """de profil, on ne voit pas la roche (R, 28/12 : « on ne verrait pas vraiment les rochers ; juste une grosse ombre en contrebas du côté gauche ») : l'herbe déborde à peine, un trait ; à gauche, une grosse ombre, aussi large que la falaise est haute"""
     H_, W_ = haut.shape; Y = np.arange(H_)[:, None]+v.gy; I = s.im[f]; eau = s.eau[f]; J = np.array([0, 1, 2, 1, 0, 0, 1, 1, 3, 2, 0, 1, 0, 2, 1, 0, 0, 1, 2, 0, 1, 1, 0]); j = J[(Y//3) % 23]; l = round(h*.34)+4; e = np.array([0, 2, 5, 3, 6, 4, 1, 3, 0, 4, 2, 5, 3])[(Y//11) % 13]*(1 if h > 40 else .5); libre = bas & ~trou & ~F & ~haut
     U_ = haut | F; omb = np.zeros_like(haut); plein = np.zeros_like(haut)
     for k in range(1, l+7): plein = plein | cale(U_, 0, -k) if k <= l-4 else plein; omb |= cale(U_, round(k*.3), -k) & (k <= l+e)
     omb = (omb | cale(plein, round(l*.2), 0)) & libre; s.omb_ = getattr(s, 'omb_', np.zeros((s.h, s.w), bool)); o_ = omb & ~s.omb_[f]; s.omb_[f] |= omb; teinte(s, f, o_, (.58, .6, .66)); T = np.zeros_like(haut)
-    for sens in (-1, 1):
+    for sens in (-1, 1)[:1 if doux else 2]:      # une marche basse : à droite, pas de frange, seulement son ombre (`bord`)
         g = np.zeros_like(haut)
         for k in range(1, 4): g |= cale(haut, 0, sens*k) & (k <= j)
         g &= libre & ~T; vert = np.zeros_like(g); code = [SO.CODE[q] for q in VERTS]
@@ -67,12 +67,12 @@ def bord(s, f, v, haut, bas, h, trou, fond=None):
     H_, W_ = haut.shape; Y, X = np.mgrid[:H_, :W_]; D = FA.colonne(haut); F = (D > 0) & (D <= hc) & ~haut; ok = np.where((D > 0) & (D <= hc), ~bas, False); F &= ~(np.maximum.accumulate(np.where(ok, Y, -9999), 0) > Y-D); F &= ~trou      # une face ne traverse pas un autre étage
     F &= FA.etendue(F) > 9; eau = s.eau[f]; dehors = ~haut & ~F
     # l'ombre, à gauche et au pied : le jour vient de droite
-    T_, omb = profil(s, f, v, haut, F, bas, h, trou); dehors &= ~T_
+    T_, omb = profil(s, f, v, haut, F, bas, h, trou, fond is not None); dehors &= ~T_
     # derrière et à droite : un liseré sombre
     fr = lambda t: np.array([2, 3, 2, 4, 3, 2, 3, 4, 3, 2, 4, 2, 3, 4, 2, 3])[(t//2) % 16]; z = np.zeros_like(haut)
     for k in range(1, 5): z |= cale(haut, 0, k) & (k <= fr(Y+v.gy)) | cale(haut, -k, 0) & (k <= fr(X+v.gx))
-    if fond is not None: z[:] = False      # une marche basse et naturelle : derrière, l'herbe se rejoint sans un trait
-    teinte(s, f, z & dehors & bas & ~omb & ~trou, .7); cote = haut & bas_autour(bas & ~F & ~trou); vert = np.isin(s.S[f], [SO.CODE[q] for q in VERTS]); teinte(s, f, cote & vert, (1.28, 1.16, 1.28)); teinte(s, f, cote & ~vert, (1.22, 1.22, 1.2))
+    if fond is not None: z = np.logical_or.reduce([cale(haut, 0, k) & (k <= np.round((fr(Y+v.gy)+2)*np.clip(fond*1.6-.5, 0, 1))[...]) for k in range(1, 7)])      # une marche basse et naturelle : à droite, une ombre mince qui meurt avec elle ; derrière, l'herbe se rejoint sans un trait
+    teinte(s, f, z & dehors & bas & ~omb & ~trou, .7); cote = haut & bas_autour(bas & ~F & ~trou) & (True if fond is None else hc > h*.45); vert = np.isin(s.S[f], [SO.CODE[q] for q in VERTS]); teinte(s, f, cote & vert, (1.28, 1.16, 1.28)); teinte(s, f, cote & ~vert, (1.22, 1.22, 1.2))
     trait = dehors & bas & ~trou & (cale(haut, 0, 1) | cale(haut, 0, -1) | cale(haut, -1, 0)); trait &= fond is None; s.im[f][trait & eau, :3] = (18, 34, 30)
     bordure(s, f, haut & ~trou, bas & ~trou, F, trou)
     if not F.any(): return F

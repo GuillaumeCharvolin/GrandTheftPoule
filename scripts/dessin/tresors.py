@@ -95,7 +95,7 @@ def sac_(a, x, y, vide_=0):
     boules(a, x, y, [(1, -3.4, 15.6, 3.2, 2.4, 9), (1, 3.4, 16, 3.2, 2.6, 9), (1, 0, 16.2, 3, 2.8, 10)], T); a[y-16:y-14, x-1:x+2, :3] = rgb(T)[0]; boules(a, x, y, [*chaine(2, ((-4.4, 13, 1.4, 12), (0, 12.3, 1.6, 13), (4.4, 13, 1.4, 12)))], C)      # la gueule froncée, tournée vers nous, et la corde qui la serre
 @functools.lru_cache(None)
 def tronc(o=0):
-    """au bois : un tronc tombé, creux, le bout vers nous ; fermé, un gros sac de toile est rentré dedans, à l'ombre, et sa corde pend par-dessus le bord (R, 28/12 : « fais un sac plus gros qui correspond », puis « fais rentrer le sac dans le rondin de bois »)"""
+    """au bois : un tronc tombé, creux, le bout vers nous ; fermé, un gros sac de toile est rentré dedans, à l'ombre (R, 28/12 : « fais un sac plus gros qui correspond », puis « fais rentrer le sac dans le rondin de bois »)"""
     import dehors as DH
     a = vide(100, 86); cx, y0 = 44, 68; Y, X = grille(a); E = [CO.ECORCE[k] for k in (0, 1, 2, 3)]; E = [E[0], E[0], E[1], E[2], E[3]]; r = random.Random(3); yc = y0-14
     n = 32; corps = np.zeros(X.shape, bool)
@@ -111,9 +111,10 @@ def tronc(o=0):
     if o == 1: lueur(a, h & (Y > yc), cx, yc+7, 10); tresor(a, cx, yc, ((-6, 3, 'o', 1), (1, 2, 'e', 1), (7, 4, 'd', 1), (-7, 9, 'd', 0), (0, 8, 'c', 0), (6, 10, 'o', 0)), h)
     elif o == 0:      # le sac entier dans le trou : le bord du bois le coupe, l'ombre du tronc tombe dessus
         q = a.copy(); sac_(q, cx, y0-5); cache(a, q, h); d = np.minimum.reduce([np.roll(h, (i, j), (0, 1)) for i, j in ((3, 0), (0, 2), (0, -2))]); z = h & ~d; a[z, :3] = (a[z, :3]*.55).astype(int); z = h & (Y < yc-3); a[z, :3] = (a[z, :3]*.75).astype(int)
-        C = gam('5a4424 8a6a38 c49a58 ecc888')      # le bout de la corde passe par-dessus le bord
-        for p in range(18): x, y = cx+4+round(5*math.sin(p/17*1.7)), yc-2+p; a[y, x-1:x+2] = [(0, 0, 0, 255), (*rgb(C)[(3, 3, 2, 1)[p % 4]], 255), (*rgb(C)[1], 255)]; a[y, x+2] = (0, 0, 0, 255)
-        x, y = cx+9, yc+16; a[y:y+4, x-2:x+4] = (0, 0, 0, 255); a[y:y+3, x-1:x+3, :3] = rgb(C)[[2, 3, 2, 1]]; a[y+2, x-1:x+3, :3] = rgb(C)[1]
+        C = gam('5a4424 8a6a38 c49a58 ecc888')      # les deux bouts de la corde pendent sur le sac, courts : rien ne passe par-dessus le bord (R, 28/12 : « la lanière du sac va trop loin et passe derrière une plante »)
+        for s_, n in ((-1, 5), (1, 7)):
+            for p in range(n): x, y = cx+s_*(2+p//3), yc-2+p; a[y, x-1:x+2] = [(0, 0, 0, 255), (*rgb(C)[3 if p % 3 else 2], 255), (0, 0, 0, 255)]
+            a[yc-2+n, cx+s_*(2+(n-1)//3), :3] = rgb(C)[1]
     V = gam('16351c 285c2a 459038 86c050')
     for u, v, n in ((-16, 1, 3), (15, 0, 3), (-12, 3, 2), (11, 3, 2), (18, 2, 2)):      # l'herbe a poussé au pied
         for i in range(-n, n+1):
@@ -202,9 +203,15 @@ def barque(o=0):
     trou = np.zeros(m.shape, bool)
     for n, x0, x1 in ((1, -22, -5), (2, -25, -2), (3, -20, -7)): trou |= m & (k == n) & (qui < .93) & (col >= x0+np.floor(f*3)) & (col <= x1+np.floor((1-f)*3.4))      # trois bordages cassés, chacun à sa longueur
     if o:
-        a[autour(trou) & m & ~trou, :3] = (0, 0, 0); a[trou, :3] = rgb(DEDANS)[0]; z = trou & (Y > y0-18); a[z, :3] = rgb(DEDANS)[1]; b = trou & ~np.roll(trou, -1, 0); a[b, :3] = rgb(T)[3]      # l'épaisseur du bois, en bas, au jour
-        for u in (-20, -9): z = trou & (X >= cx+u) & (X <= cx+u+1) & (Y < y0-14); a[z, :3] = rgb(DEDANS)[2]      # deux membrures, dedans
-        if o == 1: q = a.copy(); lueur(q, trou & (Y > y0-22), cx-13, y0-16, 13); tresor(q, cx-13, y0-15, ((-6, -1, 'o', 1), (1, -2, 'd', 1), (7, -1, 'e', 1), (-3, 4, 'e', 0), (4, 4, 'c', 0))); cache(a, q, trou & np.roll(trou, -1, 0)); eclat_(a, cx-12, y0-20); oeuf(a, cx-24, y0+7, 'c')
+        # dedans, on voit l'autre flanc de la coque : ses bordages, deux membrures épaisses, la terre battue dessous (R, 28/12 : « l'intérieur fait slop »)
+        a[autour(trou) & m & ~trou, :3] = (0, 0, 0); D = rgb(gam('160d08 2a180e 432817 5e3a20 7e5230')); v = Y-(y0-35); rang = v//5; sol__ = trou & (Y >= y0-17); t = np.where(rang < 1, 1, np.where(rang < 3, 2, 3))-(X < cx-20)-((X*2+rang*11) % 29 < 7); t = np.where(v % 5 == 4, 0, np.where(v % 5 == 0, t+1, t)); a[trou, :3] = D[np.clip(t, 0, 4)][trou]
+        e = matiere('chemin', X, Y); clair = ((X-cx+12)/8.)**2+((Y-y0+11)/4.6)**2 <= 1; a[sol__, :3] = (e*.46).astype(int)[sol__]; z = sol__ & clair; a[z, :3] = (e*.68).astype(int)[z]; z = trou & (Y == y0-17); a[z, :3] = D[0]
+        for u in (-19, -8):      # une membrure : son ombre, ses trois tons, son pied dans la terre
+            for i, c_ in ((-1, 0), (0, 2), (1, 3), (2, 4)): z = trou & (X-cx-u == i) & (Y < y0-15); a[z, :3] = D[c_]
+            z = trou & (X-cx-u >= -1) & (X-cx-u <= 2) & (Y == y0-15); a[z, :3] = D[0]
+        z = trou & (np.roll(~trou, 1, 0) | np.roll(~trou, 2, 0)); a[z, :3] = (a[z, :3]*.6).astype(int)      # l'ombre du bordage du dessus
+        if o == 1: z = trou & ell(a, cx-13, y0-10, 11, 2.6); a[z, :3] = (a[z, :3]*.5).astype(int); tresor(a, cx-13, y0-13, ((-6, -1, 'o', 1), (1, -2, 'd', 1), (7, -1, 'e', 1), (-3, 4, 'e', 0), (4, 4, 'c', 0)), trou); eclat_(a, cx-12, y0-18); oeuf(a, cx-24, y0+7, 'c')
+        b = trou & ~np.roll(trou, -1, 0); a[b, :3] = rgb(T)[4]; b = trou & ~b & np.roll(b, -1, 0) & (X % 9 < 6); a[b, :3] = rgb(T)[2]      # l'épaisseur du bois, en bas, au jour
         for x, y, l, s_ in ((4, 5, 25, -.12), (12, 11, 22, .1)):      # les planches arrachées
             c = np.abs(X-cx-x) <= l/2; z = c & (np.abs(Y-y0-y-(X-cx-x)*s_) <= 2.4); mets(a, z, FRAIS, np.where(Y-y0-y-(X-cx-x)*s_ > 1, 1, np.where((X+Y) % 9 == 0, 1, 2))); [a.__setitem__((round(y0+y+u*s_), cx+x+u, slice(0, 3)), rgb(FER)[1]) for u in (-l//2+3, l//2-2)]
     else:
@@ -255,12 +262,21 @@ def epouvantail(o=0):
         for v, u, c in L: a[v, u] = (*c[:3], 255)
     rangs(28, 35, y0-7); yb = y0-22; b = (((X-cx)/15.5)**2+((Y-yb)/np.where(Y > yb, 14.5, 15))**2 <= 1) | (np.abs(X-cx) <= 11+(Y-yb-9)*.4) & (Y > yb+6) & (Y < yb+15+np.array([0, 2, 1, -1, 2, 0, 1, 2, -1, 1])[X % 10]); lum = (X-cx)*.8-(Y-yb)*.75
     mets(a, b, TU, np.where(lum > 10, 4, np.where(lum > 1, 3, np.where(lum > -11, 2, 1)))); pli = b & (np.abs(np.abs(X-cx)-13+np.maximum(0, Y-yb)*.3-np.maximum(0, yb-Y)*.5) < .6) & (np.abs(Y-yb) < 11) & (Y % 7 < 5); a[pli, :3] = rgb(TU)[1]
-    z = b & (X >= cx-13) & (X <= cx-8) & (Y >= yb-1) & (Y <= yb+4); a[z, :3] = np.where(((X == cx-13) | (Y == yb+4))[..., None], P['r'][:3], P['R'][:3])[z]      # sa pièce
+    # sa pièce : un carré de grosse toile ocre, ses carreaux tissés, son bord à l'ombre, cousu à grands points (R, 28/12 : « retravaille un poil la texture de ce carré »)
+    u_, v_ = X-cx-5, Y-yb+7; z = b & (u_ >= 0) & (u_ <= 7) & (v_ >= 0) & (v_ <= 7); C_ = rgb(gam('5c3610 94601e b8802e d0a04c e8c47c')); w = np.where((u_ % 3 == 2) ^ (v_ % 3 == 2), 2, 3); w = np.where((u_ % 3 == 2) & (v_ % 3 == 2), 1, w); w = np.where((u_ == 0) | (v_ == 7), 1, np.where((v_ == 0) | (u_ == 7), 4, w)); a[z, :3] = C_[w][z]; o_ = b & ~z & np.roll(z, (1, -1), (0, 1)); a[o_, :3] = rgb(TU)[0]
+    for i, j in ((1, -1), (5, -1), (1, 7), (5, 7), (-1, 2), (-1, 5), (7, 2), (7, 5)):
+        for q in (0, 1): f = b & (u_ == i+(q if j in (2, 5) else 0)) & (v_ == j+(q if j in (-1, 7) else 0)); a[f, :3] = rgb(CORDE)[4]
     yo = yb+6; t = ((X-cx)/10.5)**2+((Y-yo)/7.)**2 <= 1; c_ = [(u, round(yo-3+2.6*(1-(u/10)**2))) for u in range(-10, 11)]
     if o:
-        a[autour(t) & ~t, :3] = rgb(TU)[0]; h = t & ~np.roll(t, 2, 0); a[t, :3] = (24, 20, 22); a[t & (Y > yo+2), :3] = (44, 34, 30); q = t & (np.abs(X-cx) <= 1); a[q, :3] = rgb(FONCE)[np.where(X == cx+1, 3, 1)][q]      # dedans : le piquet, l'envers de la tunique
-        if o == 1: lueur(a, t & (Y > yo-2), cx, yo+3, 10); tresor(a, cx, yo+1, ((-4, 0, 'o', 1), (4, 0, 'e', 1), (-5, 6, 'd', 0), (5, 6, 'c', 0), (0, 5, 'e', 0)), t); eclat_(a, cx+1, yo-1); oeuf(a, cx+17, y0+4, 'c')
-        for s_ in (-1, 1): q = (np.abs(X-cx-s_*(10-(Y-yo+6)*.1)) <= 2.6-np.abs(Y-yo)*.22) & (np.abs(Y-yo) <= 7); mets(a, q, TU, 3 if s_ > 0 else 2)      # les deux bords, écartés
+        # la couture a lâché, d'un bout à l'autre : la lèvre du bas pend sous le poids, celle du haut reste tendue. Aucun rabat de côté : rien ne s'ouvre par là (R, 28/12)
+        w = np.abs(X-cx)/11.; haut = yo+np.round(2.6*(1-w**2))-4; bas = haut+np.round(9*np.sqrt(np.clip(1-w**2.4, 0, 1))); t = (w < 1) & (Y >= haut) & (Y <= bas) & b; I_ = rgb(gam('0c1018 161e2c 222e42 30405a')); l_ = Y-haut
+        a[t, :3] = I_[np.clip(np.where(l_ < 3, 0, np.where(l_ < 6, 1, 2))+((X-cx) % 7 == 3)*1-((X-cx) % 7 == 1)*1, 0, 3).astype(int)][t]      # dedans : l'envers de la tunique, ses plis, l'ombre sous la lèvre du haut
+        for i, c in ((-2, None), (-1, 1), (0, 2), (1, 3), (2, None)): q = t & (X-cx == i); a[q, :3] = 0 if c is None else rgb(FONCE)[c]; q &= l_ < 3; a[q, :3] = (a[q, :3]*.6).astype(int)      # le piquet
+        if o == 1: tresor(a, cx, yo+1, ((-4, 0, 'o', 1), (4, 0, 'e', 1), (-6, 5, 'o', 0), (6, 5, 'e', 0), (0, 6, 'd', 0)), t); eclat_(a, cx+2, yo+2); oeuf(a, cx+17, y0+4, 'c')
+        q = (w < 1.06) & (Y >= haut-1) & (Y < haut) & b; a[q, :3] = rgb(TU)[0]; q = (w < 1.02) & (Y > bas) & (Y <= bas+4) & b; a[q, :3] = rgb(TU)[np.where(Y-bas <= 1, 0, np.where(Y-bas <= 2, 4, np.where(Y-bas <= 3, 3, 0)).astype(int))][q]      # l'ourlet du bas, retourné
+        for u in range(-9, 10, 3):      # les points cassés : un bout de fil en haut, un en bas
+            y1 = int(haut[0, cx+u]); y2 = int(bas[0, cx+u]); a[y1-3:y1+(1 if u % 2 else 2), cx+u, :3] = rgb(CORDE)[3]; a[y1-3, cx+u, :3] = rgb(CORDE)[4]
+            if abs(u) < 9: a[y2+2:y2+5, cx+u, :3] = rgb(CORDE)[[4, 3, 2]]
         for x, y in ((-20, 3), (-15, 5), (-23, 5)): a[y0+y, cx+x:cx+x+4, :3] = P['p'][:3]; a[y0+y, cx+x:cx+x+4, 3] = 255; a[y0+y+1, cx+x+1:cx+x+5] = (*P['q'][:3], 255)
     else:
         for u, v in c_: a[v+3, cx+u, :3] = rgb(TU)[0]; a[v+4, cx+u, :3] = rgb(TU)[1]

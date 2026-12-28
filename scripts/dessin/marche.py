@@ -101,13 +101,16 @@ def etal34(tier=3, pays='plaines', sens=1, etat='ouvert', postes=(1, 1, 1), part
             W_ = rgb(gam('3a1c08 5c3210 7c4a1e a4682e c88c48')).astype(float); m, q, v = devant(u-14, u+15, 6, 24, -5); n, q1, v1 = bout(-5, -1, 6, 24, u-14); e, _, b = dessus(u-14, u+15, -5, -1, 24); ombre_(m | n | e); c = np.zeros(m.shape+(3,)); k = (q-u) if sens > 0 else (u-q); c[m] = (o[(f0+23-v).clip(0, 59), (30+k).clip(0, 59), :3]*(1 if sens > 0 else .96))[m]; c[n] = W_[1 if sens > 0 else 2]; z = plein(m | n | e); c[z & ~m & ~n] = W_[4]; d = np.abs(q-u); f = m & (d <= 12) & (v >= 8) & (v <= 22); c[m & ~f] = W_[3]; c[m & (v == 6)] = W_[1]; c[f] = W_[0]*1.15; pose(z, c)
             Y_, X_ = grille(a); t = np.argwhere(m & (q == u) & (v == 15))[0]; P_ = [(6*i, 3*sens*i+6*j) for i in range(-3, 4) for j in range(-5, 6)]; ds = np.stack([(X_-t[1]-x)**2+(Y_-t[0]-y)**2*1.1 for x, y in P_]); n_ = ds.argmin(0)      # les alvéoles : un vrai nid d'abeilles dont les rangs suivent la pente ; chaque point va à son alvéole la plus proche
             dx, dy = X_-t[1]-np.array(P_)[n_][..., 0], Y_-t[0]-np.array(P_)[n_][..., 1]; mur = (np.roll(n_, -1, 1) != n_) | (np.roll(n_, -1, 0) != n_); w_ = f & ~mur; vide_ = np.isin(n_, [P_.index((6*i, 3*sens*i+6*j)) for i, j in ((1, 0), (-2, -1))]); M_ = rgb(gam('4a2408 b86c18 e09c2c f8cc68')); k = np.where(vide_, 0, np.where((dy <= -2) | (dy <= -1) & (dx >= 1), 3, np.where((dy >= 2) | (dx <= -2) & (dy >= 1), 1, 2))); a[w_, :3] = M_[k][w_]
+            # par-dessus, un drap brun galonné d'or : il couvre le plateau et retombe sur le haut du coffret en trois pointes (R, 28/12 : « les autres ont tous un tapis qui remonte »)
+            m, q, v = devant(u-13, u+14, 0, 26, -6); w = ((q-u)+13.5) % 9; bas = 18+np.round(np.abs(w-4.5)*1.05).astype(int); m &= v >= bas; e, qe, b = dessus(u-13, u+14, -6, 7, 26); ombre_(m); R, G = rgb(T).astype(float), rgb(A_).astype(float); c = np.zeros(m.shape+(3,)); c[m] = R[2]; c[m & (v == 25)] = R[4]; z = plein(m | e); c[z & ~m] = R[3]; c[z & ~m & ~e] = R[4]
+            c[e & ~m & ((np.abs(qe-u) == 11) | (b == 5))] = G[-1]; c[m & (v < bas+2)] = G[2]; c[m & (v < bas+1)] = G[1]; pose(z, c)
             continue
         m, q, v = devant(u-14, u+15, 0, 25, -3); bas = 9+np.round(1.3*np.sin((q-u)*.52+.6)).astype(int); m &= v >= bas; e, qe, b = dessus(u-14, u+15, -3, 6, 25); ombre_(m); c = np.zeros(m.shape+(3,)); k = (q-u) if sens > 0 else (u-q); R, G = rgb(T).astype(float), rgb(A_ if pays != 'plaines' else BLE).astype(float)
         c[m] = o[(f0+24-v).clip(0, f0+15), (30+k).clip(16, 44), :3][m]; pl = np.sin((q-u)*.52+.6); c[m & (v < 16) & (pl > .75)] *= .84; c[m & (v == 24)] = R[4]      # il plie sur l'arête, il fait trois vagues en bas
         z = plein(m | e); c[z & ~m] = R[3]; c[z & ~m & ~e] = R[4]; g = e & ~m & ((np.abs(qe-u) == 12) | (b == 4)); c[g] = G[-1]; h_ = m & (v < bas+2); c[h_] = G[np.where(v == bas, len(G)-3, len(G)-2)][h_]; pose(z, c)
         for x, y in SIGNES[pays]: motif(a, cx+sens*(u+x+3), y0-(u+x)//2-10-(pays == 'montagnes')+y, pays)
         if pays == 'montagnes': laine34(a, cx, y0, u, sens)
-    for u in entre_:
+    for u in entre_[:1] if tier == 1 else entre_:      # au premier niveau, celui du fond passerait derrière le poteau (R, 28/12 : « le foin rentre dans la poutre »)
         x, y = cx+sens*(u+3), y0-u//2+1      # le bas du comptoir, à cet endroit
         if pays == 'plaines': o = vide(*a.shape[1::-1]); accroche(o, x, y-2, pays); z = o[..., 3] == 255; ombre_(z); a[z] = o[z]
         elif pays == 'port': filet34(a, cx, y0, u, sens, devant)
@@ -176,7 +179,7 @@ def motif(a, x, y, pays, bord=99):
             if abs(i) <= bord: a[y-3+v, x+i, :3] = rgb(T)[0]
         for i, v in E: a[y-3+v, x+i, :3] = rgb(A)[n if i > 0 and v < 2 else n-2 if i == -2 or v > 2 else n-1]
 SIGNES = {'plaines': [(-8, 0), (0, 0), (8, 0)], 'montagnes': [(-7, 0), (7, 0), (0, 0)], 'port': [(x, 0) for x in (-6, 0, 6)]+[(x, -3) for x in (-9, -3, 3, 9)]}
-def couture(a, cx, y0, pays, nu=False):
+def couture(a, cx, y0, pays, nu=False, haut=4):
     """une par place : la pièce tissée que le marchand pend devant lui (elle dit : ici, il y a une place). Les épis des plaines, les écailles du port, les sommets des montagnes ; à la guilde, en dur : un rayon de miel dans son cadre de chêne"""
     Y, X = grille(a); u = X-cx; h = y0-19
     if pays == 'hors':
@@ -185,6 +188,9 @@ def couture(a, cx, y0, pays, nu=False):
         A = (q % 12 >= 1) & (q % 12 <= 6) | ((q % 12 == 0) | (q % 12 == 7)) & (w % 6 == 3); by = np.floor((w-3)/6.).astype(int); bx = np.where(q % 12 >= 6, ax, ax-1); c = np.where(A, (ax*2+ay*5) % 7, (bx*2+by*5+3) % 7); plein = v & ~f & ~np.isin(c, (1, 6)); M_ = gam('8a4c10 b86c18 e09c2c f8cc68')
         hy = np.where(A, w % 6, (w-3) % 6); a[v & ~f, :3] = rgb(W_)[1]; a[plein, :3] = rgb(M_)[2]; a[plein & (hy >= 5), :3] = rgb(M_)[1]; a[plein & (hy == 1), :3] = rgb(M_)[3]; a[v & f, :3] = rgb(W_)[0]
         for x, y in ((-14, h-6), (14, h-6), (-14, h+11), (14, h+11)): a[y, cx+x] = (0, 0, 0, 255)
+        if not nu:      # le drap brun galonné d'or des étals de côté (R, 28/12 : « le petit truc que t'as rajouté, mets-le de face aussi, et sur les étals ++ de la guilde ») : il couvre le plateau (haut : sa profondeur) et retombe sur le cadre en trois pointes
+            R, G = rgb(PAYS['hors']['tissu']), rgb(PAYS['hors']['accent']); y1 = h-6; bas = y1+6-np.round(np.abs((u+13.5) % 9-4.5)*1.05).astype(int); m = (np.abs(u) <= 13) & (Y >= y1-haut) & (Y <= bas); a[autour(m) & ~m] = (0, 0, 0, 255)
+            a[m, :3] = R[np.where(Y < y1, 3, np.where(Y == y1, 4, 2))][m]; a[m, 3] = 255; a[m & (Y < y1) & ((np.abs(u) == 11) | (Y == y1-haut+1) & (np.abs(u) < 11)), :3] = G[-1]; a[m & (Y > bas-2), :3] = G[2]; a[m & (Y == bas), :3] = G[1]
         return
     T, A_ = PAYS[pays]['tissu'], PAYS[pays]['accent']; A = A_ if pays != 'plaines' else BLE; n = len(A)-1; m = (np.abs(u) <= 14) & (Y >= h-6) & (Y <= h+9)
     mets(a, m, T, np.where(Y < h-1, 3, np.where((Y == h-1) | (Y == h+9), 1, 2))); b = m & ((np.abs(u) == 12) & (Y < h+8) | ((Y == h+7) & (not nu) | (Y == h-4)) & (np.abs(u) <= 12)); a[b, :3] = rgb(A)[n-1]; a[b & (Y < h-1), :3] = rgb(A)[n]
@@ -311,7 +317,7 @@ def comptoir(tier=1, pays='hors', etat='ouvert', postes=(1, 1, 1), part='tout'):
     yb = y0-h+2; W = w-(9 if tier > 1 else 7); 
     f = np.abs(U) <= W; d = Y-yb; b_ = np.floor((U+W)/7.).astype(int); lg = 10-np.where(np.abs((U+W) % 7-3) > 2, 2, 0); g = f & (d >= 0) & (d <= lg); a[autour(g) & ~g & (d >= 0)] = (0, 0, 0, 255); pr = b_ % 2 == 0; mets(a, g & pr, T, np.where(d < 3, 1, 2), False); mets(a, g & ~pr, LAINE, np.where(d < 3, 1, 2), False); mets(a, g & (d >= lg-1), A_, np.where(d == lg, 2, 3), False)      # le lambrequin, tout le long
     if etat == 'ouvert':
-        [couture(a, cx+u, y0-2, pays) for u in places]
+        [couture(a, cx+u, y0-2, pays, haut=8) for u in places]
         for u, k in zip(entre(tier, 0), {1: (0, 2), 2: (0,), 3: (0, 1)}[tier]): accroche(a, cx+u, y0-2, pays) if tier > 1 else 0; lettres(a, cx+u, y0-29, (BALANCE, LIVRE, PLUME)[k], OUTILS()[k])
     for s in ((1,) if tier == 1 else (-1, 1)): pendue(a, cx+s*(w-(5 if tier == 1 else 7)), yb+13, -s)
     def medaille(y, r_=14.5):
@@ -345,11 +351,12 @@ def caisse_(a, x, yb, w, h, d, ouverte=False, graine=1):
             if y1-y0 > 3: u, l, v = r.randint(x0, x1-4), r.randint(4, 9), r.randint(y0+1, y1-2); a[v, u:min(x1, u+l), :3] = P[k-1]
     bloc_(x, yt-d, x+w, yb)
     if ouverte:
-        a[yt-d:yt, x:x+w, :3] = P[3]; a[yt-d, x:x+w, :3] = P[4]; a[yt-d+2:yt, x+2:x+w-2, :3] = 0; a[yt-d+3:yt, x+3:x+w-3, :3] = P[0]; a[yt-d+3:yt-d+6, x+3:x+w-3, :3] = P[1]
-        for k in range((w-6)//10): lettres(a, x+3+(w-6-(w-6)//10*10)//2+5+k*10, yt-1, POT, POT_T)      # des pots de terre coiffés d'un linge noué
+        a[yt-d:yt, x:x+w, :3] = P[3]; a[yt-d, x:x+w, :3] = P[4]; a[yt-d+1:yt, x:x+2, :3] = P[2]; a[yt-d+3:yt, x+3:x+w-3, :3] = 0; a[yt-d+4:yt, x+4:x+w-4, :3] = P[0]; a[yt-d+4:yt-d+8, x+4:x+w-4, :3] = P[1]; a[yt-d+7, x+4:x+w-4, :3] = P[0]; a[yt-d+4:yt, x+4:x+6, :3] = P[0]
+        for k in range((w-8)//9): lettres(a, x+4+(w-8-(w-8)//9*9)//2+4+k*9, yt+1, POT, POT_T)      # des pots de terre coiffés d'un linge noué ; le bord de devant leur passe devant
     n = max(2, round(h/6)); y = yt
     for k in range(n): y1 = yt+round(h*(k+1)/n); lame(x, y, x+w, y1, (3, 2, 2, 1)[k % 4]); y = y1
     a[yb-1, x:x+w, :3] = P[0]
+    if ouverte: yt += 4      # le bord de devant : une planche posée à plat sur le haut de la face, d'un montant à l'autre (R, 28/12 : « elle se coupe sans bord »)
     if w > 30:      # l'écharpe, d'un coin à l'autre
         Y, X = grille(a); q = (X >= x+6) & (X < x+w-6) & (Y >= yt) & (Y < yb); c = yb-2-(X-x-6)*(h-4)/(w-13); e = Y-c; m = q & (np.abs(e) <= 3); a[m, :3] = 0; m = q & (np.abs(e) <= 2); a[m, :3] = B[np.where(e < -1, 3, np.where(e > 1, 1, 2))][m]
     for u in (x, x+w-5):      # les montants, leurs clous
@@ -361,14 +368,16 @@ def caisse_(a, x, yb, w, h, d, ouverte=False, graine=1):
         a[y0, x0:x1, :3] = P[4]
         for u in (x+5, x+w-9): a[y0:yt, u-1:u+5, :3] = 0; a[y0:yt, u:u+4, :3] = B[3]; a[y0:yt, u, :3] = B[2]; a[y0+2, u+2, :3] = F[4]; a[yt-3, u+2, :3] = F[4]
         a[yt:yt+3, x0:x1, :3] = P[2]; a[yt, x0:x1, :3] = P[4]; a[yt+2, x0:x1, :3] = P[1]; a[yt+4, x+6:x+w-6, :3] = (a[yt+4, x+6:x+w-6, :3]*.7).astype(int)
-    else:      # la poignée de corde
+    else:      # le bord, puis la poignée de corde
+        a[yt-5, x:x+w, :3] = 0; a[yt-4:yt-1, x:x+w, :3] = P[3]; a[yt-4, x:x+w, :3] = P[4]; a[yt-2, x:x+w, :3] = P[2]; a[yt-1, x:x+w, :3] = 0; a[yt, x+5:x+w-5, :3] = P[0]
+        for u in (x+2, x+w-4): a[yt-3, u:u+2, :3] = F[1]; a[yt-3, u+1, :3] = F[4]
         c = x+w//2; Y, X = grille(a); q = (np.abs(X-c) <= 5) & (np.abs(Y-(yt+3+np.round(3*(1-((X-c)/5.)**2)))) <= 1); a[q, :3] = 0; q = (np.abs(X-c) <= 5) & (Y == yt+3+np.round(3*(1-((X-c)/5.)**2))); a[q, :3] = rgb(CORDE)[np.where((X[q]) % 3 == 0, 1, 3)]
 @functools.lru_cache(None)
 def tas(var=0):
     """ce qu'un marchand décharge à côté de son étal : une grande caisse fermée, une petite ouverte, un tonneau ; ou des sacs"""
     a = vide(110, 90); cx, y0 = 55, 72
     if var == 0:
-        i, ox, oy = rends(M.tonneau(23, -9), 100, 80, bas=6); colle(a, i, cx-ox, y0-oy); caisse_(a, cx-35, y0-5, 40, 19, 15, graine=4); caisse_(a, cx-9, y0+3, 27, 12, 13, True, graine=2)
+        i, ox, oy = rends(M.tonneau(23, -9), 100, 80, bas=6); colle(a, i, cx-ox, y0-oy); caisse_(a, cx-35, y0-5, 40, 19, 15, graine=4); caisse_(a, cx-9, y0+3, 28, 15, 13, True, graine=2)
         sol(a, rect(a, cx-42, y0-9, cx-2, y0-2)); sol(a, rect(a, cx-14, y0-1, cx+16, y0+6)); sol(a, ell(a, cx+18, y0-10, 13, 4))
     else:
         im = Image.fromarray(a.astype(np.uint8)).copy(); [M.colle_(im, cx+u, y0+v, M.SAC) for u, v in ((-12, -12), (10, -12), (-1, -2))]; a = np.array(im).astype(int); sol(a, ell(a, cx-6, y0-3, 30, 7))

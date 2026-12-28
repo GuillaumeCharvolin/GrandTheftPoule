@@ -22,9 +22,12 @@ def equipe(id_):
 def corps(qui, vue, pas=None): me, ou, id_ = qui; return B.corps(me, ou, vue, pas, qui=id_)
 def main(qui): me, ou, id_ = qui; return O.dessin_main(O.main_de(me, ou, 0, id_))
 def ombre(im, x, y, l=18): im.alpha_composite(A.ombre(), (round(x)-9, y-2))
-def pose_(im, x, y, qui, vue, pas=None, bas=0):
-    """le corps, les pieds en (x, y) ; bas : accroupi de b pixels"""
+@functools.lru_cache(None)
+def entier(qui, vue): me, ou, id_ = qui; return O.tient(me, ou, None, vue, qui=id_)
+def pose_(im, x, y, qui, vue, pas=None, bas=0, mains=True):
+    """le corps, les pieds en (x, y) ; bas : accroupi de b pixels. Debout, il a ses deux mains (R, 28/12 : « les sprites avec les mains si possible ») ; mains=False quand un geste les dessine à part"""
     ombre(im, x, y)
+    if mains and pas is None and not bas: im.alpha_composite(entier(tuple(qui), vue), (max(0, round(x)-(15 if vue == 'O' else 16)-O.DX), max(0, y-36-O.DY)), (max(0, O.DX+(15 if vue == 'O' else 16)-round(x)), max(0, O.DY+36-y))); return
     if bas: G.siege(im, round(x), y, qui, vue, b=bas)
     else: im.alpha_composite(corps(qui, vue, pas), (round(x)-(15 if vue == 'O' else 16), y-36))
 # ─── se battre ───

@@ -29,7 +29,7 @@ def tire(x, parents, peau, r):
     obj = None
     if r.random() < .42:
         non = {'cicatrice', 'cache-œil', 'A9a', 'A9b', 'A9c', 'lunettes'} if jeune else set() ; non |= A.RETIRES | ({'fleur', 'ruban', 'serre-tête'} if not fille else set())
-        choix = [o for o in A.ACCESSOIRES if o not in non and not A.refus(o, CODES[code][0]) and not (o == 'rousseur' and peau in ('mate', 'foncée'))]
+        choix = [o for o in A.ACCESSOIRES if o not in non and not A.refus(o, CODES[code][0]) and not (o == 'rousseur' and peau in ('mate', 'foncée')) and not (o == 'A9b' and royaume == 'port')]      # des griffes froides sous les yeux : des larmes (R, 28/12)
         obj = r.choice(choix) if choix else None
     if barbe and obj in ('fichu', 'A9b', 'cicatrice', 'rousseur'): barbe = None
     t = dict(coupe=code, poil=poil, peau=peau, yeux=r.choice({'claire': 'bleu vert gris marron', 'rose': 'bleu vert marron', 'mate': 'marron vert', 'foncée': 'marron'}[peau].split()))

@@ -37,7 +37,7 @@ def bloc(a, L, cx, y0):
     i, ox, oy = rends(L, a.shape[1], a.shape[0]); colle(a, i, cx-ox, y0-oy)
 def octogone(cx, y, l, p, c): return [(cx-l+c, y-p), (cx+l-c, y-p), (cx+l, y-p+c), (cx+l, y+p-c), (cx+l-c, y+p), (cx-l+c, y+p), (cx-l, y+p-c), (cx-l, y-p+c)]
 def plein_(a, P): i = Image.new('1', (a.shape[1], a.shape[0])); ImageDraw.Draw(i).polygon([(round(x), round(y)) for x, y in P], fill=1); return np.array(i)
-def plaines():
+def plaines(jets=False):
     from dehors import vide, ell, sol, fini, tour, groupe, rgb
     from volumes import pave
     B, C = BR.cinq('plaines'); a = vide(170, 200); cx, y0 = 85, 160; K = .7; nappe, onde, filet = outils(a)
@@ -54,9 +54,9 @@ def plaines():
         q = (X == cx+u) & (Y > yb-8) & (Y < yb+5); a[q, :3] = t[k]; q = (X == cx+u+1) & (Y > yb-8) & (Y < yb+5); a[q, :3] = t[min(4, k+2)]
     ys = y0-39-84; d = ell(a, cx, ys, 11.5, 7) & ~ell(a, cx, ys, 10.4, 6); a[d & (Y > ys-1), :3] = t[2]; o = ell(a, cx-3, ys+1, 10.5, 5); a[o & ell(a, cx, ys, 13, 8.6), :3] = (a[o & ell(a, cx, ys, 13, 8.6), :3]*.72).astype(int)
     bete(a, cx-1, ys+5, 'plaines', 28)
-    for x, h in ((-22, 45), (22, 45), (-13, 52), (13, 52), (0, 55)): yh = bas+round(13*math.sqrt(max(0, 1-(x/24)**2)))+2; filet(eau, cx+x, yh, yh+h-7)      # la vasque déborde en cinq filets
+    for x, h in ((-22, 45), (22, 45), (-13, 52), (13, 52), (0, 55)) if jets else (): yh = bas+round(13*math.sqrt(max(0, 1-(x/24)**2)))+2; filet(eau, cx+x, yh, yh+h-7)      # la vasque déborde en cinq filets
     sol(a, ell(a, cx-7, y0-36, 60, 41)); return fini(a, cx, y0)
-def montagnes():
+def montagnes(jets=False):
     """les montagnes : des gradins de pierre taillée, comme la ville en terrasses. Sous l'ours, une bouche de bronze crache l'eau dans une vasque, la vasque déborde devant : on suit l'eau du haut en bas (R, 28/12 : « le rocher derrière fonctionne mal et on ne comprend pas trop d'où sort l'eau »)"""
     from dehors import vide, ell, sol, fini, groupe, rgb, autour, mets
     from volumes import prisme
@@ -73,7 +73,8 @@ def montagnes():
     bloc(a, [prisme(oc(12, 7, 4, -55), 48, 78, B, 'maconne', g=groupe(), h=5, l=11, dt=1)], cx, y0); bloc(a, [prisme(oc(15, 9.4, 5, -55), 76, 83, C, 'maconne', g=groupe(), h=7, l=30, dt=1)], cx, y0)
     hb = y0-55+7-66; m = ell(a, cx, hb, 4.6, 4.2); mets(a, m, T, np.where((X-cx)-(Y-hb) > 2, 4, np.where((X-cx)-(Y-hb) < -3, 1, 3))); a[ell(a, cx, hb+.6, 2.4, 2) & m, :3] = (8, 20, 24)
     # le bord s'abaisse devant : l'eau passe par là
-    yr = y0-51+20-53; bas = y0-44+31-26-8; W = ((47, 127, 156), (88, 174, 196)); r_ = (np.abs(X-cx) <= 9) & (Y >= yr-6) & (Y <= yr+1); a[r_, :3] = W[0]; a[r_ & ((X*3+Y*5) % 11 < 4), :3] = W[1]; a[(np.abs(np.abs(X-cx)-10) < 1) & (Y >= yr-5) & (Y <= yr+1), :3] = (rgb(C)[0]*.6).astype(int); chute(a, eau, cx, yr, bas, 9); filet(haute, cx, hb+2, y0-51+9-54)
+    if jets:
+        yr = y0-51+20-53; bas = y0-44+31-26-8; W = ((47, 127, 156), (88, 174, 196)); r_ = (np.abs(X-cx) <= 9) & (Y >= yr-6) & (Y <= yr+1); a[r_, :3] = W[0]; a[r_ & ((X*3+Y*5) % 11 < 4), :3] = W[1]; a[(np.abs(np.abs(X-cx)-10) < 1) & (Y >= yr-5) & (Y <= yr+1), :3] = (rgb(C)[0]*.6).astype(int); chute(a, eau, cx, yr, bas, 9); filet(haute, cx, hb+2, y0-51+9-54)
     SC.ours(a, cx, y0-55-83+5, T)
     sol(a, ell(a, cx-8, y0-40, 66, 42) & (Y > y0-80)); return fini(a, cx, y0)
 def noie(q):
@@ -105,7 +106,7 @@ def coquille(a, x, y, R, C, n=9):
     Y, X = np.mgrid[:a.shape[0], :a.shape[1]]; dx, dy = X-x, y-Y; q = np.hypot(dx, dy); an = np.arctan2(dx, np.maximum(dy, -4)); A = 1.32; u = (an/A+1)/2*n; f = u-np.floor(u); bord = R*(1-.1*(an/A)**2)+2.6*np.sin(f*math.pi)-1.2; m = (np.abs(an) < A) & (q < bord) & (dy > -1); m |= (np.abs(dx) < 11) & (dy > -5) & (dy < 5)
     a[autour(m) & ~m] = (0, 0, 0, 255); T = rgb(C); s = .5+(an/A)*.28+(q/R)*.55-.42; k = np.where(f < .14, 1, np.where(f < .4, 2, np.where(f < .84, 3, 4)))+np.where(s > .52, 1, 0)-np.where(s < .14, 1, 0); k = np.where((q > R*.6) & (q < R*.6+2) & (f > .3) & (f < .9), k-1, k); k = np.where(q < R*.2, 1+(dx > 3), k); k = np.where(q > bord-1.6, np.maximum(k, 3)+(an > .2), k); a[m, :3] = T[np.clip(k, 0, 4)][m]; a[m, 3] = 255
     b = m & (np.abs(dx) < 11) & (dy < 5) & (dy > -5) & (q > 4); a[b, :3] = T[np.where(dy > 2, 3, np.where(dx > 0, 2, 1))][b]; return m
-def port():
+def port(jets=False):
     from dehors import vide, ell, sol, fini, tour, groupe, rgb, piece, lettres, T_, colle, rends
     from arbres import gam
     import rochers as R_, sculpture as SC
@@ -116,10 +117,12 @@ def port():
     pied = y0-50; b = [R_.bloc(0, -8, 44, 20, 24, 711, .08, .95, irr=.2), R_.bloc(-24, 1, 18, 11, 12, 723, .14, .84, irr=.8), R_.bloc(23, 1, 16, 10, 13, 734, .14, .84, irr=.8)]
     q = np.array(R_.rocher(b, 711, tons=R_.ROC, mousse=0, taille=(140, 150, 70, 100), calme=True)); noie(q); f = np.zeros(a.shape[:2], bool); f[pied-100:pied+50, cx-70:cx+70] = q[..., 3] > 0; piece(a, (Image.fromarray(q), 70, 100), cx, pied, True); pose_eau(a, f & (Y > pied-14), eau)
     p_ = pied-23; T = gam(BRONZE); ombre(a, f, cx-3, p_-1, 15, 5); SC.vison(a, cx, p_, T, gam(SC.VERT2))
-    x, y = cx+13, p_-2      # l'eau sort de la gueule du poisson et retombe en arc dans le bassin
-    for i in range(0, 13): u = i/12; v = round(y+(u*4.9)**2); [a.__setitem__((v+j, x+i), (*(((232, 250, 252) if (j+i) % 3 else (168, 220, 232)) if j < 3 else (44, 108, 152)), 255)) for j in range(-1, 3+round(u*6))]
-    onde(eau, x+12, y+29, 6, 3); sol(a, ell(a, cx-8, y0-40, 68, 44) & (Y > y0-80)); return fini(a, cx, y0)
-def guilde():
+    if jets:
+        x, y = cx+13, p_-2      # l'eau sort de la gueule du poisson et retombe en arc dans le bassin
+        for i in range(0, 13): u = i/12; v = round(y+(u*4.9)**2); [a.__setitem__((v+j, x+i), (*(((232, 250, 252) if (j+i) % 3 else (168, 220, 232)) if j < 3 else (44, 108, 152)), 255)) for j in range(-1, 3+round(u*6))]
+        onde(eau, x+12, y+29, 6, 3)
+    sol(a, ell(a, cx-8, y0-40, 68, 44) & (Y > y0-80)); return fini(a, cx, y0)
+def guilde(jets=False):
     """la guilde : la grande balance. Un bassin à six pans, comme une alvéole ; sur sa colonne, le fléau tient à égalité un sac de marchandise et un tas d'œufs, la monnaie de l'île ; l'abeille est posée au milieu, l'eau tombe de la couronne de la colonne"""
     from dehors import vide, ell, sol, fini, tour, groupe, rgb, autour, grille, mets
     from volumes import prisme
@@ -137,13 +140,13 @@ def guilde():
     for s in (-1, 1):      # un plateau : trois chaînes, une coupelle
         px, py = cx+s*38, yf+33; SC.boules(a, px, py, [(0, 0, -1, 15.6, 4.8, 0, 8), (0, 0, -3, 10, 4.8, 0, 8)], T); m = ell(a, px, py-1, 14, 4); a[autour(m) & ~m & (a[..., 3] == 255), :3] = t[3]; a[m, :3] = t[1]; a[m & (Y > py), :3] = t[2]
         if s < 0: SC.boules(a, px, py-1, [(0, 0, 5.6, 8.2, 6.4, 0, 7), (0, -3, 4, 5.4, 4.4, 3, 5), (0, 3.4, 4, 4.8, 4.4, 3, 5), (1, -2.2, 14, 2.4, 2, 1), (1, 2.2, 14.4, 2.4, 2.2, 1), *SC.chaine(2, ((-2.6, 11.8, 1.2, 7), (0, 11.4, 1.3, 8), (2.6, 11.8, 1.2, 7)))], gam('2a2018 5a4630 8a7048 b89a68 e0c898'))      # le sac
-        else: SC.boules(a, px, py-1, [(k, x, y, 3.8, 4.6, z, 4, w) for k, (x, y, z, w) in enumerate(((-7, 4, 2, -20), (7, 4.2, 2, 18), (-3.4, 9, 1, 8), (3.8, 9.2, 1, -12), (0, 3.4, 6, 0)))], gam('4a4236 8a7e68 b8ac90 dcd2b8 f8f2e0'))      # les œufs, de pierre blanche
+        else: SC.boules(a, px, py-1, [(k, x, y, 3.8, 4.6, z, 4, w) for k, (x, y, z, w) in enumerate(((-7, 4, 2, -20), (7, 4.2, 2, 18), (-3.4, 9, 1, 8), (3.8, 9.2, 1, -12), (0, 3.4, 6, 0)))], C)      # les œufs, de la même pierre ocre que le reste (R, 28/12)
         for u in (-13, 0, 13):
             for i in range(30):
                 v = i/29; x, y = round(px+u*v), round(yf+1+v*(py-yf-(1 if u else 0)-(4 if not u else 0)))
                 if (u or i < 22) and a[y, x, 3] < 255 or u and i < 28: a[y, x] = (*t[3 if i % 3 else 1], 255); a[y, x-1] = (0, 0, 0, 255) if a[y, x-1, 3] < 255 else a[y, x-1]; a[y, x+1] = (0, 0, 0, 255) if a[y, x+1, 3] < 255 else a[y, x+1]
     abeille(a, cx, yf-3, T)
-    for x, n in ((-18, 34), (18, 34), (-7, 39), (7, 39)): yh = bas+round(12*math.sqrt(max(0, 1-(x/23)**2)))+2; filet(eau, cx+x, yh, yh+n-10)
+    for x, n in ((-18, 34), (18, 34), (-7, 39), (7, 39)) if jets else (): yh = bas+round(12*math.sqrt(max(0, 1-(x/23)**2)))+2; filet(eau, cx+x, yh, yh+n-10)
     sol(a, plein_(a, hexa(78, 50, cx-8, y0-40))); return fini(a, cx, y0)
 def abeille(a, x, y, T):
     """l'abeille de la guilde, celle de sa bannière, en bronze (x : son milieu, y : la pointe de son ventre)"""
@@ -151,8 +154,15 @@ def abeille(a, x, y, T):
     from dehors import rgb, autour, vide
     t = vide(a.shape[1], a.shape[0]); DH.sigle(t, x, y-22, 'guilde', tuple(T[i] for i in (0, 2, 3, 3, 4))); q = t[..., 3] > 0; b = autour(q) & ~q; a[b] = (0, 0, 0, 255); a[q] = t[q]
 @functools.lru_cache(None)
-def fontaine(pays='plaines'): return {'plaines': plaines, 'montagnes': montagnes, 'port': port, 'guilde': guilde}[pays]()
+def fontaine(pays='plaines', jets=False):
+    """jets : l'eau qui tombe. Rien ne bouge encore dans le jeu : une eau figée ferait bizarre (R, 28/12). Les bassins sont pleins et calmes ; les jets sont gardés à part (`jets_`)"""
+    return {'plaines': plaines, 'montagnes': montagnes, 'port': port, 'guilde': guilde}[pays](jets)
+def jets_(pays):
+    """l'eau qui tombe, seule, à poser telle quelle sur la fontaine (même image, même pied) : la première image d'une animation à venir"""
+    (a, x, y), b = fontaine(pays, True), fontaine(pays)[0]; a, b = np.array(a), np.array(b); a[(a == b).all(-1)] = 0; return Image.fromarray(a), x, y
 if __name__ == '__main__':
     im = Image.new('RGBA', (750, 220), (110, 110, 112, 255))
     for i, p in enumerate(('plaines', 'montagnes', 'port', 'guilde')): q, x, y = fontaine(p); im.alpha_composite(q, (92+186*i-x, 208-y))
     im.resize((2250, 660), 0).save(sys.argv[1])
+    if len(sys.argv) > 2:      # la texture des jets, à part, en taille réelle : une case de 220 sur 250 par fontaine, le pied en 110, 210
+        im = Image.new('RGBA', (880, 250)); [im.alpha_composite(q, (220*i+110-x, 210-y)) for i, (q, x, y) in enumerate(map(jets_, ('plaines', 'montagnes', 'port', 'guilde')))]; im.save(sys.argv[2])

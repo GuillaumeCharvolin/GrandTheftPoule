@@ -116,6 +116,7 @@ def etal(stade=1, pays='plaines', var=0):
     v_ = (a[..., 3] == 0) & (Y >= 54) & (Y < y0-24) & (np.abs(X-cx) <= 30); a[v_] = (0, 0, 0, 84)      # l'ombre sous la toile
     sol(a, rect(a, cx-42, y0-6, cx+28, y0+3)); return fini(a, cx, y0)
 # ─── le puits ───
+PIED_PUITS = 11      # du milieu de la margelle, au sol, à son pied : pour la poser juste au milieu d'un rond de pavés
 SEAU = ('.kkkkkkk.', 'kEDCCCDEk', 'kkkkkkkkk', 'kCEDDCBBk', 'kFGGFFfFk', 'kCEDDCBBk', '.kCEDCBk.', '.kFGFFfk.', '.kCDDBBk.', '..kkkkk..')
 @functools.lru_cache(None)
 def puits(stade=2, pays='plaines', var=0):
@@ -137,11 +138,11 @@ def puits(stade=2, pays='plaines', var=0):
 LANTERNE = ('......kkk......', '.....kSkSk.....', '.....kMkSk.....', '....kkkMkkk....', '...kDMMSSSSk...', '..kDDMMMSSSSk..', '.kDDMMMMMSSSSk.', '.kkkkkkkkkkkkk.', '..kMroaaaorSk..', '..kMoaYYYaoSk..', '..kMoaYWYYoSk..', '..kMaYWWWYaSk..', '..kMaYWWWYaSk..', '..kMoaYWYaoSk..', '..kMroaaaorSk..', '.kkkkkkkkkkkkk.', '.kDDMMMMSSSSSk.', '..kkkkkkkkkkk..')
 LUEUR = dict(D=(34, 44, 62), M=(64, 82, 110), S=(132, 152, 178), r=(150, 52, 14), o=(214, 108, 24), a=(246, 166, 48), Y=(255, 218, 104), W=(255, 250, 218))
 @functools.lru_cache(None)
-def reverbere(stade=1, pays='plaines', var=0):
-    """le poteau de l'île, une potence de fer forgé et sa volute, une vraie lanterne : la flamme claire au cœur, de plus en plus sombre vers les vitres"""
-    a = vide(80, 90); cx, y0 = 26, 80; p = y0-5; h = p-47; F4 = [FER[k] for k in (1, 2, 4, 5)]; trace(a, [((cx+3, h+17, 1.3), (cx+8, h+15, 1.3), (cx+13, h+9, 1.3), (cx+14, h+3, 1.2)), ((cx+13, h+9, 1.1), (cx+9, h+9, 1), (cx+9, h+6, .9))], F4, cx, h+30)
-    trace(a, [((cx+2, h, 1.6), (cx+14, h, 1.6), (cx+25, h, 1.5), (cx+30, h-2, 1.2), (cx+29, h-5, 1), (cx+26, h-5, .9))], F4, cx, h+30); piece(a, CO.poteau(58, 9), cx, p, True); mets(a, rect(a, cx-4, h-1, cx+4, h+1), FER, 3); a[h, cx-2, :3] = a[h, cx+2, :3] = rgb(FER)[5]
-    lettres(a, cx+23, h+19, LANTERNE, LUEUR)
+def reverbere(stade=1, pays='plaines', var=0, vers=1):
+    """le poteau de l'île, une potence de fer forgé et sa volute, une vraie lanterne : la flamme claire au cœur, de plus en plus sombre vers les vitres. vers : de quel côté va la potence, 1 à droite, -1 à gauche (dessinée, jamais retournée : le jour vient toujours de droite)"""
+    a = vide(80, 90); cx, y0 = 26 if vers > 0 else 53, 80; p = y0-5; h = p-47; F4 = [FER[k] for k in (1, 2, 4, 5)]; v = lambda *L: tuple((cx+vers*x, y, e) for x, y, e in L); trace(a, [v((3, h+17, 1.3), (8, h+15, 1.3), (13, h+9, 1.3), (14, h+3, 1.2)), v((13, h+9, 1.1), (9, h+9, 1), (9, h+6, .9))], F4, cx, h+30)
+    trace(a, [v((2, h, 1.6), (14, h, 1.6), (25, h, 1.5), (30, h-2, 1.2), (29, h-5, 1), (26, h-5, .9))], F4, cx, h+30); piece(a, CO.poteau(58, 9), cx, p, True); mets(a, rect(a, cx-4, h-1, cx+4, h+1), FER, 3); a[h, cx-2, :3] = a[h, cx+2, :3] = rgb(FER)[5]
+    lettres(a, cx+vers*23, h+19, LANTERNE, LUEUR)
     # le socle : un bloc taillé dans la pierre du pays, le poteau planté dedans, un collier de fer au ras de la pierre
     import briques as BR
     C = BR.cinq(pays)[1]; Y, X = grille(a); q = np.zeros_like(a); m = rect(q, cx-9, p-4, cx+9, p+3) & ~((np.abs(X-cx) == 9) & (Y == p-4)); mets(q, m, C, np.where(X-cx > 3, 4, 3)); f = rect(q, cx-10, p+4, cx+10, p+10); mets(q, f, C, np.where(Y == p+4, 3, np.where((X-cx+Y*3) % 17 < 4, 1, 2))); q[f & (X > cx+7) & (Y > p+4), :3] = rgb(C)[3]; q[p+4:p+6, cx-10, :3] = q[p+9:p+11, cx+10, :3] = 0; o = rect(q, cx-9, p-1, cx-5, p+2) | rect(q, cx-5, p+1, cx+3, p+2); q[o, :3] = rgb(C)[2]

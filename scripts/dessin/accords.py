@@ -30,6 +30,7 @@ def tissus(royaume, poil): return [c for c in ROYAUME[royaume] if (c, poil) != (
 def metaux(poil): return ['or', 'argent']
 def teintes(o, royaume, peau, poil):
     """les couleurs possibles de cet accessoire sur cette personne"""
+    if o in ('A9a', 'A9b', 'A9c'): return [c for c in tissus(royaume, poil) if c not in ('cyan', 'bleu')]      # jamais de bleu sur un visage : « ça fait comme des pleurs » (R, 28/12)
     return marques(o, peau) if o in ('cicatrice', 'rousseur') else metaux(poil) if o == "boucles d'oreilles" else tissus(royaume, poil) if o in TISSU else []
 def couleurs(objet, peau, teinte):
     return {'r': MARQUES[teinte](peau)} if objet in ('cicatrice', 'rousseur') else dict(METAL[teinte]) if teinte in METAL else {}

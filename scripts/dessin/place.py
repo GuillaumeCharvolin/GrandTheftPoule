@@ -35,7 +35,27 @@ def pose(im, m, cx, cy, pays='plaines', cadre=None):
     f = {'plaines': soleil, 'montagnes': tapis, 'port': ecailles, 'guilde': change, 'trone': parvis}[pays]
     if PALIER < 3 and pays != 'trone': f = terre if PALIER == 1 else galets
     return f(im, m, cx, cy, pays, cadre)
-PUITS = {'port': 118}      # aux deux premiers niveaux, le puits est au cœur de la place ; au port, sur la terre, pas sur les planches
+PUITS = {'port': 138}; ROND = {'port': 100}      # aux deux premiers niveaux, le puits est au cœur de la place ; au port, sur la terre, pas sur les planches, dans l'axe de la rue du quai (son rond de pavés y est plus petit)
+# au premier niveau, des pas de pierre : du puits à chaque VRAIE entrée de la place, et nulle part ailleurs (R, 28/12 : « enlever ce morceau de chemin qui ne va nulle part ») ; en pixels depuis le cœur, le puits en 0, -6
+ALLEES = {'la place de la guilde': ('-46,-34 -92,-74 -150,-85 -400,-85', '46,-34 92,-74 150,-85 400,-85', '0,54 0,280'),
+          'la place des plaines': ('-62,-26 -150,-70 -260,-84 -424,-82', '-40,-50 -120,-150 -236,-250 -290,-360 -328,-484', '-44,40 -130,128 -218,220 -232,330 -262,420 -276,484', '46,38 132,120 214,214 222,330 246,420 260,484'),
+          'la place du port': ('138,-64 138,-200 140,-480', '190,-44 262,-128 330,-166 440,-174', '146,54 178,150 226,260 268,356 340,396 440,404'),
+          "le marché des montagnes, à l'est du pont": ('0,-64 14,-130 60,-176 74,-222', '-26,46 -70,96 -150,114 -363,116', '26,46 70,96 150,116 420,126 677,118', '-206,116 -272,150 -294,231'),
+          "le marché des montagnes, à l'ouest du pont": ('0,-64 -14,-130 -60,-176 -74,-222', '26,46 70,96 150,114 363,116', '-26,46 -70,96 -150,116 -420,130 -677,144', '232,116 298,150 320,231', '-360,126 -428,154 -452,231')}
+def allees(nom, cx, cy):
+    """le tracé de chaque allée, adouci (deux coins coupés à chaque passage)"""
+    L = []
+    for t in ALLEES.get(nom, ()):
+        P = [tuple(map(float, q.split(','))) for q in t.split()]
+        for _ in range(3): P = [P[0], *[(a[0]*(1-u)+b[0]*u, a[1]*(1-u)+b[1]*u) for a, b in zip(P, P[1:]) for u in (.25, .75)], P[-1]]
+        L.append([(x+cx, y+cy) for x, y in P])
+    return L
+def suivi(X, Y, P):
+    """pour chaque pixel : à combien de l'allée, de quel côté, et à quelle longueur"""
+    D = np.full(X.shape, 1e9); S = np.zeros(X.shape); long = 0
+    for (x0, y0), (x1, y1) in zip(P, P[1:]):
+        l = math.hypot(x1-x0, y1-y0) or 1; ux, uy = (x1-x0)/l, (y1-y0)/l; u = np.clip((X-x0)*ux+(Y-y0)*uy, 0, l); d = np.hypot(X-x0-u*ux, Y-y0-u*uy); g = np.sign((X-x0)*uy-(Y-y0)*ux); v = d < np.abs(D); D = np.where(v, d*np.where(g == 0, 1, g), D); S = np.where(v, long+u, S); long += l
+    return D, S
 def terre(im, m, cx, cy, pays, cadre):
     """niveau 1 : de la terre battue, plus claire là où l'on marche, un rond de pierres plates autour du puits"""
     from pave import ecart
@@ -43,17 +63,18 @@ def terre(im, m, cx, cy, pays, cadre):
     o = im[..., :3].astype(float); h, w = m.shape; Y, X = np.mgrid[:h, :w].astype(int); E = ecart(m, 80); cx = cx+PUITS.get(pays, 0); cy = cy-6; t = np.array(SO.matiere('chemin'))[..., :3].astype(float); n = np.array(SO.bru(35, 60)); n2 = np.array(SO.cel(43, 26, .5)); N = lambda q: q[Y % q.shape[0], X % q.shape[1]]
     o[m] = t[Y % 256, X % 256][m]; q = np.hypot(X-cx, (Y-cy)/APLATI); use = np.zeros(m.shape)
     for _, sens, x, y in __import__('plan').COEURS[NOM_[0]][3] if NOM_[0] else (): use = np.maximum(use, 1-np.hypot((X-(cx-PUITS.get(pays, 0))-x-sens*30)/95, (Y-cy-6-y-(24 if not sens else -8))/34))      # devant chaque étal, la terre est tassée
-    use = np.maximum(use, 1-np.abs(q-84)/62); herbe_ = np.array(SO.matiere('herbe'))[..., :3].astype(float); pas_ = np.minimum(np.abs(X-cx), np.abs(Y-cy-(-79 if pays == 'guilde' else 0))); g_ = N(np.array(SO.cel(71, 30, .5)))*.9+N(n2)*.5-use*3-np.clip((90-pas_)/40, 0, 3)-np.clip((E-16)/34, 0, 3)      # près des bords, là où personne ne passe, l'herbe tient encore, par plaques
+    use = np.maximum(use, 1-np.abs(q-84)/62); herbe_ = np.array(SO.matiere('herbe'))[..., :3].astype(float); A_ = [suivi(X, Y, p) for p in allees(NOM_[0], cx-PUITS.get(pays, 0), cy+6)]; pas_ = np.min([np.abs(d) for d, _ in A_]+[np.full(m.shape, 999.)], 0); g_ = N(np.array(SO.cel(71, 30, .5)))*.9+N(n2)*.5-use*3-np.clip((90-pas_)/40, 0, 3)-np.clip((E-16)/34, 0, 3)      # près des bords, là où personne ne passe, l'herbe tient encore, par plaques
     z = m & (g_ > .42); o[z] = herbe_[Y % 256, X % 256][z]*.96; b = z & ~np.roll(z, -2, 0); o[b] = o[b]*.72; b = m & ~z & np.roll(z, 2, 0); o[b] *= .84
     u = np.where(z, 0, use+N(n)*.22+N(n2)*.12); z = m & (u > .42); o[z] = np.minimum(255, o[z]*1.09); z = m & (u < -.55) & (E > 8); o[z] *= .94
     P = hx(PAVES[pays]); nb = 13
     for r0, r1, nb, dec in ((34, 47, 13, 0), (48, 60, 17, .4)):      # des pierres plates, pas toutes jointes
         a_ = (np.arctan2(Y-cy, X-cx)/(2*math.pi)+.5)*nb+dec; k = np.floor(a_); f = a_-k; z = m & (q >= r0+tire(k, r0)*2) & (q < r1-tire(k, r0, 2)*2) & (f > .07) & (f < .93) & (tire(k, r0, 5) > (.0 if r0 < 40 else .3)); taille(o, z, 3e4+r0*100+k, P, 3, 1, 1); b = z & ~np.roll(z, -1, 0); o[b] = P[0]
-    dx, dy = X-cx, Y-cy      # des pas de pierre, du puits vers les quatre entrées
-    cote = -79 if pays == 'guilde' else 0      # les deux entrées de côté de la guilde sont plus au nord
-    for a, (al, tr, x_) in enumerate(((dx, dy-cote, 24), (-dx, dy-cote, 24), (dy, dx, 19), (-dy, dx, 19))):
-        d = al-66; k = np.floor(d/x_); no = 7e4+a*1000+k*2; dec = tire(k+a*50, 3)*9-4.5
-        for q_ in (-1, 1): c_ = tr-dec-q_*(9 if a < 2 else 11); z = m & (E > 14) & (d > 0) & (((d-(k+.5)*x_-q_*3)/(x_*.42))**4+(c_/(7 if a < 2 else 9.5))**4 < 1) & (tire(no+q_, 8) > .22); taille(o, z, no+(q_ > 0), P, 3, 1, 1); b = z & ~np.roll(z, -1, 0); o[b] = P[0]
+    pris = q < 62      # des pas de pierre, par deux, jamais tout à fait en rang ; là où deux allées se rejoignent, la première garde ses pierres
+    for a, (d, l) in enumerate(A_):
+        k = np.floor(l/22); no = 7e4+a*1000+k*2; dec = tire(k+a*50, 3)*8-4
+        for q_ in (-1, 1):
+            z = (((l-(k+.5)*22-q_*3)/9.2)**4+((d-dec-q_*10)/8.6)**4 < 1) & (tire(no+q_, 8) > .16); z &= ~np.isin(k, np.unique(k[z & (pris | ~m | (E <= 6))])); taille(o, z, no+(q_ > 0), P, 3, 1, 1); b = z & ~np.roll(z, -1, 0); o[b] = P[0]      # une pierre est entière, ou n'est pas là
+        pris = pris | (np.abs(d) < 27)
     b = m & (E < 2); o[b] *= .72; b = m & (E >= 2) & (E < 5+N(n)*3); o[b] *= .87; im[m, :3] = np.clip(o[m], 0, 255).astype(im.dtype); return im
 def galets(im, m, cx, cy, pays, cadre):
     """niveau 2 : des pavés du pays posés en rangs, un rond autour du puits, une bordure de pierres longues ; l'ouvrage du niveau 3 se devine"""
@@ -61,7 +82,7 @@ def galets(im, m, cx, cy, pays, cadre):
     o = im[..., :3].astype(float); h, w = m.shape; Y, X = np.mgrid[:h, :w].astype(float); E = ecart(m, 40); P = hx(PAVES[pays]); B, C = tons_(pays); x0, y0, x1, y1 = cadre; X0 = cx; cx = cx+PUITS.get(pays, 0); cy = cy-6
     import sols as SO
     J = np.vstack([hx('3a2f22')[0]*.4+P[0]*.6, P[1:]]); n = np.array(SO.cel(43, 26, .5)); n = n[(Y.astype(int)//2) % n.shape[0], (X.astype(int)//2) % n.shape[1]]; j = np.floor((Y-y0)/17); l = 22+np.floor(tire(j, 3)*4)*3; i = np.floor((X-x0+tire(j)*l)/l); ident = j*900+i; x_, y_ = x0+(i+.5)*l-tire(j)*l, y0+(j+.5)*17; g = np.sin(x_/61+np.sin(y_/47)*1.3)+np.sin(y_/53+x_/139)+tire(ident, 6)*.9-.45; taille(o, m, ident, J, np.where(g > .75, 4, np.where(g < -.95, 2, 3)), 0)      # des plages plus claires, là où l'on passe : pierre par pierre
-    q = np.hypot(X-cx, (Y-cy)/APLATI); z = m & (q < 112); ib = np.floor(q/13); nb = np.maximum(8, np.round(2*math.pi*(ib+.5)*13/19)); taille(o, z, 4e6+ib*500+np.floor(np.mod((np.arctan2(Y-cy, X-cx)/(2*math.pi)+.5)*nb+tire(ib)*3, nb)), J, 4, 1); z = m & (q >= 100) & (q < 114); taille(o, z, 5e6+np.floor((np.arctan2(Y-cy, X-cx)/(2*math.pi)+.5)*28), P, 4, 1, 0)
+    q = np.hypot(X-cx, (Y-cy)/APLATI); R_ = ROND.get(pays, 112); z = m & (q < R_); ib = np.floor(q/13); nb = np.maximum(8, np.round(2*math.pi*(ib+.5)*13/19)); taille(o, z, 4e6+ib*500+np.floor(np.mod((np.arctan2(Y-cy, X-cx)/(2*math.pi)+.5)*nb+tire(ib)*3, nb)), J, 4, 1); z = m & (q >= R_-12) & (q < R_+2); taille(o, z, 5e6+np.floor((np.arctan2(Y-cy, X-cx)/(2*math.pi)+.5)*28), P, 4, 1, 0)
     L = tourne(m, cadre) if pays in ('plaines', 'port') else long_(m, cadre)
     quai = (X-X0+1 >= 0) & (X-X0+1 < 15) if pays == 'port' else np.zeros(m.shape, bool); z = m & ((E < 15) | quai); taille(o, z, 13e5+np.floor(np.where(quai & (E >= 15), Y+4e3, L)/27), P, 4, 1, 0); im[m, :3] = np.clip(o[m], 0, 255).astype(im.dtype); return im
 def long_(m, cadre):
@@ -280,12 +301,12 @@ def tableau():
         for i in range(n): a[y:y+5, cx-3+i*3, :3] = W[[2, 1, 1, 2, 1]]
         if n == 5: a[[y+4, y+3, y+3, y+2, y+2, y+1, y+1], [cx-4+q*2 for q in range(7)], :3] = W[2]
     mets(a, rect(a, cx-24, y0-45, cx+24, y0-42), BOIS, np.where(Y == y0-45, 4, np.where(Y == y0-42, 1, 3))); sol(a, rect(a, cx-24, y0-5, cx+15, y0+1)); return fini(a, cx, y0)
-NIVEAU = dict(reverbere=2, mat=2, fanions=3, ancre=3, ours=1, brasier=1, tableau=2)      # à partir de quel niveau du marché on trouve chaque chose (le reste : dès le premier)
+NIVEAU = dict(reverbere=2, reverbere_g=2, mat=2, fanions=3, ancre=3, ours=1, brasier=1, tableau=2)      # à partir de quel niveau du marché on trouve chaque chose (le reste : dès le premier)
 def garnie(nom, tier=None, qui={}, ferme=(), etat=True):
     """tout ce qui se tient sur la place : les étals et ce qui la meuble. Avant le dernier niveau, la fontaine est encore un puits, et les arbres poussent à même la terre"""
     import marche as MC, dehors as DH, copies as CO; _, _, ou, _, D = __import__('plan').COEURS[nom]; tier = tier or PALIER; pays = CHEZ.get(ou, ou); hors = 'hors' if pays == 'guilde' else pays; grand = tier == 3 or ou == 'trone'
-    P = dict(fontaine=lambda: fontaine(pays) if grand else DH.puits(tier, hors), reverbere=lambda: DH.reverbere(1, pays), mat=lambda: MC.mat(pays), arbre=lambda: arbre(pays) if tier > 1 or grand else arbre_nu(pays), charrette=MC.charrette, caisses=lambda: MC.tas(0), sacs=lambda: MC.tas(1), fanions=lambda: MC.fanions(356, 66, 22), ancre=ancre, filet=lambda: (lambda i: (i, i.width//2, i.height-3))(__import__('bourg').filet()), ours=ours_pierre, brasier=CO.feu, tableau=tableau)
-    sol_ = [(-879, lambda I, X, Y: DH.dans(I, rose(-2), X, Y))] if ou == 'port' and tier == 3 else []; L = [(s, x+(PUITS.get(ou, 0) if s == 'fontaine' and not grand else 0), y-(18 if s == 'fontaine' and not grand else 0)) for s, x, y in D if grand or tier >= NIVEAU.get(s, 1)]
+    P = dict(fontaine=lambda: fontaine(pays) if grand else DH.puits(tier, hors), reverbere=lambda: DH.reverbere(1, pays), reverbere_g=lambda: DH.reverbere(1, pays, 0, -1), mat=lambda: MC.mat(pays), arbre=lambda: arbre(pays) if tier > 1 or grand else arbre_nu(pays), charrette=MC.charrette, caisses=lambda: MC.tas(0), sacs=lambda: MC.tas(1), fanions=lambda: MC.fanions(356, 66, 22), ancre=ancre, filet=lambda: (lambda i: (i, i.width//2, i.height-3))(__import__('bourg').filet()), ours=ours_pierre, brasier=CO.feu, tableau=tableau)
+    sol_ = [(-879, lambda I, X, Y: DH.dans(I, rose(-2), X, Y))] if ou == 'port' and tier == 3 else []; L = [(s, x+(PUITS.get(ou, 0) if s == 'fontaine' and not grand else 0), DH.PIED_PUITS-6 if s == 'fontaine' and not grand else y) for s, x, y in D if grand or tier >= NIVEAU.get(s, 1)]
     return etals(nom, tier, qui, ferme)+sol_+[(y, lambda I, X, Y, s=s, x=x, y=y: DH.dans(I, P[s](), X+x, Y+y)) for s, x, y in L]
 @functools.lru_cache(None)
 def arbre_nu(pays='plaines'):

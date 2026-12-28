@@ -46,10 +46,10 @@ FORETS = [('nord', 'la forêt du nord', P_('19.4,37 21,27.6 25,25.4 31,28 38,31 
           ('chenes', 'le bois des plaines', P_('63.4,58 66.6,55 70.8,54.4 72.6,57 74.6,60 76.4,62.4 71.6,64.6 66,65.8 61.6,65 61.4,61.4')),
           ('noire', 'la forêt noire', P_('37.6,73 41,72 47,71.9 54,71.9 62,71.2 68,70.6 72.6,72 72,73.8 68.4,75 66.4,78.6 63,81.2 54,81.9 45,81.8 38.6,81 35.4,78.4 35.8,75'))]
 MARAIS = P_('39.4,61 39.6,57.2 42.6,55.4 45.4,56 45.2,59.6 44.4,62 43.4,63.6 42.2,64.6 40.6,65.4 39.2,64')
-PRES = [P_('25,13 28.4,10.4 32.6,10.8 36.4,8.8 40.8,9.6 42.6,12.2 42.6,19 41,21 39.4,23.8 35.4,25 31,23.8 30,20.6 27,19.2 24.9,16.4')]      # les alpages : un seul grand pré
+PRES = [P_('25,13 28.4,10.4 32.6,10.8 36.4,8.8 38.2,9.1 39.1,10.4 39.4,12 39.6,13.6 40.1,14.6 40.1,17.5 42.3,18.8 42.4,19.6 41,21 39.4,23.8 35.4,25 31,23.8 30,20.6 27,19.2 24.9,16.4')]      # les alpages : un seul grand pré ; la montagne descend entre lui et la ville, jusqu'à la muraille : on ne saute pas dedans (R, 28/12)
 PATURE = P_('53.2,25.4 57,24.2 61,23.8 63.6,25.2 63.4,27.6 63.8,30.6 61.8,33.4 57.4,32.4 56,29.4 53.8,28')
 VILLE = P_('42.8,10.8 46,9.8 50,10.2 54,9.8 58,11.6 60.8,13.6 61.6,17.4 61.4,21 59.4,22.8 44.6,22.8 42.6,21 42.2,17.4')
-CARRIERE = P_('60,12 59.3,9.2 60.6,6.8 63.8,5.7 67.2,6.7 69.6,9.4 70.8,12.8 69.9,15.8 66.4,16.7 63.2,15.7 61.2,14.2')
+CARRIERE = P_('59.9,12 59.1,9.2 60.5,6.6 63.8,5.4 67.4,6.4 70,9.2 71.1,12.6 70.2,15.8 66.4,16.7 63.2,15.7 61.2,14.2')
 ILOTS_ROCHE = [(62.75, 11, .3, .42), (66.6, 14.1, .45, .3)]      # les piles de roche laissées debout : ce qui fait les couloirs et les alcôves de la carrière
 PLAGES = [("la plage d'arrivée", P_('92.3,70.6 91.2,72.2 89.8,74 87,77.6 84.6,80.2 82.6,80.8 82.4,78.4 84.6,75.2 87.2,72.6 88.8,69.6 90.8,69.2')), ('la plage des gorges', P_('72,17.6 76,22.4 79.4,27 80.2,29.6 78,29.4 75,25 72,21.4')), ("l'anse de l'est", P_('87.4,33 88.8,31 91,32 92.5,30 95.2,30 96.8,32.4 95.8,36.4 93.4,37.4 90,36.6 88,35.8'))]
 CHAMPS = [P_('73,46.6 75.6,44.4 79,43.9 80.6,46 80.8,49 78.6,50.6 74.8,50.4 72.8,49'), P_('74,53 77.4,52.5 80.2,52.9 81.2,55.6 80.8,58 78,58.4 75.8,57 74.2,55'), P_('83.8,46.4 85.6,45.4 87.8,46 88.6,48 87.4,49.7 84,49.8'), P_('83.8,53.2 85.4,52.8 86.2,54.6 86,57 84.4,57.8 83.9,56')]
@@ -63,7 +63,7 @@ FALAISES = [P_('27.4,20.4 29.6,19.6'), P_('36.6,22.6 38.8,21.8 40.2,20.2'), P_('
 ETAGES = [
  ('les alpages', 1, 1.1, 'roche', 0, P_('17,18 21,21 24.6,22.9 27.8,23.8 30.4,24.2 32.8,24.4 35.4,24.4 38,23.6 40.6,22.2 42.4,21 43,18.4 45,12 45,0 30,-3 17,0')),
  ('la ville haute', 1, .75, 'taille', 0, P_('42.9,0 42.9,18.35 61.2,18.35 61.2,0')),
- ('les hauts de la carrière', 1, 1.1, 'roche', 0, P_('61.1,-2 61.1,12 61.3,18.6 63,19.4 65,19.7 67,19.4 69.2,19.3 71,19 72.8,17.8 75,12 72,2 66,-3')),
+ ('les hauts de la carrière', 1, 1.1, 'roche', 0, P_('61.1,-2 61.1,12 61.1,17 61.2,18.8 62,19.1 63.4,19.1 64.1,18.5 63.9,17.6 63.35,17 63.5,16.55 65,16.55 67.4,16.7 69.8,16.4 71.4,15.2 72.8,13.6 75,12 72,2 66,-3')),      # sa falaise passe entre la carrière et la route des gorges : on n'y monte que par la ville (R, 28/12)
  ('le fond de la carrière', 0, -1, 'roche', 0, P_('61.9,10.7 62.4,9.2 64,8.2 66.6,8.5 68.2,10.5 68.7,12.8 67.7,14.6 65.4,15 63.2,14.1 62.1,12.7')), # deux gradins, on y descend en tournant
  ('le trou de la carrière', -1, -.85, 'roche', 0, P_('63.3,11.7 64.1,10.6 66,10.4 67.1,11.4 67.2,12.8 66,13.5 64.2,13.2')),
  ("l'alpage d'en haut", 2, .75, 'roche', 0, P_('20,-3 21,12.4 24,13.7 27.6,14.2 31,14.1 34.8,14.2 38.2,14 39.9,14 41.2,13.1 42.1,11.7 42.6,10.2 42.9,8.4 41,-3')),
@@ -90,19 +90,19 @@ def fondu(nom, x):
 LARGES = {'grand escalier': 1.3, 'perron': .8}      # les escaliers d'apparat (demi-largeur)
 PASSAGES = []
 HAIES = [P_('72.2,46.4 73.6,44.2 76,42.9'), P_('72,48.2 72.1,50.6'), P_('78.6,43 80.2,43'), P_('73.6,54.6 74.4,56.6 76.2,58.4'), P_('80,70.8 82.4,71.6 82.8,73.8'), P_('84.6,71.4 84.4,74.4'), P_('80.4,77.4 82,75.4'), P_('72.4,66.7 75.4,66.6 77.6,66'), P_('66.6,48.8 68.6,48.2 69.6,46.4'), P_('86.6,62 89.4,61.9'), P_('88,54.4 89.8,54.2'), P_('26.4,39.6 26,42.2'), P_('45.6,68.9 49.4,68.8'), P_('65.4,68.1 69.4,67.7')]
-VALLONS = [P_('38.8,25.8 40.6,24.8 43,25.2 43.4,26.8 41.8,28.4 39.4,28'), P_('70.6,26.6 72.2,25.9 73,27.4 72.4,29 70.8,28.8'), P_('27,22.6 29,21.8 30,23.2 28.8,24.8 27,24.2')]      # des creux verts cachés dans la roche
+VALLONS = [P_('38.8,25.8 40.6,24.8 43,25.2 43.4,26.8 41.8,28.4 39.4,28'), P_('70.6,26.6 72.2,25.9 73,27.4 72.4,29 70.8,28.8'), P_('27,22.6 29,21.8 30,23.2 28.8,24.8 27,24.2'), P_('63.9,16.3 67.5,16.3 70.4,15.8 72.2,14.4 73,15.8 71.8,18.2 68.4,18.7 63.9,18.5')]      # des creux verts cachés dans la roche, et le pied de la falaise de la carrière
 # ------------------------------------------------------------------ les routes : 3 = pierre, bois et fer ; 2 = bois et pierre ; 1 = terre et bois
 R = [
  (3, 'route du Sud', '35.6,65.4 35.9,66.3 36.6,67.1 37.4,67.3 38.6,67.3 40,67.3 41.2,67.5 42.4,68.8 44,70 46.4,70.6 54,70.2 62,69.6 70,68.8 77,68.2 83,66.6 86.6,65.1 90.4,64.9 91.4,63.6 92.2,62.6'),
  (3, 'route des Lacs', '31.4,50 31.35,49.2 30.7,48.1 29.8,47 26.8,43.4 25.8,39 27,34.8 28.8,31 31,26.8 33.2,23.6 36.2,20.4 38.6,19.7 40.6,19.35 41.4,18.7 41.85,17.9 42.5,17.45 44.2,17.4 46,17.4 50,17.4 56,17.4 59.8,17.4 61.5,17.45 62.15,17.9'),
  (3, 'rue du quai', '31.4,50 31.5,53 32.2,55.4 33.6,57.4 33.9,59.6 33.9,62.4'),
- (3, 'route Victoire', '62.15,17.9 62.6,18.7 63.6,19.4 64.6,20.4 67,21.8 68.6,24.2 67.4,27.2 69,29.8 71,32.4 73.2,36.2 76.4,40.4 79.4,43 82,43.9 84.4,44 87.8,44.3 90,46.4 90,49.6 91,52.6 90.8,55.6 92.4,58.6'),
+ (3, 'route Victoire', '62.15,17.9 62.65,18.6 62.7,19.4 62.9,20.3 64.4,21.2 67,21.9 68.6,24.2 67.4,27.2 69,29.8 71,32.4 73.2,36.2 76.4,40.4 79.4,43 82,43.9 84.4,44 87.8,44.3 90,46.4 90,49.6 91,52.6 90.8,55.6 92.4,58.6'),
  (3, "avenue du roi", '93.9,62.8 93.9,64.4 94.1,66.7 94.7,69.2 96,71.6 98.2,73 100.4,73.4 102,73.4'), (3, 'la porte du roi', '103.2,73.4 103.2,71.4 103.2,69 103.2,66.4 103.2,64.2'),
  (3, 'route 1', '88.6,73.4 89,70.4 90.2,67.4 90.6,64.9'),
  (2, 'route de la Guilde', '59.2,55.4 59.85,55.7 60.32,56.45 60.8,57.25 61.5,57.65 62.55,57.7 64.5,56.6 66.6,53 69.6,50 71.2,46.6 71.6,42 73.2,36.2'),
  (2, 'champs', '90.6,51.7 85,51.7 81.8,51.6 77,51.5 73.6,51.7 72.4,53.6 72.7,56.8 74,59.4 75,60.9'),
 
- (2, 'détour ouest', '30.3,47.9 27.4,48 24,48.1 20.6,47.4 18.8,45 18.6,41 19.2,37 20.3,33.4 20.8,29.6 22.8,27.6 26,26.2 31,26.8'), (2, 'détour est', '71,32.4 73.4,31.2 75.6,30 77.4,28.8 76.6,26 74.4,22.6 72.2,19.4 69.6,17.6 66.4,17.6 64.6,18 63.4,19.2'), (2, 'détour sud', '41.9,68.2 41,69.6 39,71.4 36.9,73.2 35.9,75.9 36.4,79 39.6,81.1 45,82.1 53,82.3 60,81.9 64.6,80.2 67,77.6 68.4,75.2 71.4,74.2 74.4,72.6 76.4,68.3'),
+ (2, 'détour ouest', '30.3,47.9 27.4,48 24,48.1 20.6,47.4 18.8,45 18.6,41 19.2,37 20.3,33.4 20.8,29.6 22.8,27.6 26,26.2 31,26.8'), (2, 'détour est', '71,32.4 73.4,31.2 75.6,30 77.4,28.8 76.6,26 74.4,22.6 72.2,19.4 69.8,18.2 66.8,18.15 65.2,19.1 64.6,21.2'), (2, 'détour sud', '41.9,68.2 41,69.6 39,71.4 36.9,73.2 35.9,75.9 36.4,79 39.6,81.1 45,82.1 53,82.3 60,81.9 64.6,80.2 67,77.6 68.4,75.2 71.4,74.2 74.4,72.6 76.4,68.3'),
  (2, 'traverse', '54.2,62.3 54.2,63 54.2,65 54.2,67 54.2,70'), (2, 'bûcherons', '92.4,60.6 88,60.2 82.4,60.3 78,61 75,60.9 72,60 68.6,59.2 65.6,59.8 64.4,61.6 66.6,63.4 70.4,63.4 73.6,62.4 75,60.9'),
  (2, 'anneau', '54.2,52.6 50.9,52.8 49.3,54.4 48.95,57.1 49.3,60.4 50.9,62.1 54.2,62.3 57.5,62.1 58.65,60.6 58.6,58 58.72,56.9 59.1,55.5 58.95,54.2 57.5,52.8 54.2,52.6'), (2, 'g1', '48.95,57.3 51.4,57.4'), (2, 'g2', '57,57.3 58.7,57.3'), (2, 'g3', '54.2,51.2 54.2,52.6'),
  (2, 'hameau', '89.9,48.2 91.4,46.8 94,46.2 97,46.6 98.8,48.3 98.5,50.4 96.8,51.8 94,52 90.6,51.7'), (2, 'rue du four', '91,54.9 93.2,55.2 95,55.45'), (2, 'perron', '103.2,60.63 103.2,62'), (2, 'rue des meules', '90.8,55.8 89,56.7 87.6,56.8 86.45,58 86.28,60.2'),
@@ -120,16 +120,17 @@ DEMI = {3: .55, 2: .38, 1: .2}
 PONTS = [(103.2, 70.25, 3.8, 1.6, 'v', 'le pont-levis'), (47, 13.2, 1.35, 1.25, 'h', 'le pont de la reine'), (53, 13.2, 1.35, 1.25, 'h', 'le pont du roi'), (50, 17.4, 2.8, 1.8, 'h', 'le grand pont des cascades'), (38.6, 67.3, 2.7, 1.6, 'h', 'le pont du port'), (46.75, 39.55, 2.1, .5, 'h', 'le petit pont caché des bandits'), (54.2, 67.8, 2, 1.3, 'v', 'le pont du rocher'), (62.55, 57.7, 1.6, 1.1, 'h', 'le pont de la guilde'), (75.6, 30, 2.8, 1.1, 'h', 'le pont de corde')]
 # ------------------------------------------------------------------ les murailles : des morceaux droits ou à 45 degrés, une tour à chaque angle ; puis les portes, et les arches où passe une rivière
 MURS = [('la place forte', P_('103.2,68.1 100.9,68.1 100.9,67 98.7,67 98.7,55.8 107.7,55.8 107.7,67 105.5,67 105.5,68.1 103.2,68.1'), [(103.2, 68.1)], []),
-        ('la ville des montagnes', P_('40.7,12.4 40.7,17.3 43,18.5 43,22.4 61,22.4 61,18.5 63.3,17.3 63.3,16.2 61,16.2 61,14.6'), [(41.85, 17.9), (62.15, 17.9)], [(50, 22.4)]),
-        ('le rocher de la guilde', P_('48.8,53.2 50.8,51.2 57.6,51.2 61.2,54.8 61.2,55.95 59.45,56.95 59.45,59.8'), [(54.2, 51.2), (60.32, 56.45)], []), ('la porte sud de la guilde', P_('51.8,64.1 56.6,64.1'), [(54.2, 64.1)], []),
+        ('la ville des montagnes', P_('40.7,13 40.7,17.3 43,18.5 43,22.4 61,22.4 61,18.5 63.3,17.3 63.3,16.2 61,16.2 61,14.6'), [(41.85, 17.9), (62.15, 17.9)], [(50, 22.4)]),
+        ('le rocher de la guilde', P_('47.6,54.4 50.8,51.2 57.6,51.2 61.2,54.8 61.2,55.95 59.45,56.95 59.45,58.9 61.6,58.9'), [(54.2, 51.2), (60.32, 56.45)], []), ('la porte sud de la guilde', P_('52,64.85 56.4,64.85'), [(54.2, 64.85)], []),
         ('le port', P_('17.9,50 35.6,50 38.6,53 38.6,56.6'), [(31.4, 50)], [])]
+CLOSES = [('la place forte', 103.2, 63), ('la ville des montagnes', 52.5, 16.2), ('la carrière', 60.6, 11.2), ('la guilde', 54.2, 57.9)]      # ce que les murs ferment (le port est ouvert : la mer, et son pont)
 # ------------------------------------------------------------------ les pontons : des lignes droites, à angle droit, tournées vers le large (x0, y0, x1, y1, demi-largeur)
 QUAIS = [(33, 58.4, 33, 70.6, .42), (33, 60, 23.4, 60, .4), (33, 64.4, 16.4, 64.4, .55), (33, 69, 18.4, 69, .4), (27.4, 60, 27.4, 61.6, .22), (30.4, 60, 30.4, 61.6, .22), (30.4, 69, 30.4, 71, .22), (27, 69, 27, 71.4, .22), (23.6, 69, 23.6, 71.4, .22), (20.2, 69, 20.2, 71, .22),
          (42.4, 39.2, 34, 39.2, .34), (39.9, 37.2, 39.9, 41.2, .22), (37.4, 37, 37.4, 41.6, .22), (34.8, 39.2, 34.8, 41.9, .22), (26.4, 40, 29.8, 40, .22), (31.8, 45.2, 31.8, 41.6, .22)]
 PLACES = [('la place des plaines', 92, 58.6, 95.6, 62.8), ('la place du port', 33.5, 62.4, 36.4, 65.4), ('le marché des montagnes', 51.9, 15.3, 56.9, 17), ('la place de la guilde', 51.4, 56.6, 57, 58.4), ('la cour du roi', 100.1, 61.6, 106.3, 64), ('le parvis du roi', 101.2, 72.5, 105.2, 74.3), ("l'esplanade du trône", 48.3, 12.6, 51.7, 13.9)]
 # ------------------------------------------------------------------ la guilde (R, 27/12) : pas de roi, mais personne ne l'attaque. Un rocher au carrefour : l'eau et la falaise tiennent trois côtés,
 # les murs ne ferment que le reste (le nord, où la pente est douce) et ce qui mène aux deux ponts. Deux gardes par porte : ceux qui escortent les marchands.
-GARDES_G = [(53, 50.3), (55.4, 50.3), (60.3, 54.9), (60.3, 58.6), (52.9, 64.95), (55.6, 64.95)]
+GARDES_G = [(53, 50.3), (55.4, 50.3), (60.3, 54.9), (60.1, 58.3), (52.8, 63.35), (55.6, 63.35)]
 # ------------------------------------------------------------------ les bâtiments (sorte, nom, x, y, largeur, profondeur, côté de la porte, royaume)
 B = []
 def b(sorte, nom, x, y, w, h, porte='s', ou=None): B.append(dict(sorte=sorte, nom=nom, x=round(x, 2), y=round(y, 2), w=w, h=h, porte=porte, ou=ou))
@@ -160,7 +161,7 @@ b('navire', 'Le bateau de la cheffe', 34.4, 38, 2.6, 1.4, 's', 'lac'); b('tente'
 b('grotte', 'La grotte du chef', 58.5, 29.7, 2, 1.2, 's', 'dun'); b('grotte', 'La grotte de Frida', 60.6, 29.8, 1.2, .9, 's', 'dun'); b('grotte', 'La grande caverne', 65.1, 32, 1.9, 1.2, 's', 'dun')
 for n, x, y in (('La cabane du chef', 55.2, 74.3), ('Cabane de Mordrec', 57.7, 75.2), ('Cabane de Bertrade', 57.3, 77.8), ('Cabane de Fulk', 53.1, 77.6), ("Cabane d'Odilon", 52.4, 75.3)): b('perchee', n, x, y, 1.1, .9, 's', 'foret')
 rang('hameau', P, 'à vendre (la mare)@96.65'); rang('route du Sud', P, 'à vendre (la prairie)@82.9 ; à vendre (le ruisseau)@81')
-rang('rue haute', Q, 'à vendre (rue haute)@22.8 ; à vendre (rue haute, 2)@25.6 ; à vendre (rue haute, 3)@28.4'); rang('haut hameau', M, 'à vendre (haut hameau)@37.7 ; à vendre (haut hameau, 2)@33'); b('maison', 'Maison à vendre (les gorges)', 64.9, 16.75, MAXI, .9, 's', M)
+rang('rue haute', Q, 'à vendre (rue haute)@22.8 ; à vendre (rue haute, 2)@25.6 ; à vendre (rue haute, 3)@28.4'); rang('haut hameau', M, 'à vendre (haut hameau)@37.7 ; à vendre (haut hameau, 2)@33'); b('maison', 'Maison à vendre (les gorges)', 67.4, 19.45, MAXI, .9, 'n', M)
 b('ruine', 'La chapelle effondrée', 64.2, 37.8, 1.9, 1.3, 's', None); [b('ruine', f'Une ruine ({k+1})', x, y, 1.2, .9, d, None) for k, (x, y, d) in enumerate(((62.1, 38.1, 's'), (67.3, 41.6, 'o'), (62, 44.8, 'n'), (64.5, 44.9, 'n')))]      # une idée pour le bois : le village abandonné (le repère de l'utilisateur), autour d'un arbre géant
 b('maison', 'Maison à vendre (guilde, 2)', 50.5, 58.65, MAXI, .9, 'n', G); b('maison', 'Maison à vendre (guilde)', 50.5, 56.1, MAXI, .9, 's', G)
 TOURS = [('guet', 'la tour du nord', 33.2, 50.9), ('guet', "la tour de l'est", 38.6, 57), ('guet', 'la tour du marais', 39.2, 64.45), ('guet', "la tour de l'alpage", 30, 17.4), ('phare', 'le phare du nord', 12.8, 62.6), ('phare', 'le phare du sud', 31.6, 78.4), ('geant', "l'arbre géant du village abandonné", 63.5, 41.8)]
@@ -178,12 +179,12 @@ PASSERELLES = [('La cabane du chef', 'Cabane de Mordrec'), ('La cabane du chef',
 # (nom, le camp, où est le feu, la route, le détour, les deux fourches, les deux guets (nature, nom, x, y), la fenêtre de la planche)
 TRAJETS = [
  ('Du port aux montagnes', 'la bande du lac', (43, 38.9), 'route des Lacs', 'détour ouest', [(31, 26.8), (30.3, 47.9)], [('foret', 'le sapin de guet du nord', 33.9, 28), ('foret', 'le grand sapin de guet', 33.2, 46.2)], (15, 21, 47, 51)),
- ('Des montagnes aux plaines', 'la bande de Dun', (61.8, 31.3), 'route Victoire', 'détour est', [(63.4, 19.2), (71, 32.4)], [('roche', 'le guet de la corniche', 64, 22.6), ('roche', 'le guet du rocher', 68.7, 32.6)], (52, 13, 84, 38.5)),
+ ('Des montagnes aux plaines', 'la bande de Dun', (61.8, 31.3), 'route Victoire', 'détour est', [(64.6, 21.2), (71, 32.4)], [('roche', 'le guet de la corniche', 64, 22.6), ('roche', 'le guet du rocher', 68.7, 32.6)], (52, 13, 84, 38.5)),
  ('Du port aux plaines', 'la bande de la forêt', (55.2, 76), 'route du Sud', 'détour sud', [(41.9, 68.2), (76.4, 68.3)], [('noire', "l'arbre noir de guet", 41.2, 71.9), ('noire', "l'arbre noir de l'est", 73.4, 70.5)], (24.4, 64, 88.8, 86.5))]
 EMB = [('route des Lacs', 27.4, 44.4, 'foret'), ('route des Lacs', 28.7, 31.2, 'roche'), ('détour ouest', 19.9, 35, 'eau'), ('détour ouest', 24.2, 27.1, 'foret'), ('route Victoire', 68.2, 28.2, 'roche'), ('route Victoire', 67.6, 22.6, 'roche'), ('détour est', 73.6, 31.1, 'corde'), ('détour est', 75.6, 24.6, 'greve'), ('route du Sud', 47.6, 70.4, 'noire'), ('route du Sud', 68.6, 69, 'pre'), ('détour sud', 50.6, 82.2, 'noire'), ('détour sud', 63.8, 80.5, 'noire')]
 EMBUSCADES = [(x, y) for _, x, y, _ in EMB]; POSTES = []; PISTES = []      # PISTES : (la bande, où elle va, le chemin suivi, combien de fois il traverse une route)
 OBJETS = [('puits', 94.6, 61.6), ('etal', 93, 61.9), ('etal', 93, 59.6), ('puits', 35.6, 64.6), ('etal', 34.4, 64.4), ('puits', 53, 16), ('etal', 54.4, 16.2), ('etal', 55.8, 16.2), ('puits', 54.2, 57.8), ('etal', 52.3, 57.9), ('etal', 56.1, 57.9), ('etal', 56.1, 57.2), ('puits', 104.2, 63.5), ('puits', 65.2, 42.2), ('feu', 43.2, 38.7), ('feu', 61.8, 31.6), ('feu', 55.2, 76.4), ('epave', 94.6, 35.4), ('epave', 88.2, 74.8), ('epave', 75.4, 22.8), ('epave', 21.6, 55.5), ('jardin', 106.48, 58.9), ('exercice', 101.2, 63),
-          ('antre', 65.9, 35.8), ('antre', 30.4, 9.4), ('antre', 24.2, 17.8), ('antre', 68.5, 18.4), ('antre', 79, 30.6), ('antre', 71, 21.4), ('antre', 42, 52), ('antre', 37.6, 78.6), ('antre', 43.6, 80.8), ('antre', 62, 75.2)]
+          ('antre', 65.9, 35.8), ('antre', 30.4, 9.4), ('antre', 24.2, 17.8), ('antre', 69.7, 19.9), ('antre', 79, 30.6), ('antre', 71, 21.4), ('antre', 42, 52), ('antre', 37.6, 78.6), ('antre', 43.6, 80.8), ('antre', 62, 75.2)]
 # ------------------------------------------------------------------ ce qui se récolte : (nom, combien au moins, où, écart entre deux places)
 ZONES_ = {'noire_ouest': [P_('44.2,72.8 49,72.6 49.6,76.2 47,77.2 44.4,76.6'), P_('38.2,74.6 41,73.6 42.4,76 41,78.2 38.6,77.2'), P_('44.6,78.2 48.4,78 49.6,80.2 46.4,81 44.2,80.2')], 'noire_est': [P_('59.6,73 64,72.4 66.8,73.4 65.4,75.4 61.4,76'), P_('59.4,78.4 63,77.4 64.8,78.6 62.4,80.6 59,80.6')]}
 SPOTS = [('pierre', 30, [CARRIERE], .8), ('mouton', 30, PRES, 1.75), ('mouton', 10, [PATURE], 1.6), ('ail', 30, ZONES_['noire_ouest'], .7), ('lin', 20, ZONES_['noire_est'], .68), ('chene', 30, [FORETS[2][2]], 1.55), ('ble', 40, CHAMPS, .85), ('fer', 24, [MARAIS], .85)]
@@ -502,6 +503,16 @@ def controle():
             if len(p) < n: E.append(f'{nom} : {len(p)} places, il en faut {n}')
     mur_ = np.zeros((C.h, C.w), bool)
     for _, p, g, _ in MURS: mur_ |= C.trait(p, .25, False)
+    ferme = (C.terre|C.quai|pont|moul) & ~(C.eau & ~pont & ~moul & ~C.quai) & ~C.mont & ~C.paroi & ~C.trace & ~mur_; dehors = remplir(ferme, int((88.65-C.x0)*20), int(73*20))      # toutes les portes fermées : on n'entre pas à pied (R, 28/12 : la carrière, l'est de la guilde)
+    bord = (C.paroi|C.trace) & ~mur_ & ~C.mont; saute = np.zeros((C.h, C.w), bool)      # ni en sautant : d'un bord, on ne tombe pas dans une place fermée
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        de = np.where(dehors, C.niv, -99).astype(np.int8)
+        for _ in range(36):
+            g = np.full_like(de, -99); a, b_ = max(dy, 0), max(dx, 0); g[a:C.h+min(dy, 0), b_:C.w+min(dx, 0)] = de[max(-dy, 0):C.h-a, max(-dx, 0):C.w-b_]; saute |= ferme & ~dehors & (g > C.niv); de = np.where(bord, g, -99).astype(np.int8)
+            if not (de > -99).any(): break
+    for nom, x, y in CLOSES:
+        at(dehors, x, y) and E.append(f'{nom} : on y entre sans passer par une porte'); q = remplir(ferme, int((x-C.x0)*20), int((y-C.y0)*20)) & saute
+        if q.any(): ys, xs = np.nonzero(q); E.append(f'{nom} : on y saute depuis un bord vers {C.X[ys[0], xs[0]]:.1f},{C.Y[ys[0], xs[0]]:.1f} et {C.X[ys[-1], xs[-1]]:.1f},{C.Y[ys[-1], xs[-1]]:.1f} ({len(xs)})')
     for _, p, g, _ in MURS:
         for x, y in g: mur_ &= ~((abs(C.X-x) < (1.05 if pan_biais(p, (x, y)) else .7)) & (abs(C.Y-y) < .7))
     passe = (C.terre|C.quai|pont|moul) & ~(C.eau & ~pont & ~moul & ~C.quai) & ~C.barre & ~mur_

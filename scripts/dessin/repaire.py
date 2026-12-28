@@ -9,14 +9,14 @@ from base import art_
 from salle import *
 import dehors as DH, gestes as G, navire as V, grotte as GR, taverne as TA
 BRUN = gam('2a1c10 5a4024 8a6a3c b8945c e0c48c')
-BANDES = {'foret': dict(W=470, H=208, chef='renaud_brisebois', gens=('mordrec_sombrelame', 'bertrade_houx', 'fulk_ronce', 'odilon_fourre')),
-          'massif': dict(W=400, H=256, chef='gondebaud_peage', gens=('frida_rocaille', 'hagen_corniche', 'sigebert_eboulis', 'wala_crevasse')),
-          'lac': dict(W=470, H=232, chef='ursule_carpe', gens=('benoit_tanche', 'gaston_brochet', 'leon_perche', 'rosalie_ablette'))}
+BANDES = {'foret': dict(W=470, H=208, chef='renaud_brisebois', gens=('mordrec_sombrelame', 'bertrade_houx')),
+          'massif': dict(W=400, H=256, chef='gondebaud_peage', gens=('frida_rocaille', 'hagen_corniche')),
+          'lac': dict(W=470, H=232, chef='ursule_carpe', gens=('benoit_tanche', 'leon_perche'))}
 def plan(b):
     D = dict(BANDES[b]); W, H = D['W'], D['H']
-    D.update(dict(foret=dict(lit=(34, 130), coffres=[(76, 98), (112, 98)], feu=(246, 146), table=(150, 172), cible=(330, 34), paillasses=[(349, 122), (386, 122), (423, 122)], assis=[(212, 132, 'E'), (282, 146, 'O')]),
-        massif=dict(lit=(338, 152), coffres=[(262, 102), (298, 100)], feu=(170, 178), table=(290, 216), cible=(166, 38), paillasses=[(54, 128), (92, 124), (130, 126)], assis=[(134, 166, 'E'), (208, 180, 'O')]),
-        lac=dict(lit=(40, 136), coffres=[(84, 104), (120, 104)], feu=(232, 104), table=(232, 188), cible=(296, 34), paillasses=[(78, 206), (115, 206), (152, 206)], assis=[]))[b]); return D
+    D.update(dict(foret=dict(lit=(34, 130), coffres=[(76, 98), (112, 98)], feu=(246, 146), table=(150, 172), cible=(330, 34), paillasses=[(349, 122), (386, 122), (423, 122)], debout=[(208, 140, 'E'), (284, 146, 'O')]),
+        massif=dict(lit=(338, 152), coffres=[(262, 102), (298, 100)], feu=(170, 178), table=(290, 216), cible=(166, 38), paillasses=[(54, 128), (92, 124), (130, 126)], debout=[(132, 172, 'E'), (208, 180, 'O')]),
+        lac=dict(lit=(40, 136), coffres=[(84, 104), (120, 104)], feu=(232, 104), table=(232, 188), cible=(296, 34), paillasses=[(78, 206), (115, 206), (152, 206)], debout=[(200, 118, 'E'), (264, 118, 'O')]))[b]); return D
 @functools.lru_cache(None)
 def piece(b):
     D = plan(b); W, H = D['W'], D['H']; x, y = D['feu']; k_ = dict(feux=[(x, y, 62)], tissu=BRUN, accent=CUIR)
@@ -33,7 +33,6 @@ def piece(b):
     if b == 'foret': S.peint(lambda im, _: M.bois_de_cerf(im, 34, 22), 1)
     # la table et la carte de l'île
     u, v = D['table']; S.pose(v, M.table(u-37, u+37, v, 42)); S.peint(lambda im, _: (im.alpha_composite(c := M.carte_ile(), (u-c.width//2, v-13-c.height-3)), M.colle_(im, u+13, v-13-20, M.COUTEAU_PLANTE)), v+.1); [S.pose(w, M.tabouret(q, w)) for q, w in (((u-40, v-2), (u+40, v-2)) if b != 'lac' else ((u-40, v-2),))]
-    for q, w, _ in D['assis']: S.pose(w, M.tabouret(q, w))
     S.tapis(); return S
 @functools.lru_cache(None)
 def tente(): 
@@ -41,8 +40,7 @@ def tente():
 def image(t, b='foret'):
     D = plan(b); Q = lambda i: (*TA.metier(i), i); L = []; g = list(D['gens']); u, v = D['table']; f = lambda im, x, y, i, vue: (im.alpha_composite(A.ombre(), (x-9, y-2)), im.alpha_composite(B.corps(*TA.metier(i), vue, None, qui=i), (x-16, y-36)))
     L.append((v-46, lambda im: f(im, u+2, v-46, D['chef'], 'S')))
-    for (a, c, vue) in D['assis']: i = g.pop(0); L.append((c+.1, lambda im, a=a, c=c, i=i, vue=vue: G.siege(im, a, c, Q(i), vue, b=3)))
-    a, c = D['paillasses'][1]; i = g.pop(0); L.append((c+.1, lambda im, i=i: G.dort(im, a, c, Q(i), h=5)))
+    for (a, c, vue) in D['debout']: i = g.pop(0); L.append((c+.1, lambda im, a=a, c=c, i=i, vue=vue: f(im, a, c, i, vue)))      # debout, et des adultes : le jeu n'a pas de geste pour s'asseoir (R, 28/12)
     return piece(b).image(L)
 if __name__ == '__main__':
     v = sys.argv[1:]; grand = lambda a, k: a.resize((a.width*k, a.height*k), 0)

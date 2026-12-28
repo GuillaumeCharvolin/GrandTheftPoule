@@ -157,14 +157,14 @@
 | 12 | la clôture | validé | `copies.cloture(3)` |
 | 13 | le buisson | validé | `village.BATIMENTS['buisson'](1, 'hors')` |
 | 14 | le panneau | validé | `village.BATIMENTS['panneau'](1, 'plaines')` |
-| 15 | le puits | vu, pas validé | `village.BATIMENTS['puits'](2, 'plaines')` |
-| 16 | le réverbère | vu, pas validé | `village.BATIMENTS['reverbere'](2, 'plaines')` |
-| 17 | le brasero | vu, pas validé | `village.BATIMENTS['brasero'](2, 'plaines')` |
-| 18 | l'étal des plaines | vu, pas validé | `village.BATIMENTS['etal'](1, 'plaines')` |
-| 19 | l'étal du port | vu, pas validé | `village.BATIMENTS['etal'](1, 'port')` |
-| 20 | l'étal des montagnes | vu, pas validé | `village.BATIMENTS['etal'](1, 'montagnes')` |
-| 21 | l'étal de la guilde | vu, pas validé | `village.BATIMENTS['etal'](1, 'hors')` |
-| 22 | l'épave | vu, pas validé | `village.BATIMENTS['epave'](1, 'port')` |
+| 15 | l'épave | validé | `village.BATIMENTS['epave'](1, 'port')` |
+| 16 | le puits | vu, pas validé | `village.BATIMENTS['puits'](2, 'plaines')` |
+| 17 | le réverbère | vu, pas validé | `village.BATIMENTS['reverbere'](2, 'plaines')` |
+| 18 | le brasero | vu, pas validé | `village.BATIMENTS['brasero'](2, 'plaines')` |
+| 19 | l'étal des plaines | vu, pas validé | `village.BATIMENTS['etal'](1, 'plaines')` |
+| 20 | l'étal du port | vu, pas validé | `village.BATIMENTS['etal'](1, 'port')` |
+| 21 | l'étal des montagnes | vu, pas validé | `village.BATIMENTS['etal'](1, 'montagnes')` |
+| 22 | l'étal de la guilde | vu, pas validé | `village.BATIMENTS['etal'](1, 'hors')` |
 | 23 | le chantier (son tonneau et ses planches : validés) | vu, pas validé | `village.BATIMENTS['chantier'](2, 'plaines')` |
 | 24 | la croix (la tête du royaume sur la stèle : « bonne idée ») | vu, pas validé | `village.BATIMENTS['tombe'](1, 'plaines')` |
 | 25 | l'abri (son toit : validé) | vu, pas validé | `village.BATIMENTS['abri'](1, 'hors')` |
@@ -178,14 +178,24 @@
 | 33 | un trésor : le wagonnet oublié, ouvert | vu, pas validé | `tresors.TOUS['wagonnet'](1)` |
 | 34 | un trésor : la brique qui bouge | vu, pas validé | `tresors.TOUS['ruine'](0)` |
 | 35 | un trésor : la brique qui bouge, ouvert | vu, pas validé | `tresors.TOUS['ruine'](1)` |
-| 36 | maquette du marché : l'étal ouvert | vu, pas validé | `marche.stand('plaines')` |
-| 37 | maquette du marché : l'étal fermé | vu, pas validé | `marche.stand('plaines', 'ferme')` |
-| 38 | maquette du marché : la place à prendre | vu, pas validé | `marche.stand('plaines', 'libre')` |
-| 39 | maquette du marché : l'étal de la guilde, en dur | vu, pas validé | `marche.comptoir()` |
-| 40 | maquette du marché : le tapis du voyageur | vu, pas validé | `marche.natte()` |
-| 41 | maquette du marché : le mât et sa bannière | vu, pas validé | `marche.mat()` |
-| 42 | maquette du marché : les caisses | vu, pas validé | `marche.tas(0)` |
-| 43 | maquette du marché : les sacs | vu, pas validé | `marche.tas(1)` |
+| 36 | l'étal, tier 1 | vu, pas validé | `marche.etal(1)` |
+| 37 | l'étal, tier 2 | vu, pas validé | `marche.etal(2)` |
+| 38 | l'étal, tier 3 | vu, pas validé | `marche.etal(3)` |
+| 39 | l'étal sans marchand | vu, pas validé | `marche.etal(3, 'port', 'ferme')` |
+| 40 | l'étal de la guilde, tier 1 | vu, pas validé | `marche.comptoir(1)` |
+| 41 | l'étal de la guilde, tier 2 | vu, pas validé | `marche.comptoir(2)` |
+| 42 | l'étal de la guilde, tier 3 | vu, pas validé | `marche.comptoir(3)` |
+| 43 | le mât et sa bannière | vu, pas validé | `marche.mat()` |
+| 44 | les caisses | vu, pas validé | `marche.tas(0)` |
+| 45 | la charrette et ses sacs | vu, pas validé | `marche.charrette()` |
+| 46 | la tombe A (à choisir) | vu, pas validé | `tombes.VERSIONS['A'][1]('montagnes')` |
+| 47 | la tombe B (à choisir) | vu, pas validé | `tombes.VERSIONS['B'][1]('montagnes')` |
+| 48 | la tombe C (à choisir) | vu, pas validé | `tombes.VERSIONS['C'][1]('montagnes')` |
+| 49 | la tombe D (à choisir) | vu, pas validé | `tombes.VERSIONS['D'][1]('montagnes')` |
+| 50 | la tombe E (à choisir) | vu, pas validé | `tombes.VERSIONS['E'][1]('montagnes')` |
+| 51 | l'échafaudage A (à choisir) | vu, pas validé | `chantiers.STYLES['A'][1]()` |
+| 52 | l'échafaudage B (à choisir) | vu, pas validé | `chantiers.STYLES['B'][1]()` |
+| 53 | l'échafaudage C (à choisir) | vu, pas validé | `chantiers.STYLES['C'][1]()` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`
@@ -281,6 +291,8 @@
 ## À ne pas reprendre
 | quoi | ce qu'il en a dit | où ça en est |
 |---|---|---|
+| des gens assis, des enfants sur une image de présentation | « arrête d'utiliser des enfants », « ya pas d'animation de s'asseoir, n'en fait pas » | des adultes debout |
+| un étal de plus par niveau | « partir de 3 étales et faire +1 place sur chaque étale à chaque niveau » | les étals en trois tiers (`marche.py`) |
 | l'enclos des moutons ; un poulailler, des poules ordinaires | « pas ouf, ça servirait à quoi ? », « pas de poule classique dans le royaume (je veux pas que le joueur soit confus) » | les moutons sont libres ; une seule poule, la dorée, sur son nid |
 | un coffre pour tous les trésors cachés | « ce serait mieux d'avoir autre chose », « différents types » | des objets faits de main d'homme (`tresors.py`), à choisir |
 | les trésors : la souche, la jarre, la dalle, le sac dans le buisson, le tas de pierres | « super moches », « la barrique j'aime bien l'idée, le reste pas fan » | `tresors.py` |

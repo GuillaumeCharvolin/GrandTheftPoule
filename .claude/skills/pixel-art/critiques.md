@@ -76,7 +76,7 @@ Toujours commencer par la colonne de gauche.
 - **Pas de feu tant que rien ne bouge** (« évite le feu ») : ni flamme, ni rond de pierres (« les foyers pas ouf ») ; la vasque de braises, la même partout (`copies.feu`).
 - **Une corde qui serre fait des tours en biais**, un peu inégaux, avec un bout qui pend (`dehors.ligature`) ; des traits droits et réguliers sont « un peu moches ». **Une échelle n'est pas une grille** : elle penche, ses montants sont des perches, ses barreaux sont irréguliers et liés.
 - **Un objet cassé est cassé** (« cette planche fait un peu ridicule ») : jamais une planche entière et seule ; plusieurs bouts, en échardes, à moitié pris dans le sol ; au bout enfoui, pas de trait noir.
-- **Pas de terre remuée** (« la terre ça me dérange ») : une tombe est une croix calée de pierres ou une stèle, posées à même l'herbe.
+- **Pas de terre remuée** (« la terre ça me dérange ») : une tombe est posée à même l'herbe. Sans fleurs non plus (28/12) ; cinq versions à choisir (`tombes.py`).
 - **Un trésor caché est un objet fait par quelqu'un**, que l'endroit a repris (« super moches » : la souche, la jarre, la dalle, le tas de pierres ; « la barrique j'aime bien l'idée »). Fermé, un seul point d'or le trahit.
 - **Une carte montre la vraie île** (« c'est censé être une carte ? ») : ses royaumes, ses montagnes, ses bois, un trajet, une croix, une rose des vents (`meubles.carte_ile`).
 - **Avant de montrer une pièce, vérifier qu'elle est sur l'île** (28/12) : puits, étals et épaves étaient sur le plan, mais `monde.py` ne les dessinait pas ; les places semblaient vides.
@@ -98,6 +98,7 @@ Toujours commencer par la colonne de gauche.
 
 ### Dans le vide ●●●
 « arbre qui lévite » · « arbre dans le vide » · « la tour repose un peu dans le vide » · « ça porte un poil dans le vide » · « on peut passer, là, non ? » (28/12, dix points sur une seule revue)
+- **Une lanterne montre à quoi elle pend** (« ce truc vole je crois », l'étal, 28/12) : un bras de fer, une équerre, une chaînette (`marche.pendue`). Un poteau ne se cale pas avec trois cailloux (« la base est pas ouf ») : un socle taillé, un collier de fer.
 - **L'ombre d'un bord de profil est le vide** : rien n'y pousse, rien n'y pose. Une tour, une dalle, un pilier ont **tout leur pied sur la terre, avec une petite marge**. Un mur, lui, touche le bord.
 - **Un rondin, une poutre qui dépasse repose sur quelque chose** (« la ya un soucis », les coins de la maison, 28/12) : une pierre d'angle dessous.
 - Un pont-levis est moins large que son arche et s'arrête avant le pied des tours. Un passage est ouvert ou fermé : entre une tour et un rocher, pas de fente.
@@ -105,11 +106,14 @@ Toujours commencer par la colonne de gauche.
 
 ### Coupé, décentré, de travers ●●
 « la herse est coupée en deux à l'horizontale » · « il est même pas symétrique, le blason » · un créneau coupé contre une tour
+- **Un emblème ne touche jamais le bord de ce qui le porte** (« j'aime pas trop que le glyphe touche le côté droit de la tombe », 28/12) : au moins 3 px d'air ; sur une petite pièce, la petite tête (`tombes.PETITE`).
 - Ce qui se répète se compte et se centre (`creneaux`). Un emblème = une moitié et son reflet, puis la lumière. → machine : `controle.piece(im, emblème=True)`.
 - Ce qui vole ou flotte sans raison : une borne à côté du ponton, un pied sur l'eau, un outil loin de la main. → œil.
 
 ### L'utilité, le sens ●●
 « placé plus pour occuper la place que par réelle utilité » · « C'est quoi ça ? » · « les planches sur le chemin de terre, c'est vraiment pas bon » · « petit détail ici pas ouf sur chaque tour »
+- **Un indice est un signe voulu**, jamais un pixel seul (« le fait que ce soit une cachette est vraiment mal indiqué, l'indice c'est un bug », 28/12) : le même signe pour tout ce qui veut dire la même chose (la patte de poule à la chaux, `tresors.patte`, proposée).
+- **Sur une image de présentation : des adultes, debout** (« arrête d'utiliser des enfants […] / des animations qui existent pas », 28/12). Personne d'assis : le jeu n'a pas ce geste, et on ne le fait pas. → vérifier l'âge dans `pnj.json`.
 - Chaque objet a une réponse à : à quoi ça sert, qui s'en sert, depuis où ? Sinon il s'enlève. Si on hésite à le reconnaître, il s'enlève aussi. Le vide est permis.
 - Un lieu a la forme que des gens auraient bâtie (on arrive, on se gare, on entre, on garde).
 
@@ -139,6 +143,7 @@ Toujours commencer par la colonne de gauche.
 
 ### La même chose, le même dessin ●
 « au lieu de générer plein de fenêtres différentes, fais une fenêtre, applique-toi, et ensuite tu la copies » · « pas assez de détail sur les contours » · « différente forme et différente texture […] en fonction de la place que tu as »
+- **L'icône d'un objet n'est pas l'objet dans le monde** (« juste réutiliser la texture d'un œuf ne suffit pas », 28/12) : un tas d'œufs a ses œufs couchés, penchés, à l'ombre derrière, avec un seul reflet (`tresors.oeuf`, quatre poses).
 - Une pièce d'architecture (fenêtre, porte, volet, pancarte, bac) se dessine **une fois**, avec soin, puis se copie au pixel près (`copies_mur.py`) ; son grain part d'elle, jamais du mur. Quand il en faut plusieurs : une petite famille, la forme suit la place, la matière suit le mur. → œil : deux fenêtres côte à côte sont superposables.
 - **Dès qu'un dessin sert souvent, en faire une pièce de la famille, partout** (« utilise ce principe plus souvent », 28/12). Les volets aux couleurs du royaume (« j'adore ») vont à toute fenêtre qui a la place ; à côté d'une porte, un seul battant, du côté du dehors.
 - **Deux choses côte à côte se lisent séparément** (« c'est confus ici, qu'est ce qui est quoi », le bûcher collé au linge, 28/12) : un vide entre elles, une silhouette chacune.
@@ -148,6 +153,7 @@ Toujours commencer par la colonne de gauche.
 
 ### Ce qui touche, ce qui porte ●
 « la pince tient bizarrement la pierre » · « le pied supporte du vide » · « une bûche qui est dans le mur » · « faut quand même que les bûches se soutiennent sur le mur » · « le blé est trop dans la maison »
+- **Ce qu'un récipient contient s'arrête au bord de devant** (« le sac de farine se mélange au côté de la carriole », « la carriole se mélange avec la pierre », 28/12) : le trait noir du bord, puis son dessus au jour, passent devant ; rien n'est coupé sans trait. → machine : `dehors.referme` ferme tout trait ouvert.
 - Ce qui est posé contre un mur le **touche** sans y entrer ; une pile penche vers le mur qui la tient, et se retourne de l'autre côté. Une cale ne dépasse pas de ce qu'elle porte. Ce qui pend se tient comme un paquet : des cordes qui font le tour, un crochet. → œil : à la loupe, chaque contact, à gauche et à droite.
 - Rien contre le pied d'un bâtiment où l'on entre : on doit pouvoir aller devant sa porte. Un rocher de mer est à demi noyé (roche mouillée, algues, écume), jamais posé sur l'eau.
 - Là où un chemin de ronde arrive sur le côté d'une tour, on voit au moins le contour de pierre de sa porte.

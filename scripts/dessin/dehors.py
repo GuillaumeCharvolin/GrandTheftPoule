@@ -52,6 +52,9 @@ def trace(a, chemins, T, x=0, y=0):
 def sol(a, m, f=96):
     """l'ombre au sol, à gauche et vers nous, derrière tout ce qui est déjà là"""
     l = m & (a[..., 3] == 0); a[l] = (0, 0, 0, f); return a
+def referme(a):
+    """le trait noir ne s'interrompt jamais : là où une couleur touche le vide, on pose le noir"""
+    p = a[..., 3] == 255; z = autour(p & (a[..., :3].sum(-1) > 0)) & ~p; a[z] = (0, 0, 0, 255); return a
 def lettres(a, x, y, L, T, s=1):
     for j, l in enumerate(L):
         for i, c in enumerate(l if s > 0 else l[::-1]):
@@ -136,11 +139,14 @@ LUEUR = dict(D=(34, 44, 62), M=(64, 82, 110), S=(132, 152, 178), r=(150, 52, 14)
 @functools.lru_cache(None)
 def reverbere(stade=1, pays='plaines', var=0):
     """le poteau de l'île, une potence de fer forgé et sa volute, une vraie lanterne : la flamme claire au cœur, de plus en plus sombre vers les vitres"""
-    a = vide(80, 90); cx, y0 = 26, 80; h = y0-47; F4 = [FER[k] for k in (1, 2, 4, 5)]; trace(a, [((cx+3, h+17, 1.3), (cx+8, h+15, 1.3), (cx+13, h+9, 1.3), (cx+14, h+3, 1.2)), ((cx+13, h+9, 1.1), (cx+9, h+9, 1), (cx+9, h+6, .9))], F4, cx, h+30)
-    trace(a, [((cx+2, h, 1.6), (cx+14, h, 1.6), (cx+25, h, 1.5), (cx+30, h-2, 1.2), (cx+29, h-5, 1), (cx+26, h-5, .9))], F4, cx, h+30); piece(a, CO.poteau(58, 9), cx, y0); mets(a, rect(a, cx-4, h-1, cx+4, h+1), FER, 3); a[h, cx-2, :3] = a[h, cx+2, :3] = rgb(FER)[5]
+    a = vide(80, 90); cx, y0 = 26, 80; p = y0-5; h = p-47; F4 = [FER[k] for k in (1, 2, 4, 5)]; trace(a, [((cx+3, h+17, 1.3), (cx+8, h+15, 1.3), (cx+13, h+9, 1.3), (cx+14, h+3, 1.2)), ((cx+13, h+9, 1.1), (cx+9, h+9, 1), (cx+9, h+6, .9))], F4, cx, h+30)
+    trace(a, [((cx+2, h, 1.6), (cx+14, h, 1.6), (cx+25, h, 1.5), (cx+30, h-2, 1.2), (cx+29, h-5, 1), (cx+26, h-5, .9))], F4, cx, h+30); piece(a, CO.poteau(58, 9), cx, p, True); mets(a, rect(a, cx-4, h-1, cx+4, h+1), FER, 3); a[h, cx-2, :3] = a[h, cx+2, :3] = rgb(FER)[5]
     lettres(a, cx+23, h+19, LANTERNE, LUEUR)
-    for x, l, q in ((-9, 8, 0), (0, 9, 1), (-4, 8, 2)): pose_pierre(a, cx+x, y0-(1 if q < 2 else -1), l, 5)      # calé par trois pierres
-    sol(a, ell(a, cx-5, y0+1, 11, 3)); return fini(a, cx, y0)
+    # le socle : un bloc taillé dans la pierre du pays, le poteau planté dedans, un collier de fer au ras de la pierre
+    import briques as BR
+    C = BR.cinq(pays)[1]; Y, X = grille(a); q = np.zeros_like(a); m = rect(q, cx-9, p-4, cx+9, p+3) & ~((np.abs(X-cx) == 9) & (Y == p-4)); mets(q, m, C, np.where(X-cx > 3, 4, 3)); f = rect(q, cx-10, p+4, cx+10, p+10); mets(q, f, C, np.where(Y == p+4, 3, np.where((X-cx+Y*3) % 17 < 4, 1, 2))); q[f & (X > cx+7) & (Y > p+4), :3] = rgb(C)[3]; q[p+4:p+6, cx-10, :3] = q[p+9:p+11, cx+10, :3] = 0; o = rect(q, cx-9, p-1, cx-5, p+2) | rect(q, cx-5, p+1, cx+3, p+2); q[o, :3] = rgb(C)[2]
+    z = q[..., 3] == 255; w = z & ~((np.abs(X-cx) <= 4) & (Y <= p)); a[w] = q[w]; mets(a, rect(a, cx-4, p-4, cx+4, p-1), FER, np.where(Y == p-4, 4, np.where(X > cx+2, 3, np.where(X < cx-2, 1, 2)))); a[p-3, cx, :3] = rgb(FER)[5]
+    sol(a, ell(a, cx-6, p+9, 14, 3)); return fini(a, cx, p+8)
 def pose_pierre(a, x, y, w, h, T=None, g=1):
     """un bloc taillé, sa texture (la pierre des marches, « j'aime bien cette texture »)"""
     T = rgb(T or gam("4a4846 6c6862 8c867c aca496 ccc4b4")); b = ES.bloc(w, h, T); b = ES.tache(b, T, g+x*3+y) if w > 7 and h > 7 else b; b = np.array(b).astype(int); a[y-h:y+2, x-1:x+w+1] = (0, 0, 0, 255); a[y-h+1:y+1, x:x+w] = b; return a

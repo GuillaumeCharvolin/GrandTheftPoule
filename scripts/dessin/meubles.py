@@ -326,11 +326,16 @@ def poste_herboriste(x, y):
     g, e = groupe(), groupe(); L += [pave(X+a-1, X+a+1, c+b-1, c+b+1, 12, 15, FER, 'uni', g=e, dt=-1) for a, b in ((-8, 3), (8, 3), (0, 5))]
     return L+[tour(X, c, 15, 25, ((15, 7.4), (18, 9.6), (25, 10.4)), CUIVRE, 'uni', g=g, dt=lambda A, B: np.where(R_grain(A, B), 1, 0)), tour(X, c, 23.6, 25.4, ((0, 11.2), (99, 11.2)), CUIVRE, 'uni', g=g, dt=1), tour(X, c, 25.4, 25.6, ((0, 9.6), (99, 9.6)), POTION, 'uni', g=groupe(), dt=0)]
 def R_grain(A, B): u, v = np.floor(A).astype(int), np.floor(B).astype(int); return ((u*7+v*13) % 11 == 0) & (v % 2 == 0)      # le cuivre martelé
+def tole(u, v):
+    """des feuilles de cuivre roulées et emboîtées : tous les 9 pixels un joint sombre, son bord au jour, deux rivets ; le métal chauffé, plus foncé par endroits ; (u, v) : le sens du tuyau à l'écran"""
+    def f(A, B): p = A*u+B*v; q = A*v-B*u; k = np.mod(p, 9); return np.where(k < 1, -2, np.where(k < 2.2, 1, np.where((k >= 3) & (k < 4) & (np.mod(np.floor(q), 3) == 0), -1, np.where((k > 5) & (np.mod(np.floor(p/9)*7+np.floor(q*.5)*3, 5) < 2), -1, 0))))
+    return f
 def alambic(x, y):
     """l'alambic : une chaudière de cuivre sur son foyer de briques, le chapeau, le col qui descend dans le serpentin (un tonneau d'eau), la fiole qui reçoit (`braises(im, x-7, x+6, y-9, y-4)`)"""
     c = y-15; g, q, f = groupe(), groupe(), groupe(); L = [pave(x-21, x+21, y-30, y, 0, 15, BRIQUE, 'maconne', h=4, l=9, g=f), pave(x-22, x+22, y-31, y+1, 15, 17, PIERRE, 'maconne', h=9, l=15, g=groupe(), dt=1), pave(x-8, x+8, y, y+.8, 2, 11, NOIR, 'uni', g=groupe(), dt=-1)]
     L += [tour(x, c, 17, 46, ((17, 13), (22, 17), (32, 17.4), (40, 13), (46, 7)), CUIVRE, 'uni', g=g, dt=lambda A, B: np.where(R_grain(A, B), 1, 0)), *(tour(x, c, a, a+2, ((0, r), (99, r)), CUIVRE, 'uni', g=g, dt=1) for a, r in ((26, 18.2), (39, 14.2))), tour(x, c, 46, 60, ((46, 6), (50, 8.4), (55, 8), (60, 3)), CUIVRE, 'uni', g=q), tour(x, c, 45, 47.4, ((0, 8), (99, 8)), LAITON, 'uni', g=q)]
-    h = groupe(); L += [rondin(x+4, x+27, c+4, 60, 2.4, CUIVRE, 'uni', g=h), tour(x+27, c+4, 56.8, 63.2, ((56.8, 1.4), (58.4, 2.8), (61.6, 2.8), (63.2, 1.4)), CUIVRE, 'uni', g=h, k_=1), penche(np.array((x+36., c+4, 43.4)), (4.6, 4.6, 38), ry=-28, m=CUIVRE, t='uni', g=h)]      # le col : le tuyau, son coude, la descente jusqu'au serpentin
+    h = groupe(); L += [rondin(x+4, x+27, c+4, 60, 3, CUIVRE, 'uni', g=h, dt=tole(1, 0)), tour(x+27, c+4, 56.4, 63.6, ((56.4, 1.8), (58.2, 3.4), (61.8, 3.4), (63.6, 1.8)), CUIVRE, 'uni', g=h, k_=1, dt=1), penche(np.array((x+36., c+4, 43.4)), (5.6, 5.6, 38), ry=-28, m=CUIVRE, t='uni', g=h, dt=tole(1, 0))]
+    L += [penche(np.array((x+36.+math.sin(math.radians(28))*q, c+4.4, 43.4-math.cos(math.radians(28))*q)), (6.8, 5.8, 2.6), ry=-28, m=LAITON, t='uni', g=groupe(), dt=0) for q in (-9, 7)]      # le col : le tuyau, son coude, la descente jusqu'au serpentin
     L += [rondin(x+8, x+10.6, c+4, 60, 3.3, LAITON, 'uni', g=groupe()), tour(x+45, c+4.6, 27, 29.4, ((27, 4.2), (29.4, 4.2)), LAITON, 'uni', g=groupe(), k_=.7)]
     X = x+46; L += tonneau(X, y-3, None, 12, 27)+[pave(X-1.4, X+1.4, y-4, y+3, 7, 9.6, LAITON, 'uni', g=groupe())]
     return L

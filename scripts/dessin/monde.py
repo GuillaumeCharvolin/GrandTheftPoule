@@ -74,7 +74,7 @@ class Coin(Lieu):
         for _, a, b, e, d in PL.PLACES:
             (x0, y0), (x1, y1) = s.P(a, b), s.P(e, d); dx, dy = np.minimum(X_-x0, x1-X_), np.minimum(Y_-y0, y1-Y_); rr = min(R_a, (x1-x0)/2-1, (y1-y0)/2-1); f = np.minimum(np.minimum(dx, dy), np.where((dx < rr) & (dy < rr), rr-np.hypot(rr-dx, rr-dy), 1e3)); s.dalles |= f > 0; s.cours |= f > -30
         s.dalles |= s.abord & ~(C.lac|C.riv); q_ = PL.elargi(s.dalles, 34); s.dalles |= ~PL.elargi(~q_, 34) & (C.route[2]|C.route[3]) & ~(C.lac|C.riv); S[s.dalles] = c['route']
-        big = np.array(Image.fromarray(((C.lac|C.riv)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(15))) > 127; eau = big[s.nat] & False | C.lac | C.riv | (C.filet | C.riv & PL.elargi(C.mare, 16))[s.nat] & ~(C.filet & (C.route[2]|C.route[3])); eau &= ~(PL.elargi(C.filet, 9) & (C.route[2]|C.route[3]) & ~C.riv & ~C.lac); S[eau] = c['eau']; S[(C.filet & PL.elargi(C.route[1], 3))[s.nat]] = c['gue']; S[mer | C.riv & (loin < .97) & (loin+.22*n < .82)] = c['mer']; S[C.mole] = c['pave']; s.S = S; s.im = np.array(SO.habille(S, s.gx, s.gy)); s.eau = np.isin(S, (c['eau'], c['mer'], c['gue']))
+        big = np.array(Image.fromarray(((C.lac|C.riv)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(15))) > 127; eau = big[s.nat] & False | C.lac | C.riv | (C.filet | C.riv & PL.elargi(C.mare, 16))[s.nat] & ~(C.filet & (C.route[2]|C.route[3])); eau &= ~(PL.elargi(C.filet, 9) & (C.route[2]|C.route[3]) & ~C.riv & ~C.lac); eau |= ~PL.elargi(~PL.elargi(eau, 12), 12) & PL.elargi(C.filet, 34) & PL.elargi(C.riv, 34) & C.terre & ~(C.route[2]|C.route[3]); S[eau] = c['eau']; S[(C.filet & PL.elargi(C.route[1], 3))[s.nat]] = c['gue']; S[mer | C.riv & (loin < .97) & (loin+.22*n < .82)] = c['mer']; S[C.mole] = c['pave']; s.S = S; s.im = np.array(SO.habille(S, s.gx, s.gy)); s.eau = np.isin(S, (c['eau'], c['mer'], c['gue']))
         LC.hauts_fonds(s); MG.eau(s); peu_ = s.eau & PL.elargi(~s.eau, 13) & (t(SO.cel(43, 12, .5)) > -.35) & (PL.glisse(s.eau, 5)); clair_ = np.array([88, 176, 196]); s.im[peu_, :3] = (s.im[peu_, :3]*.72+clair_*.28).astype(np.uint8); s.vert = np.isin(S, [c[k] for k in ('herbe', 'prairie', 'bois', 'noire', 'marais', 'alpage', 'mont')]); s.routes(); PC.faire(s); CP.sol(s); FA.parois(s); [FA.monte(s, q) for q in sorted(s.pas_ici(), key=lambda q: q['rect'][3])]; im = Image.fromarray(s.im).copy(); [touffe(im, *q) for q in getattr(s, 'touffes', [])]; [herbe(im, x, y, g, SO.CODE['herbe']) for x, y, g in getattr(s, 'brins', [])]; s.im = np.array(im); s.epure()
     def queues(s):
         """le bout libre d'un chemin pavé : les pierres s'arrêtent, la terre continue un peu et se perd (jamais une langue ronde)"""
@@ -87,7 +87,7 @@ class Coin(Lieu):
                 l = math.dist((a, b), (c, e)) or 1; ux, uy = (c-a)/l, (e-b)/l; D = PL.DEMI[n]*U; t = (X-a)*ux+(Y-b)*uy; w = np.abs((Y-b)*ux-(X-a)*uy); pres = np.hypot(X-a, Y-b) < D*2+110
                 autre = np.zeros((s.h, s.w), bool); [autre.__ior__(C.trait(q, PL.DEMI[m])) for j, (m, _, q) in enumerate(PL.R) if j != i and m > 1 and min(math.dist(p[k], z) for z in PL.echantillon(PL.lisse(q), .3)) < 4]
                 for q in (2, 3): C.route[q] &= ~(pres & (t < 26+g*np.where(C.net(*[z[-1] for z in PL.PLAGES]), 3, 1)) & (w < D*1.6)) | autre
-                C.route[1] |= pres & (t < 70) & (t > -D-70) & (w < D*np.clip((t+D+70)/(D+110), 0, 1)**.7*.94-4+g*.25) & ~C.net(*[q[-1] for q in PL.PLAGES]) & ~C.route[2] & ~C.route[3] & ~C.riv & ~C.lac
+                C.route[1] |= pres & (t < 70) & (t > -D*.7-40) & (w+np.abs(g)*.5 < D*np.sqrt(np.clip((t+D*.7+34)/(D+70), 0, 1))*.96-2+g*.4) & ~C.net(*[q[-1] for q in PL.PLAGES]) & ~C.route[2] & ~C.route[3] & ~C.riv & ~C.lac
     def effile(s):
         """le bout libre d'un sentier (il n'arrive ni sur une route, ni chez quelqu'un) s'amincit et se perd"""
         o = np.zeros((s.h, s.w), bool); Y, X = np.mgrid[:s.h, :s.w]; D = PL.DEMI[1]*U+6; n_ = s.tuile(SO.bru(77, 21))
@@ -385,7 +385,7 @@ class Coin(Lieu):
                     if abs(x-a) < l*.5+30 and 0 < y-b < h+40: h = min(h, int(y-b-14))
                 if h < 14: continue
                 g = r.randint(0, 5); l, h = l//10*10, max(14, h//10*10)
-                if not petit and l > 70 and n_ > 70 and o_ > 44 and r.random() < .3: vus.append((x, y)); q = AR.piece('mort' if alt(y, x) else ('pin', 'noueux', 'pin', 'chene')[g % 4], g % 3)
+                if not petit and l > 70 and n_ > 70 and o_ > 44 and r.random() < .3: vus.append((x, y)); q = AR.piece('pin blanc' if alt(y, x) else ('pin', 'noueux', 'pin', 'chene')[g % 4], g % 3)
                 elif petit: l = r.choice((28, 38, 50)); q = amas(l, max(12, min(h, int(l*.5))), r.randint(0, 9), 'roche', .16)      # au bord du massif, des éboulis, jamais deux pareils
                 else: q = gros(l, h, g, alt(y, x) if h > 40 else 0)
                 s.rocher_(q, x, y, l)

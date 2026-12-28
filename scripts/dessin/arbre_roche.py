@@ -31,6 +31,7 @@ def ne(blocs, code, fx, fy, w, prof, g, penche=0, enfonce=1.02, mousse=.1, neige
 MODELES = {
  'chene': lambda g: ne([B(-26, -14, 74, 30, 60, 41+g, .1, .86, irr=.8), B(30, -13, 62, 28, 52, 52+g, .1, .86, irr=.8)], '1A', 4, 62, 12, 34, 41+g, penche=3),
  'pin': lambda g: ne([B(-8, -16, 78, 34, 104, 61+g, .14, .86, irr=.8), B(34, -10, 46, 26, 62, 66+g, .12, .86, irr=.8)], '3C', 0, 106, 9, 28, 61+g, penche=-3),
+ 'pin blanc': lambda g: ne([B(-8, -16, 78, 34, 104, 61+g, .14, .86, irr=.8), B(34, -10, 46, 26, 62, 66+g, .12, .86, irr=.8)], '3C', 0, 106, 9, 28, 61+g, penche=-3, neige=.8, mousse=0),      # là-haut : un pin vivant, pas un arbre mort (le trou noir, la neige et les branches faisaient un crâne de cerf)
  'noueux': lambda g: ne([B(-20, -12, 92, 28, 36, 71+g, .1, .88, irr=.8), B(40, -10, 48, 24, 26, 78+g, .1, .88, irr=.8)], '3F', -14, 42, 9, 18, 71+g),
  'mort': lambda g: ne([B(-24, -14, 66, 30, 72, 81+g, .12, .86, irr=.8), B(26, -13, 60, 28, 50, 88+g, .12, .86, irr=.8)], '5B', -18, 74, 10, 28, 81+g, neige=.8, mousse=0),
 }

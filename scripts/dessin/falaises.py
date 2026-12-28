@@ -139,7 +139,8 @@ def mur_taille(n=1024, h=416):
 def taille_(s, v, f, F, D, haut, bas, hx, cote, mat, nom, col):
     """la pierre taillée : un mur de blocs qui ont chacun leur lumière, l'ombre du couronnement, et tout autour un couronnement de dalles franches"""
     h, w = F.shape; Y, X = np.mgrid[:h, :w]; z = np.maximum(hx[None, :]-D, 0).astype(int); A_ = mur_taille(); s.im[f][F, :3] = A_[np.clip(A_.shape[0]-1-z, 0, None), (X+v.gx) % A_.shape[1]][F]; o = F & (D > 0) & (D < 6); s.im[f][o, :3] = (s.im[f][o, :3]*.6).astype(np.uint8); o = F & (D == 6) & ((X+v.gx)//7 % 3 > 0); s.im[f][o, :3] = (s.im[f][o, :3]*.6).astype(np.uint8); contour(s, f, F, haut)
-    E = PV.ecart(haut | ~(bas | haut), 14); O = haut & (E < 14) & (E > 0); a = colonne_bas(haut) < 15; hor = cale(~haut & bas, 13, 0) | cale(~haut & bas, -13, 0) | a; C_ = couronne(); s.im[f][O, :3] = np.where(hor[..., None], C_[0][np.clip((E-1).astype(int), 0, 12), (X+v.gx) % 1024], C_[1][(Y+v.gy) % 1024, np.clip((E-1).astype(int), 0, 12)])[O]; s.im[f][O & (E <= 1), :3] = 0
+    E = PV.ecart(haut | ~(bas | haut), 14); O = haut & (E < 14) & (E > 0); vide_ = ~haut & bas; O &= ~(cale(~haut, 13, 0) & ~cale(~haut, 0, 14) & ~cale(~haut, 0, -14)); a = colonne_bas(haut) < 15;      # vue de dos, une hauteur ne montre rien : pas de dalles au bord du fond
+    hor = cale(~haut & bas, 13, 0) | cale(~haut & bas, -13, 0) | a; C_ = couronne(); s.im[f][O, :3] = np.where(hor[..., None], C_[0][np.clip((E-1).astype(int), 0, 12), (X+v.gx) % 1024], C_[1][(Y+v.gy) % 1024, np.clip((E-1).astype(int), 0, 12)])[O]; s.im[f][O & (E <= 1), :3] = 0
     i = haut & ~O & (cale(O, 1, 0) | cale(O, -1, 0) | cale(O, 0, 1) | cale(O, 0, -1)); s.im[f][i, :3] = (s.im[f][i, :3]*.5).astype(np.uint8); s.maconne[f] |= O | F
 @functools.lru_cache(None)
 def couronne():

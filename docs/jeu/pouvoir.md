@@ -29,7 +29,7 @@ Dans le bâtiment où siège le roi (le château, le navire, le donjon). Il reç
 ## Les marchands
 - Un marchand a **son étal** sur la place du marché **de son choix** (sa caisse est sa bourse), ou il est sur la route : il vend, achète ce qui vaut plus cher ailleurs, **remplit les commandes** de l'ardoise. La règle : `economie.md`. Ruiné, sur la route, il devient journalier.
 - Le joueur marchand **pose son étal où il veut** (E, sur la place d'un marché), le replie dans son panneau ; on lui achète et on lui vend quand il s'y tient (avec sa bourse).
-- *À venir : la guilde (Ysengrin Bonmarché).*
+- *À venir : la guilde (Ysengrin Bonmarché) : un chef cupide, qui fixe l'impôt, démonte et vend un palier quand ça lui rapporte (décidé, 28/12 : `docs/feuille-de-route.md`).*
 
 ## Tests
 `tests/audit.test.ts` (le joueur garde prend sa part au trésor, et pas plus), `tests/ordres.test.ts` (le roi : impôt, chantier ; le capitaine donne les places ; l'étal), `tests/combat.test.ts` (l'armurerie). `tests/intendant.test.ts` (l'or de l'impôt, la louée, être remplacé), scénarios `impot`, `intendant`, `acheter-maison`. `tests/roles.test.ts` (le nombre de gardes), scénario `roi-nombre`.

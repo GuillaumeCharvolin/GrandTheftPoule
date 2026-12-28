@@ -19,6 +19,7 @@ def ecueil(sorte, g=0):
     s = -1 if g % 2 else 1; B = [R_.bloc(s*x, y, w, p, h, 700+g*13+i*7, e, .8, irr=1) for i, (x, y, w, p, h, e) in enumerate(SORTES[sorte])]
     W, H, cx, sol = (300, 260, 150, 200) if sorte in ('geant', 'haut') else (150, 130, 75, 96); a = np.array(R_.rocher(B, 700+g, taille=(W, H, cx, sol), mousse=0, calme=True)).astype(int); a[a[..., 3] < 255] = 0; m = a[..., 3] > 0; Y, X = np.mgrid[:H, :W]; o = np.zeros((H, W, 4), int)
     c = np.nonzero(m.any(0))[0]; bas = np.full(W, -99); bas[c] = [np.nonzero(m[:, x])[0].max() for x in c]; eau = bas-(6 if sorte in ('grand', 'dent', 'geant', 'haut') else 4)+np.round(sinue(np.arange(W), g)*.5).astype(int)      # la ligne d'eau, sur chaque colonne
+    eau = np.max([np.where(np.roll(eau, k) > 0, np.roll(eau, k)-abs(k)//3, -99) for k in range(-9, 10)], 0); eau[bas < 0] = -99      # sur un flanc presque droit, l'eau reste au pied : elle ne remonte pas le long de la roche, qui garde son trait noir jusqu'en bas (R, 28/12 : « il manque un trait noir ici »)
     sec = m & (Y <= eau[None]); d = eau[None]-Y      # d : la hauteur au-dessus de l'eau
     noye = np.zeros((H, W), bool)      # sous l'eau : la même roche, plus large, qui se perd
     for dx in range(-5, 6):

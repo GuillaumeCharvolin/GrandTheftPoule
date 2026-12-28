@@ -35,9 +35,9 @@ def pan(s, w, g=1, av=None, ar=None, bouts=(0, 0), dehors=False, tours=(0, 0), t
     I = img(affine(a, d)); I.dv = dv; return I
 KM_R = 37      # la demi-largeur du corps d'une tour
 @functools.lru_cache(None)
-def cadre_(droite):
+def cadre_(droite, bord=None):
     """une porte dans le côté d'une tour, là où un mur de face arrive : on ne voit pas le battant, seulement son encadrement qui dépasse de la tour (R, 28/12 : « on ne voit pas la porte mais au moins on comprend qu'il y en a une »). C'est celui de `petite_porte`, coupé au ras du montant (deux pixels de plus) : linteau, montant, seuil. Contre la tour : à gauche si droite=1 ; le bas : le seuil"""
-    a = np.array(petite_porte(STYLE)).astype(int); a = a if droite else a[:, ::-1]; q = a[:, [22, 23, 24, 25, 26, 27, 27, 28, 28, 29, 30, 31]]; q[12:40, :3] = 0; q = q[:, 3:]; q[12:40, 0] = q[12:40, 1]; q[:, 0][q[:, 0, 3] == 0] = 0
+    a = np.array(petite_porte(dict(STYLE, bord=bord or STYLE['bord']))).astype(int); a = a if droite else a[:, ::-1]; q = a[:, [22, 23, 24, 25, 26, 27, 27, 28, 28, 29, 30, 31]]; q[12:40, :3] = 0; q = q[:, 3:]; q[12:40, 0] = q[12:40, 1]; q[:, 0][q[:, 0, 3] == 0] = 0
     k = 1. if droite else .8; q[..., :3] = (q[..., :3]*k).astype(int); return img(q if droite else q[:, ::-1])
 def cote(s, h, g=None, dr=None, tg=(), td=()):
     """un mur vu d'en haut, qui vient vers nous : les dalles au milieu, un parapet et ses merlons de chaque côté. g, dr : d'où à où va le parapet de gauche, de droite (plus court là où un autre mur s'ouvre) ; tg, td : là où un escalier arrive, pas de parapet"""
@@ -192,9 +192,10 @@ def arches_eau(s, I, C, n=2, ouv=113):
             for x in range(cx-14*int(R//14), cx+15*int(R//14), 14):      # le barreau entre dans l'eau : on le devine dessous, de moins en moins ; le remous s'ouvre dans le courant
                 if abs(x-cx) > R-6: continue
                 for y in range(Y1+1, Y1+11): a[y, x-1:x+1] = (20, 44, 74, max(0, 170-(y-Y1)*16))
-                h = (x//14*7+3) % 3
-                for y, p, q, k_ in ((-1, -2, 1, vif), (0, -4, -3, vif), (0, 2, 3, vif), (1, -5, -4, clair), (1, 3, 4, clair))+(((3, -6, -4, clair), (4, 3, 6, clair)) if h == 0 else ((3, 2, 5, clair),) if h == 1 else ()): a[Y1+y, max(0, x+p):x+q+1] = (*k_, 255)
-        z = pile & ~ouvert & ~anneaux; a[z, :3] = s['face'](w, H, 9)[z]; a[z, 3] = 255; pied = (pile & ~ouvert) | anneaux & (Y >= 106); a[pied & (Y == Y1)] = (0, 0, 0, 255); a[pied & ((X == math.ceil(g)) | (X == math.ceil(g+W)-1))] = (0, 0, 0, 255)
+                h = (x//14*7+3) % 3      # le remous : de petits traits séparés, en arc ouvert vers le haut, devant le barreau (R, 28/12 : « l'arc de cercle est vers le bas, alors qu'il devrait être vers le haut »)
+                for y, p, q, k_ in ((-1, -5, -4, clair), (-1, 3, 4, clair), (1, -3, 2, vif))+(((4, -5, -3, clair), (5, -1, 2, clair)) if h == 0 else ((4, 1, 4, clair),) if h == 1 else ((5, -3, 0, clair),)): a[Y1+y, max(0, x+p):x+q+1] = (*k_, 255)
+        entre = (np.abs(X-x0) < (W-20)/2) & (Y >= 92) & (Y <= Y1); z = (pile | entre) & ~ouvert & ~anneaux; a[z, :3] = np.roll(s['face'](w, H+26, 9), 92 % 26, 0)[:H][z]; a[z, 3] = 255      # entre deux arches, la pile n'est que de brique : le rang de pierres claires du pied s'arrête aux arches (R, 28/12)
+        pied = (pile & ~ouvert) | anneaux & (Y >= 106); a[pied & (Y == Y1)] = (0, 0, 0, 255); a[pied & ((X == math.ceil(g)) | (X == math.ceil(g+W)-1))] = (0, 0, 0, 255)
         for k in range(1, n):      # la pile est dans l'eau : son pied mouillé, son reflet, son remous
             x = round(g+10+k*(ouv+26)-13); z = pied & (np.abs(X-x) < 14) & (Y >= Y1-4) & (Y < Y1); a[z, :3] = (a[z, :3]*.72).astype(int)
             for y in range(Y1+1, Y1+8): a[y, x-12:x+13] = (20, 44, 74, 150-(y-Y1)*18)
@@ -272,7 +273,7 @@ class Fort:
             for X in (x-pw//2-18, x+pw//2+18): im(y+12, GP if any(q == 'pied' and Y == y and abs(x-u) < pw for u, Y, q in f.m) else G, X-gx, y+10-gy)      # les deux tours d'une porte sont pareilles (R, 28/12)
     def porte_cote(f, im, y, mur, x0, y0, X, droite):
         """l'encadrement, posé contre la tour (X : son flanc) sur le chemin de ronde du mur (son image, en x0, y0) ; les merlons de devant passent devant lui"""
-        q = cadre_(droite); im(y+.01, q, X if droite else X-q.width, y0+36-q.height); [im(y+.02, mur.crop((x-1, 25, x+19, 41)), x0+x-1, y0+25) for x in mur.dv if X-34 < x0+x < X+16]
+        q = cadre_(droite, tuple(tuple(int(v) for v in k) for k in f.s['bord'])); im(y+.01, q, X if droite else X-q.width, y0+36-q.height); [im(y+.02, mur.crop((x-1, 25, x+19, 41)), x0+x-1, y0+25) for x in mur.dv if X-34 < x0+x < X+16]
     def trois_quarts(f, c, im, O, xa, ya, xb, yb):
         """la porte de trois quarts, entre ses deux tours ; un garde du rempart passe entre ses deux parapets"""
         import porte34 as Q

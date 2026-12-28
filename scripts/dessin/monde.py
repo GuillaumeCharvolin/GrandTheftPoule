@@ -129,7 +129,7 @@ class Coin(Lieu):
         mele = np.where(PL.elargi(digue, 150) & ~C.route[3], np.clip(.5-s.seuil_/1.3+.08, 0, 1), 0) if digue.any() else None      # la digue et le chemin s'échangent leurs pierres une à une (R, 28/12 : « travaille la transition entre les deux routes »)
         if (C.route[3] & dur).any() and (C.route[2] & dur & ~C.route[3]).any(): m_ = np.where(C.route[2] & ~C.route[3] & ~s.dalles, np.clip(.95-PV.ecart(~C.route[3], 64)/62, 0, 1), 0); mele = m_ if mele is None else np.maximum(mele, m_)      # la même règle partout où une grande route rencontre un chemin
         if mele is not None: Y, X = np.mgrid[:s.h, :s.w]; z = dur & (mele > 0) & (digue | ~np.isin(s.S, [SO.CODE['route'], SO.CODE['chemin']])); s.im[z, :3] = np.array(SO.matiere('route'))[..., :3][(Y+s.gy) % 256, (X+s.gx) % 256][z]      # dessous, la terre du chemin : pas un brin d'herbe entre deux pavés
-        PV.pierres(s, dur, (C.route[3] | digue & (s.seuil_ < -.7) if digue.any() else C.route[3]) & dur & ~s.dalles, s.dalles & dur, bouche, loin, mele); s.touffes = [q for q in getattr(s, 'touffes', []) if not bouche[min(s.h-1, q[1]), min(s.w-1, q[0])]]; s.dur = dur
+        PV.pierres(s, dur, (C.route[3] | digue & (s.seuil_ < -.7) if digue.any() else C.route[3]) & dur & ~s.dalles, s.dalles & dur, bouche, loin, mele); s.touffes = [q for q in getattr(s, 'touffes', []) if not (bouche | (dur & (mele > 0) if mele is not None else False))[min(s.h-1, q[1]), min(s.w-1, q[0])]]; s.dur = dur
     def sentier(s, T, W_, E, croise, M):
         """la terre battue, usée par les pas : deux ornières, quelques pierres prises dans le sol, l'herbe au milieu"""
         t = s.tuile; a = np.abs(W_+t(SO.bru(9, 60))*5); C4 = SO.T4['chemin']; m = M & ~croise; f = t(SO.bru(35, 60))

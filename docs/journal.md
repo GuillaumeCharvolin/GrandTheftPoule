@@ -644,3 +644,17 @@
       - **La même règle partout** où une grande route rencontre un chemin (le village des plaines, la place forte...). Sous la porte du nord de la guilde, les pavés étaient coupés net par la pente cachée : ils passent maintenant sous la porte et se perdent dans la terre.
       - **La porte d'eau** (`fort.arches_eau`) : le mur continue au même niveau au-dessus des arches, on marche d'un bout à l'autre ; les arches ont la largeur exacte de la rivière, leurs pieds sur les rives ; aucun barreau contre les montants ; chaque barreau entre dans l'eau, avec son remous et son ombre dessous.
       - **Les cailloux** de moins de 44 pixels n'ont plus de mousse, partout (`monde.amas`).
+  - **Sa septième revue de l'île (28/12, après-midi)**. **R (utilisateur)** :
+    - **La porte d'eau** : « je preferai l'ancienne texture d'eau autour des bareaux, la, l'arc de cercle est vers le bas, alors qu'il devrait être vers le haut » ; entre les deux arches, « pas de brique cyan ici » ; « faudrai une couleurs des murailles adapté au différent royaume, tu me propose une selection pour chaque royaume et je te dis ». En général : « On est d'accord que ça va pas te couter chère de faire un swap color sur les murailles par exemple? »
+    - **Les poteaux** : au bord de la route du port, « mettre un genre de petit chapeau » ; au village (le chapeau de l'étendoir), « Est ce que tu peux généraliser ce petit bout que tu as mis sur les buches à toutes les buches des barrières et des buches sur le coté des routes? Et la faire un peu plus ecraser sur le pic / propose moi le chapeau avant de le généraliser ».
+    - **Les champs vides** : « ya quelque chose qui me dérange avec les champs vide comme ça, je les trouves un peu moche, tu me proposes des solutions? »
+    - **La falaise près de la plage** : « ça va », puis en direct, sur le flanc du gros rocher : « il manque un trait noir ici ».
+    - **L'abeille** de la guilde : aucune remarque sur elle (deux points sur les poteaux de la route).
+    - **Fait** (aucun code du jeu) :
+      - **La porte d'eau** : le remous redevient de petits traits séparés, en arc ouvert vers le haut ; la pile entre les arches n'est plus que de brique.
+      - **Les rochers de mer** (`ecueils.py`) : la ligne d'eau remontait le long des flancs presque droits et coupait leur contour ; elle reste au pied, sur tous les rochers.
+      - **La muraille a deux palettes à échanger** (la brique, la pierre claire : `briques.brique(T=…)`, `bord`) : changer la couleur ne coûte plus rien.
+    - **Proposé, à lui de choisir** :
+      - **La couleur des murailles** (`murailles.py`, `art/kit/murailles-*.png`), trois par royaume. Plaines : pierre blonde et grès vert, brique de terre et pierre crème, ou comme aujourd'hui. Port : granit et pierre écaille, brique violette et pierre de sel, ou pierre blanchie et pierre mauve. Montagnes : granit sombre et pierre de neige, roche rouge et granit clair, ou ardoise bleue et pierre de neige. Guilde : grès doré et pierre brune, brique brune et pierre de miel, ou brique nuit et pierre de miel.
+      - **Le chapeau des poteaux** (`chapeaux.py`, `art/kit/chapeaux.png`) : le même un peu écrasé, presque plat, arrondi.
+      - **Les champs vides** (`champs.py vides`, `art/kit/champs-vides.png`) : la moisson en cours (dans le jeu on fauche motte par motte, un champ n'est donc jamais vide d'un coup), le blé qui sort, la jachère. Pas de lin : il pousse dans la Forêt noire, exprès loin du tisserand.

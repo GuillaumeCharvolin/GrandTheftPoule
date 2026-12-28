@@ -7,15 +7,15 @@ from PIL import Image, ImageDraw
 from base import hx, nuance, cerne, colle, affine
 from arbres import gam
 NUIT = hx('20242f 2b3140 363e4f 404a5d 4c586d 6f7f94 93a3b4')
-def brique(w, h, g=1, hauts=(7, 6, 7, 6), longs=(15, 25), part=.45):
+def brique(w, h, g=1, hauts=(7, 6, 7, 6), longs=(15, 25), part=.45, T=NUIT):
     """des briques en rangs : trois tons voisins, un filet de jour sur une brique sur deux, jamais jusqu'au bout"""
     r = random.Random(g); a = np.zeros((h, w, 3), int); y = k = 0
     while y < h:
         H = hauts[k % len(hauts)]; x = -r.randint(2, longs[0]); k += 1
         while x < w:
-            L = r.randint(*longs); c = r.choices((3, 2, 4), (6, 3, 2))[0]; a[y:y+H, max(0, x):max(0, x+L)] = NUIT[c]
-            if r.random() < part: a[y:y+1, max(0, x+1):max(0, x+int(L*r.uniform(.5, .85)))] = NUIT[5]
-            a[y+H-1:y+H, max(0, x):max(0, x+L)] = NUIT[1]; a[y:y+H, max(0, x+L-1):max(0, x+L)] = NUIT[1]; x += L
+            L = r.randint(*longs); c = r.choices((3, 2, 4), (6, 3, 2))[0]; a[y:y+H, max(0, x):max(0, x+L)] = T[c]
+            if r.random() < part: a[y:y+1, max(0, x+1):max(0, x+int(L*r.uniform(.5, .85)))] = T[5]
+            a[y+H-1:y+H, max(0, x):max(0, x+L)] = T[1]; a[y:y+H, max(0, x+L-1):max(0, x+L)] = T[1]; x += L
         y += H
     return a
 def dalles(t, j, l):
@@ -32,7 +32,7 @@ def rang_clair(a, y0, y1, bord, g=0):
         if i % 3 == 1: a[y0+1:y1-1, x+1:x+21] = (np.array(m)*.88).astype(int)
 def contrefort(s, h=58, w=15):
     """un contrefort : la brique du mur, un chapeau de pierre en pente, un pied clair"""
-    d, m, c, l = s['bord']; a = np.zeros((h+2, w+2, 4), int); f = s['face'](w, h, 11); f[:, :4] = (f[:, :4]*.8).astype(int); f[:, -2:] = np.minimum(255, f[:, -2:]*1.18).astype(int); f[:9] = c; f[:2] = l; f[7:9] = m; f[9:11] = NUIT[0]; f[-8:] = m; f[-8] = c; f[-2:] = d; a[1:-1, 1:-1, :3] = f; a[1:-1, 1:-1, 3] = 255; a[1:4, 1:3, 3] = 0; a[1:4, -3:-1, 3] = 0; a[1:2, 3:4, 3] = 0; return cerne(a)
+    d, m, c, l = s['bord']; a = np.zeros((h+2, w+2, 4), int); f = s['face'](w, h, 11); f[:, :4] = (f[:, :4]*.8).astype(int); f[:, -2:] = np.minimum(255, f[:, -2:]*1.18).astype(int); f[:9] = c; f[:2] = l; f[7:9] = m; f[9:11] = s.get('brique', NUIT)[0]; f[-8:] = m; f[-8] = c; f[-2:] = d; a[1:-1, 1:-1, :3] = f; a[1:-1, 1:-1, 3] = 255; a[1:4, 1:3, 3] = 0; a[1:4, -3:-1, 3] = 0; a[1:2, 3:4, 3] = 0; return cerne(a)
 VERTG = hx('2f4a44 4c6e60 739684 a4c6b2'); VT = gam('0a2c16 12481f 1c6a30 2f8c44 58b060')
 def merlon(s, w=18, h=15):
     """un merlon : son dessus au jour, sa face d'un ton plus sombre ; ouvert en bas"""
@@ -65,7 +65,7 @@ def tour(s, w=74, corps=None):
             for x in (cx-r, cx+r-l_): a[y:y+8, x:x+l_, :3] = m; a[y, x:x+l_, :3] = c; a[y+7, x:x+l_, :3] = d; a[y:y+8, x+l_-1 if x < cx else x, :3] = d; f = a[..., :3]
         nuance(f, corps_ & (X < cx-r+13) & (Y > y0+21) & (f[..., 1] > f[..., 2]), -1)
     if s.get('fenetre'):      # une fenêtre allumée : le cœur crème, le bord orange, le cadre noir
-        x, y = cx-6, y0+34; q = np.zeros((22, 14, 4), int); q[1:-1, 1:-1] = (*VERTG[2], 255); q[1, 1:-1, :3] = VERTG[3]; q[1:-1, -2, :3] = VERTG[3]; q[-2, 1:-1, :3] = VERTG[0]; q[4:18, 4:10, :3] = 0; q[5:17, 5:9, :3] = hx('f08c28')[0]; q[6:15, 6:8, :3] = hx('fff0b0')[0]; q[1, (1, -2), 3] = 0; colle(a, cerne(q), x, y)
+        x, y = cx-6, y0+34; q = np.zeros((22, 14, 4), int); q[1:-1, 1:-1] = (*c, 255); q[1, 1:-1, :3] = l; q[1:-1, -2, :3] = l; q[-2, 1:-1, :3] = d; q[4:18, 4:10, :3] = 0; q[5:17, 5:9, :3] = hx('f08c28')[0]; q[6:15, 6:8, :3] = hx('fff0b0')[0]; q[1, (1, -2), 3] = 0; colle(a, cerne(q), x, y)
     return affine(a, d).astype(np.uint8), cx, b+4
 # la muraille choisie : B1, avec la fenêtre-lampe de B6 (les contreforts : `fort.pan(dehors=True)`)
 B1 = dict(nom='La même, fignolée', face=brique, tour='carree', haut='pyramide', chaine=1, socle=1, sol=dalles(*hx('7a9c8a 547466 a0c0ac')), bord=VERTG, merlon='carre', toit=VT)

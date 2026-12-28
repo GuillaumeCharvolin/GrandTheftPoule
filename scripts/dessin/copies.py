@@ -103,4 +103,19 @@ def rondin(l, g=0):
         if g % 3 == 0: u = 14+(g*29) % max(1, l-20); [px.__setitem__((u+a, 9+b), c) for a, b, c in ((0, 0, ECORCE[0]), (1, -1, ECORCE[0]), (2, -1, ECORCE[0]), (3, 0, ECORCE[0]), (1, 1, ECORCE[0]), (2, 1, ECORCE[3]), (1, 0, ECORCE[1]), (2, 0, ECORCE[2]))]      # un nœud
         return np.array(im)[:, 10:10+l]
     finally: A.W, A.H = A_, H
+# ─── le chapeau d'un poteau (R, 28/12 : « est-ce que tu peux généraliser ce petit bout », « un peu plus écrasé sur le pic », « propose-moi le chapeau avant de le généraliser ») ───
+CHAPEAUX = {      # la forme : ses rangées, pour un poteau mince (9), moyen (11), gros (13) ; k le noir, A à E du bois sombre au bois clair
+ 'écrasé': {9: ('....k....', '..kkEkk..', 'kkCDEDCkk', 'kBCCDCCBk', 'kkkkkkkkk'), 11: ('.....k.....', '...kkEkk...', '.kkCDEDCkk.', 'kBCCDEDCCBk', 'kkkkkkkkkkk', '.kABBBBBAk.'), 13: ('......k......', '....kkEkk....', '..kkCDEDCkk..', 'kkBCCDEDCCBkk', 'kABBCCDCCBBAk', 'kkkkkkkkkkkkk', '.kABBBBBBBAk.')},
+ 'presque plat': {9: ('.kkkkkkk.', 'kCDEEEEDk', 'kABBBBBCk', '.kkkkkkk.'), 11: ('.kkkkkkkkk.', 'kCDDEEEEEDk', 'kABBBBBBBCk', '.kkkkkkkkk.'), 13: ('.kkkkkkkkkkk.', 'kCDDEEEEEEEDk', 'kBCCCCCCCCDCk', 'kAABBBBBBBBBk', '.kkkkkkkkkkk.')},
+ 'arrondi': {9: ('..kkkkk..', '.kCDEEDk.', 'kBCCDDDCk', '.kkkkkkk.'), 11: ('...kkkkk...', '.kkCDEEDkk.', 'kBCCDDDEDCk', 'kABBCCCCCBk', '.kkkkkkkkk.'), 13: ('....kkkkk....', '..kkCDEEDkk..', '.kBCCDDEEDDk.', 'kABCCCDDDDDCk', 'kAABBBBCCCCBk', '.kkkkkkkkkkk.')},
+ "aujourd'hui": {l: ('.....k.....', '....kEk....', '...kDEDk...', '..kCDEDCk..', '.kCCDEDCCk.', 'kBBCCDCCBBk', 'kkkkkkkkkkk', '.kAABBBAAk.', '..kkkkkkk..') for l in (9, 11, 13)}}
+CHAPEAU = None      # celui qu'il choisira va partout : clôtures, bornes de bois, poteaux
+def coiffe(im, x, y, l, forme):
+    """le chapeau posé en haut d'un poteau : x son milieu, y le haut du bois"""
+    G = CHAPEAUX[forme][l]; C = dict(zip('ABCDE', A.gam('33200f 50351b 6d4a28 8a6238 a87c4c')[1:]+A.gam('c8a06a'))); C['k'] = (0, 0, 0, 255); px = im.load(); n = len(G[0]); b = 4 if l == 13 else 3 if l == 9 else 2      # il couvre tout le bois clair de la coupe
+    for j, L in enumerate(G):
+        for i, c in enumerate(L): c != '.' and px.__setitem__((x-n//2+i, y-len(G)+b+j), tuple(C[c][:3])+(255,))
+    for i in range(n-4):      # son ombre sur le bois
+        q = px[x-n//2+2+i, y+b]
+        if q[3] == 255 and sum(q[:3]): px[x-n//2+2+i, y+b] = tuple(int(v*.6) for v in q[:3])+(255,)
 def borne(I, x, y): pose(I, piquet(17, 3.8), x, y)      # au bord du chemin : le même piquet, plus gros

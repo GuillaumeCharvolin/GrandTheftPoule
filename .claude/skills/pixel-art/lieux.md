@@ -39,5 +39,5 @@
 - **Une route se mesure en personnes** : 64, 122 et 176 px (`DEMI`). Rien ne pousse contre un pont, une route, un mur ; quelqu'un sur un pont a les pieds sur le tablier (`Coin.qui`). Un chemin s'évase jusqu'aux marches.
 - **Le relief** : un bord ne se franchit pas ; un sentier le passe par un escalier, un chemin ou une route par une pente ; une rivière en tombe en cascade.
 - Une barque est à couple d'un ponton, amarrée, jamais posée au milieu de l'eau.
-- **Encore dans l'île, à remplacer** : les murs de `remparts.py`, les parois de `falaises.py`, tout ce que `masse.py` calcule en biais (sauf les pontons et les tabliers de ponts, qui lui vont). `masse.py` : une matière rend des pièces (`macon`, `lames`, `rangs`), tout ce qui se répète a un centre arrondi au pixel.
+- **Encore dans l'île, à remplacer** : les parois de `falaises.py`, tout ce que `masse.py` calcule en biais (sauf les pontons et les tabliers de ponts, qui lui vont). `masse.py` : une matière rend des pièces (`macon`, `lames`, `rangs`), tout ce qui se répète a un centre arrondi au pixel.
 - Deux choses qui se rejoignent mal : **un rocher fait la jonction** (`noeuds`).

@@ -32,9 +32,11 @@
 | 4 | la tour et sa fenêtre-lampe | validé | `fort.tour(fort.STYLE, 0, 'fenetre')` |
 | 5 | la tour où un mur arrive | validé | `fort.tour(fort.STYLE, 0, 'ronde')` |
 | 6 | la tour de la porte | validé | `fort.tour(fort.STYLE, 0, 'bannière')` |
-| 7 | la pierre d'angle | validé | `fort.angle(fort.STYLE, 'dehors, fond', 0)` |
-| 8 | la pierre d'angle, devant | validé | `fort.angle(fort.STYLE, 'dedans, devant', 1)` |
-| 9 | le contrefort | validé | `briques.contrefort(fort.STYLE)` |
+| 7 | la porte de trois quarts, au sud-ouest | validé | `porte34.Porte(1).rend()` |
+| 8 | la porte de trois quarts, au sud-est | validé | `porte34.Porte(-1).rend()` |
+| 9 | la pierre d'angle | validé | `fort.angle(fort.STYLE, 'dehors, fond', 0)` |
+| 10 | la pierre d'angle, devant | validé | `fort.angle(fort.STYLE, 'dedans, devant', 1)` |
+| 11 | le contrefort | validé | `briques.contrefort(fort.STYLE)` |
 
 ## Escaliers (une marche fait 7 px)
 `art/reserve/escaliers.png`
@@ -223,7 +225,7 @@
 | quoi | ce qu'il en a dit | où ça en est |
 |---|---|---|
 | la muraille beige, les cinq autres familles de murs, B2 à B5 | trop de noir, pas le style des personnages | `archives/kit_styles.py` |
-| les murs, parois et ponts calculés en biais ou en courbe (`remparts.py`, `falaises.py`) | « slop complet » | encore dans l'île, à remplacer par `fort.py` et `kit_falaise.py` |
+| les murs, parois et ponts calculés en biais ou en courbe (`remparts.py`, `falaises.py`) | « slop complet » | les murs sont remplacés (`fort.py`) ; les parois encore dans l'île, à remplacer par `kit_falaise.py` |
 | la tour de guet, l'arbre de guet (`village.guet`) | « pas fan » | à refaire |
 | les tentes (`village.tente`, `repaire.tente`) | « la texture, j'aime pas », « les murs sont à revoir » | à refaire |
 | la couchette de la grotte | « vraiment laide » | à refaire |

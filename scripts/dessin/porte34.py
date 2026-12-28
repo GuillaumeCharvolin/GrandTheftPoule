@@ -11,7 +11,8 @@ from base import hx, cerne, affine, colle, doubles
 from briques import NUIT, VERTG, VT
 from arbres import gam
 D, M, C, L = [np.array(q) for q in VERTG]; FER = np.array(hx('1c212c 3a4456 5c6a82 94a2b8')); SOL = np.array(hx('7a9c8a 547466 a0c0ac'))
-PAYS = dict(plaines=(VT, '0c3a1c 145428 1d7038 2c8c48 46a862'), montagnes=(gam('3a0a10 5e1218 8a1c20 b03028 d65a48'), '3c0c12 5c1218 80181e a42a2a c84a40'))      # les tuiles, le drap
+PAYS = dict(plaines=(VT, '0c3a1c 145428 1d7038 2c8c48 46a862'), montagnes=(gam('3a0a10 5e1218 8a1c20 b03028 d65a48'), '3c0c12 5c1218 80181e a42a2a c84a40'),
+            port=(gam('1c1040 30206a 4a3094 6a48bc 9474dc'), '1e1244 2e1c62 44308a 5e44ac 8468cc'), guilde=(gam('4a2c0a 7a4a10 b07418 d89a2c f4c860'), '3a2410 543618 704a22 8c6230 ac8248'))      # les tuiles, le drap ; la guilde : des toits dorés, un drap brun
 COTE, EP, H_T, LG, H_P = 40, 36, 158, 200, 108      # le côté d'une tour ; l'épaisseur du mur ; la hauteur d'une tour ; la longueur entre les tours ; la hauteur du mur de la porte
 OUV, PIED, FLECHE = 176, 32, 54      # l'ouverture : sa largeur, la hauteur des pieds de l'arc, celle de l'arc au-dessus
 W, H = LG+3*COTE+28, 384; OX, OY = COTE+14, 242
@@ -122,11 +123,6 @@ class Porte:
     def rend(s):
         o = Image.new('RGBA', (W, H)); [o.alpha_composite(q) for q in s.couches()]; return o
     def ou(s, a, b, z=0): x = OX+a+b; return (x if s.sens > 0 else W-1-x), OY+(a-b)//2-z      # un point du châtelet, dans son image
-def cote_dessous(h, s=FO.STYLE):
-    """un mur qui part de la tour vers nous : il commence sous ses deux faces, en V"""
-    a = np.array(FO.cote(s, h)).astype(int); w = 2*FO.EP; X=np.arange(w); v=11-np.abs(X-w//2+.5).astype(int)//2      # le bas de la tour, vu à la hauteur du mur
-    for x in range(w): a[:max(0,v[x]),x]=0; a[v[x],x]=(0,0,0,255); f=a[v[x]+1:v[x]+4,x,:3]; f[:]=(f*.72).astype(int)
-    return FO.img(a)
 if __name__ == '__main__':
     o = Image.new('RGBA', (2*W+20, H), (46, 106, 34, 255))
     for i, k in enumerate((1, -1)): o.alpha_composite(Porte(k).rend(), (i*(W+20), 0))

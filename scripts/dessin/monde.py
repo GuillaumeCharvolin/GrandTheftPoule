@@ -1,5 +1,5 @@
 """La nouvelle île à sa vraie taille (1 unité du plan = 160 px, un homme fait 28 px), peinte d'après le plan (`plan.py`) : rien n'est dessiné par morceau de carte, tout est une règle.
-Le sol et ses passages (la forêt s'éclaircit, le sol change par taches), les trois routes, les parois, les escaliers, les pentes, les cascades. Les remparts : `remparts.py` ; les ponts et les pontons : `ponts.py`.
+Le sol et ses passages (la forêt s'éclaircit, le sol change par taches), les trois routes, les parois, les escaliers, les pentes, les cascades. Les remparts : `fort.py`, `porte34.py` ; les ponts et les pontons : `ponts.py`.
 python3 monde.py <png> x0 y0 x1 y1 (en unités du plan) [échelle]"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
@@ -158,12 +158,14 @@ class Coin(Lieu):
         for b in np.unique(k[k >= 0]):
             ys, xs = np.nonzero(k == b); y0, y1, x0, x1 = ys.min(), ys.max()+1, xs.min(), xs.max()+1; t = a[y0:y1, x0:x1].copy(); t[k[y0:y1, x0:x1] != b] = 0; t = Image.fromarray(t); s.mets(b*6+5, lambda I, t=t, q=(m.x+int(x0), m.y+int(y0)): I.alpha_composite(t, q))
     def remparts(s):
-        import remparts as RP
+        """les murailles du plan, faites des pièces choisies (`fort.py`, `porte34.py`), aux couleurs de chez elles"""
+        import fort as FO
         for nom, P, portes, arches in PL.MURS:
-            p = [s.P(*a) for a in P]; X, Y = zip(*p); a, b, c, d = min(X)-90, min(Y)-240, max(X)+90, max(Y)+110
-            if a > s.w or b > s.h or c < 0 or d < 0: continue
-            st = {'la place forte': 'plaines', 'la ville des montagnes': 'montagnes', 'le port': 'port'}.get(nom, 'hors'); m = s.masse(a, b, c, d); large = lambda q: max([PL.DEMI[n]*U+1 for n, _, L in PL.R if any(math.dist(q, z) < .25 for z in PL.echantillon(L, .2))] or [46])
-            RP.rempart(m, p, st, st, [(*s.P(*q), large(q)) for q in portes], libre=(P[0] != P[-1],)*2, arches=[(*s.P(*q), 58) for q in arches]); s.pose(m)
+            X, Y = zip(*(s.P(*a) for a in P)); q = lambda L: [tuple(map(round, s.P(*a))) for a in L]
+            if min(X)-120 > s.w or min(Y)-240 > s.h or max(X)+120 < 0 or max(Y)+140 < 0: continue
+            pays = next((k for m, k in (('forte', 'plaines'), ('montagnes', 'montagnes'), ('port', 'port'), ('guilde', 'guilde')) if nom.endswith(m)), 'plaines'); ferme = P[0] == P[-1]; c = P[:-1] if ferme else P
+            c = [a for i, a in enumerate(c) if not ferme and i in (0, len(c)-1) or not (c[i-1][0] == a[0] == c[(i+1) % len(c)][0] or c[i-1][1] == a[1] == c[(i+1) % len(c)][1])]      # un point au milieu d'un mur droit n'est pas un angle
+            FO.Fort(q(c), q(portes), s=FO.style(pays), ouvert=not ferme, arches=q(arches), pays=pays).pose(s)
     def geo(s):
         """où est chaque pont de ce coin : son milieu, son sens, sa longueur (toute l'eau qu'il passe), sa demi-largeur"""
         s.tab, s.abord, s.lesponts = np.zeros((s.h, s.w), bool), np.zeros((s.h, s.w), bool), []; Yy, Xx = np.mgrid[:s.h, :s.w]
@@ -242,7 +244,7 @@ class Coin(Lieu):
         for x, y, l in s.sources(): q = amas(l, int(l*.5), int(x+s.gx) % 9, 'roche', .12); s.image(q[0], round(x), round(y), *q[1:])
     def noeuds(s):
         """là où deux choses se rejoignent mal, un rocher fait la jonction : le bout d'une paroi contre la montagne, les deux épaules d'une cascade"""
-        c = s.face & PL.elargi(s.C.mont, 34); ys, xs = np.nonzero(c); vus = {}
+        c = s.face & PL.elargi(s.C.mont, 34) & ~PL.elargi(s.mur_, 22); ys, xs = np.nonzero(c); vus = {}
         for x, y in zip(xs.tolist(), ys.tolist()): vus.setdefault((x//84, y//150), []).append((x, y))
         for (i, j), L in vus.items():
             if len(L) < 60: continue
@@ -269,7 +271,7 @@ class Coin(Lieu):
         return o
     def masse_roche(s, face, dur):
         """les massifs : de grands blocs, jamais plus hauts que la roche qu'ils ont derrière eux, la neige sur les hauteurs, et des pins qui sortent de la pierre"""
-        M = s.C.mont & ~PL.elargi(dur|s.tab, 20) & ~face
+        M = s.C.mont & ~PL.elargi(dur|s.tab, 20) & ~PL.elargi(s.mur_, 12) & ~face      # jamais un rocher contre une muraille : on en voit le pied
         if not M.any(): return
         from ile import loin_; N_, O_, E_ = loin_(M, 0, 1), loin_(M, 1, 1), loin_(M, 1, -1)
         creux = (PL.bruit(s.C.X, s.C.Y, 1.35, 77) > .55) & (np.minimum(np.minimum(N_, loin_(M, 0, -1)), np.minimum(O_, E_)) > 58); alt = lambda y: .5 if s.C.Y[int(y), 0] < 14 else 0
@@ -387,7 +389,7 @@ def amarre_(I, a, b):
     n = max(2, round(max(abs(a[0]-b[0]), abs(a[1]-b[1])))); L = [(round(a[0]+(b[0]-a[0])*k/n), round(a[1]+(b[1]-a[1])*k/n+7*(1-(2*k/n-1)**2))) for k in range(n+1)]; px = I.load(); W_, H_ = I.size
     def p(x, y, c): 0 <= x < W_ and 0 <= y < H_ and px.__setitem__((x, y), c)
     [p(x+i, y+j, (*N[:3], 255)) for x, y in L for i in (-1, 0, 1, 2) for j in (-1, 0, 1, 2) if (i, j) not in ((-1, -1), (2, 2), (-1, 2), (2, -1))]; [p(x+i, y+j, (216, 188, 128, 255) if j or i else (240, 220, 172, 255)) for x, y in L for i in (0, 1) for j in (0, 1)]
-def haut_mur(k): import remparts as RP; return {'M': RP.HM-2, 'P': RP.HP-2}.get(k) or int(k)
+def haut_mur(k): return {'M': 83, 'P': 111}.get(k) or int(k)      # sur le chemin de ronde, au-dessus de la grande porte
 def alt_(s, y): return .5 if s.C.Y[int(y), 0] < 14 else 0
 def D_(E, W_): return E+np.abs(W_)
 def lieu(x0, y0, x1, y1, gens=()):

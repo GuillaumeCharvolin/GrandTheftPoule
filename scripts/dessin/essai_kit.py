@@ -24,22 +24,10 @@ def falaise():
     os.makedirs(D, exist_ok=True); im = c.rend().convert('RGB'); im.save(os.path.join(D, 'essai-falaise.png')); print(im.size)
 def porte34(k, sortie, pays='montagnes'):
     """la porte de trois quarts entre deux murs, avec sa route et du monde ; k = 1 : elle regarde le sud-ouest, -1 : le sud-est"""
-    s=FO.STYLE; EP=FO.EP
-    CO.vide(); cx,cy=16,16; U=160; r=lambda *p: ' '.join(f'{cx+k*a:.2f},{cy+b:.2f}' for a,b in p)
-    PL.R=[(3,'a',P_(r((-9,1.6),(-6,1.65),(-4,1.5),(-2.4,.95),(-1.2,.55),(-.6,.3),(0,0),(.6,-.3),(1.2,-.5),(2.4,-.75),(5,-.8),(9,-.8))))]; PL.PLACES=[]
-    PL.MURS=[('essai',P_(f'{cx-k*.75},{cy-6} {cx-k*.75},{cy-.45} {cx+k*.75},{cy+.4} {cx+k*.75},{cy+8}'),[(cx,cy)],[])]; M.Coin.remparts=lambda z:None; M.Coin.bornes=lambda z:None; M.relie(); PL.PASSAGES.clear(); PL.aimante_passages()
-    g=lambda q,a,b,v: (q, cx+k*a, cy+b, v if k>0 else v.replace('E','*').replace('O','E').replace('*','O'))
-    c=M.lieu(cx-4.1,cy-2.55,cx+4.1,cy+2.55,[g('ysengrin_bonmarche',-2.2,.95,'E'),g('hugo_ferrand',-2.6,1.2,'E'),g('agnes_rudebrise',-.42,.33,'NE'),g('guillemette_sillon',1.9,-.6,'O')])
-    x,y=map(round,c.P(cx,cy)); p=Q.Porte(k,pays); im=lambda q,I,u,v:c.mets(q,lambda K:K.alpha_composite(I.crop((max(0,-int(u)),max(0,-int(v)),I.width,I.height)),(max(0,int(u)),max(0,int(v)))))
-    mx,my=p.ou(100,18); ox,oy=x-mx,y-my; pt=lambda a,b,z=0:(lambda q:(q[0]+ox,q[1]+oy))(p.ou(a,b,z)); La,Lb=pt(-20,20),pt(220,20)
-    O=[]; c.mets(-999,lambda K:ombre(K,O))
-    for X,q in (La,Lb): O.append([(X,q+22),(X-42,q+1),(X-94,q-33),(X-52,q-54),(X,q-20)])
-    A,B=pt(0,20),pt(200,20); O.append([(A[0],A[1]),(B[0],B[1]),(B[0]-44,B[1]-40),(A[0]-44,A[1]-40)])
-    c.mets(-900,lambda K:None); hN=La[1]-66+20; O.append([(La[0]-EP,-10),(La[0]-EP,La[1]),(La[0]-62,La[1]-30),(La[0]-62,-10)]); im(La[1]-60,FO.cote(s,hN+40),La[0]-EP,-40)
-    F,Mu,Av=p.couches(); im(La[1]-30,F,ox,oy); im(pt(100,0)[1]+30,Mu,ox,oy); im(pt(100,0)[1]+31,Av,ox,oy)
-    gx,gy=pt(74,22,Q.H_P); c.mets(pt(100,0)[1]+30.5,lambda K:M.pose_(K,gx,gy,M.Q('thibaut_lagrille'),'S'))
-    y0=Lb[1]+20-66-11; h=c.h-y0+30; im(Lb[1]+40,Q.cote_dessous(h),Lb[0]-EP,y0); O.append([(Lb[0]-EP,Lb[1]),(Lb[0]-EP,c.h+9),(Lb[0]-62,c.h+9),(Lb[0]-62,Lb[1]-6)])
-    c.rend().convert('RGB').save(sortie)
+    CO.vide(); cx, cy = 16, 16; r = lambda *p: P_(' '.join(f'{cx+k*a:.3f},{cy+b:.3f}' for a, b in p)); T = r((-.75, -8), (-.75, -.375), (.75, .375), (.75, 8)); T = T[::-1] if k > 0 else T
+    PL.R = [(3, 'a', r((-9, 1.6), (-6, 1.65), (-4, 1.5), (-2.4, .95), (-1.2, .55), (-.6, .3), (0, 0), (.6, -.3), (1.2, -.5), (2.4, -.75), (5, -.8), (9, -.8)))]; PL.PLACES = []; PL.MURS = [('essai', T, [(cx, cy)], [])]; M.Coin.remparts = lambda z: None; M.relie(); PL.PASSAGES.clear(); PL.aimante_portes(); PL.aimante_passages()
+    g = lambda q, a, b, v: (q, cx+k*a, cy+b, v if k > 0 else v.translate({69: 79, 79: 69})); c = M.lieu(cx-4.1, cy-2.55, cx+4.1, cy+2.55, [g('ysengrin_bonmarche', -2.2, .95, 'E'), g('hugo_ferrand', -2.6, 1.2, 'E'), g('agnes_rudebrise', -.42, .33, 'NE'), g('guillemette_sillon', 1.9, -.6, 'O')])
+    FO.Fort([tuple(map(round, c.P(*q))) for q in T], ouvert=True, s=dict(FO.STYLE, toit=Q.PAYS[pays][0]), pays=pays, gens=[('thibaut_lagrille', 74, 'S')]).pose(c); c.rend().convert('RGB').save(sortie)
 def portes34():
     d = os.path.join(CO.D, '..', 'kit'); a, b = (os.path.join(d, f'essai-porte34-{n}.png') for n in ('so', 'se')); porte34(1, a); porte34(-1, b)
 if __name__ == '__main__': [globals()[n]() for n in sys.argv[1:] or ['muraille']]

@@ -6,7 +6,7 @@ import functools, itertools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
-import rochers as R_
+import rochers as R_, couvertures as CV
 from arbres import N, gam
 CHENE = gam('452811 754620 a46a32 c8904c e6ba76'); FONCE = gam('1e130c 382214 54351f 70492c 8e6440'); SOL = gam('4a3020 654429 7c5636 8f6743 a87c52'); PIERRE = gam('2c2a2c 4a4648 6c6664 8e867e b2a898'); BRIQUE = gam('3c1610 662a1a 8c4428 ae6238 cc8650')
 CREPI = gam('8a6a40 ac8a58 c8a870 dabe88 ead4a4'); FER = gam('222c3e 40526e 7088a4 b0c4d8 f4fafc'); NOIR = gam('101218 20242e 363c4a 545c6c 808898'); OR = gam('6a3a00 a86200 f0a010 ffd850 fff6c0'); CUIR = gam('2a1408 4a2412 6e381c 985830 bc7e4c'); TOILE = gam('5e4c30 82704a a69268 c6b48a e2d4ae'); VERT = gam('0a2c12 125024 1c7434 3a9a4c 74c474'); CENDRE = gam('141216 221e22 363034 4e464a 6a6064'); EAU = gam('123a5c 1f5682 3a7ca8 78b4d4 d4f0f8')
@@ -107,6 +107,7 @@ def grain(q, X, Y, Z, n, g):
         a = np.floor((np.degrees(np.arctan2((Y-q['y'])/q['k'], X-q['x']))+360)/14).astype(int); v = np.floor(Z/2).astype(int); return np.where((a+v) % 2 == 0, 1, -1), zero[1]
     if t == 'bout':      # le fond d'un tonneau : des planches debout, une traverse ; sur le dessus, les douves
         bout = n[..., 1] > .5; d, _ = bois(np.where(bout, Z, Y), (X-q['x'])*1.0+60, g); u = np.floor(X-q['x']+60).astype(int) % 6; return np.where(bout, d*(hasard(g)[np.floor((X-q['x']+60)/6).astype(int) % 97, 5] < .6), d), np.where(bout, u == 0, np.floor(np.degrees(np.arcsin(np.clip((X-q['x'])/q['r'], -1, 1)))/18).astype(int) != np.floor(np.degrees(np.arcsin(np.clip((X-1-q['x'])/q['r'], -1, 1)))/18).astype(int))
+    if t in CV.SORTES: xc = q.get('xc'); return CV.grain(t, *((X+300, Z-Y-q.get('v0', 0)) if xc is None else (Y+300, q.get('v0', 0)-np.abs(X-xc)*1.25)), g)      # les couvertures dessinées pièce par pièce
     if t in ('chaume', 'bardeaux', 'lauze'):      # une couverture : des rangs qui descendent ; vue de face, ou (`xc`) les deux pans d'un pignon
         xc = q.get('xc'); u, v = (X+300, Z-Y+600) if xc is None else (Y+300, 600-np.abs(X-xc)*1.25); H, H2 = hasard(g+60), hasard(g+61); U = np.floor(u).astype(int)
         if t == 'chaume':      # des brins : chaque rang finit en franges, dans l'ombre du suivant

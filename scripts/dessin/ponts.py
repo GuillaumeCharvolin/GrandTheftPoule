@@ -5,6 +5,7 @@ from facades import PAYS, LAUZE
 from volumes import CHENE, FONCE, FER, NOIR, OR
 from remparts import MOELLON, mene, STYLES, drapeau
 import copies as K_
+VIEUX = gam('24180f 46301c 6a4a2c 8c6840 ac8a5c')      # du bois lavé par la pluie
 GRIS = gam('3c3a3c 5c5a5a 807e7a a4a298 c8c6b8'); FEU = gam('8c2c08 d86414 f8a828 ffe27a fffbe0')
 # matière, monte (px), arches, garde-corps, bornes, pays
 ALLURES = {'le pont du rocher': dict(m=MOELLON, monte=26, arches=3, garde='creneaux', borne='vasque', pays='hors'),
@@ -23,7 +24,7 @@ def pont(m, nom, x, y, ux, uy, L, hw, eau):
     """x, y : son milieu (px) ; (ux, uy) : son sens ; L : sa longueur ; hw : sa demi-largeur"""
     x, y, hw = round(x), round(y), round(hw)      # des pièces copiées : tout ce qui se répète tombe sur un pixel entier
     A = ALLURES[nom]; X, Y = m.X, m.Y; T = (X-x)*ux+(Y-y)*uy; W = -(X-x)*uy+(Y-y)*ux; t = np.abs(T)/(L/2); a_ = np.abs(W); p = A['m']; bois = A.get('bois', 0); M = (t <= 1); nx = -uy*(1 if ux > 0 else -1); ch = hauteur(nom, t)
-    n_arches = A['arches']; sur = lames(CHENE if nom != 'le petit pont caché des bandits' else FONCE, T+(0 if n_arches else L/2+3), W, 13, 90 if n_arches else 9000) if bois else macon(p, T, W, 8, 17, dalle=(12, 23)); n = A['arches']; z0 = np.zeros(X.shape)
+    n_arches = A['arches']; cache = nom == 'le petit pont caché des bandits'; sur = planches(VIEUX if cache else CHENE, T+L/2+3000, W, 10, 80) if bois else macon(p, T, W, 8, 17, dalle=(12, 23)); n = A['arches']; z0 = np.zeros(X.shape)
     if n:
         pas = L*.86/n; k = np.clip(np.floor((T+L*.43)/pas), 0, n-1); c = T+L*.43-(k+.5)*pas; r = pas/2-9; e = np.abs(c)/r; h = np.minimum(ch-9, 40); z0 = np.where((e < 1) & (np.abs(T) < L*.43), h*np.sqrt(np.clip(1-e*e, 0, 1)), 0)
         def flanc(q, u, w, c_): e2 = e[q['g'], q['x']]; z = q['Z']; v = q['face'] & (z < z0[q['g'], q['x']]+4.5) & (e2 < 1.08); c_[v] = ton(p, 4-(np.floor((u+900)/6) % 2))[v]; return c_
@@ -32,8 +33,14 @@ def pont(m, nom, x, y, ux, uy, L, hw, eau):
             ti = -L*.43+pas*i; s = np.abs(T-ti); bec = np.maximum(0, a_-hw); m.ajoute((s+bec*.62 < 14) & (a_ > hw-1), 0, ch[m.h//2, m.w//2]*.62 if 0 else np.maximum(8, ch-10-bec*.8), macon(p, W, T, 7, 13), 2, np.sign(T-ti)*.6, pente=True)
         M2 = M & (a_ <= hw); m.ajoute(M2, np.maximum(z0, ch-4), ch, sur, 3, nx, pente=True)
     else:
-        jour = T+L/2; m.ajoute(M & (a_ <= hw) & (jour % 13 < (10 if nom == 'le pont de corde' else 14)) & (jour < L//13*13), ch-3, ch, sur, 3, nx, pente=True); m.ajoute((np.abs(np.abs(T)-L/2+1) < 5.5) & (a_ <= hw+3), 0, ch+2, planches(FONCE, W, T, 12, 9000), 4, nx)      # une grosse poutre à chaque bout : la route s'arrête contre elle
-        if A['monte'] > 0: [m.ajoute(M & (np.abs(a_-hw*.7) < 4), 0, ch-3, planches(FONCE, W, T, 9), 2, nx)]
+        jour = T+L/2
+        if cache:      # deux troncs jetés d'une rive à l'autre, des planches de récupération : aucune n'a la même longueur, une est cassée, une manque
+            k = np.floor(jour/10).astype(int); r_ = lambda g: H_[np.clip(k, 0, 96), g]; d_, g_ = hw-1-r_(3)*7, hw-1-r_(5)*7; n_ = int(L//10); casse = (k == n_*3//5) & (W < -hw*.1); trou = k == n_//3
+            for c in (-.56, .56): m.ajoute((np.abs(T) <= L/2+4) & (np.abs(W-hw*c) < 5.5), 0, 6-((W-hw*c)/5.5)**2*2, planches(VIEUX, W, T, 6, 9000), 1, nx)
+            m.ajoute(M & (W <= d_) & (W >= -g_) & ~casse & ~trou & (jour < L//10*10), ch-3, ch+np.round(r_(8)*1.4), sur, 3, nx, pente=True)
+        else: m.ajoute(M & (a_ <= hw) & (jour % 13 < (10 if nom == 'le pont de corde' else 14)) & (jour < L//13*13), ch-3, ch, sur, 3, nx, pente=True)
+        if not cache: m.ajoute((np.abs(np.abs(T)-L/2+1) < 5.5) & (a_ <= hw+3), 0, ch+2, planches(FONCE, W, T, 12, 9000), 4, nx)      # une grosse poutre à chaque bout : la route s'arrête contre elle
+        if A['monte'] > 0 and not cache: [m.ajoute(M & (np.abs(a_-hw*.7) < 4), 0, ch-3, planches(FONCE, W, T, 9), 2, nx)]
     if nom == 'le pont-levis':      # des bandes de fer cloutées, une poutre de chaque côté, et les deux chaînes qui le relèvent
         for k in (.25, .74): m.ajoute(M & (np.abs(a_-hw*k) < 5), ch, ch+2, lambda q: ton(FER, np.where((np.floor(T[q['g'], q['x']]+900) % 26 < 3) & (np.abs(np.abs(W[q['g'], q['x']])-hw*(.25 if k < 0 else k)) < 9), 4, np.where(q['haut'], 2, 1))), 4, nx)
         m.ajoute(M & (a_ <= hw+3) & (a_ > hw-8), 0, ch+7, planches(FONCE, W, T, 9), 5, nx); u_ = (T+L*.22)/(L*.72+30); z_ = ch+7+u_*78; m.ajoute((u_ >= 0) & (u_ <= 1) & (np.abs(a_-hw+4) < 2), z_-2.4, z_+2.4, uni(FER, 1, 3), 9, nx, plein=lambda zz: np.floor((T+900)/4).astype(int) % 2 == 0); m.ajoute(M & (np.hypot(T+L*.22, a_-hw+4) < 6), ch+7, ch+10, uni(FER, 1, 2), 8, nx)

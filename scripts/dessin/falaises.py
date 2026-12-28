@@ -26,12 +26,16 @@ def parois(s):
     for nom, n, h, mat, mer, p in PL.ETAGES:
         y0, y1, x0, x1 = cadre(s, p, h)
         if y1-y0 < 4 or x1-x0 < 4: continue
-        f = np.s_[y0:y1, x0:x1]; Q = C.net(p, lis=mat != 'taille')[f] & C.terre[f]; niv = C.niv[f]
+        f = np.s_[y0:y1, x0:x1]; Q = C.net(p, lis=mat != 'taille')[f] & C.terre[f] & (~C.riv[f] | (nom not in PL.CARRE)); niv = C.niv[f]
         if not Q.any() and h > 0: continue
-        if h > 0: haut, bas = Q & (niv >= n), (niv < n) & ((niv > -5) | (mer > 0))
+        if h > 0: haut, bas = Q & (niv >= n), ~Q & (niv < n) & ((niv > -5) | (mer > 0))      # un creux au milieu a sa propre paroi
         else: haut, bas = ~Q & (niv > n), Q & (niv == n)
         if not (haut.any() and bas.any()): continue
-        v = Vue(s.gx+x0, s.gy+y0, x1-x0, y1-y0); X = C.X[y0, x0:x1]; hx = abs(h)*U*PL.fondu(nom, X)*(1+(0 if mat == 'taille' else .2)*(PL.bruit(X[None, :], X[None, :]*0+n, .9, 62)[0]-.5)); hx = np.broadcast_to(hx, (x1-x0,)).copy()
+        v = Vue(s.gx+x0, s.gy+y0, x1-x0, y1-y0); X = C.X[y0, x0:x1]
+        if mat in ('roche', 'terre'):      # la falaise acceptée (`rives.py`)
+            import rives as RI; L = round(abs(h)*U/8)*8; e_ = (C.lac | C.riv | C.filet & ~C.mare)[f]; H_ = haut & ~e_; d_ = colonne(haut & e_); ch = (d_ > 0) & (d_ <= L) & ~haut & e_; ch &= cale(ch, 0, 9) | cale(ch, 0, -9); s.chutes_[f] |= ch      # l'eau qui passe le bord : une cascade, aussi haute que la falaise
+            F = RI.bord(s, f, v, H_ | C.mont[f] & haut, bas | (e_ & ~haut), L, trou[f] | ch | C.quai[f] | C.mont[f] & ~haut | s.tab[f], clair=n > 0 and h > 0); s.face[f] |= F; continue
+        hx = abs(h)*U*PL.fondu(nom, X)*(1+(0 if mat == 'taille' else .2)*(PL.bruit(X[None, :], X[None, :]*0+n, .9, 62)[0]-.5)); hx = np.broadcast_to(hx, (x1-x0,)).copy()
         for q in s.pas_ici():
             a, _, b, _, k = q['rect']; i = np.arange(x0, x1); w = np.clip(1-np.maximum(np.maximum(a-i, i-b), 0)/90, 0, 1); hx = hx*(1-w)+w*q['h']*U*(nom in q['sur'])+w*hx*(nom not in q['sur'])
         if hx.max() < 7: continue
@@ -49,7 +53,7 @@ def parois(s):
         cote = np.where(front, 0, np.where(est & ~cale(haut, 0, -9), 1, -1)); s.face[f] |= F
         (taille_ if mat == 'taille' else roche_)(s, v, f, F, D, haut & ~trou[f], bas, hx, cote, mat, nom, col)
         base = F & ~cale(F, -1, 0) & front; ys, xs = np.nonzero(base); s.pieds += [(x+x0, y+y0, mat, (D[y, x])) for y, x in zip(ys[::1], xs[::1]) if (x+v.gx) % 23 == 0]
-    cascades(s)
+    import rives as RI; RI.berges(s, trou); cascades(s)
 def met(s, f, m, P, t): s.im[f][m, :3] = arr(P)[np.clip(t, 0, len(P)-1).astype(int)][m]
 def roche_(s, v, f, F, D, haut, bas, hx, cote, mat, nom, col):
     """la face : de grandes masses fendues, dans chacune des blocs, sur chaque bloc un plan au jour, un plan à l'ombre ; des éclats, des lits, la mousse qui descend du bord"""
@@ -233,6 +237,7 @@ def flanc(s, q, mat, P):
     x0, y0, x1, y1, k = q['rect']; H = q['h']*U; a, b = max(0, int(x0)), min(s.w, int(x1)); c, d = max(0, int(y1)-1), min(s.h, int(y1+H)+2)
     if b <= a or d <= c: return
     f = np.s_[c:d, a:b]; X = np.arange(a, b)[None, :]; Y = np.arange(c, d)[:, None]-y1; u = (X-x0)/(x1-x0); u = u if k == 'e' else 1-u; L = H*np.clip(1-u, 0, 1); F = np.broadcast_to((Y >= 0) & (Y < L), (d-c, b-a)).copy(); from masse import rangs_; z = np.broadcast_to(np.ceil(H)-Y, F.shape)      # des rangs à plat, comme tous les murs : seul le pied monte avec le sol (jamais des pierres penchées)
+    F &= ~s.C.riv[f] & (s.C.niv[f] < max(q['de'], q['a']))      # contre un rocher, on ne le voit pas
     if not F.any(): return
     ton = dallage(F, rangs_(np.broadcast_to(X+s.gx+3000., F.shape), np.broadcast_to(z+0., F.shape), 11, 21, 9), np.full(F.shape, 1.7), (.2, .88)); met(s, f, F, P, ton); o = F & (Y < 3); s.im[f][np.broadcast_to(o, F.shape), :3] = 0; o = F & (Y >= 3) & (Y < 7); s.im[f][o, :3] = (s.im[f][o, :3]*.62).astype(np.uint8); s.face[f] |= F; contour(s, f, F, np.zeros_like(F))
 # ─── les cascades ───

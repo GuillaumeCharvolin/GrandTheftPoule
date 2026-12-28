@@ -18,6 +18,7 @@ Toujours commencer par la colonne de gauche.
 | **Regarder ses pixels** (`art/patrons/rendus/`), en tirer la règle, dessiner à la bonne taille | **Coller son dessin tel quel** (son escalier : marches trop grandes) ; suivre l'ancienne carte comme un calque |
 | **La page de revue** : un dessin à la fois, il touche l'endroit ; zoom entier | **Un zoom ×1,2** : il a vu des traits doublés qui n'existaient pas |
 | **Se relire à la loupe et par la machine avant** (ci-dessous) | **Montrer sans avoir agrandi** : un contour ouvert, une herse coupée, un blason de travers sont partis comme ça |
+| **Un bord en trois directions** : de face, de côté, la diagonale des portes (2 pour 1) ; la roche seulement de face ; **de profil, une grosse ombre à gauche** et rien d'autre (28/12) | **De la roche calculée le long d'une rive courbe** (« ça fait slop ») ; **une bande de roche sur le profil** (« juste bizarre ») ; des roseaux au bord d'une falaise (soit l'eau est au niveau du sol, soit elle est en contrebas) |
 | **Comparer pixel par pixel avant/après** quand on touche à un outil commun | **Changer une règle sans revoir le reste** : une correction en a cassé d'autres (rochers, créneaux) |
 
 ## 2. Ses critiques

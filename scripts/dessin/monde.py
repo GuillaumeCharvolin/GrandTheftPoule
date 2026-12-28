@@ -12,11 +12,11 @@ from arbres import gam, N
 import volumes as V, rochers as R_, sols as SO, arbres as A, cueillette as CU
 from facades import MOELLON, TAILLE, LAUZE
 from masse import dallage, rangs_, lisse
-import pave as PV, falaises as FA, copies as K_
+import pave as PV, falaises as FA, copies as K_, rives as RI
 sys.argv = _v
 U = 160
 # À la vraie taille, une paroi est deux fois moins haute que sur le plan (qui la grossit pour qu'on la lise). Les routes ont la largeur du plan : un marchand et deux gardes de front sur un chemin, deux convois qui se croisent sur une route (l'utilisateur, 27/12).
-PL.ETAGES = [(a, b, c*.5, d, e, f) for a, b, c, d, e, f in PL.ETAGES]; PL.passages()
+PL.passages()
 LIE = {}      # (le rang de la route, son bout) : elle arrive sur une autre, son bout est coupé droit
 def relie():
     """un bout de route qui touche le bord d'une autre s'avance jusqu'à son milieu"""
@@ -67,12 +67,12 @@ class Coin(Lieu):
         S[passe(PL.bruit(C.X, C.Y, 2.6, 92), .8, .1)] = c['prairie']; bois = np.max([C.doux(p, r=1.1) for _, _, p in PL.FORETS], 0); S[passe(bois, .46, .3)] = c['bois']; S[passe(C.doux(PL.FORETS[3][2], r=.9), .6, .3)] = c['noire']
         S[passe(C.doux(PL.MARAIS, r=.7), .5, .3)] = c['marais']; haut = passe(C.doux(PL.MONT, r=.8), .42, .3); pres = passe(C.doux(*PL.PRES, *PL.VALLONS, PL.PATURE, PL.VILLE, r=.5), .5, .3); S[haut] = c['mont']; S[haut & pres] = c['alpage']; S[passe(C.doux(PL.VILLE, r=.8), .8, .25)] = c['prairie']
         S[passe(C.doux(PL.CARRIERE, r=.3), .5, .2)] = c['poussiere']; S[C.net(*PL.CHAMPS)[s.peu]] = c['champ']
-        mer = ~C.terre[s.nat]; loin = np.array(Image.fromarray((C.terre*255).astype(np.uint8)).resize((s.w//8, s.h//8)).filter(ImageFilter.GaussianBlur(.3*U/8)).resize((s.w, s.h), Image.BILINEAR))/255.; bord = (loin+.05*n < .9) & (C.niv < 1) & ~C.net(PL.ILOT) & ~passe(C.doux(next(q[5] for q in PL.ETAGES if q[0] == 'la tête du pont'), r=.4), .5, .3); S[bord | passe(C.doux(*[p for _, p in PL.PLAGES], r=.4), .5, .25)] = c['sable']
+        mer = ~C.terre[s.nat]; dur_ = C.net(PL.ILOT, *[q[5] for q in PL.ETAGES if q[4] and q[2] > 0]); dur_ = PL.elargi(dur_, 8); mer = np.where(dur_, ~C.terre, mer); loin = np.array(Image.fromarray((C.terre*255).astype(np.uint8)).resize((s.w//8, s.h//8)).filter(ImageFilter.GaussianBlur(.3*U/8)).resize((s.w, s.h), Image.BILINEAR))/255.; bord = (loin+.05*n < .9) & (C.niv < 1) & ~C.net(PL.ILOT) & ~passe(C.doux(*[q[5] for q in PL.ETAGES if q[4] and q[2] > 0], r=.4), .5, .3); S[bord | passe(C.doux(*[p for _, p in PL.PLAGES], r=.4), .5, .25) & (C.niv < 1)] = c['sable']
         s.perd = s.effile(); S[C.route[1][s.nat] & ~s.perd] = c['chemin']; S[C.route[2] | C.route[3]] = c['route']; X_, Y_ = np.meshgrid(np.arange(s.w), np.arange(s.h)); s.dalles = np.zeros((s.h, s.w), bool); s.cours = s.dalles.copy(); R_a = 70
         for _, a, b, e, d in PL.PLACES:
             (x0, y0), (x1, y1) = s.P(a, b), s.P(e, d); dx, dy = np.minimum(X_-x0, x1-X_), np.minimum(Y_-y0, y1-Y_); rr = min(R_a, (x1-x0)/2-1, (y1-y0)/2-1); f = np.minimum(np.minimum(dx, dy), np.where((dx < rr) & (dy < rr), rr-np.hypot(rr-dx, rr-dy), 1e3)); s.dalles |= f > 0; s.cours |= f > -30
         s.dalles |= s.abord & ~(C.lac|C.riv); q_ = PL.elargi(s.dalles, 34); s.dalles |= ~PL.elargi(~q_, 34) & (C.route[2]|C.route[3]) & ~(C.lac|C.riv); S[s.dalles] = c['route']
-        big = np.array(Image.fromarray(((C.lac|C.riv)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(15))) > 127; eau = (big|C.filet)[s.nat]; S[eau] = c['eau']; S[(C.filet & PL.elargi(C.route[1], 3))[s.nat]] = c['gue']; S[mer] = c['mer']; S[C.mole] = c['pave']; s.S = S; s.im = np.array(SO.habille(S, s.gx, s.gy)); s.eau = np.isin(S, (c['eau'], c['mer'], c['gue']))
+        big = np.array(Image.fromarray(((C.lac|C.riv)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(15))) > 127; eau = big[s.nat] & False | C.lac | C.riv | (C.filet | C.riv & PL.elargi(C.mare, 16))[s.nat]; S[eau] = c['eau']; S[(C.filet & PL.elargi(C.route[1], 3))[s.nat]] = c['gue']; S[mer | C.riv & (loin < .97) & (loin+.22*n < .82)] = c['mer']; S[C.mole] = c['pave']; s.S = S; s.im = np.array(SO.habille(S, s.gx, s.gy)); s.eau = np.isin(S, (c['eau'], c['mer'], c['gue']))
         peu_ = s.eau & PL.elargi(~s.eau, 13) & (t(SO.cel(43, 12, .5)) > -.35) & (PL.glisse(s.eau, 5)); clair_ = np.array([88, 176, 196]); s.im[peu_, :3] = (s.im[peu_, :3]*.72+clair_*.28).astype(np.uint8); s.vert = np.isin(S, [c[k] for k in ('herbe', 'prairie', 'bois', 'noire', 'marais', 'alpage', 'mont')]); s.routes(); FA.parois(s); [FA.monte(s, q) for q in sorted(s.pas_ici(), key=lambda q: q['rect'][3])]; im = Image.fromarray(s.im).copy(); [touffe(im, *q) for q in getattr(s, 'touffes', [])]; [herbe(im, x, y, g, SO.CODE['herbe']) for x, y, g in getattr(s, 'brins', [])]; s.im = np.array(im); s.epure()
     def effile(s):
         """le bout libre d'un sentier (il n'arrive ni sur une route, ni chez quelqu'un) s'amincit et se perd"""
@@ -207,7 +207,11 @@ class Coin(Lieu):
         for x, y, mat, H_ in s.pieds:      # au pied d'une paroi : ce qui en est tombé
             h_ = PV.tire((x+s.gx)//23, 5); y += 9
             if mat != 'taille' and h_ < .13 and at(ok, x, y+10) and at(ok, x-20, y+10) and at(ok, x+20, y+10) and H_ > 26: l = (36, 46, 58, 70)[int(h_*30.7)]; q = amas(l, int(l*.36), int(h_*9999) % 9, 'sable' if mat == 'sable' else 'roche', 0 if mat == 'sable' else .08); s.image(q[0], round(x), round(y), *q[1:])
-        s.pied_roc = np.zeros((h, w), bool); s.masse_roche(face, dur); s.noeuds(); roche = PL.elargi(C.mont, 8); trou = PL.bruit(C.X, C.Y, 2.1, 51); pont = PL.elargi(s.tab, 66)
+        s.pied_roc = np.zeros((h, w), bool); [s.rocher_(amas(l, int(l*.55), l % 9, 'roche', .2), *s.P(x, y), l) for x, y, l in PL.EBOULIS if -200 < s.P(x, y)[0] < w+200 and -200 < s.P(x, y)[1] < h+200]
+        for x, y, sens, H_ in getattr(s, 'flancs', []):      # au pied d'un profil, de loin en loin, quelques rochers tombés
+            h_ = PV.tire((x+s.gx)//29+(y+s.gy)//131*7, 5); l = (40, 52, 64)[int(h_*40) % 3]; x += sens*(l//2-6)
+            if H_ > 40 and h_ < .34 and all(at(ok, x+a, y+b) for a in (-l//2-(4 if sens < 0 else -8), 0, l//2+(4 if sens > 0 else -8)) for b in (-l//2, -8, 10)): s.rocher_(amas(l, int(l*.5), int(h_*9999) % 9, 'roche', .2), x, y, l)
+        s.masse_roche(face, dur); s.noeuds(); roche = PL.elargi(C.mont, 8); trou = PL.bruit(C.X, C.Y, 2.1, 51); pont = PL.elargi(s.tab, 66)
         L = {'nord': ('2A', '2B', '2C', '2A', '2E', '2D', '2A', '1a', '2B', '2C', '1d', '4A'), 'bois': ('1a', '1d', '1a', '1e', '1C', '2A', '1d'), 'chenes': ('1a', '1d', '1e', '1a', '1B', '1C'), 'noire': ('8A', '8B', '8A', '8E', '8C', '8D', '8B', '2B'), 'pre': ('1C', '1a', '6C', '2E'), 'alpe': ('2E', '2B', '3F', '2C')}
         def met(code, x, y): s.arbres_.append((x, y)); s.image(arbre_(code), round(x), round(y), A.CX, A.SOL)
         for r, x, y in s.semis(74, 5):      # la forêt : pleine au milieu, puis de plus en plus claire, et des arbres seuls tout autour
@@ -235,7 +239,7 @@ class Coin(Lieu):
                 elif u < .315: s.fleurs(X, Y, r.randint(3, 6), g, r.choice((('coquelicot', 'bleuet'), ('bleuet',), ('coquelicot',))))
                 elif u < .33: s.mets(Y, lambda I, X=X, Y=Y, g=g: poser(I, *amas((22, 28, 36)[g % 3], (8, 10, 13)[g % 3], g % 7), X, Y))
                 elif u < .345 and not at(dur, x, y): s.bat('buisson', X, Y, 1, 'hors', 2 if haut_(s, x, y) else 0)
-        rive = PL.elargi(s.eau, 12) & ~s.eau & ~PL.elargi(C.toutes|s.tab|C.quai|s.cours, 14) & ~face & (s.S != SO.CODE['sable']) & ~PL.elargi(s.chutes_, 34)
+        rive = PL.elargi(s.eau, 12) & ~s.eau & ~PL.elargi(C.toutes|s.tab|C.quai|s.cours, 14) & ~PL.elargi(s.face, 40) & RI.au_niveau(s) & (s.S != SO.CODE['sable']) & ~PL.elargi(s.chutes_, 34)
         for r, x, y in s.semis(30, 8):      # les roseaux, par bouquets
             if at(rive, x, y) and PL.bruit(np.array([C.X[int(y), int(x)]]), np.array([C.Y[int(y), int(x)]]), .8, 77)[0] > .56: s.mets(y, lambda I, X=round(x), Y=round(y), g=r.randint(0, 99): roseau(I, X, Y, g))
         ec = [(s.C.ronce, 34, 1), (s.C.haie, 30, 0)]      # les ronces et les haies
@@ -329,7 +333,13 @@ class Coin(Lieu):
             s.fonce(PL.glisse(PL.glisse(C, 5).T, -9).T & ~C & s.eau, .68); o = PL.elargi(C, 2) & ~PL.elargi(C, 1) & s.eau; o[:max(0, Y-BA.L//2+12)] = False; s.im[o, :3] = EAU7[4][:3]; s.image(im, X, Y, ox, oy); a, b, z = X+ax, Y+ay, 0
             if P: p = min(P, key=lambda q: math.dist(q, (a, b))); math.dist(p, (a, b)) < 90 and s.mets(max(p[1], Y)+70, lambda I, a=a, b=b, z=z, p=p: amarre_(I, (a, b-z), (p[0], p[1]-15)))
     def rend(s):
-        im = Image.fromarray(s.im).copy(); [f(im) for _, _, f in sorted(s.L, key=lambda q: q[:2])]; x0, y0, x1, y1 = s.cadre; a, b = s.P(x0, y0); return im.crop((round(a), round(b), round(a)+round((x1-x0)*U), round(b)+round((y1-y0)*U)))
+        im = Image.fromarray(s.im).copy(); deja = getattr(s, 'omb_', np.zeros((s.h, s.w), bool)).copy()
+        for y, _, f in sorted(s.L, key=lambda q: q[:2]):
+            if y > -900: f(im); continue
+            a = np.array(im); f(im); b = np.array(im); neuf = (a != b).any(-1)      # au sol : l'ombre d'une falaise, d'un mur, d'un pont ; deux ombres ne s'additionnent pas
+            if y in (-999, -9e5): b[deja & neuf] = a[deja & neuf]; im.paste(Image.fromarray(b)); deja |= neuf
+            else: deja &= ~neuf      # le bois du pont est au jour
+        x0, y0, x1, y1 = s.cadre; a, b = s.P(x0, y0); return im.crop((round(a), round(b), round(a)+round((x1-x0)*U), round(b)+round((y1-y0)*U)))
 MEMO = {}
 def arbre_(code):
     """les chênes ordinaires ('1a', '1d', '1e') : les mêmes que ceux qu'on coupe, sans l'entaille qui dit « à couper »"""

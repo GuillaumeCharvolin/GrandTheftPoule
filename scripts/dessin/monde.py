@@ -12,7 +12,7 @@ from arbres import gam, N
 import volumes as V, rochers as R_, sols as SO, arbres as A, cueillette as CU
 from facades import MOELLON, TAILLE, LAUZE
 from masse import dallage, rangs_, lisse
-import pave as PV, falaises as FA, copies as K_, rives as RI, lac as LC, arbre_roche as AR, antre as AN, carriere as CR, marecage as MG, marais as MA, cachettes as CH, seve as SV, ponceaux as PC, bourg as BG, guet as GU, ecueils as EC, champs as CP, moulin_pont as MP
+import place as PC_, pave as PV, falaises as FA, copies as K_, rives as RI, lac as LC, arbre_roche as AR, antre as AN, carriere as CR, marecage as MG, marais as MA, cachettes as CH, seve as SV, ponceaux as PC, bourg as BG, guet as GU, ecueils as EC, champs as CP, moulin_pont as MP
 sys.argv = _v
 U = 160
 # À la vraie taille, une paroi est deux fois moins haute que sur le plan (qui la grossit pour qu'on la lise). Les routes ont la largeur du plan : un marchand et deux gardes de front sur un chemin, deux convois qui se croisent sur une route (l'utilisateur, 27/12).
@@ -78,9 +78,10 @@ class Coin(Lieu):
             if q == 'antre' and C.x0-4 < X0 < C.x1+4 and C.y0-4 < Y0 < C.y1+4: r_ = 2.3 if (X0, Y0) == PL.ENERVE else 1.; S[(np.isin(S, [c['herbe'], c['prairie'], c['bois']])) & passe(np.clip(1.25-np.hypot((C.X-X0)/r_, (C.Y-Y0-.25*r_)/(r_*.78))*.75, 0, 1), .5, .34)] = c['mont']
         S[passe(C.doux(PL.CARRIERE, r=.3), .5, .2)] = c['poussiere']; 
         mer = ~C.terre[s.nat]; dur_ = C.net(PL.ILOT, *[q[5] for q in PL.ETAGES if q[4] and q[2] > 0]); dur_ = PL.elargi(dur_ | C.net(PL.COIN_HAUT, lis=False), 8); mer = np.where(dur_, ~C.terre, mer); loin = np.array(Image.fromarray((C.terre*255).astype(np.uint8)).resize((s.w//8, s.h//8)).filter(ImageFilter.GaussianBlur(.3*U/8)).resize((s.w, s.h), Image.BILINEAR))/255.; bord = (loin+.05*n < .9) & (C.niv < 1) & ~C.net(PL.ILOT) & ~passe(C.doux(*[q[5] for q in PL.ETAGES if q[4] and q[2] > 0], r=.4), .5, .3); S[bord | passe(C.doux(*[p for _, p in PL.PLAGES], r=.4), .5, .25) & (C.niv < 1)] = c['sable']
-        s.poudre = C.net(PL.CARRIERE); s.perd = s.effile(); ch_, rt_ = C.route[1][s.nat] & ~s.perd, C.route[2] | C.route[3]; ch_ |= ~PL.elargi(~PL.elargi(ch_ | rt_, 4), 4) & PL.elargi(ch_, 6) & ~rt_ & ~C.riv & ~C.lac; S[ch_] = c['chemin']; S[rt_] = c['route']; X_, Y_ = np.meshgrid(np.arange(s.w), np.arange(s.h)); s.dalles = np.zeros((s.h, s.w), bool); s.cours = s.dalles.copy(); R_a = 70
-        for _, a, b, e, d in PL.PLACES:
-            (x0, y0), (x1, y1) = s.P(a, b), s.P(e, d); dx, dy = np.minimum(X_-x0, x1-X_), np.minimum(Y_-y0, y1-Y_); rr = min(R_a, (x1-x0)/2-1, (y1-y0)/2-1); f = np.minimum(np.minimum(dx, dy), np.where((dx < rr) & (dy < rr), rr-np.hypot(rr-dx, rr-dy), 1e3)); s.dalles |= f > 0; s.cours |= f > -30
+        s.poudre = C.net(PL.CARRIERE); s.perd = s.effile(); ch_, rt_ = C.route[1][s.nat] & ~s.perd, C.route[2] | C.route[3]; ch_ |= ~PL.elargi(~PL.elargi(ch_ | rt_, 4), 4) & PL.elargi(ch_, 6) & ~rt_ & ~C.riv & ~C.lac; S[ch_] = c['chemin']; S[rt_] = c['route']; X_, Y_ = np.meshgrid(np.arange(s.w), np.arange(s.h)); s.dalles = np.zeros((s.h, s.w), bool); s.cours = s.dalles.copy(); s.belles = []
+        for nom_, a, b, e, d in PL.PLACES:
+            (x0, y0), (x1, y1) = s.P(a, b), s.P(e, d); dx, dy = np.minimum(X_-x0, x1-X_), np.minimum(Y_-y0, y1-Y_); rr = min(PC_.RAYON if nom_ in PL.COEURS else 70, (x1-x0)/2-1, (y1-y0)/2-1); f = np.minimum(np.minimum(dx, dy), np.where((dx < rr) & (dy < rr), rr-np.hypot(rr-dx, rr-dy), 1e3)); s.dalles |= f > 0; s.cours |= f > -30
+            if nom_ in PL.COEURS and (f > 0).any(): X0, Y0, ou_ = PL.COEURS[nom_][:3]; s.belles.append((f > 0, *s.P(X0, Y0), ou_, (x0, y0, x1, y1)))
         s.dalles |= s.abord & ~(C.lac|C.riv); q_ = PL.elargi(s.dalles, 34); s.dalles |= ~PL.elargi(~q_, 34) & (C.route[2]|C.route[3]) & ~(C.lac|C.riv); S[s.dalles] = c['route']; S[s.coins(s.dalles)] = c['route']
         big = np.array(Image.fromarray(((C.lac|C.riv)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(15))) > 127; eau = big[s.nat] & False | C.lac | C.riv | (C.filet | C.riv & PL.elargi(C.mare, 16))[s.nat] & ~(C.filet & (C.route[2]|C.route[3])); eau &= ~(PL.elargi(C.filet, 9) & (C.route[2]|C.route[3]) & ~C.riv & ~C.lac); eau |= ~PL.elargi(~PL.elargi(eau, 12), 12) & PL.elargi(C.filet, 34) & PL.elargi(C.riv, 34) & C.terre & ~(C.route[2]|C.route[3]); S[eau] = c['eau']; S[(C.filet & PL.elargi(C.route[1], 3))[s.nat]] = c['gue']; S[mer | C.riv & (loin < .97) & (loin+.22*n < .82)] = c['mer']; s.mole_ = (C.mole & (s.seuil_ < 0)) | PL.elargi(C.mole & ~C.cote, 26) & (S == c['sable']) & ~PL.elargi(C.cote, 24) & ~C.net(PL.COIN_HAUT, lis=False); S[s.mole_] = c['pave']; [C.route[q].__iand__(~s.mole_) for q in (1, 2, 3)]; s.S = S; s.im = np.array(SO.habille(S, s.gx, s.gy)); s.eau = np.isin(S, (c['eau'], c['mer'], c['gue']))
         LC.hauts_fonds(s); MG.eau(s); peu_ = s.eau & PL.elargi(~s.eau, 13) & (t(SO.cel(43, 12, .5)) > -.35) & (PL.glisse(s.eau, 5)); clair_ = np.array([88, 176, 196]); s.im[peu_, :3] = (s.im[peu_, :3]*.72+clair_*.28).astype(np.uint8); s.vert = np.isin(S, [c[k] for k in ('herbe', 'prairie', 'bois', 'noire', 'marais', 'alpage', 'mont')]); s.routes(); PC.faire(s); CP.sol(s); FA.parois(s); [FA.monte(s, q) for q in sorted(s.pas_ici(), key=lambda q: q['rect'][3])]; im = Image.fromarray(s.im).copy(); [touffe(im, *q) for q in getattr(s, 'touffes', [])]; [herbe(im, x, y, g, SO.CODE['herbe']) for x, y, g in getattr(s, 'brins', [])]; s.im = np.array(im); s.epure()
@@ -142,7 +143,7 @@ class Coin(Lieu):
         pav = C.route[3] | s.dalles
         if (pav & dur).any() and (C.route[2] & dur & ~pav).any(): m_ = np.where(C.route[2] & ~pav, np.clip(.95-PV.ecart(~pav, 64)/62, 0, 1), 0); mele = m_ if mele is None else np.maximum(mele, m_)      # la même règle partout où une grande route (ou les dalles d'une place) rencontre un chemin
         if mele is not None: Y, X = np.mgrid[:s.h, :s.w]; z = dur & (mele > 0) & (digue | ~np.isin(s.S, [SO.CODE['route'], SO.CODE['chemin']])); s.im[z, :3] = np.array(SO.matiere('route'))[..., :3][(Y+s.gy) % 256, (X+s.gx) % 256][z]      # dessous, la terre du chemin : pas un brin d'herbe entre deux pavés
-        PV.pierres(s, dur, (C.route[3] | digue & (s.seuil_ < -.7) if digue.any() else C.route[3]) & dur & ~s.dalles, s.dalles & dur, bouche, loin, mele); s.touffes = [q for q in getattr(s, 'touffes', []) if not (sent | (dur & (mele > 0) if mele is not None else False))[min(s.h-1, q[1]), min(s.w-1, q[0])]]; s.dur = dur
+        PV.pierres(s, dur, (C.route[3] | digue & (s.seuil_ < -.7) if digue.any() else C.route[3]) & dur & ~s.dalles, s.dalles & dur, bouche, loin, mele); [PC_.pose(s.im, m & ~s.eau, a, b, o, r) for m, a, b, o, r in s.belles]; s.touffes = [q for q in getattr(s, 'touffes', []) if not (sent | (dur & (mele > 0) if mele is not None else False))[min(s.h-1, q[1]), min(s.w-1, q[0])]]; s.dur = dur
     def sentier(s, T, W_, E, croise, M):
         """la terre battue, usée par les pas : deux ornières, quelques pierres prises dans le sol, l'herbe au milieu"""
         t = s.tuile; a = np.abs(W_+t(SO.bru(9, 60))*5); C4 = SO.T4['chemin']; m = M & ~croise; f = t(SO.bru(35, 60))
@@ -319,6 +320,9 @@ class Coin(Lieu):
     def choses(s):
         """ce qui se tient sur les places et sur les plages (`dehors.py`) : les puits, les étals, les réverbères, les épaves ; rien ne pousse dessous"""
         import dehors as DH
+        for nom, q in PL.COEURS.items():      # une place dessinée a ses étals et ses meubles à elle
+            x, y = map(round, s.P(*q[:2]))
+            if -520 < x < s.w+520 and -560 < y < s.h+620: [s.mets(y+p, lambda I, f=f, x=x, y=y: f(I, x, y)) for p, f in PC_.garnie(nom)]
         for sorte, X, Y in PL.OBJETS:
             if sorte not in ('puits', 'etal', 'reverbere', 'epave') or X > 99 and 57 < Y < 66: continue      # la place forte des plaines se dessine à part
             x, y = map(round, s.P(X, Y))

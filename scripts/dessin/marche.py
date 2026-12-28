@@ -11,12 +11,23 @@ from meubles import gam, pave, tour
 LIVRE = ('.kkkkk.kkkkk.', 'kDDDDDkDDDDDk', 'kDBBBDkDBBBDk', 'kDDDDDkDDDDDk', 'kDBBDDkDBBBDk', 'kCDDDDkDDDDCk', '.kkkkkkkkkkk.')
 PLUME = ('.......kk', '.....kkWk', '....kWWk.', '...kWDk..', '.kkkWk...', 'kEEEEEk..', 'kABBBAk..', 'kAABAAk..', '.kkkkk...')
 OUTILS = lambda: (T_('CDE', FER, 3), T_('BCD', gam('a08a60 d8c89c f6ecd0')), dict(A=(28, 32, 52), B=(52, 60, 92), E=(120, 132, 168), W=(244, 238, 220), D=(196, 184, 158)))
+L34 = {1: (62, (31,)), 2: (94, (24, 70)), 3: (132, (22, 66, 110))}      # de trois quarts : la longueur du comptoir, et chaque place
 @functools.lru_cache(None)
-def stand34(pays='plaines', sens=1, part='tout', etat='ouvert', postes=(1, 1, 1)):
-    """le même étal, de trois quarts (« peut être avec des étales de 3/4 ? ») : redessiné sur la pente nette de `porte34.py`, deux pixels de côté pour un vers le haut. sens = 1 : il regarde le sud-est ; -1 : le sud-ouest (la forme retournée, le jour refait). Pas de tête brodée : sur une pente, elle aurait l'air de travers.
+def tenture(l, h, pays, g=0):
+    """la toile tendue derrière les marchands : du lin clair pendu à sa perche, de grands plis inégaux qui s'ouvrent vers le bas, une bande tissée aux couleurs du camp. Des plis serrés et réguliers faisaient une tôle ondulée"""
+    T, A_ = PAYS[pays]['tissu'], PAYS[pays]['accent']; r = random.Random(7+g); y, x = np.mgrid[:h, :l].astype(float); v = y/h; c, q = [], -r.randint(2, 9)
+    while q < l+20: e = r.choice((13, 17, 15, 21, 18)); c.append((q, e)); q += e
+    k = np.full((h, l), 2); o = np.zeros((h, l, 3))
+    for i, (q, e) in enumerate(c):      # un pli : son ventre au jour, à droite ; son creux à gauche, qui naît et meurt à sa hauteur à lui
+        q_ = q+2.6*np.sin(v*2.4+i*2.1)+(v-.5)*((i*5 % 7)-3); d = x-q_; f = (d >= 0) & (d < e); w = e*(.3+.14*np.sin(v*3.4+i*1.3)); k[f & (d > e*.5-w*.5) & (d < e*.5+w)] = 3; k[f & (d > e*.55) & (d < e*.55+w*.45) & (v > .1+.08*(i % 4)) & (v < .55+.1*(i % 4))] = 4
+        a0, a1 = .04+.1*(i*3 % 4), 1.05-.12*(i*2 % 3); g_ = np.clip(np.minimum(v-a0, a1-v)*7, 0, 1); k[f & (d < g_*(2.2+2*v))] = 1
+    o[:] = rgb(LIN)[k]; y1 = h-11 if g else 23; b = (y >= y1) & (y < y1+4); o[b] = rgb(T)[np.clip(k, 1, 3)][b]; b = (y == y1-1) | (y == y1+4); o[b] = rgb(A_)[np.clip(k-1, 1, 2)][b]; return o
+@functools.lru_cache(None)
+def etal34(tier=3, pays='plaines', sens=1, etat='ouvert', postes=(1, 1, 1), part='tout'):
+    """le même étal, de trois quarts (« peut être avec des étales de 3/4 ? »), aux mêmes trois tiers : redessiné sur la pente nette de `porte34.py`, deux pixels de côté pour un vers le haut. sens = 1 : il regarde le sud-est ; -1 : le sud-ouest (la forme retournée, le jour refait). Pas de tête brodée : sur une pente, elle aurait l'air de travers ; ses fanions et ses coutures disent le camp.
     p : le long du comptoir ; b : vers le fond ; z : la hauteur. Le pied rendu est le coin du comptoir le plus près de nous. part : 'fond' (les poteaux derrière les marchands), 'devant', ou 'tout'"""
-    a = vide(210, 210); cx, y0 = (70 if sens > 0 else 139), 190; Y, X = grille(a); U = (X-cx)*sens; L, D, ZC, ZF, TT = 104, 33, 17, 73, 40; T, A_ = PAYS[pays]['tissu'], PAYS[pays]['accent']
-    kf, kb = (1.06, .74) if sens > 0 else (.9, 1.04)      # le jour vient de droite : sur le comptoir, ou sur le bout de l'étal
+    a = vide(250, 250); cx, y0 = (76 if sens > 0 else 173), 226; Y, X = grille(a); U = (X-cx)*sens; L, D, ZC, ZF, TT = L34[tier][0], 33, 20, 82, 40; places = L34[tier][1]; T, A_ = PAYS[pays]['tissu'], PAYS[pays]['accent']
+    kf, kb = (1.04, .82) if sens > 0 else (.97, 1.04)      # le jour vient de droite : sur le comptoir, ou sur le bout de l'étal
     def pose(m, c, trait=True):
         if trait: a[autour(m) & ~m] = (0, 0, 0, 255)
         a[m, :3] = np.clip(c[m], 0, 255); a[m, 3] = 255
@@ -26,10 +37,14 @@ def stand34(pays='plaines', sens=1, part='tout', etat='ouvert', postes=(1, 1, 1)
     def poteau(p, b, h, k=1.):
         """un poteau vu par l'angle : une face à l'ombre, une au jour"""
         u = U-(p-b); m = (np.abs(u) <= 3) & (Y <= y0-(p+b)//2+1-np.abs(u)//2) & (Y > y0-(p+b)//2-h); r = np.random.RandomState(p+b+7); fil = r.rand(13)[(Y//5+u) % 13] < .22; c = rgb(BOIS)[np.where(u*sens > 0, 3, 1)-(fil & (u*sens > 0))]*k; pose(m, c)
-    if part != 'devant': [poteau(p, D, ZF+16, .62) for p in (3, L-3)]
+        if tier > 2 and k == 1:      # deux cercles de fer
+            for z in (13, h-22): f = (np.abs(u) <= 4) & (np.abs(Y-(y0-(p+b)//2+1-np.abs(u)//2-z)) <= 1); pose(f, rgb(FER)[np.where(u*sens > 0, 4, 2)])
+    if part != 'devant':
+        if etat == 'ouvert': m, q, v = devant(4, L-4, 3, ZF+10, D); t = tenture(L-8, ZF+7, pays, 1); q = q-4 if sens > 0 else L-9-q; c = t[(ZF+9-v).clip(0, ZF+6), q.clip(0, L-9)]*(1 if sens > 0 else .95); c[v > ZF-14] *= .88; pose(m, c)      # la tenture du fond, la même que de face
+        [poteau(p, D, ZF+16, .84) for p in (3, L-3)]
     if part == 'fond': return fini(a, cx, y0)
-    if etat == 'ouvert':
-     sm, _, _ = dessus(0, L, 0, D, 0); a[sm & (a[..., 3] == 0)] = (0, 0, 0, 84); v_ = (U > -D) & (U < L) & (Y > y0-ZF+8+np.where(U < 0, U, -U//2)) & (Y < y0-np.abs(U)//2); a[v_ & (a[..., 3] == 0)] = (0, 0, 0, 84)      # tout ce qui est sous la toile est à l'ombre
+    if etat == 'ouvert' and part != 'devant':
+     sm, _, _ = dessus(0, L, 0, D, 0); a[sm & (a[..., 3] == 0)] = (0, 0, 0, 44)      # une ombre légère, au sol seulement
     # le comptoir : ses planches debout (chacune la sienne), son bout, son plateau
     r = random.Random(3); t = np.zeros((ZC, L, 3)); x = k = 0
     while x < L:
@@ -41,15 +56,17 @@ def stand34(pays='plaines', sens=1, part='tout', etat='ouvert', postes=(1, 1, 1)
     for z in (ZC,):
         m, q, b = dessus(-1, L+1, -2, 10, z+4); n, q1, v1 = devant(-1, L+1, z, z+4, -2); e, q2, v2 = bout(-2, 10, z, z+4, -1); tout = m | n | e; c = np.zeros(m.shape+(3,)); P = rgb(PLANCHE); fil = (q*7//5+b*31) % 23 < 5
         c[m] = P[np.where(b < 4, 3, 2)-(fil & (b % 3 == 1))][m]; c[m & (b == 4)] = P[0]; c[m & (b == -2)] = P[4]; c[n] = P[np.where(v1 >= z+3, 3, 1)][n]; c[e & ~n] = P[np.where(v2 >= z+3, 2, 1)][e & ~n]*(kb+.1); pose(tout, c)
-        for w_ in (8, L//2, L-10): f = m & (np.abs(q-w_) <= 1) & (b == 2); a[f, :3] = rgb(FER)[4]
-    for u in (35, 70):      # les deux montants : trois postes
-        m = (np.abs(U-u) <= 1) & (Y < y0-u//2-ZC-6) & (Y > y0-u//2-ZF+(5 if etat == 'ferme' else -2)); pose(m, rgb(BOIS)[np.where((U-u)*sens > 0, 3, np.where(U == u, 2, 1))])
+        for w_ in (8, L-10): f = m & (np.abs(q-w_) <= 1) & (b == 2); a[f, :3] = rgb(FER)[4]
+    def pied():      # le pied de pierre, un peu en avant du comptoir
+        C = np.array([q[:3] for q in BR.cinq(pays)[1]], float); m, q, v = devant(-3, L+8, 0, 7, -3); n, q1, v1 = bout(-3, 11, 0, 7, -2); e = dessus(-3, L+8, -3, 0, 7)[0] | dessus(L-2, L+8, -3, 11, 7)[0]; c = np.zeros(m.shape+(3,)); nb = np.floor((q+40)/19+.3*np.sin(np.floor((q+40)/19)*9)).astype(int)
+        c[m] = (C[np.where(v >= 6, 4, np.where(v < 2, 1, 2+(nb*7 % 3 == 0)))]*(1 if sens > 0 else .9))[m]; c[m & (np.roll(nb, sens, 1) != nb)] = C[0]*.6; tout = m | n | e; tout |= np.roll(tout, 1, 0) & np.roll(tout, -1, 0); e = tout & ~m & ~n; c[n & ~m] = (C[np.where(v1 >= 6, 3, np.where(v1 < 2, 1, 2))]*(.84 if sens > 0 else 1.04))[n & ~m]; c[e] = C[4]; pose(tout, c)
     if etat == 'ferme':      # une housse liée sur le comptoir ; l'armature ; la toile roulée sur la perche du faîte
         m, q, b = dessus(-1, L+1, -2, 10, ZC+5); n, q1, v1 = devant(-1, L+1, ZC-8, ZC+5, -2); e, q2, v2 = bout(-2, 10, ZC-7, ZC+5, -1); creux = np.round(1.5*np.sin(q1*.22)+.8*np.sin(q1*.6)); n &= v1 >= ZC-6+creux; c = np.zeros(m.shape+(3,)); R = rgb(T)
         c[m] = R[np.where(b < 0, 4, np.where(b > 7, 2, 3))][m]; c[n] = R[np.where((q1*3+v1) % 23 < 4, 0, 2 if sens > 0 else 1)][n]; c[n & (v1 < ZC-4+creux)] = rgb(A_)[2]; e &= ~n; c[e] = R[1 if sens > 0 else 2]; c[e & (v2 < ZC-5)] = rgb(A_)[2]; pose(m | n | e, c)
-        for w_ in (17, L//2, L-18): f = (m & (np.abs(q-w_) <= 1)) | (n & (np.abs(q1-w_) <= 1)); pose(f, rgb(CORDE)[np.where(Y % 3 == 0, 1, 3)])
+        for w_ in ((L//2,) if tier == 1 else (17, L//2, L-18)): f = (m & (np.abs(q-w_) <= 1)) | (n & (np.abs(q1-w_) <= 1)); pose(f, rgb(CORDE)[np.where(Y % 3 == 0, 1, 3)])
         for w_ in (3, L-3):      # les deux chevrons
             u0, u1 = w_-D, w_; yl = y0-(w_+D)//2-ZF-15+(U-u0)*((w_+D)//2+15-w_//2-1)/(u1-u0); f = (U >= u0) & (U <= u1) & (np.abs(Y-yl) <= 2); pose(f, rgb(BOIS)[np.where(Y-yl < -1, 3, np.where(Y-yl > 1, 1, 2))]*.86)
+        if tier > 1: pied()
         for w_ in (0, L): poteau(w_, 0, ZF+4)
         f, q1, v1 = devant(-5, L+5, ZF-5, ZF, -4); pose(f, rgb(BOIS)[np.where(v1 == ZF-1, 4, np.where(v1 == ZF-5, 1, 3))])
         for w_ in (0, L): f = (np.abs(U-w_) <= 4) & (np.abs(Y-(y0-ZF+4-w_//2)) <= 4); pose(f, rgb(CORDE)[np.where((Y+U) % 3 == 0, 1, 3)])
@@ -57,26 +74,43 @@ def stand34(pays='plaines', sens=1, part='tout', etat='ouvert', postes=(1, 1, 1)
         f = (U >= -TT+4) & (U < W-TT-4) & (d > -8) & (d <= 6); k = np.where(d < -5, 3, np.where(d < -2, 4, np.where(d < 2, 3, np.where(d < 5, 2, 1))))-(sens < 0)*(d > -2); T1 = (U+TT-4)//9 % 2 == 0; pose(f, np.where(T1[..., None], rgb(T)[k.clip(0, 4)], rgb(LAINE)[k.clip(0, 4)]))
         for w_ in (-TT+18, W//2-TT, W-TT-18): f = (np.abs(U-w_) <= 1) & (d > -9) & (d <= 7); pose(f, rgb(CORDE)[np.where(Y % 3 == 0, 1, 3)])
         sol(a, np.roll(dessus(0, L, 0, 14, 0)[0], (3, -7), (0, 1))); return fini(a, cx, y0)
-    # ce que chaque royaume pend à son comptoir : la même parure, ses points d'attache sur la pente
-    o = vide(150, 60); o[:] = (1, 2, 3, 255); [parure(o, 75+u, 50, pays) for u in ((-29, 29) if pays != 'montagnes' else (-30, 30))]
-    for u in range(L-4):
-        for j in range(60):
-            q = o[j, 75-L//2+2+u] if 0 <= 75-L//2+2+u < 150 else (0,)*4
-            if tuple(q[:3]) != (1, 2, 3): x_, y_ = cx+sens*(u+2), y0-(u+2)//2-50+j; a[y_, x_] = q
-    [lettres(a, cx+sens*u, y0-ZC-7-u//2, L, t) for u, L, t, q in zip((9, 53, 96), (BALANCE, LIVRE, PLUME), OUTILS(), postes) if q]
+    if tier > 1: pied()
+    # devant : une couture par place, et ce que le camp pend entre deux places. Une image plate mise de travers n'a pas de volume (R, 28/12) : le drap passe par-dessus le plateau et retombe, le rayon de miel est un coffret, la toison est une masse
+    entre_ = {1: (L//2-22, L//2+22), 2: (L//2,), 3: (44, 88)}[tier]; ombre_ = lambda m: a.__setitem__((o_ := np.roll(m, (2, -2), (0, 1)) & ~m & (a[..., 3] == 255), slice(0, 3)), (a[o_, :3]*.7).astype(int))
+    plein = lambda m: m | np.roll(m, 1, 0) & np.roll(m, -1, 0)
+    for u in places:
+        o = vide(60, 60); couture(o, 30, 40, pays, True); f0 = 40-19-6      # le même tissage que de face : 16 rangs, du bord du plateau au bas
+        if pays == 'hors':      # un coffret de chêne, vissé au comptoir : sa face, son dessus, son bout
+            W_ = rgb(gam('3a1c08 5c3210 7c4a1e a4682e c88c48')).astype(float); m, q, v = devant(u-14, u+15, 6, 24, -5); n, q1, v1 = bout(-5, -1, 6, 24, u-14); e, _, b = dessus(u-14, u+15, -5, -1, 24); ombre_(m | n | e); c = np.zeros(m.shape+(3,)); k = (q-u) if sens > 0 else (u-q); c[m] = (o[(f0+23-v).clip(0, 59), (30+k).clip(0, 59), :3]*(1 if sens > 0 else .96))[m]; c[n] = W_[1 if sens > 0 else 2]; z = plein(m | n | e); c[z & ~m & ~n] = W_[4]; d = np.abs(q-u); f = m & (d <= 12) & (v >= 8) & (v <= 22); c[m & ~f] = W_[3]; c[m & (v == 6)] = W_[1]; c[f] = W_[0]*1.15; pose(z, c)
+            Y_, X_ = grille(a); t = np.argwhere(m & (q == u) & (v == 15))[0]; P_ = [(6*i, 3*sens*i+6*j) for i in range(-3, 4) for j in range(-5, 6)]; ds = np.stack([(X_-t[1]-x)**2+(Y_-t[0]-y)**2*1.1 for x, y in P_]); n_ = ds.argmin(0)      # les alvéoles : un vrai nid d'abeilles dont les rangs suivent la pente ; chaque point va à son alvéole la plus proche
+            dx, dy = X_-t[1]-np.array(P_)[n_][..., 0], Y_-t[0]-np.array(P_)[n_][..., 1]; mur = (np.roll(n_, -1, 1) != n_) | (np.roll(n_, -1, 0) != n_); w_ = f & ~mur; vide_ = np.isin(n_, [P_.index((6*i, 3*sens*i+6*j)) for i, j in ((1, 0), (-2, -1))]); M_ = rgb(gam('4a2408 b86c18 e09c2c f8cc68')); k = np.where(vide_, 0, np.where((dy <= -2) | (dy <= -1) & (dx >= 1), 3, np.where((dy >= 2) | (dx <= -2) & (dy >= 1), 1, 2))); a[w_, :3] = M_[k][w_]
+            continue
+        m, q, v = devant(u-14, u+15, 0, 25, -3); bas = 9+np.round(1.3*np.sin((q-u)*.52+.6)).astype(int); m &= v >= bas; e, qe, b = dessus(u-14, u+15, -3, 6, 25); ombre_(m); c = np.zeros(m.shape+(3,)); k = (q-u) if sens > 0 else (u-q); R, G = rgb(T).astype(float), rgb(A_ if pays != 'plaines' else BLE).astype(float)
+        c[m] = o[(f0+24-v).clip(0, f0+15), (30+k).clip(16, 44), :3][m]; pl = np.sin((q-u)*.52+.6); c[m & (v < 16) & (pl > .75)] *= .84; c[m & (v == 24)] = R[4]      # il plie sur l'arête, il fait trois vagues en bas
+        z = plein(m | e); c[z & ~m] = R[3]; c[z & ~m & ~e] = R[4]; g = e & ~m & ((np.abs(qe-u) == 12) | (b == 4)); c[g] = G[-1]; h_ = m & (v < bas+2); c[h_] = G[np.where(v == bas, len(G)-3, len(G)-2)][h_]; pose(z, c)
+        for x, y in SIGNES[pays]: motif(a, cx+sens*(u+x+3), y0-(u+x)//2-10-(pays == 'montagnes')+y, pays)
+        if pays == 'montagnes': laine34(a, cx, y0, u, sens)
+    for u in entre_:
+        x, y = cx+sens*(u+3), y0-u//2+1      # le bas du comptoir, à cet endroit
+        if pays == 'plaines': o = vide(*a.shape[1::-1]); accroche(o, x, y-2, pays); z = o[..., 3] == 255; ombre_(z); a[z] = o[z]
+        elif pays == 'port': filet34(a, cx, y0, u, sens, devant)
+        elif pays == 'montagnes': toison34(a, cx, y0, u, sens)
+    [lettres(a, cx+sens*u, y0-ZC-6-(u+2)//2, (BALANCE, LIVRE, PLUME)[k], OUTILS()[k]) for u, k in zip(entre_, {1: (0, 2), 2: (0,), 3: (0, 1)}[tier])]
     for p in (0, L): poteau(p, 0, ZF+4)
-    q, qx, qy = CO.lanterne(); colle(a, q, cx+sens*(L-14)-qx, y0-(L-14)//2-52-qy)
+    q, qx, qy = CO.lanterne(); [colle(a, q, cx+sens*u-qx, y0-u//2-ZF+21-qy) for u in ((L-13,) if tier == 1 else (13, L-13))]
     # la toile : rayée du faîte au bord, un grand pan uni au milieu, un galon de chaque côté
     K = y0-ZF-Y; t_ = (K+4-U//2)/1.5; p = U+t_-4; W = L+8; c0 = 15; l = (W/2-c0)/6; h = p+4-W/2; f = np.abs(h); b = np.where(f <= c0, 0, 1+np.floor((f-c0)/l)).clip(0, 6).astype(int); u = np.where(b == 0, (h+c0)/(2*c0), np.where(h > 0, (f-c0)/l-(b-1), b-(f-c0)/l)); i_ = b*np.sign(h).astype(int)
-    m = (t_ >= 0) & (t_ <= TT) & (h >= -W/2) & (h < W/2); vv = 1-t_/TT; onde = .64+.09*np.sin(i_*2.3+1)+.1*(np.abs(u-.5)*2)**2; k = np.where(vv < .1, 4, np.where(vv < onde, 3, 2)); e = np.where(b == 0, .1, .22); k = np.where((u < e) & (vv > .1), k-1, k); k = np.where((u > 1-e*1.2) & (vv > .16) & (vv < onde-.1), 4, k); k = k-(sens < 0)*(vv > .1)*(k > 2)*(u < .5)
+    m = (t_ >= 0) & (t_ <= TT) & (h >= -W/2) & (h < W/2); vv = 1-t_/TT; onde = .8+.07*np.sin(i_*2.3+1)+.1*(np.abs(u-.5)*2)**2; k = np.where(vv < .1, 4, np.where(vv < onde, 3, 2)); e = np.where(b == 0, .07, .2); k = np.where((u < e) & (vv > .1), k-1, k); k = np.where((u > 1-e*1.2) & (vv > .16) & (vv < onde-.1), 4, k)
     T1 = b % 2 == 0; col = np.where(T1[..., None], rgb(T)[k.clip(0, len(T)-1)], rgb(LAINE)[k.clip(0, 4)]); g = (b == 0) & (f >= c0-2.6) & (f < c0-1.2); col[g] = rgb(A_)[3 if len(A_) > 3 else -1]
     # le bout de la toile, qui retombe sur le côté ; puis le feston, le long du comptoir
-    ye = y0-ZF+4+U; d = Y-ye; cote = (U >= -TT) & (U < 0) & (d > 0) & (d <= 8+((U//6) % 2)); a[autour(cote) & ~cote] = (0, 0, 0, 255); mets(a, cote, T, np.where(d > 6, 0, 1) if sens > 0 else np.where(d > 6, 1, 2), False); a[cote & (d >= 8), :3] = rgb(A_)[2]
+    ye = y0-ZF+4+U; d = Y-ye; cote = (U >= -TT) & (U < 0) & (d > 0) & (d <= 8+((U//6) % 2)); a[autour(cote) & ~cote] = (0, 0, 0, 255); mets(a, cote, T, np.where(d > 6, 1, 2), False); a[cote & (d >= 8), :3] = rgb(A_)[2]
     ph = U-4; h = ph+4-W/2; f = np.abs(h); bf = np.where(f <= c0, 0, 1+np.floor((f-c0)/l)).clip(0, 6).astype(int); uf = np.where(bf == 0, (h+c0)/(2*c0), np.where(h > 0, (f-c0)/l-(bf-1), bf-(f-c0)/l)); tr = np.abs(uf-.5)*np.where(bf == 0, 2*c0, l); d = Y-(y0-ZF-U//2+4); long = np.where(bf == 0, 15-np.floor(f*.55).astype(int), 9-np.where(tr > l/2-1.5, 3, np.where(tr > l/2-2.7, 1, 0)))
-    g = (U >= 0) & (U < W) & (d > 0) & (d <= long); F1 = bf % 2 == 0; k = 2 if sens > 0 else 1; a[autour(g) & ~g] = (0, 0, 0, 255); mets(a, g & F1, T, np.where(d == 1, k-1, k), False); mets(a, g & ~F1, LAINE, np.where(d == 1, 0, k-(sens < 0)*0), False); mets(a, g & (d >= long-1), A_, np.where(d == long, 2, 3), False)
+    g = (U >= 0) & (U < W) & (d > 0) & (d <= long); F1 = bf % 2 == 0; k = 2; a[autour(g) & ~g] = (0, 0, 0, 255); mets(a, g & F1, T, np.where(d == 1, k-1, k), False); mets(a, g & ~F1, LAINE, np.where(d == 1, 0, k-(sens < 0)*0), False); mets(a, g & (d >= long-1), A_, np.where(d == long, 2, 3), False)
     i2 = bf*np.sign(h).astype(int); a[g & (np.roll(i2, sens, 1) != i2) & (d > 1), :3] = 0; a[autour(m) & ~m & ~g & ~cote] = (0, 0, 0, 255); pose(m, col, False)
     # la perche du faîte
     d = Y-(y0-ZF+4-U//2-np.ceil(1.5*TT)); n = (U >= -TT-3) & (U < W-TT+3) & (d > -4) & (d <= 0); c = rgb(BOIS)[np.where(d == -3, 4, np.where(d == 0, 1, 3))]; pose(n, c)
+    if tier > 1:      # les mêmes flammes que de face, au bout du faîte
+        for u in ((-TT, W-TT-1) if tier == 2 else (-TT, (W-2*TT)//2, W-TT-1)): flamme(a, cx+sens*u, int(y0-ZF+4-u//2-math.ceil(1.5*TT)), pays, *((17, 11, 24) if tier == 3 and u not in (-TT, W-TT-1) else ()))
     sol(a, np.roll(dessus(0, L, 0, 14, 0)[0], (3, -7), (0, 1))); return fini(a, cx, y0)
 # ─── l'étal en trois tiers (R, 28/12 : « un poil plus impressionnante », « un visuel différent entre tier 1, 2 et 3 », « +1 place sur chaque étal à chaque niveau ») ───
 TIERS = {1: (33, (0,)), 2: (49, (-23, 23)), 3: (67, (-43, 0, 43))}      # la demi-largeur, et où se tient chaque marchand
@@ -92,7 +126,7 @@ def flamme(a, x, y, pays, l=13, h=8, mat_=15):
 def toile(a, cx, h0, h1, w, n, c, pays, embleme=True):
     """la toile rayée, bande par bande, son pan uni au milieu (demi-largeur c), le feston et son galon"""
     T, A_ = PAYS[pays]['tissu'], PAYS[pays]['accent']; Y, X = grille(a); U = X-cx; demi = lambda y: w-1+(y-h0)*5/(h1-h0); f = U/demi(Y); p = np.abs(f)*(w+4); l = (w+4-c)/n; b = np.where(p <= c, 0, 1+np.floor((p-c)/l)).clip(0, n).astype(int); u = np.where(b == 0, (f*(w+4)+c)/(2*c), np.where(U > 0, (p-c)/l-(b-1), b-(p-c)/l)); i_ = b*np.sign(U).astype(int)
-    creux = np.where(b == 0, 1, np.round(2*np.cos(p*.2))).astype(int); bas = h1+creux; m = (np.abs(f) <= 1) & (Y >= h0) & (Y <= bas); v = (Y-h0)/(h1-h0); onde = .62+.09*np.sin(i_*2.3+1)+.1*(np.abs(u-.5)*2)**2; k = np.where(v < .08, 4, np.where(v < onde, 3, 2)); e = np.where(b == 0, .1, .2)
+    creux = np.where(b == 0, 1, np.round(2*np.cos(p*.2))).astype(int); bas = h1+creux; m = (np.abs(f) <= 1) & (Y >= h0) & (Y <= bas); v = (Y-h0)/(h1-h0); onde = .74+.08*np.sin(i_*2.3+1)+.1*(np.abs(u-.5)*2)**2; k = np.where(v < .08, 4, np.where(v < onde, 3, 2)); e = np.where(b == 0, .1, .2)
     k = np.where((u < e) & (v > .08), k-1, k); k = np.where((u > 1-e*1.2) & (v > .14) & (v < onde-.1), 4, k); T1 = b % 2 == 0
     a[autour(m) & ~m] = (0, 0, 0, 255); mets(a, m & T1, T, k, False); mets(a, m & ~T1, LAINE, k, False); g = m & (b == 0) & ((p >= c-2.4) & (p < c-1.2)); a[g & embleme, :3] = rgb(A_)[3 if len(A_) > 3 else -1]
     if embleme: sigle(a, cx, h0+(9 if pays == 'hors' else 14), 'guilde' if pays == 'hors' else pays)
@@ -112,7 +146,18 @@ def pignon(a, cx, h1, pays, g=27, ouvert=True):
 BLE = gam('7a4a0c b07c18 e0b038 fce078'); EPI = ('..E..', 'E.E.E', '.EDE.', 'E.D.E', '.EDE.', '..D..', '..C..'); MONT = ('....W....', '...WWW...', '..WDWEW..', '.CDDDEEE.', 'CCDDDEEEE')
 GERBE = ('....kkk....', '.kkkEDEkkk.', 'kEDkDEDkEEk', 'kDEkEDEkDEk', 'kEDDkDEkEDk', '.kDEkEDkDk.', '..kCDCDCk..', '...kDCDk...', '..kabbbck..', '..kabbbck..', '...kDCEk...', '..kDCDCEk..', '.kCDkDCkDk.', '.kkk.kk.kk.')
 PEAU = ('.kkk.....kkk.', 'kCDDkkkkkDDDk', 'kCDDDDCDDDDDk', '.kkCDDDDDCkk.', '..kCDCDDDDk..', '..kBCDDDCDk..', '..kBCCDDDCk..', '..kBCBCDDCk..', '..kABCCCCCk..', '.kkABBCBCCkk.', 'kBBBABBCCBCCk', 'kABkkABBCkkBk', '.kk..kkkk..k.')      # une toison entière, tendue par ses quatre pattes
-def couture(a, cx, y0, pays):
+def motif(a, x, y, pays, bord=99):
+    """un seul signe tissé, posé sur sa ligne (x, y) : un épi, un sommet, une écaille. Toujours droit : sur un étal de trois quarts, c'est la ligne qui penche, pas le signe"""
+    T, A = PAYS[pays]['tissu'], PAYS[pays]['accent'] if pays != 'plaines' else BLE; n = len(A)-1
+    if pays == 'plaines': lettres(a, x, y, EPI, dict(zip('CDE', A[1:])))
+    elif pays == 'montagnes': lettres(a, x, y, MONT, dict(W=LAINE[4], C=A[1], D=A[2], E=A[min(3, n)]))
+    else:
+        E = [(i, v) for v, w in enumerate((2, 2, 1, 0)) for i in range(-w, w+1)]
+        for i, v in {(i+p, v+q) for i, v in E for p, q in ((-1, 0), (1, 0), (0, 1))}:
+            if abs(i) <= bord: a[y-3+v, x+i, :3] = rgb(T)[0]
+        for i, v in E: a[y-3+v, x+i, :3] = rgb(A)[n if i > 0 and v < 2 else n-2 if i == -2 or v > 2 else n-1]
+SIGNES = {'plaines': [(-8, 0), (0, 0), (8, 0)], 'montagnes': [(-7, 0), (7, 0), (0, 0)], 'port': [(x, 0) for x in (-6, 0, 6)]+[(x, -3) for x in (-9, -3, 3, 9)]}
+def couture(a, cx, y0, pays, nu=False):
     """une par place : la pièce tissée que le marchand pend devant lui (elle dit : ici, il y a une place). Les épis des plaines, les écailles du port, les sommets des montagnes ; à la guilde, en dur : un rayon de miel dans son cadre de chêne"""
     Y, X = grille(a); u = X-cx; h = y0-19
     if pays == 'hors':
@@ -123,14 +168,8 @@ def couture(a, cx, y0, pays):
         for x, y in ((-14, h-6), (14, h-6), (-14, h+11), (14, h+11)): a[y, cx+x] = (0, 0, 0, 255)
         return
     T, A_ = PAYS[pays]['tissu'], PAYS[pays]['accent']; A = A_ if pays != 'plaines' else BLE; n = len(A)-1; m = (np.abs(u) <= 14) & (Y >= h-6) & (Y <= h+9)
-    mets(a, m, T, np.where(Y < h-1, 3, np.where((Y == h-1) | (Y == h+9), 1, 2))); b = m & ((np.abs(u) == 12) & (Y < h+8) | ((Y == h+7) | (Y == h-4)) & (np.abs(u) <= 12)); a[b, :3] = rgb(A)[n-1]; a[b & (Y < h-1), :3] = rgb(A)[n]
-    if pays == 'plaines': [lettres(a, cx+x, h+5, EPI, dict(zip('CDE', A[1:]))) for x in (-8, 0, 8)]
-    elif pays == 'port':
-        for j in range(3):      # des écailles, un rang décalé sur l'autre
-            for x in range(-9-(j % 2)*3, 13, 6):
-                for i, v, k in ((-3, 0, n-1), (-2, 1, n-1), (-1, 2, n), (0, 2, n), (1, 2, n), (2, 1, n-1)):
-                    if abs(x+i) <= 10: a[h-2+j*3+v, cx+x+i, :3] = rgb(A)[k]
-    else: [lettres(a, cx+x, h+5, MONT, dict(W=LAINE[3], C=A[1], D=A[2], E=A[min(3, n)])) for x in (-7, 7)]; lettres(a, cx, h+5, MONT, dict(W=LAINE[4], C=A[1], D=A[2], E=A[min(3, n)]))
+    mets(a, m, T, np.where(Y < h-1, 3, np.where((Y == h-1) | (Y == h+9), 1, 2))); b = m & ((np.abs(u) == 12) & (Y < h+8) | ((Y == h+7) & (not nu) | (Y == h-4)) & (np.abs(u) <= 12)); a[b, :3] = rgb(A)[n-1]; a[b & (Y < h-1), :3] = rgb(A)[n]
+    if not nu: [motif(a, cx+x, h+5+y, pays) for x, y in SIGNES[pays]]
     f = (np.abs(u) <= 14) & (Y >= h+10) & (Y <= h+12)
     if pays == 'montagnes':      # un bord de laine
         z = (np.abs(u) <= 14) & (Y >= h+9) & (Y <= h+11+np.round(np.abs(np.sin((u+15)*math.pi/6.)))); mets(a, z, TOISON, np.where(Y < h+11, 3, np.where((u+60) % 6 < 2, 1, 2)))
@@ -145,12 +184,31 @@ def accroche(a, x, y0, pays):
         for i in (-5, 0, 5): y = h+10-round((i/6.5)**2*5); lettres(a, x+i, y+2, ('.kkk.', 'kEDCk', 'kDCBk', '.kkk.'), T_('BCDE', gam('6a2a10 a84a1c e08038 f8c078')))
     elif pays == 'montagnes':
         lettres(a, x, h+12, PEAU, dict(zip('ABCD', TOISON)))
+def laine34(a, cx, y0, u, sens):
+    """le bord de laine du drap des montagnes : un bourrelet épais, son dessus au jour, son dessous à l'ombre ; il dépasse du drap et porte son ombre sur la pierre"""
+    Y, X = grille(a); W = (X-cx)*sens-u-3; V = y0-(X-cx)*sens//2+7-Y; b = np.round(np.abs(np.sin((W+15)*math.pi/7.4))*1.6); m = (W >= -15) & (W <= 14) & (V >= 10-b) & (V <= 14+(b > .8)); o = np.roll(m, 2, 0) & ~m & (a[..., 3] == 255); a[o, :3] = (a[o, :3]*.62).astype(int)
+    a[autour(m) & ~m] = (0, 0, 0, 255); f = (W+15) % 7.4; k = np.where(V >= 14, 3, np.where(V >= 12, 3, np.where(V >= 11, 2, 1))); k = np.where((f < 1.3) & (V < 14), k-1, k); k = np.where((V <= 9) | (V == 10) & (f < 2.4), 0, k); a[m, :3] = rgb(TOISON)[np.clip(k, 0, 3)][m]; a[m, 3] = 255
+def toison34(a, cx, y0, u, sens):
+    """une toison jetée sur le comptoir, de trois quarts : une masse épaisse, qui couvre l'arête du plateau et retombe en deux pattes ; de grands tons, quelques mèches"""
+    Y, X = grille(a); W = (X-cx)*sens-u-3; V = y0-(X-cx)*sens//2+2-Y      # le long du comptoir, la hauteur
+    g = np.where(W < 0, 0, 2.1); bord = 5.4+1.5*np.abs(np.sin((V+g)*math.pi/5.2)); bas = 6-np.round(1.9*np.abs(np.sin((W+7.2)*math.pi/4.9))).astype(int)+np.where(np.abs(W) > 4.9, 2, 0); m = (np.abs(W) <= bord) & (V >= bas) & (V <= 26) | (np.abs(W-1) <= 5.6) & (V > 25) & (V <= 30-np.abs(W-1)*.5)      # le tour en boucles : fendue en bas, elle faisait un pantalon
+    o = np.roll(m, (2, -2), (0, 1)) & ~m & (a[..., 3] == 255); a[o, :3] = (a[o, :3]*.62).astype(int); a[autour(m) & ~m] = (0, 0, 0, 255); D = (X-cx)-sens*(u+3)
+    k = np.full(m.shape, 2); k[(V > 21+np.sin(W*.9)) & (V < 27)] = 3; k[(D > .5+1.2*np.sin(V*.8)) & (V > 13+np.sin(W)) & (V < 27)] = 3; k[(D < -3+1.2*np.sin(V*.7+1)) & (V < 22)] = 1; z = (V < bas+4) & (k > 1); k[z] -= 1; k[(V < bas+2) & (D < 3)] = 0; a[m, :3] = rgb(TOISON)[k][m]; a[m, 3] = 255
+    for p, v in ((1, 19), (-2, 15), (3, 12)):      # trois boucles, pas plus : la masse d'abord
+        x_ = cx+sens*(u+3+p); y_ = y0-(u+3+p)//2+2-v
+        for i, j, t in ((-1, -1, 1), (-1, 0, 1), (0, 1, 1), (1, 1, 1), (0, 0, 3), (1, 0, 3)):
+            if m[y_+j, x_+i]: a[y_+j, x_+i, :3] = rgb(TOISON)[t]
+def filet34(a, cx, y0, u, sens, devant):
+    """un bout de filet pendu à deux clous, de trois quarts : il fait un ventre, ses flotteurs de liège pèsent en bas"""
+    m, q, v = devant(u-7, u+7, 0, 23, -3); w = (q-u)/6.5; bas = 9+np.round(w*w*6).astype(int); z = m & (v >= bas) & (np.abs(w) <= 1); ventre = np.round(np.cos(w*1.5)*2).astype(int); f = z & ((v+ventre+(q-u)//2) % 5 == 0); f2 = z & ((q-u+ventre*(v < 17)) % 5 == 0); a[z, :3] = (a[z, :3]*.62).astype(int); a[f2, :3] = rgb(CORDE)[2]; a[f, :3] = rgb(CORDE)[np.where(w*sens > .1, 4, 3)][f]
+    b = m & (np.abs(v-22) <= 1); a[b] = (0, 0, 0, 255); a[m & (v == 22), :3] = rgb(CORDE)[4]; b = m & (np.abs(v-bas) <= 1); a[b] = (0, 0, 0, 255); a[m & (v == bas), :3] = rgb(CORDE)[3]
+    for p in (-6, 0, 6): lettres(a, cx+sens*(u+p+3), y0-(u+p)//2+3-(9+round((p/6.5)**2*6))+3, ('.kkkk.', 'kDEECk', 'kCDDBk', 'kBCCAk', '.kkkk.'), T_('ABCDE', gam('5a200c 7c3212 b0521e e08038 f8c078')))
 def entre(tier, w): return {1: (-22, 22), 2: (0,), 3: (-21, 22)}[tier]      # le milieu de ce qui sépare deux places (seul : ses deux côtés)
 def garnis(a, cx, y0, pays, tier, places, dy=0):
     """le comptoir : une couture par place ; entre deux places, ce que le camp y pend et ce qui sert à compter (la balance, le livre, la plume)"""
     B = {1: (0, 2), 2: (0,), 3: (0, 1)}[tier]; [couture(a, cx+u, y0, pays) for u in places]; [accroche(a, cx+u, y0, pays) for u in entre(tier, 0) if not dy]
     for u, k in zip(entre(tier, 0), B): lettres(a, cx+u, y0-25-dy, (BALANCE, LIVRE, PLUME)[k], OUTILS()[k])
-LIN = gam('2e281e 463e30 625844 80745c 9c907a')
+LIN = gam('6e5a40 927a58 b09872 c6b08a d8c6a2')      # le lin écru
 @functools.lru_cache(None)
 def etal(tier=1, pays='plaines', etat='ouvert', postes=(1, 1, 1), part='tout'):
     """tier 1 : une place, du bois et de la toile. Tier 2 : deux places, un pied de pierre du camp, une flamme à chaque bout. Tier 3 : trois places, un pignon et son drapeau, du fer aux poteaux. Une tenture de lin ferme le fond.
@@ -159,7 +217,7 @@ def etal(tier=1, pays='plaines', etat='ouvert', postes=(1, 1, 1), part='tout'):
     if part != 'devant':
         for s in (-1, 1): mets(a, rect(a, cx+s*(w-5)-2, h0, cx+s*(w-5)+2, y0-14), BOIS, np.where(U == s*(w-5)+2, 2, 1))
         if ouvert:      # la tenture : ses plis, l'ombre de la toile en haut
-            pli = np.array([1, 2, 2, 3, 3, 2, 2, 1, 2, 2, 2, 3, 2, 2, 1, 1, 2, 3, 3, 3, 2, 2, 2])[(U+230) % 23]; m = rect(a, cx-w+8, h1-2, cx+w-8, y0-22); mets(a, m, LIN, pli-(Y < h1+15+(U % 17 > 8)*2))
+            m = rect(a, cx-w+8, h1-2, cx+w-8, y0-22); t = tenture(2*w-15, y0-h1-19, pays); a[autour(m) & ~m] = (0, 0, 0, 255); a[m, :3] = t[(Y-h1+2).clip(0, t.shape[0]-1), (U+w-8).clip(0, 2*w-16)][m]; a[m, 3] = 255; o = m & (Y < h1+16); a[o, :3] = (a[o, :3]*.84).astype(int)
         if part == 'fond': return fini(a, cx, y0)
     pied = 7 if tier > 1 else 0; r = random.Random(3); x = cx-w+4; k = 0; fin = cx+w-4
     while x < fin: l = min((8, 10, 9, 11)[k % 4], fin-x+1); planche(a, x, y0-19, x+l-1, y0-1-pied, g=k, ton=(2, 1, 2, 3, 1, 2, 2)[k % 7], debout=True); x += l+1; k += 1
@@ -263,7 +321,9 @@ def fanions(l=194, h=108, creux=17):
     a = vide(l+30, h+20); cx, y0 = l//2+15, h+12; Y, X = grille(a); U = X-cx; y_ = y0-h+np.round(creux*(1-(U/(l/2))**2)).astype(int); T = [PAYS[p]['tissu'] for p in ('plaines', 'port', 'montagnes', 'hors')]
     n = 13; k0 = (l-16)//n
     for k in range(k0):
-        c = -k0*n//2+k*n+n//2; yc = y0-h+round(creux*(1-(c/(l/2))**2)); d = Y-yc; m = (d >= 1) & (d <= 11) & (np.abs(U-c) <= 5-d*.45); mets(a, m, LAINE if k % 2 else T[(k//2) % 4], np.where(U-c > 1, 3, np.where(d < 3, 1, 2)))
+        c = -k0*n//2+k*n+n//2
+        if abs(c) > l//2-26: continue      # près du mât, la corde est nue
+        yc = y0-h+round(creux*(1-(c/(l/2))**2)); d = Y-yc; m = (d >= 1) & (d <= 11) & (np.abs(U-c) <= 5-d*.45); mets(a, m, LAINE if k % 2 else T[(k//2) % 4], np.where(U-c > 1, 3, np.where(d < 3, 1, 2)))
     f = (np.abs(U) <= l//2) & (np.abs(Y-y_) <= 1); a[f] = (0, 0, 0, 255); g = (np.abs(U) <= l//2) & (Y == y_); a[g, :3] = rgb(CORDE)[3]; return fini(a, cx, y0)
 def scene(coin, objets, gens, poses, out, e=2, m=140):
     """la vraie place, avec ce qu'on y pose : la maquette ne touche pas au plan de l'île. poses : (image, x, y) en pixels"""
@@ -293,8 +353,18 @@ def planche_etals(out, W, H, L, Z=4):
     for *_, x, y, t in L:
         if t: w = d.textlength(t, font=f)/2; d.rectangle((x*Z-w-8, y*Z+16, x*Z+w+8, y*Z+54), fill=(18, 16, 20)); d.text((x*Z-w, y*Z+19), t, font=f, fill=(255, 236, 190))
     o.convert('RGB').save(out)
+def planche_34(out, W=780, H=500):
+    """les étals de trois quarts : les trois tiers, les quatre camps, l'étal sans marchand"""
+    import sols as SO, vie as VI
+    g = np.array(SO.matiere('herbe'))[..., :3].astype(np.uint8); Y, X = np.mgrid[:H, :W]; o = Image.fromarray(g[Y % 256, X % 256]).convert('RGBA')
+    for x, y, t, p, s, e, n in ((70, 232, 1, 'plaines', 1, 'ouvert', 0), (236, 236, 2, 'plaines', 1, 'ouvert', 1), (430, 242, 3, 'plaines', 1, 'ouvert', 3), (738, 242, 3, 'port', -1, 'ferme', 0), (200, 480, 3, 'port', -1, 'ouvert', 0), (430, 480, 3, 'montagnes', -1, 'ouvert', 0), (580, 480, 3, 'hors', 1, 'ouvert', 0)):
+        DH.dans(o, etal34(t, p, s, e, part='fond'), x, y); G = HORS9 if p == 'hors' else GENS9[p][n:]
+        if e == 'ouvert': [VI.pose_(o, x+s*(u-6), y-(u+44)//2, ('marchand', p, G[k]), 'SE' if s > 0 else 'SO') for k, u in list(enumerate(L34[t][1]))[::-1]]
+        DH.dans(o, etal34(t, p, s, e, part='devant'), x, y)
+    o.convert('RGB').resize((W*2, H*2), 0).save(out)
 if __name__ == '__main__':
     A_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../art/kit/'); T3 = (1, 1, 1)
     planche_etals(A_+'etals.png', 440, 208, [(1, 'plaines', 'ouvert', T3, 60, 184, 'Tier 1'), (2, 'plaines', 'ouvert', T3, 184, 184, 'Tier 2'), (3, 'plaines', 'ouvert', T3, 346, 184, 'Tier 3')])
     planche_etals(A_+'etals-camps.png', 530, 380, [(3, 'port', 'ouvert', (1, 0, 1), 92, 180, 'une place libre'), (3, 'montagnes', 'ouvert', T3, 265, 180, ''), (3, 'hors', 'ouvert', (1, 1, 0), 438, 180, ''), (1, 'port', 'ferme', T3, 66, 354, 'sans marchand'), (2, 'montagnes', 'ferme', T3, 216, 354, 'sans marchand'), (3, 'hors', 'ferme', T3, 420, 354, 'sans marchand')], 3)
     planche_etals(A_+'etals-guilde.png', 460, 200, [(1, 'hors', 'dur', T3, 64, 176, 'Tier 1'), (2, 'hors', 'dur', T3, 190, 176, 'Tier 2'), (3, 'hors', 'dur', T3, 356, 176, 'Tier 3')])
+    planche_34(A_+'etals-trois-quarts.png')

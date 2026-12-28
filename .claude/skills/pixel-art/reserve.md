@@ -89,7 +89,6 @@
 | 10 | le rocher 4A | vu, pas validé | `rochers.ROCHERS['4A']()` |
 | 11 | le rocher 4C | vu, pas validé | `rochers.ROCHERS['4C']()` |
 | 12 | le rocher 4E | vu, pas validé | `rochers.ROCHERS['4E']()` |
-| 13 | le rocher et son arbre | vu, pas validé | `monde.rocher_arbre('2E', 3)` |
 
 ## Arbres (50 validés, ne plus y toucher ; `arbres.quel(code)` ; se coupent : 1A, 1D, 1E ; jeune : 1C)
 `art/reserve/arbres.png`
@@ -176,18 +175,24 @@
 | 31 | l'étal, tier 1 | vu, pas validé | `marche.etal(1)` |
 | 32 | l'étal, tier 2 | vu, pas validé | `marche.etal(2)` |
 | 33 | l'étal, tier 3 | vu, pas validé | `marche.etal(3)` |
-| 34 | l'étal sans marchand | vu, pas validé | `marche.etal(3, 'port', 'ferme')` |
-| 35 | l'étal de la guilde, tier 1 | vu, pas validé | `marche.comptoir(1)` |
-| 36 | l'étal de la guilde, tier 2 | vu, pas validé | `marche.comptoir(2)` |
-| 37 | l'étal de la guilde, tier 3 | vu, pas validé | `marche.comptoir(3)` |
-| 38 | le mât et sa bannière | vu, pas validé | `marche.mat()` |
-| 39 | les caisses | vu, pas validé | `marche.tas(0)` |
-| 40 | la charrette et ses sacs | validé | `marche.charrette()` |
-| 41 | la tombe : la dalle | validé | `dehors.tombe(1, 'montagnes')` |
-| 42 | l'échafaudage de perches (stade 1) | validé | `dehors.chantier(1)` |
-| 43 | la charpente (stade 2) | validé | `dehors.chantier(2)` |
-| 44 | l'échafaudage à escalier (stade 3) | validé | `dehors.chantier(3)` |
-| 45 | le lampadaire | validé | `dehors.reverbere(1, 'plaines')` |
+| 34 | l'étal incliné, plaines | vu, pas validé | `marche.etal34(3, 'plaines', -1, 'ouvert', (1, 1, 1), 'tout')` |
+| 35 | l'étal incliné, port | vu, pas validé | `marche.etal34(3, 'port', 1, 'ouvert', (1, 1, 1), 'tout')` |
+| 36 | l'étal incliné, montagnes | vu, pas validé | `marche.etal34(3, 'montagnes', 1, 'ouvert', (1, 1, 1), 'tout')` |
+| 37 | l'étal incliné, guilde | vu, pas validé | `marche.etal34(3, 'hors', -1, 'ouvert', (1, 1, 1), 'tout')` |
+| 38 | la fontaine au renard | vu, pas validé | `place.fontaine('plaines')` |
+| 39 | le chêne en bac | vu, pas validé | `place.arbre('plaines')` |
+| 40 | l'étal sans marchand | vu, pas validé | `marche.etal(3, 'port', 'ferme')` |
+| 41 | l'étal de la guilde, tier 1 | vu, pas validé | `marche.comptoir(1)` |
+| 42 | l'étal de la guilde, tier 2 | vu, pas validé | `marche.comptoir(2)` |
+| 43 | l'étal de la guilde, tier 3 | vu, pas validé | `marche.comptoir(3)` |
+| 44 | le mât et sa bannière | vu, pas validé | `marche.mat()` |
+| 45 | les caisses | vu, pas validé | `marche.tas(0)` |
+| 46 | la charrette et ses sacs | validé | `marche.charrette()` |
+| 47 | la tombe : la dalle | validé | `dehors.tombe(1, 'montagnes')` |
+| 48 | l'échafaudage de perches (stade 1) | validé | `dehors.chantier(1)` |
+| 49 | la charpente (stade 2) | validé | `dehors.chantier(2)` |
+| 50 | l'échafaudage à escalier (stade 3) | validé | `dehors.chantier(3)` |
+| 51 | le lampadaire | validé | `dehors.reverbere(1, 'plaines')` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`

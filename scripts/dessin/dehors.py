@@ -274,7 +274,11 @@ def butin(stade=1, pays='hors', var=0):
     """stade 1 : fermé ; stade 2 : ouvert. var : lequel (l'ordre de `tresors.TOUS`)"""
     import tresors as TR
     return list(TR.TOUS.values())[var % len(TR.TOUS)](max(0, stade-1))
-def dans(im, q, x, y): im.alpha_composite(q[0], (int(x-q[1]), int(y-q[2]))) if x >= q[1] and y >= q[2] else im.alpha_composite(q[0].crop((max(0, int(q[1]-x)), max(0, int(q[2]-y)), *q[0].size)), (max(0, int(x-q[1])), max(0, int(y-q[2])))); return im
+def dans(im, q, x, y):
+    """la pièce q, son pied en (x, y) ; ce qui dépasse de l'image est coupé"""
+    g, h = int(x-q[1]), int(y-q[2]); a, b = max(0, -g), max(0, -h)
+    if a < q[0].width and b < q[0].height and g < im.width and h < im.height: im.alpha_composite(q[0].crop((a, b, *q[0].size)) if a or b else q[0], (g+a, h+b))
+    return im
 def pose_en(S, q, x, y): S.peint(lambda im, _: dans(im, q, x, y), y)      # la même pièce, dans une salle
 PIECES = dict(etal=etal, puits=puits, reverbere=reverbere, brasero=brasero, abri=abri, tombe=tombe, chantier=chantier, epave=epave, butin=butin)
 def planche_(L, Z=5, W=230, S=None):

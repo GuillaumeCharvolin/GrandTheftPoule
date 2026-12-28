@@ -80,6 +80,10 @@ Toujours commencer par la colonne de gauche.
 « mieux vaut un graphisme sur lequel je n'aurai rien à redire » · « tu dois aussi te souvenir que c'est un jeu vidéo » · « on a déjà fixé que le partage du butin n'existe pas »
 - Vérifier dans `docs/jeu/` que la scène existe dans le jeu. Un seul poste, un seul outil, un seul geste par bâtiment. La place du dernier stade est réservée.
 
+### Le pied des choses ●
+« l'intérieur de l'anse continue "dans" le sol » (la porte de trois quarts)
+- Chaque face a son pied au sol, dans **sa** direction : ce qui s'enfonce remonte à l'écran. → œil : suivre au doigt le bas de chaque face, une par une ; il ne descend jamais plus bas que le sol où elle est posée. L'ombre s'arrête au même endroit que ce qui la fait.
+
 ## 3. Jouer sa revue avant lui
 Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait**, avec ses mots. Les corriger. Recommencer jusqu'à n'en trouver aucun. Puis seulement montrer, et dire ce qui reste faible.
 

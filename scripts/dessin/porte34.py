@@ -78,10 +78,12 @@ class Porte:
         prof, kf = np.full(m.shape, -1), np.zeros(m.shape, int); large = lambda x, y: (np.abs(x-cx) <= R) & (y < arc(0, x))
         for t in range(0, EP, 2):      # on remonte de deux pixels en deux pixels, le long du passage, jusqu'à la pierre de l'arc
             z = trou & (prof < 0) & ~large(u-t-2, OY-b0//2+(u-t-2)//2-(t+2)//2-Y); prof[z] = t+2; yy, xx = np.nonzero(z); kf[z] = k[np.clip(yy+(t+2)//2, 0, H-1), np.clip(xx-t-2, 0, W-1)]
-        jamb = prof >= 0; vj = OY+(12-b0)//2-1-(u-12)//2-Y; bas_ = jamb & (vj < PIED); kf[bas_] = 20+vj[bas_]//11; kd = np.where(kf % 2 == 0, 14, 24); col = T[kf % 3]; j_ = jamb & (((kf != np.roll(kf, -1, 0)) & np.roll(jamb, -1, 0)) | (u-12 == kd) & (vj < PIED+20)); col = np.where(j_[..., None], D, col)
+        vj = OY+(12-b0)//2-1-(u-12)//2-Y; jamb = (prof >= 0) & (vj >= 0)      # le pied du flanc remonte vers le fond, avec la route
+        prof[~jamb] = -1; bas_ = jamb & (vj < PIED); kf[bas_] = 20+vj[bas_]//11; kd = np.where(kf % 2 == 0, 14, 24); col = T[kf % 3]; j_ = jamb & (((kf != np.roll(kf, -1, 0)) & np.roll(jamb, -1, 0)) | (u-12 == kd) & (vj < PIED+20)); col = np.where(j_[..., None], D, col)
         t = u-12; col = (col*np.where(t < 8, .8, np.where(t < 20, .66, .52))[..., None]*(1 if s.sens > 0 else .85)).astype(int); q[jamb, :3] = col[jamb]; q[jamb, 3] = 255
-        vu = trou & ~jamb; B = P//2-(Y-OY)-b0; ar = arc(0, u)-v; voile = np.where(ar < 8, 205, np.where(ar < 22, 180, np.where(B > EP, 150, np.where(B > 14, 165, np.where(B > 5, 120, 70))))); q[vu, :3] = (8, 8, 16); q[vu, 3] = voile[vu]
-        G = 14; ug, vg = u-G, OY+(0-b0)//2+(u-G)//2-G//2-Y; ok = trou & ((prof < 0) | (prof > G)) & dans(0, ug, vg); w = (ug-4) % 14; bout = 40; pt = np.where((w == 5) | (w == 8), 3, 0); ba = ok & (w >= 5) & (w <= 8) & (vg >= bout+pt) & (arc(0, (ug-4)//14*14+10) > 58)      # pas de bout de barreau tout seul au pied de l'arc
+        # le passage est à l'ombre, puis l'ombre du mur, puis la route au jour
+        vu = trou & ~jamb; B = P//2-(Y-OY)-b0; ar = arc(0, u)-v; voile = np.where(B > EP+18, 70, np.where(B > EP, 115, np.where(B > 9, 175, np.where(B > 3, 145, 95)))); voile = np.where(ar < 6, np.maximum(voile, 150), voile); q[vu, :3] = (8, 8, 16); q[vu, 3] = voile[vu]
+        G = 14; ug, vg = u-G, OY+(0-b0)//2+(u-G)//2-G//2-Y; ok = trou & ((prof < 0) | (prof > G)) & dans(0, ug, vg); w = (ug-4) % 14; bout = 40; pt = np.where((w == 5) | (w == 8), 3, 0); ba = ok & (w >= 5) & (w <= 8) & (vg >= bout+pt) & (arc(0, (ug-4)//14*14+10) > 58) & (arc(0, (ug-4)//14*14+10+G) > 62)      # pas de bout de barreau tout seul au pied de l'arc
         for j, c_ in ((5, 0), (6, 1), (7, 2), (8, 0)): q[ba & (w == j)] = (*FER[c_], 255)
         for z in (48, 62, 76): t_ = ok & (vg >= z) & (vg < z+5) & (arc(0, ug) > z+8); q[t_] = (*FER[1], 255); q[t_ & ((vg == z) | (vg == z+4)), :3] = FER[0]; q[t_ & (vg == z+3), :3] = FER[2]; q[t_ & (vg > z) & (vg < z+4) & ((w == 6) | (w == 7)) & (vg > z+1), :3] = FER[3]
         n = ok & (arc(0, ug)-vg < 5) & (q[..., :3].sum(-1) > 60); q[n, :3] = ton(q[n, :3], .6)

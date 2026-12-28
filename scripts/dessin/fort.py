@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 import briques as BR, escaliers as ES
 from base import ART, nuance, cerne, ferme, colle, hx, affine, doubles, ombre
-from briques import NUIT, VERTG, creneaux
+from briques import creneaux
 STYLE = dict(BR.B1, nom='La muraille des plaines', fenetre=1); HAUT = 66; EP = 23; R_T = 42; H_T, HP_ = 122, 32      # la hauteur du mur ; la demi-épaisseur d'un côté ; la demi-largeur d'une tour, toit compris ; sa hauteur
 img = lambda a: Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 def pan(s, w, g=1, av=None, ar=None, bouts=(0, 0), dehors=False, tours=(0, 0), trous=(), sans=()):
@@ -144,7 +144,7 @@ WWWW..NNNNN
 .........NN
 ..........D"""}      # la moitié gauche ; l'autre est la même, et la colonne du milieu prolonge
 def drap(pays): import porte34 as Q; return Q.PAYS[pays][1]
-def style(pays): import porte34 as Q; return STYLE if pays == 'plaines' else dict(STYLE, toit=Q.PAYS[pays][0], pays=pays)      # la même muraille partout ; les toits et les draps disent chez qui l'on est
+def style(pays): import porte34 as Q; return dict(BR.muraille(pays), fenetre=1, toit=Q.PAYS[pays][0], pays=pays)      # le même dessin partout ; la pierre, les toits et les draps disent chez qui l'on est
 def etendard(pays='plaines', h=58, entier=False):
     """la bannière du royaume : un drap à bord d'or, une queue en pointe, la tête de sa bête, la même des deux côtés ; le jour vient de droite. Aucun noir dedans. entier : un emblème dessiné d'un bord à l'autre, pas une moitié"""
     w = 27; O = np.array(hx('7a4a10 b87a1c e0a838 f8d070')); V = np.array(hx(drap(pays))); a = np.zeros((h+6, w+6, 4), int); Y, X = np.mgrid[:h, :w]; cx = w//2; b = h-1-np.abs(X-cx)*.62; z = Y <= b; pli = np.array([1, 1, 2, 2, 3, 2, 1, 1, 2, 2, 2, 3, 3, 2, 2, 2, 3, 3, 4, 3, 2, 2, 3, 3, 3, 4, 3]); c = V[np.repeat(pli[None], h, 0)]
@@ -205,7 +205,7 @@ LARGE_EAU = 2*113+26+20      # la place de deux arches dans un mur
 def petite_porte(s):
     """la même, son cadre dans la pierre du mur, le bois un peu plus clair pour qu'elle se voie"""
     a = _porte_maison().copy(); f = a[..., :3]; ecart = f.max(-1)-f.min(-1); g = f.mean(-1); battant = np.zeros(g.shape, bool); battant[12:39, 7:24] = True; cadre = (ecart < 26) & (g > 40) & ~battant | (g > 130) & ~battant; T = np.array(s['bord']); f[cadre] = T[np.digitize(g[cadre], (112, 150, 185))]; bois = (f[..., 0] > f[..., 2]*1.5) & (f[..., 0] < 150); f[bois] = np.clip(f[bois]*1.45+(8, 6, 0), 0, 255).astype(int); f[battant & (ecart < 26) & (g > 40)] = (62, 26, 10); f[battant & (f[..., 0] > 160) & (f[..., 0] < 200)] = (115, 49, 24); a[(a[..., 3] > 0) & (a[..., 3] < 255)] = 0; a = affine(ferme(a), T[0]); f = a[..., :3]; f[battant & (f[..., 1] > f[..., 0]) & (f[..., 1] > f[..., 2])] = (62, 26, 10); return img(a)
-def montee(s, w=44): return ES.fait('1', w, True)      # l'escalier du rempart, de face : de petites marches, dans la pierre claire du mur
+def montee(s, w=44): return ES.fait('1', w, s['bord'])      # l'escalier du rempart, de face : de petites marches, dans la pierre claire du mur
 def longe(s, n=11, sens=1, bout=False):
     """l'escalier du rempart, le long du mur : on le monte de gauche à droite, il finit en palier au chemin de ronde ; il prend peu de place dans la cour. Le pied du mur est au rang 66. sens=-1 : on le monte de droite à gauche. bout : il arrive par le bout contre un mur vu de côté : pas de palier, la dernière marche touche le chemin de ronde (R, 28/12)"""
     d, m, c, l = s['bord']; pas, prof, pal = 7, 24, 7 if bout else 30; W = n*pas+pal+2; a = np.zeros((66+prof+2, W, 4), int); f = s['face'](W, 80, 21)

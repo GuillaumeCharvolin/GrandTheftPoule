@@ -6,10 +6,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
 from base import ART, hx, cerne, ferme, colle, affine, ecrit
-from briques import VERTG
 import matiere as MT
 hx_ = lambda q: np.array(hx(q)).astype(int)
-GRIS = hx_('30303a 50505c 74747f 9696a0 bebec8'); VERTE = np.array([VERTG[0]*.66, *VERTG]).astype(int); ROCHE = hx_('20222e 343a4c 505869 6e7688 98a0ac'); H0, HT = 13, 117
+GRIS = hx_('30303a 50505c 74747f 9696a0 bebec8'); ROCHE = hx_('20222e 343a4c 505869 6e7688 98a0ac'); H0, HT = 13, 117
 def marche(w, p, T, r, lame=(16, 34)):
     """une marche : l'ombre au fond, qui remonte vers un nez clair, puis la contremarche ; deux ou trois dalles, jamais deux pareilles"""
     a = np.zeros((p, w, 3), int); prof = [1]+[2]*max(0, p-6)+[3, 3, 4, 1, 0]; prof = prof[-p:] if len(prof) >= p else [2]*(p-len(prof))+prof
@@ -174,8 +173,8 @@ def cote(w, L, H, T, roc, est=True, pente=False, g=1):
     if not est: o = o[:, ::-1]; j = (o[..., :3] == T[4]).all(-1)      # le jour vient de droite : vers l'ouest, c'est l'ombre de la marche d'au-dessus qui se voit
     return cerne(o)
 TOUS = {'1': ('Petites marches', blocs), '4': ('Taillé dans la roche', roc), '6': ('Avec un palier', palier)}      # choisis le 27/12 ; la rampe lisse, l'éventail et les rondins : pas retenus
-@functools.lru_cache(None)
-def fait(k, w=64, vert=False): f = TOUS[k][1]; a = f(w, VERTE) if vert else f(w); return Image.fromarray(np.clip(affine(ferme(a), (VERTE if vert else GRIS)[0]), 0, 255).astype(np.uint8))
+def fait(k, w=64, bord=None):      # bord : la pierre claire d'une muraille
+    f = TOUS[k][1]; T = GRIS if bord is None else np.array([np.array(bord[0])*.66, *bord]).astype(int); a = f(w) if bord is None else f(w, T); return Image.fromarray(np.clip(affine(ferme(a), T[0]), 0, 255).astype(np.uint8))
 def planche():
     import monde as M, kit_falaise as KF
     from paysages import Lieu

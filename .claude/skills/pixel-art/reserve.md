@@ -39,17 +39,20 @@
 
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
-| 1 | le mur, du dehors | validé | `fort.pan(fort.STYLE, 230, 3, dehors=True)` |
-| 2 | le mur, du dedans | validé | `fort.pan(fort.STYLE, 230, 8)` |
-| 3 | le mur de côté | validé | `fort.cote(fort.STYLE, 150)` |
-| 4 | la tour et sa fenêtre-lampe | validé | `fort.tour(fort.STYLE, 0, 'fenetre')` |
-| 5 | la tour où un mur arrive | validé | `fort.tour(fort.STYLE, 0, 'ronde')` |
-| 6 | la tour de la porte | validé | `fort.tour(fort.STYLE, 0, 'bannière')` |
-| 7 | la porte de trois quarts, au sud-ouest | validé | `porte34.Porte(1).rend()` |
-| 8 | la porte de trois quarts, au sud-est | validé | `porte34.Porte(-1).rend()` |
-| 9 | la pierre d'angle | validé | `fort.angle(fort.STYLE, 'dehors, fond', 0)` |
-| 10 | la pierre d'angle, devant | validé | `fort.angle(fort.STYLE, 'dedans, devant', 1)` |
-| 11 | le contrefort | validé | `briques.contrefort(fort.STYLE)` |
+| 1 | le mur, aux plaines (brique de terre, pierre crème) | validé | `fort.pan(fort.style('plaines'), 230, 3, dehors=True)` |
+| 2 | le mur, au port (brique violette, pierre de sel) | validé | `fort.pan(fort.style('port'), 230, 3, dehors=True)` |
+| 3 | le mur, aux montagnes (ardoise bleue, pierre de neige) | validé | `fort.pan(fort.style('montagnes'), 230, 3, dehors=True)` |
+| 4 | le mur, à la guilde (brique brune, pierre de miel) | validé | `fort.pan(fort.style('guilde'), 230, 3, dehors=True)` |
+| 5 | le mur, du dedans | validé | `fort.pan(fort.STYLE, 230, 8)` |
+| 6 | le mur de côté | validé | `fort.cote(fort.STYLE, 150)` |
+| 7 | la tour et sa fenêtre-lampe | validé | `fort.tour(fort.STYLE, 0, 'fenetre')` |
+| 8 | la tour où un mur arrive | validé | `fort.tour(fort.STYLE, 0, 'ronde')` |
+| 9 | la tour de la porte | validé | `fort.tour(fort.STYLE, 0, 'bannière')` |
+| 10 | la porte de trois quarts, au sud-ouest | validé | `porte34.Porte(1).rend()` |
+| 11 | la porte de trois quarts, au sud-est | validé | `porte34.Porte(-1).rend()` |
+| 12 | la pierre d'angle | validé | `fort.angle(fort.STYLE, 'dehors, fond', 0)` |
+| 13 | la pierre d'angle, devant | validé | `fort.angle(fort.STYLE, 'dedans, devant', 1)` |
+| 14 | le contrefort | validé | `briques.contrefort(fort.STYLE)` |
 
 ## Escaliers (une marche fait 7 px)
 `art/reserve/escaliers.png`
@@ -146,7 +149,7 @@
 | 4 | la bûche | validé | `copies.buche()` |
 | 5 | la souche | validé | `copies.souche()` |
 | 6 | la branche | validé | `copies.branche()` |
-| 7 | le piquet | validé | `copies.piquet()` |
+| 7 | le piquet et son chapeau | lui va, en veut plus | `copies.piquet()` |
 | 8 | la clôture | validé | `copies.cloture(3)` |
 | 9 | le rondin | validé | `copies.rondin(60)` |
 | 10 | la vasque de braises | validé | `copies.feu()` |
@@ -293,3 +296,7 @@
 | une porte penchée sur l'angle d'une tour | « une porte classique », de face, en haut (28/12) | `porte34.Porte.de_face` |
 | le palier carré en haut d'un escalier, contre un mur vu de côté | « tu pourrais couper la plateforme » (28/12) | `fort.longe(…, bout=True)` |
 | la chèvre à trois perches de la carrière, les blocs taillés unis | « trop simple », « pas assez de texture » (28/12) | `grue.py`, `chantier_carriere.pierre` |
+| un chapeau de poteau plus pâle que le poteau, pointu ou arrondi | « la couleur est pas ouf », « B mais plus large un peu plus grand » (28/12) | `copies.coiffe`, dans le bois du poteau |
+| la même pierre verte pour toutes les murailles ; un champ fauché tout nu | « faudrai une couleurs des murailles » par royaume, « un peu moche » (28/12) | `briques.MURS`, `champs.jachere` |
+| un sentier qui arrive droit sur une route, des pierres coupées à son bord | « les transitions des chemin en sentier est pas ouf » (28/12) | il s'évase (`monde.routes`) |
+| le torchis beige taché ; des fenêtres posées sans regarder les poteaux | « la texture beige pas ouf », « un peu chelou au niveau des fenêtres » (28/12) | la matière `crepi`, `moulin_pont.py` |

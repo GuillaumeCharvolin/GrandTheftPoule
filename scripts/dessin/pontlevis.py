@@ -8,8 +8,10 @@ import numpy as np
 from PIL import Image
 import copies as K_, fort as FO, matiere as MT
 from base import cerne, affine, colle
-from porte34 import D, M, C, L, ton
+from porte34 import ton
+from briques import MURS
 from volumes import CHENE, FONCE, FER
+D, M, C, L = [np.array(q) for q in MURS['plaines'][1]]      # la culée : la pierre de la muraille
 CHENE, FONCE, FER = [np.array([tuple(k)[:3] for k in q]) for q in (CHENE, FONCE, FER)]
 BOIS, TERRE = -250, -334      # où finit le tablier, où finit le seuil
 A0, A1 = 14, 186; BOUT = -9      # les bords du tablier, et où il touche la porte : pas plus large que l'arche (de 12 à 188), jamais sous le pied d'une tour (R, 28/12)

@@ -55,11 +55,13 @@ def fleurs(n=21):
 # ─── les fenêtres : une famille (R, 28/12 : « différente forme et différente texture à utiliser sur différent bâtiment en fonction de la place que tu as ») ───
 # La forme suit la place : `etroite` entre deux choses, `simple` d'ordinaire, `large` sur un grand mur, `ronde` au pignon, `arc` pour ce qui est noble. La matière suit le mur : `bois` sur le bois et le torchis, `chene` (un linteau de chêne sur de la pierre) et `pierre` sur la pierre. Une même sorte est la même au pixel près, partout.
 CADRE = {**dict(zip('01234', hx('2a170c 482a16 68421f 8a5e30 b0803f'))), **dict(zip('GHIJL', hx('3e3a40 625e62 8a847e aea698 cec6b4'))), **VERRE, 'k': (0, 0, 0)}
+# une fenêtre toute en bois a trois bois (R, 28/12 : « mériterait une petite nuance, là ça fait gros cadre de texture pareille ») : le linteau, sombre comme les poutres du mur, tenu par deux chevilles ; les montants et la croisée, un bois clair raboté ; l'appui, entre les deux, usé sur le dessus
+CADRE |= {**dict(zip('VWXYZ', hx('1c0e07 2f1b0e 4a2c16 664022 845832'))), **dict(zip('pqrst', hx('4e2c12 8a5a2a b27c3e d2a058 ecc684')))}; CLAIR = str.maketrans('01234', 'pqrst'); SOMBRE = str.maketrans('01234', 'VWXYZ')
 LINTEAU = {'bois': """
-33333433333333343333334
-20322222332222222322034
-21221112222211122221223
-11101111110111111110112""", 'chene': """
+YYYYYYYZYYYYYYYYYZYYYYZ
+XXtrXXXXXWXXXXXXXXXtrXY
+XWqpWWXXXXXWWWXXXWWqpWX
+WWWWWWWWVWWWWWWWWVWWWWX""", 'chene': """
 33343333333433333334334
 23322233332223333222334
 22212222322222112223223
@@ -70,8 +72,8 @@ IIJJIGJJJJJJLJJJJGIJJJL
 IHIIIGIIJJIIIIJJIGIIIIJ
 HHHHHGHHHIIIIHHHHGHHHHI"""}
 APPUI = {'bois': """
-33343333333333433333334
-22222232222222222322223
+44443444444444344444444
+22322232222222232222323
 11111111110111111111112""", 'pierre': """
 LLLLLJLLGLLLLJGLLLLLLLL
 IJJIIIIIGIIJIIGIIIIIIJJ
@@ -95,7 +97,9 @@ FORMES = {'etroite': (5, 17, (), (5, 11)), 'simple': (11, 13, (5,), (6,)), 'larg
 def _corps(forme, mat):
     w, h, V, H = FORMES[forme]; v = vitre(w, h, V, H); g, d = MONTANT[mat]
     if forme == 'large': q = vitre(9, h, (4,), H); v = [l+'k'+('2' if y % 5 else '1')+'k'+l for y, l in enumerate(q)]      # deux vantaux, le même deux fois
-    k = 'k'*(w+2); return [g[0]+k+d[0]]+[g[y+1]+'k'+l+'k'+d[y+1] for y, l in enumerate(v)]+[g[h+1]+k+d[h+1]]
+    k = 'k'*(w+2)
+    if mat == 'bois': g, d, v = ([l.translate(CLAIR) for l in q] for q in (g, d, v))
+    return [g[0]+k+d[0]]+[g[y+1]+'k'+l+'k'+d[y+1] for y, l in enumerate(v)]+[g[h+1]+k+d[h+1]]
 def _anneau(mat, w, r1, r2, yc, H):
     """une ouverture ronde ou en arc : des claveaux (ou quatre bois chantournés) autour de la vitre ; sous le milieu d'un arc, ses montants"""
     v = vitre(w-8, H, ((w-9)//2,), (yc-4 if H == w else yc,)); g, d = MONTANT[mat]; o = []; c = (w-1)/2
@@ -111,7 +115,7 @@ def _anneau(mat, w, r1, r2, yc, H):
                     n = 9 if mat != 'bois' else 4; a = (math.degrees(math.atan2(-dy, dx))+(0 if H != w else 360/16 if mat != 'bois' else 45)) % 360; p = (180/7 if H != w else 360/8) if mat != 'bois' else 90; j = a % p < 60/r; i = int(a//p); clair = dx+-dy > 3 or r > r2-1.1 and -dy > 0 and dx > -4; bas = dy-dx > 6
                     q = ('G' if j and (H == w or 4 < a < 176) else 'L' if clair and r > r2-1.2 else 'J' if clair or i % 3 == 1 and not bas else 'H' if bas and r < r1+1.2 else 'I') if mat != 'bois' else ('0' if j else '4' if clair and r > r2-1.2 else '3' if clair else '1' if bas else '2')
             l += q
-        o.append(l)
+        o.append(l.translate(CLAIR) if mat == 'bois' else l)
     return o
 @functools.lru_cache(None)
 def fenetre(forme, mat):
@@ -120,7 +124,7 @@ def fenetre(forme, mat):
     if forme == 'ronde': s = I(_anneau(mat, 17, 5.6, 8.6, 8, 17)); return [(s, -8, -4, 3.6)]
     if forme == 'arc': s = I(_anneau(mat, 19, 6.4, 9.6, 9, 21)); a = I(long_(APPUI[mat], 23)); return [(s, -9, -1, 3.6), (a, -11, -4, 5.4)]
     c = _corps(forme, mat); w = len(c[0]); m = w//2; q = I(long_(LINTEAU[mat], w+4)); a = I(long_(APPUI[mat], w+4)); o = [(I(c), -m, -1, 3.6), (q, -m-2, len(c)-1, 4.6), (a, -m-2, -4, 5.4)]
-    if mat == 'bois': b = I(L(CORBEAU)); o += [(b, -m+1, -7, 3.8), (b, m-4, -7, 3.8)]
+    if mat == 'bois': b = I([l.translate(SOMBRE) for l in L(CORBEAU)]); o += [(b, -m+1, -7, 3.8), (b, m-4, -7, 3.8)]
     return o
 def _peint(L, C):
     a = np.zeros((len(L), len(L[0]), 4), np.uint8)

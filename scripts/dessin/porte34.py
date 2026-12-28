@@ -8,9 +8,9 @@ import numpy as np
 from PIL import Image
 import fort as FO
 from base import hx, cerne, affine, colle, doubles
-from briques import NUIT, VERTG, VT
+from briques import MURS, VT
 from arbres import gam
-D, M, C, L = [np.array(q) for q in VERTG]; FER = np.array(hx('1c212c 3a4456 5c6a82 94a2b8')); SOL = np.array(hx('7a9c8a 547466 a0c0ac'))
+FER = np.array(hx('1c212c 3a4456 5c6a82 94a2b8'))
 PAYS = dict(plaines=(VT, '0c3a1c 145428 1d7038 2c8c48 46a862'), montagnes=(gam('3a0a10 5e1218 8a1c20 b03028 d65a48'), '3c0c12 5c1218 80181e a42a2a c84a40'),
             port=(gam('1c1040 30206a 4a3094 6a48bc 9474dc'), '1e1244 2e1c62 44308a 5e44ac 8468cc'), guilde=(gam('4a2c0a 7a4a10 b07418 d89a2c f4c860'), '3a2410 543618 704a22 8c6230 ac8248'))      # les tuiles, le drap ; la guilde : des toits dorés, un drap brun
 COTE, EP, H_T, LG, H_P = 40, 36, 158, 200, 108      # le côté d'une tour ; l'épaisseur du mur ; la hauteur d'une tour ; la longueur entre les tours ; la hauteur du mur de la porte
@@ -19,7 +19,7 @@ W, H = LG+3*COTE+28, 384; OX, OY = COTE+14, 242
 Y, X = np.mgrid[:H, :W]; P = X-OX
 ton = lambda c, k: np.clip(np.array(c)*k, 0, 255).astype(int)
 class Porte:
-    def __init__(s, sens=1, pays='montagnes'): s.sens, s.pays = sens, PAYS[pays]; s.o = np.zeros((H, W, 4), int); s.kso, s.kse = (.88, 1.1) if sens > 0 else (1.1, .8)      # la face de devant, la face de côté : celle qui regarde vers la droite prend le jour
+    def __init__(s, sens=1, pays='montagnes'): s.sens, s.pays, s.nom = sens, PAYS[pays], pays; s.T = np.array(MURS[pays][0]); s.D, s.M, s.C, s.L = [np.array(q) for q in MURS[pays][1]]; s.SOL = np.array([s.C, (s.M*.8+s.C*.2).astype(int), s.L]); s.o = np.zeros((H, W, 4), int); s.kso, s.kse = (.88, 1.1) if sens > 0 else (1.1, .8)      # la face de devant, la face de côté : celle qui regarde vers la droite prend le jour
     # ─── les trois faces d'un bloc ───
     def so(s, a, b, w, z0, z1): u = P-a-b; v = OY+(a-b)//2+u//2-Y; return (u >= 0) & (u < w) & (v >= z0) & (v < z1), u, v
     def se(s, a, b, w, z0, z1): u = P-a-b; v = OY+(a-b)//2-1-u//2-Y; return (u >= 0) & (u < w) & (v >= z0) & (v < z1), u, v
@@ -32,17 +32,17 @@ class Porte:
         while y < h:
             e = (7, 6)[k % 2]; x = -2*r.randint(1, 5); k += 1
             while x < w:
-                l = 2*r.randint(6, 10); c = r.choices((3, 2, 4), (6, 3, 2))[0]; t[y:y+e, max(0, x):max(0, x+l)] = NUIT[c]
-                if r.random() < .4: t[y:y+1, max(0, x+2):max(0, x+2*int(l*r.uniform(.25, .4)))] = NUIT[5]
-                t[y+e-1:y+e, max(0, x):max(0, x+l)] = NUIT[1]; x += l; t[y:y+e, max(0, x-1):max(0, x)] = NUIT[1]
+                l = 2*r.randint(6, 10); c = r.choices((3, 2, 4), (6, 3, 2))[0]; t[y:y+e, max(0, x):max(0, x+l)] = s.T[c]
+                if r.random() < .4: t[y:y+1, max(0, x+2):max(0, x+2*int(l*r.uniform(.25, .4)))] = s.T[5]
+                t[y+e-1:y+e, max(0, x):max(0, x+l)] = s.T[1]; x += l; t[y:y+e, max(0, x-1):max(0, x)] = s.T[1]
             y += e
         q[m, :3] = t[np.clip(haut-1-v[m], 0, h-1), u[m]]; q[m, 3] = 255
     def bloc(s, a0, a1, b0, b1, z0, z1, trait=True):
         """un bloc de pierre claire : le dessus au jour, une face de chaque côté"""
-        q = s.neuf(); t, A, B = s.dessus(a0, a1, b0, b1, z1); f, u, v = s.so(a0, b0, a1-a0, z0, z1); g, u2, v2 = s.se(a1, b0, b1-b0, z0, z1); q[t, :3] = C; q[f, :3] = ton(M, s.kso+.1); q[g, :3] = ton(M, s.kse+.1)
-        q[t & ((B >= b1-2) if s.sens > 0 else (A < a0+2)), :3] = L; q[f & (v == z1-1), :3] = D; q[g & (v2 == z1-1), :3] = D if s.sens < 0 else C
-        if s.sens > 0: q[g & (u2 >= b1-b0-2) & (v2 < z1-1), :3] = C; q[f & (u < 2), :3] = D
-        else: q[g & (u2 >= b1-b0-2), :3] = D
+        q = s.neuf(); t, A, B = s.dessus(a0, a1, b0, b1, z1); f, u, v = s.so(a0, b0, a1-a0, z0, z1); g, u2, v2 = s.se(a1, b0, b1-b0, z0, z1); q[t, :3] = s.C; q[f, :3] = ton(s.M, s.kso+.1); q[g, :3] = ton(s.M, s.kse+.1)
+        q[t & ((B >= b1-2) if s.sens > 0 else (A < a0+2)), :3] = s.L; q[f & (v == z1-1), :3] = s.D; q[g & (v2 == z1-1), :3] = s.D if s.sens < 0 else s.C
+        if s.sens > 0: q[g & (u2 >= b1-b0-2) & (v2 < z1-1), :3] = s.C; q[f & (u < 2), :3] = s.D
+        else: q[g & (u2 >= b1-b0-2), :3] = s.D
         q[t | f | g, 3] = 255; s.pose(q, trait)
     # ─── la tour ───
     def tour(s, a, b, g):
@@ -50,15 +50,15 @@ class Porte:
         for (m, u, v), bouts in ((F, (0, 1)), (G, (1, 0))):      # les pierres d'angle : une longue, une courte, qui tournent l'angle
             for i, z in enumerate(range(12, H_T-24, 9)):
                 for k in (0, 1):
-                    l = 12 if (i+k+bouts[0]) % 2 else 8; w = (u < l) if k == 0 else (u >= c-l); n = m & w & (v >= z) & (v < z+8); q[n, :3] = M; q[n & (v == z+7), :3] = C; q[n & (v == z), :3] = D; q[n & ((u == l-1) if k == 0 else (u == c-l)), :3] = D
+                    l = 12 if (i+k+bouts[0]) % 2 else 8; w = (u < l) if k == 0 else (u >= c-l); n = m & w & (v >= z) & (v < z+8); q[n, :3] = s.M; q[n & (v == z+7), :3] = s.C; q[n & (v == z), :3] = s.D; q[n & ((u == l-1) if k == 0 else (u == c-l)), :3] = s.D
         for (m, u, v), k in ((F, s.kso), (G, s.kse)): q[m, :3] = ton(q[m, :3], k); q[m & (v > H_T-20), :3] = ton(q[m & (v > H_T-20), :3], .62); n = m & (v > H_T-27) & (v <= H_T-20); q[n, :3] = ton(q[n, :3], .82)
         n = G[0] & (G[1] == 0) if s.sens > 0 else F[0] & (F[1] == c-1); q[n, :3] = ton(q[n, :3], 1.18); s.pose(q)
         s.bandeau(a-2, b-2, c+4, 12, g)
     def bandeau(s, a, b, c, h, g):
         """le pied de la tour : un rang de pierres qui dépasse"""
-        q = s.neuf(); t, A, B = s.dessus(a, a+c, b, b+c, h); q[t & ((B < b+2) | (A >= a+c-2)), :] = (*C, 255)
+        q = s.neuf(); t, A, B = s.dessus(a, a+c, b, b+c, h); q[t & ((B < b+2) | (A >= a+c-2)), :] = (*s.C, 255)
         for (m, u, v), k, d in ((s.so(a, b, c, 0, h), s.kso+.08, 8), (s.se(a+c, b, c, 0, h), s.kse+.08, 14)):
-            q[m, :3] = M; q[m & (v == h-1), :3] = C; q[m & (v == 0), :3] = D; q[m & ((u+d) % 18 == 0), :3] = D; q[m & ((u+d) % 18 > 0) & ((u+d) % 18 < 7) & (v == h-1), :3] = L; q[m, :3] = ton(q[m, :3], k); q[m, 3] = 255
+            q[m, :3] = s.M; q[m & (v == h-1), :3] = s.C; q[m & (v == 0), :3] = s.D; q[m & ((u+d) % 18 == 0), :3] = s.D; q[m & ((u+d) % 18 > 0) & ((u+d) % 18 < 7) & (v == h-1), :3] = s.L; q[m, :3] = ton(q[m, :3], k); q[m, 3] = 255
         s.pose(q)
     def toit(s, a, b, g):
         """le toit : quatre pans, on en voit deux ; ses rangs de tuiles suivent la gouttière, l'arête est droite"""
@@ -73,14 +73,14 @@ class Porte:
         n = m & (v > H_P-6); q[n, :3] = ton(q[n, :3], .6); n = m & (v <= H_P-6) & (v > H_P-12-(u//14*5 % 3)); q[n, :3] = ton(q[n, :3], .8); q[m, :3] = ton(q[m, :3], s.kso)
         arc = lambda e, x: PIED+(FLECHE+e)*np.sqrt(np.maximum(0, 1-((x//2*2+.5-cx)/(R+e))**2)); dans = lambda e, x, y: (np.abs(x-cx) <= R+e) & (y < arc(e, x)) & (y >= 0)
         trou = m & dans(0, u, v); an = np.degrees(np.arctan2((v-PIED)*R/FLECHE, u-cx)); k = np.where(v < PIED, np.where(u < cx, 20+v//11, 40+v//11), (an+7.5)//15).astype(int)      # la pierre de chaque point : les pieds, puis les claveaux
-        an_ = m & dans(11, u, v) & ~trou; T = np.array([ton(M, 1), ton(C, .92), ton((M+C)//2, .95)]); q[an_, :3] = T[k[an_] % 3]; bord = an_ & (k != np.roll(k, -1, 1)) & np.roll(an_, -1, 1) | an_ & (v < PIED) & (v % 11 == 0); q[bord, :3] = D
-        haut = an_ & ~np.roll(an_, 1, 0) & (v >= PIED); q[haut & ~bord, :3] = ton(C, 1.1);  q[an_, :3] = ton(q[an_, :3], s.kso+.1); q[trou] = 0
+        an_ = m & dans(11, u, v) & ~trou; T = np.array([ton(s.M, 1), ton(s.C, .92), ton((s.M+s.C)//2, .95)]); q[an_, :3] = T[k[an_] % 3]; bord = an_ & (k != np.roll(k, -1, 1)) & np.roll(an_, -1, 1) | an_ & (v < PIED) & (v % 11 == 0); q[bord, :3] = s.D
+        haut = an_ & ~np.roll(an_, 1, 0) & (v >= PIED); q[haut & ~bord, :3] = ton(s.C, 1.1);  q[an_, :3] = ton(q[an_, :3], s.kso+.1); q[trou] = 0
         # sous la voûte : la pierre du passage, vue par la tranche ; puis la herse ; puis la route, dans l'ombre
         prof, kf = np.full(m.shape, -1), np.zeros(m.shape, int); large = lambda x, y: (np.abs(x-cx) <= R) & (y < arc(0, x))
         for t in range(0, EP, 2):      # on remonte de deux pixels en deux pixels, le long du passage, jusqu'à la pierre de l'arc
             z = trou & (prof < 0) & ~large(u-t-2, OY-b0//2+(u-t-2)//2-(t+2)//2-Y); prof[z] = t+2; yy, xx = np.nonzero(z); kf[z] = k[np.clip(yy+(t+2)//2, 0, H-1), np.clip(xx-t-2, 0, W-1)]
         vj = OY+(12-b0)//2-1-(u-12)//2-Y; jamb = (prof >= 0) & (vj >= 0)      # le pied du flanc remonte vers le fond, avec la route
-        prof[~jamb] = -1; bas_ = jamb & (vj < PIED); kf[bas_] = 20+vj[bas_]//11; kd = np.where(kf % 2 == 0, 14, 24); col = T[kf % 3]; j_ = jamb & (((kf != np.roll(kf, -1, 0)) & np.roll(jamb, -1, 0)) | (u-12 == kd) & (vj < PIED+20)); col = np.where(j_[..., None], D, col)
+        prof[~jamb] = -1; bas_ = jamb & (vj < PIED); kf[bas_] = 20+vj[bas_]//11; kd = np.where(kf % 2 == 0, 14, 24); col = T[kf % 3]; j_ = jamb & (((kf != np.roll(kf, -1, 0)) & np.roll(jamb, -1, 0)) | (u-12 == kd) & (vj < PIED+20)); col = np.where(j_[..., None], s.D, col)
         t = u-12; col = (col*np.where(t < 8, .8, np.where(t < 20, .66, .52))[..., None]*(1 if s.sens > 0 else .85)).astype(int); q[jamb, :3] = col[jamb]; q[jamb, 3] = 255
         # le passage est à l'ombre, puis l'ombre du mur, puis la route au jour
         vu = trou & ~jamb; B = P//2-(Y-OY)-b0; ar = arc(0, u)-v; voile = np.where(B > EP+18, 70, np.where(B > EP, 115, np.where(B > 9, 175, np.where(B > 3, 145, 95)))); voile = np.where(ar < 6, np.maximum(voile, 150), voile); q[vu, :3] = (8, 8, 16); q[vu, 3] = voile[vu]
@@ -101,7 +101,7 @@ class Porte:
             s.bloc(0, LG, b, b+8, H_P, H_P+3)
             for k in range(n): s.bloc(8+26*k, 24+26*k, b, b+8, H_P+3, H_P+14)
     def dalles(s, b0, b1):
-        q = s.neuf(); t, A, B = s.dessus(0, LG, b0, b1, H_P); q[t, :3] = SOL[0]; mi = (b0+b1)//2; q[t & (B == mi), :3] = SOL[1]; r = np.where(B > mi, 0, 17); j = (A+r) % 34; q[t & (j == 0) & (B != mi), :3] = SOL[1]; q[t & (j > 2) & (j < 13) & ((B == mi-1) | (B == b1-9)), :3] = SOL[2]; q[t, 3] = 255; n = t & (B >= b1-12); q[n, :3] = ton(q[n, :3], .7); s.pose(q)
+        q = s.neuf(); t, A, B = s.dessus(0, LG, b0, b1, H_P); q[t, :3] = s.SOL[0]; mi = (b0+b1)//2; q[t & (B == mi), :3] = s.SOL[1]; r = np.where(B > mi, 0, 17); j = (A+r) % 34; q[t & (j == 0) & (B != mi), :3] = s.SOL[1]; q[t & (j > 2) & (j < 13) & ((B == mi-1) | (B == b1-9)), :3] = s.SOL[2]; q[t, 3] = 255; n = t & (B >= b1-12); q[n, :3] = ton(q[n, :3], .7); s.pose(q)
     def biaise(s, a, b, z):
         """la porte d'un mur en diagonale, au bout du chemin de ronde de la porte : un encadrement de pierre qui ressort du mur, et tout suit la pente : seuil, montants, linteau, planches, pentures (R, 28/12 : « les autres c'était déjà bon »). a : le plan du mur, b : son premier bord (26 de large), z : le seuil"""
         J, P_, H_ = 4, 18, 32; e = 2; T_ = np.array(hx('3a2010 6a3c1e 8a5228 aa7038')); k = min(1.06, max(.86, s.kse)); q = s.neuf(); m, u, v = s.se(a, b+J, P_, z, z+H_); q[m, :3] = T_[2]; w = u
@@ -111,16 +111,16 @@ class Porte:
         def pierres(b0, b1, z0, z1, d):      # un bloc de pierre et ses joints : ils suivent la pente aussi
             s.bloc(a, a+d, b0, b1, z0, z1); g, u2, v2 = s.se(a+d, b0, b1-b0, z0, z1); return g, u2, v2
         for b0 in (b+J+P_, b):
-            g, u2, v2 = pierres(b0, b0+J, z, z+H_, e); s.o[g & ((v2-z) % 11 == 10) & (v2 < z+H_-1), :3] = D; s.o[g & ((v2-z) % 11 == 9) & (v2 < z+H_-1), :3] = ton(np.array([C]), s.kse+.1)[0]
-        pierres(b-1, b+2*J+P_+1, z-3, z, e+1); g, u2, v2 = pierres(b-1, b+2*J+P_+1, z+H_, z+H_+8, e+1); n = g & ((u2 == 9) | (u2 == 18)) & (v2 < z+H_+7); s.o[n, :3] = D
+            g, u2, v2 = pierres(b0, b0+J, z, z+H_, e); s.o[g & ((v2-z) % 11 == 10) & (v2 < z+H_-1), :3] = s.D; s.o[g & ((v2-z) % 11 == 9) & (v2 < z+H_-1), :3] = ton(np.array([s.C]), s.kse+.1)[0]
+        pierres(b-1, b+2*J+P_+1, z-3, z, e+1); g, u2, v2 = pierres(b-1, b+2*J+P_+1, z+H_, z+H_+8, e+1); n = g & ((u2 == 9) | (u2 == 18)) & (v2 < z+H_+7); s.o[n, :3] = s.D
     def de_face(s, a, b, z):
         """là où un mur vu de côté arrive sur l'angle de la tour : la petite porte de la muraille (`fort.petite_porte`), bien de face, au bout du chemin de ronde ; un petit bloc de pierre posé devant l'angle, dont le dessus rejoint les deux faces (R, 28/12 : « une porte classique », « en haut », le contour en pierre de muraille). (a, b) : le milieu du seuil ; z : le chemin de ronde"""
-        D_ = np.array(FO.petite_porte(FO.STYLE)).astype(int); D_ = D_ if s.sens > 0 else D_[:, ::-1]; h, w = D_.shape[:2]; x, y = OX+a+b, OY+(a-b)//2-z; x0, y0 = x-w//2, y-h+1; q = s.neuf(); n = np.zeros((H, W), bool); coin = LG+COTE
+        D_ = np.array(FO.petite_porte(FO.style(s.nom))).astype(int); D_ = D_ if s.sens > 0 else D_[:, ::-1]; h, w = D_.shape[:2]; x, y = OX+a+b, OY+(a-b)//2-z; x0, y0 = x-w//2, y-h+1; q = s.neuf(); n = np.zeros((H, W), bool); coin = LG+COTE
         for X_ in range(x0+1, x0+w-1): n[max(0, OY+coin//2-(z+h-2)-abs(X_-OX-coin)//2):y0+1, X_] = True      # le dessus du bloc : du haut de la porte jusqu'à la tour, à cette hauteur-là
         G_ = ('LLLL.LLLLLDLLLL..LLLLDLLL.LLLL', 'CCCCCCMMCCDCCCCCCCCCCDCCCCCCMC', 'CMMCCCCCCCDCCCCCCCCCCDCMMCCCCC', 'CCCCCCCCCCDCCCCCCCCCCDCCCCCCCC', 'DDDDDDDDDDDDDDDDDDDDDDDDDDDDDD', 'LLLCCDLLLCCCCCCCCCCCCCCLLDLLLL', 'CCCMCDCCCCCCCCCCCCCCCCCCCDCMCC', 'CMCCCDCCCCCCCCCCCCCCCCCCCDCCCM', 'DDDDDDDDDDDDDDDDDDDDDDDDDDDDDD', 'LLLCCDLLLCCCCCCCCCCCCCCLLDLLLL')      # le dessus du bloc, du bord vers la tour : deux rangs de dalles, leurs joints, des éclats (R, 28/12 : « un chouillas de texture »)
         for j in range(1, 16):
             for i in range(1, w-1):
-                if n[y0-j, x0+i]: q[y0-j, x0+i, :3] = {'M': ton(C, .84), 'C': ton(C, .95), 'D': ton(M, .78), 'L': L, '.': C}[G_[(j-1) % 10][i-1]]
+                if n[y0-j, x0+i]: q[y0-j, x0+i, :3] = {'M': ton(s.C, .84), 'C': ton(s.C, .95), 'D': ton(s.M, .78), 'L': s.L, '.': s.C}[G_[(j-1) % 10][i-1]]
         o_ = n & ~np.roll(n, 2, 0); q[o_, :3] = ton(q[o_, :3], .74); q[n, 3] = 255; s.pose(q); colle(s.o, D_, x0, y0)
     def banniere(s, a, b, z, w=24, h=60):
         """la bannière, pendue à la face de devant : le même drap, les mêmes ors, vus de biais"""
@@ -130,10 +130,10 @@ class Porte:
     def couches(s, b0=4):
         """du fond vers nous : la tour du fond et le flanc du passage ; le mur, sa herse et son ombre (quelqu'un dans le passage se pose avant) ; le parapet de devant et la tour de devant (un garde du rempart se pose avant)"""
         c, O = COTE, []
-        def fin(): O.append(affine(s.o, D)); s.o = s.neuf()
+        def fin(): O.append(affine(s.o, s.D)); s.o = s.neuf()
         s.tour(-c, 0, 4); s.biaise(0, 9, H_P); s.toit(-c, 0, 4); s.banniere(8-c, 0, H_T-24); s.mur(b0, 'passage'); fin()
         s.mur(b0, 'mur'); s.ronde(b0, 0); fin(); s.ronde(b0, 1); s.tour(LG, 0, 6); s.de_face(LG+COTE+2, -2, H_P-39); s.toit(LG, 0, 6); s.banniere(LG+4, 0, H_T-24, 20); fin(); t = s.neuf(); [colle(t, q, 0, 0) for q in O]
-        for x, y in doubles(t): q = next(q for q in O[::-1] if q[y+1, x+1, 3] == 255); q[y+1, x+1, :3] = D      # un trait double, d'une couche à l'autre
+        for x, y in doubles(t): q = next(q for q in O[::-1] if q[y+1, x+1, 3] == 255); q[y+1, x+1, :3] = s.D      # un trait double, d'une couche à l'autre
         return [FO.img(q if s.sens > 0 else q[:, ::-1]) for q in O]
     def rend(s):
         o = Image.new('RGBA', (W, H)); [o.alpha_composite(q) for q in s.couches()]; return o

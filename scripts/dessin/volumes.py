@@ -9,7 +9,7 @@ from PIL import Image
 import rochers as R_, couvertures as CV
 from arbres import N, gam
 CHENE = gam('452811 754620 a46a32 c8904c e6ba76'); FONCE = gam('1e130c 382214 54351f 70492c 8e6440'); SOL = gam('4a3020 654429 7c5636 8f6743 a87c52'); PIERRE = gam('2c2a2c 4a4648 6c6664 8e867e b2a898'); BRIQUE = gam('3c1610 662a1a 8c4428 ae6238 cc8650')
-CREPI = gam('8a6a40 ac8a58 c8a870 dabe88 ead4a4'); FER = gam('222c3e 40526e 7088a4 b0c4d8 f4fafc'); NOIR = gam('101218 20242e 363c4a 545c6c 808898'); OR = gam('6a3a00 a86200 f0a010 ffd850 fff6c0'); CUIR = gam('2a1408 4a2412 6e381c 985830 bc7e4c'); TOILE = gam('5e4c30 82704a a69268 c6b48a e2d4ae'); VERT = gam('0a2c12 125024 1c7434 3a9a4c 74c474'); CENDRE = gam('141216 221e22 363034 4e464a 6a6064'); EAU = gam('123a5c 1f5682 3a7ca8 78b4d4 d4f0f8')
+CREPI = gam('7c4c2c ac7448 d2b684 ead6ac f8eed2'); FER = gam('222c3e 40526e 7088a4 b0c4d8 f4fafc'); NOIR = gam('101218 20242e 363c4a 545c6c 808898'); OR = gam('6a3a00 a86200 f0a010 ffd850 fff6c0'); CUIR = gam('2a1408 4a2412 6e381c 985830 bc7e4c'); TOILE = gam('5e4c30 82704a a69268 c6b48a e2d4ae'); VERT = gam('0a2c12 125024 1c7434 3a9a4c 74c474'); CENDRE = gam('141216 221e22 363034 4e464a 6a6064'); EAU = gam('123a5c 1f5682 3a7ca8 78b4d4 d4f0f8')
 VIOLET = gam('140e38 261e58 463c94 6a5cc8 a498f0'); CYAN = gam('062c48 0c6c94 18b4d8 4af0ff c0fcff')      # le port
 ROUGE = gam('3c0406 6a0a0c a01410 d42a1c f4644a'); BLEU = gam('00143c 002664 0046b7 2c74dc 7cb4f4')      # les montagnes
 LUM = np.array((.5, .3, .81)); OMB_HAUT = np.array((.5, -.36, .79)); OMB_FACE = np.array((.3, .55, .78)); SEUILS = (.05, .36, .63, .835)
@@ -137,7 +137,12 @@ def grain(q, X, Y, Z, n, g):
         a = np.arctan2((Y-q['y'])/q['k'], X-q['x']); return maconnerie(a*q.get('r', 20)+200, Z, g, q.get('h', 4), q.get('l', 8))
     if t == 'sillons':      # le dessus d'une meule : des rayons taillés
         a = np.degrees(np.arctan2((Y-q['y'])/q['k'], X-q['x']))-q.get('tourne', 0)+400; R = np.hypot(X-q['x'], (Y-q['y'])/q['k']); C = R_.cellules(g+3, X.shape[1], X.shape[0], 8); return np.where(haut & (np.abs(a % 40-20)*R < 42) & (R > 5), -1, 0)+np.where(C > 1, 1, np.where(C < -1, -1, 0))*(~haut), zero[1]
-    if t == 'crepi': C = R_.cellules(g+3, X.shape[1], X.shape[0], 16, .5)+R_.cellules(g+4, X.shape[1], X.shape[0], 7, .5)*.5; return np.where(C > 1.05, 1, np.where(C < -1.05, -1, 0)), zero[1]
+    if t == 'crepi':      # un enduit à la chaux (R, 28/12 : « la texture beige pas ouf ») : clair et calme, son haut à l'ombre du toit ; quelques traces de truelle, et là où il est tombé, au pied, les briques qu'il cachait
+        H = hasard(g+31); zb = q.get('z0', 0); u, v = np.floor(X+400).astype(int), np.floor(Z-zb).astype(int); a, b = 26, 15; i, j = u//a, v//b; d = np.ones(X.shape, int); creux = np.zeros(X.shape, bool)
+        r, r2, r3 = H[(i*5+j*3) % 97, 11], H[(i*7+j*11) % 97, 23], H[(i*3+j*17) % 97, 37]; x, y = u-i*a-3-(r2*10).astype(int), v-j*b-4-(r3*6).astype(int); l = 5+(r2*5).astype(int); y = y-(np.abs(x-l/2) < l/4); d = np.where((r < .3) & (x >= 0) & (x < l) & (y == 0), 2, d); d = np.where((r < .3) & (x >= 1) & (x < l+1) & (y == -1), 0, d)
+        s_ = q.get('pente'); sous = (s_[2]-s_[0]*np.abs(X-s_[1])-Z)/1.3-9 if s_ else q['z1']-Z-6 if 'z1' in q else np.full(X.shape, 99.); onde = np.sin(u*.23+g)*1.1+np.sin(u*.61+g*2)*.7; d = np.where(sous < 4.5+onde, 0, d)
+        L = 46; k = u//L; p, p2 = H[k % 97, 5], H[k % 97, 19]; pied = 12 if zb < 1 else 6 if s_ is None else 99; cx, rx, ry = k*L+12+p2*(L-24), 7+p2*5, 7+p*9; e = lambda dv: np.hypot((u+.5-cx)/rx, np.maximum(v+dv+.5-pied+3, 0)/ry)+np.sin(u*1.1+k)*.06+np.sin(v*1.7+k*2)*.08
+        tombe = (p < .5) & (e(0) < 1) & face; rang = v//4; brique = tombe & (v % 4 != 0) & ((u+rang*4) % 8 != 0) & (e(1) < 1); d = np.where(tombe, -1, d); return d, creux | tombe & ~brique
     if t == 'grain': H = hasard(g % 50)[np.floor(np.where(haut, Y, Z)).astype(int) % 97, np.floor(X).astype(int) % 97]; return np.where(H < .22, -1, np.where(H > .8, 1, 0))-1*(~haut), zero[1]
     if t == 'vitre': C = np.floor(X*.8+Z+g*3).astype(int) % 26; return np.where(C < 5, 2, np.where((C > 7) & (C < 10), 2, 0)), zero[1]      # deux reflets en biais
     if t == 'fer': C = np.floor((X+Y*2+Z+g*7)).astype(int) % 23; return np.where(C == 0, 1, 0)*haut, zero[1]

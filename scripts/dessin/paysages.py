@@ -7,7 +7,7 @@ from base import art_
 from vie import *
 from facades import *
 import sols as SO, village as VI, flotte as FL, moisson as MO, cueillette as CU, berger as BE, rochers as R_, vie as V, meubles as M, decor as DE
-FEUX = {'reverbere': (12, 34, 1.3), 'brasero': (0, 28, 1.9), 'feu': (0, 8, 1.6), 'phare': (0, 130, 6)}      # ce qui éclaire la nuit : où est la flamme, et sa portée dans le jeu (`REGLAGES.lumieres`, en unités)
+FEUX = {'reverbere': (12, 34, 1.3), 'brasero': (0, 28, 1.9), 'feu': (0, 8, 1.6), 'phare': (0, 222, 6)}      # ce qui éclaire la nuit : où est la flamme, et sa portée dans le jeu (`REGLAGES.lumieres`, en unités)
 class Lieu:
     def __init__(s, w, h, fond='herbe'): s.w, s.h = w*16, h*16; s.carte, s.zone, s.trait = SO.peint_carte(w, h, fond); s.L = []; s.bats = []; s.ponts = []; s.feux = []
     def mets(s, y, f): s.L.append((y, len(s.L), f)); return s

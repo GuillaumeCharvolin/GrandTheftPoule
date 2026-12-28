@@ -54,12 +54,12 @@ def profil(s, f, v, haut, F, bas, h, trou, doux=False):
 def bordure(s, f, haut, bas, F, trou):
     """là où il n'y a pas d'herbe pour déborder (la carrière) : le bord vu d'en haut est fait d'éclats de roche, posés sur le vide ; tout autour, au-dessus d'une paroi aussi : la ligne ne s'arrête pas (R, 28/12)"""
     nu = haut & ~np.isin(s.S[f], [SO.CODE[q] for q in VERTS+('neige', 'route', 'chemin')]); vide = bas | F; pres = lambda n: np.logical_or.reduce([cale(vide, dy, dx) for dy, dx in ((0, n), (0, -n), (n, 0), (-n, 0), (0, n//2), (0, -n//2), (n//2, 0), (-n//2, 0))])
-    v, e = (s.tuile(q)[f] for q in SO.cel(58, 16, .7, True)); touche = np.unique(v[nu & pres(4)]); sauf = trou | haut & np.isin(s.S[f], [SO.CODE['chemin'], SO.CODE['route']]); m = nu & np.isin(v, np.setdiff1d(touche, np.unique(v[sauf]))) & pres(16)      # pas de pierre coupée par un escalier ou une piste
+    v, e = (s.tuile(q)[f] for q in SO.cel(58, 16, .7, True)); touche = np.unique(v[nu & pres(9)]); sauf = trou | haut & np.isin(s.S[f], [SO.CODE['chemin'], SO.CODE['route']]); m = nu & np.isin(v, touche) & pres(18) & ~(np.isin(v, np.unique(v[sauf])) & PL.elargi(sauf, 30))      # pas de pierre coupée par un escalier ou une piste ; seulement là : le motif se répète, la même pierre est aussi ailleurs
     if not m.any(): return
     k = np.where(v > -.1, 3, 2); dedans = m & (e > 1.1); jour = dedans & ~(cale(dedans, 2, 0) & cale(dedans, 0, -2)); nuit = dedans & ~(cale(dedans, -2, 0) & cale(dedans, 0, 2)); k = np.where(nuit, k-1, k); k = np.where(jour, 4, k); k = np.where(~dedans, 0, k); s.im[f][m, :3] = np.array([ROC[i] for i in range(5)])[k][m]; o = nu & ~m & (cale(m, 1, 0) | cale(m, 0, -1)); teinte(s, f, o, .72)
 def au_niveau(s):
     """le sol au bord de l'eau, là où l'eau est à sa hauteur : une rive, des roseaux. Ailleurs l'eau est en contrebas"""
-    niv = s.C.niv; dur = s.C.net(PL.ILOT, *[q[5] for q in PL.ETAGES if q[4] and q[2] > 0]); lit_ = np.where(s.C.terre, niv, np.where(PL.elargi(dur, 12), -9, 0)); return ~(PL.elargi(s.eau & (lit_ < 1), 14) & (niv > 0) | PL.elargi(s.eau & (lit_ == -9), 14))
+    niv = s.C.niv; dur = s.C.net(PL.ILOT, *[q[5] for q in PL.ETAGES if q[4] and q[2] > 0]); lit_ = np.where(s.C.terre, niv, np.where(PL.elargi(dur, 12), -9, 0)); return ~(PL.elargi(PL.elargi(s.eau & (lit_ < 1), 14) & s.eau, 14) & (niv > 0) | PL.elargi(s.eau & (lit_ == -9), 14) | np.logical_or.reduce([PL.elargi(niv >= k, 10) & (niv < k) for k in np.unique(niv) if k > 0] or [niv < -99]))      # le filet de sol au pied d'une falaise n'est pas une rive (R, 28/12 : « il ne peut pas y avoir de roseaux ici, c'est censé être une falaise »)
 def bord(s, f, v, haut, bas, h, trou, fond=None):
     """tout le tour d'une hauteur, dans le cadre f ; haut, bas : le sol d'en haut, celui d'en bas ; h : la hauteur, en pixels"""
     hc = h if fond is None else np.round(h*fond).astype(int)[None, :]      # une marche qui meurt : de moins en moins haute, puis plus rien, pas même un trait
@@ -105,6 +105,12 @@ def bord(s, f, v, haut, bas, h, trou, fond=None):
             if (w*2654435761 >> 7) % 23 == 0: s.touffes = getattr(s, 'touffes', [])+[(x+f[1].start, y+f[0].start+2, w, int(s.S[f][y+1, x]))]
     return F
 def bas_autour(b): return cale(b, 0, 1) | cale(b, 0, 2) | cale(b, 0, -1) | cale(b, 0, -2) | cale(b, 1, 0) | cale(b, 2, 0)
+def quai(s):
+    """la digue : de la pierre jusqu'au bord, un rebord d'éclats de roche tout autour, et de face, un petit mur au-dessus de l'eau ; ni sable, ni terre, ni roseaux (R, 28/12)"""
+    m = getattr(s, 'mole_', None)
+    if m is None or not m.any(): return
+    f = (slice(None), slice(None)); non = np.zeros_like(m); h = 13; D = FA.colonne(m); F = (D > 0) & (D <= h) & ~m & s.eau; bordure(s, f, m, s.eau, non, non); t = roche(80)[-h:]; Y, X = np.mgrid[:s.h, :s.w]
+    s.im[F, :3] = (t[np.clip(D-1, 0, h-1), (X+s.gx) % t.shape[1]]*.82).astype(np.uint8)[F]; g = F & (D == 1) | ~m & s.eau & (cale(m, 0, 1) | cale(m, 0, -1) | cale(m, -1, 0)); s.im[g, :3] = ROC[0]*.6; b = F & (D == h); s.im[b, :3] = (22, 48, 84); e = cale(b, 2, 0) & ~F & s.eau & (np.sin((X+s.gx)*.061)+np.sin((X+s.gx)*.137+2) > -.9); s.im[e, :3] = (112, 178, 206)
 def berges(s, trou):
     """l'eau au niveau du sol (R, 28/12 : « soit il y a des roseaux qui poussent à côté de l'eau, soit c'est une falaise avec l'eau en contrebas ») : l'herbe, un filet de terre mouillée, l'eau claire du bord ; aucune hauteur, aucune ombre"""
     S, c = s.S, SO.CODE; pres = PL.elargi(s.face, 3) | ~au_niveau(s)

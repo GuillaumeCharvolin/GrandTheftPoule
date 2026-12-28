@@ -156,7 +156,7 @@
 | 12 | le moulin | lui va, en veut plus | `village.BATIMENTS['moulin'](2, 'plaines')` |
 | 13 | la grange | vu, lui va | `village.BATIMENTS['grange'](1, 'plaines')` |
 | 14 | la cabane | vu, lui va | `village.BATIMENTS['cabane'](1, 'hors')` |
-| 15 | le phare | vu, lui va | `village.BATIMENTS['phare'](1, 'port')` |
+| 15 | le phare | validé | `village.BATIMENTS['phare'](1, 'port')` |
 
 ## Meubles et postes (`meubles.py` : chaque fonction rend des formes, `meubles.rends` les dessine ; les ateliers validés : `atelier.py`, `moulin.py`)
 `art/reserve/meubles.png`
@@ -244,3 +244,7 @@
 | les gros blocs gris unis sur une façade | « pas fan de cette texture » (28/12) | la brique de la muraille, le torchis et le bois (`facades.py`) |
 | les nodes de lapis-lazuli de la carrière | « pas trop trop fan » (28/12) | les veines blanches seulement |
 | les rochers en rang sur le sol nu de la carrière | « zone avec des ressources » (28/12) | des éperons soudés à la paroi (`carriere.eperon`) |
+| la meule de pierre appuyée au mur du moulin | « super moche » (28/12) | des gerbes (`moulin_pont.BLES`) |
+| les sacs de farine unis | « manque toujours de texture » (28/12) | le sac du meunier (`meubles.SAC`) |
+| une porte penchée sur l'angle d'une tour | « une porte classique », de face, en haut (28/12) | `porte34.Porte.de_face` |
+| le palier carré en haut d'un escalier, contre un mur vu de côté | « tu pourrais couper la plateforme » (28/12) | `fort.longe(…, bout=True)` |

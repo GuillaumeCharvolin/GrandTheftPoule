@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from facades import *
 from facades import ICONES
 from volumes import NOIR
-import meubles as M, village as V
+import meubles as M, salle as SL, village as V
 from PIL import ImageDraw
 EAU_ = 200; R_ROUE, L_ROUE = 46, 46; X_ROUE = -EAU_+36; Y_ROUE, Z_ROUE = -66, 24      # la rivière fait 200 pixels de large ; la roue tient entre la rive gauche et l'aile
 POULE = ('.kk.........krk...', 'kclk.......krrrk..', 'koclk.....kcclrk..', 'kdoclk....kclclk..', '.kdoclk..kcllNlkk.', '.kddoclkkcclllljjk', '..kddocccllllllkk.', '..kdkocllllllolrk.', '...kddlkkllloolk..', '...kdoolkkkooodk..', '....kddooooodck...', '.....kkdddddkk....', '.......kkFkk......', '.........F........')
@@ -41,20 +41,9 @@ def poule(im, x, y):
     for j, l in enumerate(POULE):
         for i, q in enumerate(l):
             if q != '.': d[x-9+i, y-16-len(POULE)+j] = C[q]
-def meule(im, x, y, r=11):
-    """une vieille meule posée contre le mur"""
-    d = im.load(); T = gam('3c3a3c 625f5e 86827c aaa498 c8c2b4')
-    for j in range(-r-1, r+2):
-        for i in range(-r-1, r+2):
-            h = math.hypot(i, j)
-            if h < r+1: d[x+i, y-r+j] = N if h > r-.1 or h < 3 else T[1 if h > r-1.6 and i-j < 0 else 4 if h > r-1.8 and i-j > 6 else 1 if abs((math.atan2(j, i)*8/math.pi) % 1-.5) < .1 and h > 4 else 3 if i-j > 0 else 2]
-def sac(im, x, y, k=0):
-    """un sac de farine"""
-    d = im.load(); T = gam('7a6444 a88c62 d0b888 ecdcb4')
-    for j in range(15):
-        w = (2, 3, 2, 4, 5, 6, 6, 7, 7, 7, 7, 7, 7, 6, 5)[j]
-        for i in range(-w-1, w+2): d[x+i, y-15+j] = N if abs(i) == w+1 or j == 14 else T[1] if j == 2 or i < -w+2 else T[3] if i > w-3 and j > 4 else T[2]
-    [d.__setitem__((x+i, y-16), N) for i in range(-2, 3)]
+# le sac de farine de l'atelier (validé : `meubles.SAC`), fermé : le col froncé, noué d'une corde ; c'est lui que la poulie monte
+SAC_FERME = M.grille(('.....kkkkkkkkkk.....', '....kcdkedekdeek....', '....kbddedeeddek....', '.....kbcddedddk.....', '......krRrRrRk......', '.....kkaakaakkk.....', '....kbcdbdedcddk....', '...kbbcdccdeccddk...', '..kbbccdccddcddcck..', '..kbbcdccddeccddck..', '.kbbccdccdeecddcdck.', '.kbbcddccdeecddecdk.', '.kabccdccddeccdecdk.', 'kabbccdbccdecbcddcdk', 'kabbcccbccddcbcdddck', 'kabbbccbbcddcbccddck', 'kaabbbccbccccbbcccbk', 'kaaabbbbbbccccbbccbk', '.kaaabbbbbbbcccbbbk.', '..kkaaaaabbbbbbbkk..', '....kkkkkkkkkkkk....'), dict(zip('abcde', M.TOILE), r=(122, 74, 34, 255), R=(190, 136, 70, 255)))
+BLES = [SL.botte(g) for g in range(4)]      # le blé coupé de l'atelier
 @functools.lru_cache(None)
 def piece(stade=2, var=0):
     P = 'plaines'; w = 58+4*stade; x0, x1 = 38, 38+2*w; xc = (x0+x1)/2; h = 74; D = 74; T_ = PAYS[P]['tissu']; xp = xc-14*(var % 2 == 0)+14*(var % 2)
@@ -81,8 +70,8 @@ def piece(stade=2, var=0):
         for i, j in ((-18, -10), (-6, -13), (9, -11), (20, -8), (-27, -6), (27, -5)): d[ox+X_ROUE+i, Y+j] = d[ox+X_ROUE+i+1, Y+j] = EAU[4]
         cx, cy = round(ox+xc), oy-h-34+10      # la corde de la poulie, et le sac qui monte
         for j in range(0, 42): d[cx, cy+j-2] = (176, 144, 84, 255); d[cx-1, cy+j-2] = N; d[cx+1, cy+j-2] = N
-        sac(im, cx, cy+55); affiche(e, 14, 'epi')(im, ox, oy); meule(im, round(ox+(x1-13 if var % 2 == 0 else x0+16)), oy+2)
-        for k, q in enumerate(((x0+13, 3), (x0+26, 6)) if var % 2 == 0 else ((x1-12, 3), (x1-26, 6))): sac(im, round(ox+q[0]), oy+q[1])
+        SL.colle(im, cx, cy+57, SAC_FERME); affiche(e, 14, 'epi')(im, ox, oy); SL.tas(im, round(ox+(x1-9 if var % 2 == 0 else x0+10)), oy+5, BLES, (2, 1))      # le blé qui attend d'être moulu (la vieille meule contre le mur : « super moche », R, 28/12)
+        for dx, dy in ((5, 3), (20, 11)): SL.pose_ombre(im, round(ox+(x0+dx if var % 2 == 0 else x1-dx)), oy+dy, M.SAC, 20)
         for x in (a+26, a+66, a+106, a+146)[:3 if b-a < 160 else 4]: fleurs(im, round(ox+x), oy-z-5+3, 18, g=int(x)+9)
         fleurs(im, round(ox+o), oy-15+8, 18, g=4)
         poule(im, round(ox+xc), oy-round(haut_())-D-4)      # au bout du faîte, sur le ciel : au milieu du toit, on ne la lisait pas (R, 28/12)

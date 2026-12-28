@@ -33,10 +33,13 @@ def pan(s, w, g=1, av=None, ar=None, bouts=(0, 0), dehors=False, tours=(0, 0), t
         if bouts[k]: a[7:106, x] = (0, 0, 0, 255)
     return img(affine(a, d))
 KM_R = 37      # la demi-largeur du corps d'une tour
-def cote(s, h, g=None, dr=None):
-    """un mur vu d'en haut, qui vient vers nous : les dalles au milieu, un parapet et ses merlons de chaque côté. g, dr : d'où à où va le parapet de gauche, de droite (plus court là où un autre mur s'ouvre)"""
+def cote(s, h, g=None, dr=None, tg=(), td=()):
+    """un mur vu d'en haut, qui vient vers nous : les dalles au milieu, un parapet et ses merlons de chaque côté. g, dr : d'où à où va le parapet de gauche, de droite (plus court là où un autre mur s'ouvre) ; tg, td : là où un escalier arrive, pas de parapet"""
     d, m, c, l = s['bord']; w = 2*EP; a = np.zeros((h, w, 4), int); sol = s['sol'](max(h, 60), 26, 2).transpose(1, 0, 2)[:h]; a[:, 10:36, :3] = sol; a[:, 10:36, 3] = 255
-    for x, (u, v) in ((0, g or (0, h)), (36, dr or (0, h))):
+    for x, T in ((0, tg), (36, td)):
+        for u, v in T: a[u:v, x:x+10, :3] = sol[u:v, 3:13]; a[u:v, x:x+10, 3] = 255; a[[u, v-1], x:x+10, :3] = 0
+    coupe = lambda q, T: list(zip([q[0]]+[v for _, v in T], [u for u, _ in T]+[q[1]]))
+    for x, (u, v) in [(0, q) for q in coupe(g or (0, h), tg)]+[(36, q) for q in coupe(dr or (0, h), td)]:
         if v <= u: continue
         a[u:v, x:x+10, 3] = 255; a[u:v, x+1:x+9, :3] = m; a[u:v, x+7:x+9, :3] = c; a[u:v, [x, x+9], :3] = 0
         if x: a[u:v, 33:36, :3] = (sol[u:v, 23:26]*.72).astype(int)      # l'ombre du parapet de droite, qui tombe à gauche
@@ -95,8 +98,9 @@ def etendard(pays='plaines', h=58):
             if q != '.': jour = i > 0; c[14+j, cx+i] = {'D': O[2+jour] if j < 9 else O[1+jour], 'I': O[0], 'W': np.array((255, 244, 214) if jour else (232, 210, 160)), 'E': V[0], 'N': V[0]}[q]
     a[4:4+h, 3:3+w, :3] = c; a[4:4+h, 3:3+w, 3] = z*255; a = cerne(np.pad(a, 1)[..., 1:5] if 0 else a); p = np.zeros((5, w+6, 4), int); p[..., 3] = 255; p[..., :3] = O[2]; p[1, :, :3] = O[3]; p[3:, :, :3] = O[1]; p[0] = p[-1] = (0, 0, 0, 255); p[:, (0, -1)] = (0, 0, 0, 255); a[:5] = p; return img(a)
 def tour(s, haute=0, sorte='fenetre'):
-    """sorte : une fenêtre ; « ronde » : un chemin de ronde arrive devant elle, donc la porte par où passent les gardes ; « bannière » : de chaque côté de la grande porte"""
-    a, x, y = BR.tour(dict(s, fenetre=int(sorte == 'fenetre')), corps=H_T+haute); I = img(a)
+    """sorte : une fenêtre ; « porte » : la même, et sa petite porte au pied, par où l'on monte (R, 28/12) ; « ronde » : un chemin de ronde arrive devant elle, donc la porte par où passent les gardes ; « bannière » : de chaque côté de la grande porte"""
+    a, x, y = BR.tour(dict(s, fenetre=int(sorte in ('fenetre', 'porte'))), corps=H_T+haute); I = img(a)
+    if sorte == 'porte': p = petite_porte(s); I.alpha_composite(p, (x-p.width//2, y-p.height+2))
     if sorte == 'ronde': p = petite_porte(s); I.alpha_composite(p, (x-p.width//2, y-66-p.height+1))
     if sorte == 'bannière': b = etendard(s.get('pays', 'plaines')); I.alpha_composite(b, (x-b.width//2, y-H_T-haute+14))
     return I, x, y
@@ -113,16 +117,18 @@ def petite_porte(s):
     """la même, son cadre dans la pierre du mur, le bois un peu plus clair pour qu'elle se voie"""
     a = _porte_maison().copy(); f = a[..., :3]; ecart = f.max(-1)-f.min(-1); g = f.mean(-1); battant = np.zeros(g.shape, bool); battant[12:39, 7:24] = True; cadre = (ecart < 26) & (g > 40) & ~battant | (g > 130) & ~battant; T = np.array(s['bord']); f[cadre] = T[np.digitize(g[cadre], (112, 150, 185))]; bois = (f[..., 0] > f[..., 2]*1.5) & (f[..., 0] < 150); f[bois] = np.clip(f[bois]*1.45+(8, 6, 0), 0, 255).astype(int); f[battant & (ecart < 26) & (g > 40)] = (62, 26, 10); f[battant & (f[..., 0] > 160) & (f[..., 0] < 200)] = (115, 49, 24); a[(a[..., 3] > 0) & (a[..., 3] < 255)] = 0; a = affine(ferme(a), T[0]); f = a[..., :3]; f[battant & (f[..., 1] > f[..., 0]) & (f[..., 1] > f[..., 2])] = (62, 26, 10); return img(a)
 def montee(s, w=44): return ES.fait('1', w, True)      # l'escalier du rempart, de face : de petites marches, dans la pierre claire du mur
-def longe(s, n=11):
-    """l'escalier du rempart, le long du mur : on le monte de gauche à droite, il finit en palier au chemin de ronde ; il prend peu de place dans la cour. Le pied du mur est au rang 66"""
-    d, m, c, l = s['bord']; pas, prof, pal = 7, 24, 30; W = n*pas+pal+2; a = np.zeros((66+prof+2, W, 4), int); f = s['face'](W, 80, 21)
+def longe(s, n=11, sens=1, bout=False):
+    """l'escalier du rempart, le long du mur : on le monte de gauche à droite, il finit en palier au chemin de ronde ; il prend peu de place dans la cour. Le pied du mur est au rang 66. sens=-1 : on le monte de droite à gauche. bout : il arrive par le bout contre un mur vu de côté : pas de palier, la dernière marche touche le chemin de ronde (R, 28/12)"""
+    d, m, c, l = s['bord']; pas, prof, pal = 7, 24, 7 if bout else 30; W = n*pas+pal+2; a = np.zeros((66+prof+2, W, 4), int); f = s['face'](W, 80, 21)
     for k in range(n+1):
-        x0 = 1+k*pas; x1 = x0+(pas if k < n else pal); h = min(66, 6*(k+1)-(k == n)*0); y0 = 66-h; y1 = y0+prof; a[y0:y1, x0:x1, :3] = c; a[y0:y1, x1-2:x1, :3] = l; a[y0:y0+2, x0:x1, :3] = m; a[y0:y1, x0, :3] = d; bas = 66+prof; a[y1:bas, x0:x1, :3] = f[:bas-y1, x0:x1]; a[y1:min(bas, y1+4), x0:x1, :3] = m; a[y1, x0:x1, :3] = l; a[min(bas-1, y1+3), x0:x1, :3] = d; a[y0:bas, x0:x1, 3] = 255
+        x0 = 1+k*pas; x1 = x0+(pas if k < n else pal); x0, x1 = (x0, x1) if sens > 0 else (W-x1, W-x0); h = min(66, 6*(k+1)-(k == n)*0); y0 = 66-h; y1 = y0+prof; a[y0:y1, x0:x1, :3] = c; a[y0:y1, x1-2:x1, :3] = l; a[y0:y0+2, x0:x1, :3] = m; a[y0:y1, x0, :3] = d; bas = 66+prof; a[y1:bas, x0:x1, :3] = f[:bas-y1, x0:x1]; a[y1:min(bas, y1+4), x0:x1, :3] = m; a[y1, x0:x1, :3] = l; a[min(bas-1, y1+3), x0:x1, :3] = d; a[y0:bas, x0:x1, 3] = 255
         if k < n: a[y0, x0:x1, :3] = d
-    bas = 66+prof; z = a[bas-9:bas, :, :3]; g = a[bas-9:bas, :, 3] > 0; z[g] = m; a[bas-9, :, :3] = np.where(a[bas-9, :, 3:] > 0, c, 0); a[bas-3:bas, :, :3] = np.where(a[bas-3:bas, :, 3:] > 0, d, 0); o = cerne(np.pad(a, ((1, 0), (0, 0), (0, 0)))); o[:14, W-pal:W-1] = np.pad(a, ((1, 0), (0, 0), (0, 0)))[:14, W-pal:W-1]; return img(affine(o, d))
-def cote_dessous(h, s=STYLE):
+    bas = 66+prof; z = a[bas-9:bas, :, :3]; g = a[bas-9:bas, :, 3] > 0; z[g] = m; a[bas-9, :, :3] = np.where(a[bas-9, :, 3:] > 0, c, 0); a[bas-3:bas, :, :3] = np.where(a[bas-3:bas, :, 3:] > 0, d, 0); q = np.pad(a, ((1, 0), (0, 0), (0, 0))); o = cerne(q); L = slice(W-pal, W-1) if sens > 0 else slice(1, pal)
+    if not bout: o[:14, L] = q[:14, L]; return img(affine(o, d))
+    o = affine(o, d); i = -1 if sens > 0 else 0; o[2:prof+1, i] = o[2:prof+1, i-1 if sens > 0 else 1]; return img(o)      # le palier touche le chemin de ronde : pas de trait entre les deux
+def cote_dessous(h, s=STYLE, tg=(), td=()):
     """un mur qui part d'une tour de trois quarts et vient vers nous : il commence sous ses deux faces, en V"""
-    a = np.array(cote(s, h)).astype(int); w = 2*EP; X = np.arange(w); v = 11-np.abs(X-w//2+.5).astype(int)//2      # le bas de la tour, vu à la hauteur du mur
+    a = np.array(cote(s, h, None, None, tg, td)).astype(int); w = 2*EP; X = np.arange(w); v = 11-np.abs(X-w//2+.5).astype(int)//2      # le bas de la tour, vu à la hauteur du mur
     for x in range(w): a[:max(0, v[x]), x] = 0; a[v[x], x] = (0, 0, 0, 255); f = a[v[x]+1:v[x]+4, x, :3]; f[:] = (f*.72).astype(int)
     return img(a)
 class Fort:
@@ -147,7 +153,7 @@ class Fort:
             if ya == yb:
                 dehors = xb < xa; (a, A), (b, B) = sorted(((xa, f.c[i]), (xb, f.c[(i+1) % n]))); N = sorted([(x-pw//2, x+pw//2, 0) for x, y in f.p if y == ya and a < x < b]+[(x-ew//2, x+ew//2, 1) for x, y in f.a if y == ya and a < x < b]); X = [a]+[v for q in N for v in q[:2]]+[b]; eau = [0]+[k for *_, k in N for _ in (0, 1)]+[0]
                 for k in range(0, len(X), 2):
-                    u, v = X[k], X[k+1]; tg, td = S[A] if k == 0 else 1, S[B] if k == len(X)-2 else 1; pg, pd = k > 0, k < len(X)-2; ag, ad = pg and eau[k], pd and eau[k+1]; u0, v0 = u-(0 if tg else EP), v+(0 if td else EP); w = v0-u0; tr = [(x-mw//2+2-u0, x+mw//2-2-u0) if q == 'face' else (x+lw//2-31-u0, x+lw//2-u0) for x, y, q in f.m if y == ya and u0 < x < v0]
+                    u, v = X[k], X[k+1]; tg, td = S[A] if k == 0 else 1, S[B] if k == len(X)-2 else 1; pg, pd = k > 0, k < len(X)-2; ag, ad = pg and eau[k], pd and eau[k+1]; u0, v0 = u-(0 if tg else EP), v+(0 if td else EP); w = v0-u0; tr = [(x-mw//2+2-u0, x+mw//2-2-u0) if q == 'face' else (x+lw//2-31-u0, x+lw//2-u0) for x, y, q in f.m if q in ('face', 'longe') and y == ya and u0 < x < v0]
                     bord = lambda T_ok, P_ok, E_ok, C_, sens: 2 if E_ok else (18+R_T if P_ok else R_T+1) if T_ok else 56 if bas[C_] == sens else 20      # où commencent les merlons : après la tour, après l'autre mur, ou après la pierre d'angle
                     G_, D_ = bord(tg, pg, ag, A, 1), bord(td, pd, ad, B, 1); g_, d_ = bord(tg, pg, ag, A, -1), bord(td, pd, ad, B, -1)
                     im(ya, pan(s, w, 3+i*5+k, (G_, w-D_), (g_, w-d_), (not tg, not td), dehors, (tg and not ag, td and not pd), tr), u0, ya-106)
@@ -156,23 +162,24 @@ class Fort:
                     if k: im(ya+1, EAU, u, ya-134+EAU_BAS); continue
                     im(ya+1, PO, u, ya-134); O.append([(u+20, ya-56), (v-20, ya-56), (v-20, ya-10), (u+20, ya+8)])
             else:
-                x = xa; a, b = sorted((ya, yb)); O.append([(x-EP, a-20), (x-EP, b), (x-62, b-36), (x-62, a-20)]); h, fin = a-60 if S[x, a] else a-92, b-HAUT if S[x, b] else b-84; g, dr = [0, fin-h], [0, fin-h]
-                if (x, a) in biais: h = a-57; im(b+.5 if not S[x, b] else a+41, cote_dessous(fin-h, s), x-EP, h); continue
+                x = xa; a, b = sorted((ya, yb)); esc = lambda q, h: [(y-91-h, y-64-h) for X, y, k in sorted(f.m) if X == x and a < y < b+40 and k == q]; O.append([(x-EP, a-20), (x-EP, b), (x-62, b-36), (x-62, a-20)]); h, fin = a-60 if S[x, a] else a-92, b-HAUT if S[x, b] else b-84; g, dr = [0, fin-h], [0, fin-h]
+                if (x, a) in biais: h = a-57; im(b+.5 if not S[x, b] else a+41, cote_dessous(fin-h, s, esc('ouest', h), esc('est', h)), x-EP, h); continue
                 # un angle rentrant : à chaque coin, une pierre en L où finissent les deux parapets
                 for y, haut in ((a, 1), (b, 0)):
                     if S[x, y]: continue
                     droite = [q for q in f.c if q[1] == y and q[0] != x and abs(f.c.index(q)-f.c.index((x, y))) in (1, n-1)][0][0] > x; de, di = (g, dr) if droite else (dr, g); k = 0 if haut else 1; de[k], di[k] = (8, 32) if haut else (b-94-h, b-118-h)
                     for ou in ('dehors', 'dedans'): P_, px, py = angle(s, f"{ou}, {'devant' if haut else 'fond'}", not droite); im(y+.6+(ou == ('dedans' if haut else 'dehors'))*.1, P_, x-EP+px, y-106+py)
-                im(b-60 if (x, b) in biais else a+9 if S[x, a] and S[x, b] else b+.5 if not S[x, b] else a+.5, cote(s, fin-h, g, dr), x-EP, h)
+                im(b-60 if (x, b) in biais else a+9 if S[x, a] and S[x, b] else b+.5 if not S[x, b] else a+.5, cote(s, fin-h, g, dr, esc('ouest', h), esc('est', h)), x-EP, h)
                 if S[x, a]: c.mets((a+9 if S[x, b] else b+.5)+.05, lambda K, x=x, h=h: (ombre(K, [(x-EP+1, h), (x+EP-2, h), (x+EP-2, h+3), (x-EP+1, h+3)]), K.paste((0, 0, 0, 255), (x-EP, h-1, x+EP, h))))
         for x, y in f.c:
             if S[x, y] and (x, y) not in biais: T0 = T_ if bas.get((x, y)) == 1 else T; O.append([(x+6, y+7), (x-34, y+7), (x-76, y-20), (x-76, y-52), (x-34, y-60)]); im(y+8, T0, x-tx, y+6-ty)
         for x, y, q in f.m:      # il part du chemin de ronde et finit au sol, devant le mur ou le long du mur
             if q == 'face': O.append([(x-mw//2, y), (x+mw//2-8, y), (x+mw//2-8, y+33), (x-mw//2-12, y+33)]); im(y+34, mo, x-mw//2, y-82)
-            else: O.append([(x-lw//2, y), (x+lw//2, y), (x+lw//2, y+28), (x-lw//2-14, y+28)]); im(y+24, lo, x-lw//2, y-67)
+            elif q == 'longe': O.append([(x-lw//2, y), (x+lw//2, y), (x+lw//2, y+28), (x-lw//2-14, y+28)]); im(y+24, lo, x-lw//2, y-67)
+            elif q in ('est', 'ouest'): e_ = longe(s, 11, -1 if q == 'est' else 1, True); w_ = e_.width; X = x+EP if q == 'est' else x-EP-w_; O.append([(X+8, y-26), (X+w_, y-26), (X+w_, y+2), (X-10, y+2)]); im(y, e_, X, y-91)      # contre un mur vu de côté : il arrive par le bout
         for x, y in f.p:
             if any(p[0] != q[0] and p[1] != q[1] and min(p[0], q[0]) < x < max(p[0], q[0]) and min(p[1], q[1]) < y < max(p[1], q[1]) for p, q in zip(f.c, f.c[1:]+([] if f.ouvert else f.c[:1]))): continue
-            for X in (x-pw//2-18, x+pw//2+18): im(y+12, G, X-gx, y+10-gy)
+            for X in (x-pw//2-18, x+pw//2+18): im(y+12, tour(s, 16, 'porte')[0] if any(q == 'pied' and Y == y and abs(X-u) < 60 for u, Y, q in f.m) else G, X-gx, y+10-gy)
     def trois_quarts(f, c, im, O, xa, ya, xb, yb):
         """la porte de trois quarts, entre ses deux tours ; un garde du rempart passe entre ses deux parapets"""
         import porte34 as Q

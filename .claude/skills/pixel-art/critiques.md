@@ -45,6 +45,8 @@ Toujours commencer par la colonne de gauche.
 - L'ombre et le bord sur l'herbe **assombrissent ou éclairent l'herbe qui est là**. Dans une ouverture : le sol d'après, dans l'ombre, jamais du noir.
 - L'excès inverse est refusé aussi : « too much », « un poil surchargé », « vachement chargé en rocher ». De grandes faces presque unies, des détails par petits groupes.
 
+- **Un accessoire posé contre un beau bâtiment doit être aussi bien dessiné que lui** (« super moche », la meule ; « manque toujours de texture », les sacs ; « naze par rapport à la beauté du reste », la lampe du phare, 28/12) : prendre la pièce validée dans la réserve, ou s'en passer. Une fenêtre éclairée a un cœur crème, un bord orange et des croisillons, jamais un aplat orange. Un filet clair à la couleur du royaume finit une grande pièce.
+
 ### Le « slop » : une texture qui ne ressemble à rien ●●●
 « une grosse masse de pixels pareille » · « les pixels de texture sont slop quand les pierres roulent » · « une éclaircie dans la partie à l'ombre »
 - Une matière = des pièces. Aucun pixel seul. En mouvement, une face = un aplat qui change d'un coup. → machine : `pixel seul` ; œil : ×8.
@@ -83,6 +85,11 @@ Toujours commencer par la colonne de gauche.
 « placé plus pour occuper la place que par réelle utilité » · « C'est quoi ça ? » · « les planches sur le chemin de terre, c'est vraiment pas bon » · « petit détail ici pas ouf sur chaque tour »
 - Chaque objet a une réponse à : à quoi ça sert, qui s'en sert, depuis où ? Sinon il s'enlève. Si on hésite à le reconnaître, il s'enlève aussi. Le vide est permis.
 - Un lieu a la forme que des gens auraient bâtie (on arrive, on se gare, on entre, on garde).
+
+- **Une grande zone vide se remplit de traces de travail**, pas de bibelots (« c'est assez vide […] travaille sur des décors », la carrière, 28/12) : deux ou trois groupes qui racontent chacun un geste (fendre, tailler, charger), plus ce qui a repoussé ; jamais semés à égale distance, jamais là où l'on récolte.
+- **Une porte veut dire « on entre »** : pas de porte sur ce qui est fermé au joueur ; et tout ce qui se monte (guet, phare, rempart) montre sa porte, son échelle ou son escalier. Un escalier de rempart près de chaque entrée, une porte en haut de chaque tour où le chemin de ronde arrive.
+- **Une porte se pose devant celui qui arrive** : en face du chemin, à sa hauteur. Sur l'angle d'une tour, une porte classique de face, avec son bloc de pierre ; sur une face en biais, la porte suit la pente. Un escalier contre un mur vu de côté finit sur sa dernière marche, sans palier.
+- → œil : un roseau ne pousse que dans la terre, contre une eau de plain-pied : jamais au pied d'une falaise, ni dans la pierre d'une digue.
 
 ### L'idée, l'ambition ●●
 « ça manque de grandiose », « pas assez grandiose et ça manque de personnalité » · « chaque bâtiment spécial, ça devrait être l'occasion de faire un truc différent » · « trop convenu » · « trop ligne droite » · « trop simple par rapport à la carrière » · « pas assez stylé » (poule d'or)

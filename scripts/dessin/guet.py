@@ -103,7 +103,7 @@ def geant():
     return im, 200, 372
 def piece(nature, g=1):
     """le guet qu'il faut, selon le lieu (`plan.TOURS`)"""
-    if nature == 'guet': import fort as FO; return FO.tour(FO.style({0: 'port', 1: 'montagnes'}.get(g, 'plaines')), 0, 'fenetre')
+    if nature == 'guet': import fort as FO; return FO.tour(FO.style({0: 'port', 1: 'montagnes'}.get(g, 'plaines')), 0, 'porte')
     if nature == 'phare': import village as VI; return VI.BATIMENTS['phare'](1, 'port')
     return {'b_foret': sapin, 'b_noire': noir, 'b_roche': roche}[nature](g) if nature != 'geant' else geant()
 if __name__ == '__main__':

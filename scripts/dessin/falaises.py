@@ -54,7 +54,7 @@ def parois(s):
         cote = np.where(front, 0, np.where(est & ~cale(haut, 0, -9), 1, -1)); s.face[f] |= F
         (taille_ if mat == 'taille' else roche_)(s, v, f, F, D, haut & ~trou[f], bas, hx, cote, mat, nom, col)
         base = F & ~cale(F, -1, 0) & front; ys, xs = np.nonzero(base); s.pieds += [(x+x0, y+y0, mat, (D[y, x])) for y, x in zip(ys[::1], xs[::1]) if (x+v.gx) % 23 == 0]
-    import rives as RI; RI.berges(s, trou); cascades(s)
+    import rives as RI; RI.berges(s, trou); RI.quai(s); cascades(s)
 def met(s, f, m, P, t): s.im[f][m, :3] = arr(P)[np.clip(t, 0, len(P)-1).astype(int)][m]
 def roche_(s, v, f, F, D, haut, bas, hx, cote, mat, nom, col):
     """la face : de grandes masses fendues, dans chacune des blocs, sur chaque bloc un plan au jour, un plan à l'ombre ; des éclats, des lits, la mousse qui descend du bord"""

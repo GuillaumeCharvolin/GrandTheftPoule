@@ -74,7 +74,7 @@ class Coin(Lieu):
         for _, a, b, e, d in PL.PLACES:
             (x0, y0), (x1, y1) = s.P(a, b), s.P(e, d); dx, dy = np.minimum(X_-x0, x1-X_), np.minimum(Y_-y0, y1-Y_); rr = min(R_a, (x1-x0)/2-1, (y1-y0)/2-1); f = np.minimum(np.minimum(dx, dy), np.where((dx < rr) & (dy < rr), rr-np.hypot(rr-dx, rr-dy), 1e3)); s.dalles |= f > 0; s.cours |= f > -30
         s.dalles |= s.abord & ~(C.lac|C.riv); q_ = PL.elargi(s.dalles, 34); s.dalles |= ~PL.elargi(~q_, 34) & (C.route[2]|C.route[3]) & ~(C.lac|C.riv); S[s.dalles] = c['route']
-        big = np.array(Image.fromarray(((C.lac|C.riv)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(15))) > 127; eau = big[s.nat] & False | C.lac | C.riv | (C.filet | C.riv & PL.elargi(C.mare, 16))[s.nat] & ~(C.filet & (C.route[2]|C.route[3])); eau &= ~(PL.elargi(C.filet, 9) & (C.route[2]|C.route[3]) & ~C.riv & ~C.lac); eau |= ~PL.elargi(~PL.elargi(eau, 12), 12) & PL.elargi(C.filet, 34) & PL.elargi(C.riv, 34) & C.terre & ~(C.route[2]|C.route[3]); S[eau] = c['eau']; S[(C.filet & PL.elargi(C.route[1], 3))[s.nat]] = c['gue']; S[mer | C.riv & (loin < .97) & (loin+.22*n < .82)] = c['mer']; S[C.mole] = c['pave']; s.S = S; s.im = np.array(SO.habille(S, s.gx, s.gy)); s.eau = np.isin(S, (c['eau'], c['mer'], c['gue']))
+        big = np.array(Image.fromarray(((C.lac|C.riv)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(15))) > 127; eau = big[s.nat] & False | C.lac | C.riv | (C.filet | C.riv & PL.elargi(C.mare, 16))[s.nat] & ~(C.filet & (C.route[2]|C.route[3])); eau &= ~(PL.elargi(C.filet, 9) & (C.route[2]|C.route[3]) & ~C.riv & ~C.lac); eau |= ~PL.elargi(~PL.elargi(eau, 12), 12) & PL.elargi(C.filet, 34) & PL.elargi(C.riv, 34) & C.terre & ~(C.route[2]|C.route[3]); S[eau] = c['eau']; S[(C.filet & PL.elargi(C.route[1], 3))[s.nat]] = c['gue']; S[mer | C.riv & (loin < .97) & (loin+.22*n < .82)] = c['mer']; s.mole_ = C.mole | PL.elargi(C.mole, 26) & (S == c['sable']); S[s.mole_] = c['pave']; [C.route[q].__iand__(~s.mole_) for q in (1, 2, 3)]; s.S = S; s.im = np.array(SO.habille(S, s.gx, s.gy)); s.eau = np.isin(S, (c['eau'], c['mer'], c['gue']))
         LC.hauts_fonds(s); MG.eau(s); peu_ = s.eau & PL.elargi(~s.eau, 13) & (t(SO.cel(43, 12, .5)) > -.35) & (PL.glisse(s.eau, 5)); clair_ = np.array([88, 176, 196]); s.im[peu_, :3] = (s.im[peu_, :3]*.72+clair_*.28).astype(np.uint8); s.vert = np.isin(S, [c[k] for k in ('herbe', 'prairie', 'bois', 'noire', 'marais', 'alpage', 'mont')]); s.routes(); PC.faire(s); CP.sol(s); FA.parois(s); [FA.monte(s, q) for q in sorted(s.pas_ici(), key=lambda q: q['rect'][3])]; im = Image.fromarray(s.im).copy(); [touffe(im, *q) for q in getattr(s, 'touffes', [])]; [herbe(im, x, y, g, SO.CODE['herbe']) for x, y, g in getattr(s, 'brins', [])]; s.im = np.array(im); s.epure()
     def queues(s):
         """le bout libre d'un chemin pavé : les pierres s'arrêtent, la terre continue un peu et se perd (jamais une langue ronde)"""
@@ -133,6 +133,7 @@ class Coin(Lieu):
         """au bord des routes, de petites choses : des piquets, un rondin, une branche (le sentier) ; des bornes de bois (le chemin) ; des bornes de pierre cerclées de fer (la route)"""
         C = s.C; M = C.route[1]|s.dur|C.route[3]|C.route[2]; non = PL.elargi(s.eau|s.tab|s.dalles|C.quai|s.face|C.passe|s.trou, 22)|PL.elargi(s.mur_, 8); tout = [(i, n, PL.echantillon(PL.lisse(p), .05)) for i, (n, nom, p) in enumerate(PL.R) if nom not in PL.LARGES]
         non |= s.poudre
+        for nat, _, x, y in PL.TOURS: x, y = map(round, s.P(x, y)); non[max(0, y-(290 if nat == 'phare' else 200)):max(0, y), max(0, x-56):max(0, x+56)] = True      # rien derrière une tour : un piquet qui dépasse du toit fait cheminée
         for i, n, L in tout:
             pas = {1: 1.15, 2: 1.9, 3: 2.6}[n]; k = round(.55*pas/.05)+(i*7) % 9
             while k < len(L)-8:
@@ -182,7 +183,7 @@ class Coin(Lieu):
             if min(X)-120 > s.w or min(Y)-240 > s.h or max(X)+120 < 0 or max(Y)+140 < 0: continue
             pays = next((k for m, k in (('forte', 'plaines'), ('montagnes', 'montagnes'), ('port', 'port'), ('guilde', 'guilde')) if nom.endswith(m)), 'plaines'); ferme = P[0] == P[-1]; c = P[:-1] if ferme else P
             c = [a for i, a in enumerate(c) if not ferme and i in (0, len(c)-1) or not (c[i-1][0] == a[0] == c[(i+1) % len(c)][0] or c[i-1][1] == a[1] == c[(i+1) % len(c)][1])]      # un point au milieu d'un mur droit n'est pas un angle
-            FO.Fort(q(c), q(portes), s=FO.style(pays), ouvert=not ferme, arches=q(arches), pays=pays).pose(s)
+            FO.Fort(q(c), q(portes), [(*q([(x, y)])[0], k) for x, y, k in PL.MONTEES.get(nom, ())], s=FO.style(pays), ouvert=not ferme, arches=q(arches), pays=pays).pose(s)
     def geo(s):
         """où est chaque pont de ce coin : son milieu, son sens, sa longueur (toute l'eau qu'il passe), sa demi-largeur"""
         s.tab, s.abord, s.lesponts = np.zeros((s.h, s.w), bool), np.zeros((s.h, s.w), bool), []; Yy, Xx = np.mgrid[:s.h, :s.w]
@@ -215,7 +216,8 @@ class Coin(Lieu):
         for q in PL.B: a, b, c, d = PL.emprise(q, .2); (x0, y0), (x1, y1) = s.P(a, b), s.P(c, d+.25); bat[max(0, int(y0)):max(0, int(y1)), max(0, int(x0)):max(0, int(x1))] = True
         mur = np.zeros((s.h, s.w), bool)
         for _, p, _, _ in PL.MURS: mur |= C.trait(p, .42, False)
-        s.mur_ = bat|mur|PL.glisse(mur, -40)|e(mur, 24); ciel_ = np.zeros_like(mur); [ciel_.__ior__(PL.glisse(e(mur, 14), -k)) for k in range(30, 190, 30)]; vide = e(getattr(s, 'omb_', np.zeros_like(mur)), 16); return ~(M|lev|bat|mur|e(mur, 20)|ciel_|vide), bat|mur      # la grosse ombre d'un profil, c'est le vide : rien n'y pousse, ni à son bord (R, 28/12 : « arbre qui lévite »)
+        for a, b, c, d in PL.pieds_montees(): mur |= (C.X >= a) & (C.X <= c) & (C.Y >= b) & (C.Y <= d)
+        s.mur_ = bat|mur|PL.glisse(mur, -40)|e(mur, 24); ciel_ = np.zeros_like(mur); [ciel_.__ior__(PL.glisse(e(mur, 14), -k)) for k in range(30, 190, 30)]; vide = e(getattr(s, 'omb_', np.zeros_like(mur)), 16); return ~(M|lev|bat|mur|e(mur, 20)|ciel_|vide|e(s.mole_, 6)), bat|mur|s.mole_      # la grosse ombre d'un profil, c'est le vide : rien n'y pousse, ni à son bord (R, 28/12 : « arbre qui lévite »)
     def semis(s, pas, g, dec=.42):
         """une grille calée sur l'île entière, avec son hasard : deux vues voisines plantent les mêmes arbres"""
         for j in range(math.floor(s.gy/pas)-1, math.ceil((s.gy+s.h)/pas)+2):
@@ -259,7 +261,7 @@ class Coin(Lieu):
                 elif u < .315: s.fleurs(X, Y, r.randint(3, 6), g, r.choice((('coquelicot', 'bleuet'), ('bleuet',), ('coquelicot',))))
                 elif u < .33: s.mets(Y, lambda I, X=X, Y=Y, g=g: poser(I, *amas((22, 28, 36)[g % 3], (8, 10, 13)[g % 3], g % 7), X, Y))
                 elif u < .345 and not at(dur, x, y): s.bat('buisson', X, Y, 1, 'hors', 2 if haut_(s, x, y) else 0)
-        rive = PL.elargi(s.eau, 12) & ~s.eau & ~s.poudre & ~PL.elargi(C.toutes|s.tab|C.quai|s.cours, 14) & ~PL.elargi(s.face, 40) & RI.au_niveau(s) & (s.S != SO.CODE['sable']) & ~PL.elargi(s.chutes_, 34)
+        rive = PL.elargi(s.eau, 12) & ~s.eau & ~s.poudre & ~PL.elargi(C.toutes|s.tab|C.quai|s.cours, 14) & ~PL.elargi(s.face, 40) & RI.au_niveau(s) & np.isin(s.S, [SO.CODE[q] for q in RI.VERTS]) & ~PL.elargi(np.isin(s.S, [SO.CODE[q] for q in ('route', 'chemin', 'pave', 'sable')]), 10) & ~PL.elargi(s.chutes_, 34)
         LC.plantes(s)
         for r, x, y in s.semis(30, 8):      # les roseaux, par bouquets
             if at(rive, x, y) and PL.bruit(np.array([C.X[int(y), int(x)]]), np.array([C.Y[int(y), int(x)]]), .8, 77)[0] > .56: s.mets(y, lambda I, X=round(x), Y=round(y), g=r.randint(0, 99): roseau(I, X, Y, g))
@@ -299,6 +301,10 @@ class Coin(Lieu):
             if not (-150 < x < s.w+150 and -60 < y < s.h+260): continue
             s.rocher_(CR.eperon(g, l, haut, c), x, y, l); s.pied_roc[max(0, y-60):max(0, y+16), max(0, x-l):max(0, x+l)] = True
             if k % 3 == 1 and len(c) < 2: i = -1 if 1 in c else 1; s.image(R_.pierre(k), x+i*(l//2+10), y+16, R_.CX, R_.SOL)
+        import chantier_carriere as CC
+        for n, g, X, Y, l in PL.DECORS:      # ce que les carriers ont laissé
+            x, y = map(round, s.P(X, Y))
+            if -150 < x < s.w+150 and -40 < y < s.h+200: q = amas(g, int(g*.42), g % 9, 'roche', 0) if n == 'gravats' else CC.PIECES[n](g); s.image(q[0], x, y, *q[1:]); s.pied_roc[max(0, y-60):max(0, y+16), max(0, x-round(l*160)-8):max(0, x+round(l*160)+8)] = True
     def flaque(s, x, y, l, h):
         """un creux humide : une flaque plate, un bord de terre"""
         Y, X = np.mgrid[:s.h, :s.w]; e = ((X-x)/l)**2+((Y-y)/h)**2+.1*np.sin(X*.13+x)+.07*np.sin(X*.31); m = e < 1; s.im[(e < 1.22) & ~m & ~s.eau, :3] = (62, 56, 34); s.im[m, :3] = MG.EAU[2]; s.im[m & (np.sin(X*.21+Y*1.1)+np.sin(X*.07-Y*.8) > 1.1), :3] = MG.EAU[3]; s.im[m & (e > .84) & (Y < y), :3] = MG.EAU[1]
@@ -307,10 +313,10 @@ class Coin(Lieu):
         for k, (nat, nom, X, Y) in enumerate(PL.TOURS):
             x, y = map(round, s.P(X, Y))
             if not (-220 < x < s.w+220 and -60 < y < s.h+400): continue
-            l = {'geant': 150, 'guet': 50, 'phare': 56}.get(nat, 64); q = GU.piece(nat, (1 if Y < 26 else 0) if nat == 'guet' else 1+k % 2); s.pied_roc[max(0, y-70):max(0, y+(110 if nat == 'geant' else 40)), max(0, x-l):max(0, x+l)] = True
+            l = {'geant': 150, 'guet': 50, 'phare': 80}.get(nat, 64); q = GU.piece(nat, (1 if Y < 26 else 0) if nat == 'guet' else 1+k % 2); s.pied_roc[max(0, y-70):max(0, y+(110 if nat == 'geant' else 40)), max(0, x-l):max(0, x+l)] = True
             if nat in ('b_roche', 'guet'): s.rocher_(q, x, y, 110) if nat == 'b_roche' else s.image(q[0], x, y, *q[1:])
             else: s.image(q[0], x, y, *q[1:])
-            if nat == 'phare': [s.rocher_(amas(l_, int(l_*.55), k+l_ % 7, 'roche', .1), x+dx, y+dy, l_) for dx, dy, l_ in ((-44, 2, 56), (46, -4, 50), (-6, -40, 60))]
+            if nat == 'phare': [s.rocher_(amas(l_, int(l_*.55), k+l_ % 7, 'roche', .1), x+dx, y+dy, l_) for dx, dy, l_ in ((-66, 0, 62), (66, -6, 54), (-52, -34, 50), (50, -40, 58))]
     def cachettes(s, ok, at):
         """au bout des sentiers des bandits, de quoi se cacher, selon le lieu (`cachettes.py`) ; à l'étang un mur de roseaux, au pré un roncier"""
         for k, (_, X, Y, nat) in enumerate(PL.POSTES):

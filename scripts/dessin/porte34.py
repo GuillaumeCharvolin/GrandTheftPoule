@@ -102,22 +102,33 @@ class Porte:
             for k in range(n): s.bloc(8+26*k, 24+26*k, b, b+8, H_P+3, H_P+14)
     def dalles(s, b0, b1):
         q = s.neuf(); t, A, B = s.dessus(0, LG, b0, b1, H_P); q[t, :3] = SOL[0]; mi = (b0+b1)//2; q[t & (B == mi), :3] = SOL[1]; r = np.where(B > mi, 0, 17); j = (A+r) % 34; q[t & (j == 0) & (B != mi), :3] = SOL[1]; q[t & (j > 2) & (j < 13) & ((B == mi-1) | (B == b1-9)), :3] = SOL[2]; q[t, 3] = 255; n = t & (B >= b1-12); q[n, :3] = ton(q[n, :3], .7); s.pose(q)
-    def petite(s, a, b, z):
-        """par où les gardes entrent dans la tour : du bois, un cadre de pierre"""
-        q = s.neuf(); m, u, v = s.se(a, b, 22, z, z+40); q[m, :3] = M; q[m & (v >= z+34) & ((u < 2) | (u > 19)), 3] = 0; q[m & (v == z+39), :3] = C; q[m & (u == (21 if s.sens > 0 else 0)), :3] = C; q[m & ((v-z) % 11 == 10) & ((u < 4) | (u > 17)), :3] = D; q[m, 3] = 255; q[m & (v >= z+37) & ((u < 2) | (u > 19)), 3] = 0; b_ = m & (u >= 4) & (u < 18) & (v < z+34) & ~((v >= z+32) & ((u < 6) | (u > 15))); w = np.array(hx('5a3018 7a4624 965a30')); q[b_, :3] = w[1]; q[b_ & ((u-4) % 5 == 4), :3] = w[0]; q[b_ & ((u-4) % 5 == 1), :3] = w[2]
-        for h in (8, 24): q[b_ & (v >= z+h) & (v < z+h+3), :3] = FER[1]; q[b_ & (v == z+h+2), :3] = FER[2]
-        q[b_ & (v >= z+16) & (v < z+19) & (u > 13) & (u < 16), :3] = hx('e0a838')[0]; e = b_ & ~(np.roll(b_, 1, 1) & np.roll(b_, -1, 1) & np.roll(b_, 1, 0)); q[e, :3] = 0; q[m, :3] = ton(q[m, :3], min(1, s.kse)); s.pose(q)
+    def biaise(s, a, b, z):
+        """la porte d'un mur en diagonale, au bout du chemin de ronde de la porte : un encadrement de pierre qui ressort du mur, et tout suit la pente : seuil, montants, linteau, planches, pentures (R, 28/12 : « les autres c'était déjà bon »). a : le plan du mur, b : son premier bord (26 de large), z : le seuil"""
+        J, P_, H_ = 4, 18, 32; e = 2; T_ = np.array(hx('3a2010 6a3c1e 8a5228 aa7038')); k = min(1.06, max(.86, s.kse)); q = s.neuf(); m, u, v = s.se(a, b+J, P_, z, z+H_); q[m, :3] = T_[2]; w = u
+        q[m & (w % 5 == 4), :3] = T_[0]; q[m & (w % 5 == 0), :3] = T_[3]; q[m & (w % 5 == 3), :3] = T_[1]
+        for h in (6, 23): n = m & (v >= z+h) & (v < z+h+4) & ((w < P_-5) if s.sens > 0 else (w > 4)); q[n, :3] = FER[2]; q[n & (v == z+h+3), :3] = FER[3]; q[n & (v == z+h), :3] = FER[0]; q[n & (v == z+h+1+(w % 2)) & (w % 5 == 2), :3] = FER[-1]
+        n = m & (v >= z+14) & (v < z+18) & ((w >= P_-5) & (w < P_-2) if s.sens > 0 else (w >= 2) & (w < 5)); q[n, :3] = hx('e0a838')[0]; q[n & (v == z+14), :3] = hx('9c5c10')[0]; q[m & (v >= z+H_-4), :3] = ton(q[m & (v >= z+H_-4), :3], .55); n = m & ((w < 2) if s.sens > 0 else (w >= P_-2)); q[n, :3] = ton(q[n, :3], .62); q[m, :3] = ton(q[m, :3], k); q[m, 3] = 255; s.pose(q)
+        def pierres(b0, b1, z0, z1, d):      # un bloc de pierre et ses joints : ils suivent la pente aussi
+            s.bloc(a, a+d, b0, b1, z0, z1); g, u2, v2 = s.se(a+d, b0, b1-b0, z0, z1); return g, u2, v2
+        for b0 in (b+J+P_, b):
+            g, u2, v2 = pierres(b0, b0+J, z, z+H_, e); s.o[g & ((v2-z) % 11 == 10) & (v2 < z+H_-1), :3] = D; s.o[g & ((v2-z) % 11 == 9) & (v2 < z+H_-1), :3] = ton(np.array([C]), s.kse+.1)[0]
+        pierres(b-1, b+2*J+P_+1, z-3, z, e+1); g, u2, v2 = pierres(b-1, b+2*J+P_+1, z+H_, z+H_+8, e+1); n = g & ((u2 == 9) | (u2 == 18)) & (v2 < z+H_+7); s.o[n, :3] = D
+    def de_face(s, a, b, z):
+        """là où un mur vu de côté arrive sur l'angle de la tour : la petite porte de la muraille (`fort.petite_porte`), bien de face, au bout du chemin de ronde ; un petit bloc de pierre posé devant l'angle, dont le dessus rejoint les deux faces (R, 28/12 : « une porte classique », « en haut », le contour en pierre de muraille). (a, b) : le milieu du seuil ; z : le chemin de ronde"""
+        D_ = np.array(FO.petite_porte(FO.STYLE)).astype(int); D_ = D_ if s.sens > 0 else D_[:, ::-1]; h, w = D_.shape[:2]; x, y = OX+a+b, OY+(a-b)//2-z; x0, y0 = x-w//2, y-h+1; q = s.neuf(); n = np.zeros((H, W), bool); coin = LG+COTE
+        for X_ in range(x0+1, x0+w-1): n[max(0, OY+coin//2-(z+h-2)-abs(X_-OX-coin)//2):y0+1, X_] = True      # le dessus du bloc : du haut de la porte jusqu'à la tour, à cette hauteur-là
+        q[n, :3] = ton(C, .94); q[n & ~np.roll(n, 2, 0), :3] = ton(M, .82); q[n, 3] = 255; s.pose(q); colle(s.o, D_, x0, y0)
     def banniere(s, a, b, z, w=24, h=60):
         """la bannière, pendue à la face de devant : le même drap, les mêmes ors, vus de biais"""
-        q = s.neuf(); m, u, v = s.so(a, b, w, z-h, z); y = z-1-v; cx = w/2-.5; O = np.array(hx('7a4a10 b87a1c e0a838 f8d070')); V = np.array(hx(s.pays[1])); fin = h-1-np.abs(u-cx).astype(int); n = m & (y < fin); pli = np.array([1, 1, 2, 2, 2, 2, 1, 1, 2, 2, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 2, 2, 3, 3]); pli = pli if s.sens > 0 else pli[::-1]; q[n, :3] = V[pli[u[n]]]
+        q = s.neuf(); m, u, v = s.so(a, b, w, z-h, z); y = z-1-v; cx = w/2-.5; O = np.array(hx('7a4a10 b87a1c e0a838 f8d070')); V = np.array(hx(s.pays[1])); fin = h-1-np.abs(u-cx).astype(int); n = m & (y < fin); pli = np.array([1, 1, 2, 2, 2, 2, 1, 1, 2, 2, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 2, 2, 3, 3]); pli = pli[:w] if s.sens > 0 else pli[:w][::-1]; q[n, :3] = V[pli[u[n]]]
         d_ = n & ((u < 4) | (u >= w-4) | (y > fin-5)); jour = (u > cx) == (s.sens > 0); q[d_, :3] = O[np.where(jour, 2, 1)[d_]]; q[d_ & ((u == 3) | (u == w-4) | (y == fin-4)) & (u > 2) & (u < w-3), :3] = O[0]; q[n & (y < 5), :3] = ton(q[n & (y < 5), :3], .7); q[n, 3] = 255; s.pose(q)
         q = s.neuf(); m, u, v = s.so(a-2, b, w+4, z-2, z+2); q[m, :3] = O[2]; q[m & (v == z+1), :3] = O[3]; q[m & (v == z-2), :3] = O[1]; q[m, 3] = 255; s.pose(q)
     def couches(s, b0=4):
         """du fond vers nous : la tour du fond et le flanc du passage ; le mur, sa herse et son ombre (quelqu'un dans le passage se pose avant) ; le parapet de devant et la tour de devant (un garde du rempart se pose avant)"""
         c, O = COTE, []
         def fin(): O.append(affine(s.o, D)); s.o = s.neuf()
-        s.tour(-c, 0, 4); s.petite(0, 12, H_P); s.toit(-c, 0, 4); s.banniere(8-c, 0, H_T-24); s.mur(b0, 'passage'); fin()
-        s.mur(b0, 'mur'); s.ronde(b0, 0); fin(); s.ronde(b0, 1); s.tour(LG, 0, 6); s.toit(LG, 0, 6); s.banniere(LG+8, 0, H_T-24); fin(); t = s.neuf(); [colle(t, q, 0, 0) for q in O]
+        s.tour(-c, 0, 4); s.biaise(0, 9, H_P); s.toit(-c, 0, 4); s.banniere(8-c, 0, H_T-24); s.mur(b0, 'passage'); fin()
+        s.mur(b0, 'mur'); s.ronde(b0, 0); fin(); s.ronde(b0, 1); s.tour(LG, 0, 6); s.de_face(LG+COTE+2, -2, H_P-44); s.toit(LG, 0, 6); s.banniere(LG+4, 0, H_T-24, 20); fin(); t = s.neuf(); [colle(t, q, 0, 0) for q in O]
         for x, y in doubles(t): q = next(q for q in O[::-1] if q[y+1, x+1, 3] == 255); q[y+1, x+1, :3] = D      # un trait double, d'une couche à l'autre
         return [FO.img(q if s.sens > 0 else q[:, ::-1]) for q in O]
     def rend(s):

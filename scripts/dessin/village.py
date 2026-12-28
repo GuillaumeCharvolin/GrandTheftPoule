@@ -181,10 +181,67 @@ def R_linteau(im, ox, oy, g): i = R_.rocher([R_.bloc(0, -13, 66, 24, 22, g, .1, 
 def poste(stade=1, pays='hors', var=0):
     """le poste de guet des bandits : quatre perches, un plancher de rondins, une échelle"""
     H = 52; L = [poteau(x, y, 0, H, CHENE, 4) for x in (-15, 15) for y in (2, -20)]+[rondin(-19, 19, y, H+2, 2.6, CHENE, 'bois', g=groupe(), dt=0) for y in range(-22, 5, 5)]+[poteau(x, y, H+4, H+16, FONCE, 3) for x in (-17, 17) for y in (4, -21)]+[rondin(-18, 18, y, H+14, 1.6, CHENE, 'bois', g=groupe(), dt=1) for y in (3, -22)]+[pave(a, a+2, 5, 7, 0, H+4, CHENE, axe='z', g=(e := groupe()), dt=1) for a in (-5, 4)]+[pave(-4, 5, 5.4, 6.8, z, z+1.6, CHENE, g=groupe(), dt=1) for z in range(5, H, 7)]; return rends(L, 90, 130)
+@functools.lru_cache(None)
+def lampe(pays='port'):
+    """le haut du phare, dessiné à plat pour qu'il soit aussi fin que le reste (R, 28/12 : « refais la lampe du phare ») : la galerie de pierre sur ses corbeaux, sa rambarde de fer ; la lanterne à pans, montants et croisillons de fer, le feu derrière ses vitres, clair au cœur ;
+    le toit de tuiles de la muraille, à pans lui aussi, et sa boule d'or. Rend l'image et le milieu du plancher"""
+    import porte34 as Q, briques as BR
+    W, H = 92, 136; cx, F = 46, 104; a = np.zeros((H, W, 4), int); Y, X = np.mgrid[:H, :W]; dx = X-cx; col = lambda L: np.array([list(c)[:3] for c in L]); P_, I_, T, V = col(gam('2c2c34 5c5a64 8c8a90 b4b0ac d8d2c8')), col(gam('12151c 2c3442 4c5a70 7488a4 b4c8dc')), col(Q.PAYS[pays][0]), col(gam('5c2410 a84c18 e88424 f8b84c ffe08c fff4c8'))
+    def met(m, c): a[m, :3] = c[m] if isinstance(c, np.ndarray) and c.ndim == 3 else c; a[m, 3] = 255
+    def trait(m): b = np.pad(m, 1); b = (b[:-2, 1:-1] | b[2:, 1:-1] | b[1:-1, :-2] | b[1:-1, 2:]) & ~m; met(b, 0)
+    el = lambda rx, ry, y: (dx/rx)**2+((Y-y)/ry)**2 <= 1; arc = lambda rx, ry: ry*np.sqrt(np.maximum(0, 1-(dx/rx)**2)); jour = lambda k, m=1: np.clip(k+(dx > 9)*1-(dx < -10)*1-(dx < -23)*1, 0, 4)
+    RX, RY = 34, 15
+    # les corbeaux, sous la galerie, et leur ombre sur la tour
+    z = (np.abs(dx) < 24) & (Y > F+arc(RX, RY)+6) & (Y <= F+arc(RX, RY)+15); a[z] = (10, 10, 18, 120)
+    for k in range(-4, 5):
+        th = k*20*math.pi/180; x, y = round(cx+29*math.sin(th)), round(F+13.4*math.cos(th))+6; w = 3 if abs(k) < 3 else 2
+        for n in range(9): m = (Y == y+n) & (np.abs(X-x) <= w-(n > 5)); met(m, P_[max(0, (3 if k > 0 else 2)-(n > 3))])
+        m = (Y >= y) & (Y < y+9) & (np.abs(X-x) <= w-((Y-y) > 5)); trait(m)
+    # la galerie : une couronne de pierres, puis le plancher de dalles
+    m = (np.abs(dx) <= RX) & (Y >= F) & (Y <= F+arc(RX, RY)+8) | el(RX, RY, F); met(m, 0); trait(m); u = np.degrees(np.arcsin(np.clip(dx/RX, -1, 1))); n = (np.abs(dx) < RX) & (Y > F+arc(RX-1, RY-.8)) & (Y <= F+arc(RX, RY)+8); v = Y-F-arc(RX, RY); met(n, P_[jour(np.where(v < 2.2, 4, np.where(v > 6, 1, 2+((u+100)//15 % 3 == 1))))]); met(n & (np.mod(u+97, 15) < 1.6), P_[0])
+    s_ = el(RX-1, RY-.8, F); r_ = np.hypot(dx/RX, (Y-F)/RY); th = np.degrees(np.arctan2((Y-F)*RX/RY, dx)); met(s_, P_[np.where(r_ > .9, 3, 2)]); met(s_ & (np.abs(np.mod(th, 24)-12) < 1.4/np.maximum(r_, .3)), P_[1]); met(s_ & (dx < -10) & (dx > -30) & (np.abs(Y-F-1-(dx+10)*.12) < 7), P_[1])      # les dalles, et l'ombre de la lanterne, à gauche
+    # la rambarde du fond
+    def rambarde(sens, L):
+        for g in L: x = round(cx+31.5*math.sin(math.radians(g))); y = round(F+sens*13.4*math.cos(math.radians(g))); m = (X >= x-1) & (X <= x+1) & (Y > y-14) & (Y <= y); met(m, I_[2]); met(m & (X == x+1), I_[4]); met(m & (X == x-1), I_[1]); b = (np.abs(X-x) <= 1) & (np.abs(Y-y+15) <= 1); met(b, I_[3]); met(b & (X == x+1) & (Y < y-15), I_[4]); trait(m | b)
+        for h, k in ((13, 3), (7, 2)): y = np.round(F+sens*arc(31.5, 13.4)).astype(int)-h; m = (np.abs(dx) <= 31) & (Y == y); q = m & ~((a[..., :3] == I_[4]).all(-1)); met((np.abs(dx) <= 31) & (Y == y+1), I_[0]); met(q, I_[np.clip(k+(dx > 4)*1, 0, 4)])
+    rambarde(-1, (-84, -56, -28, 0, 28, 56, 84))
+    # la lanterne : trois pans se voient ; un muret, les vitres, un bandeau de fer
+    L_, C_ = 19, 8; pl = lambda y: y+np.where(np.abs(dx) <= C_, 6, 6-np.round((np.abs(dx)-C_)*6/(L_-C_))); bas, haut_ = pl(F-1), pl(F-43); corps = (np.abs(dx) <= L_) & (Y <= bas) & (Y >= haut_-6); pan_ = np.where(dx < -C_, 0, np.where(dx > C_, 2, 1)); v = bas-Y
+    met(corps, 0); trait(corps); mur = corps & (v < 9); met(mur, P_[np.clip(np.where(v > 6, 4, np.where(v == 6, 1, 2))+pan_-1, 0, 4)]); met(mur & (v < 6) & (np.mod(dx+30+(v > 2)*4, 9) == 0) | mur & (v == 3), P_[1])
+    vi = corps & (v >= 9) & (v < 38); h_ = v-9; d_ = np.hypot(dx/12.5, (h_-12)/14.5); k = np.digitize(d_+.05*np.sin(X*1.7+Y*.6), (.36, .62, .92, 1.24)); met(vi, V[5-k]); met(vi & ((X-Y) % 23 < 2) & (k > 1), V[np.minimum(5, 6-k)])      # le feu : le cœur crème, puis l'or, l'orange, la braise au bord ; un reflet en travers de chaque vitre
+    pn = vi & (h_ < 6) & (np.abs(dx) < 8-(6-h_)//3); met(pn, I_[1]); met(pn & (h_ >= 4), V[np.where((X*7+Y*3) % 5 < 2, 4, 2)]); met(pn & (h_ == 2), I_[2]); met(vi & (h_ < 6) & (np.abs(np.abs(dx)-(8-(6-h_)//3)) < .6), I_[0])      # le panier de fer et ses braises
+    bx = np.abs(dx)
+    for m_, c in (((v >= 9) & (v < 11), 1), ((v >= 36) & (v < 41), 2), ((v >= 25) & (v < 27), 1)): q = corps & m_; met(q, I_[np.clip(c+pan_-1+(v == 40), 0, 4)])
+    for x in (-L_, -C_, C_, L_): q = corps & (v >= 9) & (X >= cx+x-1) & (X <= cx+x+1); met(q, I_[np.clip(np.where(X > cx+x, 4, np.where(X < cx+x, 1, 2))-(x < 0), 0, 4)]); e = corps & (v >= 11) & (v < 36) & ((X == cx+x-2) | (X == cx+x+2)); met(e, 0)
+    met(vi & (dx == 0) & (h_ >= 6), I_[1])
+    # le toit : trois pans de tuiles, comme aux tours
+    R, K, A_, E = 27, 11, F-88, F-44; av = lambda x: np.where(np.abs(x) <= K, 7, 7-(np.abs(x)-K)*7/(R-K)); o = np.zeros((H, W), bool); t_ = np.zeros((H, W)); p_ = np.full((H, W), -1)
+    for q, (x0, x1) in enumerate(((-R, -K), (-K, K), (K, R))):
+        y0, y1 = E+float(av(np.array(x0*1.))), E+float(av(np.array(x1*1.))); s0 = (dx)*1.; h = np.maximum(1, Y-A_+0.); U = s0; f = h/np.maximum(1, (y0+(y1-y0)*.5)-A_)      # la part du chemin, de la pointe à l'égout
+        for _ in range(3): xb = np.where(f > 0, s0/np.maximum(f, .02), 0); yb = y0+(y1-y0)*np.clip((xb-x0)/(x1-x0), 0, 1); f = h/(yb-A_)
+        m = (f <= 1) & (Y > A_) & (xb >= x0-.01) & (xb <= x1+.01); f_ = f**.86; o |= m; t_[m] = f_[m]; p_[m] = q; rg = (f_*7).astype(int); br = f_*7-rg; tn = np.full((H, W), (1, 2, 3)[q]); j_ = br > .84; tu = (np.mod(xb+rg*4+40, 8) < 1.1) & (br > .2); hb = (br < .24) & (np.mod(xb+rg*11+80, 17) < 9); tn = np.where(j_ | tu, tn-1, np.where(hb, tn+1, tn)); met(m, T[np.clip(tn, 0, len(T)-1)])
+    trait(o)
+    for x in (-K, K):      # les arêtes
+        for y in range(A_+2, E+7): q = round(cx+x*(y-A_)/(E+7-A_)); a[y, q, :3] = T[min(len(T)-1, 3+(x > 0))]; a[y, q, 3] = 255
+    g = o & ~np.roll(o, -1, 0); met(g | np.roll(g, -1, 0) & o, T[0]); m = corps & ~o & (np.roll(o, 3, 0) | np.roll(o, 2, 0) | np.roll(o, 1, 0)); a[m, :3] = (a[m, :3]*.45).astype(int)      # l'égout, et son ombre sur la lanterne
+    b = np.zeros((9, 7, 4), int); b[1:8, 1:6] = (240, 192, 72, 255); b[1:4, 3:5, :3] = (255, 240, 160); b[1:8, 1, :3] = (156, 92, 16); b[(0, 0, -1, -1), (0, -1, 0, -1)] = 0; BR.colle(a, BR.cerne(b), cx-3, A_-6)
+    rambarde(1, (-84, -60, -36, -12, 12, 36, 60, 84)); return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), cx, F
 def phare(stade=2, pays='port', var=0):
-    """le phare : une tour ronde qui s'amincit, une bande de couleur, la lanterne en haut"""
-    H = 116; k = .62; L = [tour(0, -20, 0, 9, ((0, 27), (9, 26)), PIERRE, 'briques', g=groupe(), k_=k, h=9, l=15, dt=1, r=27), tour(0, -20, 9, H, ((9, 22), (H, 15)), PLANCHE, 'briques', g=(g := groupe()), k_=k, h=8, l=14, r=20, dt=1), tour(0, -20, 46, 66, ((46, 20.6), (66, 19.2)), VIOLET, 'briques', g=g, k_=k, h=8, l=14, r=20, dt=0), tour(0, -20, H, H+4, ((H, 20), (H+4, 20)), FONCE, 'uni', g=groupe(), k_=k, dt=1), tour(0, -20, H+4, H+20, ((H+4, 9), (H+20, 9)), BRAISE, 'uni', g=groupe(), k_=k, dt=2, sans_ombre=1)]
-    L += [pave(x-.8, x+.8, -20+y-.8, -20+y+.8, H+4, H+20, FER, 'uni', g=groupe(), dt=1) for x, y in ((-10, 0), (10, 0), (-5, 5.5), (5, 5.5))]+[tour(0, -20, H+20, H+34, ((H+20, 15), (H+24, 12), (H+34, 1)), BARDEAUX, 'uni', g=groupe(), k_=k, dt=0)]+[dict(q, y0=q['y0']-3, y1=q['y1']-3) for q in porte(0, stade=2)]+[pave(x-1, x+1, -21, -19, H+4, H+11, FER, 'uni', g=groupe(), dt=1) for x in (-19, 19)]; return rends(L, 110, 220)
+    """le phare : une grosse tour ronde qui s'amincit, deux bandes à la couleur du port, trois fenêtres qui montent avec l'escalier, la galerie et la lanterne (`lampe`). La porte est à la taille d'un habitant : c'est le phare qui est grand (R, 28/12 : « rends le phare plus gros »)"""
+    H = 180; k = .62; y = -30; T_ = lambda z0, z1, p, m, t='uni', **q: tour(0, y, z0, z1, p, m, t, k_=k, **{'g': groupe(), 'dt': 1, **q}); g = groupe(); w = lambda z: 36-11*(z-12)/(H-12)      # la demi-largeur du fût, à chaque hauteur
+    L = [T_(0, 12, ((0, 43), (12, 42)), PIERRE, 'briques', h=9, l=15, r=43), T_(12, H, ((12, 36), (H, 25)), PLANCHE, 'briques', g=g, h=8, l=14, r=32)]
+    L += [T_(a, b, ((a, w(a)+.6), (b, w(b)+.6)), VIOLET, 'briques', g=g, h=8, l=14, r=32, dt=0) for a, b in ((74, 98), (132, 156))]
+    L += [T_(z-1.3, z+1.3, ((z-1.3, w(z)+1.5), (z+1.3, w(z)+1.5)), gam('0c4a5c 1c8aa0 3cc4d4 80e8ec c8fcf8'), g=groupe(), dt=1) for q in ((74, 98), (132, 156)) for z in q]      # le liseré cyan du port, au bord des bandes (R, 28/12)
+    def vitres(im, ox, oy):
+        """les fenêtres : un cadre de pierre, le verre éclairé du dedans, plus clair au cœur, son croisillon, son appui ; puis la lampe"""
+        d = im.load(); T, V = gam('2c2c34 5c5a64 8c8a90 b4b0ac d8d2c8'), gam('6a2c10 a84c18 e88424 f8b84c ffeeb0')
+        for x, z in ((8, 58), (-8, 106), (5, 140)):
+            X, Y_ = ox+x, round(oy+y+k*(w(z)**2-x*x)**.5-z); G = ('..kkkkkkkk..', '.k44444443k.', 'k4433333332k', 'k43kkkkkk32k', 'k3kabkkbak2k', 'k3kbckkcbk2k', 'k3kcdkkdck2k', 'k3kdekkedk2k', 'k3kkkkkkkk2k', 'k3kdekkedk2k', 'k3kcdkkdck2k', 'k3kccKKcck2k', 'k3kbckkcbk1k', 'k3kkkkkkkk1k', 'k3222222211k', 'k4444444443k', 'k2222222221k', 'kkkkkkkkkkkk')
+            for j, l in enumerate(G):
+                for i, q in enumerate(l):
+                    if q != '.': d[X-6+i, Y_-18+j] = (0, 0, 0, 255) if q == 'k' else (58, 30, 14, 255) if q == 'K' else (tuple(T[int(q)][:3]) if q.isdigit() else tuple(V['abcde'.index(q)][:3]))+(255,)
+        l, lx, ly = lampe(pays); im.alpha_composite(l, (ox-lx, oy+y-H-6-ly))
+    return rends(L+[dict(q, y0=q['y0']-4, y1=q['y1']-4) for q in porte(0, stade=2)], 150, 346, peint=(vitres,))
 def muraille(stade=2, pays='plaines', var=0):
     """un pan de muraille et sa porte, entre deux tours"""
     P = PAYS[pays]; L = tour_(-120, 120, -16, 0, 46, stade=stade)

@@ -119,7 +119,7 @@ R = [
  (1, 'le ponton du lac', '25.8,40.05 26.7,39.95 27.8,40'), (1, 'camp du lac', '28.1,45 31.8,45.4 36,45 40,43.9 42.8,41.8 43,39.2'), (1, 'le lac vers la guilde', '43.4,38.9 45,39.4 46.8,39.6 48.4,40.4 49.8,42.8 52,45.2 53.6,47.4 54.2,49.6 54.2,51.2'), (1, 'sentier du lac', '42.8,38.2 42.6,34.9 39.4,33.9 34,33.4 32.9,32.4 32,32.3 31.4,31.8'),
  (1, 'dun est', '68.5,28.9 66.6,29.15 65.6,28.95 65.45,28.4 65.45,27.2 65.1,26.6 64.3,26.9 63.7,28.4 63,30.6 60.6,30.9 58.6,30.9'), (1, 'dun nord', '58.6,30.9 57,30.2 56.6,28.4 57.6,26 61.2,25.4 62.9,25.9 63.5,27.2 63.6,28.6'), (1, 'la corniche', '62.7,30.7 62.2,30 62.1,29.2 62.1,28.1 61.6,27.5 60.2,27.6'), (1, 'la caverne', '62.1,31.9 63.6,32.97 65.1,32.87'), (1, 'dun sud', '62,31.8 60.9,33.6 60.77,34.6 60.75,35.8 59.8,37.2 59.4,39.2 59.5,41.6 58.6,44.2 55.8,46.8 53.6,47.6'),
  (1, 'camp de la forêt', '57.4,70 56.6,72 56.5,74.4 55.2,75.7'), (1, 'noire ouest', '54.6,76.4 52.4,76.3 50,75 47.6,74.9 44.6,75.8 41.6,75.2 39.2,74 39.6,72 40.6,70.3'), (1, 'noire sud', '54.8,77.2 54.3,78.7 52.4,79.2 50,78.8 47,79.5 45.8,80.35 45,80.4 44.85,79.5 44.7,78.6 43.6,78.5 41.6,77.4 41.6,75.2'), (1, 'labyrinthe', '44.6,75.8 45.2,77.2 44.6,78.6'), (1, 'labyrinthe', '47.6,74.9 48.6,77 47,79.4'), (1, 'labyrinthe', '39.2,74 37.6,75.6 38.6,77.6 41.6,77.4'), (1, 'labyrinthe', '38.6,77.6 38,79.4 40.6,80.2 43.6,78.6'), (1, 'labyrinthe', '47,79.4 48.6,81 52,80.8 52.4,79.2'), (1, 'labyrinthe', '52.4,79.2 56.6,80 60.6,79.2 61.6,77.2'), (1, 'labyrinthe', '60.6,79.2 63.8,79.4 65,75.6'), (1, 'labyrinthe', '61.6,77.2 60.4,74.4 63.6,72.8 69,73.2'), (1, 'noire est', '55.8,76.6 58,76.4 61.6,77.2 65,75.6 69,73.2 73,70.6 74,68.6'),
- (1, 'le cap', '92.4,36 93,34.9 93.5,32.6'), (1, "l'anse", '89.5,45.6 90.5,44.2 91.2,42 91.6,39.6 92.4,36'), (1, 'phare du sud', '35.7,76.2 33.8,77.3 32.2,78.3'), ]
+ (1, 'le cap', '92.4,36 93,34.9 93.5,32.6'), (1, "l'anse", '89.5,45.6 90.5,44.2 91.2,42 91.6,39.6 92.4,36'), (1, 'phare du sud', '35.7,76.2 34,77.55 32.8,78.55 31.65,78.72'), ]
 R = [(n, nom, P_(t)) for n, nom, t in R]
 DEMI = {3: .55, 2: .38, 1: .2}
 # ------------------------------------------------------------------ les ponts : chacun le sien, on y passe à plusieurs de front (x, y, longueur, largeur, sens, nom) ; « t » : de trois quarts, dans l'axe de sa porte (`porte34.py`), ses bouts parallèles à la porte
@@ -135,6 +135,27 @@ MURS = [('la place forte', P_('98.4,62.225 98.4,55.8 107.7,55.8 107.7,67.3 99.9,
         ('la ville des montagnes', P_('62.9,15.8 62.9,17.525 61.4,18.275 61.4,22.4 42.6,22.4 42.6,18.275 41.1,17.525 41.1,13'), [(41.85, 17.9), (62.15, 17.9)], [(50, 22.4)]),
         ('le rocher de la guilde', P_('47.8,55.2 47.8,51.2 61.27,51.2 61.27,56.075 59.77,56.825 59.77,65.95 52,65.95'), [(54.2, 51.2), (60.52, 56.45), (54.2, 65.95)], []),
         ('le port', P_('28.2,50 34.6,50'), [(31.4, 50)], [])]      # une ville ouverte (R, 28/12) : une porte sur la route du nord et deux bouts de mur ; à l'est, des rochers et l'antre
+# Monter sur la muraille (R, 28/12 : « des escaliers pour monter proche des entrées des différents royaumes […] ça permettra de monter en haut de la porte ») : près de chaque porte, du côté de la ville.
+# 'face', 'longe' : contre un mur qui nous fait face ; 'est', 'ouest' : de ce côté d'un mur vu de côté ; 'pied' : une petite porte au pied d'une tour de la porte. Du chemin de ronde, on entre dans les tours par leurs petites portes. (x du mur, y, sorte)
+MONTEES = {'la place forte': [(99.9, 64.05, 'est')], 'la ville des montagnes': [(42.6, 20.9, 'est'), (61.4, 20.9, 'ouest')],
+           'le rocher de la guilde': [(56.5, 51.2, 'face'), (61.27, 54.6, 'ouest'), (59.77, 64.7, 'ouest')], 'le port': [(33.3, 50, 'longe'), (30.58, 50, 'pied')]}
+def pieds_montees():
+    """la place au sol de chaque escalier de rempart (x0, y0, x1, y1), avec de quoi venir au pied des marches"""
+    o = []
+    for L in MONTEES.values():
+        for x, y, k in L: o += {'face': [(x-.3, y, x+.3, y+.55)], 'longe': [(x-.7, y, x+.36, y+.32)], 'est': [(x+.34, y-.3, x+1, y+.12)], 'ouest': [(x-1, y-.3, x-.34, y+.12)], 'pied': [(x-.2, y+.06, x+.2, y+.6)]}[k]
+    return o
+# Ce que les carriers ont laissé (R, 28/12 : « c'est assez vide […] travaille sur des décors »), dessiné par `chantier_carriere.py` : (pièce, variante, x, y du pied, demi-largeur). Le carrier vivait près du trou ; la pierre se fend au pied des gradins, attend au bord de la piste, descend par la chèvre.
+DECORS = [('pousses', 2, 64.72, 13.2, .1), ('cabane', 0, 65.05, 13.3, .3), ('depot', 0, 65.62, 13.42, .28), ('pousses', 3, 64.68, 13.42, .06), ('gravats', 34, 66.0, 13.78, .1), ('chevre', 0, 66.27, 13.62, .2), ('blocs', 0, 65.7, 14.2, .26), ('blocs', 1, 66.13, 14.42, .18),      # le camp du carrier : sa cabane, ses caisses, la chèvre au bord du trou
+          ('charrette', 0, 65.4, 12.1, .3),
+          ('pousses', 0, 61.62, 12.42, .1), ('fendue', 1, 62.1, 12.5, .26), ('gravats', 40, 62.5, 12.62, .13), ('blocs', 2, 62.95, 12.72, .26), ('pousses', 1, 63.32, 12.78, .1),      # où l'on fendait, où l'on taillait
+          ('fendue', 0, 67.7, 10.15, .26), ('gravats', 46, 68.12, 10.3, .14), ('depot', 1, 68.5, 10.38, .24), ('pousses', 1, 67.32, 10.2, .08),
+          ('blocs', 3, 70.75, 11.0, .22), ('charrette', 3, 71.35, 11.15, .3), ('pousses', 0, 70.42, 11.06, .1), ('pousses', 2, 72.75, 11.4, .13), ('pousses', 3, 73.0, 11.5, .06), ('fendue', 1, 72.6, 13.2, .26), ('pousses', 1, 72.2, 13.3, .1),
+          ('pousses', 2, 61.1, 10.3, .13), ('pousses', 3, 61.36, 10.4, .06), ('pousses', 1, 63.4, 10.55, .1), ('gravats', 38, 63.62, 10.62, .12), ('pousses', 0, 65.9, 10.5, .1),
+          ('pousses', 2, 61.4, 8.2, .13), ('fendue', 0, 62.0, 8.4, .26), ('gravats', 44, 62.4, 8.55, .14), ('blocs', 1, 62.8, 8.6, .18), ('depot', 2, 63.4, 8.8, .28), ('pousses', 3, 63.72, 8.86, .06),
+          ('charrette', 3, 66.0, 8.8, .3), ('pousses', 0, 66.5, 8.72, .1), ('pousses', 3, 69.6, 8.4, .06), ('pousses', 1, 69.78, 8.45, .1), ('blocs', 2, 72.3, 8.6, .26), ('pousses', 0, 72.65, 8.62, .1),
+          ('blocs', 0, 62.9, 5.95, .26), ('pousses', 2, 63.3, 6.05, .13), ('pousses', 1, 66.1, 6.25, .1), ('charrette', 0, 66.7, 6.05, .3), ('depot', 1, 69.6, 5.85, .24), ('gravats', 40, 69.95, 5.95, .12), ('pousses', 0, 72.6, 6.1, .1),
+          ('depot', 1, 67.6, 13.45, .24), ('gravats', 48, 67.95, 13.62, .15), ('blocs', 3, 68.35, 13.7, .22), ('pousses', 0, 67.28, 13.5, .1), ('pousses', 2, 70.15, 13.62, .13), ('pousses', 3, 70.38, 13.75, .06), ('pousses', 1, 71.25, 13.85, .1)]      # au fond du trou
 CLOSES = [('la place forte', 103.2, 63), ('la ville des montagnes', 52.5, 16.2), ('la carrière', 60.6, 11.2), ('la guilde', 54.2, 57.9)]      # ce que les murs ferment (le port est ouvert : la mer, et son pont)
 # ------------------------------------------------------------------ les pontons : des lignes droites, à angle droit, tournées vers le large (x0, y0, x1, y1, demi-largeur)
 QUAIS = [(33, 58.4, 33, 70.6, .42), (33, 60, 23.4, 60, .4), (33, 64.4, 16.4, 64.4, .55), (33, 69, 18.4, 69, .4), (27.4, 60, 27.4, 61.6, .22), (30.4, 60, 30.4, 61.6, .22), (30.4, 69, 30.4, 71, .22), (27, 69, 27, 71.4, .22), (23.6, 69, 23.6, 71.4, .22), (20.2, 69, 20.2, 71, .22),
@@ -602,6 +623,15 @@ def controle():
     for _, p, g, _ in MURS:
         for x, y in g: mur &= ~((abs(C.X-x) < (1.05 if pan_biais(p, (x, y)) else .7)) & (abs(C.Y-y) < .7))
     croise = mur & (C.route[2]|C.route[3])
+    for nom, p, g, _ in MURS:      # on monte sur le mur près de chaque porte
+        for x, y in g: any(math.hypot(x-a, y-b_) < 5.8 for a, b_, _ in MONTEES.get(nom, ())) or E.append(f'{nom} : pas d\'escalier près de la porte {x}, {y}')
+    for q in pieds_montees():
+        r = (C.X >= q[0]) & (C.X <= q[2]) & (C.Y >= q[1]) & (C.Y <= q[3])
+        if (r & (C.eau | C.paroi | C.trace)).any(): E.append(f"un escalier du rempart mal posé vers {q[0]:.1f},{q[1]:.1f}")
+    for n_, _, x, y, l in DECORS:      # le chantier abandonné : à plat, hors des pistes, jamais où l'on pioche ni devant un escalier
+        r = (C.X >= x-l) & (C.X <= x+l) & (C.Y >= y-l*.7) & (C.Y <= y+.05); m = min(math.dist((x, y), q) for _, p in S['pierre'] for q in p)
+        if (r & (C.toutes | C.eau | C.paroi | C.trace | C.mont | C.passe)).any() or len(np.unique(C.niv[r])) > 1: E.append(f'décor {n_} mal posé en {x}, {y}')
+        if m < l+.2: E.append(f"décor {n_} là où l'on pioche, en {x}, {y}")
     if croise.sum() > 4: ys, xs = np.where(croise); E.append(f'une route traverse une muraille vers {C.X[ys[0], xs[0]]:.1f},{C.Y[ys[0], xs[0]]:.1f}')
     for i, a in enumerate(B):
         e = emprise(a); r = (C.X >= e[0]) & (C.X <= e[2]) & (C.Y >= e[1]) & (C.Y <= e[3]); flotte = a['sorte'] == 'navire'
@@ -609,6 +639,7 @@ def controle():
         if flotte and (r & ~C.eau).sum() > 0: E.append(f"{a['nom']} touche la terre")
         if not flotte and (r & C.filet).sum() > 6: E.append(f"{a['nom']} est sur un ruisseau")
         if (r & mur).any(): E.append(f"{a['nom']} empiète sur une muraille")
+        if any(e[0] < q[2] and q[0] < e[2] and e[1] < q[3] and q[1] < e[3] for q in pieds_montees()): E.append(f"{a['nom']} bouche un escalier du rempart")
         if (r & C.toutes).sum() > 8: E.append(f"{a['nom']} est sur une route ({(r & C.toutes).sum()})")
         x, y = porte(a); u, v = {'s': (0, 1), 'n': (0, -1), 'o': (-1, 0), 'e': (1, 0)}[a['porte']]
         if a['ou'] in (P, Q, M, G) and not any(at(sur, x+u*k*.05, y+v*k*.05) for k in range(24)): E.append(f"{a['nom']} ({a['x']:.1f},{a['y']:.1f}) : aucune route devant la porte")

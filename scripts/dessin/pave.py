@@ -64,10 +64,11 @@ def pierres(s, dur, fort, place=None, bouche=None, a_combien=None):
     # le jour et l'ombre de chaque pierre viennent du côté où est son joint : jamais un éclat du côté sombre
     bord = E < 2.6; haut = (e < joint[A]+1.5) & ((vy < -.45) | (vx > .62) & (vy < .5)); bas = (e < joint[A]+1.7) & ((vy > .45) | (vx < -.62)) & ~haut; oy = cale(E, 2, 0) < .8; oy2 = cale(E, -2, 0) < .8; haut |= bord & oy; bas = (bas & ~(bord & oy)) | (bord & oy2); ton = np.where(haut & ~bas, ton+1, np.where(bas, ton-1, ton))
     s.fonce(dur & ~serre & cale(st, 2, -1) & ~st, .7); dur, tout_ = seul, dur; s.met(st, PAVE_, ton); s.pave_ = st
-    # la tranche : la route est un peu plus haute que l'herbe, on voit le côté de ses pierres
+    # la tranche : la route est un peu plus haute que l'herbe, on voit le côté de ses pierres (pas contre la digue, qui la continue)
+    non_ = s.eau if getattr(s, 'mole_', None) is None else s.eau | s.mole_
     tr = np.zeros_like(dur); c = st.copy()
     for k in range(1, 5): tr |= cale(st, k, 0)
-    tr &= ~dur & ~s.eau & ~bouche; s.met(tr, PAVE_, np.where(cale(st, 4, 0) & ~cale(st, 1, 0) & ~cale(st, 2, 0), 0, 1)); fin = (cale(tr, 1, 0) | cale(tr, 0, 1) | cale(tr, 0, -1)) & ~dur & ~tr & ~s.eau & ~bouche; s.fonce(fin, .4); o = (cale(dur, 7, -2) | cale(dur, 5, -3)) & ~dur & ~tr & ~fin & ~s.eau & ~bouche; s.fonce(o, .74); cote = ecart(~dur, 2); s.fonce((cote > 0) & (cote < 1.5) & ~tr & ~fin & ~s.eau & ~dur & ~bouche, .5)
+    tr &= ~dur & ~non_ & ~bouche; s.met(tr, PAVE_, np.where(cale(st, 4, 0) & ~cale(st, 1, 0) & ~cale(st, 2, 0), 0, 1)); fin = (cale(tr, 1, 0) | cale(tr, 0, 1) | cale(tr, 0, -1)) & ~dur & ~tr & ~non_ & ~bouche; s.fonce(fin, .4); o = (cale(dur, 7, -2) | cale(dur, 5, -3)) & ~dur & ~tr & ~fin & ~non_ & ~bouche; s.fonce(o, .74); cote = ecart(~dur, 2); s.fonce((cote > 0) & (cote < 1.5) & ~tr & ~fin & ~non_ & ~dur & ~bouche, .5)
     # le fer de la route « renforcée » : refusé deux fois (des agrafes posées dessus) ; il attend l'exemple de l'utilisateur (art/patrons/exemples/7-fer.png)
 # ─── la roche et la mousse : les mêmes sur une paroi et sur un rocher ───
 MOUSSE_ = gam('14280e 28481a 44702a 6c9836 9cc04c'); _G = np.random.RandomState(9).rand(128, 128)

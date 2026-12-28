@@ -102,7 +102,24 @@ DDDDDDDD
 ..WWDDDD
 ...WWDDN
 ....WWWN
-.....WWW"""}      # la moitié gauche ; l'autre est la même, et la colonne du milieu prolonge
+.....WWW""", 'montagnes': """
+.DDD.....
+DDIDD....
+DIIIDDDDD
+DDIDDDDDD
+.DDDDDDDD
+.DIIDDDDD
+DDDIIDDDD
+DDDEEIDDD
+DDDDDDDWW
+IDDDDWWWN
+IDDDDWNNN
+.IDDDWWNN
+.IDDWWWWN
+.IDDWNNNN
+..IDWNWNN
+..IIDWNNN
+....IIWWW"""}      # la moitié gauche ; l'autre est la même, et la colonne du milieu prolonge
 def drap(pays): import porte34 as Q; return Q.PAYS[pays][1]
 def style(pays): import porte34 as Q; return STYLE if pays == 'plaines' else dict(STYLE, toit=Q.PAYS[pays][0], pays=pays)      # la même muraille partout ; les toits et les draps disent chez qui l'on est
 def etendard(pays='plaines', h=58, entier=False):
@@ -185,7 +202,7 @@ class Fort:
                         if ok and (A if dr else B) not in biais or ok and (pg if dr else pd): f.porte_cote(im, ya, I, u0, ya-106, X_, dr)
                     O.append([(u0, ya-2), (v0, ya-2), (v0-9, ya+9), (u0-9, ya+9)])
                 for u, v, k in N:
-                    if k: im(ya+1, EAU, u, ya-134+EAU_BAS); continue
+                    if k: im(ya+1, EAU, u, ya-134+EAU_BAS); E_ = etendard(s.get('pays', 'plaines'), 48); [im(ya+2, E_, v, ya-61) for v in (u-20-E_.width, u+ew+20)]; continue      # la bannière du royaume de chaque côté de l'arche
                     im(ya+1, PO, u, ya-134); [f.porte_cote(im, ya+1, PO, u, ya-134, X_, dr) for X_, dr in ((u+KM_R-18, 1), (v-KM_R+18, 0))]; O.append([(u+20, ya-56), (v-20, ya-56), (v-20, ya-10), (u+20, ya+8)])
             else:
                 x = xa; a, b = sorted((ya, yb)); esc = lambda q, h: [(y-91-h, y-64-h) for X, y, k in sorted(f.m) if X == x and a < y < b+40 and k == q]; O.append([(x-EP, a-20), (x-EP, b), (x-62, b-36), (x-62, a-20)]); h, fin = a-60 if S[x, a] else a-92, b-HAUT if S[x, b] else b-84; g, dr = [0, fin-h], [0, fin-h]

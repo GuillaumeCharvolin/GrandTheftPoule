@@ -34,6 +34,7 @@ def echantillon(p, pas): return list(_echantillon(tuple(map(tuple, p)), pas))
 # ------------------------------------------------------------------ le relief et l'eau
 COTE = P_('22.4,15.4 23.6,11.4 26.6,8 31,5.5 37,3.8 44,2.7 50,2.2 56,3 58.6,1.9 62,1 66,.6 70,.8 73.4,2 75.8,4.2 77,7.4 76.9,11 76,14 75.2,16.6 75,19 76.4,22.4 79.8,27 81.8,31.4 84.2,35 87,37 88.4,35.4 87.4,33 88.8,31 91,32 92.5,30 95.2,30 96.8,32.4 95.8,36.4 94.2,38.6 97,41 98.6,43.6 98.8,46 100.6,48 101.8,50 100.4,52.4 97.8,54 96.3,57 95.8,60.4 95.8,61.6 96,62.5 96.7,63.05 97.45,63.43 98.62,64.02 98.62,64.5 98.62,65.2 97.2,65.9 96.2,66.1 95.2,66.3 94,66.9 92,70 89.8,74 87,77.6 84.6,80.2 81.5,81.6 79,79.8 79.4,76.8 76,75.2 72.5,75.8 69.6,76.6 68.6,79.2 66.8,81.4 64.4,83.6 60,84.9 54,85.4 47,85.3 40,84.4 37.4,83.3 35.9,82.3 34.9,82.5 34,81.5 33.1,81.6 32.5,80.6 31.5,80.8 30.7,79.8 29.7,79.6 29.2,78.5 29.6,77.5 30.7,77 31.9,76.9 32.7,76 33.3,75.2 32.2,74.6 31.6,73.6 32.6,72 32.7,69 32.7,64 32.7,59.4 31.8,56.9 29,55.7 25.4,56.2 21.4,55.6 17.8,53.8 16.4,51 18,48.8 17.2,43 16.8,35 17.8,27.6 20.6,20.6')
 ILOT = P_('98.06,62.48 98.06,55.1 108.04,55.1 108.04,67.4 99.56,67.4 99.56,63.23')      # la place forte du roi : une île, un seul pont, devant sa porte, à l'ouest, face à la place (R, 28/12)
+COIN_HAUT = [(16.22, 50.2), (17.4, 50.2), (17.4, 51.8), (16.22, 51.8)]; SEUIL_MOLE = (17.05, 52.84, .908, -.419)      # la rue haute finit dans la mer par un coin d'équerre (R, 28/12 : « une coupe nette serait mieux ») ; là où la digue touche la terre, son pavé s'arrête droit et la route commence (x, y, son sens)
 MOLE = P_('18,52.4 15.4,53.6 13.6,56 12.8,59.2 12.8,62.6')      # la digue de pierre qui abrite le palais flottant
 LACS = {'le lac du camp': P_('27.6,38.8 28.8,36.4 31.6,35.5 35,36.3 38.4,35.7 41.2,36.7 41.9,39.2 40.2,41.7 36.8,42.7 32.8,43.2 29.6,42.5 27.9,41'), "l'étang de l'ouest": P_('21.2,40 23,40.3 24.7,42.6 25.2,44.6 23.8,46.1 21.8,45.6 20.7,43.7 20.3,41.4'), "l'étang des collines": P_('22.2,31.4 23.8,29.8 26,29.5 27,31 25.8,32.8 24.2,34.4 22.6,33.7'), 'le lac de la guilde': P_('52,36.6 54.4,34.5 57,34.9 58.6,37 58.2,39.6 56,41.5 53,42 51,40.6 51,38.4')}
 RIV = {'la cascade ouest': (.95, P_('47,8.8 47,10.2 47,11.4 47,12.8 47.4,14.4 50,15.7')), 'la cascade est': (.95, P_('53,8.8 53,10.2 53,11.4 53,12.8 52.6,14.4 50,15.7')),
@@ -65,6 +66,7 @@ MARES = [mare(38.6, 10.9, 1.1, .75), mare(94.6, 49.3, .95, .6), mare(95.2, 41, 1
 FALAISES = [P_('27.4,20.4 29.6,19.6'), P_('36.6,22.6 38.8,21.8 40.2,20.2'), P_('85.8,39 88.6,38 90.8,38.8'), P_('92.8,39.2 95,39.8 96.2,41.4'), P_('66,55.6 67.8,53.9 69.6,53.8'), P_('82,69 84.4,68.6 86,69.8'), P_('34.8,47.2 37.8,46.8 40,47.6')]      # une marche de terre et de roche : on la contourne
 # ------------------------------------------------------------------ les étages (R, 27/12 : « jouer avec l'altitude ») : UNE règle partout. Un bord ne se franchit pas ; un sentier le passe par un escalier,
 # un chemin ou une route par une pente ; une rivière en tombe en cascade. (nom, niveau, hauteur de la paroi (négative : un creux), matière, tombe dans la mer ?, le contour)
+NOBLES = 'la ville haute', 'la terrasse du château', 'le parvis du trône'      # les plateformes d'un roi : la pierre grise taillée net, au mur et à l'escalier ; partout ailleurs, la pierre des chemins (R, 28/12 : « deux types de mur et deux types d'escalier »)
 ETAGES = [
  ('les alpages', 1, 1.1, 'roche', 0, P_('17,18 21,21 24.6,22.9 27.8,23.8 30.4,24.2 32.8,24.4 35.4,24.4 38,23.6 40.6,22.8 42.2,22.3 42.6,21.4 42.6,20 42.6,18.2 43,16.6 45,12 45,0 30,-3 17,0')),
  ('la ville haute', 1, .75, 'taille', 0, P_('41.6,0 41.6,18.6 61.8,18.6 61.8,0')),
@@ -80,7 +82,7 @@ ETAGES = [
  ('la colline du lac', 1, 1, 'terre', 0, P_('32.4,28.4 34.4,26.9 37,28.2 39.4,29.2 41.2,30.4 41.5,32.2 41.9,33.6 41,34.5 38.6,34.8 36,34.7 33.6,34.6 32.2,33.6 32,31')),
  ('la butte du village abandonné', 1, 0.9, 'terre', 0, P_('60.3,36.95 61.6,36.3 65.85,36.3 68.25,37.5 68.25,45.4 67.5,45.78 62.1,45.78 61.45,45.45 61.45,39.9 60.3,39.9')),
  ('le rocher de la guilde', 1, 1.9, 'roche', 0, P_('46.8,51.1 62.6,51.1 62.6,58.45 60.2,59.65 60.2,66.01 51.62,66.01 46.8,63.6')),      # contre ses deux rivières (R) : son bord, c'est leur rive
- ('la rue haute', 1, 0.6, 'taille', 0, P_('15,50.2 30.3,50.2 30.3,52.25 19.9,52.25 19.9,51.5 15,51.5')),
+ ('la rue haute', 1, 0.6, 'taille', 0, P_('16.22,50.2 30.3,50.2 30.3,52.25 19.9,52.25 19.9,51.5 16.22,51.5')),
  ('la butte du hameau', 1, 0.7, 'terre', 1, P_('92.9,43.85 99.3,43.85 103.55,45.97 103.55,54.05 102.25,54.7 101.2,54.7 96.9,52.55 92.2,52.55 91.6,52.25 91.6,44.5')),
  ('le rocher du roi', 0, 1.4, 'roche', 1, P_('98,54.2 101.5,53 105.5,52.5 110.6,53.5 111.6,60 111,68 108.5,71 100.5,71 97.4,68.4 97,63 97.1,58.6 97.2,56')),
  ('la tête du pont', 0, 1.4, 'roche', 1, P_('95.2,62.8 95.2,61.6 98.2,61.6 98.75,63.9 98.7,66 95.4,67.6 94.2,67.4 94.2,65.6')),      # la rive en face de la porte : la même roche, à la même hauteur ; le pont-levis est à plat
@@ -283,7 +285,7 @@ LITS = {}
 def ecueils_(x, y, k):      # un rocher et ses petits, jamais en ligne : quatre façons de se grouper
     return [(round(x+a, 2), round(y+b_, 2), s_, k*3+i) for i, (a, b_, s_) in enumerate((((0, 0, 'grand'), (.72, .3, 'petit'), (-.62, .42, 'plat')), ((0, 0, 'dent'), (-.5, .26, 'moyen'), (.62, -.2, 'petit')), ((0, 0, 'moyen'), (.6, .3, 'plat')), ((0, 0, 'plat'), (-.55, -.22, 'dent'), (.52, .24, 'petit')))[k % 4])]
 ECUEILS = [q for k, (x, y) in enumerate(P_('10.95,61.15 15,57.9 11.2,58.4 11.3,63.55 27.5,80.3 29.6,82.5 14.9,44.6 15.4,35.2 16.6,27.4 18.6,20.4 21.4,13.4 26.6,5.4 38.4,1.6 50.6,.9 79.2,7.4 78.6,14.6 80.9,24.2 84.4,33.4 97.9,33.1 98.6,38.2 101.2,43.6 102.6,71.6 94.6,76.2 89.7,80.8 75.2,79.2 71.8,82.4 61.6,85.7 48,86.2 37.6,84.6')) for q in ecueils_(x, y, (k*3+k//4) % 4)]      # au large des caps et des falaises, devant la digue ; jamais devant les bateaux ni les pontons (R, 28/12)
-EBOULIS = [(33.3, 82.18, 0, 'geant'), (94.4, 67.5, 1, 'geant'), (17.66, 53.72, 2, 'moyen')]      # un très gros rocher de mer, seulement là où une falaise s'écrase sur un endroit plat (x, y, forme, sorte ; R, 28/12) ; au bout du quai du port, un petit suffit. Une falaise posée sur le sable de toute sa hauteur n'en a pas besoin
+EBOULIS = [(33.3, 82.18, 0, 'geant'), (94.4, 67.5, 1, 'haut'), (17.3, 53.52, 2, 'moyen')]      # un très gros rocher de mer, seulement là où une falaise s'écrase sur un endroit plat (x, y, forme, sorte ; R, 28/12) ; au bout du quai du port, un petit suffit. Une falaise posée sur le sable de toute sa hauteur n'en a pas besoin
 NATUREL = ('le bas de la forêt noire', 'les fosses du marais')      # du sable, une marche basse : leur bord reste une courbe
 def hauteur(h, mat): return h/2 if mat in ('taille', 'sable') else (1 if h > 0 else -1)*(.2 if abs(h) < .6 else .5 if abs(h) < 1.35 else 1)      # une marche, une falaise, deux falaises : la même partout
 ETAGES[:] = [(nom, n, hauteur(h, mat), mat, mer, p) for nom, n, h, mat, mer, p in ETAGES]
@@ -434,7 +436,7 @@ class Champ:
         return m
     def faire(s):
         z = lambda: np.zeros((s.h, s.w), bool)
-        s.mole = s.trait(MOLE, .6); s.terre = s.net(COTE)|s.net(ILOT)|s.mole; s.lac = s.net(*LACS.values()) & ~s.net(*ILES); s.riv = z()
+        s.mole = s.trait(MOLE, .6); s.cote = s.net(COTE); s.terre = s.cote|s.net(ILOT)|s.mole|s.net(COIN_HAUT, lis=False); s.lac = s.net(*LACS.values()) & ~s.net(*ILES); s.riv = z()
         for nm, (l, p) in RIV.items(): s.riv |= s.lit(nm, p, l/2)
         s.eau = ~s.terre|s.lac|s.riv; s.route = {}
         for n in (1, 2, 3):

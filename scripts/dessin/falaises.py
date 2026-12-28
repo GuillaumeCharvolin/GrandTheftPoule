@@ -31,6 +31,7 @@ def parois(s):
         if not Q.any() and h > 0: continue
         if h > 0: haut, bas = Q & (niv >= n), ~Q & (niv < n) & ((niv > -5) | (mer > 0))      # un creux au milieu a sa propre paroi
         else: haut, bas = ~Q & (niv > n), Q & (niv == n)
+        if mat == 'taille': bas |= ~C.terre[f] & ~Q      # un mur au bord de la mer a aussi son couronnement
         if not (haut.any() and bas.any()): continue
         v = Vue(s.gx+x0, s.gy+y0, x1-x0, y1-y0); X = C.X[y0, x0:x1]
         if mat in ('roche', 'terre'):      # la falaise acceptée (`rives.py`)
@@ -138,14 +139,46 @@ def mur_taille(n=1024, h=416):
     I = I[:, :n]; I[(I == 0).all(-1)] = (np.array(P[0][:3])*.72).astype(np.uint8); return I
 def taille_(s, v, f, F, D, haut, bas, hx, cote, mat, nom, col):
     """la pierre taillée : un mur de blocs qui ont chacun leur lumière, l'ombre du couronnement, et tout autour un couronnement de dalles franches"""
-    h, w = F.shape; Y, X = np.mgrid[:h, :w]; z = np.maximum(hx[None, :]-D, 0).astype(int); A_ = mur_taille(); s.im[f][F, :3] = A_[np.clip(A_.shape[0]-1-z, 0, None), (X+v.gx) % A_.shape[1]][F]; o = F & (D > 0) & (D < 6); s.im[f][o, :3] = (s.im[f][o, :3]*.6).astype(np.uint8); o = F & (D == 6) & ((X+v.gx)//7 % 3 > 0); s.im[f][o, :3] = (s.im[f][o, :3]*.6).astype(np.uint8); contour(s, f, F, haut)
-    E = PV.ecart(haut | ~(bas | haut), 14); O = haut & (E < 14) & (E > 0); vide_ = ~haut & bas; O &= ~(cale(~haut, 13, 0) & ~cale(~haut, 0, 14) & ~cale(~haut, 0, -14)); a = colonne_bas(haut) < 15;      # vue de dos, une hauteur ne montre rien : pas de dalles au bord du fond
-    hor = cale(~haut & bas, 13, 0) | cale(~haut & bas, -13, 0) | a; C_ = couronne(); s.im[f][O, :3] = np.where(hor[..., None], C_[0][np.clip((E-1).astype(int), 0, 12), (X+v.gx) % 1024], C_[1][(Y+v.gy) % 1024, np.clip((E-1).astype(int), 0, 12)])[O]; s.im[f][O & (E <= 1), :3] = 0
-    i = haut & ~O & (cale(O, 1, 0) | cale(O, -1, 0) | cale(O, 0, 1) | cale(O, 0, -1)); s.im[f][i, :3] = (s.im[f][i, :3]*.5).astype(np.uint8); s.maconne[f] |= O | F
+    h, w = F.shape; Y, X = np.mgrid[:h, :w]; z = np.maximum(hx[None, :]-D, 0).astype(int); A_ = mur_taille() if nom in PL.NOBLES else mur_rustique(); s.im[f][F, :3] = A_[np.clip(A_.shape[0]-1-z, 0, None), (X+v.gx) % A_.shape[1]][F]; o = F & (D > 0) & (D < 6); s.im[f][o, :3] = (s.im[f][o, :3]*.6).astype(np.uint8); o = F & (D == 6) & ((X+v.gx)//7 % 3 > 0); s.im[f][o, :3] = (s.im[f][o, :3]*.6).astype(np.uint8); contour(s, f, F, haut)
+    E = PV.ecart(haut | ~(bas | haut), 14); O = haut & (E < 14) & (E > 0); vide_ = ~haut & bas; a = colonne_bas(haut) < 15      # un mur a son couronnement tout autour, au fond aussi (R, 28/12 : « bordure de muret ici ? »)
+    hor = cale(~haut & bas, 13, 0) | cale(~haut & bas, -13, 0) | a; C_ = couronne(nom in PL.NOBLES); s.im[f][O, :3] = np.where(hor[..., None], C_[0][np.clip((E-1).astype(int), 0, 12), (X+v.gx) % 1024], C_[1][(Y+v.gy) % 1024, np.clip((E-1).astype(int), 0, 12)])[O]; s.im[f][O & (E <= 1), :3] = 0
+    i = haut & ~O & (cale(O, 1, 0) | cale(O, -1, 0) | cale(O, 0, 1) | cale(O, 0, -1)); s.im[f][i, :3] = (s.im[f][i, :3]*.5).astype(np.uint8); s.maconne[f] |= O | F; m = O | F; mer = ~s.C.terre[f] & ~haut & ~F; i = m & (cale(mer, 0, 1) | cale(mer, 0, -1) | cale(mer, 1, 0)); s.im[f][i, :3] = 0      # au bord de la mer, un trait net
+RUDE = np.array([PV.PAVE_[i][:3] for i in range(5)]).astype(int)
 @functools.lru_cache(None)
-def couronne():
+def mur_rustique(n=1024, h=416):
+    """le mur des gens (R, 28/12 : « un mur qui ressemble à cet escalier ») : la pierre des chemins, en rangs inégaux ; chaque bloc a la taille d'une marche (des facettes, des coups de ciseau, une arête ébréchée), son pied à l'ombre ; un peu de mousse dans les joints"""
+    import escaliers as ES, matiere as MT
+    r = random.Random(17); S = ES.sept(RUDE); I = np.zeros((h, n, 3), int)+S[0]; y = h; k = 0; pris = ()
+    def bloc(x, y0, l, H, g, t):
+        q = np.random.default_rng(g*13+5); K = np.array([2, 3, 4, 5, 5])[MT.face(H, l, g*7+3, (.5, .8), 1.2)]+t; K = np.minimum(K, 5)
+        for _ in range(max(1, l*H//60)): u, v, m = int(q.integers(2, max(3, l-5))), int(q.integers(2, max(3, H-3))), int(q.integers(2, 5)); K[v, u:u+m] -= 1; K[min(H-1, v+1), u+1:u+m+1] = np.minimum(6, K[min(H-1, v+1), u+1:u+m+1]+1)
+        K[0] = 6; K[0, :l//4] = 5; K[:, -1] = np.minimum(6, K[:, -1]+1); K[:, 0] = np.maximum(1, K[:, 0]-1); K[H-1] = 1; K[H-2] = np.maximum(1, K[H-2]-1); u = int(q.integers(2, max(3, l-6))); K[0, u:u+3] = 3; K[1, u:u+3] = 5
+        for a, b in ((0, 0), (0, -1), (-1, 0), (-1, -1)): K[a, b] = 0      # les coins sont usés
+        I[y0:y0+H, np.arange(x, x+l) % n] = S[np.clip(K, 0, 7)]*.86      # debout, donc plus sombre que les marches : l'escalier s'en détache
+    while y > 0:
+        H = 15 if k == 0 else r.choice((10, 12, 13)); H = min(H, y); d = r.randrange(n); J = ES.coupes(n, r, 17, 38, pris) if k else ES.coupes(n, r, 26, 46); pris = J
+        for i, (a, b) in enumerate(zip(J, J[1:])):
+            g = k*97+i; t = (0, 0, -1, 0, -2, 0, -1)[g*5 % 7]
+            if H < 10: continue
+            bloc(a, y-H, b-a-1, H-1, g, t)
+            if r.random() < (.2 if k == 0 else .05): m = r.randint(4, 9); [I.__setitem__((y-1-int(q % 3 == 1), (a+q) % n), ES.MOUSSE[1+q % 2]) for q in range(m)]; [I.__setitem__((y-1, (a+q) % n), ES.MOUSSE[0]) for q in range(1, m, 2)]
+        y -= H; k += 1
+    return np.clip(I, 0, 255).astype(np.uint8)
+@functools.lru_cache(None)
+def couronne(noble=True):
     """les dalles du couronnement, de face et de côté : les mêmes blocs, 13 px de large"""
     r = random.Random(9); K = np.zeros((13, 1024, 3), np.uint8); V_ = np.zeros((1024, 13, 3), np.uint8)
+    if not noble:
+        import escaliers as ES
+        S = ES.sept(RUDE)
+        for I, cote in ((K, 0), (V_, 1)):
+            x = 0; g = 40+cote*300
+            while x < 1024:
+                l = r.randint(19, 40); e = 1024 if 1024-(x+l) < 18 else x+l; g += r.choice((1, 2, 3)); q = ES.dalle(e-x, 13, 0, g, S) if not cote else ES.dalle(13, e-x, 0, g, S)
+                if cote: I[x:e] = q; I[x] = S[0]; I[x+1] = S[6]
+                else: I[:, x:e] = q; I[:, x] = S[0]
+                x = e
+        return K[::-1], V_
     for I, cote in ((K, 0), (V_, 1)):
         x = 0
         while x < 1024: l = r.choice((25, 31, 38)); e = 1024 if 1024-(x+l) < 20 else x+l; t = r.choice((3, 3, 2)); dalle_(I, *((x, 0, e+1, 13) if not cote else (0, x, 13, e+1)), TAILLE, t, 0); x = e
@@ -171,12 +204,13 @@ def monte(s, q):
     (pente(s, x0, y0, x1, y1, k, g) if q['pente'] else marches(s, x0, y0, x1, y1, k, mat, P, g))
     joues(s, x0, y0, x1, y1, k, mat, PV.PAVE_ if q['pente'] else P, g, q['pente'])
     if k == 's' and not q['pente']: s.brins = getattr(s, 'brins', [])+[(a, b, c) for a, b, c in [(x0+9+int(PV.tire(g, 1)*8), y1+2, g % 97), (x1-9-int(PV.tire(g, 2)*8), y1+3, g % 89)] if not s.poudre[min(s.h-1, max(0, int(b))), min(s.w-1, max(0, int(a)))]]      # l'herbe pousse au pied des marches, contre les bords (son dessin)
+TONS_NOBLES, TONS_RUSTIQUES = np.array([c[:3] for c in TAILLE]).astype(int), np.array([PV.PAVE_[i][:3] for i in range(5)]).astype(int)
 def acceptes(s, q, mat, g):
     """les escaliers acceptés le 27/12 (`escaliers.py`), à la largeur du chemin et à la hauteur du bord : taillé dans la roche pour un sentier, de petites marches entre deux rampes pour un chemin, avec un palier pour une grande route ; de longues dalles basses là où passent les charrettes. De côté, la même roche en gradins"""
     import escaliers as ES, rives as RI, matiere as MT
-    x0, y0, x1, y1, k = q['rect']; H = round(q['h']*U); T = np.array([PV.PAVE_[i][:3] for i in range(5)]).astype(int) if q['pente'] else ES.GRIS; niv = max(q['de'], q['a'])
+    x0, y0, x1, y1, k = q['rect']; H = round(q['h']*U); T = TONS_RUSTIQUES if q['pente'] else ES.GRIS; niv = max(q['de'], q['a'])
     if k == 's':
-        w = x1-x0; genre = 'pente' if q['pente'] else '6' if q['demi'] >= .8 and H > 70 else '1' if q['cl'] > 1 or mat == 'taille' else '4'; im, h0 = ES.droit(genre, w, y1-y0, ES.ROCHE if genre == '4' else T, g % 9973); X, Y = x0-(im.shape[1]-w)//2, y0-h0; z = np.zeros_like(s.face); z[max(0, y0+4):max(0, Y+im.shape[0]-2), max(0, X-5):max(0, X)] = True; z &= s.face; s.im[z, :3] = (s.im[z, :3]*.6).astype(np.uint8)
+        w = x1-x0; noble = any(n in PL.NOBLES for n in q['sur']); genre = 'noble' if noble else 'pente' if q['pente'] or q['cl'] > 1 or mat == 'taille' else '4'; im, h0 = ES.droit(genre, w, y1-y0, ES.ROCHE if genre == '4' else TONS_NOBLES if noble else TONS_RUSTIQUES, g % 9973); X, Y = x0-(im.shape[1]-w)//2, y0-h0; z = np.zeros_like(s.face); z[max(0, y0+4):max(0, Y+im.shape[0]-2), max(0, X-5):max(0, X)] = True; z &= s.face; s.im[z, :3] = (s.im[z, :3]*.6).astype(np.uint8)
     else:
         roc = ES.GRIS[np.clip(MT.dallage(400, H, g % 997, 11, larg=(14, 20, 28), mousse=2), 0, 4)] if mat == 'taille' else RI.roche(max(8, H)); im = ES.cote(y1-y0, x1-x0, H, T, roc, k == 'e', q['pente'], g % 9973); X, Y = x0-1, y0-1
     a, b, c, d = max(0, Y), min(s.h, Y+im.shape[0]), max(0, X), min(s.w, X+im.shape[1])

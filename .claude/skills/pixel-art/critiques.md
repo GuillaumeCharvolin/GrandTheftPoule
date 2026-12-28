@@ -63,6 +63,7 @@ Toujours commencer par la colonne de gauche.
 
 ### Qui est devant ●●●
 « un objet qui dépasse d'un autre alors qu'il est derrière » · « le mur rejoint la tour au niveau du sol » · « les textures des marches dépassent sur le côté de la rambarde »
+- **L'eau et l'écume d'un rocher de mer ne se dessinent que sur de l'eau** (28/12), jamais par-dessus la falaise de derrière. Un sentier ne passe pas sous une maison : il en fait le tour.
 - Tout se pose du fond vers l'avant, d'après le pied au sol. Un mur qui vient vers nous passe devant le bas de la tour du fond. Rien devant un visage. → œil : chaque croisement, un par un, en disant lequel est devant et pourquoi.
 - « Les portes latérales, par définition, on ne verra presque rien » : ce qui compte se montre **de face**. Une chose vue par la tranche se tourne vers nous de trois quarts, et **se redessine à la main** dans cette vue ; d'abord vérifier sur le plan qu'elle a sa place. Dans cette vue, **tout le volume tourne** (les tours aussi : deux faces chacune, le dessus des créneaux, l'épaisseur du passage), sur des pentes de deux pixels pour un ; un emblème n'y va pas, il a l'air de travers (`porte34.py`, validée).
 - « La route est trop large pour l'anse, elle passe "sous" le bâtiment » : ce qui entre quelque part **se resserre avant**, et passe entre les pieds. → œil : rien du sol (route, chemin, dallage) ne disparaît sous un mur ou une tour, sauf derrière eux.
@@ -77,6 +78,7 @@ Toujours commencer par la colonne de gauche.
 ### Dans le vide ●●●
 « arbre qui lévite » · « arbre dans le vide » · « la tour repose un peu dans le vide » · « ça porte un poil dans le vide » · « on peut passer, là, non ? » (28/12, dix points sur une seule revue)
 - **L'ombre d'un bord de profil est le vide** : rien n'y pousse, rien n'y pose. Une tour, une dalle, un pilier ont **tout leur pied sur la terre, avec une petite marge**. Un mur, lui, touche le bord.
+- **Un rondin, une poutre qui dépasse repose sur quelque chose** (« la ya un soucis », les coins de la maison, 28/12) : une pierre d'angle dessous. Un poteau de bois a son chapeau.
 - Un pont-levis est moins large que son arche et s'arrête avant le pied des tours. Un passage est ouvert ou fermé : entre une tour et un rocher, pas de fente.
 - → œil : suivre le bas de chaque chose posée près d'un bord. Un rebord, un liseré d'eau claire, une rive suivent leur falaise **jusqu'au pied**, et font tout le tour, de face aussi.
 
@@ -98,6 +100,7 @@ Toujours commencer par la colonne de gauche.
 ### L'idée, l'ambition ●●
 « ça manque de grandiose », « pas assez grandiose et ça manque de personnalité » · « chaque bâtiment spécial, ça devrait être l'occasion de faire un truc différent » · « trop convenu » · « trop ligne droite » · « trop simple par rapport à la carrière » · « pas assez stylé » (poule d'or)
 - **Une chose validée donne sa matière et ses détails, pas sa silhouette.** Avant un bâtiment : dire son idée en une phrase, visible de dehors, et vérifier qu'aucun autre ne l'a.
+- **Un emblème** (28/12) : une bête, une tête d'or simple, lisible en petit ; pas de noir (« trop différent des autres royaumes »), pas d'objet compliqué (la balance) ; il dit qui l'on est : les royaumes volent la poule, donc des prédateurs ; la guilde ne la vole pas, donc aucun.
 - L'ancienne carte dit l'intention, pas le tracé.
 
 ### Le mouvement ●●
@@ -117,6 +120,7 @@ Toujours commencer par la colonne de gauche.
 « au lieu de générer plein de fenêtres différentes, fais une fenêtre, applique-toi, et ensuite tu la copies » · « pas assez de détail sur les contours » · « différente forme et différente texture […] en fonction de la place que tu as »
 - Une pièce d'architecture (fenêtre, porte, volet, pancarte, bac) se dessine **une fois**, avec soin, puis se copie au pixel près (`copies_mur.py`) ; son grain part d'elle, jamais du mur. Quand il en faut plusieurs : une petite famille, la forme suit la place, la matière suit le mur. → œil : deux fenêtres côte à côte sont superposables.
 - **Dès qu'un dessin sert souvent, en faire une pièce de la famille, partout** (« utilise ce principe plus souvent », 28/12). Les volets aux couleurs du royaume (« j'adore ») vont à toute fenêtre qui a la place ; à côté d'une porte, un seul battant, du côté du dehors.
+- **Deux choses côte à côte se lisent séparément** (« c'est confus ici, qu'est ce qui est quoi », le bûcher collé au linge, 28/12) : un vide entre elles, une silhouette chacune.
 - Un contour de fenêtre est une vraie pièce : linteau, montants, appui, chevilles ou joints ; ni une bande claire épaisse, ni un trait nu.
 - Une pancarte : grande, l'emblème en gros sur du bois sombre qui a ses planches ; jamais un aplat autour.
 - Seule la poule d'or est dorée. Un toit est celui de son royaume ; aux plaines, il dit aussi à quoi sert le bâtiment (`couvertures.USAGES` : terre cuite, bardeaux, planches, tuiles vertes, « super beau »). Une couverture se dessine tuile par tuile, un rang entier à la gouttière ; plus de paille. Les deux tours d'une porte sont les mêmes.
@@ -130,6 +134,8 @@ Toujours commencer par la colonne de gauche.
 ### Les escaliers et les bords ●●
 « ça manque d'épaisseur, pas assez de distinction entre les marches » · « une arrivée » · « la texture est pas suffisante » · « tu mets trop souvent le rocher »
 - **Une marche basse** : un dessus clair, un nez vif, une face sombre de 5 rangs. Sa pierre est celle des blocs taillés (`escaliers.dalle`) : facettes, coups de ciseau, arête ébréchée, un ton différent d'une dalle à l'autre, les joints jamais à l'aplomb. **En haut, toujours un rang de dalles qui coupe la bordure du mur** (`seuil`).
+- **Un escalier a la pierre de son mur** (« ça va pas avec le mur », 28/12) : noble avec noble (ce qui est royal), rustique avec rustique (tout le reste). Un mur maçonné a son muret **tout autour**, le fond compris, et finit par **une coupe nette** ; rien de naturel ne pousse dessus.
+- **Une route a son bord partout sur la terre** ; elle ne déborde jamais dans un coin.
 - **Une falaise ne s'écrase jamais en lame sur un endroit plat** : elle garde sa hauteur, presque de face, jusqu'à un très gros rocher de mer qui cache sa fin, et son bord ne passe pas au-dessus du rocher. Partout où la transition marche déjà (une falaise posée sur le sable, un quai) : rien, ou un petit rocher.
 - **Une côte n'est jamais un long trait** : des anses et des pointes, une avancée et une crique.
 

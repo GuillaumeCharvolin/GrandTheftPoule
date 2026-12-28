@@ -40,7 +40,10 @@ def seuils(s):
     C = s.C
     for b in PL.B:
         if b['sorte'] not in NOMS or not (s.cadre[0]-2 < b['x'] < s.cadre[2]+2 and s.cadre[1]-2 < b['y'] < s.cadre[3]+2): continue
-        a, c = seuil(b); (x0, y0), (x1, y1) = s.P(*a), s.P(*c); d = np.array([x1-x0, y1-y0], float); L = max(1., math.hypot(*d)); X, Y = C.X*U-s.gx, C.Y*U-s.gy; t = np.clip(((X-x0)*d[0]+(Y-y0)*d[1])/L**2, 0, 1); e = np.hypot(X-x0-t*d[0], (Y-y0-t*d[1])*1.0); g = PL.bruit(C.X, C.Y, .22, graine(b) % 97)
+        a, c = seuil(b); L_ = [a, c]; X, Y = C.X*U-s.gx, C.Y*U-s.gy; g = PL.bruit(C.X, C.Y, .22, graine(b) % 97); e = np.full(X.shape, 1e9); t = np.zeros(X.shape); u = 0
+        if b['sorte'] in ('maison', 'noble') and c[1] < a[1]-.3: x_ = b['x']+math.copysign((34+8*choix(b)[0]+26)/U, c[0]-b['x']); L_ = [a, (a[0]+(x_-a[0])*.35, a[1]+.1), (x_, a[1]-.06), (x_, a[1]-.6), c]      # le chemin est derrière : le sentier fait le tour de la maison
+        P_ = [np.array(s.P(*p), float) for p in (PL.lisse(L_) if len(L_) > 2 else L_)]; tot = max(1., sum(math.dist(p, q) for p, q in zip(P_, P_[1:])))
+        for p, q in zip(P_, P_[1:]): d = q-p; l = max(1e-3, math.hypot(*d)); k_ = np.clip(((X-p[0])*d[0]+(Y-p[1])*d[1])/l**2, 0, 1); f = np.hypot(X-p[0]-k_*d[0], Y-p[1]-k_*d[1]); z = f < e; e[z] = f[z]; t[z] = ((u+k_*l)/tot)[z]; u += l
         m = e < 12+9*(1-t)**2+t*5+(g-.5)*9; C.route[1] |= m & ~C.riv & ~C.lac
 TERRE = gam('33200f 50351b 6d4a28 8a6238'); FEUILLE = gam('0c3018 1a5a28 34862f 63b040'); LEGUME = {'chou': gam('17503a 3f8f5c 86c88a'), 'courge': gam('8a4212 d87a1e f8b048'), 'carotte': gam('1a5a28 3f9a34 86cc50')}
 @functools.lru_cache(None)
@@ -82,7 +85,7 @@ MEMO = {}
 def poser(s, ok, at):
     """toutes les maisons de la vue ; `ok` : là où rien d'autre ne gêne"""
     import copies as CO, monde as M
-    (x0, y0, x1, y1) = s.cadre; dur = np.zeros((s.h, s.w), bool); R = s.C.route[1]|s.C.route[2]|s.C.route[3]|s.eau|s.dalles; CL4 = CO.cloture(4)
+    (x0, y0, x1, y1) = s.cadre; dur = np.zeros((s.h, s.w), bool); autour = dur.copy(); R = s.C.route[1]|s.C.route[2]|s.C.route[3]|s.eau|s.dalles; CL4 = CO.cloture(4)
     def libre(x, y, l, h): a = R[max(0, int(y-h)):max(0, int(y)), max(0, int(x-l/2)):max(0, int(x+l/2))]; b = dur[max(0, int(y-h)):max(0, int(y)), max(0, int(x-l/2)):max(0, int(x+l/2))]; return a.size and not a.any() and not b.any()
     def prend(x, y, l, h): dur[max(0, int(y-h)):max(0, int(y)), max(0, int(x-l/2)):max(0, int(x+l/2))] = True
     L = [b for b in PL.B if b['sorte'] in NOMS and x0-2 < b['x'] < x1+2 and y0-2 < b['y'] < y1+2]
@@ -96,17 +99,19 @@ def poser(s, ok, at):
             im, ox, oy = grange(p, 2 if p == 'montagnes' else 1, usage(b)); s.image(im, x-56, y, ox, oy); im, ox, oy, _ = maison(1, p, 2 if g % 2 else 1, 'roi' if b['sorte'] == 'ecurie' else 'maison'); s.image(im, x+62, y-26, ox, oy); prend(x, y, 250, 70)
             q_ = CO.cloture(5); s.image(q_[0], x+110, y+4, q_[1], q_[2])
         fait = 0
-        for q, bas in ((k, -14), (-k, -14), (k, 16), (-k, 16)):      # d'un côté un potager et sa clôture, ou au port le filet ; de l'autre un pommier, des tonneaux
-            u, t = x+q*(w+54), y+bas
-            if fait > 1 or b['sorte'] not in ('maison', 'noble') or p == 'montagnes' and (q == k or b['sorte'] != 'maison'): continue
-            if not libre(u, t, 86, 62):
-                if fait < 2 and bas < 0 and libre(x+q*(w+22), y-2, 34, 26): i = prends('le tonneau'); s.image(i, x+q*(w+16), y-8, i.width//2, i.height-2); prend(x+q*(w+20), y, 40, 30); fait += 1
-                continue
-            sorte = 'filet' if p == 'port' and (g+fait) % 2 else 'potager' if fait == 0 or g % 3 == 0 else 'pommier'; fait += 1; prend(u, t, 86, 62)
-            if sorte == 'filet': i = filet(); s.image(i, u, t-10, i.width//2, i.height-3)
-            elif sorte == 'potager': i = potager(g % 11+fait); s.image(i, u, t, i.width//2, i.height); s.image(CL4[0], u, t-i.height+7, CL4[1], CL4[2])
-            else: import arbres as A; s.image(M.arbre_('6C'), u, t-8, A.CX, A.SOL)
-        for q in (k, -k):      # le bois pour l'hiver, contre le mur
-            u = x+q*(w+16)
-            if p != 'montagnes' and st < 3 and libre(u, y-3, 22, 14): i = CO.buche(g % 3); [s.image(i[0], u+dx, y-6+dy, i[1], i[2]) for dx, dy in ((-5, 0), (6, 3))]; prend(u, y, 26, 18); break
-    return dur
+        import cours as CR; veut = 'filet' if p == 'port' and g % 2 else 'potager' if p == 'montagnes' or (g//3) % 3 == 1 else 'travail'      # UNE cour par maison, qui s'enrichit avec elle (R, 28/12) : la cour de travail, sa préférée ; ici et là un potager ; au port, le filet qui sèche
+        for q, bas in ((k, -10), (-k, -10), (k, 14), (-k, 14), (k, 34), (-k, 34)):
+            if fait or b['sorte'] not in ('maison', 'noble') or p == 'montagnes' and (q == k or b['sorte'] != 'maison'): continue
+            for sorte in dict.fromkeys((veut, 'potager')):
+                l = {'filet': 80, 'potager': (92, 104, 108)[st-1], 'travail': (92, 104, 116)[st-1]}[sorte]; t = y+bas; u = next((v for v in (x+q*(w+10+l//2), x+q*(w+62+l//2)) if libre(v, t, l, 58 if st < 3 else 66)), None)      # contre la maison, sinon de l'autre côté de son sentier
+                if u is None: continue
+                fait = 1; prend(u, t, l, 66); autour[max(0, int(t-66)):max(0, int(t+44)), max(0, int(u-l/2-24)):max(0, int(u+l/2+24))] = True      # rien ne pousse devant une cour
+                if sorte == 'filet': i = filet(); s.image(i, u, t-10, i.width//2, i.height-3)
+                else: i, cx, cy = CR.cour(sorte, st); s.image(i, u-(5 if sorte == 'travail' and st > 1 else 0), t, cx, cy)
+                break
+        for q in (-k, k):      # de l'autre côté, un arbre fruitier ou un tonneau
+            if b['sorte'] != 'maison' or p == 'montagnes': break
+            u, t = x+q*(w+56), y-20
+            if g % 2 and libre(u, t, 70, 50): import arbres as A; s.image(M.arbre_('6C'), u, t, A.CX, A.SOL); prend(u, t, 70, 50); break
+            if libre(x+q*(w+22), y-2, 34, 26): i = prends('le tonneau'); s.image(i, x+q*(w+16), y-8, i.width//2, i.height-2); prend(x+q*(w+20), y, 40, 30); break
+    return dur | autour

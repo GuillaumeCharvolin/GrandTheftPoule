@@ -63,7 +63,11 @@
 | 5 | avec un palier, large | validé | `escaliers.fait('6', 122)` |
 | 6 | du rempart, de face | validé | `fort.montee(fort.STYLE)` |
 | 7 | du rempart, le long du mur | validé | `fort.longe(fort.STYLE)` |
-| 8 | l'escalier d'intérieur | vu, lui va | `meubles.rends(meubles.escalier(0, 0, 2), (170, 130, 85, 105))` |
+| 8 | noble, pour le mur noble (royal) | neuf, pas encore validé | `escaliers.droit('noble', 122, 80, falaises.TONS_NOBLES)` |
+| 9 | rustique, pour le mur rustique (ailleurs) | validé | `escaliers.droit('pente', 122, 60, falaises.TONS_RUSTIQUES)` |
+| 10 | le mur noble | neuf, pas encore validé | `falaises.mur_taille()[-60:, :220]` |
+| 11 | le mur rustique | neuf, pas encore validé | `falaises.mur_rustique()[-60:, :220]` |
+| 12 | l'escalier d'intérieur | vu, lui va | `meubles.rends(meubles.escalier(0, 0, 2), (170, 130, 85, 105))` |
 
 ## Rochers et falaises (la roche ne se voit que de face : `kit_falaise.butte`)
 `art/reserve/roche.png`
@@ -128,35 +132,39 @@
 | 10 | l'écueil, moyen | validé | `ecueils.ecueil('moyen', 2)[0]` |
 | 11 | l'écueil, plat | validé | `ecueils.ecueil('plat', 3)[0]` |
 | 12 | l'écueil, petit | validé | `ecueils.ecueil('petit', 4)[0]` |
-| 13 | le très gros rocher de mer | neuf, pas encore validé | `ecueils.ecueil('geant', 0)[0]` |
+| 13 | le très gros rocher de mer | validé | `ecueils.ecueil('geant', 0)[0]` |
+| 14 | le rocher de mer haut | neuf, pas encore validé | `ecueils.ecueil('haut', 1)[0]` |
 
 ## Petites pièces du dehors (le bois : `copies.py`, dessinées une fois puis copiées)
 `art/reserve/dehors.png`
 
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
-| 1 | la bûche | validé | `copies.buche()` |
-| 2 | la souche | validé | `copies.souche()` |
-| 3 | la branche | validé | `copies.branche()` |
-| 4 | le piquet | validé | `copies.piquet()` |
-| 5 | la clôture | validé | `copies.cloture(3)` |
-| 6 | le rondin | validé | `copies.rondin(60)` |
-| 7 | la vasque de braises | validé | `copies.feu()` |
-| 8 | la pierre fendue, sa masse et ses coins | validé | `chantier_carriere.PIECES['fendue'](0)[0]` |
-| 9 | les blocs taillés | vu, lui va | `chantier_carriere.PIECES['blocs'](1)[0]` |
-| 10 | le puits | vu, lui va | `village.BATIMENTS['puits'](2, 'plaines')` |
-| 11 | le réverbère | vu, lui va | `village.BATIMENTS['reverbere'](2, 'plaines')` |
-| 12 | le brasero | vu, lui va | `village.BATIMENTS['brasero'](2, 'plaines')` |
-| 13 | l'étal | vu, lui va | `village.BATIMENTS['etal'](1, 'plaines')` |
-| 14 | l'étal du port | vu, lui va | `village.BATIMENTS['etal'](1, 'port')` |
-| 15 | l'enclos | vu, lui va | `village.BATIMENTS['enclos'](1, 'montagnes')` |
-| 16 | l'épave | vu, lui va | `village.BATIMENTS['epave'](1, 'port')` |
-| 17 | le chantier | vu, lui va | `village.BATIMENTS['chantier'](2, 'plaines')` |
-| 18 | le buisson | vu, lui va | `village.BATIMENTS['buisson'](1, 'hors')` |
-| 19 | la tombe | vu, lui va | `village.BATIMENTS['tombe'](1, 'plaines')` |
-| 20 | le butin caché | vu, lui va | `village.BATIMENTS['butin'](1, 'hors')` |
-| 21 | le panneau | vu, lui va | `village.BATIMENTS['panneau'](1, 'plaines')` |
-| 22 | l'abri | vu, lui va | `village.BATIMENTS['abri'](1, 'hors')` |
+| 1 | la cour de travail, stade 1 | neuf, pas encore validé | `cours.cour('travail', 1)` |
+| 2 | la cour de travail, stade 2 | neuf, pas encore validé | `cours.cour('travail', 2)` |
+| 3 | la cour de travail, stade 3 | neuf, pas encore validé | `cours.cour('travail', 3)` |
+| 4 | la bûche | validé | `copies.buche()` |
+| 5 | la souche | validé | `copies.souche()` |
+| 6 | la branche | validé | `copies.branche()` |
+| 7 | le piquet | validé | `copies.piquet()` |
+| 8 | la clôture | validé | `copies.cloture(3)` |
+| 9 | le rondin | validé | `copies.rondin(60)` |
+| 10 | la vasque de braises | validé | `copies.feu()` |
+| 11 | la pierre fendue, sa masse et ses coins | validé | `chantier_carriere.PIECES['fendue'](0)[0]` |
+| 12 | les blocs taillés | vu, lui va | `chantier_carriere.PIECES['blocs'](1)[0]` |
+| 13 | le puits | vu, lui va | `village.BATIMENTS['puits'](2, 'plaines')` |
+| 14 | le réverbère | vu, lui va | `village.BATIMENTS['reverbere'](2, 'plaines')` |
+| 15 | le brasero | vu, lui va | `village.BATIMENTS['brasero'](2, 'plaines')` |
+| 16 | l'étal | vu, lui va | `village.BATIMENTS['etal'](1, 'plaines')` |
+| 17 | l'étal du port | vu, lui va | `village.BATIMENTS['etal'](1, 'port')` |
+| 18 | l'enclos | vu, lui va | `village.BATIMENTS['enclos'](1, 'montagnes')` |
+| 19 | l'épave | vu, lui va | `village.BATIMENTS['epave'](1, 'port')` |
+| 20 | le chantier | vu, lui va | `village.BATIMENTS['chantier'](2, 'plaines')` |
+| 21 | le buisson | vu, lui va | `village.BATIMENTS['buisson'](1, 'hors')` |
+| 22 | la tombe | vu, lui va | `village.BATIMENTS['tombe'](1, 'plaines')` |
+| 23 | le butin caché | vu, lui va | `village.BATIMENTS['butin'](1, 'hors')` |
+| 24 | le panneau | vu, lui va | `village.BATIMENTS['panneau'](1, 'plaines')` |
+| 25 | l'abri | vu, lui va | `village.BATIMENTS['abri'](1, 'hors')` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`
@@ -225,6 +233,8 @@
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
 | 1 | la bannière au renard (plaines) | validé | `fort.etendard('plaines')` |
+| 2 | la bannière au vison (port) | validé | `fort.etendard('port')` |
+| 3 | la bannière à l'ours (montagnes) | validé | `fort.etendard('montagnes')` |
 
 ## Les gens (`outils.tient(métier, royaume, objet, vue, palier)` ; un habitant de l'île : `monde.Q(nom)` et `monde.pose_`) et les bêtes
 `art/reserve/gens.png`
@@ -250,7 +260,9 @@
 ## À ne pas reprendre
 | quoi | ce qu'il en a dit | où ça en est |
 |---|---|---|
-| un deuxième potager pareil quand la maison grandit ; des poules dans une cour | « pas trop fan des champs qui deviennent deux champs », « pas de poule » | trois cours à choisir (`cours.py`) |
+| un deuxième potager pareil quand la maison grandit ; des poules dans une cour | « pas trop fan des champs qui deviennent deux champs », « pas de poule » | la cour de travail (`cours.py`) |
+| pour la guilde : une balance, un loup, du noir | « trop complexe », « je préfère pas prendre un prédateur de poule », « trop différent des autres royaumes » | une bête qui ne mange pas les poules, une tête d'or (`emblemes.py`) |
+| le mur gris noble avec l'escalier rustique | « ça va pas avec le mur » | deux murs, deux escaliers (`plan.NOBLES`) |
 | un très gros rocher à chaque bout de falaise | « tu mets trop souvent le rocher » | seulement là où une falaise s'écrase sur un endroit plat (`plan.EBOULIS`) |
 | le toit de paille des plaines | « j'aime pas vraiment le toit en paille » | quatre toits selon l'usage (`couvertures.USAGES`) |
 | les fenêtres calculées, toutes différentes ; le cadre épais de bois clair | « fais une fenêtre, applique-toi, et ensuite tu la copies », « pas fan du contour des fenêtres » | une famille de cinq formes (`copies_mur.fenetre`) |

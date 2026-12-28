@@ -29,7 +29,9 @@ def murs(x0, x1, h, D, pays, stade, y=0, z=0, coin=True, socle=9, sauf=()):
     if stade == 1 and pays == 'port': L.append(pave(x0, x1, y-D, y, z, z+h, PLANCHE, 'bois', lame=5, long=46, g=g, dt=1, graine=7))
     elif stade == 1 and pays == 'montagnes':
         n = round((h-16)/7); L.append(pave(x0, x1, y-D, y, z, z+16, PIERRE, 'maconne', h=8, l=15, g=g, dt=1, graine=5)); L += [rondin(x0-3, x1+3, y-3, z+16+7*k+3.5, 3.9, CHENE, 'bois', g=groupe(), graine=k*3+1, lame=9, dt=0) for k in range(n)]+[pave(x0, x1, y-D, y-3, z+16, z+h, FONCE, g=g)]
-        L += [buche(a, z+16+7*k+3.5, 3.4, y-6, y+1.4, CHENE, g=groupe()) for k in range(n) for a in (x0+3, x1-3)]; return L
+        L += [buche(a, z+16+7*k+3.5, 3.4, y-6, y+1.4, CHENE, g=groupe()) for k in range(n) for a in (x0+3, x1-3)]
+        if z == 0: q = groupe(); L += [pave(a, a+12, y-8, y+2, 8*k, 8*k+8, PIERRE, 'uni', g=groupe(), dt=1+(k == 1)) for k in (0, 1) for a in (x0-4.4, x1-7.6)]      # deux grosses pierres d'angle portent le croisement des rondins : rien ne flotte (R, 28/12)
+        return L
     elif stade == 1: L.append(pave(x0, x1, y-D, y, z, z+h, CREPI, 'crepi', g=g, dt=1, graine=7))
     elif stade == 3 and pays in ('plaines', 'hors'):      # la matière de la muraille en bas, le torchis et les pans de bois au-dessus, le fer en bandeau (R, 28/12 : la grande pierre de taille grise ne lui plaît pas)
         b = 0 if z else 37 if h > 60 else 13; L.append(pave(x0, x1, y-D, y, z+b, z+h, CREPI, 'crepi', g=g, dt=1, graine=7)); q = groupe()

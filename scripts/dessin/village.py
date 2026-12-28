@@ -23,7 +23,7 @@ def maison(stade=1, pays='plaines', var=0):
     else:
         d = s*(w-19); f = [-s*(w-24)] if stade == 1 else [-s*(w-33)] if stade == 2 else [-s*1, -s*(w-22)]; L = murs(-w, w, h, D, pays, stade, sauf=[(d, 9)])+toit(-w, w, D, h, pays, stade=stade)+porte(d, stade=stade)+cheminee(-s*(w-13), -27, h, h+49, pays, stade); large = stade == 2; L += sum((F(x, forme='large' if large else 'simple') for x in f), [])
     if pays in ('plaines', 'hors'): lf = 31 if large else 21; L += sum((jardiniere(x, 16, w=lf) for x in f), []); pe += [lambda im, ox, oy, x=x: fleurs(im, round(ox+x), oy-3, lf) for x in f]
-    if pays == 'montagnes': x = dx-s*(w+(15.6 if stade == 1 else 13.4))      # les bûches s'appuient au mur, jamais dedans : le haut de la pile contre lui, la pente vers le dehors, à gauche comme à droite (R, 28/12)
+    if pays == 'montagnes': x = dx-s*(w+(17 if stade == 1 else 13.4))      # les bûches s'appuient au mur, jamais dedans : le haut de la pile contre lui, la pente vers le dehors, à gauche comme à droite (R, 28/12)
     if pays == 'montagnes': L += [buche(x-s*((a-1)*8+4*(r % 2)), 4+7*r, 4, -6, 6, CHENE, g=groupe(), graine=a+r) for r in range(3) for a in range(3-r)]
     L += lanterne_(s*(w-19)+14*(-s) if var < 2 else 14, 26, stade) if stade == 3 and var < 3 else []
     return rends(L, 2*w+60+50*(var > 2)+24*(pays == 'montagnes'), 230, peint=pe)

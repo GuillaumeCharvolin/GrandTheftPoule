@@ -114,6 +114,20 @@ def seuil(w, T, r, p=12):
         h = r.randint(0, 3); z = a[h:, x:e]; z[..., 3] = 255; z[..., :3] = dalle(e-x, p-h, 0, g0+i, S); z[0, :, :3] = T[0]; z[1, 1:-1, :3] = np.where(np.arange(e-x-2)[:, None] % 13 < 9, T[4], T[3]); z[:, 0, :3] = T[0]
         for q in (0, -1): z[0, q, 3] = 0; z[1, q, :3] = T[0]
     return a
+def noble(w, p, T, r, pris=(), f=5):
+    """la marche d'un roi (R, 28/12) : les blocs du mur noble (`falaises.dalle_`), longs et réguliers, un nez poli d'un seul trait, une face franche ; ni mousse, ni fêlure, à peine usée au milieu"""
+    import falaises as FA
+    P = [tuple(int(v) for v in c) for c in T]; I = np.zeros((p+1, w+1, 3), int); J = coupes(w, r, 34, 58, pris); d = p-f; S = sept(T)
+    for i, (x, e) in enumerate(zip(J, J[1:])):
+        FA.dalle_(I, x, -1, e+1, d+1, P, 3 if r.random() < .72 else 2, 0); y, u = r.randint(3, max(3, d-3)), r.randint(x+4, max(x+4, e-9)); n = r.randint(2, 4)
+        if d > 6: I[y, u:u+n] = S[2]; I[y+1, u+1:u+n+1] = S[6]
+        I[d:, x:e] = S[2]; I[d, x:e] = T[1]; I[p-1, x:e] = T[0]; I[d+1:p-1, max(x, e-(e-x)//3):e] = S[3]; I[d+1:p-1, x:x+(e-x)//4] = T[1]; I[d-1, x:e] = S[7]; I[d-1, x:x+(e-x)//4] = T[4]
+    for x in J[1:-1]: I[:d, x] = T[1]; I[d:, x] = T[0]
+    I[0] = (I[0]+3*T[1])//4; I[1] = (I[1]+T[2])//2; return I[:p, :w], J[1:-1]
+def pilier(o, x, y, T, l=18, h=19):
+    """le bout d'une rampe noble : un pilier carré, son chapeau de pierre à quatre pans, sa face"""
+    S = sept(T); a = np.zeros((h, l, 4), int); a[..., 3] = 255; c = l-5; Y, X = np.mgrid[:c, :l]; u, v = np.minimum(X, l-1-X), np.minimum(Y, c-1-Y); k = np.where(v*l < u*c, np.where(Y < c/2, 6, 3), np.where(X > l/2, 7, 4)); k = np.where((np.abs(X-(l-1)/2) < 2.6) & (np.abs(Y-(c-1)/2) < 1.6), 6, k); a[:c, :, :3] = S[k]
+    a[c, :, :3] = S[1]; a[c+1:, :, :3] = S[2]; a[c+1:, l*2//3:, :3] = S[3]; a[c+1:, :l//4, :3] = S[1]; a[h-1, :, :3] = S[1]; pose_(o, a, x, y)
 def droit(k, w, L, T=GRIS, g=1):
     """de face : `L` rangs de marches entre deux rampes de blocs ('1'), avec un palier au milieu ('6'), taillées dans la roche ('4'), ou les longues dalles basses d'une pente pour les charrettes ('pente'). Rend l'image et le rang de sa première marche"""
     r = random.Random(g); m = 10 if k == '4' else 16; H0 = 17; n = max(2, round(L/7)); L = n*7; o = np.zeros((H0+L+13, w+2*m, 4), int)
@@ -126,10 +140,21 @@ def droit(k, w, L, T=GRIS, g=1):
         c = max(2, round(L/15)); v, pris = [], ()
         for i in range(c): q, pris = basse(w+2, round(L*(i+1)/c)-round(L*i/c), T, r, pris); v.append(q)
         v = np.concatenate(v)
+    elif k == 'noble':      # une grande volée a son palier au milieu
+        pal = L > 90; d = 26 if pal else 0; c = max(2, round((L-d)/(15 if L < 80 else 12))); v, pris = [], (); mi = c//2 if pal else -1
+        for i in range(c):
+            q, pris = noble(w+2, round((L-d)*(i+1)/c)-round((L-d)*i/c)+(d if i == mi else 0), T, r, pris); v.append(q)
+        v = np.concatenate(v)
     elif k == '6' and n >= 9:
         d = 21; h1 = (L-d)//2//7; h2 = (L-d)//7-h1; reste = L-d-(h1+h2)*7; P = np.array([T[0], T[2], T[2], T[3], T[4], T[3]])[np.minimum(MT.dallage(w+2, d+reste, g, 12, larg=(20, 28, 38), mousse=2), 4)]; P[0] = T[1]; P[-3] = T[4]; P[-2] = T[1]; P[-1] = T[0]; v = np.concatenate([volee(w+2, h1, T, g), P, volee(w+2, h2, T, g+1)])
     else: v = volee(w+2, n, T, g)
-    o[H0:H0+L, m-1:m+w+1] = plein(v); o[H0+L, m-1:m+w+1] = (0, 0, 0, 255); s_ = seuil(w+2, T, r, 16); o[H0-len(s_):H0, m-1:m+w+1] = s_; bornes = [H0-12]+([H0+h1*7-1] if k == '6' and n >= 9 else [])+[H0+L-10]
+    o[H0:H0+L, m-1:m+w+1] = plein(v); o[H0+L, m-1:m+w+1] = (0, 0, 0, 255); s_ = seuil(w+2, T, r, 16) if k != "noble" else plein(noble(w+2, 16, T, r, (), 0)[0]); o[H0-len(s_):H0, m-1:m+w+1] = s_; bornes = [H0-12]+([H0+h1*7-1] if k == '6' and n >= 9 else [])+[H0+L-10]
+    if k == 'noble':      # la rampe : les dalles du couronnement, un pilier à chaque bout
+        import falaises as FA
+        for x in (2, m+w+1):
+            I = np.zeros((o.shape[0], 14, 3), int); FA.dalle_(I, 0, 6, 14, H0+L//2+2, [tuple(int(v) for v in c) for c in T], 3, 0); FA.dalle_(I, 0, H0+L//2+1, 14, H0+L-2, [tuple(int(v) for v in c) for c in T], 3, 0); o[6:H0+L-2, x-1:x+13, :3] = I[6:H0+L-2]; o[6:H0+L-2, x-1:x+13, 3] = 255; o[6:H0+L-2, [x-1, x+12], :3] = 0
+        for x in (1, m+w-1): [pilier(o, x, y, T, 16) for y in (2, H0+L-9)]
+        return o, H0
     for x in (2, m+w+1): [rampe(o, x, T, a+15, b, 12, 13, g) for a, b in zip(bornes, bornes[1:])]
     for x in (1, m+w): [pose_(o, tache(bloc(14, 15, T), T, g*5+x+y), x, y) for y in bornes]
     return o, H0

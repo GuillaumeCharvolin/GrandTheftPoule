@@ -19,6 +19,8 @@ Toujours commencer par la colonne de gauche.
 | **La page de revue** : un dessin à la fois, il touche l'endroit ; zoom entier | **Un zoom ×1,2** : il a vu des traits doublés qui n'existaient pas |
 | **Se relire à la loupe et par la machine avant** (ci-dessous) | **Montrer sans avoir agrandi** : un contour ouvert, une herse coupée, un blason de travers sont partis comme ça |
 | **Un bord en trois directions** : de face, de côté, la diagonale des portes (2 pour 1) ; la roche seulement de face ; **de profil, une grosse ombre à gauche** et rien d'autre (28/12) | **De la roche calculée le long d'une rive courbe** (« ça fait slop ») ; **une bande de roche sur le profil** (« juste bizarre ») ; des roseaux au bord d'une falaise (soit l'eau est au niveau du sol, soit elle est en contrebas) |
+| **Une grande face** : la forme, puis l'ombre et la lumière en 3 ou 4 teintes fluides, puis un détail qui casse la forme (sa méthode, 27/12) ; ses matières aimées : le sol de la carrière, les veines blanches, l'intérieur du chemin de pierre | **Un aplat et un petit trait de lumière au bord** : « ça s'essouffle, ça fait 3D bizarre » (28/12) ; une dalle sans épaisseur qui « lévite » |
+| **Un arbre et son rocher dessinés d'un bloc**, là où il y a de la roche | **Quatre rochers autour d'un tronc**, « au milieu de nulle part » (28/12) |
 | **Comparer pixel par pixel avant/après** quand on touche à un outil commun | **Changer une règle sans revoir le reste** : une correction en a cassé d'autres (rochers, créneaux) |
 
 ## 2. Ses critiques

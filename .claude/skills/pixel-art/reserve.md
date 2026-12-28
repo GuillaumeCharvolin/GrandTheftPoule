@@ -159,43 +159,35 @@
 | 14 | le panneau | validé | `village.BATIMENTS['panneau'](1, 'plaines')` |
 | 15 | l'épave | validé | `village.BATIMENTS['epave'](1, 'port')` |
 | 16 | le puits | vu, pas validé | `village.BATIMENTS['puits'](2, 'plaines')` |
-| 17 | le réverbère | vu, pas validé | `village.BATIMENTS['reverbere'](2, 'plaines')` |
-| 18 | le brasero | vu, pas validé | `village.BATIMENTS['brasero'](2, 'plaines')` |
-| 19 | l'étal des plaines | vu, pas validé | `village.BATIMENTS['etal'](1, 'plaines')` |
-| 20 | l'étal du port | vu, pas validé | `village.BATIMENTS['etal'](1, 'port')` |
-| 21 | l'étal des montagnes | vu, pas validé | `village.BATIMENTS['etal'](1, 'montagnes')` |
-| 22 | l'étal de la guilde | vu, pas validé | `village.BATIMENTS['etal'](1, 'hors')` |
-| 23 | le chantier (son tonneau et ses planches : validés) | vu, pas validé | `village.BATIMENTS['chantier'](2, 'plaines')` |
-| 24 | la croix (la tête du royaume sur la stèle : « bonne idée ») | vu, pas validé | `village.BATIMENTS['tombe'](1, 'plaines')` |
-| 25 | l'abri (son toit : validé) | vu, pas validé | `village.BATIMENTS['abri'](1, 'hors')` |
-| 26 | la stèle | vu, pas validé | `dehors.tombe(1, 'montagnes', 1)` |
-| 27 | la couchette | vu, pas validé | `dehors.couchette()` |
-| 28 | un trésor : la barrique échouée (l'idée lui plaît) | vu, pas validé | `tresors.TOUS['barrique'](0)` |
-| 29 | un trésor : la barrique échouée (l'idée lui plaît), ouvert | vu, pas validé | `tresors.TOUS['barrique'](1)` |
-| 30 | un trésor : le tronc creux | vu, pas validé | `tresors.TOUS['tronc'](0)` |
-| 31 | un trésor : le tronc creux, ouvert | vu, pas validé | `tresors.TOUS['tronc'](1)` |
-| 32 | un trésor : le wagonnet oublié | vu, pas validé | `tresors.TOUS['wagonnet'](0)` |
-| 33 | un trésor : le wagonnet oublié, ouvert | vu, pas validé | `tresors.TOUS['wagonnet'](1)` |
-| 34 | un trésor : la brique qui bouge | vu, pas validé | `tresors.TOUS['ruine'](0)` |
-| 35 | un trésor : la brique qui bouge, ouvert | vu, pas validé | `tresors.TOUS['ruine'](1)` |
-| 36 | l'étal, tier 1 | vu, pas validé | `marche.etal(1)` |
-| 37 | l'étal, tier 2 | vu, pas validé | `marche.etal(2)` |
-| 38 | l'étal, tier 3 | vu, pas validé | `marche.etal(3)` |
-| 39 | l'étal sans marchand | vu, pas validé | `marche.etal(3, 'port', 'ferme')` |
-| 40 | l'étal de la guilde, tier 1 | vu, pas validé | `marche.comptoir(1)` |
-| 41 | l'étal de la guilde, tier 2 | vu, pas validé | `marche.comptoir(2)` |
-| 42 | l'étal de la guilde, tier 3 | vu, pas validé | `marche.comptoir(3)` |
-| 43 | le mât et sa bannière | vu, pas validé | `marche.mat()` |
-| 44 | les caisses | vu, pas validé | `marche.tas(0)` |
-| 45 | la charrette et ses sacs | vu, pas validé | `marche.charrette()` |
-| 46 | la tombe A (à choisir) | vu, pas validé | `tombes.VERSIONS['A'][1]('montagnes')` |
-| 47 | la tombe B (à choisir) | vu, pas validé | `tombes.VERSIONS['B'][1]('montagnes')` |
-| 48 | la tombe C (à choisir) | vu, pas validé | `tombes.VERSIONS['C'][1]('montagnes')` |
-| 49 | la tombe D (à choisir) | vu, pas validé | `tombes.VERSIONS['D'][1]('montagnes')` |
-| 50 | la tombe E (à choisir) | vu, pas validé | `tombes.VERSIONS['E'][1]('montagnes')` |
-| 51 | l'échafaudage A (à choisir) | vu, pas validé | `chantiers.STYLES['A'][1]()` |
-| 52 | l'échafaudage B (à choisir) | vu, pas validé | `chantiers.STYLES['B'][1]()` |
-| 53 | l'échafaudage C (à choisir) | vu, pas validé | `chantiers.STYLES['C'][1]()` |
+| 17 | le brasero | vu, pas validé | `village.BATIMENTS['brasero'](2, 'plaines')` |
+| 18 | l'abri (son toit : validé) | vu, pas validé | `village.BATIMENTS['abri'](1, 'hors')` |
+| 19 | la couchette | vu, pas validé | `dehors.couchette()` |
+| 20 | un trésor : la barrique échouée (l'idée lui plaît) | vu, pas validé | `tresors.TOUS['barrique'](0)` |
+| 21 | un trésor : la barrique échouée (l'idée lui plaît), ouvert | vu, pas validé | `tresors.TOUS['barrique'](1)` |
+| 22 | un trésor : le tronc creux | vu, pas validé | `tresors.TOUS['tronc'](0)` |
+| 23 | un trésor : le tronc creux, ouvert | vu, pas validé | `tresors.TOUS['tronc'](1)` |
+| 24 | un trésor : le wagonnet oublié | vu, pas validé | `tresors.TOUS['wagonnet'](0)` |
+| 25 | un trésor : le wagonnet oublié, ouvert | vu, pas validé | `tresors.TOUS['wagonnet'](1)` |
+| 26 | un trésor : la brique qui bouge | vu, pas validé | `tresors.TOUS['ruine'](0)` |
+| 27 | un trésor : la brique qui bouge, ouvert | vu, pas validé | `tresors.TOUS['ruine'](1)` |
+| 28 | la marque de la bande de la forêt | vu, pas validé | `marques.sur('foret')` |
+| 29 | la marque de la bande du massif | vu, pas validé | `marques.sur('massif')` |
+| 30 | la marque de la bande du lac | vu, pas validé | `marques.sur('lac')` |
+| 31 | l'étal, tier 1 | vu, pas validé | `marche.etal(1)` |
+| 32 | l'étal, tier 2 | vu, pas validé | `marche.etal(2)` |
+| 33 | l'étal, tier 3 | vu, pas validé | `marche.etal(3)` |
+| 34 | l'étal sans marchand | vu, pas validé | `marche.etal(3, 'port', 'ferme')` |
+| 35 | l'étal de la guilde, tier 1 | vu, pas validé | `marche.comptoir(1)` |
+| 36 | l'étal de la guilde, tier 2 | vu, pas validé | `marche.comptoir(2)` |
+| 37 | l'étal de la guilde, tier 3 | vu, pas validé | `marche.comptoir(3)` |
+| 38 | le mât et sa bannière | vu, pas validé | `marche.mat()` |
+| 39 | les caisses | vu, pas validé | `marche.tas(0)` |
+| 40 | la charrette et ses sacs | validé | `marche.charrette()` |
+| 41 | la tombe : la dalle | validé | `dehors.tombe(1, 'montagnes')` |
+| 42 | l'échafaudage de perches (stade 1) | validé | `dehors.chantier(1)` |
+| 43 | la charpente (stade 2) | validé | `dehors.chantier(2)` |
+| 44 | l'échafaudage à escalier (stade 3) | validé | `dehors.chantier(3)` |
+| 45 | le lampadaire | validé | `dehors.reverbere(1, 'plaines')` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`
@@ -253,7 +245,7 @@
 | 24 | le foudre | vu, pas validé | `meubles.rends(meubles.foudre(0, 0), (170, 130, 85, 105))` |
 | 25 | le vaisselier | vu, pas validé | `meubles.rends(meubles.vaisselier(0, 0), (170, 130, 85, 105))` |
 | 26 | le poêle | vu, pas validé | `meubles.rends(meubles.poele(0, 0), (170, 130, 85, 105))` |
-| 27 | l'alambic | vu, pas validé | `meubles.rends(meubles.alambic(0, 0), (170, 130, 85, 105))` |
+| 27 | l'alambic | validé | `meubles.rends(meubles.alambic(0, 0), (170, 130, 85, 105))` |
 | 28 | le lit | validé | `meubles.rends(meubles.lit(0, 0, facades.PAYS['plaines']['tissu']), (170, 130, 85, 105))` |
 | 29 | l'étagère | vu, pas validé | `meubles.rends(meubles.etagere(-18, 18, -8, 14), (170, 130, 85, 105))` |
 
@@ -297,7 +289,10 @@
 | un coffre pour tous les trésors cachés | « ce serait mieux d'avoir autre chose », « différents types » | des objets faits de main d'homme (`tresors.py`), à choisir |
 | les trésors : la souche, la jarre, la dalle, le sac dans le buisson, le tas de pierres | « super moches », « la barrique j'aime bien l'idée, le reste pas fan » | `tresors.py` |
 | la paillasse de paille | « les couchettes sont vraiment moches », « les lits sont jolis » | un lit bas de rondins, couverture tissée (`dehors.couchette`) |
-| la tombe avec sa terre, son tertre | « la terre ça me dérange » | la croix calée de pierres, la stèle gravée (`dehors.tombe`) |
+| les stèles, les croix, la pierre levée, le petit toit, le bouquet sur une tombe | « la D » (28/12) | la dalle (`dehors.tombe`) |
+| de la paille, des brins, du fouillis dans un contenant vide | « ça fait slop un peu l’intérieur » | une paroi qui s’enfonce, ses planches, un fond (`tresors.creux`) |
+| la patte de poule sur les cachettes, le tapis rouge devant les marchands de la guilde | « ce serait le symbole des bandits ? », « tu leur fais autre chose » | `marques.py`, `marche.couture` |
+| la tombe avec sa terre, son tertre | « la terre ça me dérange » | la dalle dans l’herbe (`dehors.tombe`) |
 | le feu de camp, le rond de pierres | « évite le feu », « les foyers pas ouf » | la vasque de braises, la même partout (`copies.feu`) |
 | le petit coffre sur l'étal | « pas ouf » | la balance et un livre de comptes (`marche.py`) |
 | un deuxième potager pareil quand la maison grandit ; des poules dans une cour | « pas trop fan des champs qui deviennent deux champs », « pas de poule » | la cour de travail (`cours.py`) |

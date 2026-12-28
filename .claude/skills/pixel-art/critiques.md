@@ -55,6 +55,8 @@ Toujours commencer par la colonne de gauche.
 « une grosse masse de pixels pareille » · « les pixels de texture sont slop quand les pierres roulent » · « une éclaircie dans la partie à l'ombre »
 - Une matière = des pièces. Aucun pixel seul. En mouvement, une face = un aplat qui change d'un coup. → machine : `pixel seul` ; œil : ×8.
 - Les tons suivent la forme et la lumière d'en haut à droite ; rien de clair côté ombre.
+- **L'intérieur d'un contenant vide** (28/12 : « ça fait slop un peu l'intérieur ») : jamais de paille ni de brins. On montre comment c'est bâti : la paroi qui s'enfonce et s'assombrit, ses douves ou ses planches, un fond plus petit, le bas au jour (`tresors.creux`).
+- **La laine** (« un truc un poil mieux ») : pas une trame de points. Reprendre le mouton validé : une seule masse, un bord irrégulier, quatre tons en grandes plages (`marche.PEAU`).
 
 ### L'échelle ●●
 « Les portes me semblent petites par rapport à la taille d'un personnage » · « Les marches sont trop grandes » · « un peu petites les routes, j'ai l'impression » · « c'est trop court » (barques) · « beaucoup plus grand »
@@ -121,6 +123,8 @@ Toujours commencer par la colonne de gauche.
 - **Une porte veut dire « on entre »** : pas de porte sur ce qui est fermé au joueur ; et tout ce qui se monte (guet, phare, rempart) montre sa porte, son échelle ou son escalier. Un escalier de rempart près de chaque entrée, une porte en haut de chaque tour où le chemin de ronde arrive.
 - **Une porte se pose devant celui qui arrive** : en face du chemin, à sa hauteur. Sur l'angle d'une tour, une porte classique de face, avec son bloc de pierre ; sur une face en biais, la porte suit la pente. Un escalier contre un mur vu de côté finit sur sa dernière marche, sans palier.
 - → œil : un roseau ne pousse que dans la terre, contre une eau de plain-pied : jamais au pied d'une falaise, ni dans la pierre d'une digue.
+- **Une place se voit devant celui qui la tient** (28/12) : sa couture sur le comptoir, à lui ; les objets et la décoration vont entre les places, jamais devant quelqu'un.
+- **La marque d'un bandit n'est pas un blason** (« beaucoup moins majestueux et noble que ce qu'ont les royaumes ») : griffonnée à la craie, de travers, sans or ni tête d'animal (`marques.py`).
 
 ### L'idée, l'ambition ●●
 « ça manque de grandiose », « pas assez grandiose et ça manque de personnalité » · « chaque bâtiment spécial, ça devrait être l'occasion de faire un truc différent » · « trop convenu » · « trop ligne droite » · « trop simple par rapport à la carrière » · « pas assez stylé » (poule d'or)

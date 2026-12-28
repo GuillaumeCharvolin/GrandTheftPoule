@@ -195,7 +195,6 @@ def abri(stade=1, pays='hors', var=0):
     for s in (-1, 1):      # les goussets, taillés dans une branche
         for j in range(9): u = cx+s*(20-j); a[y0-32+(-j)-1:y0-32-j+4, u] = (0, 0, 0, 255); a[y0-32-j:y0-32-j+3, u, :3] = rgb(BOIS)[[4, 3, 1]]
     i, ox, oy = rends(toit(-26, 26, 26, 40, 'hors', y=0, p=.55, e=3, dx=4), 110, 110); colle(a, i, cx-ox, y0-oy); sol(a, rect(a, cx-34, y0-10, cx+22, y0+3)); return fini(a, cx, y0)
-# ─── la tombe ───
 def sigle(a, x, y, pays, T=None):
     """la tête du royaume (celle de sa bannière), brodée d'or ; ou, avec les tons d'une pierre, gravée dedans (x, y : son milieu, son haut)"""
     import fort as FO
@@ -207,74 +206,21 @@ def sigle(a, x, y, pays, T=None):
             c = {'D': O[2+jour] if j < 9 else O[1+jour], 'I': O[0], 'W': (255, 244, 214) if jour else (232, 210, 160), 'E': (44, 26, 14), 'N': (44, 26, 14), 'K': (26, 24, 38)}[q] if T is None else T[{'D': 1, 'I': 0, 'W': 4, 'E': 0, 'N': 0, 'K': 0}[q]][:3]
             a[y+j, x+i, :3] = c; a[y+j, x+i, 3] = 255
     return len(G), 2*n-1
-FEUILLE = gam('12301a 24542a 3e8038 74b04c'); FLEURS = (gam('6a1010 b02018 e2402c'), gam('1c2c7a 3458c0 7ea0f4'), gam('a8a088 e8e2cc fffdf0'))
-BOUQUET = ('....kkk.kkk...', '..kkRRkkWWkk..', '.kWkRrRkWwkBk.', 'kWWWkrkGkkBBBk', 'kWwWkkGGgkBbBk', '.kkkGRRGGkkbk.', '..kGRRrRGgGkk.', '..kkgRrGGGgk..', '...kGgGGggk...', '....kkCCkk....', '....kcCCck....', '....kGgGgk....', '...kGgkGkgk...', '...kkk.k.kk...')
-TONS_B = dict(R=gam('e2402c')[0], r=gam('a01818')[0], W=gam('fffdf0')[0], w=gam('d8c468')[0], B=gam('5a7ee0')[0], b=gam('2c44a0')[0], G=FEUILLE[2], g=FEUILLE[1], C=gam('f0dcac')[0], c=gam('b09054')[0])      # un bouquet des champs, lié
-def fleurette(a, x, y, T):
-    """une petite fleur piquée : cinq pixels, son cœur, une ombre dessous"""
-    for i, j, k in ((0, 0, 0), (-1, 0, 1), (1, 0, 2), (0, -1, 2), (0, 1, 1)): a[y+j, x+i] = (*T[k][:3], 255)
-    return a
-def couronne(a, x, y, r=5):
-    """une couronne de feuillage tressé, piquée de fleurs"""
-    Y, X = grille(a); d = np.hypot(X-x, (Y-y)*1.05); t = np.arctan2(Y-y, X-x); m = (d <= r+.5) & (d >= r-2.7); mets(a, m, FEUILLE, np.where((X-x)-(Y-y) > 3, 3, np.where((X-x)-(Y-y) < -4, 1, 2))-(np.sin(t*11+d) > .55))
-    for k, (q, T) in enumerate(((-2.5, 0), (-1.2, 2), (.2, 0), (1.5, 1), (2.6, 2))): fleurette(a, round(x+math.cos(q)*(r-1.2)), round(y+math.sin(q)*(r-1.2)), FLEURS[T])
-    return a
-@functools.lru_cache(None)
+# ─── la tombe : la dalle (choisie par lui, 28/12) ; `tombes.py` ───
 def tombe(stade=1, pays='plaines', var=0):
-    """rien qu'on ait creusé : une croix du bois des poteaux, calée par les pierres du coin, une couronne au bras (0) ; ou une stèle taillée, la tête du royaume gravée dessus, un bouquet lié posé devant (1)"""
-    import monde as MD, rochers as RO
-    a = vide(60, 70); cx, y0 = 30, 58; Y, X = grille(a); P = RO.ROC
-    if var == 0:
-        piece(a, CO.poteau(40, 7), cx, y0-4, True); m = rect(a, cx-12, y0-35, cx+12, y0-30); mets(a, m, BOIS, np.where(Y == y0-35, 4, np.where(Y == y0-30, 1, np.where((X*3+Y*5) % 17 < 2, 2, 3)))); a[y0-33, cx-10:cx-6, :3] = a[y0-32, cx+6:cx+10, :3] = rgb(BOIS)[1]; a[y0-34:y0-30, cx-12, :3] = rgb(FRAIS)[0]; a[y0-34:y0-30, cx+12, :3] = rgb(FRAIS)[2]
-        for t in range(-4, 5):      # la corde, en croix sur les deux bois
-            for s in (-1, 1): a[y0-33+t, cx+s*t-1:cx+s*t+2, :3] = rgb(CORDE)[[1, 3, 2]]
-        couronne(a, cx-7, y0-25, 6)
-        for x, y, l, h, g in ((8, -1, 16, 9, 6), (-5, 1, 22, 9, 4)): piece(a, MD.amas(l, h, g), cx+x, y0+y, True)
-        sol(a, ell(a, cx-5, y0-3, 17, 5))
-    else:
-        l_ = 13 if pays in ('hors', 'guilde') else 11; d = np.abs(X-cx); face = (d <= l_) & (Y <= y0-7) & (Y >= y0-36-(l_ > 11)*2+np.round((d/l_)**2.4*7)); cote_ = np.roll(face, -3, 1) & ~face; mets(a, face | cote_, P, 1); k = np.where((X-cx)-(Y-(y0-24))*.5 > 9, 4, np.where((X-cx)-(Y-(y0-24))*.5 > -8, 3, 2)); a[face, :3] = rgb(P)[np.clip(k, 0, 4)][face]; a[cote_ & (np.roll(face, -1, 1)), :3] = rgb(P)[0]
-        b = face & ~(np.roll(face, 2, 1) & np.roll(face, -2, 1) & np.roll(face, 2, 0) & np.roll(face, -2, 0)); f = b & ~(face & ~(np.roll(face, 1, 1) & np.roll(face, -1, 1) & np.roll(face, 1, 0) & np.roll(face, -1, 0))); a[b & ~f, :3] = rgb(P)[4]; a[f, :3] = rgb(P)[1]      # l'arête au jour, le filet gravé
-        h, w = sigle(a, cx, y0-34, 'guilde', (P[1], P[0], P[2], P[3], P[1])) if l_ > 11 else sigle(a, cx+1, y0-31, pays, P)      # l'abeille est plus large : ses ailes aussi sont en creux
-        for u, v, l in ((-4, -14, 9), (-3, -11, 7))[l_ > 11:]: a[y0+v, cx+u+1:cx+u+l+1, :3] = rgb(P)[1]; a[y0+v+1, cx+u+2:cx+u+l+1, :3] = rgb(P)[4]
-        m = rect(a, cx-15, y0-8, cx+14, y0-1); mets(a, m, P, np.where(Y < y0-5, np.where(X > cx+2, 4, 3), np.where(X > cx+7, 2, 1))); a[y0-3, cx-9:cx-3, :3] = a[y0-2, cx+2:cx+6, :3] = rgb(P)[0]      # le socle
-        lettres(a, cx-8, y0+1, BOUQUET, TONS_B); sol(a, rect(a, cx-19, y0-6, cx+10, y0+1))
-    return fini(a, cx, y0)
+    """couchée dans l'herbe, la tête du camp gravée : on marche dessus"""
+    import tombes
+    return tombes.dalle(pays)
 # ─── le chantier ───
 def ligature(a, x, y, l=4, h=5):
     """une corde serrée autour d'une perche : des tours en biais, un peu inégaux, un bout qui pend"""
     Y, X = grille(a); d = (Y-y)+np.floor((X-x)/3.).astype(int); t = (d+30) % 3; m = (np.abs(X-x) <= l-(t == 0)) & (np.abs(Y-y) <= h); mets(a, m, CORDE, np.where(t == 0, 0, np.where(t == 1, 3, 2))+np.where(X > x+l//2, (t == 1)*1, 0)-np.where(X < x-l//2, (t > 0)*1, 0))
     for j in range(5): u = x+l-2+(j > 2); a[y+h+1+j, u] = (*CORDE[3 if j < 2 else 2][:3], 255); [a.__setitem__((y+h+1+j, w), (0, 0, 0, 255)) for w in (u-1, u+1)]
     a[y+h+6, x+l-1] = (0, 0, 0, 255); return a
-@functools.lru_cache(None)
-def chantier(stade=2, pays='plaines', var=0):
-    """l'échafaudage qu'on monte contre un mur : des perches de bois brut liées à la corde, deux planchers, une échelle, une poulie et son panier ; à côté, ce qui sert : le tonneau d'eau, les planches, les pierres taillées"""
-    a = vide(260, 140); cx, y0 = 96, 118; Y, X = grille(a); XS = (-44, -15, 15, 44)
-    perche = lambda x, h, y, T=CO.ECORCE: trace(a, [((x, y, 2.4), (x-.5, y-h*.5, 2.2), (x+.3, y-h, 2))], T, x, y)
-    def plancher(y, d):      # trois planches vues d'en haut, inégales, et la tranche de celle de devant
-        for j in range(3): planche(a, cx-51+(j*5 % 7), y-d+j*4, cx+50-(j*3 % 5), y-d+j*4+2, g=j+y, ton=(2, 3, 2)[j], trait=True)
-        planche(a, cx-50, y-d+12, cx+49, y-d+13, g=9, ton=1)
-    def noeud(x, y): ligature(a, x, y)
-    for x in XS: trace(a, [((cx+x+4, y0-16, 1.8), (cx+x+4, y0-40, 1.8), (cx+x+4, y0-84, 1.6))], [CO.ECORCE[0], CO.ECORCE[0], CO.ECORCE[1], CO.ECORCE[2]], cx+x, y0-10)      # les perches du fond, à l'ombre
-    for z in (36, 66): plancher(y0-z+4, 12)
-    trace(a, [((cx+42, y0-38, 1.8), (cx+16, y0-62, 1.8))], CO.ECORCE, cx+30, y0-10)
-    for x in XS: perche(cx+x, 82+(x % 5), y0)
-    for z in (31, 61):
-        trace(a, [((cx-52, y0-z, 1.9), (cx, y0-z+.6, 1.9), (cx+52, y0-z, 1.8))], CO.ECORCE, cx, y0-10)
-        for x in XS: noeud(cx+x, y0-z)
-    ex = cx-34; pen = lambda z: z*.13      # l'échelle : deux perches appuyées, penchées, qui se rapprochent en haut ; des barreaux de branche, liés, jamais tout à fait droits
-    Z_ = (5, 12, 19, 25, 32, 39, 45)
-    for k, z in enumerate(Z_):
-        w = 8.6-z*.06; u = ex+pen(z); q = (.6, -.5, 0, .8, -.7, .3, 0)[k]; trace(a, [((u-w-1.4, y0-z+q, 1.2), (u, y0-z, 1.4), (u+w+1.4, y0-z-q, 1.1))], [BOIS[1], BOIS[2], BOIS[3], BOIS[4]], round(u), y0-z)
-    for s, f in ((-1, .8), (1, -.6)): trace(a, [((ex+s*8.6, y0+1, 2.1), (ex+s*7.2+pen(26)+f, y0-26, 1.9), (ex+s*5.6+pen(53), y0-53, 1.6))], CO.ECORCE, ex, y0-20)
-    for z in Z_:
-        for s in (-1, 1): u = round(ex+pen(z)+s*(8.6-z*.057)); q = rect(a, u-1, y0-z-1, u+1, y0-z+1); a[q, :3] = rgb(CORDE)[np.where((X+Y) % 3 == 0, 1, np.where(X > u, 3, 2))][q]
-    px = cx+30; planche(a, px-14, y0-84, px+31, y0-81, g=2, T=BOIS, ton=3); mets(a, ell(a, px+27, y0-78, 3.4, 3.4), FER, np.where(X > px+27, 4, 3)); a[y0-78, px+27, :3] = 0      # la poulie
-    for y in range(y0-75, y0-25): a[y, px+29:px+32] = (0, 0, 0, 255); a[y, px+30, :3] = rgb(CORDE)[3 if y % 2 else 2]
-    lettres(a, px+30, y0-10, ('.....kEk.....', '....kkEkk....', '...kMSSMk....', '....kkkSk....', '.....kSMk....', '.....kMk.....', '....kkEkk....', '...kEDkDEk...', '..kEkk.kkDk..', '.kEk.....kDk.', '.kkkkkkkkkkk.', 'kEDEEDEEDEECk', 'kkkkkkkkkkkkk', '.kEDCEDCEDCk.', '.kCDECDECDBk.', '.kEDCEDCEDBk.', '..kDECDECBk..', '...kkkkkkk...'), {**T_('BCDE', gam('6a4416 94682c c0924c e4bc74')), 'M': FER[2], 'S': FER[4]})      # le crochet de fer, l'anse et son panier tressé
-    bx = cx+86      # le tas de pierres : posées, pas alignées
-    for x, y, w, h in ((-22, 0, 18, 12), (-3, 0, 14, 12), (12, 0, 19, 11), (-17, -13, 15, 10), (-1, -13, 20, 11), (-12, -24, 17, 10), (36, 5, 13, 9)): pose_pierre(a, bx+x, y0+2+y, w, h, g=x+40)      # serrées, de tailles différentes, une encore par terre
-    L = CO.vide(); T = M.tonneau(-62, 30); i, ox, oy = rends(T, 230, 140, bas=60); colle(a, i, cx-ox-22, y0-oy-28); i, ox, oy = rends([dict(q) for q in M.planches(64, 24, 5, 40)], 230, 140, bas=60); colle(a, i, cx-ox+22, y0-oy-56)
-    sol(a, rect(a, cx-58, y0-6, cx+44, y0+2)); sol(a, rect(a, bx-29, y0-6, bx+46, y0+7)); return fini(a, cx, y0)
+def chantier(stade=1, pays='plaines', var=0):
+    """l'échafaudage, un par stade du bâtiment qu'on monte (ses trois à lui, 28/12 : « les 3 sont cools ») : des perches liées pour le bois, une charpente pour la pierre, un ouvrage à escalier pour le dernier stade"""
+    import chantiers
+    return (chantiers.perches, chantiers.charpente, chantiers.escalier)[min(3, max(1, stade))-1]()
 # ─── l'épave ───
 LAVE = gam('241f1c 453c34 6a5d4c 8e7e64 b4a484'); ROUX_ = gam('2a1a12 4a3020 6c4a30 8e6844 b08a60')
 def eclat(a, x, y, l, an, w, g, sable):

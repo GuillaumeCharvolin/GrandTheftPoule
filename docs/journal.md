@@ -885,3 +885,4 @@
   - 6. *La troisième, la boussole de leur aïeule, partie plus loin qu'aucune carte, et revenue.*
   - 7. *« Un paon d'or pour l'Empereur ! » On fondit les trois trésors en un seul, et l'on s'en remit au forgeron.*
   - 11. *On fêtait encore la victoire quand la poule ouvrit les yeux, et pondit un œuf d'or.*
+- **Le storyboard** : les planches 3, 4, 5, 7 et 11 reprises, « pas mal », gardées ; « l'exploit du port me va pas » : la 6 (la boussole) reste à trouver. Quatorze planches sur quinze sont donc écrites.

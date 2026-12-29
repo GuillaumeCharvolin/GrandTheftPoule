@@ -149,7 +149,9 @@ Toujours commencer par la colonne de gauche.
 - **Pas d'eau qui tombe tant que rien ne bouge** : des bassins pleins et calmes ; la texture se garde à part.
 
 ### L'idée, l'ambition ●●
-« ça manque de grandiose », « pas assez grandiose et ça manque de personnalité » · « chaque bâtiment spécial, ça devrait être l'occasion de faire un truc différent » · « trop convenu » · « trop ligne droite » · « trop simple par rapport à la carrière » · « pas assez stylé » (poule d'or)
+« ça manque de grandiose », « pas assez grandiose et ça manque de personnalité » · « chaque bâtiment spécial, ça devrait être l'occasion de faire un truc différent » · « trop convenu » · « trop ligne droite » · « trop simple par rapport à la carrière » · « pas assez stylé » (poule d'or) · « tu essaie de faire "petite maison pixel art" bien souvent, alors que, faut que ça claque » · « plus grand plus grand, vraiment » · « c'est partir trop loin » (un cachot en tête de renard)
+- **Un bâtiment spécial : grand d'abord** (29/12). Partir d'une masse énorme (sept maisons de large), puis la casser en corps reliés (tours, ailes, pont couvert, cour sur le toit), chacun avec un usage qu'on voit dans une grande ouverture. Ce qui était « cool » mais « pas suffisant » devient le sommet, pas le tout.
+- **L'original vient de l'architecture**, jamais d'un bâtiment en forme de bête ou d'objet : le renard et l'œuf de verre géants, refusés.
 - **Une chose validée donne sa matière et ses détails, pas sa silhouette.** Avant un bâtiment : dire son idée en une phrase, visible de dehors, et vérifier qu'aucun autre ne l'a.
 - **Un emblème** (28/12) : une bête, une tête d'or simple, lisible en petit ; pas de noir (« trop différent des autres royaumes »), pas d'objet compliqué (la balance) ; il dit qui l'on est : les royaumes volent la poule, donc des prédateurs ; la guilde ne la vole pas, donc aucun.
 - L'ancienne carte dit l'intention, pas le tracé.

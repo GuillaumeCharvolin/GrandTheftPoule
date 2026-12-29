@@ -11,6 +11,7 @@ Un village prospère, trois familles nobles sans lien de sang. L'Empire exige un
 - **L'Empire** : une menace diffuse et imposante ; ni carte, ni Empereur, ni détails.
 - **Le joueur** arrive seul dans sa barque, motivé ; pas de naufrage. On ne dit pas ce qu'il cherche : il est libre de vouloir la poule ou non.
 - **La forme** : des images légèrement animées, une voix et le texte, de la musique, un bouton pour passer. « Du très beau pixel art, pas celui du jeu », des teintes un peu sombres, « car c'est l'histoire d'une légende », **jusqu'à la dernière planche, qui est le présent**.
+- **Les objets** : sans animal si ça ne sert pas (« les objets sont déjà suffisament parlant »). De l'or en partie seulement, et à peu près autant dans chacun : aucune famille n'a donné plus que les autres.
 
 ## Le storyboard (15 planches : l'image, puis le texte)
 1. Le village au soleil. *Il était une île, et sur cette île un village prospère, que gouvernaient trois familles nobles.*

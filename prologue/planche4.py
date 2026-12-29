@@ -143,16 +143,16 @@ def heros(im, t):
     d.polygon([(x - 6, y - 31), (x - 5, y - 36), (x - 10, y - 41), (x - 10, y - 48), (x - 13, y - 48), (x - 14, y - 40), (x - 10, y - 34)], fill=N0); d.line((x - 14, y - 41, x - 13, y - 47), fill=N2)
     # l'épée : un trait sombre la détache de la lune
     ex, ey = x - 12, y - 49; L = 30
-    d.polygon([(ex - 2, ey - 3), (ex - 2, ey - L + 2), (ex, ey - L - 3), (ex + 2, ey - L + 2), (ex + 2, ey - 3)], fill=c('3b2418'))
+    d.polygon([(ex - 3, ey - 3), (ex - 3, ey - L + 3), (ex, ey - L - 3), (ex + 3, ey - L + 3), (ex + 3, ey - 3)], fill=c('0d1125'))
     d.rectangle((ex - 7, ey - 4, ex + 7, ey), fill=c('3b2418')); d.rectangle((ex - 2, ey, ex + 2, ey + 6), fill=c('3b2418'))
-    d.polygon([(ex - 1, ey - 4), (ex - 1, ey - L + 2), (ex, ey - L - 1), (ex + 1, ey - L + 2), (ex + 1, ey - 4)], fill=OR[2])
-    d.line((ex - 1, ey - 4, ex - 1, ey - L + 2), fill=OR[3]); d.line((ex + 1, ey - 4, ex + 1, ey - L + 3), fill=OR[1])
+    d.polygon([(ex - 2, ey - 4), (ex - 2, ey - L + 3), (ex, ey - L), (ex + 2, ey - L + 3), (ex + 2, ey - 4)], fill=c('46607e'))
+    d.line((ex - 2, ey - 4, ex - 2, ey - L + 3), fill=c('b4c6ca')); d.line((ex - 1, ey - 4, ex - 1, ey - L + 2), fill=c('7390a4')); d.line((ex + 2, ey - 4, ex + 2, ey - L + 4), fill=c('2f3f60')); d.line((ex, ey - 5, ex, ey - 19), fill=OR[3])   # l'or : un filet, la garde, le pommeau
     d.line((ex - 6, ey - 2, ex + 6, ey - 2), fill=OR[2]); d.line((ex - 6, ey - 3, ex + 6, ey - 3), fill=OR[3]); d.line((ex, ey, ex, ey + 2), fill=OR[1])
     d.rectangle((ex - 1, ey + 3, ex + 1, ey + 5), fill=OR[2]); d.point((ex - 1, ey + 3), fill=OR[4])
     k = t / N * 1.7
     if k < 1:
         yy = round(ey - 4 - (L - 4) * k)
-        for q in range(3): d.line((ex - 1, yy - q, ex + 1, yy - q - 1), fill=OR[4])
+        for q in range(3): d.line((ex - 2, yy - q, ex + 2, yy - q - 1), fill=OR[4])
     g = round(11 * max(0, 1 - abs(k - 1.12) * 4))
     if g:
         yy = ey - L

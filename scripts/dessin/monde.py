@@ -103,7 +103,7 @@ class Coin(Lieu):
         C = s.C; Y, X = np.mgrid[:s.h, :s.w]; g = (PL.bruit(C.X, C.Y, .3, 55)-.5)*26+(PL.bruit(C.X, C.Y, .09, 56)-.5)*16
         for i, (n, nom, p) in enumerate(PL.R):
             for k in (0, -1):
-                if n < 2 or nom in ('digue', 'perron', 'grand escalier') or any(a-.5 < p[k][0] < c+.5 and b-.5 < p[k][1] < d+.5 for _, a, b, c, d in PL.PLACES) or any(j != i and m > 1 and any(math.dist(p[k], a) < 1.05 for a in PL.echantillon(PL.lisse(q), .2)) for j, (m, _, q) in enumerate(PL.R)): continue
+                if n < 2 or nom in ('digue', 'perron', 'perron est', 'grand escalier') or any(a-.5 < p[k][0] < c+.5 and b-.5 < p[k][1] < d+.5 for _, a, b, c, d in PL.PLACES) or any(j != i and m > 1 and any(math.dist(p[k], a) < 1.05 for a in PL.echantillon(PL.lisse(q), .2)) for j, (m, _, q) in enumerate(PL.R)): continue
                 (a, b), (c, e) = s.P(*p[k]), s.P(*(lambda L: L[min(9, len(L)-1)] if k == 0 else L[max(0, len(L)-10)])(PL.echantillon(PL.lisse(p), .05)))
                 if not (-300 < a < s.w+300 and -300 < b < s.h+300): continue
                 l = math.dist((a, b), (c, e)) or 1; ux, uy = (c-a)/l, (e-b)/l; D = PL.DEMI[n]*U; t = (X-a)*ux+(Y-b)*uy; w = np.abs((Y-b)*ux-(X-a)*uy); pres = np.hypot(X-a, Y-b) < D*2.4+110
@@ -332,7 +332,7 @@ class Coin(Lieu):
             x, y = map(round, s.P(*q[:2]))
             if -760 < x < s.w+760 and -560 < y < s.h+820: [s.mets(y+p if p > -800 else p, lambda I, f=f, x=x, y=y: f(I, x, y)) for p, f in PC_.garnie(nom)]      # sous -800 : à plat, sur le sol
         for sorte, X, Y in PL.OBJETS:
-            if sorte not in ('puits', 'etal', 'reverbere', 'epave') or X > 99 and 57 < Y < 66: continue      # la place forte des plaines se dessine à part
+            if sorte not in ('puits', 'etal', 'reverbere', 'epave') or X > 99 and 55 < Y < 73: continue      # la place forte des plaines se dessine à part
             x, y = map(round, s.P(X, Y))
             if not (-120 < x < s.w+120 and -20 < y < s.h+170): continue
             ou = 'hors' if math.dist((X, Y), (55, 57)) < 8 else 'montagnes' if Y < 25 else 'port' if X < 45 else 'plaines'; q = DH.PIECES[sorte](1, ou); s.image(q[0], x, y, *q[1:]); l = q[0].getbbox(); s.pied_roc[max(0, y-34):max(0, y+12), max(0, x-(l[2]-l[0])//2):max(0, x+(l[2]-l[0])//2)] = True

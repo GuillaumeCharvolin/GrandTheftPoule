@@ -1,7 +1,7 @@
 """Le cachot de la place forte (R, 29/12 : le puits géant, « ça peut être bien réalisé franchement, et oui ce serait original, mais oublie pas de penser aussi à l'aspect interieur du batiment »).
 Le plan, le même dehors et dedans : un anneau = dix parts de 36° : huit cellules, l'escalier au fond (au nord), l'entrée devant (au sud). Le premier anneau est au niveau du sol ; chaque palier en creuse un de plus dessous : 8, 16, 24 prisonniers.
 Devant, le châtelet : la salle de garde et le coffre des saisies, on y passe forcément. À gauche, la tour du geôlier. À droite, la grue : elle descend dans la cage les prisonniers assommés et la soupe.
-Repère : (0, 0) = le milieu du puits, au sol. À l'écran : y = Y - Z. python3 cachot.py <palier> <png>"""
+Repère : (0, 0) = le milieu du puits, au sol. À l'écran : y = Y - Z. python3 cachot.py <palier> [<png>] : rangé dans `art/batiments/`"""
 import sys; sys.dont_write_bytecode = True
 from maisons_du_roi import *
 K = .62
@@ -195,5 +195,4 @@ def cachot1():
     def p2(im, ox, oy): e_ = Image.fromarray(cles(19, False)); im.alpha_composite(e_, (round(ox-e_.width/2), round(oy+y1+10-(hg+12)-e_.height/2)))
     g, gx, gy = rends(G_, W, HT, bas=bas); q = np.array(g); q[q[..., 3] < 255] = 0; im.alpha_composite(Image.fromarray(q), (ox-gx, oy-gy)); k = Image.fromarray(cage(1, 30, 40)); zc = H-46; corde(im, (ox+xm-2, oy+9-H-24), (ox+bx+4, oy+2-bz+1), 1); corde(im, (ox+bx+2, oy+6-bz+6), (ox+bx+2, oy-zc-k.height+3)); im.alpha_composite(k, (round(ox+bx+2-k.width/2), round(oy-zc-k.height)))
     g, gx, gy = rends(Q_, W, HT, bas=bas, peint=[p2]); im.alpha_composite(ombre_propre(g), (ox-gx, oy-gy)); b_ = Image.fromarray(np.array(FO.etendard('plaines', 42))); [sur_rond(im, ox, oy, s*(Re+7)*math.sin(math.radians(46)), 0, (Re+7)*math.cos(math.radians(46)), 8, b_) for s in (-1, 1)]; return im, ox, oy
-if __name__ == '__main__':
-    i, ox, oy = cachot(int(sys.argv[1])); b = i.getbbox(); i = i.crop(b); print(i.size, 'pied', oy-b[1], 'axe', ox-b[0]); i.save(sys.argv[2])
+if __name__ == '__main__': import maisons_du_roi as MR; MR.garde('cachot', int(sys.argv[1]), cachot(int(sys.argv[1])), *sys.argv[2:3])

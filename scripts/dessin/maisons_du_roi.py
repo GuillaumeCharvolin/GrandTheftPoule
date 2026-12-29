@@ -556,5 +556,13 @@ def tresor(palier=3, poule=True, plein=.62):
         if poule: import poule_d_or as PO; PO.pose(im, PO.CHOIX(), ox+36, round(oy+(y0+y1)/2+12-z))
     im, ox, oy = rends(L+herbe, 1240 if palier == 3 else 600, 760, bas=90, peint=[peint, peint2]+([peint3] if palier == 3 else [])); return ombre_propre(im), ox, oy
 FAIRE = dict(tresor=tresor)
-if __name__ == '__main__':
-    im, ox, oy = FAIRE[sys.argv[1]](int(sys.argv[2])); I = Image.new('RGBA', im.size, (70, 130, 52, 255)); I.alpha_composite(im); I.convert('RGB').resize((im.width*2, im.height*2), Image.NEAREST).save(sys.argv[3])
+BATIS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'batiments')
+def garde(nom, palier, r, sortie=None):
+    """ranger une grande maison (`art/batiments/`) : son image et, dans le fichier, où est son (0, 0)"""
+    from PIL import PngImagePlugin as PN
+    im, ox, oy = r; b = im.getbbox(); im = im.crop(b); q = PN.PngInfo(); q.add_text('pied', f'{round(ox-b[0])},{round(oy-b[1])}'); im.save(sortie or os.path.join(BATIS, f'{nom}-plaines-{palier}.png'), pnginfo=q); print(nom, palier, im.size, 'axe', round(ox-b[0]), 'pied', round(oy-b[1]))
+@functools.lru_cache(None)
+def prete(nom, palier=3):
+    """la même, déjà dessinée : la relire est mille fois plus vite que la refaire (`cour_du_roi.PIECES`)"""
+    im = Image.open(os.path.join(BATIS, f'{nom}-plaines-{palier}.png')); im.load(); x, y = map(int, im.text['pied'].split(',')); return im.convert('RGBA'), x, y
+if __name__ == '__main__': garde('tresor', int(sys.argv[1]), tresor(int(sys.argv[1])), *sys.argv[2:3])      # python3 maisons_du_roi.py <palier> : le trésor, rangé

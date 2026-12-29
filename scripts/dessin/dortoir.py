@@ -2,7 +2,7 @@
 Une cour d'auberge à galeries. Le plan, le même dehors et dedans : en bas la grande salle, ouverte sur la cour (la longue table à gauche, le feu à droite, les tonneaux et la vaisselle au fond) ; la tour de guet au milieu, l'escalier est dedans. Au-dessus, un étage de dix lits par palier : une fenêtre par lit, deux dans chaque aile, trois de chaque côté de la tour, derrière leur galerie ; ça se compte d'en bas.
 Refusé par Claude avant de le montrer : une longue maison droite à dix fenêtres de front (« un immeuble », un grand toit vide).
 Le cachot descend, le dortoir monte (Claude, 29/12).
-Repère : (0, 0) = le milieu de l'entrée de la cour. python3 dortoir.py <palier> <png>"""
+Repère : (0, 0) = le milieu de l'entrée de la cour. python3 dortoir.py <palier> [<png>] : rangé dans `art/batiments/`"""
 import sys; sys.dont_write_bytecode = True
 from cachot import *
 import meubles as ME
@@ -113,5 +113,4 @@ def dortoir(palier=3):
         for i in range(n):      # les couvertures des lits, qui prennent l'air sur les galeries
             for s, k in (((-1, 0),), ((1, 1),), ((-1, 1), (1, 0)))[(i+n) % 3]: T = (TOILE, gam('3c1410 6c2418 9c3c24 c4603c e09060'))[(i+k) % 2]; c_ = Image.fromarray(couverture_(T)); im.alpha_composite(c_, (round(ox+s*(41.3+20.2*k)-c_.width/2), round(oy+yb+14-(hb+i*he+2)-11)))
     im, ox, oy = rends(L, 2*(X2+60), 760, bas=60, peint=[peint]); return ombre_propre(im), ox, oy
-if __name__ == '__main__':
-    i, ox, oy = dortoir(int(sys.argv[1])); b = i.getbbox(); i = i.crop(b); print(i.size, 'pied', oy-b[1], 'axe', ox-b[0]); i.save(sys.argv[2])
+if __name__ == '__main__': import maisons_du_roi as MR; MR.garde('dortoir', int(sys.argv[1]), dortoir(int(sys.argv[1])), *sys.argv[2:3])

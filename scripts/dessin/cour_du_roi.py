@@ -146,8 +146,8 @@ def PL_elargi(m, n):
     for _ in range(n): p = np.pad(m, 1); m = p[1:-1, 1:-1] | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
     return m
 def sol_roi(im, m, cx, cy, pays, cadre):
-    """la cour du roi : l'allée de la porte et celle du grand escalier se croisent sur le renard"""
-    s = Sol(im, m, cx, cy, pays, cadre); s.rangs(); s.ourlet(); s.bande(s.X-cx, s.Y-cadre[1], 40); s.bande(s.Y-cy, s.X-cadre[0], 40, 9.5e5); s.renard(cx, cy); return s.fin()
+    """la cour du roi : l'allée fait le tour du trésor, d'un perron du château à l'autre ; celle du trésor la croise sur le renard et descend au terrain d'exercice"""
+    s = Sol(im, m, cx, cy, pays, cadre); s.rangs(); s.ourlet(); m0 = s.m; s.m = m0 & (s.Y > cy-330); s.bande(s.X-cx, s.Y-cadre[1], 40); s.m = m0; u, v = np.minimum(s.X-cx+760, cx+672-s.X), cy-s.Y; s.bande(np.minimum(u, v), np.where(u < v, s.Y-cadre[1], s.X-cadre[0]), 40, 9.5e5); s.renard(cx, cy); return s.fin()
 def sol_entree(im, m, cx, cy, pays, cadre):
     """le pavé de la cour vient jusqu'à la porte, derrière la tour : le même, sans bord du côté de la cour"""
     s = Sol(im, m, cx, cy, pays, cadre); s.rangs(); x0, y0, x1, y1 = cadre; s.cadre = x0, y0, x1+900, y1+900; s.ourlet(E=np.minimum(np.minimum(s.X-x0, s.Y-y0), (s.X-x0+s.Y-y0-26)*.707)); return s.fin()
@@ -156,12 +156,14 @@ def sol_pas(im, m, cx, cy, pays, cadre):
     s = Sol(im, m, cx, cy, pays, cadre); s.rangs(); return s.fin()
 def sol_honneur(im, m, cx, cy, pays, cadre):
     """la cour d'honneur : de larges dalles, l'allée du perron, celle qui passe devant les ailes d'un jardin à l'autre"""
-    s = Sol(im, m, cx, cy, pays, cadre); s.dalles(); s.bande(s.X-cx, s.Y-cadre[1], 40); s.bande(s.Y-cy, s.X-cadre[0], 18, 9.5e5); return s.fin()
+    s = Sol(im, m, cx, cy, pays, cadre); s.dalles(); s.bande(s.X-cx, s.Y-cadre[1], 40); s.bande(s.Y-cy, s.X-cadre[0], 18, 9.5e5)
+    if cadre[2]-cadre[0] > 1200: s.ourlet(E=np.minimum(s.X-cadre[0], cadre[2]-s.X))
+    return s.fin()
 def sol_allee(im, m, cx, cy, pays, cadre):
     """une allée seule : ses dalles claires et ses deux filets, d'un bord à l'autre"""
     s = Sol(im, m, cx, cy, pays, cadre); x0, y0, x1, y1 = cadre; debout = y1-y0 > x1-x0; s.bande(s.X-cx if debout else s.Y-cy, s.Y-y0 if debout else s.X-x0, round((x1-x0 if debout else y1-y0)/2)-18, 8.7e5)
-    if not debout:      # son bout libre, à droite, se ferme comme une place
-        z = m & (x1-9-s.X < 18); f = z & (x1-9-s.X >= 9); PC.taille(s.o, z & ~f, 14e5+np.floor((s.Y-y0)/27), s.C, 5, 1, 1); PC.taille(s.o, f, 15e5+np.floor((s.Y-y0)/14), s.B, 4, 1, 1)
+    for e in (x1-9-s.X, s.X-x0-9)[:0 if debout else 2]:      # ses bouts libres se ferment comme une place
+        z = m & (e < 18); f = z & (e >= 9); PC.taille(s.o, z & ~f, 14e5+np.floor((s.Y-y0)/27), s.C, 5, 1, 1); PC.taille(s.o, f, 15e5+np.floor((s.Y-y0)/14), s.B, 4, 1, 1)
     return s.fin()
 def sol_jardin(im, m, cx, cy, pays, cadre):
     """un jardin : la pelouse, des allées de gravier clair bordées de brique, un rond au milieu"""
@@ -243,7 +245,7 @@ def epouvantail():
     import moisson as MS; im = Image.new('RGBA', (120, 120)); MS.epouvantail(im, 60, 96); return im, 60, 96      # celui des champs
 def fond(): im, ox, oy = CH.chateau('fond'); return im, ox, oy-90      # son pied : le bas du perron, pour que l'on marche devant
 def ailes(): return CH.chateau('ailes')
-PIECES = dict(caserne=caserne, ecurie=ecurie, abreuvoir=abreuvoir, mannequin=mannequin, mannequin2=lambda: mannequin(1), cible=cible, ratelier=ratelier, haie=lambda: haie(84, 44), haie2=lambda: haie(82, 176), renard=renard_buis, banc=banc, chateau=fond, ailes=ailes, fruitier=fruitier, chene=lambda: chene_('1a'), chene2=lambda: chene_('1d'), chene3=lambda: chene_('1e'), buisson=buisson, tonneau=tonneau, puits=lambda: DH.puits(2, 'plaines'), epouvantail=epouvantail, **{f'carre{g}': functools.partial(carre, g) for g in (1, 2, 3, 4)})
+PIECES = dict(caserne=caserne, ecurie=ecurie, abreuvoir=abreuvoir, mannequin=mannequin, mannequin2=lambda: mannequin(1), cible=cible, ratelier=ratelier, haie=lambda: haie(84, 44), haie2=lambda: haie(82, 176), haie3=lambda: haie(82, 118), tresor=lambda: __import__('maisons_du_roi').prete('tresor'), cachot=lambda: __import__('maisons_du_roi').prete('cachot'), dortoir=lambda: __import__('maisons_du_roi').prete('dortoir'), renard=renard_buis, banc=banc, chateau=fond, ailes=ailes, fruitier=fruitier, chene=lambda: chene_('1a'), chene2=lambda: chene_('1d'), chene3=lambda: chene_('1e'), buisson=buisson, tonneau=tonneau, puits=lambda: DH.puits(2, 'plaines'), epouvantail=epouvantail, **{f'carre{g}': functools.partial(carre, g) for g in (1, 2, 3, 4)})
 if __name__ == '__main__':
     I = [(PIECES[n]()[0], n) for n in (sys.argv[2:] or [n for n in PIECES if n not in ('chateau', 'ailes')])]; I = [i.crop(i.getbbox()) for i, _ in I]; o = Image.new('RGBA', (sum(i.width+14 for i in I)+14, max(i.height for i in I)+24), (70, 130, 52, 255)); x = 14
     for i in I: o.alpha_composite(i, (x, o.height-12-i.height)); x += i.width+14

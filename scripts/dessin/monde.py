@@ -245,7 +245,7 @@ class Coin(Lieu):
     def libre(s):
         """ce qui est pris : les routes, l'eau, les murs, les ponts, les bâtiments (leur place au plus grand stade)"""
         C = s.C; e = PL.elargi; M = e(C.route[2]|C.route[3]|s.cours|C.quai|s.tab|C.passe, 26)|e(C.route[1], 22)|e(s.eau, 10); lev = C.net(*PL.CHAMPS)|C.net(PL.CARRIERE); bat = np.zeros((s.h, s.w), bool)
-        for q in PL.B: a, b, c, d = PL.emprise(q, .2); (x0, y0), (x1, y1) = s.P(a, b), s.P(c, d+.25); bat[max(0, int(y0)):max(0, int(y1)), max(0, int(x0)):max(0, int(x1))] = True
+        for a, b, c, d in [PL.emprise(q, .2) for q in PL.B]+PL.TENUS: (x0, y0), (x1, y1) = s.P(a, b), s.P(c, d+.25); bat[max(0, int(y0)):max(0, int(y1)), max(0, int(x0)):max(0, int(x1))] = True
         mur = np.zeros((s.h, s.w), bool)
         for _, p, _, _ in PL.MURS: mur |= C.trait(p, .42, False)
         for a, b, c, d in PL.pieds_montees(): mur |= (C.X >= a) & (C.X <= c) & (C.Y >= b) & (C.Y <= d)

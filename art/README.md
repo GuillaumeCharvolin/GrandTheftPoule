@@ -14,6 +14,7 @@ Rien de tout cela n'est encore dans le jeu. Tout est dessiné par `scripts/dessi
 | `nature/` | les arbres, les rochers, ce qui se récolte | validés |
 | `ile/` | l'ancienne carte habillée, de jour, de nuit, animée | remplacée par le nouveau plan ; pour les ambiances |
 | `ecrans/` | l'écran du jeu, les panneaux, le carnet, le titre, les icônes | vus |
+| `poule-d-or/` | la poule d'or animée (la paonne, l'oiseau de feu), son image dans le sac | à choisir |
 | `patrons/` | **les dessins de l'utilisateur** (`rendus/`) et les zones envoyées pour qu'il les redessine (`exemples/`) | ne jamais écraser |
 | `archives/` | les essais, les choix passés, ce qui est refusé | pour ne pas les reproposer |
 

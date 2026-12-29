@@ -130,6 +130,33 @@ def sac(niv):
         for y in (4.4, 12.6, 20.8): L += [plaque([(8.8, y), (23.2, y), (23.2, y+6.6), (8.8, y+6.6)], B, z=2.4, h=2.4, b=1.4, g=5+int(y)), boule(16, y+3.4, 1.7, 1.5, OR, z=6, g=6+int(y))]
     return rends(L)
 def oeuf(): return rends([boule(16, 17.6, 7.6, 9.8, OR, z=0, e=7, g=1)], lambda px: [px.__setitem__(p, tuple(OR[4])) for p in ((19, 11), (20, 12), (20, 13), (19, 12))])
+def corps_de_poule():
+    """la poule d'or du sac, sans sa queue : la même que sur l'île (`poule_anime.py`), en plus grand"""
+    B = gam('8a4208 c06a10 f09428 ffc060 ffe8a8')
+    L = [boule(18, 20, 7.8, 5.6, PLUME, -8, z=20, e=6, g=52), boudin(22, 18, 3.6, 23.8, 12, 3, PLUME, z=21, g=52), boule(24, 10.8, 3.5, 3.3, PLUME, z=22, g=52), boule(15.8, 19.8, 5, 3.2, PLUME, 14, z=27, e=2.6, g=54)]
+    L += [plaque([(26.4, 9.8), (30.2, 11.4), (26.4, 13)], B, z=24, g=56), boule(26, 14.8, 1.3, 1.9, ROUGE, z=26, g=57)]
+    return L+[boudin(x, 25, .9, x, 28, .9, B, z=18, g=58+i) for i, x in enumerate((15.4, 20.4))]+[boudin(x-.6, 28.4, .6, x+1.8, 28.4, .6, B, z=18, g=58+i) for i, x in enumerate((15.4, 20.4))]
+def oeil(px):
+    for p, c in (((23, 10), N), ((24, 10), (255, 255, 255, 255)), ((23, 11), N), ((24, 11), N)): px[p] = c
+def paonne():
+    """la roue ouverte, une émeraude au bout de chaque plume"""
+    L = []; E_ = gam('0a4a30 0f7a4c 1fae6c 4fdc98 c8ffe0')
+    for i, a in enumerate((218, 180, 142, 107, 74)):
+        c, s = math.cos(math.radians(a)), -math.sin(math.radians(a)); r = (8.4, 9.8, 12, 13.6, 13.6)[i]; x, y = 14.4+c*r, 19+s*r
+        L += [boudin(14.4+c*3, 19+s*3, 1.3, x, y, 2.3, PLUME, z=i*.8, g=1+i), boule(x, y, 2.6, 2.6, PLUME, z=i*.8+.3, g=1+i), boule(x, y, 1.5, 1.5, E_, z=i*.8+5, g=1+i, borne=(1, 3))]
+    return rends(L+corps_de_poule()+[boule(x, y, 1.5, 1.6, ROUGE, z=23, g=55) for x, y in ((21.8, 7.4), (24, 6.4), (26, 7.6))], oeil)
+def oiseau_de_feu():
+    """de longues plumes en arc, la huppe au vent"""
+    L = []
+    for i, (h, l, b, e) in enumerate(((1.6, 2.6, 15, 1.4), (7, 3.4, 21, 1.4), (12.6, 6, 25, 1.3))):      # le haut de l'arc, son bout à gauche, où il retombe
+        P = [(16, 18), (15.4-i, h+1), (l+7, h), (l+1.2, h+2.4), (l+.6, b)]; Q = []
+        for k in range(17):
+            u = k/16; q = P
+            while len(q) > 1: q = [((1-u)*m[0]+u*n[0], (1-u)*m[1]+u*n[1]) for m, n in zip(q, q[1:])]
+            Q.append(q[0])
+        L += [boudin(*m, e+.3-abs(k-6)*.03, *n, e+.3-abs(k-5)*.06, PLUME, z=i*6, g=1+i) for k, (m, n) in enumerate(zip(Q, Q[1:]))]
+    H = [boudin(23.2, 8, 1.2, x, y, .8, ROUGE, z=23+i*.1, g=60+i) for i, (x, y) in enumerate(((19, 5.4), (21.8, 3.4), (25, 3.4)))]
+    return rends(L+corps_de_poule()+H, oeil)
 def poule():
     L = [plaque([(9, 18), (2.6, 9), (6.4, 8.6), (4.4, 5), (11.6, 9), (14, 15)], PLUME, z=0, g=1), boule(15, 19, 9.4, 6.8, PLUME, -8, z=1, e=6, g=2), boudin(21, 16, 4, 23.4, 9, 3.2, PLUME, z=2, g=2), boule(23.6, 8.6, 3.8, 3.5, PLUME, z=3, g=2), boule(13, 18.4, 5.8, 3.7, PLUME, 14, z=7, e=2.6, g=4)]
     L += [boule(x, y, 1.5, 1.6, ROUGE, z=4, g=5) for x, y in ((21, 4.6), (23.4, 3.6), (25.6, 4.8))]+[plaque([(26.4, 7.6), (30.4, 9.4), (26.4, 11)], gam('8a4208 c06a10 f09428 ffc060 ffe8a8'), z=4, g=6), boule(26, 12.6, 1.3, 1.9, ROUGE, z=6, g=7)]+[boudin(x, 24, .9, x, 28, .9, OR, z=0, g=8+i) for i, x in enumerate((13, 18))]+[boudin(x-.6, 28.6, .8, x+2.4, 28.6, .8, OR, z=0, g=8+i) for i, x in enumerate((13, 18))]
@@ -137,7 +164,7 @@ def poule():
 OBJETS = [("ce qui se récolte", [('bûche', buche), ('pierre', pierre), ('minerai de fer', minerai), ('blé', ble), ('poisson', poisson), ('viande de mouton', viande), ('laine', laine), ('lin', lin), ('ail des ours', herbes)]),
  ("ce qui se mange", [('farine', farine), ('pain', pain), ('pain au poisson', lambda: garni('poisson')), ('pain au mouton', lambda: garni('mouton')), ('poisson aux herbes', poisson_herbes), ('brochette', brochette), ('brochette aux herbes', lambda: brochette(True)), ('bière', biere), ('potion', potion)]),
  ("ce qu'on fabrique et ce qu'on porte", [(n, functools.partial(outil, k)) for k, n in enumerate(('vieil outil', 'outil de bois', 'outil de pierre', 'outil de fer'))]+[(f'armure {k}', functools.partial(armure, k)) for k in (1, 2, 3)]),
- ("les sacs, l'or", [(n, functools.partial(sac, k)) for k, n in ((1, 'sac'), (2, 'coffre ferré'), (3, 'grand coffre'))]+[("œuf d'or", oeuf), ("la poule aux œufs d'or", poule)])]
+ ("les sacs, l'or", [(n, functools.partial(sac, k)) for k, n in ((1, 'sac'), (2, 'coffre ferré'), (3, 'grand coffre'))]+[("œuf d'or", oeuf), ("la poule d'or : la paonne", paonne), ("la poule d'or : l'oiseau de feu", oiseau_de_feu)])]
 def case(n=36):
     """une case du sac : du cuir, un creux"""
     im = Image.new('RGBA', (n, n), tuple(FONCE[1])); d = ImageDraw.Draw(im); d.rectangle((0, 0, n-1, n-1), outline=N); d.rectangle((1, 1, n-2, n-2), outline=tuple(CUIR[3])); d.rectangle((2, 2, n-3, n-3), outline=N); d.rectangle((3, 3, n-4, n-4), fill=tuple(gam('3a2616')[0])); d.line((3, n-4, n-4, n-4), fill=tuple(FONCE[2])); d.line((3, 3, 3, n-4), fill=tuple(FONCE[2])); return im

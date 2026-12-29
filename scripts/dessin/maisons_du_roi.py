@@ -226,7 +226,7 @@ def grand_portail(w=76, h=104, cadre=13, palier=3):
     for r0, r1, pas, hh, m0 in ((r+6.5, r+cadre, 12, 13, 1), (r, r+6.5, 15, 11, 0)):
         m = (d < r1) & (d >= r0-1); k = np.where(Y < y0, np.floor(an/pas).astype(int), Y//hh); j = np.where(Y < y0, (an % pas) < 58/np.maximum(d, 1), Y % hh == hh-1); t = np.where(cote, 3, 2)+(k % 2 == 0)*cote-(1-m0)*(k % 2 == 1)*(~cote); t = np.where(j, 1, t); a[m, :3] = C[np.clip(t, 0, 4)][m]; e = m & (d < r0+.2); a[e, :3] = C[1]
     a[(d < r+cadre), 3] = 255; e = (d < r+cadre) & (d > r+cadre-1.6) & (cote | (Y < y0)); a[e, :3] = C[4]; a[d < r+1.3, :3] = 0; p = d < r; l = np.floor(D/8).astype(int); t = np.where((D % 8) < 1, 0, np.where((D % 8) > 6.4, 3, 2)); fil_ = ((X*7+(Y//4)*11) % 37 < 2) & (t == 2); t = np.where(fil_, 1, t)-(d > r-5)*1; a[p, :3] = B[np.clip(t, 0, 4)][p]; a[p & (D < 1), :3] = 0
-    for y in ((cadre+24, cadre+58, cadre+90) if palier == 3 else (cadre+30, cadre+74) if palier == 2 else (cadre+h-9,)):      # les pentures, leurs rivets
+    for y in ((cadre+20, cadre+h-9) if h < 80 and palier > 1 else (cadre+24, cadre+58, cadre+90) if palier == 3 else (cadre+30, cadre+74) if palier == 2 else (cadre+h-9,)):      # les pentures, leurs rivets
         dy = Y-y; m = p & (np.abs(dy) <= 5) & (D > 1); a[m, :3] = 0; m = p & (np.abs(dy) < 5) & (D > 1); a[m, :3] = F[np.where(dy < -2, 4, np.where(dy > 2, 1, np.where(cote, 3, 2)))][m]
         for u in range(8, 40, 9): m = p & (np.hypot(D-u, dy) < 2.6); a[m, :3] = F[0]; m = p & (np.hypot(D-u-.4, dy+.4) < 1.7); a[m, :3] = F[4]
     if palier == 3: m = p & (d > r-4); a[m & (d < r-3), :3] = 0; m = p & (d >= r-3); a[m, :3] = F[np.where(cote, 3, 1)][m]
@@ -234,7 +234,7 @@ def grand_portail(w=76, h=104, cadre=13, palier=3):
         yr = round(y0+4); m = (d < r-3) & (np.abs(Y-yr) < 6); a[m, :3] = 0; m = (d < r-4) & (np.abs(Y-yr) < 5); a[m, :3] = F[np.where(Y-yr < -2, 4, np.where(Y-yr > 2, 2, 3))][m]
         for s in (-1, 1): e = np.abs(X-c-s*r*.52); m = (e < 5) & (np.abs(Y-yr) < 8); a[m, :3] = 0; m = (e < 4) & (np.abs(Y-yr) < 7); a[m, :3] = F[np.where((X-c-s*r*.52) > 1, 2, 1)][m]
         return a.astype(np.uint8)
-    yr = cadre+58; q = np.hypot(X-c, Y-yr); L = (X-c)-(Y-yr); rr = 15 if palier == 3 else 12      # la roue de la serrure
+    yr = cadre+(58 if h >= 80 else round(h*.6)); q = np.hypot(X-c, Y-yr); L = (X-c)-(Y-yr); rr = 11 if h < 80 else 15 if palier == 3 else 12      # la roue de la serrure
     a[q < rr+1.2, :3] = 0; m = q < rr; a[m, :3] = F[np.where(L > 7, 4, np.where(L < -9, 1, 2))][m]; m = q < rr-4; a[m, :3] = 0; m = q < rr-5; a[m, :3] = F[np.where(L > 4, 3, 1)][m]; an2 = np.degrees(np.arctan2(Y-yr, X-c)) % 60; m = (np.abs(an2-30)*np.pi/180*q < 2.6) & (q < rr-2) & (q > 3); a[m, :3] = 0; m = (np.abs(an2-30)*np.pi/180*q < 1.4) & (q < rr-2) & (q > 3); a[m, :3] = F[4]
     a[q < 5.4, :3] = 0; m = q < 4.4; a[m, :3] = F[np.where(L > 2, 4, np.where(L < -3, 1, 3))][m]; a[q < 1.4, :3] = 0; return a.astype(np.uint8)
 def tour_forte(x, y, r, h, m, k=.62):
@@ -555,37 +555,6 @@ def tresor(palier=3, poule=True, plein=.62):
                 Lw, zw, ya, Da = B['aile']; colombage(im, ox, oy, u*Lw, -ya-6, 37, 192, 218); baie(im, round(ox+u*Lw), round(oy-ya-6+.62*37-196)); sur_rond(im, ox, oy, u*Lw, -ya-6, 34, 126, Image.fromarray(verriere(9, 30, 4))); sur_rond(im, ox, oy, u*Lw, -ya-6, 34, 60, Image.fromarray(verriere(9, 30, 4)))
         if poule: import poule_d_or as PO; PO.pose(im, PO.CHOIX(), ox+36, round(oy+(y0+y1)/2+12-z))
     im, ox, oy = rends(L+herbe, 1240 if palier == 3 else 600, 760, bas=90, peint=[peint, peint2]+([peint3] if palier == 3 else [])); return ombre_propre(im), ox, oy
-# ─── le cachot : la fosse ───
-def fosse(im, ox, oy, x, y, R, e, H, P, rangs, k=.62, fer=True, bois_=False):
-    """un puits géant, vu d'en haut : le mur rond et son chemin de ronde, et dedans, un anneau de huit cellules par rang. (x, y) : le milieu ; R : le rayon du trou, e : l'épaisseur du mur, H : sa hauteur dehors, P : la profondeur dedans"""
-    h, w = im.height, im.width; Yp, Xp = np.mgrid[:h, :w]; X = Xp-ox-x+.5; S = Yp-oy-y+.5; a = np.array(im); Re = R+e; ins = lambda r, z: X**2+((S+z)/k)**2 < r*r; C, B, D = rgb(CREME), rgb(SOMBRE), rgb(gam('1a120e 2e2018 4a3626 6a5038 8c6e4e')); M = rgb(CHENE); F = rgb(FER)
-    def pose(m, c): a[m, :3] = c[m] if c.ndim == 3 else c; a[m, 3] = 255
-    # le dehors : le mur rond, de face
-    f = (np.abs(X) < Re) & (S > -H) & ~ins(Re, H) & (ins(Re, 0) | (S < 0) | (S < k*np.sqrt(np.maximum(0, Re*Re-X*X)))) & (S > k*np.sqrt(np.maximum(0, Re*Re-X*X))-H); s = k*np.sqrt(np.maximum(0, Re*Re-X*X)); z = s-S; an = np.arcsin(np.clip(X/Re, -1, 1)); d, j = maconnerie(an*Re+500, z+100, 5, 8, 19)
-    t = np.clip(np.where(j, 1, 2+d+(X > Re*.15)-(X < -Re*.6)), 0, 4); q = B[t]; pied = z < 11; d2, j2 = maconnerie(an*Re+500, z*1., 9, 11, 23); q = np.where(pied[..., None], C[np.clip(np.where(j2, 1, 2+d2+(X > Re*.1)-(X < -Re*.6)), 0, 4)], q); cd = (z > H-9); d3, j3 = maconnerie(an*Re+500, z-(H-9)+.0, 3, 9, 15); q = np.where(cd[..., None], C[np.clip(np.where(j3, 1, 3+d3-(X < -Re*.5)), 0, 4)], q); pose(f, q); pose(f & ((np.abs(z-11) < .6) | (np.abs(z-(H-9)) < .6)), np.array((0, 0, 0)))
-    # le chemin de ronde
-    r = np.sqrt(X**2+((S+H)/k)**2); an2 = np.arctan2((S+H)/k, X); g = (r < Re) & (r >= R); d4, j4 = maconnerie(an2*(R+e/2)+800, r-R+.5, 7, e/2, 21); t = np.where(j4, 2, 3+d4); pose(g, C[np.clip(t, 0, 4)])
-    # le dedans : le mur du fond, ses anneaux de cellules, le sol
-    trou = r < R; sb = -k*np.sqrt(np.maximum(0, R*R-X*X)); zz = sb-S; prof = H-zz; mur_ = trou & (prof < P); an3 = np.arcsin(np.clip(X/R, -1, 1)); u = an3*R; pr = P/rangs
-    d5, j5 = maconnerie(u+900, prof+50, 11, 8, 17); lum = 2+(X < R*.2)*1-(X > R*.72)*1; t = np.where(j5, 1, lum+d5-(prof > P*.62)*1); q = B[np.clip(t, 0, 4)]
-    n = 8; pas = 360/n; av = np.degrees(an3); i = np.round(av/(pas/1.5)); c0 = i*(pas/1.5); du = (av-c0)/180*np.pi*R; rg = np.floor(prof/pr).astype(int); v = pr-(prof-rg*pr)      # v : la hauteur au-dessus de la galerie
-    lw, lh = 21, pr-13; arc = lambda b: (np.abs(du) < lw/2+b) & (v > 6-b*.0) & (((v < 6+lh-lw/2)) | (np.hypot(du, v-(6+lh-lw/2)) < lw/2+b))
-    m = arc(4.4); d6 = np.where(np.abs(du) > lw/2, 3, 3); q = np.where(m[..., None], C[np.where(np.floor((np.degrees(np.arctan2(v-(6+lh-lw/2), du))+360)/24).astype(int) % 2 == 0, 3, 2)], q); q = np.where(arc(1.4)[..., None], 0, q); m = arc(0); L_ = rgb(gam('1c0c08 40200e 7e4416 bc6e20 e8a240')); q = np.where(m[..., None], L_[np.clip(3-np.floor(np.hypot(du*1.2, v-lh*.5)/5.5).astype(int), 0, 4)], q)
-    for b in (-7, -2.4, 2.4, 7): q = np.where((m & (np.abs(du-b) < 1.5))[..., None], 0, q); q = np.where((m & (np.abs(du-b) < .6))[..., None], F[3], q)
-    ba = np.abs(v-(6+lh*.45)) < 1.6; q = np.where((m & ba)[..., None], 0, q); q = np.where((m & (np.abs(v-(6+lh*.45)) < .7))[..., None], F[2], q)
-    gal = v < 6; q = np.where(gal[..., None], C[np.where(v > 4.6, 4, np.where(v < 1.2, 1, np.where(np.floor(u/13).astype(int) % 2 == 0, 3, 2)))], q); q = np.where((np.abs(v-6.2) < .55)[..., None], 0, q); pose(mur_, q)
-    sol = trou & (prof >= P); Ys = (S-(-H+P))/k; r2 = np.hypot(X, Ys); an4 = np.arctan2(Ys, X); d7, j7 = maconnerie(an4*r2.clip(20)+900, r2, 13, 11, 19); om = (np.hypot(X-R*.12, Ys+0) > R*.8)*1; t = np.clip(np.where(j7, 1, 2+d7-om+(r2 < 24)), 0, 4); pose(sol, D[t]); pose(sol & (np.abs(prof-P) < .8), np.array((0, 0, 0)))
-    pu = sol & (r2 < 15); pose(pu, np.array((0, 0, 0))); g2 = sol & (r2 < 13) & ((np.floor(X) % 5 == 0) | (np.floor(Ys*k) % 5 == 0)); pose(g2, F[2])
-    # les traits noirs
-    for rr, hh in ((Re, H), (R, H)):
-        e1 = np.abs(np.hypot(X, (S+hh)/k)-rr) < .85; 
-        pose(e1 & ((rr == R) | True), np.array((0, 0, 0)))
-    im.paste(Image.fromarray(a)); a = np.array(im); al = a[..., 3] == 255; b = np.pad(al, 1); v_ = ~al & (b[:-2, 1:-1] | b[2:, 1:-1] | b[1:-1, :-2] | b[1:-1, 2:]); a[v_] = (0, 0, 0, 255); im.paste(Image.fromarray(a)); return im
-@functools.lru_cache(None)
-def cachot(palier=3):
-    """le cachot : une fosse géante à ciel ouvert, un anneau de huit cellules par palier. On y descend par le châtelet ; une potence de levage y fait descendre une cage"""
-    R, e, H = 128, 24, 40; L = []; im, ox, oy = rends([pave(-1, 1, -80, -79, 0, 1, CREME, 'uni', g=groupe())], 460, 420, bas=80)
-    im = Image.new('RGBA', im.size); fosse(im, ox, oy, 0, -96, R, e, H, 34*palier+0, palier); return im, ox, oy
-FAIRE = dict(tresor=tresor, cachot=cachot)
+FAIRE = dict(tresor=tresor)
 if __name__ == '__main__':
     im, ox, oy = FAIRE[sys.argv[1]](int(sys.argv[2])); I = Image.new('RGBA', im.size, (70, 130, 52, 255)); I.alpha_composite(im); I.convert('RGB').resize((im.width*2, im.height*2), Image.NEAREST).save(sys.argv[3])

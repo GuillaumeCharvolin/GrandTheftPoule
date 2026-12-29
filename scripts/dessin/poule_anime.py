@@ -1,8 +1,8 @@
 """La poule d'or en mouvement (R, 29/12 : « faire les animations dans toutes les directions de la paonne et l'oiseau de feu »). Quatre animations, huit directions : marcher, picorer, s'affoler (elle court en battant des ailes), pondre.
 Chaque poule est faite de pièces dessinées à la main pour cinq vues (S, SE, E, NE, N) ; les trois autres se retournent, puis chaque rang reprend sa lumière de gauche à droite : le jour vient toujours d'en haut à droite.
 Repère : (0, 0) le milieu de ses pattes, au sol ; y monte vers le négatif. Les lettres : celles de `poule_d_or.py` ; en plus, l : un trait d'ombre qui reste à sa place quand on retourne ; W : l'éclat de l'œil ; X : le noir.
-python3 poule_anime.py <paonne|feu|promenade|petite|portee> <gif>"""
-import sys, math, os, random; sys.dont_write_bytecode = True
+python3 poule_anime.py <paonne|feu|promenade|petite> <gif>"""
+import sys, math, os; sys.dont_write_bytecode = True
 import numpy as np
 from PIL import Image, ImageDraw
 from poule_d_or import T as TONS
@@ -131,29 +131,6 @@ def ecrit(I, L, c=(255, 246, 226)):
     from PIL import ImageFont
     d = ImageDraw.Draw(I); p = ImageFont.truetype('DejaVuSans-Bold.ttf', 17)
     for x, y, q in L: w = d.textlength(q, font=p); d.rounded_rectangle((x-w/2-7, y-13, x+w/2+7, y+13), 6, fill=(26, 22, 28)); d.text((x-w/2, y-10), q, font=p, fill=c)
-BRAS = {'S': ('E', -1, -5, 1, ((-6, -5), (5, -5))), 'SE': ('SE', 4, -5, 1, ((-2, -5), (8, -6))), 'E': ('E', 8, -6, 1, ((6, -5),)), 'NE': ('E', 7, -9, 0, ()), 'N': ('E', 3, -11, 0, ()), 'NO': ('O', -7, -9, 0, ()), 'O': ('O', -8, -6, 1, ((-7, -5),)), 'SO': ('SO', -4, -5, 1, ((-8, -6), (2, -5)))}      # la vue de la poule, sa place, devant le corps ou derrière, les mains sous elle
-def portee(im, x, y, qui, vue, pas=None, nom='paonne', t=0, crie=False):
-    """quelqu'un la porte, serrée contre lui, les deux mains sous elle ; de dos, seules sa queue et sa tête dépassent ; crie : elle se débat"""
-    import vivre as W; x, y = round(x), round(y); c = W.corps(qui, vue, pas) if pas is not None else W.corps(qui, vue); v, a, b, devant, M_ = BRAS[vue]; h = -1 if pas is not None and pas % 4 in (1, 2) else 0
-    p = Image.fromarray(image(nom, v, 'pondre', 1)); q = np.array(image(nom, v, 'affoler', t)) if crie else None
-    if crie: q[24:] = 0; p = Image.fromarray(q)      # sans ses pattes : elles sont dans ses bras
-    dx, dy = (1 if t % 4 < 2 else 0, 4) if crie else (0, 0); poule = lambda: im.alpha_composite(p, (x+a-20+dx, y+b-27+h+dy))
-    if not devant: poule()
-    im.alpha_composite(c, (x-c.width//2, y-36))
-    if devant: poule(); [W.colle(im, x+i, y+j+h, W.main(qui)) for i, j in M_]
-def ronde_portee(k=4):
-    """la voleuse et le garde, chacun son tour, la portent en rond ; elle se laisse faire, puis se débat"""
-    import vivre as W; F = []; W_, H_ = 230, 110; Q_ = (W.Q('rosalie_ablette'), ('garde', 'plaines', 'josse_sillon')); r = random.Random(4); sol = Image.new('RGBA', (W_, H_), VERT+(255,)); s = sol.load()
-    for _ in range(150):
-        x, y = r.randrange(3, W_-5), r.randrange(4, H_-3)
-        for i, j in ((0, 0), (1, -1), (2, 0)): s[x+i, y+j] = (44, 112, 36, 255)
-    for i in range(96):
-        I = sol.copy(); L = []
-        for q, cx in zip(Q_, (60, 170)):
-            a = 2*math.pi*(i/96)+(0 if cx < 100 else math.pi); x, y = cx+38*math.cos(a), 66+24*math.sin(a); v = ('E', 'NE', 'N', 'NO', 'O', 'SO', 'S', 'SE')[round(math.degrees(math.atan2(-math.cos(a)*24, -math.sin(a)*38))/45) % 8]; L.append((y, x, q, v))
-        for y, x, q, v in sorted(L, key=lambda l: l[0]): W.V.ombre(I, round(x), round(y)); portee(I, x, y, q, v, (i//2) % 8, t=i, crie=48 <= i < 96)
-        F.append(I.resize((W_*k, H_*k), 0).convert('RGB'))
-    return F
 def planche(nom, t, k=4):
     """les huit directions en colonnes, les quatre animations en rangs, à l'instant t"""
     cw, ch, g = 38, 32, 34; I = Image.new('RGBA', (g+cw*8, 8+ch*4), VERT+(255,))
@@ -197,4 +174,4 @@ def petite(nom='paonne', k=4):
     return F
 def gif(F, f, ms=90):
     p = F[0].quantize(128, dither=0); F = [q.quantize(palette=p, dither=0) for q in F]; F[0].save(f, save_all=True, append_images=F[1:], duration=ms, loop=0)
-if __name__ == '__main__': gif(promenade() if sys.argv[1] == 'promenade' else petite() if sys.argv[1] == 'petite' else ronde_portee() if sys.argv[1] == 'portee' else [planche(sys.argv[1], t) for t in range(120)], sys.argv[2])
+if __name__ == '__main__': gif(promenade() if sys.argv[1] == 'promenade' else petite() if sys.argv[1] == 'petite' else [planche(sys.argv[1], t) for t in range(120)], sys.argv[2])

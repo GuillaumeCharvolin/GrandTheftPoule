@@ -862,3 +862,19 @@
   17. Seul dans sa barque, de dos, la voile gonflée, l'île à l'horizon. *Et cette fois, tu serais là.* Puis le titre, la barque touche le sable, on joue.
 - **Le storyboard, quatrième version** (16 planches), ses corrections : la dernière planche « pas de texte, juste de la musique style courageux et tout, depart de grande aventure » (la phrase « Et cette fois, tu serais là » s'en va) ; plus de délai de deux jours (« on oublie la temporalité ») ; la planche du messager qui dit « C'est une plaisanterie ? » s'en va (« sert à rien en sois », « le forgeron fit de son mieux, c'est suffisament explicite ») ; la planche des lanternes dit « L'Empire le prit pour une insulte. » **Ouvert** : « Contre toute attente, le village gagna », il veut « un truc plus stylé ».
 - **Le storyboard, ses corrections sur la quatrième version** : la planche 2, « Leur prospérité fut remarqué et l'empire exigea un tribus » (à la place de « Un matin, l'Empire se souvint d'eux ») ; « On ne disait pas non à l'Empire », le temps est bizarre ; sur chaque objet, « un petit contexte », « pourquoi ils ont de la valeur sentimental » ; la forge dit « Un paon d'or pour l'empereur ! » ; « Il manque l'explication de la bataille et de leur victoire extraordaire ». (Proposé par Claude, à juger : les feux allumés sur les falaises, qui attirent la flotte sur les rochers.)
+- **Le storyboard, cinquième version** : « ont dit rien de la bataille, juste qu'il ont miraculeusement gagné » ; les histoires des objets, « pas incroyable » ; « relevé un peu le niveau » du français dans les textes du prologue. 15 planches, à juger :
+  1. Le village au soleil. *Il était une île, et sur cette île un village prospère, que gouvernaient trois familles nobles.*
+  2. Le messager de dos ; l'ombre d'une voile au paon couvre le village. *Le bruit de leur fortune franchit la mer, et l'Empire exigea un tribut.*
+  3. La panique, les coffres retournés. *Nul n'avait jamais rien refusé à l'Empire. Nul, au village, n'avait de quoi le contenter.*
+  4. L'épée à l'ours, posée au bord d'un berceau. *La première famille céda l'épée de l'aïeul, que l'on couchait auprès de chaque nouveau-né.*
+  5. La coupe au renard, sur une longue table vide. *La deuxième, la coupe que l'on n'emplissait qu'aux noces et aux funérailles.*
+  6. La boussole à la belette, à une fenêtre sur la mer. *La troisième, la boussole d'un marin, dont on jurait qu'elle montrait non le nord, mais la maison.*
+  7. La forge ; au mur, le dessin d'un paon superbe. *« Un paon d'or pour l'Empereur ! »*
+  8. Le drap se lève : la poule. *Le forgeron fit de son mieux.*
+  9. La nuit, des lanternes sur la mer à perte de vue. *L'Empire y vit une insulte.*
+  10. Le matin, une voile au paon déchirée sur la plage, le village debout. *Ce qui suivit tient du miracle : l'Empire fut vaincu.*
+  11. La fête ; la statue cligne des yeux ; un œuf d'or. *Et comme un miracle ne vient jamais seul, la poule prit vie.*
+  12. Trois mains sur la poule. *Chaque famille avait offert ce qu'elle possédait de plus cher. Chacune réclama la poule.*
+  13. Trois bannières s'éloignent, la poule ferme les yeux. *Les alliés d'hier prirent les armes, et ne les déposèrent que lorsque la poule s'endormit.*
+  14. La poule ouvre un œil, un œuf roule. *Trois cents ans plus tard, elle se réveilla, et pondit à nouveau !*
+  15. Seul dans sa barque, la voile gonflée, l'île à l'horizon. *(la musique seule)*

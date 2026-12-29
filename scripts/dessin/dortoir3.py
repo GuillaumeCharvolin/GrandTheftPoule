@@ -11,6 +11,7 @@ def vitrail(W, H, ay, arc, Y, X):
     t = 4-np.hypot((i-(n-1)/2)*.95, (j-1)*1.05); t = np.clip(np.round(t), 2, 4).astype(int); x, y = u-i*pas, v-j*12; t = np.where((x < 3) | (y < 3), t-1, t); a = G[np.clip(t, 1, 4)].astype(float); a[(x > pas-4) & (y > 8) & (t < 4)] = G[4]      # chaque carreau a son ton, plus clair au milieu de la fenêtre, un bord orange, un reflet
     k = np.abs(u-np.round(u/pas)*pas); a[((k < 1.1) | (y < 1.6))] = F_[1]; m = np.abs(X-c) < 2.1; a[m] = F_[3]; a[(X-c > 1) & m] = F_[4]; a[(np.abs(X-c) >= 2.1) & (np.abs(X-c) < 3.1)] = 0; a[v < 0] = F_[3]; a[v == -1] = F_[4]; a[v == 0] = 0; return a
 RP.FONDS['vitrail'] = vitrail
+def grande_fenetre(): return img(RP.arche(48, 46, 'vitrail', None, ep=8))
 def cordon(x0, x1, y, z):
     """un cordon de pierre claire entre deux liserés d'or, comme sur les tours rondes"""
     return [pave(x0-1.5, x1+1.5, y-1, y+1.6, z, z+7, C_, 'maconne', h=7, g=groupe(), dt=1)]+[pave(x0-1.5, x1+1.5, y-1, y+2.2, u, u+2, OR, 'uni', g=groupe(), dt=1) for u in (z-2, z+7)]
@@ -26,7 +27,7 @@ def guet(yb, zc, r=34):
     return L, peint
 def dortoir3():
     n, hb, he, X1, X2, yb, D = 3, 82, 42, 112, 206, -100, 66; xw = (X1+X2)/2; zt = hb+n*he; r = 34
-    L = [pave(-X1, X1, yb, 4, 0, 2, C_, 'maconne', h=99, g=groupe(), dt=0)]+bloc(-X1, X1, yb-D, yb, hb, pied=10, merlons=(), dep=0)
+    L = [pave(-X1, X1, yb, 6, 0, 2, C_, 'maconne', h=99, g=groupe(), dt=0)]+bloc(-X1, X1, yb-D, yb, hb, pied=10, merlons=(), dep=0)
     for s in (-1, 1):      # le corps du fond : une grande fenêtre en bas, trois étages de trois lits derrière leur galerie
         a, b = sorted((s*(r+1), s*X1)); L += pose_tampon(RP.arche(44, 42, 'vitrail', None, ep=7), (a+b)/2, 16, yb, 3)
         for i in range(n): z = hb+i*he; L += DO.etage(a, b, yb, D, z, he, [(5, '.'), (20, 'f'), (20, 'f'), (20, 'f'), (8, '.')][::s], haut=-4)+DO.balcon(a, b, yb+2, z+2, 11)+[pave(u-2.4, u+2.4, yb+9, yb+13, z+2, z+he, FONCE, 'bois', axe='z', g=groupe(), dt=1) for u in (s*61.4, s*82.6)]

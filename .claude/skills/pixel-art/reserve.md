@@ -234,20 +234,22 @@
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
 | 1 | le trésor, palier 3 | validé | `tresor.tresor3()[0]` |
-| 2 | le cachot, palier 3 | validé | `cachot3.cachot3()[0]` |
-| 3 | la grille d'une cellule | validé | `Image.fromarray(cachot3.porte_cellule())` |
-| 4 | le portail : arc, herse, vantaux | validé | `Image.fromarray(rempart.arche(84, 90))` |
-| 5 | la grille des coffres | validé | `Image.fromarray(rempart.arche(84, 74, 'coffres', 'basse', rails=(77, 37, 7)))` |
-| 6 | le guichet | validé | `Image.fromarray(rempart.arche(88, 97, 'paie', None, k=.42))` |
-| 7 | la petite fenêtre des tours | validé | `Image.fromarray(rempart.fente())` |
-| 8 | le petit drapeau des plaines | validé | `barques.pavillon('plaines')` |
-| 9 | le château | vu, pas validé | `chateau.chateau()[0]` |
-| 10 | le râtelier d'armes | vu, pas validé | `cour_du_roi.PIECES['ratelier']()[0]` |
-| 11 | le mannequin | vu, pas validé | `cour_du_roi.PIECES['mannequin']()[0]` |
-| 12 | la cible | vu, pas validé | `cour_du_roi.PIECES['cible']()[0]` |
-| 13 | un parterre de buis | vu, pas validé | `cour_du_roi.PIECES['haie']()[0]` |
-| 14 | le renard de buis | vu, pas validé | `cour_du_roi.PIECES['renard']()[0]` |
-| 15 | le banc de pierre | vu, pas validé | `cour_du_roi.PIECES['banc']()[0]` |
+| 2 | le dortoir, palier 3 | validé | `dortoir3.dortoir3()[0]` |
+| 3 | la grande fenêtre de taverne | validé | `dortoir3.grande_fenetre()` |
+| 4 | le cachot, palier 3 | validé | `cachot3.cachot3()[0]` |
+| 5 | la grille d'une cellule | validé | `Image.fromarray(cachot3.porte_cellule())` |
+| 6 | le portail : arc, herse, vantaux | validé | `Image.fromarray(rempart.arche(84, 90))` |
+| 7 | la grille des coffres | validé | `Image.fromarray(rempart.arche(84, 74, 'coffres', 'basse', rails=(77, 37, 7)))` |
+| 8 | le guichet | validé | `Image.fromarray(rempart.arche(88, 97, 'paie', None, k=.42))` |
+| 9 | la petite fenêtre des tours | validé | `Image.fromarray(rempart.fente())` |
+| 10 | le petit drapeau des plaines | validé | `barques.pavillon('plaines')` |
+| 11 | le château | vu, pas validé | `chateau.chateau()[0]` |
+| 12 | le râtelier d'armes | vu, pas validé | `cour_du_roi.PIECES['ratelier']()[0]` |
+| 13 | le mannequin | vu, pas validé | `cour_du_roi.PIECES['mannequin']()[0]` |
+| 14 | la cible | vu, pas validé | `cour_du_roi.PIECES['cible']()[0]` |
+| 15 | un parterre de buis | vu, pas validé | `cour_du_roi.PIECES['haie']()[0]` |
+| 16 | le renard de buis | vu, pas validé | `cour_du_roi.PIECES['renard']()[0]` |
+| 17 | le banc de pierre | vu, pas validé | `cour_du_roi.PIECES['banc']()[0]` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`

@@ -158,6 +158,18 @@ def haie(w, h, ouvert=0):
     f = rect(a, x0, y0-z-e, x1, y0); feuillage(a, f, 4, plat=Y <= y0-z); a[f & (Y == y0-z+1), :3] = rgb(BUIS)[0]
     sol(a, rect(a, x0-7, y0-h, x1-9, y0+3)); return fini(a, cx, y0)
 @functools.lru_cache(None)
+def parterre(l=42, p=36):
+    """un parterre : le bac de pierre des arbres de la place, en plus large, trois buissons de l'île dedans, des fleurs et de l'herbe devant (R : « pas fan des buissons, leur graphisme dénote » ; ses modèles : le buisson et l'arbre en bac)"""
+    import arbres as A
+    a = vide(l*2+60, p+70); cx, y0 = l+30, p+54; PC.bac(a, cx, y0, 'plaines', l, p); y = y0-p+16; im = Image.new('RGBA', (a.shape[1], a.shape[0])); r = random.Random(l)
+    A.feuillage(im, [t for u in np.linspace(-l+18, l-20, max(2, round((l*2-36)/24)+1)).round().astype(int).tolist() for t in ((cx+u, y-8, 13, 8), (cx+u+6, y-3, 11, 7), (cx+u-5, y, 12, 7))], A.VERT, 'ronde', 5); colle(a, im, 0, 0)
+    PC.herbes(a, [(cx+u, y0-15+(u % 3), 3, 5+u % 3) for u in range(-l+11, l-9, 7)], [(cx+u, y0-20+(i*5 % 4), i % 2) for i, u in enumerate(range(-l+13, l-11, 10))], PC.FLEURS['plaines']); sol(a, rect(a, cx-l-7, y0-p+4, cx+l-7, y0+2)); return fini(a, cx, y0)
+@functools.lru_cache(None)
+def renard_bronze():
+    """le renard du roi, au milieu de son jardin : celui du perron, assis sur un socle de la muraille"""
+    import rempart as RP
+    q, u, v = CH.renard(); im, ox, oy = RP.rends([pave(-20, 20, -24, 0, 0, 6, CREME, 'maconne', h=6, l=18, g=groupe(), dt=0), pave(-15, 15, -21, -3, 6, 25, SOMBRE, 'maconne', g=groupe(), dt=1), pave(-18, 18, -23, -1, 25, 32, CREME, 'maconne', h=7, l=18, g=groupe(), dt=1)], 90, 110, bas=20); im.alpha_composite(q, (ox-u, oy-8-32-v)); return im, ox, oy
+@functools.lru_cache(None)
 def renard_buis():
     """le renard du roi, taillé dans un buis, dans son bac de pierre"""
     import fontaines as FT
@@ -195,7 +207,7 @@ def epouvantail():
     import moisson as MS; im = Image.new('RGBA', (120, 120)); MS.epouvantail(im, 60, 96); return im, 60, 96      # celui des champs
 def fond(): im, ox, oy = CH.chateau('fond'); return im, ox, oy-90      # son pied : le bas du perron, pour que l'on marche devant
 def ailes(): return CH.chateau('ailes')
-PIECES = dict(mannequin=mannequin, mannequin2=lambda: mannequin(1), cible=cible, ratelier=ratelier, haie=lambda: haie(84, 44), haie2=lambda: haie(82, 176), haie3=lambda: haie(82, 118), taverne=lambda: __import__('maisons_du_roi').prete('taverne-chene'), tresor=lambda: __import__('maisons_du_roi').prete('tresor'), cachot=lambda: __import__('maisons_du_roi').prete('cachot'), dortoir=lambda: __import__('maisons_du_roi').prete('dortoir'), renard=renard_buis, banc=banc, chateau=fond, ailes=ailes, fruitier=fruitier, chene=lambda: chene_('1a'), chene2=lambda: chene_('1d'), chene3=lambda: chene_('1e'), buisson=buisson, tonneau=tonneau, puits=lambda: DH.puits(2, 'plaines'), epouvantail=epouvantail, **{f'carre{g}': functools.partial(carre, g) for g in (1, 2, 3, 4)})
+PIECES = dict(mannequin=mannequin, mannequin2=lambda: mannequin(1), cible=cible, ratelier=ratelier, haie=lambda: haie(84, 44), haie2=lambda: haie(82, 176), haie3=lambda: haie(82, 118), taverne=lambda: __import__('maisons_du_roi').prete('taverne-chene'), tresor=lambda: __import__('maisons_du_roi').prete('tresor'), cachot=lambda: __import__('maisons_du_roi').prete('cachot'), dortoir=lambda: __import__('maisons_du_roi').prete('dortoir'), renard=renard_buis, banc=banc, chateau=fond, ailes=ailes, fruitier=fruitier, parterre=parterre, parterre2=lambda: parterre(35, 34), bronze=renard_bronze, chene=lambda: chene_('1a'), chene2=lambda: chene_('1d'), chene3=lambda: chene_('1e'), buisson=buisson, tonneau=tonneau, puits=lambda: DH.puits(2, 'plaines'), epouvantail=epouvantail, **{f'carre{g}': functools.partial(carre, g) for g in (1, 2, 3, 4)})
 if __name__ == '__main__':
     I = [(PIECES[n]()[0], n) for n in (sys.argv[2:] or [n for n in PIECES if n not in ('chateau', 'ailes')])]; I = [i.crop(i.getbbox()) for i, _ in I]; o = Image.new('RGBA', (sum(i.width+14 for i in I)+14, max(i.height for i in I)+24), (70, 130, 52, 255)); x = 14
     for i in I: o.alpha_composite(i, (x, o.height-12-i.height)); x += i.width+14

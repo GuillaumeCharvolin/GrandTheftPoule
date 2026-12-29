@@ -256,3 +256,4 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 | L'assemblage dans l'île | un raccord mur/falaise, une tour coupée par un arbre, l'herbe en bande | la liste des rencontres, puis toute la vue en carreaux (`loupe.py vue.png s.png`) |
 
 **Ce que la machine trouve encore dans la réserve** (pas signalé par lui ; à reprendre quand on se sert de la pièce) : un volet, une lanterne ou un conduit d'un seul ton sur les maisons, la taverne (13), le phare, le vaisselier. Les traits doublés des fenêtres, de la table et du panneau partent tout seuls (`reserve.prends`).
+- **Un bâtiment colle à la route, il n'est jamais dessus** (R, 29/12, le dortoir) : le devant de sa cour finit au ras de la bordure ; le vérifier au zoom sur la carte.

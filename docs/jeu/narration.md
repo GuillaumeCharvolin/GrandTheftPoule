@@ -14,12 +14,11 @@ Un village prospère, trois familles nobles sans lien de sang. L'Empire exige un
 - **Les objets** : sans animal si ça ne sert pas (« les objets sont déjà suffisament parlant »). De l'or en partie seulement, et à peu près autant dans chacun : aucune famille n'a donné plus que les autres. **Leurs exploits sont des légendes de famille** : « une exageration, pas une invention » ; un choix, pas un métier ; aucune magie avant la poule.
 
 ## Le storyboard (15 planches : l'image, puis le texte)
-⚠️ **La planche 5 est à finir** (29/12) : la course à dos d'âne est gardée, il lui manque un enjeu, et la coupe doit se voir.
 1. Le village au soleil. *Il était une île, et sur cette île un village prospère, que gouvernaient trois familles nobles.*
 2. Le messager de dos ; l'ombre d'une voile au paon couvre le village. *Le bruit de leur fortune franchit la mer, et l'Empire exigea un tribut.*
 3. La panique, les coffres retournés. *On ne refusait rien à l'Empire. Il fallut se résoudre à céder ce qui n'avait pas de prix.*
 4. L'épée à l'ours : une silhouette seule dans la neige, face à une forêt de lances. *La première famille donna l'épée de l'aïeul qui, seul, avait tenu un col contre une armée entière.*
-5. La grande course : un âne en tête, au galop, son aïeule dessus ; les pur-sang loin derrière ; la coupe à l'arrivée. *La deuxième, la coupe de la grande course, que leur aïeule avait remportée à dos d'âne.*
+5. La grande course, au soleil couchant : l'âne fou de joie en tête, elle tire sur les rênes, effarée ; les pur-sang loin derrière, les nobles figés dans la tribune ; au premier plan, la coupe et le sac de blé au nœud moqueur. *La deuxième, la coupe d'une course dont le dernier, par moquerie, recevait un sac de blé. Leur aïeule avait faim. Elle s'y présenta à dos d'âne et, par malheur, gagna.*
 6. Dix beaux navires filent tous d'un côté ; une petite barque rame de l'autre, la boussole éclaire le visage de la fille ; la boussole est bien trop belle pour elle (l'exagération de la famille). *La troisième, une boussole qui n'indiquait pas le nord. Une fille de pêcheur s'y était fiée quand même. De toute la flotte, elle seule était rentrée.*
 7. Les trois objets s'enfoncent dans l'or liquide ; au mur, le dessin d'un paon superbe. *« Un paon d'or pour l'Empereur ! » On fondit les trois trésors en un seul, et l'on s'en remit au forgeron.*
 8. Le drap se lève : une poule à queue de paon. *Le forgeron fit de son mieux.*
@@ -32,4 +31,4 @@ Un village prospère, trois familles nobles sans lien de sang. L'Empire exige un
 15. Le joueur seul dans sa barque, la voile gonflée, l'île à l'horizon. *(pas de texte : une musique de départ de grande aventure)* Puis le titre, la barque touche le sable, on joue.
 
 ## Les dessins (`prologue/`)
-Un style à part, sans rapport avec `art/` : 480 × 270, l'image sur 224 lignes et la bande du texte dessous. `python3 prologue/planche4.py image` (ou `film`) ; ce que toutes partagent (ciel, neige, écriture, sortie) est dans `planche4.py`. Faite : la 4 (« ok »). La 5 dessinée (le roi et le pain) n'est plus qu'un essai de style. La nuit bleue, l'or de l'objet qui brille ; la seule autre chaleur est le feu.
+Un style à part, sans rapport avec `art/` : 480 × 270, l'image sur 224 lignes et la bande du texte dessous. `python3 prologue/planche4.py image` (ou `film`) ; ce que toutes partagent (ciel, neige, écriture, sortie) est dans `planche4.py`. Faites : la 4 (« ok ») et la 5 (à juger). `essai_pain` : un essai de style, histoire refusée. La nuit bleue, l'or de l'objet qui brille ; la seule autre chaleur est le feu.

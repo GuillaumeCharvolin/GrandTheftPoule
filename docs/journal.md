@@ -825,3 +825,4 @@
 - **La poule s'était endormie** : « Jaime bien », « comme ça les royaumes sont en place » ; « ya quelque anné la poule cest reveillé et le joueur est venu sur l'île en quete de richesse et de gloire » ; ça explique les bâtiments à poule déjà là.
 - **Il aimerait** : « un mecanisme fasse que lor disparait et que la poule reste toujours aussi importante ».
 - **La faiblesse qu'il voit** : « le pouvoir se la poule est juste monétaire » ; « si tu veux juste chiller et faire paysans bah ça sert a rien ». À résoudre (en discussion).
+- **Le pouvoir de la poule reste l'or, ça lui va** : « meme un paysan son objectif cest de faire du pognon donc avoir la poule cest pas mal » ; pour les gardes et les chevaliers, « ça permrt dameliorer leur royaume cest fine en vrai ». Pas de pouvoir en plus. (Proposés par Claude, pas retenus : en prendre soin, elle bénit la terre. Pas commenté : l'or qui part par la mer, la guilde achetant au continent.)

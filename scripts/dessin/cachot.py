@@ -148,6 +148,7 @@ def corde(im, a, b, e=2):
 def cachot(palier=3):
     """le cachot en entier ; rend l'image et où est son (0, 0)"""
     if palier == 1: return cachot1()
+    if palier == 3: import cachot3 as C3; return C3.cachot3()
     T = TAILLES[palier]; R, e, n = T['R'], T['e'], T['n']; Re = R+e; c = dict(k_=K); W, HT, bas = 2*Re+300, 520, 190
     # le mur rond, ses contreforts, ses merlons
     L = [tour(0, 0, 0, 24, ((0, Re+12), (24, Re+2)), CREME, 'briques', h=12, l=27, r=Re, g=groupe(), dt=0, **c), tour(0, 0, 24, H-8, ((24, Re), (H-8, Re)), SOMBRE, 'briques', h=8, l=23, r=Re, g=groupe(), dt=1, **c), tour(0, 0, H-8, H, ((H-8, Re+4), (H, Re+4)), CREME, 'briques', h=9, l=27, r=Re, g=groupe(), dt=1, **c)]

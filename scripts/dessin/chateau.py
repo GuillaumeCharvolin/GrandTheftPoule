@@ -131,7 +131,16 @@ def aile(s, x0=172, x1=268, y=-20, D=140, h=88):
     if s < 0: L += [pave(c-9, c+9, y-58, y-40, faite-12, faite+16, FONCE, axe='z', lame=6, g=groupe(), dt=1)]+[pave(c-5, c+5, y-40, y-39, faite, faite+12, NOIR, 'uni', g=groupe(), dt=-1)]+VI.fleche(c, y-49, 13, faite+16, 24, TUILE, 'ecaille')[:2]
     L += sum((pose_tampon(verriere(11, 21, 4), c+u, 12, y) for u in ((-24, 6) if s < 0 else (-26, -2))), [])+(petite(c+26, y) if s > 0 else [])
     return L+fenetre(c, h+8, f, h=11, stade=3, forme='ronde', torchis=True)
-TOURS = ((-290, -30, 25, 158), (290, -30, 25, 126))
+def logis(s, x0=306, x1=458, y=-72, D=92, h=84):
+    """un corps de logis, en retrait derrière la tour de l'aile : la brique et les verrières en bas, les chambres au-dessus, le faîte en travers, deux lucarnes. À gauche les nobles et les chevaliers, à droite l'intendant, ses comptes et la grande cheminée des cuisines, à côté du potager"""
+    a, b = sorted((s*x0, s*x1)); e, b1 = 6, 44; f = y+e; c = s*383; L = [mur(a, b, y-D, y, 0, b1), pave(a-1.4, b+1.4, y-D, y+2.4, 0, 9, CREME, 'maconne', h=9, l=21, g=groupe(), dt=0)]+chaine(a, b, y, 9, b1)
+    n = 7; L += [pave(a+8+(b-a-16)/(n-1)*i-3, a+8+(b-a-16)/(n-1)*i+3, y, y+e, b1-6, b1, FONCE, 'bois', axe='z', g=groupe(), dt=1) for i in range(n)]+murs(a-3, b+3, h-b1, D+e, 'plaines', 3, y=f, z=b1, poteaux=(c-21, c+21))+[pave(a-3, b+3, f, f+3, b1, b1+4, FONCE, g=groupe(), dt=1)]+vert(a-3, b+3, D+e, h, f, 1.)
+    for x in (c-42, c, c+42): L += fenetre(x, b1+16, f, stade=3, T=T_, torchis=True)+jardiniere(x, b1+16, f)
+    for u in (-42, 42) if s < 0 else (-42, 0, 42): L += pose_tampon(verriere(13, 21, 4), c+u, 12, y)
+    if s < 0: L += petite(c, y)
+    L += sum((lucarne(c+u, h+14, f-14) for u in (-26, 26)), [])
+    return L+(souche(s*(x0+30), y-60, h+34, h+74)+souche(c+4, y-64, h+30, h+84, w=26) if s > 0 else souche(c+2, y-62, h+34, h+72))
+TOURS = ((-290, -30, 25, 158), (290, -30, 25, 126)); BOUTS = ((-472, -64, 23, 112), (472, -64, 23, 112))
 def baie(im, x, y):
     """la fenêtre du guetteur, au milieu de la galerie d'une tour : une planche rabattue, la lueur dedans ; (x, y) : son milieu, son bas"""
     d = im.load(); V = LUEUR
@@ -169,12 +178,12 @@ def chateau(part=None):
     """le château : l'image, et le milieu du bord avant de ses ailes. part : « fond » (le donjon, la salle, le perron) ou « ailes » (les ailes et leurs tours), pour marcher entre les deux, dans la cour d'honneur"""
     F_, A = part != 'ailes', part != 'fond'
     import moulin_pont as MP
-    L = (donjon()+salle_()+souche(-101, -196, 100, 150)+souche(101, -196, 100, 150)+sum((lucarne(x, 96, -138) for x in (-86, 86)), [])+porche_()+perron()+galerie(-1)+galerie(1) if F_ else [])+(aile(-1)+aile(1)+sum((ronde(*t) for t in TOURS), []) if A else [])
+    L = (donjon()+salle_()+souche(-101, -196, 100, 150)+souche(101, -196, 100, 150)+sum((lucarne(x, 96, -138) for x in (-86, 86)), [])+porche_()+perron()+galerie(-1)+galerie(1)+logis(-1)+logis(1)+sum((ronde(*t) for t in BOUTS), []) if F_ else [])+(aile(-1)+aile(1)+sum((ronde(*t) for t in TOURS), []) if A else [])
     if F_: PORTES.append((-18, -96-18-44, 18, -96-16, True))
     def peint(im, ox, oy):
-        for x, y, r, h in TOURS if A else ():
+        for x, y, r, h in (TOURS if A else ())+(BOUTS if F_ else ()):
             colombage(im, ox, oy, x, y, r+3, h-26, h); baie(im, ox+x, oy+y+round(.62*(r+3))-h+22)
-            for i, z in enumerate(range(26 if x > 0 else 58, h-44, 34)): sur_rond(im, ox, oy, x, y, r, z, Image.fromarray(verriere(5, 15, 3)))
+            for i, z in enumerate(range(58 if x == TOURS[0][0] else 26, h-44, 34)): sur_rond(im, ox, oy, x, y, r, z, Image.fromarray(verriere(5, 15, 3)))
         if A: x, y, r, h = TOURS[0]; a = FO.petite_porte(BR.muraille('plaines')); sur_rond(im, ox, oy, x, y, r, 0, a); MP.poule(im, ox-220, oy-69-171)
         i, u, v = renard()
         for s in (-1, 1) if F_ else (): im.alpha_composite(i, (ox+s*43-u, oy-96+15-18-v))
@@ -186,7 +195,7 @@ def chateau(part=None):
                 for i, q in ((-3, TUILE[0]), (-2, TUILE[2]), (-1, TUILE[3]), (0, TUILE[4]), (1, TUILE[3]), (2, TUILE[0])): d[ox+round(s*u)+i, oy+j] = q if (j % 7) or i in (-3, 2) else TUILE[1]
         if F_: gonfanon(im, ox, oy-235-52-haut_donjon())
         for x, y, T in () if not A else ((TOURS[0][0], TOURS[0][1]-TOURS[0][3]-54-16, A_), (TOURS[1][0], TOURS[1][1]-TOURS[1][3]-54-16, A_)): VI.fanion(im, ox+x+1, oy+y, T)
-    im, ox, oy = rends(L, 700, 830, bas=50, peint=[peint]); a = np.array(im); o = a[..., 3] == 88      # l'ombre au sol d'un seul tenant : les rangs sautés se comblent
+    im, ox, oy = rends(L, 1080, 830, bas=50, peint=[peint]); a = np.array(im); o = a[..., 3] == 88      # l'ombre au sol d'un seul tenant : les rangs sautés se comblent
     for d in (1, 2, 3, 4): h = np.roll(o, d, 0) & (a[..., 3] == 0) & np.any([np.roll(o, -e, 0) for e in range(1, 5-d+1)], 0); a[h] = (0, 0, 0, 88)
     q = Image.fromarray(a); q.portes = im.portes; return q, ox, oy
 if __name__ == '__main__': im, _, _ = chateau(); I = Image.new('RGBA', im.size, (70, 130, 52, 255)); I.alpha_composite(im); I.convert('RGB').save(sys.argv[1])

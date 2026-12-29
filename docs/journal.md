@@ -902,3 +902,4 @@
   13. Trois bannières s'éloignent, la poule ferme les yeux. *Les alliés d'hier prirent les armes, et ne les déposèrent que lorsque la poule s'endormit.*
   14. La poule ouvre un œil, un œuf roule. *Trois cents ans plus tard, elle se réveilla, et pondit à nouveau !*
   15. Le joueur seul dans sa barque, la voile gonflée, l'île à l'horizon. *(pas de texte : une musique de départ de grande aventure)* Puis le titre, la barque touche le sable, on joue.
+- **La fiche `docs/jeu/narration.md` est créée** (« Oui »). **La forme, décidée** : « des genre d'image légèrement animé, voix et texte, la musique, et la passe avec un bouton » ; « du très beau pixel art, pas celui du jeu », « des teintures un peu sombre, car c'est l'histoire d'une légende » (« jusqu'a la dernière planche qui elle est le présent »). **Fait, à juger** : un essai, la planche 4 (l'épée), dans `prologue/`.

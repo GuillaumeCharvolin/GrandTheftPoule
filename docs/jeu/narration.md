@@ -1,0 +1,33 @@
+# La narration : l'histoire de l'île et le prologue
+
+> Écrit avec l'utilisateur le 29/12/2026 (le chemin : `docs/journal.md`, à cette date). **Rien n'est encore dans le jeu.**
+
+## L'histoire en bref
+Un village prospère, trois familles nobles sans lien de sang. L'Empire exige un tribut ; chacune donne son trésor (l'épée à l'ours, la coupe au renard, la boussole à la belette). On les fond pour en tirer un paon, l'emblème de l'Empereur ; il en sort une poule à queue de paon. L'Empire y voit une insulte, attaque, et perd par miracle. La poule prend vie et pond ; les trois familles se la disputent, le village du milieu de l'île se vide peu à peu, trois royaumes naissent. La poule s'endort. Trois cents ans plus tard, elle se réveille ; une vingtaine d'années après, le joueur accoste.
+
+## Ce qui est décidé
+- **La poule est innocente** : elle divise les royaumes sans le vouloir (« un peu potentiellement sournois »). Son pouvoir reste l'or, rien de plus.
+- **On ne dit pas** comment le village a gagné, ni pourquoi la poule s'endort ou se réveille.
+- **L'Empire** : une menace diffuse et imposante ; ni carte, ni Empereur, ni détails.
+- **Le joueur** arrive seul dans sa barque, motivé ; pas de naufrage. On ne dit pas ce qu'il cherche : il est libre de vouloir la poule ou non.
+- **La forme** : des images légèrement animées, une voix et le texte, de la musique, un bouton pour passer. « Du très beau pixel art, pas celui du jeu », des teintes un peu sombres, « car c'est l'histoire d'une légende », **jusqu'à la dernière planche, qui est le présent**.
+
+## Le storyboard (15 planches : l'image, puis le texte)
+1. Le village au soleil. *Il était une île, et sur cette île un village prospère, que gouvernaient trois familles nobles.*
+2. Le messager de dos ; l'ombre d'une voile au paon couvre le village. *Le bruit de leur fortune franchit la mer, et l'Empire exigea un tribut.*
+3. La panique, les coffres retournés. *On ne refusait rien à l'Empire. Il fallut se résoudre à céder ce qui n'avait pas de prix.*
+4. L'épée à l'ours : une silhouette seule dans la neige, face à une forêt de lances. *La première famille donna l'épée de l'aïeul qui, seul, avait tenu un col contre une armée entière.*
+5. La coupe au renard : un roi en haillons la tend à une paysanne qui rompt son pain. *La deuxième, la coupe qu'un roi affamé avait jadis cédée à leurs ancêtres, contre un morceau de pain.*
+6. La boussole à la belette : une femme élégante et souriante, les dés en l'air, face à un géant. *La troisième, la boussole que leur aïeule avait gagnée aux dés, contre un roi pirate, sa propre vie pour mise.*
+7. Les trois objets s'enfoncent dans l'or liquide ; au mur, le dessin d'un paon superbe. *« Un paon d'or pour l'Empereur ! » On fondit les trois trésors en un seul, et l'on s'en remit au forgeron.*
+8. Le drap se lève : une poule à queue de paon. *Le forgeron fit de son mieux.*
+9. La nuit, des lanternes sur la mer à perte de vue. *L'Empire y vit une insulte.*
+10. Le matin, une voile au paon déchirée sur la plage, le village debout. *Ce qui suivit tient du miracle : l'Empire fut vaincu.*
+11. La fête ; la statue cligne des yeux ; un œuf d'or. *On fêtait encore la victoire quand la poule ouvrit les yeux, et pondit un œuf d'or.*
+12. Trois mains sur la poule. *Chaque famille avait offert ce qu'elle possédait de plus cher. Chacune réclama la poule.*
+13. Trois bannières s'éloignent, la poule ferme les yeux. *Les alliés d'hier prirent les armes, et ne les déposèrent que lorsque la poule s'endormit.*
+14. La poule ouvre un œil, un œuf roule. *Trois cents ans plus tard, elle se réveilla, et pondit à nouveau !*
+15. Le joueur seul dans sa barque, la voile gonflée, l'île à l'horizon. *(pas de texte : une musique de départ de grande aventure)* Puis le titre, la barque touche le sable, on joue.
+
+## Les dessins (`prologue/`)
+Un style à part, sans rapport avec `art/` : 480 × 270, l'image sur 224 lignes et la bande du texte dessous. L'essai, à juger : la planche 4 (`python3 prologue/planche4.py image`, ou `film`).

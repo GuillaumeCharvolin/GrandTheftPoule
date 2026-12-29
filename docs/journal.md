@@ -820,3 +820,8 @@
 - **Déjà vus, dit-il** : le génie, les frères et sœurs qui se déchirent.
 - **L'origine de la poule (pas décidée)** : les poulets sacrés de Rome (elle refuse de picorer, on la jette à l'eau), « pk pas, mais pas le fait quelle rejoigne lile toute seul sinon personne en aurai connaissance ». Son idée : elle « a pris un bain d'or », « un peu comme smaug dans le hobbit et que ça l'es transformé ». Ce n'est « pas une poule classique cest une poule a queue de paon ».
 - **Le nom, décidé** : « Ouai on changera de nom » (« Grand Theft Auto » est une marque que Take-Two défend). Pas maintenant : « Grand Theft Poule » reste le nom de travail ; ne pas le déposer.
+- **Écarté** : la poule qui avale l'or et le rend (« pour moi pas besoin »). Le bain d'or, le banquet du serment, la fonderie : « Rien ne me convaincs ». L'origine de la poule reste ouverte.
+- **La ponte et les âges ne sont pas des contraintes pour l'histoire** : « le jeu actuelle nest pas equilibré » ; 60 œufs par jour, « cest nimp », « dans lideal 3 oeuf par jour » (à régler avec l'économie : une paie de garde est de 14, un lit de 2). Une île d'environ 200 ans : à 3 par jour, 6 000 œufs pondus, mais la poule n'ajoute plus que 0,5 % d'or par an.
+- **La poule s'était endormie** : « Jaime bien », « comme ça les royaumes sont en place » ; « ya quelque anné la poule cest reveillé et le joueur est venu sur l'île en quete de richesse et de gloire » ; ça explique les bâtiments à poule déjà là.
+- **Il aimerait** : « un mecanisme fasse que lor disparait et que la poule reste toujours aussi importante ».
+- **La faiblesse qu'il voit** : « le pouvoir se la poule est juste monétaire » ; « si tu veux juste chiller et faire paysans bah ça sert a rien ». À résoudre (en discussion).

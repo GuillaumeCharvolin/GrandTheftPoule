@@ -65,6 +65,12 @@ class Sol(PC.monts):
     def rangs(s, h=15, l0=20):
         """le champ : de petits pavés en rangs, plus clairs par plages, là où l'on passe"""
         x0, y0, _, _ = s.cadre; j = np.floor((s.Y-y0)/h); l = l0+np.floor(PC.tire(j, 3)*4)*2; i = np.floor((s.X-x0+PC.tire(j)*l)/l); idn = j*900+i; x_, y_ = x0+(i+.5)*l-PC.tire(j)*l, y0+(j+.5)*h; g = np.sin(x_/71+np.sin(y_/47)*1.3)+np.sin(y_/53+x_/139)+PC.tire(idn, 6)*.9-.45; PC.taille(s.o, s.m, idn, s.P, np.where(g > .8, 4, np.where(g < -.95, 2, 3)), 1)
+    def pelouse(s, x0, y0, x1, y1, g=0, coupe=26):
+        """une pelouse dans le pavé, ses coins coupés : un filet de brique, une margelle claire, l'herbe"""
+        import sols as SO
+        X, Y = s.X, s.Y; dx, dy = np.minimum(X-x0, x1-X), np.minimum(Y-y0, y1-Y); E = np.minimum(np.minimum(dx, dy), (dx+dy-coupe)*.707); m = s.m & (E >= 0); L = np.where(dx < dy, Y-y0, X-x0)
+        h = np.array(SO.matiere('herbe'))[..., :3].astype(float); z = m & (E >= 19); s.o[z] = h[Y.astype(int) % 256, X.astype(int) % 256][z]*1.04; z = m & (E >= 19) & ((Y-y0 < 25) | (X-x0 < 23)); s.o[z] *= .82
+        z = m & (E < 8); PC.taille(s.o, z, 33e5+g*1e4+np.floor(L/14), s.B, 4, 1, 1); z = m & (E >= 8) & (E < 18); PC.taille(s.o, z, 34e5+g*1e4+np.floor(L/27), s.C, 5, 1, 1); z = m & (E >= 18) & (E < 19.4); s.o[z] = s.B[0]*.6
     def renard(s, cx, cy, R=150, r=92):
         """la mosaïque : la tête du renard du roi, en éclats de pierre d'or et de lait, dans un disque de brique cerclé de pierre"""
         dx, dy = s.X-cx, (s.Y-cy)/PC.APLATI; q = np.hypot(dx, dy); an = np.arctan2(dy, dx)/(2*math.pi)+.5; m = s.m; d = m & (q < R)
@@ -83,9 +89,12 @@ class Sol(PC.monts):
 def PL_elargi(m, n):
     for _ in range(n): p = np.pad(m, 1); m = p[1:-1, 1:-1] | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
     return m
+PELOUSES = ((-686, -930, -292, -482), (292, -930, 600, -596), (-872, 76, -168, 192), (168, 76, 746, 192))      # derrière l'armurerie et l'aile de la paie, puis de chaque côté de l'allée du sud ; l'allée qui fait le tour et le devant du trésor restent pavés
 def sol_roi(im, m, cx, cy, pays, cadre):
     """la cour du roi : l'allée fait le tour du trésor, d'un perron du château à l'autre ; celle du trésor la croise sur le renard et descend au terrain d'exercice"""
-    s = Sol(im, m, cx, cy, pays, cadre); s.rangs(); s.ourlet(); m0 = s.m; s.m = m0 & (s.Y > cy-330); s.bande(s.X-cx, s.Y-cadre[1], 40); s.m = m0; u, v = np.minimum(s.X-cx+760, cx+672-s.X), cy-s.Y; s.bande(np.minimum(u, v), np.where(u < v, s.Y-cadre[1], s.X-cadre[0]), 40, 9.5e5); s.renard(cx, cy); return s.fin()
+    s = Sol(im, m, cx, cy, pays, cadre); s.rangs(); s.ourlet(); m0 = s.m; s.m = m0 & (s.Y > cy-330); s.bande(s.X-cx, s.Y-cadre[1], 40); s.m = m0; u, v = np.minimum(s.X-cx+760, cx+672-s.X), cy-s.Y; s.bande(np.minimum(u, v), np.where(u < v, s.Y-cadre[1], s.X-cadre[0]), 40, 9.5e5); s.renard(cx, cy)
+    for g, (a, b, c, d) in enumerate(PELOUSES): s.pelouse(cx+a, cy+b, cx+c, cy+d, g)
+    return s.fin()
 def sol_entree(im, m, cx, cy, pays, cadre):
     """le pavé de la cour vient jusqu'à la porte, derrière la tour : le même, sans bord du côté de la cour"""
     s = Sol(im, m, cx, cy, pays, cadre); s.rangs(); x0, y0, x1, y1 = cadre; s.cadre = x0, y0, x1+900, y1+900; s.ourlet(E=np.minimum(np.minimum(s.X-x0, s.Y-y0), (s.X-x0+s.Y-y0-26)*.707)); return s.fin()

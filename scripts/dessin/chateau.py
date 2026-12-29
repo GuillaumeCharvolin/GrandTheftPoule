@@ -43,17 +43,22 @@ def portail(w=36, h=44, cadre=8):
             for m, g in enumerate(q):
                 if g != '.': a[y+i, x-1+m, :3] = {'k': (0, 0, 0), 'f': A_[4][:3], 'c': A_[2][:3]}[g]
     a[cad, 3] = 255; a[(Y >= cadre+r) & (np.abs(X-c) < W/2), 3] = 255; return a.astype(np.uint8)
-def sceau(dore=True):
-    """la tête du renard, en or, sur un écu de pierre : au-dessus de la grande porte"""
-    G = FO.TETE['plaines'].strip('\n').split('\n'); w, h = 33, 36; a = np.zeros((h, w, 4), int); Y, X = np.mgrid[:h, :w]; c = w//2; U = np.abs(X-c); m = Y <= h-1-np.maximum(0, U-1)*.62; e = lambda z: np.pad(z, 1)[:-2, 1:-1] & np.pad(z, 1)[2:, 1:-1] & np.pad(z, 1)[1:-1, :-2] & np.pad(z, 1)[1:-1, 2:] & z
+def sceau(w=27, h=31):
+    """la tête du renard, en or, sur un écu de pierre : au-dessus de la grande porte, entre les deux pans du toit, sans les toucher"""
+    G = FO.TETE['plaines'].strip('\n').split('\n'); a = np.zeros((h, w, 4), int); Y, X = np.mgrid[:h, :w]; c = w//2; U = np.abs(X-c); m = Y <= h-1-np.maximum(0, U-1)*.62; e = lambda z: np.pad(z, 1)[:-2, 1:-1] & np.pad(z, 1)[2:, 1:-1] & np.pad(z, 1)[1:-1, :-2] & np.pad(z, 1)[1:-1, 2:] & z
     C = np.array([q[:3] for q in CREME]); V = np.array([q[:3] for q in T_]); a[m] = (0, 0, 0, 255); m1 = e(m); m2 = e(m1); m3 = e(m2); m4 = e(m3); a[m1, :3] = np.where((X > c)[..., None], C[4], C[2])[m1]; a[m2, :3] = C[3]; a[m3, :3] = 0; a[m4, :3] = np.where((X > c)[..., None], V[2], V[1])[m4]; n = len(G[0]); O = A_
     for j, g in enumerate(G):
         for i in range(1-n, n):
             q = g[n-1-abs(i)]
-            if q != '.': a[7+j, c+i, :3] = {'D': O[3 if i > 0 else 2], 'I': O[1], 'W': (255, 244, 214), 'E': (20, 10, 6), 'N': (20, 10, 6)}[q][:3]
+            if q != '.': a[6+j, c+i, :3] = {'D': O[3 if i > 0 else 2], 'I': O[1], 'W': (255, 244, 214), 'E': (20, 10, 6), 'N': (20, 10, 6)}[q][:3]
     return a.astype(np.uint8)
+def sans_trait(a):
+    """un dessin qui a déjà son contour noir le perd : `rends` en trace un, sinon le trait est double"""
+    a = np.array(a); p = np.pad(a[..., 3] > 0, 1); bord = p[1:-1, 1:-1] & ~(p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]); noir = (a[..., :3].astype(int).sum(2) < 60)
+    if (bord & noir).sum() > .85*bord.sum(): a[bord & noir] = 0
+    return a[:, a[..., 3].any(0)] if (a[..., 3].any(0).argmax() == a[..., 3].any(0)[::-1].argmax()) else a
 def pose_tampon(a, x, z, y, e=1.6):
-    a = np.asarray(a); a = a[a[..., 3].any(1)]; return bandes(a, round(x)-a.shape[1]//2, z, y+max(0, e-1.2), y+e)
+    a = sans_trait(a); a = a[a[..., 3].any(1)]; return bandes(a, round(x)-a.shape[1]//2, z, y+max(0, e-1.2), y+e)
 def cone(x, y, r, z, h, k=.62):
     """le toit pointu d'une tour ronde : il déborde un peu, son bord de tuiles à l'ombre, sa boule d'or et sa hampe"""
     return [tour(x, y, z, z+h, ((z, r+5), (z+h*.3, (r+5)*.66), (z+h, .6)), TUILE, 'ecaille', g=groupe(), k_=k, r=r+5, dt=0), tour(x, y, z-3, z, ((z-3, r+3), (z, r+5)), FONCE, 'uni', g=groupe(), k_=k, dt=0), tour(x, y, z+h-3, z+h+4, ((z+h-3, 1), (z+h-1, 3), (z+h+2, 3), (z+h+4, .8)), OR, 'uni', g=groupe(), k_=.8, dt=1), pave(x-.5, x+.5, y-.5, y+.5, z+h+3, z+h+17, FER, 'uni', g=groupe(), dt=1)]
@@ -80,14 +85,14 @@ def colombage(im, ox, oy, x, y, r, z0, z1, k=.62):
 def vert(a, b, D, h, y, p=1., **k): return usage('roi')(toit)(a, b, D, h, 'plaines', y, p=p, stade=3, **k)[:-1]      # le toit du roi, sa gouttière de fer
 def donjon(y=-235, w=72, D=104, h=286):
     """le donjon : quatre murs de brique, les pierres d'angle et deux cordons crème, une galerie qui avance sur ses corbeaux, quatre échauguettes, un haut toit vert"""
-    a, b = -w, w; L = [mur(a, b, y-D, y, 0, h-28)]+chaine(a, b, y, 0, h-37)+[bandeau(a, b, y, 150), bandeau(a, b, y, h-46, 4)]
+    a, b = -w, w; L = [mur(a, b, y-D, y, 0, h-28)]+chaine(a, b, y, 0, 150)+chaine(a, b, y, 155, h-46)+[pave(a-1.5, b+1.5, y-3, y+2.4, u, u+v, CREME, 'maconne', h=v+1, l=23, g=groupe(), dt=1) for u, v in ((150, 5), (h-46, 4))]
     e = 8; z = h-28; L += [pave(a-e+1.5+i*12.6, a-e+8.5+i*12.6, y-2, y+e-1, z-9, z, CREME, 'uni', g=groupe(), dt=1) for i in range(int((2*w+2*e)/12.6)+1) if a-e+8.5+i*12.6 <= b+e]+[pave(a, b, y, y+.8, z-9, z, NOIR, 'uni', g=groupe(), dt=-1)]
     L += [mur(a-e, b+e, y-D-e, y+e, z, h-6), pave(a-e-1, b+e+1, y-D-e-1, y+e+1, h-6, h, CREME, 'maconne', h=7, l=23, g=groupe(), dt=1), pave(a-e+4, b+e-4, y-D-e+4, y+e-4, h, h+.2, CREME, 'maconne', h=9, l=17, g=1, dt=-1)]
     m = 8; pas = (2*(w+e)-34)/m; L += [pave(a-e+17+pas*i+2.5, a-e+17+pas*i+pas-3.5, yy, yy+5, h, h+11, CREME, 'uni', g=groupe(), dt=1) for i in range(m) for yy in (y-D-e, y+e-4)]
     L += [taille([(0, 1.5, 1, h+4+1.5*(y-14)), (0, -1.5, 1, h+4-1.5*(y-D+14)), (1.9, 0, 1, h+4+1.9*(w-9)), (-1.9, 0, 1, h+4+1.9*(w-9)), (0, 0, -1, -h)], TUILE, 'ecaille', groupe(), dt=lambda X, Y: np.where((X > 0) & (1.9*(w-9-X) < 1.5*(y-14-Y)), 1, 0), graine=6)]
     haut = h+4+1.5*(D/2-14); f = w-9-(haut-h-4)/1.9; q = groupe(); L += [rondin(-f-3, f+3, y-D/2, haut-1, 3.6, OR, 'uni', g=q, dt=0)]+[tour(s*(f+3), y-D/2, haut-3, haut+7, ((haut-3, 2), (haut+1, 4), (haut+4, 3), (haut+7, .8)), OR, 'uni', g=groupe(), k_=.8, dt=1) for s in (-1, 1)]
     for s in (-1, 1):
-        L += pose_tampon(verriere(13, 26, 4), s*42, 178, y)+pose_tampon(verriere(9, 20, 4), s*42, 122, y)
+        L += pose_tampon(verriere(13, 26, 4), s*42, 178, y)+pose_tampon(verriere(9, 20, 4), s*42, 113, y)
         for yy in (y-D-3, y+3): x = s*(w+5); L += [tour(x, yy, h-58, h+16, ((h-58, 3), (h-50, 8), (h-36, 15), (h+16, 15)), SOMBRE, 'briques', h=7, l=13, r=15, g=groupe(), dt=1), tour(x, yy, h-37, h-32, ((h-37, 16), (h-32, 17)), CREME, 'briques', h=6, l=9, r=16, g=groupe(), dt=1)]+cone(x, yy, 14, h+16, 40)
     q = np.array(FO.etendard('plaines', 92)); return L+pose_tampon(q, 0, 142, y, 5)
 def haut_donjon(D=104, h=286): return round(h+4+1.5*(D/2-14))+3
@@ -104,7 +109,7 @@ def porche_(y=-96, w=36, h=70, z=18, D=40):
     """l'avant-corps de la grande porte, en haut de son perron : le pignon, l'écu du renard, deux lanternes"""
     a, b = -w, w; L = [mur(a, b, y-D, y, 0, h+z), pave(a-1.4, b+1.4, y-D, y+2.4, 0, z, CREME, 'maconne', h=9, l=21, g=groupe(), dt=0)]+chaine(a, b, y, z, h+z)
     p = 1.05; s = h+z+p*w; L += [taille([(p, 0, 1, s), (-p, 0, 1, s), (0, 1, 0, y), (0, -1, 0, -y+4), (0, 0, -1, -h-z)], SOMBRE, 'maconne', groupe(), dt=1, h=7, l=19, x0=a), ]+usage('roi')(pignon)(a, b, D+30, h+z, 'plaines', y, p=p, e=6, dx=6, mur=False)+[pave(a, b, y, y+2.6, h+z-3, h+z+1, CREME, 'uni', g=groupe(), dt=1)]
-    return L+pose_tampon(portail(), 0, z, y, 3)+pose_tampon(sceau(), 0, h+z-11, y, 9)
+    return L+pose_tampon(portail(), 0, z, y, 3)+pose_tampon(sceau(), 0, h+z-11, y, 5)
 def perron(y=-96, w=36, z=18, n=4, pas=6.5):
     """les marches du roi, de face, et leurs deux gros blocs, où veille un renard"""
     L = []; q = groupe()

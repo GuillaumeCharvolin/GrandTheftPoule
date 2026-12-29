@@ -135,7 +135,7 @@ def grain(q, X, Y, Z, n, g):
     if t == 'pierre': C = R_.cellules(g+3, X.shape[1], X.shape[0], 9)+R_.cellules(g+4, X.shape[1], X.shape[0], 5)*.5; return np.where(C > .95, 1, np.where(C < -.95, -1, 0)), zero[1]
     if t == 'maconne': d, c = maconnerie(X-(0 if 'y00' in q else q.get('x0', 0)), np.where(haut, Y-q.get('y00', 0), Z), g, q.get('h', 9), q.get('l', 17), q.get('calme', 0)); C = R_.cellules(g+3, X.shape[1], X.shape[0], 8); e = 1.6 if q.get('calme') else 1.05; return d+np.where(C > e, 1, np.where(C < -e, -1, 0)), c
     if t == 'briques':      # des rangs de briques qui tournent autour d'un four
-        a = np.arctan2((Y-q['y'])/q['k'], X-q['x']); return maconnerie(a*q.get('r', 20)+200, Z, g, q.get('h', 4), q.get('l', 8))
+        a = np.arctan2((Y-q['y'])/q['k'], X-q['x']); a = np.where(haut | (a < 0), a, np.clip(a, .33, math.pi-.33)); return maconnerie(a*q.get('r', 20)+200, Z, g, q.get('h', 4), q.get('l', 8))
     if t == 'sillons':      # le dessus d'une meule : des rayons taillés
         a = np.degrees(np.arctan2((Y-q['y'])/q['k'], X-q['x']))-q.get('tourne', 0)+400; R = np.hypot(X-q['x'], (Y-q['y'])/q['k']); C = R_.cellules(g+3, X.shape[1], X.shape[0], 8); return np.where(haut & (np.abs(a % 40-20)*R < 42) & (R > 5), -1, 0)+np.where(C > 1, 1, np.where(C < -1, -1, 0))*(~haut), zero[1]
     if t == 'crepi':      # un enduit à la chaux (R, 28/12 : « la texture beige pas ouf ») : clair et calme, son haut à l'ombre du toit ; quelques traces de truelle, et là où il est tombé, au pied, les briques qu'il cachait

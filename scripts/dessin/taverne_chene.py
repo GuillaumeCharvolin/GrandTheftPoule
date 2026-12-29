@@ -67,7 +67,7 @@ def taverne(palier=3):
     if n > 1: M_ += [q for s in (-1, 1) for q in (poutre_xz(xs+s*8, Hs+7, xs+s*34, Hs+31, 5, 3, 5.6, FONCE),)]+[pave(xs-34, xs+34, 4, 5.8, Hs+33, Hs+38, FONCE, 'bois', g=groupe(), dt=1)]
     M_ += fenetre(xs, Hs+(14 if n > 1 else 10), y=4 if n > 1 else 0, h=14, stade=n, pays=P, torchis=True, forme='ronde')
     # la cuisine, à droite : basse et longue, sa grosse cheminée, ses tonneaux
-    a2, b2, D2, h3 = 62, 190, 72, 46; xc = (a2+b2)/2; M_ += murs(a2, b2, h3, D2, P, n)+FA.usage('metier')(toit)(a2, b2, D2, h3, P, stade=n, p=.95)+[q for x in (xc-34, xc+12) for q in fenetre(x, 14, h=17, stade=n, pays=P, torchis=to, forme='large')]+cheminee(b2-22, -30, h3, h3+66, P, n, w=20)
+    a2, b2, D2, h3 = 62, 190, 72, 46; xc = (a2+b2)/2; M_ += murs(a2, b2, h3, D2, P, n)+FA.usage('metier')(toit)(a2, b2, D2, h3, P, stade=n, p=.95)+[q for x in (xc-34, xc+12) for q in fenetre(x, 14, h=17, stade=n, pays=P, torchis=to, forme='large')]+cheminee(b2-11, -30, h3, h3+66, P, n, w=20)
     for x in (xc-34, xc+12): M_ += jardiniere(x, 14, w=31); pots.append((x, 14, 0, 31))
     M_ += ME.tonneau(b2+15, 0)+ME.tonneau(b2+32, 6)
     maisons, ox, oy = rends(M_, 560, 420, bas=40); im.alpha_composite(maisons, (round(OX-ox), round(OY-oy)))

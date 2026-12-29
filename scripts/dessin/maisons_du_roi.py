@@ -28,9 +28,9 @@ def fenetre_oeuf(w=54, h=68, cadre=9, poule=True, bois=False):
         for q, y_ in ((-9, 1), (9, 1), (0, 4)):      # trois œufs au chaud ; elle, elle est dans la cour : il n'y en a qu'une
             for e, k_ in ((1.25, (34, 12, 4)), (1., (240, 160, 32)), (.5, (255, 236, 170))): m = v & (((X-c-q-(2 if e < 1 else 0))/(5.4*e))**2+((Y-n0-y_+4+(2 if e < 1 else 0))/(6.6*e))**2 < 1); a[m, :3] = k_
     F = rgb(FER)
-    for x in (c-w*.365, c+w*.365):
-        x = round(x); m = v & (X >= x-1) & (X <= x+1); a[m, :3] = np.where((X == x)[..., None], F[2], (10, 12, 18))[m]
-    for y in (cadre+round(h*.24), cadre+round(h*.86)): m = v & (np.abs(Y-y) <= 1); a[m, :3] = np.where((Y == y)[..., None], F[3], (10, 12, 18))[m]
+    y0 = cadre+round(h*.4)      # un plomb d'un bord à l'autre, au-dessus des œufs, et deux montants qui montent de lui jusqu'à l'arc : rien ne flotte, rien ne cache le nid
+    for x in (c-w*.22, c+w*.22): x = round(x); m = v & (X >= x-1) & (X <= x+1) & (Y < y0); a[m, :3] = np.where((X == x)[..., None], F[2], (10, 12, 18))[m]
+    m = v & (np.abs(Y-y0) <= 1); a[m, :3] = np.where((Y == y0)[..., None], F[3], (10, 12, 18))[m]
     return a.astype(np.uint8)
 @functools.lru_cache(None)
 def hublot(w=15, h=20, cadre=4, lueur=True):
@@ -75,7 +75,7 @@ def rampe(x, y, z, l=54, w=17, sol=0):
     return L+[taille([(0, p, 1, z+p*y+2.4), (0, -p, -1, -z-p*y), (1, 0, 0, x+w/2-1), (-1, 0, 0, -x+w/2-1), (0, 1, 0, y+a+3), (0, -1, 0, -y-a)], FONCE, 'uni', groupe(), dt=2) for a in np.arange(7, l-4, 9)]
 def nichoir(x, y, z, w=12, h=26):
     """une niche sur le pan du grand toit : sa façade de bois, son petit œuf éclairé, son pignon vert"""
-    return [pave(x-w, x+w, y-20, y, z-16, z+h, FONCE, 'bois', axe='z', lame=6, g=groupe(), dt=1)]+usage('roi')(pignon)(x-w, x+w, 20, z+h, 'plaines', y, p=1.1, e=3, dx=4, mur=False)+[taille([(1.1, 0, 1, z+h+1.1*(w+x)), (-1.1, 0, 1, z+h+1.1*(w-x)), (0, 1, 0, y), (0, -1, 0, -y+2), (0, 0, -1, -z-h)], FONCE, 'bois', groupe(), axe=(0, 0, 1), lame=6, dt=1)]+pose_tampon(hublot(11, 15, 3), x, z+h-18, y)
+    return [pave(x-w, x+w, y-20, y, z-1, z+h, FONCE, 'bois', axe='z', lame=6, g=groupe(), dt=1)]+usage('roi')(pignon)(x-w, x+w, 20, z+h, 'plaines', y, p=1.1, e=3, dx=4, mur=False)+[taille([(1.1, 0, 1, z+h+1.1*(w+x)), (-1.1, 0, 1, z+h+1.1*(w-x)), (0, 1, 0, y), (0, -1, 0, -y+2), (0, 0, -1, -z-h)], FONCE, 'bois', groupe(), axe=(0, 0, 1), lame=6, dt=1)]+pose_tampon(hublot(11, 15, 3), x, z+h-18, y)
 def crochets(s, p, l, y, n=5, m=CREME):
     """de petits œufs de pierre le long d'un pignon, posés sur son arête"""
     return [oeuf(q*l*(k+.75)/n, y, s-p*l*(k+.75)/n+1, 4.2, 11, m, .9) for q in (-1, 1) for k in range(n)]
@@ -378,11 +378,11 @@ def pont_(x0, x1, y, D, z, n=2):
         for u in np.arange(a, a+la, pas):
             e = u+pas/2-c; zz = zi+k*math.sqrt(max(0, r*r-e*e)); ze = zi+k*math.sqrt(max(0, (r+7)**2-e*e)); an = math.degrees(math.atan2(math.sqrt(max(0, r*r-e*e)), e)); L += [taille([(0, 1, 0, y), (0, -1, 0, D-y), (1, 0, 0, min(u+pas, a+la)+.01), (-1, 0, 0, -u), (0, 0, 1, z), (0, 0, -1, -zz)], SOMBRE, 'maconne', g, dt=1, h=8, l=19, x0=x0), pave(u, min(u+pas, a+la)+.01, y-1, y+2, zz, min(z-6, ze), CREME, 'uni', g=q, dt=1 if int(an//13) % 2 else 0)]
     return L+[pave(x0-1, x1+1, y-D-3, y+4, z-6, z, CREME, 'maconne', h=7, l=25, g=groupe(), dt=1)]
-def galerie_(x0, x1, y, D, z, h=34):
-    """la galerie couverte qui court sur le pont : des pans de bois, des fenêtres allumées, le toit vert du roi"""
-    L = [pave(x0, x1, y-D, y, z, z+h, CREPI, 'uni', g=groupe(), dt=1)]; n = round((x1-x0)/30); pas = (x1-x0)/n; g = groupe()
-    L += [pave(x0, x1, y, y+2, z, z+4, FONCE, 'bois', g=g, dt=1), pave(x0, x1, y, y+2, z+h-5, z+h, FONCE, 'bois', g=g, dt=1)]+[pave(x0+i*pas-2.5, x0+i*pas+2.5, y, y+2.6, z, z+h, FONCE, 'bois', axe='z', g=groupe(), dt=1) for i in range(n+1)]
-    for i in range(n): L += pose_tampon(fenetre_bois(), x0+(i+.5)*pas, z+8, y, 2)
+def galerie_(x0, x1, y, D, z, h=34, vu=None):
+    """la galerie couverte qui court sur le pont : des pans de bois, des fenêtres allumées, le toit vert du roi ; vu : ce qu'on en voit, entre ses deux voisins (les fenêtres s'y partagent, aucune n'est coupée)"""
+    L = [pave(x0, x1, y-D, y, z, z+h, CREPI, 'uni', g=groupe(), dt=1)]; u0, u1 = vu or (x0, x1); n = round((u1-u0)/30); pas = (u1-u0)/n; g = groupe()
+    L += [pave(x0, x1, y, y+2, z, z+4, FONCE, 'bois', g=g, dt=1), pave(x0, x1, y, y+2, z+h-5, z+h, FONCE, 'bois', g=g, dt=1)]+[pave(u0+i*pas-2.5, u0+i*pas+2.5, y, y+2.6, z, z+h, FONCE, 'bois', axe='z', g=groupe(), dt=1) for i in range(n+1)]
+    for i in range(n): L += pose_tampon(fenetre_bois(), u0+(i+.5)*pas, z+8, y, 2)
     return L+vert(x0-4, x1+4, D, z+h, y, .9)
 @functools.lru_cache(None)
 def fenetre_bois(w=13, h=17):
@@ -390,12 +390,12 @@ def fenetre_bois(w=13, h=17):
     W, H = w+4, h+4; a = np.zeros((H, W, 4), np.uint8); a[..., 3] = 255; Y, X = np.mgrid[:H, :W]; F_ = rgb(FONCE); a[..., :3] = F_[3]; a[1:, :1, :3] = F_[1]; a[-1, :, :3] = F_[1]; a[1:-1, 1:-1, :3] = 0; G = rgb(gam('b8520c e88a1c ffc04c ffe690 fffad8')); m = (X > 1) & (X < W-2) & (Y > 1) & (Y < H-2); q = np.hypot((X-W/2+.5)/(w*.55), (Y-H*.6)/(h*.6)); a[m, :3] = G[np.clip(4-np.floor(q*3.4).astype(int), 0, 4)][m]; b = m & ((X == W//2) | (Y == H//2)); a[b, :3] = F_[0]; return a
 def armurerie(x, y, q=-1):
     """l'armurerie du roi : une énorme tour ronde, son porche où les armes attendent, l'écu et les épées géantes, une couronne de créneaux et un haut toit vert ; (x, y) : son milieu"""
-    R, h, k = 84, 218, .62; c = dict(k_=k); L = [tour(x, y, 0, 30, ((0, R+12), (30, R+2)), CREME, 'briques', h=15, l=23, r=R+3, g=groupe(), dt=0, **c), tour(x, y, 30, h, ((30, R), (h, R)), SOMBRE, 'briques', h=8, l=21, r=R, g=groupe(), dt=1, **c)]
+    R, h, k = 84, 218, .62; c = dict(k_=k); L = [tour(x, y, 0, 30, ((0, R+2), (30, R+2)), CREME, 'briques', h=15, l=23, r=R+3, g=groupe(), dt=0, **c), tour(x, y, 30, h, ((30, R), (h, R)), SOMBRE, 'briques', h=8, l=21, r=R, g=groupe(), dt=1, **c)]
     L += [tour(x, y, h-30, h-12, ((h-30, R+.5), (h-12, R+11)), CREME, 'briques', h=18, l=11, r=R, g=groupe(), dt=0, **c), tour(x, y, h-12, h, ((h-12, R+11), (h, R+11)), CREME, 'briques', h=13, l=21, r=R+8, g=groupe(), dt=1, **c)]; n = 24
     for i in range(n): t = math.radians(i*360/n+7.5); u, v = x+(R+7)*math.cos(t), y+k*(R+7)*math.sin(t); L += [pave(u-6.4, u+6.4, v-3.4, v+3.4, h, h+14, CREME, 'uni', g=groupe(), dt=1)]
     r2 = 60; L += [tour(x, y, h, h+44, ((h, r2), (h+44, r2)), CREPI, 'uni', g=groupe(), dt=0, **c)]+cone(x, y, r2, h+44, 124)
-    yp = y+k*R+16; w = 74; hp = 136; L += [mur(x-w, x+w, y, yp, 0, hp), pave(x-w-3, x+w+3, y, yp+3, 0, 12, CREME, 'maconne', h=12, l=27, g=groupe(), dt=0)]+[pave(x+s*w-6, x+s*w+6, yp-8, yp+5, 0, hp, CREME, 'maconne', h=11, l=30, g=groupe(), dt=1) for s in (-1, 1)]
-    L += [pave(x-w-8, x+w+8, y, yp+8, hp, hp+8, CREME, 'maconne', h=9, l=25, g=groupe(), dt=1)]+[pave(x-w-4+i*19.4, x-w+8+i*19.4, yp+1, yp+8, hp+8, hp+20, CREME, 'uni', g=groupe(), dt=1) for i in range(8)]+pose_tampon(alcove(112, 108, 13, 'armes'), x, 0, yp, 6)
+    yp = y+k*R+16; w = 80; hp = 136; L += [mur(x-w, x+w, y, yp, 0, hp), pave(x-w-3, x+w+3, y, yp+3, 0, 12, CREME, 'maconne', h=12, l=27, g=groupe(), dt=0)]+[pave(x+s*w-6, x+s*w+6, yp-8, yp+5, 0, hp, CREME, 'maconne', h=11, l=30, g=groupe(), dt=1) for s in (-1, 1)]
+    L += [pave(x-w-8, x+w+8, y, yp+8, hp, hp+8, CREME, 'maconne', h=9, l=25, g=groupe(), dt=1)]+[pave(x-w-4+i*(2*w-4)/7, x-w+8+i*(2*w-4)/7, yp+1, yp+8, hp+8, hp+20, CREME, 'uni', g=groupe(), dt=1) for i in range(8)]+pose_tampon(alcove(112, 108, 13, 'armes'), x, 0, yp, 6)
     def peint(im, ox, oy):
         colombage(im, ox, oy, x, y, r2, h+4, h+44)
         for t in (-34, 0, 34): sur_rond(im, ox, oy, x+r2*math.sin(math.radians(t)), y, r2*math.cos(math.radians(t)), h+15, Image.fromarray(fenetre_bois(13, 17)))
@@ -533,7 +533,7 @@ def tresor(palier=3, poule=True, plein=.62):
         L += [taille([(0, 1, .2, 11+.2*z), (0, -1, 0, 0), (1, 0, 0, q*x+7), (-1, 0, 0, -q*x+7), (0, 0, 1, z-22), (0, 0, -1, 0)], CREME, 'maconne', groupe(), dt=1, h=11, l=30) for x in (xa-wa/2-17, xa+wa/2+17)]
         L += tour_forte(q*Lb, -r*.4, r, B['H'][0], oe)+(tour_forte(q*(Lb-6), -D+12, r-6, B['H'][1], oe) if palier == 3 else [])
         if palier == 3 and q < 0:      # à gauche, l'armurerie, et le pont couvert qui la relie au trésor (R, 29/12)
-            A_, peint3 = armurerie(-500, -96); L += A_+pont_(-428, -Lb-r+6, -74, 44, 92)+galerie_(-420, -Lb+2, -80, 32, 92)
+            A_, peint3 = armurerie(-500, -96); L += A_+pont_(-428, -Lb-r+6, -74, 44, 92)+galerie_(-420, -Lb+2, -80, 32, 92, vu=(-412, -Lb-r))
         if palier == 3 and q > 0:
             Lw, zw, ya, Da = B['aile']; L += aile(q, Lb-10, Lw, zw, -ya, Da); xw = (Lb+r+Lw-28)/2; L += pose_tampon(alcove(112, 112, 13, 'armes' if q < 0 else 'paie'), q*xw, 0, -ya+fz(0)+7, 6)
             L += ronde(q*Lw, -ya-6, 34, 218, 90)

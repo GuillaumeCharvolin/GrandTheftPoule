@@ -1,4 +1,4 @@
-"""La place forte des plaines, autour du château (`chateau.py`) : la caserne et sa tour-prison, l'écurie, le terrain d'exercice, le jardin de buis, le potager, et les trois sols dessinés (la cour d'honneur, la cour du roi et son renard de mosaïque, le sable d'exercice).
+"""La place forte des plaines, autour du château (`chateau.py`) : le terrain d'exercice, le jardin de buis, le potager (le trésor, le cachot, le dortoir ont leur script), et les trois sols dessinés (la cour d'honneur, la cour du roi et son renard de mosaïque, le sable d'exercice).
 R : « Faut faire une vraie cours du Roi », « avec des postes de garde en hauteux et un escalier pour monter ». Chaque pièce rend (image, x du milieu, y du pied) ; `plan.COEURS` dit où elle est. python3 cour_du_roi.py <png> [pièce …]"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
@@ -10,68 +10,6 @@ from facades import pave, tour, taille, buche, rondin, groupe, murs, usage, toit
 from dehors import vide, rgb, autour, mets, grille, rect, ell, colle, lettres, sol, fini, gam
 from chateau import CREME, SOMBRE, TUILE, mur, chaine, bandeau, pose_tampon, verriere, petite, souche, vert, lucarne, ronde, colombage, baie
 N = (0, 0, 0, 255); BUIS = gam('0c2c14 154a20 226e2e 3c9640 6cc458'); PAILLE = gam('6a4414 9c6c20 cc9634 ecc458 fce890'); ROUGE = PAYS['montagnes']['tissu']
-# ─── la caserne ───
-@functools.lru_cache(None)
-def barreaux(w=13, h=13):
-    """la fenêtre du cachot : un cadre de pierre, le noir, trois barreaux de fer"""
-    a = np.zeros((h+8, w+8, 4), int); Y, X = np.mgrid[:h+8, :w+8]; C = rgb(CREME); a[..., 3] = 255; a[..., :3] = C[3]; a[Y == 0, :3] = C[4]; a[X < 3, :3] = C[2]; a[Y > h+5, :3] = C[2]; a[(Y == 0) | (Y == h+7) | (X == 0) | (X == w+7)] = N; a[1, 1:-1, :3] = C[4]
-    m = (X >= 4) & (X < w+4) & (Y >= 4) & (Y < h+4); a[autour(m) & ~m] = N; a[m, :3] = (16, 14, 22); a[m & (Y > h), :3] = (34, 28, 34); F_ = rgb(FER)
-    for x in (6, 10, 14): b = m & (X >= x-1) & (X <= x+1); a[b, :3] = 0; a[m & (X == x), :3] = F_[3]; a[m & (X == x) & (Y % 5 == 0), :3] = F_[4]
-    return a.astype(np.uint8)
-@functools.lru_cache(None)
-def caserne():
-    """la caserne : le corps de garde, son étage où dorment les gardes, et la tour du cachot, basse et large, sans toit, où l'on n'entre que par une petite porte"""
-    a, b, D = -72, 168, 56; L = [mur(a, b, -D, 0, 0, 46), pave(a-1.4, b+1.4, -D, 2.4, 0, 9, CREME, 'maconne', h=9, l=21, g=groupe(), dt=0)]+chaine(a, b, 0, 9, 46)
-    L += [pave(x-3, x+3, 0, 6, 40, 46, FONCE, 'bois', axe='z', g=groupe(), dt=1) for x in np.linspace(a+8, b-8, 9)]+murs(a-3, b+3, 38, D+6, 'plaines', 3, y=6, z=46, poteaux=(-12, 48, 108))+[pave(a-3, b+3, 6, 9, 46, 50, FONCE, g=groupe(), dt=1)]
-    for x in (-42, 18, 78, 138): L += fenetre(x, 60, 6, stade=3, T=PAYS['plaines']['tissu'], torchis=True)
-    L += vert(a-3, b+3, D+6, 84, 6, .95)+sum((lucarne(x, 92, -4) for x in (18, 78)), [])+souche(140, -40, 100, 146)
-    PORTES.append((30, -36, 66, 2, True)); L += pose_tampon(CH.portail(30, 34, 6), 48, 0, 0, 3)
-    for x in (-52, -30, 98, 120): L += pose_tampon(verriere(9, 20, 4), x, 14, 0)
-    x, y, r, h = -112, -24, 46, 74; L += [tour(x, y, 0, 11, ((0, r+4), (11, r+3)), CREME, 'briques', h=11, l=19, r=r+3, g=groupe(), dt=0), tour(x, y, 11, h, ((11, r), (h, r)), SOMBRE, 'briques', h=7, l=19, r=r, g=groupe(), dt=1), tour(x, y, h-10, h-4, ((h-10, r+.5), (h-4, r+4)), CREME, 'briques', h=6, l=12, r=r, g=groupe(), dt=1), tour(x, y, h-4, h+6, ((h-4, r+4), (h+6, r+4)), SOMBRE, 'briques', h=7, l=17, r=r+4, g=groupe(), dt=1), tour(x, y, h+6, h+9, ((h+6, r+5), (h+9, r+5)), CREME, 'briques', h=9, l=19, r=r+5, g=(q := groupe()), dt=1), tour(x, y, h+9, h+9.2, ((h+9, r-3), (h+9.2, r-3)), CREME, 'maconne', h=9, l=15, g=1, dt=-1)]
-    for k in range(12): t = math.radians(k*30+15); u, v = x+(r+.5)*math.cos(t), y+.62*(r+.5)*math.sin(t); L += [pave(u-6.5, u+6.5, v-3.4, v+3.4, h+9, h+19, CREME, 'uni', g=groupe(), dt=1)]
-    def peint(im, ox, oy):
-        for g in (-35, 16):
-            s = .62*(r*r-g*g)**.5; q = Image.fromarray(barreaux()); im.alpha_composite(q, (round(ox+x+g)-q.width//2, round(oy+y+s-32)-q.height))
-        q = FO.petite_porte(BR.muraille('plaines')); g = -13; s = .62*(r*r-g*g)**.5; im.alpha_composite(q, (round(ox+x+g)-q.width//2, round(oy+y+s)-q.height+1))
-        FC.CM.accroche(im, ox+48, oy-38, 'epee')
-    return rends(L, 420, 260, bas=40, peint=[peint])
-# ─── l'écurie ───
-@functools.lru_cache(None)
-def stalle(w=34, h=38):
-    """un box : l'ombre et la paille dedans, la porte basse en planches, sa traverse et ses pentures ; ouvert au-dessus, un licol pendu"""
-    W, H = w+8, h+4; a = np.zeros((H, W, 4), int); Y, X = np.mgrid[:H, :W]; F, C, Fe = rgb(FONCE), rgb(CHENE), rgb(FER); a[..., 3] = 255; a[..., :3] = F[2]; a[(X == 1) | (X == W-4), :3] = F[1]; a[(X == 2) | (X == W-2), :3] = F[3]; a[(Y == 1), :3] = F[4]; a[(Y == 2) | (Y == 3), :3] = F[3]; a[(X == 0) | (X == W-1) | (Y == 0)] = N
-    m = (X >= 4) & (X < W-4) & (Y >= 4); a[(X == 3) | (X == W-4)] = N; a[(Y == 4) & (X > 3) & (X < W-4)] = N; bas = H-20; a[m, :3] = (24, 18, 20); a[m & (Y > 12), :3] = (38, 28, 26)
-    p = rgb(PAILLE); r = random.Random(5); foin = m & (Y > bas-7-(np.sin(X*.5)*1.6)); a[foin, :3] = p[1]
-    for _ in range(26):
-        x, y, d = r.randint(5, W-8), r.randint(bas-7, bas-1), r.choice((-1, 0, 1))
-        for i in range(4):
-            if 4 <= x+i < W-4 and foin[y+(d*i)//2, x+i]: a[y+(d*i)//2, x+i, :3] = p[2+(i > 1)]
-    d = m & (Y >= bas); a[d, :3] = C[2]; a[d & ((X-4) % 7 == 0), :3] = C[0]; a[d & ((X-4) % 7 == 6), :3] = C[3]; a[d & ((X*7+Y*3) % 29 == 0), :3] = C[1]; a[m & (np.abs(Y-bas) < 1)] = N
-    for y in (bas+4, H-5): t = m & (np.abs(Y-y) <= 2); a[t & (np.abs(Y-y) == 2)] = N; a[t & (Y == y-1), :3] = C[4]; a[t & (Y == y), :3] = C[3]; a[t & (Y == y+1), :3] = C[2]
-    for y in (bas+4, H-5): t = (np.abs(Y-y) <= 1) & (X >= 4) & (X < 13); a[t, :3] = Fe[2]; a[t & (Y == y-1), :3] = Fe[3]; a[t & (X % 4 == 2) & (Y == y), :3] = Fe[4]; a[(np.abs(Y-y) <= 2) & (X == 13)] = N
-    a[bas+8:bas+11, W-11:W-7] = N; a[bas+9, W-10:W-8, :3] = Fe[4]
-    return a.astype(np.uint8)
-@functools.lru_cache(None)
-def ecurie():
-    """l'écurie du roi : quatre box, le fenil au-dessus, sa trappe et sa potence, un abreuvoir de pierre"""
-    a, b, D = -112, 112, 60; L = [mur(a, b, -D, 0, 0, 46), pave(a-1.4, b+1.4, -D, 2.4, 0, 6, CREME, 'maconne', h=6, l=21, g=groupe(), dt=0)]+chaine(a, b, 0, 6, 46)+[pave(a-1, b+1, 0, 2, 41, 47, FONCE, g=groupe(), dt=1)]
-    for x in (-78, -29, 29, 78): L += pose_tampon(stalle(), x, 0, 0, 2.4)
-    L += vert(a, b, D, 46, 0, 1.)
-    w = 24; L += murs(-w, w, 34, 40, 'plaines', 1, y=3, z=46, socle=0, poteaux=())+usage('roi')(pignon)(-w, w, 44, 80, 'plaines', 3, p=.95, stade=1)+FC.trappe(0, 50, 3)+[pave(-1.6, 1.6, 3, 21, 86, 90, FONCE, g=groupe(), dt=1)]
-    def corde(im, ox, oy):
-        d = im.load(); x = ox; y = oy+20-87
-        for j in range(16): d[x-1, y+j] = d[x+1, y+j] = N; d[x, y+j] = FC.CORDE[2+(j % 3 == 0)]
-        for j, l in enumerate(('.kkk.', 'kgfgk', 'k.k.k', '..kfk', 'kfkfk', '.kkk.')):
-            for i, q in enumerate(l):
-                if q != '.': d[x-2+i, y+16+j] = N if q == 'k' else FER['efg'.index(q)+2 if q != 'g' else 4]
-    return rends(L, 320, 220, bas=40, peint=[corde])
-@functools.lru_cache(None)
-def abreuvoir():
-    """l'auge de pierre et son eau"""
-    C = CREME; i, ox, oy = rends([pave(-27, 27, -15, 0, 0, 12, C, 'maconne', h=12, l=19, g=groupe(), dt=0), pave(-29, 29, -17, 2, 12, 15, C, 'uni', g=(q := groupe()), dt=1), pave(-24, 24, -12, -3, 15, 15.2, FC.EAU, 'uni', g=groupe(), dt=0)], 100, 60); im = i.copy(); d = im.load(); E = FC.EAU
-    for x0, y, l in ((-19, -8, 9), (-2, -10, 12), (6, -5, 11), (-13, -5, 6)):
-        for x in range(l): d[ox+x0+x, oy-15+y+2] = E[4 if 1 < x < l-3 else 3]
-    return im, ox, oy
 # ─── le terrain d'exercice ───
 def paille_(a, m, g=1):
     """de la paille serrée : des brins couchés, le jour à droite"""
@@ -224,7 +162,7 @@ def banc():
     """un banc de pierre : une dalle sur deux pieds"""
     return rends([pave(s*15-4, s*15+4, -10, -1, 0, 9, CREME, 'uni', g=groupe(), dt=0) for s in (-1, 1)]+[pave(-24, 24, -12, 1, 9, 13, CREME, 'maconne', h=13, l=24, g=groupe(), dt=1)], 80, 50)
 @functools.lru_cache(None)
-def carre(g, w=76, h=54):
+def carre(g, w=54, h=36):
     """un carré de potager, bordé de planches basses"""
     import bourg as BG
     i = BG.potager(g, w, h); a = vide(i.width+40, i.height+40); cx, y0 = a.shape[1]//2, i.height+26; Y, X = grille(a); x0, x1, y1 = cx-i.width//2, cx+i.width//2, y0-i.height-4; B = DH.BOIS
@@ -248,7 +186,7 @@ def epouvantail():
     import moisson as MS; im = Image.new('RGBA', (120, 120)); MS.epouvantail(im, 60, 96); return im, 60, 96      # celui des champs
 def fond(): im, ox, oy = CH.chateau('fond'); return im, ox, oy-90      # son pied : le bas du perron, pour que l'on marche devant
 def ailes(): return CH.chateau('ailes')
-PIECES = dict(caserne=caserne, ecurie=ecurie, abreuvoir=abreuvoir, mannequin=mannequin, mannequin2=lambda: mannequin(1), cible=cible, ratelier=ratelier, haie=lambda: haie(84, 44), haie2=lambda: haie(82, 176), haie3=lambda: haie(82, 118), taverne=lambda: __import__('maisons_du_roi').prete('taverne-chene'), tresor=lambda: __import__('maisons_du_roi').prete('tresor'), cachot=lambda: __import__('maisons_du_roi').prete('cachot'), dortoir=lambda: __import__('maisons_du_roi').prete('dortoir'), renard=renard_buis, banc=banc, chateau=fond, ailes=ailes, fruitier=fruitier, chene=lambda: chene_('1a'), chene2=lambda: chene_('1d'), chene3=lambda: chene_('1e'), buisson=buisson, tonneau=tonneau, puits=lambda: DH.puits(2, 'plaines'), epouvantail=epouvantail, **{f'carre{g}': functools.partial(carre, g) for g in (1, 2, 3, 4)})
+PIECES = dict(mannequin=mannequin, mannequin2=lambda: mannequin(1), cible=cible, ratelier=ratelier, haie=lambda: haie(84, 44), haie2=lambda: haie(82, 176), haie3=lambda: haie(82, 118), taverne=lambda: __import__('maisons_du_roi').prete('taverne-chene'), tresor=lambda: __import__('maisons_du_roi').prete('tresor'), cachot=lambda: __import__('maisons_du_roi').prete('cachot'), dortoir=lambda: __import__('maisons_du_roi').prete('dortoir'), renard=renard_buis, banc=banc, chateau=fond, ailes=ailes, fruitier=fruitier, chene=lambda: chene_('1a'), chene2=lambda: chene_('1d'), chene3=lambda: chene_('1e'), buisson=buisson, tonneau=tonneau, puits=lambda: DH.puits(2, 'plaines'), epouvantail=epouvantail, **{f'carre{g}': functools.partial(carre, g) for g in (1, 2, 3, 4)})
 if __name__ == '__main__':
     I = [(PIECES[n]()[0], n) for n in (sys.argv[2:] or [n for n in PIECES if n not in ('chateau', 'ailes')])]; I = [i.crop(i.getbbox()) for i, _ in I]; o = Image.new('RGBA', (sum(i.width+14 for i in I)+14, max(i.height for i in I)+24), (70, 130, 52, 255)); x = 14
     for i in I: o.alpha_composite(i, (x, o.height-12-i.height)); x += i.width+14

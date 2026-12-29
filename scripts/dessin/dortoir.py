@@ -84,7 +84,7 @@ def dortoir(palier=3):
     for s in (-1, 1):
         a, b = sorted((s*31, s*X1)); L += pose_tampon(salle(48, 44, 7, 'tonneaux' if s > 0 else 'etagere', bois), (a+b)/2, 2, yb+3, 3)
         for i in range(n):
-            z = hb+i*he; L += etage(a, b, yb, D, z, he, [(5, '.'), (20, 'f'), (20, 'f'), (20, 'f'), (11, '.')][::s], haut=-4)+balcon(a, b, yb+2, z+2, 11, palier == 3)+[pave(u-2.4, u+2.4, yb+9, yb+13, z+2, z+he, FONCE, 'bois', axe='z', g=groupe(), dt=1) for u in (s*51.2, s*71.4)]
+            z = hb+i*he; L += etage(a, b, yb, D, z, he, [(5, '.'), (20, 'f'), (20, 'f'), (20, 'f'), (11, '.')][::s], haut=-4)+balcon(a, b, yb+2, z+2, 11, palier == 3)+[pave(u-2.4, u+2.4, yb+9, yb+13, z+2, z+he, FONCE, 'bois', axe='z', g=groupe(), dt=1) for u in (s*56.8, s*77.)]      # les poteaux tombent entre deux fenêtres
     L += vert(-X1-2, X1+2, D+16, zt, yb+11, .95)
     # les deux ailes, leur pignon vers nous
     for s in (-1, 1):

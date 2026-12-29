@@ -123,9 +123,10 @@ def chatelet(palier, y0, y1):
     """la salle de garde, devant : une porte bardée, deux meurtrières allumées, les deux clés"""
     m, hg = {2: (56, 86), 3: (66, 94)}[palier]; w, h, c_ = {2: (48, 56, 9), 3: (54, 64, 10)}[palier]; L = [mur(-m, m, y0, y1, 0, hg), pave(-m-3, m+3, y0, y1+4, 0, 13, CREME, 'maconne', h=12, l=27, g=groupe(), dt=0)]+[pave(s*m-7, s*m+7, y1-8, y1+6, 0, hg, CREME, 'maconne', h=11, l=30, g=groupe(), dt=1) for s in (-1, 1)]
     if palier == 3: n = int((2*m-16)/15); L += [pave(-m+10+i*15, -m+18+i*15, y1, y1+8, hg-12, hg, CREME, 'uni', g=groupe(), dt=1) for i in range(n)]
-    L += [pave(-m-8, m+8, y0-4, y1+9, hg, hg+8, CREME, 'maconne', h=9, l=27, g=groupe(), dt=1)]; n = round((2*m+16)/20); p = (2*m+16)/n; L += [pave(-m-8+i*p+3, -m-8+(i+1)*p-3, y1+2, y1+9, hg+8, hg+20, CREME, 'uni', g=groupe(), dt=1) for i in range(n)]
+    L += [pave(-m-8, m+8, y0-4, y1+9, hg, hg+8, CREME, 'maconne', h=9, l=27, g=groupe(), dt=1)]; c0 = 31; n = round((m+8-c0)/20); p = (m+8-c0)/n; L += [pave(*sorted((s*(c0+i*p+3+2), s*(c0+(i+1)*p-3+2))), y1+2, y1+9, hg+8, hg+20, CREME, 'uni', g=groupe(), dt=1) for i in range(n) for s in (-1, 1)]
+    L += [pave(-c0+3, c0-3, y1-4, y1+8, hg+8, hg+31, CREME, 'maconne', h=9, l=23, g=groupe(), dt=1), pave(-c0, c0, y1-6, y1+10, hg+31, hg+35, CREME, 'uni', g=groupe(), dt=1)]      # le fronton qui porte les deux clés : aucun créneau n'est coupé par le médaillon
     L += [pave(-w/2-8, w/2+8, y1, y1+12-4*k, 0, 4+4*k, CREME, 'maconne', h=99, l=24, g=groupe(), dt=1) for k in range(2)]+pose_tampon(grand_portail(w, h, c_, palier), 0, 8, y1+4, 4)+[q for s in (-1, 1) for q in pose_tampon(verriere(8, 30, 4), s*(m-13), 34, y1, 3)]
-    L += [pave(-15, 15, y0+12, y0+30, hg+8, hg+10, FONCE, 'bois', g=groupe(), dt=1), pave(-12, 12, y0+14, y0+28, hg+10, hg+11, CHENE, 'bois', lame=5, g=groupe(), dt=1)]      # la trappe du toit
+    xt = -(m+30)/2; L += [pave(xt-12, xt+12, y0+8, y0+24, hg+8, hg+10, FONCE, 'bois', g=groupe(), dt=1), pave(xt-9, xt+9, y0+10, y0+22, hg+10, hg+11, CHENE, 'bois', lame=5, g=groupe(), dt=1)]      # la trappe du toit
     def peint(im, ox, oy): e = Image.fromarray(cles(19 if palier == 3 else 17)); im.alpha_composite(e, (round(ox-e.width/2), round(oy+y1+10-(hg+1)-e.height/2)))
     return L, peint
 def grue(palier, R, e):

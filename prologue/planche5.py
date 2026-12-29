@@ -1,4 +1,4 @@
-"""Le prologue, planche 5 : la grande course. Le dernier gagnait un sac de blé, par moquerie ; elle avait faim, elle vint à dos d'âne. Elle gagna.
+"""Le prologue, planche 5 : la grande course. Le dernier gagnait un sac de blé, par moquerie ; elle avait faim, elle vint à dos d'âne, et gagna.
 Composée comme l'épée (planche 4) : un astre immense, une silhouette seule, la foule vue de dos. L'âne est digne : c'est une statue équestre.
 python3 prologue/planche5.py image|film"""
 import functools, math, random, os, sys
@@ -149,5 +149,5 @@ def image(t):
     for a in ((88, 206, 38, 100, 1, 0), (394, 206, 40, 108, -1, 0), (34, 214, 58, 176, 1, 1), (450, 214, 60, 186, -1, 1)): tente(im, t, *a)
     heroine(im, t); paille(im, t); foule(im, t)
     out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("La deuxième, la coupe d'une course dont le dernier, par moquerie, recevait un sac de blé.", "Leur aïeule avait faim. Elle s'y présenta à dos d'âne. Elle gagna.")
+TEXTE = ("La deuxième, la coupe d'une course dont le dernier, par moquerie, recevait un sac de blé.", "Leur aïeule avait faim. Elle s'y présenta à dos d'âne, et gagna.")
 if __name__ == '__main__': P.sortir('planche5', image, TEXTE)

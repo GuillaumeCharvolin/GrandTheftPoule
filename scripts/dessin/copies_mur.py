@@ -248,7 +248,35 @@ kgggffk.kfk.kgggffk
 ........kfk........
 .....kkkkfkkkk.....
 ....kggggffffek....
-....kkkkkkkkkkk...."""), 'epee': (dict(a='4a566a', b='8492a6', c='c4d0dc', d='f4f8fc', e='9c5c10', f='e0a838', g='ffe48c', h='5c3014', i='8a4c20'), """
+....kkkkkkkkkkk...."""), 'oeuf': (dict(a='9c5c10', b='e09a18', c='ffd850', d='fff6c0'), """
+....kkkk....
+...kbcck....
+..kbccddk...
+.kbbccddck..
+.kbbcccdck..
+kabbbcccccbk
+kabbbbccccbk
+kaabbbbccbbk
+kaabbbbbbbbk
+kaaabbbbbbbk
+.kaaabbbbbk.
+.kkaaaaabkk.
+...kkkkkk..."""), 'coffre': (dict(a='5a2c10', b='8a4c20', c='b0682c', d='4a566a', e='8492a6', f='d4dee8', g='e0a838', h='ffe48c'), """
+...kkkkkkkkkkkkk...
+..kfcccccccccccfk..
+.kffcccccccccccffk.
+.kefbbbbbbbbbbbfek.
+.kefcccccccccccfek.
+.kefbbbbbbbbbbbfek.
+.kkkkkkkkkkkkkkkkk.
+.kffeeekkkkkeeeffk.
+.kkkkkkkhhgkkkkkkk.
+.kdebbbkhkgkbbbedk.
+.kdeccckgggkcccedk.
+.kdebbbkkkkkbbbedk.
+.kdeaaaaaaaaaaaedk.
+.kddddddddddddddek.
+.kkkkkkkkkkkkkkkkk."""), 'epee': (dict(a='4a566a', b='8492a6', c='c4d0dc', d='f4f8fc', e='9c5c10', f='e0a838', g='ffe48c', h='5c3014', i='8a4c20'), """
 .....k.....
 ....kck....
 ....kdck...

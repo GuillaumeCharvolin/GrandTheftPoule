@@ -224,6 +224,10 @@ Toujours commencer par la colonne de gauche.
 - **Deux allées qui se prolongent ont la même largeur et les mêmes bordures**, au pixel près.
 - Un tampon peint (`pose_tampon`) perd son propre trait noir (`sans_trait`) : le moteur en pose déjà un.
 - Rien ne flotte : une cabane, un encorbellement montrent les jambes qui les portent, posées sur quelque chose.
+- **Avant de peindre une pièce, chercher la sienne dans la réserve** (revue 20 : « ne pas réutiliser des choses qui existe déjà », « ce que je te reproche souvent »). Porte, herse, escalier, merlon, buisson, herbe, banc, coffre, comptoir, pancarte, lanterne existent : on les pose, on ne les redessine pas. Une grande maison de la place forte se rend avec `rempart.rends` : sa brique et sa pierre sont celles de la muraille, au pixel près.
+- **Peu d'or** : les poignées, les bannières, la poule et ses œufs. Un ornement en forme d'œuf est ocre, mat, moucheté. Un tas d'or ne dit pas « trésor » : des coffres derrière des barreaux, un coffre par case.
+- **Pas d'alcôve creusée avec des objets exposés**, pas d'écu sur deux épées géantes : une porte et sa pancarte, ou un comptoir à fleur de mur.
+- Un socle, un fronton, un panneau de pierre nus « manquent de texture » ; une rambarde garde la même épaisseur partout ; un objet qu'on ne reconnaît pas s'enlève ; devant une table, la place de s'asseoir et de passer ; ce qui est au milieu tombe au pixel au milieu.
 - **v0.4 = première couche de graphismes : pas d'animation nouvelle.**
 - **Lire les réponses de la revue en ligne avant de la remplacer** (`db_list`, collection `avis`) : il en laisse sans le dire.
 

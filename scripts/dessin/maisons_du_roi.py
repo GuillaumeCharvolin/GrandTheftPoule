@@ -521,6 +521,7 @@ def tresor1(poule=True, plein=.62):
 @functools.lru_cache(None)
 def tresor(palier=3, poule=True, plein=.62):
     """le trésor : une énorme chambre forte, l'or derrière ses grilles, deux ailes et leurs alcôves (les armes, la paie) ; sur son toit, la maison de la poule et sa petite cour à l'air libre (R, 29/12)"""
+    if palier == 3: import tresor as TR; return TR.tresor3(poule)      # refait après la revue 20
     if palier < 3: return {1: tresor1, 2: tresor2}[palier](poule, plein)
     B = GROS[palier]; Lb, z, D, r = (B[k] for k in ('L', 'z', 'D', 'r')); w, h, c_ = B['porte']; wa, ha = B['arche']; m = w/2+c_+7; L = fort_(Lb, z, D, m); fz = lambda e: round(.1*(z-e))+1; oe = OR if palier == 3 else CREME; zp = 26 if palier == 3 else 8
     av = 22; hp = zp-8+h+c_+10; L += [mur(-m, m, -4, av, 0, hp), pave(-m-3, m+3, -4, av+4, 0, zp+2, CREME, 'maconne', h=11, l=25, g=groupe(), dt=0), pave(-m-4, m+4, -4, av+5, hp, hp+8, CREME, 'maconne', h=9, l=23, g=groupe(), dt=1)]+[pave(q*m-6, q*m+6, av-6, av+6, 0, hp, CREME, 'maconne', h=11, l=30, g=groupe(), dt=1) for q in (-1, 1)]+[tour(q*m, av-1, hp+8, hp+30, ((hp+8, 6), (hp+15, 8.6), (hp+23, 7), (hp+30, .8)), CREME, 'uni', g=groupe(), k_=.8, dt=1) for q in (-1, 1)]

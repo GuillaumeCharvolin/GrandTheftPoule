@@ -149,6 +149,7 @@ def grain(q, X, Y, Z, n, g):
     if t == 'fer': C = np.floor((X+Y*2+Z+g*7)).astype(int) % 23; return np.where(C == 0, 1, 0)*haut, zero[1]
     return zero
 # ─── le dessin ───
+MATIERE = None      # une matière peinte au lieu des tons (`rempart.matiere`)
 def solide(formes, taille_=(64, 64, 32, 48), ombres=True, plat=(), graine=1, carte=False):
     """l'image des formes (carte : et quelle forme est à chaque pixel) ; plat : les groupes sur lesquels on marche, ou un mur (les autres y posent leur trait noir et leur ombre, eux n'en ont pas) ; seuls, les objets rendent aussi leur contour"""
     w, h, cx, sol = taille_; Xs, Ys = np.meshgrid(np.arange(w), np.arange(h)); sx, sy = Xs-cx+.5, Ys-sol+.5; Z = np.full((h, w), -1e8); I = np.full((h, w), -1); NO = np.zeros((h, w, 3))
@@ -180,6 +181,12 @@ def solide(formes, taille_=(64, 64, 32, 48), ombres=True, plat=(), graine=1, car
     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         g2, z2, i2, p2 = dec(G, dx, dy, -1), dec(Z, dx, dy, -1e8), dec(I, dx, dy, -1), dec(est_plat, dx, dy, False)
         noir |= plein & (i2 >= 0) & (g2 != G) & np.where(est_plat, ~p2, ~p2 & (z2 > Z)); noir |= plein & (i2 >= 0) & (g2 == G) & (i2 != I) & (z2 > Z+2.2) & ~est_plat; joint |= plein & (i2 >= 0) & (i2 != I) & (g2 == G) & (z2 > Z+.4) & ~est_plat
-    T = np.where(joint | creux, np.where(est_plat, np.maximum(T-2, 0), np.maximum(T-2, 0)), T); C = np.array([q['m'] for q in formes]+[[N]*5], np.uint8); a = C[I, T]; a[noir] = N; a[~plein] = 0
+    T = np.where(joint | creux, np.where(est_plat, np.maximum(T-2, 0), np.maximum(T-2, 0)), T); C = np.array([q['m'] for q in formes]+[[N]*5], np.uint8); a = C[I, T]
+    if MATIERE:      # la pierre d'une grande maison : la matière de la muraille, au pixel près (`rempart.py`)
+        ombre_ = (noirci if ombres else np.zeros((h, w), bool)) & plein
+        for k, q in enumerate(formes):
+            m = I == k
+            if m.any() and (c_ := MATIERE(q, P[m][:, 0], P[m][:, 1], P[m][:, 2], NO[m], ombre_[m])) is not None: a[m, :3] = c_
+    a[noir] = N; a[~plein] = 0
     if not len(plat): bord = ~plein & (dec(plein, 1, 0, False) | dec(plein, -1, 0, False) | dec(plein, 0, 1, False) | dec(plein, 0, -1, False)); a[bord] = N
     im = Image.fromarray(a.astype(np.uint8), 'RGBA').copy(); return (im, I) if carte else im

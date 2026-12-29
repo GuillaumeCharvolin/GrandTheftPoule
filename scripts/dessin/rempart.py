@@ -1,7 +1,7 @@
 """La muraille, pour les grandes maisons de la place forte (R, 29/12 : « ces briques que tu as utilisé presque partout sont mal texturé, inspire toi de ce que tu as fait pour les muraille », « ne pas réutiliser des choses qui existe déjà »).
 Sa brique, sa pierre claire et ses merlons (`briques.py`) sur n'importe quel volume : `rends(L, …)` ; son arc et sa herse (`fort.porte`), ses planches (`fort.petite_porte`) à toutes les tailles : `arche` ; ses marches : `marches` ; son étendard, ses pancartes, ses lanternes."""
 import sys; sys.dont_write_bytecode = True
-import functools, os, random
+import functools, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
@@ -47,6 +47,14 @@ def rends(L, *a, **k):
     try: return FA.rends(L, *a, **k)
     finally: VO.MATIERE = None
 # ─── les morceaux ───
+def lisere(x, y, z, r, k=.62, pays='plaines'):
+    """le liseré du phare (`village.phare`), à la couleur du royaume : un filet autour d'une tour ronde, au bord d'un cordon"""
+    return tour(x, y, z-1.3, z+1.3, ((z-1.3, r), (z+1.3, r)), FA.PAYS[pays]['accent'], 'uni', g=groupe(), k_=k, dt=1)
+def sur_rond(im, ox, oy, x, y, r, t, z, q, k=.62):
+    """une fenêtre dans une tour ronde, à t degrés de sa face : elle se resserre avec la courbe et suit les rangs de brique, au lieu d'être posée à plat (R, 29/12 : « des petits problèmes de placement des fenêtres, surtout quand ça tourne ») ; z : son bas"""
+    q = np.asarray(q); w = q.shape[1]; a = math.radians(t); s = lambda u: r*math.sin(a+u/r); n = max(6, round(s(w/2)-s(-w/2))); n += (n-w) % 2; g = round(ox+x+(s(w/2)+s(-w/2))/2-n/2)
+    for i in range(n):
+        u = g+i-ox-x; y1 = round(oy+y+k*math.sqrt(max(0, r*r-u*u))-z); c = q[:, i if i < n/2-1 else w-n+i if i >= n/2+1 else w//2-n//2+i]; b = Image.fromarray(c[:, None].astype(np.uint8)); im.alpha_composite(b, (g+i, y1-q.shape[0]))
 def crenele(x0, x1, y, z, m, av=5):
     """le bord d'un toit-terrasse, celui de la muraille : son filet clair et ses merlons, aucun n'est coupé ; y : le nu du mur"""
     return [pave(x0-1, x1+1, y-av-1, y+1, z-3, z, m, 'bord', g=groupe(), dt=1)]+[pave(x-.0, x+18, y-av, y+1, z, z+10, m, 'merlon', g=groupe(), dt=1) for x in BR.creneaux(round(x0), round(x1), 32)]
@@ -66,21 +74,23 @@ def salle_des_coffres(W, H, ay, arc, Y, X):
     """derrière la grille du trésor : ses coffres (`meubles.coffre`), un rang au sol, un sur une planche, dans la lumière d'une lampe"""
     import meubles as ME
     f = nappe('plaines')[:H, 300:300+W].astype(float)*(.62, .5, .42); R = np.hypot((X-W/2)/(W*.5), (Y-H*.5)/(H*.6)); f *= np.where(R < .45, 1.5, np.where(R < .75, 1.2, .9))[..., None]; f[H-9:] = np.array((122, 100, 66))*np.where(X[H-9:] % 21 == 0, .7, 1)[..., None]; f[H-9] = (60, 44, 26)
-    i, ox, oy = FA.rends(ME.coffre(0, 0), 60, 60, bas=20); c = np.array(i); c[c[..., 3] < 255] = 0; c = c[c[..., 3].any(1)][:, c[..., 3].any(0)]; h, w = c.shape[:2]; o = Image.fromarray(np.dstack([np.clip(f, 0, 255), np.full((H, W), 255)]).astype(np.uint8)); y1 = H-3
+    i, ox, oy = FA.rends(ME.coffre(0, 0), 60, 60, bas=20); c = np.array(i); c[c[..., 3] < 255] = 0; c[..., :3] = (c[..., :3]*(.86, .82, .82)).astype(np.uint8); c = c[c[..., 3].any(1)][:, c[..., 3].any(0)]; h, w = c.shape[:2]; o = Image.fromarray(np.dstack([np.clip(f, 0, 255), np.full((H, W), 255)]).astype(np.uint8)); y1 = H-3
     def rang(y, xs): [o.alpha_composite(Image.fromarray(c), (round(W/2+x-w/2), y-h)) for x in xs if y-h >= 0 or True]
-    p = y1-h-3; a = np.array(o); a[p:p+5] = (0, 0, 0, 255); a[p+1:p+4, :, :3] = (124, 82, 44); a[p+1, :, :3] = (166, 118, 68); a[p+5:p+9, :, :3] = (a[p+5:p+9, :, :3]*.6).astype(np.uint8); o = Image.fromarray(a); rang(p+1, (-28, 0, 28)); rang(y1, (-28, 0, 28)); return np.array(o)[..., :3].astype(float)
+    p = y1-h-3; a = np.array(o); a[p:p+5] = (0, 0, 0, 255); a[p+1:p+4, :, :3] = (124, 82, 44); a[p+1, :, :3] = (166, 118, 68); a[p+5:p+9, :, :3] = (a[p+5:p+9, :, :3]*.6).astype(np.uint8); o = Image.fromarray(a); rang(p+1, (-21, 21)); rang(y1, (-21, 21)); return np.array(o)[..., :3].astype(float)
 def guichet(W, H, ay, arc, Y, X):
-    """le guichet de la paie : le comptoir de la guilde (`marche.comptoir`), ses tiroirs, son coffre de fer, sa balance, son registre, habillé aux couleurs du royaume"""
+    """le guichet de la paie : le comptoir de la guilde (`marche.comptoir`), ses tiroirs, son coffre de fer, une seule grande place sous le drap du royaume (R, 29/12)"""
     import marche as MA
-    i, x, y = MA.comptoir(2, 'plaines'); q = np.array(i)[..., :3].astype(float); f = np.zeros((H, W, 3)); b = q[y-78:y, x-W//2:x-W//2+W]; f[H-78:] = b; pl = planches(W, H-78, g=9)*(.62, .6, .6); f[:H-78] = pl; f[H-80:H-78] = 0; return f
+    i, x, y = MA.comptoir(2, 'plaines', grand=True); q = np.array(i)[..., :3].astype(float); f = np.zeros((H, W, 3)); b = q[y-78:y, x-W//2:x-W//2+W]; f[H-78:] = b; pl = planches(W, H-78, g=9)*(.62, .6, .6); f[:H-78] = pl; f[H-80:H-78] = 0; 
+    for y0, y1, n in ((H-36, H-28, 16), (H-28, H, 5)): f[y0:y1, W-10-n:W-10] = f[y0:y1, 10:10+n][:, ::-1]      # le bout droit du plateau, pareil au gauche
+    return f
 FONDS = dict(coffres=salle_des_coffres, paie=guichet, ombre=lambda W, H, ay, arc, Y, X: np.zeros((H, W, 3))+(14, 12, 20), planches=lambda W, H, ay, arc, Y, X: planches(W, H, 5))
 @functools.lru_cache(None)
 def fente(pays='plaines'):
     """la petite fenêtre allumée des tours de la muraille (`briques.tour`)"""
     d, m, c, l = [np.array(q) for q in BR.MURS[pays][1]]; q = np.zeros((22, 14, 4), int); q[1:-1, 1:-1] = (*c, 255); q[1, 1:-1, :3] = l; q[1:-1, -2, :3] = l; q[-2, 1:-1, :3] = d; q[4:18, 4:10, :3] = 0; q[5:17, 5:9, :3] = hx('f08c28')[0]; q[6:15, 6:8, :3] = hx('fff0b0')[0]; q[1, (1, -2), 3] = 0; return cerne(q).astype(np.uint8)
 @functools.lru_cache(None)
-def arche(ouv=92, haut=88, fond='vantaux', herse='haute', pays='plaines', ep=10, k=.58):
-    """la porte de la muraille à la taille qu'on veut : son arc bas en pierres claires et ses joints ; dedans, deux vantaux (`vantaux`), une image, ou l'ombre ; la herse relevée (`haute`), baissée (`basse`), aucune, ou les barreaux de la salle des coffres (`coffres` : un coffre par case)"""
+def arche(ouv=92, haut=88, fond='vantaux', herse='haute', pays='plaines', ep=10, k=.58, dec=0, rails=None):
+    """la porte de la muraille à la taille qu'on veut : son arc bas en pierres claires et ses joints ; dedans, deux vantaux (`vantaux`), une image, ou l'ombre ; la herse relevée (`haute`), baissée (`basse`), ou aucune ; dec : de combien ses barreaux se décalent ; rails : la hauteur de ses traverses, depuis le bas"""
     d, m, c, l = [np.array(q, float) for q in BR.MURS[pays][1]]; R = ouv/2; e = round(R*k); W, H = ouv+2*ep, haut+ep; Y, X = np.mgrid[:H, :W]; cx = W/2-.5; ay = ep+e; A = np.abs(X-cx); arc = lambda D: ay-(e+D)*np.sqrt(np.maximum(0, 1-((X-cx)/(R+D))**2)); dans = (A <= R) & (Y >= arc(0)); an_ = (A <= R+ep) & (Y >= arc(ep)) & ~dans; a = np.zeros((H, W, 4))
     an = np.degrees(np.arctan2((ay-Y)*R/e, X-cx)) % 360; bas = Y >= ay; pas = 12 if ouv > 100 else 180/13 if ouv > 60 else 20 if ouv > 30 else 36; q = np.where(bas, 40+(H-1-Y)//12, an//pas).astype(int); joint = np.where(bas, (H-1-Y) % 12 == 11, np.abs(an % pas-pas/2) > pas/2-.6*86/R/2.2); a[an_, :3] = np.array([m, c, (m+c)/2])[q % 3][an_]; a[an_ & joint, :3] = d; z = an_ & (Y < arc(ep)+1.6) & ~bas & ~joint; a[z, :3] = l; z = an_ & bas & (X > cx) & (A > R+ep-2); a[z, :3] = l; z = an_ & bas & (X < cx) & (A > R+ep-2); a[z, :3] = d; a[an_, 3] = 255
     if isinstance(fond, str) and fond == 'vantaux':
@@ -95,9 +105,9 @@ def arche(ouv=92, haut=88, fond='vantaux', herse='haute', pays='plaines', ep=10,
         v = Y-arc(0); f = np.where((v < 6)[..., None], f*(.42, .4, .5), np.where((v < 17)[..., None], f*(.62, .6, .7), np.where((v < 24)[..., None], f*(.8, .78, .85), f))); f = np.where((X-cx+R < 4)[..., None], f*(.7, .68, .78), f); a[dans, :3] = f[dans]
     else: a[dans, :3] = FONDS[fond](W, H, ay, arc(0), Y, X)[dans]
     if herse:
-        u = (X-int(round(cx))+6+(14 if herse == 'coffres' else 0)) % (28 if herse == 'coffres' else 14); y0 = int(round(ay-e)); bout = y0+26 if herse == 'haute' else H; barre = dans & (u >= 4) & (u <= 7) & (Y < bout+7-np.abs(u-5.5).astype(int)*3); F = np.array(FER, float)
+        u = (X-int(round(cx))+6+dec) % 14; y0 = int(round(ay-e)); bout = y0+26 if herse == 'haute' else H; barre = dans & (u >= 4) & (u <= 7) & (Y < bout+7-np.abs(u-5.5).astype(int)*3); F = np.array(FER, float)
         o = np.roll(np.roll(barre, 2, 0), -2, 1) & dans & ~barre; a[o, :3] *= .55; a[barre, :3] = F[1]; a[barre & (u == 6), :3] = F[2]; a[barre & ((u == 7) | (u == 4)), :3] = F[0]
-        for y in ((y0+8, y0+20) if herse == 'haute' else (H-36, y0+7) if herse == 'coffres' else range(y0+8, H-6, 14)): t = dans & (Y >= y) & (Y < y+5); a[t, :3] = F[1]; a[t & ((Y == y) | (Y == y+4)), :3] = F[0]; a[t & (Y == y+1), :3] = F[2]; r_ = t & (Y >= y+1) & (Y < y+3) & (u >= 5) & (u <= 6); a[r_, :3] = F[3]
+        for y in ((y0+8, y0+20) if herse == 'haute' else [H-r_ for r_ in rails] if rails else range(y0+8, H-6, 14)): t = dans & (Y >= y) & (Y < y+5); a[t, :3] = F[1]; a[t & ((Y == y) | (Y == y+4)), :3] = F[0]; a[t & (Y == y+1), :3] = F[2]; r_ = t & (Y >= y+1) & (Y < y+3) & (u >= 5) & (u <= 6); a[r_, :3] = F[3]
         z = dans & (Y < arc(0)+4); a[z, :3] *= .6
     a[dans, 3] = 255; p = np.pad(~dans, 1)[:, :]; b = dans & (p[:-2, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]); a[b, :3] = 0; return np.clip(a, 0, 255).astype(np.uint8)
 def marches(w=96, n=9, pays='plaines'):

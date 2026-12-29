@@ -261,7 +261,24 @@ kaabbbbbbbbk
 kaaabbbbbbbk
 .kaaabbbbbk.
 .kkaaaaabkk.
-...kkkkkk..."""), 'coffre': (dict(a='5a2c10', b='8a4c20', c='b0682c', d='4a566a', e='8492a6', f='d4dee8', g='e0a838', h='ffe48c'), """
+...kkkkkk..."""), 'bourse': (dict(a='7a4a1c', b='a8702c', c='d09a4c', d='eec07c', e='fce4b4', f='ffd850', g='e09a18', h='fff6c0'), """
+....kkk.kkk....
+...kddkkkedk...
+...kcddkeedk...
+....kcddddk....
+....kggffhk....
+...kkbcddkkk...
+..kbbccdddedk..
+.kbbccccdddedk.
+.kbbcckkkddeek.
+kbbbckffhkdddek
+kbbbckfffkdddek
+kabbckgffkccddk
+kabbbckkkcccddk
+kaabbbccccccbbk
+.kaaabbbbbbbbk.
+..kkaaaaaaakk..
+....kkkkkkk...."""), 'coffre': (dict(a='5a2c10', b='8a4c20', c='b0682c', d='4a566a', e='8492a6', f='d4dee8', g='e0a838', h='ffe48c'), """
 ...kkkkkkkkkkkkk...
 ..kfcccccccccccfk..
 .kffcccccccccccffk.

@@ -70,14 +70,14 @@ def ronde(x, y, r, h, toit_=54, k=.62, fen=(), galerie=True):
 def sur_rond(im, ox, oy, x, y, r, z, q, k=.62):
     """une pièce peinte sur une tour ronde, au milieu de sa face ou un peu à côté ; z : son bas"""
     X = round(ox+x); Y = round(oy+y+k*r-z); im.alpha_composite(q, (X-q.width//2, Y-q.height))
-def colombage(im, ox, oy, x, y, r, z0, z1, k=.62):
+def colombage(im, ox, oy, x, y, r, z0, z1, k=.62, postes=(-76, -46, -15, 15, 46, 76)):
     """les pans de bois de la galerie d'une tour ronde : des poteaux qui se serrent vers les bords, une lisse en haut et en bas"""
     d = im.load(); W = FONCE
     for u in range(-int(r)+1, int(r)):
         s = k*(r*r-u*u)**.5
         for z, t in ((z0+1, 1), (z0+2, 2), (z0+3, 3), (z1-1, 0), (z1-2, 1), (z1-3, 2)): d[round(ox+x+u), round(oy+y+s-z)] = W[t]
         d[round(ox+x+u), round(oy+y+s-z0-4)] = N; d[round(ox+x+u), round(oy+y+s-z1+4)] = N
-    for a in (-76, -46, -15, 15, 46, 76):
+    for a in postes:
         u = round(r*math.sin(math.radians(a))); s = k*(r*r-u*u)**.5
         for i, t in ((-2, None), (-1, 1), (0, 2), (1, 3), (2, None)):
             for z in range(z0+4, z1-3): d[round(ox+x+u+i), round(oy+y+s-z)] = N if t is None else W[t]

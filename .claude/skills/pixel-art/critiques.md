@@ -230,6 +230,12 @@ Toujours commencer par la colonne de gauche.
 - Un socle, un fronton, un panneau de pierre nus « manquent de texture » ; une rambarde garde la même épaisseur partout ; un objet qu'on ne reconnaît pas s'enlève ; devant une table, la place de s'asseoir et de passer ; ce qui est au milieu tombe au pixel au milieu.
 - **v0.4 = première couche de graphismes : pas d'animation nouvelle.**
 - **Lire les réponses de la revue en ligne avant de la remplacer** (`db_list`, collection `avis`) : il en laisse sans le dire.
+- **Une fenêtre sur une tour ronde suit la courbe** (« des petits problèmes de placement des fenêtres, surtout quand ça tourne ») : resserrée, dans la pente des rangs de brique, au milieu de son pan de bois : `rempart.sur_rond`, jamais une image posée à plat. Sur une façade, toutes les fenêtres d'un même étage sont à la même hauteur.
+- **Ce qui est devant se voit en entier** : un gros œuf dans sa couronne ne coupe pas les merlons de devant.
+- **Une grille classique** : des barreaux droits, deux ou trois traverses, le même écart partout ; derrière, peu d'objets, plus sombres, dont rien d'important ne tombe derrière un barreau.
+- **Le liseré du royaume** : le filet du phare, dans sa deuxième couleur, au bord des cordons d'une tour (`rempart.lisere`). **Le petit drapeau** : celui des barques, dans toutes les couleurs (`barques.pavillon`) ; sur un fond calme, jamais devant un autre décor.
+- **Un guichet = une seule grande place**, un seul drap, rien posé dessus. Une pancarte dit l'usage : l'œuf fait penser à la poule, la bourse à l'argent.
+- **Pas d'ombre sans ce qui la fait** : l'ombre d'une couronne disparaît avec la couronne.
 
 ## 3. Jouer sa revue avant lui
 Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait**, avec ses mots. Les corriger. Recommencer jusqu'à n'en trouver aucun. Puis seulement montrer, et dire ce qui reste faible.

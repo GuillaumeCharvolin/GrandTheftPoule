@@ -89,7 +89,7 @@ def barque(im, t):
     p([(140, 170), (156, 161), (192, 148), (232, 136), (260, 132), (258, 140), (230, 148), (196, 160), (164, 172), (150, 178)], B[3]); p([(150, 169), (164, 161), (196, 150), (212, 145), (214, 152), (196, 160), (164, 172)], G[1])
     for q in (((146, 168), (190, 151), (258, 136)),): l(q, B[1])
     p([(222, 146), (258, 156), (250, 163), (214, 153)], B[2]); l(((222, 146), (258, 156)), B[4])        # le banc
-    elle(p, l, d, t, G)
+    elle(p, l, d, t, G, im)
     p([(132, 170), (146, 183), (168, 189), (204, 187), (240, 175), (268, 152), (277, 133), (276, 152), (262, 178), (232, 200), (196, 210), (164, 209), (146, 198)], B[2])
     p([(132, 170), (146, 183), (168, 189), (190, 189), (186, 210), (164, 209), (146, 198)], B[3]); p([(132, 170), (146, 183), (158, 187), (156, 206), (146, 198)], G[0])
     p([(146, 198), (164, 209), (196, 210), (232, 200), (262, 178), (258, 190), (232, 208), (196, 218), (164, 216), (150, 208)], B[0])
@@ -102,7 +102,7 @@ def barque(im, t):
     for j in range(40):
         u = j / 39; x = 140 + 130 * u; y = 206 + 14 * math.sin(math.pi * min(1, u * 1.5)) - 38 * max(0, u - .55) + r.uniform(-1.5, 2); g = r.uniform(1, 5) * (1 + .4 * s_(t, 2, j)); d.line((x - g, y, x + g, y), fill=G[3] if u < .3 and j % 3 == 0 else MER[r.choice((6, 7, 5))])
 
-def elle(p, l, d, t, G):
+def elle(p, l, d, t, G, im):
     w = [2 * s_(t, 2, -k * .8) * k / 3 for k in range(6)]; M = [c(v) for v in ('0b0e1d', '151a2f', '232a42', '35405a')]; X = 200
     q = lambda pts: [(X + u, 176 + v) for u, v in pts]
     p(q([(10, -58), (24, -56 + w[1]), (40, -60 + w[2]), (58, -54 + w[4]), (50, -48 + w[3]), (62, -40 + w[5]), (46, -38 + w[3]), (50, -28 + w[4]), (34, -28 + w[2]), (22, -14)]), M[1]); l(q([(10, -58), (24, -56 + w[1]), (40, -60 + w[2]), (58, -54 + w[4])]), MER[6]); l(q([(20, -48), (36, -48 + w[2]), (50, -48 + w[3])]), M[0])
@@ -117,20 +117,48 @@ def elle(p, l, d, t, G):
     p(q([(-12, -72), (-13, -82), (-7, -91), (2, -93), (10, -89), (14, -80), (13, -66), (10, -62), (9, -74), (7, -82), (0, -85), (-6, -83), (-9, -76)]), M[0]); l(q([(2, -93), (10, -89), (14, -80), (13, -67)]), MER[6]); l(q([(-9, -76), (-10, -70)]), M[0], 2)
     # les bras, les mains ouvertes sous la boussole
     p(q([(-19, -50), (-13, -46), (-14, -32), (-7, -25), (-12, -19), (-22, -27), (-23, -40)]), M[2]); p(q([(20, -50), (14, -46), (15, -32), (8, -25), (13, -19), (23, -27), (24, -40)]), M[0]); l(q([(-13, -44), (-14, -32), (-7, -26)]), G[2]); l(q([(14, -44), (15, -32), (8, -26)]), G[2])
-    boussole(p, l, q, d, t, G)
-    p(q([(-17, -30), (-12, -31), (-8, -25), (-3, -21), (-4, -18), (-11, -19), (-17, -24)]), G[2]); p(q([(18, -30), (13, -31), (9, -25), (4, -21), (5, -18), (12, -19), (18, -24)]), G[2]); l(q([(-16, -30), (-12, -31), (-8, -26)]), G[4]); l(q([(17, -30), (13, -31), (9, -26)]), G[3])
+    boussole(p, l, q, d, t, G, im)
+    for m in (-1, 1):                   # les mains en coupe, dessous ; un pouce de chaque côté
+        z = lambda pts: q([(m * u, v) for u, v in pts]); g = m < 0; H = (G[2], G[3], G[1]) if g else (c('8f5a36'), G[2], c('5a3228'))
+        p(z([(24, -29), (25, -22), (21, -14), (13, -9), (5, -9), (4, -12), (10, -14), (16, -18), (20, -24)]), H[0]); l(z([(21, -25), (16, -18), (10, -14), (4, -12)]), H[1]); l(z([(25, -22), (21, -14), (13, -9), (5, -9)]), H[2])
+        for u, v in ((9, -10), (14, -11)): l(z([(u, v), (u, v - 2)]), H[2])
+        p(z([(25, -27), (23, -32), (20, -31), (20, -26), (23, -22)]), H[1])
+        p(z([(23, -44), (31, -30), (32, -18), (25, -8), (20, -12), (25, -20), (25, -30), (20, -38)]), M[2] if g else M[0]); l(z([(25, -8), (20, -12)]), H[1])
+        if not g: l(z([(23, -44), (31, -30), (32, -18), (25, -8)]), MER[6])
 
-def boussole(p, l, q, d, t, G):
-    el = lambda cx, cy, rx, ry, n=22: q([(cx + rx * math.cos(k * TAU / n), cy + ry * math.sin(k * TAU / n)) for k in range(n)])
-    Z = -34
-    for k in range(12):                 # un soleil de pointes tout autour du boîtier
-        a = k * TAU / 12 + .13; R = 24 if k % 3 == 0 else 21; ca, sa = math.cos(a), math.sin(a); p(q([(17 * math.cos(a - .14), Z + 9 * math.sin(a - .14)), (R * ca, Z + R * .54 * sa), (17 * math.cos(a + .14), Z + 9 * math.sin(a + .14))]), OR[2] if ca < .3 else OR[1])
-    p(el(0, Z + 5, 19, 10), NOIR); p(el(0, Z + 3.5, 18, 9.5), OR[1]); p(el(0, Z, 19, 10.4), NOIR); p(el(0, Z, 18, 9.6), OR[2]); p(el(-.5, Z - .6, 16.6, 8.4), OR[3]); p(el(0, Z, 14.4, 7.2), c('4a2c22')); p(el(0, Z, 13.4, 6.4), c('f4e8c6')); p(el(1.5, Z + 1, 11, 5), c('fff8e0'))
-    for k in range(8): a = k * TAU / 8; l(q([(12.6 * math.cos(a), Z + 6 * math.sin(a)), (10.4 * math.cos(a), Z + 5 * math.sin(a))]), c('6b3f34'))
-    for u, v, f in ((-18, 0, 'c8455a'), (18, 0, 'c8455a'), (0, 10, '3f8fa0'), (0, -9, '3f8fa0')): p(q([(u - 2, Z + v), (u, Z + v - 2), (u + 2, Z + v), (u, Z + v + 2)]), c(f))
-    a = math.radians(146 + 5 * s_(t, 2) + 3 * s_(t, 3, 1)); u, v = math.cos(a), math.sin(a) * .5      # l'aiguille : vers nous, à l'opposé de la flotte
-    p(q([(12 * u, Z + 12 * v), (-2.4 * v * 2, Z + 1.6 * u), (2.4 * v * 2, Z - 1.6 * u)]), c('b02c3e')); p(q([(-10 * u, Z - 10 * v), (-2.4 * v * 2, Z + 1.6 * u), (2.4 * v * 2, Z - 1.6 * u)]), c('33405a')); p(el(0, Z, 1.6, 1.2, 8), OR[1])
-    k = t / N * 1.7; g = round(15 * max(0, 1 - abs(k - 1.12) * 4)); (x, y), = q([(-13, Z - 6)])
+RX, RY = 23, 17
+@functools.lru_cache(None)
+def cadran():
+    """Dessinée point par point : le boîtier ciselé, l'émail bleu nuit, la rose des vents en or."""
+    w, h = 35, 32; im = Image.new('RGBA', (2 * w + 1, 2 * h + 1)); E = [c(v) for v in ('0b1430', '132450', '1d3b74', '2f5c98')]; R = [c(v) for v in ('5a1020', 'a82238', 'e8596a', 'ffd0c8')]
+    pose = lambda x, y, f: im.putpixel((x + w, y + h), f + (255,))
+    for y in range(-h, h + 1):
+        for x in range(-w, w + 1):
+            r = math.hypot(x / RX, y / RY); a = math.atan2(y / RY, x / RX); bas = math.hypot(x / RX, (y - 5) / RY); f = None
+            lob = min(math.hypot(x - u, y - v) for u, v in ((0, -RY - 1), (0, RY + 1)))
+            if bas < 1.04 and r >= 1: f = NOIR if bas > .97 else OR[1] if (x + 40) % 5 else OR[0]          # la tranche du boîtier, godronnée
+            if lob < 5.6 and r > .93: f = NOIR if lob > 4.6 else OR[3] if x + y < -abs(lob) else OR[2]
+            if r < 1.03: f = NOIR
+            if r < .985:
+                lum = -math.cos(a - math.radians(50)); f = OR[4] if lum > .86 else OR[3] if lum > .15 else OR[2] if lum > -.6 else OR[1]
+                if .86 < r < .9: f = OR[2] if lum > .15 else OR[1] if lum > -.6 else OR[0]          # un filet gravé
+            if r < .79: f = OR[0]
+            if r < .745:
+                f = E[2] if x + y * 1.2 < -7 else E[1] if x + y < 14 else E[0]
+                if any(round(.63 * RX * math.cos(k * TAU / 16)) == x and round(.63 * RY * math.sin(k * TAU / 16)) == y for k in range(16) if k % 4): f = OR[3]
+                for base, long, larg in ((math.pi / 4, .42, .3), (0, .66, .34)):              # la rose : huit branches, une face claire, une face sombre
+                    b = (a - base + math.pi / 4) % (math.pi / 2) - math.pi / 4; u, v = r * math.cos(b), r * math.sin(b)
+                    if u < long and abs(v) < larg * .5 * (1 - u / long) * (1 if u > .08 else 2): f = (OR[3] if v < 0 else OR[1]) if base == 0 else (OR[2] if v < 0 else OR[0])
+            if f: pose(x, y, f)
+    for u, v in ((0, -RY - 1),):         # un rubis serti
+        for dx, dy, f in ((-1, -1, 2), (0, -1, 2), (1, -1, 1), (-1, 0, 2), (0, 0, 1), (1, 0, 1), (-1, 1, 1), (0, 1, 1), (1, 1, 0), (-2, 0, 1), (2, 0, 0), (0, -2, 1), (0, 2, 0)): pose(u + dx, v + dy, R[f])
+        pose(u - 1, v - 1, R[3])
+    return im
+def boussole(p, l, q, d, t, G, im):
+    (cx, cy), = q([(0, -34)]); by = 2.6 * s_(t, 1); cx, cy = round(cx), round(cy + by); s = cadran(); im.paste(s, (cx - 35, cy - 32), s)
+    a = math.radians(140 + 7 * s_(t, 2) + 3 * s_(t, 3, 1)); f = lambda r, o: (cx + r * RX * math.cos(a + o), cy + r * RY * math.sin(a + o))       # l'aiguille : vers nous, à l'opposé de la flotte
+    d.polygon([f(.7, 0), f(.13, 1.57), f(.13, -1.57)], fill=c('d8344a')); d.line([f(.7, 0), f(.13, 1.57)], fill=c('ff9a90')); d.polygon([f(-.5, 0), f(.13, 1.57), f(.13, -1.57)], fill=c('c9dbe2')); d.rectangle((cx - 1, cy - 1, cx + 1, cy + 1), fill=OR[3]); d.point((cx, cy), fill=OR[0])
+    k = t / N * 1.7; g = round(15 * max(0, 1 - abs(k - 1.12) * 4)); x, y = cx - 15, cy - 13
     if g: d.line((x - g, y, x + g, y), fill=OR[4]); d.line((x, y - g, x, y + g), fill=OR[4]); d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=(255, 255, 255))
 
 @functools.lru_cache(None)

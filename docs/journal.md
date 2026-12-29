@@ -886,3 +886,19 @@
   - 7. *« Un paon d'or pour l'Empereur ! » On fondit les trois trésors en un seul, et l'on s'en remit au forgeron.*
   - 11. *On fêtait encore la victoire quand la poule ouvrit les yeux, et pondit un œuf d'or.*
 - **Le storyboard** : les planches 3, 4, 5, 7 et 11 reprises, « pas mal », gardées ; « l'exploit du port me va pas » : la 6 (la boussole) reste à trouver. Quatorze planches sur quinze sont donc écrites.
+- **Le storyboard complet du prologue (sixième version, le texte est choisi planche par planche)** ; la boussole : « gagné au dés ». L'image, puis le texte :
+  1. Le village au soleil. *Il était une île, et sur cette île un village prospère, que gouvernaient trois familles nobles.*
+  2. Le messager de dos ; l'ombre d'une voile au paon couvre le village. *Le bruit de leur fortune franchit la mer, et l'Empire exigea un tribut.*
+  3. La panique, les coffres retournés. *On ne refusait rien à l'Empire. Il fallut se résoudre à céder ce qui n'avait pas de prix.*
+  4. L'épée à l'ours : une silhouette seule dans la neige, face à une forêt de lances. *La première famille donna l'épée de l'aïeul qui, seul, avait tenu un col contre une armée entière.*
+  5. La coupe au renard : un roi en haillons la tend à une paysanne qui rompt son pain. *La deuxième, la coupe qu'un roi affamé avait jadis cédée à leurs ancêtres, contre un morceau de pain.*
+  6. La boussole à la belette : une femme élégante et souriante, les dés en l'air, face à un géant. *La troisième, la boussole que leur aïeule avait gagnée aux dés, contre un roi pirate, sa propre vie pour mise.*
+  7. Les trois objets s'enfoncent dans l'or liquide ; au mur, le dessin d'un paon superbe. *« Un paon d'or pour l'Empereur ! » On fondit les trois trésors en un seul, et l'on s'en remit au forgeron.*
+  8. Le drap se lève : une poule à queue de paon. *Le forgeron fit de son mieux.*
+  9. La nuit, des lanternes sur la mer à perte de vue. *L'Empire y vit une insulte.*
+  10. Le matin, une voile au paon déchirée sur la plage, le village debout. *Ce qui suivit tient du miracle : l'Empire fut vaincu.*
+  11. La fête ; la statue cligne des yeux ; un œuf d'or. *On fêtait encore la victoire quand la poule ouvrit les yeux, et pondit un œuf d'or.*
+  12. Trois mains sur la poule. *Chaque famille avait offert ce qu'elle possédait de plus cher. Chacune réclama la poule.*
+  13. Trois bannières s'éloignent, la poule ferme les yeux. *Les alliés d'hier prirent les armes, et ne les déposèrent que lorsque la poule s'endormit.*
+  14. La poule ouvre un œil, un œuf roule. *Trois cents ans plus tard, elle se réveilla, et pondit à nouveau !*
+  15. Le joueur seul dans sa barque, la voile gonflée, l'île à l'horizon. *(pas de texte : une musique de départ de grande aventure)* Puis le titre, la barque touche le sable, on joue.

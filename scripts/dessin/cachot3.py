@@ -132,15 +132,15 @@ def chatelet(y0, y1, w=72, hp=120):
     L += pose_tampon(RP.arche(64, 58, herse='haute'), 0, 0, y1, 5)
     return L, lambda im, ox, oy: CM.accroche(im, ox, round(oy+y1-72), 'cle')
 def cachot3():
-    W, HT, bas = 2*Re+320, 560, 200; c = dict(k_=K); xb = Re+116; yb = 40
+    W, HT, bas = 2*Re+320, 560, 200; c = dict(k_=K); xb = Re+126; yb = 50
     L = [tour(0, 0, 0, 20, ((0, Re+4), (20, Re+4)), C_, 'briques', h=10, r=Re+4, g=groupe(), dt=1, **c), tour(0, 0, 20, H, ((20, Re), (H, Re)), S_, 'briques', r=Re, g=groupe(), dt=1, sous=H-8, **c), tour(0, 0, H-8, H, ((H-8, Re+4), (H, Re+4)), C_, 'briques', h=8, r=Re+4, g=groupe(), dt=1, **c)]; nm = 52
     for i in range(nm):
         t = 360*(i+.5)/nm
         if 66 < t < 114 or t < 21 or t > 340 or 168 < t < 192: continue      # le corps de garde, le bastion, la tour
         u, v = Re*math.cos(math.radians(t)), K*Re*math.sin(math.radians(t)); L.append(pave(u-6.5, u+6.5, v-2.6, v+2.6, H, H+10, C_, 'merlon', g=groupe(), dt=1))
-    L += bloc(R+14, xb, -46, yb, H, pied=20, merlons=((Re+6, xb),)); T, p1 = geolier(-(Re+30), 8); im, ox, oy = RP.rends(L+T, W, HT, bas=bas, peint=[p1]); im = ombre_propre(im); A = np.array(im); lum = A[..., :3].astype(int).sum(-1); s_ = (lum > 560) & (np.roll(lum, 1, 1) < 470) & (np.roll(lum, -1, 1) < 470); s_[:oy-30] = 0; s_[:, :ox-Re+8] = 0; s_[:, ox+Re-8:] = 0; A[s_] = np.roll(A, 1, 1)[s_]; im = Image.fromarray(A)      # un éclat de pierre tout seul au milieu de la brique
+    L += bloc(R+14, xb, -68, yb, H, pied=20, merlons=((Re-9, xb-1),), dep=0)+[pave(a, a+18, -68, -62, H, H+10, C_, 'merlon', g=groupe(), dt=1) for a in (Re+4, Re+34, Re+64)]+[pave(xb-13, xb-1, v, v+12, H, H+10, C_, 'merlon', g=groupe(), dt=1) for v in (-68, -40, -12, 16)]; T, p1 = geolier(-(Re+30), 8); im, ox, oy = RP.rends(L+T, W, HT, bas=bas, peint=[p1]); im = ombre_propre(im); A = np.array(im); lum = A[..., :3].astype(int).sum(-1); s_ = (lum > 560) & (np.roll(lum, 1, 1) < 470) & (np.roll(lum, -1, 1) < 470); s_[:oy-30] = 0; s_[:, :ox-Re+8] = 0; s_[:, ox+Re-8:] = 0; A[s_] = np.roll(A, 1, 1)[s_]; im = Image.fromarray(A)      # un éclat de pierre tout seul au milieu de la brique
     b = img(FO.etendard('plaines', 40)); [im.alpha_composite(b, (round(ox+s*132-b.width/2), round(oy+K*math.sqrt(Re**2-132**2)-H+15))) for s in (-1, 1)]
     P, px, py = fosse(); im.alpha_composite(P, (ox-px, oy-py))
     A = np.array(im); Y, X = np.mgrid[:im.height, :im.width]; x = X-ox+.5; y = (Y-oy+.5+H)/K; r = np.hypot(x, y); t = np.degrees(np.arctan2(y, x)); d, mo, cl, l = [np.array(q) for q in BR.MURS['plaines'][1]]; m = (r >= R) & (r < R+9); A[m, :3] = np.where(((t % 6) < .45)[..., None], d, np.where((np.floor(t/6) % 3 == 0)[..., None], mo*.4+cl*.6, cl))[m]; m = (r >= R) & (r < R+2) & (y > 0) | (r >= R+7) & (r < R+9) & (y < 0); A[m, :3] = l; m = (np.abs(r-R-9.4) < .8) | (np.abs(r-R+.2) < 1); A[m, :3] = 0; im.paste(Image.fromarray(A.astype(np.uint8)))      # la margelle
-    g, gx, gy = GR.grue(0, -1, 'cage', 42, 106); im.alpha_composite(g, (ox+Re+36-gx, oy+4-H-gy))
+    g, gx, gy = GR.grue(0, -1, 'cage', 28, 106, .8); im.alpha_composite(g, (ox+Re+36-gx, oy+18-H-gy))
     C, p2 = chatelet(K*Re+16, round(K*Re)+52); g, gx, gy = RP.rends(C, W, HT, bas=bas, peint=[p2]); im.alpha_composite(ombre_propre(g), (ox-gx, oy-gy)); im.paste(im.crop((ox+174, oy+18, ox+175, oy+29)), (ox+175, oy+18)); return im, ox, oy      # un éclat perdu dans la brique, à droite

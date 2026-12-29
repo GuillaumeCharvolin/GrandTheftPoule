@@ -201,6 +201,7 @@ Toujours commencer par la colonne de gauche.
 - **Un barreau est rond** (« les barreaux sont plats », 29/12) : un trait noir, l'ombre, le corps, l'éclat à droite ; un pommeau sur les poteaux. Dans une courbe, l'épaisseur se mesure en travers d'elle (`cachot3.garde_corps`).
 - **Rien de peint sur un mur vu de profil** (« c'est bizarre ça », 29/12) : au-delà de 45° sur une paroi ronde, une porte n'est plus qu'une fente ; laisser le mur nu.
 - **Une lanterne a le cœur jaune et blanc** (29/12) : celle du lampadaire (`dehors.LANTERNE`), pas l'ancienne braise orange (`meubles.lanterne`).
+- **Un détail peut être caché** (29/12) : des créneaux derrière une grande pièce n'ont pas à se voir en entier ; ne pas agrandir le bâtiment pour eux. Une petite retouche demandée se fait, se montre, et on s'arrête là.
 - **Un escalier a la pierre de son mur** (« ça va pas avec le mur », 28/12) : noble avec noble (ce qui est royal), rustique avec rustique (tout le reste). Un mur maçonné a son muret **tout autour**, le fond compris, et finit par **une coupe nette** ; rien de naturel ne pousse dessus.
 - **Une route a son bord partout sur la terre** ; elle ne déborde jamais dans un coin.
 - **Deux chaussées qui se rencontrent s'échangent leurs pierres**, une à une, et les joints changent de couleur peu à peu (« travaille la transition entre les deux routes », 28/12) : jamais une couture droite.

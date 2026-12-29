@@ -71,7 +71,7 @@ def cage(s, x, y, haut, r=20, h=42):
     for q in (-19, -10, 0, 10, 19): e = arc(q); w = U-q; barre((np.abs(w) <= 1) & (Y > yt+e) & (Y < yb+e), w)
     cercle(yt-1, True); cercle(yt+h*.5, True, 4); cercle(yb-2, True, 6)
     s.disque(s.k*x, y0-1, 4, F); a = np.hypot(U, Y-haut); s.pose((a <= 5) & (a >= 2.4), F[np.where(U-(Y-haut) > 2, 4, np.where(U-(Y-haut) > -3, 3, 1))])
-def grue(g=0, sens=1, charge='bloc', bas=60, fl=88):
+def grue(g=0, sens=1, charge='bloc', bas=60, fl=88, bois=1):
     """sens : 1, la flèche à droite, -1, à gauche ; charge : le bloc de la carrière, ou la cage du cachot, son fond `bas` pixels au-dessous du sol de la grue"""
     import chantier_carriere as CC; hf = -119-(fl-88)*.3; sur = lambda y: 30+(fl-30)*(y+56)/(hf+56)      # fl : jusqu'où va la flèche
     s = Grue(sens); om = np.zeros((H, W), bool); om |= ((X+sens*30)/44.)**2+((Y-3)/8.)**2 < 1; om |= (np.abs(X-sens*6) < 44) & (Y > -4) & (Y < 9) & (X+Y*1.5 > (-30 if sens > 0 else -46)); om |= (charge == 'bloc') & (((X-85)/15.)**2+((Y-29)/6.)**2 < 1); s.o[om] = (0, 0, 0, 88)      # l'ombre ; celle du bloc est au fond du trou
@@ -91,6 +91,9 @@ def grue(g=0, sens=1, charge='bloc', bas=60, fl=88):
     s.disque(rx, ry, 9, C); d, a = np.hypot(X-sens*rx, Y-ry), np.arctan2(Y-ry, X-sens*rx); m = (d <= 9) & (d > 4) & ((d+a/2/math.pi*2.6) % 2.6 < .9); s.o[m, :3] = C[1]; s.disque(rx, ry, 4, F); s.disque(rx, ry, 1.3, F, False)      # la corde enroulée sur le moyeu
     s.corde(30, -117, fl, hf-6); s.corde(fl+5, hf+3, fl+5, -76 if charge == 'bloc' else bas-84)      # du mât à la flèche, puis le bloc
     s.poulie(28, -112, 6); s.poulie(fl, hf, 6)
+    if bois != 1:      # un bois plus ou moins foncé ; le fer et la corde ne changent pas
+        for t in np.concatenate([B, S_]): z = (s.o[..., :3] == t).all(-1) & (s.o[..., 3] == 255); s.o[z, 3] = 254; s.o[z, :3] = t*(bois, bois*.97, bois*.95)
+        s.o[s.o[..., 3] == 254, 3] = 255
     if charge == 'cage': cage(s, fl+5, bas, bas-81); return Image.fromarray(s.o.astype(np.uint8), 'RGBA'), OX, OY
     im = Image.fromarray(s.o.astype(np.uint8), 'RGBA').copy(); l, h, p = 25, 14, 13; CC.pose_pierre(im.load(), OX+93-13, OY-22, CC.pierre(l, p, h, 9, (0, 0, 0, 4), 0)); s.o = np.array(im).astype(int); elingue(s, 93, -23, l, p, h, -72)
     return Image.fromarray(s.o.astype(np.uint8), 'RGBA'), OX, OY

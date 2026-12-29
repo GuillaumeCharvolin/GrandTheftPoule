@@ -217,6 +217,16 @@ Toujours commencer par la colonne de gauche.
 - **Un sol dessiné va jusqu'à la porte** : suivre à pied le chemin de celui qui entre (il débouchait sur de l'herbe, derrière la tour). Une allée dessinée a des coins nets, sans pavé en vrac, et son bout libre se ferme d'une bordure.
 - Une grande maison où l'on passe entre les ailes se dessine **en deux couches** (`chateau.chateau('fond')`, `('ailes')`) : les gens marchent dans la cour, devant l'une et derrière l'autre.
 
+### Un bâtiment spécial (29/12) ●●
+- **Avant de dessiner, chercher plusieurs idées vraiment différentes**, garder celle qui a de la gueule, noter les autres et pourquoi. « Faut pas que se soit juste des petites cabanes. » Le plan de l'intérieur d'abord, cohérent avec ce qu'on voit de dehors.
+- **Rien de coupé** : ni par le bord de l'image (la bassine : `rends(…, H)` trop petit), ni par une autre pièce. Une fenêtre tombe entre deux poteaux, un médaillon a son fronton au lieu de cacher des créneaux, une fleur ne passe pas sous la haie, un carré de légumes tient dans ses bordures.
+- **Une chaîne d'angle s'arrête au bandeau et repart au-dessus** ; un bandeau ne la traverse pas. Un écu tient dans son pignon sans toucher les pentes.
+- **Deux allées qui se prolongent ont la même largeur et les mêmes bordures**, au pixel près.
+- Un tampon peint (`pose_tampon`) perd son propre trait noir (`sans_trait`) : le moteur en pose déjà un.
+- Rien ne flotte : une cabane, un encorbellement montrent les jambes qui les portent, posées sur quelque chose.
+- **v0.4 = première couche de graphismes : pas d'animation nouvelle.**
+- **Lire les réponses de la revue en ligne avant de la remplacer** (`db_list`, collection `avis`) : il en laisse sans le dire.
+
 ## 3. Jouer sa revue avant lui
 Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait**, avec ses mots. Les corriger. Recommencer jusqu'à n'en trouver aucun. Puis seulement montrer, et dire ce qui reste faible.
 

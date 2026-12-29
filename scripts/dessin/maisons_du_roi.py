@@ -1,8 +1,8 @@
 """Les maisons du roi, dans la place forte des plaines (R, 29/12 : « un peu d'originalité […] des bâtiments spéciaux […] faut que ce soit grandiose vu de l'extérieur », puis « tu essaie de faire "petite maison pixel art" bien souvent, alors que, faut que ça claque »).
-Le trésor : une énorme chambre forte ; l'or derrière ses grilles, l'alcôve où les gardes touchent leur paie, l'armurerie dans sa tour, au bout d'un pont couvert ; et tout en haut, la maison de la poule et sa cour à l'air libre (`tresor`, palier 3 ; les paliers 1 et 2 restent à faire). Le cachot : un puits géant et ses anneaux de cellules (`cachot`, un brouillon, pas encore montré). Le dortoir : à faire.
+Le trésor : une énorme chambre forte ; l'or derrière ses grilles, l'alcôve où les gardes touchent leur paie, l'armurerie dans sa tour, au bout d'un pont couvert ; et tout en haut, la maison de la poule et sa cour à l'air libre (`tresor`, trois paliers). Le cachot et le dortoir ont leur script (`cachot.py`, `dortoir.py`) et se servent des pièces d'ici.
 Refusés : le poulailler seul (« ça peut être une partie du trésor »), un œuf de verre géant dans un nid, un bâtiment en forme de renard (« c'est partir trop loin »).
 Leurs paliers : 1 le bois, 2 la pierre et le bois, 3 la pierre et le fer. Les matières sont celles de l'enceinte et du château (`chateau.py`).
-Repère : x = 0 au milieu, y = 0 au bord avant ; tout s'étend derrière (y < 0). python3 maisons_du_roi.py tresor|cachot|dortoir <palier> <png>"""
+Repère : x = 0 au milieu, y = 0 au bord avant ; tout s'étend derrière (y < 0). python3 maisons_du_roi.py <palier> [png]"""
 import sys; sys.dont_write_bytecode = True
 import functools, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

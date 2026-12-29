@@ -138,7 +138,7 @@ def haie(w, h, ouvert=0):
         y = y0-h-z+e+15+j*12
         for i in range((w-2*e-6)//10):
             x = x0+e+8+i*10+(j % 2)*5
-            if x < x1-e-4 and not (abs(x-cx) < 15 and abs(y-(y0-h/2+2)) < 18) and y < y0-z-1: L.append((y, x, (j//2) % 2))
+            if x < x1-e-4 and not (abs(x-cx) < 15 and abs(y-(y0-h/2+2)) < 18) and y < y0-z-e-5: L.append((y, x, (j//2) % 2))      # aucune fleur coupée par la haie de devant
     for y, x, q in L:
         for u, v_, k in ((-1, 3, 1), (0, 3, 2), (1, 3, 3), (0, 2, 2), (-2, 2, 2), (2, 2, 3), (0, 4, 0), (-1, 4, 0), (1, 4, 0)): a[y+v_, x+u, :3] = rgb(BUIS)[k]
         c = np.array(C[q])      # la fleur : cinq pétales, un cœur, l'ombre dessous

@@ -197,6 +197,10 @@ Toujours commencer par la colonne de gauche.
 ### Les escaliers et les bords ●●
 « ça manque d'épaisseur, pas assez de distinction entre les marches » · « une arrivée » · « la texture est pas suffisante » · « tu mets trop souvent le rocher »
 - **Une marche basse** : un dessus clair, un nez vif, une face sombre de 5 rangs. Sa pierre est celle des blocs taillés (`escaliers.dalle`) : facettes, coups de ciseau, arête ébréchée, un ton différent d'une dalle à l'autre, les joints jamais à l'aplomb. **En haut, toujours un rang de dalles qui coupe la bordure du mur** (`seuil`).
+- **On voit où mène chaque volée** (« cet escalier mène dans l'autre », 29/12) : jamais deux volées empilées dans le même plan. Un aller-retour a un palier à chaque étage, chaque volée descend **devant** la précédente, et son dessous est coupé en biais, d'une autre pierre que le mur (`cachot3.volee`).
+- **Un barreau est rond** (« les barreaux sont plats », 29/12) : un trait noir, l'ombre, le corps, l'éclat à droite ; un pommeau sur les poteaux. Dans une courbe, l'épaisseur se mesure en travers d'elle (`cachot3.garde_corps`).
+- **Rien de peint sur un mur vu de profil** (« c'est bizarre ça », 29/12) : au-delà de 45° sur une paroi ronde, une porte n'est plus qu'une fente ; laisser le mur nu.
+- **Une lanterne a le cœur jaune et blanc** (29/12) : celle du lampadaire (`dehors.LANTERNE`), pas l'ancienne braise orange (`meubles.lanterne`).
 - **Un escalier a la pierre de son mur** (« ça va pas avec le mur », 28/12) : noble avec noble (ce qui est royal), rustique avec rustique (tout le reste). Un mur maçonné a son muret **tout autour**, le fond compris, et finit par **une coupe nette** ; rien de naturel ne pousse dessus.
 - **Une route a son bord partout sur la terre** ; elle ne déborde jamais dans un coin.
 - **Deux chaussées qui se rencontrent s'échangent leurs pierres**, une à une, et les joints changent de couleur peu à peu (« travaille la transition entre les deux routes », 28/12) : jamais une couture droite.

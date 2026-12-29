@@ -842,3 +842,21 @@
 - **La fin, sans la foule** : « ya pas 100 personnes qui accoste à l'île » (les naufragés du jeu, « une mecanique à coté ») ; « potentiellement un interet personel, genre, tu as déjà tout perdu et c'est une terre de changement ». (À juger, de Claude : le paon est l'emblème de l'Empereur ; il accoste seul, dans une petite barque.)
 - **L'Empire** : « que le paon soit l'embleme de l'empire c'est très très bien » (**décidé**). Pas de carte de l'Empire : « je prefère que la menace soit diffuse et imposante, pas besoin de donner trop de détail ».
 - **L'arrivée, décidé** : « go barque tout seul, pas de naufrage, on à un personnage motivé, pas quelqu'un qui c'est perdu ». **La dernière phrase** : « j'aime pas les phrases globalement » ; toujours à trouver.
+- **La dernière phrase, choisie** : « Et cette fois, tu serais là. » (« j'aime bien la 2 »). **Le storyboard, troisième version** (17 planches, à juger ; l'image, puis le texte) :
+  1. Le village prospère au milieu de l'île, au soleil. *Il était une île, et un village prospère, où vivaient trois familles nobles.*
+  2. La même image, couverte par l'ombre d'une voile immense, un paon dessus. *Un matin, l'Empire se souvint d'eux.*
+  3. Le messager de dos, un paon sur sa cape ; les villageois tout petits. *« Sa Majesté exige un tribut digne d'elle. Vous avez deux jours. »*
+  4. La panique, les coffres retournés. *On ne disait pas non à l'Empire. Mais comment payer ?*
+  5. L'épée à l'ours. *La première famille donna son épée.*
+  6. La coupe au renard. *La deuxième, sa coupe.*
+  7. La boussole à la belette. *La troisième, sa boussole.*
+  8. La forge, la nuit ; au mur, le dessin d'un paon superbe. *On en ferait un paon d'or, l'emblème de l'Empereur. L'idée était excellente.*
+  9. Le drap se lève : une poule à queue de paon. *Le forgeron fit de son mieux.*
+  10. Le messager, figé, sans visage. *« C'est une plaisanterie ? »*
+  11. La nuit, des lanternes sur la mer à perte de vue. *Le messager le prit pour une injure.*
+  12. Le matin, une voile au paon déchirée sur la plage, le village debout. *Contre toute attente, le village gagna.*
+  13. La fête ; la statue cligne des yeux ; un œuf d'or. *Et ce miracle donna vie à la poule.*
+  14. Trois mains sur la poule ; derrière, l'ours, le renard, la belette. *Chaque famille avait donné ce qu'elle avait de plus précieux. Chacune la réclama.*
+  15. Trois bannières s'éloignent, le village vide ; la poule ferme les yeux. *La guerre ne cessa que lorsque la poule s'endormit.*
+  16. La poule ouvre un œil, un œuf roule. *Trois cents ans plus tard, elle se réveilla, et pondit à nouveau !*
+  17. Seul dans sa barque, de dos, la voile gonflée, l'île à l'horizon. *Et cette fois, tu serais là.* Puis le titre, la barque touche le sable, on joue.

@@ -878,3 +878,10 @@
   13. Trois bannières s'éloignent, la poule ferme les yeux. *Les alliés d'hier prirent les armes, et ne les déposèrent que lorsque la poule s'endormit.*
   14. La poule ouvre un œil, un œuf roule. *Trois cents ans plus tard, elle se réveilla, et pondit à nouveau !*
   15. Seul dans sa barque, la voile gonflée, l'île à l'horizon. *(la musique seule)*
+- **Le storyboard, ses retours sur la cinquième version** : « C'est mieux » ; **les planches 1, 2, 8, 9, 10, 12, 13, 14 et 15 : « c'est très bien », gardées**. À reprendre : la 3 (« ils avaient de quoi le contenter »), la 4 (« Je vois plus un exploit »), la 5 (« pas forcément marquant »), la 6 (« on dirait que c'est un marin random »), la 7 (« faut quand même qu'on est l'info que l'or fu fondu pour faire un paon »), la 11 (« Pas terrible »). **Proposé, à juger** :
+  - 3. *On ne refusait rien à l'Empire. Il fallut se résoudre à céder ce qui n'avait pas de prix.*
+  - 4. *La première famille donna l'épée de l'aïeul qui, seul, avait tenu un col contre une armée entière.*
+  - 5. *La deuxième, la coupe qu'un roi affamé avait jadis cédée à leurs ancêtres, contre un morceau de pain.*
+  - 6. *La troisième, la boussole de leur aïeule, partie plus loin qu'aucune carte, et revenue.*
+  - 7. *« Un paon d'or pour l'Empereur ! » On fondit les trois trésors en un seul, et l'on s'en remit au forgeron.*
+  - 11. *On fêtait encore la victoire quand la poule ouvrit les yeux, et pondit un œuf d'or.*

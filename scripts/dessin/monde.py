@@ -66,7 +66,7 @@ class Coin(Lieu):
         """autour des allées dessinées : leurs coins restent nets, pas de pavé en vrac dans l'angle"""
         X, Y = np.meshgrid(np.arange(s.w), np.arange(s.h)); m = np.zeros((s.h, s.w), bool)
         for nom, a, b, e, d in PL.PLACES:
-            if PL.COEURS.get(nom, (0, 0, ''))[2] in ('allee', 'entree', 'pas'): (x0, y0), (x1, y1) = s.P(a, b), s.P(e, d); m |= (X > x0-r) & (X < x1+r) & (Y > y0-r) & (Y < y1+r)
+            if PL.COEURS.get(nom, (0, 0, ''))[2] in ('allee', 'terrasse', 'entree', 'pas'): (x0, y0), (x1, y1) = s.P(a, b), s.P(e, d); m |= (X > x0-r) & (X < x1+r) & (Y > y0-r) & (Y < y1+r)
         return m
     def coins(s, place=False, r=26):
         """deux routes qui se croisent : le coin entre elles est rond, jamais à angle droit (l'usure des roues) ; il est à la plus proche des deux"""

@@ -20,11 +20,11 @@ def taille(im, m, ident, T, base, ecart=1, joint=0, eclat=1.):
     j = m & (g(1, 0) | g(0, -1)); hd = m & ~j & (np.roll(j, 1, 0) | np.roll(j, -1, 1)); bg = m & ~j & ~hd & (g(-1, 0) | g(0, 1)); v = tire(ident); t = base+np.where(v > .87, ecart, np.where(v < .24, -ecart, 0)); u = tire(ident, 7)
     Y, X = np.mgrid[:m.shape[0], :m.shape[1]]; k = t+np.where(hd & (u < eclat), 1, 0)-np.where(bg, 1, 0); usure = (tire(ident, X//3, Y//2) > .965) & ~hd & ~bg & ~j; k = np.where(usure, t-1, k); k = np.where(j, joint, k); im[m] = T[np.clip(k, 0, len(T)-1)][m]
 PALIER = 3      # à quel niveau on dessine les marchés : 1 de la terre battue, 2 des pavés, 3 l'ouvrage du royaume (« la pierre, le bois, le fer » de tout l'île)
-CHEZ = {'trone': 'montagnes', 'roi': 'plaines', 'honneur': 'plaines', 'jardin': 'plaines', 'sable': 'plaines', 'allee': 'plaines', 'entree': 'plaines', 'pas': 'plaines'}      # le parvis du trône est chez le roi des montagnes
+CHEZ = {'trone': 'montagnes', 'roi': 'plaines', 'honneur': 'plaines', 'jardin': 'plaines', 'sable': 'plaines', 'allee': 'plaines', 'terrasse': 'plaines', 'entree': 'plaines', 'pas': 'plaines'}      # le parvis du trône est chez le roi des montagnes
 def marge(pays, dx, dy, rr):
     """la forme d'une place (dx, dy : à combien des bords) : ronde aux angles ; dans les montagnes, coupée d'équerre ; à la guilde, en alvéole"""
     d = np.minimum(dx, dy)
-    if pays in ('honneur', 'jardin', 'allee', 'entree', 'pas'): return d
+    if pays in ('honneur', 'jardin', 'allee', 'terrasse', 'entree', 'pas'): return d
     if pays in ('roi', 'sable'): return np.minimum(d, (dx+dy-26)*.707)
     if pays in ('montagnes', 'trone'): return np.minimum(d, (dx+dy-52)*.707)
     if pays == 'guilde': return np.minimum(d, dx*.866+dy*.5-58)

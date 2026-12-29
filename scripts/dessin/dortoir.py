@@ -33,8 +33,7 @@ def salle(w=96, h=58, cadre=9, quoi='table', bois=False):
 @functools.lru_cache(None)
 def lune(r=17):
     """l'emblème du dortoir : une lune d'argent et trois étoiles sur un disque de nuit, cerclé de pierre"""
-    R = r+6; n = 2*R+3; Y, X = np.mgrid[:n, :n]; c = R+1; q = np.hypot(X-c, Y-c); L = (X-c)-(Y-c); a = np.zeros((n, n, 4), np.uint8); a[q < R+1] = (0, 0, 0, 255); C, F, B = rgb(CREME), rgb(FER), rgb(gam('0c1434 16244e 20366e 2e4c90 4668b0')); an = np.degrees(np.arctan2(Y-c, X-c)); m = (q < R) & (q > r+.8); a[m, :3] = C[np.where((an % 30) < 2.4, 1, np.where(L > 4, 4, np.where(L < -12, 2, 3)))][m]
-    m = q < r; a[m, :3] = B[np.where(L > r*.7, 2, np.where(L < -r*.6, 0, 1))][m]; f = lambda e: (np.hypot(X-c+2, Y-c) < r*.68+e) & (np.hypot(X-c-4.4, Y-c+2.6) > r*.56-e); a[f(1.1) & (q < r), :3] = 0; m = f(0) & (q < r); a[m, :3] = F[np.where(np.hypot(X-c+2, Y-c) > r*.5, 4, 3)][m]
+    a = disque(r).copy(); n = len(a); Y, X = np.mgrid[:n, :n]; c = n//2; q = np.hypot(X-c, Y-c); F = rgb(FER); f = lambda e: (np.hypot(X-c+2, Y-c) < r*.68+e) & (np.hypot(X-c-4.4, Y-c+2.6) > r*.56-e); a[f(1.1) & (q < r), :3] = 0; m = f(0) & (q < r); a[m, :3] = F[np.where(np.hypot(X-c+2, Y-c) > r*.5, 4, 3)][m]
     for x, y in ((7, -7), (10, 1), (5, 6)):
         for i, j in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)): a[c+y+j, c+x+i, :3] = F[4]
     return a

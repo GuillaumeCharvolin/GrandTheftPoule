@@ -64,12 +64,17 @@ def escaliers_(palier, leve=140):
             x = s*(k-4)*run; a, b = sorted((x, x+s*run)); zt = zb+(k+1)*HR/8; L += [pave(a, b, y0, y0+14, zb, zt-2.4, SOMBRE if palier == 3 else m, 'maconne' if palier == 3 else 'bois', **(dict(h=8, l=19) if palier == 3 else dict(axe='z', lame=6)), g=g, dt=1 if palier == 3 else 0, graine=4), pave(a-.8, b+.8, y0, y0+15.4, zt-2.4, zt, m, 'uni', g=groupe(), dt=2)]
     return L
 @functools.lru_cache(None)
-def cles(l=30, dore=False):
-    """l'emblème du cachot : deux énormes clés croisées"""
-    n = 2*l+7; Y, X = np.mgrid[:n, :n]; c = n//2; a = np.zeros((n, n, 4), np.uint8); M_ = (rgb(OR), rgb(FER)) if dore else (rgb(FER), rgb(FER)); s2 = 2**.5
-    for s, F in ((-1, M_[1]), (1, M_[0])):
-        u = ((X-c)*s-(Y-c))/s2; v = ((X-c)*s+(Y-c))/s2; f = lambda e: (np.abs(v) < 2.6+e) & (u > -l*.55) & (u < l*1.05+e) | ((np.hypot(u+l*.78, v) < 9+e) & (np.hypot(u+l*.78, v) > 4.4-e)) | (u > l*.62-e) & (u < l*.8+e) & (v > -1) & (v < 9+e) | (u > l*.9-e) & (u < l*1.05+e) & (v > -1) & (v < 11+e) | (np.abs(u+l*.42) < 2+e) & (np.abs(v) < 5+e)
-        o = f(1.3); a[o] = (0, 0, 0, 255); m = f(0); a[m, :3] = F[np.where(v*s < -.8, 4, np.where(v*s < 1, 3, 2))][m]
+def disque(r=17, ton=1):
+    """le médaillon des maisons du roi : un disque de nuit cerclé de pierre ; dessus, ce qu'on y fait (les clés du cachot, la lune du dortoir)"""
+    R = r+6; n = 2*R+3; Y, X = np.mgrid[:n, :n]; c = R+1; q = np.hypot(X-c, Y-c); L = (X-c)-(Y-c); a = np.zeros((n, n, 4), np.uint8); a[q < R+1] = (0, 0, 0, 255); C, B = rgb(CREME), rgb(gam('0c1434 16244e 20366e 2e4c90 4668b0')); an = np.degrees(np.arctan2(Y-c, X-c)); m = (q < R) & (q > r+.8); a[m, :3] = C[np.where((an % 30) < 2.4, 1, np.where(L > 4, 4, np.where(L < -12, 2, 3)))][m]
+    m = q < r; a[m, :3] = B[np.where(L > r*.7, 2, np.where(L < -r*.6, 0, 1))][m]; return a
+@functools.lru_cache(None)
+def cles(r=17):
+    """l'emblème du cachot : deux clés croisées sur leur médaillon"""
+    a = disque(r).copy(); n = len(a); Y, X = np.mgrid[:n, :n]; c = n//2; l = r*1.06; k = l/24; F = rgb(FER); s2 = 2**.5; dans = np.hypot(X-c, Y-c) < r
+    for s in (-1, 1):
+        u = ((X-c)*s-(Y-c))/s2; v = ((X-c)*s+(Y-c))/s2; h = np.hypot(u+l*.6, v); f = lambda e: (np.abs(v) < 1.5+e) & (u > -l*.4) & (u < l*.86+e) | (h < 5.6+e) & (h > 2.6-e) | (u > l*.42-e) & (u < l*.56+e) & (v > -1) & (v < 5.4+e) | (u > l*.72-e) & (u < l*.86+e) & (v > -1) & (v < 6.4+e)
+        o = f(1.1) & dans; a[o] = (0, 0, 0, 255); m = f(0) & dans; a[m, :3] = F[np.where(v*s < -.6, 4, np.where(v*s < .8, 3, 2))][m]
     return a
 @functools.lru_cache(None)
 def cage(palier=3, w=34, h=48):
@@ -121,7 +126,7 @@ def chatelet(palier, y0, y1):
     L += [pave(-m-8, m+8, y0-4, y1+9, hg, hg+8, CREME, 'maconne', h=9, l=27, g=groupe(), dt=1)]; n = round((2*m+16)/20); p = (2*m+16)/n; L += [pave(-m-8+i*p+3, -m-8+(i+1)*p-3, y1+2, y1+9, hg+8, hg+20, CREME, 'uni', g=groupe(), dt=1) for i in range(n)]
     L += [pave(-w/2-8, w/2+8, y1, y1+12-4*k, 0, 4+4*k, CREME, 'maconne', h=99, l=24, g=groupe(), dt=1) for k in range(2)]+pose_tampon(grand_portail(w, h, c_, palier), 0, 8, y1+4, 4)+[q for s in (-1, 1) for q in pose_tampon(verriere(8, 30, 4), s*(m-13), 34, y1, 3)]
     L += [pave(-15, 15, y0+12, y0+30, hg+8, hg+10, FONCE, 'bois', g=groupe(), dt=1), pave(-12, 12, y0+14, y0+28, hg+10, hg+11, CHENE, 'bois', lame=5, g=groupe(), dt=1)]      # la trappe du toit
-    def peint(im, ox, oy): e = Image.fromarray(cles(24 if palier == 3 else 21, False)); im.alpha_composite(e, (round(ox-e.width/2), round(oy+y1+10-(hg+1)-e.height/2)))
+    def peint(im, ox, oy): e = Image.fromarray(cles(19 if palier == 3 else 17)); im.alpha_composite(e, (round(ox-e.width/2), round(oy+y1+10-(hg+1)-e.height/2)))
     return L, peint
 def grue(palier, R, e):
     """la grue, sur son bastion : la roue où marche un garde, le mât, la flèche au-dessus du puits, la cage au bout de sa chaîne"""
@@ -192,7 +197,7 @@ def cachot1():
     # la porte
     m, hg, y0, y1 = 44, 76, K*Re+2, round(K*Re)+34; Q_ = pans(-m, m, y0, y1, 0, hg)+[tronc(s*m, y1-1, 0, hg+4, 8, FONCE, 0) for s in (-1, 1)]+[pave(-m-10, m+10, y0-3, y1+9, hg, hg+6, CHENE, 'bois', long=60, g=groupe(), dt=1)]+palis(-m-9, m+9, y1+5, hg+6, hg+24, 5, liens=(.5,))+[tronc(q, y1+5-k*9.5, hg+6, hg+24+(k % 2)*2, 5, dt=k % 2) for q in (-m-8, m+8) for k in range(1, 5)]
     Q_ += [pave(-28, 28, y1, y1+11-4*k, 0, 4+4*k, CHENE, 'bois', long=30, g=groupe(), dt=1) for k in range(2)]+pose_tampon(bois_portail(grand_portail(44, 52, 8, 1)), 0, 8, y1+3, 4)
-    def p2(im, ox, oy): e_ = Image.fromarray(cles(19, False)); im.alpha_composite(e_, (round(ox-e_.width/2), round(oy+y1+10-(hg+12)-e_.height/2)))
+    def p2(im, ox, oy): e_ = Image.fromarray(cles(15)); im.alpha_composite(e_, (round(ox-e_.width/2), round(oy+y1+10-(hg+12)-e_.height/2)))
     g, gx, gy = rends(G_, W, HT, bas=bas); q = np.array(g); q[q[..., 3] < 255] = 0; im.alpha_composite(Image.fromarray(q), (ox-gx, oy-gy)); k = Image.fromarray(cage(1, 30, 40)); zc = H-46; corde(im, (ox+xm-2, oy+9-H-24), (ox+bx+4, oy+2-bz+1), 1); corde(im, (ox+bx+2, oy+6-bz+6), (ox+bx+2, oy-zc-k.height+3)); im.alpha_composite(k, (round(ox+bx+2-k.width/2), round(oy-zc-k.height)))
     g, gx, gy = rends(Q_, W, HT, bas=bas, peint=[p2]); im.alpha_composite(ombre_propre(g), (ox-gx, oy-gy)); b_ = Image.fromarray(np.array(FO.etendard('plaines', 42))); [sur_rond(im, ox, oy, s*(Re+7)*math.sin(math.radians(46)), 0, (Re+7)*math.cos(math.radians(46)), 8, b_) for s in (-1, 1)]; return im, ox, oy
 if __name__ == '__main__': import maisons_du_roi as MR; MR.garde('cachot', int(sys.argv[1]), cachot(int(sys.argv[1])), *sys.argv[2:3])

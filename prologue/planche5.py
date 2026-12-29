@@ -75,7 +75,7 @@ def coupe(d, x, y, t):                  # au bout du bras, devant le soleil : ce
     g = round(14 * max(0, 1 - abs(k - 1.12) * 4)); X, Y = x + 7, y - 21
     if g: d.line((X - g, Y, X + g, Y), fill=OR[4]); d.line((X, Y - g, X, Y + g), fill=OR[4]); d.rectangle((X - 1, Y - 1, X + 1, Y + 1), fill=(255, 255, 255))
 
-def heroine(im, t):
+def heroine(im, t, leve=1., eclat=None):          # leve : 0, le bras baissé, sans la coupe ; 1, la coupe au soleil
     d = ImageDraw.Draw(im); x, y = 236, CRETE + 1; b = .5 * s_(t, 1); D = c('1b1833'); E = c('332a48')
     p = lambda pts, f: d.polygon([(x + u, y + v) for u, v in pts], fill=f); l = lambda pts, f, w=1: d.line([(x + u, y + v) for u, v in pts], fill=f, width=w)
     # l'âne : campé, une jambe levée, la tête droite
@@ -95,10 +95,13 @@ def heroine(im, t):
     # elle : droite, la main sur la bride, la coupe levée
     p([(-6, -42), (7, -42), (13, -30), (11, -19), (17, -17), (16, -14), (7, -15), (6, -28), (-5, -33)], NOIR); l(((-3, -40), (6, -39), (12, -30), (10, -20)), D)
     p([(-5, -40), (-6, -53 + b), (-3, -62 + b), (6, -62 + b), (8, -52 + b), (7, -40)], NOIR); l(((0, -58 + b), (1, -44)), D); l(((-5, -45), (6, -45)), c('6d5a52'))
-    p([(5, -60 + b), (10, -54 + b), (14, -49), (11, -47), (5, -52 + b)], NOIR); p([(3, -62 + b), (-4, -63 + b), (-12, -70 + b), (-12, -83 + b), (-8, -83 + b), (-8, -72 + b), (-3, -67 + b), (2, -58 + b)], NOIR)
+    p([(5, -60 + b), (10, -54 + b), (14, -49), (11, -47), (5, -52 + b)], NOIR)
+    if leve >= 1: p([(3, -62 + b), (-4, -63 + b), (-12, -70 + b), (-12, -83 + b), (-8, -83 + b), (-8, -72 + b), (-3, -67 + b), (2, -58 + b)], NOIR)
     p([(0, -61 + b), (1, -65 + b), (0, -70 + b), (1, -75 + b), (4, -78 + b), (9, -78 + b), (12, -75 + b), (12, -72 + b), (14, -70 + b), (12, -69 + b), (11, -65 + b), (7, -64 + b), (6, -60 + b)], NOIR)     # la tête haute
     h = [1.8 * s_(t, 2, -k * .8 + 1) * k / 3 for k in range(4)]; p([(3, -76 + b), (0, -72 + b), (-6, -66 + b), (-15, -64 + h[1]), (-25, -66 + h[2]), (-33, -62 + h[3]), (-24, -60 + h[2]), (-12, -57 + h[1]), (0, -58 + b), (5, -66 + b)], NOIR)
-    coupe(d, x - 10, round(y - 83 + b), t)
+    if leve >= 1: coupe(d, x - 10, round(y - 83 + b), t if eclat is None else eclat)
+    elif leve > 0:                      # le bras monte, par derrière
+        a = math.radians(255 - 142 * leve); u, v = -1 + 23 * math.cos(a), -60 - 23 * math.sin(a); l(((0, -59 + b), (u, v + b)), NOIR, 5); coupe(d, round(x + u), round(y + v + b), 4)
 
 def noble(d, x, y, k, so, T, bord, cote, dodo=0.):
     """Vu de dos : les épaules, la nuque, un chapeau trop grand. cote : de quel côté vient la lumière."""
@@ -144,10 +147,20 @@ def decor():
 @functools.lru_cache(None)
 def butte():
     im = decor().copy(); colline(im); return im, Image.fromarray(((YY >= crete(XX.astype(float))) * 255).astype(np.uint8))
-def image(t):
+def image(t, leve=1., eclat=None):
     im = decor().copy(); b, m = butte(); im.paste(b, (0, 0), m); cavaliers(im, t)
     for a in ((88, 206, 38, 100, 1, 0), (394, 206, 40, 108, -1, 0), (34, 214, 58, 176, 1, 1), (450, 214, 60, 186, -1, 1)): tente(im, t, *a)
-    heroine(im, t); paille(im, t); foule(im, t)
+    heroine(im, t, leve, eclat); paille(im, t); foule(im, t)
     out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("La deuxième, la coupe d'une course dont le dernier, par moquerie, recevait un sac de blé.", "Leur aïeule avait faim. Elle s'y présenta à dos d'âne, et gagna.")
-if __name__ == '__main__': P.sortir('planche5', image, TEXTE)
+TEXTE = ("Chez la deuxième, l'aïeule avait couru sur l'âne de la famille,", "pour le sac de blé promis, par moquerie, au dernier.")
+CHUTE = ("Elle gagna la course, et la coupe.",)
+def film():
+    """Le contexte, un silence, puis la chute : le bras se lève pendant qu'elle s'écrit, l'or brille sur le dernier mot."""
+    fin1 = 14 + round(sum(map(len, TEXTE)) / 1.5) + 22; T = fin1 + 100
+    for f in range(T):
+        g = f - fin1; leve = min(1, max(0, (g - 6) / 9)); im = image(f % N, leve, (g + 5) % N)
+        im = P.ecrire(im, int((f - 14) * 1.5), TEXTE) if g < 0 else P.ecrire(im, int(g * 1.5), CHUTE); yield P.fondu(im, min(1, f / 14, (T - 1 - f) / 14))
+if __name__ == '__main__':
+    ou = os.path.join(P.ICI, 'planche5')
+    if sys.argv[1:2] == ['film']: P.encode(ou, film())
+    else: P.ecrire(image(round(N * 1.12 / 1.7)), 999, CHUTE).resize((W * 4, P.H * 4), 0).save(sys.argv[2] if len(sys.argv) > 2 else ou + '.png')

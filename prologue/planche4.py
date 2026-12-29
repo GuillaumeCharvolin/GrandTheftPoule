@@ -269,6 +269,15 @@ def ecrire(im, n, TEXTE, force=1):         # l'écriture du jeu ; les lettres ar
 def fondu(im, f):                   # le noir vient par crans, comme sur une vieille machine
     f = round(f * 6) / 6; return im if f >= 1 else im.point(lambda v: int(v * f))
 
+def encode(ou, images):             # un film, en gif (une image sur deux) et en mp4
+    images = list(images); g = [x.resize((W * 2, H * 2), 0).quantize(200, dither=0) for x in images[::2]]
+    g[0].save(ou + '.gif', save_all=True, append_images=g[1:], duration=160, loop=0)
+    ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '12.5', '-i', '-', '-vf', 'scale=1920:1080:flags=neighbor', '-r', '25', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ou + '.mp4'], stdin=subprocess.PIPE)
+    for x in images: ff.stdin.write(x.tobytes())
+    ff.stdin.close(); ff.wait()
+def film():
+    T = 140
+    for t in range(T): yield fondu(ecrire(image(t % N), int((t - 14) * 1.5), TEXTE), min(1, t / 14, (T - 1 - t) / 14))
 def sortir(nom, image, texte):      # la même sortie pour toutes les planches : l'image fixe, la boucle, le film
     quoi = sys.argv[1] if len(sys.argv) > 1 else 'image'; ou = os.path.join(ICI, nom)
     if quoi == 'image':

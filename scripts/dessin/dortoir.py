@@ -77,6 +77,7 @@ def beffroi(palier, yb, zc):
 @functools.lru_cache(None)
 def dortoir(palier=3):
     """le dortoir en entier : une cour d'auberge à galeries ; rend l'image et où est son (0, 0) : le milieu de l'entrée de la cour"""
+    if palier == 3: import dortoir3 as D3; return D3.dortoir3()
     n = palier; bois = palier == 1; hb, he = {1: 62, 2: 72, 3: 78}[palier], 42; X1, X2, yb, D = 108, 202, -96, 66; xw = (X1+X2)/2; zt = hb+n*he; L = [pave(-X1, X1, yb, 6, 0, 2, CREME if not bois else SOL, 'maconne' if not bois else 'bois', **(dict(h=13, l=25) if not bois else dict(lame=8, long=70)), g=groupe(), dt=0 if not bois else 0)]
     # le corps du fond : la grande salle en bas, trois fenêtres et une galerie de chaque côté de la tour
     if bois: L += pans(-X1, X1, yb-D, yb, 0, hb)

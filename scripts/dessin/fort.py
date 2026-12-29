@@ -143,6 +143,10 @@ WWWW..NNNNN
 ........IDD
 .........NN
 ..........D"""}      # la moitié gauche ; l'autre est la même, et la colonne du milieu prolonge
+TETE34 = {'plaines': 'D.....|DD....|DID...|DIID..|DDDDDD|DDDDDD|DDEEDD|WDEEDD|WWDDDD|.WWWDD|..WWDD|..WWWN|...WWN|....WW',
+    'port': '...DDDD|.DDDDDD|DIIDDDD|DIDDDDD|DDDDDDD|.DWWDDD|.IEEIDD|.IEEIDD|.WIIDDD|..WWDDD|...WWDN|....WWN|....WWW',
+    'montagnes': 'DD.....|DIDD...|DIIDDDD|DDDDDDD|.DDDDDD|.DIIDDD|DDDIDDD|DDDEEDD|DDDDDWW|IDDDWWN|IDDDWNN|.IDDWWN|.IDWWWN|.IDWNNN|..IDWNN|..IIWNN|....IWW',
+    'guilde': '....D..|.....D.|.....DD|....DDD|....DED|.WW.DED|WWWWIDD|WWWWDDD|WWWWDDD|.WWWIDD|..WW.ID|.WW.NNN|.WW.DDD|WWW.DDD|WW..NNN|.W..DDD|...IDDD|....NNN|....IDD|.....ID|......N|......D'}      # les mêmes bêtes sur un drap vu de trois quarts (`porte34.banniere`) : aussi hautes, plus étroites ; la moitié gauche, l'autre est son reflet
 def drap(pays): import porte34 as Q; return Q.PAYS[pays][1]
 def style(pays): import porte34 as Q; return dict(BR.muraille(pays), fenetre=1, toit=Q.PAYS[pays][0], pays=pays)      # le même dessin partout ; la pierre, les toits et les draps disent chez qui l'on est
 def etendard(pays='plaines', h=58, entier=False):

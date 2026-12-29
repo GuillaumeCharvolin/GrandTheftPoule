@@ -174,6 +174,7 @@ Toujours commencer par la colonne de gauche.
 - **Dès qu'un dessin sert souvent, en faire une pièce de la famille, partout** (« utilise ce principe plus souvent », 28/12). Les volets aux couleurs du royaume (« j'adore ») vont à toute fenêtre qui a la place ; à côté d'une porte, un seul battant, du côté du dehors.
 - **Deux choses côte à côte se lisent séparément** (« c'est confus ici, qu'est ce qui est quoi », le bûcher collé au linge, 28/12) : un vide entre elles, une silhouette chacune.
 - Un contour de fenêtre est une vraie pièce : linteau, montants, appui, chevilles ou joints ; ni une bande claire épaisse, ni un trait nu.
+- **Une bannière porte toujours sa bête**, dans toutes les vues (« c'est un oubli », les portes de trois quarts, 29/12) : de biais, on la redessine à la main, aussi haute et plus étroite (`fort.TETE34`).
 - Une pancarte : grande, l'emblème en gros sur du bois sombre qui a ses planches ; jamais un aplat autour.
 - Seule la poule d'or est dorée. Un toit est celui de son royaume ; aux plaines, il dit aussi à quoi sert le bâtiment (`couvertures.USAGES` : terre cuite, bardeaux, planches, tuiles vertes, « super beau »). Une couverture se dessine tuile par tuile, un rang entier à la gouttière ; plus de paille. Les deux tours d'une porte sont les mêmes.
 

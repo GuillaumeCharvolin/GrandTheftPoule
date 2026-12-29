@@ -122,17 +122,20 @@ class Porte:
             for i in range(1, w-1):
                 if n[y0-j, x0+i]: q[y0-j, x0+i, :3] = {'M': ton(s.C, .84), 'C': ton(s.C, .95), 'D': ton(s.M, .78), 'L': s.L, '.': s.C}[G_[(j-1) % 10][i-1]]
         o_ = n & ~np.roll(n, 2, 0); q[o_, :3] = ton(q[o_, :3], .74); q[n, 3] = 255; s.pose(q); colle(s.o, D_, x0, y0)
-    def banniere(s, a, b, z, w=24, h=60):
-        """la bannière, pendue à la face de devant : le même drap, les mêmes ors, vus de biais"""
+    def banniere(s, a, b, z, w=22, h=60):
+        """la bannière, pendue à la face de devant : le même drap, les mêmes ors, la même bête (`fort.TETE34`), vus de biais"""
         q = s.neuf(); m, u, v = s.so(a, b, w, z-h, z); y = z-1-v; cx = w/2-.5; O = np.array(hx('7a4a10 b87a1c e0a838 f8d070')); V = np.array(hx(s.pays[1])); fin = h-1-np.abs(u-cx).astype(int); n = m & (y < fin); pli = np.array([1, 1, 2, 2, 2, 2, 1, 1, 2, 2, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 2, 2, 3, 3]); pli = pli[:w] if s.sens > 0 else pli[:w][::-1]; q[n, :3] = V[pli[u[n]]]
-        d_ = n & ((u < 4) | (u >= w-4) | (y > fin-5)); jour = (u > cx) == (s.sens > 0); q[d_, :3] = O[np.where(jour, 2, 1)[d_]]; q[d_ & ((u == 3) | (u == w-4) | (y == fin-4)) & (u > 2) & (u < w-3), :3] = O[0]; q[n & (y < 5), :3] = ton(q[n & (y < 5), :3], .7); q[n, 3] = 255; s.pose(q)
-        q = s.neuf(); m, u, v = s.so(a-2, b, w+4, z-2, z+2); q[m, :3] = O[2]; q[m & (v == z+1), :3] = O[3]; q[m & (v == z-2), :3] = O[1]; q[m, 3] = 255; s.pose(q)
+        d_ = n & ((u < 2) | (u >= w-2) | (y > fin-5)); jour = (u > cx) == (s.sens > 0); q[d_, :3] = O[np.where(jour, 2, 1)[d_]]; q[n & ((y == fin-4) | (u == 2) | (u == w-3)) & (u > 1) & (u < w-2), :3] = O[0]; q[n & (y < 5), :3] = ton(q[n & (y < 5), :3], .7); q[n, 3] = 255
+        G = FO.TETE34[s.nom].split('|'); G = np.array([list(g+g[::-1]) for g in G]); L = G.shape[1]; x_, y_ = u-(w-L)//2, y-(13 if len(G) > 20 else 16); d = n & (x_ >= 0) & (x_ < L) & (y_ >= 0) & (y_ < len(G)); g = np.full(n.shape, '.'); g[d] = G[y_[d], x_[d]]
+        T = dict(D=O[np.where(y_ < 9, 2, 1)+jour], I=O[0], W=np.where(jour[..., None], (255, 244, 214), (232, 210, 160)), E=V[0], N=V[0])
+        for k, c in T.items(): z_ = g == k; q[z_, :3] = np.broadcast_to(c, q[..., :3].shape)[z_]
+        s.pose(q); q = s.neuf(); m, u, v = s.so(a-1, b, w+2, z-2, z+2); q[m, :3] = O[2]; q[m & (v == z+1), :3] = O[3]; q[m & (v == z-2), :3] = O[1]; q[m, 3] = 255; s.pose(q)
     def couches(s, b0=4):
         """du fond vers nous : la tour du fond et le flanc du passage ; le mur, sa herse et son ombre (quelqu'un dans le passage se pose avant) ; le parapet de devant et la tour de devant (un garde du rempart se pose avant)"""
         c, O = COTE, []
         def fin(): O.append(affine(s.o, s.D)); s.o = s.neuf()
-        s.tour(-c, 0, 4); s.biaise(0, 9, H_P); s.toit(-c, 0, 4); s.banniere(8-c, 0, H_T-24); s.mur(b0, 'passage'); fin()
-        s.mur(b0, 'mur'); s.ronde(b0, 0); fin(); s.ronde(b0, 1); s.tour(LG, 0, 6); s.de_face(LG+COTE+2, -2, H_P-39); s.toit(LG, 0, 6); s.banniere(LG+4, 0, H_T-24, 20); fin(); t = s.neuf(); [colle(t, q, 0, 0) for q in O]
+        s.tour(-c, 0, 4); s.biaise(0, 9, H_P); s.toit(-c, 0, 4); s.banniere(9-c, 0, H_T-24); s.mur(b0, 'passage'); fin()
+        s.mur(b0, 'mur'); s.ronde(b0, 0); fin(); s.ronde(b0, 1); s.tour(LG, 0, 6); s.de_face(LG+COTE+2, -2, H_P-39); s.toit(LG, 0, 6); s.banniere(LG+3, 0, H_T-24); fin(); t = s.neuf(); [colle(t, q, 0, 0) for q in O]
         for x, y in doubles(t): q = next(q for q in O[::-1] if q[y+1, x+1, 3] == 255); q[y+1, x+1, :3] = s.D      # un trait double, d'une couche à l'autre
         return [FO.img(q if s.sens > 0 else q[:, ::-1]) for q in O]
     def rend(s):

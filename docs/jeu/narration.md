@@ -31,4 +31,4 @@ Un village prospère, trois familles nobles sans lien de sang. L'Empire exige un
 15. Le joueur seul dans sa barque, la voile gonflée, l'île à l'horizon. *(pas de texte : une musique de départ de grande aventure)* Puis le titre, la barque touche le sable, on joue.
 
 ## Les dessins (`prologue/`)
-Un style à part, sans rapport avec `art/` : 480 × 270, l'image sur 224 lignes et la bande du texte dessous. L'essai, à juger : la planche 4 (`python3 prologue/planche4.py image`, ou `film`).
+Un style à part, sans rapport avec `art/` : 480 × 270, l'image sur 224 lignes et la bande du texte dessous. `python3 prologue/planche4.py image` (ou `film`) ; ce que toutes partagent (ciel, neige, écriture, sortie) est dans `planche4.py`. Faites : la 4 (« ok ») et la 5 (à juger). La nuit bleue, l'or de l'objet qui brille ; la seule autre chaleur est le feu.

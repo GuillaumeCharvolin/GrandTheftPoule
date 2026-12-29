@@ -258,7 +258,7 @@ def image(t):
     out = Image.new('RGB', (W, H), c('05060e')); out.paste(im, (0, 0)); return out
 
 TEXTE = ("La première famille donna l'épée de l'aïeul qui, seul,", "avait tenu un col contre une armée entière.")
-def ecrire(im, n, force=1):         # l'écriture du jeu ; les lettres arrivent une à une
+def ecrire(im, n, TEXTE, force=1):         # l'écriture du jeu ; les lettres arrivent une à une
     sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(ICI, '..', 'scripts', 'dessin'))
     import lettres
     im = im.convert('RGBA'); encre = tuple(round(5 + (v - 5) * force) for v in c('e6dcc0')) + (255,)
@@ -269,15 +269,15 @@ def ecrire(im, n, force=1):         # l'écriture du jeu ; les lettres arrivent 
 def fondu(im, f):                   # le noir vient par crans, comme sur une vieille machine
     f = round(f * 6) / 6; return im if f >= 1 else im.point(lambda v: int(v * f))
 
-if __name__ == '__main__':
-    quoi = sys.argv[1] if len(sys.argv) > 1 else 'image'
+def sortir(nom, image, texte):      # la même sortie pour toutes les planches : l'image fixe, la boucle, le film
+    quoi = sys.argv[1] if len(sys.argv) > 1 else 'image'; ou = os.path.join(ICI, nom)
     if quoi == 'image':
-        ecrire(image(round(N * 1.12 / 1.7)), 999).resize((W * 4, H * 4), 0).save(sys.argv[2] if len(sys.argv) > 2 else os.path.join(ICI, 'planche4.png'))
-    else:
-        boucle = [image(t) for t in range(N)]
-        g = [ecrire(b, 999).resize((W * 2, H * 2), 0) for b in boucle[::2]]
-        pal = g[int(N * .33)].quantize(255); g = [x.quantize(palette=pal, dither=0) for x in g]
-        g[0].save(os.path.join(ICI, 'planche4.gif'), save_all=True, append_images=g[1:], duration=160, loop=0)
-        T = 3 * N; ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '12.5', '-i', '-', '-vf', 'scale=1920:1080:flags=neighbor', '-r', '25', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', os.path.join(ICI, 'planche4.mp4')], stdin=subprocess.PIPE)
-        for t in range(T): ff.stdin.write(fondu(ecrire(boucle[t % N], int((t - 14) * 1.5)), min(1, t / 14, (T - 1 - t) / 14)).tobytes())
-        ff.stdin.close(); ff.wait()
+        ecrire(image(round(N * 1.12 / 1.7)), 999, texte).resize((W * 4, H * 4), 0).save(sys.argv[2] if len(sys.argv) > 2 else ou + '.png'); return
+    boucle = [image(t) for t in range(N)]
+    g = [ecrire(b, 999, texte).resize((W * 2, H * 2), 0) for b in boucle[::2]]
+    pal = g[int(N * .33)].quantize(255); g = [x.quantize(palette=pal, dither=0) for x in g]
+    g[0].save(ou + '.gif', save_all=True, append_images=g[1:], duration=160, loop=0)
+    T = 3 * N; ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '12.5', '-i', '-', '-vf', 'scale=1920:1080:flags=neighbor', '-r', '25', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ou + '.mp4'], stdin=subprocess.PIPE)
+    for t in range(T): ff.stdin.write(fondu(ecrire(boucle[t % N], int((t - 14) * 1.5), texte), min(1, t / 14, (T - 1 - t) / 14)).tobytes())
+    ff.stdin.close(); ff.wait()
+if __name__ == '__main__': sortir('planche4', image, TEXTE)

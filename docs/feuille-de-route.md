@@ -153,6 +153,10 @@
 ## Plus tard (V2, après la v1 ?)
 Bateaux à paliers ; les maîtres qui enseignent (« a été ruiné » sans effet) ; les options du joueur (sa mort, son âge, ses traits) ; les zones vides de la carte (lieux de monstres ou de butin).
 
+## La narration (commencée le 29/12, dans une conversation à part)
+- **L'histoire de l'île, en cinématique au lancement**, discutée élément par élément (journal, 29/12). En cours : d'où vient la poule. Ensuite : les premiers arrivés (et le village abandonné), la déchirure en trois royaumes, la guilde et les bandits, le naufragé, la forme de la cinématique.
+- **Changer le nom du jeu avant une vraie sortie** (décidé, 29/12) : le titre de la page, l'écran-titre, le README, l'adresse du site. Attention au nom de la base des sauvegardes (`stockage.ts`) : le changer perdrait les parties.
+
 ## Questions ouvertes à l'utilisateur
 - **La v0.4** : les maisons : aussi grandes qu'aujourd'hui, ou plus petites ? Qui bâtit : le roi seul, ou aussi un particulier sur un terrain acheté ?
 - **Le vol** (redit le 24/12 : « ultra cheaté ») : de dos il réussit toujours, 30 % de la bourse, à volonté. Proposé : un mini-jeu comme la serrure (la préférence de Claude), ou la victime s'en aperçoit après coup et se méfie.

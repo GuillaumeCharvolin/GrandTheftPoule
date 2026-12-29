@@ -1,166 +1,159 @@
-"""Le prologue, planche 5 : la grande course. Le dernier gagnait un sac de blé, par moquerie ; elle avait faim, elle vint à dos d'âne, et gagna.
-Composée comme l'épée (planche 4) : un astre immense, une silhouette seule, la foule vue de dos. L'âne est digne : c'est une statue équestre.
-python3 prologue/planche5.py image|film"""
+"""Le prologue, planche 5 : la grande course, sur l'âne de la famille. Vue de côté : un ravin, le saut, les chevaliers cabrés au bord, la coupe en face.
+L'opposé de l'épée : pas d'astre, pas de foule, du vide au milieu. python3 prologue/planche5.py image|film"""
 import functools, math, random, os, sys
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image, ImageDraw
 import planche4 as P
 from planche4 import W, HI, N, TAU, c, OR, XX, YY, bruit, plages, peint
-SOIR = [c(x) for x in ('0e0f24', '181733', '261f42', '392a50', '543759', '76465f', '9c5c62', 'c07c66')]
-SOLEIL = [c(x) for x in ('f4e3c0', 'ecc99c', 'dda983', 'c98a72')]
-TERRE = [c(x) for x in ('151330', '211b3b', '332647', '4c3450', '6e4756', '96635c', 'c58d6c')]
-NOIR = c('080816'); BORD = c('e9b483'); SX, SY, SR = 240, 90, 57; CRETE = 152
+SOIR = [c(x) for x in ('12122a', '1d1a3a', '2e244c', '46305a', '693d62', '955062', 'c8745f', 'eaa973', 'f8dba6')]
+PIERRE = [c(x) for x in ('0a0a1a', '12112a', '1c1838', '2a2147', '3d2b52', '5a3a59', '85505c', 'c07b62')]
+NOIR = c('070714'); BORD = c('f3bd84'); HZ = 134; LX = 262
 def s_(t, k, p=0.): return math.sin(TAU * k * t / N + p)
-def crete(x): return CRETE + np.maximum(0, np.abs(x - 240) - 26) ** 1.35 / 14
+def bordg(x): return 121 + 2 * np.sin(x / 15) + 1.5 * np.sin(x / 6)      # le plateau des chevaliers
+def bordd(x): return 146 - (x - 330) * .05 + 1.5 * np.sin(x / 9)          # l'autre bord
 
 def ciel(im):
-    dist = np.hypot((XX - SX) / 1.35, YY - SY); n = bruit(12, 120, 15, 5); n2 = bruit(9, 90, 20, 5)
-    masse = np.clip((n - .48) * 7, 0, 1); bord = np.clip((np.roll(n, (-3, 0), (0, 1)) - n) * -26, -1.1, 1.4)      # le dessous des nuages prend la lumière : l'astre est bas
-    v = 7.2 - 6.6 * np.clip((dist - 36) / 205, 0, 1) ** .6 - masse * 1.5 + masse * bord * np.clip(1.5 - dist / 260, .35, 1.2) + (n2 - .5) * .9
-    peint(im, plages(np.clip(np.round(v), 0, 7).astype(int)), SOIR); d = ImageDraw.Draw(im); r = random.Random(2)
-    for _ in range(90):
-        x, y = r.randrange(W), r.randrange(70)
-        if dist[y, x] > 130 and masse[y, x] < .1: d.point((x, y), fill=r.choice(SOIR[4:7]))
-    m = np.hypot(XX - SX + .5, YY - SY + .5) < SR; b = (YY - SY) / SR
-    i = np.clip(np.round(.9 + b * 1.7 + (bruit(31, 60, 7, 4) - .5) * 3.2), 0, 3).astype(int); peint(im, plages(i), SOLEIL, m)
-    for k, (h, ton, cl) in enumerate(((141, SOIR[5], SOIR[7]), (150, SOIR[3], SOIR[5]))):       # les plaines, jusqu'au bout
-        cr = h + 4 * np.sin(XX[0] / (44 - 9 * k) + 2 * k) + 2 * np.sin(XX[0] / 13 + k); peint(im, np.where(YY < cr[None] + 1.5, 1, 0), (ton, cl), YY >= cr[None])
+    dist = np.hypot((XX - LX) / 2.3, (YY - HZ) * .74); n = bruit(16, 150, 13, 5); n2 = bruit(9, 90, 16, 4)
+    masse = np.clip((n - .47) * 8, 0, 1); bord = np.clip((np.roll(n, (-3, 0), (0, 1)) - n) * -28, -1., 1.6)
+    v = 9.0 - 8.6 * np.clip(dist / 128, 0, 1) ** .8 - masse * 1.3 + masse * bord * np.clip(1.5 - dist / 150, .3, 1.3) + (n2 - .5) * .9
+    peint(im, plages(np.clip(np.round(v), 0, 8).astype(int)), SOIR); d = ImageDraw.Draw(im); r = random.Random(2)
+    for _ in range(70):
+        x, y = r.randrange(W), r.randrange(50)
+        if dist[y, x] > 110: d.point((x, y), fill=r.choice(SOIR[4:7]))
 
-def colline(im):
-    cr = crete(XX[0].astype(float))[None]; m = YY >= cr; prof = YY - cr
-    v = 4.6 - prof / 13 - np.abs(XX - 240) / 62 + (bruit(41, 34, 12, 4) - .5) * 3.4; v = np.where(prof < 1.5, 6, v)
-    peint(im, plages(np.clip(np.round(v), 0, 5).astype(int)), TERRE, m); a = np.array(im); a[m & (prof < 1.4) & (np.abs(XX - 240) < 150)] = BORD; im.paste(Image.fromarray(a))
-    d = ImageDraw.Draw(im); r = random.Random(8)
-    for _ in range(60):                 # le chaume coupé, la trace des sabots
-        x = r.randint(110, 370); y = int(crete(float(x))) + r.randint(5, 36); d.line((x, y, x + r.choice((-1, 1)), y - 3), fill=TERRE[r.choice((1, 2, 5))])
+def gorge(im):                          # le ravin qui s'enfonce vers la lumière : des murs de plus en plus pâles, un fleuve tout en bas
+    a = np.array(im); X = XX[0].astype(float); r = np.random.default_rng(4)
+    cr = HZ + 2 * np.sin(X / 37) + 1.2 * np.sin(X / 11); a[YY >= cr[None]] = SOIR[5]; a[(YY >= cr[None]) & (YY < cr[None] + 1)] = SOIR[8]
+    f = (bruit(51, 9, 44, 3) - .5) * 26
+    for k, (haut, demi, pente, tons) in enumerate(((139, 16, .28, (SOIR[5], c('ad5f60'), SOIR[7])), (146, 38, .36, (c('743f5e'), c('8a4a60'), SOIR[6])), (156, 64, .42, (c('50315a'), c('62395c'), c('a95c60'))))):
+        for cote in (-1, 1):
+            lim = demi - (YY - haut) * pente + f * (.35 + .25 * k) + 5 * np.sin(YY / 9 + k * 2 + cote); ecart = (XX - LX - 6 * k) * cote - lim; h = haut + 2 * np.sin(X / 17 + k + cote)[None]
+            m = (ecart > 0) & (YY >= h); st = bruit(60 + k, 7, 30, 3) > .52; a[m] = tons[0]; a[m & st] = tons[1]; a[m & (YY < h + 1.3)] = tons[2]; a[m & (ecart < 2.4) & (bruit(80 + k, 6, 9, 3) > .5)] = tons[2]
+    im.paste(Image.fromarray(a))
 
-def tente(im, t, x, y, w, h, cote, i):
-    """Les pavillons des nobles : ils ferment l'image comme les falaises de l'épée. cote : de quel côté est le soleil."""
-    d = ImageDraw.Draw(im); A, B, C = ((c('1c1735'), c('2a1c3b'), c('43283f')), (c('131229'), c('20162f'), c('331f36')))[i]
-    n = 7; bas = y - h * .52; pan = lambda f, u: (x + (f * w) * (u ** 1.7), y - h + (h * .48) * u)       # le toit se creuse
-    d.polygon([(x - w * .9, bas), (x + w * .9, bas), (x + w * .98, HI), (x - w * .98, HI)], fill=A)
-    for k in range(n):
-        f0, f1 = -1 + 2 * k / n, -1 + 2 * (k + 1) / n; pts = [pan(f0, u / 8) for u in range(9)] + [pan(f1, u / 8) for u in range(8, -1, -1)]; clair = (f0 + f1) / 2 * cote > .35
-        d.polygon(pts, fill=(C if clair else B) if k % 2 == 0 else (B if clair else A)); d.polygon([(x + f0 * w * .9, bas), (x + f1 * w * .9, bas), (x + f1 * w * .98, HI), (x + f0 * w * .98, HI)], fill=(B if k % 2 == 0 else A))
-        a, b = x + f0 * w, x + f1 * w; g = s_(t, 1, k * .8 + x) * .8; d.polygon([(a, bas - 1), (b, bas - 1), (b, bas + 4), ((a + b) / 2, bas + 9 + g), (a, bas + 4)], fill=C if k % 2 == 0 else B); d.line([(a, bas + 4), ((a + b) / 2, bas + 9 + g), (b, bas + 4)], fill=TERRE[4] if clair else TERRE[3])
-    d.line([pan(cote, u / 8) for u in range(9)], fill=BORD if i == 0 else SOIR[7]); d.line((x + cote * w * .9, bas + 6, x + cote * w * .98, HI), fill=SOIR[6])
-    d.line((x, y - h, x, y - h - 20), fill=A, width=2); f = [(x + 4 * j, y - h - 19 + 1.7 * s_(t, 2, -j * .8 + x) * j / 5 + j * .3) for j in range(7)]
-    d.polygon(f + [(x + 17, y - h - 13), (x + 24, y - h - 9), (x, y - h - 10)], fill=c('6d3346')); d.line(f, fill=c('a5565c'))
+def fleuve(im, t):
+    d = ImageDraw.Draw(im); r = random.Random(3)
+    d.polygon([(LX - 3, 188), (LX + 5, 188), (LX + 14, 200), (LX + 8, 210), (LX + 40, HI), (LX - 34, HI), (LX - 12, 210), (LX - 2, 200)], fill=SOIR[6])
+    for k in range(34):
+        y = r.uniform(190, HI - 1); w = 2 + (y - 188) * .5; x = LX + 4 + r.uniform(-1, 1) * w * .8; g = (1 + .5 * s_(t, 2, r.random() * TAU)) * w * .22; d.line((x - g, y, x + g, y), fill=r.choice((SOIR[7], SOIR[8], SOIR[5])))
 
-def cavaliers(im, t):                   # les pur-sang, vaincus, qui montent encore la côte
-    d = ImageDraw.Draw(im); T = c('100e22')
-    for i, (x, k) in enumerate(((128, .36), (160, .32))):
-        y = float(crete(float(x))) - 1 + .8 * s_(t, 3, i * 2); e = 5 * s_(t, 3, i * 2); q = lambda *p: [(x + a * k, y + (b - a * .16) * k) for a, b in p]
-        for pts in (((-26, -44), (-40, -26), (-52 + e, -4)), ((-20, -42), (-26, -22), (-38 - e, -3)), ((24, -42), (42, -30), (52 + e, -10)), ((18, -40), (32, -24), (36 - e, -4))): d.line(q(*pts), fill=T, width=2)
-        d.polygon(q((-34, -48), (-30, -60), (-14, -62), (6, -60), (22, -66), (40, -86), (48, -92), (50, -88), (60, -80), (70, -72), (66, -66), (50, -72), (42, -60), (34, -46), (24, -38), (0, -34), (-20, -38)), fill=T)
-        d.line(q((-31, -58), (-48, -60), (-62, -48 + e)), fill=T, width=2); d.polygon(q((-8, -58), (-4, -88), (12, -94), (18, -80), (10, -56)), fill=T); d.ellipse(q((4, -112), (20, -92)), fill=T); d.line(q((22, -66), (40, -86), (48, -92)), fill=BORD); d.line(q((8, -94), (17, -96)), fill=BORD)
-        d.line(q((-4, -66), (30, -140)), fill=T); d.line(q((8, -112), (-6, -124), (-16, -116 + e)), fill=c('6d3346'), width=2)
-    r = random.Random(5)
-    for tons, dy in ((TERRE[3], 0), (TERRE[4], -1.4)):
+@functools.lru_cache(None)
+def roches():
+    """Les deux falaises du premier plan : des facettes hautes et étroites, la lumière sur les arêtes qui regardent le vide."""
+    g = np.random.default_rng(11); px, py = g.uniform(-20, W + 20, 520), g.uniform(100, 250, 520); X, Y = XX[..., None], YY[..., None]
+    dd = np.abs(X + (Y - 120) * .12 - px) * 1.0 + np.abs(Y - py) * .36; i = dd.argmin(2); ton = g.normal(0, .8, 520)
+    f = (bruit(71, 200, 12, 3) - .5) * 22
+    eg = (178 - (YY - 121) * .34 + 5 * np.sin(YY / 13) + f) - XX; ed = XX - (326 + (YY - 146) * .26 + 5 * np.sin(YY / 11 + 1) + f)
+    out = []
+    for e, h, seuil in ((eg, bordg(XX.astype(float)), 0), (ed, bordd(XX.astype(float)), 0)):
+        m = (e > 0) & (YY >= h); prof = YY - h
+        v = 5.0 + ton[i] - np.minimum(e, 80) / 34 - prof / 46; v = np.where(e < 3, v + 1.4, v); v = np.where((prof > 7) & (prof < 10), v - 1, v)
+        out.append((m, plages(np.clip(np.round(v), 0, 7).astype(int)), prof, e))
+    return out
+def falaises(im):
+    for m, v, prof, e in roches():
+        peint(im, v, PIERRE, m); a = np.array(im); a[m & (prof < 5) & (prof >= 1.2)] = PIERRE[4]; a[m & (prof < 1.2)] = BORD; a[m & (e < 1.1) & (YY < 200)] = SOIR[7]; im.paste(Image.fromarray(a))
+    d = ImageDraw.Draw(im); r = random.Random(7)
+    for x in list(range(2, 168, 4)) + list(range(336, 480, 4)):     # l'herbe rase, le chaume
+        y = float(bordg(float(x)) if x < 200 else bordd(float(x))); h = r.randint(1, 4); d.line((x, y, x + r.choice((0, 1, 2)), y - h), fill=PIERRE[r.choice((3, 5, 7))])
+
+def poly(d, x, y, k, rot=0.):
+    co, si = math.cos(rot), math.sin(rot); q = lambda pts: [(x + (a * co - b * si) * k, y + (a * si + b * co) * k) for a, b in pts]
+    return (lambda pts, f: d.polygon(q(pts), fill=f)), (lambda pts, f, w=1: d.line(q(pts), fill=f, width=w))
+
+def chevalier(p, l, t, i, incl):        # l'armure, le heaume au plumet, la lance et sa flamme
+    F = c('7a3444'); j = [1.6 * s_(t, 2, -n * .8 + i) * n / 2 for n in range(4)]; a = incl
+    p([(-6, -50), (-9 + a, -66), (-7 + a, -76), (1 + a, -80), (9 + a, -76), (10 + a, -64), (8, -48)], NOIR); p([(-2 + a, -79), (-3 + a, -88), (1 + a, -94), (7 + a, -93), (10 + a, -87), (9 + a, -79)], NOIR); l([(4 + a, -87), (10 + a, -86)], BORD)
+    l([(2 + a, -93), (-5 + a, -99), (-14 + a, -98 + j[1]), (-21 + a, -92 + j[2])], F, 2); p([(6 + a, -76), (14 + a, -66), (21 + a, -70), (22 + a, -66), (14 + a, -59), (5 + a, -66)], NOIR)
+    l([(24 + a, -52), (13 + a, -128)], NOIR); p([(13 + a, -128), (1 + a, -129 + j[1]), (-13 + a, -124 + j[2]), (-6 + a, -121 + j[2]), (-12 + a, -115 + j[3]), (15 + a, -117)], F); l([(13 + a, -128), (1 + a, -129 + j[1]), (-13 + a, -124 + j[2])], c('b05a58'))
+
+def cabre(im, t, x, y, k, i):           # au bord du vide, le cheval refuse
+    d = ImageDraw.Draw(im); p, l = poly(d, x, y, k, .05 * s_(t, 1, i)); e = 3 * s_(t, 2, i)
+    p([(-12, -34), (-24, -32), (-32, -18), (-33, -4), (-25, -10), (-20, -22), (-11, -24)], NOIR)
+    p([(-6, 0), (2, 0), (0, -9), (2, -18), (10, -26), (20, -32), (28, -44), (31, -56), (36, -66), (45, -64), (51, -67), (51, -72), (44, -79), (37, -84), (34, -91), (31, -85), (22, -78), (13, -64), (1, -52), (-11, -40), (-16, -26), (-11, -14), (-9, -8)], NOIR); p([(6, 0), (13, 0), (10, -10), (12, -20), (4, -28), (-4, -20), (4, -12)], c('0f0e22'))
+    p([(24, -48), (38, -50), (48, -58 + e), (54, -51 + e), (51, -48 + e), (47, -52 + e), (39, -44), (26, -38)], NOIR); p([(22, -40), (34, -38), (43, -44 - e), (48, -37 - e), (45, -34 - e), (41, -38 - e), (34, -32), (20, -32)], c('0f0e22'))
+    l([(31, -56), (36, -66), (45, -64), (51, -67)], BORD); l([(20, -32), (28, -44), (31, -56)], SOIR[7]); l([(2, -18), (10, -26), (20, -32)], SOIR[6]); l([(44, -68), (30, -62), (12, -64)], c('7a3444'))
+    chevalier(p, l, t, i, -5)
+
+def arrive(im, t, x, y, k, i):          # ceux de derrière, encore lancés
+    d = ImageDraw.Draw(im); p, l = poly(d, x, y + 1.2 * s_(t, 2, i * 2), k); e = 5 * s_(t, 2, i * 2); T = NOIR if k > .55 else c('14122a')
+    for pts in (((-26, -44), (-42, -26), (-56 + e, -6)), ((-20, -42), (-28, -22), (-40 - e, -3)), ((24, -42), (42, -32), (54 + e, -14)), ((18, -40), (34, -26), (40 - e, -5))): l(pts, T, max(2, round(7 * k)))
+    p([(-34, -48), (-30, -58), (-14, -60), (6, -58), (22, -64), (38, -82), (45, -91), (48, -85), (58, -77), (67, -69), (63, -63), (50, -69), (42, -58), (34, -44), (24, -36), (0, -32), (-20, -36)], T); p([(-31, -56), (-46, -58), (-60, -48 + e), (-46, -48), (-33, -46)], T)
+    l([(42, -58), (50, -69), (63, -63), (67, -69)], SOIR[7]); chevalier(p, l, t, i, 0)
+
+def poussiere(im, t):
+    d = ImageDraw.Draw(im)
+    for tons, dy in ((c('4a3052'), 0), (c('6f4359'), -2)):
         r = random.Random(5)
-        for _ in range(26):
-            x, p, g = r.uniform(96, 170), r.random(), r.uniform(3, 6.5); f = (t / N * 2 + p) % 1; R = g * math.sin(math.pi * min(1, f * .85 + .15)) * (1 if dy == 0 else .66); a = x - 12 * f; b = float(crete(a)) - 1 - 6 * f + dy
+        for _ in range(34):
+            x, p, g = r.uniform(4, 138), r.random(), r.uniform(4, 9); f = (t / N + p) % 1; R = g * math.sin(math.pi * f) * (1 if dy == 0 else .68); a = x - 14 * f; b = float(bordg(a)) - 1 - 8 * f + dy
             if R > 1: d.ellipse((a - R, b - R * .6, a + R, b + R * .6), fill=tons)
+    r = random.Random(12)               # des pierres qui se détachent du bord
+    for _ in range(7):
+        x, p = r.uniform(166, 186), r.random(); f = (t / N + p) % 1; y = 124 + 104 * f * f; d.rectangle((x + 9 * f, y, x + 9 * f + r.randint(0, 2), y + 1), fill=PIERRE[2])
 
-def coupe(d, x, y, t):                  # au bout du bras, devant le soleil : cernée de noir, comme l'épée
-    q = lambda *p: [(x + a, y + b) for a, b in p]; S = [c(v) for v in ('4a4a66', '7f8199', 'bcc3cb', 'f2efe4')]
-    d.polygon(q((-11, -23), (11, -23), (11, -17), (8, -11), (3, -9), (2, -5), (7, -2), (7, 1), (-7, 1), (-7, -2), (-2, -5), (-3, -9), (-8, -11), (-11, -17)), fill=NOIR)
-    d.polygon(q((-9, -18), (9, -18), (7, -12), (3, -10), (-3, -10), (-7, -12)), fill=S[1]); d.polygon(q((3, -18), (9, -18), (7, -12), (3, -10)), fill=S[0]); d.polygon(q((-8, -18), (-5, -18), (-4, -11), (-6, -12)), fill=S[2]); d.line(q((-7, -17), (-6, -14)), fill=S[3])
-    for a in (-4, 0, 4): d.line(q((a, -16), (a, -14)), fill=OR[2])
-    d.rectangle((x - 10, y - 22, x + 10, y - 19), fill=OR[2]); d.line((x - 10, y - 22, x + 10, y - 22), fill=OR[4]); d.line((x - 10, y - 21, x + 10, y - 21), fill=OR[3]); d.line((x - 10, y - 19, x + 10, y - 19), fill=OR[1])
-    d.rectangle((x - 1, y - 9, x + 1, y - 3), fill=S[1]); d.rectangle((x - 2, y - 7, x + 2, y - 6), fill=OR[3]); d.rectangle((x - 6, y - 1, x + 6, y), fill=OR[2]); d.line((x - 6, y - 1, x + 3, y - 1), fill=OR[3])
-    k = t / N * 1.7
-    if k < 1: xx = round(x - 9 + 16 * k); d.rectangle((xx, y - 22, xx + 2, y - 21), fill=(255, 255, 255))
-    g = round(14 * max(0, 1 - abs(k - 1.12) * 4)); X, Y = x + 7, y - 21
+def ane(im, t):
+    """Le saut. Elle est couchée sur l'encolure, le manteau au vent ; lui, les oreilles droites, regarde l'autre bord."""
+    d = ImageDraw.Draw(im); p, l = poly(d, 258, 92 + 2.4 * s_(t, 1), 1.0, -.12 + .035 * s_(t, 1, 1)); D = c('2b1c38'); F = c('a34a52'); v = [1.8 * s_(t, 2, -j * .8) * j / 2 for j in range(6)]
+    p([(-20, 0), (-32, 10), (-44, 17), (-52, 27), (-56, 24), (-48, 13), (-34, 3), (-26, -4)], D); p([(16, 0), (31, 1), (38, 8), (32, 17), (28, 15), (32, 9), (27, 7), (13, 6)], D)
+    p([(-28, -12), (-41, -17 + v[1]), (-53, -13 + v[2]), (-66, -16 + v[3]), (-58, -8 + v[3]), (-42, -10 + v[1]), (-29, -5)], NOIR)
+    p([(-30, -6), (-28, -13), (-19, -17), (-5, -14), (9, -15), (18, -20), (25, -30), (32, -37), (41, -38), (49, -33), (58, -27), (58, -22), (52, -20), (43, -23), (37, -24), (33, -15), (29, -5), (22, 3), (10, 6), (-8, 5), (-18, 2), (-27, 3)], NOIR)
+    p([(-31, -8), (-15, -2), (-26, 7), (-41, 11), (-53, 18), (-59, 23), (-62, 19), (-55, 12), (-42, 4), (-33, 1)], NOIR); p([(13, -5), (28, -9), (43, -8), (57, -12), (67, -9), (67, -5), (57, -6), (43, -1), (28, 3), (15, 5)], NOIR)
+    p([(11, -14), (13, -21), (17, -21), (17, -26), (21, -26), (21, -32), (25, -32), (26, -37), (31, -38), (30, -30), (20, -18)], NOIR)
+    o = .6 * v[2]; p([(30, -36), (20, -47 + o), (14, -59 + o), (17, -61 + o), (27, -53 + o), (34, -44), (36, -37)], D); p([(34, -36), (28, -50 + o), (26, -63 + o), (30, -64 + o), (37, -52 + o), (39, -37)], NOIR); l([(29, -59 + o), (35, -41)], c('7d4a55'))
+    # le manteau et les cheveux
+    p([(6, -37), (-10, -39 + v[1]), (-26, -36 + v[2]), (-43, -42 + v[3]), (-64, -37 + v[5]), (-53, -32 + v[4]), (-60, -25 + v[5]), (-45, -27 + v[3]), (-40, -20 + v[3]), (-24, -23 + v[2]), (-9, -16)], NOIR); l([(-8, -32 + v[1]), (-26, -30 + v[2]), (-44, -34 + v[3])], D); l([(-10, -25), (-24, -27 + v[2]), (-42, -24 + v[3])], D); p([(-37, -34 + v[3]), (-32, -34 + v[2]), (-34, -30 + v[3])], SOIR[7])
+    p([(-7, -16), (6, -16), (12, -5), (7, 6), (13, 9), (11, 12), (2, 9), (2, -3), (-6, -8)], NOIR); p([(-9, -13), (-6, -26), (2, -37), (10, -38), (13, -31), (7, -20), (6, -12)], NOIR)
+    p([(9, -36), (20, -29), (26, -28), (25, -24), (17, -24), (7, -30)], NOIR); p([(4, -36), (3, -44), (5, -51), (10, -54), (16, -53), (19, -49), (19, -46), (21, -44), (19, -43), (17, -39), (11, -38), (12, -32)], NOIR)
+    p([(11, -54), (2, -52), (-8, -53 + v[1]), (-18, -49 + v[2]), (-30, -52 + v[4]), (-20, -45 + v[3]), (-9, -46 + v[1]), (4, -42)], NOIR)
+    # la lumière du ravin, par en dessous
+    l([(-41, 11), (-26, 7), (-18, 2), (-8, 5), (10, 6), (22, 3)], SOIR[6]); l([(28, 3), (43, -1), (57, -6), (67, -5)], SOIR[7]); l([(29, -5), (33, -15), (37, -24), (43, -23), (52, -20), (58, -22)], BORD); l([(41, -37), (43, -24)], F); l([(49, -32), (49, -21)], F); l([(48, -24), (36, -25), (24, -26)], F); l([(17, -39), (19, -43), (21, -44), (19, -46)], BORD); l([(-9, -13), (6, -13)], c('6d5a52'))
+
+def coupe(d, x, y, k, t):
+    S = [c(v) for v in ('0c0b1c', '4a4163', '80779a', 'bcb2c4', 'f3ece2')]; q = lambda *p: [(x + a * k, y + b * k) for a, b in p]
+    d.polygon(q((-26, -64), (26, -64), (26, -52), (21, -38), (12, -29), (5, -26), (4, -12), (8, -7), (18, -3), (18, 5), (-18, 5), (-18, -3), (-8, -7), (-4, -12), (-5, -26), (-12, -29), (-21, -38), (-26, -52)), fill=S[0])
+    d.polygon(q((-23, -54), (23, -54), (19, -40), (11, -32), (0, -29), (-11, -32), (-19, -40)), fill=S[1]); d.polygon(q((-23, -54), (6, -54), (2, -40), (-4, -31), (-11, -32), (-19, -40)), fill=S[2]); d.polygon(q((-21, -53), (-12, -53), (-10, -40), (-6, -33), (-11, -33), (-17, -40)), fill=S[3]); d.line(q((-19, -52), (-16, -42), (-12, -36)), fill=S[4], width=2)
+    for a in range(-15, 18, 6): d.polygon(q((a, -51), (a + 2, -47), (a, -43), (a - 2, -47)), fill=OR[2])
+    X0, X1, Y0 = round(x - 24 * k), round(x + 24 * k), round(y - 62 * k); d.rectangle((X0, Y0, X1, Y0 + 4), fill=OR[2]); d.line((X0, Y0, X1, Y0), fill=OR[4]); d.line((X0, Y0 + 1, X1, Y0 + 1), fill=OR[3]); d.line((X0, Y0 + 4, X1, Y0 + 4), fill=OR[1])
+    d.rectangle(q((-2, -28), (2, -8)), fill=S[2]); d.polygon(q((-6, -20), (-3, -24), (3, -24), (6, -20), (3, -16), (-3, -16)), fill=OR[2]); d.line(q((-5, -20), (-3, -23), (2, -23)), fill=OR[4])
+    d.polygon(q((-7, -6), (7, -6), (15, -1), (-15, -1)), fill=S[2]); d.line(q((-7, -6), (-14, -2)), fill=S[4]); d.rectangle(q((-16, -1), (16, 3)), fill=OR[2]); d.line(q((-16, -1), (10, -1)), fill=OR[3])
+    f = t / N * 1.7
+    if f < 1: xx = round(X0 + 1 + (X1 - X0 - 5) * f); d.rectangle((xx, Y0, xx + 3, Y0 + 2), fill=(255, 255, 255))
+    g = round(17 * max(0, 1 - abs(f - 1.12) * 4)); X, Y = X0 + 5, Y0 + 1
     if g: d.line((X - g, Y, X + g, Y), fill=OR[4]); d.line((X, Y - g, X, Y + g), fill=OR[4]); d.rectangle((X - 1, Y - 1, X + 1, Y + 1), fill=(255, 255, 255))
 
-def heroine(im, t, leve=1., eclat=None):          # leve : 0, le bras baissé, sans la coupe ; 1, la coupe au soleil
-    d = ImageDraw.Draw(im); x, y = 236, CRETE + 1; b = .5 * s_(t, 1); D = c('1b1833'); E = c('332a48')
-    p = lambda pts, f: d.polygon([(x + u, y + v) for u, v in pts], fill=f); l = lambda pts, f, w=1: d.line([(x + u, y + v) for u, v in pts], fill=f, width=w)
-    # l'âne : campé, une jambe levée, la tête droite
-    p([(-19, -28), (-10, -26), (-14, -15), (-17, -10), (-15, -2), (-13, 0), (-19, 0), (-20, -10), (-19, -16), (-22, -22)], D)
-    p([(19, -28), (26, -31), (33, -22), (30, -12), (28, -7), (24, -7), (26, -12), (27, -19), (20, -20)], D)
-    v = [s_(t, 1, -j * .7) * j for j in range(4)]
-    p([(-29, -38), (-34, -33), (-36 + v[1] * .5, -22), (-39 + v[2] * .6, -10), (-34 + v[2] * .6, -8), (-32 + v[1] * .5, -20), (-29, -31)], NOIR)
-    p([(-31, -30), (-28, -38), (-19, -41), (-5, -38), (9, -39), (17, -44), (23, -53), (29, -60), (38, -59), (45, -52), (52, -46), (52, -41), (47, -39), (39, -43), (34, -45), (30, -36), (26, -27), (19, -22), (8, -19), (-8, -19), (-18, -22), (-28, -22)], NOIR)
-    p([(-31, -32), (-15, -30), (-20, -17), (-25, -11), (-23, -2), (-21, 0), (-28, 0), (-29, -10), (-27, -17), (-32, -24)], NOIR); p([(10, -28), (21, -28), (18, -13), (18, -2), (20, 0), (13, 0), (13, -13)], NOIR)
-    o = round(s_(t, 1, 1) * .6); p([(27, -57), (20, -70 + o), (18, -82 + o), (21, -84 + o), (27, -77 + o), (31, -67), (33, -58)], D); p([(31, -57), (30, -71), (34, -85), (37, -85), (40, -75), (39, -65), (37, -57)], NOIR); l(((35, -80), (35, -64)), c('6d4650'))
-    p([(8, -38), (10, -45), (13, -45), (13, -49), (16, -49), (17, -54), (20, -54), (21, -59), (24, -59), (25, -63), (30, -62), (28, -54), (18, -40)], NOIR)            # la crinière en brosse
-    l(((-18, -36), (-24, -30), (-22, -23)), D); l(((8, -34), (16, -28), (20, -34)), D); l(((-12, -23), (6, -22)), D); l(((38, -57), (40, -45)), c('6d3346')); l(((44, -51), (43, -42)), c('6d3346')); l(((41, -47), (24, -44), (9, -49)), c('6d3346')); d.point((x + 40, y - 54), fill=E)
-    # le manteau troué, au vent
-    m = [2.2 * s_(t, 2, -k * .7) * k / 5 for k in range(7)]
-    p([(4, -63 + b), (-6, -62 + b), (-18, -58 + m[2]), (-32, -57 + m[3]), (-47, -50 + m[4]), (-62, -47 + m[6]), (-54, -42 + m[5]), (-57, -36 + m[6]), (-46, -37 + m[5]), (-44, -30 + m[4]), (-34, -34 + m[3]), (-26, -30 + m[2]), (-12, -36), (3, -40)], NOIR)
-    l(((-12, -54 + m[1]), (-28, -50 + m[3]), (-42, -45 + m[4])), D); l(((-10, -48), (-24, -43 + m[2]), (-36, -39 + m[3])), D); p([(-33, -47 + m[3]), (-29, -48 + m[3]), (-30, -44 + m[3])], SOLEIL[2])
-    # elle : droite, la main sur la bride, la coupe levée
-    p([(-6, -42), (7, -42), (13, -30), (11, -19), (17, -17), (16, -14), (7, -15), (6, -28), (-5, -33)], NOIR); l(((-3, -40), (6, -39), (12, -30), (10, -20)), D)
-    p([(-5, -40), (-6, -53 + b), (-3, -62 + b), (6, -62 + b), (8, -52 + b), (7, -40)], NOIR); l(((0, -58 + b), (1, -44)), D); l(((-5, -45), (6, -45)), c('6d5a52'))
-    p([(5, -60 + b), (10, -54 + b), (14, -49), (11, -47), (5, -52 + b)], NOIR)
-    if leve >= 1: p([(3, -62 + b), (-4, -63 + b), (-12, -70 + b), (-12, -83 + b), (-8, -83 + b), (-8, -72 + b), (-3, -67 + b), (2, -58 + b)], NOIR)
-    p([(0, -61 + b), (1, -65 + b), (0, -70 + b), (1, -75 + b), (4, -78 + b), (9, -78 + b), (12, -75 + b), (12, -72 + b), (14, -70 + b), (12, -69 + b), (11, -65 + b), (7, -64 + b), (6, -60 + b)], NOIR)     # la tête haute
-    h = [1.8 * s_(t, 2, -k * .8 + 1) * k / 3 for k in range(4)]; p([(3, -76 + b), (0, -72 + b), (-6, -66 + b), (-15, -64 + h[1]), (-25, -66 + h[2]), (-33, -62 + h[3]), (-24, -60 + h[2]), (-12, -57 + h[1]), (0, -58 + b), (5, -66 + b)], NOIR)
-    if leve >= 1: coupe(d, x - 10, round(y - 83 + b), t if eclat is None else eclat)
-    elif leve > 0:                      # le bras monte, par derrière
-        a = math.radians(255 - 142 * leve); u, v = -1 + 23 * math.cos(a), -60 - 23 * math.sin(a); l(((0, -59 + b), (u, v + b)), NOIR, 5); coupe(d, round(x + u), round(y + v + b), 4)
+def arrivee(im, t):                     # l'autre bord : un autel de pierre, deux grands étendards, la coupe
+    d = ImageDraw.Draw(im); A = PIERRE
+    for x, h, l_, i in ((460, 128, 40, 0), (386, 104, 28, 1)):
+        y = float(bordd(float(x))); d.rectangle((x, y - h, x + 2, y), fill=NOIR); d.line((x, y - h, x, y), fill=SOIR[6]); n = 12
+        haut = [(x - 1 - l_ * j / n, y - h + 3 + 2.6 * s_(t, 1, -j * .55 + i * 2) * j / n + j * .25) for j in range(n + 1)]; b = 30 if i else 40; bas = [(a - 2 * j / n, z + b - 5 * j / n) for j, (a, z) in enumerate(haut)]
+        for j in range(n): lum = math.cos(-j * .55 + i * 2 + TAU * t / N); d.polygon([haut[j], haut[j + 1], bas[j + 1], bas[j]], fill=(c('4a2338'), c('5f2b3f'), c('7a3444'))[1 + (lum > .35) - (lum < -.35)])
+        d.polygon([bas[n], haut[n], (haut[n][0] + 7, (haut[n][1] + bas[n][1]) / 2)], fill=c('5f2b3f')) if False else None; d.line(haut, fill=c('b05a58')); d.line([haut[n], bas[n]], fill=BORD)
+    x, y = 424, float(bordd(424.)) + 3
+    for x0, x1, y0, y1 in ((-30, 30, -8, 0), (-24, 24, -15, -8), (-17, 17, -34, -15), (-21, 21, -39, -34)):
+        d.rectangle((x + x0, y + y0, x + x1, y + y1), fill=A[3]); d.rectangle((x + x0 + (x1 - x0) * .6, y + y0, x + x1, y + y1), fill=A[1]); d.line((x + x0, y + y0, x + x1, y + y0), fill=A[6]); d.line((x + x0, y + y0, x + x0, y + y1), fill=BORD)
+    d.line((x - 11, y - 30, x - 11, y - 19), fill=A[1]); d.line((x - 5, y - 30, x - 5, y - 19), fill=A[1]); d.line((x - 16, y - 24, x + 4, y - 24), fill=A[2]); coupe(d, x, y - 42, .74, t)
 
-def noble(d, x, y, k, so, T, bord, cote, dodo=0.):
-    """Vu de dos : les épaules, la nuque, un chapeau trop grand. cote : de quel côté vient la lumière."""
-    q = lambda *p: [(x + a * k * (1 if cote > 0 else -1), y + b * k + dodo) for a, b in p]; H, G = T
-    d.polygon(q((-17, 40), (-17, 10), (-14, 4), (-6, 0), (6, 0), (14, 4), (17, 10), (17, 40)), fill=G); d.line(q((6, 0), (14, 4), (17, 10), (17, 40)), fill=bord); d.line(q((0, 6), (0, 30)), fill=H)
-    d.polygon(q((-5, 1), (-6, -9), (6, -9), (5, 1)), fill=H)
-    if so == 0: d.polygon(q((-8, -4), (-9, -11), (1, -40), (4, -40), (9, -11), (8, -4)), fill=H); d.line(q((4, -40), (9, -11), (8, -4)), fill=bord); d.polygon(q((3, -39), (-10, -20), (-16, 6), (-11, 8), (-6, -12)), fill=G)     # le hennin et son voile
-    elif so == 1: d.polygon(q((-17, -8), (-10, -12), (-9, -20), (8, -21), (10, -12), (17, -8), (10, -5), (-10, -5)), fill=H); d.line(q((8, -21), (10, -12), (17, -8)), fill=bord); d.line(q((-7, -14), (-18, -28), (-27, -29), (-31, -24)), fill=c('6d3346') if k > .9 else G, width=2 if k > .6 else 1)   # la plume
-    elif so == 2: d.polygon(q((-9, -4), (-15, -24), (-6, -16), (0, -19), (6, -16), (15, -24), (9, -4)), fill=H); d.line(q((6, -16), (15, -24), (9, -4)), fill=bord)    # les cornes
-    elif so == 3: d.polygon(q((-13, -8), (-13, -15), (-7, -20), (7, -20), (13, -15), (13, -8), (8, -5), (-8, -5)), fill=H); d.line(q((7, -20), (13, -15), (13, -8)), fill=bord); d.polygon(q((-9, -8), (-13, 8), (-7, 10), (-5, -6)), fill=H)     # le chaperon
-    else: d.polygon(q((-8, -3), (-8, -14), (-10, -21), (-5, -16), (0, -23), (5, -16), (10, -21), (8, -14), (8, -3)), fill=H); d.line(q((5, -16), (10, -21), (8, -14), (8, -3)), fill=bord)     # une couronne
-
-def foule(im, t):
-    d = ImageDraw.Draw(im); r = random.Random(21)
-    for y, k, pas, T, bo in ((189, .52, 15, (c('221b3a'), c('2a2042')), SOIR[5]), (203, .74, 24, (c('16142d'), c('1d1834')), SOIR[6])):
-        x = -4
-        while x < W + 10:
-            x += pas * r.uniform(.8, 1.2); yy = y + abs(x - 240) ** 1.2 * -.012 + r.uniform(-2, 2); so = r.randrange(4); ph = r.random() * TAU
-            if k > .7 and 292 < x < 340: continue           # la place du sac
-            noble(d, x, yy, k, so, T, bo, 1 if x < 240 else -1, .5 * s_(t, 1, ph))
-        if k < .6: sac(d, 316, 205, t)
-    for x, y, k, so in ((22, 200, 1.15, 1), (76, 212, 1.05, 0), (134, 214, 1.05, 3), (196, 219, 1.0, 1), (262, 219, 1.0, 2), (372, 215, 1.05, 3), (424, 210, 1.1, 0), (470, 203, 1.15, 1)):
-        noble(d, x, y, k, so, (NOIR, c('0f0e20')), SOIR[7] if abs(x - 240) < 120 else SOIR[6], 1 if x < 240 else -1, .5 * s_(t, 1, x))
-
-def sac(d, x, y, t):
-    """Le prix du dernier, sur un fût renversé, avec son ruban. Personne ne l'a gagné."""
-    q = lambda *p: [(x + a * .82, y + b * .82) for a, b in p]; B = [c(v) for v in ('17122a', '4f3b4a', '7c5d5c', 'a98571', 'd8b48c')]
-    d.rectangle((x - 21, y, x + 21, HI), fill=B[0]); d.rectangle((x - 21, y, x + 21, y + 3), fill=TERRE[4]); d.line((x - 21, y, x + 21, y), fill=BORD)
-    d.polygon(q((-24, 1), (-26, -8), (-23, -23), (-12, -33), (-8, -39), (-12, -46), (-4, -44), (1, -47), (6, -44), (12, -45), (8, -39), (12, -33), (23, -23), (26, -8), (24, 1)), fill=B[0])
-    d.polygon(q((-22, 0), (-24, -8), (-21, -22), (-11, -32), (11, -32), (21, -22), (24, -8), (22, 0)), fill=B[1]); d.polygon(q((-22, 0), (-24, -8), (-21, -22), (-11, -32), (3, -32), (0, -20), (-3, 0)), fill=B[2]); d.polygon(q((-23, -7), (-20, -22), (-11, -31), (-6, -31), (-14, -20), (-17, -6)), fill=B[3]); d.line(q((-23, -10), (-20, -22), (-11, -32)), fill=B[4])
-    d.polygon(q((-9, -44), (-3, -42), (1, -45), (5, -42), (9, -43), (6, -37), (-6, -37)), fill=B[2])
-    d.line(q((-9, -36), (9, -36)), fill=c('8a3f4c'), width=2); d.line(q((2, -35), (6, -24), (4 + s_(t, 2), -17)), fill=c('8a3f4c'), width=2)
-    for a, b, e in ((-3, -46, -7), (1, -47, 1), (5, -46, 8)): d.line(q((a, b + 2), (e, b - 9)), fill=B[3]); d.line(q((e, b - 9), (e * 1.1, b - 13)), fill=B[4], width=2)       # des épis qui dépassent
-
-PL = [(P.R0.randrange(W), P.R0.randrange(20, HI), P.R0.random() * TAU, P.R0.choice((1, 1, 2))) for _ in range(46)]
-def paille(im, t):                      # des brins de paille dans le vent du soir
+def oiseaux(im, t):                     # tout petits, dans le ravin : ils disent la hauteur
     d = ImageDraw.Draw(im)
-    for x, y, p, v in PL: a = (x - W * t / N) % W if v == 1 else (x - 2 * W * t / N) % W; b = y + 5 * math.sin(TAU * t / N + p); d.line((a, b, a + v, b), fill=SOLEIL[2] if v == 2 else SOIR[7])
+    for i, (x, y) in enumerate(((236, 168), (247, 173), (229, 176), (285, 160), (294, 164))): x += 5 * s_(t, 1, i); a = round(1.5 * s_(t, 4, i * 1.3)); d.line((x - 3, y - a, x, y, x + 3, y - a), fill=PIERRE[2])
 
 @functools.lru_cache(None)
 def decor():
-    im = Image.new('RGB', (W, HI)); ciel(im); return im
+    im = Image.new('RGB', (W, HI)); ciel(im); gorge(im); return im
 @functools.lru_cache(None)
-def butte():
-    im = decor().copy(); colline(im); return im, Image.fromarray(((YY >= crete(XX.astype(float))) * 255).astype(np.uint8))
-def image(t, leve=1., eclat=None):
-    im = decor().copy(); b, m = butte(); im.paste(b, (0, 0), m); cavaliers(im, t)
-    for a in ((88, 206, 38, 100, 1, 0), (394, 206, 40, 108, -1, 0), (34, 214, 58, 176, 1, 1), (450, 214, 60, 186, -1, 1)): tente(im, t, *a)
-    heroine(im, t, leve, eclat); paille(im, t); foule(im, t)
+def devant():
+    im = decor().copy(); falaises(im); m = (np.array(im) != np.array(decor())).any(2); return im, Image.fromarray((m * 255).astype(np.uint8))
+def image(t):
+    im = decor().copy(); fleuve(im, t); oiseaux(im, t); b, m = devant()
+    for a in ((22, 122, .42, 3), (66, 122, .44, 4)): arrive(im, t, *a)
+    im.paste(b, (0, 0), m); poussiere(im, t)
+    for a in ((4, 124, .66, 0), (58, 124, .7, 1)): arrive(im, t, *a)
+    cabre(im, t, 128, 122, .82, 2); arrivee(im, t); ane(im, t)
     out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("Chez la deuxième, l'aïeule avait couru sur l'âne de la famille,", "pour le sac de blé promis, par moquerie, au dernier.")
-CHUTE = ("Elle gagna la course, et la coupe.",)
+TEXTE = ("La deuxième, la coupe de la grande course, que leur ancêtre,", "faute de cheval, avait courue sur l'âne de la famille.")
 def film():
-    """Le contexte, un silence, puis la chute : le bras se lève pendant qu'elle s'écrit, l'or brille sur le dernier mot."""
-    fin1 = 14 + round(sum(map(len, TEXTE)) / 1.5) + 22; T = fin1 + 100
-    for f in range(T):
-        g = f - fin1; leve = min(1, max(0, (g - 6) / 9)); im = image(f % N, leve, (g + 5) % N)
-        im = P.ecrire(im, int((f - 14) * 1.5), TEXTE) if g < 0 else P.ecrire(im, int(g * 1.5), CHUTE); yield P.fondu(im, min(1, f / 14, (T - 1 - f) / 14))
-if __name__ == '__main__':
-    ou = os.path.join(P.ICI, 'planche5')
-    if sys.argv[1:2] == ['film']: P.encode(ou, film())
-    else: P.ecrire(image(round(N * 1.12 / 1.7)), 999, CHUTE).resize((W * 4, P.H * 4), 0).save(sys.argv[2] if len(sys.argv) > 2 else ou + '.png')
+    T = 150
+    for f in range(T): yield P.fondu(P.ecrire(image(f % N), int((f - 14) * 1.5), TEXTE), min(1, f / 14, (T - 1 - f) / 14))
+if __name__ == '__main__': P.sortir('planche5', image, TEXTE)

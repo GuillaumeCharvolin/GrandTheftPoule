@@ -16,7 +16,7 @@ COUVEUSE = ('............................kk.kk...', '...........................
             '...kDDkDDDDDLLLLLLLLLLDDDDDDDDDDk...', '...kDDDDDDDDDDDDDDDDDDDDDDDDDDDDk...', '....kDDDDDDLLLDDDDDDDDDDDDDDDDDDk...', '....kDDDDDDDDDLLLLDDDDDDDDDDDDDk....', '.....kDDDDDDDDDDDDLLLDDDDDDDDDDk....', '.....kDDDDDLLLDDDDDDDLDDDDDDDDk.....', '......kDDDDDDDLLLLDDDDDDDDDDDk......', '.......kDDDDDDDDDDDDDDDDDDDDk.......')
 @functools.lru_cache(None)
 def fenetre_oeuf(w=54, h=68, cadre=9, poule=True, bois=False):
-    """la grande fenêtre du trésor : un œuf, ses claveaux crème, la lueur du nid, la poule qui couve à contre-jour, les barreaux de fer ; poule=False : la fenêtre est noire et le nid vide, toute la cour le voit"""
+    """la grande fenêtre du trésor : un œuf, ses claveaux crème, la lueur du nid, trois œufs au chaud, les barreaux de fer ; poule=False : la fenêtre est noire et le nid vide, toute la cour le voit"""
     W, H = w+2*cadre, h+2*cadre; a = np.zeros((H, W, 4), int); Y, X = np.mgrid[:H, :W]; c = (W-1)/2; D = np.abs(X-c); G = np.zeros((H, 1)); G[:, 0] = ovale(W, H); I = np.full((H, 1), -1.); I[cadre:cadre+h, 0] = ovale(w, h); K = np.full((H, 1), -1.); K[cadre-1:cadre+h+1, 0] = ovale(w+2, h+2)
     fuori = D < G; k = D < K; v = D < I; C = rgb(FONCE if bois else CREME); an = np.degrees(np.arctan2(H*.54-Y, (X-c)*1.15)) % 360; q = np.floor(an/15).astype(int); d = np.hypot(X-c, (Y-H*.54)*.9)
     t = np.where((an > 300) | (an < 135), 3, 2)+np.where(q % 2 == 0, 1, 0)*np.where((an > 300) | (an < 135), 1, 0); t = np.where((an % 15) < 70/np.maximum(d, 1), 1, t); a[fuori, :3] = C[np.clip(t, 0, 4)][fuori]; a[fuori, 3] = 255
@@ -24,10 +24,8 @@ def fenetre_oeuf(w=54, h=68, cadre=9, poule=True, bois=False):
     V = rgb(LUEUR) if poule else rgb(gam('0c0e16 141824 1c2230 262e3e 303a4c')); R = np.hypot((X-c)/(w/2), (Y-(cadre+h*.55))/(h/2)); ton = np.clip(6-np.floor(R*5.4).astype(int), 0, 4); a[v, :3] = V[ton][v]
     nid = rgb(gam('4a2c10 7c5020 b07c34 d8a850 f0cc80')) if poule else rgb(gam('14100e 221a16 32281f 443628 584634')); n0 = cadre+round(h*.72); b = v & (Y >= n0+np.round(1.2*np.sin(X*.9))); a[b, :3] = nid[np.where((X*3+Y*5) % 11 < 3, 1, np.where((X*5-Y*3) % 13 < 3, 3, 2))][b]; b2 = v & (Y == n0-1+np.round(1.2*np.sin(X*.9))); a[b2, :3] = 0
     if poule:
-        Z = {'k': (34, 12, 4), 'D': (112, 52, 8), 'L': (240, 160, 32), 'R': (196, 36, 24), 'E': (255, 236, 170), 'B': (240, 160, 32)}; oy, ox = n0-len(COUVEUSE)+3, round(c)-17
-        for j, g in enumerate(COUVEUSE):
-            for i, e in enumerate(g):
-                if e != '.' and 0 <= oy+j < H and 0 <= ox+i < W and v[oy+j, ox+i]: a[oy+j, ox+i, :3] = Z[e]
+        for q, y_ in ((-9, 1), (9, 1), (0, 4)):      # trois œufs au chaud ; elle, elle est dans la cour : il n'y en a qu'une
+            for e, k_ in ((1.25, (34, 12, 4)), (1., (240, 160, 32)), (.5, (255, 236, 170))): m = v & (((X-c-q-(2 if e < 1 else 0))/(5.4*e))**2+((Y-n0-y_+4+(2 if e < 1 else 0))/(6.6*e))**2 < 1); a[m, :3] = k_
     F = rgb(FER)
     for x in (c-w*.365, c+w*.365):
         x = round(x); m = v & (X >= x-1) & (X <= x+1); a[m, :3] = np.where((X == x)[..., None], F[2], (10, 12, 18))[m]

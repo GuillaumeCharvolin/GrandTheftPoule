@@ -1,11 +1,12 @@
 """La poule d'or en mouvement (R, 29/12 : « faire les animations dans toutes les directions de la paonne et l'oiseau de feu »). Quatre animations, huit directions : marcher, picorer, s'affoler (elle court en battant des ailes), pondre.
 Chaque poule est faite de pièces dessinées à la main pour cinq vues (S, SE, E, NE, N) ; les trois autres se retournent, puis chaque rang reprend sa lumière de gauche à droite : le jour vient toujours d'en haut à droite.
 Repère : (0, 0) le milieu de ses pattes, au sol ; y monte vers le négatif. Les lettres : celles de `poule_d_or.py` ; en plus, l : un trait d'ombre qui reste à sa place quand on retourne ; W : l'éclat de l'œil ; X : le noir.
-python3 poule_anime.py <paonne|feu|promenade> <gif>"""
-import sys, math; sys.dont_write_bytecode = True
+python3 poule_anime.py <paonne|feu|promenade|petite> <gif>"""
+import sys, math, os; sys.dont_write_bytecode = True
 import numpy as np
 from PIL import Image, ImageDraw
 from poule_d_or import T as TONS
+ICI = os.path.dirname(os.path.abspath(__file__))
 C = {**TONS, 'l': TONS['b'], 'W': (255, 255, 255), 'X': (0, 0, 0)}
 OMBRE = {'e': 'd', 'd': 'c', 'c': 'b', 'G': 'g', 'w': 'e'}      # le dos des plumes : un ton plus sombre
 sombre = lambda G: tuple(''.join(OMBRE.get(q, q) for q in l) for l in G)
@@ -157,6 +158,20 @@ def promenade(k=4):
             else: I.alpha_composite(qui, (x-qui.width//2, y-qui.height+1))
         F.append(I.resize((W*k, H*k), 0).convert('RGB'))
     return F
+def petite(nom='paonne', k=4):
+    """elle vit sa vie dans la cour du trésor : elle marche, picore, s'affole, pond, revient"""
+    import maisons_du_roi as MR; I0 = MR.tresor(3, poule=False)[0]; I0 = I0.crop(I0.getbbox()); X0, Y0, W, H = 490, 330, 208, 117; sol = Image.new('RGBA', (W, H), VERT+(255,)); sol.alpha_composite(I0.crop((X0, Y0, X0+W, Y0+H)))
+    q = .72; U = dict(S=(0, .85), SE=(q, q*.85), E=(1, 0), NE=(q, -q*.85), N=(0, -.85), NO=(-q, -q*.85), O=(-1, 0), SO=(-q, q*.85)); L = []; x, y = 62., 62.
+    for v, a, n in (('E', 'marcher', 48), ('E', 'picorer', 24), ('SE', 'marcher', 16), ('S', 'marcher', 8), ('SO', 'marcher', 8), ('O', 'affoler', 28), ('O', 'pondre', 40), ('NO', 'marcher', 16), ('N', 'marcher', 10), ('NE', 'marcher', 8), ('S', 'picorer', 12)):
+        s = dict(marcher=1.2, affoler=2.4).get(a, 0)
+        for i in range(n): L.append((x, y, v, a, i//2 if a == 'pondre' else i)); x += U[v][0]*s; y += U[v][1]*s
+    n = len(L); dx, dy = (x-62)/n, (y-62)/n; F = []; oeuf = None
+    for i, (x, y, v, a, t) in enumerate(L):
+        I = sol.copy(); x, y = round(x-dx*i), round(y-dy*i)
+        if a == 'pondre': oeuf = (x, y)
+        elif oeuf and i < n-8: o = Image.fromarray(image(nom, 'O', 'pondre', 19)).crop((31, 21, 38, 30)); I.alpha_composite(o, (oeuf[0]+11, oeuf[1]-6))
+        ombre(I, x, y); pose(I, nom, v, a, t, x, y); I = I.resize((W*k, H*k), 0).convert('RGB'); ecrit(I, [(W*k//2, H*k-22, NOMS[a])]); F.append(I)
+    return F
 def gif(F, f, ms=90):
     p = F[0].quantize(128, dither=0); F = [q.quantize(palette=p, dither=0) for q in F]; F[0].save(f, save_all=True, append_images=F[1:], duration=ms, loop=0)
-if __name__ == '__main__': gif(promenade() if sys.argv[1] == 'promenade' else [planche(sys.argv[1], t) for t in range(120)], sys.argv[2])
+if __name__ == '__main__': gif(promenade() if sys.argv[1] == 'promenade' else petite() if sys.argv[1] == 'petite' else [planche(sys.argv[1], t) for t in range(120)], sys.argv[2])

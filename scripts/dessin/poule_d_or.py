@@ -118,7 +118,7 @@ def pose_lettres(G):
             if q != '.': a[j+1, i+1] = T[q]+(255,)
     m = a[..., 3] > 0; p = np.pad(m, 1); v = ~m & (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]); a[v] = (0, 0, 0, 255); return a
 def poule(nom='la reine'): return pose_lettres(POULES[nom])
-CHOIX = lambda: poule('la reine')      # celle posée dans les images, en attendant son choix
+CHOIX = lambda: poule('la paonne')      # choisie par R le 29/12 : ses animations sont dans `poule_anime.py`      # celle posée dans les images, en attendant son choix
 def pose(im, q, x, y):
     """(x, y) : le milieu de ses pattes, au sol"""
     q = Image.fromarray(q); im.alpha_composite(q, (round(x-q.width/2), round(y-q.height+1)))

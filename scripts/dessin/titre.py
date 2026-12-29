@@ -22,7 +22,7 @@ def grosses(t, T, k=6, ecart=4, epais=5, trait=2):
     """un mot en grandes lettres : la face (le haut clair, le bas sombre, un filet de lumière en haut à droite), son épaisseur dessous, un trait noir autour"""
     L = []
     for c in t:
-        P, w = LE.glyphe(c); m = np.zeros((7, w), bool); [m.__setitem__((y, x), True) for x, y in P if 0 <= y < 7]; m = np.pad(m, 1); m = triple(m) if k == 3 else double(triple(m)) if k == 6 else double(m); m = m[k:-k, k:-k].copy()
+        P, w = LE.glyphe(c); m = np.zeros((7, w), bool); [m.__setitem__((y, x), True) for x, y in P if 0 <= y < 7]; m = np.pad(m, 1); m = triple(m) if k == 3 else double(triple(m)) if k == 6 else double(double(triple(m))) if k == 12 else double(m); m = m[k:-k, k:-k].copy()
         if c in 'BDEFLPR': m[:k, :k] = True; m[-k:, :k] = True      # une hampe droite garde ses angles, sinon un D se lit O
         L.append(m)
     W = sum(m.shape[1]+ecart for m in L)-ecart; H = L[0].shape[0]; F = np.zeros((H, W), bool); x = 0; X = []

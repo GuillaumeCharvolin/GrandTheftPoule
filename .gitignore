@@ -4,3 +4,5 @@ dist/
 .DS_Store
 screenshots/
 __pycache__/
+# le gif au titre, en vidéo : `python3 scripts/dessin/bande_annonce.py` la refait
+art/poule-d-or/*.mp4

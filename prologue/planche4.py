@@ -257,7 +257,7 @@ def image(t):
     im = Image.new('RGB', (W, HI)); im.paste(decor()); heros(im, t); armee(im, t); premier_rang(im); flocons(im, t)
     out = Image.new('RGB', (W, H), c('05060e')); out.paste(im, (0, 0)); return out
 
-TEXTE = ("La première famille donna l'épée de l'ancêtre qui, seul,", "avait tenu un col contre une armée entière.")
+TEXTE = ("La première famille donna l'épée de l'aïeul qui, seul,", "avait tenu un col contre une armée entière.")
 def ecrire(im, n, TEXTE, force=1):         # l'écriture du jeu ; les lettres arrivent une à une
     sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(ICI, '..', 'scripts', 'dessin'))
     import lettres

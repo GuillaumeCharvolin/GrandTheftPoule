@@ -14,6 +14,7 @@ Un village prospère, trois familles nobles sans lien de sang. L'Empire exige un
 - **Les objets** : sans animal si ça ne sert pas (« les objets sont déjà suffisament parlant »). De l'or en partie seulement, et à peu près autant dans chacun : aucune famille n'a donné plus que les autres.
 
 ## Le storyboard (15 planches : l'image, puis le texte)
+⚠️ **Les planches 5 et 6 sont à réécrire** (29/12) : l'histoire de la coupe et celle de la boussole sont refusées ; il faut un exploit aussi clair que celui de l'épée.
 1. Le village au soleil. *Il était une île, et sur cette île un village prospère, que gouvernaient trois familles nobles.*
 2. Le messager de dos ; l'ombre d'une voile au paon couvre le village. *Le bruit de leur fortune franchit la mer, et l'Empire exigea un tribut.*
 3. La panique, les coffres retournés. *On ne refusait rien à l'Empire. Il fallut se résoudre à céder ce qui n'avait pas de prix.*
@@ -31,4 +32,4 @@ Un village prospère, trois familles nobles sans lien de sang. L'Empire exige un
 15. Le joueur seul dans sa barque, la voile gonflée, l'île à l'horizon. *(pas de texte : une musique de départ de grande aventure)* Puis le titre, la barque touche le sable, on joue.
 
 ## Les dessins (`prologue/`)
-Un style à part, sans rapport avec `art/` : 480 × 270, l'image sur 224 lignes et la bande du texte dessous. `python3 prologue/planche4.py image` (ou `film`) ; ce que toutes partagent (ciel, neige, écriture, sortie) est dans `planche4.py`. Faites : la 4 (« ok ») et la 5 (à juger). La nuit bleue, l'or de l'objet qui brille ; la seule autre chaleur est le feu.
+Un style à part, sans rapport avec `art/` : 480 × 270, l'image sur 224 lignes et la bande du texte dessous. `python3 prologue/planche4.py image` (ou `film`) ; ce que toutes partagent (ciel, neige, écriture, sortie) est dans `planche4.py`. Faite : la 4 (« ok »). La 5 dessinée (le roi et le pain) n'est plus qu'un essai de style. La nuit bleue, l'or de l'objet qui brille ; la seule autre chaleur est le feu.

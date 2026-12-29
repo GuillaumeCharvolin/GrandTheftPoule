@@ -154,7 +154,7 @@
 Bateaux à paliers ; les maîtres qui enseignent (« a été ruiné » sans effet) ; les options du joueur (sa mort, son âge, ses traits) ; les zones vides de la carte (lieux de monstres ou de butin).
 
 ## La narration (commencée le 29/12, dans une conversation à part)
-- **L'histoire de l'île, en cinématique au lancement**, discutée élément par élément (journal, 29/12). En cours : d'où vient la poule. Ensuite : les premiers arrivés (et le village abandonné), la déchirure en trois royaumes, la guilde et les bandits, le naufragé, la forme de la cinématique.
+- **L'histoire de l'île, en cinématique au lancement**, discutée élément par élément (journal, 29/12). La trame est trouvée (le tribut, le forgeron, la victoire, la séparation, la poule endormie 300 ans puis réveillée). **Reste** : l'arrivée du joueur (accoster ou naufrage), le texte, la forme de la cinématique ; la guilde et les bandits, si on en parle.
 - **Changer le nom du jeu avant une vraie sortie** (décidé, 29/12) : le titre de la page, l'écran-titre, le README, l'adresse du site. Attention au nom de la base des sauvegardes (`stockage.ts`) : le changer perdrait les parties.
 
 ## Questions ouvertes à l'utilisateur

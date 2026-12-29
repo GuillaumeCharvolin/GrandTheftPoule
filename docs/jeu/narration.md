@@ -14,12 +14,12 @@ Un village prospère, trois familles nobles sans lien de sang. L'Empire exige un
 - **Les objets** : sans animal si ça ne sert pas (« les objets sont déjà suffisament parlant »). De l'or en partie seulement, et à peu près autant dans chacun : aucune famille n'a donné plus que les autres. **Leurs exploits sont des légendes de famille** : « une exageration, pas une invention » ; un choix, pas un métier ; aucune magie avant la poule.
 
 ## Le storyboard (15 planches : l'image, puis le texte)
-⚠️ **Les planches 5 et 6 sont à réécrire** (29/12) : l'histoire de la coupe et celle de la boussole sont refusées ; il faut un exploit aussi clair que celui de l'épée.
+⚠️ **La planche 6 est à réécrire** (29/12) : l'histoire de la boussole est refusée ; il faut un exploit aussi clair que celui de l'épée.
 1. Le village au soleil. *Il était une île, et sur cette île un village prospère, que gouvernaient trois familles nobles.*
 2. Le messager de dos ; l'ombre d'une voile au paon couvre le village. *Le bruit de leur fortune franchit la mer, et l'Empire exigea un tribut.*
 3. La panique, les coffres retournés. *On ne refusait rien à l'Empire. Il fallut se résoudre à céder ce qui n'avait pas de prix.*
 4. L'épée à l'ours : une silhouette seule dans la neige, face à une forêt de lances. *La première famille donna l'épée de l'aïeul qui, seul, avait tenu un col contre une armée entière.*
-5. La coupe au renard : un roi en haillons la tend à une paysanne qui rompt son pain. *La deuxième, la coupe qu'un roi affamé avait jadis cédée à leurs ancêtres, contre un morceau de pain.*
+5. La grande course : un âne en tête, au galop, son aïeule dessus ; les pur-sang loin derrière ; la coupe à l'arrivée. *La deuxième, la coupe de la grande course, que leur aïeule avait remportée à dos d'âne.*
 6. La boussole à la belette : une femme élégante et souriante, les dés en l'air, face à un géant. *La troisième, la boussole que leur aïeule avait gagnée aux dés, contre un roi pirate, sa propre vie pour mise.*
 7. Les trois objets s'enfoncent dans l'or liquide ; au mur, le dessin d'un paon superbe. *« Un paon d'or pour l'Empereur ! » On fondit les trois trésors en un seul, et l'on s'en remit au forgeron.*
 8. Le drap se lève : une poule à queue de paon. *Le forgeron fit de son mieux.*

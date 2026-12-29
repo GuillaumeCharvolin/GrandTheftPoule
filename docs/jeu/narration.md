@@ -18,7 +18,7 @@ Un village prospère, trois familles nobles sans lien de sang. L'Empire exige un
 2. Le messager de dos ; l'ombre d'une voile au paon couvre le village. *Le bruit de leur fortune franchit la mer, et l'Empire exigea un tribut.*
 3. La panique, les coffres retournés. *On ne refusait rien à l'Empire. Il fallut se résoudre à céder ce qui n'avait pas de prix.*
 4. L'épée à l'ours : une silhouette seule dans la neige, face à une forêt de lances. *La première famille donna l'épée de l'aïeul qui, seul, avait tenu un col contre une armée entière.*
-5. La grande course, vue de côté : un ravin immense, l'âne en plein saut, elle couchée sur l'encolure ; les chevaliers cabrés au bord ; la coupe attend de l'autre côté. *La deuxième, la coupe de la grande course, que leur ancêtre, faute de cheval, avait courue sur l'âne de la famille.*
+5. La grande course, vue de côté : un ravin immense, l'âne en plein saut, elle couchée sur l'encolure ; les chevaliers cabrés au bord ; la coupe attend de l'autre côté. *La deuxième, la coupe de la grande course, que leur ancêtre, faute de cheval, avait remportée sur l'âne de la famille.*
 6. La mer vue d'en haut : toute la flotte s'éloigne vers l'orage ; elle vient vers nous dans une barque rapiécée, le visage éclairé par la boussole, bien trop belle pour elle (l'exagération de la famille). *La troisième, une boussole qui n'indiquait pas le nord. Leur aînée s'y était fiée quand même. De toute la flotte, elle seule était rentrée.*
 7. Les trois objets s'enfoncent dans l'or liquide ; au mur, le dessin d'un paon superbe. *« Un paon d'or pour l'Empereur ! » On fondit les trois trésors en un seul, et l'on s'en remit au forgeron.*
 8. Le drap se lève : une poule à queue de paon. *Le forgeron fit de son mieux.*

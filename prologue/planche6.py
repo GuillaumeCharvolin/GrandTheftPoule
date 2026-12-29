@@ -119,14 +119,14 @@ def elle(p, l, d, t, G, im):
     p(q([(-19, -50), (-13, -46), (-14, -32), (-7, -25), (-12, -19), (-22, -27), (-23, -40)]), M[2]); p(q([(20, -50), (14, -46), (15, -32), (8, -25), (13, -19), (23, -27), (24, -40)]), M[0]); l(q([(-13, -44), (-14, -32), (-7, -26)]), G[2]); l(q([(14, -44), (15, -32), (8, -26)]), G[2])
     boussole(p, l, q, d, t, G, im)
     for m in (-1, 1):                   # les mains en coupe, dessous ; un pouce de chaque côté
-        z = lambda pts: q([(m * u, v) for u, v in pts]); g = m < 0; H = (G[2], G[3], G[1]) if g else (c('8f5a36'), G[2], c('5a3228'))
+        z = lambda pts: q([(m * u * .8, -34 + (v + 34) * .8) for u, v in pts]); g = m < 0; H = (G[2], G[3], G[1]) if g else (c('8f5a36'), G[2], c('5a3228'))
         p(z([(24, -29), (25, -22), (21, -14), (13, -9), (5, -9), (4, -12), (10, -14), (16, -18), (20, -24)]), H[0]); l(z([(21, -25), (16, -18), (10, -14), (4, -12)]), H[1]); l(z([(25, -22), (21, -14), (13, -9), (5, -9)]), H[2])
         for u, v in ((9, -10), (14, -11)): l(z([(u, v), (u, v - 2)]), H[2])
         p(z([(25, -27), (23, -32), (20, -31), (20, -26), (23, -22)]), H[1])
         p(z([(23, -44), (31, -30), (32, -18), (25, -8), (20, -12), (25, -20), (25, -30), (20, -38)]), M[2] if g else M[0]); l(z([(25, -8), (20, -12)]), H[1])
         if not g: l(z([(23, -44), (31, -30), (32, -18), (25, -8)]), MER[6])
 
-RX, RY = 23, 17
+RX, RY = 18, 13.4
 @functools.lru_cache(None)
 def cadran():
     """Dessinée point par point : le boîtier ciselé, l'émail bleu nuit, la rose des vents en or."""
@@ -137,7 +137,7 @@ def cadran():
             r = math.hypot(x / RX, y / RY); a = math.atan2(y / RY, x / RX); bas = math.hypot(x / RX, (y - 5) / RY); f = None
             lob = min(math.hypot(x - u, y - v) for u, v in ((0, -RY - 1), (0, RY + 1)))
             if bas < 1.04 and r >= 1: f = NOIR if bas > .97 else OR[1] if (x + 40) % 5 else OR[0]          # la tranche du boîtier, godronnée
-            if lob < 5.6 and r > .93: f = NOIR if lob > 4.6 else OR[3] if x + y < -abs(lob) else OR[2]
+            if lob < 5 and r > .93: f = NOIR if lob > 4 else OR[3] if x + y < -abs(lob) else OR[2]
             if r < 1.03: f = NOIR
             if r < .985:
                 lum = -math.cos(a - math.radians(50)); f = OR[4] if lum > .86 else OR[3] if lum > .15 else OR[2] if lum > -.6 else OR[1]
@@ -151,14 +151,14 @@ def cadran():
                     if u < long and abs(v) < larg * .5 * (1 - u / long) * (1 if u > .08 else 2): f = (OR[3] if v < 0 else OR[1]) if base == 0 else (OR[2] if v < 0 else OR[0])
             if f: pose(x, y, f)
     for u, v in ((0, -RY - 1),):         # un rubis serti
-        for dx, dy, f in ((-1, -1, 2), (0, -1, 2), (1, -1, 1), (-1, 0, 2), (0, 0, 1), (1, 0, 1), (-1, 1, 1), (0, 1, 1), (1, 1, 0), (-2, 0, 1), (2, 0, 0), (0, -2, 1), (0, 2, 0)): pose(u + dx, v + dy, R[f])
-        pose(u - 1, v - 1, R[3])
+        for dx, dy, f in ((-1, -1, 2), (0, -1, 2), (1, -1, 1), (-1, 0, 2), (0, 0, 1), (1, 0, 1), (-1, 1, 1), (0, 1, 1), (1, 1, 0), (-2, 0, 1), (2, 0, 0), (0, -2, 1), (0, 2, 0)): pose(u + dx, round(v) + dy, R[f])
+        pose(u - 1, round(v) - 1, R[3])
     return im
 def boussole(p, l, q, d, t, G, im):
     (cx, cy), = q([(0, -34)]); by = 2.6 * s_(t, 1); cx, cy = round(cx), round(cy + by); s = cadran(); im.paste(s, (cx - 35, cy - 32), s)
     a = math.radians(140 + 7 * s_(t, 2) + 3 * s_(t, 3, 1)); f = lambda r, o: (cx + r * RX * math.cos(a + o), cy + r * RY * math.sin(a + o))       # l'aiguille : vers nous, à l'opposé de la flotte
     d.polygon([f(.7, 0), f(.13, 1.57), f(.13, -1.57)], fill=c('d8344a')); d.line([f(.7, 0), f(.13, 1.57)], fill=c('ff9a90')); d.polygon([f(-.5, 0), f(.13, 1.57), f(.13, -1.57)], fill=c('c9dbe2')); d.rectangle((cx - 1, cy - 1, cx + 1, cy + 1), fill=OR[3]); d.point((cx, cy), fill=OR[0])
-    k = t / N * 1.7; g = round(15 * max(0, 1 - abs(k - 1.12) * 4)); x, y = cx - 15, cy - 13
+    k = t / N * 1.7; g = round(15 * max(0, 1 - abs(k - 1.12) * 4)); x, y = cx - 12, cy - 10
     if g: d.line((x - g, y, x + g, y), fill=OR[4]); d.line((x, y - g, x, y + g), fill=OR[4]); d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=(255, 255, 255))
 
 @functools.lru_cache(None)

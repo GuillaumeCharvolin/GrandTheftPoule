@@ -157,18 +157,47 @@ def haie(w, h, ouvert=0):
         b = y0-round(h/2)+6; H = 34; q = (np.abs(X-cx) <= 1+(Y-(b-H))*.3) & (Y >= b-H) & (Y <= b); mets(a, q, BUIS, np.where(X-cx > 3, 3, np.where(X-cx < -3, 1, 2))+feuilles(X, Y, 7)); o = rect(a, cx-14, b-3, cx-4, b+2) & ~autour(q); a[o, :3] = (a[o, :3]*.7).astype(int)
     f = rect(a, x0, y0-z-e, x1, y0); feuillage(a, f, 4, plat=Y <= y0-z); a[f & (Y == y0-z+1), :3] = rgb(BUIS)[0]
     sol(a, rect(a, x0-7, y0-h, x1-9, y0+3)); return fini(a, cx, y0)
+def filet_d_or(a, cx, y0, l, z=7):
+    """le filet d'or d'un bac du roi, sur l'arête de sa face (R, 30/12 : « les jardins sont cool mais manque un peu d'aspect royal »)"""
+    x0, x1 = round(cx-l), round(cx+l); O = rgb(OR); X = np.arange(x0, x1); a[y0-z-1, x0:x1, :3] = O[np.where((X-x0) % 17 < 4, 4, 3)]; a[y0-z, x0:x1, :3] = O[2]; a[y0-z+1, x0:x1, :3] = 0
+def couronne_(a, x, y):
+    """une petite couronne d'or ; x : son milieu, y : son bas"""
+    O = rgb(OR)
+    for j, q in enumerate(('..k...k...k..', '.kdk.kek.kek.', '.kcdkddekeek.', '.kcddddeeeek.', '.kbccddddeek.', '..kkkkkkkkk..')):
+        for i, c in enumerate(q):
+            if c != '.': a[y-5+j, x-6+i] = (0, 0, 0, 255) if c == 'k' else (*O['abcde'.index(c)], 255)
+@functools.lru_cache(None)
+def arbre_roi():
+    """l'arbre en bac de la place, son filet d'or"""
+    im, x, y = PC.arbre('plaines'); a = np.array(im).astype(int); filet_d_or(a, x, y, 27); return fini(a, x, y)
+@functools.lru_cache(None)
+def mat_roi():
+    """le drapeau du roi à l'entrée d'un jardin : un haut mât sur son pied de pierre, celui des barques du port au bout"""
+    import rempart as RP, barques as BA
+    im, ox, oy = RP.rends([pave(-8, 8, -14, 0, 0, 9, CREME, 'maconne', h=9, l=16, g=groupe(), dt=1)], 90, 120, bas=20); q = np.array(BA.pavillon('plaines')); a = np.array(im); h = 44; y = oy-17; m = q[-1:, 21:29]      # son mât se prolonge jusqu'au socle : un seul bois
+    for z in range(h): k = m[0][:, 3] > 0; a[y-z, ox-4:ox+4][k] = m[0][k]
+    a = a.astype(int); O = rgb(OR)
+    for z in (4,): a[y-z-3:y-z+1, ox-3:ox+4] = (0, 0, 0, 255); a[y-z-2:y-z, ox-2:ox+3, :3] = O[[1, 2, 3, 3, 4]]      # une virole d'or
+    im = Image.fromarray(a.astype(np.uint8)); im.alpha_composite(Image.fromarray(q), (ox-25, y-h-33)); a = np.array(im).astype(int); filet_d_or(a, ox, oy, 8, 9); return fini(a, ox, oy)
+@functools.lru_cache(None)
+def puits_roi():
+    """le puits, sous les tuiles vertes du roi et son faîte d'or"""
+    import couvertures as CV
+    im, x, y = DH.puits(2, 'plaines'); a = np.array(im).astype(int); H = a.shape[0]; Y = np.mgrid[:H, :a.shape[1]][0]; A_ = rgb(CV.TERRE['toit']); V = rgb(TUILE); O = rgb(OR); ys = np.nonzero((a[..., :3] == A_[3]).all(-1).any(1))[0]; h0 = ys[0] if len(ys) else 0; z = Y < h0+44
+    for t in range(5): m = z & (a[..., 3] > 0) & (a[..., :3] == A_[t]).all(-1); a[m, :3] = np.where((Y < h0+10)[..., None], O[t], V[t])[m]
+    return fini(a, x, y)
 @functools.lru_cache(None)
 def parterre(l=42, p=36):
     """un parterre : le bac de pierre des arbres de la place, en plus large, trois buissons de l'île dedans, des fleurs et de l'herbe devant (R : « pas fan des buissons, leur graphisme dénote » ; ses modèles : le buisson et l'arbre en bac)"""
     import arbres as A
-    a = vide(l*2+60, p+70); cx, y0 = l+30, p+54; PC.bac(a, cx, y0, 'plaines', l, p); y = y0-p+16; im = Image.new('RGBA', (a.shape[1], a.shape[0])); r = random.Random(l)
+    a = vide(l*2+60, p+70); cx, y0 = l+30, p+54; PC.bac(a, cx, y0, 'plaines', l, p); filet_d_or(a, cx, y0, l); y = y0-p+16; im = Image.new('RGBA', (a.shape[1], a.shape[0])); r = random.Random(l)
     A.feuillage(im, [t for u in np.linspace(-l+18, l-20, max(2, round((l*2-36)/24)+1)).round().astype(int).tolist() for t in ((cx+u, y-8, 13, 8), (cx+u+6, y-3, 11, 7), (cx+u-5, y, 12, 7))], A.VERT, 'ronde', 5); colle(a, im, 0, 0)
     PC.herbes(a, [(cx+u, y0-15+(u % 3), 3, 5+u % 3) for u in range(-l+11, l-9, 7)], [(cx+u, y0-20+(i*5 % 4), i % 2) for i, u in enumerate(range(-l+13, l-11, 10))], PC.FLEURS['plaines']); sol(a, rect(a, cx-l-7, y0-p+4, cx+l-7, y0+2)); return fini(a, cx, y0)
 @functools.lru_cache(None)
 def renard_bronze():
     """le renard du roi, au milieu de son jardin : celui du perron, assis sur un socle de la muraille"""
     import rempart as RP
-    q, u, v = CH.renard(); im, ox, oy = RP.rends([pave(-20, 20, -24, 0, 0, 6, CREME, 'maconne', h=6, l=18, g=groupe(), dt=0), pave(-15, 15, -21, -3, 6, 25, SOMBRE, 'maconne', g=groupe(), dt=1), pave(-18, 18, -23, -1, 25, 32, CREME, 'maconne', h=7, l=18, g=groupe(), dt=1)], 90, 110, bas=20); im.alpha_composite(q, (ox-u, oy-8-32-v)); return im, ox, oy
+    q, u, v = CH.renard(); im, ox, oy = RP.rends([pave(-20, 20, -24, 0, 0, 6, CREME, 'maconne', h=6, l=18, g=groupe(), dt=0), pave(-15, 15, -21, -3, 6, 25, SOMBRE, 'maconne', g=groupe(), dt=1), pave(-18, 18, -23, -1, 25, 32, CREME, 'maconne', h=7, l=18, g=groupe(), dt=1)]+[pave(-w-.6, w+.6, -4, d, z, z+2, OR, 'uni', g=groupe(), dt=1) for w, d, z in ((15, -2.4, 6.4), (15, -2.4, 22.6))], 90, 110, bas=20); im.alpha_composite(q, (ox-u, oy-8-32-v)); a = np.array(im).astype(int); couronne_(a, ox, oy-8-32-25); return fini(a, ox, oy)
 @functools.lru_cache(None)
 def renard_buis():
     """le renard du roi, taillé dans un buis, dans son bac de pierre"""
@@ -181,7 +210,7 @@ def renard_buis():
 @functools.lru_cache(None)
 def banc():
     """un banc de pierre : une dalle sur deux pieds"""
-    return rends([pave(s*15-4, s*15+4, -10, -1, 0, 9, CREME, 'uni', g=groupe(), dt=0) for s in (-1, 1)]+[pave(-24, 24, -12, 1, 9, 13, CREME, 'maconne', h=13, l=24, g=groupe(), dt=1)], 80, 50)
+    return rends([pave(s*15-4, s*15+4, -10, -1, 0, 9, CREME, 'uni', g=groupe(), dt=0) for s in (-1, 1)]+[pave(-24, 24, -12, 1, 9, 13, CREME, 'maconne', h=13, l=24, g=groupe(), dt=1)], 80, 70)
 @functools.lru_cache(None)
 def carre(g, w=54, h=36):
     """un carré de potager, bordé de planches basses"""
@@ -207,7 +236,7 @@ def epouvantail():
     import moisson as MS; im = Image.new('RGBA', (120, 120)); MS.epouvantail(im, 60, 96); return im, 60, 96      # celui des champs
 def fond(): im, ox, oy = CH.chateau('fond'); return im, ox, oy-90      # son pied : le bas du perron, pour que l'on marche devant
 def ailes(): return CH.chateau('ailes')
-PIECES = dict(mannequin=mannequin, mannequin2=lambda: mannequin(1), cible=cible, ratelier=ratelier, haie=lambda: haie(84, 44), haie2=lambda: haie(82, 176), haie3=lambda: haie(82, 118), taverne=lambda: __import__('maisons_du_roi').prete('taverne-chene'), tresor=lambda: __import__('maisons_du_roi').prete('tresor'), cachot=lambda: __import__('maisons_du_roi').prete('cachot'), dortoir=lambda: __import__('maisons_du_roi').prete('dortoir'), renard=renard_buis, banc=banc, chateau=fond, ailes=ailes, fruitier=fruitier, parterre=parterre, parterre2=lambda: parterre(35, 34), bronze=renard_bronze, chene=lambda: chene_('1a'), chene2=lambda: chene_('1d'), chene3=lambda: chene_('1e'), buisson=buisson, tonneau=tonneau, puits=lambda: DH.puits(2, 'plaines'), epouvantail=epouvantail, **{f'carre{g}': functools.partial(carre, g) for g in (1, 2, 3, 4)})
+PIECES = dict(mannequin=mannequin, mannequin2=lambda: mannequin(1), cible=cible, ratelier=ratelier, haie=lambda: haie(84, 44), haie2=lambda: haie(82, 176), haie3=lambda: haie(82, 118), taverne=lambda: __import__('maisons_du_roi').prete('taverne-chene'), tresor=lambda: __import__('maisons_du_roi').prete('tresor'), cachot=lambda: __import__('maisons_du_roi').prete('cachot'), dortoir=lambda: __import__('maisons_du_roi').prete('dortoir'), renard=renard_buis, banc=banc, chateau=fond, ailes=ailes, fruitier=fruitier, parterre=parterre, parterre2=lambda: parterre(35, 34), bronze=renard_bronze, arbre_roi=arbre_roi, mat_roi=mat_roi, puits_roi=puits_roi, chene=lambda: chene_('1a'), chene2=lambda: chene_('1d'), chene3=lambda: chene_('1e'), buisson=buisson, tonneau=tonneau, puits=lambda: DH.puits(2, 'plaines'), epouvantail=epouvantail, **{f'carre{g}': functools.partial(carre, g) for g in (1, 2, 3, 4)})
 if __name__ == '__main__':
     I = [(PIECES[n]()[0], n) for n in (sys.argv[2:] or [n for n in PIECES if n not in ('chateau', 'ailes')])]; I = [i.crop(i.getbbox()) for i, _ in I]; o = Image.new('RGBA', (sum(i.width+14 for i in I)+14, max(i.height for i in I)+24), (70, 130, 52, 255)); x = 14
     for i in I: o.alpha_composite(i, (x, o.height-12-i.height)); x += i.width+14

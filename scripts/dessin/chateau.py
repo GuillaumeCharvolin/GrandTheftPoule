@@ -62,11 +62,27 @@ def pose_tampon(a, x, z, y, e=1.6):
 def cone(x, y, r, z, h, k=.62):
     """le toit pointu d'une tour ronde : il déborde un peu, son bord de tuiles à l'ombre, sa boule d'or et sa hampe"""
     return [tour(x, y, z, z+h, ((z, r+5), (z+h*.3, (r+5)*.66), (z+h, .6)), TUILE, 'ecaille', g=groupe(), k_=k, r=r+5, dt=0), tour(x, y, z-3, z, ((z-3, r+3), (z, r+5)), FONCE, 'uni', g=groupe(), k_=k, dt=0), tour(x, y, z+h-3, z+h+4, ((z+h-3, 1), (z+h-1, 3), (z+h+2, 3), (z+h+4, .8)), OR, 'uni', g=groupe(), k_=.8, dt=1), pave(x-.5, x+.5, y-.5, y+.5, z+h+3, z+h+17, FER, 'uni', g=groupe(), dt=1)]
-def ronde(x, y, r, h, toit_=54, k=.62, fen=(), galerie=True):
-    """une tour ronde : son pied, son fût de brique, un cordon crème, la galerie en encorbellement et son cône"""
-    c = dict(k_=k); L = [tour(x, y, 0, 11, ((0, r+4), (11, r+3)), CREME, 'briques', h=11, l=17, r=r+3, g=groupe(), dt=0, **c), tour(x, y, 11, h, ((11, r), (h, r)), SOMBRE, 'briques', h=7, l=17, r=r, g=groupe(), dt=1, **c)]
-    z = h-26; L += [tour(x, y, z-5, z, ((z-5, r+.5), (z, r+3.4)), CREME, 'briques', h=6, l=11, r=r, g=groupe(), dt=1, **c), tour(x, y, z, h, ((z, r+3), (h, r+3)), CREPI, 'uni', g=(q := groupe()), dt=0, **c)] if galerie else []
-    return L+cone(x, y, r+(3 if galerie else 0), h, toit_, k)
+def cone_royal(x, y, r, z, h, k=.62, mat=True):
+    """le toit pointu des tours du roi (R, 30/12 : « des liserés dorés, peut-être quelques tuiles dorées ») : ses tuiles gardent leur taille jusqu'à la pointe, un rang est doré, un filet d'or court sous le bord ; mat=False : le drapeau remplace la hampe"""
+    P = ((z, r+5), (z+h*.3, (r+5)*.66), (z+h, .6)); R = lambda a: float(np.interp(a, *zip(*P))); g = groupe(); c = [z]+[u for u in (z+12, z+20)]+[z+h]; L = []
+    for i, (a, b) in enumerate(zip(c, c[1:])): m = sorted({a, b, *(u for u, _ in P if a < u < b)}); L.append(tour(x, y, a, b, tuple((u, R(u)) for u in m), OR if i == 1 else TUILE, 'ecaille', g=g, k_=k, r=r+5, dt=0, fuseau=z, galbe=P))
+    L += [tour(x, y, z-3, z, ((z-3, r+3), (z, r+5)), OR, 'uni', g=groupe(), k_=k, dt=0), tour(x, y, z+h-3, z+h+4, ((z+h-3, 1), (z+h-1, 3), (z+h+2, 3), (z+h+4, .8)), OR, 'uni', g=groupe(), k_=.8, dt=1)]
+    return L+([pave(x-.5, x+.5, y-.5, y+.5, z+h+3, z+h+17, FER, 'uni', g=groupe(), dt=1)] if mat else [])
+ETAGE = 30      # la hauteur de l'étage du guetteur
+def ronde(x, y, r, h, toit_=54, k=.62, mat=True, cordon=0):
+    """une tour ronde, celle du trésor (validée) : son pied, son fût de brique, un cordon de pierre entre deux filets d'or, l'étage du guetteur en bois, son toit"""
+    import rempart as RP
+    c = dict(k_=k); z = h-ETAGE+6; h = z+ETAGE; an = lambda u, e, n: [tour(x, y, u, u+n, ((u, r+e), (u+n, r+e)), CREME, 'briques', h=n, r=r+e, g=groupe(), dt=1, **c), RP.lisere(x, y, u-1, r+e+.4, k)]
+    L = [tour(x, y, 0, 11, ((0, r+4), (11, r+4)), CREME, 'briques', h=11, l=17, r=r+4, g=groupe(), dt=1, **c), tour(x, y, 11, z, ((11, r), (z, r)), SOMBRE, 'briques', r=r, g=groupe(), dt=1, **c), *an(z-7, 2, 7), tour(x, y, z, h, ((z, r+3), (h, r+3)), CREPI, 'uni', g=groupe(), dt=0, **c)]
+    if cordon: L += an(cordon, 2, 7)+[RP.lisere(x, y, cordon+8, r+2.4, k)]
+    return L+cone_royal(x, y, r+3, h, toit_, k, mat)
+def dorer(L):
+    """la bordure de fer d'un toit devient un filet d'or : c'est chez le roi"""
+    return [dict(q, m=OR, t='uni') if q['m'] is FER and q['f'] in ('taille', 'rondin') else q for q in L]
+def boule(x, y, z): return [tour(x, y, z-3, z+7, ((z-3, 2), (z+1, 4), (z+4, 3), (z+7, .8)), OR, 'uni', g=groupe(), k_=.8, dt=1)]
+def rang_d_or(q, k=1):
+    """un rang de tuiles dorées dans un toit vert à deux pans, le k-ième depuis la gouttière"""
+    v = q['v0']+k*8; return dict(q, p=[*((a, b, c, d+(.5 if b > 0 and c > 0 else 0)) for a, b, c, d in q['p']), (0, -1, 1, v+8), (0, 1, -1, -v)], m=OR)
 def sur_rond(im, ox, oy, x, y, r, z, q, k=.62):
     """une pièce peinte sur une tour ronde, au milieu de sa face ou un peu à côté ; z : son bas"""
     X = round(ox+x); Y = round(oy+y+k*r-z); im.alpha_composite(q, (X-q.width//2, Y-q.height))
@@ -80,20 +96,22 @@ def colombage(im, ox, oy, x, y, r, z0, z1, k=.62, postes=(-76, -46, -15, 15, 46,
     for a in postes:
         u = round(r*math.sin(math.radians(a))); s = k*(r*r-u*u)**.5
         for i, t in ((-2, None), (-1, 1), (0, 2), (1, 3), (2, None)):
+            if abs(u+i) > r-1: continue      # rien ne dépasse du trait de la tour (R, 30/12)
             for z in range(z0+4, z1-3): d[round(ox+x+u+i), round(oy+y+s-z)] = N if t is None else W[t]
 # ─── les corps du château ───
 def vert(a, b, D, h, y, p=1., **k): return usage('roi')(toit)(a, b, D, h, 'plaines', y, p=p, stade=3, **k)[:-1]      # le toit du roi, sa gouttière de fer
+def RP_(): import rempart; return rempart
 def donjon(y=-235, w=72, D=104, h=286):
     """le donjon : quatre murs de brique, les pierres d'angle et deux cordons crème, une galerie qui avance sur ses corbeaux, quatre échauguettes, un haut toit vert"""
-    a, b = -w, w; L = [mur(a, b, y-D, y, 0, h-28)]+chaine(a, b, y, 0, 150)+chaine(a, b, y, 155, h-46)+[pave(a-1.5, b+1.5, y-3, y+2.4, u, u+v, CREME, 'maconne', h=v+1, l=23, g=groupe(), dt=1) for u, v in ((150, 5), (h-46, 4))]
+    a, b = -w, w; L = [mur(a, b, y-D, y, 0, h-28)]+chaine(a, b, y, 0, 150)+chaine(a, b, y, 155, h-46)+[pave(a-1.5, b+1.5, y-3, y+2.4, u, u+v, CREME, 'maconne', h=v+1, l=23, g=groupe(), dt=1) for u, v in ((150, 5), (h-46, 4))]+[pave(a-1.5, b+1.5, y-3, y+3, u, u+2, OR, 'uni', g=groupe(), dt=1) for u in (148, 155)]
     e = 8; z = h-28; L += [pave(a-e+1.5+i*12.6, a-e+8.5+i*12.6, y-2, y+e-1, z-9, z, CREME, 'uni', g=groupe(), dt=1) for i in range(int((2*w+2*e)/12.6)+1) if a-e+8.5+i*12.6 <= b+e]+[pave(a, b, y, y+.8, z-9, z, NOIR, 'uni', g=groupe(), dt=-1)]
-    L += [mur(a-e, b+e, y-D-e, y+e, z, h-6), pave(a-e-1, b+e+1, y-D-e-1, y+e+1, h-6, h, CREME, 'maconne', h=7, l=23, g=groupe(), dt=1), pave(a-e+4, b+e-4, y-D-e+4, y+e-4, h, h+.2, CREME, 'maconne', h=9, l=17, g=1, dt=-1)]
+    L += [mur(a-e, b+e, y-D-e, y+e, z, h-6), pave(a-e-1, b+e+1, y-D-e-1, y+e+1, h-6, h, CREME, 'maconne', h=7, l=23, g=groupe(), dt=1), pave(a-e-1, b+e+1, y-D-e-1, y+e+1, h, h+.2, CREME, 'maconne', h=9, l=17, g=1, dt=-1)]
     m = 8; pas = (2*(w+e)-34)/m; L += [pave(a-e+17+pas*i+2.5, a-e+17+pas*i+pas-3.5, yy, yy+5, h, h+11, CREME, 'uni', g=groupe(), dt=1) for i in range(m) for yy in (y-D-e, y+e-4)]
     L += [taille([(0, 1.5, 1, h+4+1.5*(y-14)), (0, -1.5, 1, h+4-1.5*(y-D+14)), (1.9, 0, 1, h+4+1.9*(w-9)), (-1.9, 0, 1, h+4+1.9*(w-9)), (0, 0, -1, -h)], TUILE, 'ecaille', groupe(), dt=lambda X, Y: np.where((X > 0) & (1.9*(w-9-X) < 1.5*(y-14-Y)), 1, 0), graine=6)]
     haut = h+4+1.5*(D/2-14); f = w-9-(haut-h-4)/1.9; q = groupe(); L += [rondin(-f-3, f+3, y-D/2, haut-1, 3.6, OR, 'uni', g=q, dt=0)]+[tour(s*(f+3), y-D/2, haut-3, haut+7, ((haut-3, 2), (haut+1, 4), (haut+4, 3), (haut+7, .8)), OR, 'uni', g=groupe(), k_=.8, dt=1) for s in (-1, 1)]
     for s in (-1, 1):
         L += pose_tampon(verriere(13, 26, 4), s*42, 178, y)+pose_tampon(verriere(9, 20, 4), s*42, 113, y)
-        for yy in (y-D-3, y+3): x = s*(w+5); L += [tour(x, yy, h-58, h+16, ((h-58, 3), (h-50, 8), (h-36, 15), (h+16, 15)), SOMBRE, 'briques', h=7, l=13, r=15, g=groupe(), dt=1), tour(x, yy, h-37, h-32, ((h-37, 16), (h-32, 17)), CREME, 'briques', h=6, l=9, r=16, g=groupe(), dt=1)]+cone(x, yy, 14, h+16, 40)
+        for yy in (y-D-3, y+3): x = s*(w+5); L += [tour(x, yy, h-58, h+16, ((h-58, 3), (h-50, 8), (h-36, 15), (h+16, 15)), SOMBRE, 'briques', h=7, l=13, r=15, g=groupe(), dt=1), tour(x, yy, h-37, h-32, ((h-37, 16), (h-32, 17)), CREME, 'briques', h=6, l=9, r=16, g=groupe(), dt=1)]+[RP_().lisere(x, yy, h-38, 17), RP_().lisere(x, yy, h-31, 17.4)]+cone_royal(x, yy, 14, h+16, 40)
     q = np.array(FO.etendard('plaines', 92)); return L+pose_tampon(q, 0, 142, y, 5)
 def haut_donjon(D=104, h=286): return round(h+4+1.5*(D/2-14))+3
 def salle_(y=-130, w=118, D=92, h=82):
@@ -101,14 +119,14 @@ def salle_(y=-130, w=118, D=92, h=82):
     a, b = -w, w; L = [mur(a, b, y-D, y, 0, h), pave(a-1.4, b+1.4, y-D, y+2.4, 0, 12, CREME, 'maconne', h=12, l=21, g=groupe(), dt=0), bandeau(a, b, y, h-6, 6)]
     for x in (-w+4, -78.5, 78.5, w-4): L += [pave(x-5, x+5, y, y+8, 0, h-22, CREME, 'maconne', h=9, l=30, g=(g := groupe()), dt=1), taille([(0, 1.2, 1, h-10+1.2*y), (1, 0, 0, x+6), (-1, 0, 0, -x+6), (0, 1, 0, y+9), (0, -1, 0, -y), (0, 0, -1, -h+22)], CREME, 'maconne', groupe(), dt=1, h=9, l=30)]
     for x in (-96, -60, 60, 96): L += pose_tampon(verriere(), x, 16, y)
-    return L+vert(a, b, D, h, y, 1.05)
+    V = dorer(vert(a, b, D, h, y, 1.05)); V[0]['p'] = [(p[0], p[1], p[2], p[3]) for p in V[0]['p']]; return L+V+[rang_d_or(V[0])]+[q for s in (-1, 1) for q in boule(s*(w+5), V[0]['yc_'], V[0]['haut_']+4)]
 def lucarne(x, z, y, w=9, h=17):
     """une fenêtre de toit : sa petite façade de bois, son pignon vert"""
     return [pave(x-w, x+w, y-22, y, z, z+h, FONCE, axe='z', lame=6, g=groupe(), dt=1)]+usage('roi')(pignon)(x-w, x+w, 24, z+h, 'plaines', y, p=1., e=3, dx=4, mur=False)+[taille([(1, 0, 1, z+h+w+4+x), (-1, 0, 1, z+h+w+4-x), (0, 1, 0, y), (0, -1, 0, -y+2), (0, 0, -1, -z-h)], FONCE, 'uni', groupe(), dt=1)]+fenetre(x, z+2, y, h=12, stade=1, volets=False)
 def porche_(y=-96, w=36, h=70, z=18, D=40):
     """l'avant-corps de la grande porte, en haut de son perron : le pignon, l'écu du renard, deux lanternes"""
     a, b = -w, w; L = [mur(a, b, y-D, y, 0, h+z), pave(a-1.4, b+1.4, y-D, y+2.4, 0, z, CREME, 'maconne', h=9, l=21, g=groupe(), dt=0)]+chaine(a, b, y, z, h+z)
-    p = 1.05; s = h+z+p*w; L += [taille([(p, 0, 1, s), (-p, 0, 1, s), (0, 1, 0, y), (0, -1, 0, -y+4), (0, 0, -1, -h-z)], SOMBRE, 'maconne', groupe(), dt=1, h=7, l=19, x0=a), ]+usage('roi')(pignon)(a, b, D+30, h+z, 'plaines', y, p=p, e=6, dx=6, mur=False)+[pave(a, b, y, y+2.6, h+z-3, h+z+1, CREME, 'uni', g=groupe(), dt=1)]
+    p = 1.05; s = h+z+p*w; L += [taille([(p, 0, 1, s), (-p, 0, 1, s), (0, 1, 0, y), (0, -1, 0, -y+4), (0, 0, -1, -h-z)], SOMBRE, 'maconne', groupe(), dt=1, h=7, l=19, x0=a), ]+usage('roi')(pignon)(a, b, D+30, h+z, 'plaines', y, p=p, e=6, dx=6, mur=False, stade=3)+[pave(a, b, y, y+2.6, h+z-3, h+z+1, CREME, 'uni', g=groupe(), dt=1)]; L = dorer(L)+boule(0, y+4, s+8)
     return L+pose_tampon(portail(), 0, z, y, 3)+pose_tampon(sceau(), 0, h+z-11, y, 5)
 def perron(y=-96, w=36, z=18, n=4, pas=6.5):
     """les marches du roi, de face, et leurs deux gros blocs, où veille un renard"""
@@ -117,6 +135,10 @@ def perron(y=-96, w=36, z=18, n=4, pas=6.5):
     f = y+pas*n+5
     for s in (-1, 1): x = s*(w+7); L += [pave(x-10, x+10, y-6, f, 0, z-2, CREME, 'maconne', h=8, l=30, g=groupe(), dt=1), pave(x-11.5, x+11.5, y-7, f+1.5, z-2, z+2, CREME, 'bord', g=groupe(), dt=1), pave(x-10, x+10, y-5, f, z+2, z+2.2, CREME, 'maconne', h=99, l=15, g=groupe(), dt=-1)]
     return L
+def tapis(im, ox, oy, y=-96, z=18, l=15, n=4, pas=6.5):
+    """le tapis du roi sur les marches : vert, un filet d'or de chaque côté ; il prend le jour et l'ombre des marches"""
+    a = np.array(im); Y, X = np.mgrid[:a.shape[0], :a.shape[1]]; U = np.abs(X-ox+.5); m = (U < l) & (Y > oy+y-z) & (Y < oy+y+pas*n+3) & (a[..., :3].sum(-1) > 60); g = a[..., :3].sum(-1)/3; k = np.clip(np.digitize(g, (95, 130, 165, 205)), 0, 4)
+    V, O = (np.array([q[:3] for q in T]) for T in (T_, OR)); a[m, :3] = np.where((U > l-4)[..., None], O[k], V[k])[m]; b = m & (U > l-1); a[b, :3] = (a[b, :3]*.45).astype(int); im.paste(Image.fromarray(a))
 def galerie(s, x0=118, x1=172, y=-150, D=48, h=60):
     """ce qui relie la grande salle à une aile : bas, un toit, deux fenêtres"""
     a, b = sorted((s*x0, s*x1)); return [mur(a, b, y-D, y, 0, h), pave(a, b, y-D, y+2.4, 0, 12, CREME, 'maconne', h=12, l=21, g=groupe(), dt=0)]+pose_tampon(verriere(11, 26, 4), s*(x0+15), 17, y)+pose_tampon(verriere(11, 26, 4), s*(x0+39), 17, y)+vert(a, b, D, h, y, 1.)
@@ -130,7 +152,7 @@ def aile(s, x0=172, x1=268, y=-20, D=140, h=88):
     """une aile : la brique et la pierre au rez-de-chaussée, l'étage des chambres en torchis, qui avance sur ses corbeaux, le pignon vers la cour"""
     a, b = sorted((s*x0, s*x1)); c = (a+b)/2; e = 6; b1 = 44; L = [mur(a, b, y-D, y, 0, b1), pave(a-1.4, b+1.4, y-D, y+2.4, 0, 9, CREME, 'maconne', h=9, l=21, g=groupe(), dt=0)]+chaine(a, b, y, 9, b1)
     n = 5; L += [pave(a+8+(b-a-16)/(n-1)*i-3, a+8+(b-a-16)/(n-1)*i+3, y, y+e, b1-6, b1, FONCE, 'bois', axe='z', g=groupe(), dt=1) for i in range(n)]
-    f = y+e; L += murs(a-3, b+3, h-b1, D+e, 'plaines', 3, y=f, z=b1, poteaux=(c,))+usage('roi')(pignon)(a-3, b+3, D+e, h, 'plaines', f, p=.95, stade=1)+[pave(a-3, b+3, f, f+3, b1, b1+4, FONCE, g=groupe(), dt=1)]
+    f = y+e; L += murs(a-3, b+3, h-b1, D+e, 'plaines', 3, y=f, z=b1, poteaux=(c,))+dorer(usage('roi')(pignon)(a-3, b+3, D+e, h, 'plaines', f, p=.95, stade=3, mur=False)[:])+[q for q in pignon(a-3, b+3, D+e, h, 'plaines', f, p=.95, stade=1)[:3]]+[pave(a-3, b+3, f, f+3, b1, b1+4, FONCE, g=groupe(), dt=1)]
     for x in (c-25, c+25): L += fenetre(x, b1+16, f, stade=3, T=T_, torchis=True)+jardiniere(x, b1+16, f)
     faite = h-9*.95+(((b-a)/2+3)+6)*.95+4; k = s*28; L += souche(c+k, y-62, faite-34, faite+22)+(souche(c+k-4, y-104, faite-34, faite+16) if s > 0 else [])
     if s < 0: L += [pave(c-9, c+9, y-58, y-40, faite-12, faite+16, FONCE, axe='z', lame=6, g=groupe(), dt=1)]+[pave(c-5, c+5, y-40, y-39, faite, faite+12, NOIR, 'uni', g=groupe(), dt=-1)]+VI.fleche(c, y-49, 13, faite+16, 24, TUILE, 'ecaille')[:2]
@@ -185,12 +207,12 @@ def chateau(part=None):
     """le château : l'image, et le milieu du bord avant de ses ailes. part : « fond » (le donjon, la salle, le perron) ou « ailes » (les ailes et leurs tours), pour marcher entre les deux, dans la cour d'honneur"""
     F_, A = part != 'ailes', part != 'fond'
     import moulin_pont as MP
-    L = (donjon()+salle_()+souche(-101, -196, 100, 150)+souche(101, -196, 100, 150)+sum((lucarne(x, 96, -138) for x in (-86, 86)), [])+porche_()+perron()+galerie(-1)+galerie(1)+logis(-1)+logis(1)+sum((ronde(*t) for t in BOUTS), []) if F_ else [])+(aile(-1)+aile(1)+sum((ronde(*t) for t in TOURS), []) if A else [])
+    L = (donjon()+salle_()+souche(-101, -196, 100, 150)+souche(101, -196, 100, 150)+sum((lucarne(x, 96, -138) for x in (-86, 86)), [])+porche_()+perron()+galerie(-1)+galerie(1)+logis(-1)+logis(1)+sum((ronde(*t) for t in BOUTS), []) if F_ else [])+(aile(-1)+aile(1)+sum((ronde(*t, mat=False, cordon=48 if t is TOURS[0] else 0) for t in TOURS), []) if A else [])
     if F_: PORTES.append((-18, -96-18-44, 18, -96-16, True))
     def peint(im, ox, oy):
         for x, y, r, h in (TOURS if A else ())+(BOUTS if F_ else ()):
-            colombage(im, ox, oy, x, y, r+3, h-26, h); baie(im, ox+x, oy+y+round(.62*(r+3))-h+22)
-            for i, z in enumerate(range(58 if x == TOURS[0][0] else 26, h-44, 34)): sur_rond(im, ox, oy, x, y, r, z, Image.fromarray(verriere(5, 15, 3)))
+            import maisons_du_roi as MR; z = h-ETAGE+6; colombage(im, ox, oy, x, y, r+3, z, z+ETAGE, postes=(-72, -24, 24, 72)); RP_().sur_rond(im, ox, oy, x, y, r+3, 0, z+5, MR.fenetre_bois(13, 17)); b = 58 if x == TOURS[0][0] else 11      # la place entre le pied (ou le cordon) et l'étage
+            q = Image.fromarray(np.array(FO.etendard('plaines', 46))); sur_rond(im, ox, oy, x, y, r+1, round((b+z-7)/2-q.height/2), q)
         if A: x, y, r, h = TOURS[0]; a = FO.petite_porte(BR.muraille('plaines')); sur_rond(im, ox, oy, x, y, r, 0, a); MP.poule(im, ox-220, oy-69-171)
         for s in (-1, 1) if F_ else (): i, u, v = renard(s); im.alpha_composite(i, (ox+s*43-u, oy-96+15-18-v))
         d = im.load(); w, D, h = 72, 104, 286; H_ = haut_donjon()-3; f = w-9-(H_-h-4)/1.9; ya, yb = -235-D/2-H_+2, -235-14-h-4      # les arêtes du grand toit, jusque sous les échauguettes
@@ -199,8 +221,9 @@ def chateau(part=None):
                 u = f+(w-9-f)*(j-ya)/(yb-ya)
                 if u > 48 and d[ox+round(s*u), oy+j][:3] == N[:3]: break      # la tuile d'une échauguette : l'arête passe derrière
                 for i, q in ((-3, TUILE[0]), (-2, TUILE[2]), (-1, TUILE[3]), (0, TUILE[4]), (1, TUILE[3]), (2, TUILE[0])): d[ox+round(s*u)+i, oy+j] = q if (j % 7) or i in (-3, 2) else TUILE[1]
+        if F_: tapis(im, ox, oy)
         if F_: gonfanon(im, ox, oy-235-52-haut_donjon())
-        for x, y, T in () if not A else ((TOURS[0][0], TOURS[0][1]-TOURS[0][3]-54-16, A_), (TOURS[1][0], TOURS[1][1]-TOURS[1][3]-54-16, A_)): im.alpha_composite(__import__('barques').pavillon('plaines'), (round(ox+x)-25, round(oy+y)-21))
+        for x, y, T in () if not A else ((TOURS[0][0], TOURS[0][1]-TOURS[0][3]-54-23, A_), (TOURS[1][0], TOURS[1][1]-TOURS[1][3]-54-23, A_)): im.alpha_composite(__import__('barques').pavillon('plaines'), (round(ox+x)-25, round(oy+y)-21))
     import rempart as RP; im, ox, oy = RP.rends(L, 1080, 830, bas=50, peint=[peint]); a = np.array(im); o = a[..., 3] == 88      # l'ombre au sol d'un seul tenant : les rangs sautés se comblent
     for d in (1, 2, 3, 4): h = np.roll(o, d, 0) & (a[..., 3] == 0) & np.any([np.roll(o, -e, 0) for e in range(1, 5-d+1)], 0); a[h] = (0, 0, 0, 88)
     q = Image.fromarray(a); q.portes = im.portes; return q, ox, oy

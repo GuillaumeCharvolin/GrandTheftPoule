@@ -257,3 +257,5 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 
 **Ce que la machine trouve encore dans la réserve** (pas signalé par lui ; à reprendre quand on se sert de la pièce) : un volet, une lanterne ou un conduit d'un seul ton sur les maisons, la taverne (13), le phare, le vaisselier. Les traits doublés des fenêtres, de la table et du panneau partent tout seuls (`reserve.prends`).
 - **Un bâtiment colle à la route, il n'est jamais dessus** (R, 29/12, le dortoir) : le devant de sa cour finit au ras de la bordure ; le vérifier au zoom sur la carte.
+- **Ce qui est au roi se voit** (R, 30/12) : des filets d'or, quelques tuiles dorées (un rang, pas plus), des étendards, un tapis ; aux jardins aussi (`chateau.cone_royal`, `rang_d_or`, `dorer`, `cour_du_roi.filet_d_or`). L'or souligne, il ne remplit pas.
+- **Montrer un bâtiment en entier**, jusqu'au bout de son drapeau (R, 30/12) : un cadrage qui coupe le haut empêche de juger.

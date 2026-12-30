@@ -47,7 +47,7 @@ def chambre(x0=166, x1=424, y0=-206):
     def f(im, ox, oy): TR.jardin(im, round(ox+mx), oy, a-mx, b-mx, c, d, ZC+3, True, banc=46); CM.accroche(im, round(ox+m), round(oy-112), 'coffre')
     return L, f
 def ile():      # son quai de pierre : dessiné à partir de l'eau, il est posé ZI plus bas
-    return [pave(-440, 496, -226, 34, 0, ZI, CREME, 'maconne', h=8, l=27, g=groupe(), dt=1), pave(-444, 500, 28, 38, ZI-6, ZI, CREME, 'maconne', h=6, l=27, g=groupe(), dt=1)]
+    return [pave(-440, 486, -226, 34, 0, ZI, CREME, 'maconne', h=8, l=27, g=groupe(), dt=1), pave(-444, 490, 28, 38, ZI-6, ZI, CREME, 'maconne', h=6, l=27, g=groupe(), dt=1)]
 W, H = 1240, 860; OX, OY = 620, 740
 def dessine():
     I = Image.new('RGBA', (W, H))

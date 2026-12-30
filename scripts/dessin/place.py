@@ -20,11 +20,11 @@ def taille(im, m, ident, T, base, ecart=1, joint=0, eclat=1.):
     j = m & (g(1, 0) | g(0, -1)); hd = m & ~j & (np.roll(j, 1, 0) | np.roll(j, -1, 1)); bg = m & ~j & ~hd & (g(-1, 0) | g(0, 1)); v = tire(ident); t = base+np.where(v > .87, ecart, np.where(v < .24, -ecart, 0)); u = tire(ident, 7)
     Y, X = np.mgrid[:m.shape[0], :m.shape[1]]; k = t+np.where(hd & (u < eclat), 1, 0)-np.where(bg, 1, 0); usure = (tire(ident, X//3, Y//2) > .965) & ~hd & ~bg & ~j; k = np.where(usure, t-1, k); k = np.where(j, joint, k); im[m] = T[np.clip(k, 0, len(T)-1)][m]
 PALIER = 3      # à quel niveau on dessine les marchés : 1 de la terre battue, 2 des pavés, 3 l'ouvrage du royaume (« la pierre, le bois, le fer » de tout l'île)
-CHEZ = {'trone': 'montagnes', 'roi': 'plaines', 'honneur': 'plaines', 'jardin': 'plaines', 'sable': 'plaines', 'allee': 'plaines', 'terrasse': 'plaines', 'entree': 'plaines', 'pas': 'plaines'}      # le parvis du trône est chez le roi des montagnes
+CHEZ = {'trone': 'montagnes', 'seuil': 'montagnes', 'roi': 'plaines', 'honneur': 'plaines', 'jardin': 'plaines', 'sable': 'plaines', 'allee': 'plaines', 'terrasse': 'plaines', 'entree': 'plaines', 'pas': 'plaines'}      # le parvis du trône est chez le roi des montagnes
 def marge(pays, dx, dy, rr):
     """la forme d'une place (dx, dy : à combien des bords) : ronde aux angles ; dans les montagnes, coupée d'équerre ; à la guilde, en alvéole"""
     d = np.minimum(dx, dy)
-    if pays in ('sable', 'honneur', 'jardin', 'allee', 'terrasse', 'entree', 'pas'): return d
+    if pays in ('seuil', 'sable', 'honneur', 'jardin', 'allee', 'terrasse', 'entree', 'pas'): return d
     if pays == 'roi': return np.minimum(d, (dx+dy-26)*.707)
     if pays in ('montagnes', 'trone'): return np.minimum(d, (dx+dy-52)*.707)
     if pays == 'guilde': return np.minimum(d, dx*.866+dy*.5-58)
@@ -34,7 +34,7 @@ def tons_(pays):
     br, pi = BR.MURS[CHEZ.get(pays, pays)]; C = np.array(pi, float); return np.array(br[:6], float), np.vstack([C[0]*.8, C[0], (C[0]+C[1])/2, C[1], (C[1]+C[2])/2, C[2], C[3]])
 def pose(im, m, cx, cy, pays='plaines', cadre=None):
     """le sol d'une place : chaque royaume le sien. im : l'image (h, l, 3 ou 4) ; m : la place ; (cx, cy) : son cœur ; cadre : ses quatre bords"""
-    f = {'plaines': soleil, 'montagnes': tapis, 'port': ecailles, 'guilde': change, 'trone': parvis}.get(pays) or getattr(__import__('cour_du_roi'), 'sol_'+pays)
+    f = {'plaines': soleil, 'montagnes': tapis, 'port': ecailles, 'guilde': change, 'trone': parvis, 'seuil': devant_trone}.get(pays) or getattr(__import__('cour_du_roi'), 'sol_'+pays)
     if PALIER < 3 and pays not in CHEZ: f = terre if PALIER == 1 else galets
     return f(im, m, cx, cy, pays, cadre)
 PUITS = {'port': 138}; ROND = {'port': 100}      # aux deux premiers niveaux, le puits est au cœur de la place ; au port, sur la terre, pas sur les planches, dans l'axe de la rue du quai (son rond de pavés y est plus petit)
@@ -97,6 +97,9 @@ def tapis(im, m, cx, cy, pays, cadre):
 def parvis(im, m, cx, cy, pays, cadre):
     """le parvis du trône, entre les deux ponts : le tapis des marchés passe d'un pont à l'autre, un second descend du grand escalier ; à leur croisée, huit sommets autour d'une patte d'ours"""
     k = monts(im, m, cx, cy, pays, cadre); k.dalles(); k.losanges(cy, 2); k.allee(cx, 190, cy-58); k.octogone(cx, cy); k.patte(cx, cy); k.bordure(); return k.fin()
+def devant_trone(im, m, cx, cy, pays, cadre):
+    """devant la grande porte du château des montagnes, en haut de l'escalier : les dalles et l'allée du parvis"""
+    k = monts(im, m, cx, cy, pays, cadre); k.dalles(); k.allee(cx, 190, cadre[3]+40); k.bordure(); return k.fin()
 def seuil(im, x0, y0, x1, y1, pays):
     """entre la dernière marche d'un escalier et la place : un rang de longues pierres, pas un brin d'herbe"""
     if y1 <= y0 or x1 <= x0: return
@@ -307,7 +310,7 @@ NIVEAU = dict(reverbere=2, reverbere_g=2, mat=2, fanions=3, ancre=3, ours=1, bra
 def garnie(nom, tier=None, qui={}, ferme=(), etat=True):
     """tout ce qui se tient sur la place : les étals et ce qui la meuble. Avant le dernier niveau, la fontaine est encore un puits, et les arbres poussent à même la terre"""
     import marche as MC, dehors as DH, copies as CO, denrees as DE; _, _, ou, _, D = __import__('plan').COEURS[nom]; tier = tier or PALIER; pays = CHEZ.get(ou, ou); hors = 'hors' if pays == 'guilde' else pays; grand = tier == 3 or ou in CHEZ
-    P = dict(fontaine=lambda: fontaine(pays) if grand else DH.puits(tier, hors), reverbere=lambda: DH.reverbere(1, pays), reverbere_g=lambda: DH.reverbere(1, pays, 0, -1), mat=lambda: MC.mat(pays), arbre=lambda: arbre(pays) if tier > 1 or grand else arbre_nu(pays), charrette=MC.charrette, caisses=lambda: MC.tas(0), sacs=lambda: MC.tas(1), fanions=lambda: MC.fanions(356, 66, 22), ancre=ancre, filet=lambda: (lambda i: (i, i.width//2, i.height-3))(__import__('bourg').filet()), ours=ours_pierre, brasier=CO.feu, tableau=tableau, ourse=ourse, **{k: functools.partial(DE.piece, k) for k in DE.SORTES}, **(__import__('cour_du_roi').PIECES if ou in CHEZ and ou != 'trone' else {}))
+    P = dict(fontaine=lambda: fontaine(pays) if grand else DH.puits(tier, hors), reverbere=lambda: DH.reverbere(1, pays), reverbere_g=lambda: DH.reverbere(1, pays, 0, -1), mat=lambda: MC.mat(pays), arbre=lambda: arbre(pays) if tier > 1 or grand else arbre_nu(pays), charrette=MC.charrette, caisses=lambda: MC.tas(0), sacs=lambda: MC.tas(1), fanions=lambda: MC.fanions(356, 66, 22), ancre=ancre, filet=lambda: (lambda i: (i, i.width//2, i.height-3))(__import__('bourg').filet()), chateau=lambda: __import__('trone').prete(), ours=ours_pierre, brasier=CO.feu, tableau=tableau, ourse=ourse, **{k: functools.partial(DE.piece, k) for k in DE.SORTES}, **(__import__('cour_du_roi').PIECES if ou in CHEZ and CHEZ[ou] != 'montagnes' else {}))
     sol_ = [(-879, lambda I, X, Y: DH.dans(I, rose(-2), X, Y))] if ou == 'port' and tier == 3 else []; L = [(s, x+(PUITS.get(ou, 0) if s == 'fontaine' and not grand else 0), DH.PIED_PUITS-6 if s == 'fontaine' and not grand else y) for s, x, y in D if grand or tier >= NIVEAU.get(s, 1)]
     return etals(nom, tier, qui, ferme)+sol_+[(y, lambda I, X, Y, s=s, x=x, y=y: DH.dans(I, P[s](), X+x, Y+y)) for s, x, y in L]
 @functools.lru_cache(None)

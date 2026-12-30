@@ -5,7 +5,7 @@ import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trone as T
 from trone import *
 import sols as SO, copies_mur as CM
-class RPm: __getattr__ = lambda s, n: getattr(RP, n); arche = staticmethod(lambda w, h, f='planches', herse=None, pays='montagnes', **k: RP.arche(w, h, f, herse, 'montagnes', **k))      # les arcs de la muraille, en pierre de neige
+class RPm: __getattr__ = lambda s, n: getattr(RP, n); arche = staticmethod(lambda w, h, f='vantaux', herse='haute', pays='montagnes', **k: RP.arche(w, h, f, herse, 'montagnes', **k))      # les arcs de la muraille, en pierre de neige
 TR = module('tresor', 'montagnes', S_=SOMBRE, C_=CREME, RP=RPm(), cone=lambda x, y, r, z, h, k=.62: CH.cone_royal(x, y, r, z, h, k), CREPI=CHENE); ZI = 24
 def rosace(R=50):
     """la grande rosace : un anneau de pierre, douze pétales de verre, l'ours au cœur"""
@@ -36,25 +36,24 @@ def bas_cote(s):
     return L
 def pan_(s): k = .55; return taille([(s*k, 0, 1, 96+k*152), (0, 1, 0, -66), (0, -1, 0, 196), (0, 0, -1, -96), (s, 0, 0, 154), (-s, 0, 0, -78)], TUILE, 'ecaille', groupe(), dt=1)
 ZC = 162
+def rambarde(u, ya, y_):
+    return [pave(u, u+9, ya, y_, ZC, ZC+15, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(u-1, u+10, ya, y_, ZC+15, ZC+19, CREME, 'maconne', h=4, l=23, g=groupe(), dt=1)]+[pave(u-1, u+10, v, v+11, ZC+19, ZC+28, CREME, 'merlon', g=groupe(), dt=1) for v in range(round(ya)+10, round(y_)-8, 21)]
 def chambre(x0=166, x1=424, y0=-206):
     """la chambre forte : un corps de la muraille, ses coffres derrière leurs barreaux, deux tours rondes ; sur son toit, à hauteur des vitraux, le jardin de la poule et sa galerie d'arcades"""
     L = TR.bloc(x0, x1, y0, 0, ZC, pied=20, merlons=((x0+6, x1-34),)); m = (x0+x1-30)/2; yb = y0+44
     for u in (-52, 52): L += pose_tampon(RP.arche(76, 74, 'coffres', 'basse', 'montagnes', rails=(77, 37, 7)), m+u, 26, 1, 4)+[q for v in (-24, 24) for q in pose_tampon(RP.fente(), m+u+v, 122, 0, 2)]
     yb = y0+12; L += [pave(x0, x1, y0, y0+9, ZC, ZC+20, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1)]+RP.crenele(x0, x1-26, y0+9, ZC+20, CREME)      # au fond, le bord crénelé de la chambre forte : derrière, on voit le lac
-    for u, y_ in ((x1-22, -26), (x0+4, -92)):      # les rambardes : la poule ne peut pas tomber
-        L += [pave(u, u+9, yb-2, y_, ZC, ZC+15, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(u-1, u+10, yb-2, y_, ZC+15, ZC+19, CREME, 'maconne', h=4, l=23, g=groupe(), dt=1)]+[pave(u-1, u+10, v, v+11, ZC+19, ZC+28, CREME, 'merlon', g=groupe(), dt=1) for v in range(round(yb)+10, round(y_)-8, 21)]
+    L += rambarde(x0+4, yb-2, -92)      # la poule ne peut pas tomber ; celle de droite part de la petite tour (voir `dessine`)
     a, b, c, d = x0+16, x1-24, yb+6, -16; L += [pave(a-4, b+4, c-4, d+4, ZC, ZC+2.5, CREME, 'bord', g=groupe(), dt=1), pave(a, b, c, d, ZC+2.5, ZC+2.8, TR.HERBE_, 'uni', g=groupe(), dt=-1)]
     mx = (a+b)/2
     def f(im, ox, oy): TR.jardin(im, round(ox+mx), oy, a-mx, b-mx, c, d, ZC+3, True, banc=46); CM.accroche(im, round(ox+m), round(oy-112), 'coffre')
     return L, f
-def arc_cote(s, h=50, w=15, e=6):
-    """une porte vue par la tranche : elle donne sur le côté, on ne voit que le contour de son arc qui dépasse du mur (R, 30/12 : « juste le contour ») ; s : 1 si elle dépasse à droite"""
-    a = np.zeros((h, w, 4), np.uint8); Y, X = np.mgrid[:h, :w]; r = 20; P = [np.array(q)[:3] for q in CREME]; f = lambda dx, dy: np.where(Y < r, (X+.5)/(w-dx) < np.sqrt(np.clip(1-((r-Y-.5)/(r-dy))**2, 0, 1)), X < w-dx) & (Y >= dy)
-    t = f(0, 0); n = f(1, 1); d = f(e, e+1); b = f(e-1, e); a[t] = (0, 0, 0, 255); a[n, :3] = P[-2]; a[n & ~f(3, 2), :3] = P[-1]; a[n & (X < w) & f(e+1-1, e+1) & ~d, :3] = P[1]; a[n & ~b & (np.mod(Y+4, 11) == 0), :3] = P[0]; a[b, :3] = 0; a[d, :3] = (14, 13, 22); a[d & (Y > h-9), :3] = (40, 44, 60)
-    return a if s > 0 else a[:, ::-1]
+def arc_cote(s):
+    """une porte qui donne sur le côté : l'encadrement de la muraille (`fort.cadre_`), posé contre la tour (R, 30/12 : « regarde comment elles sont faites sur les murailles, c'est beaucoup plus simple ») ; s : 1 s'il est à droite de la tour"""
+    import fort; return np.array(fort.cadre_(s > 0, tuple(tuple(int(v) for v in k) for k in fort.style('montagnes')['bord'])).convert('RGBA'))
 def marches_poule(x, y=-44, n=1, p=11, z=7, D=30):
     """la marche de la poule, en pierre : elle dit où est la porte, dans le flanc de la cathédrale ; c'est par là aussi qu'on vient la voler"""
-    return [pave(x, x+15+p*(n-i), y-D, y, ZC+3+z*i, ZC+3+z*(i+1), CREME, 'maconne', h=z, l=21, g=groupe(), dt=1) for i in range(n)]+pose_tampon(arc_cote(1, 48), x+7.5, ZC+3+z*n, y-D/2, 0)
+    return [pave(x, x+15+p*(n-i), y-D, y, ZC+3+z*i, ZC+3+z*(i+1), CREME, 'maconne', h=z, l=21, g=groupe(), dt=1) for i in range(n)]+pose_tampon(arc_cote(1), x+arc_cote(1).shape[1]/2, ZC+3+z*n, y-D/2+4, 0)
 def ile():      # son quai de pierre : dessiné à partir de l'eau, il est posé ZI plus bas
     return [pave(-440, 486, -226, 34, 0, ZI, CREME, 'maconne', h=8, l=27, g=groupe(), dt=1), pave(-444, 490, 28, 38, ZI-6, ZI, CREME, 'maconne', h=6, l=27, g=groupe(), dt=1)]
 W, H = 1240, 860; OX, OY = 620, 740
@@ -62,7 +61,7 @@ def dessine(quai=True, arm=-508, lien=True):
     I = Image.new('RGBA', (W, H))
     def b(L, x=0, y=0, peint=(), l=1240, h=700): im, ox, oy = rend(L, l, h, peint=list(peint)); im = ombre_nue(im); x, y = round(OX+x-ox), round(OY+y-oy); I.alpha_composite(im.crop((max(0, -x), max(0, -y), im.width, im.height)).crop((0, 0, min(im.width, W-max(0, x)), min(im.height, H-max(0, y)))), (max(0, x), max(0, y)))
     if quai: b(ile(), 0, ZI)
-    L, f = chambre(); [b(bas_cote(s)) for s in (-1, 1)]; b(nef(), 0, -6); b(L, 0, 0, [f]); b(ronde_(24, 84, 50), 403, -198-ZC, [etages(24, 84, 0)]); b(ronde_(30, 226, 62), 420, -6, [etages(30, 226, 46)])
+    L, f = chambre(); [b(bas_cote(s)) for s in (-1, 1)]; b(nef(), 0, -6); b(L, 0, 0, [f]); b(ronde_(24, 84, 50), 403, -198-ZC, [etages(24, 84, 0)]); b(rambarde(399, -172, -26)); b(ronde_(30, 226, 62), 420, -6, [etages(30, 226, 46)])
     A_, p = TR.armurerie_(arm, -92); TR.drapeau = lambda im, ox, oy, x, y, z: CH.gonfanon(im, round(ox+x), round(oy+y-z)); lien and b(MR.pont_(-240, -160, -60, 24, 92, n=1)+MR.galerie_(-240, -160, -60, 24, 92, vu=(-232, -170))); b(A_, 0, 0, [p]); b(clocher(-126)+clocher(126)); b(marches_poule(172))
     B = I.getbbox(); return I.crop(B), OX-B[0], OY-B[1]
 if __name__ == '__main__':

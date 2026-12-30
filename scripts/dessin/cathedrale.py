@@ -52,7 +52,7 @@ def chambre(x0=166, x1=424, y0=-206):
 def ile():      # son quai de pierre : dessiné à partir de l'eau, il est posé ZI plus bas
     return [pave(-440, 486, -226, 34, 0, ZI, CREME, 'maconne', h=8, l=27, g=groupe(), dt=1), pave(-444, 490, 28, 38, ZI-6, ZI, CREME, 'maconne', h=6, l=27, g=groupe(), dt=1)]
 W, H = 1240, 860; OX, OY = 620, 740
-def dessine(quai=True, arm=-318, lien=True):
+def dessine(quai=True, arm=-508, lien=True):
     I = Image.new('RGBA', (W, H))
     def b(L, x=0, y=0, peint=(), l=1240, h=700): im, ox, oy = rend(L, l, h, peint=list(peint)); im = ombre_nue(im); x, y = round(OX+x-ox), round(OY+y-oy); I.alpha_composite(im.crop((max(0, -x), max(0, -y), im.width, im.height)).crop((0, 0, min(im.width, W-max(0, x)), min(im.height, H-max(0, y)))), (max(0, x), max(0, y)))
     if quai: b(ile(), 0, ZI)

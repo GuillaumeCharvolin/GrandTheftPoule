@@ -29,7 +29,7 @@ def hauts_fonds(s):
     C = s.C; lac = C.lac & s.eau
     if not lac.any(): return
     f = PL.bruit(C.X, C.Y, 2.3, 401)*.62+PL.bruit(C.X, C.Y, .9, 402)*.38; fin = PL.bruit(C.X, C.Y, .16, 403); from pave import ecart
-    d = ecart(lac, 90); w = np.clip((f-.36)*190, 7, 74)+(fin-.5)*13; m1, m2 = lac & (d < w), lac & (d < w*.48-2); a = s.im[..., :3]
+    d = ecart((C.lac | C.riv) & s.eau, 90); w = np.clip((f-.36)*190, 7, 74)+(fin-.5)*13; m1, m2 = lac & (d < w), lac & (d < w*.48-2); a = s.im[..., :3]
     a[m1] = (a[m1]*.72+np.array([70, 158, 168])*.28).astype(np.uint8); a[m2] = (a[m2]*.74+np.array([140, 178, 142])*.26).astype(np.uint8)
 def plantes(s):
     """les nénuphars : dans les anses, là où la rive entoure l'eau"""

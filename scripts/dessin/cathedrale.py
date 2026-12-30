@@ -52,13 +52,13 @@ def chambre(x0=166, x1=424, y0=-206):
 def arc_cote(s):
     """une porte qui donne sur le côté : l'encadrement de la muraille (`fort.cadre_`), posé contre la tour (R, 30/12 : « regarde comment elles sont faites sur les murailles, c'est beaucoup plus simple ») ; s : 1 s'il est à droite de la tour"""
     import fort; return np.array(fort.cadre_(s > 0, tuple(tuple(int(v) for v in k) for k in fort.style('montagnes')['bord'])).convert('RGBA'))
-def entree_poule(x, y=-42, D=34, h=48, l=20):
-    """l'entrée de la poule : une petite loge de brique contre le flanc de la cathédrale, sous son toit rouge ; sa porte donne sur le côté, une rampe de bois à tasseaux y monte (la même que dans les plaines) ; c'est aussi par là qu'on vient la voler"""
-    z, s, t = ZC+3, 12, .42; x1 = x+l; zt = z+s+h; q = groupe(); r, p, v, w = 36, s/36, y-D/2+4, 9; qc = arc_cote(1); xr = x1+4
+def entree_poule(x, y=-46, D=28, l=17):
+    """l'entrée de la poule, à sa taille : une loge étroite de brique contre le flanc de la cathédrale, sa petite porte en hauteur, qui donne sur le côté ; un petit escalier de bois y monte (R, 30/12 : « plus petit, pour une poule », « la porte au-dessus ») ; c'est aussi par là qu'on vient la voler"""
+    z, n, hm, pas, t, w = ZC+3, 6, 5, 6, .42, 5; s = n*hm; x1 = x+l; v = y-D/2+3; qc = arc_cote(1); qc = np.vstack([qc[:16], qc[-19:]]); zt = z+s+len(qc)+3
     L = [pave(x, x1, y-D, y, z, zt, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(x, x1+2, y-D, y+2, z, z+6, CREME, 'maconne', h=6, l=17, g=groupe(), dt=1)]
-    L += [taille([(t, 0, 1, zt+t*(x1+5)+1), (-t, 0, -1, -zt-t*(x1+5)+4), (0, 1, 0, y+4), (0, -1, 0, D-y+3), (1, 0, 0, x1+5), (-1, 0, 0, -x)], TUILE, 'ecaille', groupe(), dt=1)]+pose_tampon(qc, x1+qc.shape[1]/2-1, z+s-3, v, 0)
-    L += [taille([(p, 0, 1, z+s+p*xr), (-p, 0, -1, -z-s-p*xr+4), (0, 1, 0, v+w), (0, -1, 0, w-v), (-1, 0, 0, -xr), (0, 0, -1, -z), (1, 0, 0, xr+r)], MR.CHENE, 'bois', q, axe=(1, 0, 0), lame=w, dt=0)]
-    return L+[taille([(p, 0, 1, z+s+p*xr+2.4), (-p, 0, -1, -z-s-p*xr), (0, 1, 0, v+w-1), (0, -1, 0, w-1-v), (1, 0, 0, xr+a+3), (-1, 0, 0, -xr-a)], MR.FONCE, 'uni', groupe(), dt=2) for a in np.arange(6, r-3, 8)]
+    L += [taille([(t, 0, 1, zt+t*(x1+4)+1), (-t, 0, -1, -zt-t*(x1+4)+4), (0, 1, 0, y+3), (0, -1, 0, D-y+3), (1, 0, 0, x1+4), (-1, 0, 0, -x)], TUILE, 'ecaille', groupe(), dt=1)]+pose_tampon(qc, x1+qc.shape[1]/2-1, z+s-3, v, 0); xr = x1+4
+    for i in range(n): a = xr+4+(n-1-i)*pas; h = z+(i+1)*hm-2; L += [pave(a if i < n-1 else xr-3, a+pas+1, v-w, v+w, h-2, h, MR.CHENE, 'uni', g=groupe(), dt=1)]      # les marches
+    return L+[taille([(hm/pas, 0, 1, z+n*hm-4+hm/pas*(xr+4)), (-hm/pas, 0, -1, -z-n*hm+9-hm/pas*(xr+4)), (0, 1, 0, v+w-1), (0, -1, 0, -v-w+3), (-1, 0, 0, -xr), (0, 0, -1, -z)], MR.FONCE, 'uni', groupe(), dt=1)]      # le limon, par devant
 def ile():      # son quai de pierre : dessiné à partir de l'eau, il est posé ZI plus bas
     return [pave(-440, 486, -226, 34, 0, ZI, CREME, 'maconne', h=8, l=27, g=groupe(), dt=1), pave(-444, 490, 28, 38, ZI-6, ZI, CREME, 'maconne', h=6, l=27, g=groupe(), dt=1)]
 W, H = 1240, 860; OX, OY = 620, 740

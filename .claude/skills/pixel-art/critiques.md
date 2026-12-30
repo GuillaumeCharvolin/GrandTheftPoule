@@ -283,3 +283,6 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **L'encadrement de côté ne se lit que contre une tour de brique plate** (R, 30/12) : collé à une tour ronde ou à une chaîne d'angle claire, il est « chelou ». Reprendre la tour carrée de la muraille (`briques.tour`, sa largeur se règle), ou une petite loge de brique (`cathedrale.entree_poule`).
 - **Sous une voûte, on voit le sol** (R, 30/12 : « trop sombre ») : un voile sombre, jamais un aplat noir.
 - **Une allée qui rencontre une autre tourne avec ses filets** (R, 30/12) : pas de bande doublée, pas de bord sans filet.
+- **Une transition refusée deux fois vient de la forme, pas du détail** (R, 30/12, la place et son pont) : un pont qui part du coin d'une place reste bancal quoi qu'on dessine dessus ; il a fallu redessiner la place (deux bras symétriques, `esplanade.py`).
+- **Un escalier va jusqu'à sa porte** (R, 30/12) : la porte est au-dessus de la dernière marche, pas derrière l'escalier ; sa taille est celle de qui le monte (la poule).
+- **Aucun interstice entre deux murs qui se touchent** (R, 30/12) : le combler avec le même mur.

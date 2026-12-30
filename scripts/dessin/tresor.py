@@ -35,12 +35,12 @@ def drapeau(im, ox, oy, x, y, z):
     im.alpha_composite(BA.pavillon('plaines'), (round(ox+x)-25, round(oy+y-z)-33))
 @functools.lru_cache(None)
 def bassine(palier=3):
-    """la petite bassine de la poule (R, 30/12) : un baquet cerclé au palier 1, une vasque de pierre ensuite ; son eau est celle du puits validé (`dehors.puits`) : la matière de la rivière, l'ombre du bord, deux reflets"""
-    m = (CHENE, 'douves') if palier == 1 else (C_, 'briques'); g = groupe(); L = [tour(0, 0, 0, 9, ((0, 11), (9, 13)), m[0], m[1], g=g, h=9, l=9, k_=.66, dt=1, r=13)]+([tour(0, 0, 3, 5, ((3, 12.3), (5, 12.7)), FER, 'uni', g=groupe(), k_=.66, dt=1)] if palier == 1 else [])
-    im, ox, oy = RP.rends(L, 60, 60, bas=24); a = np.array(im).astype(int); Y, X = np.mgrid[:a.shape[0], :a.shape[1]]; cy = oy-9; e = np.array(SO.matiere('eau'))[..., :3].astype(int); q = lambda rx, ry, y=cy: ((X-ox)/rx)**2+((Y-y)/ry)**2 < 1
-    a[q(11.2, 7.2)] = (0, 0, 0, 255); w = q(10.2, 6.2); a[w, :3] = e[(Y+40) % 256, (X+90) % 256][w]; o = w & ~q(10.4, 6.2, cy+2); a[o, :3] = (12, 44, 60); s_ = w & ~o & (X < ox-5-(Y-cy)*.3); a[s_, :3] = (a[s_, :3]*.72).astype(int)
-    for x, y, l, c in ((ox-2, cy+3, 6, '58b0c0'), (ox, cy+4, 3, 'c0ecf0'), (ox+3, cy, 4, '58b0c0'), (ox-6, cy+1, 3, '3488a4')): a[round(y), round(x):round(x)+l, :3] = rgb(gam(c))[0]
-    im = img(a); b = im.getbbox(); return im.crop(b), round(ox-b[0]), round(oy-b[1])
+    """la petite bassine de la poule (R, 30/12) : un baquet de bois au palier 1, une vasque de pierre ensuite ; son eau est celle du puits validé (`dehors.puits`) : la matière de la rivière, l'ombre du bord, deux reflets"""
+    m = (CHENE, 'douves') if palier == 1 else (C_, 'briques'); g = groupe(); L = [tour(0, 0, 0, 6, ((0, 7), (6, 8.4)), m[0], m[1], g=g, h=6, l=7, k_=.66, dt=1, r=8)]
+    im, ox, oy = RP.rends(L, 60, 60, bas=24); a = np.array(im).astype(int); Y, X = np.mgrid[:a.shape[0], :a.shape[1]]; cy = oy-6; e = np.array(SO.matiere('eau'))[..., :3].astype(int); q = lambda rx, ry, y=cy: ((X-ox)/rx)**2+((Y-y)/ry)**2 < 1
+    a[q(7.3, 4.6)] = (0, 0, 0, 255); w = q(6.4, 3.7); a[w, :3] = e[(Y+40) % 256, (X+90) % 256][w]; o = w & ~q(6.6, 3.7, cy+1.2); a[o, :3] = (12, 44, 60); s_ = w & ~o & (X < ox-3-(Y-cy)*.3); a[s_, :3] = (a[s_, :3]*.72).astype(int)
+    for x, y, l, c in ((ox-1, cy+2, 4, '58b0c0'), (ox+1, cy, 2, '3488a4'), (ox, cy+2, 2, 'c0ecf0')): a[round(y), round(x):round(x)+l, :3] = rgb(gam(c))[0]
+    t = next(i for i in range(len(a)) if (a[i, :, 3] > 0).sum() > 4); a[:t] = 0; a[t][a[t, :, 3] > 0] = (0, 0, 0, 255); im = img(a); b = im.getbbox(); return im.crop(b), round(ox-b[0]), round(oy-b[1])
 def jardin(im, ox, oy, x0, x1, y0, y1, z, poule, banc=62, palier=3):
     """la cour de la poule, sur le toit : l'herbe de l'île (`sols.matiere`), un coin de terre où elle gratte, trois buissons, le banc de celui qui la garde"""
     import ile as IL, reserve as RE
@@ -117,7 +117,7 @@ def baie(w, h, quoi='porte', c=6):
     q[:3] *= .5; q[3:7] *= .75; q[:, :2] *= .7
     if quoi == 'coffres':
         B_ = rgb(CHENE)      # chaque serrure se voit entre deux barreaux
-        for x in (w//2-10, w//2+10): q[:, x-3:x+3] = 0; q[:, x-2] = B_[2]; q[:, x-1:x+1] = B_[3]; q[:, x+1] = B_[4]
+        for i in (-2, -1, 0, 1, 2): x = w//2+i*14; q[:, x-2:x+3] = 0; q[:, x-1] = B_[2]; q[:, x] = B_[3]; q[:, x+1] = B_[4]
         for y in (6, h-29): q[y-3:y+4] = 0; q[y-2:y+3] = F_[2]; q[y-2] = F_[4]; q[y+2] = F_[1]
     a[D, :3] = q.reshape(-1, 3); a[c-1, c-1:W-c+1, :3] = 0; a[c-1:, (c-1, W-c), :3] = 0; return np.clip(a, 0, 255).astype(np.uint8)
 def maison_basse(palier, zs, yb, poule):
@@ -156,7 +156,7 @@ def tresor2(poule=True):
 def tresor1(poule=True):
     """palier 1, le bois : un fort de troncs dressés, ses deux tours de rondins ; à gauche les armes sous leur poste de guet, à droite le guichet"""
     Lb, z, D, r = 162, 80, 178, 23; m = 50; xa = (m+Lb-r)/2-1; av = 14; hp = 123
-    L = [pave(-Lb+r+5, Lb-r-5, -D, -6, 0, z, FONCE, 'uni', g=groupe(), dt=0), pave(-Lb+r+6, Lb-r-6, -D+4, -5, z, z+.4, SOL, 'bois', lame=8, long=52, g=groupe(), dt=0)]+palis(-Lb+r, Lb-r, 0, 0, z+12, trous=[(-m-2, m+2)], liens=(.1, .87))+[t for a, b in ((-Lb-2, -108), (108, Lb+2)) for t in palis(a, b, -96, 0, 172, liens=(.5, .9))]      # de chaque côté, les pieux descendent jusqu'au sol : le pont arrive dans le fort, sous la cour, pas sur un toit (R, 30/12)
+    L = [pave(-Lb, Lb, -D, -6, 0, z, FONCE, 'uni', g=groupe(), dt=0), pave(-Lb+3, Lb-3, -D+4, -5, z, z+.4, SOL, 'bois', lame=8, long=52, g=groupe(), dt=0)]+palis(-Lb+r, Lb-r, 0, 0, z+12, trous=[(-m-2, m+2)], liens=(.1, .87))+palis(-Lb-2, Lb+2, -D, z-4, z+20, liens=())+[tronc(q*(Lb-3), -D+9+k*9.5, z-16, z+20+(k % 3 == 1)*2, 6, dt=k % 2) for q in (-1, 1) for k in range(16)]      # les pieux serrés du poste de guet font tout le tour de la cour (R, 30/12) ; le pont arrive dessous
     L += pans(-m, m, -4, av, 0, hp)+[tronc(q*m, av-1, 0, hp+6, 8, FONCE, 0) for q in (-1, 1)]+[rondin(-m-13, m+13, av+1, hp+4, 7, CHENE, 'bois', g=groupe(), dt=1)]
     L += [pave(-m+14, m-14, av, av+8*(k+1), 0, 10-5*k, CHENE, 'bois', long=44, g=groupe(), dt=1) for k in range(2)]+pose_tampon(baie(54, 56), 0, 10, av+2, 4); PORTES.append((-27, av-66, 27, av-8, True))
     for q in (-1, 1): L += pose_tampon(baie(62, 54, 'coffres'), q*xa, 14, 8, 5)+tour_rondins(q*Lb, -r*.4, r, 118)
@@ -164,7 +164,7 @@ def tresor1(poule=True):
     x0, x1, y, Da, za = -372, -250, -40, 74, 110; xg = (x0+x1)/2; L += pans(x0, x1, y-Da, y, 0, za)+pose_tampon(baie(50, 56), xg, 0, y+2, 4)+[pave(x0-9, x1+9, y-Da-6, y+11, za, za+6, CHENE, 'bois', long=60, g=groupe(), dt=1)]; PORTES.append((round(xg-25), round(y-56), round(xg+25), round(y)+2, True))
     L += palis(x0-8, x1+8, y+7, za+6, za+28, 5, liens=(.5,))+palis(x0-8, x1+8, y-Da-4, za+6, za+28, 5, liens=())+[tronc(x, y+7-k*9.5, za+6, za+28+(k % 2)*2, 5, dt=k % 2) for x in (x0-7, x1+7) for k in range(1, 9)]
     a2, b2, y2, D2, z2 = x0+10, x1-10, y-10, Da-18, za+66; L += pans(a2, b2, y2-D2, y2, za+6, z2); F_, aretes = fleche(a2, b2, y2-D2, y2, z2, 1.9, 9); L += F_+[t for q in (-33, 0, 33) for t in pose_tampon(fenetre_bois(), xg+q, za+35, y2, 2.4)]
-    zg = 60; yg = -72; X0, X1 = x1+2, -Lb+r+4; L += [pave(X0, X1, yg-26, yg, zg-5, zg, CHENE, 'bois', axe='z', lame=8, g=groupe(), dt=1), rondin(X0, X1, yg+1, zg-8, 4, FONCE, 'bois', g=groupe(), dt=1), rondin(X0, X1, yg, zg+17, 2.4, CHENE, 'bois', g=groupe(), dt=1), rondin(X0, X1, yg-26, zg+17, 2.4, CHENE, 'bois', g=groupe(), dt=1)]+[tronc(x, v, 0, zg+20, 4.6, FONCE, 0) for v in (yg-26, yg) for x in (X0+16, -Lb-r-14)]
+    zg = 60; yg = -72; X0, X1 = x1+2, -Lb+4; L += [pave(X0, X1, yg-26, yg, zg-5, zg, CHENE, 'bois', axe='z', lame=8, g=groupe(), dt=1), rondin(X0, X1, yg+1, zg-8, 4, FONCE, 'bois', g=groupe(), dt=1), rondin(X0, X1, yg, zg+17, 2.4, CHENE, 'bois', g=groupe(), dt=1), rondin(X0, X1, yg-26, zg+17, 2.4, CHENE, 'bois', g=groupe(), dt=1)]+[tronc(x, v, 0, zg+20, 4.6, FONCE, 0) for v in (yg-26, yg) for x in (X0+16, -Lb-r-14)]
     yb = -92; zs = z+8; Lp, Dh = CORPS[1]['Lp'], CORPS[1]['D']; L += [pave(-Lp-3, Lp+3, yb-Dh+6, yb+8, z, zs, CHENE, 'bois', long=70, g=groupe(), dt=1), pave(-22, 22, yb+8, yb+15, z, zs-4, CHENE, 'bois', long=30, g=groupe(), dt=1)]
     M_, peint2 = maison_basse(1, zs, yb, poule); x2, x3, y3, y4 = -Lb+r+12, Lb-r-12, yb+14, -14; L += M_+rampe(-50, yb+9, zs, 26, 15, sol=z)+cour_haute(x2, x3, y3, y4, z, BLOND)
     def peint(im, ox, oy):

@@ -317,7 +317,7 @@ def tour_rondins(x, y, r, h, m=CHENE, k=.62, tete=True):
     """une tour de gros troncs dressés en rond, cerclée de cordes ; dedans, un œuf sculpté dans le bois"""
     n = 15; L = [tour(x, y, 0, h, ((0, r-3), (h, r-3)), FONCE, 'uni', g=groupe(), k_=k)]
     for i in range(n): t = math.radians(i*360/n+6); L.append(tronc(x+(r-2)*math.cos(t), y+k*(r-2)*math.sin(t), 0, h+(10 if tete else 0), 6.4, dt=1 if i % 3 else 0))
-    L += [tour(x, y, z, z+5, ((z, r+5), (z+5, r+5)), CORDE_, 'osier', g=groupe(), k_=k*1.02, dt=1) for z in ((h*.36, h*.72) if tete else (h*.5,))]
+    L += [tour(x, y, z, z+5, ((z, r+5.6), (z+5, r+5.6)), CORDE_, 'osier', g=groupe(), k_=k*1.18, dt=1) for z in ((h*.36, h*.72) if tete else (h*.5,))]
     return L+([oeuf(x, y, h-2, r*.95, r*2.35, BLOND)] if tete else [])
 CORDE_ = gam('3a2410 6e4c26 a47c44 cca868 ead09a'); BLOND = gam('5c3414 8c5828 bc8444 dcac68 f2d49c')
 def etage_bois(x0, x1, y, D, z, h, pas=26, croix=True, fen=(1, 3), saillie=5, libre=None):

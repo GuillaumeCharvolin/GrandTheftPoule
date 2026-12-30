@@ -280,3 +280,6 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Une porte dans un mur vu par la tranche** (R, 30/12) : on ne la dessine pas de face ; on reprend l'encadrement de la muraille (`fort.cadre_`), rien de plus travaillé, et une marche au pied si rien n'y mène. Un chemin de ronde où l'on passe a une rambarde de chaque côté et la place de deux personnes.
 - **Une tour a toujours un appui qu'on voit** (R, 30/12) : au sol, ou posée sur le bâtiment ; jamais cachée derrière.
 - **Un pont qui part d'une place en fait partie** (R, 30/12) : le même sol continue, l'allée tourne vers lui, la bordure s'ouvre et le longe ; jamais un pont posé contre la bordure (`ile_tresor.sol`). Les motifs tombent dans le même axe.
+- **L'encadrement de côté ne se lit que contre une tour de brique plate** (R, 30/12) : collé à une tour ronde ou à une chaîne d'angle claire, il est « chelou ». Reprendre la tour carrée de la muraille (`briques.tour`, sa largeur se règle), ou une petite loge de brique (`cathedrale.entree_poule`).
+- **Sous une voûte, on voit le sol** (R, 30/12 : « trop sombre ») : un voile sombre, jamais un aplat noir.
+- **Une allée qui rencontre une autre tourne avec ses filets** (R, 30/12) : pas de bande doublée, pas de bord sans filet.

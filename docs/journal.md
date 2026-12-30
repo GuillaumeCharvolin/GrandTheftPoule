@@ -955,3 +955,4 @@
   - **Le cachot, trois paliers : validé** (« Cachot validé, dortoir », 30/12).
 - **Le dortoir, paliers 1 et 2 (30/12), refaits, à juger** (`dortoir3.py`) : la masse du palier 3 validé, un étage de dix lits de moins à chaque fois, une fenêtre par lit. **Palier 2** : 20 lits, la brique en bas et le colombage au-dessus, une tour sans or ni herse, sa chambre de guet en bois. **Palier 1** : 10 lits, tout en planches, la cour en plancher, la tour de guet du cachot de bois. Partout les tables, la chope et les fenêtres de la taverne.
   - **Le dortoir, paliers 1 et 2 : validé** (« Dortoir validé, château », 30/12).
+- **Le château n'a pas de paliers (30/12)** : « le château reste au tier "max" donc pas besoin ». Décidé, pour les plaines ; c'est la suite de « le château, on ne le reconstruit jamais » (29/12). Seuls le trésor, le cachot et le dortoir ont trois paliers dans la place forte.

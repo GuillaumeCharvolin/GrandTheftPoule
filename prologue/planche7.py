@@ -1,4 +1,4 @@
-"""Le prologue, planche 7 : la forge. Les trois trésors, posés dans la gueule du four, s'affaissent ; l'or coule vers nous.
+"""Le prologue, planche 7 : la forge. Les trois trésors, posés dans la gueule du four, s'affaissent dans l'or.
 Derrière, hors de la scène, le paon rêvé, immense, fait de braises. python3 prologue/planche7.py image|film"""
 import functools, math, random, os, sys
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -87,14 +87,6 @@ def four(im, t, fond):
     n2 = bruit(35, 14, 4, 3); v = 2.8 + 1.5 * np.sin(n2 * 12 + a) + .8 * np.sin(XX / 9 - a * 2); nv = 177 - 2 * min(1, fond * 2) + .8 * np.sin(XX / 11 + a * 2); peint(im, plages(np.clip(np.round(v), 0, 5).astype(int), 1), METAL, B & (YY >= nv)); d = ImageDraw.Draw(im)
     d.rectangle((SX - 60, FY, SX + 60, FY + 5), fill=FEU[4]); d.line((SX - 60, FY, SX + 60, FY), fill=METAL[3]); d.line((SX - 60, FY + 1, SX + 60, FY + 1), fill=FEU[7]); d.line((SX - 60, FY + 5, SX + 60, FY + 5), fill=FEU[1])
     for x in range(SX - 60, SX + 60, 15): d.line((x, FY + 2, x, FY + 5), fill=FEU[1])
-    coulee(im, t, min(1, .25 + fond * 1.6))
-
-def coulee(im, t, deb):                 # l'or déborde, tombe du seuil et vient vers nous dans sa rigole
-    y = YY; a = TAU * t / N; w = np.where(y < 202, 5.5 * deb + 2 + .8 * np.sin(y / 3. - a * 4), (7 + (y - 202) * 1.1) * (.45 + .55 * deb) + 1.5 * np.sin(y / 4. + a)); cx = SX + np.where(y < 202, 0, 5 * np.sin((y - 202) / 14.)); m = (y >= FY - 1) & (np.abs(XX - cx) < w); bord = (y >= 200) & (np.abs(XX - cx) < w + 4) & ~m
-    v = 3.2 + 1.3 * np.sin(bruit(39, 5, 16, 3) * 13 - y / 5. + a * 3) - 1.6 * (np.abs(XX - cx) / w) ** 3; A = np.array(im); A[bord] = FEU[1]; A[bord & (np.abs(XX - cx) > w + 2.6)] = FEU[6]; im.paste(Image.fromarray(A)); peint(im, np.clip(np.round(v), 0, 5).astype(int), METAL, m)
-    d = ImageDraw.Draw(im); r = random.Random(4)
-    for _ in range(14):                 # les éclaboussures, au pied de la chute
-        p, u = r.random(), r.uniform(-1, 1); f = (t / N * 3 + p) % 1; d.point((SX + u * (8 + 16 * f), 201 - 20 * f * (1 - f) * r.uniform(.5, 1.6)), fill=METAL[4])
 
 def soufflet(im, t):                    # à gauche, le grand soufflet qui respire
     d = ImageDraw.Draw(im); a = 4 + 4 * s_(t, 2)

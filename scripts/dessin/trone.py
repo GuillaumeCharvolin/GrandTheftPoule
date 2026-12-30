@@ -38,9 +38,13 @@ def donjon(r=60, h=HD):
     for i in range(18): t = math.radians(i*20+10); u, v = (r+6)*math.cos(t), k*(r+6)*math.sin(t); L += [pave(u-7, u+7, v-3, v+3, h, h+11, CREME, 'merlon', g=groupe(), dt=1)]
     return L+[tour(0, 0, h, h+16, ((h, r-8), (h+16, r-8)), SOMBRE, 'briques', r=r-8, g=groupe(), dt=1, **c)]+CH.cone_royal(0, 0, r-9, h+16, 118, k, mat=False)
 def peint_donjon(im, ox, oy, r=60, h=HD):
-    for t in (-46, 0, 46): RP.sur_rond(im, ox, oy, 0, 0, r, t, h-88, verriere(15, 40, 5), .5)
-    neige_(im, ox, oy, r-9, h+16, 118, g=4, neige=.24)
+    RP.sur_rond(im, ox, oy, 0, 0, r, 0, h-90, verriere(15, 34, 5), .5)
+    for s_ in (-1, 1): sur_flanc(im, ox, oy, r, s_*37, h-90, verriere(11, 30, 4))
     CH.gonfanon(im, ox, oy-round(h+16+118)-1)
+def sur_flanc(im, ox, oy, r, x, z, q, k=.5):
+    """une fenêtre sur le flanc d'une tour ronde : dessinée étroite, puis inclinée comme les rangs de brique. Ni colonne ôtée ni pointe cassée (R, 30/12)"""
+    q = np.asarray(q); w = q.shape[1]; g = round(x-w/2)
+    for i in range(w): u = g+i; im.alpha_composite(Image.fromarray(q[:, i][:, None].astype(np.uint8)), (ox+u, round(oy+k*math.sqrt(max(0, r*r-u*u))-z)-q.shape[0]))
 def eaux(w=104, h=142):
     """la porte des eaux : la rivière sort de dessous le trône par un grand arc, puis tombe"""
     L = [mur(-w, w, -14, 0, 0, h)]+chaine(-w, w, 0, 0, h)+RP.crenele(-w, w, 0, h, CREME)
@@ -50,17 +54,36 @@ def voute():
     t = np.where(Y == H_-15, 3, np.where((R_.bruit(5, W_, H_, 9)+(Y-H_+8)*.12) > .25, 2, 1)); t = np.where(Y < H_-11, np.minimum(t, 1), t); t = np.where(Y == H_-15, 3, t); a[d, :3] = P[t][d]; a[d, 3] = 255; return a
 def porte(w=112, h=206, D=70):
     """la grande porte : une façade à pignon, l'arc de la muraille à l'échelle du roi (six personnes de haut), sa herse relevée, trois verrières et l'écu de l'ours au-dessus"""
-    a, b = -w, w; p = .85; s = h+p*w; L = [mur(a, b, -D, 0, 0, h), pave(a-1.6, b+1.6, -D, 3, 0, 14, CREME, 'maconne', h=14, l=25, g=groupe(), dt=0)]+chaine(a, b, 0, 14, h)
-    L += [taille([(p, 0, 1, s), (-p, 0, 1, s), (0, 1, 0, 0), (0, -1, 0, 4), (0, 0, -1, -h)], SOMBRE, 'maconne', groupe(), dt=1, h=7, l=19, x0=a)]+CH.dorer(pignon(a, b, D, h, 'roi_m', 0, p=p, e=8, dx=8, mur=False, stade=3))+CH.boule(0, 4, s+14)
+    a, b = -w, w; p = .85; s = h+p*w; g_ = groupe(); L = [mur(a, b, -D, 0, 0, h, g=g_), pave(a-1.6, b+1.6, -D, 3, 0, 14, CREME, 'maconne', h=14, l=25, g=groupe(), dt=0)]+chaine(a, b, 0, 14, h)
+    L += [taille([(p, 0, 1, s), (-p, 0, 1, s), (0, 1, 0, 0), (0, -1, 0, 4), (0, 0, -1, -h)], SOMBRE, 'maconne', g_, dt=1, h=7, l=19, x0=a)]+CH.dorer(pignon(a, b, D, h, 'roi_m', 0, p=p, e=8, dx=8, mur=False, stade=3))+CH.boule(0, 4, s+14)
     L += pose_tampon(RP.arche(120, 146, 'vantaux', 'haute', 'montagnes', ep=12, k=.8), 0, 0, 0, 4)
     for x, z, q in ((-42, 182, verriere(17, 40, 5)), (0, 182, verriere(21, 54, 5)), (42, 182, verriere(17, 40, 5))): L += pose_tampon(q, x, z, 0)
     return L+pose_tampon(CH.sceau(), 0, 252, 0, 5)
 def tours_porte(r=30, h=262): return [q for s in (-1, 1) for q in CH.ronde(s*146, -14, r, h, 62, mat=False)]
-def balcon(w=76, z=160, D=16):
-    """le balcon du roi, au-dessus de la grande porte : une dalle sur ses corbeaux, une balustrade ; il parle à la ville d'ici"""
-    L = [pave(-w, w, 0, D, z, z+6, CREME, 'maconne', h=99, l=25, g=groupe(), dt=1), pave(-w, w, D-2, D+1, z+6, z+8, OR, 'uni', g=groupe(), dt=1), pave(-w, w, D-4, D, z+20, z+24, CREME, 'bord', g=groupe(), dt=1)]
-    L += [pave(x-5, x+5, 0, D-3, z-11, z, CREME, 'uni', g=groupe(), dt=0) for x in (-w+8, w-8)]
-    return L+[pave(-w+i*2*w/14-2+(2 if i == 0 else -2 if i == 14 else 0), -w+i*2*w/14+2+(2 if i == 0 else -2 if i == 14 else 0), D-4, D, z+8, z+20, CREME, 'uni', g=groupe(), dt=1) for i in range(15)]
+BALUSTRE = '#hhmd#', '.#md#.', '#hmmd#', '#hmmd#', '#hmmd#', '#hmmd#', '.#md#.', '.#md#.', '#hhmd#', '#mmdd#', '######'
+def balcon_(l=160, h=44):
+    """le balcon du roi, dessiné à la main (R, 30/12 : « pas joli en terme de texture ») : une main courante de pierre taillée, des balustres tournés sur l'ombre du mur, deux dés d'angle, une dalle en blocs, un seul filet doré, quatre consoles"""
+    a = np.zeros((h, l, 4), np.uint8); P = np.array(CREME if not isinstance(CREME, str) else hx(CREME), float)[:, :3]; T = P[np.argsort(P.sum(1))]; O, M, H, B = T[0], T[len(T)//2], T[-2], T[-1]; D_ = (T[0]+T[len(T)//2])/2; N = (0, 0, 0)
+    def f(x0, y0, x1, y1, c): a[max(0, y0):y1, max(0, x0):x1] = (*map(int, c), 255)
+    def blocs(x0, y0, x1, y1, L, g):
+        """un rang de pierres : le contour, puis chaque bloc avec son éclat en haut à gauche et son ombre en bas à droite"""
+        f(x0, y0, x1, y1, N); n = max(1, round((x1-x0-2)/L)); X = np.linspace(x0+1, x1-1, n+1).round().astype(int); q = random.Random(g)
+        for u, v in zip(X[:-1], X[1:]):
+            c = [M, (M*2+H)/3, (M+H)/2][q.randrange(3)]; f(u, y0+1, v, y1-1, c); f(u, y0+1, v, y0+2, H); f(u, y0+1, u+1, y1-2, (c+H)/2); f(u, y1-2, v, y1-1, D_); f(v-1, y0+2, v, y1-1, D_)
+            if v < x1-1: f(v-1, y0+1, v, y1-1, O)
+            if y1-y0 > 7: k = q.randrange(u+3, max(u+4, v-6)); f(k, y0+4, k+3, y0+5, D_)
+    S_ = np.array(SOMBRE if not isinstance(SOMBRE, str) else hx(SOMBRE), float)[:, :3]; S_ = S_[np.argsort(S_.sum(1))]; a[6:23, 8:l-8] = (8, 12, 34, 120)
+    n = 12; X = np.linspace(20, l-20, n).round().astype(int)
+    for x in X:
+        for y, R in enumerate(BALUSTRE):
+            for k, c in enumerate(R):
+                if c != '.': f(x-3+k, 9+y+(y > 9), x-2+k, 10+y+(y > 9), {'#': N, 'h': B, 'm': H, 'd': M}[c])
+    blocs(6, 2, l-6, 9, 23, 1); blocs(2, 21, l-2, 32, 24, 2)
+    for x in (2, l-14): blocs(x, 3, x+12, 23, 12, 3); blocs(x-1, 0, x+13, 5, 14, 4)
+    G = np.array(OR if not isinstance(OR, str) else hx(OR), float)[:, :3]; G = G[np.argsort(G.sum(1))]; f(3, 30, l-3, 31, G[-2]); f(3, 31, l-3, 32, G[len(G)//2-1]); f(2, 32, l-2, 33, N)
+    for x in (12, 24, l-34, l-22):
+        for y, w in enumerate((10, 10, 10, 9, 8, 6, 4)): f(x, 33+y, x+w, 34+y, N); f(x+1, 33+y, x+w-1, 34+y, M if y < 3 else D_) if y < 6 else None; f(x+1, 33+y, x+2, 34+y, H) if y < 5 else None
+    return a
 def logis_eau(w=58, h=236, D=50):
     """un logis : les chambres de chaque côté, et la cascade au milieu, qui passe sur le toit et descend le mur"""
     L = [mur(-w, w, -D, 0, 0, h), pave(-w-1.6, w+1.6, -D, 3, 0, 14, CREME, 'maconne', h=14, l=25, g=groupe(), dt=0)]+chaine(-w, w, 0, 14, h)
@@ -110,14 +133,6 @@ def ecume(im, x, y, l, g=0):
     """l'eau qui rebondit : un petit coussin blanc"""
     d = ImageDraw.Draw(im); q = random.Random(g); L = [(x-l/2+i*5+q.uniform(-1, 1), y+q.uniform(-1.5, 1.5), q.choice((3, 4, 4.6))) for i in range(int(l//5)+1)]
     for c, dy, dr in ((3, 2, 1), (4, 0, 0), (5, -1.5, -1.6)): [d.ellipse((a-r_-dr, b+dy-(r_+dr)*.7, a+r_+dr, b+dy+(r_+dr)*.7), fill=(*map(int, EAU[c]), 255)) for a, b, r_ in L if r_+dr > .5]
-def neige_(im, ox, oy, r, h, t, x=0, y=0, g=0, neige=.3):
-    """la neige tient à la pointe d'un toit rond ; elle ne coule pas (R, 30/12 : « un poil trop d'eau, surtout celle qui vient de la neige »)"""
-    c = np.array(im); X0, Y0 = ox+x, oy+y-h-t; N_ = [(148, 184, 212), (212, 232, 248), (255, 255, 255)]
-    for j in range(1, round(t*neige)+9):
-        for u in range(-round(r), round(r)+1):
-            X, Y = round(X0)+u, round(Y0)+j
-            if c[Y, X, 3] == 255 and c[Y, X, :3].sum() > 60 and j < t*neige+4*math.sin(u*.9+g)+2: c[Y, X, :3] = N_[2 if u > -1 else 1] if j < t*neige+4*math.sin(u*.9+g) else N_[0]
-    im.paste(Image.fromarray(c))
 def faite_neige(im, x0, x1, y, g=0):
     """la neige sur un faîte droit"""
     c = np.array(im)
@@ -156,13 +171,13 @@ def chateau(nu=False):
             if q_.random() < .13 and haute and libre(x_, y_, 60, 110) > 100 and not any(p > y_ and abs(x_-X) < w+64 for X, w, p, c in PLACES) and not any(abs(x_-a) < 90 and abs(y_-b_) < 60 for a, b_, _ in arbres): arbres.append((x_, y_, 0)); i, cx, cy = arbre_('pin blanc' if y_ < -330 else q_.choice(('pin', 'noueux')), q_.randint(0, 2)); met(y_, i, OX+x_-cx, OY+y_-cy); continue
             r(x_, y_, l//10*10, h//10*10, q_.randint(0, 5), .5 if haute and h > 50 else 0, s if h > 90 else 0)
     b(rend(donjon(), 300, 620, peint=[peint_donjon]), 0, -250)
-    b(rend(ronde_(25, 350, 62), 170, 530, peint=[etages(25, 350, 0), lambda im, ox, oy: neige_(im, ox, oy, 28, 350, 62, g=2)]), 188, -262)
+    b(rend(ronde_(25, 350, 62), 170, 530, peint=[etages(25, 350, 0)]), 188, -262)
     b(rend(MR.pont_(52, 168, 0, 26, 186, n=2)+MR.galerie_(52, 168, 0, 26, 186, vu=(64, 163)), 480, 300), 0, -258)
-    b(rend(ronde_(28, 372, 66), 180, 590, peint=[etages(28, 372), lambda im, ox, oy: neige_(im, ox, oy, 31, 372, 66, g=3)]), -327, -26)
-    b(rend(ronde_(34, 330, 72), 200, 560, peint=[etages(34, 330), lambda im, ox, oy: neige_(im, ox, oy, 37, 330, 72, g=5)]), 333, -26)
+    b(rend(ronde_(28, 372, 66), 180, 590, peint=[etages(28, 372)]), -327, -26)
+    b(rend(ronde_(34, 330, 72), 200, 560, peint=[etages(34, 330)]), 333, -26)
     for s in (-1, 1): b(rend(eaux(), 320, 260), s*480, -240); q = chute(144, 236); met(-200, q, OX+s*480-20-72, OY-240-4)
     for x, y, l, h, g in ROCS: r(x, y, l, h, g)
-    b(rend(porte()+balcon(), 420, 460), 0, 0); b(rend(tours_porte(), 420, 460, peint=[lambda im, ox, oy: [(etages(30, 262)(im, ox, oy, x, -14), neige_(im, ox, oy, 33, 262, 62, x=x, y=-14, g=x)) for x in (-146, 146)]]), 0, 0)
+    b(rend([pave(-184, 184, -10, 34, 0, 1, CREME, 'maconne', g=groupe(), dt=0), pave(-140, 140, -10, 0, 0, 170, SOMBRE, 'maconne', g=groupe(), dt=1, h=7, l=19)], 420, 460), 0, -30); b(rend(porte(), 420, 460, peint=[lambda im, ox, oy: im.alpha_composite(Image.fromarray(balcon_()), (ox-80, oy-190))]), 0, 0); b(rend(tours_porte(), 420, 460, peint=[lambda im, ox, oy: [etages(30, 262)(im, ox, oy, x, -14) for x in (-146, 146)]]), 0, 0)
     for s_, h_ in ((-1, 214), (1, 240)): b(rend(logis_eau(h=h_), 240, 400, peint=[lambda im, ox, oy, g=s_+2: eau_logis(im, ox, oy, g=g)]), s_*238, -2)
     p = lambda q, x, z, y: met(y, (q := perce(q)), OX+x-q.width//2, OY-z-q.height+2)
     p(bouche(32, 32), -238, 338, -201); p(bouche(32, 32), 238, 364, -201)

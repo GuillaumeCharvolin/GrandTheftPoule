@@ -45,7 +45,7 @@ def chambre(x0=166, x1=424, y0=-206):
     L = TR.bloc(x0, x1, y0, 0, ZC, pied=20, merlons=((x0+6, x1-34),)); m = (x0+x1-30)/2; yb = y0+44
     for u in (-52, 52): L += pose_tampon(RP.arche(76, 74, 'coffres', 'basse', 'montagnes', rails=(77, 37, 7)), m+u, 26, 1, 4)+[q for v in (-24, 24) for q in pose_tampon(RP.fente(), m+u+v, 122, 0, 2)]
     yb = y0+12; L += [pave(x0, x1, y0, y0+9, ZC, ZC+20, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1)]+RP.crenele(x0, x1-26, y0+9, ZC+20, CREME)      # au fond, le bord crénelé de la chambre forte : derrière, on voit le lac
-    L += rambarde(x0+4, yb-2, -92)      # la poule ne peut pas tomber ; celle de droite part de la petite tour (voir `dessine`)
+    L += rambarde(x0+4, yb-2, -92)+[pave(x0+3, x0+14, -92, -90, ZC, ZC+19, CREME, 'maconne', h=9, l=23, g=groupe(), dt=1)]      # la poule ne peut pas tomber ; celle de droite part de la petite tour (voir `dessine`)
     a, b, c, d = x0+16, x1-24, yb+6, -16; L += [pave(a-4, b+4, c-4, d+4, ZC, ZC+2.5, CREME, 'bord', g=groupe(), dt=1), pave(a, b, c, d, ZC+2.5, ZC+2.8, TR.HERBE_, 'uni', g=groupe(), dt=-1)]
     mx = (a+b)/2
     def f(im, ox, oy): TR.jardin(im, round(ox+mx), oy, a-mx, b-mx, c, d, ZC+3, True, banc=46); CM.accroche(im, round(ox+m), round(oy-112), 'coffre')
@@ -53,7 +53,7 @@ def chambre(x0=166, x1=424, y0=-206):
 def arc_cote(s):
     """une porte qui donne sur le côté : l'encadrement de la muraille (`fort.cadre_`), posé contre la tour (R, 30/12 : « regarde comment elles sont faites sur les murailles, c'est beaucoup plus simple ») ; s : 1 s'il est à droite de la tour"""
     import fort; return np.array(fort.cadre_(s > 0, tuple(tuple(int(v) for v in k) for k in fort.style('montagnes')['bord'])).convert('RGBA'))
-ENTREE = os.environ.get('ENTREE', 'C')
+ENTREE = os.environ.get('ENTREE', '3')
 def planche_poule(w, l):
     """l'échelle à poules, vue de face : une planche de chêne et ses tasseaux"""
     a = np.zeros((l, w, 4), np.uint8); a[..., 3] = 255; F, M, C, K = (92, 58, 34), (150, 98, 52), (196, 142, 84), (52, 30, 20); a[..., :3] = M; a[:, :w//2, :3] = C; a[:, w//2, :3] = F
@@ -61,7 +61,9 @@ def planche_poule(w, l):
     a[:, [0, w-1], :3] = 0; a[[0, l-1], :, :3] = 0; return a
 def entree_poule(x, V=None):
     """trois façons d'entrer, à juger (R, 30/12) : A tout en pierre, l'escalier longe le mur et se voit de face ; B une dalle à ras de l'herbe et une échelle à poules ; C un petit porche dont la porte nous regarde"""
-    V = V or ENTREE; z = ZC+3; q = arc_cote(1); w = q.shape[1]; q1 = np.vstack([q[:18], q[-18:]]); q2 = np.vstack([q[:14], q[-9:]]); st = lambda a, b, c, d, e, f, dt=1: pave(a, b, c, d, e, f, CREME, 'maconne', h=5, l=11, g=groupe(), dt=dt)
+    V = V or ENTREE
+    if V in '123456': import porte_cote as PO_; return PO_.config(int(V), x, ZC+3)
+    z = ZC+3; q = arc_cote(1); w = q.shape[1]; q1 = np.vstack([q[:18], q[-18:]]); q2 = np.vstack([q[:14], q[-9:]]); st = lambda a, b, c, d, e, f, dt=1: pave(a, b, c, d, e, f, CREME, 'maconne', h=5, l=11, g=groupe(), dt=dt)
     if V == 'A':
         v = -27; L = [st(x+1, x+w+6, v-7, v+6, z, z+4)]+pose_tampon(q1, x+2+w/2, z+4, v, 0); n, h, p = 4, 4, 4; y = -69
         for i in range(n): L += [st(x+1, x+15, -90, y-i*p, z+i*h, z+i*h+h)]
@@ -85,7 +87,7 @@ def dessine(quai=True, arm=-508, lien=True):
     def b(L, x=0, y=0, peint=(), l=1240, h=700): im, ox, oy = rend(L, l, h, peint=list(peint)); im = ombre_nue(im); x, y = round(OX+x-ox), round(OY+y-oy); I.alpha_composite(im.crop((max(0, -x), max(0, -y), im.width, im.height)).crop((0, 0, min(im.width, W-max(0, x)), min(im.height, H-max(0, y)))), (max(0, x), max(0, y)))
     if quai: b(ile(), 0, ZI)
     L, f = chambre(); [b(bas_cote(s)) for s in (-1, 1)]; b(nef(), 0, -6); b(L, 0, 0, [f]); b(ronde_(24, 84, 50), 403, -198-ZC, [etages(24, 84, 0)]); b(rambarde(399, -172, -26)); b(ronde_(30, 226, 62), 420, -6, [etages(30, 226, 46)])
-    A_, p = TR.armurerie_(arm, -92); TR.drapeau = lambda im, ox, oy, x, y, z: CH.gonfanon(im, round(ox+x), round(oy+y-z)); lien and b(MR.pont_(-240, -160, -60, 24, 92, n=1)+MR.galerie_(-240, -160, -60, 24, 92, vu=(-232, -170))); b(A_, 0, 0, [p]); b(clocher(-126)+clocher(126)); b(entree_poule(172))
+    A_, p = TR.armurerie_(arm, -92); TR.drapeau = lambda im, ox, oy, x, y, z: CH.gonfanon(im, round(ox+x), round(oy+y-z)); lien and b(MR.pont_(-240, -160, -60, 24, 92, n=1)+MR.galerie_(-240, -160, -60, 24, 92, vu=(-232, -170))); b(A_, 0, 0, [p]); b(entree_poule(180)); b(clocher(-126)+clocher(126))
     B = I.getbbox(); return I.crop(B), OX-B[0], OY-B[1]
 if __name__ == '__main__':
     from PIL import PngImagePlugin as PP

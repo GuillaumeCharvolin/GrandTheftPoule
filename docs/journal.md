@@ -1007,3 +1007,6 @@
     - deux petits défauts de pixels dans le pavage → corrigés (les joints, les angles de la bordure).
     - « enlève les rambardes sur le pont et de l'autre côté » → **plus de rambardes sur le pont du trésor ni sur le belvédère** (remplace « des rambardes au pont, oui »).
     - la poule : « mets le contour de la porte, une marche pour montrer qu'elle est là, et au-dessus, plus loin, le petit escalier » → la porte des gens et sa marche, puis la petite porte de la poule et son escalier. « L'escalier était bien, mais un tout petit peu trop grand » → le même, plus petit.
+  - **Revue 45 (R, 30/12)** : la place et le pont, la jonction : « ça va ». Restait, et ce qui est fait (revue 46, à juger) :
+    - les pics de la frise du quai coupés aux deux bouts → entiers.
+    - l'entrée de la poule, « toujours pas bon, tu me fais trois versions différentes ? » → **A** tout en pierre, l'escalier longe le mur et se voit de face ; **B** une dalle et une échelle à poules ; **C** un petit porche dont les deux portes nous regardent (`cathedrale.entree_poule`, `ENTREE=A|B|C`). À choisir ; Claude conseille C.

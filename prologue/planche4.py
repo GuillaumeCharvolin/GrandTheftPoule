@@ -289,4 +289,9 @@ def sortir(nom, image, texte):      # la même sortie pour toutes les planches :
     T = 3 * N; ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '12.5', '-i', '-', '-vf', 'scale=1920:1080:flags=neighbor', '-r', '25', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ou + '.mp4'], stdin=subprocess.PIPE)
     for t in range(T): ff.stdin.write(fondu(ecrire(boucle[t % N], int((t - 14) * 1.5), texte), min(1, t / 14, (T - 1 - t) / 14)).tobytes())
     ff.stdin.close(); ff.wait()
+def lu(im, f, T, TEXTE, n=None):    # l'image f d'un film de T images : le texte qui s'écrit, le noir au début et à la fin
+    return fondu(ecrire(im, int((f - 14) * 1.3) if n is None else n, TEXTE), min(1, f / 14, (T - 1 - f) / 14))
+def filme(nom, une, T):             # les images se dessinent en parallèle
+    import multiprocessing
+    with multiprocessing.Pool() as p: encode(os.path.join(ICI, nom), p.map(une, range(T), 8))
 if __name__ == '__main__': sortir('planche4', image, TEXTE)

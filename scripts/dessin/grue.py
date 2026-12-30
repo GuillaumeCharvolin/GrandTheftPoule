@@ -53,7 +53,7 @@ def elingue(s, x, y, l, p, h, haut):
     for q in (-1, 1): s.corde(x+q*e, y-h-p+1, x+q*1.5, haut+4)      # les brins de derrière, puis ceux de devant
     for q in (-1, 1): s.corde(x+q*e, y-h, x+q*2.5, haut+5); s.corde(x+q*e, y+1, x+q*e, y-h)
     m = (np.abs(X-x) <= 1) & (Y >= haut-5) & (Y <= haut); s.pose(m, F[np.where(X > x, 4, 2)]); a = np.hypot(X-x, Y-haut-3); m = (a <= 5) & (a >= 2.6) & ~((X < x-1) & (Y < haut+3)); s.pose(m, F[np.where(X-x-(Y-haut) > -1, 3, np.where(X < x-1, 1, 2))])
-def cage(s, x, y, haut, r=20, h=42):
+def cage(s, x, y, haut, r=20, h=42, F_=None):
     """la cage du cachot, au bout de la corde : un plancher de bois, des barreaux ronds et bien écartés, trois cercles rivetés, un dôme dont les côtes se rejoignent sous l'anneau ; l'ombre du dedans la détache de ce qui est derrière ; x : son milieu, y : le bas, haut : l'anneau"""
     x = s.k*x; k = .4; ry = r*k; yb, yt = y-ry, y-ry-h; U = X-x; zero = np.zeros(X.shape, int); arc = lambda q: ry*np.sqrt(np.maximum(0, 1-(q/r)**2)); y0 = haut+8
     t = np.clip((Y-y0)/(yt-y0), 0, 1); demi = r*np.sqrt(1-(1-t)**2)      # la demi-largeur du dôme
@@ -66,12 +66,12 @@ def cage(s, x, y, haut, r=20, h=42):
         if devant:
             for q in (-15, -5, 5, 15): j, i = round(float(cy+ry*math.sqrt(1-(q/r)**2)))+2+OY, round(x+q)+OX; s.o[j, i, :3] = F[4]; s.o[j+1, i, :3] = F[0]
     cercle(yt-1, False)
-    def barre(m, w): s.pose(m, F[np.where(w < -.5, 1, np.where(w < .5, 3, 4))])      # un barreau rond : l'ombre, le corps, l'éclat à droite
+    def barre(m, w): s.pose(m, (F if F_ is None else F_)[np.where(w < -.5, 1, np.where(w < .5, 3, 4))])      # un barreau rond : l'ombre, le corps, l'éclat à droite
     for q in (-1, 1, -.5, .5, 0): w = np.round(U-q*demi*.97); barre((np.abs(w) <= 1) & (Y >= y0) & (Y <= yt+arc(q*r)), w)
     for q in (-19, -10, 0, 10, 19): e = arc(q); w = U-q; barre((np.abs(w) <= 1) & (Y > yt+e) & (Y < yb+e), w)
     cercle(yt-1, True); cercle(yt+h*.5, True, 4); cercle(yb-2, True, 6)
     s.disque(s.k*x, y0-1, 4, F); a = np.hypot(U, Y-haut); s.pose((a <= 5) & (a >= 2.4), F[np.where(U-(Y-haut) > 2, 4, np.where(U-(Y-haut) > -3, 3, 1))])
-def grue(g=0, sens=1, charge='bloc', bas=60, fl=88, bois=1):
+def grue(g=0, sens=1, charge='bloc', bas=60, fl=88, bois=1, barreaux=None):
     """sens : 1, la flèche à droite, -1, à gauche ; charge : le bloc de la carrière, ou la cage du cachot, son fond `bas` pixels au-dessous du sol de la grue"""
     import chantier_carriere as CC; hf = -119-(fl-88)*.3; sur = lambda y: 30+(fl-30)*(y+56)/(hf+56)      # fl : jusqu'où va la flèche
     s = Grue(sens); om = np.zeros((H, W), bool); om |= ((X+sens*30)/44.)**2+((Y-3)/8.)**2 < 1; om |= (np.abs(X-sens*6) < 44) & (Y > -4) & (Y < 9) & (X+Y*1.5 > (-30 if sens > 0 else -46)); om |= (charge == 'bloc') & (((X-85)/15.)**2+((Y-29)/6.)**2 < 1); s.o[om] = (0, 0, 0, 88)      # l'ombre ; celle du bloc est au fond du trou
@@ -94,7 +94,7 @@ def grue(g=0, sens=1, charge='bloc', bas=60, fl=88, bois=1):
     if bois != 1:      # un bois plus ou moins foncé ; le fer et la corde ne changent pas
         for t in np.concatenate([B, S_]): z = (s.o[..., :3] == t).all(-1) & (s.o[..., 3] == 255); s.o[z, 3] = 254; s.o[z, :3] = t*(bois, bois*.97, bois*.95)
         s.o[s.o[..., 3] == 254, 3] = 255
-    if charge == 'cage': cage(s, fl+5, bas, bas-81); return Image.fromarray(s.o.astype(np.uint8), 'RGBA'), OX, OY
+    if charge == 'cage': cage(s, fl+5, bas, bas-81, F_=barreaux); return Image.fromarray(s.o.astype(np.uint8), 'RGBA'), OX, OY
     im = Image.fromarray(s.o.astype(np.uint8), 'RGBA').copy(); l, h, p = 25, 14, 13; CC.pose_pierre(im.load(), OX+93-13, OY-22, CC.pierre(l, p, h, 9, (0, 0, 0, 4), 0)); s.o = np.array(im).astype(int); elingue(s, 93, -23, l, p, h, -72)
     return Image.fromarray(s.o.astype(np.uint8), 'RGBA'), OX, OY
 if __name__ == '__main__': i = grue()[0]; o = Image.new('RGBA', i.size, (124, 120, 100, 255)); o.alpha_composite(i); o.convert('RGB').resize((i.width*5, i.height*5), 0).save(sys.argv[1])

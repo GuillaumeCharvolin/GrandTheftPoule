@@ -5,7 +5,7 @@ Repère : (0, 0) = le milieu du puits, au sol. À l'écran : y = Y - Z. python3 
 import sys; sys.dont_write_bytecode = True
 from maisons_du_roi import *
 K = .62
-TAILLES = {1: dict(R=122, e=20, n=1), 2: dict(R=146, e=25, n=2), 3: dict(R=180, e=30, n=3)}; HR = 60; H = 64
+TAILLES = {1: dict(R=122, e=20, n=1), 2: dict(R=150, e=26, n=2), 3: dict(R=180, e=30, n=3)}; HR = 60; H = 64
 TERRE = gam('1a120e 2e2018 4a3626 6a5038 8c6e4e')
 def arche_(du, v, w, h, b=0): return (np.abs(du) < w+b) & (v > -1) & ((v < h-w) | (np.hypot(du, v-(h-w)) < w+b))
 @functools.lru_cache(None)
@@ -146,60 +146,6 @@ def corde(im, a, b, e=2):
     for i in range(n): d.point((round(a[0]+(b[0]-a[0])*i/n), round(a[1]+(b[1]-a[1])*i/n)), fill=tuple(CORDE_[4 if i % 2 else 1]))
 @functools.lru_cache(None)
 def cachot(palier=3):
-    """le cachot en entier ; rend l'image et où est son (0, 0)"""
-    if palier == 1: return cachot1()
-    if palier == 3: import cachot3 as C3; return C3.cachot3()
-    T = TAILLES[palier]; R, e, n = T['R'], T['e'], T['n']; Re = R+e; c = dict(k_=K); W, HT, bas = 2*Re+300, 520, 190
-    # le mur rond, ses contreforts, ses merlons
-    L = [tour(0, 0, 0, 24, ((0, Re+12), (24, Re+2)), CREME, 'briques', h=12, l=27, r=Re, g=groupe(), dt=0, **c), tour(0, 0, 24, H-8, ((24, Re), (H-8, Re)), SOMBRE, 'briques', h=8, l=23, r=Re, g=groupe(), dt=1, **c), tour(0, 0, H-8, H, ((H-8, Re+4), (H, Re+4)), CREME, 'briques', h=9, l=27, r=Re, g=groupe(), dt=1, **c)]
-    for t in (28, 48, 132, 152, 10, 170): u, v = (Re+2)*math.cos(math.radians(t)), K*(Re+2)*math.sin(math.radians(t)); L.append(taille([(0, 1, .22, v+18), (0, -1, 0, -v+16), (1, 0, 0, u+9), (-1, 0, 0, -u+9), (0, 0, 1, H-8), (0, 0, -1, 0)], CREME, 'maconne', groupe(), dt=1, h=11, l=30))
-    L += merlons(R, e+4, sauf=((68, 112), (-1, 14), (346, 361))); xt = -(Re+(24 if palier == 2 else 30)); G1, p1 = geolier(xt, 8, palier); B_, G_, bout, tambour = grue(palier, R, e); ych = round(K*Re)+(46 if palier == 3 else 40); C_, p2 = chatelet(palier, K*Re+(2 if palier == 3 else 0), ych)
-    im, ox, oy = rends(L+G1+B_, W, HT, bas=bas, peint=[p1]); im = ombre_propre(im); P, px, py = puits(palier)
-    b = Image.fromarray(np.array(FO.etendard('plaines', 44))); [sur_rond(im, ox, oy, s*(Re+2)*math.sin(math.radians(q)), 0, (Re+2)*math.cos(math.radians(q)), 8, b) for s in (-1, 1) for q in (52,)]
-    es, ex, ey = rends(escaliers_(palier), W, HT, bas=bas); ey -= 140; q = np.array(es); q[q[..., 3] < 255] = 0; m = np.array(P)[..., 3]; M_ = np.zeros(q.shape[:2], np.uint8); fen = Image.new('L', es.size); fen.paste(Image.fromarray(m), (ex-px, ey-py)); q[np.array(fen) == 0] = 0
-    im.alpha_composite(P, (ox-px, oy-py)); im.alpha_composite(Image.fromarray(q), (ox-ex, oy-ey)); bord_(im, ox, oy, R, palier)
-    for L_, p_ in ((G_, None), (C_, p2)):
-        g, gx, gy = rends(L_, W, HT, bas=bas, peint=[p_] if p_ else []); q = np.array(g); o = q[..., 3] < 255; q[o] = 0
-        if p_ is p2: im.alpha_composite(ombre_propre(g), (ox-gx, oy-gy))
-        else: im.alpha_composite(Image.fromarray(q), (ox-gx, oy-gy))
-        if p_ is None:      # la chaîne et sa cage
-            x, z = bout; zc = H-44; corde(im, (ox+tambour[0], oy+4-tambour[1]), (ox+x+4, oy+2-z-8), 1); k = Image.fromarray(cage(palier)); a_, b_ = (ox+x, oy+6-z), (ox+x, oy-zc-k.height+3)
-            if palier == 3: grosse_chaine(im, a_, b_, 0, 9)
-            else: corde(im, a_, b_)
-            im.alpha_composite(k, (round(ox+x-k.width/2), round(oy-zc-k.height)))
-    return im, ox, oy
-def bord_(im, ox, oy, R, palier):
-    """le bord du puits : sa margelle claire, et au palier de fer, les pointes tournées vers le dedans"""
-    a = np.array(im); Y, X = np.mgrid[:im.height, :im.width]; x = X-ox+.5; r = np.hypot(x, (Y-oy+.5+H)/K); an = np.degrees(np.arctan2((Y-oy+.5+H)/K, x)); C = rgb(CREME); m = (r >= R) & (r < R+9); j = (an % 6) < .5; a[m, :3] = C[np.where(j, 1, np.where(np.floor(an/6) % 3 == 0, 3, 4))][m]; m = (np.abs(r-R-9.4) < .8) | (np.abs(r-R+.2) < 1.); a[m, :3] = 0; im.paste(Image.fromarray(a))
-    if palier < 3: return
-    d = ImageDraw.Draw(im)
-    for t in range(0, 360, 9):
-        c, s = math.cos(math.radians(t+4)), math.sin(math.radians(t+4)); A, B_ = (ox+R*c, oy-H+K*R*s), (ox+(R-13)*c, oy-H+K*(R-13)*s); px, py = -s*3.4, c*3.4*K
-        d.polygon([(A[0]+px*1.5, A[1]+py*1.5), (A[0]-px*1.5, A[1]-py*1.5), (B_[0]-c*2, B_[1]-s*2)], fill=N); d.polygon([(A[0]+px*.75, A[1]+py*.75), (A[0]-px*.75, A[1]-py*.75), B_], fill=tuple(FER[3 if c < .3 else 2])); d.line((*A, *B_), fill=tuple(FER[4]))
-def cachot1():
-    """palier 1, tout en bois : un rond de gros troncs, les huit cellules sous le chemin de planches ; la porte et sa plateforme, le poste du geôlier sur ses pilotis, un treuil à bras"""
-    T = TAILLES[1]; R, e = T['R'], T['e']; Re = R+e; W, HT, bas = 2*Re+260, 500, 170; rd = random.Random(2); n = 62; L = [tour(0, 0, 0, H, ((0, Re-3), (H, Re-3)), FONCE, 'uni', g=groupe(), k_=K)]
-    for i in range(n):
-        t = 360*i/n+1.5
-        if 73 < t < 107: continue
-        u, v = Re*math.cos(math.radians(t)), K*Re*math.sin(math.radians(t)); L.append(tronc(u, v, 0, H+13+rd.choice((-3, 0, 0, 2)), 7.6, dt=rd.choice((0, 1, 1))))
-    L += [tour(0, 0, z, z+5, ((z, Re+7.6), (z+5, Re+7.6)), CORDE_, 'osier', g=groupe(), k_=K*1.01, dt=1) for z in (20, 50)]
-    # le poste du geôlier
-    x, y = -(Re+24), 14; a, b, D, za = x-36, x+36, 56, 104; L += pans(a, b, y-D, y, 0, za)+[pave(a-8, b+8, y-D-5, y+10, za, za+6, CHENE, 'bois', long=60, g=groupe(), dt=1)]+palis(a-7, b+7, y+6, za+6, za+27, 5, liens=(.5,))+[tronc(q, y+6-k*9.5, za+6, za+26+(k % 2)*2, 5, dt=k % 2) for q in (a-6, b+6) for k in range(1, 7)]
-    F_, aretes = fleche(a+6, b-6, y-D+8, y-9, za+60, 2.1, 8); L += pans(a+6, b-6, y-D+8, y-9, za+6, za+60)+F_+pose_tampon(fenetre_bois(11, 15), x-15, za+32, y-9, 2.4)+pose_tampon(fenetre_bois(11, 15), x+15, za+32, y-9, 2.4)+pose_tampon(fenetre_bois(11, 15), x, 60, y, 2.4)
-    def p1(im, ox, oy): aretes(im, ox, oy)
-    im, ox, oy = rends(L, W, HT, bas=bas, peint=[p1]); im = ombre_propre(im); P, px, py = puits(1)
-    # le chemin de planches, puis le dedans
-    A = np.array(im); Y, X = np.mgrid[:im.height, :im.width]; xx = X-ox+.5; r = np.hypot(xx, (Y-oy+.5+H)/K); an = np.degrees(np.arctan2((Y-oy+.5+H)/K, xx)); m = (r >= R-1) & (r < R+13); C = rgb(CHENE); f, _ = VO.bois(r*1.4, an*2.2+400, 4); j = (an % 4) < .45; A[m, :3] = C[np.clip(np.where(j, 0, 3+np.minimum(f, 0)-(np.floor(an/4) % 4 == 0)), 0, 4)][m]; m = np.abs(r-R-13.4) < .8; A[m & (Y-oy+H < K*R*.9), :3] = 0
-    m = (r >= R-3) & (r < R+2.4); A[m, :3] = rgb(FONCE)[np.where(r > R, 4, 3)][m]; m = (np.abs(r-R-2.8) < .7) | (np.abs(r-R+3.2) < .8); A[m, :3] = 0; im.paste(Image.fromarray(A))
-    es, ex, ey = rends(escaliers_(1), W, HT, bas=bas); ey -= 140; q = np.array(es); q[q[..., 3] < 255] = 0; fen = Image.new('L', es.size); fen.paste(Image.fromarray(np.array(P)[..., 3]), (ex-px, ey-py)); q[np.array(fen) == 0] = 0
-    P_ = np.array(P); Yp, Xp = np.mgrid[:P.height, :P.width]; P_[np.hypot(Xp-px+.5, (Yp-py+.5+H)/K) > R-3] = 0; im.alpha_composite(Image.fromarray(P_), (ox-px, oy-py)); im.alpha_composite(Image.fromarray(q), (ox-ex, oy-ey))
-    # le treuil
-    xm = R+14; bx, bz = 52, H+96; G_ = [pave(xm-6, xm+6, -7, 5, H, H+74, CHENE, 'bois', axe='z', g=groupe(), dt=1), pave(xm-16, xm+16, -12, 9, H, H+6, FONCE, 'bois', g=groupe(), dt=1), poutre_xz(xm+15, H+50, bx, bz, 9, -5, 4), poutre_xz(xm-1, H+34, xm-36, H+50+46*51/(xm+15-bx)-5, 6, -4, 3, FONCE)]+[poutre_xz(xm+s*14, H+6, xm+s*2, H+30, 5, 3, 7, FONCE) for s in (-1, 1)]+[rondin(xm-13, xm+13, 9, H+20, 5, CHENE, 'bois', g=groupe(), dt=1), rondin(xm-8, xm+8, 9, H+20, 6.4, CORDE_, 'bois', g=groupe(), dt=1)]+pose_tampon(poulie(7), bx+2, bz-11, 6, 2)
-    # la porte
-    m, hg, y0, y1 = 44, 76, K*Re+2, round(K*Re)+34; Q_ = pans(-m, m, y0, y1, 0, hg)+[tronc(s*m, y1-1, 0, hg+4, 8, FONCE, 0) for s in (-1, 1)]+[pave(-m-10, m+10, y0-3, y1+9, hg, hg+6, CHENE, 'bois', long=60, g=groupe(), dt=1)]+palis(-m-9, m+9, y1+5, hg+6, hg+24, 5, liens=(.5,))+[tronc(q, y1+5-k*9.5, hg+6, hg+24+(k % 2)*2, 5, dt=k % 2) for q in (-m-8, m+8) for k in range(1, 5)]
-    Q_ += [pave(-28, 28, y1, y1+11-4*k, 0, 4+4*k, CHENE, 'bois', long=30, g=groupe(), dt=1) for k in range(2)]+pose_tampon(bois_portail(grand_portail(44, 52, 8, 1)), 0, 8, y1+3, 4)
-    def p2(im, ox, oy): e_ = Image.fromarray(cles(15)); im.alpha_composite(e_, (round(ox-e_.width/2), round(oy+y1+10-(hg+12)-e_.height/2)))
-    g, gx, gy = rends(G_, W, HT, bas=bas); q = np.array(g); q[q[..., 3] < 255] = 0; im.alpha_composite(Image.fromarray(q), (ox-gx, oy-gy)); k = Image.fromarray(cage(1, 30, 40)); zc = H-46; corde(im, (ox+xm-2, oy+9-H-24), (ox+bx+4, oy+2-bz+1), 1); corde(im, (ox+bx+2, oy+6-bz+6), (ox+bx+2, oy-zc-k.height+3)); im.alpha_composite(k, (round(ox+bx+2-k.width/2), round(oy-zc-k.height)))
-    g, gx, gy = rends(Q_, W, HT, bas=bas, peint=[p2]); im.alpha_composite(ombre_propre(g), (ox-gx, oy-gy)); b_ = Image.fromarray(np.array(FO.etendard('plaines', 42))); [sur_rond(im, ox, oy, s*(Re+7)*math.sin(math.radians(46)), 0, (Re+7)*math.cos(math.radians(46)), 8, b_) for s in (-1, 1)]; return im, ox, oy
+    """le cachot en entier (`cachot3.py`) ; rend l'image et où est son (0, 0) : la porte est au même endroit à chaque palier, au bord de la route"""
+    import cachot3 as C3; im, ox, oy = C3.cachot1() if palier == 1 else C3.cachot_(palier); front = lambda p: round(K*(TAILLES[p]['R']+TAILLES[p]['e']))+{1: 30, 2: 48, 3: 52}[p]; return im, ox, oy+front(palier)-front(3)
 if __name__ == '__main__': import maisons_du_roi as MR; MR.garde('cachot', int(sys.argv[1]), cachot(int(sys.argv[1])), *sys.argv[2:3])

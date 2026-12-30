@@ -109,7 +109,7 @@ def etendard(im, t, x, y, qui, ph):      # une bannière par famille, dans le ve
         for a in (0, 3): p([H[a], H[a + 1], H[a + 2], B[a + 2], B[a + 1], B[a]], T[2])
         l(H, c('d8a23a')); l(B, c('d8a23a')); p([(-1, -54), (1, -54), (1, -52), (-1, -52)], c('f2b23c'))
     piece(im, x, y, f)
-def village(im):                         # ce qu'il y a à défendre
+def village(im):                         # un hameau de la côte : une tour, trois maisons (le royaume est au milieu de l'île)
     d = ImageDraw.Draw(im); d.polygon([(0, 128), (26, 131), (58, 141), (96, 154), (140, 168), (0, 168)], fill=HERBE[2]); d.polygon([(0, 128), (26, 131), (58, 141), (96, 154), (60, 148), (0, 138)], fill=HERBE[3]); d.line([(0, 128), (26, 131), (58, 141), (96, 154)], fill=HERBE[4])
     # du fond vers nous : le clocher, puis les maisons
     d.rectangle((17, 98, 27, 131), fill=c('b9a98c'), outline=NOIR); d.rectangle((23, 99, 26, 130), fill=c('8f8070')); d.polygon([(14, 98), (22, 82), (30, 98)], fill=c('4f6480'), outline=NOIR); d.polygon([(16, 97), (22, 84), (22, 97)], fill=c('79a9b8')); d.rectangle((20, 102, 23, 108), fill=c('3a2a2c'))

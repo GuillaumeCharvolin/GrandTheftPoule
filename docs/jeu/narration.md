@@ -23,7 +23,7 @@ Un village prospère, trois familles nobles sans lien de sang. L'Empire exige un
 7. La forge : un four de pierre, l'épée, la coupe et la boussole posées dans sa gueule ; elles s'affaissent dans l'or ; à droite, un petit forgeron martèle l'or sur son enclume. Derrière, hors de la scène, le paon rêvé, immense, fait de braises : le four est son corps, et il s'illumine à mesure que l'or fond. *« Un paon d'or pour l'Empereur ! » On fondit les trois trésors en un seul, et l'on s'en remit au forgeron.*
 8. La grande salle, la nuit : le forgeron, un genou au sol, présente la poule à queue de paon aux trois familles nobles, qui se taisent. *Le forgeron fit de son mieux.*
 9. En plein jour : de loin, les trois familles nobles en armure au bord d'une falaise, les paysans derrière ; huit vaisseaux au paon tiennent la moitié de l'horizon. *L'Empire y vit une insulte.*
-10. Le matin, une immense voile au paon déchirée sur la plage, un enfant devant ; au loin, le village debout. *Ce qui suivit tient du miracle : l'Empire fut vaincu.*
+10. Le matin, une immense voile au paon déchirée sur la plage, un enfant devant ; au loin, la falaise, une tour et trois maisons encore debout (un hameau de la côte, au-dessus des plaines, abandonné dans le jeu ; le royaume des trois familles est au milieu de l'île). *Ce qui suivit tient du miracle : l'Empire fut vaincu.*
 11. La fête ; la statue cligne des yeux ; un œuf d'or. *On fêtait encore la victoire quand la poule ouvrit les yeux, et pondit un œuf d'or.*
 12. Trois mains sur la poule. *Chaque famille avait offert ce qu'elle possédait de plus cher. Chacune réclama la poule.*
 13. Trois bannières s'éloignent, la poule ferme les yeux. *Les alliés d'hier prirent les armes, et ne les déposèrent que lorsque la poule s'endormit.*

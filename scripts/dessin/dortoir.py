@@ -77,40 +77,5 @@ def beffroi(palier, yb, zc):
 @functools.lru_cache(None)
 def dortoir(palier=3):
     """le dortoir en entier : une cour d'auberge à galeries ; rend l'image et où est son (0, 0) : le milieu de l'entrée de la cour"""
-    if palier == 3: import dortoir3 as D3; return D3.dortoir3()
-    n = palier; bois = palier == 1; hb, he = {1: 62, 2: 72, 3: 78}[palier], 42; X1, X2, yb, D = 108, 202, -96, 66; xw = (X1+X2)/2; zt = hb+n*he; L = [pave(-X1, X1, yb, 6, 0, 2, CREME if not bois else SOL, 'maconne' if not bois else 'bois', **(dict(h=13, l=25) if not bois else dict(lame=8, long=70)), g=groupe(), dt=0 if not bois else 0)]
-    # le corps du fond : la grande salle en bas, trois fenêtres et une galerie de chaque côté de la tour
-    if bois: L += pans(-X1, X1, yb-D, yb, 0, hb)
-    else: L += [mur(-X1, X1, yb-D, yb, 0, hb), pave(-X1, X1, yb, yb+3, 0, 9, CREME, 'maconne', h=9, l=27, g=groupe(), dt=0)]
-    for s in (-1, 1):
-        a, b = sorted((s*31, s*X1)); L += pose_tampon(salle(48, 44, 7, 'tonneaux' if s > 0 else 'etagere', bois), (a+b)/2, 2, yb+3, 3)
-        for i in range(n):
-            z = hb+i*he; L += etage(a, b, yb, D, z, he, [(5, '.'), (20, 'f'), (20, 'f'), (20, 'f'), (11, '.')][::s], haut=-4)+balcon(a, b, yb+2, z+2, 11, palier == 3)+[pave(u-2.4, u+2.4, yb+9, yb+13, z+2, z+he, FONCE, 'bois', axe='z', g=groupe(), dt=1) for u in (s*56.8, s*77.)]      # les poteaux tombent entre deux fenêtres
-    L += vert(-X1-2, X1+2, D+16, zt, yb+11, .95)
-    # les deux ailes, leur pignon vers nous
-    for s in (-1, 1):
-        a, b = sorted((s*X1, s*X2)); De = -(yb-D)
-        if bois: L += pans(a, b, yb-D, 0, 0, hb)
-        else: L += [mur(a, b, yb-D, 0, 0, hb), pave(a-3, b+3, yb-D, 4, 0, 10, CREME, 'maconne', h=9, l=27, g=groupe(), dt=0)]+[pave(u-6, u+6, -7, 5, 0, hb, CREME, 'maconne', h=11, l=28, g=groupe(), dt=1) for u in (a+3, b-3)]
-        L += pose_tampon(salle(64 if bois else 66, 46 if bois else 52, 8, 'table' if s < 0 else 'feu', bois), s*xw, 0, 4, 3); z = hb
-        for i in range(n):
-            e = 4*(i+1); L += saillie(a+4, b-4, e-4, 4, z)+[pave(a-2, b+2, yb-D, e+1, z, z+4, FONCE, 'bois', long=60, g=groupe(), dt=1)]+etage(a-1, b+1, e, De, z+4, he-4, [(13, '\\'), (26, 'f'), (18, 'x'), (26, 'f'), (13, '/')]); z += he
-        e = 4*n; w = (X2-X1)/2+2; p = 1.45; g = groupe(); L += [taille([(p, 0, 1, z+p*(s*xw+w)), (-p, 0, 1, z+p*(w-s*xw)), (0, 1, 0, e), (0, -1, 0, -e+4), (0, 0, -1, -z)], CREPI, 'uni', groupe(), dt=1), pave(a-3, b+3, e, e+3, z-3, z+3, FONCE, 'bois', g=g, dt=1), pave(s*xw-21, s*xw+21, e, e+2.4, z+34, z+39, FONCE, 'bois', g=g, dt=1)]+[poutre_xz(s*xw+q*3, z+4, s*xw+q*26, z+27, 5, e-1, e+2, FONCE) for q in (-1, 1)]+[pave(s*xw-2.6, s*xw+2.6, e, e+2.6, z+3, z+p*w-8, FONCE, 'bois', axe='z', g=g, dt=1)]
-        L += usage('roi')(pignon)(a-3, b+3, De+e, z, 'plaines', e, p=p, e=8, dx=8, mur=False, stade=palier)
-        if palier < 3: b0 = 10; L += [taille([(p, 0, 1, z+p*(s*xw+w)+b0), (-p, 0, 1, z+p*(w-s*xw)+b0), (-q*p, 0, -1, -z-p*(w+q*s*xw)+b0-5), (0, 1, 0, e+9), (0, -1, 0, -e-5), (q, 0, 0, q*s*xw+w+9), (-q, 0, 0, -q*s*xw)], FONCE, 'uni', groupe(), dt=1) for q in (-1, 1)]
-    zr = zt+1.45*49; L += [mur(xw-11, xw+11, yb-34, yb-10, zt+20, zr+34), pave(xw-14, xw+14, yb-37, yb-7, zr+34, zr+41, CREME, 'maconne', h=7, l=17, g=groupe(), dt=1)]+[q for u in (-6, 6) for q in (tour(xw+u, yb-22, zr+41, zr+51, ((zr+41, 4.4), (zr+51, 3.4)), BRIQUE, 'uni', g=groupe(), dt=1), tour(xw+u, yb-22, zr+51, zr+51.2, ((zr+51, 2.2), (zr+51.2, 2.2)), NOIR, 'uni', g=1, dt=-2))]
-    if palier > 1: L += lanternon(-xw, yb-22, zr+2, 10, 15)
-    B_, ar = beffroi(palier, yb, zt+{1: 58, 2: 70, 3: 84}[palier]); L += B_; po = grand_portail(36, 48, 7, 1); L += pose_tampon(bois_portail(po) if bois else po, 0, 2, yb+16, 4)
-    # la cour : deux longues tables, leurs bancs, un muret devant
-    for s in (-1, 1): L += [q for v in ME.banc(s*52-26, s*52+26, -42)+ME.table(s*52-28, s*52+28, -26, 15, 12)+ME.banc(s*52-26, s*52+26, -13) for q in (v,)]
-    for s in (-1, 1):
-        a, b = sorted((s*30, s*(X1-2))); L += [pave(a, b, 0, 8, 0, 15, CREME if not bois else CHENE, 'maconne' if not bois else 'bois', **(dict(h=8, l=23) if not bois else dict(lame=5)), g=groupe(), dt=1), pave(a-1, b+1, -1, 9, 15, 19, CREME if not bois else FONCE, 'uni', g=groupe(), dt=1), pave(s*30-6, s*30+6, -2, 10, 0, 30, CREME if not bois else CHENE, 'maconne' if not bois else 'bois', **(dict(h=8, l=23) if not bois else dict(axe='z')), g=groupe(), dt=1), pave(s*30-7.5, s*30+7.5, -3.5, 11.5, 30, 34, CREME if not bois else FONCE, 'uni', g=groupe(), dt=1)]+ME.lanterne(s*30, 1, 34)
-    zg = zt+1.45*49
-    def peint(im, ox, oy):
-        ar(im, ox, oy); l_ = Image.fromarray(lune({1: 13, 2: 14, 3: 17}[palier])); yl = oy+yb+14-(zt+{1: 26, 2: 34, 3: 40}[palier]); im.alpha_composite(l_, (round(ox-l_.width/2+.5), round(yl-l_.height/2))); q = Image.fromarray(np.array(FO.etendard('plaines', {1: 40, 2: 58, 3: 80}[palier]))); im.alpha_composite(q, (round(ox-q.width/2+.5), round(oy+yb+18-(hb+{1: 34, 2: 62, 3: 106}[palier]))))
-        for s in (-1, 1):
-            for x, v in ((-18, 5), (2, 9), (19, 4)): ME.colle_(im, round(ox+s*52+x), round(oy-26-12-v), ME.CHOPE)
-        for i in range(n):      # les couvertures des lits, qui prennent l'air sur les galeries
-            for s, k in (((-1, 0),), ((1, 1),), ((-1, 1), (1, 0)))[(i+n) % 3]: T = (TOILE, gam('3c1410 6c2418 9c3c24 c4603c e09060'))[(i+k) % 2]; c_ = Image.fromarray(couverture_(T)); im.alpha_composite(c_, (round(ox+s*(41.3+20.2*k)-c_.width/2), round(oy+yb+14-(hb+i*he+2)-11)))
-    im, ox, oy = rends(L, 2*(X2+60), 760, bas=60, peint=[peint]); return ombre_propre(im), ox, oy
+    import dortoir3 as D3; return D3.dortoir_(palier)
 if __name__ == '__main__': import maisons_du_roi as MR; MR.garde('dortoir', int(sys.argv[1]), dortoir(int(sys.argv[1])), *sys.argv[2:3])

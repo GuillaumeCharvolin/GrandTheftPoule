@@ -1,4 +1,4 @@
-# ESQUISSE (30/12) : le lac et la cathédrale, montés sur des vues de la ville rendues à part (dossier S) ; à remplacer par le vrai plan
+# ESQUISSE (30/12) : le lac et la cathédrale, montés sur des vues de la ville rendues à part (dossier S ; cath4 = cathedrale.dessine(False, -508, False)) ; à remplacer par le vrai plan
 import sys; sys.dont_write_bytecode=True; sys.path.insert(0,'/home/user/GrandTheftPoule/scripts/dessin')
 import cathedrale as Q
 from cathedrale import *
@@ -15,7 +15,7 @@ def gr(M,r):
         c=np.cumsum(M.astype(np.int32),ax); c=np.concatenate([np.zeros_like(c.take([0],ax)),c],ax); n=M.shape[ax]; i=np.arange(n); M=(c.take(np.minimum(n,i+r+1),ax)-c.take(np.maximum(0,i-r),ax))>0
     return M
 def lisse(m,r): return np.array(m.filter(ImageFilter.GaussianBlur(r)))>127
-FX,FY=864,2096; t=L[2325:2450,618:720]; T_=np.concatenate([t,t[::-1]],0); T_=np.concatenate([T_,T_[:,::-1]],1); R=tuile(T_,-90,-C)
+FX,FY=864,2036; t=L[2325:2450,618:720]; T_=np.concatenate([t,t[::-1]],0); T_=np.concatenate([T_,T_[:,::-1]],1); R=tuile(T_,-90,-C)
 def route(M,zone): M=M&zone; b=gr(M,3)&~M&zone; N[b]=(74,60,40); N[M]=R[M]
 eper=v=='b'
 def rue(ep):      # la rue, rangée par rangée, puis le bout qui mène à la maison du pont
@@ -24,7 +24,7 @@ def rue(ep):      # la rue, rangée par rangée, puis le bout qui mène à la ma
     return m
 r=rue(v in 'bc'); route(r,z); r=rue(v=='b')[:,::-1]; route(r,z)
 # le lac : rond et naturel
-an=[(306,1300),(306,1500),(252,1580),(196,1680),(172,1790),(172,1900),(180,2000),(206,FY+60),(262,FY+116),(306,1584+H),(306,1700+H)]
+an=[(306,1300),(306,1500),(252,1580),(196,1680),(172,1790),(172,1900),(180,2000),(180,FY+70),(222,FY+136),(306,1584+H),(306,1700+H)]
 m=lisse(M_(an+[(W-x,y) for x,y in an[::-1]]),16); bosse=np.zeros_like(m); 
 if v!='a': bosse=np.hypot((X-236)/34,(Y-1850)/60)<1; bosse|=bosse[:,::-1]
 nord=np.array(M_([(462,1300),(462,1488),(590,1554),(1138,1554),(1266,1488),(1266,1300)]))>0
@@ -81,8 +81,13 @@ def ourse(x,y):
         if 0<=i<75 and 0<=j<68 and g[i,j] and not w[i,j]: w[i,j]=1; st+=[(i+1,j),(i-1,j),(i,j+1),(i,j-1)]
     a[w]=0; put(Image.fromarray(a),x,y)
 if v=='a':
-    plate([(-530,-236),(490,-236),(566,-172),(566,40),(484,110),(-524,110),(-606,40),(-606,-172)])
-    xp,l=-259,80; y0,y1=1531,FY-226; x0,x1=FX+xp-l,FX+xp+l; a=np.array(A)
+    QUAI=[(-506,-236),(470,-236),(540,-172),(540,16),(432,110),(-468,110),(-576,16),(-576,-172)]; DC=36
+    RH=15
+    DE_=rend([pave(-7,7,-9,0,0,RH+7,CREME,'uni',g=groupe(),dt=1),pave(-8,8,-10,1,RH+7,RH+11,CREME,'uni',g=groupe(),dt=1)],60,80)
+    def des(P):
+        for x,y in P: A.alpha_composite(DE_[0],(round(FX+x-DE_[1]),round(FY+y-DE_[2])))
+    plate([*QUAI])
+    xp,l=-262,86; y0,y1=1531,FY-226; x0,x1=FX+xp-l,FX+xp+l; a=np.array(A)
     piles=[y0+70,y0+176]; o=np.zeros(a.shape[:2],bool); o[y0:y1,x0:x1]=1
     for p in piles:      # les piles : de petits becs de pierre qui sortent dans l'eau
         for q in (-1,1): c=x0 if q<0 else x1; o|=(np.abs(Y-p)+np.abs(X-c)*1.2<30)
@@ -95,21 +100,25 @@ if v=='a':
         k=x0+15 if q==0 else x1-20; a[y0:y1,k:k+5,:3]=(52,70,122); a[y0:y1,k+(5 if q==0 else -1),:3]=(20,24,44)
     a[y0-24:y0+8,x0:x1,:3]=(188,200,214); a[y0-24:y0+8,[x0,x1-1],:3]=0; a[y0-24:y0+8,x0+15:x1-15,:3]=D_[y0-24:y0+8,x0+15:x1-15]; a[[y0-25,y0+8],x0:x1,:3]=(20,24,44); a[y0-24:y0-20,x0:x1,:3]=(188,200,214)
     A=Image.fromarray(a)
+    pr=rend([pave(-7,8,-9,0,0,RH,CREME,'uni',g=groupe(),dt=1)],60,80); ys=list(range(y0+14,y1-6,46))
+    b=np.array(A)
+    for k in (x0,x1-15): b[y0-10:y1-RH,k:k+15,:3]=(206,216,228); b[y0-10:y1-RH,[k,k+14],:3]=0; b[y0-10:y1-RH,k+(11 if k==x0 else 2):k+(13 if k==x0 else 4),:3]=(150,162,180)
+    A=Image.fromarray(b); des([(q*(l-7)+xp,y-FY) for y in ys for q in (-1,1)])
     for p in piles: [put(K.feu(),xp+q*(l+3),p-FY+16) for q in (-1,1)]
     # la porte du pont : un mur bas entre l'armurerie et la cathédrale, il ne cache pas le pont
     def porte_(im,ox,oy): pass
-    B([pave(-138,96,-22,0,0,84,SOMBRE,'maconne',h=7,l=19,g=groupe(),dt=1),pave(-138,96,-22,3,0,12,CREME,'maconne',h=12,l=25,g=groupe(),dt=1)]+RP.crenele(-138,96,0,84,CREME)+pose_tampon(RP.arche(92,62,'ombre','haute','montagnes',ep=10,k=.5),0,0,0,5)+pose_tampon(CH.sceau(),0,66,0,3) ,xp,-140)
-    cath('cath4')
-    for s_ in (-1,1): B(ronde_(20,112,42),xp+s_*70,-134,[etages(20,112,0)])
-    marches(150,156,5)
-    for x in (-68,68): put(K.feu(),x,26)
-    for x in (-300,300): ourse(x,100)
-    for x in (-526,490): put(K.feu(),x,66)
-    barque(200,292); garde((-100,40,'S'),(100,40,'S'),(-300,-84,'S'),(-224,-84,'S'),(-472,36,'S'),(330,40,'S'),(250,-196,'S'))
+    B([pave(-134,128,-22,0,0,84,SOMBRE,'maconne',h=7,l=19,g=groupe(),dt=1),pave(-134,128,-22,3,0,12,CREME,'maconne',h=12,l=25,g=groupe(),dt=1)]+RP.crenele(-134,128,0,84,CREME)+pose_tampon(RP.arche(104,64,'ombre','haute','montagnes',ep=10,k=.5),0,0,0,5)+pose_tampon(CH.sceau(),0,66,0,3) ,xp,-140)
+    FX+=DC; cath('cath4'); FX-=DC
+    for s_ in (-1,1): B(ronde_(20,112,42),xp+s_*76,-134,[etages(20,112,0)])
+    FX+=DC; marches(150,156,5); FX-=DC
+    for x in (-68,68): put(K.feu(),DC+x,26)
+    for x in (-290,290): ourse(DC+x,84)
+    for x in (-486,452): put(K.feu(),x,50)
+    barque(-634,96); barque(612,150); barque(DC+170,306); garde((-64,40,'S'),(136,40,'S'),(-300,-84,'S'),(-224,-84,'S'),(-420,36,'S'),(366,40,'S'),(286,-196,'S'))
     if len(sys.argv)<3:
         g=lambda p,x,y,d: put(PR.porte('garde',p,d,3),xp+x,y)
         for x,y in ((-44,-330),(-14,-318),(18,-326),(48,-334),(-28,-280),(32,-276)): g('montagnes',x,y,'N')
-        for x,y in ((-40,-380),(-8,-372),(24,-378),(50,-392),(-24,-430),(14,-424),(44,-446),(-46,-470),(0,-486)): g('plaines',x,y,'S')
+        for x,y in ((-40,-380),(-8,-372),(24,-378),(50,-392),(-24,-428),(14,-422),(44,-440),(-46,-456),(4,-464)): g('plaines',x,y,'S')
 if v=='b':      # le rocher : pas de quai, deux ponts en l'air
     rd=random.Random(5)
     for x in range(-500,520,44): roche((0,96,rd.choice((40,60,80)),rd.randint(0,5),0),x,-206+rd.randint(-8,8))

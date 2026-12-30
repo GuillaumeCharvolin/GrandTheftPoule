@@ -276,3 +276,4 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Un escalier a la largeur du sol où il mène** (R, 30/12).
 - **Une tour qui flanque un mur a son pied devant lui** (R, 30/12 : « faut allonger un peu la tour, problème de layer ») : sinon la plinthe et les pierres d'angle du voisin la coupent.
 - **L'originalité d'un bâtiment se voit** (R, 30/12, la cascade-porte refusée : « visuellement pas si impressionnant et l'originalité viendrait d'une nouvelle mécanique ») : une silhouette, une masse, un lieu ; jamais une règle de jeu à inventer pour que l'idée tienne. Une porte dans une falaise n'est pas un bâtiment.
+- **Un trésor doit se lire comme un trésor, et la poule y vit en hauteur** (R, 30/12, la cathédrale) : des coffres derrière des grilles, des murs de muraille, des meurtrières en bas ; jamais un jardin de plain-pied avec la rue.

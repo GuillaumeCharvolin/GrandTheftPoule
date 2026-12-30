@@ -1,5 +1,5 @@
 """Le prologue, planche 10 : la victoire. Le petit matin, une immense voile au paon déchirée sur la plage ; un enfant la regarde.
-Le village est debout, au loin. On ne montre rien de la bataille. python3 prologue/planche10.py image|film"""
+Le hameau de la côte est debout, au loin. On ne montre rien de la bataille. python3 prologue/planche10.py image|film"""
 import functools, math, random, os, sys
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -29,15 +29,15 @@ def epaves(im, t):                       # la flotte, ce qu'il en reste
     for i, (x, y, k, a) in enumerate(((214, 116, .5, -.5), (284, 119, .8, .42), (122, 115, .4, .35), (452, 118, .7, -.36))):
         y += round(.5 * s_(t, 1, i)); q = lambda *p: [(x + k * (u * math.cos(a) - v * math.sin(a)), y + k * (u * math.sin(a) + v * math.cos(a))) for u, v in p]
         d.polygon(q((-17, -12), (12, -9), (17, 3), (-10, 6)), fill=F); d.line(q((-17, -12), (12, -9)), fill=G); d.line(q((-4, -9), (-2, -48)), fill=F, width=2 if k > .6 else 1); d.line(q((-12, -38), (9, -36)), fill=F); d.polygon(q((-11, -37), (7, -36), (4, -24), (0, -28), (-3, -18), (-7, -26)), fill=R); d.line((x - 13 * k, y + 3, x + 15 * k, y + 3), fill=MER[5]); d.rectangle((x - 14 * k, y + 4, x + 16 * k, y + 7), fill=MER[3])
-def cote(im, t):                         # la falaise d'hier, le village debout, ses trois bannières
+def cote(im, t):                         # la falaise d'hier : une tour, trois maisons (un hameau de la côte, pas le royaume, qui est au milieu de l'île), les trois bannières
     R = [c(x) for x in ('4a4064', '66527a', '8a688a', 'b88890', 'e8b498')]; m = Image.new('1', (W, HI)); L = [(0, 70), (24, 71), (52, 76), (80, 79), (98, 83)]; ImageDraw.Draw(m).polygon(L + [(96, 92), (101, 101), (97, 113), (0, 116)], fill=1); M = np.array(m); n = bruit(104, 6, 26, 4)
     v = 1.2 + (n - .5) * 5 + (XX - 60) / 45; peint(im, plages(np.clip(np.round(v), 0, 4).astype(int), 1), R, M); d = ImageDraw.Draw(im); d.polygon(L + [(96, 87), (74, 84), (50, 82), (22, 77), (0, 77)], fill=c('5f7560')); d.line(L, fill=c('d8c484')); d.line((0, 116, 100, 114), fill=MER[6])
-    for x, y, w in ((8, 71, 5), (27, 73, 6), (45, 76, 5), (59, 78, 4)):
+    for x, y, w in ((8, 71, 5), (28, 73, 6), (49, 76, 5)):
         d.rectangle((x - w, y - 5, x + w, y + 1), fill=c('8f7a88')); d.rectangle((x + w - 2, y - 5, x + w, y + 1), fill=c('f4c89c')); d.polygon([(x - w - 1, y - 5), (x - w + 2, y - 11), (x + w - 2, y - 11), (x + w + 1, y - 5)], fill=c('8a5a54')); d.line((x + w - 2, y - 11, x + w + 1, y - 5), fill=c('f6c498'))
         if w > 4:                        # les cheminées fument
             for z in range(12): f = z / 12; u = x + 1 - 9 * f + 2 * f * math.sin(TAU * (t / N - f)); d.ellipse((u - 1.6 * f, y - 13 - 15 * f - 1.4 * f, u + 1.6 * f, y - 13 - 15 * f + 1.4 * f), fill=c('d9c2cc') if f < .55 else c('b49ab0'))
     d.rectangle((15, 50, 20, 72), fill=c('8f7a88')); d.line((20, 50, 20, 72), fill=c('f4c89c')); d.polygon([(13, 50), (17.5, 40), (22, 50)], fill=c('34305c')); d.line((18, 41, 22, 50), fill=c('f6c498'))
-    for i, (x, h) in enumerate(((73, 79), (82, 80), (91, 82))): T = P9.FAM[('belette', 'renard', 'ours')[i]]; w = s_(t, 2, i); d.line((x, h, x, h - 17), fill=c('3e3050')); d.polygon([(x - 1, h - 17), (x - 9, h - 16 + w), (x - 7, h - 13), (x - 9, h - 10 + w), (x - 1, h - 11)], fill=T[2] if i else T[1])
+    for i, (x, h) in enumerate(((73, 79), (82, 80), (91, 82))): T = P9.FAM[('ours', 'renard', 'belette')[i]]; w = s_(t, 2, i); d.line((x, h, x, h - 17), fill=c('3e3050')); d.polygon([(x - 1, h - 17), (x - 9, h - 16 + w), (x - 7, h - 13), (x - 9, h - 10 + w), (x - 1, h - 11)], fill=T[2] if i < 2 else T[1])
 
 def plage(im, t):
     r = RIVE(t); n = bruit(105, 70, 7, 4); v = 4.1 + (n - .5) * 3.4 - np.abs(XX - SX) / 190 - np.clip((YY - 185) / 26, 0, 1.4); mouille = np.clip((r + 11 - YY) / 6, 0, 1.6); v = v - mouille * 1.1

@@ -37,7 +37,7 @@ def drapeau(im, ox, oy, x, y, z):
 def bassine(palier=3):
     """la petite bassine de la poule (R, 30/12) : un baquet de bois au palier 1, une vasque de pierre ensuite ; son eau est celle du puits validé (`dehors.puits`) : la matière de la rivière, l'ombre du bord, deux reflets"""
     m = (CHENE, 'douves') if palier == 1 else (C_, 'briques'); g = groupe(); L = [tour(0, 0, 0, 6, ((0, 7), (6, 8.4)), m[0], m[1], g=g, h=6, l=7, k_=.66, dt=1, r=8)]
-    im, ox, oy = RP.rends(L, 60, 60, bas=24); a = np.array(im).astype(int); Y, X = np.mgrid[:a.shape[0], :a.shape[1]]; cy = oy-6; e = np.array(SO.matiere('eau'))[..., :3].astype(int); q = lambda rx, ry, y=cy: ((X-ox)/rx)**2+((Y-y)/ry)**2 < 1
+    im, ox, oy = RP.rends(L, 60, 60, bas=24); a = np.array(im).astype(int); Y, X = np.mgrid[:a.shape[0], :a.shape[1]]; cy = oy-6; e = np.array(SO.matiere('eau'))[..., :3].astype(int); q = lambda rx, ry, y=cy: ((X-ox+.5)/rx)**2+((Y-y)/ry)**2 < 1
     a[q(7.3, 4.6)] = (0, 0, 0, 255); w = q(6.4, 3.7); a[w, :3] = e[(Y+40) % 256, (X+90) % 256][w]; o = w & ~q(6.6, 3.7, cy+1.2); a[o, :3] = (12, 44, 60); s_ = w & ~o & (X < ox-3-(Y-cy)*.3); a[s_, :3] = (a[s_, :3]*.72).astype(int)
     for x, y, l, c in ((ox-1, cy+2, 4, '58b0c0'), (ox+1, cy, 2, '3488a4'), (ox, cy+2, 2, 'c0ecf0')): a[round(y), round(x):round(x)+l, :3] = rgb(gam(c))[0]
     t = next(i for i in range(len(a)) if (a[i, :, 3] > 0).sum() > 4); a[:t] = 0; a[t][a[t, :, 3] > 0] = (0, 0, 0, 255); im = img(a); b = im.getbbox(); return im.crop(b), round(ox-b[0]), round(oy-b[1])

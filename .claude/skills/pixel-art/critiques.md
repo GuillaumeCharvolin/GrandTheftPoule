@@ -266,3 +266,5 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **L'eau : reprendre celle du puits** (R, 30/12 : « tu as tendance à mal faire l'eau »), jamais en inventer une : la matière de la rivière, l'ombre du bord au fond et à gauche, deux ou trois reflets courts (`tresor.bassine`).
 - **Un objet se dessine à la taille de qui s'en sert** (R, 30/12 : la bassine « trop grande pour une poule ») : la comparer à la poule, pas au banc.
 - **Une grille doit garder** (R, 30/12) : aucun trou où quelqu'un passerait. **Une corde ou un cordon passe derrière le drapeau**, il ne s'arrête pas avant.
+- **Un drapeau sur un mur rond suit sa courbure** (R, 30/12) : on l'incline à la pente du mur, un pixel pour deux, sans le rétrécir (rétréci, la tête de la bête s'écrase) ; chaque œil reste entier (`cachot3.etendards`).
+- **Ce qui dépasse devant se peint en dernier** (R, 30/12 : « les points sont coupés », « problème de layer ») : pointes et créneaux de devant passent sur le chemin et la margelle, et le recouvrement déborde du trait noir, sinon il en reste des pixels perdus. Regarder chaque pointe au zoom. Aucune pointe à moitié derrière une poutre.

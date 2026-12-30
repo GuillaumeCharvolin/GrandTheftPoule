@@ -259,3 +259,5 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Un bâtiment colle à la route, il n'est jamais dessus** (R, 29/12, le dortoir) : le devant de sa cour finit au ras de la bordure ; le vérifier au zoom sur la carte.
 - **Ce qui est au roi se voit** (R, 30/12) : des filets d'or, quelques tuiles dorées (un rang, pas plus), des étendards, un tapis ; aux jardins aussi (`chateau.cone_royal`, `rang_d_or`, `dorer`, `cour_du_roi.filet_d_or`). L'or souligne, il ne remplit pas.
 - **Montrer un bâtiment en entier**, jusqu'au bout de son drapeau (R, 30/12) : un cadrage qui coupe le haut empêche de juger.
+- **Une ouverture se voit entière** (R, 30/12) : le haut d'une fenêtre ou d'une porte ne passe pas sous la poutre de l'étage, son bas ne s'enfonce ni dans un toit ni derrière un soubassement. Une porte a son seuil, posé au sol, devant le soubassement. L'étage avance : il cache 6 pixels de mur, à compter.
+- **Les fenêtres d'un mur sont d'aplomb sous celles de l'étage** (R, 30/12) ; à côté d'une porte, dans un mur étroit, une seule. Laisser un peu de mur entre une fenêtre et ce qui la borde (contrefort, pierre d'angle).

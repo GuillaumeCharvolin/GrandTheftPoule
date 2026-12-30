@@ -171,10 +171,10 @@ def arbre_roi():
     """l'arbre en bac de la place, son filet d'or"""
     im, x, y = PC.arbre('plaines'); a = np.array(im).astype(int); filet_d_or(a, x, y, 27); return fini(a, x, y)
 @functools.lru_cache(None)
-def mat_roi():
+def mat_roi(h=44):
     """le drapeau du roi à l'entrée d'un jardin : un haut mât sur son pied de pierre, celui des barques du port au bout"""
     import rempart as RP, barques as BA
-    im, ox, oy = RP.rends([pave(-8, 8, -14, 0, 0, 9, CREME, 'maconne', h=9, l=16, g=groupe(), dt=1)], 90, 120, bas=20); q = np.array(BA.pavillon('plaines')); a = np.array(im); h = 44; y = oy-17; m = q[-1:, 21:29]      # son mât se prolonge jusqu'au socle : un seul bois
+    im, ox, oy = RP.rends([pave(-8, 8, -14, 0, 0, 9, CREME, 'maconne', h=9, l=16, g=groupe(), dt=1)], 90, 150, bas=20); q = np.array(BA.pavillon('plaines')); a = np.array(im); y = oy-17; m = q[-1:, 21:29]      # son mât se prolonge jusqu'au socle : un seul bois
     for z in range(h): k = m[0][:, 3] > 0; a[y-z, ox-4:ox+4][k] = m[0][k]
     a = a.astype(int); O = rgb(OR)
     for z in (4,): a[y-z-3:y-z+1, ox-3:ox+4] = (0, 0, 0, 255); a[y-z-2:y-z, ox-2:ox+3, :3] = O[[1, 2, 3, 3, 4]]      # une virole d'or
@@ -236,7 +236,7 @@ def epouvantail():
     import moisson as MS; im = Image.new('RGBA', (120, 120)); MS.epouvantail(im, 60, 96); return im, 60, 96      # celui des champs
 def fond(): im, ox, oy = CH.chateau('fond'); return im, ox, oy-90      # son pied : le bas du perron, pour que l'on marche devant
 def ailes(): return CH.chateau('ailes')
-PIECES = dict(mannequin=mannequin, mannequin2=lambda: mannequin(1), cible=cible, ratelier=ratelier, haie=lambda: haie(84, 44), haie2=lambda: haie(82, 176), haie3=lambda: haie(82, 118), taverne=lambda: __import__('maisons_du_roi').prete('taverne-chene'), tresor=lambda: __import__('maisons_du_roi').prete('tresor'), cachot=lambda: __import__('maisons_du_roi').prete('cachot'), dortoir=lambda: __import__('maisons_du_roi').prete('dortoir'), renard=renard_buis, banc=banc, chateau=fond, ailes=ailes, fruitier=fruitier, parterre=parterre, parterre2=lambda: parterre(35, 34), bronze=renard_bronze, arbre_roi=arbre_roi, mat_roi=mat_roi, puits_roi=puits_roi, chene=lambda: chene_('1a'), chene2=lambda: chene_('1d'), chene3=lambda: chene_('1e'), buisson=buisson, tonneau=tonneau, puits=lambda: DH.puits(2, 'plaines'), epouvantail=epouvantail, **{f'carre{g}': functools.partial(carre, g) for g in (1, 2, 3, 4)})
+PIECES = dict(mannequin=mannequin, mannequin2=lambda: mannequin(1), cible=cible, ratelier=ratelier, haie=lambda: haie(84, 44), haie2=lambda: haie(82, 176), haie3=lambda: haie(82, 118), taverne=lambda: __import__('maisons_du_roi').prete('taverne-chene'), tresor=lambda: __import__('maisons_du_roi').prete('tresor'), cachot=lambda: __import__('maisons_du_roi').prete('cachot'), dortoir=lambda: __import__('maisons_du_roi').prete('dortoir'), renard=renard_buis, banc=banc, chateau=fond, ailes=ailes, fruitier=fruitier, parterre=parterre, parterre2=lambda: parterre(35, 34), bronze=renard_bronze, arbre_roi=arbre_roi, mat_roi=mat_roi, haut_mat=lambda: mat_roi(62), puits_roi=puits_roi, chene=lambda: chene_('1a'), chene2=lambda: chene_('1d'), chene3=lambda: chene_('1e'), buisson=buisson, tonneau=tonneau, puits=lambda: DH.puits(2, 'plaines'), epouvantail=epouvantail, **{f'carre{g}': functools.partial(carre, g) for g in (1, 2, 3, 4)})
 if __name__ == '__main__':
     I = [(PIECES[n]()[0], n) for n in (sys.argv[2:] or [n for n in PIECES if n not in ('chateau', 'ailes')])]; I = [i.crop(i.getbbox()) for i, _ in I]; o = Image.new('RGBA', (sum(i.width+14 for i in I)+14, max(i.height for i in I)+24), (70, 130, 52, 255)); x = 14
     for i in I: o.alpha_composite(i, (x, o.height-12-i.height)); x += i.width+14

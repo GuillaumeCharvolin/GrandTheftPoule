@@ -117,12 +117,13 @@ def haut_donjon(D=104, h=286): return round(h+4+1.5*(D/2-14))+3
 def salle_(y=-130, w=118, D=92, h=82):
     """la grande salle : de hautes fenêtres entre des contreforts, un grand toit vert et ses lucarnes"""
     a, b = -w, w; L = [mur(a, b, y-D, y, 0, h), pave(a-1.4, b+1.4, y-D, y+2.4, 0, 12, CREME, 'maconne', h=12, l=21, g=groupe(), dt=0), bandeau(a, b, y, h-6, 6)]
-    for x in (-w+4, -78.5, 78.5, w-4): L += [pave(x-5, x+5, y, y+8, 0, h-22, CREME, 'maconne', h=9, l=30, g=(g := groupe()), dt=1), taille([(0, 1.2, 1, h-10+1.2*y), (1, 0, 0, x+6), (-1, 0, 0, -x+6), (0, 1, 0, y+9), (0, -1, 0, -y), (0, 0, -1, -h+22)], CREME, 'maconne', groupe(), dt=1, h=9, l=30)]
+    for x in (-w+2, -78, 78, w-2):      # un contrefort en deux étages, chacun sous sa dalle ; il laisse un peu de brique de chaque côté des fenêtres (R, 30/12)
+        for a_, b_, u, v in ((4, 9, 0, 34), (4, 5, 37, h-19)): L += [pave(x-a_, x+a_, y, y+b_, u, v, CREME, 'maconne', h=9, l=99, g=groupe(), dt=0), pave(x-a_-1, x+a_+1, y, y+b_+1, v, v+3, CREME, 'bord', g=groupe(), dt=2)]
     for x in (-96, -60, 60, 96): L += pose_tampon(verriere(), x, 16, y)
     V = dorer(vert(a, b, D, h, y, 1.05)); V[0]['p'] = [(p[0], p[1], p[2], p[3]) for p in V[0]['p']]; return L+V+[rang_d_or(V[0])]+[q for s in (-1, 1) for q in boule(s*(w+5), V[0]['yc_'], V[0]['haut_']+4)]
-def lucarne(x, z, y, w=9, h=17):
+def lucarne(x, z, y, w=14, h=23):
     """une fenêtre de toit : sa petite façade de bois, son pignon vert"""
-    return [pave(x-w, x+w, y-22, y, z, z+h, FONCE, axe='z', lame=6, g=groupe(), dt=1)]+usage('roi')(pignon)(x-w, x+w, 24, z+h, 'plaines', y, p=1., e=3, dx=4, mur=False)+[taille([(1, 0, 1, z+h+w+4+x), (-1, 0, 1, z+h+w+4-x), (0, 1, 0, y), (0, -1, 0, -y+2), (0, 0, -1, -z-h)], FONCE, 'uni', groupe(), dt=1)]+fenetre(x, z+2, y, h=12, stade=1, volets=False)
+    return [pave(x-w, x+w, y-26, y, z-8, z+h, CREPI, 'uni', g=(g := groupe()), dt=0)]+[pave(x+u-1.5, x+u+1.5, y-3, y+.6, z-8, z+h, FONCE, 'bois', axe='z', g=groupe(), dt=1) for u in (1.5-w, w-1.5)]+usage('roi')(pignon)(x-w, x+w, 28, z+h, 'plaines', y+2, p=1., e=3, dx=4, mur=False)+[taille([(1, 0, 1, z+h+w+x), (-1, 0, 1, z+h+w-x), (0, 1, 0, y), (0, -1, 0, -y+2), (0, 0, -1, -z-h)], CREPI, 'uni', groupe(), dt=1), pave(x-w, x+w, y-3, y+.8, z+h-2, z+h+1, FONCE, 'bois', g=groupe(), dt=1)]+fenetre(x, z+3, y, h=16, stade=1, volets=False)
 def porche_(y=-96, w=36, h=70, z=18, D=40):
     """l'avant-corps de la grande porte, en haut de son perron : le pignon, l'écu du renard, deux lanternes"""
     a, b = -w, w; L = [mur(a, b, y-D, y, 0, h+z), pave(a-1.4, b+1.4, y-D, y+2.4, 0, z, CREME, 'maconne', h=9, l=21, g=groupe(), dt=0)]+chaine(a, b, y, z, h+z)
@@ -147,25 +148,25 @@ def souche(x, y, z0, z1, w=16):
     return [mur(x-w/2, x+w/2, y-11, y, z0, z1), pave(x-w/2-1.6, x+w/2+1.6, y-12.6, y+1.6, z1-3, z1+3, CREME, 'uni', g=groupe(), dt=1)]+[e for u in (-4, 4) for e in (tour(x+u, y-5.5, z1+3, z1+10, ((z1+3, 3.4), (z1+10, 2.6)), BRIQUE, 'uni', g=groupe(), dt=1), tour(x+u, y-5.5, z1+10, z1+10.2, ((z1+10, 1.6), (z1+10.2, 1.6)), NOIR, 'uni', g=1, dt=-2))]
 def petite(x, y, z=0):
     """la petite porte de l'enceinte, la même au pied d'une tour ou d'une aile"""
-    a = FO.petite_porte(BR.muraille('plaines')); PORTES.append((round(x)-9, round(y-z)-31, round(x)+9, round(y-z)+2, False)); return pose_tampon(a, x, z, y, 2.4)
-def aile(s, x0=172, x1=268, y=-20, D=140, h=88):
+    a = np.array(FO.petite_porte(BR.muraille('plaines'))); a = np.concatenate([a[:1], a[6:]]); PORTES.append((round(x)-9, round(y-z)-31, round(x)+9, round(y-z)+2, False)); return pose_tampon(a, x, z, y, 4.6)      # devant le soubassement : son seuil touche le sol (R, 30/12)
+def aile(s, x0=172, x1=268, y=-20, D=140, h=92):
     """une aile : la brique et la pierre au rez-de-chaussée, l'étage des chambres en torchis, qui avance sur ses corbeaux, le pignon vers la cour"""
-    a, b = sorted((s*x0, s*x1)); c = (a+b)/2; e = 6; b1 = 44; L = [mur(a, b, y-D, y, 0, b1), pave(a-1.4, b+1.4, y-D, y+2.4, 0, 9, CREME, 'maconne', h=9, l=21, g=groupe(), dt=0)]+chaine(a, b, y, 9, b1)
+    a, b = sorted((s*x0, s*x1)); c = (a+b)/2; e = 6; b1 = 48; L = [mur(a, b, y-D, y, 0, b1), pave(a-1.4, b+1.4, y-D, y+2.4, 0, 9, CREME, 'maconne', h=9, l=21, g=groupe(), dt=0)]+chaine(a, b, y, 9, b1)
     n = 5; L += [pave(a+8+(b-a-16)/(n-1)*i-3, a+8+(b-a-16)/(n-1)*i+3, y, y+e, b1-6, b1, FONCE, 'bois', axe='z', g=groupe(), dt=1) for i in range(n)]
     f = y+e; L += murs(a-3, b+3, h-b1, D+e, 'plaines', 3, y=f, z=b1, poteaux=(c,))+dorer(usage('roi')(pignon)(a-3, b+3, D+e, h, 'plaines', f, p=.95, stade=3, mur=False)[:])+[q for q in pignon(a-3, b+3, D+e, h, 'plaines', f, p=.95, stade=1)[:3]]+[pave(a-3, b+3, f, f+3, b1, b1+4, FONCE, g=groupe(), dt=1)]
-    for x in (c-25, c+25): L += fenetre(x, b1+16, f, stade=3, T=T_, torchis=True)+jardiniere(x, b1+16, f)
+    for x in (c-23, c+23): L += fenetre(x, b1+16, f, stade=3, T=T_, torchis=True)+jardiniere(x, b1+16, f)
     faite = h-9*.95+(((b-a)/2+3)+6)*.95+4; k = s*28; L += souche(c+k, y-62, faite-34, faite+22)+(souche(c+k-4, y-104, faite-34, faite+16) if s > 0 else [])
     if s < 0: L += [pave(c-9, c+9, y-58, y-40, faite-12, faite+16, FONCE, axe='z', lame=6, g=groupe(), dt=1)]+[pave(c-5, c+5, y-40, y-39, faite, faite+12, NOIR, 'uni', g=groupe(), dt=-1)]+VI.fleche(c, y-49, 13, faite+16, 24, TUILE, 'ecaille')[:2]
-    L += sum((pose_tampon(verriere(11, 21, 4), c+u, 12, y) for u in ((-24, 6) if s < 0 else (-26, -2))), [])+(petite(c+26, y) if s > 0 else [])
+    L += sum((pose_tampon(verriere(11, 21, 4), c+u, 8, y) for u in ((-23, 23) if s < 0 else (-23,))), [])+(petite(c+23, y) if s > 0 else [])      # d'aplomb sous celles de l'étage
     return L+fenetre(c, h+8, f, h=11, stade=3, forme='ronde', torchis=True)
-def logis(s, x0=306, x1=458, y=-72, D=92, h=84):
+def logis(s, x0=306, x1=458, y=-72, D=92, h=88):
     """un corps de logis, en retrait derrière la tour de l'aile : la brique et les verrières en bas, les chambres au-dessus, le faîte en travers, deux lucarnes. À gauche les nobles et les chevaliers, à droite l'intendant, ses comptes et la grande cheminée des cuisines, à côté du potager"""
-    a, b = sorted((s*x0, s*x1)); e, b1 = 6, 44; f = y+e; c = s*383; L = [mur(a, b, y-D, y, 0, b1), pave(a-1.4, b+1.4, y-D, y+2.4, 0, 9, CREME, 'maconne', h=9, l=21, g=groupe(), dt=0)]+chaine(a, b, y, 9, b1)
+    a, b = sorted((s*x0, s*x1)); e, b1 = 6, 48; f = y+e; c = s*383; L = [mur(a, b, y-D, y, 0, b1), pave(a-1.4, b+1.4, y-D, y+2.4, 0, 9, CREME, 'maconne', h=9, l=21, g=groupe(), dt=0)]+chaine(a, b, y, 9, b1)
     n = 7; L += [pave(a+8+(b-a-16)/(n-1)*i-3, a+8+(b-a-16)/(n-1)*i+3, y, y+e, b1-6, b1, FONCE, 'bois', axe='z', g=groupe(), dt=1) for i in range(n)]+murs(a-3, b+3, h-b1, D+e, 'plaines', 3, y=f, z=b1, poteaux=(c-21, c+21))+[pave(a-3, b+3, f, f+3, b1, b1+4, FONCE, g=groupe(), dt=1)]+vert(a-3, b+3, D+e, h, f, 1.)
     for x in (c-42, c, c+42): L += fenetre(x, b1+16, f, stade=3, T=T_, torchis=True)+jardiniere(x, b1+16, f)
-    for u in (-42, 42) if s < 0 else (-42, 0, 42): L += pose_tampon(verriere(13, 21, 4), c+u, 12, y)
+    for u in (-42, 42) if s < 0 else (-42, 0, 42): L += pose_tampon(verriere(13, 21, 4), c+u, 8, y)
     if s < 0: L += petite(c, y)
-    L += sum((lucarne(c+u, h+14, f-14) for u in (-26, 26)), [])
+    L += sum((lucarne(c+u, h+17, f-14) for u in (-26, 26)), [])
     return L+(souche(s*(x0+30), y-60, h+34, h+74)+souche(c+4, y-64, h+30, h+84, w=26) if s > 0 else souche(c+2, y-62, h+34, h+72))
 TOURS = ((-290, -30, 25, 158), (290, -30, 25, 126)); BOUTS = ((-472, -64, 23, 112), (472, -64, 23, 112))
 def baie(im, x, y):
@@ -207,13 +208,13 @@ def chateau(part=None):
     """le château : l'image, et le milieu du bord avant de ses ailes. part : « fond » (le donjon, la salle, le perron) ou « ailes » (les ailes et leurs tours), pour marcher entre les deux, dans la cour d'honneur"""
     F_, A = part != 'ailes', part != 'fond'
     import moulin_pont as MP
-    L = (donjon()+salle_()+souche(-101, -196, 100, 150)+souche(101, -196, 100, 150)+sum((lucarne(x, 96, -138) for x in (-86, 86)), [])+porche_()+perron()+galerie(-1)+galerie(1)+logis(-1)+logis(1)+sum((ronde(*t) for t in BOUTS), []) if F_ else [])+(aile(-1)+aile(1)+sum((ronde(*t, mat=False, cordon=48 if t is TOURS[0] else 0) for t in TOURS), []) if A else [])
+    L = (donjon()+salle_()+souche(-101, -196, 100, 150)+souche(101, -196, 100, 150)+sum((lucarne(x, 99, -138) for x in (-86, 86)), [])+porche_()+perron()+galerie(-1)+galerie(1)+logis(-1)+logis(1)+sum((ronde(*t) for t in BOUTS), []) if F_ else [])+(aile(-1)+aile(1)+sum((ronde(*t, mat=False, cordon=51 if t is TOURS[0] else 0) for t in TOURS), []) if A else [])
     if F_: PORTES.append((-18, -96-18-44, 18, -96-16, True))
     def peint(im, ox, oy):
         for x, y, r, h in (TOURS if A else ())+(BOUTS if F_ else ()):
-            import maisons_du_roi as MR; z = h-ETAGE+6; colombage(im, ox, oy, x, y, r+3, z, z+ETAGE, postes=(-72, -24, 24, 72)); RP_().sur_rond(im, ox, oy, x, y, r+3, 0, z+5, MR.fenetre_bois(13, 17)); b = 58 if x == TOURS[0][0] else 11      # la place entre le pied (ou le cordon) et l'étage
+            import maisons_du_roi as MR; z = h-ETAGE+6; colombage(im, ox, oy, x, y, r+3, z, z+ETAGE, postes=(-72, -24, 24, 72)); RP_().sur_rond(im, ox, oy, x, y, r+3, 0, z+5, MR.fenetre_bois(13, 17)); b = 61 if x == TOURS[0][0] else 11      # la place entre le pied (ou le cordon) et l'étage
             q = Image.fromarray(np.array(FO.etendard('plaines', 46))); sur_rond(im, ox, oy, x, y, r+1, round((b+z-7)/2-q.height/2), q)
-        if A: x, y, r, h = TOURS[0]; a = FO.petite_porte(BR.muraille('plaines')); sur_rond(im, ox, oy, x, y, r, 0, a); MP.poule(im, ox-220, oy-69-171)
+        if A: x, y, r, h = TOURS[0]; a = FO.petite_porte(BR.muraille('plaines')); sur_rond(im, ox, oy, x, y, r+4, -1, a); MP.poule(im, ox-220, oy-69-171)
         for s in (-1, 1) if F_ else (): i, u, v = renard(s); im.alpha_composite(i, (ox+s*43-u, oy-96+15-18-v))
         d = im.load(); w, D, h = 72, 104, 286; H_ = haut_donjon()-3; f = w-9-(H_-h-4)/1.9; ya, yb = -235-D/2-H_+2, -235-14-h-4      # les arêtes du grand toit, jusque sous les échauguettes
         for s in (-1, 1) if F_ else ():

@@ -5,7 +5,7 @@ from cathedrale import *
 from PIL import ImageDraw, ImageFont, ImageFilter
 import protections as PR, copies as K, barques as BA
 v=sys.argv[1]; S='/tmp/claude-0/s/817795955648/scratchpad/nuit/'
-L=np.array(Image.open(S+'L0.png').convert('RGB')); HH,W=L.shape[:2]; H=710; C=1532; N=np.zeros((HH+H,W,3),np.uint8); N[:C]=L[:C]; N[C+H:]=L[C:]
+L=np.array(Image.open(S+'L0.png').convert('RGB')); HH,W=L.shape[:2]; H=640; C=1532; N=np.zeros((HH+H,W,3),np.uint8); N[:C]=L[:C]; N[C+H:]=L[C:]
 Y,X=np.mgrid[:N.shape[0],:W]; tuile=lambda t,dx=0,dy=0: np.asarray(t)[...,:3][(Y+dy)%len(t),(X+dx)%len(t[0])]
 tot=lambda nom: tuile(np.array(SO.matiere(nom)),7136,736)
 z=(Y>=C)&(Y<C+H); G=tot('herbe').astype(float); q=L[1470:1530,1660:1720].reshape(-1,3); G=np.clip(G*(np.median(q,0)/np.median(G.reshape(-1,3),0)),0,255).astype(np.uint8); N[z]=G[z]
@@ -15,7 +15,7 @@ def gr(M,r):
         c=np.cumsum(M.astype(np.int32),ax); c=np.concatenate([np.zeros_like(c.take([0],ax)),c],ax); n=M.shape[ax]; i=np.arange(n); M=(c.take(np.minimum(n,i+r+1),ax)-c.take(np.maximum(0,i-r),ax))>0
     return M
 def lisse(m,r): return np.array(m.filter(ImageFilter.GaussianBlur(r)))>127
-FX,FY=864,2166; t=L[2325:2450,618:720]; T_=np.concatenate([t,t[::-1]],0); T_=np.concatenate([T_,T_[:,::-1]],1); R=tuile(T_,-90,-C)
+FX,FY=864,2096; t=L[2325:2450,618:720]; T_=np.concatenate([t,t[::-1]],0); T_=np.concatenate([T_,T_[:,::-1]],1); R=tuile(T_,-90,-C)
 def route(M,zone): M=M&zone; b=gr(M,3)&~M&zone; N[b]=(74,60,40); N[M]=R[M]
 eper=v=='b'
 def rue(ep):      # la rue, rangée par rangée, puis le bout qui mène à la maison du pont
@@ -24,7 +24,7 @@ def rue(ep):      # la rue, rangée par rangée, puis le bout qui mène à la ma
     return m
 r=rue(v in 'bc'); route(r,z); r=rue(v=='b')[:,::-1]; route(r,z)
 # le lac : rond et naturel
-an=[(306,1300),(306,1500),(262,1580),(214,1680),(196,1790),(200,1900),(212,2000),(224,FY+60),(262,FY+116),(306,1584+H),(306,1700+H)]
+an=[(306,1300),(306,1500),(252,1580),(196,1680),(172,1790),(172,1900),(180,2000),(206,FY+60),(262,FY+116),(306,1584+H),(306,1700+H)]
 m=lisse(M_(an+[(W-x,y) for x,y in an[::-1]]),16); bosse=np.zeros_like(m); 
 if v!='a': bosse=np.hypot((X-236)/34,(Y-1850)/60)<1; bosse|=bosse[:,::-1]
 nord=np.array(M_([(462,1300),(462,1488),(590,1554),(1138,1554),(1266,1488),(1266,1300)]))>0
@@ -81,7 +81,7 @@ def ourse(x,y):
         if 0<=i<75 and 0<=j<68 and g[i,j] and not w[i,j]: w[i,j]=1; st+=[(i+1,j),(i-1,j),(i,j+1),(i,j-1)]
     a[w]=0; put(Image.fromarray(a),x,y)
 if v=='a':
-    plate([(-490,-236),(490,-236),(566,-172),(566,40),(484,110),(-484,110),(-566,40),(-566,-172)])
+    plate([(-530,-236),(490,-236),(566,-172),(566,40),(484,110),(-524,110),(-606,40),(-606,-172)])
     xp,l=-259,80; y0,y1=1531,FY-226; x0,x1=FX+xp-l,FX+xp+l; a=np.array(A)
     piles=[y0+70,y0+176]; o=np.zeros(a.shape[:2],bool); o[y0:y1,x0:x1]=1
     for p in piles:      # les piles : de petits becs de pierre qui sortent dans l'eau
@@ -98,14 +98,14 @@ if v=='a':
     for p in piles: [put(K.feu(),xp+q*(l+3),p-FY+16) for q in (-1,1)]
     # la porte du pont : un mur bas entre l'armurerie et la cathédrale, il ne cache pas le pont
     def porte_(im,ox,oy): pass
-    B([pave(-96,96,-22,0,0,84,SOMBRE,'maconne',h=7,l=19,g=groupe(),dt=1),pave(-96,96,-22,3,0,12,CREME,'maconne',h=12,l=25,g=groupe(),dt=1)]+RP.crenele(-96,96,0,84,CREME)+pose_tampon(RP.arche(92,62,'ombre','haute','montagnes',ep=10,k=.5),0,0,0,5)+pose_tampon(CH.sceau(),0,66,0,3) ,xp,-140)
+    B([pave(-138,96,-22,0,0,84,SOMBRE,'maconne',h=7,l=19,g=groupe(),dt=1),pave(-138,96,-22,3,0,12,CREME,'maconne',h=12,l=25,g=groupe(),dt=1)]+RP.crenele(-138,96,0,84,CREME)+pose_tampon(RP.arche(92,62,'ombre','haute','montagnes',ep=10,k=.5),0,0,0,5)+pose_tampon(CH.sceau(),0,66,0,3) ,xp,-140)
     cath('cath4')
     for s_ in (-1,1): B(ronde_(20,112,42),xp+s_*70,-134,[etages(20,112,0)])
     marches(150,156,5)
     for x in (-68,68): put(K.feu(),x,26)
     for x in (-300,300): ourse(x,100)
-    for x in (-490,490): put(K.feu(),x,66)
-    barque(200,292); garde((-100,40,'S'),(100,40,'S'),(-300,-84,'S'),(-224,-84,'S'),(-440,36,'S'),(330,40,'S'),(250,-196,'S'))
+    for x in (-526,490): put(K.feu(),x,66)
+    barque(200,292); garde((-100,40,'S'),(100,40,'S'),(-300,-84,'S'),(-224,-84,'S'),(-472,36,'S'),(330,40,'S'),(250,-196,'S'))
     if len(sys.argv)<3:
         g=lambda p,x,y,d: put(PR.porte('garde',p,d,3),xp+x,y)
         for x,y in ((-44,-330),(-14,-318),(18,-326),(48,-334),(-28,-280),(32,-276)): g('montagnes',x,y,'N')

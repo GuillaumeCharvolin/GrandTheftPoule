@@ -152,19 +152,18 @@ def petite(x, y, z=0):
 def aile(s, x0=172, x1=268, y=-20, D=140, h=92):
     """une aile : la brique et la pierre au rez-de-chaussée, l'étage des chambres en torchis, qui avance sur ses corbeaux, le pignon vers la cour"""
     a, b = sorted((s*x0, s*x1)); c = (a+b)/2; e = 6; b1 = 48; L = [mur(a, b, y-D, y, 0, b1), pave(a-1.4, b+1.4, y-D, y+2.4, 0, 9, CREME, 'maconne', h=9, l=21, g=groupe(), dt=0)]+chaine(a, b, y, 9, b1)
-    n = 5; L += [pave(a+8+(b-a-16)/(n-1)*i-3, a+8+(b-a-16)/(n-1)*i+3, y, y+e, b1-6, b1, FONCE, 'bois', axe='z', g=groupe(), dt=1) for i in range(n)]
     f = y+e; L += murs(a-3, b+3, h-b1, D+e, 'plaines', 3, y=f, z=b1, poteaux=(c,))+dorer(usage('roi')(pignon)(a-3, b+3, D+e, h, 'plaines', f, p=.95, stade=3, mur=False)[:])+[q for q in pignon(a-3, b+3, D+e, h, 'plaines', f, p=.95, stade=1)[:3]]+[pave(a-3, b+3, f, f+3, b1, b1+4, FONCE, g=groupe(), dt=1)]
     for x in (c-23, c+23): L += fenetre(x, b1+16, f, stade=3, T=T_, torchis=True)+jardiniere(x, b1+16, f)
     faite = h-9*.95+(((b-a)/2+3)+6)*.95+4; k = s*28; L += souche(c+k, y-62, faite-34, faite+22)+(souche(c+k-4, y-104, faite-34, faite+16) if s > 0 else [])
     if s < 0: L += [pave(c-9, c+9, y-58, y-40, faite-12, faite+16, FONCE, axe='z', lame=6, g=groupe(), dt=1)]+[pave(c-5, c+5, y-40, y-39, faite, faite+12, NOIR, 'uni', g=groupe(), dt=-1)]+VI.fleche(c, y-49, 13, faite+16, 24, TUILE, 'ecaille')[:2]
-    L += sum((pose_tampon(verriere(11, 21, 4), c+u, 8, y) for u in ((-23, 23) if s < 0 else (-23,))), [])+(petite(c+23, y) if s > 0 else [])      # d'aplomb sous celles de l'étage
+    L += sum((pose_tampon(verriere(11, 21, 4), c+u, 7, y) for u in ((-23, 23) if s < 0 else (-23,))), [])+(petite(c+23, y) if s > 0 else [])      # d'aplomb sous celles de l'étage
     return L+fenetre(c, h+8, f, h=11, stade=3, forme='ronde', torchis=True)
-def logis(s, x0=306, x1=458, y=-72, D=92, h=88):
+def logis(s, x0=306, x1=458, y=-72, D=92, h=90):
     """un corps de logis, en retrait derrière la tour de l'aile : la brique et les verrières en bas, les chambres au-dessus, le faîte en travers, deux lucarnes. À gauche les nobles et les chevaliers, à droite l'intendant, ses comptes et la grande cheminée des cuisines, à côté du potager"""
     a, b = sorted((s*x0, s*x1)); e, b1 = 6, 48; f = y+e; c = s*383; L = [mur(a, b, y-D, y, 0, b1), pave(a-1.4, b+1.4, y-D, y+2.4, 0, 9, CREME, 'maconne', h=9, l=21, g=groupe(), dt=0)]+chaine(a, b, y, 9, b1)
-    n = 7; L += [pave(a+8+(b-a-16)/(n-1)*i-3, a+8+(b-a-16)/(n-1)*i+3, y, y+e, b1-6, b1, FONCE, 'bois', axe='z', g=groupe(), dt=1) for i in range(n)]+murs(a-3, b+3, h-b1, D+e, 'plaines', 3, y=f, z=b1, poteaux=(c-21, c+21))+[pave(a-3, b+3, f, f+3, b1, b1+4, FONCE, g=groupe(), dt=1)]+vert(a-3, b+3, D+e, h, f, 1.)
+    L += murs(a-3, b+3, h-b1, D+e, 'plaines', 3, y=f, z=b1, poteaux=(c-21, c+21))+[pave(a-3, b+3, f, f+3, b1, b1+4, FONCE, g=groupe(), dt=1)]+vert(a-3, b+3, D+e, h, f, 1.)
     for x in (c-42, c, c+42): L += fenetre(x, b1+16, f, stade=3, T=T_, torchis=True)+jardiniere(x, b1+16, f)
-    for u in (-42, 42) if s < 0 else (-42, 0, 42): L += pose_tampon(verriere(13, 21, 4), c+u, 8, y)
+    for u in (-42, 42) if s < 0 else (-42, 0, 42): L += pose_tampon(verriere(13, 21, 4), c+u, 7, y)
     if s < 0: L += petite(c, y)
     L += sum((lucarne(c+u, h+17, f-14) for u in (-26, 26)), [])
     return L+(souche(s*(x0+30), y-60, h+34, h+74)+souche(c+4, y-64, h+30, h+84, w=26) if s > 0 else souche(c+2, y-62, h+34, h+72))

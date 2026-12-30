@@ -3,7 +3,7 @@ Le mp4 met bout à bout les planche*.mp4 (les refaire d'abord : planche8.py film
 import importlib, os, subprocess, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 sys.dont_write_bytecode = True; ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI)
-PLANCHES = ('planche4', 'planche5', 'planche6', 'planche7', 'planche8', 'planche9')
+PLANCHES = ('planche4', 'planche5', 'planche6', 'planche7', 'planche8', 'planche9', 'planche10')
 def images(nom): return [x.resize((960, 540), 0).quantize(200, dither=0) for k, x in enumerate(importlib.import_module(nom).film()) if k % 2 == 0]
 if __name__ == '__main__':
     ou = os.path.join(ICI, 'suite')

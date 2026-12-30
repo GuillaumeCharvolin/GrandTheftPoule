@@ -5,9 +5,10 @@ import numpy as np
 from PIL import Image
 ICI = os.path.dirname(os.path.abspath(__file__)); PLANCHES = range(1, 16); W, H = 480, 270
 def morceau(n):
-    """Une planche en gif : une image sur deux, une seule palette, à la taille double."""
+    """Une planche en gif : une image sur deux, une seule palette."""
     b = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{ICI}/planche{n}.mp4', '-vf', f'fps=6.25,crop=1920:1080,scale={W}:{H}:flags=neighbor', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
-    A = np.frombuffer(b, np.uint8).reshape(-1, H, W, 3); k = len(A); q = [k // 6, k // 3, k // 2, k * 2 // 3, k - 6]; pal = Image.fromarray(np.concatenate([A[i] for i in q])).quantize(250); G = [Image.fromarray(a).quantize(palette=pal, dither=0).resize((W * 2, H * 2), 0) for a in A]
+    A = np.frombuffer(b, np.uint8).reshape(-1, H, W, 3); k = len(A); q = [k // 6, k // 3, k // 2, k * 2 // 3, k - 6]; u, m = np.unique(np.concatenate([A[i] for i in q]).reshape(-1, 3) & 0xF8, axis=0, return_counts=True); u = u[m > 60] + 4; pal = Image.fromarray(np.repeat(u[None], 4, 0).astype(np.uint8)).quantize(250); G = [Image.fromarray(a).quantize(palette=pal, dither=0) for a in A]
+    # dans la palette, chaque teinte compte autant, même les petites (les toits, les bannières)
     ou = os.path.join(tempfile.gettempdir(), f'suite-{os.getpid()}-{n}.gif'); G[0].save(ou, save_all=True, append_images=G[1:], duration=160, loop=0, optimize=False); return ou, k
 def images(b):
     """Les images d'un gif, chacune avec sa palette : on peut alors les coller les unes derrière les autres."""
@@ -31,7 +32,7 @@ if __name__ == '__main__':
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', f.name, '-c', 'copy', '-movflags', '+faststart', os.path.join(ICI, 'suite.mp4')], check=True)
     with multiprocessing.Pool() as p: M = p.map(morceau, PLANCHES, 1)
     with open(os.path.join(ICI, 'suite.gif'), 'wb') as f:
-        f.write(b'GIF89a' + (W * 2).to_bytes(2, 'little') + (H * 2).to_bytes(2, 'little') + b'\x70\0\0' + b'\x21\xff\x0bNETSCAPE2.0\x03\x01\0\0\0')
+        f.write(b'GIF89a' + W.to_bytes(2, 'little') + H.to_bytes(2, 'little') + b'\x70\0\0' + b'\x21\xff\x0bNETSCAPE2.0\x03\x01\0\0\0')
         for ou, k in M: f.write(images(open(ou, 'rb').read())); os.remove(ou)
         f.write(b'\x3b')
     print(sum(k for _, k in M), 'images')

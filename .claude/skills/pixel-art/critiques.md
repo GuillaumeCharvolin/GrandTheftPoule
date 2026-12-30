@@ -275,3 +275,4 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Une fenêtre sur le flanc d'une tour se dessine étroite**, puis s'incline (`trone.sur_flanc`) : lui ôter des colonnes casse sa pointe. **Pas de neige en dents de scie** sur un toit pointu.
 - **Un escalier a la largeur du sol où il mène** (R, 30/12).
 - **Une tour qui flanque un mur a son pied devant lui** (R, 30/12 : « faut allonger un peu la tour, problème de layer ») : sinon la plinthe et les pierres d'angle du voisin la coupent.
+- **L'originalité d'un bâtiment se voit** (R, 30/12, la cascade-porte refusée : « visuellement pas si impressionnant et l'originalité viendrait d'une nouvelle mécanique ») : une silhouette, une masse, un lieu ; jamais une règle de jeu à inventer pour que l'idée tienne. Une porte dans une falaise n'est pas un bâtiment.

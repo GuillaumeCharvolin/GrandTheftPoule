@@ -58,20 +58,17 @@ def table(im, t, lamp, ecl, oeuf):
 PE = [c('74402f'), c('b87048'), c('e8ae76')]
 FAM = dict(P9.FAM, bois=[c(x) for x in ('3a2a28', '64463a', '9a7048')], bleu=[c(x) for x in ('262e42', '43506a', '7284a0')], vert=[c(x) for x in ('2a3426', '4a5a38', '7a8a50')])
 #       le côté, la rangée, la tenue, les cheveux, la coiffe, la barbe
-GENS = [(-1, 160, 'bois', '4a2e24', 'paille', 0), (1, 160, 'bleu', 'a8a0a4', '', 1), (-1, 170, 'vert', '8a5030', '', 0), (1, 170, 'bois', '3a2420', 'coiffe', 0), (-1, 182, 'belette', '3a2420', '', 0), (1, 182, 'ours', '5a3426', '', 1), (-1, 197, 'renard', 'c0602a', '', 0), (1, 197, 'belette', '3e2822', 'plume', 0), (-1, 215, 'ours', '5a3828', 'cercle', 1), (1, 215, 'renard', 'b8582a', 'cercle', 0)]
+GENS = [(-1, 176, 'bois', '4a2e24', 'paille', 0), (1, 176, 'bleu', 'a8a0a4', '', 1), (-1, 187, 'vert', '8a5030', '', 0), (1, 187, 'bois', '3a2420', 'coiffe', 0), (-1, 200, 'belette', '3a2420', '', 0), (1, 200, 'ours', '5a3426', '', 1), (-1, 216, 'renard', 'c0602a', '', 0), (1, 216, 'belette', '3e2822', 'plume', 0), (-1, 236, 'ours', '5a3828', 'cercle', 1), (1, 236, 'renard', 'b8582a', 'cercle', 0)]
 def convive(im, t, i, lamp, ecl, leve, bras):
     cote, y, tenue, cheveu, coiffe, barbe = GENS[i]; k = ech(y) * 1.12; T = FAM[tenue]; H = c(cheveu); H1 = tuple(min(255, int(z * 1.5)) for z in H); x = X0 + cote * (larg(y) + 6 * k); g = -cote; gros = 1.25 if coiffe == 'cercle' and tenue == 'ours' else 1
-    a = Image.new('RGBA', (W, HI)); an = math.radians((8 + 5 * s_(t, 1, i * 2)) * (1 - leve) - 24 * leve); ca, sa = math.cos(an), math.sin(an); rec = -3 * leve; by = .6 * s_(t, 1, i)
-    main_haute = i in (0, 1) and leve > .5
-    if bras and main_haute: return
+    vise = min(40, math.degrees(math.atan2(y - 48 * k - (PY - 45), abs(x - X0))))      # le regard va droit sur la poule
+    a = Image.new('RGBA', (W, HI)); an = math.radians((8 + 5 * s_(t, 1, i * 2)) * (1 - leve) - vise * leve); ca, sa = math.cos(an), math.sin(an); rec = -3 * leve; by = .6 * s_(t, 1, i)
     def f(p, l):
         B = lambda *z: [(g * u * k * gros + (g * rec * k if v < -20 else 0), v * k + (by if v < -10 else 0)) for u, v in z]; h = lambda *z: [(g * (rec + 1 + u * ca - v * sa) * k, (-37 + u * sa + v * ca) * k + by) for u, v in z]
         if bras: p(B((-2, -26), (6, -27), (19, -6), (16, 0), (4, -8)), T[1]); l(B((6, -27), (19, -6)), T[2]); p(B((15, -5), (19, -7), (26, -3), (25, 1), (17, 1)), PE[2]); return
         p(B((-14, 26), (-15, -18), (-11, -32), (-3, -37), (5, -36), (11, -28), (12, 26)), T[1]); p(B((4, 26), (5, -34), (11, -28), (12, 26)), T[2]); p(B((-14, 26), (-15, -18), (-11, -32), (-7, -34), (-9, -10), (-8, 26)), T[0])
         if tenue == 'ours' and coiffe: p(B((-17, -12), (-16, -28), (-8, -38), (8, -38), (15, -26), (14, -14), (8, -19), (2, -13), (-5, -19), (-11, -13)), c('5a3828')); p(B((4, -38), (8, -38), (15, -26), (14, -14), (8, -19), (6, -28)), c('a06c40'))
         if tenue == 'renard' and coiffe: p(B((-14, -22), (-11, -33), (-3, -38), (7, -37), (13, -26), (10, -20), (-4, -18)), c('8a4422')); p(B((3, -37), (7, -37), (13, -26), (10, -20), (5, -24)), c('d07c3c'))
-        # le bras posé sur la table ; ou la main devant les yeux
-        if main_haute: p(B((0, -28), (8, -28), (20, -40), (16, -45), (4, -34)), T[1]); p(B((15, -44), (19, -39), (22, -49), (19, -52)), PE[2])
         # la tête : elle bavarde, puis se lève
         p(h((-4, 3), (-4, -4), (5, -4), (5, 4)), PE[0]); p(h((-7, -1), (-8, -11), (-5, -18), (5, -18), (9, -11), (8, -3), (3, 1)), PE[1]); p(h((2, 0), (3, -17), (5, -18), (9, -11), (8, -3), (3, 1)), PE[2]); p(h((8, -11), (13, -7), (8, -5)), PE[2])
         p(h((-7, 3), (-10, -2), (-10, -13), (-6, -20), (4, -21), (8, -15), (2, -15), (-1, -11), (-2, -4), (-4, 3)), H); l(h((-6, -20), (4, -21), (8, -15)), H1)

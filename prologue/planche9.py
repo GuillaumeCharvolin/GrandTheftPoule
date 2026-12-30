@@ -111,9 +111,10 @@ def etendard(im, t, x, y, qui, ph):      # une bannière par famille, dans le ve
     piece(im, x, y, f)
 def village(im):                         # ce qu'il y a à défendre
     d = ImageDraw.Draw(im); d.polygon([(0, 128), (26, 131), (58, 141), (96, 154), (140, 168), (0, 168)], fill=HERBE[2]); d.polygon([(0, 128), (26, 131), (58, 141), (96, 154), (60, 148), (0, 138)], fill=HERBE[3]); d.line([(0, 128), (26, 131), (58, 141), (96, 154)], fill=HERBE[4])
-    for x, y, w in ((62, 147, 9), (37, 139, 11), (9, 133, 12)):
-        d.rectangle((x - w, y - 9, x + w, y + 2), fill=c('b9a98c'), outline=NOIR); d.rectangle((x + 1, y - 8, x + w - 1, y + 1), fill=c('8f8070')); d.polygon([(x - w - 3, y - 9), (x - w + 4, y - 20), (x + w - 4, y - 20), (x + w + 3, y - 9)], fill=c('9a6a34'), outline=NOIR); d.polygon([(x - w - 1, y - 10), (x - w + 5, y - 19), (x - 1, y - 19), (x - 2, y - 10)], fill=c('cf9a4c')); d.rectangle((x - 5, y - 4, x - 2, y + 1), fill=c('3a2a2c')); d.point((x + 5, y - 4), fill=c('f7cf58'))
+    # du fond vers nous : le clocher, puis les maisons
     d.rectangle((17, 98, 27, 131), fill=c('b9a98c'), outline=NOIR); d.rectangle((23, 99, 26, 130), fill=c('8f8070')); d.polygon([(14, 98), (22, 82), (30, 98)], fill=c('4f6480'), outline=NOIR); d.polygon([(16, 97), (22, 84), (22, 97)], fill=c('79a9b8')); d.rectangle((20, 102, 23, 108), fill=c('3a2a2c'))
+    for x, y, w in ((9, 134, 12), (38, 140, 11), (66, 148, 9)):
+        d.rectangle((x - w, y - 9, x + w, y + 2), fill=c('b9a98c'), outline=NOIR); d.rectangle((x + 1, y - 8, x + w - 1, y + 1), fill=c('8f8070')); d.polygon([(x - w - 3, y - 9), (x - w + 4, y - 20), (x + w - 4, y - 20), (x + w + 3, y - 9)], fill=c('9a6a34'), outline=NOIR); d.polygon([(x - w - 1, y - 10), (x - w + 5, y - 19), (x - 1, y - 19), (x - 2, y - 10)], fill=c('cf9a4c')); d.rectangle((x - 5, y - 4, x - 2, y + 1), fill=c('3a2a2c')); d.point((x + 5, y - 4), fill=c('f7cf58'))
 
 def paysan(im, t, x, y, i):
     r = random.Random(i * 7 + 1); h = r.uniform(.64, .76) if i % 7 != 3 else .45; T = r.choice((('7a5a3a', 'a8804e', '4e3828'), ('5a6474', '8494a0', '3a4252'), ('8a6a4a', 'c09a66', '5c4432'), ('6a4038', '9c6450', '44282a'), ('56683e', '86965a', '37452e'))); T = [c(z) for z in T]; outil = i % 4 if h > .5 else 3; coiffe = r.randrange(4); w = 1.2 * s_(t, 2, i)

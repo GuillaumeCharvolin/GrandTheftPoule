@@ -154,7 +154,7 @@
 Bateaux à paliers ; les maîtres qui enseignent (« a été ruiné » sans effet) ; les options du joueur (sa mort, son âge, ses traits) ; les zones vides de la carte (lieux de monstres ou de butin).
 
 ## La narration (commencée le 29/12, dans une conversation à part)
-- **Le prologue, en cinématique au lancement** : l'histoire, le texte et la forme sont décidés (`docs/jeu/narration.md`). **Reste** : son avis sur la planche 9, la flotte (les 4 à 9 sont dessinées ; `prologue/`) ; puis dessiner les neuf autres (1 à 3, 10 à 15), la voix, la musique, et le mettre dans le jeu. **Dans le jeu, plus tard** : le joueur n'est plus « le naufragé » (les textes de `src/sim/`), et l'épave de la plage d'arrivée devient sa barque.
+- **Le prologue, en cinématique au lancement** : l'histoire, le texte et la forme sont décidés (`docs/jeu/narration.md`). **Reste** : dessiner les neuf autres planches, 1 à 3 et 10 à 15 (les 4 à 9 sont dessinées ; `prologue/`), la voix, la musique, et le mettre dans le jeu. **Dans le jeu, plus tard** : le joueur n'est plus « le naufragé » (les textes de `src/sim/`), et l'épave de la plage d'arrivée devient sa barque.
 - **Changer le nom du jeu avant une vraie sortie** (décidé, 29/12) : le titre de la page, l'écran-titre, le README, l'adresse du site. Attention au nom de la base des sauvegardes (`stockage.ts`) : le changer perdrait les parties.
 
 ## Questions ouvertes à l'utilisateur

@@ -286,3 +286,5 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Une transition refusée deux fois vient de la forme, pas du détail** (R, 30/12, la place et son pont) : un pont qui part du coin d'une place reste bancal quoi qu'on dessine dessus ; il a fallu redessiner la place (deux bras symétriques, `esplanade.py`).
 - **Un escalier va jusqu'à sa porte** (R, 30/12) : la porte est au-dessus de la dernière marche, pas derrière l'escalier ; sa taille est celle de qui le monte (la poule).
 - **Aucun interstice entre deux murs qui se touchent** (R, 30/12) : le combler avec le même mur.
+- **Une porte de flanc = son contour et une marche devant**, rien de plus (R, 30/12) : ni loge, ni toit ajouté.
+- **Ne refaire que ce qui est critiqué** (R, 30/12) : l'escalier était bon, seule sa place et sa taille ne l'étaient pas ; je l'avais redessiné.

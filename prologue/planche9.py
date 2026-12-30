@@ -1,4 +1,5 @@
-"""Le prologue, planche 9 : la flotte. En plein jour, tout le village au bord de la falaise ; en face, la mer couverte de voiles au paon.
+"""Le prologue, planche 9 : la flotte. En plein jour, de loin : les trois familles nobles en armure au bord de la falaise,
+les paysans derrière elles ; huit vaisseaux au paon tiennent la moitié de l'horizon.
 python3 prologue/planche9.py image|film"""
 import functools, math, random, os, sys
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -12,17 +13,17 @@ CIEL = [c(x) for x in ('3f4a63', '4f6480', '5f86a0', '79a9b8', '9cc6c8', 'c4dcd0
 MER = [c(x) for x in ('12304a', '17425c', '1f5a70', '2f7884', '4f9c9a', '8cc4b4', 'dcecd4')]
 ROC = [c(x) for x in ('2a2838', '46404c', '6b5f60', '95857a', 'c2b096', 'ead9b4')]
 HERBE = [c(x) for x in ('1f3a34', '2f5a3c', '4a7c42', '7aa24c', 'b4c662')]
-BRUME = c('8fb0b8'); HZ = 98; NOIR = c('0b0c18')
+BRUME = c('8fb0b8'); HZ = 112; NOIR = c('0b0c18')
 mel = lambda a, b, u: tuple(round(p + (q - p) * u) for p, q in zip(a, b))
 
 @functools.lru_cache(None)
 def fond():
     im = Image.new('RGB', (W, HI)); n = bruit(91, 95, 34, 5); n2 = bruit(92, 60, 14, 4)
-    masse = np.clip((n - .44) * 8, 0, 1); bord = np.clip((n - np.roll(n, (4, 3), (0, 1))) * 24, -1.2, 1.6); orage = np.clip((XX - 200) / 260, 0, 1) * np.clip(1.25 - YY / 110, 0, 1)
+    masse = np.clip((n - .44) * 8, 0, 1); bord = np.clip((n - np.roll(n, (4, 3), (0, 1))) * 24, -1.2, 1.6); orage = np.clip(1.15 - np.hypot((XX - 240) / 190, (YY - 40) / 90), 0, 1) * .8
     v = 2.2 + YY / 34 + masse * (2.2 + bord * 1.3) - orage * (2.4 + masse * 2.6) + (n2 - .5) * .8; peint(im, plages(np.clip(np.round(v), 0, 7).astype(int)), CIEL); return im
 def mer(im, t):
     n = bruit(93, 34, 5, 4); n2 = bruit(94, 70, 9, 3); pr = (YY - HZ) / (HI - HZ); a = TAU * t / N
-    v = 4.3 - pr * 3.4 + (n - .5) * 4.5 + .7 * np.sin(n2 * 16 + YY / 5 + a) - np.clip((XX - 240) / 260, 0, 1) * .8; peint(im, plages(np.clip(np.round(v), 0, 6).astype(int), 1), MER, YY >= HZ); d = ImageDraw.Draw(im); d.line((0, HZ, W, HZ), fill=CIEL[5])
+    v = 4.3 - pr * 3.4 + (n - .5) * 4.5 + .7 * np.sin(n2 * 16 + YY / 5 + a) ; peint(im, plages(np.clip(np.round(v), 0, 6).astype(int), 1), MER, YY >= HZ); d = ImageDraw.Draw(im); d.line((0, HZ, W, HZ), fill=CIEL[5])
 
 def paon(d, x, y, r, o):                 # l'emblème de l'Empire : la roue, le corps, l'aigrette
     if r < 2.2: d.rectangle((x - 1, y - 1, x + (r > 1.4), y), fill=o[1]); return
@@ -41,7 +42,7 @@ def paon(d, x, y, r, o):                 # l'emblème de l'Empire : la roue, le 
 
 def navire(im, t, x, y, k, u, ph):
     """Vu de l'avant. k : la taille ; u : la brume (0 tout près, 1 à l'horizon)."""
-    d = ImageDraw.Draw(im); y = y + (round(1.3 * k * s_(t, 1, ph)) if k > .3 else 0); T = lambda h: mel(c(h), BRUME, u * .72); q = lambda *p: [(x + a * k, y + b * k) for a, b in p]
+    d = ImageDraw.Draw(im); y = y + (round(.8 * s_(t, 1, ph))); T = lambda h: mel(c(h), BRUME, u * .72); q = lambda *p: [(x + a * k, y + b * k) for a, b in p]
     V = [T(h) for h in ('3c1626', '641f2f', '8f2f38', 'b84c44')]; O = [T(h) for h in ('9a5a1e', 'e0a030', 'f7cf58', '1f6a70', 'fff0b0')]; B = [T(h) for h in ('140f1c', '2a1d2a', '4a3036', '7a4e40')]
     if k < .2:                           # à l'horizon : une voile, un éclat d'or
         d.line(q((0, -10), (0, -135)), fill=B[1]); [(d.polygon(q((-g, h), (-g - 5, b), (g + 5, b), (g, h)), fill=V[2]), d.polygon(q((3, h), (3, b), (g + 5, b), (g, h)), fill=V[1])) for g, h, b in ((29, -66, -16), (19, -104, -76), (11, -132, -114))]; d.polygon(q((-18, -14), (18, -14), (12, 0), (-12, 0)), fill=B[1]); d.point((x, y - 48 * k), fill=O[2]); return
@@ -54,9 +55,9 @@ def navire(im, t, x, y, k, u, ph):
         d.line(q((cx - wh - 3, haut), (cx + wh + 3, haut)), fill=B[0], width=lw)
         if em: paon(d, *q((cx, (haut + bas) / 2 - 1))[0], em * k, O)
     for cx in (-30, 31):                 # les mâts de derrière
-        d.line(q((cx, -20), (cx, -118)), fill=B[0], width=lw); voile(cx, -62, -28, 17, 21, 0, 1); voile(cx, -90, -63, 13, 17, 7, 1); voile(cx, -110, -91, 9, 12, 0, 1)
+        d.line(q((cx, -20), (cx, -118)), fill=B[0], width=lw); voile(cx, -62, -28, 17, 21, 0, 1); voile(cx, -90, -63, 13, 17, 7 if k > .4 else 0, 1); voile(cx, -110, -91, 9, 12, 0, 1)
     d.line(q((0, -14), (0, -142)), fill=B[0], width=max(1, round(2.6 * k)))
-    voile(0, -132, -108, 13, 18, 6); voile(0, -106, -74, 20, 27, 11); voile(0, -72, -26, 29, 37, 18)
+    voile(0, -132, -108, 13, 18, 6 if k > .4 else 0); voile(0, -106, -74, 20, 27, 11 if k > .4 else 9); voile(0, -72, -26, 29, 37, 18 if k > .4 else 21)
     for cx, h, l in ((0, -142, 1), (-30, -118, .7), (31, -118, .7)): w = 2 * s_(t, 2, ph + cx); d.polygon(q((cx, h), (cx - 24 * l, h + 3 + w), (cx - 17 * l, h + 5), (cx - 23 * l, h + 9 - w), (cx, h + 8)), fill=V[3])
     # la coque, l'étrave vers nous
     d.polygon(q((-27, -27), (-29, -17), (-22, -3), (-8, 3), (0, 5), (8, 3), (22, -3), (29, -17), (27, -27), (12, -23), (0, -30), (-12, -23)), fill=B[1]); d.polygon(q((-27, -27), (-29, -17), (-22, -3), (-8, 3), (0, 5), (0, -30), (-12, -23)), fill=B[2]); d.polygon(q((8, 3), (22, -3), (29, -17), (27, -27), (18, -24), (14, -10)), fill=B[0])
@@ -66,37 +67,60 @@ def navire(im, t, x, y, k, u, ph):
         paon(d, *q((0, -27))[0], 8 * k, O)     # la figure de proue
     w = .8 * s_(t, 2, ph); d.line(q((-26, 0 + w), (-12, 5), (0, 7 + w), (12, 5), (26, 0 - w)), fill=mel(MER[6], BRUME, u * .5), width=lw); d.line(q((-32, 5 - w), (-18, 9)), fill=MER[5]); d.line(q((16, 9), (34, 4 + w)), fill=MER[5])
 
-@functools.lru_cache(None)
-def flotte():
-    r = random.Random(17); L = [(r.uniform(-4, 484), HZ + 1 + r.uniform(0, 3), r.uniform(.06, .1), .9) for _ in range(80)] + [(r.uniform(0, 484), HZ + 5 + r.uniform(0, 4), r.uniform(.13, .18), .75) for _ in range(30)]
-    for y, k, u, xs in ((114, .24, .62, (22, 62, 98, 140, 178, 214, 246, 284, 322, 420, 462)), (126, .38, .42, (196, 246, 296, 456)), (146, .62, .2, (258, 466)), (164, .8, .08, (312,))): L += [(x + r.uniform(-4, 4), y + r.uniform(-2, 2), k, u) for x in xs]
-    return sorted(L, key=lambda s: s[1]) + [(394, 196, 1.42, 0)]     # le vaisseau amiral, plus haut que le ciel
-BORD = [(0, 146), (40, 149), (90, 153), (140, 160), (186, 168), (214, 173), (226, 178)]
+def flotte():                            # huit, sur la moitié de l'horizon, le plus grand au milieu
+    return sorted([(124, 119, .24, .34), (157, 121, .27, .28), (191, 120, .28, .26), (226, 124, .34, .16), (263, 121, .3, .24), (297, 121, .28, .27), (330, 120, .27, .29), (360, 118, .23, .36)], key=lambda q: q[2])
+BORD = [(0, 160), (60, 163), (130, 167), (200, 171), (262, 175), (306, 178), (322, 182)]
 sol_y = lambda x: P.lisse(BORD, x)
 def falaise(im):
-    m = Image.new('1', (W, HI)); ImageDraw.Draw(m).polygon(BORD + [(222, 186), (228, 194), (219, 203), (224, 213), (214, 224), (0, 224)], fill=1); M = np.array(m); L = np.interp(XX[0], [p[0] for p in BORD], [p[1] for p in BORD])[None]
-    n = bruit(95, 9, 34, 4); n2 = bruit(96, 40, 10, 4); v = 2.7 + (n - .5) * 9 + (XX - 200) / 170 - (YY - L) / 40; peint(im, plages(np.clip(np.round(v), 0, 5).astype(int), 1), ROC, M)
-    h = L + 25 + (bruit(97, 12, 40, 3) - .5) * 26 - np.clip((XX - 150) / 5, 0, 14); v = 2.6 + (n2 - .5) * 5 - (YY - L) / 14; peint(im, plages(np.clip(np.round(v), 0, 4).astype(int), 1), HERBE, M & (YY < h)); d = ImageDraw.Draw(im)
+    m = Image.new('1', (W, HI)); ImageDraw.Draw(m).polygon(BORD + [(318, 188), (324, 196), (313, 204), (318, 214), (306, 224), (0, 224)], fill=1); M = np.array(m); L = np.interp(XX[0], [p[0] for p in BORD], [p[1] for p in BORD])[None]
+    n = bruit(95, 9, 34, 4); n2 = bruit(96, 40, 10, 4); v = 2.7 + (n - .5) * 9 + (XX - 260) / 210 - (YY - L) / 40; peint(im, plages(np.clip(np.round(v), 0, 5).astype(int), 1), ROC, M)
+    h = L + 25 + (bruit(97, 12, 40, 3) - .5) * 26 - np.clip((XX - 250) / 5, 0, 12); v = 2.6 + (n2 - .5) * 5 - (YY - L) / 14; peint(im, plages(np.clip(np.round(v), 0, 4).astype(int), 1), HERBE, M & (YY < h)); d = ImageDraw.Draw(im)
     d.line(BORD, fill=HERBE[4]); r = random.Random(3)
-    for _ in range(120): x = r.uniform(0, 218); y = sol_y(x) + r.uniform(0, 22) * (x < 180); d.line((x, y, x + 1, y - 2), fill=HERBE[r.choice((1, 3, 4))])
+    for _ in range(170): x = r.uniform(0, 314); y = sol_y(x) + r.uniform(0, 20) * (x < 280); d.line((x, y, x + 1, y - 2), fill=HERBE[r.choice((1, 3, 4))])
 
 PEAU = [c('8a4f3c'), c('d79a68')]
-def noble(im, t, x, y, qui):             # de dos, tournés vers la mer, le manteau dans le vent
-    w = 2 * s_(t, 2, x)
+FAM = dict(ours=[c(x) for x in ('43182a', '7a2832', 'b04a40')], renard=[c(x) for x in ('1a332f', '2f5c42', '5f9152')], belette=[c(x) for x in ('2b2048', '4e3874', '8262aa')])
+FER = [c(x) for x in ('3a4256', '6e7c90', 'a9b8c4', 'eef4f0')]
+def chevalier(im, t, x, y, h, qui, chef, arme):      # la cuirasse, la cape de la famille ; les chefs gardent ce qui les fait reconnaître
+    T = FAM[qui]; w = 1.6 * s_(t, 2, x * .3); g = 1.28 if qui == 'ours' else .92 if qui == 'belette' else 1
     def f(p, l):
-        if qui == 'ours':
-            p([(-10, 0), (-12, -20), (-11, -34), (9, -34), (12, -20), (11, 0)], c('6f2632')); p([(-10, 0), (-12, -20), (-11, -34), (-4, -34), (-4, 0)], c('a8443e')); p([(6, 0), (6, -30), (9, -34), (12, -20), (11, 0)], c('43182a')); p([(-14, -22), (-13, -34), (-7, -40), (8, -40), (13, -34), (15, -21), (9, -25), (5, -20), (0, -25), (-5, -20), (-9, -25)], c('583527')); p([(-14, -22), (-13, -34), (-7, -40), (-2, -40), (-5, -30), (-5, -20), (-9, -25)], c('8d5a34')); p([(-5, -39), (-6, -47), (-2, -51), (4, -51), (7, -46), (6, -39)], c('583527')); p([(5, -47), (8, -44), (6, -42)], PEAU[1]); l([(-6, -46), (7, -46)], c('f2b23c'))
-        elif qui == 'renard':
-            p([(-13, 0), (-7, -22), (-6, -35), (6, -35), (6, -22), (11, 0)], c('2b5140')); p([(-13, 0), (-7, -22), (-6, -35), (-1, -35), (-2, -20), (-4, 0)], c('5a8a50')); p([(7, 0), (4, -20), (6, -35), (6, -22), (11, 0)], c('1a332f')); l([(-12, -1), (11, -1)], c('f2b23c')); p([(-8, -30), (-5, -37), (5, -37), (8, -30), (3, -28), (-3, -28)], c('b55c2a')); p([(-3, -36), (-4, -43), (4, -43), (5, -37)], c('743420')); p([(3, -43), (6, -40), (4, -37)], PEAU[1]); p([(-4, -42), (-7 , -60), (4, -44)], c('5a8a50')); p([(-6, -60), (-13 + w, -46), (-16 + w, -32), (-10 + w, -36), (-4, -42)], c('c9d6c8'))
+        k = lambda *q: [(a * h * g, b * h) for a, b in q]
+        if arme == 'lance': l(k((9, 0), (9, -52)), c('7a5434')); p(k((7.5, -51), (9, -59), (10.5, -51)), FER[3])
+        p(k((-5, -30), (-1, -32), (0, -10), (-6 + w * .3, -3), (-15 + w, -5), (-11 + w * .5, -16)), T[1]); p(k((-5, -30), (-3, -31), (-7, -14), (-13 + w, -5), (-15 + w, -5), (-11 + w * .5, -16)), T[2])       # la cape au vent
+        p(k((-4, -13), (0, -13), (0, 0), (-5, 0)), FER[1]); p(k((1, -13), (5, -13), (5, -2), (7, 0), (1, 0)), FER[0]); l(k((-4, -12), (-4, 0)), FER[2]); l(k((.5, -11), (.5, 0)), NOIR)
+        p(k((-6, -12), (-5, -30), (5, -30), (7, -12)), T[1]); p(k((3, -12), (3, -30), (5, -30), (7, -12)), T[0]); p(k((-5, -22), (-5, -30), (5, -30), (6, -22)), FER[1]); p(k((-5, -22), (-5, -30), (0, -30), (-1, -22)), FER[2]); l(k((-6, -19), (6, -19)), c('d8a23a'))
+        p(k((-7, -25), (-6, -31), (-1, -31), (0, -26)), FER[2]); l(k((-6, -31), (-2, -31)), FER[3])
+        if qui == 'ours' and chef: p(k((-9, -22), (-9, -31), (-4, -36), (5, -36), (9, -30), (9, -22), (5, -26), (2, -21), (-1, -26), (-5, -21)), c('583527')); p(k((-9, -22), (-9, -31), (-4, -36), (-1, -36), (-3, -27), (-5, -21)), c('8d5a34'))
+        if qui == 'renard' and chef: p(k((-7, -26), (-5, -33), (5, -33), (7, -27), (2, -25), (-3, -25)), c('b55c2a'))
+        if chef and qui == 'ours': p(k((-4, -34), (-5, -41), (-1, -45), (4, -44), (6, -40), (5, -33)), c('583527')); p(k((4, -40), (7, -38), (5, -36)), PEAU[1]); l(k((-5, -41), (6, -41)), c('f2b23c'))
+        elif chef and qui == 'renard': p(k((-3, -32), (-5, -38), (-2, -43), (3, -43), (5, -39), (3, -32)), c('9c4a22')); p(k((-4, -38), (-10 + w, -31), (-9 + w, -25), (-4, -31)), c('b55c2a')); p(k((3, -40), (6, -37), (4, -34)), PEAU[1]); l(k((-3, -41), (5, -40)), c('f2b23c'))
         else:
-            p([(-7, 0), (-8, -20), (-7, -34), (5, -34), (8, -22), (9, 0)], c('463268')); p([(-7, 0), (-8, -20), (-7, -34), (-2, -34), (-3, 0)], c('7a5ca0')); p([(-7, -30), (-16 + w, -14), (-18 + w, -4), (-9, -6)], c('6a4e8c')); p([(-8, -31), (-5, -36), (5, -36), (7, -31)], c('b7a48e')); p([(-3, -35), (-4, -43), (4, -43), (5, -36)], c('4a2c26')); p([(4, -43), (8, -39), (4, -37)], PEAU[1]); p([(-8, -43), (-5, -48), (5, -48), (10, -42)], c('6a4e8c')); p([(-2, -46), (-9 , -54), (-17 + w, -54), (-10, -48)], c('d6dcd8')); l([(9, -24), (11, 0)], c('6b4228'))
+            p(k((-4, -31), (-5, -38), (-2, -42), (3, -42), (5, -38), (4, -31)), FER[1]); p(k((-4, -31), (-5, -38), (-2, -42), (0, -42), (-1, -31)), FER[2]); p(k((2, -38), (6, -37), (5, -33), (2, -34)), PEAU[1] if qui != 'ours' else FER[0]); l(k((-3, -41), (1, -42)), FER[3])
+            if qui == 'belette' and chef: p(k((0, -42), (-5, -49), (-14 + w, -50), (-7, -43)), c('d6dcd8'))
+            elif int(x) % 2: p(k((1, -42), (-3, -46), (-9 + w, -44), (-3, -41)), T[2])
+        if arme == 'lance': p(k((0, -27), (4, -28), (10, -24), (9, -20), (2, -23)), FER[2]); p(k((7, -24), (11, -24), (11, -20), (7, -20)), FER[1])
+        elif arme == 'epee': p(k((0, -28), (4, -29), (8, -22), (8, -18), (4, -20)), FER[2]); l(k((8, -20), (19, -30)), FER[3], 2 if chef else 1); l(k((8, -23), (11, -19)), c('d8a23a'))
+        elif arme == 'ecu': p(k((3, -26), (12, -26), (12, -17), (7.5, -10), (3, -17)), T[1]); p(k((3, -26), (7, -26), (7, -11), (3, -17)), T[2]); l(k((3, -26), (12, -26), (12, -17), (7.5, -10), (3, -17), (3, -26)), c('d8a23a'))
     piece(im, x, y, f)
+def etendard(im, t, x, y, qui, ph):      # une bannière par famille, dans le vent de mer
+    T = FAM[qui]; o = lambda u: 1.4 * math.sin(TAU * t / N * 2 + ph + u / 5) * u / 20
+    def f(p, l):
+        l([(0, 0), (0, -52)], c('5c4030')); H = [(-u, -51 + o(u)) for u in range(0, 25, 4)]; B = [(-u, -39 + o(u) - (2 if u == 24 else 0)) for u in range(0, 25, 4)]; p(H + [(-19, -45 + o(19))] + B[::-1], T[1])
+        for a in (0, 3): p([H[a], H[a + 1], H[a + 2], B[a + 2], B[a + 1], B[a]], T[2])
+        l(H, c('d8a23a')); l(B, c('d8a23a')); p([(-1, -54), (1, -54), (1, -52), (-1, -52)], c('f2b23c'))
+    piece(im, x, y, f)
+def village(im):                         # ce qu'il y a à défendre
+    d = ImageDraw.Draw(im); d.polygon([(0, 128), (26, 131), (58, 141), (96, 154), (140, 168), (0, 168)], fill=HERBE[2]); d.polygon([(0, 128), (26, 131), (58, 141), (96, 154), (60, 148), (0, 138)], fill=HERBE[3]); d.line([(0, 128), (26, 131), (58, 141), (96, 154)], fill=HERBE[4])
+    for x, y, w in ((62, 147, 9), (37, 139, 11), (9, 133, 12)):
+        d.rectangle((x - w, y - 9, x + w, y + 2), fill=c('b9a98c'), outline=NOIR); d.rectangle((x + 1, y - 8, x + w - 1, y + 1), fill=c('8f8070')); d.polygon([(x - w - 3, y - 9), (x - w + 4, y - 20), (x + w - 4, y - 20), (x + w + 3, y - 9)], fill=c('9a6a34'), outline=NOIR); d.polygon([(x - w - 1, y - 10), (x - w + 5, y - 19), (x - 1, y - 19), (x - 2, y - 10)], fill=c('cf9a4c')); d.rectangle((x - 5, y - 4, x - 2, y + 1), fill=c('3a2a2c')); d.point((x + 5, y - 4), fill=c('f7cf58'))
+    d.rectangle((17, 98, 27, 131), fill=c('b9a98c'), outline=NOIR); d.rectangle((23, 99, 26, 130), fill=c('8f8070')); d.polygon([(14, 98), (22, 82), (30, 98)], fill=c('4f6480'), outline=NOIR); d.polygon([(16, 97), (22, 84), (22, 97)], fill=c('79a9b8')); d.rectangle((20, 102, 23, 108), fill=c('3a2a2c'))
+
 def paysan(im, t, x, y, i):
-    r = random.Random(i * 7 + 1); h = r.uniform(.9, 1.12) if i % 7 != 3 else .62; T = r.choice((('7a5a3a', 'a8804e', '4e3828'), ('5a6474', '8494a0', '3a4252'), ('8a6a4a', 'c09a66', '5c4432'), ('6a4038', '9c6450', '44282a'), ('56683e', '86965a', '37452e'))); T = [c(z) for z in T]; outil = i % 4 if h > .7 else 3; coiffe = r.randrange(4); w = 1.2 * s_(t, 2, i)
+    r = random.Random(i * 7 + 1); h = r.uniform(.64, .76) if i % 7 != 3 else .45; T = r.choice((('7a5a3a', 'a8804e', '4e3828'), ('5a6474', '8494a0', '3a4252'), ('8a6a4a', 'c09a66', '5c4432'), ('6a4038', '9c6450', '44282a'), ('56683e', '86965a', '37452e'))); T = [c(z) for z in T]; outil = i % 4 if h > .5 else 3; coiffe = r.randrange(4); w = 1.2 * s_(t, 2, i)
     def f(p, l):
         k = lambda *q: [(a * h, b * h) for a, b in q]
-        if outil == 0: l([(9, 0), (9, -46)], c('8a6038')); l([(5, -52), (5, -47), (13, -47), (13, -52)], c('c8ccc4')); l([(9, -53), (9, -47)], c('c8ccc4'))
-        if outil == 1: l([(-9, 0), (-9, -44)], c('8a6038')); l([(-9, -44), (-2, -46), (4, -42)], c('c8ccc4'))
+        if outil == 0: l(k((9, 0), (9, -46)), c('8a6038')); l(k((5, -52), (5, -47), (13, -47), (13, -52)), c('c8ccc4')); l(k((9, -53), (9, -47)), c('c8ccc4'))
+        if outil == 1: l(k((-9, 0), (-9, -44)), c('8a6038')); l(k((-9, -44), (-2, -46), (4, -42)), c('c8ccc4'))
         p(k((-5, -9), (-1, -9), (-1, 0), (-5, 0)), c('3a2a2c')); p(k((1, -9), (5, -9), (5, 0), (7, 0), (1, 0)), c('2a1e26')); l(k((5, 0), (7, 0)), c('2a1e26'))
         p(k((-8, -7), (-6, -15), (-6, -26), (5, -26), (5, -15), (8 + w * .4, -7)), T[0]); p(k((-8, -7), (-6, -15), (-6, -26), (-2, -26), (-3, -7)), T[1]); p(k((4, -7), (3, -15), (4, -26), (5, -26), (5, -15), (8 + w * .4, -7)), T[2]); l(k((-6, -14), (5, -14)), c('2e2226'))
         if outil == 0: p(k((1, -25), (5, -25), (9.5, -20), (8, -17), (3, -20)), T[1]); p([(7, -23 * h), (11, -23 * h), (11, -18 * h), (7, -18 * h)], PEAU[1])
@@ -110,17 +134,20 @@ def paysan(im, t, x, y, i):
     piece(im, x, y, f)
 def foule(im, t):
     r = random.Random(23); G = []
-    for i in range(26): x = 4 + i * 5.1 + r.uniform(-2, 2); G.append((x, sol_y(x) + (3, 11, 20)[i % 3] + r.uniform(-1, 2), i))
+    for i in range(40): x = 4 + i * 3.95 + r.uniform(-2, 2); G.append((x, sol_y(x) + (0, 8, 16)[i % 3] + r.uniform(-1, 2), i))
+    for x, q, ph in ((184, 'belette', 0), (228, 'renard', 1.6), (276, 'ours', 3.1)): etendard(im, t, x, round(sol_y(x)) + 2, q, ph)
     for x, y, i in sorted(G, key=lambda g: g[1]): paysan(im, t, round(x), round(y), i)
-    for x, q in ((150, 'belette'), (173, 'renard'), (199, 'ours')): noble(im, t, x, round(sol_y(x)) + 7, q)
+    # trois familles : les fils et les filles derrière, le chef devant
+    L = [(172, 3, .8, 'belette', 0, 'lance'), (187, 2, .84, 'belette', 0, 'ecu'), (180, 11, .66, 'belette', 0, 'epee'), (200, 9, .95, 'belette', 1, 'epee'), (215, 2, .84, 'renard', 0, 'lance'), (229, 3, .78, 'renard', 0, 'epee'), (222, 11, .62, 'renard', 0, 'ecu'), (243, 9, .95, 'renard', 1, 'epee'), (259, 2, .82, 'ours', 0, 'lance'), (272, 2, .86, 'ours', 0, 'lance'), (265, 11, .66, 'ours', 0, 'ecu'), (291, 7, .98, 'ours', 1, 'epee')]
+    for x, dy, h, q, chef, arme in sorted(L, key=lambda g: g[1]): chevalier(im, t, x, round(sol_y(x)) + dy, h * .86, q, chef, arme)
 
 def image(t):
     im = fond().copy(); mer(im, t)
     for i, s in enumerate(flotte()): navire(im, t, *s, i * 1.7)
     d = ImageDraw.Draw(im)
     for i in range(7):                   # les mouettes
-        x = 176 + i * 17 + 9 * s_(t, 1, i); y = 44 + (i * 19) % 34; e = 2 * s_(t, 4, i); d.line((x - 4, y - e, x, y), fill=c('2c3a50')); d.line((x, y, x + 4, y - e), fill=c('2c3a50'))
-    falaise(im); foule(im, t); out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
+        x = 330 + i * 17 + 9 * s_(t, 1, i); y = 44 + (i * 19) % 34; e = 2 * s_(t, 4, i); d.line((x - 4, y - e, x, y), fill=c('2c3a50')); d.line((x, y, x + 4, y - e), fill=c('2c3a50'))
+    falaise(im); village(im); foule(im, t); out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
 TEXTE = ("L'Empire y vit une insulte.",)
 def film():
     for f in range(130): yield P.fondu(P.ecrire(image(f % N), int((f - 24) * 1.2), TEXTE), min(1, f / 14, (129 - f) / 14))

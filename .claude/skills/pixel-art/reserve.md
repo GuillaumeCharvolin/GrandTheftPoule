@@ -243,13 +243,18 @@
 | 8 | le guichet | validé | `Image.fromarray(rempart.arche(88, 97, 'paie', None, k=.42))` |
 | 9 | la petite fenêtre des tours | validé | `Image.fromarray(rempart.fente())` |
 | 10 | le petit drapeau des plaines | validé | `barques.pavillon('plaines')` |
-| 11 | le château | vu, pas validé | `chateau.chateau()[0]` |
-| 12 | le râtelier d'armes | vu, pas validé | `cour_du_roi.PIECES['ratelier']()[0]` |
-| 13 | le mannequin | vu, pas validé | `cour_du_roi.PIECES['mannequin']()[0]` |
-| 14 | la cible | vu, pas validé | `cour_du_roi.PIECES['cible']()[0]` |
-| 15 | un parterre de buis | vu, pas validé | `cour_du_roi.PIECES['haie']()[0]` |
-| 16 | le renard de buis | vu, pas validé | `cour_du_roi.PIECES['renard']()[0]` |
-| 17 | le banc de pierre | vu, pas validé | `cour_du_roi.PIECES['banc']()[0]` |
+| 11 | le château, palier 3 | validé | `chateau.chateau()[0]` |
+| 12 | le bac de fleurs du roi | validé | `cour_du_roi.PIECES['parterre']()[0]` |
+| 13 | l'arbre en bac du roi | validé | `cour_du_roi.PIECES['arbre_roi']()[0]` |
+| 14 | le renard couronné | validé | `cour_du_roi.PIECES['bronze']()[0]` |
+| 15 | le puits du roi | validé | `cour_du_roi.PIECES['puits_roi']()[0]` |
+| 16 | le drapeau du jardin | validé | `cour_du_roi.PIECES['mat_roi']()[0]` |
+| 17 | le banc de pierre | validé | `cour_du_roi.PIECES['banc']()[0]` |
+| 18 | la tribune du roi | vu, pas validé | `terrain.PIECES['tribune']()[0]` |
+| 19 | l'abri des armes | vu, pas validé | `terrain.PIECES['armes']()[0]` |
+| 20 | l'homme de paille | vu, pas validé | `terrain.PIECES['homme']()[0]` |
+| 21 | la cible | vu, pas validé | `terrain.PIECES['cible1']()[0]` |
+| 22 | le mur des cibles | vu, pas validé | `terrain.PIECES['butte']()[0]` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`

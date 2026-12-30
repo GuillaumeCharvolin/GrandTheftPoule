@@ -24,8 +24,8 @@ CHEZ = {'trone': 'montagnes', 'roi': 'plaines', 'honneur': 'plaines', 'jardin': 
 def marge(pays, dx, dy, rr):
     """la forme d'une place (dx, dy : à combien des bords) : ronde aux angles ; dans les montagnes, coupée d'équerre ; à la guilde, en alvéole"""
     d = np.minimum(dx, dy)
-    if pays in ('honneur', 'jardin', 'allee', 'terrasse', 'entree', 'pas'): return d
-    if pays in ('roi', 'sable'): return np.minimum(d, (dx+dy-26)*.707)
+    if pays in ('sable', 'honneur', 'jardin', 'allee', 'terrasse', 'entree', 'pas'): return d
+    if pays == 'roi': return np.minimum(d, (dx+dy-26)*.707)
     if pays in ('montagnes', 'trone'): return np.minimum(d, (dx+dy-52)*.707)
     if pays == 'guilde': return np.minimum(d, dx*.866+dy*.5-58)
     return np.minimum(d, np.where((dx < rr) & (dy < rr), rr-np.hypot(rr-dx, rr-dy), 1e3))

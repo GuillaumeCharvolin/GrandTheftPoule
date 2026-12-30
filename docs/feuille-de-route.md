@@ -36,7 +36,7 @@
 |---|---|
 | Château des plaines | une place forte qui remplit la presqu'île : pont-levis unique, châtelet à herse, une vraie cour du roi, le château contre la muraille du nord, le trésor et la cour de la poule au milieu, le cachot et le dortoir en bas : **tout est dessiné, trois paliers compris, à juger (revue 20)** ; détail au journal, nuit du 29/12. **Questions ouvertes** : la taille de la presqu'île (13 × 17 ou l'ancienne), le château élargi, l'alcôve de la paie, la tour de guet au milieu du dortoir ou à côté. **Restent** : l'écran-titre (`titre.py`) garde l'ancienne poule et le slogan refusé : y mettre la paonne, et lui demander s'il y veut le sien, « Une poule pour les unir, et dans l'or les noyer... » ; les débris de chaque bâtiment cassé |
 | La maison de la poule | une par royaume, à trois paliers, devant le siège du roi : ce qu'on défend, ce qu'on vient voler (décidé, 28/12) ; le trésor est dedans (29/12) |
-| Trône des montagnes | **dessiné, à juger (revue 37)** : façade de brique bleue, l'eau de la montagne sur les toits et les murs, une grande cascade de chaque côté ; un seul palier |
+| Trône des montagnes | **dessiné, à juger (revue 38)** : façade de brique bleue, l'eau de la montagne sur les deux ailes, une grande cascade de chaque côté ; un seul palier |
 | Palais du port | un vrai galion : le palais est dans la coque et le château arrière, plus de maison posée sur le pont |
 | Taverne des plaines | un grand chêne creux : on entre par le tronc, l'escalier tourne dedans, les chambres sont dans les branches (idée de Claude) : **dessinée, trois paliers, à juger (revue 20)** |
 | Taverne des montagnes | creusée dans la roche, une terrasse au-dessus du vide |

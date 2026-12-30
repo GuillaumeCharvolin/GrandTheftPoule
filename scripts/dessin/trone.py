@@ -39,8 +39,7 @@ def donjon(r=60, h=HD):
     return L+[tour(0, 0, h, h+16, ((h, r-8), (h+16, r-8)), SOMBRE, 'briques', r=r-8, g=groupe(), dt=1, **c)]+CH.cone_royal(0, 0, r-9, h+16, 118, k, mat=False)
 def peint_donjon(im, ox, oy, r=60, h=HD):
     for t in (-46, 0, 46): RP.sur_rond(im, ox, oy, 0, 0, r, t, h-88, verriere(15, 40, 5), .5)
-    for s_ in (-1, 1): x = 24*s_; filet(im, [(ox+x, oy-h+round(.5*62)+2), (ox+x, oy-4)], 8, 9, 7+s_, False)      # l'eau du toit sort entre les merlons
-    fonte(im, ox, oy, r-9, h+16, 118, .5, bords=(-.7, -.28, .2, .66), g=4, neige=.24)
+    neige_(im, ox, oy, r-9, h+16, 118, g=4, neige=.24)
     CH.gonfanon(im, ox, oy-round(h+16+118)-1)
 def eaux(w=104, h=142):
     """la porte des eaux : la rivière sort de dessous le trône par un grand arc, puis tombe"""
@@ -69,21 +68,7 @@ def logis_eau(w=58, h=236, D=50):
     return L+[q for s_ in (-1, 1) for q in pose_tampon(verriere(15, 34, 5), s_*32, 60, 0)]+CH.dorer(toit(-w, w, D, h, 'roi_m', 0, p=1., stade=3))
 def eau_logis(im, ox, oy, l=30, g=0):
     c = np.array(im); T = (c[:, ox, 0] > 1.7*c[:, ox, 2]) & (c[:, ox, 3] == 255) & (np.arange(len(c)) < oy-150); R = np.nonzero(T)[0]; a, b = int(R[0]), int(R[-1]); X = np.nonzero(c[a+4, :, 3] == 255)[0]
-    faite_neige(im, int(X[0]), int(X[-1]), a, g); filet(im, [(ox, a), (ox, b+3)], l-8, l, g); filet(im, [(ox, b+3), (ox, oy-1)], l, l-2, g, False); ecume(im, ox, oy, l, g+5); ecume(im, ox, a+3, l-8, g); ecume(im, ox, b+2, l, g+1)
-    for u in (-1, 1): filet(im, [(ox+u*50, a+9), (ox+u*50, b+1)], 3, 5, g+u)
-def vasque(r=17, h=10, k=.6, g=0):
-    """la bassine validée au trésor (`tresor.bassine`), à la taille d'une chute d'eau : un rond de pierre, l'eau de la rivière, l'écume où elle tombe"""
-    import sols as SO
-    L = [tour(0, 0, 0, h, ((0, r-2), (h, r)), CREME, 'briques', g=groupe(), h=5, l=11, k_=k, dt=1, r=r)]; im, ox, oy = RP.rends(L, 90, 80, bas=30); a = np.array(im).astype(int); a[a[..., 3] < 200] = 0; Y, X = np.mgrid[:a.shape[0], :a.shape[1]]; cy = oy-h; e = np.array(SO.matiere('eau'))[..., :3].astype(int); q = lambda u, y=cy: ((X-ox)/(r-u))**2+((Y-y)/((r-u)*k))**2 < 1
-    a[q(2.6)] = (0, 0, 0, 255); w = q(3.6); a[w, :3] = e[(Y+40) % 256, (X+90) % 256][w]; o = w & ~q(3.4, cy+1.8); a[o, :3] = (12, 44, 60); im = Image.fromarray(a.astype(np.uint8)); ecume(im, ox, cy-1, 14, g); return im, ox, oy
-def eau_porte(im, ox, oy):
-    """sur la grande porte : la neige du faîte fond, l'eau glisse le long des deux pans, et tombe de chaque côté du balcon"""
-    p = .85
-    for s_ in (-1, 1):
-        # ce qui tombe du donjon arrive sur les tuiles et s'étale en descendant, jusque derrière la tourelle
-        filet(im, [(ox+s_*24, oy-366), (ox+s_*26, oy-350), (ox+s_*52, oy-318), (ox+s_*66, oy-312), (ox+s_*92, oy-280), (ox+s_*126, oy-248)], 14, 46, 3+s_); filet(im, [(ox+s_*52, oy-316), (ox+s_*70, oy-288), (ox+s_*92, oy-270), (ox+s_*124, oy-226)], 7, 17, 8+s_); ecume(im, ox+s_*25, oy-356, 12, 6+s_)
-        filet(im, [(ox+s_*90, oy-236), (ox+s_*90, oy-1)], 11, 10, 5+s_, False); ecume(im, ox+s_*90, oy-235, 11, s_+4)
-    c = np.array(im); im.paste(Image.fromarray(c))
+    faite_neige(im, int(X[0]), int(X[-1]), a, g); filet(im, [(ox, a+14), (ox, b+3)], l-2, l, g); filet(im, [(ox, b+3), (ox, oy-1)], l, l-2, g, False); ecume(im, ox, oy, l, g+5); ecume(im, ox, b+2, l, g+1)
 def bouche(w=46, h=44):
     a = np.array(RP.arche(w, h, 'ombre', None, 'montagnes', ep=8, k=.8)); H_, W_ = a.shape[:2]; Y, X = np.mgrid[:H_, :W_]; d = (np.abs(X-W_/2+.5) < w/2) & (Y >= H_-10); a[d] = (44, 122, 158, 255); a[d & (Y == H_-10)] = (120, 196, 214, 255); a[d & (Y < H_-7) & (Y > H_-10)] = (30, 98, 136, 255); return a
 def perce(q):
@@ -105,9 +90,6 @@ def etages(r, h, drap=46):
         if h > 320 and drap: [RP.sur_rond(im, ox, oy, x, y, r, 0, u, RP.fente('montagnes')) for u in (70, h//2+14)]
         if drap: CH.sur_rond(im, ox, oy, x, y, r+1, z-24-drap, FO.etendard('montagnes', drap))
     return f
-def mur_mouille(im, ox, oy, r, h, a, w=6):
-    """un filet qui descend tout le fût d'une tour, à côté de ses bannières"""
-    x = a*r; y = .62*r*math.sqrt(1-a*a); filet(im, [(ox+x, oy+y-h+4), (ox+x, oy+y)], w, w+1, round(a*9)+9, False)
 def ombre_nue(im):      # sur la roche, l'ombre au sol des pièces ne se voit pas : leur pied est derrière un rocher
     a = np.array(im); a[a[..., 3] < 200] = 0; return Image.fromarray(a)
 # ─── l'eau qui ruisselle (R, 30/12 : « de l'eau qui ruisselle sur les toits et tout ») : elle sort de la montagne, tombe sur un toit, suit ses tuiles, déborde de la gouttière, descend le mur et rejoint le canal ───
@@ -128,14 +110,8 @@ def ecume(im, x, y, l, g=0):
     """l'eau qui rebondit : un petit coussin blanc"""
     d = ImageDraw.Draw(im); q = random.Random(g); L = [(x-l/2+i*5+q.uniform(-1, 1), y+q.uniform(-1.5, 1.5), q.choice((3, 4, 4.6))) for i in range(int(l//5)+1)]
     for c, dy, dr in ((3, 2, 1), (4, 0, 0), (5, -1.5, -1.6)): [d.ellipse((a-r_-dr, b+dy-(r_+dr)*.7, a+r_+dr, b+dy+(r_+dr)*.7), fill=(*map(int, EAU[c]), 255)) for a, b, r_ in L if r_+dr > .5]
-def meridien(a, r, h, t, k=.62, x=0, y=0):
-    """de la pointe d'un toit rond à son bord : a : à gauche (-1) ou à droite (1) de sa face"""
-    R = r+5; P = []
-    for i in range(3, 21): u = i/20; z = h+t*(1-u); q = float(np.interp(z, (h, h+t*.3, h+t), (R, R*.66, .6))); P.append((x+a*q, y+k*q*math.sqrt(1-a*a)-z))
-    return P
-def fonte(im, ox, oy, r, h, t, k=.62, x=0, y=0, bords=(-.64, .64), g=0, neige=.3):
-    """le toit d'une tour : la neige tient à la pointe, elle fond en filets jusqu'au bord, et goutte"""
-    for i, a in enumerate(bords): P = [(ox+u, oy+v) for u, v in meridien(a, r, h, t, k, x, y)]; filet(im, P, 2, 5 if r > 40 else 4, g+i); filet(im, [P[-1], (P[-1][0], P[-1][1]+7+3*(i % 2))], 3, 2, g+i, False)
+def neige_(im, ox, oy, r, h, t, x=0, y=0, g=0, neige=.3):
+    """la neige tient à la pointe d'un toit rond ; elle ne coule pas (R, 30/12 : « un poil trop d'eau, surtout celle qui vient de la neige »)"""
     c = np.array(im); X0, Y0 = ox+x, oy+y-h-t; N_ = [(148, 184, 212), (212, 232, 248), (255, 255, 255)]
     for j in range(1, round(t*neige)+9):
         for u in range(-round(r), round(r)+1):
@@ -180,18 +156,17 @@ def chateau(nu=False):
             if q_.random() < .13 and haute and libre(x_, y_, 60, 110) > 100 and not any(p > y_ and abs(x_-X) < w+64 for X, w, p, c in PLACES) and not any(abs(x_-a) < 90 and abs(y_-b_) < 60 for a, b_, _ in arbres): arbres.append((x_, y_, 0)); i, cx, cy = arbre_('pin blanc' if y_ < -330 else q_.choice(('pin', 'noueux')), q_.randint(0, 2)); met(y_, i, OX+x_-cx, OY+y_-cy); continue
             r(x_, y_, l//10*10, h//10*10, q_.randint(0, 5), .5 if haute and h > 50 else 0, s if h > 90 else 0)
     b(rend(donjon(), 300, 620, peint=[peint_donjon]), 0, -250)
-    b(rend(ronde_(25, 350, 62), 170, 530, peint=[etages(25, 350, 0), lambda im, ox, oy: fonte(im, ox, oy, 28, 350, 62, g=2)]), 188, -262)
+    b(rend(ronde_(25, 350, 62), 170, 530, peint=[etages(25, 350, 0), lambda im, ox, oy: neige_(im, ox, oy, 28, 350, 62, g=2)]), 188, -262)
     b(rend(MR.pont_(52, 168, 0, 26, 186, n=2)+MR.galerie_(52, 168, 0, 26, 186, vu=(64, 163)), 480, 300), 0, -258)
-    b(rend(ronde_(28, 372, 66), 180, 590, peint=[etages(28, 372), lambda im, ox, oy: (fonte(im, ox, oy, 31, 372, 66, g=3), mur_mouille(im, ox, oy, 28, 372, .74))]), -327, -26)
-    b(rend(ronde_(34, 330, 72), 200, 560, peint=[etages(34, 330), lambda im, ox, oy: (fonte(im, ox, oy, 37, 330, 72, g=5), mur_mouille(im, ox, oy, 34, 330, -.74))]), 333, -26)
+    b(rend(ronde_(28, 372, 66), 180, 590, peint=[etages(28, 372), lambda im, ox, oy: neige_(im, ox, oy, 31, 372, 66, g=3)]), -327, -26)
+    b(rend(ronde_(34, 330, 72), 200, 560, peint=[etages(34, 330), lambda im, ox, oy: neige_(im, ox, oy, 37, 330, 72, g=5)]), 333, -26)
     for s in (-1, 1): b(rend(eaux(), 320, 260), s*480, -240); q = chute(144, 236); met(-200, q, OX+s*480-20-72, OY-240-4)
     for x, y, l, h, g in ROCS: r(x, y, l, h, g)
-    b(rend(porte()+balcon(), 420, 460, peint=[eau_porte]), 0, 0); b(rend(tours_porte(), 420, 460, peint=[lambda im, ox, oy: [(etages(30, 262)(im, ox, oy, x, -14), fonte(im, ox, oy, 33, 262, 62, x=x, y=-14, g=x)) for x in (-146, 146)]]), 0, 0)
+    b(rend(porte()+balcon(), 420, 460), 0, 0); b(rend(tours_porte(), 420, 460, peint=[lambda im, ox, oy: [(etages(30, 262)(im, ox, oy, x, -14), neige_(im, ox, oy, 33, 262, 62, x=x, y=-14, g=x)) for x in (-146, 146)]]), 0, 0)
     for s_, h_ in ((-1, 214), (1, 240)): b(rend(logis_eau(h=h_), 240, 400, peint=[lambda im, ox, oy, g=s_+2: eau_logis(im, ox, oy, g=g)]), s_*238, -2)
-    for s_ in (-1, 1): b(vasque(g=s_+6), s_*90, 9, 1)
     p = lambda q, x, z, y: met(y, (q := perce(q)), OX+x-q.width//2, OY-z-q.height+2)
-    p(bouche(40, 34), -238, 338, -201); p(bouche(40, 34), 238, 364, -201)
-    for x, y, z, w_, h_ in ((-238, -200.5, 344, 40, 108), (238, -200.5, 370, 40, 108), (118, -290, 436, 118, 96)): q = chute(w_, h_); met(y, q, OX+x-20-w_//2, OY-z-4)
+    p(bouche(32, 32), -238, 338, -201); p(bouche(32, 32), 238, 364, -201)
+    for x, y, z, w_, h_ in ((-238, -1.9, 344, 32, 86), (238, -1.9, 370, 32, 86)): q = chute(w_, h_); met(y, q, OX+x-20-w_//2, OY-z-4)
     from multiprocessing import Pool
     K = sorted({q[2] for q in C if isinstance(q[2], tuple)})
     with Pool(4) as P_: T = dict(zip(K, P_.map(roc_, K, chunksize=4)))

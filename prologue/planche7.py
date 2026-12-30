@@ -155,7 +155,7 @@ def film():
     """Les trésors sombrent pendant qu'on lit ; à la fin, il ne reste que l'or."""
     T = 175
     for f in range(T):
-        u = min(1, max(0, (f - 26) / 108)); u = u * u * (3 - 2 * u); yield P.fondu(P.ecrire(image(f % N, u * 1.3), int((f - 14) * 1.5), TEXTE), min(1, f / 14, (T - 1 - f) / 14))
+        u = min(1, max(0, (f - 26) / 108)); u = u * u * (3 - 2 * u); yield P.fondu(P.ecrire(image(f % N, u * 1.3), int((f - 14) * 2.8), TEXTE), min(1, f / 14, (T - 1 - f) / 14))
 if __name__ == '__main__':
     if sys.argv[1:2] == ['film']: P.encode(os.path.join(P.ICI, 'planche7'), film())      # pas de boucle : les trésors disparaissent
     else: P.sortir('planche7', image, TEXTE)

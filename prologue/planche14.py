@@ -59,5 +59,5 @@ def image(t, u=1., eclat=1., oeuf=1.):
     return cadre(im)
 TEXTE = ("Trois cents ans plus tard, elle se réveilla,", "et pondit à nouveau !"); T = 176
 def une(f):
-    m = lambda a, b: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (f - a) / (b - a)))); n = min(len(TEXTE[0]), int((f - 14) * 1.2)) if f < 98 else len(TEXTE[0]) + int((f - 98) * 1.2); v = m(48, 53) if f < 64 else 1 - m(64, 66) if f < 67 else m(67, 70); return P.lu(image(f % N, v, m(66, 92), m(98, 124)), f, T, TEXTE, n)
+    m = lambda a, b: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (f - a) / (b - a)))); n = min(len(TEXTE[0]), int((f - 14) * 2.8)) if f < 98 else len(TEXTE[0]) + int((f - 98) * 2.8); v = m(48, 53) if f < 64 else 1 - m(64, 66) if f < 67 else m(67, 70); return P.lu(image(f % N, v, m(66, 92), m(98, 124)), f, T, TEXTE, n)
 if __name__ == '__main__': P.filme('planche14', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche14', image, TEXTE)

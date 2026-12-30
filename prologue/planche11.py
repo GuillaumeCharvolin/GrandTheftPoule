@@ -149,7 +149,7 @@ TEXTE = ("On fêtait encore la victoire quand la poule ouvrit les yeux,", "et po
 T = 205
 def une(f):
     """La fête ; les lanternes meurent une à une ; deux yeux ; le choc ; les visages se lèvent ; l'œuf."""
-    m = lambda a, b: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (f - a) / (b - a)))); n = min(len(TEXTE[0]), int((f - 14) * 1.1)) if f < 108 else len(TEXTE[0]) + int((f - 108) * 1.1)
+    m = lambda a, b: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (f - a) / (b - a)))); n = min(len(TEXTE[0]), int((f - 14) * 2.8)) if f < 108 else len(TEXTE[0]) + int((f - 108) * 2.8)
     return P.fondu(P.ecrire(image(f % N, 1 - min(1, max(0, (f - 40) / 16)), m(64, 68), m(80, 90), m(112, 124), m(84, 93), min(1, (f - 80) / 13) if 80 < f < 93 else 0), n, TEXTE), min(1, f / 14, (T - 1 - f) / 14))
 def film():                              # les images se dessinent en parallèle
     with multiprocessing.Pool() as p: return p.map(une, range(T), 8)

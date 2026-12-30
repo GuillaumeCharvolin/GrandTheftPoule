@@ -155,5 +155,5 @@ def image(t):
 TEXTE = ("La deuxième, la coupe de la grande course, que leur ancêtre,", "faute de cheval, avait remportée sur l'âne de la famille.")
 def film():
     T = 150
-    for f in range(T): yield P.fondu(P.ecrire(image(f % N), int((f - 14) * 1.5), TEXTE), min(1, f / 14, (T - 1 - f) / 14))
+    for f in range(T): yield P.fondu(P.ecrire(image(f % N), int((f - 14) * 2.8), TEXTE), min(1, f / 14, (T - 1 - f) / 14))
 if __name__ == '__main__': P.sortir('planche5', image, TEXTE)

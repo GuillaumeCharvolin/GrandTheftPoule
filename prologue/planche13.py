@@ -74,5 +74,5 @@ def image(t, oeil=0., eclat=0., calme=1.):
     im = a if b is None else b if a is None else Image.blend(a, b, round(calme * 8) / 8); poule(im, t, oeil, eclat); neige(im, t, calme); return cadre(im)
 TEXTE = ("Les alliés d'hier prirent les armes,", "et ne les déposèrent que lorsque la poule s'endormit."); T = 200
 def une(f):
-    m = lambda a, b: min(1, max(0, (f - a) / (b - a))); n = min(len(TEXTE[0]), int((f - 14) * 1.2)) if f < 82 else len(TEXTE[0]) + int((f - 82) * 1.2); return P.lu(image(f % N, 1. if f < 118 else .7 if f < 128 else 0., 1 - m(112, 136), m(122, 148)), f, T, TEXTE, n)
+    m = lambda a, b: min(1, max(0, (f - a) / (b - a))); n = min(len(TEXTE[0]), int((f - 14) * 2.8)) if f < 82 else len(TEXTE[0]) + int((f - 82) * 2.8); return P.lu(image(f % N, 1. if f < 118 else .7 if f < 128 else 0., 1 - m(112, 136), m(122, 148)), f, T, TEXTE, n)
 if __name__ == '__main__': P.filme('planche13', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche13', image, TEXTE)

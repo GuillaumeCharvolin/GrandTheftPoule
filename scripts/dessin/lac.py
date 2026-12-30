@@ -41,9 +41,10 @@ def plantes(s):
     d = ecart(lac, 120); k = 8; pt = Image.fromarray(((~s.eau)*255).astype(np.uint8)).resize((s.w//k, s.h//k), Image.BOX).filter(ImageFilter.GaussianBlur(9)).resize((s.w, s.h), Image.BILINEAR); terre = np.asarray(pt)/255.
     non = PL.elargi(s.tab | C.quai, 40)
     for r, x, y in s.semis(42, 9):
+        cour = 43 < C.x0+x/C.e < 57 and 9 < C.y0+y/C.e < 15.6      # le lac de la cathédrale en a un peu plus, même au large (R, 30/12)
         i, j = int(y), int(x)
-        if not (0 <= i < s.h and 0 <= j < s.w) or not lac[i, j] or non[i, j] or not 26 < d[i, j] < 88: continue
-        if terre[i, j] > .34 and PL.bruit(C.X[i:i+1, j:j+1], C.Y[i:i+1, j:j+1], 1.5, 404)[0, 0] > .4: q = nenuphars(r.randint(0, 20)); s.mets(-900, lambda I, q=q, x=round(x), y=round(y): I.alpha_composite(q[0], (x-q[1], y-q[2])) if x >= q[1] and y >= q[2] else None)
+        if not (0 <= i < s.h and 0 <= j < s.w) or not lac[i, j] or non[i, j] or not 26 < d[i, j] < (118 if cour else 88): continue
+        if terre[i, j] > (.12 if cour else .34) and PL.bruit(C.X[i:i+1, j:j+1], C.Y[i:i+1, j:j+1], 1.5, 404)[0, 0] > (.5 if cour else .4): q = nenuphars(r.randint(0, 20)); s.mets(-900, lambda I, q=q, x=round(x), y=round(y): I.alpha_composite(q[0], (x-q[1], y-q[2])) if x >= q[1] and y >= q[2] else None)
 if __name__ == '__main__':
     import sys
     o = Image.new('RGB', (74*7, 150), (36, 110, 146)); [o.paste(nenuphars(g)[0], (g % 7*74, g//7*50), nenuphars(g)[0]) for g in range(21)]; o.resize((o.width*2, o.height*2), 0).save(sys.argv[1])

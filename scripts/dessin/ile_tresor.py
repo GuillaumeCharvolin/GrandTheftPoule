@@ -4,11 +4,10 @@ import sys; sys.dont_write_bytecode = True
 import os, functools; ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI)
 QUAI = [(-506, -236), (470, -236), (540, -172), (540, 16), (432, 110), (-468, 110), (-576, 16), (-576, -172)]
 XP, LP, YP = -262, 86, -505; PONT = [(XP-LP, YP), (XP+LP, YP), (XP+LP, -226), (XP-LP, -226)]      # le pont : son axe, sa demi-largeur, là où il touche l'esplanade du château
-DC, RH, EP = 36, 15, 24; ARM = -472      # la cathédrale est décalée à droite ; la hauteur des rambardes, du quai ; l'armurerie
+DC, RH, EP, PR = 36, 15, 24, 62; ARM = -472      # la cathédrale est décalée à droite ; la hauteur des rambardes, du quai ; l'armurerie
 PILES = [YP+75, YP+181]
 FICHIERS = {k: os.path.join(ICI, '..', '..', 'art', 'kit', f'ile-tresor-{k}.png') for k in ('sol', 'corps')}
-MEUBLES = [('ile_sol', 0, -881), ('ile_corps', 0, -8), *(('brasier', XP+s*(LP+3), y+16) for s in (-1, 1) for y in PILES), ('marches_ile', DC, 156), *(('brasier', x, y) for x, y in ((DC-68, 26), (DC+68, 26), (-486, 50), (452, 50))), ('ourse', DC-298, 84), ('ourse', DC+298, 84),
-           ('barque', -634, 96), ('barque', 612, 150), ('barque', DC+170, 306)]
+MEUBLES = [('ile_sol', 0, -881), ('ile_corps', 0, -8), *(('brasier', XP+s*(LP+3), y+16) for s in (-1, 1) for y in PILES), ('marches_ile', DC, 156), *(('brasier', x, y) for x, y in ((DC-68, 26), (DC+68, 26), (-486, 50), (452, 50))), ('ourse', DC-298, 84), ('ourse', DC+298, 84)]
 def relit(k):
     from PIL import Image
     im = Image.open(FICHIERS[k]); im.load(); x, y = map(int, im.text['pied'].split(',')); return im.convert('RGBA'), x, y
@@ -64,11 +63,13 @@ def sol():
     return I, OX, OY
 def corps():
     """la cathédrale, l'armurerie, et entre elles le mur bas et la porte du pont"""
-    from PIL import Image; import cathedrale as Q; from cathedrale import rend, pave, groupe, ombre_nue, pose_tampon, ronde_, etages, SOMBRE, CREME, RP, CH
+    import numpy as np; from PIL import Image; import place as PC, cathedrale as Q; from cathedrale import rend, pave, groupe, ombre_nue, pose_tampon, ronde_, etages, SOMBRE, CREME, RP, CH
     I = Image.new('RGBA', (W, H))
     def B(L, x, y, peint=()): im, ox, oy = rend(L, 460, 520, peint=list(peint)); I.alpha_composite(ombre_nue(im), (round(OX+x-ox), round(OY+y-oy)))
-    B([pave(-134, 128, -22, 0, 0, 84, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(-134, 128, -22, 3, 0, 12, CREME, 'maconne', h=12, l=25, g=groupe(), dt=1)]+RP.crenele(-134, 128, 0, 84, CREME)+pose_tampon(RP.arche(104, 64, 'ombre', 'haute', 'montagnes', ep=10, k=.5), 0, 0, 0, 5)+pose_tampon(CH.sceau(), 0, 66, 0, 3), XP, -140)
+    B([pave(-134, 128, -PR, 0, 0, 84, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(-134, 128, -PR, 3, 0, 12, CREME, 'maconne', h=12, l=25, g=groupe(), dt=1)]+[pave(-134, 128, -PR, -PR+7, 84, 97, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(-134, 128, -PR-1, -PR+8, 97, 101, CREME, 'maconne', h=4, l=23, g=groupe(), dt=1), pave(-134, 128, -5, 0, 84, 89, CREME, 'maconne', h=5, l=23, g=groupe(), dt=1)]+RP.crenele(-134, 128, 0, 84, CREME)+pose_tampon(RP.arche(104, 64, 'ombre', 'haute', 'montagnes', ep=10, k=.5), 0, 0, 0, 5)+pose_tampon(CH.sceau(), 0, 66, 0, 3), XP, -140)
+    a = np.array(I); m = np.zeros(a.shape[:2], bool); y0, y1 = OY-140-PR+7-84, OY-140-5-90; m[y0:y1, OX+XP-134:OX+XP+128] = 1; t = np.zeros((H, W, 3), np.uint8); k = PC.monts(t, m, OX, OY, 'montagnes', (OX+XP-134, y0-4, OX+XP+128, y1)); k.dalles(); t = k.fin(); a[m, :3] = t[m]; a[y0:y0+4, OX+XP-134:OX+XP+128, :3] = a[y0:y0+4, OX+XP-134:OX+XP+128, :3]*.6; I = Image.fromarray(a)      # le chemin de ronde : on y passe à deux, entre deux rambardes
     c, x, y = Q.dessine(False, ARM-DC, False); I.alpha_composite(c, (OX+DC-x, OY-y))
+    for s, x in ((1, ARM+84), (-1, DC-172)): q = Image.fromarray(Q.arc_cote(s, 50, 16)); I.alpha_composite(q, (OX+x-(0 if s > 0 else 16), OY-140-24-84-50))      # du chemin de ronde, une porte de chaque côté
     for s in (-1, 1): B(ronde_(20, 112, 42), XP+s*76, -134, [etages(20, 112, 0)])
     return I, OX, OY
 if __name__ == '__main__':

@@ -408,7 +408,7 @@ class Coin(Lieu):
         o = []; mares = [PL.echantillon(p, .3) for p in getattr(PL, 'MARES', [])]
         for l, p in [(v[0], v[1]) for v in PL.RIV.values()]+[(.36, p) for p in PL.RUISSEAUX]:
             x, y = p[0]; X, Y = s.P(x, y)
-            if 46 < x < 54 and 10 < y < 11: continue      # celles-là sortent du château des montagnes
+            if 46 < x < 54 and 5.8 < y < 7: continue      # celles-là sortent du château des montagnes
             if not (-200 < X < s.w+200 and -200 < Y < s.h+200) or any(FA.PL._dans((x, y), m+[m[0]]) or min(math.dist((x, y), a) for a in m) < .5 for m in mares) or any(p is not v[1] and min(math.dist((x, y), a) for a in PL.echantillon(PL.lisse(v[1]), .2)) < v[0]*.6 for v in PL.RIV.values()): continue
             w = l*U; o += [(X-w*.42, Y+w*.02+8, int(w*.8)//10*10+10), (X+w*.44, Y+w*.06+8, int(w*.7)//10*10+10), (X+w*.02, Y-w*.1+4, int(w*1.05)//10*10+10)]
         return o

@@ -288,3 +288,4 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Aucun interstice entre deux murs qui se touchent** (R, 30/12) : le combler avec le même mur.
 - **Une porte de flanc = son contour et une marche devant**, rien de plus (R, 30/12) : ni loge, ni toit ajouté.
 - **Ne refaire que ce qui est critiqué** (R, 30/12) : l'escalier était bon, seule sa place et sa taille ne l'étaient pas ; je l'avais redessiné.
+- **Une frise commence et finit sur un motif entier** (R, 30/12) : compter les pics qui tiennent dans le côté, puis les centrer.

@@ -53,13 +53,30 @@ def chambre(x0=166, x1=424, y0=-206):
 def arc_cote(s):
     """une porte qui donne sur le côté : l'encadrement de la muraille (`fort.cadre_`), posé contre la tour (R, 30/12 : « regarde comment elles sont faites sur les murailles, c'est beaucoup plus simple ») ; s : 1 s'il est à droite de la tour"""
     import fort; return np.array(fort.cadre_(s > 0, tuple(tuple(int(v) for v in k) for k in fort.style('montagnes')['bord'])).convert('RGBA'))
-def entree_poule(x):
-    """dans le flanc de la cathédrale, sur le jardin : devant, la porte des gens (son contour et une marche) ; plus loin, au-dessus, la chatière de la poule et son petit escalier de bois (R, 30/12)."""
-    z = ZC+3; q = arc_cote(1); q2 = np.vstack([q[:14], q[-9:]]); w = q.shape[1]; v, v2, n, h, p, e = -35, -80, 5, 5, 6, 4
-    L = [pave(x+2, x+w+7, v-8, v+6, z, z+5, MR.CHENE, 'uni', g=groupe(), dt=1)]+pose_tampon(q, x+2+w/2, z+5, v, 0)
-    L += pose_tampon(q2, x+2+w/2, z+n*h-3, v2, 0); xr = x+4
-    for i in range(n): a = xr+4+(n-1-i)*p; t = z+(i+1)*h-2; L += [pave(a if i < n-1 else xr, a+p+1, v2-e, v2+e, t-2, t, MR.CHENE, 'uni', g=groupe(), dt=1)]      # les marches
-    return L+[taille([(h/p, 0, 1, z+n*h-4+h/p*(xr+4)), (-h/p, 0, -1, -z-n*h+9-h/p*(xr+4)), (0, 1, 0, v2+e-1), (0, -1, 0, -v2-e+3), (-1, 0, 0, -xr), (0, 0, -1, -z)], MR.FONCE, 'uni', groupe(), dt=1)]      # le limon, par devant
+ENTREE = os.environ.get('ENTREE', 'C')
+def planche_poule(w, l):
+    """l'échelle à poules, vue de face : une planche de chêne et ses tasseaux"""
+    a = np.zeros((l, w, 4), np.uint8); a[..., 3] = 255; F, M, C, K = (92, 58, 34), (150, 98, 52), (196, 142, 84), (52, 30, 20); a[..., :3] = M; a[:, :w//2, :3] = C; a[:, w//2, :3] = F
+    for y in range(3, l-2, 6): a[y:y+2, :, :3] = (228, 180, 116); a[y+2, :, :3] = K
+    a[:, [0, w-1], :3] = 0; a[[0, l-1], :, :3] = 0; return a
+def entree_poule(x, V=None):
+    """trois façons d'entrer, à juger (R, 30/12) : A tout en pierre, l'escalier longe le mur et se voit de face ; B une dalle à ras de l'herbe et une échelle à poules ; C un petit porche dont la porte nous regarde"""
+    V = V or ENTREE; z = ZC+3; q = arc_cote(1); w = q.shape[1]; q1 = np.vstack([q[:18], q[-18:]]); q2 = np.vstack([q[:14], q[-9:]]); st = lambda a, b, c, d, e, f, dt=1: pave(a, b, c, d, e, f, CREME, 'maconne', h=5, l=11, g=groupe(), dt=dt)
+    if V == 'A':
+        v = -27; L = [st(x+1, x+w+6, v-7, v+6, z, z+4)]+pose_tampon(q1, x+2+w/2, z+4, v, 0); n, h, p = 4, 4, 4; y = -69
+        for i in range(n): L += [st(x+1, x+15, -90, y-i*p, z+i*h, z+i*h+h)]
+        return L+pose_tampon(q2, x+2+w/2, z+n*h, -86, 0)
+    if V == 'B':
+        v = -27; k = 14; L = [st(x+1, x+w+6, v-7, v+6, z, z+2)]+pose_tampon(q1, x+2+w/2, z+2, v, 0)
+        L += [pave(x+1, x+15, -88, -78, z+k-3, z+k, MR.CHENE, 'uni', g=groupe(), dt=1), pave(x+11, x+14, -81, -78, z, z+k-3, MR.FONCE, 'uni', g=groupe(), dt=1)]+pose_tampon(q2, x+2+w/2, z+k, -84, 0)
+        return L+pose_tampon(planche_poule(10, k+11), x+9, z, -67, 0)
+    a, b, y0, y1, h = x, x+50, -76, -62, 41; t = .4; tu = (TUILE[0], TUILE[0], *TUILE[1:-1]); ar = RP.arche(18, 30, 'ombre', None, 'montagnes', ep=5, k=1); d = ar[..., :3].max(-1) < 60; d[:, :6] = d[:, -6:] = False; d[:4] = False; Y, X = np.mgrid[:ar.shape[0], :ar.shape[1]]; ar[d, :3] = np.array([(150, 98, 52), (126, 80, 44), (92, 58, 34)])[np.where((X-6) % 4 == 3, 2, (X-6)//4 % 2)][d]
+    for yy in (15, 28): k = d & (Y >= yy) & (Y < yy+3); ar[k, :3] = (72, 86, 106); ar[k & (Y == yy), :3] = (112, 128, 152)      # deux pentures
+    ar[21:24, 19:21, :3] = (255, 216, 80)
+    L = [pave(a, b, y0, y1, z, z+h, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(a, b, y1-3, y1+2, z, z+6, CREME, 'maconne', h=6, l=17, g=groupe(), dt=1)]
+    L += [taille([(0, t, 1, z+h+t*(y1+4)+2), (0, -t, -1, -z-h-t*(y1+4)+3), (1, 0, 0, b+4), (-1, 0, 0, -x), (0, 1, 0, y1+4), (0, -1, 0, -y0)], tu, 'ecaille', groupe(), dt=1)]
+    L += pose_tampon(ar, a+17, z+3, y1, 3)+pose_tampon(RP.arche(8, 11, 'ombre', None, 'montagnes', ep=3, k=1), a+40, z+9, y1, 3)
+    return L+[st(a+4, a+30, y1, y1+9, z, z+3)]+[st(a+34, a+46, y1, y1+3+(2-i)*4, z+i*3, z+i*3+3) for i in range(3)]
 def ile():      # son quai de pierre : dessiné à partir de l'eau, il est posé ZI plus bas
     return [pave(-440, 486, -226, 34, 0, ZI, CREME, 'maconne', h=8, l=27, g=groupe(), dt=1), pave(-444, 490, 28, 38, ZI-6, ZI, CREME, 'maconne', h=6, l=27, g=groupe(), dt=1)]
 W, H = 1240, 860; OX, OY = 620, 740

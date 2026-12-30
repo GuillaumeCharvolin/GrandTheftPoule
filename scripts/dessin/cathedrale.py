@@ -53,7 +53,7 @@ def chambre(x0=166, x1=424, y0=-206):
 def arc_cote(s):
     """une porte qui donne sur le côté : l'encadrement de la muraille (`fort.cadre_`), posé contre la tour (R, 30/12 : « regarde comment elles sont faites sur les murailles, c'est beaucoup plus simple ») ; s : 1 s'il est à droite de la tour"""
     import fort; return np.array(fort.cadre_(s > 0, tuple(tuple(int(v) for v in k) for k in fort.style('montagnes')['bord'])).convert('RGBA'))
-ENTREE = os.environ.get('ENTREE', 'C')
+ENTREE = os.environ.get('ENTREE', '4')
 def planche_poule(w, l):
     """l'échelle à poules, vue de face : une planche de chêne et ses tasseaux"""
     a = np.zeros((l, w, 4), np.uint8); a[..., 3] = 255; F, M, C, K = (92, 58, 34), (150, 98, 52), (196, 142, 84), (52, 30, 20); a[..., :3] = M; a[:, :w//2, :3] = C; a[:, w//2, :3] = F
@@ -61,7 +61,9 @@ def planche_poule(w, l):
     a[:, [0, w-1], :3] = 0; a[[0, l-1], :, :3] = 0; return a
 def entree_poule(x, V=None):
     """trois façons d'entrer, à juger (R, 30/12) : A tout en pierre, l'escalier longe le mur et se voit de face ; B une dalle à ras de l'herbe et une échelle à poules ; C un petit porche dont la porte nous regarde"""
-    V = V or ENTREE; z = ZC+3; q = arc_cote(1); w = q.shape[1]; q1 = np.vstack([q[:18], q[-18:]]); q2 = np.vstack([q[:14], q[-9:]]); st = lambda a, b, c, d, e, f, dt=1: pave(a, b, c, d, e, f, CREME, 'maconne', h=5, l=11, g=groupe(), dt=dt)
+    V = V or ENTREE
+    if V in '123456': import porte_cote as PO_; return PO_.config(int(V), x, ZC+3)
+    z = ZC+3; q = arc_cote(1); w = q.shape[1]; q1 = np.vstack([q[:18], q[-18:]]); q2 = np.vstack([q[:14], q[-9:]]); st = lambda a, b, c, d, e, f, dt=1: pave(a, b, c, d, e, f, CREME, 'maconne', h=5, l=11, g=groupe(), dt=dt)
     if V == 'A':
         v = -27; L = [st(x+1, x+w+6, v-7, v+6, z, z+4)]+pose_tampon(q1, x+2+w/2, z+4, v, 0); n, h, p = 4, 4, 4; y = -69
         for i in range(n): L += [st(x+1, x+15, -90, y-i*p, z+i*h, z+i*h+h)]

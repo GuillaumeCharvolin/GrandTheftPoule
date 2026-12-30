@@ -41,7 +41,7 @@ def sol():
     # les dalles et les losanges
     im = np.zeros((H, W, 3), np.uint8); m = PC.monts(im, tout, OX, OY, 'montagnes', (OX+XP-LP, OY+YP, OX+540, OY+110)); m.dalles(); im = m.fin(); A[tout, :3] = im[tout]; A[tout, 3] = 255
     # le bas de l'esplanade, ses deux bras, et l'allée qui passe la porte et finit dans la cour (`esplanade.py`)
-    q, Me = ES_.sol(X, Y); A[Me, :3] = q[Me]; A[Me, 3] = 255; a, b = OY+ES_.CY+48, OX+XP-51; suite = slice(a, a+6*89), slice(b, b+102); z = Y[suite] >= -226; A[suite][z, :3] = q[suite][z]
+    q, Me = ES_.sol(X, Y); A[Me, :3] = q[Me]; A[Me, 3] = 255; a, b = OY+ES_.CY+49, OX+XP-51; suite = slice(a, a+6*89), slice(b, b+102); z = Y[suite] >= -226; A[suite][z, :3] = q[suite][z]
     # le bord du quai : clair, bleu, une frise de sommets devant et dans les angles coupés
     E = ecart(T, 40); z = T & ~(P | np.roll(P, 30, 0)); d = [(0, 1, (0, 0, 0)), (1, 9, (188, 200, 214)), (9, 10, (20, 24, 44)), (10, 24, (52, 70, 122)), (24, 25, (20, 24, 44)), (25, 29, (188, 200, 214)), (29, 30, (90, 100, 118))]
     for a, b, c in d: A[z & (E > a) & (E <= b), :3] = c
@@ -59,15 +59,8 @@ def sol():
     lip = np.zeros_like(T)
     for k_ in range(1, 6): lip |= np.roll(Me, k_, 0)
     lip &= ~Me & (Y > ES_.BAS-1) & (Y < ES_.BAS+ES_.BIAIS+6) & (A[..., 3] < 255) & (X > ES_.G_) & (X < ES_.D_); A[lip] = (74, 72, 84, 255); A[lip & (np.mod(X+3, 21) < 1)] = (40, 38, 50, 255)
-    plein = A[..., 3] == 255; ct = ~plein & (np.roll(plein, 1, 0) | np.roll(plein, 1, 1) | np.roll(plein, -1, 1)) & (Y > -545); A[ct] = (0, 0, 0, 255); ec = ~plein & ~ct & np.roll(ct, 1, 0); A[ec & (np.mod(X//9, 5) != 2)] = (120, 196, 214, 255)      # l'eau s'éclaire au ras de la pierre
-    I = Image.fromarray(A); r = np.array(I)      # à droite, c'est déjà l'esplanade
-    haies = [(OX+ES_.L, -467, -226-RH, -1), (OX+ES_.G_-15, -467, -226-RH, 1), (OX+ES_.D_, -470, ES_.FOND-RH, -1), (OX+ES_.R-15, -500, ES_.FOND-RH, 1)]      # les rambardes : le pont, et le belvédère
-    for a, ya, yb, s in haies:
-        y0, y1 = OY+ya, OY+yb; q = r[y0:y1, a:a+15]; q[..., 3] = 255; q[..., :3] = (206, 216, 228); q[:, [0, 14], :3] = 0; w = slice(2, 4) if s > 0 else slice(11, 13); q[:, w, :3] = (150, 162, 180); q[:, 1 if s < 0 else 13, :3] = (232, 238, 246); q[::23, 1:14, :3] = (120, 132, 150)
-    AX_ = ES_.AXES[1]; I = Image.fromarray(r); D = rend([pave(-7, 7, -9, 0, 0, RH+7, CREME, 'uni', g=groupe(), dt=1), pave(-8, 8, -10, 1, RH+7, RH+11, CREME, 'uni', g=groupe(), dt=1)], 60, 80)
-    m_ = rend([pave(-80, 80, -9, 0, 0, RH, CREME, 'maconne', h=8, l=19, g=groupe(), dt=1), pave(-80, 80, -10, 1, RH, RH+4, CREME, 'maconne', h=4, l=27, g=groupe(), dt=1)], 240, 80); I.alpha_composite(m_[0], (round(OX+AX_-m_[1]), OY+ES_.FOND-m_[2]))
-    for a, ya, yb, s in haies:
-        n = max(1, round((yb+RH-3-(ya+8))/46)); [I.alpha_composite(D[0], (round(a+7.5-D[1]), round(OY+ya+8+(yb+RH-ya-8)*q/n-D[2]))) for q in range(n+1)]
+    plein = A[..., 3] == 255; ct = ~plein & (np.roll(plein, 1, 0) | np.roll(plein, 1, 1) | np.roll(plein, -1, 1)) & (Y > -545); A[ct] = (0, 0, 0, 255); ec = ~plein & ~ct & np.roll(ct, 1, 0) & ((Y > -467) | (X < ES_.G_) | (X > ES_.D_)); A[ec & (np.mod(X//9, 5) != 2)] = (120, 196, 214, 255)      # l'eau s'éclaire au ras de la pierre
+    I = Image.fromarray(A)      # à droite, c'est déjà l'esplanade
     return I, OX, OY
 def corps():
     """la cathédrale, l'armurerie, et entre elles le mur bas et la porte du pont"""

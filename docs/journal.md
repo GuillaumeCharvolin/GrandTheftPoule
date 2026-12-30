@@ -1005,3 +1005,7 @@
     - « refais vraiment en profondeur la transition, quitte à revoir un peu la place » → **l'esplanade du trône est en U** (`scripts/dessin/esplanade.py`) : à l'ouest elle descend sur le pont du trésor, à l'est elle avance en belvédère au-dessus du lac (l'idée est de Claude, pas encore jugée) ; une étoile là où l'allée tourne ; la bordure fait tout le tour, les angles rentrants coupés.
     - « dans l'interstice, on voit la jonction, mets du mur bleu » → du mur plein entre chaque tour et son bâtiment.
     - « l'escalier plus petit, pour une poule, la porte au-dessus » → une loge étroite, la porte en hauteur, un petit escalier de bois qui y monte.
+  - **Revue 44 (R, 30/12)** : la place, « c'est bien mieux ». Restait, et ce qui est fait (revue 45, à juger) :
+    - deux petits défauts de pixels dans le pavage → corrigés (les joints, les angles de la bordure).
+    - « enlève les rambardes sur le pont et de l'autre côté » → **plus de rambardes sur le pont du trésor ni sur le belvédère** (remplace « des rambardes au pont, oui »).
+    - la poule : « mets le contour de la porte, une marche pour montrer qu'elle est là, et au-dessus, plus loin, le petit escalier » → la porte des gens et sa marche, puis la petite porte de la poule et son escalier. « L'escalier était bien, mais un tout petit peu trop grand » → le même, plus petit.

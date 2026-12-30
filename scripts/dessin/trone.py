@@ -59,7 +59,7 @@ def porte(w=112, h=206, D=70):
     L += pose_tampon(RP.arche(120, 146, 'vantaux', 'haute', 'montagnes', ep=12, k=.8), 0, 0, 0, 4)
     for x, z, q in ((-42, 182, verriere(17, 40, 5)), (0, 182, verriere(21, 54, 5)), (42, 182, verriere(17, 40, 5))): L += pose_tampon(q, x, z, 0)
     return L+pose_tampon(CH.sceau(), 0, 252, 0, 5)
-def tours_porte(r=30, h=262): return [q for s in (-1, 1) for q in CH.ronde(s*146, -14, r, h, 62, mat=False)]
+def tours_porte(r=30, h=274): return [q for s in (-1, 1) for q in CH.ronde(s*146, -2, r, h, 62, mat=False)]
 BALUSTRE = '#hhmd#', '.#md#.', '#hmmd#', '#hmmd#', '#hmmd#', '#hmmd#', '.#md#.', '.#md#.', '#hhmd#', '#mmdd#', '######'
 def balcon_(l=160, h=44):
     """le balcon du roi, dessiné à la main (R, 30/12 : « pas joli en terme de texture ») : une main courante de pierre taillée, des balustres tournés sur l'ombre du mur, deux dés d'angle, une dalle en blocs, un seul filet doré, quatre consoles"""
@@ -145,7 +145,7 @@ PLACES = ((0, 72, -250, -330), (188, 34, -262, -500), (118, 50, -292, -350), (-2
 def devant_(x):      # le bord avant de la montagne : devant, la falaise est posée roche par roche
     x = abs(x); return -90 if x < 392 else -262 if x < 560 else -30
 ROCS = [      # (x, y, large, haut, graine) : quelques blocs au pied, là où deux murs se rejoignent ; jamais devant une fenêtre, une porte ou l'eau (R, 30/12 : « moins de roche »)
-    (-386, 0, 62, 130, 1), (386, 0, 62, 116, 4), (-366, 8, 40, 44, 3), (302, 6, 34, 30, 2), (-292, 4, 38, 40, 5), (364, 8, 36, 36, 0), (-582, -4, 64, 150, 2), (582, -4, 64, 140, 3), (182, 4, 26, 26, 1),
+    (-386, 0, 62, 130, 1), (386, 0, 62, 116, 4), (-366, 8, 40, 44, 3), (314, 8, 32, 30, 2), (-292, 4, 38, 40, 5), (364, 8, 36, 36, 0), (-582, -4, 64, 150, 2), (582, -4, 64, 140, 3), (182, 4, 26, 26, 1),
     (-76, -240, 60, 90, 0), (230, -254, 50, 100, 1)]
 def chateau(nu=False):
     I = Image.new('RGBA', (W, H)); C = []; met = lambda y, im, x, yy: C.append((y, len(C), im, x, yy)); q_ = random.Random(11); arbres = []
@@ -177,7 +177,7 @@ def chateau(nu=False):
     b(rend(ronde_(34, 330, 72), 200, 560, peint=[etages(34, 330)]), 333, -26)
     for s in (-1, 1): b(rend(eaux(), 320, 260), s*480, -240); q = chute(144, 236); met(-200, q, OX+s*480-20-72, OY-240-4)
     for x, y, l, h, g in ROCS: r(x, y, l, h, g)
-    b(rend([pave(-184, 184, -10, 34, 0, 1, CREME, 'maconne', g=groupe(), dt=0), pave(-140, 140, -10, 0, 0, 170, SOMBRE, 'maconne', g=groupe(), dt=1, h=7, l=19)], 420, 460), 0, -30); b(rend(porte(), 420, 460, peint=[lambda im, ox, oy: im.alpha_composite(Image.fromarray(balcon_()), (ox-80, oy-190))]), 0, 0); b(rend(tours_porte(), 420, 460, peint=[lambda im, ox, oy: [etages(30, 262)(im, ox, oy, x, -14) for x in (-146, 146)]]), 0, 0)
+    b(rend([pave(-184, 184, -10, 34, 0, 1, CREME, 'maconne', g=groupe(), dt=0), pave(-140, 140, -10, 0, 0, 170, SOMBRE, 'maconne', g=groupe(), dt=1, h=7, l=19)], 420, 460), 0, -30); b(rend(porte(), 420, 460, peint=[lambda im, ox, oy: im.alpha_composite(Image.fromarray(balcon_()), (ox-80, oy-190))]), 0, 0); b(rend(tours_porte(), 420, 460, peint=[lambda im, ox, oy: [etages(30, 274)(im, ox, oy, x, -2) for x in (-146, 146)]]), 0, 0)
     for s_, h_ in ((-1, 214), (1, 240)): b(rend(logis_eau(h=h_), 240, 400, peint=[lambda im, ox, oy, g=s_+2: eau_logis(im, ox, oy, g=g)]), s_*238, -2)
     p = lambda q, x, z, y: met(y, (q := perce(q)), OX+x-q.width//2, OY-z-q.height+2)
     p(bouche(32, 32), -238, 338, -201); p(bouche(32, 32), 238, 364, -201)

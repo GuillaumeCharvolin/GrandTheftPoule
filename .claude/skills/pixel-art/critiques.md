@@ -274,3 +274,4 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Une balustrade se détache de son fond** (R, 30/12, le balcon « pas joli en terme de texture ») : pierre taillée claire, balustres tournés sur la brique à l'ombre, un seul filet doré (`trone.balcon_`). Gris sur gris, elle se perd.
 - **Une fenêtre sur le flanc d'une tour se dessine étroite**, puis s'incline (`trone.sur_flanc`) : lui ôter des colonnes casse sa pointe. **Pas de neige en dents de scie** sur un toit pointu.
 - **Un escalier a la largeur du sol où il mène** (R, 30/12).
+- **Une tour qui flanque un mur a son pied devant lui** (R, 30/12 : « faut allonger un peu la tour, problème de layer ») : sinon la plinthe et les pierres d'angle du voisin la coupent.

@@ -234,27 +234,29 @@
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
 | 1 | le trésor, palier 3 | validé | `tresor.tresor3()[0]` |
-| 2 | le dortoir, palier 3 | validé | `dortoir3.dortoir3()[0]` |
-| 3 | la grande fenêtre de taverne | validé | `dortoir3.grande_fenetre()` |
-| 4 | le cachot, palier 3 | validé | `cachot3.cachot3()[0]` |
-| 5 | la grille d'une cellule | validé | `Image.fromarray(cachot3.porte_cellule())` |
-| 6 | le portail : arc, herse, vantaux | validé | `Image.fromarray(rempart.arche(84, 90))` |
-| 7 | la grille des coffres | validé | `Image.fromarray(rempart.arche(84, 74, 'coffres', 'basse', rails=(77, 37, 7)))` |
-| 8 | le guichet | validé | `Image.fromarray(rempart.arche(88, 97, 'paie', None, k=.42))` |
-| 9 | la petite fenêtre des tours | validé | `Image.fromarray(rempart.fente())` |
-| 10 | le petit drapeau des plaines | validé | `barques.pavillon('plaines')` |
-| 11 | le château, palier 3 | validé | `chateau.chateau()[0]` |
-| 12 | le bac de fleurs du roi | validé | `cour_du_roi.PIECES['parterre']()[0]` |
-| 13 | l'arbre en bac du roi | validé | `cour_du_roi.PIECES['arbre_roi']()[0]` |
-| 14 | le renard couronné | validé | `cour_du_roi.PIECES['bronze']()[0]` |
-| 15 | le puits du roi | validé | `cour_du_roi.PIECES['puits_roi']()[0]` |
-| 16 | le drapeau du jardin | validé | `cour_du_roi.PIECES['mat_roi']()[0]` |
-| 17 | le banc de pierre | validé | `cour_du_roi.PIECES['banc']()[0]` |
-| 18 | la tribune du roi | vu, pas validé | `terrain.PIECES['tribune']()[0]` |
-| 19 | l'abri des armes | vu, pas validé | `terrain.PIECES['armes']()[0]` |
-| 20 | l'homme de paille | vu, pas validé | `terrain.PIECES['homme']()[0]` |
-| 21 | la cible | vu, pas validé | `terrain.PIECES['cible1']()[0]` |
-| 22 | le mur des cibles | vu, pas validé | `terrain.PIECES['butte']()[0]` |
+| 2 | le trésor, palier 1 | vu, pas validé | `tresor.tresor1()[0]` |
+| 3 | le trésor, palier 2 | vu, pas validé | `tresor.tresor2()[0]` |
+| 4 | le dortoir, palier 3 | validé | `dortoir3.dortoir3()[0]` |
+| 5 | la grande fenêtre de taverne | validé | `dortoir3.grande_fenetre()` |
+| 6 | le cachot, palier 3 | validé | `cachot3.cachot3()[0]` |
+| 7 | la grille d'une cellule | validé | `Image.fromarray(cachot3.porte_cellule())` |
+| 8 | le portail : arc, herse, vantaux | validé | `Image.fromarray(rempart.arche(84, 90))` |
+| 9 | la grille des coffres | validé | `Image.fromarray(rempart.arche(84, 74, 'coffres', 'basse', rails=(77, 37, 7)))` |
+| 10 | le guichet | validé | `Image.fromarray(rempart.arche(88, 97, 'paie', None, k=.42))` |
+| 11 | la petite fenêtre des tours | validé | `Image.fromarray(rempart.fente())` |
+| 12 | le petit drapeau des plaines | validé | `barques.pavillon('plaines')` |
+| 13 | le château, palier 3 | validé | `chateau.chateau()[0]` |
+| 14 | le bac de fleurs du roi | validé | `cour_du_roi.PIECES['parterre']()[0]` |
+| 15 | l'arbre en bac du roi | validé | `cour_du_roi.PIECES['arbre_roi']()[0]` |
+| 16 | le renard couronné | validé | `cour_du_roi.PIECES['bronze']()[0]` |
+| 17 | le puits du roi | validé | `cour_du_roi.PIECES['puits_roi']()[0]` |
+| 18 | le drapeau du jardin | validé | `cour_du_roi.PIECES['mat_roi']()[0]` |
+| 19 | le banc de pierre | validé | `cour_du_roi.PIECES['banc']()[0]` |
+| 20 | la tribune du roi | validé | `terrain.PIECES['tribune']()[0]` |
+| 21 | l'abri des armes | validé | `terrain.PIECES['armes']()[0]` |
+| 22 | l'homme de paille | validé | `terrain.PIECES['homme']()[0]` |
+| 23 | la cible | validé | `terrain.PIECES['cible1']()[0]` |
+| 24 | le mur des cibles | validé | `terrain.PIECES['butte']()[0]` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`

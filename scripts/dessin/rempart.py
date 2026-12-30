@@ -70,10 +70,10 @@ def planches(w, h, lame=8, g=3):
         t = r.choice((1, 1, .93, 1.08)); a[:, x:x+lame] = B*t; a[:, x+lame-1:x+lame] = J
         for _ in range(h//22): y, n, u = r.randint(0, h-8), r.randint(4, 13), r.randint(1, lame-3); a[y:y+n, x+u:x+u+1] = B*r.choice((.74, .74, 1.3))
     return a
-def salle_des_coffres(W, H, ay, arc, Y, X):
+def salle_des_coffres(W, H, ay, arc, Y, X, mur=None):
     """derrière la grille du trésor : ses coffres (`meubles.coffre`), un rang au sol, un sur une planche, dans la lumière d'une lampe"""
     import meubles as ME
-    f = nappe('plaines')[:H, 300:300+W].astype(float)*(.62, .5, .42); R = np.hypot((X-W/2)/(W*.5), (Y-H*.5)/(H*.6)); f *= np.where(R < .45, 1.5, np.where(R < .75, 1.2, .9))[..., None]; f[H-9:] = np.array((122, 100, 66))*np.where(X[H-9:] % 21 == 0, .7, 1)[..., None]; f[H-9] = (60, 44, 26)
+    f = (nappe('plaines')[:H, 300:300+W].astype(float) if mur is None else mur)*(.62, .5, .42); R = np.hypot((X-W/2)/(W*.5), (Y-H*.5)/(H*.6)); f *= np.where(R < .45, 1.5, np.where(R < .75, 1.2, .9))[..., None]; f[H-9:] = np.array((122, 100, 66))*np.where(X[H-9:] % 21 == 0, .7, 1)[..., None]; f[H-9] = (60, 44, 26)
     i, ox, oy = FA.rends(ME.coffre(0, 0), 60, 60, bas=20); c = np.array(i); c[c[..., 3] < 255] = 0; c[..., :3] = (c[..., :3]*(.86, .82, .82)).astype(np.uint8); c = c[c[..., 3].any(1)][:, c[..., 3].any(0)]; h, w = c.shape[:2]; o = Image.fromarray(np.dstack([np.clip(f, 0, 255), np.full((H, W), 255)]).astype(np.uint8)); y1 = H-3
     def rang(y, xs): [o.alpha_composite(Image.fromarray(c), (round(W/2+x-w/2), y-h)) for x in xs if y-h >= 0 or True]
     p = y1-h-3; a = np.array(o); a[p:p+5] = (0, 0, 0, 255); a[p+1:p+4, :, :3] = (124, 82, 44); a[p+1, :, :3] = (166, 118, 68); a[p+5:p+9, :, :3] = (a[p+5:p+9, :, :3]*.6).astype(np.uint8); o = Image.fromarray(a); rang(p+1, (-21, 21)); rang(y1, (-21, 21)); return np.array(o)[..., :3].astype(float)

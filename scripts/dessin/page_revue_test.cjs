@@ -12,7 +12,7 @@ await p.goto('http://localhost:8123/');await p.waitForTimeout(700);return p};
 let p=await page({width:1280,height:800},true);await p.screenshot({path:S+'r1.png'});
 await p.click('#img',{position:{x:300,y:200}});await p.keyboard.type('trop gris ici');await p.click('#z1');await p.waitForTimeout(200);await p.screenshot({path:S+'r2.png'});
 await p.click('#apres');await p.waitForTimeout(300);await p.click('#oui');await p.waitForTimeout(300);console.log('après ça va :',await p.textContent('#titre'));
-await p.fill('#libre','remarque puis ça va quand même');await p.click('#oui');await p.waitForTimeout(900);
+await p.click('nav button:first-child');await p.waitForTimeout(200);await p.fill('#libre','remarque puis ça va quand même');await p.click('#oui');await p.waitForTimeout(900);
 await p.click('nav button:last-child');await p.fill('#tout','bon travail');await p.click('#fini');await p.waitForTimeout(900);await p.screenshot({path:S+'r3.png',fullPage:true});
 console.log(await p.inputValue('#texte'));console.log('base',JSON.stringify(base));console.log('état :',await p.textContent('#etat'));
 p=await page({width:1280,height:800},true);console.log('autre navigateur, reprend à :',await p.textContent('#titre'),'|',await p.textContent('#etat'));

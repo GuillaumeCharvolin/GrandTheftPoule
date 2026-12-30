@@ -16,6 +16,21 @@ def profil(s):
     """la demi-largeur, à s pixels de la proue"""
     if s < 62: return max(1, round(HW*(1-(1-s/62)**2.3)))
     return HW if s < 84 else round(HW-6*((s-84)/(L-85))**1.5)
+def hisse(px, y0, pays):
+    """le pavillon d'un royaume : son mât de bois, sa bête, jamais un aplat ; y0 : le pied du mât, px(x, y, couleur) le peint"""
+    T, C = PAYS[pays]['tissu'], PAYS[pays]['accent']; [px(x, y, N_ if x in (-1, 2) else CHENE[4] if x == 1 else CHENE[2]) for y in range(y0-32, y0+1) for x in range(-1, 3)]; [px(x, y0-33, N_) for x in range(0, 2)]; B = BETES[pays]; l, h = 21, 16
+    for i in range(l+2):
+        o = 0 if i < 7 else -1 if i < 15 else 0
+        for k in range(h):
+            x, y = -2-i, y0-31+k+o; e = min(k, h-1-k); v = N_ if e == 0 or i == l+1 else C[3 if i < 5 else 2 if i < 15 else 1] if e == 1 or i == l else T[3] if i < 5 else T[2] if i < 15 else T[1]; a, b = k-3, 16-i
+            if 0 <= a < len(B) and 0 <= b < len(B[0]) and B[a][b] != '.': v = C[4 if i < 8 else 3 if i < 15 else 2] if B[a][b] == 'X' else T[0]
+            px(x, y, v)
+@functools.lru_cache(None)
+def pavillon(pays):
+    """le même, seul, pour le planter sur un toit ; le pied de son mât : (25, 33) dans l'image"""
+    A = np.zeros((34, 29, 4), np.uint8)
+    def px(x, y, c): A[y, 25+x] = (*c[:3], 255)
+    hisse(px, 33, pays); return Image.fromarray(A)
 @functools.lru_cache(None)
 def barque(sens='s', var=0, pays=None):
     """l'image, où est son milieu dedans, et où s'attache l'amarre (par rapport à ce milieu)"""
@@ -86,14 +101,7 @@ def barque(sens='s', var=0, pays=None):
             for x, y in ((-7, 0), (8, 2)):
                 for (i, j), c in ME.SAC.items(): b[d+63+y+j, CX+x+i] = (*c[:3], 255)
         charge(lambda b: MC.caisse_(b, CX-12, d+45, 23, 11, 11, DE.poissons, graine=3)); charge(sacs); charge(lambda b: MC.caisse_(b, CX-10, d+86, 23, 11, 11, DE.laine, graine=5))
-    if pays:      # le pavillon, à l'arrière : sa bête, jamais un aplat
-        T, C = PAYS[pays]['tissu'], PAYS[pays]['accent']; j = jj(L-4); y0 = j-z[j]; [px(x, y, N_ if x in (-1, 2) else CHENE[4] if x == 1 else CHENE[2]) for y in range(y0-32, y0+1) for x in range(-1, 3)]; [px(x, y0-33, N_) for x in range(0, 2)]; B = BETES[pays]; l, h = 21, 16
-        for i in range(l+2):
-            o = 0 if i < 7 else -1 if i < 15 else 0
-            for k in range(h):
-                x, y = -2-i, y0-31+k+o; e = min(k, h-1-k); v = N_ if e == 0 or i == l+1 else C[3 if i < 5 else 2 if i < 15 else 1] if e == 1 or i == l else T[3] if i < 5 else T[2] if i < 15 else T[1]; a, b = k-3, 16-i
-                if 0 <= a < len(B) and 0 <= b < len(B[0]) and B[a][b] != '.': v = C[4 if i < 8 else 3 if i < 15 else 2] if B[a][b] == 'X' else T[0]
-                px(x, y, v)
+    if pays: j = jj(L-4); hisse(px, j-z[j], pays)      # le pavillon, à l'arrière
     return Image.fromarray(A), CX, HAUT+L//2, (attache[0], attache[1]-L//2)
 if __name__ == '__main__':
     Q = [(s, v, p) for p in (None, 'port') for s in 'ns' for v in range(4)]; k = 4; I = Image.new('RGBA', (len(Q)*66, 190), (35, 110, 140, 255)); [I.alpha_composite(barque(*q)[0], (i*66-6, 4)) for i, q in enumerate(Q)]; I.resize((I.width*k//2, I.height*k//2), 0).convert('RGB').save(sys.argv[1])

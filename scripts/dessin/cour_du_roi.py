@@ -1,4 +1,4 @@
-"""La place forte des plaines, autour du château (`chateau.py`) : le terrain d'exercice, le jardin de buis, le potager (le trésor, le cachot, le dortoir ont leur script), et les trois sols dessinés (la cour d'honneur, la cour du roi et son renard de mosaïque, le sable d'exercice).
+"""La place forte des plaines, autour du château (`chateau.py`) : les jardins (le trésor, le cachot, le dortoir, la lice ont leur script), et les trois sols dessinés (la cour d'honneur, la cour du roi et son renard de mosaïque, le sable d'exercice).
 R : « Faut faire une vraie cours du Roi », « avec des postes de garde en hauteux et un escalier pour monter ». Chaque pièce rend (image, x du milieu, y du pied) ; `plan.COEURS` dit où elle est. python3 cour_du_roi.py <png> [pièce …]"""
 import sys; sys.dont_write_bytecode = True
 import functools, math, os, random
@@ -10,46 +10,6 @@ from facades import pave, tour, taille, buche, rondin, groupe, murs, usage, toit
 from dehors import vide, rgb, autour, mets, grille, rect, ell, colle, lettres, sol, fini, gam
 from chateau import CREME, SOMBRE, TUILE, mur, chaine, bandeau, pose_tampon, verriere, petite, souche, vert, lucarne, ronde, colombage, baie
 N = (0, 0, 0, 255); BUIS = gam('0c2c14 154a20 226e2e 3c9640 6cc458'); PAILLE = gam('6a4414 9c6c20 cc9634 ecc458 fce890'); ROUGE = PAYS['montagnes']['tissu']
-# ─── le terrain d'exercice ───
-def paille_(a, m, g=1):
-    """de la paille serrée : des brins couchés, le jour à droite"""
-    Y, X = grille(a); xs = np.nonzero(m.any(0))[0]; c, l = (xs[0]+xs[-1])/2, (xs[-1]-xs[0])/2; k = np.where(X-c > l*.35, 3, np.where(X-c < -l*.4, 1, 2)); v = PC.tire(np.floor((X+Y//3)/2), np.floor(Y/4), g); mets(a, m, PAILLE, k+(v > .82)-(v < .16))
-@functools.lru_cache(None)
-def mannequin(var=0):
-    """l'homme de paille sur qui l'on frappe : un poteau, une traverse, un torse ficelé, un vieux bouclier à un bras, une épée de bois à l'autre"""
-    a = vide(90, 90); cx, y0 = 45, 74; Y, X = grille(a); B = DH.BOIS
-    mets(a, rect(a, cx-2, y0-20, cx+2, y0), B, np.where(X > cx, 4, np.where(X < cx-1, 1, 3))); mets(a, rect(a, cx-19, y0-37, cx+19, y0-34), B, np.where(Y == y0-37, 4, np.where(Y == y0-34, 1, 3)))
-    t = (np.abs(X-cx) <= 9-np.maximum(0, (Y-(y0-34))/5)) & (Y >= y0-42) & (Y <= y0-15) & ~((np.abs(X-cx) > 7) & (Y < y0-40)); paille_(a, t, 2)
-    for y in (y0-31, y0-20): z = t & (np.abs(Y-y) <= 1); a[z, :3] = rgb(DH.CORDE)[np.where((X+Y) % 3 == 0, 1, 3)][z]
-    h = ell(a, cx, y0-49, 7, 7); mets(a, h, M.TOILE, np.where(X-Y+y0-49-cx > 4, 4, np.where(X-Y+y0-49-cx < -5, 2, 3))); z = h & (np.abs(Y-(y0-44)) < 1); a[z, :3] = rgb(DH.CORDE)[1]
-    for x, y in ((-3, -51), (3, -51)): a[y0+y-1:y0+y+2, cx+x-1:cx+x+2, :3] = rgb(M.TOILE)[1]; a[y0+y, cx+x] = N; a[y0+y-1, cx+x-1] = N; a[y0+y+1, cx+x+1] = N; a[y0+y-1, cx+x+1] = N; a[y0+y+1, cx+x-1] = N      # deux croix cousues
-    s = 1 if var == 0 else -1; X_ = cx-s*17; e = ell(a, X_, y0-32, 9, 9); mets(a, e, PAYS['plaines']['tissu'], np.where(X > X_+2, 3, np.where(X < X_-4, 1, 2))); r = e & (np.hypot(X-X_, Y-y0+32) > 6.6); a[r, :3] = rgb(FER)[np.where(X > X_, 3, 2)][r]; mets(a, ell(a, X_, y0-32, 2.2, 2.2), FER, np.where(X > X_, 4, 2))
-    for u, v in ((-4, -3), (-3, -2), (-2, -1), (3, 3), (4, 4)): a[y0-32+v, X_+u, :3] = rgb(PAYS['plaines']['tissu'])[0]      # une entaille
-    ex = cx+s*18; mets(a, rect(a, ex-1, y0-52, ex+1, y0-29), B, np.where(X == ex+1, 4, np.where(X == ex-1, 2, 3))); mets(a, rect(a, ex-4, y0-34, ex+4, y0-32), B, np.where(Y == y0-34, 4, 2))
-    sol(a, ell(a, cx-7, y0-1, 17, 5)); return fini(a, cx, y0)
-@functools.lru_cache(None)
-def cible():
-    """une cible de paille sur son chevalet"""
-    L = [taille([(1, 0, .16, s*11+3.4), (-1, 0, -.16, -s*11+0), (0, 1, 0, -2), (0, -1, 0, 6), (0, 0, -1, 0), (0, 0, 1, 42)], CHENE, 'uni', groupe(), dt=1) if s > 0 else taille([(1, 0, -.16, s*11), (-1, 0, .16, -s*11+3.4), (0, 1, 0, -2), (0, -1, 0, 6), (0, 0, -1, 0), (0, 0, 1, 42)], CHENE, 'uni', groupe(), dt=1) for s in (-1, 1)]+[buche(0, 27, 16, -2, 5, PAILLE, g=groupe(), dt=0)]
-    def peint(im, ox, oy):
-        px = im.load(); R, B, J = gam('8c1c14 b83020 d85038'), gam('b8a888 e8dcc4 fffaf0'), gam('9c6c20 cc9634 ecc458'); y = oy+5-27
-        for i in range(-16, 17):
-            for j in range(-16, 17):
-                q = math.hypot(i, j); l = 1+((i-j) > 7)-((i-j) < -9)
-                if q < 14.6: px[ox+i, y+j] = N if 12.4 <= q < 13.2 else tuple((J if q >= 13.2 else R if q < 3.6 else B if q < 7 else R if q < 10 else B)[l][:3])+(255,)
-    return rends(L, 80, 80, bas=20, peint=[peint])
-@functools.lru_cache(None)
-def ratelier():
-    """le râtelier : trois lances, deux épées et deux hallebardes debout entre deux barres"""
-    a = vide(120, 110); cx, y0 = 60, 88; Y, X = grille(a); B, F_ = DH.BOIS, FER
-    def hampe(x, h): mets(a, rect(a, x-1, y0-h, x+1, y0-6), B, np.where(X == x+1, 4, np.where(X == x-1, 2, 3)))
-    LANCE = ('...k...', '..kFk..', '..kFk..', '.kEFDk.', '.kEFDk.', 'kEEFDDk', 'kEEFDDk', '.kEFDk.', '..kDk..', '..kCk..', '.kkkkk.'); HALL = ('.....k......', '....kFk.....', '....kFk.....', '....kFk.....', 'kkk.kFk.kkkk', 'kEEkkFkkEFFk', 'kDEEEFDEEFDk', '.kDDDEDDEEDk', '..kkkDkkEEDk', '....kDkkkDCk', '....kCk.kkkk', '....kkk.....')
-    T = dict(zip('CDEF', F_[1:]))
-    for x, n in ((-32, 'l'), (-20, 'h'), (-4, 'l'), (18, 'h'), (32, 'l')): h = 50 if n == 'l' else 46; hampe(cx+x, h); lettres(a, cx+x+(1 if n == 'h' else 0), y0-h, LANCE if n == 'l' else HALL, T)
-    import denrees as DE
-    for y in (y0-34, y0-14): m = rect(a, cx-42, y, cx+42, y+3); mets(a, m, B, np.where(Y == y, 4, np.where(Y == y+3, 1, 2+(X % 13 == 5))))
-    for s in (-1, 1): DH.piece(a, CO.poteau(42, 9), cx+s*42, y0, True)
-    sol(a, rect(a, cx-52, y0-4, cx+36, y0+3)); return fini(a, cx, y0)
 # ─── les sols ───
 class Sol(PC.monts):
     """un sol dessiné aux couleurs des plaines, pièce par pièce (les outils des places : `place.monts`)"""
@@ -122,12 +82,7 @@ def sol_jardin(im, m, cx, cy, pays, cadre):
     s = Sol(im, m, cx, cy, pays, cadre); X, Y, o = s.X, s.Y, s.o; h = np.array(SO.matiere('herbe'))[..., :3].astype(float); o[m] = h[Y.astype(int) % 256, X.astype(int) % 256][m]*1.04; q = np.hypot(X-cx, (Y-cy)/PC.APLATI)
     a = m & ((s.E < 34) | (np.abs(X-cx) < 17) | (np.abs(Y-cy) < 15) | (q < 58)); e = ecart(a, 12); G = PC.hx('7a6a4c a08e68 c2b083 d8c89c ece0ba'); v = PC.tire(np.floor((X+np.floor(Y/3)*2)/4), np.floor(Y/3)); n = np.array(SO.cel(43, 26, .5)); n = n[Y.astype(int) % n.shape[0], X.astype(int) % n.shape[1]]
     o[a] = G[np.clip(2+(n > .55)+(v > .93)-(v < .07), 0, 4)][a]; b = a & (e < 7); L = np.where(np.minimum(X % 26, 1) >= 0, np.floor((X+Y)/13), 0); PC.taille(o, b, 31e5+L, s.B, 4, 1, 1); z = a & (e >= 7) & (e < 9); o[z] *= .84; return s.fin()
-def sol_sable(im, m, cx, cy, pays, cadre):
-    """le terrain d'exercice : du sable ratissé puis piétiné, une bordure de rondins, le cercle où l'on se bat"""
-    import sols as SO
-    s = Sol(im, m, cx, cy, pays, cadre); X, Y, o, E = s.X, s.Y, s.o, s.E; T = PC.hx('6e4a2a 8e6438 ac8048 c29a5e d4b078'); n = np.array(SO.cel(43, 26, .5)); n = n[Y.astype(int) % n.shape[0], X.astype(int) % n.shape[1]]; v = PC.tire(np.floor((X+np.floor(Y/3)*3)/5), np.floor(Y/3)); w = PC.tire(np.floor(X/2), np.floor(Y/2))
-    k = 2+(n > .3)-(n < -.7)+((v > .965) & (w > .4))-(v < .03); q = np.hypot((X-cx), (Y-cy)/PC.APLATI); r = np.abs(q-62)+np.sin(np.arctan2(Y-cy, X-cx)*7)*1.2; k = np.where((r < 3.4) & (v > .12), 1, k); k = np.where((q < 50) & (n > -.2), np.maximum(k, 3), k); o[m] = T[np.clip(k, 0, 4)][m]
-    B = PC.hx('2a170c 5a3820 7e5430 a4733f c4935a'); L = PC.long_(m, cadre); z = m & (E < 9); t = np.where(E < 3, 4, np.where(E < 6, 3, 2)); o[z] = B[t][z]; j = z & (np.floor(L) % 46 < 1.5); o[j] = B[0]; z = m & (E >= 8) & (E < 10); o[z] = B[0]; z = m & (E >= 10) & (E < 14); o[z] *= .8; return s.fin()
+def sol_sable(*k): import terrain; return terrain.sol_lice(*k)      # la lice du roi : `terrain.py`
 # ─── le jardin ───
 def feuilles(X, Y, g=1):
     """des feuilles par petits paquets : un arc clair et son creux dessous, posés en quinconce, un sur trois manque"""
@@ -157,6 +112,47 @@ def haie(w, h, ouvert=0):
         b = y0-round(h/2)+6; H = 34; q = (np.abs(X-cx) <= 1+(Y-(b-H))*.3) & (Y >= b-H) & (Y <= b); mets(a, q, BUIS, np.where(X-cx > 3, 3, np.where(X-cx < -3, 1, 2))+feuilles(X, Y, 7)); o = rect(a, cx-14, b-3, cx-4, b+2) & ~autour(q); a[o, :3] = (a[o, :3]*.7).astype(int)
     f = rect(a, x0, y0-z-e, x1, y0); feuillage(a, f, 4, plat=Y <= y0-z); a[f & (Y == y0-z+1), :3] = rgb(BUIS)[0]
     sol(a, rect(a, x0-7, y0-h, x1-9, y0+3)); return fini(a, cx, y0)
+def filet_d_or(a, cx, y0, l, z=7):
+    """le filet d'or d'un bac du roi, sur l'arête de sa face (R, 30/12 : « les jardins sont cool mais manque un peu d'aspect royal »)"""
+    x0, x1 = round(cx-l), round(cx+l); O = rgb(OR); X = np.arange(x0, x1); a[y0-z-1, x0:x1, :3] = O[np.where((X-x0) % 17 < 4, 4, 3)]; a[y0-z, x0:x1, :3] = O[2]; a[y0-z+1, x0:x1, :3] = 0
+def couronne_(a, x, y):
+    """une petite couronne d'or ; x : son milieu, y : son bas"""
+    O = rgb(OR)
+    for j, q in enumerate(('..k...k...k..', '.kdk.kek.kek.', '.kcdkddekeek.', '.kcddddeeeek.', '.kbccddddeek.', '..kkkkkkkkk..')):
+        for i, c in enumerate(q):
+            if c != '.': a[y-5+j, x-6+i] = (0, 0, 0, 255) if c == 'k' else (*O['abcde'.index(c)], 255)
+@functools.lru_cache(None)
+def arbre_roi():
+    """l'arbre en bac de la place, son filet d'or"""
+    im, x, y = PC.arbre('plaines'); a = np.array(im).astype(int); filet_d_or(a, x, y, 27); return fini(a, x, y)
+@functools.lru_cache(None)
+def mat_roi(h=44):
+    """le drapeau du roi à l'entrée d'un jardin : un haut mât sur son pied de pierre, celui des barques du port au bout"""
+    import rempart as RP, barques as BA
+    im, ox, oy = RP.rends([pave(-8, 8, -14, 0, 0, 9, CREME, 'maconne', h=9, l=16, g=groupe(), dt=1)], 90, 150, bas=20); q = np.array(BA.pavillon('plaines')); a = np.array(im); y = oy-17; m = q[-1:, 21:29]      # son mât se prolonge jusqu'au socle : un seul bois
+    for z in range(h): k = m[0][:, 3] > 0; a[y-z, ox-4:ox+4][k] = m[0][k]
+    a = a.astype(int); O = rgb(OR)
+    for z in (4,): a[y-z-3:y-z+1, ox-3:ox+4] = (0, 0, 0, 255); a[y-z-2:y-z, ox-2:ox+3, :3] = O[[1, 2, 3, 3, 4]]      # une virole d'or
+    im = Image.fromarray(a.astype(np.uint8)); im.alpha_composite(Image.fromarray(q), (ox-25, y-h-33)); a = np.array(im).astype(int); filet_d_or(a, ox, oy, 8, 9); return fini(a, ox, oy)
+@functools.lru_cache(None)
+def puits_roi():
+    """le puits, sous les tuiles vertes du roi et son faîte d'or"""
+    import couvertures as CV
+    im, x, y = DH.puits(2, 'plaines'); a = np.array(im).astype(int); H = a.shape[0]; Y = np.mgrid[:H, :a.shape[1]][0]; A_ = rgb(CV.TERRE['toit']); V = rgb(TUILE); O = rgb(OR); ys = np.nonzero((a[..., :3] == A_[3]).all(-1).any(1))[0]; h0 = ys[0] if len(ys) else 0; z = Y < h0+44
+    for t in range(5): m = z & (a[..., 3] > 0) & (a[..., :3] == A_[t]).all(-1); a[m, :3] = np.where((Y < h0+10)[..., None], O[t], V[t])[m]
+    return fini(a, x, y)
+@functools.lru_cache(None)
+def parterre(l=42, p=36):
+    """un parterre : le bac de pierre des arbres de la place, en plus large, trois buissons de l'île dedans, des fleurs et de l'herbe devant (R : « pas fan des buissons, leur graphisme dénote » ; ses modèles : le buisson et l'arbre en bac)"""
+    import arbres as A
+    a = vide(l*2+60, p+70); cx, y0 = l+30, p+54; PC.bac(a, cx, y0, 'plaines', l, p); filet_d_or(a, cx, y0, l); y = y0-p+16; im = Image.new('RGBA', (a.shape[1], a.shape[0])); r = random.Random(l)
+    A.feuillage(im, [t for u in np.linspace(-l+18, l-20, max(2, round((l*2-36)/24)+1)).round().astype(int).tolist() for t in ((cx+u, y-8, 13, 8), (cx+u+6, y-3, 11, 7), (cx+u-5, y, 12, 7))], A.VERT, 'ronde', 5); colle(a, im, 0, 0)
+    PC.herbes(a, [(cx+u, y0-15+(u % 3), 3, 5+u % 3) for u in range(-l+11, l-9, 7)], [(cx+u, y0-20+(i*5 % 4), i % 2) for i, u in enumerate(range(-l+13, l-11, 10))], PC.FLEURS['plaines']); sol(a, rect(a, cx-l-7, y0-p+4, cx+l-7, y0+2)); return fini(a, cx, y0)
+@functools.lru_cache(None)
+def renard_bronze():
+    """le renard du roi, au milieu de son jardin : celui du perron, assis sur un socle de la muraille"""
+    import rempart as RP
+    q, u, v = CH.renard(); im, ox, oy = RP.rends([pave(-20, 20, -24, 0, 0, 6, CREME, 'maconne', h=6, l=18, g=groupe(), dt=0), pave(-15, 15, -21, -3, 6, 25, SOMBRE, 'maconne', g=groupe(), dt=1), pave(-18, 18, -23, -1, 25, 32, CREME, 'maconne', h=7, l=18, g=groupe(), dt=1)]+[pave(-w-.6, w+.6, -4, d, z, z+2, OR, 'uni', g=groupe(), dt=1) for w, d, z in ((15, -2.4, 6.4), (15, -2.4, 22.6))], 90, 110, bas=20); im.alpha_composite(q, (ox-u, oy-8-32-v)); a = np.array(im).astype(int); couronne_(a, ox, oy-8-32-25); return fini(a, ox, oy)
 @functools.lru_cache(None)
 def renard_buis():
     """le renard du roi, taillé dans un buis, dans son bac de pierre"""
@@ -169,7 +165,7 @@ def renard_buis():
 @functools.lru_cache(None)
 def banc():
     """un banc de pierre : une dalle sur deux pieds"""
-    return rends([pave(s*15-4, s*15+4, -10, -1, 0, 9, CREME, 'uni', g=groupe(), dt=0) for s in (-1, 1)]+[pave(-24, 24, -12, 1, 9, 13, CREME, 'maconne', h=13, l=24, g=groupe(), dt=1)], 80, 50)
+    return rends([pave(s*15-4, s*15+4, -10, -1, 0, 9, CREME, 'uni', g=groupe(), dt=0) for s in (-1, 1)]+[pave(-24, 24, -12, 1, 9, 13, CREME, 'maconne', h=13, l=24, g=groupe(), dt=1)], 80, 70)
 @functools.lru_cache(None)
 def carre(g, w=54, h=36):
     """un carré de potager, bordé de planches basses"""
@@ -195,7 +191,8 @@ def epouvantail():
     import moisson as MS; im = Image.new('RGBA', (120, 120)); MS.epouvantail(im, 60, 96); return im, 60, 96      # celui des champs
 def fond(): im, ox, oy = CH.chateau('fond'); return im, ox, oy-90      # son pied : le bas du perron, pour que l'on marche devant
 def ailes(): return CH.chateau('ailes')
-PIECES = dict(mannequin=mannequin, mannequin2=lambda: mannequin(1), cible=cible, ratelier=ratelier, haie=lambda: haie(84, 44), haie2=lambda: haie(82, 176), haie3=lambda: haie(82, 118), taverne=lambda: __import__('maisons_du_roi').prete('taverne-chene'), tresor=lambda: __import__('maisons_du_roi').prete('tresor'), cachot=lambda: __import__('maisons_du_roi').prete('cachot'), dortoir=lambda: __import__('maisons_du_roi').prete('dortoir'), renard=renard_buis, banc=banc, chateau=fond, ailes=ailes, fruitier=fruitier, chene=lambda: chene_('1a'), chene2=lambda: chene_('1d'), chene3=lambda: chene_('1e'), buisson=buisson, tonneau=tonneau, puits=lambda: DH.puits(2, 'plaines'), epouvantail=epouvantail, **{f'carre{g}': functools.partial(carre, g) for g in (1, 2, 3, 4)})
+def lice(n): return lambda: __import__('terrain').PIECES[n]()
+PIECES = dict(**{n: lice(n) for n in ('tribune', 'armes', 'homme', 'homme2', 'cible1', 'cible2', 'cible3', 'butte')}, haie=lambda: haie(84, 44), haie2=lambda: haie(82, 176), haie3=lambda: haie(82, 118), taverne=lambda: __import__('maisons_du_roi').prete('taverne-chene'), tresor=lambda: __import__('maisons_du_roi').prete('tresor'), cachot=lambda: __import__('maisons_du_roi').prete('cachot'), dortoir=lambda: __import__('maisons_du_roi').prete('dortoir'), renard=renard_buis, banc=banc, chateau=fond, ailes=ailes, fruitier=fruitier, parterre=parterre, parterre2=lambda: parterre(35, 34), bronze=renard_bronze, arbre_roi=arbre_roi, mat_roi=mat_roi, haut_mat=lambda: mat_roi(62), puits_roi=puits_roi, chene=lambda: chene_('1a'), chene2=lambda: chene_('1d'), chene3=lambda: chene_('1e'), buisson=buisson, tonneau=tonneau, puits=lambda: DH.puits(2, 'plaines'), epouvantail=epouvantail, **{f'carre{g}': functools.partial(carre, g) for g in (1, 2, 3, 4)})
 if __name__ == '__main__':
     I = [(PIECES[n]()[0], n) for n in (sys.argv[2:] or [n for n in PIECES if n not in ('chateau', 'ailes')])]; I = [i.crop(i.getbbox()) for i, _ in I]; o = Image.new('RGBA', (sum(i.width+14 for i in I)+14, max(i.height for i in I)+24), (70, 130, 52, 255)); x = 14
     for i in I: o.alpha_composite(i, (x, o.height-12-i.height)); x += i.width+14

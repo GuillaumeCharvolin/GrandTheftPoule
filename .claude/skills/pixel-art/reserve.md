@@ -233,16 +233,36 @@
 
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
-| 1 | le château | vu, pas validé | `chateau.chateau()[0]` |
-| 2 | la caserne et la prison | vu, pas validé | `cour_du_roi.PIECES['caserne']()[0]` |
-| 3 | l'écurie | vu, pas validé | `cour_du_roi.PIECES['ecurie']()[0]` |
-| 4 | l'abreuvoir | vu, pas validé | `cour_du_roi.PIECES['abreuvoir']()[0]` |
-| 5 | le râtelier d'armes | vu, pas validé | `cour_du_roi.PIECES['ratelier']()[0]` |
-| 6 | le mannequin | vu, pas validé | `cour_du_roi.PIECES['mannequin']()[0]` |
-| 7 | la cible | vu, pas validé | `cour_du_roi.PIECES['cible']()[0]` |
-| 8 | un parterre de buis | vu, pas validé | `cour_du_roi.PIECES['haie']()[0]` |
-| 9 | le renard de buis | vu, pas validé | `cour_du_roi.PIECES['renard']()[0]` |
-| 10 | le banc de pierre | vu, pas validé | `cour_du_roi.PIECES['banc']()[0]` |
+| 1 | le trésor, palier 3 | validé | `tresor.tresor3()[0]` |
+| 2 | la bassine de la poule | validé | `tresor.bassine(1)[0]` |
+| 3 | la bassine de pierre | validé | `tresor.bassine(3)[0]` |
+| 4 | le dortoir, palier 1 | vu, pas validé | `dortoir.dortoir(1)[0]` |
+| 5 | le dortoir, palier 2 | vu, pas validé | `dortoir.dortoir(2)[0]` |
+| 6 | le cachot, palier 1 | validé | `cachot.cachot(1)[0]` |
+| 7 | le cachot, palier 2 | validé | `cachot.cachot(2)[0]` |
+| 8 | le trésor, palier 1 | validé | `tresor.tresor1()[0]` |
+| 9 | le trésor, palier 2 | validé | `tresor.tresor2()[0]` |
+| 10 | le dortoir, palier 3 | validé | `dortoir3.dortoir3()[0]` |
+| 11 | la grande fenêtre de taverne | validé | `dortoir3.grande_fenetre()` |
+| 12 | le cachot, palier 3 | validé | `cachot3.cachot3()[0]` |
+| 13 | la grille d'une cellule | validé | `Image.fromarray(cachot3.porte_cellule())` |
+| 14 | le portail : arc, herse, vantaux | validé | `Image.fromarray(rempart.arche(84, 90))` |
+| 15 | la grille des coffres | validé | `Image.fromarray(rempart.arche(84, 74, 'coffres', 'basse', rails=(77, 37, 7)))` |
+| 16 | le guichet | validé | `Image.fromarray(rempart.arche(88, 97, 'paie', None, k=.42))` |
+| 17 | la petite fenêtre des tours | validé | `Image.fromarray(rempart.fente())` |
+| 18 | le petit drapeau des plaines | validé | `barques.pavillon('plaines')` |
+| 19 | le château, palier 3 | validé | `chateau.chateau()[0]` |
+| 20 | le bac de fleurs du roi | validé | `cour_du_roi.PIECES['parterre']()[0]` |
+| 21 | l'arbre en bac du roi | validé | `cour_du_roi.PIECES['arbre_roi']()[0]` |
+| 22 | le renard couronné | validé | `cour_du_roi.PIECES['bronze']()[0]` |
+| 23 | le puits du roi | validé | `cour_du_roi.PIECES['puits_roi']()[0]` |
+| 24 | le drapeau du jardin | validé | `cour_du_roi.PIECES['mat_roi']()[0]` |
+| 25 | le banc de pierre | validé | `cour_du_roi.PIECES['banc']()[0]` |
+| 26 | la tribune du roi | validé | `terrain.PIECES['tribune']()[0]` |
+| 27 | l'abri des armes | validé | `terrain.PIECES['armes']()[0]` |
+| 28 | l'homme de paille | validé | `terrain.PIECES['homme']()[0]` |
+| 29 | la cible | validé | `terrain.PIECES['cible1']()[0]` |
+| 30 | le mur des cibles | validé | `terrain.PIECES['butte']()[0]` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`
@@ -314,6 +334,16 @@
 | 3 | la bannière à l'ours (montagnes) | validé | `fort.etendard('montagnes')` |
 | 4 | la bannière à l'abeille (guilde, en attendant un vote) | validé | `fort.etendard('guilde')` |
 
+## La poule d'or : la paonne, 14 px, la moitié de quelqu'un (`poule_anime.image('paonne', vue, animation, t)` : marcher, picorer, affoler, pondre ; huit directions)
+`art/reserve/poule.png`
+
+| n° | la pièce | état | l'appel |
+|---|---|---|---|
+| 1 | la paonne, de face | validé | `Image.fromarray(poule_anime.image('paonne', 'S', 'marcher', 1))` |
+| 2 | la paonne, de profil | validé | `Image.fromarray(poule_anime.image('paonne', 'E', 'marcher', 1))` |
+| 3 | la paonne, de dos | validé | `Image.fromarray(poule_anime.image('paonne', 'N', 'marcher', 1))` |
+| 4 | la paonne, dans le sac | validé | `objets.paonne()` |
+
 ## Les gens (`outils.tient(métier, royaume, objet, vue, palier)` ; un habitant de l'île : `monde.Q(nom)` et `monde.pose_`) et les bêtes
 `art/reserve/gens.png`
 
@@ -338,6 +368,7 @@
 ## À ne pas reprendre
 | quoi | ce qu'il en a dit | où ça en est |
 |---|---|---|
+| un bâtiment en forme de bête ou d'objet (le cachot-renard, l'œuf de verre géant) | « c'est partir trop loin » (29/12) | une architecture : une masse énorme, des tours, un pont, une cour sur le toit (`maisons_du_roi.py`) |
 | une pièce sortie d'un ensemble validé (le tas de bois tout seul) | « elle fonctionnerait pas, je l'ai valider dans un ensemble » (28/12) | l'ensemble entier : `cours.cour('travail', stade)` |
 | un cercle de fer dans une caisse | « la roue en fer c'est pas très explicite » (28/12) | des outils qu'on reconnaît : une hache, une pioche (`denrees.outils_`) |
 | une peinture bleue sur le visage, des griffes sous les yeux | « ça fait comme des pleurs » (28/12) | du violet, du rouge, une cicatrice, des boucles d'oreilles (`accords.teintes`) |

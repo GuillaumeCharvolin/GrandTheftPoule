@@ -181,7 +181,7 @@ def motif(a, x, y, pays, bord=99):
             if abs(i) <= bord: a[y-3+v, x+i, :3] = rgb(T)[0]
         for i, v in E: a[y-3+v, x+i, :3] = rgb(A)[n if i > 0 and v < 2 else n-2 if i == -2 or v > 2 else n-1]
 SIGNES = {'plaines': [(-8, 0), (0, 0), (8, 0)], 'montagnes': [(-7, 0), (7, 0), (0, 0)], 'port': [(x, 0) for x in (-6, 0, 6)]+[(x, -3) for x in (-9, -3, 3, 9)]}
-def couture(a, cx, y0, pays, nu=False, haut=4):
+def couture(a, cx, y0, pays, nu=False, haut=4, l=14):
     """une par place : la pièce tissée que le marchand pend devant lui (elle dit : ici, il y a une place). Les épis des plaines, les écailles du port, les sommets des montagnes ; à la guilde, en dur : un rayon de miel dans son cadre de chêne"""
     Y, X = grille(a); u = X-cx; h = y0-19
     if pays == 'hors':
@@ -194,10 +194,10 @@ def couture(a, cx, y0, pays, nu=False, haut=4):
             R, G = rgb(PAYS['hors']['tissu']), rgb(PAYS['hors']['accent']); y1 = h-6; bas = y1+6-np.round(np.abs((u+13.5) % 9-4.5)*1.05).astype(int); m = (np.abs(u) <= 13) & (Y >= y1-haut) & (Y <= bas); a[autour(m) & ~m] = (0, 0, 0, 255)
             a[m, :3] = R[np.where(Y < y1, 3, np.where(Y == y1, 4, 2))][m]; a[m, 3] = 255; a[m & (Y < y1) & ((np.abs(u) == 11) | (Y == y1-haut+1) & (np.abs(u) < 11)), :3] = G[-1]; a[m & (Y > bas-2), :3] = G[2]; a[m & (Y == bas), :3] = G[1]
         return
-    T, A_ = PAYS[pays]['tissu'], PAYS[pays]['accent']; A = A_ if pays != 'plaines' else BLE; n = len(A)-1; m = (np.abs(u) <= 14) & (Y >= h-6) & (Y <= h+9)
-    mets(a, m, T, np.where(Y < h-1, 3, np.where((Y == h-1) | (Y == h+9), 1, 2))); b = m & ((np.abs(u) == 12) & (Y < h+8) | ((Y == h+7) & (not nu) | (Y == h-4)) & (np.abs(u) <= 12)); a[b, :3] = rgb(A)[n-1]; a[b & (Y < h-1), :3] = rgb(A)[n]
-    if not nu: [motif(a, cx+x, h+5+y, pays) for x, y in SIGNES[pays]]
-    f = (np.abs(u) <= 14) & (Y >= h+10) & (Y <= h+12)
+    T, A_ = PAYS[pays]['tissu'], PAYS[pays]['accent']; A = A_ if pays != 'plaines' else BLE; n = len(A)-1; m = (np.abs(u) <= l) & (Y >= h-6) & (Y <= h+9)
+    mets(a, m, T, np.where(Y < h-1, 3, np.where((Y == h-1) | (Y == h+9), 1, 2))); b = m & ((np.abs(u) == l-2) & (Y < h+8) | ((Y == h+7) & (not nu) | (Y == h-4)) & (np.abs(u) <= l-2)); a[b, :3] = rgb(A)[n-1]; a[b & (Y < h-1), :3] = rgb(A)[n]
+    if not nu: [motif(a, cx+x+d, h+5+y, pays) for d in range(-(l-14)//24*24, (l-14)//24*24+1, 24) for x, y in SIGNES[pays]]      # l : sa demi-largeur ; une seule grande pièce pour une grande place
+    f = (np.abs(u) <= l) & (Y >= h+10) & (Y <= h+12)
     if pays == 'montagnes':      # un bord de laine
         z = (np.abs(u) <= 14) & (Y >= h+9) & (Y <= h+11+np.round(np.abs(np.sin((u+15)*math.pi/6.)))); mets(a, z, TOISON, np.where(Y < h+11, 3, np.where((u+60) % 6 < 2, 1, 2)))
     else: f &= X % 3 != 0; a[autour(f) & ~f & (Y > h+9)] = (0, 0, 0, 255); mets(a, f, A, np.where(Y == h+12, n-2, n-1), False)
@@ -291,7 +291,7 @@ def volet(a, cx, l, h0, h1):
     for s in (-1, 1): x = cx+s*(l-12); m = rect(a, x-1, h0+8, x+1, h1-1); mets(a, m, FER, np.where(X > x, 4, np.where(X < x, 1, 3)))
     lettres(a, cx, h1-8, ('..kkk..', '.kDDDk.', '.kDkDk.', 'kkkkkkk', 'kEEDDCk', 'kEDkDCk', 'kEDkCCk', 'kDCCCBk', 'kkkkkkk'), T_('BCDE', gam('5a2a10 8a4a1c c07c34 eab45c ffe6a4'), 1))
 @functools.lru_cache(None)
-def comptoir(tier=1, pays='hors', etat='ouvert', postes=(1, 1, 1), part='tout'):
+def comptoir(tier=1, pays='hors', etat='ouvert', postes=(1, 1, 1), part='tout', grand=False):
     """le comptoir de la guilde, en dur, comme un guichet de banque : un pied de brique, un toit de bardeaux, au fond un mur de petits tiroirs à boutons de cuivre. La guilde le bâtit, le camp qui le tient l'habille : son auvent rayé, sa couture devant chaque place, ce qu'il pend entre deux, sa tête d'animal au pignon, ses flammes. Niveau 1 : des poteaux de bois, une place. Niveau 2 : des piliers de brique, deux places, un coffre de fer pris dans le mur. Niveau 3 : trois places, deux coffres, un pignon. Fermé : un volet de bois barré de fer. Le marchand se tient à (DUR[tier][1], -29)"""
     w, places = DUR[tier]; a = vide(240, 230); cx, y0 = 120, 206; Y, X = grille(a); U = X-cx; B, C = BR.cinq('guilde'); camp = 'guilde' if pays == 'hors' else pays; T, A_ = PAYS[pays]['tissu'], PAYS[pays]['accent']; O = gam('5a2a10 8a4a1c c07c34 eab45c ffe6a4'); h = 80
     if part != 'devant':
@@ -318,7 +318,8 @@ def comptoir(tier=1, pays='hors', etat='ouvert', postes=(1, 1, 1), part='tout'):
     i, ox, oy = rends(F.toit(-w-6, w+6, 34, h, 'hors', y=0, stade=2, p=.62, e=5, dx=4), 230, 200); colle(a, i, cx-ox, y0-oy)
     yb = y0-h+2; W = w-(9 if tier > 1 else 7); 
     f = np.abs(U) <= W; d = Y-yb; b_ = np.floor((U+W)/7.).astype(int); lg = 10-np.where(np.abs((U+W) % 7-3) > 2, 2, 0); g = f & (d >= 0) & (d <= lg); a[autour(g) & ~g & (d >= 0)] = (0, 0, 0, 255); pr = b_ % 2 == 0; mets(a, g & pr, T, np.where(d < 3, 1, 2), False); mets(a, g & ~pr, LAINE, np.where(d < 3, 1, 2), False); mets(a, g & (d >= lg-1), A_, np.where(d == lg, 2, 3), False)      # le lambrequin, tout le long
-    if etat == 'ouvert':
+    if grand: couture(a, cx, y0-2, pays, haut=8, l=38)      # une seule grande place (R, 29/12 : le guichet du trésor) : ni balance, ni gerbe
+    elif etat == 'ouvert':
         [couture(a, cx+u, y0-2, pays, haut=8) for u in places]
         for u, k in zip(entre(tier, 0), {1: (0, 2), 2: (0,), 3: (0, 1)}[tier]): accroche(a, cx+u, y0-2, pays) if tier > 1 else 0; lettres(a, cx+u, y0-29, (BALANCE, LIVRE, PLUME)[k], OUTILS()[k])
     for s in ((1,) if tier == 1 else (-1, 1)): pendue(a, cx+s*(w-(5 if tier == 1 else 7)), yb+13, -s)

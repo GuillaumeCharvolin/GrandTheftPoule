@@ -62,13 +62,6 @@ def trappon(w=17, h=22, cadre=5):
 def oeuf(x, y, z, r, h, m, k=.8):
     """un œuf debout dans son coquetier : le gros bout en bas, pris dans l'anneau"""
     u = np.linspace(-.82, 1, 25); R = np.sqrt(np.maximum(0, 1-u*u))*(1-.17*u); return tour(x, y, z, z+h, tuple(zip(z+(u+.82)/1.82*h, np.maximum(.4, R/R.max()*r))), m, 'uni', g=groupe(), k_=k, dt=lambda A, B: np.where((A-x-r*.34)**2+((B-y)*1.1)**2 < 0, 1, 0))
-def tour_oeuf(x, y, r, h, m, k=.62, palier=3):
-    """une tour du trésor : son pied, son fût de brique, deux anneaux crème, une couronne de créneaux où l'œuf est posé"""
-    c = dict(k_=k); L = [tour(x, y, 0, 13, ((0, r+5), (13, r+3)), CREME, 'briques', h=13, l=17, r=r+3, g=groupe(), dt=0, **c), tour(x, y, 13, h, ((13, r), (h, r)), SOMBRE, 'briques', h=7, l=17, r=r, g=groupe(), dt=1, **c), tour(x, y, h*.56, h*.56+5, ((h*.56, r+1.4), (h*.56+5, r+1.4)), CREME, 'briques', h=6, l=13, r=r, g=groupe(), dt=1, **c)]
-    L += [tour(x, y, h-16, h-8, ((h-16, r+.5), (h-8, r+5)), CREME, 'briques', h=9, l=9, r=r, g=groupe(), dt=1, **c), tour(x, y, h-8, h, ((h-8, r+5), (h, r+5)), CREME, 'briques', h=9, l=15, r=r+4, g=groupe(), dt=1, **c)]
-    for i in range(10):
-        t = math.radians(i*36+18); u, v = x+(r+2.6)*math.cos(t), y+k*(r+2.6)*math.sin(t); L += [pave(u-5, u+5, v-3, v+3, h, h+10, CREME, 'uni', g=groupe(), dt=1)]
-    return L+[oeuf(x, y, h+1, r-1, (r-1)*2.5, m)]
 def rampe(x, y, z, l=54, w=17, sol=0):
     """la rampe à poule : deux planches qui descendent, leurs tasseaux cloués"""
     p = (z-sol)/l; q = groupe(); L = [taille([(0, p, 1, z+p*y), (0, -p, -1, -z-p*y+4), (1, 0, 0, x+w/2), (-1, 0, 0, -x+w/2), (0, -1, 0, -y), (0, 0, -1, -sol), (0, 1, 0, y+l)], CHENE, 'bois', q, axe=(0, 1, 0), lame=w/2, dt=0)]
@@ -106,27 +99,6 @@ def lanternon(x, y, z, r=11, h=17):
     """l'aérateur d'un poulailler, sur le faîte : ses lames de bois, son petit toit"""
     return [pave(x-r, x+r, y-r, y+r, z-8, z+h, FONCE, 'bois', axe='z', lame=5, g=groupe(), dt=1)]+[pave(x-r+3, x+r-3, y+r, y+r+1, z+k, z+k+2, NOIR, 'uni', g=groupe(), dt=-1) for k in (2, 7, 12)]+[pave(x-r-3, x+r+3, y-r-3, y+r+3, z+h, z+h+3, FONCE, 'uni', g=groupe(), dt=1),
         taille([(0, 1.7, 1, z+h+3+1.7*(y+r+2)), (0, -1.7, 1, z+h+3-1.7*(y-r-2)), (1.7, 0, 1, z+h+3+1.7*(x+r+2)), (-1.7, 0, 1, z+h+3-1.7*(x-r-2)), (0, 0, -1, -z-h-3)], TUILE, 'ecaille', groupe(), dt=0, v0=z+h+3-y-r-2)]
-@functools.lru_cache(None)
-def reserve_d_or(w=92, h=62, cadre=9, plein=.62):
-    """la salle de l'or, derrière sa grille : une grande arche basse, les œufs d'or du roi en tas, de gros barreaux de fer ; plein : la part du tas (0 : le roi est ruiné, et ça se voit)"""
-    W, H = w+2*cadre, h+cadre; a = np.zeros((H, W, 4), int); Y, X = np.mgrid[:H, :W]; c = (W-1)/2; k = .62; r = w/2; hr = r*k; y0 = cadre+hr
-    dans = lambda e: np.where(Y < y0, ((X-c)/(r+e))**2+((Y-y0)/(hr+e))**2 < 1, np.abs(X-c) < r+e); cad = dans(cadre); C = rgb(CREME); an = np.degrees(np.arctan2((y0-Y)/k, X-c)); q = np.floor(an/12).astype(int); d = np.hypot(X-c, (Y-y0)/k); cl = X > c-20
-    t = np.where(Y < y0, np.where(cl, 3, 2)+(q % 2 == 0)*cl, np.where(X > c, 3, 2)+((Y//10) % 2 == 0)*(X > c)); t = np.where(np.where(Y < y0, (an % 12) < 60/np.maximum(d, 1), Y % 10 == 9), 1, t); a[cad, :3] = C[np.clip(t, 0, 4)][cad]; a[cad, 3] = 255; l = cad & ~np.roll(cad, 1, 0); a[l, :3] = C[4]; a[dans(1.2), :3] = 0; v = dans(0)
-    F0 = rgb(gam('1a0c06 34180a 5a2c0e 8a4a14 b87420')); R = np.hypot((X-c)/r, (Y-H*.7)/(h*.62)); a[v, :3] = F0[np.clip(4-np.floor(R*3.6).astype(int), 0, 4)][v]
-    O = rgb(OR); rd = random.Random(8); E = []
-    if plein:
-        for j in range(6):      # le tas : des rangs du fond vers le devant, chacun plus bas
-            for i in range(-6, 7):
-                x = c+i*12.4+(j % 2)*6.2+rd.uniform(-1, 1); haut = (h-6)*plein*max(0, 1-((x-c)/(r*1.02))**2)**.8; z = haut*(1-j/6)+5; E.append((j, x, H-z+2, rd.uniform(-.5, .5)))
-        for j, x, y, p in E:
-            u = (X-x)*math.cos(p)+(Y-y)*math.sin(p); w_ = -(X-x)*math.sin(p)+(Y-y)*math.cos(p); D = (u/(6.4-w_*-.1))**2+(w_/8.2)**2; m = (D < 1.34) & v; a[m, :3] = (58, 28, 0); m = (D < 1) & v; L = u*.8-w_*.9; a[m, :3] = O[np.where((u-2.2)**2+(w_+3.2)**2 < 3.4, 4, np.where(L > .8, 3, np.where(L > -4.2, 2, 1)))][m]
-    F = rgb(FER); n = 6
-    for i in range(1, n):
-        x = round(c-r+2*r*i/n); m = v & (np.abs(X-x) <= 2); a[m, :3] = np.select([X == x+1, X == x, X == x-1], [F[4], F[3], F[1]], 0)[..., None][m] if False else np.where((np.abs(X-x) == 2)[..., None], 0, np.where((X == x+1)[..., None], F[4], np.where((X == x)[..., None], F[2], F[1])))[m]
-    for y in (round(y0-2), H-13):
-        m = v & (np.abs(Y-y) <= 2); a[m, :3] = np.where((np.abs(Y-y) == 2)[..., None], 0, np.where((Y == y-1)[..., None], F[4], np.where((Y == y)[..., None], F[2], F[1])))[m]
-        for i in range(1, n): x = round(c-r+2*r*i/n); m = v & (np.abs(X-x) <= 3) & (np.abs(Y-y) <= 3); a[m, :3] = 0; m = v & (np.abs(X-x) <= 2) & (np.abs(Y-y) <= 2); a[m, :3] = F[np.where((X-x)-(Y-y) > 1, 4, np.where((X-x)-(Y-y) < -1, 1, 3))][m]
-    return a.astype(np.uint8)
 CORPS = {1: dict(w=66, D=80, h=54, p=1.15, Lp=112), 2: dict(w=76, D=92, h=58, p=1.2, Lp=128), 3: dict(w=94, D=108, h=76, p=1.25, Lp=166)}
 def poulailler(palier, zs, yb, poule=True):
     """la maison de la poule, posée à la hauteur zs, sa façade en yb : le grand pignon et sa fenêtre en œuf, la porte forte, les pondoirs de chaque côté, la trappe"""
@@ -159,29 +131,6 @@ def silhouette(l=78, h=58):
     d.polygon(P((8, 34), (2, 22), (0, 10), (5, 13), (6, 3), (12, 10), (16, 2), (20, 14), (27, 25), (40, 28), (50, 24), (54, 15), (56, 9), (62, 6), (68, 9), (70, 15), (71, 24), (72, 34), (67, 47), (56, 55), (40, 58), (24, 56), (13, 48)), fill=255)
     d.polygon(P((69, 11), (77, 15), (69, 17)), fill=255); [d.ellipse((x*k, y*k, (x+6)*k, (y+7)*k), fill=255) for x, y in ((56, 3), (60, 0), (64, 3))]; d.ellipse((66*k, 16*k, 71*k, 23*k), fill=255)
     m = np.asarray(im.resize((l, h), Image.BOX)) > 127; return m
-@functools.lru_cache(None)
-def grand_oeuf(w=150, h=196, poule=True, cotes=6, fer=True):
-    """l'œuf de vitrail : des côtes de bronze, des carreaux qui s'éclaircissent vers le nid, la poule qui couve ; deux cercles de fer, où s'accrochent les chaînes"""
-    W, H = w+4, h+4; Y, X = np.mgrid[:H, :W]; c = (W-1)/2; hw = np.full((H, 1), .01); hw[2:h+2, 0] = np.maximum(.01, ovale(w, h, .15)); x = (X-c)/hw; m = np.abs(x) < 1; a = np.zeros((H, W, 4), int); th = np.degrees(np.arcsin(np.clip(x, -1, 1))); y = (Y-2)/h; bombe = np.sqrt(np.clip(1-x*x, 0, 1))*9
-    v = (Y-bombe)/h; pas = 180/cotes; i = np.floor((th+90)/pas).astype(int); q = np.array([0, .1, .24, .4, .565, .73, .88, 1.1]); j = np.searchsorted(q, v); R = np.hypot((X-c)/(w*.5), (Y-h*.6)/(h*.56)); G = rgb(VERRE if poule else ETEINT)
-    k = 6.4-R*5.6+((i+j) % 2)*.7-(x < -.62)*.6; a[m, :3] = G[np.clip(np.floor(k).astype(int), 0, 6)][m]
-    r = (X-c)*.8-(Y-h*.22)*.6; ec = m & (np.abs(r-44) < 3.4) & (Y < h*.46) & (Y > h*.13) | m & (np.abs(r-53) < 1.4) & (Y < h*.4) & (Y > h*.18); a[ec, :3] = G[np.clip(np.floor(k).astype(int)+2, 0, 6)][ec]
-    B = rgb(gam('241006 4a2410 8a5420 c88c3c f4cc78')) if poule else rgb(gam('0a0a0e 1a1a20 34343e 565864 80848e'))
-    bord = lambda u: np.min([np.abs(x-math.sin(math.radians(e*pas-90)))*hw for e in range(1, cotes)], 0) < u; rang = lambda u: np.min([np.abs((v-e)*h) for e in q[1:-1]], 0) < u
-    p = m & (bord(2.1) | rang(2.1)); a[p, :3] = B[0]; p = m & (bord(1.05) | rang(1.05)); a[p, :3] = B[np.where(x > .3, 3, 2)][p]
-    if poule:
-        s = silhouette(); sh, sl = s.shape; oy, ox = round(h*.86)-sh, round(c)-sl//2-1; M_ = np.zeros((H, W), bool); M_[oy:oy+sh, ox:ox+sl] = s; a[M_ & m, :3] = (58, 20, 4); ar = M_ & ~np.roll(M_, 1, 0) | M_ & ~np.roll(M_, -1, 1); ar2 = M_ & (np.roll(ar, 1, 0)) & ~ar; a[ar & m, :3] = (255, 214, 96); a[ar2 & m, :3] = (212, 122, 22)
-        dg = Image.new('L', (W, H)); d = ImageDraw.Draw(dg)
-        for u, z in ((0, 0), (5, 7), (10, 13)): d.arc((ox+14+u, oy+18+z, ox+50-u//2, oy+48-z//3), 20, 150, fill=255)      # les plumes de l'aile
-        a[(np.asarray(dg) > 0) & M_, :3] = (150, 74, 12); a[oy+12:oy+14, ox+63:ox+65, :3] = (255, 236, 160)
-        cr = M_ & (Y < oy+8) & (X > ox+50); a[cr & m, :3] = np.where(ar[..., None], (255, 120, 70), (150, 24, 16))[cr & m]
-    if fer:
-        F = rgb(FER)
-        for e in (.36, .79):
-            dd = (v-e)*h; f = m & (np.abs(dd) < 5.5); a[f, :3] = 0; f = m & (np.abs(dd) < 4.5); t = np.where(dd < -2.6, 4, np.where(dd > 2, 1, 3)); t = np.clip(t-(x < -.45)-(x < -.8), 0, 4); a[f, :3] = F[t][f]
-            for g in range(-75, 76, 15): f = m & (np.abs(x-math.sin(math.radians(g)))*hw < 1.6) & (np.abs(dd) < 1.6); a[f, :3] = F[0]; f = m & (np.abs(x-math.sin(math.radians(g))-.6/np.maximum(hw, 1))*hw < .8) & (np.abs(dd+.6) < .8); a[f, :3] = F[4]
-    a[m, 3] = 255; a[cerne_(m), :3] = 0; return a.astype(np.uint8)
-def cerne_(m): i = np.pad(m, 1); return m & ~(i[:-2, 1:-1] & i[2:, 1:-1] & i[1:-1, :-2] & i[1:-1, 2:])
 def poutre_(im, P, e, G, g=0):
     """une poutre du nid : un tronc écorcé et courbe, son trait noir, son dessus clair, ses bouts sciés"""
     d = ImageDraw.Draw(im); r = random.Random(g); n = len(P)
@@ -237,27 +186,7 @@ def grand_portail(w=76, h=104, cadre=13, palier=3):
     yr = cadre+(58 if h >= 80 else round(h*.6)); q = np.hypot(X-c, Y-yr); L = (X-c)-(Y-yr); rr = 11 if h < 80 else 15 if palier == 3 else 12      # la roue de la serrure
     a[q < rr+1.2, :3] = 0; m = q < rr; a[m, :3] = F[np.where(L > 7, 4, np.where(L < -9, 1, 2))][m]; m = q < rr-4; a[m, :3] = 0; m = q < rr-5; a[m, :3] = F[np.where(L > 4, 3, 1)][m]; an2 = np.degrees(np.arctan2(Y-yr, X-c)) % 60; m = (np.abs(an2-30)*np.pi/180*q < 2.6) & (q < rr-2) & (q > 3); a[m, :3] = 0; m = (np.abs(an2-30)*np.pi/180*q < 1.4) & (q < rr-2) & (q > 3); a[m, :3] = F[4]
     a[q < 5.4, :3] = 0; m = q < 4.4; a[m, :3] = F[np.where(L > 2, 4, np.where(L < -3, 1, 3))][m]; a[q < 1.4, :3] = 0; return a.astype(np.uint8)
-def tour_forte(x, y, r, h, m, k=.62):
-    """une grosse tour du trésor : son pied évasé, son fût, deux cordons, ses mâchicoulis, sa couronne de créneaux, et l'œuf posé dedans"""
-    c = dict(k_=k); L = [tour(x, y, 0, 26, ((0, r+9), (26, r+2)), CREME, 'briques', h=13, l=19, r=r+3, g=groupe(), dt=0, **c), tour(x, y, 26, h, ((26, r), (h, r)), SOMBRE, 'briques', h=8, l=19, r=r, g=groupe(), dt=1, **c)]
-    L += [tour(x, y, z, z+6, ((z, r+2), (z+6, r+2)), CREME, 'briques', h=7, l=15, r=r, g=groupe(), dt=1, **c) for z in ((h*.42, h*.68) if h > 180 else (h*.55,))]
-    L += [tour(x, y, h-24, h-10, ((h-24, r+.5), (h-10, r+7)), CREME, 'briques', h=15, l=8, r=r, g=groupe(), dt=0, **c), tour(x, y, h-10, h, ((h-10, r+7), (h, r+7)), CREME, 'briques', h=11, l=17, r=r+5, g=groupe(), dt=1, **c)]; n = 12
-    for i in range(n): t = math.radians(i*360/n+15); u, v = x+(r+4.4)*math.cos(t), y+k*(r+4.4)*math.sin(t); L += [pave(u-5.4, u+5.4, v-3.2, v+3.2, h, h+12, CREME, 'uni', g=groupe(), dt=1)]
-    if m is OR: OEUFS.append((x, y, h+1, r, r*2.5))
-    return L+[oeuf(x, y, h+1, r, r*2.5, m)]
-def fort_(Lb, z, D, w0, f=.1, corb=True):
-    """le corps de la chambre forte : un pied de pierre claire qui s'évase, de grands murs de brique, des corbeaux et un parapet qui avance ; w0 : la demi-largeur laissée au portail"""
-    L = [taille([(0, 1, f, f*z), (0, -1, 0, D), (1, 0, 0, Lb), (-1, 0, 0, Lb), (0, 0, 1, z-8), (0, 0, -1, 0)], SOMBRE, 'maconne', groupe(), dt=1, h=8, l=23, x0=-Lb, graine=6), taille([(0, 1, .5, f*z+14), (0, -1, 0, D), (1, 0, 0, Lb), (-1, 0, 0, Lb), (0, 0, 1, 26), (0, 0, -1, 0)], CREME, 'maconne', groupe(), dt=0, h=13, l=29, x0=-Lb, graine=9), bandeau(-Lb, Lb, f*z*.75, 26, 5, 0, y0=-6)]
-    n = int(2*Lb/17); L += [pave(-Lb+8+i*17, -Lb+17+i*17, 0, 9, z-20, z-8, CREME, 'uni', g=groupe(), dt=1) for i in range(n)]+[pave(-Lb, Lb, 1, 1.6, z-20, z-8, NOIR, 'uni', g=groupe(), dt=-1)]
-    return L+[pave(-Lb-1, Lb+1, -D-2, 10, z-8, z, CREME, 'maconne', h=9, l=29, g=(g := groupe()), dt=1), pave(-Lb+5, Lb-5, -D+4, 1, z, z+.3, CREME, 'maconne', h=11, l=23, g=g, dt=-1)]+[pave(-Lb+6+i*19, -Lb+18+i*19, 3, 10, z, z+13, CREME, 'uni', g=groupe(), dt=1) for i in range(int((2*Lb-4)/19))]
 HERBE_ = gam('1c4a1c 2a6a26 3c8a30 58a83c 84c85a')
-def gazon(im, ox, oy, x0, x1, y0, y1, z, g=4):
-    """la petite cour de la poule : un carré d'herbe en hauteur, sa bordure à l'ombre, des touffes, trois fleurs"""
-    d = im.load(); r = random.Random(g)
-    for y in range(round(y0), round(y1)):
-        for x in range(round(x0), round(x1)): t = 1 if y < y0+3 else 2; d[ox+x, round(oy+y-z)] = HERBE_[t][:3]+(255,)
-    for _ in range(int((x1-x0)*(y1-y0)/60)):
-        x, y = r.randint(round(x0)+3, round(x1)-6), r.randint(round(y0)+6, round(y1)-3); c = HERBE_[r.choice((1, 3, 3))][:3]+(255,); [d.__setitem__((ox+x+i, round(oy+y-z)-j), c) for i, j in ((0, 0), (1, 1), (2, 0), (3, 1), (3, 0))]
 POULE_D_OR = ('.............kk..', '............krrk.', '...........krrrk.', '.kk........kffkk.', 'kedk......kfeNekk', 'keddk.....kfeeeyk', 'kdeddk...kfeeekk.', '.kdeddkkkfeeeek..', '.kdfeeeffeeeedk..', '.kdeffffeeedddk..', '..kdeddeeeedddk..', '..kddeeddddddk...', '...kddddddddk....', '....kkcdddkk.....', '......kykyk......', '......ky.ky......', '.....kyykyyk.....')
 def poule_d_or(im, x, y):
     """la poule d'or, dehors, dans sa cour (provisoire : elle a son propre dessin à venir) ; (x, y) : ses pattes"""
@@ -266,27 +195,7 @@ def poule_d_or(im, x, y):
         for i, q in enumerate(l):
             if q != '.': d[x-8+i, y-len(POULE_D_OR)+1+j] = C[q]+(255,)
     for i in range(-7, 5): p = d[x+i-1, y+1]; d[x+i-1, y+1] = tuple(int(v*.6) for v in p[:3])+(p[3],)
-def cour_de_la_poule(im, ox, oy, x0, x1, y0, y1, z):
-    """ce qui fait vivre la cour : un bain de poussière où elle gratte, un nid de paille et ses œufs, des massifs de fleurs dans les coins"""
-    a = np.array(im); Y, X = np.mgrid[:im.height, :im.width]; P = gam('5a3c1c 7c5628 9c7038 bc9050 d8b070'); V = rgb(HERBE_); vert_ = (a[..., None, :3] == V).all(-1).any(-1)
-    cx, cy = ox+4, oy+(y0+y1)/2+6-z; d = np.hypot((X-cx)/52, (Y-cy)/21)+np.sin(np.arctan2((Y-cy)*2.4, X-cx)*7)*.045; m = (d < 1) & vert_; v = np.sin(X*.9+Y*1.7)*np.sin(X*.37-Y*1.1); a[m, :3] = rgb(P)[np.clip(np.where(d > .9, 1, np.where(v > .72, 4, np.where(v < -.74, 1, np.where(d < .5, 3, 2)))), 0, 4)][m]; b = (d >= 1) & (d < 1.07) & vert_; a[b, :3] = V[0]
-    r = random.Random(3)
-    nx, ny = ox+x0+42, oy+y0+24-z; S = gam('6c4410 9c6c20 cc9634 ecc458 fff0a0'); e = np.hypot((X-nx)/19, (Y-ny)/10); m = e < 1.08; a[m, :3] = 0; m = e < 1; an = np.arctan2(Y-ny, X-nx); k = np.floor(an*9+e*3).astype(int); a[m, :3] = rgb(S)[np.clip(np.where(e < .55, 0, 2+(k % 3)-(e < .7)), 0, 4)][m]; im.paste(Image.fromarray(a)); dr = ImageDraw.Draw(im)
-    for i in range(22): t = r.uniform(0, 6.28); u = r.uniform(.72, 1.05); x, y = nx+19*u*math.cos(t), ny+10*u*math.sin(t); dr.line((x-3*math.sin(t), y+2*math.cos(t), x+3*math.sin(t), y-2*math.cos(t)), fill=S[r.choice((1, 3, 4))])
-    for u, w in ((-6, 0), (6, 0), (0, 3)):      # ses œufs
-        x, y = round(nx+u), round(ny+w-4)
-        for j in range(-6, 6):
-            l = (1-(j/6.2)**2)**.5*4.4*(1+.03*j)
-            for i in range(-6, 7):
-                if abs(i) < l+1.1: im.putpixel((x+i, y+j), N if abs(i) >= l or j in (-6, 5) else tuple(OR[4 if (i-1)**2+(j+2)**2 < 3 else 3 if i-j > -1 else 2 if i-j > -5 else 1][:3])+(255,))
-    F_ = (gam('8c1c2c d84050 f88890'), gam('a87010 f0c030 fff0a0'), gam('8890a8 e0e8f4 ffffff'))
-    for sx, sy, w, h_ in ((x0+16, y1-8, 26, 13), (x1-18, y1-8, 28, 13), (x1-20, y0+16, 30, 14)):      # les massifs
-        x_, y_ = ox+sx, oy+sy-z; a = np.array(im); e = np.hypot((X-x_)/(w*.62), (Y-y_+h_*.5)/(h_*.8))+np.sin(X*1.1)*np.sin(Y*1.3)*.09; m = e < 1; a[m, :3] = 0; m = m & np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1); t = 2+((X-x_)*.5-(Y-y_+h_*.5) > 4)*1-((X-x_)*.5-(Y-y_+h_*.5) < -5)*1+(np.sin(X*1.9+Y)*np.sin(Y*2.1) > .55); a[m, :3] = rgb(HERBE_)[np.clip(t, 0, 4)][m]; im.paste(Image.fromarray(a))
-        for i in range(8):
-            u, v_ = r.uniform(-.48, .48)*w, r.uniform(-1.05, .02)*h_; C = F_[i % 3]; x, y = round(x_+u), round(y_+v_)
-            for i_, j_, k_ in ((0, 0, 2), (1, 0, 1), (-1, 0, 1), (0, 1, 0), (0, -1, 1)): im.putpixel((x+i_, y+j_), C[k_])
 def abreuvoir(x, y, z): return [pave(x-13, x+13, y-9, y, z, z+7, CREME, 'maconne', h=8, l=30, g=(g := groupe()), dt=1), pave(x-10, x+10, y-7, y-2, z+7, z+7.2, gam('123a5c 1c5c8c 2c82b4 58b0d4 b4e4f4'), 'uni', g=groupe(), dt=-1)]
-def perchoir(x, y, z): return [pave(x+u-1.6, x+u+1.6, y-3, y, z, z+17, FONCE, 'bois', axe='z', g=groupe(), dt=1) for u in (-15, 15)]+[rondin(x-20, x+20, y-1, z+18, 2.4, CHENE, 'bois', g=groupe(), dt=1), rondin(x-20, x+20, y-1, z+10, 2, CHENE, 'bois', g=groupe(), dt=1)]
 def ombre_propre(im, n=5):
     """l'ombre au sol sans fentes : un trou de quelques pixels entre deux ombres est à l'ombre aussi"""
     a = np.array(im); o = (a[..., 3] > 0) & (a[..., 3] < 255); v = a[..., 3] == 0; al = int(np.median(a[..., 3][o])) if o.any() else 0; pl = o | (a[..., 3] == 255)
@@ -294,13 +203,6 @@ def ombre_propre(im, n=5):
     for i in range(1, n+1): haut |= np.roll(pl, i, 0); bas |= np.roll(o, -i, 0)
     a[v & haut & bas] = (0, 0, 0, al); return Image.fromarray(a)
 OEUFS = []      # les gros œufs d'or des tours : (x, y, z, rayon, hauteur)
-def polis(im, ox, oy):
-    """les gros œufs d'or, polis : de grandes bandes nettes, un éclat en haut à droite, un reflet au pied à gauche"""
-    a = np.array(im); O = rgb(OR); G = np.concatenate([O, rgb(gam('fffbe0'))])
-    for x, y, z, r, h in OEUFS:
-        x0, x1, y0, y1 = [int(round(v)) for v in (ox+x-r-2, ox+x+r+3, oy+y-z-h-2, oy+y-z+r*.9)]; p = a[y0:y1, x0:x1, :3]; m = (p[..., None, :] == O).all(-1).any(-1); ys = np.nonzero(m.any(1))[0]; top = ys[0]; Y, X = np.mgrid[:p.shape[0], :p.shape[1]]; u = (X-(x1-x0-1)/2)/r; v = (Y-top)/h*2-.86; H = np.hypot(u-.2, (v+.25)*.92)
-        t = np.where(H < .46, 3, np.where(H < .86, 2, 1)); L = u*.75-v*.62; t = np.where((L < -.62) & (H > .8), np.where(H > 1.12, 0, 1), t); t = np.where((np.hypot((u-.34)*1.25, v+.42) < .27), 4, t); t = np.where(np.hypot((u-.40)*1.5, v+.50) < .13, 5, t); re = (np.abs(np.hypot(u/.985, (v+.02)/1.02)-.86) < .045) & (u < -.3) & (v > .1) & (v < .62); t = np.where(re, 2, t); p[m] = G[t][m]
-    im.paste(Image.fromarray(a))
 LAME = ('...k...', '..kGk..', '..kGk..', '.kEGDk.', '.kEGDk.', '.kEGDk.', '.kEGDk.', '.kEGDk.', '.kEGDk.', '.kEGDk.', '.kEGDk.', '.kEGDk.', '.kEGDk.', '.kEGDk.', 'kkkkkkk', 'koPOPok', 'kkkkkkk', '..kwk..', '..kwk..', '..kPk..', '...k...')      # une épée, la pointe en haut
 FER_LANCE = ('...k...', '..kGk..', '.kEGDk.', '.kEGDk.', 'kEEGDDk', 'kEEGDDk', 'kEEGDDk', '.kEGDk.', '..kGk..', '..kCk..', '.kOPOk.', '.kkkkk.')
 def lettres_(d, x, y, G, T, dy=1):
@@ -415,7 +317,7 @@ def tour_rondins(x, y, r, h, m=CHENE, k=.62, tete=True):
     """une tour de gros troncs dressés en rond, cerclée de cordes ; dedans, un œuf sculpté dans le bois"""
     n = 15; L = [tour(x, y, 0, h, ((0, r-3), (h, r-3)), FONCE, 'uni', g=groupe(), k_=k)]
     for i in range(n): t = math.radians(i*360/n+6); L.append(tronc(x+(r-2)*math.cos(t), y+k*(r-2)*math.sin(t), 0, h+(10 if tete else 0), 6.4, dt=1 if i % 3 else 0))
-    L += [tour(x, y, z, z+5, ((z, r+5), (z+5, r+5)), CORDE_, 'osier', g=groupe(), k_=k*1.02, dt=1) for z in ((h*.36, h*.72) if tete else (h*.5,))]
+    L += [tour(x, y, z, z+5, ((z, r+5.6), (z+5, r+5.6)), CORDE_, 'osier', g=groupe(), k_=k*1.18, dt=1) for z in ((h*.36, h*.72) if tete else (h*.5,))]
     return L+([oeuf(x, y, h-2, r*.95, r*2.35, BLOND)] if tete else [])
 CORDE_ = gam('3a2410 6e4c26 a47c44 cca868 ead09a'); BLOND = gam('5c3414 8c5828 bc8444 dcac68 f2d49c')
 def etage_bois(x0, x1, y, D, z, h, pas=26, croix=True, fen=(1, 3), saillie=5, libre=None):
@@ -461,100 +363,15 @@ def remise(w=100, h=74, cadre=8, quoi='armes'):
 def bois_portail(a):
     """le portail en bois : le cadre et les ferrures y passent"""
     a = np.array(boise(a)); T = {tuple(q[:3]): tuple(w[:3]) for q, w in zip(FER, gam('1e130c 382214 54351f 7c5434 a87c4c'))}; k = a[..., :3].reshape(-1, 3); u, inv = np.unique(k, axis=0, return_inverse=True); a[..., :3] = np.array([T.get(tuple(int(x) for x in q), tuple(q)) for q in u], np.uint8)[inv].reshape(a.shape[:2]+(3,)); return a
-def cour_(L, Lb, r, z, yb, palier, D):
-    """la terrasse et sa cour d'herbe, l'abreuvoir, le perchoir ; rend les bornes de l'herbe et ses formes"""
-    x0, x1, y0, y1 = -Lb+r+(16 if palier == 3 else 10), Lb-r-(16 if palier == 3 else 10), yb+14, -14; xt = {1: 48, 2: 54, 3: 58}[palier]
-    L += abreuvoir(x0+(56 if palier == 2 else 58), y1-6, z)+perchoir(x1-(62 if palier == 2 else 62), y1-(8 if palier == 2 else 8), z); m = BLOND if palier == 1 else CREME
-    return (x0, x1, y0, y1), [pave(x0-4, x1+4, y0-4, y1+4, z, z+2.5, m, 'uni', g=groupe(), dt=1), pave(x0, x1, y0, y1, z+2.5, z+2.8, HERBE_, 'uni', g=groupe(), dt=-1)]
 def brins(im, ox, oy, x0, x1, y0, y1, z, n):
     d = im.load(); v0 = {HERBE_[i][:3] for i in range(5)}; rr = random.Random(5)
     for _ in range(n):
         x, y = rr.randint(round(x0)+3, round(x1)-7), rr.randint(round(y0)+4, round(y1)-3); c = HERBE_[rr.choice((1, 4, 4))]; Q = [(ox+x+i, round(oy+y-z-3)-j) for i, j in ((0, 0), (1, 1), (2, 0), (3, 1), (3, 0))]
         if all(d[q][:3] in v0 for q in Q): [d.__setitem__(q, c) for q in Q]
-def tresor2(poule=True, plein=.62):
-    """palier 2 : la chambre forte de pierre, ses deux tours et leurs œufs de pierre ; à gauche l'armurerie, sa salle de pierre et son étage en pans de bois, au bout d'une galerie ; à droite la paie"""
-    Lb, z, D, r = 188, 116, 200, 28; w, h, c_ = 66, 86, 11; wa, ha = 74, 50; m = w/2+c_+7; L = fort_(Lb, z, D, m); fz = lambda e: round(.1*(z-e))+1; av, zp, n = 20, 16, 3; hp = zp-6+h+c_+8; me = m-8
-    L += [mur(-m, m, -4, av, 0, hp), pave(-m-3, m+3, -4, av+4, 0, zp+2, CREME, 'maconne', h=10, l=25, g=groupe(), dt=0), pave(-m-4, m+4, -4, av+5, hp, hp+7, CREME, 'maconne', h=8, l=23, g=groupe(), dt=1)]+[pave(q*m-6, q*m+6, av-6, av+6, 0, hp, CREME, 'maconne', h=11, l=30, g=groupe(), dt=1) for q in (-1, 1)]+[oeuf(q*m, av, hp+7, 6.5, 16, CREME) for q in (-1, 1)]
-    L += [pave(-me, me, av, av+7*(k+1), 0, zp*(n-k)/(n+1)+1, CREME, 'maconne', h=99, l=27, g=groupe(), dt=1, graine=3+k) for k in range(n)]+pose_tampon(grand_portail(w, h, c_, 2), 0, zp, av, 5); PORTES.append((round(-w/2), round(av-zp-h), round(w/2), round(av-zp)+2, True)); xa = (m+10+Lb-r)/2
-    for q in (-1, 1):
-        L += pose_tampon(reserve_d_or(wa, ha, 8, plein), q*xa, 30, fz(36)+1, 4)+tour_forte(q*Lb, -r*.4, r, 174, CREME)
-    # à droite, la paie : une salle de pierre, un étage de bois
-    a, b, y, Da, za = Lb+14, Lb+176, -40, 112, 92; L += [mur(a, b, y-Da, y, 0, za), pave(a-2, b+3, y-Da, y+4, 0, 13, CREME, 'maconne', h=12, l=27, g=groupe(), dt=0), pave(a-2, b+4, y-Da, y+5, za, za+6, CREME, 'maconne', h=7, l=25, g=groupe(), dt=1)]+[pave(x-7, x+7, y-5, y+5, 0, za, CREME, 'maconne', h=11, l=30, g=groupe(), dt=1) for x in (b-5,)]
-    xm = (a+r+b)/2-9; L += pose_tampon(alcove(92, 74, 11, 'paie'), xm, 0, y, 6)+etage_bois(a, b-2, y, Da-8, za+6, 40, 27, fen=(1, 3, 5), libre=(xm-52, xm+52))+vert(a-6, b+6, Da+2, za+46, y+4, 1.05)
-    for x in (xm-34, xm+34): L += nichoir(x, y-28, za+46+32*1.05, 12, 24)
-    # à gauche, l'armurerie : une tour carrée, et la galerie qui y mène
-    x0, x1, y, Da, za = -468, -338, -46, 78, 128; xm = (x0+x1)/2; L += [mur(x0, x1, y-Da, y, 0, za), pave(x0-3, x1+3, y-Da, y+4, 0, 13, CREME, 'maconne', h=12, l=27, g=groupe(), dt=0), pave(x0-4, x1+4, y-Da-4, y+5, za, za+7, CREME, 'maconne', h=7, l=25, g=groupe(), dt=1)]+[pave(x-7, x+7, y-6, y+5, 0, za, CREME, 'maconne', h=11, l=30, g=groupe(), dt=1) for x in (x0+4, x1-4)]
-    L += pose_tampon(alcove(92, 92, 11, 'armes'), xm, 0, y, 6)+etage_bois(x0-3, x1+3, y+1, Da+2, za+7, 58, 27, fen=(0, 4), croix=False, libre=(xm-30, xm+30)); F_, aretes = fleche(x0-3, x1+3, y-Da-1, y+6, za+65, 2.); L += F_
-    zg = 74; yg = -78; L += [pave(x1-2, -Lb-r+8, yg-34, yg+3, zg-7, zg, FONCE, 'bois', long=60, g=groupe(), dt=1)]+galerie_(x1-2, -Lb-r+10, yg, 32, zg, 32)
-    for x in (x1+22, -Lb-r-16): L += [pave(x-6, x+6, yg-30, yg, 0, zg-7, CREME, 'maconne', h=9, l=24, g=groupe(), dt=1), pave(x-9, x+9, yg-32, yg+2, 0, 10, CREME, 'maconne', h=10, l=25, g=groupe(), dt=0)]+[taille([(0, 1, 0, yg+1), (0, -1, 0, -yg+4), (s*.8, 0, -1, s*.8*x-zg+34), (-s*.8, 0, 1, -s*.8*x+zg-28), (0, 0, 1, zg-7), (0, 0, -1, -zg+34)], FONCE, 'bois', groupe(), axe=(.7*s, 0, .7), dt=1) for s in (-1, 1)]
-    yb = -98; zs = z+12; Lp, Dh = CORPS[2]['Lp'], CORPS[2]['D']; L += [pave(-Lp-3, Lp+3, yb-Dh-4, yb+9, z, zs, CREME, 'maconne', h=7, l=25, g=groupe(), dt=1)]+[pave(-24, 24, yb+9, yb+9+6*(k+1), z, zs-4*(k+1), CREME, 'maconne', h=99, l=25, g=groupe(), dt=1, graine=3+k) for k in range(2)]
-    M_, peint2 = poulailler(2, zs, yb, poule); L += M_+rampe(-55, yb+9, zs, 30, 15, sol=z); (gx0, gx1, y0, y1), herbe = cour_(L, Lb, r, z, yb, 2, D)
-    def peint(im, ox, oy):
-        brins(im, ox, oy, gx0, gx1, y0, y1, z, 150); cour_de_la_poule(im, ox, oy, gx0, gx1, y0, y1, z+3); q = Image.fromarray(np.array(FO.etendard('plaines', 72)))
-        for u in (-1, 1): sur_rond(im, ox, oy, u*Lb, -r*.4, r, 48, q)
-        aretes(im, ox, oy); e = Image.fromarray(grand_ecu(19, 40)); im.alpha_composite(e, (round(ox+xm-e.width/2), round(oy-46+6-(za+36)-e.height/2)))
-        if poule: import poule_d_or as PO; PO.pose(im, PO.CHOIX(), ox+36, round(oy+(y0+y1)/2+12-z))
-    im, ox, oy = rends(L+herbe, 1040, 640, bas=80, peint=[peint, peint2]); return ombre_propre(im), ox, oy
-def tresor1(poule=True, plein=.62):
-    """palier 1 : le même, tout en bois : un fort de troncs dressés, deux tours de rondins et leurs œufs sculptés ; à gauche les armes sous leur poste de guet, à droite le guichet de la paie sous son auvent"""
-    Lb, z, D, r = 158, 74, 178, 23; w, h, c_ = 52, 58, 8; m = w/2+c_+8; wa, ha = 58, 44; xa = (m+6+Lb-r)/2; av = 14
-    L = [pave(-Lb, Lb, -D, -6, 0, z, FONCE, 'uni', g=groupe(), dt=0), pave(-Lb+3, Lb-3, -D+4, -5, z, z+.4, SOL, 'bois', lame=8, long=52, g=groupe(), dt=0)]+palis(-Lb+r, Lb-r, 0, 0, z+12, trous=[(-m-2, m+2)], liens=(.18, .84))+palis(-Lb-2, Lb+2, -D, z-4, z+20, liens=())
-    hp = 10+h+c_+6; L += pans(-m, m, -4, av, 0, hp)+[tronc(q*m, av-1, 0, hp+6, 8, FONCE, 0) for q in (-1, 1)]+[rondin(-m-13, m+13, av+1, hp+4, 7, CHENE, 'bois', g=groupe(), dt=1)]+[oeuf(q*m, av-1, hp+9, 6, 15, BLOND) for q in (-1, 1)]
-    L += [pave(-m+8, m-8, av, av+8*(k+1), 0, 10-5*k, CHENE, 'bois', long=44, g=groupe(), dt=1) for k in range(2)]+pose_tampon(bois_portail(grand_portail(w, h, c_, 1)), 0, 10, av+2, 4); PORTES.append((-w//2, av-10-h, w//2, av-8, True))
-    for q in (-1, 1): L += pose_tampon(bois_portail(reserve_d_or(wa, ha, 7, plein)), q*xa, 17, 8, 5)+tour_rondins(q*Lb, -r*.4, r, 118)
-    # à droite, le guichet de la paie sous son toit
-    a, b, y, Da, za = Lb+r-6, Lb+r+122, -34, 84, 84; xm = (a+b)/2+3; L += pans(a, b, y-Da, y, 0, za)+pose_tampon(remise(96, 70, 8, 'paie'), xm, 0, y+2, 4)+vert(a-7, b+7, Da+4, za, y+8, .95)+nichoir(xm-30, y-20, za+28*.95, 12, 24)+nichoir(xm+30, y-20, za+28*.95, 12, 24)
-    # à gauche, les armes, et au-dessus le poste de guet ; la passerelle qui y mène
-    x0, x1, y, Da, za = -360, -242, -40, 74, 96; xm2 = (x0+x1)/2; L += pans(x0, x1, y-Da, y, 0, za)+pose_tampon(remise(96, 78, 8, 'armes'), xm2, 0, y+2, 4)+[pave(x0-9, x1+9, y-Da-6, y+11, za, za+6, CHENE, 'bois', long=60, g=groupe(), dt=1)]
-    L += palis(x0-8, x1+8, y+7, za+6, za+28, 5, liens=(.5,))+palis(x0-8, x1+8, y-Da-4, za+6, za+28, 5, liens=())+[tronc(x, y+7-k*9.5, za+6, za+28+(k % 2)*2, 5, dt=k % 2) for x in (x0-7, x1+7) for k in range(1, 9)]
-    a2, b2, y2, D2, z2 = x0+10, x1-10, y-10, Da-18, za+66; L += pans(a2, b2, y2-D2, y2, za+6, z2); F_, aretes = fleche(a2, b2, y2-D2, y2, z2, 1.9, 9); L += F_
-    for q in (-1, 1): L += pose_tampon(fenetre_bois(), xm2+q*33, za+36, y2, 2.4)
-    zg = z; yg = -76; X0, X1 = x1+2, -Lb-r+8; L += [pave(X0, X1, yg-26, yg, zg-5, zg, CHENE, 'bois', axe='z', lame=8, g=groupe(), dt=1), rondin(X0, X1, yg+1, zg-8, 4, FONCE, 'bois', g=groupe(), dt=1), rondin(X0, X1, yg, zg+17, 2.4, CHENE, 'bois', g=groupe(), dt=1), rondin(X0, X1, yg-26, zg+17, 2.4, CHENE, 'bois', g=groupe(), dt=1)]+[tronc((X0+X1)/2+s*.26*(X1-X0), v, 0, zg+20, 4.6, FONCE, 0) for v in (yg-26, yg) for s in (-1, 1)]
-    yb = -92; zs = z+8; Lp, Dh = CORPS[1]['Lp'], CORPS[1]['D']; L += [pave(-Lp-3, Lp+3, yb-Dh+6, yb+8, z, zs, CHENE, 'bois', long=70, g=groupe(), dt=1)]+[pave(-22, 22, yb+8, yb+15, z, zs-4, CHENE, 'bois', long=30, g=groupe(), dt=1)]
-    M_, peint2 = poulailler(1, zs, yb, poule); L += M_+rampe(-49, yb+9, zs, 26, 15, sol=z); (gx0, gx1, y0, y1), herbe = cour_(L, Lb, r-4, z, yb, 1, D)
-    def peint(im, ox, oy):
-        brins(im, ox, oy, gx0, gx1, y0, y1, z, 120); cour_de_la_poule(im, ox, oy, gx0, gx1, y0, y1, z+3); q = Image.fromarray(np.array(FO.etendard('plaines', 52)))
-        for u in (-1, 1): sur_rond(im, ox, oy, u*Lb, -r*.4, r+5, 34, q)
-        aretes(im, ox, oy); e = Image.fromarray(armes()); im.alpha_composite(e, (round(ox+xm2-e.width/2), round(oy+y2-za-36-e.height/2)))
-        if poule: import poule_d_or as PO; PO.pose(im, PO.CHOIX(), ox+36, round(oy+(y0+y1)/2+12-z))
-    im, ox, oy = rends(L+herbe, 800, 560, bas=70, peint=[peint, peint2]); return ombre_propre(im), ox, oy
 @functools.lru_cache(None)
-def tresor(palier=3, poule=True, plein=.62):
-    """le trésor : une énorme chambre forte, l'or derrière ses grilles, deux ailes et leurs alcôves (les armes, la paie) ; sur son toit, la maison de la poule et sa petite cour à l'air libre (R, 29/12)"""
-    if palier < 3: return {1: tresor1, 2: tresor2}[palier](poule, plein)
-    B = GROS[palier]; Lb, z, D, r = (B[k] for k in ('L', 'z', 'D', 'r')); w, h, c_ = B['porte']; wa, ha = B['arche']; m = w/2+c_+7; L = fort_(Lb, z, D, m); fz = lambda e: round(.1*(z-e))+1; oe = OR if palier == 3 else CREME; zp = 26 if palier == 3 else 8
-    av = 22; hp = zp-8+h+c_+10; L += [mur(-m, m, -4, av, 0, hp), pave(-m-3, m+3, -4, av+4, 0, zp+2, CREME, 'maconne', h=11, l=25, g=groupe(), dt=0), pave(-m-4, m+4, -4, av+5, hp, hp+8, CREME, 'maconne', h=9, l=23, g=groupe(), dt=1)]+[pave(q*m-6, q*m+6, av-6, av+6, 0, hp, CREME, 'maconne', h=11, l=30, g=groupe(), dt=1) for q in (-1, 1)]+[tour(q*m, av-1, hp+8, hp+30, ((hp+8, 6), (hp+15, 8.6), (hp+23, 7), (hp+30, .8)), CREME, 'uni', g=groupe(), k_=.8, dt=1) for q in (-1, 1)]
-    n = 6 if palier == 3 else 3; me = m-8; L += [pave(-me, me, av, av+7*(k+1), 0, zp*(n-k)/(n+1)+1, CREME, 'maconne', h=99, l=27, g=groupe(), dt=1, graine=3+k) for k in range(n)]+pose_tampon(grand_portail(w, h, c_, palier), 0, zp, av, 5); PORTES.append((round(-w/2), round(av-zp-h), round(w/2), round(av-zp)+2, True))
-    if palier == 3:
-        for q in (-1, 1): L += [pave(q*(me+8)-9, q*(me+8)+9, av-2, av+7*n+2, 0, 20, CREME, 'maconne', h=10, l=22, g=groupe(), dt=1), pave(q*(me+8)-11, q*(me+8)+11, av-2, av+7*n+4, 20, 25, CREME, 'uni', g=groupe(), dt=1), oeuf(q*(me+8), av+7*n-8, 25, 10, 26, CREME)]
-    xa = (m+10+Lb-r)/2
-    for q in (-1, 1):
-        L += pose_tampon(reserve_d_or(wa, ha, 9 if palier == 3 else 7, plein), q*xa, 33, fz(40)+1, 4)
-        L += [taille([(0, 1, .2, 11+.2*z), (0, -1, 0, 0), (1, 0, 0, q*x+7), (-1, 0, 0, -q*x+7), (0, 0, 1, z-22), (0, 0, -1, 0)], CREME, 'maconne', groupe(), dt=1, h=11, l=30) for x in (xa-wa/2-17, xa+wa/2+17)]
-        L += tour_forte(q*Lb, -r*.4, r, B['H'][0], oe)+(tour_forte(q*(Lb-6), -D+12, r-6, B['H'][1], oe) if palier == 3 else [])
-        if palier == 3 and q < 0:      # à gauche, l'armurerie, et le pont couvert qui la relie au trésor (R, 29/12)
-            A_, peint3 = armurerie(-500, -96); L += A_+pont_(-428, -Lb-r+6, -74, 44, 92)+galerie_(-420, -Lb+2, -80, 32, 92, vu=(-412, -Lb-r))
-        if palier == 3 and q > 0:
-            Lw, zw, ya, Da = B['aile']; L += aile(q, Lb-10, Lw, zw, -ya, Da); xw = (Lb+r+Lw-28)/2; L += pose_tampon(alcove(112, 112, 13, 'armes' if q < 0 else 'paie'), q*xw, 0, -ya+fz(0)+7, 6)
-            L += ronde(q*Lw, -ya-6, 34, 218, 90)
-    yb = -112 if palier == 3 else -92; zs = z+14; Lp = CORPS[palier]['Lp']; Dh = CORPS[palier]['D']; L += [pave(-Lp-3, Lp+3, yb-Dh-4, yb+9, z, zs, CREME, 'maconne', h=8, l=25, g=groupe(), dt=1)]+[pave(-24, 24, yb+9, yb+9+6*(k+1), z, zs-4.6*(k+1), CREME, 'maconne', h=99, l=25, g=groupe(), dt=1, graine=3+k) for k in range(2)]
-    M_, peint2 = poulailler(palier, zs, yb, poule); L += M_; xt = {2: 54, 3: 58}[palier]; L += rampe(-xt-1, yb+9, zs, 34, 15, sol=z)
-    x0, x1, y0, y1 = -Lb+r+16, Lb-r-16, yb+14, -14
-    L += abreuvoir(-xt-70, y1-16, z)+perchoir(xt+62, y1-22, z)
-    herbe = [pave(x0-4, x1+4, y0-4, y1+4, z, z+2.5, CREME, 'uni', g=groupe(), dt=1), pave(x0, x1, y0, y1, z+2.5, z+2.8, HERBE_, 'uni', g=groupe(), dt=-1)]
-    def peint(im, ox, oy):
-        polis(im, ox, oy); d = im.load(); v0 = {HERBE_[i][:3] for i in range(5)}; rr = random.Random(5)
-        for _ in range(230 if palier == 3 else 110):
-            x, y = rr.randint(round(x0)+3, round(x1)-7), rr.randint(round(y0)+4, round(y1)-3); c = HERBE_[rr.choice((1, 4, 4))]; Q = [(ox+x+i, round(oy+y-z-3)-j) for i, j in ((0, 0), (1, 1), (2, 0), (3, 1), (3, 0))]
-            if all(d[q][:3] in v0 for q in Q): [d.__setitem__(q, c) for q in Q]
-        cour_de_la_poule(im, ox, oy, x0, x1, y0, y1, z+3)
-        q = Image.fromarray(np.array(FO.etendard('plaines', 96 if palier == 3 else 56)))
-        for u in (-1, 1):
-            sur_rond(im, ox, oy, u*Lb, -r*.4, r, 62 if palier == 3 else 32, q)
-            if palier == 3 and u > 0:
-                Lw, zw, ya, Da = B['aile']; colombage(im, ox, oy, u*Lw, -ya-6, 37, 192, 218); baie(im, round(ox+u*Lw), round(oy-ya-6+.62*37-196)); sur_rond(im, ox, oy, u*Lw, -ya-6, 34, 126, Image.fromarray(verriere(9, 30, 4))); sur_rond(im, ox, oy, u*Lw, -ya-6, 34, 60, Image.fromarray(verriere(9, 30, 4)))
-        if poule: import poule_d_or as PO; PO.pose(im, PO.CHOIX(), ox+36, round(oy+(y0+y1)/2+12-z))
-    im, ox, oy = rends(L+herbe, 1240 if palier == 3 else 600, 760, bas=90, peint=[peint, peint2]+([peint3] if palier == 3 else [])); return ombre_propre(im), ox, oy
+def tresor(palier=3, poule=True):
+    """le trésor (`tresor.py`), aux paliers 1, 2 et 3"""
+    import tresor as TR; return getattr(TR, f'tresor{palier}')(poule)
 FAIRE = dict(tresor=tresor)
 BATIS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'batiments')
 def garde(nom, palier, r, sortie=None):

@@ -107,6 +107,8 @@ def grain(q, X, Y, Z, n, g):
         a = np.floor((np.degrees(np.arctan2((Y-q['y'])/q['k'], X-q['x']))+360)/14).astype(int); v = np.floor(Z/2).astype(int); return np.where((a+v) % 2 == 0, 1, -1), zero[1]
     if t == 'bout':      # le fond d'un tonneau : des planches debout, une traverse ; sur le dessus, les douves
         bout = n[..., 1] > .5; d, _ = bois(np.where(bout, Z, Y), (X-q['x'])*1.0+60, g); u = np.floor(X-q['x']+60).astype(int) % 6; return np.where(bout, d*(hasard(g)[np.floor((X-q['x']+60)/6).astype(int) % 97, 5] < .6), d), np.where(bout, u == 0, np.floor(np.degrees(np.arcsin(np.clip((X-q['x'])/q['r'], -1, 1)))/18).astype(int) != np.floor(np.degrees(np.arcsin(np.clip((X-1-q['x'])/q['r'], -1, 1)))/18).astype(int))
+    if t in CV.SORTES and q['f'] == 'tour' and 'fuseau' in q:      # chaque rang a son nombre de tuiles : elles gardent leur taille jusqu'à la pointe ; fuseau : le bas du toit, d'où partent les rangs
+        v = Z-q['fuseau']+4; k = np.floor(v/8); R = np.maximum(1, np.interp(k*8+q['fuseau'], *zip(*q['galbe']))); n = np.maximum(6, np.round(2*math.pi*R/10)); return CV.grain(t, (np.arctan2((Y-q['y'])/q['k'], X-q['x'])/(2*math.pi)+1)*n*10+(k % 2)*.0, v, g)
     if t in CV.SORTES and q['f'] == 'tour': return CV.grain(t, np.arctan2((Y-q['y'])/q['k'], X-q['x'])*q.get('r', 20)+300, (Z-q['z0'])*q.get('serre', 1.)+4, g)      # le cône d'une tour ronde : les rangs tournent autour, et les tuiles se resserrent vers la pointe
     if t in CV.SORTES: xc = q.get('xc'); return CV.grain(t, *((X+300, Z-Y-q.get('v0', 0)) if xc is None else (Y+300, q.get('v0', 0)-np.abs(X-xc)*1.25)), g)      # les couvertures dessinées pièce par pièce
     if t in ('chaume', 'bardeaux', 'lauze'):      # une couverture : des rangs qui descendent ; vue de face, ou (`xc`) les deux pans d'un pignon
@@ -149,6 +151,7 @@ def grain(q, X, Y, Z, n, g):
     if t == 'fer': C = np.floor((X+Y*2+Z+g*7)).astype(int) % 23; return np.where(C == 0, 1, 0)*haut, zero[1]
     return zero
 # ─── le dessin ───
+MATIERE = None      # une matière peinte au lieu des tons (`rempart.matiere`)
 def solide(formes, taille_=(64, 64, 32, 48), ombres=True, plat=(), graine=1, carte=False):
     """l'image des formes (carte : et quelle forme est à chaque pixel) ; plat : les groupes sur lesquels on marche, ou un mur (les autres y posent leur trait noir et leur ombre, eux n'en ont pas) ; seuls, les objets rendent aussi leur contour"""
     w, h, cx, sol = taille_; Xs, Ys = np.meshgrid(np.arange(w), np.arange(h)); sx, sy = Xs-cx+.5, Ys-sol+.5; Z = np.full((h, w), -1e8); I = np.full((h, w), -1); NO = np.zeros((h, w, 3))
@@ -180,6 +183,12 @@ def solide(formes, taille_=(64, 64, 32, 48), ombres=True, plat=(), graine=1, car
     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         g2, z2, i2, p2 = dec(G, dx, dy, -1), dec(Z, dx, dy, -1e8), dec(I, dx, dy, -1), dec(est_plat, dx, dy, False)
         noir |= plein & (i2 >= 0) & (g2 != G) & np.where(est_plat, ~p2, ~p2 & (z2 > Z)); noir |= plein & (i2 >= 0) & (g2 == G) & (i2 != I) & (z2 > Z+2.2) & ~est_plat; joint |= plein & (i2 >= 0) & (i2 != I) & (g2 == G) & (z2 > Z+.4) & ~est_plat
-    T = np.where(joint | creux, np.where(est_plat, np.maximum(T-2, 0), np.maximum(T-2, 0)), T); C = np.array([q['m'] for q in formes]+[[N]*5], np.uint8); a = C[I, T]; a[noir] = N; a[~plein] = 0
+    T = np.where(joint | creux, np.where(est_plat, np.maximum(T-2, 0), np.maximum(T-2, 0)), T); C = np.array([q['m'] for q in formes]+[[N]*5], np.uint8); a = C[I, T]
+    if MATIERE:      # la pierre d'une grande maison : la matière de la muraille, au pixel près (`rempart.py`)
+        ombre_ = (noirci if ombres else np.zeros((h, w), bool)) & plein
+        for k, q in enumerate(formes):
+            m = I == k
+            if m.any() and (c_ := MATIERE(q, P[m][:, 0], P[m][:, 1], P[m][:, 2], NO[m], ombre_[m])) is not None: a[m, :3] = c_
+    a[noir] = N; a[~plein] = 0
     if not len(plat): bord = ~plein & (dec(plein, 1, 0, False) | dec(plein, -1, 0, False) | dec(plein, 0, 1, False) | dec(plein, 0, -1, False)); a[bord] = N
     im = Image.fromarray(a.astype(np.uint8), 'RGBA').copy(); return (im, I) if carte else im

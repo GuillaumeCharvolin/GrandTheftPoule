@@ -197,6 +197,11 @@ Toujours commencer par la colonne de gauche.
 ### Les escaliers et les bords ●●
 « ça manque d'épaisseur, pas assez de distinction entre les marches » · « une arrivée » · « la texture est pas suffisante » · « tu mets trop souvent le rocher »
 - **Une marche basse** : un dessus clair, un nez vif, une face sombre de 5 rangs. Sa pierre est celle des blocs taillés (`escaliers.dalle`) : facettes, coups de ciseau, arête ébréchée, un ton différent d'une dalle à l'autre, les joints jamais à l'aplomb. **En haut, toujours un rang de dalles qui coupe la bordure du mur** (`seuil`).
+- **On voit où mène chaque volée** (« cet escalier mène dans l'autre », 29/12) : jamais deux volées empilées dans le même plan. Un aller-retour a un palier à chaque étage, chaque volée descend **devant** la précédente, et son dessous est coupé en biais, d'une autre pierre que le mur (`cachot3.volee`).
+- **Un barreau est rond** (« les barreaux sont plats », 29/12) : un trait noir, l'ombre, le corps, l'éclat à droite ; un pommeau sur les poteaux. Dans une courbe, l'épaisseur se mesure en travers d'elle (`cachot3.garde_corps`).
+- **Rien de peint sur un mur vu de profil** (« c'est bizarre ça », 29/12) : au-delà de 45° sur une paroi ronde, une porte n'est plus qu'une fente ; laisser le mur nu.
+- **Une lanterne a le cœur jaune et blanc** (29/12) : celle du lampadaire (`dehors.LANTERNE`), pas l'ancienne braise orange (`meubles.lanterne`).
+- **Un détail peut être caché** (29/12) : des créneaux derrière une grande pièce n'ont pas à se voir en entier ; ne pas agrandir le bâtiment pour eux. Une petite retouche demandée se fait, se montre, et on s'arrête là.
 - **Un escalier a la pierre de son mur** (« ça va pas avec le mur », 28/12) : noble avec noble (ce qui est royal), rustique avec rustique (tout le reste). Un mur maçonné a son muret **tout autour**, le fond compris, et finit par **une coupe nette** ; rien de naturel ne pousse dessus.
 - **Une route a son bord partout sur la terre** ; elle ne déborde jamais dans un coin.
 - **Deux chaussées qui se rencontrent s'échangent leurs pierres**, une à une, et les joints changent de couleur peu à peu (« travaille la transition entre les deux routes », 28/12) : jamais une couture droite.
@@ -224,8 +229,18 @@ Toujours commencer par la colonne de gauche.
 - **Deux allées qui se prolongent ont la même largeur et les mêmes bordures**, au pixel près.
 - Un tampon peint (`pose_tampon`) perd son propre trait noir (`sans_trait`) : le moteur en pose déjà un.
 - Rien ne flotte : une cabane, un encorbellement montrent les jambes qui les portent, posées sur quelque chose.
+- **Avant de peindre une pièce, chercher la sienne dans la réserve** (revue 20 : « ne pas réutiliser des choses qui existe déjà », « ce que je te reproche souvent »). Porte, herse, escalier, merlon, buisson, herbe, banc, coffre, comptoir, pancarte, lanterne existent : on les pose, on ne les redessine pas. Une grande maison de la place forte se rend avec `rempart.rends` : sa brique et sa pierre sont celles de la muraille, au pixel près.
+- **Peu d'or** : les poignées, les bannières, la poule et ses œufs. Un ornement en forme d'œuf est ocre, mat, moucheté. Un tas d'or ne dit pas « trésor » : des coffres derrière des barreaux, un coffre par case.
+- **Pas d'alcôve creusée avec des objets exposés**, pas d'écu sur deux épées géantes : une porte et sa pancarte, ou un comptoir à fleur de mur.
+- Un socle, un fronton, un panneau de pierre nus « manquent de texture » ; une rambarde garde la même épaisseur partout ; un objet qu'on ne reconnaît pas s'enlève ; devant une table, la place de s'asseoir et de passer ; ce qui est au milieu tombe au pixel au milieu.
 - **v0.4 = première couche de graphismes : pas d'animation nouvelle.**
 - **Lire les réponses de la revue en ligne avant de la remplacer** (`db_list`, collection `avis`) : il en laisse sans le dire.
+- **Une fenêtre sur une tour ronde suit la courbe** (« des petits problèmes de placement des fenêtres, surtout quand ça tourne ») : resserrée, dans la pente des rangs de brique, au milieu de son pan de bois : `rempart.sur_rond`, jamais une image posée à plat. Sur une façade, toutes les fenêtres d'un même étage sont à la même hauteur.
+- **Ce qui est devant se voit en entier** : un gros œuf dans sa couronne ne coupe pas les merlons de devant.
+- **Une grille classique** : des barreaux droits, deux ou trois traverses, le même écart partout ; derrière, peu d'objets, plus sombres, dont rien d'important ne tombe derrière un barreau.
+- **Le liseré du royaume** : le filet du phare, dans sa deuxième couleur, au bord des cordons d'une tour (`rempart.lisere`). **Le petit drapeau** : celui des barques, dans toutes les couleurs (`barques.pavillon`) ; sur un fond calme, jamais devant un autre décor.
+- **Un guichet = une seule grande place**, un seul drap, rien posé dessus. Une pancarte dit l'usage : l'œuf fait penser à la poule, la bourse à l'argent.
+- **Pas d'ombre sans ce qui la fait** : l'ombre d'une couronne disparaît avec la couronne.
 
 ## 3. Jouer sa revue avant lui
 Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait**, avec ses mots. Les corriger. Recommencer jusqu'à n'en trouver aucun. Puis seulement montrer, et dire ce qui reste faible.
@@ -241,3 +256,24 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 | L'assemblage dans l'île | un raccord mur/falaise, une tour coupée par un arbre, l'herbe en bande | la liste des rencontres, puis toute la vue en carreaux (`loupe.py vue.png s.png`) |
 
 **Ce que la machine trouve encore dans la réserve** (pas signalé par lui ; à reprendre quand on se sert de la pièce) : un volet, une lanterne ou un conduit d'un seul ton sur les maisons, la taverne (13), le phare, le vaisselier. Les traits doublés des fenêtres, de la table et du panneau partent tout seuls (`reserve.prends`).
+- **Un bâtiment colle à la route, il n'est jamais dessus** (R, 29/12, le dortoir) : le devant de sa cour finit au ras de la bordure ; le vérifier au zoom sur la carte.
+- **Ce qui est au roi se voit** (R, 30/12) : des filets d'or, quelques tuiles dorées (un rang, pas plus), des étendards, un tapis ; aux jardins aussi (`chateau.cone_royal`, `rang_d_or`, `dorer`, `cour_du_roi.filet_d_or`). L'or souligne, il ne remplit pas.
+- **Montrer un bâtiment en entier**, jusqu'au bout de son drapeau (R, 30/12) : un cadrage qui coupe le haut empêche de juger.
+- **Une ouverture se voit entière** (R, 30/12) : le haut d'une fenêtre ou d'une porte ne passe pas sous la poutre de l'étage, son bas ne s'enfonce ni dans un toit ni derrière un soubassement. Une porte a son seuil, posé au sol, devant le soubassement. L'étage avance : il cache 6 pixels de mur, à compter.
+- **Les fenêtres d'un mur sont d'aplomb sous celles de l'étage** (R, 30/12) ; à côté d'une porte, dans un mur étroit, une seule. Laisser un peu de mur entre une fenêtre et ce qui la borde (contrefort, pierre d'angle).
+- **Le trait noir sous une poutre ne se coupe jamais** (R, 30/12) : une fenêtre qui monte jusqu'à la poutre mange son contour. Garder au moins un pixel de mur entre les deux.
+- **Un pont touche ses deux bâtiments, et on voit à quel étage** (R, 30/12) : son bout ne s'arrête pas en l'air. Le bord d'une terrasse de bois se marque par les petits pieux serrés du poste de guet, sur tout son tour, pareil à gauche et à droite : on comprend que le pont arrive dessous.
+- **L'eau : reprendre celle du puits** (R, 30/12 : « tu as tendance à mal faire l'eau »), jamais en inventer une : la matière de la rivière, l'ombre du bord au fond et à gauche, deux ou trois reflets courts (`tresor.bassine`).
+- **Un objet se dessine à la taille de qui s'en sert** (R, 30/12 : la bassine « trop grande pour une poule ») : la comparer à la poule, pas au banc.
+- **Une grille doit garder** (R, 30/12) : aucun trou où quelqu'un passerait. **Une corde ou un cordon passe derrière le drapeau**, il ne s'arrête pas avant.
+- **Un drapeau sur un mur rond suit sa courbure** (R, 30/12) : on l'incline à la pente du mur, un pixel pour deux, sans le rétrécir (rétréci, la tête de la bête s'écrase) ; chaque œil reste entier (`cachot3.etendards`).
+- **Ce qui dépasse devant se peint en dernier** (R, 30/12 : « les points sont coupés », « problème de layer ») : pointes et créneaux de devant passent sur le chemin et la margelle, et le recouvrement déborde du trait noir, sinon il en reste des pixels perdus. Regarder chaque pointe au zoom. Aucune pointe à moitié derrière une poutre.
+- **Le château des montagnes** (R, 30/12) : la roche derrière et un peu au pied, jamais à la place de la façade (« moins de roche en vrai ») ; **l'ours est doré partout**, bleu sur rouge il se perd.
+- **L'eau qui ruisselle sur un bâtiment** (R, 30/12 ; `trone.filet`, `trone.ecume`) : on lit tout son trajet, d'où elle sort, le toit qu'elle suit dans le sens de la pente, la gouttière, le mur, et où elle arrive (canal ou rivière). **Peu de chutes, toutes sorties de la montagne** ; la neige ne coule pas (« un poil trop d'eau, surtout celle qui vient de la neige »). L'eau ne remonte pas un faîte : elle tombe sur le pan de devant. Jamais sur une fenêtre, un écu ou une bannière.
+- **Au pied d'un bâtiment, aucun trou** (R, 30/12, seize points « usuels ») : l'eau touche le mur, sans berge brune ; le pavé remplit l'angle entre une tour et le mur, sans brin d'herbe. Faire commencer l'eau et le sol sous le bâtiment. Le regarder à chaque pied de mur, au zoom.
+- **Une balustrade se détache de son fond** (R, 30/12, le balcon « pas joli en terme de texture ») : pierre taillée claire, balustres tournés sur la brique à l'ombre, un seul filet doré (`trone.balcon_`). Gris sur gris, elle se perd.
+- **Une fenêtre sur le flanc d'une tour se dessine étroite**, puis s'incline (`trone.sur_flanc`) : lui ôter des colonnes casse sa pointe. **Pas de neige en dents de scie** sur un toit pointu.
+- **Un escalier a la largeur du sol où il mène** (R, 30/12).
+- **Une tour qui flanque un mur a son pied devant lui** (R, 30/12 : « faut allonger un peu la tour, problème de layer ») : sinon la plinthe et les pierres d'angle du voisin la coupent.
+- **L'originalité d'un bâtiment se voit** (R, 30/12, la cascade-porte refusée : « visuellement pas si impressionnant et l'originalité viendrait d'une nouvelle mécanique ») : une silhouette, une masse, un lieu ; jamais une règle de jeu à inventer pour que l'idée tienne. Une porte dans une falaise n'est pas un bâtiment.
+- **Un trésor doit se lire comme un trésor, et la poule y vit en hauteur** (R, 30/12, la cathédrale) : des coffres derrière des grilles, des murs de muraille, des meurtrières en bas ; jamais un jardin de plain-pied avec la rue.

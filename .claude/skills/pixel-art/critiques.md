@@ -301,3 +301,5 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Ce qui est entre deux bâtiments se voit en entier** (R, 31/12) : une tour glissée entre deux voisins a ses quatre bords et des créneaux entiers ; ses voisins ont un mur droit et un toit en retrait, jamais un toit posé dessus.
 - **Un bord de quai a une pierre claire nette**, soulignée d'un trait, ses joints réguliers, ses angles continus ; pas une bande grise du même ton que le sol (R, 31/12).
 - **Une tour ronde ouverte** : un plancher uni, des créneaux bas et espacés. Un petit toit rond à anneau d'or doit être pointu, sinon l'anneau se casse (R, 31/12).
+- **Un corps plus petit entre deux grands arrive au milieu de leurs murs** (R, 31/12), jamais à leur coin du fond : à l'écran, son dessus tombe vers le milieu de leur façade, pas à la hauteur de leurs toits. Régler sa profondeur (Y), pas sa hauteur ni ses bords.
+- **Pas de barrière là où un bâtiment ferme déjà** (R, 31/12) : elle brouille la porte qui s'y trouve.

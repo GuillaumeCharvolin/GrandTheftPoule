@@ -3,13 +3,14 @@ Repère : x = 0 dans l'axe du château, y = 0 au pied de la cathédrale, en pixe
 import sys; sys.dont_write_bytecode = True
 import os, functools; ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI)
 QUAI = [(-506, -236), (470, -236), (540, -172), (540, 16), (432, 110), (-468, 110), (-576, 16), (-576, -172)]
+YG = -92      # le mur de la porte du pont : il arrive au milieu des murs de ses deux voisins, pas à leur coin du fond (R, 31/12)
 XP, LP, YP = -262, 87, -505; PONT = [(XP-LP, YP), (XP+LP, YP), (XP+LP, -226), (XP-LP, -226)]      # le pont : son axe, sa demi-largeur, là où il touche l'esplanade du château
 DC, RH, EP, PR = 36, 15, 24, 54; ARM = -472      # la cathédrale est décalée à droite ; la hauteur des rambardes, du quai ; l'armurerie
 PLACE = (-349, -880, 381, -507); YL = -611      # l'esplanade du château, vue d'ici : le pont en fait partie (R, 30/12) ; YL : là où son allée de losanges tourne vers le pont
 PILES = [YP+75, YP+181]; PALIER = int(os.environ.get('PALIER_TRESOR', '3'))
 FICHIERS = {k: os.path.join(ICI, '..', '..', 'art', 'kit', f'ile-tresor-{k}.png') for k in ('sol', 'corps')}
 MEUBLES = [('ile_sol', 0, -881), ('ile_corps', 0, -8), *(('brasier', XP+s*(LP+3), y+16) for s in (-1, 1) for y in PILES[:1]), ('marches_ile', DC, 156), *(('brasier', x, y) for x, y in ((DC-68, 26), (DC+68, 26), (-486, 50), (452, 50))), ('ourse', DC-298, 84), ('ourse', DC+298, 84), *(('brasier', x, -480) for x in (246, 340))]
-if PALIER < 3: MEUBLES = [q for q in MEUBLES if q[0] != 'ourse' and (PALIER == 2 or q[0] != 'marches_ile')]+[('ourse', XP, -14)]      # avant le palier 3, une seule ourse, au milieu de la cour
+if PALIER < 3: MEUBLES = [q for q in MEUBLES if q[0] != 'ourse' and (PALIER == 2 or q[0] != 'marches_ile')]+[('ourse', XP, 14)]      # avant le palier 3, une seule ourse, au milieu de la cour
 def relit(k):
     from PIL import Image
     p = os.environ.get('PALIER_TRESOR', '3'); f = FICHIERS[k] if p == '3' else FICHIERS[k].replace('.png', f'-{p}.png'); im = Image.open(f);      # PALIER_TRESOR=1 ou 2 : la ville avec la cathédrale de ce palier (`cathedrale_paliers.py`)
@@ -26,7 +27,7 @@ W, H, OX, OY = 1300, 1500, 650, 1150
 def place_(A, T, pont, palier, X, Y):
     """la place aux paliers 1 et 2 (R, 31/12 : « il faut qu'on change la place carrément ») : elle grandit comme les marchés validés (`place.terre`, `place.galets`). 1 : une île d'herbe, de la terre battue, des pas de pierre d'une porte à l'autre ; 2 : le même quai, en pavés"""
     import numpy as np, place as PC, sols as SO; from PIL import Image, ImageFilter; from pave import ecart
-    PC.ALLEES["l'île du trésor"] = ('0,-70 0,-128', '52,24 120,70 200,92 330,92', '-54,18 -110,46 -160,52 -232,52', '298,92 298,30', '-203,52 -203,-8'); PC.NOM_[0] = "l'île du trésor"; cx, cy = OX+XP, OY-20; seuil = pont | (np.abs(X-XP) < 51) & (Y < -143)
+    PC.ALLEES["l'île du trésor"] = ('0,-60 0,-104', '54,14 120,48 200,64 318,64', '-56,10 -110,24 -232,24', '298,64 298,2', '-197,24 -197,-36'); PC.NOM_[0] = "l'île du trésor"; cx, cy = OX+XP, OY+8; PC.ROND['montagnes'] = 98; seuil = pont | (np.abs(X-XP) < 51) & (Y < YG-3)
     if palier == 2:
         m = T & ~seuil; im = PC.galets(A[..., :3].copy(), m, cx, cy, 'montagnes', (OX-576, OY-236, OX+540, OY+110)); A[m, :3] = im[m]
         E = ecart(T, 30); z = T & ~seuil & ~(pont | np.roll(pont, 30, 0)); jt = np.mod(np.where(np.abs(X) > 520, Y, X), 27) == 0      # le même bord clair qu'au palier 3, sans bleu ni frise (R, 31/12 : « les bordures j'aime pas trop »)
@@ -43,7 +44,7 @@ def place_(A, T, pont, palier, X, Y):
         for x, y, l, h, k in ((-556, 52, 62, 34, 3), (-520, 84, 34, 18, 6), (404, 114, 66, 36, 5), (456, 98, 36, 18, 4), (548, -40, 52, 32, 7)):      # la rive : des rochers de la montagne, par groupes
             i, a, b = MO.amas(l, h, k); f = Image.new('RGBA', I.size); f.paste(i, (OX+x-a, OY+y-b)); f = np.array(f); v = f[..., 3] > 200; c = (np.roll(v, 2, 0) | np.roll(v, 3, 1) | np.roll(v, -3, 1)) & ~v & ~ile & (np.array(I)[..., 3] < 255) & (Y > y-14); a_ = np.array(I); a_[c] = (120, 196, 214, 150); I = Image.fromarray(a_); f[~v] = 0; I.alpha_composite(Image.fromarray(f))
         A = np.array(I)
-    PC.NOM_[0] = None; return A
+    PC.NOM_[0] = None; PC.ROND.pop('montagnes'); return A
 def sol(palier=3):
     """le quai et le pont, à plat : les dalles des montagnes, un chemin de losanges qui descend du pont et passe la porte, la frise de sommets, la face dans l'eau"""
     import numpy as np; from PIL import Image, ImageDraw; import place as PC, esplanade as ES_, cathedrale as Q; from cathedrale import rend, pave, groupe, SOMBRE, CREME
@@ -64,7 +65,7 @@ def sol(palier=3):
     # les dalles et les losanges
     im = np.zeros((H, W, 3), np.uint8); m = PC.monts(im, tout, OX, OY, 'montagnes', (OX+XP-LP, OY+YP, OX+540, OY+110)); m.dalles(); im = m.fin(); A[tout, :3] = im[tout]; A[tout, 3] = 255
     # le bas de l'esplanade, ses deux bras, et l'allée qui passe la porte et finit dans la cour (`esplanade.py`)
-    q, Me = ES_.sol(X, Y); A[Me, :3] = q[Me]; A[Me, 3] = 255; a, b = OY+ES_.CY+49, OX+XP-51; suite = slice(a, a+6*89), slice(b, b+102); z = (Y[suite] >= -226) & (Y[suite] < -150);      # il s'arrête sous la porte : dans la cour, les dalles du quai (R, 31/12)
+    q, Me = ES_.sol(X, Y); A[Me, :3] = q[Me]; A[Me, 3] = 255; a, b = OY+ES_.CY+49, OX+XP-51; suite = slice(a, a+6*89), slice(b, b+102); z = (Y[suite] >= -226) & (Y[suite] < YG-10);      # il s'arrête sous la porte : dans la cour, les dalles du quai (R, 31/12)
     A[suite][z, :3] = q[suite][z]
     # le bord du quai : clair, bleu, une frise de sommets devant et dans les angles coupés
     if palier == 2: A = place_(A, T, P | becs, palier, X, Y)
@@ -76,7 +77,7 @@ def sol(palier=3):
         k_ = slice(OY-150, OY); A[k_, OX-142:OX-139, :3] = A[k_, OX-143:OX-142, :3]      # pas de joint de dalle collé au mur de la cathédrale
     # le pont : ses deux trottoirs bleus, puis la rambarde
     c = np.abs(X-XP+.5)
-    w = T & (c < LP-30) & (Y >= -150) & (Y < -143); A[w, :3] = (188, 200, 214); A[w & (np.mod(X, 27) == 0), :3] = (112, 124, 144); w = T & (c < LP-30) & (Y == -151); A[w, :3] = (74, 84, 102)      # le seuil, entre les pieds de l'arche : dehors, les dalles la touchent (la carte pose les murs 8 px plus haut que le sol)
+    w = T & (c < LP-30) & (Y >= YG-10) & (Y < YG-3); A[w, :3] = (188, 200, 214); A[w & (np.mod(X, 27) == 0), :3] = (112, 124, 144); w = T & (c < LP-30) & (Y == YG-11); A[w, :3] = (74, 84, 102)      # le seuil, entre les pieds de l'arche : dehors, les dalles la touchent (la carte pose les murs 8 px plus haut que le sol)
     A[becs & ~P, :3] = (150, 162, 178); n = becs & ~P; bord = n & ~(np.roll(tout, 1, 0) & np.roll(tout, -1, 0) & np.roll(tout, 1, 1) & np.roll(tout, -1, 1)); A[n & ~bord & np.roll(bord, 1, 0), :3] = (206, 216, 228); A[bord, :3] = 0
     A[P & (c >= LP-1) & (Y >= -467), :3] = 0
     # sous le bras de l'est, sa face dans l'eau ; ailleurs, l'épaisseur des pierres du bord
@@ -94,7 +95,7 @@ def joints(I):
     """là où deux bâtiments se touchent : un seul trait noir, et le mur du voisin va jusqu'à lui (R, 31/12 : « mets des briques bleues, évite les doubles traits noirs ») ; chaque joint : le trait gardé, puis les colonnes à remplir et celle qu'on prolonge, de y0 à y1"""
     import numpy as np; from PIL import Image
     a = np.array(I); noir = lambda x: (a[:, OX+x, 3] == 255) & (a[:, OX+x, :3].max(-1) < 8); y = np.arange(H)-OY
-    for garde, pris, voisin, y0, y1 in ((-43, (-42, -41), -40, -277, 0), (209, (210, 211), 212, -196, 0), (113, (112,), 111, -277, 0), (-139, (-140,), None, -105, 0)):
+    for garde, pris, voisin, y0, y1 in ((-43, (-42, -41), -40, -277, 0), (209, (210, 211), 212, -196, 0), (113, (112,), 111, -277, 0), (-139, (-140,), None, YG+35, 0)):
         for x in sorted(pris, key=lambda v: -abs(v-garde)):
             m = noir(garde) & noir(x) & (y >= y0) & (y < y1)
             for u in range(min(x, garde)+1, max(x, garde)): a[m, OX+u] = a[m, OX+voisin]
@@ -106,22 +107,22 @@ def chemin(I, x0, x1, y0, y1):
     a = np.array(I); m = np.zeros(a.shape[:2], bool); m[y0:y1, x0:x1] = 1; t = np.zeros((H, W, 3), np.uint8); k = PC.monts(t, m, OX, OY, 'montagnes', (x0, y0-4, x1, y1)); k.dalles(); t = k.fin(); a[m, :3] = t[m]; a[y0:y0+4, x0:x1, :3] = a[y0:y0+4, x0:x1, :3]*.6; return Image.fromarray(a)
 def voute(I, l=100):
     import numpy as np; from PIL import Image; a = np.array(I)
-    Y, X = np.mgrid[:H, :W]; v = (Y-(OY-204))/64.; o = (np.abs(X-OX-XP) < l/2+1) & (v >= 0) & (v < 1.1) & (a[..., :3].max(-1) < 26) & (np.abs(a[..., :3].astype(int)-(14, 12, 20)).sum(-1) < 12); a[o] = 0; a[o, 3] = (190-120*np.minimum(v[o], 1)).astype(np.uint8); I = Image.fromarray(a)      # sous la voûte, on voit le sol qui continue, dans l'ombre (R, 30/12 : « trop sombre »)
+    Y, X = np.mgrid[:H, :W]; v = (Y-(OY+YG-64))/64.; o = (np.abs(X-OX-XP) < l/2+1) & (v >= 0) & (v < 1.1) & (a[..., :3].max(-1) < 26) & (np.abs(a[..., :3].astype(int)-(14, 12, 20)).sum(-1) < 12); a[o] = 0; a[o, 3] = (190-120*np.minimum(v[o], 1)).astype(np.uint8); I = Image.fromarray(a)      # sous la voûte, on voit le sol qui continue, dans l'ombre (R, 30/12 : « trop sombre »)
     return I
 def corps():
     """la cathédrale, l'armurerie, et entre elles le mur bas et la porte du pont"""
     import numpy as np; from PIL import Image; import place as PC, cathedrale as Q, fort as FO, briques as BR; from cathedrale import rend, pave, groupe, ombre_nue, pose_tampon, ronde_, etages, SOMBRE, CREME, RP, CH
     I = Image.new('RGBA', (W, H))
     def B(L, x, y, peint=()): im, ox, oy = rend(L, 460, 520, peint=list(peint)); I.alpha_composite(ombre_nue(im), (round(OX+x-ox), round(OY+y-oy)))
-    B([pave(-134, 128, -PR, 0, 0, 84, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(-134, 128, -PR, 3, 0, 12, CREME, 'maconne', h=12, l=25, g=groupe(), dt=1), pave(-134, 128, -5, 0, 84, 89, CREME, 'maconne', h=5, l=23, g=groupe(), dt=1)]+RP.crenele(-134, 128, -PR+9, 84, CREME)+pose_tampon(RP.arche(100, 64, 'ombre', 'haute', 'montagnes', ep=10, k=.5), 0, 0, 0, 5), XP, -140)
-    I = chemin(I, OX+XP-134, OX+XP+128, OY-140-PR+9-84, OY-140-84)
+    B([pave(-134, 128, -PR, 0, 0, 84, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(-134, 128, -PR, 3, 0, 12, CREME, 'maconne', h=12, l=25, g=groupe(), dt=1), pave(-134, 128, -5, 0, 84, 89, CREME, 'maconne', h=5, l=23, g=groupe(), dt=1)]+RP.crenele(-134, 128, -PR+9, 84, CREME)+pose_tampon(RP.arche(100, 64, 'ombre', 'haute', 'montagnes', ep=10, k=.5), 0, 0, 0, 5), XP, YG)
+    I = chemin(I, OX+XP-134, OX+XP+128, OY+YG-PR+9-84, OY+YG-84)
     I = voute(I)
     s_ = FO.style('montagnes'); arc = I.copy()
-    for x0, x1 in ((-134, -112), (112, 128)): B([pave(x0, x1, -24, -8, 0, 140, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(x0, x1, -24, -7, 140, 146, CREME, 'maconne', h=6, l=23, g=groupe(), dt=1)], XP, -140)      # entre chaque tour et son bâtiment, du mur plein (R, 30/12)
+    for x0, x1 in ((-134, -112), (112, 128)): B([pave(x0, x1, -24, -8, 0, 140, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(x0, x1, -24, -7, 140, 146, CREME, 'maconne', h=6, l=23, g=groupe(), dt=1)], XP, YG)      # entre chaque tour et son bâtiment, du mur plein (R, 30/12)
     for s in (-1, 1):      # les deux tours de la porte sont celles de la muraille, plus étroites ; chacune touche son bâtiment
-        i, x, y = BR.tour(dict(s_, fenetre=0), 58, corps=142); i = FO.img(i); b = FO.etendard('montagnes', 54); i.alpha_composite(b, (x-b.width//2, y-142+15)); I.alpha_composite(i, (OX+XP+s*90-x, OY-134-y)); q = Image.fromarray(Q.arc_cote(-s)); I.alpha_composite(q, (OX+XP+s*61-(q.width if s > 0 else 0), OY-140-84-5-q.height))
-    for u in (-61, 50): z = (OX+XP+u, OY-172, OX+XP+u+11, OY-136); I.paste(arc.crop(z), z[:2])      # les pieds de l'arche passent devant le socle des tours (R, 31/12)
-    B(RP.crenele(-58, 58, 0, 84, CREME), XP, -140); B(pose_tampon(CH.sceau(), 0, 66, 0, 3), XP, -140)
+        i, x, y = BR.tour(dict(s_, fenetre=0), 58, corps=142); i = FO.img(i); b = FO.etendard('montagnes', 54); i.alpha_composite(b, (x-b.width//2, y-142+15)); I.alpha_composite(i, (OX+XP+s*90-x, OY+YG+6-y)); q = Image.fromarray(Q.arc_cote(-s)); I.alpha_composite(q, (OX+XP+s*61-(q.width if s > 0 else 0), OY+YG-84-5-q.height))
+    for u in (-61, 50): z = (OX+XP+u, OY+YG-32, OX+XP+u+11, OY+YG+4); I.paste(arc.crop(z), z[:2])      # les pieds de l'arche passent devant le socle des tours (R, 31/12)
+    B(RP.crenele(-58, 58, 0, 84, CREME), XP, YG); B(pose_tampon(CH.sceau(), 0, 66, 0, 3), XP, YG)
     c, x, y = Q.dessine(False, ARM-DC, False); I.alpha_composite(c, (OX+DC-x, OY-y))
     return joints(I), OX, OY
 if __name__ == '__main__':

@@ -45,7 +45,6 @@ def chambre(x0=166, x1=424, y0=-206):
     L = TR.bloc(x0, x1, y0, 0, ZC, pied=20, merlons=((x0+6, x1-34),)); m = (x0+x1-30)/2; yb = y0+44
     for u in (-52, 52): L += pose_tampon(RP.arche(76, 74, 'coffres', 'basse', 'montagnes', rails=(77, 37, 7)), m+u, 26, 1, 4)+[q for v in (-24, 24) for q in pose_tampon(RP.fente(), m+u+v, 122, 0, 2)]
     yb = y0+12; L += [pave(x0, x1, y0, y0+9, ZC, ZC+20, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1)]+RP.crenele(x0, x1-26, y0+9, ZC+20, CREME)      # au fond, le bord crénelé de la chambre forte : derrière, on voit le lac
-    L += rambarde(x0+4, yb-2, -92)+[pave(x0+3, x0+14, -92, -90, ZC, ZC+19, CREME, 'maconne', h=9, l=23, g=groupe(), dt=1)]      # la poule ne peut pas tomber ; celle de droite part de la petite tour (voir `dessine`)
     a, b, c, d = x0+16, x1-24, yb+6, -16; L += [pave(a-4, b+4, c-4, d+4, ZC, ZC+2.5, CREME, 'bord', g=groupe(), dt=1), pave(a, b, c, d, ZC+2.5, ZC+2.8, TR.HERBE_, 'uni', g=groupe(), dt=-1)]
     mx = (a+b)/2
     def f(im, ox, oy): TR.jardin(im, round(ox+mx), oy, a-mx, b-mx, c, d, ZC+3, True, banc=46); CM.accroche(im, round(ox+m), round(oy-112), 'coffre')

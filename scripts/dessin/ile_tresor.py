@@ -48,6 +48,7 @@ def sol():
     for a, b, c in d: A[z & (E > a) & (E <= b), :3] = c
     j = z & (E > 1) & (E <= 9); h_ = np.abs(X)*.999; A[j & (np.mod(np.where(np.abs(X) > 520, Y, X), 27) == 0), :3] = (112, 124, 144); A[j & (E <= 2), :3] = (226, 234, 242)
     yb = bas[None]-OY; e = yb-Y; v = np.abs(np.mod(X+449, 24)-12)/12.; dev = z & (E > 11) & (E <= 23) & (X >= -449) & (X < 415) & (Y > 60); pic = dev & (e-11 < 12-v*12); A[pic, :3] = (188, 200, 214); A[pic & (np.mod(X+449, 24) > 12), :3] = (128, 140, 160)
+    k_ = slice(OY-150, OY); A[k_, OX-142:OX-139, :3] = A[k_, OX-143:OX-142, :3]      # pas de joint de dalle collé au mur de la cathédrale
     # le pont : ses deux trottoirs bleus, puis la rambarde
     c = np.abs(X-XP+.5)
     w = T & (c < LP-30) & (Y >= -150) & (Y < -143); A[w, :3] = (188, 200, 214); A[w & (np.mod(X, 27) == 0), :3] = (112, 124, 144); w = T & (c < LP-30) & (Y == -151); A[w, :3] = (74, 84, 102)      # le seuil, entre les pieds de l'arche : dehors, les dalles la touchent (la carte pose les murs 8 px plus haut que le sol)
@@ -63,6 +64,16 @@ def sol():
     plein = A[..., 3] == 255; ct = ~plein & (np.roll(plein, 1, 0) | np.roll(plein, 1, 1) | np.roll(plein, -1, 1)) & (Y > -545); A[ct] = (0, 0, 0, 255); ec = ~plein & ~ct & np.roll(ct, 1, 0) & ((Y > -467) | (X < ES_.G_) | (X > ES_.D_)); A[ec & (np.mod(X//9, 5) != 2)] = (120, 196, 214, 255)      # l'eau s'éclaire au ras de la pierre
     I = Image.fromarray(A)      # à droite, c'est déjà l'esplanade
     return I, OX, OY
+def joints(I):
+    """là où deux bâtiments se touchent : un seul trait noir, et le mur du voisin va jusqu'à lui (R, 31/12 : « mets des briques bleues, évite les doubles traits noirs ») ; chaque joint : le trait gardé, puis les colonnes à remplir et celle qu'on prolonge, de y0 à y1"""
+    import numpy as np; from PIL import Image
+    a = np.array(I); noir = lambda x: (a[:, OX+x, 3] == 255) & (a[:, OX+x, :3].max(-1) < 8); y = np.arange(H)-OY
+    for garde, pris, voisin, y0, y1 in ((-43, (-42, -41), -40, -277, 0), (209, (210, 211), 212, -196, 0), (113, (112,), 111, -277, 0), (-139, (-140,), None, -105, 0)):
+        for x in sorted(pris, key=lambda v: -abs(v-garde)):
+            m = noir(garde) & noir(x) & (y >= y0) & (y < y1)
+            for u in range(min(x, garde)+1, max(x, garde)): a[m, OX+u] = a[m, OX+voisin]
+            a[m, OX+x] = a[m, OX+voisin] if voisin is not None else 0
+    return Image.fromarray(a)
 def corps():
     """la cathédrale, l'armurerie, et entre elles le mur bas et la porte du pont"""
     import numpy as np; from PIL import Image; import place as PC, cathedrale as Q, fort as FO, briques as BR; from cathedrale import rend, pave, groupe, ombre_nue, pose_tampon, ronde_, etages, SOMBRE, CREME, RP, CH
@@ -78,7 +89,7 @@ def corps():
     for u in (-61, 50): z = (OX+XP+u, OY-172, OX+XP+u+11, OY-136); I.paste(arc.crop(z), z[:2])      # les pieds de l'arche passent devant le socle des tours (R, 31/12)
     B(RP.crenele(-58, 58, 0, 84, CREME), XP, -140); B(pose_tampon(CH.sceau(), 0, 66, 0, 3), XP, -140)
     c, x, y = Q.dessine(False, ARM-DC, False); I.alpha_composite(c, (OX+DC-x, OY-y))
-    return I, OX, OY
+    return joints(I), OX, OY
 if __name__ == '__main__':
     from PIL import PngImagePlugin as PP
     for k, f in (('sol', sol), ('corps', corps)):

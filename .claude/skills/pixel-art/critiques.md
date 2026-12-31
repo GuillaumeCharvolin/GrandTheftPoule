@@ -293,3 +293,4 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Ce qui s'appuie sur un mur part de son bord visible**, sans mordre dessus, et passe sous ce qui dépasse au-dessus (le pic de la tour) (R, 30/12).
 - **Deux sols changent sous la porte, jamais devant** (R, 31/12) : le seuil reste entre les pieds de l'arche. Vérifier sur le rendu de la carte, pas sur l'aperçu (les murs y sont posés 8 px plus haut que le sol).
 - **Une rambarde, sa tour et leur mur ont le même axe** (R, 31/12) : autant de pierre à gauche qu'à droite.
+- **Deux bâtiments qui se touchent ont un seul trait noir entre eux**, et le mur va jusqu'à ce trait : ni fente claire, ni double trait (R, 31/12). Avant de montrer : `doubles.py <png>`.

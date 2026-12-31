@@ -27,7 +27,7 @@ def palier2():
     F = []
     for s in (-1, 1):      # les deux clochers : de brique jusqu'à la nef, puis un étage de colombage et sa flèche
         x = DC+s*126; a, b = x-46, x+46; hb = 200; L += [mur(a, b, -88, 6, 0, hb), pave(a-3, b+3, -88, 10, 0, 14, CREME, 'maconne', h=8, l=25, g=groupe(), dt=0)]+chaine(a, b, 6, 14, hb-12)+pose_tampon(verriere(21, 88, 5), x, 80, 6)+[q for u in (-16, 16) for q in pose_tampon(RP.fente(), x+u, 34, 6)]
-        L += MR.etage_bois(a-2, b+2, 7, 92, hb, 46, 24, fen=(1, 2), libre=(a+4, b-4)); T_, ar = MR.fleche(a-2, b+2, -86, 13, hb+48, 1.85, 4); L += T_; F.append(ar)
+        L += MR.etage_bois(a-2, b+2, 7, 92, hb, 46, 24, fen=(1, 2), libre=(a+4, b-4)); T_, ar = coiffe(a-2, b+2, -86, 9, hb+46, CREME, 2.1); L += T_; F.append(ar)
     # la chambre forte, son jardin
     x0, x1, y0 = DC+172, DC+424, -206; m = (x0+x1-30)/2; L += TR.bloc(x0, x1+14, y0, 0, z, pied=16, merlons=((x0+4, x1-34),))
     for u in (-52, 52): L += pose_tampon(RP.arche(72, 66, 'coffres', 'basse', 'montagnes', rails=(69, 34, 7)), m+u, 18, 1, 4)
@@ -53,6 +53,9 @@ TR1 = module('tresor', 'montagnes', S_=BRUTE, C_=CREME, RP=Q.RPm(), CREPI=CHENE)
 def brut(a, b, y0, y1, z0, z1): return pave(a, b, y0, y1, z0, z1, BRUTE, 'maconne', g=groupe(), dt=1, **PIERRE_)
 def corps_brut(a, b, D, y, h, pied=12): return [brut(a, b, y-D, y, 0, h), pave(a-2, b+2, y-D, y+3, 0, pied, CREME, 'maconne', h=pied, l=25, g=groupe(), dt=0)]+chaine(a, b, y, pied, h-3)
 def rebord(a, b, y0, y1, z, h=9): return pave(a, b, y0, y1, z, z+h, CREME, 'maconne', h=h, l=23, g=groupe(), dt=1)
+def coiffe(a, b, y0, y1, z, m, p, i=12, lant=16, t='maconne'):
+    """le haut d'un clocher : une terrasse au nu du mur, puis une lanterne de bois et sa flèche, en retrait. Rien ne déborde au-dessus du jardin (R, 31/12 : « en termes de 3D la jonction n'a aucun sens »)"""
+    T_, ar = MR.fleche(a+i, b-i, y0+i, y1-i, z+7+lant, p, 4); return [pave(a, b, y0, y1, z, z+7, m, t, g=groupe(), dt=1, **(dict(h=7, l=23) if t == 'maconne' else dict(long=60)))]+MR.pans(a+i, b-i, y0+i, y1-i, z+7, z+7+lant)+T_, ar
 def bois_(w, D, h, p, y, **k): return triangle(w, D, h, p, y, CHENE, 'bois', axe=(0, 0, 1), lame=7, **k)
 def mixte(a, b, y0, y, zp, h): return corps_brut(a, b, y-y0, y, zp)+MR.pans(a-2, b+2, y0, y+2, zp, h)
 def palier1():
@@ -64,12 +67,12 @@ def palier1():
     L += pose_tampon(rosace(30, 3), DC, 108, 0, 4)+[brut(DC-46, DC+46, 0, 12, 0, 78), bois_(46, 12, 78, .62, 12)]+chaine(DC-46, DC+46, 12, 0, 74)+toit_rouge(46, 12, 78, .62, 12, 1, e=5)+pose_tampon(RP.arche(54, 62, 'vantaux', None, 'montagnes', ep=9, k=1.05), DC, 0, 12, 5)
     for s in (-1, 1):      # deux clochers : la pierre jusqu'aux meurtrières, puis les planches
         x = DC+s*126; a, b = x-46, x+46; hb = 214; L += mixte(a, b, -88, 6, 62, hb)+[pave(a, b, 8, 10, 146, 151, FONCE, 'bois', g=groupe(), dt=1)]+pose_tampon(verriere(21, 56, 5), x, 78, 8, 3)+[q for u in (-18, 18) for q in pose_tampon(MR.fenetre_bois(17, 21), x+u, 170, 8, 3)]+[q for u in (-16, 16) for q in pose_tampon(RP.fente(), x+u, 28, 6, 3)]
-        T_, ar = MR.fleche(a, b, -88, 8, hb+4, 1.7, 4); L += T_; F.append(ar)
+        T_, ar = coiffe(a-2, b, -88, 9, hb, CREME, 1.95); L += T_; F.append(ar)
     # la chambre forte : des piles de pierre autour des barreaux, une poutre, les pieux font le tour du jardin entre deux tours de pierre
     x0, x1, y0 = DC+172, DC+424, -206; m = (x0+x1-30)/2; L += TR1.bloc(x0, x1+3, y0, 0, z-12, pied=12, merlons=())+[pave(x0, x1-4, y0+6, -4, z-12, z, FONCE, 'uni', g=groupe(), dt=0)]+MR.palis(x0, x1-30, 1, z-14, z+12, liens=(.3,))+MR.palis(x0, x1-22, y0, z-4, z+20, liens=())+[MR.tronc(x1-5, y0+26+k*9.5, z-16, z+18+(k % 3 == 1)*2, 6, dt=k % 2) for k in range(17)]+[MR.tronc(x0+6, y0+10+k*9.5, z-4, z+18+(k % 3 == 1)*2, 6, dt=k % 2) for k in range(11)]      # à gauche, les pieux vont jusqu'au mur du clocher : la poule ne peut pas tomber (R, 31/12)
     for q in (-1, 1): L += pose_tampon(TR.baie(66, 54, 'coffres'), m+q*54, 12, 1, 4)
     L += TR1.tour_(x1-4, y0+10, 14, z+40, pied=z+8, cordons=(), couronne=7, larg=9, dore=False)+TR1.tour_(x1-4, -6, 26, z+46, pied=14, cordons=(), couronne=9, larg=12, dore=False)
-    J = jardin_(L, x0+12, x1-26, y0+18, z, MR.BLOND); L += porte_poule(x0+1, z+3, True)
+    J = jardin_(L, x0+12, x1-26, y0+18, z, MR.BLOND); L += porte_poule(x0+1, z+3, False)
     # l'armurerie : la tour de guet, sa salle de pierre, son étage de planches, sa plate-forme de pieux
     u, v, y = XP-270, XP-134, -30; xa = (u+v)/2; za = 108; L += mixte(u, v, y-108, y, 68, za)+pose_tampon(RP.arche(56, 56, 'vantaux', None, 'montagnes', ep=9), xa, 0, y, 4)+[pave(u-5, v+3, y-112, y+7, za, za+6, CHENE, 'bois', long=60, g=groupe(), dt=1)]+MR.palis(u-4, v+2, y+5, za+6, za+26, 5, liens=(.5,))+[MR.tronc(x, y+5-k*9.5, za+6, za+26+(k % 2)*2, 5, dt=k % 2) for x in (u-3, v+1) for k in range(1, 12)]
     a, b = u+13, v-13; L += MR.pans(a, b, y-96, y-13, za+6, za+62)+[t for q in (-34, 0, 34) for t in pose_tampon(MR.fenetre_bois(), xa+q, za+34, y-13, 2.4)]; T_, ar = MR.fleche(a, b, y-96, y-13, za+62, 1.75, 9); L += T_; F.append(ar)

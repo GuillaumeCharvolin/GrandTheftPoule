@@ -294,3 +294,6 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Deux sols changent sous la porte, jamais devant** (R, 31/12) : le seuil reste entre les pieds de l'arche. Vérifier sur le rendu de la carte, pas sur l'aperçu (les murs y sont posés 8 px plus haut que le sol).
 - **Une rambarde, sa tour et leur mur ont le même axe** (R, 31/12) : autant de pierre à gauche qu'à droite.
 - **Deux bâtiments qui se touchent ont un seul trait noir entre eux**, et le mur va jusqu'à ce trait : ni fente claire, ni double trait (R, 31/12). Avant de montrer : `doubles.py <png>`.
+- **Le palier 1 garde le bois en premier, mais prend la matière de ce qui l'entoure** (R, 31/12) : dans les montagnes, des pieds, des angles et des tours de pierre brute ; ni tout en bois, ni tout en pierre. **Le sol change avec le bâtiment** : terre, pavés, ouvrage du royaume.
+- **Une porte de côté se colle à un mur, jamais à un toit** (R, 31/12) : à l'écran, le mur doit monter plus haut que la porte, sinon les deux bâtiments ne se touchent plus à l'œil.
+- **La poule ne peut tomber d'aucun côté** (R, 31/12) : suivre le bord de l'enclos sur tout son tour avant de montrer.

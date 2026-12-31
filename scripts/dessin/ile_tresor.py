@@ -29,6 +29,9 @@ def place_(A, T, pont, palier, X, Y):
     PC.ALLEES["l'île du trésor"] = ('0,-70 0,-128', '52,24 120,70 200,92 330,92', '-54,18 -110,46 -160,52 -232,52', '298,92 298,30', '-203,52 -203,-8'); PC.NOM_[0] = "l'île du trésor"; cx, cy = OX+XP, OY-20; seuil = pont | (np.abs(X-XP) < 51) & (Y < -143)
     if palier == 2:
         m = T & ~seuil; im = PC.galets(A[..., :3].copy(), m, cx, cy, 'montagnes', (OX-576, OY-236, OX+540, OY+110)); A[m, :3] = im[m]
+        E = ecart(T, 30); z = T & ~seuil & ~(pont | np.roll(pont, 30, 0)); jt = np.mod(np.where(np.abs(X) > 520, Y, X), 27) == 0      # le même bord clair qu'au palier 3, sans bleu ni frise (R, 31/12 : « les bordures j'aime pas trop »)
+        for a, b, c in ((0, 1, (0, 0, 0)), (1, 3, (226, 234, 242)), (3, 13, (188, 200, 214)), (13, 14, (112, 124, 144)), (14, 15, (58, 60, 70))): A[z & (E > a) & (E <= b), :3] = c
+        A[z & (E > 1) & (E <= 13) & jt, :3] = (112, 124, 144)
     else:
         g = Image.fromarray(((T | np.roll(T, 14, 0))*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(26)); n = np.array(SO.bru(35, 64))[Y.astype(int) % 256, X.astype(int) % 256]+.6*np.array(SO.bru(12, 21))[Y.astype(int) % 256, X.astype(int) % 256]; ile = (np.asarray(g).astype(float)+n*26 > 128) & ~pont; A[(Y > -238) & ~pont & ~seuil & ((X < XP-LP-24) | (X > XP+LP+24) | (Y > -200))] = 0
         B = np.zeros_like(ile)
@@ -37,7 +40,7 @@ def place_(A, T, pont, palier, X, Y):
         he = np.array(SO.matiere('herbe'))[..., :3]; q = ile & ~seuil; A[q, :3] = he[Y % 256, X % 256][q]; A[q, 3] = 255; A[B] = (94, 62, 40, 255); A[B & ~np.roll(B, 1, 0)] = (52, 34, 24, 255); E = ecart(ile, 60); b = q & (E < 2.5); A[b, :3] = (A[b, :3]*.74).astype(np.uint8)
         m = ile & (E > 24+n*7) & ~seuil & (Y > -200); im = PC.terre(A[..., :3].copy(), m, cx, cy, 'montagnes', (OX-576, OY-236, OX+540, OY+110)); A[m, :3] = im[m]
         I = Image.fromarray(A); import monde as MO
-        for x, y, l, h, k in ((-556, 52, 62, 34, 3), (-520, 84, 34, 18, 6), (-150, 122, 58, 26, 8), (-104, 127, 26, 14, 2), (404, 114, 66, 36, 5), (456, 98, 36, 18, 4), (548, -40, 52, 32, 7)):      # la rive : des rochers de la montagne, par groupes
+        for x, y, l, h, k in ((-556, 52, 62, 34, 3), (-520, 84, 34, 18, 6), (404, 114, 66, 36, 5), (456, 98, 36, 18, 4), (548, -40, 52, 32, 7)):      # la rive : des rochers de la montagne, par groupes
             i, a, b = MO.amas(l, h, k); f = Image.new('RGBA', I.size); f.paste(i, (OX+x-a, OY+y-b)); f = np.array(f); v = f[..., 3] > 200; c = (np.roll(v, 2, 0) | np.roll(v, 3, 1) | np.roll(v, -3, 1)) & ~v & ~ile & (np.array(I)[..., 3] < 255) & (Y > y-14); a_ = np.array(I); a_[c] = (120, 196, 214, 150); I = Image.fromarray(a_); f[~v] = 0; I.alpha_composite(Image.fromarray(f))
         A = np.array(I)
     PC.NOM_[0] = None; return A

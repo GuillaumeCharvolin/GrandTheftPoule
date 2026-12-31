@@ -298,3 +298,6 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Une porte de côté se colle à un mur, jamais à un toit** (R, 31/12) : à l'écran, le mur doit monter plus haut que la porte, sinon les deux bâtiments ne se touchent plus à l'œil.
 - **La poule ne peut tomber d'aucun côté** (R, 31/12) : suivre le bord de l'enclos sur tout son tour avant de montrer.
 - **Une jonction se pense en volume, pas à l'écran** (R, 31/12) : quand un sol en hauteur bute contre une tour, le bord du mur se voit droit, du sol jusqu'en haut ; le toit de la tour est en retrait sur une terrasse. Un toit qui déborde au-dessus du sol voisin fait croire que l'herbe et la rambarde s'accrochent aux tuiles. Comparer avec la jonction du palier déjà accepté.
+- **Ce qui est entre deux bâtiments se voit en entier** (R, 31/12) : une tour glissée entre deux voisins a ses quatre bords et des créneaux entiers ; ses voisins ont un mur droit et un toit en retrait, jamais un toit posé dessus.
+- **Un bord de quai a une pierre claire nette**, soulignée d'un trait, ses joints réguliers, ses angles continus ; pas une bande grise du même ton que le sol (R, 31/12).
+- **Une tour ronde ouverte** : un plancher uni, des créneaux bas et espacés. Un petit toit rond à anneau d'or doit être pointu, sinon l'anneau se casse (R, 31/12).

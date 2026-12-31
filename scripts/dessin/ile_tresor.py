@@ -41,7 +41,8 @@ def sol():
     # les dalles et les losanges
     im = np.zeros((H, W, 3), np.uint8); m = PC.monts(im, tout, OX, OY, 'montagnes', (OX+XP-LP, OY+YP, OX+540, OY+110)); m.dalles(); im = m.fin(); A[tout, :3] = im[tout]; A[tout, 3] = 255
     # le bas de l'esplanade, ses deux bras, et l'allée qui passe la porte et finit dans la cour (`esplanade.py`)
-    q, Me = ES_.sol(X, Y); A[Me, :3] = q[Me]; A[Me, 3] = 255; a, b = OY+ES_.CY+49, OX+XP-51; suite = slice(a, a+6*89), slice(b, b+102); z = Y[suite] >= -226; A[suite][z, :3] = q[suite][z]
+    q, Me = ES_.sol(X, Y); A[Me, :3] = q[Me]; A[Me, 3] = 255; a, b = OY+ES_.CY+49, OX+XP-51; suite = slice(a, a+6*89), slice(b, b+102); z = (Y[suite] >= -226) & (Y[suite] < -134);      # il s'arrête sous la porte : dans la cour, les dalles du quai (R, 31/12)
+    A[suite][z, :3] = q[suite][z]
     # le bord du quai : clair, bleu, une frise de sommets devant et dans les angles coupés
     E = ecart(T, 40); z = T & ~(P | np.roll(P, 30, 0)); d = [(0, 1, (0, 0, 0)), (1, 9, (188, 200, 214)), (9, 10, (20, 24, 44)), (10, 24, (52, 70, 122)), (24, 25, (20, 24, 44)), (25, 29, (188, 200, 214)), (29, 30, (90, 100, 118))]
     for a, b, c in d: A[z & (E > a) & (E <= b), :3] = c
@@ -49,7 +50,7 @@ def sol():
     yb = bas[None]-OY; e = yb-Y; v = np.abs(np.mod(X+449, 24)-12)/12.; dev = z & (E > 11) & (E <= 23) & (X >= -449) & (X < 415) & (Y > 60); pic = dev & (e-11 < 12-v*12); A[pic, :3] = (188, 200, 214); A[pic & (np.mod(X+449, 24) > 12), :3] = (128, 140, 160)
     # le pont : ses deux trottoirs bleus, puis la rambarde
     c = np.abs(X-XP+.5)
-    q = T & (c < LP-15) & (Y >= -150) & (Y < -72); w = q & ((c >= LP-36) & (c < LP-31) | (c < LP-31) & (Y >= -77) & (Y < -72)); A[w, :3] = (52, 70, 122); w = T & (c < LP-30) & (Y >= -150) & (Y < -71) & ((c >= LP-31) | (Y == -72)); A[w, :3] = (20, 24, 44)
+    w = T & (c < LP-30) & (Y >= -140) & (Y < -134); A[w, :3] = (188, 200, 214); A[w & (np.mod(X, 27) == 0), :3] = (112, 124, 144); w = T & (c < LP-30) & ((Y == -141) | (Y == -134)); A[w, :3] = (74, 84, 102)      # le seuil
     A[becs & ~P, :3] = (150, 162, 178); n = becs & ~P; bord = n & ~(np.roll(tout, 1, 0) & np.roll(tout, -1, 0) & np.roll(tout, 1, 1) & np.roll(tout, -1, 1)); A[n & ~bord & np.roll(bord, 1, 0), :3] = (206, 216, 228); A[bord, :3] = 0
     A[P & (c >= LP-1) & (Y >= -467), :3] = 0
     # sous le bras de l'est, sa face dans l'eau ; ailleurs, l'épaisseur des pierres du bord

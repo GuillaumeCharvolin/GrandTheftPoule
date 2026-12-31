@@ -20,7 +20,7 @@ def rosace(R=50):
 def pinacle(x, y, z, r=6, h=22): return [pave(x-r, x+r, y-r*.7, y+r*.7, z, z+10, CREME, 'uni', g=groupe(), dt=1)]+CH.cone_royal(x, y, r+1, z+10, h, .62, mat=False)
 def clocher(x, w=46, h=286):
     """une tour carrée de la façade : ses contreforts, ses étages, ses grandes baies, sa flèche et ses quatre pinacles"""
-    D = 88; a, b = x-w, x+w; L = [mur(a, b, -D, 6, 0, h), pave(a-3, b+3, -D, 10, 0, 16, CREME, 'maconne', h=8, l=25, g=groupe(), dt=0)]+chaine(a, b, 6, 16, h if x < 0 else 204)
+    D = 88; a, b = x-w, x+w; g_ = groupe(); L = [mur(a, b, -D, 6, 0, h, g=g_)]+([mur(b, b+4, -D, 6, 213, h, g=g_)] if x > 0 else [])+[pave(a-3, b+3, -D, 10, 0, 16, CREME, 'maconne', h=8, l=25, g=groupe(), dt=0)]+chaine(a, b, 6, 16, h if x < 0 else 204)
     if x > 0: L += chaine(a, b+90, 6, 213, h)[:len(chaine(a, b, 6, 213, h))//2]      # côté jardin, l'étage reste en brique nue : le contour des portes s'y lit
     for z in (112, 204): L += [pave(a-2, b+2, -D, 9, z, z+7, CREME, 'maconne', h=7, l=23, g=groupe(), dt=1), pave(a-2, b+2, 8, 10, z+7, z+9, OR, 'uni', g=groupe(), dt=1)]
     L += [q for u in (-15, 15) for q in pose_tampon(verriere(17, 56, 5), x+u, 218, 6)]+pose_tampon(verriere(21, 60, 5), x, 128, 6)+[q for u in (-16, 16) for q in pose_tampon(RP.fente(), x+u, 52, 6)]
@@ -87,7 +87,7 @@ def dessine(quai=True, arm=-508, lien=True):
     def b(L, x=0, y=0, peint=(), l=1240, h=700): im, ox, oy = rend(L, l, h, peint=list(peint)); im = ombre_nue(im); x, y = round(OX+x-ox), round(OY+y-oy); I.alpha_composite(im.crop((max(0, -x), max(0, -y), im.width, im.height)).crop((0, 0, min(im.width, W-max(0, x)), min(im.height, H-max(0, y)))), (max(0, x), max(0, y)))
     if quai: b(ile(), 0, ZI)
     L, f = chambre(); [b(bas_cote(s)) for s in (-1, 1)]; b(nef(), 0, -6); b(L, 0, 0, [f]); b(ronde_(24, 84, 50), 403, -198-ZC, [etages(24, 84, 0)]); b(rambarde(399, -172, -26)); b(ronde_(30, 226, 62), 420, -6, [etages(30, 226, 46)])
-    A_, p = TR.armurerie_(arm, -92); TR.drapeau = lambda im, ox, oy, x, y, z: CH.gonfanon(im, round(ox+x), round(oy+y-z)); lien and b(MR.pont_(-240, -160, -60, 24, 92, n=1)+MR.galerie_(-240, -160, -60, 24, 92, vu=(-232, -170))); b(A_, 0, 0, [p]); b(entree_poule(180)); b(clocher(-126)+clocher(126))
+    A_, p = TR.armurerie_(arm, -92); TR.drapeau = lambda im, ox, oy, x, y, z: CH.gonfanon(im, round(ox+x), round(oy+y-z)); lien and b(MR.pont_(-240, -160, -60, 24, 92, n=1)+MR.galerie_(-240, -160, -60, 24, 92, vu=(-232, -170))); b(A_, 0, 0, [p]); b(entree_poule(177)); b(clocher(-126)+clocher(126))
     B = I.getbbox(); return I.crop(B), OX-B[0], OY-B[1]
 if __name__ == '__main__':
     from PIL import PngImagePlugin as PP

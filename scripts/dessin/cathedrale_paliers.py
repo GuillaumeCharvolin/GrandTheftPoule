@@ -5,7 +5,8 @@ import cathedrale as Q, porte_cote as PO, ile_tresor as IT
 from cathedrale import *
 from volumes import rondin
 DC, XP, FONCE = IT.DC, IT.XP, MR.FONCE; YG = IT.YG      # la cathédrale, le pont, le mur de sa porte
-ZC = {1: 84, 2: 118}; MR.TUILE = TUILE
+ZC = {1: 84, 2: 118}; HT = {1: 134, 2: 144}      # les tours de la porte du pont : assez hautes pour une porte de garde sur le chemin de ronde (R, 31/12)
+MR.TUILE = TUILE
 def toit_rouge(w, D, h, p, y, stade, e=8, x=DC): return pignon(x-w, x+w, D, h, 'roi_m', y, p=p, e=e, dx=4, mur=False, stade=stade)
 def triangle(w, D, hb_, p, y, m, t, x=DC, **k): s = hb_+p*w; return taille([(p, 0, 1, s+p*x), (-p, 0, 1, s-p*x), (0, 1, 0, y), (0, -1, 0, D-y), (0, 0, -1, -hb_)], m, t, groupe(), dt=1, **k)
 def porte_poule(x, z, bois):
@@ -17,6 +18,10 @@ def corps(palier):
     I = Image.new('RGBA', (IT.W, IT.H)); f = palier2 if palier == 2 else palier1; L, P = f()
     im, ox, oy = RP.rends(L, 1240, 700, bas=60, peint=P); im = dalle_(ombre_nue(im)); I.alpha_composite(im, (IT.OX-ox, IT.OY-oy)); I = IT.voute(I)
     if palier == 2: I = IT.chemin(I, IT.OX+XP-60, IT.OX+XP+60, IT.OY+YG-IT.PR+9-84, IT.OY+YG-84-13)
+    n = np.array(I); fond = IT.OY+YG-(97 if palier == 2 else 96)      # de chaque côté du chemin de ronde, la porte de la tour, la même qu'au palier 3 ; son pied passe derrière le parapet de devant
+    for s in (-1, 1):
+        q = Q.arc_cote(-s); h_, l_ = q.shape[:2]; X0 = IT.OX+XP+s*61-(l_ if s > 0 else 0); y0 = fond-h_; z = q[..., 3] > 0; n[y0:fond, X0:X0+l_][z] = q[z]
+    I = Image.fromarray(n)
     if palier == 2: a = np.array(I); m = (a[:, IT.OX-140, :3].max(-1) < 8) & (a[:, IT.OX-139, :3].max(-1) < 8) & (np.abs(np.arange(len(a))-IT.OY+28) < 32); a[m, IT.OX-140] = 0; I = Image.fromarray(a)      # un seul trait au bord du clocher
     return I, IT.OX, IT.OY
 def pancartes(im, ox, oy, *q): [CM.accroche(im, round(ox+x), round(oy+y), n) for x, y, n in q]
@@ -39,12 +44,12 @@ def palier2():
     L += MR.etage_bois(u-3, v+3, y+1, 114, za, 50, 26, fen=(0, 2, 3, 5), libre=(u+4, v-4)); T_, ar = coiffe(u-3, v+3, y-113, y+4, za+50, CREME, 1.4); L += T_; F.append(ar)
     # la porte du pont : la même arche, deux tours carrées et crénelées
     L += [pave(XP-134, XP+138, YG-IT.PR, YG, 0, 84, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(XP-134, XP+138, YG-IT.PR, YG+3, 0, 12, CREME, 'maconne', h=12, l=25, g=groupe(), dt=1), pave(XP-62, XP+62, YG-5, YG, 84, 89, CREME, 'maconne', h=5, l=23, g=groupe(), dt=1)]+RP.crenele(XP-60, XP+60, YG-IT.PR+9, 84, CREME)+RP.crenele(XP-60, XP+60, YG, 84, CREME)+pose_tampon(RP.arche(100, 64, 'ombre', None, 'montagnes', ep=10, k=.5), XP, 0, YG, 5)
-    for s in (-1, 1): a, b = sorted((XP+s*61, XP+s*123)); L += TR.bloc(a, b, YG-IT.PR, YG+6, 122, pied=12, merlons=((a, b),))+RP.crenele(a, b, YG-IT.PR+9, 122, CREME)
+    for s in (-1, 1): a, b = sorted((XP+s*61, XP+s*123)); L += TR.bloc(a, b, YG-IT.PR, YG+6, HT[2], pied=12, merlons=((a, b),))+RP.crenele(a, b, YG-IT.PR+9, HT[2], CREME)
     def peint(im, ox, oy):
         for ar in F: ar(im, ox, oy)
         TR.jardin(im, round(ox+(J[0]+J[1])/2), oy, J[0]-(J[0]+J[1])/2, J[1]-(J[0]+J[1])/2, J[2], J[3], z+3, True, banc=46, palier=2)
         pancartes(im, ox, oy, (m, -80, 'coffre'), (xa, y-81, 'epee')); e = FO.img(FO.etendard('montagnes', 52))
-        for s in (-1, 1): im.alpha_composite(e, (round(ox+XP+s*91-e.width/2), round(oy+YG+6-104)))
+        for s in (-1, 1): im.alpha_composite(e, (round(ox+XP+s*91-e.width/2), round(oy+YG+6-HT[2]+18)))
         TR.sur_rond(im, ox, oy, x1-4, -6, 29, 50, FO.img(FO.etendard('montagnes', 50)))
     return L, [peint]
 # ─── palier 1 : le bois d'abord, posé sur la pierre brute du royaume (R, 31/12 : « pas entièrement en pierre, première composante en bois, mais de la pierre pourrait aider à ce que ça passe mieux ») : pieds, angles, portails et tours de pierre, tout le haut en planches ───
@@ -88,12 +93,12 @@ def palier1():
     # la porte du pont : l'arche et le bas des tours en pierre ; en haut, des planches et des pieux
     L += [brut(XP-134, XP+138, YG-IT.PR, YG, 0, 78), pave(XP-134, XP+138, YG-IT.PR+4, YG-6, 78, 80, MR.SOL, 'bois', lame=8, long=52, g=groupe(), dt=0)]+MR.palis(XP-62, XP+62, YG, 74, 94, 5, liens=(.5,))+MR.palis(XP-62, XP+62, YG-IT.PR, 76, 94, 5, liens=())+pose_tampon(RP.arche(100, 60, 'ombre', None, 'montagnes', ep=10, k=.45), XP, 0, YG, 5)
     for s in (-1, 1):
-        a, b = sorted((XP+s*61, XP+s*123)); L += mixte(a, b, YG-IT.PR, YG+6, 58, 104)+[pave(a+1, b-1, YG-IT.PR+4, YG+4, 104, 106, MR.SOL, 'bois', lame=8, long=40, g=groupe(), dt=0)]+MR.palis(a-1, b+1, YG+8, 100, 120, 5, liens=(.5,))+MR.palis(a-1, b+1, YG-IT.PR, 102, 120, 5, liens=())+[MR.tronc(x, YG+8-k*9.5, 104, 120+(k % 2)*2, 5, dt=k % 2) for x in (a+4, b-4) for k in range(1, int((IT.PR+4)/9.5))]
+        a, b = sorted((XP+s*61, XP+s*123)); L += mixte(a, b, YG-IT.PR, YG+6, 58, HT[1])+[pave(a+1, b-1, YG-IT.PR+4, YG+4, HT[1], HT[1]+2, MR.SOL, 'bois', lame=8, long=40, g=groupe(), dt=0)]+MR.palis(a-1, b+1, YG+8, HT[1]-4, HT[1]+16, 5, liens=(.5,))+MR.palis(a-1, b+1, YG-IT.PR, HT[1]-2, HT[1]+16, 5, liens=())+[MR.tronc(x, YG+8-k*9.5, HT[1], HT[1]+16+(k % 2)*2, 5, dt=k % 2) for x in (a+4, b-4) for k in range(1, int((IT.PR+4)/9.5))]
     def peint(im, ox, oy):
         for ar in F: ar(im, ox, oy)
         TR.jardin(im, round(ox+(J[0]+J[1])/2), oy, J[0]-(J[0]+J[1])/2, J[1]-(J[0]+J[1])/2, J[2], J[3], z+3, True, banc=46, palier=1)
         pancartes(im, ox, oy, (m, -34, 'coffre'), (xa, y-76, 'epee')); e = FO.img(FO.etendard('montagnes', 46))
-        for s in (-1, 1): im.alpha_composite(e, (round(ox+XP+s*91-e.width/2), round(oy+YG+8-98)))
+        for s in (-1, 1): im.alpha_composite(e, (round(ox+XP+s*91-e.width/2), round(oy+YG+8-HT[1]+6)))
         TR.sur_rond(im, ox, oy, x1-4, -6, 27, 42, e)
     return L, [peint]
 if __name__ == '__main__':      # python3 cathedrale_paliers.py : les deux corps, rangés à côté de celui du palier 3 (art/kit)

@@ -308,3 +308,4 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **L'herbe finit sur la terre par une seule ligne souple**, avec son ombre et quelques brins ; pas d'éclats verts posés sur la terre (R, 31/12).
 - **Un motif posé dans un dallage a son anneau** : la même pierre claire que le bord de la place, un trait de chaque côté (R, 31/12).
 - **Une tour qui dépasse d'un mur descend jusqu'au sol** (R, 31/12) : chercher ce qui dépasse sur les côtés, sinon elle flotte.
+- **Un chemin de ronde a une porte à chaque bout**, dans la tour qu'il touche (R, 31/12) : l'encadrement de profil `cathedrale.arc_cote`, à tous les paliers ; la tour dépasse le chemin d'au moins 50 px pour que la porte tienne sous son sol.

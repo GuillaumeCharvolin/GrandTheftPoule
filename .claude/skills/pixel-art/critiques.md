@@ -291,3 +291,4 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Une frise commence et finit sur un motif entier** (R, 30/12) : compter les pics qui tiennent dans le côté, puis les centrer.
 - **Une porte vue par la tranche se bâtit en volume** (R, 30/12 : « tu as du mal à gérer cet angle ») : le dessus du linteau (plus large que les montants, sinon ça fait un tuyau), le montant de devant, la marche et l'escalier de profil qui sortent du mur (`porte_cote.py`). Un battant ouvert à l'équerre nous fait face.
 - **Ce qui s'appuie sur un mur part de son bord visible**, sans mordre dessus, et passe sous ce qui dépasse au-dessus (le pic de la tour) (R, 30/12).
+- **Deux sols changent sous la porte, jamais devant** (R, 31/12) : le seuil reste entre les pieds de l'arche. Vérifier sur le rendu de la carte, pas sur l'aperçu (les murs y sont posés 8 px plus haut que le sol).

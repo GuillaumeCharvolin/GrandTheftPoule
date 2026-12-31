@@ -1023,3 +1023,4 @@
     - « il y a un vide entre les portes et le mur » → le mur bleu va jusqu'à la porte.
     - « enlève le carrelage devant la porte » (la cour, sous la porte du pont) → l'allée de losanges s'arrête au seuil ; dans la cour, les dalles du quai.
   - **Revue 49 (R, 31/12)** : « monte un peu la porte et le truc de la poule » → remontés ; « problème de layer » aux deux pieds de l'arche du pont → ils passent devant le socle des tours (revue 50, à juger).
+  - **Revue 50 (R, 31/12)** : « enlève le truc marron » (le corbeau sous l'auvent) → enlevé ; « pas terrible comme jonction entre le carrelage et les pavés » (aux deux pieds de l'arche) → le seuil tient entre les pieds de l'arche, dehors les pavés touchent la porte (revue 51, à juger).

@@ -25,8 +25,8 @@ def battant(w, h):
     a[[0, -1]] = (0, 0, 0, 255); a[:, [0, -1]] = (0, 0, 0, 255); return a
 def ouvert(x, v, z, w, h, larg, e=6): return pose_tampon(battant(larg, h), x+e+larg/2, z, v-w/2-1, 0)
 def auvent(x, v, z, w, s=17, t=.55):
-    """un petit toit en pente qui s'éloigne du mur, sur son corbeau de bois"""
-    a, b = v-w/2, v+w/2; g = groupe(); tu = (TUILE[0], TUILE[0], *TUILE[1:-1]); return [taille([(t, 0, 1, z+t*(x+s)), (-t, 0, -1, -z-t*(x+s)+4), (0, 1, 0, b), (0, -1, 0, -a), (1, 0, 0, x+s), (-1, 0, 0, -x)], tu, 'ecaille', g, dt=1), taille([(1, 0, -.9, x+s-3-.9*z), (0, 1, 0, b-2), (0, -1, 0, -b+5), (-1, 0, 0, -x), (0, 0, 1, z-1)], FO, 'uni', groupe(), dt=1)]
+    """un petit toit en pente qui s'éloigne du mur"""
+    a, b = v-w/2, v+w/2; g = groupe(); tu = (TUILE[0], TUILE[0], *TUILE[1:-1]); return [taille([(t, 0, 1, z+t*(x+s)), (-t, 0, -1, -z-t*(x+s)+4), (0, 1, 0, b), (0, -1, 0, -a), (1, 0, 0, x+s), (-1, 0, 0, -x)], tu, 'ecaille', g, dt=1)]
 def pignon(x, v, z, w, s=13, t=.8):
     """un petit toit à deux pans, son faîte sort du mur : on voit son pan de devant"""
     tu = (TUILE[0], TUILE[0], *TUILE[1:-1]); return [taille([(0, t, 1, z+t*(v+w/2)), (0, -t, 1, z-t*(v-w/2)), (0, 0, -1, -z+2), (1, 0, 0, x+s), (-1, 0, 0, -x)], tu, 'ecaille', groupe(), dt=1)]

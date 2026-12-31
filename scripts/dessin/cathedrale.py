@@ -8,14 +8,14 @@ import sols as SO, copies_mur as CM
 import maisons_du_roi as MR
 class RPm: __getattr__ = lambda s, n: getattr(RP, n); arche = staticmethod(lambda w, h, f='vantaux', herse='haute', pays='montagnes', **k: RP.arche(w, h, f, herse, 'montagnes', **k))      # les arcs de la muraille, en pierre de neige
 TR = module('tresor', 'montagnes', S_=SOMBRE, C_=CREME, RP=RPm(), cone=lambda x, y, r, z, h, k=.62: CH.cone_royal(x, y, r, z, h, k), CREPI=CHENE); ZI = 24
-def rosace(R=50):
+def rosace(R=50, b=5):
     """la grande rosace : un anneau de pierre, douze pétales de verre, l'ours au cœur"""
     n = 2*R+1; a = np.zeros((n, n, 4), np.uint8); Y, X = np.mgrid[:n, :n]; u, v = X-R, Y-R; d = np.hypot(u, v); t = np.degrees(np.arctan2(v, u)) % 360; P = [np.array(q)[:3] for q in CREME]
     def f(m, c): a[m] = (*[int(q) for q in c], 255)
     f(d <= R, (0, 0, 0)); f(d <= R-1, P[-2]); f((d <= R-1) & (u+v > R*.5), P[1]); f((d <= R-1) & (np.abs(t % 20-10) > 9.2), P[0]); f(d <= R-8, (0, 0, 0)); s = (t+15) % 30-15; k = np.floor((t+15)/30).astype(int) % 12
     V_ = ((206, 52, 44), (58, 104, 196), (250, 186, 66)); C2 = ((250, 120, 84), (120, 176, 240), (255, 232, 150))
     for c in range(3): m = (k % 3 == c) & (d <= R-9) & (d >= R*.42) & (np.abs(s) < 15-70/np.maximum(d, 1)); f(m, V_[c]); f(m & (d > R*.55) & (d < R*.74) & (np.abs(s) < 6), C2[c])
-    for i in range(12): w = math.radians(i*30+15); m = np.hypot(u-math.cos(w)*(R-14), v-math.sin(w)*(R-14)); f(m < 5, (0, 0, 0)); f(m < 3.6, (255, 236, 160))
+    for i in range(12): w = math.radians(i*30+15); m = np.hypot(u-math.cos(w)*(R-9-b), v-math.sin(w)*(R-9-b)); f(m < b, (0, 0, 0)); f(m < b-1.4, (255, 236, 160))
     f(d < R*.42, (0, 0, 0)); f(d < R*.42-1, P[-2]); f(d < R*.42-4, (0, 0, 0)); f(d < R*.42-5, (250, 190, 80)); f(d < R*.42-9, (255, 240, 190)); return a
 def pinacle(x, y, z, r=6, h=22): return [pave(x-r, x+r, y-r*.7, y+r*.7, z, z+10, CREME, 'uni', g=groupe(), dt=1)]+CH.cone_royal(x, y, r+1, z+10, h, .62, mat=False)
 def clocher(x, w=46, h=286):

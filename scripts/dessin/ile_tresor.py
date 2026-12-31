@@ -11,7 +11,8 @@ FICHIERS = {k: os.path.join(ICI, '..', '..', 'art', 'kit', f'ile-tresor-{k}.png'
 MEUBLES = [('ile_sol', 0, -881), ('ile_corps', 0, -8), *(('brasier', XP+s*(LP+3), y+16) for s in (-1, 1) for y in PILES[:1]), ('marches_ile', DC, 156), *(('brasier', x, y) for x, y in ((DC-68, 26), (DC+68, 26), (-486, 50), (452, 50))), ('ourse', DC-298, 84), ('ourse', DC+298, 84), *(('brasier', x, -480) for x in (246, 340))]
 def relit(k):
     from PIL import Image
-    im = Image.open(FICHIERS[k]); im.load(); x, y = map(int, im.text['pied'].split(',')); return im.convert('RGBA'), x, y
+    p = os.environ.get('PALIER_TRESOR', '3'); f = FICHIERS[k] if k == 'sol' or p == '3' else FICHIERS[k].replace('.png', f'-{p}.png'); im = Image.open(f);      # PALIER_TRESOR=1 ou 2 : la ville avec la cathédrale de ce palier (`cathedrale_paliers.py`)
+    im.load(); x, y = map(int, im.text['pied'].split(',')); return im.convert('RGBA'), x, y
 def _marches():
     import rempart as RP; im = RP.marches(150, 5, 'montagnes'); im = im[0] if isinstance(im, tuple) else im; from PIL import Image; import numpy as np
     im = im if isinstance(im, Image.Image) else Image.fromarray(np.asarray(im).astype(np.uint8)); return im.convert('RGBA'), im.width//2, im.height
@@ -74,14 +75,22 @@ def joints(I):
             for u in range(min(x, garde)+1, max(x, garde)): a[m, OX+u] = a[m, OX+voisin]
             a[m, OX+x] = a[m, OX+voisin] if voisin is not None else 0
     return Image.fromarray(a)
+def chemin(I, x0, x1, y0, y1):
+    """le chemin de ronde : on y passe à deux, entre deux rangs de créneaux"""
+    import numpy as np, place as PC; from PIL import Image
+    a = np.array(I); m = np.zeros(a.shape[:2], bool); m[y0:y1, x0:x1] = 1; t = np.zeros((H, W, 3), np.uint8); k = PC.monts(t, m, OX, OY, 'montagnes', (x0, y0-4, x1, y1)); k.dalles(); t = k.fin(); a[m, :3] = t[m]; a[y0:y0+4, x0:x1, :3] = a[y0:y0+4, x0:x1, :3]*.6; return Image.fromarray(a)
+def voute(I, l=100):
+    import numpy as np; from PIL import Image; a = np.array(I)
+    Y, X = np.mgrid[:H, :W]; v = (Y-(OY-204))/64.; o = (np.abs(X-OX-XP) < l/2+1) & (v >= 0) & (v < 1.1) & (a[..., :3].max(-1) < 26) & (np.abs(a[..., :3].astype(int)-(14, 12, 20)).sum(-1) < 12); a[o] = 0; a[o, 3] = (190-120*np.minimum(v[o], 1)).astype(np.uint8); I = Image.fromarray(a)      # sous la voûte, on voit le sol qui continue, dans l'ombre (R, 30/12 : « trop sombre »)
+    return I
 def corps():
     """la cathédrale, l'armurerie, et entre elles le mur bas et la porte du pont"""
     import numpy as np; from PIL import Image; import place as PC, cathedrale as Q, fort as FO, briques as BR; from cathedrale import rend, pave, groupe, ombre_nue, pose_tampon, ronde_, etages, SOMBRE, CREME, RP, CH
     I = Image.new('RGBA', (W, H))
     def B(L, x, y, peint=()): im, ox, oy = rend(L, 460, 520, peint=list(peint)); I.alpha_composite(ombre_nue(im), (round(OX+x-ox), round(OY+y-oy)))
     B([pave(-134, 128, -PR, 0, 0, 84, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(-134, 128, -PR, 3, 0, 12, CREME, 'maconne', h=12, l=25, g=groupe(), dt=1), pave(-134, 128, -5, 0, 84, 89, CREME, 'maconne', h=5, l=23, g=groupe(), dt=1)]+RP.crenele(-134, 128, -PR+9, 84, CREME)+pose_tampon(RP.arche(100, 64, 'ombre', 'haute', 'montagnes', ep=10, k=.5), 0, 0, 0, 5), XP, -140)
-    a = np.array(I); m = np.zeros(a.shape[:2], bool); y0, y1 = OY-140-PR+9-84, OY-140-84; m[y0:y1, OX+XP-134:OX+XP+128] = 1; t = np.zeros((H, W, 3), np.uint8); k = PC.monts(t, m, OX, OY, 'montagnes', (OX+XP-134, y0-4, OX+XP+128, y1)); k.dalles(); t = k.fin(); a[m, :3] = t[m]; a[y0:y0+4, OX+XP-134:OX+XP+128, :3] = a[y0:y0+4, OX+XP-134:OX+XP+128, :3]*.6      # le chemin de ronde : on y passe à deux, entre deux rangs de créneaux
-    Y, X = np.mgrid[:H, :W]; v = (Y-(OY-204))/64.; o = (np.abs(X-OX-XP) < 51) & (v >= 0) & (v < 1.1) & (a[..., :3].max(-1) < 26) & (np.abs(a[..., :3].astype(int)-(14, 12, 20)).sum(-1) < 12); a[o] = 0; a[o, 3] = (190-120*np.minimum(v[o], 1)).astype(np.uint8); I = Image.fromarray(a)      # sous la voûte, on voit le sol qui continue, dans l'ombre (R, 30/12 : « trop sombre »)
+    I = chemin(I, OX+XP-134, OX+XP+128, OY-140-PR+9-84, OY-140-84)
+    I = voute(I)
     s_ = FO.style('montagnes'); arc = I.copy()
     for x0, x1 in ((-134, -112), (112, 128)): B([pave(x0, x1, -24, -8, 0, 140, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(x0, x1, -24, -7, 140, 146, CREME, 'maconne', h=6, l=23, g=groupe(), dt=1)], XP, -140)      # entre chaque tour et son bâtiment, du mur plein (R, 30/12)
     for s in (-1, 1):      # les deux tours de la porte sont celles de la muraille, plus étroites ; chacune touche son bâtiment

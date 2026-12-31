@@ -169,5 +169,5 @@ def image(t):
 TEXTE = ("La troisième, une boussole qui n'indiquait pas le nord.", "Leur aînée s'y était fiée quand même. De toute la flotte, elle seule était rentrée.")
 def film():
     T = 170
-    for f in range(T): yield P.fondu(P.ecrire(image(f % N), int((f - 14) * 1.5), TEXTE), min(1, f / 14, (T - 1 - f) / 14))
+    for f in range(T): yield P.fondu(P.ecrire(image(f % N), int((f - 14) * 2.8), TEXTE), min(1, f / 14, (T - 1 - f) / 14))
 if __name__ == '__main__': P.sortir('planche6', image, TEXTE)

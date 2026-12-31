@@ -143,7 +143,7 @@ def image(t, ecl=1.):
     im = Image.new('RGB', (W, HI), SALLE[0]); salle(im, t, ecl); bannieres(im, t); sol(im, t, ecl); belette(im, t); renard(im, t); ours(im, t); poussiere(im, t); forgeron(im, t); poule(im, t, ecl); out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
 TEXTE = ("Le forgeron fit de son mieux.",)
 def film():
-    for f in range(130): yield P.fondu(P.ecrire(image(f % N), int((f - 30) * 1.2), TEXTE), min(1, f / 14, (129 - f) / 14))
+    for f in range(130): yield P.fondu(P.ecrire(image(f % N), int((f - 30) * 2.8), TEXTE), min(1, f / 14, (129 - f) / 14))
 if __name__ == '__main__':
     if sys.argv[1:2] == ['film']: P.encode(os.path.join(P.ICI, 'planche8'), film())
     else: P.sortir('planche8', image, TEXTE)

@@ -151,7 +151,7 @@ def image(t):
     falaise(im); village(im); foule(im, t); out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
 TEXTE = ("L'Empire y vit une insulte.",)
 def film():
-    for f in range(130): yield P.fondu(P.ecrire(image(f % N), int((f - 24) * 1.2), TEXTE), min(1, f / 14, (129 - f) / 14))
+    for f in range(130): yield P.fondu(P.ecrire(image(f % N), int((f - 24) * 2.8), TEXTE), min(1, f / 14, (129 - f) / 14))
 if __name__ == '__main__':
     if sys.argv[1:2] == ['film']: P.encode(os.path.join(P.ICI, 'planche9'), film())
     else: P.sortir('planche9', image, TEXTE)

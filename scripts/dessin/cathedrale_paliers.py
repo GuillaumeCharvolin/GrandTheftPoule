@@ -15,7 +15,7 @@ def rambarde_(u, a, b, z): v, Q.ZC = Q.ZC, z; L = Q.rambarde(u, a, b); Q.ZC = v;
 def jardin_(L, x0, x1, y0, z, m): a, b, c, d = x0, x1, y0, -16; L += TR.cour_haute(a, b, c, d, z, m); return a, b, c, d
 def corps(palier):
     I = Image.new('RGBA', (IT.W, IT.H)); f = palier2 if palier == 2 else palier1; L, P = f()
-    im, ox, oy = RP.rends(L, 1240, 700, bas=60, peint=P); im = ombre_nue(im); I.alpha_composite(im, (IT.OX-ox, IT.OY-oy)); I = IT.voute(I)
+    im, ox, oy = RP.rends(L, 1240, 700, bas=60, peint=P); im = dalle_(ombre_nue(im)); I.alpha_composite(im, (IT.OX-ox, IT.OY-oy)); I = IT.voute(I)
     if palier == 2: I = IT.chemin(I, IT.OX+XP-60, IT.OX+XP+60, IT.OY+YG-IT.PR+9-84, IT.OY+YG-84-13)
     if palier == 2: a = np.array(I); m = (a[:, IT.OX-140, :3].max(-1) < 8) & (a[:, IT.OX-139, :3].max(-1) < 8) & (np.abs(np.arange(len(a))-IT.OY+28) < 32); a[m, IT.OX-140] = 0; I = Image.fromarray(a)      # un seul trait au bord du clocher
     return I, IT.OX, IT.OY
@@ -53,10 +53,15 @@ TR1 = module('tresor', 'montagnes', S_=BRUTE, C_=CREME, RP=Q.RPm(), CREPI=CHENE)
 def brut(a, b, y0, y1, z0, z1): return pave(a, b, y0, y1, z0, z1, BRUTE, 'maconne', g=groupe(), dt=1, **PIERRE_)
 def corps_brut(a, b, D, y, h, pied=12): return [brut(a, b, y-D, y, 0, h), pave(a-2, b+2, y-4, y+3, 0, pied, CREME, 'maconne', h=pied, l=25, g=groupe(), dt=0)]+chaine(a, b, y, pied, h-3)
 def rebord(a, b, y0, y1, z, h=9): return pave(a, b, y0, y1, z, z+h, CREME, 'maconne', h=h, l=23, g=groupe(), dt=1)
+ROSE = MR.gam('500050 780078 a000a0 c800c8 f000f0')      # repère : devient les dalles des tours (`dalle_`)
+def dalle_(im):
+    """le sol des tours rondes : des dalles de pierre en rangs décalés (R, 31/12 : « moche la couleur unie, et la couleur terre pas fan »)"""
+    a = np.array(im); r, g, b = [a[..., k].astype(int) for k in range(3)]; m = (a[..., 3] == 255) & (r > 60) & (abs(r-b) < 8) & (g < r//3); Y, X = np.mgrid[:a.shape[0], :a.shape[1]]; j = Y//8; u = X+j*7; i = u//15; T = np.array([(150, 158, 174), (166, 174, 190), (136, 144, 160)])
+    c = T[(i*5+j*3) % 7 % 3].astype(float); c[(Y % 8 == 1) & (u % 15 > 1) & (u % 15 < 9)] = (196, 204, 218); c[(Y % 8 == 0) | (u % 15 == 0)] = (92, 100, 116); a[m, :3] = c[m]; return Image.fromarray(a)
 def ronde(T, x, y, r, h, pied, n, larg):
-    """une tour ronde ouverte : le fût du trésor, un plancher net, des créneaux bas et espacés (R, 31/12)"""
+    """une tour ronde ouverte : le fût du trésor, des dalles, des créneaux bas et espacés (R, 31/12)"""
     L = T.tour_(x, y, r, h, pied=pied, cordons=(), couronne=n, larg=larg, dore=False); A, M = L[:-n], L[-n:]
-    return A+[tour(x, y, h, h+.6, ((h, r+2.5), (h+.6, r+2.5)), MR.SOL, 'uni', g=groupe(), k_=.62, dt=0)]+[dict(q, z1=h+7) for q in M]
+    return A+[tour(x, y, h, h+.6, ((h, r+2.5), (h+.6, r+2.5)), ROSE, 'uni', g=groupe(), k_=.62, dt=0)]+[dict(q, z1=h+7) for q in M]
 def coiffe(a, b, y0, y1, z, m, p, i=12, lant=16, t='maconne'):
     """le haut d'un clocher : une terrasse au nu du mur, puis une lanterne de bois et sa flèche, en retrait. Rien ne déborde au-dessus du jardin (R, 31/12 : « en termes de 3D la jonction n'a aucun sens »)"""
     T_, ar = MR.fleche(a+i, b-i, y0+i, y1-i, z+7+lant, p, 4); return [pave(a, b, y0, y1, z, z+7, m, t, g=groupe(), dt=1, **(dict(h=7, l=23) if t == 'maconne' else dict(long=60)))]+MR.pans(a+i, b-i, y0+i, y1-i, z+7, z+7+lant)+T_, ar

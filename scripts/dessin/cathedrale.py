@@ -85,7 +85,7 @@ def dessine(quai=True, arm=-508, lien=True):
     I = Image.new('RGBA', (W, H))
     def b(L, x=0, y=0, peint=(), l=1240, h=700): im, ox, oy = rend(L, l, h, peint=list(peint)); im = ombre_nue(im); x, y = round(OX+x-ox), round(OY+y-oy); I.alpha_composite(im.crop((max(0, -x), max(0, -y), im.width, im.height)).crop((0, 0, min(im.width, W-max(0, x)), min(im.height, H-max(0, y)))), (max(0, x), max(0, y)))
     if quai: b(ile(), 0, ZI)
-    L, f = chambre(); [b(bas_cote(s)) for s in (-1, 1)]; b(nef(), 0, -6); b(L, 0, 0, [f]); b(ronde_(24, 84, 76), 412, -198-ZC, [etages(24, 84, 0)]); b(rambarde(408.5, -172, -26)); b(ronde_(30, 226, 86), 420, -6, [etages(30, 226, 46)])
+    L, f = chambre(); [b(bas_cote(s)) for s in (-1, 1)]; b(nef(), 0, -6); b([tour(0, 0, 0, 14, ((0, 28), (14, 28)), CREME, 'briques', h=14, r=28, g=groupe(), dt=1, k_=.62), tour(0, 0, 14, 170, ((14, 24), (170, 24)), SOMBRE, 'briques', r=24, g=groupe(), dt=1, k_=.62)], 412, -198); b(L, 0, 0, [f]); b(ronde_(24, 84, 76), 412, -198-ZC, [etages(24, 84, 0)]); b(rambarde(408.5, -172, -26)); b(ronde_(30, 226, 86), 420, -6, [etages(30, 226, 46)])
     A_, p = TR.armurerie_(arm, -92); TR.drapeau = lambda im, ox, oy, x, y, z: CH.gonfanon(im, round(ox+x), round(oy+y-z)); lien and b(MR.pont_(-240, -160, -60, 24, 92, n=1)+MR.galerie_(-240, -160, -60, 24, 92, vu=(-232, -170))); b(A_, 0, 0, [p]); b(entree_poule(177)); b(clocher(-126)+clocher(126))
     B = I.getbbox(); return I.crop(B), OX-B[0], OY-B[1]
 if __name__ == '__main__':

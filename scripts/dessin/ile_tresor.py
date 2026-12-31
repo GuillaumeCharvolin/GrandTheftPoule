@@ -27,19 +27,32 @@ W, H, OX, OY = 1300, 1500, 650, 1150
 def place_(A, T, pont, palier, X, Y):
     """la place aux paliers 1 et 2 (R, 31/12 : « il faut qu'on change la place carrément ») : elle grandit comme les marchés validés (`place.terre`, `place.galets`). 1 : une île d'herbe, de la terre battue, des pas de pierre d'une porte à l'autre ; 2 : le même quai, en pavés"""
     import numpy as np, place as PC, sols as SO; from PIL import Image, ImageFilter; from pave import ecart
-    PC.ALLEES["l'île du trésor"] = ('0,-60 0,-104', '54,14 120,48 200,64 318,64', '-56,10 -110,24 -232,24', '298,64 298,2', '-197,24 -197,-36'); PC.NOM_[0] = "l'île du trésor"; cx, cy = OX+XP, OY+8; PC.ROND['montagnes'] = 98; seuil = pont | (np.abs(X-XP) < 51) & (Y < YG-3)
+    PC.NOM_[0] = "l'île du trésor"; cx, cy = OX+XP, OY+8; PC.ROND['montagnes'] = 96; seuil = pont | (np.abs(X-XP) < 51) & (Y < YG-3)
     if palier == 2:
         m = T & ~seuil; im = PC.galets(A[..., :3].copy(), m, cx, cy, 'montagnes', (OX-576, OY-236, OX+540, OY+110)); A[m, :3] = im[m]
         E = ecart(T, 30); z = T & ~seuil & ~(pont | np.roll(pont, 30, 0)); jt = np.mod(np.where(np.abs(X) > 520, Y, X), 27) == 0      # le même bord clair qu'au palier 3, sans bleu ni frise (R, 31/12 : « les bordures j'aime pas trop »)
         for a, b, c in ((0, 1, (0, 0, 0)), (1, 3, (226, 234, 242)), (3, 13, (188, 200, 214)), (13, 14, (112, 124, 144)), (14, 15, (58, 60, 70))): A[z & (E > a) & (E <= b), :3] = c
         A[z & (E > 1) & (E <= 13) & jt, :3] = (112, 124, 144)
+        q = np.hypot(X-XP, (Y-2)/PC.APLATI); an = np.arctan2(Y-2, X-XP)/(2*np.pi)*30; z = T & ~seuil      # le rond de la cour : le même anneau clair que le bord du quai, un trait de chaque côté (R, 31/12 : « la transition avec le sol classique »)
+        for a, b, c in ((82, 84, (58, 60, 70)), (84, 96, (188, 200, 214)), (96, 98, (58, 60, 70)), (98, 100.5, (112, 124, 144))): A[z & (q >= a) & (q < b), :3] = c
+        A[z & (q >= 94) & (q < 96) & (Y < 2), :3] = (226, 234, 242); A[z & (q >= 84) & (q < 86.5) & (Y > 2), :3] = (226, 234, 242); A[z & (q >= 84) & (q < 96) & (np.abs(an-np.round(an)) < .055), :3] = (112, 124, 144)
     else:
         g = Image.fromarray(((T | np.roll(T, 14, 0))*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(26)); n = np.array(SO.bru(35, 64))[Y.astype(int) % 256, X.astype(int) % 256]+.6*np.array(SO.bru(12, 21))[Y.astype(int) % 256, X.astype(int) % 256]; ile = (np.asarray(g).astype(float)+n*26 > 128) & ~pont; A[(Y > -238) & ~pont & ~seuil & ((X < XP-LP-24) | (X > XP+LP+24) | (Y > -200))] = 0
         B = np.zeros_like(ile)
         for k in range(1, 5): B |= np.roll(ile, k, 0)
         B &= ~ile & ~pont; clair = np.roll(ile, 13, 0) | np.asarray(Image.fromarray((ile*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9))) > 30; w = clair & ~ile & ~B & ~pont & (A[..., 3] == 0); A[w] = (120, 190, 196, 46)
         he = np.array(SO.matiere('herbe'))[..., :3]; q = ile & ~seuil; A[q, :3] = he[Y % 256, X % 256][q]; A[q, 3] = 255; A[B] = (94, 62, 40, 255); A[B & ~np.roll(B, 1, 0)] = (52, 34, 24, 255); E = ecart(ile, 60); b = q & (E < 2.5); A[b, :3] = (A[b, :3]*.74).astype(np.uint8)
-        m = ile & (E > 24+n*7) & ~seuil & (Y > -200); im = PC.terre(A[..., :3].copy(), m, cx, cy, 'montagnes', (OX-576, OY-236, OX+540, OY+110)); A[m, :3] = im[m]
+        B8 = lambda g_, p: np.array(SO.bru(g_, p))[Y.astype(int) % 256, X.astype(int) % 256]; m = ile & (E > 25+B8(35, 64)*7+B8(41, 17)*6+B8(52, 7)*3) & ~seuil & (Y > -200)      # l'herbe finit par une seule ligne souple, sans éclats posés sur la terre (R, 31/12 : « c'est pas parfait la transition d'herbe »)
+        im = PC.terre(A[..., :3].copy(), np.ones_like(m), cx, cy, 'montagnes', (OX-576, OY-236, OX+540, OY+110)); A[m, :3] = im[m]
+        P = PC.hx(PC.PAVES['montagnes']); o = A[..., :3].astype(float); K = [(c, l) for c in range(26) for l in (0, 1)]+[(c, -k) for c in (0, 1) for k in range(1, 5)]+[(c, -k) for c in (24, 25) for k in (1, 2)]+[(c, -k) for c in (9.55, 10.55) for k in (7, 8)]      # le chemin : des pas de pierre entiers, tous sur la même grille ; il longe la cour et monte droit à chaque porte (R, 31/12 : « le chemin tourne bizarrement »)
+        for n_, (c, l) in enumerate(K):
+            t = [float(PC.tire(n_, v)) for v in (2, 5, 9, 12)]; x_, y_ = XP-207+c*20.6+t[0]*2-1, 58+l*18+t[1]*2-1; z = ((X-x_)/(8.1+t[2]))**4+((Y-y_)/(7.2+t[3]*.8))**4 < 1; PC.taille(o, z, np.full(z.shape, 7e4+n_*3), P, 3, 1, 1); b = z & ~np.roll(z, -1, 0); o[b] = P[0]; b = ~z & np.roll(z, 1, 0); o[b] *= .8
+        A[..., :3] = np.clip(o, 0, 255).astype(np.uint8); H_ = ile & ~m & ~seuil & (Y > -200)
+        for k in (1, 2, 3): b = m & np.roll(H_, k, 0); A[b, :3] = (A[b, :3]*(.72 if k < 3 else .9)).astype(np.uint8)      # l'ombre de l'herbe sur la terre
+        b = H_ & np.roll(m, -1, 0); A[b, :3] = (28, 74, 20); b = H_ & np.roll(m, 1, 0); A[b, :3] = (80, 154, 56)
+        for i in range(90):      # quelques brins passent la ligne
+            r_ = PC.tire(i, 3), PC.tire(i, 8); ys, xs = np.nonzero(H_ & (np.roll(m, 1, 0) | np.roll(m, -1, 0))); k = int(float(r_[0])*len(ys)); y_, x_ = ys[k], xs[k]
+            for dx, h_ in ((-2, 3), (0, 5), (2, 4)): A[y_-h_:y_+1, x_+dx, :3] = (60, 130, 44); A[y_-h_, x_+dx, :3] = (96, 170, 66)
         I = Image.fromarray(A); import monde as MO
         for x, y, l, h, k in ((-556, 52, 62, 34, 3), (-520, 84, 34, 18, 6), (404, 114, 66, 36, 5), (456, 98, 36, 18, 4), (548, -40, 52, 32, 7)):      # la rive : des rochers de la montagne, par groupes
             i, a, b = MO.amas(l, h, k); f = Image.new('RGBA', I.size); f.paste(i, (OX+x-a, OY+y-b)); f = np.array(f); v = f[..., 3] > 200; c = (np.roll(v, 2, 0) | np.roll(v, 3, 1) | np.roll(v, -3, 1)) & ~v & ~ile & (np.array(I)[..., 3] < 255) & (Y > y-14); a_ = np.array(I); a_[c] = (120, 196, 214, 150); I = Image.fromarray(a_); f[~v] = 0; I.alpha_composite(Image.fromarray(f))

@@ -303,3 +303,8 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Une tour ronde ouverte** : un plancher uni, des créneaux bas et espacés. Un petit toit rond à anneau d'or doit être pointu, sinon l'anneau se casse (R, 31/12).
 - **Un corps plus petit entre deux grands arrive au milieu de leurs murs** (R, 31/12), jamais à leur coin du fond : à l'écran, son dessus tombe vers le milieu de leur façade, pas à la hauteur de leurs toits. Régler sa profondeur (Y), pas sa hauteur ni ses bords.
 - **Pas de barrière là où un bâtiment ferme déjà** (R, 31/12) : elle brouille la porte qui s'y trouve.
+- **Le sol d'une tour ouverte est en dalles**, jamais un aplat, jamais couleur terre (R, 31/12).
+- **Un chemin de pas de pierre** : des pierres entières sur une même grille, des angles droits, droit vers les portes ; pas de courbe qui coupe les pierres (R, 31/12).
+- **L'herbe finit sur la terre par une seule ligne souple**, avec son ombre et quelques brins ; pas d'éclats verts posés sur la terre (R, 31/12).
+- **Un motif posé dans un dallage a son anneau** : la même pierre claire que le bord de la place, un trait de chaque côté (R, 31/12).
+- **Une tour qui dépasse d'un mur descend jusqu'au sol** (R, 31/12) : chercher ce qui dépasse sur les côtés, sinon elle flotte.

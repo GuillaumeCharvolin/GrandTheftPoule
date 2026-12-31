@@ -1022,3 +1022,4 @@
   - **Revue 48 (R, 31/12)** : le jardin de la poule, « ça va ». Restait, et ce qui est fait (revue 49, à juger) :
     - « il y a un vide entre les portes et le mur » → le mur bleu va jusqu'à la porte.
     - « enlève le carrelage devant la porte » (la cour, sous la porte du pont) → l'allée de losanges s'arrête au seuil ; dans la cour, les dalles du quai.
+  - **Revue 49 (R, 31/12)** : « monte un peu la porte et le truc de la poule » → remontés ; « problème de layer » aux deux pieds de l'arche du pont → ils passent devant le socle des tours (revue 50, à juger).

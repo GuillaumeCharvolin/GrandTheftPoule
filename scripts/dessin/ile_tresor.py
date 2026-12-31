@@ -50,7 +50,7 @@ def sol():
     yb = bas[None]-OY; e = yb-Y; v = np.abs(np.mod(X+449, 24)-12)/12.; dev = z & (E > 11) & (E <= 23) & (X >= -449) & (X < 415) & (Y > 60); pic = dev & (e-11 < 12-v*12); A[pic, :3] = (188, 200, 214); A[pic & (np.mod(X+449, 24) > 12), :3] = (128, 140, 160)
     # le pont : ses deux trottoirs bleus, puis la rambarde
     c = np.abs(X-XP+.5)
-    w = T & (c < LP-30) & (Y >= -140) & (Y < -134); A[w, :3] = (188, 200, 214); A[w & (np.mod(X, 27) == 0), :3] = (112, 124, 144); w = T & (c < LP-30) & ((Y == -141) | (Y == -134)); A[w, :3] = (74, 84, 102)      # le seuil
+    w = T & (c < LP-26) & (Y >= -141) & (Y < -134); A[w, :3] = (188, 200, 214); A[w & (np.mod(X, 27) == 0), :3] = (112, 124, 144); w = T & (c < LP-26) & ((Y == -142) | (Y == -134)); A[w, :3] = (74, 84, 102)      # le seuil
     A[becs & ~P, :3] = (150, 162, 178); n = becs & ~P; bord = n & ~(np.roll(tout, 1, 0) & np.roll(tout, -1, 0) & np.roll(tout, 1, 1) & np.roll(tout, -1, 1)); A[n & ~bord & np.roll(bord, 1, 0), :3] = (206, 216, 228); A[bord, :3] = 0
     A[P & (c >= LP-1) & (Y >= -467), :3] = 0
     # sous le bras de l'est, sa face dans l'eau ; ailleurs, l'épaisseur des pierres du bord
@@ -71,10 +71,11 @@ def corps():
     B([pave(-134, 128, -PR, 0, 0, 84, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(-134, 128, -PR, 3, 0, 12, CREME, 'maconne', h=12, l=25, g=groupe(), dt=1), pave(-134, 128, -5, 0, 84, 89, CREME, 'maconne', h=5, l=23, g=groupe(), dt=1)]+RP.crenele(-134, 128, -PR+9, 84, CREME)+pose_tampon(RP.arche(100, 64, 'ombre', 'haute', 'montagnes', ep=10, k=.5), 0, 0, 0, 5), XP, -140)
     a = np.array(I); m = np.zeros(a.shape[:2], bool); y0, y1 = OY-140-PR+9-84, OY-140-84; m[y0:y1, OX+XP-134:OX+XP+128] = 1; t = np.zeros((H, W, 3), np.uint8); k = PC.monts(t, m, OX, OY, 'montagnes', (OX+XP-134, y0-4, OX+XP+128, y1)); k.dalles(); t = k.fin(); a[m, :3] = t[m]; a[y0:y0+4, OX+XP-134:OX+XP+128, :3] = a[y0:y0+4, OX+XP-134:OX+XP+128, :3]*.6      # le chemin de ronde : on y passe à deux, entre deux rangs de créneaux
     Y, X = np.mgrid[:H, :W]; v = (Y-(OY-204))/64.; o = (np.abs(X-OX-XP) < 51) & (v >= 0) & (v < 1.1) & (a[..., :3].max(-1) < 26) & (np.abs(a[..., :3].astype(int)-(14, 12, 20)).sum(-1) < 12); a[o] = 0; a[o, 3] = (190-120*np.minimum(v[o], 1)).astype(np.uint8); I = Image.fromarray(a)      # sous la voûte, on voit le sol qui continue, dans l'ombre (R, 30/12 : « trop sombre »)
-    s_ = FO.style('montagnes')
+    s_ = FO.style('montagnes'); arc = I.copy()
     for x0, x1 in ((-134, -112), (112, 128)): B([pave(x0, x1, -24, -8, 0, 140, SOMBRE, 'maconne', h=7, l=19, g=groupe(), dt=1), pave(x0, x1, -24, -7, 140, 146, CREME, 'maconne', h=6, l=23, g=groupe(), dt=1)], XP, -140)      # entre chaque tour et son bâtiment, du mur plein (R, 30/12)
     for s in (-1, 1):      # les deux tours de la porte sont celles de la muraille, plus étroites ; chacune touche son bâtiment
         i, x, y = BR.tour(dict(s_, fenetre=0), 58, corps=142); i = FO.img(i); b = FO.etendard('montagnes', 54); i.alpha_composite(b, (x-b.width//2, y-142+15)); I.alpha_composite(i, (OX+XP+s*90-x, OY-134-y)); q = Image.fromarray(Q.arc_cote(-s)); I.alpha_composite(q, (OX+XP+s*61-(q.width if s > 0 else 0), OY-140-84-5-q.height))
+    for u in (-61, 50): z = (OX+XP+u, OY-172, OX+XP+u+11, OY-136); I.paste(arc.crop(z), z[:2])      # les pieds de l'arche passent devant le socle des tours (R, 31/12)
     B(RP.crenele(-58, 58, 0, 84, CREME), XP, -140); B(pose_tampon(CH.sceau(), 0, 66, 0, 3), XP, -140)
     c, x, y = Q.dessine(False, ARM-DC, False); I.alpha_composite(c, (OX+DC-x, OY-y))
     return I, OX, OY

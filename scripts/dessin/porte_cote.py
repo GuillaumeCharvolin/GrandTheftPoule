@@ -31,7 +31,7 @@ def pignon(x, v, z, w, s=13, t=.8):
     """un petit toit à deux pans, son faîte sort du mur : on voit son pan de devant"""
     tu = (TUILE[0], TUILE[0], *TUILE[1:-1]); return [taille([(0, t, 1, z+t*(v+w/2)), (0, -t, 1, z-t*(v-w/2)), (0, 0, -1, -z+2), (1, 0, 0, x+s), (-1, 0, 0, -x)], tu, 'ecaille', groupe(), dt=1)]
 def config(k, x, z):
-    V, P = -51, -98      # le milieu de la porte des gens, celui de la chatière
+    V, P = -57, -104      # le milieu de la porte des gens, celui de la chatière
     chat = lambda zs, m=pierre, e=5: cadre(x, P, zs, 6, 10, e, m, 2, 4, 3)
     if k == 1: return cadre(x, V, z+4)+marche(x, V, z)+chat(z+16)+escalier(x, P, z, 4)
     if k == 2: return cadre(x, V, z+3, m=bois)+marche(x, V, z, h=3, m=bois)+chat(z+16, bois)+echelle(x+1, P, z, 4)

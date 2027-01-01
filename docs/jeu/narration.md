@@ -6,6 +6,7 @@
 Un village prospère, trois familles nobles sans lien de sang. L'Empire exige un tribut ; chacune donne son trésor (l'épée à l'ours, la coupe au renard, la boussole à la belette). On les fond pour en tirer un paon, l'emblème de l'Empereur ; il en sort une poule à queue de paon. L'Empire y voit une insulte, attaque, et perd par miracle. La poule prend vie et pond ; les trois familles se la disputent, le village du milieu de l'île se vide peu à peu, trois royaumes naissent. La poule s'endort. Trois cents ans plus tard, elle se réveille ; une vingtaine d'années après, le joueur accoste.
 
 ## Ce qui est décidé
+- **L'île s'appelle Belle-Plume, et le jeu aussi** (1/1/2027).
 - **La poule est innocente** : elle divise les royaumes sans le vouloir (« un peu potentiellement sournois »). Son pouvoir reste l'or, rien de plus.
 - **On ne dit pas** comment le village a gagné, ni pourquoi la poule s'endort ou se réveille.
 - **L'Empire** : une menace diffuse et imposante ; ni carte, ni Empereur, ni détails.
@@ -28,7 +29,7 @@ Un village prospère, trois familles nobles sans lien de sang. L'Empire exige un
 12. La table vue de dessus : trois mains se tendent vers la poule, une par famille. *Chaque famille avait offert ce qu'elle possédait de plus cher. Chacune réclama la poule.*
 13. La guerre sous l'arbre en feu, la poule regarde ; elle ferme les yeux : la neige, les armes plantées, trois bannières qui s'éloignent. *Les alliés d'hier prirent les armes, et ne les déposèrent que lorsque la poule s'endormit.*
 14. Tout près : la poule grise et moussue, prise dans les racines ; elle ouvre un œil, l'or revient, un œuf roule. *Trois cents ans plus tard, elle se réveilla, et pondit à nouveau !*
-15. Le joueur seul dans sa barque, la voile gonflée, l'île à l'horizon. *(pas de texte : une musique de départ de grande aventure)* Puis le titre, la barque touche le sable, on joue.
+15. Le joueur seul dans sa barque, la voile gonflée, l'île à l'horizon. *(pas de texte : une musique de départ de grande aventure)* Puis le titre, « Belle-Plume », la barque touche le sable, on joue.
 
 ## Les dessins (`prologue/`)
 Un style à part, sans rapport avec `art/` : 480 × 270, l'image sur 224 lignes et la bande du texte dessous. `python3 prologue/planche4.py image` (ou `film`) ; ce que toutes partagent (ciel, neige, écriture, sortie) est dans `planche4.py`. Les quinze sont faites (les 1 à 3 et 12 à 15 : des premiers jets) ; `python3 prologue/suite.py` les met bout à bout (`suite.mp4`, `suite.gif`). `python3 prologue/diapo.py` en fait un seul fichier à passer planche par planche dans un navigateur (`prologue.html`, pas enregistré : 20 Mo). `essai_pain` : un essai de style, histoire refusée. **Le ton des dessins : la légende**, jamais le dessin animé (des silhouettes, un décor immense), **et jamais deux fois le même plan** ; l'humour vient de l'histoire. La nuit bleue, l'or de l'objet qui brille ; la seule autre chaleur est le feu.

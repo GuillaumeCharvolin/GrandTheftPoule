@@ -52,9 +52,9 @@ def image(t, titre=0.):
     if titre > 0: a = nom(); m = a.getchannel('A').point(lambda v: int(v * round(titre * 5) / 5)); out.paste(a, ((W - a.width) // 2, 16), m)
     return out
 @functools.lru_cache(None)
-def nom():                               # le nom actuel ; il changera avant une vraie sortie
+def nom():                               # le nom du jeu et de l'île (décidé, 1/1/2027)
     sys.path.insert(0, os.path.join(P.ICI, '..', 'scripts', 'dessin')); import lettres
-    L = 'Grand Theft Poule'; k = 4; w = lettres.largeur(L); a = Image.new('RGBA', (w + 4, 18)); lettres.ecrit(a, 2, 3, L, (255, 255, 255, 255)); m = np.array(a.resize((a.width * k, a.height * k), 0))[..., 3] > 0; R = np.zeros((*m.shape, 4), np.uint8); e = np.zeros_like(m)
+    L = 'Belle-Plume'; k = 5; w = lettres.largeur(L); a = Image.new('RGBA', (w + 4, 18)); lettres.ecrit(a, 2, 3, L, (255, 255, 255, 255)); m = np.array(a.resize((a.width * k, a.height * k), 0))[..., 3] > 0; R = np.zeros((*m.shape, 4), np.uint8); e = np.zeros_like(m)
     for x in range(-3, 4):
         for y in range(-3, 6): e |= np.roll(m, (y, x), (0, 1))
     R[e] = (*NOIR, 255); s = np.roll(m, 3, 0); R[s] = (*c('9c5418'), 255); ys = np.nonzero(m.any(1))[0]; q = (np.arange(m.shape[0]) - ys[0]) / (ys[-1] - ys[0]); T = np.array([c('fffbe2'), c('ffe07a'), c('f3b838'), c('e09a2c')])[np.clip((q * 4).astype(int), 0, 3)]; R[m] = np.concatenate([np.repeat(T[:, None], m.shape[1], 1), np.full((*m.shape, 1), 255)], 2)[m]; return Image.fromarray(R)

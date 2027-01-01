@@ -236,8 +236,8 @@
 | 1 | le trésor, palier 3 | validé | `tresor.tresor3()[0]` |
 | 2 | la bassine de la poule | validé | `tresor.bassine(1)[0]` |
 | 3 | la bassine de pierre | validé | `tresor.bassine(3)[0]` |
-| 4 | le dortoir, palier 1 | vu, pas validé | `dortoir.dortoir(1)[0]` |
-| 5 | le dortoir, palier 2 | vu, pas validé | `dortoir.dortoir(2)[0]` |
+| 4 | le dortoir, palier 1 | validé | `dortoir.dortoir(1)[0]` |
+| 5 | le dortoir, palier 2 | validé | `dortoir.dortoir(2)[0]` |
 | 6 | le cachot, palier 1 | validé | `cachot.cachot(1)[0]` |
 | 7 | le cachot, palier 2 | validé | `cachot.cachot(2)[0]` |
 | 8 | le trésor, palier 1 | validé | `tresor.tresor1()[0]` |
@@ -263,6 +263,16 @@
 | 28 | l'homme de paille | validé | `terrain.PIECES['homme']()[0]` |
 | 29 | la cible | validé | `terrain.PIECES['cible1']()[0]` |
 | 30 | le mur des cibles | validé | `terrain.PIECES['butte']()[0]` |
+
+## La ville des montagnes (`trone.py` ; la cathédrale : `cathedrale.py`, `cathedrale_paliers.py`, `ile_tresor.py`, ses sols : `art/kit/ile-tresor-sol*.png`)
+`art/reserve/ville-montagnes.png`
+
+| n° | la pièce | état | l'appel |
+|---|---|---|---|
+| 1 | le château des montagnes | validé | `trone.prete()[0]` |
+| 2 | la cathédrale du trésor, palier 1 | validé | `Image.open(ART+'/kit/ile-tresor-corps-1.png')` |
+| 3 | la cathédrale du trésor, palier 2 | validé | `Image.open(ART+'/kit/ile-tresor-corps-2.png')` |
+| 4 | la cathédrale du trésor, palier 3 | validé | `Image.open(ART+'/kit/ile-tresor-corps.png')` |
 
 ## Bâtiments (`village.BATIMENTS[nom](stade, pays, var)`) : « pas mal, mais pas assez grandiose » → en reprendre les murs, les toits, les fenêtres ; chercher une autre silhouette
 `art/reserve/batiments.png`

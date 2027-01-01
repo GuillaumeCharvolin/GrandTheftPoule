@@ -20,6 +20,7 @@
 - **Pas de transfert à distance** : l'argent et les objets passent de main en main, sur place.
 - **Une règle logique générale plutôt que des cas particuliers** (« garder la codebase logique »).
 - **Pas de grades, seulement des rôles** (décidé, 24/12) : pour chacun, qui choisit et parmi qui (`societe.md`). Un lien de famille n'est pas un rôle, c'est un atout dans un vote.
+- **Deux langues** (décidé, 1/1/2027) : le jeu, le prologue et tout le reste existeront **en français et en anglais** ; **pour l'instant, on ne fait que le français**. En écrivant un texte : qu'il puisse se traduire (pas de texte dans une image sans pouvoir la refaire ; un jeu de mots qui ne passe pas en anglais se signale).
 - **Les œufs d'or ne se coupent pas** : tous les prix et échanges sont entiers ; ce sont de petits œufs qu'on porte sur soi.
 - **Les chiffres** : Claude les fixe et les règle en simulant (un seul fichier, `reglages.ts`) ; l'utilisateur juge le rythme, la lisibilité, le ton, la difficulté, le dessin.
 - **Maintenant : les fonctionnalités** (qu'elles soient organiques et marchent bien) ; **l'équilibrage de l'économie plus tard**.

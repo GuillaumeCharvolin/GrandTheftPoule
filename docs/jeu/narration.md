@@ -6,7 +6,7 @@
 Un village prospère, trois familles nobles sans lien de sang. L'Empire exige un tribut ; chacune donne son trésor (l'épée à l'ours, la coupe au renard, la boussole à la belette). On les fond pour en tirer un paon, l'emblème de l'Empereur ; il en sort une poule à queue de paon. L'Empire y voit une insulte, attaque, et perd par miracle. La poule prend vie et pond ; les trois familles se la disputent, le village du milieu de l'île se vide peu à peu, trois royaumes naissent. La poule s'endort. Trois cents ans plus tard, elle se réveille ; une vingtaine d'années après, le joueur accoste.
 
 ## Ce qui est décidé
-- **L'île s'appelle Belle-Plume, et le jeu aussi** (1/1/2027).
+- **L'île s'appelle Belle-Plume, et le jeu aussi** ; le sous-titre du jeu : **« Rien n'est écrit »** (1/1/2027). Le prologue existera aussi en anglais, plus tard.
 - **La poule est innocente** : elle divise les royaumes sans le vouloir (« un peu potentiellement sournois »). Son pouvoir reste l'or, rien de plus.
 - **On ne dit pas** comment le village a gagné, ni pourquoi la poule s'endort ou se réveille.
 - **L'Empire** : une menace diffuse et imposante ; ni carte, ni Empereur, ni détails.

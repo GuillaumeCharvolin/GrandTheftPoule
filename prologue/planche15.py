@@ -44,13 +44,21 @@ def barque(im, t):
         p([(-11, -50), (-7, -53), (-12, -36), (-15, -26), (-19, -28), (-16, -40)], T[2]); p([(-19, -29), (-14, -27), (-15, -22), (-20, -24)], c('d79a68'))
         p([(-7, -57), (-8, -66), (-5, -73), (5, -73), (8, -66), (7, -57)], c('6a3c24')); p([(-7, -57), (-8, -66), (-5, -73), (-1, -73), (-3, -58)], c('9c6034')); p([(-5, -72), (-9 - w * .3, -76), (-2, -76), (2, -79), (5, -75), (9, -73), (6, -70)], c('7c4a2a')); p([(-9, -52), (-8, -59), (8, -59), (9, -52), (0, -50)], c('d8483c')); p([(-8, -58), (-22, -60 + w), (-36, -54 - w), (-46, -58 + v), (-42, -50 + v), (-32, -47 - w), (-20, -52 + w), (-8, -52)], c('d8483c')); p([(-8, -58), (-22, -60 + w), (-36, -54 - w), (-46, -58 + v), (-34, -51 - w), (-20, -56 + w)], c('ff7a58'))
     piece(im, X - 18, Y - 18, joueur)
-def image(t, titre=0.):
+def image(t, titre=0., sous=1.):
     im = ciel().copy(); mer(im, t); barque(im, t); d = ImageDraw.Draw(im)
     for i, (x, y) in enumerate(((66, 52), (92, 40), (112, 62), (396, 54), (420, 40), (442, 66))):        # les mouettes
         x += 16 * s_(t, 1, i); y += 4 * s_(t, 1, i + 1); e = 4 * s_(t, 3, i); d.line((x - 8, y - e, x - 3, y - 2, x, y), fill=c('ffffff'), width=2); d.line((x, y, x + 3, y - 2, x + 8, y - e), fill=c('d4e4ec'), width=2)
     out = cadre(im)
     if titre > 0: a = nom(); m = a.getchannel('A').point(lambda v: int(v * round(titre * 5) / 5)); out.paste(a, ((W - a.width) // 2, 16), m)
+    if titre > 0 and sous > 0: a = sous_titre(); m = a.getchannel('A').point(lambda v: int(v * round(sous * 5) / 5)); out.paste(a, ((W - a.width) // 2, 74), m)
     return out
+@functools.lru_cache(None)
+def sous_titre():
+    sys.path.insert(0, os.path.join(P.ICI, '..', 'scripts', 'dessin')); import lettres
+    L = "Rien n'est écrit"; k = 2; w = lettres.largeur(L); a = Image.new('RGBA', (w + 4, 18)); lettres.ecrit(a, 2, 3, L, (255, 255, 255, 255)); m = np.array(a.resize((a.width * k, a.height * k), 0))[..., 3] > 0; e = np.zeros_like(m)
+    for x in range(-2, 3):
+        for y in range(-2, 4): e |= np.roll(m, (y, x), (0, 1))
+    R = np.zeros((*m.shape, 4), np.uint8); R[e] = (*NOIR, 255); R[m] = (*c('fffbe2'), 255); return Image.fromarray(R)
 @functools.lru_cache(None)
 def nom():                               # le nom du jeu et de l'île (décidé, 1/1/2027)
     sys.path.insert(0, os.path.join(P.ICI, '..', 'scripts', 'dessin')); import lettres
@@ -59,5 +67,5 @@ def nom():                               # le nom du jeu et de l'île (décidé,
         for y in range(-3, 6): e |= np.roll(m, (y, x), (0, 1))
     R[e] = (*NOIR, 255); s = np.roll(m, 3, 0); R[s] = (*c('9c5418'), 255); ys = np.nonzero(m.any(1))[0]; q = (np.arange(m.shape[0]) - ys[0]) / (ys[-1] - ys[0]); T = np.array([c('fffbe2'), c('ffe07a'), c('f3b838'), c('e09a2c')])[np.clip((q * 4).astype(int), 0, 3)]; R[m] = np.concatenate([np.repeat(T[:, None], m.shape[1], 1), np.full((*m.shape, 1), 255)], 2)[m]; return Image.fromarray(R)
 TEXTE = ("",); T = 200
-def une(f): return P.lu(image(f % N, min(1, max(0, (f - 96) / 14))), f, T, TEXTE, 0)
+def une(f): return P.lu(image(f % N, min(1, max(0, (f - 96) / 14)), min(1, max(0, (f - 124) / 12))), f, T, TEXTE, 0)
 if __name__ == '__main__': P.filme('planche15', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche15', lambda t: image(t, 1.), TEXTE)

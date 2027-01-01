@@ -35,7 +35,7 @@ Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le 
 
 ## Les versions en ligne
 - **`main` = la dernière version terminée** (décidé par l'utilisateur, 1/1/2027) : aujourd'hui la v0.3. **Quand la v0.4 sera terminée, elle deviendra `main`**, et sa branche restera, figée. Ne rien développer sur `main` : le travail en cours se fait sur `v0.4`.
-- **Chaque version reste jouable dans le navigateur** : `main` → https://guillaumecharvolin.github.io/GrandTheftPoule/ ; la v0.1 → …/v0.1/ ; la v0.2 → …/v0.2/ ; la v0.3 → …/v0.3/. **La branche `MVP` garde les deux premières** : ses fichiers sont la v0.2, et la v0.1 est dans son historique (le commit `c4c0623`, que `pages.yml` construit). L'ancienne branche `v0.2` est la même que `MVP`.
+- **Chaque version reste jouable dans le navigateur** : `main` → https://guillaumecharvolin.github.io/GrandTheftPoule/ ; la v0.1 → …/v0.1/ ; la v0.2 → …/v0.2/ ; la v0.3 → …/v0.3/. **La branche `MVP` garde les deux premières** : ses fichiers sont la v0.2, et la v0.1 est dans son historique (le commit `c4c0623`, que `pages.yml` construit).
 - `.github/workflows/pages.yml` reconstruit tout le site à chaque push sur `main` (ou à la main : `gh workflow run pages.yml --repo GuillaumeCharvolin/GrandTheftPoule --ref main`) ; 5 minutes environ. C'est le fichier de `main` qui compte ; garder le même sur les autres branches. **La mise en ligne ne lance pas les tests** (décidé) : les lancer ici avant de pousser.
 - **Pour passer une version sur `main`** : mettre `main` au contenu exact de la branche terminée par un commit de fusion (jamais de push forcé), ajouter la version à `pages.yml`, et changer le tableau des versions dans le README de chaque branche.
 

@@ -28,14 +28,14 @@ def lueur(t, ecl):                       # l'or qui vient d'elle, avec ses rayon
 def decor(im, t, lamp, ecl):
     (F, vf), (M, vt), vc, vs, vb = matiere(); e, L = lueur(t, ecl); d = ImageDraw.Draw(im)
     peint(im, plages(np.clip(np.round(vc + L * .8), 0, 7).astype(int), 1), NUIT); d = ImageDraw.Draw(im)
-    for x, w, h in ((24, 18, 22), (74, 15, 19), (118, 13, 17), (362, 13, 17), (406, 15, 19), (454, 18, 22)):          # le village autour
-        q = min(6, 2 + round(ecl * 2.4)); g = 1 if x < X0 else -1; d.rectangle((x - w, 138 - h, x + w, 140), fill=NUIT[q]); d.rectangle((x + g * w - 4 * (g > 0), 138 - h, x + g * w + 4 * (g < 0), 140), fill=NUIT[min(7, q + 1 + round(ecl))]); d.polygon([(x - w - 4, 138 - h), (x - w + 5, 124 - h), (x + w - 5, 124 - h), (x + w + 4, 138 - h)], fill=NUIT[max(1, q - 1)])
-        for u in (-7, 5): d.rectangle((x + u - 2, 143 - h, x + u + 2, 149 - h), fill=c('f2b050') if lamp > .3 else NUIT[1])
+    import batiments as B, lumiere as LU
+    for x, w, g, k in ((20, 40, 1, 'long'), (66, 34, 2, 'pignon'), (110, 32, 4, 'long'), (372, 32, 5, 'pignon'), (414, 36, 6, 'long'), (462, 40, 3, 'pignon')):          # le village autour : la nuit, puis son or à elle
+        a = B.petite(w, 'rouge', k, g, 'lampe'); r = round(ecl * 3); al = (c('b86c34'), c('f2b050'), c('ffe09a')) if lamp > .3 else (NUIT[1], NUIT[2], NUIT[3]); LU.pose(im, LU.gamme(a, NUIT, .4 + .5 * r, 3. + r, X0, NUIT[min(7, 4 + r)], x, al), x, 142)
     v = vs + 1.1 * lamp + L * 1.1; peint(im, plages(np.clip(np.round(v), 0, 7).astype(int), 1), NUIT, YY >= 139)
     peint(im, plages(np.clip(np.round(vt + .9 * lamp + L * .78 - np.abs(XX - X0) / 60), 0, 6).astype(int), 1), TRONC, M); peint(im, plages(np.clip(np.round(vf + .7 * lamp + L * .95 - np.abs(XX - X0) / 230), 0, 6).astype(int), 1), FEUILLE, F)
 def bannieres(im, t, lamp, ecl):         # les trois familles, pendues aux branches
     for x, q in ((150, 'ours'), (330, 'renard'), (434, 'belette')):
-        F = P9.FAM[q]; g = .55 + .2 * lamp + .5 * ecl; T = [tuple(min(255, int(z * g)) for z in u) for u in F]; d = ImageDraw.Draw(im); o = 1.4 * s_(t, 1, x); y = 72; d.polygon([(x - 11, y), (x + 11, y), (x + 11 + o, y + 34), (x + o, y + 42), (x - 11 + o, y + 34)], fill=T[1], outline=NOIR); d.polygon([(x - 10, y + 1), (x - 5, y + 1), (x - 5 + o, y + 37), (x - 10 + o, y + 34)], fill=T[2]); d.line((x - 13, y, x + 13, y), fill=c('f8d470') if ecl > .5 else c('8a5a34'), width=2); emblemes.pose(im, x + o * .5, y + 18, q, False, min(1, g))
+        F = P9.FAM[q]; g = .55 + .2 * lamp + .5 * ecl; T = [tuple(min(255, int(z * g)) for z in u) for u in F]; d = ImageDraw.Draw(im); o = 1.4 * s_(t, 1, x); y = 72; d.polygon([(x - 11, y), (x + 11, y), (x + 11 + o, y + 34), (x + o, y + 42), (x - 11 + o, y + 34)], fill=T[1], outline=NOIR); d.polygon([(x - 10, y + 1), (x - 5, y + 1), (x - 5 + o, y + 37), (x - 10 + o, y + 34)], fill=T[2]); d.line((x - 13, y, x + 13, y), fill=c('f8d470') if ecl > .5 else c('8a5a34'), width=2)
 def allume(i, n, lamp): return lamp * (n + 2) - (i * 5 % n) > .5    # elles s'éteignent une à une
 def lanternes(im, t, lamp):
     A = np.array(im).astype(int); on = [allume(i, len(LANT), lamp) for i in range(len(LANT))]; P_ = [(x + 1.2 * s_(t, 1, i), y) for i, (x, y) in enumerate(LANT)]
@@ -154,11 +154,11 @@ def image(t, lamp=0., yeux=1., ecl=1., oeuf=1., leve=1., onde=0.):
     if onde > 0:                         # le choc : un anneau de lumière traverse la nuit
         A = np.array(im).astype(int); e = np.hypot(XX - X0, YY - LY); r = 330 * onde; b = np.abs(e - r) < 13 * (1.15 - onde); A[b] += np.array((130, 105, 50)); A[e < r] += np.array((90, 72, 34)) * int(100 * max(0, 1 - onde * 1.1)) // 100; im.paste(Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)))
     out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("L'île pleurait encore ses morts lorsque la poule, touchée par tant de bravoure,", "s'éveilla, et pondit un œuf d'or.")
+TEXTE = ("La nuit suivante, l'île veilla ses morts. Alors, devant tant de bravoure,", "la poule d'or ouvrit les yeux.")
 T = 205
 def une(f):
     """La veillée ; les lanternes meurent une à une ; deux yeux ; le choc ; les visages se lèvent ; l'œuf."""
-    m = lambda a, b: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (f - a) / (b - a)))); n = min(len(TEXTE[0]), int((f - 14) * 2.8)) if f < 108 else len(TEXTE[0]) + int((f - 108) * 2.8)
+    m = lambda a, b: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (f - a) / (b - a)))); n = min(len(TEXTE[0]), P.rythme(f, TEXTE)) if f < 80 else len(TEXTE[0]) + int((f - 80) * 2.8)     # « ouvrit les yeux » : quand ils s'ouvrent
     return P.fondu(P.ecrire(image(f % N, .8 * (1 - min(1, max(0, (f - 40) / 16))), m(64, 68), m(80, 90), m(112, 124), m(84, 93), min(1, (f - 80) / 13) if 80 < f < 93 else 0), n, TEXTE), min(1, f / 14, (T - 1 - f) / 14))
 def film():                              # les images se dessinent en parallèle
     with multiprocessing.Pool() as p: return p.map(une, range(T), 8)

@@ -154,11 +154,11 @@ def image(t, lamp=0., yeux=1., ecl=1., oeuf=1., leve=1., onde=0.):
     if onde > 0:                         # le choc : un anneau de lumière traverse la nuit
         A = np.array(im).astype(int); e = np.hypot(XX - X0, YY - LY); r = 330 * onde; b = np.abs(e - r) < 13 * (1.15 - onde); A[b] += np.array((130, 105, 50)); A[e < r] += np.array((90, 72, 34)) * int(100 * max(0, 1 - onde * 1.1)) // 100; im.paste(Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)))
     out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("L'île pleurait encore ses morts lorsque la poule, touchée par tant de bravoure,", "s'éveilla, et pondit un œuf d'or.")
+TEXTE = ("La nuit suivante, l'île veilla ses morts. Alors, devant tant de bravoure,", "la poule d'or ouvrit les yeux.")
 T = 205
 def une(f):
     """La veillée ; les lanternes meurent une à une ; deux yeux ; le choc ; les visages se lèvent ; l'œuf."""
-    m = lambda a, b: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (f - a) / (b - a)))); n = min(len(TEXTE[0]), int((f - 14) * 2.8)) if f < 108 else len(TEXTE[0]) + int((f - 108) * 2.8)
+    m = lambda a, b: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (f - a) / (b - a)))); n = min(len(TEXTE[0]), P.rythme(f, TEXTE)) if f < 80 else len(TEXTE[0]) + int((f - 80) * 2.8)     # « ouvrit les yeux » : quand ils s'ouvrent
     return P.fondu(P.ecrire(image(f % N, .8 * (1 - min(1, max(0, (f - 40) / 16))), m(64, 68), m(80, 90), m(112, 124), m(84, 93), min(1, (f - 80) / 13) if 80 < f < 93 else 0), n, TEXTE), min(1, f / 14, (T - 1 - f) / 14))
 def film():                              # les images se dessinent en parallèle
     with multiprocessing.Pool() as p: return p.map(une, range(T), 8)

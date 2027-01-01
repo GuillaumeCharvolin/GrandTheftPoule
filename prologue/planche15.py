@@ -72,6 +72,6 @@ def image(t, titre=0., sous=1., f=None):
     if titre > 0: k = ((f - 150) % 96) / 30; a = TI.nom(round(k, 3) if 0 <= k <= 1 and f >= 110 else -1); m = a.getchannel('A').point(lambda v: int(v * round(titre * 5) / 5)); out.paste(a, (320 - a.width // 2, -5), m)
     if titre > 0 and sous > 0: a = TI.sous_titre(round(sous, 2)); out.paste(a, (326 - a.width // 2, 64), a)
     return out
-TEXTE = ("",); T = 350
-def une(f): return P.lu(image(f % N, min(1, max(0, (f - 80) / 14)), min(1, max(0, (f - 112) / 30)), f), f, T, TEXTE, 0)
+TEXTE = ("",); T = 400
+def une(f): return P.lu(image(f % N, min(1, max(0, (f - 85) / 14)), min(1, max(0, (f - 117) / 30)), f), f, T, TEXTE, 0)
 if __name__ == '__main__': P.filme('planche15', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche15', lambda t: image(t, 1.), TEXTE)

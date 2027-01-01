@@ -59,7 +59,7 @@ Toujours commencer par la colonne de gauche.
 - **La laine** (« un truc un poil mieux ») : pas une trame de points. Reprendre le mouton validé : une seule masse, un bord irrégulier, quatre tons en grandes plages (`marche.PEAU`).
 
 - **Une caisse de bois, pas un carton** (« les deux caisses de cartons l'une sur l'autre font slop », 28/12) : des planches veinées, des montants plus sombres et cloués, un couvercle qui déborde. Un cadre clair sur un corps clair fait carton ; deux boîtes empilées font remplissage.
-- **Un objet de fer se sculpte** (« l'ancre est trop simple ») : des volumes éclairés (`sculpture.boules`), la rouille aux joints seulement.
+- **Un objet de fer se sculpte** (« l'ancre est trop simple ») (seulement à partir d'une pièce validée : `SKILL.md`, faute 2) : des volumes éclairés (`sculpture.boules`), la rouille aux joints seulement.
 - **L'herbe d'un bac** : des touffes séparées, le fond plus bas que le bord, rien sur la pierre.
 
 ### L'échelle ●●

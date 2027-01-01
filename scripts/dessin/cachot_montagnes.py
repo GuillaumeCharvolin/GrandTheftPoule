@@ -164,6 +164,93 @@ def c():
     L, f = porte_garde(52, 108); s.b(rend(L, 200, 260, peint=[f]), 330, -20, 20, 300)
     return s, 'eau'
 cy_max = GR.OY-4
+def grande_roue(R=112, g=0):
+    """une roue de moulin géante : deux jantes de bois, huit rayons, une cage pendue au bout de chacun, toujours droite"""
+    GR.W, GR.H, GR.OX, GR.OY = 2*R+110, 2*R+150, R+55, R+45; GR.Y, GR.X = np.mgrid[:GR.H, :GR.W]; GR.X = GR.X-GR.OX; GR.Y = GR.Y-GR.OY; s = GR.Grue(1)
+    d = np.hypot(GR.X, GR.Y); a = np.degrees(np.arctan2(GR.Y, GR.X)) % 360
+    for k in range(8): c, e_ = math.cos(math.radians(k*45+22.5)), math.sin(math.radians(k*45+22.5)); s.poutre(c*12, e_*12, c*(R-3), e_*(R-3), 8, k+g)
+    for r0, l in ((R, 11), (R*.56, 7)):
+        m = (d <= r0) & (d >= r0-l); j = (GR.X*.55-GR.Y*.83)/r0; k = np.digitize(j+.16*np.sin(a*.35)+.1*np.sin(a*1.1+d), (-.5, .15, .75))+1; k = np.where(d > r0-1.5, np.minimum(k+1, 4), k); k = np.where(d < r0-l+1.5, np.maximum(k-1, 0), k); k = np.where((a % 22.5)*r0/57.3 < 1.4, 0, k); s.pose(m, GR.B[np.clip(k, 0, 4)])
+    for k in range(32):      # les pales, au bord
+        u = math.radians(k*11.25+5); c, e_ = math.cos(u), math.sin(u); s.poutre(c*(R+1), e_*(R+1), c*(R+11), e_*(R+11), 4, k+50)
+    s.disque(0, 0, 17, GR.B); s.disque(0, 0, 10, GR.F); s.disque(0, 0, 4, GR.F)
+    for k in sorted(range(8), key=lambda k: math.sin(math.radians(k*45+22.5))): c, e_ = math.cos(math.radians(k*45+22.5)), math.sin(math.radians(k*45+22.5)); x, y = round(c*(R-5)), round(e_*(R-5)); s.disque(x, y, 5, GR.F); GR.cage(s, x, y+56, y+2, 16, 32)
+    return Image.fromarray(np.clip(s.o, 0, 255).astype(np.uint8)), GR.OX, GR.OY
+def g():
+    """les grandes roues : une roue de moulin par palier, huit cages sur chacune ; l'eau de la montagne les fait tourner"""
+    s = Scene(1040, 800, 470, 740); R, ZA, r = 112, 176, random.Random(4)
+    for y in range(-250, -90, 34):
+        for x in range(-420, 441, 70): s.roc(x+r.randint(-18, 18), y, r.choice((90, 110, 130)), r.choice((270, 300, 330))-round(abs(x)*.15), r.randint(0, 5), .5)
+    H_ = ZA+R+34; L = leve([pave(-430, 440, -50, -18, 0, 18, CREME, 'maconne', h=8, l=27, g=groupe(), dt=1)], H_)+[pave(x-14, x+14, -48, -20, 0, H_, SOMBRE, 'maconne', g=groupe(), dt=1) for x in (-420, -141, 141, 392)]+[pave(x-18, x+18, -50, -18, H_-10, H_, CREME, 'bord', g=groupe(), dt=1) for x in (-420, -141, 141, 392)]; s.b(rend(L, 1000, 460, 50), 0, 0, -50)
+    e = tuile('eau', 850, 20); s.met(-49, e, -420, -18-H_-18-26)
+    c = tuile('eau', 800, 44); d = ImageDraw.Draw(c); d.rectangle((0, 0, 799, 43), outline=(0, 0, 0, 255)); s.met(-30, c, -415, -34)      # le canal, sous les roues
+    im, cx, cy = grande_roue()
+    for i, x in enumerate((-280, 0, 280)):
+        s.met(-16, T.chute(34, H_-ZA+118), x-R-20-12, -18-H_-4); s.b(rend([pave(-13, 13, -60, -52, 0, ZA, CREME, 'maconne', h=10, l=20, g=groupe(), dt=0)], 60, 260), x, 10, -20); s.met(-10, im, x-cx, -ZA-cy)
+        L = [taille([(0, 1, 0, 0), (0, -1, 0, 14), (1, 0, .16, 12+.16*ZA), (-1, 0, .16, 12+.16*ZA), (0, 0, 1, ZA+6), (0, 0, -1, 0)], CREME, 'maconne', groupe(), dt=1, h=10, l=20)]; s.b(rend(L, 160, 260), x, 2, -8)
+        o = Image.new('RGBA', (30, 30)); D = ImageDraw.Draw(o); [D.ellipse((15-q, 15-q, 15+q, 15+q), fill=f_) for q, f_ in ((10, (0, 0, 0, 255)), (9, tuple(map(int, (*F[1], 255)))), (6, tuple(map(int, (*F[3], 255)))), (2, tuple(map(int, (*F[0], 255)))))]; s.met(-7, o, x-15, -ZA-15)
+    s.b(rend(leve([pave(-400, 400, -16, 0, 0, 7, CHENE, 'bois', long=80, g=groupe(), dt=1)], 0), 860, 60), 0, 14, 5)
+    s.b(rend(ronde_(38, 400, 92), 220, 640, peint=[etages(38, 400)]), 462, -4, 8); L, f = porte_garde(50, 104); s.b(rend(L, 200, 260, peint=[f]), 462, 32, 32); return s, 'herbe'
+def chaine_(s, prof, x0, y0, x1, y1, pend=14, e=6):
+    w, h = abs(x1-x0)+60, abs(y1-y0)+90; g_ = Image.new('RGBA', (round(w), round(h))); D = ImageDraw.Draw(g_); mx, my = min(x0, x1)-30, min(y0, y1)-30; n = round(math.hypot(x1-x0, y1-y0)/(e*1.7))
+    for k in range(n+1):
+        t_ = k/n; x, y = x0+(x1-x0)*t_-mx, y0+(y1-y0)*t_+pend*math.sin(math.pi*t_)-my; q = e if k % 2 else e-2; D.ellipse((x-e-1, y-q-1, x+e+1, y+q+1), outline=(0, 0, 0, 255), width=5); D.ellipse((x-e, y-q, x+e, y+q), outline=tuple(map(int, (*F[3 if k % 2 else 2], 255))), width=3)
+    s.met(prof, g_, mx, my)
+def h():
+    """la prison suspendue : une grosse tour ronde pendue par des chaînes entre deux tours, au-dessus du vide ; un étage de plus par palier, vers le bas"""
+    s = Scene(900, 920, 450, 860); ce = cellule(); r = random.Random(9); k = .5
+    for y in range(-330, -150, 34):
+        for x in range(-430, 431, 70): s.roc(x+r.randint(-18, 18), y, r.choice((90, 110, 130)), r.choice((250, 280, 300)), r.randint(0, 5), .5)
+    for sg in (-1, 1):
+        for x, y, l, h_ in ((400, -70, 140, 300), (350, -40, 120, 262), (410, -10, 140, 240), (352, 6, 90, 150), (316, 12, 60, 84)): s.roc(sg*x, y, l, h_, r.randint(0, 5), 0)
+        s.b(rend(ronde_(44, 330, 96), 240, 600, peint=[etages(44, 330)]), sg*352, -34, 20, 256)
+    R, HE, Z0 = 104, 88, 96; L = [tour(0, 0, 8, Z0, ((8, 14), (50, 62), (Z0, R)), CREME, 'briques', h=10, r=R, g=groupe(), dt=0, k_=k)]
+    for i in range(3): z = Z0+i*HE; L += [tour(0, 0, z, z+HE-9, ((z, R), (z+HE-9, R)), SOMBRE, 'briques', r=R, g=groupe(), dt=1, k_=k), tour(0, 0, z+HE-9, z+HE, ((z+HE-9, R+5), (z+HE, R+5)), CREME, 'briques', h=9, r=R+5, g=groupe(), dt=1, k_=k), RP.lisere(0, 0, z+HE-10, R+5.4, k, 'montagnes')]
+    zt = Z0+3*HE; L += CH.cone_royal(0, 0, R-4, zt, 110, k, mat=False)
+    def f(im, ox, oy):
+        for i in range(3):
+            for a_ in (-57, -19, 19, 57): RP.sur_rond(im, ox, oy, 0, 0, R, a_, Z0+i*HE+14, ce, k)
+    s.b(rend(L, 320, 640, 70, peint=[f]), 0, -20, 2, 34)
+    for sg in (-1, 1): chaine_(s, 21.5, sg*312, -34-256-262+20, sg*(R-6), -20-34-zt+6, 20, 7); chaine_(s, 1, sg*312, -34-256-262-26, sg*60, -20-34-zt-20, 14, 6); chaine_(s, 21.6, sg*300, -34-256-60, sg*(R+2), -20-34-Z0-HE, 26, 6)
+    o = Image.new('RGBA', (300, 110)); ImageDraw.Draw(o).ellipse((20, 10, 250, 100), fill=(8, 24, 50, 110)); s.met(-5, o, -135, -50)
+    s.b(rend(leve([pave(-104, 104, -26, 0, -8, 0, CHENE, 'bois', long=60, g=groupe(), dt=1), *garde(-104, 104, -25, 0), *garde(-104, 104, -1, 0)], 20), 260, 90, 30), 202, -18, 1.5, 34+Z0+2*HE-20); return s, 'eau'
+def i():
+    """le labyrinthe : des murs en anneaux, un de plus par palier, les cellules dans les murs, la tour du geôlier au cœur ; un seul chemin"""
+    s = Scene(640, 1000, 320, 940); ce = cellule(); HM = 58; A = ((250, -640, 0), (168, -532, -104), (88, -424, -208)); t = tuile('pave', 500, 640) if 0 else Image.fromarray(np.asarray(RP.dalles(*np.meshgrid(np.arange(500.)+900, np.arange(640.)+900), *[np.array(q, float) for q in BR.MURS['montagnes'][1]][1:])).clip(0, 255).astype(np.uint8)).convert('RGBA'); a = np.array(t); a[..., :3] = a[..., :3]*.62; s.met(-9999, Image.fromarray(a), -250, -640)
+    def mur_x(x0, x1, y, cells=()):
+        w = (x1-x0)/2; L = [pave(-w, w, -16, 0, 0, HM-6, SOMBRE, 'maconne', g=groupe(), dt=1, h=7, l=19), pave(-w, w, -18, 2, HM-6, HM, CREME, 'maconne', h=6, l=27, g=groupe(), dt=1)]
+        for c in cells: L += pose_tampon(ce[:-1], c-(x0+x1)/2, 0, 0, 1)
+        s.b(rend(L, 2*round(w)+40, 110), (x0+x1)/2, y, y)
+    def mur_y(x, y0, y1): D = y1-y0; s.b(rend([pave(-8, 8, -D, 0, 0, HM-6, SOMBRE, 'maconne', g=groupe(), dt=1, h=7, l=19), pave(-10, 10, -D, 2, HM-6, HM, CREME, 'maconne', h=6, l=27, g=groupe(), dt=1)], 60, D+120), x, y1, y1-.5)
+    for n, (w, y0, y1) in enumerate(A):
+        nord = [x for x in np.arange(-w+32, w-20, 62 if n == 0 else 56)]
+        if n == 1: mur_x(-w, 20, y0+16, nord[:3]); mur_x(96, w, y0+16, ())
+        else: mur_x(-w, w, y0+16, nord if n == 0 else (-30, 30))
+        if n == 0: mur_x(-w, w, y1)
+        elif n == 1: mur_x(-w, w, y1, [x for x in np.arange(-140, 141, 56)])
+        else: mur_x(-w, -24, y1, (-56,)); mur_x(40, w, y1)
+        for sg in (-1, 1): mur_y(sg*(w-8), y0+16, y1)
+    mur_y(-60, -624, -532); mur_y(40, -104+0, -16)
+    for sg in (-1, 1):
+        for y in (-632, -2): s.b(rend(ronde_(26, 132, 56), 130, 300, peint=[etages(26, 132, 34)]), sg*244, y, y+3)
+    s.b(rend(ronde_(40, 236, 96), 220, 460, peint=[etages(40, 236)]), 0, -300, -290); L, f = porte_garde(50, 104); s.b(rend(L, 200, 260, peint=[f]), -60, 14, 14); return s, 'herbe'
+def j():
+    """les trois aiguilles : trois pitons de hauteurs différentes, une tour-prison au sommet de chacun, des passerelles ; une aiguille de plus par palier"""
+    s = Scene(860, 960, 430, 900); ce = cellule(); k = .5; R, HE = 56, 74
+    P = ((-235, 0, 170, 190, 51), (10, -60, 180, 330, 62), (255, 10, 170, 250, 73))
+    for n, (x, y, l, h_, g_) in enumerate(P):
+        s.roc(x, y, l, h_+14, g_, .0, 3); s.roc(x-62, y+26, 74, round(h_*.42)//10*10, n+1); s.roc(x+70, y+20, 64, round(h_*.3)//10*10, n+3)
+        L = []
+        for i in range(2): z = i*HE; L += [tour(0, 0, z, z+HE-8, ((z, R), (z+HE-8, R)), SOMBRE, 'briques', r=R, g=groupe(), dt=1, k_=k), tour(0, 0, z+HE-8, z+HE, ((z+HE-8, R+5), (z+HE, R+5)), CREME, 'briques', h=8, r=R+5, g=groupe(), dt=1, k_=k)]
+        L = [tour(0, 0, 0, 9, ((0, R+5), (9, R+5)), CREME, 'briques', h=9, r=R+5, g=groupe(), dt=1, k_=k)]+L+[tour(0, 0, 2*HE, 2*HE+30, ((2*HE, R-8), (2*HE+30, R-8)), CHENE, 'uni', g=groupe(), dt=0, k_=k)]+CH.cone_royal(0, 0, R-6, 2*HE+30, 100, k, mat=False)
+        def f(im, ox, oy):
+            CH.colombage(im, ox, oy, 0, 0, R-8, 2*HE+2, 2*HE+30, postes=(-60, -20, 20, 60)); RP.sur_rond(im, ox, oy, 0, 0, R-8, 0, 2*HE+7, MR.fenetre_bois(13, 17), k)
+            for i in range(2):
+                for a_ in (-40, 0, 40): RP.sur_rond(im, ox, oy, 0, 0, R, a_, i*HE+13, ce, k)
+        s.b(rend(L, 220, 420, 60, peint=[f]), x, y-16, y+30, h_-18)
+    def passe(x0, x1, y, z, prof): w = (x1-x0)/2; s.b(rend(leve([pave(-w, w, -24, 0, -7, 0, CHENE, 'bois', long=50, g=groupe(), dt=1), *garde(-w, w, -23, 0), *garde(-w, w, -1, 0)], 20), 2*round(w)+40, 90, 30), (x0+x1)/2, y, prof, z-20)
+    passe(-176, -50, -24, 236, -5); passe(70, 196, -30, 300, -5)
+    L, f = porte_garde(50, 104); s.b(rend(L, 200, 260, peint=[f]), -235, 50, 60); return s, 'herbe'
 if __name__ == '__main__':      # <lettre> <png> : la pièce seule, sans sol, son pied dans le texte `pied`
     from PIL import PngImagePlugin as PP
     k = sys.argv[1]; s, sol = globals()[k](); im = s.rend(Image.new('RGBA', (s.w, s.h))); B = im.getbbox(); t = PP.PngInfo(); t.add_text('pied', f'{s.ox-B[0]},{s.oy-B[1]}'); im.crop(B).save(sys.argv[2], pnginfo=t)

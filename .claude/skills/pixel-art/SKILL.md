@@ -1,0 +1,107 @@
+---
+name: pixel-art
+description: Dessiner, corriger ou assembler le pixel art de Grand Theft Poule (bâtiments, objets, décors de la v0.4). À lire avant de toucher à une image du jeu ou de montrer un essai à l'utilisateur.
+---
+
+# Le pixel art de Grand Theft Poule
+
+**La référence est le style de l'utilisateur**, celui de son jeu HatHome (dépôt public `GuillaumeCharvolin/HatHome`, `HatHome/Image/`, fait avec Alexis Comsis). Aucun pack extérieur. Les outils : `scripts/dessin/pieces.py` (l'aplat, les couleurs) et `batir.py` (maisons, château, objets), `gens.py` (les personnages) ; les planches : `art/`.
+
+## Le style
+- **Contour noir pur**, fermé, autour de chaque pièce.
+- **Coins coupés à 45°**, formes géométriques simples ; peu de courbes.
+- **Trois tons par matière** : base, une bande claire fine en haut à gauche, une bande sombre plus large en bas à droite. Des bandes nettes, jamais de dégradé ni de trame.
+- **Pas de texture** : un mur est un aplat. Le détail vient des pièces posées dessus (fenêtre, poutre, enseigne).
+- Couleurs vives et profondes, prises dans HatHome (table `T` de `pieces.py`).
+- Ombre au sol : un aplat noir transparent, simple.
+- **L'échelle : un personnage fait 15 à 19 px de large et 24 de haut** (28 à 32 avec son ombre), une porte 33. C'est la vraie taille de presque tous ses dessins ; affiché x2, il fait 48 px, la taille d'un adulte du jeu. Contour de 1 px. (HatHome était dessiné 4 fois plus grand : la planche 1 ne sert plus que de modèle de style.)
+- **Un bloc** (caisse, étal, puits) = un dessus clair, une face avant sombre, une bande d'ombre droite dessous.
+- **La pierre** = des dalles de largeurs variées, un reflet en L en haut à gauche, des joints sombres mais **pas noirs** ; le noir reste pour le contour.
+- **Petit reflet blanc** sur ce qui est rond ou en verre. De dos, un personnage est plus sombre.
+- Un emblème va sur un mur, jamais sur les tuiles. Une lucarne a son bois autour, sinon elle se noie dans le toit.
+- Une rangée de créneaux se centre entre deux tours : aucun n'est coupé.
+
+## La boucle de travail
+1. Claude dessine une planche (PNG en taille réelle, fond transparent) ; l'utilisateur la corrige et la renvoie à la même taille.
+2. **Le rose vif `#FF00FF` veut dire** : « c'est faux ici, corrige ».
+3. Au retour, comparer pixel par pixel avec la planche d'origine, dire ce qui a changé, reporter la correction dans **la pièce** (donc partout où elle sert) et écrire la règle ici. La version corrigée devient la source.
+4. Bâtir plus grand avec les pièces corrigées : les lieux uniques naissent de la disposition, pas d'un dessin géant.
+
+## Les bâtiments façon Archibald (`scripts/dessin/archi.py`, planche 4)
+Archibald est son deuxième jeu (les petits dessins et la salle de pierre). On y voit **d'en haut** :
+- le dessus domine : de grandes plaques vives fendues de traits noirs (en X pour la roche), une bande sombre en bas à droite ;
+- la façade est courte et sombre : des briques en rangs inégaux, un filet clair en haut de chacune, plus noires sous le toit ;
+- un mur épais montre son dessus : des blocs vert-de-gris bordés de clair ;
+- un sol est un quadrillage de 16 où des dalles se groupent ou se coupent, avec un reflet en L ;
+- une fenêtre allumée : cœur crème, bord orange, cadre noir.
+Une salle se dessine de la même façon : la face du mur du fond se voit, les autres murs ne montrent que leur dessus.
+
+## Les patrons (`scripts/dessin/patrons.py`, `art/patrons/`)
+**L'utilisateur dessine, Claude décline.** Ses planches rendues vont dans `art/patrons/rendus/` (`1-gens.png`...) ; le script découpe les cases, garde le brouillon là où c'est vide et remonte la scène. Ne jamais écraser un rendu. Regarder d'abord ses pixels (palette, contour, ombre), en tirer la règle ici, puis décliner. Une nouvelle scène : ajouter ses cases dans `PLANCHES`, sans déplacer celles des planches déjà rendues.
+
+## Son garde : sa façon de dessiner (`art/patrons/rendus/1-gens.png`, `scripts/dessin/siens.py`)
+Dessiné par l'utilisateur le 25/12 (trois vues : face, face-droite, profil). **Depuis, la référence est le PNJ de base** (le personnage lambda, ci-dessous) ; on garde d'ici les tons, le contour et les yeux, plus le casque. Ce qu'il a changé par rapport à mon brouillon :
+- Le casque est plus carré et plus plat (17 px de large sur 13 de haut), sans plumet, l'insigne tout en haut.
+- **De vrais yeux** : iris de couleur, un trait noir au-dessus, **un pixel blanc**. Le visage descend jusqu'au col, sans menton.
+- Des épaulettes dorées, un petit insigne sur la poitrine à droite ; une tunique large et droite, sans éclats blancs, trois tons de rouge.
+- Des jambes d'acier avec un genou et un pied plus clair, qui se terminent à plat ; plus de pointes.
+- Le profil est un vrai profil : étroit, un nez, un seul œil, une seule main, une jambe devant l'autre.
+- Pour décliner : les couleurs de l'habit, la peau, les yeux ; tête nue = **son visage** (`rendus/visage.png`, 13 × 11, plus petit que le casque : frange, yeux en blocs noirs 3 × 2, ni bouche ni menton, posé sur le col), cheveux et peau recolorés ; `dore=False` pour les civils. Les vues de dos sont de Claude, à valider.
+
+## Le personnage lambda (`scripts/dessin/lambda_.py`, `art/patrons/lambda.png`)
+- **Jamais de simple miroir** (utilisateur, 25/12) : la lumière vient toujours d'en haut à droite. On retourne la forme, puis on calcule la lumière (et l'éclat des yeux reste à droite). `siens.py` retourne encore l'image entière : à ne pas reprendre.
+- Peu d'éléments : une tête, un haut, un pantalon, des chaussures. Six versions (A à F), 8 directions, 3 poses ; il choisit **par orientation** sur la grille (`lambda-grille.png` : lettre = version, chiffre = orientation, de 1 face à 8 face gauche).
+- **Ses choix** : C1 B2 E3 B4 C5 B6 E7 B8, harmonisés dans `FINAL` (`lambda-final.png`) : 28 px de haut dans toutes les vues, tête 13 × 12 contour compris, yeux 2 × 2. Version 1 = ses choix tels quels ; version 2 = bras et jambes de 3 px aussi de face et de dos : **c'est elle qu'il a choisie**, la base de tous les corps. 
+- **La marche** : il a refusé « un pas, debout, l'autre pas » avec des jambes qui glissent d'un bloc. Le pied part de la hanche (la jambe s'incline), se pose devant, recule au sol, revient levé ; le corps est haut quand les jambes se croisent. Il préfère la « naturelle » (8 poses) sans en être content ; corrigé depuis : en diagonale les jambes ne se croisent plus au même endroit (le pied avance surtout vers le bas), de face et de dos le pied monte et descend vraiment, talon puis pointe, bras de profil au contour bleu nuit plutôt que noir. 
+- **Les rendus** (`RENDUS`, A à H, `art/patrons/lambda-rendus.png`) : même corps, dessin différent ; traits intérieurs colorés, contour coloré, aplats, cinq tons aux ombres violettes, tenue détaillée (col, ceinture, poignets, revers), visage et mèches. `rendu('F')` choisit le rendu courant. Il choisit. Un point de trop sur le visage le barbouille (joues retirées).
+- **La marche de référence : `VALIDEE['1']`** : la « naturelle » d'origine sur le corps 2, et une seule retouche demandée : de profil, la jambe du fond a la même taille que l'autre (seulement plus sombre). Quand il dit ce qui le gêne, ne changer que ça : les variantes « corrigées » ne l'ont pas convaincu.
+- **Marche validée (25/12)**, corps compris : c'est **le PNJ de base**. Contours toujours noirs, la manche de profil aussi.
+- **L'habillage, décidé** : la tête reste toujours visible (pas de casque, rien de métier dessus) ; une seule armure, la même pour tous. Le royaume : à choisir (`scripts/dessin/armure.py`). La planche `art/patrons/habillage.png` (`scripts/dessin/habiller.py`) est refusée : elle mélangeait tout (royaume, métier, « rang »). Ce que l'utilisateur veut : reconnaître la personne ; en main, seulement l'objet équipé ; le sac et l'armure visibles.
+- Démarches (écartées) : variantes 1 à 6 dans `MARCHES`, les anciennes dans `AUTRES` ; **variantes du corps qui marche** A à H dans `DEMARCHES` (`corps` : longueur, sorte et écart des jambes ; bras courts, écartés, pliés ; second bras de profil). Des jambes plus longues (7 ou 8 px) rendent le pas de profil bien plus lisible ; en diagonale un bras plié ne dépasse pas de plus d'1 px. **Toujours regarder une marche image par image, agrandie, avant de l'envoyer.**
+- **Les deux yeux sont identiques** sur un même sprite (taille et motif), de face comme de trois quarts. **Les mains font 4 × 4** avec leur contour (2 × 2 de peau), toujours détachées de la manche.
+- **Les jambes de trois quarts** (il a refusé deux blocs côte à côte sur la même ligne) : la jambe proche passe devant et descend 1 px plus bas, celle du fond est 1 px plus haut et à l'ombre ; la pointe du pied va dans le sens de la marche ; de dos on voit le talon ; l'ourlet descend du côté proche. Pantalon clair et bottes foncées, sinon les jambes disparaissent dans le trait.
+
+## Les humains (`scripts/dessin/humains.py`, planche 6 : des essais, dépassés par le PNJ de base ; plus de casque ni de coiffe de métier)
+Décidé : **les graphismes d'Archibald, pour tout le jeu, mais en médiéval** (Archibald et HatHome sont plutôt futuristes ; les deux sont à l'utilisateur, on peut les reprendre).
+- **Dépassé par le PNJ de base** ; gardé pour mémoire (`scripts/dessin/capitaines.py`, `art/archives/essai-capitaine-choix.png`) : le corps du marchand rouge d'Archibald (épaules rondes à éclats blancs, un pli noir de travers, petites jambes en pointe), en habit d'une seule couleur avec un accent d'or. La tête se change : le visage large du héros de HatHome avec des cheveux, ou le casque du garde. L'arme est une pièce à part, grosse, avec **une seule main collée sur la poignée** ; l'autre main reste au corps. **À éviter** (« quelque chose me dérange ») : la jupe évasée en poire, cinq ou six couleurs ternes sur un même personnage.
+- **Tourner et tenir une arme, comme dans HatHome** (`gun.py`, `player.py` ; ici `scripts/dessin/heros8.py`, `art/archives/planche-7-capitaine.png`) : l'arme est un seul dessin **qui contient déjà la main** ; elle part du corps dans la direction visée, tourne avec elle et se retourne vers la gauche ; le corps perd cette main. Huit orientations × deux pas (plus l'arrêt). HatHome visait à la souris ; ici **la direction vient du clavier** : bas, bas-droite, droite, haut-droite, haut, et le reflet. Vers le haut, l'arme passe derrière le corps. Une diagonale se redessine à la main (une rotation d'image bave). Pour essayer : `art/archives/essai-marche.html`.
+- On garde sa façon de dessiner : contour noir, 19 px de large sur 26 à 30 de haut, trois tons par matière, yeux noirs, mains en boules, pas de bouche. On change **ce qu'ils portent** : chapel de fer, heaume, cotte de mailles, tabard, tunique ceinturée, tablier, béguin, chaperon, tonsure, hennin. Jamais de casque de moto, de visière, de lunettes, de couleur fluo.
+- **Huit directions**, comme son soldat au béret : quatre dessinées, quatre en reflet. De face, puis plus tourné : les yeux et les détails glissent d'un pixel, l'œil du fond rétrécit, l'ombre gagne du côté opposé au regard. De dos : un ton plus sombre, la coiffe ou les cheveux à la place du visage, une nuque droite (la barbe ne se voit pas).
+- **Les mains sont des pièces à part** (règle de l'utilisateur) : sans objet, au bout des manches ; avec, on les **enlève du corps et on les colle à l'objet**, une ou les deux. À deux mains et de dos, l'objet passe derrière le corps. Tout le monde est droitier.
+- **La ville** (`scripts/dessin/ville.py`) : herbe sombre, pavé bordé de noir, torchis et pans de bois sous de grandes plaques de toit, enseignes en bois aux lettres dorées, lanternes pendues à une potence, arbres ombrés comme un casque. Tout se pose du fond vers l'avant ; personne d'important derrière un toit ou un arbre.
+
+## Les personnages, premiers essais (`scripts/dessin/gens.py`, remplacés par la planche 6)
+- **Un mélange de ses deux styles** (demandé) :
+  - de **HatHome**, la silhouette : torse long et étroit (7 px sur 10), bras détachés qui pendent, chapeau au bord très large, ombre franche sous la coiffe, pas de bouche ;
+  - de **ses petits dessins**, la taille (28 px sans la coiffe), les gros yeux noirs, un détail net sur le torse, le reflet blanc.
+- Modèles : ses persos au bandana, au béret, au casque, ses robots, le héros et le marchand de HatHome. **Pas son perso torse nu** : c'est un de ceux qu'il aime le moins.
+- Une tête, un corps, des jambes, un outil : des pièces séparées, dessinées pixel par pixel, que l'on mélange et recolore.
+- Le métier se lit à **la coiffe** (elle dépasse de la tête) puis à **l'outil**. Le torse a un ou deux détails nets.
+- **La main est collée à l'objet** (sa règle, comme les armes de HatHome) : le dessin de l'objet contient le poing et un bout de manche, et le corps perd le bras de ce côté. Pas de bras tendu : la main flotte près du corps. Pour un geste, seul l'objet bouge.
+- L'outil ne cache jamais les yeux. Jamais un habit de la couleur de la peau, ni une barbe sombre sur une peau sombre.
+
+## Les personnages sculptés (`scripts/dessin/heros.py`, planche 5)
+Ses deux préférés d'Archibald sont **le garde** et **le marchand rouge**. Ce qui les rend réussis :
+- une grosse tête sculptée comme un masque, 19 à 21 px de large, plus large que le torse ;
+- des yeux en grandes lentilles brillantes, chacun avec son éclat ;
+- des épaules rondes détachées du torse, la taille fine, de petites jambes pointues ;
+- le noir sépare aussi les pièces à l'intérieur ; quatre tons par matière ;
+- une silhouette reconnaissable de loin (oreilles, sac, lance).
+
+## Réduire un dessin agrandi
+Chercher la taille dont l'agrandissement au plus proche voisin redonne le mieux l'image (le facteur n'est pas toujours entier), puis lire la couleur au centre de chaque gros pixel. Jamais de réduction lissée.
+
+## La perspective : elle se calcule
+- Chaque pièce a un **pied au sol (Y)** et une **hauteur (Z)** ; à l'écran, `y = Y - Z`. Au même endroit de l'écran, le point le plus haut cache l'autre.
+- Donc un mur latéral passe **devant** le bas de la tour du fond, et **derrière** la tour de devant ; une cheminée du pan avant passe devant le faîte.
+- Les murs qui se rejoignent ont la même hauteur. L'ombre part du pied, à droite, sur le sol seulement.
+
+## Avant de montrer un essai
+Regarder l'image agrandie, zone par zone, à côté d'un personnage de HatHome :
+1. À chaque croisement, laquelle des deux pièces est devant, et pourquoi ?
+2. Un contour ouvert, un pixel perdu, une fente ?
+3. Un objet coupé, collé au voisin ou décentré ?
+4. La lumière va-t-elle partout dans le même sens ?
+5. Y a-t-il un détail qui ne sert à rien ? L'enlever.
+
+Dire ce qui reste faible. Un nouveau refus = une nouvelle règle ici.

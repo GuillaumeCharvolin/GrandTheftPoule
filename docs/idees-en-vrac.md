@@ -1,59 +1,24 @@
 # Idées en vrac
 
-Idées pas encore tranchées.
+Les idées de l'utilisateur (et quelques pistes de Claude) **pas encore décidées**. Ce qui est décidé va dans `docs/feuille-de-route.md` ; ce qui est fait, dans `docs/jeu/`. (Ménage du 15/12/2026 : retirées les idées du MVP devenues sans objet ou faites : le marché honnête, la lettre du roi, bousculer le roi, l'alerte et le bannissement après un meurtre, les nominations.)
 
-- **Lois différentes par royaume** (config « Foi, Or, Épée ») : la même action n'a pas les mêmes conséquences selon le royaume. Mis de côté (Q10), à reconsidérer après le MVP.
-- **Lore : le joueur est un Joker** — « ceux qui viennent de la mer » (Q5).
-- Personnalités / secrets individuels pour les PNJ, au-delà de leur classe (Q8).
-## Royaumes
-- **Justice différente par royaume** (Q19-20) : Montagne sévère (exécution sans procès), Plaines (amendes, travail forcé), Marais (gardes corruptibles). Mis de côté pour faire simple.
-- **Foi / Or / Épée** (Q9, config 2) : lois et valeurs différentes par royaume. Même idée, plus poussée.
+## ⚠️ Importants
+- **Donner des raisons de faire le bien** : le jeu tourne trop autour de la mort et du vol ; il faut de vraies menaces pour les habitants, et un gameplay « bien » qui soit cool aussi. Déjà là : les monstres, les raids, les embuscades. Pistes restantes : la maladie (les remèdes de l'herboriste), la mauvaise récolte, l'incendie, les querelles à apaiser, un garde corrompu à démasquer.
+- **La clarté pour un nouveau joueur** (à faire d'un bloc avant de faire jouer des amis) : le monde annonce ce qui se trame de façon organique (un garde qui commente, des PNJ qui parlent des événements) ; savoir qu'on est recherché sans bandeau (des regards de travers, une affiche, un garde qui te dévisage).
 
-## Lore
-- **Le joueur est peut-être lui-même un Joker** : les Jokers = « ceux qui viennent de la mer » (Q5).
+## Le monde
+- **Des lois différentes par royaume** (« Foi, Or, Épée ») : montagnes sévères, plaines aux amendes et au travail forcé, port aux gardes corruptibles.
+- **Le lore** : le naufragé est peut-être l'un de « ceux qui viennent de la mer », qui bousculent l'ordre établi.
 
-## PNJ
-- Personnalités, secrets et traits individuels au-delà de la classe (Q8).
-- Déformation des rumeurs pendant le bouche-à-oreille (Q7).
-## Justice différente par royaume (mise de côté en Q20)
-- Montagne : justice sévère, exécution rapide.
-- Plaines : amendes, travail forcé.
-- Marais : gardes corruptibles.
+## Les PNJ
+- Des personnalités et des secrets au-delà du métier ; les rumeurs qui se déforment de bouche à oreille.
+- **Ils parlent d'eux à la première personne** (« J'ai vendu… » plutôt que « Ysengrin a vendu… »).
+- **Ce qu'un PNJ veut** (le brainstorm « un vrai RPG », après la v0.2) : la soirée rêvée de l'utilisateur — trouver une corne, apprendre que le capitaine la cherche, payer des tournées aux gardes qui la confisqueraient, le capitaine qui vient voir à la taverne, une belle récompense, une petite maison avec un jardin. Les ingrédients : des objets qui comptent pour certains (X veut l'objet Y) et des PNJ qui le disent ; des accès gardés selon le rang et des objets interdits ; des routines qui réagissent à une absence ; des outils sociaux simples ; une récompense qu'on dépense.
 
-## Lore : le joueur est-il un Joker ? (Q5)
-- Le joueur arrive par la plage comme les Jokers. « Ceux qui viennent de la mer » bousculent l'ordre établi.
+## Le joueur
+- **Les savoir-faire s'apprennent auprès d'un maître** (cultiver chez un fermier, crocheter à la guilde des voleurs…) : le tutoriel se fait là ; les maîtres comptent (ils demandent quelque chose). À trancher : séparer les **gestes** (à tous : prendre, frapper, ouvrir) des **techniques** (qui s'apprennent : vol à la tire, crocheter, tuer sans bruit) ou **tout apprendre** (la piste de l'utilisateur) ; des actions acquises, pas des chiffres.
+- **La mort** : un mode difficile où elle est définitive (sinon, on recommence la journée) ; **jouer son enfant** après sa mort.
+- **Déplacer ou cacher un corps** (le porter, le jeter à l'eau, l'enterrer).
 
-## Jouer son propre jeune après la mort (Q25)
-- Si le joueur a eu un jeune, il peut continuer la partie en l'incarnant (en plus de « sauvegarde du jour » et « nouvel arrivant »).
-
-## ⚠️ Donner des raisons de faire le bien (Q37) — IMPORTANT
-- Constat de l'utilisateur : le jeu tourne trop autour de la mort et de l'assassinat.
-- Il faut de **vraies difficultés qui attaquent les villageois**, pour que faire le bien ait du sens, et un gameplay « bien » qui soit **cool aussi**.
-- Pistes à explorer (Claude) : raids des bandes de bandits, loups dans la forêt la nuit, maladie (remèdes de l'herboriste), mauvaise récolte / famine, incendie, noyade accidentelle, querelles entre voisins à apaiser, un garde corrompu à démasquer, et les Jokers « chaos » eux-mêmes.
-
-## Déplacer ou cacher un corps (Q37)
-- Reporté. Idée : « Prendre » sur un mort = le porter ; le jeter à l'eau, l'enterrer, le cacher.
-
-## Clarté pour un nouveau joueur (Q42) — IMPORTANT, à faire d'un bloc avant les tests avec des amis
-- Le monde doit annoncer ce qui se trame de façon organique : un garde qui dit « Les nobles se rassemblent, comme tous les lundis ! », des PNJ qui commentent les événements de la semaine, les rumeurs qui expliquent les causes.
-- Savoir qu'on est recherché sans bandeau dans l'interface (retiré à la demande de l'utilisateur) : les gens qui te regardent de travers, une affiche, un garde qui te dévisage, une rumeur entendue.
-
-## La nuit (retour de test n°2)
-- Pour l'instant : on peut dormir (N). Pistes : cambriolages (maisons dont les habitants dorment), taverne du soir (rumeurs, jeux d'argent ?), rencontres secrètes (complots, la princesse), bandits la nuit (menace → gameplay « bien »), gardes de nuit moins nombreux.
-
-## Les PNJ parlent d'eux à la 1ʳᵉ personne (retour de test n°2) — plus tard
-- Le marchand dit « Ysengrin a vendu… » au lieu de « J'ai vendu… ».
-
-
-## Le marché : que vendre honnêtement ? (à trancher)
-Aujourd'hui, seul Ysengrin (jour 3) rachète, à moitié prix et sans question : c'est un receleur, l'or vient donc surtout du vol.
-Pistes pour un revenu honnête :
-- **Le travail produit quelque chose** : aider aux champs donne du blé, à la forêt du bois, aux marais du sel. On le vend au marché du jour 3 (aux fermiers ou à Ysengrin) ou on l'offre.
-- **Récolter seul** : ramasser du bois mort, pêcher, cueillir des herbes (pour Mahaut), sans voler personne.
-- **Des services payés** : escorter le collecteur, porter la lettre de paix à la place du messager, garder une maison.
-
-## La lettre du roi (reprise : facilitateur, voir GDD)
-Mécanique actuelle : le messager porte la lettre de paix à l'Est au jour 2 ; sans elle, menace de guerre, le roi perd la faveur de ceux qui le savent. Jugée pas assez explicite pour le joueur. À repenser plus tard (comment le joueur la découvre, ce qu'il y gagne).
-
-## Bousculer le roi (retour de test)
-On peut bousculer le roi pour qu'il s'enfuie, puis piller le trésor : les gardes ne réagissent pas (personne ne les appelle). Acceptable pour le MVP. Piste : la victime (surtout le roi) crie « À la garde ! » et les gardes à portée de voix accourent.
+## Écarté de la V1 (le brainstorm de la taverne), pour plus tard
+Le nombre de places d'un lieu de travail selon son palier et le patron qui embauche si une journée rapporte plus qu'elle ne coûte ; cinq modèles de journée (récolter, porter, bâtir, escorter, servir) ; la part du tavernier ; les paliers de la taverne (lits, chambres, salle des fêtes) ; le premier lit à crédit ; le journalier souvent repris qui devient ouvrier.

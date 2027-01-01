@@ -1,230 +1,167 @@
-import { World } from '../src/sim/world';
-import { DAY_SECONDS } from '../src/sim/time';
-import { COURONNE } from '../src/sim/items';
-import { changeOpinion, opinion } from '../src/sim/social';
-import type { Character } from '../src/sim/character';
+// Les rôles (décidé, 24/12 : plus de grades) : qui choisit pour chacun, et parmi qui ; les votes et l'avantage de la famille ; une vieille partie se convertit.
+import { expect, it } from 'vitest';
+import { creerMonde, type Monde } from '../src/sim/monde';
+import { devenir } from '../src/sim/ordres';
+import { lancerRaids } from '../src/sim/guerre';
+import { acte } from '../src/sim/relations';
+import { ordresPour } from '../src/sim/ordres';
+import { charger, sauver } from '../src/sim/sauvegarde';
+import { annonces, donnerPlaceAuJoueur, nominations, personne } from '../src/sim/societe';
+import { leRoiDecideDuNombre } from '../src/sim/societe/pouvoir';
+import { REGLAGES } from '../src/sim/reglages';
+import { enterrer, naissances } from '../src/sim/societe/familles';
+import { CHOIX } from '../src/sim/societe/commun';
+import { estDeLaCour, estNoble } from '../src/sim/capacites';
 
-function runUntil(world: World, day: number, hour: number): void {
-  const target = (day - 1) * DAY_SECONDS + (hour / 24) * DAY_SECONDS;
-  while (world.clock.t < target) world.step(1 / 20);
-}
+const place = (m: Monde, role: string, r = 'plaines') => m.societe.places.find((p) => p.role === role && p.royaume === r)!;
+const qui = (m: Monde, id: string | null) => m.habitants.find((h) => h.p.id === id)!;
+const meurt = (m: Monde, id: string | null) => { const h = qui(m, id); h.fiche.mort = true; h.vie.cause = 'violence'; enterrer(m.societe, m.habitants, m.economie, m.horloge, h); };
+const matin = (m: Monde) => nominations(m.societe, m.habitants, m.economie, m.horloge);
+const J = { id: 'joueur', traits: [] };
+const aime = (m: Monde, id: string | null, x: { id: string; traits: string[] }, n: number) => acte(m.societe.relations, personne(qui(m, id)), x, n, 'test');
 
-function treasury(world: World): number {
-  return [...world.items.values()].find((i) => i.kind === 'coffre' && i.owner === COURONNE)!.gold!;
-}
-
-/** Fait comme si `who` avait vu mourir `dead` (en attendant les rumeurs de l'incrément 3b). */
-function witnessDeath(world: World, who: Character, dead: Character): void {
-  world.kill(dead, undefined, 'meurt');
-  const e = world.events.findLast((ev) => ev.verb === 'meurt' && ev.actor === dead.id)!;
-  if (!who.memory.some((m) => m.eventId === e.id)) who.memory.push({ eventId: e.id, source: 'vu' });
-}
-
-describe('opinions', () => {
-  it('partent des liens écrits à la main', () => {
-    const world = new World();
-    expect(opinion(world.byId('josse')!, 'guillemette')).toBeGreaterThan(50);
-    expect(opinion(world.byId('roland')!, 'thibaut')).toBeLessThan(-20);
-  });
-
-  it('saturent : à −90, un nouveau −10 ne compte presque plus', () => {
-    const world = new World();
-    const josse = world.byId('josse')!;
-    josse.opinions.raoul = -90;
-    changeOpinion(josse, 'raoul', -10);
-    expect(josse.opinions.raoul).toBeCloseTo(-91, 5);
-    changeOpinion(josse, 'raoul', 20); // dans l'autre sens, l'effet est entier
-    expect(josse.opinions.raoul).toBeCloseTo(-71, 5);
-  });
-
-  it('voir un vol fait baisser l\'opinion de l\'auteur', () => {
-    const world = new World({ startDay: 2, startHour: 10 });
-    const josse = world.byId('josse')!;
-    josse.pos = { x: 13.5, y: 22.5 };
-    josse.facing = { x: 1, y: 0 };
-    const p = world.player;
-    p.pos = { x: 14.5, y: 21.5 };
-    p.facing = { x: 0, y: 1 }; // la poule (14,22) juste devant
-    const before = opinion(josse, 'joueur');
-    world.emit({ actor: 'joueur', verb: 'prend', item: 'poule', itemOwner: 'josse', crime: 'vol', pos: p.pos });
-    expect(opinion(josse, 'joueur')).toBeLessThan(before - 30);
-  });
+it('une seule place de roi, de capitaine et d’intendant par royaume, un chef par bande ; personne ne garde un ancien rôle', () => {
+  const m = creerMonde();
+  for (const r of ['plaines', 'port', 'montagnes']) for (const role of ['roi', 'capitaine', 'intendant']) expect(m.societe.places.filter((p) => p.role === role && p.royaume === r).length).toBe(1);
+  for (const camp of ['camp_lac', 'camp_foret', 'camp_montagne']) expect(m.societe.places.filter((p) => p.role === 'chef de bande' && p.camp === camp).length).toBe(1);
+  expect(m.habitants.some((h) => h.p.role === 'noblesse' || 'grade' in h.p)).toBe(false);
+  for (const c of Object.values(CHOIX)) expect(!!c.par !== !!c.vote).toBe(true);
 });
 
-describe('la collecte de l\'impôt', () => {
-  it('le collecteur cherche une escorte, fait sa tournée et remplit le trésor', () => {
-    const world = new World({ startDay: 1, startHour: 7.5 });
-    const before = treasury(world);
-    runUntil(world, 1, 9.5);
-    const escorts = world.npcs.filter((c) => c.brain.mission?.kind === 'escorte').map((c) => c.id);
-    expect(escorts.length).toBeGreaterThan(0);
-    expect(escorts).not.toContain('roland'); // Roland déteste Ermengarde : il refuse
-    runUntil(world, 1, 16);
-    expect(treasury(world)).toBeGreaterThan(before);
-    expect(world.lastTaxDeposit?.day).toBe(1);
-    // L'escorte est terminée : les gardes ont repris leur poste.
-    expect(world.npcs.filter((c) => c.brain.mission?.kind === 'escorte')).toHaveLength(0);
-  });
-
-  it('sans collecteur, personne ne fait la tournée et personne n\'escorte un fantôme', () => {
-    const world = new World({ startDay: 1, startHour: 7 });
-    const before = treasury(world);
-    world.kill(world.byId('ermengarde')!, world.player, 'tombe à l\'eau et se noie');
-    runUntil(world, 1, 15);
-    expect(treasury(world)).toBe(before);
-    expect(world.npcs.some((c) => c.brain.mission?.kind === 'escorte')).toBe(false);
-  });
-
-  it('si personne ne veut l\'escorter, il part seul', () => {
-    const world = new World({ startDay: 1, startHour: 7.5 });
-    for (const g of world.npcs.filter((c) => c.cls === 'garde')) g.opinions.ermengarde = -100;
-    runUntil(world, 1, 10);
-    const erm = world.byId('ermengarde')!;
-    expect(erm.brain.mission?.step).toBe('tournee');
-    expect(world.npcs.some((c) => c.brain.mission?.kind === 'escorte')).toBe(false);
-  });
+it('le capitaine : le roi le choisit parmi ses gardes ; sans roi, la place attend ; sans capitaine, pas de raid', () => {
+  const m = creerMonde(), pl = place(m, 'capitaine'), roi = place(m, 'roi').titulaire;
+  meurt(m, pl.titulaire);
+  // Pas de raid sans capitaine, même quand il y a de quoi.
+  m.societe.guerre.embuscades['camp_lac|plaines'] = 99; lancerRaids(m);
+  expect(m.societe.guerre.raids.filter((x) => x.de === 'plaines').length).toBe(0);
+  donnerPlaceAuJoueur(m.societe, m.societe.places.find((p) => p.role === 'garde' && p.royaume === 'plaines')!);
+  aime(m, roi, J, 100); aime(m, roi, J, 100);
+  qui(m, roi).fiche.mort = true; matin(m); // (mort ce matin même : personne pour choisir)
+  expect(pl.titulaire).toBeNull();
+  qui(m, roi).fiche.mort = false; matin(m);
+  expect(pl.titulaire).toBe('joueur');
+  expect(m.societe.places.filter((p) => p.titulaire === 'joueur').length).toBe(1);
 });
 
-describe('charges vacantes', () => {
-  it('le roi nomme un nouveau collecteur quand il apprend la mort de l\'ancien', () => {
-    const world = new World({ startDay: 2, startHour: 9.9 });
-    witnessDeath(world, world.byId('aldric')!, world.byId('ermengarde')!);
-    runUntil(world, 2, 13);
-    // Le roi choisit le courtisan qu'il estime le plus : sa propre fille.
-    expect(world.charges.collecteur).toBe('isaure');
-  });
-
-  it('tant que le roi ne sait rien, rien ne bouge ; puis la nouvelle finit par lui arriver', () => {
-    const world = new World({ startDay: 2, startHour: 9.9 });
-    // Ermengarde meurt seule, loin de tout (sur la plage), sans témoin.
-    const erm = world.byId('ermengarde')!;
-    erm.pos = { x: 3.5, y: 38.5 };
-    world.kill(erm, undefined, 'meurt');
-    for (const c of world.npcs) c.memory = c.memory.filter((m) => world.eventById(m.eventId)!.actor !== 'ermengarde');
-    runUntil(world, 2, 13);
-    expect(world.charges.collecteur).toBe('ermengarde');
-    // La nuit, son mari Hugo remarque qu'elle n'est pas rentrée ; il le rapporte au roi.
-    runUntil(world, 3, 18);
-    expect(world.charges.collecteur).not.toBe('ermengarde');
-  });
-
-  it('le capitaine remplace un garde mort, en recrutant un paysan s\'il le faut', () => {
-    const world = new World({ startDay: 2, startHour: 9.9 });
-    witnessDeath(world, world.byId('hugo')!, world.byId('gautier')!);
-    runUntil(world, 2, 13);
-    const newGuards = world.npcs.filter((c) => c.alive && c.cls === 'garde' && c.attrs.poste === 'porte-jour');
-    expect(newGuards.length).toBe(2);
-    expect(newGuards.some((g) => g.id !== 'roland')).toBe(true);
-  });
+it('le roi remplace son capitaine par un garde qu’il préfère nettement (le joueur aussi peut l’être)', () => {
+  const m = creerMonde(), pl = place(m, 'capitaine', 'port'), roi = place(m, 'roi', 'port').titulaire;
+  const ancien = pl.titulaire!, g = m.habitants.find((h) => h.p.role === 'garde' && h.p.royaume === 'port')!;
+  aime(m, roi, personne(qui(m, ancien)), -100); for (let k = 0; k < 3; k++) aime(m, roi, personne(g), 100);
+  matin(m);
+  expect(pl.titulaire).not.toBe(ancien); expect(qui(m, ancien).p.role).toBe('journalier');
+  expect(qui(m, pl.titulaire).p.role).toBe('capitaine');
 });
 
-describe('le messager', () => {
-  it('le jour 2, il prend une lettre du roi, part, revient et la lui remet', () => {
-    const world = new World({ startDay: 2, startHour: 6.5 });
-    const colin = world.byId('colin')!;
-    runUntil(world, 2, 12);
-    expect(colin.offmap).toBe(true);
-    expect(colin.inventory.some((id) => world.items.get(id)!.kind === 'lettre')).toBe(true);
-    runUntil(world, 2, 20);
-    // Le roi a reçu (et lu) la réponse.
-    expect(world.lastMessage).toEqual({ day: 2, returned: true, delivered: true });
-    expect([...world.items.values()].some((i) => i.kind === 'lettre')).toBe(false);
-    expect(colin.brain.mission).toBeUndefined();
-  });
-
-  it('si le messager se noie, la lettre est perdue', () => {
-    const world = new World({ startDay: 2, startHour: 6.5 });
-    runUntil(world, 2, 8);
-    const colin = world.byId('colin')!;
-    world.kill(colin, world.player, 'tombe à l\'eau et se noie');
-    runUntil(world, 2, 21);
-    expect(world.byId('aldric')!.inventory.some((id) => world.items.get(id)!.kind === 'lettre')).toBe(false);
-  });
+it('le roi est voté par la cour : la famille a un avantage, mais un enfant détesté perd', () => {
+  const vote = (deteste: boolean) => {
+    const m = creerMonde(), pl = place(m, 'roi'), cour = m.habitants.filter((h) => ['chevalier', 'intendant'].includes(h.p.role) && h.p.royaume === 'plaines');
+    const isaure = cour.find((h) => h.p.parents?.includes(pl.titulaire!))!;
+    // À avis égaux (et sans leurs traits), c'est le lien qui compte.
+    for (const x of cour) { x.fiche.traits.splice(0, 99, 'noble'); for (const y of cour) if (x !== y) { const l = m.societe.relations.liens.get(x.p.id)?.get(y.p.id); if (l) { l.avis = 0; l.base = 0; l.souvenirs = []; } } }
+    if (deteste) for (const x of cour) if (x !== isaure) for (let k = 0; k < 3; k++) aime(m, x.p.id, personne(isaure), -100);
+    m.societe.hasard = () => 0;
+    meurt(m, pl.titulaire); matin(m);
+    expect(qui(m, pl.titulaire).p.role).toBe('roi'); expect(cour.length).toBe(5);
+    return pl.titulaire === isaure.p.id;
+  };
+  expect(vote(false)).toBe(true);
+  expect(vote(true)).toBe(false);
 });
 
-describe('habitudes', () => {
-  it('les fermiers ne vont pas tous à la taverne le même soir', () => {
-    const counts: number[] = [];
-    for (let day = 1; day <= 4; day++) {
-      const world = new World({ startDay: day, startHour: 20 });
-      counts.push(world.npcs.filter((c) => c.cls === 'fermier' && c.brain.activityLabel === 'boit un verre').length);
-    }
-    expect(new Set(counts).size).toBeGreaterThan(1);
-  });
+it('épouser le roi n’anoblit pas : pas de trône sans être noble ; noble, un avantage au vote', () => {
+  for (const noble of [false, true]) {
+    const m = creerMonde(), pl = place(m, 'roi', 'port'), cour = m.habitants.filter((h) => estDeLaCour(h.p) && h.p.royaume === 'port');
+    m.joueur.fiche.conjoint = pl.titulaire; if (noble) m.joueur.fiche.traits.push('noble');
+    meurt(m, pl.titulaire);
+    for (const x of cour) if (!x.fiche.mort) for (let k = 0; k < 3; k++) aime(m, x.p.id, J, 100);
+    matin(m);
+    expect(pl.titulaire === 'joueur').toBe(noble); expect(m.joueur.fiche.hautsFaits.includes('est devenu roi')).toBe(noble);
+  }
 });
 
-describe('demandes au joueur', () => {
-  it('un roi qui t\'estime beaucoup peut te proposer une charge, et tu peux accepter', () => {
-    const world = new World({ startDay: 2, startHour: 9.9 });
-    const king = world.byId('aldric')!;
-    king.opinions.joueur = 90;
-    world.player.pos = { x: 50.5, y: 18.5 };
-    witnessDeath(world, king, world.byId('ermengarde')!);
-    for (let i = 0; i < 20 * 120 && !world.playerPrompt; i++) world.step(1 / 20);
-    expect(world.playerPrompt?.what).toBe('charge');
-    expect(world.playerPrompt?.detail).toBe('collecteur');
-    world.playerPrompt!.answer = true;
-    for (let i = 0; i < 20 * 5; i++) world.step(1 / 20);
-    expect(world.charges.collecteur).toBe('joueur');
-  });
+const nobles = (m: Monde, r = 'plaines') => m.habitants.filter((h) => !h.fiche.mort && h.p.royaume === r && estNoble(h.fiche));
+it('la cour s’éteint : le village élit un roi, il est anobli ; puis il se choisit un intendant et un capitaine', () => {
+  const m = creerMonde();
+  for (const h of [...nobles(m), qui(m, place(m, 'capitaine').titulaire)]) meurt(m, h.p.id);
+  expect(nobles(m).length).toBe(0);
+  matin(m);
+  const roi = qui(m, place(m, 'roi').titulaire);
+  expect(roi.p.role).toBe('roi'); expect(estNoble(roi.fiche)).toBe(true); expect(m.societe.journal.join()).toContain('village');
+  expect(place(m, 'intendant').titulaire).toBeTruthy(); expect(place(m, 'capitaine').titulaire).toBeTruthy();
+  // (Pas de chevalier sans noble.)
+  expect(m.societe.places.filter((p) => p.role === 'chevalier' && p.royaume === 'plaines' && p.titulaire).length).toBe(0);
 });
 
-describe('classes, charges et rangs', () => {
-  it('le rang se calcule à partir du métier et des charges', async () => {
-    const { realRank } = await import('../src/sim/charges');
-    const world = new World();
-    expect(realRank(world.byId('aldric')!, world.charges)).toBe('roi');
-    expect(realRank(world.byId('isaure')!, world.charges)).toBe('noble');
-    expect(realRank(world.byId('baudouin')!, world.charges)).toBe('noble');
-    expect(realRank(world.byId('colin')!, world.charges)).toBe('garde');
-    expect(realRank(world.byId('josse')!, world.charges)).toBe('paysan');
-    expect(realRank(world.player, world.charges)).toBe('etranger');
-  });
-
-  it('à la mort du roi, la couronne passe à sa fille, qui garde son métier', () => {
-    const world = new World({ startDay: 2, startHour: 10 });
-    world.kill(world.byId('aldric')!, undefined, 'meurt');
-    // Isaure, à côté du trône, le voit mourir : la cour le sait aussitôt.
-    expect(world.charges.roi).toBeNull(); // trône vacant jusqu'au vote des nobles
-    runUntil(world, 3, 9.2);
-    expect(world.charges.roi).toBe('isaure');
-    expect(world.byId('isaure')!.cls).toBe('courtisan');
-    for (let i = 0; i < 20 * 20; i++) world.step(1 / 20);
-    expect(world.byId('isaure')!.brain.activityLabel).toBe('règne');
-  });
-
-  it('sans sa fille, les nobles élisent un autre roi', () => {
-    const world = new World({ startDay: 2, startHour: 10 });
-    world.kill(world.byId('isaure')!, undefined, 'meurt');
-    world.kill(world.byId('aldric')!, undefined, 'meurt');
-    // Le roi meurt sur son trône, dans le dos des nobles : à 19 h, la cour le cherche pour le dîner et trouve son corps.
-    expect(world.charges.roi).toBe('aldric');
-    runUntil(world, 2, 19.2);
-    expect(world.charges.roi).toBeNull();
-    runUntil(world, 3, 9.2);
-    expect(world.charges.roi).not.toBeNull();
-    expect(['ermengarde', 'baudouin']).toContain(world.charges.roi);
-  });
+it('l’intendant et les chevaliers : le roi les prend parmi les nobles', () => {
+  const m = creerMonde(), it = place(m, 'intendant'), chev = place(m, 'chevalier');
+  meurt(m, it.titulaire); matin(m);
+  expect(estNoble(qui(m, it.titulaire).fiche)).toBe(true);
+  const j = m.habitants.find((h) => h.p.role === 'fermier' && h.p.royaume === 'plaines' && !h.fiche.mort)!;
+  if (chev.titulaire) meurt(m, chev.titulaire);
+  j.fiche.traits.push('noble'); matin(m);
+  expect(j.p.role).toBe('chevalier');
 });
 
-describe('une seule charge par personne', () => {
-  it('nommer quelqu\'un à une charge lui retire celle qu\'il avait', () => {
-    const world = new World();
-    world.appoint('messager', world.byId('hugo')!);
-    expect(world.charges.messager).toBe('hugo');
-    expect(world.charges.capitaine).toBeNull();
-  });
+it('le roi décide du nombre : trésor vide, il ferme les places (et on ne reprend pas une place impayée) ; trésor plein, il en ouvre', () => {
+  const m = creerMonde(), soc = m.societe, ouvertes = (role: string) => soc.places.filter((p) => p.role === role && p.royaume === 'plaines' && !p.fermee).length;
+  const decide = () => leRoiDecideDuNombre(soc, m.habitants, m.economie, m.horloge), g0 = ouvertes('garde');
+  meurt(m, m.habitants.find((h) => h.p.role === 'garde' && h.p.royaume === 'plaines')!.p.id);
+  expect(annonces(soc, 'plaines').some((a) => a.place?.role === 'garde')).toBe(true);
+  const impaye = (n: number) => { for (const h of m.habitants) if (h.p.role === 'garde' && h.p.royaume === 'plaines') h.eco.impaye = n; };
+  m.economie.tresors.plaines = 100; impaye(2); decide();
+  expect(ouvertes('garde')).toBe(g0 - 1); expect(annonces(soc, 'plaines').some((a) => a.place?.role === 'garde')).toBe(false);
+  soc.heureVue = 24 * 10; for (const p of soc.places) p.prisLe = -99;
+  decide(); expect(ouvertes('garde')).toBe(g0 - 2);
+  m.economie.tresors.plaines = 9000; impaye(0); decide(); decide();
+  expect(ouvertes('garde')).toBe(g0 - 1); // (une à la fois, tant que personne ne l'a prise)
+  const f = m.habitants.find((h) => h.p.role === 'fermier' && h.p.royaume === 'plaines')!; f.fiche.traits.push('noble');
+  const c0 = ouvertes('chevalier'); decide(); expect(ouvertes('chevalier')).toBe(c0 + 1);
+  matin(m); expect(f.p.role).toBe('chevalier');
+  // Le joueur roi : personne ne le fait à sa place, il le dit à son intendant.
+  devenir(m, 'roi', 'plaines'); const n = ouvertes('garde'); m.economie.tresors.plaines = 0; decide(); expect(ouvertes('garde')).toBe(n);
+  const o = ordresPour(m, qui(m, place(m, 'intendant').titulaire)).find((x) => x.texte.includes('Les gardes et les chevaliers'))!;
+  o.choix[0].faire(); expect(ouvertes('garde')).toBe(n + 1); o.choix[1].faire(); expect(ouvertes('garde')).toBe(n);
 });
 
-describe('redondance des rôles', () => {
-  it('si le capitaine est tué devant ses gardes, ils préviennent directement le roi, qui en nomme un autre', () => {
-    const world = new World({ startDay: 2, startHour: 10 });
-    const hugo = world.byId('hugo')!;
-    hugo.pos = { x: 50.5, y: 18.5 }; // devant la porte, sous les yeux des gardes
-    world.kill(hugo, world.player, 'meurt');
-    world.player.pos = { x: 5.5, y: 38.5 };
-    runUntil(world, 2, 12.1);
-    expect(world.charges.capitaine).not.toBe('hugo');
-    expect(world.byId(world.charges.capitaine!)!.cls).toBe('garde');
-  });
+it('noble par son père, jamais par sa mère ni par le mariage', () => {
+  const m = creerMonde(), soc = m.societe, ne = (pere: boolean) => {
+    const c = m.habitants.find((h) => h.p.genre === 'H' && h.fiche.conjoint && !estNoble(h.fiche) && soc.maisons.some((x) => x.id === h.p.maison) && (() => { const f = qui(m, h.fiche.conjoint); return f?.p.genre === 'F' && f.p.maison === h.p.maison && Math.min(...[h, f].map((x) => -x.vie.naissance)) < 38 * REGLAGES.vie.anneeEnJours; })())!, f = qui(m, c.fiche.conjoint);
+    (pere ? c : f).fiche.traits.push('noble');
+    for (const h of m.habitants) if (h.p.parents?.includes(c.p.id) || h.p.parents?.includes(f.p.id)) h.p.parents = []; // (leurs grands enfants ne comptent plus)
+    for (const x of [c, f]) { x.fiche.bourse = 5000; x.vie.derniereNaissance = -99; }
+    soc.maisons.find((x) => x.id === c.p.maison)!.stade = 3;
+    const n = m.habitants.length;
+    for (let k = 0; k < 400 && !m.habitants.slice(n).some((h) => h.p.parents?.includes(c.p.id)); k++) naissances(soc, m.habitants, m.horloge, 1);
+    const e = m.habitants.slice(n).find((h) => h.p.parents?.includes(c.p.id))!;
+    expect(estNoble((pere ? f : c).fiche)).toBe(false);
+    return estNoble(e.fiche);
+  };
+  expect(ne(true)).toBe(true); expect(ne(false)).toBe(false);
+});
+
+it('la bande vote pour son chef, parmi les bandits', () => {
+  const m = creerMonde(), pl = m.societe.places.find((p) => p.role === 'chef de bande' && p.camp === 'camp_lac')!;
+  meurt(m, pl.titulaire); matin(m);
+  expect(qui(m, pl.titulaire).p.role).toBe('chef de bande'); expect(qui(m, pl.titulaire).p.maison).toBe('camp_lac');
+});
+
+it('le joueur roi nomme lui-même son capitaine, en face d’un de ses gardes', () => {
+  const m = creerMonde(), pl = place(m, 'capitaine');
+  devenir(m, 'roi', 'plaines'); meurt(m, pl.titulaire); matin(m);
+  expect(pl.titulaire).toBeNull(); expect(m.societe.evenementsJoueur.join()).toContain("Tu n'as plus de capitaine");
+  const g = m.habitants.find((h) => h.p.role === 'garde' && h.p.royaume === 'plaines')!;
+  const o = ordresPour(m, g).find((x) => x.texte.includes('Lui donner une place'))!;
+  expect(o.choix.map((c) => c.texte)).toEqual(['la place de capitaine']);
+  o.choix[0].faire();
+  expect(pl.titulaire).toBe(g.p.id); expect(g.p.role).toBe('capitaine');
+});
+
+it('une partie de la version 11 (avec des grades) se charge : chacun a son rôle', () => {
+  const m = creerMonde(), d = JSON.parse(sauver(m)) as { version: number; objets: { t: string; v: Record<string, unknown> }[] };
+  const avant: Record<string, [string, string]> = { roi: ['noblesse', 'roi'], chevalier: ['noblesse', 'héritier'], capitaine: ['garde', 'capitaine'], garde: ['garde', 'sergent'], 'chef de bande': ['bandit', 'chef'], bandit: ['bandit', 'lieutenant'] };
+  for (const o of d.objets) if (o.t === 'O' && typeof o.v.role === 'string' && avant[o.v.role] && ('travail' in o.v)) { const [role, grade] = avant[o.v.role as string]; o.v.role = role; o.v.grade = grade; }
+  d.version = 11;
+  const c = charger(JSON.stringify(d));
+  expect(c.habitants.map((h) => h.p.role)).toEqual(m.habitants.map((h) => h.p.role));
+  expect(c.societe.places.map((p) => p.role)).toEqual(m.societe.places.map((p) => p.role));
 });

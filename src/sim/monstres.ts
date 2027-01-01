@@ -1,0 +1,195 @@
+// Les monstres, en petit (déc. 2026, décidé : « giga nuls » pour l'instant ; leur utilité : tester le combat, user les épées).
+// Ils sortent des antres au hasard (plus souvent la nuit, et l'antre énervé), errent autour, et s'en prennent à qui passe à portée :
+// ils assomment, ils ne tuent pas. Ils sont plus lents qu'un PNJ. Celui qui en voit un court prévenir un garde (le garde vient le tuer,
+// puis chacun se remet au travail) ; les gardes, les bandits, les courageux, les forts et les nobles armés l'attaquent eux-mêmes.
+// À l'aube, ils rentrent tous.
+import { pronom as il } from './mots';
+import { AU_CONTACT, reagir } from './cerveau';
+import { avancerLeLong, doitRecalculer, suivreDePres } from './marcher';
+import type { Monde } from './monde';
+import type { Habitant } from './habitants';
+import { pointPraticable, trouverChemin } from './chemins';
+import { homeDArmes, nobleArme } from './combat';
+import { userEpee } from './economie';
+import type { Pt } from './geo';
+import { assommer, coupDe, courirPrevenir, estKo, noter } from './loi';
+import { present } from './presence';
+import { nom } from './habitants';
+import { REGLAGES } from './reglages';
+import { pnjVoit, versOu } from './vue';
+
+export interface Monstre {
+  id: number; antre: Pt; nomAntre: string; x: number; y: number; regard: Pt; pv: number;
+  /** Sa proie : un PNJ (son id) ou le joueur. */
+  cible: string | null;
+  chemin: Pt[]; vers: Pt; attente: number; dernierCoup: number;
+  /** Ceux qui ont déjà prévenu un garde de ce monstre (ils ne recommencent pas : ils se remettent au travail). */
+  prevenu: string[];
+}
+
+const M = REGLAGES.monstres, L = REGLAGES.loi;
+export const monstresDe = (m: Monde): Monstre[] => (m.societe.monstres ??= []);
+/** Ceux qui s'en prennent à un monstre plutôt que de fuir : les gens d'armes (gardes, bandits, courageux, forts), les nobles armés. */
+const attaqueLesMonstres = (h: Habitant): boolean => homeDArmes(h) || nobleArme(h);
+
+/** Chaque heure : un antre sans monstre en laisse sortir un, au hasard ; à l'aube, ils rentrent tous. */
+export function sortieDesMonstres(m: Monde, h24: number): void {
+  const liste = monstresDe(m);
+  const aube = REGLAGES.agenda.monstresRentrent.heure;
+  if (h24 === aube) {
+    if (liste.length) noter(m, `l'aube : ${liste.length === 1 ? 'le monstre rentre' : `les ${liste.length} monstres rentrent`} dans les antres`);
+    liste.length = 0;
+    for (const h of m.habitants) if (h.vie.reaction?.monstre) h.vie.reaction = null;
+    return;
+  }
+  const nuit = h24 >= M.nuitDe || h24 < aube;
+  for (const a of m.terrain.decors) {
+    if (a.type !== 'antre' || liste.some((x) => x.antre[0] === a.x && x.antre[1] === a.y)) continue;
+    if (m.societe.hasard() >= (nuit ? M.parHeureNuit : M.parHeureJour) * (a.enerve ? M.enerve : 1)) continue;
+    sortirUnMonstre(m, a);
+  }
+}
+/** Un monstre sort de cet antre. */
+export function sortirUnMonstre(m: Monde, a: { x: number; y: number; nom: string }): Monstre | null {
+  const ou = pointPraticable(m.navigation, a.x, a.y, 1.5);
+  if (!ou) return null;
+  m.societe.prochainMonstre = (m.societe.prochainMonstre ?? 0) + 1;
+  const x: Monstre = { id: m.societe.prochainMonstre, antre: [a.x, a.y], nomAntre: a.nom, x: ou[0], y: ou[1], regard: [0, 1], pv: M.pv, cible: null, chemin: [], vers: ou, attente: 0, dernierCoup: 0, prevenu: [] };
+  monstresDe(m).push(x);
+  noter(m, `un monstre sort (${a.nom})`);
+  return x;
+}
+
+/** Où est la proie (rien si elle est hors d'atteinte : assommée, au lit, partie). */
+function proie(m: Monde, x: Monstre): { x: number; y: number; h?: Habitant } | null {
+  if (x.cible === 'joueur') { const j = m.joueur; return j.fiche.koJusqua === null && !j.fiche.mort && !j.fiche.prisonnier && !j.dort ? j : null; }
+  const h = m.habitants.find((q) => q.p.id === x.cible);
+  return h && present(h, m.horloge.t) && h.intention?.sorte !== 'dort' ? { x: h.x, y: h.y, h } : null;
+}
+
+/** À chaque pas : les monstres errent, chassent, frappent ; ceux qui les voient fuient prévenir un garde ou les attaquent ; on les tue. */
+export function avancerMonstres(m: Monde, dt: number): void {
+  const liste = monstresDe(m), t = m.horloge.t, cadence = L.cadence * (REGLAGES.dureeJournee / 600);
+  if (!liste.length) return;
+  let budget = 3;
+  for (const x of liste) {
+    // 1. La proie : la garder si elle est à portée, sinon en chercher une (le plus proche qu'il voit, pas trop loin de son antre).
+    let p = x.cible ? proie(m, x) : null;
+    // (L'antre n'est qu'un lieu d'apparition, décidé après les tests : le monstre poursuit sa proie où qu'elle aille, jusqu'à l'assommer.)
+    if (!p) x.cible = null;
+    if (!p) {
+      // Sa proie (après les tests, déc. 2026) : parmi les trois plus proches de métiers différents (pas toujours un bandit, même
+      // s'il y en a plusieurs à côté), une au hasard ; puis il fonce dessus.
+      const proches = new Map<string, { id: string; d: number }>();
+      for (const h of m.habitants) {
+        const dd = Math.hypot(h.x - x.x, h.y - x.y);
+        if (!present(h, t) || h.intention?.sorte === 'dort') continue;
+        const k = proches.get(h.p.role);
+        if (!k || dd < k.d) proches.set(h.p.role, { id: h.p.id, d: dd });
+      }
+      const j = m.joueur, dj = Math.hypot(j.x - x.x, j.y - x.y);
+      if (j.fiche.koJusqua === null && !j.fiche.mort && !j.fiche.prisonnier && !j.dort) proches.set('joueur', { id: 'joueur', d: dj });
+      const trois = [...proches.values()].sort((a, b) => a.d - b.d).slice(0, 3);
+      x.cible = trois.length ? trois[Math.floor(m.societe.hasard() * trois.length)].id : null;
+      p = x.cible ? proie(m, x) : null;
+    }
+    // 2. Bouger : vers la proie (la même façon de suivre que les habitants), sinon errer autour de l'antre.
+    if (p) {
+      if (!suivreDePres(x, m.terrain, p, AU_CONTACT) && (doitRecalculer(x.vers, p, x) || !x.chemin.length) && budget > 0) { budget--; x.vers = [p.x, p.y]; x.chemin = trouverChemin(m.navigation, [x.x, x.y], x.vers) ?? []; }
+    } else if (!x.chemin.length) {
+      x.attente -= dt;
+      if (x.attente <= 0 && budget > 0) {
+        budget--; x.attente = 20 + m.societe.hasard() * 40;
+        const a = m.societe.hasard() * Math.PI * 2, r = m.societe.hasard() * M.errance;
+        const v = pointPraticable(m.navigation, x.antre[0] + Math.cos(a) * r, x.antre[1] + Math.sin(a) * r, 1);
+        if (v) { x.vers = v; x.chemin = trouverChemin(m.navigation, [x.x, x.y], v) ?? []; }
+      }
+    }
+    const x0 = x.x, y0 = x.y;
+    avancerLeLong(x, m.terrain, REGLAGES.vitesseMarchePnj * M.vitesse * dt);
+    x.regard = p ? versOu(x.regard, p.x - x.x, p.y - x.y) : versOu(x.regard, x.x - x0, x.y - y0);
+    // 3. Frapper : il assomme, il ne tue pas (décidé).
+    if (p && Math.hypot(p.x - x.x, p.y - x.y) <= L.allonge && t - x.dernierCoup >= cadence) {
+      x.dernierCoup = t;
+      if (p.h) {
+        p.h.fiche.pv -= M.degats;
+        if (p.h.fiche.pv <= 0) { assommer(p.h, t, M.koHeures); noter(m, `un monstre assomme ${nom(p.h)}`); x.cible = null; }
+        else if (!p.h.vie.reaction?.monstre) voirLeMonstre(m, p.h, x);
+      } else {
+        const j = m.joueur; j.fiche.pv -= M.degats;
+        if (j.fiche.pv <= 0) {
+          j.fiche.pv = 0; j.fiche.koJusqua = t + (M.koHeures * REGLAGES.dureeJournee) / 24; x.cible = null;
+          m.evenements.push('Un monstre t\'assomme. Tu reviens à toi un peu plus tard.');
+        }
+      }
+    }
+  }
+  // 4. Ceux qui voient un monstre : les gens d'armes l'attaquent, les autres courent prévenir un garde.
+  for (const h of m.habitants) {
+    if (h.vie.reaction?.monstre || h.vie.reaction?.cible || !present(h, t)) continue;
+    const x = liste.find((q) => !q.prevenu.includes(h.p.id) && pnjVoit(m, h, q.x, q.y));
+    if (x) voirLeMonstre(m, h, x);
+  }
+  // 5. Les combats contre les monstres, et ceux qui préviennent un garde.
+  for (const h of m.habitants) {
+    const r = h.vie.reaction;
+    if (!r?.monstre || !present(h, t)) continue;
+    const x = liste.find((q) => q.id === r.monstre);
+    if (!x) { h.vie.reaction = null; continue; }
+    if (r.prevenir) { prevenirDuMonstre(m, h, x); continue; }
+    r.jusqua = Math.max(r.jusqua, t + REGLAGES.dureeJournee / 48);
+    const d = Math.hypot(x.x - h.x, x.y - h.y);
+    if (d > L.allonge || t - (r.dernierCoup ?? 0) < cadence) continue;
+    r.dernierCoup = t;
+    x.pv -= coupDe(h.fiche);
+    userEpee(h.fiche); // l'épée s'use en frappant (décidé)
+    if (!x.cible) x.cible = h.p.id;
+    if (x.pv <= 0) tuer(m, x, nom(h));
+  }
+}
+
+/** Courir prévenir un garde d'un monstre (la règle commune, loi.ts) ; prévenu, le garde va le tuer et l'on se remet au travail.
+ *  Plus de garde : on rentre chez soi. */
+function prevenirDuMonstre(m: Monde, h: Habitant, x: Monstre): void {
+  const r = h.vie.reaction, jusqua = r?.prevenir ? r.jusqua : m.horloge.t + REGLAGES.dureeJournee / 12;
+  const g = courirPrevenir(m, h, 'un monstre', { jusqua, monstre: x.id, prevenir: true });
+  if (g === null) { h.vie.reaction = reagir(m.horloge.t, 'prevenir', h.couchage, { activite: 'fuit un monstre', bulle: '😱', raison: `Quand ${il(h)} voit un monstre · Si personne ne peut le défendre · Alors ${il(h)} rentre se mettre à l'abri` }, { jusqua, monstre: x.id, prevenir: true }); return; }
+  if (!g) return;
+  h.vie.reaction = null; x.prevenu.push(h.p.id); // il a prévenu : il se remet au travail
+  if (!g.vie.reaction?.cible && !g.vie.reaction?.monstre) attaquer(m, g, x, `Quand on lui signale un monstre · Alors ${il(g)} va le tuer`);
+  noter(m, `${nom(h)} prévient ${nom(g)} : un monstre (${x.nomAntre})`);
+}
+function attaquer(m: Monde, h: Habitant, x: Monstre, raison: string): void {
+  h.vie.reaction = reagir(m.horloge.t, 'combat', [x.x, x.y], { activite: 'se bat contre un monstre', bulle: '⚔', raison }, { monstre: x.id });
+}
+/** Voir un monstre (ou être frappé par lui) : l'attaquer, ou courir prévenir un garde. */
+function voirLeMonstre(m: Monde, h: Habitant, x: Monstre): void {
+  if (estKo(h, m.horloge.t)) return;
+  if (attaqueLesMonstres(h)) { attaquer(m, h, x, `Quand ${il(h)} voit un monstre · Si ${il(h)} sait se battre · Alors ${il(h)} l'attaque`); return; }
+  prevenirDuMonstre(m, h, x);
+}
+function tuer(m: Monde, x: Monstre, par: string): void {
+  const liste = monstresDe(m), i = liste.indexOf(x);
+  if (i >= 0) liste.splice(i, 1);
+  for (const h of m.habitants) if (h.vie.reaction?.monstre === x.id) h.vie.reaction = null;
+  noter(m, `${par} tue un monstre (${x.nomAntre})`);
+}
+
+/** Le monstre devant le joueur, à portée de coup. */
+export function monstreDevant(m: Monde): Monstre | null {
+  const j = m.joueur;
+  let best: Monstre | null = null, d: number = L.allongeJoueur;
+  for (const x of monstresDe(m)) { const dd = Math.hypot(x.x - j.x, x.y - j.y); if (dd <= d) { d = dd; best = x; } }
+  return best;
+}
+/** Le joueur frappe un monstre (ce n'est jamais un crime). */
+export function frapperMonstre(m: Monde, x: Monstre): string {
+  const j = m.joueur, t = m.horloge.t;
+  if (t - j.dernierCoup < L.cadence * (REGLAGES.dureeJournee / 600)) return '';
+  j.dernierCoup = t;
+  x.pv -= coupDe(j.fiche);
+  if (userEpee(j.fiche)) m.evenements.push('Ton épée se brise.');
+  x.cible = 'joueur';
+  if (x.pv <= 0) { tuer(m, x, 'le naufragé (toi)'); return 'Le monstre s\'effondre.'; }
+  return 'Tu frappes le monstre.';
+}

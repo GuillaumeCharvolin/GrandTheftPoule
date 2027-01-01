@@ -1,22 +1,34 @@
-# Grand Theft Poule
+# Grand Theft Poule, v0.3 : l'île
 
-Un jeu médiéval vu de dessus, où l'on débarque sans rien dans un monde qui vit sans nous. Un projet personnel, développé sur le temps libre.
+Un RPG médiéval vu de dessus. Un naufragé débarque sans rien sur une île où trois royaumes, une guilde et des bandes de brigands vivent leur vie. Il peut devenir n'importe qui : pêcheur, marchand, garde, chef de bande… jusqu'au roi.
+
+**[Jouer à la v0.3](https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/)**
 
 ## Les versions
 | Version | Ce que c'est | Jouer | Branche |
 |---|---|---|---|
-| **v0.1, le MVP** | un village, vingt habitants, des rumeurs, trois chemins vers le trône | [jouer](https://guillaumecharvolin.github.io/GrandTheftPoule/) | [`main`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/main) (figée) |
-| **v0.2, le MVP terminé** | le même village, plus lisible : le carnet, les témoins, les ambitions | [jouer](https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/) | [`v0.2`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/v0.2) (figée) |
-| **v0.3, l'île** | un autre jeu : trois royaumes, 150 habitants, une économie ; on peut devenir n'importe qui | [jouer](https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/) | [`v0.3`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/v0.3) (terminée) |
-| **v0.4** | la même île, en pixel art animé, avec des royaumes qu'on bâtit | à venir | — |
+| **v0.1, le MVP** | un village, vingt habitants, des rumeurs, trois chemins vers le trône | [jouer](https://guillaumecharvolin.github.io/GrandTheftPoule/v0.1/) | [`MVP`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/MVP) (figée) |
+| **v0.2, le MVP terminé** | le même village, plus lisible : le carnet, les témoins, les ambitions | [jouer](https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/) | [`MVP`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/MVP) (figée) |
+| **v0.3, l'île** | un autre jeu : trois royaumes, 150 habitants, une économie ; on peut devenir n'importe qui | [jouer](https://guillaumecharvolin.github.io/GrandTheftPoule/) | [`main`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/main), et [`v0.3`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/v0.3) (figée) |
+| **v0.4** | la même île, en pixel art animé, avec des royaumes qu'on bâtit | à venir | [`v0.4`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/v0.4) (en chantier) |
 
-**Pour découvrir le jeu, prends la v0.3.** Cette branche (`main`) garde la toute première version ; le travail se fait ailleurs.
+## Ce qu'on y fait
+- **La boucle** : récolter, vendre, dormir ; prendre une commande à la taverne, voyager, revendre plus cher ailleurs.
+- **Monter** : une maison, un métier, une place à la cour, une bande, un trône.
+- **Un monde qui tourne sans toi** : environ 150 habitants mangent, travaillent, se marient, votent, volent la poule aux œufs d'or et se font la guerre pour elle.
 
----
+## Les commandes
 
-# La v0.1 : un village, un trône
-
-Un étranger débarque dans un village et doit en devenir roi : en volant, en mentant, en faisant circuler des rumeurs… ou en se faisant aimer. La question posée : **des rumeurs et des mensonges qui circulent vraiment font-ils un jeu amusant ?** La réponse est dans le [bilan de la v0.2](https://github.com/GuillaumeCharvolin/GrandTheftPoule/blob/v0.2/docs/bilan-v0.2.md).
+| Touche | Action |
+|---|---|
+| ZQSD | Marcher |
+| E | Agir : parler, récolter, entrer, acheter |
+| Flèches | Choisir dans un menu |
+| Tab | Le carnet (I, F, M, C, G, K : ses pages) |
+| R / N | Manger / dormir |
+| V / Espace | Voler / frapper |
+| P | Pause (et copier la graine de sa partie) |
+| F2 | Triche ; puis L : les scénarios de test |
 
 ## Lancer cette version chez soi
 Il faut [Node.js](https://nodejs.org) 20 ou plus.
@@ -28,22 +40,35 @@ npm run dev
 
 Puis ouvrir l'adresse affichée (en général http://localhost:5173).
 
-## Les commandes
+L'éditeur de carte est à l'adresse `/editeur.html`.
 
-| Touche | Action |
+## Où trouver quoi
+
+| Question | Fichier |
 |---|---|
-| Flèches, ZQSD ou WASD | Se déplacer |
-| E | Prendre (objet au sol, coffre, ou la bourse de quelqu'un devant toi) |
-| R | Poser l'objet en main (du poison sur un plat l'empoisonne) |
-| Espace | Attaquer avec l'objet en main (à mains nues : bousculer) |
-| F | Parler : demander, dire (vrai ou faux), proposer |
-| C | Changer d'objet en main |
-| T | Vitesse du temps (×1, ×10, ×60) |
-| Tab | Ce que fait chaque habitant |
+| Qu'est-ce qu'on veut, et qu'est-ce qu'on ne fait pas ? | `docs/jeu/vision.md` |
+| Que reste-t-il à faire, et à décider ? | `docs/feuille-de-route.md` |
+| Pourquoi c'est comme ça ? | `docs/journal.md` |
+| Comment marche tel système ? | `docs/jeu/` (commencer par `LISEZMOI.md`) |
+| Qu'est-ce qui dépend de quoi ? | `docs/jeu/liens.md` |
+| Les idées pas encore décidées | `docs/idees-en-vrac.md` |
+| Les règles de travail avec Claude | `CLAUDE.md` |
 
-Pour tester, dans l'adresse : `?jour=3&heure=10`, `?x=31&y=21`, `?or=30`, `?objet=epee,dague,poison`, `?vitesse=10`, `?debug`.
+## Le code
+TypeScript, [Phaser 3](https://phaser.io), Vite, Vitest.
 
-## Les documents
-- `docs/GDD.md` : le jeu tel qu'il était imaginé.
-- `docs/bilan-mvp.md` : ce qui marchait, ce qui ne marchait pas.
-- `docs/journal-design.md` : les décisions, dans l'ordre.
+| Dossier | Contenu |
+|---|---|
+| `src/sim/` | le monde et ses règles, sans aucun affichage ; tous les chiffres dans `reglages.ts` |
+| `src/game/` | l'affichage : l'île, les menus, le carnet |
+| `src/editeur/` | l'éditeur de carte |
+| `src/bots/` | les joueurs automatiques, qui jouent à notre place et disent ce qui coince |
+| `docs/donnees/` | la carte et les habitants, que le code lit |
+
+```bash
+npm test
+```
+
+```bash
+npm run typecheck
+```

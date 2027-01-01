@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Éditeur de carte — Grand Theft Poule</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #1b1712; color: #f3ecd9; font: 13px 'DejaVu Sans', sans-serif; overflow: hidden; }
+      #ecran { position: absolute; left: 0; top: 0; right: 340px; bottom: 0; }
+      #ecran canvas { display: block; width: 100%; height: 100%; }
+      #barre { position: absolute; top: 0; right: 0; width: 340px; bottom: 0; background: #241d15; border-left: 2px solid #5a4a30; overflow-y: auto; padding: 10px 12px; box-sizing: border-box; }
+      h1 { font: bold 16px 'DejaVu Serif', serif; color: #f6d28a; margin: 0 0 6px; }
+      h2 { font: bold 13px 'DejaVu Serif', serif; color: #f6d28a; margin: 14px 0 6px; border-top: 1px solid #4a3d28; padding-top: 10px; }
+      button { background: #3b3f42; color: #fff; border: 1px solid #5f6467; border-radius: 4px; padding: 4px 8px; margin: 2px 2px 2px 0; cursor: pointer; font: inherit; }
+      button:hover { background: #4b5154; }
+      button.actif { background: #8a5a2c; border-color: #f6d28a; }
+      button.danger { background: #6b2a22; }
+      button.perime { background: #b5562a; border-color: #ffd28a; font-weight: bold; }
+      input { background: #15110c; color: #f3ecd9; border: 1px solid #5a4a30; font: inherit; width: 200px; }
+      label { display: inline-block; margin: 1px 8px 1px 0; cursor: pointer; }
+      #calques label { display: block; } input[type=checkbox] { width: auto; }
+      textarea { width: 100%; height: 150px; box-sizing: border-box; background: #15110c; color: #f3ecd9; border: 1px solid #5a4a30; font: 12px monospace; }
+      select { background: #15110c; color: #f3ecd9; border: 1px solid #5a4a30; font: inherit; }
+      .petit { color: #b8ab8c; font-size: 12px; line-height: 1.45; }
+      .ok { color: #9fd48a; } .ko { color: #ff9a86; }
+      #etat { position: absolute; left: 10px; bottom: 10px; background: rgba(20,16,10,0.85); padding: 6px 10px; border-radius: 4px; pointer-events: none; }
+      #aide-outil { position: absolute; left: 10px; top: 10px; background: rgba(20,16,10,0.85); padding: 6px 10px; border-radius: 4px; pointer-events: none; max-width: 60%; }
+      label.champ { display: block; margin: 6px 0; } label.champ > span { display: inline-block; min-width: 120px; color: #f3ecd9; }
+      label.champ input[type=text], label.champ input[type=number], label.champ select { width: 170px; }
+      ul { margin: 4px 0; padding-left: 18px; } li { margin: 2px 0; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <div id="ecran"><canvas id="toile"></canvas><div id="aide-outil"></div><div id="etat"></div></div>
+    <div id="barre">
+      <h1>🗺 Éditeur de carte</h1>
+      <div class="petit">Tu retouches la vraie carte du jeu (<code>docs/donnees/cartes/carte.json</code>) : seulement ce que le jeu lit, et tout ce qu'il lit. Le fond est l'île telle que le jeu la construit : elle ne se recalcule que quand tu cliques sur <b>🔄 Recalculer l'île</b> (c'est un peu long). Ton travail est gardé dans ce navigateur ; quand tu as fini, <b>télécharge</b> et envoie-moi le fichier.</div>
+
+      <div style="margin-top:8px"><button id="recalculer">🔄 Recalculer l'île</button> <span id="recalcul-etat" class="petit"></span></div>
+
+      <h2>Outils</h2>
+      <div id="outils"></div>
+      <div id="choix-batiment" class="petit" style="display:none">Sorte : <select id="type-batiment"></select></div>
+      <div id="choix-nature" class="petit" style="display:none">Sorte : <select id="sorte-nature"></select></div>
+      <div id="choix-chemin" class="petit" style="display:none">Niveau : <select id="niveau-chemin"></select></div>
+      <div id="choix-parcelle" class="petit" style="display:none">Sorte : <select id="sorte-parcelle"></select></div>
+      <div id="choix-trajet" class="petit" style="display:none"><div id="trajet-info">Clique un départ.</div></div>
+      <datalist id="refs"></datalist>
+      <div id="choix-a-placer" class="petit" style="display:none">Forme : <select id="forme-a-placer"><option value="point">📍 un point</option><option value="zone">⬠ une zone</option><option value="ligne">〰 une ligne</option></select><br>Nom : <input id="nom-a-placer" placeholder="ex. : un moulin à vent"><br>Pour me dire où tu voudrais une chose qui n'existe pas encore : elle n'est pas dans le jeu, seulement dans tes cartes.</div>
+
+      <h2>Ce qu'on montre</h2>
+      <div id="calques"></div>
+
+      <h2>La sélection</h2>
+      <div id="selection" class="petit">Rien (clique sur un élément).</div>
+
+      <h2>Vérifier</h2>
+      <button id="verifier">🔍 Contrôler la carte</button><div class="petit">Les accès à pied, les emplacements, les ponts, les portes, ce qu'il faut à chaque royaume et à chaque camp, les herbes, les liens vers pnj.json.</div>
+      <div id="verif" class="petit"></div>
+
+      <h2>Enregistrer</h2>
+      <div id="modifs" class="petit"></div>
+      <button id="telecharger">⬇ Télécharger ma carte (un fichier)</button>
+      <button id="annuler-tout" class="danger">Tout effacer (repartir de la carte du jeu)</button>
+
+      <h2>Comment faire</h2>
+      <div class="petit">
+        <b>Molette</b> : zoomer · <b>glisser le fond</b> (ou clic droit) : se déplacer · <b>clic</b> : choisir un élément · <b>glisser</b> un élément ou un de ses points : le déplacer · <b>double-clic</b> sur un trait choisi : ajouter un point · <b>clic droit</b> sur un point : l'enlever · <b>Suppr</b> : enlever l'élément · <b>Ctrl+Z</b> / <b>Ctrl+Y</b> : annuler / refaire · <b>Échap</b> : arrêter.
+        <br>Tracer : chaque clic pose un point ; <b>Entrée</b> ou double-clic pour finir.
+        <br><b>La côte, les lacs, les zones, les régions</b> : coche-les dans « Ce qu'on montre », prends-les par leur bord et tire leurs points (double-clic sur le trait : un point de plus). Un lac, c'est un trou dans l'île ; une presqu'île, c'est la côte.
+        <br><b>Les régions</b> : ce qui est dedans appartient à leur royaume (ou au comptoir, à un camp) ; leur nom s'affiche dans le bandeau ; elles donnent la couleur des toits. Une région sans propriétaire n'est qu'un nom (elle prend le propriétaire de la région autour).
+        <br><b>Sentier, chemin, route</b> : ×1,1, ×1,2, ×1,3 plus vite qu'hors chemin ; les gens les préfèrent. Les panneaux se posent là où une route nommée entre dans une région ou une forêt.
+        <br><b>Les emplacements</b> (pour les graphismes en 3/4) : un bâtiment = un emplacement de la taille de son palier 3 (bouton « Emplacement du palier 3 ») ; au-dessus, en pointillés, la place que prendra son dessin en 3/4 (orange s'il monte sur le voisin du dessus) ; le trait blanc montre la porte (plutôt en bas) ; deux emplacements qui se chevauchent au sol sont en rouge.
+        <br><b>🧭 Trajet</b> : le chemin qu'un PNJ prendrait entre deux points, sa durée et les embuscades croisées (leur rayon en pointillés rouges, une ligne vers leur camp : le plus proche). Les ponts montrent leur vraie longueur, en rouge s'ils n'enjambent rien.
+        <br><b>📌 À placer</b> : une chose nommée qui n'existe pas encore (un point, une zone ou une ligne), pour me montrer où tu la veux.
+        <br>Le fond ne bouge pas tant que tu ne cliques pas sur <b>🔄 Recalculer l'île</b> : les traits de couleur, eux, sont toujours à jour.
+      </div>
+    </div>
+    <script type="module" src="/src/editeur/main.ts"></script>
+  </body>
+</html>

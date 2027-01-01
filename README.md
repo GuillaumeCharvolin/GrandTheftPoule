@@ -5,10 +5,10 @@ Un étranger débarque dans un village qui vit sa vie, et doit s'y faire une pla
 ## Les versions
 | Version | Ce que c'est | Jouer | Branche |
 |---|---|---|---|
-| **v0.1, le MVP** | un village, vingt habitants, des rumeurs, trois chemins vers le trône | [jouer](https://guillaumecharvolin.github.io/GrandTheftPoule/) | [`main`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/main) (figée) |
-| **v0.2, le MVP terminé** | le même village, plus lisible : le carnet, les témoins, les ambitions | [jouer](https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/) | [`v0.2`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/v0.2) (figée) |
-| **v0.3, l'île** | un autre jeu : trois royaumes, 150 habitants, une économie ; on peut devenir n'importe qui | [jouer](https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/) | [`v0.3`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/v0.3) (terminée) |
-| **v0.4** | la même île, en pixel art animé, avec des royaumes qu'on bâtit | à venir | — |
+| **v0.1, le MVP** | un village, vingt habitants, des rumeurs, trois chemins vers le trône | [jouer](https://guillaumecharvolin.github.io/GrandTheftPoule/v0.1/) | [`MVP`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/MVP) (figée) |
+| **v0.2, le MVP terminé** | le même village, plus lisible : le carnet, les témoins, les ambitions | [jouer](https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/) | [`MVP`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/MVP) (figée) |
+| **v0.3, l'île** | un autre jeu : trois royaumes, 150 habitants, une économie ; on peut devenir n'importe qui | [jouer](https://guillaumecharvolin.github.io/GrandTheftPoule/) | [`main`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/main), et [`v0.3`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/v0.3) (figée) |
+| **v0.4** | la même île, en pixel art animé, avec des royaumes qu'on bâtit | à venir | [`v0.4`](https://github.com/GuillaumeCharvolin/GrandTheftPoule/tree/v0.4) (en chantier) |
 
 ## Ce qu'elle ajoute à la v0.1
 Le même village, rendu lisible : le carnet (ce que tu sais, et de qui), les yeux des témoins, les cœurs quand on t'apprécie, les ambitions, les choix grisés avec leur raison.

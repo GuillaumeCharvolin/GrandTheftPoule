@@ -15,3 +15,11 @@ def tete(qui, petit=False, ton=1.):
         for x, k in enumerate(g): (k != '.') and a.putpixel((x, y), C[k])
     return a
 def pose(im, x, y, qui, petit=False, ton=1.): a = tete(qui, petit, ton); im.paste(a, (round(x) - a.width // 2, round(y) - a.height // 2), a)
+def grave(im, x, y, qui, creux, bord):    # taillé dans la pierre : un creux sombre, son bord bas éclairé
+    G = MINI[qui].split('|'); w = len(G[0]); P = [(x - w // 2 + i, y - len(G) // 2 + j) for j, g in enumerate(G) for i, k in enumerate(g) if k != '.']; S = set(P)
+    for a, b in P: (a, b + 1) in S or im.putpixel((a, b + 1), bord)
+    for a, b in P: im.putpixel((a, b), creux)
+def tisse(im, qui, x, y, tons, dx=lambda v: 0.):      # tissé dans la bannière : trois tons du drap, et il ondule avec elle
+    G = [g + g[-2::-1] for g in TETE[qui].split('|')]; k = dict(D=tons[1], I=tons[0], W=tons[2], E=tons[3], N=tons[3])
+    for j, g in enumerate(G):
+        for i, z in enumerate(g): (z != '.') and 0 <= (a := round(x + dx(y + j)) - len(g) // 2 + i) < im.width and im.putpixel((a, round(y) + j), k[z])

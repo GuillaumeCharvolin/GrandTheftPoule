@@ -3,76 +3,75 @@ import functools, math, random, os, sys
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image, ImageDraw
-import planche4 as P, planche8 as P8, planche9 as P9
+import batiments as B, lumiere as LU, enseigne as TI, planche4 as P
 from planche4 import W, HI, N, TAU, c, XX, YY, bruit, plages, peint
 from planche7 import s_
 from planche8 import piece
 cadre = lambda im: (lambda o: (o.paste(im, (0, 0)), o)[1])(Image.new("RGB", (W, P.H), c("05060e")))
 crans = lambda v, a, b: plages(np.clip(np.round(v), a, b).astype(int), 1)
-CIEL = [c(x) for x in ('1f74c0', '3a92d4', '62b0e2', '94d0ec', 'c8ecf0', 'f2fbec', 'ffffff')]; MER = [c(x) for x in ('0c4a80', '12629a', '1c80b0', '34a2c0', '6cc8cc', 'b4ecdc', 'fbfff4')]; NOIR = c('101426'); VOILE = [c(x) for x in ('a8906c', 'd4bc90', 'f2e2b8', 'fffbe4')]; BOIS = [c(x) for x in ('2c1a20', '5a3428', '8c5832', 'c08a48', 'ecc27c')]; HZ = 140
+CIEL = [c(x) for x in ('1a68b8', '3088d0', '56a8e0', '8cccec', 'c4e8ec', 'f4f4d8', 'fffcf0', 'ffffff')]; MER = [c(x) for x in ('0a3c70', '0e5490', '1676ac', '2c9cc0', '60c4cc', 'b0ecdc', 'fffbe8')]; NOIR = c('0c1424'); BOIS = [c(x) for x in ('20121c', '43242a', '6e4030', 'a06a3c', 'd8a45c', 'fff0b8')]; HZ = 148; LX, LY = 236, 96
+ROCHE = [c(x) for x in ('2c5088', '3c68a0', '5484b4', '78a4c4', 'b4d4dc', 'fffdf0')]; VERT = [c(x) for x in ('143c48', '1e5c50', '348454', '62ac54', 'a4d060', 'eaf08c')]; PIERRE = [c(x) for x in ('5c6c88', '8c98a4', 'c8c4b4', 'fff6dc')]; TV = [c(x) for x in ('1c5444', '2e7c50', '52a85c', 'a4e080')]; TR = [c(x) for x in ('7c2430', 'ac3838', 'dc5840', 'ffa070')]; TT = [c(x) for x in ('1c1c34', '4c3440', '7c5040', 'b87c50', 'f4c080')]
 @functools.lru_cache(None)
-def ciel():
-    im = Image.new('RGB', (W, HI)); v = .2 + YY / 30; n, n2 = bruit(151, 70, 26, 5), bruit(152, 18, 12, 4); m = np.clip((n - .5 + (YY - 60) / 420) * 9, 0, 1); d_ = np.clip((np.roll(n, (4, -3), (0, 1)) - n) * 26, -1.4, 1.4); peint(im, crans(np.where(m > .35, 5 + d_ + (n2 - .5) * 1.6, v), 0, 6), CIEL)
-    # l'île du jeu (art/plan/ile.png), vue du sud : le phare et le port à l'ouest, les neiges et la salle du trône au nord, l'arbre géant au milieu, la forêt noire devant, les champs puis le château des plaines à l'est, la plage d'arrivée
-    nn = bruit(154, 6, 20, 4); n1 = bruit(153, 12, 16, 4); H_ = np.max([h - np.abs(XX - x) * s for x, h, s in ((286, 42, 1.1), (262, 34, 1.), (312, 36, .9), (240, 24, .8), (338, 24, .7), (364, 12, .5))], 0); H = 134 - H_ - (n1 - .5) * 8
-    peint(im, crans(1.6 + (nn - .5) * 5 + (YY < 112 + (n1 - .5) * 22) * 2.4, 0, 4), [c(x) for x in ('5a86b0', '7ca4c4', 'a4c4d4', 'eef4ee', 'ffffff')], (YY >= H) & (YY < 136) & (XX > 218) & (XX < 380)); d = ImageDraw.Draw(im)
-    d.rectangle((279, 112, 293, 119), fill=c('f0ece0')); [d.line((x, 113, x, 119), fill=c('8ca0b4')) for x in (281, 284, 288, 291)]; d.polygon([(276, 112), (286, 106), (296, 112)], fill=c('c8443c'))
-    L = 130 - 3 * np.sin((XX - 206) / 226 * math.pi) - (nn - .5) * 4; b = (XX > 204) & (XX < 434); peint(im, crans(2.3 + (nn - .5) * 4 - (YY - L) / 9, 0, 4), [c(x) for x in ('2a6e64', '3e8c60', '62ac5c', '98cc60', 'd4e87c')], b & (YY >= L) & (YY < HZ - 1)); d = ImageDraw.Draw(im)
-    for x, w in ((376, 9), (396, 8)): d.polygon([(x - w, 134), (x - w + 4, 129), (x + w, 129), (x + w - 3, 134)], fill=c('f0c050')); d.line((x - w + 2, 131, x + w - 2, 131), fill=c('c8902c'))
-    for x in range(252, 312, 5): d.polygon([(x - 4, 138), (x, 127 + x * 7 % 4), (x + 4, 138)], fill=c('1c4a44')); d.line((x + 1, 130 + x * 7 % 4, x + 3, 136), fill=c('2f6a54'))
-    d.polygon([(326, 134), (330, 128), (330, 116), (340, 116), (340, 128), (344, 134)], fill=c('7a5a44')); [d.ellipse((x - r * 1.35, y - r, x + r * 1.35, y + r), fill=c(h)) for x, y, r, h in ((335, 106, 13, '2a6e4c'), (319, 111, 8, '2a6e4c'), (351, 111, 8, '2a6e4c'), (333, 102, 10, '4c9a50'), (317, 109, 5, '4c9a50'), (347, 109, 6, '4c9a50'), (329, 98, 5, '8cc85c'), (343, 105, 4, '8cc85c'))]
-    for x, h in ((222, '8262aa'), (230, '6a4e9c'), (239, '8262aa')): d.line((x, 122, x, 138), fill=c('5a4038')); d.polygon([(x - 4, 124), (x + 4, 124), (x + 4, 132), (x - 4, 132)], fill=c(h))       # les voiles du port
-    d.line((218, 137, 246, 137), fill=c('7a5438'), width=2); d.rectangle((207, 118, 211, 138), fill=c('fbf6e8')); d.rectangle((207, 124, 211, 128), fill=c('d8483c')); d.rectangle((206, 114, 212, 118), fill=c('f8d458'))
-    for x in (384, 406, 415): d.rectangle((x - 3, 131, x + 3, 135), fill=c('f4e6c4')); d.polygon([(x - 4, 131), (x, 127), (x + 4, 131)], fill=c('3f8a4a'))
-    d.line((312, HZ - 1, 432, HZ - 1), fill=c('f6e4a8'), width=3); d.line((206, HZ - 1, 312, HZ - 1), fill=c('b8a888'))
-    d.polygon([(438, 140), (440, 131), (474, 131), (477, 140)], fill=c('8ca0a8')); d.line((440, 131, 474, 131), fill=c('78b858'), width=2); d.line((430, 133, 441, 132), fill=c('8a5a38'), width=2); d.rectangle((447, 119, 467, 130), fill=c('e4dcc8')); d.rectangle((460, 120, 467, 130), fill=c('b8b4a8')); d.rectangle((455, 124, 459, 130), fill=c('5a4038'))      # la place forte du roi, sur son îlot
-    for x in (446, 468): d.rectangle((x - 3, 114, x + 3, 130), fill=c('f0e8d4')); d.line((x + 3, 114, x + 3, 130), fill=c('a8a8a0')); d.polygon([(x - 5, 114), (x, 105), (x + 5, 114)], fill=c('3f8a4a'))
-    return im
+def fond():
+    im = Image.new('RGB', (W, HI)); n, n2 = bruit(151, 80, 30, 5), bruit(152, 16, 11, 4); e = np.hypot((XX - LX) / 1.7, YY - LY); v = 5.6 - 4.8 * np.clip(e / 170, 0, 1) ** .62; m = np.clip((n - .49 + (YY - 70) / 360) * 10, 0, 1); b = np.clip((n - np.roll(n, (5, 2 * 1), (0, 1))) * 24, -1.8, 1.6); peint(im, crans(np.where((m > .4) & ((YY < 92) | (XX < 190)), np.maximum(v, 4.6) + b + (n2 - .5) * 1.8 + .6, v), 0, 7), CIEL)
+    # l'île du jeu (art/plan/ile.png), vue du sud : le phare et le port à l'ouest ; la salle du trône dans les neiges, au nord ; l'arbre géant au milieu ; la forêt noire devant ; les champs, puis le château des plaines à l'est
+    LU.montagnes(im, ((300, 78, 1.), (270, 100, 1.1), (330, 98, 1.), (246, 118, 1.), (360, 114, .9), (392, 126, .7), (216, 132, .7)), ROCHE, LX, 7, 144, c('84b4cc'), .36, clair=-.3); d = ImageDraw.Draw(im)
+    x, y = 306, 118; d.polygon([(x - 22, y + 4), (x - 18, y), (x + 18, y), (x + 22, y + 4)], fill=PIERRE[1]); d.rectangle((x - 15, y - 14, x + 15, y), fill=PIERRE[0]); d.rectangle((x - 2, y - 10, x + 2, y), fill=c('ffd870')); [(d.rectangle((x + u - 1, y - 14, x + u + 1, y), fill=PIERRE[2]), d.line((x + u - 1, y - 14, x + u - 1, y), fill=PIERRE[3])) for u in (-13, -8, 8, 13)]; d.polygon([(x - 19, y - 14), (x, y - 25), (x + 19, y - 14)], fill=TR[1]); d.polygon([(x - 19, y - 14), (x, y - 25), (x, y - 22), (x - 12, y - 14)], fill=TR[2]); d.line((x - 19, y - 14, x, y - 25), fill=TR[3]); [LU.tour(d, x + u, y + 2, 3, 20, 9, PIERRE, TR, -1) for u in (-22, 22)]
+    nn, n3 = bruit(154, 22, 6, 4), bruit(155, 7, 4, 3); L = 135 - 5 * np.sin(np.clip((XX - 186) / 294, 0, 1) * math.pi) - np.clip(XX - 404, 0, 40) * .14; M = (XX > 184) & (YY >= L) & (YY < HZ); peint(im, crans(3.1 + (nn - .5) * 4.4 + (n3 - .5) * 1.6 - (YY - L) / 9 + (YY - L < 1.4) * 1.6 - (XX - LX) / 260, 1, 5), VERT, M); d = ImageDraw.Draw(im); r = random.Random(7)
+    for x, y, w in ((404, 138, 10), (386, 142, 12), (424, 144, 10)): d.polygon([(x - w, y + 3), (x - w * .5, y - 2), (x + w, y - 2), (x + w * .6, y + 3)], fill=c('f0bc4c')); [d.line((x - w + q * 4 + 2, y + 3, x - w * .5 + q * 4, y - 2), fill=c('c88c34')) for q in range(int(w / 2.4))]; d.line((x - w * .5, y - 2, x + w, y - 2), fill=c('fff0a0'))
+    for x, y, g in ((376, 139, 1), (414, 140, 4), (398, 146, 2)): LU.pose(im, B.petite(13, 'vert', 'long', g, 'jour').resize((18, 15), 0), x, y)
+    LU.arbre_nu(im, 352, 146, .36, TT, LX, 5, etages=0); LU.feuillage(im, ((352, 110, 31, 14), (328, 117, 17, 8), (377, 117, 18, 8), (350, 102, 20, 8)), VERT, LX - 30, LY - 60, bruit(18, 20, 15, 4), bruit(19, 7, 5, 3), 2.6, c('fff8b0'), 3.2); d = ImageDraw.Draw(im)
+    for i in range(46): x = 236 + i * 1.9 + r.uniform(-2, 2); y = 146 + r.uniform(-4, 1); h = r.uniform(7, 13); d.polygon([(x - h * .34, y), (x, y - h), (x + h * .34, y)], fill=VERT[0]); d.line((x, y - h, x - h * .3, y - 1), fill=VERT[2])
+    d.rectangle((186, 138, 232, 142), fill=c('6e4030')); d.line((186, 138, 232, 138), fill=c('f4c080')); [d.line((u, 142, u, 148), fill=c('43242a')) for u in range(188, 232, 6)]; LU.tour(d, 190, 138, 4, 30, 0, [c(z) for z in ('a8acb4', 'd4d0c8', 'f4ecd8', 'fffdf0')], TR, 1, (), False); d.rectangle((186, 118, 194, 122), fill=TR[2]); d.rectangle((188, 100, 192, 106), fill=c('ffe890')); d.polygon([(186, 101), (190, 95), (194, 101)], fill=TR[1])
+    for x, h, w in ((206, 30, 6), (217, 36, 7), (228, 28, 6)): d.line((x, 142 - h, x, 144), fill=c('43242a')); [d.line((x + u, 144 - h, x + u + (1 - (u / w) ** 2) * 2, 144 - h * .32), fill=[c(z) for z in ('5c4494', '8462b4', 'b494d8')][0 if u > w * .4 else 1 if u > -w * .5 else 2]) for u in range(-w, w + 1)]; d.polygon([(x - 8, 142), (x + 8, 142), (x + 5, 147), (x - 5, 147)], fill=c('6e4030'))
+    y = 136; [LU.tour(d, x, y, w, h, k, PIERRE, TV, -1) for x, w, h, k in ((452, 7, 38, 17), (436, 5, 28, 12), (468, 5, 30, 13))]; d.rectangle((428, y - 15, 478, y), fill=PIERRE[1]); d.line((428, y - 15, 478, y - 15), fill=PIERRE[3]); [d.rectangle((x, y - 18, x + 2, y - 15), fill=PIERRE[2]) for x in range(428, 478, 5)]; [LU.tour(d, x, y + 2, 5, 24, 11, PIERRE, TV, -1) for x in (428, 476)]; d.rectangle((449, y - 8, 455, y), fill=c('43242a')); d.ellipse((449, y - 11, 455, y - 5), fill=c('43242a')); d.line((184, HZ - 1, W, HZ - 1), fill=c('fff0b8'), width=2); d.line((300, HZ - 3, W, HZ - 3), fill=c('f0d090')); return im
 def mer(im, t):
-    n, n2 = bruit(155, 40, 5, 4), bruit(156, 64, 8, 3); pr = (YY - HZ) / (HI - HZ); a = TAU * t / N; v = 4 - pr * 2.7 + (n - .5) * 4 + 1. * np.sin(n2 * 17 + YY / 5 - a * 2 + XX / 40) + np.clip(1.6 - np.abs(XX - 334) / (18 + 60 * pr), 0, 1.2) * .7; peint(im, crans(v, 0, 6), MER, YY >= HZ); d = ImageDraw.Draw(im); d.line((0, HZ, W, HZ), fill=MER[5]); r = random.Random(3)
-    for i in range(44): x, y, p = r.uniform(0, W), HZ + 3 + (HI - HZ) * r.random() ** 1.5, r.random(); f = (t / N * 2 + p) % 1; w = 1 + (y - HZ) / 14; (f < .4) and d.line((x - w, y, x + w, y), fill=MER[6])
-def barque(im, t):
-    b = 2.4 * s_(t, 1); g = 3 * s_(t, 1, 1.1); X, Y = 104, 196 + round(b); d = ImageDraw.Draw(im); m = Image.new('L', (W, HI)); ImageDraw.Draw(m).polygon([(X - 46, Y + 10), (X + 50, Y + 10), (X + 74, 240), (X - 66, 240)], fill=1); A = np.array(im); M = np.array(m) > 0; A[M] = (A[M] * .62).astype(np.uint8); im.paste(Image.fromarray(A)); d = ImageDraw.Draw(im)
-    for s in (-1, 1):                    # le sillage
-        for j in range(5): q = ((t / N * 2 + j / 5) % 1); d.line([(X + s * (34 + 44 * q + 3 * u), Y + 6 + 34 * q + u) for u in range(0, 9)], fill=MER[6] if q < .5 else MER[5], width=2)
-    def f(p, l):
-        # le mât et la voile, gonflée vers l'île
-        l([(4, -8), (4, -186)], BOIS[0], 5); l([(3, -8), (3, -186)], BOIS[3], 2); p([(4, -178), (56 + g * .4, -164), (92 + g, -128), (98 + g, -84), (84 + g * .5, -52), (6, -44)], VOILE[2]); p([(4, -178), (30, -171), (40, -128), (36, -80), (26, -46), (6, -44)], VOILE[1]); p([(56 + g * .4, -164), (92 + g, -128), (98 + g, -84), (84 + g * .5, -52), (66 + g * .5, -50), (80 + g, -86), (76 + g, -128)], VOILE[3]); [l([(5, y), (50, y + 5), (94 + g - abs(y + 105) * .25, y + 14)], VOILE[0]) for y in (-148, -114, -80)]
-        p([(48, -112), (66, -109), (67, -92), (50, -94)], c('c89858')); [l([(48 + j * 5, -113 + j), (49 + j * 5, -109 + j)], c('7a5430')) for j in range(4)]; l([(-2, -44), (90 + g * .5, -51)], BOIS[1], 4); l([(-2, -46), (90 + g * .5, -53)], BOIS[3], 1); l([(88 + g * .5, -50), (40, -4)], c('e0cc9c')); l([(4, -184), (-34, -6)], c('d8c494')); w = 2.4 * s_(t, 3); p([(4, -192), (28, -188 + w), (22, -184 + w), (30, -179 - w), (4, -180)], c('e0483c')); p([(4, -192), (28, -188 + w), (24, -186 + w), (4, -187)], c('ff8460'))
-        # la coque, vue de l'arrière : l'étrave au loin
-        p([(-40, -8), (-24, -26), (-6, -36), (2, -39), (10, -36), (30, -26), (46, -8), (40, 0), (-34, 0)], BOIS[0]); p([(-32, -8), (-20, -22), (-4, -31), (2, -33), (8, -31), (25, -22), (38, -8)], BOIS[1]); [l([(-30 + j * 6, -9 - j * 7), (36 - j * 6, -9 - j * 7)], BOIS[2], 3) for j in range(3)]
-        p([(-42, -9), (48, -9), (44, 12), (32, 26), (-26, 26), (-38, 12)], BOIS[2]); p([(20, -9), (48, -9), (44, 12), (32, 26), (14, 26)], BOIS[1]); p([(-42, -9), (-20, -9), (-22, 26), (-26, 26), (-38, 12)], BOIS[3]); [l([(-40 + j * 5, 1 + j * 9), (46 - j * 5, 1 + j * 9)], BOIS[0]) for j in range(3)]; l([(-42, -10), (48, -10)], BOIS[4], 3); p([(-12, 5), (6, 5), (6, 15), (-12, 15)], c('d8a460')); l([(-10, 7), (-10, 8)], NOIR); l([(4, 13), (4, 14)], NOIR)
-        p([(28, -13), (34, -14), (52, 30), (46, 32)], BOIS[2]); l([(29, -13), (48, 30)], BOIS[4])
-    piece(im, X, Y, f)
-    def joueur(p, l):                    # debout, une main au mât, le pied sur le banc : il regarde l'île
-        w = 2.6 * s_(t, 2); v = 1.8 * s_(t, 3, 1); T = [c(x) for x in ('1c3a4c', '2c6070', '4c94a0')]
-        p([(-9, 0), (-8, -24), (-1, -24), (-2, 0)], c('4a3430')); p([(1, 0), (0, -24), (8, -24), (12, -12), (9, 0)], c('35262a')); p([(-11, 2), (-10, -6), (-1, -6), (-1, 2)], c('6a4630')); p([(1, 2), (2, -6), (11, -6), (12, 2)], c('54362a'))
-        p([(7, -52), (12, -54), (24, -66), (22, -71), (6, -58)], T[1]); p([(21, -66), (25, -72), (29, -70), (26, -64)], c('d79a68')); p([(-12, -22), (-11, -46), (-7, -56), (7, -56), (11, -46), (12, -22)], T[1]); p([(-12, -22), (-11, -46), (-7, -56), (-2, -56), (-4, -40), (-4, -22)], T[2]); p([(6, -22), (6, -54), (11, -46), (12, -22)], T[0]); l([(-12, -26), (12, -26)], c('6a4028'), 3); p([(-2, -28), (2, -28), (2, -24), (-2, -24)], c('f0c050')); l([(-10, -52), (10, -30)], c('8a5a34'), 2); p([(5, -34), (15, -36), (17, -22), (7, -20)], c('a8743c')); l([(5, -31), (16, -32)], c('6a4028'))
-        p([(-11, -50), (-7, -53), (-12, -36), (-15, -26), (-19, -28), (-16, -40)], T[2]); p([(-19, -29), (-14, -27), (-15, -22), (-20, -24)], c('d79a68'))
-        p([(-7, -57), (-8, -66), (-5, -73), (5, -73), (8, -66), (7, -57)], c('6a3c24')); p([(-7, -57), (-8, -66), (-5, -73), (-1, -73), (-3, -58)], c('9c6034')); p([(-5, -72), (-9 - w * .3, -76), (-2, -76), (2, -79), (5, -75), (9, -73), (6, -70)], c('7c4a2a')); p([(-9, -52), (-8, -59), (8, -59), (9, -52), (0, -50)], c('d8483c')); p([(-8, -58), (-22, -60 + w), (-36, -54 - w), (-46, -58 + v), (-42, -50 + v), (-32, -47 - w), (-20, -52 + w), (-8, -52)], c('d8483c')); p([(-8, -58), (-22, -60 + w), (-36, -54 - w), (-46, -58 + v), (-34, -51 - w), (-20, -56 + w)], c('ff7a58'))
-    piece(im, X - 18, Y - 18, joueur)
-def image(t, titre=0., sous=1.):
-    im = ciel().copy(); mer(im, t); barque(im, t); d = ImageDraw.Draw(im)
-    for i, (x, y) in enumerate(((66, 52), (92, 40), (112, 62), (396, 54), (420, 40), (442, 66))):        # les mouettes
-        x += 16 * s_(t, 1, i); y += 4 * s_(t, 1, i + 1); e = 4 * s_(t, 3, i); d.line((x - 8, y - e, x - 3, y - 2, x, y), fill=c('ffffff'), width=2); d.line((x, y, x + 3, y - 2, x + 8, y - e), fill=c('d4e4ec'), width=2)
-    out = cadre(im)
-    if titre > 0: a = nom(); m = a.getchannel('A').point(lambda v: int(v * round(titre * 5) / 5)); out.paste(a, (334 - a.width // 2, 12), m)
-    if titre > 0 and sous > 0: a = sous_titre(); m = a.getchannel('A').point(lambda v: int(v * round(sous * 5) / 5)); out.paste(a, (334 - a.width // 2, 69), m)
+    n, n2 = bruit(155, 40, 5, 4), bruit(156, 64, 8, 3); pr = (YY - HZ) / (HI - HZ); a = TAU * t / N; v = 3.9 - pr * 2.5 + (n - .5) * 4.2 + np.sin(n2 * 17 + YY / 5 - a * 2 + XX / 40) + np.clip(2.6 - np.abs(XX - LX - 8 * np.sin(YY / 9)) / (12 + 40 * pr), 0, 2.4); peint(im, crans(v, 0, 6), MER, YY >= HZ); d = ImageDraw.Draw(im); r = random.Random(3)
+    for i in range(54): x, y, p = (r.gauss(LX, 24) if i % 2 else r.uniform(0, W)), HZ + 3 + (HI - HZ) * r.random() ** 1.3, r.random(); f = (t / N * 2 + p) % 1; w = 1 + (y - HZ) / 12; (f < .4) and d.line((x - w, y, x + w, y), fill=MER[6])
+def barque(im, t):                       # on est à bord, derrière lui : la proue, la voile, les cordages
+    b = round(2 * s_(t, 1)); g = 3 * s_(t, 1, 1.1); d = ImageDraw.Draw(im); PX, PY = 150, 174 + b
+    # la voile, tendue vers l'avant, et son mât
+    V = [c(x) for x in ('8c7068', 'bca084', 'e4cc9c', 'fff0c4', 'fffdf0')]; R = np.array(im)
+    bord_ = 62 + g + 26 * np.sin(np.clip((YY + 30) / 152, 0, 1) * math.pi) ** .7 - 18; M = (XX < bord_) & (YY < 122 + b - (XX - 30) * .06); q = XX / bord_; pli = np.sin(q * 9 + YY / 46 + .5 * s_(t, 1)); v = .9 + q * 2.6 + pli * .8 + (bruit(158, 30, 40, 3) - .5) * 1.6 - (YY % 34 < 1) * 1.; v = np.where(XX > bord_ - 2, 4, v); peint(im, crans(v, 0, 4), V, M); d = ImageDraw.Draw(im); d.rectangle((26, 0, 33, 224), fill=BOIS[1]); d.rectangle((30, 0, 32, 224), fill=BOIS[3]); d.line((33, 0, 33, 224), fill=BOIS[4]); d.line((0, 125 + b, 64 + g, 120 + b), fill=BOIS[1], width=5); d.line((0, 123 + b, 64 + g, 118 + b), fill=BOIS[4]); [d.rectangle((25, y, 34, y + 3), fill=BOIS[0]) for y in (40, 90, 128, 176)]; d.line((62 + g, 120 + b, 20, 214), fill=c('d8b878'))
+    d.line((PX + 4, PY - 4, 125, -6), fill=c('5a4038')); d.line((PX + 5, PY - 4, 126, -6), fill=c('f4d8a0'))
+    # la coque, vue de dedans : deux bordés qui se rejoignent à la proue
+    for s, X1, Y1, X2 in ((-1, -30, 214 + b, -30), (1, 268, 224 + b, 268)):
+        L = [(PX + (X1 - PX) * u, PY + (Y1 - PY) * (u ** 1.5)) for u in np.linspace(0, 1, 15)]; d.polygon(L + [(X1, 240), (PX, 240)], fill=BOIS[1])
+        for k in range(1, 6): d.line([(x + (PX - x) * .10 * k, y + 8 * k * (.35 + abs(x - PX) / 190)) for x, y in L], fill=BOIS[0]); d.line([(x + (PX - x) * .10 * k, y + 1 + 8 * k * (.35 + abs(x - PX) / 190)) for x, y in L], fill=BOIS[2 if s < 0 else 3])
+        d.line([(x, y) for x, y in L], fill=BOIS[0], width=7); d.line([(x, y - 1) for x, y in L], fill=BOIS[3], width=4); d.line([(x, y - 3) for x, y in L], fill=BOIS[5])
+        for u in (.3, .58, .82): x, y = PX + (X1 - PX) * u, PY + (Y1 - PY) * u ** 1.5; d.line((x, y, x + (PX - x) * .2, y + 46), fill=BOIS[0], width=5); d.line((x, y, x + (PX - x) * .2, y + 46), fill=BOIS[2], width=3)
+    d.polygon([(PX - 5, PY + 6), (PX - 4, PY - 14), (PX + 1, PY - 20), (PX + 6, PY - 14), (PX + 6, PY + 6)], fill=BOIS[2]); d.line([(PX - 4, PY - 14), (PX + 1, PY - 20), (PX + 6, PY - 14)], fill=BOIS[5]); d.line((PX + 5, PY - 12, PX + 5, PY + 6), fill=BOIS[4])
+    d.polygon([(58, 206 + b), (190, 206 + b), (206, 216 + b), (44, 216 + b)], fill=BOIS[3]); d.line((58, 206 + b, 190, 206 + b), fill=BOIS[5]); d.rectangle((44, 216 + b, 206, 222 + b), fill=BOIS[0]); d.line((90, 211 + b, 170, 211 + b), fill=BOIS[2]); heros(im, t, 108, 209 + b)
+def heros(im, t, x, y):                  # de dos, le pied sur la proue, la main au cordage, l'écharpe au vent
+    w, v = 2.4 * s_(t, 2), 2 * s_(t, 3, 1); a = TAU * t / N; MT = [c(z) for z in ('12283c', '1c4456', '2e6c78', '58a09c')]; PT = [c(z) for z in ('241a28', '3c2c38', '5c4648')]; CU = [c(z) for z in ('341c1c', '5c3424', '8c5834', 'c08c50')]; RG = [c(z) for z in ('6c1428', 'a82434', 'e04c40', 'ff946c')]; CH = [c(z) for z in ('28141c', '4a2424', '7c4028', 'b86c38')]; PE = [c(z) for z in ('8c4c38', 'c88058', 'f0b484')]
+    def f(a_):
+        d = ImageDraw.Draw(a_); K = 1.14; p = lambda z, h: d.polygon([(x + u * K, y + e * K) for u, e in z], fill=h); l = lambda z, h, q=1: d.line([(x + u * K, y + e * K) for u, e in z], fill=h, width=q)
+        # le coffre où il pose le pied ; les jambes
+        p([(5, 0), (5, -12), (30, -12), (30, 0)], BOIS[2]); p([(5, -12), (8, -15), (30, -15), (30, -12)], BOIS[4]); l([(5, -6), (30, -6)], BOIS[1]); l([(17, -12), (17, 0)], c('c89040'), 2)
+        p([(-15, -50), (-1, -50), (-3, -34), (-4, -20), (-14, -20), (-16, -36)], PT[1]); p([(-15, -50), (-9, -50), (-10, -20), (-14, -20), (-16, -36)], PT[0]); p([(1, -50), (14, -50), (22, -38), (23, -31), (11, -29), (4, -38)], PT[1]); p([(8, -50), (14, -50), (22, -38), (23, -33), (15, -38)], PT[2])
+        p([(-15, -23), (-3, -23), (-4, -8), (-2, 0), (-18, 0), (-16, -8)], CU[1]); p([(-7, -23), (-3, -23), (-4, -8), (-2, 0), (-7, 0), (-8, -10)], CU[2]); l([(-15, -23), (-3, -23)], CU[3], 2); l([(-15, -10), (-4, -10)], CU[0]); p([(11, -36), (23, -36), (22, -22), (26, -15), (10, -15), (11, -22)], CU[1]); p([(18, -36), (23, -36), (22, -22), (26, -15), (18, -15)], CU[2]); l([(11, -36), (23, -36)], CU[3], 2)
+        # le manteau, que le vent soulève
+        p([(-17, -84), (-12, -89), (12, -89), (17, -83), (15, -68), (14, -58), (20 + w * .5, -46), (30 + w, -36 - v), (20 + w, -33), (10, -38), (2, -35), (-8, -38), (-20, -34), (-16, -56), (-17, -68)], MT[1]); p([(-17, -84), (-12, -89), (-6, -89), (-9, -66), (-11, -37), (-20, -34), (-16, -56), (-17, -68)], MT[0]); p([(5, -89), (12, -89), (17, -83), (15, -68), (14, -58), (20 + w * .5, -46), (30 + w, -36 - v), (18, -42), (9, -56), (8, -72)], MT[2]); [l(z, MT[0]) for z in ([(-3, -58), (-5, -38)], [(4, -58), (6, -38)], [(1, -86), (0, -64)])]
+        l([(-16, -60), (14, -60)], CU[0], 5); l([(-16, -61), (14, -61)], CU[2], 2); l([(-15, -84), (12, -62)], CU[1], 4); l([(-14, -85), (13, -63)], CU[3]); p([(6, -66), (20, -64), (20, -48), (8, -48)], CU[1]); p([(6, -66), (20, -64), (19, -57), (7, -58)], CU[2]); l([(7, -58), (19, -57)], CU[0]); p([(12, -59), (15, -59), (15, -55), (12, -55)], c('f4c458'))
+        # le bras gauche, le poing sur la hanche ; le droit, levé, tient le cordage
+        p([(-12, -88), (-19, -84), (-30, -70), (-31, -64), (-19, -56), (-15, -61), (-22, -67), (-14, -74)], MT[1]); p([(-12, -88), (-19, -84), (-30, -70), (-31, -64), (-27, -66), (-17, -80)], MT[0]); p([(-20, -62), (-14, -63), (-13, -57), (-19, -55)], PE[1]); l([(-23, -66), (-19, -58)], CU[3], 2)
+        p([(8, -88), (14, -89), (22, -100), (24, -112), (31, -111), (31, -98), (22, -82), (13, -74)], MT[2]); p([(8, -88), (14, -89), (22, -100), (24, -112), (27, -112), (25, -98), (15, -84)], MT[1]); l([(23, -111), (32, -110)], CU[3], 3); p([(23, -113), (22, -119), (26, -122), (32, -119), (32, -112)], PE[1]); p([(28, -121), (32, -119), (32, -112), (29, -112)], PE[2]); l([(23, -117), (29, -116)], PE[0])
+        # la tête, tournée vers l'île : la nuque, l'oreille, la joue, les cheveux au vent
+        p([(-5, -88), (-6, -97), (6, -97), (6, -88)], PE[0]); p([(4, -92), (9, -94), (12, -99), (11, -106), (4, -106)], PE[1]); p([(9, -95), (12, -99), (11, -105), (9, -105)], PE[2]); p([(-9, -94), (-11, -102), (-9, -110), (-3, -115), (5, -116), (10, -113), (18 + w, -115), (13, -109), (21 + w, -107), (12, -105), (8, -104), (7, -99), (4, -97), (3, -92), (-4, -91)], CH[1]); p([(-9, -94), (-11, -102), (-9, -110), (-4, -114), (-5, -104), (-4, -91)], CH[0]); p([(0, -115), (5, -116), (10, -113), (18 + w, -115), (13, -110), (4, -111)], CH[2]); [l(z, h) for z, h in (([(-2, -112), (2, -104), (1, -94)], CH[2]), ([(3, -113), (9, -108)], CH[3]), ([(-7, -108), (-6, -96)], CH[1]))]; p([(5, -104), (8, -103), (7, -98), (5, -99)], PE[1])
+        # l'écharpe : elle claque vers l'île
+        for dy, n_, h0, h1, amp in ((3, 7, RG[0], RG[1], 1.), (0, 9, RG[1], RG[2], .8)):
+            H = [(6 + 6.4 * j, -92 + dy * j * .5 - j * 1.1 + amp * j * .55 * math.sin(j * .85 - a * 2 + dy)) for j in range(n_)]; B_ = [(u - .5, e + 5 + j * .55) for j, (u, e) in enumerate(H)]; p(H + B_[::-1], h0); [p([H[j], H[j + 1], B_[j + 1], B_[j]], h1) for j in range(n_ - 1) if math.cos(j * .85 - a * 2 + dy) > -.25]; dy or l(H, RG[3])
+        p([(-11, -87), (-10, -95), (-4, -97), (6, -96), (11, -93), (11, -87), (0, -83)], RG[1]); p([(0, -96), (6, -96), (11, -93), (11, -87), (4, -86)], RG[2]); l([(-10, -91), (0, -89), (10, -91)], RG[0])
+    LU.contrejour(im, f, 400, 1., c('fff4c4'))
+    a_ = Image.new('RGBA', (W, HI)); f(a_); m = np.array(a_)[..., 3] > 0; A = np.array(im); e = ~m & (np.roll(m, -1, 1) | np.roll(m, 1, 1) | np.roll(m, -1, 0) | np.roll(m, 1, 0)) & (XX < x + 4); A[e] = (A[e] * .45).astype(np.uint8); im.paste(Image.fromarray(A))
+def image(t, titre=0., sous=1., f=None):
+    im = fond().copy(); LU.rayons(im, LX, LY, c('fffbe0'), .2, 9, 1. + .3 * s_(t, 1), 260); mer(im, t); d = ImageDraw.Draw(im)
+    for i, (x, y) in enumerate(((172, 70), (190, 56), (206, 76), (420, 92), (440, 82), (404, 104))):        # les mouettes
+        x += 14 * s_(t, 1, i); y += 4 * s_(t, 1, i + 1); e = 3 * s_(t, 3, i); d.line((x - 7, y - e, x - 3, y - 2, x, y), fill=c('ffffff'), width=2); d.line((x, y, x + 3, y - 2, x + 7, y - e), fill=c('a8c8dc'), width=2)
+    barque(im, t); out = cadre(im); f = t if f is None else f
+    if titre > 0: k = ((f - 150) % 96) / 30; a = TI.nom(round(k, 3) if 0 <= k <= 1 and f >= 110 else -1); m = a.getchannel('A').point(lambda v: int(v * round(titre * 5) / 5)); out.paste(a, (320 - a.width // 2, -5), m)
+    if titre > 0 and sous > 0: a = TI.sous_titre(round(sous, 2)); out.paste(a, (326 - a.width // 2, 64), a)
     return out
-@functools.lru_cache(None)
-def sous_titre():
-    sys.path.insert(0, os.path.join(P.ICI, '..', 'scripts', 'dessin')); import lettres
-    L = "Rien n'est écrit"; k = 2; w = lettres.largeur(L); a = Image.new('RGBA', (w + 4, 18)); lettres.ecrit(a, 2, 3, L, (255, 255, 255, 255)); m = np.array(a.resize((a.width * k, a.height * k), 0))[..., 3] > 0; e = np.zeros_like(m)
-    for x in range(-2, 3):
-        for y in range(-2, 4): e |= np.roll(m, (y, x), (0, 1))
-    R = np.zeros((*m.shape, 4), np.uint8); R[e] = (*NOIR, 255); R[m] = (*c('fffbe2'), 255); return Image.fromarray(R)
-@functools.lru_cache(None)
-def nom():                               # le nom du jeu et de l'île (décidé, 1/1/2027)
-    sys.path.insert(0, os.path.join(P.ICI, '..', 'scripts', 'dessin')); import lettres
-    L = 'Belle-Plume'; k = 5; w = lettres.largeur(L); a = Image.new('RGBA', (w + 4, 18)); lettres.ecrit(a, 2, 3, L, (255, 255, 255, 255)); m = np.array(a.resize((a.width * k, a.height * k), 0))[..., 3] > 0; R = np.zeros((*m.shape, 4), np.uint8); e = np.zeros_like(m)
-    for x in range(-3, 4):
-        for y in range(-3, 6): e |= np.roll(m, (y, x), (0, 1))
-    R[e] = (*NOIR, 255); s = np.roll(m, 3, 0); R[s] = (*c('9c5418'), 255); ys = np.nonzero(m.any(1))[0]; q = (np.arange(m.shape[0]) - ys[0]) / (ys[-1] - ys[0]); T = np.array([c('fffbe2'), c('ffe07a'), c('f3b838'), c('e09a2c')])[np.clip((q * 4).astype(int), 0, 3)]; R[m] = np.concatenate([np.repeat(T[:, None], m.shape[1], 1), np.full((*m.shape, 1), 255)], 2)[m]; return Image.fromarray(R)
-TEXTE = ("",); T = 200
-def une(f): return P.lu(image(f % N, min(1, max(0, (f - 96) / 14)), min(1, max(0, (f - 124) / 12))), f, T, TEXTE, 0)
+TEXTE = ("",); T = 350
+def une(f): return P.lu(image(f % N, min(1, max(0, (f - 80) / 14)), min(1, max(0, (f - 112) / 30)), f), f, T, TEXTE, 0)
 if __name__ == '__main__': P.filme('planche15', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche15', lambda t: image(t, 1.), TEXTE)

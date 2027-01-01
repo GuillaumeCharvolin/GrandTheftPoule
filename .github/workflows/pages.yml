@@ -1,15 +1,15 @@
-# Met le jeu en ligne sur GitHub Pages, en deux versions :
-#   - la version stable (branche main)      → https://guillaumecharvolin.github.io/GrandTheftPoule/
-#   - le MVP terminé (v0.2)                 → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.2/
-#   - la V1 en construction (v0.3)          → https://guillaumecharvolin.github.io/GrandTheftPoule/v0.3/
-# Un push sur main ou v0.2, ou un lancement à la main, reconstruit tout. Les tests ne tournent plus ici (décidé, déc. 2026 :
-# 25 minutes par mise en ligne) : on les lance avant de pousser. GitHub ne met en ligne que depuis main et v0.2 : après un push
-# sur v0.3, lancer « gh workflow run pages.yml --ref v0.2 ». Ce fichier doit être le même sur v0.2 et v0.3.
+# Met toutes les versions du jeu en ligne sur GitHub Pages :
+#   - la dernière version terminée (branche main) → https://guillaumecharvolin.github.io/GrandTheftPoule/
+#   - la v0.1, le MVP                             → …/v0.1/ (un commit gardé dans l'historique de la branche MVP)
+#   - la v0.2, le MVP terminé (branche MVP)       → …/v0.2/
+#   - la v0.3, l'île (branche v0.3)               → …/v0.3/
+# Un push sur main, ou un lancement à la main depuis main, reconstruit tout. Les tests ne tournent pas ici (décidé, déc. 2026) :
+# on les lance avant de pousser. Quand une version est terminée, elle devient main, et sa branche s'ajoute ici.
 name: Mettre le jeu en ligne
 
 on:
   push:
-    branches: [main, v0.2]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -28,33 +28,35 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          path: stable
+          path: main
       - uses: actions/checkout@v4
         with:
-          ref: v0.2
-          path: next
+          ref: c4c062367149ee9827d373acd4fc28d9ac7c8dde
+          path: v0.1
+      - uses: actions/checkout@v4
+        with:
+          ref: MVP
+          path: v0.2
       - uses: actions/checkout@v4
         with:
           ref: v0.3
-          path: v03
+          path: v0.3
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Version stable (main)
-        working-directory: stable
-        run: npm ci && npm run build
-      - name: Version en développement (v0.2)
-        working-directory: next
-        run: npm ci && npm run build
-      - name: La V1 en construction (v0.3)
-        working-directory: v03
-        run: npm ci && npm run build
+      - name: Construire chaque version
+        run: |
+          for v in main v0.1 v0.2 v0.3; do
+            (cd "$v" && npm ci && npm run build)
+          done
       - name: Assembler le site
         run: |
-          mkdir -p site/v0.2 site/v0.3
-          cp -r stable/dist/* site/
-          cp -r next/dist/* site/v0.2/
-          cp -r v03/dist/* site/v0.3/
+          mkdir -p site
+          cp -r main/dist/* site/
+          for v in v0.1 v0.2 v0.3; do
+            mkdir -p "site/$v"
+            cp -r "$v"/dist/* "site/$v/"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

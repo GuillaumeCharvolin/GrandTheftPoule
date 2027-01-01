@@ -1048,3 +1048,6 @@
   - **B, le parvis royal (conseillé par Claude)** : le galion amarré par l'arrière, sa façade de poupe nous regarde ; devant, un parvis de pierre, la maison de la poule à gauche, l'armurerie à droite, un seul accès par un long ponton. Faiblesse : il doit tourner vers l'ouest pour sortir.
   - **C, la ville flottante** : tout en bois, le palais fait de deux galions, la poule sur son propre navire (son pont est un jardin).
   - Les autres bateaux tiennent seulement la place : la taverne en coque retournée, l'herboristerie en bateau-jardin et le ponton-prison viendront après, à confirmer avec lui. La forge du quai n'est placée nulle part (question ouverte).
+## Chantier : la ville des montagnes (1/1/2027)
+- **R (utilisateur)** : « je veux un graphiste pour terminer le chantier de la Montagne » : c'est le « go » pour le cachot, qui attendait.
+- **Le cachot, trois directions esquissées, à choisir** (`scripts/dessin/cachot_montagnes.py`, `art/kit/esquisse-cachot-montagnes-{a,b,c}.png`) : **a** la paroi, des rangs de huit cellules taillées dans la montagne et une tour au milieu (un rang par palier) ; **b** l'aiguille, un piton seul dans l'eau, un anneau de cellules par palier, une seule passerelle ; **c** les cages pendues sous un pont fortifié, un rang par palier. Aucune nouvelle mécanique. Claude conseille a. L'emplacement n'est pas décidé.

@@ -308,7 +308,7 @@
 | 2 | l'établi de pierre | validé | `meubles.rends(meubles.etabli(-26, 0, 1, 2), (170, 130, 85, 105))` |
 | 3 | l'établi de fer | validé | `meubles.rends(meubles.etabli(26, 0, -1, 3), (170, 130, 85, 105))` |
 | 4 | la forge | validé | `meubles.rends(meubles.forge(0, 2), (170, 130, 85, 105))` |
-| 5 | l'enclume | validé | `meubles.rends(meubles.enclume(0, 0), (170, 130, 85, 105))` |
+| 5 | l'enclume | lui va, en veut plus | `meubles.rends(meubles.enclume(0, 0), (170, 130, 85, 105))` |
 | 6 | la meule | validé | `meubles.rends(meubles.meule(0, 0), (170, 130, 85, 105))` |
 | 7 | le bac de trempe | validé | `meubles.rends(meubles.bac(0, 0), (170, 130, 85, 105))` |
 | 8 | le chevalet | validé | `meubles.rends(meubles.chevalet(0, 0), (170, 130, 85, 105))` |

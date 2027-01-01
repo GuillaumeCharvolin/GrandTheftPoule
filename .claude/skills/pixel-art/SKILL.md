@@ -7,6 +7,21 @@ description: Dessiner, corriger ou assembler le pixel art de Grand Theft Poule (
 
 Tout se dessine par du code (`scripts/dessin/`, chaque script a son mode d'emploi en tête), jamais à la main dans une image. L'utilisateur regarde et critique ; Claude dessine. Son but : « mieux vaut un graphisme sur lequel je n'aurai rien à redire que quatre ».
 
+## Les fautes qu'il corrige sans arrêt (1/1/2027) : à relire avant chaque dessin ET avant de montrer
+> Son constat sur les cinq graphistes : de la 3D qui rend les objets bizarres, trop de traits noirs, une eau sans texture, et presque rien de repris de ce qui est validé. Les règles existaient, noyées dans `critiques.md`. **Cette liste passe avant tout le reste.**
+
+1. **Reprendre avant de dessiner.** Avant la première ligne de code, écrire la **liste de reprise** : chaque chose de la scène (puits, poutre, enclume, tombe, mur, eau, drapeau…) et la pièce validée d'où elle vient. Regarder les planches `art/reserve/*.png` **avec les yeux**, pas seulement la liste ; puis `grep` dans `scripts/dessin/`, et les lieux déjà validés (place forte, ville des montagnes, marchés). Une chose existe : on la prend (`reserve.prends`), entière ou un morceau. Elle n'existe pas : on part de la plus proche, et on dit ce qu'on y a pris. Une pièce « vu, pas validé » ne compte pas.
+   *La preuve : au village abandonné, le puits a été refait à neuf, avec une eau plate, et critiqué, alors que cinq puits validés sont dans la réserve (`dehors.puits`). Validé ne veut pas dire intouchable : s'il critique une pièce reprise (l'enclume, « manque de détail »), on l'améliore dans la réserve, pour tous.*
+2. **Pas d'objet neuf fabriqué en 3D.** `volumes.py`, `sculpture.py`, `masse.py` servent à **poser les pièces validées** qui en viennent déjà (meubles, puits, pontons…), pas à inventer un objet : le résultat est un bloc lisse, une poutre en tube, une boîte. Un objet neuf se dessine à plat, de face, à la taille du jeu, à partir des morceaux d'une pièce validée. Si la 3D est inévitable (un bâtiment), ses faces reçoivent les matières validées (briques, tuiles, planches), jamais un ton uni.
+3. **Un seul trait noir.** Un pixel, fermé, et un seul là où deux choses se touchent. Deux murs collés : pas de fente, le même mur va jusqu'au trait. Pas de trait à l'intérieur d'une matière (les joints sont sombres, pas noirs). Mais une petite chose a aussi son contour (les épées du village n'en avaient pas).
+4. **L'eau a toujours sa matière**, même au fond d'un puits : `sols.matiere('eau')` (rivière, mer, puits), `fontaines.nappe` ou `meubles.liquide` (bassins). L'ombre du bord au fond et à gauche, deux ou trois reflets courts. Jamais un aplat bleu, jamais une eau inventée.
+5. **Le sol et la hauteur.** Aucun arbre, buisson ou objet sur un changement de hauteur. L'ombre d'un bord tombe sur le sol **d'en dessous**, décalée de la hauteur, pas comme si tout était au même niveau.
+6. **Chaque brique se lit.** Deux pierres voisines n'ont pas le même ton, sinon elles fondent en un tas.
+7. **Rien qui trompe le joueur.** Une tombe, un trésor, une pièce qui sert dans le jeu ne devient pas du décor.
+
+**Avant de montrer, même une esquisse** : chaque pièce neuve, seule sur fond transparent, passe `controle.py` avec 0 défaut ; `doubles.py` sur la vue ; puis la poser **à côté de la pièce validée la plus proche, agrandie ×4**, et la refaire si elle est moins belle. La revue donne la liste de reprise en une ligne par dessin : « repris : … ; neuf : … ».
+**Une critique faite à un graphiste vaut pour tous** : l'écrire ici si elle revient, sinon dans `critiques.md`, et la pousser tout de suite.
+
 ## Ce qu'on lit, quand
 | Fiche | Quand |
 |---|---|

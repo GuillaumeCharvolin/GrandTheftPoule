@@ -111,10 +111,10 @@ def ane(im, t):
     l([(-41, 11), (-26, 7), (-18, 2), (-8, 5), (10, 6), (22, 3)], SOIR[6]); l([(28, 3), (43, -1), (57, -6), (67, -5)], SOIR[7]); l([(29, -5), (33, -15), (37, -24), (43, -23), (52, -20), (58, -22)], BORD); l([(41, -37), (43, -24)], F); l([(49, -32), (49, -21)], F); l([(48, -24), (36, -25), (24, -26)], F); l([(17, -39), (19, -43), (21, -44), (19, -46)], BORD); l([(-9, -13), (6, -13)], c('6d5a52'))
 
 def coupe(d, x, y, k, t):
-    S = [c(v) for v in ('0c0b1c', '4a4163', '80779a', 'bcb2c4', 'f3ece2')]; q = lambda *p: [(x + a * k, y + b * k) for a, b in p]
+    S = [c(v) for v in ('0c0b1c', '8a4c1a', 'c8822a', 'f3b838', 'ffeeb0')]; q = lambda *p: [(x + a * k, y + b * k) for a, b in p]
     d.polygon(q((-26, -64), (26, -64), (26, -52), (21, -38), (12, -29), (5, -26), (4, -12), (8, -7), (18, -3), (18, 5), (-18, 5), (-18, -3), (-8, -7), (-4, -12), (-5, -26), (-12, -29), (-21, -38), (-26, -52)), fill=S[0])
     d.polygon(q((-23, -54), (23, -54), (19, -40), (11, -32), (0, -29), (-11, -32), (-19, -40)), fill=S[1]); d.polygon(q((-23, -54), (6, -54), (2, -40), (-4, -31), (-11, -32), (-19, -40)), fill=S[2]); d.polygon(q((-21, -53), (-12, -53), (-10, -40), (-6, -33), (-11, -33), (-17, -40)), fill=S[3]); d.line(q((-19, -52), (-16, -42), (-12, -36)), fill=S[4], width=2)
-    for a in range(-15, 18, 6): d.polygon(q((a, -51), (a + 2, -47), (a, -43), (a - 2, -47)), fill=OR[2])
+    for a in range(-15, 18, 6): d.polygon(q((a, -51), (a + 2, -47), (a, -43), (a - 2, -47)), fill=c('2f9a90'))
     X0, X1, Y0 = round(x - 24 * k), round(x + 24 * k), round(y - 62 * k); d.rectangle((X0, Y0, X1, Y0 + 4), fill=OR[2]); d.line((X0, Y0, X1, Y0), fill=OR[4]); d.line((X0, Y0 + 1, X1, Y0 + 1), fill=OR[3]); d.line((X0, Y0 + 4, X1, Y0 + 4), fill=OR[1])
     d.rectangle(q((-2, -28), (2, -8)), fill=S[2]); d.polygon(q((-6, -20), (-3, -24), (3, -24), (6, -20), (3, -16), (-3, -16)), fill=OR[2]); d.line(q((-5, -20), (-3, -23), (2, -23)), fill=OR[4])
     d.polygon(q((-7, -6), (7, -6), (15, -1), (-15, -1)), fill=S[2]); d.line(q((-7, -6), (-14, -2)), fill=S[4]); d.rectangle(q((-16, -1), (16, 3)), fill=OR[2]); d.line(q((-16, -1), (10, -1)), fill=OR[3])
@@ -152,7 +152,7 @@ def image(t):
     for a in ((4, 124, .66, 0), (58, 124, .7, 1)): arrive(im, t, *a)
     cabre(im, t, 128, 122, .82, 2); arrivee(im, t); ane(im, t)
     out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("La deuxième, la coupe de la grande course, que leur ancêtre,", "faute de cheval, avait remportée sur l'âne de la famille.")
+TEXTE = ("La deuxième donna la coupe d'or d'une grande course. Une ancêtre paysanne", "l'avait remportée face à des chevaux, sur l'âne de la famille.")
 def film():
     T = 150
     for f in range(T): yield P.fondu(P.ecrire(image(f % N), int((f - 14) * 2.8), TEXTE), min(1, f / 14, (T - 1 - f) / 14))

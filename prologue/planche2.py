@@ -7,6 +7,7 @@ import planche4 as P, planche8 as P8, planche9 as P9
 from planche4 import W, HI, N, TAU, c, XX, YY, bruit, plages, peint
 from planche7 import s_
 from planche8 import piece
+import emblemes
 cadre = lambda im: (lambda o: (o.paste(im, (0, 0)), o)[1])(Image.new("RGB", (W, P.H), c("05060e")))
 crans = lambda v, a, b: plages(np.clip(np.round(v), a, b).astype(int), 1)
 import planche1 as P1
@@ -19,7 +20,7 @@ def decor():
     for q in ((20, 172, 30, 40, P1.O), (92, 170, 26, 32, P1.V_), (146, 170, 18, 24, P1.O), (252, 172, 20, 28, P1.O)): P1.maison(d, *q)
     # la halle des trois familles, à droite
     peint(im, crans(2.8 + (bruit(22, 22, 7, 3) - .5) * 3.4 - (YY < 30) + np.where((YY % 13 < 1) | ((XX + (YY // 13 % 2) * 11) % 23 < 1), -1.3, 0), 0, 4), MUR, (XX >= 292) & (YY < 187)); d = ImageDraw.Draw(im); d.line((291, 0, 291, 187), fill=NOIR); d.polygon([(330, 186), (330, 82), (346, 52), (376, 38), (406, 52), (422, 82), (422, 186)], fill=c('2a2030'), outline=NOIR); d.line([(328, 186), (328, 82), (344, 50), (376, 35), (408, 50), (424, 82), (424, 186)], fill=MUR[4], width=2)
-    for x, q in ((310, 'ours'), (440, 'belette'), (466, 'renard')): F = P9.FAM[q]; d.polygon([(x - 9, 34), (x + 9, 34), (x + 9, 108), (x, 118), (x - 9, 108)], fill=F[1], outline=NOIR); d.rectangle((x - 8, 35, x - 3, 108), fill=F[2]); d.line((x - 12, 33, x + 12, 33), fill=c('f4c850'), width=2)
+    for x, q in ((310, 'ours'), (440, 'belette'), (466, 'renard')): F = P9.FAM[q]; d.polygon([(x - 9, 34), (x + 9, 34), (x + 9, 108), (x, 118), (x - 9, 108)], fill=F[1], outline=NOIR); d.rectangle((x - 8, 35, x - 3, 108), fill=F[2]); d.line((x - 12, 33, x + 12, 33), fill=c('f4c850'), width=2); emblemes.pose(im, x, 54, q)
     n = bruit(23, 34, 5, 4); v = 3 + (n - .5) * 3; L = 168 + (YY * 0); pr = (YY - 160) / 9; v = np.where(((YY - 168) ** 1.0 % 11 < 1) | (((XX - 240) / np.maximum(pr, .5) + (YY - 168) // 11 % 2 * 6) % 12 < .8), v - 1.2, v); peint(im, crans(v, 0, 4), PAVE, (YY >= L) & (XX < 292) | (YY >= 206))
     for i, (x, y) in enumerate(((284, 186), (272, 195), (260, 204))): d.rectangle((x, y, W, y + 9), fill=MUR[2 - i % 2]); d.line((x, y, W, y), fill=MUR[4]); d.line((x, y + 9, W, y + 9), fill=NOIR); d.line((x, y, x, y + 9), fill=NOIR)
     return im
@@ -45,6 +46,6 @@ def image(t, u=1.):
     # l'ombre de la voile, qui avance
     m = Image.new('L', (W, HI)); d = ImageDraw.Draw(m); X = 262 + (1 - u) * 420 + 3 * s_(t, 1); d.polygon([(X - 118, -4), (X + 128, -4), (X + 176, 150), (X + 190, 224), (X + 90, 212), (X, 220), (X - 90, 212), (X - 186, 224), (X - 166, 150)], fill=1); roue(ImageDraw.Draw(m), X, 128, 104); M = np.array(m); A = np.array(im).astype(float)
     A[M == 1] = A[M == 1] * np.array((.64, .62, .76)); A[M == 2] = A[M == 2] * np.array((.32, .30, .46)); im = Image.fromarray(A.astype(np.uint8)); messager(im, t); return cadre(im)
-TEXTE = ("Le bruit de leur fortune franchit la mer,", "et l'Empire exigea un tribut."); T = 140
+TEXTE = ("Le bruit de leur fortune franchit la mer,", "et l'Empire, dont l'emblème était un paon, exigea d'eux un tribut."); T = 140
 def une(f): u = min(1, max(0, (f - 22) / 40)); return P.lu(image(f % N, u * u * (3 - 2 * u)), f, T, TEXTE)
 if __name__ == '__main__': P.filme('planche2', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche2', image, TEXTE)

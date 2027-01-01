@@ -7,6 +7,7 @@ import planche4 as P, planche8 as P8, planche9 as P9
 from planche4 import W, HI, N, TAU, c, XX, YY, bruit, plages, peint
 from planche7 import s_
 from planche8 import piece
+import emblemes
 cadre = lambda im: (lambda o: (o.paste(im, (0, 0)), o)[1])(Image.new("RGB", (W, P.H), c("05060e")))
 crans = lambda v, a, b: plages(np.clip(np.round(v), a, b).astype(int), 1)
 PIERRE = [c(x) for x in ('0c0a18', '17142a', '25213c', '3a3248', '5e4a4c', '96704e', 'd8a85a', 'ffe49a')]; o = [c(x) for x in ('5e2c14', '9c5418', 'd48a24', 'f3b838', 'ffe07a', 'fffbe2')]; NOIR = c('080712'); BOIS = [c(x) for x in ('1a101c', '3a2228', '64402e', '9a6a3c')]
@@ -23,7 +24,7 @@ def decor(t):
         d.rectangle((x - 34, 114, x + 34, 121), fill=PIERRE[5], outline=NOIR); d.line((x - 33, 115, x + 33, 115), fill=PIERRE[7])
     v = 2 + (sol - .5) * 3 + np.max([np.clip(2.6 - np.abs(XX - x - (XX - 240) * 0) / (16 + (YY - 150) * .35), 0, 2) for x in NX], 0) * 1.3 - (YY - 160) / 40; v = np.where((YY.astype(int) % 15 == 10) | (np.abs((XX - 240) / np.maximum(1 + (YY - 150) / 50, .5) % 40) < 1), v - 1, v); peint(im, crans(v, 0, 7), PIERRE, YY >= 160); d = ImageDraw.Draw(im); d.line((0, 160, W, 160), fill=NOIR); return im
 def tresors(im, t):
-    def epee(p, l): p([(-4, 10), (-5, -34), (0, -46), (5, -34), (4, 10)], c('c4d0d8')); p([(-4, 10), (-5, -34), (0, -46), (0, 10)], c('fbffff')); l([(0, -36), (0, 8)], c('8494a8')); p([(-16, 9), (-13, 15), (13, 15), (16, 9), (6, 11), (-6, 11)], o[3]); l([(-15, 10), (-6, 11), (6, 11)], o[5]); p([(-2, 15), (2, 15), (2, 29), (-2, 29)], c('6a3a2c')); p([(-4, 28), (4, 28), (5, 33), (0, 37), (-5, 33)], o[3]); p([(-2, 31), (2, 31), (0, 34)], c('c4303a'))
+    def epee(p, l): p([(-4, 10), (-5, -34), (0, -46), (5, -34), (4, 10)], o[2]); p([(-4, 10), (-5, -34), (0, -46), (0, 10)], o[4]); l([(0, -36), (0, 8)], o[1]); p([(-16, 9), (-13, 15), (13, 15), (16, 9), (6, 11), (-6, 11)], o[3]); l([(-15, 10), (-6, 11), (6, 11)], o[5]); p([(-2, 15), (2, 15), (2, 29), (-2, 29)], c('6a3a2c')); p([(-4, 28), (4, 28), (5, 33), (0, 37), (-5, 33)], o[3]); p([(-2, 31), (2, 31), (0, 34)], c('c4303a'))
     def coupe(p, l):
         for g in (-1, 1): l([(g * 17, -14), (g * 27, -12), (g * 25, 0), (g * 12, 7)], o[2], 3)
         p([(-20, -20), (20, -20), (17, 0), (8, 11), (-8, 11), (-17, 0)], o[2]); p([(-20, -20), (4, -20), (3, 0), (0, 11), (-8, 11), (-17, 0)], o[3]); p([(-16, -17), (-8, -17), (-8, 4), (-13, -1)], o[4]); p([(-21, -24), (21, -24), (21, -19), (-21, -19)], o[4]); p([(-3, 11), (3, 11), (4, 24), (-4, 24)], o[2]); p([(-13, 29), (-9, 24), (9, 24), (13, 29), (13, 33), (-13, 33)], o[3]); l([(-19, -23), (19, -23)], o[5]); p([(-4, -10), (0, -14), (4, -10), (0, -5)], c('2f9a90'))
@@ -41,7 +42,7 @@ def noble(im, t, x, y, qui):             # de dos, la tête levée
         if qui == 'ours': p(k((-15, -40), (-14, -58), (-7, -64), (7, -64), (14, -58), (15, -40), (8, -46), (0, -38), (-8, -46)), c('4e3024')); l(k((-14, -57), (-7, -63), (7, -63), (14, -57)), c('d8944c')); p(k((-7, -62), (-8, -74), (-4, -79), (4, -79), (8, -74), (7, -62)), c('583527')); l(k((-8, -73), (8, -73)), c('f2b23c'), 2); l(k((-4, -79), (4, -79)), c('d8944c'))
         if qui == 'renard': p(k((-14, -50), (-10, -62), (10, -62), (14, -50), (0, -46)), c('9c4a22')); p(k((-7, -60), (-8, -74), (-4, -79), (4, -79), (8, -74), (7, -60), (3, -44), (-3, -44)), c('b55c2a')); l(k((-8, -74), (8, -74)), c('f2b23c'), 2); l(k((-4, -79), (4, -79)), c('ffb060'))
         if qui == 'belette': p(k((-13, -54), (-7, -63), (7, -63), (13, -54), (0, -50)), c('d8ccb8')); p(k((-6, -61), (-6, -70), (6, -70), (6, -61)), c('3e2822')); p(k((-15, -68), (-8, -71), (-8, -80), (8, -80), (8, -71), (15, -68), (0, -66)), T[1]); l(k((-8, -80), (8, -80)), c('d8a0e0')); p(k((6, -76), (15, -90), (24, -89), (14, -78)), c('f0ecdc'))
-    d = ImageDraw.Draw(im); d.polygon([(x - 18, y), (x + 18, y), (x + 26, y + 16), (x - 26, y + 16)], fill=NOIR); piece(im, x, y, f)
+    d = ImageDraw.Draw(im); d.polygon([(x - 18, y), (x + 18, y), (x + 26, y + 16), (x - 26, y + 16)], fill=NOIR); piece(im, x, y, f); emblemes.pose(im, x, y - 20, qui)          # brodé dans le dos
 def coffres(im, t):
     def coffre(x, y, k, g, plein=0):       # renversé, le couvercle ouvert
         def f(p, l): q = lambda *z: [(a * g * k, b * k) for a, b in z]; p(q((-20, 0), (-24, -20), (4, -26), (8, -4)), BOIS[1]); p(q((4, -26), (24, -20), (26, 0), (8, -4)), NOIR); p(q((4, -26), (24, -20), (22, -17), (6, -22)), BOIS[3]); p(q((8, -4), (26, 0), (40, 4), (20, 6)), BOIS[2]); [l(q((a, -21 - a * -.05 - 1), (a + 4, -2)), o[2], 2) for a in (-16, -5)]; l(q((-24, -20), (4, -26)), BOIS[3], 2); l(q((4, -26), (8, -4)), o[3])
@@ -55,6 +56,6 @@ def image(t):
     coffres(im, t); d = ImageDraw.Draw(im); r = random.Random(5)
     for _ in range(70): x, p, w = r.uniform(70, 410), r.random(), r.uniform(1, 5); f = (t / N + p) % 1; d.point((x + w * math.sin(TAU * f), 20 + 140 * f), fill=c('e8c070') if p < .5 else c('9a7850'))
     return cadre(im)
-TEXTE = ("On ne refusait rien à l'Empire.", "Il fallut se résoudre à céder ce qui n'avait pas de prix."); T = 156
+TEXTE = ("Les coffres n'y suffirent pas. Les trois familles nobles durent se résoudre", "à céder, chacune, son bien le plus précieux."); T = 156
 def une(f): return P.lu(image(f % N), f, T, TEXTE)
 if __name__ == '__main__': P.filme('planche3', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche3', image, TEXTE)

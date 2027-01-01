@@ -4,7 +4,7 @@ import functools, math, random, os, sys
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image, ImageDraw
-import planche4 as P, planche5 as P5, planche6 as P6
+import emblemes, planche4 as P, planche5 as P5, planche6 as P6
 from planche4 import W, HI, N, TAU, c, OR, XX, YY, bruit, plages, peint
 FEU = [c(x) for x in ('0a0812', '160d19', '28131f', '431d25', '672c27', '96472a', 'c56f30', 'eba643')]
 METAL = [c(x) for x in ('b45a1c', 'd8862a', 'f2b23c', 'fbd35e', 'fff0a4', 'fffbe2')]
@@ -128,13 +128,14 @@ def forgeron(im, t):
     p(F['tete'], c('7a4334')); p(h([(-12, -72), (-13, -81), (-10, -88), (-5, -89), (-4, -72)]), c('d08a58')); p(F['nez'], c('f0b878')); l(h([(-11, -80), (-8, -80)]), NOIR); l(h([(-13, -83), (-7, -83)]), c('e6dccb')); p(h([(1, -80), (4, -80), (4, -75), (1, -75)]), c('a05a42'))
     p(F['bonnet'], c('3a2226')); p(h([(-13, -82), (-11, -89), (-3, -93), (-4, -87), (-5, -83)]), c('7a4a32')); l(h([(-13, -82), (-11, -89), (-3, -93)]), c('d9945a'))
     p(F['barbe'], c('8d8088')); p(h([(-13, -74), (-18, -67), (-16, -59), (-9, -54), (-8, -64), (-7, -73)]), c('dcc4a0')); l(h([(-13, -72), (-13, -60)]), c('b09a86')); l(h([(-4, -70), (-6, -58)]), c('6a5f6c'))
+    emblemes.pose(im, x + 5, y - 41 + b, 'abeille', True, .85)       # l'abeille de la guilde, sur son habit
     # les tenailles, puis le bras au marteau
     l([(-24, -43), (-33, -42)], NOIR, 3); l([(-24, -43), (-33, -42)], c('8a7468')); p([(-28, -46), (-22, -47), (-21, -41), (-27, -40)], c('dc9459'))
 
 @functools.lru_cache(None)
 def tresors():
     """Les mêmes objets que sur les planches d'avant, penchés ; chacun sur sa petite image, le bas au centre."""
-    v = lambda: Image.new('RGBA', (160, 160)); e = v(); d = ImageDraw.Draw(e); S = [c(x) for x in ('1a2236', '4a5f7c', '8da3ae', 'dfe8e4')]
+    v = lambda: Image.new('RGBA', (160, 160)); e = v(); d = ImageDraw.Draw(e); S = [c(x) for x in ('1a2236', 'a8641c', 'e0a030', 'ffe08a')]
     x = 80; d.rectangle((x - 3, 62, x + 3, 150), fill=NOIR); d.rectangle((x - 2, 62, x - 1, 150), fill=S[3]); d.rectangle((x + 1, 62, x + 2, 150), fill=S[1]); d.line((x, 62, x, 150), fill=OR[3])
     d.rectangle((x - 10, 57, x + 10, 62), fill=NOIR); d.rectangle((x - 9, 58, x + 9, 61), fill=OR[2]); d.line((x - 9, 58, x + 9, 58), fill=OR[4]); d.line((x - 9, 61, x + 9, 61), fill=OR[1])
     d.rectangle((x - 2, 47, x + 2, 57), fill=NOIR); d.rectangle((x - 1, 47, x + 1, 57), fill=OR[1]); d.ellipse((x - 4, 40, x + 4, 48), fill=NOIR); d.ellipse((x - 3, 41, x + 3, 47), fill=OR[2]); d.rectangle((x - 2, 42, x - 1, 43), fill=OR[4])
@@ -150,7 +151,7 @@ def premier_plan(im, t):
 
 def image(t, fond=.14):
     im = Image.new('RGB', (W, HI), FEU[0]); paon(im, t, min(1, fond)); sol(im, t); soufflet(im, t); four(im, t, fond); forgeron(im, t); enclume(im, t); premier_plan(im, t); out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("« Un paon d'or pour l'Empereur ! »", "On fondit les trois trésors en un seul, et l'on s'en remit au forgeron.")
+TEXTE = ("On fondit les trois trésors en un seul :", "un paon tout en or, à la gloire de l'Empereur.")
 def film():
     """Les trésors sombrent pendant qu'on lit ; à la fin, il ne reste que l'or."""
     T = 175

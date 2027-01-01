@@ -145,8 +145,8 @@ def heros(im, t):
     ex, ey = x - 12, y - 49; L = 30
     d.polygon([(ex - 3, ey - 3), (ex - 3, ey - L + 3), (ex, ey - L - 3), (ex + 3, ey - L + 3), (ex + 3, ey - 3)], fill=c('0d1125'))
     d.rectangle((ex - 7, ey - 4, ex + 7, ey), fill=c('3b2418')); d.rectangle((ex - 2, ey, ex + 2, ey + 6), fill=c('3b2418'))
-    d.polygon([(ex - 2, ey - 4), (ex - 2, ey - L + 3), (ex, ey - L), (ex + 2, ey - L + 3), (ex + 2, ey - 4)], fill=c('46607e'))
-    d.line((ex - 2, ey - 4, ex - 2, ey - L + 3), fill=c('b4c6ca')); d.line((ex - 1, ey - 4, ex - 1, ey - L + 2), fill=c('7390a4')); d.line((ex + 2, ey - 4, ex + 2, ey - L + 4), fill=c('2f3f60')); d.line((ex, ey - 5, ex, ey - 19), fill=OR[3])   # l'or : un filet, la garde, le pommeau
+    d.polygon([(ex - 2, ey - 4), (ex - 2, ey - L + 3), (ex, ey - L), (ex + 2, ey - L + 3), (ex + 2, ey - 4)], fill=c('c07a24'))
+    d.line((ex - 2, ey - 4, ex - 2, ey - L + 3), fill=c('fff0b0')); d.line((ex - 1, ey - 4, ex - 1, ey - L + 2), fill=c('f3b838')); d.line((ex + 2, ey - 4, ex + 2, ey - L + 4), fill=c('7a4418'))     # toute en or : elle sera fondue
     d.line((ex - 6, ey - 2, ex + 6, ey - 2), fill=OR[2]); d.line((ex - 6, ey - 3, ex + 6, ey - 3), fill=OR[3]); d.line((ex, ey, ex, ey + 2), fill=OR[1])
     d.rectangle((ex - 1, ey + 3, ex + 1, ey + 5), fill=OR[2]); d.point((ex - 1, ey + 3), fill=OR[4])
     k = t / N * 1.7
@@ -257,7 +257,7 @@ def image(t):
     im = Image.new('RGB', (W, HI)); im.paste(decor()); heros(im, t); armee(im, t); premier_rang(im); flocons(im, t)
     out = Image.new('RGB', (W, H), c('05060e')); out.paste(im, (0, 0)); return out
 
-TEXTE = ("La première famille donna l'épée de l'aïeul qui, seul,", "avait tenu un col contre une armée entière.")
+TEXTE = ("La première donna l'épée dorée avec laquelle un ancêtre aurait,", "seul dans un col de montagne, mis en déroute toute une armée.")
 def ecrire(im, n, TEXTE, force=1):         # l'écriture du jeu ; les lettres arrivent une à une
     sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(ICI, '..', 'scripts', 'dessin'))
     import lettres

@@ -9,6 +9,7 @@ import planche4 as P
 from planche4 import W, HI, N, TAU, c, XX, YY, bruit, plages, peint
 from planche7 import s_
 from planche8 import piece
+import emblemes
 CIEL = [c(x) for x in ('3f4a63', '4f6480', '5f86a0', '79a9b8', '9cc6c8', 'c4dcd0', 'e8ead2', 'fbf6e0')]
 MER = [c(x) for x in ('12304a', '17425c', '1f5a70', '2f7884', '4f9c9a', '8cc4b4', 'dcecd4')]
 ROC = [c(x) for x in ('2a2838', '46404c', '6b5f60', '95857a', 'c2b096', 'ead9b4')]
@@ -108,7 +109,7 @@ def etendard(im, t, x, y, qui, ph):      # une bannière par famille, dans le ve
         l([(0, 0), (0, -52)], c('5c4030')); H = [(-u, -51 + o(u)) for u in range(0, 25, 4)]; B = [(-u, -39 + o(u) - (2 if u == 24 else 0)) for u in range(0, 25, 4)]; p(H + [(-19, -45 + o(19))] + B[::-1], T[1])
         for a in (0, 3): p([H[a], H[a + 1], H[a + 2], B[a + 2], B[a + 1], B[a]], T[2])
         l(H, c('d8a23a')); l(B, c('d8a23a')); p([(-1, -54), (1, -54), (1, -52), (-1, -52)], c('f2b23c'))
-    piece(im, x, y, f)
+    piece(im, x, y, f); emblemes.pose(im, x - 11, y - 45 + o(11), qui, True)
 def village(im):                         # un hameau de la côte : une tour, trois maisons (le royaume est au milieu de l'île)
     d = ImageDraw.Draw(im); d.polygon([(0, 128), (26, 131), (58, 141), (96, 154), (140, 168), (0, 168)], fill=HERBE[2]); d.polygon([(0, 128), (26, 131), (58, 141), (96, 154), (60, 148), (0, 138)], fill=HERBE[3]); d.line([(0, 128), (26, 131), (58, 141), (96, 154)], fill=HERBE[4])
     # du fond vers nous : le clocher, puis les maisons
@@ -149,7 +150,7 @@ def image(t):
     for i in range(7):                   # les mouettes
         x = 330 + i * 17 + 9 * s_(t, 1, i); y = 44 + (i * 19) % 34; e = 2 * s_(t, 4, i); d.line((x - 4, y - e, x, y), fill=c('2c3a50')); d.line((x, y, x + 4, y - e), fill=c('2c3a50'))
     falaise(im); village(im); foule(im, t); out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("L'Empire y vit une insulte.",)
+TEXTE = ("Le messager crut à une insulte,", "et l'Empire attaqua l'île.")
 def film():
     for f in range(130): yield P.fondu(P.ecrire(image(f % N), int((f - 24) * 2.8), TEXTE), min(1, f / 14, (129 - f) / 14))
 if __name__ == '__main__':

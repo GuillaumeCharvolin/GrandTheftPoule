@@ -7,6 +7,7 @@ import planche4 as P, planche8 as P8, planche9 as P9
 from planche4 import W, HI, N, TAU, c, XX, YY, bruit, plages, peint
 from planche7 import s_
 from planche8 import piece
+import emblemes
 cadre = lambda im: (lambda o: (o.paste(im, (0, 0)), o)[1])(Image.new("RGB", (W, P.H), c("05060e")))
 crans = lambda v, a, b: plages(np.clip(np.round(v), a, b).astype(int), 1)
 CIEL = [c(x) for x in ('4a86b4', '68a4c4', '8cc0d0', 'b4d8d4', 'dce8cc', 'f8eec0', 'fffbe4')]
@@ -44,7 +45,7 @@ def village(im, t):
     d = ImageDraw.Draw(im); d.rectangle((318, 96, 330, 146), fill=c('ecd8ac'), outline=NOIR); d.rectangle((325, 97, 329, 145), fill=c('b89a7c')); d.polygon([(314, 96), (324, 74), (334, 96)], fill=c('4a6a8c'), outline=NOIR); d.polygon([(316, 95), (323, 77), (323, 95)], fill=c('8cb8c8')); d.ellipse((320, 100, 326, 106), fill=c('fff4d0'), outline=NOIR)
     for q in ((172, 150, 9, 9, O), (344, 152, 10, 9, O), (300, 151, 9, 9, O), (150, 160, 11, 10, O), (196, 158, 12, 12, V_), (364, 164, 11, 10, O), (322, 163, 13, 13, B), (128, 170, 11, 10, O), (174, 171, 12, 11, O), (346, 176, 12, 11, O), (290, 169, 11, 10, O), (222, 170, 16, 16, R)): maison(d, *q)
     for x, y, q in ((222, 139, 'ours'), (196, 134, 'renard'), (322, 137, 'belette')):
-        d.line((x, y, x, y - 19), fill=NOIR); w = [1.3 * s_(t, 2, j * .8 + x) * j / 3 for j in range(4)]; T = P9.FAM[q]; H = [(x + 1 + j * 4, y - 19 + w[j]) for j in range(4)]; d.polygon(H + [(a, b + 8) for a, b in H[::-1]], fill=T[2], outline=None); d.line([(a, b + 8) for a, b in H], fill=c('f4c850'))
+        d.line((x, y, x, y - 27), fill=NOIR, width=2); w = [1.3 * s_(t, 2, j * .8 + x) * j / 3 for j in range(4)]; T = P9.FAM[q]; H = [(x + 1 + j * 5, y - 27 + w[j]) for j in range(4)]; d.polygon(H + [(a, b + 11) for a, b in H[::-1]], fill=T[1], outline=NOIR); d.line([(a, b + 11) for a, b in H], fill=c('f4c850')); emblemes.pose(im, x + 9, y - 21 + w[2], q, True)
     for i, (x, y) in enumerate(((180, 138), (140, 148), (352, 162), (298, 156))):              # les fumées
         for j in range(5): f = ((t / N + j / 5 + i * .13) % 1); r = 1 + 3 * f; X = x + 9 * f + 2 * math.sin(TAU * f + i); (f < .85) and d.ellipse((X - r, y - 26 * f - r, X + r, y - 26 * f + r), fill=c('dfe4d8') if f < .5 else c('c4d8d4'))
 def devant(im, t):

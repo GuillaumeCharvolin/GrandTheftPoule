@@ -1,4 +1,4 @@
-"""Le prologue, planche 11 : l'éveil. Le banquet de la victoire, sous l'arbre géant du royaume des trois familles ; la poule préside, en bout de table.
+"""Le prologue, planche 11 : l'éveil. La veillée des morts, après la guerre contre l'Empire, sous l'arbre géant du royaume des trois familles ; la poule préside, en bout de table.
 Les lanternes s'éteignent, deux yeux s'allument, la roue s'ouvre et l'or inonde les visages, tous levés vers elle. python3 prologue/planche11.py image|film"""
 import functools, math, multiprocessing, random, os, sys
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -8,6 +8,7 @@ import planche4 as P, planche8 as P8, planche9 as P9
 from planche4 import W, HI, N, TAU, c, XX, YY, bruit, plages, peint
 from planche7 import s_
 from planche8 import piece
+import emblemes
 NUIT = [c(x) for x in ('070915', '0d1326', '172038', '28304a', '4c4048', '8a5a34', 'd0923a', 'f8d470')]
 FEUILLE = [c(x) for x in ('07121a', '0e2126', '173a30', '2c5a38', '6a8038', 'bfa040', 'f8dc78')]
 TRONC = [c(x) for x in ('0d0a16', '1c1422', '34222a', '5a3830', '8e5c38', 'd09a48', 'fbdc80')]
@@ -32,6 +33,9 @@ def decor(im, t, lamp, ecl):
         for u in (-7, 5): d.rectangle((x + u - 2, 143 - h, x + u + 2, 149 - h), fill=c('f2b050') if lamp > .3 else NUIT[1])
     v = vs + 1.1 * lamp + L * 1.1; peint(im, plages(np.clip(np.round(v), 0, 7).astype(int), 1), NUIT, YY >= 139)
     peint(im, plages(np.clip(np.round(vt + .9 * lamp + L * .78 - np.abs(XX - X0) / 60), 0, 6).astype(int), 1), TRONC, M); peint(im, plages(np.clip(np.round(vf + .7 * lamp + L * .95 - np.abs(XX - X0) / 230), 0, 6).astype(int), 1), FEUILLE, F)
+def bannieres(im, t, lamp, ecl):         # les trois familles, pendues aux branches
+    for x, q in ((150, 'ours'), (330, 'renard'), (434, 'belette')):
+        F = P9.FAM[q]; g = .55 + .2 * lamp + .5 * ecl; T = [tuple(min(255, int(z * g)) for z in u) for u in F]; d = ImageDraw.Draw(im); o = 1.4 * s_(t, 1, x); y = 72; d.polygon([(x - 11, y), (x + 11, y), (x + 11 + o, y + 34), (x + o, y + 42), (x - 11 + o, y + 34)], fill=T[1], outline=NOIR); d.polygon([(x - 10, y + 1), (x - 5, y + 1), (x - 5 + o, y + 37), (x - 10 + o, y + 34)], fill=T[2]); d.line((x - 13, y, x + 13, y), fill=c('f8d470') if ecl > .5 else c('8a5a34'), width=2); emblemes.pose(im, x + o * .5, y + 18, q, False, min(1, g))
 def allume(i, n, lamp): return lamp * (n + 2) - (i * 5 % n) > .5    # elles s'éteignent une à une
 def lanternes(im, t, lamp):
     A = np.array(im).astype(int); on = [allume(i, len(LANT), lamp) for i in range(len(LANT))]; P_ = [(x + 1.2 * s_(t, 1, i), y) for i, (x, y) in enumerate(LANT)]
@@ -45,9 +49,12 @@ def table(im, t, lamp, ecl, oeuf):
     R = M & (np.abs(pers) < .27); r = [c(x) for x in ('2a0f1c', '4a1826', '7a2832', 'a83e38', 'd8683e', 'f8b85c')]; peint(im, plages(np.clip(np.round(1.5 + (vb - 1.6) * .6 + .6 * lamp + L * .8), 0, 5).astype(int), 1), r, R)      # le chemin de table, rouge comme leurs voiles
     A = np.array(im); b = R & (np.abs(pers) > .245); A[b] = c('b87a30') if ecl < .5 else c('fbdc80'); b = M & (np.abs(pers) > 1 - 2.2 / larg(YY)); A[b] = BOIS[4 if ecl < .5 else 6] if lamp + ecl > .3 else BOIS[2]; im.paste(Image.fromarray(A)); d = ImageDraw.Draw(im); d.line((X0 - 44, BOUT, X0 + 44, BOUT), fill=BOIS[4 if ecl < .5 else 6])
     ton = .5 + .3 * lamp + .5 * ecl; T = lambda h: tuple(min(255, int(z * ton)) for z in c(h))
-    for i, (p, y, quoi) in enumerate(((-.5, 164, 'plat'), (.5, 163, 'chope'), (-.42, 174, 'bougie'), (.42, 174, 'bougie'), (.52, 185, 'plat'), (-.55, 184, 'chope'), (-.5, 198, 'pain'), (.5, 203, 'chope'), (-.36, 209, 'bougie'), (.36, 209, 'bougie'), (-.6, 215, 'plat'), (.6, 218, 'pain'))):
+    for i, (p, y, quoi) in enumerate(((-.44, 163, 'bougie'), (.44, 163, 'bougie'), (-.42, 174, 'bougie'), (.42, 174, 'bougie'), (.62, 186, 'renard'), (-.36, 190, 'bougie'), (.36, 190, 'bougie'), (-.66, 201, 'belette'), (.52, 205, 'chope'), (-.36, 211, 'bougie'), (.36, 211, 'bougie'), (-.6, 219, 'chope'), (.62, 220, 'ours'))):
         x, k = X0 + p * larg(y), ech(y) * 1.05; g = 1 if p > 0 else -1; q = lambda *z: [(x + a * k, y + b * k) for a, b in z]; d.ellipse((x - 9 * k + g * 9 * k * ecl, y - 2 * k, x + 9 * k + g * 14 * k * ecl, y + 3 * k), fill=BOIS[0 if ecl < .5 else 3])
         if quoi == 'plat': d.ellipse((x - 14 * k, y - 4 * k, x + 14 * k, y + 4 * k), fill=T('8a8698'), outline=NOIR); d.ellipse((x - 9 * k, y - 9 * k, x + 8 * k, y + 1 * k), fill=T('a8602e'), outline=NOIR); d.ellipse((x - 6 * k * g - 3 * k, y - 8 * k, x - 6 * k * g + 5 * k, y - 3 * k), fill=T('f0a850'))
+        if quoi in FAM:                  # le casque d'un mort, aux couleurs de sa famille, et son épée
+            F = [tuple(min(255, int(z * ton)) for z in u) for u in FAM[quoi]]; d.line(q((-19 * g, 3), (17 * g, -1)), fill=NOIR, width=4); d.line(q((-19 * g, 3), (17 * g, -1)), fill=T('b8c4cc'), width=2); d.line(q((-12 * g, -1), (-10 * g, 6)), fill=T('e0a838'), width=2)
+            d.polygon(q((-8, 0), (-9, -11), (-4, -18), (4, -18), (9, -11), (8, 0)), fill=T('6e7c90'), outline=NOIR); d.polygon(q((-7 * g, -1), (-8 * g, -11), (-3 * g, -17), (-1 * g, -17), (-3 * g, -1)), fill=T('c4d0d8')); d.line(q((-7, -7), (7, -7)), fill=NOIR, width=2); d.polygon(q((0, -18), (-3, -25), (-13, -25), (-16, -17), (-8, -19)), fill=F[2], outline=NOIR); d.line(q((-8, -1), (8, -1)), fill=T('e0a838'))
         if quoi == 'pain': d.ellipse((x - 12 * k, y - 9 * k, x + 12 * k, y + 2 * k), fill=T('b87838'), outline=NOIR); d.line(q((-6, -7), (-3, -3)), fill=T('f4c878')); d.line(q((0, -8), (3, -4)), fill=T('f4c878'))
         if quoi == 'chope': d.polygon(q((-6, 0), (-7, -15), (7, -15), (6, 0)), fill=T('8a5a34'), outline=NOIR); d.polygon(q((-5 * g, -1), (-6 * g, -14), (-2 * g, -14), (-2 * g, -1)), fill=T('e8a050')); d.ellipse((x - 7 * k, y - 18 * k, x + 7 * k, y - 13 * k), fill=T('fff0d0'), outline=NOIR); d.arc((x + g * 9 * k - 4 * k, y - 12 * k, x + g * 9 * k + 4 * k, y - 4 * k), 0, 360, fill=T('6a4430'))
         if quoi == 'bougie':
@@ -58,18 +65,20 @@ def table(im, t, lamp, ecl, oeuf):
 PE = [c('74402f'), c('b87048'), c('e8ae76')]
 FAM = dict(P9.FAM, bois=[c(x) for x in ('3a2a28', '64463a', '9a7048')], bleu=[c(x) for x in ('262e42', '43506a', '7284a0')], vert=[c(x) for x in ('2a3426', '4a5a38', '7a8a50')])
 #       le côté, la rangée, la tenue, les cheveux, la coiffe, la barbe
-GENS = [(-1, 176, 'bois', '4a2e24', 'paille', 0), (1, 176, 'bleu', 'a8a0a4', '', 1), (-1, 187, 'vert', '8a5030', '', 0), (1, 187, 'bois', '3a2420', 'coiffe', 0), (-1, 200, 'belette', '3a2420', '', 0), (1, 200, 'ours', '5a3426', '', 1), (-1, 216, 'renard', 'c0602a', '', 0), (1, 216, 'belette', '3e2822', 'plume', 0), (-1, 236, 'ours', '5a3828', 'cercle', 1), (1, 236, 'renard', 'b8582a', 'cercle', 0)]
+GENS = [(-1, 176, 'bois', '4a2e24', '', 0), (1, 176, 'bleu', 'a8a0a4', '', 1), (-1, 187, 'vert', '8a5030', '', 0), (1, 187, 'bois', '3a2420', 'coiffe', 0), (-1, 200, 'belette', '3a2420', '', 0), (1, 200, 'ours', '5a3426', '', 1), (-1, 216, 'renard', 'c0602a', '', 0), (1, 216, 'belette', '3e2822', '', 0), (-1, 236, 'ours', '5a3828', 'cercle', 1), (1, 236, 'renard', 'b8582a', 'cercle', 0)]
+VIDES = (3, 4)                            # deux places vides : ceux qui ne sont pas revenus
 def convive(im, t, i, lamp, ecl, leve, bras):
+    if i in VIDES: return
     cote, y, tenue, cheveu, coiffe, barbe = GENS[i]; k = ech(y) * 1.12; T = FAM[tenue]; H = c(cheveu); H1 = tuple(min(255, int(z * 1.5)) for z in H); x = X0 + cote * (larg(y) + 6 * k); g = -cote; gros = 1.25 if coiffe == 'cercle' and tenue == 'ours' else 1
     vise = min(40, math.degrees(math.atan2(y - 48 * k - (PY - 45), abs(x - X0))))      # le regard va droit sur la poule
-    a = Image.new('RGBA', (W, HI)); an = math.radians((8 + 5 * s_(t, 1, i * 2)) * (1 - leve) - vise * leve); ca, sa = math.cos(an), math.sin(an); rec = -3 * leve; by = .6 * s_(t, 1, i)
+    a = Image.new('RGBA', (W, HI)); an = math.radians((27 + 2.5 * s_(t, 1, i * 2)) * (1 - leve) - vise * leve); ca, sa = math.cos(an), math.sin(an); rec = -3 * leve; by = .6 * s_(t, 1, i)
     def f(p, l):
         B = lambda *z: [(g * u * k * gros + (g * rec * k if v < -20 else 0), v * k + (by if v < -10 else 0)) for u, v in z]; h = lambda *z: [(g * (rec + 1 + u * ca - v * sa) * k, (-37 + u * sa + v * ca) * k + by) for u, v in z]
         if bras: p(B((-2, -26), (6, -27), (19, -6), (16, 0), (4, -8)), T[1]); l(B((6, -27), (19, -6)), T[2]); p(B((15, -5), (19, -7), (26, -3), (25, 1), (17, 1)), PE[2]); return
         p(B((-14, 26), (-15, -18), (-11, -32), (-3, -37), (5, -36), (11, -28), (12, 26)), T[1]); p(B((4, 26), (5, -34), (11, -28), (12, 26)), T[2]); p(B((-14, 26), (-15, -18), (-11, -32), (-7, -34), (-9, -10), (-8, 26)), T[0])
         if tenue == 'ours' and coiffe: p(B((-17, -12), (-16, -28), (-8, -38), (8, -38), (15, -26), (14, -14), (8, -19), (2, -13), (-5, -19), (-11, -13)), c('5a3828')); p(B((4, -38), (8, -38), (15, -26), (14, -14), (8, -19), (6, -28)), c('a06c40'))
         if tenue == 'renard' and coiffe: p(B((-14, -22), (-11, -33), (-3, -38), (7, -37), (13, -26), (10, -20), (-4, -18)), c('8a4422')); p(B((3, -37), (7, -37), (13, -26), (10, -20), (5, -24)), c('d07c3c'))
-        # la tête : elle bavarde, puis se lève
+        # la tête : baissée, puis elle se lève
         p(h((-4, 3), (-4, -4), (5, -4), (5, 4)), PE[0]); p(h((-7, -1), (-8, -11), (-5, -18), (5, -18), (9, -11), (8, -3), (3, 1)), PE[1]); p(h((2, 0), (3, -17), (5, -18), (9, -11), (8, -3), (3, 1)), PE[2]); p(h((8, -11), (13, -7), (8, -5)), PE[2])
         p(h((-7, 3), (-10, -2), (-10, -13), (-6, -20), (4, -21), (8, -15), (2, -15), (-1, -11), (-2, -4), (-4, 3)), H); l(h((-6, -20), (4, -21), (8, -15)), H1)
         if barbe: p(h((-3, -4), (3, -4), (8, -4), (10, -1), (6, 8), (-1, 7)), H); p(h((4, -3), (8, -4), (10, -1), (6, 8)), H1)
@@ -136,7 +145,7 @@ def poussiere(im, t, ecl):               # l'or qui monte dans l'air
         if .08 < f < .92: d.point((u, y), fill=c('fff2b0') if r.random() < .5 else c('f8c850')); (d.point((u + 1, y), fill=c('f8c850')) if p < .2 else None)
 
 def image(t, lamp=0., yeux=1., ecl=1., oeuf=1., leve=1., onde=0.):
-    im = Image.new('RGB', (W, HI)); decor(im, t, lamp, ecl); lanternes(im, t, lamp)
+    im = Image.new('RGB', (W, HI)); decor(im, t, lamp, ecl); bannieres(im, t, lamp, ecl); lanternes(im, t, lamp)
     for i in range(len(GENS)): convive(im, t, i, lamp, ecl, leve, False)
     table(im, t, lamp, ecl, oeuf)
     for i in range(len(GENS)): convive(im, t, i, lamp, ecl, leve, True)
@@ -145,12 +154,12 @@ def image(t, lamp=0., yeux=1., ecl=1., oeuf=1., leve=1., onde=0.):
     if onde > 0:                         # le choc : un anneau de lumière traverse la nuit
         A = np.array(im).astype(int); e = np.hypot(XX - X0, YY - LY); r = 330 * onde; b = np.abs(e - r) < 13 * (1.15 - onde); A[b] += np.array((130, 105, 50)); A[e < r] += np.array((90, 72, 34)) * int(100 * max(0, 1 - onde * 1.1)) // 100; im.paste(Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)))
     out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("On fêtait encore la victoire quand la poule ouvrit les yeux,", "et pondit un œuf d'or.")
+TEXTE = ("On pleurait encore les morts quand la poule, devant tant de bravoure,", "s'éveilla, et se mit à pondre des œufs d'or.")
 T = 205
 def une(f):
-    """La fête ; les lanternes meurent une à une ; deux yeux ; le choc ; les visages se lèvent ; l'œuf."""
+    """La veillée ; les lanternes meurent une à une ; deux yeux ; le choc ; les visages se lèvent ; l'œuf."""
     m = lambda a, b: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (f - a) / (b - a)))); n = min(len(TEXTE[0]), int((f - 14) * 2.8)) if f < 108 else len(TEXTE[0]) + int((f - 108) * 2.8)
-    return P.fondu(P.ecrire(image(f % N, 1 - min(1, max(0, (f - 40) / 16)), m(64, 68), m(80, 90), m(112, 124), m(84, 93), min(1, (f - 80) / 13) if 80 < f < 93 else 0), n, TEXTE), min(1, f / 14, (T - 1 - f) / 14))
+    return P.fondu(P.ecrire(image(f % N, .8 * (1 - min(1, max(0, (f - 40) / 16))), m(64, 68), m(80, 90), m(112, 124), m(84, 93), min(1, (f - 80) / 13) if 80 < f < 93 else 0), n, TEXTE), min(1, f / 14, (T - 1 - f) / 14))
 def film():                              # les images se dessinent en parallèle
     with multiprocessing.Pool() as p: return p.map(une, range(T), 8)
 if __name__ == '__main__':

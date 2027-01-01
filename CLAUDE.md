@@ -36,10 +36,10 @@ Jeu vidéo perso (RPG médiéval systémique, vu de dessus), développé sur le 
 - Captures d'écran : `node scripts/screenshot.cjs <url> <png>`. Diagnostic de l'économie : `LONGS=1 JOURS=300 npx vitest run tests/longs/economie` ; plusieurs vies : `LONGS=1 VIES_JOURS=1000 npx vitest run tests/longs/vies` ; l'audit : `AUDIT_JOURS=150 npx vitest run tests/audit.test.ts`.
 
 ## Les versions en ligne
-- `.github/workflows/pages.yml` reconstruit le site à chaque push sur `main` ou `v0.2` (et à la main) ; **le fichier doit être le même sur `v0.2` et `v0.3`** (sinon un push sur l'une efface l'autre du site).
-- **Le README de chaque branche présente toutes les versions** (le même tableau : le changer partout, avec `[skip ci]` sur `main`, dont l'ancien fichier de mise en ligne effacerait la v0.3 du site).
-- `main` = la v0.1 (ne plus y toucher) → …/GrandTheftPoule/ ; `v0.2` = le MVP terminé (figé) → …/v0.2/ ; `v0.3` = l'île, terminée (figée) → …/v0.3/ ; **`v0.4` = tout le nouveau travail** (pas encore en ligne : ajouter la v0.4 à `pages.yml`, sur `v0.2` aussi, quand il y aura quelque chose à y jouer).
-- ⚠️ **GitHub n'autorise la mise en ligne que depuis `main` et `v0.2`** : pour remettre le site à jour, lancer `gh workflow run pages.yml --repo GuillaumeCharvolin/GrandTheftPoule --ref v0.2` (qui construit aussi la v0.3) et attendre qu'elle réussisse (5 minutes environ). **La mise en ligne ne lance plus les tests** (décidé) : les lancer ici avant de pousser.
+- **`main` = la dernière version terminée** (décidé par l'utilisateur, 1/1/2027) : aujourd'hui la v0.3. **Quand la v0.4 sera terminée, elle deviendra `main`**, et sa branche restera, figée. Ne rien développer sur `main` : le travail en cours se fait sur `v0.4`.
+- **Chaque version reste jouable dans le navigateur** : `main` → https://guillaumecharvolin.github.io/GrandTheftPoule/ ; la v0.1 → …/v0.1/ ; la v0.2 → …/v0.2/ ; la v0.3 → …/v0.3/. **La branche `MVP` garde les deux premières** : ses fichiers sont la v0.2, et la v0.1 est dans son historique (le commit `c4c0623`, que `pages.yml` construit). L'ancienne branche `v0.2` est la même que `MVP`.
+- `.github/workflows/pages.yml` reconstruit tout le site à chaque push sur `main` (ou à la main : `gh workflow run pages.yml --repo GuillaumeCharvolin/GrandTheftPoule --ref main`) ; 5 minutes environ. C'est le fichier de `main` qui compte ; garder le même sur les autres branches. **La mise en ligne ne lance pas les tests** (décidé) : les lancer ici avant de pousser.
+- **Pour passer une version sur `main`** : mettre `main` au contenu exact de la branche terminée par un commit de fusion (jamais de push forcé), ajouter la version à `pages.yml`, et changer le tableau des versions dans le README de chaque branche.
 
 ## Contexte utilisateur
 Deux machines : PC Windows (jeu) et PC Ubuntu (code). GitHub est le point central.

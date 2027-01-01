@@ -137,7 +137,7 @@ def miroir(L):
     return R
 def vitrage(x, z, w=21, h=34, y=1): return (x, y, z, w, h)
 @functools.lru_cache(None)
-def profil(L=1060, l=180, H=136, etages=((190, 360), (246, 270), (300, 180)), avant=(40, 210), mats=((-250, 400, 170), (30, 560, 300), (270, 440, 210)), rangs=2, voiles=(1,), porte_=None, roi=True, sans=()):
+def profil(L=1060, l=180, H=136, etages=((190, 360), (246, 270), (300, 180)), avant=(40, 210), mats=((-250, 400, 170), (30, 560, 300), (270, 440, 210)), rangs=2, voiles=(1,), porte_=None, roi=True, sans=(), canots=(.2, 0), vison=False):
     """un galion de côté. etages : (la hauteur, la longueur) de chaque étage de la poupe ; mats : (x, hauteur, vergue), x compté de la poupe vers la proue"""
     a = -L/2; P = contour(L, l, 1.0, .3); lm = 8 if L > 600 else 6; E = 5 if L > 600 else 3; acc = OR if roi else CYAN
     K = [tranche(P, H, 0, H, BORDE, graine=5, lame=lm), tranche(P, H, H-3*E, H-E, VIOLET, 1.6, 'uni', dt=1), tranche(P, H, H-4*E, H-3*E, acc, 2, 'uni', dt=0), tranche(P, H, H*.5, H*.5+E, FONCE, 2, graine=3), tranche(P, H, 0, 9, M.CUIVRE, 1, 'uni', dt=0), tranche(P, H, H-1, H, PONT, -2, lame=lm, dt=0, graine=2)]
@@ -154,7 +154,7 @@ def profil(L=1060, l=180, H=136, etages=((190, 360), (246, 270), (300, 180)), av
         z = H+(avant[0] if x > fx else 0)
         for z1, lo in etages: z = z1 if x < a+lo else z
         k = L/1040; R_m = max(3.4, 11*k); K += [tour(x, -l/2, z, z+h, ((z, R_m), (z+h, R_m*.5)), CHENE, 'uni', g=groupe(), k_=.8, dt=1), tour(x, -l/2, z, z+6, ((z, R_m*1.5), (z+6, R_m*1.3)), FONCE, 'uni', g=groupe(), k_=.8, dt=1)]
-    g_ = L/1060; K += ecoutille(L*.1, -l*.3, H, 86*g_ if roi else 34, 56*g_ if roi else 20)+[q for x in (L*.2, L*.0) for q in chaloupe(x, -l*.62, H, 90*g_+20, 34*g_+8)]+(cabestan(L/2-130, -l/2+3, H+avant[0])+barre(a+etages[0][1]-40, -l*.4, etages[0][0]) if roi else [])
+    g_ = L/1060; K += ecoutille(L*.1, -l*.3, H, 86*g_ if roi else 34, 56*g_ if roi else 20)+[q for x in [u*L for u in canots] for q in chaloupe(x, -l*.62, H, 90*g_+20, 34*g_+8)]+(cabestan(L/2-130, -l/2+3, H+avant[0])+barre(a+etages[0][1]-40, -l*.4, etages[0][0]) if roi else [])
     Lb = L*.17; K += [penche((L/2+Lb/2-18, -l/2, H+avant[0]+Lb*.2), (Lb, 9 if L > 600 else 4, 9 if L > 600 else 4), ry=-22, m=CHENE, t='uni', g=groupe(), dt=1)]
     top = max([h for _, h, _ in mats]+[120])+H+l+120; W_ = int(L*1.3)+120
     im, ox, oy = rends(miroir(K), W_, int(top), bas=40, peint=[lambda im, ox, oy: ecume_g(im, ox, oy, P, H)]); d = ImageDraw.Draw(im)
@@ -166,7 +166,7 @@ def profil(L=1060, l=180, H=136, etages=((190, 360), (246, 270), (300, 180)), av
         Yt = round(oy-l/2-z-h); X_ = round(ox-x)
         for u, e_, hv in ((.96, .68, .2), (.68, 1, .25)):
             ww = round(w*e_); yv = round(oy-l/2-z-h*u); hv = round(h*hv)
-            if i in voiles: v = voile(ww-20, hv, plis=max(5, 2*round((ww-20)/90)+1)); im.alpha_composite(v, (X_-v.width//2, yv+2))
+            if i in voiles: v = voile(ww-20, hv, plis=max(5, 2*round((ww-20)/90)+1)); v = voile_vison(v) if vison and u < .9 else v; im.alpha_composite(v, (X_-v.width//2, yv+2))
             else:
                 g = groupe(); n = max(4, round(ww/22)); f_, a_, b_ = rends([rondin(-ww/2+10+(ww-20)/n*j, -ww/2+10+(ww-20)/n*(j+1), 0, 10, 8 if j % 2 else 9.5, TOILE, 'uni', g=g, dt=0) for j in range(n)] if L > 600 else [rondin(-ww/2+6+(ww-12)/n*j, -ww/2+6+(ww-12)/n*(j+1), 0, 6, 3.4 if j % 2 else 4, TOILE, 'uni', g=g, dt=0) for j in range(n)], ww+20, 44, bas=14); f_ = np.array(f_); f_[f_[..., 3] < 200] = 0; f_ = Image.fromarray(f_); im.alpha_composite(f_, (X_-a_, yv+(18 if L > 600 else 9)-b_+4))
             r_ = 6 if L > 600 else 3; t, a_, b_ = rends([rondin(-ww/2, ww/2, 0, r_, r_, FONCE, 'uni', g=groupe(), dt=1)], ww+20, 40, bas=14); t = np.array(t); t[t[..., 3] < 200] = 0; t = Image.fromarray(t); im.alpha_composite(t, (X_-a_, yv-b_+4))
@@ -236,6 +236,65 @@ def arche_():
     import reserve as RE, poule_d_or as PO
     x0, x1, y0, y1 = ox-176, ox+78, oy-170-92+18, oy-92-20; m = (X >= x0) & (X < x1) & (Y >= y0) & (Y < y1); a[m, :3] = T[Y % 256, X % 256][m]; o = m & ((Y < y0+8) | (X >= x1-9)); a[o, :3] = (a[o, :3]*.66).astype(np.uint8); P_ = np.array(SO.matiere('chemin'))[..., :3]; d = np.hypot((X-(x0+x1)/2)/80, (Y-(y0+y1)/2-10)/30); t = m & (d+np.sin(np.arctan2(Y-y0-60, X-x0-120)*5)*.05 < 1); a[t, :3] = P_[Y % 256, X % 256][t]; a[autour(m)] = N_
     im = Image.fromarray(a); B = RE.prends('le buisson'); [im.alpha_composite(B, (x-B.width//2, y-B.height)) for x, y in ((x0+40, y0+52), (x1-46, y0+50), (x0+44, y1-4))]; PO.pose(im, PO.CHOIX(), (x0+x1)//2, (y0+y1)//2+18); q = coquille_eclairee(40); im.alpha_composite(q, (ox+205-q.width//2, oy-98-q.height)); p = portail(50, 58); im.alpha_composite(p, (ox-40-p.width//2, oy-p.height-12)); return im, ox, oy
-TOUT = dict(poupe=poupe, palais=palais_profil, ville=lambda: ville(0), ville1=lambda: ville(1), ville2=lambda: ville(2), fort=maison_fort, aile=maison_aile, arm=lambda: maison_aile(arm=True), arche=arche_)
+# ------------------------------------------------------------------ la direction choisie (R, 1/1/2027) : « de côté, un grand bateau assez cool » ; le trésor du royaume, armurerie comprise, juste avant le palais
+def tourelle():
+    """la tourelle du coin de la poupe : balcon doré, deux étages de fenêtres, toit en écailles"""
+    c = dict(g=0, k_=.5, dt=1); t_ = lambda z0, z1, P_, m, t: tour(0, 0, z0, z1, P_, m, t, **{**c, 'g': groupe()})
+    T = [t_(96, 150, ((96, 8), (150, 40)), FONCE, 'douves'), t_(150, 226, ((150, 36), (226, 36)), BORDE, 'douves'), t_(226, 236, ((226, 42), (236, 42)), OR, 'uni'), t_(236, 306, ((236, 33), (306, 33)), BORDE, 'douves'), t_(306, 314, ((306, 40), (314, 40)), OR, 'uni'), t_(314, 392, ((314, 42), (330, 38), (352, 27), (372, 12), (392, 3)), ROI, 'ecaille'), t_(392, 406, ((392, 4), (399, 6), (406, 1)), OR, 'uni'), t_(150, 156, ((150, 42), (156, 42)), OR, 'uni')]
+    t, a, b = rends(T, 110, 450, bas=30); t = np.array(t); t[t[..., 3] < 200] = 0; t = Image.fromarray(t)
+    for z, w, h in ((176, 25, 42), (252, 23, 42)): v = croisee(w, h); t.alpha_composite(v, (a-v.width//2, b-z-h+16))
+    return t, a, b
+def medaillon(r=36):
+    """le vison dans son rond, au milieu d'une voile"""
+    import dehors as DH
+    s = Toile(2*r+6, 2*r+6, r+3); d = np.hypot(s.X, s.Z); s.met(d < r, OR_, np.where(s.X+s.Z > r*.5, 4, np.where(s.X+s.Z < -r*.7, 1, 2))); m = d < r-6; s.met(m, VI, 2); s.noir(autour(m) & (d < r)); s.noir(autour(d < r)); e = np.array(fort.etendard('port')); return s, e
+def voile_vison(v):
+    """la même voile, le vison d'or cousu au milieu"""
+    v = v.copy(); s, _ = medaillon(24); q = s.image(); import dehors as DH; a = np.array(q).astype(int); H_ = len(fort.TETE['port'].strip().split('\n')); DH.sigle(a, s.cx, s.sol-H_//2, 'port'); q = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); v.alpha_composite(q, ((v.width-q.width)//2, (v.height-q.height)//2-4)); return v
+def haubans_(im, x, y, xs, yb, n=11):
+    """les haubans : du haut du mât au plat-bord, deux pixels de corde sombre, et leurs échelons"""
+    d = ImageDraw.Draw(im); c = (58, 36, 20, 255)
+    for a in xs: d.line((x, y, a, yb), fill=c, width=2)
+    for j in range(3, n): u = j/n; d.line((round(x+(xs[0]-x)*u), round(y+(yb-y)*u), round(x+(xs[-1]-x)*u), round(y+(yb-y)*u)), fill=c)
+def figure_de_proue():
+    """la figure de proue : une volute dorée qui suit l'étrave"""
+    s = Toile(70, 96, 8); X, Z = s.X, s.Z; t = np.clip(Z/74, 0, 1); cx = 16-30*t**1.4; w = 5+6*t; m = (Z >= 0) & (Z < 66) & (np.abs(X-cx) < w); s.met(m, OR_, np.where(X-cx > w*.3, 3, np.where(X-cx < -w*.4, 1, 2))); s.noir(m & (np.abs(X-cx) < 1) & (Z > 8) & (Z < 52)); d = np.hypot(X+16, Z-66); h = d < 15; s.met(h, OR_, np.where(X+Z > 60, 4, np.where(X+Z > 46, 3, 2))); an = np.arctan2(Z-66, X+16); s.noir(h & (np.abs(d-(5+(an+np.pi)/(2*np.pi)*7)) < .8)); s.noir(autour(m | h)); return s.image()
+def grand_galion():
+    """le palais : le plus grand bateau du port ; quatre étages à la poupe, sa tourelle, ses voiles au vison, un dais royal, des verrières"""
+    L, l, H = 1180, 200, 146; E_ = ((206, 430), (266, 330), (326, 235), (384, 150)); mats = ((-330, 380, 190), (20, 640, 360), (320, 500, 250)); a = -L/2; fx = L/2-240
+    im, ox, oy = profil(L=L, l=l, H=H, etages=E_, avant=(56, 240), mats=mats, voiles=(1, 2), canots=(.15,), vison=True); im = im.copy(); s = Toile(im.width, im.height, im.height-oy); s.cx = ox; s.X = np.mgrid[:im.height, :im.width][1]-ox
+    for z0, lo in ((130, None), *((z-16, lo) for z, lo in E_)):
+        x0, x1 = (-(L/2-214) if lo is None else L/2-lo), L/2-60; b = s.rect(x0, x1, z0, z0+14); ecaille(s, b, VI, 14, 7); moulure(s, s.rect(x0, x1, z0-5, z0), z0-5); [s.noir(s.rect(x0, x1, z, z+1)) for z in (z0-1, z0-6, z0+14)]
+    im.alpha_composite(s.image()); colle_ = lambda q, x, z: im.alpha_composite(q, (round(ox+x-q.width/2), round(oy-z-q.height)))
+    # les verrières du pont et le dais royal, sur le pont
+    def sur(L_, w, h, x, y, z): q, u, v = rends(L_, w, h, bas=24); q = np.array(q); q[q[..., 3] < 200] = 0; im.alpha_composite(Image.fromarray(q), (round(ox+x)-u, round(oy+y-z)-v))
+    g = groupe(); lu = gam('8c3c0c e08820 f8b840 ffe088 fff8d8'); sur([pave(-62, 62, -76, 0, 0, 9, FONCE, 'bois', g=groupe(), dt=1), pave(-56, 56, -70, -6, 9, 12, lu, 'uni', g=g, dt=0)]+[pave(x, x+3, -70, -6, 12, 13, CHENE, 'uni', g=groupe(), dt=0) for x in np.linspace(-56, 53, 7)]+[pave(-56, 56, y, y+3, 12, 13, CHENE, 'uni', g=groupe(), dt=0) for y in np.linspace(-70, -9, 4)], 160, 130, 74, -46, H)
+    n = 7; w = 112/n; sur([pave(x, x+4, y-4, y, 0, 54, CHENE, 'uni', axe='z', g=groupe(), dt=1) for x in (-52, 48) for y in (-62, 0)]+[taille([(0, .45, 1, 58+.45*3+22), (0, -.45, 1, 58+.45*70+22-14), (1, 0, 0, -56+w*(j+1)), (-1, 0, 0, 56-w*j), (0, 0, -1, -52), (0, 1, 0, 5), (0, -1, 0, 70)], ROI if j % 2 else TOILE, 'uni', 7777, dt=-1) for j in range(n)]+[pave(-56+w*j, -56+w*(j+1), 5, 6, 54, 76, ROI if j % 2 else TOILE, 'uni', g=7777, dt=1) for j in range(n)]+[pave(-57, 57, 4, 7, 48, 54, OR, 'uni', g=groupe(), dt=1)], 160, 190, 502, -46, 384)
+    for x, zm, h, z1, e in ((20, H, 640, H+12, 150), (320, H, 500, H+12, 130)): y_ = round(oy-l/2-zm-h*.395); haubans_(im, ox-x, y_, [round(ox-x+e*(u-.5)) for u in np.linspace(0, 1, 5)], round(oy-z1))
+    p = portail(74, 86); colle_(p, 60, 16); [colle_(fort.etendard('port'), 60+q*80, 36) for q in (-1, 1)]
+    t, u, v = tourelle(); im.alpha_composite(t, (round(ox+L/2-56)-u, oy-v+14-36)); f = figure_de_proue(); im.alpha_composite(f, (round(ox-L/2)-46, round(oy-l/2-H-56-46)))
+    for yy in (l*.3, l*.72): g = fanal(60); im.alpha_composite(g, (round(ox+L/2-4-g.width/2), round(oy-yy-384-10-g.height+6)))
+    return im, ox, oy
+def tresor_port():
+    """le trésor du royaume, palier 3 : l'armurerie dans la tour carrée à gauche, le fort rond de la poule au milieu, les coffres derrière leurs grilles à droite ; la poule en haut, la grande porte en bas"""
+    k = .62; R, HT = 176, 122; y = -118; xa, xc = -246, 268; L = TR.tour_(0, y, R, HT, k, pied=24, cordons=(), couronne=0)
+    L += [tour(0, y, HT-14, HT, ((HT-14, R+1), (HT-4, R+9), (HT, R+9)), C_, 'briques', h=8, r=R+6, g=groupe(), k_=k, dt=1)]
+    for i in range(40):
+        t = math.radians(i*9+4.5); u, v = (R+2)*math.cos(t), y+k*(R+2)*math.sin(t)
+        if v < y-50 and abs(u) < 90: continue
+        L.append(pave(u-9, u+9, v-4, v+4, HT, HT+14, C_, 'merlon', g=groupe(), dt=1))
+    yt = y-56; L += TR.tour_(0, yt, 72, HT+150, k, pied=10, cordons=(HT+56,), couronne=0)+CHP.cone_royal(0, yt, 78, HT+150, 130, k)
+    # l'armurerie : un corps carré, sa tour ronde crénelée, son haut toit
+    L += TR.bloc(xa-88, xa+88, -176, -20, 120, pied=22)+TR.tour_(xa, -100, 66, 232, k, pied=8, cordons=(150,), couronne=16)+TR.tour_(xa, -100, 46, 262, k, pied=8, cordons=(), couronne=0)+CHP.cone_royal(xa, -100, 50, 262, 112, k)
+    # la salle des coffres, une terrasse crénelée et sa tour d'angle
+    L += TR.bloc(xc-110, xc+96, -160, -28, 96, pied=20)+RP.crenele(xc-60, xc+70, -152, 96, C_)+TR.tour_(xc+96, -60, 36, 170, k, pied=24, cordons=(92,), couronne=0)+CHP.cone_royal(xc+96, -60, 38, 170, 78, k)
+    im, ox, oy = RP.rends(L, 900, 700, bas=50); f = lambda q, x, yy, z: im.alpha_composite(q.convert('RGBA'), (round(ox+x-q.width/2), round(oy+yy-z-q.height)))
+    herbe_(im, ox, oy, 0, y+40, 140, 48, HT); ft = yt+72*k; f(coquille_eclairee(36), 0, ft, HT+84); f(image_(RP.arche(34, 40, 'vantaux', 'haute', 'port')), 0, ft, HT+2)
+    fr = y+R*k; f(image_(RP.arche(84, 78, 'vantaux', 'haute', 'port')), 0, fr+4, 0); [f(image_(RP.fente('port')), x, fr-7, 54) for x in (-104, 104)]; [f(fort.etendard('port'), x, fr+1, 42) for x in (-72, 72)]
+    f(image_(RP.arche(80, 72, 'vantaux', 'basse', 'port')), xa, -18, 0); [f(image_(RP.fente('port')), xa+q*66, -20, 52) for q in (-1, 1)]; CM.accroche(im, round(ox+xa), round(oy-20-88), 'epee'); [f(croisee(19, 30), xa+q*24, -100+66*k-abs(q)*3, 166) for q in (-1, 0, 1)]
+    for x in (xc-54, xc+22): f(image_(RP.arche(58, 56, 'coffres', 'basse', 'port', rails=(54, 26, 6))), x, -27, 16)
+    CM.accroche(im, round(ox), round(oy+fr-96), 'coffre'); f(croisee(21, 32), xc+96, -60+36*k, 116)
+    return im, ox, oy
+TOUT = dict(grand=grand_galion, tresor=tresor_port, poupe=poupe, palais=palais_profil, ville=lambda: ville(0), ville1=lambda: ville(1), ville2=lambda: ville(2), fort=maison_fort, aile=maison_aile, arm=lambda: maison_aile(arm=True), arche=arche_)
 if __name__ == '__main__':
     im, ox, oy = TOUT[sys.argv[1]](); e = Image.new('RGBA', im.size, (32, 88, 132, 255)); e.alpha_composite(im); e.convert('RGB').save(sys.argv[2]); print(im.size)

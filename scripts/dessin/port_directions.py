@@ -59,4 +59,13 @@ def C(p):
     for k, x, y in ((0, 3000, 750), (0, 2180, 2542), (1, 1560, 2542), (2, 2640, 1412)): p.met(G.ville(k), x, y)
     p.barques([(2760, 1900, 's'), (2760, 2250, 's'), (900, 1660, 's')]); p.gens([(2600, 1700), (2600, 2000), (2300, 2190), (2000, 2190), (1500, 1520), (1750, 1540), (2850, 1500), (1700, 2630), (2300, 2640), (2900, 860)])
     return p.fini('C. La ville flottante', [('le palais : deux galions', 1640, 1620), ('la maison de la poule', 1840, 2225), ('la taverne', 3000, 890), ("l'herboristerie", 2640, 1610), ('le cachot', 2180, 2680), ('le dortoir', 1560, 2680)], (0, 100, 3900, 2960))
-if __name__ == '__main__': im = dict(A=A, B=B, C=C)[sys.argv[1]](Port(sys.argv[2])); im.convert('RGB').save(sys.argv[3]); print(im.size)
+def D(p):
+    """la jetée, réorganisée (R, 1/1/2027) : le marché, un pont où l'on se bat, le trésor du royaume (coffres, poule, armurerie), puis le palais"""
+    p.pontons([(420, 1416, 3000, 1592), (3296, 740, 3424, 1030), (3296, 1998, 3424, 2400), (2150, 740, 3330, 868), (1500, 2300, 3330, 2428)]); p.quai(1800, 1090, 2730, 1700, 80)
+    p.met(G.tresor_port(), 2245, 1480); p.met(G.grand_galion(), 1100, 1424)
+    for k, x, y in ((0, 2990, 750), (1, 2405, 750), (0, 2960, 2310), (1, 2380, 2310), (2, 1870, 2310)): p.met(G.ville(k), x, y)
+    for x, y in ((1850, 1660), (2680, 1660)): p.piece(VASQUE(), x, y)
+    p.barques([(1700, 2480, 's'), (2200, 2480, 's'), (2700, 2480, 's'), (700, 1650, 's'), (1500, 1650, 's')]); p.gens([(2250, 1560), (2150, 1640), (2350, 1640), (1900, 1530), (1160, 1500), (1400, 1540), (800, 1530), (2850, 1500), (2860, 1560), (2700, 860), (2600, 2400), (2050, 2390)])
+    return p.fini('Le port, réorganisé', [('le palais', 1160, 1620), ('le trésor du royaume', 2265, 1760), ("l'armurerie", 1990, 1570), ('les coffres', 2510, 1570), ('la taverne', 2990, 890), ('le dortoir', 2405, 890), ('le cachot', 2960, 2450), ("l'herboristerie", 2380, 2450), ('les pêcheurs', 1870, 2450)], (0, 200, 3900, 2760))
+def VASQUE(): q = RE.prends('la vasque de braises'); return q.crop(q.getbbox())
+if __name__ == '__main__': im = dict(A=A, B=B, C=C, D=D)[sys.argv[1]](Port(sys.argv[2])); im.convert('RGB').save(sys.argv[3]); print(im.size)

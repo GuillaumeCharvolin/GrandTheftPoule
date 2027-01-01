@@ -46,6 +46,6 @@ def image(t, u=1.):
     # l'ombre de la voile, qui avance
     m = Image.new('L', (W, HI)); d = ImageDraw.Draw(m); X = 262 + (1 - u) * 420 + 3 * s_(t, 1); d.polygon([(X - 118, -4), (X + 128, -4), (X + 176, 150), (X + 190, 224), (X + 90, 212), (X, 220), (X - 90, 212), (X - 186, 224), (X - 166, 150)], fill=1); roue(ImageDraw.Draw(m), X, 128, 104); M = np.array(m); A = np.array(im).astype(float)
     A[M == 1] = A[M == 1] * np.array((.64, .62, .76)); A[M == 2] = A[M == 2] * np.array((.32, .30, .46)); im = Image.fromarray(A.astype(np.uint8)); messager(im, t); return cadre(im)
-TEXTE = ("Le bruit de leur fortune franchit la mer,", "et l'Empire, dont l'emblème était un paon, exigea d'eux un tribut."); T = 140
+TEXTE = ("Ce village devint si riche que la nouvelle traversa la mer. L'Empire,", "dont l'emblème était un paon, exigea un tribut."); T = 140
 def une(f): u = min(1, max(0, (f - 22) / 40)); return P.lu(image(f % N, u * u * (3 - 2 * u)), f, T, TEXTE)
 if __name__ == '__main__': P.filme('planche2', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche2', image, TEXTE)

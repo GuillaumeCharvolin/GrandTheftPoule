@@ -90,7 +90,7 @@ def image(t, calme=1., va=1.):
     if calme < 1: a = decor(False).copy(); flammes(a, t); bataille(a, t)
     if calme > 0: b = decor(True).copy(); paix(b, t, va)
     im = a if b is None else b if a is None else Image.blend(a, b, round(calme * 8) / 8); poule(im, t, 1., 1 - .25 * calme); cendres(im, t, calme); return cadre(im)
-TEXTE = ("Les alliés d'hier prirent les armes. Le village se vida,", "et chaque famille partit fonder son propre royaume."); T = 236; COUPE = len("Les alliés d'hier prirent les armes.")
+TEXTE = ("Les alliés d'hier prirent les armes les uns contre les autres. Le village", "fut abandonné, et chaque famille partit fonder son propre royaume."); T = 236; COUPE = len("Les alliés d'hier prirent les armes les uns contre les autres.")
 def une(f):
     m = lambda a, b: min(1, max(0, (f - a) / (b - a))); n = min(COUPE, int((f - 14) * 2.8)) if f < 104 else COUPE + int((f - 104) * 2.8); return P.lu(image(f % N, m(96, 116), m(104, T)), f, T, TEXTE, n)
 if __name__ == '__main__': P.filme('planche13', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche13', image, TEXTE)

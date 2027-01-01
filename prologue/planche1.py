@@ -60,6 +60,6 @@ def image(t):
     im = decor().copy(); village(im, t); devant(im, t); d = ImageDraw.Draw(im)
     for i in range(6): x, y, e = 60 + i * 15 + 10 * s_(t, 1, i), 34 + (i * 17) % 26, 2 * s_(t, 4, i); d.line((x - 4, y - e, x, y, x + 4, y - e), fill=c('3a5070'))
     return cadre(im)
-TEXTE = ("Il était une île, et sur cette île un village prospère,", "que gouvernaient trois familles nobles."); T = 144
+TEXTE = ("Il y a bien longtemps, sur une île loin de tout, prospérait un village", "que gouvernaient trois familles nobles."); T = 144
 def une(f): return P.lu(image(f % N), f, T, TEXTE)
 if __name__ == '__main__': P.filme('planche1', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche1', image, TEXTE)

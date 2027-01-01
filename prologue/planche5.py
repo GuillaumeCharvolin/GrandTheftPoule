@@ -152,7 +152,7 @@ def image(t):
     for a in ((4, 124, .66, 0), (58, 124, .7, 1)): arrive(im, t, *a)
     cabre(im, t, 128, 122, .82, 2); arrivee(im, t); ane(im, t)
     out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("La deuxième donna la coupe d'or d'une grande course. Une ancêtre paysanne", "l'avait remportée face à des chevaux, sur l'âne de la famille.")
+TEXTE = ("La deuxième offrit une coupe d'or. Une de ses ancêtres, simple paysanne,", "l'avait remportée à dos d'âne, contre les meilleurs chevaux du pays.")
 def film():
     T = 150
     for f in range(T): yield P.fondu(P.ecrire(image(f % N), int((f - 14) * 2.8), TEXTE), min(1, f / 14, (T - 1 - f) / 14))

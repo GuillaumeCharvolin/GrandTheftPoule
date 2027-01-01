@@ -103,22 +103,29 @@ def chevalier(im, t, x, y, h, qui, chef, arme):      # la cuirasse, la cape de l
         elif arme == 'epee': p(k((0, -28), (4, -29), (8, -22), (8, -18), (4, -20)), FER[2]); l(k((8, -20), (19, -30)), FER[3], 2 if chef else 1); l(k((8, -23), (11, -19)), c('d8a23a'))
         elif arme == 'ecu': p(k((3, -26), (12, -26), (12, -17), (7.5, -10), (3, -17)), T[1]); p(k((3, -26), (7, -26), (7, -11), (3, -17)), T[2]); l(k((3, -26), (12, -26), (12, -17), (7.5, -10), (3, -17), (3, -26)), c('d8a23a'))
     piece(im, x, y, f)
+def porte(im, t, x, y, h, qui, ph, g=1):  # un chevalier qui tient l'étendard des deux mains, le drap au vent derrière lui
+    def f(im, x, y):
+        T = FAM[qui]; hx, hy = x + 9 * h, y - 64 * h; o = lambda u: 1.5 * math.sin(TAU * t / N * 2 + ph + u / 5) * u / 20; n = round(30 * h)
+        def d_(p, l):
+            l([(hx - x, 0), (hx - x, hy - y)], c('5c4030')); R = range(0, n + 1, max(1, n // 6)); H = [(hx - x - u, hy - y + 2 + o(u)) for u in R]; B_ = [(a, b + 17 * h - (2 if i == len(H) - 1 else 0)) for i, (a, b) in enumerate(H)]; m = ((H[-1][0] + 6 * h), (H[-1][1] + B_[-1][1]) / 2); p(H + [m] + B_[::-1], T[1]); [p([H[a], H[a + 1], B_[a + 1], B_[a]], T[2]) for a in (0, 2, 3)]; l(H, c('d8a23a')); l(B_, c('d8a23a')); p([(hx - x - 1, hy - y - 3), (hx - x + 1, hy - y - 3), (hx - x + 1, hy - y), (hx - x - 1, hy - y)], c('f2b23c'))
+        piece(im, x, y, d_); chevalier(im, t, x, y, h, qui, 0, 'lance')
+    if g > 0: f(im, round(x), round(y))
+    else: a = Image.new('RGBA', (W, HI)); f(a, W - 1 - round(x), round(y)); a = a.transpose(Image.FLIP_LEFT_RIGHT); im.paste(a, (0, 0), a)
 def etendard(im, t, x, y, qui, ph):      # une bannière par famille, dans le vent de mer
     T = FAM[qui]; o = lambda u: 1.4 * math.sin(TAU * t / N * 2 + ph + u / 5) * u / 20
     def f(p, l):
         l([(0, 0), (0, -52)], c('5c4030')); H = [(-u, -51 + o(u)) for u in range(0, 25, 4)]; B = [(-u, -39 + o(u) - (2 if u == 24 else 0)) for u in range(0, 25, 4)]; p(H + [(-19, -45 + o(19))] + B[::-1], T[1])
         for a in (0, 3): p([H[a], H[a + 1], H[a + 2], B[a + 2], B[a + 1], B[a]], T[2])
         l(H, c('d8a23a')); l(B, c('d8a23a')); p([(-1, -54), (1, -54), (1, -52), (-1, -52)], c('f2b23c'))
-    piece(im, x, y, f); emblemes.pose(im, x - 11, y - 45 + o(11), qui, True)
+    piece(im, x, y, f)
 def village(im):                         # un hameau de la côte : une tour, trois maisons (le royaume est au milieu de l'île)
     d = ImageDraw.Draw(im); d.polygon([(0, 128), (26, 131), (58, 141), (96, 154), (140, 168), (0, 168)], fill=HERBE[2]); d.polygon([(0, 128), (26, 131), (58, 141), (96, 154), (60, 148), (0, 138)], fill=HERBE[3]); d.line([(0, 128), (26, 131), (58, 141), (96, 154)], fill=HERBE[4])
-    # du fond vers nous : le clocher, puis les maisons
-    d.rectangle((17, 98, 27, 131), fill=c('b9a98c'), outline=NOIR); d.rectangle((23, 99, 26, 130), fill=c('8f8070')); d.polygon([(14, 98), (22, 82), (30, 98)], fill=c('4f6480'), outline=NOIR); d.polygon([(16, 97), (22, 84), (22, 97)], fill=c('79a9b8')); d.rectangle((20, 102, 23, 108), fill=c('3a2a2c'))
-    for x, y, w in ((9, 134, 12), (38, 140, 11), (66, 148, 9)):
-        d.rectangle((x - w, y - 9, x + w, y + 2), fill=c('b9a98c'), outline=NOIR); d.rectangle((x + 1, y - 8, x + w - 1, y + 1), fill=c('8f8070')); d.polygon([(x - w - 3, y - 9), (x - w + 4, y - 20), (x + w - 4, y - 20), (x + w + 3, y - 9)], fill=c('9a6a34'), outline=NOIR); d.polygon([(x - w - 1, y - 10), (x - w + 5, y - 19), (x - 1, y - 19), (x - 2, y - 10)], fill=c('cf9a4c')); d.rectangle((x - 5, y - 4, x - 2, y + 1), fill=c('3a2a2c')); d.point((x + 5, y - 4), fill=c('f7cf58'))
+    import batiments as B
+    B.pose(im, B.clocher(14, 36, 20, 'bleu', 'brume', False), 24, 134)
+    for x, y, w, g, k in ((6, 138, 28, 3, 'paille'), (42, 143, 28, 4, 'rouge'), (74, 152, 24, 5, 'paille')): B.pose(im, B.petite(w, k, 'pignon' if g % 2 else 'long', g, 'brume'), x, y)
 
-def paysan(im, t, x, y, i):
-    r = random.Random(i * 7 + 1); h = r.uniform(.64, .76) if i % 7 != 3 else .45; T = r.choice((('7a5a3a', 'a8804e', '4e3828'), ('5a6474', '8494a0', '3a4252'), ('8a6a4a', 'c09a66', '5c4432'), ('6a4038', '9c6450', '44282a'), ('56683e', '86965a', '37452e'))); T = [c(z) for z in T]; outil = i % 4 if h > .5 else 3; coiffe = r.randrange(4); w = 1.2 * s_(t, 2, i)
+def paysan(im, t, x, y, i, taille=None):
+    r = random.Random(i * 7 + 1); h = r.uniform(.64, .76) if i % 7 != 3 else .45; h = h if taille is None else taille * (.94 + .12 * h) * (.66 if i % 7 == 3 else 1); T = r.choice((('7a5a3a', 'a8804e', '4e3828'), ('5a6474', '8494a0', '3a4252'), ('8a6a4a', 'c09a66', '5c4432'), ('6a4038', '9c6450', '44282a'), ('56683e', '86965a', '37452e'))); T = [c(z) for z in T]; outil = i % 4 if i % 7 != 3 else 3; coiffe = r.randrange(4); w = 1.2 * s_(t, 2, i)
     def f(p, l):
         k = lambda *q: [(a * h, b * h) for a, b in q]
         if outil == 0: l(k((9, 0), (9, -46)), c('8a6038')); l(k((5, -52), (5, -47), (13, -47), (13, -52)), c('c8ccc4')); l(k((9, -53), (9, -47)), c('c8ccc4'))
@@ -137,7 +144,7 @@ def paysan(im, t, x, y, i):
 def foule(im, t):
     r = random.Random(23); G = []
     for i in range(40): x = 4 + i * 3.95 + r.uniform(-2, 2); G.append((x, sol_y(x) + (0, 8, 16)[i % 3] + r.uniform(-1, 2), i))
-    for x, q, ph in ((184, 'belette', 0), (228, 'renard', 1.6), (276, 'ours', 3.1)): etendard(im, t, x, round(sol_y(x)) + 2, q, ph)
+    for x, q, ph in ((184, 'belette', 0), (228, 'renard', 1.6), (276, 'ours', 3.1)): porte(im, t, x, round(sol_y(x)) + 1, .82, q, ph)
     for x, y, i in sorted(G, key=lambda g: g[1]): paysan(im, t, round(x), round(y), i)
     # trois familles : les fils et les filles derrière, le chef devant
     L = [(172, 3, .8, 'belette', 0, 'lance'), (187, 2, .84, 'belette', 0, 'ecu'), (180, 11, .66, 'belette', 0, 'epee'), (200, 9, .95, 'belette', 1, 'epee'), (215, 2, .84, 'renard', 0, 'lance'), (229, 3, .78, 'renard', 0, 'epee'), (222, 11, .62, 'renard', 0, 'ecu'), (243, 9, .95, 'renard', 1, 'epee'), (259, 2, .82, 'ours', 0, 'lance'), (272, 2, .86, 'ours', 0, 'lance'), (265, 11, .66, 'ours', 0, 'ecu'), (291, 7, .98, 'ours', 1, 'epee')]

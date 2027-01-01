@@ -1,4 +1,4 @@
-"""Les quinze planches à la suite, comme au lancement du jeu. python3 prologue/suite.py -> suite.mp4 et suite.gif
+"""Les quinze planches à la suite, comme au lancement du jeu. python3 prologue/suite.py [bande.wav] -> suite.mp4 (avec le son, si on le donne : prologue/son/mixe.py) et suite.gif
 Part des planche*.mp4 (les refaire d'abord : python3 prologue/planche11.py film)."""
 import multiprocessing, os, subprocess, sys, tempfile
 import numpy as np
@@ -29,7 +29,7 @@ def images(b):
 if __name__ == '__main__':
     with tempfile.NamedTemporaryFile('w', suffix='.txt') as f:
         f.writelines(f"file '{ICI}/planche{n}.mp4'\n" for n in PLANCHES); f.flush()
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', f.name, '-c', 'copy', '-movflags', '+faststart', os.path.join(ICI, 'suite.mp4')], check=True)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', f.name, *(['-i', sys.argv[1], '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k'] if len(sys.argv) > 1 else ['-c', 'copy']), '-movflags', '+faststart', os.path.join(ICI, 'suite.mp4')], check=True)
     with multiprocessing.Pool() as p: M = p.map(morceau, PLANCHES, 1)
     with open(os.path.join(ICI, 'suite.gif'), 'wb') as f:
         f.write(b'GIF89a' + W.to_bytes(2, 'little') + H.to_bytes(2, 'little') + b'\x70\0\0' + b'\x21\xff\x0bNETSCAPE2.0\x03\x01\0\0\0')

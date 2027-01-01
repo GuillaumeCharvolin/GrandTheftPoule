@@ -332,7 +332,7 @@ class Coin(Lieu):
             x, y = map(round, s.P(*q[:2]))
             if -760 < x < s.w+760 and -560 < y < s.h+1400: [s.mets(y+p if p > -800 else p, lambda I, f=f, x=x, y=y: f(I, x, y)) for p, f in PC_.garnie(nom)]      # sous -800 : à plat, sur le sol
         for sorte, X, Y in PL.OBJETS:
-            if sorte not in ('puits', 'etal', 'reverbere', 'epave') or X > 99 and 55 < Y < 73: continue      # la place forte des plaines se dessine à part
+            if sorte not in ('puits', 'etal', 'reverbere', 'epave') or X > 99 and 55 < Y < 73 or (X, Y) == (65.2, 42.2): continue      # la place forte des plaines se dessine à part ; le vieux puits du village abandonné aussi (`village_abandonne.puits`)
             x, y = map(round, s.P(X, Y))
             if not (-120 < x < s.w+120 and -20 < y < s.h+170): continue
             ou = 'hors' if math.dist((X, Y), (55, 57)) < 8 else 'montagnes' if Y < 25 else 'port' if X < 45 else 'plaines'; q = DH.PIECES[sorte](1, ou); s.image(q[0], x, y, *q[1:]); l = q[0].getbbox(); s.pied_roc[max(0, y-34):max(0, y+12), max(0, x-(l[2]-l[0])//2):max(0, x+(l[2]-l[0])//2)] = True
@@ -353,9 +353,11 @@ class Coin(Lieu):
         Y, X = np.mgrid[:s.h, :s.w]; e = ((X-x)/l)**2+((Y-y)/h)**2+.1*np.sin(X*.13+x)+.07*np.sin(X*.31); m = e < 1; s.im[(e < 1.22) & ~m & ~s.eau, :3] = (62, 56, 34); s.im[m, :3] = MG.EAU[2]; s.im[m & (np.sin(X*.21+Y*1.1)+np.sin(X*.07-Y*.8) > 1.1), :3] = MG.EAU[3]; s.im[m & (e > .84) & (Y < y), :3] = MG.EAU[1]
     def guets(s, ok, at):
         """les tours, les phares, les arbres et les rochers de guet (`guet.py`), là où le plan les met ; rien ne pousse devant"""
+        import village_abandonne as VA; VA.hameau(s)
         for k, (nat, nom, X, Y) in enumerate(PL.TOURS):
             x, y = map(round, s.P(X, Y))
-            if not (-220 < x < s.w+220 and -60 < y < s.h+400): continue
+            if not (-900 < x < s.w+900 and -700 < y < s.h+800 if nat == 'geant' else -220 < x < s.w+220 and -60 < y < s.h+400): continue
+            if nat == 'geant': VA.poser(s, x, y); continue      # l'arbre géant et les ruines du village abandonné
             l = {'geant': 150, 'guet': 50, 'phare': 80}.get(nat, 64); q = GU.piece(nat, (1 if Y < 26 else 0) if nat == 'guet' else 1+k % 2); s.pied_roc[max(0, y-70):max(0, y+(110 if nat == 'geant' else 40)), max(0, x-l):max(0, x+l)] = True
             if nat in ('b_roche', 'guet'): s.rocher_(q, x, y, 110) if nat == 'b_roche' else s.image(q[0], x, y, *q[1:])
             else: s.image(q[0], x, y, *q[1:])      # le phare est seul sur son sol : rien contre son pied, on en fait le tour (R, 28/12)

@@ -20441,8 +20441,8 @@
 {
 "sorte": "ruine",
 "nom": "La chapelle effondrée",
-"x": 64.2,
-"y": 37.8,
+"x": 64,
+"y": 37.25,
 "w": 1.9,
 "h": 1.3,
 "porte": "s",
@@ -20451,8 +20451,8 @@
 {
 "sorte": "ruine",
 "nom": "Une ruine (1)",
-"x": 62.1,
-"y": 38.1,
+"x": 61.85,
+"y": 37.95,
 "w": 1.2,
 "h": 0.9,
 "porte": "s",
@@ -20485,6 +20485,46 @@
 "y": 44.9,
 "w": 1.2,
 "h": 0.9,
+"porte": "n",
+"ou": null
+},
+{
+"sorte": "ruine",
+"nom": "La tour du hameau abandonné",
+"x": 96.03,
+"y": 31.3,
+"w": 0.8,
+"h": 0.5,
+"porte": "s",
+"ou": null
+},
+{
+"sorte": "ruine",
+"nom": "Une maison du hameau abandonné (1)",
+"x": 94.15,
+"y": 30.9,
+"w": 0.9,
+"h": 0.6,
+"porte": "s",
+"ou": null
+},
+{
+"sorte": "ruine",
+"nom": "Une maison du hameau abandonné (2)",
+"x": 92.46,
+"y": 32,
+"w": 0.9,
+"h": 0.6,
+"porte": "s",
+"ou": null
+},
+{
+"sorte": "ruine",
+"nom": "Une maison du hameau abandonné (3)",
+"x": 95.15,
+"y": 32.9,
+"w": 0.9,
+"h": 0.6,
 "porte": "n",
 "ou": null
 },

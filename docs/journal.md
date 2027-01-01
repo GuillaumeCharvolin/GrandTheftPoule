@@ -1044,3 +1044,6 @@
 
 ## Chantier : le village abandonné
 - **Trois directions pour l'arbre et les ruines, à choisir (1/1/2027)** (`scripts/dessin/village_abandonne.py`, `art/kit/esquisse-village-a.png`, `-b`, `-c` ; idées de Claude) : a, l'arbre qui avale la chapelle et les maisons dans ses racines ; **b, l'arbre à moitié brûlé par la guerre (recommandé)**, les armes des trois familles encore plantées à son pied ; c, la cour ronde des trois trônes (ours, renard, vison). Dans les trois : un tronc large comme une maison et demie, une chapelle de vieille pierre, une maison en ruine par famille. Ce sont des esquisses : le plan (`plan.py`, `monde.py`) n'a pas changé.
+## Chantier : la ville des montagnes (1/1/2027)
+- **R (utilisateur)** : « je veux un graphiste pour terminer le chantier de la Montagne » : c'est le « go » pour le cachot, qui attendait.
+- **Le cachot, trois directions esquissées, à choisir** (`scripts/dessin/cachot_montagnes.py`, `art/kit/esquisse-cachot-montagnes-{a,b,c}.png`) : **a** la paroi, des rangs de huit cellules taillées dans la montagne et une tour au milieu (un rang par palier) ; **b** l'aiguille, un piton seul dans l'eau, un anneau de cellules par palier, une seule passerelle ; **c** les cages pendues sous un pont fortifié, un rang par palier. Aucune nouvelle mécanique. Claude conseille a. L'emplacement n'est pas décidé.

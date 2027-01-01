@@ -67,6 +67,7 @@ def four(im, t, fond):
     n = 11                              # les claveaux de l'arche, éclairés par dessous
     for k in range(n):
         a0, a1 = math.pi * k / n + .015, math.pi * (k + 1) / n - .015; q = lambda r0, r1, a: (SX + r0 * math.cos(a), AY - r1 * math.sin(a)); o = FEU[4 if k % 2 else 5]; d.polygon([q(46, 24, a0), q(46, 24, a1), q(55, 32, a1), q(55, 32, a0)], fill=o, outline=FEU[1]); d.line([q(47, 25, a0), q(47, 25, a1)], fill=FEU[7])
+    K = [(SX - 9, AY - 23), (SX - 12, AY - 41), (SX + 12, AY - 41), (SX + 9, AY - 23)]; d.polygon(K, fill=FEU[5], outline=FEU[1]); d.line(K[1:3], fill=FEU[7]); emblemes.grave(im, SX, AY - 32, 'abeille', FEU[2], FEU[7])      # la clé de voûte : l'abeille de la guilde, taillée dans la pierre
     for x0, x1 in ((SX - 55, SX - 46), (SX + 46, SX + 55)):
         for y in (159, 171): d.rectangle((x0, y, x1, y + 11), fill=FEU[4 if y == 171 else 5], outline=FEU[1])
         x = x1 if x0 < SX else x0; d.line((x, 159, x, FY), fill=FEU[7])
@@ -74,7 +75,7 @@ def four(im, t, fond):
     b = Image.new('1', (W, HI)); ImageDraw.Draw(b).polygon(ARC(46, 24) + [(SX - 46, FY), (SX + 46, FY)], fill=1); B = np.array(b); a = TAU * t / N; n1 = bruit(33, 16, 30, 4); hh = (FY - YY) / 50
     v = 5.6 - hh * 5.4 - np.abs(XX - SX) / 50 + 1.5 * np.sin(n1 * 17 + YY / 9 + a * 2) * .8 + .35 * feu(t); peint(im, plages(np.clip(np.round(v), 0, 6).astype(int), 1), [FEU[3], FEU[4], FEU[4], FEU[5], FEU[6], FEU[7], METAL[3]], B)
     dedans = im.copy()
-    for o, (x, y, bas, ch) in zip([tresors()[i] for i in (1, 0, 2)], ((SX - 29, 178, 112, 38), (SX - 2, 178, 90, 48), (SX + 28, 178, 96, 34))):       # posés sur la sole ; ils s'affaissent dans l'or
+    for o, (x, y, bas, ch) in zip([tresors()[i] for i in (1, 0, 2)], ((SX - 29, 178, 98, 38), (SX - 2, 178, 90, 48), (SX + 28, 178, 94, 30))):       # posés sur la sole ; ils s'affaissent dans l'or
         A = np.array(o); L = bas - round(fond * ch); A[max(0, L):, :, 3] = 0; K = np.arange(160)[:, None]; r_ = A[..., 3] > 0
         if fond > .02: A[r_ & (K > L - 5)] = METAL[2] + (255,); A[r_ & (K > L - 3)] = METAL[4] + (255,)
         r0 = random.Random(x)           # les coulures : l'or perle le long de l'objet
@@ -128,19 +129,14 @@ def forgeron(im, t):
     p(F['tete'], c('7a4334')); p(h([(-12, -72), (-13, -81), (-10, -88), (-5, -89), (-4, -72)]), c('d08a58')); p(F['nez'], c('f0b878')); l(h([(-11, -80), (-8, -80)]), NOIR); l(h([(-13, -83), (-7, -83)]), c('e6dccb')); p(h([(1, -80), (4, -80), (4, -75), (1, -75)]), c('a05a42'))
     p(F['bonnet'], c('3a2226')); p(h([(-13, -82), (-11, -89), (-3, -93), (-4, -87), (-5, -83)]), c('7a4a32')); l(h([(-13, -82), (-11, -89), (-3, -93)]), c('d9945a'))
     p(F['barbe'], c('8d8088')); p(h([(-13, -74), (-18, -67), (-16, -59), (-9, -54), (-8, -64), (-7, -73)]), c('dcc4a0')); l(h([(-13, -72), (-13, -60)]), c('b09a86')); l(h([(-4, -70), (-6, -58)]), c('6a5f6c'))
-    emblemes.pose(im, x + 5, y - 41 + b, 'abeille', True, .85)       # l'abeille de la guilde, sur son habit
     # les tenailles, puis le bras au marteau
     l([(-24, -43), (-33, -42)], NOIR, 3); l([(-24, -43), (-33, -42)], c('8a7468')); p([(-28, -46), (-22, -47), (-21, -41), (-27, -40)], c('dc9459'))
 
 @functools.lru_cache(None)
 def tresors():
-    """Les mêmes objets que sur les planches d'avant, penchés ; chacun sur sa petite image, le bas au centre."""
-    v = lambda: Image.new('RGBA', (160, 160)); e = v(); d = ImageDraw.Draw(e); S = [c(x) for x in ('1a2236', 'a8641c', 'e0a030', 'ffe08a')]
-    x = 80; d.rectangle((x - 3, 62, x + 3, 150), fill=NOIR); d.rectangle((x - 2, 62, x - 1, 150), fill=S[3]); d.rectangle((x + 1, 62, x + 2, 150), fill=S[1]); d.line((x, 62, x, 150), fill=OR[3])
-    d.rectangle((x - 10, 57, x + 10, 62), fill=NOIR); d.rectangle((x - 9, 58, x + 9, 61), fill=OR[2]); d.line((x - 9, 58, x + 9, 58), fill=OR[4]); d.line((x - 9, 61, x + 9, 61), fill=OR[1])
-    d.rectangle((x - 2, 47, x + 2, 57), fill=NOIR); d.rectangle((x - 1, 47, x + 1, 57), fill=OR[1]); d.ellipse((x - 4, 40, x + 4, 48), fill=NOIR); d.ellipse((x - 3, 41, x + 3, 47), fill=OR[2]); d.rectangle((x - 2, 42, x - 1, 43), fill=OR[4])
-    g = v(); P5.coupe(ImageDraw.Draw(g), 80, 110, .46, 45); b = v(); g0 = P6.RX, P6.RY; P6.RX, P6.RY = 13, 12; P6.cadran.cache_clear(); s = P6.cadran(); P6.RX, P6.RY = g0; P6.cadran.cache_clear(); b.paste(s, (45, 48), s); n = c('d8344a'); dd = ImageDraw.Draw(b); dd.polygon([(73, 85), (79, 79), (81, 81)], fill=n); dd.polygon([(87, 75), (79, 79), (81, 81)], fill=c('c9dbe2')); dd.point((80, 80), fill=OR[4])
-    return e.rotate(-13, 0, center=(80, 80)), g.rotate(-6, 0, center=(80, 80)), b
+    """Les mêmes objets que sur les planches d'avant (prologue/tresors.py), penchés ; chacun sur sa petite image."""
+    import tresors as TR
+    return TR.vignette('epee', .8).rotate(167, 0, center=(80, 80)), TR.vignette('coupe', .56).rotate(-6, 0, center=(80, 80)), TR.vignette('boussole', .54)
 
 def premier_plan(im, t):
     d = ImageDraw.Draw(im)

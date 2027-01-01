@@ -24,25 +24,27 @@ def decor(t):
         d.rectangle((x - 34, 114, x + 34, 121), fill=PIERRE[5], outline=NOIR); d.line((x - 33, 115, x + 33, 115), fill=PIERRE[7])
     v = 2 + (sol - .5) * 3 + np.max([np.clip(2.6 - np.abs(XX - x - (XX - 240) * 0) / (16 + (YY - 150) * .35), 0, 2) for x in NX], 0) * 1.3 - (YY - 160) / 40; v = np.where((YY.astype(int) % 15 == 10) | (np.abs((XX - 240) / np.maximum(1 + (YY - 150) / 50, .5) % 40) < 1), v - 1, v); peint(im, crans(v, 0, 7), PIERRE, YY >= 160); d = ImageDraw.Draw(im); d.line((0, 160, W, 160), fill=NOIR); return im
 def tresors(im, t):
-    def epee(p, l): p([(-4, 10), (-5, -34), (0, -46), (5, -34), (4, 10)], o[2]); p([(-4, 10), (-5, -34), (0, -46), (0, 10)], o[4]); l([(0, -36), (0, 8)], o[1]); p([(-16, 9), (-13, 15), (13, 15), (16, 9), (6, 11), (-6, 11)], o[3]); l([(-15, 10), (-6, 11), (6, 11)], o[5]); p([(-2, 15), (2, 15), (2, 29), (-2, 29)], c('6a3a2c')); p([(-4, 28), (4, 28), (5, 33), (0, 37), (-5, 33)], o[3]); p([(-2, 31), (2, 31), (0, 34)], c('c4303a'))
-    def coupe(p, l):
-        for g in (-1, 1): l([(g * 17, -14), (g * 27, -12), (g * 25, 0), (g * 12, 7)], o[2], 3)
-        p([(-20, -20), (20, -20), (17, 0), (8, 11), (-8, 11), (-17, 0)], o[2]); p([(-20, -20), (4, -20), (3, 0), (0, 11), (-8, 11), (-17, 0)], o[3]); p([(-16, -17), (-8, -17), (-8, 4), (-13, -1)], o[4]); p([(-21, -24), (21, -24), (21, -19), (-21, -19)], o[4]); p([(-3, 11), (3, 11), (4, 24), (-4, 24)], o[2]); p([(-13, 29), (-9, 24), (9, 24), (13, 29), (13, 33), (-13, 33)], o[3]); l([(-19, -23), (19, -23)], o[5]); p([(-4, -10), (0, -14), (4, -10), (0, -5)], c('2f9a90'))
-    def bous(p, l):
-        E = lambda r: [(r * math.cos(z * TAU / 24), r * math.sin(z * TAU / 24)) for z in range(24)]; p([(-5, -25), (5, -25), (5, -33), (0, -37), (-5, -33)], o[3]); p([(-2, -29), (0, -33), (2, -29), (0, -26)], c('c4303a')); p(E(26), o[1]); p(E(24), o[3]); p(E(19), c('1a2c5c')); [p([(16 * math.cos(z * TAU / 8) - 1, 16 * math.sin(z * TAU / 8) - 1), (16 * math.cos(z * TAU / 8) + 1, 16 * math.sin(z * TAU / 8)), (16 * math.cos(z * TAU / 8), 16 * math.sin(z * TAU / 8) + 1)], o[4]) for z in range(8)]; a = 2.6 + .1 * s_(t, 2); q = lambda r, b: (r * math.cos(a + b), r * math.sin(a + b)); p([q(15, 0), q(4, 1.57), q(4, -1.57)], c('e0404a')); p([q(-15, 0), q(4, 1.57), q(4, -1.57)], c('f4f8ff')); l([(-20, -12), (-12, -20)], o[5], 2)
-    piece(im, NX[0], 72, epee); piece(im, NX[1], 78, coupe); piece(im, NX[2], 78, bous); d = ImageDraw.Draw(im)
-    for i, (x, y) in enumerate(((106, 40), (228, 58), (356, 62))):
+    import tresors as TR
+    for x, y, q, k in ((NX[0], 70, 'epee', 1.1), (NX[1], 74, 'coupe', 1.08), (NX[2], 72, 'boussole', 1.04)): TR.dessine(im, q, x, y, k, t)
+    d = ImageDraw.Draw(im)
+    for i, (x, y) in enumerate(((106, 38), (226, 54), (356, 58))):
         f = (t / N + i / 3) % 1
-        if f < .22: r = round(9 * math.sin(math.pi * f / .22)); d.line((x - r, y, x + r, y), fill=o[5]); d.line((x, y - r, x, y + r), fill=o[5])
-def noble(im, t, x, y, qui):             # de dos, la tête levée
-    T = P9.FAM[qui]; b = .7 * s_(t, 1, x); g = 1.3 if qui == 'ours' else .92 if qui == 'belette' else 1
+        if f < .22: r = round(11 * math.sin(math.pi * f / .22)); d.line((x - r, y, x + r, y), fill=o[5]); d.line((x, y - r, x, y + r), fill=o[5])
+def noble(im, t, x, y, qui):             # de dos, tout près de nous, à contre-jour : la lumière de la niche borde la tête et les épaules
+    F = P9.FAM[qui]; b = round(.8 * s_(t, 1, x)); S = [tuple(int(v * k) for v in F[0]) for k in (.55, .85)] + [tuple(int(v * .62) for v in F[1]), F[1]]; L = c('ffd88a'); M_ = c('c8843c'); a = Image.new('RGBA', (W, HI))
     def f(p, l):
-        k = lambda *q: [(a * g, e + (b if e < -30 else 0)) for a, e in q]
-        p(k((-19, 0), (-13, -36), (-13, -56), (-6, -62), (6, -62), (13, -56), (13, -36), (19, 0)), T[0]); p(k((-9, 0), (-6, -58), (6, -58), (9, 0)), T[1]); l(k((-14, -54), (-6, -61)), c('f0c060'), 2); l(k((6, -61), (14, -54)), c('f0c060'), 2); l(k((-18, -2), (18, -2)), c('b8842e'))
-        if qui == 'ours': p(k((-15, -40), (-14, -58), (-7, -64), (7, -64), (14, -58), (15, -40), (8, -46), (0, -38), (-8, -46)), c('4e3024')); l(k((-14, -57), (-7, -63), (7, -63), (14, -57)), c('d8944c')); p(k((-7, -62), (-8, -74), (-4, -79), (4, -79), (8, -74), (7, -62)), c('583527')); l(k((-8, -73), (8, -73)), c('f2b23c'), 2); l(k((-4, -79), (4, -79)), c('d8944c'))
-        if qui == 'renard': p(k((-14, -50), (-10, -62), (10, -62), (14, -50), (0, -46)), c('9c4a22')); p(k((-7, -60), (-8, -74), (-4, -79), (4, -79), (8, -74), (7, -60), (3, -44), (-3, -44)), c('b55c2a')); l(k((-8, -74), (8, -74)), c('f2b23c'), 2); l(k((-4, -79), (4, -79)), c('ffb060'))
-        if qui == 'belette': p(k((-13, -54), (-7, -63), (7, -63), (13, -54), (0, -50)), c('d8ccb8')); p(k((-6, -61), (-6, -70), (6, -70), (6, -61)), c('3e2822')); p(k((-15, -68), (-8, -71), (-8, -80), (8, -80), (8, -71), (15, -68), (0, -66)), T[1]); l(k((-8, -80), (8, -80)), c('d8a0e0')); p(k((6, -76), (15, -90), (24, -89), (14, -78)), c('f0ecdc'))
-    d = ImageDraw.Draw(im); d.polygon([(x - 18, y), (x + 18, y), (x + 26, y + 16), (x - 26, y + 16)], fill=NOIR); piece(im, x, y, f); emblemes.pose(im, x, y - 20, qui)          # brodé dans le dos
+        k = lambda *q: [(u, v + b) for u, v in q]
+        if qui == 'ours':
+            p(k((-44, 70), (-42, 18), (-38, -4), (-26, -16), (26, -16), (38, -4), (42, 18), (44, 70)), S[1]); p(k((-8, 70), (-10, 0), (10, 0), (8, 70)), S[2]); K = [c(z) for z in ('1e1318', '32201f', '4c3028', '74482f')]
+            p(k((-45, 22), (-42, -4), (-30, -17), (-12, -23), (12, -23), (30, -17), (42, -4), (45, 22), (38, 15), (33, 27), (25, 17), (18, 30), (8, 19), (0, 33), (-8, 19), (-18, 30), (-25, 17), (-33, 27), (-38, 15)), K[1]); [p(k((u - 3, v), (u + 3, v - 1), (u + 1, v + 8)), K[2 if (u + v) % 3 else 3]) for u, v in ((-32, -6), (-20, -10), (-8, -8), (6, -10), (18, -8), (30, -6), (-26, 5), (-13, 4), (0, 6), (13, 4), (26, 5), (-36, 8), (36, 8))]
+            p(k((-13, -14), (-15, -32), (-12, -43), (-5, -48), (5, -48), (12, -43), (15, -32), (13, -14), (5, -8), (-5, -8)), K[0]); [l(k((u, -44 + abs(u) * .5), (u * 1.1, -12)), K[2]) for u in (-9, -4, 2, 8)]; p(k((-15, -37), (-14, -41), (14, -41), (15, -37), (0, -34)), c('b87a30')); l(k((-13, -40), (13, -40)), L)
+        if qui == 'renard':
+            p(k((-32, 70), (-26, 24), (-24, 0), (-16, -12), (16, -12), (24, 0), (26, 24), (32, 70)), S[1]); p(k((-10, 70), (-7, 10), (7, 10), (10, 70)), S[2]); K = [c(z) for z in ('2c1418', '5c2a20', '96482a')]; p(k((-11, -10), (-12, -28), (-8, -35), (8, -35), (12, -28), (11, -10), (7, 22), (0, 30), (-7, 22)), K[0]); [l(k((u, -30), (u * 1.2, -4), (u * .5, 24)), K[1 + (u == 3)]) for u in (-7, -3, 3, 7)]
+            p(k((-13, -28), (0, -76), (13, -28), (0, -24)), S[2]); p(k((0, -74), (13, -28), (4, -25)), S[3]); p(k((0, -76), (8, -52), (24, -22), (34 + 2 * s_(t, 1), 20), (28, 22), (16, -14), (4, -48)), S[3]); l(k((1, -74), (9, -50), (25, -20), (34 + 2 * s_(t, 1), 19)), M_); l(k((-13, -28), (0, -25), (13, -28)), c('e8b048'), 2)
+        if qui == 'belette':
+            p(k((-34, 70), (-30, 22), (-28, 0), (-18, -12), (18, -12), (28, 0), (30, 22), (34, 70)), S[1]); p(k((-9, 70), (-8, 6), (8, 6), (9, 70)), S[2]); p(k((-29, 4), (-24, -9), (-10, -18), (10, -18), (24, -9), (29, 4), (14, 0), (0, 9), (-14, 0)), c('6e665c')); [l(k((u, -8), (u + 1, -4)), c('2c2830')) for u in (-20, -11, -2, 8, 18)]; p(k((-9, -12), (-10, -30), (10, -30), (9, -12)), c('2a1a1c'))
+            p(k((-28, -30), (-14, -35), (14, -35), (28, -30), (14, -26), (-14, -26)), S[2]); p(k((-13, -33), (-12, -46), (-5, -50), (6, -49), (13, -44), (13, -33), (0, -30)), S[3]); l(k((-13, -35), (0, -32), (13, -35)), c('e8b048'), 2); w = 2 * s_(t, 1, 2); p(k((10, -38), (20, -58), (36, -66), (48 + w, -56), (36, -52), (20, -40)), c('a8a094')); l(k((10, -38), (24, -55), (46 + w, -57)), c('f0e4cc'))
+    f2 = ImageDraw.Draw(a); f(lambda z, h: f2.polygon([(x + u, y + v) for u, v in z], fill=h), lambda z, h, w=1: f2.line([(x + u, y + v) for u, v in z], fill=h, width=w)); A = np.array(a); m = A[..., 3] > 0; E = m & ~np.roll(m, 1, 0); E2 = m & np.roll(E, 1, 0); cx = np.abs(XX - x) < 40; A[E2 & cx, :3] = M_; A[E & (YY < y + 4)] = L + (255,); V = m & (~np.roll(m, 1, 1) | ~np.roll(m, -1, 1)) & (YY < y + 30); A[V & ~E] = M_ + (255,); im.paste(Image.fromarray(A), (0, 0), m_ := Image.fromarray((m * 255).astype(np.uint8)))
 def coffres(im, t):
     def coffre(x, y, k, g, plein=0):       # renversé, le couvercle ouvert
         def f(p, l): q = lambda *z: [(a * g * k, b * k) for a, b in z]; p(q((-20, 0), (-24, -20), (4, -26), (8, -4)), BOIS[1]); p(q((4, -26), (24, -20), (26, 0), (8, -4)), NOIR); p(q((4, -26), (24, -20), (22, -17), (6, -22)), BOIS[3]); p(q((8, -4), (26, 0), (40, 4), (20, 6)), BOIS[2]); [l(q((a, -21 - a * -.05 - 1), (a + 4, -2)), o[2], 2) for a in (-16, -5)]; l(q((-24, -20), (4, -26)), BOIS[3], 2); l(q((4, -26), (8, -4)), o[3])
@@ -50,10 +52,15 @@ def coffres(im, t):
     coffre(54, 194, 1.1, 1); coffre(196, 186, .8, -1); coffre(432, 196, 1.15, -1); coffre(306, 188, .85, 1); coffre(22, 218, 1.5, 1); coffre(452, 222, 1.5, -1); d = ImageDraw.Draw(im); r = random.Random(12)
     for _ in range(46): x, y = r.choice((r.gauss(98, 24), r.gauss(384, 26), r.gauss(240, 60))), r.uniform(196, 220); d.ellipse((x - 2, y - 1, x + 2, y + 1), fill=o[2]); d.line((x - 1, y - 1, x + 1, y - 1), fill=o[4])
     for x, y, a in ((150, 208, 3), (330, 212, -3), (226, 214, 2)): d.polygon([(x - 9, y), (x + 7, y - 3 + a), (x + 10, y + 3 + a), (x - 6, y + 6)], fill=c('b8a488'), outline=NOIR); d.line((x - 4, y + 1, x + 5, y + a), fill=c('6a5850'))
+def lum(im, t):                          # l'or des niches descend en faisceaux jusqu'aux dalles
+    A = np.array(im).astype(float)
+    for x in NX: k = np.clip(1 - np.abs(XX - x) / (30 + (YY - 60) * .24), 0, 1) * np.clip(1 - (YY - 60) / 190, 0, 1) * (YY > 20); k = np.round(k * 5) / 5 * (.17 + .02 * s_(t, 1, x)); A = A * (1 - k[..., None]) + np.array((255, 206, 120)) * k[..., None]
+    v = np.clip(1.12 - np.hypot((XX - 240) / 330, (YY - 90) / 190) ** 2 * .7, .45, 1); im.paste(Image.fromarray(np.clip(A * v[..., None], 0, 255).astype(np.uint8)))
 def image(t):
     im = decor(t); tresors(im, t)
-    for x, q in zip(NX, FAMS): noble(im, t, x, 190, q)
-    coffres(im, t); d = ImageDraw.Draw(im); r = random.Random(5)
+    coffres(im, t); lum(im, t)
+    for x, q in zip(NX, FAMS): noble(im, t, x, 190 if q == 'renard' else 180, q)
+    d = ImageDraw.Draw(im); r = random.Random(5)
     for _ in range(70): x, p, w = r.uniform(70, 410), r.random(), r.uniform(1, 5); f = (t / N + p) % 1; d.point((x + w * math.sin(TAU * f), 20 + 140 * f), fill=c('e8c070') if p < .5 else c('9a7850'))
     return cadre(im)
 TEXTE = ("Les coffres furent vidés, mais l'Empire voulait davantage.", "Chaque famille dut alors sacrifier son bien le plus précieux."); T = 156

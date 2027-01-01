@@ -110,19 +110,10 @@ def ane(im, t):
     # la lumière du ravin, par en dessous
     l([(-41, 11), (-26, 7), (-18, 2), (-8, 5), (10, 6), (22, 3)], SOIR[6]); l([(28, 3), (43, -1), (57, -6), (67, -5)], SOIR[7]); l([(29, -5), (33, -15), (37, -24), (43, -23), (52, -20), (58, -22)], BORD); l([(41, -37), (43, -24)], F); l([(49, -32), (49, -21)], F); l([(48, -24), (36, -25), (24, -26)], F); l([(17, -39), (19, -43), (21, -44), (19, -46)], BORD); l([(-9, -13), (6, -13)], c('6d5a52'))
 
-def coupe(d, x, y, k, t):
-    S = [c(v) for v in ('0c0b1c', '8a4c1a', 'c8822a', 'f3b838', 'ffeeb0')]; q = lambda *p: [(x + a * k, y + b * k) for a, b in p]
-    d.polygon(q((-26, -64), (26, -64), (26, -52), (21, -38), (12, -29), (5, -26), (4, -12), (8, -7), (18, -3), (18, 5), (-18, 5), (-18, -3), (-8, -7), (-4, -12), (-5, -26), (-12, -29), (-21, -38), (-26, -52)), fill=S[0])
-    d.polygon(q((-23, -54), (23, -54), (19, -40), (11, -32), (0, -29), (-11, -32), (-19, -40)), fill=S[1]); d.polygon(q((-23, -54), (6, -54), (2, -40), (-4, -31), (-11, -32), (-19, -40)), fill=S[2]); d.polygon(q((-21, -53), (-12, -53), (-10, -40), (-6, -33), (-11, -33), (-17, -40)), fill=S[3]); d.line(q((-19, -52), (-16, -42), (-12, -36)), fill=S[4], width=2)
-    for a in range(-15, 18, 6): d.polygon(q((a, -51), (a + 2, -47), (a, -43), (a - 2, -47)), fill=c('2f9a90'))
-    X0, X1, Y0 = round(x - 24 * k), round(x + 24 * k), round(y - 62 * k); d.rectangle((X0, Y0, X1, Y0 + 4), fill=OR[2]); d.line((X0, Y0, X1, Y0), fill=OR[4]); d.line((X0, Y0 + 1, X1, Y0 + 1), fill=OR[3]); d.line((X0, Y0 + 4, X1, Y0 + 4), fill=OR[1])
-    d.rectangle(q((-2, -28), (2, -8)), fill=S[2]); d.polygon(q((-6, -20), (-3, -24), (3, -24), (6, -20), (3, -16), (-3, -16)), fill=OR[2]); d.line(q((-5, -20), (-3, -23), (2, -23)), fill=OR[4])
-    d.polygon(q((-7, -6), (7, -6), (15, -1), (-15, -1)), fill=S[2]); d.line(q((-7, -6), (-14, -2)), fill=S[4]); d.rectangle(q((-16, -1), (16, 3)), fill=OR[2]); d.line(q((-16, -1), (10, -1)), fill=OR[3])
-    f = t / N * 1.7
-    if f < 1: xx = round(X0 + 1 + (X1 - X0 - 5) * f); d.rectangle((xx, Y0, xx + 3, Y0 + 2), fill=(255, 255, 255))
-    g = round(17 * max(0, 1 - abs(f - 1.12) * 4)); X, Y = X0 + 5, Y0 + 1
+def coupe(im, x, y, k, t):                # le modèle de prologue/tresors.py, et un éclat
+    import tresors as TR
+    TR.dessine(im, 'coupe', x, y, k, t); d = ImageDraw.Draw(im); g = round(17 * max(0, 1 - abs(t / N * 1.7 - 1.12) * 4)); X, Y = round(x - 17 * k), round(y - 22 * k)
     if g: d.line((X - g, Y, X + g, Y), fill=OR[4]); d.line((X, Y - g, X, Y + g), fill=OR[4]); d.rectangle((X - 1, Y - 1, X + 1, Y + 1), fill=(255, 255, 255))
-
 def arrivee(im, t):                     # l'autre bord : un autel de pierre, deux grands étendards, la coupe
     d = ImageDraw.Draw(im); A = PIERRE
     for x, h, l_, i in ((460, 128, 40, 0), (386, 104, 28, 1)):
@@ -133,7 +124,7 @@ def arrivee(im, t):                     # l'autre bord : un autel de pierre, deu
     x, y = 424, float(bordd(424.)) + 3
     for x0, x1, y0, y1 in ((-30, 30, -8, 0), (-24, 24, -15, -8), (-17, 17, -34, -15), (-21, 21, -39, -34)):
         d.rectangle((x + x0, y + y0, x + x1, y + y1), fill=A[3]); d.rectangle((x + x0 + (x1 - x0) * .6, y + y0, x + x1, y + y1), fill=A[1]); d.line((x + x0, y + y0, x + x1, y + y0), fill=A[6]); d.line((x + x0, y + y0, x + x0, y + y1), fill=BORD)
-    d.line((x - 11, y - 30, x - 11, y - 19), fill=A[1]); d.line((x - 5, y - 30, x - 5, y - 19), fill=A[1]); d.line((x - 16, y - 24, x + 4, y - 24), fill=A[2]); coupe(d, x, y - 42, .74, t)
+    d.line((x - 11, y - 30, x - 11, y - 19), fill=A[1]); d.line((x - 5, y - 30, x - 5, y - 19), fill=A[1]); d.line((x - 16, y - 24, x + 4, y - 24), fill=A[2]); coupe(im, x, round(y - 68), .86, t)
 
 def oiseaux(im, t):                     # tout petits, dans le ravin : ils disent la hauteur
     d = ImageDraw.Draw(im)

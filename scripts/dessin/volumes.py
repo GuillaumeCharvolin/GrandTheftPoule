@@ -94,6 +94,9 @@ def grain(q, X, Y, Z, n, g):
     if 'ux' in q and q['f'] == 'pave' and (q.get('axe', 'x') == 'x' or q['t'] in ('vitre', 'fer')) and q['t'] != 'maconne': X = X-q['ux']+200 if q['t'] != 'bois' else X-q['ux']+200      # une pièce copiée : le fil part d'elle, pas du mur
     t = q['t']; haut = n[..., 2] > .5; face = ~haut; k = dict(lame=q.get('lame', 0), long=q.get('long', 0)); zero = np.zeros(X.shape, int), np.zeros(X.shape, bool)
     if q['f'] == 'taille' and t == 'bois': a = q['axe']; u = X*a[0]+Y*a[1]+Z*a[2]; w = np.where(abs(a[0]) > .8, np.where(haut, Y, Z), X); return bois(u, w, g, **k)
+    if t == 'borde':      # un bordé ou un pont de navire, comme le pont du port : chaque planche est une pièce d'un seul ton, avec une ou deux veines franches, jamais un grain semé (qui moucheté sur les pans de biais)
+        long, lame, a = q.get('long', 90), q.get('lame', 8), q.get('axe', (1, 0, 0)); a = (1, 0, 0) if isinstance(a, str) else a; u = X*a[0]+Y*a[1]+Z*a[2]+4000; w = np.where(haut, Y, Z)+4000; k = np.floor(w/lame).astype(int); H = hasard(g+70); u = u+H[k % 97, 3]*long*3; j = np.floor(u/long).astype(int); h = H[(k*7+j) % 97, (j*3+k) % 97]; h2 = H[(k*5+j*11) % 97, (j+40) % 97]
+        f, r = u-j*long, w-k*lame; d = np.where(h < .27, -1, np.where(h > .76, 1, 0)); veine = (np.floor(r) == (lame//2+(h2 > .5))) & (f > 8+h2*30) & (f < 22+h2*30+h*26) & (np.abs(n[..., 0]) < .25); c = np.zeros(X.shape, bool); c[1:] = k[1:] != k[:-1]; return np.where(veine, d-1, d), c | (np.floor(f) == 0)
     if t == 'bois':
         axe = q.get('axe', 'x')
         if axe == 'x': return bois(X, np.where(haut, Y-(q.get('y0', 0)), Z-(q.get('z0', 0)))+.01 if q['f'] == 'pave' else np.arctan2(Z-q['z'], Y-q['y'])*q['r'], g, **k)

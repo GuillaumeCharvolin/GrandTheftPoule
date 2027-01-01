@@ -140,10 +140,12 @@ def vitrage(x, z, w=21, h=34, y=1): return (x, y, z, w, h)
 def profil(L=1060, l=180, H=136, etages=((190, 360), (246, 270), (300, 180)), avant=(40, 210), mats=((-250, 400, 170), (30, 560, 300), (270, 440, 210)), rangs=2, voiles=(1,), porte_=None, roi=True, sans=(), canots=(.2, 0), vison=False):
     """un galion de côté. etages : (la hauteur, la longueur) de chaque étage de la poupe ; mats : (x, hauteur, vergue), x compté de la poupe vers la proue"""
     a = -L/2; P = contour(L, l, 1.0, .3); lm = 8 if L > 600 else 6; E = 5 if L > 600 else 3; acc = OR if roi else CYAN
-    K = [tranche(P, H, 0, H, BORDE, graine=5, lame=lm), tranche(P, H, H-3*E, H-E, VIOLET, 1.6, 'uni', dt=1), tranche(P, H, H-4*E, H-3*E, acc, 2, 'uni', dt=0), tranche(P, H, H*.5, H*.5+E, FONCE, 2, graine=3), tranche(P, H, 0, 9, M.CUIVRE, 1, 'uni', dt=0), tranche(P, H, H-1, H, PONT, -2, lame=lm, dt=0, graine=2)]
+    b_ = 1 if roi else 0
+    def tranche(*A_, **k_): return F.tranche(*A_, **({**k_, 't': 'borde', 'long': 104 if L > 600 else 62} if 'lame' in k_ else k_))
+    K = [tranche(P, H, 0, H, BORDE, graine=5, lame=lm), tranche(P, H, H-3*E-b_, H-E+b_*2, VIOLET, 1.6, 'uni', dt=1), tranche(P, H, H-4*E-b_, H-3*E-b_, acc, 2, 'uni', dt=0), tranche(P, H, H*.5, H*.5+E, FONCE, 2, graine=3), tranche(P, H, 0, 9, M.CUIVRE, 1, 'uni', dt=0), tranche(P, H, H-1, H, PONT, -2, lame=lm, dt=0, graine=2)]
     bas = H; V = []
     for i, (z1, lo) in enumerate(etages):
-        x1 = a+lo; K += [tranche(P, H, bas, z1, BORDE, x0=a-40, x1=x1, graine=8+i, lame=lm), tranche(P, H, z1-2*E-1, z1-E, VIOLET, 1.6, 'uni', x0=a-40, x1=x1, dt=1), tranche(P, H, z1-3*E, z1-2*E-1, acc, 2, 'uni', x0=a-40, x1=x1, dt=0), tranche(P, H, z1-1, z1, PONT, -2, x0=a-40, x1=x1, lame=lm, dt=0, graine=4)]
+        x1 = a+lo; K += [tranche(P, H, bas, z1, BORDE, x0=a-40, x1=x1, graine=8+i, lame=lm), tranche(P, H, z1-2*E-1-5*b_, z1-E+3*b_, VIOLET, 1.6, 'uni', x0=a-40, x1=x1, dt=1), tranche(P, H, z1-3*E-6*b_, z1-2*E-1-5*b_, acc, 2, 'uni', x0=a-40, x1=x1, dt=0), tranche(P, H, z1-1, z1, PONT, -2, x0=a-40, x1=x1, lame=lm, dt=0, graine=4)]
         nx = a+etages[i+1][1] if i+1 < len(etages) else None; K += [q for q in bastingue(P, H, z1, 10, BORDE, a-40, x1, e=4)]+([pave(x1, x1+3, -l+8, -8, z1-3*E, z1+10, FONCE, 'bois', axe='y', g=groupe(), dt=1)]); n = max(2, int((lo-70)//38)); V += [(x, .8, bas+5, 21, 30) for x in np.linspace(a+62, x1-26, n)] if L > 600 else [(x, .8, bas+5, 15, 20) for x in np.linspace(a+34, x1-16, max(1, int((lo-30)//26)))]; bas = z1
     fx = L/2-avant[1]; K += [tranche(P, H, H, H+avant[0], BORDE, x0=fx, x1=L/2+60, graine=9, lame=lm), tranche(P, H, H+avant[0]-2*E, H+avant[0]-E, VIOLET, 1.6, 'uni', x0=fx, x1=L/2+60, dt=1), tranche(P, H, H+avant[0]-1, H+avant[0], PONT, -2, x0=fx, x1=L/2+60, lame=lm, dt=0)]+bastingue(P, H, H+avant[0], 10, BORDE, fx, L/2+60, e=4)+bastingue(P, H, H, 12, BORDE, a+etages[0][1], fx, trou=porte_, e=4)
     droite = L/2-l*1.0-14
@@ -154,8 +156,9 @@ def profil(L=1060, l=180, H=136, etages=((190, 360), (246, 270), (300, 180)), av
         z = H+(avant[0] if x > fx else 0)
         for z1, lo in etages: z = z1 if x < a+lo else z
         k = L/1040; R_m = max(3.4, 11*k); K += [tour(x, -l/2, z, z+h, ((z, R_m), (z+h, R_m*.5)), CHENE, 'uni', g=groupe(), k_=.8, dt=1), tour(x, -l/2, z, z+6, ((z, R_m*1.5), (z+6, R_m*1.3)), FONCE, 'uni', g=groupe(), k_=.8, dt=1)]
-    g_ = L/1060; K += ecoutille(L*.1, -l*.3, H, 86*g_ if roi else 34, 56*g_ if roi else 20)+[q for x in [u*L for u in canots] for q in chaloupe(x, -l*.62, H, 90*g_+20, 34*g_+8)]+(cabestan(L/2-130, -l/2+3, H+avant[0])+barre(a+etages[0][1]-40, -l*.4, etages[0][0]) if roi else [])
+    g_ = L/1060; K += ecoutille(L*.1, -l*.3, H, 86*g_ if roi else 34, 56*g_ if roi else 20, **(dict(pas=8, e=2.8) if roi else {}))+[q for x in [u*L for u in canots] for q in ()]+(cabestan(L/2-130, -l/2+3, H+avant[0])+barre(a+etages[0][1]-40, -l*.4, etages[0][0]) if roi else [])
     Lb = L*.17; K += [penche((L/2+Lb/2-18, -l/2, H+avant[0]+Lb*.2), (Lb, 9 if L > 600 else 4, 9 if L > 600 else 4), ry=-22, m=CHENE, t='uni', g=groupe(), dt=1)]
+    K = [dict(q, t='borde', lame=5, long=70) if q['f'] == 'taille' and q['t'] == 'bois' else q for q in K]
     top = max([h for _, h, _ in mats]+[120])+H+l+120; W_ = int(L*1.3)+120
     im, ox, oy = rends(miroir(K), W_, int(top), bas=40, peint=[lambda im, ox, oy: ecume_g(im, ox, oy, P, H)]); d = ImageDraw.Draw(im)
     V = [q for q in V if not any(abs(q[0]-a_) < r_ and z0 <= q[2] < z1 for a_, r_, z0, z1 in sans)]
@@ -169,18 +172,22 @@ def profil(L=1060, l=180, H=136, etages=((190, 360), (246, 270), (300, 180)), av
             if i in voiles: v = voile(ww-20, hv, plis=max(5, 2*round((ww-20)/90)+1)); v = voile_vison(v) if vison and u < .9 else v; im.alpha_composite(v, (X_-v.width//2, yv+2))
             else:
                 g = groupe(); n = max(4, round(ww/22)); f_, a_, b_ = rends([rondin(-ww/2+10+(ww-20)/n*j, -ww/2+10+(ww-20)/n*(j+1), 0, 10, 8 if j % 2 else 9.5, TOILE, 'uni', g=g, dt=0) for j in range(n)] if L > 600 else [rondin(-ww/2+6+(ww-12)/n*j, -ww/2+6+(ww-12)/n*(j+1), 0, 6, 3.4 if j % 2 else 4, TOILE, 'uni', g=g, dt=0) for j in range(n)], ww+20, 44, bas=14); f_ = np.array(f_); f_[f_[..., 3] < 200] = 0; f_ = Image.fromarray(f_); im.alpha_composite(f_, (X_-a_, yv+(18 if L > 600 else 9)-b_+4))
+                for j_ in range(1, n): gx = round(X_-ww/2+(10 if L > 600 else 6)+(ww-(20 if L > 600 else 12))/n*j_); e_h = 24 if L > 600 else 12; d.rectangle((gx-2, yv+3, gx+2, yv+3+e_h), fill=(0, 0, 0, 255)); d.rectangle((gx-1, yv+3, gx+1, yv+2+e_h), fill=CORDE[2][:3]+(255,)); d.line((gx+1, yv+3, gx+1, yv+2+e_h), fill=CORDE[4][:3]+(255,))
             r_ = 6 if L > 600 else 3; t, a_, b_ = rends([rondin(-ww/2, ww/2, 0, r_, r_, FONCE, 'uni', g=groupe(), dt=1)], ww+20, 40, bas=14); t = np.array(t); t[t[..., 3] < 200] = 0; t = Image.fromarray(t); im.alpha_composite(t, (X_-a_, yv-b_+4))
         flamme(im, X_+1, Yt-3, VIOLET if i != 1 or not roi else OR, 60 if L > 600 else 28)
     return im, ox, oy
 def ecume_g(im, ox, oy, P, H):
-    """l'écume à la flottaison, la proue à gauche"""
-    A_ = aretes(P); d = im.load()
-    for x in range(int(min(p[0] for p in P)), int(max(p[0] for p in P))):
-        Y = [(dd-p*H-a*(x+.5))/b for a, b, dd, p in A_ if b > .05]
-        if not Y or min(Y) < -3: continue
-        y = oy+int(round(min(Y))); s = (x*7+x//5) % 13
-        for j, c in ((1, EAU[4] if s < 8 else EAU[3]), (2, EAU[3] if s < 6 else None)):
-            if c and 0 <= ox-x < im.width and 0 <= y+j < im.height and d[ox-x, y+j][3] < 255: d[ox-x, y+j] = c
+    """l'écume à la flottaison (celle de `flotte.ecume`), posée sous le dernier pixel de la coque"""
+    a = np.array(im); plein = a[..., 3] > 250; bas = a.shape[0]-1-np.argmax(plein[::-1], 0)
+    for x in np.nonzero(plein.any(0))[0]:
+        y = bas[x]; s = (x*7+x//5) % 13
+        if y < oy-H*.72: continue
+        for j, c in ((1, EAU[4] if s < 8 else EAU[3]), (2, EAU[3] if s < 6 else None), (3, EAU[4] if s in (3, 4) else None)):
+            if c and y+j < a.shape[0]: a[y+j, x] = c
+    im.paste(Image.fromarray(a))
+def propre(r):
+    """avant de montrer : un seul trait noir là où deux formes se touchent (`base.affine`)"""
+    import base; im, ox, oy = r; a = np.array(im); m = a[..., 3] < 250; o = a[m].copy(); a[m] = 0; base.affine(a); a[m] = o; return Image.fromarray(a), ox, oy
 def palais_profil(): 
     """le palais de côté : deux rangs de fenêtres dans la coque, trois étages à la poupe, la grande porte dans le flanc"""
     im, ox, oy = profil(); im = im.copy(); s = Toile(im.width, im.height, im.height-oy); s.cx = ox; s.X = np.mgrid[:im.height, :im.width][1]-ox; a = -530
@@ -262,15 +269,17 @@ def figure_de_proue():
 def grand_galion():
     """le palais : le plus grand bateau du port ; quatre étages à la poupe, sa tourelle, ses voiles au vison, un dais royal, des verrières"""
     L, l, H = 1180, 200, 146; E_ = ((206, 430), (266, 330), (326, 235), (384, 150)); mats = ((-330, 380, 190), (20, 640, 360), (320, 500, 250)); a = -L/2; fx = L/2-240
-    im, ox, oy = profil(L=L, l=l, H=H, etages=E_, avant=(56, 240), mats=mats, voiles=(1, 2), canots=(.15,), vison=True); im = im.copy(); s = Toile(im.width, im.height, im.height-oy); s.cx = ox; s.X = np.mgrid[:im.height, :im.width][1]-ox
+    im, ox, oy = profil(L=L, l=l, H=H, etages=E_, avant=(56, 240), mats=mats, voiles=(1, 2), canots=(), vison=True); im = im.copy(); s = Toile(im.width, im.height, im.height-oy); s.cx = ox; s.X = np.mgrid[:im.height, :im.width][1]-ox
     for z0, lo in ((130, None), *((z-16, lo) for z, lo in E_)):
-        x0, x1 = (-(L/2-214) if lo is None else L/2-lo), L/2-60; b = s.rect(x0, x1, z0, z0+14); ecaille(s, b, VI, 14, 7); moulure(s, s.rect(x0, x1, z0-5, z0), z0-5); [s.noir(s.rect(x0, x1, z, z+1)) for z in (z0-1, z0-6, z0+14)]
+        x0, x1 = (-(L/2-l) if lo is None else L/2-lo), L/2-60; b = s.rect(x0, x1, z0, z0+14); ecaille(s, b, VI, 14, 7); moulure(s, s.rect(x0, x1, z0-5, z0), z0-5); [s.noir(s.rect(x0, x1, z, z+1)) for z in (z0-1, z0-6, z0+14)]
     im.alpha_composite(s.image()); colle_ = lambda q, x, z: im.alpha_composite(q, (round(ox+x-q.width/2), round(oy-z-q.height)))
     # les verrières du pont et le dais royal, sur le pont
     def sur(L_, w, h, x, y, z): q, u, v = rends(L_, w, h, bas=24); q = np.array(q); q[q[..., 3] < 200] = 0; im.alpha_composite(Image.fromarray(q), (round(ox+x)-u, round(oy+y-z)-v))
-    g = groupe(); lu = gam('8c3c0c e08820 f8b840 ffe088 fff8d8'); sur([pave(-62, 62, -76, 0, 0, 9, FONCE, 'bois', g=groupe(), dt=1), pave(-56, 56, -70, -6, 9, 12, lu, 'uni', g=g, dt=0)]+[pave(x, x+3, -70, -6, 12, 13, CHENE, 'uni', g=groupe(), dt=0) for x in np.linspace(-56, 53, 7)]+[pave(-56, 56, y, y+3, 12, 13, CHENE, 'uni', g=groupe(), dt=0) for y in np.linspace(-70, -9, 4)], 160, 130, 74, -46, H)
+    g = groupe(); lu = gam('8c3c0c e08820 f8b840 ffe088 fff8d8'); sur([pave(-62, 62, -76, 0, 0, 9, FONCE, 'bois', g=groupe(), dt=1), pave(-56, 56, -70, -6, 9, 12, lu, 'vitre', g=g, dt=0)]+[pave(x, x+3, -70, -6, 12, 13, CHENE, 'uni', g=groupe(), dt=0) for x in np.linspace(-56, 53, 7)]+[pave(-56, 56, y, y+3, 12, 13, CHENE, 'uni', g=groupe(), dt=0) for y in np.linspace(-70, -9, 4)], 160, 130, 74, -46, H)
     n = 7; w = 112/n; sur([pave(x, x+4, y-4, y, 0, 54, CHENE, 'uni', axe='z', g=groupe(), dt=1) for x in (-52, 48) for y in (-62, 0)]+[taille([(0, .45, 1, 58+.45*3+22), (0, -.45, 1, 58+.45*70+22-14), (1, 0, 0, -56+w*(j+1)), (-1, 0, 0, 56-w*j), (0, 0, -1, -52), (0, 1, 0, 5), (0, -1, 0, 70)], ROI if j % 2 else TOILE, 'uni', 7777, dt=-1) for j in range(n)]+[pave(-56+w*j, -56+w*(j+1), 5, 6, 54, 76, ROI if j % 2 else TOILE, 'uni', g=7777, dt=1) for j in range(n)]+[pave(-57, 57, 4, 7, 48, 54, OR, 'uni', g=groupe(), dt=1)], 160, 190, 502, -46, 384)
     for x, zm, h, z1, e in ((20, H, 640, H+12, 150), (320, H, 500, H+12, 130)): y_ = round(oy-l/2-zm-h*.395); haubans_(im, ox-x, y_, [round(ox-x+e*(u-.5)) for u in np.linspace(0, 1, 5)], round(oy-z1))
+    b_ = F.BARRE; F.colle(im, round(ox-(a+430-40)), round(oy-l*.4-206-11), b_)
+    import barques as BA; q, u, v = BA.barque('n', 0)[:3]; x, y = round(ox-L*.5+353), round(oy-l/2-H+20); o = Image.new('RGBA', q.size); o.paste((30, 14, 4, 90), (0, 0), q.getchannel('A').point(lambda c: 255*(c > 0))); im.alpha_composite(o, (x-u-7, y-v+5)); im.alpha_composite(q, (x-u, y-v))
     p = portail(74, 86); colle_(p, 60, 16); [colle_(fort.etendard('port'), 60+q*80, 36) for q in (-1, 1)]
     t, u, v = tourelle(); im.alpha_composite(t, (round(ox+L/2-56)-u, oy-v+14-36)); f = figure_de_proue(); im.alpha_composite(f, (round(ox-L/2)-46, round(oy-l/2-H-56-46)))
     for yy in (l*.3, l*.72): g = fanal(60); im.alpha_composite(g, (round(ox+L/2-4-g.width/2), round(oy-yy-384-10-g.height+6)))
@@ -295,6 +304,6 @@ def tresor_port():
     for x in (xc-54, xc+22): f(image_(RP.arche(58, 56, 'coffres', 'basse', 'port', rails=(54, 26, 6))), x, -27, 16)
     CM.accroche(im, round(ox), round(oy+fr-96), 'coffre'); f(croisee(21, 32), xc+96, -60+36*k, 116)
     return im, ox, oy
-TOUT = dict(grand=grand_galion, tresor=tresor_port, poupe=poupe, palais=palais_profil, ville=lambda: ville(0), ville1=lambda: ville(1), ville2=lambda: ville(2), fort=maison_fort, aile=maison_aile, arm=lambda: maison_aile(arm=True), arche=arche_)
+TOUT = dict(grand=lambda: propre(grand_galion()), tresor=lambda: propre(tresor_port()), poupe=poupe, palais=palais_profil, ville=lambda: ville(0), ville1=lambda: ville(1), ville2=lambda: ville(2), fort=maison_fort, aile=maison_aile, arm=lambda: maison_aile(arm=True), arche=arche_)
 if __name__ == '__main__':
     im, ox, oy = TOUT[sys.argv[1]](); e = Image.new('RGBA', im.size, (32, 88, 132, 255)); e.alpha_composite(im); e.convert('RGB').save(sys.argv[2]); print(im.size)

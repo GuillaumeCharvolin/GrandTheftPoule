@@ -92,10 +92,10 @@ def barre(x, y, z):
     """la roue du timonier, sur son pied (la roue se peint : `peint_barre`)"""
     g = groupe(); return [pave(x-2.6, x+2.6, y-6, y, z, z+11, CHENE, 'uni', g=g, dt=0), pave(x-4, x+4, y-7, y+1, z, z+2, FONCE, 'uni', g=groupe(), dt=1)]
 BARRE = grille(('......kk......', '......kk......', '..kk.kkkk.kk..', '..kkkfeekkkk..', '...kekkkkek...', '..kekkfkkkek..', '..kfkkfkkkfk..', 'kkkekffffkekkk', 'kkkekffffkekkk', '..kfkkfkkkfk..', '..kekkfkkkek..', '...kekkkkek...', '..kkkkeekkkk..', '..kk.kkkk.kk..', '......kk......', '......kk......'), dict(e=CHENE[2], f=CHENE[4]))
-def ecoutille(x, y, z, w=26, p=16, fer_=False):
+def ecoutille(x, y, z, w=26, p=16, fer_=False, pas=4.4, e=1.6):
     """une trappe : son cadre, son caillebotis (fer_ : des barreaux, c'est le cachot dessous)"""
     q = groupe(); L = [pave(x-w/2, x+w/2, y-p, y, z, z+4, FONCE, 'bois', g=groupe(), dt=1), pave(x-w/2+3, x+w/2-3, y-p+3, y-3, z+4, z+4.2, NOIR, 'uni', g=q, dt=-2)]; m = FER if fer_ else CHENE
-    return L+[pave(a, a+1.6, y-p+3, y-3, z+4.2, z+5, m, 'uni', g=q, dt=0) for a in np.arange(x-w/2+5.4, x+w/2-4, 4.4)]+[pave(x-w/2+3, x+w/2-3, b, b+1.4, z+4.2, z+5, m, 'uni', g=q, dt=0) for b in np.arange(y-p+5.6, y-4, 4.4)]
+    return L+[pave(a, a+e, y-p+3, y-3, z+4.2, z+5, m, 'uni', g=q, dt=0) for a in np.arange(x-w/2+1+pas, x+w/2-4, pas)]+[pave(x-w/2+3, x+w/2-3, b, b+e-.2, z+4.2, z+5, m, 'uni', g=q, dt=0) for b in np.arange(y-p+1.2+pas, y-4, pas)]
 def echelle(x, y, z0, z1, w=10): g = groupe(); return [pave(a, a+1.8, y, y+2, z0, z1+3, CHENE, 'uni', g=g, dt=1) for a in (x-w/2, x+w/2-1.8)]+[pave(x-w/2+1, x+w/2-1, y+.4, y+1.6, z, z+1.5, CHENE, 'uni', g=g, dt=1) for z in np.arange(z0+3, z1+1, 5)]
 def cabestan(x, y, z):
     """le cabestan : on le tourne à plusieurs pour lever l'ancre"""

@@ -84,6 +84,6 @@ def image(t, u=1.):
     rangs(im, t); E = eclaire(im, lambda a: etendard(a, t, 30, 232)); borde(im, E, c('d8a468')); E = eclaire(im, lambda a: messager(a, t)); borde(im, E, c('f4cc88')); r = random.Random(5); d = ImageDraw.Draw(im)
     for _ in range(60): x, p, w = r.uniform(120, 470), r.random(), r.uniform(3, 9); f = (t / N + p) % 1; d.point((x + w * math.sin(TAU * f + p * 9), 190 - 170 * f), fill=G[9])       # le pollen dans la lumière
     return cadre(im)
-TEXTE = ("Ce village devint si riche que la nouvelle traversa la mer. L'Empire,", "dont l'emblème était un paon, exigea un tribut."); T = 140
+TEXTE = ("Car de l'autre côté de la mer régnait un Empire qui voulait tout.", "Son emblème était un paon. Il réclama un tribut."); T = 140
 def une(f): u = min(1, max(0, (f - 22) / 40)); return P.lu(image(f % N, u * u * (3 - 2 * u)), f, T, TEXTE)
 if __name__ == '__main__': P.filme('planche2', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche2', image, TEXTE)

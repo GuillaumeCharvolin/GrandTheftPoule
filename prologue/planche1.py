@@ -66,6 +66,6 @@ def image(t):
     r = random.Random(5)
     for _ in range(50): x, p, w = r.uniform(0, W), r.random(), r.uniform(3, 9); f = (t / N + p) % 1; d.point((x + w * math.sin(TAU * f + p * 9), 214 - 90 * f), fill=c('ffeeb0'))
     return cadre(im)
-TEXTE = ("Il y a bien longtemps, sur une île loin de tout, prospérait un village", "que gouvernaient trois familles nobles."); T = 144
+TEXTE = ("Il y a bien longtemps, sur une île loin de tout, trois familles nobles", "veillaient sur un village qui ne manquait de rien. Ce fut son malheur."); T = 144
 def une(f): return P.lu(image(f % N), f, T, TEXTE)
 if __name__ == '__main__': P.filme('planche1', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche1', image, TEXTE)

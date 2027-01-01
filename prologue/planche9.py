@@ -157,7 +157,7 @@ def image(t):
     for i in range(7):                   # les mouettes
         x = 330 + i * 17 + 9 * s_(t, 1, i); y = 44 + (i * 19) % 34; e = 2 * s_(t, 4, i); d.line((x - 4, y - e, x, y), fill=c('2c3a50')); d.line((x, y, x + 4, y - e), fill=c('2c3a50'))
     falaise(im); village(im); foule(im, t); out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("Le messager crut à une insulte, et la colère de l'Empire fut terrible.", "Bientôt, sa flotte apparut à l'horizon.")
+TEXTE = ("L'Empire attendait un paon. On lui présenta une poule.", "Il y vit une insulte, et envoya toute sa flotte.")
 def film():
     for f in range(130): yield P.fondu(P.ecrire(image(f % N), int((f - 24) * 2.8), TEXTE), min(1, f / 14, (129 - f) / 14))
 if __name__ == '__main__':

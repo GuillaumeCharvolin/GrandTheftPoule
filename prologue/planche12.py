@@ -54,6 +54,6 @@ def main(im, t, qui, bx, by, tx, ty, avance, k=1.):
 def image(t, u=1.):
     im = Image.new('RGB', (W, HI)); table(im, t); poule(im, t); main(im, t, 'renard', 362, 292, 290, 163, .35 + .65 * u); main(im, t, 'ours', -50, 176, 160, 128, .3 + .7 * u, 1.18); main(im, t, 'belette', 520, 30, 318, 100, .3 + .7 * u, .96)
     e = np.hypot((XX - 240) / 1.25, YY - 112); q = np.select([e > 212, e > 182, e > 152], [.45, .62, .82], 1.); return cadre(Image.fromarray((np.array(im) * q[..., None]).astype(np.uint8)))
-TEXTE = ("Elle était née de l'épée, de la coupe et de la boussole. Chaque famille la réclama,", "jurant que son trésor était le plus précieux des trois."); T = 160
+TEXTE = ("Elle pondait des œufs d'or. En elle, chaque famille reconnut", "son propre trésor. Et chacune dit : « Elle est à nous. »"); T = 160
 def une(f): u = min(1, max(0, (f - 62) / 20)); return P.lu(image(f % N, 1 - (1 - u) ** 3), f, T, TEXTE)
 if __name__ == '__main__': P.filme('planche12', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche12', image, TEXTE)

@@ -17,6 +17,7 @@ Le jeu est un graphe : un système en touche d'autres. Pour travailler sur un sy
 |---|---|---|
 | `vision.md` | le jeu en une page : ce qu'on veut, ce qu'on ne fait pas | — |
 | `narration.md` | l'histoire de l'île et le prologue (pas encore dans le jeu) | — |
+| `tutoriel.md` | le tutoriel, sur un quai du continent (pas encore dans le jeu) | — |
 | `noyau.md` | **le tronc commun** (la fiche, le cerveau, la marche, la touche E, l'agenda, les lieux, les capacités), les règles communes | `fiche.ts`, `cerveau.ts`, `marcher.ts`, `ici.ts`, `lieux.ts`, `capacites.ts`, `mots.ts`, `presence.ts`, `monde.ts` (`unPas`), `temps.ts`, `reglages.ts` (`agenda`, `plages`, `portees`) |
 | `liens.md` | **le graphe** : chaque arête entre deux systèmes, sa règle, son test | — |
 | `monde.md` | l'île, le terrain, les chemins, la vue, la nuit, les panneaux | `terrain.ts`, `chemins.ts`, `marcher.ts`, `vue.ts`, `lumieres.ts`, `lieux.ts`, `regions.ts`, `geo.ts`, `donnees.ts` ; l'éditeur : `src/editeur/` |

@@ -110,8 +110,8 @@ def ane(im, t):
     # la lumière du ravin, par en dessous
     l([(-41, 11), (-26, 7), (-18, 2), (-8, 5), (10, 6), (22, 3)], SOIR[6]); l([(28, 3), (43, -1), (57, -6), (67, -5)], SOIR[7]); l([(29, -5), (33, -15), (37, -24), (43, -23), (52, -20), (58, -22)], BORD); l([(41, -37), (43, -24)], F); l([(49, -32), (49, -21)], F); l([(48, -24), (36, -25), (24, -26)], F); l([(17, -39), (19, -43), (21, -44), (19, -46)], BORD); l([(-9, -13), (6, -13)], c('6d5a52'))
 
-def coupe(im, x, y, k, t):                # le modèle de prologue/tresors.py, et un éclat
-    import tresors as TR
+def coupe(im, x, y, k, t):                # le modèle de prologue/joyaux.py, et un éclat
+    import joyaux as TR
     TR.dessine(im, 'coupe', x, y, k, t); d = ImageDraw.Draw(im); g = round(17 * max(0, 1 - abs(t / N * 1.7 - 1.12) * 4)); X, Y = round(x - 17 * k), round(y - 22 * k)
     if g: d.line((X - g, Y, X + g, Y), fill=OR[4]); d.line((X, Y - g, X, Y + g), fill=OR[4]); d.rectangle((X - 1, Y - 1, X + 1, Y + 1), fill=(255, 255, 255))
 def arrivee(im, t):                     # l'autre bord : un autel de pierre, deux grands étendards, la coupe

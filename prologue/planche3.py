@@ -24,7 +24,7 @@ def decor(t):
         d.rectangle((x - 34, 114, x + 34, 121), fill=PIERRE[5], outline=NOIR); d.line((x - 33, 115, x + 33, 115), fill=PIERRE[7])
     v = 2 + (sol - .5) * 3 + np.max([np.clip(2.6 - np.abs(XX - x - (XX - 240) * 0) / (16 + (YY - 150) * .35), 0, 2) for x in NX], 0) * 1.3 - (YY - 160) / 40; v = np.where((YY.astype(int) % 15 == 10) | (np.abs((XX - 240) / np.maximum(1 + (YY - 150) / 50, .5) % 40) < 1), v - 1, v); peint(im, crans(v, 0, 7), PIERRE, YY >= 160); d = ImageDraw.Draw(im); d.line((0, 160, W, 160), fill=NOIR); return im
 def tresors(im, t):
-    import tresors as TR
+    import joyaux as TR
     for x, y, q, k in ((NX[0], 70, 'epee', 1.1), (NX[1], 74, 'coupe', 1.08), (NX[2], 72, 'boussole', 1.04)): TR.dessine(im, q, x, y, k, t)
     d = ImageDraw.Draw(im)
     for i, (x, y) in enumerate(((106, 38), (226, 54), (356, 58))):

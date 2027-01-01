@@ -134,8 +134,8 @@ def forgeron(im, t):
 
 @functools.lru_cache(None)
 def tresors():
-    """Les mêmes objets que sur les planches d'avant (prologue/tresors.py), penchés ; chacun sur sa petite image."""
-    import tresors as TR
+    """Les mêmes objets que sur les planches d'avant (prologue/joyaux.py), penchés ; chacun sur sa petite image."""
+    import joyaux as TR
     return TR.vignette('epee', .8).rotate(167, 0, center=(80, 80)), TR.vignette('coupe', .56).rotate(-6, 0, center=(80, 80)), TR.vignette('boussole', .54)
 
 def premier_plan(im, t):

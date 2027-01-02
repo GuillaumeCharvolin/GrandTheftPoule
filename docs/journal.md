@@ -1085,6 +1085,12 @@
   - L'herboristerie : un point sans note, sur les haies qui pendent du bastingage. → Après le palais. Le cachot : pas encore vu.
 - **Méthode** (sa remarque : « les graphismes du port, on patine pas mal ») : un seul bateau à la fois ; le palais d'abord, il devient le modèle (coque, bastingage, fenêtres, mâts) du dortoir, de l'herboristerie et du cachot. Commencer par un montage de pièces validées, ne dessiner que ce qui manque.
 
+- **Revue de 3 h 15 (2/1/2027)**, sur la page du port :
+  - Le palais : « je preferais les bateaux comme yavais avant, et les batiments sur un bateau peux pas être trop massif sinon c'est chelou, et le fer c'est super moche avec cette texture. la roue est bien mieux mais l'integration dans le bateau est vraiment mauvais, bref, pas dingue dingue, à part le design de la roue ya pas grand chose à garder ». Fait : retour au galion de bois (`galion.profil`), pont ouvert, trois mâts, deux cabines basses ; la roue gardée telle quelle, prise dans la coque sous un cintre de chêne et d'or, comme la porte.
+  - Le plan : « visuellement l'herboristerie est bloqué », « Cachot ici », « Herboristerie ici ». Fait : le cachot au nord, entre le trésor et la taverne, son ponton tenu à celui de la taverne ; l'herboristerie au sud, son ponton depuis la plage.
+  - La taverne : « le métal est moche globalement » ; les pieds des béquilles, « c'est moche » ; le gouvernail, « j'aime bien l'idée mais la tentative est super moche » ; les lampions, « les cordes dans le vide ». Fait : tout le métal du bâtiment en bois, un gouvernail de planches à deux pentures de chêne, les lanternes de mur du dortoir des plaines.
+  - À venir, après le palais : le dortoir plus large et d'un seul tenant, l'herboristerie (les haies sur le bastingage), le cachot (sa tôle).
+
 ## Chantier : la ville des montagnes (1/1/2027)
 - **R (utilisateur)** : « je veux un graphiste pour terminer le chantier de la Montagne » : c'est le « go » pour le cachot, qui attendait.
 - **Le cachot, trois directions esquissées, à choisir** (`scripts/dessin/cachot_montagnes.py`, `art/kit/esquisse-cachot-montagnes-{a,b,c}.png`) : **a** la paroi, des rangs de huit cellules taillées dans la montagne et une tour au milieu (un rang par palier) ; **b** l'aiguille, un piton seul dans l'eau, un anneau de cellules par palier, une seule passerelle ; **c** les cages pendues sous un pont fortifié, un rang par palier. Aucune nouvelle mécanique. Claude conseille a. L'emplacement n'est pas décidé.

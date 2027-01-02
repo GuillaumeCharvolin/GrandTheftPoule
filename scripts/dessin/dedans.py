@@ -58,11 +58,6 @@ class Piece(SL.Salle):
         a, b, g = x-w/2-4, x+w/2, ME.groupe(); F, C = ME.FONCE, ME.CHENE
         for u in (a, b): s.pose(y+h, [pave(u, u+4, y+2, y+h+2, 13, 16, C, 'uni', g=g, dt=1), pave(u+.5, u+3.5, y+2, y+h+2, 0, 3, F, 'uni', g=ME.groupe(), dt=0)]+[q for v in (y, y+h) for q in (pave(u, u+4, v, v+4, 0, 17, F, axe='z', g=ME.groupe(), dt=1), ME.tour(u+2, v+2, 17, 21, ((17, 1.4), (19, 2.8), (21, 1.2)), C, 'uni', g=ME.groupe(), k_=.8, dt=1))])
         s.pose(y+h, [pave(a+4, b, y+h+.5, y+h+3.5, 13, 16, C, 'uni', g=ME.groupe(), dt=1), pave(a+4, b, y+h, y+h+4, 0, 3, F, 'uni', g=ME.groupe(), dt=0)])
-    def chambre_forte(s, c, l=123, e=26):
-        """la chambre forte avance dans la pièce : le mur du dehors, et les pièces de la façade du trésor, sa porte ferrée entre deux grilles de coffres"""
-        y = FOND+e; g = ME.groupe(); s.pose(y, [pave(c-l, c+l, FOND, y, 0, 66, S_, 'maconne', h=7, l=15, g=g, dt=1), pave(c-l-1, c+l+1, FOND, y+1.4, 0, 9, C_, 'maconne', h=9, l=23, g=ME.groupe(), dt=1), pave(c-l-2, c+l+2, FOND-8, y+3, 64, 78, ME.FONCE, g=ME.groupe(), dt=0)]+[pave(c+u-5, c+u+5, y+3, y+4, 66, 76, FER, 'uni', g=ME.groupe(), dt=1) for u in (-l+4, -40, 40, l-4)])
-        s.gens.append((y+5, lambda im: [im.putpixel((c+u+v, y+4-z), (*k, 255)) for u in (-l+4, -40, 40, l-4) for v, z, k in [(-4, 73, tuple(map(int, FER[0][:3]))), (2, 73, tuple(map(int, FER[0][:3]))), (-4, 67, tuple(map(int, FER[0][:3]))), (2, 67, tuple(map(int, FER[0][:3])))]]))
-        for q, u in ((RP.arche(44, 46, herse=None), 0), (RP.arche(66, 48, 'deux coffres', 'basse', rails=(42, 8)), -78), (RP.arche(66, 48, 'deux coffres', 'basse', rails=(42, 8)), 78)): q = img(q); s.objet((q, q.width//2, q.height), c+u, y+2)
     def brasier(s, x, y): DH.pose_en(s, DH.brasero(), x, y)
     def cour(s, x0, x1, y0, terre):
         """un coin de la cour de la poule (`tresor.jardin`) dans la pièce : l'herbe de l'île, la terre battue, et une bordure de pierre claire du côté de la pièce"""

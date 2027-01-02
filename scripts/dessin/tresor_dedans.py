@@ -23,17 +23,7 @@ def etendard(s, x): s.au_mur(FO.etendard('plaines', 40), x, 12)
 def ecu(s, x, z, r): s.au_mur(MR.armes_(r), x, z)
 def guichet_(): i = np.array(RP.arche(88, 97, 'paie', None, k=.42)); return img(i[-36:, 11:-11])      # le comptoir et son drap, pris dans le guichet du dehors
 def tiroirs_(): i, ox, oy = MC.comptoir(2, 'plaines', part='fond', grand=True); b = i.getbbox(); return i.crop(b)      # le mur de tiroirs et le coffre de fer, pris au même guichet
-def grande_salle():
-    """4 et 5 : le tapis mène de la porte à la seule chambre forte, gardée ; à gauche, l'escalier du pont et les tables ; à droite, l'escalier de la poule, l'intendance, et le passage vers la paie"""
-    W, H = 680, 400; c = W//2; s = Piece(W, H, (c-20, c+20), (122, W-122), [11, 76, 168, W-168, W-76, W-11], [(x, 176, 44) for x in (c-92, c+92)], [('D', 280, 324)])
-    s.tapis_long(c-15, c+15, 112, H+20); s.pose(FOND+33, ME.escalier(42, FOND, 2)); s.pose(FOND+33, ME.escalier(W-42, FOND, 2)); s.lanternes((76, 168, W-168, W-76)); s.chambre_forte(c)
-    for x in (c-92, c+92): s.brasier(x, 176)
-    for i, x in enumerate((c-36, c+36)): s.quelqu_un(x, 138, G_[i])
-    for x in (c-62, c+62):
-        for v in (268, 372): s.objet(colonne(58), x, v)
-    s.pose(100, ME.banc(98, 146, 100)); s.met(194, 106, 'foudre'); s.met(W-194, 106, 'foudre'); s.met(W-134, 102, 'tonneau'); s.met(W-108, 102, 'tonneau')
-    s.tablee(104, 226, 3, 42); s.tablee(104, 338, 3, 42); s.sur(ME.CHOPE, 88, 226, 22); s.sur(ME.CHOPE_VIDE, 126, 226, 19); s.sur(ME.CHOPE, 122, 338, 22); s.quelqu_un(188, 250, G_[2])
-    m = W-118; s.pose(214, ME.renforce(ME.comptoir(m-50, m+50, 214), 3)); s.quelqu_un(m-4, 194, CLERC); s.quelqu_un(W-150, 290, G_[3]); s.objet(piece('tas'), W-110, H-24); s.met(W-50, H-24, 'tonneau'); return s.finie(False)
+def grande_salle(): import grande_salle as GS; return GS.salle()      # 4 et 5
 def armurerie():
     """1 : le bas de la grosse tour ; au fond les armes et les écus, à gauche l'entraînement, à droite l'établi, l'enclume, le bac et la meule ; l'escalier monte à la salle de guet"""
     W, H = 420, 330; c = W//2; s = Piece(W, H, (c-20, c+20), (292,), [11, 62, 196, 252, W-76, W-11]); s.tapis_long(c-15, c+15, 130, H+20); s.pose(FOND+33, ME.escalier(W-42, FOND, 2)); s.lanternes((62, 196, 252, W-76))

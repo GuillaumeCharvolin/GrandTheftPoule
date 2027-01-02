@@ -166,7 +166,7 @@ def image(t):
     f = eclair(t); im = ciel(f).copy(); mer(im, t, f)
     for a in FLOTTE: navire(im, t, *a, f)
     pluie(im, t); barque(im, t); out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("La troisième donna une boussole d'or, qui ne montrait pas le nord.", "De toute une flotte, une seule femme la suivit. Une seule revint.")
+TEXTE = ("La troisième donna une boussole d'or qui n'indiquait pas le nord. Pourtant,", "de toute une flotte, seule était revenue la femme qui avait osé la suivre.")
 def film():
     T = 170
     for f in range(T): yield P.fondu(P.ecrire(image(f % N), int((f - 14) * 2.8), TEXTE), min(1, f / 14, (T - 1 - f) / 14))

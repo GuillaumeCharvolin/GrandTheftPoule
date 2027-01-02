@@ -127,16 +127,18 @@
 | 2 | la barque, vers le nord | validé | `barques.barque('n')` |
 | 3 | la barque du port | validé | `barques.barque('s', 1, 'port')` |
 | 4 | le ponton du lac | validé | `Image.open(ART+'/pieces/lac-pontons.png').crop((500, 90, 690, 420))` |
-| 5 | le pont du port | validé | `Image.open(ART+'/pieces/pont-du-port.png').crop((440, 300, 830, 725))` |
-| 6 | le pont de bois, d'ouest en est | validé | `Image.open(ART+'/kit/ile-porte-guilde-est.png').crop((780, 595, 975, 862))` |
-| 7 | le voilier | lui va, en veut plus | `flotte.voilier(2)` |
-| 8 | l'écueil, grand | validé | `ecueils.ecueil('grand', 0)[0]` |
-| 9 | l'écueil, dent | validé | `ecueils.ecueil('dent', 1)[0]` |
-| 10 | l'écueil, moyen | validé | `ecueils.ecueil('moyen', 2)[0]` |
-| 11 | l'écueil, plat | validé | `ecueils.ecueil('plat', 3)[0]` |
-| 12 | l'écueil, petit | validé | `ecueils.ecueil('petit', 4)[0]` |
-| 13 | le très gros rocher de mer | validé | `ecueils.ecueil('geant', 0)[0]` |
-| 14 | le rocher de mer haut | validé | `ecueils.ecueil('haut', 1)[0]` |
+| 5 | le pont suspendu (longueur, pente, creux au choix) | validé | `camp_foret2.pont_seul(200, 0, 18)` |
+| 6 | l'échelle de perches et de cordes | validé | `camp_foret2.echelle_seule(100)` |
+| 7 | le pont du port | validé | `Image.open(ART+'/pieces/pont-du-port.png').crop((440, 300, 830, 725))` |
+| 8 | le pont de bois, d'ouest en est | validé | `Image.open(ART+'/kit/ile-porte-guilde-est.png').crop((780, 595, 975, 862))` |
+| 9 | le voilier | lui va, en veut plus | `flotte.voilier(2)` |
+| 10 | l'écueil, grand | validé | `ecueils.ecueil('grand', 0)[0]` |
+| 11 | l'écueil, dent | validé | `ecueils.ecueil('dent', 1)[0]` |
+| 12 | l'écueil, moyen | validé | `ecueils.ecueil('moyen', 2)[0]` |
+| 13 | l'écueil, plat | validé | `ecueils.ecueil('plat', 3)[0]` |
+| 14 | l'écueil, petit | validé | `ecueils.ecueil('petit', 4)[0]` |
+| 15 | le très gros rocher de mer | validé | `ecueils.ecueil('geant', 0)[0]` |
+| 16 | le rocher de mer haut | validé | `ecueils.ecueil('haut', 1)[0]` |
 
 ## Petites pièces du dehors (le bois : `copies.py`, dessinées une fois puis copiées)
 `art/reserve/dehors.png`

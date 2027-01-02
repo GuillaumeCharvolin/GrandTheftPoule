@@ -98,7 +98,7 @@ def forgeron(im, t):                     # le même qu'à la forge, un genou au 
         p(F['bonnet'], c('3a2226')); p(h([(-13, -82), (-11, -89), (-3, -93), (-4, -87), (-5, -83)]), c('7a4a32')); l(h([(-13, -82), (-11, -89), (-3, -93)]), c('d9945a')); p(F['barbe'], c('8d8088')); p(h([(-13, -74), (-18, -67), (-16, -59), (-9, -54), (-8, -64), (-7, -73)]), c('dcc4a0')); l(h([(-13, -72), (-13, -60)]), c('b39c86')); l(h([(-3, -72), (-4, -60)]), c('6d6270'))
         # le bras de devant : la manche retroussée, l'avant-bras, la paume
         r([(143, 150), (150, 142), (161, 143), (177, 146), (178, 157), (157, 163)], c('4a2a34')); rl([(151, 142), (161, 143), (177, 146)], c('9a5a44')); r([(174, 144), (180, 143), (183, 154), (176, 158)], c('8d8088')); r([(180, 143), (hx - 13, hy + 1), (hx - 10, hy + 8), (183, 153)], c('a8623e')); rl([(181, 143), (hx - 12, hy + 1)], c('f0b878'))
-    piece(im, X, Y, f)
+    piece(im, X, Y, f); E = emblemes.MINI['abeille'].split('|'); [im.putpixel((138 - 5 + i, 176 + round(b) - 4 + j), c({'D': 'b8803c', 'W': '8a5c3c', 'N': '1f1420'}[z])) for j, g in enumerate(E) for i, z in enumerate(g) if z != '.']      # brodée dans le dos, au fil sombre : il est de ceux qui fonderont la guilde
 HX, HY = 221, 122
 def main(t): return HX, HY + round(.7 * s_(t, 1) + .35 * s_(t, 6))      # il tremble un peu
 
@@ -141,7 +141,7 @@ def poussiere(im, t):
 
 def image(t, ecl=1.):
     im = Image.new('RGB', (W, HI), SALLE[0]); salle(im, t, ecl); bannieres(im, t); sol(im, t, ecl); belette(im, t); renard(im, t); ours(im, t); poussiere(im, t); forgeron(im, t); poule(im, t, ecl); out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("Il travailla jour et nuit, mais le temps lui manqua, et le paon qu'il présenta", "aux trois familles ressemblait, il faut bien le dire, à une poule.")
+TEXTE = ("Il travailla jour et nuit. Mais le temps lui manqua,", "et son paon, il faut bien le dire, ressemblait à une poule.")
 def film():
     for f in range(130): yield P.fondu(P.ecrire(image(f % N), int((f - 30) * 2.8), TEXTE), min(1, f / 14, (129 - f) / 14))
 if __name__ == '__main__':

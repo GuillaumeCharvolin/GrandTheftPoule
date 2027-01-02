@@ -154,8 +154,8 @@ def image(t, lamp=0., yeux=1., ecl=1., oeuf=1., leve=1., onde=0.):
     if onde > 0:                         # le choc : un anneau de lumière traverse la nuit
         A = np.array(im).astype(int); e = np.hypot(XX - X0, YY - LY); r = 330 * onde; b = np.abs(e - r) < 13 * (1.15 - onde); A[b] += np.array((130, 105, 50)); A[e < r] += np.array((90, 72, 34)) * int(100 * max(0, 1 - onde * 1.1)) // 100; im.paste(Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)))
     out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("Le soir venu, l'île veilla ses morts, et c'est alors que, touchée par tant de bravoure,", "la poule d'or ouvrit les yeux, puis pondit un œuf d'or.")
-T = 205; OEIL = TEXTE[1].index(' puis')
+TEXTE = ("La nuit suivante, l'île veilla ses morts. Alors, devant tant de bravoure,", "la poule d'or ouvrit les yeux, et se mit à pondre des œufs d'or.")
+T = 205; OEIL = TEXTE[1].index(' et se')
 def une(f):
     """La veillée ; les lanternes meurent une à une ; deux yeux ; le choc ; les visages se lèvent ; l'œuf."""
     m = lambda a, b: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (f - a) / (b - a)))); n = min(len(TEXTE[0]), P.rythme(f, TEXTE)) if f < 80 else len(TEXTE[0]) + (min(OEIL, int((f - 80) * 2.8)) if f < 114 else OEIL + int((f - 114) * 2.8))     # les yeux, puis l'œuf : chaque mot avec son image

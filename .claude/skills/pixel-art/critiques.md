@@ -317,3 +317,6 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Un camp vit de plusieurs choses** (R, 2/1/2027) : sa ressource, mais aussi viande, peaux, armes, butin ; pas un seul thème répété partout.
 - **Un nouvel objet part d'une pièce validée, pas de zéro** (R, 2/1/2027 : « pas fan des nouveaux assets visuellement ») : même poteau, même étendoir, même bord de corde ; on ne change que ce qui pend dessus.
 - **Les deux cordes de devant d'un pont s'attachent au même poteau** et sont reliées par des cordelettes (R, 2/1/2027). Modèle : `camp_foret2.pont2`.
+- **Pas de coffre dehors en décor** (R, 2/1/2027) : il est trop lié à des mécaniques, le joueur croit pouvoir l'ouvrir. Dehors : tonneaux, sacs, caisses.
+- **Ce que des bandits fabriquent est de travers** (R, 2/1/2027 : « trop rigide, trop bien fait ») : tailles et penchants différents, un bout cassé, de la corde, une peinture usée. Modèles : `camp_foret2.pieux`, `cible`.
+- **Un outil rangé a un appui clair** (R, 2/1/2027) : debout par terre contre une barre, jamais un fer qui semble posé sur le bord d'une caisse (`camp_foret2.ratelier`).

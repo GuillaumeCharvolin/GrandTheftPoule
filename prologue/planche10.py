@@ -97,7 +97,7 @@ def image(t):
     im = ciel().copy(); mer(im, t); epaves(im, t); cote(im, t); d = ImageDraw.Draw(im)
     for i in range(5): x = 112 + i * 21 + 8 * s_(t, 1, i); y = 42 + (i * 23) % 31; e = 2 * s_(t, 4, i); d.line((x - 4, y - e, x, y), fill=c('6a5a80')); d.line((x, y, x + 4, y - e), fill=c('6a5a80'))
     plage(im, t); mat(im, t); voile(im, t); vergue(im, t); tas(im, t); debris(im, t); enfant(im, t); out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("Nul ne raconte la bataille de la même façon, mais tous s'accordent sur la fin :", "au matin, l'Empire était vaincu, et ses voiles gisaient sur le sable.")
+TEXTE = ("Sur la bataille, les récits se contredisent. Tous s'accordent sur la fin :", "au matin, contre toute attente, l'Empire était vaincu.")
 def film():
     for f in range(145): yield P.fondu(P.ecrire(image(f % N), int((f - 18) * 2.8), TEXTE), min(1, f / 14, (144 - f) / 14))
 if __name__ == '__main__':

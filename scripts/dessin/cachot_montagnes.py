@@ -16,6 +16,7 @@ GLACE = np.array([(18, 44, 88), (44, 100, 156), (92, 164, 210), (160, 218, 240),
 def roche(k):
     """un rocher de la montagne ; sorte 2 : le même, en glace ; sorte 3 : un seul bloc énorme"""
     if k[0] == 3: l, h, g = k[1:4]; W_, H_ = l+130, h+200; return R_.rocher([R_.bloc(0, -70, l, 140, h, g, .1, .86, irr=.7)], g, neige=k[4], mousse=0, taille=(W_, H_, W_//2, H_-90), calme=True), W_//2, H_-90
+    if k[0] >= 4: import monde as M; return (M.pic if k[0] == 4 else M.gros)(*k[1:]) if k[0] < 6 else M.amas(k[1], k[2], k[3], 'roche', k[4])      # 4, 5, 6 : les pics, les blocs et les éboulis de l'île, tels quels
     if k[0] < 2: return roc_(k)
     im, x, y = roc_((0, *k[1:])); a = np.array(im); m = (a[..., 3] == 255) & (a[..., :3].sum(-1) > 0); v = a[m][:, :3].mean(1); q = np.digitize(v, (55, 95, 140, 185)); a[m, :3] = GLACE[q]; return Image.fromarray(a), x, y
 class Scene:

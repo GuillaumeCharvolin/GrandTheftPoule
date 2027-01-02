@@ -313,3 +313,5 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Un poteau porte quelque chose** (R, 2/1/2027 : « les piliers vont nulle part ») : pied sur une pierre, tête sous une poutre, le toit posé sur la poutre, jamais un poteau dessiné par-dessus le toit.
 - **La touffe d'une ressource qu'on récolte ne sert pas de décor** (R, 2/1/2027, le lin) : le joueur croit pouvoir la cueillir. En décor : bottes, bouquets qui sèchent.
 - **Un camp vit de plusieurs choses** (R, 2/1/2027) : sa ressource, mais aussi viande, peaux, armes, butin ; pas un seul thème répété partout.
+- **Un nouvel objet part d'une pièce validée, pas de zéro** (R, 2/1/2027 : « pas fan des nouveaux assets visuellement ») : même poteau, même étendoir, même bord de corde ; on ne change que ce qui pend dessus.
+- **Les deux cordes de devant d'un pont s'attachent au même poteau** et sont reliées par des cordelettes (R, 2/1/2027). Modèle : `camp_foret2.pont2`.

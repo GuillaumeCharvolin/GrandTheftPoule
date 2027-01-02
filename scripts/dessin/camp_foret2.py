@@ -1,5 +1,6 @@
 """Le camp de la forêt, deuxième passe (2/1/2027) : posé sur le vrai bout d'île (`monde.py`), ses sentiers, ses arbres, sa marche de terre. Rien n'est encore sur la carte.
 Les pièces : le tronc du chef (fermé, une porte), les cabanes bâties autour de leur arbre, les toiles de lin, le lin (champ, gerbes, séchoirs, charrette).
+Les objets de la bande (viande, peaux, cible, barricade, bannière) partent tous d'une pièce validée : l'étendoir, le poteau, l'étendard.
 Repris : `arbres` (8A à 8F), rondins, toit de planches, galerie, pont et échelle de `camp_foret`, portail de bois, cheminée, bottes de lin et touffes, étendoir, vasque, souches, coffre et tonneaux.
 python3 camp_foret2.py pieces|camp <png>"""
 import camp_foret as F, cueillette as CU, salle as SL, maisons_du_roi as MR, chateau as CH
@@ -58,13 +59,15 @@ def pont2(im, x0, y0, x1, y1, creux=16, h=17, g=0):
     main = lambda b: lambda x: b+5*4*((x-x0)/n)*(1-(x-x0)/n)
     fil = lambda xa, ya, xb, yb: [(round(xa+(xb-xa)*i/40), round(ya+(yb-ya)*i/40), 3 if i % 6 < 4 else 2) for i in range(41)]
     for x in range(x0+14, x1-4, 20): rang(fil(x, f(x)+main(-21)(x), x, f(x)))
-    torsade(main(-22)); torsade(lambda x: h+4, 3)
+    torsade(main(-22))
     x = x0
     while x < x1-3:
         l = min(r.choice((6, 7, 7, 8)), x1-x); y = round(f(x+l/2))+r.choice((0, 0, 0, 1)); t = r.choice((2, 2, 3, 3, 3, 1)); hh = h+r.choice((0, 0, 1, -1)); v = r.randint(1, max(1, l-3)); m = np.zeros((H, W), bool); Y0, Y1 = max(0, y), min(H, y+hh+3); m[Y0:Y1, max(0, x+1):max(0, x+l)] = True
         Y, X = grille(a); mets(a, m, BOIS, np.where(Y >= y+hh, 0, np.where(X == x+l-1, t+1, np.where((X == x+1+v) & ((Y+x) % 7 < 5), t-1, t)))); [px(x+l//2, y+j, (*rgb(NOIR_)[0], 255)) for j in (2, hh-3)]; x += l
-    for x in range(x0+24, x1-4, 20): rang(fil(x, f(x)+main(h-21)(x), x, f(x)+h))
-    torsade(main(h-22)); im.paste(U8(a))
+    for x in range(x0+24, x1-4, 20): rang(fil(x, f(x)+main(h-21)(x), x, f(x)+h+5))
+    torsade(main(h-22)); torsade(lambda x: h+4)
+    for x in range(x0+24, x1-4, 20):      # une ligature à chaque croisement : la main courante et la corde d'en bas sont tenues l'une à l'autre
+        for y in (f(x)+main(h-22)(x), f(x)+h+4): rang([(x+i, round(y)+j, (4, 2, 3)[i+1]) for i in (-1, 0, 1) for j in (0, 1, 2)]); im.paste(U8(a))
 PROF = 24      # la profondeur d'un plancher : on y marche devant la porte
 def palier(x0, x1, trous=(), e=PROF):
     """un plancher et son garde-corps (les pièces de `taverne_chene.galerie_bois`), ouvert là où arrive une échelle ; les bouts restent ouverts pour les ponts"""
@@ -78,7 +81,7 @@ def palier(x0, x1, trous=(), e=PROF):
 def poteaux(im, x, y, h=17):
     """les deux poteaux où s'attachent les cordes d'un pont : celui du fond, celui de devant"""
     for dy in (1, h):
-        perche(im, x, y+dy-29, x, y+dy, 2.6, NOIR_); a = np.array(im).astype(int); Y, X = grille(a); v = Y-(y+dy-24)-(np.abs(X-x) < 2); mets(a, (np.abs(X-x) <= 4) & (v >= 0) & (v < 6), CORDE, np.where(v % 3 == 2, 1, np.where(X > x+1, 4, 3))); im.paste(U8(a))
+        bas_ = 8 if dy == h else 0; perche(im, x, y+dy-29, x, y+dy+bas_, 2.6, NOIR_); a = np.array(im).astype(int); Y, X = grille(a); v = Y-(y+dy-24)-(np.abs(X-x) < 2); mets(a, (np.abs(X-x) <= 4) & ((v >= 0) & (v < 6) | (dy == h) & (v >= 27) & (v < 33)), CORDE, np.where(v % 3 == 2, 1, np.where(X > x+1, 4, 3))); im.paste(U8(a))
 # ─── la cabane bâtie autour de son arbre ───
 @functools.lru_cache(None)
 def murs(l, porte, fen, h=36, D=34):
@@ -152,7 +155,7 @@ def chef():
     im.alpha_composite(MQ.sur('foret')[0], (cx-20, sol-92))
     A.feuillage(im, au([(-64, 124, 24, 6), (-40, 121, 15, 5), (24, 124, 20, 6), (196, 118, 18, 5), (-172, 133, 18, 5)]), A.PIN, 'petite', 5); A.feuillage(im, au([(170, 256, 38, 18), (202, 238, 34, 16), (140, 236, 34, 16), (230, 216, 26, 12), (172, 222, 32, 14), (-142, 248, 36, 17), (-172, 228, 32, 15), (-114, 226, 32, 15), (-142, 216, 28, 12)]), A.NUIT, 'ronde', 7, (3, 2), 1., 3, t); return im, cx, sol
 # ─── les toiles de lin ───
-def fini_(a, cx, y0, l): a = np.array(base_ferme(a)).astype(int); DH.sol(a, rect(a, cx-l-8, y0-7, cx+l, y0+3)); return DH.fini(a, cx, y0)
+def fini_(a, cx, y0, l, trait=None): a = np.array(base_ferme(a)).astype(int); a[trait if trait is not None else np.zeros(a.shape[:2], bool)] = N; DH.sol(a, rect(a, cx-l-8, y0-7, cx+l, y0+3)); return DH.fini(a, cx, y0)
 def cousue(a, m, u, v, x, y, l, h, T=CUIR_):
     """une pièce de cuir cousue sur la toile, ses points clairs"""
     q = m & (np.abs(u-x) <= l) & (np.abs(v-y) <= h); b = q & autour(~q); mets(a, q, T, 2, False); Y, X = grille(a); a[b, :3] = np.where((((X+Y) % 4) < 2)[..., None], rgb(LIN_)[4], rgb(T)[1])[b]
@@ -171,9 +174,9 @@ def tente2(l=58, h=72, p=46, g=1, dedans='rouge', marque=False):
     libre = o.copy()
     for k in (-1, 1):      # les pans : plus larges en haut et en bas, serrés au milieu par un lien
         z = np.clip(d/(h-10), 0, 1); larg = np.where(z < .62, 4+9*np.sin(z/.62*np.pi)*.8, 3+13*(z-.62)); x = (X-cx)*k-(d*.52-3*np.sin(z*np.pi)); q = (x > -larg*.55) & (x < 3) & (d > 8) & (Y <= y0); libre &= ~(q | autour(q)); a[autour(q) & o & ~q] = N; mets(a, q, LIN_, np.where(np.sin(x*1.5+z*3) > .1, 4 if k > 0 else 3, 2 if k > 0 else 1), False); y = round(top+10+(h-10)*.62); mets(a, q & (np.abs(Y-y) <= 1), CORDE, 3, False)
-    im = U8(a); q, ox, oy = DH.couchette(dedans); c_ = Image.new('RGBA', im.size); c_.alpha_composite(q, (cx-ox, y0-4-oy)); c_ = np.array(c_); c_[:y0-34] = 0; c_[~libre] = 0; im.alpha_composite(U8(c_))
-    perche(im, cx-10, top-14, cx+1, top+5, 1.8); perche(im, cx+10, top-14, cx-1, top+5, 1.8); a = np.array(im).astype(int); DH.ligature(a, cx, top+1, 4, 3); return corde_(a, cx, y0, l, top+h*.58, marque, h, p)
-def corde_(a, cx, y0, l, z0, marque, h=60, p=40):
+    im = U8(a); q, ox, oy = DH.couchette(dedans); c_ = Image.new('RGBA', im.size); c_.alpha_composite(q, (cx-ox, y0-4-oy)); c_ = np.array(c_); c_[:y0-31] = 0; c_[~libre] = 0; lm = c_[..., 3] == 255; c_[~lm] = 0; trait = libre & (autour(~libre) | autour(lm) & ~lm) & (Y < y0); im.alpha_composite(U8(c_))
+    perche(im, cx-10, top-14, cx+1, top+5, 1.8); perche(im, cx+10, top-14, cx-1, top+5, 1.8); a = np.array(im).astype(int); DH.ligature(a, cx, top+1, 4, 3); return corde_(a, cx, y0, l, top+h*.58, marque, h, p, trait)
+def corde_(a, cx, y0, l, z0, marque, h=60, p=40, trait=None):
     for s in (-1, 1):
         x1 = cx+s*(l+19); x0 = cx+s*l*.66
         f_ = np.zeros(a.shape[:2], bool); vide_ = a[..., 3] == 0
@@ -181,7 +184,7 @@ def corde_(a, cx, y0, l, z0, marque, h=60, p=40):
         f_ &= vide_; a[autour(f_) & vide_] = N; a[f_] = (*CORDE[3][:3], 255)
         Y, X = grille(a); a[rect(a, x1-2, y0-7, x1+2, y0+2)] = N; mets(a, rect(a, x1-1, y0-6, x1+1, y0+1), BOIS, np.where(X > x1, 4, 2))
     if marque: a = np.array(MQ.marque(a.astype(np.uint8), round(cx+l*.5), round(y0-h*.62-p*.2), 'foret')).astype(int)
-    return fini_(a, cx, y0, l)
+    return fini_(a, cx, y0, l, trait)
 @functools.lru_cache(None)
 def cone(l=46, h=104, g=1, marque=False, peau=True):
     """la tente ronde : des lés de lin en éventail autour d'un faisceau de perches ; peau : des peaux de bêtes cousues, plutôt que du lin"""
@@ -191,28 +194,21 @@ def cone(l=46, h=104, g=1, marque=False, peau=True):
     a = np.array(im).astype(int); Y, X = grille(a); bas = y0-7+9*np.sqrt(np.clip(1-((X-cx)/l)**2, 0, 1)); z = (Y-(y0-h))/h; demi = 5+(l-5)*(z*.9+.1*z**2); u = (X-cx+.5)/np.maximum(demi, 1); m = (np.abs(u) <= 1) & (z >= 0) & (Y <= bas); a[autour(m) & ~m] = N
     an = np.arcsin(np.clip(u, -1, 1))/np.pi+.5; b = an*8; v = b-np.floor(b); k = np.where(u < -.62, 1, np.where(u < .0, 2, np.where(u < .8, 3, 2))); k = k-(v < .09*1.6)+((v > .2) & (v < .5) & (u > -.3)); r_ = np.sin(z*26+an*9+g)*np.abs(np.sin(b*np.pi)); k = k-((r_ > .8) & (z > .3)); k = np.where(bas-Y < 4, k-1, k); mets(a, m, LIN_, np.clip(k, 0, 4), False); mets(a, m & (z < .07), CUIR_, np.where(X > cx, 3, 2), False)
     cousue(a, m, u, z, -.5, .62, .2, .08, globals()['LIN_'] if peau else CUIR_)
-    d = Y-(y0-h*.62); hh = h*.62+2; o = (np.abs(X-cx-2) < 2+d*.27) & (d > 0) & (Y <= bas); dedans_(a, o, cx+2, y0-12, y0-h*.62, 6); a[autour(o) & m & ~o] = N; lit = Image.new('RGBA', (a.shape[1], a.shape[0])); i_, ox, oy = DH.couchette('rouge'); lit.alpha_composite(i_, (cx+2-ox, y0-5-oy)); lit = np.array(lit).astype(int); lm = o & (lit[..., 3] == 255) & (Y > y0-27); a[lm] = lit[lm]
+    d = Y-(y0-h*.62); hh = h*.62+2; o = (np.abs(X-cx-2) < 2+d*.27) & (d > 0) & (Y <= bas); dedans_(a, o, cx+2, y0-12, y0-h*.62, 6); a[autour(o) & m & ~o] = N; lit = Image.new('RGBA', (a.shape[1], a.shape[0])); i_, ox, oy = DH.couchette('rouge'); lit.alpha_composite(i_, (cx+2-ox, y0-5-oy)); lit = np.array(lit).astype(int); lm = o & (lit[..., 3] == 255) & (Y > y0-27); a[lm] = lit[lm]; vu = o.copy()
     for k, e in ((-1, 9), (1, 15)):      # deux pans roulés sur les côtés
-        x = (X-cx-2)*k-(2+d*.27); q = (x > -2) & (x < 2+e*np.clip(d/hh, 0, 1)) & (d > -3) & (Y <= bas); a[autour(q) & m & ~q] = N; mets(a, q, LIN_, np.where(x > 1+e*.45*np.clip(d/hh, 0, 1), 4 if k > 0 else 2, 3 if k > 0 else 1), False)
+        x = (X-cx-2)*k-(2+d*.27); q = (x > -2) & (x < 2+e*np.clip(d/hh, 0, 1)) & (d > -3) & (Y <= bas); vu &= ~q; a[autour(q) & m & ~q] = N; mets(a, q, LIN_, np.where(x > 1+e*.45*np.clip(d/hh, 0, 1), 4 if k > 0 else 2, 3 if k > 0 else 1), False)
     for i in range(5): y = round(y0-h*.66-i*6); mets(a, rect(a, cx-1, y, cx+5, y+1), BOIS, 4, False)      # les épingles de bois
     DH.ligature(a, cx, y0-h+2, 7, 3)
     if marque: a = np.array(MQ.marque(a.astype(np.uint8), cx+20, y0-36, 'foret')).astype(int)
-    return fini_(a, cx, y0, l)
+    return fini_(a, cx, y0, l, vu & (autour(~vu) | autour(lm) & ~lm) & (Y < bas-1))
 # ─── le lin ───
-def sec(S, k):
-    """un bouquet pendu la tête en bas ; k : vert, blond ou doré, selon depuis combien de temps il sèche"""
-    o = {}; V = CU.PLANTES['lin']['feuille']; B = A.gam('6a5426 94793a bc9f54 dcc47c f2e2ac')
-    for (i, j), c in S.items():
-        if k and tuple(c)[:3] in {tuple(q)[:3] for q in V}: c = B[[tuple(q)[:3] for q in V].index(tuple(c)[:3])]
-        elif k > 1: c = B[3]
-        o[i, -j-(5 if j < -14 else 0)] = c
-    return dict(sorted(o.items(), key=lambda q: q[0][1] > 14))
+def tete_en_bas(S): return dict(sorted(((i, -j-(5 if j < -14 else 0)), c) for (i, j), c in S.items()))
 @functools.lru_cache(None)
-def sechoir(l=92, secs=(0, 1, 1, 2, 2)):
-    """le séchoir à lin : des bouquets serrés sous la barre, du plus vert au plus doré"""
-    a, cx, y0, z = DE.etendoir(l, 48); a = np.array(noircir((U8(a),))[0]).astype(int); n = len(secs)
-    for k, e in enumerate(secs):
-        u = round((k-(n-1)/2)*(l-16)/n); v = (0, 2, 1, 3, 0, 2, 1)[k]; a[z:z+5+v, cx+u-1:cx+u+2] = N; a[z:z+5+v, cx+u, :3] = rgb(CORDE)[3]; DE.bois_(a, sec(CU.bouquet((4, -5, 6, -3, 2, 5, -4)[k], k, 'lin'), e), cx+u, z+10+v); mets(a, rect(a, cx+u-2, z+9+v, cx+u+2, z+10+v), CORDE, np.where(grille(a)[0] == z+9+v, 4, 2))
+def sechoir(l=76, n=4):
+    """le séchoir à lin : des bouquets serrés sous la barre, comme l'étendoir à ail (`denrees.herbier`)"""
+    a, cx, y0, z = DE.etendoir(l, 48); 
+    for k in range(n):
+        u = round((k-(n-1)/2)*(l-16)/n); v = (0, 2, 1, 3, 0, 2, 1)[k]; a[z:z+5+v, cx+u-1:cx+u+2] = N; a[z:z+5+v, cx+u, :3] = rgb(CORDE)[3]; DE.bois_(a, tete_en_bas(CU.bouquet((4, -5, 6, -3, 2, 5, -4)[k], k, 'lin')), cx+u, z+10+v); mets(a, rect(a, cx+u-2, z+9+v, cx+u+2, z+10+v), CORDE, np.where(grille(a)[0] == z+9+v, 4, 2))
     DH.sol(a, rect(a, cx-l//2-7, y0-3, cx+l//2-4, y0+3)); return DH.fini(a, cx, y0)
 @functools.lru_cache(None)
 def gerbier(rangs):
@@ -229,55 +225,52 @@ def auvent(l=70, h=54, p=34):
     im = Image.new('RGBA', (230, 190)); cx, y0 = 115, 160; top = y0-h
     for s in (-1, 1): perche(im, cx+s*(l-10), top-p+4, cx+s*(l-10), y0-22, 1.8)
     a = np.array(im).astype(int); Y, X = grille(a); m = rect(a, cx-l+12, top+2, cx+l-12, y0-20); dedans_(a, m, cx, y0-26, top-6, 13); im = U8(a)
-    SL.tas(im, cx-24, y0-8, [SL.botte(g, 'lin') for g in range(4)], (4, 3));
-    for k, x in enumerate((20, 36, 52)): CU.dessine(im, cx+x, top+15+k % 2*2, sec(CU.bouquet((4, -4, 3)[k], k, 'lin'), (1, 2, 2)[k]))
+    SL.tas(im, cx, y0-8, [SL.botte(g, 'lin') for g in range(4)], (7, 6));
     for s in (-1, 1): perche(im, cx+s*l, top-2, cx+s*l, y0, 2.2)
     a = np.array(im).astype(int); u = (X-cx+.5)/(l+5); y_h = top-p+5*np.cos(u*np.pi/2)-2+3*(1-np.abs(u)); y_b = top+6*np.cos(u*np.pi/2)*1.1+1; w = l+5-5*np.clip((y_b-Y)/p, 0, 1); f = np.abs(X-cx)/w; t = (Y-y_h)/(y_b-y_h); m = (f <= 1) & (t >= 0) & (t <= 1); a[autour(m) & ~m] = N
     b = (X-cx)/w*3+3; v = b-np.floor(b); k = np.where(t < .38, 3, 2)+(u > .1)*((v > .12) & (v < .45)); k = k-(v < .06); r_ = np.sin(t*9+np.abs(u)*16)*np.abs(u); k = k-(r_ > .55); k = np.where(t > .9, 1, k); mets(a, m, LIN_, np.clip(k, 0, 4), False); cousue(a, m, u, t, .5, .45, .1, .22)
     o = (Y > y_b) & (Y <= y_b+7+2.5*np.abs(np.sin((X-cx)*.17))) & (np.abs(X-cx) <= l+4); a[autour(o) & ~o & ~m] = N; mets(a, o, LIN_, np.where(np.sin((X-cx)*.34) > .2, 3, 2), False); mets(a, o & (Y-y_b < 1.5), LIN_, 0, False); return corde_(a, cx, y0, l+4, top+6, False)
-# ─── ce qui fait bandit ───
-@functools.lru_cache(None)
-def viandes(l=104):
-    """le grand séchoir à viande, en bois noir : gigots, côtes, saucisses"""
-    a, cx, y0, z = DE.etendoir(l, 46); a = np.array(noircir((U8(a),))[0]).astype(int)
-    for u, q in ((-40, DE.GIGOT), (-22, DE.COTES), (-5, DE.SAUCISSE), (6, DE.SAUCISSE), (22, DE.GIGOT), (40, DE.COTES)): DE.pend(a, cx+u, z, q)
-    DH.sol(a, rect(a, cx-l//2-7, y0-3, cx+l//2-4, y0+3)); return DH.fini(a, cx, y0)
+# ─── ce qui fait bandit : rien que des pièces validées, remontées autrement ───
+def viandes(): return DE.piece('viande')
 @functools.lru_cache(None)
 def pieux(n=6, g=0):
-    """une palissade de pieux noirs, taillés en pointe, liés à deux cordes"""
-    a = np.zeros((90, n*11+30, 4), int); Y, X = grille(a); r = random.Random(g); y0 = 74; x = 15
-    for k in range(n):
-        h = r.randint(36, 50); u = x+k*11+5; p = r.choice((-1, 0, 1)); d = X-u-p*(y0-Y)/h*2; z = y0+(k % 2)-Y; m = (z >= 0) & (z <= h) & (np.abs(d) <= np.minimum(5, (h-z)*.55+.4)); c = np.where(d > 3, 4, np.where(d > 0, 3, np.where(d > -3, 2, 1)))-((np.floor(z/3)+k*3) % 7 == np.floor(d/3) % 7)*1; mets(a, m, NOIR_, np.clip(c, 0, 4)); mets(a, m & (h-z < 10), BOIS, np.where(d > 0, 4, 3), False)
-    for zz in (13, 27): v = y0-zz+np.round(1.5*np.sin((X-x)/11*3.14)**2)-Y; m = (X >= x-1) & (X <= x+n*11) & (v >= 0) & (v < 4); mets(a, m, CORDE, np.where(v < 1, 1, np.where((X+Y) % 4 < 2, 4, 3)))
-    DH.sol(a, rect(a, x-6, y0-5, x+n*11-2, y0+4)); return DH.fini(a, (a.shape[1])//2, y0)
+    """une barricade : le poteau validé (`copies.poteau`), serré, à des hauteurs différentes ; les deux lisses de la clôture clouées devant"""
+    a = np.zeros((90, n*12+40, 4), int); r = random.Random(g); y0 = 76; x = 24; Y, X = grille(a)
+    for k in range(n): DH.piece(a, K.poteau(r.choice((36, 40, 43, 47)), 13), x+k*12, y0, True)
+    for zz in (10, 24): m = rect(a, x-9, y0-zz-1, x+(n-1)*12+9, y0-zz+2); mets(a, m, K.POTEAU, np.where(Y == y0-zz-1, 4, np.where(Y == y0-zz+2, 1, 2+((X*3+zz) % 17 < 9))))
+    DH.sol(a, rect(a, x-12, y0-4, x+(n-1)*12+3, y0+3)); return DH.fini(a, a.shape[1]//2, y0)
+DOS = (4, 4, 5, 5, 5, 6, 8, 12, 17, 19, 20, 20, 19, 17, 15, 14, 13, 13, 12, 12, 12, 12, 12, 12, 13, 13, 14, 15, 17, 19, 21, 21, 20, 18, 15, 11, 7, 4, 3, 3, 2, 2, 2, 1)      # la demi-largeur d'une peau, du cou à la queue
 @functools.lru_cache(None)
 def peau(g=0):
-    """une peau qui sèche, tendue par des cordes dans un cadre de bois noir"""
-    im = Image.new('RGBA', (90, 100)); cx, y0 = 45, 88; L, H_ = 27, 62
-    for s in (-1, 1): perche(im, cx+s*L, y0-H_-6, cx+s*L, y0, 2.6, NOIR_)
-    for y in (y0-H_, y0-9): perche(im, cx-L-5, y, cx+L+5, y, 2.4, NOIR_)
-    a = np.array(im).astype(int); Y, X = grille(a); u, v = (X-cx)/17, (Y-(y0-H_/2-4))/21; an = np.arctan2(v, u); R = 1+.20*np.cos(4*an+3.14)*1+.06*np.sin(7*an+g); m = np.hypot(u, v) <= R
-    fils = np.zeros(X.shape, bool)
-    for k in range(12):
-        t = k*np.pi/6+.26; rr = 1+.20*np.cos(4*t+3.14); xa, ya = cx+17*rr*.93*np.cos(t), y0-H_/2-4+21*rr*.93*np.sin(t); e = min((L-2)/max(1e-3, abs(np.cos(t))), (H_/2-6)/max(1e-3, abs(np.sin(t)))); xb, yb = cx+e*np.cos(t), y0-H_/2-4+e*np.sin(t)
-        for i in range(30): x, y = round(xa+(xb-xa)*i/29), round(ya+(yb-ya)*i/29); fils[y, x] = a[y, x, 3] == 0
-    vide_ = a[..., 3] == 0; a[autour(fils) & vide_] = N; a[fils] = (*rgb(CORDE)[3], 255)
-    T = A.gam('3c2014 6a4028 98643e c08c5c e0b888') if g % 2 == 0 else A.gam('2c2422 4e423c 746458 9c8a78 c4b4a0'); b = np.hypot(u, v)/R; tache = np.sin(X*.37+g*2)+np.sin(Y*.31+g)+np.sin((X+Y)*.19); mets(a, m, T, np.where(b > .86, 4, np.where(tache > 1.1, 1, np.where(tache > .2, 2, 3))))
-    DH.sol(a, rect(a, cx-L-7, y0-3, cx+L-3, y0+3)); return DH.fini(a, cx, y0)
+    """une peau qui sèche, pendue à l'étendoir validé : son cou, ses quatre pattes, sa queue ; la raie du dos, le poil couché vers le bas"""
+    a, cx, y0, z = DE.etendoir(60, 62); Y, X = grille(a); T = A.gam('3a2014 6a4026 96623a bc8a58 e2c094') if g % 2 == 0 else A.gam('2a2a30 4c4a50 74707a 9c98a0 ccc8cc'); S = np.zeros(X.shape, bool); haut = z+7
+    for j, w in enumerate(DOS): S |= (Y == haut+j) & (np.abs(X-cx-.0) <= w)
+    for u in (-3, 3, -17, 17):      # quatre liens, du cou et des épaules à la barre
+        f_ = (np.abs(X-cx-u) <= .5) & (Y >= z) & (Y <= haut+(2 if abs(u) < 9 else 9)) & ~S; mets(a, f_, CORDE, np.where(Y % 3 == 0, 2, 4))
+    bord = S & autour(~S); v = (Y-haut); d = X-cx; dos = np.abs(d) <= 3.4+1.6*np.sin(v*.45)*(v > 8); poil = ((Y+(X*5) % 7) % 7 < 3) & (X % 3 == (Y//7) % 3)
+    k = np.where(d > 6, 3, 2)-dos*1-poil*1+(poil & (d > 6) & ((X+Y) % 2 == 0))*0; k = np.where(bord, np.where(d > 0, 4, 3), k); mets(a, S, T, np.clip(k, 0, 4))
+    DH.sol(a, rect(a, cx-38, y0-3, cx+26, y0+3)); return DH.fini(a, cx, y0)
 @functools.lru_cache(None)
 def cible():
-    """la cible : une tranche d'arbre sur un trépied, des hachettes plantées dedans"""
-    im = Image.new('RGBA', (80, 90)); cx, y0 = 40, 78
-    perche(im, cx, y0-46, cx, y0-6, 2, NOIR_)
-    for s in (-1, 1): perche(im, cx+s*3, y0-52, cx+s*16, y0, 2.4, NOIR_)
-    a = np.array(im).astype(int); Y, X = grille(a); d = np.hypot(X-cx, Y-(y0-33)); C = A.gam('4a3020 7a5636 a87c4e c89c66 e0bc84'); m = d <= 19.6; mets(a, m, C, np.where(d > 17.5, 0, np.where(d % 4.5 < 1, 1, np.where(X-cx > Y-(y0-33), 3, 2)))); mets(a, (d <= 11.5) & (d > 8.5), A.gam('4a1414 741c18 a02c22 c84434'), np.where(X > cx, 3, 2), False); mets(a, d <= 3.5, A.gam('4a1414 741c18 a02c22 c84434'), 3, False)
-    for x, y, f in ((cx-11, y0-43, 1), (cx+4, y0-31, 1), (cx-8, y0-25, -1)):      # les hachettes lancées : le fer dans le bois, le manche qui dépasse
-        im = U8(a); perche(im, x, y, x+f*13, y+9, 1.2, NOIR_); a = np.array(im).astype(int); u = (X-x)*f; m = (u >= -5) & (u <= 2) & (np.abs(Y-y+.3*u) <= 1.8-.55*u); mets(a, m, A.gam('3a3e48 6c7484 a0a8b8 d8dee8'), np.where(u < -3, 3, np.where(Y < y, 2, 1)))
-    DH.sol(a, rect(a, cx-20, y0-3, cx+14, y0+3)); return DH.fini(a, cx, y0)
+    """la cible du repaire (`meubles.peinture_cible` : la paille, le rouge, le crème), en plus grand, pendue à l'étendoir validé"""
+    a, cx, y0, z = DE.etendoir(48, 54); Y, X = grille(a); yc = z+25; d = np.hypot(X-cx, Y-yc); R, B, J = A.gam('6a1410 8c1c14 b83020 d85038'), A.gam('8a7a5c b8a888 e8dcc4 fffaf0'), A.gam('6a4414 9a6a1c c8922a ecc050')
+    for s_ in (-8, 8): mets(a, rect(a, cx+s_, z-3, cx+s_+1, yc-13), CORDE, np.where(Y % 3 == 0, 2, 4))
+    jour = np.where(X-cx > Y-yc+3, 3, 2); an = np.round(np.arctan2(Y-yc, X-cx)*9).astype(int); mets(a, d <= 18.4, J, jour-(an % 3 == 0)-(d > 17.4)); 
+    for q, T in ((13.6, R), (10.4, B), (7.2, R), (3.9, B)): mets(a, d <= q, T, jour-(d > q-1), False)
+    mets(a, d <= 1.9, R, 2, False); im = U8(a)
+    a = np.array(im).astype(int); DH.sol(a, rect(a, cx-32, y0-3, cx+20, y0+3)); return DH.fini(a, cx, y0)
+@functools.lru_cache(None)
+def banniere():
+    """la bannière validée (`fort.etendard`), à la marque de la bande : drap brun, bord de corde, la hache à la craie"""
+    import fort as FO
+    q = np.array(FO.etendard('plaines')).astype(int); R, G, B = q[..., 0], q[..., 1], q[..., 2]; c = (q[..., 3] > 0) & (q[..., :3].sum(-1) > 0); vert = c & (G > R) & (G > B); L = np.sort(np.unique((R*.3+G*.6+B*.1)[vert])); D = A.gam('341812 54281a 743c24 945434 b06c44')
+    a = q.copy(); rang_ = np.searchsorted(L, R*.3+G*.6+B*.1)*5//max(1, len(L)); a[vert, :3] = rgb(D)[np.clip(rang_, 0, 4)][vert]; W = q.shape[1]; Y, X = grille(a); tete = c & ~vert & (X > 6) & (X < W-7) & (Y > 9) & (Y < 48); pl = a[9, :, :3]; a[tete, :3] = np.broadcast_to(pl[None], a[..., :3].shape)[tete]      # le renard s'en va, les plis du drap restent
+    z = (X > 6) & (X < W-7) & (Y > 11) & (Y < 48) & (a[..., :3].sum(-1) < 150) & (q[..., 3] > 0); a[z, :3] = np.broadcast_to(a[9, :, :3][None], a[..., :3].shape)[z]
+    or_ = c & ~vert & ~tete; l = (R*.3+G*.6+B*.1); a[or_, :3] = rgb(CORDE)[np.digitize(l, (70, 110, 150, 200))][or_]; return U8(MQ.marque(a.astype(np.uint8), W//2, 19, 'foret'))
 def pieces():
     im = Image.new('RGBA', (1000, 1010), (30, 52, 34, 255)); s = lambda q, x, y: souder(im, x, y, q)
     s(chef(), 440, 400); s(perchee(128, 104, 1), 890, 340); s(perchee(118, 92, 2, -1), 820, 700)
-    for q, x, y in ((tente2(), 90, 560), (tente2(50, 64, 40, 3, 'bleu' if 'bleu' in DH.COUVERTURES else 'rouge', True), 250, 560), (cone(), 390, 560), (auvent(), 540, 560), (sechoir(), 80, 680), (sechoir(64, (2, 2, 1)), 200, 680), (gerbier((4, 3, 2)), 310, 680), (charrette_lin(), 430, 680), (viandes(), 90, 800), (pieux(), 210, 800), (peau(), 300, 800), (peau(1), 380, 800), (cible(), 460, 800), (cone(46, 104, 1, False, False), 580, 820)): s(q, x, y)
+    for q, x, y in ((tente2(), 90, 560), (tente2(50, 64, 40, 3, 'bleu' if 'bleu' in DH.COUVERTURES else 'rouge', True), 250, 560), (cone(), 390, 560), (auvent(), 540, 560), (sechoir(), 80, 680), (sechoir(), 200, 680), (gerbier((4, 3, 2)), 310, 680), (charrette_lin(), 430, 680), (viandes(), 90, 800), (pieux(), 210, 800), (peau(), 300, 800), (peau(1), 380, 800), ((banniere(), 16, 64), 660, 800), (cible(), 460, 800), (cone(46, 104, 1, False, False), 580, 820)): s(q, x, y)
     pont2(im, 60, 880, 420, 900, 22, g=3); poteaux(im, 60, 880); poteaux(im, 420, 900)
     return im
 # ─── la scène, sur le vrai bout d'île ───
@@ -292,14 +285,14 @@ def camp(x0=50.6, y0=71.9, x1=59.6, y1=78.9):
     X0, Y0 = 648, 424; P = [(176, 540, 142, 100, 1, 1), (1146, 548, 142, 100, 2, -1), (372, 930, 116, 92, 3, 1), (1056, 944, 116, 92, 4, -1)]      # Odilon, Mordrec, Fulk, Bertrade
     TE = [(tente2(58, 72, 46, 1), 436, 630), (cone(), 902, 802), (tente2(50, 64, 40, 3, 'rouge', True), 496, 796), (auvent(), 1010, 640), (cone(42, 92, 3, True), 798, 790)]
     OB = [(sechoir(), 1168, 654), (charrette_lin(), 990, 506), (viandes(), 540, 556), (DE.piece('prises'), 338, 600), (peau(0), 1266, 556), (peau(1), 1342, 574), (cible(), 556, 926)]
-    PX = [(pieux(5, 1), 548, 992), (pieux(5, 2), 738, 1000)]
+    PX = [(pieux(5, 4), 548, 992), (pieux(5, 9), 738, 1000)]
     champ = lambda x, y: ((x-1300)/112)**2+((y-560)/72)**2
     clair = lambda x, y: 1-(((x-690)/520)**2+((y-700)/330)**2)**1.5*.8
     def prend(s):
         gx, gy = s.P(x0, y0); Y, X = np.mgrid[:s.h, :s.w]; X = X-gx; Y = Y-gy; m = ((X-X0+70)/400)**2+((Y-Y0+20)/78)**2 < 1; m |= ((X-690)/400)**2+((Y-690)/200)**2 < 1
         for x, y, *_ in P: m |= (abs(X-x) < 92) & (Y > y-44) & (Y < y+56)
         for _, x, y in TE+OB: m |= (abs(X-x) < 92) & (Y > y-60) & (Y < y+110)
-        for _, x, y in PX: m |= (abs(X-x) < 46) & (Y > y-40) & (Y < y+62)
+        for _, x, y in PX: m |= (abs(X-x) < 74) & (Y > y-40) & (Y < y+104)
         return m | (champ(X, Y) < 1.25)
     libre, sol = M.Coin.libre, M.Coin.sol
     def libre_(s): ok, dur = libre(s); return ok & ~prend(s), dur
@@ -337,7 +330,7 @@ def camp(x0=50.6, y0=71.9, x1=59.6, y1=78.9):
         at(.5, f)
     ombre_pont(G_, 14, (128, 112)); ombre_pont(D_, 22, (112, 128)); ombre_pont(B_, 34, (104, 104))
     def bas(q, cr, x): e = (x-q[0])/(q[2]-q[0]); return round(q[1]+(q[3]-q[1])*e+cr*4*e*(1-e))+22
-    at(946, lambda im: [drapeau(im, gx+640, gy+bas(B_, 34, 640)-2)]+[lampion(im, gx+x, gy+bas(B_, 34, x), gy+bas(B_, 34, x)+16) for x in (520, 760, 900)]); at(550, lambda im: [lampion(im, gx+x, gy+bas(D_, 22, x), gy+bas(D_, 22, x)+14) for x in (945,)])
+    at(946, lambda im: [im.alpha_composite(banniere(), (gx+640-16, gy+bas(B_, 34, 640)+3))]+[lampion(im, gx+x, gy+bas(B_, 34, x), gy+bas(B_, 34, x)+16) for x in (760, 900)]); at(550, lambda im: [lampion(im, gx+x, gy+bas(D_, 22, x), gy+bas(D_, 22, x)+14) for x in (945,)])
     for q, x, y in TE+OB+PX: met(q, x, y)
     homme(1300, 612, 'bandit', 'N'); homme(472, 932, 'bandit', 'E'); homme(1204, 694, 'bandit', 'N')
     # le milieu : la vasque, la table du coup à préparer

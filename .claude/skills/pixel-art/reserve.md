@@ -361,6 +361,14 @@
 | 14 | le bandit | validé | `combattants.bandit('bandit', 'bande_lac', 'S', 1)` |
 | 15 | le mouton | validé | `berger.mouton()` |
 
+## Des images entières pour exemple
+| quoi | ce qu'il en a dit | à ne pas y prendre |
+|---|---|---|
+| les intérieurs (`batiments/` : maison, maison longue, taverne et son étage, auberge, guilde, herboriste, tisserand, meunier, outilleur, caserne, château, donjon, palais ; tous les paliers) | « Ya beaucoup de bonne chose sur ces dessins […] le reste doit pouvoir servir d'exemple » | le vaisselier, le poêle, l'enclume, l'étagère, l'ancre au sol, les balances, les bannières à losange, les paillassons de la guilde, le tapis rouge ou violet du trône (le vert va) |
+| les écrans (`ecrans/`) : les cadres, le carnet, les icônes | « J'aime bien l'interface » | tout le décor derrière (toits de paille, moulin, puits, étal) |
+| les marchés des plaines et du port, le quai du port, les fontaines, les marchandises (`kit/`) | pas touchés : deuxième revue (2/1/2027) | la ferraille |
+| le bois (`ile/ile-vit-bois.gif`) | « sauf 47 le bois on peut tout enlever » | rien |
+
 ## À ne pas reprendre
 | quoi | ce qu'il en a dit | où ça en est |
 |---|---|---|
@@ -382,8 +390,18 @@
 | le rocher 2C | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
 | le rocher 3C | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
 | le rocher 4E | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
-| les tours du cachot des montagnes à six cellules claires ; une porte sur leur flanc | « les barreaux, les cages sont moches », « une porte ici n'a aucun sens, on ne voit pas la porte » (2/1/2027) | une grande grille par étage, de face (`cachot_tours.geole`), à valider |
-| une tour posée sur un rocher ordinaire | « travailler une roche exprès pour poser les trucs dessus » (2/1/2027) | une roche à replat (`cachot_tours.replat`), à valider |
+| les grandes balances d'or posées au sol de la guilde (`meubles.romaine`) | touché, pas validé : deuxième revue (2/1/2027) | un objet plus petit, sur le comptoir (`meubles.comptoir`) |
+| les bannières unies à losange, à barre dorée (`meubles.banniere`) | touché, pas validé : deuxième revue (2/1/2027) | l'étendard avec la bête du royaume (`fort.etendard`) |
+| les longs paillassons des deux portes de la guilde (`salle.Salle.tapis`, côtés) | touché, pas validé : deuxième revue (2/1/2027) | à refaire |
+| l'ancre grise posée sur le plancher (`meubles.ancre`) | touché, pas validé : deuxième revue (2/1/2027) | l'ancre du port (`place.ancre`) |
+| le long tapis à carreaux devant le trône, rouge ou violet (`palais.py`) | touché, pas validé : deuxième revue (2/1/2027) | le tapis des marches du roi, un filet d'or (`chateau.tapis`) |
+| la taverne dans le chêne (`taverne_chene.py`) | touché, pas validé : deuxième revue (2/1/2027) | la taverne validée de la réserve |
+| les maisons des parcelles à bâtir (`chantier.py`, la planche) | touché, pas validé : deuxième revue (2/1/2027) | l'animation du chantier (`batiments/chantier.gif`), gardée |
+| la vue de la porte nord de la guilde (`vues.py`), la vue de la forêt noire (`communes.py`) | touché, pas validé : deuxième revue (2/1/2027) | les pièces validées : la muraille de la guilde, les arbres noirs |
+| les paysages d'avant la nouvelle carte (`paysages.py`, `ile-vit-*`) | touché, pas validé : deuxième revue (2/1/2027) | seul le bois est gardé (`ile/ile-vit-bois.gif`) |
+| le vieux moulin à roue, le vieux puits à toit de paille, le vieil étal, derrière les écrans | touché, pas validé : deuxième revue (2/1/2027) | `dehors.puits`, `marche.etal` ; le moulin, à refaire |
+| les tours du cachot des montagnes à six cellules claires ; une porte sur leur flanc | « les barreaux, les cages sont moches », « une porte ici n'a aucun sens, on ne voit pas la porte » (2/1/2027) | la grande grille de face, refusée aussi (« les barreaux, toujours pas fan », 2/1/2027) ; six fenêtres au choix (`cachot_tours.O`) |
+| une tour posée sur un rocher ordinaire | « travailler une roche exprès pour poser les trucs dessus » (2/1/2027) | une roche à replat (`cachot_tours.replat`), « cool » ; quatre autres à voir (`cachot_tours.roche_de`) |
 | un bâtiment en forme de bête ou d'objet (le cachot-renard, l'œuf de verre géant) | « c'est partir trop loin » (29/12) | une architecture : une masse énorme, des tours, un pont, une cour sur le toit (`maisons_du_roi.py`) |
 | une pièce sortie d'un ensemble validé (le tas de bois tout seul) | « elle fonctionnerait pas, je l'ai valider dans un ensemble » (28/12) | l'ensemble entier : `cours.cour('travail', stade)` |
 | un cercle de fer dans une caisse | « la roue en fer c'est pas très explicite » (28/12) | des outils qu'on reconnaît : une hache, une pioche (`denrees.outils_`) |

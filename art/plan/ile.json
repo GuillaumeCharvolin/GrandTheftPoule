@@ -20490,6 +20490,16 @@
 },
 {
 "sorte": "ruine",
+"nom": "Une ruine (5)",
+"x": 64.62,
+"y": 40.85,
+"w": 0.7,
+"h": 0.45,
+"porte": "s",
+"ou": null
+},
+{
+"sorte": "ruine",
 "nom": "La tour du hameau abandonné",
 "x": 96.03,
 "y": 31.3,

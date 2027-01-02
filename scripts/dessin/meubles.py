@@ -119,8 +119,11 @@ CIEL = gam('4a8cc0 78b8e0 a4d8f4 d0f0ff ffffff')
 def souche(x, y, r=8, h=9, g=None): g = g or groupe(); return [tour(x, y-r*.62, 0, h, ((0, r*1.08), (h, r)), FONCE, 'douves', g=g, pas=31, dt=1, fond=1), tour(x, y-r*.62, h-.4, h+.2, ((h-1, r*.82), (h+1, r*.82)), CHENE, 'uni', g=g), tour(x, y-r*.62, h, h+.3, ((h-1, r*.45), (h+1, r*.45)), CHENE, 'uni', g=g, dt=-1)]
 def enclume(x, y):
     """l'enclume sur son billot : la table, la corne à droite, le pied pincé"""
-    g = groupe(); c, H = y-6, 8; f = lambda x0, x1, y0, y1, z0, z1, dt=1: pave(x+x0, x+x1, c+y0, c+y1, H+z0, H+z1, FORGE, 'uni', g=g, dt=dt)
-    return souche(x, y, 9, H)+[f(-6, 6, -4, 4, 0, 2), f(-3, 4, -3, 3, 2, 6), f(-9, 6, -4, 4, 6, 11), f(6, 10, -3, 3, 7, 11), f(10, 13, -2, 2, 8, 11), f(13, 15, -1, 1, 9, 11), f(-8, 5, -3, 3, 11, 11.4, 2)]
+    g = groupe(); c, H = y-6, 8; f = lambda x0, x1, y0, y1, z0, z1, dt=1, m=FORGE, g=g: pave(x+x0, x+x1, c+y0, c+y1, H+z0, H+z1, m, 'uni', g=g, dt=dt)
+    return souche(x, y, 9, H)+[      # plus de détail (R, 1/1/2027 : « l'enclume manque de détail »)
+        f(-6, 6, -4, 4, 0, 2.4, 1), f(-3, 4, -3, 3, 2.4, 6, 0), f(-5, 6, -4, 4, 6, 7.4, -1), f(-10, 7, -4, 4, 7.4, 10, 0), f(-10, 7, -4, 4, 10, 12, 2),      # le pied à deux marches, le col pincé, le corps, et la table d'acier poli
+        f(7, 10, -3, 3, 7.6, 11, 1), f(10, 13, -2, 2, 8.6, 11, 1), f(13, 16, -1, 1, 9.6, 11, 2), f(-8, -6, -1, 1, 12, 12.2, -3),      # la corne en trois pas, le trou carré
+        f(-3, 7, 1, 2.6, 12, 13.4, 1, CHENE, groupe()), f(-5, -1, -1, 4, 12, 15.4, 0, FER, groupe())]      # le marteau, posé dessus
 def meule(x, y):
     """la meule à aiguiser : une roue de grès sur son bâti, son bac d'eau, sa manivelle"""
     g, q = groupe(), groupe(); return [pave(x-12, x+12, y-10, y-8, 0, 13, CHENE, axe='z', g=g, lame=0, dt=-1), buche(x, 14, 10, y-8, y-3, PIERRE, q, graine=4), pave(x-13, x-9, y-3, y, 0, 15, CHENE, axe='z', g=g), pave(x+9, x+13, y-3, y, 0, 15, CHENE, axe='z', g=g), pave(x-13, x+13, y-3, y+.2, 3, 7, CHENE, g=g), buche(x, 14, 1.8, y-4, y+1, FER, q), pave(x, x+7, y, y+1.5, 13, 15, FORGE, 'uni', g=q, dt=1), pave(x+5, x+7, y, y+4, 13, 15, CHENE, g=q, dt=1)]

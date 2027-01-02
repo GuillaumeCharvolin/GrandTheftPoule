@@ -71,6 +71,7 @@ Toujours commencer par la colonne de gauche.
 « un objet qui dépasse d'un autre alors qu'il est derrière » · « le mur rejoint la tour au niveau du sol » · « les textures des marches dépassent sur le côté de la rambarde »
 - **L'eau et l'écume d'un rocher de mer ne se dessinent que sur de l'eau** (28/12), jamais par-dessus la falaise de derrière. Un sentier ne passe pas sous une maison : il en fait le tour.
 - **Pas de mousse sur un caillou** (« la mousse est moche », 28/12) : trop petite, elle n'est plus qu'une pastille plate. Un détail qui n'a pas la place de ses quatre tons ne se met pas.
+- **Pas de lierre en paquets sur une ruine** (« la mousse est un peu dégueu », 1/1/2027), ni poutres penchées, ni sigle sur un mur en ruine. Une ruine se fait avec `village_abandonne.Pans` : le mur cassé de `tresors.ruine`, à plat, un seul trait entre deux murs ; quelques touffes d'herbe au pied suffisent.
 - **Un contour noir ne s'interrompt pas** (« il manque un trait noir ici », 28/12) : sur un flanc presque droit, il descend jusqu'à l'eau. Après avoir changé un rocher, vérifier le contour de toutes ses sortes, pas seulement celui qu'on regarde.
 - **Un remous s'ouvre vers le haut** (28/12) : l'eau contourne par-devant ce qui en sort, l'arc est donc devant lui, ses bouts remontent ; de petits traits séparés, jamais une courbe pleine.
 - **Un grand sol brun et vide est « un peu moche »** (un champ fauché, 28/12) : il lui faut quelque chose qui s'y passe (on moissonne, ça repousse, la terre se repose).

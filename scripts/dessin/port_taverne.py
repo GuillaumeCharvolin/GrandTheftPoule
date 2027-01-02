@@ -27,16 +27,21 @@ def carene(im, ox, oy, zb, Lg, Ld, HH, n=14, trous=()):
         for a0 in (20, 84): c = m & (np.abs(Z-a0) < 4.5) & (d_ < 27) & (X*sg > 0); s.met(c, [tuple(q[:3]) for q in M.FER], np.where(np.abs(Z-a0) > 3.5, 0, np.where(Z > a0+1, 4, np.where(Z < a0-2, 2, 3)))); s.noir(autour(c) & m); s.met(c & (np.hypot(d_-17, Z-a0) < 1.6), [tuple(q[:3]) for q in M.FER], 0)
     ajoute(im, s); return lambda x: HH*(1-((-x/Lg)**2.7 if x < 0 else (x/Ld)**4))**.6
 def cheminee_coque(im, x, y, h=58, w=20):
-    """la cheminée qui perce le bordé, dans un cadre de chêne cloué"""
-    s = toile_de(im, round(x), round(y)); c = s.rect(-w//2-7, w//2+7, -8, 10); s.met(c, BOI, np.where(s.Z > 7, 3, np.where(s.Z < -5, 0, 1))); s.noir(autour(c)); [s.met(np.hypot(s.X-a, s.Z+2) < 1.4, BOI, 4) for a in (-w//2-3, w//2+3)]; ajoute(im, s); pose3(im, rend(cheminee(0, 0, 0, h, 'hors', 3, w=w), 90, 150, 30), x, y)
+    """la cheminée qui perce le bordé : rien que de la brique, son pied plus large de deux rangs, comme sur les murs"""
+    L = [dict(q) for q in cheminee(0, 0, 0, h, 'hors', 3, w=w)]; pose3(im, rend(L+[pave(-w/2-4, w/2+4, -11, 3, 0, 9, FA.BRIQUE, 'maconne', h=4, l=8, g=groupe(), dt=1)], 90, 150, 30), x, y+6)
+FONC = gam('20120a 342010 4c3018 684424 886034')
+ZS = 44      # le pont du chaland, au-dessus de l'eau
 def radeau_(w, d, h):
-    """le plancher de la taverne : le ponton du port, celui qui est validé, en large"""
-    import ponts as PO; from masse import Masse; m = Masse(-w//2-20, -d-60, w//2+20, 40); PO.ponton(m, [(-w//2, -d, w//2, 0), (-w//2, 0, w//2, 40)]); q = m.rend()[0].convert('RGBA'); q.paste((0, 0, 0, 0), (0, d+60-11, q.width, q.height)); im = Image.new('RGBA', (w+60, h+40)); oy = h; im.paste(q, (10, oy-13-60-d)); return im, 30+w//2, oy
+    """le chaland de la taverne : une vraie coque basse, en bordé comme les autres bateaux, sa lisse violette, son pont de planches claires ; l'eau et le ponton passent devant elle"""
+    P = gam('4a2e14 6e4722 8e6232 a87a44 c0945a'); K = gam('3a2012 5e3a20 84562e a87440 cc9c64'); f = [tuple(c) for c in M.FER]
+    L = [pave(-w/2+5, w/2-5, -d+4, -5, 0, 27, K, 'bois', lame=9, long=72, g=groupe(), dt=0, graine=5), pave(-w/2+3, w/2-3, -d+2, -3, 27, 34, VIOLET, 'uni', g=groupe(), dt=1), pave(-w/2+3, w/2-3, -d+2, -2.4, 25, 27, M.FER, 'fer', g=groupe(), dt=1), pave(-w/2, w/2, -d, 0, 34, ZS, P, 'borde', lame=9, long=64, g=groupe(), dt=1, graine=w % 7)]
+    for x in (-w/2+9, w/2-9, -w/4, w/4): L.append(pave(x-5, x+5, -9, 1.4, 0, 33, FONC, 'bois', axe='z', g=groupe(), dt=1))      # les membrures
+    im, ox, oy = rend(L, w+60, h, 30)[:3]; return im, ox, oy
 def ombre_(im, x0, x1, y0, y1):
     """une ombre portée, à gauche, seulement sur ce qui est déjà là"""
     a = np.array(im); q = a[round(y0):round(y1), round(x0):round(x1)]; m = q[..., 3] > 250; q[m, :3] = (q[m, :3]*.62).astype(np.uint8); im.paste(Image.fromarray(a))
 def taverne4():
-    W = 352; im, ox, oy = radeau_(2*W, 236, 560); yf = 92; zs = 24; s = toile_de(im, ox, oy); yd = oy-zs-yf; w = 246; dx = -14; X0 = ox+dx
+    W = 352; im, ox, oy = radeau_(2*W, 236, 560); yf = 92; zs = ZS; s = toile_de(im, ox, oy); yd = oy-zs-yf; w = 246; dx = -14; X0 = ox+dx
     # l'ombre du bâtiment sur le radeau
     a = np.array(im); Y, X = np.mgrid[:im.height, :im.width]; o = (X > X0-w-46) & (X < X0+w) & (Y > yd-70) & (Y < yd+9) & (a[..., 3] > 250); a[o, :3] = (a[o, :3]*.68).astype(np.uint8); im = Image.fromarray(a)
     h1, h2 = 46, 38; P = 'hors'; L = murs(-w, w, h1, 60, P, 3, sauf=[(0, 34)])+murs(-w-2, w+2, h2, 64, P, 3, y=4, z=h1+2)+[pave(x, x+3.4, 0, 6.4, h1-3, h1+2, FONC, 'uni', g=groupe(), dt=1) for x in np.arange(-w+6, w-4, 13)]; pots = []
@@ -58,8 +63,7 @@ def taverne4():
         pose3(im, rend(ME.banc(-30, 30, 0)+ME.table(-32, 32, 20, 15, 12)+ME.banc(-30, 30, 34), 110, 110, 50), X0+x, yd+34); [ME.colle_(im, round(X0+x+u), round(yd+34+20-12-v), ME.CHOPE) for u, v in ((-20, 5), (3, 9), (21, 4))]
     T = P_('le tonneau'); [colle(im, T, ox+x, yd+y) for x, y in ((-318, -36), (-336, -24), (-316, -14), (306, -26), (324, -18))]; la = P_('le lampadaire')
     for x, f in ((-322, 0), (326, 1)): colle(im, la.transpose(0) if f else la, ox+x+(-2 if f else -2), oy-zs-34)
-    gens(im, [(X0-70, yd+62), (X0+60, yd+44), (X0+198, yd+80), (X0-188, yd+46)]); return G.propre((im, ox, oy))
-FONC = gam('20120a 342010 4c3018 684424 886034')
+    marches(im, ox, oy, dx, ZS, 64, 5); gens(im, [(X0-70, yd+62), (X0+60, yd+44), (X0+198, yd+80), (X0-188, yd+46)]); return G.propre((im, ox, oy))
 def taverne6():
     """la même, sans un gramme de métal : les bandeaux, les rives et les gouttières sont de chêne sombre"""
     v, w = FA.FER, FA.FORGE; FA.FER = FA.FORGE = gam('20120a 342010 4c3018 684424 886034')

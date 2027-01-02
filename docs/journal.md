@@ -1097,6 +1097,11 @@
   - Le plan : « remonte un peu le palais et l'herboristerie » ; « le cachot doit être dans la continuité de la tavener et même un peu plus loin, décale le tout plus haut sir le phare du trésor gène, même si de toute façon on va le review ». Fait : un seul ponton pour la taverne et le cachot, remonté ; le trésor décalé vers l'ouest. Le trésor sera revu.
   - La taverne : « moche » sur le gouvernail et les deux bouts de la coque ; « les pilotis / tonneaux sont moches, ils font trop peint en 2D ». Fait : plus de gouvernail, deux pièces de chêne cerclées aux bouts, le ponton validé à la place des tonneaux.
 
+- **Revue de 12 h 27 (2/1/2027)**, sur la page du port :
+  - Le plan : « dans l'idée c'est good » : la disposition est gardée.
+  - Le palais : « le bateau doit être derrière le pontons pas devant » (fait pour tous) ; « les fenetres sont pas centré » ; « l'ancre est pas très jolie et tombe sur le ponton » ; « j'ai pas la feraille comme ça » (les ferrures debout) ; « trait noir manquant » (l'arc de la roue) ; « moche et pas sur le rebord » (le fanal) ; « décale la porte de la maison et fait rentré le mat dans la maison ». Tout est fait ; ferrures, ancre et fanal enlevés.
+  - La taverne : « non c'est moche, et la ya plus de transition entre la taverne et le ponton, c'est super moche » ; « pas fan de cette petit texture de bois » (le pied des cheminées). Fait : un chaland en bordé, plus haut que le ponton, et son escalier ; un pied de brique.
+
 ## Chantier : la ville des montagnes (1/1/2027)
 - **R (utilisateur)** : « je veux un graphiste pour terminer le chantier de la Montagne » : c'est le « go » pour le cachot, qui attendait.
 - **Le cachot, trois directions esquissées, à choisir** (`scripts/dessin/cachot_montagnes.py`, `art/kit/esquisse-cachot-montagnes-{a,b,c}.png`) : **a** la paroi, des rangs de huit cellules taillées dans la montagne et une tour au milieu (un rang par palier) ; **b** l'aiguille, un piton seul dans l'eau, un anneau de cellules par palier, une seule passerelle ; **c** les cages pendues sous un pont fortifié, un rang par palier. Aucune nouvelle mécanique. Claude conseille a. L'emplacement n'est pas décidé.

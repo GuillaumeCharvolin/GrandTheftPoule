@@ -5,7 +5,7 @@ import sys; sys.dont_write_bytecode = True
 import math, numpy as np
 from PIL import Image, ImageDraw
 import port_pieces as PP, galion as G, rempart as RP, copies_mur as CM, fort as FO
-from navires_port import P_, chaine, gens, montre, TOUT, lustre
+from navires_port import P_, gens, montre, TOUT, lustre
 from flottants import *
 from port_cachot import FE
 from facades import taille, pave, groupe, porte as porte_f
@@ -53,9 +53,9 @@ def sabord():
     o = etale(OR_); a[-5:, :] = (0, 0, 0, 255); a[-4:-1, 1:-1, :3] = o[3]; a[-4, 1:-1, :3] = o[4]; a[-2, 1:-1, :3] = o[1]; return a
 def cabine(w, n=1, D=56, he=44, x0=None, luc=True):
     """une cabine légère, posée sur le pont : les chambres du dortoir des plaines en pans de bois, un toit d'écailles bas, ses lucarnes"""
-    k = max(1, round((2*w-20)/50)); c = [(12, '\\')]+[q for i in range(k) for q in ((26, 'f'), (18, 'x') if 2*i+2 != k else (34, '.'))][:-1]+[(12, '/')]; L = [pave(-w-2, w+2, -D, 3, 0, 6, T.FONCE, 'bois', long=60, g=groupe(), dt=1)]
+    k = max(1, round((2*w-20)/50)); c = [(12, '\\')]+[q for i in range(k) for q in ((26, 'f'), (18, 'x') if i != k-2 else (34, '.'))][:-1]+[(12, '/')]; L = [pave(-w-2, w+2, -D, 3, 0, 6, T.FONCE, 'bois', long=60, g=groupe(), dt=1)]
     for i in range(n): L += DO.etage(-w, w, 0, D, 6+i*he, he, c)
-    L += porte_f(0, w=20, h=32, stade=1, z=6)
+    q = 2*w/sum(a for a, _ in c); L += porte_f(-w+(sum(a for a, _ in c)-12-26-17)*q, w=20, h=32, stade=1, z=6)
     L += sec(T.toit(-w-4, w+4, D+8, 6+n*he, 'roi_p', 7, p=.8, stade=3))
     for x in (-w*.5, w*.5) if luc else (): L += lucarne(x, 6+n*he+9, 5)
     return L
@@ -68,7 +68,7 @@ def cadre(a, x, z, R, sol):
     """deux membrures de chêne cintrées autour d'une ouverture, un filet d'or de chaque côté"""
     d = np.hypot(x, z); lim = lambda r: ((z >= 0) & (d < r)) | ((z < 0) & (np.abs(x) < r))
     def met(m, c): a[m, :3] = np.clip(c[m] if getattr(c, 'ndim', 1) == 3 else c, 0, 255); a[m, 3] = 255
-    an = np.degrees(np.arctan2(np.maximum(z, 0), x)); l = np.where(z >= 0, an*np.pi/180*(R+7), np.where(x > 0, z, 400-z)); dd = np.where(z >= 0, d, np.abs(x)); o = etale(OR_); lu = np.where(x+z*1. > R*.4, 1, np.where(x < -R*.5, -1, 0)); fr = lim(R+15) & ~lim(R) & sol; met(fr, np.zeros(3))
+    an = np.degrees(np.arctan2(np.maximum(z, 0), x)); l = np.where(z >= 0, an*np.pi/180*(R+7), np.where(x > 0, z, 400-z)); dd = np.where(z >= 0, d, np.abs(x)); o = etale(OR_); lu = np.where(x+z*1. > R*.4, 1, np.where(x < -R*.5, -1, 0)); fr = lim(R+15) & ~lim(R) & sol; met(lim(R+16) & ~lim(R) & sol, np.zeros(3))
     bo = fr & (dd >= R+4) & (dd < R+11); seg = (l//26).astype(int); t = np.where(bruit1(seg, 4) > .5, 4, 3)+np.minimum(lu, 0); t = np.where(l % 26 < 1, 0, np.where(dd > R+9.5, t+1, np.where(dd < R+5.5, t-1, t))); met(bo, HB[np.clip(t, 0, 5)])
     for r0 in (R+1, R+12): g = fr & (dd >= r0) & (dd < r0+2); met(g, o[np.clip(3+lu, 1, 4)])
     for a0 in (22, 62, 118, 158):      # quatre colliers de métal serrent le cintre, un clou de chaque côté
@@ -124,18 +124,6 @@ def metal(im, x0, x1, y, e=3, pas=46):
     for j in range(e):
         for x in range(x0, x1): a[y+j, x, :3] = F_[4 if (x+j) % pas in (0, 1, 2, 5) else 3 if j < e-1 else 2]
     im.paste(Image.fromarray(a))
-def ferrure(im, x, y0, y1, w=5):
-    """une bande debout, clouée sur la coque"""
-    a = np.array(im); x, y0, y1 = round(x), round(y0), round(y1); a[y0-1:y1+1, x-1:x+w+1] = (0, 0, 0, 255)
-    for j in range(w): a[y0:y1, x+j, :3] = F_[3 if j > w-3 else 2 if j else 1]
-    for y in range(y0+4, y1-3, 14): a[y:y+2, x+1:x+3, :3] = F_[4]; a[y+2, x+1:x+3, :3] = F_[0]
-    im.paste(Image.fromarray(a))
-def ancre_(im, x, y):
-    """l'ancre, pendue à son écubier par sa chaîne : l'anneau, le jas de bois, la verge et les deux pattes"""
-    s = G.Toile(60, 90, 4); X, Z = s.X, s.Z; X = X+0.; ve = (np.abs(X) < 3) & (Z > 6) & (Z < 62); d = np.hypot(X, (Z-26)); br = (d < 24) & (d > 18) & (Z < 20); pa = (np.abs(np.abs(X)-18) < 6) & (Z > 14) & (Z < 26) & (Z-14 < 12-np.abs(np.abs(X)-18)*1.6); an = (np.abs(np.hypot(X, Z-67)-5) < 1.8); m = ve | br | pa | an; s.met(m, F_, np.where(X > 1, 3, np.where(X < -1, 1, 2))); s.noir(G.autour(m))
-    j = (np.abs(X) < 15) & (np.abs(Z-54) < 3.5); s.met(j, [tuple(c) for c in HB.astype(int)], np.where(Z > 55, 4, 2)); s.noir(G.autour(j)); q = s.image(); im.alpha_composite(q, (round(x-q.width/2), round(y)))
-def ecubier(im, x, y):
-    s = G.Toile(24, 24, 12); d = np.hypot(s.X, s.Z); m = d < 9; s.met(m, F_, np.where(s.X+s.Z > 3, 3, np.where(s.X+s.Z < -5, 1, 2))); s.noir(G.autour(m)); s.met(d < 5, [(18, 10, 6)], 0); s.noir((d >= 5) & (d < 6)); q = s.image(); im.alpha_composite(q, (round(x-12), round(y-12)))
 def embarquement(im, x, y0, y1, w=50):
     """la passerelle, du seuil de la porte au quai : des planches en travers, deux limons, des tasseaux"""
     a = np.array(im); h = y1-y0; Y, X = np.mgrid[:im.height, :im.width]; dx = X-x; m = (Y >= y0) & (Y < y1) & (np.abs(dx) < w/2); k = (Y-y0)//9; f = (Y-y0) % 9; t = np.where(f == 8, 0, np.where(f == 0, 5, np.where(bruit1(k, 4) > .5, 4, 3))); c = HB[t]*1.08; l = np.abs(dx) > w/2-5; c = np.where(l[..., None], HB[np.where(dx > 0, 3, 2)], c); a[m, :3] = np.clip(c[m], 0, 255); a[m, 3] = 255
@@ -158,19 +146,19 @@ def palais7():
         G.F.flamme(im, round(ox+x+1), round(oy-z0-h-4), G.OR if or_ else VIOLET, 56)
     zm = H_+l/2
     mat(-300, zm, 440, ((216, 120, 410), (156, 88, 560)), am=((-96, H_+104), (96, H_+100)))
-    mat(-20, zm+60, 500, ((270, 132, 510), (190, 96, 670)), True, True, am=((-150, H_+112), (150, H_+112))); mat(256, 212+l/2, 330, ((170, 92, 470),), am=((-56, 212+150), (56, 212+150)))
-    pose(cabine(150), -20, H_+42); pose(pavillon(56), 420, 266+34)
+    mat(256, 212+l/2, 330, ((170, 92, 470),), am=((-56, 212+150), (56, 212+150)))
+    pose(cabine(150), -20, H_+42)      # le grand mât traverse le toit : un collet de bois autour, la corde de chaque côté de la cabine
+    d = ImageDraw.Draw(im); z = H_+122; d.rectangle((ox-34, oy-z-9, ox-6, oy-z+1), fill=(0, 0, 0)); [d.line((ox-33, oy-z-8+k, ox-7, oy-z-8+k), fill=tuple(HB.astype(int)[c])) for k, c in enumerate((5, 4, 4, 3, 3, 3, 2, 2, 1))]
+    mat(-20, H_+129, 506, ((270, 132, 510), (190, 96, 670)), True, True, am=((-174, H_+66), (174, H_+66)))
+    pose(pavillon(56), 420, 266+34)
     metal(im, ox-378, ox+330, oy-H_+16, 4)
     im2 = loge(im, ox, oy, 392, dz+62, 92, dz); im.paste(im2)
     colle = lambda q, x, z: im.alpha_composite((q if isinstance(q, Image.Image) else Image.fromarray(np.asarray(q).astype(np.uint8))).convert('RGBA'), (round(ox+x-np.asarray(q).shape[1]/2), round(oy-z-np.asarray(q).shape[0])))
     im.paste(grande_porte(im, ox, oy, -20, dz+34, R=36, h=42)); [colle(FO.etendard('port', 52), x, dz+36) for x in (-108, 68)]
     # le métal clair de la maison du port : la bande sous la lisse, les ferrures du flanc, l'écubier et l'ancre
-    for x in (-316, -140, 100, 252): ferrure(im, ox+x, oy-H_+21, oy-dz-10)
-    chaine(im, ox-410, oy-132, ox-410, oy-106); ecubier(im, ox-410, oy-136); ancre_(im, ox-410, oy-116)
-    fa = G.fanal(); im.alpha_composite(fa, (round(ox+544-fa.width/2), round(oy-378-fa.height)))
-    for x in (-296, -236, -176, 136, 196): colle(sabord(), x, dz+44)
-    for x in (236, 284): colle(sabord(), x, 168)
-    im.alpha_composite(P_('les caisses'), (ox-262, oy-H_-82)); colle(P_('le tonneau'), -268, H_+12)
+    for x in (-311, -251, -191, 132, 192, 252): colle(sabord(), x, dz+44)
+    for x in (246, 294): colle(sabord(), x, 168)
+    im.alpha_composite(P_('les caisses'), (ox-284, oy-H_-82)); colle(P_('le tonneau'), -268, H_+12)
     gens(im, [(ox-110, oy-H_-16), (ox+40, oy-H_-20), (ox-370, oy-H_-70), (ox+300, oy-212-20), (ox+170, oy-H_-22)])
     f = G.figure_de_proue(); im.alpha_composite(f, (round(ox-L/2)-46, round(oy-l/2-H_-44-46)))
     im, ox, oy = fin(im, ox, oy)[:3]; embarquement(im, ox-20, oy-dz-34, oy-dz+54); return im, ox, oy

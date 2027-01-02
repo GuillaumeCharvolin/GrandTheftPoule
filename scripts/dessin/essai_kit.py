@@ -1,3 +1,4 @@
+# REFUSÉ PAR GUILLAUME, NE PAS REPRENDRE : tout (2/1/2027 ; `reserve.md`). Gardé seulement parce que d'autres programmes ou le plan s'en servent encore, ou pour mémoire.
 """Un essai de méthode : un bout de monde fait seulement de pièces dessinées une fois et posées droites. python3 essai_kit.py → art/kit/essai-muraille.png"""
 import sys; sys.dont_write_bytecode = True
 import os

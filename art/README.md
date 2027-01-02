@@ -9,7 +9,7 @@ Rien de tout cela n'est encore dans le jeu. Tout est dessiné par `scripts/dessi
 | `plan/` | le plan de la nouvelle île et ses détails | validé |
 | `pieces/` | des coins de l'île à taille réelle : routes, ponts, pontons, parois | routes, barques, pont du port, montagne : validés ; murs et parois : à refaire avec le kit |
 | `batiments/` | les ateliers, tavernes, maisons, palais (dedans) et les façades (dehors) | ateliers validés ; façades : pas assez grandioses, à reprendre une par une |
-| `gestes/` | les métiers, les gestes de tous les jours, la guerre (animés) | validés, sauf le loup, le monstre et les étoiles de l'assommé |
+| `gestes/` | les métiers, les gestes de tous les jours, la guerre (animés) | les métiers et le combat validés ; les scènes (mariage, raid…) refusées, aux archives |
 | `gens/` | les têtes, les tenues, les bandes, les sacs, les protections | validés |
 | `nature/` | les arbres, les rochers, ce qui se récolte | validés |
 | `ile/` | l'ancienne carte habillée, de jour, de nuit, animée | remplacée par le nouveau plan ; pour les ambiances |

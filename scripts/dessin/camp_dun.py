@@ -9,13 +9,15 @@ from camp_lac2 import *
 import camp_foret2 as CF, kit_falaise as KF, rochers as RO, berger as BE
 X0_, Y0_, X1_, Y1_ = 55.5, 25.4, 65.3, 34.4
 @functools.lru_cache(None)
-def gueule(w=46, h=52, g=0, peau_=None, chef=False, lits=0):
+def gueule(w=46, h=52, g=0, peau_=None, chef=False, lits=0, fondu=False):
     """l'entrée d'une grotte, vue de face : son cadre de rondins noirs liés à la corde, et derrière, la roche de la paroi qui s'enfonce dans l'ombre, un sol de terre, une lueur au fond. Pas de bord d'épaisseur"""
     W, H = w+70, h+70; a = np.zeros((H, W, 4), int); Y, X = grille(a); cx, y0 = W//2, H-22; x = X-cx; z = y0-Y; r = np.random.RandomState(g)
     arc = h-(np.abs(x)/(w/2))**2.4*h*.3+1.2*np.sin(x*.7+g); m = (np.abs(x) < w/2) & (z >= 0) & (z < arc); t = KF.rochers(); tx = t[np.clip(Y-(y0-h-3), 0, t.shape[0]-1), (X+g*57) % t.shape[1]].astype(float)
     d = np.minimum(w/2-np.abs(x), arc-z); k = np.clip(.5-d*.03, .1, .5); k = np.round(k*12)/12; f = tx*k[..., None]*np.array((.95, .92, 1.05)); sol_ = z < 9-np.abs(x)*.06
     terre = np.array((92, 68, 46))*np.clip(1-z*.07, .35, 1)[..., None]; f = np.where(sol_[..., None], terre, f)
     q_ = np.hypot(x/1.5, z-8); f = f*1.25+np.where(q_ < 13, 1., np.where(q_ < 21, .5, 0))[..., None]*(~sol_)[..., None]*np.array((40, 20, 4)); a[m, :3] = f[m]; a[m, 3] = 255; b = m & ~(np.roll(m, 1, 1) & np.roll(m, -1, 1) & np.roll(m, 1, 0)); a[b] = N
+    if fondu:      # l'entrée de la base (sa note du 2/1/2027 : « un fondu en noir reste le mieux, pas de lit ») : la terre du seuil, puis la roche, s'éteignent par paliers
+        k = np.clip(1-z/24-np.clip(np.abs(x)/(w/2)-.55, 0, 1)*.5, 0, 1); k = np.round(k*6)/6; p = m & ~b; a[p, :3] = (terre*k[..., None])[p]
     im = U8(a)
     for u in {0: (), 1: (0,), 2: (-16, 16)}[lits]:      # les paillasses : on voit qui dort là, comme dans les tentes ; la roche leur fait de l'ombre
         q, ox, oy = DH.couchette('rouge'); c_ = Image.new('RGBA', im.size); c_.alpha_composite(q, (cx+u-ox, y0-5-oy)); c_ = np.array(c_); c_[:y0-34] = 0; c_[~(m & ~b)] = 0; c_[..., :3] = (c_[..., :3]*np.clip(1.02-z*.012, .6, .92)[..., None]).astype(np.uint8); im.alpha_composite(Image.fromarray(c_))
@@ -52,7 +54,8 @@ def troupeau(s=1, pose='debout', k=None):
     P = BE.mouton(s, pose, k or BE.GRAND); im = Image.new('RGBA', (70, 60)); px = im.load()
     for (x, y), c in P.items():
         if 0 <= x+35 < 70 and 0 <= y+48 < 60: px[x+35, y+48] = tuple(c[:3])+(255,)
-    return im, 35, 48
+    a = np.array(im); m = a[..., 3] > 0; a[(np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)) & ~m] = (0, 0, 0, 255)      # le trait noir, comme à tout le reste (sa note du 2/1/2027)
+    return Image.fromarray(a), 35, 48
 @functools.lru_cache(None)
 def muret(l=150, h=34, g=0):
     """un mur de pierres empilées sans mortier, la paroi choisie en petit, son dessus éclairé ; des pieux dépassent"""
@@ -68,9 +71,9 @@ def scene(haut, porte, routes_sud=32.0):
     s = routes_sud; N_ = {'dun est': '68.5,28.9 66.6,29.15 65.6,28.95 65.45,28.4 65.45,27.2 65.1,26.6 64.3,26.9 63.75,28.4 63.6,30.4 63,31.5 61.6,%.2f 60,%.2f' % (s, s), 'dun nord': '60,%.2f 58,%.2f 56.7,31 56.3,28.4 57.2,26.1 61.2,25.4 62.9,25.9 63.5,27.2 63.75,28.6' % (s, s), 'dun sud': '61.6,%.2f 60.9,33.6 60.77,34.6 60.75,35.8 59.8,37.2' % s, 'la caverne': '62.2,%.2f 63.6,32.97 65.1,32.87' % (s-.1)}
     PL.R[:] = [q for q in PL.R if not ('Dun' in q[1] and 'piste' in q[1])]+[(1, 'chez le chef', PL.P_('%.2f,%.2f %.2f,%.2f %.2f,%.2f' % (X0_+porte[0]/160, s, X0_+porte[0]/160+.06, (s+Y0_+porte[1]/160)/2, X0_+porte[0]/160, Y0_+porte[1]/160)))]; PL.R[:] = [(q[0], q[1], PL.P_(N_[q[1]])) if q[1] in N_ else q for q in PL.R if q[1] != 'la corniche']
     return CL.base_([], [], [(200, 180, 1260, 1230)])
-def commun(v, tentes, autres, feu=(640, 960)):
+def commun(v, tentes, autres, feu=(640, 960), table=None):
     for q, x, y in list(tentes)+list(autres): v.met(q, x, y)
-    fx, fy = feu; v.met(K.feu(), fx, fy); table_(v, fx-96, fy+40)
+    fx, fy = feu; v.met(K.feu(), fx, fy); table_(v, *(table or (fx-96, fy+40)))
     for x, y, g in ((-48, 18, 1), (46, 20, 0), (4, 48, 2)): v.met(K.souche(g), fx+x, fy+y)
     v.homme(fx-34, fy-8, 'bandit', 'E'); v.homme(fx+38, fy-10, 'bandit', 'O')
 def moutons(v, L):
@@ -195,7 +198,7 @@ def d(niveau=0):
         def ombre(im):
             b = np.zeros((im.height, im.width, 4), np.uint8); u0, v0 = v.gx+rx-q[1], v.gy+ry-q[2]; h_, w_ = al.shape; z_ = np.zeros((h_, w_), bool); a_, b_ = x+x0-rx+q[1]-5, x+x1-rx+q[1]-4; t_ = F[n_](x)-z-ry+q[2]; z_[t_+PROF+8:t_+PROF+24, a_:b_] = True; z_ &= al; im.alpha_composite(Image.fromarray(np.dstack([z_*0, z_*0, z_*12, z_*96]).astype(np.uint8)), (u0, v0))
         v.at(y+1.2, ombre); v.met(perron(x0, x1, z, trous), x, y-z, y+1.5)
-    grotte('chef', 900, 2, t=(84, 80), chef=True, lits=1); grotte('ouest', X1, 1, t=(68, 56), lits=2)
+    grotte('chef', 900, 2, t=(84, 80), chef=True, fondu=True); grotte('ouest', X1, 1, t=(68, 56), lits=2)
     v.at(F['chef'](790)+1, lambda im: peindre(im, v.gx+762, v.gy+280, 90))
     if n > 1:
         grotte('est', 1096, 3, t=(68, 56), lits=2); grotte('ouest', 322, 6, Z, (42, 46), lits=1); palier_('ouest', 312, -60, 130 if n > 2 else 100, Z, fo, ((-56, -34),)); v.at(fo+3, lambda im: echelle2(im, v.gx+267, v.gy+fo+6, Z-PROF+22)); v.homme(392, fo-Z+12, 'bandit', 'S', fo+1.7)
@@ -206,7 +209,7 @@ def d(niveau=0):
     T_ = [(dun(tente2(54, 70, 44, 2), 32, -32), 520, 1040), (cone(44, 98, 5), 490, 800), (cone(44, 98, 3), 930, 950)]; O_ = [(DE.piece('laine'), 440, 664), (viandes(), 676, 984), (ratelier(), 762, 720)]
     if n > 1: T_ += [(cone(42, 92, 6, False, False), 1030, 1000)]; O_ += [(peau(0), 800, 636), (DE.piece('laine'), 1010, 832), (barricade(5, 4), 690, 1074), (barricade(5, 9), 890, 1074)]
     if n > 2: O_ += [(peau(1), 1176, 536), (cible(), 1160, 900)]
-    commun(v, T_, O_, (640, 840)); moutons(v, [(420, 440), (506, 474), (400, 240), (300, 300), (540, 200), (1180, 330), (1196, 250), (1130, 660), (210, 800), (540, 1180), (610, 1215)][1:]); return v.c.rend()
+    commun(v, T_, O_, (640, 840), (796, 526)); moutons(v, [(420, 440), (506, 474), (400, 240), (300, 300), (540, 200), (1232, 360), (1196, 250), (1130, 660), (210, 800), (540, 1180), (610, 1215)][1:]); return v.c.rend()
 def pieces():
     im = Image.new('RGBA', (1000, 1020), (84, 110, 52, 255)); souder(im, 90, 130, gueule()); souder(im, 220, 130, gueule(70, 66, 2, chef=True)); souder(im, 380, 130, gueule(40, 44, 5)); souder(im, 540, 130, troupeau()); souder(im, 590, 130, troupeau(-1, 'broute' if 'broute' in BE.POSES_M else 'debout')); souder(im, 760, 130, muret()); souder(im, 760, 210, muret(200, 46, 3)); souder(im, 200, 400, perron(-110, 120, 150, ((92, 114),))); souder(im, 500, 420, mirador()); souder(im, 700, 420, gueule_porte()); voute(im, 500, 900, 560, 290); return im
 if __name__ == '__main__': globals()[sys.argv[1]](*sys.argv[3:4]).convert('RGB').save(sys.argv[2])

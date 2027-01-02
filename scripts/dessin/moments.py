@@ -1,3 +1,4 @@
+# REFUSÉ PAR GUILLAUME, NE PAS REPRENDRE : toutes ses scènes (embuscade, mariage, barque, veillée) (2/1/2027 ; `reserve.md`). Gardé seulement parce que d'autres programmes ou le plan s'en servent encore, ou pour mémoire.
 """Les moments qu'on n'a pas tous les jours : l'embuscade (la bande surgit des buissons, le marchand paie), prendre sa part au coffre, le mariage, aller pêcher en barque. Le rythme de tous les gestes : des petits mouvements qui n'avancent presque pas, puis boum.
 python3 moments.py -> embuscade.gif, part.gif, mariage.gif, barque.gif ; python3 moments.py vue <png> <scène> <t,t,…>"""
 import sys; sys.dont_write_bytecode = True

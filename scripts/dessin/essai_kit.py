@@ -7,7 +7,7 @@ from plan import P_
 import porte34 as Q
 from PIL import Image
 from base import ombre
-D = os.path.join(CO.D, '..', 'kit')
+D = os.path.join(CO.D, '..', 'archives', 'refuses', 'kit')
 def muraille():
     CO.vide(); PL.R = [(3, 'a', P_('14.5,17.6 14.5,20 14.5,27'))]; PL.PLACES = [('la cour', 12.6, 17.5, 16.4, 19)]; T = [(11.6, 16.9), (17.4, 16.9), (17.4, 18), (18.7, 18), (18.7, 20.6), (17.1, 20.6), (17.1, 21.5), (11.9, 21.5), (11.9, 20.6), (10.3, 20.6), (10.3, 18), (11.6, 18)]
     PL.MURS = [('essai', T+T[:1], [(14.5, 21.5)], [])]; M.Coin.remparts = lambda s: None; M.relie(); PL.PASSAGES.clear(); PL.aimante_passages(); cadre = 9.4, 15.2, 19.6, 22.8
@@ -29,5 +29,5 @@ def porte34(k, sortie, pays='montagnes'):
     g = lambda q, a, b, v: (q, cx+k*a, cy+b, v if k > 0 else v.translate({69: 79, 79: 69})); c = M.lieu(cx-4.1, cy-2.55, cx+4.1, cy+2.55, [g('ysengrin_bonmarche', -2.2, .95, 'E'), g('hugo_ferrand', -2.6, 1.2, 'E'), g('agnes_rudebrise', -.42, .33, 'NE'), g('guillemette_sillon', 1.9, -.6, 'O')])
     FO.Fort([tuple(map(round, c.P(*q))) for q in T], ouvert=True, s=dict(FO.STYLE, toit=Q.PAYS[pays][0]), pays=pays, gens=[('thibaut_lagrille', 74, 'S')]).pose(c); c.rend().convert('RGB').save(sortie)
 def portes34():
-    d = os.path.join(CO.D, '..', 'kit'); a, b = (os.path.join(d, f'essai-porte34-{n}.png') for n in ('so', 'se')); porte34(1, a); porte34(-1, b)
+    d = os.path.join(CO.D, '..', 'archives', 'refuses', 'kit'); a, b = (os.path.join(d, f'essai-porte34-{n}.png') for n in ('so', 'se')); porte34(1, a); porte34(-1, b)
 if __name__ == '__main__': [globals()[n]() for n in sys.argv[1:] or ['muraille']]

@@ -7,7 +7,7 @@ import monde as M, plan as PL
 from plan import P_
 from PIL import Image, ImageDraw, ImageFont
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'pieces')
-REFUSEES = ('guilde-porte-sud', 'montagnes-ponts', 'parois', 'pont-de-corde', 'remparts')      # refusées par lui : redessinées, elles retournent aux archives
+REFUSEES = ('foret-noire', 'guilde-porte-sud', 'montagnes-ponts', 'parois', 'pont-de-corde', 'remparts')      # refusées par lui : redessinées, elles retournent aux archives
 def vide():
     """une plaine sans rien : tout ce que le plan y mettait est retiré"""
     PL.COTE = P_('0,0 60,0 60,60 0,60'); PL.ILOT = P_('70,70 71,70 71,71'); PL.MOLE = P_('80,80 81,81'); PL.LACS = {'rien': P_('70,75 71,75 71,76')}; PL.RIV = {}; PL.RUISSEAUX = []; PL.MARES = [P_('80,75 81,75 81,76')]; PL.MONT = P_('80,65 81,65 81,66'); far = P_('90,65 91,65 91,66')

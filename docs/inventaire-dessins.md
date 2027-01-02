@@ -1,15 +1,15 @@
 # L'inventaire des dessins (2/1/2027)
 
-> État au 2/1/2027, après sa première revue. Les images refusées ou remplacées qu'aucun dessin ne lit sont dans `art/archives/refuses/` ; rien n'est effacé. Validé = Guillaume l'a dit, avec sa phrase et sa date (le détail : `docs/journal.md`). « Fait, à juger » ne compte pas. Les phrases viennent du journal, orthographe corrigée. Lu sur `v0.4` au commit 68e718c.
+> État au 2/1/2027, après ses deux revues. Les images refusées ou remplacées qu'aucun dessin ne lit sont dans `art/archives/refuses/` ; rien n'est effacé. Validé = Guillaume l'a dit, avec sa phrase et sa date (le détail : `docs/journal.md`). « Fait, à juger » ne compte pas. Les phrases viennent du journal, orthographe corrigée. Lu sur `v0.4` au commit 68e718c.
 
 ## En bref
 
 | état | images |
 |---|---|
-| validé | 138 |
-| refusé | 29 |
+| validé | 213 |
+| refusé | 50 |
 | remplacé | 56 |
-| on ne sait pas | 144 |
+| on ne sait pas | 48 |
 | déjà aux archives | 56 |
 | ses dessins et les modèles à redessiner | 16 |
 | planches de la réserve (fabriquées) | 15 |
@@ -17,12 +17,33 @@
 
 **La réserve** : 312 pièces, toutes validées ; 18 refusées, bloquées (`reserve.prends` refuse de les donner).
 
-**Rangé** : 47 images refusées ou remplacées ; 38 attendent (chantier ouvert, ou image lue par un dessin).
+**Rangé** : 65 images refusées ou remplacées ; 41 attendent (chantier ouvert, ou image lue par un dessin).
 
 ## Refusé
 
 | image | ce qu'il en a dit | on attend |
 |---|---|---|
+| `archives/refuses/batiments/parcelles.png` | touché, deuxième revue (2/1) |  |
+| `batiments/taverne-chene-plaines-1.png` | la taverne dans le chêne, touchée à la deuxième revue (2/1) | lue par `cour_du_roi.py` |
+| `batiments/taverne-chene-plaines-2.png` | la taverne dans le chêne, touchée à la deuxième revue (2/1) | lue par `cour_du_roi.py` |
+| `batiments/taverne-chene-plaines-3.png` | la taverne dans le chêne, touchée à la deuxième revue (2/1) | lue par `cour_du_roi.py` |
+| `archives/refuses/ile/ile-vit-carriere.gif` | « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé » (2/1) |  |
+| `archives/refuses/ile/ile-vit-champs.gif` | « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé » (2/1) |  |
+| `archives/refuses/ile/ile-vit-herbes.gif` | « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé » (2/1) |  |
+| `archives/refuses/ile/ile-vit-lac.gif` | « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé » (2/1) |  |
+| `archives/refuses/ile/ile-vit-montagnes.gif` | « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé » (2/1) |  |
+| `archives/refuses/ile/ile-vit-moutons.gif` | « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé » (2/1) |  |
+| `archives/refuses/ile/ile-vit-nuit-montagnes.gif` | « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé » (2/1) |  |
+| `archives/refuses/ile/ile-vit-nuit.gif` | « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé » (2/1) |  |
+| `archives/refuses/ile/ile-vit-plaines.gif` | « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé » (2/1) |  |
+| `archives/refuses/ile/ile-vit-port.gif` | « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé » (2/1) |  |
+| `archives/refuses/ile/paysage-foret.png` | « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé » (2/1) |  |
+| `archives/refuses/ile/paysage-montagnes.png` | « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé » (2/1) |  |
+| `archives/refuses/ile/paysage-plaines.png` | « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé » (2/1) |  |
+| `archives/refuses/ile/paysage-port.png` | « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé » (2/1) |  |
+| `archives/refuses/kit/ile-porte-guilde-nord.png` | touché, deuxième revue (2/1) |  |
+| `archives/refuses/kit/ile-taverne-chene.png` | touché, deuxième revue (2/1) |  |
+| `archives/refuses/pieces/foret-noire.png` | touché, deuxième revue (2/1) |  |
 | `archives/refuses/batiments/facades-camps.png` | les tentes « la texture j'aime pas », la tour de guet « je suis pas fan » (27/12) |  |
 | `archives/refuses/batiments/tente.png` | « Les graphismes des murs sont à revoir » (27/12) |  |
 | `archives/refuses/gestes/assomme.gif` | « Les étoiles sont à revoir » (27/12) |  |
@@ -118,82 +139,13 @@
 
 | image | ce qu'il en a dit |
 |---|---|
-| `batiments/auberge.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/caserne-2.gif` | l'écu « moche » (27/12), refait depuis ; la salle jamais revue |
-| `batiments/caserne-3.gif` | l'écu « moche » (27/12), refait depuis ; la salle jamais revue |
-| `batiments/caserne-montagnes.gif` | l'écu « moche » (27/12), refait depuis ; la salle jamais revue |
-| `batiments/caserne-nuit.gif` | l'écu « moche » (27/12), refait depuis ; la salle jamais revue |
-| `batiments/caserne-port.gif` | l'écu « moche » (27/12), refait depuis ; la salle jamais revue |
-| `batiments/caserne.gif` | l'écu « moche » (27/12), refait depuis ; la salle jamais revue |
-| `batiments/chantier.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/chateau.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/donjon.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
 | `batiments/facades-montagnes.png` | seul le linge est « à revoir » (27/12) |
 | `batiments/facades-navires.png` | « les bateaux sont cool mais ils font trop bateau + maison » (27/12) |
 | `batiments/facades-port.png` | pas de mot sur cette planche ; la tour de guet qu'on y voit, « pas fan » (27/12) |
-| `batiments/guilde.png` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/herboriste-2.gif` | « devrait changer un peu plus entre les tiers » (27/12) |
-| `batiments/herboriste-3.gif` | « devrait changer un peu plus entre les tiers » (27/12) |
-| `batiments/herboriste.gif` | « devrait changer un peu plus entre les tiers » (27/12) |
-| `batiments/herboriste.png` | « devrait changer un peu plus entre les tiers » (27/12) |
-| `batiments/maison-2.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/maison-3.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/maison-longue-2.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/maison-longue-3.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/maison-longue.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/maison-montagnes.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/maison-nuit-port.png` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/maison-nuit.png` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/maison-port.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/maison.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
 | `batiments/meubles.png` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/meunier-2.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/meunier-3.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/outilleur-2.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/outilleur-3.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/palais.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/parcelles.png` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
 | `batiments/repaire-lac.png` | « C'est propre » dit du repaire (28/12), mais seul celui de la forêt a eu son « ça va » |
 | `batiments/repaire-massif.png` | « C'est propre » dit du repaire (28/12), mais seul celui de la forêt a eu son « ça va » |
-| `batiments/taverne-chene-plaines-1.png` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/taverne-chene-plaines-2.png` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/taverne-chene-plaines-3.png` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/taverne-etage.png` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/tavernier-2.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/tavernier-3.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/tavernier-de-cote.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/tavernier-montagnes.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/tavernier-nuit-montagnes.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/tavernier-nuit-port.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/tavernier-nuit.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/tavernier-port.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/tavernier.gif` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/tavernier.png` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/tisserand-2.gif` | « sinon le reste est bon » (27/12), trois points corrigés, jamais revus |
-| `batiments/tisserand-3.gif` | « sinon le reste est bon » (27/12), trois points corrigés, jamais revus |
-| `batiments/tisserand-de-cote.gif` | « sinon le reste est bon » (27/12), trois points corrigés, jamais revus |
-| `batiments/tisserand.gif` | « sinon le reste est bon » (27/12), trois points corrigés, jamais revus |
-| `batiments/tisserand.png` | « sinon le reste est bon » (27/12), trois points corrigés, jamais revus |
-| `ecrans/ecran-ardoise.png` | vu, pas de phrase |
-| `ecrans/ecran-boutique.png` | vu, pas de phrase |
-| `ecrans/ecran-carnet-carte.png` | vu, pas de phrase |
-| `ecrans/ecran-carnet-commandes.png` | vu, pas de phrase |
-| `ecrans/ecran-carnet-fabriquer.png` | vu, pas de phrase |
-| `ecrans/ecran-carnet-le-savoir.png` | vu, pas de phrase |
-| `ecrans/ecran-carnet-les-gens.png` | vu, pas de phrase |
-| `ecrans/ecran-carnet-moi.png` | vu, pas de phrase |
-| `ecrans/ecran-carnet-sac.png` | vu, pas de phrase |
-| `ecrans/ecran-coffre-autre.png` | vu, pas de phrase |
-| `ecrans/ecran-coffre.png` | vu, pas de phrase |
-| `ecrans/ecran-dormir.png` | vu, pas de phrase |
-| `ecrans/ecran-parler.png` | vu, pas de phrase |
-| `ecrans/ecran-pause.png` | vu, pas de phrase |
-| `ecrans/ecran-pieces.png` | vu, pas de phrase |
-| `ecrans/ecran-serrure.png` | vu, pas de phrase |
-| `ecrans/ecran-sommation.png` | vu, pas de phrase |
-| `ecrans/ecran-titre.png` | vu, pas de phrase |
 | `ecrans/jeu.gif` | vu, pas de phrase |
-| `ecrans/objets.png` | vu, pas de phrase |
 | `ecrans/titre.gif` | vu, pas de phrase |
 | `gestes/adoubement.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
 | `gestes/barque.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
@@ -207,21 +159,6 @@
 | `gestes/raid.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
 | `gestes/veillee.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
 | `gestes/voleur.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
-| `ile/ile-vit-bois.gif` | animée sur l'ancienne carte ; « les animations sont cool par contre on garde » (27/12), dit en bloc |
-| `ile/ile-vit-carriere.gif` | animée sur l'ancienne carte ; « les animations sont cool par contre on garde » (27/12), dit en bloc |
-| `ile/ile-vit-champs.gif` | animée sur l'ancienne carte ; « les animations sont cool par contre on garde » (27/12), dit en bloc |
-| `ile/ile-vit-herbes.gif` | animée sur l'ancienne carte ; « les animations sont cool par contre on garde » (27/12), dit en bloc |
-| `ile/ile-vit-lac.gif` | animée sur l'ancienne carte ; « les animations sont cool par contre on garde » (27/12), dit en bloc |
-| `ile/ile-vit-montagnes.gif` | animée sur l'ancienne carte ; « les animations sont cool par contre on garde » (27/12), dit en bloc |
-| `ile/ile-vit-moutons.gif` | animée sur l'ancienne carte ; « les animations sont cool par contre on garde » (27/12), dit en bloc |
-| `ile/ile-vit-nuit-montagnes.gif` | animée sur l'ancienne carte ; « les animations sont cool par contre on garde » (27/12), dit en bloc |
-| `ile/ile-vit-nuit.gif` | animée sur l'ancienne carte ; « les animations sont cool par contre on garde » (27/12), dit en bloc |
-| `ile/ile-vit-plaines.gif` | animée sur l'ancienne carte ; « les animations sont cool par contre on garde » (27/12), dit en bloc |
-| `ile/ile-vit-port.gif` | animée sur l'ancienne carte ; « les animations sont cool par contre on garde » (27/12), dit en bloc |
-| `ile/paysage-foret.png` | pas de phrase |
-| `ile/paysage-montagnes.png` | pas de phrase |
-| `ile/paysage-plaines.png` | pas de phrase |
-| `ile/paysage-port.png` | pas de phrase |
 | `archives/cachot-montagnes/cachot-montagnes-1-tour.png` | à juger |
 | `archives/cachot-montagnes/cachot-montagnes-2-porte.png` | à juger |
 | `archives/cachot-montagnes/cachot-montagnes-3-pont-du-bas.png` | à juger |
@@ -229,7 +166,6 @@
 | `archives/cachot-montagnes/cachot-montagnes-5-haute-tour.png` | à juger |
 | `archives/cachot-montagnes/cachot-montagnes-ensemble.png` | à juger |
 | `archives/cachot-montagnes/cachot-montagnes-ville.png` | à juger |
-| `kit/denrees.png` | deux points corrigés (28/12), jamais revu |
 | `kit/esquisse-camp-lac-a.png` | trois idées, à choisir |
 | `kit/esquisse-camp-lac-b.png` | trois idées, à choisir |
 | `kit/esquisse-camp-lac-c.png` | trois idées, à choisir |
@@ -239,15 +175,6 @@
 | `kit/esquisse-tresor-pont-ville.png` | « on la garde en tête mais c'est pas une idée de dingue » (30/12) |
 | `kit/esquisse-tresor-pont.png` | « on la garde en tête mais c'est pas une idée de dingue » (30/12) |
 | `kit/fontaines-jets.png` | mis de côté à sa demande pour les animations (28/12) |
-| `kit/fontaines.png` | le renard est validé ; les autres retouchées, jamais revues seules |
-| `kit/ile-porte-guilde-nord.png` | pas de phrase |
-| `kit/ile-quai-port.png` | retouché après ses remarques (28/12), pas de « ça va » |
-| `kit/ile-taverne-chene.png` | à juger, jamais revu (29/12) |
-| `kit/marche-plaines-palier1.png` | un détail corrigé (28/12), pas de « ça va » après |
-| `kit/marche-plaines-palier2.png` | un détail corrigé (28/12), pas de « ça va » après |
-| `kit/marche-port-palier1.png` | un détail corrigé (28/12), pas de « ça va » après |
-| `kit/marche-port-palier2.png` | un détail corrigé (28/12), pas de « ça va » après |
-| `kit/marche-port.png` | un détail corrigé (28/12), pas de « ça va » après |
 | `kit/port-v4-cachot.png` | à juger |
 | `kit/port-v4-dortoir.png` | à juger |
 | `kit/port-v4-herboristerie.png` | à juger |
@@ -256,17 +183,90 @@
 | `kit/port-v5-taverne.png` | à juger |
 | `nature/rochers.png` | il aime les rochers de la carrière (26/12), sans avoir trié la planche |
 | `nature/sols.png` | vu, pas de phrase |
-| `pieces/foret-noire.png` | « plutôt jolie si on enlève les aberrations » (27/12), à revoir ensuite |
 | `plan/interieurs-plaines.png` | à juger, jamais revu (29/12) |
 | `poule-d-or/bande-annonce.gif` | demandé par lui « pour le plaisir » (29/12) |
 | `poule-d-or/feu.gif` | demandé par lui « pour le plaisir » (29/12) |
 | `poule-d-or/promenade.gif` | demandé par lui « pour le plaisir » (29/12) |
-| `poule-d-or/sac.png` | à juger, pas de phrase |
 
 ## Validé
 
 | image | ce qu'il en a dit |
 |---|---|
+| `batiments/auberge.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/caserne-2.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/caserne-3.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/caserne-montagnes.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/caserne-nuit.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/caserne-port.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/caserne.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/chantier.gif` | montré à la deuxième revue, pas touché (2/1) |
+| `batiments/chateau.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/donjon.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/guilde.png` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/herboriste-2.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/herboriste-3.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/herboriste.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/herboriste.png` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/maison-2.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/maison-3.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/maison-longue-2.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/maison-longue-3.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/maison-longue.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/maison-montagnes.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/maison-nuit-port.png` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/maison-nuit.png` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/maison-port.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/maison.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/meunier-2.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/meunier-3.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/outilleur-2.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/outilleur-3.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/palais.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/taverne-etage.png` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tavernier-2.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tavernier-3.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tavernier-de-cote.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tavernier-montagnes.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tavernier-nuit-montagnes.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tavernier-nuit-port.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tavernier-nuit.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tavernier-port.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tavernier.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tavernier.png` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tisserand-2.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tisserand-3.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tisserand-de-cote.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tisserand.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/tisserand.png` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
+| `ecrans/ecran-ardoise.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-boutique.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-carnet-carte.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-carnet-commandes.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-carnet-fabriquer.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-carnet-le-savoir.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-carnet-les-gens.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-carnet-moi.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-carnet-sac.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-coffre-autre.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-coffre.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-dormir.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-parler.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-pause.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-pieces.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-serrure.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-sommation.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/ecran-titre.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ecrans/objets.png` | « J'aime bien l'interface » (2/1) ; le décor derrière est refusé |
+| `ile/ile-vit-bois.gif` | « sauf 47 le bois » (2/1) |
+| `kit/denrees.png` | montré à la deuxième revue, pas touché (2/1) |
+| `kit/fontaines.png` | montré à la deuxième revue, pas touché (2/1) |
+| `kit/ile-quai-port.png` | montré à la deuxième revue, pas touché (2/1) |
+| `kit/marche-plaines-palier1.png` | montré à la deuxième revue, pas touché (2/1) |
+| `kit/marche-plaines-palier2.png` | montré à la deuxième revue, pas touché (2/1) |
+| `kit/marche-port-palier1.png` | montré à la deuxième revue, pas touché (2/1) |
+| `kit/marche-port-palier2.png` | montré à la deuxième revue, pas touché (2/1) |
+| `kit/marche-port.png` | montré à la deuxième revue, pas touché (2/1) |
+| `poule-d-or/sac.png` | montré à la deuxième revue, pas touché (2/1) |
 | `batiments/cachot-plaines-1.png` | « Cachot validé, dortoir » (30/12) |
 | `batiments/cachot-plaines-2.png` | « Cachot validé, dortoir » (30/12) |
 | `batiments/cachot-plaines-3.png` | « Cachot validé, dortoir » (30/12) |
@@ -497,9 +497,15 @@ La page : https://claude.ai/artifact/5fLxWjSmbx3ZwfgFDAPvNR (ses réponses : col
 | 67 | nature | sable | 555, 2010, 885, 2358 | gardé |
 | 68 | nature | poussiere | 921, 2010, 1251, 2358 | gardé |
 
-## Deuxième revue (2/1/2027, en attente de ses réponses)
+## Deuxième revue (2/1/2027, faite)
 
 Même page, même règle. Pour les intérieurs, la réponse vaut pour les autres paliers et les versions de nuit. Cadre en pixels sur la planche (gauche, haut, droite, bas).
+
+**Ses réponses** :
+- dedans : « Ya beaucoup de bonne chose sur ces dessins, donc j'ai pointé du doigts les assets précis que je ne voulais pas validé mais le reste doit pouvoir servir d'exemple ». Touchés : le vaisselier (deux fois), les balances, les bannières et les paillassons de la guilde, l'ancre (trois fois), le tapis et les bannières du donjon, le tapis du palais.
+- écrans : « J'aime bien l'interface qui avait été travaillé mais derrière on voit des assets que j'ai refuser ». Touchés : les toits de paille, la roue et la porte du vieux moulin, le vieux puits, le vieil étal.
+- paysages : « sauf 47 le bois on peut tout enlever en vrai, ya trop de chose que j'ai pas validé ».
+- places : « J'ai mis un point sur ce que je ne validais pas ». Touchés, lus comme l'image entière : 51 la taverne dans le chêne, 52 la porte nord de la guilde, 59 la forêt noire, 62 les parcelles.
 
 | n° | planche | image | cadre |
 |---|---|---|---|

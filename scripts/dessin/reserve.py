@@ -67,8 +67,24 @@ REFUSEES = {      # des pièces de la réserve qu'il ne veut plus voir (revue du
  'le rocher 3C': "rochers.ROCHERS['3C']()",
  'le rocher 4E': "rochers.ROCHERS['4E']()",
 }
+EXEMPLES = (      # des images entières dont on peut s'inspirer, avec ce qu'il y refuse
+ ('les intérieurs (`batiments/` : maison, maison longue, taverne et son étage, auberge, guilde, herboriste, tisserand, meunier, outilleur, caserne, château, donjon, palais ; tous les paliers)', '« Ya beaucoup de bonne chose sur ces dessins […] le reste doit pouvoir servir d\'exemple »', 'le vaisselier, le poêle, l\'enclume, l\'étagère, l\'ancre au sol, les balances, les bannières à losange, les paillassons de la guilde, le tapis du trône'),
+ ('les écrans (`ecrans/`) : les cadres, le carnet, les icônes', '« J\'aime bien l\'interface »', 'tout le décor derrière (toits de paille, moulin, puits, étal)'),
+ ('les marchés des plaines et du port, le quai du port, les fontaines, les marchandises (`kit/`)', 'pas touchés : deuxième revue (2/1/2027)', 'la ferraille'),
+ ('le bois (`ile/ile-vit-bois.gif`)', '« sauf 47 le bois on peut tout enlever »', 'rien'),
+)
 REFUSE = (      # une ligne par refus : deux graphistes peuvent en ajouter sans se gêner
  *((n, '« non », revue « on garde ou on jette ? » (2/1/2027)', 'refusée : en partir d\'une autre, validée') for n in REFUSEES),
+ ('les grandes balances d\'or posées au sol de la guilde (`meubles.romaine`)', 'touché, pas validé : deuxième revue (2/1/2027)', 'un objet plus petit, sur le comptoir (`meubles.comptoir`)'),
+ ('les bannières unies à losange, à barre dorée (`meubles.banniere`)', 'touché, pas validé : deuxième revue (2/1/2027)', 'l\'étendard avec la bête du royaume (`fort.etendard`)'),
+ ('les longs paillassons des deux portes de la guilde (`salle.Salle.tapis`, côtés)', 'touché, pas validé : deuxième revue (2/1/2027)', 'à refaire'),
+ ('l\'ancre grise posée sur le plancher (`meubles.ancre`)', 'touché, pas validé : deuxième revue (2/1/2027)', 'l\'ancre du port (`place.ancre`)'),
+ ('le long tapis à carreaux devant le trône, rouge ou violet (`palais.py`)', 'touché, pas validé : deuxième revue (2/1/2027)', 'le tapis des marches du roi, un filet d\'or (`chateau.tapis`)'),
+ ('la taverne dans le chêne (`taverne_chene.py`)', 'touché, pas validé : deuxième revue (2/1/2027)', 'la taverne validée de la réserve'),
+ ('les maisons des parcelles à bâtir (`chantier.py`, la planche)', 'touché, pas validé : deuxième revue (2/1/2027)', 'l\'animation du chantier (`batiments/chantier.gif`), gardée'),
+ ('la vue de la porte nord de la guilde (`vues.py`), la vue de la forêt noire (`communes.py`)', 'touché, pas validé : deuxième revue (2/1/2027)', 'les pièces validées : la muraille de la guilde, les arbres noirs'),
+ ('les paysages d\'avant la nouvelle carte (`paysages.py`, `ile-vit-*`)', 'touché, pas validé : deuxième revue (2/1/2027)', 'seul le bois est gardé (`ile/ile-vit-bois.gif`)'),
+ ('le vieux moulin à roue, le vieux puits à toit de paille, le vieil étal, derrière les écrans', 'touché, pas validé : deuxième revue (2/1/2027)', '`dehors.puits`, `marche.etal` ; le moulin, à refaire'),
  ('les tours du cachot des montagnes à six cellules claires ; une porte sur leur flanc', "« les barreaux, les cages sont moches », « une porte ici n'a aucun sens, on ne voit pas la porte » (2/1/2027)", 'une grande grille par étage, de face (`cachot_tours.geole`), à valider'),
  ('une tour posée sur un rocher ordinaire', '« travailler une roche exprès pour poser les trucs dessus » (2/1/2027)', 'une roche à replat (`cachot_tours.replat`), à valider'),
  ('un bâtiment en forme de bête ou d\'objet (le cachot-renard, l\'œuf de verre géant)', '« c\'est partir trop loin » (29/12)', 'une architecture : une masse énorme, des tours, un pont, une cour sur le toit (`maisons_du_roi.py`)'),
@@ -175,6 +191,7 @@ def table():
         o += ['| n° | la pièce | état | l\'appel |', '|---|---|---|---|']+[f"| {k+1} | {n} | {E[e]} | `{c.replace('|', '/')}` |" for k, (n, e, c) in enumerate(L) if e == 'V']+['']
     A = attente()
     if A: o += ['## En attente de son avis : ne pas reprendre', '`art/reserve/en-attente.png`', '', '| n° | la pièce | état |', '|---|---|---|']+[f'| {k+1} | {n} | {E[e]} |' for k, (n, e, c) in enumerate(A)]+['']
+    o += ['## Des images entières pour exemple', '| quoi | ce qu\'il en a dit | à ne pas y prendre |', '|---|---|---|']+[f'| {a} | {b} | {c} |' for a, b, c in EXEMPLES]+['']
     o += ["## À ne pas reprendre", '| quoi | ce qu\'il en a dit | où ça en est |', '|---|---|---|']+[f'| {a} | {b} | {c} |' for a, b, c in REFUSE]; return '\n'.join(o)+'\n'
 def fais(s): i = planche(s); os.makedirs(os.path.join(ART, 'reserve'), exist_ok=True); i.convert('RGB').resize((i.width*2, i.height*2), 0).save(os.path.join(ART, 'reserve', s+'.png')); return s, i.size
 if __name__ == '__main__':

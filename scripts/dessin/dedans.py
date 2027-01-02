@@ -14,6 +14,17 @@ def colonne(h=84, r=12):
     """une colonne ronde de la muraille, coupée comme les murs"""
     return RP.rends(tour_(0, 0, r, h, pied=12, cordons=(h-26,), couronne=0)+[tour(0, 0, h, h+8, ((h, r+4), (h+8, r+4)), C_, 'briques', h=8, r=r+4, g=groupe(), dt=1, k_=.62)], 90, 150, bas=30)
 def colle_(im, q, x, y): x0, y0 = max(0, -x), max(0, -y); im.alpha_composite(q.crop((x0, y0, q.width, q.height)), (x+x0, y+y0))
+@functools.lru_cache(None)
+def marches_():
+    """les marches de l'escalier d'intérieur, sans le passage ni la rampe ; le haut de l'image : la première marche"""
+    L = [q for q in ME.escalier(0, 0, 2) if 'x0' in q and q['x0'] == -15 and q['x1'] == 15]; i, ox, oy = FA.rends(L, 60, 90, bas=40, ombre=0) if 'ombre' in FA.rends.__code__.co_varnames else FA.rends(L, 60, 90, bas=40); a = np.array(i); t = np.where((a[:, ox] [:, 3] == 255))[0][0]+2; return i.crop((0, t, i.width, i.height)), ox, oy-t
+def deux_coffres(W, H, ay, arc, Y, X):
+    """derrière une petite grille : `rempart.salle_des_coffres` sans son étagère, deux coffres entiers au sol"""
+    f = RP.nappe('plaines')[:H, 300:300+W].astype(float)*(.62, .5, .42); f[H-13:] = np.array((122, 100, 66))*np.where(X[H-13:] % 21 == 0, .7, 1)[..., None]; f[H-13] = (60, 44, 26)
+    o = Image.fromarray(np.dstack([f, np.full((H, W), 255)]).astype(np.uint8)); i, ox, oy = FA.rends(ME.coffre(0, 0), 60, 60, bas=20); c = np.array(i); c[c[..., 3] < 255] = 0; c = img(c[c[..., 3].any(1)][:, c[..., 3].any(0)])
+    for q in (-1, 1): o.alpha_composite(c, (W//2+q*21-c.width//2, H-5-c.height))
+    return np.array(o)[..., :3].astype(float)
+RP.FONDS['deux coffres'] = deux_coffres
 class Piece(SL.Salle):
     def __init__(s, W, H, porte, fenetres=(), poteaux=None, feux=(), cote=None, stade=3, ouverture=None, large=False):
         """ouverture : (x0, x1), un passage de plus dans le mur de devant ; large : de grandes fenêtres, où l'on se met pour regarder dehors"""
@@ -40,10 +51,18 @@ class Piece(SL.Salle):
         """le tapis du château (`palais.piece`), debout ou couché"""
         v = y1-y0 > x1-x0; c = (x0+x1)/2 if v else (y0+y1)/2; f = lambda X, Y: np.where((np.abs((X if v else Y)-c) < 1.2) & (np.floor(Y if v else X).astype(int) % 14 < 5), 2, 0)
         for q, (m, d, dt) in enumerate(((VERT, 0, -1), (OR, 2, 0), (VERT, 4, f))): s.L.append(pave(x0+d, x1-d, y0+d, y1-d, 0, .5+q*.2, m, 'uni' if q < 2 else 'laine', g=1, pied=0, dt=dt))
-    def grille(s, a, b, y, porte):
-        """la grille du trésor des trois palais"""
-        for q in (a, b): [s.pose(e, ME.barreaux_cote(q, y0, e)) for y0, e in ((FOND+6, (FOND+y)//2), ((FOND+y)//2, y-2))]
-        s.pose(y, ME.barreaux(a, b, y, porte=porte))
+    def descend(s, x, y, n=5):
+        """l'escalier qui descend : un trou dans le sol, sa rampe sur trois côtés, et les marches de `meubles.escalier` qui s'enfoncent dans le noir ; on y entre par le haut. x : le milieu ; y : le bord du haut"""
+        w, h = 34, 9*n; i, ox, oy = marches_(); q = np.array(i.crop((ox-15, 0, ox+15, h))).astype(float); f = np.linspace(1, .22, h)[:, None, None]; q[..., :3] *= f; q[:, :2, :3] *= .45; q[-2:, :, :3] = 0
+        q = Image.fromarray(q.astype(np.uint8)); trou = Image.new('RGBA', (w, h+2), (0, 0, 0, 255)); trou.alpha_composite(q, (2, 0)); s.peint(lambda im, _: im.alpha_composite(trou, (x-w//2, y)))
+        a, b, g = x-w/2-4, x+w/2, ME.groupe(); F, C = ME.FONCE, ME.CHENE
+        for u in (a, b): s.pose(y+h, [pave(u, u+4, y+2, y+h+2, 13, 16, C, 'uni', g=g, dt=1), pave(u+.5, u+3.5, y+2, y+h+2, 0, 3, F, 'uni', g=ME.groupe(), dt=0)]+[q for v in (y, y+h) for q in (pave(u, u+4, v, v+4, 0, 17, F, axe='z', g=ME.groupe(), dt=1), ME.tour(u+2, v+2, 17, 21, ((17, 1.4), (19, 2.8), (21, 1.2)), C, 'uni', g=ME.groupe(), k_=.8, dt=1))])
+        s.pose(y+h, [pave(a+4, b, y+h+.5, y+h+3.5, 13, 16, C, 'uni', g=ME.groupe(), dt=1), pave(a+4, b, y+h, y+h+4, 0, 3, F, 'uni', g=ME.groupe(), dt=0)])
+    def chambre_forte(s, c, l=123, e=26):
+        """la chambre forte avance dans la pièce : le mur du dehors, et les pièces de la façade du trésor, sa porte ferrée entre deux grilles de coffres"""
+        y = FOND+e; g = ME.groupe(); s.pose(y, [pave(c-l, c+l, FOND, y, 0, 66, S_, 'maconne', h=7, l=15, g=g, dt=1), pave(c-l-1, c+l+1, FOND, y+1.4, 0, 9, C_, 'maconne', h=9, l=23, g=ME.groupe(), dt=1), pave(c-l-2, c+l+2, FOND-8, y+3, 64, 78, ME.FONCE, g=ME.groupe(), dt=0)]+[pave(c+u-5, c+u+5, y+3, y+4, 66, 76, FER, 'uni', g=ME.groupe(), dt=1) for u in (-l+4, -40, 40, l-4)])
+        s.gens.append((y+5, lambda im: [im.putpixel((c+u+v, y+4-z), (*k, 255)) for u in (-l+4, -40, 40, l-4) for v, z, k in [(-4, 73, tuple(map(int, FER[0][:3]))), (2, 73, tuple(map(int, FER[0][:3]))), (-4, 67, tuple(map(int, FER[0][:3]))), (2, 67, tuple(map(int, FER[0][:3])))]]))
+        for q, u in ((RP.arche(44, 46, herse=None), 0), (RP.arche(66, 48, 'deux coffres', 'basse', rails=(42, 8)), -78), (RP.arche(66, 48, 'deux coffres', 'basse', rails=(42, 8)), 78)): q = img(q); s.objet((q, q.width//2, q.height), c+u, y+2)
     def brasier(s, x, y): DH.pose_en(s, DH.brasero(), x, y)
     def cour(s, x0, x1, y0, terre):
         """un coin de la cour de la poule (`tresor.jardin`) dans la pièce : l'herbe de l'île, la terre battue, et une bordure de pierre claire du côté de la pièce"""
@@ -59,4 +78,6 @@ class Piece(SL.Salle):
                 if z[y-8:y+3, x-8:x+9].all() and not t[y-8:y+3, x-8:x+9].any(): IL.touffe(o, x, y, int(r.integers(0, 6)), 0)
             im.paste(o)
         s.mains.insert(0, (f, None))
-    def finie(s): s.tapis(); return s.image(s.gens)
+    def finie(s, paillasson=True):
+        """paillasson=False : pas devant la porte du bas (un long tapis ou un comptoir y est déjà), seulement aux passages de côté"""
+        p = s.porte; s.porte = p if paillasson else (s.W, s.W); s.tapis(); s.porte = p; return s.image(s.gens)

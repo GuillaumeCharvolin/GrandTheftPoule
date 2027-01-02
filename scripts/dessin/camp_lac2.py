@@ -142,7 +142,7 @@ def barricade(n=5, g=0):
     a = affine(np.array(im)).astype(int); pl = a[..., 3] == 255; cl = pl & (a[..., :3].sum(-1) > 0); a[autour(cl) & ~pl] = N; DH.sol(a, rect(a, 16, y0-5, l+6, y0+3)); return DH.fini(a, a.shape[1]//2, y0)
 @functools.lru_cache(None)
 @cadre(340, 420, 165, 390)
-def guet_(z=112, w=40, g=2):
+def guet_(z=112, w=40, g=2, nu=False):
     """l'arbre de guet : celui des cabanes de la forêt (même tronc, mêmes branches qui tiennent le plancher, mêmes cordes, même échelle), sans cabane ; une toile tendue pour l'ombre"""
     c = lambda *q: A.courbe(*q, n=14); au_ = lambda l: [(A.CX+q[0], A.SOL-q[1])+tuple(q[2:]) for q in l]; im = A.neuve(54, 13); cx, sol = A.CX, A.SOL; fy = sol-z
     bois_ = Image.new('RGBA', im.size)
@@ -152,12 +152,12 @@ def guet_(z=112, w=40, g=2):
     R_ = [A.racine(-54, 20, 11), A.racine(52, 23, 11, -4), A.racine(-34, 10, 8, -6), A.racine(31, 11, 9, -6), c((3, 18, 8), (8, 4, 6), (13, -11, 2))]
     A.garnit(im, A.feuillage(im, au_([(-w*.9, z+84, 30, 15), (w*.9, z+86, 30, 15), (0, z+98, 36, 17)]), [A.VERT[0]]*3+[A.VERT[1]], 'ronde', 3+g), A.VERT)
     t = A.bois(bois_, [au_(q) for q in T[1:]+R_+T[:1]], A.ECORCE, 90, 5+g); b = np.array(bois_); Y, X = grille(b); x0, x1 = -w-14, w+14; ech = 27
-    o = (b[..., 3] > 0) & (X > cx+x0) & (X < cx+x1) & (Y > fy+PROF) & (Y < fy+PROF+20+3*np.sin(X*.5)); b[o, :3] = (b[o, :3]*.55).astype(np.uint8); im.alpha_composite(U8(b))
-    gal = Image.new('RGBA', im.size); souder(gal, cx, fy, net(palier(x0, x1, [(ech-11, ech+11)]))); G = np.array(gal)
+    o = (b[..., 3] > 0) & (X > cx+x0) & (X < cx+x1) & (Y > fy+PROF) & (Y < fy+PROF+20+3*np.sin(X*.5)); b[o & (not nu), :3] = (b[o & (not nu), :3]*.55).astype(np.uint8); im.alpha_composite(U8(b))
+    gal = Image.new('RGBA', im.size); nu or souder(gal, cx, fy, net(palier(x0, x1, [(ech-11, ech+11)]))); G = np.array(gal)
     pied = (b[..., 3] > 0) & (Y < fy+10-np.minimum(4, ((X-cx)/13.)**2)*(np.abs(X-cx) < 26)); om = np.roll(b[..., 3] > 0, 5, 1) & ~(b[..., 3] > 0) & (Y >= fy) & (Y < fy+10) & (G[..., 3] > 0); G[om, :3] = (G[om, :3]*.6).astype(np.uint8); G[pied] = 0; im.alpha_composite(U8(G))
     a = np.array(im).astype(int); bord_ = (np.array(gal)[..., 3] > 0) & pied; bord_ &= np.roll((G[..., 3] > 0) & ~pied, -1, 0); a[bord_] = N; im = U8(a)
-    for s in (-1, 1): collier(im, bois_, cx+s*(w+7), fy-9, 10, 1)
-    collier(im, bois_, cx-1, fy-34, 11, 0); echelle2(im, cx+ech, sol+4, z-PROF+22)
+    for s in (() if nu else (-1, 1)): collier(im, bois_, cx+s*(w+7), fy-9, 10, 1)
+    if not nu: collier(im, bois_, cx-1, fy-34, 11, 0); echelle2(im, cx+ech, sol+4, z-PROF+22)
     fe = Image.new('RGBA', im.size); F = [(-w-10, z+80, 30, 15), (w+10, z+82, 30, 15), (-w+18, z+98, 34, 17), (w-16, z+100, 34, 17), (0, z+112, 40, 19), (-w-20, z+64, 20, 10), (w+21, z+66, 20, 10), (-24, z+126, 31, 15), (25, z+130, 31, 15), (1, z+142, 28, 13)]
     A.feuillage(fe, au_(F), A.VERT, 'ronde', 9+g, (3, 2), 1., 3, None); e = np.array(fe)[..., 3] > 0; i = np.array(im)[..., 3] > 0; assombrir(im, np.roll(e, 8, 0) & ~e & i, .62); im.alpha_composite(fe); return im, cx, sol
 def du_lac(q, x, y):
@@ -166,29 +166,41 @@ def du_lac(q, x, y):
 def pieces():
     im = Image.new('RGBA', (900, 820), (196, 164, 100, 255)); souder(im, 290, 360, epave()); souder(im, 640, 250, du_lac(tente2(58, 72, 46, 1), 30, -40))
     souder(im, 120, 560, barricade(5, 4)); souder(im, 260, 560, barricade(5, 9)); souder(im, 400, 560, barricade(4, 12)); souder(im, 650, 780, guet_()); return im
-def camp():
+def camp(niveau=0):
+    """niveau 1 : le bateau, le cabanon, une tente (6 places) ; 2 : trois tentes et une neuve, l'arbre de guet, les barricades (10) ; 3 : un deuxième cabanon sur l'eau, trois tentes au nord (14) ; 0 : le camp validé (9). La forêt et la rive ne changent pas d'un niveau à l'autre."""
+    n = int(niveau); moyen, grand = n != 1, n in (0, 3)
     lac = '27.6,38.8 28.8,36.4 31.6,35.5 35,36.3 37.6,35.9 39.2,36.7 39.5,37.8 38.9,39.2 39.2,40.3 38.5,41.9 36.8,42.7 32.8,43.2 29.6,42.5 27.9,41'; gr = '39,36.9 38.6,39.2 38.7,40.4 38.2,41.9 40,42 41.5,41.5 42.4,40.4 42.3,38.4 41.7,37.2 40.4,36.7'
-    L = [Q_(260, 900, 1120, 990), Q_(620, 760, 692, 910), Q_(536, 572, 776, 764), Q_(820, 980, 890, 1170), Q_(560, 980, 630, 1140),      # la jetée, la terrasse du cabanon, deux petits pontons
-         Q_(196, 640, 396, 800), Q_(260, 790, 332, 910)]      # le coin de pêche, relié des deux côtés
-    import plan as PL
-    v = base_(L, [B_(590-66, 1060, 's'), B_(920, 1080, 's'), B_(826, 690, 'n'), B_(166, 740, 's')], [(960, 300, 1640, 1160)], lac, gr, [(1, 'camp', [(X0_+x/160, Y0_+y/160) for x, y in ((1668, 810), (1610, 800), (1580, 803))])])
-    r = random.Random(4)
+    L = [Q_(260, 900, 1120, 990), Q_(620, 760, 692, 910), Q_(536, 572, 776, 764), Q_(560, 980, 630, 1140)]      # la jetée, la terrasse du cabanon, un petit ponton
+    if moyen: L += [Q_(820, 980, 890, 1170)]
+    if grand: L += [Q_(*((196, 640, 396, 800) if n == 0 else (150, 600, 396, 800))), Q_(260, 790, 332, 910)]      # le coin de pêche, relié des deux côtés
+    bq = [B_(590-66, 1060, 's'), B_(826, 690, 'n')]+[B_(920, 1080, 's')]*moyen+[B_(166 if n == 0 else 120, 740, 's')]*grand
+    v = base_(L, bq, [(960, 300, 1640, 1160), (1190, 1100, 1310, 1240)] if n else [(960, 300, 1640, 1160)], lac, gr, [(1, 'camp', [(X0_+x/160, Y0_+y/160) for x, y in ((1668, 810), (1610, 800), (1580, 803))])])
     v.met(epave(430), 1240, 680)
     for x, y in ((1290, 606), (1312, 612)): v.nu(ME.tonneau(0, 0), x, y, 687)
     v.homme(1240, 634, 'chef de bande', 'S', 686)
-    TE = ((du_lac(tente2(58, 72, 46, 1), 38, -34), 1200, 916), (cone(46, 104, 1, False, False), 1400, 890), (du_lac(tente2(50, 64, 40, 3, 'rouge', False), 33, -30), 1480, 1046), (cone(42, 92, 3, False, False), 1150, 1100))
-    OB = ((DE.piece('sechoir'), 1092, 772), (DE.piece('poisson'), 1116, 812), (DE.piece('sechoir'), 1310, 800), (viandes(), 1440, 762), (ratelier(), 1330, 1112), (cible(), 1390, 430), (DE.piece('farine'), 1470, 450), (barricade(5, 4), 1560, 736), (barricade(5, 9), 1572, 890))
+    TE = [(du_lac(tente2(58, 72, 46, 1), 38, -34), 1200, 916)]; OB = [(DE.piece('sechoir'), 1092, 772), (DE.piece('poisson'), 1116, 812)]
+    if moyen:
+        TE += [(cone(46, 104, 1, False, False), 1400, 890), (du_lac(tente2(50, 64, 40, 3, 'rouge', False), 33, -30), 1480, 1046), (cone(42, 92, 3, False, False), 1150, 1100)]
+        OB += [(DE.piece('sechoir'), 1310, 800), (viandes(), 1440, 762), (ratelier(), 1330, 1112), (cible(), 1390, 430), (barricade(5, 4), 1560, 736), (barricade(5, 9), 1572, 890)]
+    if n > 1: TE += [(cone(42, 92, 6, False, False), 1250, 1152)]
+    if n == 3: TE += [(cone(40, 90, 8, False, False), 1238, 372), (cone(44, 98, 5), 1324, 396), (du_lac(tente2(46, 62, 38, 4, 'rouge', False), 30, -28), 1456, 382)]
+    if grand: OB += [(DE.piece('farine'), 1470, 450)]
     for q, x, y in TE+OB: v.met(q, x, y)
     v.met(K.feu(), 1330, 990); table_(v, 1244, 1040)
     for x, y, g in ((1284, 1000, 1), (1380, 1006, 0), (1334, 1040, 2)): v.met(K.souche(g), x, y)
-    for x, y in ((1462, 684), (1488, 696)): v.nu(ME.tonneau(0, 0), x, y)
-    for x, y, d in ((1298, 980, 'E'), (1366, 972, 'O')): v.homme(x, y, 'bandit', d)
-    v.met(guet_(), 1548, 548); v.homme(1521, 440, 'bandit', 'O', 549)
+    if moyen:
+        for x, y in ((1462, 684), (1488, 696)): v.nu(ME.tonneau(0, 0), x, y)
+        v.homme(1366, 972, 'bandit', 'O'); v.homme(1521, 440, 'bandit', 'O', 549)
+    v.homme(1298, 980, 'bandit', 'E'); v.met(guet_(nu=not moyen), 1548, 548)
     # ce qui traîne sur la plage
-    for x, y, k in ((1060, 1060, 0), (1420, 330, 1)): v.met(K.branche(k), x, y)
+    for x, y, k in ((1060, 1060, 0), (1420, 330, 1))+(((1400, 880, 2), (1470, 760, 0)) if n == 1 else ()):
+        if n != 3 or y != 330: v.met(K.branche(k), x, y)
     # les pontons
-    v.haut = 200; v.met(murs(100, -16, 16), 694, 664); v.met(DE.piece('sechoir'), 728, 740); v.nu(ME.tonneau(0, 0), 562, 680); v.met(DE.piece('poisson'), 578, 736); v.homme(672, 706, 'bandit', 'S')
-    v.met(DE.piece('sechoir'), 250, 706); v.met(DE.piece('sechoir'), 342, 706); v.met(DE.piece('poisson'), 350, 768); v.nu(ME.tonneau(0, 0), 222, 776); v.homme(232, 738, 'bandit', 'O')
-    v.nu(ME.tonneau(0, 0), 1096, 926); v.nu(ME.tonneau(0, 0), 496, 932); v.pont(960, 400, 690, 532, 660, 10, 3); v.haut = 0
+    v.haut = 200; v.met(murs(100, -16, 16), 694, 664); v.met(DE.piece('sechoir'), 728, 740); v.nu(ME.tonneau(0, 0), 562, 680); v.met(DE.piece('poisson'), 578, 736); v.homme(672, 706, 'bandit', 'S'); v.nu(ME.tonneau(0, 0), 1096, 926)
+    if moyen: v.nu(ME.tonneau(0, 0), 496, 932)
+    if grand: v.pont(960, 400, 690, 532, 660, 10, 3)
+    if n == 0: v.met(DE.piece('sechoir'), 250, 706); v.met(DE.piece('sechoir'), 342, 706); v.met(DE.piece('poisson'), 350, 768); v.nu(ME.tonneau(0, 0), 222, 776); v.homme(232, 738, 'bandit', 'O')
+    if n == 3: v.met(murs(100, -16, 16), 300, 692); v.met(DE.piece('sechoir'), 340, 776); v.met(DE.piece('poisson'), 212, 776); v.nu(ME.tonneau(0, 0), 182, 690); v.nu(ME.tonneau(0, 0), 206, 700); v.homme(268, 748, 'bandit', 'O')
+    v.haut = 0
     return v.c.rend()
-if __name__ == '__main__': globals()[sys.argv[1]]().convert('RGB').save(sys.argv[2])
+if __name__ == '__main__': globals()[sys.argv[1]](*map(int, sys.argv[3:])).convert('RGB').save(sys.argv[2])

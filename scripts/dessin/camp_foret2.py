@@ -318,18 +318,20 @@ def camp(x0=50.6, y0=71.9, x1=59.6, y1=78.9, niveau=0):
     TE = [(tente2(58, 72, 46, 1), 436, 630), (cone(), 902, 802), (tente2(50, 64, 40, 3, 'rouge', True), 496, 796), (auvent(), 1010, 640), (cone(42, 92, 3, True), 798, 790)]
     OB = [(sechoir(), 1168, 654), (charrette_lin(), 990, 506), (viandes(), 540, 556), (DE.piece('laine'), 338, 600), (peau(0), 1266, 556), (peau(1), 1342, 574), (cible(), 556, 926)]
     PX = [(pieux(5, 4), 548, 992), (pieux(5, 9), 738, 1000)]
+    TE0, OB0, PX0 = TE, OB, PX      # tout ce que le plus grand camp occupe : la forêt autour est plantée une fois pour toutes, la même à chaque niveau
+    TE0 = TE0+[(None, 866, 622), (None, 322, 612)]; OB0 = OB0+[(None, 578, 640)]
     if niveau == 3: TE += [(cone(44, 98, 5, False, False), 866, 622), (cone(42, 94, 7), 322, 612)]; OB = [(q, 578, 640) if x == 338 else (q, x, y) for q, x, y in OB]
     if not moyen: TE, PX = [], PX[:1]; OB = [q for q in OB if q[1] in (540,)]
     if niveau == 2: OB = [q for q in OB if q[1] not in (1266, 1342, 556)]
     champ = (lambda x, y: 9.) if not bas_ else lambda x, y: ((x-1300)/112)**2+((y-560)/72)**2
     clair = lambda x, y: 1-(((x-690)/520/E_)**2+((y-700+(1-E_)*300)/330/E_)**2)**1.5*.8
-    def prend(s):
+    def prend(s, P_=P, TE=TE0, OB=OB0, PX=PX0, E_=1.):
         gx, gy = s.P(x0, y0); Y, X = np.mgrid[:s.h, :s.w]; X = X-gx; Y = Y-gy; m = ((X-X0+70)/400)**2+((Y-Y0+20)/78)**2 < 1; m |= ((X-690)/400/E_)**2+((Y-690+(1-E_)*250)/200/E_)**2 < 1
         for x, y, *_ in P_: m |= (abs(X-x) < 92) & (Y > y-44) & (Y < y+56)
         for _, x, y in TE+OB: m |= (abs(X-x) < 92) & (Y > y-60) & (Y < y+110)
         m |= (X > 290) & (X < 500) & (Y > 440) & (Y < 640) | (abs(X-950) < 64) & (Y > 400) & (Y < 540)      # rien entre la grande tente et le tronc, ni sous le pont
         for _, x, y in PX: m |= (abs(X-x) < 74) & (Y > y-40) & (Y < y+104)
-        return m | (champ(X, Y) < 1.25)
+        return m | (((X-1300)/112)**2+((Y-560)/72)**2 < 1.25 if E_ == 1 else False)
     libre, sol = M.Coin.libre, M.Coin.sol
     def libre_(s): ok, dur = libre(s); return ok & ~prend(s), dur
     def sol_(s):
@@ -349,9 +351,15 @@ def camp(x0=50.6, y0=71.9, x1=59.6, y1=78.9, niveau=0):
     # la forêt se resserre autour du camp : les mêmes arbres que sur la carte
     r = random.Random(3); Q = [(a-gx, b-gy) for a, b in c.arbres_]; pris = ~c.libre()[0] | prend(c)
     for _ in range(9000):
-        x, y = r.uniform(-20, W_+20), r.uniform(-10, H_+110); i, j = min(c.h-1, int(y+gy)), min(c.w-1, int(x+gx)); k = ((x-690)/560)**2+((y-690+(1-E_)*330)/350/E_**1.6)**2
+        x, y = r.uniform(-20, W_+20), r.uniform(-10, H_+110); i, j = min(c.h-1, int(y+gy)), min(c.w-1, int(x+gx)); k = ((x-690)/560)**2+((y-690)/350)**2
         if pris[i, j] or k < 1 or any((x-a)**2+((y-b)*1.25)**2 < (46 if k < 2.2 else 56)**2 for a, b in Q): continue
         Q.append((x, y)); q = A.quel(r.choice(('8A', '8A', '8B', '8B', '8F', '8C', '8E', '8D'))); met(ombre_(28), x, y, 0); met((q, 56, 116), x, y)
+    if niveau in (1, 2):      # là où la clairière n'est pas encore ouverte, d'autres arbres, et eux seuls
+        r2 = random.Random(8); pris2 = ~c.libre()[0] | prend(c, P_, TE, OB, PX, E_); large = prend(c)
+        for _ in range(5000):
+            x, y = r2.uniform(120, 1260), r2.uniform(430, 1040); i, j = int(y+gy), int(x+gx)
+            if pris2[i, j] or ((x-690)/560)**2+((y-690+(1-E_)*330)/350/E_**1.6)**2 < 1 or ((x-690)/600)**2+((y-690)/390)**2 > 1 and not large[i, j] or any((x-a)**2+((y-b)*1.25)**2 < 46**2 for a, b in Q): continue
+            Q.append((x, y)); q = A.quel(r2.choice(('8A', '8A', '8B', '8B', '8F', '8C', '8E', '8D'))); met(ombre_(28), x, y, 0); met((q, 56, 116), x, y)
     for X, Y, z, l, g, m in P_: met(ombre_(84), X, Y+4, 1); met(perchee(z, l, g, m), X, Y)
     def pied_(im):      # l'ombre du tronc, juste sous lui, du même bout à l'autre
         a = np.zeros((im.height, im.width, 4), np.uint8); Y, X = grille(a); u = X-gx-X0; v = Y-gy-Y0; a[(u > -270) & (u < 236) & (v > -12) & (v < 9+1.5*np.sin(X*.21)-np.maximum(0, np.abs(u+17)-240)*.5)] = (0, 0, 0, 90); im.alpha_composite(Image.fromarray(a))
@@ -376,15 +384,16 @@ def camp(x0=50.6, y0=71.9, x1=59.6, y1=78.9, niveau=0):
     bas_ and met(ratelier(), 848, 474); moyen and nu(DE.piece('bois')[0], 592, 766)
     for x, y, g in ((664, 722, 1), (770, 722, 0), (668, 664, 2)): met(K.souche(g), x, y)
     # ce qui pousse dans la clairière
-    V = [(a, b_) for _, a, b_ in TE+OB+PX]+[(485, 510), (716, 690), (745, 500), (592, 766), (530, 466), (850, 472), (540, 630)]; HE = []
-    for _ in range(4000):
-        x, y = round(r.uniform(150, 1180)), round(r.uniform(440, 980)); k = r.randint(0, 40)
-        if not (c.C.route[1][gy+y, gx+x] == 0 and not c.C.route[1][gy+y-30:gy+y+14:6, gx+x-28:gx+x+29:7].any()) or any(abs(x-a) < 84 and -70 < y-b_ < 26 for a, b_ in V) or any(abs(x-a) < 80 and -24 < y-b_ < 24 for a, b_, *_ in P_) or any((x-a)**2+((y-b_)*1.3)**2 < 40**2 for a, b_ in HE) or y < Y0+16: continue
-        HE.append((x, y)); q = r.random()
-        if q < .3: at(y, lambda im, x=x, y=y, k=k: CU.fougere(im, gx+x, gy+y, k))
-        elif q < .42: at(y, lambda im, x=x, y=y, k=k: CU.champignon(im, gx+x, gy+y, k % 3))
-        elif q < .47: met(K.branche(k % 3), x, y)
-        else: at(y, lambda im, x=x, y=y, k=k: M.herbe(im, gx+x, gy+y, k, SO.CODE['noire']))
+    M0 = [(485, 510), (716, 690), (745, 500), (592, 766), (530, 466), (850, 472), (540, 630)]; HE = []; parti = [(a, b_) for _, a, b_ in TE0+OB0+PX0 if (a, b_) not in [q[1:] for q in TE+OB+PX]] if niveau in (1, 2) else []
+    for r, V, n_, ou in ((r, [q[1:] for q in TE0+[o for o in OB0 if o[1] != 338 or niveau != 3]+PX0]+M0, 4000, None), (random.Random(6), [q[1:] for q in TE+OB+PX]+M0, 1500, parti)):      # la même herbe à chaque niveau ; un peu plus là où rien n'est encore bâti
+        for _ in range(n_ if ou is None or ou else 0):
+            x, y = round(r.uniform(150, 1180)), round(r.uniform(440, 980)); k = r.randint(0, 40)
+            if not (c.C.route[1][gy+y, gx+x] == 0 and not c.C.route[1][gy+y-30:gy+y+14:6, gx+x-28:gx+x+29:7].any()) or any(abs(x-a) < 84 and -70 < y-b_ < 26 for a, b_ in V) or any(abs(x-a) < 80 and -24 < y-b_ < 24 for a, b_, *_ in P) or any((x-a)**2+((y-b_)*1.3)**2 < 40**2 for a, b_ in HE) or y < Y0+16 or ou and not any(abs(x-a) < 90 and abs(y-b_) < 80 for a, b_ in ou): continue
+            HE.append((x, y)); q = r.random()
+            if q < .3: at(y, lambda im, x=x, y=y, k=k: CU.fougere(im, gx+x, gy+y, k))
+            elif q < .42: at(y, lambda im, x=x, y=y, k=k: CU.champignon(im, gx+x, gy+y, k % 3))
+            elif q < .47: met(K.branche(k % 3), x, y)
+            else: at(y, lambda im, x=x, y=y, k=k: M.herbe(im, gx+x, gy+y, k, SO.CODE['noire']))
     homme(566, 452, 'bandit', 'S'); homme(710, 452, 'bandit', 'S'); homme(745, 466, 'chef de bande', 'S'); homme(684, 700, 'bandit', 'E'); homme(930, 230, 'bandit', 'N'); moyen and (homme(752, 706, 'bandit', 'O'), homme(640, 1010, 'bandit', 'S')); bas_ and homme(round((B_[0]+B_[2])/2)+70, bas(B_, 34, 784)-13, 'bandit', 'S', 945.5)
     return c.rend()
 if __name__ == '__main__': globals()[sys.argv[1]](*(map(float, sys.argv[3:]) if len(sys.argv) != 4 else ()), **({'niveau': int(sys.argv[3])} if len(sys.argv) == 4 else {})).convert('RGB').save(sys.argv[2])

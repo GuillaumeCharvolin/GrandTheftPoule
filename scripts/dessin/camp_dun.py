@@ -84,7 +84,7 @@ def a():
     v.pont(B_-5, 510, H_+6, 710, H_+6, 14, 2)
     v.at(B_+2, lambda im: [echelle2(im, v.gx+493, v.gy+B_+5, 150-PROF+22), echelle2(im, v.gx+727, v.gy+B_+5, 150-PROF+22)]); v.at(B_-8, lambda im: echelle2(im, v.gx+832, v.gy+H_+4, 168))
     v.homme(412, H_+12, 'bandit', 'S', B_-6.0+.5); v.homme(600, B_+26, 'chef de bande', 'S')
-    commun(v, ((dun(tente2(54, 70, 44, 2), 32, -32), 420, 1000), (cone(44, 98, 3), 880, 990)), ((peau(0), 300, 930), (peau(1), 220, 980), (DE.piece('laine'), 690, 884), (DE.piece('laine'), 500, 884), (viandes(), 1000, 920), (barricade(5, 4), 800, 1180), (barricade(5, 9), 1010, 1180), (cible(), 1110, 930), (ratelier(), 330, 1000)), (765, 965))
+    commun(v, ((dun(tente2(54, 70, 44, 2), 32, -32), 420, 1000), (cone(44, 98, 3), 880, 990)), ((peau(0), 306, 930), (peau(1), 996, 1004), (DE.piece('laine'), 784, 884), (DE.piece('laine'), 456, 884), (viandes(), 1000, 920), (barricade(5, 4), 800, 1180), (barricade(5, 9), 1010, 1180), (cible(), 1110, 930), (ratelier(), 532, 1000)), (765, 965))
     moutons(v, HAUTS+[(540, 1180), (610, 1215), (1050, 1000), (1190, 910), (1290, 900)]); return v.c.rend()
 def rempart_(v, cx, y0, rx, ry, h=36, e=17, porte=46):
     """le mur de pierres empilées, d'un seul tenant : une courbe qui part de la paroi et y revient, son dessus clair, ses deux faces à l'ombre, des pieux plantés dedans ; ouvert à la porte"""
@@ -116,7 +116,7 @@ def b():
     rempart_(v, 600, 790, 352, 306)
     v.met(gueule_porte(), 600, 1100); v.met(mirador(), 342, 940); v.met(mirador(), 858, 940)
     v.homme(600, B_+28, 'chef de bande', 'S'); v.homme(330, 940-88, 'bandit', 'S', 940.5); v.homme(846, 940-88, 'bandit', 'S', 940.5)
-    commun(v, ((dun(tente2(54, 70, 44, 2), 32, -32), 464, 926), (cone(44, 98, 3), 750, 916)), ((DE.piece('laine'), 690, 800), (DE.piece('laine'), 510, 800), (viandes(), 500, 1006), (ratelier(), 424, 972), (cible(), 764, 1000)), (626, 940))
+    commun(v, ((dun(tente2(54, 70, 44, 2), 32, -32), 464, 926), (cone(44, 98, 3), 750, 916)), ((DE.piece('laine'), 690, 800), (DE.piece('laine'), 510, 800), (viandes(), 692, 1010), (ratelier(), 424, 972), (cible(), 764, 1000)), (626, 940))
     v.met(peau(0), 1040, 850); v.met(peau(1), 1110, 890); moutons(v, HAUTS+[(1040, 1060), (1100, 1000), (1160, 860), (1060, 940)]); return v.c.rend()
 @functools.lru_cache(None)
 def gueule_porte(w=64, h=70):
@@ -134,7 +134,7 @@ def c():
         x = cx+s*208; v.met(perron(-84, 84, 170, ((50, 72),) if s < 0 else ((-72, -50),)), x, H_, B_-60); v.met(murs(104, -16*s, 16*s), x, H_, B_-59.5); v.at(B_-50, lambda im, x=x, s=s: echelle2(im, v.gx+x-s*61, v.gy+B_-24, 170-24-PROF+22))
     v.pont(B_-57, cx-124, H_+6, cx+124, H_+6, 8, 4)
     v.homme(cx, B_-36, 'chef de bande', 'S'); v.homme(cx+236, H_+14, 'bandit', 'S', B_-56.5)
-    commun(v, ((dun(tente2(54, 70, 44, 2), 32, -32), 420, 1044), (cone(44, 98, 3), 930, 1046), (cone(42, 92, 6, False, False), 1040, 1050)), ((DE.piece('laine'), 450, 900), (DE.piece('laine'), 776, 902), (peau(0), 300, 980), (peau(1), 230, 1010), (viandes(), 960, 912), (ratelier(), 632, 904), (barricade(5, 4), 806, 1188), (barricade(5, 9), 1040, 1188), (cible(), 1130, 990)), (600, 1030))
+    commun(v, ((dun(tente2(54, 70, 44, 2), 32, -32), 420, 1044), (cone(44, 98, 3), 930, 1046), (cone(42, 92, 6, False, False), 1026, 1036)), ((DE.piece('laine'), 450, 900), (DE.piece('laine'), 776, 902), (peau(0), 320, 980), (peau(1), 820, 1020), (viandes(), 960, 912), (ratelier(), 632, 904), (barricade(5, 4), 806, 1188), (barricade(5, 9), 1040, 1188), (cible(), 1130, 990)), (600, 1030))
     moutons(v, HAUTS+[(540, 1190), (600, 1225), (1180, 940), (1290, 900), (700, 1180)]); return v.c.rend()
 def pieces():
     im = Image.new('RGBA', (1000, 1020), (84, 110, 52, 255)); souder(im, 90, 130, gueule()); souder(im, 220, 130, gueule(70, 66, 2, chef=True)); souder(im, 380, 130, gueule(40, 44, 5)); souder(im, 540, 130, troupeau()); souder(im, 590, 130, troupeau(-1, 'broute' if 'broute' in BE.POSES_M else 'debout')); souder(im, 760, 130, muret()); souder(im, 760, 210, muret(200, 46, 3)); souder(im, 200, 400, perron(-110, 120, 150, ((92, 114),))); souder(im, 500, 420, mirador()); souder(im, 700, 420, gueule_porte()); voute(im, 500, 900, 560, 290); return im

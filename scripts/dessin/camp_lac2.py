@@ -183,7 +183,7 @@ def camp(niveau=0):
         TE += [(cone(46, 104, 1, False, False), 1400, 890), (du_lac(tente2(50, 64, 40, 3, 'rouge', False), 33, -30), 1480, 1046), (cone(42, 92, 3, False, False), 1150, 1100)]
         OB += [(DE.piece('sechoir'), 1310, 800), (viandes(), 1440, 762), (ratelier(), 1330, 1112), (cible(), 1390, 430), (barricade(5, 4), 1560, 736), (barricade(5, 9), 1572, 890)]
     if n > 1: TE += [(cone(42, 92, 6, False, False), 1250, 1152)]
-    if n == 3: TE += [(cone(40, 90, 8, False, False), 1238, 372), (cone(44, 98, 5), 1324, 396), (du_lac(tente2(46, 62, 38, 4, 'rouge', False), 30, -28), 1456, 382)]
+    if n == 3: TE += [(cone(40, 90, 8, False, False), 1226, 372), (cone(44, 98, 5), 1308, 396), (du_lac(tente2(46, 62, 38, 4, 'rouge', False), 30, -28), 1424, 360)]
     if grand: OB += [(DE.piece('farine'), 1470, 450)]
     for q, x, y in TE+OB: v.met(q, x, y)
     v.met(K.feu(), 1330, 990); table_(v, 1244, 1040)

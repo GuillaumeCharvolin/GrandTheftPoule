@@ -29,3 +29,4 @@ Tout ce qui a été dessiné par Claude pour chercher le style de la v0.4. Rien 
 - `patrons/` : les premières planches à remplir (les gens, le château, le sol, le décor) et la scène qu'elles montaient.
 
 Les scripts de ces essais : `scripts/dessin/archives/`.
+- `refuses/` : ce qu'il a refusé ou ce qui a été remplacé, rangé le 2/1/2027. **Ne pas s'en servir.** La phrase et la date de chacun : `docs/inventaire-dessins.md`.

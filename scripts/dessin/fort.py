@@ -296,5 +296,5 @@ def planche():
     return o
 def controle(im, sauf=()): return [p for p in doubles(np.array(im)) if not any(a <= p[0] <= c and b <= p[1] <= d for a, b, c, d in sauf)]
 if __name__ == '__main__':
-    o = planche(); o.convert('RGB').save(os.path.join(ART, 'kit', 'muraille.png')); print(o.size)
+    o = planche(); o.convert('RGB').save(os.path.join(ART, 'archives', 'refuses', 'kit', 'muraille.png')); print(o.size)
     for n, p in (('pan dehors', pan(STYLE, 230, 3, dehors=True)), ('pan dedans', pan(STYLE, 230, 8)), ('côté', cote(STYLE, 150)), ('porte', porte(STYLE)), *((q, tour(STYLE, 0, q)[0]) for q in ('fenetre', 'ronde', 'bannière')), ('montée', montee(STYLE)), ('le long', longe(STYLE)), ('bannière', etendard()), *((q, angle(STYLE, q, k)[0]) for q in ('dehors, fond', 'dedans, fond', 'dehors, devant', 'dedans, devant') for k in (0, 1))): print(n, len(controle(p)), controle(p)[:6])

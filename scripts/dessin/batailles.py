@@ -1,3 +1,4 @@
+# REFUSÉ PAR GUILLAUME, NE PAS REPRENDRE : le raid et le monstre (2/1/2027 ; `reserve.md`). Gardé seulement parce que d'autres programmes ou le plan s'en servent encore, ou pour mémoire.
 """La guerre : un raid devant la porte d'un royaume. La troupe arrive groupée derrière son capitaine, les gardes de la porte se jettent sur elle, trois duels ; boum, deux tombent ; chacun emporte celui qu'il a pris (la règle du jeu), les autres rompent.
 Rien de nouveau : la course, le coup, la chute et le porté de `vie.py`, à plusieurs. python3 batailles.py [noms] -> raid.gif, monstre.gif ; python3 batailles.py vue <png> raid <t,t,…> [k] [colonnes]"""
 import sys; sys.dont_write_bytecode = True

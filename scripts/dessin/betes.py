@@ -1,3 +1,4 @@
+# REFUSÉ PAR GUILLAUME, NE PAS REPRENDRE : le loup et le monstre (« il marche à l'envers ») (2/1/2027 ; `reserve.md`). Gardé seulement parce que d'autres programmes ou le plan s'en servent encore, ou pour mémoire.
 """Les bêtes. Un petit corps en volume (l'avant f, la droite d, la hauteur z), des boules et des boudins, projeté dans les huit directions : une seule bête décrite, la lumière toujours d'en haut à droite.
 `loup(vue, pas)` : la marche, huit images ; `loup(vue, geste=…)` : le guet, l'élan, le bond, la morsure, assommé. python3 betes.py -> art/gestes/loup.png et loup.gif"""
 import sys; sys.dont_write_bytecode = True

@@ -38,7 +38,7 @@ BUTINS = {
  'arrivee': ('barrique', 84.9, 78.6), 'ouest': ('barrique', 17.62, 44.0), 'gorges': ('barrique', 77.2, 25.65), 'phare': ('barrique', 34.35, 81.4),
  'lac': ('barque', 50.28, 39.75), 'etang': ('barque', 23.35, 46.45), 'marais': ('tronc', 43.12, 60.32),
  'bois': ('tronc', 66.8, 60.6), 'noire': ('tronc', 41.7, 78.75), 'colline': ('tronc', 33.0, 31.0),
- 'carriere': ('wagonnet', 69.0, 8.5), 'dun': ('wagonnet', 57.2, 31.0), 'alpages': ('wagonnet', 26.6, 13.2),
+ 'carriere': ('wagonnet', 69.0, 8.5), 'dun': ('wagonnet', 57.35, 31.42), 'alpages': ('wagonnet', 26.6, 13.2),
 }
 CAMPS = dict(lac=(43.2, 38.7), massif=(61.8, 31.6), foret=(55.2, 76.4))      # le feu de chaque camp (`plan.OBJETS`)
 def bande(a, b):

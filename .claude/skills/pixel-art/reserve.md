@@ -398,8 +398,8 @@
 | la vue de la porte nord de la guilde (`vues.py`), la vue de la forêt noire (`communes.py`) | touché, pas validé : deuxième revue (2/1/2027) | les pièces validées : la muraille de la guilde, les arbres noirs |
 | les paysages d'avant la nouvelle carte (`paysages.py`, `ile-vit-*`) | touché, pas validé : deuxième revue (2/1/2027) | seul le bois est gardé (`ile/ile-vit-bois.gif`) |
 | le vieux moulin à roue, le vieux puits à toit de paille, le vieil étal, derrière les écrans | touché, pas validé : deuxième revue (2/1/2027) | `dehors.puits`, `marche.etal` ; le moulin, à refaire |
-| les tours du cachot des montagnes à six cellules claires ; une porte sur leur flanc | « les barreaux, les cages sont moches », « une porte ici n'a aucun sens, on ne voit pas la porte » (2/1/2027) | une grande grille par étage, de face (`cachot_tours.geole`), à valider |
-| une tour posée sur un rocher ordinaire | « travailler une roche exprès pour poser les trucs dessus » (2/1/2027) | une roche à replat (`cachot_tours.replat`), à valider |
+| les tours du cachot des montagnes à six cellules claires ; une porte sur leur flanc | « les barreaux, les cages sont moches », « une porte ici n'a aucun sens, on ne voit pas la porte » (2/1/2027) | la grande grille de face, refusée aussi (« les barreaux, toujours pas fan », 2/1/2027) ; six fenêtres au choix (`cachot_tours.O`) |
+| une tour posée sur un rocher ordinaire | « travailler une roche exprès pour poser les trucs dessus » (2/1/2027) | une roche à replat (`cachot_tours.replat`), « cool » ; quatre autres à voir (`cachot_tours.roche_de`) |
 | un bâtiment en forme de bête ou d'objet (le cachot-renard, l'œuf de verre géant) | « c'est partir trop loin » (29/12) | une architecture : une masse énorme, des tours, un pont, une cour sur le toit (`maisons_du_roi.py`) |
 | une pièce sortie d'un ensemble validé (le tas de bois tout seul) | « elle fonctionnerait pas, je l'ai valider dans un ensemble » (28/12) | l'ensemble entier : `cours.cour('travail', stade)` |
 | un cercle de fer dans une caisse | « la roue en fer c'est pas très explicite » (28/12) | des outils qu'on reconnaît : une hache, une pioche (`denrees.outils_`) |

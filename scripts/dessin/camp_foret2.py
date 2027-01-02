@@ -269,7 +269,7 @@ def cible():
         for k in range(l): x, y = cx+u+k, yc+v+k//2; a[y, x, :3] = rgb(C)[0]; a[y+1, x, :3] = rgb(C)[4]
     DH.sol(a, rect(a, cx-20, y0-3, cx+14, y0+3)); return DH.fini(a, cx, y0)
 @functools.lru_cache(None)
-def pieux(n=6, g=0):
+def pieux(n=6, g=0, tours=False):
     """une barricade de bandits : des troncs ramassés, taillés à la hache, jamais droits ni de la même taille, tenus par une branche de travers et de la corde"""
     r = random.Random(g); im = Image.new('RGBA', (n*13+50, 96)); y0 = 80; P = []; x = 25
     for k in range(n): P.append((x, x+r.choice((-7, -4, -2, 2, 3, 6)), r.randint(30, 52), r.choice((3, 3.8, 4.6)), y0-r.choice((0, 2, 4)), r.random() < .3)); x += r.choice((10, 12, 14))
@@ -279,7 +279,7 @@ def pieux(n=6, g=0):
     perche(im, *br, 1.8, BOIS); a = np.array(im).astype(int); Y, X = grille(a)
     for a_, b, h, e, p, _ in P:      # une ligature là où la branche croise un pieu
         yb = br[1]+(br[3]-br[1])*(a_-br[0])/(br[2]-br[0]); xb = a_+(b-a_)*(p-yb)/h; yb = br[1]+(br[3]-br[1])*(xb-br[0])/(br[2]-br[0]); u, v = X-round(xb), Y-round(yb)
-        if r.random() < .8: mets(a, (np.abs(u) <= 2) & (np.abs(v) <= 4), CORDE, np.where((v+u) % 3 == 0, 2, np.where(u > 0, 4, 3)))
+        if r.random() < .8: mets(a, (np.abs(u) <= 2) & (np.abs(v) <= 4), CORDE, np.where(v % 3 == 1, 1, np.where(u > 0, 4, 3)) if tours else np.where((v+u) % 3 == 0, 2, np.where(u > 0, 4, 3)))      # tours : la corde en tours nets, comme au poteau des ponts
     a = affine(np.array(U8(a))).astype(int); DH.sol(a, rect(a, 16, y0-5, l, y0+3)); return DH.fini(a, a.shape[1]//2, y0)
 @functools.lru_cache(None)
 def ratelier():

@@ -18,7 +18,7 @@ def bande(p, v, gens):
     return q.stderr[-300:] if q.returncode else ''
 def rend(nom, vers=KIT):
     """une grande vue se peint en quatre bandes à la fois, recollées : le même dessin, quatre fois plus vite"""
-    t = time.time(); p = os.path.join(vers, f'ile-{nom}.png'); x0, y0, x1, y1, e, *gens = VUES[nom].split(); a, b = float(y0), float(y1); n = 4 if b-a > 9 else 1; Y = [round((a+(b-a)*k/n)*10)/10 for k in range(n+1)]
+    t = time.time(); p = os.path.join(os.path.join(KIT, '..', 'archives', 'refuses', 'kit') if vers == KIT and nom in ('taverne-chene', 'porte-guilde-nord') else vers, f'ile-{nom}.png'); x0, y0, x1, y1, e, *gens = VUES[nom].split(); a, b = float(y0), float(y1); n = 4 if b-a > 9 else 1; Y = [round((a+(b-a)*k/n)*10)/10 for k in range(n+1)]
     if n == 1: err = bande(p, [x0, y0, x1, y1, e], gens); return f'{nom} {time.time()-t:.0f} s '+err
     with tempfile.TemporaryDirectory() as d, ThreadPoolExecutor(n) as ex:
         L = [os.path.join(d, f'{k}.png') for k in range(n)]; err = ''.join(ex.map(lambda k: bande(L[k], [x0, str(Y[k]), x1, str(Y[k+1]), e], gens), range(n)))

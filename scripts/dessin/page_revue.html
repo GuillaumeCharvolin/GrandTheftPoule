@@ -41,6 +41,7 @@ textarea{display:block;width:100%;font:inherit;background:var(--nuit);color:var(
 .note{display:grid;grid-template-columns:32px minmax(0,1fr) 44px;gap:8px;align-items:start;margin-top:8px}
 .note b{width:32px;height:32px;border-radius:50%;background:var(--non);color:#2a0d05;border:2px solid #000;text-align:center;line-height:28px;margin-top:6px}
 .note button{padding:0;background:var(--nuit)}
+.pas .rate{background:var(--non);color:#2a0d05}
 .pas{display:flex;gap:8px;margin-top:14px}.pas button{flex:1;background:var(--nuit)}
 #fin{padding:22px max(16px,2.5vw) 48px;max-width:860px}
 #fin ul{list-style:none;padding:0;margin:14px 0 0}
@@ -121,7 +122,10 @@ function texte(){const l=[document.querySelector('h1').textContent];for(const v 
 function bilan(){$('liste').replaceChildren(...V.map((v,j)=>{const d=E[v.k],n=(d?.points.length||0)+(d?.note.trim()?1:0),l=el('li'),b=el('button','',v.n);b.onclick=()=>va(j);l.append(b,el('span','',mot(d)+(n?', '+n+' remarque'+(n>1?'s':''):'')));return l}));$('tout').value=de('fin').note;$('texte').value=texte();$('merci').hidden=!E.fin?.fini}
 $('tout').oninput=()=>{de('fin').note=$('tout').value;change('fin');$('texte').value=texte()};
 $('fini').onclick=()=>{de('fin').fini=true;change('fin',1);$('merci').textContent=db?'Merci ! Retourne dans la conversation et écris « c\'est fait » : je lis ton avis ici.':'L\'enregistrement ne marche pas ici : copie le texte ci-dessous et colle-le dans la conversation.';$('merci').hidden=false};
-$('copie').onclick=async()=>{$('texte').value=texte();try{await navigator.clipboard.writeText($('texte').value);$('copie').textContent='Copié'}catch{$('texte').focus();$('texte').select();$('copie').textContent='Sélectionné : copie-le'}setTimeout(()=>$('copie').textContent='Copier le texte',2500)};
+// la page vit dans un cadre où le navigateur peut refuser clipboard.writeText : l'ancienne copie d'abord, et si rien ne marche, le dire tant que ce n'est pas fait (sinon il colle l'avis copié avant)
+$('copie').onclick=async()=>{const t=$('texte');t.value=texte();t.focus();t.select();t.setSelectionRange(0,t.value.length);let ok=false;try{ok=document.execCommand('copy')}catch{}if(!ok)try{await navigator.clipboard.writeText(t.value);ok=true}catch{}
+if(!ok){t.focus();t.select()}$('copie').classList.toggle('rate',!ok);$('copie').textContent=ok?'Copié : '+document.querySelector('h1').textContent:'PAS COPIÉ. Le texte est sélectionné : fais Ctrl+C';clearTimeout(minuteries.copie);if(ok)minuteries.copie=setTimeout(()=>$('copie').textContent='Copier le texte',5000)};
+document.addEventListener('copy',()=>{if(document.activeElement===$('texte')){$('copie').classList.remove('rate');$('copie').textContent='Copié : '+document.querySelector('h1').textContent}});
 // ─── reprendre là où on en était
 const plusNeuf=(k,d)=>{if(!d||typeof d!=='object'||(d.t||0)<DEPUIS||(E[k]?.t||0)>=(d.t||0))return false;E[k]={...vide(),...JSON.parse(JSON.stringify(d))};if(!Array.isArray(E[k].points))E[k].points=[];return true};
 function start(d){try{const s=JSON.parse(localStorage.getItem(CLE)||'{}');for(const k in s)plusNeuf(k,s[k])}catch{}for(const k in d?.E||{})plusNeuf(k,d.E[k]);

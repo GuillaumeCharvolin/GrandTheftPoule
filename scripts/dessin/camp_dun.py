@@ -17,7 +17,7 @@ def gueule(w=46, h=52, g=0, peau_=None, chef=False, lits=0, fondu=False):
     terre = np.array((92, 68, 46))*np.clip(1-z*.07, .35, 1)[..., None]; f = np.where(sol_[..., None], terre, f)
     q_ = np.hypot(x/1.5, z-8); f = f*1.25+np.where(q_ < 13, 1., np.where(q_ < 21, .5, 0))[..., None]*(~sol_)[..., None]*np.array((40, 20, 4)); a[m, :3] = f[m]; a[m, 3] = 255; b = m & ~(np.roll(m, 1, 1) & np.roll(m, -1, 1) & np.roll(m, 1, 0)); a[b] = N
     if fondu:      # l'entrée de la base (sa note du 2/1/2027 : « un fondu en noir reste le mieux, pas de lit ») : la terre du seuil, puis la roche, s'éteignent par paliers
-        k = np.clip(1-z/24-np.clip(np.abs(x)/(w/2)-.55, 0, 1)*.5, 0, 1); k = np.round(k*6)/6; p = m & ~b; a[p, :3] = (terre*k[..., None])[p]
+        k = np.clip(1-z/24-np.clip(np.abs(x)/(w/2)-.55, 0, 1)*.5, 0, 1); k = np.round(k*6)/6; p = m & ~b; a[p, :3] = np.maximum(terre*k[..., None], (9, 7, 9))[p]
     im = U8(a)
     for u in {0: (), 1: (0,), 2: (-16, 16)}[lits]:      # les paillasses : on voit qui dort là, comme dans les tentes ; la roche leur fait de l'ombre
         q, ox, oy = DH.couchette('rouge'); c_ = Image.new('RGBA', im.size); c_.alpha_composite(q, (cx+u-ox, y0-5-oy)); c_ = np.array(c_); c_[:y0-34] = 0; c_[~(m & ~b)] = 0; l_ = c_[..., 3] == 255; t_ = (np.roll(l_, -1, 0) | np.roll(l_, 1, 1) | np.roll(l_, -1, 1)) & ~l_ & m & (Y < y0-12); c_[t_] = (0, 0, 0, 255); c_[..., :3] = (c_[..., :3]*np.clip(1.02-z*.012, .6, .92)[..., None]).astype(np.uint8); im.alpha_composite(Image.fromarray(c_))

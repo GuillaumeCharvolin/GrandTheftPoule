@@ -132,6 +132,16 @@
 | `kit/esquisse-camp-foret-e.png` | les étapes avant le camp validé (2/1) | `kit/esquisse-camp-foret-h.png` | chantier : camps |
 | `kit/esquisse-camp-foret-f.png` | les étapes avant le camp validé (2/1) | `kit/esquisse-camp-foret-h.png` | chantier : camps |
 | `kit/esquisse-camp-foret-g.png` | les étapes avant le camp validé (2/1) | `kit/esquisse-camp-foret-h.png` | chantier : camps |
+| `archives/refuses/kit/esquisse-camp-lac-a.png` | les étapes avant le camp validé (2/1) | `kit/esquisse-camp-lac-g.png` | chantier : camps |
+| `archives/refuses/kit/esquisse-camp-lac-b.png` | les étapes avant le camp validé (2/1) | `kit/esquisse-camp-lac-g.png` | chantier : camps |
+| `archives/refuses/kit/esquisse-camp-lac-c.png` | les étapes avant le camp validé (2/1) | `kit/esquisse-camp-lac-g.png` | chantier : camps |
+| `archives/refuses/kit/esquisse-camp-lac-d.png` | les étapes avant le camp validé (2/1) | `kit/esquisse-camp-lac-g.png` | chantier : camps |
+| `archives/refuses/kit/esquisse-camp-lac-e.png` | les étapes avant le camp validé (2/1) | `kit/esquisse-camp-lac-g.png` | chantier : camps |
+| `archives/refuses/kit/esquisse-camp-lac-f.png` | les étapes avant le camp validé (2/1) | `kit/esquisse-camp-lac-g.png` | chantier : camps |
+| `archives/refuses/kit/esquisse-camp-dun-a.png` | les idées et l'étape avant le camp validé (2/1) | `kit/esquisse-camp-dun-niveau3.png` | chantier : camps |
+| `archives/refuses/kit/esquisse-camp-dun-b.png` | les idées et l'étape avant le camp validé (2/1) | `kit/esquisse-camp-dun-niveau3.png` | chantier : camps |
+| `archives/refuses/kit/esquisse-camp-dun-c.png` | les idées et l'étape avant le camp validé (2/1) | `kit/esquisse-camp-dun-niveau3.png` | chantier : camps |
+| `archives/refuses/kit/esquisse-camp-dun-d.png` | les idées et l'étape avant le camp validé (2/1) | `kit/esquisse-camp-dun-niveau3.png` | chantier : camps |
 | `archives/refuses/kit/esquisse-cathedrale-lac-a.png` | étape avant la cathédrale validée (1/1) | `kit/ile-tresor-corps*.png` |  |
 | `archives/refuses/kit/esquisse-cathedrale-lac-b.png` | « mon préf c'est le A » (30/12) | la cathédrale validée, `kit/ile-tresor-corps*.png` |  |
 | `archives/refuses/kit/esquisse-cathedrale-lac-c.png` | « mon préf c'est le A » (30/12) | la cathédrale validée, `kit/ile-tresor-corps*.png` |  |

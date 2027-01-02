@@ -191,4 +191,4 @@ def planche():
     o = o.resize((o.width*2, o.height*2), 0)
     for j, (l, nom, _) in enumerate(SORTES.values()): ecrit(o, 12, j*CH*2+10, f'{l}. {nom}')
     [ecrit(o, (s-1)*CW*2+(180 if s == 1 else 12), 10 if s > 1 else 10, f'stade {s}') for s in (2, 3)]; return o
-if __name__ == '__main__': o = planche(); o.convert('RGB').save(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'kit', 'cours.png')); print(o.size)
+if __name__ == '__main__': o = planche(); o.convert('RGB').save(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'archives', 'refuses', 'kit', 'cours.png')); print(o.size)

@@ -9,6 +9,12 @@ RENDUS = os.path.join(ART, 'patrons', 'rendus')      # les dessins de l'utilisat
 DONNEES = os.path.join(ICI, '..', '..', 'docs', 'donnees')
 # chaque image a son dossier, d'après son nom : une nouvelle image se range toute seule
 RANGEMENT = (
+    # refusés ou remplacés (2/1/2027) : redessinés, ils retournent aux archives, pas chez les graphistes
+    ('archives/refuses/batiments', 'facades-camps.png facades-de-cote.png facades-lieux.png facades-plaines.png poule-d-or-propositions.png tente.png'),
+    ('archives/refuses/gens', 'armures.png equipement.png'),
+    ('archives/refuses/gestes', 'assomme.gif gestes-1.gif gestes-2.gif gestes-3.gif loup.gif loup.png monstre.gif part.gif'),
+    ('archives/refuses/nature', 'carriere.png decor-dehors.png'),
+    ('archives/refuses/ile', 'ile-camp-foret.png ile-camp-lac.png ile-comptoir.png ile-entiere.png ile-montagnes.png ile-moulins.png ile-plaines.png ile-port.png'),
     ('archives/choix', 'tetes-choix* tenues-*-ceinture.png tenues-1-terre.png tenues-2-matiere.png tenues-3-boutiques* tenues-3-herboriste* tenues-4-cour.png outils-choix* lambda.png lambda-grille.png lambda-rendus.png essai-rendus.html essai-variantes.html armures-choix.png armures-variantes.png'),
     ('archives/patrons', '[1-4]-*-vide.png [1-4]-*-brouillon.png [1-4]-*-guide.png scene.png declinaisons.png garde-a-modifier.png garde.png armure.png habillage.png revue-v04.html'),
     ('gens', 'lambda-final.png tetes* tenues-* bandes* combattants* equipement* sacs-* armures.png essai-garde.html essai-marche.html peinture-tempe.png scene-gardes.html revue-tetes.html'),

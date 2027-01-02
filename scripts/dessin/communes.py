@@ -7,6 +7,7 @@ import monde as M, plan as PL
 from plan import P_
 from PIL import Image, ImageDraw, ImageFont
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'pieces')
+REFUSEES = ('guilde-porte-sud', 'montagnes-ponts', 'parois', 'pont-de-corde', 'remparts')      # refusées par lui : redessinées, elles retournent aux archives
 def vide():
     """une plaine sans rien : tout ce que le plan y mettait est retiré"""
     PL.COTE = P_('0,0 60,0 60,60 0,60'); PL.ILOT = P_('70,70 71,70 71,71'); PL.MOLE = P_('80,80 81,81'); PL.LACS = {'rien': P_('70,75 71,75 71,76')}; PL.RIV = {}; PL.RUISSEAUX = []; PL.MARES = [P_('80,75 81,75 81,76')]; PL.MONT = P_('80,65 81,65 81,66'); far = P_('90,65 91,65 91,66')
@@ -17,7 +18,7 @@ def texte(im, mots):
     return im
 def sort(nom, cadre, gens, mots=(), objets=(), a_part=False):
     if a_part: M.relie(); PL.PASSAGES.clear(); PL.aimante_passages()      # la vraie île est déjà redressée
-    c = M.lieu(*cadre, gens); [c.bat(q, *map(round, c.P(x, y)), *a) for q, x, y, *a in objets]; im = c.rend().convert('RGB'); texte(im, [((x-cadre[0])*160, (y-cadre[1])*160, t) for x, y, t in mots]); os.makedirs(D, exist_ok=True); im.save(os.path.join(D, nom)); print(nom, im.size)
+    c = M.lieu(*cadre, gens); [c.bat(q, *map(round, c.P(x, y)), *a) for q, x, y, *a in objets]; im = c.rend().convert('RGB'); texte(im, [((x-cadre[0])*160, (y-cadre[1])*160, t) for x, y, t in mots]); d = os.path.join(D, '..', 'archives', 'refuses', 'pieces') if nom[:-4] in REFUSEES else D; os.makedirs(d, exist_ok=True); im.save(os.path.join(d, nom)); print(nom, im.size)
 def sort_(*a, **k): sort(*a, a_part=True, **k)
 def routes():
     vide(); PL.R = [(3, 'a', P_('9,20.9 13,20.9 16,21.3 19,20.9 23,20.9')), (2, 'b', P_('9,23 12.5,23 15.4,23.35 18,22.9 23,23')), (1, 'c', P_('9,24.8 12,24.7 14.6,25.1 17.5,24.7 23,24.8')), (2, 'd', P_('19.6,20.9 19.7,22 19.6,23')), (1, 'e', P_('12.4,23 12.2,24 12.3,24.75'))]; PL.PLACES = []

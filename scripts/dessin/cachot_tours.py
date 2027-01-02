@@ -245,6 +245,37 @@ def v8():
 def viaduc_(x0, x1, z, n, c, trou, bas):
     """le pont du bas : l'ouverture de son parapet est en face de l'escalier, pas au milieu"""
     w = (x1-x0)/2; z -= bas; return rend(MR.pont_(-w, w, 0, 34, z, n=n)+RP.crenele(-w, w, -29, z, CREME)+RP.crenele(-w, c-trou, 2, z, CREME)+RP.crenele(c+trou, w, 2, z, CREME), 2*round(w)+60, round(z)+160, 50)
+# ─── la tour et sa roche, reprises seules (R, 2/1, deuxième revue : « les cages sont moches », « les portes sur les côtés n'ont aucun sens », « travailler une roche exprès pour poser les trucs dessus ») ───
+# Repris : la tour ronde du palais (cordons, filets d'or, étage de bois, toit), la grille de la chambre forte. Neuf : la roche à replat.
+def dedans(W,H_,ay,arc,Y,X):
+    """le dedans d'une cellule : la brique bleue du fond, le sol de pierre, dans l'ombre"""
+    i,ox,oy=rend([mur(-60,60,-20,0,0,110)],160,150); m=np.array(i).astype(float)[oy-22-H_:oy-22,ox-W//2:ox-W//2+W,:3]; f=m*np.where(Y<22,.34,np.where(Y<30,.44,.54))[...,None]
+    s=H_-11; f[Y>=s]=(np.where(Y<s+3,.5,np.where(Y<s+7,.66,.8))[...,None]*np.array((92,98,116.)))[Y>=s]; f[Y==s]=(20,22,34); return f
+RP.FONDS['geole']=dedans
+def geole(n,cel=None,R=50,toit_=92,et=36):
+    """une tour-prison, dans la famille de celles du palais : une seule grande cellule par étage, de face"""
+    cel=cel or [(0,GRILLE,10)]; k=K_; HE=78; t=lambda z0,z1,e,m,**q: tour(0,0,z0,z1,((z0,R+e),(z1,R+e)),m,'briques',r=R+e,g=groupe(),dt=1,k_=k,**q); z=11+n*HE
+    L=[t(0,11,4,CREME,h=11),t(11,z,0,SOMBRE)]
+    for i in range(1,n): L+=[t(11+i*HE-7,11+i*HE,2,CREME,h=7),RP.lisere(0,0,11+i*HE+1,R+2.4,k)]
+    L+=[t(z,z+7,2,CREME,h=7),RP.lisere(0,0,z-1,R+2.4,k),tour(0,0,z+7,z+7+et,((z+7,R+3),(z+7+et,R+3)),CH.CREPI,'uni',g=groupe(),dt=0,k_=k)]+CH.cone_royal(0,0,R+3,z+7+et,toit_,k,mat=False)
+    def f(im,ox,oy):
+        a=np.array(im); c=a[:,ox]; v=(a[:,ox-1,:3].astype(int).sum(-1)>c[:,:3].astype(int).sum(-1)+150)&(a[:,ox+1,:3].astype(int).sum(-1)>c[:,:3].astype(int).sum(-1)+150); c[v]=a[:,ox-1][v]; im.paste(Image.fromarray(a))      # la couture du filet d'or
+        CH.colombage(im,ox,oy,0,0,R+3,z+7,z+7+et,k,postes=(-54,-22,22,54)); RP.sur_rond(im,ox,oy,0,0,R+3,0,z+16,MR.fenetre_bois(15,19),k)
+        for i in range(n):
+            for a,q,dz in cel: RP.sur_rond(im,ox,oy,0,0,R,a,11+i*HE+dz,q,k)
+    return rend(L,260,620,60,peint=[f])
+GRILLE=RP.arche(44,46,'geole','basse','montagnes',ep=7,rails=(40,20))
+GRILLE[8:,8:-8,:3]=np.where((lambda q:(q[...,2]>q[...,0]+12)&(q.max(-1)>84))(GRILLE[8:,8:-8,:3].astype(int))[...,None],np.clip(GRILLE[8:,8:-8,:3]*1.28,0,235),GRILLE[8:,8:-8,:3]).astype(np.uint8)      # le fer un peu plus clair : la cellule est dans l'ombre
+def replat(l=190,p=104,h=92,g=1,neige=0,dos=True):
+    """une roche faite pour porter : un grand replat presque plat, plus large que la tour, et dans la même masse une épaule plus basse de chaque côté et la pente qui continue derrière"""
+    W_,H_2=l+260,h+p+330; b=[]
+    b.append(R_.bloc(0,-p*.5,l,p,h,900+g,.07,.86,irr=.55,haut=0))
+    k=1 if g%2 else -1
+    if dos: b+=[R_.bloc(-k*l*.22,-p-4,l*.46,44,h*1.8,940+g,.16,.84,irr=.7),R_.bloc(k*l*.2,-p-2,l*.5,40,h*1.5,950+g,.16,.84,irr=.7)]
+    b+=[R_.bloc(k*l*.46,-p*.46,l*.44,p*.96,h*.68,910+g,.12,.86,irr=.7),R_.bloc(-k*l*.45,-p*.44,l*.46,p*.96,h*.5,920+g,.12,.86,irr=.7),R_.bloc(-k*l*.16,0,l*.36,p*.34,h*.3,930+g,.14,.86,irr=.7)]
+    return R_.rocher(b,900+g,neige=neige,mousse=.06,taille=(W_,H_2,W_//2,H_2-60),calme=True),W_//2,H_2-60
 if __name__ == '__main__':
+    if sys.argv[1] == 'tour':      # la tour sur sa roche, sans fond
+        o = Image.new('RGBA', (420, 620)); i, cx, cy = replat(neige=.35); o.alpha_composite(i.crop((cx-200, cy-500, cx+200, cy+50)), (10, 60)); im, ox, oy = geole(2); im = ombre_nue(im) if 'nue' in sys.argv else im; o.alpha_composite(im.crop((ox-100, oy-320, ox+100, oy+50)), (110, 560-50-92-320)); o.save(sys.argv[2]); sys.exit()
     from PIL import PngImagePlugin as PP
     s = globals()['v'+sys.argv[1]](); im = s.rend(Image.new('RGBA', (s.w, s.h))); B = im.getbbox(); t = PP.PngInfo(); t.add_text('pied', f'{s.ox-B[0]},{s.oy-B[1]}'); im.crop(B).save(sys.argv[2], pnginfo=t)

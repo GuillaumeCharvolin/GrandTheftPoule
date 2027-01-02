@@ -101,4 +101,4 @@ def planche():
         x, y = 12+k*70, 24; i = banniere(G, 'guilde'); m = Image.fromarray(FO.STYLE['face'](58, 78, 21).astype('uint8')).convert('RGBA').resize((58*Z, 78*Z), 0); o.paste(m, (x*Z, y*Z))
         i4 = i.resize((i.width*Z, i.height*Z), 0); o.alpha_composite(i4, (x*Z+(58*Z-i4.width)//2, y*Z+8*Z)); L.append((x*Z, (y+80)*Z, f'{"ABCDE"[k]}. {nom}')); o.alpha_composite(i, (x*Z+20, (y+90)*Z)); o.alpha_composite(i.resize((i.width*2, i.height*2), 0), (x*Z+90, (y+90)*Z))
     ecrit(o, 12*Z, 20, 'La guilde', 22); [ecrit(o, x, y, t, 17) for x, y, t in L]; return o
-if __name__ == '__main__': o = planche(); o.convert('RGB').save(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'kit', 'emblemes.png')); print(o.size)
+if __name__ == '__main__': o = planche(); o.convert('RGB').save(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'archives', 'refuses', 'kit', 'emblemes.png')); print(o.size)

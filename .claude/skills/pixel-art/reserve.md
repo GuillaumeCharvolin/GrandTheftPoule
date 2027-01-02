@@ -365,6 +365,8 @@
 | les intérieurs (`batiments/` : maison, maison longue, taverne et son étage, auberge, guilde, herboriste, tisserand, meunier, outilleur, caserne, château, donjon, palais ; tous les paliers) | « Ya beaucoup de bonne chose sur ces dessins […] le reste doit pouvoir servir d'exemple » | le vaisselier, le poêle, l'enclume, l'étagère, l'ancre au sol, les balances, les bannières à losange, les paillassons de la guilde, le tapis rouge ou violet du trône (le vert va) |
 | les écrans (`ecrans/`) : les cadres, le carnet, les icônes | « J'aime bien l'interface » | tout le décor derrière (toits de paille, moulin, puits, étal) |
 | les marchés des plaines et du port, le quai du port, les fontaines, les marchandises (`kit/`) | pas touchés : deuxième revue (2/1/2027) | la ferraille |
+| les bateaux-maisons (`batiments/facades-navires.png`) | « sont pas horrible comme source d'inspiration mais bon, sont pas parfait » (2/1/2027) | s'en inspirer, ne pas les copier |
+| l'intérieur des repaires du lac et du Pays de Dun, la planche des meubles, les sols (`batiments/repaire-*`, `batiments/meubles.png`, `nature/sols.png`) | pas touchés : troisième revue (2/1/2027) | l'enclume, le soufflet, les outils au mur, le panier vide, l'étagère, le poêle, l'ancre au sol |
 | le bois (`ile/ile-vit-bois.gif`) | « sauf 47 le bois on peut tout enlever » | rien |
 
 ## À ne pas reprendre
@@ -388,6 +390,10 @@
 | le rocher 2C | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
 | le rocher 3C | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
 | le rocher 4E | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| les scènes animées : les échanges, le voleur, entrer, la barque, monter, l'embuscade, la veillée, le mariage, l'adoubement, la poule rendue, le raid, l'écran de titre | touchées une par une, troisième revue (2/1/2027) | à refaire ; gardés : le combat (`gestes/combat.gif`), la promenade de la poule |
+| les vieux modèles du port et des montagnes : le phare court, le puits, l'étal à rayures, la tour de guet (`facades-port`, `facades-montagnes`) | « tout ce qui à été validé en mieux ailleurs, […] l'ancien modèle dégage » (2/1/2027) | les pièces de la réserve, du même nom |
+| dans les ateliers : les outils au mur (`meubles.panneau`), le soufflet (`meubles.soufflet`), le panier vide (`meubles.panier`) | « ça », « ça si c'est vide », troisième revue (2/1/2027) | un panier plein va ; le reste, à refaire |
+| le trésor dans la grotte, derrière les cascades | « tout », troisième revue (2/1/2027) | abandonné |
 | les grandes balances d'or posées au sol de la guilde (`meubles.romaine`) | touché, pas validé : deuxième revue (2/1/2027) | un objet plus petit, sur le comptoir (`meubles.comptoir`) |
 | les bannières unies à losange, à barre dorée (`meubles.banniere`) | touché, pas validé : deuxième revue (2/1/2027) | l'étendard avec la bête du royaume (`fort.etendard`) |
 | les longs paillassons des deux portes de la guilde (`salle.Salle.tapis`, côtés) | touché, pas validé : deuxième revue (2/1/2027) | à refaire |

@@ -147,7 +147,7 @@ def premier_plan(im, t):
 
 def image(t, fond=.14):
     im = Image.new('RGB', (W, HI), FEU[0]); paon(im, t, min(1, fond)); sol(im, t); soufflet(im, t); four(im, t, fond); forgeron(im, t); enclume(im, t); premier_plan(im, t); out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("On jeta les trois trésors dans les flammes, car de leur or, un forgeron", "devait tirer un paon digne de l'Empereur.")
+TEXTE = ("Les trois trésors furent jetés au feu. De leur or, un forgeron", "devait tirer un paon digne de l'Empereur.")
 def film():
     """Les trésors sombrent pendant qu'on lit ; à la fin, il ne reste que l'or."""
     T = 175

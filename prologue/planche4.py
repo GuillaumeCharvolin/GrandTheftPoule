@@ -257,7 +257,7 @@ def image(t):
     im = Image.new('RGB', (W, HI)); im.paste(decor()); heros(im, t); armee(im, t); premier_rang(im); flocons(im, t)
     out = Image.new('RGB', (W, H), c('05060e')); out.paste(im, (0, 0)); return out
 
-TEXTE = ("La première donna l'épée d'or d'un ancêtre qui, disait-on, s'était dressé seul", "face à une armée entière, et l'avait fait reculer.")
+TEXTE = ("La première donna une épée d'or. Un ancêtre, dit-on, l'avait levée", "seul face à une armée. Ce fut l'armée qui recula.")
 def ecrire(im, n, TEXTE, force=1):         # l'écriture du jeu ; les lettres arrivent une à une
     sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(ICI, '..', 'scripts', 'dessin'))
     import lettres
@@ -289,12 +289,12 @@ def sortir(nom, image, texte):      # la même sortie pour toutes les planches :
     T = 3 * N; ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '12.5', '-i', '-', '-vf', 'scale=1920:1080:flags=neighbor', '-r', '25', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ou + '.mp4'], stdin=subprocess.PIPE)
     for t in range(T): ff.stdin.write(fondu(ecrire(boucle[t % N], int((t - 14) * 2.8), texte), min(1, t / 14, (T - 1 - t) / 14)).tobytes())
     ff.stdin.close(); ff.wait()
-def rythme(f, TEXTE, arret=7):       # combien de lettres à l'image f : 35 par seconde, et un souffle à la fin de chaque phrase, un plus court aux virgules
+def rythme(f, TEXTE, arret=9):       # combien de lettres à l'image f : 35 par seconde, et un souffle à la fin de chaque phrase
     n = 0; x = 14
     for l in TEXTE:
         for k, a in enumerate(l):
             if x > f: return n
-            n += 1; x += 1 / 2.8 + (arret if a in '.:' and l[k + 1:k + 2] in ('', ' ') else 3 if a == ',' else 0)
+            n += 1; x += 1 / 2.8 + (arret if a in '.:' and l[k + 1:k + 2] in ('', ' ') else 0)
     return n
 def lu(im, f, T, TEXTE, n=None):    # l'image f d'un film de T images : le texte qui s'écrit, le noir au début et à la fin
     return fondu(ecrire(im, rythme(f, TEXTE) if n is None else n, TEXTE), min(1, f / 14, (T - 1 - f) / 14))

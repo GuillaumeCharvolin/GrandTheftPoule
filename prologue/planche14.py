@@ -95,6 +95,6 @@ def gardes(im, t):                       # ceux du port, avec leurs torches
             p(q((-5, -72), (-5, -88), (3, -94), (11, -88), (11, -72)), P9.FER[1]); p(q((4, -72), (5, -92), (11, -88), (11, -72)), P9.FER[2]); l(q((3, -84), (11, -84)), NOIR, 2); l(q((4, -66), (20, -58), (20, -72)), P9.FER[2], 4); l(q((20, -56), (20, -74)), c('6a4a34'), 2)
         piece(im, round(X), Y, f); d = ImageDraw.Draw(im); w = 1.5 * s_(t, 6, i); d.polygon([(fx - 4, fy + 3), (fx - 5 + w, fy - 5), (fx + w, fy - 13), (fx + 4 + w * .5, fy - 5), (fx + 4, fy + 3)], fill=c('f08a30')); d.polygon([(fx - 2, fy + 3), (fx - 2, fy - 2), (fx + w * .5, fy - 7), (fx + 2, fy - 1), (fx + 2, fy + 3)], fill=c('ffe48a'))
 def image(t): im = fond().copy(); drapeaux(im, t); crete(im, t); gardes(im, t); oeufs(im, t); voleur(im, t); return cadre(im)
-TEXTE = ("Depuis ce jour, la poule d'or passe de main en main. On la gagne, on la perd,", "on la vole, et personne, jamais, n'a su la garder."); T = 160
+TEXTE = ("Depuis, la poule d'or a connu bien des rois, et bien plus de voleurs.", "Et nul ne sait à qui elle sera demain."); T = 160
 def une(f): return P.lu(image(f % N), f, T, TEXTE)
 if __name__ == '__main__': P.filme('planche14', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche14', image, TEXTE)

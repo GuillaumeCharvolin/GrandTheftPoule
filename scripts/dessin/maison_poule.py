@@ -44,7 +44,7 @@ def nid(s, x, y):
             for u in range(-25, 26):
                 if (u/25)**2+(v/9)**2 <= 1: k = im.getpixel((x-3+u, y+10+v)); im.putpixel((x-3+u, y+10+v), (*(int(t*.66) for t in k[:3]), 255))
     s.peint(ombre)
-    def f(im): colle_(im, q, x-ox, y-oy); PO.pose(im, PO.CHOIX(), x, y+6); colle_(im, dev, x-ox, y-oy)
+    def f(im): colle_(im, q, x-ox, y-oy); PO.pose(im, PO.CHOIX(), x, y+3); colle_(im, dev, x-ox, y-oy)
     s.gens.append((y+18, f))
 def salle():
     W, H = 600, 480; y, Z = 178, 64; f = y+Z; c = 300; hp = 236; n = 138; m = W-n; s = Piece(W, H, (c-20, c+20), (66, 180, c), [11, 122, 240, 360, W-88, W-11], [(430, 108, 58)], ouverture=(hp-9, hp+9))

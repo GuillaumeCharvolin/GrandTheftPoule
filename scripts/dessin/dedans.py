@@ -117,13 +117,12 @@ CIEL = [np.array(q[:3]) for q in gam('4a86b8 78b4dc a8d4f0 d8f0fc ffffff')]
 def le_jour(q):
     """une fenêtre du dehors, vue de dedans en plein jour : ses oranges deviennent le ciel"""
     q = np.array(q).astype(int); r, g, b = q[..., 0], q[..., 1], q[..., 2]; m = (r > 150) & (r-b > 70) | (r > 240) & (g > 225) & (b < 240) & (r-b > 25); l = (r*.3+g*.6+b*.1); q[m, :3] = np.array(CIEL)[np.where(l[m] > 225, 3, np.where(l[m] > 185, 2, 1))]; return q.astype(np.uint8)
-def vue(x, y):
-    """ce qu'on voit dehors, d'en haut : un coin de la vraie île, à sa taille"""
-    def f(W, H, *_): return np.array(Image.open(CARTE).convert('RGB').crop((x, y, x+W, y+H))).astype(float)
-    return f
-def baie(ouv, haut, x, y):
-    """une grande baie ouverte sur la cour, l'arc de la muraille, un appui de pierre claire"""
-    RP.FONDS['vue'] = vue(x, y); RP.arche.cache_clear(); a = np.array(RP.arche(ouv, haut, 'vue', None)); RP.arche.cache_clear(); h, w = a.shape[:2]; J, I = np.mgrid[:9, :w]; a[h-9:, :, :3] = dessus(I.astype(float), J.astype(float)); a[h-9:, :, 3] = 255; a[h-9] = (0, 0, 0, 255); a[h-1] = (0, 0, 0, 255); a[h-9:, (0, w-1)] = (0, 0, 0, 255); return BR.cerne(np.pad(a, ((1, 0), (1, 1), (0, 0))))
+def baie(ouv, haut, lumiere):
+    """une grande baie ouverte, l'arc de la muraille, un appui de pierre claire ; dehors : un gris uni (`baie_au_mur` y met la vue)"""
+    RP.FONDS['vue'] = lambda W, H, *_: np.full((H, W, 3), float(lumiere)); RP.arche.cache_clear(); a = np.array(RP.arche(ouv, haut, 'vue', None)); RP.arche.cache_clear(); h, w = a.shape[:2]; J, I = np.mgrid[:9, :w]; a[h-9:, :, :3] = dessus(I.astype(float), J.astype(float)); a[h-9:, :, 3] = 255; a[h-9] = (0, 0, 0, 255); a[h-1] = (0, 0, 0, 255); a[h-9:, (0, w-1)] = (0, 0, 0, 255); return BR.cerne(np.pad(a, ((1, 0), (1, 1), (0, 0))))
+def baie_au_mur(s, t, z, ouv, haut, x, y):
+    """la baie suit le mur, mais ce qu'on voit dehors reste droit : un coin de la vraie île, à sa taille (x, y : son coin sur la carte)"""
+    a0 = s.a.copy(); s.au_mur(baie(ouv, haut, 200), t, z); clair = s.a; s.a = a0; s.au_mur(baie(ouv, haut, 0), t, z); d = (clair-s.a)[..., 0]/200; v, u = np.nonzero(d > .02); x0, y0 = u.min(), v.min(); C = np.array(Image.open(CARTE).convert('RGB').crop((x, y, x+120, y+120))).astype(float); s.a[v, u, :3] += C[v-y0, u-x0]*d[v, u, None]
 def monte(W, H, ay, arc, Y, X):
     """derrière l'arc : l'escalier continue, dans l'ombre"""
     k = (H-1-Y)//6; r = (H-1-Y) % 6; c = np.where((r > 2)[..., None], C__, np.where((r == 0)[..., None], D_, M_)); return c*np.maximum(.14, .5-k*.06)[..., None]

@@ -28,6 +28,7 @@ Toujours commencer par la colonne de gauche.
 | **Une ressource sort de la paroi** : un éperon de roche soudé au mur, le bloc à tailler à son pied, les veines dans ses fentes, puis de la paroi nue (28/12, à valider) | **Des rochers posés en rang sur un sol nu** : « une zone avec des ressources » ; un bloc à moitié derrière un rocher (« problème de layer »), un bloc qu'on ne peut pas atteindre |
 | **Un petit ouvrage reprend le grand, accepté** : le pont de bois de la porte est de la guilde, plus petit, pour les ruisseaux (28/12) | **Un parapet de pierre inventé pour le ponceau** : « slop », quatre fois sur la même vue |
 | **Les murs d'un beau bâtiment** : la brique de la muraille et sa pierre verte en bas, torchis et bois au-dessus (28/12, à valider) | **De gros blocs gris unis sur toute la façade** : « pas fan de la texture », trois fois sur le moulin |
+| **Chaque pont, chaque escalier finit à une porte qu'on voit**, au même niveau ; la roche est une seule masse, du sol au sommet (cachot des montagnes, 2/1, à valider) | **Des petits rochers posés autour d'une tour ou d'une cascade** : « rocher dans le vide », quatre fois ; un pont couvert qui bute sur une terrasse : « la connexion arrive dans rien » ; un pont plus large que sa route |
 | **Comparer pixel par pixel avant/après** quand on touche à un outil commun | **Changer une règle sans revoir le reste** : une correction en a cassé d'autres (rochers, créneaux) |
 
 ## 2. Ses critiques

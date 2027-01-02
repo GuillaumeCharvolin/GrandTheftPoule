@@ -228,7 +228,7 @@ class Coin(Lieu):
             if k in 'dap':      # le sens de la route qui y passe
                 L = min((PL.echantillon(PL.lisse(q), .05) for _, _, q in PL.R), key=lambda L: min(math.dist((x, y), a) for a in L)); i = min(range(len(L)), key=lambda i: math.dist((x, y), L[i])); a, b = L[max(0, i-9)], L[min(len(L)-1, i+9)]; d = math.dist(a, b); ux, uy = (b[0]-a[0])/d, (b[1]-a[1])/d
                 if ux < 0: ux, uy = -ux, -uy
-            r_ = min((min(math.dist((x, y), a) for a in PL.echantillon(q, .1)), -n) for n, _, q in PL.R); D = PL.DEMI[-r_[1]]*U; hw = max(p*U/2, D+(14 if k != 'p' else 4)); E = s.C.lac|s.C.riv|~s.C.terre; dans = [t for t in range(-420, 421, 4) if 0 <= int(X+t*ux) < s.w and 0 <= int(Y+t*uy) < s.h and E[int(Y+t*uy), int(X+t*ux)]]; dans = [t for t in dans if abs(t) < l*U*.5+110]
+            r_ = min((min(math.dist((x, y), a) for a in PL.echantillon(q, .1)), -n) for n, _, q in PL.R); D = PL.DEMI[-r_[1]]*U; hw = max(p*U/2, D+(9 if nom in getattr(PL, 'AJUSTES', ()) else 14 if k != 'p' else 4)); E = s.C.lac|s.C.riv|~s.C.terre; dans = [t for t in range(-420, 421, 4) if 0 <= int(X+t*ux) < s.w and 0 <= int(Y+t*uy) < s.h and E[int(Y+t*uy), int(X+t*ux)]]; dans = [t for t in dans if abs(t) < l*U*.5+110]
             if dans: c = (min(dans)+max(dans))/2; X, Y, long = X+c*ux, Y+c*uy, max(max(dans)-min(dans)+(64 if k != 'p' else 30), l*U*.75)
             else: long = l*U
             if k == 'v' and dans and 0 <= int(Y-long/2-12) < s.h and 0 <= int(X+hw+14) < s.w and s.C.paroi[int(Y-long/2-12), int(X+hw+14)]: Y, long = Y+9, long-18      # au pied d'une falaise : les bornes se posent sur la bande de terre, pas contre la roche (R, 28/12)

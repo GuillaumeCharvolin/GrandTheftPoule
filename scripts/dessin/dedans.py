@@ -59,9 +59,9 @@ class Piece(SL.Salle):
         for u in (a, b): s.pose(y+h, [pave(u, u+4, y+2, y+h+2, 13, 16, C, 'uni', g=g, dt=1), pave(u+.5, u+3.5, y+2, y+h+2, 0, 3, F, 'uni', g=ME.groupe(), dt=0)]+[q for v in (y, y+h) for q in (pave(u, u+4, v, v+4, 0, 17, F, axe='z', g=ME.groupe(), dt=1), ME.tour(u+2, v+2, 17, 21, ((17, 1.4), (19, 2.8), (21, 1.2)), C, 'uni', g=ME.groupe(), k_=.8, dt=1))])
         s.pose(y+h, [pave(a+4, b, y+h+.5, y+h+3.5, 13, 16, C, 'uni', g=ME.groupe(), dt=1), pave(a+4, b, y+h, y+h+4, 0, 3, F, 'uni', g=ME.groupe(), dt=0)])
     def brasier(s, x, y): DH.pose_en(s, DH.brasero(), x, y)
-    def cour(s, x0, x1, y0, terre):
-        """un coin de la cour de la poule (`tresor.jardin`) dans la pièce : l'herbe de l'île, la terre battue, et une bordure de pierre claire du côté de la pièce"""
-        y1 = s.H+20; g = ME.groupe(); s.L += [pave(x0-6, x1+6, y0-6, y0, 0, 3, C_, 'maconne', h=9, l=23, g=g, pied=1, dt=1), pave(x1, x1+6, y0, s.H-9, 0, 3, C_, 'maconne', h=23, l=60, g=g, pied=1, dt=1)]
+    def cour(s, x0, x1, y0, terre, mur=False):
+        """un coin de la cour de la poule (`tresor.jardin`) dans la pièce : l'herbe de l'île, la terre battue, et une bordure de pierre claire du côté de la pièce ; mur : la cour touche déjà un mur au fond"""
+        y1 = s.H+20; g = ME.groupe(); s.L += [pave(x0-6, x1+6, y0-6, y0, 0, 3, C_, 'maconne', h=9, l=23, g=g, pied=1, dt=1)]*(not mur)+[pave(x1, x1+6, y0, s.H-9, 0, 3, C_, 'maconne', h=23, l=60, g=g, pied=1, dt=1)]
         def f(im, sol):
             a = np.array(im); Y, X = np.mgrid[:s.H, :s.W]; z = (X >= x0) & (X < x1) & (Y >= y0) & sol; T, P = (np.array(SO.matiere(k))[..., :3] for k in ('herbe', 'chemin')); a[z, :3] = T[Y % 256, X % 256][z]; t = np.zeros(z.shape, bool)
             for cx, cy, rx, ry in terre: an = np.arctan2((Y-cy)*rx/ry, X-cx); t |= np.hypot((X-cx)/rx, (Y-cy)/ry)+np.sin(an*5+1)*.05+np.sin(an*11)*.035 < 1

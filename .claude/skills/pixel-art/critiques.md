@@ -325,3 +325,5 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Une coque se peint à plat, virure par virure** (R, 2/1/2027 : « ça bave », « moche ») : la texture de bois des volumes se brouille sur un pan de biais. Chaque planche suit la courbe du pont d'un bout à l'autre. Modèle : `camp_lac2.borde`.
 - **Un emblème agrandi se redessine** (R, 2/1/2027) : partir de la marque validée des trésors (`marques.MARQUES`), avec ses détails, jamais une version simplifiée en gros carrés.
 - **Un nœud de corde : des tours nets**, une ligne sombre entre deux tours ; pas de hachures en biais sur un petit carré (R, 2/1/2027).
+
+- **Une coque en pans coupés** (le lac, 2/1/2027, deux fois « moche ») : arrondir le contour (une vingtaine de côtés), des joints continus qui suivent la courbe, aucune veine là où elle tourne. Une ligature en croix se pose en diagonale sur les deux bois et s'arrête à leur bord.

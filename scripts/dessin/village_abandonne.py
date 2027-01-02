@@ -210,7 +210,12 @@ def creux_(im, cx, sol, l, h, tons=ECORCE):
     u = d/np.maximum(L, 1); w = (d+1.6*np.sin(Y/11.))/5.2; fib = np.floor(w).astype(int); q = hache(fib+20, np.floor((Y+hache(fib+20, 3)*40)/26).astype(int), 4); j = w-fib < .2      # de longues fibres de cinq pixels, comme l'écorce (`Bois`)
     T = np.where(u < -.66, 3, np.where(u < -.25, 2, np.where(u < .6, 1, 2)))+(q > .74)-(v > .66+.2*hache(fib+9, 1))-j; T = np.clip(T, 0, 4); a[m, :3] = np.array(DEDANS)[T][m][:, :3]
     a[m, 3] = 255; s = m & (v < .2-.05*u*u*2); a[s, :3] = (terre_(a.shape[1], a.shape[0])[s]*np.where(v > .1, .42, np.where(v > .05, .54, .67))[..., None][s]).astype(np.uint8); z = m & ~s & decale(s, 0, -1, False); a[z, :3] = DEDANS[0][:3]
-    b = e & (decale(m, 1, 0, False) | decale(m, -1, 0, False) | decale(m, 0, 1, False)); a[b, :3] = 0; return Image.fromarray(a)
+    b = e & (decale(m, 1, 0, False) | decale(m, -1, 0, False) | decale(m, 0, 1, False)); a[b, :3] = 0
+    # le bourrelet descend jusqu'à terre et rejoint les racines : plus de coin de sol entre le bois du creux et la racine (R, 2/1/2027 : « le bois s'arrête bizarrement »)
+    pied = sol-7+np.maximum(0, np.abs(d)-l)*.45; vide = (a[..., 3] == 0) & (Y > sol-45) & (Y <= pied) & (np.abs(X-cx) < 50) | b & (Y <= pied) & (Y > sol-45); k = np.floor((np.abs(d)-L+.6*np.sin(Y/9.))/3.).astype(int)
+    c = np.where(d < 0, np.where(k % 3 == 2, 1, 2), np.where(k % 3 == 1, 3, 2))-(hache(k+9, Y//13, 2) > .7); w = vide & ~b; a[w, :3] = np.array(tons)[np.clip(c, 0, 4)][w][:, :3]; a[vide, 3] = 255
+    n = (a[..., :3].sum(-1) == 0) & (a[..., 3] == 255) & ~b; j = n & (Y > sol-45) & (Y <= pied) & (np.abs(X-cx) < 52) & (decale(w, 1, 0, False) | decale(w, -1, 0, False) | decale(w, 0, 1, False) | decale(w, 0, -1, False) | decale(w, 1, -1, False) | decale(w, -1, -1, False)); a[j, :3] = tons[0][:3]      # entre deux bois, un joint sombre, pas un trait
+    g = vide & ~decale(vide | m, 0, -1, False) & (Y > sol-14); a[g, :3] = 0; return Image.fromarray(a)
 def colle_(I, im, cx, cy, x, y): I.alpha_composite(im, (max(0, x-cx), max(0, y-cy)), (max(0, cx-x), max(0, cy-y))) if x-cx < I.width and y-cy < I.height else None
 def epee(I, x, y, herbe=True, plus=0):
     """une épée de la guerre, plantée là : la vieille épée rouillée de `denrees` (son contour, sa taille), la pointe dans la terre"""
@@ -237,7 +242,7 @@ def geant():
     """l'arbre géant : plus haut que l'écran, un tronc de neuf torons, creux au pied"""
     s = Toile(900, 780); grand(s, PIEDS); [f(s.im) for f in s.L]; a = np.array(s.im); m = a[..., 3] == 255; o = np.zeros_like(m)      # l'ombre des racines, collée à elles ; de la terre devant l'entrée ; l'herbe qui les borde
     for k in range(1, 7): o |= decale(m, -k, k//2, False)
-    yy, xx = np.mgrid[:780, :900]; o &= ~m & (yy > CY-60) & ~((np.abs(xx-CX-4) < 46) & (yy > CY-8) & (yy < CY+72)); a[o] = (0, 0, 0, 110); im = Image.fromarray(a); g = Image.new('RGBA', im.size); Y, X = np.mgrid[:780, :900]; q = np.hypot((X-CX-4)/46, np.maximum(Y-CY-36, 0)/34+(Y < CY-6)*9)+(hache(X//5, Y//3, 5)-.5)*.16; b = np.array(g); b[q < 1, :3] = (terre_(900, 780)*np.where(Y < CY+20, .42, np.where(Y < CY+24, .54, .67))[..., None])[q < 1]; b[q < 1, 3] = 255; g = Image.fromarray(b.astype(np.uint8)); g.alpha_composite(im); im = g
+    yy, xx = np.mgrid[:780, :900]; o &= ~m & (yy > CY-60) & ~((xx > CX-42) & (xx < CX+26+np.maximum(0, CY+24-yy)*9) & (xx < CX+50) & (yy > CY-8) & (yy < CY+46)); a[o] = (0, 0, 0, 110); im = Image.fromarray(a); g = Image.new('RGBA', im.size); Y, X = np.mgrid[:780, :900]; q = np.hypot((X-CX-4)/57, np.maximum(Y-CY-36, 0)/34+(Y < CY-6)*9)+(hache(X//5, Y//3, 5)-.5)*.16; b = np.array(g); b[q < 1, :3] = (terre_(900, 780)*np.where(Y < CY+20, .42, np.where(Y < CY+24, .54, .67))[..., None])[q < 1]; b[q < 1, 3] = 255; g = Image.fromarray(b.astype(np.uint8)); g.alpha_composite(im); im = g
     for x0, x1, y, k in ((-250, -190, 42, 1), (-170, -100, 22, 2), (-60, -38, 62, 3), (-128, -90, 60, 4), (40, 62, 64, 5), (104, 170, 20, 6), (100, 140, 70, 7), (-160, -130, 104, 8), (196, 240, 42, 9)): im = herbes_(im, CX+x0, CX+x1, CY+y, k, 15, m)
     return im, CX, CY
 @functools.lru_cache(None)

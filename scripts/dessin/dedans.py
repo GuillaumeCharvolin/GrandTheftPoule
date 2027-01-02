@@ -90,7 +90,7 @@ class Ronde(Piece):
         a[sol, :3] = sol_(X, Y, g)[sol]; teinte(a, sol & (y-yw < 6), .68); teinte(a, sol & (y-yw >= 6) & (y-yw < 9), .86); teinte(a, sol & (x > R*.5) & (K*q-np.abs(y) < 9), .84)
         f = face(u+g*41, np.clip(v, 0, 999), hm, not bois); t = x/R
         if bois: f = torchis(u, np.clip(v, 0, 999), hm, bois)
-        f *= np.where(t > .78, .62, np.where(t > .5, .8, np.where(t < -.8, .86, np.where((t > -.62) & (t < -.1), 1.08, 1))))[..., None]; a[mur, :3] = f[mur]      # la lumière vient de la droite : c'est le mur de gauche qui la prend
+        f *= np.where(t > .78, .62, np.where(t > .5, .8, np.where(t < -.8, .86, np.where((t > -.62) & (t < -.1) & (not bois), 1.08, 1))))[..., None]; a[mur, :3] = f[mur]      # la lumière vient de la droite : c'est le mur de gauche qui la prend
         ring = np.zeros((H, W), bool); an = np.zeros((H, W)); tr = np.zeros((H, W))
         for dy, half in ((-hm, y+hm <= 0), (0, y >= 0)):
             r = np.hypot(x, (y-dy)/K); m = (r >= R) & (np.hypot(x/(R+EP), (y-dy)/(K*R+EP)) < 1) & half; ring |= m; an[m] = (np.arctan2((y-dy)/K, x)*R)[m]; tr[m] = (R+EP-r)[m]
@@ -124,9 +124,6 @@ def vue(x, y):
 def baie(ouv, haut, x, y):
     """une grande baie ouverte sur la cour, l'arc de la muraille, un appui de pierre claire"""
     RP.FONDS['vue'] = vue(x, y); RP.arche.cache_clear(); a = np.array(RP.arche(ouv, haut, 'vue', None)); RP.arche.cache_clear(); h, w = a.shape[:2]; J, I = np.mgrid[:9, :w]; a[h-9:, :, :3] = dessus(I.astype(float), J.astype(float)); a[h-9:, :, 3] = 255; a[h-9] = (0, 0, 0, 255); a[h-1] = (0, 0, 0, 255); a[h-9:, (0, w-1)] = (0, 0, 0, 255); return BR.cerne(np.pad(a, ((1, 0), (1, 1), (0, 0))))
-def oeuf_ouvert(w, h, x, y, cadre=9):
-    """la fenêtre en œuf de la façade, vue de dedans : ses claveaux, et dehors la place forte"""
-    a, b = np.array(fenetre_oeuf(w, h, cadre=cadre, poule=True)), np.array(fenetre_oeuf(w, h, cadre=cadre, poule=False)); H, W = a.shape[:2]; J, I = np.mgrid[:H, :W]; c = (W-1)/2; G = np.full((H, 1), -1.); G[cadre:cadre+h, 0] = ovale(w, h); m = np.abs(I-c) < G; q = a.copy(); v = vue(x, y)(W, H); q[m, :3] = v[m]; d = m & ~np.roll(m, 1, 0) | m & (J < cadre+5) ; return q
 def monte(W, H, ay, arc, Y, X):
     """derrière l'arc : l'escalier continue, dans l'ombre"""
     k = (H-1-Y)//6; r = (H-1-Y) % 6; c = np.where((r > 2)[..., None], C__, np.where((r == 0)[..., None], D_, M_)); return c*np.maximum(.14, .5-k*.06)[..., None]
@@ -160,30 +157,6 @@ def volee(s, x0, x1, xb, z, la=26):
                 for i in range(-r, r+1): a[y+v, x+i, :3] = F[4 if i > 0 and v < -22 else 3 if i >= 0 else 2][:3]
         im.paste(img(a))
     s.peint(y0+la-1, f); m = (s.Y >= y0+la) & (s.Y < y0+la+5) & (s.X >= x0) & (s.X < xb-8); teinte(s.a, m, .74)
-def grille(w, h, porte=None, cote=None):
-    """la grille du cachot, en long : des barreaux ronds entre deux traverses rivetées ; porte : (x0, x1), son cadre et sa serrure d'or"""
-    F = rgb(FER); a = np.zeros((h+8, w, 4), int); Y, X = np.mgrid[:h+8, :w]
-    def barre(x, y0, y1, r=1, T=(1, 2, 4)):
-        a[y0:y1, x-r-1:x+r+2] = (0, 0, 0, 255)
-        for i in range(-r, r+1): a[y0+1:y1-1, x+i, :3] = F[T[0] if i < 0 else T[1] if i == 0 else T[2]]
-    def traverse(y, x0, x1, e=4): a[y-1:y+e+1, x0:x1] = (0, 0, 0, 255); [a.__setitem__((slice(y+j, y+j+1), slice(x0+1, x1-1), slice(0, 3)), F[(3, 2, 1, 1)[j]]) for j in range(e)]
-    n = round((w-9)/10); X_ = [4+round((w-9)*k/n) for k in range(n+1)]
-    for x in X_:
-        barre(x, 6, h+8); a[6, (x-2, x+2), 3] = 0; a[3:7, x-1:x+2] = (0, 0, 0, 255); a[4:7, x, :3] = F[4]; a[2, x] = (0, 0, 0, 255)
-    for y in (14, h-4):
-        traverse(y, 0, w); 
-        for x in X_: a[y+1, x, :3] = F[4]; a[y+2, x, :3] = F[0]
-    if porte:
-        p, q = porte; traverse(8, p-3, q+4, 4); traverse(h//2+2, p, q+1); traverse(h+3, p, q+1); [barre(x, 6, h+8, 2, (1, 2, 3)) for x in (p, q)]; y = h//2; a[y-2:y+12, q-12:q-3] = (0, 0, 0, 255); O = [v[:3] for v in rgb(OR)]; a[y-1:y+11, q-11:q-4, :3] = O[2]; a[y-1, q-11:q-4, :3] = O[4]; a[y-1:y+11, q-5, :3] = O[3]; a[y+10, q-11:q-4, :3] = O[1]; a[y+3:y+7, q-8, :3] = 0
-    return a.astype(np.uint8)
-def grille_cote(s, x, y0, y1, h):
-    """la même, par la tranche : la traverse du haut, un barreau après l'autre"""
-    F = rgb(FER); n = (y1-y0)//10
-    for k in range(n+1):
-        y = y0+round((y1-y0)*k/n)
-        def f(im, y=y, fin=k == n):
-            a = np.zeros((h, 5, 4), int); a[:] = (0, 0, 0, 255); [a.__setitem__((slice(1, h-1), i, slice(0, 3)), F[t]) for i, t in ((1, 1), (2, 2), (3, 4))]; a[3, 1:4, :3] = F[3]; a[6, 1:4, :3] = F[1]; colle_(im, img(a), x-2, y-h)
-        s.peint(y, f)
 @functools.lru_cache(None)
 def meuble(nom, *a, **k): return FA.rends(ME.renforce(getattr(ME, nom)(*a, **k), 3) if nom in ('comptoir', 'table', 'banc', 'etabli') else getattr(ME, nom)(*a, **k), 200, 160, bas=40)
 @functools.lru_cache(None)
@@ -191,12 +164,34 @@ def colonne(h=84, r=12):
     """une colonne ronde de la muraille, coupée comme les murs"""
     return RP.rends(tour_(0, 0, r, h, pied=12, cordons=(h-26,), couronne=0)+[tour(0, 0, h, h+8, ((h, r+4), (h+8, r+4)), C_, 'briques', h=8, r=r+4, g=groupe(), dt=1, k_=.62)], 90, 150, bas=30)
 @functools.lru_cache(None)
-def longue_vue():
-    """la longue-vue du guetteur sur son trépied de chêne : elle pointe vers la fenêtre"""
-    a = np.zeros((40, 40, 4), int); O = rgb(gam('5a3208 8e5814 c68a2c eebc58 fff0b4')); B = rgb(CHENE)
-    for x0, y0, x1, y1, t in ((17, 19, 8, 37, 2), (18, 19, 27, 37, 3), (17, 19, 17, 35, 1)):
-        for i in range(y0, y1+1): x = round(x0+(x1-x0)*(i-y0)/(y1-y0)); a[i, x:x+2, :3] = (B[t], B[min(4, t+1)]); a[i, x:x+2, 3] = 255
-    for i in range(30):
-        x = 4+i; y = 24-i//2; r = 1 if i < 6 else 2 if i < 17 else 3; anneau = i in (0, 6, 7, 16, 17, 28, 29)
-        for j in range(-r, r+1): k = 4 if j == -r+1 and r > 1 else 3 if j < 0 else 2 if j < r else 1; a[y+j, x] = (*O[max(0, k-1) if anneau else k][:3], 255)
-    return cerne(a).astype(np.uint8)
+def forme(k, *L, W=200, H=160, bas=40):
+    """des formes du catalogue rendues ensemble ; k : leur nom (pour la mémoire), L : une fonction et ce qu'on lui donne"""
+    f, *a = L; return FA.rends(f(*a), W, H, bas=bas)
+def grille(s, x0, x1, y, y0=None, porte=14, cotes='GD'):
+    """une grille de fer du catalogue (`meubles.barreaux`, celle des trois palais), sa porte au milieu ; y0 : elle se referme jusqu'au mur"""
+    w = x1-x0; m = (x0+x1)/2; s.pose(forme('grille', ME.barreaux, -w//2, w//2, 0, 46, (-porte, porte), W=w+60, H=110), m, y)
+    for c in cotes:
+        x = x0 if c == 'G' else x1
+        for k in range(y0, y, 14): s.pose(forme('cote', ME.barreaux_cote, 0, -min(14, y-k), 0, W=40, H=100, bas=24), x, min(k+14, y))
+def table(s, x, y, l=60, sur=(), bancs=True):
+    """une table ferrée et ses deux bancs, comme à la caserne ; sur : (ce qu'on y pose, dx, dy)"""
+    if bancs: s.pose(meuble('banc', -l//2, l//2, 0), x, y-22); s.pose(meuble('banc', -l//2, l//2, 0), x, y+15)
+    s.pose(meuble('table', -l//2, l//2, 0), x, y)
+    for q, u, v in sur: s.peint(y+.1, lambda im, q=q, u=u, v=v: q(im, x+u, y-22+v))
+def sur_(nom):
+    """une petite chose du catalogue dessinée à plat, à poser sur une table"""
+    def f(im, x, y): ME.colle_(im, round(x), round(y), getattr(ME, nom))
+    return f
+def jardin_(s, zone, terre):
+    """l'herbe de l'île et ses coins de terre battue, comme dans la cour de la poule (`tresor.jardin`) ; terre : (cx, cy, rx, ry), ou (x0, x1, y0, y1, None) pour un chemin"""
+    import sols as SO, ile as IL
+    T, P = (np.array(SO.matiere(k))[..., :3].astype(float) for k in ('herbe', 'chemin')); Y, X = s.Y, s.X; s.a[zone, :3] = T[Y % 256, X % 256][zone]; t = np.zeros(zone.shape, bool)
+    for q in terre:
+        if len(q) == 5: x0, x1, y0, y1, _ = q; t |= (X >= x0+2*np.sin(Y/7)) & (X < x1+2*np.sin(Y/9+1)) & (Y >= y0) & (Y < y1)
+        else: cx, cy, rx, ry = q; an = np.arctan2((Y-cy)*rx/ry, X-cx); t |= np.hypot((X-cx)/rx, (Y-cy)/ry)+np.sin(an*5+1)*.05+np.sin(an*11)*.035 < 1
+    t &= zone; s.a[t, :3] = P[Y % 256, X % 256][t]; b = t & ~np.roll(t, 1, 0) & np.roll(zone, 1, 0); s.a[b, :3] *= .62; b = zone & ~t & np.roll(t, 1, 0); s.a[b, :3] *= .7; teinte(s.a, zone & (Y < s.fond+5), .62); teinte(s.a, zone & (Y >= s.fond+5) & (Y < s.fond+8), .84); s.a[s.fond, EP:s.W-EP, :3] = 0; r = np.random.default_rng(4); n = 0; im = img(np.clip(s.a, 0, 255)).copy()
+    while n < 26:
+        x, y = int(r.integers(EP+12, s.W-EP-12)), int(r.integers(s.fond+16, s.H-EP-8))
+        n += 1
+        if zone[y-8:y+3, x-8:x+9].all() and not t[y-8:y+3, x-8:x+9].any(): IL.touffe(im, x, y, int(r.integers(0, 6)), 0)
+    s.a = np.array(im).astype(float)

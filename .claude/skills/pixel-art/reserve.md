@@ -53,6 +53,7 @@
 | 12 | la pierre d'angle | validé | `fort.angle(fort.STYLE, 'dehors, fond', 0)` |
 | 13 | la pierre d'angle, devant | validé | `fort.angle(fort.STYLE, 'dedans, devant', 1)` |
 | 14 | le contrefort | validé | `briques.contrefort(fort.STYLE)` |
+| 15 | le pilier rond, aux plaines (une salle ; `dedans.colonne(h, r)`) | validé | `dedans.colonne()[0]` |
 
 ## Escaliers (une marche fait 7 px)
 `art/reserve/escaliers.png`

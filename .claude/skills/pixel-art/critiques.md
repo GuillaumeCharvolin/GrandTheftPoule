@@ -125,6 +125,7 @@ Toujours commencer par la colonne de gauche.
 - Chaque objet a une réponse à : à quoi ça sert, qui s'en sert, depuis où ? Sinon il s'enlève. Si on hésite à le reconnaître, il s'enlève aussi. Le vide est permis.
 - Un lieu a la forme que des gens auraient bâtie (on arrive, on se gare, on entre, on garde).
 
+- **Une salle « fait trop vide »** (les intérieurs du trésor, 2/1/2027) : avant de dessiner un meuble neuf, poser sur une planche toutes les pièces validées qui vont avec le lieu, puis meubler par coins qui servent (garder, peser, s'entraîner, réparer), une allée libre au milieu. Une pièce liée à un dehors en prolonge le sol (l'herbe de la cour dans la maison de la poule).
 - **Une grande zone vide se remplit de traces de travail**, pas de bibelots (« c'est assez vide […] travaille sur des décors », la carrière, 28/12) : deux ou trois groupes qui racontent chacun un geste (fendre, tailler, charger), plus ce qui a repoussé ; jamais semés à égale distance, jamais là où l'on récolte.
 - **Une porte veut dire « on entre »** : pas de porte sur ce qui est fermé au joueur ; et tout ce qui se monte (guet, phare, rempart) montre sa porte, son échelle ou son escalier. Un escalier de rempart près de chaque entrée, une porte en haut de chaque tour où le chemin de ronde arrive.
 - **Une porte se pose devant celui qui arrive** : en face du chemin, à sa hauteur. Sur l'angle d'une tour, une porte classique de face, avec son bloc de pierre ; sur une face en biais, la porte suit la pente. Un escalier contre un mur vu de côté finit sur sa dernière marche, sans palier.

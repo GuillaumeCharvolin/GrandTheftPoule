@@ -11,16 +11,23 @@ def etage(s, y, Z, trous=(), x0=MUR+1, x1=None):
         for k in range(n+1): x = a+3+(b-a-6)*k/n; R += [pave(x-3, x+3, f-6, f, Z, Z+17, C_, 'uni', g=ME.groupe(), dt=1)]
         for k in range(1, round((b-a)/9)): x = a+k*9; R += [pave(x-1.2, x+1.2, f-4, f-2, Z, Z+11, C_, 'uni', g=ME.groupe(), dt=0)]
         s.pose(y+2, R)
+def rambarde(s, x, y0, y1, trous=()):
+    """la même balustrade, plus basse, qui vient vers nous ; x : son milieu ; trous : par où l'on passe"""
+    bords = [y0]+[v for a, b in sorted(trous) for v in (a, b)]+[y1]
+    for a, b in zip(bords[::2], bords[1::2]):
+        s.L.append(pave(x-4, x+4, a, b, 0, 3, C_, 'maconne', h=23, l=60, g=ME.groupe(), pied=1, dt=1)); n = max(1, round((b-a)/38)); V = [a+3+(b-a-6)*k/n for k in range(n+1)]
+        for k, v in enumerate(V):
+            s.pose(v+3, [pave(x-3, x+3, v-3, v+3, 3, 16, C_, 'uni', g=(g := ME.groupe()), dt=0), pave(x-4, x+4, v-4, v+4, 16, 19, C_, 'uni', g=ME.groupe(), dt=1)])
+            if k < n: w = V[k+1]; m = max(2, round((w-v)/8)); s.pose(w-3, [pave(x-1.2, x+1.2, v+(w-v)*j/m-1, v+(w-v)*j/m+1, 3, 11, C_, 'uni', g=ME.groupe(), dt=0) for j in range(1, m)]+[pave(x-1.8, x+1.8, v+3, w-3, 11, 14, C_, 'uni', g=ME.groupe(), dt=1)])
 def face(s, q, x, bas, y): q = q if isinstance(q, Image.Image) else img(q); s.gens.append((y, lambda im: colle_(im, q, round(x-q.width/2), bas-q.height)))
 def perron(s, x, y, w): q = FO.montee(FO.STYLE, w); s.gens.append((y+3, lambda im: colle_(im, q, round(x-q.width/2), y-12))); return y-12+q.height
 GRILLE = lambda w=66, h=48: RP.arche(w, h, 'deux coffres', 'basse', rails=(h-6, 8))
-OEUF = lambda w=34, h=44: MR.fenetre_oeuf(w, h)
 def gardes(s, c, y, d=36): [s.quelqu_un(c+q*d, y, G_[i]) for i, q in enumerate((-1, 1))]
 def intendance(s, m, y, l=44): s.pose(y, ME.renforce(ME.comptoir(m-l, m+l, y), 3)); s.quelqu_un(m-4, y-20, CLERC)
 def salle():
     """la galerie (choisie par R, 2/1/2027 : « un accès au sol à droite, un accès escalier à gauche, et un accès escalier vers l'étage supérieur »). À gauche, l'escalier de pierre monte à la galerie, et sa porte donne sur le pont ; à droite, l'autre escalier de pierre, puis celui du mur du fond, montent à l'étage, la maison de la poule ; au sol, à droite, le passage vers la paie ; sous la galerie, la chambre forte"""
-    W, H, c = 600, 480, 300; y, Z = 156, 78; f = y+Z; xe = 62; s = Piece(W, H, (c-20, c+20), (), [11, 104, 196, W-196, W-104, W-11], [(c+q*112, 336, 44) for q in (-1, 1)]+[(c+q*188, f+4, 34) for q in (-1, 1)], [('G', 90, 128), ('D', 352, 396)])
-    s.lanternes((104, 196, W-196, W-104)); s.au_mur(OEUF(30, 39), c, 6); [s.au_mur(OEUF(18, 24), c+q*58, 14) for q in (-1, 1)]; pancarte(s, 62, 'epee'); pancarte(s, W-150, 'oeuf')
+    W, H, c = 600, 480, 300; y, Z = 156, 78; f = y+Z; xe = 62; s = Piece(W, H, (c-20, c+20), (c-60, c+60), [11, 104, 196, W-196, W-104, W-11], [(c+q*112, 336, 44) for q in (-1, 1)]+[(c+q*188, f+4, 34) for q in (-1, 1)], [('G', 90, 128), ('D', 352, 396)])
+    s.lanternes((104, 196, W-196, W-104)); s.pose(0, [dict(q, m=C_) if q.get('m') is SL.PIERRE else q for q in ME.fenetre(c, FOND, 21, w=44, h=29, stade=3)]); pancarte(s, 62, 'epee'); pancarte(s, W-150, 'oeuf')
     s.pose(FOND+33, ME.escalier(W-xe, FOND, 3)); s.tapis_long(MUR+20, W-xe-34, 110, 128)
     etage(s, y, Z, ((xe-24, xe+24), (W-xe-24, W-xe+24))); [perron(s, x, y, 34) for x in (xe, W-xe)]
     b = f+2; face(s, MR.porte_forte(44, 54), c, b, y+4); [face(s, GRILLE(), c+q*78, b, y+4) for q in (-1, 1)]; [face(s, FO.etendard('plaines', 46), c+q*142, b-16, y+4) for q in (-1, 1)]; [s.pose(y+5, ME.lanterne(c+q*188, f, 42)) for q in (-1, 1)]

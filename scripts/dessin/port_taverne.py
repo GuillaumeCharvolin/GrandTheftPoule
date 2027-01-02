@@ -35,8 +35,8 @@ def taverne4():
     # l'ombre du bâtiment sur le radeau
     a = np.array(im); Y, X = np.mgrid[:im.height, :im.width]; o = (X > X0-w-46) & (X < X0+w) & (Y > yd-70) & (Y < yd+9) & (a[..., 3] > 250); a[o, :3] = (a[o, :3]*.68).astype(np.uint8); im = Image.fromarray(a)
     h1, h2 = 46, 38; P = 'hors'; L = murs(-w, w, h1, 60, P, 3, sauf=[(0, 34)])+murs(-w-2, w+2, h2, 64, P, 3, y=4, z=h1+2)+[pave(x, x+3.4, 0, 6.4, h1-3, h1+2, FONC, 'uni', g=groupe(), dt=1) for x in np.arange(-w+6, w-4, 13)]; pots = []
-    for x in (-206, -140, -74, 74, 140, 206): L += fenetre(x, 15, h=17, stade=3, pays=P, torchis=True, forme='large')+jardiniere(x, 15, w=31); pots.append((x, 15, 0))
-    for x in (-218, -168, -118, -68, 68, 118, 168, 218): L += fenetre(x, h1+11, y=4, h=16, stade=3, pays=P, torchis=True, volets=False)
+    for x in (-206, -140, -74, 74, 140, 206): L += fenetre(x, 15, h=17, stade=3, T=VIOLET, pays=P, torchis=True, forme='large')+jardiniere(x, 15, w=31); pots.append((x, 15, 0))
+    for x in (-218, -168, -118, -68, 68, 118, 168, 218): L += fenetre(x, h1+11, y=4, h=16, stade=3, T=VIOLET, pays=P, torchis=True)
     pose3(im, rend(L), X0, yd)
     for x, z, y in pots: FA.fleurs(im, round(X0+x), round(yd+y-z+13), 31, g=x)
     for u in (-1, 1):      # les deux grosses béquilles qui portent la coque

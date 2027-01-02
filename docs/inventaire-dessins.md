@@ -433,3 +433,78 @@ La preuve des pièces validées est donnée par famille : je n'ai pas retrouvé 
 175 programmes dans `scripts/dessin/`, 118 servent à une pièce validée de la réserve (calculé d'après qui appelle qui). Les 57 autres ne sont pas forcément refusés (outils, gestes, chantiers ouverts) : à regarder un par un avant de déplacer quoi que ce soit.
 
 `atelier`, `bande_annonce`, `batailles`, `cachot_decor`, `cachot_montagnes`, `cachot_places`, `cachot_tours`, `camp_lac`, `carnet`, `carrier`, `caserne`, `cathedrale`, `cathedrale_paliers`, `chantier`, `communes`, `controle`, `doubles`, `ecran`, `emblemes`, `esplanade`, `essai_kit`, `flottants`, `galion`, `guilde`, `herboristerie`, `ile_tresor`, `interieurs`, `loupe`, `maison`, `moments`, `moulin`, `murailles`, `navires_port`, `page_revue`, `panneaux`, `partie`, `passages`, `port_cachot`, `port_directions`, `port_dortoir`, `port_galion`, `port_herbo`, `port_idees`, `port_pieces`, `port_plan`, `port_taverne`, `porte_cote`, `repaire`, `scene_garde`, `slop`, `tissage`, `titre`, `tresor_pont`, `verif_tenues`, `vieil_outil`, `vivre`, `vues`
+
+## Première revue : « on garde ou on jette ? » (2/1/2027, en attente de ses réponses)
+
+La page : https://claude.ai/artifact/5fLxWjSmbx3ZwfgFDAPvNR (ses réponses : collection `avis`). Un point posé = il n'en veut plus ; une planche « ça va », ou un dessin qu'il n'a pas touché une fois la planche jugée = validé. Les numéros, et leur cadre en pixels sur la planche (gauche, haut, droite, bas) :
+
+| n° | planche | la pièce | cadre |
+|---|---|---|---|
+| 1 | maisons | la maison des plaines, stade 1 | 129, 24, 441, 534 |
+| 2 | maisons | la maison des plaines, stade 2 | 477, 24, 837, 534 |
+| 3 | maisons | la maison des plaines, stade 3 | 873, 24, 1281, 534 |
+| 4 | maisons | la maison du port, stade 1 | 126, 534, 438, 1044 |
+| 5 | maisons | la maison du port, stade 2 | 474, 534, 834, 1044 |
+| 6 | maisons | la maison du port, stade 3 | 870, 534, 1284, 1044 |
+| 7 | maisons | la maison des montagnes, stade 1 | 168, 1044, 669, 1581 |
+| 8 | maisons | la maison des montagnes, stade 2 | 705, 1050, 1242, 1581 |
+| 9 | maisons | la maison des montagnes, stade 3 | 57, 1710, 642, 2226 |
+| 10 | maisons | la taverne | 678, 1581, 1353, 2226 |
+| 11 | maisons | l'outilleur | 159, 2247, 675, 2829 |
+| 12 | maisons | le moulin | 711, 2226, 1248, 2829 |
+| 13 | maisons | la grange | 357, 2829, 702, 3432 |
+| 14 | maisons | la cabane | 738, 3054, 1053, 3432 |
+| 15 | dehors | les blocs taillés | 255, 252, 435, 483 |
+| 16 | dehors | le brasero | 471, 264, 579, 483 |
+| 17 | dehors | l'abri (son toit : validé) | 615, 174, 813, 483 |
+| 18 | dehors | la couchette | 849, 252, 951, 483 |
+| 19 | dehors | la fontaine au vison | 987, 24, 1422, 483 |
+| 20 | dehors | la fontaine à l'ours | 132, 543, 555, 1116 |
+| 21 | dehors | la fontaine à la balance | 591, 483, 1086, 1116 |
+| 22 | dehors | le sapin en bac | 1122, 684, 1308, 1116 |
+| 23 | dehors | le pin en bac | 1344, 681, 1548, 1116 |
+| 24 | dehors | des marchandises : le bois | 129, 1212, 459, 1518 |
+| 25 | dehors | des marchandises : la ferraille | 495, 1302, 708, 1518 |
+| 26 | dehors | l'arbre d'une place au premier niveau | 744, 1125, 984, 1518 |
+| 27 | dehors | le mât et sa bannière | 1020, 1116, 1122, 1518 |
+| 28 | dehors | les caisses | 1158, 1299, 1383, 1518 |
+| 29 | dehors | le lampadaire, dans l'autre sens | 1419, 1227, 1551, 1518 |
+| 30 | dehors | le voilier | 489, 1518, 1191, 2178 |
+| 31 | dedans | l'enclume | 78, 87, 180, 258 |
+| 32 | dedans | la table | 216, 78, 402, 258 |
+| 33 | dedans | le banc | 438, 135, 564, 258 |
+| 34 | dedans | le métier à tisser | 600, 24, 720, 258 |
+| 35 | dedans | le rouet | 756, 27, 912, 258 |
+| 36 | dedans | la cheminée | 51, 303, 267, 675 |
+| 37 | dedans | le foudre | 303, 426, 405, 675 |
+| 38 | dedans | le vaisselier | 441, 384, 591, 675 |
+| 39 | dedans | le poêle | 627, 258, 789, 675 |
+| 40 | dedans | l'étagère | 825, 531, 939, 675 |
+| 41 | dedans | la porte de bois | 30, 801, 147, 1026 |
+| 42 | dedans | la porte de bois et de pierre | 183, 795, 309, 1026 |
+| 43 | dedans | la porte double | 345, 795, 507, 1026 |
+| 44 | dedans | la porte du bateau | 543, 816, 651, 1026 |
+| 45 | dedans | la cheminée de pierre | 687, 792, 789, 1026 |
+| 46 | dedans | l'escalier d'intérieur | 825, 675, 957, 1026 |
+| 47 | nature | le rocher 1A | 36, 57, 348, 417 |
+| 48 | nature | le rocher 1C | 384, 24, 726, 417 |
+| 49 | nature | le rocher 1E | 762, 48, 1095, 417 |
+| 50 | nature | le rocher 2A | 1131, 69, 1404, 417 |
+| 51 | nature | le rocher 2C | 45, 495, 228, 885 |
+| 52 | nature | le rocher 2E | 264, 609, 549, 885 |
+| 53 | nature | le rocher 3A | 585, 618, 816, 885 |
+| 54 | nature | le rocher 3C | 852, 579, 1074, 885 |
+| 55 | nature | le rocher 4A | 1110, 417, 1392, 885 |
+| 56 | nature | le rocher 4C | 102, 960, 258, 1314 |
+| 57 | nature | le rocher 4E | 294, 885, 603, 1314 |
+| 58 | nature | herbe | 639, 966, 969, 1314 |
+| 59 | nature | prairie | 1005, 966, 1335, 1314 |
+| 60 | nature | bois | 189, 1314, 519, 1662 |
+| 61 | nature | noire | 555, 1314, 885, 1662 |
+| 62 | nature | marais | 921, 1314, 1251, 1662 |
+| 63 | nature | alpage | 189, 1662, 519, 2010 |
+| 64 | nature | mont | 555, 1662, 885, 2010 |
+| 65 | nature | champ | 921, 1662, 1251, 2010 |
+| 66 | nature | chemin | 189, 2010, 519, 2358 |
+| 67 | nature | sable | 555, 2010, 885, 2358 |
+| 68 | nature | poussiere | 921, 2010, 1251, 2358 |

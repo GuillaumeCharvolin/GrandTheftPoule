@@ -259,7 +259,9 @@ def geole(n,cel=None,R=50,toit_=92,et=36):
     for i in range(1,n): L+=[t(11+i*HE-7,11+i*HE,2,CREME,h=7),RP.lisere(0,0,11+i*HE+1,R+2.4,k)]
     L+=[t(z,z+7,2,CREME,h=7),RP.lisere(0,0,z-1,R+2.4,k),tour(0,0,z+7,z+7+et,((z+7,R+3),(z+7+et,R+3)),CH.CREPI,'uni',g=groupe(),dt=0,k_=k)]+CH.cone_royal(0,0,R+3,z+7+et,toit_,k,mat=False)
     def f(im,ox,oy):
-        a=np.array(im); c=a[:,ox]; v=(a[:,ox-1,:3].astype(int).sum(-1)>c[:,:3].astype(int).sum(-1)+150)&(a[:,ox+1,:3].astype(int).sum(-1)>c[:,:3].astype(int).sum(-1)+150); c[v]=a[:,ox-1][v]; im.paste(Image.fromarray(a))      # la couture du filet d'or
+        a=np.array(im); s_=lambda c: a[:,c,:3].astype(int).sum(-1); v=(s_(ox-3)>s_(ox)+60)&(s_(ox+3)>s_(ox)+60)|(s_(ox-3)>s_(ox-1)+60)&(s_(ox+3)>s_(ox-1)+60)
+        for c in range(ox-2,ox+3): a[v,c]=a[v,ox-3]
+        im.paste(Image.fromarray(a))      # la couture du filet d'or
         CH.colombage(im,ox,oy,0,0,R+3,z+7,z+7+et,k,postes=(-54,-22,22,54)); RP.sur_rond(im,ox,oy,0,0,R+3,0,z+16,MR.fenetre_bois(15,19),k)
         for i in range(n):
             for a,q,dz in cel: RP.sur_rond(im,ox,oy,0,0,R,a,11+i*HE+dz,q,k)
@@ -324,6 +326,74 @@ ROCHES={
 @functools.lru_cache(None)
 def roche_de(n,neige=.35):
     b,P=ROCHES[n]; g=990+list(ROCHES).index(n); return R_.rocher(b,g,neige=neige,mousse=.06 if not neige else 0,taille=(520,560,260,500),calme=True),260,500
+# ─── la fenêtre choisie, la 4 (R, 2/1 : « 4, mais les grilles, le graphisme est moche ») : redessinée au pixel, sans la resserrer sur la courbe ; et la porte entière en haut de l'escalier ───
+Cm=[np.array(q,int) for q in BR.MURS['montagnes'][1]]; D_,M_c,C_,L_=Cm
+NO=np.array((8,8,14)); F0,F1,F2,F3=[np.array(q) for q in ((52,60,80),(96,110,136),(146,162,188),(206,218,234))]
+def dedans_(w,h,lit=False):
+    """derrière la grille : l'ombre, deux rangs de pierre à peine visibles, un peu de jour en bas"""
+    a=np.zeros((h,w,3),int); T=((20,20,32),(27,29,45),(36,39,58)) if not lit else ((150,74,26),(226,134,40),(255,206,110)); j=(13,13,22) if not lit else (120,58,20)
+    for y in range(h):
+        for x in range(w): a[y,x]=T[0 if y<5 or x<2 else 1 if y<h-6 else 2]
+    if not lit:
+        for y in (8,15): a[y]=j
+        for y0,y1,xs in ((3,8,(7,17)),(9,15,(2,12,22)),(16,h,(7,17))):
+            for x in xs:
+                if x<w: a[y0:y1,x]=j
+    return a
+def barre_v(a,x,n):      # un barreau rond : l'ombre, le corps, l'éclat à droite ; son ombre portée à gauche
+    T=(F0,F1,F3) if n==3 else (F0,F1,F2,F3)
+    a[:,max(0,x-1)]=a[:,max(0,x-1)]*.45
+    for i,t in enumerate(T): a[:,x+i]=t
+def barre_h(a,y,n):
+    T=(F3,F1,F0) if n==3 else (F3,F2,F1,F0)
+    for i,t in enumerate(T): a[y+i]=t
+    a[y+n]=(a[y+n]*.45).astype(int)
+def cadre(q,ep=5):
+    """quatre pierres franches : un linteau et sa clé, deux montants, un appui qui dépasse"""
+    h,w=q.shape[:2]; W,H=w+2*ep+6,h+2*ep+5; a=np.zeros((H,W,4),int); x0=3+ep; y0=ep+1
+    def pierre(xa,ya,xb,yb): a[ya:yb,xa:xb,3]=255; a[ya:yb,xa:xb,:3]=C_; a[ya,xa:xb,:3]=L_; a[ya:yb,xb-1,:3]=L_; a[yb-1,xa:xb,:3]=M_c; a[ya:yb,xa,:3]=M_c
+    c=x0+w//2; pierre(3,1,c-4,ep); pierre(c+5,1,W-3,ep); pierre(c-3,0,c+4,ep)
+    for ya,yb in ((ep+1,ep+h//2),(ep+h//2+1,ep+h+2)): pierre(3,ya,3+ep-1,yb); pierre(W-3-ep+1,ya,W-3,yb)
+    pierre(1,ep+h+3,W-1,H-1)
+    J=a[...,3]==0; a[ep,3:W-3]=(*D_,255); a[1:ep,c-4]=a[1:ep,c+4]=(*D_,255); a[ep+h//2,3:3+ep]=a[ep+h//2,W-3-ep:W-3]=(*D_,255); a[ep+h+2,3:W-3]=(*D_,255)
+    a[y0-1:y0+h+1,x0-1:x0+w+1]=(0,0,0,255); a[y0:y0+h,x0:x0+w,:3]=q; return np.array(BR.cerne(np.pad(a,((1,1),(1,1),(0,0))).astype(np.uint8)))
+def fen(k,w=23,h=23):
+    if k in 'EFG':      # étroites : deux barreaux ronds et une traverse, qui gardent leur dessin sur la courbe
+        w,h=16,22; a=dedans_(w,h,k=='G'); y=h//2-1
+        if k=='F': w=16; barre_h(a,5,3); barre_h(a,14,3)
+        else: barre_h(a,y,3)
+        for x in (3,10):
+            barre_v(a,x,3)
+            for y_ in ((5,14) if k=='F' else (y,)): a[y_-1:y_+4,x-1:x+4]=F0; a[y_:y_+3,x:x+3]=F2; a[y_,x:x+3]=F3; a[y_+2,x:x+3]=F1
+        return cadre(a,4)
+    a=dedans_(w,h,k=='D')
+    if k in 'AD':
+        barre_h(a,h//2-1,3); [barre_v(a,x,3) for x in (4,10,16)]
+        for x in (4,10,16): a[h//2-1,x:x+3]=F3; a[h//2+1,x:x+3]=F0
+    if k=='B':
+        barre_h(a,6,3); barre_h(a,h-9,3); [barre_v(a,x,4) for x in (5,14)]
+        for x in (5,14):
+            for y in (6,h-9): a[y-1:y+4,x-1:x+5]=F0; a[y:y+3,x:x+4]=F1; a[y,x:x+4]=F2; a[y+1,x+1:x+3]=F3
+    if k=='C':      # un treillis de bandes plates rivetées
+        for y in (3,10,17):
+            a[y:y+3]=F1; a[y]=F2; a[y+2]=F0; a[y+3]=(a[y+3]*.4).astype(int)
+        for x in (3,10,17):
+            a[:,x:x+3]=F1; a[:,x+2]=F2; a[:,x]=F0; a[:,x-1]=(a[:,x-1]*.5).astype(int)
+            for y in (3,10,17): a[y:y+3,x:x+3]=F1; a[y,x+1:x+3]=F2; a[y+1,x+1]=F3
+    return cadre(a)
+def incline(im,ox,oy,R,t,z,q,k):
+    """une fenêtre sur le flanc : ses colonnes restent entières, elles descendent ou montent avec la courbe"""
+    q=np.asarray(q); w=q.shape[1]; g=round(ox+R*math.sin(math.radians(t))-w/2)
+    for i in range(w): u=min(R-.5,abs(g+i-ox)); im.alpha_composite(Image.fromarray(q[:,i:i+1]),(g+i,round(oy+k*math.sqrt(R*R-u*u)-z)-q.shape[0]))
+ROCHES['perron']=([cote_(-48,-128,92,44,230,51),cote_(46,-126,96,40,200,52),dalle(0,0,206,136,104,953),cote_(-104,0,64,120,70,54),cote_(106,0,62,120,48,55)],((0,-76,104),))      # la place d'un palier devant la porte
+def tour_(k='E',n=2,porte=False):
+    """la tour : deux petites fenêtres par étage ; porte : une vraie porte de face, entière, au pied"""
+    q=fen(k); i,ox,oy=geole(n,[]); a=np.array(i)
+    i=Image.fromarray(a)
+    for e in range(n):
+        for s_ in (-1,1): incline(i,ox,oy,50,s_*(33 if porte and e==0 else 28),11+e*78+21,q if not(porte and e==0) else q,K_) if not(porte and e==0) else None
+    if porte: RP.sur_rond(i,ox,oy,0,0,50,0,1,RP.arche(34,50,'vantaux',None,'montagnes',ep=7),K_)
+    return i,ox,oy
 if __name__ == '__main__':
     if sys.argv[1] == 'tour':      # la tour sur sa roche, sans fond
         o = Image.new('RGBA', (420, 620)); i, cx, cy = replat(neige=.35); o.alpha_composite(i.crop((cx-200, cy-500, cx+200, cy+50)), (10, 60)); im, ox, oy = geole(2); im = ombre_nue(im) if 'nue' in sys.argv else im; o.alpha_composite(im.crop((ox-100, oy-320, ox+100, oy+50)), (110, 560-50-92-320)); o.save(sys.argv[2]); sys.exit()

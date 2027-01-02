@@ -3,13 +3,14 @@ python3 cachot_decor.py <png> : le décor (53 à 61,4 ; 3 à 16,2), dessiné par
 import sys; sys.dont_write_bytecode = True
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from multiprocessing import get_context
-CADRE = (53, 3, 61.4, 16.2); PIED = (57.42, 11.72)      # la porte du cachot
-ROCHE = [(57.4, 7.4, 2.85, 3.75)]
+CADRE = (53, 3, 61.4, 16.2); PIED = (57.67, 11.72)      # la porte du cachot
+ROCHE = [(57.7, 7.4, 2.7, 3.75)]
 def regle():
     import plan as PL
     PL.B[:] = [q for q in PL.B if q['nom'] != 'Maison Martelot']; PL.ILOTS_ROCHE += ROCHE
-    PL.MARES.append(PL.mare(56.24, 11.28, .7, .4)); PL.RUISSEAUX.append(PL.P_('56.1,11.45 55.6,11.75 55,11.85 54.3,11.75 53.6,11.9 53,11.9'))
-    PL.R.append((2, 'le chemin du cachot', PL.P_('57.42,11.8 57.44,12.4 57.8,13 58.3,13.5')))
+    PL.MARES.append(PL.mare(56.52, 11.42, .64, .4)); PL.RUISSEAUX.append(PL.P_('56.3,11.5 56.05,11.7 55.7,11.75 54.4,11.75 53,11.75'))
+    PL.PETITS = *PL.PETITS, 'le petit pont du cachot'; PL.PONTS.append((55.06, 11.75, 1, .94, 'v', 'le petit pont du cachot'))      # la route passe le torrent, comme les trois autres ruisseaux de l'île
+    PL.R[:] = [(n, nom, PL.P_('57.5,17.2 57.48,16.2 57.5,15.2 57.6,14.2 57.67,13.4 58.1,12.85 58.9,12.45 59.7,12 60.6,11.2')) if nom == 'carrière' else (n, nom, p) for n, nom, p in PL.R]; PL.R.append((2, 'le chemin du cachot', PL.P_('57.67,11.8 57.67,12.5 57.67,13.4')))      # la route de la carrière passe devant la porte
 def bande(k):
     regle(); import monde as M; x0, y0, x1, y1 = CADRE; h = (y1-y0)/4; return M.lieu(x0, y0+k*h, x1, y0+(k+1)*h).rend().convert('RGB')
 if __name__ == '__main__':

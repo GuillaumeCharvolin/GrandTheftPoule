@@ -24,9 +24,9 @@ def prison(n, pied=0, R=56, toit_=100, angles=(-40, 0, 40), couronne=False, port
         if porte is not None: RP.sur_rond(im, ox, oy, 0, 0, R, 0, porte, RP.arche(24, 38, 'vantaux', None, 'montagnes', ep=6), k)      # la porte du chemin de ronde qui arrive
         elif pied > 90: CH.sur_rond(im, ox, oy, 0, 0, R+1, pied-24-46, FO.etendard('montagnes', 46), k)
     return rend(L, 260, 620, 60, peint=[f])
-def viaduc(x0, x1, z, n=1, D=34, toit_=False, cren=True, trou=0):
+def viaduc(x0, x1, z, n=1, D=34, toit_=False, cren=True, trou=0, bas=0):
     """un pont de pierre sur ses arches, crénelé comme la muraille, ou couvert comme la galerie du château"""
-    w = (x1-x0)/2; L = MR.pont_(-w, w, 0, D, z, n=n)
+    w = (x1-x0)/2; z -= bas; L = MR.pont_(-w, w, 0, D, z, n=n)      # bas : la hauteur de la roche où ses piles se posent
     if toit_: L += MR.galerie_(-w, w, 0, D, z, vu=(-w+4, w-4))
     elif cren: L += RP.crenele(-w, w, -D+5, z, CREME)+(RP.crenele(-w, w, 2, z, CREME) if not trou else RP.crenele(-w, -trou, 2, z, CREME)+RP.crenele(trou, w, 2, z, CREME))
     return rend(L, 2*round(w)+60, round(z)+160, 50)
@@ -127,6 +127,50 @@ def v6():
     s.b(viaduc(-X+40, X-40, zh+HE, n=3, toit_=True), 0, yh+6, yh+2)
     P = [*((x, 62, yh, yh-zh+42) for x in (X, -X)), (0, X-50, yh, yh-zh-HE+100)]
     montagne(s, P, -600, -44, lambda x, y, l: abs(x) < (470 if y < -340 else 320), 5, ((-90, -190, ('pin', 1)), (80, -150, ('noueux', 2)), (-380, -400, ('pin blanc', 0)))); return s
+# ─── la grimpée, en plus grand (R, 2/1 : « un truc un peu plus ambitieux, travailler mieux l'intégration avec le décor », « potentiellement plus de tours ») ───
+def massif(s, places, y0, y1, bord, g=1, arbres=()):
+    """la même montagne que le reste de l'île (`monde.masse_roche`) : ses pics, ses blocs enneigés, ses pins dans la pierre, ses éboulis au bord ; et rien ne cache une tour, un pont, l'eau ou un passage"""
+    r = random.Random(g); pris = []
+    def haut(x, y, l, h):
+        for X, w, p, c in places:
+            if y > p and abs(x-X) < w+l*.5: h = min(h, y-c)
+        return h
+    for y in range(y0, y1, 92):
+        for x in range(-520+(y//92 % 2)*85, 521, 170):
+            x_, y_ = x+r.randint(-40, 40), y+r.randint(-20, 20); l = r.choice((110, 130, 150)); h = haut(x_, y_, l, r.choice((180, 210, 240)))//10*10
+            if bord(x_, y_, l) and h >= 120: s.roc(x_, y_, l, h, r.randint(0, 5), .5, 4); pris.append((x_, y_, l))
+    for y in range(y0, y1, 30):
+        for x in range(-520+(y//30 % 2)*34, 521, 66):
+            x_, y_ = x+r.randint(-18, 18), y+r.randint(-9, 9); l = r.choice((58, 76, 92, 108))
+            if not bord(x_, y_, l) or any(abs(x_-a) < w*.42 and -26 < y_-b < 8 for a, b, w in pris): continue
+            h = haut(x_, y_, l, r.choice((60, 84, 112, 130)))
+            if h >= 40: s.roc(x_, y_, min(l, max(50, round(h*.95)))//10*10, h//10*10, r.randint(0, 5), .5, 5)
+            elif h >= 16: s.roc(x_, y_, r.choice((38, 50)), h//4*4, r.randint(0, 9), .16, 6)
+    for y in range(y0, y1+40, 22):      # les éboulis, tout autour : la roche ne s'arrête jamais net sur l'herbe
+        for sg in (-1, 1):
+            x = next((q for q in range(0, 560, 6) if not bord(sg*q, y, 0)), None)
+            if x and not any(y > p and abs(sg*x-X) < w+30 and y-c < 30 for X, w, p, c in places): s.roc(sg*x+r.randint(-14, 10), y+r.randint(0, 12), r.choice((38, 50)), r.choice((16, 20, 24)), r.randint(0, 9), .2, 6)
+    for x, y, z, k in arbres: i, cx, cy = arbre_(*k); s.met(y, i, x-cx, y-cy-z)
+def prise(s, x, y, z, prof, g=1):
+    """la roche mord sur le pied de la tour : elle sort de la pierre, elle n'est pas posée dessus"""
+    for dx, l, h in ((-58, 50, 32), (56, 50, 24), (-30, 38, 16)): s.roc(x+(dx if g % 2 else -dx), y+32-abs(dx)*.2, l, h, (g+l+h) % 10, .2, 6, z); q = s.L.pop(); s.L.append((prof+1, *q[1:]))
+def cascade(s, x, y, z0, z1, w):
+    q = T.chute(w, round(z0-z1)); s.met(y, q, x-20-w//2, y-z0-4)
+def v7():
+    """la grimpée, six tours sur trois étages : à chaque étage deux tours et leur pont, et un escalier pris dans la roche vers l'étage d'après ; la cascade tombe derrière les ponts"""
+    s = Scene(1160, 1420, 580, 1360); za, zb, zc, ya, yb, yc = 106, 262, 396, -190, -400, -570; X = 268; G = -312; M_ = -14; W = -164; zt = za+HE; zu = zb+HE
+    s.b(portail_(trou=38), 0, 0, 0); s.b(passage(-40, 128, ya+4, zt), 0, -40, -38)
+    for x, g in ((G, 51), (X, 73)): socle(s, x, ya-6, za, g, 150); prise(s, x, ya, za, ya+12, g)
+    s.b(prison(2), G, ya, ya+10, za); s.b(plate(), X, ya, ya+10, za); s.b(viaduc(G+40, X-40, zt, n=3, trou=40, bas=za-28), (G+X)/2, ya+6, ya+2, za-28); [s.roc((G+X)/2+k*(X-G-80)/6, ya+20, l, 100, g, 0, 5) for k, l, g in ((-1, 50, 1), (1, 70, 3))]
+    s.b(passage(ya-20, zt+16, yb+26, zb, 2), X, ya-20, ya-4)
+    for x, g in ((X, 52), (M_, 66), (G, 59)): socle(s, x, yb-6, zb, g, 150); prise(s, x, yb, zb, yb+12, g+1)
+    s.b(prison(2, entree=True), X, yb, yb+10, zb); s.b(prison(2, couronne=True), M_, yb, yb+10, zb); s.b(plate(), G, yb, yb+10, zb)
+    s.b(viaduc(M_+40, X-40, zu, toit_=True, bas=zb-30), (X+M_)/2, yb+6, yb+2, zb-30); s.b(viaduc(G+40, M_-40, zu, bas=zb-30), (G+M_)/2, yb+6, yb+2, zb-30)
+    s.b(passage(yb-20, zu+16, yc+26, zc, 3), G, yb-20, yb-4)
+    socle(s, G, yc-6, zc, 62, 160); prise(s, G, yc, zc, yc+12, 2); s.b(prison(3, couronne=True, entree=True), G, yc, yc+10, zc)
+    cascade(s, W, yc-30, 400, -5, 72); cascade(s, W, yb-40, 190, -322, 92)
+    P = [(0, 84, -60, -40), *((x, 62, ya, ya-za+42) for x in (G, X)), ((G+X)/2, 215, ya, ya-zt+84), *((x, 62, yb, yb-zb+42) for x in (X, M_, G)), ((X+M_)/2, 90, yb, yb-zu+96), ((G+M_)/2, 90, yb, yb-zu+60), (G, 62, yc, yc-zc+42), (W, 34, yc-30, -40)]
+    massif(s, P, -760, -62, lambda x, y, l: not (x < -372+l*.25 and y > -470) and (x/(455+l*.1))**2+((y+500)/430)**2 < 1 or y < -500 and abs(x) < 455, 3, ((110, -310, 30, ('pin', 1)), (-395, -420, 60, ('pin blanc', 0)), (150, -90, 0, ('noueux', 2)))); return s
 if __name__ == '__main__':
     from PIL import PngImagePlugin as PP
     s = globals()['v'+sys.argv[1]](); im = s.rend(Image.new('RGBA', (s.w, s.h))); B = im.getbbox(); t = PP.PngInfo(); t.add_text('pied', f'{s.ox-B[0]},{s.oy-B[1]}'); im.crop(B).save(sys.argv[2], pnginfo=t)

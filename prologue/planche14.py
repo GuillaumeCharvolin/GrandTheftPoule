@@ -49,7 +49,7 @@ def plaines(im):                         # les collines, les bois, l'arbre géan
     n2, n = bruit(175, 34, 7, 4), bruit(179, 9, 5, 3); L = 143 - 6 * np.sin((XX - 130) / 66) - np.clip(XX - 400, 0, 90) * .14; G = [c(x) for x in ('0a1830', '12263c', '1c3a48', '2e5658', '5c8a7c')]; M = (YY >= L) & (XX > 176 - (YY - 142) * 1.5); peint(im, crans(2.2 + (n2 - .5) * 4 + (n - .5) * 1.4 - (YY - L) / 24 + np.clip(1.3 - np.abs(XX - LX) / 120, 0, 1.3) + (YY - L < 1.5) * 1.6, 0, 4), G, M); d = ImageDraw.Draw(im); r = random.Random(9)
     for i in range(60): x = r.uniform(240, 480); y = 146 + r.uniform(0, 16); h = r.uniform(7, 12) * (1 + (y - 146) / 30); d.polygon([(x - h * .35, y), (x, y - h), (x + h * .35, y)], fill=G[0]); d.line((x, y - h, x - h * .3, y - 1), fill=G[3])
     for a, w, g in ((252, 20, 1), (286, 22, 4)): LU.pose(im, LU.ruine(w, 'long', [MO[0], MO[1], MO[2], MO[3]], LX, a, MO[3], g, 0, 2), a, 153)
-    LU.arbre_nu(im, 270, 156, .42, G[:4] + [c('7ca0ac')], LX, 5, etages=3); LU.feuillage(im, ((270, 104, 34, 15), (246, 112, 18, 9), (294, 112, 20, 10), (268, 96, 20, 9)), [c(x) for x in ('0c1c30', '14303c', '1e4848', '386a5c', '6c9c84')], LX, LY - 20, bruit(176, 12, 9, 4), bruit(19, 7, 5, 3), 1.9, c('b4d4cc'), 2.6)
+    LU.arbre_nu(im, 270, 156, .42, G[:4] + [c('7ca0ac')], LX, 5, etages=0); LU.feuillage(im, ((270, 110, 37, 16), (242, 118, 20, 9), (299, 118, 21, 10), (268, 100, 24, 10)), [c(x) for x in ('0c1c30', '14303c', '1e4848', '386a5c', '6c9c84')], LX, LY - 20, bruit(176, 12, 9, 4), bruit(19, 7, 5, 3), 1.9, c('b4d4cc'), 2.6)
 def chateau(im):                         # l'est : le château des plaines, sur sa colline
     a = Image.new('RGBA', (W, HI)); d = ImageDraw.Draw(a); T = F_('renard'); y = 136
     for x, w, h, k in ((440, 11, 74, 30), (414, 7, 52, 20), (466, 7, 56, 22)): LU.tour(d, x, y, w, h, k, MO, T, -1, ((0, 10), (0, 28)) if w > 8 else ((0, 9),))
@@ -95,6 +95,6 @@ def gardes(im, t):                       # ceux du port, avec leurs torches
             p(q((-5, -72), (-5, -88), (3, -94), (11, -88), (11, -72)), P9.FER[1]); p(q((4, -72), (5, -92), (11, -88), (11, -72)), P9.FER[2]); l(q((3, -84), (11, -84)), NOIR, 2); l(q((4, -66), (20, -58), (20, -72)), P9.FER[2], 4); l(q((20, -56), (20, -74)), c('6a4a34'), 2)
         piece(im, round(X), Y, f); d = ImageDraw.Draw(im); w = 1.5 * s_(t, 6, i); d.polygon([(fx - 4, fy + 3), (fx - 5 + w, fy - 5), (fx + w, fy - 13), (fx + 4 + w * .5, fy - 5), (fx + 4, fy + 3)], fill=c('f08a30')); d.polygon([(fx - 2, fy + 3), (fx - 2, fy - 2), (fx + w * .5, fy - 7), (fx + 2, fy - 1), (fx + 2, fy + 3)], fill=c('ffe48a'))
 def image(t): im = fond().copy(); drapeaux(im, t); crete(im, t); gardes(im, t); oeufs(im, t); voleur(im, t); return cadre(im)
-TEXTE = ("Depuis, la poule d'or passe de main en main. On la gagne, on la perd,", "on la vole. Et personne, jamais, n'a su la garder."); T = 160
+TEXTE = ("Depuis ce jour, la poule d'or passe de main en main. On la gagne, on la perd,", "on la vole, et personne, jamais, n'a su la garder."); T = 160
 def une(f): return P.lu(image(f % N), f, T, TEXTE)
 if __name__ == '__main__': P.filme('planche14', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche14', image, TEXTE)

@@ -141,7 +141,7 @@ def poussiere(im, t):
 
 def image(t, ecl=1.):
     im = Image.new('RGB', (W, HI), SALLE[0]); salle(im, t, ecl); bannieres(im, t); sol(im, t, ecl); belette(im, t); renard(im, t); ours(im, t); poussiere(im, t); forgeron(im, t); poule(im, t, ecl); out = Image.new('RGB', (W, P.H), c('05060e')); out.paste(im, (0, 0)); return out
-TEXTE = ("Il travailla jour et nuit. Mais le temps lui manqua,", "et son paon, il faut bien le dire, ressemblait à une poule.")
+TEXTE = ("Il travailla jour et nuit, mais le temps lui manqua, et le paon qu'il présenta", "aux trois familles ressemblait, il faut bien le dire, à une poule.")
 def film():
     for f in range(130): yield P.fondu(P.ecrire(image(f % N), int((f - 30) * 2.8), TEXTE), min(1, f / 14, (129 - f) / 14))
 if __name__ == '__main__':

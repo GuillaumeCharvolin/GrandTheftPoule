@@ -20,7 +20,7 @@ def gueule(w=46, h=52, g=0, peau_=None, chef=False, lits=0, fondu=False):
         k = np.clip(1-z/24-np.clip(np.abs(x)/(w/2)-.55, 0, 1)*.5, 0, 1); k = np.round(k*6)/6; p = m & ~b; a[p, :3] = (terre*k[..., None])[p]
     im = U8(a)
     for u in {0: (), 1: (0,), 2: (-16, 16)}[lits]:      # les paillasses : on voit qui dort là, comme dans les tentes ; la roche leur fait de l'ombre
-        q, ox, oy = DH.couchette('rouge'); c_ = Image.new('RGBA', im.size); c_.alpha_composite(q, (cx+u-ox, y0-5-oy)); c_ = np.array(c_); c_[:y0-34] = 0; c_[~(m & ~b)] = 0; c_[..., :3] = (c_[..., :3]*np.clip(1.02-z*.012, .6, .92)[..., None]).astype(np.uint8); im.alpha_composite(Image.fromarray(c_))
+        q, ox, oy = DH.couchette('rouge'); c_ = Image.new('RGBA', im.size); c_.alpha_composite(q, (cx+u-ox, y0-5-oy)); c_ = np.array(c_); c_[:y0-34] = 0; c_[~(m & ~b)] = 0; l_ = c_[..., 3] == 255; t_ = (np.roll(l_, -1, 0) | np.roll(l_, 1, 1) | np.roll(l_, -1, 1)) & ~l_ & m & (Y < y0-12); c_[t_] = (0, 0, 0, 255); c_[..., :3] = (c_[..., :3]*np.clip(1.02-z*.012, .6, .92)[..., None]).astype(np.uint8); im.alpha_composite(Image.fromarray(c_))
     e = 5.5 if chef else 4.2; B_i = Image.new('RGBA', im.size)
     for s in (-1, 1): perche(B_i, cx+s*(w/2+4), y0+4, cx+s*(w/2-1), y0-h+2, e, NOIR_)
     perche(B_i, cx-w/2-13, y0-h-2, cx+w/2+12, y0-h-5, e+.4, NOIR_); im.alpha_composite(B_i)
@@ -65,7 +65,7 @@ def muret(l=150, h=34, g=0):
     DH.sol(a, rect(a, 20, y0-3, 20+l, y0+4)); return U8(a), 20+l//2, y0
 def scene(haut, porte, routes_sud=32.0):
     """le vrai bout d'île, la corniche plus haute et droite devant, le chemin du tour passé plus au sud"""
-    import plan as PL
+    import plan as PL; PL.ILOTS_ROCHE = []; PL.ETAGES.append(('la corniche des grottes', 2, 1.2, 'roche', 0, []))
     CL.X0_, CL.Y0_, CL.X1_, CL.Y1_ = X0_, Y0_, X1_, Y1_; k = [i for i, e in enumerate(PL.ETAGES) if e[0] == 'la corniche des grottes'][0]; e = PL.ETAGES[k]
     PL.ETAGES[k] = (*e[:2], haut, *e[3:5], PL.P_('58.6,26.7 61.4,26.7 62.3,27 62.7,27.6 62.85,28.2 62.85,28.75 57,28.75 57,28.3 57.1,27.7 57.5,27.1')); PL.PASSAGES[:] = [q for q in PL.PASSAGES if 'corniche des grottes' not in str(q)]
     s = routes_sud; N_ = {'dun est': '68.5,28.9 66.6,29.15 65.6,28.95 65.45,28.4 65.45,27.2 65.1,26.6 64.3,26.9 63.75,28.4 63.6,30.4 63,31.5 61.6,%.2f 60,%.2f' % (s, s), 'dun nord': '60,%.2f 58,%.2f 56.7,31 56.3,28.4 57.2,26.1 61.2,25.4 62.9,25.9 63.5,27.2 63.75,28.6' % (s, s), 'dun sud': '61.6,%.2f 60.9,33.6 60.77,34.6 60.75,35.8 59.8,37.2' % s, 'la caverne': '62.2,%.2f 63.6,32.97 65.1,32.87' % (s-.1)}
@@ -177,11 +177,11 @@ ROCS = dict(      # x, y du pied, les blocs, la graine
     chef=(900, 430, ((70, -52, 200, 100, 206), (-62, -46, 180, 92, 158), (-150, -24, 90, 60, 84), (168, -30, 96, 70, 104)), 3), ouest=(332, 600, ((0, -40, 220, 90, 205), (-105, -20, 90, 60, 90)), 8),
     aiguille=(626, 650, ((0, -40, 150, 84, 178), (74, -16, 84, 50, 70)), 5), est=(1090, 770, ((0, -40, 200, 86, 130), (-90, -18, 90, 56, 74)), 6), petit=(352, 930, ((0, -34, 160, 70, 104), (80, -14, 70, 46, 52)), 12))
 def scene_d(place=()):
-    import plan as PL
+    import plan as PL; PL.ILOTS_ROCHE = []      # les rochers du camp sont dessinés ici, un par un
     CL.X0_, CL.Y0_, CL.X1_, CL.Y1_ = X0_, Y0_, X1_, Y1_; PL.ETAGES[:] = [e for e in PL.ETAGES if e[0] != 'la corniche des grottes']
     PL.PASSAGES[:] = [q for q in PL.PASSAGES if 'corniche des grottes' not in str(q)]; s = 32.35; px = lambda *L: [(X0_+a/160, Y0_+b/160) for a, b in L]
     N_ = {'dun est': PL.P_('68.5,28.9 66.6,29.15 65.6,28.95 65.45,28.4 65.45,27.2 65.1,26.6 64.3,26.9 63.75,28.4 63.6,30.4 63,31.5 61.6,%.2f 60,%.2f' % (s, s)), 'dun nord': PL.P_('60,%.2f 58,%.2f 56.7,31 56.3,28.4 57.2,26.1 61.2,25.4 62.9,25.9 63.5,27.2 63.75,28.6' % (s, s)), 'dun sud': PL.P_('61.6,%.2f 60.9,33.6 60.77,34.6 60.75,35.8 59.8,37.2' % s), 'la caverne': PL.P_('62.2,%.2f 63.6,32.97 65.1,32.87' % (s-.1))}
-    PL.R[:] = [(q[0], q[1], N_[q[1]]) if q[1] in N_ else q for q in PL.R if q[1] != 'la corniche' and not ('Dun' in q[1] and 'piste' in q[1])]+[(1, 'le camp de Dun', px((800, 1112), (770, 1000), (800, 860), (860, 700), (900, 500)))]
+    PL.R[:] = [(q[0], q[1], N_[q[1]]) if q[1] in N_ else q for q in PL.R if q[1] not in ('la corniche', 'le camp de Dun') and not ('Dun' in q[1] and 'piste' in q[1])]+[(1, 'le camp de Dun', px((800, 1112), (770, 1000), (800, 860), (860, 700), (900, 500)))]
     return CL.base_([], [], [(200, 480, 1200, 1060), (200, 300, 440, 480), (640, 120, 1210, 520), (200, 760, 470, 960)]+list(place))
 def d(niveau=0):
     """l'idée A, dispersée : cinq rochers à grottes autour de la mare et du feu. 1 : la grotte du chef, une autre, trois tentes (6 places) ; 2 : l'étage de l'ouest, le rocher de l'est, une tente (10) ; 3 : le pont et l'aiguille, l'étage du chef, le petit rocher (14) ; 0 : comme 3. Les rochers et la prairie ne changent pas."""

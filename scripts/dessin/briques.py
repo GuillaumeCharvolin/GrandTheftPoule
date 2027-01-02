@@ -13,6 +13,8 @@ MURS = {'plaines': (hx('2a1a12 3e281a 583a28 684632 78543c 9c7450 c09870'), hx('
         'montagnes': (hx('141a30 1e2844 2c3a5e 36466e 42547e 6478a4 8ea2c8'), hx('525c68 848e9a b4bec8 e6eef4')),      # ardoise bleue, pierre de neige
         'guilde': (hx('1e140e 302116 47321f 563e28 654a32 8a6a48 b08e66'), hx('5e4220 8e6a34 bc9650 e6cc8c'))}      # brique brune, pierre de miel
 MURS['hors'] = MURS['guilde']
+MURS['ruine'] = (hx('2c2a2c 4a4648 5c5654 6c6664 7c756f 9c9288 b2a898'), hx('4a4648 6c6664 8e867e b2a898'))      # la pierre grise des maisons en ruine (`volumes.PIERRE`)
+MURS['cheminée'] = (hx('3c1610 662a1a 7a3822 8c4428 9c5030 b87040 cc8650'), hx('4a4648 6c6664 8e867e b2a898'))      # la brique rouge de leurs cheminées (`volumes.BRIQUE`), sur un pied de pierre
 def cinq(pays):
     """les deux mêmes matières en cinq tons, pour les pièces en volume (`volumes.py`)"""
     T, B = [np.array(q, float) for q in MURS[pays]]; f = lambda *L: [(*(int(min(255, v)) for v in q), 255) for q in L]

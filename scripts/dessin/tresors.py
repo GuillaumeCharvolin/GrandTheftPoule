@@ -7,7 +7,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import copies as CO, meubles as M, sols as SO
 from dehors import vide, rgb, autour, mets, grille, rect, ell, colle, piece, sol, lettres, fini, planche, oeufs, rends, groupe, BOIS, FRAIS, FER, CORDE, OR_
-from marques import marque
+import marques as _MQ
+BANDE = None      # la marque demandée par `cache_de` ; sinon, celle que chaque cachette porte d'habitude
+def marque(a, x, y, bande, *q): return _MQ.marque(a, x, y, BANDE or bande, *q)
 from meubles import CHENE, FONCE, NOIR, gam, pave, tour
 from volumes import buche, rondin
 def matiere(n, X, Y): g = np.array(SO.matiere(n))[..., :3].astype(int); return g[(Y+30) % 256, (X+11) % 256]
@@ -282,12 +284,19 @@ def epouvantail(o=0):
         for u, v in c_: a[v+3, cx+u, :3] = rgb(TU)[0]; a[v+4, cx+u, :3] = rgb(TU)[1]
         for u in range(-9, 10, 3): v = round(yo-3+2.6*(1-(u/10)**2))+3; a[v-2:v+3, cx+u, :3] = rgb(CORDE)[[4, 3, 3, 3, 2]]      # la couture, à grands points
         for x, y in ((-6, 9), (8, 8)): a[yo+y-3:yo+y, cx+x, :3] = P['P'][:3]      # la paille dépasse
-    marque(a, cx, yb-11, 'foret', b)
+    marque(a, cx+0-4*(BANDE == 'massif'), yb-11, 'foret', b)
     for s_ in (-1, 1):      # les bras : la traverse, la manche en loques, la paille au bout
         u = (X-cx)*s_; z = (u > 8) & (u < 24) & (np.abs(Y-y0+38) <= 1); mets(a, z, FONCE, np.where(Y < y0-38, 4, 2)); z = (u > 17) & (u < 23) & (np.abs(Y-y0+38-((u*7) % 3-1)) <= 2.6-(u-18)*.3); mets(a, z, PAILLE_, np.where((X*5+Y*3) % 7 < 3, 2, np.where((X+Y*2) % 5 < 2, 0, 1)))
         z = (u > 6) & (u < 19) & (Y >= y0-41+(u > 14)) & (Y <= y0-34+np.array([0, 1, -1, 1, 0, 2, -1])[X % 7]); mets(a, z, TU, np.where(Y < y0-39, 3, 2)+(s_ > 0)-(Y > y0-36))
     rangs(11, 16, y0-41, 0); z = (np.abs(X-cx) <= 8+(Y-y0+36)*.6) & (Y >= y0-37) & (Y <= y0-34) & (a[..., :3].sum(-1) == 0); a[z, :3] = rgb(TU)[np.where(X > cx+4, 3, 2)][z]; rangs(0, 11, y0-52); sol(a, ell(a, cx-4, y0, 13, 4)); return fini(a, cx, y0)
 TOUS = dict(barrique=barrique, tronc=tronc, wagonnet=wagonnet, ruine=ruine, barque=barque, cloche=cloche, epouvantail=epouvantail)
+@functools.lru_cache(None)
+def cache_de(nom, o=0, bande=None, **k):
+    """une cachette à la marque d'une bande (`foret`, `massif`, `lac`) : celle du camp le plus proche (R, 2/1/2027), quelle que soit la cachette ; k : le royaume ou l'appareil du mur, pour `ruine`"""
+    global BANDE
+    BANDE = bande
+    try: return TOUS[nom].__wrapped__(o, **k)
+    finally: BANDE = None
 NOMS = dict(barrique=('la barrique échouée', 'sable'), tronc=('le tronc creux', 'bois'), wagonnet=('le wagonnet oublié', 'mont'), ruine=('la brique qui bouge', 'herbe'), barque=('la barque retournée', 'herbe'), cloche=('la cloche tombée', 'herbe'), epouvantail=('le gros épouvantail', 'champ'))
 def essai(out, noms, Z=5, L=100, H=92):
     """la planche : ce qu'on remarque en passant, ce qu'on y trouve, ce qu'il en reste"""

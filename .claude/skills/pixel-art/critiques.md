@@ -88,6 +88,7 @@ Toujours commencer par la colonne de gauche.
 - **Un objet cassé est cassé** (« cette planche fait un peu ridicule ») : jamais une planche entière et seule ; plusieurs bouts, en échardes, à moitié pris dans le sol ; au bout enfoui, pas de trait noir.
 - **Pas de terre remuée** (« la terre ça me dérange ») : une tombe est posée à même l'herbe. Sans fleurs non plus (28/12) ; cinq versions à choisir (`tombes.py`).
 - **Ce qui sert au jeu n'est jamais un simple décor** (R, 2/1/2027) : ni tombe, ni coffre, ni cachette de butin posés pour faire joli ; le joueur croirait pouvoir s'en servir.
+- **Une cachette s'accorde à son lieu** (R, 2/1/2027) : un pan de mur a la matière de la ruine d'à côté, et la marque est celle du camp de bandits le plus proche, quelle que soit la cachette (`tresors.cache_de`).
 - **Un trésor caché est un objet fait par quelqu'un**, que l'endroit a repris (« super moches » : la souche, la jarre, la dalle, le tas de pierres ; « la barrique j'aime bien l'idée »). Fermé, un seul point d'or le trahit.
 - **Une carte montre la vraie île** (« c'est censé être une carte ? ») : ses royaumes, ses montagnes, ses bois, un trajet, une croix, une rose des vents (`meubles.carte_ile`).
 - **Avant de montrer une pièce, vérifier qu'elle est sur l'île** (28/12) : puits, étals et épaves étaient sur le plan, mais `monde.py` ne les dessinait pas ; les places semblaient vides.

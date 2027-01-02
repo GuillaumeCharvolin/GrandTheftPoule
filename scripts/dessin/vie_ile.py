@@ -1,4 +1,4 @@
-"""Donner un peu de vie aux endroits vides de l'île : sept décors validés (2/1/2027), posés par `monde.py` (`decors`), et les dix-neuf butins cachés, à juger (`BUTINS`, pas encore posés dans l'île).
+"""Donner un peu de vie aux endroits vides de l'île : sept décors validés (2/1/2027), posés par `monde.py` (`decors`), et les dix-neuf butins cachés (`BUTINS`, places validées).
     python3 vie_ile.py <butin> <png>   ·   vie_ile.py carte <png>   ·   vie_ile.py places (rien dans l'eau, sur une route ou une paroi)
 Tout vient de la réserve (`reserve.prends`) et de `village_abandonne.piece`."""
 import sys; sys.dont_write_bytecode = True
@@ -33,34 +33,37 @@ def pose(s, L):
 # les butins cachés : lieu : (la cachette, x, y) ; les deux cloches sont déjà posées par `village_abandonne`. Jamais une tombe, ni un coffre (ils servent au jeu) ; jamais sur une route, ni dans l'eau
 BUTINS = {
  'village': ('cloche', 62.92, 37.92), 'hameau': ('cloche', 95.42, 31.38),
- 'maison': ('ruine', 80.88, 69.8), 'lande': ('ruine', 37.95, 51.6),
+ 'maison': ('ruine', 80.88, 69.8, 'cheminée'), 'lande': ('ruine', 37.95, 51.6, 'ruine'),
  'ferme': ('epouvantail', 74.95, 41.85), 'champs': ('epouvantail', 76.6, 53.6),
- 'arrivee': ('barrique', 84.9, 78.6), 'ouest': ('barrique', 17.62, 44.0), 'gorges': ('barrique', 77.75, 26.0), 'phare': ('barrique', 34.35, 81.4),
- 'lac': ('barque', 50.28, 39.75), 'etang': ('barque', 23.35, 46.45), 'marais': ('barque', 43.12, 60.32),
+ 'arrivee': ('barrique', 84.9, 78.6), 'ouest': ('barrique', 17.62, 44.0), 'gorges': ('barrique', 77.2, 25.65), 'phare': ('barrique', 34.35, 81.4),
+ 'lac': ('barque', 50.28, 39.75), 'etang': ('barque', 23.35, 46.45), 'marais': ('tronc', 43.12, 60.32),
  'bois': ('tronc', 66.8, 60.6), 'noire': ('tronc', 41.7, 78.75), 'colline': ('tronc', 33.0, 31.0),
  'carriere': ('wagonnet', 69.0, 8.5), 'dun': ('wagonnet', 57.2, 31.0), 'alpages': ('wagonnet', 26.6, 13.2),
 }
+CAMPS = dict(lac=(43.2, 38.7), massif=(61.8, 31.6), foret=(55.2, 76.4))      # le feu de chaque camp (`plan.OBJETS`)
+def bande(a, b):
+    """la marque d'une cachette : celle du camp de bandits le plus proche (R, 2/1/2027)"""
+    return min(CAMPS, key=lambda c: (CAMPS[c][0]-a)**2+(CAMPS[c][1]-b)**2)
 def butin(s, n, etat=0):
-    import tresors as TR; k, a, b = BUTINS[n]; x, y = map(round, s.P(a, b))
+    import tresors as TR; k, a, b, *mur = BUTINS[n]; x, y = map(round, s.P(a, b))
     if k == 'cloche' or not (-120 < x < s.w+120 and -40 < y < s.h+120): return
-    t = TR.TOUS[k](etat); s.image(t[0], x, y, *t[1:]); s.pied_roc[max(0, y-84):max(0, y+115), max(0, x-62):max(0, x+62)] = True
+    t = TR.cache_de(k, etat, bande(a, b), **(dict(pays=mur[0]) if mur else {})); s.image(t[0], x, y, *t[1:]); s.pied_roc[max(0, y-84):max(0, y+115), max(0, x-62):max(0, x+62)] = True
 def decors(s):
-    """les sept décors validés, dans ce coin de l'île (`monde.guets` l'appelle)"""
+    """les sept décors et les butins, validés, dans ce coin de l'île (`monde.guets` l'appelle)"""
     x0, y0, x1, y1 = s.cadre
     for c, L in ILE.values():
         if c[0] < x1+1 and c[2] > x0-1 and c[1] < y1+1 and c[3] > y0-1: pose(s, L)
+    for n in BUTINS: butin(s, n)
 def rend(n, r=(1.7, 1.45)):
     """un butin dans son lieu"""
-    k, a, b = BUTINS[n]; g = M.Coin.guets; M.Coin.guets = lambda s, ok, at: (g(s, ok, at), butin(s, n))[0]
-    try: return M.lieu(a-r[0], b-r[1]-.2, a+r[0], b+r[1]-.2).rend().convert('RGB')
-    finally: M.Coin.guets = g
+    a, b = BUTINS[n][1:3]; return M.lieu(a-r[0], b-r[1]-.2, a+r[0], b+r[1]-.2).rend().convert('RGB')
 if __name__ == '__main__':
     n, *F = sys.argv[1:]
-    if n == 'carte':      # le plan de l'île et un numéro par butin
+    if n == 'carte':      # le plan de l'île et un numéro par butin ; bleu : le lac, gris : le Pays de Dun, vert : la forêt
         from PIL import Image, ImageDraw, ImageFont; im = Image.open(os.path.join(RE.ART, 'plan/ile.png')).convert('RGB'); d = ImageDraw.Draw(im); f = ImageFont.load_default(30)
-        for k, (_, a, b) in enumerate(BUTINS.values()):
-            x, y = (a-10)*20, (b+5)*20; r = 23; d.ellipse((x-r, y-r, x+r, y+r), fill=(20, 16, 24)); d.ellipse((x-r+4, y-r+4, x+r-4, y+r-4), fill=(255, 214, 64)); d.text((x, y), str(k+1), (20, 16, 24), font=f, anchor='mm')
+        for k, (_, a, b, *_) in enumerate(BUTINS.values()):
+            x, y = (a-10)*20, (b+5)*20; r = 23; d.ellipse((x-r, y-r, x+r, y+r), fill=(20, 16, 24)); d.ellipse((x-r+4, y-r+4, x+r-4, y+r-4), fill=dict(lac=(120, 190, 255), massif=(214, 206, 196), foret=(140, 220, 110))[bande(a, b)]); d.text((x, y), str(k+1), (20, 16, 24), font=f, anchor='mm')
         im.save(F[0])
     elif n == 'places':
-        C = M.PL.Champ(10, -5, 111, 87, 20); [print(k, t, a, b, [q for q in ('eau', 'lac', 'riv', 'paroi', 'toutes', 'place') if getattr(C, q)[int((b+5)*20)-2:int((b+5)*20)+3, int((a-10)*20)-5:int((a-10)*20)+6].any()]) for k, (t, a, b) in BUTINS.items()]
+        C = M.PL.Champ(10, -5, 111, 87, 20); [print(k, t, a, b, bande(a, b), [q for q in ('eau', 'lac', 'riv', 'paroi', 'toutes', 'place') if getattr(C, q)[int((b+5)*20)-2:int((b+5)*20)+3, int((a-10)*20)-5:int((a-10)*20)+6].any()]) for k, (t, a, b, *_) in BUTINS.items()]
     else: rend(n).save(F[0])

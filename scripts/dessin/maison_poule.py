@@ -13,7 +13,7 @@ def salle():
     W, H = 560, 474; y, Z = 178, 64; f = y+Z; c = 200; x1 = 392; xe = W-116; s = Piece(W, H, (xe-20, xe+20), (), [11, 128, 232, 372, W-96, W-11], [(284, 108, 58), (c-64, f+4, 34), (c+64, f+4, 34)], ouverture=(c-11, c+11))
     # en haut : la pièce du gardien ; l'escalier de la grande salle y arrive
     s.pose(108, ME.cheminee(284, 108, TA.BRIQUE)); s.peint(lambda im, _: ME.braises(im, 267, 300, 96, 102)); [s.au_mur(OEUF(20, 27), x, 12) for x in (70, 418)]; s.lanternes((128, 232, 372, W-96)); pancarte(s, W-44, 'coffre', 22)
-    s.pose(134, ME.lit(34, 134, VERT, w=28)); s.met(64, 102, 'chevet'); s.met(180, 102, 'vaisselier'); s.met(336, 106, 'buches'); s.tablee(178, 152, 3, 38); s.sur(ME.CHOPE, 164, 152, 22); s.quelqu_un(396, 140, G_[1]); s.descend(W-44, 92)
+    s.pose(134, ME.lit(34, 134, VERT, w=28)); s.met(64, 102, 'chevet'); s.au_mur(OEUF(), 180, 3); s.met(146, 102, 'tonneau'); s.met(214, 102, 'tonneau'); s.met(336, 106, 'buches'); s.tablee(178, 152, 3, 38); s.sur(ME.CHOPE, 164, 152, 22); s.quelqu_un(396, 140, G_[1]); s.descend(W-44, 92)
     etage(s, y, Z, ((xe-24, xe+24),)); perron(s, xe, y, 34)
     # en bas : sa cour, son nid sous l'arche ; la terre battue va du nid à sa petite porte
     s.cour(MUR, x1, f+2, [(c, f+34, 84, 44), (c, f+84, 66, 52), (c, f+140, 42, 60), (c, H-34, 29, 44), (c, H, 18, 90)], mur=True)

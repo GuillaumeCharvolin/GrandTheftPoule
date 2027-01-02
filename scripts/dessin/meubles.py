@@ -37,7 +37,7 @@ def tonneau(x, y, dedans_=None, r=9, h=19, g=None):
     return L
 def caisse(x, y, quoi=None, l=26, p=16, h=11, g=None):
     """une caisse de planches ; dedans : des pierres, des lingots, des manches"""
-    g = g or groupe(); a, b, c, d = x-l/2, x+l/2, y-p, y; L = [pave(a, b, c, d, 0, 2, CHENE, g=g), pave(a, a+2, c, d, 0, h, CHENE, axe='y', g=g), pave(b-2, b, c, d, 0, h, CHENE, axe='y', g=g), pave(a, b, c, c+2, 0, h, CHENE, lame=6, g=g), pave(a, b, d-2, d, 0, h, CHENE, lame=6, g=g), pave(a+2, b-2, c+2, d-2, 2, 4, CENDRE, 'uni', g=g, dt=-3)]
+    g = g or groupe(); a, b, c, d = x-l/2, x+l/2, y-p, y; L = [pave(a, b, c, d, 0, 2, CHENE, g=g), pave(a, a+2, c, d, 0, h, CHENE, axe='y', g=g), pave(b-2, b, c, d, 0, h, CHENE, axe='y', g=g), pave(a, b, c, c+2, 0, h, CHENE, lame=6, g=g), pave(a, b, d-2, d, 0, h, CHENE, lame=6, g=g), pave(a+2, b-2, c+2, d-2, 2, 4, CHENE, 'bois', lame=4, g=g, dt=-2)]      # son fond de planches, à l'ombre (faute 8 du skill)
     L += [pave(q, q+3, d-1, d+1, 0, h, CHENE, axe='z', g=g, dt=1) for q in (a, b-3)]
     if quoi == 'pierre':
         for k, (i, j, z, s) in enumerate(((-5, -11, 5, 9), (5, -11, 5, 10), (-6, -7, 5, 7), (0, -7.6, 7, 8), (6, -7, 5, 7))): L.append(roc(x+i, y+j, s, s*.75, s*.7, 31+k*5, z, m=PIERRE, t='pierre', gr=groupe()))

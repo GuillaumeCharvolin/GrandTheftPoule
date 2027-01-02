@@ -20,6 +20,24 @@ Tout se dessine par du code (`scripts/dessin/`, chaque script a son mode d'emplo
 7. **Rien qui trompe le joueur.** Une tombe, un trésor, une pièce qui sert dans le jeu ne devient pas du décor.
 8. **Un creux a un dedans** (R, 2/1/2027 : « cette critique revient très souvent, tu oublies de faire les textures à l'intérieur des objets creux »). Porte, fenêtre, lucarne, arche, cheminée, caisse, tonneau, tronc, ruine sans toit : jamais un aplat noir ou gris-bleu, même sombre. On y voit la matière du dedans, trois ou quatre tons plus foncée : la paroi du fond et ses pierres ou ses planches, l'épaisseur du mur sur un côté, le sol qui entre, plus clair près du bord. Une vitre a ses carreaux et un reflet. Modèles : `tresors.creux` (caisse, tonneau), `dehors.puits` (la paroi), `cachot3.creux` (une arche). **Faire la liste de tous les creux de la scène et les regarder un par un, agrandis.**
 
+### Prendre son temps (R, 2/1/2027)
+> « Ils ne prennent pas assez de temps pour faire de jolies choses, surtout quand on passe l'étape du brainstorm […] mieux vaut prendre son temps que d'être refusé plusieurs fois […] il faut être sûr que je vais dire oui […] ne pas attendre ma review, surtout sur des aspects logiques : les perspectives, les layers. »
+
+- **Deux temps, à ne pas confondre.** *L'idée* : des esquisses rapides, plusieurs, pour choisir. *Le vrai dessin*, dès qu'il a choisi : plus aucune hâte. Dire à chaque revue lequel des deux c'est.
+- **Le vrai dessin se fait un bâtiment (ou un objet) à la fois**, palier 3 d'abord, pas un lieu entier d'un coup. C'est comme ça que la place forte et la cathédrale ont été validées.
+- **Sa revue n'est pas un contrôle.** On ne montre que ce dont on pense : « il va dire oui ». Une faiblesse que l'on connaît se corrige avant, elle ne s'annonce pas dans le message. Seul un vrai choix de goût lui est laissé.
+- **Trois passes au moins, sur l'image finale agrandie, pas sur le code.** À chaque passe : toute la vue en carreaux (`loupe.py`), écrire ce qui cloche, corriger, redessiner, **regarder de nouveau toute la vue** (une correction en casse souvent une autre). On s'arrête après une passe entière sans rien trouver, pas au bout de trois.
+- **Après un « à revoir »**, pareil : on ne renvoie pas une retouche faite en cinq minutes. On corrige ses points, on cherche la même faute partout, et on refait les passes sur tout le dessin.
+
+**La passe logique, toujours la première** (c'est là que les modèles se trompent le plus). Lister chaque paire de choses qui se touchent ou se croisent, et répondre pour chacune, en regardant l'image :
+1. **Qui est devant ?** D'après le pied au sol : le plus bas à l'écran passe devant. Rien de ce qui est derrière ne dépasse, rien n'est coupé sans raison.
+2. **Où est son pied ?** Chaque mur, poteau, tour, tonneau touche le sol ou un appui visible, à la bonne hauteur, avec son ombre du bon côté.
+3. **La même vue partout ?** On voit le dessus et la face, jamais un côté en fuite. Les hauteurs d'un même étage sont égales ; un mur sans toit montre son épaisseur ; un creux montre son dedans.
+4. **Un habitant y passe ?** En poser un : la porte, l'escalier, le passage sont à sa taille, et on comprend par où il entre, monte et sort.
+5. **Comment ça tient, comment c'est arrivé là ?** Une poutre repose sur quelque chose ; un débris est tombé de quelque part, en désordre, pas rangé.
+
+**Ensuite la passe du trait et des matières** (les huit fautes), **puis la passe du beau** : à côté d'un lieu validé (place forte, cathédrale), à la même échelle, est-ce aussi riche et aussi soigné ? Sinon, on continue.
+
 **Avant de montrer, même une esquisse** : chaque pièce neuve, seule sur fond transparent, passe `controle.py` avec 0 défaut ; `doubles.py` sur la vue ; puis la poser **à côté de la pièce validée la plus proche, agrandie ×4**, et la refaire si elle est moins belle. La revue donne la liste de reprise en une ligne par dessin : « repris : … ; neuf : … ».
 **Une critique faite à un graphiste vaut pour tous** : l'écrire ici si elle revient, sinon dans `critiques.md`, et la pousser tout de suite.
 

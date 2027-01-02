@@ -1092,6 +1092,11 @@
   - Le métal qui lui plaît (revue de la réserve, 2/1, rapporté par la conversation de la réserve) : « sur 6 l'aspect metalique est pas mal, faudrait que tu le dises à celui qui bosse sur le port ». La 6 est la maison du port au palier 3, `village.BATIMENTS['maison'](3, 'port', 0)` : gouttière de métal clair, cerclage de la cheminée, montant d'angle. C'est ce métal-là, en touches fines, qui sert aux paliers 3 du port. `flotte.voilier` est refusé : ne pas en partir.
   - À venir, après le palais : le dortoir plus large et d'un seul tenant, l'herboristerie (les haies sur le bastingage), le cachot (sa tôle).
 
+- **Revue de 11 h 13 (2/1/2027)**, sur la page du port :
+  - Le palais : « les voiles font trop 2D, il manque des detailes en métal je trouve et la porte est pas assez haute, on doit y rentrer depuis un quai, pas depuis l'eau ». Fait : des voiles gonflées, le métal clair de la maison du port au palier 3 (bande, ferrures, cercles, ancre), la porte remontée et sa passerelle.
+  - Le plan : « remonte un peu le palais et l'herboristerie » ; « le cachot doit être dans la continuité de la tavener et même un peu plus loin, décale le tout plus haut sir le phare du trésor gène, même si de toute façon on va le review ». Fait : un seul ponton pour la taverne et le cachot, remonté ; le trésor décalé vers l'ouest. Le trésor sera revu.
+  - La taverne : « moche » sur le gouvernail et les deux bouts de la coque ; « les pilotis / tonneaux sont moches, ils font trop peint en 2D ». Fait : plus de gouvernail, deux pièces de chêne cerclées aux bouts, le ponton validé à la place des tonneaux.
+
 ## Chantier : la ville des montagnes (1/1/2027)
 - **R (utilisateur)** : « je veux un graphiste pour terminer le chantier de la Montagne » : c'est le « go » pour le cachot, qui attendait.
 - **Le cachot, trois directions esquissées, à choisir** (`scripts/dessin/cachot_montagnes.py`, `art/kit/esquisse-cachot-montagnes-{a,b,c}.png`) : **a** la paroi, des rangs de huit cellules taillées dans la montagne et une tour au milieu (un rang par palier) ; **b** l'aiguille, un piton seul dans l'eau, un anneau de cellules par palier, une seule passerelle ; **c** les cages pendues sous un pont fortifié, un rang par palier. Aucune nouvelle mécanique. Claude conseille a. L'emplacement n'est pas décidé.

@@ -1,4 +1,4 @@
-"""Les outils des bateaux du port (R, 2/1/2027) : bordés, creux, voiles en loques, chaînes, gens, marches. Les bateaux eux-mêmes : port_taverne, port_herbo, port_cachot, port_palais, port_dortoir ; l'ensemble : port_plan.
+"""Les outils des bateaux du port (R, 2/1/2027) : bordés, creux, voiles en loques, chaînes, gens, marches. Les bateaux eux-mêmes : port_taverne, port_herbo, port_cachot, port_galion (le palais), port_dortoir ; l'ensemble : port_plan.
 Repère : x = 0 au milieu, y = 0 au bord du quai, z en haut. Plus bas encore : `flottants`."""
 import sys; sys.dont_write_bytecode = True
 import os, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -99,4 +99,4 @@ def frise(s, x0, x1, z, h=14): b = s.rect(x0, x1, z, z+h); G.ecaille(s, b, VI, 1
 def proue(im, ox, oy, x, z): f = G.figure_de_proue(); im.alpha_composite(f, (round(ox+x)-46, round(oy-z)))
 def montre(nom, png):
     r = TOUT[nom](); im = r[0]; b = im.getbbox(); im = im.crop((max(0, b[0]-16), max(0, b[1]-16), b[2]+16, b[3]+16)); import sols; T = Image.fromarray(np.array(sols.matiere('eau'))[..., :3].astype(np.uint8)).convert('RGBA'); f = Image.new('RGBA', im.size); [f.paste(T, (x, y)) for x in range(0, im.width, T.width) for y in range(0, im.height, T.height)]; f.alpha_composite(im); f.save(png)
-TOUT = {}      # rempli par port_taverne, port_herbo, port_cachot, port_palais, port_dortoir
+TOUT = {}      # rempli par port_taverne, port_herbo, port_cachot, port_galion, port_dortoir

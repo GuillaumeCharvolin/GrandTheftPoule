@@ -573,3 +573,33 @@ Même page, même règle. Pour les intérieurs, la réponse vaut pour les autres
 | 62 | places | `batiments/parcelles.png` | 1472, 4064, 2384, 4574 |
 | 63 | places | `batiments/chantier.gif` | 24, 4602, 274, 4846 |
 | 64 | places | `poule-d-or/sac.png` | 476, 4602, 1066, 4897 |
+
+## Troisième revue (2/1/2027, en attente de ses réponses)
+
+Même page, même règle. Pas montrées : les images des chantiers ouverts, deux films trop lourds (`jeu.gif`, `bande-annonce.gif`), l'oiseau de feu (il a choisi la paonne).
+
+| n° | planche | image | cadre |
+|---|---|---|---|
+| 65 | animations | `gestes/combat.gif` | 22, 22, 352, 162 |
+| 66 | animations | `gestes/echanges.gif` | 374, 22, 704, 142 |
+| 67 | animations | `gestes/voleur.gif` | 726, 22, 1086, 150 |
+| 68 | animations | `gestes/entrer.gif` | 22, 188, 706, 434 |
+| 69 | animations | `gestes/barque.gif` | 728, 188, 978, 336 |
+| 70 | animations | `gestes/monter.gif` | 1000, 188, 1300, 460 |
+| 71 | animations | `gestes/embuscade.gif` | 22, 486, 470, 700 |
+| 72 | animations | `gestes/veillee.gif` | 492, 486, 764, 690 |
+| 73 | animations | `gestes/mariage.gif` | 786, 486, 1058, 746 |
+| 74 | animations | `gestes/adoubement.gif` | 1080, 486, 1304, 768 |
+| 75 | animations | `gestes/poule-rendue.gif` | 1358, 486, 1582, 768 |
+| 76 | animations | `gestes/raid.gif` | 22, 794, 502, 1070 |
+| 77 | animations | `ecrans/titre.gif` | 524, 794, 1164, 1190 |
+| 78 | animations | `poule-d-or/promenade.gif` | 1186, 794, 1436, 950 |
+| 79 | restes | `batiments/facades-montagnes.png` | 26, 26, 1126, 874 |
+| 80 | restes | `batiments/facades-navires.png` | 1152, 26, 2252, 1414 |
+| 81 | restes | `batiments/facades-port.png` | 26, 1444, 1126, 1730 |
+| 82 | restes | `batiments/repaire-lac.png` | 1152, 1444, 1622, 1730 |
+| 83 | restes | `batiments/repaire-massif.png` | 1826, 1444, 2226, 1754 |
+| 84 | restes | `batiments/meubles.png` | 26, 1784, 530, 2474 |
+| 85 | restes | `nature/rochers.png` | 556, 1784, 1232, 2406 |
+| 86 | restes | `nature/sols.png` | 1258, 1784, 2538, 2542 |
+| 87 | restes | `kit/esquisse-tresor-grotte.png` | 26, 2572, 1216, 4436 |

@@ -83,7 +83,7 @@ const minuteries={};
 function change(k,vite){de(k).t=Date.now();if(k!=='fin'&&E.fin?.fini){E.fin.fini=false;E.fin.t=Date.now();$('merci').hidden=true;envoie('fin')}local();dire(compte());clearTimeout(minuteries[k]);attente.add(k);minuteries[k]=setTimeout(()=>envoie(k),vite?0:600);onglets()}
 const juges=()=>V.filter(v=>E[v.k]?.etat).length,compte=()=>juges()+' dessin'+(juges()>1?'s':'')+' sur '+V.length;
 // ─── les onglets
-V.forEach((v,j)=>{const b=el('button');const m=el('img');m.src=v.k+'.png';m.alt='';b.append(m,el('span','',v.n));b.onclick=()=>va(j);$('nav').append(b)});
+V.forEach((v,j)=>{const b=el('button');const m=el('img');m.src=v.k+(v.e||'.png');m.alt='';b.append(m,el('span','',v.n));b.onclick=()=>va(j);$('nav').append(b)});
 {const b=el('button');b.append(el('span','','Terminer'));b.onclick=()=>va(V.length);$('nav').append(b)}
 function onglets(){[...$('nav').children].forEach((b,j)=>{b.setAttribute('aria-current',j===i);b.className=V[j]?(E[V[j].k]?.etat||(E[V[j].k]?.points.length||E[V[j].k]?.note.trim()?'non':'')):''})}
 // ─── l'image
@@ -109,7 +109,7 @@ $('oui').setAttribute('aria-pressed',d.etat==='ok');$('non').setAttribute('aria-
 // ─── aller d'un dessin à l'autre
 function va(j,garde){i=Math.max(0,Math.min(V.length,j));vif=-1;const f=i===V.length;$('page').hidden=f;$('fin').hidden=!f;onglets();const o=$('nav').children[i],n=$('nav');n.scrollLeft=o.offsetLeft-n.clientWidth/2+o.offsetWidth/2;
 if(f){bilan();return}const v=V[i],d=de(v.k);$('titre').textContent=v.n;$('guide').textContent=v.g;$('sais').textContent=v.s||'';$('sais').hidden=!v.s;$('libre').value=d.note;$('avant').disabled=!i;im.alt=v.n;
-if(im.getAttribute('src')!==v.k+'.png')im.src=v.k+'.png';else{taille();points()}if(!garde)scrollTo(0,0)}
+const q=v.k+(v.e||'.png');if(im.getAttribute('src')!==q)im.src=q;else{taille();points()}if(!garde)scrollTo(0,0)}
 $('oui').onclick=()=>{de(V[i].k).etat='ok';change(V[i].k,1);const s=[...V.keys()].map(k=>(i+1+k)%V.length).find(k=>!E[V[k].k]?.etat);va(s??V.length)};
 $('non').onclick=()=>{de(V[i].k).etat='non';change(V[i].k,1);points();$('libre').focus()};
 $('libre').oninput=()=>{de(V[i].k).note=$('libre').value;change(V[i].k)};

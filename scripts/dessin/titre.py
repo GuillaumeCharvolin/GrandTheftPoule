@@ -1,3 +1,4 @@
+# REFUSÉ PAR GUILLAUME, NE PAS REPRENDRE : l'animation de l'écran de titre (2/1/2027 ; `reserve.md`). Gardé seulement parce que d'autres programmes ou le plan s'en servent encore, ou pour mémoire.
 """L'écran-titre : le palais flottant, la nuit, et ce que dit le nom du jeu : quelqu'un file sur le quai avec la poule aux œufs d'or, la garde à ses trousses. Les grandes lettres sont celles de `lettres.py`, agrandies sans flou (les escaliers deviennent des biais), en trois tons, avec leur épaisseur.
 python3 titre.py <dossier de l'île> -> ecran-titre.png et titre.gif ; python3 titre.py <dossier> vue <png> <t,t,…>"""
 import sys; sys.dont_write_bytecode = True

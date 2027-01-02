@@ -1,3 +1,4 @@
+# REFUSÉ PAR GUILLAUME, NE PAS REPRENDRE : ses scènes (entrer, monter) (2/1/2027 ; `reserve.md`). Gardé seulement parce que d'autres programmes ou le plan s'en servent encore, ou pour mémoire.
 """Entrer et monter : la porte s'ouvre quand on s'en approche, on passe, elle se referme ; une porte de côté : on monte sur le porche et on disparaît derrière le mur ; un navire : la passerelle, le pont, la porte de la cabine ; une échelle : on grimpe, on regarde au loin.
 Une seule règle pour toutes les portes : les pixels de la porte dessinée sur la façade se resserrent contre leur gond (`ouvre`), et le noir de la maison paraît derrière ; aucune porte n'est redessinée.
 python3 passages.py -> entrer.gif, monter.gif ; python3 passages.py vue <png> <scène> <t,t,…>"""

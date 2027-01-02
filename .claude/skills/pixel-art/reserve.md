@@ -228,6 +228,20 @@
 | 84 | le lampadaire | validé | `dehors.reverbere(1, 'plaines')` |
 | 85 | le lampadaire, dans l'autre sens | vu, pas validé | `dehors.reverbere(1, 'plaines', 0, -1)` |
 
+## Débris et éboulis (`debris.py` : `eboulis(sorte, taille, graine, royaume, sens)` ; un seul morceau : `bloc_`) : « excellent » ; les matières du mur et du toit d'où ils tombent
+`art/reserve/debris.png`
+
+| n° | la pièce | état | l'appel |
+|---|---|---|---|
+| 1 | l'éboulis de pierre, grand | validé | `debris.eboulis('pierre', 'grand', 4, 'plaines')` |
+| 2 | l'éboulis de pierre, petit | validé | `debris.eboulis('pierre', 'petit', 7, 'plaines')` |
+| 3 | l'éboulis d'une maison des plaines | validé | `debris.eboulis('maison', 'grand', 3, 'plaines')` |
+| 4 | l'éboulis d'une maison du port | validé | `debris.eboulis('maison', 'petit', 9, 'port')` |
+| 5 | l'éboulis d'une maison des montagnes | validé | `debris.eboulis('maison', 'grand', 7, 'montagnes')` |
+| 6 | l'éboulis de tuiles | neuf, pas encore validé | `debris.eboulis('toit', 'petit', 5)` |
+| 7 | l'éboulis de bois | neuf, pas encore validé | `debris.eboulis('bois', 'petit', 6)` |
+| 8 | l'éboulis de briques | neuf, pas encore validé | `debris.eboulis('brique', 'petit', 8)` |
+
 ## La place forte des plaines (`chateau.py`, `cour_du_roi.py` ; ses sols : `cour_du_roi.sol_…`)
 `art/reserve/place-forte.png`
 

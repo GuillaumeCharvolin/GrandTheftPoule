@@ -23,7 +23,7 @@ Les idées de l'utilisateur (et quelques pistes de Claude) **pas encore décidé
 ## Écarté de la V1 (le brainstorm de la taverne), pour plus tard
 Le nombre de places d'un lieu de travail selon son palier et le patron qui embauche si une journée rapporte plus qu'elle ne coûte ; cinq modèles de journée (récolter, porter, bâtir, escorter, servir) ; la part du tavernier ; les paliers de la taverne (lits, chambres, salle des fêtes) ; le premier lit à crédit ; le journalier souvent repris qui devient ouvrier.
 
-## Trois niveaux pour les camps de bandits (demandé par R le 2/1/2027, à valider)
+## Trois niveaux pour les camps de bandits (décidé le 2/1/2027, à coder après les dessins)
 **R** : « 3 tiers de camp de bandits, pas de chacun de leurs bâtiments, mais au moins avoir un niveau global qui limite le nombre de bandits et qui donne un gros intérêt aux raids, car ça permet de casser leur tier, à voir ».
 
 **Ce qui existe** : dix couchages par camp (`bandes.couchages`) ; un raid prend le chef et pille le coffre ; « casser un lieu » retire déjà un palier, chez les royaumes ; les chantiers ; un roi raide un camp après quatre embuscades contre ses gens.
@@ -34,5 +34,5 @@ Le nombre de places d'un lieu de travail selon son palier et le patron qui embau
 - **Monter** : le chef garde une part du butin avant le partage (nouvelle mécanique) ; quand il y en a assez, un chantier (celui des royaumes) agrandit le camp.
 - **Descendre** : un raid réussi prend le chef, pille le coffre et casse un niveau. Ceux qui n'ont plus de lit partent et redeviennent journaliers (le retour qui existe déjà). Jamais sous le niveau 1 : un camp ne disparaît pas.
 - **Les raids** : plus le camp est grand, moins il faut d'embuscades pour que le roi se fâche (par exemple 4, 3, 2).
-- **Dessin** : le camp dessiné est le niveau 3 ; les niveaux 2 et 1 en enlèvent des cabanes et des ponts.
+- **Dessin** : **R (2/1)** : « oui je valide pour les camps, par contre pas sûr que le stade actuel soit le stade 3, c'est à voir pour chacun, faut que je regarde le nombre de places et en rajouter ou en enlever, mais les nombres me vont dans l'idée ». Chaque niveau ajoute des morceaux au même camp.
 **Risques** : raids trop rares, et tous les camps finissent au niveau 3 ; raids trop fréquents, et les affamés n'ont plus de bande où aller. À mesurer sur 100 jours et plus.

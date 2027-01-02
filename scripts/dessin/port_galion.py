@@ -7,11 +7,10 @@ from PIL import Image, ImageDraw
 import port_pieces as PP, galion as G, rempart as RP, copies_mur as CM, fort as FO
 from navires_port import P_, gens, montre, TOUT, lustre
 from flottants import *
+from port_cachot import FE
 from facades import taille, pave, groupe, porte as porte_f
 T, Q = PP.T, PP.Q; CH = T.CH; D3 = PP.charge('dortoir3', 'plaines'); DO = D3.DO
 HB = np.array([(46, 24, 14), (78, 44, 22), (108, 64, 32), (138, 86, 44), (168, 112, 62), (196, 140, 84)])
-Xg = np.arange(W)-OX; PT = 136      # la hauteur du pont au milieu
-def haut(x): x = np.asarray(x, float); return PT+78*np.clip((-330-x)/260, 0, 1.2)**1.6+52*np.clip((x-380)/300, 0, 1.2)**1.5
 def quille(x): x = np.asarray(x, float); return 222*np.clip((-430-x)/168, 0, 1.3)**2.2+150*np.clip((x-600)/104, 0, 1.3)**2.6
 def sec(L):
     """sans les descentes de gouttière : elles pendaient dans le vide, sur le pont"""
@@ -48,7 +47,6 @@ def ailes(w, n, D=60, hb=54, he=38, pierre=True):
     L += sec(T.toit(-w-2, w+2, D+10, hb+n*he, 'roi_p', 8, p=1., stade=3)); zt = hb+n*he
     for x in (-w*.5, w*.5): L += lucarne(x, zt+10, 6)
     return L
-def colle_(im, q, x, z, a=.5): q = q if isinstance(q, Image.Image) else Image.fromarray(np.asarray(q).astype(np.uint8)); im.alpha_composite(q.convert('RGBA'), (round(OX+x-q.width*a), round(OY-z-q.height)))
 def sabord():
     """une fenêtre des cales : le vitrail allumé des chambres, un cadre de chêne, un appui doré"""
     q = np.asarray(T.MR.fenetre_bois(17, 19)); h, w = q.shape[:2]; a = np.zeros((h+10, w+8, 4), np.uint8); a[:-3, 1:-1] = (0, 0, 0, 255); a[1:-4, 2:-2, :3] = HB[3]; a[1, 2:-2, :3] = HB[5]; a[1:-4, -3, :3] = HB[4]; a[1:-4, 2, :3] = HB[2]; a[4:4+h, 4:4+w] = np.where(q[..., 3:] > 0, q, a[4:4+h, 4:4+w])

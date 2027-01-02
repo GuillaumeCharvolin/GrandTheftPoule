@@ -126,17 +126,14 @@ def troue_(im, ox, oy, L):
                 pt_(im, ox+x+i, oy-z+j, N if bord or (i == 5 and j < 5 and hache(x, z) < .5) else VIEUX_BOIS[3 if j % 6 == 1 else 2] if j % 6 in (1, 2) else VIEUX_BOIS[2] if i % 11 == 6 else CREUX['bois'][0 if j % 6 == 3 or i == 1 else 1])
 somb_ = lambda T, k: [tuple(int(v*k) for v in c[:3]) for c in T]
 CREUX = dict(pierre=somb_(PIERRE, .55), bois=somb_(VIEUX_BOIS, .72), brique=somb_(gam_('3a1a14 5e2a1e 7c3a28 964c34 b06044'), .6), sol=somb_(CHENE, .62))
-def creuse_(a, x0, x1, y0, y1, mat='pierre', sol=0, ep=3, g=1, ou=None):
-    """le dedans d'un creux (faute 8 du skill) : la paroi du fond, ses pierres ou ses planches en sombre, l'ombre du linteau en haut, l'épaisseur du mur à gauche, là où le jour tombe ; sol : la hauteur du plancher qui entre, plus clair près du seuil ; ou : seulement ces pixels"""
-    T = CREUX[mat]; P = CREUX['pierre' if mat == 'pierre' else 'bois']; S = CREUX['sol']; w, h = x1-x0, y1-y0; f = h-sol
+def creuse_(a, x0, x1, y0, y1, mat='pierre', sol=0, g=1, ou=None):
+    """le dedans d'un creux (faute 8 du skill) : la paroi du fond, ses pierres ou ses planches en sombre, l'ombre du linteau en haut ; pas de bande sur le côté pour l'épaisseur du mur (R, 2/1/2027 : « ce truc à gauche, je suis pas sûr de comprendre ce que c'est ») ; sol : la hauteur du plancher qui entre, plus clair près du seuil ; ou : seulement ces pixels"""
+    T = CREUX[mat]; S = CREUX['sol']; w, h = x1-x0, y1-y0; f = h-sol
     for j in range(h):
         for i in range(w):
             if ou is not None and not ou[y0+j, x0+i]: continue
-            e = ep      # le côté descend droit jusqu'au seuil : rien ne fuit (faute de vue, R, 2/1/2027 : « un problème sur les portes »)
-            if j >= f and i > e:      # le plancher : à plat, des lames à peine séparées, pas des marches ; l'ombre vient du fond
+            if j >= f:      # le plancher : à plat, des lames à peine séparées, pas des marches ; l'ombre vient du fond
                 k = j-f; l = k//4; c = tuple(int(v*.6) for v in T[0]) if k == 0 else S[1] if k % 4 == 3 or (i+l*9) % 15 == 0 and k > 3 else tuple((np.array(S[1])+S[2])//2) if k < 7 else S[2]
-            elif i < e: c = P[3 if j > 4 else 2] if (j+g) % 7 else P[1]      # l'épaisseur du mur
-            elif i == e: c = T[0]
             else:
                 R = 4 if mat == 'brique' else 6; L = 7 if mat == 'brique' else 10 if mat == 'pierre' else 23; k = j//R; u = i+(k % 2)*L//2+k*3*(mat == 'bois'); n = 0 if j % R == R-1 or u % L == 0 else 1+(hache(k, u//L, g) > .4)+(hache(k, u//L, g) > .78)+(j % R == 0 and hache(k, u//L, g+1) > .4); n -= j < 3; n -= 3 <= j < 7 and n > 2; c = T[max(0, min(n, 3))]; c = tuple(int(v*.78) for v in c) if sol and mat == 'bois' else c      # le fond de planches plus sombre que le plancher
             a[y0+j, x0+i, :3] = c
@@ -144,7 +141,7 @@ NOIRS = {tuple(c[:3]) for c in NOIR}
 def sombre_(a): return (a[..., 3] == 255) & np.isin(a[..., 0]*65536+a[..., 1]*256+a[..., 2], [x*65536+y*256+z for x, y, z in NOIRS])
 def bouche_(im):
     """la bouche d'une cheminée : les briques du conduit, qui descendent dans le noir"""
-    a = np.array(im).astype(int); m = sombre_(a); y = np.nonzero((a[..., 3] == 255).any(1))[0][0]; m[y+12:] = False; Y, X = np.nonzero(m); Y.size and creuse_(a, X.min(), X.max()+1, Y.min(), Y.max()+1, 'brique', ou=m, ep=2); return Image.fromarray(a.astype(np.uint8))
+    a = np.array(im).astype(int); m = sombre_(a); y = np.nonzero((a[..., 3] == 255).any(1))[0][0]; m[y+12:] = False; Y, X = np.nonzero(m); Y.size and creuse_(a, X.min(), X.max()+1, Y.min(), Y.max()+1, 'brique', ou=m); return Image.fromarray(a.astype(np.uint8))
 def poutre_(im, ox, oy, x0, x1, y, casse=1, m=None):
     """une poutre du toit, couchée par terre : le bois des maisons (`volumes`, son fil, ses deux faces), un bout arraché en échardes"""
     i = rends([pave(x0, x1, y-5, y, 0, 6, m or CHENE, 'bois', lame=6, g=groupe(), dt=0)], W=im.width, H=im.height, bas=im.height-oy)[0]; a = np.array(i); Y = np.arange(a.shape[0]); q = np.array((0, 5, 2, 7, 3, 1, 6, 2, 4, 0, 5))[(Y+x0) % 11]; X = np.arange(a.shape[1])[None]-ox
@@ -170,9 +167,9 @@ def maison_ruinee(pays, w=52, D=50, h=42, stade=2, prof=None, fond=None, garde=(
     F = coupe_(rends(plein, **kw)[0], ox, oy, prof, garde, tons, h, g, w+2, rang, lim=w); troue_(F, ox, oy, trous); a = np.array(F); x, l, e = baie; c = np.s_[oy-e+1:oy-1, round(ox+x-l/2)+1:round(ox+x+l/2)-1]; a[c if e else np.s_[:0]] = 0
     mat = 'pierre' if stade > 1 else 'bois'; no = sombre_(a.astype(int))
     for n_, (x_, z_, l_, h_) in enumerate([*creux, *((q, 17, 7, 15) for q in noir)]):
-        q = np.zeros_like(no); q[oy-z_-h_-4:oy-z_+1, round(ox+x_-l_)-1:round(ox+x_+l_)+1] = True; Y_, X_ = np.nonzero(q & no); Y_.size and creuse_(a, X_.min(), X_.max()+1, Y_.min(), Y_.max()+1, mat, ou=no, g=n_+g, ep=1 if l_ < 3 else 3)
+        q = np.zeros_like(no); q[oy-z_-h_-4:oy-z_+1, round(ox+x_-l_)-1:round(ox+x_+l_)+1] = True; Y_, X_ = np.nonzero(q & no); Y_.size and creuse_(a, X_.min(), X_.max()+1, Y_.min(), Y_.max()+1, mat, ou=no, g=n_+g)
     if not e: im.alpha_composite(Image.fromarray(a)); return ferme_(simple_(im)), ox, oy      # pas d'entrée
-    z = np.array(im); creuse_(z, c[1].start, c[1].stop, c[0].start, c[0].stop, mat, 12, 3, g); z[c][..., 3] = 255
+    z = np.array(im); creuse_(z, c[1].start, c[1].stop, c[0].start, c[0].stop, mat, 12, g); z[c][..., 3] = 255
     im = Image.fromarray(z); im.alpha_composite(Image.fromarray(a)); z = np.array(im); u0, u1 = c[1].start-1, c[1].stop; z[c[0], u0] = z[c[0], u1] = N; z[c[0].start-1, u0:u1+1] = N; z[c[0].stop, u0:u1+1] = N
     
     for s in (-1, 1):      # au coin de devant non plus : le dessus du côté rejoint celui de la façade par un joint
@@ -309,7 +306,7 @@ def chapelle():
         for y in range(-15, 16):
             for x in range(-15, 16):
                 d = math.hypot(x, y)
-                if d < 14.6: pt_(im, ox+x, oy-98+y, N if d > 13.6 else PIERRE[3 if x+y < 4 else 2] if d > 10.6 else N if d > 9.6 else PIERRE[2] if min(abs(x), abs(y)) < 1 or d < 2.4 else CREUX['pierre'][3] if math.hypot(x-2, y+1) > 9.4 else CREUX['bois'][0 if y < -6 or (x+20) % 5 == 0 else 1+(hache((x+20)//5, 2) > .5)+(y > 3)])
+                if d < 14.6: pt_(im, ox+x, oy-98+y, N if d > 13.6 else PIERRE[3 if x+y < 4 else 2] if d > 10.6 else N if d > 9.6 else PIERRE[2] if min(abs(x), abs(y)) < 1 or d < 2.4 else CREUX['bois'][0 if y < -6 or (x+20) % 5 == 0 else 1+(hache((x+20)//5, 2) > .5)+(y > 3)])
     return maison_ruinee('hors', w, D, h, prof=profil((-110, 400), (20, 400), (21, 206), (27, 190), (29, 140), (34, 120), (36, 74), (46, 50), (w, 44)), fond=profil((-w, 74), (10, 74), (30, 60), (w, 74)), plein=L, baie=(0, 26, 40), creux=((-36, 20, 6, 24), (36, 20, 6, 24)), debris=[sol_('hors', (43, -74, 't', 8, -.3), (44, -93, 'p', 8, .1))], devant=[rosace, lambda im, ox, oy: im.alpha_composite(clocher, (ox-76-80, oy+8-256)), he(-102, w, 3), ta(44, 14, 'hors', 'grand', 4, 1), ta(-60, 20, None, 'petit', 3, -1)], g=9, H=340, W=300)
 RUINES = dict(chapelle=chapelle, ours=ours, renard=renard, vison=vison, forge=forge, remise=remise, tour=tour_cassee, h1=h1, h2=h2, h3=h3)
 def puits():

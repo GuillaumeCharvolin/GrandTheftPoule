@@ -327,3 +327,4 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Un nœud de corde : des tours nets**, une ligne sombre entre deux tours ; pas de hachures en biais sur un petit carré (R, 2/1/2027).
 
 - **Une coque en pans coupés** (le lac, 2/1/2027, deux fois « moche ») : arrondir le contour (une vingtaine de côtés), des joints continus qui suivent la courbe, aucune veine là où elle tourne. Une ligature en croix se pose en diagonale sur les deux bois et s'arrête à leur bord.
+- **Ce que peint ou bâtit une bande n'est jamais lisse** (l'emblème du lac, 2/1/2027) : épaisseur qui varie, aucune arête pareille, un peu de peinture qui coule. **Un bois appuyé** se lit penché grâce à son ombre, qui part du pied du mur et rejoint le pied du bois. Pas une corde à chaque croisement : deux suffisent.

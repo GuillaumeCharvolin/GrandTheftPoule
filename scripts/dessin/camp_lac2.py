@@ -12,15 +12,17 @@ VERT_N = A.gam('0a2a2c 124446 1e6466 2f8684 58b0a6'); BRUN = A.gam('2a1810 4c2e1
 def arete(L=84):
     """l'arête de poisson de la bande, la même que sur les trésors (`marques.MARQUES['lac']`) : une échine épaisse, trois côtes, une grosse tête, la queue fourchue ; dessinée quatre fois trop grande puis réduite, pour des bords nets"""
     from PIL import ImageDraw
-    Z = 8; k = L/17*Z; W_, H_ = round(17*k), round(9.6*k); im = Image.new('L', (W_, H_), 0); d = ImageDraw.Draw(im); cy = H_/2; P = lambda x, y: (x*k, cy+y*k)
-    def trait_(pts, e0, e1):      # un coup de pinceau : épais au départ, plus mince au bout, jamais pointu
-        n = 40; q = [np.array(P(*p)) for p in pts]
-        for i in range(n+1): t = i/n; c = q[0]*(1-t)**2+2*q[1]*t*(1-t)+q[2]*t*t; e = (e0+(e1-e0)*t)*k/2; d.ellipse((c[0]-e, c[1]-e, c[0]+e, c[1]+e), fill=255)
-    trait_([(3, 0), (7, 0), (12.5, 0)], 1.05, 1.15)
-    for s in (-1, 1):
-        trait_([(3.3, 0), (2.2, s*1.3), (.8, s*3.6)], 1.3, .9)
-        for x, h in ((5.5, 3.1), (8, 3.7), (10.5, 3.3)): trait_([(x+.3, 0), (x+.2, s*h*.6), (x-.9, s*h)], 1.1, .8)
-    d.ellipse([*P(11.6, -2.7), *P(16.6, 2.7)], fill=255); d.polygon([P(14.2, .5), P(17.4, -.2), P(17.4, 1.7)], fill=0); d.ellipse([*P(13.5, -1.5), *P(14.8, -.2)], fill=0)
+    Z = 8; k = L/17*Z; W_, H_ = round(17*k), round(10.4*k); im = Image.new('L', (W_, H_), 0); d = ImageDraw.Draw(im); cy = H_/2; P = lambda x, y: (x*k, cy+y*k)
+    r = random.Random(11)
+    def trait_(pts, e0, e1, tr=.14):      # un coup de brosse : la main tremble, l'épaisseur aussi, le bout s'effiloche
+        n = 60; q = [np.array(P(*p)) for p in pts]; f, g = r.uniform(0, 6), r.uniform(.14, .24)
+        for i in range(n+1): t = i/n; c = q[0]*(1-t)**2+2*q[1]*t*(1-t)+q[2]*t*t; e = (e0+(e1-e0)*t+tr*np.sin(i*g+f)+tr*.7*np.sin(i*.55+f*2))*k/2; c = c+k*.1*np.array((np.sin(i*.21+f), np.cos(i*.17+f))); d.ellipse((c[0]-e, c[1]-e*.9, c[0]+e, c[1]+e), fill=255)
+    trait_([(2.6, .3), (7, -.5), (12.5, .1)], .95, 1.2)
+    for p in ([(3.1, .1), (2.4, -1.5), (.5, -3.3)], [(3.3, .2), (2.5, 1.2), (1.4, 3.9)]): trait_(p, 1.25, .75)      # la queue, de travers
+    for p, e in (([(5.9, 0), (6, -1.6), (4.5, -3.4)], 1.1), ([(5.6, .1), (5.7, 1.7), (4.9, 2.6)], 1.), ([(8.4, -.2), (8.7, -2.2), (7.3, -3.9)], 1.15), ([(8.2, 0), (8, 2.2), (6.9, 3.7)], 1.05), ([(10.6, 0), (11, -1.6), (9.9, -2.9)], 1.), ([(10.9, .2), (10.7, 2), (9.3, 3.9)], 1.1)): trait_(p, e, e*.66)      # six arêtes, aucune pareille, une cassée court
+    d.polygon([P(x, y) for x, y in ((11.9, -.9), (12.5, -2.3), (13.9, -2.9), (15.2, -2.5), (16.3, -1.4), (16.9, -.1), (14.9, .4), (16.5, 1.3), (15.7, 2.3), (14.2, 2.7), (12.7, 2.2), (11.8, 1))], fill=255)
+    for u, v in ((-.75, -.75), (.75, .7), (-.7, .75), (.7, -.75)): d.line([P(13.9, -1), P(13.9+u, -1+v)], fill=0, width=round(k*.5))      # l'œil : une croix
+    for x, y, l in ((7.1, 3.4, 1.3), (13.6, 2.4, 1.5), (1.5, 3.7, .9)): d.line([P(x, y), P(x, y+l)], fill=255, width=round(k*.3))      # la peinture a coulé
     return np.array(im.resize((W_//Z, H_//Z), Image.BOX)) > 127
 def grande_voile(w=112, h=88):
     """la grande voile : écrue, cousue en trois lés, une pièce de cuir, l'arête peinte"""
@@ -28,7 +30,7 @@ def grande_voile(w=112, h=88):
     c = np.where(np.abs(((u+1)*3) % 1-.5) < .18, 3, 2)+(u > .1)*(np.abs(((u+1)*3) % 1-.62) < .1); c = np.where((y < 4) | (y > h-9), 1, c); mets(a, m, ECRU, np.clip(c, 0, 4))
     for v in (1, 2): mets(a, m & (np.abs(y-h*v/3) < .6), ECRU, 1, False)
     q = (np.abs(x+w*.36) <= 7) & (np.abs(y-h*.76) <= 6); mets(a, q, CUIR_, 2, False); mets(a, autour(q) & ~q & ((X+Y) % 3 > 0), ECRU, 4, False)
-    z = arete(round(w*.76)); hh, ww = z.shape; X0, Y0 = 8+w//2-ww//2, 6+round(h*.43)-hh//2; M_ = np.zeros(X.shape, bool); M_[Y0:Y0+hh, X0:X0+ww] = z; mets(a, M_ & m, VERT_N, np.where(c > 2, 2, 1), False); return U8(a)
+    z = arete(round(w*.76)); hh, ww = z.shape; X0, Y0 = 8+w//2-ww//2, 6+round(h*.43)-hh//2; M_ = np.zeros(X.shape, bool); M_[Y0:Y0+hh, X0:X0+ww] = z; fil = (np.floor(Y*.9+np.sin(X*.13)*1.5).astype(int)*7+X//5*3) % 19 == 0; mets(a, M_ & m & ~(fil & (c >= 3)), VERT_N, np.where(c > 2, 2, 1)+((Y*5+X//4*3) % 9 == 0), False); return U8(a)      # la brosse accroche la trame de la toile
 def rond_(L, l, pointe=.9, poupe=.34):
     """le contour de la coque sans pan coupé : la poupe en arc, les joues de la proue qui se referment doucement jusqu'à l'étrave"""
     a, b, c = -L/2, L/2, l/2; q, p = l*.5, l*1.15; t = np.linspace(0, np.pi/2, 9); D = [(a+q-q*np.cos(u)**.9, -c+c*np.sin(u)**.9) for u in t[1:]]; D[-1] = (a+q, 0.)
@@ -55,12 +57,15 @@ def borde(a, ox, oy, P, H, tops, gap):
     return bas
 def poupe_(i, ox, oy, a, l, H, bas):
     """à l'arrière, dans l'eau : le gouvernail, ses planches et ses trois ferrures ; l'écume au pied de la coque"""
-    im = Image.new('RGBA', i.size); b = np.array(im).astype(int); Y, X = grille(b); x = X-ox-a; z = oy-l//2+8-Y; L = 15-6*np.clip(z/46, 0, 1)**.8
-    m = (x >= -L) & (x <= 12) & (z >= 0) & (z <= 54); mets(b, m, BOIS_N, np.where((x+15) % 6 == 0, 0, np.where((x+15) % 6 == 1, 4, 3))-((z*3+x*7) % 29 == 0)-(z < 8))
-    for v in (12, 28, 44): mets(b, m & (np.abs(z-v) <= 1.6), BRUN, np.where(z > v, 3, 2)); mets(b, m & (np.abs(z-v) < 1) & (np.abs(x+5) < 1), BRUN, 4, False)
+    im = Image.new('RGBA', i.size); b = np.array(im).astype(int); Y, X = grille(b); x = X-ox-a; z = oy-l//2+12-Y; FERM = A.gam('14161c 2a2e38 444a58 666e7e 969eac')
+    L = np.interp(z, (0, 6, 16, 30, 44, 60), (17, 21, 22, 18, 12, 10)); m = (x >= -L) & (x <= 14) & (z >= 0) & (z <= 58)      # le safran : large et rond en bas, mince en haut
+    u = x+L; k = np.floor((x+40)/7).astype(int); c = np.where((x+40) % 7 < 1, 0, 2+(k % 3 == 1)-((z*2+k*23) % 31 < 2)); c = np.where(u < 3, 4-(z < 14), c); c = np.where(z < 9+np.sin(x*.6)*1.5, np.maximum(0, c-1), c); mets(b, m, BOIS_N, c)
+    for v in (14, 30, 46):      # trois pentures de fer, leurs clous
+        w = np.interp(v, (0, 16, 44, 60), (17, 22, 12, 10))-3; q = (np.abs(z-v) <= 1.6) & (x >= -w) & (x <= 14); mets(b, q, FERM, np.where(z > v, 3, 2)); [mets(b, (np.abs(z-v) < 1) & (x == n_), FERM, 4, False) for n_ in range(-round(w)+2, 0, 5)]
+    t_ = (np.abs(z-62-(x+10)*.12) <= 2) & (x >= -13) & (x <= 16); mets(b, t_, BRUN, np.where(z-62-(x+10)*.12 > .6, 4, 3))      # la tête du gouvernail et sa barre, qui rentre sur le pont
     im = U8(b); im.alpha_composite(i); b = np.array(im).astype(int); E = FL.EAU
-    for x_ in range(int(a)-15, int(a)+36):      # l'écume, seulement là où la coque trempe ; l'ombre de la coque n'a rien à faire sur l'eau
-        y_ = bas.get(x_, oy-l//2+8) if x_ > a else oy-l//2+8; c_ = b[:, ox+x_]; c_[(c_[:, 3] < 255) & (np.arange(len(c_)) > y_-30)] = 0; s_ = (x_*7+x_//5) % 13
+    for x_ in range(int(a)-22, int(a)+36):      # l'écume, seulement là où la coque trempe ; l'ombre de la coque n'a rien à faire sur l'eau
+        y_ = bas.get(x_, oy-l//2+12) if x_ > a else oy-l//2+12; c_ = b[:, ox+x_]; c_[(c_[:, 3] < 255) & (np.arange(len(c_)) > y_-30)] = 0; s_ = (x_*7+x_//5) % 13
         for j, c in ((1, 4 if s_ < 8 else 3), (2, 4 if s_ < 5 else 3), (4, 3 if s_ in (3, 4, 5, 6) else None), (6, 4 if s_ in (8, 9, 10) else None)):
             if c is not None and y_+j < len(c_) and c_[y_+j, 3] < 255: c_[y_+j] = (*E[c][:3], 255)
     im = U8(b); sx, sy = ox+int(a)-10, oy+8; perche(im, sx+1, sy+14, sx-1, sy-16, 3.2, NOIR_)      # l'amarre : du plat-bord à un pieu planté dans l'eau
@@ -94,8 +99,8 @@ def epave(L=430):
     p = coupe(VI.rends(FA.porte(0, h=25, w=18), 90, 90, bas=30)[0]); i.alpha_composite(p, (ox+xq-p.width//2, oy-p.height-1))
     # l'ensablement : le sable des trésors (`tresors.tas`), en longues congères contre la coque, ouvertes devant la porte et la planche
     a_ = np.array(i).astype(int); Y, X = grille(a_); u = X-ox; B = np.array([bas.get(x-ox, -999) for x in range(a_.shape[1])])[None].repeat(a_.shape[0], 0); m = np.zeros(X.shape, bool)
-    for x0, x1, h in ((a+38, xp-16, 13), (xp+15, xq-15, 8), (xq+15, L/2-34, 15)):      # une seule congère, creusée devant la planche et la porte ; son pied se perd dans la plage
-        d = np.minimum(u-x0, x1-u); dome = np.clip(d/26, 0, 1)**.6; s_ = (1.8*np.sin(u*.06+1)+1.2*np.sin(u*.15)+.8*np.sin(u*.33))*dome; pied = np.maximum(B, oy-14)+15+2*np.sin(u*.21)+1.5*np.sin(u*.5); m |= (d >= 0) & (Y >= B-h*dome-s_) & (Y <= pied-6*(1-dome))
+    for x0, x1, h in ((a+40, xp-22, 6), (xp+19, xq-22, 3), (xq+22, L/2-40, 6)):      # une seule congère, creusée devant la planche et la porte ; son pied se perd dans la plage
+        d = np.minimum(u-x0, x1-u); dome = np.clip(d/26, 0, 1)**.6; s_ = (1.4*np.sin(u*.06+1)+1.*np.sin(u*.15)+.6*np.sin(u*.33))*dome; pied = np.maximum(B, oy-14)+15+2*np.sin(u*.21)+1.5*np.sin(u*.5); m |= (d >= 0) & (Y >= B-h*dome-s_) & (Y <= pied-6*(1-dome))
     bord = m & ~np.roll(m, 1, 0); oh = (np.roll(bord, -1, 0) | np.roll(bord, -2, 0)) & ~m & (a_[..., 3] == 255); a_[oh, :3] = (a_[oh, :3]*.72).astype(int)
     loin = (np.abs(u-xq) > 16) & (u > a+34); a_[loin & (a_[..., 3] < 255) & (Y > B)] = 0      # sous la congère, plus d'ombre de coque
     TR.tas(a_, m, 'sable'); i = U8(affine(a_.clip(0, 255).astype(np.uint8))); i = poupe_(i, ox, oy, a, l, H, bas)
@@ -105,17 +110,18 @@ def etai(im, x0, y0, x1, y1, e=4.2):
     """une bûche calée contre la coque : un tronc écorcé à la hache au bout, l'écorce et ses tons des barricades validées, le pied dans un petit tas de sable"""
     import tresors as TR
     n = np.hypot(x1-x0, y1-y0); ux, uy = (x1-x0)/n, (y1-y0)/n; a = np.array(im).astype(int); Y, X = grille(a)
-    o = (((X-x0-6)/15)**2+((Y-y0-3)/5)**2 <= 1); a[o, :3] = (a[o, :3]*.72).astype(int)
+    s_ = np.sign(x1-x0); p_ = np.array((x0, y0+1.)); q_ = np.array((x1+s_*21, y1+11.)); w_ = q_-p_; n_ = np.hypot(*w_); t_ = ((X-p_[0])*w_[0]+(Y-p_[1])*w_[1])/n_; e_ = np.abs((X-p_[0])*w_[1]-(Y-p_[1])*w_[0])/n_; o = (e_ <= e*.95) & (t_ >= -2) & (t_ <= n_)      # l'ombre : elle part du pied de la coque et rejoint celui de la bûche
+    a[o & (a[..., 3] == 0)] = (0, 0, 0, 84); o &= a[..., 3] == 255; a[o, :3] = (a[o, :3]*.66).astype(int)
     z = (X-x0)*ux+(Y-y0)*uy; v = (X-x0)*-uy+(Y-y0)*ux; v = v if uy < 0 and -uy > 0 else -v; m = (np.abs(v) <= e+.3*np.sin(z*.3)) & (z >= -2) & (z <= n)
     k = np.where(v > e*.5, 4, np.where(v > -e*.1, 3, np.where(v > -e*.6, 2, 1)))-((np.floor(z/6)+np.floor(v/2)*3) % 5 == 0); mets(a, m, NOIR_, np.clip(k, 0, 4))
     t = m & (z > n-7+v*.5); mets(a, t, BOIS, np.where(v > 0, 4, 3)-(np.floor(z) % 4 == 0), False)
     for q in (.42,): s_ = m & (np.abs(z-n*q) <= 1.5) & (np.abs(v) <= 1.5); mets(a, s_, NOIR_, np.where(np.abs(v)+np.abs(z-n*q) < 1.3, 0, 1), False)      # un nœud
     s_ = (((X-x0)/10)**2+((Y-y0-2)/4.5)**2 <= 1+.15*np.sin(X*.9)) & (Y >= y0-3); TR.tas(a, s_, 'sable'); im.paste(U8(a))
 def lie(im, x, y, lx, ly, sens=1):
-    """deux bois attachés : la corde passe en diagonale par-dessus le croisement, en trois tours, et repasse une fois dans l'autre sens ; elle s'arrête au bord du bois et tourne derrière"""
+    """deux bois attachés : la corde passe en diagonale par-dessus le croisement, en deux tours ; elle s'arrête au bord du bois et tourne derrière"""
     a = np.array(im).astype(int); Y, X = grille(a); u, v = X-x, (Y-y)*sens; plein = a[..., 3] == 255
-    zone = (np.abs(u) <= lx) & (np.abs(v) <= ly) & plein
-    for s_, l in ((-1, 1.1), (1, 2.3)):
+    zone = (np.abs(u) <= lx) & (np.abs(v) <= ly) & autour(plein)
+    for s_, l in ((1, 3.1),):
         w = (v-s_*u*ly/lx)/np.hypot(1, ly/lx); m = zone & (np.abs(w) <= l)
         t = np.floor(w+l+.5).astype(int) % 3; c_ = zone & (np.abs(w) <= l+1.2); a[c_] = N; mets(a, m, CORDE, np.where((t == 2) & (s_ > 0), 1, np.where((X+t) % 4 == 0, 2, np.where(t == 0, 4, 3)))-(u < -lx*.6)*(t != 2), False)
     px, py = round(x+lx*.5), round(y+ly); a[py:py+6, px-1:px+3] = N; a[py:py+5, px:px+2] = (*CORDE[3][:3], 255); a[py+2:py+3, px:px+2] = (*CORDE[1][:3], 255); im.paste(U8(a))
@@ -129,10 +135,11 @@ def barricade(n=5, g=0):
         a = np.array(im).astype(int); Y, X = grille(a); z = p-Y; v = X-a_-(b-a_)*z/h; bout = 3*np.sin(X*1.9)+h-3 if casse else h-np.abs(v-1)*1.9+e; m = (np.abs(v) <= e) & (z >= 0) & (z <= bout); k = np.where(v > e*.45, 4, np.where(v > -e*.1, 3, np.where(v > -e*.6, 2, 1)))-((np.floor(z/5)+a_) % 4 == np.floor(v/2) % 4); mets(a, m, NOIR_, np.clip(k, 0, 4)); mets(a, m & (z > h-(3 if casse else 6)+v*.5), BOIS, np.where(v > 0, 4, 3), False); im = U8(a)
     perche(im, *br, 2.6, BOIS)
     for k, (a_, b, h, e, p, _) in enumerate(P):
+        if k not in ((0, n-1) if g % 2 else (1, n-1)): continue      # deux liens suffisent
         yb = br[1]; xb = a_
         for _ in range(4): xb = a_+(b-a_)*(p-yb)/h; yb = br[1]+(br[3]-br[1])*(xb-br[0])/(br[2]-br[0])
         lie(im, round(xb), round(yb), round(e)+1, 6, 1 if k % 2 else -1)
-    a = affine(np.array(im)).astype(int); DH.sol(a, rect(a, 16, y0-5, l+6, y0+3)); return DH.fini(a, a.shape[1]//2, y0)
+    a = affine(np.array(im)).astype(int); pl = a[..., 3] == 255; cl = pl & (a[..., :3].sum(-1) > 0); a[autour(cl) & ~pl] = N; DH.sol(a, rect(a, 16, y0-5, l+6, y0+3)); return DH.fini(a, a.shape[1]//2, y0)
 @functools.lru_cache(None)
 @cadre(340, 420, 165, 390)
 def guet_(z=112, w=40, g=2):

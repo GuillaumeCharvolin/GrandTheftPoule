@@ -304,8 +304,9 @@ def pieces():
     pont(im, 60, 880, 420, 900, 22, g=3)
     return im
 # ─── la scène, sur le vrai bout d'île ───
-def camp(x0=50.6, y0=71.9, x1=59.6, y1=78.9):
-    """les places sont celles du plan (`plan.py`), à quelques pas près ; les sentiers sont les siens, plus un court : du feu à la porte du chef"""
+def camp(x0=50.6, y0=71.9, x1=59.6, y1=78.9, niveau=0):
+    """niveau 1 : le tronc du chef et deux cabanes (6 places) ; 2 : les quatre tentes, le lin (10) ; 3 : deux cabanes et deux tentes de plus (14) ; 0 : le camp validé (12). Chaque niveau garde tout du précédent, et la clairière s'ouvre avec lui.
+    les places sont celles du plan (`plan.py`), à quelques pas près ; les sentiers sont les siens, plus un court : du feu à la porte du chef"""
     import monde as M, plan as PL
     U = 160; W_, H_ = round((x1-x0)*U), round((y1-y0)*U); F.LARGE, F.HAUT = W_, H_; u = lambda *p: [(x0+x/U, y0+y/U) for x, y in p]
     PL.R.append((1, 'camp', u((690, 668), (646, 590), (632, 500), (634, 440)))); PL.R.append((1, 'camp', u((668, 720), (664, 800), (648, 880), (628, 960))))
@@ -313,15 +314,20 @@ def camp(x0=50.6, y0=71.9, x1=59.6, y1=78.9):
         if q[1] == 'noire est': PL.R[k] = (q[0], q[1], u((790, 692))+list(q[2])[1:])      # il part du feu, sans le moignon qui dépassait
         if q[1].startswith('piste de la bande de la forêt'): PL.R[k] = (q[0], q[1], [(a, min(b, 76.3)) if abs(a-55.8) < .9 and b < 77.3 else (a, b) for a, b in q[2]])
     X0, Y0 = 648, 424; P = [(176, 540, 142, 100, 1, 1), (1146, 548, 142, 100, 2, -1), (372, 930, 116, 92, 3, 1), (1056, 944, 116, 92, 4, -1)]      # Odilon, Mordrec, Fulk, Bertrade
+    niveau = int(niveau); bas_ = niveau in (0, 3); moyen = niveau != 1; P_ = P if bas_ else P[:2]; E_ = .74 if niveau == 1 else .9 if niveau == 2 else 1.      # E_ : l'ouverture de la clairière
     TE = [(tente2(58, 72, 46, 1), 436, 630), (cone(), 902, 802), (tente2(50, 64, 40, 3, 'rouge', True), 496, 796), (auvent(), 1010, 640), (cone(42, 92, 3, True), 798, 790)]
     OB = [(sechoir(), 1168, 654), (charrette_lin(), 990, 506), (viandes(), 540, 556), (DE.piece('laine'), 338, 600), (peau(0), 1266, 556), (peau(1), 1342, 574), (cible(), 556, 926)]
     PX = [(pieux(5, 4), 548, 992), (pieux(5, 9), 738, 1000)]
-    champ = lambda x, y: ((x-1300)/112)**2+((y-560)/72)**2
-    clair = lambda x, y: 1-(((x-690)/520)**2+((y-700)/330)**2)**1.5*.8
+    if niveau == 3: TE += [(cone(44, 98, 5, False, False), 866, 622), (cone(42, 94, 7), 322, 612)]; OB = [(q, 578, 640) if x == 338 else (q, x, y) for q, x, y in OB]
+    if not moyen: TE, PX = [], PX[:1]; OB = [q for q in OB if q[1] in (540,)]
+    if niveau == 2: OB = [q for q in OB if q[1] not in (1266, 1342, 556)]
+    champ = (lambda x, y: 9.) if not bas_ else lambda x, y: ((x-1300)/112)**2+((y-560)/72)**2
+    clair = lambda x, y: 1-(((x-690)/520/E_)**2+((y-700+(1-E_)*300)/330/E_)**2)**1.5*.8
     def prend(s):
-        gx, gy = s.P(x0, y0); Y, X = np.mgrid[:s.h, :s.w]; X = X-gx; Y = Y-gy; m = ((X-X0+70)/400)**2+((Y-Y0+20)/78)**2 < 1; m |= ((X-690)/400)**2+((Y-690)/200)**2 < 1
-        for x, y, *_ in P: m |= (abs(X-x) < 92) & (Y > y-44) & (Y < y+56)
+        gx, gy = s.P(x0, y0); Y, X = np.mgrid[:s.h, :s.w]; X = X-gx; Y = Y-gy; m = ((X-X0+70)/400)**2+((Y-Y0+20)/78)**2 < 1; m |= ((X-690)/400/E_)**2+((Y-690+(1-E_)*250)/200/E_)**2 < 1
+        for x, y, *_ in P_: m |= (abs(X-x) < 92) & (Y > y-44) & (Y < y+56)
         for _, x, y in TE+OB: m |= (abs(X-x) < 92) & (Y > y-60) & (Y < y+110)
+        m |= (X > 290) & (X < 500) & (Y > 440) & (Y < 640) | (abs(X-950) < 64) & (Y > 400) & (Y < 540)      # rien entre la grande tente et le tronc, ni sous le pont
         for _, x, y in PX: m |= (abs(X-x) < 74) & (Y > y-40) & (Y < y+104)
         return m | (champ(X, Y) < 1.25)
     libre, sol = M.Coin.libre, M.Coin.sol
@@ -343,41 +349,42 @@ def camp(x0=50.6, y0=71.9, x1=59.6, y1=78.9):
     # la forêt se resserre autour du camp : les mêmes arbres que sur la carte
     r = random.Random(3); Q = [(a-gx, b-gy) for a, b in c.arbres_]; pris = ~c.libre()[0] | prend(c)
     for _ in range(9000):
-        x, y = r.uniform(-20, W_+20), r.uniform(-10, H_+110); i, j = min(c.h-1, int(y+gy)), min(c.w-1, int(x+gx)); k = ((x-690)/560)**2+((y-690)/350)**2
+        x, y = r.uniform(-20, W_+20), r.uniform(-10, H_+110); i, j = min(c.h-1, int(y+gy)), min(c.w-1, int(x+gx)); k = ((x-690)/560)**2+((y-690+(1-E_)*330)/350/E_**1.6)**2
         if pris[i, j] or k < 1 or any((x-a)**2+((y-b)*1.25)**2 < (46 if k < 2.2 else 56)**2 for a, b in Q): continue
         Q.append((x, y)); q = A.quel(r.choice(('8A', '8A', '8B', '8B', '8F', '8C', '8E', '8D'))); met(ombre_(28), x, y, 0); met((q, 56, 116), x, y)
-    for X, Y, z, l, g, m in P: met(ombre_(84), X, Y+4, 1); met(perchee(z, l, g, m), X, Y)
+    for X, Y, z, l, g, m in P_: met(ombre_(84), X, Y+4, 1); met(perchee(z, l, g, m), X, Y)
     def pied_(im):      # l'ombre du tronc, juste sous lui, du même bout à l'autre
         a = np.zeros((im.height, im.width, 4), np.uint8); Y, X = grille(a); u = X-gx-X0; v = Y-gy-Y0; a[(u > -270) & (u < 236) & (v > -12) & (v < 9+1.5*np.sin(X*.21)-np.maximum(0, np.abs(u+17)-240)*.5)] = (0, 0, 0, 90); im.alpha_composite(Image.fromarray(a))
     at(1, pied_); met(chef(), X0, Y0)
     bord = lambda k, e: (P[k][0]+e*(P[k][3]//2+36), P[k][1]-P[k][2]+4); G_, D_, B_ = (*bord(0, 1), X0-162, Y0-116), (X0+172, Y0-116, *bord(1, -1)), (*bord(2, 1), *bord(3, -1))
-    pont_ = lambda rang, q, cr, g: at(rang, lambda im: [pont(im, gx+q[0], gy+q[1], gx+q[2], gy+q[3], cr, g=g)]+[propre_(im, gx+q[a], gy+q[a+1]-4, 26, 40) for a in (0, 2)]); pont_(541, G_, 14, 1); pont_(549, D_, 22, 2); pont_(945, B_, 34, 3)
+    pont_ = lambda rang, q, cr, g: at(rang, lambda im: [pont(im, gx+q[0], gy+q[1], gx+q[2], gy+q[3], cr, g=g)]+[propre_(im, gx+q[a], gy+q[a+1]-4, 26, 40) for a in (0, 2)]); pont_(541, G_, 14, 1); pont_(549, D_, 22, 2); bas_ and pont_(945, B_, 34, 3)
     def ombre_pont(q, cr, h):      # l'ombre d'un pont, par terre, à l'aplomb : plus bas de toute sa hauteur
         def f(im):
             a = np.zeros((im.height, im.width, 4), np.uint8)
             for x in range(q[0]+4, q[2]-4): e = (x-q[0])/(q[2]-q[0]); y = gy+round(q[1]+(q[3]-q[1])*e+cr*4*e*(1-e)+h[0]+(h[1]-h[0])*e+1.5*np.sin(x*.3)); a[y:y+13, gx+x] = (0, 0, 0, 74)
             im.alpha_composite(Image.fromarray(a))
         at(.5, f)
-    ombre_pont(G_, 14, (128, 112)); ombre_pont(D_, 22, (112, 128)); ombre_pont(B_, 34, (104, 104))
+    ombre_pont(G_, 14, (128, 112)); ombre_pont(D_, 22, (112, 128)); bas_ and ombre_pont(B_, 34, (104, 104))
     def bas(q, cr, x): e = (x-q[0])/(q[2]-q[0]); return round(q[1]+(q[3]-q[1])*e+cr*4*e*(1-e))+22
-    at(946, lambda im: [drapeau2(im, gx+640, lambda x: gy+bas(B_, 34, x-gx))]+[lampion(im, gx+x, gy+bas(B_, 34, x), gy+bas(B_, 34, x)+16) for x in (760, 900)]); at(550, lambda im: [lampion(im, gx+x, gy+bas(D_, 22, x), gy+bas(D_, 22, x)+14) for x in (945,)])
+    if bas_: at(946, lambda im: [drapeau2(im, gx+640, lambda x: gy+bas(B_, 34, x-gx))]+[lampion(im, gx+x, gy+bas(B_, 34, x), gy+bas(B_, 34, x)+16) for x in (760, 900)])
+    at(550, lambda im: [lampion(im, gx+x, gy+bas(D_, 22, x), gy+bas(D_, 22, x)+14) for x in (945,)])
     for q, x, y in TE+OB+PX: met(q, x, y)
-    homme(1300, 612, 'bandit', 'N'); homme(472, 932, 'bandit', 'E'); homme(1204, 694, 'bandit', 'N')
+    bas_ and (homme(1300, 612, 'bandit', 'N'), homme(472, 932, 'bandit', 'E')); moyen and homme(1204, 694, 'bandit', 'N')
     # le milieu : la vasque, la table du coup à préparer
     met(K.feu(), 716, 690); nu(R_(ME.table(-32, 32, 0, 24)), 745, 500); at(500.5, lambda im: im.alpha_composite(q := ME.carte_ile(26, 48), (gx+745-q.width//2, gy+486-q.height)))
-    for x, y in ((498, 462), (524, 470), (795, 476), (534, 618)): nu(R_(ME.tonneau(0, 0)), x, y)
-    met(ratelier(), 848, 474); nu(DE.piece('bois')[0], 592, 766)
+    for x, y in ((498, 462), (524, 470), (795, 476), (534, 618))[:None if moyen else 3]: nu(R_(ME.tonneau(0, 0)), x, y)
+    bas_ and met(ratelier(), 848, 474); moyen and nu(DE.piece('bois')[0], 592, 766)
     for x, y, g in ((664, 722, 1), (770, 722, 0), (668, 664, 2)): met(K.souche(g), x, y)
     # ce qui pousse dans la clairière
     V = [(a, b_) for _, a, b_ in TE+OB+PX]+[(485, 510), (716, 690), (745, 500), (592, 766), (530, 466), (850, 472), (540, 630)]; HE = []
     for _ in range(4000):
         x, y = round(r.uniform(150, 1180)), round(r.uniform(440, 980)); k = r.randint(0, 40)
-        if not (c.C.route[1][gy+y, gx+x] == 0 and not c.C.route[1][gy+y-30:gy+y+14:6, gx+x-28:gx+x+29:7].any()) or any(abs(x-a) < 84 and -70 < y-b_ < 26 for a, b_ in V) or any(abs(x-a) < 80 and -24 < y-b_ < 24 for a, b_, *_ in P) or any((x-a)**2+((y-b_)*1.3)**2 < 40**2 for a, b_ in HE) or y < Y0+16: continue
+        if not (c.C.route[1][gy+y, gx+x] == 0 and not c.C.route[1][gy+y-30:gy+y+14:6, gx+x-28:gx+x+29:7].any()) or any(abs(x-a) < 84 and -70 < y-b_ < 26 for a, b_ in V) or any(abs(x-a) < 80 and -24 < y-b_ < 24 for a, b_, *_ in P_) or any((x-a)**2+((y-b_)*1.3)**2 < 40**2 for a, b_ in HE) or y < Y0+16: continue
         HE.append((x, y)); q = r.random()
         if q < .3: at(y, lambda im, x=x, y=y, k=k: CU.fougere(im, gx+x, gy+y, k))
         elif q < .42: at(y, lambda im, x=x, y=y, k=k: CU.champignon(im, gx+x, gy+y, k % 3))
         elif q < .47: met(K.branche(k % 3), x, y)
         else: at(y, lambda im, x=x, y=y, k=k: M.herbe(im, gx+x, gy+y, k, SO.CODE['noire']))
-    homme(566, 452, 'bandit', 'S'); homme(710, 452, 'bandit', 'S'); homme(745, 466, 'chef de bande', 'S'); homme(684, 700, 'bandit', 'E'); homme(752, 706, 'bandit', 'O'); homme(930, 230, 'bandit', 'N'); homme(640, 1010, 'bandit', 'S'); homme(round((B_[0]+B_[2])/2)+70, bas(B_, 34, 784)-13, 'bandit', 'S', 945.5)
+    homme(566, 452, 'bandit', 'S'); homme(710, 452, 'bandit', 'S'); homme(745, 466, 'chef de bande', 'S'); homme(684, 700, 'bandit', 'E'); homme(930, 230, 'bandit', 'N'); moyen and (homme(752, 706, 'bandit', 'O'), homme(640, 1010, 'bandit', 'S')); bas_ and homme(round((B_[0]+B_[2])/2)+70, bas(B_, 34, 784)-13, 'bandit', 'S', 945.5)
     return c.rend()
-if __name__ == '__main__': globals()[sys.argv[1]](*map(float, sys.argv[3:])).convert('RGB').save(sys.argv[2])
+if __name__ == '__main__': globals()[sys.argv[1]](*(map(float, sys.argv[3:]) if len(sys.argv) != 4 else ()), **({'niveau': int(sys.argv[3])} if len(sys.argv) == 4 else {})).convert('RGB').save(sys.argv[2])

@@ -28,6 +28,6 @@ def salle():
     [rambarde(s, x, f+52, H-10, (p,)) for x in (a, b)]; planche_a_poule(s, hp-9, hp+9)
     for x in (n, m): face(s, RP.arche(78, 52, 'abri', None), x, f+2, y+4); [s.pose(y+5, ME.lanterne(x+k*56, f, 38)) for k in (-1, 1)]
     [face(s, FO.etendard('plaines', 42), c+k*64, f-14, y+4) for k in (-1, 1)]; nid(s, n, f+16)
-    s.objet(piece('paille'), m, f+22); s.objet(piece('farine'), m+78, f+52); s.objet(bassine(3), m-22, q-2); s.objet(piece('le banc'), m+52, H-74)
+    s.objet(piece('paille'), m, f+22); s.objet(piece('farine'), m+78, f+52); s.objet(bassine(3), m-22, q-2); s.objet(piece('le banc'), m+82, f+84)
     for x in (50, W-50): s.objet((piece('le buisson')[0], 31, 42), x, H-34)
     s.quelqu_un(n-64, f+92, G_[0]); s.quelqu_un(c, H-62, G_[3]); return s.finie()

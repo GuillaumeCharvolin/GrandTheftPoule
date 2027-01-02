@@ -254,7 +254,7 @@ def dedans(W,H_,ay,arc,Y,X):
 RP.FONDS['geole']=dedans
 def geole(n,cel=None,R=50,toit_=92,et=36):
     """une tour-prison, dans la famille de celles du palais : une seule grande cellule par étage, de face"""
-    cel=cel or [(0,GRILLE,10)]; k=K_; HE=78; t=lambda z0,z1,e,m,**q: tour(0,0,z0,z1,((z0,R+e),(z1,R+e)),m,'briques',r=R+e,g=groupe(),dt=1,k_=k,**q); z=11+n*HE
+    cel=[(0,GRILLE,10)] if cel is None else cel; k=K_; HE=78; t=lambda z0,z1,e,m,**q: tour(0,0,z0,z1,((z0,R+e),(z1,R+e)),m,'briques',r=R+e,g=groupe(),dt=1,k_=k,**q); z=11+n*HE
     L=[t(0,11,4,CREME,h=11),t(11,z,0,SOMBRE)]
     for i in range(1,n): L+=[t(11+i*HE-7,11+i*HE,2,CREME,h=7),RP.lisere(0,0,11+i*HE+1,R+2.4,k)]
     L+=[t(z,z+7,2,CREME,h=7),RP.lisere(0,0,z-1,R+2.4,k),tour(0,0,z+7,z+7+et,((z+7,R+3),(z+7+et,R+3)),CH.CREPI,'uni',g=groupe(),dt=0,k_=k)]+CH.cone_royal(0,0,R+3,z+7+et,toit_,k,mat=False)
@@ -274,6 +274,56 @@ def replat(l=190,p=104,h=92,g=1,neige=0,dos=True):
     if dos: b+=[R_.bloc(-k*l*.22,-p-4,l*.46,44,h*1.8,940+g,.16,.84,irr=.7),R_.bloc(k*l*.2,-p-2,l*.5,40,h*1.5,950+g,.16,.84,irr=.7)]
     b+=[R_.bloc(k*l*.46,-p*.46,l*.44,p*.96,h*.68,910+g,.12,.86,irr=.7),R_.bloc(-k*l*.45,-p*.44,l*.46,p*.96,h*.5,920+g,.12,.86,irr=.7),R_.bloc(-k*l*.16,0,l*.36,p*.34,h*.3,930+g,.14,.86,irr=.7)]
     return R_.rocher(b,900+g,neige=neige,mousse=.06,taille=(W_,H_2,W_//2,H_2-60),calme=True),W_//2,H_2-60
+# ─── six fenêtres de prison à choisir (R, 2/1, troisième refus des grilles : « les barreaux, toujours pas fan ») ───
+FE=np.array(C3.rgb(FER))[:,:3].astype(float)
+def chaud(W,H_,ay,arc,Y,X):
+    r=np.hypot((X-W/2)/(W*.5),(Y-H_*.62)/(H_*.55)); P=np.array([(255,240,176),(255,206,104),(240,150,44),(190,96,28),(120,54,22)],float); return P[np.digitize(r,(.35,.6,.85,1.1))]
+RP.FONDS['chaud']=chaud
+def barres(a,x0,y0,x1,y1,xs,ys,ton=(0,1,2)):
+    a=a.copy().astype(int)
+    for y in ys: a[y:y+3,x0:x1,:3]=FE[1]; a[y,x0:x1,:3]=FE[2]; a[y+2,x0:x1,:3]=FE[0]
+    for x in xs: a[y0:y1,x,:3]=FE[ton[0]]; a[y0:y1,x+1,:3]=FE[ton[1]]; a[y0:y1,x+2,:3]=FE[ton[2]]
+    return a.astype(np.uint8)
+def masque(a,b,d): a=a.copy(); a[d]=b[d]; return a
+def creux_(w,h,ep,fond):
+    a=RP.arche(w,h,fond,None,'montagnes',ep=ep); H_,W_=a.shape[:2]; Y,X=np.mgrid[:H_,:W_]; b=RP.arche(w,h,'ombre',None,'montagnes',ep=ep); c=RP.arche(w,h,'chaud',None,'montagnes',ep=ep); return a,(b[...,:3]!=c[...,:3]).any(-1)
+def grille_(w,h,ep,fond,xs,ys): a,d=creux_(w,h,ep,fond); H_,W_=a.shape[:2]; return masque(a,barres(a,0,0,W_,H_,[ep+x for x in xs],ys),d)
+def carre(w=22,h=20,ep=5,lit=False):
+    """une petite fenêtre carrée dans un gros cadre de quatre pierres"""
+    W_,H_=w+2*ep,h+2*ep; d,m,c,l=[np.array(q) for q in BR.MURS['montagnes'][1]]; a=np.zeros((H_,W_,4),int); a[...,3]=255; a[...,:3]=c; a[1,1:-1,:3]=l; a[1:-1,-2,:3]=l; a[-2,1:-1,:3]=m; a[1:-1,1,:3]=m
+    for x in (ep+w//2-1,): a[1:ep,x,:3]=d; a[-ep:-1,x,:3]=d
+    for y in (ep,H_-ep-1): a[y,1:ep,:3]=d; a[y,-ep:-1,:3]=d
+    Y,X=np.mgrid[:H_,:W_]; f=(chaud if lit else RP.FONDS['geole'])(W_,H_,0,0,Y,X); q=np.s_[ep:-ep,ep:-ep]; a[q][...,:3]=f[q]; a=barres(a,ep,ep,W_-ep,H_-ep,[ep+w//2-1+k for k in (-7,0,7)],[H_//2-1]).astype(int)
+    for s in (np.s_[ep-1,ep-1:-ep+1],np.s_[H_-ep,ep-1:-ep+1],np.s_[ep-1:-ep+1,ep-1],np.s_[ep-1:-ep+1,W_-ep]): a[s][...,:3]=0
+    a[0]=a[-1]=(0,0,0,255); a[:,0]=a[:,-1]=(0,0,0,255); return a.astype(np.uint8)
+def volet():
+    """un volet de fer plein, ses clous, et un petit guichet"""
+    a,d=creux_(30,42,6,'chaud'); H_,W_=a.shape[:2]; Y,X=np.mgrid[:H_,:W_]; f=np.zeros((H_,W_,3))+FE[1]; f[(X-6)%15==0]=FE[0]*.7; f[(X-6)%15==1]=FE[2]
+    for y in (H_-9,H_-22,H_-38): m=(Y>=y)&(Y<y+4); f[m]=FE[2]; f[Y==y]=FE[3]; f[Y==y+4]=FE[0]*.7; f[m&((X-9)%6==0)&(Y==y+1)]=FE[3]+30
+    g=(Y>=H_-34)&(Y<H_-25)&(abs(X-W_/2+.5)<8); f[g]=(0,0,0); g2=(Y>=H_-33)&(Y<H_-26)&(abs(X-W_/2+.5)<7); f[g2]=(236,150,44); f[g2&((X-W_//2)%5==0)]=FE[0]*.6
+    b=a.copy(); b[...,:3]=f.clip(0,255); return masque(a,b,d)
+fe=lambda: RP.fente('montagnes')
+def meurtriere():
+    a,d=creux_(8,38,5,'geole'); return a
+O=[('1. Petites fenêtres\nallumées, sans barreaux',[(-34,fe(),24),(34,fe(),24),(0,fe(),38)]),
+('2. Hautes fentes\nsombres',[(a,meurtriere(),14) for a in (-36,0,36)]),
+('3. Cellule éclairée,\nbarreaux en ombre',[(0,grille_(34,42,6,'chaud',(7,16,25),(22,)),12)]),
+('4. Petite fenêtre\ncarrée à barreaux',[(-30,carre(),22),(30,carre(),22)]),
+('5. Lucarne basse\nau ras du sol',[(0,grille_(46,20,6,'geole',(7,15,23,31,39)[:5],()),8)]),
+('6. Volet de fer\net guichet',[(0,volet(),11)])]
+# ─── d'autres roches à replat (R, 2/1 : « le rocher est cool, mais ce serait bien d'en avoir d'autres ») ───
+B_=R_.bloc
+def dalle(x,y,l,p,h,g): return B_(x,y-p*.5,l,p,h,g,.07,.86,irr=.55,haut=0)      # un replat : presque plat, on y marche
+def cote_(x,y,l,p,h,g): return B_(x,y-p*.5,l,p,h,g,.13,.86,irr=.7)      # une épaule, une pente
+# chaque roche : ses blocs, puis ses replats (x, y du pied de la tour, hauteur)
+ROCHES={
+'haute':([cote_(-46,-104,90,44,250,1),cote_(40,-100,100,40,290,2),dalle(0,0,176,104,172,903),cote_(-80,2,74,90,116,4),cote_(84,0,72,96,78,5),cote_(-28,14,70,40,54,6),cote_(36,16,56,34,30,7)],((0,-50,172),)),
+'large':([cote_(-110,-96,110,44,150,11),cote_(20,-100,120,42,190,12),cote_(120,-96,100,40,140,13),dalle(0,0,330,104,88,914),cote_(-158,0,70,92,56,15),cote_(162,0,76,90,40,16),cote_(-60,14,70,36,40,17),cote_(70,16,90,40,26,18)],((-84,-50,88),(88,-50,88))),
+'deux':([cote_(-96,-104,110,44,240,21),cote_(0,-106,90,42,200,22),dalle(-52,-4,180,104,140,923),cote_(-138,0,64,90,84,24),dalle(86,10,150,92,62,925),cote_(160,6,50,70,34,26),cote_(-40,16,80,40,40,27)],((-52,-54,140),)),
+'basse':([cote_(-44,-98,84,44,92,31),cote_(50,-96,76,38,70,32),dalle(0,0,190,104,40,935),cote_(-90,2,66,104,26,34),cote_(92,2,60,100,28,35)],((0,-50,40),))}
+@functools.lru_cache(None)
+def roche_de(n,neige=.35):
+    b,P=ROCHES[n]; g=990+list(ROCHES).index(n); return R_.rocher(b,g,neige=neige,mousse=.06 if not neige else 0,taille=(520,560,260,500),calme=True),260,500
 if __name__ == '__main__':
     if sys.argv[1] == 'tour':      # la tour sur sa roche, sans fond
         o = Image.new('RGBA', (420, 620)); i, cx, cy = replat(neige=.35); o.alpha_composite(i.crop((cx-200, cy-500, cx+200, cy+50)), (10, 60)); im, ox, oy = geole(2); im = ombre_nue(im) if 'nue' in sys.argv else im; o.alpha_composite(im.crop((ox-100, oy-320, ox+100, oy+50)), (110, 560-50-92-320)); o.save(sys.argv[2]); sys.exit()

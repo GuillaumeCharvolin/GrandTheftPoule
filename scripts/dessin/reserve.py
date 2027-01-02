@@ -68,7 +68,7 @@ REFUSEES = {      # des pièces de la réserve qu'il ne veut plus voir (revue du
  'le rocher 4E': "rochers.ROCHERS['4E']()",
 }
 EXEMPLES = (      # des images entières dont on peut s'inspirer, avec ce qu'il y refuse
- ('les intérieurs (`batiments/` : maison, maison longue, taverne et son étage, auberge, guilde, herboriste, tisserand, meunier, outilleur, caserne, château, donjon, palais ; tous les paliers)', '« Ya beaucoup de bonne chose sur ces dessins […] le reste doit pouvoir servir d\'exemple »', 'le vaisselier, le poêle, l\'enclume, l\'étagère, l\'ancre au sol, les balances, les bannières à losange, les paillassons de la guilde, le tapis du trône'),
+ ('les intérieurs (`batiments/` : maison, maison longue, taverne et son étage, auberge, guilde, herboriste, tisserand, meunier, outilleur, caserne, château, donjon, palais ; tous les paliers)', '« Ya beaucoup de bonne chose sur ces dessins […] le reste doit pouvoir servir d\'exemple »', 'le vaisselier, le poêle, l\'enclume, l\'étagère, l\'ancre au sol, les balances, les bannières à losange, les paillassons de la guilde, le tapis rouge ou violet du trône (le vert va)'),
  ('les écrans (`ecrans/`) : les cadres, le carnet, les icônes', '« J\'aime bien l\'interface »', 'tout le décor derrière (toits de paille, moulin, puits, étal)'),
  ('les marchés des plaines et du port, le quai du port, les fontaines, les marchandises (`kit/`)', 'pas touchés : deuxième revue (2/1/2027)', 'la ferraille'),
  ('le bois (`ile/ile-vit-bois.gif`)', '« sauf 47 le bois on peut tout enlever »', 'rien'),

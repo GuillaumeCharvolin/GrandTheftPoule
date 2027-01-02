@@ -30,6 +30,7 @@ Tout se dessine par du code (`scripts/dessin/`, chaque script a son mode d'emplo
 - **Après un « à revoir »**, pareil : on ne renvoie pas une retouche faite en cinq minutes. On corrige ses points, on cherche la même faute partout, et on refait les passes sur tout le dessin.
 
 - **Une petite chose à la fois** (R, 2/1/2027 : ce qui avance, les ruines et les bandits, « c'est des éléments plus petits, et on bosse petite chose par petite chose »). Une revue = un seul bâtiment ou une seule pièce. S'il est grand, le couper en morceaux, une image agrandie par morceau, puis l'ensemble. Une chose répétée (une tour, une fenêtre) se valide seule d'abord. Rien d'autre ne commence avant son « ça va » ; le premier validé sert de modèle aux suivants.
+- **Ce qu'il refuse ne revient pas** (R, 2/1/2027 : « petit à petit plein d'assets que j'ai invalidés reviennent »). On ne reprend que ce qui est « validé » dans la réserve ; une image d'`art/` ou un programme de `scripts/dessin/` ne prouve rien. Un dessin refusé ou remplacé va dans `art/archives/` (`git mv`, jamais supprimé) dans le même envoi que la correction, avec une ligne dans « À ne pas reprendre » (`reserve.py`).
 - **Un point sans note** : écrire en une ligne, dans la réponse, ce qu'on en a compris, pour qu'il corrige d'un mot.
 
 **La passe logique, toujours la première** (c'est là que les modèles se trompent le plus). Lister chaque paire de choses qui se touchent ou se croisent, et répondre pour chacune, en regardant l'image :

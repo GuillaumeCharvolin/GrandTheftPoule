@@ -30,12 +30,12 @@ def guet():
     """2 : le haut de la grosse tour ; quatre grandes fenêtres, et de la place devant chacune pour regarder dehors ; la table de la carte ; à droite, le pont"""
     W, H = 420, 310; X = (62, 161, 259, 358); s = Piece(W, H, (W, W), X, [11, 112, 210, 308, W-11], [(W-62, 262, 40)], [('D', 150, 194)], large=True); s.lanternes((112, 210, 308))
     s.tapis_long(136, 292, 158, 226); s.tablee(214, 196, 3, 46); q = ME.carte_ile(26, 50); q = q if isinstance(q, Image.Image) else img(q); s.gens.append((196.2, lambda im: colle_(im, q, round(214-q.width/2), 196-32))); s.quelqu_un(161, 104, G_[4], 'N'); s.quelqu_un(330, 190, G_[1])
-    s.met(30, 176, 'tonneau'); s.met(58, 176, 'tonneau'); s.brasier(W-62, 262); s.objet(piece('tas'), 150, H-24); s.pose(H-26, ME.banc(206, 258, H-26)); s.met(W-26, H-26, 'tonneau'); s.descend(58, 226); return s.finie()
+    s.met(30, 176, 'tonneau'); s.met(58, 176, 'tonneau'); s.brasier(W-62, 262); s.objet(piece('tas'), 150, H-24); s.pose(H-26, ME.banc(206, 258, H-26)); s.met(W-26, H-26, 'tonneau'); s.descend(14, 226, -1); return s.finie()
 def pont_couvert():
     """3 : le couloir de bois et ses cinq fenêtres, celles du dehors ; à gauche la tour, à droite l'escalier qui descend dans la grande salle"""
     W, H = 500, 196; s = Piece(W, H, (W, W), [50+92*k for k in range(5)], [11]+[96+92*k for k in range(4)]+[W-11], cote=[('G', 110, 150)], stade=1); s.lanternes([96+92*k for k in range(4)]); s.tapis_long(MUR+20, W-72, 115, 145)
     for x in (142, 326): s.pose(98, ME.banc(x-24, x+24, 98))
-    s.met(188, 98, 'tonneau'); s.met(280, 98, 'tonneau'); s.quelqu_un(234, 136, G_[1]); s.quelqu_un(372, 136, G_[5], 'E'); s.descend(W-36, 124); return s.finie()
+    s.met(188, 98, 'tonneau'); s.met(280, 98, 'tonneau'); s.quelqu_un(234, 136, G_[1]); s.quelqu_un(372, 136, G_[5], 'E'); s.descend(W-MUR-62, 118); return s.finie()
 def maison_poule(): import maison_poule as MP; return MP.salle()      # 7
 def bureau():
     """9 : le bureau de la paie ; ce qu'on voit du dehors par le guichet, vu de près : le comptoir et son drap, et au fond le mur de tiroirs et le coffre de fer ; à droite le feu, sous la cheminée du toit ; à gauche, le passage de la grande salle"""

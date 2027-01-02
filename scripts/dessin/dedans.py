@@ -4,7 +4,7 @@ import sys; sys.dont_write_bytecode = True
 import functools, math, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 from tresor import *
 from maisons_du_roi import ratelier_mural
 import salle as SL, facades as FA, fort as FO, cachot3 as C3, meubles as ME, arbres as AR, bucheron as BU, taverne as TA, copies_mur as CM, copies as CO, poule_d_or as PO, dehors as DH, sols as SO, ile as IL
@@ -15,9 +15,18 @@ def colonne(h=84, r=12):
     return RP.rends(tour_(0, 0, r, h, pied=12, cordons=(h-26,), couronne=0)+[tour(0, 0, h, h+8, ((h, r+4), (h+8, r+4)), C_, 'briques', h=8, r=r+4, g=groupe(), dt=1, k_=.62)], 90, 150, bas=30)
 def colle_(im, q, x, y): x0, y0 = max(0, -x), max(0, -y); im.alpha_composite(q.crop((x0, y0, q.width, q.height)), (x+x0, y+y0))
 @functools.lru_cache(None)
-def marches_():
-    """les marches de l'escalier d'intérieur, sans le passage ni la rampe ; le haut de l'image : la première marche"""
-    L = [q for q in ME.escalier(0, 0, 2) if 'x0' in q and q['x0'] == -15 and q['x1'] == 15]; i, ox, oy = FA.rends(L, 60, 90, bas=40, ombre=0) if 'ombre' in FA.rends.__code__.co_varnames else FA.rends(L, 60, 90, bas=40); a = np.array(i); t = np.where((a[:, ox] [:, 3] == 255))[0][0]+2; return i.crop((0, t, i.width, i.height)), ox, oy-t
+def tremie_(n=7, l=8, h=40):
+    """le trou de l'escalier : n marches de pierre, chacune plus basse et plus sombre ; au-dessus d'elles, le mur du trou ; autour, une bordure de pierre claire, ouverte du côté où l'on entre. Un seul trait noir, dehors"""
+    C = [np.array(k[:3], float) for k in C_]; W, H = n*l+6, h+7; a = np.zeros((H, W, 4)); a[..., 3] = 255; a[..., :3] = C[3]; a[0], a[-1] = 0, 0; a[:, -1] = 0; a[1, :-1, :3] = C[4]; a[3, :-1, :3] = C[2]; a[H-4, :-1, :3] = C[4]; a[H-2, :-1, :3] = C[1]; a[1:-1, -2, :3] = C[2]
+    for u in range(18, W-4, 23): a[1:4, u, :3] = C[1]; a[H-4:H-1, u, :3] = C[1]
+    mur = RP.nappe('plaines')[20:20+h, 40:40+W].astype(float)
+    for k in range(n):
+        x = k*l; f = max(.16, 1-k*.14); d = round(k*4.6); y0 = 4
+        a[y0:y0+d, x:x+l, :3] = mur[:d, x:x+l]*.62*f; t = a[y0+d:H-4, x:x+l, :3]; t[:] = C[3]*f; t[:, 0] = C[1]*f*.8; t[:, 1] = C[4]*f; t[:, -1] = C[2]*f
+        if d: a[y0+d, x:x+l, :3] = C[1]*f*.7
+        for v in range((k*13) % 17+5, h-d, 17): t[v:v+1, 2:-1] = C[2]*f
+    a[:4, 0] = a[H-4:, 0] = (0, 0, 0, 255)
+    a[4:H-4, n*l:n*l+3, :3] = 0; a[4, :n*l, :3] *= .7; a[..., 3] = 255; return img(np.clip(a, 0, 255).astype(np.uint8))
 def deux_coffres(W, H, ay, arc, Y, X):
     """derrière une petite grille : `rempart.salle_des_coffres` sans son étagère, deux coffres entiers au sol"""
     f = RP.nappe('plaines')[:H, 300:300+W].astype(float)*(.62, .5, .42); f[H-13:] = np.array((122, 100, 66))*np.where(X[H-13:] % 21 == 0, .7, 1)[..., None]; f[H-13] = (60, 44, 26)
@@ -51,19 +60,15 @@ class Piece(SL.Salle):
         """le tapis du château (`palais.piece`), debout ou couché"""
         v = y1-y0 > x1-x0; c = (x0+x1)/2 if v else (y0+y1)/2; f = lambda X, Y: np.where((np.abs((X if v else Y)-c) < 1.2) & (np.floor(Y if v else X).astype(int) % 14 < 5), 2, 0)
         for q, (m, d, dt) in enumerate(((VERT, 0, -1), (OR, 2, 0), (VERT, 4, f))): s.L.append(pave(x0+d, x1-d, y0+d, y1-d, 0, .5+q*.2, m, 'uni' if q < 2 else 'laine', g=1, pied=0, dt=dt))
-    def descend(s, x, y, n=5):
-        """l'escalier qui descend : un trou dans le sol, sa rampe sur trois côtés, et les marches de `meubles.escalier` qui s'enfoncent dans le noir ; on y entre par le haut. x : le milieu ; y : le bord du haut"""
-        w, h = 34, 9*n; i, ox, oy = marches_(); q = np.array(i.crop((ox-15, 0, ox+15, h))).astype(float); f = np.linspace(1, .22, h)[:, None, None]; q[..., :3] *= f; q[:, :2, :3] *= .45; q[-2:, :, :3] = 0
-        q = Image.fromarray(q.astype(np.uint8)); trou = Image.new('RGBA', (w, h+2), (0, 0, 0, 255)); trou.alpha_composite(q, (2, 0)); s.peint(lambda im, _: im.alpha_composite(trou, (x-w//2, y)))
-        a, b, g = x-w/2-4, x+w/2, ME.groupe(); F, C = ME.FONCE, ME.CHENE
-        for u in (a, b): s.pose(y+h, [pave(u, u+4, y+2, y+h+2, 13, 16, C, 'uni', g=g, dt=1), pave(u+.5, u+3.5, y+2, y+h+2, 0, 3, F, 'uni', g=ME.groupe(), dt=0)]+[q for v in (y, y+h) for q in (pave(u, u+4, v, v+4, 0, 17, F, axe='z', g=ME.groupe(), dt=1), ME.tour(u+2, v+2, 17, 21, ((17, 1.4), (19, 2.8), (21, 1.2)), C, 'uni', g=ME.groupe(), k_=.8, dt=1))])
-        s.pose(y+h, [pave(a+4, b, y+h+.5, y+h+3.5, 13, 16, C, 'uni', g=ME.groupe(), dt=1), pave(a+4, b, y+h, y+h+4, 0, 3, F, 'uni', g=ME.groupe(), dt=0)])
+    def descend(s, x, y, sens=1, n=7):
+        """l'escalier qui descend de côté (R, 2/1/2027 : « descend l'escalier horizontalement ») ; x, y : le coin du haut, à gauche ; sens=1 : on y entre par la gauche, -1 : par la droite"""
+        q = tremie_(n); q = q if sens > 0 else ImageOps.mirror(q); s.peint(lambda im, _: im.alpha_composite(q, (x, y)))
     def brasier(s, x, y): DH.pose_en(s, DH.brasero(), x, y)
     def cour(s, x0, x1, y0, terre, mur=False):
         """un coin de la cour de la poule (`tresor.jardin`) dans la pièce : l'herbe de l'île, la terre battue, et une bordure de pierre claire du côté de la pièce ; mur : la cour touche déjà un mur au fond, et `grande_salle.rambarde` la borde"""
         y1 = s.H+20; g = ME.groupe(); s.L += [pave(x0-6, x1+6, y0-6, y0, 0, 3, C_, 'maconne', h=9, l=23, g=g, pied=1, dt=1)]*(not mur)+[pave(x1, x1+6, y0, s.H-9, 0, 3, C_, 'maconne', h=23, l=60, g=g, pied=1, dt=1)]*(not mur)
         def f(im, sol):
-            a = np.array(im); Y, X = np.mgrid[:s.H, :s.W]; z = (X >= x0) & (X < x1) & (Y >= y0) & sol; T, P = (np.array(SO.matiere(k))[..., :3] for k in ('herbe', 'chemin')); a[z, :3] = T[Y % 256, X % 256][z]; t = np.zeros(z.shape, bool)
+            a = np.array(im); Y, X = np.mgrid[:s.H, :s.W]; z = (X >= x0) & (X < x1) & (Y >= y0) & sol & (a[..., :3].sum(-1) > 0); T, P = (np.array(SO.matiere(k))[..., :3] for k in ('herbe', 'chemin')); a[z, :3] = T[Y % 256, X % 256][z]; t = np.zeros(z.shape, bool)
             for cx, cy, rx, ry in terre: an = np.arctan2((Y-cy)*rx/ry, X-cx); t |= np.hypot((X-cx)/rx, (Y-cy)/ry)+np.sin(an*5+1)*.05+np.sin(an*11)*.035 < 1
             t &= z; a[t, :3] = P[Y % 256, X % 256][t]
             for m, k in ((t & z & ~np.roll(t, 1, 0) & np.roll(z, 1, 0), .62), (z & ~t & np.roll(t, 1, 0), .7), (z & (Y < y0+3), .66), (z & (X >= x1-3), .74)): a[m, :3] = (a[m, :3]*k).astype(np.uint8)

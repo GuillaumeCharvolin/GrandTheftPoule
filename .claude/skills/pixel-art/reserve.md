@@ -380,6 +380,8 @@
 ## À ne pas reprendre
 | quoi | ce qu'il en a dit | où ça en est |
 |---|---|---|
+| les tours du cachot des montagnes à six cellules claires ; une porte sur leur flanc | « les barreaux, les cages sont moches », « une porte ici n'a aucun sens, on ne voit pas la porte » (2/1/2027) | une grande grille par étage, de face (`cachot_tours.geole`), à valider |
+| une tour posée sur un rocher ordinaire | « travailler une roche exprès pour poser les trucs dessus » (2/1/2027) | une roche à replat (`cachot_tours.replat`), à valider |
 | un bâtiment en forme de bête ou d'objet (le cachot-renard, l'œuf de verre géant) | « c'est partir trop loin » (29/12) | une architecture : une masse énorme, des tours, un pont, une cour sur le toit (`maisons_du_roi.py`) |
 | une pièce sortie d'un ensemble validé (le tas de bois tout seul) | « elle fonctionnerait pas, je l'ai valider dans un ensemble » (28/12) | l'ensemble entier : `cours.cour('travail', stade)` |
 | un cercle de fer dans une caisse | « la roue en fer c'est pas très explicite » (28/12) | des outils qu'on reconnaît : une hache, une pioche (`denrees.outils_`) |

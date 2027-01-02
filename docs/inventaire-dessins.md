@@ -496,3 +496,74 @@ La page : https://claude.ai/artifact/5fLxWjSmbx3ZwfgFDAPvNR (ses réponses : col
 | 66 | nature | chemin | 189, 2010, 519, 2358 | gardé |
 | 67 | nature | sable | 555, 2010, 885, 2358 | gardé |
 | 68 | nature | poussiere | 921, 2010, 1251, 2358 | gardé |
+
+## Deuxième revue (2/1/2027, en attente de ses réponses)
+
+Même page, même règle. Pour les intérieurs, la réponse vaut pour les autres paliers et les versions de nuit. Cadre en pixels sur la planche (gauche, haut, droite, bas).
+
+| n° | planche | image | cadre |
+|---|---|---|---|
+| 1 | dedans | `batiments/maison-3.gif` | 24, 24, 456, 354 |
+| 2 | dedans | `batiments/maison-longue-3.gif` | 480, 24, 860, 304 |
+| 3 | dedans | `batiments/tavernier-3.gif` | 884, 24, 1596, 418 |
+| 4 | dedans | `batiments/taverne-etage.png` | 24, 446, 736, 1248 |
+| 5 | dedans | `batiments/auberge.gif` | 760, 446, 1356, 840 |
+| 6 | dedans | `batiments/guilde.png` | 1380, 446, 1940, 728 |
+| 7 | dedans | `batiments/herboriste-3.gif` | 24, 1276, 756, 1670 |
+| 8 | dedans | `batiments/tisserand-3.gif` | 780, 1276, 1492, 1670 |
+| 9 | dedans | `batiments/meunier-3.gif` | 1516, 1276, 2238, 1678 |
+| 10 | dedans | `batiments/outilleur-3.gif` | 24, 1706, 734, 2088 |
+| 11 | dedans | `batiments/caserne-3.gif` | 758, 1706, 1470, 2100 |
+| 12 | dedans | `batiments/chateau.gif` | 1494, 1706, 2150, 2168 |
+| 13 | dedans | `batiments/donjon.gif` | 24, 2196, 680, 2658 |
+| 14 | dedans | `batiments/palais.gif` | 704, 2196, 1500, 2658 |
+| 15 | dedans | `batiments/tavernier-port.gif` | 1524, 2196, 2192, 2590 |
+| 16 | dedans | `batiments/tavernier-montagnes.gif` | 24, 2686, 620, 3080 |
+| 17 | ecrans | `ecrans/ecran-titre.png` | 24, 24, 664, 424 |
+| 18 | ecrans | `ecrans/ecran-pause.png` | 688, 24, 1328, 424 |
+| 19 | ecrans | `ecrans/ecran-parler.png` | 1352, 24, 1992, 424 |
+| 20 | ecrans | `ecrans/ecran-boutique.png` | 24, 452, 664, 852 |
+| 21 | ecrans | `ecrans/ecran-pieces.png` | 688, 452, 1328, 852 |
+| 22 | ecrans | `ecrans/ecran-coffre.png` | 1352, 452, 1992, 852 |
+| 23 | ecrans | `ecrans/ecran-coffre-autre.png` | 24, 880, 664, 1280 |
+| 24 | ecrans | `ecrans/ecran-serrure.png` | 688, 880, 1328, 1280 |
+| 25 | ecrans | `ecrans/ecran-dormir.png` | 1352, 880, 1992, 1280 |
+| 26 | ecrans | `ecrans/ecran-sommation.png` | 24, 1308, 664, 1708 |
+| 27 | ecrans | `ecrans/ecran-ardoise.png` | 688, 1308, 1328, 1708 |
+| 28 | ecrans | `ecrans/ecran-carnet-moi.png` | 1352, 1308, 1992, 1708 |
+| 29 | ecrans | `ecrans/ecran-carnet-sac.png` | 24, 1736, 664, 2136 |
+| 30 | ecrans | `ecrans/ecran-carnet-fabriquer.png` | 688, 1736, 1328, 2136 |
+| 31 | ecrans | `ecrans/ecran-carnet-commandes.png` | 1352, 1736, 1992, 2136 |
+| 32 | ecrans | `ecrans/ecran-carnet-les-gens.png` | 24, 2164, 664, 2564 |
+| 33 | ecrans | `ecrans/ecran-carnet-le-savoir.png` | 688, 2164, 1328, 2564 |
+| 34 | ecrans | `ecrans/ecran-carnet-carte.png` | 1352, 2164, 1992, 2564 |
+| 35 | ecrans | `ecrans/objets.png` | 24, 2592, 396, 2812 |
+| 36 | paysages | `ile/paysage-plaines.png` | 24, 24, 1016, 718 |
+| 37 | paysages | `ile/paysage-montagnes.png` | 1040, 24, 2032, 750 |
+| 38 | paysages | `ile/paysage-foret.png` | 2056, 24, 3048, 718 |
+| 39 | paysages | `ile/paysage-port.png` | 24, 778, 1368, 1664 |
+| 40 | paysages | `ile/ile-vit-plaines.gif` | 1392, 778, 2245, 1472 |
+| 41 | paysages | `ile/ile-vit-port.gif` | 2269, 778, 3122, 1472 |
+| 42 | paysages | `ile/ile-vit-montagnes.gif` | 24, 1692, 877, 2386 |
+| 43 | paysages | `ile/ile-vit-nuit.gif` | 901, 1692, 1754, 2386 |
+| 44 | paysages | `ile/ile-vit-nuit-montagnes.gif` | 1778, 1692, 2631, 2386 |
+| 45 | paysages | `ile/ile-vit-champs.gif` | 24, 2414, 771, 3001 |
+| 46 | paysages | `ile/ile-vit-moutons.gif` | 795, 2414, 1542, 3001 |
+| 47 | paysages | `ile/ile-vit-bois.gif` | 1566, 2414, 2313, 3001 |
+| 48 | paysages | `ile/ile-vit-herbes.gif` | 24, 3029, 771, 3616 |
+| 49 | paysages | `ile/ile-vit-lac.gif` | 795, 3029, 1542, 3616 |
+| 50 | paysages | `ile/ile-vit-carriere.gif` | 1566, 3029, 2313, 3616 |
+| 51 | places | `kit/ile-taverne-chene.png` | 24, 24, 1144, 1044 |
+| 52 | places | `kit/ile-porte-guilde-nord.png` | 1168, 24, 2320, 1012 |
+| 53 | places | `kit/marche-plaines-palier1.png` | 2344, 24, 3400, 1300 |
+| 54 | places | `kit/marche-plaines-palier2.png` | 24, 1328, 1080, 2604 |
+| 55 | places | `kit/marche-port-palier1.png` | 1104, 1328, 2320, 2668 |
+| 56 | places | `kit/marche-port-palier2.png` | 2344, 1328, 3560, 2668 |
+| 57 | places | `kit/marche-port.png` | 24, 2696, 1240, 4036 |
+| 58 | places | `kit/ile-quai-port.png` | 1264, 2696, 2320, 3652 |
+| 59 | places | `pieces/foret-noire.png` | 2344, 2696, 3624, 3652 |
+| 60 | places | `kit/fontaines.png` | 24, 4064, 774, 4344 |
+| 61 | places | `kit/denrees.png` | 798, 4064, 1448, 4394 |
+| 62 | places | `batiments/parcelles.png` | 1472, 4064, 2384, 4574 |
+| 63 | places | `batiments/chantier.gif` | 24, 4602, 274, 4846 |
+| 64 | places | `poule-d-or/sac.png` | 476, 4602, 1066, 4897 |

@@ -1,7 +1,7 @@
 """Trois directions pour le camp du Pays de Dun (janvier 2027), en esquisse à taille réelle, sur la vraie carte ; rien n'est encore dans le plan. Les grottes et leur corniche sont dans les trois.
-a : la falaise habitée (la corniche plus haute, des grottes sur deux étages, des paliers, des échelles) ; b : le fort de pierres empilées devant les grottes ; c : la grande voûte : une seule caverne ouverte, deux cabanes suspendues dedans, le camp devant.
+a : la falaise habitée (la corniche plus haute, des grottes sur deux étages, des paliers, des échelles) ; b : le fort de pierres empilées devant les grottes ; c : la grande voûte : une seule caverne ouverte, deux cabanes suspendues dedans, le camp devant ; d : la suite de a, choisie : plus de gros bloc, cinq rochers à grottes éparpillés.
 Repris : la paroi choisie (`kit_falaise.rochers`) et les rochers de la carte, les paliers, échelles, ponts suspendus, tentes, peaux, viandes, barricades liées des camps validés, les moutons, la laine, la vasque. Neuf : l'entrée de grotte boisée, la grande voûte, le mur de pierres, le mirador.
-python3 camp_dun.py a|b|c|pieces <png>"""
+python3 camp_dun.py a|b|c|d|pieces <png>"""
 import sys; sys.dont_write_bytecode = True
 import functools, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -136,6 +136,39 @@ def c():
     v.homme(cx, B_-36, 'chef de bande', 'S'); v.homme(cx+236, H_+14, 'bandit', 'S', B_-56.5)
     commun(v, ((dun(tente2(54, 70, 44, 2), 32, -32), 420, 1044), (cone(44, 98, 3), 930, 1046), (cone(42, 92, 6, False, False), 1026, 1036)), ((DE.piece('laine'), 450, 900), (DE.piece('laine'), 776, 902), (peau(0), 320, 980), (peau(1), 820, 1020), (viandes(), 960, 912), (ratelier(), 632, 904), (barricade(5, 4), 806, 1188), (barricade(5, 9), 1040, 1188), (cible(), 1130, 990)), (600, 1030))
     moutons(v, HAUTS+[(540, 1190), (600, 1225), (1180, 940), (1290, 900), (700, 1180)]); return v.c.rend()
+# ------------------------------------------------------------------ d : l'idée A en camp dispersé (sa note du 2/1/2027 : « un peu dispersés », « le gros bloc de roche au milieu c'est too much »)
+# Plus de corniche : cinq rochers, les mêmes que ceux de la carte (`rochers.rocher`, comme `monde.gros`), chacun sa taille et sa forme, et une grotte creusée au pied ou à l'étage.
+import rochers as R_
+@functools.lru_cache(None)
+def roc(bl, g, mousse=.07):
+    """un grand rocher du paysage, en deux ou trois blocs : (x, y, large, profond, haut)"""
+    l = max(abs(b[0])+b[2]/2 for b in bl); W_ = int(2*l+140); H_ = int(max(b[4]+b[3] for b in bl)+190); return R_.rocher([R_.bloc(*b, g*31+k*7, effile=.1, coupe=.87, irr=.75) for k, b in enumerate(bl)], g, mousse=mousse, taille=(W_, H_, W_//2, H_-90), calme=True), W_//2, H_-90
+def pied(q, x): a = np.array(q[0])[..., 3]; return int(np.nonzero(a[:, q[1]+x])[0].max())-q[2]
+ROCS = dict(      # x, y du pied, les blocs, la graine
+    chef=(900, 430, ((0, -50, 270, 100, 196), (-135, -30, 110, 70, 126), (150, -34, 110, 74, 100)), 3), ouest=(332, 600, ((0, -40, 220, 90, 205), (-105, -20, 90, 60, 90)), 8),
+    aiguille=(626, 650, ((0, -40, 150, 84, 178), (74, -16, 84, 50, 70)), 5), est=(1090, 770, ((0, -40, 200, 86, 130), (-90, -18, 90, 56, 74)), 6), petit=(352, 930, ((0, -34, 160, 70, 104), (80, -14, 70, 46, 52)), 12))
+def scene_d(place=()):
+    import plan as PL
+    CL.X0_, CL.Y0_, CL.X1_, CL.Y1_ = X0_, Y0_, X1_, Y1_; PL.ETAGES[:] = [e for e in PL.ETAGES if e[0] != 'la corniche des grottes']
+    PL.PASSAGES[:] = [q for q in PL.PASSAGES if not any('corniche des grottes' in str(u) for u in q)]; s = 32.35; px = lambda *L: [(X0_+a/160, Y0_+b/160) for a, b in L]
+    N_ = {'dun est': PL.P_('68.5,28.9 66.6,29.15 65.6,28.95 65.45,28.4 65.45,27.2 65.1,26.6 64.3,26.9 63.75,28.4 63.6,30.4 63,31.5 61.6,%.2f 60,%.2f' % (s, s)), 'dun nord': PL.P_('60,%.2f 58,%.2f 56.7,31 56.3,28.4 57.2,26.1 61.2,25.4 62.9,25.9 63.5,27.2 63.75,28.6' % (s, s)), 'dun sud': PL.P_('61.6,%.2f 60.9,33.6 60.77,34.6 60.75,35.8 59.8,37.2' % s), 'la caverne': PL.P_('62.2,%.2f 63.6,32.97 65.1,32.87' % (s-.1))}
+    PL.R[:] = [(q[0], q[1], N_[q[1]]) if q[1] in N_ else q for q in PL.R if q[1] != 'la corniche' and not ('Dun' in q[1] and 'piste' in q[1] and len(q[2]) == 2 and q[2][0][0] == 61.8)]+[(1, 'le camp de Dun', px((800, 1112), (770, 1000), (800, 860), (860, 700), (900, 500)))]
+    return CL.base_([], [], [(200, 480, 1200, 1060), (200, 300, 440, 480), (640, 120, 1210, 520), (200, 760, 470, 960)]+list(place))
+def d():
+    """l'idée A, dispersée : cinq rochers à grottes autour de la mare et du feu"""
+    v = scene_d(); F = {}
+    for n, (x, y, bl, g) in ROCS.items():
+        q = roc(bl, g); v.c.rocher_(q, v.gx+x, v.gy+y, int(q[0].width-140)); F[n] = lambda u, q=q, x=x, y=y: y+pied(q, u-x)
+    for x, y, l, h, g in ((1104, 476, 50, 28, 3), (206, 640, 50, 26, 4), (728, 678, 44, 22, 7), (1196, 806, 50, 28, 2)): import monde as M_; v.c.rocher_(M_.amas(l, h, g), v.gx+x, v.gy+y, l)
+    grotte = lambda n, x, g, z=0, t=(46, 54), **k: v.met(gueule(*t, g, **k), x, F[n](x)-z+2, F[n](x)+(.5 if z else 1))
+    grotte('chef', 900, 2, t=(84, 80), chef=True); grotte('ouest', 352, 1, t=(50, 56)); grotte('est', 1096, 3, t=(50, 56)); grotte('petit', 344, 4, t=(44, 48))
+    Z = 118; fo, fa, fc = F['ouest'](352), F['aiguille'](626), F['chef'](990)      # les paliers : un pont relie les deux rochers de l'ouest
+    grotte('ouest', 322, 6, Z, (40, 46)); v.met(perron(-60, 130, Z, ((-56, -34),)), 312, fo-Z, fo+1.5); v.at(fo+3, lambda im: echelle2(im, v.gx+267, v.gy+fo+6, Z-PROF+22))
+    grotte('aiguille', 626, 7, fa-(fo-Z)+2, (40, 46)); v.met(perron(-62, 62, fa-(fo-Z), ()), 626, fo-Z, fa+1.5); v.pont(fa+2, 442, fo-Z+6, 564, fo-Z+6, 9, 2)
+    grotte('chef', 990, 8, 120, (40, 46)); v.met(perron(-56, 70, 120, ((44, 66),)), 990, fc-120, fc+1.5); v.at(fc+3, lambda im: echelle2(im, v.gx+1045, v.gy+fc+6, 120-PROF+22))
+    v.homme(392, fo-Z+12, 'bandit', 'S', fo+1.7); v.homme(1012, fc-120+12, 'bandit', 'S', fc+1.7); v.homme(900, F['chef'](900)+34, 'chef de bande', 'S')
+    commun(v, ((dun(tente2(54, 70, 44, 2), 32, -32), 520, 1040), (cone(44, 98, 3), 930, 950), (cone(42, 92, 6, False, False), 1030, 1000), (cone(44, 98, 5), 490, 800)), ((peau(0), 800, 636), (peau(1), 1176, 536), (DE.piece('laine'), 436, 664), (DE.piece('laine'), 1010, 832), (viandes(), 676, 984), (barricade(5, 4), 690, 1074), (barricade(5, 9), 890, 1074), (cible(), 1160, 900), (ratelier(), 762, 720)), (640, 840))
+    moutons(v, [(420, 440), (506, 474), (400, 240), (300, 300), (540, 200), (1180, 330), (1196, 250), (1130, 660), (210, 800), (540, 1180), (610, 1215)]); return v.c.rend()
 def pieces():
     im = Image.new('RGBA', (1000, 1020), (84, 110, 52, 255)); souder(im, 90, 130, gueule()); souder(im, 220, 130, gueule(70, 66, 2, chef=True)); souder(im, 380, 130, gueule(40, 44, 5)); souder(im, 540, 130, troupeau()); souder(im, 590, 130, troupeau(-1, 'broute' if 'broute' in BE.POSES_M else 'debout')); souder(im, 760, 130, muret()); souder(im, 760, 210, muret(200, 46, 3)); souder(im, 200, 400, perron(-110, 120, 150, ((92, 114),))); souder(im, 500, 420, mirador()); souder(im, 700, 420, gueule_porte()); voute(im, 500, 900, 560, 290); return im
 if __name__ == '__main__': globals()[sys.argv[1]]().convert('RGB').save(sys.argv[2])

@@ -134,6 +134,20 @@
 | 14 | le très gros rocher de mer | validé | `ecueils.ecueil('geant', 0)[0]` |
 | 15 | le rocher de mer haut | validé | `ecueils.ecueil('haut', 1)[0]` |
 
+## Les camps de bandits (validés le 2/1/2027 ; les camps entiers : `camp_foret2.py`, `camp_lac2.py`, `camp_dun.py`)
+`art/reserve/camps.png`
+
+| n° | la pièce | état | l'appel |
+|---|---|---|---|
+| 1 | la tente à faîte | validé | `camp_foret2.tente2()[0]` |
+| 2 | la tente ronde, en peaux | validé | `camp_foret2.cone()[0]` |
+| 3 | la tente ronde, en lin | validé | `camp_foret2.cone(42, 92, 6, False, False)[0]` |
+| 4 | l'entrée d'une grotte à deux lits | validé | `camp_dun.gueule(68, 56, 1, lits=2)[0]` |
+| 5 | l'entrée d'une base, en fondu noir | validé | `camp_dun.gueule(84, 80, 2, chef=True, fondu=True)[0]` |
+| 6 | un rocher à grotte, nu | validé | `camp_dun.roc(camp_dun.ROCS['est'][2], 6)[0]` |
+| 7 | le palier accroché à la roche | validé | `camp_dun.perron(-62, 62, 118)[0]` |
+| 8 | le mouton, avec son trait noir | validé | `camp_dun.troupeau()[0]` |
+
 ## Petites pièces du dehors (le bois : `copies.py`, dessinées une fois puis copiées)
 `art/reserve/dehors.png`
 
@@ -440,12 +454,12 @@
 | la muraille beige, les cinq autres familles de murs, B2 à B5 | trop de noir, pas le style des personnages | `archives/kit_styles.py` |
 | les murs, parois et ponts calculés en biais ou en courbe (`remparts.py`, `falaises.py`) | « slop complet » | les murs sont remplacés (`fort.py`) ; les parois encore dans l'île, à remplacer par `kit_falaise.py` |
 | la tour de guet, l'arbre de guet (`village.guet`) | « pas fan » | à refaire |
-| les tentes (`village.tente`, `repaire.tente`) | « la texture, j'aime pas », « les murs sont à revoir » | à refaire |
-| la couchette de la grotte | « vraiment laide » | à refaire |
+| les tentes (`village.tente`, `repaire.tente`) | « la texture, j'aime pas », « les murs sont à revoir » | les tentes des camps (`camp_foret2.tente2`, `cone`) |
+| la couchette de la grotte | « vraiment laide » | `dehors.couchette` |
 | l'écu (`meubles.armoiries`) | « moche » | la bannière au renard à la place |
 | le fond des enseignes (`facades.enseigne`, `affiche`) | « une couleur unie un peu moche » | à refaire |
 | le linge (`facades.linge`) | « à revoir » | à refaire |
-| les os devant l'antre (`decor.antre`) | « pas assez joli » | à refaire |
+| les os devant l'antre (`decor.antre`) | « pas assez joli » | `antre.antre` (« ça va », 28/12) |
 | le feu de camp (`village.feu`) | « évite de faire de vraies flammes, mieux vaut laisser des braises » | à refaire avec les braises de `copies.feu` |
 | les étoiles de l'assommé (`vie.py`) | « à revoir » | à refaire |
 | le loup et le monstre (`betes.py`) | « robotique », « il marche à l'envers » | à refaire |

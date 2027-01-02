@@ -29,6 +29,8 @@ SORTES = {
  'eau': ('Eau, pontons, barques, ponts', [
   ('la barque, vers le sud', 'V', "barques.barque('s')"), ('la barque, vers le nord', 'V', "barques.barque('n')"), ('la barque du port', 'V', "barques.barque('s', 1, 'port')"), ('le ponton du lac', 'V', "Image.open(ART+'/pieces/lac-pontons.png').crop((500, 90, 690, 420))"), ('le pont suspendu (longueur, pente, creux au choix)', 'V', 'camp_foret2.pont_seul(200, 0, 18)'), ("l'échelle de perches et de cordes", 'V', 'camp_foret2.echelle_seule(100)'), ('le pont du port', 'V', "Image.open(ART+'/pieces/pont-du-port.png').crop((440, 300, 830, 725))"), ("le pont de bois, d'ouest en est", 'V', "Image.open(ART+'/kit/ile-porte-guilde-est.png').crop((780, 595, 975, 862))"),
   *((f'l\'écueil, {n}', 'V', f"ecueils.ecueil({n!r}, {g})[0]") for g, n in enumerate(('grand', 'dent', 'moyen', 'plat', 'petit'))), ('le très gros rocher de mer', 'V', "ecueils.ecueil('geant', 0)[0]"), ('le rocher de mer haut', 'V', "ecueils.ecueil('haut', 1)[0]")]),
+ 'camps': ('Les camps de bandits (validés le 2/1/2027 ; les camps entiers : `camp_foret2.py`, `camp_lac2.py`, `camp_dun.py`)', [
+  ('la tente à faîte', 'V', 'camp_foret2.tente2()[0]'), ('la tente ronde, en peaux', 'V', 'camp_foret2.cone()[0]'), ('la tente ronde, en lin', 'V', 'camp_foret2.cone(42, 92, 6, False, False)[0]'), ("l'entrée d'une grotte à deux lits", 'V', 'camp_dun.gueule(68, 56, 1, lits=2)[0]'), ("l'entrée d'une base, en fondu noir", 'V', 'camp_dun.gueule(84, 80, 2, chef=True, fondu=True)[0]'), ('un rocher à grotte, nu', 'V', "camp_dun.roc(camp_dun.ROCS['est'][2], 6)[0]"), ('le palier accroché à la roche', 'V', 'camp_dun.perron(-62, 62, 118)[0]'), ('le mouton, avec son trait noir', 'V', 'camp_dun.troupeau()[0]')]),
  'dehors': ('Petites pièces du dehors (le bois : `copies.py`, dessinées une fois puis copiées)', [
   *((f'la cour de travail, stade {n}', 'V', f"cours.cour('travail', {n})") for n in (1, 2, 3)), ('la bûche', 'V', 'copies.buche()'), ('la souche', 'V', 'copies.souche()'), ('la branche', 'V', 'copies.branche()'), ('le rondin', 'V', 'copies.rondin(60)'), ('la vasque de braises', 'V', 'copies.feu()'), ('la pierre fendue, sa masse et ses coins', 'V', "chantier_carriere.PIECES['fendue'](0)[0]"), ('les blocs taillés', 'V', "chantier_carriere.PIECES['blocs'](1)[0]"),
   ('le poteau', 'V', 'copies.poteau(48, 13)'), ('la clôture', 'V', 'copies.cloture(3)'), ('le buisson', 'V', V_ % ('buisson', 1, 'hors')), ('le panneau', 'V', V_ % ('panneau', 1, 'plaines')), ("l'épave", 'V', V_ % ('epave', 1, 'port')),
@@ -127,12 +129,12 @@ REFUSE = (      # une ligne par refus : deux graphistes peuvent en ajouter sans 
  ('la muraille beige, les cinq autres familles de murs, B2 à B5', 'trop de noir, pas le style des personnages', '`archives/kit_styles.py`'),
  ('les murs, parois et ponts calculés en biais ou en courbe (`remparts.py`, `falaises.py`)', '« slop complet »', 'les murs sont remplacés (`fort.py`) ; les parois encore dans l\'île, à remplacer par `kit_falaise.py`'),
  ('la tour de guet, l\'arbre de guet (`village.guet`)', '« pas fan »', 'à refaire'),
- ('les tentes (`village.tente`, `repaire.tente`)', '« la texture, j\'aime pas », « les murs sont à revoir »', 'à refaire'),
- ('la couchette de la grotte', '« vraiment laide »', 'à refaire'),
+ ('les tentes (`village.tente`, `repaire.tente`)', '« la texture, j\'aime pas », « les murs sont à revoir »', 'les tentes des camps (`camp_foret2.tente2`, `cone`)'),
+ ('la couchette de la grotte', '« vraiment laide »', '`dehors.couchette`'),
  ("l'écu (`meubles.armoiries`)", '« moche »', 'la bannière au renard à la place'),
  ('le fond des enseignes (`facades.enseigne`, `affiche`)', '« une couleur unie un peu moche »', 'à refaire'),
  ('le linge (`facades.linge`)', '« à revoir »', 'à refaire'),
- ('les os devant l\'antre (`decor.antre`)', '« pas assez joli »', 'à refaire'),
+ ('les os devant l\'antre (`decor.antre`)', '« pas assez joli »', '`antre.antre` (« ça va », 28/12)'),
  ('le feu de camp (`village.feu`)', '« évite de faire de vraies flammes, mieux vaut laisser des braises »', 'à refaire avec les braises de `copies.feu`'),
  ('les étoiles de l\'assommé (`vie.py`)', '« à revoir »', 'à refaire'),
  ('le loup et le monstre (`betes.py`)', '« robotique », « il marche à l\'envers »', 'à refaire'),

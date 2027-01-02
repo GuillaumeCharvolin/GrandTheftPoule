@@ -76,8 +76,8 @@
 | `archives/refuses/kit/cours.png` | choix fait : la cour de travail (28/12) | `cours.cour('travail', …)`, la réserve |  |
 | `archives/refuses/kit/emblemes.png` | choix fait : l'abeille, en attendant le vote (28/12) | la réserve, `reserve/emblemes.png` |  |
 | `archives/refuses/kit/esplanade-trone.png` | refaite en U, « c'est bien mieux » (30/12) | `esplanade.py` |  |
-| `kit/esquisse-cachot-montagnes-carte-2.png` | cartes des idées écartées (2/1) | `kit/cachot-montagnes-ville.png` | chantier : montagnes |
-| `kit/esquisse-cachot-montagnes-carte.png` | cartes des idées écartées (2/1) | `kit/cachot-montagnes-ville.png` | chantier : montagnes |
+| `kit/esquisse-cachot-montagnes-carte-2.png` | cartes des idées écartées (2/1) | `archives/cachot-montagnes/cachot-montagnes-ville.png` | chantier : montagnes |
+| `kit/esquisse-cachot-montagnes-carte.png` | cartes des idées écartées (2/1) | `archives/cachot-montagnes/cachot-montagnes-ville.png` | chantier : montagnes |
 | `kit/esquisse-cachot-montagnes-g.png` | il a choisi l'idée 10 (2/1) | `kit/cachot-montagnes-*.png` | chantier : montagnes |
 | `kit/esquisse-cachot-montagnes-h.png` | il a choisi l'idée 10 (2/1) | `kit/cachot-montagnes-*.png` | chantier : montagnes |
 | `kit/esquisse-cachot-montagnes-i.png` | il a choisi l'idée 10 (2/1) | `kit/cachot-montagnes-*.png` | chantier : montagnes |
@@ -222,13 +222,13 @@
 | `ile/paysage-montagnes.png` | pas de phrase |
 | `ile/paysage-plaines.png` | pas de phrase |
 | `ile/paysage-port.png` | pas de phrase |
-| `kit/cachot-montagnes-1-tour.png` | à juger |
-| `kit/cachot-montagnes-2-porte.png` | à juger |
-| `kit/cachot-montagnes-3-pont-du-bas.png` | à juger |
-| `kit/cachot-montagnes-4-milieu.png` | à juger |
-| `kit/cachot-montagnes-5-haute-tour.png` | à juger |
-| `kit/cachot-montagnes-ensemble.png` | à juger |
-| `kit/cachot-montagnes-ville.png` | à juger |
+| `archives/cachot-montagnes/cachot-montagnes-1-tour.png` | à juger |
+| `archives/cachot-montagnes/cachot-montagnes-2-porte.png` | à juger |
+| `archives/cachot-montagnes/cachot-montagnes-3-pont-du-bas.png` | à juger |
+| `archives/cachot-montagnes/cachot-montagnes-4-milieu.png` | à juger |
+| `archives/cachot-montagnes/cachot-montagnes-5-haute-tour.png` | à juger |
+| `archives/cachot-montagnes/cachot-montagnes-ensemble.png` | à juger |
+| `archives/cachot-montagnes/cachot-montagnes-ville.png` | à juger |
 | `kit/denrees.png` | deux points corrigés (28/12), jamais revu |
 | `kit/esquisse-camp-lac-a.png` | trois idées, à choisir |
 | `kit/esquisse-camp-lac-b.png` | trois idées, à choisir |

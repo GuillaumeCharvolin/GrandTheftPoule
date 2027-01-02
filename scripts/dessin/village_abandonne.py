@@ -73,29 +73,38 @@ def assombrit(im, sur, k=.6, dy=16, dx=-6):
 # ─── les ruines : les maisons du jeu (`village.py`, `chantier.py`), crevées ───
 import facades as FA, village as VI, chantier as CN, meubles as ME
 from facades import murs, toit, pignon, porte, fenetre, cheminee, tour_, porche, poteau, rends, pave, rondin, buche, groupe, PIERRE, MOELLON, TAILLE, CHENE, FONCE, NOIR, FER, CREPI, PLANCHE, gam as gam_
+FONCE_ = [*FONCE[:5]] if len(FONCE) >= 5 else FONCE
 VIEUX_BOIS = gam_('1c120a 38230f 573819 755026 916a38')      # le bois des maisons du jeu, grisé par les années
-def coupe_(im, ox, oy, prof, garde=(), dessus=None, mur=0, g=1, large=None):
-    """ne garde d'une façade que ce qui est sous le profil cassé prof(x) ; garde : des morceaux qui restent entiers (x0, x1) ; là où c'est le mur qui est cassé, on voit son épaisseur (dessus : ses tons) ; un seul trait noir tout autour"""
+def dessus_(a, x0, x1, y0, y1, T, g=1, debout=False):
+    """l'épaisseur d'un mur sans toit, vue d'en haut : des pierres (ou des bouts de sablière) bout à bout, chacune son ton, un joint sombre, le jour en haut ; debout : un mur de côté, qui va du fond vers nous"""
+    n = (y1-y0) if debout else (x1-x0); u = k = 0
+    while u < n:
+        l = 8+int(hache(k, g, 11)*6); l = n-u if n-u-l < 5 else l; c = T[(2, 3, 2, 3, 2)[(k+g) % 5]]; A, B, C, D = (x0, x1, y0+u, y0+u+l) if debout else (x0+u, x0+u+l, y0, y1); A, B, C, D = max(0, A), min(a.shape[1], B), max(0, C), min(a.shape[0], D)
+        if A < B and C < D: a[C:D, A:B] = (*c[:3], 255); a[C, A:B, :3] = T[4][:3] if not debout or u else c[:3]; a[D-1, A:B, :3] = T[1][:3]; a[C:D, B-1, :3] = T[1][:3] if not debout else T[4][:3]
+        u += l; k += 1
+def coupe_(im, ox, oy, prof, garde=(), dessus=None, mur=0, g=1, large=None, rang=8, ep=6, lim=None):
+    """ne garde d'une façade que ce qui est sous le profil cassé prof(x) ; garde : des morceaux qui restent entiers (x0, x1). Le mur casse entre deux pierres, rang par rang (rang : la hauteur d'une pierre), et là où il n'a plus de toit on voit son épaisseur (dessus : ses tons ; ep) ; un seul trait noir tout autour"""
     a = np.array(im); h, w = a.shape[:2]; o = (a[..., 3] > 0) & (a[..., 3] < 255); p = np.full(w, 999); u = -ox; k = 0; X = []
     while u < w-ox:
-        l = 5+int(hache(k, g)*6); q = round(prof(u+l/2)+(hache(k, g, 5)-.5)*5); p[max(0, u+ox):max(0, u+l+ox)] = q; X.append(u+ox); u += l; k += 1
+        v = prof(u+5); m = dessus is not None and v < mur+4; l = (9 if m else 5)+int(hache(k, g)*6); v = prof(u+l/2); q = min(mur-(8 if lim else 0), round(v/rang)*rang) if m else round(v+(hache(k, g, 5)-.5)*5); A, B = max(0, u+ox), max(0, min(w, u+l+ox)); p[A:B] = q; m and q > 0 and X.append((A, B, int(q))); u += l; k += 1
     for c, d in garde: p[c+ox:d+ox] = 999
-    if large: q = np.abs(np.arange(w)-ox) > large; p[q & (p < mur+14)] = -99      # le bord du toit ne reste pas en l'air
-    Y = oy-np.arange(h)[:, None]; coupe = (a[..., 3] == 255) & (Y > p[None]); a[coupe | o & (Y > np.maximum(0, p)[None])] = 0
-    if dessus is not None:
-        for x in range(w):
-            if p[x] >= mur or p[x] <= 0: continue
-            y = oy-p[x]
-            if 4 <= y < h-2 and a[y+2, x, 3] == 255:
-                t = dessus[2 if x not in X else 0]
-                for j in range(4): a[y-j, x] = (*(dessus[3] if j == 3 else t)[:3], 255)
-                a[min(h-1, y+1), x, :3] = dessus[0][:3]
+    po = p.copy()
+    if large: q = np.abs(np.arange(w)-ox) > large; p[q & (p < mur+14)] = 10      # le bord du toit ne reste pas en l'air
+    Y = oy-np.arange(h)[:, None]; coupe = (a[..., 3] == 255) & (Y > p[None]); a[coupe | o & (Y > np.maximum(0, po)[None])] = 0
+    for n, (A, B, q) in enumerate(X):
+        y = oy-q; c = [x for x in range(A, B) if 0 < y < h-3 and a[y+2, x, 3] == 255 and p[x] == q and abs(x-ox+.5) < (lim or 999)]
+        if len(c) > 2: dessus_(a, c[0], c[-1]+1, y-ep+1, y+1, dessus, g+n)
     m = a[..., 3] == 255; noir = m & (a[..., :3].sum(-1) == 0); b = ~m & (decale(m & ~noir, 1, 0) | decale(m & ~noir, -1, 0) | decale(m & ~noir, 0, 1) | decale(m & ~noir, 0, -1)); a[b] = N
+    return Image.fromarray(a)
+def ferme_(im):
+    """le trait du dehors ne fait qu'un pixel : un pixel noir qui ne borde aucune couleur s'en va"""
+    a = np.array(im); m = a[..., 3] == 255; n = m & (a[..., :3].sum(-1) == 0); c = m & ~n; v = decale(c, 1, 0, False) | decale(c, -1, 0, False) | decale(c, 0, 1, False) | decale(c, 0, -1, False); ext = ~m
+    for _ in range(3): q = n & ~v & (decale(ext, 1, 0, False) | decale(ext, -1, 0, False) | decale(ext, 0, 1, False) | decale(ext, 0, -1, False)); a[q] = 0; ext |= q
     return Image.fromarray(a)
 def cerne_(im):
     """un trait noir autour de ce qui n'en a pas"""
     a = np.array(im); m = (a[..., 3] == 255) & (a[..., :3].sum(-1) > 0); b = ~m & (decale(m, 1, 0) | decale(m, -1, 0) | decale(m, 0, 1) | decale(m, 0, -1)); a[b] = N; return Image.fromarray(a)
-def simple_(im, long=5):
+def simple_(im, long=3):
     """un seul trait noir là où deux corps se touchent : d'un trait double, debout ou couché, il ne reste que la moitié"""
     a = np.array(im)
     for q in (a, a.transpose(1, 0, 2)):
@@ -116,56 +125,50 @@ def troue_(im, ox, oy, L):
                 bord = i in (0, w-1) or j in (0, h-1); c = (i < 5 and j < 4 and hache(x, z) < .5) or (i > w-5 and j > h-5)
                 if c: continue
                 pt_(im, ox+x+i, oy-z+j, N if bord or (i == 5 and j < 5 and hache(x, z) < .5) else VIEUX_BOIS[3 if j % 6 == 1 else 2] if j % 6 in (1, 2) else VIEUX_BOIS[2] if i % 11 == 6 else VIEUX_BOIS[0])
-def tuiles_(im, x, y, P, n, l, g=1):
-    """les tuiles du toit, tombées par terre : chacune a son ton, aucune ne se touche"""
-    T = P['toit']; r = random.Random(g); Q = []
-    for _ in range(300):
-        if len(Q) == n: break
-        w, h = r.choice(((6, 4), (7, 4), (5, 5), (8, 4))); a, b = round(x+max(-1, min(1, r.gauss(0, .5)))*l), y+r.randint(-4, 6)
-        if all(a > u+m+1 or u > a+w+1 or b-h-1 > v or v-o-1 > b for u, v, m, o in Q): Q.append((a, b, w, h))
-    for k, (a, b, w, h) in enumerate(sorted(Q, key=lambda q: q[1])):
-        for j in range(-1, h+1):
-            for i in range(-1, w+1):
-                if (i in (-1, w)) and (j in (-1, h)): continue
-                pt_(im, a+i, b-j, N if i in (-1, w) or j in (-1, h) else T[min(4, (4 if j == h-1 else 1 if j == 0 or i == 0 else 3 if i == w-1 else 2)-(k % 3 == 0)+0)])
-def bout(im, x, y, l, g=0, m=None):
-    """une poutre couchée par terre, comme celles du chantier (`chantiers.poutre`) : un bout coupé net, l'autre cassé en escalier"""
-    T = m or VIEUX_BOIS; h = 7; D = {}
-    for i in range(l):
-        d = (i-(l-5) if g % 2 == 0 else 4-i)
-        for j in range(h):
-            if d >= 0 and (1, 4, 2, 0, 3, 5, 1)[(j+g) % 7] < d: continue
-            D[x+i, y-j] = T[4 if j == h-1 else 1 if j == 0 else 2 if (i*3+j*7+g*5) % 23 < 7 else 3]
-    s = l-1 if g % 2 else 0      # le bout coupé : le bois clair
-    for j in range(h): D[x+s, y-j] = T[4]
-    [pt_(im, a+c, b+d, N) for a, b in D for c, d in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (a+c, b+d) not in D]; [pt_(im, a, b, c) for (a, b), c in D.items()]
-def maison_ruinee(pays, w=52, D=50, h=42, stade=2, prof=None, fond=None, garde=(), porte_=-1, ouvert=None, dedans=None, chev=(), chem=None, g=1, plein=None, noir=(), debris=(), W=None, trous=(), H=230, devant=(), faitage=None):
-    """une maison du jeu après la guerre : sa façade et son toit crevés selon prof, et dessous son plancher, son mur du fond, ses chevrons, ce qui y est resté"""
-    P = FA.couvert(pays); W = W or 2*w+100; kw = dict(W=W, H=H, bas=44)
+TAS = {      # des tas dessinés à la main, du fond vers nous : (x, y, z) du bas de chaque bloc
+    'grand': ((-15, -6, 0), (-1, -6, 0), (13, -6, 0), (-8, -6, 8), (6, -6, 8), (-22, 1, 0), (-8, 1, 0), (7, 1, 0), (20, 1, 0), (0, 1, 8), (-11, 8, 0), (14, 9, 0), (34, 4, 0)),
+    'petit': ((-7, -4, 0), (7, -4, 0), (0, -4, 8), (-15, 3, 0), (0, 3, 0), (14, 3, 0), (-27, 6, 0)),
+    'bas': ((-9, -3, 0), (5, -3, 0), (-17, 4, 0), (-2, 4, 0), (12, 4, 0), (26, 5, 0))}
+def tas_(im, x, y, L, forme='petit', g=1, s=1):
+    """un tas de décombres : des pierres et des tuiles posées les unes sur les autres ; chaque bloc a son dessus clair, sa face, son ton à lui, et un seul trait le sépare de son voisin. L : les matières, (tons, hauteur de la face)"""
+    Q = sorted(((v, z, s*u) for u, v, z in TAS[forme])); a = np.array(im); h, w = a.shape[:2]; Yy, Xx = np.mgrid[:h, :w]; e = (((Xx-x+5)/(30 if forme != 'petit' else 22))**2+((Yy-y-2)/9)**2 < 1) & (a[..., 3] == 0); a[e] = (0, 0, 0, 88); im.paste(Image.fromarray(a))
+    for k, (v, z, u) in enumerate(Q):
+        T, f = L[int(hache(k, g, 21)*len(L))]; l = 11+int(hache(k, g, 22)*4); A, B = x+round(u)-l//2, y+v-(z if f > 4 else round(z*.75)); d = (0, 1, 0, -1)[(k*3+g) % 4]; t = lambda n: T[max(0, min(4, n+d))]; top = 4 if f > 4 else 3
+        for j in range(-1, f+top+1):
+            for i in range(-1, l+1):
+                n = j in (-1, f+top) or i in (-1, l)
+                if (i in (-1, l)) and (j in (-1, f+top)): continue
+                pt_(im, A+i, B-j, N if n else t(0) if j == f else (t(4) if i > l//3 and j == f+top-1 else t(3)) if j > f else t(1) if j == 0 or i == 0 else t(3) if i == l-1 or j == f-1 and i > l//2 else t(2))
+def poutre_(im, ox, oy, x0, x1, y, casse=1, m=None):
+    """une poutre du toit, couchée par terre : le bois des maisons (`volumes`, son fil, ses deux faces), un bout arraché en échardes"""
+    i = rends([pave(x0, x1, y-5, y, 0, 6, m or CHENE, 'bois', lame=6, g=groupe(), dt=0)], W=im.width, H=im.height, bas=im.height-oy)[0]; a = np.array(i); Y = np.arange(a.shape[0]); q = np.array((0, 5, 2, 7, 3, 1, 6, 2, 4, 0, 5))[(Y+x0) % 11]; X = np.arange(a.shape[1])[None]-ox
+    z = (X > x1-q[:, None]) if casse > 0 else (X < x0+q[:, None]); a[z] = 0; im.alpha_composite(cerne_(Image.fromarray(a)))
+def baie_(x, stade=2, w=18, h=31):
+    """l'entrée sans sa porte : il n'en reste que le cadre et le seuil (ceux de `facades.porte`) ; le passage, `maison_ruinee` le perce"""
+    a, b = x-w/2, x+w/2; L = [pave(a-5, b+5, 0, 7, 0, 2.4, PIERRE, 'maconne', h=8, l=15, g=groupe(), dt=1)]
+    if stade > 1: e = groupe(); return L+[pave(c, c+5, 0, 3.6, k*8, min(h+4, k*8+8), PIERRE, 'uni', g=e, dt=1+(k+j) % 2) for j, c in enumerate((a-5, b)) for k in range(int(h//8)+1)]+[pave(a-6, b+6, 0, 4, h, h+7, PIERRE, 'maconne', h=9, l=13, g=e, dt=1)]
+    q = groupe(); return L+[pave(c, c+3, 0, 4, 0, h+3, FONCE, axe='z', g=q, dt=1) for c in (a-3, b)]+[pave(a-4, b+4, 0, 4.6, h, h+4, FONCE, g=q, dt=1)]
+def maison_ruinee(pays, w=52, D=50, h=42, stade=2, prof=None, fond=None, garde=(), porte_=-1, dedans=None, chem=None, g=1, plein=None, noir=(), debris=(), W=None, trous=(), H=230, devant=(), baie=None):
+    """une maison du jeu après la guerre, sans sa porte : sa façade et son toit crevés selon prof, et dessous son plancher, ses murs du fond et des côtés, dont on voit l'épaisseur, ce qui y est resté ; baie : l'entrée (milieu, largeur, hauteur)"""
+    W = W or 2*w+100; kw = dict(W=W, H=H, bas=44); f = fond or (lambda u: h); baie = baie or (porte_*(w-19), 18, 31); tons, rang = (PIERRE, 8) if stade > 1 else (FONCE_, 5)
     q = groupe(); fm, ft = (MOELLON, dict(t='maconne', h=8, l=17)) if stade == 2 else (PLANCHE, dict(t='bois', lame=5, long=46)) if pays == 'port' else (CREPI, dict(t='crepi'))
-    base = rends([pave(-w, w, -D, 0, 0, 2, VIEUX_BOIS, 'bois', lame=5, g=groupe(), dt=0), pave(-w, w, -D, -D+5, 0, h, fm, g=q, dt=0, graine=9, **ft), pave(-w, -w+5, -D+5, 0, 0, 9, PIERRE, 'maconne', h=9, l=12, g=q, dt=1), pave(w-5, w, -D+5, 0, 0, 9, PIERRE, 'maconne', h=9, l=12, g=q, dt=1), pave(-w, w, -2, 0, 0, 7, PIERRE, 'maconne', h=7, l=16, g=groupe(), dt=1)], **kw)
-    i, ox, oy = base; a = np.array(i); f = fond or (lambda u: h)      # le mur du fond, cassé lui aussi
-    sol_z = oy+(-D+5); mur_ = Image.fromarray(a.copy()); b = a.copy(); b[:sol_z] = 0; a2 = a.copy(); a2[sol_z:] = 0; fond_ = coupe_(Image.fromarray(a2), ox, sol_z, f, dessus=PIERRE if stade > 1 else VIEUX_BOIS, mur=h-2, g=g+3); s = Image.fromarray(b)
-    im = Image.new('RGBA', i.size); im.alpha_composite(s); im.alpha_composite(fond_); z = np.array(im)
-    k = (z[..., 3] == 255) & (np.mgrid[:H, :W][0] >= sol_z) & (np.mgrid[:H, :W][0] < sol_z+6); z[k, :3] = (z[k, :3]*.6).astype(np.uint8); im = Image.fromarray(z)
-    if chem: c = rends(chem, **kw)[0]; im.alpha_composite(c)
-    if dedans:
-        c = rends(dedans(), **kw)[0]; im.alpha_composite(c)
-    [f(im, ox, oy) for f in debris]
-    if chev: im.alpha_composite(cerne_(rends(chevrons_(chev, h, D), **kw)[0]))
-    if faitage: x0, x1, c = faitage; bout(im, ox+x0, oy-round(h+D+3), x1-x0, c)
-    if plein is None:
-        d = porte_*(w-19); plein = murs(-w, w, h, D, pays, stade, sauf=[(d, 9)])+toit(-w, w, D, h, pays, stade=stade)+porte(d, stade=stade)+[x for c in noir for x in vide_(c)]
-    F = rends(plein, **kw)[0]; F = coupe_(F, ox, oy, prof, garde, PIERRE if stade > 1 else VIEUX_BOIS, h, g, w+2 if H == 230 else None); troue_(F, ox, oy, trous)
-    im.alpha_composite(F); im = simple_(im); [f(im, ox, oy) for f in devant]; return im, ox, oy
+    L = [pave(-w, w, -D, 0, 0, 2, VIEUX_BOIS, 'bois', lame=5, g=groupe(), dt=0), pave(-w, w, -D, -D+6, 0, h, fm, g=q, dt=0, graine=9, **ft)]
+    if fm is CREPI: p_ = groupe(); L += [pave(x-2.5, x+2.5, -D+6, -D+7.4, 0, h, FONCE, axe='z', g=p_, dt=0) for x in np.linspace(-w+9, w-9, 4)]+[pave(-w, w, -D+6, -D+7.6, 0, 4, FONCE, g=p_, dt=0)]
+    i, ox, oy = rends(L, **kw); a = np.array(i); s_ = oy-D+6; b = a.copy(); b[:s_+2] = 0; a[s_+2:] = 0; fond_ = coupe_(Image.fromarray(a), ox, s_, f, dessus=tons, mur=h, g=g+3, rang=rang)
+    im = Image.new('RGBA', i.size); im.alpha_composite(Image.fromarray(b)); im.alpha_composite(fond_); z = np.array(im); Yy = np.mgrid[:H, :W][0]; k = (z[..., 3] == 255) & (Yy >= s_+2) & (Yy < s_+8); z[k, :3] = (z[k, :3]*.6).astype(np.uint8)
+    for s in (-1, 1):      # les murs de côté : on n'en voit que le dessus, qui descend du fond vers la façade
+        A = ox-w if s < 0 else ox+w-6; c = A+3; haut_ = np.nonzero(z[:s_, c, 3] == 255)[0]; y0 = (haut_[0]+1 if len(haut_) else s_-h); y1 = oy-max(6, round(prof(s*(w-3)))) if prof(s*(w-3)) < h+4 else oy-h
+        if y1 > y0+4: dessus_(z, A, A+6, y0, y1+1, tons, g+s+5, debout=True); z[y0:y1+1, A+6 if s < 0 else A-1] = N; k = z[y0:y1+1, A-1 if s < 0 else A+6]; k[:] = N
+    im = Image.fromarray(z); [im.alpha_composite(rends(c, **kw)[0]) for c in (chem, dedans and dedans()) if c]; [f_(im, ox, oy) for f_ in debris]
+    plein = plein or murs(-w, w, h, D, pays, stade, sauf=[(baie[0], baie[1]/2)])+toit(-w, w, D, h, pays, stade=stade)+baie_(baie[0], stade)+[x for c in noir for x in vide_(c)]
+    F = coupe_(rends(plein, **kw)[0], ox, oy, prof, garde, tons, h, g, w+2, rang, lim=w); troue_(F, ox, oy, trous); a = np.array(F); x, l, e = baie; c = np.s_[oy-e+1:oy-3, round(ox+x-l/2)+1:round(ox+x+l/2)-1]; a[c if e else np.s_[:0]] = 0
+    if not e: im.alpha_composite(Image.fromarray(a)); return ferme_(simple_(im)), ox, oy      # pas d'entrée
+    z = np.array(im); n = e-4; k = np.arange(n); z[c][k < n-13] = (*NOIR[1][:3], 255); z[c][n-13:, :, :3] = (z[c][n-13:, :, :3]*np.linspace(.3, .8, 13).round(1)[:, None, None]).astype(np.uint8); z[c[0], c[1].start:c[1].start+2, :3] = (z[c[0], c[1].start:c[1].start+2, :3]*.5).astype(np.uint8)      # il fait sombre dedans ; le jour n'entre que par le seuil, sur le plancher
+    m = z[c]; m[m[..., 3] < 255] = (*VIEUX_BOIS[0][:3], 255); im = Image.fromarray(z); im.alpha_composite(Image.fromarray(a)); z = np.array(im); u0, u1 = c[1].start-1, c[1].stop; z[c[0], u0] = z[c[0], u1] = N; z[c[0].start-1, u0:u1+1] = N; z[c[0].stop, u0:u1+1] = N
+    im = ferme_(simple_(Image.fromarray(z))); [f_(im, ox, oy) for f_ in devant]; return im, ox, oy
 def vide_(x, z=17, l=7, h=15):
     """une fenêtre sans vitre, comme sur le chantier : son cadre, le noir dedans"""
     g = groupe(); return [pave(x-l, x+l, 0, .6, z, z+h, NOIR, 'uni', g=groupe(), dt=0)]+[pave(x-l-2, x+l+2, 0, 3, a, a+3, VIEUX_BOIS, g=g, dt=1) for a in (z-3, z+h)]+[pave(x+a, x+a+3, 0, 3, z, z+h, VIEUX_BOIS, axe='z', g=g, dt=1) for a in (-l-3, l)]
-def chevrons_(X, h, D):
-    """les chevrons qui restent (`chantier.chevrons`) : (x, longueur) ; 1 : il monte jusqu'au faîte, moins : il est cassé"""
-    from volumes import taille; L = []; c = h+4
-    for x, l in X: L.append(taille([(0, 1, 1, c+2.4), (0, -1, -1, -c+1), (1, 0, 0, x+1.9), (-1, 0, 0, -x+1.9), (0, 1, 0, 4), (0, -1, 0, D/2*l)], VIEUX_BOIS, 'uni', groupe(), dt=1))
-    return L
 def herbes_(im, x0, x1, y, g=1, pas=23, sauf=None):
     """l'herbe au pied des murs (`tresors.touffes`, validée)"""
     import tresors as TR; a = np.array(im).astype(int); L = [(u, round(hache(u, g)*3), 2+int(hache(u, g, 2)*2)) for u in range(x0+4, x1-4, pas) if hache(u, g, 7) > .3]; TR.touffes(a, y, [q for q in L if 9 < q[0] < im.width-9 and (sauf is None or not sauf[y+q[1]-3:y+q[1]+2, q[0]-4:q[0]+5].any())], 0); return Image.fromarray(a.astype(np.uint8))
@@ -233,55 +236,57 @@ def ombre_():
     m = np.array(couronne(900, 400, [(390, 200, 300, 120), (210, 190, 120, 70), (600, 190, 150, 90)]))[..., 3] > 0; a = np.zeros((400, 900, 4), np.uint8); a[m] = (0, 0, 0, 84); return Image.fromarray(a), 450, 180
 # ─── chaque ruine ───
 def profil(*P): X, H = zip(*P); return lambda u: float(np.interp(u, X, H))
-bo = lambda x, y, l, g=0: lambda im, ox, oy: bout(im, ox+x, oy+y, l, g)
-tu = lambda x, y, pays, n, l, g=1: lambda im, ox, oy: tuiles_(im, ox+x, oy+y, FA.couvert(pays), n, l, g)
-pi = lambda x, y, n, l, g=1: lambda im, ox, oy: tuiles_(im, ox+x, oy+y, dict(toit=PIERRE), n, l, g)
+bo = lambda x, y, l, c=1, m=None: lambda im, ox, oy: poutre_(im, ox, oy, x, x+l, y, c, m)
+def ta(x, y, pays, forme='petit', g=1, s=1, pierre=True):
+    """un tas : les tuiles du royaume, et les pierres du mur"""
+    L = [(FA.couvert(pays)['toit'], 3)] if pays else []; L = L+[(PIERRE, 5), (MOELLON, 5)] if pierre else L; return lambda im, ox, oy: tas_(im, ox+x, oy+y, L, forme, g, s)
 def he(x0, x1, g=1):
     def f(im, ox, oy): im.paste(herbes_(im, ox+x0, ox+x1, oy+1, g))
     return f
 def ours():
     """la maison de l'ours : pierre et lauze, le toit crevé à droite"""
-    w = 60; return maison_ruinee('montagnes', w, 64, prof=profil((-70, 200), (-22, 200), (-20, 110), (-8, 94), (0, 74), (8, 44), (22, 20), (44, 12), (w, 34)), fond=profil((-w, 42), (6, 42), (24, 30), (44, 40), (w, 42)), chev=((-3, .9), (9, .45)), faitage=(-30, 4, 0), g=3, trous=((-48, 84, 17, 15),), noir=(-14,),
-        dedans=lambda: ME.tonneau(47, -42)+ME.caisse(24, -46), debris=[bo(8, -21, 42, 0)], devant=[tu(36, 12, 'montagnes', 9, 24, 7), he(-w, w, 3)])
+    w = 60; return maison_ruinee('montagnes', w, 64, prof=profil((-70, 200), (-22, 200), (-20, 110), (-8, 94), (0, 74), (8, 44), (22, 20), (44, 12), (w, 34)), fond=profil((-w, 42), (6, 42), (24, 30), (44, 40), (w, 42)), g=3, trous=((-48, 84, 17, 15),), noir=(-14,),
+        dedans=lambda: ME.tonneau(47, -42)+ME.caisse(24, -46), debris=[bo(8, -21, 42, 0)], devant=[he(-w, w, 3), ta(36, 12, 'montagnes', 'grand', 7, 1)])
 def renard():
     """la maison du renard : torchis et pans de bois, les tuiles de terre cuite ; l'autre moitié s'est effondrée, la cheminée tient encore"""
-    w = 62; return maison_ruinee('plaines', w, 64, stade=1, prof=profil((-70, 34), (-50, 26), (-30, 10), (-8, 16), (0, 40), (4, 66), (12, 84), (20, 108), (22, 200), (80, 200)), fond=profil((-w, 40), (-40, 42), (-10, 34), (20, 42), (w, 42)), porte_=1, chev=((9, .8), (-3, .4)), faitage=(-4, 30, 1), g=5, trous=((38, 88, 18, 14),),
-        chem=cheminee(-42, -50, 0, 92, 'plaines', w=16), dedans=lambda: ME.table(-30, 0, -34)+ME.tabouret(-46, -22), debris=[bo(-36, -14, 34, 1)], devant=[tu(-34, 12, 'plaines', 9, 24, 3), he(-w, w, 6)])
+    w = 62; return maison_ruinee('plaines', w, 64, stade=1, prof=profil((-70, 34), (-50, 26), (-30, 10), (-8, 16), (0, 40), (4, 66), (12, 84), (20, 108), (22, 200), (80, 200)), fond=profil((-w, 40), (-40, 42), (-10, 34), (20, 42), (w, 42)), porte_=1, g=5, trous=((38, 88, 18, 14),),
+        chem=cheminee(-42, -50, 0, 92, 'plaines', w=16), dedans=lambda: ME.table(-30, 0, -34)+ME.tabouret(-46, -22), debris=[bo(-36, -14, 34, 1)], devant=[he(-w, w, 6), ta(-34, 12, 'plaines', 'grand', 3, -1)])
 def vison():
     """la maison du vison : des planches et des bardeaux gris, l'avant ouvert"""
-    w = 60; return maison_ruinee('port', w, 64, stade=1, prof=profil((-70, 200), (-28, 200), (-26, 112), (-14, 92), (-6, 62), (0, 40), (8, 14), (30, 8), (42, 20), (w, 38)), fond=profil((-w, 42), (10, 42), (30, 24), (w, 38)), chev=((-9, .9), (3, .5)), faitage=(-36, -2, 0), g=8, trous=((-52, 76, 16, 15),),
-        dedans=lambda: ME.tonneau_couche(22, 46, -38, 9)+ME.caisse(6, -46), debris=[bo(6, -16, 46, 0)], devant=[tu(28, 12, 'port', 8, 24, 9), he(-w, w, 9)])
+    w = 60; return maison_ruinee('port', w, 64, stade=1, prof=profil((-70, 200), (-28, 200), (-26, 112), (-14, 92), (-6, 62), (0, 40), (8, 14), (30, 8), (42, 20), (w, 38)), fond=profil((-w, 42), (10, 42), (30, 24), (w, 38)), g=8, trous=((-52, 76, 16, 15),),
+        dedans=lambda: ME.tonneau_couche(22, 46, -38, 9)+ME.caisse(6, -46), debris=[bo(6, -16, 46, 0)], devant=[he(-w, w, 9), ta(28, 12, 'port', 'petit', 9, 1)])
 def forge():
     """la forge où l'on fondit les trois trésors : celle de l'outilleur (`village.outilleur`), son toit tombé ; la grosse cheminée et l'enclume sont restées"""
-    w, h, D = 66, 44, 60; x = w-30; q = groupe(); L = murs(-w, w, h, D, 'hors', 2, sauf=[(-w+24, 9), (x, 20)])+toit(-w, w, D, h, 'hors', stade=2)+porte(-w+24, stade=2)
+    w, h, D = 66, 44, 60; x = w-30; q = groupe(); L = murs(-w, w, h, D, 'hors', 2, sauf=[(-w+24, 9), (x, 20)])+toit(-w, w, D, h, 'hors', stade=2)+baie_(-w+24)
     foyer = cheminee(x, -36, 0, 128, 'plaines', 2, w=30)+[pave(x-20, x+20, -54, -28, 0, 34, PIERRE, 'maconne', h=8, l=13, g=q, dt=1), pave(x-22, x+22, -55, -26, 34, 38, PIERRE, 'maconne', h=8, l=16, g=groupe(), dt=1), pave(x-11, x+11, -28, -27.4, 8, 26, NOIR, 'maconne', h=5, l=9, g=groupe(), dt=1)]
-    return maison_ruinee('hors', w, D, h, prof=profil((-80, 200), (-38, 200), (-36, 104), (-26, 92), (-18, 70), (-8, 42), (2, 20), (16, 8), (54, 6), (w, 28)), fond=profil((-w, 44), (0, 44), (20, 30), (w, 40)), plein=L, chem=foyer, chev=((-18, .8), (-6, .4)), faitage=(-46, -12, 0), g=4, trous=((-58, 84, 17, 15),), dedans=lambda: ME.enclume(x-2, -8)+ME.caisse(0, -36), debris=[bo(-16, -14, 30, 0)], devant=[tu(0, 12, 'hors', 8, 26, 5), he(-w, w, 4)])
+    return maison_ruinee('hors', w, D, h, prof=profil((-80, 200), (-38, 200), (-36, 104), (-26, 92), (-18, 70), (-8, 42), (2, 20), (16, 8), (54, 6), (w, 28)), fond=profil((-w, 44), (0, 44), (20, 30), (w, 40)), plein=L, baie=(-w+24, 18, 31), chem=foyer, g=4, trous=((-58, 84, 17, 15),), dedans=lambda: ME.enclume(x-2, -8)+ME.caisse(0, -36), debris=[bo(-16, -14, 30, 0)], devant=[he(-w, w, 4), ta(0, 12, 'hors', 'petit', 5, 1)])
 def remise():
     """une petite grange de planches, sous l'arbre : le pignon tient, un pan du toit est tombé (`village.grange`)"""
     FA.USAGE.append('recolte'); w, h, D = 38, 36, 52; L = murs(-w, w, h, D, 'plaines', 1, sauf=[(0, 14)])+pignon(-w, w, D, h, 'plaines', stade=1)+[pave(-13, 13, 0, .8, 0, 32, NOIR, 'uni', g=groupe(), dt=-1)]+[pave(a, a+3, 0, 3, 0, 34, FONCE, axe='z', g=groupe(), dt=1) for a in (-16, 13)]+[pave(-17, 17, 0, 4, 32, 36, FONCE, g=groupe(), dt=1)]
-    i = maison_ruinee('plaines', w, D, h, stade=1, prof=profil((-60, 200), (10, 200), (11, 118), (17, 100), (20, 62), (26, 36), (w, 30)), fond=profil((-w, 36), (w, 36)), plein=L, dedans=lambda: ME.tonneau(28, -24), debris=[], devant=[tu(28, 11, 'plaines', 7, 18, 6), he(-w, w, 8)], g=6); FA.USAGE.pop(); return i
+    i = maison_ruinee('plaines', w, D, h, stade=1, prof=profil((-60, 200), (10, 200), (11, 118), (17, 100), (20, 62), (26, 36), (w, 30)), fond=profil((-w, 36), (w, 36)), plein=L, baie=(0, 26, 32), dedans=lambda: ME.tonneau(28, -24), debris=[], devant=[he(-w, w, 8), ta(28, 11, 'plaines', 'bas', 6, 1)], g=6); FA.USAGE.pop(); return i
 def tour_cassee():
     """la tour du hameau : celle de la caserne (`village.caserne`), un coin tombé ; elle guettait la mer"""
-    w, h, D = 27, 136, 44; L = tour_(-w, w, -D, 0, h, 2, socle=False)+[pave(-w-1, w+1, -3, 1.6, 0, 10, PIERRE, 'maconne', h=10, l=18, g=groupe(), dt=1)]+porte(0, stade=2)+[pave(-3.4, 3.4, 0, 1.4, z-2, z+15, PIERRE, 'uni', g=groupe(), dt=2) for z in (58, 96)]+[pave(-1.2, 1.2, 0, 1.8, z, z+13, NOIR, 'uni', g=groupe(), dt=-2) for z in (58, 96)]
-    return maison_ruinee('hors', w, D, h, prof=profil((-40, 300), (-12, 300), (-10, 150), (-4, 132), (6, 118), (14, 92), (w, 78)), fond=profil((-w, 136), (4, 128), (w, 96)), plein=L, debris=[], devant=[pi(20, 12, 9, 22, 4), he(-w, w, 2)], g=7, H=290, W=180)
+    w, h, D = 27, 136, 44; L = tour_(-w, w, -D, 0, h, 2, socle=False)+[pave(-w-1, w+1, -3, 1.6, 0, 10, PIERRE, 'maconne', h=10, l=18, g=groupe(), dt=1)]+baie_(0)+[pave(-3.4, 3.4, 0, 1.4, z-2, z+15, PIERRE, 'uni', g=groupe(), dt=2) for z in (58,)]+[pave(-1.2, 1.2, 0, 1.8, z, z+13, NOIR, 'uni', g=groupe(), dt=-2) for z in (58,)]
+    return maison_ruinee('hors', w, D, h, prof=profil((-w, 128), (-14, 128), (-12, 120), (0, 112), (8, 96), (w, 80)), fond=profil((-w, 136), (0, 136), (12, 112), (w, 96)), plein=L, baie=(0, 18, 31), debris=[], devant=[he(-w, w, 2), ta(38, 10, None, 'grand', 4, 1)], g=7, H=290, W=180)
 def h1():
-    w = 52; return maison_ruinee('port', w, 58, prof=profil((-70, 200), (-18, 200), (-16, 104), (-4, 84), (4, 62), (10, 42), (24, 22), (w, 30)), fond=profil((-w, 42), (w, 42)), chev=((4, .7),), faitage=(-26, 10, 0), g=11, trous=((-42, 78, 16, 14),), dedans=lambda: ME.tonneau(36, -36), debris=[bo(6, -18, 36, 0)], devant=[tu(26, 12, 'port', 8, 22, 2), he(-w, w, 5)])
+    w = 52; return maison_ruinee('port', w, 58, prof=profil((-70, 200), (-18, 200), (-16, 104), (-4, 84), (4, 62), (10, 42), (24, 22), (w, 30)), fond=profil((-w, 42), (w, 42)), g=11, trous=((-42, 78, 16, 14),), dedans=lambda: ME.tonneau(36, -36), debris=[bo(6, -18, 36, 0)], devant=[he(-w, w, 5), ta(26, 12, 'port', 'petit', 2, 1)])
 def h2():
     """il n'en reste presque que les murs"""
-    w = 48; return maison_ruinee('port', w, 58, stade=2, prof=profil((-60, 42), (-44, 40), (-20, 46), (0, 30), (16, 12), (30, 10), (w, 26)), fond=profil((-w, 42), (-10, 26), (20, 42), (w, 42)), g=13, noir=(), dedans=lambda: ME.caisse(-30, -42)+ME.tonneau_couche(16, 38, -40, 8), debris=[bo(-14, -30, 40, 0), bo(4, -16, 36, 1)], devant=[pi(20, 12, 8, 24, 3), he(-w, w, 7)])
+    w = 48; return maison_ruinee('port', w, 58, stade=2, prof=profil((-60, 42), (-44, 40), (-20, 46), (0, 30), (16, 12), (30, 10), (w, 26)), fond=profil((-w, 42), (-10, 26), (20, 42), (w, 42)), g=13, noir=(), dedans=lambda: ME.caisse(-30, -42)+ME.tonneau_couche(16, 38, -40, 8), debris=[bo(-14, -30, 40, 0), bo(4, -16, 36, 1)], devant=[he(-w, w, 7), ta(20, 12, None, 'petit', 3, 1)])
 def h3():
-    w = 50; return maison_ruinee('port', w, 58, stade=1, prof=profil((-60, 30), (-36, 12), (-12, 16), (-2, 42), (2, 66), (10, 88), (16, 104), (18, 200), (70, 200)), fond=profil((-w, 36), (-20, 42), (w, 42)), porte_=1, chev=((6, .7), (-5, .4)), faitage=(-4, 26, 1), g=12, chem=cheminee(-30, -46, 0, 84, 'port', w=14), dedans=lambda: ME.tabouret(-12, -28), debris=[bo(-36, -14, 32, 1)], devant=[tu(-28, 12, 'port', 7, 20, 8), he(-w, w, 11)])
+    w = 50; return maison_ruinee('port', w, 58, stade=1, prof=profil((-60, 30), (-36, 12), (-12, 16), (-2, 42), (2, 66), (10, 88), (16, 104), (18, 200), (70, 200)), fond=profil((-w, 36), (-20, 42), (w, 42)), porte_=1, g=12, chem=cheminee(-30, -46, 0, 84, 'port', w=14), dedans=lambda: ME.tabouret(-12, -28), debris=[bo(-36, -14, 32, 1)], devant=[he(-w, w, 11), ta(-28, 12, 'port', 'bas', 8, -1)])
 def chapelle():
     """la chapelle effondrée : la nef sous son pignon de pierre, sa rosace vide, le toit crevé ; son clocher (la tour de la caserne) a perdu le haut, et sa cloche"""
-    w, h, D = 56, 74, 104; q = groupe(); L = murs(-w, w, h, D, 'hors', 2, sauf=[(0, 14)])+pignon(-w, w, D, h, 'hors', stade=2)+porte(0, w=26, h=40, stade=2, double=True)
+    w, h, D = 56, 74, 104; q = groupe(); L = murs(-w, w, h, D, 'hors', 2, sauf=[(0, 14)])+pignon(-w, w, D, h, 'hors', stade=2)+baie_(0, 2, 26, 40)
     L += vide_(-36, 20, 6, 24)+vide_(36, 20, 6, 24)
-    a = -w-46; L += tour_(a, -w+4, -46, 8, 176, 2, socle=False)+[pave(a-1, -w+5, 5, 9, 0, 10, PIERRE, 'maconne', h=10, l=18, g=groupe(), dt=1)]+[pave(a+17, a+33, 8, 9, 140, 164, PIERRE, 'uni', g=q, dt=2), pave(a+20, a+30, 8, 9.6, 142, 161, NOIR, 'uni', g=groupe(), dt=-2)]+[pave(a-1, -w+5, 7, 9.6, z, z+4, PIERRE, 'maconne', h=4, l=14, g=groupe(), dt=1) for z in (70, 126)]
+    v = 25; T = tour_(-v, v, -46, 0, 176, 2, socle=False)+[pave(-v-1, v+1, -3, 1, 0, 10, PIERRE, 'maconne', h=10, l=18, g=groupe(), dt=1)]+[pave(-8, 8, 0, 1, 124, 148, PIERRE, 'uni', g=q, dt=2), pave(-5, 5, 0, 1.6, 126, 145, NOIR, 'uni', g=groupe(), dt=-2)]+[pave(-v-1, v+1, -1, 1.6, z, z+4, PIERRE, 'maconne', h=4, l=14, g=groupe(), dt=1) for z in (58, 112)]
+    clocher = maison_ruinee('hors', v, 46, 176, prof=profil((-v, 168), (-10, 168), (-8, 160), (8, 152), (v, 160)), fond=profil((-v, 168), (0, 160), (v, 168)), plein=T, baie=(0, 0, 0), g=2, H=300, W=160)[0]
     def rosace(im, ox, oy):
         for y in range(-15, 16):
             for x in range(-15, 16):
                 d = math.hypot(x, y)
                 if d < 14.6: pt_(im, ox+x, oy-98+y, N if d > 13.6 else PIERRE[3 if x+y < 4 else 2] if d > 10.6 else N if d > 9.6 else PIERRE[2] if min(abs(x), abs(y)) < 1 or d < 2.4 else NOIR[1])
-    return maison_ruinee('hors', w, D, h, prof=profil((-110, 190), (-96, 196), (-84, 176), (-70, 186), (-49, 168), (-48, 400), (20, 400), (21, 206), (27, 190), (29, 140), (34, 120), (36, 74), (46, 50), (w, 44)), fond=profil((-w, 74), (10, 74), (30, 60), (w, 74)), plein=L, debris=[bo(22, -40, 32, 1), bo(28, -62, 28, 0)], devant=[rosace, tu(44, 14, 'hors', 9, 22, 4), pi(-60, 20, 7, 24, 3), he(-102, w, 3)], g=9, H=340, W=300)
+    return maison_ruinee('hors', w, D, h, prof=profil((-110, 400), (20, 400), (21, 206), (27, 190), (29, 140), (34, 120), (36, 74), (46, 50), (w, 44)), fond=profil((-w, 74), (10, 74), (30, 60), (w, 74)), plein=L, baie=(0, 26, 40), devant=[rosace, lambda im, ox, oy: im.alpha_composite(clocher, (ox-77-80, oy+8-256)), he(-102, w, 3), ta(44, 14, 'hors', 'grand', 4, 1), ta(-60, 20, None, 'petit', 3, -1)], g=9, H=340, W=300)
 RUINES = dict(chapelle=chapelle, ours=ours, renard=renard, vison=vison, forge=forge, remise=remise, tour=tour_cassee, h1=h1, h2=h2, h3=h3)
 def puits():
     """le puits du village : celui de la réserve, tel quel"""

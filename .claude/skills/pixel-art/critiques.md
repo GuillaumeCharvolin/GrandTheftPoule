@@ -309,3 +309,7 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 - **Un motif posé dans un dallage a son anneau** : la même pierre claire que le bord de la place, un trait de chaque côté (R, 31/12).
 - **Une tour qui dépasse d'un mur descend jusqu'au sol** (R, 31/12) : chercher ce qui dépasse sur les côtés, sinon elle flotte.
 - **Un chemin de ronde a une porte à chaque bout**, dans la tour qu'il touche (R, 31/12) : l'encadrement de profil `cathedrale.arc_cote`, à tous les paliers ; la tour dépasse le chemin d'au moins 50 px pour que la porte tienne sous son sol.
+- **Une corde nouée fait le tour de ce qu'elle serre** (R, 2/1/2027) : sa largeur se lit sur le bois, à cette hauteur ; elle le dépasse d'un pixel de chaque côté, descend devant, et son trait noir est fermé aux deux bouts. Modèle : `camp_foret2.collier`.
+- **Un poteau porte quelque chose** (R, 2/1/2027 : « les piliers vont nulle part ») : pied sur une pierre, tête sous une poutre, le toit posé sur la poutre, jamais un poteau dessiné par-dessus le toit.
+- **La touffe d'une ressource qu'on récolte ne sert pas de décor** (R, 2/1/2027, le lin) : le joueur croit pouvoir la cueillir. En décor : bottes, bouquets qui sèchent.
+- **Un camp vit de plusieurs choses** (R, 2/1/2027) : sa ressource, mais aussi viande, peaux, armes, butin ; pas un seul thème répété partout.

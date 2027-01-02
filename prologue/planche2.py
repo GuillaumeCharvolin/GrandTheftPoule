@@ -3,7 +3,7 @@ import functools, math, random, os, sys
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image, ImageDraw
-import batiments as B, lumiere as LU, planche4 as P, planche9 as P9
+import batiments as B, lumiere as LU, planche4 as P, planche8 as P8, planche9 as P9
 from planche4 import W, HI, N, TAU, c, XX, YY, bruit, plages, peint
 from planche7 import s_
 from planche8 import piece
@@ -28,13 +28,12 @@ def decor():
     rang([(150, gr(76, 'long', 1, 5, 160)), (428, gr(78, 'pignon', 1, 6, 160, 'rouge'))], 2.6, 6.4, G[8], 26); rang([(92, gr(80, 'pignon', 1, 8, 174, 'ocre')), (478, gr(88, 'long', 1, 9, 172))], 1.6, 5.4, G[7], 20); rang([(18, gr(90, 'long', 2, 11, 192, 'rouge'))], .6, 4.4, G[6], 0)
     # la place : la lumière coule vers nous sous l'arbre
     L = 152 + np.abs(XX - LX) * .03; Y_ = np.maximum(YY, 150); q = np.abs(XX - LX - 7 * np.sin((Y_ - 150) / 11)) / (30 + (Y_ - 150) * 1.5); v = 7.4 - q * 3. + (bruit(41, 30, 6, 3) - .5) * 3.2 - (Y_ - 150) / 30; k = (Y_ - 150) ** 1.0; rg = np.floor((Y_ - 150) / (3 + (Y_ - 150) / 16)); u = (XX - LX) / (5 + (Y_ - 150) * .16) + rg % 2 * .5; v = v - ((u - np.floor(u)) < .14) * 1. - (((Y_ - 150) / (3 + (Y_ - 150) / 16)) % 1 < .25) * .7; peint(im, crans(v, 1, 8), G, (YY >= L) & ~((XX < 64) & (YY < 192)) & ~((XX < 132) & (YY < 174)) & ~((XX > 434) & (YY < 172)) | (YY > 192)); return im
-def noble(im, t, x, y, qui, g):          # les trois familles, à contre-jour : trois silhouettes qu'on reconnaît
-    F = P9.FAM[qui]; w = 1.2 * s_(t, 1, x); D = G[1]; o = PO[2]; R = G[8]
-    def f(p, l):
-        if qui == 'ours': p([(-15, 0), (-17, -30), (-15, -44), (15, -44), (17, -30), (16, 0)], F[1]); p([(2, 0), (4, -40), (15, -40), (17, -30), (16, 0)], F[2]); p([(-19, -26), (-18, -42), (-10, -50), (10, -50), (18, -42), (19, -26), (12, -32), (6, -25), (0, -31), (-6, -25), (-12, -32)], c('2a1e26')); p([(6, -48), (10, -50), (18, -42), (19, -26), (12, -32)], c('6a4a3a')); p([(-7, -46), (-8, -56), (-4, -62), (5, -62), (9, -56), (8, -45), (4, -36), (-4, -38)], c('2a1e26')); p([(-8, -55), (-11, -52), (-7, -49)], c('a8745a')); l([(-8, -58), (8, -58)], o); l([(18, -42), (19, -27)], R); l([(-18, -41), (-10, -50), (-8, -57), (-4, -62), (5, -62)], R)
-        if qui == 'renard': p([(-6, -40), (6, -40), (8, -24), (17 + w * .4, 0), (-13 + w * .4, 0), (-7, -24)], F[1]); p([(2, -40), (6, -40), (8, -24), (17 + w * .4, 0), (6, 0)], F[2]); p([(-5, -38), (-6, -48), (-2, -53), (5, -52), (7, -46), (5, -36)], c('7a3c24')); p([(-6, -48), (-9, -46), (-5, -42)], c('c08a68')); p([(-5, -51), (7, -50), (10, -74)], F[2]); p([(10, -74), (7, -50), (12, -30), (19 + w, -22), (16 + w * .5, -44)], F[1]); l([(10, -74), (16 + w * .5, -44), (19 + w, -22)], R); l([(-5, -51), (10, -74)], R); l([(-7, -24), (8, -24)], o); l([(8, -24), (17 + w * .4, 0)], R)
-        if qui == 'belette': p([(-9, 0), (-9, -30), (-7, -42), (7, -42), (11, -30), (12, 0)], F[1]); p([(3, 0), (4, -40), (7, -42), (11, -30), (12, 0)], F[2]); p([(-10, -38), (-6, -46), (7, -46), (11, -37), (0, -33)], c('8c9488')); p([(-4, -44), (-6, -52), (-2, -56), (6, -54), (6, -44)], c('3a2822')); p([(-6, -52), (-12, -49), (-5, -46)], c('b88464')); p([(-14, -53), (-6, -56), (-5, -61), (6, -61), (8, -55), (14, -53), (0, -52)], F[2]); p([(4, -60), (14, -69), (24 + w, -66), (16, -59)], c('c8ccb0')); l([(4, -60), (14, -69), (24 + w, -66)], R); l([(7, -42), (11, -30), (12, 0)], R); l([(-13, 0), (-12, -32)], c('4a3430'), 2); l([(-14, -53), (-6, -56), (-5, -61), (6, -61)], R)
-    piece(im, x, y, f)
+def noble(im, t, x, y, qui, k=.66):       # les trois familles de la planche 8, tournées vers le messager : les mêmes gens, à contre-jour
+    a = Image.new('RGBA', (W, HI)); vraie = P8.piece; P8.piece = lambda _, X, Y, f: f(*(lambda d: (lambda q, c_: d.polygon([(x + u * k, y + v * k) for u, v in q], fill=c_), lambda q, c_, w=1: d.line([(x + u * k, y + v * k) for u, v in q], fill=c_, width=1)))(ImageDraw.Draw(a)))
+    try: getattr(P8, qui)(None, t)
+    finally: P8.piece = vraie
+    A = np.array(a); m = A[..., 3] > 0; z = A[..., :3].astype(float); z = z * .9 + np.array(G[5]) * .1; E = m & (~np.roll(m, 1, 0) | ~np.roll(m, 1 if x > LX else -1, 1)); z[E] = G[8]; A[..., :3] = z
+    B = m.copy(); B[1:] |= m[:-1]; B[:-1] |= m[1:]; B[:, 1:] |= m[:, :-1]; B[:, :-1] |= m[:, 1:]; O = np.array(im); O[B] = NOIR; O[m] = A[m][:, :3]; im.paste(Image.fromarray(O))
 def foule(im, t):                        # les villageois, serrés de part et d'autre, liserés de soleil
     d = ImageDraw.Draw(im); r = random.Random(8)
     for y0, k, lo, n in ((157, .78, 3, 30), (164, .95, 2, 26)):
@@ -55,9 +54,12 @@ def messager(im, t):                     # de dos, immense : la cape au paon d'o
     w = 2.6 * s_(t, 1); w2 = 1.6 * s_(t, 2, 1); C = [c(x) for x in ('2a0d1c', '4c1426', '741f30', '9c3138', 'c8503f')]; o = PO; PL = [c(x) for x in ('1a1222', '2c2036', '443250', '6a5070')]
     def f(p, l):
         # le bras, la manche à crevés, le gant, le rouleau déplié et ses sceaux
-        p([(17, -119), (33, -124), (56, -152), (47, -161), (26, -136)], C[2]); p([(19, -128), (28, -137), (48, -161), (51, -157), (32, -131)], C[4]); [l([(30 + j * 7, -124 - j * 8), (25 + j * 7, -134 - j * 8)], o[1]) for j in range(3)]; p([(44, -163), (49, -168), (62, -155), (57, -148)], o[1]); l([(45, -163), (49, -167)], o[4]); p([(50, -166), (56, -172), (66, -167), (67, -159), (60, -154)], PL[2])
-        p([(50, -204), (76, -207), (80, -160 + w2 * .5), (76, -138 + w2), (56, -136 + w2), (54, -166)], c('ecd6a4')); p([(68, -206), (76, -207), (80, -160 + w2 * .5), (76, -138 + w2), (69, -137 + w2), (71, -164)], c('c4a474')); [l([(56 + j * .4, -196 + j * 6), (70 + j * .4 - (j % 3) * 3, -197.5 + j * 6)], c('8a6a50')) for j in range(8)]
-        p([(47, -208), (79, -212), (80, -206), (48, -202)], c('a86c34')); l([(48, -207), (79, -211)], c('f0c878')); p([(45, -209), (48, -210), (49, -201), (46, -200)], o[2]); p([(79, -213), (82, -213), (83, -205), (80, -204)], o[2]); p([(53, -138 + w2), (78, -140 + w2), (79, -134 + w2), (54, -132 + w2)], c('a86c34')); p([(61, -132 + w2), (68, -133 + w2), (69, -124 + w2), (65, -120 + w2), (61, -124 + w2)], c('c0303a'))
+        p([(46, -184), (82, -188), (85, -138 + w2 * .5), (80, -118 + w2), (53, -116 + w2), (51, -148)], c('ecd6a4')); p([(73, -187), (82, -188), (85, -138 + w2 * .5), (80, -118 + w2), (73, -117 + w2), (76, -146)], c('c4a474')); [l([(56 + j * .3, -168 + j * 6), (72 + j * .3 - (j % 3) * 3, -169.5 + j * 6)], c('8a6a50')) for j in range(8)]
+        p([(43, -188), (85, -193), (86, -187), (44, -182)], c('a86c34')); l([(44, -187), (85, -192)], c('f0c878')); p([(40, -189), (44, -190), (45, -181), (41, -180)], o[2]); p([(85, -194), (89, -194), (90, -185), (86, -185)], o[2]); p([(50, -119 + w2), (82, -121 + w2), (83, -115 + w2), (51, -113 + w2)], c('a86c34')); p([(63, -113 + w2), (70, -114 + w2), (71, -105 + w2), (67, -101 + w2), (63, -105 + w2)], c('c0303a'))
+        p([(14, -118), (34, -122), (61, -161), (52, -169), (26, -138)], C[2]); p([(19, -128), (28, -139), (52, -169), (56, -165), (32, -132)], C[4]); [l([(31 + j * 7, -124 - j * 9), (25 + j * 7, -135 - j * 9)], o[1]) for j in range(3)]
+        # la main, vue de dos, refermée sur la baguette : la manchette, le dos de la main, quatre doigts par-dessus
+        S = [c(x) for x in ('3c201c', '7a4630', 'b0704a', 'dc9c6c')]; p([(50, -168), (53, -172), (64, -163), (61, -158)], o[1]); l([(50, -168), (53, -172), (64, -163)], o[4]); p([(54, -171), (54, -183), (68, -185), (69, -176), (63, -165)], S[1]); p([(54, -171), (54, -183), (62, -184), (61, -172)], S[2])
+        for a in range(4): u, v = 53 + a * 4, -184 - a * .5; p([(u, v + 2), (u, v - 5), (u + 1, v - 7), (u + 2, v - 7), (u + 3, v - 5), (u + 3, v + 2)], S[2 if a < 3 else 1]); l([(u, v), (u, v - 5), (u + 1, v - 7)], S[3]); l([(u + 3, v - 5), (u + 3, v + 3)], S[0])
         # la cape, ses longs plis, sa doublure
         B = lambda a: 20 + 2 * math.cos(a / 7.); p([(-27, -117), (-12, -127), (12, -127), (26, -117), (36 + w * .4, -60), (50 + w, 22), (-54 + w, 22), (-39 + w * .4, -60)], C[1])
         for a0, a1, b0, b1, k in ((-26, -19, -54, -38, 3), (-19, -14, -38, -30, 2), (-13, -8, -28, -18, 3), (-8, -3, -18, -8, 2), (2, 6, 2, 10, 2), (9, 12, 18, 25, 2), (17, 20, 34, 39, 0), (21, 26, 41, 50, 0), (13, 16, 27, 32, 0)): p([(a0, -116 - 9 * (abs(a0) < 14)), (a1, -116 - 9 * (abs(a1) < 14)), (a1 * 1.35 + w * .4, -60), (b1 + w, 22), (b0 + w, 22), (a0 * 1.4 + w * .4, -60)], C[k])
@@ -80,7 +82,7 @@ def borde(im, E, h): A = np.array(im); A[E] = h; im.paste(Image.fromarray(A))
 def image(t, u=1.):
     im = decor().copy(); R_ = im.copy(); LU.rayons(R_, LX, LY, G[9], .16, 11, .5 * s_(t, 1)); im.paste(R_, (0, 0), Image.fromarray(((np.hypot(XX - LX, YY - LY) > 54) * 255).astype(np.uint8))); foule(im, t); d = ImageDraw.Draw(im)
     for k, (w, y) in enumerate(((74, 166), (82, 170), (90, 174))): d.rectangle((LX + 8 - w, y, LX + 8 + w, y + 4), fill=G[5 - k]); d.line((LX + 8 - w, y, LX + 8 + w, y), fill=G[9 - k]); d.line((LX + 8 - w, y + 4, LX + 8 + w, y + 4), fill=G[2])      # les marches de la halle
-    for q, x in (('ours', 262), ('renard', 300), ('belette', 336)): noble(im, t, x, 168, q, 1)
+    for q, x in (('ours', 266), ('renard', 308), ('belette', 348)): noble(im, t, x, 168, q)
     rangs(im, t); E = eclaire(im, lambda a: etendard(a, t, 30, 232)); borde(im, E, c('d8a468')); E = eclaire(im, lambda a: messager(a, t)); borde(im, E, c('f4cc88')); r = random.Random(5); d = ImageDraw.Draw(im)
     for _ in range(60): x, p, w = r.uniform(120, 470), r.random(), r.uniform(3, 9); f = (t / N + p) % 1; d.point((x + w * math.sin(TAU * f + p * 9), 190 - 170 * f), fill=G[9])       # le pollen dans la lumière
     return cadre(im)

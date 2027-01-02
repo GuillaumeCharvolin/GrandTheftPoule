@@ -67,7 +67,7 @@ def four(im, t, fond):
     n = 11                              # les claveaux de l'arche, éclairés par dessous
     for k in range(n):
         a0, a1 = math.pi * k / n + .015, math.pi * (k + 1) / n - .015; q = lambda r0, r1, a: (SX + r0 * math.cos(a), AY - r1 * math.sin(a)); o = FEU[4 if k % 2 else 5]; d.polygon([q(46, 24, a0), q(46, 24, a1), q(55, 32, a1), q(55, 32, a0)], fill=o, outline=FEU[1]); d.line([q(47, 25, a0), q(47, 25, a1)], fill=FEU[7])
-    K = [(SX - 9, AY - 23), (SX - 12, AY - 41), (SX + 12, AY - 41), (SX + 9, AY - 23)]; d.polygon(K, fill=FEU[5], outline=FEU[1]); d.line(K[1:3], fill=FEU[7]); emblemes.grave(im, SX, AY - 32, 'abeille', FEU[2], FEU[7])      # la clé de voûte : l'abeille de la guilde, taillée dans la pierre
+    K = [(SX - 9, AY - 23), (SX - 12, AY - 41), (SX + 12, AY - 41), (SX + 9, AY - 23)]; d.polygon(K, fill=FEU[5], outline=FEU[1]); d.line(K[1:3], fill=FEU[7]); [im.putpixel((SX - 5 + i, AY - 36 + j), FEU[{'D': 1, 'W': 7, 'N': 6}[z]]) for j, g in enumerate(emblemes.MINI['abeille'].split('|')) for i, z in enumerate(g) if z != '.']      # la clé de voûte : l'abeille de la guilde, taillée dans la pierre
     for x0, x1 in ((SX - 55, SX - 46), (SX + 46, SX + 55)):
         for y in (159, 171): d.rectangle((x0, y, x1, y + 11), fill=FEU[4 if y == 171 else 5], outline=FEU[1])
         x = x1 if x0 < SX else x0; d.line((x, 159, x, FY), fill=FEU[7])

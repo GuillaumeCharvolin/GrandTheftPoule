@@ -63,6 +63,6 @@ def image(t):
     d = ImageDraw.Draw(im); r = random.Random(5)
     for _ in range(70): x, p, w = r.uniform(70, 410), r.random(), r.uniform(1, 5); f = (t / N + p) % 1; d.point((x + w * math.sin(TAU * f), 20 + 140 * f), fill=c('e8c070') if p < .5 else c('9a7850'))
     return cadre(im)
-TEXTE = ("Le village eut beau vider ses coffres, l'Empire en voulait davantage,", "si bien que chaque famille dut donner ce qu'elle avait de plus précieux."); T = 156
+TEXTE = ("Le village vida ses coffres. Ce ne fut pas assez.", "Alors chaque famille donna ce qu'elle avait de plus précieux."); T = 156
 def une(f): return P.lu(image(f % N), f, T, TEXTE)
 if __name__ == '__main__': P.filme('planche3', une, T) if sys.argv[1:2] == ['film'] else P.sortir('planche3', image, TEXTE)

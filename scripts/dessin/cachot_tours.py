@@ -185,12 +185,10 @@ def ombree(s, t, x, y, prof=None, z=0, dx=-9, dy=5):
     a[b, 3] = 88; s.met(y if prof is None else prof, Image.fromarray(a), x-ox, y-oy-z); s.b(t, x, y, prof, z)
 @functools.lru_cache(None)
 def bouche_(w=72, h=62):
-    """la bouche d'où sort l'eau : sa voûte, et dedans la paroi de brique qui s'enfonce dans le noir, l'épaisseur du mur à gauche, l'eau qui arrive"""
+    """la bouche d'où sort l'eau : sa voûte, et dedans la paroi de brique qui s'enfonce dans le noir, l'eau qui arrive"""
     a = np.array(T.bouche(w, h)).astype(int); H_, W_ = a.shape[:2]; Y, X = np.mgrid[:H_, :W_]; d = (a[..., 3] > 0) & (np.abs(X-W_/2+.5) < w/2+1) & ((a[..., :3].max(-1) < 60) | (Y >= H_-10)) & (Y > 8)
     i, ox, oy = rend([mur(-60, 60, -20, 0, 0, 110)], 160, 150); m = np.array(i).astype(int)[oy-20-H_:oy-20, ox-W_//2:ox-W_//2+W_, :3]; eau = np.asarray(SO.matiere('eau')).astype(int)[40:40+H_, 30:30+W_, :3]; fond = H_-24
-    v = d.copy()
-    for k in range(1, 9): v &= np.roll(d, k, 1)
-    k_ = np.select([~v & (X < W_/2), Y < fond-20, Y < fond-9], [.62, .3, .4], .5)[..., None]; c = m*k_; l = Y >= fond; c[l] = (eau*np.where(Y < fond+4, .5, np.where(Y < fond+11, .72, .95))[..., None])[l]; c[(Y == fond) & v] = (84, 150, 178); a[d, :3] = c[d].clip(6, 255)
+    k_ = np.select([Y < fond-20, Y < fond-9], [.3, .4], .5)[..., None]; c = m*k_; l = Y >= fond; c[l] = (eau*np.where(Y < fond+4, .5, np.where(Y < fond+11, .72, .95))[..., None])[l]; c[Y == fond] = (84, 150, 178); a[d, :3] = c[d].clip(6, 255)
     return a.astype(np.uint8)
 def quelqu_un(s, qui, x, y, z, prof, vue='S'):
     import monde as M; im = Image.new('RGBA', (120, 120)); M.pose_(im, 60, 90, M.Q(qui), vue); s.met(prof, im, x-60, y-z-90)

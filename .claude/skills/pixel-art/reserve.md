@@ -7,10 +7,10 @@
 
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
-| 1 | la porte de bois | vu, pas validé | `facades.rends(facades.porte(0, stade=1))` |
-| 2 | la porte de bois et de pierre | vu, pas validé | `facades.rends(facades.porte(0, stade=2))` |
+| 1 | la porte de bois | validé | `facades.rends(facades.porte(0, stade=1))` |
+| 2 | la porte de bois et de pierre | validé | `facades.rends(facades.porte(0, stade=2))` |
 | 3 | la porte de pierre | validé | `facades.rends(facades.porte(0, stade=3))` |
-| 4 | la porte double | vu, pas validé | `facades.rends(facades.porte(0, w=30, stade=3, double=True))` |
+| 4 | la porte double | validé | `facades.rends(facades.porte(0, w=30, stade=3, double=True))` |
 | 5 | la petite porte de la muraille | validé | `fort.petite_porte(fort.STYLE)` |
 | 6 | la grande porte et sa herse | validé | `fort.porte(fort.STYLE)` |
 | 7 | la fenêtre et ses volets, aux plaines | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', T=facades.PAYS['plaines']['tissu'], forme='large'))` |
@@ -31,8 +31,8 @@
 | 22 | la fenêtre en arc, de bois | validé | `facades.rends(facades.fenetre(0, 14, stade=1, pays='plaines', forme='arc'))` |
 | 23 | la fenêtre en arc, au linteau de chêne | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='plaines', forme='arc'))` |
 | 24 | la fenêtre en arc, de pierre | validé | `facades.rends(facades.fenetre(0, 14, stade=2, pays='montagnes', forme='arc'))` |
-| 25 | la porte du bateau | vu, pas validé | `facades.rends(flotte.porte_(0, 0, 0))` |
-| 26 | la cheminée de pierre | vu, pas validé | `facades.rends(facades.cheminee(0, 0, 0, 30, 'plaines', 3))` |
+| 25 | la porte du bateau | validé | `facades.rends(flotte.porte_(0, 0, 0))` |
+| 26 | la cheminée de pierre | validé | `facades.rends(facades.cheminee(0, 0, 0, 30, 'plaines', 3))` |
 
 ## La muraille (choisie le 27/12 ; tout est dans `fort.py`, `Fort(coins, portes, montees).pose(c)` assemble)
 `art/reserve/muraille.png`
@@ -70,7 +70,7 @@
 | 9 | rustique, pour le mur rustique (ailleurs) | validé | `escaliers.droit('pente', 122, 60, falaises.TONS_RUSTIQUES)` |
 | 10 | le mur noble | validé | `falaises.mur_taille()[-60:, :220]` |
 | 11 | le mur rustique | validé | `falaises.mur_rustique()[-60:, :220]` |
-| 12 | l'escalier d'intérieur | vu, pas validé | `meubles.rends(meubles.escalier(0, 0, 2), (170, 130, 85, 105))` |
+| 12 | l'escalier d'intérieur | validé | `meubles.rends(meubles.escalier(0, 0, 2), (170, 130, 85, 105))` |
 
 ## Rochers et falaises (la roche ne se voit que de face : `kit_falaise.butte`)
 `art/reserve/roche.png`
@@ -78,17 +78,13 @@
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
 | 1 | la paroi choisie | validé | `Image.fromarray(kit_falaise.rochers()[:100, :300].astype('uint8'))` |
-| 2 | le rocher 1A | vu, pas validé | `rochers.ROCHERS['1A']()` |
-| 3 | le rocher 1C | vu, pas validé | `rochers.ROCHERS['1C']()` |
-| 4 | le rocher 1E | vu, pas validé | `rochers.ROCHERS['1E']()` |
-| 5 | le rocher 2A | vu, pas validé | `rochers.ROCHERS['2A']()` |
-| 6 | le rocher 2C | vu, pas validé | `rochers.ROCHERS['2C']()` |
-| 7 | le rocher 2E | vu, pas validé | `rochers.ROCHERS['2E']()` |
-| 8 | le rocher 3A | vu, pas validé | `rochers.ROCHERS['3A']()` |
-| 9 | le rocher 3C | vu, pas validé | `rochers.ROCHERS['3C']()` |
-| 10 | le rocher 4A | vu, pas validé | `rochers.ROCHERS['4A']()` |
-| 11 | le rocher 4C | vu, pas validé | `rochers.ROCHERS['4C']()` |
-| 12 | le rocher 4E | vu, pas validé | `rochers.ROCHERS['4E']()` |
+| 2 | le rocher 1A | validé | `rochers.ROCHERS['1A']()` |
+| 3 | le rocher 1C | validé | `rochers.ROCHERS['1C']()` |
+| 4 | le rocher 1E | validé | `rochers.ROCHERS['1E']()` |
+| 5 | le rocher 2E | validé | `rochers.ROCHERS['2E']()` |
+| 6 | le rocher 3A | validé | `rochers.ROCHERS['3A']()` |
+| 7 | le rocher 4A | validé | `rochers.ROCHERS['4A']()` |
+| 8 | le rocher 4C | validé | `rochers.ROCHERS['4C']()` |
 
 ## Arbres (50 validés, ne plus y toucher ; `arbres.quel(code)` ; se coupent : 1A, 1D, 1E ; jeune : 1C)
 `art/reserve/arbres.png`
@@ -100,17 +96,17 @@
 
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
-| 1 | herbe | vu, pas validé | `Image.fromarray(sols.matiere('herbe')).crop((0, 0, 110, 90))` |
-| 2 | prairie | vu, pas validé | `Image.fromarray(sols.matiere('prairie')).crop((0, 0, 110, 90))` |
-| 3 | bois | vu, pas validé | `Image.fromarray(sols.matiere('bois')).crop((0, 0, 110, 90))` |
-| 4 | noire | vu, pas validé | `Image.fromarray(sols.matiere('noire')).crop((0, 0, 110, 90))` |
-| 5 | marais | vu, pas validé | `Image.fromarray(sols.matiere('marais')).crop((0, 0, 110, 90))` |
-| 6 | alpage | vu, pas validé | `Image.fromarray(sols.matiere('alpage')).crop((0, 0, 110, 90))` |
-| 7 | mont | vu, pas validé | `Image.fromarray(sols.matiere('mont')).crop((0, 0, 110, 90))` |
-| 8 | champ | vu, pas validé | `Image.fromarray(sols.matiere('champ')).crop((0, 0, 110, 90))` |
-| 9 | chemin | vu, pas validé | `Image.fromarray(sols.matiere('chemin')).crop((0, 0, 110, 90))` |
-| 10 | sable | vu, pas validé | `Image.fromarray(sols.matiere('sable')).crop((0, 0, 110, 90))` |
-| 11 | poussiere | vu, pas validé | `Image.fromarray(sols.matiere('poussiere')).crop((0, 0, 110, 90))` |
+| 1 | herbe | validé | `Image.fromarray(sols.matiere('herbe')).crop((0, 0, 110, 90))` |
+| 2 | prairie | validé | `Image.fromarray(sols.matiere('prairie')).crop((0, 0, 110, 90))` |
+| 3 | bois | validé | `Image.fromarray(sols.matiere('bois')).crop((0, 0, 110, 90))` |
+| 4 | noire | validé | `Image.fromarray(sols.matiere('noire')).crop((0, 0, 110, 90))` |
+| 5 | marais | validé | `Image.fromarray(sols.matiere('marais')).crop((0, 0, 110, 90))` |
+| 6 | alpage | validé | `Image.fromarray(sols.matiere('alpage')).crop((0, 0, 110, 90))` |
+| 7 | mont | validé | `Image.fromarray(sols.matiere('mont')).crop((0, 0, 110, 90))` |
+| 8 | champ | validé | `Image.fromarray(sols.matiere('champ')).crop((0, 0, 110, 90))` |
+| 9 | chemin | validé | `Image.fromarray(sols.matiere('chemin')).crop((0, 0, 110, 90))` |
+| 10 | sable | validé | `Image.fromarray(sols.matiere('sable')).crop((0, 0, 110, 90))` |
+| 11 | poussiere | validé | `Image.fromarray(sols.matiere('poussiere')).crop((0, 0, 110, 90))` |
 | 12 | la route | validé | `Image.open(ART+'/pieces/routes.png').crop((20, 36, 270, 246))` |
 | 13 | le chemin | validé | `Image.open(ART+'/pieces/routes.png').crop((20, 400, 270, 550))` |
 | 14 | le sentier | validé | `Image.open(ART+'/pieces/routes.png').crop((520, 740, 770, 850))` |
@@ -130,14 +126,13 @@
 | 6 | l'échelle de perches et de cordes | validé | `camp_foret2.echelle_seule(100)` |
 | 7 | le pont du port | validé | `Image.open(ART+'/pieces/pont-du-port.png').crop((440, 300, 830, 725))` |
 | 8 | le pont de bois, d'ouest en est | validé | `Image.open(ART+'/kit/ile-porte-guilde-est.png').crop((780, 595, 975, 862))` |
-| 9 | le voilier | lui va, en veut plus | `flotte.voilier(2)` |
-| 10 | l'écueil, grand | validé | `ecueils.ecueil('grand', 0)[0]` |
-| 11 | l'écueil, dent | validé | `ecueils.ecueil('dent', 1)[0]` |
-| 12 | l'écueil, moyen | validé | `ecueils.ecueil('moyen', 2)[0]` |
-| 13 | l'écueil, plat | validé | `ecueils.ecueil('plat', 3)[0]` |
-| 14 | l'écueil, petit | validé | `ecueils.ecueil('petit', 4)[0]` |
-| 15 | le très gros rocher de mer | validé | `ecueils.ecueil('geant', 0)[0]` |
-| 16 | le rocher de mer haut | validé | `ecueils.ecueil('haut', 1)[0]` |
+| 9 | l'écueil, grand | validé | `ecueils.ecueil('grand', 0)[0]` |
+| 10 | l'écueil, dent | validé | `ecueils.ecueil('dent', 1)[0]` |
+| 11 | l'écueil, moyen | validé | `ecueils.ecueil('moyen', 2)[0]` |
+| 12 | l'écueil, plat | validé | `ecueils.ecueil('plat', 3)[0]` |
+| 13 | l'écueil, petit | validé | `ecueils.ecueil('petit', 4)[0]` |
+| 14 | le très gros rocher de mer | validé | `ecueils.ecueil('geant', 0)[0]` |
+| 15 | le rocher de mer haut | validé | `ecueils.ecueil('haut', 1)[0]` |
 
 ## Petites pièces du dehors (le bois : `copies.py`, dessinées une fois puis copiées)
 `art/reserve/dehors.png`
@@ -153,20 +148,20 @@
 | 7 | le rondin | validé | `copies.rondin(60)` |
 | 8 | la vasque de braises | validé | `copies.feu()` |
 | 9 | la pierre fendue, sa masse et ses coins | validé | `chantier_carriere.PIECES['fendue'](0)[0]` |
-| 10 | les blocs taillés | pas validé, textures à revoir | `chantier_carriere.PIECES['blocs'](1)[0]` |
+| 10 | les blocs taillés | validé | `chantier_carriere.PIECES['blocs'](1)[0]` |
 | 11 | le poteau | validé | `copies.poteau(48, 13)` |
 | 12 | la clôture | validé | `copies.cloture(3)` |
 | 13 | le buisson | validé | `village.BATIMENTS['buisson'](1, 'hors')` |
 | 14 | le panneau | validé | `village.BATIMENTS['panneau'](1, 'plaines')` |
 | 15 | l'épave | validé | `village.BATIMENTS['epave'](1, 'port')` |
-| 16 | le brasero | vu, pas validé | `village.BATIMENTS['brasero'](2, 'plaines')` |
-| 17 | l'abri (son toit : validé) | vu, pas validé | `village.BATIMENTS['abri'](1, 'hors')` |
+| 16 | le brasero | validé | `village.BATIMENTS['brasero'](2, 'plaines')` |
+| 17 | l'abri (son toit : validé) | validé | `village.BATIMENTS['abri'](1, 'hors')` |
 | 18 | le puits, palier 1 | validé | `dehors.puits(1, 'plaines')` |
 | 19 | le puits, palier 2, aux plaines | validé | `dehors.puits(2, 'plaines')` |
 | 20 | le puits, palier 2, au port | validé | `dehors.puits(2, 'port')` |
 | 21 | le puits, palier 2, aux montagnes | validé | `dehors.puits(2, 'montagnes')` |
 | 22 | le puits, palier 2, à la guilde | validé | `dehors.puits(2, 'hors')` |
-| 23 | la couchette | vu, pas validé | `dehors.couchette()` |
+| 23 | la couchette | validé | `dehors.couchette()` |
 | 24 | un trésor : la barrique échouée | validé | `tresors.TOUS['barrique'](0)` |
 | 25 | un trésor : la barrique échouée, ouvert | validé | `tresors.TOUS['barrique'](1)` |
 | 26 | un trésor : le tronc creux | validé | `tresors.TOUS['tronc'](0)` |
@@ -192,18 +187,18 @@
 | 46 | l'étal incliné, montagnes | validé | `marche.etal34(3, 'montagnes', 1, 'ouvert', (1, 1, 1), 'tout')` |
 | 47 | l'étal incliné, guilde | validé | `marche.etal34(3, 'hors', -1, 'ouvert', (1, 1, 1), 'tout')` |
 | 48 | la fontaine au renard | validé | `fontaines.fontaine('plaines')` |
-| 49 | la fontaine au vison | vu, pas validé | `fontaines.fontaine('port')` |
-| 50 | la fontaine à l'ours | vu, pas validé | `fontaines.fontaine('montagnes')` |
-| 51 | la fontaine à la balance | vu, pas validé | `fontaines.fontaine('guilde')` |
+| 49 | la fontaine au vison | validé | `fontaines.fontaine('port')` |
+| 50 | la fontaine à l'ours | validé | `fontaines.fontaine('montagnes')` |
+| 51 | la fontaine à la balance | validé | `fontaines.fontaine('guilde')` |
 | 52 | le chêne en bac | validé | `place.arbre('plaines')` |
-| 53 | le sapin en bac | vu, pas validé | `place.arbre('montagnes')` |
-| 54 | le pin en bac | vu, pas validé | `place.arbre('port')` |
+| 53 | le sapin en bac | validé | `place.arbre('montagnes')` |
+| 54 | le pin en bac | validé | `place.arbre('port')` |
 | 55 | l'ancre du port | validé | `place.ancre()` |
 | 56 | l'ours de l'esplanade du trône | validé | `place.ours_pierre()` |
 | 57 | l'ardoise du chef de la guilde | validé | `place.tableau()` |
 | 58 | l'ourse et son petit | validé | `place.ourse()` |
 | 59 | la barque chargée | validé | `barques.barque('n', 3, 'port')` |
-| 60 | des marchandises : le bois | vu, pas validé | `denrees.piece('bois')` |
+| 60 | des marchandises : le bois | validé | `denrees.piece('bois')` |
 | 61 | des marchandises : la paille | validé | `denrees.piece('paille')` |
 | 62 | des marchandises : le lin | validé | `denrees.piece('lin')` |
 | 63 | des marchandises : la farine | validé | `denrees.piece('farine')` |
@@ -213,22 +208,20 @@
 | 67 | des marchandises : la laine | validé | `denrees.piece('laines')` |
 | 68 | des marchandises : le poisson qui sèche | validé | `denrees.piece('sechoir')` |
 | 69 | des marchandises : le poisson | validé | `denrees.piece('poisson')` |
-| 70 | des marchandises : la ferraille | vu, pas validé | `denrees.piece('ferraille')` |
-| 71 | des marchandises : l'ail des ours | validé | `denrees.piece('ail')` |
-| 72 | l'arbre d'une place au premier niveau | vu, pas validé | `place.arbre_nu()` |
-| 73 | l'étal sans marchand | validé | `marche.etal(3, 'port', 'ferme')` |
-| 74 | l'étal de la guilde, tier 1 | validé | `marche.comptoir(1)` |
-| 75 | l'étal de la guilde, tier 2 | validé | `marche.comptoir(2)` |
-| 76 | l'étal de la guilde, tier 3 | validé | `marche.comptoir(3)` |
-| 77 | le mât et sa bannière | vu, pas validé | `marche.mat()` |
-| 78 | les caisses | vu, pas validé | `marche.tas(0)` |
-| 79 | la charrette et ses sacs | validé | `marche.charrette()` |
-| 80 | la tombe : la dalle | validé | `dehors.tombe(1, 'montagnes')` |
-| 81 | l'échafaudage de perches (stade 1) | validé | `dehors.chantier(1)` |
-| 82 | la charpente (stade 2) | validé | `dehors.chantier(2)` |
-| 83 | l'échafaudage à escalier (stade 3) | validé | `dehors.chantier(3)` |
-| 84 | le lampadaire | validé | `dehors.reverbere(1, 'plaines')` |
-| 85 | le lampadaire, dans l'autre sens | vu, pas validé | `dehors.reverbere(1, 'plaines', 0, -1)` |
+| 70 | des marchandises : l'ail des ours | validé | `denrees.piece('ail')` |
+| 71 | l'arbre d'une place au premier niveau | validé | `place.arbre_nu()` |
+| 72 | l'étal sans marchand | validé | `marche.etal(3, 'port', 'ferme')` |
+| 73 | l'étal de la guilde, tier 1 | validé | `marche.comptoir(1)` |
+| 74 | l'étal de la guilde, tier 2 | validé | `marche.comptoir(2)` |
+| 75 | l'étal de la guilde, tier 3 | validé | `marche.comptoir(3)` |
+| 76 | les caisses | validé | `marche.tas(0)` |
+| 77 | la charrette et ses sacs | validé | `marche.charrette()` |
+| 78 | la tombe : la dalle | validé | `dehors.tombe(1, 'montagnes')` |
+| 79 | l'échafaudage de perches (stade 1) | validé | `dehors.chantier(1)` |
+| 80 | la charpente (stade 2) | validé | `dehors.chantier(2)` |
+| 81 | l'échafaudage à escalier (stade 3) | validé | `dehors.chantier(3)` |
+| 82 | le lampadaire | validé | `dehors.reverbere(1, 'plaines')` |
+| 83 | le lampadaire, dans l'autre sens | validé | `dehors.reverbere(1, 'plaines', 0, -1)` |
 
 ## Débris et éboulis (`debris.py` : `eboulis(sorte, taille, graine, royaume, sens)` ; un seul morceau : `bloc_`) : « excellent » ; les matières du mur et du toit d'où ils tombent
 `art/reserve/debris.png`
@@ -240,9 +233,6 @@
 | 3 | l'éboulis d'une maison des plaines | validé | `debris.eboulis('maison', 'grand', 3, 'plaines')` |
 | 4 | l'éboulis d'une maison du port | validé | `debris.eboulis('maison', 'petit', 9, 'port')` |
 | 5 | l'éboulis d'une maison des montagnes | validé | `debris.eboulis('maison', 'grand', 7, 'montagnes')` |
-| 6 | l'éboulis de tuiles | neuf, pas encore validé | `debris.eboulis('toit', 'petit', 5)` |
-| 7 | l'éboulis de bois | neuf, pas encore validé | `debris.eboulis('bois', 'petit', 6)` |
-| 8 | l'éboulis de briques | neuf, pas encore validé | `debris.eboulis('brique', 'petit', 8)` |
 
 ## Les ruines et l'arbre géant (`village_abandonne.py` ; une ruine neuve : `maison_ruinee(royaume, …)`, une maison du jeu crevée ; l'épaisseur des murs, le plancher, le dedans et les éboulis viennent avec)
 `art/reserve/ruines.png`
@@ -313,25 +303,18 @@
 
 | n° | la pièce | état | l'appel |
 |---|---|---|---|
-| 1 | la maison des plaines, stade 1 | vu, pas validé | `village.BATIMENTS['maison'](1, 'plaines')` |
-| 2 | la maison des plaines, stade 2 | vu, pas validé | `village.BATIMENTS['maison'](2, 'plaines')` |
-| 3 | la maison des plaines, stade 3 | vu, pas validé | `village.BATIMENTS['maison'](3, 'plaines')` |
-| 4 | la maison du port, stade 1 | vu, pas validé | `village.BATIMENTS['maison'](1, 'port')` |
-| 5 | la maison du port, stade 2 | vu, pas validé | `village.BATIMENTS['maison'](2, 'port')` |
-| 6 | la maison du port, stade 3 | vu, pas validé | `village.BATIMENTS['maison'](3, 'port')` |
-| 7 | la maison des montagnes, stade 1 | vu, pas validé | `village.BATIMENTS['maison'](1, 'montagnes')` |
-| 8 | la maison des montagnes, stade 2 | vu, pas validé | `village.BATIMENTS['maison'](2, 'montagnes')` |
-| 9 | la maison des montagnes, stade 3 | vu, pas validé | `village.BATIMENTS['maison'](3, 'montagnes')` |
-| 10 | le toit de terre cuite, les maisons | validé | `village.BATIMENTS['maison'](2, 'plaines')` |
-| 11 | le toit de bardeaux, les métiers et la guilde | validé | `village.BATIMENTS['auberge'](2, 'hors')` |
-| 12 | le toit de planches, les granges et les moulins | validé | `village.BATIMENTS['grange'](2, 'plaines')` |
-| 13 | le toit de tuiles vertes, ce qui est au roi | validé | `village.BATIMENTS['caserne'](2, 'plaines')` |
-| 14 | la taverne | lui va, en veut plus | `village.BATIMENTS['taverne'](2, 'plaines')` |
-| 15 | l'outilleur | lui va, en veut plus | `village.BATIMENTS['outilleur'](2, 'plaines')` |
-| 16 | le moulin | lui va, en veut plus | `village.BATIMENTS['moulin'](2, 'plaines')` |
-| 17 | la grange | vu, pas validé | `village.BATIMENTS['grange'](1, 'plaines')` |
-| 18 | la cabane | vu, pas validé | `village.BATIMENTS['cabane'](1, 'hors')` |
-| 19 | le phare | validé | `village.BATIMENTS['phare'](1, 'port')` |
+| 1 | la maison du port, stade 1 | validé | `village.BATIMENTS['maison'](1, 'port')` |
+| 2 | la maison du port, stade 2 | validé | `village.BATIMENTS['maison'](2, 'port')` |
+| 3 | la maison du port, stade 3 | validé | `village.BATIMENTS['maison'](3, 'port')` |
+| 4 | la maison des montagnes, stade 1 | validé | `village.BATIMENTS['maison'](1, 'montagnes')` |
+| 5 | la maison des montagnes, stade 2 | validé | `village.BATIMENTS['maison'](2, 'montagnes')` |
+| 6 | la maison des montagnes, stade 3 | validé | `village.BATIMENTS['maison'](3, 'montagnes')` |
+| 7 | le toit de terre cuite, les maisons (le toit seul) | validé | `village.BATIMENTS['maison'](2, 'plaines')` |
+| 8 | le toit de bardeaux, les métiers et la guilde | validé | `village.BATIMENTS['auberge'](2, 'hors')` |
+| 9 | le toit de planches, les granges et les moulins (le toit seul) | validé | `village.BATIMENTS['grange'](2, 'plaines')` |
+| 10 | le toit de tuiles vertes, ce qui est au roi | validé | `village.BATIMENTS['caserne'](2, 'plaines')` |
+| 11 | la taverne | validé | `village.BATIMENTS['taverne'](2, 'plaines')` |
+| 12 | le phare | validé | `village.BATIMENTS['phare'](1, 'port')` |
 
 ## Meubles et postes (`meubles.py` : chaque fonction rend des formes, `meubles.rends` les dessine ; les ateliers validés : `atelier.py`, `moulin.py`)
 `art/reserve/meubles.png`
@@ -342,31 +325,27 @@
 | 2 | l'établi de pierre | validé | `meubles.rends(meubles.etabli(-26, 0, 1, 2), (170, 130, 85, 105))` |
 | 3 | l'établi de fer | validé | `meubles.rends(meubles.etabli(26, 0, -1, 3), (170, 130, 85, 105))` |
 | 4 | la forge | validé | `meubles.rends(meubles.forge(0, 2), (170, 130, 85, 105))` |
-| 5 | l'enclume | lui va, en veut plus | `meubles.rends(meubles.enclume(0, 0), (170, 130, 85, 105))` |
-| 6 | la meule | validé | `meubles.rends(meubles.meule(0, 0), (170, 130, 85, 105))` |
-| 7 | le bac de trempe | validé | `meubles.rends(meubles.bac(0, 0), (170, 130, 85, 105))` |
-| 8 | le chevalet | validé | `meubles.rends(meubles.chevalet(0, 0), (170, 130, 85, 105))` |
-| 9 | le coffre | validé | `meubles.rends(meubles.coffre(0, 0), (170, 130, 85, 105))` |
-| 10 | le coffre ouvert | validé | `meubles.rends(meubles.coffre(0, 0, 1), (170, 130, 85, 105))` |
-| 11 | le comptoir | validé | `meubles.rends(meubles.comptoir(-37, 37, 0), (170, 130, 85, 105))` |
-| 12 | le tonneau | validé | `meubles.rends(meubles.tonneau(0, 0), (170, 130, 85, 105))` |
-| 13 | la caisse de pierre | validé | `meubles.rends(meubles.caisse(0, 0, 'pierre'), (170, 130, 85, 105))` |
-| 14 | les bûches | validé | `meubles.rends(meubles.buches(0, 0), (170, 130, 85, 105))` |
-| 15 | les planches | validé | `meubles.rends(meubles.planches(-13, 0), (170, 130, 85, 105))` |
-| 16 | le four à pain | validé | `meubles.rends(meubles.four(0, 0), (170, 130, 85, 105))` |
-| 17 | le pétrin | validé | `meubles.rends(meubles.petrin(0, 0, 66), (170, 130, 85, 105))` |
-| 18 | la table | vu, pas validé | `meubles.rends(meubles.table(-30, 30, 0), (170, 130, 85, 105))` |
-| 19 | le banc | vu, pas validé | `meubles.rends(meubles.banc(-20, 20, 0), (170, 130, 85, 105))` |
-| 20 | le tabouret | validé | `meubles.rends(meubles.tabouret(0, 0), (170, 130, 85, 105))` |
-| 21 | le métier à tisser | vu, pas validé | `meubles.rends(meubles.metier(0, 0), (170, 130, 85, 105))` |
-| 22 | le rouet | vu, pas validé | `meubles.rends(meubles.rouet(0, 0), (170, 130, 85, 105))` |
-| 23 | la cheminée | vu, pas validé | `meubles.rends(meubles.cheminee(0, 0), (170, 130, 85, 105))` |
-| 24 | le foudre | vu, pas validé | `meubles.rends(meubles.foudre(0, 0), (170, 130, 85, 105))` |
-| 25 | le vaisselier | vu, pas validé | `meubles.rends(meubles.vaisselier(0, 0), (170, 130, 85, 105))` |
-| 26 | le poêle | vu, pas validé | `meubles.rends(meubles.poele(0, 0), (170, 130, 85, 105))` |
-| 27 | l'alambic | validé | `meubles.rends(meubles.alambic(0, 0), (170, 130, 85, 105))` |
-| 28 | le lit | validé | `meubles.rends(meubles.lit(0, 0, facades.PAYS['plaines']['tissu']), (170, 130, 85, 105))` |
-| 29 | l'étagère | vu, pas validé | `meubles.rends(meubles.etagere(-18, 18, -8, 14), (170, 130, 85, 105))` |
+| 5 | la meule | validé | `meubles.rends(meubles.meule(0, 0), (170, 130, 85, 105))` |
+| 6 | le bac de trempe | validé | `meubles.rends(meubles.bac(0, 0), (170, 130, 85, 105))` |
+| 7 | le chevalet | validé | `meubles.rends(meubles.chevalet(0, 0), (170, 130, 85, 105))` |
+| 8 | le coffre | validé | `meubles.rends(meubles.coffre(0, 0), (170, 130, 85, 105))` |
+| 9 | le coffre ouvert | validé | `meubles.rends(meubles.coffre(0, 0, 1), (170, 130, 85, 105))` |
+| 10 | le comptoir | validé | `meubles.rends(meubles.comptoir(-37, 37, 0), (170, 130, 85, 105))` |
+| 11 | le tonneau | validé | `meubles.rends(meubles.tonneau(0, 0), (170, 130, 85, 105))` |
+| 12 | la caisse de pierre | validé | `meubles.rends(meubles.caisse(0, 0, 'pierre'), (170, 130, 85, 105))` |
+| 13 | les bûches | validé | `meubles.rends(meubles.buches(0, 0), (170, 130, 85, 105))` |
+| 14 | les planches | validé | `meubles.rends(meubles.planches(-13, 0), (170, 130, 85, 105))` |
+| 15 | le four à pain | validé | `meubles.rends(meubles.four(0, 0), (170, 130, 85, 105))` |
+| 16 | le pétrin | validé | `meubles.rends(meubles.petrin(0, 0, 66), (170, 130, 85, 105))` |
+| 17 | la table | validé | `meubles.rends(meubles.table(-30, 30, 0), (170, 130, 85, 105))` |
+| 18 | le banc | validé | `meubles.rends(meubles.banc(-20, 20, 0), (170, 130, 85, 105))` |
+| 19 | le tabouret | validé | `meubles.rends(meubles.tabouret(0, 0), (170, 130, 85, 105))` |
+| 20 | le métier à tisser | validé | `meubles.rends(meubles.metier(0, 0), (170, 130, 85, 105))` |
+| 21 | le rouet | validé | `meubles.rends(meubles.rouet(0, 0), (170, 130, 85, 105))` |
+| 22 | la cheminée | validé | `meubles.rends(meubles.cheminee(0, 0), (170, 130, 85, 105))` |
+| 23 | le foudre | validé | `meubles.rends(meubles.foudre(0, 0), (170, 130, 85, 105))` |
+| 24 | l'alambic | validé | `meubles.rends(meubles.alambic(0, 0), (170, 130, 85, 105))` |
+| 25 | le lit | validé | `meubles.rends(meubles.lit(0, 0, facades.PAYS['plaines']['tissu']), (170, 130, 85, 105))` |
 
 ## Bannières et emblèmes (la moitié dessinée, le reflet rendu, puis la lumière)
 `art/reserve/emblemes.png`
@@ -409,9 +388,38 @@
 | 14 | le bandit | validé | `combattants.bandit('bandit', 'bande_lac', 'S', 1)` |
 | 15 | le mouton | validé | `berger.mouton()` |
 
+## En attente de son avis : ne pas reprendre
+`art/reserve/en-attente.png`
+
+| n° | la pièce | état |
+|---|---|---|
+| 1 | l'éboulis de tuiles | neuf, pas encore validé |
+| 2 | l'éboulis de bois | neuf, pas encore validé |
+| 3 | l'éboulis de briques | neuf, pas encore validé |
+
 ## À ne pas reprendre
 | quoi | ce qu'il en a dit | où ça en est |
 |---|---|---|
+| la maison des plaines, stade 1 | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| la maison des plaines, stade 2 | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| la maison des plaines, stade 3 | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| l'outilleur | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| le moulin | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| la grange | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| la cabane | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| des marchandises : la ferraille | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| le mât et sa bannière | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| le voilier | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| l'enclume | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| le vaisselier | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| le poêle | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| l'étagère | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| le rocher 2A | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| le rocher 2C | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| le rocher 3C | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| le rocher 4E | « non », revue « on garde ou on jette ? » (2/1/2027) | refusée : en partir d'une autre, validée |
+| les tours du cachot des montagnes à six cellules claires ; une porte sur leur flanc | « les barreaux, les cages sont moches », « une porte ici n'a aucun sens, on ne voit pas la porte » (2/1/2027) | une grande grille par étage, de face (`cachot_tours.geole`), à valider |
+| une tour posée sur un rocher ordinaire | « travailler une roche exprès pour poser les trucs dessus » (2/1/2027) | une roche à replat (`cachot_tours.replat`), à valider |
 | un bâtiment en forme de bête ou d'objet (le cachot-renard, l'œuf de verre géant) | « c'est partir trop loin » (29/12) | une architecture : une masse énorme, des tours, un pont, une cour sur le toit (`maisons_du_roi.py`) |
 | une pièce sortie d'un ensemble validé (le tas de bois tout seul) | « elle fonctionnerait pas, je l'ai valider dans un ensemble » (28/12) | l'ensemble entier : `cours.cour('travail', stade)` |
 | un cercle de fer dans une caisse | « la roue en fer c'est pas très explicite » (28/12) | des outils qu'on reconnaît : une hache, une pioche (`denrees.outils_`) |

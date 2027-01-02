@@ -228,7 +228,7 @@ class Coin(Lieu):
             if k in 'dap':      # le sens de la route qui y passe
                 L = min((PL.echantillon(PL.lisse(q), .05) for _, _, q in PL.R), key=lambda L: min(math.dist((x, y), a) for a in L)); i = min(range(len(L)), key=lambda i: math.dist((x, y), L[i])); a, b = L[max(0, i-9)], L[min(len(L)-1, i+9)]; d = math.dist(a, b); ux, uy = (b[0]-a[0])/d, (b[1]-a[1])/d
                 if ux < 0: ux, uy = -ux, -uy
-            r_ = min((min(math.dist((x, y), a) for a in PL.echantillon(q, .1)), -n) for n, _, q in PL.R); D = PL.DEMI[-r_[1]]*U; hw = max(p*U/2, D+(14 if k != 'p' else 4)); E = s.C.lac|s.C.riv|~s.C.terre; dans = [t for t in range(-420, 421, 4) if 0 <= int(X+t*ux) < s.w and 0 <= int(Y+t*uy) < s.h and E[int(Y+t*uy), int(X+t*ux)]]; dans = [t for t in dans if abs(t) < l*U*.5+110]
+            r_ = min((min(math.dist((x, y), a) for a in PL.echantillon(q, .1)), -n) for n, _, q in PL.R); D = PL.DEMI[-r_[1]]*U; hw = max(p*U/2, D+(9 if nom in getattr(PL, 'AJUSTES', ()) else 14 if k != 'p' else 4)); E = s.C.lac|s.C.riv|~s.C.terre; dans = [t for t in range(-420, 421, 4) if 0 <= int(X+t*ux) < s.w and 0 <= int(Y+t*uy) < s.h and E[int(Y+t*uy), int(X+t*ux)]]; dans = [t for t in dans if abs(t) < l*U*.5+110]
             if dans: c = (min(dans)+max(dans))/2; X, Y, long = X+c*ux, Y+c*uy, max(max(dans)-min(dans)+(64 if k != 'p' else 30), l*U*.75)
             else: long = l*U
             if k == 'v' and dans and 0 <= int(Y-long/2-12) < s.h and 0 <= int(X+hw+14) < s.w and s.C.paroi[int(Y-long/2-12), int(X+hw+14)]: Y, long = Y+9, long-18      # au pied d'une falaise : les bornes se posent sur la bande de terre, pas contre la roche (R, 28/12)
@@ -353,7 +353,7 @@ class Coin(Lieu):
         Y, X = np.mgrid[:s.h, :s.w]; e = ((X-x)/l)**2+((Y-y)/h)**2+.1*np.sin(X*.13+x)+.07*np.sin(X*.31); m = e < 1; s.im[(e < 1.22) & ~m & ~s.eau, :3] = (62, 56, 34); s.im[m, :3] = MG.EAU[2]; s.im[m & (np.sin(X*.21+Y*1.1)+np.sin(X*.07-Y*.8) > 1.1), :3] = MG.EAU[3]; s.im[m & (e > .84) & (Y < y), :3] = MG.EAU[1]
     def guets(s, ok, at):
         """les tours, les phares, les arbres et les rochers de guet (`guet.py`), là où le plan les met ; rien ne pousse devant"""
-        import village_abandonne as VA; VA.hameau(s)
+        import village_abandonne as VA; VA.hameau(s); import vie_ile; vie_ile.decors(s)
         for k, (nat, nom, X, Y) in enumerate(PL.TOURS):
             x, y = map(round, s.P(X, Y))
             if not (-900 < x < s.w+900 and -700 < y < s.h+800 if nat == 'geant' else -220 < x < s.w+220 and -60 < y < s.h+400): continue

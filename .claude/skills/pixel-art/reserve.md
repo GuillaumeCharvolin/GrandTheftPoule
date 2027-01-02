@@ -244,6 +244,24 @@
 | 7 | l'éboulis de bois | neuf, pas encore validé | `debris.eboulis('bois', 'petit', 6)` |
 | 8 | l'éboulis de briques | neuf, pas encore validé | `debris.eboulis('brique', 'petit', 8)` |
 
+## Les ruines et l'arbre géant (`village_abandonne.py` ; une ruine neuve : `maison_ruinee(royaume, …)`, une maison du jeu crevée ; l'épaisseur des murs, le plancher, le dedans et les éboulis viennent avec)
+`art/reserve/ruines.png`
+
+| n° | la pièce | état | l'appel |
+|---|---|---|---|
+| 1 | la chapelle effondrée | validé | `village_abandonne.piece('chapelle')[0]` |
+| 2 | la maison de l'ours, en ruine | validé | `village_abandonne.piece('ours')[0]` |
+| 3 | la maison du renard, en ruine | validé | `village_abandonne.piece('renard')[0]` |
+| 4 | la maison du vison, en ruine | validé | `village_abandonne.piece('vison')[0]` |
+| 5 | la vieille forge | validé | `village_abandonne.piece('forge')[0]` |
+| 6 | la remise, en ruine | validé | `village_abandonne.piece('remise')[0]` |
+| 7 | la tour cassée | validé | `village_abandonne.piece('tour')[0]` |
+| 8 | la ruine du port, à la porte de pierre | validé | `village_abandonne.piece('h1')[0]` |
+| 9 | la ruine du port, sans toit | validé | `village_abandonne.piece('h2')[0]` |
+| 10 | la ruine du port, à l'âtre | validé | `village_abandonne.piece('h3')[0]` |
+| 11 | l'autel aux épées | validé | `village_abandonne.piece('autel')[0]` |
+| 12 | l'arbre géant | validé | `village_abandonne.geant()[0]` |
+
 ## La place forte des plaines (`chateau.py`, `cour_du_roi.py` ; ses sols : `cour_du_roi.sol_…`)
 `art/reserve/place-forte.png`
 

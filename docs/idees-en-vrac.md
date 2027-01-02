@@ -22,3 +22,17 @@ Les idées de l'utilisateur (et quelques pistes de Claude) **pas encore décidé
 
 ## Écarté de la V1 (le brainstorm de la taverne), pour plus tard
 Le nombre de places d'un lieu de travail selon son palier et le patron qui embauche si une journée rapporte plus qu'elle ne coûte ; cinq modèles de journée (récolter, porter, bâtir, escorter, servir) ; la part du tavernier ; les paliers de la taverne (lits, chambres, salle des fêtes) ; le premier lit à crédit ; le journalier souvent repris qui devient ouvrier.
+
+## Trois niveaux pour les camps de bandits (demandé par R le 2/1/2027, à valider)
+**R** : « 3 tiers de camp de bandits, pas de chacun de leurs bâtiments, mais au moins avoir un niveau global qui limite le nombre de bandits et qui donne un gros intérêt aux raids, car ça permet de casser leur tier, à voir ».
+
+**Ce qui existe** : dix couchages par camp (`bandes.couchages`) ; un raid prend le chef et pille le coffre ; « casser un lieu » retire déjà un palier, chez les royaumes ; les chantiers ; un roi raide un camp après quatre embuscades contre ses gens.
+**Mesuré** (v0.4, graines 1 à 3, 20 à 25 jours) : 5 bandits par camp au départ, 6 à 10 au bout de 20 à 25 jours ; le coffre est vide chaque soir (chacun prend sa part) ; un seul raid contre un camp, sur les trois parties.
+
+**Proposé (Claude)** :
+- Un niveau par camp : 6, 10 puis 14 couchages (à régler) ; le chef emmène 1, 2 puis 3 hommes en embuscade (aujourd'hui 2).
+- **Monter** : le chef garde une part du butin avant le partage (nouvelle mécanique) ; quand il y en a assez, un chantier (celui des royaumes) agrandit le camp.
+- **Descendre** : un raid réussi prend le chef, pille le coffre et casse un niveau. Ceux qui n'ont plus de lit partent et redeviennent journaliers (le retour qui existe déjà). Jamais sous le niveau 1 : un camp ne disparaît pas.
+- **Les raids** : plus le camp est grand, moins il faut d'embuscades pour que le roi se fâche (par exemple 4, 3, 2).
+- **Dessin** : le camp dessiné est le niveau 3 ; les niveaux 2 et 1 en enlèvent des cabanes et des ponts.
+**Risques** : raids trop rares, et tous les camps finissent au niveau 3 ; raids trop fréquents, et les affamés n'ont plus de bande où aller. À mesurer sur 100 jours et plus.

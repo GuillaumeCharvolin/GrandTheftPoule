@@ -1,3 +1,4 @@
+# REFUSÉ PAR GUILLAUME, NE PAS REPRENDRE : la taverne dans le chêne (2/1/2027 ; `reserve.md`). Gardé seulement parce que d'autres programmes ou le plan s'en servent encore, ou pour mémoire.
 """La taverne du chêne, aux plaines (l'idée est de Claude, 29/12 ; la taverne est hors de la place forte, au-dessus de la place : c'est décidé). Un chêne de plusieurs siècles, deux maisons serrées contre lui.
 Le plan, le même dehors et dedans : on entre par le chêne creux ; à gauche la salle, à droite la cuisine et ses tonneaux ; l'escalier tourne dans le tronc et mène aux chambres : au-dessus de la salle, puis (paliers 2 et 3) dans les cabanes, là-haut dans les branches.
 Repère : (0, 0) = le pied de la porte. python3 taverne_chene.py <palier> [<png>] : rangé dans `art/batiments/`"""

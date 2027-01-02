@@ -1,15 +1,15 @@
 # L'inventaire des dessins (2/1/2027)
 
-> État au 2/1/2027, après ses deux revues. Les images refusées ou remplacées qu'aucun dessin ne lit sont dans `art/archives/refuses/` ; rien n'est effacé. Validé = Guillaume l'a dit, avec sa phrase et sa date (le détail : `docs/journal.md`). « Fait, à juger » ne compte pas. Les phrases viennent du journal, orthographe corrigée. Lu sur `v0.4` au commit 68e718c.
+> État au 2/1/2027, après ses trois revues. Les images refusées ou remplacées qu'aucun dessin ne lit sont dans `art/archives/refuses/` ; rien n'est effacé. Validé = Guillaume l'a dit, avec sa phrase et sa date (le détail : `docs/journal.md`). « Fait, à juger » ne compte pas. Les phrases viennent du journal, orthographe corrigée. Lu sur `v0.4` au commit 68e718c.
 
 ## En bref
 
 | état | images |
 |---|---|
-| validé | 213 |
-| refusé | 50 |
-| remplacé | 56 |
-| on ne sait pas | 48 |
+| validé | 221 |
+| refusé | 63 |
+| remplacé | 58 |
+| on ne sait pas | 25 |
 | déjà aux archives | 56 |
 | ses dessins et les modèles à redessiner | 16 |
 | planches de la réserve (fabriquées) | 15 |
@@ -17,12 +17,25 @@
 
 **La réserve** : 312 pièces, toutes validées ; 18 refusées, bloquées (`reserve.prends` refuse de les donner).
 
-**Rangé** : 65 images refusées ou remplacées ; 41 attendent (chantier ouvert, ou image lue par un dessin).
+**Rangé** : 80 images refusées ou remplacées ; 41 attendent (chantier ouvert, ou image lue par un dessin).
 
 ## Refusé
 
 | image | ce qu'il en a dit | on attend |
 |---|---|---|
+| `archives/refuses/ecrans/titre.gif` | touché, troisième revue (2/1) |  |
+| `archives/refuses/gestes/adoubement.gif` | touché, troisième revue (2/1) |  |
+| `archives/refuses/gestes/barque.gif` | touché, troisième revue (2/1) |  |
+| `archives/refuses/gestes/echanges.gif` | touché, troisième revue (2/1) |  |
+| `archives/refuses/gestes/embuscade.gif` | touché, troisième revue (2/1) |  |
+| `archives/refuses/gestes/entrer.gif` | touché, troisième revue (2/1) |  |
+| `archives/refuses/gestes/mariage.gif` | touché, troisième revue (2/1) |  |
+| `archives/refuses/gestes/monter.gif` | touché, troisième revue (2/1) |  |
+| `archives/refuses/gestes/poule-rendue.gif` | touché, troisième revue (2/1) |  |
+| `archives/refuses/gestes/raid.gif` | touché, troisième revue (2/1) |  |
+| `archives/refuses/gestes/veillee.gif` | touché, troisième revue (2/1) |  |
+| `archives/refuses/gestes/voleur.gif` | touché, troisième revue (2/1) |  |
+| `archives/refuses/kit/esquisse-tresor-grotte.png` | « tout », troisième revue (2/1) |  |
 | `archives/refuses/batiments/parcelles.png` | touché, deuxième revue (2/1) |  |
 | `batiments/taverne-chene-plaines-1.png` | la taverne dans le chêne, touchée à la deuxième revue (2/1) | lue par `cour_du_roi.py` |
 | `batiments/taverne-chene-plaines-2.png` | la taverne dans le chêne, touchée à la deuxième revue (2/1) | lue par `cour_du_roi.py` |
@@ -78,6 +91,8 @@
 
 | image | ce qu'il en a dit | remplacé par | on attend |
 |---|---|---|---|
+| `archives/refuses/batiments/facades-montagnes.png` | « tout ce qui à été validé en mieux ailleurs, […] l'ancien modèle dégage » (2/1) | la réserve |  |
+| `archives/refuses/batiments/facades-port.png` | « tout ce qui à été validé en mieux ailleurs, […] l'ancien modèle dégage » (2/1) | la réserve |  |
 | `archives/refuses/batiments/facades-de-cote.png` | même toit de paille (28/12) ; les maisons et les murs ont été refaits depuis | `kit/toits-plaines.png`, `kit/fenetres.png` |  |
 | `archives/refuses/batiments/facades-lieux.png` | le château, la salle du trône et la muraille de cette planche ont été refaits | `chateau.py`, `trone.py`, `fort.py` (validés) |  |
 | `archives/refuses/batiments/facades-plaines.png` | « j'aime pas vraiment le toit en paille » (28/12) | les toits par usage, `kit/toits-plaines.png` |  |
@@ -139,26 +154,7 @@
 
 | image | ce qu'il en a dit |
 |---|---|
-| `batiments/facades-montagnes.png` | seul le linge est « à revoir » (27/12) |
-| `batiments/facades-navires.png` | « les bateaux sont cool mais ils font trop bateau + maison » (27/12) |
-| `batiments/facades-port.png` | pas de mot sur cette planche ; la tour de guet qu'on y voit, « pas fan » (27/12) |
-| `batiments/meubles.png` | vu le 27/12 (ou jamais), pas de phrase sur cette image |
-| `batiments/repaire-lac.png` | « C'est propre » dit du repaire (28/12), mais seul celui de la forêt a eu son « ça va » |
-| `batiments/repaire-massif.png` | « C'est propre » dit du repaire (28/12), mais seul celui de la forêt a eu son « ça va » |
 | `ecrans/jeu.gif` | vu, pas de phrase |
-| `ecrans/titre.gif` | vu, pas de phrase |
-| `gestes/adoubement.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
-| `gestes/barque.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
-| `gestes/combat.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
-| `gestes/echanges.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
-| `gestes/embuscade.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
-| `gestes/entrer.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
-| `gestes/mariage.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
-| `gestes/monter.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
-| `gestes/poule-rendue.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
-| `gestes/raid.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
-| `gestes/veillee.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
-| `gestes/voleur.gif` | « les animations sont cool par contre on garde » (27/12), dit en bloc, pas sur celle-ci |
 | `archives/cachot-montagnes/cachot-montagnes-1-tour.png` | à juger |
 | `archives/cachot-montagnes/cachot-montagnes-2-porte.png` | à juger |
 | `archives/cachot-montagnes/cachot-montagnes-3-pont-du-bas.png` | à juger |
@@ -171,7 +167,6 @@
 | `kit/esquisse-camp-lac-c.png` | trois idées, à choisir |
 | `kit/esquisse-flottant-pecheurs.png` | pas de phrase |
 | `kit/esquisse-port-tresor-phare.png` | « pourquoi pas » (2/1) |
-| `kit/esquisse-tresor-grotte.png` | pas eu de réponse (30/12) |
 | `kit/esquisse-tresor-pont-ville.png` | « on la garde en tête mais c'est pas une idée de dingue » (30/12) |
 | `kit/esquisse-tresor-pont.png` | « on la garde en tête mais c'est pas une idée de dingue » (30/12) |
 | `kit/fontaines-jets.png` | mis de côté à sa demande pour les animations (28/12) |
@@ -181,17 +176,22 @@
 | `kit/port-v5-palais.png` | à juger |
 | `kit/port-v5-plan.png` | à juger |
 | `kit/port-v5-taverne.png` | à juger |
-| `nature/rochers.png` | il aime les rochers de la carrière (26/12), sans avoir trié la planche |
-| `nature/sols.png` | vu, pas de phrase |
 | `plan/interieurs-plaines.png` | à juger, jamais revu (29/12) |
 | `poule-d-or/bande-annonce.gif` | demandé par lui « pour le plaisir » (29/12) |
 | `poule-d-or/feu.gif` | demandé par lui « pour le plaisir » (29/12) |
-| `poule-d-or/promenade.gif` | demandé par lui « pour le plaisir » (29/12) |
 
 ## Validé
 
 | image | ce qu'il en a dit |
 |---|---|
+| `batiments/facades-navires.png` | « pas horrible comme source d'inspiration […] pas parfait » (2/1) |
+| `batiments/meubles.png` | troisième revue, pas touché (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/repaire-lac.png` | troisième revue, pas touché (2/1), sauf les objets refusés (`reserve.md`) |
+| `batiments/repaire-massif.png` | troisième revue, pas touché (2/1), sauf les objets refusés (`reserve.md`) |
+| `gestes/combat.gif` | troisième revue, pas touché (2/1) |
+| `nature/rochers.png` | troisième revue, pas touché (2/1), sauf les objets refusés (`reserve.md`) |
+| `nature/sols.png` | troisième revue, pas touché (2/1) |
+| `poule-d-or/promenade.gif` | troisième revue, pas touché (2/1) |
 | `batiments/auberge.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
 | `batiments/caserne-2.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
 | `batiments/caserne-3.gif` | « le reste doit pouvoir servir d'exemple » (2/1), sauf les objets refusés (`reserve.md`) |
@@ -573,3 +573,37 @@ Même page, même règle. Pour les intérieurs, la réponse vaut pour les autres
 | 62 | places | `batiments/parcelles.png` | 1472, 4064, 2384, 4574 |
 | 63 | places | `batiments/chantier.gif` | 24, 4602, 274, 4846 |
 | 64 | places | `poule-d-or/sac.png` | 476, 4602, 1066, 4897 |
+
+## Troisième revue (2/1/2027, faite)
+
+Même page, même règle. Pas montrées : les images des chantiers ouverts, deux films trop lourds (`jeu.gif`, `bande-annonce.gif`), l'oiseau de feu (il a choisi la paonne).
+
+**Ses réponses** :
+- animations : un point, sans mot, sur 66 à 77. Pas touchés : 65 le combat, 78 la promenade de la poule.
+- le reste : « en gros tout ce qui à été validé en mieux ailleurs, genre le phare par exemple, bah l'anvien modèle dégage, les bateaux sont pas horrible comme source d'inspiration mais bon, sont pas parfait ». « tout » sur 87 (la grotte) ; « ça » sur les outils au mur, la tour de guet, le puits et l'étal des montagnes ; « ça si c'est vide » sur le panier ; « le drapeau » sur la bannière à losange ; sans mot : l'enclume, le soufflet, le phare, le puits, l'étal et la tour de guet du port.
+
+| n° | planche | image | cadre |
+|---|---|---|---|
+| 65 | animations | `gestes/combat.gif` | 22, 22, 352, 162 |
+| 66 | animations | `gestes/echanges.gif` | 374, 22, 704, 142 |
+| 67 | animations | `gestes/voleur.gif` | 726, 22, 1086, 150 |
+| 68 | animations | `gestes/entrer.gif` | 22, 188, 706, 434 |
+| 69 | animations | `gestes/barque.gif` | 728, 188, 978, 336 |
+| 70 | animations | `gestes/monter.gif` | 1000, 188, 1300, 460 |
+| 71 | animations | `gestes/embuscade.gif` | 22, 486, 470, 700 |
+| 72 | animations | `gestes/veillee.gif` | 492, 486, 764, 690 |
+| 73 | animations | `gestes/mariage.gif` | 786, 486, 1058, 746 |
+| 74 | animations | `gestes/adoubement.gif` | 1080, 486, 1304, 768 |
+| 75 | animations | `gestes/poule-rendue.gif` | 1358, 486, 1582, 768 |
+| 76 | animations | `gestes/raid.gif` | 22, 794, 502, 1070 |
+| 77 | animations | `ecrans/titre.gif` | 524, 794, 1164, 1190 |
+| 78 | animations | `poule-d-or/promenade.gif` | 1186, 794, 1436, 950 |
+| 79 | restes | `batiments/facades-montagnes.png` | 26, 26, 1126, 874 |
+| 80 | restes | `batiments/facades-navires.png` | 1152, 26, 2252, 1414 |
+| 81 | restes | `batiments/facades-port.png` | 26, 1444, 1126, 1730 |
+| 82 | restes | `batiments/repaire-lac.png` | 1152, 1444, 1622, 1730 |
+| 83 | restes | `batiments/repaire-massif.png` | 1826, 1444, 2226, 1754 |
+| 84 | restes | `batiments/meubles.png` | 26, 1784, 530, 2474 |
+| 85 | restes | `nature/rochers.png` | 556, 1784, 1232, 2406 |
+| 86 | restes | `nature/sols.png` | 1258, 1784, 2538, 2542 |
+| 87 | restes | `kit/esquisse-tresor-grotte.png` | 26, 2572, 1216, 4436 |

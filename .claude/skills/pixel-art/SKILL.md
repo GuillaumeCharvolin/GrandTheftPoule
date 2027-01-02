@@ -82,10 +82,10 @@ Tout se dessine par du code (`scripts/dessin/`, chaque script a son mode d'emplo
 | une pièce vue de dedans (murs, sol, porte, qui passe devant qui) | `salle.py` (`Salle`), ses meubles `meubles.py`, ses volumes `volumes.py` |
 | un bâtiment | `atelier`, `moulin`, `tissage`, `herboristerie`, `taverne` (et l'étage, l'auberge), `caserne`, `maison`, `palais` (les trois), `guilde`, `repaire` ; coque `navire.py`, roche `grotte.py` |
 | le dehors d'un bâtiment | `facades.py` (la boîte à outils), `village.py` (à terre), `flotte.py` (navires), `decor.py` (le reste) |
-| un geste de tous les jours | `gestes.py` (assis, boire, manger, dormir), `vie.py` (se battre, tomber, porter, voler, payer), `moments.py`, `passages.py` (portes, passerelles, échelles), `chantier.py` |
+| un geste de tous les jours | `gestes.py` (assis, boire, manger, dormir), `vie.py` (se battre, tomber, porter, voler, payer), `chantier.py`. **Refusés, ne pas en repartir** : les scènes de `moments.py`, `passages.py` |
 | un geste de métier dehors | `bucheron`, `carrier`, `moisson`, `peche`, `cueillette`, `berger`, `marais` |
-| la guerre, les monstres | `batailles.py` |
-| une icône, une bête, un rond | `formes.py`, `objets.py`, `betes.py` |
+| la guerre, les monstres | le combat de `vie.py` ; **refusés** : le raid et les monstres de `batailles.py` |
+| une icône, une bête, un rond | `formes.py`, `objets.py` ; **refusés** : le loup et le monstre de `betes.py` |
 | le sol, l'île, une vraie minute de jeu | `sols.py`, `ile.py`, `vivre.py`, `nuit.py`, `partie.py` (données : `ile-cases.ts`, `ile-film.ts`) |
 | l'écran | `lettres.py` (l'écriture), `ecran.py`, `carnet.py`, `panneaux.py`, `titre.py` |
 | les outils de tous | `base.py` (`cerne`, `ferme`, `affine`, `ombre`, `art_`), `reserve.py`, `controle.py`, `loupe.py`, `slop.py`, `page_revue.py` |

@@ -1,3 +1,4 @@
+# REFUSÉ PAR GUILLAUME, NE PAS REPRENDRE : tous ses paysages sauf le bois (2/1/2027 ; `reserve.md`). Gardé seulement parce que d'autres programmes ou le plan s'en servent encore, ou pour mémoire.
 """Des coins de l'île, assemblés avec tout ce qui est dessiné : le sol (`sols.py`), les bâtiments (`village.py`, `flotte.py`), les arbres, les rochers, les gens. Pour juger l'ensemble, et l'échelle.
 Un `Lieu` : une carte de cases (`zone`, `trait`), puis ce qu'on y pose, du fond vers l'avant. python3 paysages.py [nom] [png] ; sans rien : tous, dans art/."""
 import sys; sys.dont_write_bytecode = True

@@ -328,3 +328,4 @@ Devant le dessin fini, à la loupe, écrire **les trois points qu'il toucherait*
 
 - **Une coque en pans coupés** (le lac, 2/1/2027, deux fois « moche ») : arrondir le contour (une vingtaine de côtés), des joints continus qui suivent la courbe, aucune veine là où elle tourne. Une ligature en croix se pose en diagonale sur les deux bois et s'arrête à leur bord.
 - **Ce que peint ou bâtit une bande n'est jamais lisse** (l'emblème du lac, 2/1/2027) : épaisseur qui varie, aucune arête pareille, un peu de peinture qui coule. **Un bois appuyé** se lit penché grâce à son ombre, qui part du pied du mur et rejoint le pied du bois. Pas une corde à chaque croisement : deux suffisent.
+- **D'un niveau à l'autre, seul le camp change** (2/1/2027, camps de bandits : « sur les 3 images toutes la forêt change ») : planter la carte une seule fois, puis vérifier en comparant les images que rien ne bouge autour.
